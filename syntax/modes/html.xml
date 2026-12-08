@@ -36,12 +36,12 @@
     <SEQ_REGEXP TYPE="KEYWORD1" AT_WORD_START="TRUE">[a-z][a-z0-9]*-[a-z0-9._-]*</SEQ_REGEXP>
     <SEQ_REGEXP TYPE="KEYWORD2" AT_WORD_START="TRUE">(slot|part|exportparts|shadowrootmode|shadowrootdelegatesfocus|shadowrootserializable|shadowrootclonable)(?=\s*=|\s|/|&gt;)</SEQ_REGEXP>
     <!-- Inline CSS -->
-    <SPAN_REGEXP AT_WORD_START="TRUE" TYPE="MARKUP" DELEGATE="css::PROPERTIES" HASH_CHAR="style">
+    <SPAN_REGEXP AT_WORD_START="TRUE" TYPE="KEYWORD2" DELEGATE="css::PROPERTIES" HASH_CHAR="style">
       <BEGIN>style\s*=\s*(["'])</BEGIN>
       <END>$1</END>
     </SPAN_REGEXP>
     <!-- Javascript: delegate on* attributes to Javascript mode -->
-    <SPAN_REGEXP AT_WORD_START="TRUE" DELEGATE="javascript::MAIN" HASH_CHAR="on" TYPE="MARKUP">
+    <SPAN_REGEXP AT_WORD_START="TRUE" DELEGATE="javascript::MAIN" HASH_CHAR="on" TYPE="KEYWORD2">
       <BEGIN>on[a-z]+\s*=\s*(["'])</BEGIN>
       <END>$1</END>
     </SPAN_REGEXP>
