@@ -9,6 +9,8 @@
     <PROPERTY NAME="lineComment" VALUE="//"/>
   </PROPS>
   <RULES IGNORE_CASE="FALSE" NO_WORD_SEP="_$">
+    <!-- TypeScript decorators, including dotted decorator paths. -->
+    <SEQ_REGEXP TYPE="KEYWORD4" HASH_CHAR="@">@[$A-Za-z_][$\w]*(?:\.[$A-Za-z_][$\w]*)*</SEQ_REGEXP>
     <SPAN TYPE="LITERAL3" ESCAPE="\" DELEGATE="TEMPLATE_LITERAL">
       <BEGIN>`</BEGIN>
       <END>`</END>
