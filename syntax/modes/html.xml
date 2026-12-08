@@ -46,6 +46,8 @@
       <END>$1</END>
     </SPAN_REGEXP>
     <!-- NOTE: no ESCAPE for quotes, at least for attributes; e.g onclick="alert(\"foo\");" is invalid! -->
+    <!-- Common HTML attributes are tokenized separately from their quoted values. -->
+    <SEQ_REGEXP TYPE="KEYWORD2" AT_WORD_START="TRUE">(?:class|id|name|title|role|slot|part|exportparts|href|src|alt|rel|target|type|value|placeholder|disabled|required|checked|selected|hidden|tabindex|contenteditable|draggable|spellcheck|autocomplete|autofocus|download|multiple|readonly|for|form|action|method|width|height|loading|decoding|fetchpriority|aria-[\\w-]+|data-[\\w-]+)(?=\\s*=)</SEQ_REGEXP>
     <SPAN TYPE="LITERAL1" DELEGATE="STRING">
       <BEGIN>"</BEGIN>
       <END>"</END>
