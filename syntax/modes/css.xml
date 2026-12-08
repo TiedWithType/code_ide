@@ -330,7 +330,10 @@
 	     PROPERTIES — inside { } block
 	     ═══════════════════════════════════════════════════════ -->
   <RULES SET="PROPERTIES" ESCAPE="\" IGNORE_CASE="TRUE" NO_WORD_SEP="-_%">
-    <SPAN_REGEXP TYPE="OPERATOR" DELEGATE="PROP_VALUE" MATCH_TYPE="KEYWORD2">
+    <!-- A declaration name (including custom properties) is a property token,
+         not an operator. Keeping the colon in this token prevents the value
+         from inheriting the property color. -->
+    <SPAN_REGEXP TYPE="KEYWORD2" DELEGATE="PROP_VALUE">
       <BEGIN>(?&lt;![\w.#:&amp;-])(?:--[\w-]+|[A-Za-z-]+)\s*:(?![^;{}]*\{)</BEGIN>
       <END REGEXP="TRUE">;|(?=\})</END>
     </SPAN_REGEXP>
