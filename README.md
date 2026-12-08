@@ -13,33 +13,37 @@ Zmiany Androida i instrukcja budowania: [android/README.md](android/README.md).
 - hardware accelerated
 - in-app update check via Help
 
-## Latest update — Expressive You 2026.11.17
+## Latest update — Expressive You 2026.11.20
 
-Version: `Expressive You - 2026.11.17`  
-Version code: `20261117`  
+Version: `Expressive You - 2026.11.20`  
+Version code: `20261120`  
 Android: minSdk 31 / targetSdk 34
 
-### Editor and large files
-- Replaced the document text-storage mechanism with a Piece Table.
-- Added `PieceTableEditable`, based on the Android Open Source Project's `SpannableStringBuilder`, adapted to Piece Table storage.
-- Piece Table storage is enabled for documents from 262,144 characters; smaller documents keep the existing implementation.
-- Added a memory-aware large-file guard with a 32 MiB hard limit. The actual accepted size also depends on available memory.
-- Added file-backed state saving for large documents to reduce the risk of exceeding Android's Binder transaction limit.
-- Removed the previous 1 MB file-size restriction.
+This update is based on a comparison of the decompiled 2026.11.17 and 2026.11.20 application sources.
 
-### Emmet and file handling
-- Added dedicated screens for managing Emmet snippets, with language grouping and JSON import/export.
-- Improved snippet import validation and handling, including UTF-8 BOM support.
-- Fixed URI-based file saving so changes are written back to the original document through the URI bridge.
+### Editor and performance
+- Added chunk-oriented text handling with `ChunkedCharSequence`, `LineIndex` and `LineText`.
+- Added `DocumentStreamWriter` for streaming document output.
+- Updated `Document`, `PieceTable` and `PieceTableFactory`, including snapshot/materialization support.
+- Added performance and word-count helpers (`Perf`, `WordCount`).
+- Updated large-file handling and editor operations.
+- Increased the editor input `maxLength` from 1,000,000 to 50,000,000 characters.
+- Reduced full-text materialization in selected editor paths by using `TextUtils.substring(...)`.
+- Updated syntax-highlighting code and editor behavior.
+- Added windowed pairing helpers (`PairRulesWindow`, `PairWindow`).
 
-### Maintenance
-- Removed Crashlytics and RootTools, including their related settings and resources.
-- Added host-side tests for snippets, Piece Table behavior, large-file checks and compatibility with the original AOSP implementation.
+### UI and Android resources
+- Updated editor menus, transitions and related resources.
+- Removed the Git menu entry.
+- Replaced affected preference/text styles with Android `DeviceDefault` styles.
+- Updated the bundled Fantasque Mono font.
 
-### Important compatibility notes
-- This is a separate source line in [android/editor-2026-11/](android/editor-2026-11/README.md). It is **not merged with** the older `android/overlay/` line.
-- The 2026.11 APK uses a different signing certificate from release `editor-20260922`. Android therefore cannot install it as an in-place update over that release; uninstalling the older app may be required.
-- Testing on a physical Android device or emulator has not yet been completed. Large-file performance and memory usage have not been measured on-device.
+### Functional and compatibility notes
+- The 2026.11.20 source removes the Git entry and parts of the Git/SFTP/Dropbox/Box integration found in the previous source. Review this behavior before treating the update as a feature-preserving upgrade.
+- The manifest permission set changed. In particular, `INTERNET`, `ACCESS_NETWORK_STATE` and `ACCESS_LOCAL_NETWORK` are absent from the 2026.11.20 manifest.
+- The comparison found 7,144 files present in the 2026.11.17 tree but absent from the 2026.11.20 tree. These files were deliberately not mass-deleted by the incremental patch; absence from a decompiled archive alone does not establish that every file should be removed from the repository.
+- The incremental patch was checked with `git apply --check` against the supplied 2026.11.17 decompiled tree. This does not confirm that the repository's current tree is an exact match.
+- APK rebuild, signing verification and on-device/emulator testing have not been completed for this update. Do not treat the patch as a verified reproducible build.
 
 See [android/README.md](android/README.md) for the Android source-line overview and build information. Third-party source notices are available in [android/editor-2026-11/NOTICE.md](android/editor-2026-11/NOTICE.md).
 
