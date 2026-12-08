@@ -73,6 +73,12 @@ def test_css_declarations_and_nesting():
     nested = next(x for x in properties.findall("SPAN")
                   if x.findtext("BEGIN") == "{")
     assert nested.get("DELEGATE") == "PROPERTIES"
+    global_rules = root.find('.//RULES[@SET="GLOBAL"]')
+    at_pattern = next(x.text for x in global_rules.findall("SEQ_REGEXP")
+                      if x.get("TYPE") == "KEYWORD1")
+    at_matcher = re.compile(at_pattern)
+    for rule in ("@media", "@container", "@scope", "@starting-style"):
+        assert at_matcher.match(rule), rule
     main = root.find("RULES")
     assert any((x.text or "").strip() == "&" for x in main.findall("SEQ"))
 
