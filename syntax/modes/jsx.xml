@@ -24,6 +24,9 @@
     <IMPORT DELEGATE="common-ecmascript::MAIN"/>
   </RULES>
   <RULES DEFAULT="MARKUP" IGNORE_CASE="FALSE" NO_WORD_SEP="-_:" SET="TAG">
+    <!-- JSX prop names and spread-prop syntax. -->
+    <SEQ_REGEXP TYPE="KEYWORD2" AT_WORD_START="TRUE">(?:[A-Za-z_$][\w$.-]*|aria-[\w-]+|data-[\w-]+)(?=\s*(?:=|/?>))</SEQ_REGEXP>
+    <SEQ TYPE="OPERATOR">...</SEQ>
     <SPAN TYPE="LITERAL1" ESCAPE="\" NO_LINE_BREAK="TRUE">
       <BEGIN>"</BEGIN>
       <END>"</END>
