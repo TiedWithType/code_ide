@@ -13,7 +13,30 @@ Zmiany Androida i instrukcja budowania: [android/README.md](android/README.md).
 - hardware accelerated
 - in-app update check via Help
 
-## Latest update — Expressive You 2026.11.20
+## Latest update — Expressive You 2026.12.09
+
+Version: `Expressive You - 2026.12.09`  
+Version code: `20261209`  
+Android: minSdk 31 / targetSdk 34
+
+### Font assets and loading
+
+- Reduced the size of bundled fonts in `assets/fonts`.
+- Subsetted Fantasque Mono for its use as a programming-code font by removing unused Nerd Font private-use icon glyphs while retaining the characters needed for source-code display.
+- Optimized DM Mono and Space Mono by removing TrueType hinting-related tables (`fpgm`, `prep` and `cvt `) while preserving their glyphs and Unicode character mappings.
+- Left Google Sans Flex and Material Symbols Rounded unchanged because they were already distributed in WOFF2 format and did not require further optimization.
+- Replaced the previous font-loading implementation with `WebAssetsLoader` and centralized font asset loading through that mechanism.
+
+### Help and version metadata
+
+- Updated the application version metadata to `Expressive You - 2026.12.09` (`versionCode: 20261209`).
+- Updated the version/build references in the Help pages to `2026.12.09` / `20261209`.
+
+### Scope
+
+These changes focus on bundled font assets, font loading and release-version references. No intentional changes were made to editor behavior, syntax-highlighting rules or the visual design.
+
+## Previous update — Expressive You 2026.11.20
 
 Version: `Expressive You - 2026.11.20`  
 Version code: `20261120`  
