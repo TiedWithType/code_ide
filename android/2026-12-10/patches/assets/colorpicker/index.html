@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Color</title>
+<style>
+:root{
+  --surface:#1d1b22; --surface-2:#26232d; --surface-3:#332f3b; --line:#3a3642;
+  --text:#ece6f0; --muted:#a49db0; --ok:#a5e3a0; --warn:#ffb4ab; color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:transparent;color:var(--text);font:14px/1.35 system-ui,Roboto,sans-serif;user-select:none}
+body{display:flex;align-items:center;min-height:100vh}
+.card{background:var(--surface);border-radius:20px;padding:16px;width:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+h1{font:600 15px ui-monospace,"Roboto Mono",monospace;margin:0;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.preview{display:grid;grid-template-columns:1fr 1fr;border-radius:12px;overflow:hidden;border:1px solid var(--line);min-height:64px}
+.preview.single{grid-template-columns:1fr}
+.pv{padding:10px 12px;display:flex;flex-direction:column;justify-content:center;gap:2px;font-family:ui-monospace,"Roboto Mono",monospace;position:relative}
+.pv .sample{font-size:17px;font-weight:600}
+.pv .tag{font:500 10px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.pv .chip{position:absolute;right:10px;top:10px;width:22px;height:22px;border-radius:6px;box-shadow:0 0 0 1px #0004 inset}
+.badge{align-self:flex-start;font:600 11px system-ui,sans-serif;padding:3px 8px;border-radius:6px;background:var(--surface-2);color:var(--muted)}
+.badge.good{color:var(--ok)} .badge.bad{color:var(--warn)}
+.plane{position:relative;border-radius:12px;overflow:hidden;touch-action:none;height:150px}
+.plane canvas{width:100%;height:100%;display:block}
+.knob{position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #0008,0 2px 6px #0008;pointer-events:none;will-change:transform}
+.sliders{display:flex;flex-direction:column;gap:6px}
+.row{display:grid;grid-template-columns:18px 1fr 64px;align-items:center;gap:10px}
+.row label{font:700 12px ui-monospace,monospace;color:var(--muted);text-align:center}
+.row input[type=number]{width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:6px 8px;font:13px ui-monospace,monospace;text-align:right}
+input[type=range]:focus{outline:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;margin:0;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:var(--track,#444);box-shadow:0 0 0 1px #0006 inset}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-5px;border-radius:50%;background:var(--thumb,#fff);border:3px solid #fff;box-shadow:0 1px 4px #000a}
+#txt{width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 12px;font:14px ui-monospace,"Roboto Mono",monospace;user-select:text}
+#txt.err{border-color:var(--warn)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:4px}
+.actions button{height:48px;border-radius:10px;font:600 15px system-ui,sans-serif;letter-spacing:.01em;border:1px solid var(--line);background:transparent;color:var(--muted)}
+.actions button.primary{background:var(--surface-3);border-color:var(--surface-3);color:var(--text)}
+.actions button:active{filter:brightness(1.2)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="card" role="dialog" aria-labelledby="title">
+  <h1 id="title">Color</h1>
+  <div class="preview" id="preview">
+    <div class="pv" id="pv-old"><span class="tag" data-t="before"></span><span class="sample" id="s-old">Aa 123</span><span class="chip" id="c-old"></span></div>
+    <div class="pv" id="pv-new"><span class="tag" data-t="after"></span><span class="sample" id="s-new">Aa 123</span><span class="chip" id="c-new"></span></div>
+  </div>
+  <span class="badge hidden" id="contrast"></span>
+  <div class="plane" id="plane"><canvas id="cv"></canvas><div class="knob" id="knob"></div></div>
+  <div class="sliders" id="sl"></div>
+  <input id="txt" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="CSS color">
+  <div class="actions">
+    <button id="cancel" data-t="cancel"></button>
+    <button id="ok" class="primary" data-t="ok"></button>
+  </div>
+</div>
+<script>
+"use strict";
+const I18N={
+  en:{before:"before",after:"after",cancel:"Cancel",ok:"Select",contrast:"contrast",color:"Color"},
+  pl:{before:"przed",after:"po",cancel:"Anuluj",ok:"Wybierz",contrast:"kontrast",color:"Kolor"}
+};
+const L=I18N[(navigator.language||"en").toLowerCase().startsWith("pl")?"pl":"en"];
+document.querySelectorAll("[data-t]").forEach(e=>e.textContent=L[e.dataset.t]);
+
+/* ---------- kolor (sRGB, HSV) ---------- */
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const lin=c=>c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4;
+const lum=rgb=>{const[r,g,b]=rgb.map(lin);return .2126*r+.7152*g+.0722*b;};
+const contrast=(x,y)=>{const a=lum(x),b=lum(y);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);};
+function rgb2hsv([r,g,b]){const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;let h=0;
+  if(d){h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360;}
+  return [h,M?d/M:0,M];}
+function hsv2rgb([h,s,v]){const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1));};return [f(5),f(3),f(1)];}
+const hex2=x=>Math.round(clamp(x,0,1)*255).toString(16).padStart(2,"0");
+const hex=rgb=>"#"+rgb.map(hex2).join("");
+const css=rgb=>"rgb("+rgb.map(c=>Math.round(clamp(c,0,1)*255)).join(",")+")";
+function parseArgb(s){ // AARRGGBB z Integer.toHexString; alfa pomijana
+  if(!s||!/^[0-9a-f]{1,8}$/i.test(s)) return null;
+  const n=parseInt(s.slice(-6).padStart(6,"0"),16);
+  return [(n>>16)&255,(n>>8)&255,n&255].map(x=>x/255);
+}
+const probe=document.createElement("canvas").getContext("2d");
+function parseCss(t){ // dowolny kolor CSS -> sRGB
+  t=t.trim(); if(!t) return null;
+  const m=t.match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if(m){let h=m[1]; if(h.length===3) h=[...h].map(c=>c+c).join("");
+    return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255);}
+  probe.fillStyle="#010203"; probe.fillStyle=t;
+  if(probe.fillStyle==="#010203") return null;
+  probe.clearRect(0,0,1,1); probe.fillRect(0,0,1,1);
+  const d=probe.getImageData(0,0,1,1).data; return [d[0]/255,d[1]/255,d[2]/255];
+}
+
+/* ---------- stan ---------- */
+const P=new URLSearchParams(location.hash.slice(1));
+const init=parseArgb(P.get("c"))||[1,1,1];
+const bgRgb=parseArgb(P.get("bg"));
+const label=P.get("label");
+const S={rgb:init.slice(),hsv:rgb2hsv(init)};
+function setRgb(rgb){S.rgb=rgb.map(c=>clamp(c,0,1));const h=rgb2hsv(S.rgb);if(h[1]<1e-3)h[0]=S.hsv[0];if(h[2]<1e-3)h[1]=S.hsv[1];S.hsv=h;}
+function setHsv(hsv){S.hsv=hsv;S.rgb=hsv2rgb(hsv);}
+
+/* ---------- suwaki ---------- */
+const DEF=[["H",0,360,"h"],["R",0,255,"r"],["G",0,255,"g"],["B",0,255,"b"]];
+const sl=document.getElementById("sl"), rows={};
+for(const [name,min,max,key] of DEF){
+  const row=document.createElement("div"); row.className="row";
+  row.innerHTML=`<label>${name}</label><input type="range" min="${min}" max="${max}" step="1"><input type="number" min="${min}" max="${max}" step="1" inputmode="numeric">`;
+  const [r,n]=row.querySelectorAll("input");
+  const set=v=>{v=clamp(Math.round(+v),min,max); if(Number.isNaN(v))return;
+    if(key==="h") setHsv([v,S.hsv[1],S.hsv[2]]);
+    else {const rgb=S.rgb.slice(); rgb["rgb".indexOf(key)]=v/255; setRgb(rgb);}
+    schedule(key);};
+  r.addEventListener("input",()=>set(r.value)); n.addEventListener("change",()=>set(n.value));
+  rows[key]={row,r,n}; sl.appendChild(row);
+}
+const grad=st=>`linear-gradient(90deg,${st.join(",")})`;
+function updateSliders(skip){
+  const V={h:S.hsv[0],r:S.rgb[0]*255,g:S.rgb[1]*255,b:S.rgb[2]*255};
+  for(const k in rows){
+    const {row,r,n}=rows[k];
+    if(k!==skip) r.value=Math.round(V[k]);
+    if(document.activeElement!==n) n.value=Math.round(V[k]);
+    const st= k==="h" ? [0,60,120,180,240,300,360].map(h=>css(hsv2rgb([h,Math.max(S.hsv[1],.6),Math.max(S.hsv[2],.7)])))
+                      : [0,1].map(x=>{const c=S.rgb.slice();c["rgb".indexOf(k)]=x;return css(c);});
+    row.style.setProperty("--track",grad(st));
+    row.style.setProperty("--thumb",css(S.rgb));
+  }
+}
+
+/* ---------- płaszczyzna S×V ---------- */
+const plane=document.getElementById("plane"), cv=document.getElementById("cv"), ctx=cv.getContext("2d"), knob=document.getElementById("knob");
+let drawnHue=-1, cw=0, ch=0;
+function drawPlane(){
+  const w=Math.max(2,Math.round(plane.clientWidth)), h=Math.max(2,Math.round(plane.clientHeight));
+  const hue=Math.round(S.hsv[0]);
+  if(w===cw&&h===ch&&hue===drawnHue) return;      // brak zmian: nie czyść płótna
+  if(w!==cw||h!==ch){cv.width=cw=w; cv.height=ch=h;}
+  drawnHue=hue;
+  ctx.fillStyle=css(hsv2rgb([hue,1,1])); ctx.fillRect(0,0,w,h);
+  let g=ctx.createLinearGradient(0,0,w,0); g.addColorStop(0,"#fff"); g.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+  g=ctx.createLinearGradient(0,0,0,h); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"#000");
+  ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+}
+function placeKnob(){
+  const x=S.hsv[1]*plane.clientWidth-11, y=(1-S.hsv[2])*plane.clientHeight-11;
+  knob.style.transform=`translate(${x}px,${y}px)`; knob.style.background=css(S.rgb);
+}
+function planeAt(e){
+  const b=plane.getBoundingClientRect();
+  setHsv([S.hsv[0],clamp((e.clientX-b.left)/b.width,0,1),1-clamp((e.clientY-b.top)/b.height,0,1)]);
+  schedule();
+}
+plane.addEventListener("pointerdown",e=>{plane.setPointerCapture(e.pointerId);planeAt(e);e.preventDefault();});
+plane.addEventListener("pointermove",e=>{if(plane.hasPointerCapture(e.pointerId))planeAt(e);});
+
+/* ---------- tekst, podgląd ---------- */
+const txt=document.getElementById("txt");
+txt.addEventListener("input",()=>{const p=parseCss(txt.value); txt.classList.toggle("err",!p); if(p){setRgb(p);schedule("txt");}});
+txt.addEventListener("keydown",e=>{if(e.key==="Enter")txt.blur();});
+const $=id=>document.getElementById(id);
+$("title").textContent=label||L.color;
+if(P.get("old")==="0"){$("pv-old").classList.add("hidden");$("preview").classList.add("single");}
+if(bgRgb){
+  $("pv-new").style.background=$("pv-old").style.background=css(bgRgb);
+  $("s-old").style.color=css(init); if(label) $("s-new").textContent=$("s-old").textContent=label;
+  $("contrast").classList.remove("hidden");
+} else { $("pv-old").style.background=css(init); $("s-old").textContent=hex(init).toUpperCase(); $("s-old").style.color=lum(init)>.18?"#000":"#fff"; }
+$("c-old").style.background=css(init);
+
+function render(skip){
+  drawPlane(); placeKnob(); updateSliders(skip);
+  if(skip!=="txt"){txt.value=hex(S.rgb);txt.classList.remove("err");}
+  $("c-new").style.background=css(S.rgb);
+  if(bgRgb){
+    $("s-new").style.color=css(S.rgb);
+    const cr=contrast(S.rgb,bgRgb), b=$("contrast");
+    b.textContent=`${L.contrast} ${cr.toFixed(2)}:1 · ${cr>=7?"AAA":cr>=4.5?"AA":cr>=3?"AA large":"✕"}`;
+    b.className="badge "+(cr>=4.5?"good":"bad");
+  } else {
+    $("pv-new").style.background=css(S.rgb); $("s-new").textContent=hex(S.rgb).toUpperCase(); $("s-new").style.color=lum(S.rgb)>.18?"#000":"#fff";
+  }
+}
+// jedna aktualizacja na klatkę: płynne przeciąganie bez migotania
+let pending=null, queued=false;
+function schedule(skip){pending=skip; if(queued) return; queued=true;
+  requestAnimationFrame(()=>{queued=false; render(pending);});}
+
+function send(u){window.__result=u; location.href=u;}
+$("ok").onclick=()=>send("codeide-color:ok:ff"+S.rgb.map(hex2).join(""));
+$("cancel").onclick=()=>send("codeide-color:cancel");
+window.addEventListener("resize",()=>schedule());
+render();
+</script>
+</body>
+</html>

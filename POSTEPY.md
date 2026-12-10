@@ -151,3 +151,33 @@ Zakres: zmiany użytkownika na bazie `com.code.ide.apk` 2026.11.14 (SHA-256 `b45
 - [ ] Pomiary czasu/pamięci dla dużych plików; stałe 32 MiB i 16 B/bajt to szacunki.
 - [x] Commit i push do `main`: `d656d149e3ba7cb3e02dd41bb3d8bdb5e9928c43` (33 pliki). [ ] Tag `editor-20261117` i GitHub Release pozostają do utworzenia; APK zostanie dodany przez użytkownika.
 
+# Aktualizacja 2026-12-10 — Expressive You 2026.12.10 (versionCode 20261210)
+
+Baza: wydanie 2026.12.09. Źródła i skrypty: `android/2026-12-10/`.
+
+- [x] Kolory 1:1 dla wszystkich tokenów jEdit; 18 motywów z kolorami tokenów; nowe kolory `digit`.
+- [x] Lista motywów (siatka nazw tokenów, 4 w rzędzie) i edytor motywu z nazwami tokenów; zapis/usuwanie kluczy tokenów.
+- [x] Nowe okno wyboru koloru (WebView, sRGB, kontrast WCAG); usunięty holocolorpicker; naprawione czyszczenie płótna (czarny podgląd) i miganie przy przeciąganiu.
+- [x] Usunięte pozostałości FTP/FTPS/SFTP i integracja SL4A (kod, menu, skróty, zasoby).
+- [x] Emmet: usunięty martwy silnik Java; okno tekstu zamiast całego dokumentu; podpowiedzi tylko dla obsługiwanych składni.
+- [x] Skrót „Uruchom polecenie zewnętrzne” działa dla plików lokalnych; opisy poleceń zewnętrznych bez „serwera”.
+- [x] Pomoc: polecenia zewnętrzne, kolory tokenów, okno koloru, Emmet, licencje.
+
+## Weryfikacja
+
+- [x] Podpis v2 kluczem `CN=Android APK Signing` (`1cb5322e…ef57`), `apksigtool verify` — OK; uszkodzona kopia odrzucona.
+- [x] Ponowna dekompilacja bez odwołań do usuniętych klas i zasobów.
+- [x] Testy hosta: Emmet 43, podpowiedzi 15, okno tekstu, okno koloru (Chromium).
+- [x] Spójność wersji: `apktool.yml`, pomoc, README, wydanie `2026.12.10`.
+- Artefakt: `Code.IDE.apk` w wydaniu `2026.12.10`, SHA-256 `6a8794e6bf15a3bc6462ae81cb2648071b714fdeeafe8545940b98c04801b091`.
+
+## Odstępstwa (reguły.md)
+
+- Zmiany w smali pisane ręcznie, bez Kotlina (pkt 1): w środowisku brak D8/R8, więc nie dało się skompilować nowego kodu do dex. Logika okna Emmet i okna koloru jest w JS/HTML, testowana na hoście.
+- Podpis wykonany własnym skryptem v2 (brak `apksigner`), sprawdzony niezależnym weryfikatorem.
+
+## Niewykonane
+
+- [ ] Test na urządzeniu (lista w `ZGODNOSC.md`, sekcja 2026-12-10).
+- [ ] Weryfikator ART dla ręcznie pisanego smali (uruchomienie na urządzeniu/emulatorze).
+

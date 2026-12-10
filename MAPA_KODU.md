@@ -57,3 +57,11 @@
 - `stubs/` — sygnatury klas istniejących w smali (tylko do kompilacji, nie trafiają do APK).
 - `test/`, `run_host_tests.sh`, `reference/` — testy hosta, w tym test różnicowy portu z oryginalnym AOSP (`port_ssb.py`, `make_reference.py`).
 
+## Wydanie 2026.12.10 (`android/2026-12-10/`)
+
+- `README.md` — zakres zmian, budowanie, weryfikacja.
+- `build_20261210.sh` — pełna ścieżka budowania z APK 2026.12.09.
+- `patches/` — idempotentne skrypty: `apply_token_themes.py` (kolory tokenów, edytor motywów), `apply_color_picker.py` (okno koloru), `remove_ftp_sl4a.py`, `apply_emmet.py`, `update_help.py`, `apksign_v2.py`; dane: `themes.properties`, `theme_methods.smali`, `smali/`, `assets/colorpicker/`.
+- `test/` — testy hosta okna tekstu Emmet i okna koloru.
+- Plan dalszych prac: `PLAN.md` w katalogu głównym.
+

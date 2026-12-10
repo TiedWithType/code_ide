@@ -68,3 +68,16 @@ odrzuci aktualizację nad wydaniem 20260922. Do decyzji: zachować nowy klucz i 
 
 Ograniczenia: brak emulatora/urządzenia; testy hosta, kompilacja i dekompilacja nie zastępują tych prób.
 
+# Przegląd zgodności — 2026-12-10
+
+## Testy urządzenia — niewykonane w tym środowisku
+
+1. Start aplikacji i otwarcie menu: brak pozycji SL4A; menu „Udostępnij/Uruchom” dla pliku lokalnego, HTML i niezapisanego.
+2. Skróty klawiszowe: „Uruchom polecenie zewnętrzne” dla zapisanego pliku lokalnego; brak skrótów SL4A w Ustawieniach.
+3. Ustawienia → Polecenia zewnętrzne: tytuł kategorii, dodanie/edycja/usunięcie polecenia, uruchomienie z `${file}`, `${name}`, `${path}`.
+4. Motywy: lista (siatka tokenów bez ucinania na 320–411 dp), edytor (19 pól), zapis, usunięcie, motyw z poprzedniej wersji.
+5. Okno koloru: wysokość okna, przeciąganie płaszczyzny i suwaków, wpisanie koloru CSS, „Wybierz/Anuluj”, wstawianie koloru do tekstu z menu.
+6. Kolorowanie: HTML, CSS, JS/TS, Python, Markdown — rozróżnienie KEYWORD1–4, LITERAL1–4, DIGIT, COMMENT1–4.
+7. Emmet: rozwijanie (menu, Ctrl+Space) i podpowiedzi w małym i dużym pliku (> 64 Ki przed kursorem), pola Tab/Shift+Tab, własne snippety; brak podpowiedzi w plikach np. Python.
+8. Aktualizacja nad zainstalowanym 2026.12.09 (ten sam certyfikat — powinna przejść).
+

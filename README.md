@@ -8,12 +8,47 @@ Zmiany Androida i instrukcja budowania: [android/README.md](android/README.md).
 #### Main features
 - refreshed UI look
 - customized fonts
-- 21 themes (syntax highlighting)
+- 18 themes with a separate color for every syntax token
 - lot of syntax modes, like smali, xml, html, etc. (check in app)
 - hardware accelerated
 - in-app update check via Help
 
-## Latest update — Expressive You 2026.12.09
+## Latest update — Expressive You 2026.12.10
+
+Version: `Expressive You - 2026.12.10`  
+Version code: `20261210`  
+Android: minSdk 31 / targetSdk 34  
+Build sources: [android/2026-12-10](android/2026-12-10/README.md)
+
+### Syntax colors
+- Every jEdit token type has its own theme color (`KEYWORD1–4`, `LITERAL1–4`, `COMMENT1–4`, `FUNCTION`, `OPERATOR`, `LABEL`, `DIGIT`, `MARKUP`, `INVALID`, plus `NULL` for plain text). Previously 18 token types shared 10 colors, so types looked like keywords and the “type” color was only used for numbers.
+- All 18 built-in themes have new per-token colors. Number colors (`DIGIT`) were chosen to stand apart from the other tokens (e.g. electric blue `#0a84ff` in Tokyo Night).
+- The theme list shows token names in their colors (4 per row); the theme editor lists all tokens by name with their role.
+- Custom themes save every token color. Themes created in older versions load unchanged (missing tokens use their former group color).
+
+### Color picker
+- New picker: saturation/brightness plane, H/R/G/B sliders, any CSS color in the text field, live preview on the theme background with WCAG contrast. Replaces the old holocolorpicker library.
+
+### Removed
+- FTP/FTPS/SFTP leftovers (menu branches, shortcuts, file-system types, password dialog, strings) and the SL4A script runner (menu items, shortcuts, intent builder).
+- The unused legacy Java Emmet engine.
+
+### Emmet
+- Expansion and suggestions send only the text around the caret (up to 64 Ki characters before it) to the Emmet engine instead of the whole document, and no longer copy the entire file on every suggestion. Suggestions run only in languages that Emmet supports.
+
+### Fixes
+- The “Run external command” keyboard shortcut works for saved local files (it previously only worked for SFTP files).
+- The external-command preference texts no longer refer to SFTP/servers.
+
+### Help
+- “Remote files & commands” replaced by “External commands”; token colors, color picker and Emmet notes updated; license page lists jEditSyntax and Emmet.
+
+### Verification and limits
+- Signed with the existing key (certificate SHA-256 `1cb5322e…ef57`), APK Signature Scheme v2 verified. SHA-256 of the APK: `6a8794e6bf15a3bc6462ae81cb2648071b714fdeeafe8545940b98c04801b091`.
+- Host tests: Emmet 43 + 15 cases, text-window test, color picker test in Chromium.
+- Not tested on an Android device yet. The hand-written smali was assembled and decompiled again, but not run through the ART verifier.
+
+## Previous update — Expressive You 2026.12.09
 
 Version: `Expressive You - 2026.12.09`  
 Version code: `20261209`  
@@ -36,7 +71,7 @@ Android: minSdk 31 / targetSdk 34
 
 These changes focus on bundled font assets, font loading and release-version references. No intentional changes were made to editor behavior, syntax-highlighting rules or the visual design.
 
-## Previous update — Expressive You 2026.11.20
+## Older update — Expressive You 2026.11.20
 
 Version: `Expressive You - 2026.11.20`  
 Version code: `20261120`  
