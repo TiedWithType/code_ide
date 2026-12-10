@@ -81,3 +81,12 @@ Ograniczenia: brak emulatora/urządzenia; testy hosta, kompilacja i dekompilacja
 7. Emmet: rozwijanie (menu, Ctrl+Space) i podpowiedzi w małym i dużym pliku (> 64 Ki przed kursorem), pola Tab/Shift+Tab, własne snippety; brak podpowiedzi w plikach np. Python.
 8. Aktualizacja nad zainstalowanym 2026.12.09 (ten sam certyfikat — powinna przejść).
 
+# Przegląd zgodności — 2026-12-11
+
+## Testy urządzenia — niewykonane w tym środowisku
+
+1. Menu: brak „Uruchom polecenie zewnętrzne”; „Udostępnij” dla zapisanego HTML (wybór udostępnij/podgląd) i innego pliku (od razu udostępnianie); komunikat dla niezapisanego pliku.
+2. Ustawienia: brak kategorii „Polecenia zewnętrzne”; skróty klawiszowe bez „Uruchom polecenie zewnętrzne”; pozostałe skróty kategorii (wyślij plik, podgląd) działają.
+3. Otwieranie/zapisywanie plików lokalnych i lista ostatnich (zmienione wartości `FileSystem$TYPE`).
+4. Instalacja nad 2026.12.10 (ten sam certyfikat); opcjonalnie `adb install --incremental` z plikiem `.idsig`.
+5. Punkty z sekcji 2026-12-10, które nadal nie zostały sprawdzone.

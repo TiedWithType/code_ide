@@ -181,3 +181,24 @@ Baza: wydanie 2026.12.09. Źródła i skrypty: `android/2026-12-10/`.
 - [ ] Test na urządzeniu (lista w `ZGODNOSC.md`, sekcja 2026-12-10).
 - [ ] Weryfikator ART dla ręcznie pisanego smali (uruchomienie na urządzeniu/emulatorze).
 
+# Aktualizacja 2026-12-11 — Expressive You 2026.12.11 (versionCode 20261211)
+
+Baza: opublikowane `Code.IDE.apk` 2026.12.10 (SHA-256 zgodne z artefaktem wydania). Źródła: `android/2026-12-11/`.
+
+- [x] Usunięte polecenia zewnętrzne (menu, skrót, ustawienia, wykonywanie, zasoby, manifest).
+- [x] Usunięte pozostałości chmury: `DROPBOX`, `BOX`, `GIT`, `DRIVE`, `ROOT`; neutralne teksty `remote_*`.
+- [x] „Udostępnij” przepisane w Kotlinie (`ShareActions.kt` → `classes3.dex`).
+- [x] Środowisko: Build-Tools 35.0.1, android.jar 34, R8 9.6.1, Kotlin 2.1.21.
+- [x] Podpis `apksigner` v2 + v3 + v4 (`.idsig`), `zipalign -P 16`.
+- [x] Pomoc: bez strony poleceń zewnętrznych; build 20261211.
+
+## Weryfikacja
+
+- [x] `apksigner verify` v2/v3/v4, certyfikat `1cb5322e…ef57`.
+- [x] Ponowna dekompilacja bez usuniętych klas i zasobów; D8 przetwarza wszystkie dex bez błędów.
+- Artefakt: `Code.IDE.apk` SHA-256 `9aefc41b6667b9b383c8994d4f8194fc9dbd8978d301e42829d2cb2b8e658b4a` + `Code.IDE.apk.idsig`.
+
+## Niewykonane
+
+- [ ] Test na urządzeniu (`ZGODNOSC.md`, 2026-12-11).
+- [ ] Tag i Release `2026.12.11` (sesja nie ma uprawnień — wykonuje właściciel).

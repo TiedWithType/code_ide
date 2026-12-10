@@ -13,7 +13,29 @@ Zmiany Androida i instrukcja budowania: [android/README.md](android/README.md).
 - hardware accelerated
 - in-app update check via Help
 
-## Latest update — Expressive You 2026.12.10
+## Latest update — Expressive You 2026.12.11
+
+Version: `Expressive You - 2026.12.11`  
+Version code: `20261211`  
+Android: minSdk 31 / targetSdk 34  
+Build sources: [android/2026-12-11](android/2026-12-11/README.md)
+
+### Removed
+- External commands: menu item, keyboard shortcut, settings screen and command execution. In this build the settings screen only opened a “premium” dialog.
+- Leftover cloud file-system types (Dropbox, Box, Git, Drive, Root); connection texts are now neutral.
+
+### Changed
+- **Share** is rewritten in Kotlin: a saved local HTML file offers *Send file* or *Preview in browser*; any other saved file is shared directly.
+
+### Build and signing
+- First build with new code in Kotlin (R8, no Kotlin runtime left in the APK: +2.6 KB dex).
+- Signed with `apksigner` using APK Signature Scheme v2 + v3, plus a v4 signature file (`.idsig`) for `adb install --incremental`.
+
+### Verification and limits
+- Same certificate as before (SHA-256 `1cb5322e…ef57`), v2/v3/v4 verified, `zipalign -P 16` verified. APK SHA-256: `9aefc41b6667b9b383c8994d4f8194fc9dbd8978d301e42829d2cb2b8e658b4a`.
+- All dex files re-processed by D8 without errors. Not tested on an Android device yet.
+
+## Previous update — Expressive You 2026.12.10
 
 Version: `Expressive You - 2026.12.10`  
 Version code: `20261210`  
@@ -48,7 +70,7 @@ Build sources: [android/2026-12-10](android/2026-12-10/README.md)
 - Host tests: Emmet 43 + 15 cases, text-window test, color picker test in Chromium.
 - Not tested on an Android device yet. The hand-written smali was assembled and decompiled again, but not run through the ART verifier.
 
-## Previous update — Expressive You 2026.12.09
+## Older update — Expressive You 2026.12.09
 
 Version: `Expressive You - 2026.12.09`  
 Version code: `20261209`  

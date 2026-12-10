@@ -65,3 +65,10 @@
 - `test/` — testy hosta okna tekstu Emmet i okna koloru.
 - Plan dalszych prac: `PLAN.md` w katalogu głównym.
 
+## Wydanie 2026.12.11 (`android/2026-12-11/`)
+
+- `build_20261211.sh` — budowanie z APK 2026.12.10 (Kotlin → `classes3.dex`, `apksigner` v2/v3/v4).
+- `patches/remove_external_cloud.py` — usunięcie poleceń zewnętrznych i typów chmury.
+- `patches/kotlin/com/aor/droidedit/ShareActions.kt` — akcja „Udostępnij” (pierwszy kod w Kotlinie).
+- `patches/stubs/`, `patches/build_kotlin.sh` — kompilacja Kotlina względem klas aplikacji.
+- `patches/update_help_20261211.py` — pomoc.
