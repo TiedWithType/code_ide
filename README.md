@@ -29,7 +29,7 @@ Build sources: [android/2026-12-14](android/2026-12-14/README.md)
 
 ### Verification and limits
 - Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 591 classes / 0 problems, all dex re-processed by D8, 77 Kotlin host checks pass. APK SHA-256: `949dad28b4a2d98444c2cd8aaab4bce220b2cb84105fa59dad0a441df779e02a`.
-- Not yet checked on a device.
+- Dialog appearance confirmed by the user on a phone.
 
 ## Previous update — Expressive You 2026.12.13
 

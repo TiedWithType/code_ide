@@ -274,5 +274,5 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.13. Szczegóły: `android/2026-12-14/R
 
 ## Niewykonane
 
-- [ ] Test na urządzeniu (`ZGODNOSC.md`, 2026-12-14).
+- [x] Test na urządzeniu (`ZGODNOSC.md`, 2026-12-14) – użytkownik potwierdził wygląd okien; punkty szczegółowe nie były zgłaszane osobno.
 - [ ] Tag i Release `2026.12.14` – do wykonania przez właściciela (sesja nie ma uprawnień); treść w `android/2026-12-14/RELEASE_NOTES.md`.

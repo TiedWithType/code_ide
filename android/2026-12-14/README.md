@@ -56,6 +56,6 @@ Klucz i certyfikat podaje się ścieżką – nie są częścią repozytorium.
 
 ## Niewykonane
 
-- **Test na urządzeniu** – lista w `ZGODNOSC.md`, sekcja 2026-12-14 (wygląd okien nie był oglądany na telefonie;
-  w tym środowisku brak emulatora).
+- **Test na urządzeniu** – użytkownik potwierdził wygląd okien na telefonie; punkty szczegółowe z `ZGODNOSC.md`
+  (sekcja 2026-12-14) nie były zgłaszane osobno.
 - Tag i Release `2026.12.14` – sesja nie ma do tego uprawnień; treść w `RELEASE_NOTES.md`, plik `Code.IDE.apk`.

@@ -15,7 +15,7 @@ Szczegóły wykonanych zmian: `POSTEPY.md`; testy urządzenia: `ZGODNOSC.md`; ma
 ## Zrobione (2026.12.14)
 
 - [x] Okna dialogowe w stylu Material 3 (wspólny wygląd, przyciski destrukcyjne, ikona nad tytułem), poprawione teksty okien EN/PL.
-- [ ] Test okien na urządzeniu (`ZGODNOSC.md`, 2026-12-14).
+- [x] Wygląd okien potwierdzony na urządzeniu przez użytkownika.
 
 ## Zrobione (2026.12.13)
 

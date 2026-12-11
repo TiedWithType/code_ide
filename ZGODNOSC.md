@@ -139,7 +139,10 @@ Bez nowych zależności i uprawnień. Styl okien nakładany po `AlertDialog.show
 (`getButton`, `findViewById(android.R.id.message)`); systemowy tytuł szukany po identyfikatorze `android:id/alertTitle`
 (brak = tytuł bez zmian). Kolor treści `android.R.color.system_neutral2_200` (API 31, zgodne z minSdk 31).
 
-## Testy urządzenia — niewykonane w tym środowisku
+## Testy urządzenia
+
+Użytkownik potwierdził na urządzeniu wygląd nowych okien („okna wyglądają dobrze”). Szczegółowe punkty poniżej
+nie były zgłaszane osobno.
 
 1. Zamykanie pliku ze zmianami: tytuł z ikoną nad nim, nazwa pliku w treści, „Nie zapisuj” po lewej w kolorze błędu,
    „Anuluj” i „Zapisz” po prawej w jednym wierszu; każdy przycisk robi to co wcześniej (odrzuć / nic / zapisz i zamknij).
