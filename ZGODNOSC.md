@@ -133,3 +133,18 @@ aplikacji – przy następnym wydaniu.
 11. ✅ Menu edytora (pozycje zależne od dawnego warunku `app_name`) wygląda jak w 2026.12.12.
 12. Punkty z sekcji 2026-12-10 – 2026-12-12, które nadal nie zostały sprawdzone.
 
+# Przegląd zgodności — 2026-12-14
+
+Bez nowych zależności i uprawnień. Styl okien nakładany po `AlertDialog.show()` przez publiczne API
+(`getButton`, `findViewById(android.R.id.message)`); systemowy tytuł szukany po identyfikatorze `android:id/alertTitle`
+(brak = tytuł bez zmian). Kolor treści `android.R.color.system_neutral2_200` (API 31, zgodne z minSdk 31).
+
+## Testy urządzenia — niewykonane w tym środowisku
+
+1. Zamykanie pliku ze zmianami: tytuł z ikoną nad nim, nazwa pliku w treści, „Nie zapisuj” po lewej w kolorze błędu,
+   „Anuluj” i „Zapisz” po prawej w jednym wierszu; każdy przycisk robi to co wcześniej (odrzuć / nic / zapisz i zamknij).
+2. Wyjście z niezapisanymi plikami, nadpisanie istniejącego pliku, plik zmieniony przez inną aplikację (Wczytaj ponownie / Ignoruj).
+3. Okna bez ikony (wybór kodowania, zmiana składni, skojarzenie składni, błąd zapisu, łączenie): tytuł większy od treści, przyciski bez wersalików.
+4. Usuwanie motywu i folderu SAF: „Usuń” w kolorze błędu.
+5. Wybór systemu plików: ikona nad tytułem.
+6. Wąski ekran / duża czcionka systemowa: przyciski przechodzą do kolumny bez obcinania tekstu.

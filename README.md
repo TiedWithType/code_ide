@@ -13,7 +13,25 @@ Zmiany Androida i instrukcja budowania: [android/README.md](android/README.md).
 - hardware accelerated
 - in-app update check via Help
 
-## Latest update — Expressive You 2026.12.13
+## Latest update — Expressive You 2026.12.14
+
+Version: `Expressive You - 2026.12.14`  
+Version code: `20261214`  
+Android: minSdk 31 / targetSdk 34  
+Build sources: [android/2026-12-14](android/2026-12-14/README.md)
+
+### Dialogs
+- One Material 3 look for every dialog: larger title, smaller secondary body text, text buttons in the accent color without capitals.
+- Irreversible actions (*Don't save*, *Exit* without saving, *Replace*, *Delete*) use the error color.
+- Warning dialogs show the icon centered above the title.
+- Closing an unsaved file asks **Save changes?**, names the file and offers *Don't save* · *Cancel* · *Save* in one row.
+- Clearer English and Polish dialog texts; invisible zero-width characters removed from Polish strings.
+
+### Verification and limits
+- Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 591 classes / 0 problems, all dex re-processed by D8, 77 Kotlin host checks pass. APK SHA-256: `949dad28b4a2d98444c2cd8aaab4bce220b2cb84105fa59dad0a441df779e02a`.
+- Not yet checked on a device.
+
+## Previous update — Expressive You 2026.12.13
 
 Version: `Expressive You - 2026.12.13`  
 Version code: `20261213`  
@@ -53,7 +71,7 @@ New help pages from the APK (`assets/help`, rendered at phone size). Screenshots
 
 <img src="Screenshots/2026.12.13-help-code-blocks.jpg" alt="Help: code blocks" width="270" /> <img src="Screenshots/2026.12.13-help-suggestion-bar.jpg" alt="Help: suggestion bar" width="270" /> <img src="Screenshots/2026.12.13-help-storage-saf.jpg" alt="Help: storage and folders (SAF)" width="270" />
 
-## Previous update — Expressive You 2026.12.12
+## Older update — Expressive You 2026.12.12
 
 Version: `Expressive You - 2026.12.12`  
 Version code: `20261212`  

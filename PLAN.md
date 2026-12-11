@@ -1,6 +1,6 @@
 # Plan prac — Code IDE
 
-Stan na 2026-12-13 (wydanie `Expressive You 2026.12.13`, versionCode `20261213`).
+Stan na 2026-12-14 (wydanie `Expressive You 2026.12.14`, versionCode `20261214`).
 Szczegóły wykonanych zmian: `POSTEPY.md`; testy urządzenia: `ZGODNOSC.md`; mapa kodu: `MAPA_KODU.md`.
 
 ## Zrobione (2026.12.10)
@@ -11,6 +11,11 @@ Szczegóły wykonanych zmian: `POSTEPY.md`; testy urządzenia: `ZGODNOSC.md`; ma
 - [x] Usunięte FTP/FTPS/SFTP i SL4A.
 - [x] Emmet: usunięty martwy silnik Java, okno tekstu zamiast całego dokumentu, podpowiedzi tylko dla obsługiwanych składni.
 - [x] Pomoc, README, wydanie z tagiem `2026.12.10`.
+
+## Zrobione (2026.12.14)
+
+- [x] Okna dialogowe w stylu Material 3 (wspólny wygląd, przyciski destrukcyjne, ikona nad tytułem), poprawione teksty okien EN/PL.
+- [ ] Test okien na urządzeniu (`ZGODNOSC.md`, 2026-12-14).
 
 ## Zrobione (2026.12.13)
 

@@ -29,7 +29,7 @@
 
 ## Asystent pisania
 
-Aktualne źródła (od 2026.12.13): `android/2026-12-13/patches/kotlin/com/code/ide/compat/` – starsze katalogi
+Aktualne źródła (od 2026.12.14): `android/2026-12-14/patches/kotlin/com/code/ide/compat/` – starsze katalogi
 (`android/improvements`, `android/emmet/src`, `android/editor-2026-11/src`) to historia wcześniejszych wydań.
 
 - `CodeBlocks` — bloki kodu: wyszukanie skrótu, języki (`*`, grupy html/xml/jsx), render pól `${N:…}` i wcięć.
@@ -99,3 +99,11 @@ Aktualne źródła (od 2026.12.13): `android/2026-12-13/patches/kotlin/com/code/
 - `patches/deps.txt`, `patches/build_kotlin.sh` — biblioteki AndroidX (SHA-256) i budowa `classes3.dex`.
 - `test/HostTests.kt`, `test/run_host_tests.sh` — testy hosta JVM (77 sprawdzeń).
 - `PRZEGLAD_KODU.md` — wyniki przeglądu kodu.
+
+## Wydanie 2026.12.14 (`android/2026-12-14/`)
+
+- `build_20261214.sh` — budowanie z APK 2026.12.13 (apply → Kotlin → podpis).
+- `patches/apply_20261214.py` — okna dialogowe: 3 łatki smali (treść okna zamykania z nazwą pliku, tytuły destrukcyjne okien wyjścia i nadpisania), układy tytułów z ikoną nad tytułem, napisy EN/PL, U+200B.
+- `patches/kotlin/com/code/ide/compat/AppUi.kt` — wspólny wygląd okien (`show`/`style`, `destructive`, `destructiveTitle`).
+- `patches/kotlin/com/code/ide/compat/DialogTitles.kt` — `CloseFileDialogUi` (tytuł, treść z nazwą pliku).
+- Pozostałe źródła Kotlin, stuby, `build_kotlin.sh`, `deps.txt`, `verify_links.py`, testy – przeniesione z 2026.12.13.

@@ -255,3 +255,24 @@ Baza: `Code-IDE-2026.12.12.apk` (SHA-256 `3776de18…4892`). Źródła: `android
 - [x] Tag i Release `2026.12.13` – utworzone przez właściciela: tag na `f003562`, plik `Code.IDE.apk` (SHA-256 `458e05bb…181f5`, sprawdzony po pobraniu: podpis, certyfikat, zipalign, versionCode), opis zgodny z `RELEASE_NOTES.md`.
 - [ ] Zrzuty nowych ekranów aplikacji (pasek podpowiedzi, „Pamięć i foldery”, edytor bloku) – użytkownik dostarczy przy następnym wydaniu (w tym środowisku brak emulatora).
 
+# Aktualizacja 2026-12-14 — Expressive You 2026.12.14 (versionCode 20261214)
+
+Baza: opublikowany `Code.IDE.apk` 2026.12.13. Szczegóły: `android/2026-12-14/README.md`.
+
+- Okna dialogowe w stylu Material 3 – wspólny wygląd w `AppUi.show`: tytuł 22 sp, treść 15 sp w kolorze drugorzędnym,
+  przyciski bez wersalików w kolorze akcentu, przycisk destrukcyjny w kolorze błędu.
+- Tytuł ostrzeżenia: ikona 24 dp nad wyśrodkowanym tytułem.
+- Zamykanie pliku: „Zapisać zmiany?”, nazwa pliku w treści, „Nie zapisuj” / „Anuluj” / „Zapisz” w jednym wierszu
+  (wcześniej PL „Wymuś zamknięcie pliku”).
+- Poprawione teksty okien EN/PL; usunięte znaki U+200B z 5 napisów PL.
+
+## Weryfikacja
+
+- Podpis v3, certyfikat `1cb5322e…ef57`, `zipalign -P 16`, versionCode 20261214, `verify_links.py` 591 klas / 0 problemów,
+  D8 na 3 plikach dex, testy hosta 77 OK.
+- Artefakt: `Code-IDE-2026.12.14.apk` SHA-256 `949dad28b4a2d98444c2cd8aaab4bce220b2cb84105fa59dad0a441df779e02a` + `.idsig`.
+
+## Niewykonane
+
+- [ ] Test na urządzeniu (`ZGODNOSC.md`, 2026-12-14).
+- [ ] Tag i Release `2026.12.14` – do wykonania przez właściciela (sesja nie ma uprawnień); treść w `android/2026-12-14/RELEASE_NOTES.md`.
