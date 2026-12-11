@@ -106,4 +106,4 @@ Klucz i certyfikat podaje się ścieżką; nie są częścią repozytorium.
 
 - **Test na urządzeniu** – lista w `ZGODNOSC.md`, sekcja 2026-12-13. Szczególnie: SAF (wybór, zapis, cofnięcie
   uprawnienia; użytkownik potwierdził pracę na folderze domowym Termuksa), pamięć aplikacji, pasek podpowiedzi na różnych szerokościach i z klawiaturą, pomoc (WebViewAssetLoader).
-- Tag i Release `2026.12.13` – wykonane na prośbę właściciela (`Code.IDE.apk`, jak w poprzednich wydaniach).
+- Tag i Release `2026.12.13` – sesja nie ma do tego uprawnień; treść gotowa w `RELEASE_NOTES.md`, plik do dołączenia: `Code.IDE.apk`.

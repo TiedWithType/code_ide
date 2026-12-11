@@ -250,6 +250,7 @@ Baza: `Code-IDE-2026.12.12.apk` (SHA-256 `3776de18…4892`). Źródła: `android
 ## Niewykonane
 
 - [ ] Test na urządzeniu (`ZGODNOSC.md`, 2026-12-13) – częściowo: użytkownik potwierdził pracę na folderze Termuksa przez SAF.
-- [x] Tag i Release `2026.12.13` (na prośbę właściciela) z `Code.IDE.apk`; README ze zrzutami nowych stron pomocy.
+- [x] README ze zrzutami nowych stron pomocy; treść Release w `android/2026-12-13/RELEASE_NOTES.md`.
+- [ ] Tag i Release `2026.12.13` – właściciel prosił, ale sesja nie ma uprawnień (API: 403 dla Release, push tagu odrzucony). Do wykonania przez właściciela: tag `2026.12.13` na commicie wydania, plik `Code.IDE.apk` (SHA-256 `eeeec0cd…1f207`).
 - [ ] Zrzuty nowych ekranów aplikacji (pasek podpowiedzi, „Pamięć i foldery”, edytor bloku) – wymagają urządzenia; w tym środowisku brak emulatora (brak KVM).
 
