@@ -2,9 +2,6 @@
 <!DOCTYPE MODE SYSTEM "../xmode.dtd">
 <MODE>
 	<PROPS>
-		<PROPERTY NAME="commentStart" VALUE="/*"/>
-		<PROPERTY NAME="commentEnd" VALUE="*/"/>
-		<PROPERTY NAME="lineComment" VALUE="//"/>
 		<PROPERTY NAME="contextInsensitive" VALUE="true"/>
 	</PROPS>
 	<RULES IGNORE_CASE="TRUE">

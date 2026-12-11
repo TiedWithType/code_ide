@@ -4,7 +4,7 @@
 <!-- roughly based on the grouping in the YAB documentation -->
 <MODE>
   <PROPS>
-    <PROPERTY NAME="lineComment" VALUE="'"/>
+    <PROPERTY NAME="lineComment" VALUE="//"/>
     <PROPERTY NAME="contextInsensitive" VALUE="true"/>
   </PROPS>
   <RULES IGNORE_CASE="TRUE" HIGHLIGHT_DIGITS="TRUE" ESCAPE="\">

@@ -151,3 +151,13 @@ nie były zgłaszane osobno.
 4. Usuwanie motywu i folderu SAF: „Usuń” w kolorze błędu.
 5. Wybór systemu plików: ikona nad tytułem.
 6. Wąski ekran / duża czcionka systemowa: przyciski przechodzą do kolumny bez obcinania tekstu.
+
+### Kolorowanie składni — niesprawdzone na urządzeniu
+
+Sprawdzone tylko silnikiem jEdit 5.5 na hoście (`syntax/tests`); silnik aplikacji jest jego portem, ale nie ten sam.
+
+7. `.properties`: klucz, `=`, wartość, `\u0105`, `${x}`, kontynuacja `\` w kolejnym wierszu, komentarze `#` i `!`.
+8. `.smali` (np. plik z dekompilacji): instrukcje, `.method`/`.end method`, `:cond_0`, `v0`/`p1`, `Ljava/lang/String;`,
+   `->`, `<init>`; płynne przewijanie dużego pliku (~10 000 wierszy).
+9. Java/Kotlin/C: `1e-3`, `0xFFL`, `1_000` w jednym kolorze; skrypt `.sh`: `$x;` (średnik bez koloru), `$(date)`.
+10. XML/HTML: `&amp;`, `&#x105;`; PHP: `// komentarz ?>` – kod HTML po `?>` bez koloru komentarza.

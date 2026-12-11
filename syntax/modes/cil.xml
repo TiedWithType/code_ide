@@ -25,6 +25,10 @@
 			<END>'</END>
 		</SPAN>
 
+        <SPAN TYPE="COMMENT1">
+            <BEGIN>/*</BEGIN>
+            <END>*/</END>
+        </SPAN>
         <EOL_SPAN TYPE="COMMENT2">//</EOL_SPAN>
 
         <MARK_PREVIOUS TYPE="FUNCTION" MATCH_TYPE="OPERATOR">(</MARK_PREVIOUS>

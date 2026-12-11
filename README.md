@@ -27,9 +27,15 @@ Build sources: [android/2026-12-14](android/2026-12-14/README.md)
 - Closing an unsaved file asks **Save changes?**, names the file and offers *Don't save* · *Cancel* · *Save* in one row.
 - Clearer English and Polish dialog texts; invisible zero-width characters removed from Polish strings.
 
+### Syntax highlighting
+- `.properties` rewritten: keys, separators, values, `\uXXXX` escapes, `${…}`/`{0}` placeholders, line continuations, colors, numbers, booleans.
+- Smali rewritten: opcodes, directives, labels, registers, type descriptors, `->` and method names.
+- Whole number literals (`1e-3`, `0xFFUL`, `1_000`) in Java, C/C++, Objective-C, C#, Dart, Scala, Groovy, Ruby, Lua, Perl.
+- Shell variables and `$(…)`, XML entities, comments in several modes (MySQL, PHP before `?>`, CIL, Maple, roff and more).
+
 ### Verification and limits
-- Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 591 classes / 0 problems, all dex re-processed by D8, 77 Kotlin host checks pass. APK SHA-256: `949dad28b4a2d98444c2cd8aaab4bce220b2cb84105fa59dad0a441df779e02a`.
-- Dialog appearance confirmed by the user on a phone.
+- Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 591 classes / 0 problems, all dex re-processed by D8, 77 Kotlin host checks pass, syntax regression 52 cases / 338 assertions pass. APK SHA-256: `d67d063ba1d2432c4f4145bbdfba9337272c25c38b36e8af691b385887563a63`.
+- Dialog appearance confirmed by the user on a phone; syntax highlighting not yet checked on a device.
 
 ## Previous update — Expressive You 2026.12.13
 

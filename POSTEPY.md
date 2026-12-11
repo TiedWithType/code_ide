@@ -265,14 +265,18 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.13. Szczegóły: `android/2026-12-14/R
 - Zamykanie pliku: „Zapisać zmiany?”, nazwa pliku w treści, „Nie zapisuj” / „Anuluj” / „Zapisz” w jednym wierszu
   (wcześniej PL „Wymuś zamknięcie pliku”).
 - Poprawione teksty okien EN/PL; usunięte znaki U+200B z 5 napisów PL.
+- Kolorowanie składni (źródło: `syntax/modes`, kopiowane do APK): przepisane `props.xml` i `smali.xml`, całe literały
+  liczbowe w 12 trybach, zmienne powłoki i `$(…)`, encje XML, poprawione komentarze (CIL, Maple, MySQL, roff, YAB,
+  JAMon, FHTML, PHP przed `?>`), `%s` w napisach Pythona, katalog posortowany. Regresja: 52 przypadki / 338 asercji.
 
 ## Weryfikacja
 
 - Podpis v3, certyfikat `1cb5322e…ef57`, `zipalign -P 16`, versionCode 20261214, `verify_links.py` 591 klas / 0 problemów,
   D8 na 3 plikach dex, testy hosta 77 OK.
-- Artefakt: `Code-IDE-2026.12.14.apk` SHA-256 `949dad28b4a2d98444c2cd8aaab4bce220b2cb84105fa59dad0a441df779e02a` + `.idsig`.
+- Artefakt: `Code-IDE-2026.12.14.apk` SHA-256 `d67d063ba1d2432c4f4145bbdfba9337272c25c38b36e8af691b385887563a63` + `.idsig`.
 
 ## Niewykonane
 
 - [x] Test na urządzeniu (`ZGODNOSC.md`, 2026-12-14) – użytkownik potwierdził wygląd okien; punkty szczegółowe nie były zgłaszane osobno.
+- [ ] Kolorowanie składni na urządzeniu (`ZGODNOSC.md`, 2026-12-14, punkty 7–10).
 - [ ] Tag i Release `2026.12.14` – do wykonania przez właściciela (sesja nie ma uprawnień); treść w `android/2026-12-14/RELEASE_NOTES.md`.

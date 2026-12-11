@@ -60,7 +60,7 @@ for the other tags (data, document, etc). more support planned for future.
       <BEGIN>&lt;!--label</BEGIN>
       <END>--&gt;</END>
     </SPAN>
-    <SPAN TYPE="LABEL" DELEGATE="transact-sql::MAIN">
+    <SPAN TYPE="LABEL" DELEGATE="transactsql::MAIN">
       <BEGIN>&lt;!--sql</BEGIN>
       <END>--&gt;</END>
     </SPAN>

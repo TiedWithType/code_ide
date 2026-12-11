@@ -5,7 +5,9 @@
  - tytuł ostrzeżenia: ikona 24 dp nad wyśrodkowanym tytułem (warning_dialog_title, file_system_dialog_title);
  - okno zamykania pliku: „Zapisać zmiany?”, nazwa pliku w treści, „Nie zapisuj” / „Anuluj” / „Zapisz”;
  - wyjście bez zapisu i nadpisanie pliku: tytuł z ikoną, przycisk „Wyjdź” / „Zastąp” w kolorze błędu;
- - poprawione teksty okien EN/PL, usunięte niewidoczne znaki U+200B z napisów PL.
+ - poprawione teksty okien EN/PL, usunięte niewidoczne znaki U+200B z napisów PL;
+ - kolorowanie składni: tryby z katalogu syntax/modes repozytorium (properties, smali, liczby,
+   komentarze, zmienne powłoki, encje XML) kopiowane do assets/syntax/modes.
 Użycie: apply_20261214.py <projekt apktool> <katalog łatki>"""
 import sys, re, pathlib
 
@@ -119,6 +121,17 @@ def main(root, patch):
         t = rd(f); t2 = t.replace('2026.12.13', '2026.12.14').replace('20261213', '20261214')
         if t2 != t: wr(f, t2); n += 1
     print('  pomoc – strony z numerem wydania:', n)
+
+    # 7) kolorowanie składni: syntax/modes z repozytorium jest źródłem trybów
+    src = pathlib.Path(patch).resolve().parents[2]/'syntax/modes'
+    dst = R/'assets/syntax/modes'
+    names = sorted(f.name for f in src.glob('*.xml')) + ['catalog']
+    assert {f.name for f in dst.iterdir()} == set(names), 'inny zestaw trybów'
+    n = 0
+    for name in names:
+        b = (src/name).read_bytes()
+        if (dst/name).read_bytes() != b: (dst/name).write_bytes(b); n += 1
+    print('  składnia – zmienione tryby:', n)
     print('zastosowano')
 
 if __name__ == '__main__':

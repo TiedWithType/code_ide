@@ -8,8 +8,6 @@
 		<PROPERTY NAME="indentNextLines" VALUE="^(:|M:|C:|PREDICATE:)[^;]*"/>
 		<PROPERTY NAME="unindentNextLines" VALUE="^.*;.*$"/>
 		<PROPERTY NAME="doubleBracketIndent" VALUE="true"/>
-		<PROPERTY NAME="commentStart" VALUE="("/>
-		<PROPERTY NAME="commentEnd" VALUE=")"/>
 		<PROPERTY NAME="lineComment" VALUE="!"/>
 		<PROPERTY NAME="noWordSep" VALUE="+-*=&gt;&lt;;.?/'()%,_|"/>
 	</PROPS>

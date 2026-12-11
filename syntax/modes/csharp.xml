@@ -15,6 +15,9 @@
     <PROPERTY NAME="electricKeys" VALUE=":"/>
   </PROPS>
   <RULES IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE" DIGIT_RE="(0x[\p{XDigit}]+[lL]?|[\p{Digit}]+(e[\p{Digit}]*)?[lLdDfF]?)">
+    <!-- liczby: całe literały (1e-3, 3.14f, 0x7f_ffL, .5) – DIGIT_RE widzi tylko pojedyncze słowa -->
+    <SEQ_REGEXP TYPE="DIGIT" HASH_CHARS="0123456789." AT_WORD_START="TRUE">(?:0[xX][0-9a-fA-F](?:[0-9a-fA-F_]*[0-9a-fA-F])?(?:\.[0-9a-fA-F]*)?(?:[pP][+-]?\d+)?|0[bB][01](?:[01_]*[01])?|(?:\d(?:[\d_]*\d)?(?:\.\d(?:[\d_]*\d)?)?|\.\d(?:[\d_]*\d)?)(?:[eE][+-]?\d+)?)[uUlLfFdDmM]*(?![\w$])</SEQ_REGEXP>
+
     <SPAN_REGEXP TYPE="LITERAL1" HASH_CHARS="$&quot;">
       <BEGIN>\$*("{3,})</BEGIN>
       <END>$1</END>

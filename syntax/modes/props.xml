@@ -1,71 +1,55 @@
 <?xml version="1.0"?>
-
 <!DOCTYPE MODE SYSTEM "../xmode.dtd">
-
-<MODE>
-	<PROPS>
-    <PROPERTY NAME="lineComment" VALUE="!" />
-		<PROPERTY NAME="contextInsensitive" VALUE="true" />
-	</PROPS>
-
-	<RULES>
-		<!-- Kolory heksadecymalne: #RRGGBB -->
-		<SEQ_REGEXP TYPE="DIGIT">#[0-9a-fA-F]{6}</SEQ_REGEXP>
-
-		<!-- Liczby dziesiętne i całkowite -->
-		<SEQ_REGEXP TYPE="DIGIT">-?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?</SEQ_REGEXP>
-
-		<!-- Operator kropki i przypisania -->
-		<SEQ TYPE="OPERATOR">.</SEQ>
-		<SEQ TYPE="OPERATOR">=</SEQ>
-
-<!-- KEYWORDS children
-<!ELEMENT COMMENT1 ( #PCDATA ) >
-<!ELEMENT COMMENT2 ( #PCDATA ) >
-<!ELEMENT COMMENT3 ( #PCDATA ) >
-<!ELEMENT COMMENT4 ( #PCDATA ) >
-<!ELEMENT DIGIT ( #PCDATA ) >
-<!ELEMENT FUNCTION ( #PCDATA ) >
-<!ELEMENT KEYWORD1 ( #PCDATA ) >
-<!ELEMENT KEYWORD2 ( #PCDATA ) >
-<!ELEMENT KEYWORD3 ( #PCDATA ) >
-<!ELEMENT KEYWORD4 ( #PCDATA ) >
-<!ELEMENT LABEL ( #PCDATA ) >
-<!ELEMENT LITERAL1 ( #PCDATA ) >
-<!ELEMENT LITERAL2 ( #PCDATA ) >
-<!ELEMENT LITERAL3 ( #PCDATA ) >
-<!ELEMENT LITERAL4 ( #PCDATA ) >
-<!ELEMENT MARKUP ( #PCDATA ) >
-<!ELEMENT NULL ( #PCDATA ) >
-<!ELEMENT OPERATOR ( #PCDATA ) >
-<!ELEMENT INVALID ( #PCDATA ) >
+<!--
+  Java .properties (java.util.Properties#load):
+  - komentarz: pierwszy niebiały znak wiersza to # albo !;
+  - klucz: od pierwszego niebiałego znaku do pierwszego niezakodowanego =, : lub białego znaku
+    (\=, \:, "\ " i inne sekwencje \x należą do klucza);
+  - wartość: reszta wiersza; nieparzysta liczba \ na końcu przenosi ją do następnego wiersza.
+  Wartość jako napis (LITERAL1); w środku sekwencje \n \t \uXXXX (LITERAL4), wzorce {0}, {1,number}
+  i ${zmienna} (LITERAL3). Całe wartości będące liczbą lub kolorem #RGB/#RRGGBB/#AARRGGBB: DIGIT,
+  true/false/yes/no/on/off: LITERAL2.
 -->
-		<!-- Słowa kluczowe -->
-		<KEYWORDS>
-			<KEYWORD4>theme</KEYWORD4>
-			<LABEL>background</LABEL>
-			<LABEL>normal</LABEL>
-			<LABEL>reserved</LABEL>
-			<LABEL>type</LABEL>
-			<LABEL>literal</LABEL>
-			<LABEL>identifier</LABEL>
-			<LABEL>preprocessor</LABEL>
-			<LABEL>comment</LABEL>
-			<LABEL>error</LABEL>
-			<LABEL>function</LABEL>
-			<LABEL>operator</LABEL>
-		</KEYWORDS>
-	</RULES>
+<MODE>
+  <PROPS>
+    <PROPERTY NAME="lineComment" VALUE="#" />
+  </PROPS>
 
-	<!-- Alternatywny zestaw zasad (jeśli wymagany do np. wartości) -->
-	<RULES SET="PROP_VALUE" HIGHLIGHT_DIGITS="TRUE"
-		DIGIT_RE="([\p{Digit}]+|#[\p{XDigit}]+)"
-		NO_WORD_SEP="#">
-		<SPAN TYPE="KEYWORD3" NO_LINE_BREAK="TRUE">
-			<BEGIN>{</BEGIN>
-			<END>}</END>
-		</SPAN>
+  <RULES>
+    <EOL_SPAN_REGEXP TYPE="COMMENT1" AT_LINE_START="TRUE">\s*[#!]</EOL_SPAN_REGEXP>
 
-		<MARK_FOLLOWING TYPE="DIGIT">#</MARK_FOLLOWING>
-	</RULES>
+    <!-- klucz -->
+    <SEQ_REGEXP TYPE="KEYWORD2" AT_LINE_START="TRUE">\s*(?:\\.|[^\s=:\\])+</SEQ_REGEXP>
+
+    <!-- separator: =, : albo same białe znaki -->
+    <SEQ_REGEXP TYPE="OPERATOR">\s*[=:]\s*|\s+</SEQ_REGEXP>
+
+    <!-- całe wartości o znanym typie -->
+    <SEQ_REGEXP TYPE="DIGIT">#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\s*$</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="DIGIT">[+-]?(?:0[xX][0-9a-fA-F]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\.\d+)[lLfFdD]?\s*$</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LITERAL2">(?i:true|false|yes|no|on|off)\s*$</SEQ_REGEXP>
+
+    <!-- wzorce i sekwencje na początku wartości (zanim zacznie się zakres wartości) -->
+    <SEQ_REGEXP TYPE="LITERAL3">\$\{[^{}]*\}</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LITERAL3">\{\d+(?:\s*,\s*[^{}]*)?\}</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LITERAL4">\\(?:u[0-9a-fA-F]{4}|[^u])</SEQ_REGEXP>
+
+    <!-- wartość z jednym znakiem (zakres niżej potrzebuje co najmniej dwóch) -->
+    <SEQ_REGEXP TYPE="LITERAL1">[^\\]$</SEQ_REGEXP>
+
+    <!-- wartość: do końca wiersza, chyba że kończy go nieparzysta liczba \
+         (END sprawdzany przed regułami VALUE: kończy go zwykły znak, para \\ albo sekwencja \x na końcu;
+         pary \\ wcześniej w wierszu zjada reguła sekwencji, więc liczy się parzystość ukośników) -->
+    <SPAN_REGEXP TYPE="LITERAL1" DELEGATE="VALUE">
+      <BEGIN>.</BEGIN>
+      <END REGEXP="TRUE">(?:[^\\]|\\\\|\\u[0-9a-fA-F]{4}|\\[^u\\])$</END>
+    </SPAN_REGEXP>
+  </RULES>
+
+  <RULES SET="VALUE" DEFAULT="LITERAL1">
+    <SEQ_REGEXP TYPE="LITERAL4">\\(?:u[0-9a-fA-F]{4}|[^u])</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="OPERATOR">\\$</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LITERAL3">\$\{[^{}]*\}</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LITERAL3">\{\d+(?:\s*,\s*[^{}]*)?\}</SEQ_REGEXP>
+  </RULES>
 </MODE>

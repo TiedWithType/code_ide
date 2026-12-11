@@ -11,6 +11,9 @@
   </PROPS>
   <!-- no ESCAPE char because we need the backslash for references -->
   <RULES HIGHLIGHT_DIGITS="TRUE" IGNORE_CASE="FALSE">
+    <!-- liczby: całe literały (1e-3, 3.14f, 0x7f_ffL, .5) – DIGIT_RE widzi tylko pojedyncze słowa -->
+    <SEQ_REGEXP TYPE="DIGIT" HASH_CHARS="0123456789" AT_WORD_START="TRUE">(?:0[xX][0-9a-fA-F](?:[0-9a-fA-F_]*[0-9a-fA-F])?(?:\.[0-9a-fA-F]*)?(?:[pP][+-]?\d+)?|0[bB][01](?:[01_]*[01])?|(?:\d(?:[\d_]*\d)?(?:\.\d(?:[\d_]*\d)?)?)(?:[eE][+-]?\d+)?)(?![\w$])</SEQ_REGEXP>
+
     <!-- Comments -->
     <EOL_SPAN TYPE="COMMENT1">#</EOL_SPAN>
     <!-- TYPE is LABEL so that =head1 and =cut are highlighted as so -->

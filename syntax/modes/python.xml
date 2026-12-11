@@ -33,7 +33,7 @@
       <BEGIN>(?i:(?:fr|rf|tr|rt|f|t))"""</BEGIN>
       <END>"""</END>
     </SPAN_REGEXP>
-    <SPAN_REGEXP TYPE="LITERAL2" HASH_CHARS="rRbBuUfFtT&quot;" ESCAPE="\">
+    <SPAN_REGEXP TYPE="LITERAL2" HASH_CHARS="rRbBuUfFtT&quot;" ESCAPE="\" DELEGATE="LITERAL_TWO">
       <BEGIN>(?i:(?:br|rb|r|u|b)?)"""</BEGIN>
       <END>"""</END>
     </SPAN_REGEXP>
@@ -41,7 +41,7 @@
       <BEGIN>(?i:(?:fr|rf|tr|rt|f|t))'''</BEGIN>
       <END>'''</END>
     </SPAN_REGEXP>
-    <SPAN_REGEXP TYPE="LITERAL2" HASH_CHARS="rRbBuUfFtT'" ESCAPE="\">
+    <SPAN_REGEXP TYPE="LITERAL2" HASH_CHARS="rRbBuUfFtT'" ESCAPE="\" DELEGATE="LITERAL_TWO">
       <BEGIN>(?i:(?:br|rb|r|u|b)?)'''</BEGIN>
       <END>'''</END>
     </SPAN_REGEXP>
@@ -49,7 +49,7 @@
       <BEGIN>(?i:(?:fr|rf|tr|rt|f|t))"</BEGIN>
       <END>"</END>
     </SPAN_REGEXP>
-    <SPAN_REGEXP TYPE="LITERAL1" HASH_CHARS="rRbBuUfFtT&quot;" ESCAPE="\" NO_LINE_BREAK="TRUE">
+    <SPAN_REGEXP TYPE="LITERAL1" HASH_CHARS="rRbBuUfFtT&quot;" ESCAPE="\" NO_LINE_BREAK="TRUE" DELEGATE="LITERAL_ONE">
       <BEGIN>(?i:(?:br|rb|r|u|b)?)"</BEGIN>
       <END>"</END>
     </SPAN_REGEXP>
@@ -57,7 +57,7 @@
       <BEGIN>(?i:(?:fr|rf|tr|rt|f|t))'</BEGIN>
       <END>'</END>
     </SPAN_REGEXP>
-    <SPAN_REGEXP TYPE="LITERAL1" HASH_CHARS="rRbBuUfFtT'" ESCAPE="\" NO_LINE_BREAK="TRUE">
+    <SPAN_REGEXP TYPE="LITERAL1" HASH_CHARS="rRbBuUfFtT'" ESCAPE="\" NO_LINE_BREAK="TRUE" DELEGATE="LITERAL_ONE">
       <BEGIN>(?i:(?:br|rb|r|u|b)?)'</BEGIN>
       <END>'</END>
     </SPAN_REGEXP>

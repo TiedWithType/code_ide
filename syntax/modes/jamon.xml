@@ -8,6 +8,10 @@
 		<PROPERTY NAME="commentEnd" VALUE="--%&gt;" />
 	</PROPS>
 	<RULES DEFAULT="LITERAL2">
+		<SPAN TYPE="COMMENT1">
+			<BEGIN>&lt;%--</BEGIN>
+			<END>--%&gt;</END>
+		</SPAN>
 		<IMPORT DELEGATE="INLINE" />
 		<IMPORT DELEGATE="OVERRIDES" />
 		<IMPORT DELEGATE="html::MAIN"/>

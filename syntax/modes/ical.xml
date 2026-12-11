@@ -6,7 +6,6 @@
 
 <MODE>
 	<PROPS>
-		<PROPERTY NAME="lineComment" VALUE="COMMENT"/>
 
 		<PROPERTY NAME="wordBreakChars" VALUE=",;:=+/?^*&amp;"/>
 

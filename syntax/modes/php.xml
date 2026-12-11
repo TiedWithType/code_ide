@@ -186,8 +186,8 @@ TODO:
       <BEGIN>/*</BEGIN>
       <END>*/</END>
     </SPAN>
-    <EOL_SPAN TYPE="COMMENT2">//</EOL_SPAN>
-    <EOL_SPAN TYPE="COMMENT4">#</EOL_SPAN>
+    <SEQ_REGEXP TYPE="COMMENT2" HASH_CHAR="/">//(?:[^?]|\?(?!&gt;))*</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="COMMENT4" HASH_CHAR="#">#(?!\[)(?:[^?]|\?(?!&gt;))*</SEQ_REGEXP>
     <!-- Operators delegate back to PHP_EXPRESSION {{{ -->
     <SEQ_REGEXP DELEGATE="PHP_EXPRESSION">\s</SEQ_REGEXP>
     <SEQ TYPE="OPERATOR" DELEGATE="PHP_EXPRESSION">!</SEQ>
@@ -359,8 +359,8 @@ TODO:
       <END>*/</END>
     </SPAN>
     <!-- line comments -->
-    <EOL_SPAN TYPE="COMMENT2">//</EOL_SPAN>
-    <EOL_SPAN TYPE="COMMENT4">#</EOL_SPAN>
+    <SEQ_REGEXP TYPE="COMMENT2" HASH_CHAR="/">//(?:[^?]|\?(?!&gt;))*</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="COMMENT4" HASH_CHAR="#">#(?!\[)(?:[^?]|\?(?!&gt;))*</SEQ_REGEXP>
   </RULES>
   <!--}}}-->
   <!--{{{ rule PHP_VAR -->
@@ -411,8 +411,8 @@ TODO:
       <END>*/</END>
     </SPAN>
     <!-- line comments: -->
-    <EOL_SPAN TYPE="COMMENT2">//</EOL_SPAN>
-    <EOL_SPAN TYPE="COMMENT4">#</EOL_SPAN>
+    <SEQ_REGEXP TYPE="COMMENT2" HASH_CHAR="/">//(?:[^?]|\?(?!&gt;))*</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="COMMENT4" HASH_CHAR="#">#(?!\[)(?:[^?]|\?(?!&gt;))*</SEQ_REGEXP>
     <!-- back to MAIN for "?>" -->
     <SEQ TYPE="MARKUP" DELEGATE="MAIN">?&gt;</SEQ>
     <!-- Literals: -->

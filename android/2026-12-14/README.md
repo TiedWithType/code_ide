@@ -4,6 +4,7 @@ Baza: wydanie `2026.12.13` (`Code.IDE.apk` z Release, SHA-256 `458e05bb3629acd7f
 Wynik: `Expressive You - 2026.12.14`, versionCode `20261214`, minSdk 31 / targetSdk 34.
 
 Okna dialogowe w stylu Material 3: jeden wspólny wygląd dla wszystkich okien aplikacji i poprawione teksty EN/PL.
+Poprawione kolorowanie składni (properties, smali, liczby, komentarze, powłoka, XML).
 
 ## Zmiany widoczne dla użytkownika
 
@@ -25,6 +26,29 @@ Okna dialogowe w stylu Material 3: jeden wspólny wygląd dla wszystkich okien a
 - Z napisów PL usunięte niewidoczne znaki U+200B (5 napisów: „Tło”, „Ignoruj”, „Nie znaleziono”,
   „Ignoruj wielkość znaków”, „Przeszukuj ponownie”).
 
+## Kolorowanie składni
+
+Źródłem trybów jest katalog `syntax/modes` repozytorium; `apply_20261214.py` kopiuje go do `assets/syntax/modes`
+(sprawdza, że zestaw plików jest identyczny; w tym wydaniu zmienionych 30 plików).
+
+- `props.xml` (`.properties`) przepisany: klucz (z `\` w nazwie), separator `=`/`:`/spacja, wartość jako
+  `LITERAL1`, sekwencje `\uXXXX` i `\t`, symbole `${…}` i `{0}`, kontynuacja wiersza `\` (także gdy wartość kończy
+  się sekwencją `\uXXXX`), cała wartość jako liczba / kolor `#RRGGBB` / `true`/`false`; komentarze `#` i `!`.
+- `smali.xml` przepisany: 260 instrukcji, dyrektywy (`.method`, `.end method`), modyfikatory, etykiety `:cond_0`,
+  rejestry `v0`/`p1`, deskryptory typów (`Ljava/lang/String;`, `[I`), `->`, nazwy metod (`<init>`, `<clinit>`), liczby
+  `0x7f0a0001`, `-0x1t`, `10L`.
+- Literały liczbowe jako całość (`1e-3`, `0xFFUL`, `1_000`, `3.14f`, `2.5m`): java, c, c++ (`'`), objective-c, c#, dart,
+  scala, groovy, gradle, ruby, lua, perl.
+- Powłoka: zmienne `$x`, `$1`, `$?` jako `SEQ_REGEXP` po regułach `$(`, `$((`, `$[` (wcześniej `$x;` obejmowało `;`,
+  a z `$(…)` wyróżniony był tylko `$`).
+- XML: odwołania `&amp;`, `&#x105;`, `&nbsp;`.
+- Komentarze: CIL `/* */`, Maple `#` i `(* *)`, MySQL `-- ` i `#`, roff `\"`, YAB `//`, JAMon `<%-- --%>`,
+  FHTML `<%# %>`; PHP `//` i `#` kończą się przed `?>`; usunięte deklaracje komentarzy bez reguły (iCal, Factor,
+  Outline). Python: `%s` / `%(n)d` także w zwykłych napisach. Usunięte duplikaty słów w `common-web-platform`.
+- Katalog: nazwy bez łączników jak w APK, posortowane (PL1/PLAINTEX/PLSQL/PLSQL9).
+- Znane ograniczenie: treść bloków YAML `|` / `>` nie jest śledzona (silnik nie zna wcięcia z poprzednich
+  wierszy), więc `klucz: wartość` wewnątrz bloku wygląda jak klucz.
+
 ## Kod
 
 - `patches/kotlin/com/code/ide/compat/AppUi.kt`: `show` stylizuje okno po wyświetleniu (`style`);
@@ -33,7 +57,7 @@ Okna dialogowe w stylu Material 3: jeden wspólny wygląd dla wszystkich okien a
 - `DialogTitles.kt` (`CloseFileDialogUi`): `setTitle` oznacza przycisk neutralny jako destrukcyjny,
   `setMessage(builder, Document)` wstawia nazwę pliku (bez nazwy – tekst ogólny).
 - `apply_20261214.py`: 3 zmiany w smali (`closeDocument` – treść z nazwą pliku; okno wyjścia i okno nadpisania –
-  `AppUi.destructiveTitle`), nowe układy tytułów, napisy EN/PL, numer wydania w pomocy.
+  `AppUi.destructiveTitle`), nowe układy tytułów, napisy EN/PL, numer wydania w pomocy, kopiowanie trybów składni.
 - `EditTheme.kt`, `StorageActivity.kt`: przycisk „Usuń” oznaczony jako destrukcyjny.
 
 ## Budowanie
@@ -52,10 +76,13 @@ Klucz i certyfikat podaje się ścieżką – nie są częścią repozytorium.
 - Po ponownej dekompilacji: versionCode `20261214`; `verify_links.py`: 591 klas, 0 problemów; D8 przetwarza
   wszystkie 3 pliki dex; brak U+200B w napisach; nowe wywołania w smali wskazują istniejące metody Kotlin.
 - Testy hosta (`test/run_host_tests.sh`): 77 sprawdzeń OK.
-- APK SHA-256: `949dad28b4a2d98444c2cd8aaab4bce220b2cb84105fa59dad0a441df779e02a`, `.idsig`: `52fb4ab247352398f1a1c74cfa22f212f294c37f6acf09fe27749e8801510393`.
+- Składnia: `EngineRegression` (jEdit 5.5) 236 trybów, 52 przypadki / 338 asercji, 0 błędów; `RegexCheck` 1882 wzorce,
+  0 błędów; `validate.py` bez błędów; tryby w APK identyczne z `syntax/modes`.
+- APK SHA-256: `d67d063ba1d2432c4f4145bbdfba9337272c25c38b36e8af691b385887563a63`, `.idsig`: `1ccb9e511394c21bbdffc656e7fbfa0a81d12818c385952ef1e601f11c597a02`.
 
 ## Niewykonane
 
 - **Test na urządzeniu** – użytkownik potwierdził wygląd okien na telefonie; punkty szczegółowe z `ZGODNOSC.md`
   (sekcja 2026-12-14) nie były zgłaszane osobno.
+- **Kolorowanie składni na urządzeniu** – niesprawdzone (`ZGODNOSC.md`, 2026-12-14, punkty 7–10).
 - Tag i Release `2026.12.14` – sesja nie ma do tego uprawnień; treść w `RELEASE_NOTES.md`, plik `Code.IDE.apk`.
