@@ -103,3 +103,28 @@ Ograniczenia: brak emulatora/urządzenia; testy hosta, kompilacja i dekompilacja
 6. Ustawienia: „Zarządzaj własnymi motywami” otwiera ekran motywów (bez żadnego dialogu premium).
 7. Instalacja nad 2026.12.11 (ten sam certyfikat).
 8. Punkty z sekcji 2026-12-10 i 2026-12-11, które nadal nie zostały sprawdzone.
+
+# Przegląd zgodności — 2026-12-13
+
+Nowa zależność: `androidx.webkit` 1.18.0 (+ `androidx.core` 1.1.0), w `classes3.dex` po odchudzeniu R8; `WebViewAssetLoader`
+działa na każdym WebView z minSdk 31. SAF: `ACTION_OPEN_DOCUMENT_TREE` + trwałe uprawnienia (API 21+).
+ID zasobów przenumerowane – aplikacja nie zapisuje ID zasobów w preferencjach (sprawdzone: tylko `Bundle` stanu), skróty
+na ekranie głównym używają `ShortcutIconResource` (nazwa zasobu).
+
+## Testy urządzenia — niewykonane w tym środowisku
+
+1. Instalacja nad 2026.12.12 (ten sam certyfikat); start, otwarcie i zapis pliku lokalnego, lista ostatnich.
+2. Otwórz/Zapisz: lista miejsc (pamięć współdzielona, pamięć aplikacji, foldery SAF, „Dodaj folder…”, ostatnie) z ikonami i etykietami.
+3. SAF: dodanie folderu (karta SD / dysk w chmurze), otwarcie, edycja, zapis z powrotem, nowy plik i folder, „..”; cofnięcie
+   uprawnienia w systemie → komunikat i ponowny wybór; usunięcie folderu w „Pamięć i foldery” (potwierdzenie).
+4. Pamięć aplikacji: zapis i odczyt w `/data/data/com.code.ide`, brak wyjścia ponad katalog, udostępnianie pliku.
+5. „Pamięć i foldery”: stan „Dostęp do wszystkich plików” i przejście do ustawień systemu; powrót odświeża stan.
+6. Bloki kodu: dodanie (Java, Kotlin, smali, „Wszystkie języki”), rozwinięcie Ctrl+Space i z paska, pola i Tab, wcięcia
+   (spacje/tabulatory), blok HTML w PHP, import/eksport v3, import pliku v2 z 2026.12.12.
+7. Pasek podpowiedzi: wygląd w jasnym/ciemnym motywie, 320–600 dp, z klawiaturą i bez; ikony ukryj/zamknij, TalkBack (opisy).
+8. Domykanie par: Java, Rust (`'a`), smali, Python (komentarz `#`), HTML.
+9. Pomoc: wszystkie strony, czcionki i ikony, linki wewnętrzne i zewnętrzne (przeglądarka), obrót ekranu, wstecz, link z ekranu snippetów (`#blocks`).
+10. Motywy: potwierdzenie usunięcia, import dużego pliku (> 64 KB → komunikat), eksport z obrotem ekranu w trakcie wyboru pliku.
+11. Menu edytora (pozycje zależne od dawnego warunku `app_name`) wygląda jak w 2026.12.12.
+12. Punkty z sekcji 2026-12-10 – 2026-12-12, które nadal nie zostały sprawdzone.
+

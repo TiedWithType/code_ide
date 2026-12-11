@@ -226,3 +226,29 @@ Baza: opublikowane `Code.IDE.apk` 2026.12.11 (SHA-256 `9aefc41b…8b4a`). Źród
 
 - [ ] Test na urządzeniu (`ZGODNOSC.md`, 2026-12-12).
 - [ ] Tag i Release `2026.12.12` (wykonuje właściciel).
+
+# Aktualizacja 2026-12-13 — Expressive You 2026.12.13 (versionCode 20261213)
+
+Baza: `Code-IDE-2026.12.12.apk` (SHA-256 `3776de18…4892`). Źródła: `android/2026-12-13/`. Przegląd: `android/2026-12-13/PRZEGLAD_KODU.md`.
+
+- [x] Przegląd kodu smali/Kotlin/Java – 20 znalezisk, poprawione w tym wydaniu (m.in. `IllegalAccessError` w `RetryListing`, CR dla „mac”, liczenie słów w zaznaczeniu od tyłu, link pomocy do nieistniejącej strony).
+- [x] Bloki kodu w skrótach Emmet: dowolny język i „*”, pola `${N:…}`, `$0`, wcięcia; format JSON v3 (v1/v2 nadal czytane).
+- [x] Pasek podpowiedzi: karta w stylu aplikacji, ikony ukryj/zamknij zamiast napisów, ikony rodzaju, bloki kodu + Emmet.
+- [x] Kotlin: cały `com.code.ide.compat` poza rdzeniem bufora; nowy pakiet `com.code.ide.storage`; `HelpPageViewer`.
+- [x] Pamięć aplikacji (`/data/data/com.code.ide`) i foldery SAF w oknach Otwórz/Zapisz, ekran „Pamięć i foldery”.
+- [x] Pomoc na `androidx.webkit.WebViewAssetLoader` (androidx.webkit 1.18.0, pobierany z sumą SHA-256), licencja Apache-2.0.
+- [x] Usunięte `dummy_*` (89 zaślepek, ID zasobów ciągłe), `editTextDummy` → `editTextFocusSink`, 37 martwych klas i 96 metod.
+- [x] Napisy snippetów jako zasoby EN/PL; motywy: potwierdzenie usunięcia, ograniczony import, eksport odporny na obrót.
+
+## Weryfikacja
+
+- [x] Podpis kluczem właściciela (klucz tylko lokalnie, poza repo): cert `1cb5322e…ef57`; `zipalign -c -P 16` OK.
+- [x] `verify_links.py`: 591 klas, 0 problemów; D8 przetwarza wszystkie dex.
+- [x] Testy hosta: `HostTests.kt` 77 sprawdzeń, Emmet 43 przypadki.
+- Artefakt: `Code-IDE-2026.12.13.apk` SHA-256 `eeeec0cdaf602a57c68741f8a603ced45fa512041938b02e5b6e3b8fc9a1f207` + `.idsig`.
+
+## Niewykonane
+
+- [ ] Test na urządzeniu (`ZGODNOSC.md`, 2026-12-13).
+- [ ] Tag i Release `2026.12.13` (tylko za zgodą właściciela).
+

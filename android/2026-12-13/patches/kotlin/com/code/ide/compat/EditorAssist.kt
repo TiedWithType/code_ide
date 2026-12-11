@@ -1,0 +1,405 @@
+package com.code.ide.compat
+
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.res.ColorStateList
+import android.graphics.Rect
+import android.graphics.Typeface
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.os.Handler
+import android.os.Looper
+import android.text.Editable
+import android.text.TextUtils
+import android.text.TextWatcher
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.inputmethod.BaseInputConnection
+import android.view.inputmethod.InputConnection
+import android.view.inputmethod.InputConnectionWrapper
+import android.widget.EditText
+import android.widget.ImageButton
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.PopupWindow
+import android.widget.TextView
+import android.widget.Toast
+import com.aor.droidedit.DroidEditActivity
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.Locale
+import java.util.WeakHashMap
+
+/**
+ * Asystent pisania: domykanie par, Backspace usuwający pustą parę oraz pasek podpowiedzi
+ * (bloki kodu i skróty Emmet) nad klawiaturą.
+ *
+ * 2026.12.13 (Kotlin): karta w kolorach aplikacji (Material You, Quicksand), ikony „Ukryj” i „Zamknij”
+ * z opisami dla czytników ekranu zamiast nagłówka-napisu, ikony rodzaju podpowiedzi i podgląd
+ * rozwinięcia; bezpośrednie wywołania DroidEditActivity zamiast refleksji przy każdym klawiszu;
+ * silnik Emmet współdzielony z EmmetBridge.
+ */
+class EditorAssist private constructor(private val activity: Activity, private val editor: EditText) : TextWatcher {
+    private val handler = Handler(Looper.getMainLooper())
+    private var generation = 0
+    private var busy = false
+    private var closed = false
+    private var popup: PopupWindow? = null
+    /** Początek słowa, dla którego użytkownik zamknął pasek – nie pokazujemy go ponownie dla tego słowa. */
+    private var dismissedAt = -1
+    private val pending = Runnable { request() }
+
+    private class Suggestion(val name: String, val preview: String, val block: Boolean, val apply: () -> Unit)
+
+    override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+    override fun afterTextChanged(s: Editable?) {}
+
+    override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+        generation++
+        handler.removeCallbacks(pending)
+        hide()
+        if (busy || closed || count <= 0 || count >= 130 || automatic(editor) ||
+            !EmmetSnippets.enabled(activity, "suggestions") || hidden[activity] == true) return
+        handler.postDelayed(pending, DELAY)
+    }
+
+    private fun request() {
+        if (closed || activity.isFinishing || !editor.hasFocus()) return
+        val cursor = editor.selectionStart
+        if (cursor != editor.selectionEnd || cursor <= 0 || editor.length() > 524288) return
+        val text = editor.text
+        if (BaseInputConnection.getComposingSpanStart(text) >= 0) return
+        val prefix = CodeBlocks.prefix(text, cursor)
+        val wordStart = cursor - prefix.length
+        if (prefix.isEmpty()) return
+        if (wordStart == dismissedAt) return
+        dismissedAt = -1
+        val syntax = syntax(editor)
+        val indent = indent(editor)
+        val gen = generation
+        val list = ArrayList<Suggestion>()
+        EmmetSnippets.blocks(activity, syntax).entries
+            .filter { it.key.startsWith(prefix) }
+            .sortedWith(compareBy({ it.key.length }, { it.key }))
+            .take(MAX_ROWS)
+            .forEach { (key, entry) ->
+                list.add(Suggestion(key, firstLine(entry.body), true) { applyBlock(gen, wordStart, cursor, entry, indent) })
+            }
+        if (!EmmetBridge.supported(syntax) || list.size >= MAX_ROWS) {
+            show(list, wordStart)
+            return
+        }
+        val offset = EmmetBridge.windowStart(text, cursor)
+        val window = text.subSequence(offset, EmmetBridge.windowEnd(text, cursor)).toString()
+        val req = JSONObject().put("text", window).put("start", cursor - offset).put("end", cursor - offset)
+            .put("syntax", syntax).put("indent", indent).put("lang", Locale.getDefault().language)
+            .put("snippets", EmmetSnippets.get(activity))
+        EmmetBridge.suggest(activity, req) { result ->
+            if (closed || gen != generation || cursor != editor.selectionStart || cursor != editor.selectionEnd ||
+                !EmmetBridge.same(editor, offset, window)) return@suggest
+            try {
+                val arr = JSONArray(result ?: "[]")
+                for (i in 0 until arr.length()) {
+                    if (list.size >= MAX_ROWS) break
+                    val o = arr.getJSONObject(i)
+                    val name = o.getString("name")
+                    if (list.any { it.name == name }) continue
+                    val value = o.getJSONObject("value")
+                    list.add(Suggestion(name, firstLine(value.getString("text")), false) { applyEmmet(gen, offset, window, cursor, value) })
+                }
+            } catch (e: Exception) {
+            }
+            show(list, wordStart)
+        }
+    }
+
+    private fun stillValid(gen: Int, cursor: Int) =
+        !closed && gen == generation && editor.selectionStart == cursor && editor.selectionEnd == cursor
+
+    private fun applyBlock(gen: Int, start: Int, cursor: Int, entry: SnippetData.Entry, indent: String) {
+        hide()
+        if (!stillValid(gen, cursor)) return
+        val r = CodeBlocks.render(entry.body, LineText.indentPrefix(editor.text, start), indent)
+        busy = true
+        try {
+            EmmetBridge.cancel(activity)
+            EmmetBridge.insert(activity, editor, start, cursor, r.text, r.fields, r.select)
+        } finally {
+            busy = false
+        }
+    }
+
+    private fun applyEmmet(gen: Int, offset: Int, window: String, cursor: Int, value: JSONObject) {
+        hide()
+        if (!stillValid(gen, cursor) || !EmmetBridge.same(editor, offset, window)) return
+        busy = true
+        try {
+            EmmetBridge.cancel(activity)
+            val start = value.getInt("start") + offset
+            val end = value.getInt("end") + offset
+            editor.beginBatchEdit()
+            try {
+                editor.text.replace(start, end, value.getString("text"))
+                editor.setSelection(value.getInt("selectionStart") + start, value.getInt("selectionEnd") + start)
+                EmmetFields.start(activity, editor, start, value)
+            } finally {
+                editor.endBatchEdit()
+            }
+        } catch (e: Exception) {
+        } finally {
+            busy = false
+        }
+    }
+
+    private fun hide() {
+        popup?.dismiss()
+        popup = null
+    }
+
+    // ---------------------------------------------------------------- widok
+
+    private fun dp(v: Int) = Ui.dp(activity, v)
+
+    private fun themeColor(attr: Int, fallback: Int) = Ui.attrColor(activity, attr, fallback)
+
+    private fun selectable(borderless: Boolean): Drawable? {
+        val a = activity.obtainStyledAttributes(intArrayOf(
+            if (borderless) android.R.attr.selectableItemBackgroundBorderless else android.R.attr.selectableItemBackground))
+        return try { a.getDrawable(0) } finally { a.recycle() }
+    }
+
+    private fun show(list: List<Suggestion>, wordStart: Int) {
+        hide()
+        if (list.isEmpty() || closed || activity.isFinishing) return
+        val surface = themeColor(android.R.attr.colorBackgroundFloating, Ui.appColor(activity, "app_background", -0xe0e0e1))
+        val primary = Ui.appColor(activity, "text_primary", Ui.primary(activity))
+        val secondary = Ui.appColor(activity, "text_secondary", Ui.secondary(activity))
+        val accent = Ui.appColor(activity, "accent_primary", Ui.accent(activity))
+
+        val card = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(4), dp(2), dp(4), dp(6))
+        }
+        // nagłówek: tytuł + ikony
+        val header = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12), 0, 0, 0)
+        }
+        header.addView(TextView(activity).apply {
+            text = AppUi.text(activity, "assist_title")
+            textSize = 12f
+            setTextColor(secondary)
+            letterSpacing = 0.04f
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        header.addView(iconButton("ic_assist_hide", "assist_hide", secondary) { hideForSession() })
+        header.addView(iconButton("ic_assist_close", "assist_close", secondary) { dismissedAt = wordStart; generation++; hide() })
+        card.addView(header, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(40)))
+
+        for (s in list) card.addView(row(s, primary, secondary, accent))
+        AppUi.applyFont(card)
+
+        val frame = Rect()
+        editor.getWindowVisibleDisplayFrame(frame)
+        val width = minOf(frame.width() - dp(16), dp(560))
+        card.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(dp(280), View.MeasureSpec.AT_MOST))
+        val window = PopupWindow(card, width, card.measuredHeight, false).apply {
+            setBackgroundDrawable(GradientDrawable().apply {
+                cornerRadius = dp(16).toFloat()
+                setColor(surface)
+                setStroke(dp(1), (secondary and 0x00FFFFFF) or 0x33000000)
+            })
+            elevation = dp(8).toFloat()
+            inputMethodMode = PopupWindow.INPUT_METHOD_NOT_NEEDED
+            animationStyle = android.R.style.Animation_Toast
+            isOutsideTouchable = false
+        }
+        popup = window
+        val x = frame.left + (frame.width() - width) / 2
+        val y = maxOf(frame.top, frame.bottom - card.measuredHeight - dp(8))
+        try {
+            window.showAtLocation(editor, Gravity.TOP or Gravity.START, x, y)
+        } catch (e: RuntimeException) {
+            popup = null
+        }
+    }
+
+    private fun iconButton(icon: String, label: String, tint: Int, click: () -> Unit) = ImageButton(activity).apply {
+        val res = Ui.drawable(activity, icon)
+        if (res != 0) setImageResource(res)
+        imageTintList = ColorStateList.valueOf(tint)
+        background = selectable(true)
+        scaleType = ImageView.ScaleType.CENTER
+        val text = AppUi.text(activity, label)
+        contentDescription = text
+        tooltipText = text
+        layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
+        setOnClickListener { click() }
+    }
+
+    private fun row(s: Suggestion, primary: Int, secondary: Int, accent: Int): View {
+        val line = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(44)
+            setPadding(dp(12), dp(4), dp(12), dp(4))
+            background = selectable(false)
+            contentDescription = AppUi.text(activity, if (s.block) "assist_snippet" else "assist_emmet") + ": " + s.name
+            setOnClickListener { s.apply() }
+        }
+        val res = Ui.drawable(activity, if (s.block) "ic_assist_snippet" else "ic_assist_emmet")
+        if (res != 0) line.addView(ImageView(activity).apply {
+            setImageResource(res)
+            imageTintList = ColorStateList.valueOf(accent)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginEnd = dp(12) })
+        line.addView(TextView(activity).apply {
+            text = s.name
+            textSize = 14f
+            setTextColor(primary)
+            setTypeface(typeface, Typeface.BOLD)
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(12) })
+        line.addView(TextView(activity).apply {
+            text = s.preview
+            textSize = 12f
+            setTextColor(secondary)
+            typeface = Typeface.MONOSPACE
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        return line
+    }
+
+    private fun hideForSession() {
+        hidden[activity] = true
+        generation++
+        hide()
+        Toast.makeText(activity, AppUi.text(activity, "assist_hidden"), Toast.LENGTH_LONG).show()
+    }
+
+    companion object {
+        private const val DELAY = 350L
+        private const val MAX_ROWS = 4
+        private val sessions = WeakHashMap<EditText, EditorAssist>()
+        /** „Ukryj”: bez podpowiedzi do zamknięcia ekranu edytora (stały wyłącznik jest w ustawieniach snippetów). */
+        private val hidden = WeakHashMap<Activity, Boolean>()
+
+        private fun firstLine(text: String): String {
+            val t = text.trim()
+            val nl = t.indexOf('\n')
+            return (if (nl >= 0) t.substring(0, nl).trimEnd() + " …" else t).take(120)
+        }
+
+        private fun host(editor: EditText): DroidEditActivity? {
+            var c: Context? = editor.context
+            while (c is ContextWrapper && c !is Activity) {
+                val base = c.baseContext
+                if (base === c) break
+                c = base
+            }
+            return c as? DroidEditActivity
+        }
+
+        private fun automatic(editor: EditText) = try { host(editor)?.compatAutomaticEdit() ?: false } catch (e: Exception) { false }
+        internal fun syntax(editor: EditText): String = try { host(editor)?.emmetSyntaxName ?: "text" } catch (e: Exception) { "text" }
+        internal fun indent(editor: EditText): String = try { host(editor)?.emmetIndent ?: "    " } catch (e: Exception) { "    " }
+
+        @JvmStatic
+        fun apply(editor: EditText, edit: PairRules.Edit?): Boolean {
+            if (edit == null) return false
+            editor.beginBatchEdit()
+            try {
+                editor.text.replace(edit.start, edit.end, edit.text)
+                editor.setSelection(edit.start + edit.from, edit.start + edit.to)
+            } finally {
+                editor.endBatchEdit()
+            }
+            return true
+        }
+
+        private fun delete(editor: EditText): Boolean =
+            EmmetSnippets.enabled(editor.context, "pairs") && editor.selectionStart == editor.selectionEnd &&
+                apply(editor, PairRules.backspace(editor.text, editor.selectionStart))
+
+        @JvmStatic
+        fun dismiss(activity: Activity) {
+            for (a in sessions.values) if (a.activity === activity) {
+                a.generation++
+                a.handler.removeCallbacks(a.pending)
+                a.hide()
+            }
+        }
+
+        @JvmStatic
+        fun key(editor: EditText, event: KeyEvent): Boolean {
+            if (event.action != KeyEvent.ACTION_DOWN || event.isCtrlPressed || event.isAltPressed) return false
+            if (event.keyCode == KeyEvent.KEYCODE_DEL) return delete(editor)
+            val ch = event.unicodeChar
+            return ch in 1..0xFFFF && type(editor, ch.toChar().toString())
+        }
+
+        @JvmStatic
+        fun selection(editor: EditText) {
+            sessions[editor]?.let { it.generation++; it.hide() }
+        }
+
+        @JvmStatic
+        fun start(activity: Activity, editor: EditText?) {
+            stop(activity)
+            if (editor == null) return
+            val a = EditorAssist(activity, editor)
+            sessions[editor] = a
+            editor.addTextChangedListener(a)
+        }
+
+        @JvmStatic
+        fun stop(activity: Activity) {
+            for (a in ArrayList(sessions.values)) if (a.activity === activity) {
+                a.closed = true
+                a.handler.removeCallbacksAndMessages(null)
+                a.hide()
+                a.editor.removeTextChangedListener(a)
+                sessions.remove(a.editor)
+            }
+        }
+
+        @JvmStatic
+        fun type(editor: EditText?, text: CharSequence?): Boolean {
+            if (editor == null || text == null || text.length != 1 || !editor.isEnabled ||
+                !EmmetSnippets.enabled(editor.context, "pairs")) return false
+            return PairRules.typeInEditor(editor, text[0], syntax(editor))
+        }
+
+        @JvmStatic
+        fun wrap(editor: EditText, target: InputConnection?): InputConnection? {
+            if (target == null) return null
+            return object : InputConnectionWrapper(target, false) {
+                override fun commitText(text: CharSequence?, cursor: Int): Boolean {
+                    if (cursor == 1 && BaseInputConnection.getComposingSpanStart(editor.text) < 0 && type(editor, text)) return true
+                    return super.commitText(text, cursor)
+                }
+
+                override fun finishComposingText(): Boolean {
+                    val done = super.finishComposingText()
+                    val a = sessions[editor]
+                    if (a != null && EmmetSnippets.enabled(editor.context, "suggestions") && hidden[a.activity] != true) {
+                        a.handler.removeCallbacks(a.pending)
+                        a.handler.postDelayed(a.pending, DELAY)
+                    }
+                    return done
+                }
+
+                override fun deleteSurroundingText(before: Int, after: Int): Boolean {
+                    if (before == 1 && after == 0 && BaseInputConnection.getComposingSpanStart(editor.text) < 0 && delete(editor)) return true
+                    return super.deleteSurroundingText(before, after)
+                }
+            }
+        }
+    }
+}

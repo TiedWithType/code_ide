@@ -29,9 +29,13 @@
 
 ## Asystent pisania
 
+Aktualne źródła (od 2026.12.13): `android/2026-12-13/patches/kotlin/com/code/ide/compat/` – starsze katalogi
+(`android/improvements`, `android/emmet/src`, `android/editor-2026-11/src`) to historia wcześniejszych wydań.
+
+- `CodeBlocks` — bloki kodu: wyszukanie skrótu, języki (`*`, grupy html/xml/jsx), render pól `${N:…}` i wcięć.
 - `EditorAssist` — cykl podpowiedzi, popup, InputConnection oraz integracja wpisywania/klawiatury.
 - `PairRules` — testowalna logika par nawiasów/cudzysłowów i domykania HTML/XML.
-- `EmmetSnippets` — własne snippety, formularz oraz import/eksport JSON.
+- `EmmetSnippets`, `SnippetData` (format v3), `EmmetSnippetsActivity`, `EmmetSnippetEditActivity` — snippety Emmet i bloki kodu, import/eksport JSON.
 - `EmmetBridge` + `adapter.js` — obliczanie rozwinięć i podpowiedzi Emmet offline.
 
 ## Testy
@@ -82,3 +86,16 @@
 - `patches/kotlin/com/aor/droidedit/theme/ThemeIO.kt`, `EditTheme.kt` — zapis/import/eksport motywów, edytor.
 - `patches/kotlin/com/aor/droidedit/preferences/ThemePreferences.kt` — ekran własnych motywów.
 - `patches/update_help_20261212.py` — pomoc.
+
+## Wydanie 2026.12.13 (`android/2026-12-13/`)
+
+- `build_20261213.sh` — budowanie z APK 2026.12.12 (apply → cleanup → pomoc → Kotlin → podpis).
+- `patches/apply_20261213.py` — usunięcie smali compat zastąpionego Kotlinem, `Action` public, łatki `DroidEditActivity`/`FileSystem`/`FileSystemAdapter`/`Preferences`, manifest, zasoby EN/PL, ikony, licencja AndroidX.
+- `patches/cleanup_20261213.py` — martwe klasy/metody (osiągalność), przenumerowanie ID zasobów bez `dummy_*`.
+- `patches/verify_links.py` — kontrola odwołań i dostępności w zdekompilowanym APK.
+- `patches/kotlin/com/code/ide/compat/` — cały dawny compat poza rdzeniem bufora (25 plików).
+- `patches/kotlin/com/code/ide/storage/` — `AppStorageFileSystem` (`/data/data/com.code.ide`), `SafFileSystem` + `SafTrees` (SAF), `FileSystems` (lista, etykiety, pozycja w ustawieniach), `StorageActivity`.
+- `patches/kotlin/com/aor/droidedit/custom/HelpPageViewer.kt` — pomoc na `androidx.webkit.WebViewAssetLoader`.
+- `patches/deps.txt`, `patches/build_kotlin.sh` — biblioteki AndroidX (SHA-256) i budowa `classes3.dex`.
+- `test/HostTests.kt`, `test/run_host_tests.sh` — testy hosta JVM (77 sprawdzeń).
+- `PRZEGLAD_KODU.md` — wyniki przeglądu kodu.

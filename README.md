@@ -13,11 +13,41 @@ Zmiany Androida i instrukcja budowania: [android/README.md](android/README.md).
 - hardware accelerated
 - in-app update check via Help
 
-## Latest update — Expressive You 2026.12.12
+## Latest update — Expressive You 2026.12.13
+
+Version: `Expressive You - 2026.12.13`  
+Version code: `20261213`  
+Android: minSdk 31 / targetSdk 34  
+Build sources: [android/2026-12-13](android/2026-12-13/README.md) · Code review: [PRZEGLAD_KODU.md](android/2026-12-13/PRZEGLAD_KODU.md)
+
+### Code blocks
+- **Settings → Emmet snippets & code blocks → Add code block**: your own code inserted in place of a shortcut, for any language or for all languages.
+- Fields `${1:name}` (Tab moves to the next one), final caret `${0}`, a leading tab = one indent level; the current line's indentation is kept.
+- Expand like Emmet (menu, Ctrl+Space) or tap the block in the suggestion bar. Snippet files use JSON format v3; v1/v2 files still import.
+
+### Suggestion bar
+- A card above the keyboard in the app's colors and font, with **hide** and **close** icons instead of text buttons, and an icon for each suggestion type (code block / Emmet).
+
+### Storage & folders
+- Open and Save list **App storage** (`/data/data/com.code.ide`, no permission needed) and **folders from other apps** picked with the system folder picker (SAF: SD card, USB, cloud drives), next to shared storage.
+- **Settings → Storage & folders** shows the all-files permission and lets you add or remove folders.
+
+### Help
+- The help viewer uses `androidx.webkit.WebViewAssetLoader`: correct content types, 404 for missing pages, JavaScript, file and network access off, no reload on rotation. New sections: code blocks, suggestion bar, storage.
+
+### Code
+- All own helper code (`com.code.ide.compat`) is now Kotlin, except the text buffer core.
+- Removed the `dummy_*` resource placeholders (resource IDs renumbered without gaps), 37 unreachable classes and 96 unused methods.
+- Fixed: a possible `IllegalAccessError` when retrying a file listing, “Mac” line endings written as LF+CR, word count of a backwards selection, the snippet help link, a hard-coded Polish message, theme import reading the whole file before the size check, theme deletion without confirmation.
+
+### Verification and limits
+- Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 591 classes / 0 problems, all dex re-processed by D8, 77 Kotlin host checks and 43 Emmet cases pass. APK SHA-256: `eeeec0cdaf602a57c68741f8a603ced45fa512041938b02e5b6e3b8fc9a1f207`.
+- Not tested on an Android device yet.
+
+## Previous update — Expressive You 2026.12.12
 
 Version: `Expressive You - 2026.12.12`  
 Version code: `20261212`  
-Android: minSdk 31 / targetSdk 34  
 Build sources: [android/2026-12-12](android/2026-12-12/README.md)
 
 ### Themes
@@ -36,7 +66,7 @@ Build sources: [android/2026-12-12](android/2026-12-12/README.md)
 - Same certificate (SHA-256 `1cb5322e…ef57`), v2/v3/v4 verified, `zipalign -P 16` verified, all dex re-processed by D8, Emmet host tests pass. APK SHA-256: `3776de184a8a52295fe34b2039fa2dd6d2e24eb1dd1950e01d8fef1a918c4892`.
 - Not tested on an Android device yet.
 
-## Previous update — Expressive You 2026.12.11
+## Older update — Expressive You 2026.12.11
 
 Version: `Expressive You - 2026.12.11`  
 Version code: `20261211`  

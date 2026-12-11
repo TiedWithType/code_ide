@@ -1,6 +1,6 @@
 # Plan prac — Code IDE
 
-Stan na 2026-12-12 (wydanie `Expressive You 2026.12.12`, versionCode `20261212`).
+Stan na 2026-12-13 (wydanie `Expressive You 2026.12.13`, versionCode `20261213`).
 Szczegóły wykonanych zmian: `POSTEPY.md`; testy urządzenia: `ZGODNOSC.md`; mapa kodu: `MAPA_KODU.md`.
 
 ## Zrobione (2026.12.10)
@@ -11,6 +11,13 @@ Szczegóły wykonanych zmian: `POSTEPY.md`; testy urządzenia: `ZGODNOSC.md`; ma
 - [x] Usunięte FTP/FTPS/SFTP i SL4A.
 - [x] Emmet: usunięty martwy silnik Java, okno tekstu zamiast całego dokumentu, podpowiedzi tylko dla obsługiwanych składni.
 - [x] Pomoc, README, wydanie z tagiem `2026.12.10`.
+
+## Zrobione (2026.12.13)
+
+- [x] Przegląd kodu (`android/2026-12-13/PRZEGLAD_KODU.md`) i poprawki.
+- [x] Bloki kodu w skrótach Emmet (dowolny język), nowy pasek podpowiedzi z ikonami.
+- [x] Pamięć aplikacji i foldery SAF; pomoc na `androidx.webkit.WebViewAssetLoader`.
+- [x] Kotlin: cały `com.code.ide.compat` poza rdzeniem bufora; usunięte `dummy_*` i martwy kod.
 
 ## Zrobione (2026.12.12)
 
@@ -26,10 +33,10 @@ Szczegóły wykonanych zmian: `POSTEPY.md`; testy urządzenia: `ZGODNOSC.md`; ma
 
 ## Następne — priorytet wysoki
 
-1. [ ] **Test na urządzeniu** według listy w `ZGODNOSC.md` (sekcje 2026-12-10, 2026-12-11 i 2026-12-12). Szczególnie: okno koloru (wysokość, zwrot koloru), edytor motywów, skróty, Emmet w dużym pliku.
+1. [ ] **Test na urządzeniu** według listy w `ZGODNOSC.md` (sekcje 2026-12-10 – 2026-12-13). Najważniejsze dla 2026.12.13: SAF, pamięć aplikacji, pasek podpowiedzi, pomoc. Szczególnie: okno koloru (wysokość, zwrot koloru), edytor motywów, skróty, Emmet w dużym pliku.
 2. [x] ~~Narzędzia budowania~~ — zrobione w 2026.12.11 (narzędzia trzeba pobrać w każdym nowym środowisku, opis w `android/2026-12-11/README.md`).
 3. [x] ~~Polecenia zewnętrzne~~ — funkcja usunięta w 2026.12.11.
-3a. [x] ~~Tag i Release `2026.12.11`~~ — opublikowane. [ ] Tag i Release `2026.12.12` (właściciel repo).
+3a. [x] ~~Tag i Release `2026.12.11`~~ — opublikowane. [ ] Tag i Release `2026.12.12` i `2026.12.13` (właściciel repo).
 
 ## Następne — porządki w kodzie
 
@@ -42,7 +49,8 @@ Szczegóły wykonanych zmian: `POSTEPY.md`; testy urządzenia: `ZGODNOSC.md`; ma
 7. [x] ~~Emmet: ciepły WebView~~ (2026.12.12). [ ] Wykrywanie `<script>`/komentarza zaczętego przed oknem 64 Ki.
 8. [x] (2026.12.12) Motywy: import/eksport motywu (JSON lub `themes.properties`), „przywróć kolory wbudowane”, kopiowanie motywu wbudowanego do własnego.
 9. [x] (2026.12.12) Edytor motywu: nagłówki grup (słowa kluczowe, literały, komentarze, inne) i podgląd kodu na żywo.
-10. [ ] Migracja do Kotlina etapami: zrobione `ShareActions`, `ColorPickerDialog`, `EmmetBridge`, ekran i edytor motywów; dalej `EditorAssist`, `EmmetSnippets`, `EmmetFields` – ten sam schemat co `ShareActions` (`stubs/`, `build_kotlin.sh`, `classes3.dex`).
+10. [x] Migracja `com.code.ide.compat` do Kotlina (2026.12.13). [ ] Dalej, tylko gdy daje korzyść: zadania plików (`ListFilesTask`, `DownloadFileTask`/`UploadFileTask`) – uproszczenie wokół SAF.
+11. [ ] Lustrzane pola w blokach kodu (to samo `$1` w kilku miejscach edytowane razem) – dziś liczy się pierwsze wystąpienie.
 
 ## Zasady (przypomnienie z `reguły.md`)
 
