@@ -188,6 +188,7 @@ Baza: opublikowane `Code.IDE.apk` 2026.12.10 (SHA-256 zgodne z artefaktem wydani
 - [x] Usunięte polecenia zewnętrzne (menu, skrót, ustawienia, wykonywanie, zasoby, manifest).
 - [x] Usunięte pozostałości chmury: `DROPBOX`, `BOX`, `GIT`, `DRIVE`, `ROOT`; neutralne teksty `remote_*`.
 - [x] „Udostępnij” przepisane w Kotlinie (`ShareActions.kt` → `classes3.dex`).
+- Sprostowanie (2026.12.12): dialog „premium” przy poleceniach zewnętrznych nie występował — ekran działał.
 - [x] Środowisko: Build-Tools 35.0.1, android.jar 34, R8 9.6.1, Kotlin 2.1.21.
 - [x] Podpis `apksigner` v2 + v3 + v4 (`.idsig`), `zipalign -P 16`.
 - [x] Pomoc: bez strony poleceń zewnętrznych; build 20261211.
@@ -202,3 +203,26 @@ Baza: opublikowane `Code.IDE.apk` 2026.12.10 (SHA-256 zgodne z artefaktem wydani
 
 - [ ] Test na urządzeniu (`ZGODNOSC.md`, 2026-12-11).
 - [ ] Tag i Release `2026.12.11` (sesja nie ma uprawnień — wykonuje właściciel).
+
+# Aktualizacja 2026-12-12 — Expressive You 2026.12.12 (versionCode 20261212)
+
+Baza: opublikowane `Code.IDE.apk` 2026.12.11 (SHA-256 `9aefc41b…8b4a`). Źródła: `android/2026-12-12/`.
+
+- [x] Okno koloru w Kotlinie (`ColorPickerDialog.kt`), HTML bez zmian.
+- [x] Emmet: `EmmetBridge.kt`, jeden ciepły WebView na aktywność, kolejka, limit 10 s.
+- [x] Usunięta martwa ścieżka „premium” (`premiumFeature`, `DroidEditActivity$34`, `Preferences$3`, napisy `premium_*`); MIT Emmet w `LICENSES`.
+- [x] Motywy: kopia motywu wbudowanego, import/eksport JSON, przywracanie kolorów, podgląd na żywo, nagłówki grup (`ThemeIO.kt`, `EditTheme.kt`, `ThemePreferences.kt`).
+- [x] Pomoc: motywy i Emmet; build 20261212.
+- Sprostowanie: w 2026.12.11 napisano, że ustawienia poleceń zewnętrznych otwierały tylko dialog „premium”. Błąd — `app_name` = `DroidEdit`, warunek był spełniony, ekran działał.
+
+## Weryfikacja
+
+- [x] `apksigner verify` v2/v3/v4, certyfikat `1cb5322e…ef57`; `zipalign -c -P 16` OK.
+- [x] Wywołania ze smali do klas Kotlina rozwiązane; D8 przetwarza wszystkie dex bez błędów.
+- [x] Testy hosta: Emmet 43 przypadki, okno tekstu 3 przypadki.
+- Artefakt: `Code-IDE-2026.12.12.apk` SHA-256 `3776de184a8a52295fe34b2039fa2dd6d2e24eb1dd1950e01d8fef1a918c4892` + `.idsig`.
+
+## Niewykonane
+
+- [ ] Test na urządzeniu (`ZGODNOSC.md`, 2026-12-12).
+- [ ] Tag i Release `2026.12.12` (wykonuje właściciel).

@@ -72,3 +72,13 @@
 - `patches/kotlin/com/aor/droidedit/ShareActions.kt` — akcja „Udostępnij” (pierwszy kod w Kotlinie).
 - `patches/stubs/`, `patches/build_kotlin.sh` — kompilacja Kotlina względem klas aplikacji.
 - `patches/update_help_20261211.py` — pomoc.
+
+## Wydanie 2026.12.12 (`android/2026-12-12/`)
+
+- `build_20261212.sh` — budowanie z APK 2026.12.11.
+- `patches/apply_20261212.py` — usunięcie smali zastąpionego Kotlinem, martwej ścieżki premium, nowe napisy, licencja Emmet.
+- `patches/kotlin/com/aor/droidedit/util/ColorPickerDialog.kt` — okno koloru.
+- `patches/kotlin/com/code/ide/compat/EmmetBridge.kt` — most Emmet (ciepły WebView).
+- `patches/kotlin/com/aor/droidedit/theme/ThemeIO.kt`, `EditTheme.kt` — zapis/import/eksport motywów, edytor.
+- `patches/kotlin/com/aor/droidedit/preferences/ThemePreferences.kt` — ekran własnych motywów.
+- `patches/update_help_20261212.py` — pomoc.

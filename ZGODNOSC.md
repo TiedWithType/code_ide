@@ -90,3 +90,16 @@ Ograniczenia: brak emulatora/urządzenia; testy hosta, kompilacja i dekompilacja
 3. Otwieranie/zapisywanie plików lokalnych i lista ostatnich (zmienione wartości `FileSystem$TYPE`).
 4. Instalacja nad 2026.12.10 (ten sam certyfikat); opcjonalnie `adb install --incremental` z plikiem `.idsig`.
 5. Punkty z sekcji 2026-12-10, które nadal nie zostały sprawdzone.
+
+# Przegląd zgodności — 2026-12-12
+
+## Testy urządzenia — niewykonane w tym środowisku
+
+1. Okno koloru (teraz Kotlin): otwarcie z edytora motywu i z edytora tekstu, zwrot koloru, „stary kolor”, wysokość okna, obrót ekranu.
+2. Własne motywy: Utwórz; Kopiuj motyw wbudowany… (nazwa z „(kopia)”); edycja z podglądem na żywo i grupami; Przywróć kolory (tylko kopia wbudowanego); Usuń.
+3. Eksport (zapis pliku przez SAF) i import (plik z innego urządzenia, plik niepoprawny → komunikat błędu, plik > 64 KB).
+4. Motywy utworzone w 2026.12.10/11 ładują się i edytują bez zmian.
+5. Emmet: pierwsze rozwinięcie po otwarciu edytora, kolejne szybkie rozwinięcia, rozwinięcie w trakcie pisania (anulowanie), duży plik, zamknięcie aktywności w trakcie rozwijania, obrót ekranu.
+6. Ustawienia: „Zarządzaj własnymi motywami” otwiera ekran motywów (bez żadnego dialogu premium).
+7. Instalacja nad 2026.12.11 (ten sam certyfikat).
+8. Punkty z sekcji 2026-12-10 i 2026-12-11, które nadal nie zostały sprawdzone.

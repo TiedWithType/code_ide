@@ -9,7 +9,7 @@ Pierwsze wydanie z nowym kodem w Kotlinie (reguła 1) i z podpisem przez `apksig
 
 | Plik | Co robi |
 | --- | --- |
-| `patches/remove_external_cloud.py` | Usuwa polecenia zewnętrzne: pozycję menu, skrót klawiszowy, kategorię ustawień (`ExternalListPreferences`, `ExternalPreferences`, przez `Preferences$2` i tak otwierała tylko dialog „premium”), wykonywanie (`runExternalCommand`, `completeCommand`, `RunLocalTask`), układ, ikony, 30 napisów i wpisy w manifeście. Usuwa wartości `DROPBOX`, `BOX`, `GIT`, `DRIVE`, `ROOT` z `FileSystem$TYPE` i `ListIconItem$TYPE`; teksty `remote_*` są neutralne („Wczytywanie”). |
+| `patches/remove_external_cloud.py` | Usuwa polecenia zewnętrzne: pozycję menu, skrót klawiszowy, kategorię ustawień (`ExternalListPreferences`, `ExternalPreferences`, `Preferences$2`), wykonywanie (`runExternalCommand`, `completeCommand`, `RunLocalTask`), układ, ikony, 30 napisów i wpisy w manifeście. Usuwa wartości `DROPBOX`, `BOX`, `GIT`, `DRIVE`, `ROOT` z `FileSystem$TYPE` i `ListIconItem$TYPE`; teksty `remote_*` są neutralne („Wczytywanie”). |
 | `patches/kotlin/.../ShareActions.kt` | „Udostępnij” w Kotlinie: zapisany lokalny HTML → wybór „Udostępnij plik” / „Podgląd w przeglądarce”, inny zapisany plik → od razu udostępnianie. Zastępuje `runShareCommand` i klasy `DroidEditActivity$37/$39`. |
 | `patches/stubs/` | Szkielety klas (Java) do kompilacji Kotlina; pola `R` nie są `final`, więc identyfikatory zasobów są czytane z aplikacji w czasie działania. |
 | `patches/build_kotlin.sh` | `kotlinc` → R8 (bez zaciemniania, biblioteka Kotlina wycięta do zera) → `classes3.dex`. |
@@ -37,3 +37,7 @@ android/2026-12-11/build_20261211.sh Code.IDE-2026.12.10.apk android/2026-12-11/
 ## Niewykonane
 
 - Test na urządzeniu (lista w `ZGODNOSC.md`, sekcja 2026-12-11).
+
+## Sprostowanie
+
+Wcześniejsza wersja tego opisu podawała, że ekran poleceń zewnętrznych otwierał tylko dialog „premium”. To nieprawda — `app_name` = `DroidEdit`, więc ekran działał. Szczegóły: `android/2026-12-12/README.md`.

@@ -1,0 +1,317 @@
+package com.code.ide.compat
+
+import android.app.Activity
+import android.app.Application
+import android.content.Context
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.text.Editable
+import android.text.TextWatcher
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.EditText
+import android.widget.Toast
+import org.json.JSONObject
+import java.util.Locale
+import java.util.WeakHashMap
+
+/**
+ * Emmet offline (oficjalny silnik w WebView, bez interfejsu JS, plików i sieci).
+ *
+ * 2026.12.12: jeden „ciepły” WebView na aktywność — strona z emmet.js jest ładowana raz
+ * (przy pierwszym sprawdzeniu, czy można rozwinąć skrót), kolejne rozwinięcia tylko wywołują JS.
+ * Do silnika trafia okno tekstu wokół kursora (≤ 64 Ki znaków przed nim, do końca linii).
+ */
+object EmmetBridge {
+    private const val WINDOW = 0x10000
+    private const val MAX_DOCUMENT = 512 * 1024
+    private const val SUPPORTED = "|html|xhtml|xml|xsl|svg|php|shtml|rhtml|jsp|gsp|asp|vue|css|scss|sass|stylus|jsx|tsx|text|txt||"
+
+    private val active = WeakHashMap<Activity, Request>()
+    private val engines = WeakHashMap<Activity, Engine>()
+    private var page: String? = null
+    private var lifecycleHooked = false
+
+    @JvmStatic
+    fun supported(syntax: String?): Boolean =
+        SUPPORTED.contains("|" + (syntax ?: "").lowercase(Locale.ROOT) + "|")
+
+    @JvmStatic
+    fun canExpand(editor: EditText?, syntax: String?): Boolean {
+        if (editor == null || !supported(syntax)) return false
+        (editor.context as? Activity)?.let { warm(it) }
+        val start = editor.selectionStart
+        val end = editor.selectionEnd
+        return start >= 0 && end >= 0 && (start != end || start > 0)
+    }
+
+    @JvmStatic
+    fun cancel(activity: Activity) {
+        EmmetFields.cancel(activity)
+        EditorAssist.dismiss(activity)
+        active[activity]?.close()
+    }
+
+    @JvmStatic
+    fun expand(activity: Activity, editor: EditText, syntax: String?, indent: String?) {
+        if (!supported(syntax)) { message(activity, "syntax"); return }
+        if (!canExpand(editor, syntax)) { message(activity, "empty"); return }
+        if (editor.length() > MAX_DOCUMENT) { message(activity, "size"); return }
+        cancel(activity)
+        val request = Request(activity, editor, syntax ?: "", indent ?: "    ")
+        active[activity] = request
+        request.start()
+    }
+
+    /** Przygotowuje silnik dla aktywności (bez kosztu, jeśli już istnieje). */
+    @JvmStatic
+    fun warm(activity: Activity) {
+        if (activity.isFinishing || activity.isDestroyed) return
+        engine(activity)
+    }
+
+    @JvmStatic
+    @Synchronized
+    fun page(context: Context): String {
+        page?.let { return it }
+        val script = context.assets.open("emmet/emmet.js").use { it.readBytes() }
+            .toString(Charsets.UTF_8).replace("</script", "<\\/script")
+        val html = "<!doctype html><html><head><meta charset=\"utf-8\">" +
+            "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; connect-src 'none'\">" +
+            "</head><body><script>" + script + "</script></body></html>"
+        page = html
+        return html
+    }
+
+    /** Początek linii nie dalej niż 64 Ki znaków przed [lo]; bez końca linii – zwykłe okno 64 Ki. */
+    @JvmStatic
+    fun windowStart(text: CharSequence, lo: Int): Int {
+        if (lo <= WINDOW) return 0
+        var i = lo - WINDOW
+        while (i < lo) {
+            if (text[i - 1] == '\n') return i
+            i++
+        }
+        return lo - WINDOW
+    }
+
+    /** Koniec bieżącej linii (najwyżej 64 Ki znaków za [hi]). */
+    @JvmStatic
+    fun windowEnd(text: CharSequence, hi: Int): Int {
+        val limit = minOf(text.length, hi + WINDOW)
+        var i = hi
+        while (i < limit && text[i] != '\n') i++
+        return i
+    }
+
+    /** Czy edytor nadal zawiera [text] od pozycji [offset]. */
+    @JvmStatic
+    fun same(editor: EditText, offset: Int, text: String): Boolean {
+        if (offset < 0) return false
+        val content = editor.text
+        val end = offset + text.length
+        if (end > content.length) return false
+        return text.contentEquals(content.subSequence(offset, end))
+    }
+
+    private fun message(context: Context, key: String) {
+        val id = context.resources.getIdentifier("emmet_$key", "string", context.packageName)
+        if (id != 0) Toast.makeText(context, id, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun engine(activity: Activity): Engine {
+        engines[activity]?.let { if (!it.broken) return it }
+        hookLifecycle(activity)
+        val engine = Engine(activity)
+        engines[activity] = engine
+        return engine
+    }
+
+    private fun drop(activity: Activity, engine: Engine) {
+        if (engines[activity] === engine) engines.remove(activity)
+        engine.destroy()
+    }
+
+    private fun hookLifecycle(activity: Activity) {
+        if (lifecycleHooked) return
+        lifecycleHooked = true
+        activity.application.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
+            override fun onActivityDestroyed(a: Activity) {
+                active.remove(a)?.close()
+                engines.remove(a)?.destroy()
+            }
+            override fun onActivityCreated(a: Activity, b: Bundle?) {}
+            override fun onActivityStarted(a: Activity) {}
+            override fun onActivityResumed(a: Activity) {}
+            override fun onActivityPaused(a: Activity) {}
+            override fun onActivityStopped(a: Activity) {}
+            override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}
+        })
+    }
+
+    /** Jeden WebView z załadowanym emmet.js; zlecenia czekają, aż strona będzie gotowa. */
+    private class Engine(activity: Activity) {
+        val view = WebView(activity)
+        var ready = false
+        var broken = false
+        private val waiting = ArrayList<() -> Unit>()
+
+        init {
+            @Suppress("DEPRECATION")
+            with(view.settings) {
+                javaScriptEnabled = true
+                allowFileAccess = false
+                allowContentAccess = false
+                allowFileAccessFromFileURLs = false
+                allowUniversalAccessFromFileURLs = false
+                blockNetworkLoads = true
+                blockNetworkImage = true
+                domStorageEnabled = false
+            }
+            view.webViewClient = object : WebViewClient() {
+                @Deprecated("API < 24")
+                override fun shouldOverrideUrlLoading(v: WebView, url: String) = true
+                override fun shouldOverrideUrlLoading(v: WebView, r: android.webkit.WebResourceRequest) = true
+                override fun onPageFinished(v: WebView, url: String) {
+                    if (broken || ready) return
+                    ready = true
+                    val run = ArrayList(waiting); waiting.clear()
+                    run.forEach { it() }
+                }
+                @Deprecated("API < 23")
+                override fun onReceivedError(v: WebView, code: Int, description: String?, url: String?) {
+                    broken = true
+                    waiting.clear()
+                }
+            }
+            try {
+                view.loadDataWithBaseURL("https://emmet.invalid/", page(activity), "text/html", "UTF-8", null)
+            } catch (e: Exception) {
+                broken = true
+            }
+        }
+
+        fun whenReady(action: () -> Unit) {
+            if (broken) return
+            if (ready) action() else waiting.add(action)
+        }
+
+        fun destroy() {
+            broken = true
+            waiting.clear()
+            Handler(Looper.getMainLooper()).post { view.stopLoading(); view.destroy() }
+        }
+    }
+
+    private class Request(
+        val activity: Activity,
+        val editor: EditText,
+        val syntax: String,
+        val indent: String,
+    ) : TextWatcher {
+        val selectionStart = editor.selectionStart
+        val selectionEnd = editor.selectionEnd
+        val offset: Int
+        val original: String
+        val handler = Handler(Looper.getMainLooper())
+        var closed = false
+        private var engine: Engine? = null
+        private val timeout = Runnable { fail("timeout") }
+
+        init {
+            val text = editor.text
+            val lo = minOf(selectionStart, selectionEnd)
+            val hi = maxOf(selectionStart, selectionEnd)
+            offset = windowStart(text, lo)
+            original = text.subSequence(offset, windowEnd(text, hi)).toString()
+        }
+
+        fun start() {
+            try {
+                editor.addTextChangedListener(this)
+                handler.postDelayed(timeout, 10_000)
+                val e = engine(activity)
+                engine = e
+                if (e.broken) { drop(activity, e); fail("engine"); return }
+                e.whenReady { evaluate(e) }
+            } catch (ex: Exception) {
+                fail("engine")
+            }
+        }
+
+        private fun evaluate(e: Engine) {
+            if (closed) return
+            try {
+                val request = JSONObject()
+                    .put("text", original)
+                    .put("start", selectionStart - offset)
+                    .put("end", selectionEnd - offset)
+                    .put("syntax", syntax)
+                    .put("indent", indent)
+                    .put("lang", Locale.getDefault().language)
+                    .put("snippets", EmmetSnippets.get(activity))
+                val json = request.toString().replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+                e.view.evaluateJavascript("CodeIDEEmmet.expand($json)") { apply(it) }
+            } catch (ex: Exception) {
+                fail("engine")
+            }
+        }
+
+        private fun apply(result: String?) {
+            if (closed) return
+            try {
+                if (activity.isFinishing || activity.isDestroyed ||
+                    editor.selectionStart != selectionStart || editor.selectionEnd != selectionEnd ||
+                    !same(editor, offset, original)
+                ) { close(); return }
+                val value = JSONObject(result ?: "null")
+                if (!value.optBoolean("ok")) {
+                    var error = value.optString("error", "invalid")
+                    if (error !in setOf("syntax", "size", "empty", "context")) error = "invalid"
+                    fail(error); return
+                }
+                var start = value.getInt("start")
+                var end = value.getInt("end")
+                val replacement = value.getString("text")
+                val from = value.getInt("selectionStart")
+                val to = value.getInt("selectionEnd")
+                if (start < 0 || end < start || end > original.length || from < 0 || to < from ||
+                    to > replacement.length || replacement.length > 256 * 1024
+                ) { fail("invalid"); return }
+                start += offset
+                end += offset
+                close() // przed jedną, odwracalną zamianą
+                editor.beginBatchEdit()
+                try {
+                    editor.text.replace(start, end, replacement)
+                    editor.setSelection(start + from, start + to)
+                    EmmetFields.start(activity, editor, start, value)
+                } finally {
+                    editor.endBatchEdit()
+                }
+            } catch (ex: Exception) {
+                fail("invalid")
+            }
+        }
+
+        fun fail(key: String) {
+            if (closed) return
+            message(activity, key)
+            if (key == "engine" || key == "timeout") engine?.let { drop(activity, it) }
+            close()
+        }
+
+        fun close() {
+            if (closed) return
+            closed = true
+            handler.removeCallbacks(timeout)
+            editor.removeTextChangedListener(this)
+            if (active[activity] === this) active.remove(activity)
+        }
+
+        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { close() }
+        override fun afterTextChanged(s: Editable?) {}
+    }
+}

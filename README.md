@@ -13,7 +13,30 @@ Zmiany Androida i instrukcja budowania: [android/README.md](android/README.md).
 - hardware accelerated
 - in-app update check via Help
 
-## Latest update — Expressive You 2026.12.11
+## Latest update — Expressive You 2026.12.12
+
+Version: `Expressive You - 2026.12.12`  
+Version code: `20261212`  
+Android: minSdk 31 / targetSdk 34  
+Build sources: [android/2026-12-12](android/2026-12-12/README.md)
+
+### Themes
+- **Copy built-in theme…** creates an editable copy of any built-in theme; such a copy can **Restore colors** from its original.
+- **Import theme…** / **Export** — themes as small JSON files (`code-ide-theme` v1, one `#RRGGBB` color per token).
+- The theme editor shows a live code preview and groups tokens: Base, Keywords, Literals and numbers, Comments, Other.
+
+### Emmet
+- One warm Emmet engine per editor window instead of a new WebView for every expansion; it is released with the window or after an error/timeout.
+
+### Code
+- Color picker, Emmet bridge and the custom themes screen rewritten in Kotlin (previously hand-written smali).
+- Removed unreachable “premium” dialogs and strings. `LICENSES` now includes the MIT license of Emmet.
+
+### Verification and limits
+- Same certificate (SHA-256 `1cb5322e…ef57`), v2/v3/v4 verified, `zipalign -P 16` verified, all dex re-processed by D8, Emmet host tests pass. APK SHA-256: `3776de184a8a52295fe34b2039fa2dd6d2e24eb1dd1950e01d8fef1a918c4892`.
+- Not tested on an Android device yet.
+
+## Previous update — Expressive You 2026.12.11
 
 Version: `Expressive You - 2026.12.11`  
 Version code: `20261211`  
@@ -21,7 +44,7 @@ Android: minSdk 31 / targetSdk 34
 Build sources: [android/2026-12-11](android/2026-12-11/README.md)
 
 ### Removed
-- External commands: menu item, keyboard shortcut, settings screen and command execution. In this build the settings screen only opened a “premium” dialog.
+- External commands: menu item, keyboard shortcut, settings screen and command execution.
 - Leftover cloud file-system types (Dropbox, Box, Git, Drive, Root); connection texts are now neutral.
 
 ### Changed
@@ -35,7 +58,7 @@ Build sources: [android/2026-12-11](android/2026-12-11/README.md)
 - Same certificate as before (SHA-256 `1cb5322e…ef57`), v2/v3/v4 verified, `zipalign -P 16` verified. APK SHA-256: `9aefc41b6667b9b383c8994d4f8194fc9dbd8978d301e42829d2cb2b8e658b4a`.
 - All dex files re-processed by D8 without errors. Not tested on an Android device yet.
 
-## Previous update — Expressive You 2026.12.10
+## Older update — Expressive You 2026.12.10
 
 Version: `Expressive You - 2026.12.10`  
 Version code: `20261210`  
