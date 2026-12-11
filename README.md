@@ -33,6 +33,9 @@ Build sources: [android/2026-12-13](android/2026-12-13/README.md) · Code review
 - **Settings → Storage & folders** shows the all-files permission and lets you add or remove folders.
 - Works with any app that offers folders to the system picker — for example **Termux**: pick *Termux* in *Add folder…* and edit files in the Termux home directory directly, without copying them around.
 
+### Settings
+- **Other** merged into **Editor**: one screen fewer, all former *Other* options are now under *Editor*.
+
 ### Help
 - The help viewer uses `androidx.webkit.WebViewAssetLoader`: correct content types, 404 for missing pages, JavaScript, file and network access off, no reload on rotation. New sections: code blocks, suggestion bar, storage.
 
@@ -42,7 +45,7 @@ Build sources: [android/2026-12-13](android/2026-12-13/README.md) · Code review
 - Fixed: a possible `IllegalAccessError` when retrying a file listing, “Mac” line endings written as LF+CR, word count of a backwards selection, the snippet help link, a hard-coded Polish message, theme import reading the whole file before the size check, theme deletion without confirmation.
 
 ### Verification and limits
-- Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 591 classes / 0 problems, all dex re-processed by D8, 77 Kotlin host checks and 43 Emmet cases pass. APK SHA-256: `eeeec0cdaf602a57c68741f8a603ced45fa512041938b02e5b6e3b8fc9a1f207`.
+- Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 591 classes / 0 problems, all dex re-processed by D8, 77 Kotlin host checks and 43 Emmet cases pass. APK SHA-256: `458e05bb3629acd7f237d50feeb71d538cbbe28643b3665ea32a5701f89181f5`.
 - Device: SAF folder access confirmed by the user (Termux home directory). The full device checklist in `ZGODNOSC.md` is not completed yet.
 
 ### Screenshots

@@ -30,6 +30,7 @@ jako miejsca w oknach Otwórz/Zapisz, pomoc na `androidx.webkit.WebViewAssetLoad
 - Motywy: usunięcie wymaga potwierdzenia; import czyta najwyżej 64 KB (wcześniej cały plik trafiał do pamięci przed
   sprawdzeniem rozmiaru); eksport nie gubi danych, gdy aktywność zostanie odtworzona w trakcie wyboru pliku.
 - Pozycja „Snippety Emmet” zniknęła z menu edytora (była dublem pozycji w Ustawieniach).
+- Ustawienia: podekran **Inne** scalony z **Edytor** – dawne opcje „Inne” są teraz w „Edytor”; napisy `pref_cat_other*` usunięte, opis „Edytor” uzupełniony.
 
 ## Pomoc na androidx.webkit
 
@@ -100,7 +101,7 @@ Klucz i certyfikat podaje się ścieżką; nie są częścią repozytorium.
 - Brak `dummy` w `res/` i smali; ID wszystkich typów zasobów ciągłe; każdy zasób, do którego Kotlin odwołuje się po nazwie, istnieje (EN i PL).
 - Testy hosta: `HostTests.kt` 77 sprawdzeń OK (SnippetData v1/v2/v3, BOM/CRLF, limity, round-trip; CodeBlocks find/render/pola/wcięcia;
   PairRules dla Java/Rust/smali/Python/HTML; FieldRanges; WordCount); Emmet `test.cjs` 43 przypadki OK.
-- APK SHA-256: `eeeec0cdaf602a57c68741f8a603ced45fa512041938b02e5b6e3b8fc9a1f207`, `.idsig`: `2853d21074330ce3b694fe801d92625350409cc0823c7351840d6a6b6014ceb0`.
+- APK SHA-256: `458e05bb3629acd7f237d50feeb71d538cbbe28643b3665ea32a5701f89181f5`, `.idsig`: `06471ddc9efcb6ae6726c555b79006b6ce8b9d3eda9abb8a333c42fa90184c09`.
 
 ## Niewykonane
 

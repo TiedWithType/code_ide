@@ -15,6 +15,9 @@ Version code `20261213` · minSdk 31 / targetSdk 34 · sources: `android/2026-12
 - Works with any app that offers folders to the picker — e.g. **Termux**: pick *Termux* in *Add folder…* and edit files in the Termux home directory directly.
 - **Settings → Storage & folders** shows the all-files permission and lets you add or remove folders.
 
+### Settings
+- **Other** merged into **Editor**: one screen fewer, all former *Other* options are now under *Editor*.
+
 ### Help
 - Served with `androidx.webkit.WebViewAssetLoader` (androidx.webkit 1.18.0): correct content types, 404 for missing pages, JavaScript/file/network access off, no reload on rotation. New sections: code blocks, suggestion bar, storage.
 
@@ -26,5 +29,5 @@ Version code `20261213` · minSdk 31 / targetSdk 34 · sources: `android/2026-12
 ### Verification
 - Same signing certificate as 2026.12.12 (SHA-256 `1cb5322e4d92a990d1a2fa996e68f058da3fd04fc6d526556b1ad10e18fbef57`) — installs as an update.
 - Signature and `zipalign -P 16` verified; link check 591 classes / 0 problems; all dex re-processed by D8; 77 Kotlin host checks and 43 Emmet cases pass.
-- `Code.IDE.apk` SHA-256: `eeeec0cdaf602a57c68741f8a603ced45fa512041938b02e5b6e3b8fc9a1f207`
+- `Code.IDE.apk` SHA-256: `458e05bb3629acd7f237d50feeb71d538cbbe28643b3665ea32a5701f89181f5`
 - On a device: SAF folder access confirmed (Termux home). The full device checklist (`ZGODNOSC.md`) is not completed yet.

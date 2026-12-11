@@ -151,6 +151,8 @@ STRINGS.update({'snip_' + k: v for k, v in SNIP.items()})
 # zmienione istniejące napisy
 CHANGED = {
     'emmet_snippets_title': ('Emmet snippets &amp; code blocks', 'Snippety Emmet i bloki kodu'),
+    'pref_cat_editor_summary': ('Line numbers, syntax highlighting, undo, word wrap, other options',
+                                'Numeracja wierszy, kolorowanie składni, historia operacji, zawijanie, inne opcje'),
     'emmet_snippets_help': ('Your own abbreviations and code blocks for any language.', 'Własne skróty i bloki kodu dla dowolnego języka.'),
 }
 PLURALS = {
@@ -160,7 +162,8 @@ PLURALS = {
                       {'one': '%d grupa', 'few': '%d grupy', 'many': '%d grup', 'other': '%d grupy'}),
 }
 # napisy martwe po zmianach (odwołania usunięte razem ze starym kodem)
-DEAD_STRINGS = ('assist_heading', 'emmet_snippets_invalid', 'emmet_snippets_save')
+DEAD_STRINGS = ('assist_heading', 'emmet_snippets_invalid', 'emmet_snippets_save',
+                'pref_cat_other', 'pref_cat_other_summary')  # „Inne” scalone z „Edytor”
 
 # ---------------------------------------------------------------- ikony (Material Symbols, outline, 24 dp)
 def vector(path, size=24):
@@ -326,6 +329,16 @@ def main(root, patch):
              '    invoke-static {v0}, Lcom/code/ide/storage/FileSystems;->preference(Landroid/app/Activity;)Landroid/preference/Preference;\n\n'
              '    move-result-object v2\n\n    move-object/from16 v0, p1\n\n'
              '    invoke-virtual {v0, v2}, Landroid/preference/PreferenceScreen;->addPreference(Landroid/preference/Preference;)Z\n', 'prefs')
+    # „Inne” scalone z „Edytor”: zamiast osobnego podekranu rejestr otherCategory (v21) wskazuje ekran edytora (v12),
+    # więc wszystkie dotychczasowe pozycje „Inne” trafiają do „Edytor”
+    i = s.index('.local v21, "otherCategory"')
+    a = s.rindex('    invoke-virtual/range {p0 .. p0}, Lcom/aor/droidedit/preferences/Preferences;->getPreferenceManager()', 0, i)
+    end = '    invoke-virtual {v0, v1}, Landroid/preference/PreferenceScreen;->addPreference(Landroid/preference/Preference;)Z\n'
+    b = s.index(end, i) + len(end)
+    blk = s[a:b]
+    assert 'pref_cat_other:I' in blk and 'move-object/from16 v1, v21' in blk and blk.count('addPreference') == 1, blk
+    s = s[:a] + '    move-object/from16 v21, v12\n\n    .local v21, "otherCategory":Landroid/preference/PreferenceScreen;\n' + s[b:]
+    assert 'pref_cat_other' not in s
     wr(p, s)
 
     # 7) manifest
