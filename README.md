@@ -46,7 +46,7 @@ Build sources: [android/2026-12-13](android/2026-12-13/README.md) · Code review
 
 ### Verification and limits
 - Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 591 classes / 0 problems, all dex re-processed by D8, 77 Kotlin host checks and 43 Emmet cases pass. APK SHA-256: `458e05bb3629acd7f237d50feeb71d538cbbe28643b3665ea32a5701f89181f5`.
-- Device: SAF folder access confirmed by the user (Termux home directory). The full device checklist in `ZGODNOSC.md` is not completed yet.
+- Device: confirmed by the user — SAF folder access (Termux home directory) and the former *Other* options under *Editor*. The full device checklist in `ZGODNOSC.md` is not completed yet.
 
 ### Screenshots
 New help pages from the APK (`assets/help`, rendered at phone size). Screenshots of the new in-app screens (suggestion bar, Storage & folders, code block editor) still need to be taken on a device.
