@@ -105,5 +105,6 @@ Klucz i certyfikat podaje się ścieżką; nie są częścią repozytorium.
 
 ## Niewykonane
 
-- **Test na urządzeniu** – lista w `ZGODNOSC.md`, sekcja 2026-12-13. Szczególnie: SAF (wybór, zapis, cofnięcie
-  uprawnienia; użytkownik potwierdził pracę na folderze domowym Termuksa oraz opcje „Inne” w ekranie „Edytor”), pamięć aplikacji, pasek podpowiedzi na różnych szerokościach i z klawiaturą, pomoc (WebViewAssetLoader).
+- **Test na urządzeniu** – częściowo. Użytkownik potwierdził: folder domowy Termuksa przez SAF, pamięć aplikacji, pasek
+  podpowiedzi (różne szerokości, z klawiaturą), strony pomocy (WebViewAssetLoader), opcje „Inne” w „Edytor”.
+  Pozostałe punkty listy w `ZGODNOSC.md` (sekcja 2026-12-13) niesprawdzone.
