@@ -115,7 +115,7 @@ na ekranie głównym używają `ShortcutIconResource` (nazwa zasobu).
 
 1. Instalacja nad 2026.12.12 (ten sam certyfikat); start, otwarcie i zapis pliku lokalnego, lista ostatnich.
 2. Otwórz/Zapisz: lista miejsc (pamięć współdzielona, pamięć aplikacji, foldery SAF, „Dodaj folder…”, ostatnie) z ikonami i etykietami.
-3. SAF: dodanie folderu (karta SD / dysk w chmurze), otwarcie, edycja, zapis z powrotem, nowy plik i folder, „..”; cofnięcie
+3. SAF (użytkownik potwierdził działanie z folderem domowym Termuksa; reszta do sprawdzenia): dodanie folderu (karta SD / dysk w chmurze), otwarcie, edycja, zapis z powrotem, nowy plik i folder, „..”; cofnięcie
    uprawnienia w systemie → komunikat i ponowny wybór; usunięcie folderu w „Pamięć i foldery” (potwierdzenie).
 4. Pamięć aplikacji: zapis i odczyt w `/data/data/com.code.ide`, brak wyjścia ponad katalog, udostępnianie pliku.
 5. „Pamięć i foldery”: stan „Dostęp do wszystkich plików” i przejście do ustawień systemu; powrót odświeża stan.
