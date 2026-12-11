@@ -6,6 +6,10 @@
 - `ZGODNOSC.md` — zgodność Androida, zależności, ograniczenia i plan testów urządzenia.
 - `reguły.md` — zasady pracy nad repozytorium.
 - `android/README.md` — sposób odtworzenia APK z bazowej dekompilacji i nakładki.
+- `CLAUDE.md` — skrót dla asystenta: polecenia budowania i testów, zasady oszczędnej pracy.
+- `tools/setup_toolchain.sh` — pobiera narzędzia (apktool, build-tools 35, android-34, R8, kotlinc, jEdit 5.5) i tworzy `env.sh`.
+- `syntax/modes/` — tryby kolorowania (źródło dla `assets/syntax/modes`); `syntax/tests/` — regresja;
+  `syntax/tools/` — `Dump`, `CommentProbe`, `NumProbe` (sondy silnika jEdit), `audit.py` (audyt statyczny trybów).
 
 ## Android
 
