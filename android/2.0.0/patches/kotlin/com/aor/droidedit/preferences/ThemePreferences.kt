@@ -90,8 +90,8 @@ open class ThemePreferences : Activity() {
         list.addView(TextView(this).apply {
             text = str("theme_edit", "Edit Theme") + " · " + custom.size + " " + str("theme_custom", "custom themes")
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            setTypeface(typeface, Typeface.BOLD)
-            setPadding(dp(16f), dp(18f), dp(16f), dp(6f))
+            setTextColor(color("accent_primary", android.R.attr.colorAccent))   // jak nagłówki w Ustawieniach
+            setPadding(dp(16f), dp(20f), dp(16f), dp(6f))
         })
         for (value in custom) {
             val t = Theme.getTheme(value.toString().toInt(), applicationContext)
@@ -103,6 +103,17 @@ open class ThemePreferences : Activity() {
         scroll.scrollTo(0, 0)
         AppUi.applyFont(list)
     }
+
+    /** Kolory jak w Ustawieniach (kolory aplikacji, a nie domyślne z motywu systemowego). */
+    private fun color(name: String, attr: Int): Int {
+        val id = AppUi.id(this, name, "color")
+        if (id != 0) return getColor(id)
+        val a = obtainStyledAttributes(intArrayOf(attr))
+        return try { a.getColor(0, 0xFF888888.toInt()) } finally { a.recycle() }
+    }
+
+    private fun primary() = color("text_primary", android.R.attr.textColorPrimary)
+    private fun secondary() = color("text_secondary", android.R.attr.textColorSecondary)
 
     private fun selectable(v: View) {
         val a = obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
@@ -117,9 +128,9 @@ open class ThemePreferences : Activity() {
         setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
         selectable(this)
         setOnClickListener { run() }
-        addView(TextView(context).apply { text = title; setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f) })
+        addView(TextView(context).apply { text = title; setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); setTextColor(primary()) })
         if (!summary.isNullOrEmpty()) addView(TextView(context).apply {
-            text = summary; setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f); alpha = 0.7f
+            text = summary; setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f); setTextColor(secondary())
         })
     }
 
@@ -128,7 +139,7 @@ open class ThemePreferences : Activity() {
         setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
         selectable(this)
         setOnClickListener { click() }
-        addView(TextView(context).apply { text = name; setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f) })
+        addView(TextView(context).apply { text = name; setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); setTextColor(primary()) })
         addView(TextView(context).apply {
             text = EditTheme.sample(t, short = true)
             typeface = Typeface.MONOSPACE

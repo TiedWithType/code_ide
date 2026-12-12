@@ -184,7 +184,13 @@ class Preferences : Activity() {
                        labels: Array<String>, values: Array<String>) {
         val spinner = Spinner(this, Spinner.MODE_DROPDOWN).apply {
             prompt = t(dialogTitle)
-            adapter = ArrayAdapter(this@Preferences, android.R.layout.simple_spinner_item, labels).apply {
+            adapter = object : ArrayAdapter<String>(this@Preferences, android.R.layout.simple_spinner_item, labels) {
+                // wybrana wartość wyrównana do prawej (spinner ma szerokość najdłuższej pozycji)
+                override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
+                    super.getView(position, convertView, parent).also {
+                        (it as? TextView)?.run { gravity = Gravity.END or Gravity.CENTER_VERTICAL; textAlignment = View.TEXT_ALIGNMENT_VIEW_END }
+                    }
+            }.apply {
                 setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
             }
             setSelection(values.indexOf(prefs.getString(key, def)).coerceAtLeast(0), false)
@@ -236,7 +242,8 @@ class Preferences : Activity() {
     }
 
     private fun link(icon: String?, title: String, summary: String, click: () -> Unit) {
-        row(icon, t(title), t(summary), null, click = click)
+        val v = row(icon, t(title), t(summary), null, click = click).view
+        if (page == null) v.setPadding(v.paddingLeft, dp(16), v.paddingRight, dp(16))   // menu główne: większe odstępy
     }
 
     private fun shortcut(s: ShortcutItem) {
