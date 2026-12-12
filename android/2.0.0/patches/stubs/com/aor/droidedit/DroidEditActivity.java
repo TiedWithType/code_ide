@@ -4,6 +4,7 @@ public class DroidEditActivity extends android.app.Activity {
     public interface Action { void execute(); }
     static void access$52(DroidEditActivity a) {}
     static void access$53(DroidEditActivity a) {}
+    public void setCompatAction(Action a) {}
     public void saveCompatAction() {}
     public void resumeCompatAction() {}
     public void cancelCompatAction() {}

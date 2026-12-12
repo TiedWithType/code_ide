@@ -379,9 +379,87 @@ fun b64() {
     check("niepoprawne dane → IOException", try { B64.decode("Zm9v="); false } catch (e: java.io.IOException) { true })
 }
 
+/** M2: com.aor.droidedit document/fs/util ports (pure logic; serialization vs 1.0.0: tools/serial_compat.sh). */
+fun m2Ports() {
+    val add = com.aor.droidedit.document.Change(3, "", "a")
+    check("Change: ADD", add.getType().name == "ADD")
+    eq("Change: REMOVE", com.aor.droidedit.document.Change(1, "x", "").getType().name, "REMOVE")
+    eq("Change: REPLACE", com.aor.droidedit.document.Change(1, "x", "y").getType().name, "REPLACE")
+    eq("Change: NONE", com.aor.droidedit.document.Change(1, "", "").getType().name, "NONE")
+    val next = com.aor.droidedit.document.Change(4, "", "b")
+    check("Change: kolejny znak zgodny", add.compatible(next))
+    check("Change: spacja przerywa", !add.compatible(com.aor.droidedit.document.Change(4, "", " ")))
+    check("Change: przerwa w pozycji", !add.compatible(com.aor.droidedit.document.Change(9, "", "b")))
+    add.add(next); eq("Change: scalone ADD", add.getNewText(), "ab")
+    val del = com.aor.droidedit.document.Change(5, "c", "")
+    val before = com.aor.droidedit.document.Change(4, "b", "")
+    check("Change: backspace zgodny", del.compatible(before))
+    del.add(before); eq("Change: scalone REMOVE", "${del.getStart()}:${del.getOldText()}", "4:bc")
+
+    val E = com.aor.droidedit.document.Encoding
+    for (b in listOf("UTF_32_BE", "UTF_32_LE", "UTF_16_BE", "UTF_16_LE", "UTF_8", "NONE"))
+        eq("Encoding: BOM $b", com.aor.droidedit.document.Encoding("UTF8", "x", b).getBom().name, b)
+    eq("Encoding: BOM null", com.aor.droidedit.document.Encoding("UTF8", "x", null as String?).getBom().name, "NONE")
+    eq("Encoding: nazwa z BOM", E.encodings[1].getHumanName(), "UTF-8 (BOM)")
+    eq("Encoding: wg nazwy", E.byHumanName("Eastern (Windows-1250)").getJavaName(), "Cp1250")
+    eq("Encoding: nieznana → UTF-8", E.byHumanName("?").getHumanName(), "UTF-8")
+    eq("Encoding: lista nazw", E.getEncodingHumanNames().size, E.encodings.size)
+    val enc = E.encodings[0].clone(); enc.changeTo(1)
+    check("Encoding: clone niezależny", E.encodings[0].getBom().name == "NONE" && enc.getBom().name == "UTF_8")
+    eq("Encoding: CharSequence", enc.subSequence(0, 3).toString() + enc.length, "UTF5")
+
+    val undo = java.util.Vector(listOf(com.aor.droidedit.document.Change(0, "", "aaaa"), com.aor.droidedit.document.Change(4, "", "bb")))
+    val redo = java.util.Vector(listOf(com.aor.droidedit.document.Change(0, "cc", "")))
+    com.aor.droidedit.document.UndoBudget.trim(undo, redo, 5)
+    eq("UndoBudget: najstarsze najpierw", "${undo.size}/${redo.size}", "1/1")
+    com.aor.droidedit.document.UndoBudget.trim(undo, redo, -1)
+    eq("UndoBudget: budżet < 0", undo.size + redo.size, 0)
+
+    val F = com.aor.droidedit.util.StringFormatter
+    eq("bajty: -1", F.humanReadableByteCount(-1, true), "")
+    eq("bajty: 999 B", F.humanReadableByteCount(999, true), "999 B")
+    eq("bajty: SI", F.humanReadableByteCount(1500, true).replace(',', '.'), "1.5 kB")
+    eq("bajty: binarne", F.humanReadableByteCount(1024, false).replace(',', '.'), "1.0 KiB")
+    eq("bajty: MB", F.humanReadableByteCount(5_000_000, true).replace(',', '.'), "5.0 MB")
+
+    val dir = kotlin.io.path.createTempDirectory("m2").toFile()
+    java.io.File(dir, "b.txt").writeText("12345"); java.io.File(dir, "A.txt").writeText("")
+    java.io.File(dir, "zz").mkdir(); java.io.File(dir, "Bdir").mkdir()
+    val fs = com.aor.droidedit.fs.implementation.local.LocalFileSystem()
+    val list = dir.listFiles()!!.map {
+        if (it.isDirectory) com.aor.droidedit.fs.implementation.local.LocalFolder(it) else com.aor.droidedit.fs.implementation.local.LocalFile(it)
+    }.toMutableList<com.aor.droidedit.fs.implementation.FSElement>()
+    fs.sortFiles(list)
+    eq("sortFiles: foldery, potem pliki, bez wielkości liter", list.map { it.getName() }, listOf("Bdir", "zz", "A.txt", "b.txt"))
+    eq("LocalFile: rozmiar", list[3].getSize(), "5 B")
+    eq("LocalFolder: nazwa '..'", com.aor.droidedit.fs.implementation.local.LocalFolder(dir, "..").getName(), "..")
+    val f = fs.createFile(com.aor.droidedit.fs.implementation.local.LocalFolder(dir), " n.txt ")!!
+    eq("createFile: nazwa przycięta", f.getName(), "n.txt")
+    check("getLocalPath: MD5 hex + .tmp", Regex("[0-9a-f]{32}\\.tmp").matches(fs.getLocalPath(null, f)))
+    check("getLocalPath: zależy od ścieżki", fs.getLocalPath(null, f) != fs.getLocalPath(null, list[2] as com.aor.droidedit.fs.implementation.FSFile))
+    eq("FSException: powód", com.aor.droidedit.fs.exception.FSException("m", com.aor.droidedit.fs.exception.FSException.REASON.AUTH).reason.name, "AUTH")
+    dir.deleteRecursively()
+
+    // zadania: kolejność onPre → doInBackground → onPost, anulowanie pomija wynik
+    val log = ArrayList<String>()
+    val direct = java.util.concurrent.Executor { it.run() }
+    com.aor.droidedit.fs.tasks.FsTask.background = direct; com.aor.droidedit.fs.tasks.FsTask.main = direct
+    class T(val id: String) : com.aor.droidedit.fs.tasks.FsTask<String>() {
+        override fun onPreExecute() { log.add("pre$id") }
+        override fun doInBackground(): String { log.add("bg$id"); return "r$id" }
+        override fun onPostExecute(result: String) { log.add(result) }
+    }
+    T("1").execute()
+    eq("FsTask: kolejność", log.joinToString(), "pre1, bg1, r1")
+    val queued = ArrayList<Runnable>()
+    com.aor.droidedit.fs.tasks.FsTask.main = java.util.concurrent.Executor { queued.add(it) }
+    val t2 = T("2"); t2.execute(); t2.cancel(); queued.forEach { it.run() }
+    check("FsTask: anulowane bez onPostExecute", "r2" !in log && t2.isCancelled())
+}
+
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")

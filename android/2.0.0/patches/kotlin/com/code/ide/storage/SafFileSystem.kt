@@ -71,7 +71,7 @@ class SafFileSystem(var tree: String?) : FileSystem() {
             val modified = if (c.isNull(3)) 0L else c.getLong(3)
             val size = if (c.isNull(4)) -1L else c.getLong(4)
             out.add(
-                if (Document.MIME_TYPE_DIR == mime) SafFolder(tree!!, id, name, real, null).also { it.setLastModified(modified) }
+                if (Document.MIME_TYPE_DIR == mime) SafFolder(tree!!, id, name, real, null).also { it.lastModified = modified }
                 else SafFile(tree!!, id, name, real, modified, size)
             )
         } ?: throw FSException(FSException.REASON.PERMISSION)

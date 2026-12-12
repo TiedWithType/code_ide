@@ -19,12 +19,19 @@ sh tools/size_report.sh OUT.apk BAZA_1.0.0.apk
   6,9 tys. wierszy smali) → `compat/B64.kt` (zgodny format, test hosta); bez `requestLegacyExternalStorage`.
 - **W1**: wybór koloru przez `WebViewAssetLoader` (`compat/AssetPages.kt`, wspólne z Pomocą), bez `file:///`,
   bez dostępu do plików i sieci.
+- **M2a** (Kotlin): `util` (6 klas), `fs` (31 klas: systemy plików, zadania, adapter, słuchacze) i lekkie klasy
+  `document` (Change, Encoding, UndoBudget, SyntaxHighlightSpan) – 43 klasy smali mniej. Zadania fs: `FsTask`
+  (jeden wątek w tle jak dawny AsyncTask, wynik na wątku głównym, anulowanie) zamiast przestarzałego AsyncTask.
+  Klasy zapisywane w stanie (karty, Ostatnie, ostatni folder) mają te same nazwy, pola i serialVersionUID –
+  `tools/serial_compat.sh` sprawdza to na APK 1.0.0 vs nowym (w obie strony). Poprawki: BOM UTF-32 BE/LE,
+  komunikat o nieczytelnym folderze EN/PL. `Document` – M2b.
 - **M0** (część): `tools/size_report.sh`; `tools/engine_dump.sh` – silnik składni aplikacji z APK na JVM (dex2jar),
-  test różnicowy tokenów (`check_apk` z poprzednim APK); testy hosta kompilują też kod z androidx.webkit.
+  test różnicowy tokenów (`check_apk` z poprzednim APK); testy hosta kompilują też kod z androidx.webkit;
+  `tools/serial_compat.sh` (zgodność serializacji, w `check_apk` z poprzednim APK).
 
 ## Weryfikacja (build testowy)
-- `check_apk`: wszystko OK – certyfikat wydań, verify_links 636 klas / 0, D8, tryby = zminifikowane `syntax/modes`,
+- `check_apk`: wszystko OK – certyfikat wydań, verify_links 655 klas / 0, D8, tryby = zminifikowane `syntax/modes`,
   regresja jEdit na trybach z APK (237 / 367), **silnik aplikacji 1.0.0 vs 2.0.0: tokeny identyczne** (33 pliki),
-  Emmet 73 + podpowiedzi 15, host 218.
-- APK SHA-256: `ec7aa2efd29c54d897bd96bccbacb09ba1be4fb8c8c47705263e8b05901b29e3`, `.idsig`: `1a97a04cd62c4a49baedc0862c1d74c1f780c68259fda63f16794b6974a499b0`.
-- **Test na urządzeniu: niewykonany** – punkty 14–18 w `DEVICE_TESTS.psv`.
+  **serializacja zgodna z 1.0.0** (55 sprawdzeń), Emmet 73 + podpowiedzi 15, host 257. APK 1272 KB.
+- APK SHA-256: `46c07109d71783f47c6ea2b000040b69ce34278b8b1a0d593ce519469cd0a20f`, `.idsig`: `fcc8d8e3a6a271c4a7203fd57422de7caf5f3847ae113f9fe4e8fd5437cf089d`.
+- Punkty 14–18 potwierdzone (build `ec7aa2ef…29e3`); **19–22 (M2a): test na urządzeniu niewykonany**.

@@ -36,6 +36,7 @@ sh tools/check_apk.sh OUT.apk android/2.0.0 [PREV.apk]   # ~35 s: SemVer version
 sh tools/verify_release.sh 1.0.0 [SHA256] [NOTES.md]   # ~2 s: tag = main, asset, version, signature, optional notes diff
 sh tools/size_report.sh OUT.apk [PREV.apk]              # size per section, delta
 sh tools/engine_dump.sh --diff PREV.apk OUT.apk         # app syntax engine tokens (dex2jar on JVM), must be identical
+sh tools/serial_compat.sh PREV.apk OUT.apk              # Java serialization of saved state (tabs, recent, last folder)
 
 # Syntax — single mode diagnosis (from syntax/; C = class dir)
 javac -d $C -cp $JEDIT_JAR tools/*.java tests/EngineRegression.java

@@ -182,6 +182,39 @@ def dead_resources(R):
         if s2 != s: wr(f, s2)
     print(f'  zasoby – usunięte: {len(ids)} (attr {len(attr_names)}, id {len(enum_ids - declared_ids)}, dimen {len(DEAD_DIMENS)}, integer 1, string 1)')
 
+# ---------------------------------------------------------------- M2: util, fs, document (lekkie) → Kotlin
+M2_PORTED = ('util/*.smali', 'fs/**/*.smali', 'document/Change*.smali', 'document/Encoding*.smali',
+             'document/UndoBudget.smali', 'document/SyntaxHighlightSpan.smali')
+M2_STRINGS = {'values': {'folder_unreadable': 'Cannot read folder: %1$s'},
+              'values-pl': {'folder_unreadable': 'Nie można odczytać folderu: %1$s'}}
+
+
+def m2_kotlin(R):
+    """Klasy util/fs/document (bez Document) są w Kotlinie (classes3.dex): smali usunięte, zadania fs bez AsyncTask
+    (wywołania execute(Object[]) → execute()), pusty interfejs ActionResumer usunięty."""
+    base = R/'smali/com/aor/droidedit'
+    gone = [f for g in M2_PORTED for f in base.glob(g)]
+    assert len(gone) > 40, f'M2: za mało klas smali ({len(gone)})'
+    for f in gone: f.unlink()
+    call = re.compile(r'invoke-virtual \{([vp]\d+), [vp]\d+\}, (Lcom/aor/droidedit/fs/tasks/\w+Task;)'
+                      r'->execute\(\[Ljava/lang/Object;\)Landroid/os/AsyncTask;')
+    n = 0
+    for f in R.glob('smali*/**/*.smali'):
+        s = rd(f); s2, k = call.subn(r'invoke-virtual {\1}, \2->execute()V', s)
+        if 'fs/tasks/ActionResumer;' in s2:
+            s2 = sub1(s2, '.implements Lcom/aor/droidedit/fs/tasks/ActionResumer;\n', '', 'ActionResumer')
+        if s2 != s: wr(f, s2); n += k
+    left = [f.name for f in R.glob('smali*/**/*.smali') if 'Landroid/os/AsyncTask;' in rd(f) and '/fs/tasks/' in rd(f)]
+    assert n == 10 and not left, f'M2: wywołania execute {n}, pozostałe {left}'
+    for d, items in M2_STRINGS.items():
+        p = R/'res'/d/'strings.xml'; s = rd(p)
+        for k, v in items.items():
+            assert f'name="{k}"' not in s, k
+            s = s.replace('</resources>', f'    <string name="{k}">{v}</string>\n</resources>')
+        wr(p, s)
+    print(f'  M2 Kotlin: usunięte klasy smali {len(gone)}, zadania fs bez AsyncTask: {n} wywołań')
+
+
 def main(root, patch):
     R, P = pathlib.Path(root), pathlib.Path(patch)
     repo = P.resolve().parents[2]
@@ -191,6 +224,7 @@ def main(root, patch):
     manifest(R)
     base64(R)
     dead_resources(R)
+    m2_kotlin(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     print('zastosowano')

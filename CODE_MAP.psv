@@ -11,6 +11,7 @@ tools/setup_toolchain.sh|apktool, build-tools 35, android-34, R8, kotlinc, jEdit
 tools/check_apk.sh|wszystkie kontrole zbudowanego APK (wersja, podpis, zipalign, verify_links, D8, tryby, regresja, Emmet, host)
 tools/verify_release.sh|published Release check (tag=main, asset, version, cert; optional notes file)
 tools/size_report.sh|rozmiar APK według sekcji (ZIP), z drugim APK – różnice
+tools/serial_compat.sh, tools/serial/|zgodność serializacji Java (karty droidedit.tmp, recent.N, last_folder_*) między dwoma APK: SUID i pola + przenoszenie obiektów w obie strony (dex2jar, 2 classloadery); check_apk z 3. argumentem
 tools/engine_dump.sh, tools/engine/|silnik składni aplikacji z APK na JVM (dex2jar, zaślepki Context/AssetManager/Log, AppDump); --diff STARY NOWY = test różnicowy tokenów (check_apk z 3. argumentem)
 syntax/modes/|tryby jEdit xmode – źródło prawdy; catalog: nazwy WIELKIE bez łączników, A–Z
 syntax/tests/|cases.xml (przypadki EXPECT: 1. wystąpienie tekstu ma typ), EngineRegression.java (globTests)
@@ -20,7 +21,12 @@ android/emmet/|adapter.js (rozwinięcia, podpowiedzi, htmlContext), build.cjs, t
 android/2.0.0/build.sh|BAZA.apk KEY CERT OUT: apktool d → apply.py → wersja w apktool.yml → apktool b → classes3.dex → zipalign → podpis
 android/2.0.0/patches/apply.py|VERSION/CODENAME/PREV, --version-code, --check-modes; łatki przyrostowe względem PREV (kroki poprzedniego wydania są w bazowym APK, historia w tagu v1.0.0); help_version, syntax_modes (minifikacja + kontrola drzewa XML), compress_dex, manifest, base64, dead_resources
 android/2.0.0/patches/build_kotlin.sh|stuby javac → kotlinc → R8 → classes3.dex; deps.txt = biblioteki AndroidX (SHA-256)
-android/2.0.0/patches/stubs/|sygnatury klas ze smali tylko do kompilacji
+android/2.0.0/patches/stubs/|sygnatury klas ze smali tylko do kompilacji (R: pola nie-final, wartości z prawdziwego R)
+A/util/Util.kt|Alert, Buttonizer, FontTypes, FontUtils (cache krojów), StringFormatter, TooltipListener (M2)
+A/document/Change.kt|Change, Encoding (BOM po nazwie – naprawa UTF_32), UndoBudget, SyntaxHighlightSpan; Document nadal smali (M2b)
+A/fs/implementation/FileSystem.kt|FSElement/FSFile/FSFolder/FileSystem – pola, nazwy i serialVersionUID jak 1.0.0 (serializowane w kartach, ostatnich, last_folder_*)
+A/fs/implementation/local/Local.kt, recent/Recent.kt|LocalFile/Folder/FileSystem, RecentFileSystem (prefs recent.0–9, B64 serializacji)
+A/fs/tasks/Tasks.kt|FsTask (jeden wątek w tle, wynik na wątku głównym, cancel) + 7 zadań; apply.py m2_kotlin: execute(Object[]) → execute()
 android/2.0.0/patches/verify_links.py|odwołania i dostępność w zdekompilowanym APK
 android/2.0.0/test/|HostTests.kt + run_host_tests.sh (JVM, czysta logika; deps.txt na classpath)
 android/2.0.0/README.md|release build notes (PL)
