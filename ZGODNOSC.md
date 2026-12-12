@@ -162,7 +162,10 @@ Sprawdzone tylko silnikiem jEdit 5.5 na hoście (`syntax/tests`); silnik aplikac
 9. Java/Kotlin/C: `1e-3`, `0xFFL`, `1_000` w jednym kolorze; skrypt `.sh`: `$x;` (średnik bez koloru), `$(date)`.
 10. XML/HTML: `&amp;`, `&#x105;`; PHP: `// komentarz ?>` – kod HTML po `?>` bez koloru komentarza.
 
-### Emmet i bloki kodu — niesprawdzone na urządzeniu
+### Emmet i bloki kodu — potwierdzone na urządzeniu
+
+Użytkownik potwierdził punkty 11–12 na telefonie („działa wszystko jak trzeba”), w tym `grid:${cols}x${rows}`
+jako snippet Emmet i blok kodu.
 
 11. Snippet `nazwa:sub`: wpisanie `nazwa`, `nazwa:`, `nazwa:s` – na pasku cały czas `nazwa:sub` (na pierwszym miejscu).
 12. Snippet `link:${kind}` = `link[as=${kind}]` (HTML): `link:preload` + Ctrl+Spacja i z paska; `link:` z paska – pole
