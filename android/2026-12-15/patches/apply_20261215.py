@@ -7,7 +7,7 @@
  - snippet Emmet HTML jako zwykły HTML (`<${1:div}>${2}</$1>`) wstawiany jako tekst z polami (adapter.js: rawMarkup);
  - zakomentuj/odkomentuj linie: menu Edycja i skrót Ctrl+/ (LineComments, znaki z trybów składni);
  - zmiana nazwy pary tagów HTML/XML podczas pisania (TagPairs, TagRename; przełącznik „pary”);
- - Emmet: owiń zaznaczenie skrótem (menu Edycja, Ctrl+Shift+A; adapter.js: wrap);
+ - Emmet: owiń zaznaczenie skrótem (menu Edycja, Ctrl+K; adapter.js: wrap);
  - menu ekranu snippetów: pozycja „Pomoc” zamiast obciętego opisu pól (napis snip_help);
  - pomoc: pola lustrzane w sekcji bloków kodu; numer wydania;
  - tryby składni (syntax/modes) i pakiet Emmet kopiowane jak w 2026.12.14.
@@ -40,7 +40,7 @@ ACTIONS = (
     ('action_toggle_comment', 'toggleComment', 'Lcom/code/ide/compat/LineComments;->toggle(Landroid/app/Activity;Landroid/widget/EditText;Ljava/lang/String;)V',
      '1,0,0,76', 'shortcut_comment', 'action_bar_toggle_comment', False),
     ('action_wrap_abbreviation', 'wrapAbbreviation', 'Lcom/code/ide/compat/EmmetBridge;->wrap(Landroid/app/Activity;Landroid/widget/EditText;Ljava/lang/String;Ljava/lang/String;)V',
-     '1,1,0,29', 'shortcut_wrap', 'action_bar_wrap', True),
+     '1,0,0,39', 'shortcut_wrap_abbr', 'action_bar_wrap', True),
 )
 MENU_OLD = """    sget v9, Lcom/aor/droidedit/lib/R$id;->action_expand:I
 
@@ -182,7 +182,7 @@ def main(root, patch):
                 'invoke-static {v2, v12, v8, v15}, Lcom/code/ide/compat/LongLines;->markTokens(Lcom/aor/droidedit/highlighting/syntax/TokenMarker;', 'long lines')
     wr(p, s)
 
-    # 1c) akcje edytora: zakomentuj/odkomentuj (Ctrl+/), owiń skrótem Emmet (Ctrl+Shift+A)
+    # 1c) akcje edytora: zakomentuj/odkomentuj (Ctrl+/), owiń skrótem Emmet (Ctrl+K)
     add_actions(R)
 
     # 2) pomoc: numer wydania, pola lustrzane

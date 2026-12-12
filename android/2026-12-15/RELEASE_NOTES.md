@@ -5,7 +5,7 @@ Version code `20261215` · minSdk 31 / targetSdk 34 · sources: `android/2026-12
 ### Editing
 - **Toggle comment** (Edit menu, `Ctrl+/`): comments or uncomments the selected lines with the comment syntax of the file's language; inside `<script>`, `<style>` and `<?php` in HTML/PHP files the JavaScript, CSS or PHP comment is used.
 - **Paired tag renaming**: in HTML, XML, PHP and similar files, renaming an opening tag renames its closing tag while you type (and the other way round). A tag you are just typing (no `>` yet) never changes other tags. Can be turned off together with automatic pairs.
-- **Wrap with abbreviation** (Edit menu, `Ctrl+Shift+A`): select text, type an Emmet abbreviation – `ul>li*` puts every selected line into its own `<li>`, `div.box` wraps the whole block. The last abbreviation is remembered.
+- **Wrap with abbreviation** (Edit menu, `Ctrl+K`): select text, type an Emmet abbreviation – `ul>li*` puts every selected line into its own `<li>`, `div.box` wraps the whole block. The last abbreviation is remembered.
 - Both shortcuts can be changed in the keyboard shortcut settings.
 
 ### Syntax highlighting
@@ -31,4 +31,4 @@ Version code `20261215` · minSdk 31 / targetSdk 34 · sources: `android/2026-12
 ### Verification
 - Same signing certificate as 2026.12.14 (SHA-256 `1cb5322e4d92a990d1a2fa996e68f058da3fd04fc6d526556b1ad10e18fbef57`) — installs as an update.
 - Signature and `zipalign -P 16` verified; link check 617 classes / 0 problems; all dex re-processed by D8; 154 Kotlin host checks, 67 Emmet cases and syntax regression pass.
-- `Code.IDE.apk` SHA-256: `28d668a8903279272db42cfd40720552368d6d2b42b76c71eb10ef62d4fd903c`
+- `Code.IDE.apk` SHA-256: `c9fbdabbdc637f1b488434e9c2bdb9ba7444b126f2b6cca0c1e32c754b6cec57`

@@ -3,7 +3,7 @@
 Baza: wydanie `2026.12.14` (`Code.IDE.apk` z Release, SHA-256 `f910c3173480a235f1cc4c966f9038d191a5422d4b159d80aaad16c0104c94e0`).
 Wynik: `Expressive You - 2026.12.15`, versionCode `20261215`, minSdk 31 / targetSdk 34.
 
-Zakomentuj/odkomentuj (Ctrl+/), zmiana nazwy pary tagów, owijanie skrótem Emmet (Ctrl+Shift+A), poprawki trybów składni; pola lustrzane w blokach kodu i snippetach Emmet; poprawiona pozycja „Pomoc” w menu ekranu snippetów; długie linie bez kolorowania.
+Zakomentuj/odkomentuj (Ctrl+/), zmiana nazwy pary tagów, owijanie skrótem Emmet (Ctrl+K), poprawki trybów składni; pola lustrzane w blokach kodu i snippetach Emmet; poprawiona pozycja „Pomoc” w menu ekranu snippetów; długie linie bez kolorowania.
 
 ## Zmiany widoczne dla użytkownika
 
@@ -14,7 +14,7 @@ Zakomentuj/odkomentuj (Ctrl+/), zmiana nazwy pary tagów, owijanie skrótem Emme
 - **Zmiana nazwy pary tagów** (`TagPairs`, `TagRename`): edycja nazwy tagu w zakończonym tagu (`>`) zmienia nazwę
   tagu do pary (zagnieżdżenie, komentarze; `/>` i puste elementy HTML bez pary). Sesja na `FieldRanges`; pomijana
   przy cofaniu/ponawianiu (`compatAutomaticEdit`) i przy aktywnych polach Emmet; wyłącza się razem z „parami”.
-- **Owiń skrótem Emmet** (`EmmetBridge.wrap`, `adapter.js` – `wrap`; menu Edycja, Ctrl+Shift+A – `shortcut_wrap`):
+- **Owiń skrótem Emmet** (`EmmetBridge.wrap`, `adapter.js` – `wrap`; menu Edycja, Ctrl+K – `shortcut_wrap_abbr`):
   okno ze skrótem (pamięta ostatni); kilka linii = całe linie, wspólne wcięcie usuwane, `ul>li*` – element na linię.
 - **Tryby składni** (`syntax/modes`): regexy z nową linią/tabulatorami w treści nigdy nie pasowały – etykiety
   assembly-agc (też zakres `+-/` łapiący przecinek), liczby i etykiety vhdl, `include` i `$-w` w ruby, ostatnia
@@ -67,7 +67,7 @@ Klucz i certyfikat podaje się ścieżką – nie są częścią repozytorium.
   brak U+200B; tryby = `syntax/modes`; regresja składni 58/349; Emmet 67 + podpowiedzi 15 (pakiet z APK);
   testy hosta 154 (w tym symulacja pisania w polu z lustrem).
 - W APK: `snip_help` = „Help” / „Pomoc”; sekcja pól lustrzanych w `languages.html`.
-- APK SHA-256: `28d668a8903279272db42cfd40720552368d6d2b42b76c71eb10ef62d4fd903c`, `.idsig`: `ae0aa1af31dbde18ae5cb88086600ea5413a83fa22f792f845bc11ded87bf4d0`.
+- APK SHA-256: `c9fbdabbdc637f1b488434e9c2bdb9ba7444b126f2b6cca0c1e32c754b6cec57`, `.idsig`: `dcb1323669be018851378b7862edb1dc0587f51129bb12f9dee1ad0c9acf4803`.
 
 ## Niewykonane
 
