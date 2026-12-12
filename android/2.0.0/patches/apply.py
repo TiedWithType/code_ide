@@ -479,6 +479,71 @@ def m4d_themes(R):
     print('  M4d Motywy w jednym ekranie (napisy +5)')
 
 
+M5A_STRINGS = {
+    'values': {'doc_legacy_read_only': '%1$s is not UTF-8: shown as %2$s, read-only'},
+    'values-pl': {'doc_legacy_read_only': '%1$s nie jest w UTF-8: pokazany jako %2$s, tylko do odczytu'},
+}
+
+ED = 'Lcom/aor/droidedit/DroidEditActivity;'
+GUARD = 'invoke-static/range {p0 .. p0}, Lcom/code/ide/compat/ReadOnlyGuard;->apply(Lcom/aor/droidedit/DroidEditActivity;)V'
+DEFAULT_ENC = 'Lcom/aor/droidedit/document/Encoding;->getDefaultEncoding(Landroid/content/Context;)Lcom/aor/droidedit/document/Encoding;'
+
+
+def m5a_encoding(R):
+    """M5a: bez wyboru kodowania (zawsze UTF-8, BOM wykrywany); plik spoza UTF-8 tylko do odczytu (ReadOnlyGuard)."""
+    S = R/'smali/com/aor/droidedit'
+    f = S/'DroidEditActivity.smali'; t = rd(f)
+    # edytowalność: przełącznik „Tylko do odczytu” + dokument w starym kodowaniu (onStart, menu, zmiana karty)
+    t, n = re.subn(r'invoke-virtual \{v\d+, v\d+\}, Lcom/aor/droidedit/custom/ObservableEditText;->setEditable\(Z\)V', GUARD, t)
+    assert n == 2, n
+    m = re.search(r'\.method protected updateEditor\(Z\)V\n.*?\.end method\n', t, re.S)
+    body = m.group(0); assert body.count('return-void') == 1
+    t = t[:m.start()] + body.replace('return-void', GUARD + '\n\n    return-void') + t[m.end():]
+    # nowy dokument: zawsze domyślne kodowanie (bez okna wyboru)
+    t = re.sub(r'\.method private executeNewDocumentEncodingAction\(\)V\n.*?\.end method\n',
+               '.method private executeNewDocumentEncodingAction()V\n    .locals 1\n\n'
+               f'    invoke-static {{p0}}, {DEFAULT_ENC}\n\n    move-result-object v0\n\n'
+               f'    invoke-direct {{p0, v0}}, {ED}->executeNewDocumentAction(Lcom/aor/droidedit/document/Encoding;)V\n\n'
+               '    return-void\n.end method\n', t, count=1, flags=re.S)
+    t += ('\n.method public compatEditor()Lcom/aor/droidedit/custom/ObservableEditText;\n    .locals 1\n\n'
+          f'    iget-object v0, p0, {ED}->textEditor:Lcom/aor/droidedit/custom/ObservableEditText;\n\n'
+          '    return-object v0\n.end method\n'
+          '\n.method public compatDocument()Ljava/lang/Object;\n    .locals 1\n\n'
+          f'    iget-object v0, p0, {ED}->openDocuments:Ljava/util/ArrayList;\n\n'
+          '    invoke-virtual {v0}, Ljava/util/ArrayList;->isEmpty()Z\n\n    move-result v0\n\n'
+          '    if-eqz v0, :m5a_doc\n\n    const/4 v0, 0x0\n\n    return-object v0\n\n    :m5a_doc\n'
+          f'    invoke-direct {{p0}}, {ED}->getCurrentDocument()Lcom/aor/droidedit/document/Document;\n\n'
+          '    move-result-object v0\n\n    return-object v0\n.end method\n')
+    wr(f, t)
+    for n in (59, 60, 61):   # okno wyboru kodowania nowego pliku
+        (S/f'DroidEditActivity${n}.smali').unlink()
+    # otwieranie: brak kodowania (dawniej „pytaj”) = domyślne, okno wyboru nie pojawia się
+    f = S/'DroidEditActivity$GenericOpenAction.smali'; t = rd(f)
+    G = 'Lcom/aor/droidedit/DroidEditActivity$GenericOpenAction;'
+    m = re.search(r'(\.method public execute\(\)V\n    \.locals (\d+)\n\n    \.prologue\n)', t)
+    assert m and int(m.group(2)) > 8
+    t = t.replace(m.group(1), m.group(1) +
+                  f'    iget-object v8, p0, {G}->mEncoding:Lcom/aor/droidedit/document/Encoding;\n\n'
+                  '    if-nez v8, :m5a_has_encoding\n\n'
+                  f'    iget-object v8, p0, {G}->this$0:{ED}\n\n'
+                  f'    invoke-static {{v8}}, {DEFAULT_ENC}\n\n    move-result-object v8\n\n'
+                  f'    iput-object v8, p0, {G}->mEncoding:Lcom/aor/droidedit/document/Encoding;\n\n'
+                  '    :m5a_has_encoding\n', 1)
+    wr(f, t)
+    # menu: „Pytaj o kodowanie” znika (findItem → null jest obsłużone w checkAction)
+    for name in ('action_bar', 'alternative_action_bar'):
+        f = R/'res/menu'/f'{name}.xml'; t = rd(f)
+        t, n = re.subn(r'\n\s*<item [^>]*@id/action_ask_encoding[^>]*/>', '', t); assert n == 1, name
+        wr(f, t)
+    for d, items in M5A_STRINGS.items():
+        p = R/'res'/d/'strings.xml'; s = rd(p)
+        for k, v in items.items():
+            assert f'name="{k}"' not in s, k
+            s = s.replace('</resources>', f'    <string name="{k}" formatted="true">{v}</string>\n</resources>')
+        wr(p, s)
+    print('  M5a bez wyboru kodowania, pliki spoza UTF-8 tylko do odczytu')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -511,6 +576,7 @@ def main(root, patch):
     m4c_settings(R)
     m4d_themes(R)
     share_send(R)
+    m5a_encoding(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     print('zastosowano')

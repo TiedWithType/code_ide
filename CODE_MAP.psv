@@ -25,7 +25,7 @@ android/2.0.0/patches/stubs/|sygnatury klas ze smali tylko do kompilacji (R: pol
 A/util/Util.kt|Alert, Buttonizer, FontTypes, FontUtils (cache krojów), StringFormatter, TooltipListener (M2)
 A/document/Change.kt|Change, Encoding (BOM po nazwie – naprawa UTF_32), UndoBudget, SyntaxHighlightSpan
 A/document/Document.kt|Document (M2b): pola/SUID jak 1.0.0 (karty droidedit.tmp); load/save (zapis atomowy), undo/redo, textChanged, syntaxHighlight → K/syntax/Highlighter
-A/document/DocumentIo.kt|czyste części I/O: BOM (wykrywanie, bajty), nazwy kodowań, writeAtomically (temp + rename; link symboliczny i brak praw do folderu → zapis w miejscu)
+A/document/DocumentIo.kt|czyste części I/O: BOM (wykrywanie, bajty), nazwy kodowań, writeAtomically (temp + rename; link symboliczny i brak praw do folderu → zapis w miejscu); isUtf8 (ścisły dekoder), legacyEncoding (strona Windows wg języka), isLegacy (M5a)
 A/fs/implementation/FsJson.kt|JSON plików/folderów (LocalFile/Folder, SafFile/Folder; fs po UID) dla Ostatnich i ostatniego folderu
 A/fs/implementation/FileSystem.kt|FSElement/FSFile/FSFolder/FileSystem – pola, nazwy i serialVersionUID jak 1.0.0 (serializowane w kartach, ostatnich, last_folder_*)
 A/fs/implementation/local/Local.kt, recent/Recent.kt|LocalFile/Folder/FileSystem, RecentFileSystem (prefs recent.json; recent.0–9 z 1.0.0 migrowane raz)
@@ -46,6 +46,7 @@ K/compat/CodeBlocks.kt|bloki kodu: skrót, języki, pola ${N:…}, wcięcia, zmi
 K/compat/SnippetData.kt, EmmetSnippets.kt|dane snippetów (JSON v3, prefs emmet)
 K/compat/EmmetSnippetsActivity.kt, EmmetSnippetEditActivity.kt|ekrany snippetów i formularz
 K/compat/LineActions.kt|przenieś linie Ctrl+↑/↓, wielkość liter Ctrl+U, sortuj Ctrl+P, usuń powtórzone Ctrl+I; writable = tylko do odczytu
+K/compat/ReadOnlyGuard.kt|M5a: setEditable = !readOnly && !Document.isLocked(); wołane z onStart, menu Tylko do odczytu, updateEditor; komunikat raz na dokument (smali: compatEditor/compatDocument)
 K/compat/ExtraRow.kt|akcje za symbolami w jednym wierszu dodatkowych klawiszy (pref actionKeys, keyboard_actions.xml z apply.py; kody -101…-108 → DroidEditActivity.extraRowKey; hak w onStart)
 K/compat/ShortcutEditor.kt|okno skrótu dotykiem (Ctrl/Shift/Alt, lista klawiszy; change = zasady); hak w ShortcutPreference.onCreateDialogView, refresh() z łatki
 K/compat/LineComments.kt|zakomentuj Ctrl+/ (znaki z trybu, kontekst script/style/php)

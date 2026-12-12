@@ -4,8 +4,12 @@ import com.aor.droidedit.document.Encoding.BOM
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.io.OutputStream
+import java.nio.ByteBuffer
+import java.nio.CharBuffer
 import java.nio.charset.Charset
+import java.nio.charset.CodingErrorAction
 import java.nio.file.Files
 
 /** Pure parts of Document I/O (host-tested): BOM detection and bytes, charset names, atomic file replace. */
@@ -56,6 +60,51 @@ object DocumentIo {
         "ISO8859_7" to "ISO-8859-7", "Cp1250" to "windows-1250", "Cp1251" to "windows-1251",
         "Cp1252" to "windows-1252", "Cp1253" to "windows-1253", "MS874" to "x-IBM874", "ASCII" to "US-ASCII",
     )
+
+    /** True when [input] is valid UTF-8 (strict decoder, streamed in 64 KiB chunks; an empty stream is valid). */
+    @JvmStatic
+    @Throws(IOException::class)
+    fun isUtf8(input: InputStream): Boolean {
+        val dec = Charsets.UTF_8.newDecoder()
+            .onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT)
+        val bytes = ByteBuffer.allocate(65536)
+        val chars = CharBuffer.allocate(65536)
+        while (true) {
+            val n = input.read(bytes.array(), bytes.position(), bytes.remaining())
+            val eof = n < 0
+            if (!eof) bytes.position(bytes.position() + n)
+            bytes.flip()
+            while (true) {
+                val r = dec.decode(bytes, chars, eof)
+                if (r.isError) return false
+                chars.clear()
+                if (r.isUnderflow) break
+            }
+            bytes.compact()
+            if (eof) {
+                while (!dec.flush(chars).isUnderflow) chars.clear()
+                return true
+            }
+        }
+    }
+
+    /**
+     * 2.0.0 has no encoding choice: files are UTF-8 (UTF-16/32 only with a BOM). A file that is not valid UTF-8 is
+     * shown with the Windows code page of the user's language and opened read-only, so saving cannot damage it.
+     */
+    @JvmStatic
+    fun legacyEncoding(language: String): Array<String> = when (language) {
+        "pl", "cs", "sk", "hu", "sl", "hr", "bs", "ro", "sq" -> arrayOf("Cp1250", "Windows-1250")
+        "ru", "uk", "be", "bg", "sr", "mk" -> arrayOf("Cp1251", "Windows-1251")
+        "el" -> arrayOf("Cp1253", "Windows-1253")
+        else -> arrayOf("Cp1252", "Windows-1252")
+    }
+
+    private val unicode = setOf("UTF8", "Unicode", "UnicodeBigUnmarked", "UnicodeLittleUnmarked", "UTF_32BE", "UTF_32LE")
+
+    /** Document in an encoding other than Unicode (legacy file, or a tab saved by 1.x): read-only. */
+    @JvmStatic
+    fun isLegacy(javaName: String?): Boolean = javaName != null && javaName !in unicode
 
     /** Name usable with the runtime's charsets: the stored Java name, else its standard alias (Android/ICU lacks some). */
     @JvmStatic

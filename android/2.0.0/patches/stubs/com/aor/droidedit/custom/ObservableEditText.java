@@ -3,4 +3,5 @@ package com.aor.droidedit.custom;
 public class ObservableEditText extends android.widget.EditText {
     public ObservableEditText(android.content.Context c) { super(c); }
     public boolean isEditable() { return true; }
+    public void setEditable(boolean editable) {}
 }

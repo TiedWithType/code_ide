@@ -97,6 +97,9 @@ class Document private constructor() : Serializable {
     fun getJavaEncoding(): String? = encodingJavaName
     fun usesBOM(): Boolean = bom != BOM.NONE
 
+    /** Not Unicode (file that is not valid UTF-8): shown read-only, see [DocumentIo.legacyEncoding]. */
+    fun isLocked(): Boolean = DocumentIo.isLegacy(encodingJavaName)
+
     fun setEncoding(encoding: Encoding) {
         encodingJavaName = encoding.getJavaName()
         encodingHumanName = encoding.getHumanName()
@@ -114,7 +117,11 @@ class Document private constructor() : Serializable {
         val head = ByteArray(4)
         val n = FileInputStream(file).use { it.read(head) }
         bom = DocumentIo.detectBom(head, n)
-        DocumentIo.encodingFor(bom)?.let { encodingJavaName = it[0]; encodingHumanName = it[1] }
+        val forced = DocumentIo.encodingFor(bom)
+            ?: if (FileInputStream(file).use { DocumentIo.isUtf8(it) }) arrayOf("UTF8", "UTF-8")
+            else DocumentIo.legacyEncoding(java.util.Locale.getDefault().language)
+        encodingJavaName = forced[0]
+        encodingHumanName = forced[1]
         val skip = DocumentIo.bomBytes(bom).size
         val input = FileInputStream(file)
         if (skip > 0) input.read(ByteArray(skip))

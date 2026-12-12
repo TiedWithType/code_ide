@@ -406,7 +406,7 @@ fun m2Ports() {
         eq("Encoding: BOM $b", com.aor.droidedit.document.Encoding("UTF8", "x", b).getBom().name, b)
     eq("Encoding: BOM null", com.aor.droidedit.document.Encoding("UTF8", "x", null as String?).getBom().name, "NONE")
     eq("Encoding: nazwa z BOM", E.encodings[1].getHumanName(), "UTF-8 (BOM)")
-    eq("Encoding: wg nazwy", E.byHumanName("Eastern (Windows-1250)").getJavaName(), "Cp1250")
+    eq("Encoding: dawna nazwa → UTF-8 (2.0.0 bez wyboru)", E.byHumanName("Eastern (Windows-1250)").getJavaName(), "UTF8")
     eq("Encoding: nieznana → UTF-8", E.byHumanName("?").getHumanName(), "UTF-8")
     eq("Encoding: lista nazw", E.getEncodingHumanNames().size, E.encodings.size)
     val enc = E.encodings[0].clone(); enc.changeTo(1)
@@ -463,6 +463,21 @@ fun m2Ports() {
 }
 
 fun documentIo() {
+    run {
+        val D = com.aor.droidedit.document.DocumentIo
+        fun u(b: ByteArray) = D.isUtf8(java.io.ByteArrayInputStream(b))
+        check("UTF-8: poprawny", u("zażółć gęślą jaźń 😀".toByteArray()))
+        check("UTF-8: pusty", u(ByteArray(0)))
+        check("UTF-8: Windows-1250 to nie UTF-8", !u("zażółć".toByteArray(charset("windows-1250"))))
+        check("UTF-8: ucięty znak na końcu", !u(byteArrayOf(0x61, 0xC5.toByte())))
+        val big = ("ą".repeat(40000) + "x").toByteArray()   // znak 2-bajtowy na granicy bufora 64 KiB
+        check("UTF-8: granica bufora", u(big))
+        eq("strona kodowa pl", D.legacyEncoding("pl").toList(), listOf("Cp1250", "Windows-1250"))
+        eq("strona kodowa en", D.legacyEncoding("en")[0], "Cp1252")
+        check("UTF8 nie jest blokowane", !D.isLegacy("UTF8") && !D.isLegacy("UnicodeLittleUnmarked") && !D.isLegacy(null))
+        check("Cp1250 blokowane", D.isLegacy("Cp1250"))
+        eq("domyślne kodowanie = UTF-8 (lista)", com.aor.droidedit.document.Encoding.encodings[0].getHumanName(), "UTF-8")
+    }
     val B = com.aor.droidedit.document.Encoding.BOM.values()
     for (b in B) {
         val bytes = com.aor.droidedit.document.DocumentIo.bomBytes(b) + "ab".toByteArray()
@@ -481,6 +496,8 @@ fun documentIo() {
     }
     for (e in com.aor.droidedit.document.Encoding.encodings)
         check("kodowanie listy ${e.getJavaName()}", java.nio.charset.Charset.isSupported(com.aor.droidedit.document.DocumentIo.charsetName(e.getJavaName())))
+    for (l in listOf("pl", "ru", "el", "en"))
+        check("strona kodowa $l obsługiwana", java.nio.charset.Charset.isSupported(com.aor.droidedit.document.DocumentIo.charsetName(com.aor.droidedit.document.DocumentIo.legacyEncoding(l)[0])))
     val dir = java.nio.file.Files.createTempDirectory("docio").toFile()
     val f = java.io.File(dir, "a.txt"); f.writeText("stare")
     com.aor.droidedit.document.DocumentIo.writeAtomically(f) { it.write("nowe".toByteArray()) }

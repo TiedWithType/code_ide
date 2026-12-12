@@ -30,7 +30,6 @@ import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.Switch
 import android.widget.TextView
-import com.aor.droidedit.document.Encoding
 import com.aor.droidedit.theme.Theme
 import com.aor.droidedit.theme.ThemeArrayAdapter
 import com.aor.droidedit.theme.ThemeSelector
@@ -135,9 +134,6 @@ class Preferences : Activity() {
         switch("lineWrap", true, "pref_line_wrap", "pref_line_wrap_active", "pref_line_wrap_inactive")
         switch("extraKeys", false, "pref_extra_keys", "pref_extra_keys_active", "pref_extra_keys_inactive")
         switch(ExtraRow.PREF, false, "pref_action_keys", "pref_action_keys_active", "pref_action_keys_inactive")
-        switch("selectEncoding", false, "pref_select_encoding", "pref_select_encoding_active", "pref_select_encoding_inactive")
-        val enc = Encoding.getEncodingHumanNames().map { it.toString() }.toTypedArray()
-        choice("defaultEncoding", "UTF-8", "pref_default_encoding", "pref_default_encoding", enc, enc)
         choice("lineBreak", "linux", "pref_line_break", "pref_line_break",
             arrayOf("Linux (\\n)", "Windows (\\r\\n)", "Mac OS (\\r)"), arrayOf("linux", "windows", "mac"))
         switch("readOnly", false, "pref_read_only", "pref_read_only_active", "pref_read_only_inactive")

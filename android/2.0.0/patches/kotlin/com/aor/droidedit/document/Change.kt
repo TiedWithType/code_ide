@@ -3,7 +3,6 @@
 package com.aor.droidedit.document
 
 import android.content.Context
-import android.preference.PreferenceManager
 import android.text.TextPaint
 import android.text.style.CharacterStyle
 import java.io.Serializable
@@ -87,31 +86,13 @@ class Encoding : CharSequence, Serializable {
         private const val serialVersionUID = -1382788588721415465L
 
         @JvmField
-        val encodings = arrayOf(
+        val encodings = arrayOf(   // 2.0.0: no encoding choice (list kept for the old dialogs' indexes)
             Encoding("UTF8", "UTF-8"),
             Encoding("UTF8", "UTF-8", BOM.UTF_8),
-            Encoding("ISO8859_1", "Western (ISO-8859-1)"),
-            Encoding("Cp1252", "Western (Windows-1252)"),
-            Encoding("ISO8859_2", "Eastern (ISO-8859-2)"),
-            Encoding("Cp1250", "Eastern (Windows-1250)"),
-            Encoding("ISO8859_5", "Cyrillic (ISO-8859-5)"),
-            Encoding("Cp1251", "Cyrillic (Windows-1251)"),
-            Encoding("ISO8859_7", "Greek (ISO-8859-7)"),
-            Encoding("Cp1253", "Greek (Windows-1253)"),
-            Encoding("Big5", "Traditional Chinese (Big5)"),
-            Encoding("EUC-KR", "Korean (EUC-KR)"),
-            Encoding("MS874", "Thai (Windows-874)"),
-            Encoding("Shift_JIS", "Japanese (Shift JIS)"),
-            Encoding("EUC-JP", "Japanese (EUC-JP)"),
-            Encoding("Unicode", "UTF-16"),
-            Encoding("ASCII", "ASCII"),
         )
 
-        /** Preference "defaultEncoding" holds a human name (with " (BOM)" for the BOM variant). */
         @JvmStatic
-        fun getDefaultEncoding(context: Context): Encoding = byHumanName(
-            @Suppress("DEPRECATION")
-            PreferenceManager.getDefaultSharedPreferences(context).getString("defaultEncoding", "UTF-8"))
+        fun getDefaultEncoding(context: Context): Encoding = encodings[0].clone()   // 2.0.0: always UTF-8
 
         @JvmStatic
         fun byHumanName(name: String?): Encoding = encodings.firstOrNull { it.getHumanName() == name } ?: encodings[0]

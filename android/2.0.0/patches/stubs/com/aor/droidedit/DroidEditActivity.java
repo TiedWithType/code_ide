@@ -11,4 +11,7 @@ public class DroidEditActivity extends android.app.Activity {
     public boolean compatAutomaticEdit() { return false; }
     public String getEmmetIndent() { return null; }
     public String getEmmetSyntaxName() { return null; }
+    public com.aor.droidedit.custom.ObservableEditText compatEditor() { return null; }
+    /** Bieżący dokument (Document jest w Kotlinie – stub nie może go nazwać). */
+    public Object compatDocument() { return null; }
 }

@@ -43,3 +43,5 @@
 2.0.0|x|b|9f790145…158b: pasek podpowiedzi odświeża treść (PopupWindow.setContentView nie działa na widocznym oknie), zmienne <nazwa>; check_apk OK (verify_links 523/0), APK 1160 KB; punkty 32–34 niesprawdzone
 2.0.0|x|b|986930c7…e7ed: hotfix Ustawień (lista do prawej, kolory Motywów, odstępy menu); check_apk OK (verify_links 524/0); 
 2.0.0|x|t|DEVICE_TESTS.psv 32–35 potwierdzone na telefonie (build 986930c7…e7ed)
+2.0.0|x|f|M5a: bez wyboru kodowania (zawsze UTF-8, BOM/UTF-16 wykrywane), plik spoza UTF-8 w stronie kodowej Windows i tylko do odczytu (ReadOnlyGuard)
+2.0.0|x|b|d9a2adda…63f3: M5a; check_apk OK; punkt 36 niesprawdzony
