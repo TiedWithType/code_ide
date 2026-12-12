@@ -16,9 +16,6 @@ Pola lustrzane w blokach kodu i snippetach Emmet; poprawiona pozycja „Pomoc”
 - **Długie linie**: linia > 10 000 znaków nie jest kolorowana. Zminifikowany JSON (3,7 MB w jednej linii) zawieszał
   aplikację: każdy token to span, a dodanie spanu przelicza układ całego akapitu (setki tysięcy przeliczeń linii
   z milionami znaków). Bufor PieceTable i odczyt pliku nie były przyczyną.
-- **JSON z długą linią formatowany przy wczytaniu** (`LongLines.read`, `JsonFormat`): sam edytor Androida zawieszał
-  się przy ruchu kursora w linii z setkami tysięcy znaków, a przy 3,7 MB aplikacja się wysypywała. Zmieniane są
-  tylko białe znaki poza napisami (wcięcie 2 spacje); zapis zapisuje wersję sformatowaną.
 - Pomoc (`languages.html`): opis pól lustrzanych w sekcji bloków kodu i zmiennych dynamicznych.
 
 ## Kod
@@ -52,9 +49,9 @@ Klucz i certyfikat podaje się ścieżką – nie są częścią repozytorium.
 - `tools/check_apk.sh`: podpis v3, certyfikat `1cb5322e4d92a990d1a2fa996e68f058da3fd04fc6d526556b1ad10e18fbef57`
   (ten sam co 2026.12.14); `zipalign -P 16`; versionCode `20261215`; `verify_links.py` 600 klas, 0 problemów; D8 na 3 dex;
   brak U+200B; tryby = `syntax/modes`; regresja składni 52/338; Emmet 58 + podpowiedzi 15 (pakiet z APK);
-  testy hosta 122 (w tym symulacja pisania w polu z lustrem).
+  testy hosta 109 (w tym symulacja pisania w polu z lustrem).
 - W APK: `snip_help` = „Help” / „Pomoc”; sekcja pól lustrzanych w `languages.html`.
-- APK SHA-256: `9e0ccb04a7c43f9153197ca28e52c7aa3de73c8384fa12a6ddc6dafd2378f57d`, `.idsig`: `d5318ef15fe1bd46fb798d61f10921f023d066a0479f855d875a1bfc5a018a78`.
+- APK SHA-256: `fa0e6462bb55c04a4fab3fac4e486a10eeec3969f58fad8e1abcd5254fd14271`, `.idsig`: `4397130875a9ba699ebd421bab180a65d84af4a43e1a281cf38a45070515cc5f`.
 
 ## Niewykonane
 

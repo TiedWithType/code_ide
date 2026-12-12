@@ -296,15 +296,14 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/R
 
 ## Weryfikacja
 
-- `tools/check_apk.sh`: podpis, certyfikat `1cb5322e…ef57`, `zipalign -P 16`, versionCode 20261215, 604 klasy / 0 problemów,
-  D8, składnia 52/338, Emmet 58 + 15, testy hosta 122.
-- Artefakt: `Code-IDE-2026.12.15.apk` SHA-256 `9e0ccb04a7c43f9153197ca28e52c7aa3de73c8384fa12a6ddc6dafd2378f57d` + `.idsig`.
+- `tools/check_apk.sh`: podpis, certyfikat `1cb5322e…ef57`, `zipalign -P 16`, versionCode 20261215, 600 klas / 0 problemów,
+  D8, składnia 52/338, Emmet 58 + 15, testy hosta 109.
+- Artefakt: `Code-IDE-2026.12.15.apk` SHA-256 `fa0e6462bb55c04a4fab3fac4e486a10eeec3969f58fad8e1abcd5254fd14271` + `.idsig`.
 
 ## Niewykonane
 
 - [x] Test na urządzeniu (`ZGODNOSC.md`, 2026-12-15, punkty 1–4) – potwierdzony przez użytkownika.
-- [x] Punkt 5 – pliki 0,25–2 MB w jednej linii otwierają się, ale ruch kursora w długiej linii zawiesza edytor,
-  a JSON 3,7 MB wysypuje aplikację → poprawka: JSON z linią > 10 000 znaków formatowany przy wczytywaniu
-  (`JsonFormat`, `LongLines.read`; testy hosta 122). Zbudowany: SHA-256 `9e0ccb04…f57d`.
-- [ ] Punkt 6 – sformatowany JSON na urządzeniu; próg dla innych plików z długimi liniami (wynik testu użytkownika).
+- [x] Punkt 5 – pliki 0,25–2 MB w jednej linii otwierają się bez kolorów, ale ruch kursora w długiej linii zawiesza
+  edytor, a JSON 3,7 MB wysypuje aplikację. Próba: formatowanie JSON przy wczytaniu – na urządzeniu zawiesiło
+  aplikację już przy 0,25 MB, **wycofane** na prośbę użytkownika (build `9e0ccb04…f57d` nieaktualny).
 - [ ] Tag i Release `2026.12.15` – właściciel; treść w `android/2026-12-15/RELEASE_NOTES.md`.
