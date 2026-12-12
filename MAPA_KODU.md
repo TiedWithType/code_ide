@@ -120,4 +120,9 @@ Aktualne źródła (od 2026.12.14): `android/2026-12-14/patches/kotlin/com/code/
 - `build_20261215.sh` — budowanie z APK 2026.12.14; `patches/apply_20261215.py` — `snip_help` = „Pomoc”, pomoc, tryby, Emmet.
 - `patches/kotlin/com/code/ide/compat/FieldRanges.kt`, `EmmetFields.kt` — pola lustrzane (kopiowanie tekstu pola do luster).
 - `patches/kotlin/com/code/ide/compat/CodeBlocks.kt` — `render`: powtórzone pole = lustro.
-- `patches/assets/emmet/emmet.js` — pakiet z `android/emmet/adapter.js` (znaczniki pól, `fields[].mirrors`).
+- `patches/assets/emmet/emmet.js` — pakiet z `android/emmet/adapter.js` (znaczniki pól, `fields[].mirrors`, `rawMarkup`, tryb `wrap`).
+- `patches/kotlin/com/code/ide/compat/LongLines.kt` — linie > 10 000 znaków bez kolorowania (`Document.syntaxHighlight`);
+  `LargeFileGuard.HARD_CAP` = 1 MB.
+- `patches/kotlin/com/code/ide/compat/LineComments.kt` — zakomentuj/odkomentuj (znaki z trybów, kontekst script/style/php);
+  `TagPairs.kt` — para tagów (`TagPairs`) i obserwator zmiany nazwy (`TagRename`, podpinany w `EditorAssist.start`);
+  `EmmetBridge.wrap` — owiń skrótem. W łatce `ACTIONS`/`add_actions`: pozycja menu Edycja + skrót + ustawienie skrótu.

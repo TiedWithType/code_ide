@@ -2,6 +2,16 @@
 
 Version code `20261215` · minSdk 31 / targetSdk 34 · sources: `android/2026-12-15`
 
+### Editing
+- **Toggle comment** (Edit menu, `Ctrl+/`): comments or uncomments the selected lines with the comment syntax of the file's language; inside `<script>`, `<style>` and `<?php` in HTML/PHP files the JavaScript, CSS or PHP comment is used.
+- **Paired tag renaming**: in HTML, XML, PHP and similar files, renaming an opening tag renames its closing tag while you type (and the other way round). A tag you are just typing (no `>` yet) never changes other tags. Can be turned off together with automatic pairs.
+- **Wrap with abbreviation** (Edit menu, `Ctrl+Shift+A`): select text, type an Emmet abbreviation – `ul>li*` puts every selected line into its own `<li>`, `div.box` wraps the whole block. The last abbreviation is remembered.
+- Both shortcuts can be changed in the keyboard shortcut settings.
+
+### Syntax highlighting
+- Assembly (AGC) labels, VHDL numbers and labels, Ruby `include` and `$-w`-style globals, roff numbers like `.5i` are highlighted again – their rules contained stray line breaks and never matched.
+- CSV: the colour of the last column no longer leaks into following lines; SLAX: `/* */` comments at the start of a line use the comment colour.
+
 ### Mirrored fields
 - A field number used more than once in a code block or a custom Emmet snippet is now a mirrored field: `<${1:div}>${2}</$1>` – typing in the first `div` changes the closing tag too.
 - Every copy starts with the text of the first one and follows it while you type; Tab skips the copies.

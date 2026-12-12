@@ -3,10 +3,22 @@
 Baza: wydanie `2026.12.14` (`Code.IDE.apk` z Release, SHA-256 `f910c3173480a235f1cc4c966f9038d191a5422d4b159d80aaad16c0104c94e0`).
 Wynik: `Expressive You - 2026.12.15`, versionCode `20261215`, minSdk 31 / targetSdk 34.
 
-Pola lustrzane w blokach kodu i snippetach Emmet; poprawiona pozycja „Pomoc” w menu ekranu snippetów; długie linie bez kolorowania.
+Zakomentuj/odkomentuj (Ctrl+/), zmiana nazwy pary tagów, owijanie skrótem Emmet (Ctrl+Shift+A), poprawki trybów składni; pola lustrzane w blokach kodu i snippetach Emmet; poprawiona pozycja „Pomoc” w menu ekranu snippetów; długie linie bez kolorowania.
 
 ## Zmiany widoczne dla użytkownika
 
+- **Zakomentuj/odkomentuj** (`LineComments`; menu Edycja, Ctrl+/ – skrót `shortcut_comment` w ustawieniach skrótów):
+  znaki z trybu składni (`lineComment`, `commentStart`/`commentEnd`; właściwości głównego zestawu reguł nadpisują
+  właściwości trybu), w HTML/PHP wnętrze `<script>`/`<style>`/`<?php` – komentarz JS/CSS/PHP. Linie z wspólnym
+  wcięciem, puste linie bez zmian; komentarz blokowy obejmuje całe zaznaczone linie.
+- **Zmiana nazwy pary tagów** (`TagPairs`, `TagRename`): edycja nazwy tagu w zakończonym tagu (`>`) zmienia nazwę
+  tagu do pary (zagnieżdżenie, komentarze; `/>` i puste elementy HTML bez pary). Sesja na `FieldRanges`; pomijana
+  przy cofaniu/ponawianiu (`compatAutomaticEdit`) i przy aktywnych polach Emmet; wyłącza się razem z „parami”.
+- **Owiń skrótem Emmet** (`EmmetBridge.wrap`, `adapter.js` – `wrap`; menu Edycja, Ctrl+Shift+A – `shortcut_wrap`):
+  okno ze skrótem (pamięta ostatni); kilka linii = całe linie, wspólne wcięcie usuwane, `ul>li*` – element na linię.
+- **Tryby składni** (`syntax/modes`): regexy z nową linią/tabulatorami w treści nigdy nie pasowały – etykiety
+  assembly-agc (też zakres `+-/` łapiący przecinek), liczby i etykiety vhdl, `include` i `$-w` w ruby, ostatnia
+  kolumna csv; roff `.5i`; slax `/* */` na początku linii = COMMENT2; progress bez fałszywego `lineComment`.
 - **Pola lustrzane**: powtórzony numer pola (`<${1:div}>${2}</$1>`) – każda kopia dostaje tekst pierwszego wystąpienia
   i zmienia się podczas pisania w nim; Tab odwiedza tylko pierwsze wystąpienie. Działa w blokach kodu i we własnych
   snippetach Emmet; powtórzona zmienna dynamiczna wstawiona z paska (`${1:v}` dwa razy) też jest lustrem.

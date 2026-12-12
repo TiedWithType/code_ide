@@ -314,4 +314,8 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/R
 - [x] Punkt 7 – snippet HTML jako zwykły HTML (z lustrem tagu) potwierdzony na urządzeniu. Skrót z samej zmiennej
   (`${tag}`) przejmuje wbudowane skróty Emmet – użytkownik: bez blokady, zostaje jak jest.
 - [x] Punkt 8 – przypadki brzegowe (cofanie, wyjście z pola, `tg+tg`, plik < 1 MB) potwierdzone.
+- Użytkownik: „za mało zmian na wydanie” → dodane: zakomentuj/odkomentuj (Ctrl+/), zmiana nazwy pary tagów,
+  owiń skrótem Emmet (Ctrl+Shift+A), przegląd trybów składni (7 trybów). Testy: hosta 154, Emmet 67,
+  podpowiedzi 15, składnia 58/349.
+- [ ] Punkty 9–12 (`ZGODNOSC.md`) – na urządzeniu.
 - [ ] Tag i Release `2026.12.15` – właściciel; treść w `android/2026-12-15/RELEASE_NOTES.md`.

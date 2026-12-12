@@ -20,6 +20,12 @@ Version code: `20261215`
 Android: minSdk 31 / targetSdk 34  
 Build sources: [android/2026-12-15](android/2026-12-15/README.md)
 
+### Editing
+- Toggle comment (Edit menu, `Ctrl+/`) with the comment syntax of the file's language, also inside `<script>`, `<style>` and `<?php`.
+- Renaming an opening HTML/XML tag renames its closing tag while you type (and the other way round).
+- Wrap with abbreviation (Edit menu, `Ctrl+Shift+A`): `ul>li*` puts every selected line into its own `<li>`.
+- Syntax fixes: AGC labels, VHDL numbers and labels, Ruby `include`, roff `.5i`, CSV last column, SLAX comments.
+
 ### Mirrored fields
 - A repeated field number in a code block or custom Emmet snippet (`<${1:div}>${2}</$1>`) is edited together: typing in the first copy updates the others.
 - A custom HTML Emmet snippet may be plain markup (`<${1:div}>${2}</$1>`); it is inserted as text with its fields.
