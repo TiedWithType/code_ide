@@ -311,5 +311,6 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/R
 - Użytkownik: `<${1:div}>${2}</$1>` jako snippet Emmet się nie rozwijał (Emmet traktował HTML jako nazwę znacznika)
   → `adapter.js: rawMarkup` – snippet HTML zaczynający się od `<` wstawiany jako tekst z polami (Emmet 61, podpowiedzi 15).
   Zbudowany: SHA-256 `a8621280…3ade`.
-- [ ] Punkt 7 – snippet HTML jako zwykły HTML na urządzeniu.
+- [x] Punkt 7 – snippet HTML jako zwykły HTML (z lustrem tagu) potwierdzony na urządzeniu. Skrót z samej zmiennej
+  (`${tag}`) przejmuje wbudowane skróty Emmet – użytkownik: bez blokady, zostaje jak jest.
 - [ ] Tag i Release `2026.12.15` – właściciel; treść w `android/2026-12-15/RELEASE_NOTES.md`.

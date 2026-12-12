@@ -152,7 +152,7 @@ Użytkownik potwierdził na urządzeniu pola lustrzane i pozycję „Pomoc” w 
    zawiesza edytor, a JSON 3,7 MB wysypuje aplikację → limit pliku 1 MB (punkt 6).
 6. Potwierdzone przez użytkownika („wszystko działa, limit 1 MB ok”): plik > 1 MB (np. `linia-2MB.json`, JSON 3,7 MB) – odrzucony z komunikatem „Plik jest za duży…
    (… limit 1.0 MB)”, bez awarii; plik ≤ 1 MB (`linia-0.5MB.json`, zwykły kod) otwiera się jak dotąd.
-7. **Niesprawdzone**: snippet Emmet HTML o treści `<${1:div}>${2}</$1>` (skrót np. `tg`) – `tg` + Rozwiń daje
+7. Potwierdzone przez użytkownika („dobra, działa”): snippet Emmet HTML o treści `<${1:div}>${2}</$1>` (skrót np. `tg`) – `tg` + Rozwiń daje
    `<div></div>` z zaznaczonym `div`; wpisanie `section` zmienia też zamknięcie, Tab przechodzi do środka;
    podgląd w edytorze snippetu; pomoc „Custom snippets” – nowe zdanie.
 
