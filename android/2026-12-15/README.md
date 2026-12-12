@@ -64,10 +64,10 @@ Klucz i certyfikat podaje się ścieżką – nie są częścią repozytorium.
 
 - `tools/check_apk.sh`: podpis v3, certyfikat `1cb5322e4d92a990d1a2fa996e68f058da3fd04fc6d526556b1ad10e18fbef57`
   (ten sam co 2026.12.14); `zipalign -P 16`; versionCode `20261215`; `verify_links.py` 600 klas, 0 problemów; D8 na 3 dex;
-  brak U+200B; tryby = `syntax/modes`; regresja składni 52/338; Emmet 61 + podpowiedzi 15 (pakiet z APK);
-  testy hosta 113 (w tym symulacja pisania w polu z lustrem).
+  brak U+200B; tryby = `syntax/modes`; regresja składni 58/349; Emmet 67 + podpowiedzi 15 (pakiet z APK);
+  testy hosta 154 (w tym symulacja pisania w polu z lustrem).
 - W APK: `snip_help` = „Help” / „Pomoc”; sekcja pól lustrzanych w `languages.html`.
-- APK SHA-256: `a862128054725aefdde35322397cc101a97a2b8cf2777edd72073f7d805a3ade`, `.idsig`: `2d650218e8d3444fdeb38d62714429491684f667c9f170e6dcad97c9c5816719`.
+- APK SHA-256: `2cfcb9e5c3c7c4ccb7322f27414c29e35e3b90681f728ffa969a7e3084a5898e`, `.idsig`: `577c0cc7075a6c280dbe5820fc5e8595e294338a76f0011794b07c57e1850dc4`.
 
 ## Niewykonane
 

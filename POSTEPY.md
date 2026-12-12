@@ -296,9 +296,9 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/R
 
 ## Weryfikacja
 
-- `tools/check_apk.sh`: podpis, certyfikat `1cb5322e…ef57`, `zipalign -P 16`, versionCode 20261215, 600 klas / 0 problemów,
-  D8, składnia 52/338, Emmet 61 + 15, testy hosta 113.
-- Artefakt: `Code-IDE-2026.12.15.apk` SHA-256 `a862128054725aefdde35322397cc101a97a2b8cf2777edd72073f7d805a3ade` + `.idsig`.
+- `tools/check_apk.sh`: podpis, certyfikat `1cb5322e…ef57`, `zipalign -P 16`, versionCode 20261215, 617 klas / 0 problemów,
+  D8, składnia 58/349, Emmet 67 + 15, testy hosta 154.
+- Artefakt: `Code-IDE-2026.12.15.apk` SHA-256 `2cfcb9e5c3c7c4ccb7322f27414c29e35e3b90681f728ffa969a7e3084a5898e` + `.idsig`.
 
 ## Niewykonane
 
@@ -306,7 +306,7 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/R
 - [x] Punkt 5 – pliki 0,25–2 MB w jednej linii otwierają się bez kolorów, ale ruch kursora w długiej linii zawiesza
   edytor, a JSON 3,7 MB wysypuje aplikację. Próba: formatowanie JSON przy wczytaniu – na urządzeniu zawiesiło
   aplikację już przy 0,25 MB, **wycofane** na prośbę użytkownika (build `9e0ccb04…f57d` nieaktualny).
-- Decyzja użytkownika: pliki > 1 MB odrzucane (`LargeFileGuard.HARD_CAP` 32 MB → 1 MB; testy hosta 113). Zbudowany: SHA-256 `f9126193…d164`.
+- Decyzja użytkownika: pliki > 1 MB odrzucane (`LargeFileGuard.HARD_CAP` 32 MB → 1 MB; testy hosta 154). Zbudowany: SHA-256 `f9126193…d164`.
 - [x] Punkt 6 – odmowa pliku > 1 MB i regresja potwierdzone na urządzeniu („wszystko działa, limit 1 MB ok”).
 - Użytkownik: `<${1:div}>${2}</$1>` jako snippet Emmet się nie rozwijał (Emmet traktował HTML jako nazwę znacznika)
   → `adapter.js: rawMarkup` – snippet HTML zaczynający się od `<` wstawiany jako tekst z polami (Emmet 61, podpowiedzi 15).
@@ -316,6 +316,6 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/R
 - [x] Punkt 8 – przypadki brzegowe (cofanie, wyjście z pola, `tg+tg`, plik < 1 MB) potwierdzone.
 - Użytkownik: „za mało zmian na wydanie” → dodane: zakomentuj/odkomentuj (Ctrl+/), zmiana nazwy pary tagów,
   owiń skrótem Emmet (Ctrl+Shift+A), przegląd trybów składni (7 trybów). Testy: hosta 154, Emmet 67,
-  podpowiedzi 15, składnia 58/349.
+  podpowiedzi 15, składnia 58/349. Zbudowany: SHA-256 `2cfcb9e5…898e`.
 - [ ] Punkty 9–12 (`ZGODNOSC.md`) – na urządzeniu.
 - [ ] Tag i Release `2026.12.15` – właściciel; treść w `android/2026-12-15/RELEASE_NOTES.md`.
