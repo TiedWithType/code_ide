@@ -576,6 +576,44 @@ def m5b_keys(R):
     print('  M5b klawiatura edytora → EditorKeys (rejestr skrótów)')
 
 
+M5C_PUBLIC = ['insertColor', 'updateSpellCheckerState', 'isVisibleSoftKeyboard', 'createShortcut', 'openPreferenceScreen',
+              'changeSyntax', 'openFindDialog', 'openGotoLineDialog', 'shareDocument', 'openInBrowser', 'exit', 'selectAll',
+              'cutText', 'copyText', 'pasteText', 'executeUndoAction', 'executeRedoAction', 'closeDocument', 'insertTabRight',
+              'insertTabLeft', 'insertEnter', 'executeNewDocumentEncodingAction']
+
+
+def make_public(t, methods, fields=()):
+    """Metody prywatne DroidEditActivity → public (invoke-direct → invoke-virtual), pola prywatne → public."""
+    for m in methods:
+        t, n = re.subn(r'^\.method private ((?:declared-synchronized )?)' + m + r'\(', r'.method public \g<1>' + m + '(', t, flags=re.M)
+        assert n == 1, m
+        t = re.sub(r'invoke-direct(/range)? (\{[^}]*\}), Lcom/aor/droidedit/DroidEditActivity;->' + m + r'\(',
+                   r'invoke-virtual\1 \2, Lcom/aor/droidedit/DroidEditActivity;->' + m + '(', t)
+    for f in fields:
+        t, n = re.subn(r'^\.field private ' + f + ':', '.field public ' + f + ':', t, flags=re.M)
+        assert n == 1, f
+    return t
+
+
+def m5c_menu(R):
+    """M5c: menu paska akcji (onOptionsItemSelected/onPrepareOptionsMenu) → EditorMenu + rejestr EditorActions."""
+    f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
+    t = make_public(t, M5C_PUBLIC, ('currentDocument', 'extraKeys', 'openDocuments'))
+    t, n = re.subn(r'\.method public onOptionsItemSelected\(Landroid/view/MenuItem;\)Z\n.*?\.end method\n',
+                   '.method public onOptionsItemSelected(Landroid/view/MenuItem;)Z\n    .locals 1\n\n'
+                   f'    invoke-static {{p0, p1}}, Lcom/aor/droidedit/EditorMenu;->selected({ED}Landroid/view/MenuItem;)V\n\n'
+                   '    invoke-super {p0, p1}, Landroid/app/Activity;->onOptionsItemSelected(Landroid/view/MenuItem;)Z\n\n'
+                   '    move-result v0\n\n    return v0\n.end method\n', t, flags=re.S)
+    assert n == 1
+    t, n = re.subn(r'\.method public onPrepareOptionsMenu\(Landroid/view/Menu;\)Z\n.*?\.end method\n',
+                   '.method public onPrepareOptionsMenu(Landroid/view/Menu;)Z\n    .locals 1\n\n'
+                   f'    invoke-static {{p0, p1}}, Lcom/aor/droidedit/EditorMenu;->prepare({ED}Landroid/view/Menu;)V\n\n'
+                   '    const/4 v0, 0x1\n\n    return v0\n.end method\n', t, flags=re.S)
+    assert n == 1
+    wr(f, t)
+    print('  M5c menu → EditorMenu, rejestr EditorActions')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -610,6 +648,7 @@ def main(root, patch):
     share_send(R)
     m5a_encoding(R)
     m5b_keys(R)
+    m5c_menu(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     print('zastosowano')

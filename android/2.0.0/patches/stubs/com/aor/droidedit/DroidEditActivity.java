@@ -30,23 +30,36 @@ public class DroidEditActivity extends android.app.Activity {
     public void removeDuplicateLines() {}
     public void compatSave(boolean saveAs) {}
     public void compatOpen() {}
-    static java.util.ArrayList access$26(DroidEditActivity a) { return null; }
     static android.widget.SlidingDrawer access$30(DroidEditActivity a) { return null; }
-    static void access$34(DroidEditActivity a, String s, boolean b) {}
-    static void access$35(DroidEditActivity a, String s, boolean b) {}
-    static void access$36(DroidEditActivity a) {}
-    static boolean access$37(DroidEditActivity a) { return false; }
-    static boolean access$38(DroidEditActivity a) { return false; }
-    static boolean access$39(DroidEditActivity a) { return false; }
-    static void access$40(DroidEditActivity a) {}
-    static void access$41(DroidEditActivity a) {}
-    static void access$43(DroidEditActivity a) {}
-    static int access$44(DroidEditActivity a) { return 0; }
-    static void access$45(DroidEditActivity a, int i) {}
-    static void access$46(DroidEditActivity a) {}
-    static void access$47(DroidEditActivity a) {}
-    static void access$48(DroidEditActivity a) {}
     static android.widget.ToggleButton access$49(DroidEditActivity a) { return null; }
     static boolean access$50(DroidEditActivity a, boolean b, boolean c) { return false; }
-    static void access$51(DroidEditActivity a) {}
+    // M5c: metody i pola publiczne łatką (dawniej prywatne, wołane przez access$NN)
+    public int currentDocument;
+    public boolean extraKeys;
+    public java.util.ArrayList openDocuments;
+    public void insertColor() {}
+    public void updateSpellCheckerState() {}
+    public boolean isVisibleSoftKeyboard() { return false; }
+    public void createShortcut() {}
+    public void openPreferenceScreen() {}
+    public void changeSyntax() {}
+    public void openFindDialog() {}
+    public void openGotoLineDialog() {}
+    public void shareDocument() {}
+    public void openInBrowser() {}
+    public void exit() {}
+    public void selectAll() {}
+    public boolean cutText() { return false; }
+    public boolean copyText() { return false; }
+    public boolean pasteText() { return false; }
+    public void executeUndoAction() {}
+    public void executeRedoAction() {}
+    public void closeDocument(int i) {}
+    public void insertTabRight(String s, boolean b) {}
+    public void insertTabLeft(String s, boolean b) {}
+    public void insertEnter() {}
+    public void executeNewDocumentEncodingAction() {}
+    protected boolean canEmmetExpand() { return true; }
+    public void showCustomKeyboard() {}
+    public void hideCustomKeyboard() {}
 }

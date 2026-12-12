@@ -49,7 +49,7 @@ class EditorKeys(private val a: DroidEditActivity, private val prefs: SharedPref
         // Ctrl+1…9: karta o tym numerze
         if (code in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9 && !e.isAltPressed && !e.isShiftPressed && ctrl(e)) {
             val index = code - KeyEvent.KEYCODE_1
-            if (up && index < DroidEditActivity.`access$26`(a).size) a.changeDocument(index, true)
+            if (up && index < a.openDocuments.size) a.changeDocument(index, true)
             return true
         }
         if (code == KeyEvent.KEYCODE_MENU && a.hasNoModifiers(e) && up && !prefs.getBoolean("actionBar", true)) {
@@ -59,15 +59,15 @@ class EditorKeys(private val a: DroidEditActivity, private val prefs: SharedPref
         val plain = !e.isShiftPressed && !ctrl(e) && !e.isAltPressed
         when {
             code == KeyEvent.KEYCODE_TAB && plain -> {
-                if (up) runCatching { DroidEditActivity.`access$34`(a, a.tabCharacter, false) }   // wcięcie
+                if (up) runCatching { a.insertTabRight(a.tabCharacter, false) }   // wcięcie
                 return true
             }
             code == KeyEvent.KEYCODE_TAB && e.isShiftPressed && !ctrl(e) && !e.isAltPressed -> {
-                if (up) runCatching { DroidEditActivity.`access$35`(a, a.tabCharacter, false) }   // cofnij wcięcie
+                if (up) runCatching { a.insertTabLeft(a.tabCharacter, false) }   // cofnij wcięcie
                 return true
             }
             a.hasNoModifiers(e) && code == KeyEvent.KEYCODE_ENTER -> {
-                if (up) DroidEditActivity.`access$36`(a)   // Enter z wcięciem
+                if (up) a.insertEnter()   // Enter z wcięciem
                 return true
             }
         }
@@ -80,10 +80,12 @@ class EditorKeys(private val a: DroidEditActivity, private val prefs: SharedPref
                 if (code == KeyEvent.KEYCODE_MOVE_END && !ctrl(e)) return done(up) { lineEnd(e.isShiftPressed) }
             }
             if (action.key == "shortcut_find_menu" && code == KeyEvent.KEYCODE_SEARCH && !ctrl(e))
-                return done(up) { DroidEditActivity.`access$46`(a) }
+                return done(up) { act("action_find") }
         }
         return false
     }
+
+    private fun act(id: String) = EditorActions.run(a, id)
 
     private inline fun done(up: Boolean, run: () -> Unit): Boolean {
         if (up) run()
@@ -134,8 +136,8 @@ class EditorKeys(private val a: DroidEditActivity, private val prefs: SharedPref
     }
 
     private fun tab(step: Int) {
-        val n = DroidEditActivity.`access$26`(a).size
-        if (n > 0) a.changeDocument((DroidEditActivity.`access$44`(a) + step + n) % n, true)
+        val n = a.openDocuments.size
+        if (n > 0) a.changeDocument((a.currentDocument + step + n) % n, true)
     }
 
     /** Wyślij / podgląd: tylko zapisany plik (inaczej komunikat jak w 1.0.0). */
@@ -166,49 +168,47 @@ class EditorKeys(private val a: DroidEditActivity, private val prefs: SharedPref
         /** Rejestr skrótów (kolejność sprawdzania z 1.0.0). */
         @JvmField
         val ACTIONS: List<KeyAction> = listOf(
-            kb("shortcut_cut", EDIT, "action_bar_cut", "1,0,0,52") { DroidEditActivity.`access$37`(a) },
-            kb("shortcut_copy", EDIT, "action_bar_copy", "1,0,0,31") { DroidEditActivity.`access$38`(a) },
-            kb("shortcut_paste", EDIT, "action_bar_paste", "1,0,0,50") { DroidEditActivity.`access$39`(a) },
-            k("shortcut_expand", EDIT, "action_bar_expand", "1,0,0,62") { a.emmetExpand() },
-            k("shortcut_comment", EDIT, "action_bar_toggle_comment", "1,0,0,76") { a.toggleComment() },
-            k("shortcut_wrap_abbr", EDIT, "action_bar_wrap", "1,0,0,39") { a.wrapAbbreviation() },
-            k("shortcut_move_up", EDIT, "action_bar_move_up", "1,0,0,19") { a.moveLinesUp() },
-            k("shortcut_move_down", EDIT, "action_bar_move_down", "1,0,0,20") { a.moveLinesDown() },
-            k("shortcut_change_case", EDIT, "action_bar_change_case", "1,0,0,49") { a.changeCase() },
-            k("shortcut_sort_lines", EDIT, "action_bar_sort_lines", "1,0,0,44") { a.sortLines() },
-            k("shortcut_remove_duplicates", EDIT, "action_bar_remove_duplicates", "1,0,0,37") { a.removeDuplicateLines() },
+            kb("shortcut_cut", EDIT, "action_bar_cut", "1,0,0,52") { a.cutText() },
+            kb("shortcut_copy", EDIT, "action_bar_copy", "1,0,0,31") { a.copyText() },
+            kb("shortcut_paste", EDIT, "action_bar_paste", "1,0,0,50") { a.pasteText() },
+            k("shortcut_expand", EDIT, "action_bar_expand", "1,0,0,62") { act("action_expand") },
+            k("shortcut_comment", EDIT, "action_bar_toggle_comment", "1,0,0,76") { act("action_toggle_comment") },
+            k("shortcut_wrap_abbr", EDIT, "action_bar_wrap", "1,0,0,39") { act("action_wrap_abbreviation") },
+            k("shortcut_move_up", EDIT, "action_bar_move_up", "1,0,0,19") { act("action_move_up") },
+            k("shortcut_move_down", EDIT, "action_bar_move_down", "1,0,0,20") { act("action_move_down") },
+            k("shortcut_change_case", EDIT, "action_bar_change_case", "1,0,0,49") { act("action_change_case") },
+            k("shortcut_sort_lines", EDIT, "action_bar_sort_lines", "1,0,0,44") { act("action_sort_lines") },
+            k("shortcut_remove_duplicates", EDIT, "action_bar_remove_duplicates", "1,0,0,37") { act("action_remove_duplicates") },
             k("shortcut_next_tab", TABS, "action_bar_next_tab", "1,0,0,61") { tab(1) },
             k("shortcut_prev_tab", TABS, "action_bar_prev_tab", "1,1,0,61") { tab(-1) },
-            k("shortcut_select_all", EDIT, "action_bar_select_all", "1,0,0,29") { DroidEditActivity.`access$40`(a) },
+            k("shortcut_select_all", EDIT, "action_bar_select_all", "1,0,0,29") { act("action_select_all") },
             k("shortcut_duplicate_line", EDIT, "action_bar_duplicate_line", "1,0,0,32") { duplicateLine() },
             k("shortcut_delete_line", EDIT, "action_bar_delete_line", "1,1,0,32") { deleteLine() },
             k("shortcut_line_start", EDIT, "action_bar_goto_line_start", "1,0,0,45") { lineStart(it.isShiftPressed) },
             k("shortcut_line_end", EDIT, "action_bar_goto_line_end", "1,0,0,33") { lineEnd(it.isShiftPressed) },
-            k("shortcut_goto_line", MENUS, "action_bar_goto_line", "1,0,0,40") { DroidEditActivity.`access$41`(a) },
-            k("shortcut_new_file", FILES, "action_bar_new", "1,0,0,42") { DroidEditActivity.`access$43`(a) },
-            k("shortcut_save_file", FILES, "action_bar_save", "1,0,0,47") { a.compatSave(false) },
-            k("shortcut_save_file_as", FILES, "action_bar_save_as", "1,1,0,47") { a.compatSave(true) },
-            k("shortcut_close_file", FILES, "action_bar_close", "1,0,0,51") {
-                DroidEditActivity.`access$45`(a, DroidEditActivity.`access$44`(a))
-            },
-            k("shortcut_open_file", FILES, "action_bar_open", "1,0,0,43") { a.compatOpen() },
-            k("shortcut_find_menu", MENUS, "action_bar_find_replace", "1,0,0,34") { DroidEditActivity.`access$46`(a) },
-            k("shortcut_undo", EDIT, "action_bar_undo", "1,0,0,54") { DroidEditActivity.`access$47`(a) },
-            k("shortcut_redo", EDIT, "action_bar_redo", "1,0,0,53") { DroidEditActivity.`access$48`(a) },
+            k("shortcut_goto_line", MENUS, "action_bar_goto_line", "1,0,0,40") { act("action_goto") },
+            k("shortcut_new_file", FILES, "action_bar_new", "1,0,0,42") { act("action_new") },
+            k("shortcut_save_file", FILES, "action_bar_save", "1,0,0,47") { act("action_save") },
+            k("shortcut_save_file_as", FILES, "action_bar_save_as", "1,1,0,47") { act("action_save_as") },
+            k("shortcut_close_file", FILES, "action_bar_close", "1,0,0,51") { act("action_close") },
+            k("shortcut_open_file", FILES, "action_bar_open", "1,0,0,43") { act("action_open") },
+            k("shortcut_find_menu", MENUS, "action_bar_find_replace", "1,0,0,34") { act("action_find") },
+            k("shortcut_undo", EDIT, "action_bar_undo", "1,0,0,54") { act("action_undo") },
+            k("shortcut_redo", EDIT, "action_bar_redo", "1,0,0,53") { act("action_redo") },
             k("shortcut_document_list", MENUS, "action_bar_toggle_document_list", "1,0,1,32") {
                 DroidEditActivity.`access$30`(a).animateToggle()
             },
             k("shortcut_find_again", MENUS, "action_bar_find_again", "1,0,0,46") {
                 DroidEditActivity.`access$50`(a, DroidEditActivity.`access$49`(a).isChecked, true)
             },
-            k("shortcut_exit", GENERAL, "action_bar_exit", "1,1,0,45") { DroidEditActivity.`access$51`(a) },
+            k("shortcut_exit", GENERAL, "action_bar_exit", "1,1,0,45") { act("action_exit") },
             k("shortcut_share_file", EXTERNAL, "external_send_file", "0,0,0,-1") {
-                saved { DroidEditActivity.`access$52`(a) }
+                saved { act("action_share") }
             },
             k("shortcut_preview_browser", EXTERNAL, "external_preview_broser", "0,0,0,-1") {
                 saved { d ->
                     val ext = d.getExtension()
-                    if (d.isLocal() && (ext == "html" || ext == "htm")) DroidEditActivity.`access$53`(a)
+                    if (d.isLocal() && (ext == "html" || ext == "htm")) act("action_preview")
                 }
             },
         )

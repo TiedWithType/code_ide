@@ -47,7 +47,9 @@ K/compat/SnippetData.kt, EmmetSnippets.kt|dane snippetów (JSON v3, prefs emmet)
 K/compat/EmmetSnippetsActivity.kt, EmmetSnippetEditActivity.kt|ekrany snippetów i formularz
 K/compat/LineActions.kt|przenieś linie Ctrl+↑/↓, wielkość liter Ctrl+U, sortuj Ctrl+P, usuń powtórzone Ctrl+I; writable = tylko do odczytu
 K/compat/ReadOnlyGuard.kt|M5a: setEditable = !readOnly && !Document.isLocked(); wołane z onStart, menu Tylko do odczytu, updateEditor; komunikat raz na dokument (smali: compatEditor/compatDocument)
-A/EditorKeys.kt|M5b: klawiatura sprzętowa edytora (dawniej DroidEditActivity$9); rejestr ACTIONS (klucz, kategoria, napis, domyślny CSV, akcja) = źródło ekranu Skróty (Preferences.SHORTCUT_GROUPS); smali: compatSave(Z), compatOpen(), access$NN w stubie
+A/EditorKeys.kt|M5b: klawiatura sprzętowa edytora (dawniej DroidEditActivity$9); rejestr ACTIONS (klucz, kategoria, napis, domyślny CSV, akcja) = źródło ekranu Skróty (Preferences.SHORTCUT_GROUPS); akcje przez EditorActions; smali: compatSave(Z), compatOpen()
+A/EditorActions.kt|M5c: rejestr akcji edytora (id = nazwa zasobu pozycji menu, np. action_save) dla menu i skrótów
+A/EditorMenu.kt|M5c: onOptionsItemSelected → selected (przełączniki readOnly/spellCheck/extraKeys, podmenu Tekst), onPrepareOptionsMenu → prepare; apply.py make_public: prywatne metody DroidEditActivity → public (invoke-direct → invoke-virtual), lista M5C_PUBLIC
 K/compat/ExtraRow.kt|akcje za symbolami w jednym wierszu dodatkowych klawiszy (pref actionKeys, keyboard_actions.xml z apply.py; kody -101…-108 → DroidEditActivity.extraRowKey; hak w onStart)
 K/compat/ShortcutEditor.kt|okno skrótu dotykiem (Ctrl/Shift/Alt, lista klawiszy; change = zasady); hak w ShortcutPreference.onCreateDialogView, refresh() z łatki
 K/compat/LineComments.kt|zakomentuj Ctrl+/ (znaki z trybu, kontekst script/style/php)

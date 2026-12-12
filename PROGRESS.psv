@@ -47,3 +47,5 @@
 2.0.0|x|b|d9a2adda…63f3: M5a; check_apk OK; punkt 36 niesprawdzony
 2.0.0|x|i|M5b: klawiatura edytora DroidEditActivity$9 (smali 2,4 tys. linii) → EditorKeys.kt z rejestrem skrótów wspólnym z ekranem Skróty; usunięte skróty *_enc
 2.0.0|x|b|dd5c7525…81f5: M5b; check_apk OK; punkty 36–37 niesprawdzone
+2.0.0|x|i|M5c: menu paska akcji (onOptionsItemSelected 864 + onPrepareOptionsMenu 221 linii smali) → EditorMenu.kt; rejestr EditorActions wspólny dla menu i skrótów; make_public zamiast access$NN
+2.0.0|x|b|43083987…9314: M5c; check_apk OK; punkty 36–38 niesprawdzone
