@@ -308,7 +308,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
             return c as? DroidEditActivity
         }
 
-        private fun automatic(editor: EditText) = try { host(editor)?.compatAutomaticEdit() ?: false } catch (e: Exception) { false }
+        internal fun automatic(editor: EditText) = try { host(editor)?.compatAutomaticEdit() ?: false } catch (e: Exception) { false }
         internal fun syntax(editor: EditText): String = try { host(editor)?.emmetSyntaxName ?: "text" } catch (e: Exception) { "text" }
         internal fun indent(editor: EditText): String = try { host(editor)?.emmetIndent ?: "    " } catch (e: Exception) { "    " }
 
@@ -358,6 +358,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
             val a = EditorAssist(activity, editor)
             sessions[editor] = a
             editor.addTextChangedListener(a)
+            TagRename.start(activity, editor)
         }
 
         @JvmStatic
@@ -367,6 +368,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
                 a.handler.removeCallbacksAndMessages(null)
                 a.hide()
                 a.editor.removeTextChangedListener(a)
+                TagRename.stop(a.editor)
                 sessions.remove(a.editor)
             }
         }

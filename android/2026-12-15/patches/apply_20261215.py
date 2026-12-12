@@ -6,6 +6,7 @@
    – zminifikowany JSON w jednej linii zawieszał aplikację;
  - snippet Emmet HTML jako zwykły HTML (`<${1:div}>${2}</$1>`) wstawiany jako tekst z polami (adapter.js: rawMarkup);
  - zakomentuj/odkomentuj linie: menu Edycja i skrót Ctrl+/ (LineComments, znaki z trybów składni);
+ - zmiana nazwy pary tagów HTML/XML podczas pisania (TagPairs, TagRename; przełącznik „pary”);
  - menu ekranu snippetów: pozycja „Pomoc” zamiast obciętego opisu pól (napis snip_help);
  - pomoc: pola lustrzane w sekcji bloków kodu; numer wydania;
  - tryby składni (syntax/modes) i pakiet Emmet kopiowane jak w 2026.12.14.
@@ -174,6 +175,11 @@ def main(root, patch):
              'A custom snippet takes precedence over a built-in abbreviation with the same name. An HTML snippet may also be '
              'written as plain markup, for example <code>&lt;${1:div}&gt;${2}&lt;/$1&gt;</code>: it is inserted as text with '
              'its fields (<code>$1</code> = <code>${1}</code>, mirrored); write <code>\\$</code> for a literal <code>$</code>.</p>', 'help raw')
+    s = sub1(s, 'Suggestions and automatic pairs can be turned off in the snippet screen under <strong>Typing assistant</strong>.</p>',
+             'In HTML, XML, PHP and similar files, renaming an opening tag renames its closing tag while you type (and the other '
+             'way round); this works only in a complete tag (ending with <code>&gt;</code>), so a tag you are just typing does not '
+             'change other tags. Suggestions, automatic pairs and paired tag renaming can be turned off in the snippet screen '
+             'under <strong>Typing assistant</strong> (automatic pairs).</p>', 'help tags')
     wr(p, s)
     p = R/'assets/help/pages/editor.html'; s = rd(p)
     s = sub1(s, '<span class="key">Shift</span>+<span class="key">D</span> deletes a line.</p>',

@@ -112,6 +112,10 @@ class EmmetFields private constructor(private val activity: Activity, private va
             active[activity]?.end()
         }
 
+        /** Czy w aktywności trwa edycja pól rozwinięcia (wtedy zmiana nazwy pary tagów czeka). */
+        @JvmStatic
+        fun isActive(activity: Activity): Boolean = active[activity]?.ended == false
+
         private fun find(view: View): EmmetFields? = active.values.firstOrNull { it.editor === view }
 
         @JvmStatic

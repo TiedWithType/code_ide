@@ -239,6 +239,42 @@ fun lineComments() {
     eq("tryb bez komentarzy", LineComments.parseMode("<MODE><RULES/></MODE>").second.usable, false)
 }
 
+fun tagPairs() {
+    fun pair(t: String, at: Int, html: Boolean = true): String? {
+        val n = TagPairs.nameAt(t, at, at) ?: return null
+        val p = TagPairs.partner(t, n[0], n[1], n[2] == 1, html) ?: return "-"
+        return t.substring(p[0], p[1]) + "@" + p[0]
+    }
+    val t = "<div class=\"a>b\"><div>x</div><br><img/></div>"
+    eq("otwierający → zamykający (zagnieżdżenie, > w cudzysłowie)", pair(t, 2), "div@41")
+    eq("wewnętrzny div", pair(t, 19), "div@25")
+    eq("zamykający → otwierający", pair(t, 42), "div@1")
+    eq("wewnętrzny zamykający", pair(t, 27), "div@18")
+    eq("pusty element bez pary", pair(t, 31), "-")
+    eq("samozamykający bez pary", pair("<a/><a></a>", 1), "-")
+    eq("niedokończony tag nie startuje", pair("<p><pa</p>", 5), null)
+    eq("zamykający niedokończony", pair("<p></p", 5), null)
+    eq("komentarz pominięty", pair("<b><!-- </b> --></b>", 1), "b@18")
+    eq("HTML bez rozróżniania wielkości liter", pair("<DIV></div>", 2), "div@7")
+    eq("XML z rozróżnianiem", pair("<a><A></A></a>", 1, html = false), "a@12")
+    eq("poza nazwą", pair("<p class=x></p>", 9), null)
+    eq("tekst bez tagu", pair("a < b", 4), null)
+    // sesja jak w TagRename: zaznaczone "div" zastąpione "s", potem dopisane "ection"
+    val doc = StringBuilder("<div>x</div>")
+    val n = TagPairs.nameAt(doc, 1, 4)!!; val pr = TagPairs.partner(doc, n[0], n[1], false, true)!!
+    val r = FieldRanges().apply { add(n[0], n[1]); mirror(pr[0], pr[1]) }
+    fun type(at: Int, del: Int, ins: String) {
+        check("edycja w nazwie", r.edit(at, del, ins.length)); doc.replace(at, at + del, ins)
+        for ((a, b, x) in r.mirrorEdits(doc)) { doc.replace(a, b, x); r.replaced(a, b, x.length) }
+    }
+    type(1, 3, "s"); type(2, 0, "ection")
+    eq("zmiana nazwy pary", doc.toString(), "<section>x</section>")
+    type(1, 7, "")
+    eq("pusta nazwa – para też pusta", doc.toString(), "<>x</>")
+    type(1, 0, "p")
+    eq("i znowu wpisana", doc.toString(), "<p>x</p>")
+}
+
 fun wordCount() {
     eq("słowa", WordCount.count("ala ma kota", 0, 11), 1 to 3)
     eq("linie", WordCount.count("a\nb\nc", 0, 5), 3 to 3)
@@ -251,7 +287,7 @@ fun wordCount() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "WordCount" to ::wordCount)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "WordCount" to ::wordCount)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
