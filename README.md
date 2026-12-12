@@ -24,10 +24,11 @@ Build sources: [android/2026-12-15](android/2026-12-15/README.md)
 - A repeated field number in a code block or custom Emmet snippet (`<${1:div}>${2}</$1>`) is edited together: typing in the first copy updates the others.
 - Repeated dynamic variables inserted from the suggestion bar are mirrored too; the snippet editor preview highlights mirrors.
 - The snippets screen menu shows **Help** instead of a truncated description of fields.
+- Lines longer than 10,000 characters are not highlighted: a 3–4 MB minified JSON on one line no longer freezes the app.
 
 ### Verification and limits
-- Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 599 classes / 0 problems, all dex re-processed by D8, 107 Kotlin host checks, 58 Emmet cases and syntax regression pass. APK SHA-256: `347daf1f00fae21e0572f66427af57e5be440dfcc22d0fef6d21af74ef64d144`.
-- Mirrored fields and the Help menu item confirmed on a phone.
+- Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 600 classes / 0 problems, all dex re-processed by D8, 109 Kotlin host checks, 58 Emmet cases and syntax regression pass. APK SHA-256: `fa0e6462bb55c04a4fab3fac4e486a10eeec3969f58fad8e1abcd5254fd14271`.
+- Mirrored fields and the Help menu item confirmed on a phone; long-line fix not yet checked on a device.
 
 ## Previous update — Expressive You 2026.12.14
 

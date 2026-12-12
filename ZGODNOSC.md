@@ -148,6 +148,8 @@ Użytkownik potwierdził na urządzeniu pola lustrzane i pozycję „Pomoc” w 
 3. Snippet ze zmienną `m:${v}` = `meta[name=${v} content=${v}]` wybrany z paska po wpisaniu `m:` – pisanie w `v`
    zmienia oba atrybuty; podgląd w edytorze snippetu podświetla lustra.
 4. Menu ekranu snippetów: „Pomoc” (krótka pozycja) otwiera stronę pomocy snippetów / bloków kodu.
+5. **Niesprawdzone**: zminifikowany JSON ~3,7 MB w jednej linii – otwiera się bez zawieszenia (linia bez kolorów),
+   przewijanie i edycja w tej linii; inne pliki nadal kolorowane.
 
 # Przegląd zgodności — 2026-12-14
 

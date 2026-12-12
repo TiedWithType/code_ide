@@ -292,14 +292,16 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/R
   `EmmetFields`, `CodeBlocks.render`; Emmet: znaczniki pól w `adapter.js`).
 - Menu ekranu snippetów: „Pomoc” zamiast obciętego opisu pól (`snip_help`).
 - Pomoc: pola lustrzane.
+- Długie linie (> 10 000 znaków) bez kolorowania – zminifikowany JSON 3,7 MB w jednej linii zawieszał aplikację (`LongLines`).
 
 ## Weryfikacja
 
-- `tools/check_apk.sh`: podpis, certyfikat `1cb5322e…ef57`, `zipalign -P 16`, versionCode 20261215, 599 klas / 0 problemów,
-  D8, składnia 52/338, Emmet 58 + 15, testy hosta 107.
-- Artefakt: `Code-IDE-2026.12.15.apk` SHA-256 `347daf1f00fae21e0572f66427af57e5be440dfcc22d0fef6d21af74ef64d144` + `.idsig`.
+- `tools/check_apk.sh`: podpis, certyfikat `1cb5322e…ef57`, `zipalign -P 16`, versionCode 20261215, 600 klas / 0 problemów,
+  D8, składnia 52/338, Emmet 58 + 15, testy hosta 109.
+- Artefakt: `Code-IDE-2026.12.15.apk` SHA-256 `fa0e6462bb55c04a4fab3fac4e486a10eeec3969f58fad8e1abcd5254fd14271` + `.idsig`.
 
 ## Niewykonane
 
 - [x] Test na urządzeniu (`ZGODNOSC.md`, 2026-12-15, punkty 1–4) – potwierdzony przez użytkownika.
+- [ ] Punkt 5 – długa linia (zminifikowany JSON).
 - [ ] Tag i Release `2026.12.15` – właściciel; treść w `android/2026-12-15/RELEASE_NOTES.md`.
