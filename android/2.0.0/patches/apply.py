@@ -334,6 +334,77 @@ def m2b_document(R):
     print(f'  M2b Document w Kotlinie; zadania UI bez TimerTask (pozostałe TimerTask: {len(left)})')
 
 
+# ---------------------------------------------------------------- M4a: bez android.support.v4
+def drop_resources(R, items, files=()):
+    """Usuwa zasoby (typ, nazwa): public.xml, wartości w res/values*, pliki res/…, pola klas R. Sprawdza brak odwołań."""
+    values = R/'res/values'; pub = rd(values/'public.xml'); ids = {}
+    for t, n in items:
+        m = re.search(rf'\s*<public type="{t}" name="{re.escape(n)}" id="(0x[0-9a-f]+)" />', pub)
+        assert m, f'public.xml: brak {t}/{n}'
+        ids[(t, n)] = m.group(1); pub = pub.replace(m.group(0), '')
+    for f in files: (R/'res'/f).unlink()
+    xml = ''.join(rd(f) for f in [*R.glob('res/**/*.xml'), R/'AndroidManifest.xml'] if f.name != 'public.xml')
+    code = ''.join(rd(f) for f in R.glob('smali*/**/*.smali') if not re.search(r'/R(\$\w+)?\.smali$', str(f)))
+    for (t, n), i in ids.items():
+        assert not re.search(rf'@\+?{t}/{re.escape(n)}\b', xml), f'{t}/{n}: używany w zasobach'
+        assert i not in code and f'R${t};->{n}:' not in code, f'{t}/{n} ({i}): używany w smali'
+    wr(values/'public.xml', pub)
+    for f in R.glob('res/values*/*.xml'):
+        if f.name == 'public.xml': continue
+        x = rd(f); x2 = x
+        for t, n in items:
+            if t == 'id': x2 = re.sub(rf'\s*<item type="id" name="{re.escape(n)}"\s*/>', '', x2)
+            elif t in ('string', 'dimen', 'color', 'integer', 'bool'):
+                x2 = re.sub(rf'\s*<{t} name="{re.escape(n)}"[^>]*>[^<]*</{t}>', '', x2)
+        if x2 != x: wr(f, x2)
+    for f in R.glob('smali*/**/R$*.smali'):
+        x = rd(f); x2 = x; t = f.stem.split('$')[1]
+        for (tt, n), i in ids.items():
+            if tt == t: x2 = re.sub(rf'\.field public static final {re.escape(n)}:I = {i}\n\n?', '', x2)
+        if x2 != x: wr(f, x2)
+    return len(ids)
+
+
+M4A_PROVIDER_OLD = ('<provider android:authorities="com.code.ide.files" android:grantUriPermissions="true" '
+                    'android:name="android.support.v4.content.FileProvider">\n'
+                    '            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/compat_file_paths"/>\n'
+                    '        </provider>')
+M4A_PROVIDER_NEW = ('<provider android:authorities="com.code.ide.files" android:exported="false" '
+                    'android:grantUriPermissions="true" android:name="com.code.ide.compat.FileShare"/>')
+
+
+def m4a_support(R):
+    """support.v4 (smali) zastąpione: DrawerLayout → com.code.ide.ui.SideDrawer, FileProvider →
+    com.code.ide.compat.FileShare (bez xml/compat_file_paths); PullToRefreshListView (+ nagłówek) → RefreshListView."""
+    sup = list(R.glob('smali*/android/support/**/*.smali'))
+    ptr = list(R.glob('smali*/com/aor/droidedit/custom/PullToRefreshListView*.smali'))
+    assert len(sup) > 150 and len(ptr) == 3, (len(sup), len(ptr))
+    for f in sup + ptr: f.unlink()
+    for d in sorted(R.glob('smali*/android/**/'), key=lambda d: -len(str(d))):
+        if d.is_dir() and not any(d.iterdir()): d.rmdir()
+    ren = [('Landroid/support/v4/widget/DrawerLayout;', 'Lcom/code/ide/ui/SideDrawer;'),
+           ('Lcom/aor/droidedit/custom/PullToRefreshListView', 'Lcom/code/ide/ui/RefreshListView')]
+    n = 0
+    for f in R.glob('smali*/**/*.smali'):
+        x = rd(f); x2 = x
+        for a, b in ren: x2 = x2.replace(a, b)
+        if x2 != x: wr(f, x2); n += 1
+    for name, a, b in (('main_window', 'android.support.v4.widget.DrawerLayout', 'com.code.ide.ui.SideDrawer'),
+                       ('main_window_wrapped', 'android.support.v4.widget.DrawerLayout', 'com.code.ide.ui.SideDrawer'),
+                       ('left_drawer', 'com.aor.droidedit.custom.PullToRefreshListView', 'com.code.ide.ui.RefreshListView')):
+        f = R/f'res/layout/{name}.xml'; x = rd(f); assert a in x, name; wr(f, x.replace(a, b))
+    p = R/'AndroidManifest.xml'
+    wr(p, sub1(rd(p), M4A_PROVIDER_OLD, M4A_PROVIDER_NEW, 'provider'))
+    k = drop_resources(R, [('layout', 'pull_to_refresh_header'), ('xml', 'compat_file_paths'),
+                           ('id', 'pull_to_refresh_header'), ('id', 'pull_to_refresh_progress'), ('id', 'pull_to_refresh_text'),
+                           ('id', 'pull_to_refresh_updated_at'), ('string', 'pull_to_refresh_tap_label')],
+                       ('layout/pull_to_refresh_header.xml', 'xml/compat_file_paths.xml'))
+    left = [str(f) for f in R.glob('smali*/**/*.smali') if 'Landroid/support/' in rd(f) or 'PullToRefresh' in rd(f)]
+    left += [str(f) for f in [*R.glob('res/**/*.xml'), p] if re.search(r'android\.support\.v4|PullToRefresh', rd(f))]
+    assert not left, f'M4a: pozostałe odwołania {left[:5]}'
+    print(f'  M4a bez support.v4: usunięte klasy smali {len(sup)} + PullToRefreshListView {len(ptr)}, przepięte pliki {n}, zasoby −{k}')
+
+
 def main(root, patch):
     R, P = pathlib.Path(root), pathlib.Path(patch)
     repo = P.resolve().parents[2]
@@ -346,6 +417,7 @@ def main(root, patch):
     m2_kotlin(R)
     m3_syntax(R)
     m2b_document(R)
+    m4a_support(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     print('zastosowano')

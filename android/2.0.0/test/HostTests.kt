@@ -614,9 +614,21 @@ fun compiledModes() {
     check("plik XML nie jest rozpoznany jako skompilowany", !com.code.ide.syntax.CompiledXml.isCompiled(java.io.BufferedInputStream(java.io.File(xml, "catalog").inputStream())))
 }
 
+fun fileShare() {
+    val roots = listOf("shared" to java.io.File("/storage/emulated/0"), "cache" to java.io.File("/data/user/0/com.code.ide/cache"),
+        "documents" to java.io.File("/data/user/0/com.code.ide/files"))
+    eq("plik w pamięci wspólnej", FileShare.locate(roots, java.io.File("/storage/emulated/0/a b/z.txt")), "shared" to "a b/z.txt")
+    eq("cache", FileShare.locate(roots, java.io.File("/data/user/0/com.code.ide/cache/share/x.html")), "cache" to "share/x.html")
+    eq("poza katalogami", FileShare.locate(roots, java.io.File("/data/user/0/com.code.ide/databases/x")), null)
+    eq("podobny prefiks to nie ten katalog", FileShare.locate(roots, java.io.File("/storage/emulated/01/x")), null)
+    eq("URI → plik", FileShare.resolve(roots, listOf("shared", "a b", "z.txt"))?.path, "/storage/emulated/0/a b/z.txt")
+    eq("wyjście z katalogu odrzucone", FileShare.resolve(roots, listOf("cache", "..", "files", "x")), null)
+    eq("nieznany katalog", FileShare.resolve(roots, listOf("root", "etc")), null)
+}
+
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")

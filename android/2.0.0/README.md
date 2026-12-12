@@ -44,6 +44,9 @@ sh tools/size_report.sh OUT.apk BAZA_1.0.0.apk
 - **M0** (część): `tools/size_report.sh`; `tools/engine_dump.sh` – silnik składni aplikacji z APK na JVM (dex2jar),
   test różnicowy tokenów (`check_apk` z poprzednim APK); testy hosta kompilują też kod z androidx.webkit;
   `tools/serial_compat.sh` (zgodność serializacji, w `check_apk` z poprzednim APK).
+- **M4a**: bez `android.support.v4` (160 klas smali): szuflada `ui/SideDrawer` (przeciągnięcie od krawędzi,
+  przyciemnienie, Wstecz), lista plików `ui/RefreshListView` (pociągnij, aby odświeżyć – bez wiersza nagłówka),
+  udostępnianie przez `compat/FileShare` (te same URI co FileProvider, bez `xml/compat_file_paths`). APK −64 KB.
 
 ## Weryfikacja (build testowy)
 - `check_apk` (z poprzednim buildem M3a): wszystko OK – verify_links 676 klas / 0, D8, tryby = skompilowane
@@ -51,5 +54,6 @@ sh tools/size_report.sh OUT.apk BAZA_1.0.0.apk
   identyczne z poprzednim buildem** (665 plików, 258 883 linii; nowy APK czyta tryby skompilowane, stary XML),
   **serializacja zgodna** (58 sprawdzeń, z `Document`), Emmet 73 + podpowiedzi 15, host 320. APK 1208 KB.
 - APK SHA-256: `cbc1d713fca166ebdfb5f7cf3356ccffb66a7489639dd2b48efe38547758fcc6`, `.idsig`: `a26aa2fe22e32775fe72638ed94cc713e162b742940f58a7df472c45bb5ab06b`.
+- M4a: `bd38f59036d3b0823d79b1e7b31cc8688284a5bd0b1bea79bd7d6244cac516ab` – check_apk OK (host 327), APK 1144 KB; punkt 27 niesprawdzony.
 - Punkty 14–18 potwierdzone (build `ec7aa2ef…29e3`); 19–22 (M2a) potwierdzone (build `46c07109…a20f`);
   23–26 (M2b, M3) potwierdzone (build `cbc1d713…fcc6`).

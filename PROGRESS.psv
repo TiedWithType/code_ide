@@ -24,3 +24,5 @@
 2.0.0|x|p|M3b: tryby i katalog skompilowane przy buildzie (zdarzenia SAX z expat, CompiledXml v2) – bez parsowania XML na telefonie (JVM: 237 trybów 95–104 ms zamiast 140–166 ms), assets/syntax −64 KB; Ctrl+/ dla DOT i Inform poprawny
 2.0.0|x|b|cbc1d713…fcc6: check_apk OK (host 320, serializacja = poprzedni build (58), silnik = poprzedni build: 665 plików / 258 883 linii, verify_links 676/0), APK 1208 KB
 2.0.0|x|t|DEVICE_TESTS.psv 23–26 potwierdzone na telefonie (build cbc1d713…fcc6)
+2.0.0|x|i|M4a: bez android.support.v4 (160 klas smali): własna szuflada ui/SideDrawer, ui/RefreshListView zamiast PullToRefreshListView (+ nagłówek, 7 zasobów), compat/FileShare zamiast FileProvider
+2.0.0|x|b|bd38f590…16ab: check_apk OK (host 327, serializacja i silnik = poprzedni build), APK 1144 KB (−64 KB)

@@ -54,6 +54,9 @@ K/compat/LongLines.kt|linie > 10 000 znaków bez kolorowania
 K/compat/LargeFileGuard.kt|odczyt z kontrolą pamięci, limit 1 MB, CR/CRLF → LF
 K/compat/PieceTableFactory.kt|bufor PieceTable dla ≥ 256 Ki znaków (rdzeń bufora w smali)
 K/compat/DocumentStreamWriter.kt|zapis strumieniowy z końcami linii
+K/ui/SideDrawer.kt|szuflada (M4a, zamiast support DrawerLayout): dziecko z layout_gravity=start; krawędź 24 dp, przyciemnienie, Wstecz; closeDrawers()
+K/ui/RefreshListView.kt|lista plików szuflady z „pociągnij, aby odświeżyć” (zamiast PullToRefreshListView, bez wiersza nagłówka)
+K/compat/FileShare.kt|ContentProvider udostępniania (zamiast support FileProvider): content://com.code.ide.files/{shared,cache,documents}/ścieżka
 K/syntax/|silnik składni (M3a, dawne highlighting/*): TokenMarker, ParserRule(Set), Token, Segment, Modes (Mode, ModeProvider, katalog, XMLUtilities), XModeHandler
 K/syntax/Highlighter.kt|pętla kolorowania (dawne Document.syntaxHighlight): start od pierwszej potrzebnej linii, LineContextCache; test hosta różnicowy z przebiegiem od linii 0
 K/syntax/CompiledXml.kt|tryby i katalog skompilowane (apply.py compile_xml, expat): replay zdarzeń SAX do tych samych handlerów; text()/assetText() – równoważny XML dla LineComments i edytora snippetów

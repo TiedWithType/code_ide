@@ -11,7 +11,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.DocumentsContract
 import android.provider.Settings
-import android.support.v4.content.FileProvider
+
 import android.widget.Toast
 import com.aor.droidedit.DroidEditActivity
 import com.aor.droidedit.fs.implementation.FileSystem
@@ -178,21 +178,21 @@ object StorageAccess {
     }
 
     /**
-     * URI do udostępnienia pliku. Pliki spoza katalogów obsługiwanych przez FileProvider
+     * URI do udostępnienia pliku. Pliki spoza katalogów obsługiwanych przez FileShare
      * (np. z pamięci aplikacji poza files/ i cache/) są najpierw kopiowane do cache/share.
      */
     @JvmStatic
     fun shareUri(context: Context, file: File): Uri {
         val authority = context.packageName + ".files"
         return try {
-            FileProvider.getUriForFile(context, authority, file)
+            FileShare.getUriForFile(context, authority, file)
         } catch (e: IllegalArgumentException) {
             val dir = File(context.cacheDir, "share")
             dir.mkdirs()
             dir.listFiles()?.forEach { it.delete() }
             val copy = File(dir, UriBridge.safeName(file.name))
             file.copyTo(copy, overwrite = true)
-            FileProvider.getUriForFile(context, authority, copy)
+            FileShare.getUriForFile(context, authority, copy)
         }
     }
 }
