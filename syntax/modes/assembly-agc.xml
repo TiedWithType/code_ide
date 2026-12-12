@@ -11,8 +11,7 @@
     <EOL_SPAN TYPE="COMMENT2">##</EOL_SPAN>
     <EOL_SPAN TYPE="COMMENT1">#</EOL_SPAN>
     <!-- Labels -->
-    <SEQ_REGEXP HASH_CHARS="ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890+-/*=()?'.&amp;" AT_LINE_START="TRUE" TYPE="LABEL">[0-9A-Z+-/*=()?'.&amp;]+
-		</SEQ_REGEXP>
+    <SEQ_REGEXP HASH_CHARS="ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890/*=()?'.&amp;" AT_LINE_START="TRUE" TYPE="LABEL">[0-9A-Z/*=()?'.&amp;][0-9A-Z+\-/*=()?'.&amp;]*</SEQ_REGEXP>
     <!-- +/- Pseudo-labels (comments really) -->
     <SEQ_REGEXP HASH_CHARS=" +-" AT_LINE_START="TRUE" TYPE="COMMENT3">[0-9+-]+</SEQ_REGEXP>
     <!-- Octal numbers (default). -->

@@ -42,7 +42,7 @@
             <BEGIN>"</BEGIN>
             <END>"</END>
         </SPAN>
-        <SPAN_REGEXP HASH_CHARS="0123456789" TYPE="DIGIT" NO_LINE_BREAK="TRUE">
+        <SPAN_REGEXP HASH_CHARS=".0123456789" TYPE="DIGIT" NO_LINE_BREAK="TRUE">
             <BEGIN>(\d|\.)+[icpPszfmnvM]?</BEGIN>
             <END> </END>
         </SPAN_REGEXP>
