@@ -74,6 +74,7 @@ sh tools/size_report.sh OUT.apk BAZA_1.0.0.apk
 - Pasek podpowiedzi (aktualna treść), zmienne `<nazwa>`: `9f790145d3b548b493cd4e1dcf1dd4d43d25023c00ab19d7cf14bdae3932158b` – check_apk OK (verify_links 523/0), APK 1160 KB; punkty 32–34 niesprawdzone.
 - Hotfix Ustawień (lista do prawej, kolory Motywów, odstępy menu): `986930c784af24159fdbb3158af66144a461271b01efd342aa8a93b792cfe7ed` – check_apk OK (verify_links 524/0); punkty 32–35 ok.
 - M5a (bez wyboru kodowania, pliki spoza UTF-8 tylko do odczytu): `d9a2adda8b7740697297fee50cf1cb28a1c5f67b3c6d4adfa3277c062d5d63f3` – check_apk OK; punkt 36 niesprawdzony.
+- M5b (klawiatura edytora → EditorKeys, rejestr skrótów): `dd5c7525be0851cbfd9ea585a9f38b2071c9672c5c6c551c74e41e44f81281f5` – check_apk OK; punkty 36–37 niesprawdzone.
 - M4d: `f9234bb7d09191eaf81823f5fb0aef2ad0fa876d13d625012b8c0d81e7a99e74` – check_apk OK (verify_links 520/0), APK 1156 KB; punkty 30–31 potwierdzone.
 - Punkty 14–18 potwierdzone (build `ec7aa2ef…29e3`); 19–22 (M2a) potwierdzone (build `46c07109…a20f`);
   23–26 (M2b, M3) potwierdzone (build `cbc1d713…fcc6`); 27–28 (M4a, M4b, Wyślij plik) potwierdzone (build `9be20b2a…a5b1`); 29–31 (M4c, M4d) potwierdzone (build `f9234bb7…9e74`).

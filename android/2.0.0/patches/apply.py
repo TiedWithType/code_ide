@@ -544,6 +544,38 @@ def m5a_encoding(R):
     print('  M5a bez wyboru kodowania, pliki spoza UTF-8 tylko do odczytu')
 
 
+def m5b_keys(R):
+    """M5b: klawiatura sprzętowa edytora (DroidEditActivity$9) → EditorKeys (Kotlin) z rejestrem skrótów."""
+    S = R/'smali/com/aor/droidedit'
+    f = S/'DroidEditActivity.smali'; t = rd(f)
+    t = sub1(t, 'new-instance v4, Lcom/aor/droidedit/DroidEditActivity$9;', 'new-instance v4, Lcom/aor/droidedit/EditorKeys;', 'EditorKeys new')
+    t = sub1(t, 'Lcom/aor/droidedit/DroidEditActivity$9;-><init>(Lcom/aor/droidedit/DroidEditActivity;Landroid/content/SharedPreferences;)V',
+             'Lcom/aor/droidedit/EditorKeys;-><init>(Lcom/aor/droidedit/DroidEditActivity;Landroid/content/SharedPreferences;)V', 'EditorKeys init')
+    G = 'Lcom/aor/droidedit/DroidEditActivity$GenericSaveAction;'
+    INIT = (f'{G}-><init>({ED}Lcom/aor/droidedit/document/Document;Lcom/aor/droidedit/fs/implementation/FileSystem;'
+            'Lcom/aor/droidedit/fs/implementation/FSFile;)V')
+    t += ('\n.method public compatSave(Z)V\n    .locals 4\n\n'
+          f'    invoke-direct {{p0}}, {ED}->getCurrentDocument()Lcom/aor/droidedit/document/Document;\n\n'
+          '    move-result-object v0\n\n    if-eqz v0, :m5b_ret\n\n    const/4 v1, 0x0\n\n    move-object v2, v1\n\n'
+          '    if-nez p1, :m5b_save\n\n'
+          '    invoke-virtual {v0}, Lcom/aor/droidedit/document/Document;->changed()Z\n\n    move-result v3\n\n'
+          '    if-eqz v3, :m5b_ret\n\n'
+          '    invoke-virtual {v0}, Lcom/aor/droidedit/document/Document;->getFile()Lcom/aor/droidedit/fs/implementation/FSFile;\n\n'
+          '    move-result-object v2\n\n    if-eqz v2, :m5b_save\n\n'
+          '    invoke-virtual {v2}, Lcom/aor/droidedit/fs/implementation/FSFile;->getFileSystem()Lcom/aor/droidedit/fs/implementation/FileSystem;\n\n'
+          '    move-result-object v1\n\n    :m5b_save\n'
+          f'    new-instance v3, {G}\n\n    invoke-direct {{v3, p0, v0, v1, v2}}, {INIT}\n\n'
+          f'    invoke-virtual {{v3}}, {G}->execute()V\n\n    :m5b_ret\n    return-void\n.end method\n'
+          '\n.method public compatOpen()V\n    .locals 2\n\n'
+          '    new-instance v0, Lcom/aor/droidedit/DroidEditActivity$GenericOpenAction;\n\n    const/4 v1, 0x0\n\n'
+          f'    invoke-direct {{v0, p0, v1}}, Lcom/aor/droidedit/DroidEditActivity$GenericOpenAction;-><init>({ED}Lcom/aor/droidedit/document/Encoding;)V\n\n'
+          '    invoke-virtual {v0}, Lcom/aor/droidedit/DroidEditActivity$GenericOpenAction;->execute()V\n\n'
+          '    return-void\n.end method\n')
+    wr(f, t)
+    (S/'DroidEditActivity$9.smali').unlink()
+    print('  M5b klawiatura edytora → EditorKeys (rejestr skrótów)')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -577,6 +609,7 @@ def main(root, patch):
     m4d_themes(R)
     share_send(R)
     m5a_encoding(R)
+    m5b_keys(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     print('zastosowano')

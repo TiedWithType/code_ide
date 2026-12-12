@@ -30,6 +30,7 @@ import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.Switch
 import android.widget.TextView
+import com.aor.droidedit.EditorKeys
 import com.aor.droidedit.theme.Theme
 import com.aor.droidedit.theme.ThemeArrayAdapter
 import com.aor.droidedit.theme.ThemeSelector
@@ -409,50 +410,10 @@ class Preferences : Activity() {
         private val MODIFIERS = setOf(KeyEvent.KEYCODE_ALT_LEFT, KeyEvent.KEYCODE_ALT_RIGHT, KeyEvent.KEYCODE_SHIFT_LEFT,
             KeyEvent.KEYCODE_SHIFT_RIGHT, KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_CTRL_RIGHT)
 
-        private fun s(key: String, title: String, def: String) = ShortcutItem(key, title, def)
-
-        /** Kategorie i skróty w kolejności z 1.0.0 (klucz, napis, domyślny CSV ctrl,shift,alt,kod). */
+        /** Kategorie i skróty z rejestru [EditorKeys.ACTIONS] (klucz, napis, domyślny CSV ctrl,shift,alt,kod). */
         @JvmField
-        val SHORTCUT_GROUPS: List<Pair<String, List<ShortcutItem>>> = listOf(
-            "shortcut_title_general" to listOf(s("shortcut_exit", "action_bar_exit", "1,1,0,45")),
-            "shortcut_title_filemanagement" to listOf(
-                s("shortcut_new_file", "action_bar_new", "1,0,0,42"),
-                s("shortcut_save_file", "action_bar_save", "1,0,0,47"),
-                s("shortcut_open_file", "action_bar_open", "1,0,0,43"),
-                s("shortcut_close_file", "action_bar_close", "1,0,0,51"),
-                s("shortcut_new_file_enc", "action_bar_new_encoding", "1,1,0,42"),
-                s("shortcut_open_file_enc", "action_bar_open_encoding", "1,1,0,43"),
-                s("shortcut_save_file_as", "action_bar_save_as", "1,1,0,47")),
-            "shortcut_title_editor" to listOf(
-                s("shortcut_undo", "action_bar_undo", "1,0,0,54"),
-                s("shortcut_redo", "action_bar_redo", "1,0,0,53"),
-                s("shortcut_select_all", "action_bar_select_all", "1,0,0,29"),
-                s("shortcut_duplicate_line", "action_bar_duplicate_line", "1,0,0,32"),
-                s("shortcut_delete_line", "action_bar_delete_line", "1,1,0,32"),
-                s("shortcut_cut", "action_bar_cut", "1,0,0,52"),
-                s("shortcut_copy", "action_bar_copy", "1,0,0,31"),
-                s("shortcut_paste", "action_bar_paste", "1,0,0,50"),
-                s("shortcut_expand", "action_bar_expand", "1,0,0,62"),
-                s("shortcut_comment", "action_bar_toggle_comment", "1,0,0,76"),
-                s("shortcut_wrap_abbr", "action_bar_wrap", "1,0,0,39"),
-                s("shortcut_move_up", "action_bar_move_up", "1,0,0,19"),
-                s("shortcut_move_down", "action_bar_move_down", "1,0,0,20"),
-                s("shortcut_change_case", "action_bar_change_case", "1,0,0,49"),
-                s("shortcut_sort_lines", "action_bar_sort_lines", "1,0,0,44"),
-                s("shortcut_remove_duplicates", "action_bar_remove_duplicates", "1,0,0,37"),
-                s("shortcut_line_start", "action_bar_goto_line_start", "1,0,0,45"),
-                s("shortcut_line_end", "action_bar_goto_line_end", "1,0,0,33")),
-            "shortcut_title_menus" to listOf(
-                s("shortcut_document_list", "action_bar_toggle_document_list", "1,0,1,32"),
-                s("shortcut_find_menu", "action_bar_find_replace", "1,0,0,34"),
-                s("shortcut_goto_line", "action_bar_goto_line", "1,0,0,40"),
-                s("shortcut_find_again", "action_bar_find_again", "1,0,0,46")),
-            "shortcut_title_documents" to listOf(
-                s("shortcut_next_tab", "action_bar_next_tab", "1,0,0,61"),
-                s("shortcut_prev_tab", "action_bar_prev_tab", "1,1,0,61")),
-            "shortcut_title_external" to listOf(
-                s("shortcut_share_file", "external_send_file", "0,0,0,-1"),
-                s("shortcut_preview_browser", "external_preview_broser", "0,0,0,-1")),
-        )
+        val SHORTCUT_GROUPS: List<Pair<String, List<ShortcutItem>>> = EditorKeys.GROUPS.map { g ->
+            g to EditorKeys.ACTIONS.filter { it.group == g }.map { ShortcutItem(it.key, it.title, it.default) }
+        }
     }
 }

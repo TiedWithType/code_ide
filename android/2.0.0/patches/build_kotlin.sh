@@ -27,6 +27,7 @@ cat > "$W/rules.pro" <<'R'
 -dontwarn org.jetbrains.annotations.**
 -keepattributes SourceFile,LineNumberTable,InnerClasses,EnclosingMethod,Signature
 -keep class com.aor.droidedit.ShareActions { public static *; }
+-keep class com.aor.droidedit.EditorKeys { public <init>(...); }
 -keep class com.aor.droidedit.util.** { *; }
 -keep class com.aor.droidedit.fs.** { *; }
 -keep class com.aor.droidedit.document.** { *; }

@@ -651,9 +651,21 @@ fun fileShare() {
     eq("nieznany katalog", FileShare.resolve(roots, listOf("root", "etc")), null)
 }
 
+fun editorKeys() {
+    val acts = com.aor.droidedit.EditorKeys.ACTIONS
+    eq("EditorKeys: klucze unikalne", acts.map { it.key }.toSet().size, acts.size)
+    eq("EditorKeys: 32 skróty (1.0.0 bez *_enc)", acts.size, 32)
+    check("EditorKeys: bez skrótów kodowania", acts.none { it.key.endsWith("_enc") })
+    check("EditorKeys: każda akcja w kategorii", acts.all { it.group in com.aor.droidedit.EditorKeys.GROUPS })
+    val d = acts.associate { it.key to it.default }
+    eq("EditorKeys: domyślne jak 1.0.0", listOf(d["shortcut_save_file"], d["shortcut_prev_tab"], d["shortcut_document_list"], d["shortcut_exit"]),
+        listOf("1,0,0,47", "1,1,0,61", "1,0,1,32", "1,1,0,45"))
+    eq("Ustawienia: grupy z rejestru", com.aor.droidedit.preferences.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 32)
+}
+
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
