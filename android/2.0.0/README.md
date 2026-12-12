@@ -52,4 +52,4 @@ sh tools/size_report.sh OUT.apk BAZA_1.0.0.apk
   **serializacja zgodna** (58 sprawdzeń, z `Document`), Emmet 73 + podpowiedzi 15, host 320. APK 1208 KB.
 - APK SHA-256: `cbc1d713fca166ebdfb5f7cf3356ccffb66a7489639dd2b48efe38547758fcc6`, `.idsig`: `a26aa2fe22e32775fe72638ed94cc713e162b742940f58a7df472c45bb5ab06b`.
 - Punkty 14–18 potwierdzone (build `ec7aa2ef…29e3`); 19–22 (M2a) potwierdzone (build `46c07109…a20f`);
-  **23–26 (M2b, M3) niesprawdzone na telefonie** (build `cbc1d713…fcc6`).
+  23–26 (M2b, M3) potwierdzone (build `cbc1d713…fcc6`).
