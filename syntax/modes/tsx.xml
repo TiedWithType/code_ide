@@ -21,8 +21,8 @@
       <BEGIN>`</BEGIN>
       <END>`</END>
     </SPAN>
-    <IMPORT DELEGATE="common-ts-types::MAIN"/>
-    <IMPORT DELEGATE="common-ecmascript::MAIN"/>
+    <IMPORT DELEGATE="commontstypes::MAIN"/>
+    <IMPORT DELEGATE="commonecmascript::MAIN"/>
   </RULES>
   <RULES DEFAULT="MARKUP" IGNORE_CASE="FALSE" NO_WORD_SEP="-_:" SET="TAG">
     <SPAN TYPE="LITERAL1" ESCAPE="\" NO_LINE_BREAK="TRUE">
@@ -53,7 +53,7 @@
       <BEGIN>{</BEGIN>
       <END>}</END>
     </SPAN>
-    <IMPORT DELEGATE="common-entities::MAIN"/>
+    <IMPORT DELEGATE="commonentities::MAIN"/>
   </RULES>
   <RULES IGNORE_CASE="FALSE" NO_WORD_SEP="_$" SET="EXPRESSION">
     <SPAN TYPE="OPERATOR" DELEGATE="EXPRESSION">

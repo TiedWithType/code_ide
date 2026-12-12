@@ -27,6 +27,9 @@
   </PROPS>
   <RULES IGNORE_CASE="FALSE" NO_WORD_SEP="_:." HIGHLIGHT_DIGITS="TRUE"
          DIGIT_RE="[\p{Digit}]*(\.[\p{Digit}]*)?([eE][+-]?[\p{Digit}]*)?">
+    <!-- liczby: całe literały (1e-3, 3.14f, 0x7f_ffL, .5) – DIGIT_RE widzi tylko pojedyncze słowa -->
+    <SEQ_REGEXP TYPE="DIGIT" HASH_CHARS="0123456789" AT_WORD_START="TRUE">(?:0[xX][0-9a-fA-F]+(?:\.[0-9a-fA-F]*)?(?:[pP][+-]?\d+)?|0[bB][01]+|(?:\d+(?:\.\d+)?)(?:[eE][+-]?\d+)?)(?![\w$])</SEQ_REGEXP>
+
     <!-- Multiline comments -->
     <SPAN_REGEXP TYPE="COMMENT1" HASH_CHARS="--[">
       <BEGIN>--\[(=*)\[</BEGIN>

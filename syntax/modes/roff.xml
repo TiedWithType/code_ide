@@ -25,7 +25,7 @@
 <MODE>
     <PROPS>
         <PROPERTY NAME="noTabs" VALUE="true"/>
-        <PROPERTY NAME="lineComment" VALUE="\\#"/>
+        <PROPERTY NAME="lineComment" VALUE="\&quot;"/>
         <PROPERTY NAME="wordBreakChars" VALUE=",+-=&lt;&gt;/?^&amp;*"/>
     </PROPS>
     
@@ -46,7 +46,7 @@
             <BEGIN>(\d|\.)+[icpPszfmnvM]?</BEGIN>
             <END> </END>
         </SPAN_REGEXP>
-        <SPAN_REGEXP HASH_CHARS="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstwxyz" TYPE="KEYWORD2" NO_LINE_BREAK="TRUE">
+        <SPAN_REGEXP HASH_CHARS="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_" TYPE="KEYWORD2" NO_LINE_BREAK="TRUE">
             <BEGIN>\w+</BEGIN>
             <END> </END>
         </SPAN_REGEXP>

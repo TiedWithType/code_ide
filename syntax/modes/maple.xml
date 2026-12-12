@@ -4,7 +4,9 @@
 <!-- Based on commands for Maple 7 -->
 <MODE>
   <PROPS>
-    <PROPERTY NAME="lineComment" VALUE="//"/>
+    <PROPERTY NAME="lineComment" VALUE="#"/>
+    <PROPERTY NAME="commentStart" VALUE="(*"/>
+    <PROPERTY NAME="commentEnd" VALUE="*)"/>
   </PROPS>
   <RULES IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="TRUE">
     <!-- Standard literals -->
@@ -21,6 +23,10 @@
       <END>`</END>
     </SPAN>
     <EOL_SPAN TYPE="COMMENT1">#</EOL_SPAN>
+    <SPAN TYPE="COMMENT1">
+      <BEGIN>(*</BEGIN>
+      <END>*)</END>
+    </SPAN>
     <SEQ TYPE="OPERATOR">+</SEQ>
     <SEQ TYPE="OPERATOR">-</SEQ>
     <SEQ TYPE="OPERATOR">*</SEQ>

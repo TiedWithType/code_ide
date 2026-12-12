@@ -111,20 +111,62 @@ działa na każdym WebView z minSdk 31. SAF: `ACTION_OPEN_DOCUMENT_TREE` + trwa�
 ID zasobów przenumerowane – aplikacja nie zapisuje ID zasobów w preferencjach (sprawdzone: tylko `Bundle` stanu), skróty
 na ekranie głównym używają `ShortcutIconResource` (nazwa zasobu).
 
-## Testy urządzenia — niewykonane w tym środowisku
+## Testy urządzenia
 
-1. Instalacja nad 2026.12.12 (ten sam certyfikat); start, otwarcie i zapis pliku lokalnego, lista ostatnich.
-2. Otwórz/Zapisz: lista miejsc (pamięć współdzielona, pamięć aplikacji, foldery SAF, „Dodaj folder…”, ostatnie) z ikonami i etykietami.
-3. SAF (użytkownik potwierdził działanie z folderem domowym Termuksa; reszta do sprawdzenia): dodanie folderu (karta SD / dysk w chmurze), otwarcie, edycja, zapis z powrotem, nowy plik i folder, „..”; cofnięcie
+Punkty 1–11 potwierdzone przez użytkownika na urządzeniu. SAF: folder domowy Termuksa działa; dysku w chmurze
+nie było w systemowym selektorze (brak na urządzeniu aplikacji udostępniającej takie foldery), więc ten wariant nie
+został sprawdzony. Punkt 12 (zaległe pozycje z 2026-12-10 – 2026-12-12) nie był sprawdzany osobno. Zrzuty ekranów
+aplikacji – przy następnym wydaniu.
+
+1. ✅ Instalacja nad 2026.12.12 (ten sam certyfikat); start, otwarcie i zapis pliku lokalnego, lista ostatnich.
+2. ✅ Otwórz/Zapisz: lista miejsc (pamięć współdzielona, pamięć aplikacji, foldery SAF, „Dodaj folder…”, ostatnie) z ikonami i etykietami.
+3. ✅ SAF (dysk w chmurze niesprawdzony – brak dostawcy na urządzeniu): dodanie folderu (karta SD / dysk w chmurze), otwarcie, edycja, zapis z powrotem, nowy plik i folder, „..”; cofnięcie
    uprawnienia w systemie → komunikat i ponowny wybór; usunięcie folderu w „Pamięć i foldery” (potwierdzenie).
-4. Pamięć aplikacji: zapis i odczyt w `/data/data/com.code.ide`, brak wyjścia ponad katalog, udostępnianie pliku.
-5. „Pamięć i foldery”: stan „Dostęp do wszystkich plików” i przejście do ustawień systemu; powrót odświeża stan.
-6. Bloki kodu: dodanie (Java, Kotlin, smali, „Wszystkie języki”), rozwinięcie Ctrl+Space i z paska, pola i Tab, wcięcia
+4. ✅ Pamięć aplikacji: zapis i odczyt w `/data/data/com.code.ide`, brak wyjścia ponad katalog, udostępnianie pliku.
+5. ✅ „Pamięć i foldery”: stan „Dostęp do wszystkich plików” i przejście do ustawień systemu; powrót odświeża stan.
+6. ✅ Bloki kodu: dodanie (Java, Kotlin, smali, „Wszystkie języki”), rozwinięcie Ctrl+Space i z paska, pola i Tab, wcięcia
    (spacje/tabulatory), blok HTML w PHP, import/eksport v3, import pliku v2 z 2026.12.12.
-7. Pasek podpowiedzi: wygląd w jasnym/ciemnym motywie, 320–600 dp, z klawiaturą i bez; ikony ukryj/zamknij, TalkBack (opisy).
-8. Domykanie par: Java, Rust (`'a`), smali, Python (komentarz `#`), HTML.
-9. Pomoc: wszystkie strony, czcionki i ikony, linki wewnętrzne i zewnętrzne (przeglądarka), obrót ekranu, wstecz, link z ekranu snippetów (`#blocks`).
-10. Motywy: potwierdzenie usunięcia, import dużego pliku (> 64 KB → komunikat), eksport z obrotem ekranu w trakcie wyboru pliku.
-11. Menu edytora (pozycje zależne od dawnego warunku `app_name`) wygląda jak w 2026.12.12.
+7. ✅ Pasek podpowiedzi: wygląd w jasnym/ciemnym motywie, 320–600 dp, z klawiaturą i bez; ikony ukryj/zamknij, TalkBack (opisy).
+8. ✅ Domykanie par: Java, Rust (`'a`), smali, Python (komentarz `#`), HTML.
+9. ✅ Pomoc: wszystkie strony, czcionki i ikony, linki wewnętrzne i zewnętrzne (przeglądarka), obrót ekranu, wstecz, link z ekranu snippetów (`#blocks`).
+10. ✅ Motywy: potwierdzenie usunięcia, import dużego pliku (> 64 KB → komunikat), eksport z obrotem ekranu w trakcie wyboru pliku.
+11. ✅ Menu edytora (pozycje zależne od dawnego warunku `app_name`) wygląda jak w 2026.12.12.
 12. Punkty z sekcji 2026-12-10 – 2026-12-12, które nadal nie zostały sprawdzone.
 
+# Przegląd zgodności — 2026-12-14
+
+Bez nowych zależności i uprawnień. Styl okien nakładany po `AlertDialog.show()` przez publiczne API
+(`getButton`, `findViewById(android.R.id.message)`); systemowy tytuł szukany po identyfikatorze `android:id/alertTitle`
+(brak = tytuł bez zmian). Kolor treści `android.R.color.system_neutral2_200` (API 31, zgodne z minSdk 31).
+
+## Testy urządzenia
+
+Użytkownik potwierdził na urządzeniu wygląd nowych okien („okna wyglądają dobrze”). Szczegółowe punkty poniżej
+nie były zgłaszane osobno.
+
+1. Zamykanie pliku ze zmianami: tytuł z ikoną nad nim, nazwa pliku w treści, „Nie zapisuj” po lewej w kolorze błędu,
+   „Anuluj” i „Zapisz” po prawej w jednym wierszu; każdy przycisk robi to co wcześniej (odrzuć / nic / zapisz i zamknij).
+2. Wyjście z niezapisanymi plikami, nadpisanie istniejącego pliku, plik zmieniony przez inną aplikację (Wczytaj ponownie / Ignoruj).
+3. Okna bez ikony (wybór kodowania, zmiana składni, skojarzenie składni, błąd zapisu, łączenie): tytuł większy od treści, przyciski bez wersalików.
+4. Usuwanie motywu i folderu SAF: „Usuń” w kolorze błędu.
+5. Wybór systemu plików: ikona nad tytułem.
+6. Wąski ekran / duża czcionka systemowa: przyciski przechodzą do kolumny bez obcinania tekstu.
+
+### Kolorowanie składni — potwierdzone na urządzeniu
+
+Użytkownik potwierdził punkty 7–10 na telefonie; na hoście sprawdzone silnikiem jEdit 5.5 (`syntax/tests`).
+
+7. `.properties`: klucz, `=`, wartość, `\u0105`, `${x}`, kontynuacja `\` w kolejnym wierszu, komentarze `#` i `!`.
+8. `.smali` (np. plik z dekompilacji): instrukcje, `.method`/`.end method`, `:cond_0`, `v0`/`p1`, `Ljava/lang/String;`,
+   `->`, `<init>`; płynne przewijanie dużego pliku (~10 000 wierszy).
+9. Java/Kotlin/C: `1e-3`, `0xFFL`, `1_000` w jednym kolorze; skrypt `.sh`: `$x;` (średnik bez koloru), `$(date)`.
+10. XML/HTML: `&amp;`, `&#x105;`; PHP: `// komentarz ?>` – kod HTML po `?>` bez koloru komentarza.
+
+### Emmet i bloki kodu — potwierdzone na urządzeniu
+
+Użytkownik potwierdził punkty 11–12 na telefonie („działa wszystko jak trzeba”), w tym `grid:${cols}x${rows}`
+jako snippet Emmet i blok kodu.
+
+11. Snippet `nazwa:sub`: wpisanie `nazwa`, `nazwa:`, `nazwa:s` – na pasku cały czas `nazwa:sub` (na pierwszym miejscu).
+12. Snippet `link:${kind}` = `link[as=${kind}]` (HTML): `link:preload` + Ctrl+Spacja i z paska; `link:` z paska – pole
+    `kind` do wpisania (Tab); blok kodu `log:${msg}` w dowolnym języku tak samo; podgląd w edytorze snippetu.

@@ -15,7 +15,7 @@
 			<BEGIN>'</BEGIN>
 			<END>'</END>
 		</SPAN>
-		<SPAN DELEGATE="pl-sql::MAIN">
+		<SPAN DELEGATE="plsql9::MAIN">
 			<BEGIN>"</BEGIN>
 			<END>"</END>
 		</SPAN>

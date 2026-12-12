@@ -13,8 +13,8 @@
       <BEGIN>`</BEGIN>
       <END>`</END>
     </SPAN>
-    <IMPORT DELEGATE="common-ts-types::MAIN"/>
-    <IMPORT DELEGATE="common-ecmascript::MAIN"/>
+    <IMPORT DELEGATE="commontstypes::MAIN"/>
+    <IMPORT DELEGATE="commonecmascript::MAIN"/>
   </RULES>
   <RULES DEFAULT="LITERAL3" ESCAPE="\" SET="TEMPLATE_LITERAL">
     <SPAN TYPE="OPERATOR" DELEGATE="EXPRESSION">

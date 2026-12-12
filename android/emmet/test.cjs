@@ -52,4 +52,18 @@ test('snippet language fallback JSX',()=>{const r=run('card','tsx',{snippets:{ht
 test('tabstop UTF16 offsets',()=>{const r=run('hello','html',{snippets:{html:{hello:'p{😀 ${1:imię}}'}}});assert(r.ok);assert.equal(r.text.slice(r.fields[0].start,r.fields[0].end),'imię');});
 test('tabstop indentation offsets',()=>{const r=run('  ul>li>a','html');assert(r.ok);for(const f of r.fields){assert(f.start>=0&&f.end<=r.text.length);}assert.equal(r.fields.at(-1).index,0);});
 test('snippet cycle bounded by core',()=>output('loop','html','<loop></loop>',{snippets:{html:{loop:'loop'}}}));
+const suggest = context.CodeIDEEmmet.suggest;
+function sug(text,snippets,syntax='html'){return suggest({text,syntax,start:text.length,end:text.length,indent:'  ',lang:'pl',snippets:{[syntax]:snippets}});}
+const dyn={'link:${kind}':'link[as=${kind}]','nazwa:sub':'section.sub'};
+test('dynamic variable expand',()=>output('link:preload','html','<link rel="stylesheet" href="" as="preload">',{snippets:{html:dyn}}));
+test('dynamic variable nested',()=>{const r=run('div>link:font+link:style','html',{snippets:{html:dyn}});assert(r.ok);assert(r.text.includes('as="font"'));assert(r.text.includes('as="style"'));});
+test('dynamic variable repeated',()=>output('m:x','html','<meta name="x" content="x">',{snippets:{html:{'m:${v}':'meta[name=${v} content=${v}]'}}}));
+test('dynamic two variables',()=>output('g:3x4','html','<div class="g3">4</div>',{snippets:{html:{'g:${a}x${b}':'div.g${a}{${b}}'}}}));
+test('plain ${var} without declaration stays',()=>output('box','html','<div title="${x}"></div>'.replace('${x}','x'),{snippets:{html:{box:'div[title=${x}]'}}}));
+test('suggest after colon keeps snippet first',()=>{const r=sug('nazwa:',dyn);assert.equal(r[0].name,'nazwa:sub');assert.equal(r[0].value.text,'<section class="sub"></section>');});
+test('suggest partial name with colon',()=>{const r=sug('nazwa:s',dyn);assert.equal(r[0].name,'nazwa:sub');});
+test('suggest dynamic placeholder field',()=>{const r=sug('link:',dyn);const d=r.find(x=>x.name==='link:${kind}');assert(d,JSON.stringify(r.map(x=>x.name)));const t=d.value.text;assert(t.includes('as="kind"'));assert(d.value.fields.some(f=>t.slice(f.start,f.end)==='kind'));assert.equal(d.value.start,0);assert.equal(d.value.end,5);});
+test('suggest dynamic field selected first',()=>{const r=sug('k:',{'k:${v}':'span[data-k=${v}]{${1:txt}}'});const d=r.find(x=>x.name==='k:${v}');assert(d);assert.equal(d.value.text.slice(d.value.selectionStart,d.value.selectionEnd),'v');assert.equal(d.value.text,'<span data-k="v">txt</span>');});
+test('suggest dynamic concrete',()=>{const r=sug('link:font',dyn);assert.equal(r[0].name,'link:font');assert(r[0].value.text.includes('as="font"'));});
+test('suggest plain prefix still first',()=>{const r=sug('di',{});assert.equal(r[0].name,'di');});
 console.log(`${count} Emmet regression cases passed`);

@@ -6,6 +6,10 @@
 - `ZGODNOSC.md` — zgodność Androida, zależności, ograniczenia i plan testów urządzenia.
 - `reguły.md` — zasady pracy nad repozytorium.
 - `android/README.md` — sposób odtworzenia APK z bazowej dekompilacji i nakładki.
+- `CLAUDE.md` — skrót dla asystenta: polecenia budowania i testów, zasady oszczędnej pracy.
+- `tools/setup_toolchain.sh` — pobiera narzędzia (apktool, build-tools 35, android-34, R8, kotlinc, jEdit 5.5) i tworzy `env.sh`.
+- `syntax/modes/` — tryby kolorowania (źródło dla `assets/syntax/modes`); `syntax/tests/` — regresja;
+  `syntax/tools/` — `Dump`, `CommentProbe`, `NumProbe` (sondy silnika jEdit), `audit.py` (audyt statyczny trybów).
 
 ## Android
 
@@ -29,7 +33,7 @@
 
 ## Asystent pisania
 
-Aktualne źródła (od 2026.12.13): `android/2026-12-13/patches/kotlin/com/code/ide/compat/` – starsze katalogi
+Aktualne źródła (od 2026.12.14): `android/2026-12-14/patches/kotlin/com/code/ide/compat/` – starsze katalogi
 (`android/improvements`, `android/emmet/src`, `android/editor-2026-11/src`) to historia wcześniejszych wydań.
 
 - `CodeBlocks` — bloki kodu: wyszukanie skrótu, języki (`*`, grupy html/xml/jsx), render pól `${N:…}` i wcięć.
@@ -40,7 +44,7 @@ Aktualne źródła (od 2026.12.13): `android/2026-12-13/patches/kotlin/com/code/
 
 ## Testy
 
-- `android/emmet/test.cjs` — 43 przypadki Emmet.
+- `android/emmet/test.cjs` — 54 przypadki Emmet (w tym zmienne dynamiczne i podpowiedzi po `:`).
 - `android/improvements/suggestions.test.cjs` — 15 przypadków podpowiedzi.
 - `android/improvements/PairRulesTest.java` — 25 przypadków par znaków.
 - `android/improvements/FieldRangesTest.java` — 14 przypadków pól/tabstopów.
@@ -99,3 +103,13 @@ Aktualne źródła (od 2026.12.13): `android/2026-12-13/patches/kotlin/com/code/
 - `patches/deps.txt`, `patches/build_kotlin.sh` — biblioteki AndroidX (SHA-256) i budowa `classes3.dex`.
 - `test/HostTests.kt`, `test/run_host_tests.sh` — testy hosta JVM (77 sprawdzeń).
 - `PRZEGLAD_KODU.md` — wyniki przeglądu kodu.
+
+## Wydanie 2026.12.14 (`android/2026-12-14/`)
+
+- `build_20261214.sh` — budowanie z APK 2026.12.13 (apply → Kotlin → podpis).
+- `patches/apply_20261214.py` — okna dialogowe: 3 łatki smali (treść okna zamykania z nazwą pliku, tytuły destrukcyjne okien wyjścia i nadpisania), układy tytułów z ikoną nad tytułem, napisy EN/PL, U+200B.
+- `patches/kotlin/com/code/ide/compat/AppUi.kt` — wspólny wygląd okien (`show`/`style`, `destructive`, `destructiveTitle`).
+- `patches/kotlin/com/code/ide/compat/DialogTitles.kt` — `CloseFileDialogUi` (tytuł, treść z nazwą pliku).
+- `patches/kotlin/com/code/ide/compat/CodeBlocks.kt` — bloki kodu: `suggest` (podpowiedzi także po `:`), zmienne dynamiczne `pattern`/`match`/`bind`.
+- `patches/assets/emmet/emmet.js` — pakiet Emmet z `android/emmet/adapter.js` (`resolveSnippets`, `pattern`, kolejność podpowiedzi).
+- Pozostałe źródła Kotlin, stuby, `build_kotlin.sh`, `deps.txt`, `verify_links.py`, testy – przeniesione z 2026.12.13.

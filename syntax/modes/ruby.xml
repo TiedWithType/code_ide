@@ -29,6 +29,9 @@
 	</PROPS>
 	<RULES IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="TRUE"
 	       DIGIT_RE="(0b[01]([01_]*[01])?)|(0x[\p{XDigit}]([\p{XDigit}_]*[\p{XDigit}])?)|(0([0-7_]*[0-7])?)|(0d[0-9]([0-9_]*[0-9])?)|([1-9]([0-9_]*[0-9])?)|([0-9]([0-9_]*[0-9])?[Ee]([0-9]([0-9_]*[0-9])?)?)">
+    <!-- liczby: całe literały (1e-3, 3.14f, 0x7f_ffL, .5) – DIGIT_RE widzi tylko pojedyncze słowa -->
+    <SEQ_REGEXP TYPE="DIGIT" HASH_CHARS="0123456789" AT_WORD_START="TRUE">(?:0[xX][0-9a-fA-F](?:[0-9a-fA-F_]*[0-9a-fA-F])?(?:\.[0-9a-fA-F]*)?(?:[pP][+-]?\d+)?|0[bB][01](?:[01_]*[01])?|(?:\d(?:[\d_]*\d)?(?:\.\d(?:[\d_]*\d)?)?)(?:[eE][+-]?\d+)?)(?:ri|r|i)?(?![\w$])</SEQ_REGEXP>
+
 		<!--       ^ Binary literal    | ^ Hex literal                               | ^ Octal literal  | ^ "0d" Style Dec lit   | ^ Normal Dec literal | ^ Float literal w/out dec point, with exp. -->
 
 		<!-- Ruby comment (Inline Documentation ) -->

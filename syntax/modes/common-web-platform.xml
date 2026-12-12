@@ -12,7 +12,21 @@
       <KEYWORD3>screen</KEYWORD3>
       <KEYWORD3>performance</KEYWORD3>
       <KEYWORD3>crypto</KEYWORD3>
+      <!-- Custom Elements / Web Components -->
       <KEYWORD3>customElements</KEYWORD3>
+      <KEYWORD3>CustomElementRegistry</KEYWORD3>
+      <KEYWORD3>HTMLElement</KEYWORD3>
+      <KEYWORD3>HTMLUnknownElement</KEYWORD3>
+      <KEYWORD3>ElementInternals</KEYWORD3>
+      <KEYWORD3>CustomStateSet</KEYWORD3>
+      <KEYWORD3>Document</KEYWORD3>
+      <KEYWORD3>DocumentFragment</KEYWORD3>
+      <KEYWORD3>HTMLTemplateElement</KEYWORD3>
+      <KEYWORD3>HTMLSlotElement</KEYWORD3>
+      <KEYWORD3>ShadowRoot</KEYWORD3>
+      <KEYWORD3>CSSStyleSheet</KEYWORD3>
+      <KEYWORD3>DOMTokenList</KEYWORD3>
+      <KEYWORD3>DOMStringMap</KEYWORD3>
       <KEYWORD3>localStorage</KEYWORD3>
       <KEYWORD3>sessionStorage</KEYWORD3>
       <KEYWORD3>indexedDB</KEYWORD3>
@@ -48,13 +62,8 @@
       <KEYWORD3>MouseEvent</KEYWORD3>
       <KEYWORD3>KeyboardEvent</KEYWORD3>
       <KEYWORD3>PointerEvent</KEYWORD3>
-      <KEYWORD3>HTMLElement</KEYWORD3>
       <KEYWORD3>Element</KEYWORD3>
       <KEYWORD3>Node</KEYWORD3>
-      <KEYWORD3>Document</KEYWORD3>
-      <KEYWORD3>DocumentFragment</KEYWORD3>
-      <KEYWORD3>ShadowRoot</KEYWORD3>
-      <KEYWORD3>HTMLTemplateElement</KEYWORD3>
       <KEYWORD3>MutationObserver</KEYWORD3>
       <KEYWORD3>ResizeObserver</KEYWORD3>
       <KEYWORD3>IntersectionObserver</KEYWORD3>
@@ -74,6 +83,35 @@
       <KEYWORD3>CompressionStream</KEYWORD3>
       <KEYWORD3>DecompressionStream</KEYWORD3>
       <KEYWORD3>WebAssembly</KEYWORD3>
+      <!-- Custom Elements registry and lifecycle -->
+      <FUNCTION>define</FUNCTION>
+      <FUNCTION>get</FUNCTION>
+      <FUNCTION>getName</FUNCTION>
+      <FUNCTION>whenDefined</FUNCTION>
+      <FUNCTION>upgrade</FUNCTION>
+      <FUNCTION>connectedCallback</FUNCTION>
+      <FUNCTION>disconnectedCallback</FUNCTION>
+      <FUNCTION>adoptedCallback</FUNCTION>
+      <FUNCTION>attributeChangedCallback</FUNCTION>
+      <FUNCTION>observedAttributes</FUNCTION>
+      <FUNCTION>formAssociatedCallback</FUNCTION>
+      <FUNCTION>formDisabledCallback</FUNCTION>
+      <FUNCTION>formResetCallback</FUNCTION>
+      <FUNCTION>formStateRestoreCallback</FUNCTION>
+      <FUNCTION>attachInternals</FUNCTION>
+      <!-- Shadow DOM and slots -->
+      <FUNCTION>attachShadow</FUNCTION>
+      <FUNCTION>getRootNode</FUNCTION>
+      <FUNCTION>assignedNodes</FUNCTION>
+      <FUNCTION>assignedElements</FUNCTION>
+      <FUNCTION>slot</FUNCTION>
+      <FUNCTION>assignedSlot</FUNCTION>
+      <FUNCTION>adoptedStyleSheets</FUNCTION>
+      <FUNCTION>replaceSync</FUNCTION>
+      <FUNCTION>replace</FUNCTION>
+      <FUNCTION>createElement</FUNCTION>
+      <FUNCTION>createElementNS</FUNCTION>
+      <FUNCTION>createDocumentFragment</FUNCTION>
       <FUNCTION>fetch</FUNCTION>
       <FUNCTION>setTimeout</FUNCTION>
       <FUNCTION>clearTimeout</FUNCTION>

@@ -129,7 +129,7 @@
 		</SPAN_REGEXP>
 		
 		<!-- the actual SQL, delegate -->
-		<SPAN TYPE="MARKUP" DELEGATE="transact-sql::MAIN">
+		<SPAN TYPE="MARKUP" DELEGATE="transactsql::MAIN">
 			<BEGIN>&gt;</BEGIN>
 			<END>&lt;</END>
 		</SPAN>

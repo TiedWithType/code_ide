@@ -250,8 +250,36 @@ Baza: `Code-IDE-2026.12.12.apk` (SHA-256 `3776de18…4892`). Źródła: `android
 
 ## Niewykonane
 
-- [ ] Test na urządzeniu (`ZGODNOSC.md`, 2026-12-13) – częściowo: użytkownik potwierdził pracę na folderze Termuksa przez SAF.
+- [x] Test na urządzeniu (`ZGODNOSC.md`, 2026-12-13, pkt 1–11) – potwierdzony przez użytkownika; SAF z dyskiem w chmurze niesprawdzony (brak takiego dostawcy na urządzeniu).
 - [x] README ze zrzutami nowych stron pomocy; treść Release w `android/2026-12-13/RELEASE_NOTES.md`.
-- [ ] Tag i Release `2026.12.13` – właściciel prosił, ale sesja nie ma uprawnień (API: 403 dla Release, push tagu odrzucony). Do wykonania przez właściciela: tag `2026.12.13` na commicie wydania, plik `Code.IDE.apk` (SHA-256 `458e05bb…181f5`).
-- [ ] Zrzuty nowych ekranów aplikacji (pasek podpowiedzi, „Pamięć i foldery”, edytor bloku) – wymagają urządzenia; w tym środowisku brak emulatora (brak KVM).
+- [x] Tag i Release `2026.12.13` – utworzone przez właściciela: tag na `f003562`, plik `Code.IDE.apk` (SHA-256 `458e05bb…181f5`, sprawdzony po pobraniu: podpis, certyfikat, zipalign, versionCode), opis zgodny z `RELEASE_NOTES.md`.
+- [ ] Zrzuty nowych ekranów aplikacji (pasek podpowiedzi, „Pamięć i foldery”, edytor bloku) – użytkownik dostarczy przy następnym wydaniu (w tym środowisku brak emulatora).
 
+# Aktualizacja 2026-12-14 — Expressive You 2026.12.14 (versionCode 20261214)
+
+Baza: opublikowany `Code.IDE.apk` 2026.12.13. Szczegóły: `android/2026-12-14/README.md`.
+
+- Okna dialogowe w stylu Material 3 – wspólny wygląd w `AppUi.show`: tytuł 22 sp, treść 15 sp w kolorze drugorzędnym,
+  przyciski bez wersalików w kolorze akcentu, przycisk destrukcyjny w kolorze błędu.
+- Tytuł ostrzeżenia: ikona 24 dp nad wyśrodkowanym tytułem.
+- Zamykanie pliku: „Zapisać zmiany?”, nazwa pliku w treści, „Nie zapisuj” / „Anuluj” / „Zapisz” w jednym wierszu
+  (wcześniej PL „Wymuś zamknięcie pliku”).
+- Poprawione teksty okien EN/PL; usunięte znaki U+200B z 5 napisów PL.
+- Kolorowanie składni (źródło: `syntax/modes`, kopiowane do APK): przepisane `props.xml` i `smali.xml`, całe literały
+  liczbowe w 12 trybach, zmienne powłoki i `$(…)`, encje XML, poprawione komentarze (CIL, Maple, MySQL, roff, YAB,
+  JAMon, FHTML, PHP przed `?>`), `%s` w napisach Pythona, katalog posortowany. Regresja: 52 przypadki / 338 asercji.
+- Emmet i bloki kodu: skróty z `:` nie gubią podpowiedzi; zmienne dynamiczne w skrótach (`link:${kind}` → `link[as=${kind}]`,
+  `log:${msg}`), podpowiedź wstawia zmienne jako pola. Testy: hosta 90, Emmet 54.
+
+## Weryfikacja
+
+- Podpis v3, certyfikat `1cb5322e…ef57`, `zipalign -P 16`, versionCode 20261214, `verify_links.py` 598 klas / 0 problemów,
+  D8 na 3 plikach dex, testy hosta 90 OK, Emmet 54 + 15.
+- Artefakt: `Code-IDE-2026.12.14.apk` SHA-256 `f910c3173480a235f1cc4c966f9038d191a5422d4b159d80aaad16c0104c94e0` + `.idsig`.
+
+## Niewykonane
+
+- [x] Test na urządzeniu (`ZGODNOSC.md`, 2026-12-14) – użytkownik potwierdził wygląd okien; punkty szczegółowe nie były zgłaszane osobno.
+- [x] Emmet na urządzeniu (`ZGODNOSC.md`, 2026-12-14, punkty 11–12) – potwierdzone przez użytkownika.
+- [x] Kolorowanie składni na urządzeniu (`ZGODNOSC.md`, 2026-12-14, punkty 7–10) – potwierdzone przez użytkownika.
+- [ ] Tag i Release `2026.12.14` – do wykonania przez właściciela (sesja nie ma uprawnień); treść w `android/2026-12-14/RELEASE_NOTES.md`.

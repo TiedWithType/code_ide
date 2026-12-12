@@ -13,7 +13,35 @@ Zmiany Androida i instrukcja budowania: [android/README.md](android/README.md).
 - hardware accelerated
 - in-app update check via Help
 
-## Latest update — Expressive You 2026.12.13
+## Latest update — Expressive You 2026.12.14
+
+Version: `Expressive You - 2026.12.14`  
+Version code: `20261214`  
+Android: minSdk 31 / targetSdk 34  
+Build sources: [android/2026-12-14](android/2026-12-14/README.md)
+
+### Dialogs
+- One Material 3 look for every dialog: larger title, smaller secondary body text, text buttons in the accent color without capitals.
+- Irreversible actions (*Don't save*, *Exit* without saving, *Replace*, *Delete*) use the error color.
+- Warning dialogs show the icon centered above the title.
+- Closing an unsaved file asks **Save changes?**, names the file and offers *Don't save* · *Cancel* · *Save* in one row.
+- Clearer English and Polish dialog texts; invisible zero-width characters removed from Polish strings.
+
+### Syntax highlighting
+- `.properties` rewritten: keys, separators, values, `\uXXXX` escapes, `${…}`/`{0}` placeholders, line continuations, colors, numbers, booleans.
+- Smali rewritten: opcodes, directives, labels, registers, type descriptors, `->` and method names.
+- Whole number literals (`1e-3`, `0xFFUL`, `1_000`) in Java, C/C++, Objective-C, C#, Dart, Scala, Groovy, Ruby, Lua, Perl.
+- Shell variables and `$(…)`, XML entities, comments in several modes (MySQL, PHP before `?>`, CIL, Maple, roff and more).
+
+### Emmet snippets and code blocks
+- Shortcuts with a colon (`name:sub`) stay in the suggestion bar after typing `:`; the matching snippet is listed before the raw abbreviation.
+- Dynamic variables in shortcuts: an Emmet snippet `link:${kind}` = `link[as=${kind}]` turns `link:preload` into `<link … as="preload">`; a code block `log:${msg}` = `console.log("${msg}");` turns `log:start` into `console.log("start");`. Several variables per shortcut are allowed; the suggestion bar offers `link:${kind}` and inserts the variables as editable fields.
+
+### Verification and limits
+- Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 598 classes / 0 problems, all dex re-processed by D8, 90 Kotlin host checks and 54 Emmet cases pass, syntax regression 52 cases / 338 assertions pass. APK SHA-256: `f910c3173480a235f1cc4c966f9038d191a5422d4b159d80aaad16c0104c94e0`.
+- Dialog appearance confirmed by the user on a phone; Emmet and syntax highlighting changes confirmed on a phone.
+
+## Previous update — Expressive You 2026.12.13
 
 Version: `Expressive You - 2026.12.13`  
 Version code: `20261213`  
@@ -46,14 +74,14 @@ Build sources: [android/2026-12-13](android/2026-12-13/README.md) · Code review
 
 ### Verification and limits
 - Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 591 classes / 0 problems, all dex re-processed by D8, 77 Kotlin host checks and 43 Emmet cases pass. APK SHA-256: `458e05bb3629acd7f237d50feeb71d538cbbe28643b3665ea32a5701f89181f5`.
-- Device: SAF folder access confirmed by the user (Termux home directory). The full device checklist in `ZGODNOSC.md` is not completed yet.
+- Device: the 2026.12.13 checklist in `ZGODNOSC.md` was confirmed by the user on a phone (including Termux folders via SAF); cloud-drive folders were not tested because no cloud provider was available in the system picker.
 
 ### Screenshots
 New help pages from the APK (`assets/help`, rendered at phone size). Screenshots of the new in-app screens (suggestion bar, Storage & folders, code block editor) still need to be taken on a device.
 
 <img src="Screenshots/2026.12.13-help-code-blocks.jpg" alt="Help: code blocks" width="270" /> <img src="Screenshots/2026.12.13-help-suggestion-bar.jpg" alt="Help: suggestion bar" width="270" /> <img src="Screenshots/2026.12.13-help-storage-saf.jpg" alt="Help: storage and folders (SAF)" width="270" />
 
-## Previous update — Expressive You 2026.12.12
+## Older update — Expressive You 2026.12.12
 
 Version: `Expressive You - 2026.12.12`  
 Version code: `20261212`  
