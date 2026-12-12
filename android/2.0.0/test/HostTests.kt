@@ -120,6 +120,14 @@ fun codeBlocks() {
     val blocks = mapOf("log:\${msg}" to SnippetData.Entry("console.log(\"\${msg}\");", "", SnippetData.KIND_TEXT))
     val m = CodeBlocks.match("  log:ok", 8, 8, blocks.keys)!!
     eq("render po bind", CodeBlocks.render(CodeBlocks.bind(blocks[m.key]!!.body, listOf("msg"), m.values), "", "\t").text, "console.log(\"ok\");")
+    // zmienne w nawiasach ostrych
+    val ak = setOf("log<msg>", "list:<T>")
+    eq("ostre: wartość", CodeBlocks.match("  logstart", 10, 10, ak)?.let { it.key + it.values }, "log<msg>[start]")
+    eq("ostre: bind", CodeBlocks.bind("List<<T>> x = <T>;", listOf("T"), listOf("Int")), "List<Int> x = Int;")
+    eq("ostre: bind pola", CodeBlocks.bind("f(<msg>, \${1:x})", listOf("msg"), null), "f(\${1:msg}, \${2:x})")
+    eq("ostre: niezadeklarowane zostaje", CodeBlocks.bind("<div><msg>", listOf("msg"), listOf("a")), "<div>a")
+    eq("etykieta", CodeBlocks.label("load:\${as}") + " " + CodeBlocks.label("g<a>x<b>"), "load:<as> g<a>x<b>")
+    eq("ostre: podpowiedź pola", CodeBlocks.suggest("list:", 5, ak)?.second?.map { it.key + "=" + it.values }, listOf("list:<T>=null"))
 }
 
 fun pairRules() {

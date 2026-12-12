@@ -42,7 +42,7 @@ K/compat/EditorAssist.kt|domykanie par, Backspace pary, pasek podpowiedzi, Input
 K/compat/PairRules.kt|profile języków par/komentarzy (C, HASH, NONE), domykanie HTML/XML
 K/compat/EmmetBridge.kt|Emmet w WebView: expand, wrap (okno zostaje przy błędzie), before (stan HTML przed oknem 64 Ki)
 K/compat/EmmetFields.kt, FieldRanges.kt|pola Tab/Shift+Tab, lustra
-K/compat/CodeBlocks.kt|bloki kodu: skrót, języki, pola ${N:…}, wcięcia, zmienne dynamiczne
+K/compat/CodeBlocks.kt|bloki kodu: skrót, języki, pola ${N:…}, wcięcia, zmienne dynamiczne <nazwa> (starsze ${nazwa})
 K/compat/SnippetData.kt, EmmetSnippets.kt|dane snippetów (JSON v3, prefs emmet)
 K/compat/EmmetSnippetsActivity.kt, EmmetSnippetEditActivity.kt|ekrany snippetów i formularz
 K/compat/LineActions.kt|przenieś linie Ctrl+↑/↓, wielkość liter Ctrl+U, sortuj Ctrl+P, usuń powtórzone Ctrl+I; writable = tylko do odczytu

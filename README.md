@@ -36,13 +36,13 @@ Also in the line since 2026.12.13: custom Emmet snippets and code blocks with `$
 | Language | Shortcut | Kind | Expands to |
 |---|---|---|---|
 | html | `css` | Emmet | `<link rel="stylesheet" href="…">` |
-| html | `load:${as}` | Emmet | `<link rel="preload" as="…" href="…">`; `load:script` → `as="script"` |
+| html | `load:<as>` | Emmet | `<link rel="preload" as="…" href="…">`; `load:script` → `as="script"` |
 | html | `module` | Emmet | `<script type="module" src="…"></script>` |
-| css | `d${x}` | text | `display: …`; `dflex` → `display: flex` |
-| typescript | `@${decorator}-${name}` | code block | a header comment, then `@decorator() class name { }` (`@component-card` → `@component() class card`) |
-| typescript | `class:${name}:${T}` | code block | `export class name extends <T> { }` |
+| css | `d<x>` | text | `display: …`; `dflex` → `display: flex` |
+| typescript | `@<decorator>-<name>` | code block | a header comment, then `@decorator() class name { }` (`@component-card` → `@component() class card`) |
+| typescript | `class:<name>:<T>` | code block | `export class name extends <T> { }` |
 
-`${x}`/`${name}` in a shortcut are variables: whatever you type there is inserted into the body. `${0}` is the final caret position; `${1:text}` is a Tab-able field.
+`<x>`/`<name>` in a shortcut are variables: whatever you type there is inserted into the body (the older `${name}` form still works; a literal `<T>` around a variable is written `<<T>>`). `${0}` is the final caret position; `${1:text}` is a Tab-able field.
 
 ### Build
 Sources of one release: `android/<version>/` (`build.sh`, `patches/apply.py`, Kotlin in `patches/kotlin`, host tests in `test/`). It is built from the **published APK of the previous release**; `tools/check_apk.sh` verifies the result. Syntax modes: `syntax/`, Emmet: `android/emmet/`. See [CLAUDE.md](CLAUDE.md), [VERSIONING.md](VERSIONING.md), [RULES.md](RULES.md).
@@ -71,13 +71,13 @@ Od 2026.12.13 w linii także: własne snippety Emmet i bloki kodu z polami `${1:
 | Język | Skrót | Rodzaj | Rozwija się do |
 |---|---|---|---|
 | html | `css` | Emmet | `<link rel="stylesheet" href="…">` |
-| html | `load:${as}` | Emmet | `<link rel="preload" as="…" href="…">`; `load:script` → `as="script"` |
+| html | `load:<as>` | Emmet | `<link rel="preload" as="…" href="…">`; `load:script` → `as="script"` |
 | html | `module` | Emmet | `<script type="module" src="…"></script>` |
-| css | `d${x}` | tekst | `display: …`; `dflex` → `display: flex` |
-| typescript | `@${decorator}-${name}` | blok kodu | komentarz nagłówkowy, potem `@decorator() class name { }` (`@component-card` → `@component() class card`) |
-| typescript | `class:${name}:${T}` | blok kodu | `export class name extends <T> { }` |
+| css | `d<x>` | tekst | `display: …`; `dflex` → `display: flex` |
+| typescript | `@<decorator>-<name>` | blok kodu | komentarz nagłówkowy, potem `@decorator() class name { }` (`@component-card` → `@component() class card`) |
+| typescript | `class:<name>:<T>` | blok kodu | `export class name extends <T> { }` |
 
-`${x}`/`${name}` w skrócie to zmienne: wpisany tekst trafia do treści. `${0}` to końcowa pozycja kursora, `${1:tekst}` — pole przełączane Tabem.
+`<x>`/`<name>` w skrócie to zmienne: wpisany tekst trafia do treści (starsza forma `${name}` nadal działa; dosłowne `<T>` wokół zmiennej zapisuje się `<<T>>`). `${0}` to końcowa pozycja kursora, `${1:tekst}` — pole przełączane Tabem.
 
 ### Budowanie
 Źródła jednego wydania: `android/<wersja>/` (`build.sh`, `patches/apply.py`, Kotlin w `patches/kotlin`, testy hosta w `test/`). Buduje się z **opublikowanego APK poprzedniego wydania**; wynik sprawdza `tools/check_apk.sh`. Tryby składni: `syntax/`, Emmet: `android/emmet/`. Zob. [CLAUDE.md](CLAUDE.md), [VERSIONING.md](VERSIONING.md), [RULES.md](RULES.md).

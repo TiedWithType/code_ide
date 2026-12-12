@@ -228,7 +228,7 @@ class EmmetSnippetEditActivity : Activity() {
             else -> "field_help_style"
         })
         val raw = bodyEdit.text.toString()
-        // zmienne dynamiczne ze skrótu (`link:${kind}`) są podstawiane przed Emmetem – nie są polami
+        // zmienne dynamiczne ze skrótu (`link:<kind>`, starsze `link:${kind}`) są podstawiane przed Emmetem – nie są polami
         val vars = CodeBlocks.pattern(keyEdit.text.toString())
         val body = vars?.let { CodeBlocks.bind(raw, it.names, if (text) null else it.names) } ?: raw
         warnText.visibility = if (!text && SnippetData.hasFieldOutsideBraces(mode, body)) View.VISIBLE else View.GONE

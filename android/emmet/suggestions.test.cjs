@@ -19,5 +19,5 @@ test('unique choices',()=>{let r=suggest('d','html',{html:{div:'div.special'}});
 test('no bare unknown tag',()=>{assert(suggest('l').every(x=>x.name!=='l'));assert(suggest('qx').every(x=>x.name!=='qx'))});
 test('element prefix kept',()=>assert(suggest('li')[0].name==='li'));
 test('operators kept',()=>assert(suggest('ab.c').some(x=>x.name==='ab.c'&&x.value.text.includes('class="c"'))));
-test('pattern label',()=>assert(suggest('l','html',{html:{'load:${as}':'link[rel=preload as=${as}]'}}).some(x=>x.name==='load:\u2039as\u203a')));
+test('pattern label',()=>assert(suggest('l','html',{html:{'load:${as}':'link[rel=preload as=${as}]'}}).some(x=>x.name==='load:<as>')));
 console.log(count+' suggestion cases passed');

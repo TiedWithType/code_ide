@@ -10,30 +10,33 @@ function syntaxName(value) {
     if (['html', 'php', 'shtml', 'rhtml', 'jsp', 'gsp', 'asp', 'vue', 'text', 'txt', ''].includes(name)) return 'html';
     throw new Error('syntax');
 }
-// Dynamic variables in custom snippet names: "link:${kind}" -> "link[as=${kind}]".
+// Dynamic variables in custom snippet names: "link:<kind>" -> "link[as=<kind>]" (older form: ${kind}).
 // Typing "link:preload" substitutes kind=preload; a suggestion for "link:" inserts a field instead.
-const VAR_RE = /\$\{([A-Za-z_][\w-]*)\}/g;
+const VAR_RE = /\$\{([A-Za-z_][\w-]*)\}|<([A-Za-z_][\w-]*)>/g;
+const varName = m => m[1] || m[2];
 const VALUE_RE = '[\\w:-]+?';
 function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 export function pattern(key) {
-    if (!/\$\{[A-Za-z_][\w-]*\}/.test(key)) return null;
+    if (!/\$\{[A-Za-z_][\w-]*\}|<[A-Za-z_][\w-]*>/.test(key)) return null;
     const names = [];
     let source = '', last = 0, m;
     VAR_RE.lastIndex = 0;
     while ((m = VAR_RE.exec(key))) {
         source += escapeRe(key.slice(last, m.index));
-        const at = names.indexOf(m[1]);
+        const at = names.indexOf(varName(m));
         if (at >= 0) source += '\\' + (at + 1);
-        else { names.push(m[1]); source += '(' + VALUE_RE + ')'; }
+        else { names.push(varName(m)); source += '(' + VALUE_RE + ')'; }
         last = VAR_RE.lastIndex;
     }
     source += escapeRe(key.slice(last));
-    const head = key.slice(0, key.indexOf('${'));
+    VAR_RE.lastIndex = 0;
+    const head = key.slice(0, VAR_RE.exec(key).index);
+    VAR_RE.lastIndex = 0;
     return {key, names, head, re: new RegExp('^' + source + '$')};
 }
 // Replace declared variables in a snippet value (other ${...} stay for Emmet).
 function bind(value, names, values) {
-    return value.replace(VAR_RE, (all, name) => { const i = names.indexOf(name); return i < 0 ? all : values[i]; });
+    return value.replace(VAR_RE, (all, a, b) => { const i = names.indexOf(a || b); return i < 0 ? all : values[i]; });
 }
 // Same, but every variable becomes an editable field placed before the snippet's own fields.
 function bindFields(value, names) {
@@ -286,7 +289,7 @@ export function suggest(req) {
             if(p.re.test(prefix)){ known=true; continue; }
             if(p.head.startsWith(prefix) || prefix.startsWith(p.head)){
                 // inserted text: name with the variable names, expanded with fields in place of variables
-                const shown=key.replace(VAR_RE,(a,n)=>n);
+                const shown=key.replace(VAR_RE,(all,a,b)=>a||b);
                 if(!(shown in map)){ names.push(key); fieldNames.set(key,shown); }
             }
         }
@@ -297,7 +300,7 @@ export function suggest(req) {
         const rest=common.filter(n=>n.startsWith(prefix)&&n!==prefix);
         // The raw prefix is offered only when it means something: a custom snippet, a known abbreviation,
         // an HTML element or an abbreviation with operators. Otherwise "l" would be shown as <l></l>.
-        const raw=known||css||common.includes(prefix)||HTML_TAGS.has(prefix.toLowerCase())||/[.#>+*^\[\]{}()$@!:|]/.test(prefix);
+        const raw=known||css||common.includes(prefix)||HTML_TAGS.has(prefix.toLowerCase())||/[.#>+*^\[\]{}()$@]/.test(prefix);
         const head=raw?[prefix]:[];
         const candidates=known||!names.length?[...head,...names,...rest]:[...names,...head,...rest];
         const result=[], seen=new Set();
@@ -313,8 +316,8 @@ export function suggest(req) {
                 snippets={...custom,[custom[syntax]?syntax:(css?'css':'html')]:own};
             }
             const value=expand({...req,text,snippets,start,end:start+insert.length});
-            // shown name: variables as ‹name› instead of raw ${name}
-            const label=fieldNames.has(name)?name.replace(VAR_RE,(a,n)=>'\u2039'+n+'\u203a'):name;
+            // shown name: variables as <name> (also for the older ${name} form)
+            const label=fieldNames.has(name)?name.replace(VAR_RE,(all,a,b)=>'<'+(a||b)+'>'):name;
             if(value.ok && value.text.length<=8192){value.start=start;value.end=req.start;result.push({name:label,value});}
             if(result.length===4)break;
         }

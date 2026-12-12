@@ -22,6 +22,7 @@ import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputConnectionWrapper
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -107,7 +108,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
             val entry = blocks[c.key] ?: return@forEach
             val p = CodeBlocks.pattern(c.key)
             val body = if (p == null) entry.body else CodeBlocks.bind(entry.body, p.names, c.values)
-            val name = if (p != null && c.values != null) text.subSequence(wordStart, cursor).toString() else label(c.key)
+            val name = if (p != null && c.values != null) text.subSequence(wordStart, cursor).toString() else CodeBlocks.label(c.key)
             list.add(Suggestion(name, firstLine(body), true) { applyBlock(gen, wordStart, cursor, body, indent) })
         }
         if (!EmmetBridge.supported(syntax) || list.size >= MAX_ROWS) {
@@ -249,13 +250,15 @@ class EditorAssist private constructor(private val activity: Activity, private v
         anchor = cursor
         popup?.let { open ->
             if (open.isShowing) {   // to samo okno, nowa zawartość – bez znikania i animacji
-                open.contentView = card
+                // setContentView nie działa na widocznym oknie – podmieniamy zawartość ramki
+                (open.contentView as? FrameLayout)?.run { removeAllViews(); addView(card) }
                 open.update(x, y, width, card.measuredHeight)
                 return
             }
         }
         popup?.dismiss()
-        val window = PopupWindow(card, width, card.measuredHeight, false).apply {
+        val holder = FrameLayout(activity).apply { addView(card) }
+        val window = PopupWindow(holder, width, card.measuredHeight, false).apply {
             setBackgroundDrawable(GradientDrawable().apply {
                 cornerRadius = dp(16).toFloat()
                 setColor(surface)
@@ -340,12 +343,6 @@ class EditorAssist private constructor(private val activity: Activity, private v
     }
 
     companion object {
-        private val VAR = Regex("\\$\\{([A-Za-z_][\\w-]*)\\}")
-
-        /** `load:${as}` → `load:‹as›` (jak etykiety z adapter.js). */
-        @JvmStatic
-        fun label(key: String): String = VAR.replace(key) { "\u2039" + it.groupValues[1] + "\u203a" }
-
         private const val DELAY = 350L
         private const val MAX_ROWS = 4
         private val sessions = WeakHashMap<EditText, EditorAssist>()

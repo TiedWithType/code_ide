@@ -45,6 +45,30 @@ def help_version(R):
     assert n, 'brak numeru wersji w pomocy'
 
 
+def help_variables(R):
+    """Pomoc: zmienne dynamiczne zapisywane jako <nazwa> (starsze ${nazwa} nadal działa)."""
+    f = R/'assets/help/pages/languages.html'; t = rd(f)
+    a = t.index('<h3 id="variables">'); b = t.index('<h3 id="assist">')
+    new = ('<h3 id="variables">Dynamic variables</h3><p>A shortcut of an Emmet snippet or a code block can contain '
+           'variables written as <code>&lt;name&gt;</code>. The part typed in their place is inserted wherever the same '
+           'variable appears in the snippet:</p><ul>'
+           '<li>Emmet snippet <code>load:&lt;as&gt;</code> = <code>link[rel=preload as=&lt;as&gt;]</code>: typing '
+           '<code>load:font</code> gives <code>&lt;link rel="preload" href="" as="font"&gt;</code>.</li>'
+           '<li>Code block <code>log&lt;msg&gt;</code> = <code>console.log("&lt;msg&gt;");</code>: <code>logstart</code> '
+           'gives <code>console.log("start");</code>.</li>'
+           '<li>A value may contain letters, digits, <code>_</code>, <code>-</code> and <code>:</code>. A shortcut may use '
+           'several variables (<code>grid:&lt;cols&gt;x&lt;rows&gt;</code>); a repeated variable takes the same value and is '
+           'mirrored while you type.</li>'
+           '<li>The suggestion bar offers <code>load:&lt;as&gt;</code> as soon as you type <code>load</code> or '
+           '<code>load:</code>; choosing it inserts the variables as the first editable fields.</li>'
+           '<li>Only names that appear in the shortcut are replaced; other <code>&lt;…&gt;</code> text (HTML tags, '
+           'generics) is left unchanged. To keep angle brackets around a variable write them twice: '
+           '<code>List&lt;&lt;T&gt;&gt;</code> with <code>T</code> = <code>Int</code> gives <code>List&lt;Int&gt;</code>.</li>'
+           '<li>The older form <code>${name}</code> still works; numbered fields <code>${1:…}</code> work as before.</li></ul>')
+    wr(f, t[:a] + new + t[b:])
+    print('  pomoc – zmienne <nazwa>')
+
+
 
 
 # ---------------------------------------------------------------- M1: tryby składni minifikowane
@@ -474,6 +498,7 @@ def main(root, patch):
     repo = P.resolve().parents[2]
     print(f'Code IDE {VERSION} (kod {version_code(VERSION)}) z {PREV}')
     help_version(R)
+    help_variables(R)
     compress_dex(R)
     manifest(R)
     base64(R)

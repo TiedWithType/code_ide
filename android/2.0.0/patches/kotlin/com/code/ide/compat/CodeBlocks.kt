@@ -13,7 +13,7 @@ import java.util.Locale
  * Powtórzony numer pola jest lustrem: dostaje tekst pierwszego wystąpienia i zmienia się razem z nim
  * (kursor odwiedza tylko pierwsze wystąpienie).
  *
- * Zmienne dynamiczne w skrócie: `log:${msg}` z treścią `console.log("${msg}")` – wpisane `log:start` daje
+ * Zmienne dynamiczne w skrócie: `log:<msg>` z treścią `console.log("<msg>")` (albo `${msg}`) – wpisane `log:start` daje
  * `console.log("start")`; podpowiedź dla `log:` wstawia zmienne jako pierwsze pola (`${1:msg}`).
  * Wartość zmiennej: litery, cyfry, `_`, `-`, `:`. Niezadeklarowane `${nazwa}` w treści zostają bez zmian.
  */
@@ -26,7 +26,14 @@ object CodeBlocks {
     class Rendered(val text: String, val fields: List<IntArray>, val select: IntArray, val mirrors: List<List<IntArray>>)
 
     private const val MAX_TOKEN = 64
-    private val VAR = Regex("""\$\{([A-Za-z_][\w-]*)\}""")
+    /** Zmienna w skrócie i treści: `<nazwa>` albo starsze `${nazwa}`. */
+    private val VAR = Regex("""\$\{([A-Za-z_][\w-]*)\}|<([A-Za-z_][\w-]*)>""")
+
+    private fun name(m: MatchResult) = m.groupValues[1].ifEmpty { m.groupValues[2] }
+
+    /** Nazwa do wyświetlenia: zmienne zawsze jako `<nazwa>`. */
+    @JvmStatic
+    fun label(key: String): String = VAR.replace(key) { "<" + name(it) + ">" }
 
     /** Skrót ze zmiennymi: [head] – stały początek, [names] – zmienne w kolejności wystąpienia. */
     class Pattern(val key: String, val names: List<String>, val head: String, val regex: Regex)
@@ -47,14 +54,14 @@ object CodeBlocks {
         var last = 0
         for (m in VAR.findAll(key)) {
             src.append(Regex.escape(key.substring(last, m.range.first)).takeIf { m.range.first > last } ?: "")
-            val at = names.indexOf(m.groupValues[1])
+            val at = names.indexOf(name(m))
             if (at >= 0) src.append("\\").append(at + 1)
-            else { names.add(m.groupValues[1]); src.append("([\\w:-]+?)") }
+            else { names.add(name(m)); src.append("([\\w:-]+?)") }
             last = m.range.last + 1
         }
         val p = if (names.isEmpty()) null else {
             if (last < key.length) src.append(Regex.escape(key.substring(last)))
-            Pattern(key, names, key.substring(0, key.indexOf("\${")), Regex(src.append('$').toString()))
+            Pattern(key, names, key.substring(0, VAR.find(key)!!.range.first), Regex(src.append('$').toString()))
         }
         patterns[key] = p
         p
@@ -69,7 +76,7 @@ object CodeBlocks {
             if (n == 0) it.value else "\$" + it.groupValues[1] + (n + names.size)
         }
         return VAR.replace(src) {
-            val i = names.indexOf(it.groupValues[1])
+            val i = names.indexOf(name(it))
             when {
                 i < 0 -> it.value
                 values != null -> values[i] // wynik lambdy jest wstawiany dosłownie
@@ -98,7 +105,7 @@ object CodeBlocks {
     fun find(text: CharSequence, selStart: Int, selEnd: Int, keys: Set<String>): Pair<Int, String>? =
         match(text, selStart, selEnd, keys)?.let { it.start to it.key }
 
-    /** Jak [find], ale rozpoznaje też skróty ze zmiennymi (`log:${msg}` ← `log:start`). */
+    /** Jak [find], ale rozpoznaje też skróty ze zmiennymi (`log:<msg>` ← `log:start`). */
     @JvmStatic
     fun match(text: CharSequence, selStart: Int, selEnd: Int, keys: Set<String>): Match? {
         if (keys.isEmpty()) return null
