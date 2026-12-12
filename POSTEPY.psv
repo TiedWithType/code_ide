@@ -16,6 +16,7 @@
 1.0.0|x|t|ZGODNOSC.psv 1–9 potwierdzone na telefonie (build af767aca…d968)
 1.0.0|x|f|wiersz akcji edycji w dodatkowych klawiszach, wł./wył. w ustawieniach (ExtraRow, keyboard_actions.xml, extraRowKey)
 1.0.0|x|p|edycja skrótu dotykiem: Ctrl/Shift/Alt i lista klawiszy (ShortcutEditor) – wcześniej tylko klawiatura fizyczna
-1.0.0|x|b|567a60b2…0076: check_apk OK (host 202, Emmet 73, składnia 237/367, verify_links 634/0)
+1.0.0|x|p|przełącznik wiersza akcji brakował na ekranie ustawień (dodany tylko w gałęzi SDK<14) – teraz w obu gałęziach, jako przełącznik
+1.0.0|x|b|fbef8ee4…63e2: check_apk OK (host 202, Emmet 73, składnia 237/367, verify_links 634/0)
 1.0.0|o|t|ZGODNOSC.psv 10–11 na telefonie
 1.0.0|o|w|squash na main → tag v1.0.0 i Release (właściciel) → verify_release.sh 1.0.0

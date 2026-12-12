@@ -243,15 +243,18 @@ def extra_row(R):
          + m.group(3) + s[m.end():])
     wr(k, s)
 
+    # ekran ustawień ma dwie gałęzie (SDK < 14: pola wyboru, nowsze: przełączniki) – przełącznik dodajemy w obu
     p = R/'smali/com/aor/droidedit/preferences/Preferences.smali'; s = rd(p)
-    i = s.index('const-string/jumbo v36, "extraKeys"')
-    m = re.compile(r'invoke-virtual \{(v\d+), v14\}, Landroid/preference/PreferenceScreen;->addPreference\(Landroid/preference/Preference;\)Z\n').search(s, i)
-    assert m and m.start() - i < 3000, 'Preferences extraKeys'
-    scr = m.group(1)
-    s = s[:m.end()] + ('\n    move-object/from16 v0, p0\n\n'
+    starts = [m.start() for m in re.finditer(r'const-string/jumbo v36, "extraKeys"', s)]
+    assert len(starts) == 2, 'Preferences extraKeys'
+    for i in reversed(starts):
+        m = re.compile(r'invoke-virtual \{(v\d+), v14\}, Landroid/preference/PreferenceScreen;->addPreference\(Landroid/preference/Preference;\)Z\n').search(s, i)
+        assert m and m.start() - i < 3000, 'Preferences extraKeys add'
+        scr = m.group(1)
+        s = s[:m.end()] + ('\n    move-object/from16 v0, p0\n\n'
                        '    invoke-static {v0}, Lcom/code/ide/compat/ExtraRow;->preference(Landroid/app/Activity;)Landroid/preference/Preference;\n\n'
                        '    move-result-object v0\n\n'
-                       f'    invoke-virtual {{{scr}, v0}}, Landroid/preference/PreferenceScreen;->addPreference(Landroid/preference/Preference;)Z\n') + s[m.end():]
+                           f'    invoke-virtual {{{scr}, v0}}, Landroid/preference/PreferenceScreen;->addPreference(Landroid/preference/Preference;)Z\n') + s[m.end():]
     wr(p, s)
 
     sp = R/'smali/com/aor/droidedit/preferences/ShortcutPreference.smali'; s = rd(sp)

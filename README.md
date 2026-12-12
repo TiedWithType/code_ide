@@ -26,7 +26,7 @@ First release with semantic versioning; installs as an update of 2026.12.15. Det
 - Nushell syntax coloring; custom names for folders from other apps (SAF).
 - Emmet, toggle comment and paired tag renaming see blocks that start far above the cursor.
 - Wrap with abbreviation keeps the dialog open on an invalid abbreviation; read-only mode blocks text-changing actions.
-- APK SHA-256: `567a60b24e95b3319891005487f1b10d066314a7c1e5c5dc63aa2779ae590076`.
+- APK SHA-256: `fbef8ee4ddcb811f2e233775c73124d4b10455898d3055cbe9b56257d08063e2`.
 
 ## Previous update — Expressive You 2026.12.15
 

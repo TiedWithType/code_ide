@@ -8,5 +8,5 @@
 7|ok|1.0.0|tylko do odczytu|Ctrl+/, Ctrl+K, Ctrl+Spacja, Ctrl+↑/↓, Ctrl+U/P/I nic nie zmieniają; ustawienia skrótów: 5 nowych pozycji
 8|ok|1.0.0|Nushell|plik *.nu lub #!/usr/bin/env nu: komentarze, $"… ($x) …", r#'…'#, $zmienne, --flag, 10kb/5sec, def/let, sort-by jako jedno słowo; „Zmień składnię” zawiera nushell
 9|ok|1.0.0|nazwa folderu SAF|Ustawienia → Pamięć i foldery → dotknij folderu (np. Termux „home”) → własna nazwa tam i w Otwórz/Zapisz; puste pole przywraca „home”; ✕ usuwa (z potwierdzeniem)
-10|n|1.0.0|wiersz akcji|Ustawienia → Wiersz akcji edycji (wł.) przy włączonych dodatkowych klawiszach: drugi wiersz ≡↑ ≡↓ Aa A–Z 1× // Em </> działa jak skróty; oba wiersze mieszczą się na szerokość ekranu (też po powrocie z ustawień); wyłączenie przywraca jeden wiersz
+10|n|1.0.0|wiersz akcji|Ustawienia → Edytor, pod „Dodatkowe klawisze”: przełącznik „Wiersz akcji edycji” przy włączonych dodatkowych klawiszach: drugi wiersz ≡↑ ≡↓ Aa A–Z 1× // Em </> działa jak skróty; oba wiersze mieszczą się na szerokość ekranu (też po powrocie z ustawień); wyłączenie przywraca jeden wiersz
 11|n|1.0.0|edycja skrótu dotykiem|Ustawienia → Skróty klawiaturowe → dowolny skrót: dotknięcie Ctrl/Shift/Alt przełącza (Alt włącza Ctrl), pole klawisza → lista; OK zapisuje i skrót działa; Usuń/Domyślny jak dawniej
