@@ -113,8 +113,8 @@ class Preferences : Activity() {
             startActivity(Intent(this, ThemePreferences::class.java))
         }
         val fonts = arrayOf(FontTypes.DroidSans, FontTypes.SourceCode, FontTypes.Anonymous, FontTypes.DejaVu)
-        choice("fontFace", FontTypes.DroidSans, "pref_font_face", "pref_font_face_summary", "pref_select_font_face", fonts, fonts)
-        number("fontSize", "12", "pref_font_size", "pref_font_size_summary", "pref_select_font_size")
+        choice("fontFace", FontTypes.DroidSans, "pref_font_face", "pref_select_font_face", fonts, fonts)
+        number("fontSize", "12", "pref_font_size", "pref_select_font_size")
         switch("actionBar", true, "pref_action_bar", "pref_action_bar_enabled", "pref_action_bar_disabled")
         switch("alternativeActionBar", true, "pref_alternative_action_bar", "pref_alternative_action_bar_enabled",
             "pref_alternative_action_bar_disabled", dependsOn = "actionBar")
@@ -137,16 +137,16 @@ class Preferences : Activity() {
         switch(ExtraRow.PREF, false, "pref_action_keys", "pref_action_keys_active", "pref_action_keys_inactive")
         switch("selectEncoding", false, "pref_select_encoding", "pref_select_encoding_active", "pref_select_encoding_inactive")
         val enc = Encoding.getEncodingHumanNames().map { it.toString() }.toTypedArray()
-        choice("defaultEncoding", "UTF-8", "pref_default_encoding", "pref_default_encoding_summary", "pref_default_encoding", enc, enc)
-        choice("lineBreak", "linux", "pref_line_break", "pref_line_break_summary", "pref_line_break",
+        choice("defaultEncoding", "UTF-8", "pref_default_encoding", "pref_default_encoding", enc, enc)
+        choice("lineBreak", "linux", "pref_line_break", "pref_line_break",
             arrayOf("Linux (\\n)", "Windows (\\r\\n)", "Mac OS (\\r)"), arrayOf("linux", "windows", "mac"))
         switch("readOnly", false, "pref_read_only", "pref_read_only_active", "pref_read_only_inactive")
         switch("spellCheck", false, "pref_spell_check", "pref_spell_check_active", "pref_spell_check_inactive")
         switch("spaceTab", false, "pref_space_tab", "pref_space_tab_active", "pref_space_tab_inactive")
-        number("highlightSize", "50", "pref_highlight_size", "pref_highlight_size_summary", "pref_highlight_size")
-        number("spaceTabSize", "2", "pref_space_tab_size", "pref_space_tab_size_summary", "pref_space_tab_size",
+        number("spaceTabSize", "2", "pref_space_tab_size", "pref_space_tab_size",
             dependsOn = "spaceTab")
-        number("undoLevel", "100", "pref_undo_level", "pref_undo_level_summary", "pref_undo_level")
+        number("undoLevel", "100", "pref_undo_level", "pref_undo_level")
+        number("highlightSize", "50", "pref_highlight_size", "pref_highlight_size")
     }
 
     private fun shortcuts() {
@@ -179,8 +179,8 @@ class Preferences : Activity() {
         if (dependsOn != null) dependents.add(dependsOn to row.view)
     }
 
-    /** Lista rozwijana w wierszu (czcionka, kodowanie, koniec linii). */
-    private fun choice(key: String, def: String, title: String, summary: String, dialogTitle: String,
+    /** Lista rozwijana obok tytułu (czcionka, kodowanie, koniec linii); bez opisu – tytuł wystarcza. */
+    private fun choice(key: String, def: String, title: String, dialogTitle: String,
                        labels: Array<String>, values: Array<String>) {
         val spinner = Spinner(this, Spinner.MODE_DROPDOWN).apply {
             prompt = t(dialogTitle)
@@ -196,11 +196,11 @@ class Preferences : Activity() {
                 override fun onNothingSelected(parent: AdapterView<*>?) {}
             }
         }
-        row(null, t(title), t(summary), spinner, below = true) { spinner.performClick() }
+        row(null, t(title), null, spinner) { spinner.performClick() }
     }
 
-    /** Liczba edytowana w polu obok opisu; zapis przy każdej zmianie, puste pole wraca do zapisanej wartości. */
-    private fun number(key: String, def: String, title: String, summary: String, dialogTitle: String, dependsOn: String? = null) {
+    /** Liczba edytowana w polu obok tytułu (bez opisu); zapis przy każdej zmianie, puste pole wraca do zapisanej wartości. */
+    private fun number(key: String, def: String, title: String, dialogTitle: String, dependsOn: String? = null) {
         val input = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_NUMBER
             imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI
@@ -228,7 +228,7 @@ class Preferences : Activity() {
                 true
             }
         }
-        val row = row(null, t(title), t(summary), input) {
+        val row = row(null, t(title), null, input) {
             input.requestFocus()
             (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(input, 0)
         }
@@ -359,7 +359,7 @@ class Preferences : Activity() {
         })
     }
 
-    private fun row(icon: String?, title: String, sub: String?, widget: View? = null, below: Boolean = false,
+    private fun row(icon: String?, title: String, sub: String?, widget: View? = null,
                     click: () -> Unit): Row {
         val line = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -387,9 +387,7 @@ class Preferences : Activity() {
         }
         texts.addView(subView)
         line.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        if (widget != null && below) texts.addView(widget, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4); marginStart = -dp(8) })
-        else if (widget != null) line.addView(widget, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+        if (widget != null) line.addView(widget, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
             ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(16) })
         list.addView(line)
         return Row(line, subView)

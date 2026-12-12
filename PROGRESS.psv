@@ -39,3 +39,4 @@
 2.0.0|x|i|M4 domknięte: w Ustawieniach liczby jako pola w wierszu (zapis od razu), krój czcionki, kodowanie i koniec linii jako listy rozwijane; Pomoc była już w Kotlinie (HelpPageViewer)
 2.0.0|x|b|80cdd26b…2c13: check_apk OK (verify_links 523/0, serializacja i silnik = poprzedni build), APK 1156 KB
 2.0.0|x|b|830e96c6…7ece9: fix podpowiedzi Emmet (kompozycja IME, bez surowego słowa, etykiety ‹var›); check_apk OK (verify_links 523/0), APK 1160 KB; punkt 33 niesprawdzony
+2.0.0|x|b|f82ec111…a349: Ustawienia – pola i listy obok tytułu bez opisu, linie do wyróżnienia na końcu; check_apk OK (verify_links 523/0), APK 1160 KB; punkty 32–33 niesprawdzone
