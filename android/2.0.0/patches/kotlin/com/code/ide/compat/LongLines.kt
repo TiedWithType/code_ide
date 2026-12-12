@@ -1,8 +1,8 @@
 package com.code.ide.compat
 
-import com.aor.droidedit.highlighting.base.Segment
-import com.aor.droidedit.highlighting.syntax.TokenHandler
-import com.aor.droidedit.highlighting.syntax.TokenMarker
+import com.code.ide.syntax.Segment
+import com.code.ide.syntax.TokenHandler
+import com.code.ide.syntax.TokenMarker
 
 /**
  * Bardzo długie linie (np. zminifikowany JSON w jednej linii) nie są kolorowane. Każdy token to jeden span,

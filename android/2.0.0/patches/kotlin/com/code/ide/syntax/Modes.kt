@@ -1,0 +1,269 @@
+package com.code.ide.syntax
+
+import android.content.Context
+import android.util.Log
+import org.xml.sax.Attributes
+import org.xml.sax.InputSource
+import org.xml.sax.SAXException
+import org.xml.sax.helpers.DefaultHandler
+import java.io.BufferedInputStream
+import java.io.File
+import java.io.FileInputStream
+import java.io.InputStream
+import java.util.Hashtable
+import java.util.Locale
+import java.util.Stack
+import java.util.regex.Matcher
+import java.util.regex.Pattern
+import java.util.regex.PatternSyntaxException
+import javax.xml.parsers.SAXParserFactory
+
+private const val TAG = "DroidEdit"
+
+/** An edit mode from the catalog; its rules (TokenMarker) are loaded on first use. */
+class Mode(private val name: String) {
+    private val props: MutableMap<String, Any?> = Hashtable()
+    private var filepathMatcher: Matcher? = null
+    private var firstlineMatcher: Matcher? = null
+    private var marker: TokenMarker? = null
+
+    fun getName(): String = name
+    override fun toString(): String = name
+
+    fun getProperty(key: String): Any? = props[key]
+    fun setProperty(key: String, value: Any) { props[key] = value }
+    fun unsetProperty(key: String) { props.remove(key) }
+    fun setProperties(map: Map<String, String>?) { if (map != null) props.putAll(map) }
+
+    fun setTokenMarker(m: TokenMarker?) { marker = m }
+
+    fun getTokenMarker(context: Context): TokenMarker? {
+        loadIfNecessary(context)
+        return marker
+    }
+
+    fun loadIfNecessary(context: Context) {
+        if (marker == null) {
+            ModeProvider.instance.loadMode(this, context)
+            if (marker == null) Log.e(TAG, "mode $name not loaded")
+        }
+    }
+
+    /** Compiles FILE_NAME_GLOB / FIRST_LINE_GLOB (a bad glob disables the rest, as before). */
+    fun init() {
+        try {
+            filepathMatcher = null
+            val glob = getProperty("filenameGlob") as String?
+            if (glob != null && glob.isNotEmpty()) {
+                var re = globToRE(glob)
+                re = if (re.contains("/") || re.contains("""\\""")) re.replace(Regex("""/|\\\\"""), """[/\\\\]""")
+                else String.format("""(?:.*[/\\])?%s""", re)
+                filepathMatcher = Pattern.compile(re, Pattern.CASE_INSENSITIVE).matcher("")
+            }
+            firstlineMatcher = null
+            val first = getProperty("firstlineGlob") as String?
+            if (first != null && first.isNotEmpty()) firstlineMatcher = Pattern.compile(globToRE(first), Pattern.CASE_INSENSITIVE).matcher("")
+        } catch (e: PatternSyntaxException) {
+            Log.e(TAG, "Invalid filename/firstline globs in mode $name", e)
+        }
+        marker = null
+    }
+
+    fun accept(filePath: String?, fileName: String?, firstLine: String?): Boolean =
+        acceptFile(filePath, fileName) || acceptIdentical(filePath, fileName) || acceptFirstLine(firstLine)
+
+    fun acceptFile(filePath: String?, fileName: String?): Boolean {
+        val m = filepathMatcher ?: return false
+        return (fileName != null && m.reset(fileName).matches()) || (filePath != null && m.reset(filePath).matches())
+    }
+
+    fun acceptFirstLine(firstLine: String?): Boolean {
+        val m = firstlineMatcher ?: return false
+        return firstLine != null && m.reset(firstLine).matches()
+    }
+
+    /** The glob is literally the file name (e.g. "Makefile"). */
+    fun acceptIdentical(filePath: String?, fileName: String?): Boolean {
+        val glob = getProperty("filenameGlob") as String? ?: return false
+        if (fileName != null && fileName.equals(glob, ignoreCase = true)) return true
+        if (filePath == null) return false
+        return filePath.substring(maxOf(filePath.lastIndexOf('/'), filePath.lastIndexOf('\\')) + 1).equals(glob, ignoreCase = true)
+    }
+}
+
+/** All modes from the catalog, in catalog order. */
+class ModeProvider {
+    private val modes = LinkedHashMap<String, Mode>(180)
+
+    fun addMode(mode: Mode) {
+        modes.remove(mode.getName())
+        modes[mode.getName()] = mode
+    }
+
+    fun getMode(name: String?): Mode? = modes[name]
+
+    /** Modes for the user (without "common-*" helper modes). */
+    fun getModes(): Array<Mode> = modes.values.filter { !it.getName().startsWith("common-") }.toTypedArray()
+
+    fun removeAll() = modes.clear()
+
+    fun getModeForFile(fileName: String?, firstLine: String?): Mode? = getModeForFile(null, fileName, firstLine)
+
+    /** Several matches: exact glob name, then glob + first line, then glob, then the last-defined mode. */
+    fun getModeForFile(filePath: String?, fileName: String?, firstLine: String?): Mode? {
+        val path = filePath?.removeSuffix(".gz")
+        val name = fileName?.removeSuffix(".gz")
+        val found = modes.values.filterTo(ArrayList(1)) { it.accept(path, name, firstLine) }
+        if (found.size <= 1) return found.firstOrNull()
+        found.reverse()
+        return found.firstOrNull { it.acceptIdentical(path, name) }
+            ?: found.firstOrNull { it.acceptFile(path, name) && it.acceptFirstLine(firstLine) }
+            ?: found.firstOrNull { it.acceptFile(path, name) }
+            ?: found[0]
+    }
+
+    fun loadMode(mode: Mode, context: Context) {
+        loadMode(context, mode, object : XModeHandler(mode.getName(), context) {
+            override fun error(what: String, subst: Any?) {
+                Log.e(TAG, "${mode.getName()}: $what $subst")
+            }
+
+            override fun getTokenMarker(modeName: String): TokenMarker? = getMode(modeName)?.getTokenMarker(context)
+        })
+    }
+
+    fun loadMode(context: Context, mode: Mode, handler: XModeHandler) {
+        val file = mode.getProperty("file") as String?
+        val reader = try {
+            SAXParserFactory.newInstance().newSAXParser().xmlReader
+        } catch (e: Exception) {
+            Log.e(TAG, "SAX", e)
+            return
+        }
+        mode.setTokenMarker(handler.getTokenMarker())
+        val input = try {
+            BufferedInputStream(context.assets.open("syntax/$file"))
+        } catch (e: Exception) {
+            Log.e(TAG, "mode $file", e)
+            return
+        }
+        try {
+            reader.contentHandler = handler
+            reader.dtdHandler = handler
+            reader.entityResolver = handler
+            reader.errorHandler = handler
+            reader.parse(InputSource(input))
+            mode.setProperties(handler.getModeProperties())
+        } catch (e: Throwable) {
+            // as before: a broken mode keeps the rules parsed so far
+        }
+    }
+
+    companion object {
+        @JvmField
+        var instance = ModeProvider()
+    }
+}
+
+/** Reads assets/syntax/modes/catalog into [ModeProvider.instance]. */
+class ModeCatalogHandler(private val directory: String) : DefaultHandler() {
+    override fun resolveEntity(publicId: String?, systemId: String?): InputSource? = XMLUtilities.findEntity(systemId, "catalog.dtd")
+
+    override fun startElement(uri: String?, localName: String?, qName: String, attrs: Attributes) {
+        if (qName != "MODE") return
+        val displayName = attrs.getValue("NAME")
+        val file = attrs.getValue("FILE")
+        if (file == null) Log.e(TAG, "$directory catalog: mode $displayName without FILE")
+        val glob = attrs.getValue("FILE_NAME_GLOB")
+        val firstLine = attrs.getValue("FIRST_LINE_GLOB")
+        val mode = Mode(displayName.lowercase(Locale.ROOT))
+        mode.setProperty("displayName", displayName)
+        ModeProvider.instance.addMode(mode)
+        mode.setProperty("file", "$directory/$file")
+        mode.unsetProperty("filenameGlob")
+        if (glob != null) mode.setProperty("filenameGlob", glob)
+        mode.unsetProperty("firstlineGlob")
+        if (firstLine != null) mode.setProperty("firstlineGlob", firstLine)
+        mode.init()
+    }
+}
+
+object XMLUtilities {
+    /** External DTDs are read from the working directory only (Android's parser does not load them). */
+    @JvmStatic
+    fun findEntity(systemId: String?, name: String): InputSource? {
+        if (systemId != null && systemId.endsWith(name)) {
+            try {
+                return InputSource(BufferedInputStream(FileInputStream(File(name))))
+            } catch (e: Exception) {
+                // no DTD file: let the parser go on without it
+            }
+        }
+        return null
+    }
+
+    /** Parses [input] with [handler]; returns true on error (as before). */
+    @JvmStatic
+    fun parseXML(input: InputStream, handler: DefaultHandler): Boolean {
+        try {
+            val reader = SAXParserFactory.newInstance().newSAXParser().xmlReader
+            val source = InputSource(BufferedInputStream(input))
+            source.systemId = "jedit.jar"
+            reader.contentHandler = handler
+            reader.dtdHandler = handler
+            reader.entityResolver = handler
+            reader.errorHandler = handler
+            reader.parse(source)
+        } catch (e: SAXException) {
+            Log.e(TAG, "parseXML", e)
+            return true
+        } catch (e: javax.xml.parsers.ParserConfigurationException) {
+            Log.e(TAG, "parseXML", e)
+            return true
+        }
+        return false
+    }
+}
+
+/** jEdit glob → regex: * ? {a,b} {!a} \x; "(re)..." is a regex as is. */
+internal fun globToRE(glob: String): String {
+    if (glob.startsWith("(re)")) return glob.substring(4)
+    val neg = Any()
+    val group = Any()
+    val state = Stack<Any>()
+    val b = StringBuilder()
+    var backslash = false
+    for (i in glob.indices) {
+        val c = glob[i]
+        if (backslash) {
+            b.append('\\').append(c)
+            backslash = false
+            continue
+        }
+        when (c) {
+            '\\' -> backslash = true
+            '?' -> b.append('.')
+            '.', '+', '(', ')' -> b.append('\\').append(c)
+            '*' -> b.append(".*")
+            '|' -> b.append('|')
+            '{' -> {
+                b.append('(')
+                if (i + 1 != glob.length && glob[i + 1] == '!') {
+                    b.append('?')
+                    state.push(neg)
+                } else {
+                    state.push(group)
+                }
+            }
+            ',' -> b.append(if (state.isNotEmpty() && state.peek() === group) '|' else ',')
+            '}' -> if (state.isNotEmpty()) {
+                b.append(')')
+                if (state.pop() === neg) b.append(".*")
+            } else {
+                b.append('}')
+            }
+            else -> b.append(c)
+        }
+    }
+    return b.toString()
+}

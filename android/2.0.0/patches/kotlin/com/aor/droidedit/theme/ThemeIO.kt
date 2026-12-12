@@ -3,7 +3,7 @@ package com.aor.droidedit.theme
 import android.content.Context
 import android.content.SharedPreferences
 import android.preference.PreferenceManager
-import com.aor.droidedit.highlighting.syntax.Token
+import com.code.ide.syntax.Token
 import org.json.JSONObject
 import java.util.Locale
 import java.util.Properties

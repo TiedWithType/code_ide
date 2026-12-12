@@ -180,16 +180,13 @@ fun fieldRanges() {
 }
 
 fun longLines() {
-    var calls = 0
-    val marker = object : com.aor.droidedit.highlighting.syntax.TokenMarker() {
-        override fun markTokens(prev: LineContext?, handler: com.aor.droidedit.highlighting.syntax.TokenHandler?,
-                                line: com.aor.droidedit.highlighting.base.Segment?): LineContext? { calls++; return LineContext() }
-    }
-    val ctx = com.aor.droidedit.highlighting.syntax.TokenMarker.LineContext()
-    val h = object : com.aor.droidedit.highlighting.syntax.TokenHandler {}
-    fun seg(n: Int) = com.aor.droidedit.highlighting.base.Segment().apply { count = n }
-    check("zwykła linia kolorowana", LongLines.markTokens(marker, ctx, h, seg(LongLines.MAX_HIGHLIGHT)) !== ctx && calls == 1)
-    check("długa linia pominięta, kontekst bez zmian", LongLines.markTokens(marker, ctx, h, seg(3_300_000)) === ctx && calls == 1)
+    val marker = com.code.ide.syntax.TokenMarker().apply { addRuleSet(com.code.ide.syntax.ParserRuleSet("t", "MAIN")) }
+    val ctx = com.code.ide.syntax.TokenMarker.LineContext()
+    val h = com.code.ide.syntax.DefaultTokenHandler()
+    fun seg(n: Int) = com.code.ide.syntax.Segment().apply { set(" ".repeat(n), 0, n) }
+    check("zwykła linia kolorowana", LongLines.markTokens(marker, null, h, seg(10)) !== null && h.getTokens() != null)
+    h.init()
+    check("długa linia pominięta, kontekst bez zmian", LongLines.markTokens(marker, ctx, h, seg(LongLines.MAX_HIGHLIGHT + 1)) === ctx && h.getTokens() == null)
 }
 
 fun largeFiles() {

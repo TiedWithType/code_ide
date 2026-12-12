@@ -215,6 +215,24 @@ def m2_kotlin(R):
     print(f'  M2 Kotlin: usunięte klasy smali {len(gone)}, zadania fs bez AsyncTask: {n} wywołań')
 
 
+# ---------------------------------------------------------------- M3: silnik składni → Kotlin (com.code.ide.syntax)
+def m3_syntax(R):
+    """highlighting/{base,syntax,util}/* (22 klasy, 14,5 tys. wierszy smali) → com.code.ide.syntax (classes3.dex).
+    Odwołania w pozostałym smali (Document, Theme, DroidEditActivity) przepisane na nowe klasy (te same nazwy
+    i sygnatury składowych)."""
+    old = re.compile(r'Lcom/aor/droidedit/highlighting/(?:base|syntax|util)/(\w+)')
+    gone = list(R.glob('smali*/com/aor/droidedit/highlighting/**/*.smali'))
+    assert len(gone) == 22, f'M3: klasy silnika {len(gone)}'
+    for f in gone: f.unlink()
+    n = 0
+    for f in R.glob('smali*/**/*.smali'):
+        s = rd(f); s2 = old.sub(r'Lcom/code/ide/syntax/\1', s)
+        if s2 != s: wr(f, s2); n += 1
+    left = [str(f) for f in R.glob('smali*/**/*.smali') if 'droidedit/highlighting' in rd(f)]
+    assert n and not left, f'M3: {n} plików, pozostałe {left}'
+    print(f'  M3 silnik składni w Kotlinie: usunięte klasy smali {len(gone)}, przepięte pliki {n}')
+
+
 def main(root, patch):
     R, P = pathlib.Path(root), pathlib.Path(patch)
     repo = P.resolve().parents[2]
@@ -225,6 +243,7 @@ def main(root, patch):
     base64(R)
     dead_resources(R)
     m2_kotlin(R)
+    m3_syntax(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     print('zastosowano')

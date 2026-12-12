@@ -1,10 +1,15 @@
 #!/bin/sh
-# Tokeny silnikiem składni aplikacji (com.aor.droidedit.highlighting z APK → dex2jar → JVM) dla syntax/examples.
+# Tokeny silnikiem składni aplikacji (z APK → dex2jar → JVM) dla syntax/examples i plików tekstowych repo (git ls-files).
 # Użycie: sh tools/engine_dump.sh APK [WYJŚCIE.txt]        – zrzut
 #         sh tools/engine_dump.sh --diff STARY.apk NOWY.apk – różnice tokenów (kod wyjścia 1 przy różnicach)
 # Wymaga: . env.sh (D2J). Zewnętrzne DTD nie są wczytywane (puste pliki), jak parser SAX na Androidzie.
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+corpus() {  # przykłady trybów + pliki tekstowe repozytorium (bez obrazów i plików > 256 KB)
+  find "$ROOT/syntax/examples" -type f | sort
+  (cd "$ROOT" && git ls-files | grep -vE '\.(jpg|png|jar|apk)$' | while read -r f; do
+    [ -f "$f" ] && [ "$(wc -c < "$f")" -le 262144 ] && echo "$ROOT/$f"; done)
+}
 dump() {  # APK WYJŚCIE
   W=$(mktemp -d); mkdir -p "$W/jar" "$W/cls" "$W/a" "$W/dtd"; : > "$W/dtd/catalog.dtd"; : > "$W/dtd/xmode.dtd"
   (cd "$W" && unzip -q -o "$1" 'classes*.dex' 'assets/syntax/*' -d a)
@@ -12,10 +17,18 @@ dump() {  # APK WYJŚCIE
     java -cp "$D2J/*" com.googlecode.dex2jar.tools.Dex2jarCmd -f -o "$W/jar/$(basename "$d" .dex).jar" "$d" >/dev/null 2>&1
   done
   CP=$(ls "$W"/jar/*.jar | tr '\n' ':')
-  javac -nowarn -d "$W/cls" -cp "$CP" $(find "$ROOT/tools/engine" -name '*.java') 2>&1 | grep -v 'Picked up' || true
+  # silnik 2.0.0+ (M3) jest w com.code.ide.syntax – te same nazwy klas i składowych
+  mkdir -p "$W/src"; cp -r "$ROOT/tools/engine/." "$W/src/"
+  if unzip -l "$W/jar/classes3.jar" 2>/dev/null | grep -q 'com/code/ide/syntax/TokenMarker.class'; then
+    sed -i 's/com\.aor\.droidedit\.highlighting\.[a-z]*\./com.code.ide.syntax./' "$W/src/AppDump.java"
+  fi
+  javac -nowarn -d "$W/cls" -cp "$CP" $(find "$W/src" -name '*.java') 2>&1 | grep -v 'Picked up' || true
   # dex2jar nie zapisuje ramek StackMapTable – weryfikacja bajtkodu wyłączona (kod pochodzi z naszego APK)
   (cd "$W/dtd" && java -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -cp "$W/cls:$CP" AppDump "$W/a/assets" \
-     $(find "$ROOT/syntax/examples" -type f | sort) 2>&1 | grep -v 'Picked up') > "$2"
+     $(corpus) 2>&1 | grep -v 'Picked up') > "$2"
+  # każdy tryb katalogu na wspólnym korpusie: przykłady + wejścia testów jEdit
+  (cd "$W/dtd" && java -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -cp "$W/cls:$CP" AppDump "$W/a/assets" \
+     --all-modes $(find "$ROOT/syntax/examples" -type f | sort) "$ROOT/syntax/tests/cases.xml" 2>&1 | grep -v 'Picked up') >> "$2"
   rm -rf "$W"
 }
 if [ "$1" = --diff ]; then
