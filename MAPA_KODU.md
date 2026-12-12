@@ -2,8 +2,8 @@
 
 ## Główne punkty wejścia
 
-- `POSTEPY.md` — chronologiczny dziennik zmian, wersji, testów i publikacji.
-- `ZGODNOSC.md` — zgodność Androida, zależności, ograniczenia i plan testów urządzenia.
+- `POSTEPY.md` — postępy bieżącego wydania; `historia/` — zamknięte archiwum (do 2026.12.15).
+- `ZGODNOSC.md` — punkty do sprawdzenia na telefonie dla bieżącego wydania.
 - `reguły.md` — zasady pracy nad repozytorium.
 - `android/README.md` — sposób odtworzenia APK z bazowej dekompilacji i nakładki.
 - `CLAUDE.md` — skrót dla asystenta: polecenia budowania i testów, zasady oszczędnej pracy.

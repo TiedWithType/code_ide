@@ -8,7 +8,8 @@ commit/push/tag/Release tylko za wyraźną zgodą i w zgodzonym zakresie; klucze
 ## Gdzie co jest (czytaj tylko to, czego potrzebujesz)
 
 - `MAPA_KODU.md` — mapa kodu i łatek. Zacznij tutaj zamiast przeszukiwać `android/`.
-- `POSTEPY.md` — historia; aktualny stan to **ostatnia sekcja** (`tail -40`), nie czytaj całości.
+- `POSTEPY.md` — postępy bieżącego wydania (krótki). `historia/` — zamknięte archiwum do 2026.12.15:
+  **nie czytaj i nie wracaj** do niego, chyba że użytkownik o to poprosi.
 - `PLAN.md`, `ZGODNOSC.md` (checklisty urządzenia per wydanie), `README.md` (opis wydań, EN).
 - `android/<data>/` — jedno wydanie: `build_<data>.sh`, `patches/apply_<data>.py` (łatki smali/zasobów),
   `patches/kotlin/` (własny kod → `classes3.dex`), `patches/stubs/` (stuby Javy do kompilacji), `test/`.

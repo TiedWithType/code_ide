@@ -1,7 +1,7 @@
 # Plan prac — Code IDE
 
 Stan na 2026-12-15 (wydanie `Expressive You 2026.12.15`, versionCode `20261215`).
-Szczegóły wykonanych zmian: `POSTEPY.md`; testy urządzenia: `ZGODNOSC.md`; mapa kodu: `MAPA_KODU.md`.
+Szczegóły wykonanych zmian: `POSTEPY.md` (archiwum: `historia/`); testy urządzenia: `ZGODNOSC.md`; mapa kodu: `MAPA_KODU.md`.
 
 ## Zrobione (2026.12.10)
 
@@ -58,6 +58,8 @@ Szczegóły wykonanych zmian: `POSTEPY.md`; testy urządzenia: `ZGODNOSC.md`; ma
 9. [x] (2026.12.12) Edytor motywu: nagłówki grup (słowa kluczowe, literały, komentarze, inne) i podgląd kodu na żywo.
 10. [x] Migracja `com.code.ide.compat` do Kotlina (2026.12.13). [ ] Dalej, tylko gdy daje korzyść: zadania plików (`ListFilesTask`, `DownloadFileTask`/`UploadFileTask`) – uproszczenie wokół SAF.
 11. [x] ~~Lustrzane pola~~ — 2026.12.15 (bloki kodu i własne snippety Emmet).
+12. [ ] Migracja starszego JSch i providera kryptograficznego (z archiwum postępów 2026.11).
+13. [ ] Zrzuty nowych ekranów (pasek podpowiedzi, „Pamięć i foldery”, edytor bloku, okno owijania) – dostarcza użytkownik.
 
 ## Decyzje
 

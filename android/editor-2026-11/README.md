@@ -59,6 +59,6 @@ ANDROID_JAR=/ścieżka/android.jar android/editor-2026-11/run_host_tests.sh
 
 ## Ograniczenia
 
-- **Brak testu na urządzeniu/emulatorze** — lista prób w [ZGODNOSC.md](../../ZGODNOSC.md).
+- **Brak testu na urządzeniu/emulatorze** — lista prób w [ZGODNOSC](../../historia/ZGODNOSC-do-2026.12.15.md).
 - Nowy kod jest w Javie, wbrew punktowi 1 `reguły.md` (patrz POSTEPY.md — uzasadnienie i plan).
 - Stałe limitów dużych plików (32 MiB, 16 B/bajt) to szacunki, nie pomiary z urządzenia.
