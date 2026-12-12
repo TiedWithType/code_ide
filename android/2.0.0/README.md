@@ -49,6 +49,8 @@ sh tools/size_report.sh OUT.apk BAZA_1.0.0.apk
   udostępnianie przez `compat/FileShare` (te same URI co FileProvider, bez `xml/compat_file_paths`). APK −64 KB.
 - **M4b**: Otwórz/Zapisz jako to aktywność `files/FileActivity` zamiast Dialogu (folder przeżywa obrót i powrót
   do aplikacji; wynik trafia tylko do żywego okna edytora); `filedialog/*` w Kotlinie z tym samym API dla smali.
+- **M4c**: Ustawienia to własny ekran `preferences/Preferences` (Kotlin, podstrony Wygląd / Edytor / Skróty) zamiast
+  PreferenceActivity z zagnieżdżonymi PreferenceScreen; te same klucze i typy ustawień, ten sam podgląd motywów.
 
 ## Weryfikacja (build testowy)
 - `check_apk` (z poprzednim buildem M3a): wszystko OK – verify_links 676 klas / 0, D8, tryby = skompilowane
@@ -60,5 +62,6 @@ sh tools/size_report.sh OUT.apk BAZA_1.0.0.apk
 - M4b: `422b6cbcaa4b37e71a007b511d3ccf7be25f65a34d3286b05dafbfb521ef99ac` – check_apk OK (host 327, verify_links 517/0), APK 1144 KB; punkt 28 potwierdzony na buildzie 9be20b2a.
 - Poprawka „Wyślij plik” (było `file://` → awaria od 1.0.0; teraz `content://` przez FileShare):
   `9be20b2a1cbb826caba4dd320d2e0404b7d2e76c7c1cf81a4ac3dc2f0219a5b1` – check_apk OK, APK 1148 KB.
+- M4c: `80ea7737e4119ac59766aaf18c84dfa7eb4386e76b4d8237689e174b041b0e58` – check_apk OK (verify_links 521/0), APK 1152 KB; punkt 29 niesprawdzony.
 - Punkty 14–18 potwierdzone (build `ec7aa2ef…29e3`); 19–22 (M2a) potwierdzone (build `46c07109…a20f`);
   23–26 (M2b, M3) potwierdzone (build `cbc1d713…fcc6`); 27–28 (M4a, M4b, Wyślij plik) potwierdzone (build `9be20b2a…a5b1`).

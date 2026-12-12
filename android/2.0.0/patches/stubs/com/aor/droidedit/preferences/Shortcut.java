@@ -8,4 +8,5 @@ public class Shortcut {
     public boolean isShiftPressed() { return false; }
     public boolean isAltPressed() { return false; }
     public String getDisplayLabel() { return ""; }
+    public String toCSV() { return ""; }
 }

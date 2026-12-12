@@ -1,10 +1,7 @@
 package com.code.ide.storage
 
-import android.app.Activity
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
-import android.preference.Preference
 import com.aor.droidedit.fs.implementation.FileSystem
 import com.aor.droidedit.fs.implementation.local.LocalFileSystem
 import com.aor.droidedit.fs.implementation.recent.RecentFileSystem
@@ -35,15 +32,5 @@ object FileSystems {
         is LocalFileSystem -> AppUi.text(context, "file_system_local")
         is RecentFileSystem -> AppUi.text(context, "file_system_recent")
         else -> fs?.toString() ?: ""
-    }
-
-    /** Pozycja ustawień „Pamięć i foldery” (dodawana ze smali Preferences obok pozycji Emmet). */
-    @JvmStatic
-    fun preference(activity: Activity): Preference = Preference(activity).apply {
-        title = AppUi.text(activity, "storage_title")
-        summary = AppUi.text(activity, "storage_summary")
-        val icon = AppUi.id(activity, "ic_fs_app", "drawable")
-        if (icon != 0) setIcon(icon)
-        intent = Intent(activity, StorageActivity::class.java)
     }
 }

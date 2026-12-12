@@ -6,11 +6,10 @@ import android.view.KeyEvent
 import android.view.View
 import android.widget.TextView
 import com.aor.droidedit.preferences.Shortcut
-import com.aor.droidedit.preferences.ShortcutPreference
 
 /**
- * Okno edycji skrótu (ShortcutPreference) obsługiwane dotykiem: Ctrl / Shift / Alt przełączają się dotknięciem,
- * pole klawisza otwiera listę klawiszy. Klawiatura fizyczna działa jak dotąd (nasłuch w smali).
+ * Okno edycji skrótu (Ustawienia → Skróty) obsługiwane dotykiem: Ctrl / Shift / Alt przełączają się dotknięciem,
+ * pole klawisza otwiera listę klawiszy. Klawiatura fizyczna działa jak dotąd (nasłuch w Preferences).
  * Wcześniej skrót dało się ustawić tylko klawiszami – bez klawiatury fizycznej nie było jak.
  */
 object ShortcutEditor {
@@ -53,14 +52,14 @@ object ShortcutEditor {
         else -> c
     }
 
-    /** Wołane ze smali na końcu ShortcutPreference.onCreateDialogView. */
+    /** Okno skrótu w Ustawieniach (układ `shortcut`): [get] bieżący skrót, [store] nowy (odświeża widok). */
     @JvmStatic
-    fun attach(pref: ShortcutPreference, view: View) {
+    fun attach(view: View, get: () -> Shortcut?, store: (Shortcut) -> Unit) {
         val ctx = view.context
         fun find(name: String) = AppUi.id(ctx, name, "id").let { if (it == 0) null else view.findViewById<TextView>(it) }
-        fun current(): Combo = pref.shortcut?.let { Combo(it.isCtrlPressed, it.isShiftPressed, it.isAltPressed, it.keyCode) }
+        fun current(): Combo = get()?.let { Combo(it.isCtrlPressed, it.isShiftPressed, it.isAltPressed, it.keyCode) }
             ?: Combo(false, false, false, -1)
-        fun set(c: Combo) { pref.shortcut = Shortcut(c.ctrl, c.shift, c.alt, c.key); pref.refresh() }
+        fun set(c: Combo) = store(Shortcut(c.ctrl, c.shift, c.alt, c.key))
         val pad = (12 * ctx.resources.displayMetrics.density).toInt()
         fun touch(v: TextView?, click: () -> Unit) {
             if (v == null) return

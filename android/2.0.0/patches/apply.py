@@ -422,6 +422,20 @@ def m4b_file_dialog(R):
     print(f'  M4b okno plików jako aktywność: usunięte klasy smali {len(fs)}')
 
 
+def m4c_settings(R):
+    """Ustawienia: com.aor.droidedit.preferences.Preferences w Kotlinie (własny ekran z podstronami zamiast
+    PreferenceActivity i zagnieżdżonych PreferenceScreen); ShortcutPreference i CustomSwitchPreference zbędne."""
+    fs = [*R.glob('smali*/com/aor/droidedit/preferences/Preferences.smali'),
+          *R.glob('smali*/com/aor/droidedit/preferences/ShortcutPreference*.smali'),
+          *R.glob('smali*/com/aor/droidedit/custom/CustomSwitchPreference.smali')]
+    assert len(fs) == 7, len(fs)
+    for f in fs: f.unlink()
+    left = [str(f) for f in R.glob('smali*/**/*.smali')
+            if re.search(r'ShortcutPreference|CustomSwitchPreference', rd(f))]
+    assert not left, f'M4c: pozostałe odwołania {left[:5]}'
+    print(f'  M4c Ustawienia w Kotlinie: usunięte klasy smali {len(fs)}')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -450,6 +464,7 @@ def main(root, patch):
     m2b_document(R)
     m4a_support(R)
     m4b_file_dialog(R)
+    m4c_settings(R)
     share_send(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())

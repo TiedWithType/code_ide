@@ -3,7 +3,6 @@ package com.code.ide.compat
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.preference.Preference
 import org.json.JSONObject
 import java.io.IOException
 
@@ -61,15 +60,6 @@ object EmmetSnippets {
     @JvmStatic
     fun enabled(context: Context, key: String): Boolean = context.getSharedPreferences(PREFS, 0).getBoolean(key, true)
 
-    /** Pozycja w ustawieniach (wołane ze smali Preferences). */
-    @JvmStatic
-    fun preference(activity: Activity): Preference = Preference(activity).apply {
-        title = AppUi.text(activity, "emmet_snippets_title")
-        summary = AppUi.text(activity, "emmet_snippets_help")
-        val icon = AppUi.id(activity, "preferences", "drawable")
-        if (icon != 0) setIcon(icon)
-        intent = Intent(activity, EmmetSnippetsActivity::class.java)
-    }
 
     @JvmStatic
     fun openHelp(activity: Activity, anchor: String = "custom") {
