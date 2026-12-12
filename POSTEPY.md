@@ -326,4 +326,5 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/R
 - [x] Ctrl+K potwierdzony na urządzeniu („wszystko działa, Ctrl+K ok”).
 - Pomoc: skrót owijania Ctrl+K (było Ctrl+Shift+A), w „Files” dopisany limit 1 MB i brak kolorowania linii > 10 000 znaków.
   Build końcowy: SHA-256 `aade371c…a41d` (check_apk: wszystko OK).
-- [ ] Tag i Release `2026.12.15` – właściciel; treść w `android/2026-12-15/RELEASE_NOTES.md`.
+- [x] Tag i Release `2026.12.15` opublikowane przez właściciela; `tools/verify_release.sh 2026.12.15` – wszystko OK
+  (tag = main `1a9f30b`, asset SHA-256 `aade371c…a41d`, certyfikat `1cb5322e…ef57`, zipalign, opis = RELEASE_NOTES.md).
