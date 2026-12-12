@@ -52,10 +52,6 @@ class EditorKeys(private val a: DroidEditActivity, private val prefs: SharedPref
             if (up && index < a.openDocuments.size) a.changeDocument(index, true)
             return true
         }
-        if (code == KeyEvent.KEYCODE_MENU && a.hasNoModifiers(e) && up && !prefs.getBoolean("actionBar", true)) {
-            a.menuLayout.toggle()
-            return true
-        }
         val plain = !e.isShiftPressed && !ctrl(e) && !e.isAltPressed
         when {
             code == KeyEvent.KEYCODE_TAB && plain -> {
@@ -195,9 +191,6 @@ class EditorKeys(private val a: DroidEditActivity, private val prefs: SharedPref
             k("shortcut_find_menu", MENUS, "action_bar_find_replace", "1,0,0,34") { act("action_find") },
             k("shortcut_undo", EDIT, "action_bar_undo", "1,0,0,54") { act("action_undo") },
             k("shortcut_redo", EDIT, "action_bar_redo", "1,0,0,53") { act("action_redo") },
-            k("shortcut_document_list", MENUS, "action_bar_toggle_document_list", "1,0,1,32") {
-                DroidEditActivity.`access$30`(a).animateToggle()
-            },
             k("shortcut_find_again", MENUS, "action_bar_find_again", "1,0,0,46") {
                 DroidEditActivity.`access$50`(a, DroidEditActivity.`access$49`(a).isChecked, true)
             },

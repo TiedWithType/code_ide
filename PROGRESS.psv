@@ -49,3 +49,5 @@
 2.0.0|x|b|dd5c7525…81f5: M5b; check_apk OK; punkty 36–37 niesprawdzone
 2.0.0|x|i|M5c: menu paska akcji (onOptionsItemSelected 864 + onPrepareOptionsMenu 221 linii smali) → EditorMenu.kt; rejestr EditorActions wspólny dla menu i skrótów; make_public zamiast access$NN
 2.0.0|x|b|43083987…9314: M5c; check_apk OK; punkty 36–38 niesprawdzone
+2.0.0|x|f|M5d: pasek akcji, menu skrócone, karty, ukryta lista dokumentów i podzielony pasek na stałe; usunięte: 5 przełączników Wyglądu, dolne menu (menu_view, 16 klas, przyciski, stopka), menu action_bar, lista nawigacji ($62), skrót listy dokumentów; podmenu Tekst zawsze w pasku bez akcji z wiersza klawiszy; wiersz akcji (actionKeys) domyślnie włączony
+2.0.0|x|b|040b4a41…3e32: M5d; check_apk OK; punkty 36–39 niesprawdzone

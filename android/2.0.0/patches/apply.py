@@ -614,6 +614,161 @@ def m5c_menu(R):
     print('  M5c menu → EditorMenu, rejestr EditorActions')
 
 
+# ---------------------------------------------------------------- M5d: jeden wygląd (pasek akcji, karty)
+M5D_PREFS = {'actionBar': 3, 'alternativeActionBar': 1, 'actionBarTabs': 1, 'hideDocumentList': 3, 'splitActionBar': 1}
+M5D_STRINGS = [f'pref_{k}{s}' for k in ('action_bar', 'alternative_action_bar', 'action_bar_tabs', 'hide_document_list',
+                                       'split_action_bar') for s in ('', '_enabled', '_disabled')]
+# dolne menu (menu_view): pola widoków usuwane razem z findViewById i słuchaczami
+M5D_VIEWS = ('menuLayout', 'newFileButton', 'openFileButton', 'saveFileButton', 'closeFileButton', 'undoButton',
+             'redoButton', 'openFindButton', 'shareButton', 'settingsButton', 'footer', 'footerEncoding', 'footerlayout')
+M5D_MENU_DRAWABLES = ('new_file_selector', 'open_file_selector', 'save_file_selector', 'close_file_selector',
+                      'undo_selector', 'redo_selector', 'find_selector', 'share_selector', 'settings_selector',
+                      'open_drawer_h', 'close_drawer_h')
+# podmenu „Tekst”: akcje z przewijanego wiersza dodatkowych klawiszy znikają z menu (zostają skróty i klawisze)
+M5D_TEXT_GONE = ('expand', 'toggle_comment', 'wrap_abbreviation', 'move_up', 'move_down', 'change_case', 'sort_lines',
+                 'remove_duplicates')
+DA = 'Lcom/aor/droidedit/DroidEditActivity;'
+
+
+def smali_method(t, sig):
+    """(start, end) metody o podanej sygnaturze (np. 'updateFooter()V')."""
+    m = re.search(rf'\.method [^\n]*\b{re.escape(sig)}\n.*?\.end method\n', t, re.S)
+    assert m, f'brak metody {sig}'
+    return m.start(), m.end()
+
+
+def replace_method(t, sig, body):
+    a, b = smali_method(t, sig)
+    head = t[a:t.index('\n', a) + 1]
+    return t[:a] + head + body + '.end method\n' + t[b:]
+
+
+def drop_dead_blocks(t):
+    """Usuwa bloki `:cond_N … goto/return` bez odwołań, do których nie da się wejść (poprzednia instrukcja to skok)."""
+    while True:
+        changed = False
+        for a, b in [(m.start(), m.end()) for m in re.finditer(r'\.method .*?\.end method\n', t, re.S)]:
+            body = t[a:b]
+            for m in re.finditer(r'\n    :(cond_\w+)\n(.*?\n    (?:goto(?:/16|/32)? :\w+|return(?:-\w+)?(?: \w+)?|throw \w+)\n)', body, re.S):
+                label, block = m.group(1), m.group(2)
+                if re.search(rf':{label}\b', body[:m.start()] + body[m.end():]): continue
+                if re.search(r'\n    [:.](?!end local|restart local|local)', block): continue   # inne etykiety / try
+                prev = [l for l in body[:m.start()].split('\n') if l.strip() and not l.strip().startswith('.')]
+                if not re.match(r'\s*(goto|return|throw)', prev[-1]): continue
+                body = body[:m.start()] + '\n' + body[m.end():]
+                t = t[:a] + body + t[b:]; changed = True
+                break
+            if changed: break
+        if not changed: return t
+
+
+def m5d_appearance(R):
+    """M5d: pasek akcji, menu skrócone, karty, ukryta lista dokumentów i podzielony pasek – na stałe; bez dolnego menu
+    (menu_view), listy nawigacji ($62), menu action_bar i 5 przełączników w Ustawieniach. Podmenu „Tekst” w pasku."""
+    f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
+    for key, n in M5D_PREFS.items():   # getBoolean(key) ≡ true: znika odczyt i skok do gałęzi „wyłączone”
+        t, k = re.subn(rf'    const-string/jumbo (v\d+), "{key}"\n\n    invoke-interface \{{v\d+, \1, v\d+\}}, '
+                       r'Landroid/content/SharedPreferences;->getBoolean\(Ljava/lang/String;Z\)Z\n\n'
+                       r'    move-result (v\d+)\n\n    if-eqz \2, :cond_\w+\n\n', '', t)
+        assert k == n, f'M5d: {key} {k}≠{n}'
+    # menu: zawsze alternative_action_bar
+    t = sub1(t, re.search(r'    :cond_\w+\n    sget (v\d+), Lcom/aor/droidedit/lib/R\$menu;->action_bar:I\n\n.*?goto :goto_\d+\n',
+                          t, re.S).group(0), '', 'action_bar')
+    # onStart: pasek zawsze widoczny (bez gałęzi „brak paska” z dolnym menu)
+    m = re.search(r'    if-eqz (v\d+), :cond_\w+\n\n(    invoke-virtual \{p0\}, ' + re.escape(DA)
+                  + r'->getActionBar\(\)Landroid/app/ActionBar;\n\n    move-result-object \1\n\n    const-string/jumbo v\d+, ""\n)', t)
+    assert m, 'onStart: getActionBar'
+    t = t.replace(m.group(0), m.group(2), 1)
+    m = re.search(r'    :(cond_\w+)\n    invoke-virtual \{p0\}, ' + re.escape(DA) + r'->getActionBar\(\)Landroid/app/ActionBar;\n\n'
+                  r'    move-result-object (v\d+)\n\n    if-eqz \2, :(cond_\w+)\n\n.*?->hide\(\)V\n\n    :\3\n.*?goto/16 :goto_\d+\n', t, re.S)
+    assert m and 'menuLayout' in m.group(0), 'onStart: gałąź bez paska'
+    t = t.replace(m.group(0), '')
+    t, k = re.subn(r'    iget-object (v\d+), p0, ' + re.escape(DA) + r'->menuLayout:Landroid/widget/SlidingDrawer;\n\n'
+                   r'    invoke-virtual \{\1, v\d+\}, Landroid/widget/SlidingDrawer;->setVisibility\(I\)V\n\n', '', t)
+    assert k == 1, 'onStart: menuLayout'
+    # pola dolnego menu: findViewById, słuchacze (klasy anonimowe do usunięcia), pozostałe użycia
+    gone = []
+    for v in M5D_VIEWS:
+        fld = re.escape(f'{DA}->{v}:')
+        t, k = re.subn(r'    sget (v\d+), Lcom/aor/droidedit/lib/R\$id;->\w+:I\n\n    invoke-virtual \{p0, \1\}, '
+                       + re.escape(DA) + r'->findViewById\(I\)Landroid/view/View;\n\n    move-result-object \1\n\n'
+                       r'    check-cast \1, L[\w/]+;\n\n    iput-object \1, p0, ' + fld + r'L[\w/]+;\n\n', '', t)
+        assert k == 1, f'M5d: findViewById {v}'
+        for m in list(re.finditer(r'    iget-object (v\d+), p0, ' + fld + r'L[\w/]+;\n\n    new-instance (v\d+), (L[\w/$]+;)\n\n'
+                                  r'    invoke-direct \{\2, p0\}, \3-><init>\([^)]*\)V\n\n'
+                                  r'    invoke-virtual \{\1, \2\}, L[\w/]+;->setOn\w+Listener\([^)]*\)V\n\n', t)):
+            gone.append(m.group(3)); t = t.replace(m.group(0), '', 1)
+    # stan przycisków: tylko odświeżenie menu paska
+    def sync(checks):
+        return ('    .locals 3\n\n    monitor-enter p0\n\n    :try_start_0\n'
+                f'    invoke-direct {{p0}}, {DA}->getCurrentDocument()Lcom/aor/droidedit/document/Document;\n\n'
+                '    move-result-object v0\n\n' + checks +
+                '    :try_end_0\n    .catchall {:try_start_0 .. :try_end_0} :catchall_0\n\n    monitor-exit p0\n\n    return-void\n\n'
+                '    :catchall_0\n    move-exception v0\n\n    monitor-exit p0\n\n    throw v0\n')
+    def check(test, fld, n):
+        return (f'    invoke-virtual {{v0}}, Lcom/aor/droidedit/document/Document;->{test}()Z\n\n    move-result v1\n\n'
+                f'    iget-boolean v2, p0, {DA}->{fld}:Z\n\n    if-eq v2, v1, :cond_{n}\n\n'
+                f'    iput-boolean v1, p0, {DA}->{fld}:Z\n\n    invoke-virtual {{p0}}, {DA}->invalidateOptionsMenu()V\n\n    :cond_{n}\n')
+    t = replace_method(t, 'updateSaveState()V', sync(check('changed', 'lastSaveState', 0)))
+    t = replace_method(t, 'updateUndoRedoState()V', sync(
+        check('canUndo', 'lastUndoState', 0) + check('canRedo', 'lastRedoState', 1)))
+    # stopka dolnego menu → tylko odświeżenie kart
+    t = replace_method(t, 'updateFooter()V', f'    .locals 0\n\n    invoke-direct {{p0}}, {DA}->updateTabs()V\n\n    return-void\n')
+    # marginesy: bez wysokości stopki i ikony uchwytu dolnego menu
+    a, b = smali_method(t, 'adjustClosedMenu()V'); body = t[a:b]
+    body = sub1(body, re.search(r'    iget-object (v\d+), p0, ' + re.escape(DA) + r'->footerlayout:.*?    :cond_0\n', body, re.S).group(0),
+                '', 'adjustClosedMenu stopka')
+    body = sub1(body, re.search(r'    sget v\d+, Lcom/aor/droidedit/lib/R\$id;->menudrawerbutton:I\n.*?setImageResource\(I\)V\n\n', body, re.S).group(0),
+                '', 'adjustClosedMenu uchwyt')
+    body = body.replace('adjustClosedMenu()V', 'adjustMargins()V', 1)
+    t = t[:a] + body + t[b:]
+    a, b = smali_method(t, 'adjustOpenedMenu()V'); t = t[:a] + t[b:]
+    t = replace_method(t, 'adjustMenus()V', (
+        f'    .locals 1\n\n    invoke-virtual {{p0}}, {DA}->adjustMargins()V\n\n'
+        f'    iget-object v0, p0, {DA}->documentListDrawer:Landroid/widget/SlidingDrawer;\n\n'
+        '    invoke-virtual {v0}, Landroid/widget/SlidingDrawer;->isOpened()Z\n\n    move-result v0\n\n    if-eqz v0, :cond_0\n\n'
+        f'    invoke-direct {{p0}}, {DA}->adjustOpenedDrawer()V\n\n    return-void\n\n    :cond_0\n'
+        f'    invoke-direct {{p0}}, {DA}->adjustClosedDrawer()V\n\n    return-void\n'))
+    t = drop_dead_blocks(t)
+    t = re.sub(r'\.field [^\n]* (' + '|'.join(M5D_VIEWS) + r'):[^\n]*\n\n?', '', t)
+    gone += ['Lcom/aor/droidedit/DroidEditActivity$62;']
+    wr(f, t)
+    for c in gone:   # klasy anonimowe dolnego menu i listy nawigacji
+        (R/'smali'/(c[1:-1] + '.smali')).unlink()
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    for v in M5D_VIEWS: assert f'{DA}->{v}:' not in code, f'M5d: zostało pole {v}'
+    for c in gone: assert c not in code, f'M5d: zostało odwołanie do {c}'
+    assert 'adjustOpenedMenu' not in code and 'adjustClosedMenu' not in code
+    for k in M5D_PREFS: assert f', "{k}"\n' not in code, f'M5d: zostało {k}'
+    # zasoby: layout dolnego menu, menu action_bar, lista nawigacji, napisy ustawień
+    for lay in ('main_window.xml', 'main_window_wrapped.xml'):
+        p = R/'res/layout'/lay; wr(p, sub1(rd(p), '        <include layout="@layout/menu_view" />\n', '', lay))
+    items = [('layout', 'menu_view'), ('layout', 'navigation_dropdown'), ('menu', 'action_bar')]
+    items += [('string', s) for s in M5D_STRINGS]
+    items += [('id', i) for i in ('SlidingDrawerMenu', 'menu', 'newFileButton', 'openFileButton', 'saveFileButton',
+                                  'closeFileButton', 'undoButton', 'redoButton', 'openFindButton', 'share', 'settings',
+                                  'footerLayout', 'footer', 'menudrawerbutton', 'footer_encoding')]
+    files = ['layout/menu_view.xml', 'layout/navigation_dropdown.xml', 'menu/action_bar.xml']
+    for d in M5D_MENU_DRAWABLES:
+        items.append(('drawable', d)); files += [str(p.relative_to(R/'res')) for p in R.glob(f'res/drawable*/{d}.*')]
+    n = drop_resources(R, items, files)
+    # styl ikon dolnego menu
+    p = R/'res/values/styles.xml'; s = rd(p)
+    s = sub1(s, re.search(r'    <style name="MenuIcon">.*?</style>\n', s, re.S).group(0), '', 'MenuIcon'); wr(p, s)
+    p = R/'res/values/public.xml'; wr(p, re.sub(r'\s*<public type="style" name="MenuIcon" id="0x[0-9a-f]+" />', '', rd(p)))
+    for q in R.glob('smali*/**/R$style.smali'):
+        wr(q, re.sub(r'\.field public static final MenuIcon:I = 0x[0-9a-f]+\n\n?', '', rd(q)))
+    assert '@style/MenuIcon' not in ''.join(rd(q) for q in R.glob('res/**/*.xml'))
+    # podmenu „Tekst” w pasku (zawsze), bez akcji z przewijanego wiersza klawiszy
+    p = R/'res/menu/alternative_action_bar.xml'; s = rd(p)
+    s = sub1(s, 'android:id="@id/action_text_actions" android:title="@string/action_bar_text_actions" android:showAsAction="ifRoom"',
+             'android:id="@id/action_text_actions" android:title="@string/action_bar_text_actions" android:showAsAction="always"', 'text_actions')
+    for a_ in M5D_TEXT_GONE:
+        s = sub1(s, re.search(rf'            <item [^>]*android:id="@id/action_{a_}"[^>]*/>\n', s).group(0), '', a_)
+    wr(p, s)
+    print(f'  M5d wygląd: pasek akcji na stałe, bez dolnego menu ({len(gone)} klas), zasoby −{n + 1}, „Tekst” w pasku')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -649,6 +804,7 @@ def main(root, patch):
     m5a_encoding(R)
     m5b_keys(R)
     m5c_menu(R)
+    m5d_appearance(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     print('zastosowano')

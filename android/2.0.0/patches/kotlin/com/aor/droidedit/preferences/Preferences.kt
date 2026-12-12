@@ -115,15 +115,6 @@ class Preferences : Activity() {
         val fonts = arrayOf(FontTypes.DroidSans, FontTypes.SourceCode, FontTypes.Anonymous, FontTypes.DejaVu)
         choice("fontFace", FontTypes.DroidSans, "pref_font_face", "pref_select_font_face", fonts, fonts)
         number("fontSize", "12", "pref_font_size", "pref_select_font_size")
-        switch("actionBar", true, "pref_action_bar", "pref_action_bar_enabled", "pref_action_bar_disabled")
-        switch("alternativeActionBar", true, "pref_alternative_action_bar", "pref_alternative_action_bar_enabled",
-            "pref_alternative_action_bar_disabled", dependsOn = "actionBar")
-        switch("actionBarTabs", true, "pref_action_bar_tabs", "pref_action_bar_tabs_enabled", "pref_action_bar_tabs_disabled",
-            dependsOn = "actionBar")
-        switch("hideDocumentList", true, "pref_hide_document_list", "pref_hide_document_list_enabled",
-            "pref_hide_document_list_disabled", dependsOn = "actionBar")
-        switch("splitActionBar", true, "pref_split_action_bar", "pref_split_action_bar_enabled", "pref_split_action_bar_disabled",
-            dependsOn = "actionBar")
         switch("infoPanel", false, "pref_info_panel", "pref_info_panel_active", "pref_info_panel_inactive")
         switch("lowProfile", false, "pref_low_profile", "pref_low_profile_active", "pref_low_profile_inactive")
     }
@@ -134,7 +125,7 @@ class Preferences : Activity() {
             "pref_syntax_highlighting_inactive")
         switch("lineWrap", true, "pref_line_wrap", "pref_line_wrap_active", "pref_line_wrap_inactive")
         switch("extraKeys", false, "pref_extra_keys", "pref_extra_keys_active", "pref_extra_keys_inactive")
-        switch(ExtraRow.PREF, false, "pref_action_keys", "pref_action_keys_active", "pref_action_keys_inactive")
+        switch(ExtraRow.PREF, true, "pref_action_keys", "pref_action_keys_active", "pref_action_keys_inactive")
         choice("lineBreak", "linux", "pref_line_break", "pref_line_break",
             arrayOf("Linux (\\n)", "Windows (\\r\\n)", "Mac OS (\\r)"), arrayOf("linux", "windows", "mac"))
         switch("readOnly", false, "pref_read_only", "pref_read_only_active", "pref_read_only_inactive")

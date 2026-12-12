@@ -15,7 +15,6 @@ public class DroidEditActivity extends android.app.Activity {
     /** Bieżący dokument (Document jest w Kotlinie – stub nie może go nazwać). */
     public Object compatDocument() { return null; }
     // M5b: EditorKeys (Kotlin, ten sam pakiet) – pola i metody z smali
-    protected android.widget.SlidingDrawer menuLayout;
     protected String tabCharacter;
     protected com.aor.droidedit.custom.ObservableEditText textEditor;
     protected synchronized void changeDocument(int id, boolean saveState) {}
@@ -30,7 +29,6 @@ public class DroidEditActivity extends android.app.Activity {
     public void removeDuplicateLines() {}
     public void compatSave(boolean saveAs) {}
     public void compatOpen() {}
-    static android.widget.SlidingDrawer access$30(DroidEditActivity a) { return null; }
     static android.widget.ToggleButton access$49(DroidEditActivity a) { return null; }
     static boolean access$50(DroidEditActivity a, boolean b, boolean c) { return false; }
     // M5c: metody i pola publiczne łatką (dawniej prywatne, wołane przez access$NN)

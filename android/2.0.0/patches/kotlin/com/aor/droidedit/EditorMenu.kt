@@ -62,7 +62,6 @@ object EditorMenu {
                 enable(sub, a, "action_copy", selection)
                 val clip = (a.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip
                 enable(sub, a, "action_paste", clip != null && clip.itemCount > 0 && !clip.getItemAt(0).coerceToText(a).isNullOrEmpty())
-                enable(sub, a, "action_expand", a.canEmmetExpand())
             }
             "action_read_only" -> {
                 toggle(a, item, "readOnly")

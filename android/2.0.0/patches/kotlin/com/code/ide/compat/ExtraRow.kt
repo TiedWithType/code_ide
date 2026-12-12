@@ -5,7 +5,7 @@ import android.inputmethodservice.KeyboardView
 import android.preference.PreferenceManager
 
 /**
- * Akcje edycji w wierszu dodatkowych klawiszy (ustawienie „actionKeys”, domyślnie wyłączone): za symbolami
+ * Akcje edycji w wierszu dodatkowych klawiszy (ustawienie „actionKeys”, domyślnie włączone): za symbolami
  * przenieś linie, wielkość liter, sortuj, powtórzone, komentarz, Emmet, owiń – jeden wiersz przewijany w bok
  * (ScrollKeyboardView), żeby z paskiem podpowiedzi nie zajmować dwóch wierszy. Kody -101…-108 obsługuje
  * DroidEditActivity.extraRowKey (łatka smali).
@@ -18,7 +18,7 @@ object ExtraRow {
     fun apply(view: KeyboardView?) {
         if (view == null) return
         val ctx = view.context
-        val name = if (PreferenceManager.getDefaultSharedPreferences(ctx).getBoolean(PREF, false)) "keyboard_actions" else "keyboard"
+        val name = if (PreferenceManager.getDefaultSharedPreferences(ctx).getBoolean(PREF, true)) "keyboard_actions" else "keyboard"
         if (view.tag == name) return
         val res = AppUi.id(ctx, name, "xml")
         if (res == 0) return
