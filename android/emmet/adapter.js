@@ -106,7 +106,10 @@ function markFields(snippets) {
 const voidTags = new Set('area base br col embed hr img input link meta param source track wbr'.split(' '));
 // Small context scanner, not an HTML validator. Do not expand inside comments,
 // ordinary attributes or script bodies. A style block/attribute switches to CSS.
-function htmlContext(prefix) {
+// `before` describes text cut off before the 64 Ki window (host scan): 'comment', 'script' or 'style'.
+function htmlContext(prefix, before) {
+    const seed = {comment: '<!--', script: '<script>', style: '<style>'}[before];
+    if (seed) prefix = seed + prefix;
     const stack = [];
     const token = /<!--[\s\S]*?(?:-->|$)|<\/?([A-Za-z][\w:-]*)(?:\s+(?:[^>"']|"[^"]*"|'[^']*')*)?\s*\/?\s*>/g;
     let match, raw = '', lastEnd = 0;
@@ -149,7 +152,7 @@ export function expand(req) {
         let syntax = syntaxName(req.syntax);
         let context = {};
         // For JSX the host is JavaScript: don't interpret comparisons/strings as HTML.
-        if (syntax === 'html' || syntax === 'xhtml') context = htmlContext(text.slice(0, low));
+        if (syntax === 'html' || syntax === 'xhtml') context = htmlContext(text.slice(0, low), req.before);
         if (context.blocked) throw new Error('context');
         if (context.css) syntax = 'css';
         const type = ['css', 'scss', 'sass', 'stylus'].includes(syntax) ? 'stylesheet' : 'markup';
@@ -262,7 +265,7 @@ export function suggest(req) {
     try {
         if (req.start !== req.end || req.text.length > MAX_DOC) return [];
         let syntax = syntaxName(req.syntax);
-        const ctx = ['html','xhtml'].includes(syntax) ? htmlContext(req.text.slice(0,req.start)) : {};
+        const ctx = ['html','xhtml'].includes(syntax) ? htmlContext(req.text.slice(0,req.start), req.before) : {};
         if (ctx.blocked) return [];
         if (ctx.css) syntax='css';
         const css=['css','scss','sass','stylus'].includes(syntax);

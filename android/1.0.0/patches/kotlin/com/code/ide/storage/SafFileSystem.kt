@@ -1,0 +1,218 @@
+package com.code.ide.storage
+
+import android.content.ContentResolver
+import android.content.Context
+import android.database.Cursor
+import android.net.Uri
+import android.provider.DocumentsContract
+import android.provider.DocumentsContract.Document
+import android.webkit.MimeTypeMap
+import com.aor.droidedit.fs.exception.FSException
+import com.aor.droidedit.fs.implementation.FSElement
+import com.aor.droidedit.fs.implementation.FSFile
+import com.aor.droidedit.fs.implementation.FSFolder
+import com.aor.droidedit.fs.implementation.FileSystem
+import com.aor.droidedit.fs.tasks.listeners.DownloadListener
+import com.aor.droidedit.fs.tasks.listeners.UploadListener
+import com.code.ide.compat.UriBridge
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.util.Locale
+
+/**
+ * Folder udostępniony przez Storage Access Framework (dowolny dostawca dokumentów: pamięć
+ * wewnętrzna, karta SD, Termux, chmura…). Pliki są pobierane do kopii roboczej i zapisywane
+ * z powrotem przez ContentResolver – jak w pozostałych systemach plików aplikacji.
+ *
+ * [tree] == null oznacza pozycję „Dodaj folder…”: inicjalizacja otwiera systemowy wybór folderu.
+ */
+class SafFileSystem(var tree: String?) : FileSystem() {
+
+    override fun getUID(): String = if (tree == null) "SAF" else "SAF:$tree"
+
+    override fun getIcon(): Int = Res.drawable(if (tree == null) "ic_fs_saf_add" else "ic_fs_saf")
+
+    override fun toString(): String = tree?.let { SafTrees.fallbackLabel(Uri.parse(it)) } ?: "SAF"
+
+    override fun isInitialized(context: Context): Boolean = tree?.let { SafTrees.granted(context, Uri.parse(it)) } ?: false
+
+    override fun initialize(context: Context, start: Boolean): FileSystem.INIT = when {
+        isInitialized(context) -> FileSystem.INIT.SUCCESS
+        start -> FileSystem.INIT.WAIT // StorageAccess.request otworzy wybór folderu
+        else -> FileSystem.INIT.FAILED
+    }
+
+    override fun unlink(context: Context) {
+        tree?.let { SafTrees.remove(context, Uri.parse(it)) }
+    }
+
+    private fun treeUri(): Uri = Uri.parse(tree ?: throw FSException(FSException.REASON.AUTH))
+
+    override fun getDefaultFolder(): FSFolder {
+        val t = treeUri()
+        return SafFolder(tree!!, DocumentsContract.getTreeDocumentId(t), SafTrees.fallbackLabel(t), null, null)
+    }
+
+    override fun getLastFolder(context: Context): FSFolder {
+        val last = try { super.getLastFolder(context) } catch (e: Exception) { null }
+        return if (last is SafFolder && last.tree == tree) last else getDefaultFolder()
+    }
+
+    override fun getFiles(context: Context, folder: FSFolder): List<FSElement> {
+        val dir = folder as SafFolder
+        val real = dir
+        val out = ArrayList<FSElement>()
+        val uri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri(), real.documentId)
+        query(context.contentResolver, uri) { c ->
+            val id = c.getString(0)
+            val name = c.getString(1) ?: id
+            val mime = c.getString(2)
+            val modified = if (c.isNull(3)) 0L else c.getLong(3)
+            val size = if (c.isNull(4)) -1L else c.getLong(4)
+            out.add(
+                if (Document.MIME_TYPE_DIR == mime) SafFolder(tree!!, id, name, real, null).also { it.setLastModified(modified) }
+                else SafFile(tree!!, id, name, real, modified, size)
+            )
+        } ?: throw FSException(FSException.REASON.PERMISSION)
+        real.parent?.let { out.add(it.asParentLink()) }
+        return out
+    }
+
+    override fun createFile(folder: FSFolder, name: String): FSFile =
+        SafFile(tree!!, null, name.trim(), folder as SafFolder, -1L, -1L)
+
+    override fun createFolder(context: Context, folder: FSFolder, name: String): FSFolder? {
+        val parent = folder as SafFolder
+        val uri = DocumentsContract.createDocument(context.contentResolver,
+            DocumentsContract.buildDocumentUriUsingTree(treeUri(), parent.documentId), Document.MIME_TYPE_DIR, name.trim())
+            ?: return null
+        return SafFolder(tree!!, DocumentsContract.getDocumentId(uri), name.trim(), parent, null)
+    }
+
+    override fun download(context: Context, file: FSFile, listener: DownloadListener?) {
+        val f = file as SafFile
+        val id = resolve(context, f) ?: throw FSException(FSException.REASON.NOTFOUND)
+        val local = File(f.localPath ?: throw FSException(FSException.REASON.UNKNOWN))
+        val tmp = File(local.path + ".part")
+        try {
+            val input = context.contentResolver.openInputStream(DocumentsContract.buildDocumentUriUsingTree(treeUri(), id))
+                ?: throw FSException(FSException.REASON.PERMISSION)
+            input.use { i -> FileOutputStream(tmp).use { UriBridge.pump(i, it) } }
+            if (!tmp.renameTo(local)) {
+                local.delete()
+                if (!tmp.renameTo(local)) throw FSException(FSException.REASON.UNKNOWN)
+            }
+            f.lastModified = lastModified(context, f)
+        } catch (e: FSException) {
+            throw e
+        } catch (e: SecurityException) {
+            throw FSException(FSException.REASON.PERMISSION)
+        } catch (e: Exception) {
+            throw FSException(e.toString(), FSException.REASON.UNKNOWN)
+        } finally {
+            tmp.delete()
+        }
+    }
+
+    override fun upload(context: Context, file: FSFile, listener: UploadListener?) {
+        val f = file as SafFile
+        try {
+            val id = resolve(context, f) ?: create(context, f) ?: throw FSException(FSException.REASON.PERMISSION)
+            val out = UriBridge.openForWrite(context.contentResolver, DocumentsContract.buildDocumentUriUsingTree(treeUri(), id))
+                ?: throw FSException(FSException.REASON.PERMISSION)
+            out.use { o -> FileInputStream(f.localPath).use { UriBridge.pump(it, o) } }
+            f.lastModified = lastModified(context, f)
+        } catch (e: FSException) {
+            throw e
+        } catch (e: SecurityException) {
+            throw FSException(FSException.REASON.PERMISSION)
+        } catch (e: Exception) {
+            throw FSException(e.toString(), FSException.REASON.UNKNOWN)
+        }
+    }
+
+    override fun fileExists(context: Context, file: FSFile): Boolean = resolve(context, file as SafFile) != null
+
+    override fun lastModified(context: Context, file: FSFile): Long {
+        val id = resolve(context, file as SafFile) ?: return 0L
+        var time = 0L
+        query(context.contentResolver, DocumentsContract.buildDocumentUriUsingTree(treeUri(), id)) { c ->
+            if (!c.isNull(3)) time = c.getLong(3)
+        }
+        return time
+    }
+
+    /** Identyfikator dokumentu; dla pliku utworzonego w oknie zapisu – wyszukanie po nazwie w folderze. */
+    private fun resolve(context: Context, file: SafFile): String? {
+        file.documentId?.let { return it }
+        val parent = file.parent ?: return null
+        var found: String? = null
+        query(context.contentResolver, DocumentsContract.buildChildDocumentsUriUsingTree(treeUri(), parent.documentId)) { c ->
+            if (found == null && file.getName() == c.getString(1) && c.getString(2) != Document.MIME_TYPE_DIR) found = c.getString(0)
+        }
+        file.documentId = found
+        return found
+    }
+
+    private fun create(context: Context, file: SafFile): String? {
+        val parent = file.parent ?: return null
+        val ext = file.getName().substringAfterLast('.', "").lowercase(Locale.ROOT)
+        // nieznane rozszerzenia jako octet-stream – dostawca nie dopisze wtedy własnego (np. „.txt”)
+        val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "application/octet-stream"
+        val uri = DocumentsContract.createDocument(context.contentResolver,
+            DocumentsContract.buildDocumentUriUsingTree(treeUri(), parent.documentId), mime, file.getName()) ?: return null
+        val id = DocumentsContract.getDocumentId(uri)
+        file.documentId = id
+        return id
+    }
+
+    companion object {
+        private const val serialVersionUID = 20261213L
+        private val COLUMNS = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME,
+            Document.COLUMN_MIME_TYPE, Document.COLUMN_LAST_MODIFIED, Document.COLUMN_SIZE)
+
+        /** Zapytanie o dokumenty; null, gdy dostawca odmówił (brak zgody, folder usunięty). */
+        internal fun query(resolver: ContentResolver, uri: Uri, row: (Cursor) -> Unit): Unit? = try {
+            resolver.query(uri, COLUMNS, null, null, null)?.use { c -> while (c.moveToNext()) row(c) }
+        } catch (e: SecurityException) {
+            null
+        } catch (e: IllegalArgumentException) {
+            null
+        }
+    }
+}
+
+/** Plik w folderze SAF; [documentId] == null – plik jeszcze nie istnieje (okno „Zapisz jako”). */
+class SafFile(
+    val tree: String,
+    var documentId: String?,
+    private val fileName: String,
+    val parent: SafFolder?,
+    modified: Long,
+    private val size: Long,
+) : FSFile(modified) {
+    override fun getName(): String = fileName
+    override fun getPath(): String = (parent?.getDisplayPath()?.trimEnd('/') ?: "") + "/" + fileName
+    override fun getDisplayPath(): String = getPath()
+    override fun getSize(): String = if (size < 0) "" else SafTrees.size(size)
+
+    companion object { private const val serialVersionUID = 20261213L }
+}
+
+/** Folder SAF; [link] != null oznacza pozycję „..” wskazującą ten folder. */
+class SafFolder(
+    val tree: String,
+    val documentId: String,
+    private val title: String,
+    val parent: SafFolder?,
+    private val link: String?,
+) : FSFolder(0L) {
+    fun asParentLink(): SafFolder = SafFolder(tree, documentId, title, parent, "..")
+
+    override fun getName(): String = link ?: title
+    override fun getPath(): String = (parent?.getPath()?.trimEnd('/') ?: "") + "/" + title
+    override fun getDisplayPath(): String = getPath()
+
+    companion object { private const val serialVersionUID = 20261213L }
+}

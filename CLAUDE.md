@@ -14,9 +14,9 @@ commit/push/tag/Release tylko za wyraźną zgodą i w zgodzonym zakresie; klucze
 - **Wersjonowanie: SemVer wg `PLAN.md` → „Wersjonowanie”** (następne wydanie = 1.0.0 „Inkwell”). Wersja raz na wydanie,
   buildy testowe i poprawki z testów bez nowego numeru; zmiany tylko w repo – bez wersji. Przed propozycją wydania
   sprawdź minimalny zakres i odstęp (tabela w `PLAN.md`).
-- `android/<data>/` — jedno wydanie: `build_<data>.sh`, `patches/apply_<data>.py` (łatki smali/zasobów),
+- `android/<wersja>/` (od 1.0.0; starsze: `android/<data>/`) — jedno wydanie: `build.sh`, `patches/apply.py` (łatki smali/zasobów),
   `patches/kotlin/` (własny kod → `classes3.dex`), `patches/stubs/` (stuby Javy do kompilacji), `test/`.
-  Najnowsze wydanie = katalog o najpóźniejszej dacie; buduje się z **opublikowanego APK poprzedniego wydania**
+  Najnowsze wydanie = katalog o najwyższej wersji; buduje się z **opublikowanego APK poprzedniego wydania**
   (asset Release `Code.IDE.apk`, `gh api repos/TiedWithType/code_ide/releases`).
 - `syntax/modes/` — tryby kolorowania (jEdit xmode), **źródło prawdy**; łatka wydania kopiuje je do
   `assets/syntax/modes`. Nazwy w `catalog` bez łączników, posortowane A–Z.
@@ -30,11 +30,11 @@ sh tools/setup_toolchain.sh "$SCRATCH/tc" && . "$SCRATCH/tc/env.sh"   # apktool,
 ## Polecenia
 
 ```sh
-# APK (przykład 2026.12.15); KEY/CERT = ścieżki do plików użytkownika
-sh android/2026-12-15/build_20261215.sh BAZA.apk android/2026-12-15/patches KEY.pk8 CERT.pem OUT.apk
-sh tools/check_apk.sh OUT.apk android/2026-12-15   # ~25 s: podpis, zipalign, wersja, verify_links, D8, U+200B,
+# APK (przykład 1.0.0, baza = Release 2026.12.15); KEY/CERT = ścieżki do plików użytkownika
+sh android/1.0.0/build.sh BAZA.apk KEY.pk8 CERT.pem OUT.apk
+sh tools/check_apk.sh OUT.apk android/1.0.0   # ~25 s: wersja SemVer, podpis, zipalign, verify_links, D8, U+200B,
                                                    # tryby = syntax/modes, regresja składni, Emmet z APK, testy hosta
-sh tools/verify_release.sh 2026.12.14 [SHA256]     # ~2 s: tag = main, pobrany asset, podpis, opis = RELEASE_NOTES.md
+sh tools/verify_release.sh 1.0.0 [SHA256]          # ~2 s: tag v1.0.0 = main, asset, wersja, podpis, opis = RELEASE_NOTES.md
 
 # Składnia – diagnoza pojedynczego trybu (z katalogu syntax/; C = katalog na klasy)
 javac -d $C -cp $JEDIT_JAR tools/*.java tests/EngineRegression.java
@@ -44,7 +44,7 @@ python3 -I tools/audit.py .                                            # audyt s
 ```
 
 Nowa reguła składni = nowy przypadek w `syntax/tests/cases.xml` + aktualizacja `syntax/TEST_RESULTS.txt`.
-Zmiana `adapter.js` = przebudowa `android/<data>/patches/assets/emmet/emmet.js` + przypadek w `android/emmet/test.cjs`.
+Zmiana `adapter.js` = przebudowa `android/<wersja>/patches/assets/emmet/emmet.js` + przypadek w `android/emmet/test.cjs`.
 
 ## Checklista pracy
 
@@ -53,8 +53,8 @@ Poprawki:
 - [ ] commit na gałąź roboczą; krótka informacja dla użytkownika
 
 Build – **tylko na prośbę użytkownika** (albo gdy zebrane poprawki są gotowe do sprawdzenia na telefonie):
-- [ ] `build_<data>.sh` + `tools/check_apk.sh`
-- [ ] sumy SHA-256 i opis zmian: `android/<data>/README.md`, `RELEASE_NOTES.md`, `README.md`, `POSTEPY.md`;
+- [ ] `build.sh` + `tools/check_apk.sh`
+- [ ] sumy SHA-256 i opis zmian: `android/<wersja>/README.md`, `RELEASE_NOTES.md`, `README.md`, `POSTEPY.md`;
       punkty do sprawdzenia: `ZGODNOSC.md`
 - [ ] `Code.IDE.apk` dla użytkownika (SendUserFile)
 
@@ -65,7 +65,7 @@ Wydanie:
 ## Oszczędna praca
 
 - Nie twórz nowych plików pomocniczych (skryptów, sond, notatek) bez potrzeby – używaj istniejących narzędzi
-  i scratchpadu; nowy katalog `android/<data>/` dopiero przy pierwszym buildzie nowego wydania.
+  i scratchpadu; nowy katalog `android/<wersja>/` dopiero przy pierwszym buildzie nowego wydania.
 
 - Pliki robocze (dekompilacja, APK, pobrane narzędzia) trzymaj w scratchpadzie, nie w repo (reguła 9).
 - Nie czytaj całych smali/dużych XML: `grep -n` + `sed -n a,bp`. `DroidEditActivity.smali` ma >10 tys. wierszy.

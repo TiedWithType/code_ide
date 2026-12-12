@@ -126,3 +126,14 @@ Aktualne źródła (od 2026.12.14): `android/2026-12-14/patches/kotlin/com/code/
 - `patches/kotlin/com/code/ide/compat/LineComments.kt` — zakomentuj/odkomentuj (znaki z trybów, kontekst script/style/php);
   `TagPairs.kt` — para tagów (`TagPairs`) i obserwator zmiany nazwy (`TagRename`, podpinany w `EditorAssist.start`);
   `EmmetBridge.wrap` — owiń skrótem. W łatce `ACTIONS`/`add_actions`: pozycja menu Edycja + skrót + ustawienie skrótu.
+
+## Wydanie 1.0.0 „Inkwell” (`android/1.0.0/`) — pierwsze SemVer
+
+- `build.sh BAZA.apk KEY CERT OUT` — wersja z `patches/apply.py` (`VERSION`, `PREV`, `--version-code`), ustawia
+  `apktool.yml`; schemat wspólny dla kolejnych wersji (kopiuj katalog, zmień `VERSION`/`PREV`).
+- `patches/apply.py` — numer wersji w pomocy, tryby z `syntax/modes`, `emmet.js`; zmiany wydania jako kolejne kroki `main`.
+- `EmmetBridge.before` — stan HTML odcięty przez okno 64 Ki (`comment`/`script`/`style`) → pole `before` żądania;
+  `adapter.js: htmlContext(prefix, before)`.
+- Kotlin, stuby, `build_kotlin.sh`, `deps.txt`, `verify_links.py`, testy – z 2026.12.15.
+- `tools/check_apk.sh` / `verify_release.sh` — kontrola wersji SemVer (versionName = katalog, versionCode z wzoru),
+  certyfikat klucza wydań, tag `vX.Y.Z`.

@@ -13,6 +13,11 @@ Zmiany Androida i instrukcja budowania: [android/README.md](android/README.md).
 - hardware accelerated
 - in-app update check via Help
 
+Versioning: from 1.0.0 „Inkwell” releases use SemVer (`MAJOR.MINOR.PATCH`, tags `vX.Y.Z`); earlier releases are dated.
+
+#### Screenshots
+<img src="Screenshots/1.0.0/editor-extra-keys.jpg" alt="Editor with the extra keys row" width="200" /> <img src="Screenshots/1.0.0/suggestion-bar.jpg" alt="Suggestion bar" width="200" /> <img src="Screenshots/1.0.0/editor-css.jpg" alt="CSS editing" width="200" /> <img src="Screenshots/1.0.0/change-syntax.jpg" alt="Change syntax" width="200" /> <img src="Screenshots/1.0.0/file-systems.jpg" alt="File systems" width="200" /> <img src="Screenshots/1.0.0/storage-folders.jpg" alt="Storage & folders" width="200" /> <img src="Screenshots/1.0.0/settings.jpg" alt="Settings" width="200" /> <img src="Screenshots/1.0.0/snippets-and-blocks.jpg" alt="Emmet snippets and code blocks" width="200" /> <img src="Screenshots/1.0.0/edit-snippet.jpg" alt="Edit snippet" width="200" /> <img src="Screenshots/1.0.0/add-code-block.jpg" alt="Add code block" width="200" /> <img src="Screenshots/1.0.0/theme-picker.jpg" alt="Theme picker" width="200" /> <img src="Screenshots/1.0.0/theme-editor.jpg" alt="Theme editor" width="200" /> <img src="Screenshots/1.0.0/color-picker.jpg" alt="Color picker" width="200" /> <img src="Screenshots/1.0.0/help.jpg" alt="Help" width="200" />
+
 ## Latest update — Expressive You 2026.12.15
 
 Version: `Expressive You - 2026.12.15`  
@@ -102,7 +107,7 @@ Build sources: [android/2026-12-13](android/2026-12-13/README.md) · Code review
 - Device: the 2026.12.13 checklist in `ZGODNOSC.md` was confirmed by the user on a phone (including Termux folders via SAF); cloud-drive folders were not tested because no cloud provider was available in the system picker.
 
 ### Screenshots
-New help pages from the APK (`assets/help`, rendered at phone size). Screenshots of the new in-app screens (suggestion bar, Storage & folders, code block editor) still need to be taken on a device.
+New help pages from the APK (`assets/help`, rendered at phone size). In-app screens: see Screenshots at the top.
 
 <img src="Screenshots/2026.12.13-help-code-blocks.jpg" alt="Help: code blocks" width="270" /> <img src="Screenshots/2026.12.13-help-suggestion-bar.jpg" alt="Help: suggestion bar" width="270" /> <img src="Screenshots/2026.12.13-help-storage-saf.jpg" alt="Help: storage and folders (SAF)" width="270" />
 

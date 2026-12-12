@@ -1,0 +1,200 @@
+package com.code.ide.compat
+
+import android.content.ContentResolver
+import android.content.ContentUris
+import android.content.Context
+import android.content.Intent
+import android.content.SharedPreferences
+import android.net.Uri
+import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import android.provider.DocumentsContract
+import android.provider.MediaStore
+import android.provider.OpenableColumns
+import android.widget.Toast
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.io.InputStream
+import java.io.OutputStream
+import java.security.MessageDigest
+
+/**
+ * Otwieranie plików przekazanych jako content:// (z innych aplikacji lub selektora systemowego).
+ * Gdy URI wskazuje zwykły plik w pamięci współdzielonej (i mamy do niego dostęp), edytowany jest
+ * bezpośrednio; inaczej kopia w cache/uri_docs, zapisywana z powrotem do URI po każdym zapisie.
+ */
+object UriBridge {
+    private const val PREFS = "uri_bridge"
+
+    @JvmStatic
+    fun open(context: Context, uri: Uri?): File? {
+        if (uri == null) return null
+        prune(context)
+        return resolveRealFile(context, uri) ?: copyToCache(context, uri)
+    }
+
+    /**
+     * 2026.12.13: sukces dopiero po close() strumienia – wielu dostawców zatwierdza zapis przy
+     * zamknięciu, a błąd zamknięcia był wcześniej przemilczany.
+     */
+    @JvmStatic
+    fun afterSave(context: Context?, file: File?) {
+        if (context == null || file == null) return
+        val target = prefs(context).getString(file.absolutePath, null) ?: return
+        var ok = false
+        try {
+            val out = openForWrite(context.contentResolver, Uri.parse(target))
+            if (out != null) {
+                out.use { o -> FileInputStream(file).use { pump(it, o) } }
+                ok = true
+            }
+        } catch (t: Throwable) {
+        }
+        if (!ok) toast(context, AppUi.text(context, "uri_write_back_failed"))
+    }
+
+    /** „wt” (z obcięciem); dostawcy bez tego trybu dostają „rwt”. */
+    internal fun openForWrite(resolver: ContentResolver, uri: Uri): OutputStream? = try {
+        resolver.openOutputStream(uri, "wt")
+    } catch (e: IllegalArgumentException) {
+        resolver.openOutputStream(uri, "rwt")
+    } catch (e: UnsupportedOperationException) {
+        resolver.openOutputStream(uri, "rwt")
+    }
+
+    internal fun resolveRealFile(context: Context, uri: Uri): File? {
+        var path: String? = null
+        try {
+            if (DocumentsContract.isDocumentUri(context, uri)) {
+                val id = DocumentsContract.getDocumentId(uri)
+                when (uri.authority) {
+                    "com.android.externalstorage.documents" -> {
+                        val colon = id.indexOf(':')
+                        if (colon > 0) {
+                            val volume = id.substring(0, colon)
+                            val rest = id.substring(colon + 1)
+                            path = if (volume.equals("primary", true))
+                                Environment.getExternalStorageDirectory().absolutePath + "/" + rest
+                            else "/storage/$volume/$rest"
+                        }
+                    }
+                    "com.android.providers.downloads.documents" -> when {
+                        id.startsWith("raw:") -> path = id.substring(4)
+                        id.matches(Regex("\\d+")) -> path = queryData(context,
+                            ContentUris.withAppendedId(Uri.parse("content://downloads/public_downloads"), id.toLong()))
+                    }
+                    "com.android.providers.media.documents" -> {
+                        val colon = id.indexOf(':')
+                        if (colon > 0) {
+                            val base = when (id.substring(0, colon)) {
+                                "image" -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+                                "video" -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+                                "audio" -> MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+                                else -> MediaStore.Files.getContentUri("external")
+                            }
+                            path = queryData(context, ContentUris.withAppendedId(base, id.substring(colon + 1).toLong()))
+                        }
+                    }
+                }
+            }
+            if (path == null) path = queryData(context, uri)
+        } catch (t: Throwable) {
+            path = null
+        }
+        if (path.isNullOrEmpty()) return null
+        return try {
+            val file = File(path).canonicalFile
+            if (allowedLocation(context, file) && file.isFile && file.canRead() && file.canWrite()) file else null
+        } catch (t: Throwable) {
+            null
+        }
+    }
+
+    /** Tylko pamięć współdzielona; nigdy katalog danych aplikacji (te pliki idą przez kopię). */
+    private fun allowedLocation(context: Context, file: File): Boolean {
+        val path = file.path
+        val data = context.applicationInfo.dataDir
+        if (data != null && PlatformCompat.contains(path, File(data).canonicalPath)) return false
+        val external = Environment.getExternalStorageDirectory().canonicalPath
+        return path.startsWith("$external/") || path.startsWith("/storage/") || path.startsWith("/sdcard/")
+    }
+
+    private fun queryData(context: Context, uri: Uri): String? = try {
+        @Suppress("DEPRECATION")
+        context.contentResolver.query(uri, arrayOf(MediaStore.MediaColumns.DATA), null, null, null)?.use { c ->
+            val i = c.getColumnIndex(MediaStore.MediaColumns.DATA)
+            if (c.moveToFirst() && i >= 0) c.getString(i) else null
+        }
+    } catch (t: Throwable) {
+        null
+    }
+
+    private fun copyToCache(context: Context, uri: Uri): File? {
+        val resolver = context.contentResolver
+        return try {
+            resolver.openInputStream(uri)?.use { input ->
+                val dir = File(File(context.cacheDir, "uri_docs"), sha1(uri.toString()))
+                dir.mkdirs()
+                val file = File(dir, safeName(displayName(resolver, uri)))
+                val tmp = File(dir, file.name + ".part")
+                FileOutputStream(tmp).use { pump(input, it) }
+                if (!tmp.renameTo(file)) { tmp.delete(); return null }
+                prefs(context).edit().putString(file.absolutePath, uri.toString()).apply()
+                try {
+                    resolver.takePersistableUriPermission(uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                } catch (t: Throwable) {
+                }
+                file
+            }
+        } catch (t: Throwable) {
+            null
+        }
+    }
+
+    /** Usuwa powiązania kopii, których plików już nie ma (np. po wyczyszczeniu cache). */
+    private fun prune(context: Context) {
+        val p = prefs(context)
+        val dead = p.all.keys.filter { !File(it).exists() }
+        if (dead.isNotEmpty()) p.edit().apply { dead.forEach { remove(it) } }.apply()
+    }
+
+    private fun displayName(resolver: ContentResolver, uri: Uri): String? = try {
+        resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            val i = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+            if (c.moveToFirst() && i >= 0) c.getString(i) else null
+        } ?: uri.lastPathSegment
+    } catch (t: Throwable) {
+        uri.lastPathSegment
+    }
+
+    internal fun safeName(name: String?): String {
+        if (name == null) return "untitled.txt"
+        val clean = name.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "_").trim()
+        return if (clean.isEmpty() || clean == "." || clean == "..") "untitled.txt" else clean
+    }
+
+    internal fun pump(input: InputStream, output: OutputStream) {
+        val buf = ByteArray(16384)
+        while (true) {
+            val n = input.read(buf)
+            if (n == -1) break
+            output.write(buf, 0, n)
+        }
+        output.flush()
+    }
+
+    private fun sha1(text: String): String =
+        MessageDigest.getInstance("SHA-1").digest(text.toByteArray()).take(6).joinToString("") { "%02x".format(it) }
+
+    private fun prefs(context: Context): SharedPreferences =
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    private fun toast(context: Context, text: String) {
+        Handler(Looper.getMainLooper()).post {
+            Toast.makeText(context.applicationContext, text, Toast.LENGTH_LONG).show()
+        }
+    }
+}

@@ -45,16 +45,16 @@ Przy kilku zmianach liczy się najwyższa (funkcja + poprawki = MINOR). Po MINOR
 - Pierwsze wydanie 1.0.0 nie ma odstępu (start serii); jego zakres: co najmniej jak MINOR.
 
 ### Wdrożenie (przy rozpoczęciu wydania 1.0.0)
-- [ ] `android/1.0.0/` z `build.sh` i `patches/apply.py` (podmiana `versionName`/`versionCode` wg wzoru wyżej).
-- [ ] `tools/check_apk.sh`, `tools/verify_release.sh`: wersja SemVer i tag `v…`; kontrola `versionCode` z wzoru.
-- [ ] `CLAUDE.md`, `README.md`: nowe nazwy katalogów i tagów.
+- [x] `android/1.0.0/` z `build.sh` i `patches/apply.py` (podmiana `versionName`/`versionCode` wg wzoru wyżej).
+- [x] `tools/check_apk.sh`, `tools/verify_release.sh`: wersja SemVer i tag `v…`; kontrola `versionCode` z wzoru.
+- [x] `CLAUDE.md`, `README.md`: nowe nazwy katalogów i tagów. Próbny build 1.0.0: `check_apk` – wszystko OK.
 
 ## Otwarte
 
-1. [ ] Wykrywanie `<script>`/komentarza Emmet zaczętego przed oknem 64 Ki.
+1. [x] Wykrywanie `<script>`/komentarza Emmet zaczętego przed oknem 64 Ki (1.0.0, do sprawdzenia na telefonie).
 2. [ ] Zadania plików (`ListFilesTask`, `DownloadFileTask`/`UploadFileTask`) – uproszczenie wokół SAF, tylko gdy daje korzyść.
-3. [ ] Migracja starszego JSch i providera kryptograficznego.
-4. [ ] Zrzuty nowych ekranów (pasek podpowiedzi, „Pamięć i foldery”, edytor bloku, okno owijania) – dostarcza użytkownik.
+3. [x] ~~Migracja JSch~~ — nieaktualne: JSch usunięty razem z SFTP w 2026.12.10 (brak w APK).
+4. [x] Zrzuty ekranów – `Screenshots/1.0.0/` (14), w `README.md`.
 
 ## Decyzje
 

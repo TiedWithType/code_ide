@@ -1,6 +1,6 @@
 #!/bin/sh
 # Wszystkie sprawdzenia zbudowanego APK w jednym przebiegu; krótki raport, kod wyjścia ≠ 0 przy błędzie.
-# Użycie: sh tools/check_apk.sh APK KATALOG_WYDANIA      (np. android/2026-12-14)
+# Użycie: sh tools/check_apk.sh APK KATALOG_WYDANIA      (np. android/1.0.0)
 # Wymaga: . env.sh z tools/setup_toolchain.sh (BT, R8_JAR, ANDROID_JAR, JEDIT_JAR); node – opcjonalnie.
 set -u
 APK=$(readlink -f "$1"); REL=$(readlink -f "$2"); ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -12,10 +12,17 @@ q()   { grep -v 'Picked up\|^warning\|WARNING' || true; }
 echo "APK: $APK"
 echo "  SHA-256 $(sha256sum "$APK" | cut -d' ' -f1)"
 [ -f "$APK.idsig" ] && echo "  .idsig  $(sha256sum "$APK.idsig" | cut -d' ' -f1)"
-"$BT/aapt2" dump badging "$APK" 2>/dev/null | sed -n "1s/.*versionCode='\([0-9]*\)' versionName='\([^']*\)'.*/  wersja  \1 · \2/p"
+VER=$("$BT/aapt2" dump badging "$APK" 2>/dev/null | sed -n "1s/.*versionCode='\([0-9]*\)' versionName='\([^']*\)'.*/\1 \2/p")
+echo "  wersja  $VER"
+case "$(basename "$REL")" in
+  [0-9]*.[0-9]*.[0-9]*)   # SemVer: versionName = katalog, versionCode z wzoru (PLAN.md → Wersjonowanie)
+    WANT="$(python3 -I "$REL/patches/apply.py" --version-code) $(basename "$REL")"
+    [ "$VER" = "$WANT" ] && ok "wersja zgodna z SemVer ($WANT)" || bad "wersja $VER ≠ $WANT";;
+esac
 "$BT/zipalign" -c -P 16 4 "$APK" >/dev/null 2>&1 && ok "zipalign -P 16" || bad "zipalign"
 C=$(java -jar "$BT/lib/apksigner.jar" verify --print-certs "$APK" 2>&1 | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
-[ -n "$C" ] && ok "podpis, certyfikat $C" || bad "apksigner verify"
+CERT_OK=1cb5322e4d92a990d1a2fa996e68f058da3fd04fc6d526556b1ad10e18fbef57   # klucz wydań (aktualizacje bez reinstalacji)
+[ "$C" = "$CERT_OK" ] && ok "podpis, certyfikat $C" || bad "certyfikat ${C:-brak} ≠ klucz wydań"
 
 apktool d -q -f "$APK" -o "$W/d" 2>&1 | q
 L=$(python3 -I "$REL/patches/verify_links.py" "$W/d" 2>&1 | tail -1)
