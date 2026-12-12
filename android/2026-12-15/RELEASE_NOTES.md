@@ -10,6 +10,7 @@ Version code `20261215` · minSdk 31 / targetSdk 34 · sources: `android/2026-12
 
 ### Large files
 - Lines longer than 10,000 characters (for example minified JSON on one line) are shown without syntax highlighting. Opening a 3–4 MB one-line JSON no longer freezes the app.
+- Files larger than 1 MB are refused with a message (the limit was 32 MB): the Android text editor cannot handle them smoothly, especially with very long lines.
 
 ### Snippets screen
 - The overflow menu shows **Help** (opens the snippet or code block help) instead of a truncated description of fields.

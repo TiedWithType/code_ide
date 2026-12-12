@@ -151,6 +151,9 @@ Użytkownik potwierdził na urządzeniu pola lustrzane i pozycję „Pomoc” w 
 5. **Niesprawdzone**: zminifikowany JSON ~3,7 MB w jednej linii – otwiera się bez zawieszenia (linia bez kolorów),
    przewijanie i edycja w tej linii; inne pliki nadal kolorowane.
 
+6. **Niesprawdzone**: plik > 1 MB (np. `linia-2MB.json`, JSON 3,7 MB) – odrzucony z komunikatem „Plik jest za duży…
+   (… limit 1.0 MB)”, bez awarii; plik ≤ 1 MB (`linia-0.5MB.json`, zwykły kod) otwiera się jak dotąd.
+
 # Przegląd zgodności — 2026-12-14
 
 Bez nowych zależności i uprawnień. Styl okien nakładany po `AlertDialog.show()` przez publiczne API

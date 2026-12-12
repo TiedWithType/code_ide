@@ -306,4 +306,6 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/R
 - [x] Punkt 5 – pliki 0,25–2 MB w jednej linii otwierają się bez kolorów, ale ruch kursora w długiej linii zawiesza
   edytor, a JSON 3,7 MB wysypuje aplikację. Próba: formatowanie JSON przy wczytaniu – na urządzeniu zawiesiło
   aplikację już przy 0,25 MB, **wycofane** na prośbę użytkownika (build `9e0ccb04…f57d` nieaktualny).
+- Decyzja użytkownika: pliki > 1 MB odrzucane (`LargeFileGuard.HARD_CAP` 32 MB → 1 MB; testy hosta 113). APK jeszcze niezbudowany.
+- [ ] Punkt 6 – odmowa pliku > 1 MB na urządzeniu.
 - [ ] Tag i Release `2026.12.15` – właściciel; treść w `android/2026-12-15/RELEASE_NOTES.md`.

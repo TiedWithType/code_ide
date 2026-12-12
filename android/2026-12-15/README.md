@@ -16,6 +16,8 @@ Pola lustrzane w blokach kodu i snippetach Emmet; poprawiona pozycja „Pomoc”
 - **Długie linie**: linia > 10 000 znaków nie jest kolorowana. Zminifikowany JSON (3,7 MB w jednej linii) zawieszał
   aplikację: każdy token to span, a dodanie spanu przelicza układ całego akapitu (setki tysięcy przeliczeń linii
   z milionami znaków). Bufor PieceTable i odczyt pliku nie były przyczyną.
+- **Limit pliku 1 MB** (było 32 MB, `LargeFileGuard.HARD_CAP`): większe pliki odrzucane z komunikatem `large_file_too_big`.
+  Na urządzeniu ruch kursora w linii 0,25–2 MB zawieszał edytor, JSON 3,7 MB wysypywał aplikację.
 - Pomoc (`languages.html`): opis pól lustrzanych w sekcji bloków kodu i zmiennych dynamicznych.
 
 ## Kod

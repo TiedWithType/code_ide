@@ -10,7 +10,8 @@ import java.util.Locale
 /** Odczyt plików z kontrolą pamięci; końce linii CR/CRLF zamieniane na LF. */
 object LargeFileGuard {
     internal const val FACTOR = 16
-    internal const val HARD_CAP = 32L * 1024 * 1024
+    /** Pliki > 1 MiB są odrzucane: edytor Androida nie radzi sobie z nimi płynnie (szczególnie z długimi liniami). */
+    internal const val HARD_CAP = 1L * 1024 * 1024
 
     class TooBigException(message: String) : IOException(message)
 

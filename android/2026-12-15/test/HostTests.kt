@@ -190,6 +190,14 @@ fun longLines() {
     check("długa linia pominięta, kontekst bez zmian", LongLines.markTokens(marker, ctx, h, seg(3_300_000)) === ctx && calls == 1)
 }
 
+fun largeFiles() {
+    fun refused(n: Long) = try { LargeFileGuard.check(null, n); false } catch (e: LargeFileGuard.TooBigException) { true }
+    check("1 MB przyjęty", !refused(1L shl 20))
+    check("ponad 1 MB odrzucony", refused((1L shl 20) + 1))
+    check("3,7 MB odrzucony", refused(3_900_000))
+    eq("limit w komunikacie", LargeFileGuard.mb(LargeFileGuard.maxFileSize()), "1.0 MB")
+}
+
 fun wordCount() {
     eq("słowa", WordCount.count("ala ma kota", 0, 11), 1 to 3)
     eq("linie", WordCount.count("a\nb\nc", 0, 5), 3 to 3)
@@ -202,7 +210,7 @@ fun wordCount() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "WordCount" to ::wordCount)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "WordCount" to ::wordCount)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
