@@ -1,0 +1,9 @@
+#PROGRESS v1|1 line = 1 item of the current release|fields: ver|st|type|text|st: x=done o=open|type: f=feature p=fix i=infra b=build t=phone test w=release|f and p count toward the scope (VERSIONING.md)
+1.0.0|x|f|move lines Ctrl+Up/Down, change case Ctrl+U, sort lines Ctrl+P, remove duplicate lines Ctrl+I
+1.0.0|x|f|editing actions in the extra keys row (one scrollable row, on/off in Settings); shortcut editing by touch
+1.0.0|x|f|Nushell syntax mode; custom names for SAF folders
+1.0.0|x|p|Emmet, toggle comment, tag pair rename see the whole document; wrap keeps its dialog on error; read-only blocks edits
+1.0.0|x|p|Emmet suggestion bar sits above the extra keys row
+1.0.0|x|b|6589ce4c…2061: check_apk OK (host 206, Emmet 73, syntax 237/367, verify_links 637/0)
+1.0.0|x|t|DEVICE_TESTS.psv 1-13 confirmed on a phone
+1.0.0|o|w|tag v1.0.0 and Release (owner) -> tools/verify_release.sh 1.0.0

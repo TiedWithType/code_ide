@@ -1,0 +1,61 @@
+#CODE_MAP v1|1 wiersz=1 ścieżka albo fakt|pola: ścieżka|opis|K=android/1.0.0/patches/kotlin/com/code/ide A=android/1.0.0/patches/kotlin/com/aor/droidedit (bieżące wydanie = katalog android/ o najwyższej wersji; przy nowym wydaniu skopiuj katalog, zmień VERSION/PREV w apply.py i K/A tutaj)|archiwum: historia/, android/<data>/, android/improvements, overlay, assist, editor-2026-11, emmet/src – nie czytać bez potrzeby
+CLAUDE.md|instrukcje asystenta: polecenia, checklista, oszczędna praca
+RULES.md|repo rules (consent, keys, device tests, no decompilation in repo)
+VERSIONING.md|SemVer, minimum scope/spacing of releases, decisions
+BACKLOG.psv|otwarte zadania
+PROGRESS.psv|progress of the current release, build hashes
+DEVICE_TESTS.psv|points to check on a phone
+README.md|release description (EN+PL, GitHub), screenshots docs/screenshots/, docs/code-ide-snippets.json
+tools/setup_toolchain.sh|apktool, build-tools 35, android-34, R8, kotlinc, jEdit 5.5 → env.sh
+tools/check_apk.sh|wszystkie kontrole zbudowanego APK (wersja, podpis, zipalign, verify_links, D8, tryby, regresja, Emmet, host)
+tools/verify_release.sh|published Release check (tag=main, asset, version, cert; optional notes file)
+syntax/modes/|tryby jEdit xmode – źródło prawdy; catalog: nazwy WIELKIE bez łączników, A–Z
+syntax/tests/|cases.xml (przypadki EXPECT: 1. wystąpienie tekstu ma typ), EngineRegression.java (globTests)
+syntax/tools/|Dump (tokeny), CommentProbe, NumProbe, audit.py (audyt statyczny)
+syntax/TEST_RESULTS.txt|1. wiersz = wynik EngineRegression (aktualizuj przy nowym przypadku)
+android/emmet/|adapter.js (rozwinięcia, podpowiedzi, htmlContext), build.cjs, test.cjs; bundle → android/<wersja>/patches/assets/emmet/emmet.js
+android/1.0.0/build.sh|BAZA.apk KEY CERT OUT: apktool d → apply.py → wersja w apktool.yml → apktool b → classes3.dex → zipalign → podpis
+android/1.0.0/patches/apply.py|VERSION/CODENAME/PREV, --version-code; STRINGS (EN/PL), ACTIONS (menu, skrót, ustawienie; kotwica AFTER), help_pages, help_version, syntax_modes, emmet
+android/1.0.0/patches/build_kotlin.sh|stuby javac → kotlinc → R8 → classes3.dex; deps.txt = biblioteki AndroidX (SHA-256)
+android/1.0.0/patches/stubs/|sygnatury klas ze smali tylko do kompilacji
+android/1.0.0/patches/verify_links.py|odwołania i dostępność w zdekompilowanym APK
+android/1.0.0/test/|HostTests.kt + run_host_tests.sh (JVM, czysta logika)
+android/1.0.0/README.md|release build notes (PL)
+K/compat/AppUi.kt|okna Material 3 (show/style/destructive), czcionka, napisy po nazwie zasobu (text)
+K/compat/AppText.kt|napisy zależne od czasu, nazwa nowego pliku
+K/compat/T.kt|napisy ekranów snippetów (zasoby snip_*)
+K/compat/EditorAssist.kt|domykanie par, Backspace pary, pasek podpowiedzi, InputConnection
+K/compat/PairRules.kt|profile języków par/komentarzy (C, HASH, NONE), domykanie HTML/XML
+K/compat/EmmetBridge.kt|Emmet w WebView: expand, wrap (okno zostaje przy błędzie), before (stan HTML przed oknem 64 Ki)
+K/compat/EmmetFields.kt, FieldRanges.kt|pola Tab/Shift+Tab, lustra
+K/compat/CodeBlocks.kt|bloki kodu: skrót, języki, pola ${N:…}, wcięcia, zmienne dynamiczne
+K/compat/SnippetData.kt, EmmetSnippets.kt|dane snippetów (JSON v3, prefs emmet)
+K/compat/EmmetSnippetsActivity.kt, EmmetSnippetEditActivity.kt|ekrany snippetów i formularz
+K/compat/LineActions.kt|przenieś linie Ctrl+↑/↓, wielkość liter Ctrl+U, sortuj Ctrl+P, usuń powtórzone Ctrl+I; writable = tylko do odczytu
+K/compat/ExtraRow.kt|akcje za symbolami w jednym wierszu dodatkowych klawiszy (pref actionKeys, keyboard_actions.xml z apply.py; kody -101…-108 → DroidEditActivity.extraRowKey; hak w onStart)
+K/compat/ShortcutEditor.kt|okno skrótu dotykiem (Ctrl/Shift/Alt, lista klawiszy; change = zasady); hak w ShortcutPreference.onCreateDialogView, refresh() z łatki
+K/compat/LineComments.kt|zakomentuj Ctrl+/ (znaki z trybu, kontekst script/style/php)
+K/compat/TagPairs.kt|para tagów HTML/XML i zmiana nazwy (TagRename)
+K/compat/LongLines.kt|linie > 10 000 znaków bez kolorowania
+K/compat/LargeFileGuard.kt|odczyt z kontrolą pamięci, limit 1 MB, CR/CRLF → LF
+K/compat/PieceTableFactory.kt|bufor PieceTable dla ≥ 256 Ki znaków (rdzeń bufora w smali)
+K/compat/DocumentStreamWriter.kt|zapis strumieniowy z końcami linii
+K/compat/RecoveryTicker.kt, StateIo.kt|punkt kontrolny sesji co 15 s, odzyskiwanie
+K/compat/UriBridge.kt|otwieranie content:// z zapisem do oryginału
+K/compat/StorageAccess.kt|uprawnienia (wszystkie pliki), wybór folderu SAF, wynik onActivityResult
+K/compat/DialogTitles.kt|okno „Zapisać zmiany?” przy zamykaniu
+K/compat/MenuTransitions.kt, RetryListing.kt, Small.kt, WordCount.kt|animacje menu; ponowne listowanie; ścieżki FileProvider; statystyka linii/słów
+K/storage/FileSystems.kt|lista systemów plików, etykiety, pozycja w ustawieniach
+K/storage/SafFileSystem.kt, SafTrees.kt|SAF: pliki jako kopia robocza; lista folderów, nazwa od dostawcy (saf_labels:<uri>) i własna (saf_names:<uri>, rename/cleanName)
+K/storage/StorageActivity.kt|Ustawienia → Pamięć i foldery: dotknięcie folderu = nazwa, ✕ = usuń
+K/storage/AppStorageFileSystem.kt, Res.kt|pamięć aplikacji /data/data/com.code.ide; kontekst dla ikon
+A/custom/HelpPageViewer.kt|pomoc offline (WebViewAssetLoader); strony assets/help/pages/*.html (łatane w apply.py)
+A/ShareActions.kt, util/ColorPickerDialog.kt|Udostępnij; okno koloru (assets/colorpicker)
+A/theme/ThemeIO.kt, EditTheme.kt, preferences/ThemePreferences.kt|motywy własne: zapis/import/eksport, edytor, ekran
+fakt:smali|DroidEditActivity.smali > 10 tys. wierszy – grep -n + sed -n; $9.onKey: Alt bez Ctrl → false, skróty na ACTION_UP
+fakt:etykiety|baksmali numeruje etykiety od nowa – kotwice regex (:cond_\w+), własne etykiety z prefiksem TAG wydania (:cond_v100_…)
+fakt:skróty|prefs CSV „ctrl,shift,alt,keycode”, keycode -1 = brak; Alt tylko z Ctrl; okno skrótu bez klawiatury fiz. tylko przez ShortcutEditor; zajęte Ctrl: / K U P I; wolne Ctrl: B G H J M T (J→F4, M→F5)
+fakt:dodatkowe klawisze|ScrollKeyboardView (K/compat, podmieniony w editor_view*.xml; przewija translationX, gdy scrollable) z res/xml/keyboard.xml, ustawiany w onCreate; DroidEditActivity$29 = OnKeyboardActionListener (onText – symbole, onKey – wiersz akcji); prefs czytane w onStart
+fakt:ustawienia|Preferences.createPreferenceHierarchy ma 2 gałęzie (SDK<14 CheckBox, nowsze CustomSwitchPreference) – nowe pozycje dodawaj w obu; app_name = „DroidEdit”
+fakt:menu|podmenu Edycja kończy się action_wrap_abbreviation, potem akcje 1.0.0; nowe akcje za ostatnią (AFTER w apply.py)
+fakt:podpis|cert wydań SHA-256 1cb5322e4d92a990d1a2fa996e68f058da3fd04fc6d526556b1ad10e18fbef57; klucz tylko ścieżką spoza repo

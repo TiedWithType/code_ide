@@ -1,0 +1,569 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<TESTS>
+  <CASE mode="json">
+    <SOURCE>{"key": "value", "ok": false, "none": null, "n": -1.25e+3}</SOURCE>
+    <EXPECT line="1" text="&quot;key&quot;" type="KEYWORD2"/>
+    <EXPECT line="1" text="&quot;value&quot;" type="LITERAL1"/>
+    <EXPECT line="1" text="false" type="LITERAL2"/>
+    <EXPECT line="1" text="null" type="LITERAL2"/>
+    <EXPECT line="1" text="-1.25e+3" type="DIGIT"/>
+  </CASE>
+  <CASE mode="json">
+    <SOURCE>{"truth": trueValue, "n": 01}</SOURCE>
+    <EXPECT line="1" text="trueValue" type="NULL"/>
+  </CASE>
+  <CASE mode="JSON5">
+    <SOURCE>// note
+{unquoted: 'hello', n: +Infinity, hex: 0xA, trailing: .5,}</SOURCE>
+    <EXPECT line="1" text="note" type="COMMENT2"/>
+    <EXPECT line="2" text="unquoted" type="KEYWORD2"/>
+    <EXPECT line="2" text="'hello'" type="LITERAL1"/>
+    <EXPECT line="2" text="+Infinity" type="DIGIT"/>
+    <EXPECT line="2" text="0xA" type="DIGIT"/>
+    <EXPECT line="2" text=".5" type="DIGIT"/>
+  </CASE>
+  <CASE mode="jsonc">
+    <SOURCE>// options
+{"strict": true}</SOURCE>
+    <EXPECT line="1" text="options" type="COMMENT2"/>
+    <EXPECT line="2" text="&quot;strict&quot;" type="KEYWORD2"/>
+    <EXPECT line="2" text="true" type="LITERAL2"/>
+  </CASE>
+  <CASE mode="javascript">
+    <SOURCE>const n = 0xFFn + 1_000 + .5 + 1.;
+const ratio = a / b / c;
+const re = /[/]/gu;
+returnValue = 42;</SOURCE>
+    <EXPECT line="1" text="const" type="KEYWORD1"/>
+    <EXPECT line="1" text="0xFFn" type="DIGIT"/>
+    <EXPECT line="1" text="1_000" type="DIGIT"/>
+    <EXPECT line="1" text=".5" type="DIGIT"/>
+    <EXPECT line="1" text="1." type="DIGIT"/>
+    <EXPECT line="2" text="/" type="OPERATOR"/>
+    <EXPECT line="2" text="b" type="NULL"/>
+    <EXPECT line="3" text="[/]" type="MARKUP"/>
+    <EXPECT line="4" text="42" type="DIGIT"/>
+  </CASE>
+  <CASE mode="javascript">
+    <SOURCE>const x = `hello ${ {a: `nested ${42}`} } done`;
+const end = true;</SOURCE>
+    <EXPECT line="1" text="hello" type="LITERAL3"/>
+    <EXPECT line="1" text="42" type="DIGIT"/>
+    <EXPECT line="1" text="done" type="LITERAL3"/>
+    <EXPECT line="2" text="const" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="typescript">
+    <SOURCE>@ns.component
+interface View { readonly size: number; }
+const x = {size: 10} satisfies View;</SOURCE>
+    <EXPECT line="1" text="@ns.component" type="KEYWORD2"/>
+    <EXPECT line="2" text="interface" type="KEYWORD1"/>
+    <EXPECT line="2" text="readonly" type="KEYWORD1"/>
+    <EXPECT line="2" text="number" type="KEYWORD3"/>
+    <EXPECT line="3" text="satisfies" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="jsx">
+    <SOURCE>const node = &lt;div title="a&amp;b"&gt;don't &lt;span&gt;{true ? "yes" : "no"}&lt;/span&gt;&lt;/div&gt;;
+const after = false;</SOURCE>
+    <EXPECT line="1" text="a&amp;b" type="LITERAL1"/>
+    <EXPECT line="1" text="don't" type="NULL"/>
+    <EXPECT line="1" text="&lt;span" type="MARKUP"/>
+    <EXPECT line="1" text="true" type="LITERAL2"/>
+    <EXPECT line="1" text="&lt;/div&gt;" type="MARKUP"/>
+    <EXPECT line="2" text="const" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="jsx">
+    <SOURCE>const node = &lt;&gt;&lt;A /&gt;&lt;B data-id={42} /&gt;&lt;/&gt;;
+const after = true;</SOURCE>
+    <EXPECT line="1" text="&lt;A" type="MARKUP"/>
+    <EXPECT line="1" text="42" type="DIGIT"/>
+    <EXPECT line="2" text="const" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="tsx">
+    <SOURCE>const node = &lt;div title="a&amp;b"&gt;don't &lt;span&gt;{true ? "yes" : "no"}&lt;/span&gt;&lt;/div&gt;;
+const after = false;</SOURCE>
+    <EXPECT line="1" text="a&amp;b" type="LITERAL1"/>
+    <EXPECT line="1" text="don't" type="NULL"/>
+    <EXPECT line="1" text="&lt;span" type="MARKUP"/>
+    <EXPECT line="1" text="true" type="LITERAL2"/>
+    <EXPECT line="1" text="&lt;/div&gt;" type="MARKUP"/>
+    <EXPECT line="2" text="const" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="tsx">
+    <SOURCE>const node = &lt;&gt;&lt;A /&gt;&lt;B data-id={42} /&gt;&lt;/&gt;;
+const after = true;</SOURCE>
+    <EXPECT line="1" text="&lt;A" type="MARKUP"/>
+    <EXPECT line="1" text="42" type="DIGIT"/>
+    <EXPECT line="2" text="const" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="tsx">
+    <SOURCE>const id = &lt;T,&gt;(x: T) =&gt; x;
+type A = number;</SOURCE>
+    <EXPECT line="1" text="&lt;" type="OPERATOR"/>
+    <EXPECT line="2" text="type" type="KEYWORD1"/>
+    <EXPECT line="2" text="number" type="KEYWORD3"/>
+  </CASE>
+  <CASE mode="python">
+    <SOURCE>@cache(size=2)
+async def main():
+    value = f"hi { {'n': 42} } tail"
+    rendered = t"Hello {value}"
+    return True</SOURCE>
+    <EXPECT line="1" text="@cache" type="KEYWORD4"/>
+    <EXPECT line="2" text="async" type="KEYWORD1"/>
+    <EXPECT line="3" text="42" type="DIGIT"/>
+    <EXPECT line="3" text="tail" type="LITERAL1"/>
+    <EXPECT line="4" text="Hello" type="LITERAL1"/>
+    <EXPECT line="5" text="return" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="python">
+    <SOURCE>type Pair[T] = tuple[T, T]
+match value:
+    case [first, *rest]:
+        print(first)
+match = 3</SOURCE>
+    <EXPECT line="1" text="type" type="KEYWORD1"/>
+    <EXPECT line="2" text="match" type="KEYWORD1"/>
+    <EXPECT line="3" text="case" type="KEYWORD1"/>
+    <EXPECT line="4" text="print" type="KEYWORD2"/>
+    <EXPECT line="5" text="match" type="NULL"/>
+  </CASE>
+  <CASE mode="go">
+    <SOURCE>/* block
+comment */
+func main() { s := `raw
+string`; n := 0x1.fp2; clear(items); }</SOURCE>
+    <EXPECT line="1" text="block" type="COMMENT1"/>
+    <EXPECT line="2" text="comment" type="COMMENT1"/>
+    <EXPECT line="3" text="func" type="KEYWORD1"/>
+    <EXPECT line="3" text="raw" type="LITERAL1"/>
+    <EXPECT line="4" text="string" type="LITERAL1"/>
+    <EXPECT line="4" text="0x1.fp2" type="DIGIT"/>
+    <EXPECT line="4" text="clear" type="KEYWORD2"/>
+  </CASE>
+  <CASE mode="rust">
+    <SOURCE>/* outer /* nested */ still */
+async fn run&lt;'a&gt;(x: &amp;'a str) {
+    let raw = r##"a "quote" # b"##;
+    println!("{}", 42_u32);
+}</SOURCE>
+    <EXPECT line="1" text="still" type="COMMENT1"/>
+    <EXPECT line="2" text="async" type="KEYWORD1"/>
+    <EXPECT line="2" text="'a" type="LABEL"/>
+    <EXPECT line="3" text="quote" type="LITERAL1"/>
+    <EXPECT line="4" text="println!" type="FUNCTION"/>
+  </CASE>
+  <CASE mode="kotlin">
+    <SOURCE>/* outer /* inner */ after */
+data class User(val name: String)
+val text = "hi ${user.name} tail"
+val raw = """C:\path $name"""
+val end = true</SOURCE>
+    <EXPECT line="1" text="after" type="COMMENT1"/>
+    <EXPECT line="2" text="data" type="KEYWORD1"/>
+    <EXPECT line="2" text="String" type="KEYWORD3"/>
+    <EXPECT line="3" text="tail" type="LITERAL1"/>
+    <EXPECT line="4" text="$name" type="KEYWORD2"/>
+    <EXPECT line="5" text="val" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="swift">
+    <SOURCE>/* outer /* inner */ after */
+@MainActor
+actor User {
+ let raw = ##"say "hi""##
+ let name = "hello \(user.name) tail"
+}</SOURCE>
+    <EXPECT line="1" text="after" type="COMMENT1"/>
+    <EXPECT line="2" text="@MainActor" type="KEYWORD2"/>
+    <EXPECT line="3" text="actor" type="KEYWORD1"/>
+    <EXPECT line="4" text="hi" type="LITERAL1"/>
+    <EXPECT line="5" text="user" type="NULL"/>
+    <EXPECT line="5" text="tail" type="LITERAL1"/>
+  </CASE>
+  <CASE mode="toml">
+    <SOURCE>[project]
+name = "demo"
+release = 2026-09-19T12:30:00Z
+color = 0xDEAD_BEEF
+text = """first
+second"""
+enabled = true</SOURCE>
+    <EXPECT line="1" text="[project]" type="LABEL"/>
+    <EXPECT line="2" text="name" type="KEYWORD2"/>
+    <EXPECT line="2" text="demo" type="LITERAL1"/>
+    <EXPECT line="3" text="2026-09-19T12:30:00Z" type="LITERAL2"/>
+    <EXPECT line="4" text="0xDEAD_BEEF" type="DIGIT"/>
+    <EXPECT line="6" text="second" type="LITERAL1"/>
+    <EXPECT line="7" text="true" type="LITERAL2"/>
+  </CASE>
+  <CASE mode="graphql">
+    <SOURCE>query User($id: ID!) { user(id: $id) @include(if: true) { name } }
+"""Description
+block"""
+type User { id: ID! }</SOURCE>
+    <EXPECT line="1" text="query" type="KEYWORD1"/>
+    <EXPECT line="1" text="$id" type="KEYWORD2"/>
+    <EXPECT line="1" text="@include" type="KEYWORD2"/>
+    <EXPECT line="1" text="true" type="LITERAL2"/>
+    <EXPECT line="3" text="block" type="LITERAL1"/>
+    <EXPECT line="4" text="type" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="dockerfile">
+    <SOURCE>FROM alpine:3 AS build
+# syntax example
+RUN &lt;&lt;EOF
+echo hello
+EOF
+COPY --from=build /a /b</SOURCE>
+    <EXPECT line="1" text="FROM" type="KEYWORD1"/>
+    <EXPECT line="1" text="AS" type="KEYWORD2"/>
+    <EXPECT line="2" text="syntax" type="COMMENT1"/>
+    <EXPECT line="4" text="echo" type="LITERAL2"/>
+    <EXPECT line="6" text="COPY" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="hcl">
+    <SOURCE>resource "local_file" "example" {
+ content = "hello ${var.name} tail"
+ text = &lt;&lt;-EOT
+hello ${var.name}
+EOT
+ enabled = true
+}</SOURCE>
+    <EXPECT line="1" text="resource" type="KEYWORD2"/>
+    <EXPECT line="2" text="tail" type="LITERAL1"/>
+    <EXPECT line="4" text="hello" type="LITERAL1"/>
+    <EXPECT line="6" text="true" type="LITERAL2"/>
+  </CASE>
+  <CASE mode="html">
+    <SOURCE>&lt;script&gt;/* comment */ const value = 42;&lt;/script&gt;
+&lt;style&gt;:root { --bg: #123; color: var(--bg); } .x { color: red; }&lt;/style&gt;
+&lt;main&gt;&lt;app-root title="a&amp;b &amp;amp; c"&gt;hello&lt;/app-root&gt;&lt;/main&gt;</SOURCE>
+    <EXPECT line="1" text="comment" type="COMMENT1"/>
+    <EXPECT line="1" text="const" type="KEYWORD1"/>
+    <EXPECT line="1" text="42" type="DIGIT"/>
+    <EXPECT line="2" text=":root" type="KEYWORD4"/>
+    <EXPECT line="2" text="color:" type="KEYWORD2"/>
+    <EXPECT line="3" text="main" type="KEYWORD1"/>
+    <EXPECT line="3" text="app-root" type="KEYWORD1"/>
+    <EXPECT line="3" text="a&amp;b" type="LITERAL1"/>
+    <EXPECT line="3" text="&amp;amp;" type="LITERAL2"/>
+  </CASE>
+  <CASE mode="html">
+    <SOURCE>&lt;script type="application/ld+json"&gt;{"ok":false}&lt;/script&gt;
+&lt;div&gt;next&lt;/div&gt;</SOURCE>
+    <EXPECT line="1" text="&quot;ok&quot;" type="KEYWORD2"/>
+    <EXPECT line="1" text="false" type="LITERAL2"/>
+    <EXPECT line="2" text="div" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="css">
+    <SOURCE>:root { --bg: #123; color: var(--bg); }
+.card { &amp;:hover { color: red; } display: grid; }</SOURCE>
+    <EXPECT line="1" text=":root" type="KEYWORD4"/>
+    <EXPECT line="1" text="color:" type="KEYWORD2"/>
+    <EXPECT line="2" text=":hover" type="KEYWORD4"/>
+    <EXPECT line="2" text="color:" type="KEYWORD2"/>
+    <EXPECT line="2" text="display:" type="KEYWORD2"/>
+  </CASE>
+  <CASE mode="yaml">
+    <SOURCE>enabled: true
+legacy: yes
+url: https://example.org/#anchor # comment
+name: 'it''s good'
+"quoted": false</SOURCE>
+    <EXPECT line="1" text="enabled" type="KEYWORD1"/>
+    <EXPECT line="1" text="true" type="LITERAL2"/>
+    <EXPECT line="2" text="yes" type="NULL"/>
+    <EXPECT line="3" text="anchor" type="NULL"/>
+    <EXPECT line="3" text="comment" type="COMMENT1"/>
+    <EXPECT line="4" text="it''s good" type="LITERAL1"/>
+    <EXPECT line="5" text="&quot;quoted&quot;" type="KEYWORD1"/>
+    <EXPECT line="5" text="false" type="LITERAL2"/>
+  </CASE>
+  <CASE mode="java">
+    <SOURCE>record Point(int x, int y) {}
+String s = """
+hello "world"
+""";
+sealed interface Shape {}</SOURCE>
+    <EXPECT line="1" text="record" type="KEYWORD1"/>
+    <EXPECT line="3" text="world" type="LITERAL1"/>
+    <EXPECT line="5" text="sealed" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="c#">
+    <SOURCE>var s = @"say ""hello""";
+var t = $"value {42} tail";
+var raw = """some "quoted" content""";
+required string Name { get; init; }</SOURCE>
+    <EXPECT line="1" text="hello" type="LITERAL3"/>
+    <EXPECT line="2" text="42" type="DIGIT"/>
+    <EXPECT line="2" text="tail" type="LITERAL1"/>
+    <EXPECT line="3" text="quoted" type="LITERAL1"/>
+    <EXPECT line="4" text="required" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="dart">
+    <SOURCE>sealed class Shape {}
+var raw = r"literal $name";
+var s = "hello ${ {'x': 42} } tail";</SOURCE>
+    <EXPECT line="1" text="sealed" type="KEYWORD1"/>
+    <EXPECT line="2" text="$name" type="LITERAL1"/>
+    <EXPECT line="3" text="tail" type="LITERAL1"/>
+  </CASE>
+  <CASE mode="c++">
+    <SOURCE>constexpr auto x = R"tag(a "quote" b)tag";
+concept Sized = requires { 1; };</SOURCE>
+    <EXPECT line="1" text="constexpr" type="KEYWORD1"/>
+    <EXPECT line="1" text="quote" type="LITERAL1"/>
+    <EXPECT line="2" text="concept" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="rust">
+    <SOURCE>let n = 42_u32;</SOURCE>
+    <EXPECT line="1" text="42_u32" type="DIGIT"/>
+  </CASE>
+  <CASE mode="php">
+    <SOURCE>&lt;?php
+#[Example]
+readonly class User {}
+$result = match ($x) { 1 =&gt; true, default =&gt; false };
+$value = $user?-&gt;name ?? "guest";
+?&gt;</SOURCE>
+    <EXPECT line="2" text="Example" type="KEYWORD2"/>
+    <EXPECT line="3" text="readonly" type="KEYWORD1"/>
+    <EXPECT line="4" text="match" type="KEYWORD1"/>
+    <EXPECT line="5" text="?-&gt;" type="OPERATOR"/>
+  </CASE>
+  <CASE mode="Markdown">
+    <SOURCE>```typescript
+const x: number = 42;
+```
+After
+~~~~rust
+let n = 42_u32;
+~~~~~
+Done</SOURCE>
+    <EXPECT line="2" text="const" type="KEYWORD1"/>
+    <EXPECT line="2" text="number" type="KEYWORD3"/>
+    <EXPECT line="4" text="After" type="NULL"/>
+    <EXPECT line="6" text="let" type="KEYWORD1"/>
+    <EXPECT line="6" text="42_u32" type="DIGIT"/>
+    <EXPECT line="8" text="Done" type="NULL"/>
+  </CASE>
+  <CASE mode="dockerfile">
+    <SOURCE>RUN &lt;&lt;EOF
+echo EOF
+still inside
+EOF
+COPY a b</SOURCE>
+    <EXPECT line="2" text="echo EOF" type="LITERAL2"/>
+    <EXPECT line="3" text="still inside" type="LITERAL2"/>
+    <EXPECT line="5" text="COPY" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="hcl">
+    <SOURCE>x = &lt;&lt;EOT
+hello EOT
+still inside
+EOT
+enabled = true</SOURCE>
+    <EXPECT line="2" text="hello EOT" type="LITERAL1"/>
+    <EXPECT line="3" text="still inside" type="LITERAL1"/>
+    <EXPECT line="5" text="true" type="LITERAL2"/>
+  </CASE>
+  <CASE mode="Markdown">
+    <SOURCE>```text
+text ```
+still code
+```
+after</SOURCE>
+    <EXPECT line="2" text="text ```" type="LITERAL2"/>
+    <EXPECT line="3" text="still code" type="LITERAL2"/>
+    <EXPECT line="5" text="after" type="NULL"/>
+  </CASE>
+<CASE mode="javascript"><SOURCE>console.log('ok'); fetch('/api'); customElements.define('x-app', HTMLElement);
+const s = `${console.warn('ok')}`;
+// console fetch
+const str = 'console fetch';</SOURCE><EXPECT line="1" text="console" type="KEYWORD3"/><EXPECT line="1" text="log" type="FUNCTION"/><EXPECT line="1" text="fetch" type="FUNCTION"/><EXPECT line="1" text="customElements" type="KEYWORD3"/><EXPECT line="1" text="HTMLElement" type="KEYWORD3"/><EXPECT line="2" text="console" type="KEYWORD3"/><EXPECT line="2" text="warn" type="FUNCTION"/><EXPECT line="3" text="console fetch" type="COMMENT2"/><EXPECT line="4" text="console fetch" type="LITERAL1"/></CASE><CASE mode="typescript"><SOURCE>console.log('ok'); fetch('/api'); customElements.define('x-app', HTMLElement);
+const s = `${console.warn('ok')}`;
+// console fetch
+const str = 'console fetch';</SOURCE><EXPECT line="1" text="console" type="KEYWORD3"/><EXPECT line="1" text="log" type="FUNCTION"/><EXPECT line="1" text="fetch" type="FUNCTION"/><EXPECT line="1" text="customElements" type="KEYWORD3"/><EXPECT line="1" text="HTMLElement" type="KEYWORD3"/><EXPECT line="2" text="console" type="KEYWORD3"/><EXPECT line="2" text="warn" type="FUNCTION"/><EXPECT line="3" text="console fetch" type="COMMENT2"/><EXPECT line="4" text="console fetch" type="LITERAL1"/></CASE><CASE mode="jsx"><SOURCE>console.log('ok'); fetch('/api'); customElements.define('x-app', HTMLElement);
+const s = `${console.warn('ok')}`;
+// console fetch
+const str = 'console fetch';</SOURCE><EXPECT line="1" text="console" type="KEYWORD3"/><EXPECT line="1" text="log" type="FUNCTION"/><EXPECT line="1" text="fetch" type="FUNCTION"/><EXPECT line="1" text="customElements" type="KEYWORD3"/><EXPECT line="1" text="HTMLElement" type="KEYWORD3"/><EXPECT line="2" text="console" type="KEYWORD3"/><EXPECT line="2" text="warn" type="FUNCTION"/><EXPECT line="3" text="console fetch" type="COMMENT2"/><EXPECT line="4" text="console fetch" type="LITERAL1"/></CASE><CASE mode="tsx"><SOURCE>console.log('ok'); fetch('/api'); customElements.define('x-app', HTMLElement);
+const s = `${console.warn('ok')}`;
+// console fetch
+const str = 'console fetch';</SOURCE><EXPECT line="1" text="console" type="KEYWORD3"/><EXPECT line="1" text="log" type="FUNCTION"/><EXPECT line="1" text="fetch" type="FUNCTION"/><EXPECT line="1" text="customElements" type="KEYWORD3"/><EXPECT line="1" text="HTMLElement" type="KEYWORD3"/><EXPECT line="2" text="console" type="KEYWORD3"/><EXPECT line="2" text="warn" type="FUNCTION"/><EXPECT line="3" text="console fetch" type="COMMENT2"/><EXPECT line="4" text="console fetch" type="LITERAL1"/></CASE><CASE mode="typescript"><SOURCE>const t = `${value satisfies Partial&lt;User&gt;}`;
+const next: ReturnType&lt;F&gt; = undefined;</SOURCE><EXPECT line="1" text="satisfies" type="KEYWORD1"/><EXPECT line="1" text="Partial" type="KEYWORD3"/><EXPECT line="2" text="const" type="KEYWORD1"/><EXPECT line="2" text="ReturnType" type="KEYWORD3"/><EXPECT line="2" text="undefined" type="LITERAL2"/></CASE><CASE mode="tsx"><SOURCE>const t = `${value satisfies Partial&lt;User&gt;}`;
+const next: ReturnType&lt;F&gt; = undefined;</SOURCE><EXPECT line="1" text="satisfies" type="KEYWORD1"/><EXPECT line="1" text="Partial" type="KEYWORD3"/><EXPECT line="2" text="const" type="KEYWORD1"/><EXPECT line="2" text="ReturnType" type="KEYWORD3"/><EXPECT line="2" text="undefined" type="LITERAL2"/></CASE><CASE mode="tsx"><SOURCE>const node = &lt;div title={value satisfies Partial&lt;User&gt;}&gt;{console.log('ok')}&amp;amp;&lt;/div&gt;;
+const after = true;</SOURCE><EXPECT line="1" text="Partial" type="KEYWORD3"/><EXPECT line="1" text="console" type="KEYWORD3"/><EXPECT line="1" text="log" type="FUNCTION"/><EXPECT line="1" text="&amp;amp;" type="LITERAL2"/><EXPECT line="1" text="&lt;/div&gt;" type="MARKUP"/><EXPECT line="2" text="const" type="KEYWORD1"/><EXPECT line="2" text="true" type="LITERAL2"/></CASE><CASE mode="html"><SOURCE>&lt;script&gt;console.log(document);&lt;/script&gt;&lt;style&gt;:root { color: red; }&lt;/style&gt;</SOURCE><EXPECT line="1" text="console" type="KEYWORD3"/><EXPECT line="1" text="log" type="FUNCTION"/><EXPECT line="1" text="document" type="KEYWORD3"/></CASE>  <CASE mode="properties">
+    <SOURCE># comment with type=normal
+  ! bang comment
+app.name = Code IDE
+server.port: 8080
+color.argb=#FF1A1B26
+greeting=Hello {0}, {1,number}!
+url=https://example.com/a#frag
+multi = first, \
+    second
+key\ with\ space=v
+unicode=\u0105x
+flag=true
+spring=${HOST:localhost}
+win=C:\\Temp\\
+next=ok</SOURCE>
+    <EXPECT line="1" text="# comment with type=normal" type="COMMENT1"/>
+    <EXPECT line="2" text="! bang comment" type="COMMENT1"/>
+    <EXPECT line="3" text="app.name" type="KEYWORD2"/>
+    <EXPECT line="3" text=" = " type="OPERATOR"/>
+    <EXPECT line="3" text="Code IDE" type="LITERAL1"/>
+    <EXPECT line="4" text="server.port" type="KEYWORD2"/>
+    <EXPECT line="4" text="8080" type="DIGIT"/>
+    <EXPECT line="5" text="#FF1A1B26" type="DIGIT"/>
+    <EXPECT line="6" text="{0}" type="LITERAL3"/>
+    <EXPECT line="6" text="{1,number}" type="LITERAL3"/>
+    <EXPECT line="7" text="https://example.com/a#frag" type="LITERAL1"/>
+    <EXPECT line="9" text="second" type="LITERAL1"/>
+    <EXPECT line="10" text="key\ with\ space" type="KEYWORD2"/>
+    <EXPECT line="11" text="\u0105" type="LITERAL4"/>
+    <EXPECT line="12" text="true" type="LITERAL2"/>
+    <EXPECT line="13" text="${HOST:localhost}" type="LITERAL3"/>
+    <EXPECT line="15" text="next" type="KEYWORD2"/>
+  </CASE>
+  <CASE mode="smali">
+    <SOURCE>.class public final Lcom/x/Y;
+.field private final synthetic this$0:Lcom/x/Z;
+.method static constructor &lt;clinit&gt;()V
+    .locals 2
+    .line 12
+    const-string v0, "a\"b"
+    const-wide/16 v1, -0x1
+    if-eqz v0, :cond_0
+    invoke-virtual {p0, v0}, Lcom/x/Y;-&gt;run(I[Ljava/lang/String;)V
+    sget-object v0, Lcom/x/R$string;-&gt;app_name:I
+    :cond_0
+    return-void
+.end method # done</SOURCE>
+    <EXPECT line="1" text=".class" type="MARKUP"/>
+    <EXPECT line="1" text="public" type="KEYWORD2"/>
+    <EXPECT line="1" text="Lcom/x/Y;" type="KEYWORD3"/>
+    <EXPECT line="2" text="this$0" type="NULL"/>
+    <EXPECT line="2" text="Lcom/x/Z;" type="KEYWORD3"/>
+    <EXPECT line="3" text="&lt;clinit&gt;" type="FUNCTION"/>
+    <EXPECT line="5" text=".line" type="MARKUP"/>
+    <EXPECT line="5" text="12" type="DIGIT"/>
+    <EXPECT line="6" text="const-string" type="KEYWORD1"/>
+    <EXPECT line="6" text="v0" type="KEYWORD4"/>
+    <EXPECT line="6" text="&quot;a\&quot;b&quot;" type="LITERAL1"/>
+    <EXPECT line="7" text="const-wide/16" type="KEYWORD1"/>
+    <EXPECT line="7" text="-0x1" type="DIGIT"/>
+    <EXPECT line="8" text=":cond_0" type="LABEL"/>
+    <EXPECT line="9" text="run" type="FUNCTION"/>
+    <EXPECT line="9" text="[Ljava/lang/String;" type="KEYWORD3"/>
+    <EXPECT line="10" text="app_name" type="NULL"/>
+    <EXPECT line="10" text="I" type="KEYWORD3"/>
+    <EXPECT line="13" text=".end method" type="MARKUP"/>
+    <EXPECT line="13" text="# done" type="COMMENT1"/>
+  </CASE>
+  <CASE mode="java">
+    <SOURCE>double d = 1e-3 + 3.14f + .5 + 0x7f_ffL + 1_000 + 0b101;</SOURCE>
+    <EXPECT line="1" text="1e-3" type="DIGIT"/>
+    <EXPECT line="1" text="3.14f" type="DIGIT"/>
+    <EXPECT line="1" text=".5" type="DIGIT"/>
+    <EXPECT line="1" text="0x7f_ffL" type="DIGIT"/>
+    <EXPECT line="1" text="1_000" type="DIGIT"/>
+    <EXPECT line="1" text="0b101" type="DIGIT"/>
+  </CASE>
+  <CASE mode="c">
+    <SOURCE>x = 1.5e+10 + 0xFFUL + 10u + 1.0L;</SOURCE>
+    <EXPECT line="1" text="1.5e+10" type="DIGIT"/>
+    <EXPECT line="1" text="0xFFUL" type="DIGIT"/>
+    <EXPECT line="1" text="10u" type="DIGIT"/>
+    <EXPECT line="1" text="1.0L" type="DIGIT"/>
+  </CASE>
+  <CASE mode="c#">
+    <SOURCE>var m = 2.5m + 1_000 + 0b101 + 10UL;</SOURCE>
+    <EXPECT line="1" text="2.5m" type="DIGIT"/>
+    <EXPECT line="1" text="1_000" type="DIGIT"/>
+    <EXPECT line="1" text="0b101" type="DIGIT"/>
+    <EXPECT line="1" text="10UL" type="DIGIT"/>
+  </CASE>
+  <CASE mode="ruby">
+    <SOURCE>(1..10).each { 3.14 + 1e-3 + 1_000 }</SOURCE>
+    <EXPECT line="1" text="1" type="DIGIT"/>
+    <EXPECT line="1" text="10" type="DIGIT"/>
+    <EXPECT line="1" text="3.14" type="DIGIT"/>
+    <EXPECT line="1" text="1e-3" type="DIGIT"/>
+    <EXPECT line="1" text="1_000" type="DIGIT"/>
+  </CASE>
+  <CASE mode="shellscript">
+    <SOURCE>x=$HOME; d=$(date) $1 $?</SOURCE>
+    <EXPECT line="1" text="$HOME" type="KEYWORD2"/>
+    <EXPECT line="1" text=";" type="NULL"/>
+    <EXPECT line="1" text="$(date)" type="KEYWORD3"/>
+    <EXPECT line="1" text="$1" type="KEYWORD2"/>
+    <EXPECT line="1" text="$?" type="KEYWORD2"/>
+  </CASE>
+  <CASE mode="xml">
+    <SOURCE>&lt;a&gt;&amp;amp; &amp;#x105; &amp;nbsp; &amp; b&lt;/a&gt;</SOURCE>
+    <EXPECT line="1" text="&amp;amp;" type="LITERAL2"/>
+    <EXPECT line="1" text="&amp;#x105;" type="LITERAL2"/>
+    <EXPECT line="1" text="&amp;nbsp;" type="LITERAL2"/>
+  </CASE>
+  <CASE mode="assemblyagc">
+    <SOURCE>ALPHA,1  TC  BETA
++1  CA  X</SOURCE>
+    <EXPECT line="1" text="ALPHA" type="LABEL"/>
+    <EXPECT line="2" text="+1" type="COMMENT3"/>
+  </CASE>
+  <CASE mode="vhdl">
+    <SOURCE>x := 16#FF# + 3.5e2;
+  main: process</SOURCE>
+    <EXPECT line="1" text="16#FF#" type="DIGIT"/>
+    <EXPECT line="1" text="3.5e2" type="DIGIT"/>
+    <EXPECT line="2" text="main" type="LABEL"/>
+  </CASE>
+  <CASE mode="ruby">
+    <SOURCE>include Foo
+puts $-w</SOURCE>
+    <EXPECT line="1" text="include" type="KEYWORD2"/>
+    <EXPECT line="2" text="$-w" type="KEYWORD3"/>
+  </CASE>
+  <CASE mode="roff">
+    <SOURCE>.sp .5i</SOURCE>
+    <EXPECT line="1" text=".5i" type="DIGIT"/>
+  </CASE>
+  <CASE mode="slax">
+    <SOURCE>/* uwaga */</SOURCE>
+    <EXPECT line="1" text="/* uwaga */" type="COMMENT2"/>
+  </CASE>
+  <CASE mode="csv">
+    <SOURCE>a;b;c;d
+a,b</SOURCE>
+    <EXPECT line="1" text="b" type="COMMENT1"/>
+    <EXPECT line="2" text="a,b" type="NULL"/>
+  </CASE>
+  <CASE mode="nushell">
+    <SOURCE># komentarz
+def greet [name: string, --loud (-l)] {
+  let msg = $"Hello ($name)!"
+}
+ls | where size &gt; 10kb | sort-by modified
+let r = r#'raw 'x''#
+for x in 1..10 { $x mod 2 == 0 and true; $x -= 1 }
+let d = 2024-01-15 - 5sec + -3</SOURCE>
+    <EXPECT line="1" text="# komentarz" type="COMMENT1"/>
+    <EXPECT line="2" text="def" type="KEYWORD1"/>
+    <EXPECT line="2" text="string" type="KEYWORD3"/>
+    <EXPECT line="2" text="--loud" type="LABEL"/>
+    <EXPECT line="2" text="-l" type="LABEL"/>
+    <EXPECT line="3" text="$&quot;Hello " type="LITERAL1"/>
+    <EXPECT line="3" text="$name" type="KEYWORD2"/>
+    <EXPECT line="5" text="10kb" type="DIGIT"/>
+    <EXPECT line="5" text="sort-by" type="FUNCTION"/>
+    <EXPECT line="6" text="r#'raw 'x''#" type="LITERAL1"/>
+    <EXPECT line="7" text=".." type="OPERATOR"/>
+    <EXPECT line="7" text="mod" type="OPERATOR"/>
+    <EXPECT line="7" text="true" type="LITERAL2"/>
+    <EXPECT line="7" text="-=" type="OPERATOR"/>
+    <EXPECT line="8" text="2024-01-15" type="DIGIT"/>
+    <EXPECT line="8" text="5sec" type="DIGIT"/>
+    <EXPECT line="8" text="-3" type="DIGIT"/>
+  </CASE>
+</TESTS>

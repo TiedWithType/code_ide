@@ -1,0 +1,14 @@
+#DEVICE_TESTS v1|1 wiersz=1 punkt testu na telefonie|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone ok=potwierdzone b=błąd (opis dopisz w polu)|potwierdzenie: st=ok + wiersz t w PROGRESS.psv
+1|ok|1.0.0|Emmet w dużym HTML|> 64 KB przed kursorem: w długim <script> lub <!-- zaczętym daleko wyżej Ctrl+Spacja nie rozwija, pasek nie podpowiada; w <style> skróty CSS; po </script> normalnie
+2|ok|1.0.0|wersja|pomoc (start i About) pokazuje 1.0.0 „Inkwell”; instaluje się jako aktualizacja 2026.12.15
+3|ok|1.0.0|przenieś linie|Ctrl+↑/↓ i menu Edycja na linii i kilku zaznaczonych; pierwsza w górę / ostatnia w dół bez zmian; Ctrl+Z cofa jednym krokiem
+4|ok|1.0.0|wielkość liter|Ctrl+U na zaznaczeniu: WIELKIE → małe → Jak W Tytule; bez zaznaczenia słowo przy kursorze; polskie znaki
+5|ok|1.0.0|sortuj / powtórzone|Ctrl+P na zaznaczonych liniach i bez zaznaczenia (cały plik); drugie Ctrl+P malejąco; Ctrl+I usuwa powtórzone
+6|ok|1.0.0|owijanie z błędem|Ctrl+K, skrót np. ul>> – okno zostaje, błąd przy polu; poprawny skrót owija
+7|ok|1.0.0|tylko do odczytu|Ctrl+/, Ctrl+K, Ctrl+Spacja, Ctrl+↑/↓, Ctrl+U/P/I nic nie zmieniają; ustawienia skrótów: 5 nowych pozycji
+8|ok|1.0.0|Nushell|plik *.nu lub #!/usr/bin/env nu: komentarze, $"… ($x) …", r#'…'#, $zmienne, --flag, 10kb/5sec, def/let, sort-by jako jedno słowo; „Zmień składnię” zawiera nushell
+9|ok|1.0.0|nazwa folderu SAF|Ustawienia → Pamięć i foldery → dotknij folderu (np. Termux „home”) → własna nazwa tam i w Otwórz/Zapisz; puste pole przywraca „home”; ✕ usuwa (z potwierdzeniem)
+10|ok|1.0.0|wiersz akcji|Ustawienia → Edytor, pod „Dodatkowe klawisze”: przełącznik „Wiersz akcji edycji” przy włączonych dodatkowych klawiszach: drugi wiersz ≡↑ ≡↓ Aa A–Z 1× // Em </> działa jak skróty; oba wiersze mieszczą się na szerokość ekranu (też po powrocie z ustawień); wyłączenie przywraca jeden wiersz
+11|ok|1.0.0|edycja skrótu dotykiem|Ustawienia → Skróty klawiaturowe → dowolny skrót: dotknięcie Ctrl/Shift/Alt przełącza (Alt włącza Ctrl), pole klawisza → lista; OK zapisuje i skrót działa; Usuń/Domyślny jak dawniej
+12|ok|1.0.0|jeden przewijany wiersz|z włączonym „Wierszem akcji edycji” jest jeden wiersz: symbole jak dotąd, spod prawej krawędzi wystaje następny klawisz; przeciągnięcie w bok (też szybkie) przewija do ≡↑ … </>, dotknięcie wpisuje/wykonuje, przeciągnięcie nie wpisuje znaku; przytrzymanie symbolu – okienko jak dawniej; z paskiem podpowiedzi Emmet zajmuje 2 wiersze zamiast 3; wyłączenie – wiersz jak dawniej
+13|ok|1.0.0|pasek Emmet nad klawiszami|z włączonymi dodatkowymi klawiszami pasek podpowiedzi Emmet pojawia się nad wierszem klawiszy i go nie zasłania; bez dodatkowych klawiszy – nad klawiaturą jak dawniej

@@ -1,0 +1,66 @@
+# Code IDE — instructions for Claude
+
+Reply in Polish, short and to the point (see `RULES.md`, read it always). Key points: commit/push/tag/Release only with
+explicit consent and within the consented scope; signing keys by path only (never into the repo, never print them);
+record untested device checks explicitly.
+
+## Where things are (read only what you need)
+
+- Working files are **PSV** (1 line = 1 item, fields split by `|`, format in line 1; edit by line):
+  `CODE_MAP.psv` code map and smali facts (start here instead of searching `android/`), `PROGRESS.psv` release progress and
+  build hashes, `DEVICE_TESTS.psv` phone test points, `BACKLOG.psv` open tasks (add new ones there).
+- Markdown only for humans/GitHub: `README.md` (EN+PL), `VERSIONING.md`, `RULES.md`, `android/<version>/README.md`.
+- **Versioning: SemVer per `VERSIONING.md`.** Version once per release; test builds and fixes found in testing keep the number;
+  repo-only changes get no version. Before proposing a release check minimum scope and gap (table in `VERSIONING.md`).
+- History before 1.0.0 (dated “Expressive You” releases): branch `expressive-you` — do not read unless asked.
+- `android/<version>/` — one release: `build.sh`, `patches/apply.py` (smali/resource patches), `patches/kotlin/` (own code →
+  `classes3.dex`), `patches/stubs/` (Java stubs for compilation), `test/`. Latest = highest version; it is built from the
+  **published APK of the previous release** (Release asset `Code.IDE.apk`; `gh api repos/TiedWithType/code_ide/releases`).
+- `syntax/modes/` — syntax modes (jEdit xmode), **source of truth**; the release patch copies them to `assets/syntax/modes`.
+  `catalog` names have no hyphens, sorted A–Z.
+- `docs/` — screenshots and the example snippets file `code-ide-snippets.json` (described in README).
+
+## Tools (once per session, ~20 s)
+
+```sh
+sh tools/setup_toolchain.sh "$SCRATCH/tc" && . "$SCRATCH/tc/env.sh"   # apktool, build-tools 35, android-34, R8, kotlinc, jEdit 5.5
+```
+
+## Commands
+
+```sh
+# APK (example 1.0.0, base = previous Release APK); KEY/CERT = paths to the user's files
+sh android/1.0.0/build.sh BASE.apk KEY.pk8 CERT.pem OUT.apk
+sh tools/check_apk.sh OUT.apk android/1.0.0   # ~25 s: SemVer version, signature, zipalign, verify_links, D8, U+200B,
+                                              # modes = syntax/modes, syntax regression, Emmet from APK, host tests
+sh tools/verify_release.sh 1.0.0 [SHA256] [NOTES.md]   # ~2 s: tag = main, asset, version, signature, optional notes diff
+
+# Syntax — single mode diagnosis (from syntax/; C = class dir)
+javac -d $C -cp $JEDIT_JAR tools/*.java tests/EngineRegression.java
+java -Djava.awt.headless=true -cp $JEDIT_JAR:$C Dump . <mode> <file>   # tokens [TYPE|text]
+python3 -I tools/audit.py .                                            # static audit of modes
+# Emmet: android/emmet → npm ci --ignore-scripts; node build.cjs <dir>; node test.cjs <dir>/emmet.js
+```
+
+New syntax rule = new case in `syntax/tests/cases.xml` + update `syntax/TEST_RESULTS.txt`.
+Changing `adapter.js` = rebuild `android/<version>/patches/assets/emmet/emmet.js` + a case in `android/emmet/test.cjs`.
+
+## Workflow
+
+Fixes: change + test (host / `test.cjs` / `cases.xml`), **no APK build**; commit on the working branch; short note to the user.
+
+Build — only on request (or when collected fixes are ready for a phone test):
+`build.sh` + `check_apk.sh`; hashes and notes in `android/<version>/README.md`, `README.md`, `PROGRESS.psv`; points in
+`DEVICE_TESTS.psv`; send `Code.IDE.apk` to the user (SendUserFile). Release notes are delivered to the user as a file, not kept in the repo.
+
+Release: `main` only on request; the owner makes the tag and Release (cloud sessions get 403) → `tools/verify_release.sh` → tick in `PROGRESS.psv`.
+
+## Economy
+
+- No new helper files without need; use existing tools and the scratchpad. A new `android/<version>/` only at the first build of a release.
+- Working files (decompilation, APKs, downloaded tools) go to the scratchpad, never the repo.
+- Do not read whole smali/large XML: `grep -n` + `sed -n a,bp` (`DroidEditActivity.smali` has >10k lines).
+- To compare with the previous release, decompile the Release APK; do not reconstruct history from commits.
+- Builds are not byte-reproducible (ZIP timestamps) — compare entry contents, not the APK hash.
+- Every user-visible change = a point in `DEVICE_TESTS.psv`; tick phone confirmations there and in `PROGRESS.psv`.
+- Filter long tool output (`| tail`, `grep`).

@@ -1,0 +1,373 @@
+// Testy hosta (JVM, bez urządzenia) czystej logiki Kotlin wydania 2026.12.15.
+// Uruchamianie: android/2026-12-15/test/run_host_tests.sh
+package com.code.ide.compat
+
+import org.json.JSONObject
+
+private var failures = 0
+private var checks = 0
+
+private fun check(name: String, ok: Boolean, detail: () -> String = { "" }) {
+    checks++
+    if (!ok) { failures++; println("FAIL $name ${detail()}") }
+}
+
+private fun <T> eq(name: String, actual: T, expected: T) =
+    check(name, actual == expected) { "\n  oczekiwano: $expected\n  jest:       $actual" }
+
+private fun r(a: IntArray) = "${a[0]}..${a[1]}"
+
+fun snippetData() {
+    // v1: płaska mapa silnika Emmet (tylko tryby Emmet)
+    val v1 = SnippetData.parse("""{"html":{"card":"div.card"},"java":{"x":"y"}}""")
+    eq("v1 html", v1.data["html", "card"]?.body, "div.card")
+    eq("v1 java odrzucone", v1.data["java", "x"], null)
+    eq("v1 pominięte", v1.skipped, 1)
+    // v2: grupy, tylko tryby Emmet
+    val v2 = SnippetData.parse("""{"format":"code-ide-emmet-snippets","version":2,"groups":{"css":["Moje"]},
+        "snippets":{"css":{"bx":{"body":"box-sizing: border-box;","group":"Moje"}},"kotlin":{"f":{"body":"fun"}}}}""")
+    eq("v2 css", v2.data["css", "bx"]?.group, "Moje")
+    eq("v2 kotlin odrzucony", v2.data["kotlin", "f"], null)
+    eq("v2 grupy", v2.data.groupNames("css").contains("Moje"), true)
+    // v3: dowolne języki, rodzaj, „*”
+    val v3 = SnippetData.parse("""{"format":"code-ide-emmet-snippets","version":3,"snippets":{
+        "java":{"psvm":{"body":"public static void main(String[] args) {\n\t${'$'}0\n}"}},
+        "*":{"todo":{"body":"// TODO ${'$'}{1:opis}"}},
+        "html":{"hdr":{"body":"<header>${'$'}0</header>","kind":"text"},"c":"div.c"},
+        "Bad Lang":{"x":"y"}}}""")
+    eq("v3 java", v3.data["java", "psvm"]?.kind, SnippetData.KIND_TEXT)
+    eq("v3 *", v3.data["*", "todo"]?.isText, true)
+    eq("v3 html text", v3.data["html", "hdr"]?.kind, SnippetData.KIND_TEXT)
+    eq("v3 html emmet", v3.data["html", "c"]?.kind, SnippetData.KIND_EMMET)
+    eq("v3 zły język pominięty", v3.skipped, 1)
+    // emmet w nie-Emmet języku = błąd
+    val bad = SnippetData.parse("""{"version":3,"snippets":{"java":{"a":{"body":"x","kind":"emmet"}}}}""")
+    eq("emmet w java odrzucony", bad.data.count(), 0)
+    // silnik dostaje tylko emmet z trybów Emmet
+    val engine = v3.data.toEngine()
+    eq("silnik bez text", engine.optJSONObject("html")?.has("hdr"), false)
+    eq("silnik emmet", engine.optJSONObject("html")?.optString("c"), "div.c")
+    eq("silnik bez java", engine.has("java"), false)
+    // round-trip v3
+    val again = SnippetData.parse(v3.data.toJson()).data
+    eq("round-trip liczba", again.count(), v3.data.count())
+    eq("round-trip treść", again["java", "psvm"]?.body, v3.data["java", "psvm"]?.body)
+    eq("round-trip rodzaj", again["html", "hdr"]?.kind, SnippetData.KIND_TEXT)
+    check("toJson wersja 3", JSONObject(v3.data.toJson()).optInt("version") == 3)
+    // BOM, CRLF
+    val bom = SnippetData.parse("\uFEFF{\"html\":{\"a\":\"b\\r\\nc\"}}")
+    eq("BOM+CRLF", bom.data["html", "a"]?.body, "b\nc")
+    // limity
+    eq("limit treści emmet", SnippetData.validateBody("x".repeat(4097)), "err_body_long")
+    eq("limit treści bloku ok", SnippetData.validateBody("x".repeat(4097), SnippetData.KIND_TEXT), null)
+    eq("limit bloku", SnippetData.validateBody("x".repeat(16385), SnippetData.KIND_TEXT), "err_body_long_text")
+    eq("skrót ze spacją", SnippetData.validateShortcut("a b"), "err_space")
+    try { SnippetData.parse("[1]"); check("tablica odrzucona", false) } catch (e: SnippetData.FormatException) { eq("tablica", e.message, "import_fail_json") }
+    // bloki dla języków: konkretny przed „*”
+    val d = SnippetData()
+    d.put("*", "t", "ALL", null)
+    d.put("java", "t", "JAVA", null)
+    d.put("html", "h", "<b/>", null, SnippetData.KIND_TEXT)
+    eq("textBlocks kolejność", d.textBlocks(CodeBlocks.languages("java"))["t"]?.body, "JAVA")
+    eq("textBlocks *", d.textBlocks(CodeBlocks.languages("python"))["t"]?.body, "ALL")
+    eq("textBlocks php->html", d.textBlocks(CodeBlocks.languages("php")).containsKey("h"), true)
+    eq("codeLanguages", d.codeLanguages().toSet(), setOf("*", "java"))
+}
+
+fun codeBlocks() {
+    eq("languages tsx", CodeBlocks.languages("TSX"), listOf("tsx", "jsx", "*"))
+    eq("languages pusty", CodeBlocks.languages(null), listOf("*"))
+    val keys = setOf("psvm", "fun", "!", "sout")
+    eq("find koniec", CodeBlocks.find("  psvm", 6, 6, keys), 2 to "psvm")
+    eq("find granica słowa", CodeBlocks.find("xpsvm", 5, 5, keys), null)
+    eq("find znak niealfanum.", CodeBlocks.find("a!", 2, 2, keys), 1 to "!")
+    eq("find zaznaczenie", CodeBlocks.find("fun x", 0, 3, keys), 0 to "fun")
+    eq("find zaznaczenie obce", CodeBlocks.find("fun x", 0, 4, keys), null)
+    eq("find po kropce", CodeBlocks.find("System.sout", 11, 11, keys), 7 to "sout")
+    eq("prefix", CodeBlocks.prefix("abc ps", 6), "ps")
+
+    var x = CodeBlocks.render("fun \${1:name}(\${2}) {\n\t\${0}\n}", "    ", "  ")
+    eq("render tekst", x.text, "fun name() {\n      \n    }")
+    eq("render pola", x.fields.map(::r), listOf("4..8", "9..9", "19..19"))
+    eq("render zaznaczenie", r(x.select), "4..8")
+    x = CodeBlocks.render("cena: \\$5 \${1:a\\}b}", "", "\t")
+    eq("render ucieczki", x.text, "cena: $5 a}b")
+    x = CodeBlocks.render("a\$1b\$1c", "", "\t")
+    eq("render powtórzone pole (jedno pole + kursor końcowy)", x.fields.map(::r), listOf("1..1", "3..3"))
+    x = CodeBlocks.render("bez pól", "", "\t")
+    eq("render bez pól", x.fields.size, 0)
+    eq("render kursor na końcu", r(x.select), "7..7")
+    x = CodeBlocks.render("\${1:x", "", "\t")
+    eq("render niedomknięte", x.text, "\${1:x")
+    x = CodeBlocks.render("a\${1:p\nq}", "  ", "\t")
+    eq("render wcięcie w polu", x.text, "ap\n  q")
+
+    // dwukropek w skrócie i zmienne dynamiczne
+    eq("prefix z dwukropkiem", CodeBlocks.prefix("x nazwa:su", 10), "nazwa:su")
+    eq("prefix sam dwukropek", CodeBlocks.prefix("x nazwa:", 8), "nazwa:")
+    val dk = setOf("nazwa:sub", "log:\${msg}", "g:\${a}x\${b}", "psvm")
+    fun sg(t: String) = CodeBlocks.suggest(t, t.length, dk)?.let { (st, l) -> "$st " + l.joinToString { it.key + "=" + (it.values?.joinToString("|") ?: "?") } }
+    eq("suggest po dwukropku", sg("  nazwa:"), "2 nazwa:sub=")
+    eq("suggest część po dwukropku", sg("nazwa:s"), "0 nazwa:sub=")
+    eq("suggest zmienna – pola", sg("log:"), "0 log:\${msg}=?")
+    eq("suggest zmienna – wartość", sg("f(log:start"), "2 log:\${msg}=start")
+    eq("suggest dwie zmienne", sg("g:3x4"), "0 g:\${a}x\${b}=3|4")
+    eq("suggest brak", sg("zzz"), null)
+    eq("match zmienna", CodeBlocks.match("  log:a-b", 9, 9, dk)?.let { it.start.toString() + it.key + it.values }, "2log:\${msg}[a-b]")
+    eq("find zwykły nadal", CodeBlocks.find("  psvm", 6, 6, dk), 2 to "psvm")
+    eq("bind wartości", CodeBlocks.bind("console.log(\"\${msg}\")\$0 \${HOME}", listOf("msg"), listOf("start")), "console.log(\"start\")\$0 \${HOME}")
+    eq("bind pola", CodeBlocks.bind("f(\${msg}, \${1:x})\$0", listOf("msg"), null), "f(\${1:msg}, \${2:x})\$0")
+    val blocks = mapOf("log:\${msg}" to SnippetData.Entry("console.log(\"\${msg}\");", "", SnippetData.KIND_TEXT))
+    val m = CodeBlocks.match("  log:ok", 8, 8, blocks.keys)!!
+    eq("render po bind", CodeBlocks.render(CodeBlocks.bind(blocks[m.key]!!.body, listOf("msg"), m.values), "", "\t").text, "console.log(\"ok\");")
+}
+
+fun pairRules() {
+    fun t(text: String, at: Int, c: Char, syn: String?) = PairRules.type(text, at, at, c, syn)?.let { it.text + "@" + it.from }
+    eq("java (", t("", 0, '(', "java"), "()@1")
+    eq("java ' po literze", t("a", 1, '\'', "java"), null)
+    eq("rust ' (lifetime)", t("&", 1, '\'', "rust"), null)
+    eq("rust \"", t("", 0, '"', "rust"), "\"\"@1")
+    eq("smali ' wyłączony", t("", 0, '\'', "smali"), null)
+    eq("smali komentarz #", t("# a ", 4, '(', "smali"), null)
+    eq("python komentarz #", t("x # ", 4, '"', "python"), null)
+    eq("java komentarz //", t("// ", 3, '(', "java"), null)
+    eq("nushell komentarz #", t("ls # ", 5, '(', "nushell"), null)
+    eq("nushell (", t("", 0, '(', "nushell"), "()@1")
+    eq("java # to nie komentarz", t("# ", 2, '(', "java"), "()@1")
+    eq("przeskok zamykającego", PairRules.type("()", 1, 1, ')', "java")?.text, "")
+    eq("otaczanie zaznaczenia", PairRules.type("abc", 0, 3, '[', "kotlin")?.text, "[abc]")
+    eq("nieznany język", t("", 0, '(', "brainfuck"), null)
+    eq("html tag", PairRules.type("<div", 4, 4, '>', "html")?.text, "></div>")
+    eq("html void", PairRules.type("<br", 3, 3, '>', "html"), null)
+    eq("backspace pary", PairRules.backspace("()", 1)?.let { "${it.start}-${it.end}" }, "0-2")
+    eq("backspace zwykły", PairRules.backspace("(a", 1), null)
+}
+
+fun fieldRanges() {
+    val f = FieldRanges(); f.add(4, 8); f.add(9, 9); f.add(19, 19)
+    check("edit w polu", f.edit(5, 1, 3))           // 4..10
+    eq("pole rośnie", f.end(), 10)
+    check("następne", f.move(false)); eq("pole 2 przesunięte", f.start(), 11)
+    check("edit poza polem odrzucony", !f.edit(0, 1, 0))
+    check("ostatnie", f.move(false)); check("brak dalej", !f.move(false))
+    eq("pole 3", f.start(), 21)
+
+    // lustra: symulacja edytora na StringBuilder (jak EmmetFields: edycja pola, potem kopiowanie do luster)
+    val r = CodeBlocks.render("<\${1:div}>\${2:x}</\$1>\$0", "", "\t")
+    eq("render lustro – tekst", r.text, "<div>x</div>")
+    eq("render lustro – zakresy", r.mirrors.map { l -> l.map(::r) }, listOf(listOf("8..11"), emptyList(), emptyList()))
+    val doc = StringBuilder(r.text)
+    val g = FieldRanges()
+    for ((i, fr) in r.fields.withIndex()) { g.add(fr[0], fr[1]); r.mirrors[i].forEach { g.mirror(it[0], it[1]) } }
+    fun type(at: Int, del: Int, ins: String) {
+        check("edycja w polu $ins", g.edit(at, del, ins.length)); doc.replace(at, at + del, ins)
+        for ((a, b, t) in g.mirrorEdits(doc)) { doc.replace(a, b, t); g.replaced(a, b, t.length) }
+    }
+    type(1, 3, "section")                 // zaznaczone „div” zastąpione
+    eq("lustro po zamianie", doc.toString(), "<section>x</section>")
+    type(8, 0, "s")                       // dopisanie na końcu pola
+    eq("lustro po dopisaniu", doc.toString(), "<sections>x</sections>")
+    type(1, 8, "")                        // skasowanie całego pola
+    eq("lustro po skasowaniu", doc.toString(), "<>x</>")
+    type(1, 0, "p")
+    check("następne pole", g.move(false)); eq("pole 2 po zmianach", g.start() to g.end(), 3 to 4)
+    type(3, 1, "tekst")
+    eq("pole bez lustra", doc.toString(), "<p>tekst</p>")
+    check("końcowy kursor", g.move(false)); eq("kursor końcowy przesunięty", g.start(), doc.length)
+    check("edycja w lustrze odrzucona", !FieldRanges().apply { add(0, 1); mirror(3, 4) }.edit(3, 1, 1))
+    eq("render lustro bez tekstu domyślnego", CodeBlocks.render("\$1-\${1:a}", "", "\t").text, "-")
+}
+
+fun longLines() {
+    var calls = 0
+    val marker = object : com.aor.droidedit.highlighting.syntax.TokenMarker() {
+        override fun markTokens(prev: LineContext?, handler: com.aor.droidedit.highlighting.syntax.TokenHandler?,
+                                line: com.aor.droidedit.highlighting.base.Segment?): LineContext? { calls++; return LineContext() }
+    }
+    val ctx = com.aor.droidedit.highlighting.syntax.TokenMarker.LineContext()
+    val h = object : com.aor.droidedit.highlighting.syntax.TokenHandler {}
+    fun seg(n: Int) = com.aor.droidedit.highlighting.base.Segment().apply { count = n }
+    check("zwykła linia kolorowana", LongLines.markTokens(marker, ctx, h, seg(LongLines.MAX_HIGHLIGHT)) !== ctx && calls == 1)
+    check("długa linia pominięta, kontekst bez zmian", LongLines.markTokens(marker, ctx, h, seg(3_300_000)) === ctx && calls == 1)
+}
+
+fun largeFiles() {
+    fun refused(n: Long) = try { LargeFileGuard.check(null, n); false } catch (e: LargeFileGuard.TooBigException) { true }
+    check("1 MB przyjęty", !refused(1L shl 20))
+    check("ponad 1 MB odrzucony", refused((1L shl 20) + 1))
+    check("3,7 MB odrzucony", refused(3_900_000))
+    eq("limit w komunikacie", LargeFileGuard.mb(LargeFileGuard.maxFileSize()), "1.0 MB")
+}
+
+fun lineComments() {
+    val js = LineComments.Tokens("//", "/*", "*/")
+    val css = LineComments.Tokens(null, "/*", "*/")
+    val html = LineComments.Tokens(null, "<!--", "-->")
+    fun run(t: String, s: Int, e: Int, k: LineComments.Tokens): String {
+        val ed = LineComments.toggle(t, s, e, k)!!
+        return t.substring(0, ed.start) + ed.text + t.substring(ed.end)
+    }
+    eq("linia – dodanie", run("a\n  b()\nc", 3, 3, js), "a\n  // b()\nc")
+    eq("linia – usunięcie", run("a\n  // b()\nc", 3, 3, js), "a\n  b()\nc")
+    eq("bez spacji po //", run("//x", 0, 0, js), "x")
+    val t = "if (a) {\n    x();\n\n  y();\n}"
+    eq("kilka linii, wspólne wcięcie, pusta bez zmian", run(t, 9, 25, js), "if (a) {\n  //   x();\n\n  // y();\n}")
+    eq("i z powrotem", run(run(t, 9, 25, js), 9, 31, js), t)
+    eq("mieszane – dodaje wszędzie", run("// a\nb", 0, 6, js), "// // a\n// b")
+    eq("zaznaczenie do początku linii nie obejmuje jej", run("a\nb\n", 0, 2, js), "// a\nb\n")
+    val c = LineComments.toggle("  abc", 3, 3, js)!!
+    eq("kursor przesunięty", c.selStart, 6)
+    eq("blok CSS", run("  color: red;", 0, 0, css), "  /* color: red; */")
+    eq("blok CSS – usunięcie", run("  /* color: red; */", 0, 0, css), "  color: red;")
+    eq("blok HTML kilka linii", run("<p>\n  x\n</p>", 0, 10, html), "<!-- <p>\n  x\n</p> -->")
+    eq("blok HTML – usunięcie", run("<!-- <p>\n  x\n</p> -->", 0, 20, html), "<p>\n  x\n</p>")
+    check("pusta linia – brak zmiany", LineComments.toggle("a\n\nb", 2, 2, js) == null)
+
+    val php = """<MODE><PROPS><PROPERTY NAME="commentStart" VALUE="/*"/><PROPERTY NAME="lineComment" VALUE="//"/>
+        <PROPERTY NAME="commentEnd" VALUE="*/"/></PROPS>
+        <RULES IGNORE_CASE="TRUE"><PROPS><PROPERTY NAME="commentStart" VALUE="&lt;!--"/><PROPERTY NAME="commentEnd" VALUE="--&gt;"/>
+        <PROPERTY NAME="lineComment" VALUE=""/></PROPS><SPAN/></RULES>
+        <RULES SET="TAGS"><PROPS><PROPERTY NAME="lineComment" VALUE="x"/></PROPS></RULES></MODE>"""
+    val (mode, main) = LineComments.parseMode(php)
+    eq("PHP – właściwości trybu", mode, js)
+    eq("PHP – główny zestaw (HTML)", main, html)
+    eq("PHP – w <?php", LineComments.at("<p>\n<?php\n\$a;", 13, mode, main), js)
+    eq("PHP – po ?>", LineComments.at("<?php ?>\n<p>", 12, mode, main), html)
+    val (hm, hmain) = LineComments.parseMode("""<MODE><PROPS><PROPERTY NAME="commentStart" VALUE="&lt;!--"/><PROPERTY NAME="commentEnd" VALUE="--&gt;"/></PROPS><RULES><SPAN/></RULES></MODE>""")
+    eq("HTML – w <script>", LineComments.at("<script>\nvar a", 14, hm, hmain).line, "//")
+    eq("HTML – w <style>", LineComments.at("<style type=\"x\">\nb{", 19, hm, hmain), css)
+    eq("HTML – po </script>", LineComments.at("<script></script>\n<p>", 21, hm, hmain), html)
+    eq("tryb bez komentarzy", LineComments.parseMode("<MODE><RULES/></MODE>").second.usable, false)
+}
+
+fun tagPairs() {
+    fun pair(t: String, at: Int, html: Boolean = true): String? {
+        val n = TagPairs.nameAt(t, at, at) ?: return null
+        val p = TagPairs.partner(t, n[0], n[1], n[2] == 1, html) ?: return "-"
+        return t.substring(p[0], p[1]) + "@" + p[0]
+    }
+    val t = "<div class=\"a>b\"><div>x</div><br><img/></div>"
+    eq("otwierający → zamykający (zagnieżdżenie, > w cudzysłowie)", pair(t, 2), "div@41")
+    eq("wewnętrzny div", pair(t, 19), "div@25")
+    eq("zamykający → otwierający", pair(t, 42), "div@1")
+    eq("wewnętrzny zamykający", pair(t, 27), "div@18")
+    eq("pusty element bez pary", pair(t, 31), "-")
+    eq("samozamykający bez pary", pair("<a/><a></a>", 1), "-")
+    eq("niedokończony tag nie startuje", pair("<p><pa</p>", 5), null)
+    eq("zamykający niedokończony", pair("<p></p", 5), null)
+    eq("komentarz pominięty", pair("<b><!-- </b> --></b>", 1), "b@18")
+    eq("HTML bez rozróżniania wielkości liter", pair("<DIV></div>", 2), "div@7")
+    eq("XML z rozróżnianiem", pair("<a><A></A></a>", 1, html = false), "a@12")
+    eq("poza nazwą", pair("<p class=x></p>", 9), null)
+    eq("tekst bez tagu", pair("a < b", 4), null)
+    // sesja jak w TagRename: zaznaczone "div" zastąpione "s", potem dopisane "ection"
+    val doc = StringBuilder("<div>x</div>")
+    val n = TagPairs.nameAt(doc, 1, 4)!!; val pr = TagPairs.partner(doc, n[0], n[1], false, true)!!
+    val r = FieldRanges().apply { add(n[0], n[1]); mirror(pr[0], pr[1]) }
+    fun type(at: Int, del: Int, ins: String) {
+        check("edycja w nazwie", r.edit(at, del, ins.length)); doc.replace(at, at + del, ins)
+        for ((a, b, x) in r.mirrorEdits(doc)) { doc.replace(a, b, x); r.replaced(a, b, x.length) }
+    }
+    type(1, 3, "s"); type(2, 0, "ection")
+    eq("zmiana nazwy pary", doc.toString(), "<section>x</section>")
+    type(1, 7, "")
+    eq("pusta nazwa – para też pusta", doc.toString(), "<>x</>")
+    type(1, 0, "p")
+    eq("i znowu wpisana", doc.toString(), "<p>x</p>")
+}
+
+fun wordCount() {
+    eq("słowa", WordCount.count("ala ma kota", 0, 11), 1 to 3)
+    eq("linie", WordCount.count("a\nb\nc", 0, 5), 3 to 3)
+    eq("apostrof i myślnik", WordCount.count("don't well-known", 0, 16), 1 to 2)
+    eq("zakres", WordCount.count("aa bb cc", 3, 8), 1 to 2)
+    eq("pusty", WordCount.count("x", 1, 1), 1 to 0)
+    val big = "słowo ".repeat(5000)
+    eq("duży tekst (bloki)", WordCount.count(big, 0, big.length - 1).second, 5000)
+}
+
+fun lineActions() {
+    fun ap(t: String, e: LineComments.Edit?) = e?.let { t.substring(0, it.start) + it.text + t.substring(it.end) }
+    val t = "a\nb\nc"
+    eq("w górę", ap(t, LineActions.move(t, 2, 2, true)), "b\na\nc")
+    eq("w dół", ap(t, LineActions.move(t, 2, 2, false)), "a\nc\nb")
+    eq("pierwsza w górę – brak", LineActions.move(t, 0, 0, true), null)
+    eq("ostatnia w dół – brak", LineActions.move(t, 4, 4, false), null)
+    eq("blok na końcu w dół – brak", LineActions.move(t, 2, 5, false)?.let { 0 }, null)
+    val u = LineActions.move(t, 2, 4, true)!!    // "b\n" – zaznaczenie do początku linii c obejmuje tylko b
+    eq("blok w górę", ap(t, u), "b\na\nc"); eq("zaznaczenie przesunięte", u.selStart to u.selEnd, 0 to 2)
+    val d = LineActions.move("x\nab\ny", 3, 3, false)!!
+    eq("kursor idzie z linią", d.selStart, 5)
+    eq("wielkie", ap("ab cd", LineActions.changeCase("ab Cd", 0, 5)), "AB CD")
+    eq("małe", ap("AB CD", LineActions.changeCase("AB CD", 0, 5)), "ab cd")
+    eq("tytuł", ap("ab cd", LineActions.changeCase("ab cd", 0, 5)), "Ab Cd")
+    eq("polskie znaki", ap("zażółć", LineActions.changeCase("zażółć", 0, 6)), "Zażółć")
+    eq("słowo przy kursorze", ap("ala ma_kota x", LineActions.changeCase("ala ma_kota x", 6, 6)), "ala Ma_kota x")
+    eq("bez liter – brak", LineActions.changeCase("12 3", 0, 4), null)
+    eq("sortuj (bez wielkości liter)", ap("b\nA\nc\na", LineActions.sort("b\nA\nc\na", 0, 7)), "A\na\nb\nc")
+    eq("posortowane → malejąco", ap("a\nb\nc", LineActions.sort("a\nb\nc", 0, 5)), "c\nb\na")
+    eq("cały dokument, końcowy \\n zostaje", ap("b\na\n", LineActions.sort("b\na\n", 0, 0)), "a\nb\n")
+    eq("CRLF zachowane", ap("b\r\na\r\n", LineActions.sort("b\r\na\r\n", 0, 0)), "a\r\nb\r\n")
+    eq("zaznaczenie – tylko jego linie", ap("z\nb\na\ny", LineActions.sort("z\nb\na\ny", 2, 5)), "z\na\nb\ny")
+    eq("usuń duplikaty", ap("a\nb\na\nc\nb", LineActions.removeDuplicates("a\nb\na\nc\nb", 0, 0)), "a\nb\nc")
+    eq("bez duplikatów – brak", LineActions.removeDuplicates("a\nb", 0, 0), null)
+    check("tytuł: start po cyfrze nie", LineActions.title("x1y z") == "X1y Z")
+}
+
+fun farContext() {
+    val far = "x".repeat(70_000)
+    val hmain = LineComments.Tokens(null, "<!--", "-->")
+    eq("komentarz: <script> ponad 64 Ki wyżej", LineComments.at("<script>\n$far\n", 70_010, hmain, hmain).line, "//")
+    val doc = "<div>" + "y".repeat(250_000) + "</div>"
+    eq("para tagów ponad 200 KB dalej", TagPairs.partner(doc, 1, 4, false, true)?.toList(), listOf(250_007, 250_010))
+}
+
+fun cutOff() {
+    fun b(text: String) = EmmetBridge.before(text, text.length)
+    eq("bez znaczników", b("abc"), null)
+    eq("otwarty script", b("<p><script type=\"x\">\nvar a"), "script")
+    eq("zamknięty script", b("<SCRIPT>x</Script>\n<p>"), null)
+    eq("otwarty style", b("<style>\na{}"), "style")
+    eq("otwarty komentarz", b("<p><!-- x <b>"), "comment")
+    eq("zamknięty komentarz z <script>", b("<!-- <script> -->\n<p>"), null)
+    eq("script przed komentarzem", b("<script>\n<!-- x -->\nvar"), "script")
+    eq("<scripts> to nie script", b("<scripts>"), null)
+}
+
+fun safNames() {
+    val clean = com.code.ide.storage.SafTrees::cleanName
+    eq("null", clean(null), null)
+    eq("puste", clean("   "), null)
+    eq("przycięcie", clean("  Termux  "), "Termux")
+    eq("jedna linia", clean("a\n\tb"), "a b")
+    eq("znaki sterujące", clean("a\u0000b"), "a b")
+    val max = com.code.ide.storage.SafTrees.MAX_NAME
+    eq("limit długości", clean("x".repeat(max + 10))?.length, max)
+    eq("bez połowy pary zastępczej", clean("x".repeat(max - 1) + "😀"), "x".repeat(max - 1))
+}
+
+fun shortcutEditor() {
+    val e = ShortcutEditor
+    val none = ShortcutEditor.Combo(false, false, false, -1)
+    eq("Alt włącza Ctrl", e.change(none, 'a'), ShortcutEditor.Combo(true, false, true, -1))
+    eq("Ctrl wył. zdejmuje Alt", e.change(ShortcutEditor.Combo(true, false, true, 29), 'c'), ShortcutEditor.Combo(false, false, false, 29))
+    eq("Shift przełącza", e.change(none, 's').shift, true)
+    eq("litera dostaje Ctrl", e.change(none, 'k', android.view.KeyEvent.KEYCODE_K), ShortcutEditor.Combo(true, false, false, 39))
+    eq("F5 bez Ctrl", e.change(none, 'k', android.view.KeyEvent.KEYCODE_F5).ctrl, false)
+    eq("lista: 26+10 liter/cyfr, F1–F12", e.KEYS.count { it.second.length == 1 && it.second[0].isLetterOrDigit() } to e.KEYS.count { it.second.startsWith("F") && it.second.length > 1 }, 36 to 12)
+    eq("lista bez powtórzeń kodów", e.KEYS.map { it.first }.toSet().size, e.KEYS.size)
+    eq("przewijanie: w zakresie", ScrollKeyboardView.clamp(-50f, 100f), -50f)
+    eq("przewijanie: nie dalej niż koniec", ScrollKeyboardView.clamp(-150f, 100f), -100f)
+    eq("przewijanie: nie w prawo", ScrollKeyboardView.clamp(20f, 100f), 0f)
+    eq("przewijanie: wiersz się mieści", ScrollKeyboardView.clamp(-20f, -5f), 0f)
+}
+
+fun main() {
+    for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor)) {
+        try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
+    }
+    println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
+    if (failures != 0) kotlin.system.exitProcess(1)
+}

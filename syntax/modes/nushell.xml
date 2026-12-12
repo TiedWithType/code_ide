@@ -1,0 +1,258 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE MODE SYSTEM "../xmode.dtd">
+<!-- Nushell (nu 0.9x+): komentarze #, napisy "…" '…' `…` r#'…'#, interpolacja $"…(wyrażenie)…" i $'…',
+     zmienne $x / $env / $in, flagi (długie i krótkie), liczby z jednostkami (10kb, 5sec, 0x1f), daty, typy w sygnaturach.
+     Słowa z myślnikiem (sort-by, not-in, export-env) są jednym słowem: NO_WORD_SEP="-_". -->
+<MODE>
+  <PROPS>
+    <PROPERTY NAME="lineComment" VALUE="#"/>
+    <PROPERTY NAME="indentOpenBrackets" VALUE="{[("/>
+    <PROPERTY NAME="indentCloseBrackets" VALUE="}])"/>
+    <PROPERTY NAME="noWordSep" VALUE="-_"/>
+  </PROPS>
+  <RULES IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE" NO_WORD_SEP="-_">
+    <EOL_SPAN TYPE="COMMENT2" AT_LINE_START="TRUE">#!</EOL_SPAN>
+    <EOL_SPAN TYPE="COMMENT1" AT_WORD_START="TRUE">#</EOL_SPAN>
+
+    <!-- interpolacja przed zmiennymi ($ to wspólny znak) -->
+    <SPAN TYPE="LITERAL1" DELEGATE="INTERP_DQ" ESCAPE="\">
+      <BEGIN>$"</BEGIN>
+      <END>"</END>
+    </SPAN>
+    <SPAN TYPE="LITERAL1" DELEGATE="INTERP_SQ">
+      <BEGIN>$'</BEGIN>
+      <END>'</END>
+    </SPAN>
+    <SEQ_REGEXP TYPE="KEYWORD2" HASH_CHAR="$">\$[A-Za-z_][\w-]*</SEQ_REGEXP>
+
+    <!-- napisy -->
+    <SPAN_REGEXP TYPE="LITERAL1" HASH_CHAR="r" AT_WORD_START="TRUE">
+      <BEGIN>r(#+)'</BEGIN>
+      <END>'$1</END>
+    </SPAN_REGEXP>
+    <SPAN TYPE="LITERAL1" ESCAPE="\">
+      <BEGIN>"</BEGIN>
+      <END>"</END>
+    </SPAN>
+    <SPAN TYPE="LITERAL1">
+      <BEGIN>'</BEGIN>
+      <END>'</END>
+    </SPAN>
+    <SPAN TYPE="LITERAL1" NO_LINE_BREAK="TRUE">
+      <BEGIN>`</BEGIN>
+      <END>`</END>
+    </SPAN>
+
+    <!-- flagi długie i krótkie (nie myślnik w środku słowa ani minus przed liczbą) -->
+    <SEQ_REGEXP TYPE="LABEL" HASH_CHAR="-" AT_WORD_START="TRUE">--?[A-Za-z][\w-]*</SEQ_REGEXP>
+
+    <!-- daty, liczby (hex/bin/oct, _ , ułamki, wykładnik) z jednostkami rozmiaru i czasu -->
+    <SEQ_REGEXP TYPE="DIGIT" HASH_CHARS="0123456789" AT_WORD_START="TRUE">\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?)?(?![\w-])</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="DIGIT" HASH_CHARS="0123456789-" AT_WORD_START="TRUE">-?(?:0x[0-9a-fA-F][0-9a-fA-F_]*|0b[01][01_]*|0o[0-7][0-7_]*|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?)(?i:b|kb|mb|gb|tb|pb|eb|kib|mib|gib|tib|pib|eib|ns|us|µs|ms|sec|min|hr|day|wk)?(?![\w-])</SEQ_REGEXP>
+
+    <!-- operatory; minus tylko jako osobne słowo, żeby nie dzielić sort-by, not-in -->
+    <SEQ_REGEXP TYPE="OPERATOR" HASH_CHAR="-" AT_WORD_START="TRUE">-=?(?![\w-])</SEQ_REGEXP>
+    <SEQ TYPE="OPERATOR">|</SEQ>
+    <SEQ TYPE="OPERATOR">=~</SEQ>
+    <SEQ TYPE="OPERATOR">!~</SEQ>
+    <SEQ TYPE="OPERATOR">==</SEQ>
+    <SEQ TYPE="OPERATOR">!=</SEQ>
+    <SEQ TYPE="OPERATOR">&lt;=</SEQ>
+    <SEQ TYPE="OPERATOR">&gt;=</SEQ>
+    <SEQ TYPE="OPERATOR">=&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">++=</SEQ>
+    <SEQ TYPE="OPERATOR">++</SEQ>
+    <SEQ TYPE="OPERATOR">+=</SEQ>
+    <SEQ TYPE="OPERATOR">*=</SEQ>
+    <SEQ TYPE="OPERATOR">/=</SEQ>
+    <SEQ TYPE="OPERATOR">...</SEQ>
+    <SEQ TYPE="OPERATOR">..&lt;</SEQ>
+    <SEQ TYPE="OPERATOR">..</SEQ>
+    <SEQ TYPE="OPERATOR">**</SEQ>
+    <SEQ TYPE="OPERATOR">//</SEQ>
+    <SEQ TYPE="OPERATOR">&lt;</SEQ>
+    <SEQ TYPE="OPERATOR">&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">=</SEQ>
+    <SEQ TYPE="OPERATOR">+</SEQ>
+    <SEQ TYPE="OPERATOR">*</SEQ>
+    <SEQ TYPE="OPERATOR">/</SEQ>
+    <SEQ TYPE="OPERATOR">!</SEQ>
+    <SEQ TYPE="OPERATOR">?</SEQ>
+
+    <KEYWORDS>
+      <KEYWORD1>alias</KEYWORD1>
+      <KEYWORD1>break</KEYWORD1>
+      <KEYWORD1>catch</KEYWORD1>
+      <KEYWORD1>const</KEYWORD1>
+      <KEYWORD1>continue</KEYWORD1>
+      <KEYWORD1>def</KEYWORD1>
+      <KEYWORD1>def-env</KEYWORD1>
+      <KEYWORD1>do</KEYWORD1>
+      <KEYWORD1>else</KEYWORD1>
+      <KEYWORD1>export</KEYWORD1>
+      <KEYWORD1>export-env</KEYWORD1>
+      <KEYWORD1>extern</KEYWORD1>
+      <KEYWORD1>for</KEYWORD1>
+      <KEYWORD1>hide</KEYWORD1>
+      <KEYWORD1>hide-env</KEYWORD1>
+      <KEYWORD1>if</KEYWORD1>
+      <KEYWORD1>in</KEYWORD1>
+      <KEYWORD1>let</KEYWORD1>
+      <KEYWORD1>let-env</KEYWORD1>
+      <KEYWORD1>loop</KEYWORD1>
+      <KEYWORD1>match</KEYWORD1>
+      <KEYWORD1>module</KEYWORD1>
+      <KEYWORD1>mut</KEYWORD1>
+      <KEYWORD1>overlay</KEYWORD1>
+      <KEYWORD1>plugin</KEYWORD1>
+      <KEYWORD1>return</KEYWORD1>
+      <KEYWORD1>source</KEYWORD1>
+      <KEYWORD1>source-env</KEYWORD1>
+      <KEYWORD1>try</KEYWORD1>
+      <KEYWORD1>use</KEYWORD1>
+      <KEYWORD1>while</KEYWORD1>
+
+      <!-- typy w sygnaturach ([x: int], -> string) -->
+      <KEYWORD3>any</KEYWORD3>
+      <KEYWORD3>binary</KEYWORD3>
+      <KEYWORD3>block</KEYWORD3>
+      <KEYWORD3>bool</KEYWORD3>
+      <KEYWORD3>cell-path</KEYWORD3>
+      <KEYWORD3>closure</KEYWORD3>
+      <KEYWORD3>datetime</KEYWORD3>
+      <KEYWORD3>directory</KEYWORD3>
+      <KEYWORD3>duration</KEYWORD3>
+      <KEYWORD3>error</KEYWORD3>
+      <KEYWORD3>filesize</KEYWORD3>
+      <KEYWORD3>float</KEYWORD3>
+      <KEYWORD3>glob</KEYWORD3>
+      <KEYWORD3>int</KEYWORD3>
+      <KEYWORD3>list</KEYWORD3>
+      <KEYWORD3>nothing</KEYWORD3>
+      <KEYWORD3>number</KEYWORD3>
+      <KEYWORD3>oneof</KEYWORD3>
+      <KEYWORD3>path</KEYWORD3>
+      <KEYWORD3>range</KEYWORD3>
+      <KEYWORD3>record</KEYWORD3>
+      <KEYWORD3>string</KEYWORD3>
+      <KEYWORD3>table</KEYWORD3>
+
+      <LITERAL2>false</LITERAL2>
+      <LITERAL2>null</LITERAL2>
+      <LITERAL2>true</LITERAL2>
+
+      <!-- operatory słowne -->
+      <OPERATOR>and</OPERATOR>
+      <OPERATOR>bit-and</OPERATOR>
+      <OPERATOR>bit-or</OPERATOR>
+      <OPERATOR>bit-shl</OPERATOR>
+      <OPERATOR>bit-shr</OPERATOR>
+      <OPERATOR>bit-xor</OPERATOR>
+      <OPERATOR>ends-with</OPERATOR>
+      <OPERATOR>has</OPERATOR>
+      <OPERATOR>like</OPERATOR>
+      <OPERATOR>mod</OPERATOR>
+      <OPERATOR>not</OPERATOR>
+      <OPERATOR>not-has</OPERATOR>
+      <OPERATOR>not-in</OPERATOR>
+      <OPERATOR>not-like</OPERATOR>
+      <OPERATOR>or</OPERATOR>
+      <OPERATOR>starts-with</OPERATOR>
+      <OPERATOR>xor</OPERATOR>
+
+      <!-- najczęstsze polecenia wbudowane (przestrzenie nazw: str, path, math, into, to, from…) -->
+      <FUNCTION>all</FUNCTION>
+      <FUNCTION>append</FUNCTION>
+      <FUNCTION>cd</FUNCTION>
+      <FUNCTION>clear</FUNCTION>
+      <FUNCTION>collect</FUNCTION>
+      <FUNCTION>columns</FUNCTION>
+      <FUNCTION>compact</FUNCTION>
+      <FUNCTION>complete</FUNCTION>
+      <FUNCTION>cp</FUNCTION>
+      <FUNCTION>date</FUNCTION>
+      <FUNCTION>default</FUNCTION>
+      <FUNCTION>describe</FUNCTION>
+      <FUNCTION>drop</FUNCTION>
+      <FUNCTION>each</FUNCTION>
+      <FUNCTION>echo</FUNCTION>
+      <FUNCTION>enumerate</FUNCTION>
+      <FUNCTION>every</FUNCTION>
+      <FUNCTION>exit</FUNCTION>
+      <FUNCTION>filter</FUNCTION>
+      <FUNCTION>find</FUNCTION>
+      <FUNCTION>first</FUNCTION>
+      <FUNCTION>flatten</FUNCTION>
+      <FUNCTION>from</FUNCTION>
+      <FUNCTION>get</FUNCTION>
+      <FUNCTION>group-by</FUNCTION>
+      <FUNCTION>headers</FUNCTION>
+      <FUNCTION>help</FUNCTION>
+      <FUNCTION>http</FUNCTION>
+      <FUNCTION>ignore</FUNCTION>
+      <FUNCTION>input</FUNCTION>
+      <FUNCTION>insert</FUNCTION>
+      <FUNCTION>into</FUNCTION>
+      <FUNCTION>is-empty</FUNCTION>
+      <FUNCTION>items</FUNCTION>
+      <FUNCTION>join</FUNCTION>
+      <FUNCTION>last</FUNCTION>
+      <FUNCTION>length</FUNCTION>
+      <FUNCTION>lines</FUNCTION>
+      <FUNCTION>ls</FUNCTION>
+      <FUNCTION>math</FUNCTION>
+      <FUNCTION>merge</FUNCTION>
+      <FUNCTION>mkdir</FUNCTION>
+      <FUNCTION>move</FUNCTION>
+      <FUNCTION>mv</FUNCTION>
+      <FUNCTION>open</FUNCTION>
+      <FUNCTION>par-each</FUNCTION>
+      <FUNCTION>parse</FUNCTION>
+      <FUNCTION>prepend</FUNCTION>
+      <FUNCTION>print</FUNCTION>
+      <FUNCTION>ps</FUNCTION>
+      <FUNCTION>reduce</FUNCTION>
+      <FUNCTION>reject</FUNCTION>
+      <FUNCTION>rename</FUNCTION>
+      <FUNCTION>reverse</FUNCTION>
+      <FUNCTION>rm</FUNCTION>
+      <FUNCTION>run-external</FUNCTION>
+      <FUNCTION>save</FUNCTION>
+      <FUNCTION>select</FUNCTION>
+      <FUNCTION>seq</FUNCTION>
+      <FUNCTION>skip</FUNCTION>
+      <FUNCTION>sort</FUNCTION>
+      <FUNCTION>sort-by</FUNCTION>
+      <FUNCTION>split</FUNCTION>
+      <FUNCTION>str</FUNCTION>
+      <FUNCTION>sys</FUNCTION>
+      <FUNCTION>take</FUNCTION>
+      <FUNCTION>to</FUNCTION>
+      <FUNCTION>touch</FUNCTION>
+      <FUNCTION>transpose</FUNCTION>
+      <FUNCTION>uniq</FUNCTION>
+      <FUNCTION>update</FUNCTION>
+      <FUNCTION>upsert</FUNCTION>
+      <FUNCTION>where</FUNCTION>
+      <FUNCTION>which</FUNCTION>
+      <FUNCTION>with-env</FUNCTION>
+      <FUNCTION>wrap</FUNCTION>
+      <FUNCTION>zip</FUNCTION>
+    </KEYWORDS>
+  </RULES>
+
+  <!-- $"…": \-sekwencje i (wyrażenie) -->
+  <RULES SET="INTERP_DQ" DEFAULT="LITERAL1" ESCAPE="\">
+    <SPAN TYPE="OPERATOR" DELEGATE="MAIN">
+      <BEGIN>(</BEGIN>
+      <END>)</END>
+    </SPAN>
+  </RULES>
+  <!-- $'…': bez sekwencji \, tylko (wyrażenie) -->
+  <RULES SET="INTERP_SQ" DEFAULT="LITERAL1">
+    <SPAN TYPE="OPERATOR" DELEGATE="MAIN">
+      <BEGIN>(</BEGIN>
+      <END>)</END>
+    </SPAN>
+  </RULES>
+</MODE>

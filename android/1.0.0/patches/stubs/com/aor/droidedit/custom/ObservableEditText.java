@@ -1,0 +1,6 @@
+package com.aor.droidedit.custom;
+/** Stub do kompilacji – prawdziwa klasa jest w smali (edytor; isEditable = przełącznik „tylko do odczytu”). */
+public class ObservableEditText extends android.widget.EditText {
+    public ObservableEditText(android.content.Context c) { super(c); }
+    public boolean isEditable() { return true; }
+}

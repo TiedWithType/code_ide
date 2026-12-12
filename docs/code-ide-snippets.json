@@ -1,0 +1,22 @@
+{
+  "format": "code-ide-emmet-snippets",
+  "version": 3,
+  "groups": {
+    "html": ["core"],
+    "typescript": ["core"]
+  },
+  "snippets": {
+    "html": {
+      "css": {"body": "link[rel=stylesheet href=${0}]", "group": "core"},
+      "load:${as}": {"body": "link[rel=preload as=${as} href=${0}]", "group": "core"},
+      "module": {"body": "script[type=module src=${0}]", "group": "core"}
+    },
+    "css": {
+      "d${x}": {"body": "display: ${x}", "kind": "text"}
+    },
+    "typescript": {
+      "@${decorator}-${name}": {"body": "/* @{decorator}-{name} emmet custom block */\n@${decorator}()\nclass ${name} {\n\n}", "kind": "text", "group": "core"},
+      "class:${name}:${T}": {"body": "export class ${name} extends <${T}> {\n\n}", "kind": "text", "group": "core"}
+    }
+  }
+}
