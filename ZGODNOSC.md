@@ -133,6 +133,44 @@ aplikacji – przy następnym wydaniu.
 11. ✅ Menu edytora (pozycje zależne od dawnego warunku `app_name`) wygląda jak w 2026.12.12.
 12. Punkty z sekcji 2026-12-10 – 2026-12-12, które nadal nie zostały sprawdzone.
 
+# Przegląd zgodności — 2026-12-15
+
+Bez nowych zależności i uprawnień. Lustra pól kopiowane w `TextWatcher.afterTextChanged` (dozwolona zmiana `Editable`),
+z blokadą własnych zmian; każda kopia to osobna zmiana w historii cofania edytora.
+
+## Testy urządzenia
+
+Użytkownik potwierdził na urządzeniu pola lustrzane i pozycję „Pomoc” w menu („pola lustrzane działają, menu też ok”).
+
+1. Blok kodu `<${1:div}>${2}</$1>`: po rozwinięciu zaznaczone `div`; wpisanie `section` zmienia też zamknięcie;
+   Backspace w polu, wklejenie tekstu; Tab przechodzi do pola 2, potem na koniec.
+2. Snippet Emmet (HTML) `div[title=${1:x}]{${1}}` – lustro w atrybucie i treści; `t*2` (snippet dwa razy) – bez luster.
+3. Snippet ze zmienną `m:${v}` = `meta[name=${v} content=${v}]` wybrany z paska po wpisaniu `m:` – pisanie w `v`
+   zmienia oba atrybuty; podgląd w edytorze snippetu podświetla lustra.
+4. Menu ekranu snippetów: „Pomoc” (krótka pozycja) otwiera stronę pomocy snippetów / bloków kodu.
+5. Długie linie: pliki 0,25–2 MB w jednej linii otwierają się bez kolorów (potwierdzone), ale ruch kursora w nich
+   zawiesza edytor, a JSON 3,7 MB wysypuje aplikację → limit pliku 1 MB (punkt 6).
+6. Potwierdzone przez użytkownika („wszystko działa, limit 1 MB ok”): plik > 1 MB (np. `linia-2MB.json`, JSON 3,7 MB) – odrzucony z komunikatem „Plik jest za duży…
+   (… limit 1.0 MB)”, bez awarii; plik ≤ 1 MB (`linia-0.5MB.json`, zwykły kod) otwiera się jak dotąd.
+7. Potwierdzone przez użytkownika („dobra, działa”): snippet Emmet HTML o treści `<${1:div}>${2}</$1>` (skrót np. `tg`) – `tg` + Rozwiń daje
+   `<div></div>` z zaznaczonym `div`; wpisanie `section` zmienia też zamknięcie, Tab przechodzi do środka;
+   podgląd w edytorze snippetu; pomoc „Custom snippets” – nowe zdanie.
+8. Przypadki brzegowe – potwierdzone („wszystko git”): cofanie po lustrze (Ctrl+Z), wyjście z pola i powrót,
+   `tg+tg` bez luster, plik tuż poniżej 1 MB (edycja, zapis).
+9. Zakomentuj/odkomentuj – potwierdzone („wszystko działa”): Ctrl+/ i menu Edycja → „Zakomentuj/odkomentuj” w JS (`//`), CSS (`/* */`),
+   HTML (`<!-- -->`), w HTML wewnątrz `<script>` (`//`) i `<style>`; PHP w `<?php` (`//`); kilka linii z różnym
+   wcięciem i pustą linią; drugie wywołanie przywraca tekst; cofanie jednym krokiem; plik bez komentarzy (np. tekst)
+   – komunikat; ustawienia skrótów: nowa pozycja, zmiana skrótu działa.
+10. Para tagów – potwierdzone: w `<div>x</div>` zmiana `div` na `section` w tagu otwierającym zmienia zamykający
+   (i odwrotnie); zagnieżdżone `div`; pisanie nowego tagu `<p` wewnątrz `<p>…</p>` nie zmienia `</p>`; `<br>`,
+   `<img/>` bez zmian; cofanie (Ctrl+Z) bez dziwnych skoków; wyłączenie „par” w asystencie pisania wyłącza też to;
+   snippet `tg` z lustrem nadal działa (bez podwójnej zmiany).
+11. Owiń skrótem – potwierdzone; Enter owija raz, nowy skrót Ctrl+K – potwierdzone
+   (wcześniej Ctrl+Shift+A – Shift na klawiaturze telefonu robił wcięcie). Zakres: zaznaczone 3 linie → Ctrl+K (albo menu) → `ul>li*` → lista; `div.box`
+   wokół bloku; zaznaczenie w środku linii + `strong`; bez zaznaczenia – komunikat; okno pamięta ostatni skrót;
+   klawisz Enter w oknie zatwierdza.
+12. Składnia – potwierdzone: plik `.rb` z `include Foo` i `$-w`; `.vhd` z `16#FF#`; `.csv` ze średnikami.
+
 # Przegląd zgodności — 2026-12-14
 
 Bez nowych zależności i uprawnień. Styl okien nakładany po `AlertDialog.show()` przez publiczne API

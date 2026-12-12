@@ -66,4 +66,18 @@ test('suggest dynamic placeholder field',()=>{const r=sug('link:',dyn);const d=r
 test('suggest dynamic field selected first',()=>{const r=sug('k:',{'k:${v}':'span[data-k=${v}]{${1:txt}}'});const d=r.find(x=>x.name==='k:${v}');assert(d);assert.equal(d.value.text.slice(d.value.selectionStart,d.value.selectionEnd),'v');assert.equal(d.value.text,'<span data-k="v">txt</span>');});
 test('suggest dynamic concrete',()=>{const r=sug('link:font',dyn);assert.equal(r[0].name,'link:font');assert(r[0].value.text.includes('as="font"'));});
 test('suggest plain prefix still first',()=>{const r=sug('di',{});assert.equal(r[0].name,'di');});
+test('mirrored field in custom snippet',()=>{const r=run('t','html',{snippets:{html:{t:'div[title=${1:x}]{${1:y}}'}}});assert.equal(r.text,'<div title="x">x</div>');const f=r.fields[0];assert.equal(r.text.slice(f.start,f.end),'x');assert.equal(JSON.stringify(f.mirrors.map(m=>r.text.slice(m.start,m.end))),'["x"]');assert(r.fields.every(g=>g===f||!g.mirrors));});
+test('mirrored tag name',()=>{const r=run('w','html',{snippets:{html:{w:'span[data-a=${1:k} data-b=${1}]{${2:t}}'}}});assert.equal(r.text,'<span data-a="k" data-b="k">t</span>');assert.equal(r.fields.length,3);assert.equal(r.fields[0].mirrors.length,1);});
+test('no mirrors when snippet repeated',()=>{const r=run('t*2','html',{snippets:{html:{t:'b{${1:x}${1}}'}}});assert(r.ok);assert(!r.fields.some(f=>f.mirrors));});
+test('dynamic variable repeated is mirrored in suggestion',()=>{const r=sug('m:',{'m:${v}':'meta[name=${v} content=${v}]'});const d=r.find(x=>x.name==='m:${v}');assert(d);assert.equal(d.value.text,'<meta name="v" content="v">');assert.equal(d.value.fields[0].mirrors.length,1);});
+test('raw HTML snippet with mirrored tag',()=>{const r=run('tg','html',{snippets:{html:{tg:'<${1:div}>${2}</$1>'}}});assert.equal(r.text,'<div></div>');const f=r.fields[0];assert.equal(r.text.slice(f.start,f.end),'div');assert.equal(JSON.stringify(f.mirrors.map(m=>r.text.slice(m.start,m.end))),'["div"]');assert.equal(r.fields[1].start,5);});
+test('raw HTML snippet multiline, indent and literal $',()=>{const r=run('<div>\n  ul2','html',{snippets:{html:{ul2:'<ul>\n  <li>$1 \\$5.00 a$b</li>\n</ul>'}}});assert.equal(r.text,'<ul>\n    <li> $5.00 a$b</li>\n  </ul>');});
+test('raw HTML snippet combined with abbreviation',()=>output('tg+p','html','<b>x</b>\n<p></p>',{snippets:{html:{tg:'<b>${1:x}</b>'}}}));
+function wrap(text,s,e,abbr,syntax='html'){const r=expand({text,syntax,start:s,end:e,indent:'  ',lang:'pl',wrap:abbr});assert.equal(r.ok,true,JSON.stringify(r));return text.slice(0,r.start)+r.text+text.slice(r.end);}
+test('wrap lines with repeated element',()=>assert.equal(wrap('<body>\n  Jeden\n  Dwa\n</body>',9,20,'ul>li*'),'<body>\n  <ul>\n    <li>Jeden</li>\n    <li>Dwa</li>\n  </ul>\n</body>'));
+test('wrap block keeps nesting',()=>assert.equal(wrap('<ul>\n  <li>a</li>\n</ul>',0,21,'div.w'),'<div class="w">\n  <ul>\n    <li>a</li>\n  </ul>\n</div>'));
+test('wrap inline selection',()=>assert.equal(wrap('<p>ala ma kota</p>',7,10,'strong'),'<p>ala <strong>ma</strong> kota</p>'));
+test('wrap selection ending at line start and CRLF',()=>assert.equal(wrap('a\r\nb\r\nc',0,6,'ul>li*'),'<ul>\r\n  <li>a</li>\r\n  <li>b</li>\r\n</ul>\r\nc'));
+test('wrap needs selection',()=>assert.equal(expand({text:'x',syntax:'html',start:0,end:0,wrap:'b'}).error,'selection'));
+test('wrap numbered items',()=>assert.equal(wrap('x\ny',0,3,'ol>li.i$*'),'<ol>\n  <li class="i1">x</li>\n  <li class="i2">y</li>\n</ol>'));
 console.log(`${count} Emmet regression cases passed`);

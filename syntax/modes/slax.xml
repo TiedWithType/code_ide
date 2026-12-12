@@ -7,7 +7,7 @@
      
         LITERAL1 = " " Strings 
         LITERAL2 = ' ' Strings
-        LITERAL3 = /* */ Comments, Operators, Location Paths, Namespace prefix declarations
+        COMMENT2 = /* */ comments at the start of a line; LITERAL3 = trailing /* */ comments, Operators, Location Paths, Namespace prefix declarations
         KEYWORD1 = SLAX statements
         KEYWORD2 = Variables
         KEYWORD3 = XML Tags
@@ -57,7 +57,7 @@
 
     <!-- These comments start the line so it is obvious that they are not location paths -->
     <RULES SET="leading-comments">
-        <SPAN TYPE="LITERAL3" AT_WHITESPACE_END="TRUE">
+        <SPAN TYPE="COMMENT2" AT_WHITESPACE_END="TRUE">
             <BEGIN>/*</BEGIN> 
             <END>*/</END>
         </SPAN>

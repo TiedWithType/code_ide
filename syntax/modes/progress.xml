@@ -32,7 +32,6 @@
     <PROPERTY NAME="commentStart" VALUE="/*"/>
     <PROPERTY NAME="commentEnd" VALUE="*/"/>
     <PROPERTY NAME="boxComment" VALUE="**"/>
-    <PROPERTY NAME="lineComment" VALUE="&amp;scop cmt "/>
     <PROPERTY NAME="indentNextLine" VALUE="\s*(if|do|for|else|case|repeat|procedure|function)(\s+.*|\s*)"/>
     <PROPERTY NAME="wordBreakChars" VALUE=",.;:/?^[]@"/>
     <PROPERTY NAME="indentOpenBrackets" VALUE="{"/>

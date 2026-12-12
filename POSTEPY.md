@@ -282,4 +282,48 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.13. Szczegóły: `android/2026-12-14/R
 - [x] Test na urządzeniu (`ZGODNOSC.md`, 2026-12-14) – użytkownik potwierdził wygląd okien; punkty szczegółowe nie były zgłaszane osobno.
 - [x] Emmet na urządzeniu (`ZGODNOSC.md`, 2026-12-14, punkty 11–12) – potwierdzone przez użytkownika.
 - [x] Kolorowanie składni na urządzeniu (`ZGODNOSC.md`, 2026-12-14, punkty 7–10) – potwierdzone przez użytkownika.
-- [ ] Tag i Release `2026.12.14` – do wykonania przez właściciela (sesja nie ma uprawnień); treść w `android/2026-12-14/RELEASE_NOTES.md`.
+- [x] Tag i Release `2026.12.14` – utworzone przez właściciela: tag na `7acfcb8` (main, jeden commit squash), plik `Code.IDE.apk` (SHA-256 `f910c317…94e0`, sprawdzony po pobraniu: podpis, certyfikat, zipalign, versionCode 20261214), opis zgodny z `RELEASE_NOTES.md`.
+
+# Aktualizacja 2026-12-15 — Expressive You 2026.12.15 (versionCode 20261215)
+
+Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/README.md`.
+
+- Pola lustrzane: powtórzony numer pola w bloku kodu i własnym snippecie Emmet edytowany razem (Kotlin: `FieldRanges`,
+  `EmmetFields`, `CodeBlocks.render`; Emmet: znaczniki pól w `adapter.js`).
+- Menu ekranu snippetów: „Pomoc” zamiast obciętego opisu pól (`snip_help`).
+- Pomoc: pola lustrzane.
+- Długie linie (> 10 000 znaków) bez kolorowania – zminifikowany JSON 3,7 MB w jednej linii zawieszał aplikację (`LongLines`).
+
+## Weryfikacja
+
+- `tools/check_apk.sh`: podpis, certyfikat `1cb5322e…ef57`, `zipalign -P 16`, versionCode 20261215, 617 klas / 0 problemów,
+  D8, składnia 58/349, Emmet 67 + 15, testy hosta 154.
+- Artefakt: `Code-IDE-2026.12.15.apk` SHA-256 `aade371cf2bc17980a01110bb60375a72bfb8649bed15a754a095b505ac5a41d` + `.idsig`.
+
+## Niewykonane
+
+- [x] Test na urządzeniu (`ZGODNOSC.md`, 2026-12-15, punkty 1–4) – potwierdzony przez użytkownika.
+- [x] Punkt 5 – pliki 0,25–2 MB w jednej linii otwierają się bez kolorów, ale ruch kursora w długiej linii zawiesza
+  edytor, a JSON 3,7 MB wysypuje aplikację. Próba: formatowanie JSON przy wczytaniu – na urządzeniu zawiesiło
+  aplikację już przy 0,25 MB, **wycofane** na prośbę użytkownika (build `9e0ccb04…f57d` nieaktualny).
+- Decyzja użytkownika: pliki > 1 MB odrzucane (`LargeFileGuard.HARD_CAP` 32 MB → 1 MB; testy hosta 154). Zbudowany: SHA-256 `f9126193…d164`.
+- [x] Punkt 6 – odmowa pliku > 1 MB i regresja potwierdzone na urządzeniu („wszystko działa, limit 1 MB ok”).
+- Użytkownik: `<${1:div}>${2}</$1>` jako snippet Emmet się nie rozwijał (Emmet traktował HTML jako nazwę znacznika)
+  → `adapter.js: rawMarkup` – snippet HTML zaczynający się od `<` wstawiany jako tekst z polami (Emmet 61, podpowiedzi 15).
+  Zbudowany: SHA-256 `a8621280…3ade`.
+- [x] Punkt 7 – snippet HTML jako zwykły HTML (z lustrem tagu) potwierdzony na urządzeniu. Skrót z samej zmiennej
+  (`${tag}`) przejmuje wbudowane skróty Emmet – użytkownik: bez blokady, zostaje jak jest.
+- [x] Punkt 8 – przypadki brzegowe (cofanie, wyjście z pola, `tg+tg`, plik < 1 MB) potwierdzone.
+- Użytkownik: „za mało zmian na wydanie” → dodane: zakomentuj/odkomentuj (Ctrl+/), zmiana nazwy pary tagów,
+  owiń skrótem Emmet (Ctrl+Shift+A), przegląd trybów składni (7 trybów). Testy: hosta 154, Emmet 67,
+  podpowiedzi 15, składnia 58/349. Zbudowany: SHA-256 `2cfcb9e5…898e`.
+- [x] Punkty 9, 10, 12 (komentarze, para tagów, składnia) potwierdzone na urządzeniu („wszystko działa”).
+- [x] Punkt 11 (owiń skrótem) potwierdzony; użytkownik zgłosił dodatkowe wcięcie – poprawka: Enter z klawiatury
+  fizycznej wywoływał owinięcie dwa razy (onEditorAction przy KEY_DOWN i KEY_UP). Zbudowany: SHA-256 `28d668a8…903c`.
+- [x] Po poprawce Enter owija raz – potwierdzone. Użytkownik: Shift na klawiaturze sam robi wcięcie i pokazuje
+  przycisk głośności → skrót owijania zmieniony na Ctrl+K (`1,0,0,39`, nowy klucz `shortcut_wrap_abbr`, by stara
+  zapisana wartość nie obowiązywała). Zbudowany: SHA-256 `c9fbdabb…ec57`.
+- [x] Ctrl+K potwierdzony na urządzeniu („wszystko działa, Ctrl+K ok”).
+- Pomoc: skrót owijania Ctrl+K (było Ctrl+Shift+A), w „Files” dopisany limit 1 MB i brak kolorowania linii > 10 000 znaków.
+  Build końcowy: SHA-256 `aade371c…a41d` (check_apk: wszystko OK).
+- [ ] Tag i Release `2026.12.15` – właściciel; treść w `android/2026-12-15/RELEASE_NOTES.md`.

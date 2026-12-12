@@ -13,7 +13,32 @@ Zmiany Androida i instrukcja budowania: [android/README.md](android/README.md).
 - hardware accelerated
 - in-app update check via Help
 
-## Latest update — Expressive You 2026.12.14
+## Latest update — Expressive You 2026.12.15
+
+Version: `Expressive You - 2026.12.15`  
+Version code: `20261215`  
+Android: minSdk 31 / targetSdk 34  
+Build sources: [android/2026-12-15](android/2026-12-15/README.md)
+
+### Editing
+- Toggle comment (Edit menu, `Ctrl+/`) with the comment syntax of the file's language, also inside `<script>`, `<style>` and `<?php`.
+- Renaming an opening HTML/XML tag renames its closing tag while you type (and the other way round).
+- Wrap with abbreviation (Edit menu, `Ctrl+K`): `ul>li*` puts every selected line into its own `<li>`.
+- Syntax fixes: AGC labels, VHDL numbers and labels, Ruby `include`, roff `.5i`, CSV last column, SLAX comments.
+
+### Mirrored fields
+- A repeated field number in a code block or custom Emmet snippet (`<${1:div}>${2}</$1>`) is edited together: typing in the first copy updates the others.
+- A custom HTML Emmet snippet may be plain markup (`<${1:div}>${2}</$1>`); it is inserted as text with its fields.
+- Repeated dynamic variables inserted from the suggestion bar are mirrored too; the snippet editor preview highlights mirrors.
+- The snippets screen menu shows **Help** instead of a truncated description of fields.
+- Lines longer than 10,000 characters are not highlighted: a 3–4 MB minified JSON on one line no longer freezes the app.
+- Files larger than 1 MB are refused with a message (previously 32 MB).
+
+### Verification and limits
+- Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 617 classes / 0 problems, all dex re-processed by D8, 154 Kotlin host checks, 67 Emmet cases and syntax regression pass. APK SHA-256: `aade371cf2bc17980a01110bb60375a72bfb8649bed15a754a095b505ac5a41d`.
+- Mirrored fields and the Help menu item confirmed on a phone; long-line fix not yet checked on a device.
+
+## Previous update — Expressive You 2026.12.14
 
 Version: `Expressive You - 2026.12.14`  
 Version code: `20261214`  
@@ -41,7 +66,7 @@ Build sources: [android/2026-12-14](android/2026-12-14/README.md)
 - Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 598 classes / 0 problems, all dex re-processed by D8, 90 Kotlin host checks and 54 Emmet cases pass, syntax regression 52 cases / 338 assertions pass. APK SHA-256: `f910c3173480a235f1cc4c966f9038d191a5422d4b159d80aaad16c0104c94e0`.
 - Dialog appearance confirmed by the user on a phone; Emmet and syntax highlighting changes confirmed on a phone.
 
-## Previous update — Expressive You 2026.12.13
+## Older update — Expressive You 2026.12.13
 
 Version: `Expressive You - 2026.12.13`  
 Version code: `20261213`  

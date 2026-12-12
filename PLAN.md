@@ -1,6 +1,6 @@
 # Plan prac — Code IDE
 
-Stan na 2026-12-14 (wydanie `Expressive You 2026.12.14`, versionCode `20261214`).
+Stan na 2026-12-15 (wydanie `Expressive You 2026.12.15`, versionCode `20261215`).
 Szczegóły wykonanych zmian: `POSTEPY.md`; testy urządzenia: `ZGODNOSC.md`; mapa kodu: `MAPA_KODU.md`.
 
 ## Zrobione (2026.12.10)
@@ -15,7 +15,9 @@ Szczegóły wykonanych zmian: `POSTEPY.md`; testy urządzenia: `ZGODNOSC.md`; ma
 ## Zrobione (2026.12.14)
 
 - [x] Okna dialogowe w stylu Material 3 (wspólny wygląd, przyciski destrukcyjne, ikona nad tytułem), poprawione teksty okien EN/PL.
-- [x] Wygląd okien potwierdzony na urządzeniu przez użytkownika.
+- [x] Kolorowanie składni (properties, smali, liczby, komentarze, powłoka, XML); Emmet: skróty z `:` i zmienne dynamiczne.
+- [x] Wszystko potwierdzone na urządzeniu przez użytkownika; tag i Release `2026.12.14` opublikowane i sprawdzone.
+- [x] `CLAUDE.md`, `tools/setup_toolchain.sh`, `tools/check_apk.sh`, `tools/verify_release.sh`.
 
 ## Zrobione (2026.12.13)
 
@@ -38,10 +40,10 @@ Szczegóły wykonanych zmian: `POSTEPY.md`; testy urządzenia: `ZGODNOSC.md`; ma
 
 ## Następne — priorytet wysoki
 
-1. [ ] **Test na urządzeniu** według listy w `ZGODNOSC.md` (sekcje 2026-12-10 – 2026-12-13). Najważniejsze dla 2026.12.13: SAF, pamięć aplikacji, pasek podpowiedzi, pomoc. Szczególnie: okno koloru (wysokość, zwrot koloru), edytor motywów, skróty, Emmet w dużym pliku.
+1. [x] ~~Test na urządzeniu~~ — 2026.12.13 i 2026.12.14 potwierdzone przez użytkownika. Otwarte drobne: SAF z dyskiem w chmurze (brak dostawcy na urządzeniu), zrzuty ekranu nowego wyglądu (użytkownik dostarczy).
 2. [x] ~~Narzędzia budowania~~ — zrobione w 2026.12.11 (narzędzia trzeba pobrać w każdym nowym środowisku, opis w `android/2026-12-11/README.md`).
 3. [x] ~~Polecenia zewnętrzne~~ — funkcja usunięta w 2026.12.11.
-3a. [x] ~~Tag i Release `2026.12.11`~~ — opublikowane. [ ] Tag i Release `2026.12.12` i `2026.12.13` (właściciel repo).
+3a. [x] ~~Tag i Release `2026.12.11`~~ — opublikowane. Release `2026.12.12`, `2026.12.13`, `2026.12.14` – opublikowane.
 
 ## Następne — porządki w kodzie
 
@@ -55,7 +57,14 @@ Szczegóły wykonanych zmian: `POSTEPY.md`; testy urządzenia: `ZGODNOSC.md`; ma
 8. [x] (2026.12.12) Motywy: import/eksport motywu (JSON lub `themes.properties`), „przywróć kolory wbudowane”, kopiowanie motywu wbudowanego do własnego.
 9. [x] (2026.12.12) Edytor motywu: nagłówki grup (słowa kluczowe, literały, komentarze, inne) i podgląd kodu na żywo.
 10. [x] Migracja `com.code.ide.compat` do Kotlina (2026.12.13). [ ] Dalej, tylko gdy daje korzyść: zadania plików (`ListFilesTask`, `DownloadFileTask`/`UploadFileTask`) – uproszczenie wokół SAF.
-11. [ ] Lustrzane pola w blokach kodu (to samo `$1` w kilku miejscach edytowane razem) – dziś liczy się pierwsze wystąpienie.
+11. [x] ~~Lustrzane pola~~ — 2026.12.15 (bloki kodu i własne snippety Emmet).
+
+## Decyzje
+
+- targetSdk zostaje 34 (2026-12-15): dystrybucja przez GitHub, brak wymogu Play; 35 wymaga edge-to-edge (albo
+  wyłączenia go atrybutem motywu) i przeglądu intencji, 36 dodatkowo predictive back (3 klasy z `onBackPressed`).
+- Zadania plików (`DownloadFileTask`/`UploadFileTask`/`InitializationTask`, `AsyncTask`, smali) zostają; uproszczenie
+  tylko przy konkretnym problemie (wydajność SAF, błędy zapisu) albo przy podnoszeniu targetSdk.
 
 ## Zasady (przypomnienie z `reguły.md`)
 

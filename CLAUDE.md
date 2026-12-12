@@ -25,28 +25,48 @@ sh tools/setup_toolchain.sh "$SCRATCH/tc" && . "$SCRATCH/tc/env.sh"   # apktool,
 ## Polecenia
 
 ```sh
-# APK (przykład 2026.12.14); KEY/CERT = ścieżki do plików użytkownika
-sh android/2026-12-14/build_20261214.sh BAZA.apk android/2026-12-14/patches KEY.pk8 CERT.pem OUT.apk
-apktool d -q -f OUT.apk -o DIR && python3 -I android/2026-12-14/patches/verify_links.py DIR   # 0 problemów
-"$BT/zipalign" -c -P 16 4 OUT.apk
-sh android/2026-12-14/test/run_host_tests.sh                                                 # testy hosta Kotlin
+# APK (przykład 2026.12.15); KEY/CERT = ścieżki do plików użytkownika
+sh android/2026-12-15/build_20261215.sh BAZA.apk android/2026-12-15/patches KEY.pk8 CERT.pem OUT.apk
+sh tools/check_apk.sh OUT.apk android/2026-12-15   # ~25 s: podpis, zipalign, wersja, verify_links, D8, U+200B,
+                                                   # tryby = syntax/modes, regresja składni, Emmet z APK, testy hosta
+sh tools/verify_release.sh 2026.12.14 [SHA256]     # ~2 s: tag = main, pobrany asset, podpis, opis = RELEASE_NOTES.md
 
-# Składnia (z katalogu syntax/); C = katalog na skompilowane klasy
+# Składnia – diagnoza pojedynczego trybu (z katalogu syntax/; C = katalog na klasy)
 javac -d $C -cp $JEDIT_JAR tools/*.java tests/EngineRegression.java
-java -Djava.awt.headless=true -cp $JEDIT_JAR:$C EngineRegression .   # przypadki z tests/cases.xml
-java tests/RegexCheck.java . && python3 -I tests/validate.py
-java -Djava.awt.headless=true -cp $JEDIT_JAR:$C Dump . <tryb> <plik>   # tokeny [TYP|tekst] — szybka diagnoza
+java -Djava.awt.headless=true -cp $JEDIT_JAR:$C Dump . <tryb> <plik>   # tokeny [TYP|tekst]
 python3 -I tools/audit.py .                                            # audyt statyczny trybów
+# Emmet: android/emmet → npm ci --ignore-scripts; node build.cjs <katalog>; node test.cjs <katalog>/emmet.js
 ```
 
 Nowa reguła składni = nowy przypadek w `syntax/tests/cases.xml` + aktualizacja `syntax/TEST_RESULTS.txt`.
+Zmiana `adapter.js` = przebudowa `android/<data>/patches/assets/emmet/emmet.js` + przypadek w `android/emmet/test.cjs`.
+
+## Checklista pracy
+
+Poprawki:
+- [ ] zmiana w kodzie + test (host / `test.cjs` / `cases.xml`), **bez budowania APK**
+- [ ] commit na gałąź roboczą; krótka informacja dla użytkownika
+
+Build – **tylko na prośbę użytkownika** (albo gdy zebrane poprawki są gotowe do sprawdzenia na telefonie):
+- [ ] `build_<data>.sh` + `tools/check_apk.sh`
+- [ ] sumy SHA-256 i opis zmian: `android/<data>/README.md`, `RELEASE_NOTES.md`, `README.md`, `POSTEPY.md`;
+      punkty do sprawdzenia: `ZGODNOSC.md`
+- [ ] `Code.IDE.apk` dla użytkownika (SendUserFile)
+
+Wydanie:
+- [ ] `main` tylko na prośbę – jeden commit squash: `git commit-tree HEAD^{tree} -p origin/main` → push FF
+- [ ] tag i Release robi właściciel → `tools/verify_release.sh <wersja>` → odhaczenie w `POSTEPY.md`
 
 ## Oszczędna praca
+
+- Nie twórz nowych plików pomocniczych (skryptów, sond, notatek) bez potrzeby – używaj istniejących narzędzi
+  i scratchpadu; nowy katalog `android/<data>/` dopiero przy pierwszym buildzie nowego wydania.
 
 - Pliki robocze (dekompilacja, APK, pobrane narzędzia) trzymaj w scratchpadzie, nie w repo (reguła 9).
 - Nie czytaj całych smali/dużych XML: `grep -n` + `sed -n a,bp`. `DroidEditActivity.smali` ma >10 tys. wierszy.
 - Do porównania z poprzednim wydaniem dekompiluj APK z Release, nie odtwarzaj historii z commitów.
 - Build nie jest bajtowo powtarzalny (znaczniki czasu ZIP) — porównuj zawartość wpisów, nie sumę APK.
 - Sesja w chmurze nie może tworzyć tagów ani Release (403) — robi to właściciel; push tylko na gałąź roboczą.
-- Po zmianie wydania aktualizuj: `android/<data>/README.md` + `RELEASE_NOTES.md`, `README.md`, `POSTEPY.md`,
-  `ZGODNOSC.md` (punkty do sprawdzenia na urządzeniu), sumy SHA-256 APK.
+- Każda zmiana widoczna dla użytkownika = punkt do sprawdzenia w `ZGODNOSC.md`; potwierdzenie z telefonu odhaczaj tam
+  i w `POSTEPY.md`.
+- Długie wyjścia narzędzi filtruj (`| tail`, `grep`), raport skryptów `tools/*.sh` jest już skrócony.

@@ -72,9 +72,7 @@
 		<!-- sorry, but 'label : component_name', 'label : procedure_name'
 		      & 'label : variable :=' are not managed, as they collide with
 		      'generic_name : generic_type' -->
-		<SEQ_REGEXP TYPE="LABEL" AT_WHITESPACE_END="TRUE">
-			(\w|\w[\w\d_]*[\w\d])\s*(?=:)(?!:=)(?!:\s*\d)(?=:\s*(if\b|case\b|while\b|for\b|loop\b|next\b|null\b|block\b|process\b|wait\b|postponed\b|assert\b|with\b|entity\b|component\b|configuration\b|exit\b|return\b|(?:(?:\w[\w\d_]*\w|\w)\s*&lt;=)))
-		</SEQ_REGEXP>
+		<SEQ_REGEXP TYPE="LABEL" AT_WHITESPACE_END="TRUE">(\w|\w[\w\d_]*[\w\d])\s*(?=:)(?!:=)(?!:\s*\d)(?=:\s*(if\b|case\b|while\b|for\b|loop\b|next\b|null\b|block\b|process\b|wait\b|postponed\b|assert\b|with\b|entity\b|component\b|configuration\b|exit\b|return\b|(?:(?:\w[\w\d_]*\w|\w)\s*&lt;=)))</SEQ_REGEXP>
 
 		<!-- operator -->
 		<SEQ TYPE="OPERATOR">(</SEQ>
@@ -98,15 +96,9 @@
 		<SEQ TYPE="OPERATOR">|</SEQ>
 
 		<!-- number -->
-		<SEQ_REGEXP TYPE="DIGIT" AT_WORD_START="TRUE"
-			>\d{1,2}#(?:(?:[\da-f][\da-f_]*\.?[\da-f_]*[\da-f])|[\da-f])#(?:e[+-]?(?:\d[\d_]*\d|\d))?
-		</SEQ_REGEXP>
-		<SEQ_REGEXP TYPE="DIGIT" AT_WORD_START="TRUE"
-			>\d{1,2}:(?:(?:[\da-f][\da-f_]*\.?[\da-f_]*[\da-f])|[\da-f]):(?:e[+-]?(?:\d[\d_]*\d|\d))?
-		</SEQ_REGEXP>
-		<SEQ_REGEXP TYPE="DIGIT" AT_WORD_START="TRUE"
-			>(?:(?:\d[\d_]*\.?[\d_]*\d)|\d)(?:e[+-]?(?:\d[\d_]*\d|\d))?
-		</SEQ_REGEXP>
+		<SEQ_REGEXP TYPE="DIGIT" AT_WORD_START="TRUE">\d{1,2}#(?:(?:[\da-f][\da-f_]*\.?[\da-f_]*[\da-f])|[\da-f])#(?:e[+-]?(?:\d[\d_]*\d|\d))?</SEQ_REGEXP>
+		<SEQ_REGEXP TYPE="DIGIT" AT_WORD_START="TRUE">\d{1,2}:(?:(?:[\da-f][\da-f_]*\.?[\da-f_]*[\da-f])|[\da-f]):(?:e[+-]?(?:\d[\d_]*\d|\d))?</SEQ_REGEXP>
+		<SEQ_REGEXP TYPE="DIGIT" AT_WORD_START="TRUE">(?:(?:\d[\d_]*\.?[\d_]*\d)|\d)(?:e[+-]?(?:\d[\d_]*\d|\d))?</SEQ_REGEXP>
 
 		<KEYWORDS>
 			<!-- VHDL-87 keyword -->

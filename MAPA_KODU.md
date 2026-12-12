@@ -8,6 +8,7 @@
 - `android/README.md` — sposób odtworzenia APK z bazowej dekompilacji i nakładki.
 - `CLAUDE.md` — skrót dla asystenta: polecenia budowania i testów, zasady oszczędnej pracy.
 - `tools/setup_toolchain.sh` — pobiera narzędzia (apktool, build-tools 35, android-34, R8, kotlinc, jEdit 5.5) i tworzy `env.sh`.
+- `tools/check_apk.sh` — wszystkie sprawdzenia zbudowanego APK; `tools/verify_release.sh` — sprawdzenie opublikowanego Release.
 - `syntax/modes/` — tryby kolorowania (źródło dla `assets/syntax/modes`); `syntax/tests/` — regresja;
   `syntax/tools/` — `Dump`, `CommentProbe`, `NumProbe` (sondy silnika jEdit), `audit.py` (audyt statyczny trybów).
 
@@ -113,3 +114,15 @@ Aktualne źródła (od 2026.12.14): `android/2026-12-14/patches/kotlin/com/code/
 - `patches/kotlin/com/code/ide/compat/CodeBlocks.kt` — bloki kodu: `suggest` (podpowiedzi także po `:`), zmienne dynamiczne `pattern`/`match`/`bind`.
 - `patches/assets/emmet/emmet.js` — pakiet Emmet z `android/emmet/adapter.js` (`resolveSnippets`, `pattern`, kolejność podpowiedzi).
 - Pozostałe źródła Kotlin, stuby, `build_kotlin.sh`, `deps.txt`, `verify_links.py`, testy – przeniesione z 2026.12.13.
+
+## Wydanie 2026.12.15 (`android/2026-12-15/`)
+
+- `build_20261215.sh` — budowanie z APK 2026.12.14; `patches/apply_20261215.py` — `snip_help` = „Pomoc”, pomoc, tryby, Emmet.
+- `patches/kotlin/com/code/ide/compat/FieldRanges.kt`, `EmmetFields.kt` — pola lustrzane (kopiowanie tekstu pola do luster).
+- `patches/kotlin/com/code/ide/compat/CodeBlocks.kt` — `render`: powtórzone pole = lustro.
+- `patches/assets/emmet/emmet.js` — pakiet z `android/emmet/adapter.js` (znaczniki pól, `fields[].mirrors`, `rawMarkup`, tryb `wrap`).
+- `patches/kotlin/com/code/ide/compat/LongLines.kt` — linie > 10 000 znaków bez kolorowania (`Document.syntaxHighlight`);
+  `LargeFileGuard.HARD_CAP` = 1 MB.
+- `patches/kotlin/com/code/ide/compat/LineComments.kt` — zakomentuj/odkomentuj (znaki z trybów, kontekst script/style/php);
+  `TagPairs.kt` — para tagów (`TagPairs`) i obserwator zmiany nazwy (`TagRename`, podpinany w `EditorAssist.start`);
+  `EmmetBridge.wrap` — owiń skrótem. W łatce `ACTIONS`/`add_actions`: pozycja menu Edycja + skrót + ustawienie skrótu.
