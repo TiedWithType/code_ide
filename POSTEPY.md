@@ -317,5 +317,6 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/R
 - Użytkownik: „za mało zmian na wydanie” → dodane: zakomentuj/odkomentuj (Ctrl+/), zmiana nazwy pary tagów,
   owiń skrótem Emmet (Ctrl+Shift+A), przegląd trybów składni (7 trybów). Testy: hosta 154, Emmet 67,
   podpowiedzi 15, składnia 58/349. Zbudowany: SHA-256 `2cfcb9e5…898e`.
-- [ ] Punkty 9–12 (`ZGODNOSC.md`) – na urządzeniu.
+- [x] Punkty 9, 10, 12 (komentarze, para tagów, składnia) potwierdzone na urządzeniu („wszystko działa”).
+- [ ] Punkt 11 (owiń skrótem) – na urządzeniu; użytkownik dostał instrukcję testu.
 - [ ] Tag i Release `2026.12.15` – właściciel; treść w `android/2026-12-15/RELEASE_NOTES.md`.

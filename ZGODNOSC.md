@@ -157,18 +157,18 @@ Użytkownik potwierdził na urządzeniu pola lustrzane i pozycję „Pomoc” w 
    podgląd w edytorze snippetu; pomoc „Custom snippets” – nowe zdanie.
 8. Przypadki brzegowe – potwierdzone („wszystko git”): cofanie po lustrze (Ctrl+Z), wyjście z pola i powrót,
    `tg+tg` bez luster, plik tuż poniżej 1 MB (edycja, zapis).
-9. **Niesprawdzone – zakomentuj/odkomentuj**: Ctrl+/ i menu Edycja → „Zakomentuj/odkomentuj” w JS (`//`), CSS (`/* */`),
+9. Zakomentuj/odkomentuj – potwierdzone („wszystko działa”): Ctrl+/ i menu Edycja → „Zakomentuj/odkomentuj” w JS (`//`), CSS (`/* */`),
    HTML (`<!-- -->`), w HTML wewnątrz `<script>` (`//`) i `<style>`; PHP w `<?php` (`//`); kilka linii z różnym
    wcięciem i pustą linią; drugie wywołanie przywraca tekst; cofanie jednym krokiem; plik bez komentarzy (np. tekst)
    – komunikat; ustawienia skrótów: nowa pozycja, zmiana skrótu działa.
-10. **Niesprawdzone – para tagów**: w `<div>x</div>` zmiana `div` na `section` w tagu otwierającym zmienia zamykający
+10. Para tagów – potwierdzone: w `<div>x</div>` zmiana `div` na `section` w tagu otwierającym zmienia zamykający
    (i odwrotnie); zagnieżdżone `div`; pisanie nowego tagu `<p` wewnątrz `<p>…</p>` nie zmienia `</p>`; `<br>`,
    `<img/>` bez zmian; cofanie (Ctrl+Z) bez dziwnych skoków; wyłączenie „par” w asystencie pisania wyłącza też to;
    snippet `tg` z lustrem nadal działa (bez podwójnej zmiany).
 11. **Niesprawdzone – owiń skrótem**: zaznaczone 3 linie → Ctrl+Shift+A (albo menu) → `ul>li*` → lista; `div.box`
    wokół bloku; zaznaczenie w środku linii + `strong`; bez zaznaczenia – komunikat; okno pamięta ostatni skrót;
    klawisz Enter w oknie zatwierdza.
-12. **Niesprawdzone – składnia**: plik `.rb` z `include Foo` i `$-w`; `.vhd` z `16#FF#`; `.csv` ze średnikami.
+12. Składnia – potwierdzone: plik `.rb` z `include Foo` i `$-w`; `.vhd` z `16#FF#`; `.csv` ze średnikami.
 
 # Przegląd zgodności — 2026-12-14
 
