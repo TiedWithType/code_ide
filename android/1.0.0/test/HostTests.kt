@@ -347,9 +347,21 @@ fun safNames() {
     eq("bez połowy pary zastępczej", clean("x".repeat(max - 1) + "😀"), "x".repeat(max - 1))
 }
 
+fun shortcutEditor() {
+    val e = ShortcutEditor
+    val none = ShortcutEditor.Combo(false, false, false, -1)
+    eq("Alt włącza Ctrl", e.change(none, 'a'), ShortcutEditor.Combo(true, false, true, -1))
+    eq("Ctrl wył. zdejmuje Alt", e.change(ShortcutEditor.Combo(true, false, true, 29), 'c'), ShortcutEditor.Combo(false, false, false, 29))
+    eq("Shift przełącza", e.change(none, 's').shift, true)
+    eq("litera dostaje Ctrl", e.change(none, 'k', android.view.KeyEvent.KEYCODE_K), ShortcutEditor.Combo(true, false, false, 39))
+    eq("F5 bez Ctrl", e.change(none, 'k', android.view.KeyEvent.KEYCODE_F5).ctrl, false)
+    eq("lista: 26+10 liter/cyfr, F1–F12", e.KEYS.count { it.second.length == 1 && it.second[0].isLetterOrDigit() } to e.KEYS.count { it.second.startsWith("F") && it.second.length > 1 }, 36 to 12)
+    eq("lista bez powtórzeń kodów", e.KEYS.map { it.first }.toSet().size, e.KEYS.size)
+}
+
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")

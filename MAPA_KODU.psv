@@ -32,6 +32,8 @@ K/compat/CodeBlocks.kt|bloki kodu: skrót, języki, pola ${N:…}, wcięcia, zmi
 K/compat/SnippetData.kt, EmmetSnippets.kt|dane snippetów (JSON v3, prefs emmet)
 K/compat/EmmetSnippetsActivity.kt, EmmetSnippetEditActivity.kt|ekrany snippetów i formularz
 K/compat/LineActions.kt|przenieś linie Ctrl+↑/↓, wielkość liter Ctrl+U, sortuj Ctrl+P, usuń powtórzone Ctrl+I; writable = tylko do odczytu
+K/compat/ExtraRow.kt|wiersz akcji nad dodatkowymi klawiszami (pref actionKeys, keyboard_actions.xml z apply.py; kody -101…-108 → DroidEditActivity.extraRowKey; hak w onStart)
+K/compat/ShortcutEditor.kt|okno skrótu dotykiem (Ctrl/Shift/Alt, lista klawiszy; change = zasady); hak w ShortcutPreference.onCreateDialogView, refresh() z łatki
 K/compat/LineComments.kt|zakomentuj Ctrl+/ (znaki z trybu, kontekst script/style/php)
 K/compat/TagPairs.kt|para tagów HTML/XML i zmiana nazwy (TagRename)
 K/compat/LongLines.kt|linie > 10 000 znaków bez kolorowania
@@ -52,6 +54,7 @@ A/ShareActions.kt, util/ColorPickerDialog.kt|Udostępnij; okno koloru (assets/co
 A/theme/ThemeIO.kt, EditTheme.kt, preferences/ThemePreferences.kt|motywy własne: zapis/import/eksport, edytor, ekran
 fakt:smali|DroidEditActivity.smali > 10 tys. wierszy – grep -n + sed -n; $9.onKey: Alt bez Ctrl → false, skróty na ACTION_UP
 fakt:etykiety|baksmali numeruje etykiety od nowa – kotwice regex (:cond_\w+), własne etykiety z prefiksem TAG wydania (:cond_v100_…)
-fakt:skróty|prefs CSV „ctrl,shift,alt,keycode”, keycode -1 = brak; zajęte Ctrl: / K U P I; wolne Ctrl: B G H J M T (J→F4, M→F5)
+fakt:skróty|prefs CSV „ctrl,shift,alt,keycode”, keycode -1 = brak; Alt tylko z Ctrl; okno skrótu bez klawiatury fiz. tylko przez ShortcutEditor; zajęte Ctrl: / K U P I; wolne Ctrl: B G H J M T (J→F4, M→F5)
+fakt:dodatkowe klawisze|KeyboardView z res/xml/keyboard.xml, ustawiany w onCreate; DroidEditActivity$29 = OnKeyboardActionListener (onText – symbole, onKey – wiersz akcji); prefs czytane w onStart
 fakt:menu|podmenu Edycja kończy się action_wrap_abbreviation, potem akcje 1.0.0; nowe akcje za ostatnią (AFTER w apply.py)
 fakt:podpis|cert wydań SHA-256 1cb5322e4d92a990d1a2fa996e68f058da3fd04fc6d526556b1ad10e18fbef57; klucz tylko ścieżką spoza repo

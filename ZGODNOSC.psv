@@ -1,10 +1,12 @@
 #ZGODNOSC v1|1 wiersz=1 punkt testu na telefonie|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone ok=potwierdzone b=błąd (opis dopisz w polu)|potwierdzenie: st=ok + wiersz t w POSTEPY.psv|archiwum do 2026.12.15: historia/ – nie czytać
-1|n|1.0.0|Emmet w dużym HTML|> 64 KB przed kursorem: w długim <script> lub <!-- zaczętym daleko wyżej Ctrl+Spacja nie rozwija, pasek nie podpowiada; w <style> skróty CSS; po </script> normalnie
-2|n|1.0.0|wersja|pomoc (start i About) pokazuje 1.0.0 „Inkwell”; instaluje się jako aktualizacja 2026.12.15
-3|n|1.0.0|przenieś linie|Ctrl+↑/↓ i menu Edycja na linii i kilku zaznaczonych; pierwsza w górę / ostatnia w dół bez zmian; Ctrl+Z cofa jednym krokiem
-4|n|1.0.0|wielkość liter|Ctrl+U na zaznaczeniu: WIELKIE → małe → Jak W Tytule; bez zaznaczenia słowo przy kursorze; polskie znaki
-5|n|1.0.0|sortuj / powtórzone|Ctrl+P na zaznaczonych liniach i bez zaznaczenia (cały plik); drugie Ctrl+P malejąco; Ctrl+I usuwa powtórzone
-6|n|1.0.0|owijanie z błędem|Ctrl+K, skrót np. ul>> – okno zostaje, błąd przy polu; poprawny skrót owija
-7|n|1.0.0|tylko do odczytu|Ctrl+/, Ctrl+K, Ctrl+Spacja, Ctrl+↑/↓, Ctrl+U/P/I nic nie zmieniają; ustawienia skrótów: 5 nowych pozycji
-8|n|1.0.0|Nushell|plik *.nu lub #!/usr/bin/env nu: komentarze, $"… ($x) …", r#'…'#, $zmienne, --flag, 10kb/5sec, def/let, sort-by jako jedno słowo; „Zmień składnię” zawiera nushell
-9|n|1.0.0|nazwa folderu SAF|Ustawienia → Pamięć i foldery → dotknij folderu (np. Termux „home”) → własna nazwa tam i w Otwórz/Zapisz; puste pole przywraca „home”; ✕ usuwa (z potwierdzeniem)
+1|ok|1.0.0|Emmet w dużym HTML|> 64 KB przed kursorem: w długim <script> lub <!-- zaczętym daleko wyżej Ctrl+Spacja nie rozwija, pasek nie podpowiada; w <style> skróty CSS; po </script> normalnie
+2|ok|1.0.0|wersja|pomoc (start i About) pokazuje 1.0.0 „Inkwell”; instaluje się jako aktualizacja 2026.12.15
+3|ok|1.0.0|przenieś linie|Ctrl+↑/↓ i menu Edycja na linii i kilku zaznaczonych; pierwsza w górę / ostatnia w dół bez zmian; Ctrl+Z cofa jednym krokiem
+4|ok|1.0.0|wielkość liter|Ctrl+U na zaznaczeniu: WIELKIE → małe → Jak W Tytule; bez zaznaczenia słowo przy kursorze; polskie znaki
+5|ok|1.0.0|sortuj / powtórzone|Ctrl+P na zaznaczonych liniach i bez zaznaczenia (cały plik); drugie Ctrl+P malejąco; Ctrl+I usuwa powtórzone
+6|ok|1.0.0|owijanie z błędem|Ctrl+K, skrót np. ul>> – okno zostaje, błąd przy polu; poprawny skrót owija
+7|ok|1.0.0|tylko do odczytu|Ctrl+/, Ctrl+K, Ctrl+Spacja, Ctrl+↑/↓, Ctrl+U/P/I nic nie zmieniają; ustawienia skrótów: 5 nowych pozycji
+8|ok|1.0.0|Nushell|plik *.nu lub #!/usr/bin/env nu: komentarze, $"… ($x) …", r#'…'#, $zmienne, --flag, 10kb/5sec, def/let, sort-by jako jedno słowo; „Zmień składnię” zawiera nushell
+9|ok|1.0.0|nazwa folderu SAF|Ustawienia → Pamięć i foldery → dotknij folderu (np. Termux „home”) → własna nazwa tam i w Otwórz/Zapisz; puste pole przywraca „home”; ✕ usuwa (z potwierdzeniem)
+10|n|1.0.0|wiersz akcji|Ustawienia → Wiersz akcji edycji (wł.) przy włączonych dodatkowych klawiszach: drugi wiersz ≡↑ ≡↓ Aa A–Z 1× // Em </> działa jak skróty; oba wiersze mieszczą się na szerokość ekranu (też po powrocie z ustawień); wyłączenie przywraca jeden wiersz
+11|n|1.0.0|edycja skrótu dotykiem|Ustawienia → Skróty klawiaturowe → dowolny skrót: dotknięcie Ctrl/Shift/Alt przełącza (Alt włącza Ctrl), pole klawisza → lista; OK zapisuje i skrót działa; Usuń/Domyślny jak dawniej

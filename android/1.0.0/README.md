@@ -1,7 +1,7 @@
 # Code IDE 1.0.0 „Inkwell” (baza: Release 2026.12.15)
 
 Pierwsze wydanie SemVer. Akcje na liniach (przenieś Ctrl+↑/↓, wielkość liter Ctrl+U, sortuj Ctrl+P, usuń powtórzone
-Ctrl+I), tryb składni Nushell, własna nazwa folderu SAF, poprawki kontekstu poza oknem (Emmet, komentarze, para tagów), okno owijania przy błędzie, tryb tylko do odczytu.
+Ctrl+I), wiersz akcji w dodatkowych klawiszach, edycja skrótu dotykiem, tryb składni Nushell, własna nazwa folderu SAF, poprawki kontekstu poza oknem (Emmet, komentarze, para tagów), okno owijania przy błędzie, tryb tylko do odczytu.
 
 ## Budowanie
 ```sh
@@ -17,10 +17,12 @@ Wersja (`VERSION`, `CODENAME`, `PREV`) i kroki łatki: `patches/apply.py`; versi
 - `patches/kotlin/.../EmmetBridge.kt` — `before` (stan HTML przed oknem 64 Ki), okno owijania z błędem w polu.
 - `patches/kotlin/.../LineComments.kt`, `TagPairs.kt` — kontekst/para w całym dokumencie.
 - `patches/kotlin/.../storage/SafTrees.kt`, `StorageActivity.kt` — własna nazwa folderu SAF (dotknięcie wiersza; ✕ usuwa).
-- `test/HostTests.kt` — 195 sprawdzeń (m.in. LineActions, CutOff, FarContext, SafNames).
+- `patches/kotlin/.../ExtraRow.kt` + `res/xml/keyboard_actions.xml` (z `apply.py: extra_row`, kody -101…-108 → `DroidEditActivity.extraRowKey`) — wiersz akcji, ustawienie `actionKeys`.
+- `patches/kotlin/.../ShortcutEditor.kt` — okno skrótu dotykiem (Ctrl/Shift/Alt, lista klawiszy); `ShortcutPreference.refresh()` z łatki.
+- `test/HostTests.kt` — 202 sprawdzenia (m.in. LineActions, CutOff, FarContext, SafNames, ShortcutEditor).
 
 ## Weryfikacja
-- `check_apk`: wszystko OK (wersja SemVer, certyfikat, verify_links 624 klasy / 0, D8, składnia 237 trybów / 367 asercji, Emmet 73, host 195).
-- APK SHA-256: `af767aca3a68ecb4b2a873db015ee01e74be703ec756d213a16ddca47b24d968`,
-  `.idsig`: `d348c7ba56571ac52643e67c010c0f7496accff6f97d3779270edf8e5290f0c1`.
+- `check_apk`: wszystko OK (wersja SemVer, certyfikat, verify_links 634 klasy / 0, D8, składnia 237 trybów / 367 asercji, Emmet 73, host 202).
+- APK SHA-256: `567a60b24e95b3319891005487f1b10d066314a7c1e5c5dc63aa2779ae590076`,
+  `.idsig`: `38adc085d41008028aeb512872e592e8566994a189dc91f8470b8cbb88538ac5`.
 - **Test na urządzeniu: niewykonany** – punkty w `ZGODNOSC.psv`.

@@ -22,10 +22,11 @@ Versioning: from 1.0.0 „Inkwell” releases use SemVer (`MAJOR.MINOR.PATCH`, t
 First release with semantic versioning; installs as an update of 2026.12.15. Details: [android/1.0.0/RELEASE_NOTES.md](android/1.0.0/RELEASE_NOTES.md).
 
 - Move lines (`Ctrl+↑`/`Ctrl+↓`), change case (`Ctrl+U`), sort lines (`Ctrl+P`), remove duplicate lines (`Ctrl+I`) – Edit menu, shortcuts configurable.
+- Optional editing actions row in the extra keys; shortcuts can be edited by touch.
 - Nushell syntax coloring; custom names for folders from other apps (SAF).
 - Emmet, toggle comment and paired tag renaming see blocks that start far above the cursor.
 - Wrap with abbreviation keeps the dialog open on an invalid abbreviation; read-only mode blocks text-changing actions.
-- APK SHA-256: `af767aca3a68ecb4b2a873db015ee01e74be703ec756d213a16ddca47b24d968`.
+- APK SHA-256: `567a60b24e95b3319891005487f1b10d066314a7c1e5c5dc63aa2779ae590076`.
 
 ## Previous update — Expressive You 2026.12.15
 

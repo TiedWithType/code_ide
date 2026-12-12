@@ -9,7 +9,8 @@ First release with semantic versioning (`MAJOR.MINOR.PATCH`, tags `vX.Y.Z`); “
 - **Change case** (`Ctrl+U`): cycles UPPER → lower → Title Case for the selection or the word at the cursor.
 - **Sort lines** (`Ctrl+P`): sorts the selected lines (or the whole document) ignoring case; on already sorted lines it sorts descending. CRLF line endings are kept.
 - **Remove duplicate lines** (`Ctrl+I`): keeps the first copy of each line in the selection (or the whole document).
-- All shortcuts can be changed in the keyboard shortcut settings.
+- **Editing actions row** (Settings → Editing actions row): a second row of extra keys with move lines, change case, sort, remove duplicates, toggle comment, Emmet expansion and wrap – one tap, no keyboard shortcut needed.
+- All shortcuts can be changed in the keyboard shortcut settings – now also by touch: tap Ctrl, Shift, Alt and choose the key from a list (before, a shortcut could only be set with a physical keyboard).
 
 ### Languages and files
 - **Nushell** syntax coloring (`*.nu`, `#!/usr/bin/env nu`): comments, strings with interpolation, raw strings, variables, flags, numbers with units, dates, types, word operators and common commands.
@@ -25,5 +26,5 @@ First release with semantic versioning (`MAJOR.MINOR.PATCH`, tags `vX.Y.Z`); “
 
 ### Verification
 - Same signing certificate as 2026.12.15 (SHA-256 `1cb5322e4d92a990d1a2fa996e68f058da3fd04fc6d526556b1ad10e18fbef57`) — installs as an update.
-- Signature and `zipalign -P 16` verified; link check 624 classes / 0 problems; all dex re-processed by D8; 195 Kotlin host checks, 73 Emmet cases and syntax regression (237 modes, 367 assertions) pass.
-- `Code.IDE.apk` SHA-256: `af767aca3a68ecb4b2a873db015ee01e74be703ec756d213a16ddca47b24d968`
+- Signature and `zipalign -P 16` verified; link check 634 classes / 0 problems; all dex re-processed by D8; 202 Kotlin host checks, 73 Emmet cases and syntax regression (237 modes, 367 assertions) pass.
+- `Code.IDE.apk` SHA-256: `567a60b24e95b3319891005487f1b10d066314a7c1e5c5dc63aa2779ae590076`

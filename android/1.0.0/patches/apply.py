@@ -25,6 +25,12 @@ STRINGS = {
     'action_bar_change_case': ('Change case', 'Zmień wielkość liter'),
     'action_bar_sort_lines': ('Sort lines', 'Sortuj linie'),
     'action_bar_remove_duplicates': ('Remove duplicate lines', 'Usuń powtórzone linie'),
+    'shortcut_pick_key': ('Choose key', 'Wybierz klawisz'),
+    'pref_action_keys': ('Editing actions row', 'Wiersz akcji edycji'),
+    'pref_action_keys_active': ('Second row of extra keys: move lines, case, sort, duplicates, comment, Emmet, wrap.',
+                                'Drugi wiersz dodatkowych klawiszy: przenieś linie, wielkość liter, sortuj, powtórzone, komentarz, Emmet, owiń.'),
+    'pref_action_keys_inactive': ('Only the symbols row. Shown together with Extra Keys.',
+                                  'Tylko wiersz symboli. Widoczny razem z dodatkowymi klawiszami.'),
     'storage_saf_rename_title': ('Folder name', 'Nazwa folderu'),
     'storage_saf_rename_message': ('Shown in Open and Save. Leave empty to restore “%1$s”.',
                                    'Widoczna w oknach Otwórz i Zapisz. Puste pole przywraca „%1$s”.'),
@@ -166,6 +172,112 @@ def strings(R):
         wr(f, s.replace('</resources>', add + '</resources>'))
 
 
+# okno skrótu: nowy opis zamiast „Wciśnij kombinację klawiszy. Przytrzymaj Ctrl.”
+SHORTCUT_MESSAGE = ('Press the shortcut on a keyboard, or tap Ctrl, Shift, Alt and the key field.',
+                    'Naciśnij skrót na klawiaturze albo dotknij Ctrl, Shift, Alt i pola klawisza.')
+
+# wiersz akcji: (kod klawisza, etykieta, metoda DroidEditActivity) – kody od -108 rosnąco (packed-switch)
+ROW = ((-108, '&lt;/&gt;', 'wrapAbbreviation'), (-107, 'Em', 'emmetExpand'), (-106, '//', 'toggleComment'),
+       (-105, '1×', 'removeDuplicateLines'), (-104, 'A–Z', 'sortLines'), (-103, 'Aa', 'changeCase'),
+       (-102, '≡↓', 'moveLinesDown'), (-101, '≡↑', 'moveLinesUp'))
+
+
+def shortcut_message(R):
+    for d, k in (('values', 0), ('values-pl', 1)):
+        f = R/'res'/d/'strings.xml'; s = rd(f)
+        s, n = re.subn(r'<string name="shortcut_message">.*?</string>',
+                       f'<string name="shortcut_message">{SHORTCUT_MESSAGE[k]}</string>', s, flags=re.S)
+        assert n == 1, 'shortcut_message'
+        wr(f, s)
+
+
+def extra_row(R):
+    """Wiersz akcji nad dodatkowymi klawiszami (ExtraRow.kt) i edycja skrótu dotykiem (ShortcutEditor.kt)."""
+    kb = rd(R/'res/xml/keyboard.xml')
+    order = list(reversed(ROW))
+    keys = ''.join(f'        <Key android:codes="{c}" android:keyLabel="{label}"'
+                   + (' android:keyEdgeFlags="left"' if i == 0 else ' android:keyEdgeFlags="right"' if i == len(order) - 1 else '')
+                   + ' />\n' for i, (c, label, _) in enumerate(order))
+    old = '<Row android:rowEdgeFlags="top|bottom">'
+    assert kb.count(old) == 1, 'keyboard.xml'
+    wr(R/'res/xml/keyboard_actions.xml',
+       kb.replace(old, f'<Row android:rowEdgeFlags="top">\n{keys}    </Row>\n    <Row android:rowEdgeFlags="bottom">'))
+
+    a = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; s = rd(a)
+    cases = ''.join(f'\n    :pswitch_{TAG}_{-c}\n    invoke-virtual {{p0}}, Lcom/aor/droidedit/DroidEditActivity;->{m}()V\n\n    return-void\n'
+                    for c, _, m in ROW)
+    table = ''.join(f'        :pswitch_{TAG}_{-c}\n' for c, _, _ in ROW)
+    s = s.rstrip('\n') + f"""
+
+.method public extraRowKey(I)V
+    .locals 0
+
+    packed-switch p1, :pswitch_data_{TAG}_row
+
+    return-void
+{cases}
+    :pswitch_data_{TAG}_row
+    .packed-switch -0x{-ROW[0][0]:x}
+{table}    .end packed-switch
+.end method
+"""
+    # odczyt ustawień przy powrocie z ekranu ustawień (onStart): po extraKeys ustaw układ klawiatury
+    m0 = s.index('.method protected onStart()V'); m1 = s.index('.end method', m0)
+    body = s[m0:m1]
+    m = re.search(r'iput-boolean (v\d+), p0, Lcom/aor/droidedit/DroidEditActivity;->extraKeys:Z\n\n    const-string/jumbo \1,', body)
+    assert m, 'onStart extraKeys'
+    r = m.group(1)
+    hook = (f'iput-boolean {r}, p0, Lcom/aor/droidedit/DroidEditActivity;->extraKeys:Z\n\n'
+            f'    iget-object {r}, p0, Lcom/aor/droidedit/DroidEditActivity;->keyboard:Landroid/inputmethodservice/KeyboardView;\n\n'
+            f'    invoke-static {{{r}}}, Lcom/code/ide/compat/ExtraRow;->apply(Landroid/inputmethodservice/KeyboardView;)V\n\n'
+            f'    const-string/jumbo {r},')
+    body = body[:m.start()] + hook + body[m.end():]
+    wr(a, s[:m0] + body + s[m1:])
+
+    k = R/'smali/com/aor/droidedit/DroidEditActivity$29.smali'; s = rd(k)
+    m = re.search(r'(\.method public onKey\(I\[I\)V\n    \.locals )0(.*?)(\n    return-void\n\.end method)', s, re.S)
+    assert m and 'invoke' not in m.group(2), 'onKey body'
+    s = (s[:m.start()] + m.group(1) + '1' + m.group(2)
+         + '\n    iget-object v0, p0, Lcom/aor/droidedit/DroidEditActivity$29;->this$0:Lcom/aor/droidedit/DroidEditActivity;\n\n'
+         + '    invoke-virtual {v0, p1}, Lcom/aor/droidedit/DroidEditActivity;->extraRowKey(I)V\n'
+         + m.group(3) + s[m.end():])
+    wr(k, s)
+
+    p = R/'smali/com/aor/droidedit/preferences/Preferences.smali'; s = rd(p)
+    i = s.index('const-string/jumbo v36, "extraKeys"')
+    m = re.compile(r'invoke-virtual \{(v\d+), v14\}, Landroid/preference/PreferenceScreen;->addPreference\(Landroid/preference/Preference;\)Z\n').search(s, i)
+    assert m and m.start() - i < 3000, 'Preferences extraKeys'
+    scr = m.group(1)
+    s = s[:m.end()] + ('\n    move-object/from16 v0, p0\n\n'
+                       '    invoke-static {v0}, Lcom/code/ide/compat/ExtraRow;->preference(Landroid/app/Activity;)Landroid/preference/Preference;\n\n'
+                       '    move-result-object v0\n\n'
+                       f'    invoke-virtual {{{scr}, v0}}, Landroid/preference/PreferenceScreen;->addPreference(Landroid/preference/Preference;)Z\n') + s[m.end():]
+    wr(p, s)
+
+    sp = R/'smali/com/aor/droidedit/preferences/ShortcutPreference.smali'; s = rd(sp)
+    m0 = s.index('.method protected onCreateDialogView()Landroid/view/View;'); m1 = s.index('.end method', m0)
+    body = s[m0:m1]
+    m = re.search(r'iget-object (v\d+), p0, Lcom/aor/droidedit/preferences/ShortcutPreference;->mView:Landroid/view/View;\n\n    return-object \1\n', body)
+    loc = int(re.search(r'\.locals (\d+)', body).group(1))
+    assert m and loc < 15, 'onCreateDialogView'
+    r = m.group(1)
+    body = (body[:m.start()] + f'iget-object {r}, p0, Lcom/aor/droidedit/preferences/ShortcutPreference;->mView:Landroid/view/View;\n\n'
+            f'    invoke-static {{p0, {r}}}, Lcom/code/ide/compat/ShortcutEditor;->attach(Lcom/aor/droidedit/preferences/ShortcutPreference;Landroid/view/View;)V\n\n'
+            f'    return-object {r}\n' + body[m.end():])
+    s = s[:m0] + body + s[m1:]
+    s = s.rstrip('\n') + """
+
+.method public refresh()V
+    .locals 0
+
+    invoke-direct {p0}, Lcom/aor/droidedit/preferences/ShortcutPreference;->updateView()V
+
+    return-void
+.end method
+"""
+    wr(sp, s)
+
+
 def K(k): return f'<span class="key">{k}</span>'
 
 
@@ -191,6 +303,18 @@ def help_pages(R):
              'Removing it in the settings screen only removes the access – files are not deleted. Tap a folder there '
              'to give it your own name (for example <em>Termux</em> instead of <em>home</em>); an empty name restores '
              'the original.', 'help saf name')
+    wr(p, s)
+    p = R/'assets/help/pages/settings.html'; s = rd(p)
+    s = sub1(s, '<li><strong>Extra Keys</strong> displays an additional keyboard row.</li>',
+             '<li><strong>Extra Keys</strong> displays an additional keyboard row.</li>'
+             '<li><strong>Editing actions row</strong> adds a second row above it: <code>≡↑</code> <code>≡↓</code> move lines, '
+             '<code>Aa</code> change case, <code>A–Z</code> sort lines, <code>1×</code> remove duplicate lines, '
+             '<code>//</code> toggle comment, <code>Em</code> expand Emmet, <code>&lt;/&gt;</code> wrap with abbreviation.</li>',
+             'help action row')
+    s = sub1(s, 'to inspect and customize commands.',
+             'to inspect and customize commands. In the shortcut dialog press the keys on a keyboard, or tap '
+             '<strong>Ctrl</strong>, <strong>Shift</strong>, <strong>Alt</strong> to switch them and the key field to '
+             'choose a key from a list. Alt works only together with Ctrl.', 'help shortcut touch')
     wr(p, s)
     p = R/'assets/help/pages/about.html'; s = rd(p)
     s = sub1(s, '<h1>About & licenses</h1>', f'<h1>About & licenses</h1><p>Version {VERSION} “{CODENAME}”.</p>', 'help about')
@@ -244,6 +368,8 @@ def main(root, patch):
     help_version(R)
     strings(R)
     add_actions(R)
+    shortcut_message(R)
+    extra_row(R)
     help_pages(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
