@@ -73,4 +73,11 @@ test('dynamic variable repeated is mirrored in suggestion',()=>{const r=sug('m:'
 test('raw HTML snippet with mirrored tag',()=>{const r=run('tg','html',{snippets:{html:{tg:'<${1:div}>${2}</$1>'}}});assert.equal(r.text,'<div></div>');const f=r.fields[0];assert.equal(r.text.slice(f.start,f.end),'div');assert.equal(JSON.stringify(f.mirrors.map(m=>r.text.slice(m.start,m.end))),'["div"]');assert.equal(r.fields[1].start,5);});
 test('raw HTML snippet multiline, indent and literal $',()=>{const r=run('<div>\n  ul2','html',{snippets:{html:{ul2:'<ul>\n  <li>$1 \\$5.00 a$b</li>\n</ul>'}}});assert.equal(r.text,'<ul>\n    <li> $5.00 a$b</li>\n  </ul>');});
 test('raw HTML snippet combined with abbreviation',()=>output('tg+p','html','<b>x</b>\n<p></p>',{snippets:{html:{tg:'<b>${1:x}</b>'}}}));
+function wrap(text,s,e,abbr,syntax='html'){const r=expand({text,syntax,start:s,end:e,indent:'  ',lang:'pl',wrap:abbr});assert.equal(r.ok,true,JSON.stringify(r));return text.slice(0,r.start)+r.text+text.slice(r.end);}
+test('wrap lines with repeated element',()=>assert.equal(wrap('<body>\n  Jeden\n  Dwa\n</body>',9,20,'ul>li*'),'<body>\n  <ul>\n    <li>Jeden</li>\n    <li>Dwa</li>\n  </ul>\n</body>'));
+test('wrap block keeps nesting',()=>assert.equal(wrap('<ul>\n  <li>a</li>\n</ul>',0,21,'div.w'),'<div class="w">\n  <ul>\n    <li>a</li>\n  </ul>\n</div>'));
+test('wrap inline selection',()=>assert.equal(wrap('<p>ala ma kota</p>',7,10,'strong'),'<p>ala <strong>ma</strong> kota</p>'));
+test('wrap selection ending at line start and CRLF',()=>assert.equal(wrap('a\r\nb\r\nc',0,6,'ul>li*'),'<ul>\r\n  <li>a</li>\r\n  <li>b</li>\r\n</ul>\r\nc'));
+test('wrap needs selection',()=>assert.equal(expand({text:'x',syntax:'html',start:0,end:0,wrap:'b'}).error,'selection'));
+test('wrap numbered items',()=>assert.equal(wrap('x\ny',0,3,'ol>li.i$*'),'<ol>\n  <li class="i1">x</li>\n  <li class="i2">y</li>\n</ol>'));
 console.log(`${count} Emmet regression cases passed`);

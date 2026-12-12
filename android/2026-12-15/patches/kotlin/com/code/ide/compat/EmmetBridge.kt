@@ -75,6 +75,54 @@ object EmmetBridge {
         request.start()
     }
 
+    /**
+     * Owiń zaznaczenie skrótem Emmet (np. `ul>li*` – każda zaznaczona linia w osobnym `<li>`): okno z polem skrótu
+     * (pamięta ostatni), potem rozwinięcie z zaznaczeniem jako tekstem (adapter.js: `wrap`).
+     */
+    @JvmStatic
+    fun wrap(activity: Activity, editor: EditText?, syntax: String?, indent: String?) {
+        if (editor == null) return
+        val s = editor.selectionStart
+        val e = editor.selectionEnd
+        if (s < 0 || s == e) { message(activity, "wrap_selection"); return }
+        if (!supported(syntax)) { message(activity, "syntax"); return }
+        if (editor.length() > MAX_DOCUMENT) { message(activity, "size"); return }
+        warm(activity)
+        val prefs = activity.getSharedPreferences(WRAP_PREFS, 0)
+        val input = EditText(activity).apply {
+            setSingleLine()
+            hint = AppUi.text(activity, "emmet_wrap_hint")
+            setText(prefs.getString("last", ""))
+            selectAll()
+        }
+        val pad = (20 * activity.resources.displayMetrics.density).toInt()
+        val box = android.widget.FrameLayout(activity).apply { setPadding(pad, pad / 2, pad, 0); addView(input) }
+        var dialog: android.app.AlertDialog? = null
+        fun go() {
+            val abbr = input.text.toString().trim()
+            dialog?.dismiss()
+            if (abbr.isEmpty() || activity.isFinishing) return
+            prefs.edit().putString("last", abbr).apply()
+            cancel(activity)
+            editor.requestFocus()
+            editor.setSelection(minOf(s, editor.length()), minOf(e, editor.length()))
+            val request = Request(activity, editor, syntax ?: "", indent ?: "    ", abbr)
+            active[activity] = request
+            request.start()
+        }
+        input.setOnEditorActionListener { _, _, _ -> go(); true }
+        val builder = android.app.AlertDialog.Builder(activity)
+            .setTitle(AppUi.text(activity, "emmet_wrap_title"))
+            .setView(box)
+            .setPositiveButton(android.R.string.ok) { _, _ -> go() }
+            .setNegativeButton(android.R.string.cancel, null)
+        dialog = AppUi.show(builder)
+        input.requestFocus()
+        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+    }
+
+    private const val WRAP_PREFS = "emmet_wrap"
+
     /** Wstawia rozwinięcie jako jedną, odwracalną zmianę i uruchamia pola (pozycje względem [start]). */
     @JvmStatic
     @JvmOverloads
@@ -251,6 +299,7 @@ object EmmetBridge {
         val editor: EditText,
         val syntax: String,
         val indent: String,
+        val wrap: String? = null,
     ) : TextWatcher {
         val selectionStart = editor.selectionStart
         val selectionEnd = editor.selectionEnd
@@ -293,6 +342,7 @@ object EmmetBridge {
                     .put("indent", indent)
                     .put("lang", Locale.getDefault().language)
                     .put("snippets", EmmetSnippets.get(activity))
+                if (wrap != null) request.put("wrap", wrap)
                 val json = request.toString().replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
                 e.view.evaluateJavascript("CodeIDEEmmet.expand($json)") { apply(it) }
             } catch (ex: Exception) {

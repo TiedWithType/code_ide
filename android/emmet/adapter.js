@@ -153,8 +153,34 @@ export function expand(req) {
         if (context.blocked) throw new Error('context');
         if (context.css) syntax = 'css';
         const type = ['css', 'scss', 'sass', 'stylus'].includes(syntax) ? 'stylesheet' : 'markup';
-        let start = low, end = high, abbr;
-        if (low !== high) abbr = text.slice(low, high);
+        let start = low, end = high, abbr, wrapped = null;
+        if (typeof req.wrap === 'string') {
+            // Wrap with abbreviation: the selection (whole lines when it spans several) becomes Emmet's text;
+            // "ul>li*" repeats the innermost element for every line.
+            if (low === high) throw new Error('selection');
+            abbr = req.wrap.trim();
+            let sel = text.slice(low, high);
+            if (sel.includes('\n')) {
+                let first = text.lastIndexOf('\n', low - 1) + 1;
+                const nl = text.indexOf('\n', high);
+                const stop = text[high - 1] === '\n' ? high - 1 : (nl < 0 ? text.length : nl);
+                const raw = text.slice(first, stop).split('\n');
+                while (raw.length && !raw[0].trim()) { first += raw[0].length + 1; raw.shift(); }
+                while (raw.length && !raw[raw.length - 1].trim()) raw.pop();
+                if (!raw.length) throw new Error('empty');
+                const lines = raw.map(l => l.replace(/\r$/, ''));
+                const lead = l => /^[\t ]*/.exec(l)[0].length;
+                const common = Math.min(...lines.filter(l => l.trim()).map(lead));
+                start = first + common;
+                end = first + raw.join('\n').length - (raw[raw.length - 1].endsWith('\r') ? 1 : 0);
+                wrapped = lines.map(l => l.slice(Math.min(common, lead(l))).trimEnd());
+            } else {
+                if (!sel.trim()) throw new Error('empty');
+                const lead = sel.length - sel.trimStart().length;
+                start = low + lead; end = high - (sel.length - sel.trimEnd().length);
+                wrapped = text.slice(start, end);
+            }
+        } else if (low !== high) abbr = text.slice(low, high);
         else {
             const lineStart = text.lastIndexOf('\n', low - 1) + 1;
             const lineEnd = text.indexOf('\n', low);
@@ -190,6 +216,7 @@ export function expand(req) {
         };
         if (context.inline) options['output.format'] = false;
         const config = {type, syntax, maxRepeat: 1000, options, variables: {lang: req.lang || 'pl'}};
+        if (wrapped !== null) config.text = wrapped;
         if (req.snippets && typeof req.snippets === 'object') {
             const custom = req.snippets[syntax] || (type === 'stylesheet' ? req.snippets.css : req.snippets.html);
             if (custom && typeof custom === 'object') config.snippets = resolveSnippets(custom, abbr);

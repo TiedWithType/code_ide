@@ -188,7 +188,7 @@ object LineComments {
         }
     }
 
-    /** Pozycja menu „Zakomentuj/odkomentuj” (id z zasobów, nadawane przy budowaniu). */
+    /** Czy [id] to pozycja menu o nazwie zasobu [name] (id nowych pozycji nadaje aapt przy budowaniu). */
     @JvmStatic
-    fun isMenu(context: Context, id: Int): Boolean = id != 0 && id == AppUi.id(context, "action_toggle_comment", "id")
+    fun isMenu(context: Context, name: String, id: Int): Boolean = id != 0 && id == AppUi.id(context, name, "id")
 }
