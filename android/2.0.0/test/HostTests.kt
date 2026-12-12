@@ -1,5 +1,5 @@
-// Testy hosta (JVM, bez urządzenia) czystej logiki Kotlin wydania 2026.12.15.
-// Uruchamianie: android/2026-12-15/test/run_host_tests.sh
+// Testy hosta (JVM, bez urządzenia) czystej logiki Kotlin (bieżące wydanie).
+// Uruchamianie: android/<wersja>/test/run_host_tests.sh
 package com.code.ide.compat
 
 import org.json.JSONObject
@@ -363,9 +363,25 @@ fun shortcutEditor() {
     eq("przewijanie: wiersz się mieści", ScrollKeyboardView.clamp(-20f, -5f), 0f)
 }
 
+fun b64() {
+    for ((plain, enc) in listOf("" to "", "f" to "Zg==", "fo" to "Zm8=", "foo" to "Zm9v", "foobar" to "Zm9vYmFy"))
+        eq("encode '$plain'", B64.encodeBytes(plain.toByteArray()), enc)
+    val big = ByteArray(300) { (it * 7).toByte() }
+    check("bez łamania linii (iharder NO_OPTIONS)", '\n' !in B64.encodeBytes(big))
+    check("round trip 300 B", B64.decode(B64.encodeBytes(big)).contentEquals(big))
+    check("białe znaki pomijane", B64.decode("Zm9v\nYmFy\r\n").decodeToString() == "foobar")
+    val gz = java.io.ByteArrayOutputStream().also { o -> java.util.zip.GZIPOutputStream(o).use { it.write("gzip!".toByteArray()) } }.toByteArray()
+    eq("GZIP rozpakowany", B64.decode(B64.encodeBytes(gz)).decodeToString(), "gzip!")
+    val fake = byteArrayOf(0x1f, 0x8b.toByte(), 1, 2, 3)
+    check("zły GZIP → surowe bajty", B64.decode(B64.encodeBytes(fake)).contentEquals(fake))
+    val ser = java.io.ByteArrayOutputStream().also { o -> java.io.ObjectOutputStream(o).use { it.writeObject(arrayListOf("a", "b")) } }.toByteArray()
+    check("ObjectOutputStream round trip", java.io.ObjectInputStream(B64.decode(B64.encodeBytes(ser)).inputStream()).readObject() == listOf("a", "b"))
+    check("niepoprawne dane → IOException", try { B64.decode("Zm9v="); false } catch (e: java.io.IOException) { true })
+}
+
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")

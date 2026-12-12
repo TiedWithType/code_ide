@@ -1,4 +1,4 @@
-#CODE_MAP v1|1 wiersz=1 ścieżka albo fakt|pola: ścieżka|opis|K=android/1.0.0/patches/kotlin/com/code/ide A=android/1.0.0/patches/kotlin/com/aor/droidedit (bieżące wydanie = katalog android/ o najwyższej wersji; przy nowym wydaniu skopiuj katalog, zmień VERSION/PREV w apply.py i K/A tutaj)|archiwum: historia/, android/<data>/, android/improvements, overlay, assist, editor-2026-11, emmet/src – nie czytać bez potrzeby
+#CODE_MAP v1|1 wiersz=1 ścieżka albo fakt|pola: ścieżka|opis|K=android/2.0.0/patches/kotlin/com/code/ide A=android/2.0.0/patches/kotlin/com/aor/droidedit (bieżące wydanie = katalog android/ o najwyższej wersji; przy nowym wydaniu skopiuj katalog, zmień VERSION/PREV w apply.py i K/A tutaj)|archiwum: historia/, android/<data>/, android/improvements, overlay, assist, editor-2026-11, emmet/src – nie czytać bez potrzeby
 CLAUDE.md|instrukcje asystenta: polecenia, checklista, oszczędna praca
 RULES.md|repo rules (consent, keys, device tests, no decompilation in repo)
 VERSIONING.md|SemVer, minimum scope/spacing of releases, decisions
@@ -10,18 +10,22 @@ README.md|release description (EN+PL, GitHub), screenshots docs/screenshots/, do
 tools/setup_toolchain.sh|apktool, build-tools 35, android-34, R8, kotlinc, jEdit 5.5 → env.sh
 tools/check_apk.sh|wszystkie kontrole zbudowanego APK (wersja, podpis, zipalign, verify_links, D8, tryby, regresja, Emmet, host)
 tools/verify_release.sh|published Release check (tag=main, asset, version, cert; optional notes file)
+tools/size_report.sh|rozmiar APK według sekcji (ZIP), z drugim APK – różnice
+tools/engine_dump.sh, tools/engine/|silnik składni aplikacji z APK na JVM (dex2jar, zaślepki Context/AssetManager/Log, AppDump); --diff STARY NOWY = test różnicowy tokenów (check_apk z 3. argumentem)
 syntax/modes/|tryby jEdit xmode – źródło prawdy; catalog: nazwy WIELKIE bez łączników, A–Z
 syntax/tests/|cases.xml (przypadki EXPECT: 1. wystąpienie tekstu ma typ), EngineRegression.java (globTests)
 syntax/tools/|Dump (tokeny), CommentProbe, NumProbe, audit.py (audyt statyczny)
 syntax/TEST_RESULTS.txt|1. wiersz = wynik EngineRegression (aktualizuj przy nowym przypadku)
 android/emmet/|adapter.js (rozwinięcia, podpowiedzi, htmlContext), build.cjs, test.cjs; bundle → android/<wersja>/patches/assets/emmet/emmet.js
-android/1.0.0/build.sh|BAZA.apk KEY CERT OUT: apktool d → apply.py → wersja w apktool.yml → apktool b → classes3.dex → zipalign → podpis
-android/1.0.0/patches/apply.py|VERSION/CODENAME/PREV, --version-code; STRINGS (EN/PL), ACTIONS (menu, skrót, ustawienie; kotwica AFTER), help_pages, help_version, syntax_modes, emmet
-android/1.0.0/patches/build_kotlin.sh|stuby javac → kotlinc → R8 → classes3.dex; deps.txt = biblioteki AndroidX (SHA-256)
-android/1.0.0/patches/stubs/|sygnatury klas ze smali tylko do kompilacji
-android/1.0.0/patches/verify_links.py|odwołania i dostępność w zdekompilowanym APK
-android/1.0.0/test/|HostTests.kt + run_host_tests.sh (JVM, czysta logika)
-android/1.0.0/README.md|release build notes (PL)
+android/2.0.0/build.sh|BAZA.apk KEY CERT OUT: apktool d → apply.py → wersja w apktool.yml → apktool b → classes3.dex → zipalign → podpis
+android/2.0.0/patches/apply.py|VERSION/CODENAME/PREV, --version-code, --check-modes; łatki przyrostowe względem PREV (kroki poprzedniego wydania są w bazowym APK, historia w tagu v1.0.0); help_version, syntax_modes (minifikacja + kontrola drzewa XML), compress_dex, manifest, base64, dead_resources
+android/2.0.0/patches/build_kotlin.sh|stuby javac → kotlinc → R8 → classes3.dex; deps.txt = biblioteki AndroidX (SHA-256)
+android/2.0.0/patches/stubs/|sygnatury klas ze smali tylko do kompilacji
+android/2.0.0/patches/verify_links.py|odwołania i dostępność w zdekompilowanym APK
+android/2.0.0/test/|HostTests.kt + run_host_tests.sh (JVM, czysta logika; deps.txt na classpath)
+android/2.0.0/README.md|release build notes (PL)
+K/compat/AssetPages.kt|WebViewAssetLoader dla assets/<katalog> (Pomoc, wybór koloru): url, loader, intercept (404), lockDown (bez plików/sieci)
+K/compat/B64.kt|Base64 zgodne z dawnym iharder util.Base64 (encodeBytes bez łamania, decode z GZIP) – wywołania z FileSystem, RecentFileSystem, DroidEditActivity
 K/compat/AppUi.kt|okna Material 3 (show/style/destructive), czcionka, napisy po nazwie zasobu (text)
 K/compat/AppText.kt|napisy zależne od czasu, nazwa nowego pliku
 K/compat/T.kt|napisy ekranów snippetów (zasoby snip_*)

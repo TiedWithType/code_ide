@@ -4,15 +4,14 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color
-import android.net.Uri
 import android.os.Bundle
 import android.view.KeyEvent
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
-import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.webkit.WebViewAssetLoader
+import com.code.ide.compat.AssetPages
 import com.code.ide.compat.HelpLink
 
 /**
@@ -38,19 +37,10 @@ class HelpPageViewer : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val assets = WebViewAssetLoader.AssetsPathHandler(this)
-        val loader = WebViewAssetLoader.Builder()
-            .setDomain(HOST)
-            .addPathHandler(PATH) { path -> assets.handle(ROOT + path) }
-            .build()
+        val loader = AssetPages.loader(this, DIR)
         web = WebView(this).apply {
             setBackgroundColor(BACKGROUND)
-            settings.apply {
-                javaScriptEnabled = false
-                allowFileAccess = false
-                allowContentAccess = false
-                blockNetworkLoads = true
-                cacheMode = WebSettings.LOAD_NO_CACHE
+            AssetPages.lockDown(settings, javaScript = false).apply {
                 setSupportZoom(true)
                 builtInZoomControls = true
                 displayZoomControls = false
@@ -101,11 +91,11 @@ class HelpPageViewer : Activity() {
 
     private inner class Client(private val loader: WebViewAssetLoader) : WebViewClient() {
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
-            loader.shouldInterceptRequest(request.url) ?: if (isHelp(request.url)) NOT_FOUND() else null
+            AssetPages.intercept(loader, request.url, DIR)
 
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val url = request.url
-            if (isHelp(url)) return false
+            if (AssetPages.isPage(url, DIR)) return false
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, url).addCategory(Intent.CATEGORY_BROWSABLE))
             } catch (e: ActivityNotFoundException) {
@@ -116,15 +106,7 @@ class HelpPageViewer : Activity() {
     }
 
     private companion object {
-        const val HOST = "appassets.androidplatform.net"
-        const val PATH = "/assets/help/"
-        const val ROOT = "help/"
+        const val DIR = "help"
         val BACKGROUND = Color.rgb(0x14, 0x12, 0x18)
-
-        fun isHelp(url: Uri): Boolean =
-            url.scheme == "https" && url.host == HOST && (url.path ?: "").startsWith(PATH)
-
-        @Suppress("FunctionName")
-        fun NOT_FOUND() = WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", emptyMap(), null)
     }
 }

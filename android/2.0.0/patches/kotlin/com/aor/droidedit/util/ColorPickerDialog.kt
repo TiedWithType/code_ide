@@ -5,12 +5,16 @@ import android.content.Context
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.view.ViewGroup
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import com.code.ide.compat.AssetPages
 import kotlin.math.min
 
 /**
- * Okno wyboru koloru: strona assets/colorpicker/index.html w WebView (sRGB, kontrast WCAG).
+ * Okno wyboru koloru: strona assets/colorpicker/index.html w WebView (sRGB, kontrast WCAG), serwowana przez
+ * [AssetPages] (WebViewAssetLoader, https://appassets.androidplatform.net/assets/colorpicker/) – bez file:///.
  * Wynik wraca nawigacją `codeide-color:ok:AARRGGBB` albo `codeide-color:cancel`.
  * API zgodne z poprzednią klasą (DroidEditActivity, edytor motywu).
  */
@@ -48,19 +52,23 @@ open class ColorPickerDialog(context: Context) : Dialog(context) {
     }
 
     override fun show() {
+        val loader = AssetPages.loader(context, DIR)
         val web = WebView(context)
-        web.settings.javaScriptEnabled = true
+        AssetPages.lockDown(web.settings, javaScript = true)
         web.settings.domStorageEnabled = true
         web.setBackgroundColor(0)
         web.webViewClient = object : WebViewClient() {
-            @Deprecated("API < 24")
-            override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean = handleUrl(url)
-            override fun shouldOverrideUrlLoading(view: WebView, request: android.webkit.WebResourceRequest): Boolean =
-                handleUrl(request.url.toString())
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+                AssetPages.intercept(loader, request.url, DIR)
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val url = request.url
+                if (url.scheme == SCHEME) return handleUrl(url.toString())
+                return !AssetPages.isPage(url, DIR)   // poza stroną wyboru koloru nic się nie otwiera
+            }
         }
         setContentView(web)
 
-        val url = StringBuilder("file:///android_asset/colorpicker/index.html#c=").append(Integer.toHexString(color))
+        val url = StringBuilder(AssetPages.url(DIR)).append("#c=").append(Integer.toHexString(color))
         if (hasBackdrop) url.append("&bg=").append(Integer.toHexString(backdrop))
         label?.let { url.append("&label=").append(Uri.encode(it)) }
         if (!showOld) url.append("&old=0")
@@ -76,6 +84,8 @@ open class ColorPickerDialog(context: Context) : Dialog(context) {
     }
 
     private companion object {
-        const val OK = "codeide-color:ok:"
+        const val SCHEME = "codeide-color"
+        const val OK = "$SCHEME:ok:"
+        const val DIR = "colorpicker"
     }
 }

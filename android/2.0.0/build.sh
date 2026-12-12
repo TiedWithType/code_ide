@@ -15,13 +15,20 @@ sed -i "s/^\(  versionCode:\).*/\1 $CODE/; s/^\(  versionName:\).*/\1 $V/" "$W/p
 grep -q "versionCode: $CODE" "$W/proj/apktool.yml" && grep -q "versionName: $V\$" "$W/proj/apktool.yml"
 apktool b -q "$W/proj" -o "$W/unsigned.apk"
 "$P/build_kotlin.sh" "$P" "$W/classes3.dex"
-python3 - "$W/unsigned.apk" "$W/classes3.dex" <<'PY'
+python3 - "$W/unsigned.apk" "$W/classes3.dex" "$W/repacked.apk" <<'PY'
+# classes3.dex dokładany do APK; archiwum przepisane od nowa (apktool zapisuje deskryptory danych, zipalign
+# ostrzega wtedy „header mismatch”); sposób kompresji każdego wpisu bez zmian (resources.arsc zostaje STORED)
 import sys, zipfile
-apk, dex = sys.argv[1:]
-with zipfile.ZipFile(apk) as z: names = z.namelist()
-assert 'classes2.dex' in names and 'classes3.dex' not in names, names
-with zipfile.ZipFile(apk, 'a', zipfile.ZIP_DEFLATED) as z: z.write(dex, 'classes3.dex')
+apk, dex, out = sys.argv[1:]
+with zipfile.ZipFile(apk) as z, zipfile.ZipFile(out, 'w') as o:
+    names = z.namelist()
+    assert 'classes2.dex' in names and 'classes3.dex' not in names, names
+    for i in z.infolist():
+        n = zipfile.ZipInfo(i.filename, i.date_time); n.compress_type = i.compress_type; n.external_attr = i.external_attr
+        o.writestr(n, z.read(i), compresslevel=9 if i.compress_type == zipfile.ZIP_DEFLATED else None)
+    o.write(dex, 'classes3.dex', zipfile.ZIP_DEFLATED, compresslevel=9)
 PY
+mv "$W/repacked.apk" "$W/unsigned.apk"
 "$BT/zipalign" -P 16 -f 4 "$W/unsigned.apk" "$W/aligned.apk"
 java -jar "$BT/lib/apksigner.jar" sign --key "$KEY" --cert "$CERT" \
   --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled true \

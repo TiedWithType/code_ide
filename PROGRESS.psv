@@ -7,3 +7,9 @@
 1.0.0|x|b|6589ce4c…2061: check_apk OK (host 206, Emmet 73, syntax 237/367, verify_links 637/0)
 1.0.0|x|t|DEVICE_TESTS.psv 1-13 confirmed on a phone
 1.0.0|o|w|tag v1.0.0 and Release (owner) -> tools/verify_release.sh 1.0.0
+2.0.0|x|i|android/2.0.0 (łatki przyrostowe od 1.0.0), MIGRATION.md, zadania M0–M8, W1
+2.0.0|x|i|M0: tools/size_report.sh, tools/engine_dump.sh (silnik aplikacji na JVM, test różnicowy w check_apk), testy hosta z androidx.webkit
+2.0.0|x|p|M1: dex kompresowany, tryby zminifikowane, bez resztek Play Services/koła kolorów, Base64 → B64, bez requestLegacyExternalStorage (APK −320 KB)
+2.0.0|x|p|W1: wybór koloru przez WebViewAssetLoader (AssetPages), bez file:///
+2.0.0|x|b|ec7aa2ef…29e3: check_apk OK (host 218, Emmet 73, składnia 237/367, silnik = 1.0.0, verify_links 636/0), APK 1268 KB
+2.0.0|o|t|DEVICE_TESTS.psv 14–18 na telefonie

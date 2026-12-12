@@ -1,9 +1,10 @@
 #!/bin/sh
 # Wszystkie sprawdzenia zbudowanego APK w jednym przebiegu; krótki raport, kod wyjścia ≠ 0 przy błędzie.
-# Użycie: sh tools/check_apk.sh APK KATALOG_WYDANIA      (np. android/1.0.0)
+# Użycie: sh tools/check_apk.sh APK KATALOG_WYDANIA [POPRZEDNI.apk]   (np. android/2.0.0)
+#         z POPRZEDNIM.apk: tokeny silnika składni aplikacji dla syntax/examples muszą być identyczne
 # Wymaga: . env.sh z tools/setup_toolchain.sh (BT, R8_JAR, ANDROID_JAR, JEDIT_JAR); node – opcjonalnie.
 set -u
-APK=$(readlink -f "$1"); REL=$(readlink -f "$2"); ROOT=$(cd "$(dirname "$0")/.." && pwd)
+APK=$(readlink -f "$1"); REL=$(readlink -f "$2"); PREV_APK=${3:+$(readlink -f "$3")}; ROOT=$(cd "$(dirname "$0")/.." && pwd)
 W=$(mktemp -d); FAIL=0
 ok()  { printf '  OK    %s\n' "$*"; }
 bad() { printf '  BŁĄD  %s\n' "$*"; FAIL=1; }
@@ -32,10 +33,19 @@ mkdir "$W/dex" "$W/d8" && (cd "$W/dex" && unzip -q "$APK" 'classes*.dex') && N=$
   && ok "D8 ($N dex)" || bad "D8"
 grep -rl "$(printf '\342\200\213')" "$W/d/res"/values*/strings.xml >/dev/null 2>&1 && bad "U+200B w napisach" || ok "brak U+200B"
 
-diff -rq "$W/d/assets/syntax/modes" "$ROOT/syntax/modes" >/dev/null && ok "tryby składni = syntax/modes" || bad "tryby składni ≠ syntax/modes"
-mkdir "$W/cls" && javac -d "$W/cls" -cp "$JEDIT_JAR" "$ROOT"/syntax/tools/*.java "$ROOT/syntax/tests/EngineRegression.java" 2>&1 | q
-S=$(cd "$ROOT/syntax" && java -Djava.awt.headless=true -cp "$JEDIT_JAR:$W/cls" EngineRegression . 2>&1 | q | tail -1)
-case "$S" in *"errors: 0"*) ok "składnia: $S";; *) bad "składnia: $S";; esac
+# tryby w APK = zminifikowane syntax/modes (apply.py --check-modes); regresja jEdit na trybach z APK
+M=$(python3 -I "$REL/patches/apply.py" --check-modes "$W/d/assets/syntax/modes" "$ROOT/syntax/modes" 2>&1 | tail -1)
+case "$M" in *"różnice: 0"*) ok "$M (= syntax/modes)";; *) bad "$M";; esac
+mkdir "$W/cls" "$W/syn" && cp -r "$ROOT/syntax/tests" "$ROOT/syntax/examples" "$ROOT"/syntax/*.dtd "$W/syn/" 2>/dev/null
+cp -r "$W/d/assets/syntax/modes" "$W/syn/modes"
+javac -d "$W/cls" -cp "$JEDIT_JAR" "$ROOT"/syntax/tools/*.java "$ROOT/syntax/tests/EngineRegression.java" 2>&1 | q
+S=$(cd "$W/syn" && java -Djava.awt.headless=true -cp "$JEDIT_JAR:$W/cls" EngineRegression . 2>&1 | q | tail -1)
+case "$S" in *"errors: 0"*) ok "składnia (tryby z APK): $S";; *) bad "składnia: $S";; esac
+
+if [ -n "$PREV_APK" ]; then
+  T=$(sh "$ROOT/tools/engine_dump.sh" --diff "$PREV_APK" "$APK" 2>&1 | tail -1)
+  case "$T" in "tokeny identyczne"*) ok "silnik aplikacji vs poprzedni APK: $T";; *) bad "silnik aplikacji: $T";; esac
+fi
 
 if command -v node >/dev/null; then
   E=$(node "$ROOT/android/emmet/test.cjs" "$W/d/assets/emmet/emmet.js" 2>&1 | tail -1)

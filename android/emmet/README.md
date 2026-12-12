@@ -57,4 +57,4 @@ Validation: 43 JS regression cases, help/delegate integrity, APK resource/dex re
 asset comparison and signing verification. Android device installation, WebView
 execution and interaction with the editor's undo stack still need device testing.
 
-Android helper code (Kotlin): `android/1.0.0/patches/kotlin/com/code/ide/compat`; the bundle goes to `android/<version>/patches/assets/emmet/emmet.js`.
+Android helper code (Kotlin): `android/2.0.0/patches/kotlin/com/code/ide/compat`; the bundle goes to `android/<version>/patches/assets/emmet/emmet.js`.
