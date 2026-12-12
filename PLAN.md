@@ -1,7 +1,7 @@
 # Plan prac — Code IDE
 
 Stan: ostatnie wydanie datowane `2026.12.15` (versionCode `20261215`). Następne wydanie = **1.0.0 „Inkwell”**.
-Historia wydań do 2026.12.15: `historia/`; postępy bieżącego wydania: `POSTEPY.md`; testy telefonu: `ZGODNOSC.md`.
+Historia wydań do 2026.12.15: `historia/`; postępy bieżącego wydania: `POSTEPY.psv`; testy telefonu: `ZGODNOSC.psv`.
 
 ## Wersjonowanie (SemVer) — obowiązuje od następnego wydania
 
@@ -26,11 +26,11 @@ Przy kilku zmianach liczy się najwyższa (funkcja + poprawki = MINOR). Po MINOR
 ### Kiedy NIE podbijać
 - Wersja zmienia się **raz na wydanie** – przy rozpoczęciu prac nad nim, nie przy każdym buildzie.
 - Buildy testowe na telefon mają docelową wersję wydania (ten sam `versionCode`; instalują się na siebie).
-  Rozróżnia je tylko SHA-256 w `POSTEPY.md`.
+  Rozróżnia je tylko SHA-256 w `POSTEPY.psv`.
 - Poprawki znalezione podczas testów jeszcze niewydanej wersji wchodzą do niej – bez nowego numeru.
 - Nie wydajemy osobnej wersji dla samej pomocy, dokumentacji ani pojedynczej kosmetycznej poprawki – czekają na
   następne wydanie. PATCH osobno tylko dla błędu, który przeszkadza w pracy (awaria, utrata danych, zła funkcja).
-- Wydanie = wszystkie punkty `ZGODNOSC.md` potwierdzone na telefonie + zgoda użytkownika.
+- Wydanie = wszystkie punkty `ZGODNOSC.psv` potwierdzone na telefonie + zgoda użytkownika.
 
 ### Minimalny zakres i odstęp
 | Wydanie | Minimalny zakres | Minimalny odstęp od poprzedniego wydania |

@@ -1,0 +1,18 @@
+#POSTEPY v1|1 wiersz=1 pozycja wydania|pola: wer|st|typ|opis|st: x=zrobione o=otwarte|typ: f=funkcja p=poprawka i=infrastruktura b=build t=test telefonu w=wydanie|zakres liczą f i p (PLAN.md → Minimalny zakres)|archiwum do 2026.12.15: historia/ – nie czytać
+1.0.0|x|i|SemVer: android/1.0.0 (build.sh, apply.py), check_apk/verify_release (wersja, cert, tag v…)
+1.0.0|x|i|zrzuty Screenshots/1.0.0 (14) w README.md; JSch nieaktualne (usunięty w 2026.12.10)
+1.0.0|x|f|przenieś linie Ctrl+↑/↓ (LineActions)
+1.0.0|x|f|wielkość liter Ctrl+U
+1.0.0|x|f|sortuj linie Ctrl+P
+1.0.0|x|f|usuń powtórzone linie Ctrl+I
+1.0.0|x|f|tryb składni Nushell (nushell.xml, cases.xml, glob *.nu, PairRules HASH)
+1.0.0|x|f|własna nazwa folderu SAF (SafTrees.rename, Pamięć i foldery, ✕ = usuń; pomoc Files)
+1.0.0|x|p|Emmet: <script>/<style>/komentarz zaczęty przed oknem 64 Ki (EmmetBridge.before, htmlContext)
+1.0.0|x|p|komentarze Ctrl+/ – cały dokument zamiast okna 64 Ki
+1.0.0|x|p|para tagów – cały dokument zamiast 200 KB
+1.0.0|x|p|okno owijania zostaje przy błędnym skrócie
+1.0.0|x|p|tylko do odczytu blokuje komentarze, owijanie, Ctrl+Spacja, akcje linii
+1.0.0|x|i|wersja i nazwa serii w pomocy „About”; F4–F6 → BACKLOG.psv
+1.0.0|x|b|af767aca…d968: check_apk OK (host 195, Emmet 73, składnia 237/367, verify_links 624/0)
+1.0.0|o|t|ZGODNOSC.psv 1–9 na telefonie
+1.0.0|o|w|squash na main → tag v1.0.0 i Release (właściciel) → verify_release.sh 1.0.0

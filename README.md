@@ -113,7 +113,7 @@ Build sources: [android/2026-12-13](android/2026-12-13/README.md) · Code review
 
 ### Verification and limits
 - Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 591 classes / 0 problems, all dex re-processed by D8, 77 Kotlin host checks and 43 Emmet cases pass. APK SHA-256: `458e05bb3629acd7f237d50feeb71d538cbbe28643b3665ea32a5701f89181f5`.
-- Device: the 2026.12.13 checklist in `ZGODNOSC.md` was confirmed by the user on a phone (including Termux folders via SAF); cloud-drive folders were not tested because no cloud provider was available in the system picker.
+- Device: the 2026.12.13 checklist in `historia/ZGODNOSC-do-2026.12.15.md` was confirmed by the user on a phone (including Termux folders via SAF); cloud-drive folders were not tested because no cloud provider was available in the system picker.
 
 ### Screenshots
 New help pages from the APK (`assets/help`, rendered at phone size). In-app screens: see Screenshots at the top.

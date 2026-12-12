@@ -7,11 +7,13 @@ commit/push/tag/Release tylko za wyraźną zgodą i w zgodzonym zakresie; klucze
 
 ## Gdzie co jest (czytaj tylko to, czego potrzebujesz)
 
-- `MAPA_KODU.md` — mapa kodu i łatek. Zacznij tutaj zamiast przeszukiwać `android/`.
-- `POSTEPY.md` — postępy bieżącego wydania (krótki). `historia/` — zamknięte archiwum do 2026.12.15:
-  **nie czytaj i nie wracaj** do niego, chyba że użytkownik o to poprosi.
-- `BACKLOG.psv` — otwarte zadania (1 wiersz = 1 zadanie, pola `|`, opis w 1. wierszu); nowe zadania dopisuj tam, nie do `PLAN.md`.
-- `PLAN.md`, `ZGODNOSC.md` (checklisty urządzenia per wydanie), `README.md` (opis wydań, EN).
+- Pliki robocze w formacie **PSV** (1 wiersz = 1 pozycja, pola `|`, opis formatu w 1. wierszu; edytuj wierszami):
+  `MAPA_KODU.psv` — mapa kodu i fakty o smali; zacznij tutaj zamiast przeszukiwać `android/`.
+  `POSTEPY.psv` — postępy bieżącego wydania i sumy buildów. `ZGODNOSC.psv` — punkty testu na telefonie.
+  `BACKLOG.psv` — otwarte zadania; nowe dopisuj tam, nie do `PLAN.md`.
+  `historia/` — zamknięte archiwum do 2026.12.15: **nie czytaj i nie wracaj**, chyba że użytkownik o to poprosi.
+- Markdown tylko dla ludzi i GitHuba: `PLAN.md` (polityka wersji), `reguły.md`, `README.md` (opis wydań, EN),
+  `android/<wersja>/README.md` i `RELEASE_NOTES.md` (= opis Release, sprawdza `verify_release.sh`).
 - **Wersjonowanie: SemVer wg `PLAN.md` → „Wersjonowanie”** (następne wydanie = 1.0.0 „Inkwell”). Wersja raz na wydanie,
   buildy testowe i poprawki z testów bez nowego numeru; zmiany tylko w repo – bez wersji. Przed propozycją wydania
   sprawdź minimalny zakres i odstęp (tabela w `PLAN.md`).
@@ -55,13 +57,13 @@ Poprawki:
 
 Build – **tylko na prośbę użytkownika** (albo gdy zebrane poprawki są gotowe do sprawdzenia na telefonie):
 - [ ] `build.sh` + `tools/check_apk.sh`
-- [ ] sumy SHA-256 i opis zmian: `android/<wersja>/README.md`, `RELEASE_NOTES.md`, `README.md`, `POSTEPY.md`;
-      punkty do sprawdzenia: `ZGODNOSC.md`
+- [ ] sumy SHA-256 i opis zmian: `android/<wersja>/README.md`, `RELEASE_NOTES.md`, `README.md`, `POSTEPY.psv`;
+      punkty do sprawdzenia: `ZGODNOSC.psv`
 - [ ] `Code.IDE.apk` dla użytkownika (SendUserFile)
 
 Wydanie:
 - [ ] `main` tylko na prośbę – jeden commit squash: `git commit-tree HEAD^{tree} -p origin/main` → push FF
-- [ ] tag i Release robi właściciel → `tools/verify_release.sh <wersja>` → odhaczenie w `POSTEPY.md`
+- [ ] tag i Release robi właściciel → `tools/verify_release.sh <wersja>` → odhaczenie w `POSTEPY.psv`
 
 ## Oszczędna praca
 
@@ -73,6 +75,6 @@ Wydanie:
 - Do porównania z poprzednim wydaniem dekompiluj APK z Release, nie odtwarzaj historii z commitów.
 - Build nie jest bajtowo powtarzalny (znaczniki czasu ZIP) — porównuj zawartość wpisów, nie sumę APK.
 - Sesja w chmurze nie może tworzyć tagów ani Release (403) — robi to właściciel; push tylko na gałąź roboczą.
-- Każda zmiana widoczna dla użytkownika = punkt do sprawdzenia w `ZGODNOSC.md`; potwierdzenie z telefonu odhaczaj tam
-  i w `POSTEPY.md`.
+- Każda zmiana widoczna dla użytkownika = punkt do sprawdzenia w `ZGODNOSC.psv`; potwierdzenie z telefonu odhaczaj tam
+  i w `POSTEPY.psv`.
 - Długie wyjścia narzędzi filtruj (`| tail`, `grep`), raport skryptów `tools/*.sh` jest już skrócony.
