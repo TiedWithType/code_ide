@@ -223,12 +223,21 @@ class EditorAssist private constructor(private val activity: Activity, private v
         }
         popup = window
         val x = frame.left + (frame.width() - width) / 2
-        val y = maxOf(frame.top, frame.bottom - card.measuredHeight - dp(8))
+        val y = maxOf(frame.top, bottomLimit(frame) - card.measuredHeight - dp(8))
         try {
             window.showAtLocation(editor, Gravity.TOP or Gravity.START, x, y)
         } catch (e: RuntimeException) {
             popup = null
         }
+    }
+
+    /** Dolna granica paska: nad widocznym wierszem dodatkowych klawiszy. */
+    private fun bottomLimit(frame: Rect): Int {
+        val keys = activity.findViewById<View>(AppUi.id(activity, "keyboard", "id")) ?: return frame.bottom
+        if (!keys.isShown || keys.height == 0) return frame.bottom
+        val at = IntArray(2)
+        keys.getLocationOnScreen(at)
+        return minOf(frame.bottom, at[1])
     }
 
     private fun iconButton(icon: String, label: String, tint: Int, click: () -> Unit) = ImageButton(activity).apply {

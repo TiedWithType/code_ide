@@ -19,6 +19,6 @@
 1.0.0|x|p|przełącznik wiersza akcji brakował na ekranie ustawień (dodany tylko w gałęzi SDK<14) – teraz w obu gałęziach, jako przełącznik
 1.0.0|x|t|ZGODNOSC.psv 10–11 potwierdzone na telefonie (build fbef8ee4…63e2)
 1.0.0|x|p|jeden przewijany wiersz zamiast dwóch – z paskiem podpowiedzi Emmet zajmowały za dużo miejsca (ScrollKeyboardView)
-1.0.0|x|b|a5f49334…978a: check_apk OK (host 206, Emmet 73, składnia 237/367, verify_links 637/0)
-1.0.0|o|t|ZGODNOSC.psv 12 na telefonie
+1.0.0|x|b|6589ce4c…2061: check_apk OK (host 206, Emmet 73, składnia 237/367, verify_links 637/0)
+1.0.0|o|t|ZGODNOSC.psv 13 na telefonie
 1.0.0|o|w|squash na main → tag v1.0.0 i Release (właściciel) → verify_release.sh 1.0.0

@@ -27,4 +27,4 @@ First release with semantic versioning (`MAJOR.MINOR.PATCH`, tags `vX.Y.Z`); “
 ### Verification
 - Same signing certificate as 2026.12.15 (SHA-256 `1cb5322e4d92a990d1a2fa996e68f058da3fd04fc6d526556b1ad10e18fbef57`) — installs as an update.
 - Signature and `zipalign -P 16` verified; link check 637 classes / 0 problems; all dex re-processed by D8; 206 Kotlin host checks, 73 Emmet cases and syntax regression (237 modes, 367 assertions) pass.
-- `Code.IDE.apk` SHA-256: `a5f493340dfd79a7ede95dd41b832da661e770f0238d7ba7652ed2c41a87978a`
+- `Code.IDE.apk` SHA-256: `6589ce4c2e5b4fb14bdef67c45731276fa5c1a6ca737b61ed4e7b16d463e2061`

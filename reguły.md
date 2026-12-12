@@ -10,3 +10,4 @@
 8. Ważne decyzje, stan wersji i ograniczenia zapisuj w dokumentacji projektu. Mapa kodu znajduje się w `MAPA_KODU.psv`.
 9. Nie wrzucaj do repo pełnej dekompilacji ani plików roboczych, jeżeli wystarcza minimalna nakładka `android/overlay/` oraz odtwarzalne źródła pomocnicze.
 10. Zachowuj kompatybilność obecnego procesu budowania: źródła pomocnicze + `android/overlay/` + jawne kroki build-time (np. `apply_assist.py`) muszą odtwarzać opublikowane APK.
+11. Odpowiedzi: po polsku, krótko i na temat – wynik i to, co wymaga decyzji; bez wstępów, powtórzeń i opisu oczywistych kroków.
