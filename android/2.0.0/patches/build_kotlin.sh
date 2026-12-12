@@ -30,6 +30,7 @@ cat > "$W/rules.pro" <<'R'
 -keep class com.aor.droidedit.util.** { *; }
 -keep class com.aor.droidedit.fs.** { *; }
 -keep class com.aor.droidedit.document.** { *; }
+-keep class com.aor.droidedit.filedialog.** { *; }
 -keep class com.aor.droidedit.theme.EditTheme { *; }
 -keep class com.aor.droidedit.theme.EditTheme$ActionListener { *; }
 -keep class com.aor.droidedit.theme.EditTheme$ExtraActions { *; }

@@ -405,6 +405,23 @@ def m4a_support(R):
     print(f'  M4a bez support.v4: usunięte klasy smali {len(sup)} + PullToRefreshListView {len(ptr)}, przepięte pliki {n}, zasoby −{k}')
 
 
+M4B_ACTIVITY = ('<activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|'
+                'smallestScreenSize" android:exported="false" android:label="Code IDE" '
+                'android:name="com.code.ide.files.FileActivity" android:windowSoftInputMode="adjustResize"/>')
+
+
+def m4b_file_dialog(R):
+    """Dialog Otwórz/Zapisz jako → aktywność com.code.ide.files.FileActivity; DroidEditFileDialog, FileAdapter
+    i FileSelectedListener w Kotlinie (te same sygnatury dla smali: akcje Otwórz/Zapisz i LeftDrawerManager)."""
+    fs = [f for f in R.glob('smali*/com/aor/droidedit/filedialog/*.smali') if not f.name.startswith('LeftDrawerManager')]
+    assert len(fs) == 14, len(fs)
+    for f in fs: f.unlink()
+    p = R/'AndroidManifest.xml'; x = rd(p)
+    assert x.count('</application>') == 1 and 'FileActivity' not in x
+    wr(p, x.replace('</application>', M4B_ACTIVITY + '</application>'))
+    print(f'  M4b okno plików jako aktywność: usunięte klasy smali {len(fs)}')
+
+
 def main(root, patch):
     R, P = pathlib.Path(root), pathlib.Path(patch)
     repo = P.resolve().parents[2]
@@ -418,6 +435,7 @@ def main(root, patch):
     m3_syntax(R)
     m2b_document(R)
     m4a_support(R)
+    m4b_file_dialog(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     print('zastosowano')

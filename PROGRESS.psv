@@ -26,3 +26,5 @@
 2.0.0|x|t|DEVICE_TESTS.psv 23–26 potwierdzone na telefonie (build cbc1d713…fcc6)
 2.0.0|x|i|M4a: bez android.support.v4 (160 klas smali): własna szuflada ui/SideDrawer, ui/RefreshListView zamiast PullToRefreshListView (+ nagłówek, 7 zasobów), compat/FileShare zamiast FileProvider
 2.0.0|x|b|bd38f590…16ab: check_apk OK (host 327, serializacja i silnik = poprzedni build), APK 1144 KB (−64 KB)
+2.0.0|x|i|M4b: dialog Otwórz/Zapisz jako → aktywność files/FileActivity; DroidEditFileDialog (fasada, to samo API), FileAdapter, FileSelectedListener w Kotlinie (−14 klas smali)
+2.0.0|x|b|422b6cbc…99ac: check_apk OK (host 327, verify_links 517/0, serializacja i silnik = poprzedni build), APK 1144 KB

@@ -56,6 +56,8 @@ K/compat/PieceTableFactory.kt|bufor PieceTable dla ≥ 256 Ki znaków (rdzeń bu
 K/compat/DocumentStreamWriter.kt|zapis strumieniowy z końcami linii
 K/ui/SideDrawer.kt|szuflada (M4a, zamiast support DrawerLayout): dziecko z layout_gravity=start; krawędź 24 dp, przyciemnienie, Wstecz; closeDrawers()
 K/ui/RefreshListView.kt|lista plików szuflady z „pociągnij, aby odświeżyć” (zamiast PullToRefreshListView, bez wiersza nagłówka)
+K/files/FileActivity.kt|okno Otwórz/Zapisz jako (M4b, układ file_dialog); żądanie i odbiorca w pamięci procesu (register), wynik tylko do żywej aktywności
+K/filedialog/FileDialog.kt|com.aor.droidedit.filedialog: DroidEditFileDialog (fasada uruchamiająca FileActivity, DialogType), FileAdapter (też szuflada), FileSelectedListener
 K/compat/FileShare.kt|ContentProvider udostępniania (zamiast support FileProvider): content://com.code.ide.files/{shared,cache,documents}/ścieżka
 K/syntax/|silnik składni (M3a, dawne highlighting/*): TokenMarker, ParserRule(Set), Token, Segment, Modes (Mode, ModeProvider, katalog, XMLUtilities), XModeHandler
 K/syntax/Highlighter.kt|pętla kolorowania (dawne Document.syntaxHighlight): start od pierwszej potrzebnej linii, LineContextCache; test hosta różnicowy z przebiegiem od linii 0
