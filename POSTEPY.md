@@ -297,8 +297,8 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/R
 ## Weryfikacja
 
 - `tools/check_apk.sh`: podpis, certyfikat `1cb5322e…ef57`, `zipalign -P 16`, versionCode 20261215, 600 klas / 0 problemów,
-  D8, składnia 52/338, Emmet 58 + 15, testy hosta 109.
-- Artefakt: `Code-IDE-2026.12.15.apk` SHA-256 `fa0e6462bb55c04a4fab3fac4e486a10eeec3969f58fad8e1abcd5254fd14271` + `.idsig`.
+  D8, składnia 52/338, Emmet 58 + 15, testy hosta 113.
+- Artefakt: `Code-IDE-2026.12.15.apk` SHA-256 `f9126193f69f272e10a45661132f3ee6ef484d790387c3bc1faf10e8a7a0d164` + `.idsig`.
 
 ## Niewykonane
 
@@ -306,6 +306,6 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/R
 - [x] Punkt 5 – pliki 0,25–2 MB w jednej linii otwierają się bez kolorów, ale ruch kursora w długiej linii zawiesza
   edytor, a JSON 3,7 MB wysypuje aplikację. Próba: formatowanie JSON przy wczytaniu – na urządzeniu zawiesiło
   aplikację już przy 0,25 MB, **wycofane** na prośbę użytkownika (build `9e0ccb04…f57d` nieaktualny).
-- Decyzja użytkownika: pliki > 1 MB odrzucane (`LargeFileGuard.HARD_CAP` 32 MB → 1 MB; testy hosta 113). APK jeszcze niezbudowany.
+- Decyzja użytkownika: pliki > 1 MB odrzucane (`LargeFileGuard.HARD_CAP` 32 MB → 1 MB; testy hosta 113). Zbudowany: SHA-256 `f9126193…d164`.
 - [ ] Punkt 6 – odmowa pliku > 1 MB na urządzeniu.
 - [ ] Tag i Release `2026.12.15` – właściciel; treść w `android/2026-12-15/RELEASE_NOTES.md`.

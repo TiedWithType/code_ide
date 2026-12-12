@@ -17,5 +17,5 @@ Version code `20261215` · minSdk 31 / targetSdk 34 · sources: `android/2026-12
 
 ### Verification
 - Same signing certificate as 2026.12.14 (SHA-256 `1cb5322e4d92a990d1a2fa996e68f058da3fd04fc6d526556b1ad10e18fbef57`) — installs as an update.
-- Signature and `zipalign -P 16` verified; link check 600 classes / 0 problems; all dex re-processed by D8; 109 Kotlin host checks, 58 Emmet cases and syntax regression pass.
-- `Code.IDE.apk` SHA-256: `fa0e6462bb55c04a4fab3fac4e486a10eeec3969f58fad8e1abcd5254fd14271`
+- Signature and `zipalign -P 16` verified; link check 600 classes / 0 problems; all dex re-processed by D8; 113 Kotlin host checks, 58 Emmet cases and syntax regression pass.
+- `Code.IDE.apk` SHA-256: `f9126193f69f272e10a45661132f3ee6ef484d790387c3bc1faf10e8a7a0d164`
