@@ -12,4 +12,4 @@
 2.0.0|x|p|M1: dex kompresowany, tryby zminifikowane, bez resztek Play Services/koła kolorów, Base64 → B64, bez requestLegacyExternalStorage (APK −320 KB)
 2.0.0|x|p|W1: wybór koloru przez WebViewAssetLoader (AssetPages), bez file:///
 2.0.0|x|b|ec7aa2ef…29e3: check_apk OK (host 218, Emmet 73, składnia 237/367, silnik = 1.0.0, verify_links 636/0), APK 1268 KB
-2.0.0|o|t|DEVICE_TESTS.psv 14–18 na telefonie
+2.0.0|x|t|DEVICE_TESTS.psv 14–18 potwierdzone na telefonie (build ec7aa2ef…29e3); 18 = lista do M7
