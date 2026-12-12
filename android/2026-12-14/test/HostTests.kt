@@ -101,6 +101,25 @@ fun codeBlocks() {
     eq("render niedomknięte", x.text, "\${1:x")
     x = CodeBlocks.render("a\${1:p\nq}", "  ", "\t")
     eq("render wcięcie w polu", x.text, "ap\n  q")
+
+    // dwukropek w skrócie i zmienne dynamiczne
+    eq("prefix z dwukropkiem", CodeBlocks.prefix("x nazwa:su", 10), "nazwa:su")
+    eq("prefix sam dwukropek", CodeBlocks.prefix("x nazwa:", 8), "nazwa:")
+    val dk = setOf("nazwa:sub", "log:\${msg}", "g:\${a}x\${b}", "psvm")
+    fun sg(t: String) = CodeBlocks.suggest(t, t.length, dk)?.let { (st, l) -> "$st " + l.joinToString { it.key + "=" + (it.values?.joinToString("|") ?: "?") } }
+    eq("suggest po dwukropku", sg("  nazwa:"), "2 nazwa:sub=")
+    eq("suggest część po dwukropku", sg("nazwa:s"), "0 nazwa:sub=")
+    eq("suggest zmienna – pola", sg("log:"), "0 log:\${msg}=?")
+    eq("suggest zmienna – wartość", sg("f(log:start"), "2 log:\${msg}=start")
+    eq("suggest dwie zmienne", sg("g:3x4"), "0 g:\${a}x\${b}=3|4")
+    eq("suggest brak", sg("zzz"), null)
+    eq("match zmienna", CodeBlocks.match("  log:a-b", 9, 9, dk)?.let { it.start.toString() + it.key + it.values }, "2log:\${msg}[a-b]")
+    eq("find zwykły nadal", CodeBlocks.find("  psvm", 6, 6, dk), 2 to "psvm")
+    eq("bind wartości", CodeBlocks.bind("console.log(\"\${msg}\")\$0 \${HOME}", listOf("msg"), listOf("start")), "console.log(\"start\")\$0 \${HOME}")
+    eq("bind pola", CodeBlocks.bind("f(\${msg}, \${1:x})\$0", listOf("msg"), null), "f(\${1:msg}, \${2:x})\$0")
+    val blocks = mapOf("log:\${msg}" to SnippetData.Entry("console.log(\"\${msg}\");", "", SnippetData.KIND_TEXT))
+    val m = CodeBlocks.match("  log:ok", 8, 8, blocks.keys)!!
+    eq("render po bind", CodeBlocks.render(CodeBlocks.bind(blocks[m.key]!!.body, listOf("msg"), m.values), "", "\t").text, "console.log(\"ok\");")
 }
 
 fun pairRules() {

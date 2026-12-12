@@ -49,6 +49,21 @@ Poprawione kolorowanie składni (properties, smali, liczby, komentarze, powłoka
 - Znane ograniczenie: treść bloków YAML `|` / `>` nie jest śledzona (silnik nie zna wcięcia z poprzednich
   wierszy), więc `klucz: wartość` wewnątrz bloku wygląda jak klucz.
 
+## Emmet i bloki kodu
+
+- **Dwukropek w skrócie**: `CodeBlocks.prefix` traktuje `:` jako część skrótu, a podpowiedzi bloków szukają
+  najdłuższego fragmentu przed kursorem, od którego zaczyna się jakiś skrót (`CodeBlocks.suggest`). W Emmet (`adapter.js`)
+  surowy skrót (np. `nazwa:` → bezużyteczny `<nazwa:>`) trafia na listę **za** pasującymi własnymi snippetami,
+  chyba że sam jest snippetem. Wcześniej po wpisaniu `:` podpowiedź znikała albo pokazywała zły znacznik.
+- **Zmienne dynamiczne**: skrót `link:${kind}` (Emmet) lub `log:${msg}` (blok kodu) pasuje do wpisanego `link:preload`;
+  wartość (litery, cyfry, `_`, `-`, `:`) trafia w miejsca `${kind}` w treści. Kilka zmiennych, zmienna powtórzona =
+  ta sama wartość; niezadeklarowane `${nazwa}` (np. zmienne Emmet `${lang}`) zostają bez zmian. Podpowiedź dla `link`
+  / `link:` wstawia zmienne jako pierwsze pola (`${1:kind}`, własne pola przesunięte).
+  Emmet: `resolveSnippets` dopisuje konkretne klucze dla dopasowań w skrócie; Kotlin: `CodeBlocks.pattern/match/bind`.
+- Edytor snippetu: podgląd bloku pokazuje zmienne jako pola; ostrzeżenie o polu poza `{}`/`[]` pomija zmienne.
+- Pakiet `patches/assets/emmet/emmet.js` budowany z `android/emmet/adapter.js` (`node build.cjs`), kopiowany do APK;
+  pomoc: sekcja *Dynamic variables* w `languages.html`.
+
 ## Kod
 
 - `patches/kotlin/com/code/ide/compat/AppUi.kt`: `show` stylizuje okno po wyświetleniu (`style`);
@@ -73,16 +88,16 @@ Klucz i certyfikat podaje się ścieżką – nie są częścią repozytorium.
 
 - `apksigner verify`: podpis v3, certyfikat SHA-256 `1cb5322e4d92a990d1a2fa996e68f058da3fd04fc6d526556b1ad10e18fbef57`
   (ten sam co 2026.12.13 – instalacja jako aktualizacja); `zipalign -c -P 16 4` OK.
-- Po ponownej dekompilacji: versionCode `20261214`; `verify_links.py`: 591 klas, 0 problemów; D8 przetwarza
+- Po ponownej dekompilacji: versionCode `20261214`; `verify_links.py`: 598 klas, 0 problemów; D8 przetwarza
   wszystkie 3 pliki dex; brak U+200B w napisach; nowe wywołania w smali wskazują istniejące metody Kotlin.
-- Testy hosta (`test/run_host_tests.sh`): 77 sprawdzeń OK.
+- Testy hosta (`test/run_host_tests.sh`): 90 sprawdzeń OK; Emmet `test.cjs` 54 przypadki i `suggestions.test.cjs` 15 na pakiecie z APK.
 - Składnia: `EngineRegression` (jEdit 5.5) 236 trybów, 52 przypadki / 338 asercji, 0 błędów; `RegexCheck` 1882 wzorce,
   0 błędów; `validate.py` bez błędów; tryby w APK identyczne z `syntax/modes`.
-- APK SHA-256: `d67d063ba1d2432c4f4145bbdfba9337272c25c38b36e8af691b385887563a63`, `.idsig`: `1ccb9e511394c21bbdffc656e7fbfa0a81d12818c385952ef1e601f11c597a02`.
+- APK SHA-256: `f910c3173480a235f1cc4c966f9038d191a5422d4b159d80aaad16c0104c94e0`, `.idsig`: `99cde750aeb355b66656cb5593c5484541241729ce993081184534eccc69519e`.
 
 ## Niewykonane
 
 - **Test na urządzeniu** – użytkownik potwierdził wygląd okien na telefonie; punkty szczegółowe z `ZGODNOSC.md`
   (sekcja 2026-12-14) nie były zgłaszane osobno.
-- **Kolorowanie składni na urządzeniu** – niesprawdzone (`ZGODNOSC.md`, 2026-12-14, punkty 7–10).
+- **Kolorowanie składni na urządzeniu** – niesprawdzone (`ZGODNOSC.md`, 2026-12-14, punkty 7–12).
 - Tag i Release `2026.12.14` – sesja nie ma do tego uprawnień; treść w `RELEASE_NOTES.md`, plik `Code.IDE.apk`.

@@ -33,9 +33,13 @@ Build sources: [android/2026-12-14](android/2026-12-14/README.md)
 - Whole number literals (`1e-3`, `0xFFUL`, `1_000`) in Java, C/C++, Objective-C, C#, Dart, Scala, Groovy, Ruby, Lua, Perl.
 - Shell variables and `$(…)`, XML entities, comments in several modes (MySQL, PHP before `?>`, CIL, Maple, roff and more).
 
+### Emmet snippets and code blocks
+- Shortcuts with a colon (`name:sub`) stay in the suggestion bar after typing `:`; the matching snippet is listed before the raw abbreviation.
+- Dynamic variables in shortcuts: an Emmet snippet `link:${kind}` = `link[as=${kind}]` turns `link:preload` into `<link … as="preload">`; a code block `log:${msg}` = `console.log("${msg}");` turns `log:start` into `console.log("start");`. Several variables per shortcut are allowed; the suggestion bar offers `link:${kind}` and inserts the variables as editable fields.
+
 ### Verification and limits
-- Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 591 classes / 0 problems, all dex re-processed by D8, 77 Kotlin host checks pass, syntax regression 52 cases / 338 assertions pass. APK SHA-256: `d67d063ba1d2432c4f4145bbdfba9337272c25c38b36e8af691b385887563a63`.
-- Dialog appearance confirmed by the user on a phone; syntax highlighting not yet checked on a device.
+- Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 598 classes / 0 problems, all dex re-processed by D8, 90 Kotlin host checks and 54 Emmet cases pass, syntax regression 52 cases / 338 assertions pass. APK SHA-256: `f910c3173480a235f1cc4c966f9038d191a5422d4b159d80aaad16c0104c94e0`.
+- Dialog appearance confirmed by the user on a phone; syntax highlighting and Emmet changes not yet checked on a device.
 
 ## Previous update — Expressive You 2026.12.13
 

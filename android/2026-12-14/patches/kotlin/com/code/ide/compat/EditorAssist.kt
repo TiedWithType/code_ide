@@ -73,21 +73,23 @@ class EditorAssist private constructor(private val activity: Activity, private v
         val text = editor.text
         if (BaseInputConnection.getComposingSpanStart(text) >= 0) return
         val prefix = CodeBlocks.prefix(text, cursor)
-        val wordStart = cursor - prefix.length
-        if (prefix.isEmpty()) return
+        val syntax = syntax(editor)
+        val blocks = EmmetSnippets.blocks(activity, syntax)
+        val found = CodeBlocks.suggest(text, cursor, blocks.keys)
+        if (prefix.isEmpty() && found == null) return
+        val wordStart = found?.first ?: (cursor - prefix.length)
         if (wordStart == dismissedAt) return
         dismissedAt = -1
-        val syntax = syntax(editor)
         val indent = indent(editor)
         val gen = generation
         val list = ArrayList<Suggestion>()
-        EmmetSnippets.blocks(activity, syntax).entries
-            .filter { it.key.startsWith(prefix) }
-            .sortedWith(compareBy({ it.key.length }, { it.key }))
-            .take(MAX_ROWS)
-            .forEach { (key, entry) ->
-                list.add(Suggestion(key, firstLine(entry.body), true) { applyBlock(gen, wordStart, cursor, entry, indent) })
-            }
+        found?.second?.take(MAX_ROWS)?.forEach { c ->
+            val entry = blocks[c.key] ?: return@forEach
+            val p = CodeBlocks.pattern(c.key)
+            val body = if (p == null) entry.body else CodeBlocks.bind(entry.body, p.names, c.values)
+            val name = if (p != null && c.values != null) text.subSequence(wordStart, cursor).toString() else c.key
+            list.add(Suggestion(name, firstLine(body), true) { applyBlock(gen, wordStart, cursor, body, indent) })
+        }
         if (!EmmetBridge.supported(syntax) || list.size >= MAX_ROWS) {
             show(list, wordStart)
             return
@@ -119,10 +121,10 @@ class EditorAssist private constructor(private val activity: Activity, private v
     private fun stillValid(gen: Int, cursor: Int) =
         !closed && gen == generation && editor.selectionStart == cursor && editor.selectionEnd == cursor
 
-    private fun applyBlock(gen: Int, start: Int, cursor: Int, entry: SnippetData.Entry, indent: String) {
+    private fun applyBlock(gen: Int, start: Int, cursor: Int, body: String, indent: String) {
         hide()
         if (!stillValid(gen, cursor)) return
-        val r = CodeBlocks.render(entry.body, LineText.indentPrefix(editor.text, start), indent)
+        val r = CodeBlocks.render(body, LineText.indentPrefix(editor.text, start), indent)
         busy = true
         try {
             EmmetBridge.cancel(activity)

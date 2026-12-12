@@ -7,7 +7,9 @@
  - wyjście bez zapisu i nadpisanie pliku: tytuł z ikoną, przycisk „Wyjdź” / „Zastąp” w kolorze błędu;
  - poprawione teksty okien EN/PL, usunięte niewidoczne znaki U+200B z napisów PL;
  - kolorowanie składni: tryby z katalogu syntax/modes repozytorium (properties, smali, liczby,
-   komentarze, zmienne powłoki, encje XML) kopiowane do assets/syntax/modes.
+   komentarze, zmienne powłoki, encje XML) kopiowane do assets/syntax/modes;
+ - Emmet: dwukropek w skrócie nie gubi podpowiedzi, zmienne dynamiczne w skrótach (`link:${kind}`)
+   – nowy pakiet assets/emmet/emmet.js (android/emmet/adapter.js, npm run build) i sekcja pomocy.
 Użycie: apply_20261214.py <projekt apktool> <katalog łatki>"""
 import sys, re, pathlib
 
@@ -77,6 +79,20 @@ TITLE = '''<?xml version="1.0" encoding="utf-8"?>
 </LinearLayout>
 '''
 
+VARS_HELP = ('<h3 id="variables">Dynamic variables</h3>'
+    '<p>A shortcut of an Emmet snippet or a code block can contain variables written as <code>${name}</code>. '
+    'The part typed in their place is inserted wherever the same variable appears in the snippet:</p><ul>'
+    '<li>Emmet snippet <code>link:${kind}</code> = <code>link[as=${kind}]</code>: typing <code>link:preload</code> '
+    'gives <code>&lt;link rel="stylesheet" href="" as="preload"&gt;</code>.</li>'
+    '<li>Code block <code>log:${msg}</code> = <code>console.log("${msg}");</code>: <code>log:start</code> '
+    'gives <code>console.log("start");</code>.</li>'
+    '<li>A value may contain letters, digits, <code>_</code>, <code>-</code> and <code>:</code>. '
+    'A shortcut may use several variables (<code>grid:${cols}x${rows}</code>); a repeated variable takes the same value.</li>'
+    '<li>The suggestion bar offers <code>link:${kind}</code> as soon as you type <code>link</code> or <code>link:</code>; '
+    'choosing it inserts the variables as the first editable fields.</li>'
+    '<li><code>${name}</code> that does not appear in the shortcut is left unchanged (Emmet variables such as '
+    '<code>${lang}</code> keep working); numbered fields <code>${1:…}</code> work as before.</li></ul>')
+
 def main(root, patch):
     R = pathlib.Path(root)
     S = R/'smali/com/aor/droidedit'
@@ -132,6 +148,12 @@ def main(root, patch):
         b = (src/name).read_bytes()
         if (dst/name).read_bytes() != b: (dst/name).write_bytes(b); n += 1
     print('  składnia – zmienione tryby:', n)
+
+    # 8) Emmet: pakiet z android/emmet (zmienne dynamiczne, kolejność podpowiedzi po „:”) + pomoc
+    (R/'assets/emmet/emmet.js').write_bytes((pathlib.Path(patch)/'assets/emmet/emmet.js').read_bytes())
+    p = R/'assets/help/pages/languages.html'; s = rd(p)
+    s = sub1(s, '<h3 id="assist">', VARS_HELP + '<h3 id="assist">', 'help variables')
+    wr(p, s)
     print('zastosowano')
 
 if __name__ == '__main__':

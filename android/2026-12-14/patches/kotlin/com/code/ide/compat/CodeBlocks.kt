@@ -11,6 +11,10 @@ import java.util.Locale
  *  - inne `$…` (np. `$var`, `${HOME}`) i odwrotne ukośniki zostają bez zmian;
  *  - tabulatory na początku linii zamieniane na wcięcie edytora; kolejne linie dostają wcięcie linii bazowej.
  * Powtórzony numer pola nie jest lustrem – kursor odwiedza tylko pierwsze wystąpienie.
+ *
+ * Zmienne dynamiczne w skrócie: `log:${msg}` z treścią `console.log("${msg}")` – wpisane `log:start` daje
+ * `console.log("start")`; podpowiedź dla `log:` wstawia zmienne jako pierwsze pola (`${1:msg}`).
+ * Wartość zmiennej: litery, cyfry, `_`, `-`, `:`. Niezadeklarowane `${nazwa}` w treści zostają bez zmian.
  */
 object CodeBlocks {
     /** Wynik: zamiana [start, end) na [text]; pola względem start; [select] – zaznaczenie po wstawieniu. */
@@ -19,6 +23,57 @@ object CodeBlocks {
     class Rendered(val text: String, val fields: List<IntArray>, val select: IntArray)
 
     private const val MAX_TOKEN = 64
+    private val VAR = Regex("""\$\{([A-Za-z_][\w-]*)\}""")
+
+    /** Skrót ze zmiennymi: [head] – stały początek, [names] – zmienne w kolejności wystąpienia. */
+    class Pattern(val key: String, val names: List<String>, val head: String, val regex: Regex)
+
+    /** Dopasowany skrót: początek w tekście, klucz bloku, wartości zmiennych (puste dla zwykłego skrótu). */
+    class Match(val start: Int, val key: String, val values: List<String> = emptyList())
+
+    /** Podpowiedź bloku: [key] do wyświetlenia, [values] – wartości zmiennych albo null (wstaw pola). */
+    class Candidate(val key: String, val values: List<String>?)
+
+    private val patterns = java.util.WeakHashMap<String, Pattern?>()
+
+    @JvmStatic
+    fun pattern(key: String): Pattern? = synchronized(patterns) {
+        if (patterns.containsKey(key)) return patterns[key]
+        val names = ArrayList<String>()
+        val src = StringBuilder("^")
+        var last = 0
+        for (m in VAR.findAll(key)) {
+            src.append(Regex.escape(key.substring(last, m.range.first)).takeIf { m.range.first > last } ?: "")
+            val at = names.indexOf(m.groupValues[1])
+            if (at >= 0) src.append("\\").append(at + 1)
+            else { names.add(m.groupValues[1]); src.append("([\\w:-]+?)") }
+            last = m.range.last + 1
+        }
+        val p = if (names.isEmpty()) null else {
+            if (last < key.length) src.append(Regex.escape(key.substring(last)))
+            Pattern(key, names, key.substring(0, key.indexOf("\${")), Regex(src.append('$').toString()))
+        }
+        patterns[key] = p
+        p
+    }
+
+    /** Wstawia wartości zmiennych do treści; values == null – zmienne jako pierwsze pola, własne pola przesunięte. */
+    @JvmStatic
+    fun bind(body: String, names: List<String>, values: List<String>?): String {
+        if (names.isEmpty()) return body
+        val src = if (values != null) body else Regex("""(?<!\\)\$(\{?)(\d+)""").replace(body) {
+            val n = it.groupValues[2].toInt()
+            if (n == 0) it.value else "\$" + it.groupValues[1] + (n + names.size)
+        }
+        return VAR.replace(src) {
+            val i = names.indexOf(it.groupValues[1])
+            when {
+                i < 0 -> it.value
+                values != null -> values[i] // wynik lambdy jest wstawiany dosłownie
+                else -> "\${" + (i + 1) + ":" + names[i] + "}"
+            }
+        }
+    }
 
     /** Języki, w których szukane są bloki dla składni dokumentu (od najbardziej szczegółowego). */
     @JvmStatic
@@ -37,22 +92,57 @@ object CodeBlocks {
 
     /** Skrót przed kursorem (albo zaznaczony) pasujący do bloku; zwraca (początek, skrót). */
     @JvmStatic
-    fun find(text: CharSequence, selStart: Int, selEnd: Int, keys: Set<String>): Pair<Int, String>? {
+    fun find(text: CharSequence, selStart: Int, selEnd: Int, keys: Set<String>): Pair<Int, String>? =
+        match(text, selStart, selEnd, keys)?.let { it.start to it.key }
+
+    /** Jak [find], ale rozpoznaje też skróty ze zmiennymi (`log:${msg}` ← `log:start`). */
+    @JvmStatic
+    fun match(text: CharSequence, selStart: Int, selEnd: Int, keys: Set<String>): Match? {
         if (keys.isEmpty()) return null
+        val dynamic = keys.mapNotNull { pattern(it) }
         val lo = minOf(selStart, selEnd)
         val hi = maxOf(selStart, selEnd)
         if (lo < 0 || hi > text.length) return null
         if (lo != hi) {
             val sel = text.subSequence(lo, hi).toString()
-            return if (sel in keys) lo to sel else null
+            if (sel in keys) return Match(lo, sel)
+            return dynamic.firstNotNullOfOrNull { p -> p.regex.matchEntire(sel)?.let { Match(lo, p.key, it.groupValues.drop(1)) } }
         }
         var start = hi
         while (start > 0 && hi - start < MAX_TOKEN && !Character.isWhitespace(text[start - 1])) start--
         val token = text.subSequence(start, hi).toString()
         for (i in token.indices) { // najdłuższy pasujący sufiks na granicy słowa
             val key = token.substring(i)
-            if (key !in keys) continue
-            if (i == 0 || !wordChar(token[i - 1]) || !wordChar(key[0])) return start + i to key
+            if (i > 0 && wordChar(token[i - 1]) && wordChar(key[0])) continue
+            if (key in keys) return Match(start + i, key)
+            for (p in dynamic) p.regex.matchEntire(key)?.let { return Match(start + i, p.key, it.groupValues.drop(1)) }
+        }
+        return null
+    }
+
+    /**
+     * Podpowiedzi bloków dla tekstu przed kursorem: najdłuższy fragment (od granicy słowa), który jest początkiem
+     * jakiegoś skrótu. Zwraca (początek fragmentu, kandydaci) albo null.
+     */
+    @JvmStatic
+    fun suggest(text: CharSequence, cursor: Int, keys: Set<String>): Pair<Int, List<Candidate>>? {
+        if (keys.isEmpty() || cursor <= 0 || cursor > text.length) return null
+        var start = cursor
+        while (start > 0 && cursor - start < MAX_TOKEN && !Character.isWhitespace(text[start - 1])) start--
+        val token = text.subSequence(start, cursor).toString()
+        val plain = keys.filter { pattern(it) == null }
+        val dynamic = keys.mapNotNull { pattern(it) }
+        for (i in token.indices) {
+            val s = token.substring(i)
+            if (i > 0 && wordChar(token[i - 1]) && wordChar(s[0])) continue
+            val out = ArrayList<Candidate>()
+            plain.filter { it.startsWith(s) }.sortedWith(compareBy({ it.length }, { it })).forEach { out.add(Candidate(it, emptyList())) }
+            for (p in dynamic.sortedBy { it.key }) {
+                val m = p.regex.matchEntire(s)
+                if (m != null) out.add(0, Candidate(p.key, m.groupValues.drop(1)))
+                else if (p.head.startsWith(s) || s.startsWith(p.head)) out.add(Candidate(p.key, null))
+            }
+            if (out.isNotEmpty()) return start + i to out
         }
         return null
     }
@@ -60,11 +150,12 @@ object CodeBlocks {
     /** Słowo przed kursorem (do podpowiedzi): litery, cyfry, _ i znaki interpunkcji bez spacji. */
     @JvmStatic
     fun prefix(text: CharSequence, cursor: Int): String {
+        // „:” należy do skrótu (np. `link:css`, `nazwa:sub`) – inaczej po dwukropku podpowiedź gubi skrót
         var start = cursor
         while (start > 0 && cursor - start < MAX_TOKEN && !Character.isWhitespace(text[start - 1])) start--
         val token = text.subSequence(start, cursor).toString()
         var i = token.length
-        while (i > 0 && (wordChar(token[i - 1]) || token[i - 1] in "-.!@#")) i--
+        while (i > 0 && (wordChar(token[i - 1]) || token[i - 1] in "-.!@#:")) i--
         return token.substring(i)
     }
 
@@ -125,9 +216,11 @@ object CodeBlocks {
     /** Pełne rozwinięcie w tekście: wyszukanie skrótu i wyrenderowanie treści. */
     @JvmStatic
     fun expand(text: CharSequence, selStart: Int, selEnd: Int, blocks: Map<String, SnippetData.Entry>, indentUnit: String): Expansion? {
-        val (start, key) = find(text, selStart, selEnd, blocks.keys) ?: return null
-        val entry = blocks[key] ?: return null
-        val r = render(entry.body, LineText.indentPrefix(text, start), indentUnit)
+        val m = match(text, selStart, selEnd, blocks.keys) ?: return null
+        val start = m.start
+        val entry = blocks[m.key] ?: return null
+        val body = pattern(m.key)?.let { bind(entry.body, it.names, m.values) } ?: entry.body
+        val r = render(body, LineText.indentPrefix(text, start), indentUnit)
         val end = maxOf(selStart, selEnd)
         return Expansion(start, end, r.text, r.fields, r.select)
     }

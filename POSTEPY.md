@@ -268,15 +268,17 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.13. Szczegóły: `android/2026-12-14/R
 - Kolorowanie składni (źródło: `syntax/modes`, kopiowane do APK): przepisane `props.xml` i `smali.xml`, całe literały
   liczbowe w 12 trybach, zmienne powłoki i `$(…)`, encje XML, poprawione komentarze (CIL, Maple, MySQL, roff, YAB,
   JAMon, FHTML, PHP przed `?>`), `%s` w napisach Pythona, katalog posortowany. Regresja: 52 przypadki / 338 asercji.
+- Emmet i bloki kodu: skróty z `:` nie gubią podpowiedzi; zmienne dynamiczne w skrótach (`link:${kind}` → `link[as=${kind}]`,
+  `log:${msg}`), podpowiedź wstawia zmienne jako pola. Testy: hosta 90, Emmet 54.
 
 ## Weryfikacja
 
-- Podpis v3, certyfikat `1cb5322e…ef57`, `zipalign -P 16`, versionCode 20261214, `verify_links.py` 591 klas / 0 problemów,
-  D8 na 3 plikach dex, testy hosta 77 OK.
-- Artefakt: `Code-IDE-2026.12.14.apk` SHA-256 `d67d063ba1d2432c4f4145bbdfba9337272c25c38b36e8af691b385887563a63` + `.idsig`.
+- Podpis v3, certyfikat `1cb5322e…ef57`, `zipalign -P 16`, versionCode 20261214, `verify_links.py` 598 klas / 0 problemów,
+  D8 na 3 plikach dex, testy hosta 90 OK, Emmet 54 + 15.
+- Artefakt: `Code-IDE-2026.12.14.apk` SHA-256 `f910c3173480a235f1cc4c966f9038d191a5422d4b159d80aaad16c0104c94e0` + `.idsig`.
 
 ## Niewykonane
 
 - [x] Test na urządzeniu (`ZGODNOSC.md`, 2026-12-14) – użytkownik potwierdził wygląd okien; punkty szczegółowe nie były zgłaszane osobno.
-- [ ] Kolorowanie składni na urządzeniu (`ZGODNOSC.md`, 2026-12-14, punkty 7–10).
+- [ ] Kolorowanie składni na urządzeniu i Emmet na urządzeniu (`ZGODNOSC.md`, 2026-12-14, punkty 7–12).
 - [ ] Tag i Release `2026.12.14` – do wykonania przez właściciela (sesja nie ma uprawnień); treść w `android/2026-12-14/RELEASE_NOTES.md`.

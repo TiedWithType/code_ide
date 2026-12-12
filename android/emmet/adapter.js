@@ -10,6 +10,57 @@ function syntaxName(value) {
     if (['html', 'php', 'shtml', 'rhtml', 'jsp', 'gsp', 'asp', 'vue', 'text', 'txt', ''].includes(name)) return 'html';
     throw new Error('syntax');
 }
+// Dynamic variables in custom snippet names: "link:${kind}" -> "link[as=${kind}]".
+// Typing "link:preload" substitutes kind=preload; a suggestion for "link:" inserts a field instead.
+const VAR_RE = /\$\{([A-Za-z_][\w-]*)\}/g;
+const VALUE_RE = '[\\w:-]+?';
+function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+export function pattern(key) {
+    if (!/\$\{[A-Za-z_][\w-]*\}/.test(key)) return null;
+    const names = [];
+    let source = '', last = 0, m;
+    VAR_RE.lastIndex = 0;
+    while ((m = VAR_RE.exec(key))) {
+        source += escapeRe(key.slice(last, m.index));
+        const at = names.indexOf(m[1]);
+        if (at >= 0) source += '\\' + (at + 1);
+        else { names.push(m[1]); source += '(' + VALUE_RE + ')'; }
+        last = VAR_RE.lastIndex;
+    }
+    source += escapeRe(key.slice(last));
+    const head = key.slice(0, key.indexOf('${'));
+    return {key, names, head, re: new RegExp('^' + source + '$')};
+}
+// Replace declared variables in a snippet value (other ${...} stay for Emmet).
+function bind(value, names, values) {
+    return value.replace(VAR_RE, (all, name) => { const i = names.indexOf(name); return i < 0 ? all : values[i]; });
+}
+// Same, but every variable becomes an editable field placed before the snippet's own fields.
+function bindFields(value, names) {
+    const n = names.length;
+    const shifted = value.replace(/\$\{(\d+)/g, (all, d) => d === '0' ? all : '${' + (Number(d) + n));
+    return bind(shifted, names, names.map((name, i) => '${' + (i + 1) + ':' + name + '}'));
+}
+// Concrete snippet map for one abbreviation: plain names plus pattern names matched in the abbreviation.
+function resolveSnippets(custom, abbr) {
+    const out = Object.create(null), patterns = [];
+    for (const key of Object.keys(custom)) {
+        if (!(key.length > 0 && key.length <= 64 && typeof custom[key] === 'string' && custom[key].length <= MAX_ABBR)) continue;
+        const p = pattern(key);
+        if (p) patterns.push(p); else out[key] = custom[key];
+    }
+    if (patterns.length) {
+        const words = abbr.match(/[^\s>+^()*\[\]{}.#\/"'=]+/g) || [];
+        for (const word of words) {
+            if (word in out) continue;
+            for (const p of patterns) {
+                const m = p.re.exec(word);
+                if (m) { out[word] = bind(custom[p.key], p.names, m.slice(1)); break; }
+            }
+        }
+    }
+    return out;
+}
 const voidTags = new Set('area base br col embed hr img input link meta param source track wbr'.split(' '));
 // Small context scanner, not an HTML validator. Do not expand inside comments,
 // ordinary attributes or script bodies. A style block/attribute switches to CSS.
@@ -92,12 +143,7 @@ export function expand(req) {
         const config = {type, syntax, maxRepeat: 1000, options, variables: {lang: req.lang || 'pl'}};
         if (req.snippets && typeof req.snippets === 'object') {
             const custom = req.snippets[syntax] || (type === 'stylesheet' ? req.snippets.css : req.snippets.html);
-            if (custom && typeof custom === 'object') {
-                config.snippets = Object.create(null);
-                for (const key of Object.keys(custom)) {
-                    if (key.length > 0 && key.length <= 64 && typeof custom[key] === 'string' && custom[key].length <= MAX_ABBR) config.snippets[key] = custom[key];
-                }
-            }
+            if (custom && typeof custom === 'object') config.snippets = resolveSnippets(custom, abbr);
         }
         if (type === 'markup' && context.parent) config.context = {name: context.parent};
         if (type === 'stylesheet') {
@@ -137,14 +183,38 @@ export function suggest(req) {
         const prefix=found.abbreviation;
         const start=lineStart+found.start;
         const custom=req.snippets || {};
-        const names=Object.keys(custom[syntax] || custom[css?'css':'html'] || {});
+        const map=custom[syntax] || custom[css?'css':'html'] || {};
+        const names=[], fieldNames=new Map();
+        let known=false;
+        for(const key of Object.keys(map)){
+            const p=pattern(key);
+            if(!p){ if(key===prefix) known=true; else if(key.startsWith(prefix)) names.push(key); continue; }
+            if(p.re.test(prefix)){ known=true; continue; }
+            if(p.head.startsWith(prefix) || prefix.startsWith(p.head)){
+                // inserted text: name with the variable names, expanded with fields in place of variables
+                const shown=key.replace(VAR_RE,(a,n)=>n);
+                if(!(shown in map)){ names.push(key); fieldNames.set(key,shown); }
+            }
+        }
+        names.sort();
         const common=css?['m','mt','mb','p','pt','pb','d:f','d:g','pos:a','pos:r','w','h','bgc','c','fz','fw','gap','ai:c','jc:c']:['div','span','section','article','header','footer','main','nav','button','a','a:link','img','input','input:text','form','label','ul','ol','li','p','h1','h2','link:css','script:src','!'];
-        const candidates=[prefix,...names.filter(n=>n.startsWith(prefix)&&n!==prefix).sort(),...common.filter(n=>n.startsWith(prefix)&&n!==prefix)];
+        // The raw prefix goes first only if it is a snippet itself or nothing custom continues it
+        // (otherwise "name:" would be shown as a useless <name:> tag ahead of the snippet "name:sub").
+        const rest=common.filter(n=>n.startsWith(prefix)&&n!==prefix);
+        const candidates=known||!names.length?[prefix,...names,...rest]:[...names,prefix,...rest];
         const result=[], seen=new Set();
         for(const name of candidates){
             if(seen.has(name))continue;seen.add(name);
-            const text=req.text.slice(0,start)+name+req.text.slice(req.start);
-            const value=expand({...req,text,start,end:start+name.length});
+            const insert=fieldNames.get(name)||name;
+            const text=req.text.slice(0,start)+insert+req.text.slice(req.start);
+            let snippets=req.snippets;
+            if(fieldNames.has(name)){
+                const p=pattern(name);
+                const own=Object.assign(Object.create(null),map);
+                own[insert]=bindFields(map[name],p.names);
+                snippets={...custom,[custom[syntax]?syntax:(css?'css':'html')]:own};
+            }
+            const value=expand({...req,text,snippets,start,end:start+insert.length});
             if(value.ok && value.text.length<=8192){value.start=start;value.end=req.start;result.push({name,value});}
             if(result.length===4)break;
         }
