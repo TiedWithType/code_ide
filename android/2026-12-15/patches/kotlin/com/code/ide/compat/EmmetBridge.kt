@@ -98,7 +98,11 @@ object EmmetBridge {
         val pad = (20 * activity.resources.displayMetrics.density).toInt()
         val box = android.widget.FrameLayout(activity).apply { setPadding(pad, pad / 2, pad, 0); addView(input) }
         var dialog: android.app.AlertDialog? = null
+        var done = false
         fun go() {
+            // Enter z klawiatury fizycznej woła onEditorAction dwa razy (KEY_DOWN i KEY_UP) – owijamy tylko raz.
+            if (done) return
+            done = true
             val abbr = input.text.toString().trim()
             dialog?.dismiss()
             if (abbr.isEmpty() || activity.isFinishing) return
@@ -110,7 +114,10 @@ object EmmetBridge {
             active[activity] = request
             request.start()
         }
-        input.setOnEditorActionListener { _, _, _ -> go(); true }
+        input.setOnEditorActionListener { _, _, event ->
+            if (event == null || event.action == android.view.KeyEvent.ACTION_UP) go()
+            true
+        }
         val builder = android.app.AlertDialog.Builder(activity)
             .setTitle(AppUi.text(activity, "emmet_wrap_title"))
             .setView(box)
