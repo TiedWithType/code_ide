@@ -33,3 +33,5 @@
 2.0.0|x|t|DEVICE_TESTS.psv 27–28 potwierdzone na telefonie (build 9be20b2a…a5b1)
 2.0.0|x|i|M4c: Ustawienia w Kotlinie (preferences/Preferences: własny ekran z podstronami, te same klucze), bez PreferenceActivity, ShortcutPreference i CustomSwitchPreference (−7 klas smali)
 2.0.0|x|b|80ea7737…0e58: check_apk OK (verify_links 521/0, serializacja i silnik = poprzedni build), APK 1152 KB
+2.0.0|x|i|M4d: Motywy w jednym ekranie (ThemePreferences bez PreferenceActivity; edytor motywu w ekranie zamiast okna, kolor w panelu pod tokenem: HSV + hex); podpowiedzi Emmet jako stałe okno odświeżane w miejscu (ruch kursora nie chowa paska, Backspace przywraca listę)
+2.0.0|x|b|f9234bb7…9e74: check_apk OK (verify_links 520/0, serializacja i silnik = poprzedni build), APK 1156 KB

@@ -41,6 +41,10 @@ import java.util.WeakHashMap
  * z opisami dla czytników ekranu zamiast nagłówka-napisu, ikony rodzaju podpowiedzi i podgląd
  * rozwinięcia; bezpośrednie wywołania DroidEditActivity zamiast refleksji przy każdym klawiszu;
  * silnik Emmet współdzielony z EmmetBridge.
+ *
+ * 2.0.0 (M4d): pasek jest stałym oknem – nie znika przy każdym klawiszu ani przy ruchu kursora, tylko
+ * odświeża zawartość w miejscu; wraca też po cofnięciu tekstu (Backspace). Znika po wyborze podpowiedzi,
+ * rozwinięciu skrótem klawiszy, „Zamknij”/„Ukryj”, zaznaczeniu tekstu albo gdy dla słowa nic nie pasuje.
  */
 class EditorAssist private constructor(private val activity: Activity, private val editor: EditText) : TextWatcher {
     private val handler = Handler(Looper.getMainLooper())
@@ -51,6 +55,8 @@ class EditorAssist private constructor(private val activity: Activity, private v
     /** Początek słowa, dla którego użytkownik zamknął pasek – nie pokazujemy go ponownie dla tego słowa. */
     private var dismissedAt = -1
     private val pending = Runnable { request() }
+    /** Pozycja kursora, dla której pokazano obecną listę (ruch kursora w tym miejscu jej nie odświeża). */
+    private var anchor = -1
 
     private class Suggestion(val name: String, val preview: String, val block: Boolean, val apply: () -> Unit)
 
@@ -60,25 +66,39 @@ class EditorAssist private constructor(private val activity: Activity, private v
     override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
         generation++
         handler.removeCallbacks(pending)
-        hide()
-        if (busy || closed || count <= 0 || count >= 130 || automatic(editor) ||
-            !EmmetSnippets.enabled(activity, "suggestions") || hidden[activity] == true) return
+        if (busy || closed || count >= 130 || before >= 130 || automatic(editor) ||
+            !EmmetSnippets.enabled(activity, "suggestions") || hidden[activity] == true) {
+            hide()
+            return
+        }
+        handler.postDelayed(pending, DELAY)   // także po usunięciu znaków: powrót do skrótu przywraca listę
+    }
+
+    /** Ruch kursora: zaznaczenie chowa pasek, przejście w inne miejsce odświeża listę (bez znikania okna). */
+    private fun cursorMoved() {
+        val start = editor.selectionStart
+        if (start != editor.selectionEnd) { generation++; handler.removeCallbacks(pending); hide(); return }
+        if (start == anchor || busy || closed) return
+        if (popup == null) return   // bez otwartej listy sam ruch kursora niczego nie pokazuje
+        generation++
+        handler.removeCallbacks(pending)
         handler.postDelayed(pending, DELAY)
     }
 
     private fun request() {
-        if (closed || activity.isFinishing || !editor.hasFocus()) return
+        if (closed || activity.isFinishing) return
+        if (!editor.hasFocus()) { hide(); return }
         val cursor = editor.selectionStart
-        if (cursor != editor.selectionEnd || cursor <= 0 || editor.length() > 524288) return
+        if (cursor != editor.selectionEnd || cursor <= 0 || editor.length() > 524288) { hide(); return }
         val text = editor.text
-        if (BaseInputConnection.getComposingSpanStart(text) >= 0) return
+        if (BaseInputConnection.getComposingSpanStart(text) >= 0) return   // dokończy finishComposingText
         val prefix = CodeBlocks.prefix(text, cursor)
         val syntax = syntax(editor)
         val blocks = EmmetSnippets.blocks(activity, syntax)
         val found = CodeBlocks.suggest(text, cursor, blocks.keys)
-        if (prefix.isEmpty() && found == null) return
+        if (prefix.isEmpty() && found == null) { hide(); return }
         val wordStart = found?.first ?: (cursor - prefix.length)
-        if (wordStart == dismissedAt) return
+        if (wordStart == dismissedAt) { hide(); return }
         dismissedAt = -1
         val indent = indent(editor)
         val gen = generation
@@ -91,7 +111,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
             list.add(Suggestion(name, firstLine(body), true) { applyBlock(gen, wordStart, cursor, body, indent) })
         }
         if (!EmmetBridge.supported(syntax) || list.size >= MAX_ROWS) {
-            show(list, wordStart)
+            show(list, wordStart, cursor)
             return
         }
         val offset = EmmetBridge.windowStart(text, cursor)
@@ -115,7 +135,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
                 }
             } catch (e: Exception) {
             }
-            show(list, wordStart)
+            show(list, wordStart, cursor)
         }
     }
 
@@ -123,8 +143,8 @@ class EditorAssist private constructor(private val activity: Activity, private v
         !closed && gen == generation && editor.selectionStart == cursor && editor.selectionEnd == cursor
 
     private fun applyBlock(gen: Int, start: Int, cursor: Int, body: String, indent: String) {
+        if (!stillValid(gen, cursor)) return   // lista zaraz się odświeży dla nowej pozycji
         hide()
-        if (!stillValid(gen, cursor)) return
         val r = CodeBlocks.render(body, LineText.indentPrefix(editor.text, start), indent)
         busy = true
         try {
@@ -136,8 +156,8 @@ class EditorAssist private constructor(private val activity: Activity, private v
     }
 
     private fun applyEmmet(gen: Int, offset: Int, window: String, cursor: Int, value: JSONObject) {
-        hide()
         if (!stillValid(gen, cursor) || !EmmetBridge.same(editor, offset, window)) return
+        hide()
         busy = true
         try {
             EmmetBridge.cancel(activity)
@@ -160,6 +180,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
     private fun hide() {
         popup?.dismiss()
         popup = null
+        anchor = -1
     }
 
     // ---------------------------------------------------------------- widok
@@ -174,9 +195,8 @@ class EditorAssist private constructor(private val activity: Activity, private v
         return try { a.getDrawable(0) } finally { a.recycle() }
     }
 
-    private fun show(list: List<Suggestion>, wordStart: Int) {
-        hide()
-        if (list.isEmpty() || closed || activity.isFinishing) return
+    private fun show(list: List<Suggestion>, wordStart: Int, cursor: Int) {
+        if (list.isEmpty() || closed || activity.isFinishing) { hide(); return }
         val surface = themeColor(android.R.attr.colorBackgroundFloating, Ui.appColor(activity, "app_background", -0xe0e0e1))
         val primary = Ui.appColor(activity, "text_primary", Ui.primary(activity))
         val secondary = Ui.appColor(activity, "text_secondary", Ui.secondary(activity))
@@ -210,6 +230,17 @@ class EditorAssist private constructor(private val activity: Activity, private v
         val width = minOf(frame.width() - dp(16), dp(560))
         card.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(dp(280), View.MeasureSpec.AT_MOST))
+        val x = frame.left + (frame.width() - width) / 2
+        val y = maxOf(frame.top, bottomLimit(frame) - card.measuredHeight - dp(8))
+        anchor = cursor
+        popup?.let { open ->
+            if (open.isShowing) {   // to samo okno, nowa zawartość – bez znikania i animacji
+                open.contentView = card
+                open.update(x, y, width, card.measuredHeight)
+                return
+            }
+        }
+        popup?.dismiss()
         val window = PopupWindow(card, width, card.measuredHeight, false).apply {
             setBackgroundDrawable(GradientDrawable().apply {
                 cornerRadius = dp(16).toFloat()
@@ -222,12 +253,11 @@ class EditorAssist private constructor(private val activity: Activity, private v
             isOutsideTouchable = false
         }
         popup = window
-        val x = frame.left + (frame.width() - width) / 2
-        val y = maxOf(frame.top, bottomLimit(frame) - card.measuredHeight - dp(8))
         try {
             window.showAtLocation(editor, Gravity.TOP or Gravity.START, x, y)
         } catch (e: RuntimeException) {
             popup = null
+            anchor = -1
         }
     }
 
@@ -358,7 +388,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
 
         @JvmStatic
         fun selection(editor: EditText) {
-            sessions[editor]?.let { it.generation++; it.hide() }
+            sessions[editor]?.cursorMoved()
         }
 
         @JvmStatic

@@ -51,6 +51,9 @@ sh tools/size_report.sh OUT.apk BAZA_1.0.0.apk
   do aplikacji; wynik trafia tylko do żywego okna edytora); `filedialog/*` w Kotlinie z tym samym API dla smali.
 - **M4c**: Ustawienia to własny ekran `preferences/Preferences` (Kotlin, podstrony Wygląd / Edytor / Skróty) zamiast
   PreferenceActivity z zagnieżdżonymi PreferenceScreen; te same klucze i typy ustawień, ten sam podgląd motywów.
+- **M4d**: Motywy w jednym ekranie (lista z podglądem, edytor w miejscu, kolor w panelu pod tokenem: odcień,
+  nasycenie, jasność, hex); podpowiedzi Emmet jako stałe okno odświeżane w miejscu (nie znikają przy pisaniu
+  i ruchu kursora, wracają po Backspace; zamyka je wybór, rozwinięcie skrótem, Zamknij/Ukryj, zaznaczenie).
 
 ## Weryfikacja (build testowy)
 - `check_apk` (z poprzednim buildem M3a): wszystko OK – verify_links 676 klas / 0, D8, tryby = skompilowane
@@ -63,5 +66,6 @@ sh tools/size_report.sh OUT.apk BAZA_1.0.0.apk
 - Poprawka „Wyślij plik” (było `file://` → awaria od 1.0.0; teraz `content://` przez FileShare):
   `9be20b2a1cbb826caba4dd320d2e0404b7d2e76c7c1cf81a4ac3dc2f0219a5b1` – check_apk OK, APK 1148 KB.
 - M4c: `80ea7737e4119ac59766aaf18c84dfa7eb4386e76b4d8237689e174b041b0e58` – check_apk OK (verify_links 521/0), APK 1152 KB; punkt 29 niesprawdzony.
+- M4d: `f9234bb7d09191eaf81823f5fb0aef2ad0fa876d13d625012b8c0d81e7a99e74` – check_apk OK (verify_links 520/0), APK 1156 KB; punkty 30–31 niesprawdzone.
 - Punkty 14–18 potwierdzone (build `ec7aa2ef…29e3`); 19–22 (M2a) potwierdzone (build `46c07109…a20f`);
   23–26 (M2b, M3) potwierdzone (build `cbc1d713…fcc6`); 27–28 (M4a, M4b, Wyślij plik) potwierdzone (build `9be20b2a…a5b1`).

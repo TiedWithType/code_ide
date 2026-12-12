@@ -436,6 +436,25 @@ def m4c_settings(R):
     print(f'  M4c Ustawienia w Kotlinie: usunięte klasy smali {len(fs)}')
 
 
+M4D_STRINGS = {
+    'values': {'theme_discard': 'Discard unsaved changes?', 'theme_discard_yes': 'Discard',
+               'theme_hue': 'Hue', 'theme_saturation': 'Saturation', 'theme_brightness': 'Brightness'},
+    'values-pl': {'theme_discard': 'Odrzucić niezapisane zmiany?', 'theme_discard_yes': 'Odrzuć',
+                  'theme_hue': 'Odcień', 'theme_saturation': 'Nasycenie', 'theme_brightness': 'Jasność'},
+}
+
+
+def m4d_themes(R):
+    """Motywy: lista, edytor i wybór koloru w jednym ekranie ThemePreferences (Kotlin, bez PreferenceActivity)."""
+    for d, items in M4D_STRINGS.items():
+        p = R/'res'/d/'strings.xml'; s = rd(p)
+        for k, v in items.items():
+            assert f'name="{k}"' not in s, k
+            s = s.replace('</resources>', f'    <string name="{k}">{v}</string>\n</resources>')
+        wr(p, s)
+    print('  M4d Motywy w jednym ekranie (napisy +5)')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -465,6 +484,7 @@ def main(root, patch):
     m4a_support(R)
     m4b_file_dialog(R)
     m4c_settings(R)
+    m4d_themes(R)
     share_send(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
