@@ -99,5 +99,5 @@ Klucz i certyfikat podaje się ścieżką – nie są częścią repozytorium.
 
 - **Test na urządzeniu** – użytkownik potwierdził wygląd okien na telefonie; punkty szczegółowe z `ZGODNOSC.md`
   (sekcja 2026-12-14) nie były zgłaszane osobno.
-- **Kolorowanie składni na urządzeniu** – niesprawdzone (`ZGODNOSC.md`, 2026-12-14, punkty 7–10); Emmet (punkty 11–12) potwierdzony przez użytkownika.
+- Kolorowanie składni (punkty 7–10) i Emmet (punkty 11–12) – potwierdzone przez użytkownika na urządzeniu.
 - Tag i Release `2026.12.14` – sesja nie ma do tego uprawnień; treść w `RELEASE_NOTES.md`, plik `Code.IDE.apk`.

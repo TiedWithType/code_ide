@@ -281,5 +281,5 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.13. Szczegóły: `android/2026-12-14/R
 
 - [x] Test na urządzeniu (`ZGODNOSC.md`, 2026-12-14) – użytkownik potwierdził wygląd okien; punkty szczegółowe nie były zgłaszane osobno.
 - [x] Emmet na urządzeniu (`ZGODNOSC.md`, 2026-12-14, punkty 11–12) – potwierdzone przez użytkownika.
-- [ ] Kolorowanie składni na urządzeniu (`ZGODNOSC.md`, 2026-12-14, punkty 7–10).
+- [x] Kolorowanie składni na urządzeniu (`ZGODNOSC.md`, 2026-12-14, punkty 7–10) – potwierdzone przez użytkownika.
 - [ ] Tag i Release `2026.12.14` – do wykonania przez właściciela (sesja nie ma uprawnień); treść w `android/2026-12-14/RELEASE_NOTES.md`.

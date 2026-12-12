@@ -152,9 +152,9 @@ nie były zgłaszane osobno.
 5. Wybór systemu plików: ikona nad tytułem.
 6. Wąski ekran / duża czcionka systemowa: przyciski przechodzą do kolumny bez obcinania tekstu.
 
-### Kolorowanie składni — niesprawdzone na urządzeniu
+### Kolorowanie składni — potwierdzone na urządzeniu
 
-Sprawdzone tylko silnikiem jEdit 5.5 na hoście (`syntax/tests`); silnik aplikacji jest jego portem, ale nie ten sam.
+Użytkownik potwierdził punkty 7–10 na telefonie; na hoście sprawdzone silnikiem jEdit 5.5 (`syntax/tests`).
 
 7. `.properties`: klucz, `=`, wartość, `\u0105`, `${x}`, kontynuacja `\` w kolejnym wierszu, komentarze `#` i `!`.
 8. `.smali` (np. plik z dekompilacji): instrukcje, `.method`/`.end method`, `:cond_0`, `v0`/`p1`, `Ljava/lang/String;`,

@@ -39,7 +39,7 @@ Build sources: [android/2026-12-14](android/2026-12-14/README.md)
 
 ### Verification and limits
 - Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 598 classes / 0 problems, all dex re-processed by D8, 90 Kotlin host checks and 54 Emmet cases pass, syntax regression 52 cases / 338 assertions pass. APK SHA-256: `f910c3173480a235f1cc4c966f9038d191a5422d4b159d80aaad16c0104c94e0`.
-- Dialog appearance confirmed by the user on a phone; Emmet changes confirmed on a phone; syntax highlighting not yet checked on a device.
+- Dialog appearance confirmed by the user on a phone; Emmet and syntax highlighting changes confirmed on a phone.
 
 ## Previous update — Expressive You 2026.12.13
 
