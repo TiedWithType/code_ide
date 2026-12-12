@@ -303,5 +303,8 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/R
 ## Niewykonane
 
 - [x] Test na urządzeniu (`ZGODNOSC.md`, 2026-12-15, punkty 1–4) – potwierdzony przez użytkownika.
-- [ ] Punkt 5 – długa linia (zminifikowany JSON).
+- [x] Punkt 5 – pliki 0,25–2 MB w jednej linii otwierają się, ale ruch kursora w długiej linii zawiesza edytor,
+  a JSON 3,7 MB wysypuje aplikację → poprawka: JSON z linią > 10 000 znaków formatowany przy wczytywaniu
+  (`JsonFormat`, `LongLines.read`; testy hosta 122). APK jeszcze niezbudowany.
+- [ ] Punkt 6 – sformatowany JSON na urządzeniu; próg dla innych plików z długimi liniami (wynik testu użytkownika).
 - [ ] Tag i Release `2026.12.15` – właściciel; treść w `android/2026-12-15/RELEASE_NOTES.md`.

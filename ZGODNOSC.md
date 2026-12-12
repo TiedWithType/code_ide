@@ -148,8 +148,12 @@ Użytkownik potwierdził na urządzeniu pola lustrzane i pozycję „Pomoc” w 
 3. Snippet ze zmienną `m:${v}` = `meta[name=${v} content=${v}]` wybrany z paska po wpisaniu `m:` – pisanie w `v`
    zmienia oba atrybuty; podgląd w edytorze snippetu podświetla lustra.
 4. Menu ekranu snippetów: „Pomoc” (krótka pozycja) otwiera stronę pomocy snippetów / bloków kodu.
-5. **Niesprawdzone**: zminifikowany JSON ~3,7 MB w jednej linii – otwiera się bez zawieszenia (linia bez kolorów),
-   przewijanie i edycja w tej linii; inne pliki nadal kolorowane.
+5. Długie linie: pliki jednoliniowe 0,25–2 MB otwierają się bez kolorów (potwierdzone), ale ruch kursora w długiej
+   linii zawieszał edytor, a JSON 3,7 MB wysypywał aplikację.
+6. **Niesprawdzone**: JSON z linią > 10 000 znaków (pliki testowe 0,25–2 MB oraz 3,7 MB) otwiera się sformatowany
+   (wcięcia 2 spacje, kolejność kluczy bez zmian), z komunikatem; kolorowanie i ruch kursora płynne; zapis zapisuje
+   wersję sformatowaną. Zwykły JSON z krótkimi liniami – bez zmian. Próg dla innych plików (np. minifikowany JS) –
+   do ustalenia po teście.
 
 # Przegląd zgodności — 2026-12-14
 

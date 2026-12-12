@@ -121,3 +121,6 @@ Aktualne źródła (od 2026.12.14): `android/2026-12-14/patches/kotlin/com/code/
 - `patches/kotlin/com/code/ide/compat/FieldRanges.kt`, `EmmetFields.kt` — pola lustrzane (kopiowanie tekstu pola do luster).
 - `patches/kotlin/com/code/ide/compat/CodeBlocks.kt` — `render`: powtórzone pole = lustro.
 - `patches/assets/emmet/emmet.js` — pakiet z `android/emmet/adapter.js` (znaczniki pól, `fields[].mirrors`).
+- `patches/kotlin/com/code/ide/compat/LongLines.kt` — długie linie: `markTokens` (bez kolorowania > 10 000 znaków,
+  wołane z `Document.syntaxHighlight`), `read` (zamiast `LargeFileGuard.readSequence` w `Document.load`; JSON
+  z długą linią formatowany); `JsonFormat.kt` — walidacja i formatowanie JSON bez zmiany kolejności i wartości.

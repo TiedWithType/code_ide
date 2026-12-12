@@ -190,6 +190,27 @@ fun longLines() {
     check("długa linia pominięta, kontekst bez zmian", LongLines.markTokens(marker, ctx, h, seg(3_300_000)) === ctx && calls == 1)
 }
 
+fun jsonFormat() {
+    fun fmt(t: String) = StringBuilder().also { b -> JsonFormat.format(t, "  ") { b.append(it) } }.toString()
+    eq("obiekt", fmt("{\"b\":1,\"a\":[true,null,-1.5e3]}"),
+       "{\n  \"b\": 1,\n  \"a\": [\n    true,\n    null,\n    -1.5e3\n  ]\n}\n")
+    eq("puste i napisy z nawiasami", fmt("[{},[ ],\"a,{\\\"}:\"]"), "[\n  {},\n  [],\n  \"a,{\\\"}:\"\n]\n")
+    eq("białe znaki w napisie bez zmian", fmt("{ \"k\" : \" x  y \" }"), "{\n  \"k\": \" x  y \"\n}\n")
+    check("poprawny", JsonFormat.valid("[{\"a\":\"]\\\"\"}]"))
+    check("niesparowane", !JsonFormat.valid("[{]"))
+    check("niezamknięty napis", !JsonFormat.valid("[\"abc"))
+    check("JavaScript to nie JSON", !JsonFormat.valid("[1,2].map(x=>x)"))
+    check("sama liczba", !JsonFormat.valid("12"))
+    check("krótkie linie", !JsonFormat.longestLine("a\n".repeat(50_000), LongLines.MAX_HIGHLIGHT))
+    check("długa linia", JsonFormat.longestLine("x".repeat(LongLines.MAX_HIGHLIGHT + 1), LongLines.MAX_HIGHLIGHT))
+    check("bez długiej linii – bez formatowania", LongLines.formatJson("{\"a\":1}") == null)
+    val big = "[" + (0 until 60_000).joinToString(",") { "{\"id\":$it,\"n\":\"x $it\"}" } + "]"
+    val t0 = System.nanoTime(); val out = fmt(big); val ms = (System.nanoTime() - t0) / 1_000_000
+    check("duży JSON poprawny po formatowaniu", JsonFormat.valid(out) && !JsonFormat.longestLine(out, 100))
+    eq("treść bez białych znaków taka sama", out.filter { !it.isWhitespace() }, big.filter { !it.isWhitespace() })
+    println("  JsonFormat: ${big.length} znaków w $ms ms")
+}
+
 fun wordCount() {
     eq("słowa", WordCount.count("ala ma kota", 0, 11), 1 to 3)
     eq("linie", WordCount.count("a\nb\nc", 0, 5), 3 to 3)
@@ -202,7 +223,7 @@ fun wordCount() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "WordCount" to ::wordCount)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "JsonFormat" to ::jsonFormat, "WordCount" to ::wordCount)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
