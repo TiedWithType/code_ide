@@ -5,6 +5,7 @@ package com.aor.droidedit.fs.implementation
 
 import android.content.Context
 import android.util.Log
+import com.aor.droidedit.document.DocumentIo
 import com.aor.droidedit.fs.exception.FSException
 import com.aor.droidedit.fs.tasks.listeners.DownloadListener
 import com.aor.droidedit.fs.tasks.listeners.UploadListener
@@ -13,8 +14,9 @@ import com.code.ide.compat.B64
 import com.code.ide.storage.FileSystems
 import java.io.File
 import java.io.ObjectInputStream
-import java.io.ObjectOutputStream
+import java.io.FileInputStream
 import java.io.Serializable
+import org.json.JSONObject
 import java.security.MessageDigest
 import java.text.DateFormat
 import java.util.Date
@@ -103,20 +105,34 @@ abstract class FileSystem : Serializable {
 
     private fun lastFolderName(): String = "last_folder_" + B64.encodeBytes(getUID().toByteArray()).replace('/', '_')
 
-    open fun getLastFolder(context: Context): FSFolder? = try {
-        ObjectInputStream(context.applicationContext.openFileInput(lastFolderName())).use { it.readObject() as? FSFolder }
-    } catch (e: Exception) {
-        null
+    /** 2.0.0: "<name>.json" (FsJson); the 1.0.0 serialized file "<name>" is converted on first read. */
+    open fun getLastFolder(context: Context): FSFolder? {
+        val app = context.applicationContext
+        val json = app.getFileStreamPath(lastFolderName() + ".json")
+        if (json.exists()) return try {
+            FsJson.decode(JSONObject(json.readText()), FsJson.resolver(app)) as? FSFolder
+        } catch (e: Exception) {
+            null
+        }
+        val legacy = app.getFileStreamPath(lastFolderName())
+        if (!legacy.exists()) return null
+        val folder = try {
+            ObjectInputStream(FileInputStream(legacy)).use { it.readObject() as? FSFolder }
+        } catch (e: Exception) {
+            null
+        }
+        saveLastFolder(app, folder)
+        return folder
     }
 
     fun saveLastFolder(context: Context, folder: FSFolder?) {
+        val app = context.applicationContext
         try {
-            context.applicationContext.openFileOutput(lastFolderName(), Context.MODE_PRIVATE).use { out ->
-                val oos = ObjectOutputStream(out)
-                oos.writeObject(folder)
-                oos.flush()
-                out.fd.sync()
-            }
+            val json = app.getFileStreamPath(lastFolderName() + ".json")
+            val o = FsJson.encode(folder)
+            if (o == null) json.delete()
+            else DocumentIo.writeAtomically(json) { it.write(o.toString().toByteArray()) }
+            app.deleteFile(lastFolderName())
         } catch (e: Exception) {
             Log.w(TAG, "saveLastFolder", e)
         }
@@ -124,6 +140,7 @@ abstract class FileSystem : Serializable {
 
     fun forgetLastFolder(context: Context) {
         context.deleteFile(lastFolderName())
+        context.deleteFile(lastFolderName() + ".json")
     }
 
     /** Name of the local working copy: MD5 of "UID://path" in hex + ".tmp". */

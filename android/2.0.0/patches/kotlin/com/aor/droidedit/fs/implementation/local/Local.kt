@@ -34,6 +34,7 @@ open class LocalFolder(private val mFile: File, private val mName: String?) : FS
     constructor(file: File) : this(file, null)
 
     val file: File get() = mFile
+    internal val shownName: String? get() = mName
 
     override fun getLastModified(format: DateFormat): String = format.format(Date(mFile.lastModified()))
     override fun getName(): String = mName ?: mFile.name

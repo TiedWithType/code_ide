@@ -24,14 +24,32 @@ sh tools/size_report.sh OUT.apk BAZA_1.0.0.apk
   (jeden wątek w tle jak dawny AsyncTask, wynik na wątku głównym, anulowanie) zamiast przestarzałego AsyncTask.
   Klasy zapisywane w stanie (karty, Ostatnie, ostatni folder) mają te same nazwy, pola i serialVersionUID –
   `tools/serial_compat.sh` sprawdza to na APK 1.0.0 vs nowym (w obie strony). Poprawki: BOM UTF-32 BE/LE,
-  komunikat o nieczytelnym folderze EN/PL. `Document` – M2b.
+  komunikat o nieczytelnym folderze EN/PL.
+- **M3a** (Kotlin): silnik składni `highlighting/*` (22 klasy, 14,5 tys. wierszy smali) → `com.code.ide.syntax`;
+  test różnicowy tokenów: każdy tryb katalogu na wspólnym korpusie (przykłady + przypadki jEdit) i pliki repo.
+- **M2b** (Kotlin): `Document` (te same pola i serialVersionUID – karty z poprzedniej wersji się otwierają).
+  Zapis atomowy: plik tymczasowy obok + rename (błąd zapisu zostawia stary plik; dla linku symbolicznego
+  i folderu bez prawa tworzenia plików – zapis w miejscu jak dawniej). BOM UTF-32 BE poprawny (`00 00 FE FF`;
+  1.0.0 zapisywał `00 00 FF 00`). Ostatnie (`recent.json`) i ostatni folder (`last_folder_*.json`) w JSON
+  (`FsJson`) z jednorazową migracją z serializacji 1.0.0. Skróty na ekranie głównym nadal z serializacją
+  (już przypięte w launcherze).
+- **M3b/M3c**: tryby i katalog kompilowane przy buildzie (`apply.py compile_xml`, expat jak na Androidzie):
+  zdarzenia SAX binarnie, odtwarzane do tych samych handlerów (`syntax/CompiledXml.kt`) – bez parsowania XML na
+  telefonie, tryby nadal ładowane leniwie. JVM: 237 trybów 95–104 ms zamiast 140–166 ms; `assets/syntax`
+  −64 KB (wartości w miejscu użycia – deflate kompresuje je lepiej niż XML). Pętla kolorowania →
+  `syntax/Highlighter.kt`: startuje od pierwszej linii, która może wymagać pracy (dotąd zawsze od linii 0;
+  wynik identyczny – test hosta porównuje 2400 przebiegów z przebiegiem 1.0.0). Zadania kolorowania i licznika
+  linii to zwykłe `Runnable` (były `TimerTask`, choć szły przez `Handler`). Przy okazji: Ctrl+/ w DOT
+  (atrybuty w apostrofach) i Inform (minifikator 1.0.0 zostawił komentarz z `/* */`) poprawne.
 - **M0** (część): `tools/size_report.sh`; `tools/engine_dump.sh` – silnik składni aplikacji z APK na JVM (dex2jar),
   test różnicowy tokenów (`check_apk` z poprzednim APK); testy hosta kompilują też kod z androidx.webkit;
   `tools/serial_compat.sh` (zgodność serializacji, w `check_apk` z poprzednim APK).
 
 ## Weryfikacja (build testowy)
-- `check_apk`: wszystko OK – certyfikat wydań, verify_links 655 klas / 0, D8, tryby = zminifikowane `syntax/modes`,
-  regresja jEdit na trybach z APK (237 / 367), **silnik aplikacji 1.0.0 vs 2.0.0: tokeny identyczne** (33 pliki),
-  **serializacja zgodna z 1.0.0** (55 sprawdzeń), Emmet 73 + podpowiedzi 15, host 257. APK 1272 KB.
-- APK SHA-256: `46c07109d71783f47c6ea2b000040b69ce34278b8b1a0d593ce519469cd0a20f`, `.idsig`: `fcc8d8e3a6a271c4a7203fd57422de7caf5f3847ae113f9fe4e8fd5437cf089d`.
-- Punkty 14–18 potwierdzone (build `ec7aa2ef…29e3`); 19–22 (M2a) potwierdzone na telefonie (build `46c07109…a20f`).
+- `check_apk` (z poprzednim buildem M3a): wszystko OK – verify_links 676 klas / 0, D8, tryby = skompilowane
+  `syntax/modes`, regresja jEdit na trybach z APK (zdekompilowanych; 237 / 367), **silnik aplikacji: tokeny
+  identyczne z poprzednim buildem** (665 plików, 258 883 linii; nowy APK czyta tryby skompilowane, stary XML),
+  **serializacja zgodna** (58 sprawdzeń, z `Document`), Emmet 73 + podpowiedzi 15, host 320. APK 1208 KB.
+- APK SHA-256: `cbc1d713fca166ebdfb5f7cf3356ccffb66a7489639dd2b48efe38547758fcc6`, `.idsig`: `a26aa2fe22e32775fe72638ed94cc713e162b742940f58a7df472c45bb5ab06b`.
+- Punkty 14–18 potwierdzone (build `ec7aa2ef…29e3`); 19–22 (M2a) potwierdzone (build `46c07109…a20f`);
+  **23–26 (M2b, M3) niesprawdzone na telefonie** (build `cbc1d713…fcc6`).

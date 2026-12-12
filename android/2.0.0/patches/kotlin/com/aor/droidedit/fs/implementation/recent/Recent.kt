@@ -7,14 +7,13 @@ import com.aor.droidedit.fs.implementation.FSElement
 import com.aor.droidedit.fs.implementation.FSFile
 import com.aor.droidedit.fs.implementation.FSFolder
 import com.aor.droidedit.fs.implementation.FileSystem
+import com.aor.droidedit.fs.implementation.FsJson
 import com.aor.droidedit.fs.tasks.listeners.DownloadListener
 import com.aor.droidedit.fs.tasks.listeners.UploadListener
 import com.aor.droidedit.lib.R
 import com.code.ide.compat.B64
 import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
 import java.io.ObjectInputStream
-import java.io.ObjectOutputStream
 
 class RecentFolder(lastModified: Long) : FSFolder(lastModified) {
     override fun getName(): String = "Recent"
@@ -26,7 +25,8 @@ class RecentFolder(lastModified: Long) : FSFolder(lastModified) {
 }
 
 /**
- * Recently opened files: preferences "recent.0".."recent.9" hold B64 of the serialized FSFile (newest first).
+ * Recently opened files (newest first). 2.0.0: preference "recent.json" (FsJson list); 1.0.0 entries
+ * "recent.0".."recent.9" (B64 of the serialized FSFile) are converted once and removed.
  * Operations are delegated to each file's own file system.
  */
 class RecentFileSystem : FileSystem() {
@@ -50,45 +50,52 @@ class RecentFileSystem : FileSystem() {
     private fun owner(file: FSFile): FileSystem = file.fileSystem ?: throw IllegalStateException("file without file system")
 
     override fun getFiles(context: Context, folder: FSFolder): List<FSElement> =
-        load(context).map { it.second }.filter { it.fileSystem !is RecentFileSystem }.onEach { it.isDownloaded = false }
+        load(context).filter { it.fileSystem !is RecentFileSystem }.onEach { it.isDownloaded = false }
 
     companion object {
         private const val serialVersionUID = -620473270336815408L
         private const val TAG = "DroidEdit"
         const val MAX = 10
-        private fun key(i: Int) = "recent.$i"
+        const val KEY = "recent.json"
+        private fun legacyKey(i: Int) = "recent.$i"
 
-        /** Stored entries that still deserialize: (stored value, file). */
-        private fun load(context: Context): List<Pair<String, FSFile>> {
-            @Suppress("DEPRECATION")
-            val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-            val out = ArrayList<Pair<String, FSFile>>()
-            for (i in 0 until MAX) {
-                val value = prefs.getString(key(i), null) ?: continue
-                try {
-                    val file = ObjectInputStream(ByteArrayInputStream(B64.decode(value))).use { it.readObject() } as FSFile
-                    out.add(value to file)
-                } catch (e: Exception) {
-                    Log.e(TAG, "recent entry $i", e)
-                }
+        @Suppress("DEPRECATION")
+        private fun prefs(context: Context) = PreferenceManager.getDefaultSharedPreferences(context)
+
+        /** 1.0.0 entries that still deserialize. */
+        internal fun legacy(values: List<String?>): List<FSFile> = values.mapNotNull { value ->
+            try {
+                if (value == null) null
+                else ObjectInputStream(ByteArrayInputStream(B64.decode(value))).use { it.readObject() } as FSFile
+            } catch (e: Exception) {
+                null   // damaged or from a removed class: dropped (1.0.0 logged and skipped it too)
             }
-            return out
         }
 
-        /** Puts [file] first; drops older entries with the same working copy and entries that no longer load. */
+        private fun load(context: Context): List<FSFile> {
+            val prefs = prefs(context)
+            val json = prefs.getString(KEY, null)
+            if (json != null) return FsJson.decodeList(json, FsJson.resolver(context)).filterIsInstance<FSFile>()
+            val old = legacy((0 until MAX).map { prefs.getString(legacyKey(it), null) })
+            store(context, old)
+            return old
+        }
+
+        private fun store(context: Context, files: List<FSFile>) {
+            val edit = prefs(context).edit()
+            for (i in 0 until MAX) edit.remove(legacyKey(i))
+            edit.putString(KEY, FsJson.encodeList(files.take(MAX)))
+            edit.apply()
+        }
+
+        /** Puts [file] first; drops older entries with the same working copy. */
         @JvmStatic
         fun addToRecentFiles(file: FSFile, context: Context) {
             try {
-                val bytes = ByteArrayOutputStream()
-                ObjectOutputStream(bytes).use { it.writeObject(file) }
-                val list = ArrayList<String>(MAX)
-                list.add(B64.encodeBytes(bytes.toByteArray()))
-                load(context).filter { it.second.localPath != file.localPath }.mapTo(list) { it.first }
-                @Suppress("DEPRECATION")
-                val edit = PreferenceManager.getDefaultSharedPreferences(context).edit()
-                for (i in 0 until MAX) edit.remove(key(i))
-                list.take(MAX).forEachIndexed { i, v -> edit.putString(key(i), v) }
-                edit.apply()
+                val list = ArrayList<FSFile>(MAX)
+                list.add(file)
+                load(context).filterTo(list) { it.localPath != file.localPath }
+                store(context, list)
             } catch (e: Exception) {
                 Log.e(TAG, "addToRecentFiles", e)
             }

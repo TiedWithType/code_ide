@@ -17,7 +17,7 @@ object CloseFileDialogUi {
 
     @JvmStatic
     fun setMessage(builder: AlertDialog.Builder, document: Document?): AlertDialog.Builder {
-        val name = try { document?.name } catch (e: RuntimeException) { null }
+        val name = try { document?.getName() } catch (e: RuntimeException) { null }
         val context = builder.context
         return builder.setMessage(
             if (name.isNullOrBlank()) AppUi.text(context, "file_management_close_file_warning")

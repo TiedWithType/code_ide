@@ -10,7 +10,7 @@ util.Base64 → com.code.ide.compat.B64, bez requestLegacyExternalStorage.
 Użycie: apply.py <projekt apktool> <katalog łatki>
         apply.py --version-code
         apply.py --check-modes <tryby z APK> <syntax/modes>    (kontrola w tools/check_apk.sh)"""
-import pathlib, re, sys
+import pathlib, re, struct, sys
 import xml.etree.ElementTree as ET
 
 VERSION = '2.0.0'
@@ -85,19 +85,103 @@ def minified_modes(repo_modes):
     return out
 
 
+# ---------------------------------------------------------------- M3b: tryby skompilowane (zdarzenia SAX binarnie)
+def _jutf(t):
+    """DataOutput.writeUTF: u16 długość + zmodyfikowane UTF-8 (jednostki UTF-16, NUL jako C0 80)."""
+    u = t.encode('utf-16-be', 'surrogatepass'); out = bytearray()
+    for i in range(0, len(u), 2):
+        c = u[i] << 8 | u[i + 1]
+        if 1 <= c <= 0x7f: out.append(c)
+        elif c <= 0x7ff: out += bytes((0xc0 | c >> 6, 0x80 | c & 0x3f))
+        else: out += bytes((0xe0 | c >> 12, 0x80 | c >> 6 & 0x3f, 0x80 | c & 0x3f))
+    assert len(out) <= 0xffff, 'napis > 64 KiB'
+    return struct.pack('>H', len(out)) + bytes(out)
+
+
+def _junutf(b, i):
+    n = struct.unpack_from('>H', b, i)[0]; i += 2; end = i + n; units = []
+    while i < end:
+        c = b[i]
+        if c < 0x80: units.append(c); i += 1
+        elif c >> 5 == 6: units.append((c & 0x1f) << 6 | b[i + 1] & 0x3f); i += 2
+        else: units.append((c & 0x0f) << 12 | (b[i + 1] & 0x3f) << 6 | b[i + 2] & 0x3f); i += 3
+    return b''.join(struct.pack('>H', u) for u in units).decode('utf-16-be', 'surrogatepass'), end
+
+
+def compile_xml(data):
+    """XML → zdarzenia SAX (expat, jak parser Androida) → format CompiledXml v2 (Kotlin, com.code.ide.syntax):
+    "CIDM" 2, u8 liczba nazw, nazwy (writeUTF); zdarzenia: 1 u8 nazwa u8 n (u8 atrybut, UTF wartość)×n ·
+    2 koniec elementu · 3 UTF tekst · 0 koniec dokumentu. Wartości w miejscu użycia – deflate w APK kompresuje je
+    jak XML (tablica napisów z indeksami kompresowała się gorzej niż XML)."""
+    import xml.parsers.expat
+    names, index, ev, text = [], {}, bytearray(), []
+    def nid(t):
+        if t not in index: index[t] = len(names); names.append(t)
+        return index[t]
+    def flush():
+        if text: ev.extend(b'\x03' + _jutf(''.join(text))); text.clear()
+    def start(name, attrs):
+        flush(); assert len(attrs) // 2 < 256
+        ev.extend(bytes((1, nid(name), len(attrs) // 2)))
+        for k in range(0, len(attrs), 2): ev.extend(bytes((nid(attrs[k]),)) + _jutf(attrs[k + 1]))
+    def end(name): flush(); ev.append(2)
+    p = xml.parsers.expat.ParserCreate()
+    p.ordered_attributes = True; p.buffer_text = True
+    p.StartElementHandler, p.EndElementHandler, p.CharacterDataHandler = start, end, text.append
+    p.Parse(data, True); flush(); ev.append(0)
+    assert len(names) < 256, 'za dużo nazw znaczników/atrybutów'
+    return b'CIDM\x02' + bytes((len(names),)) + b''.join(_jutf(t) for t in names) + bytes(ev)
+
+
+def decompile_xml(b):
+    """Format CompiledXml → równoważny XML (= CompiledXml.text w Kotlinie; dla narzędzi jEdit w check_apk)."""
+    assert b[:5] == b'CIDM\x02', 'nie skompilowany tryb'
+    i = 6; names = []
+    for _ in range(b[5]): t, i = _junutf(b, i); names.append(t)
+    def esc(t, attr):
+        t = t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('\r', '&#13;')
+        return t.replace('"', '&quot;').replace('\n', '&#10;').replace('\t', '&#9;') if attr else t
+    out = ['<?xml version="1.0" encoding="UTF-8"?>\n']; pending = False; stack = []   # pending: "<X …" bez ">"
+    while True:
+        op = b[i]; i += 1
+        if op == 0: break
+        if op == 1:
+            name, k = b[i], b[i + 1]; i += 2; a = []
+            for _ in range(k):
+                x = b[i]; v, i = _junutf(b, i + 1)
+                a.append(f' {names[x]}="{esc(v, True)}"')
+            out.append(('>' if pending else '') + f'<{names[name]}{"".join(a)}'); pending = True; stack.append(names[name])
+        elif op == 2:
+            n = stack.pop(); out.append('/>' if pending else f'</{n}>'); pending = False
+        elif op == 3:
+            v, i = _junutf(b, i); out.append(('>' if pending else '') + esc(v, False)); pending = False
+        else: raise ValueError(op)
+    return ''.join(out).encode('utf-8')
+
+
+def compiled_modes(repo_modes):
+    """{nazwa: bajty} – tryby i katalog skompilowane (z zminifikowanego XML; dekompilacja = te same zdarzenia)."""
+    out = {}
+    for name, m in minified_modes(repo_modes).items():
+        c = compile_xml(m)
+        assert compile_xml(decompile_xml(c)) == c, f'{name}: kompilacja nieodwracalna'
+        out[name] = c
+    return out
+
+
 def syntax_modes(R, repo):
     dst = R/'assets/syntax/modes'
-    modes = minified_modes(repo/'syntax/modes')
+    modes = compiled_modes(repo/'syntax/modes')
     gone = {f.name for f in dst.iterdir()} - set(modes)
     for name in gone: (dst/name).unlink()
     before = sum(f.stat().st_size for f in dst.iterdir())
     for name, b in modes.items(): (dst/name).write_bytes(b)
     after = sum(len(b) for b in modes.values())
-    print(f'  składnia – {len(modes)} plików, {before} → {after} B (usunięte {len(gone)})')
+    print(f'  składnia – {len(modes)} plików skompilowanych, {before} → {after} B (usunięte {len(gone)})')
 
 
 def check_modes(apk_modes, repo_modes):
-    want = minified_modes(pathlib.Path(repo_modes)); have = {f.name: f.read_bytes() for f in pathlib.Path(apk_modes).iterdir()}
+    want = compiled_modes(pathlib.Path(repo_modes)); have = {f.name: f.read_bytes() for f in pathlib.Path(apk_modes).iterdir()}
     bad = sorted(n for n in set(want) | set(have) if want.get(n) != have.get(n))
     print(f'tryby: {len(want)} plików, różnice: {len(bad)}' + (' ' + ' '.join(bad[:10]) if bad else ''))
     return not bad
@@ -233,6 +317,23 @@ def m3_syntax(R):
     print(f'  M3 silnik składni w Kotlinie: usunięte klasy smali {len(gone)}, przepięte pliki {n}')
 
 
+# ---------------------------------------------------------------- M2b: Document → Kotlin, zadania UI bez TimerTask
+def m2b_document(R):
+    """Document w Kotlinie (classes3.dex; pętla kolorowania w com.code.ide.syntax.Highlighter). Zadania kolorowania
+    i licznika linii były TimerTask, choć idą przez Handler.postDelayed – teraz zwykłe Runnable (bez wątku Timer)."""
+    doc = R/'smali/com/aor/droidedit/document/Document.smali'
+    assert doc.exists(), 'M2b: brak Document.smali'
+    doc.unlink()
+    for name in ('SyntaxHighLight', 'UpdateLineCount'):
+        f = R/f'smali/com/aor/droidedit/DroidEditActivity${name}.smali'; t = rd(f)
+        t = sub1(t, '.super Ljava/util/TimerTask;\n', '.super Ljava/lang/Object;\n.implements Ljava/lang/Runnable;\n', name)
+        t = sub1(t, 'invoke-direct {p0}, Ljava/util/TimerTask;-><init>()V', 'invoke-direct {p0}, Ljava/lang/Object;-><init>()V', name)
+        assert 'TimerTask' not in t, name
+        wr(f, t)
+    left = [str(f) for f in R.glob('smali*/**/*.smali') if 'Ljava/util/TimerTask;' in rd(f)]
+    print(f'  M2b Document w Kotlinie; zadania UI bez TimerTask (pozostałe TimerTask: {len(left)})')
+
+
 def main(root, patch):
     R, P = pathlib.Path(root), pathlib.Path(patch)
     repo = P.resolve().parents[2]
@@ -244,6 +345,7 @@ def main(root, patch):
     dead_resources(R)
     m2_kotlin(R)
     m3_syntax(R)
+    m2b_document(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     print('zastosowano')
@@ -251,5 +353,15 @@ def main(root, patch):
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['--version-code']: print(version_code(VERSION)); sys.exit()
+    if sys.argv[1:2] == ['--compile-modes']:   # syntax/modes → katalog (testy hosta)
+        out = pathlib.Path(sys.argv[3]); out.mkdir(parents=True, exist_ok=True)
+        for n, b in compiled_modes(pathlib.Path(sys.argv[2])).items(): (out/n).write_bytes(b)
+        if len(sys.argv) > 4:   # opcjonalnie zminifikowany XML (to, co aplikacja czytała do 1.0.0)
+            m = pathlib.Path(sys.argv[4]); m.mkdir(parents=True, exist_ok=True)
+            for n, b in minified_modes(pathlib.Path(sys.argv[2])).items(): (m/n).write_bytes(b)
+        sys.exit()
+    if sys.argv[1:2] == ['--decompile-modes']:   # katalog z APK → XML w miejscu (narzędzia jEdit)
+        for f in pathlib.Path(sys.argv[2]).iterdir(): f.write_bytes(decompile_xml(f.read_bytes()))
+        sys.exit()
     if sys.argv[1:2] == ['--check-modes']: sys.exit(0 if check_modes(sys.argv[2], sys.argv[3]) else 1)
     main(sys.argv[1], sys.argv[2])

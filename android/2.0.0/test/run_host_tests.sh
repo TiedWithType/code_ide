@@ -15,6 +15,9 @@ done
 javac -nowarn -source 11 -target 11 -cp "$ANDROID_JAR" -d "$W/stubs" $(find "$P/stubs" -name '*.java') 2>/dev/null
 "$KOTLINC" -jvm-target 11 -nowarn -cp "$ANDROID_JAR:$W/stubs$CP" -d "$W/kt" $(find "$P/kotlin" -name "*.kt") 2>&1 | grep -v '^warning' || true
 "$KOTLINC" -jvm-target 11 -nowarn -Xfriend-paths="$W/kt" -cp "$W/kt:$JSON_JAR:$ANDROID_JAR:$W/stubs" -d "$W/t" "$HERE/HostTests.kt" 2>&1 | grep -v '^warning' || true
+# tryby skompilowane jak w apply.py (CompiledXml) + ich dekompilacja Pythonem, dla testu compiledModes
+python3 -I "$P/apply.py" --compile-modes "$HERE/../../../syntax/modes" "$W/modes-bin" "$W/modes-min"
+cp -r "$W/modes-bin" "$W/modes-py" && python3 -I "$P/apply.py" --decompile-modes "$W/modes-py"
 # org.json z JSON_JAR przed android.jar (w android.jar są tylko zaślepki)
-java -Dfile.encoding=UTF-8 -cp "$W/t:$W/kt:$JSON_JAR:$KOTLIN_STDLIB:$W/stubs:$ANDROID_JAR" com.code.ide.compat.HostTestsKt
+java -Dfile.encoding=UTF-8 -Dmodes.bin="$W/modes-bin" -Dmodes.py="$W/modes-py" -Dmodes.xml="$W/modes-min" -cp "$W/t:$W/kt:$JSON_JAR:$KOTLIN_STDLIB:$W/stubs:$ANDROID_JAR" com.code.ide.compat.HostTestsKt
 rm -rf "$W"

@@ -11,4 +11,6 @@ public class Theme {
     public int getColor(int slot) { return 0; }
     public void setColor(int slot, int c) {}
     public String getId() { return null; }
+    public Style getStyleForToken(int id) { return null; }
+    public static void loadModeCatalog(android.content.Context c) {}
 }

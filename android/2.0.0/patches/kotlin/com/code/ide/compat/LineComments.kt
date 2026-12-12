@@ -2,6 +2,7 @@ package com.code.ide.compat
 
 import android.app.Activity
 import android.content.Context
+import com.code.ide.syntax.CompiledXml
 import android.widget.EditText
 import android.widget.Toast
 import java.util.Locale
@@ -154,11 +155,11 @@ object LineComments {
     private fun modeTokens(context: Context, syntax: String): Pair<Tokens, Tokens>? = synchronized(cache) {
         cache.getOrPut(syntax.lowercase(Locale.ROOT)) {
             try {
-                val catalog = context.assets.open("syntax/modes/catalog").bufferedReader().use { it.readText() }
+                val catalog = CompiledXml.assetText(context.assets.open("syntax/modes/catalog"))
                 val file = Regex("""<MODE\s+NAME="([^"]+)"\s+FILE="([^"]+)"""").findAll(catalog)
                     .firstOrNull { it.groupValues[1].equals(syntax, ignoreCase = true) }?.groupValues?.get(2)
                     ?: return@getOrPut null
-                parseMode(context.assets.open("syntax/modes/$file").bufferedReader().use { it.readText() })
+                parseMode(CompiledXml.assetText(context.assets.open("syntax/modes/$file")))
             } catch (e: Exception) {
                 null
             }

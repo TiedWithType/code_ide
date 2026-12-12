@@ -19,9 +19,9 @@ fun show(activity: DroidEditActivity, doc: Document?) {
         Toast.makeText(activity.applicationContext, activity.getText(R.string.external_save_file_first), Toast.LENGTH_SHORT).show()
         return
     }
-    if (doc.path == null) return
-    val ext = doc.extension
-    if (!doc.isLocal || (ext != "html" && ext != "htm")) {
+    if (doc.getPath() == null) return
+    val ext = doc.getExtension()
+    if (!doc.isLocal() || (ext != "html" && ext != "htm")) {
         DroidEditActivity.`access$52`(activity) // shareDocument()
         return
     }

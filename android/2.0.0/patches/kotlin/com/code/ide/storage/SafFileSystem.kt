@@ -196,6 +196,7 @@ class SafFile(
     override fun getPath(): String = (parent?.getDisplayPath()?.trimEnd('/') ?: "") + "/" + fileName
     override fun getDisplayPath(): String = getPath()
     override fun getSize(): String = if (size < 0) "" else SafTrees.size(size)
+    internal val sizeBytes: Long get() = size
 
     companion object { private const val serialVersionUID = 20261213L }
 }
@@ -209,6 +210,8 @@ class SafFolder(
     private val link: String?,
 ) : FSFolder(0L) {
     fun asParentLink(): SafFolder = SafFolder(tree, documentId, title, parent, "..")
+    internal val folderTitle: String get() = title
+    internal val parentLink: String? get() = link
 
     override fun getName(): String = link ?: title
     override fun getPath(): String = (parent?.getPath()?.trimEnd('/') ?: "") + "/" + title

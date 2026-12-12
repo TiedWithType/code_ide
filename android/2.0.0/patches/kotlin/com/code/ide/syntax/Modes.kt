@@ -134,12 +134,6 @@ class ModeProvider {
 
     fun loadMode(context: Context, mode: Mode, handler: XModeHandler) {
         val file = mode.getProperty("file") as String?
-        val reader = try {
-            SAXParserFactory.newInstance().newSAXParser().xmlReader
-        } catch (e: Exception) {
-            Log.e(TAG, "SAX", e)
-            return
-        }
         mode.setTokenMarker(handler.getTokenMarker())
         val input = try {
             BufferedInputStream(context.assets.open("syntax/$file"))
@@ -148,14 +142,21 @@ class ModeProvider {
             return
         }
         try {
-            reader.contentHandler = handler
-            reader.dtdHandler = handler
-            reader.entityResolver = handler
-            reader.errorHandler = handler
-            reader.parse(InputSource(input))
+            if (CompiledXml.isCompiled(input)) {
+                CompiledXml.replay(input, handler)
+            } else {
+                val reader = SAXParserFactory.newInstance().newSAXParser().xmlReader
+                reader.contentHandler = handler
+                reader.dtdHandler = handler
+                reader.entityResolver = handler
+                reader.errorHandler = handler
+                reader.parse(InputSource(input))
+            }
             mode.setProperties(handler.getModeProperties())
         } catch (e: Throwable) {
-            // as before: a broken mode keeps the rules parsed so far
+            // as before: a broken mode keeps the rules read so far
+        } finally {
+            try { input.close() } catch (e: Exception) {}
         }
     }
 
@@ -202,12 +203,18 @@ object XMLUtilities {
         return null
     }
 
-    /** Parses [input] with [handler]; returns true on error (as before). */
+    /** Parses [input] (XML or compiled, see CompiledXml) with [handler]; returns true on error (as before). */
     @JvmStatic
+    @Throws(java.io.IOException::class)
     fun parseXML(input: InputStream, handler: DefaultHandler): Boolean {
+        val buffered = BufferedInputStream(input)
         try {
+            if (CompiledXml.isCompiled(buffered)) {
+                CompiledXml.replay(buffered, handler)
+                return false
+            }
             val reader = SAXParserFactory.newInstance().newSAXParser().xmlReader
-            val source = InputSource(BufferedInputStream(input))
+            val source = InputSource(buffered)
             source.systemId = "jedit.jar"
             reader.contentHandler = handler
             reader.dtdHandler = handler

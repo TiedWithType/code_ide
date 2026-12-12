@@ -17,3 +17,9 @@
 2.0.0|x|p|M2a: Encoding – BOM UTF-32 BE/LE z nazwy (wcześniej zamienione), komunikat „nie można odczytać folderu” EN/PL zamiast stałego PL, last_folder: flush przed sync
 2.0.0|x|b|46c07109…a20f: check_apk OK (host 257, serializacja = 1.0.0 (55), silnik = 1.0.0, verify_links 655/0), APK 1272 KB
 2.0.0|x|t|DEVICE_TESTS.psv 19–22 potwierdzone na telefonie (build 46c07109…a20f)
+2.0.0|x|i|M3a: silnik składni (highlighting/*, 22 klasy) → Kotlin com.code.ide.syntax; engine_dump: każdy tryb na wspólnym korpusie
+2.0.0|x|i|M2b: Document → Kotlin (pola i SUID jak 1.0.0, serial_compat 58); pętla kolorowania → syntax/Highlighter (start od pierwszej potrzebnej linii zamiast od 0, test różnicowy z przebiegiem 1.0.0); zadania kolorowania i licznika linii bez TimerTask
+2.0.0|x|p|M2b: zapis atomowy (plik tymczasowy + rename, przy błędzie zostaje stary plik); BOM UTF-32 BE 00 00 FE FF (1.0.0 zapisywał 00 00 FF 00); nazwy kodowań z odpowiednikiem standardowym, gdy runtime nie zna nazwy Java
+2.0.0|x|i|M2b: Ostatnie (prefs recent.json) i ostatni folder (last_folder_*.json) w JSON (FsJson) z jednorazową migracją z serializacji 1.0.0
+2.0.0|x|p|M3b: tryby i katalog skompilowane przy buildzie (zdarzenia SAX z expat, CompiledXml v2) – bez parsowania XML na telefonie (JVM: 237 trybów 95–104 ms zamiast 140–166 ms), assets/syntax −64 KB; Ctrl+/ dla DOT i Inform poprawny
+2.0.0|x|b|cbc1d713…fcc6: check_apk OK (host 320, serializacja = poprzedni build (58), silnik = poprzedni build: 665 plików / 258 883 linii, verify_links 676/0), APK 1208 KB

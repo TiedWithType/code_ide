@@ -454,9 +454,169 @@ fun m2Ports() {
     check("FsTask: anulowane bez onPostExecute", "r2" !in log && t2.isCancelled())
 }
 
+fun documentIo() {
+    val B = com.aor.droidedit.document.Encoding.BOM.values()
+    for (b in B) {
+        val bytes = com.aor.droidedit.document.DocumentIo.bomBytes(b) + "ab".toByteArray()
+        eq("BOM $b – odczyt zapisanego", com.aor.droidedit.document.DocumentIo.detectBom(bytes.copyOf(4), minOf(4, bytes.size)), b)
+    }
+    eq("UTF-32 BE = 00 00 FE FF", com.aor.droidedit.document.DocumentIo.bomBytes(com.aor.droidedit.document.Encoding.BOM.UTF_32_BE).toList(), listOf<Byte>(0, 0, -2, -1))
+    eq("plik 1 bajt bez BOM", com.aor.droidedit.document.DocumentIo.detectBom(byteArrayOf(-2, 0, 0, 0), 1), com.aor.droidedit.document.Encoding.BOM.NONE)
+    for (b in B) {
+        val names = com.aor.droidedit.document.DocumentIo.encodingFor(b) ?: continue
+        val cs = com.aor.droidedit.document.DocumentIo.charsetName(names[0])
+        check("kodowanie ${names[0]} obsługiwane ($cs)", java.nio.charset.Charset.isSupported(cs))
+        val bom = com.aor.droidedit.document.DocumentIo.bomBytes(b)
+        val data = bom + "zażółć\n".toByteArray(charset(cs))
+        val back = String(data, bom.size, data.size - bom.size, charset(cs))
+        eq("tekst $b w obie strony", back, "zażółć\n")
+    }
+    for (e in com.aor.droidedit.document.Encoding.encodings)
+        check("kodowanie listy ${e.getJavaName()}", java.nio.charset.Charset.isSupported(com.aor.droidedit.document.DocumentIo.charsetName(e.getJavaName())))
+    val dir = java.nio.file.Files.createTempDirectory("docio").toFile()
+    val f = java.io.File(dir, "a.txt"); f.writeText("stare")
+    com.aor.droidedit.document.DocumentIo.writeAtomically(f) { it.write("nowe".toByteArray()) }
+    eq("zapis atomowy", f.readText(), "nowe")
+    check("bez pliku tymczasowego", dir.list()!!.toList() == listOf("a.txt"))
+    val failed = try { com.aor.droidedit.document.DocumentIo.writeAtomically(f) { it.write("czę".toByteArray()); throw java.io.IOException("dysk pełny") }; false } catch (e: java.io.IOException) { true }
+    check("błąd zapisu zgłoszony", failed)
+    eq("błąd zapisu zostawia stary plik", f.readText(), "nowe")
+    check("błąd zapisu – bez pliku tymczasowego", dir.list()!!.toList() == listOf("a.txt"))
+    val link = java.io.File(dir, "l.txt"); java.nio.file.Files.createSymbolicLink(link.toPath(), f.toPath())
+    com.aor.droidedit.document.DocumentIo.writeAtomically(link) { it.write("przez link".toByteArray()) }
+    check("dowiązanie zostaje dowiązaniem", java.nio.file.Files.isSymbolicLink(link.toPath()))
+    eq("zapis przez dowiązanie trafia do pliku", f.readText(), "przez link")
+    dir.deleteRecursively()
+}
+
+/** Highlighter od pierwszej potrzebnej linii == przebieg 1.0.0 od linii 0 (spany, czyszczenia, cache kontekstów). */
+fun highlighterFromTop() {
+    val main = com.code.ide.syntax.ParserRuleSet("t", "MAIN")
+    main.addRule(com.code.ide.syntax.ParserRule.createSpanRule(0, "/*", 0, "*/", null, com.code.ide.syntax.Token.COMMENT1,
+        com.code.ide.syntax.ParserRule.MATCH_TYPE_RULE, false, false, null))
+    main.addRule(com.code.ide.syntax.ParserRule.createSpanRule(0, "\"", 0, "\"", null, com.code.ide.syntax.Token.LITERAL1,
+        com.code.ide.syntax.ParserRule.MATCH_TYPE_RULE, true, false, "\\"))
+    val marker = com.code.ide.syntax.TokenMarker().apply { addRuleSet(main) }
+    class Lines(t: String) : com.code.ide.syntax.HighlightLines {
+        val starts = ArrayList<Int>(); val lens = ArrayList<Int>()
+        init { var p = 0; for (l in t.split('\n')) { starts.add(p); lens.add(l.length); p += l.length + 1 } }
+        override fun count() = starts.size
+        override fun start(line: Int) = starts[line]
+        override fun length(line: Int) = lens[line]
+        override fun lineForOffset(offset: Int): Int { var i = 0; while (i + 1 < starts.size && starts[i + 1] <= offset) i++; return i }
+    }
+    class Log : com.code.ide.syntax.HighlightSink {
+        val ops = ArrayList<String>()
+        override fun clear(from: Int, to: Int) { ops.add("c$from-$to") }
+        override fun span(color: Int, from: Int, to: Int) { ops.add("s$color:$from-$to") }
+    }
+    val colors = com.code.ide.syntax.TokenColors { id: Int -> if (id == 0) null else id }
+    val rnd = java.util.Random(7)
+    val parts = listOf("a", "b ", "/*", "*/", "\"", "x\"y", "\\", " ")
+    fun line() = (0 until rnd.nextInt(6)).joinToString("") { parts[rnd.nextInt(parts.size)] }
+    var diffs = 0; var passes = 0; var saved = 0L
+    repeat(60) {
+        var text = (0 until 40 + rnd.nextInt(80)).joinToString("\n") { line() }
+        val a = com.code.ide.syntax.LineContextCache(); val b = com.code.ide.syntax.LineContextCache()
+        var lastS = 0; var lastE = 0
+        repeat(40) {
+            var lines = Lines(text)
+            var change = false; var cs = -1; var ce = -1
+            if (rnd.nextInt(3) == 0) {   // edycja: wstawienie fragmentu w losowe miejsce
+                val at = rnd.nextInt(text.length + 1); val ins = if (rnd.nextInt(4) == 0) "\n" + line() else parts[rnd.nextInt(parts.size)]
+                val before = lines.count()
+                text = text.substring(0, at) + ins + text.substring(at); lines = Lines(text)
+                if (lines.count() != before) { a.clear(); b.clear() }
+                change = true; cs = at; ce = at + ins.length
+            }
+            val ls = rnd.nextInt(lines.count() + 4) - 2; val le = ls + rnd.nextInt(25)
+            val la = Log(); val lb = Log()
+            com.code.ide.syntax.Highlighter.runFrom(marker, text, lines, a, la, colors, cs, ce, ls, le, change, lastS, lastE, 0)
+            com.code.ide.syntax.Highlighter.runFrom(marker, text, lines, b, lb, colors, cs, ce, ls, le, change, lastS, lastE, -1)
+            passes++
+            saved += com.code.ide.syntax.Highlighter.firstLine(lines, cs, ce, ls, maxOf(le, if (change) lines.lineForOffset(ce) else le), change, lastS)
+            val sameCache = a.size() == b.size() && (0 until a.size()).all { a[it] == b[it] }
+            if (la.ops != lb.ops || !sameCache) diffs++
+            lastS = ls; lastE = le
+        }
+    }
+    eq("przebiegi zgodne z 1.0.0 ($passes, pominięte linie: $saved)", diffs, 0)
+    check("start pomija linie", saved > 0)
+}
+
+fun fsJson() {
+    val J = com.aor.droidedit.fs.implementation.FsJson
+    val local = com.aor.droidedit.fs.implementation.local.LocalFileSystem()
+    val saf = com.code.ide.storage.SafFileSystem("content://t/tree/primary%3AKod")
+    val res: (String) -> com.aor.droidedit.fs.implementation.FileSystem? = { uid -> when (uid) { "LOCAL" -> local; saf.getUID() -> saf; else -> null } }
+    fun view(e: com.aor.droidedit.fs.implementation.FSElement?): String = if (e == null) "null" else listOf(e.javaClass.simpleName, e.getName(), e.getPath(),
+        e.lastModified, e.fileSystem?.getUID(), (e as? com.aor.droidedit.fs.implementation.FSFile)?.localPath,
+        (e as? com.aor.droidedit.fs.implementation.FSFile)?.isDownloaded, e.getSize()).joinToString("|")
+    val lf = com.aor.droidedit.fs.implementation.local.LocalFile(java.io.File("/storage/emulated/0/a b/ż.txt")).apply {
+        fileSystem = local; localPath = "/data/x/1.tmp"; isDownloaded = true; lastModified = 1765000000000L }
+    val root = com.code.ide.storage.SafFolder(saf.tree!!, "primary:Kod", "Kod", null, null)
+    val sub = com.code.ide.storage.SafFolder(saf.tree!!, "primary:Kod/src", "src", root, null)
+    val sf = com.code.ide.storage.SafFile(saf.tree!!, "primary:Kod/src/a.kt", "a.kt", sub, 1765000001000L, 2048L).apply { fileSystem = saf; localPath = "/data/x/2.tmp" }
+    val items = listOf(lf, com.aor.droidedit.fs.implementation.local.LocalFolder(java.io.File("/storage/emulated/0"), ".."),
+        com.aor.droidedit.fs.implementation.local.LocalFolder(java.io.File("/storage/emulated/0/Download")), sub.asParentLink(), sf,
+        com.code.ide.storage.SafFile(saf.tree!!, null, "nowy.txt", root, 0L, -1L))
+    for (e in items) eq("JSON ${e.javaClass.simpleName} ${e.getName()}", view(J.decode(J.encode(e), res)), view(e))
+    val back = J.decodeList(J.encodeList(items), res)
+    eq("lista JSON", back.map(::view), items.map(::view))
+    eq("ścieżka SAF z rodzicami", (back[4] as com.code.ide.storage.SafFile).parent?.parent?.getName(), "Kod")
+    eq("nieznany typ pominięty", J.encode(com.aor.droidedit.fs.implementation.recent.RecentFolder(1L)), null)
+    eq("uszkodzony wpis pominięty", J.decodeList("""{"format":1,"items":[{"t":"local-file"},{"t":"?"},{"t":"local-file","path":"/a"}]}""", res).map { it.getPath() }, listOf("/a"))
+    eq("brak JSON", J.decodeList("nie json", res).size, 0)
+    // migracja: wpis 1.0.0 (B64 serializowanego FSFile) -> JSON
+    val bytes = java.io.ByteArrayOutputStream(); java.io.ObjectOutputStream(bytes).use { it.writeObject(lf) }
+    val old = com.aor.droidedit.fs.implementation.recent.RecentFileSystem.legacy(listOf(B64.encodeBytes(bytes.toByteArray()), "zepsute", null))
+    eq("migracja: poprawne wpisy", old.size, 1)
+    eq("migracja: ten sam plik", view(J.decode(J.encode(old[0]), res)), view(lf))
+}
+
+/** Tryby skompilowane (apply.py, expat): te same zdarzenia SAX co XML, ten sam tekst co dekompilacja Pythonem. */
+fun compiledModes() {
+    val bin = java.io.File(System.getProperty("modes.bin") ?: return)
+    val py = java.io.File(System.getProperty("modes.py")); val xml = java.io.File(System.getProperty("modes.xml"))
+    class Rec : org.xml.sax.helpers.DefaultHandler() {
+        val ev = ArrayList<String>(); private val text = StringBuilder()
+        private fun flush() { if (text.isNotEmpty()) { ev.add("T" + text); text.setLength(0) } }
+        override fun startElement(u: String?, l: String?, q: String, a: org.xml.sax.Attributes) {
+            flush(); ev.add("S" + q + (0 until a.length).joinToString("") { " ${a.getQName(it)}=${a.getValue(it)}" })
+        }
+        override fun endElement(u: String?, l: String?, q: String) { flush(); ev.add("E$q") }
+        override fun characters(c: CharArray, s: Int, n: Int) { text.append(c, s, n) }
+        override fun resolveEntity(p: String?, s: String?) = org.xml.sax.InputSource(java.io.StringReader(""))
+    }
+    fun sax(t: String) = Rec().also { javax.xml.parsers.SAXParserFactory.newInstance().newSAXParser().parse(org.xml.sax.InputSource(java.io.StringReader(t)), it) }.ev
+    var n = 0; var bad = 0
+    for (f in bin.listFiles()!!.sortedBy { it.name }) {
+        val replayed = Rec().also { com.code.ide.syntax.CompiledXml.replay(f.inputStream(), it) }.ev
+        val text = com.code.ide.syntax.CompiledXml.assetText(f.inputStream())
+        val orig = java.io.File(xml, f.name).readText()
+        val ok = text == java.io.File(py, f.name).readText() &&     // Kotlin = Python
+            sax(text) == replayed &&                                  // tekst ↔ zdarzenia
+            sax(orig) == replayed &&                                  // = zminifikowany XML (dotąd w APK)
+            (f.name in setOf("catalog", "dot.xml", "inform.xml") || LineComments.parseMode(orig) == LineComments.parseMode(text))
+        if (!ok) { bad++; if (bad < 4) println("  tryb ${f.name} różni się") }
+        n++
+    }
+    eq("tryby skompilowane zgodne ($n)", bad, 0)
+    // dot.xml ma atrybuty w apostrofach: regex komentarzy ich nie widział, tekst z dekompilacji ma cudzysłowy
+    // inform.xml: minifikator 1.0.0 zostawił komentarz z /* */ (Inform ma tylko „!”); zdarzenia SAX komentarzy nie mają
+    val inform = LineComments.parseMode(com.code.ide.syntax.CompiledXml.assetText(java.io.File(bin, "inform.xml").inputStream())).first
+    eq("inform: komentarz linii !, bez /* */", listOf(inform.line, inform.start), listOf("!", null))
+    eq("dot: komentarze /* */ rozpoznane", LineComments.parseMode(com.code.ide.syntax.CompiledXml.assetText(java.io.File(bin, "dot.xml").inputStream())).first.start, "/*")
+    check("wszystkie tryby", n > 200)
+    val cat = com.code.ide.syntax.CompiledXml.assetText(java.io.File(bin, "catalog").inputStream())
+    val re = Regex("""<MODE\s+NAME="([^"]+)"\s+FILE="([^"]+)"""")
+    eq("katalog: NAME/FILE jak w XML", re.findAll(cat).map { it.value }.count(), re.findAll(java.io.File(xml, "catalog").readText()).count())
+    check("plik XML nie jest rozpoznany jako skompilowany", !com.code.ide.syntax.CompiledXml.isCompiled(java.io.BufferedInputStream(java.io.File(xml, "catalog").inputStream())))
+}
+
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")

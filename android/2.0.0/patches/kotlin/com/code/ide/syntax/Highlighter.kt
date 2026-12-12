@@ -1,0 +1,110 @@
+package com.code.ide.syntax
+
+import com.code.ide.compat.LongLines
+
+/** Line layout of the highlighted text (LineIndex in the app, a plain list in host tests). */
+interface HighlightLines {
+    fun count(): Int
+    fun start(line: Int): Int
+    fun length(line: Int): Int
+    fun lineForOffset(offset: Int): Int
+}
+
+/** Where spans go (the editor's Spannable in the app). */
+interface HighlightSink {
+    fun clear(from: Int, to: Int)
+    fun span(color: Int, from: Int, to: Int)
+}
+
+/** Token id → foreground colour; null = token not coloured. */
+fun interface TokenColors {
+    fun color(id: Int): Int?
+}
+
+/** Context at the start of each line (cache of the last highlighting pass; not persisted). */
+class LineContextCache {
+    private val list = ArrayList<TokenMarker.LineContext?>()
+
+    operator fun get(line: Int): TokenMarker.LineContext? = if (line < list.size) list[line] else null
+
+    operator fun set(line: Int, context: TokenMarker.LineContext?) {
+        if (line < 0) return
+        while (line >= list.size) list.add(null)
+        list[line] = context
+    }
+
+    fun clear() = list.clear()
+    fun size(): Int = list.size
+}
+
+/**
+ * Incremental highlighting pass (former Document.syntaxHighlight loop, 1.0.0 semantics):
+ * lines [lstart, lend] are visible; with [change] the edited range [start, end] is re-marked and marking continues
+ * past it until a line's end context matches the cached start context of the next line. Lines highlighted in the
+ * previous pass ([lastStart], [lastEnd]) that are no longer visible lose their spans.
+ *
+ * 2.0.0: the pass starts at the first line that can need work instead of line 0 – every line before it only
+ * carried the cached context forward (see [firstLine]); the result is identical (host test highlighterFromTop).
+ */
+object Highlighter {
+    @JvmStatic
+    fun run(
+        marker: TokenMarker, text: CharSequence, lines: HighlightLines, cache: LineContextCache, sink: HighlightSink,
+        colors: TokenColors, start: Int, end: Int, lstart: Int, lend: Int, change: Boolean, lastStart: Int, lastEnd: Int,
+    ) = runFrom(marker, text, lines, cache, sink, colors, start, end, lstart, lend, change, lastStart, lastEnd, -1)
+
+    /** First line whose handling differs from "take the cached context of the next line". */
+    internal fun firstLine(lines: HighlightLines, start: Int, end: Int, lstart: Int, stopAfter: Int, change: Boolean, lastStart: Int): Int {
+        var first = minOf(lstart, lastStart, stopAfter)
+        if (change && end >= 0) first = minOf(first, if (start <= 0) 0 else lines.lineForOffset(start))
+        return maxOf(0, first)
+    }
+
+    /** [from] < 0: computed with [firstLine]; 0: the literal 1.0.0 pass from the first line. */
+    internal fun runFrom(
+        marker: TokenMarker, text: CharSequence, lines: HighlightLines, cache: LineContextCache, sink: HighlightSink,
+        colors: TokenColors, start: Int, end: Int, lstart: Int, lend: Int, change: Boolean, lastStart: Int, lastEnd: Int,
+        from: Int,
+    ) {
+        var stopAfter = lend
+        if (change && end >= 0) stopAfter = maxOf(lend, lines.lineForOffset(end))
+        val count = lines.count()
+        var line = if (from >= 0) from else firstLine(lines, start, end, lstart, stopAfter, change, lastStart)
+        if (line >= count) return
+        var offset = lines.start(line)
+        var context: TokenMarker.LineContext? = if (line == 0) null else cache[line]
+        val segment = Segment()
+        while (line < count) {
+            val length = lines.length(line)
+            val nextCached = cache[line + 1]
+            val atStart = context
+            val visible = line in lstart..lend
+            if (line in lastStart..lastEnd && !visible) sink.clear(offset, offset + length)
+            val inChange = change && start <= offset + length && end >= offset
+            val mark = inChange || (!change && visible) || (cache[line] !== context && visible)
+            if (mark) {
+                sink.clear(offset, offset + length)
+                try {
+                    val handler = DefaultTokenHandler()
+                    segment.set(text, lines.start(line), length)
+                    context = LongLines.markTokens(marker, context, handler, segment)
+                    var token = handler.getTokens()
+                    while (token != null) {
+                        if (visible && token.length > 0) {
+                            val color = colors.color(token.id.toInt())
+                            if (color != null) sink.span(color, offset + token.offset, offset + token.offset + token.length)
+                        }
+                        token = token.next
+                    }
+                } catch (e: Exception) {
+                }
+                cache[line] = atStart
+            } else {
+                context = cache[line + 1]
+            }
+            if (line >= stopAfter && nextCached != null && nextCached == context) return
+            offset += length + 1
+            line++
+        }
+    }
+}

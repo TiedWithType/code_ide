@@ -1,0 +1,320 @@
+// Port of com.aor.droidedit.document.Document (M2b). Java-serialized in droidedit.tmp (open tabs): class name,
+// field names/types (transient included) and serialVersionUID stay as in 1.0.0 (tools/serial_compat.sh).
+package com.aor.droidedit.document
+
+import android.content.Context
+import android.preference.PreferenceManager
+import android.text.Spannable
+import android.util.Log
+import android.widget.EditText
+import com.aor.droidedit.document.Encoding.BOM
+import com.aor.droidedit.fs.implementation.FSFile
+import com.aor.droidedit.fs.implementation.local.LocalFileSystem
+import com.aor.droidedit.theme.Theme
+import com.code.ide.compat.AppText
+import com.code.ide.compat.DocumentStreamWriter
+import com.code.ide.compat.LargeFileGuard
+import com.code.ide.compat.LineIndex
+import com.code.ide.compat.PieceTable
+import com.code.ide.compat.UriBridge
+import com.code.ide.compat.WordCount
+import com.code.ide.syntax.HighlightLines
+import com.code.ide.syntax.HighlightSink
+import com.code.ide.syntax.Highlighter
+import com.code.ide.syntax.LineContextCache
+import com.code.ide.syntax.Mode
+import com.code.ide.syntax.ModeProvider
+import com.code.ide.syntax.TokenMarker
+import java.io.BufferedWriter
+import java.io.File
+import java.io.FileInputStream
+import java.io.IOException
+import java.io.OutputStreamWriter
+import java.io.Serializable
+import java.util.Vector
+
+class Document private constructor() : Serializable {
+    // context at the start of each line (1.0.0: ArrayList<LineContext>); transient, not part of the saved state
+    @Transient private var baseToken: LineContextCache? = null
+    private var bom: BOM = BOM.NONE
+    @JvmField protected var changed = false
+    private var clearNext = false
+    @JvmField protected var encodingHumanName: String? = null
+    @JvmField protected var encodingJavaName: String? = null
+    @Transient private var indexedText: CharSequence? = null
+    private var lastSHLineEnd = 0
+    private var lastSHLineStart = 0
+    @Transient private var lineIndex: LineIndex? = null
+    private var mFile: FSFile? = null
+    @Transient private var mMode: Mode? = null
+    @Transient private var mTokenMarker: TokenMarker? = null
+    private var redo: Vector<Change> = Vector()
+    private var scrollPositionX = 0
+    private var scrollPositionY = 0
+    private var selectionEnd = 0
+    private var selectionStart = 0
+    @JvmField protected var text: PieceTable = PieceTable.of("")
+    private var undo: Vector<Change> = Vector()
+
+    constructor(context: Context) : this() {
+        val e = Encoding.getDefaultEncoding(context)
+        encodingJavaName = e.getJavaName()
+        encodingHumanName = e.getHumanName()
+    }
+
+    constructor(file: FSFile?, encoding: Encoding) : this() {
+        mFile = file
+        encodingJavaName = encoding.getJavaName()
+        encodingHumanName = encoding.getHumanName()
+        bom = encoding.getBom()
+    }
+
+    // --- file -------------------------------------------------------------------------------------------------
+
+    fun getFile(): FSFile? = mFile
+    fun setFile(file: FSFile?) { mFile = file }
+    fun getName(): String = mFile?.getName() ?: AppText.untitled()
+    fun getPath(): String? = mFile?.getPath()
+
+    fun getExtension(): String? {
+        val name = mFile?.getName() ?: return null
+        return if (name.contains('.')) name.substring(name.lastIndexOf('.') + 1) else null
+    }
+
+    fun isDropbox(): Boolean = false
+
+    fun isLocal(): Boolean {
+        val fs = mFile?.fileSystem ?: return true
+        return fs is LocalFileSystem
+    }
+
+    override fun toString(): String = if (changed) getName() + " *" else getName()
+
+    // --- encoding ---------------------------------------------------------------------------------------------
+
+    fun getEncoding(): Encoding = Encoding(encodingJavaName!!, encodingHumanName!!)
+    fun getHumanEncoding(): CharSequence? = encodingHumanName
+    fun getJavaEncoding(): String? = encodingJavaName
+    fun usesBOM(): Boolean = bom != BOM.NONE
+
+    fun setEncoding(encoding: Encoding) {
+        encodingJavaName = encoding.getJavaName()
+        encodingHumanName = encoding.getHumanName()
+        bom = encoding.getBom()
+    }
+
+    // --- load / save ------------------------------------------------------------------------------------------
+
+    @Throws(Exception::class)
+    fun load(context: Context, unused: Boolean) = load(context, mFile!!.localPath!!)
+
+    @Throws(IOException::class)
+    fun load(context: Context, path: String) {
+        val file = File(path)
+        val head = ByteArray(4)
+        val n = FileInputStream(file).use { it.read(head) }
+        bom = DocumentIo.detectBom(head, n)
+        DocumentIo.encodingFor(bom)?.let { encodingJavaName = it[0]; encodingHumanName = it[1] }
+        val skip = DocumentIo.bomBytes(bom).size
+        val input = FileInputStream(file)
+        if (skip > 0) input.read(ByteArray(skip))
+        text = PieceTable.of(LargeFileGuard.readSequence(context, input, file.length() - skip,
+            DocumentIo.charsetName(encodingJavaName!!)))
+        lineIndex = null
+        indexedText = null
+        changed = false
+    }
+
+    @Throws(Exception::class)
+    fun save(context: Context, unused: Boolean) {
+        val target = File(mFile!!.localPath!!)
+        // 2.0.0: written to a temp file next to the target and renamed (a failed save keeps the old file)
+        DocumentIo.writeAtomically(target) { out ->
+            out.write(DocumentIo.bomBytes(bom))
+            val writer = BufferedWriter(OutputStreamWriter(out, DocumentIo.charsetName(encodingJavaName!!)))
+            DocumentStreamWriter.write(text, writer, context)
+            writer.flush()
+        }
+        UriBridge.afterSave(context, target)
+    }
+
+    // --- text, selection, undo --------------------------------------------------------------------------------
+
+    fun getText(): String = text.toString()
+
+    fun setText(value: String) {
+        text = PieceTable.of(value)
+        lineIndex = null
+        indexedText = null
+    }
+
+    fun changed(): Boolean = changed
+    fun setChanged(value: Boolean) { changed = value }
+    fun getChangedMark(): String = if (changed) "*" else ""
+
+    fun getNumberWords(): String = getNumberWords(0, text.length)
+    fun getNumberWords(start: Int, end: Int): String = WordCount.numberWords(text, start, end)
+
+    fun getScrollPositionX(): Int = scrollPositionX
+    fun getScrollPositionY(): Int = scrollPositionY
+    fun setScrollPosition(x: Int, y: Int) { scrollPositionX = x; scrollPositionY = y }
+    fun getSelectionStart(): Int = selectionStart
+    fun getSelectionEnd(): Int = selectionEnd
+    fun setSelection(start: Int, end: Int) { selectionStart = start; selectionEnd = end }
+
+    fun canUndo(): Boolean = undo.size > 0
+    fun canRedo(): Boolean = redo.size > 0
+
+    fun undo(): Change? {
+        var caret = 0
+        var change: Change? = null
+        if (undo.isNotEmpty()) {
+            change = undo.lastElement()
+            undo.removeElement(change)
+            text.replace(change.getStart(), change.getNewText().length, change.getOldText())
+            redo.insertElementAt(change, 0)
+            changed = true
+            caret = change.getStart() + change.getOldText().length
+        }
+        selectionStart = caret
+        selectionEnd = caret
+        lineIndex = null
+        indexedText = null
+        return change
+    }
+
+    fun redo(): Change? {
+        var caret = 0
+        var change: Change? = null
+        if (redo.isNotEmpty()) {
+            change = redo.firstElement()
+            redo.removeElement(change)
+            text.replace(change.getStart(), change.getOldText().length, change.getNewText())
+            undo.addElement(change)
+            changed = true
+            caret = change.getStart() + change.getNewText().length
+        }
+        selectionEnd = caret
+        selectionStart = caret
+        lineIndex = null
+        indexedText = null
+        return change
+    }
+
+    /** Editor text changed at [start]: [before] chars replaced by [count] chars of [s]. */
+    fun textChanged(s: CharSequence, start: Int, before: Int, count: Int) {
+        try {
+            val edit = text.applyEdit(s, start, before, count) ?: return
+            val index = lineIndex
+            if (index != null) {
+                val lines = index.count()
+                val updated = index.updated(s, start, before, s.subSequence(start, start + count))
+                lineIndex = updated
+                indexedText = s
+                if (lines != updated.count()) clearBaseTokens()
+            }
+            val change = Change(start, edit[0], edit[1])
+            if (undo.size > 0 && undo.lastElement().compatible(change)) undo.lastElement().add(change)
+            else undo.addElement(change)
+            while (true) {
+                UndoBudget.trim(undo, redo, UNDO_BUDGET)
+                if (undoLevel == 0 || undo.size <= undoLevel) break
+                undo.removeAt(0)
+            }
+            redo.clear()
+            changed = true
+        } catch (e: Exception) {
+            lineIndex = null
+            indexedText = null
+        }
+    }
+
+    // --- syntax -----------------------------------------------------------------------------------------------
+
+    fun getSyntaxName(context: Context?): String? = mMode?.getName()
+
+    fun setTokenMarker(modeName: String?, context: Context) {
+        if (ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(context)
+        mMode = ModeProvider.instance.getMode(modeName)
+        mTokenMarker = mMode?.getTokenMarker(context)
+        clearNext = true
+    }
+
+    private fun updateTokenMarker(context: Context) {
+        if (mTokenMarker != null) return
+        if (ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(context)
+        val preferred = getExtension()?.let {
+            @Suppress("DEPRECATION")
+            PreferenceManager.getDefaultSharedPreferences(context).getString("syntax.$it", null)
+        }
+        val mode = if (preferred == null) ModeProvider.instance.getModeForFile(getName(), null)
+        else ModeProvider.instance.getMode(preferred)
+        if (mode != null) mTokenMarker = mode.getTokenMarker(context)
+        mMode = mode
+    }
+
+    private fun contexts(): LineContextCache = baseToken ?: LineContextCache().also { baseToken = it }
+
+    fun clearBaseTokens() {
+        baseToken?.clear()
+    }
+
+    fun clearSyntaxHighlighting(spannable: Spannable, start: Int, end: Int) {
+        for (span in spannable.getSpans(start, end, SyntaxHighlightSpan::class.java)) spannable.removeSpan(span)
+    }
+
+    fun clearSyntaxHighlighting(editor: EditText) {
+        clearSyntaxHighlighting(editor.text, 0, text.toString().length)
+        clearBaseTokens()
+    }
+
+    /**
+     * Highlights lines [lstart]..[lend] of [editor]; with [change] the edited range [start]..[end] is re-marked
+     * (see Highlighter). Called on the UI thread by DroidEditActivity's highlighting runnable.
+     */
+    fun syntaxHighlight(editor: EditText, theme: Theme, start: Int, end: Int, lstart: Int, lend: Int, change: Boolean, context: Context) {
+        try {
+            updateTokenMarker(context)
+            val marker = mTokenMarker
+            if (marker == null) {
+                if (clearNext) clearSyntaxHighlighting(editor)
+                clearNext = false
+                return
+            }
+            val spannable = editor.text
+            var index = lineIndex
+            if (indexedText !== spannable || index == null || spannable.length != index.textLength()) {
+                index = LineIndex.of(spannable)
+                lineIndex = index
+                indexedText = spannable
+            }
+            val lines = index!!
+            Highlighter.run(marker, spannable, object : HighlightLines {
+                override fun count() = lines.count()
+                override fun start(line: Int) = lines.start(line)
+                override fun length(line: Int) = lines.length(line)
+                override fun lineForOffset(offset: Int) = lines.lineForOffset(offset)
+            }, contexts(), object : HighlightSink {
+                override fun clear(from: Int, to: Int) = clearSyntaxHighlighting(spannable, from, to)
+                override fun span(color: Int, from: Int, to: Int) =
+                    spannable.setSpan(SyntaxHighlightSpan(color), from, to, Spannable.SPAN_EXCLUSIVE_INCLUSIVE)
+            }, { id -> theme.getStyleForToken(id)?.getForeground() },
+                start, end, lstart, lend, change, lastSHLineStart, lastSHLineEnd)
+        } catch (e: Error) {
+            Log.e("DroidEdit", "", e)
+        }
+        lastSHLineStart = lstart
+        lastSHLineEnd = lend
+    }
+
+    companion object {
+        private const val serialVersionUID = 5694953733319378323L
+        private const val UNDO_BUDGET = 4 * 1024 * 1024
+        private var undoLevel = 100
+
+        @JvmStatic
+        fun setUndoLevel(level: Int) {
+            undoLevel = level
+        }
+    }
+}

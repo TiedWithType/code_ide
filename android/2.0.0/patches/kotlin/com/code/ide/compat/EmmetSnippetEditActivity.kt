@@ -1,5 +1,6 @@
 package com.code.ide.compat
 
+import com.code.ide.syntax.CompiledXml
 import android.app.Activity
 import android.graphics.Typeface
 import android.os.Bundle
@@ -178,7 +179,7 @@ class EmmetSnippetEditActivity : Activity() {
         out.addAll(SnippetData.MODES)
         val others = sortedSetOf<String>()
         try {
-            val catalog = assets.open("syntax/modes/catalog").use { it.readBytes().toString(Charsets.UTF_8) }
+            val catalog = CompiledXml.assetText(assets.open("syntax/modes/catalog"))
             Regex("<MODE\\s+NAME=\"([^\"]+)\"").findAll(catalog).forEach {
                 val name = it.groupValues[1].lowercase(Locale.ROOT)
                 if (!name.startsWith("common") && SnippetData.isLanguage(name) && !SnippetData.isMode(name)) others.add(name)

@@ -92,11 +92,21 @@ public class SerialCompat {
         out.add(make(cl, "com.aor.droidedit.document.Encoding", new Class<?>[]{String.class, String.class}, "Cp1250", "Eastern (Windows-1250)"));
         Class<?> reason = Class.forName("com.aor.droidedit.fs.exception.FSException$REASON", true, cl);
         out.add(make(cl, "com.aor.droidedit.fs.exception.FSException", new Class<?>[]{String.class, reason}, "msg", en(cl, reason.getName(), "PERMISSION")));
+        Object enc = make(cl, "com.aor.droidedit.document.Encoding", new Class<?>[]{String.class, String.class, bom}, "UnicodeBigUnmarked", "UTF-16-BE", en(cl, bom.getName(), "UTF_16_BE"));
+        Object doc = make(cl, "com.aor.droidedit.document.Document",
+            new Class<?>[]{Class.forName("com.aor.droidedit.fs.implementation.FSFile", true, cl), enc.getClass()}, file, enc);
+        call(doc, "setText", "zażółć\nlinia 2\n");
+        call(doc, "setSelection", 3, 9);
+        call(doc, "setScrollPosition", 12, 340);
+        call(doc, "setChanged", true);
+        out.add(doc);
         return out;
     }
 
     static final String[] GETTERS = {"getPath", "getName", "getLocalPath", "isDownloaded", "getLastModified", "getFileSystem",
-        "getStart", "getOldText", "getNewText", "getType", "getHumanName", "getJavaName", "getBom", "getReason", "getMessage", "getSize"};
+        "getStart", "getOldText", "getNewText", "getType", "getHumanName", "getJavaName", "getBom", "getReason", "getMessage", "getSize",
+        "getText", "getSelectionStart", "getSelectionEnd", "getScrollPositionX", "getScrollPositionY", "changed", "getJavaEncoding",
+        "getHumanEncoding", "usesBOM", "canUndo", "getExtension", "getChangedMark"};
 
     static String view(Object o) {
         StringBuilder b = new StringBuilder(o.getClass().getName());

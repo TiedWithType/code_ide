@@ -19,13 +19,16 @@ syntax/tools/|Dump (tokeny), CommentProbe, NumProbe, audit.py (audyt statyczny)
 syntax/TEST_RESULTS.txt|1. wiersz = wynik EngineRegression (aktualizuj przy nowym przypadku)
 android/emmet/|adapter.js (rozwinięcia, podpowiedzi, htmlContext), build.cjs, test.cjs; bundle → android/<wersja>/patches/assets/emmet/emmet.js
 android/2.0.0/build.sh|BAZA.apk KEY CERT OUT: apktool d → apply.py → wersja w apktool.yml → apktool b → classes3.dex → zipalign → podpis
-android/2.0.0/patches/apply.py|VERSION/CODENAME/PREV, --version-code, --check-modes; łatki przyrostowe względem PREV (kroki poprzedniego wydania są w bazowym APK, historia w tagu v1.0.0); help_version, syntax_modes (minifikacja + kontrola drzewa XML), compress_dex, manifest, base64, dead_resources
+android/2.0.0/patches/apply.py|VERSION/CODENAME/PREV, --version-code, --check-modes; łatki przyrostowe względem PREV (kroki poprzedniego wydania są w bazowym APK, historia w tagu v1.0.0); help_version, syntax_modes (minifikacja + kontrola drzewa XML + compile_xml: tryby skompilowane, --compile-modes/--decompile-modes), compress_dex, manifest, base64, dead_resources
 android/2.0.0/patches/build_kotlin.sh|stuby javac → kotlinc → R8 → classes3.dex; deps.txt = biblioteki AndroidX (SHA-256)
 android/2.0.0/patches/stubs/|sygnatury klas ze smali tylko do kompilacji (R: pola nie-final, wartości z prawdziwego R)
 A/util/Util.kt|Alert, Buttonizer, FontTypes, FontUtils (cache krojów), StringFormatter, TooltipListener (M2)
-A/document/Change.kt|Change, Encoding (BOM po nazwie – naprawa UTF_32), UndoBudget, SyntaxHighlightSpan; Document nadal smali (M2b)
+A/document/Change.kt|Change, Encoding (BOM po nazwie – naprawa UTF_32), UndoBudget, SyntaxHighlightSpan
+A/document/Document.kt|Document (M2b): pola/SUID jak 1.0.0 (karty droidedit.tmp); load/save (zapis atomowy), undo/redo, textChanged, syntaxHighlight → K/syntax/Highlighter
+A/document/DocumentIo.kt|czyste części I/O: BOM (wykrywanie, bajty), nazwy kodowań, writeAtomically (temp + rename; link symboliczny i brak praw do folderu → zapis w miejscu)
+A/fs/implementation/FsJson.kt|JSON plików/folderów (LocalFile/Folder, SafFile/Folder; fs po UID) dla Ostatnich i ostatniego folderu
 A/fs/implementation/FileSystem.kt|FSElement/FSFile/FSFolder/FileSystem – pola, nazwy i serialVersionUID jak 1.0.0 (serializowane w kartach, ostatnich, last_folder_*)
-A/fs/implementation/local/Local.kt, recent/Recent.kt|LocalFile/Folder/FileSystem, RecentFileSystem (prefs recent.0–9, B64 serializacji)
+A/fs/implementation/local/Local.kt, recent/Recent.kt|LocalFile/Folder/FileSystem, RecentFileSystem (prefs recent.json; recent.0–9 z 1.0.0 migrowane raz)
 A/fs/tasks/Tasks.kt|FsTask (jeden wątek w tle, wynik na wątku głównym, cancel) + 7 zadań; apply.py m2_kotlin: execute(Object[]) → execute()
 android/2.0.0/patches/verify_links.py|odwołania i dostępność w zdekompilowanym APK
 android/2.0.0/test/|HostTests.kt + run_host_tests.sh (JVM, czysta logika; deps.txt na classpath)
@@ -51,6 +54,9 @@ K/compat/LongLines.kt|linie > 10 000 znaków bez kolorowania
 K/compat/LargeFileGuard.kt|odczyt z kontrolą pamięci, limit 1 MB, CR/CRLF → LF
 K/compat/PieceTableFactory.kt|bufor PieceTable dla ≥ 256 Ki znaków (rdzeń bufora w smali)
 K/compat/DocumentStreamWriter.kt|zapis strumieniowy z końcami linii
+K/syntax/|silnik składni (M3a, dawne highlighting/*): TokenMarker, ParserRule(Set), Token, Segment, Modes (Mode, ModeProvider, katalog, XMLUtilities), XModeHandler
+K/syntax/Highlighter.kt|pętla kolorowania (dawne Document.syntaxHighlight): start od pierwszej potrzebnej linii, LineContextCache; test hosta różnicowy z przebiegiem od linii 0
+K/syntax/CompiledXml.kt|tryby i katalog skompilowane (apply.py compile_xml, expat): replay zdarzeń SAX do tych samych handlerów; text()/assetText() – równoważny XML dla LineComments i edytora snippetów
 K/compat/RecoveryTicker.kt, StateIo.kt|punkt kontrolny sesji co 15 s, odzyskiwanie
 K/compat/UriBridge.kt|otwieranie content:// z zapisem do oryginału
 K/compat/StorageAccess.kt|uprawnienia (wszystkie pliki), wybór folderu SAF, wynik onActivityResult
