@@ -198,6 +198,47 @@ fun largeFiles() {
     eq("limit w komunikacie", LargeFileGuard.mb(LargeFileGuard.maxFileSize()), "1.0 MB")
 }
 
+fun lineComments() {
+    val js = LineComments.Tokens("//", "/*", "*/")
+    val css = LineComments.Tokens(null, "/*", "*/")
+    val html = LineComments.Tokens(null, "<!--", "-->")
+    fun run(t: String, s: Int, e: Int, k: LineComments.Tokens): String {
+        val ed = LineComments.toggle(t, s, e, k)!!
+        return t.substring(0, ed.start) + ed.text + t.substring(ed.end)
+    }
+    eq("linia – dodanie", run("a\n  b()\nc", 3, 3, js), "a\n  // b()\nc")
+    eq("linia – usunięcie", run("a\n  // b()\nc", 3, 3, js), "a\n  b()\nc")
+    eq("bez spacji po //", run("//x", 0, 0, js), "x")
+    val t = "if (a) {\n    x();\n\n  y();\n}"
+    eq("kilka linii, wspólne wcięcie, pusta bez zmian", run(t, 9, 25, js), "if (a) {\n  //   x();\n\n  // y();\n}")
+    eq("i z powrotem", run(run(t, 9, 25, js), 9, 31, js), t)
+    eq("mieszane – dodaje wszędzie", run("// a\nb", 0, 6, js), "// // a\n// b")
+    eq("zaznaczenie do początku linii nie obejmuje jej", run("a\nb\n", 0, 2, js), "// a\nb\n")
+    val c = LineComments.toggle("  abc", 3, 3, js)!!
+    eq("kursor przesunięty", c.selStart, 6)
+    eq("blok CSS", run("  color: red;", 0, 0, css), "  /* color: red; */")
+    eq("blok CSS – usunięcie", run("  /* color: red; */", 0, 0, css), "  color: red;")
+    eq("blok HTML kilka linii", run("<p>\n  x\n</p>", 0, 10, html), "<!-- <p>\n  x\n</p> -->")
+    eq("blok HTML – usunięcie", run("<!-- <p>\n  x\n</p> -->", 0, 20, html), "<p>\n  x\n</p>")
+    check("pusta linia – brak zmiany", LineComments.toggle("a\n\nb", 2, 2, js) == null)
+
+    val php = """<MODE><PROPS><PROPERTY NAME="commentStart" VALUE="/*"/><PROPERTY NAME="lineComment" VALUE="//"/>
+        <PROPERTY NAME="commentEnd" VALUE="*/"/></PROPS>
+        <RULES IGNORE_CASE="TRUE"><PROPS><PROPERTY NAME="commentStart" VALUE="&lt;!--"/><PROPERTY NAME="commentEnd" VALUE="--&gt;"/>
+        <PROPERTY NAME="lineComment" VALUE=""/></PROPS><SPAN/></RULES>
+        <RULES SET="TAGS"><PROPS><PROPERTY NAME="lineComment" VALUE="x"/></PROPS></RULES></MODE>"""
+    val (mode, main) = LineComments.parseMode(php)
+    eq("PHP – właściwości trybu", mode, js)
+    eq("PHP – główny zestaw (HTML)", main, html)
+    eq("PHP – w <?php", LineComments.at("<p>\n<?php\n\$a;", 13, mode, main), js)
+    eq("PHP – po ?>", LineComments.at("<?php ?>\n<p>", 12, mode, main), html)
+    val (hm, hmain) = LineComments.parseMode("""<MODE><PROPS><PROPERTY NAME="commentStart" VALUE="&lt;!--"/><PROPERTY NAME="commentEnd" VALUE="--&gt;"/></PROPS><RULES><SPAN/></RULES></MODE>""")
+    eq("HTML – w <script>", LineComments.at("<script>\nvar a", 14, hm, hmain).line, "//")
+    eq("HTML – w <style>", LineComments.at("<style type=\"x\">\nb{", 19, hm, hmain), css)
+    eq("HTML – po </script>", LineComments.at("<script></script>\n<p>", 21, hm, hmain), html)
+    eq("tryb bez komentarzy", LineComments.parseMode("<MODE><RULES/></MODE>").second.usable, false)
+}
+
 fun wordCount() {
     eq("słowa", WordCount.count("ala ma kota", 0, 11), 1 to 3)
     eq("linie", WordCount.count("a\nb\nc", 0, 5), 3 to 3)
@@ -210,7 +251,7 @@ fun wordCount() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "WordCount" to ::wordCount)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "WordCount" to ::wordCount)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
