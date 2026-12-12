@@ -59,6 +59,13 @@ Szczegóły wykonanych zmian: `POSTEPY.md`; testy urządzenia: `ZGODNOSC.md`; ma
 10. [x] Migracja `com.code.ide.compat` do Kotlina (2026.12.13). [ ] Dalej, tylko gdy daje korzyść: zadania plików (`ListFilesTask`, `DownloadFileTask`/`UploadFileTask`) – uproszczenie wokół SAF.
 11. [x] ~~Lustrzane pola~~ — 2026.12.15 (bloki kodu i własne snippety Emmet).
 
+## Decyzje
+
+- targetSdk zostaje 34 (2026-12-15): dystrybucja przez GitHub, brak wymogu Play; 35 wymaga edge-to-edge (albo
+  wyłączenia go atrybutem motywu) i przeglądu intencji, 36 dodatkowo predictive back (3 klasy z `onBackPressed`).
+- Zadania plików (`DownloadFileTask`/`UploadFileTask`/`InitializationTask`, `AsyncTask`, smali) zostają; uproszczenie
+  tylko przy konkretnym problemie (wydajność SAF, błędy zapisu) albo przy podnoszeniu targetSdk.
+
 ## Zasady (przypomnienie z `reguły.md`)
 
 - Commit, push, tag i Release tylko za wyraźną zgodą i w podanym zakresie.
