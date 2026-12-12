@@ -16,4 +16,4 @@
 2.0.0|x|i|M2a: util, fs, Change/Encoding/UndoBudget/SyntaxHighlightSpan → Kotlin (−43 klasy smali), FsTask zamiast AsyncTask, tools/serial_compat.sh
 2.0.0|x|p|M2a: Encoding – BOM UTF-32 BE/LE z nazwy (wcześniej zamienione), komunikat „nie można odczytać folderu” EN/PL zamiast stałego PL, last_folder: flush przed sync
 2.0.0|x|b|46c07109…a20f: check_apk OK (host 257, serializacja = 1.0.0 (55), silnik = 1.0.0, verify_links 655/0), APK 1272 KB
-2.0.0|o|t|DEVICE_TESTS.psv 19–22 na telefonie (build 46c07109…a20f)
+2.0.0|x|t|DEVICE_TESTS.psv 19–22 potwierdzone na telefonie (build 46c07109…a20f)

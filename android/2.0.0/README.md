@@ -34,4 +34,4 @@ sh tools/size_report.sh OUT.apk BAZA_1.0.0.apk
   regresja jEdit na trybach z APK (237 / 367), **silnik aplikacji 1.0.0 vs 2.0.0: tokeny identyczne** (33 pliki),
   **serializacja zgodna z 1.0.0** (55 sprawdzeń), Emmet 73 + podpowiedzi 15, host 257. APK 1272 KB.
 - APK SHA-256: `46c07109d71783f47c6ea2b000040b69ce34278b8b1a0d593ce519469cd0a20f`, `.idsig`: `fcc8d8e3a6a271c4a7203fd57422de7caf5f3847ae113f9fe4e8fd5437cf089d`.
-- Punkty 14–18 potwierdzone (build `ec7aa2ef…29e3`); **19–22 (M2a): test na urządzeniu niewykonany**.
+- Punkty 14–18 potwierdzone (build `ec7aa2ef…29e3`); 19–22 (M2a) potwierdzone na telefonie (build `46c07109…a20f`).
