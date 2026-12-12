@@ -8,7 +8,11 @@ import android.content.SharedPreferences
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.preference.PreferenceManager
+import android.text.Editable
+import android.text.InputFilter
 import android.text.InputType
+import android.text.TextWatcher
+import android.view.inputmethod.EditorInfo
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MenuItem
@@ -17,11 +21,13 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.EditText
-import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Spinner
 import android.widget.Switch
 import android.widget.TextView
 import com.aor.droidedit.document.Encoding
@@ -54,8 +60,15 @@ class Preferences : Activity() {
             APPEARANCE -> "pref_cat_appearance"; EDITOR -> "pref_cat_editor"; SHORTCUTS -> "pref_cat_shortcuts"; else -> null
         }?.let { title = AppUi.text(this, it) }
         actionBar?.setDisplayHomeAsUpEnabled(true)
-        list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        list = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            // pola liczb w wierszach nie łapią fokusu (ani klawiatury) przy otwarciu ekranu
+            isFocusableInTouchMode = true
+            descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
+        }
         setContentView(ScrollView(this).apply { addView(list) })
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
+            WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
     }
 
     override fun onResume() {
@@ -79,6 +92,7 @@ class Preferences : Activity() {
         }
         updateDependents()
         AppUi.applyFont(list)
+        list.requestFocus()
     }
 
     // --- strony ----------------------------------------------------------------------------------------------
@@ -165,43 +179,64 @@ class Preferences : Activity() {
         if (dependsOn != null) dependents.add(dependsOn to row.view)
     }
 
+    /** Lista rozwijana w wierszu (czcionka, kodowanie, koniec linii). */
     private fun choice(key: String, def: String, title: String, summary: String, dialogTitle: String,
                        labels: Array<String>, values: Array<String>) {
-        row(null, t(title), t(summary)) {
-            val current = values.indexOf(prefs.getString(key, def))
-            AppUi.show(AlertDialog.Builder(this)
-                .setTitle(t(dialogTitle))
-                .setSingleChoiceItems(labels, current) { d, which ->
-                    prefs.edit().putString(key, values[which]).apply()
-                    d.dismiss()
+        val spinner = Spinner(this, Spinner.MODE_DROPDOWN).apply {
+            prompt = t(dialogTitle)
+            adapter = ArrayAdapter(this@Preferences, android.R.layout.simple_spinner_item, labels).apply {
+                setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            }
+            setSelection(values.indexOf(prefs.getString(key, def)).coerceAtLeast(0), false)
+            onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                    if (prefs.getString(key, def) != values[position]) prefs.edit().putString(key, values[position]).apply()
+                    view?.let { AppUi.applyFont(it) }
                 }
-                .setNegativeButton(android.R.string.cancel, null))
+                override fun onNothingSelected(parent: AdapterView<*>?) {}
+            }
         }
+        row(null, t(title), t(summary), spinner, below = true) { spinner.performClick() }
     }
 
+    /** Liczba edytowana w polu obok opisu; zapis przy każdej zmianie, puste pole wraca do zapisanej wartości. */
     private fun number(key: String, def: String, title: String, summary: String, dialogTitle: String, dependsOn: String? = null) {
-        val row = row(null, t(title), t(summary)) {
-            val input = EditText(this).apply {
-                inputType = InputType.TYPE_CLASS_NUMBER
-                setSingleLine()
-                setText(prefs.getString(key, def))
-                selectAll()
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+            filters = arrayOf(InputFilter.LengthFilter(5))
+            setSingleLine()
+            gravity = Gravity.CENTER
+            minEms = 3
+            contentDescription = t(dialogTitle)
+            setText(prefs.getString(key, def))
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun afterTextChanged(e: Editable?) {
+                    val v = e?.toString().orEmpty()
+                    if (v.isNotEmpty() && v != prefs.getString(key, def)) prefs.edit().putString(key, v).apply()
+                }
+            })
+            setOnFocusChangeListener { _, focus ->
+                if (focus) selectAll() else if (text.isEmpty()) setText(prefs.getString(key, def))
             }
-            val pad = dp(20)
-            val box = FrameLayout(this).apply { setPadding(pad, pad / 2, pad, 0); addView(input) }
-            val dialog = AppUi.show(AlertDialog.Builder(this)
-                .setTitle(t(dialogTitle))
-                .setView(box)
-                .setPositiveButton(android.R.string.ok) { _, _ -> prefs.edit().putString(key, input.text.toString()).apply() }
-                .setNegativeButton(android.R.string.cancel, null))
+            setOnEditorActionListener { v, _, _ ->
+                v.clearFocus()
+                (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(v.windowToken, 0)
+                list.requestFocus()
+                true
+            }
+        }
+        val row = row(null, t(title), t(summary), input) {
             input.requestFocus()
-            dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+            (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(input, 0)
         }
         if (dependsOn != null) dependents.add(dependsOn to row.view)
     }
 
     private fun link(icon: String?, title: String, summary: String, click: () -> Unit) {
-        row(icon, t(title), t(summary), null, click)
+        row(icon, t(title), t(summary), null, click = click)
     }
 
     private fun shortcut(s: ShortcutItem) {
@@ -217,9 +252,14 @@ class Preferences : Activity() {
     private fun updateDependents() {
         for ((key, view) in dependents) {
             val on = prefs.getBoolean(key, false)
-            view.isEnabled = on
+            enable(view, on)
             view.alpha = if (on) 1f else 0.4f
         }
+    }
+
+    private fun enable(v: View, on: Boolean) {
+        v.isEnabled = on
+        if (v is ViewGroup) for (i in 0 until v.childCount) enable(v.getChildAt(i), on)
     }
 
     // --- okna ------------------------------------------------------------------------------------------------
@@ -319,7 +359,8 @@ class Preferences : Activity() {
         })
     }
 
-    private fun row(icon: String?, title: String, sub: String?, widget: View? = null, click: () -> Unit): Row {
+    private fun row(icon: String?, title: String, sub: String?, widget: View? = null, below: Boolean = false,
+                    click: () -> Unit): Row {
         val line = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -346,7 +387,9 @@ class Preferences : Activity() {
         }
         texts.addView(subView)
         line.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        if (widget != null) line.addView(widget, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+        if (widget != null && below) texts.addView(widget, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4); marginStart = -dp(8) })
+        else if (widget != null) line.addView(widget, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
             ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(16) })
         list.addView(line)
         return Row(line, subView)
