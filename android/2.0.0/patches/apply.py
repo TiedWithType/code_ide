@@ -624,9 +624,14 @@ M5D_VIEWS = ('menuLayout', 'newFileButton', 'openFileButton', 'saveFileButton', 
 M5D_MENU_DRAWABLES = ('new_file_selector', 'open_file_selector', 'save_file_selector', 'close_file_selector',
                       'undo_selector', 'redo_selector', 'find_selector', 'share_selector', 'settings_selector',
                       'open_drawer_h', 'close_drawer_h')
-# podmenu „Tekst”: akcje z przewijanego wiersza dodatkowych klawiszy znikają z menu (zostają skróty i klawisze)
-M5D_TEXT_GONE = ('expand', 'toggle_comment', 'wrap_abbreviation', 'move_up', 'move_down', 'change_case', 'sort_lines',
-                 'remove_duplicates')
+M5D_BAR = ('new', 'open', 'save', 'close', 'undo', 'redo')   # przyciski EditorToolbar (+ Edytuj z listą)
+# ołówek (Material Icons „edit”, Apache 2.0): przycisk „Edytuj” z listą w pasku
+ICON_EDIT = ('<?xml version="1.0" encoding="utf-8"?>\n'
+             '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" '
+             'android:viewportWidth="24" android:viewportHeight="24">\n'
+             '    <path android:fillColor="#FFFFFFFF" android:pathData="M3,17.25V21h3.75L17.81,9.94l-3.75,-3.75L3,17.25z'
+             'M20.71,7.04c0.39,-0.39 0.39,-1.02 0,-1.41l-2.34,-2.34c-0.39,-0.39 -1.02,-0.39 -1.41,0l-1.83,1.83 3.75,3.75 1.83,-1.83z"/>\n'
+             '</vector>\n')
 DA = 'Lcom/aor/droidedit/DroidEditActivity;'
 
 
@@ -664,7 +669,8 @@ def drop_dead_blocks(t):
 
 def m5d_appearance(R):
     """M5d: pasek akcji, menu skrócone, karty, ukryta lista dokumentów i podzielony pasek – na stałe; bez dolnego menu
-    (menu_view), listy nawigacji ($62), menu action_bar i 5 przełączników w Ustawieniach. Podmenu „Tekst” w pasku."""
+    (menu_view), listy nawigacji ($62), menu action_bar i 5 przełączników w Ustawieniach. Pasek: EditorToolbar (nowy … ponów, Edytuj z listą); w menu ⋮
+    reszta, bez akcji z przewijanego wiersza klawiszy (podmenu Tekst usunięte)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
     for key, n in M5D_PREFS.items():   # getBoolean(key) ≡ true: znika odczyt i skok do gałęzi „wyłączone”
         t, k = re.subn(rf'    const-string/jumbo (v\d+), "{key}"\n\n    invoke-interface \{{v\d+, \1, v\d+\}}, '
@@ -759,14 +765,16 @@ def m5d_appearance(R):
     for q in R.glob('smali*/**/R$style.smali'):
         wr(q, re.sub(r'\.field public static final MenuIcon:I = 0x[0-9a-f]+\n\n?', '', rd(q)))
     assert '@style/MenuIcon' not in ''.join(rd(q) for q in R.glob('res/**/*.xml'))
-    # podmenu „Tekst” w pasku (zawsze), bez akcji z przewijanego wiersza klawiszy
+    # pasek: przyciski w widoku paska (EditorToolbar, cała szerokość); w menu ⋮ zostaje reszta
     p = R/'res/menu/alternative_action_bar.xml'; s = rd(p)
-    s = sub1(s, 'android:id="@id/action_text_actions" android:title="@string/action_bar_text_actions" android:showAsAction="ifRoom"',
-             'android:id="@id/action_text_actions" android:title="@string/action_bar_text_actions" android:showAsAction="always"', 'text_actions')
-    for a_ in M5D_TEXT_GONE:
-        s = sub1(s, re.search(rf'            <item [^>]*android:id="@id/action_{a_}"[^>]*/>\n', s).group(0), '', a_)
+    for a_ in M5D_BAR:
+        s = sub1(s, re.search(rf'    <item [^>]*android:id="@id/action_{a_}"[^>]*/>\n', s).group(0), '', a_)
+    s = sub1(s, re.search(r'    <item [^>]*android:id="@id/action_text_actions".*?\n    </item>\n', s, re.S).group(0), '', 'text_actions')
+    assert 'showAsAction="always"' not in s and 'showAsAction="ifRoom"' not in s
     wr(p, s)
-    print(f'  M5d wygląd: pasek akcji na stałe, bez dolnego menu ({len(gone)} klas), zasoby −{n + 1}, „Tekst” w pasku')
+    wr(R/'res/drawable/ic_bar_edit.xml', ICON_EDIT)
+    n += drop_resources(R, [('drawable', 'text')], [str(q.relative_to(R/'res')) for q in R.glob('res/drawable*/text.*')])
+    print(f'  M5d wygląd: pasek akcji na stałe, bez dolnego menu ({len(gone)} klas), zasoby −{n + 1}, pasek EditorToolbar')
 
 
 def share_send(R):

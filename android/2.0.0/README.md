@@ -77,6 +77,7 @@ sh tools/size_report.sh OUT.apk BAZA_1.0.0.apk
 - M5b (klawiatura edytora → EditorKeys, rejestr skrótów): `dd5c7525be0851cbfd9ea585a9f38b2071c9672c5c6c551c74e41e44f81281f5` – check_apk OK; punkty 36–37 niesprawdzone.
 - M5c (menu → EditorMenu, rejestr EditorActions): `4308398754b3316ff73f661a112367e29a56b635135d60a95fe703d288d99314` – check_apk OK; punkty 36–38 niesprawdzone.
 - M5d (jeden wygląd: pasek akcji + karty, bez dolnego menu, Tekst w pasku): `040b4a417bb75cea9f55d668cf40ede5f81bf06704b8c0cb01a90152f5323e32` – check_apk OK; punkty 36–39 niesprawdzone.
+- M5d poprawka (EditorToolbar: pasek na całą szerokość, ⋮ klikalne): `64b1dd483c65aadf2c3b254dc463aae1397ad383a51ed8831a37eeeeb4328a69` – check_apk OK; punkty 36–39 niesprawdzone.
 - M4d: `f9234bb7d09191eaf81823f5fb0aef2ad0fa876d13d625012b8c0d81e7a99e74` – check_apk OK (verify_links 520/0), APK 1156 KB; punkty 30–31 potwierdzone.
 - Punkty 14–18 potwierdzone (build `ec7aa2ef…29e3`); 19–22 (M2a) potwierdzone (build `46c07109…a20f`);
   23–26 (M2b, M3) potwierdzone (build `cbc1d713…fcc6`); 27–28 (M4a, M4b, Wyślij plik) potwierdzone (build `9be20b2a…a5b1`); 29–31 (M4c, M4d) potwierdzone (build `f9234bb7…9e74`).

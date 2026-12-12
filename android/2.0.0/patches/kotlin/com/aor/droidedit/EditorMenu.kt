@@ -1,7 +1,5 @@
 package com.aor.droidedit
 
-import android.content.ClipboardManager
-import android.content.Context
 import android.preference.PreferenceManager
 import android.view.Menu
 import android.view.MenuItem
@@ -11,7 +9,7 @@ import com.code.ide.compat.ReadOnlyGuard
 
 /**
  * Menu paska akcji edytora (M5c; dawniej onOptionsItemSelected/onPrepareOptionsMenu w smali, ~1100 linii).
- * Pozycja menu → nazwa zasobu → [EditorActions]; przełączniki zapisują preferencje jak w 1.0.0.
+ * Przyciski paska: [EditorToolbar]. Pozycja menu → nazwa zasobu → [EditorActions]; przełączniki zapisują preferencje jak w 1.0.0.
  */
 object EditorMenu {
 
@@ -36,6 +34,7 @@ object EditorMenu {
 
     @JvmStatic
     fun prepare(a: DroidEditActivity, menu: Menu) {
+        EditorToolbar.update(a)
         val p = prefs(a)
         check(menu, a, "action_read_only", p.getBoolean("readOnly", false))
         check(menu, a, "action_writer_mode", p.getBoolean("spellCheck", false))
@@ -55,14 +54,6 @@ object EditorMenu {
     fun selected(a: DroidEditActivity, item: MenuItem) {
         val name = try { a.resources.getResourceEntryName(item.itemId) } catch (e: Exception) { return }
         when (name) {
-            "action_text_actions" -> {   // podmenu „Tekst”: stan pozycji przed otwarciem
-                val sub = item.subMenu
-                val selection = a.textEditor.selectionStart != a.textEditor.selectionEnd
-                enable(sub, a, "action_cut", selection)
-                enable(sub, a, "action_copy", selection)
-                val clip = (a.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip
-                enable(sub, a, "action_paste", clip != null && clip.itemCount > 0 && !clip.getItemAt(0).coerceToText(a).isNullOrEmpty())
-            }
             "action_read_only" -> {
                 toggle(a, item, "readOnly")
                 ReadOnlyGuard.apply(a)
