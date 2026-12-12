@@ -1,6 +1,7 @@
 # Code IDE — instrukcje dla Claude
 
-Odpowiadaj po polsku. Obowiązują **`reguły.md`** (krótkie, przeczytaj zawsze). Najważniejsze:
+Odpowiadaj po polsku, zwięźle i na temat: wynik, sumy/commity tylko gdy potrzebne, bez powtarzania
+kontekstu i list oczywistych kroków. Obowiązują **`reguły.md`** (krótkie, przeczytaj zawsze). Najważniejsze:
 commit/push/tag/Release tylko za wyraźną zgodą i w zgodzonym zakresie; klucze podpisu wyłącznie ścieżką
 (nigdy do repo, nigdy nie wypisuj zawartości); test na urządzeniu zapisuj jawnie jako niewykonany.
 
