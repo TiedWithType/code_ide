@@ -27,8 +27,8 @@ STRINGS = {
     'action_bar_remove_duplicates': ('Remove duplicate lines', 'Usuń powtórzone linie'),
     'shortcut_pick_key': ('Choose key', 'Wybierz klawisz'),
     'pref_action_keys': ('Editing actions row', 'Wiersz akcji edycji'),
-    'pref_action_keys_active': ('Second row of extra keys: move lines, case, sort, duplicates, comment, Emmet, wrap.',
-                                'Drugi wiersz dodatkowych klawiszy: przenieś linie, wielkość liter, sortuj, powtórzone, komentarz, Emmet, owiń.'),
+    'pref_action_keys_active': ('Extra keys row continues with move lines, case, sort, duplicates, comment, Emmet, wrap – swipe it sideways.',
+                                'Wiersz dodatkowych klawiszy ma dalej: przenieś linie, wielkość liter, sortuj, powtórzone, komentarz, Emmet, owiń – przesuń go w bok.'),
     'pref_action_keys_inactive': ('Only the symbols row. Shown together with Extra Keys.',
                                   'Tylko wiersz symboli. Widoczny razem z dodatkowymi klawiszami.'),
     'storage_saf_rename_title': ('Folder name', 'Nazwa folderu'),
@@ -192,16 +192,23 @@ def shortcut_message(R):
 
 
 def extra_row(R):
-    """Wiersz akcji nad dodatkowymi klawiszami (ExtraRow.kt) i edycja skrótu dotykiem (ShortcutEditor.kt)."""
+    """Akcje w przewijanym wierszu dodatkowych klawiszy (ExtraRow.kt, ScrollKeyboardView.kt) i edycja skrótu dotykiem (ShortcutEditor.kt)."""
+    # jeden wiersz: symbole (jak w keyboard.xml) i za nimi akcje; szerokość klawisza tak, by spod krawędzi ekranu
+    # wystawał kawałek następnego (znak, że wiersz się przewija); ScrollKeyboardView zamiast KeyboardView w układach
     kb = rd(R/'res/xml/keyboard.xml')
     order = list(reversed(ROW))
     keys = ''.join(f'        <Key android:codes="{c}" android:keyLabel="{label}"'
-                   + (' android:keyEdgeFlags="left"' if i == 0 else ' android:keyEdgeFlags="right"' if i == len(order) - 1 else '')
-                   + ' />\n' for i, (c, label, _) in enumerate(order))
-    old = '<Row android:rowEdgeFlags="top|bottom">'
-    assert kb.count(old) == 1, 'keyboard.xml'
-    wr(R/'res/xml/keyboard_actions.xml',
-       kb.replace(old, f'<Row android:rowEdgeFlags="top">\n{keys}    </Row>\n    <Row android:rowEdgeFlags="bottom">'))
+                   + (' android:keyEdgeFlags="right"' if i == len(order) - 1 else '') + ' />\n'
+                   for i, (c, label, _) in enumerate(order))
+    assert kb.count('<Row') == 1 and kb.count('    </Row>') == 1 and kb.count(' android:keyEdgeFlags="right"') == 1, 'keyboard.xml'
+    out, n = re.subn(r'(<Keyboard [^>]*android:keyWidth=")[^"]*"', r'\g<1>8.6%p"', kb, count=1)
+    assert n == 1, 'keyboard.xml keyWidth'
+    out = out.replace(' android:keyEdgeFlags="right"', '').replace('    </Row>', keys + '    </Row>')
+    wr(R/'res/xml/keyboard_actions.xml', out)
+    for lay in ('editor_view.xml', 'editor_view_wrapped.xml'):
+        f = R/'res/layout'/lay
+        wr(f, sub1(rd(f), '<android.inputmethodservice.KeyboardView android:id="@id/keyboard"',
+                   '<com.code.ide.compat.ScrollKeyboardView android:id="@id/keyboard"', 'layout ' + lay))
 
     a = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; s = rd(a)
     cases = ''.join(f'\n    :pswitch_{TAG}_{-c}\n    invoke-virtual {{p0}}, Lcom/aor/droidedit/DroidEditActivity;->{m}()V\n\n    return-void\n'
@@ -310,7 +317,7 @@ def help_pages(R):
     p = R/'assets/help/pages/settings.html'; s = rd(p)
     s = sub1(s, '<li><strong>Extra Keys</strong> displays an additional keyboard row.</li>',
              '<li><strong>Extra Keys</strong> displays an additional keyboard row.</li>'
-             '<li><strong>Editing actions row</strong> adds a second row above it: <code>≡↑</code> <code>≡↓</code> move lines, '
+             '<li><strong>Editing actions row</strong> continues that row with editing actions – swipe the row sideways to reach them: <code>≡↑</code> <code>≡↓</code> move lines, '
              '<code>Aa</code> change case, <code>A–Z</code> sort lines, <code>1×</code> remove duplicate lines, '
              '<code>//</code> toggle comment, <code>Em</code> expand Emmet, <code>&lt;/&gt;</code> wrap with abbreviation.</li>',
              'help action row')

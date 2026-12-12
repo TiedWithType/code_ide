@@ -8,14 +8,15 @@ import android.preference.PreferenceManager
 import com.aor.droidedit.custom.CustomSwitchPreference
 
 /**
- * Wiersz akcji edycji nad wierszem dodatkowych klawiszy (ustawienie „actionKeys”, domyślnie wyłączone):
- * przenieś linie, wielkość liter, sortuj, powtórzone, komentarz, Emmet, owiń. Klawisze mają kody -101…-108,
- * obsługuje je DroidEditActivity.extraRowKey (łatka smali).
+ * Akcje edycji w wierszu dodatkowych klawiszy (ustawienie „actionKeys”, domyślnie wyłączone): za symbolami
+ * przenieś linie, wielkość liter, sortuj, powtórzone, komentarz, Emmet, owiń – jeden wiersz przewijany w bok
+ * (ScrollKeyboardView), żeby z paskiem podpowiedzi nie zajmować dwóch wierszy. Kody -101…-108 obsługuje
+ * DroidEditActivity.extraRowKey (łatka smali).
  */
 object ExtraRow {
     const val PREF = "actionKeys"
 
-    /** Wołane w onResume: układ z jednym albo dwoma wierszami (bez zmiany, gdy już ustawiony). */
+    /** Wołane w onStart: sam wiersz symboli albo symbole + akcje, przewijane (bez zmiany, gdy już ustawiony). */
     @JvmStatic
     fun apply(view: KeyboardView?) {
         if (view == null) return
@@ -24,6 +25,7 @@ object ExtraRow {
         if (view.tag == name) return
         val res = AppUi.id(ctx, name, "xml")
         if (res == 0) return
+        (view as? ScrollKeyboardView)?.scrollable = name == "keyboard_actions"
         view.keyboard = Keyboard(ctx.applicationContext, res)
         view.tag = name
     }

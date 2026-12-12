@@ -357,6 +357,10 @@ fun shortcutEditor() {
     eq("F5 bez Ctrl", e.change(none, 'k', android.view.KeyEvent.KEYCODE_F5).ctrl, false)
     eq("lista: 26+10 liter/cyfr, F1–F12", e.KEYS.count { it.second.length == 1 && it.second[0].isLetterOrDigit() } to e.KEYS.count { it.second.startsWith("F") && it.second.length > 1 }, 36 to 12)
     eq("lista bez powtórzeń kodów", e.KEYS.map { it.first }.toSet().size, e.KEYS.size)
+    eq("przewijanie: w zakresie", ScrollKeyboardView.clamp(-50f, 100f), -50f)
+    eq("przewijanie: nie dalej niż koniec", ScrollKeyboardView.clamp(-150f, 100f), -100f)
+    eq("przewijanie: nie w prawo", ScrollKeyboardView.clamp(20f, 100f), 0f)
+    eq("przewijanie: wiersz się mieści", ScrollKeyboardView.clamp(-20f, -5f), 0f)
 }
 
 fun main() {

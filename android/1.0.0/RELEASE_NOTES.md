@@ -9,7 +9,7 @@ First release with semantic versioning (`MAJOR.MINOR.PATCH`, tags `vX.Y.Z`); “
 - **Change case** (`Ctrl+U`): cycles UPPER → lower → Title Case for the selection or the word at the cursor.
 - **Sort lines** (`Ctrl+P`): sorts the selected lines (or the whole document) ignoring case; on already sorted lines it sorts descending. CRLF line endings are kept.
 - **Remove duplicate lines** (`Ctrl+I`): keeps the first copy of each line in the selection (or the whole document).
-- **Editing actions row** (Settings → Editor, below Extra Keys): a second row of extra keys with move lines, change case, sort, remove duplicates, toggle comment, Emmet expansion and wrap – one tap, no keyboard shortcut needed.
+- **Editing actions row** (Settings → Editor, below Extra Keys): the extra keys row continues with move lines, change case, sort, remove duplicates, toggle comment, Emmet expansion and wrap – swipe the row sideways, then one tap, no keyboard shortcut needed.
 - All shortcuts can be changed in the keyboard shortcut settings – now also by touch: tap Ctrl, Shift, Alt and choose the key from a list (before, a shortcut could only be set with a physical keyboard).
 
 ### Languages and files
@@ -26,5 +26,5 @@ First release with semantic versioning (`MAJOR.MINOR.PATCH`, tags `vX.Y.Z`); “
 
 ### Verification
 - Same signing certificate as 2026.12.15 (SHA-256 `1cb5322e4d92a990d1a2fa996e68f058da3fd04fc6d526556b1ad10e18fbef57`) — installs as an update.
-- Signature and `zipalign -P 16` verified; link check 634 classes / 0 problems; all dex re-processed by D8; 202 Kotlin host checks, 73 Emmet cases and syntax regression (237 modes, 367 assertions) pass.
-- `Code.IDE.apk` SHA-256: `fbef8ee4ddcb811f2e233775c73124d4b10455898d3055cbe9b56257d08063e2`
+- Signature and `zipalign -P 16` verified; link check 637 classes / 0 problems; all dex re-processed by D8; 206 Kotlin host checks, 73 Emmet cases and syntax regression (237 modes, 367 assertions) pass.
+- `Code.IDE.apk` SHA-256: `a5f493340dfd79a7ede95dd41b832da661e770f0238d7ba7652ed2c41a87978a`
