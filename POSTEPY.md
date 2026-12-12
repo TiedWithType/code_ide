@@ -297,8 +297,8 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/R
 ## Weryfikacja
 
 - `tools/check_apk.sh`: podpis, certyfikat `1cb5322e…ef57`, `zipalign -P 16`, versionCode 20261215, 600 klas / 0 problemów,
-  D8, składnia 52/338, Emmet 58 + 15, testy hosta 113.
-- Artefakt: `Code-IDE-2026.12.15.apk` SHA-256 `f9126193f69f272e10a45661132f3ee6ef484d790387c3bc1faf10e8a7a0d164` + `.idsig`.
+  D8, składnia 52/338, Emmet 61 + 15, testy hosta 113.
+- Artefakt: `Code-IDE-2026.12.15.apk` SHA-256 `a862128054725aefdde35322397cc101a97a2b8cf2777edd72073f7d805a3ade` + `.idsig`.
 
 ## Niewykonane
 
@@ -310,6 +310,6 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/R
 - [x] Punkt 6 – odmowa pliku > 1 MB i regresja potwierdzone na urządzeniu („wszystko działa, limit 1 MB ok”).
 - Użytkownik: `<${1:div}>${2}</$1>` jako snippet Emmet się nie rozwijał (Emmet traktował HTML jako nazwę znacznika)
   → `adapter.js: rawMarkup` – snippet HTML zaczynający się od `<` wstawiany jako tekst z polami (Emmet 61, podpowiedzi 15).
-  APK jeszcze niezbudowany.
+  Zbudowany: SHA-256 `a8621280…3ade`.
 - [ ] Punkt 7 – snippet HTML jako zwykły HTML na urządzeniu.
 - [ ] Tag i Release `2026.12.15` – właściciel; treść w `android/2026-12-15/RELEASE_NOTES.md`.
