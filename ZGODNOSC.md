@@ -165,7 +165,7 @@ Użytkownik potwierdził na urządzeniu pola lustrzane i pozycję „Pomoc” w 
    (i odwrotnie); zagnieżdżone `div`; pisanie nowego tagu `<p` wewnątrz `<p>…</p>` nie zmienia `</p>`; `<br>`,
    `<img/>` bez zmian; cofanie (Ctrl+Z) bez dziwnych skoków; wyłączenie „par” w asystencie pisania wyłącza też to;
    snippet `tg` z lustrem nadal działa (bez podwójnej zmiany).
-11. Owiń skrótem – potwierdzone; Enter owija raz – potwierdzone; **niesprawdzone**: nowy skrót Ctrl+K
+11. Owiń skrótem – potwierdzone; Enter owija raz, nowy skrót Ctrl+K – potwierdzone
    (wcześniej Ctrl+Shift+A – Shift na klawiaturze telefonu robił wcięcie). Zakres: zaznaczone 3 linie → Ctrl+K (albo menu) → `ul>li*` → lista; `div.box`
    wokół bloku; zaznaczenie w środku linii + `strong`; bez zaznaczenia – komunikat; okno pamięta ostatni skrót;
    klawisz Enter w oknie zatwierdza.

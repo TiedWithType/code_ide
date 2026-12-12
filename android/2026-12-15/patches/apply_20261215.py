@@ -201,7 +201,7 @@ def main(root, patch):
     s = sub1(s, 'Tab and Shift+Tab move between editable fields in the expansion.</p>',
              'Tab and Shift+Tab move between editable fields in the expansion.</p><p><strong>Wrap with abbreviation</strong> '
              '(<strong>Edit<span class="ico sep">chevron_right</span>Wrap with abbreviation…</strong>, <span class="key">Ctrl</span>+'
-             '<span class="key">Shift</span>+<span class="key">A</span>): select text, type an abbreviation and the selection is put '
+             '<span class="key">K</span>): select text, type an abbreviation and the selection is put '
              'inside it. With several lines selected, <code>ul&gt;li*</code> puts every line into its own <code>&lt;li&gt;</code>; '
              '<code>div.box</code> wraps the whole block. The last abbreviation is remembered.</p>', 'help wrap')
     s = sub1(s, 'Suggestions and automatic pairs can be turned off in the snippet screen under <strong>Typing assistant</strong>.</p>',
@@ -217,6 +217,12 @@ def main(root, patch):
              'with the comment syntax of the file\'s language; in HTML and PHP files the code inside <code>&lt;script&gt;</code>, '
              '<code>&lt;style&gt;</code> and <code>&lt;?php</code> gets JavaScript, CSS or PHP comments. The shortcut can be changed '
              'in the keyboard shortcut settings.</p>', 'help comment')
+    wr(p, s)
+    p = R/'assets/help/pages/files.html'; s = rd(p)
+    s = sub1(s, 'closes the current document (<span class="key">Ctrl</span>+<span class="key">W</span>).</li></ul>',
+             'closes the current document (<span class="key">Ctrl</span>+<span class="key">W</span>).</li></ul>'
+             '<p>Files larger than 1 MB are not opened (a message explains why). Very long lines (over 10,000 characters) '
+             'are shown without syntax coloring so the editor stays responsive.</p>', 'help size')
     wr(p, s)
 
     # 3) tryby składni z repozytorium (źródło prawdy)

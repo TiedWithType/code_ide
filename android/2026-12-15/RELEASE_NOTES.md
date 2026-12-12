@@ -28,7 +28,10 @@ Version code `20261215` · minSdk 31 / targetSdk 34 · sources: `android/2026-12
 ### Snippets screen
 - The overflow menu shows **Help** (opens the snippet or code block help) instead of a truncated description of fields.
 
+### Help
+- The in-app help describes toggle comment, paired tag renaming, wrap with abbreviation, HTML snippets as plain markup and the 1 MB file limit.
+
 ### Verification
 - Same signing certificate as 2026.12.14 (SHA-256 `1cb5322e4d92a990d1a2fa996e68f058da3fd04fc6d526556b1ad10e18fbef57`) — installs as an update.
 - Signature and `zipalign -P 16` verified; link check 617 classes / 0 problems; all dex re-processed by D8; 154 Kotlin host checks, 67 Emmet cases and syntax regression pass.
-- `Code.IDE.apk` SHA-256: `c9fbdabbdc637f1b488434e9c2bdb9ba7444b126f2b6cca0c1e32c754b6cec57`
+- `Code.IDE.apk` SHA-256: `aade371cf2bc17980a01110bb60375a72bfb8649bed15a754a095b505ac5a41d`

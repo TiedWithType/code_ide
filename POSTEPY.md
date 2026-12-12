@@ -298,7 +298,7 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/R
 
 - `tools/check_apk.sh`: podpis, certyfikat `1cb5322e…ef57`, `zipalign -P 16`, versionCode 20261215, 617 klas / 0 problemów,
   D8, składnia 58/349, Emmet 67 + 15, testy hosta 154.
-- Artefakt: `Code-IDE-2026.12.15.apk` SHA-256 `c9fbdabbdc637f1b488434e9c2bdb9ba7444b126f2b6cca0c1e32c754b6cec57` + `.idsig`.
+- Artefakt: `Code-IDE-2026.12.15.apk` SHA-256 `aade371cf2bc17980a01110bb60375a72bfb8649bed15a754a095b505ac5a41d` + `.idsig`.
 
 ## Niewykonane
 
@@ -323,5 +323,7 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/R
 - [x] Po poprawce Enter owija raz – potwierdzone. Użytkownik: Shift na klawiaturze sam robi wcięcie i pokazuje
   przycisk głośności → skrót owijania zmieniony na Ctrl+K (`1,0,0,39`, nowy klucz `shortcut_wrap_abbr`, by stara
   zapisana wartość nie obowiązywała). Zbudowany: SHA-256 `c9fbdabb…ec57`.
-- [ ] Ctrl+K owija, Shift nie jest potrzebny; w ustawieniach skrótów „Owiń skrótem Emmet…” = Ctrl+K – na urządzeniu.
+- [x] Ctrl+K potwierdzony na urządzeniu („wszystko działa, Ctrl+K ok”).
+- Pomoc: skrót owijania Ctrl+K (było Ctrl+Shift+A), w „Files” dopisany limit 1 MB i brak kolorowania linii > 10 000 znaków.
+  Build końcowy: SHA-256 `aade371c…a41d` (check_apk: wszystko OK).
 - [ ] Tag i Release `2026.12.15` – właściciel; treść w `android/2026-12-15/RELEASE_NOTES.md`.
