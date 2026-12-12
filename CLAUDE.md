@@ -41,17 +41,26 @@ python3 -I tools/audit.py .                                            # audyt s
 Nowa reguła składni = nowy przypadek w `syntax/tests/cases.xml` + aktualizacja `syntax/TEST_RESULTS.txt`.
 Zmiana `adapter.js` = przebudowa `android/<data>/patches/assets/emmet/emmet.js` + przypadek w `android/emmet/test.cjs`.
 
-## Wydanie (ustalony przebieg)
+## Checklista pracy
 
-1. Nowy katalog `android/<data>/` = kopia poprzedniego; łatka buduje się z opublikowanego APK poprzedniego wydania.
-2. Po każdej przebudowie: `tools/check_apk.sh`, potem sumy SHA-256 w `android/<data>/README.md`, `RELEASE_NOTES.md`,
-   `README.md`, `POSTEPY.md`; APK dla użytkownika jako `Code.IDE.apk` (+ `.idsig`) przez SendUserFile.
-3. Commit + push tylko na gałąź roboczą. `main` dopiero na wyraźną prośbę i w formie, o którą prosi użytkownik –
-   ostatnio **jeden commit squash** na `main`: `git commit-tree HEAD^{tree} -p origin/main` → push FF na `main`
-   (bez force; gałąź robocza zachowuje pojedyncze commity, więc jej historia różni się od `main`).
-4. Tag i Release robi właściciel; potem `tools/verify_release.sh` i odhaczenie w `POSTEPY.md`.
+Poprawki:
+- [ ] zmiana w kodzie + test (host / `test.cjs` / `cases.xml`), **bez budowania APK**
+- [ ] commit na gałąź roboczą; krótka informacja dla użytkownika
+
+Build – **tylko na prośbę użytkownika** (albo gdy zebrane poprawki są gotowe do sprawdzenia na telefonie):
+- [ ] `build_<data>.sh` + `tools/check_apk.sh`
+- [ ] sumy SHA-256 i opis zmian: `android/<data>/README.md`, `RELEASE_NOTES.md`, `README.md`, `POSTEPY.md`;
+      punkty do sprawdzenia: `ZGODNOSC.md`
+- [ ] `Code.IDE.apk` dla użytkownika (SendUserFile)
+
+Wydanie:
+- [ ] `main` tylko na prośbę – jeden commit squash: `git commit-tree HEAD^{tree} -p origin/main` → push FF
+- [ ] tag i Release robi właściciel → `tools/verify_release.sh <wersja>` → odhaczenie w `POSTEPY.md`
 
 ## Oszczędna praca
+
+- Nie twórz nowych plików pomocniczych (skryptów, sond, notatek) bez potrzeby – używaj istniejących narzędzi
+  i scratchpadu; nowy katalog `android/<data>/` dopiero przy pierwszym buildzie nowego wydania.
 
 - Pliki robocze (dekompilacja, APK, pobrane narzędzia) trzymaj w scratchpadzie, nie w repo (reguła 9).
 - Nie czytaj całych smali/dużych XML: `grep -n` + `sed -n a,bp`. `DroidEditActivity.smali` ma >10 tys. wierszy.
