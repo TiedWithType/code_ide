@@ -285,6 +285,42 @@ fun wordCount() {
     eq("duży tekst (bloki)", WordCount.count(big, 0, big.length - 1).second, 5000)
 }
 
+fun lineActions() {
+    fun ap(t: String, e: LineComments.Edit?) = e?.let { t.substring(0, it.start) + it.text + t.substring(it.end) }
+    val t = "a\nb\nc"
+    eq("w górę", ap(t, LineActions.move(t, 2, 2, true)), "b\na\nc")
+    eq("w dół", ap(t, LineActions.move(t, 2, 2, false)), "a\nc\nb")
+    eq("pierwsza w górę – brak", LineActions.move(t, 0, 0, true), null)
+    eq("ostatnia w dół – brak", LineActions.move(t, 4, 4, false), null)
+    eq("blok na końcu w dół – brak", LineActions.move(t, 2, 5, false)?.let { 0 }, null)
+    val u = LineActions.move(t, 2, 4, true)!!    // "b\n" – zaznaczenie do początku linii c obejmuje tylko b
+    eq("blok w górę", ap(t, u), "b\na\nc"); eq("zaznaczenie przesunięte", u.selStart to u.selEnd, 0 to 2)
+    val d = LineActions.move("x\nab\ny", 3, 3, false)!!
+    eq("kursor idzie z linią", d.selStart, 5)
+    eq("wielkie", ap("ab cd", LineActions.changeCase("ab Cd", 0, 5)), "AB CD")
+    eq("małe", ap("AB CD", LineActions.changeCase("AB CD", 0, 5)), "ab cd")
+    eq("tytuł", ap("ab cd", LineActions.changeCase("ab cd", 0, 5)), "Ab Cd")
+    eq("polskie znaki", ap("zażółć", LineActions.changeCase("zażółć", 0, 6)), "Zażółć")
+    eq("słowo przy kursorze", ap("ala ma_kota x", LineActions.changeCase("ala ma_kota x", 6, 6)), "ala Ma_kota x")
+    eq("bez liter – brak", LineActions.changeCase("12 3", 0, 4), null)
+    eq("sortuj (bez wielkości liter)", ap("b\nA\nc\na", LineActions.sort("b\nA\nc\na", 0, 7)), "A\na\nb\nc")
+    eq("posortowane → malejąco", ap("a\nb\nc", LineActions.sort("a\nb\nc", 0, 5)), "c\nb\na")
+    eq("cały dokument, końcowy \\n zostaje", ap("b\na\n", LineActions.sort("b\na\n", 0, 0)), "a\nb\n")
+    eq("CRLF zachowane", ap("b\r\na\r\n", LineActions.sort("b\r\na\r\n", 0, 0)), "a\r\nb\r\n")
+    eq("zaznaczenie – tylko jego linie", ap("z\nb\na\ny", LineActions.sort("z\nb\na\ny", 2, 5)), "z\na\nb\ny")
+    eq("usuń duplikaty", ap("a\nb\na\nc\nb", LineActions.removeDuplicates("a\nb\na\nc\nb", 0, 0)), "a\nb\nc")
+    eq("bez duplikatów – brak", LineActions.removeDuplicates("a\nb", 0, 0), null)
+    check("tytuł: start po cyfrze nie", LineActions.title("x1y z") == "X1y Z")
+}
+
+fun farContext() {
+    val far = "x".repeat(70_000)
+    val hmain = LineComments.Tokens(null, "<!--", "-->")
+    eq("komentarz: <script> ponad 64 Ki wyżej", LineComments.at("<script>\n$far\n", 70_010, hmain, hmain).line, "//")
+    val doc = "<div>" + "y".repeat(250_000) + "</div>"
+    eq("para tagów ponad 200 KB dalej", TagPairs.partner(doc, 1, 4, false, true)?.toList(), listOf(250_007, 250_010))
+}
+
 fun cutOff() {
     fun b(text: String) = EmmetBridge.before(text, text.length)
     eq("bez znaczników", b("abc"), null)
@@ -299,7 +335,7 @@ fun cutOff() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "WordCount" to ::wordCount)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")

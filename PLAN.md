@@ -51,10 +51,7 @@ Przy kilku zmianach liczy się najwyższa (funkcja + poprawki = MINOR). Po MINOR
 
 ## Otwarte
 
-1. [x] Wykrywanie `<script>`/komentarza Emmet zaczętego przed oknem 64 Ki (1.0.0, do sprawdzenia na telefonie).
-2. [ ] Zadania plików (`ListFilesTask`, `DownloadFileTask`/`UploadFileTask`) – uproszczenie wokół SAF, tylko gdy daje korzyść.
-3. [x] ~~Migracja JSch~~ — nieaktualne: JSch usunięty razem z SFTP w 2026.12.10 (brak w APK).
-4. [x] Zrzuty ekranów – `Screenshots/1.0.0/` (14), w `README.md`.
+Zadania: `BACKLOG.psv` (format w pierwszym wierszu; czytaj zamiast planu, oszczędza tokeny).
 
 ## Decyzje
 

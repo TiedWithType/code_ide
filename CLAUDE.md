@@ -10,6 +10,7 @@ commit/push/tag/Release tylko za wyraźną zgodą i w zgodzonym zakresie; klucze
 - `MAPA_KODU.md` — mapa kodu i łatek. Zacznij tutaj zamiast przeszukiwać `android/`.
 - `POSTEPY.md` — postępy bieżącego wydania (krótki). `historia/` — zamknięte archiwum do 2026.12.15:
   **nie czytaj i nie wracaj** do niego, chyba że użytkownik o to poprosi.
+- `BACKLOG.psv` — otwarte zadania (1 wiersz = 1 zadanie, pola `|`, opis w 1. wierszu); nowe zadania dopisuj tam, nie do `PLAN.md`.
 - `PLAN.md`, `ZGODNOSC.md` (checklisty urządzenia per wydanie), `README.md` (opis wydań, EN).
 - **Wersjonowanie: SemVer wg `PLAN.md` → „Wersjonowanie”** (następne wydanie = 1.0.0 „Inkwell”). Wersja raz na wydanie,
   buildy testowe i poprawki z testów bez nowego numeru; zmiany tylko w repo – bez wersji. Przed propozycją wydania

@@ -1,0 +1,5 @@
+#BACKLOG v1|1 wiersz=1 zadanie|pola: id|st|cel|koszt|obszar|tytuł|uwagi|st: o=otwarte w=w toku d=zrobione x=porzucone|koszt: S/M/L|cel: wersja SemVer albo -|zrobione: usuń wiersz po wydaniu (historia w POSTEPY.md)
+F4|o|1.1.0|M|edit|zaznacz następne wystąpienie|Ctrl+J; kolejne wystąpienie zaznaczonego tekstu, zawijanie na końcu; bez zaznaczenia – słowo przy kursorze
+F5|o|1.1.0|M|edit|skok do pary nawiasów|Ctrl+M; ()[]{} przy kursorze; pomija nawiasy w napisach/komentarzach wg tokenów składni jeśli tanio
+F6|o|1.1.0|M|edit|formatuj JSON na żądanie|menu; ≤256KB; w tle z przerwaniem; formatowanie przy wczytaniu zawiesiło app przy 0,25MB – nie wracać do tego
+T1|o|-|L|fs|uprość zadania plików wokół SAF|ListFilesTask, Download/UploadFileTask (AsyncTask, smali); tylko przy konkretnym problemie albo podnoszeniu targetSdk

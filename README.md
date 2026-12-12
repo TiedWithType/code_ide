@@ -18,7 +18,15 @@ Versioning: from 1.0.0 „Inkwell” releases use SemVer (`MAJOR.MINOR.PATCH`, t
 #### Screenshots
 <img src="Screenshots/1.0.0/editor-extra-keys.jpg" alt="Editor with the extra keys row" width="200" /> <img src="Screenshots/1.0.0/suggestion-bar.jpg" alt="Suggestion bar" width="200" /> <img src="Screenshots/1.0.0/editor-css.jpg" alt="CSS editing" width="200" /> <img src="Screenshots/1.0.0/change-syntax.jpg" alt="Change syntax" width="200" /> <img src="Screenshots/1.0.0/file-systems.jpg" alt="File systems" width="200" /> <img src="Screenshots/1.0.0/storage-folders.jpg" alt="Storage & folders" width="200" /> <img src="Screenshots/1.0.0/settings.jpg" alt="Settings" width="200" /> <img src="Screenshots/1.0.0/snippets-and-blocks.jpg" alt="Emmet snippets and code blocks" width="200" /> <img src="Screenshots/1.0.0/edit-snippet.jpg" alt="Edit snippet" width="200" /> <img src="Screenshots/1.0.0/add-code-block.jpg" alt="Add code block" width="200" /> <img src="Screenshots/1.0.0/theme-picker.jpg" alt="Theme picker" width="200" /> <img src="Screenshots/1.0.0/theme-editor.jpg" alt="Theme editor" width="200" /> <img src="Screenshots/1.0.0/color-picker.jpg" alt="Color picker" width="200" /> <img src="Screenshots/1.0.0/help.jpg" alt="Help" width="200" />
 
-## Latest update — Expressive You 2026.12.15
+## Latest update — 1.0.0 “Inkwell”
+First release with semantic versioning; installs as an update of 2026.12.15. Details: [android/1.0.0/RELEASE_NOTES.md](android/1.0.0/RELEASE_NOTES.md).
+
+- Move lines (`Ctrl+↑`/`Ctrl+↓`), change case (`Ctrl+U`), sort lines (`Ctrl+P`), remove duplicate lines (`Ctrl+I`) – Edit menu, shortcuts configurable.
+- Emmet, toggle comment and paired tag renaming see blocks that start far above the cursor.
+- Wrap with abbreviation keeps the dialog open on an invalid abbreviation; read-only mode blocks text-changing actions.
+- APK SHA-256: `cedae3b50c2dd1729940d083c5de446d62cb5c7656171fbabf0d32a6f524a361`.
+
+## Previous update — Expressive You 2026.12.15
 
 Version: `Expressive You - 2026.12.15`  
 Version code: `20261215`  
@@ -43,7 +51,7 @@ Build sources: [android/2026-12-15](android/2026-12-15/README.md)
 - Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 617 classes / 0 problems, all dex re-processed by D8, 154 Kotlin host checks, 67 Emmet cases and syntax regression pass. APK SHA-256: `aade371cf2bc17980a01110bb60375a72bfb8649bed15a754a095b505ac5a41d`.
 - Mirrored fields and the Help menu item confirmed on a phone; long-line fix not yet checked on a device.
 
-## Previous update — Expressive You 2026.12.14
+## Older update — Expressive You 2026.12.14
 
 Version: `Expressive You - 2026.12.14`  
 Version code: `20261214`  

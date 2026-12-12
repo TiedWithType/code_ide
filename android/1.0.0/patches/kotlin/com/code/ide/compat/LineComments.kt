@@ -21,7 +21,6 @@ object LineComments {
 
     private val SCRIPT = Tokens("//", "/*", "*/")
     private val STYLE = Tokens(null, "/*", "*/")
-    private const val WINDOW = 65536
 
     // ---------------------------------------------------------------- zmiana tekstu
 
@@ -140,7 +139,8 @@ object LineComments {
     @JvmStatic
     fun at(text: CharSequence, at: Int, mode: Tokens, main: Tokens): Tokens {
         if (main.start != "<!--") return main
-        val before = text.subSequence(maxOf(0, at - WINDOW), at).toString().lowercase(Locale.ROOT)
+        // cały tekst przed kursorem (pliki ≤ 1 MB, akcja na żądanie): blok zaczęty dowolnie daleko wyżej
+        val before = text.subSequence(0, at).toString().lowercase(Locale.ROOT)
         if (before.lastIndexOf("<?") > before.lastIndexOf("?>") && mode != main && mode.usable) return mode
         if (before.lastIndexOf("<script") > before.lastIndexOf("</script")) return SCRIPT
         if (before.lastIndexOf("<style") > before.lastIndexOf("</style")) return STYLE
@@ -167,7 +167,7 @@ object LineComments {
 
     @JvmStatic
     fun toggle(activity: Activity, editor: EditText?, syntax: String?) {
-        if (editor == null) return
+        if (editor == null || !LineActions.writable(editor)) return
         val text = editor.text
         val s = editor.selectionStart
         val e = editor.selectionEnd

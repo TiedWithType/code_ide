@@ -60,6 +60,7 @@ object EmmetBridge {
 
     @JvmStatic
     fun expand(activity: Activity, editor: EditText, syntax: String?, indent: String?) {
+        if (!LineActions.writable(editor)) return
         val blocks = EmmetSnippets.blocks(activity, syntax)
         CodeBlocks.expand(editor.text, editor.selectionStart, editor.selectionEnd, blocks, indent ?: "    ")?.let {
             cancel(activity)
@@ -81,7 +82,7 @@ object EmmetBridge {
      */
     @JvmStatic
     fun wrap(activity: Activity, editor: EditText?, syntax: String?, indent: String?) {
-        if (editor == null) return
+        if (editor == null || !LineActions.writable(editor)) return
         val s = editor.selectionStart
         val e = editor.selectionEnd
         if (s < 0 || s == e) { message(activity, "wrap_selection"); return }
@@ -98,19 +99,23 @@ object EmmetBridge {
         val pad = (20 * activity.resources.displayMetrics.density).toInt()
         val box = android.widget.FrameLayout(activity).apply { setPadding(pad, pad / 2, pad, 0); addView(input) }
         var dialog: android.app.AlertDialog? = null
-        var done = false
+        var busy = false
         fun go() {
-            // Enter z klawiatury fizycznej woła onEditorAction dwa razy (KEY_DOWN i KEY_UP) – owijamy tylko raz.
-            if (done) return
-            done = true
+            // Enter z klawiatury fizycznej woła onEditorAction dwa razy (KEY_DOWN i KEY_UP) – jedno żądanie naraz.
+            if (busy) return
             val abbr = input.text.toString().trim()
-            dialog?.dismiss()
-            if (abbr.isEmpty() || activity.isFinishing) return
+            if (abbr.isEmpty() || activity.isFinishing) { dialog?.dismiss(); return }
+            busy = true
+            input.error = null
             prefs.edit().putString("last", abbr).apply()
             cancel(activity)
-            editor.requestFocus()
             editor.setSelection(minOf(s, editor.length()), minOf(e, editor.length()))
-            val request = Request(activity, editor, syntax ?: "", indent ?: "    ", abbr)
+            // błędny skrót: okno zostaje otwarte z komunikatem przy polu, poprawny – okno zamknięte
+            val request = Request(activity, editor, syntax ?: "", indent ?: "    ", abbr) { error ->
+                busy = false
+                if (error == null || dialog?.isShowing != true) { dialog?.dismiss(); editor.requestFocus() }
+                else { input.error = text(activity, error); input.requestFocus() }
+            }
             active[activity] = request
             request.start()
         }
@@ -121,9 +126,10 @@ object EmmetBridge {
         val builder = android.app.AlertDialog.Builder(activity)
             .setTitle(AppUi.text(activity, "emmet_wrap_title"))
             .setView(box)
-            .setPositiveButton(android.R.string.ok) { _, _ -> go() }
+            .setPositiveButton(android.R.string.ok, null)
             .setNegativeButton(android.R.string.cancel, null)
         dialog = AppUi.show(builder)
+        dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE)?.setOnClickListener { go() }
         input.requestFocus()
         dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
     }
@@ -254,8 +260,12 @@ object EmmetBridge {
     }
 
     private fun message(context: Context, key: String) {
+        text(context, key)?.let { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
+    }
+
+    private fun text(context: Context, key: String): String? {
         val id = context.resources.getIdentifier("emmet_$key", "string", context.packageName)
-        if (id != 0) Toast.makeText(context, id, Toast.LENGTH_SHORT).show()
+        return if (id != 0) context.getString(id) else null
     }
 
     private fun engine(activity: Activity): Engine {
@@ -348,6 +358,8 @@ object EmmetBridge {
         val syntax: String,
         val indent: String,
         val wrap: String? = null,
+        /** Wynik dla okna owijania: null = wstawiono (albo przerwano), inaczej klucz błędu zamiast komunikatu Toast. */
+        val done: ((String?) -> Unit)? = null,
     ) : TextWatcher {
         val selectionStart = editor.selectionStart
         val selectionEnd = editor.selectionEnd
@@ -439,9 +451,18 @@ object EmmetBridge {
             }
         }
 
+        private var reported = false
+
+        /** Jedno zgłoszenie do okna: błąd z [fail] albo zakończenie (wstawiono/przerwano). */
+        private fun finished(error: String? = null) {
+            if (reported) return
+            reported = true
+            done?.invoke(error)
+        }
+
         fun fail(key: String) {
             if (closed) return
-            message(activity, key)
+            if (done != null) finished(key) else message(activity, key)
             if (key == "engine" || key == "timeout") engine?.let { drop(activity, it) }
             close()
         }
@@ -449,6 +470,7 @@ object EmmetBridge {
         fun close() {
             if (closed) return
             closed = true
+            if (done != null) handler.post { finished() }
             handler.removeCallbacks(timeout)
             editor.removeTextChangedListener(this)
             if (active[activity] === this) active.remove(activity)

@@ -12,7 +12,8 @@ import java.util.Locale
  * tagi samozamykające (`/>`) i puste elementy HTML (br, img…) nie mają pary.
  */
 object TagPairs {
-    const val WINDOW = 200_000
+    /** Zasięg szukania pary: cały dokument (pliki ≤ 1 MB, `LargeFileGuard.HARD_CAP`); szukanie tylko na starcie zmiany nazwy. */
+    const val WINDOW = 2_000_000
     private const val VOID = "|area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr|"
     private const val MARKUP = "|html|xhtml|xml|svg|vue|php|jsp|shtml|rhtml|gsp|asp|xsl|"
     private val TOKEN = Regex("""<!--[\s\S]*?(?:-->|$)|<(/?)([A-Za-z][\w:.-]*)""")
@@ -65,30 +66,31 @@ object TagPairs {
     /** Zakres nazwy w tagu do pary dla nazwy [s, e) albo null. [html]: nazwy bez rozróżniania wielkości liter. */
     @JvmStatic
     fun partner(text: CharSequence, s: Int, e: Int, close: Boolean, html: Boolean): IntArray? {
-        val name = text.subSequence(s, e).toString()
+        val t = text as? String ?: text.toString()   // Editable.subSequence kopiuje spany – raz do String
+        val name = t.subSequence(s, e).toString()
         fun same(n: String) = if (html) n.equals(name, ignoreCase = true) else n == name
         if (!close) {
             if (html && VOID.contains("|" + name.lowercase(Locale.ROOT) + "|")) return null
-            if (selfClosing(text, e)) return null
-            val end = minOf(text.length, e + WINDOW)
+            if (selfClosing(t, e)) return null
+            val end = minOf(t.length, e + WINDOW)
             var depth = 0
-            for (m in TOKEN.findAll(text.subSequence(0, end), e)) {
+            for (m in TOKEN.findAll(t.subSequence(0, end), e)) {
                 val g = m.groups[2] ?: continue
                 if (!same(g.value)) continue
-                if (m.groupValues[1].isEmpty()) { if (!selfClosing(text, g.range.last + 1)) depth++ }
+                if (m.groupValues[1].isEmpty()) { if (!selfClosing(t, g.range.last + 1)) depth++ }
                 else if (depth == 0) return intArrayOf(g.range.first, g.range.last + 1) else depth--
             }
             return null
         }
         val begin = maxOf(0, s - WINDOW)
-        val list = TOKEN.findAll(text.subSequence(begin, s - 2)).mapNotNull { m ->
+        val list = TOKEN.findAll(t.subSequence(begin, s - 2)).mapNotNull { m ->
             m.groups[2]?.let { g -> Triple(m.groupValues[1].isNotEmpty(), g.range.first + begin, g.range.last + 1 + begin) }
         }.toList()
         var depth = 0
         for ((isClose, a, b) in list.asReversed()) {
-            if (!same(text.subSequence(a, b).toString())) continue
+            if (!same(t.subSequence(a, b).toString())) continue
             if (isClose) depth++
-            else if (!selfClosing(text, b)) { if (depth == 0) return intArrayOf(a, b) else depth-- }
+            else if (!selfClosing(t, b)) { if (depth == 0) return intArrayOf(a, b) else depth-- }
         }
         return null
     }

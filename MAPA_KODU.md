@@ -137,3 +137,8 @@ Aktualne źródła (od 2026.12.14): `android/2026-12-14/patches/kotlin/com/code/
 - Kotlin, stuby, `build_kotlin.sh`, `deps.txt`, `verify_links.py`, testy – z 2026.12.15.
 - `tools/check_apk.sh` / `verify_release.sh` — kontrola wersji SemVer (versionName = katalog, versionCode z wzoru),
   certyfikat klucza wydań, tag `vX.Y.Z`.
+- `LineActions.kt` — przenieś linie (Ctrl+↑/↓), wielkość liter (Ctrl+U), sortuj (Ctrl+P), usuń powtórzone (Ctrl+I);
+  `writable` = blokada w trybie tylko do odczytu (też komentarze, owijanie, Ctrl+Spacja). W `apply.py`: `ACTIONS`,
+  `AFTER` (ostatnia akcja poprzedniego wydania), kotwice regex niezależne od numerów etykiet po dekompilacji.
+- `EmmetBridge.wrap` — okno zostaje przy błędnym skrócie (`Request.done`); `LineComments.at` – cały tekst przed kursorem;
+  `TagPairs.WINDOW` – cały dokument. Stub `custom/ObservableEditText` (`isEditable`).
