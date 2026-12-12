@@ -313,4 +313,5 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/R
   Zbudowany: SHA-256 `a8621280…3ade`.
 - [x] Punkt 7 – snippet HTML jako zwykły HTML (z lustrem tagu) potwierdzony na urządzeniu. Skrót z samej zmiennej
   (`${tag}`) przejmuje wbudowane skróty Emmet – użytkownik: bez blokady, zostaje jak jest.
+- [x] Punkt 8 – przypadki brzegowe (cofanie, wyjście z pola, `tg+tg`, plik < 1 MB) potwierdzone.
 - [ ] Tag i Release `2026.12.15` – właściciel; treść w `android/2026-12-15/RELEASE_NOTES.md`.

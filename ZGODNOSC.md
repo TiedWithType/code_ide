@@ -155,6 +155,8 @@ Użytkownik potwierdził na urządzeniu pola lustrzane i pozycję „Pomoc” w 
 7. Potwierdzone przez użytkownika („dobra, działa”): snippet Emmet HTML o treści `<${1:div}>${2}</$1>` (skrót np. `tg`) – `tg` + Rozwiń daje
    `<div></div>` z zaznaczonym `div`; wpisanie `section` zmienia też zamknięcie, Tab przechodzi do środka;
    podgląd w edytorze snippetu; pomoc „Custom snippets” – nowe zdanie.
+8. Przypadki brzegowe – potwierdzone („wszystko git”): cofanie po lustrze (Ctrl+Z), wyjście z pola i powrót,
+   `tg+tg` bez luster, plik tuż poniżej 1 MB (edycja, zapis).
 
 # Przegląd zgodności — 2026-12-14
 
