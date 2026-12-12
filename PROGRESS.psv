@@ -30,3 +30,4 @@
 2.0.0|x|b|422b6cbc…99ac: check_apk OK (host 327, verify_links 517/0, serializacja i silnik = poprzedni build), APK 1144 KB
 2.0.0|x|i|poprawka: Wyślij plik wysyłał file:// (FileUriExposedException, awaria od 1.0.0) → ShareActions.send z content:// (FileShare), kopia robocza dla SAF/pamięci aplikacji
 2.0.0|x|b|9be20b2a…a5b1: check_apk OK (verify_links 517/0, serializacja i silnik = poprzedni build), APK 1148 KB
+2.0.0|x|t|DEVICE_TESTS.psv 27–28 potwierdzone na telefonie (build 9be20b2a…a5b1)
