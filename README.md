@@ -27,7 +27,7 @@ Build sources: [android/2026-12-15](android/2026-12-15/README.md)
 
 ### Verification and limits
 - Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 599 classes / 0 problems, all dex re-processed by D8, 107 Kotlin host checks, 58 Emmet cases and syntax regression pass. APK SHA-256: `347daf1f00fae21e0572f66427af57e5be440dfcc22d0fef6d21af74ef64d144`.
-- Not yet checked on a device.
+- Mirrored fields and the Help menu item confirmed on a phone.
 
 ## Previous update — Expressive You 2026.12.14
 

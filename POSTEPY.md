@@ -301,5 +301,5 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/R
 
 ## Niewykonane
 
-- [ ] Test na urządzeniu (`ZGODNOSC.md`, 2026-12-15, punkty 1–4).
+- [x] Test na urządzeniu (`ZGODNOSC.md`, 2026-12-15, punkty 1–4) – potwierdzony przez użytkownika.
 - [ ] Tag i Release `2026.12.15` – właściciel; treść w `android/2026-12-15/RELEASE_NOTES.md`.

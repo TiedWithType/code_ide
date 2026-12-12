@@ -138,7 +138,9 @@ aplikacji – przy następnym wydaniu.
 Bez nowych zależności i uprawnień. Lustra pól kopiowane w `TextWatcher.afterTextChanged` (dozwolona zmiana `Editable`),
 z blokadą własnych zmian; każda kopia to osobna zmiana w historii cofania edytora.
 
-## Testy urządzenia — niewykonane
+## Testy urządzenia
+
+Użytkownik potwierdził na urządzeniu pola lustrzane i pozycję „Pomoc” w menu („pola lustrzane działają, menu też ok”).
 
 1. Blok kodu `<${1:div}>${2}</$1>`: po rozwinięciu zaznaczone `div`; wpisanie `section` zmienia też zamknięcie;
    Backspace w polu, wklejenie tekstu; Tab przechodzi do pola 2, potem na koniec.

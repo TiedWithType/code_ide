@@ -50,4 +50,4 @@ Klucz i certyfikat podaje się ścieżką – nie są częścią repozytorium.
 
 ## Niewykonane
 
-- **Test na urządzeniu** – `ZGODNOSC.md`, sekcja 2026-12-15 (punkty 1–4).
+- Test na urządzeniu (`ZGODNOSC.md`, 2026-12-15, punkty 1–4) – potwierdzony przez użytkownika.
