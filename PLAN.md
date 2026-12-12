@@ -1,6 +1,6 @@
 # Plan prac — Code IDE
 
-Stan na 2026-12-14 (wydanie `Expressive You 2026.12.14`, versionCode `20261214`).
+Stan na 2026-12-15 (wydanie `Expressive You 2026.12.15`, versionCode `20261215`).
 Szczegóły wykonanych zmian: `POSTEPY.md`; testy urządzenia: `ZGODNOSC.md`; mapa kodu: `MAPA_KODU.md`.
 
 ## Zrobione (2026.12.10)
@@ -57,7 +57,7 @@ Szczegóły wykonanych zmian: `POSTEPY.md`; testy urządzenia: `ZGODNOSC.md`; ma
 8. [x] (2026.12.12) Motywy: import/eksport motywu (JSON lub `themes.properties`), „przywróć kolory wbudowane”, kopiowanie motywu wbudowanego do własnego.
 9. [x] (2026.12.12) Edytor motywu: nagłówki grup (słowa kluczowe, literały, komentarze, inne) i podgląd kodu na żywo.
 10. [x] Migracja `com.code.ide.compat` do Kotlina (2026.12.13). [ ] Dalej, tylko gdy daje korzyść: zadania plików (`ListFilesTask`, `DownloadFileTask`/`UploadFileTask`) – uproszczenie wokół SAF.
-11. [ ] Lustrzane pola w blokach kodu (to samo `$1` w kilku miejscach edytowane razem) – dziś liczy się pierwsze wystąpienie.
+11. [x] ~~Lustrzane pola~~ — 2026.12.15 (bloki kodu i własne snippety Emmet).
 
 ## Zasady (przypomnienie z `reguły.md`)
 

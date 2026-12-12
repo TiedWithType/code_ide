@@ -114,3 +114,10 @@ Aktualne źródła (od 2026.12.14): `android/2026-12-14/patches/kotlin/com/code/
 - `patches/kotlin/com/code/ide/compat/CodeBlocks.kt` — bloki kodu: `suggest` (podpowiedzi także po `:`), zmienne dynamiczne `pattern`/`match`/`bind`.
 - `patches/assets/emmet/emmet.js` — pakiet Emmet z `android/emmet/adapter.js` (`resolveSnippets`, `pattern`, kolejność podpowiedzi).
 - Pozostałe źródła Kotlin, stuby, `build_kotlin.sh`, `deps.txt`, `verify_links.py`, testy – przeniesione z 2026.12.13.
+
+## Wydanie 2026.12.15 (`android/2026-12-15/`)
+
+- `build_20261215.sh` — budowanie z APK 2026.12.14; `patches/apply_20261215.py` — `snip_help` = „Pomoc”, pomoc, tryby, Emmet.
+- `patches/kotlin/com/code/ide/compat/FieldRanges.kt`, `EmmetFields.kt` — pola lustrzane (kopiowanie tekstu pola do luster).
+- `patches/kotlin/com/code/ide/compat/CodeBlocks.kt` — `render`: powtórzone pole = lustro.
+- `patches/assets/emmet/emmet.js` — pakiet z `android/emmet/adapter.js` (znaczniki pól, `fields[].mirrors`).

@@ -25,9 +25,9 @@ sh tools/setup_toolchain.sh "$SCRATCH/tc" && . "$SCRATCH/tc/env.sh"   # apktool,
 ## Polecenia
 
 ```sh
-# APK (przykład 2026.12.14); KEY/CERT = ścieżki do plików użytkownika
-sh android/2026-12-14/build_20261214.sh BAZA.apk android/2026-12-14/patches KEY.pk8 CERT.pem OUT.apk
-sh tools/check_apk.sh OUT.apk android/2026-12-14   # ~25 s: podpis, zipalign, wersja, verify_links, D8, U+200B,
+# APK (przykład 2026.12.15); KEY/CERT = ścieżki do plików użytkownika
+sh android/2026-12-15/build_20261215.sh BAZA.apk android/2026-12-15/patches KEY.pk8 CERT.pem OUT.apk
+sh tools/check_apk.sh OUT.apk android/2026-12-15   # ~25 s: podpis, zipalign, wersja, verify_links, D8, U+200B,
                                                    # tryby = syntax/modes, regresja składni, Emmet z APK, testy hosta
 sh tools/verify_release.sh 2026.12.14 [SHA256]     # ~2 s: tag = main, pobrany asset, podpis, opis = RELEASE_NOTES.md
 

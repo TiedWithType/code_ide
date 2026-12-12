@@ -13,7 +13,23 @@ Zmiany Androida i instrukcja budowania: [android/README.md](android/README.md).
 - hardware accelerated
 - in-app update check via Help
 
-## Latest update — Expressive You 2026.12.14
+## Latest update — Expressive You 2026.12.15
+
+Version: `Expressive You - 2026.12.15`  
+Version code: `20261215`  
+Android: minSdk 31 / targetSdk 34  
+Build sources: [android/2026-12-15](android/2026-12-15/README.md)
+
+### Mirrored fields
+- A repeated field number in a code block or custom Emmet snippet (`<${1:div}>${2}</$1>`) is edited together: typing in the first copy updates the others.
+- Repeated dynamic variables inserted from the suggestion bar are mirrored too; the snippet editor preview highlights mirrors.
+- The snippets screen menu shows **Help** instead of a truncated description of fields.
+
+### Verification and limits
+- Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 599 classes / 0 problems, all dex re-processed by D8, 107 Kotlin host checks, 58 Emmet cases and syntax regression pass. APK SHA-256: `347daf1f00fae21e0572f66427af57e5be440dfcc22d0fef6d21af74ef64d144`.
+- Not yet checked on a device.
+
+## Previous update — Expressive You 2026.12.14
 
 Version: `Expressive You - 2026.12.14`  
 Version code: `20261214`  
@@ -41,7 +57,7 @@ Build sources: [android/2026-12-14](android/2026-12-14/README.md)
 - Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 598 classes / 0 problems, all dex re-processed by D8, 90 Kotlin host checks and 54 Emmet cases pass, syntax regression 52 cases / 338 assertions pass. APK SHA-256: `f910c3173480a235f1cc4c966f9038d191a5422d4b159d80aaad16c0104c94e0`.
 - Dialog appearance confirmed by the user on a phone; Emmet and syntax highlighting changes confirmed on a phone.
 
-## Previous update — Expressive You 2026.12.13
+## Older update — Expressive You 2026.12.13
 
 Version: `Expressive You - 2026.12.13`  
 Version code: `20261213`  

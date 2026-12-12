@@ -13,7 +13,7 @@ This is abbreviation expansion, not the full Emmet editor command suite.
 
 The adapter preserves indentation and CRLF, replaces a selected abbreviation or
 extracts one at the caret, and selects the first editable field. It supports Tab/Shift+Tab navigation and locally stored custom snippets from the
-editor menu. Completion suggestions use the same engine and custom snippets; linked-field mirroring is not implemented.
+editor menu. Completion suggestions use the same engine and custom snippets; a field number repeated in a custom snippet is mirrored (edited together).
 Custom snippet names may declare dynamic variables (`link:${kind}` → `link[as=${kind}]`): the value typed
 after `link:` is substituted before Emmet runs; the suggestion bar inserts the variables as fields.
 The bridge cancels stale results after editing, changing selection/document,

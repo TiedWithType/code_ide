@@ -283,3 +283,23 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.13. Szczegóły: `android/2026-12-14/R
 - [x] Emmet na urządzeniu (`ZGODNOSC.md`, 2026-12-14, punkty 11–12) – potwierdzone przez użytkownika.
 - [x] Kolorowanie składni na urządzeniu (`ZGODNOSC.md`, 2026-12-14, punkty 7–10) – potwierdzone przez użytkownika.
 - [x] Tag i Release `2026.12.14` – utworzone przez właściciela: tag na `7acfcb8` (main, jeden commit squash), plik `Code.IDE.apk` (SHA-256 `f910c317…94e0`, sprawdzony po pobraniu: podpis, certyfikat, zipalign, versionCode 20261214), opis zgodny z `RELEASE_NOTES.md`.
+
+# Aktualizacja 2026-12-15 — Expressive You 2026.12.15 (versionCode 20261215)
+
+Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/README.md`.
+
+- Pola lustrzane: powtórzony numer pola w bloku kodu i własnym snippecie Emmet edytowany razem (Kotlin: `FieldRanges`,
+  `EmmetFields`, `CodeBlocks.render`; Emmet: znaczniki pól w `adapter.js`).
+- Menu ekranu snippetów: „Pomoc” zamiast obciętego opisu pól (`snip_help`).
+- Pomoc: pola lustrzane.
+
+## Weryfikacja
+
+- `tools/check_apk.sh`: podpis, certyfikat `1cb5322e…ef57`, `zipalign -P 16`, versionCode 20261215, 599 klas / 0 problemów,
+  D8, składnia 52/338, Emmet 58 + 15, testy hosta 107.
+- Artefakt: `Code-IDE-2026.12.15.apk` SHA-256 `347daf1f00fae21e0572f66427af57e5be440dfcc22d0fef6d21af74ef64d144` + `.idsig`.
+
+## Niewykonane
+
+- [ ] Test na urządzeniu (`ZGODNOSC.md`, 2026-12-15, punkty 1–4).
+- [ ] Tag i Release `2026.12.15` – właściciel; treść w `android/2026-12-15/RELEASE_NOTES.md`.

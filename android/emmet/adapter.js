@@ -61,6 +61,26 @@ function resolveSnippets(custom, abbr) {
     }
     return out;
 }
+// Mirrored fields: Emmet numbers every field occurrence anew, so fields of custom snippets are tagged
+// before expansion (private-use marker in the placeholder) and grouped afterwards. A group is mirrored only
+// when the snippet was expanded once (marker count = field count in the snippet value).
+const MARK = /^\uE000(\d+\.\d+)\uE001/;
+function markFields(snippets) {
+    const expected = Object.create(null);
+    let sid = 0;
+    for (const key of Object.keys(snippets)) {
+        sid++;
+        const counts = Object.create(null);
+        const value = snippets[key].replace(/\$\{([1-9]\d*)(\}|:)/g, (all, n, tail) => {
+            counts[n] = (counts[n] || 0) + 1;
+            return '${' + n + ':\uE000' + sid + '.' + n + '\uE001' + (tail === '}' ? '}' : '');
+        });
+        let repeated = false;
+        for (const n of Object.keys(counts)) { expected[sid + '.' + n] = counts[n]; if (counts[n] > 1) repeated = true; }
+        if (repeated) snippets[key] = value;
+    }
+    return expected;
+}
 const voidTags = new Set('area base br col embed hr img input link meta param source track wbr'.split(' '));
 // Small context scanner, not an HTML validator. Do not expand inside comments,
 // ordinary attributes or script bodies. A style block/attribute switches to CSS.
@@ -127,13 +147,20 @@ export function expand(req) {
         const indent = /^[\t ]*/.exec(text.slice(lineStart, start))[0];
         let firstField = null;
         const fields = [];
+        const firstText = new Map();
         const options = {
             'output.indent': typeof req.indent === 'string' ? req.indent : '    ',
             'output.baseIndent': indent,
             'output.newline': text.includes('\r\n') ? '\r\n' : '\n',
             'output.field': (index, placeholder, offset) => {
                 // Emmet calls this in output order. Prefer the first positive tabstop.
-                const field = {index, start: offset, end: offset + placeholder.length};
+                let mark = null;
+                const m = MARK.exec(placeholder);
+                if (m) {
+                    mark = m[1]; placeholder = placeholder.slice(m[0].length);
+                    if (firstText.has(mark)) placeholder = firstText.get(mark); else firstText.set(mark, placeholder);
+                }
+                const field = {index, start: offset, end: offset + placeholder.length, mark};
                 fields.push(field);
                 if (!firstField || (index > 0 && (firstField.index === 0 || index < firstField.index))) firstField = field;
                 return placeholder;
@@ -145,6 +172,7 @@ export function expand(req) {
             const custom = req.snippets[syntax] || (type === 'stylesheet' ? req.snippets.css : req.snippets.html);
             if (custom && typeof custom === 'object') config.snippets = resolveSnippets(custom, abbr);
         }
+        const expected = config.snippets ? markFields(config.snippets) : {};
         if (type === 'markup' && context.parent) config.context = {name: context.parent};
         if (type === 'stylesheet') {
             // CSS value abbreviations, e.g. "margin: a" -> "margin: auto".
@@ -155,6 +183,17 @@ export function expand(req) {
         const output = expandAbbreviation(abbr, config);
         if (!output || output === abbr) throw new Error('empty');
         if (output.length > MAX_OUTPUT) throw new Error('size');
+        // Mirrors: later occurrences of a marked field follow the first one.
+        const groups = new Map();
+        for (const f of fields) if (f.mark) { if (!groups.has(f.mark)) groups.set(f.mark, []); groups.get(f.mark).push(f); }
+        const mirrored = new Set();
+        for (const [mark, list] of groups) {
+            if (list.length < 2 || list.length !== expected[mark]) continue;
+            list[0].mirrors = list.slice(1).map(f => ({start: f.start, end: f.end}));
+            for (const f of list.slice(1)) mirrored.add(f);
+        }
+        for (let i = fields.length - 1; i >= 0; i--) if (mirrored.has(fields[i])) fields.splice(i, 1);
+        for (const f of fields) delete f.mark;
         // One stop per field number. Zero is always the final stop.
         fields.sort((a,b) => (a.index === 0 ? Infinity : a.index) - (b.index === 0 ? Infinity : b.index));
         const stops = fields.filter((f,i) => !fields.slice(0,i).some(g => g.index === f.index));

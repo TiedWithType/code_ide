@@ -66,4 +66,8 @@ test('suggest dynamic placeholder field',()=>{const r=sug('link:',dyn);const d=r
 test('suggest dynamic field selected first',()=>{const r=sug('k:',{'k:${v}':'span[data-k=${v}]{${1:txt}}'});const d=r.find(x=>x.name==='k:${v}');assert(d);assert.equal(d.value.text.slice(d.value.selectionStart,d.value.selectionEnd),'v');assert.equal(d.value.text,'<span data-k="v">txt</span>');});
 test('suggest dynamic concrete',()=>{const r=sug('link:font',dyn);assert.equal(r[0].name,'link:font');assert(r[0].value.text.includes('as="font"'));});
 test('suggest plain prefix still first',()=>{const r=sug('di',{});assert.equal(r[0].name,'di');});
+test('mirrored field in custom snippet',()=>{const r=run('t','html',{snippets:{html:{t:'div[title=${1:x}]{${1:y}}'}}});assert.equal(r.text,'<div title="x">x</div>');const f=r.fields[0];assert.equal(r.text.slice(f.start,f.end),'x');assert.equal(JSON.stringify(f.mirrors.map(m=>r.text.slice(m.start,m.end))),'["x"]');assert(r.fields.every(g=>g===f||!g.mirrors));});
+test('mirrored tag name',()=>{const r=run('w','html',{snippets:{html:{w:'span[data-a=${1:k} data-b=${1}]{${2:t}}'}}});assert.equal(r.text,'<span data-a="k" data-b="k">t</span>');assert.equal(r.fields.length,3);assert.equal(r.fields[0].mirrors.length,1);});
+test('no mirrors when snippet repeated',()=>{const r=run('t*2','html',{snippets:{html:{t:'b{${1:x}${1}}'}}});assert(r.ok);assert(!r.fields.some(f=>f.mirrors));});
+test('dynamic variable repeated is mirrored in suggestion',()=>{const r=sug('m:',{'m:${v}':'meta[name=${v} content=${v}]'});const d=r.find(x=>x.name==='m:${v}');assert(d);assert.equal(d.value.text,'<meta name="v" content="v">');assert.equal(d.value.fields[0].mirrors.length,1);});
 console.log(`${count} Emmet regression cases passed`);

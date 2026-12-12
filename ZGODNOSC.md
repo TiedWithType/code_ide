@@ -133,6 +133,20 @@ aplikacji – przy następnym wydaniu.
 11. ✅ Menu edytora (pozycje zależne od dawnego warunku `app_name`) wygląda jak w 2026.12.12.
 12. Punkty z sekcji 2026-12-10 – 2026-12-12, które nadal nie zostały sprawdzone.
 
+# Przegląd zgodności — 2026-12-15
+
+Bez nowych zależności i uprawnień. Lustra pól kopiowane w `TextWatcher.afterTextChanged` (dozwolona zmiana `Editable`),
+z blokadą własnych zmian; każda kopia to osobna zmiana w historii cofania edytora.
+
+## Testy urządzenia — niewykonane
+
+1. Blok kodu `<${1:div}>${2}</$1>`: po rozwinięciu zaznaczone `div`; wpisanie `section` zmienia też zamknięcie;
+   Backspace w polu, wklejenie tekstu; Tab przechodzi do pola 2, potem na koniec.
+2. Snippet Emmet (HTML) `div[title=${1:x}]{${1}}` – lustro w atrybucie i treści; `t*2` (snippet dwa razy) – bez luster.
+3. Snippet ze zmienną `m:${v}` = `meta[name=${v} content=${v}]` wybrany z paska po wpisaniu `m:` – pisanie w `v`
+   zmienia oba atrybuty; podgląd w edytorze snippetu podświetla lustra.
+4. Menu ekranu snippetów: „Pomoc” (krótka pozycja) otwiera stronę pomocy snippetów / bloków kodu.
+
 # Przegląd zgodności — 2026-12-14
 
 Bez nowych zależności i uprawnień. Styl okien nakładany po `AlertDialog.show()` przez publiczne API
