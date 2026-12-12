@@ -150,7 +150,7 @@ Użytkownik potwierdził na urządzeniu pola lustrzane i pozycję „Pomoc” w 
 4. Menu ekranu snippetów: „Pomoc” (krótka pozycja) otwiera stronę pomocy snippetów / bloków kodu.
 5. Długie linie: pliki 0,25–2 MB w jednej linii otwierają się bez kolorów (potwierdzone), ale ruch kursora w nich
    zawiesza edytor, a JSON 3,7 MB wysypuje aplikację → limit pliku 1 MB (punkt 6).
-6. **Niesprawdzone**: plik > 1 MB (np. `linia-2MB.json`, JSON 3,7 MB) – odrzucony z komunikatem „Plik jest za duży…
+6. Potwierdzone przez użytkownika („wszystko działa, limit 1 MB ok”): plik > 1 MB (np. `linia-2MB.json`, JSON 3,7 MB) – odrzucony z komunikatem „Plik jest za duży…
    (… limit 1.0 MB)”, bez awarii; plik ≤ 1 MB (`linia-0.5MB.json`, zwykły kod) otwiera się jak dotąd.
 
 # Przegląd zgodności — 2026-12-14
