@@ -2,6 +2,7 @@
 CLAUDE.md|instrukcje asystenta: polecenia, checklista, oszczędna praca
 RULES.md|repo rules (consent, keys, device tests, no decompilation in repo)
 VERSIONING.md|SemVer, minimum scope/spacing of releases, decisions
+MIGRATION.md|plan migracji com.aor.droidedit → com.code.ide (Kotlin) do 2.0.0: przegląd, etapy M0–M8, cele rozmiaru
 BACKLOG.psv|otwarte zadania
 PROGRESS.psv|progress of the current release, build hashes
 DEVICE_TESTS.psv|points to check on a phone

@@ -9,7 +9,7 @@ record untested device checks explicitly.
 - Working files are **PSV** (1 line = 1 item, fields split by `|`, format in line 1; edit by line):
   `CODE_MAP.psv` code map and smali facts (start here instead of searching `android/`), `PROGRESS.psv` release progress and
   build hashes, `DEVICE_TESTS.psv` phone test points, `BACKLOG.psv` open tasks (add new ones there).
-- Markdown only for humans/GitHub: `README.md` (EN+PL), `VERSIONING.md`, `RULES.md`, `android/<version>/README.md`.
+- Markdown only for humans/GitHub: `README.md` (EN+PL), `VERSIONING.md`, `RULES.md`, `MIGRATION.md` (2.0.0 plan; tasks M0–M8 in `BACKLOG.psv`), `android/<version>/README.md`.
 - **Versioning: SemVer per `VERSIONING.md`.** Version once per release; test builds and fixes found in testing keep the number;
   repo-only changes get no version. Before proposing a release check minimum scope and gap (table in `VERSIONING.md`).
 - History before 1.0.0 (dated “Expressive You” releases): branch `expressive-you` — do not read unless asked.
