@@ -15,7 +15,9 @@ Szczegóły wykonanych zmian: `POSTEPY.md`; testy urządzenia: `ZGODNOSC.md`; ma
 ## Zrobione (2026.12.14)
 
 - [x] Okna dialogowe w stylu Material 3 (wspólny wygląd, przyciski destrukcyjne, ikona nad tytułem), poprawione teksty okien EN/PL.
-- [x] Wygląd okien potwierdzony na urządzeniu przez użytkownika.
+- [x] Kolorowanie składni (properties, smali, liczby, komentarze, powłoka, XML); Emmet: skróty z `:` i zmienne dynamiczne.
+- [x] Wszystko potwierdzone na urządzeniu przez użytkownika; tag i Release `2026.12.14` opublikowane i sprawdzone.
+- [x] `CLAUDE.md`, `tools/setup_toolchain.sh`, `tools/check_apk.sh`, `tools/verify_release.sh`.
 
 ## Zrobione (2026.12.13)
 
@@ -38,10 +40,10 @@ Szczegóły wykonanych zmian: `POSTEPY.md`; testy urządzenia: `ZGODNOSC.md`; ma
 
 ## Następne — priorytet wysoki
 
-1. [ ] **Test na urządzeniu** według listy w `ZGODNOSC.md` (sekcje 2026-12-10 – 2026-12-13). Najważniejsze dla 2026.12.13: SAF, pamięć aplikacji, pasek podpowiedzi, pomoc. Szczególnie: okno koloru (wysokość, zwrot koloru), edytor motywów, skróty, Emmet w dużym pliku.
+1. [x] ~~Test na urządzeniu~~ — 2026.12.13 i 2026.12.14 potwierdzone przez użytkownika. Otwarte drobne: SAF z dyskiem w chmurze (brak dostawcy na urządzeniu), zrzuty ekranu nowego wyglądu (użytkownik dostarczy).
 2. [x] ~~Narzędzia budowania~~ — zrobione w 2026.12.11 (narzędzia trzeba pobrać w każdym nowym środowisku, opis w `android/2026-12-11/README.md`).
 3. [x] ~~Polecenia zewnętrzne~~ — funkcja usunięta w 2026.12.11.
-3a. [x] ~~Tag i Release `2026.12.11`~~ — opublikowane. [ ] Tag i Release `2026.12.12` i `2026.12.13` (właściciel repo).
+3a. [x] ~~Tag i Release `2026.12.11`~~ — opublikowane. Release `2026.12.12`, `2026.12.13`, `2026.12.14` – opublikowane.
 
 ## Następne — porządki w kodzie
 
