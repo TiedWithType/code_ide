@@ -298,7 +298,7 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/R
 
 - `tools/check_apk.sh`: podpis, certyfikat `1cb5322e…ef57`, `zipalign -P 16`, versionCode 20261215, 617 klas / 0 problemów,
   D8, składnia 58/349, Emmet 67 + 15, testy hosta 154.
-- Artefakt: `Code-IDE-2026.12.15.apk` SHA-256 `2cfcb9e5c3c7c4ccb7322f27414c29e35e3b90681f728ffa969a7e3084a5898e` + `.idsig`.
+- Artefakt: `Code-IDE-2026.12.15.apk` SHA-256 `28d668a8903279272db42cfd40720552368d6d2b42b76c71eb10ef62d4fd903c` + `.idsig`.
 
 ## Niewykonane
 
@@ -318,5 +318,7 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/R
   owiń skrótem Emmet (Ctrl+Shift+A), przegląd trybów składni (7 trybów). Testy: hosta 154, Emmet 67,
   podpowiedzi 15, składnia 58/349. Zbudowany: SHA-256 `2cfcb9e5…898e`.
 - [x] Punkty 9, 10, 12 (komentarze, para tagów, składnia) potwierdzone na urządzeniu („wszystko działa”).
-- [ ] Punkt 11 (owiń skrótem) – na urządzeniu; użytkownik dostał instrukcję testu.
+- [x] Punkt 11 (owiń skrótem) potwierdzony; użytkownik zgłosił dodatkowe wcięcie – poprawka: Enter z klawiatury
+  fizycznej wywoływał owinięcie dwa razy (onEditorAction przy KEY_DOWN i KEY_UP). Zbudowany: SHA-256 `28d668a8…903c`.
+- [ ] Po poprawce: owinięcie zatwierdzone Enterem bez dodatkowego wcięcia – na urządzeniu.
 - [ ] Tag i Release `2026.12.15` – właściciel; treść w `android/2026-12-15/RELEASE_NOTES.md`.

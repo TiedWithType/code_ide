@@ -35,7 +35,7 @@ Build sources: [android/2026-12-15](android/2026-12-15/README.md)
 - Files larger than 1 MB are refused with a message (previously 32 MB).
 
 ### Verification and limits
-- Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 617 classes / 0 problems, all dex re-processed by D8, 154 Kotlin host checks, 67 Emmet cases and syntax regression pass. APK SHA-256: `2cfcb9e5c3c7c4ccb7322f27414c29e35e3b90681f728ffa969a7e3084a5898e`.
+- Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 617 classes / 0 problems, all dex re-processed by D8, 154 Kotlin host checks, 67 Emmet cases and syntax regression pass. APK SHA-256: `28d668a8903279272db42cfd40720552368d6d2b42b76c71eb10ef62d4fd903c`.
 - Mirrored fields and the Help menu item confirmed on a phone; long-line fix not yet checked on a device.
 
 ## Previous update — Expressive You 2026.12.14

@@ -67,7 +67,7 @@ Klucz i certyfikat podaje się ścieżką – nie są częścią repozytorium.
   brak U+200B; tryby = `syntax/modes`; regresja składni 58/349; Emmet 67 + podpowiedzi 15 (pakiet z APK);
   testy hosta 154 (w tym symulacja pisania w polu z lustrem).
 - W APK: `snip_help` = „Help” / „Pomoc”; sekcja pól lustrzanych w `languages.html`.
-- APK SHA-256: `2cfcb9e5c3c7c4ccb7322f27414c29e35e3b90681f728ffa969a7e3084a5898e`, `.idsig`: `577c0cc7075a6c280dbe5820fc5e8595e294338a76f0011794b07c57e1850dc4`.
+- APK SHA-256: `28d668a8903279272db42cfd40720552368d6d2b42b76c71eb10ef62d4fd903c`, `.idsig`: `ae0aa1af31dbde18ae5cb88086600ea5413a83fa22f792f845bc11ded87bf4d0`.
 
 ## Niewykonane
 
