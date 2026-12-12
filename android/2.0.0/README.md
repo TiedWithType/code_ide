@@ -58,5 +58,7 @@ sh tools/size_report.sh OUT.apk BAZA_1.0.0.apk
 - APK SHA-256: `cbc1d713fca166ebdfb5f7cf3356ccffb66a7489639dd2b48efe38547758fcc6`, `.idsig`: `a26aa2fe22e32775fe72638ed94cc713e162b742940f58a7df472c45bb5ab06b`.
 - M4a: `bd38f59036d3b0823d79b1e7b31cc8688284a5bd0b1bea79bd7d6244cac516ab` – check_apk OK (host 327), APK 1144 KB; punkt 27 niesprawdzony.
 - M4b: `422b6cbcaa4b37e71a007b511d3ccf7be25f65a34d3286b05dafbfb521ef99ac` – check_apk OK (host 327, verify_links 517/0), APK 1144 KB; punkt 28 niesprawdzony.
+- Poprawka „Wyślij plik” (było `file://` → awaria od 1.0.0; teraz `content://` przez FileShare):
+  `9be20b2a1cbb826caba4dd320d2e0404b7d2e76c7c1cf81a4ac3dc2f0219a5b1` – check_apk OK, APK 1148 KB.
 - Punkty 14–18 potwierdzone (build `ec7aa2ef…29e3`); 19–22 (M2a) potwierdzone (build `46c07109…a20f`);
   23–26 (M2b, M3) potwierdzone (build `cbc1d713…fcc6`).

@@ -422,6 +422,20 @@ def m4b_file_dialog(R):
     print(f'  M4b okno plików jako aktywność: usunięte klasy smali {len(fs)}')
 
 
+def share_send(R):
+    """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
+    f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
+    m = re.search(r'\.method private shareDocument\(\)V\n.*?\.end method\n', t, re.S)
+    assert m and 'file://' in m.group(0), 'shareDocument'
+    body = ('.method private shareDocument()V\n    .registers 2\n'
+            '    invoke-direct {p0}, Lcom/aor/droidedit/DroidEditActivity;->getCurrentDocument()Lcom/aor/droidedit/document/Document;\n'
+            '    move-result-object v0\n'
+            '    invoke-static {p0, v0}, Lcom/aor/droidedit/ShareActions;->send(Lcom/aor/droidedit/DroidEditActivity;Lcom/aor/droidedit/document/Document;)V\n'
+            '    return-void\n.end method\n')
+    wr(f, t[:m.start()] + body + t[m.end():])
+    print('  Wyślij plik: content:// (FileShare) zamiast file://')
+
+
 def main(root, patch):
     R, P = pathlib.Path(root), pathlib.Path(patch)
     repo = P.resolve().parents[2]
@@ -436,6 +450,7 @@ def main(root, patch):
     m2b_document(R)
     m4a_support(R)
     m4b_file_dialog(R)
+    share_send(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     print('zastosowano')
