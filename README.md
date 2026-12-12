@@ -25,9 +25,10 @@ Build sources: [android/2026-12-15](android/2026-12-15/README.md)
 - Repeated dynamic variables inserted from the suggestion bar are mirrored too; the snippet editor preview highlights mirrors.
 - The snippets screen menu shows **Help** instead of a truncated description of fields.
 - Lines longer than 10,000 characters are not highlighted: a 3–4 MB minified JSON on one line no longer freezes the app.
+- JSON with a line longer than 10,000 characters is formatted when opened (key order and values unchanged).
 
 ### Verification and limits
-- Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 600 classes / 0 problems, all dex re-processed by D8, 109 Kotlin host checks, 58 Emmet cases and syntax regression pass. APK SHA-256: `fa0e6462bb55c04a4fab3fac4e486a10eeec3969f58fad8e1abcd5254fd14271`.
+- Same certificate (SHA-256 `1cb5322e…ef57`), signature and `zipalign -P 16` verified, link check 600 classes / 0 problems, all dex re-processed by D8, 109 Kotlin host checks, 58 Emmet cases and syntax regression pass. APK SHA-256: `9e0ccb04a7c43f9153197ca28e52c7aa3de73c8384fa12a6ddc6dafd2378f57d`.
 - Mirrored fields and the Help menu item confirmed on a phone; long-line fix not yet checked on a device.
 
 ## Previous update — Expressive You 2026.12.14
