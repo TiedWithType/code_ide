@@ -2,6 +2,8 @@
 """Code IDE 2026.12.15 (baza: wydanie 2026.12.14, apktool d):
  - pola lustrzane: powtórzony numer pola (`${1:x}` … `$1`) w bloku kodu i snippecie Emmet edytuje się razem
    (Kotlin: CodeBlocks.render, FieldRanges, EmmetFields; Emmet: adapter.js – „mirrors” w wyniku);
+ - długie linie (> 10 000 znaków) bez kolorowania składni (LongLines.markTokens w Document.syntaxHighlight)
+   – zminifikowany JSON w jednej linii zawieszał aplikację;
  - menu ekranu snippetów: pozycja „Pomoc” zamiast obciętego opisu pól (napis snip_help);
  - pomoc: pola lustrzane w sekcji bloków kodu; numer wydania;
  - tryby składni (syntax/modes) i pakiet Emmet kopiowane jak w 2026.12.14.
@@ -31,6 +33,12 @@ def main(root, patch):
             s, c = re.subn(r'(<string name="%s">).*?(</string>)' % n, lambda m: m[1] + v[k] + m[2], s, flags=re.S)
             assert c == 1, (d, n)
         wr(f, s)
+
+    # 1a) kolorowanie: długie linie pomijane
+    p = R/'smali/com/aor/droidedit/document/Document.smali'; s = rd(p)
+    s = sub1(s, 'invoke-virtual {v2, v12, v8, v15}, Lcom/aor/droidedit/highlighting/syntax/TokenMarker;->markTokens(',
+                'invoke-static {v2, v12, v8, v15}, Lcom/code/ide/compat/LongLines;->markTokens(Lcom/aor/droidedit/highlighting/syntax/TokenMarker;', 'long lines')
+    wr(p, s)
 
     # 2) pomoc: numer wydania, pola lustrzane
     n = 0

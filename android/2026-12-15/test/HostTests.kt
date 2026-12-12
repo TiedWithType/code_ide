@@ -177,6 +177,19 @@ fun fieldRanges() {
     eq("render lustro bez tekstu domyślnego", CodeBlocks.render("\$1-\${1:a}", "", "\t").text, "-")
 }
 
+fun longLines() {
+    var calls = 0
+    val marker = object : com.aor.droidedit.highlighting.syntax.TokenMarker() {
+        override fun markTokens(prev: LineContext?, handler: com.aor.droidedit.highlighting.syntax.TokenHandler?,
+                                line: com.aor.droidedit.highlighting.base.Segment?): LineContext? { calls++; return LineContext() }
+    }
+    val ctx = com.aor.droidedit.highlighting.syntax.TokenMarker.LineContext()
+    val h = object : com.aor.droidedit.highlighting.syntax.TokenHandler {}
+    fun seg(n: Int) = com.aor.droidedit.highlighting.base.Segment().apply { count = n }
+    check("zwykła linia kolorowana", LongLines.markTokens(marker, ctx, h, seg(LongLines.MAX_HIGHLIGHT)) !== ctx && calls == 1)
+    check("długa linia pominięta, kontekst bez zmian", LongLines.markTokens(marker, ctx, h, seg(3_300_000)) === ctx && calls == 1)
+}
+
 fun wordCount() {
     eq("słowa", WordCount.count("ala ma kota", 0, 11), 1 to 3)
     eq("linie", WordCount.count("a\nb\nc", 0, 5), 3 to 3)
@@ -189,7 +202,7 @@ fun wordCount() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "WordCount" to ::wordCount)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "WordCount" to ::wordCount)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
