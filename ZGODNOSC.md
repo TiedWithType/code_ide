@@ -16,3 +16,7 @@ Archiwum (zamknięte, nie wracać): `historia/ZGODNOSC-do-2026.12.15.md`.
 6. **Niesprawdzone – owijanie z błędem**: Ctrl+K, skrót np. `ul>>` – okno zostaje, błąd przy polu; poprawny skrót – owija.
 7. **Niesprawdzone – tylko do odczytu**: po włączeniu Ctrl+/, Ctrl+K, Ctrl+Spacja, Ctrl+↑/↓, Ctrl+U/P/I nic nie zmieniają.
    Ustawienia skrótów: 5 nowych pozycji.
+8. **Niesprawdzone – Nushell**: plik `*.nu` (lub `#!/usr/bin/env nu`) – kolorowanie komentarzy, `$"… ($x) …"`, `r#'…'#`,
+   `$zmiennych`, `--flag`, `10kb`/`5sec`, `def`/`let`, `sort-by` jako jedno słowo; „Zmień składnię” zawiera nushell.
+9. **Niesprawdzone – nazwa folderu SAF**: Ustawienia → Pamięć i foldery → dotknij folderu (np. Termux „home”) → własna
+   nazwa widoczna tam i w Otwórz/Zapisz; puste pole przywraca „home”; ✕ nadal usuwa folder (z potwierdzeniem).

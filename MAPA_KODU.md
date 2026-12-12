@@ -142,3 +142,6 @@ Aktualne źródła (od 2026.12.14): `android/2026-12-14/patches/kotlin/com/code/
   `AFTER` (ostatnia akcja poprzedniego wydania), kotwice regex niezależne od numerów etykiet po dekompilacji.
 - `EmmetBridge.wrap` — okno zostaje przy błędnym skrócie (`Request.done`); `LineComments.at` – cały tekst przed kursorem;
   `TagPairs.WINDOW` – cały dokument. Stub `custom/ObservableEditText` (`isEditable`).
+- `SafTrees.rename/customName/providerLabel/cleanName` — własna nazwa folderu SAF (klucz `saf_names:<uri>` w `storage`),
+  `label` = własna ?: od dostawcy; ścieżki plików bez zmian. `StorageActivity`: dotknięcie = nazwa, ✕ = usuń.
+- Tryb `syntax/modes/nushell.xml` (`*.nu`, `#!…nu`); `PairRules` – profil HASH.

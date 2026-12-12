@@ -1,7 +1,7 @@
 # Code IDE 1.0.0 „Inkwell” (baza: Release 2026.12.15)
 
 Pierwsze wydanie SemVer. Akcje na liniach (przenieś Ctrl+↑/↓, wielkość liter Ctrl+U, sortuj Ctrl+P, usuń powtórzone
-Ctrl+I), poprawki kontekstu poza oknem (Emmet, komentarze, para tagów), okno owijania przy błędzie, tryb tylko do odczytu.
+Ctrl+I), tryb składni Nushell, własna nazwa folderu SAF, poprawki kontekstu poza oknem (Emmet, komentarze, para tagów), okno owijania przy błędzie, tryb tylko do odczytu.
 
 ## Budowanie
 ```sh
@@ -12,14 +12,15 @@ Wersja (`VERSION`, `CODENAME`, `PREV`) i kroki łatki: `patches/apply.py`; versi
 
 ## Zawartość
 - `patches/apply.py` — numer wersji w pomocy, napisy EN/PL, 5 akcji edytora (menu Edycja, skrót, ustawienie skrótu;
-  kotwice za `wrapAbbreviation`), pomoc (akcje, owijanie, wersja w „About”), tryby składni, `emmet.js`.
+  kotwice za `wrapAbbreviation`), pomoc (akcje, owijanie, nazwa folderu, wersja w „About”), tryby składni (+ `nushell`), `emmet.js`.
 - `patches/kotlin/.../LineActions.kt` — akcje na liniach, `writable` (tylko do odczytu).
 - `patches/kotlin/.../EmmetBridge.kt` — `before` (stan HTML przed oknem 64 Ki), okno owijania z błędem w polu.
 - `patches/kotlin/.../LineComments.kt`, `TagPairs.kt` — kontekst/para w całym dokumencie.
-- `test/HostTests.kt` — 186 sprawdzeń (m.in. LineActions, CutOff, FarContext).
+- `patches/kotlin/.../storage/SafTrees.kt`, `StorageActivity.kt` — własna nazwa folderu SAF (dotknięcie wiersza; ✕ usuwa).
+- `test/HostTests.kt` — 195 sprawdzeń (m.in. LineActions, CutOff, FarContext, SafNames).
 
 ## Weryfikacja
-- `check_apk`: wszystko OK (wersja SemVer, certyfikat, verify_links 622 klas / 0, D8, składnia, Emmet 73, host 186).
-- APK SHA-256: `cedae3b50c2dd1729940d083c5de446d62cb5c7656171fbabf0d32a6f524a361`,
-  `.idsig`: `0b2c4287d5e568d4db51c448406d0276ca577098122cff19645056aa267dfa00`.
+- `check_apk`: wszystko OK (wersja SemVer, certyfikat, verify_links 624 klasy / 0, D8, składnia 237 trybów / 367 asercji, Emmet 73, host 195).
+- APK SHA-256: `af767aca3a68ecb4b2a873db015ee01e74be703ec756d213a16ddca47b24d968`,
+  `.idsig`: `d348c7ba56571ac52643e67c010c0f7496accff6f97d3779270edf8e5290f0c1`.
 - **Test na urządzeniu: niewykonany** – punkty w `ZGODNOSC.md`.

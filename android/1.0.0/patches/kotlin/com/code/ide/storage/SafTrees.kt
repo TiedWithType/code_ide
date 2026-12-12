@@ -10,6 +10,8 @@ import java.util.Locale
 object SafTrees {
     private const val PREFS = "storage"
     private const val KEY = "saf_labels"
+    private const val NAME = "saf_names"
+    const val MAX_NAME = 60
 
     @JvmStatic
     fun list(context: Context): List<Uri> = context.contentResolver.persistedUriPermissions
@@ -44,12 +46,43 @@ object SafTrees {
                 Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         } catch (e: SecurityException) {
         }
-        context.getSharedPreferences(PREFS, 0).edit().remove(KEY + ":" + tree).apply()
+        context.getSharedPreferences(PREFS, 0).edit().remove(KEY + ":" + tree).remove(NAME + ":" + tree).apply()
     }
 
+    /** Nazwa na liście folderów: własna (jeśli nadana) albo nazwa od dostawcy. */
     @JvmStatic
-    fun label(context: Context, tree: Uri): String =
+    fun label(context: Context, tree: Uri): String = customName(context, tree) ?: providerLabel(context, tree)
+
+    /** Nazwa podana przez dostawcę przy dodaniu folderu (np. „home” dla Termux). */
+    @JvmStatic
+    fun providerLabel(context: Context, tree: Uri): String =
         context.getSharedPreferences(PREFS, 0).getString(KEY + ":" + tree, null) ?: fallbackLabel(tree)
+
+    @JvmStatic
+    fun customName(context: Context, tree: Uri): String? =
+        context.getSharedPreferences(PREFS, 0).getString(NAME + ":" + tree, null)
+
+    /** Własna nazwa folderu; pusta albo równa nazwie dostawcy przywraca nazwę dostawcy. */
+    @JvmStatic
+    fun rename(context: Context, tree: Uri, name: String?) {
+        val clean = cleanName(name)
+        val edit = context.getSharedPreferences(PREFS, 0).edit()
+        if (clean == null || clean == providerLabel(context, tree)) edit.remove(NAME + ":" + tree)
+        else edit.putString(NAME + ":" + tree, clean)
+        edit.apply()
+    }
+
+    /** Jedna linia bez znaków sterujących, najwyżej [MAX_NAME] znaków; pusta = null. */
+    @JvmStatic
+    fun cleanName(name: String?): String? {
+        var n = (name ?: return null).replace(Regex("[\\s\\p{Cntrl}]+"), " ").trim()
+        if (n.length > MAX_NAME) {
+            n = n.substring(0, MAX_NAME)
+            if (Character.isHighSurrogate(n.last())) n = n.dropLast(1)
+            n = n.trimEnd()
+        }
+        return n.ifEmpty { null }
+    }
 
     /** Nazwa z identyfikatora dokumentu, np. „primary:Documents/Notatki” -> „Notatki”. */
     @JvmStatic

@@ -25,6 +25,11 @@ STRINGS = {
     'action_bar_change_case': ('Change case', 'Zmień wielkość liter'),
     'action_bar_sort_lines': ('Sort lines', 'Sortuj linie'),
     'action_bar_remove_duplicates': ('Remove duplicate lines', 'Usuń powtórzone linie'),
+    'storage_saf_rename_title': ('Folder name', 'Nazwa folderu'),
+    'storage_saf_rename_message': ('Shown in Open and Save. Leave empty to restore “%1$s”.',
+                                   'Widoczna w oknach Otwórz i Zapisz. Puste pole przywraca „%1$s”.'),
+    'storage_saf_rename_note': ('Tap a folder to rename it; ✕ removes it from the list.',
+                                'Dotknij folderu, aby zmienić jego nazwę; ✕ usuwa go z listy.'),
 }
 
 # (id menu, metoda DroidEditActivity, wywołanie Kotlin, domyślny skrót „ctrl,shift,alt,kod”, klucz ustawienia, napis)
@@ -180,6 +185,12 @@ def help_pages(R):
     s = sub1(s, 'The last abbreviation is remembered.</p>',
              'The last abbreviation is remembered. If the abbreviation is invalid, the dialog stays open and shows why.</p>',
              'help wrap error')
+    wr(p, s)
+    p = R/'assets/help/pages/files.html'; s = rd(p)
+    s = sub1(s, 'Removing it in the settings screen only removes the access – files are not deleted.',
+             'Removing it in the settings screen only removes the access – files are not deleted. Tap a folder there '
+             'to give it your own name (for example <em>Termux</em> instead of <em>home</em>); an empty name restores '
+             'the original.', 'help saf name')
     wr(p, s)
     p = R/'assets/help/pages/about.html'; s = rd(p)
     s = sub1(s, '<h1>About & licenses</h1>', f'<h1>About & licenses</h1><p>Version {VERSION} “{CODENAME}”.</p>', 'help about')

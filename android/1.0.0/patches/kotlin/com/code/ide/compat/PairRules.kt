@@ -32,7 +32,7 @@ object PairRules {
         "rust" -> Profile(Comments.C, "\"`")
         "smali" -> Profile(Comments.HASH, "\"")
         "python", "ruby", "perl", "shellscript", "yaml", "toml", "r", "makefile", "cmake", "powershell",
-        "dockerfile", "properties", "ini", "awk", "tcl", "rakefile", "hcl", "nim", "elixir" -> HASH
+        "dockerfile", "properties", "ini", "awk", "tcl", "rakefile", "hcl", "nim", "elixir", "nushell" -> HASH
         "sql", "mysql", "postgresql", "plsql", "transactsql", "lua", "haskell" -> Profile(Comments.NONE, "\"'`")
         else -> if (s.isEmpty()) C_LIKE else null
     }

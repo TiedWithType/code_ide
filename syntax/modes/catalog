@@ -133,6 +133,7 @@
   <MODE NAME="N3" FILE="n3.xml" FILE_NAME_GLOB="*.n3"/>
   <MODE NAME="NETREXX" FILE="netrexx.xml" FILE_NAME_GLOB="*.nrx"/>
   <MODE NAME="NQC" FILE="nqc.xml" FILE_NAME_GLOB="*.nqc"/>
+  <MODE NAME="NUSHELL" FILE="nushell.xml" FILE_NAME_GLOB="*.nu" FIRST_LINE_GLOB="{#!*/nu,#!*env nu}"/>
   <MODE NAME="NSIS2" FILE="nsis2.xml" FILE_NAME_GLOB="*.{nsi,nsh}"/>
   <MODE NAME="OBJECTIVEC" FILE="objective-c.xml" FILE_NAME_GLOB="*.{objc,m,mm}"/>
   <MODE NAME="OBJECTREXX" FILE="objectrexx.xml" FILE_NAME_GLOB="*.{rex,orx}"/>

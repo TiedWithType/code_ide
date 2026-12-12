@@ -539,4 +539,31 @@ a,b</SOURCE>
     <EXPECT line="1" text="b" type="COMMENT1"/>
     <EXPECT line="2" text="a,b" type="NULL"/>
   </CASE>
+  <CASE mode="nushell">
+    <SOURCE># komentarz
+def greet [name: string, --loud (-l)] {
+  let msg = $"Hello ($name)!"
+}
+ls | where size &gt; 10kb | sort-by modified
+let r = r#'raw 'x''#
+for x in 1..10 { $x mod 2 == 0 and true; $x -= 1 }
+let d = 2024-01-15 - 5sec + -3</SOURCE>
+    <EXPECT line="1" text="# komentarz" type="COMMENT1"/>
+    <EXPECT line="2" text="def" type="KEYWORD1"/>
+    <EXPECT line="2" text="string" type="KEYWORD3"/>
+    <EXPECT line="2" text="--loud" type="LABEL"/>
+    <EXPECT line="2" text="-l" type="LABEL"/>
+    <EXPECT line="3" text="$&quot;Hello " type="LITERAL1"/>
+    <EXPECT line="3" text="$name" type="KEYWORD2"/>
+    <EXPECT line="5" text="10kb" type="DIGIT"/>
+    <EXPECT line="5" text="sort-by" type="FUNCTION"/>
+    <EXPECT line="6" text="r#'raw 'x''#" type="LITERAL1"/>
+    <EXPECT line="7" text=".." type="OPERATOR"/>
+    <EXPECT line="7" text="mod" type="OPERATOR"/>
+    <EXPECT line="7" text="true" type="LITERAL2"/>
+    <EXPECT line="7" text="-=" type="OPERATOR"/>
+    <EXPECT line="8" text="2024-01-15" type="DIGIT"/>
+    <EXPECT line="8" text="5sec" type="DIGIT"/>
+    <EXPECT line="8" text="-3" type="DIGIT"/>
+  </CASE>
 </TESTS>

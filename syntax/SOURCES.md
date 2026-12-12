@@ -14,6 +14,7 @@ Sprawdzono 2026-09-19. Poniższe dokumenty wyznaczają kierunek aktualizacji reg
 - [GraphQL, September 2025](https://spec.graphql.org/September2025/).
 - [Dockerfile reference](https://docs.docker.com/reference/dockerfile/).
 - [Terraform configuration syntax](https://developer.hashicorp.com/terraform/language/syntax/configuration).
+- [Nushell — types, operators, strings](https://www.nushell.sh/lang-guide/) (2026-12, tryb `nushell` z wydania 1.0.0).
 - [YAML 1.2.2](https://yaml.org/spec/1.2.2/).
 - [JSON — RFC 8259](https://www.rfc-editor.org/rfc/rfc8259).
 - [WHATWG HTML — script](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element).

@@ -132,6 +132,8 @@ fun pairRules() {
     eq("smali komentarz #", t("# a ", 4, '(', "smali"), null)
     eq("python komentarz #", t("x # ", 4, '"', "python"), null)
     eq("java komentarz //", t("// ", 3, '(', "java"), null)
+    eq("nushell komentarz #", t("ls # ", 5, '(', "nushell"), null)
+    eq("nushell (", t("", 0, '(', "nushell"), "()@1")
     eq("java # to nie komentarz", t("# ", 2, '(', "java"), "()@1")
     eq("przeskok zamykającego", PairRules.type("()", 1, 1, ')', "java")?.text, "")
     eq("otaczanie zaznaczenia", PairRules.type("abc", 0, 3, '[', "kotlin")?.text, "[abc]")
@@ -333,9 +335,21 @@ fun cutOff() {
     eq("<scripts> to nie script", b("<scripts>"), null)
 }
 
+fun safNames() {
+    val clean = com.code.ide.storage.SafTrees::cleanName
+    eq("null", clean(null), null)
+    eq("puste", clean("   "), null)
+    eq("przycięcie", clean("  Termux  "), "Termux")
+    eq("jedna linia", clean("a\n\tb"), "a b")
+    eq("znaki sterujące", clean("a\u0000b"), "a b")
+    val max = com.code.ide.storage.SafTrees.MAX_NAME
+    eq("limit długości", clean("x".repeat(max + 10))?.length, max)
+    eq("bez połowy pary zastępczej", clean("x".repeat(max - 1) + "😀"), "x".repeat(max - 1))
+}
+
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
