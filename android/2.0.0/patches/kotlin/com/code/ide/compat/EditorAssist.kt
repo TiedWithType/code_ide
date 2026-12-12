@@ -2,6 +2,7 @@ package com.code.ide.compat
 
 import android.app.Activity
 import android.content.Context
+import android.view.inputmethod.InputMethodManager
 import android.content.ContextWrapper
 import android.content.res.ColorStateList
 import android.graphics.Rect
@@ -91,7 +92,6 @@ class EditorAssist private constructor(private val activity: Activity, private v
         val cursor = editor.selectionStart
         if (cursor != editor.selectionEnd || cursor <= 0 || editor.length() > 524288) { hide(); return }
         val text = editor.text
-        if (BaseInputConnection.getComposingSpanStart(text) >= 0) return   // dokończy finishComposingText
         val prefix = CodeBlocks.prefix(text, cursor)
         val syntax = syntax(editor)
         val blocks = EmmetSnippets.blocks(activity, syntax)
@@ -107,7 +107,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
             val entry = blocks[c.key] ?: return@forEach
             val p = CodeBlocks.pattern(c.key)
             val body = if (p == null) entry.body else CodeBlocks.bind(entry.body, p.names, c.values)
-            val name = if (p != null && c.values != null) text.subSequence(wordStart, cursor).toString() else c.key
+            val name = if (p != null && c.values != null) text.subSequence(wordStart, cursor).toString() else label(c.key)
             list.add(Suggestion(name, firstLine(body), true) { applyBlock(gen, wordStart, cursor, body, indent) })
         }
         if (!EmmetBridge.supported(syntax) || list.size >= MAX_ROWS) {
@@ -145,6 +145,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
     private fun applyBlock(gen: Int, start: Int, cursor: Int, body: String, indent: String) {
         if (!stillValid(gen, cursor)) return   // lista zaraz się odświeży dla nowej pozycji
         hide()
+        val composing = endComposing()
         val r = CodeBlocks.render(body, LineText.indentPrefix(editor.text, start), indent)
         busy = true
         try {
@@ -152,12 +153,14 @@ class EditorAssist private constructor(private val activity: Activity, private v
             EmmetBridge.insert(activity, editor, start, cursor, r.text, r.fields, r.select, r.mirrors)
         } finally {
             busy = false
+            if (composing) restartInput()
         }
     }
 
     private fun applyEmmet(gen: Int, offset: Int, window: String, cursor: Int, value: JSONObject) {
         if (!stillValid(gen, cursor) || !EmmetBridge.same(editor, offset, window)) return
         hide()
+        val composing = endComposing()
         busy = true
         try {
             EmmetBridge.cancel(activity)
@@ -174,8 +177,19 @@ class EditorAssist private constructor(private val activity: Activity, private v
         } catch (e: Exception) {
         } finally {
             busy = false
+            if (composing) restartInput()
         }
     }
+
+    /** Słowo w kompozycji IME zostałoby po wstawieniu ponownie zatwierdzone przez klawiaturę (duplikat/stara lista). */
+    private fun endComposing(): Boolean {
+        if (BaseInputConnection.getComposingSpanStart(editor.text) < 0) return false
+        BaseInputConnection.removeComposingSpans(editor.text)
+        return true
+    }
+
+    private fun restartInput() =
+        (activity.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.restartInput(editor)
 
     private fun hide() {
         popup?.dismiss()
@@ -326,6 +340,12 @@ class EditorAssist private constructor(private val activity: Activity, private v
     }
 
     companion object {
+        private val VAR = Regex("\\$\\{([A-Za-z_][\\w-]*)\\}")
+
+        /** `load:${as}` → `load:‹as›` (jak etykiety z adapter.js). */
+        @JvmStatic
+        fun label(key: String): String = VAR.replace(key) { "\u2039" + it.groupValues[1] + "\u203a" }
+
         private const val DELAY = 350L
         private const val MAX_ROWS = 4
         private val sessions = WeakHashMap<EditText, EditorAssist>()

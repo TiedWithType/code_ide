@@ -16,4 +16,8 @@ test('selection blocked',()=>assert.equal(c.CodeIDEEmmet.suggest({text:'div',sta
 test('bounded',()=>assert.equal(suggest('li*9999').length,0));
 test('replace prefix range',()=>{let r=suggest('<main>di')[0].value;assert.equal(r.start,6);assert.equal(r.end,8)});
 test('unique choices',()=>{let r=suggest('d','html',{html:{div:'div.special'}});assert.equal(new Set(r.map(x=>x.name)).size,r.length);assert(r.length<=4)});
+test('no bare unknown tag',()=>{assert(suggest('l').every(x=>x.name!=='l'));assert(suggest('qx').every(x=>x.name!=='qx'))});
+test('element prefix kept',()=>assert(suggest('li')[0].name==='li'));
+test('operators kept',()=>assert(suggest('ab.c').some(x=>x.name==='ab.c'&&x.value.text.includes('class="c"'))));
+test('pattern label',()=>assert(suggest('l','html',{html:{'load:${as}':'link[rel=preload as=${as}]'}}).some(x=>x.name==='load:\u2039as\u203a')));
 console.log(count+' suggestion cases passed');

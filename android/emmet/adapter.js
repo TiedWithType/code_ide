@@ -260,6 +260,8 @@ export function expand(req) {
     }
 }
 
+const HTML_TAGS=new Set('a abbr address area article aside audio b base bdi bdo blockquote body br button canvas caption cite code col colgroup data datalist dd del details dfn dialog div dl dt em embed fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 head header hgroup hr html i iframe img input ins kbd label legend li link main map mark menu meta meter nav noscript object ol optgroup option output p picture pre progress q rp rt ruby s samp script search section select slot small source span strong style sub summary sup table tbody td template textarea tfoot th thead time title tr track u ul var video wbr svg math'.split(' '));
+
 // Suggestions share the same bounded expansion and context validation as commands.
 export function suggest(req) {
     try {
@@ -293,7 +295,11 @@ export function suggest(req) {
         // The raw prefix goes first only if it is a snippet itself or nothing custom continues it
         // (otherwise "name:" would be shown as a useless <name:> tag ahead of the snippet "name:sub").
         const rest=common.filter(n=>n.startsWith(prefix)&&n!==prefix);
-        const candidates=known||!names.length?[prefix,...names,...rest]:[...names,prefix,...rest];
+        // The raw prefix is offered only when it means something: a custom snippet, a known abbreviation,
+        // an HTML element or an abbreviation with operators. Otherwise "l" would be shown as <l></l>.
+        const raw=known||css||common.includes(prefix)||HTML_TAGS.has(prefix.toLowerCase())||/[.#>+*^\[\]{}()$@!:|]/.test(prefix);
+        const head=raw?[prefix]:[];
+        const candidates=known||!names.length?[...head,...names,...rest]:[...names,...head,...rest];
         const result=[], seen=new Set();
         for(const name of candidates){
             if(seen.has(name))continue;seen.add(name);
@@ -307,7 +313,9 @@ export function suggest(req) {
                 snippets={...custom,[custom[syntax]?syntax:(css?'css':'html')]:own};
             }
             const value=expand({...req,text,snippets,start,end:start+insert.length});
-            if(value.ok && value.text.length<=8192){value.start=start;value.end=req.start;result.push({name,value});}
+            // shown name: variables as ‹name› instead of raw ${name}
+            const label=fieldNames.has(name)?name.replace(VAR_RE,(a,n)=>'\u2039'+n+'\u203a'):name;
+            if(value.ok && value.text.length<=8192){value.start=start;value.end=req.start;result.push({name:label,value});}
             if(result.length===4)break;
         }
         return result;
