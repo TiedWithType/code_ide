@@ -1,16 +1,17 @@
 # Plan prac — Code IDE
 
-Stan: wydanie `2026.12.15` (versionCode `20261215`) = punkt odniesienia **1.0.0** w SemVer.
+Stan: ostatnie wydanie datowane `2026.12.15` (versionCode `20261215`). Następne wydanie = **1.0.0 „Inkwell”**.
 Historia wydań do 2026.12.15: `historia/`; postępy bieżącego wydania: `POSTEPY.md`; testy telefonu: `ZGODNOSC.md`.
 
 ## Wersjonowanie (SemVer) — obowiązuje od następnego wydania
 
 ### Format
-- Wersja `MAJOR.MINOR.PATCH` (np. `1.1.0`); tag i tytuł Release: `v1.1.0` / `Code IDE 1.1.0`.
-- `versionName` = `1.1.0`; nazwa kodowa (np. „Expressive You”) tylko w opisie Release, nie w `versionName`.
-- `versionCode` = `100000000 + MAJOR·1000000 + MINOR·1000 + PATCH` (1.1.0 → `101001000`).
+- Wersja `MAJOR.MINOR.PATCH`; tag i tytuł Release: `v1.0.0` / `Code IDE 1.0.0 „Inkwell”`.
+- Nazwa kodowa = seria MAJOR: **1.x „Inkwell”** (poprzednia seria datowana: „Expressive You”). Nowa nazwa tylko
+  przy nowym MAJOR. `versionName` = sam numer (`1.0.0`), nazwa kodowa tylko w tytule i opisie Release.
+- `versionCode` = `100000000 + MAJOR·1000000 + MINOR·1000 + PATCH` (1.0.0 → `101000000`, 1.2.3 → `101002003`).
   Zawsze większy od `20261215`, więc instaluje się jako aktualizacja. Limity: MINOR i PATCH ≤ 999.
-- Katalog wydania: `android/<wersja>/` (np. `android/1.1.0/`), skrypty `build.sh`, `patches/apply.py` – bez daty w nazwie.
+- Katalog wydania: `android/<wersja>/` (np. `android/1.0.0/`), skrypty `build.sh`, `patches/apply.py` – bez daty w nazwie.
 
 ### Który numer podbić
 | Zmiana | Numer |
@@ -31,8 +32,20 @@ Przy kilku zmianach liczy się najwyższa (funkcja + poprawki = MINOR). Po MINOR
   następne wydanie. PATCH osobno tylko dla błędu, który przeszkadza w pracy (awaria, utrata danych, zła funkcja).
 - Wydanie = wszystkie punkty `ZGODNOSC.md` potwierdzone na telefonie + zgoda użytkownika.
 
-### Wdrożenie (przy rozpoczęciu wydania 1.1.0)
-- [ ] `android/1.1.0/` z `build.sh` i `patches/apply.py` (podmiana `versionName`/`versionCode` wg wzoru wyżej).
+### Minimalny zakres i odstęp
+| Wydanie | Minimalny zakres | Minimalny odstęp od poprzedniego wydania |
+|---|---|---|
+| MINOR (i MAJOR) | 3 nowe funkcje widoczne dla użytkownika **albo** 2 funkcje + 5 poprawek | 14 dni |
+| PATCH | 3 poprawki błędów | 7 dni |
+| PATCH pilny | 1 poprawka: awaria, utrata danych, brak instalacji/aktualizacji, błąd zapisu pliku | bez odstępu |
+
+- Do zakresu nie liczą się: dokumentacja, pomoc, testy, skrypty, refaktor bez zmiany działania.
+- Gdy zakres lub odstęp nie są spełnione, zmiany czekają w gałęzi roboczej (buildy testowe na telefon wolno robić
+  w dowolnym momencie – mają numer planowanego wydania).
+- Pierwsze wydanie 1.0.0 nie ma odstępu (start serii); jego zakres: co najmniej jak MINOR.
+
+### Wdrożenie (przy rozpoczęciu wydania 1.0.0)
+- [ ] `android/1.0.0/` z `build.sh` i `patches/apply.py` (podmiana `versionName`/`versionCode` wg wzoru wyżej).
 - [ ] `tools/check_apk.sh`, `tools/verify_release.sh`: wersja SemVer i tag `v…`; kontrola `versionCode` z wzoru.
 - [ ] `CLAUDE.md`, `README.md`: nowe nazwy katalogów i tagów.
 

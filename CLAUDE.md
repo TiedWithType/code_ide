@@ -11,8 +11,9 @@ commit/push/tag/Release tylko za wyraźną zgodą i w zgodzonym zakresie; klucze
 - `POSTEPY.md` — postępy bieżącego wydania (krótki). `historia/` — zamknięte archiwum do 2026.12.15:
   **nie czytaj i nie wracaj** do niego, chyba że użytkownik o to poprosi.
 - `PLAN.md`, `ZGODNOSC.md` (checklisty urządzenia per wydanie), `README.md` (opis wydań, EN).
-- **Wersjonowanie: SemVer wg `PLAN.md` → „Wersjonowanie”** (od wydania po 2026.12.15 = 1.0.0). Wersja raz na wydanie,
-  buildy testowe i poprawki z testów bez nowego numeru; zmiany tylko w repo – bez wersji.
+- **Wersjonowanie: SemVer wg `PLAN.md` → „Wersjonowanie”** (następne wydanie = 1.0.0 „Inkwell”). Wersja raz na wydanie,
+  buildy testowe i poprawki z testów bez nowego numeru; zmiany tylko w repo – bez wersji. Przed propozycją wydania
+  sprawdź minimalny zakres i odstęp (tabela w `PLAN.md`).
 - `android/<data>/` — jedno wydanie: `build_<data>.sh`, `patches/apply_<data>.py` (łatki smali/zasobów),
   `patches/kotlin/` (własny kod → `classes3.dex`), `patches/stubs/` (stuby Javy do kompilacji), `test/`.
   Najnowsze wydanie = katalog o najpóźniejszej dacie; buduje się z **opublikowanego APK poprzedniego wydania**
