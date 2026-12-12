@@ -624,8 +624,8 @@ M5D_VIEWS = ('menuLayout', 'newFileButton', 'openFileButton', 'saveFileButton', 
 M5D_MENU_DRAWABLES = ('new_file_selector', 'open_file_selector', 'save_file_selector', 'close_file_selector',
                       'undo_selector', 'redo_selector', 'find_selector', 'share_selector', 'settings_selector',
                       'open_drawer_h', 'close_drawer_h')
-M5D_BAR = ('new', 'open', 'save', 'close', 'undo', 'redo')   # przyciski EditorToolbar (+ Edytuj z listą)
-# ołówek (Material Icons „edit”, Apache 2.0): przycisk „Edytuj” z listą w pasku
+M5D_BAR = ('new', 'open', 'save', 'close', 'undo', 'redo')   # przyciski EditorToolbar (rząd 1); rząd 2 = edycja
+# ikony wektorowe 24dp (Material Icons, Apache 2.0); ICON_EDIT = wzór dla ICON_MORE
 ICON_EDIT = ('<?xml version="1.0" encoding="utf-8"?>\n'
              '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" '
              'android:viewportWidth="24" android:viewportHeight="24">\n'
@@ -765,16 +765,60 @@ def m5d_appearance(R):
     for q in R.glob('smali*/**/R$style.smali'):
         wr(q, re.sub(r'\.field public static final MenuIcon:I = 0x[0-9a-f]+\n\n?', '', rd(q)))
     assert '@style/MenuIcon' not in ''.join(rd(q) for q in R.glob('res/**/*.xml'))
-    # pasek: przyciski w widoku paska (EditorToolbar, cała szerokość); w menu ⋮ zostaje reszta
+    # przyciski i edycja w nagłówku EditorToolbar (M5e); w menu ⋮ zostaje reszta
     p = R/'res/menu/alternative_action_bar.xml'; s = rd(p)
     for a_ in M5D_BAR:
         s = sub1(s, re.search(rf'    <item [^>]*android:id="@id/action_{a_}"[^>]*/>\n', s).group(0), '', a_)
     s = sub1(s, re.search(r'    <item [^>]*android:id="@id/action_text_actions".*?\n    </item>\n', s, re.S).group(0), '', 'text_actions')
     assert 'showAsAction="always"' not in s and 'showAsAction="ifRoom"' not in s
     wr(p, s)
-    wr(R/'res/drawable/ic_bar_edit.xml', ICON_EDIT)
     n += drop_resources(R, [('drawable', 'text')], [str(q.relative_to(R/'res')) for q in R.glob('res/drawable*/text.*')])
     print(f'  M5d wygląd: pasek akcji na stałe, bez dolnego menu ({len(gone)} klas), zasoby −{n + 1}, pasek EditorToolbar')
+
+
+ICON_MORE = ICON_EDIT.replace(
+    'M3,17.25V21h3.75L17.81,9.94l-3.75,-3.75L3,17.25zM20.71,7.04c0.39,-0.39 0.39,-1.02 0,-1.41l-2.34,-2.34c-0.39,-0.39 '
+    '-1.02,-0.39 -1.41,0l-1.83,1.83 3.75,3.75 1.83,-1.83z',
+    'M12,8c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM12,10c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 '
+    '-0.9,-2 -2,-2zM12,16c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2z')   # Material Icons „more_vert”
+M5E_STRINGS = {'values': {'toolbar_more': 'More options'}, 'values-pl': {'toolbar_more': 'Więcej opcji'}}
+TOOLBAR = 'Lcom/aor/droidedit/EditorToolbar;'
+
+
+def m5e_toolbar(R):
+    """M5e: własny nagłówek edytora (EditorToolbar): rząd plików/historii + ⋮, rząd edycji, karty dokumentów.
+    Systemowy pasek akcji ukryty; menu opcji tylko jako lista pod ⋮ (EditorMenu), karty ActionBar → EditorToolbar.tabs."""
+    f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
+    t = sub1(t, '    invoke-virtual {v6}, Landroid/app/ActionBar;->show()V\n', '    invoke-virtual {v6}, Landroid/app/ActionBar;->hide()V\n', 'hide')
+    t = sub1(t, re.search(r'    invoke-virtual \{p0\}, ' + re.escape(DA) + r'->getActionBar\(\)Landroid/app/ActionBar;\n\n    move-result-object (v\d+)\n\n'
+                          r'    invoke-virtual \{\1, v\d+\}, Landroid/app/ActionBar;->setNavigationMode\(I\)V\n\n', t).group(0), '', 'karty')
+    t = sub1(t, re.search(r'    invoke-virtual \{p0\}, ' + re.escape(DA) + r'->getWindow\(\)Landroid/view/Window;\n\n    move-result-object (v\d+)\n\n'
+                          r'    invoke-virtual \{\1, v\d+\}, Landroid/view/Window;->setUiOptions\(I\)V\n\n', t).group(0), '', 'split')
+    t = replace_method(t, 'updateTabs()V', f'    .locals 0\n\n    invoke-static {{p0}}, {TOOLBAR}->tabs({DA})V\n\n    return-void\n')
+    t = replace_method(t, 'onCreateOptionsMenu(Landroid/view/Menu;)Z', '    .locals 1\n\n    const/4 v0, 0x0\n\n    return v0\n')
+    for sig in ('onPrepareOptionsMenu(Landroid/view/Menu;)Z', 'onOptionsItemSelected(Landroid/view/MenuItem;)Z',
+                'access$67(Lcom/aor/droidedit/DroidEditActivity;)Z'):
+        a, b = smali_method(t, sig); t = t[:a] + t[b:]
+    t, k = re.subn(r'    iput-boolean v\d+, p0, ' + re.escape(DA) + r'->updatingTabs:Z\n\n', '', t); assert k == 1, 'updatingTabs'
+    t = sub1(t, '.field private updatingTabs:Z\n', '', 'updatingTabs')
+    wr(f, t)
+    (R/'smali/com/aor/droidedit/DroidEditActivity$65.smali').unlink()
+    n = 0
+    for q in R.glob('smali*/**/*.smali'):   # odświeżenie paska: stan przycisków nagłówka
+        s = rd(q); s2, k = re.subn(r'invoke-virtual \{(\w+)\}, ' + re.escape(DA) + r'->invalidateOptionsMenu\(\)V',
+                                   rf'invoke-static {{\1}}, {TOOLBAR}->update({DA})V', s)
+        if k: wr(q, s2); n += k
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    for w in ('updatingTabs', 'DroidEditActivity$65', 'access$67', 'onOptionsItemSelected', 'invalidateOptionsMenu'):
+        assert w not in code, f'M5e: zostało {w}'
+    wr(R/'res/drawable/ic_bar_more.xml', ICON_MORE)
+    for d, items in M5E_STRINGS.items():
+        p = R/'res'/d/'strings.xml'; s = rd(p)
+        for k_, v in items.items():
+            assert f'name="{k_}"' not in s, k_
+            s = s.replace('</resources>', f'    <string name="{k_}">{v}</string>\n</resources>')
+        wr(p, s)
+    print(f'  M5e nagłówek EditorToolbar (2 rzędy + karty), pasek systemowy ukryty, odświeżenia: {n}')
 
 
 def share_send(R):
@@ -813,6 +857,7 @@ def main(root, patch):
     m5b_keys(R)
     m5c_menu(R)
     m5d_appearance(R)
+    m5e_toolbar(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     print('zastosowano')

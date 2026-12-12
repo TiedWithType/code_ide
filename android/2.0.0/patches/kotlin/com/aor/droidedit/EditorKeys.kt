@@ -52,6 +52,10 @@ class EditorKeys(private val a: DroidEditActivity, private val prefs: SharedPref
             if (up && index < a.openDocuments.size) a.changeDocument(index, true)
             return true
         }
+        if (code == KeyEvent.KEYCODE_MENU && a.hasNoModifiers(e)) {   // menu opcji pod ⋮ nagłówka
+            if (up) EditorToolbar.more(a)
+            return true
+        }
         val plain = !e.isShiftPressed && !ctrl(e) && !e.isAltPressed
         when {
             code == KeyEvent.KEYCODE_TAB && plain -> {

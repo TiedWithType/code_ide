@@ -53,3 +53,5 @@
 2.0.0|x|b|040b4a41…3e32: M5d; check_apk OK; punkty 36–39 niesprawdzone
 2.0.0|x|p|M5d test: ⋮ poza ekranem (7 pozycji „always”) → EditorToolbar: przyciski w widoku paska na całą szerokość, „Edytuj” (ołówek) z PopupMenu; w menu ⋮ tylko reszta
 2.0.0|x|b|64b1dd48…8a69: M5d + EditorToolbar; check_apk OK; punkty 36–39 niesprawdzone
+2.0.0|x|f|M5e: własny nagłówek EditorToolbar zamiast paska akcji: 2 rzędy przycisków (pliki/historia + ⋮, edycja) i karty dokumentów (zamiast kart ActionBar, $65); menu opcji tylko jako lista pod ⋮ / klawisz Menu; invalidateOptionsMenu → EditorToolbar.update
+2.0.0|x|b|0ce782dd…6636: M5e; check_apk OK; punkty 36–39 niesprawdzone

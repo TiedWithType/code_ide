@@ -1,78 +1,101 @@
 package com.aor.droidedit
 
-import android.app.ActionBar
-import android.content.ClipboardManager
-import android.content.Context
+import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.text.TextUtils
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.PopupMenu
+import android.widget.TextView
 import com.aor.droidedit.document.Document
 import com.code.ide.compat.AppUi
 
 /**
- * Pasek edytora (M5d): przyciski w widoku paska akcji rozłożone na całą szerokość (menu paska z
- * showAsAction="always" nie mieściło się na telefonie – ⋮ wypadał poza ekran). „Edytuj” otwiera listę
- * zaznacz/wytnij/kopiuj/wklej/kolor/wcięcia; reszta zostaje w menu ⋮. Akcje przez [EditorActions].
+ * Nagłówek edytora (M5d/M5e) zamiast systemowego paska akcji: rząd 1 – nowy, otwórz, zapisz, zamknij, cofnij,
+ * ponów, ⋮ (menu opcji jako lista, [EditorMenu]); rząd 2 – edycja (zaznacz wszystko, wytnij, kopiuj, wklej,
+ * kolor, wcięcia); pod nimi karty dokumentów. Przyciski rozłożone równo na całą szerokość; akcje przez [EditorActions].
  */
 object EditorToolbar {
-    private const val TAG = "code.ide.toolbar"
-    /** id akcji → ikona, podpis (napis zasobu). */
-    private val BUTTONS = listOf(
+    private const val TAG = "code.ide.header"
+    private const val MORE = "more"
+
+    /** id akcji → ikona (drawable), podpis (napis). */
+    val FILE_ROW = listOf(
         Triple("action_new", "new_file", "action_bar_new"),
         Triple("action_open", "open", "action_bar_open"),
         Triple("action_save", "save", "action_bar_save"),
         Triple("action_close", "close", "action_bar_close"),
         Triple("action_undo", "undo", "action_bar_undo"),
         Triple("action_redo", "redo", "action_bar_redo"),
-        Triple(EDIT, "ic_bar_edit", "action_bar_text_actions"),
+        Triple(MORE, "ic_bar_more", "toolbar_more"),
     )
-    private const val EDIT = "edit"
-    /** Lista „Edytuj”: id akcji → napis. */
-    val EDIT_ITEMS = listOf(
-        "action_select_all" to "action_bar_select_all",
-        "action_cut" to "action_bar_cut",
-        "action_copy" to "action_bar_copy",
-        "action_paste" to "action_bar_paste",
-        "action_insert_color" to "action_bar_insert_color",
-        "action_indent" to "action_bar_indent",
-        "action_unindent" to "action_bar_unindent",
+    val EDIT_ROW = listOf(
+        Triple("action_select_all", "select_all", "action_bar_select_all"),
+        Triple("action_cut", "cut", "action_bar_cut"),
+        Triple("action_copy", "copy", "action_bar_copy"),
+        Triple("action_paste", "paste", "action_bar_paste"),
+        Triple("action_insert_color", "color", "action_bar_insert_color"),
+        Triple("action_indent", "indent", "action_bar_indent"),
+        Triple("action_unindent", "unindent", "action_bar_unindent"),
     )
 
-    private fun text(a: Context, name: String) = AppUi.id(a, name, "string").let { if (it == 0) name else a.getString(it) }
+    private fun dp(a: DroidEditActivity, v: Int) = (v * a.resources.displayMetrics.density).toInt()
 
-    /** Wołane z EditorMenu.prepare: zakłada pasek przy pierwszym razie, potem tylko stan przycisków. */
-    @JvmStatic
-    fun update(a: DroidEditActivity) {
-        val bar = a.actionBar ?: return
-        val row = (bar.customView as? LinearLayout)?.takeIf { it.tag == TAG } ?: build(a).also {
-            bar.setCustomView(it, ActionBar.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-            bar.setDisplayShowCustomEnabled(true)
+    private fun color(a: DroidEditActivity, name: String, attr: Int): Int {
+        val id = AppUi.id(a, name, "color")
+        if (id != 0) return a.getColor(id)
+        val ta = a.obtainStyledAttributes(intArrayOf(attr)); val c = ta.getColor(0, 0); ta.recycle(); return c
+    }
+
+    private fun header(a: DroidEditActivity): LinearLayout? =
+        a.findViewById<ViewGroup>(android.R.id.content)?.findViewWithTag(TAG)
+
+    /** Nagłówek nad układem edytora (raz na setContentView). */
+    private fun install(a: DroidEditActivity): LinearLayout? {
+        header(a)?.let { return it }
+        val content = a.findViewById<FrameLayout>(android.R.id.content) ?: return null
+        val root = content.getChildAt(0) ?: return null
+        val ta = a.obtainStyledAttributes(null, intArrayOf(android.R.attr.background), android.R.attr.actionBarStyle, 0)
+        val bg: Drawable? = ta.getDrawable(0); ta.recycle()
+        val head = LinearLayout(a).apply {
+            tag = TAG; orientation = LinearLayout.VERTICAL
+            background = bg ?: ColorDrawable(color(a, "app_background", android.R.attr.colorBackground))
+            elevation = dp(a, 4).toFloat()
         }
-        val d = a.compatDocument() as? Document ?: return
-        state(row, "action_save", d.changed())
-        state(row, "action_undo", d.canUndo())
-        state(row, "action_redo", d.canRedo())
+        head.addView(row(a, FILE_ROW), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(a, 48)))
+        head.addView(row(a, EDIT_ROW), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(a, 44)))
+        val tabs = HorizontalScrollView(a).apply {
+            tag = "tabs"; isHorizontalScrollBarEnabled = false
+            addView(LinearLayout(a).apply { tag = "strip"; orientation = LinearLayout.HORIZONTAL })
+        }
+        head.addView(tabs, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(a, 44)))
+        val column = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
+        content.removeView(root)
+        column.addView(head, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        column.addView(root, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        content.addView(column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        return head
     }
 
-    private fun state(row: View, id: String, on: Boolean) {
-        val b = row.findViewWithTag<ImageButton>(id) ?: return
-        b.isEnabled = on
-        b.imageAlpha = if (on) 255 else 96
-    }
-
-    private fun build(a: DroidEditActivity): LinearLayout {
+    private fun row(a: DroidEditActivity, items: List<Triple<String, String, String>>): LinearLayout {
         val bg = a.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackgroundBorderless))
-        val row = LinearLayout(a).apply { tag = TAG; orientation = LinearLayout.HORIZONTAL }
-        for ((id, icon, label) in BUTTONS) {
+        val row = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL }
+        for ((id, icon, label) in items) {
             val b = ImageButton(a).apply {
                 tag = id
                 setImageResource(AppUi.id(a, icon, "drawable"))
                 background = bg.getDrawable(0)
-                contentDescription = text(a, label)
+                contentDescription = AppUi.text(a, label)
                 tooltipText = contentDescription
-                setOnClickListener { v -> if (id == EDIT) edit(a, v) else EditorActions.run(a, id) }
+                setOnClickListener { v -> if (id == MORE) more(a, v) else EditorActions.run(a, id) }
             }
             row.addView(b, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
         }
@@ -80,20 +103,68 @@ object EditorToolbar {
         return row
     }
 
-    /** Lista „Edytuj” pod przyciskiem; wytnij/kopiuj tylko z zaznaczeniem, wklej tylko z tekstem w schowku. */
-    private fun edit(a: DroidEditActivity, anchor: View) {
-        val selection = a.textEditor.selectionStart != a.textEditor.selectionEnd
-        val clip = (a.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip
-        val paste = clip != null && clip.itemCount > 0 && !clip.getItemAt(0).coerceToText(a).isNullOrEmpty()
-        val popup = PopupMenu(a, anchor)
-        EDIT_ITEMS.forEachIndexed { i, (id, label) ->
-            popup.menu.add(0, i, i, text(a, label)).isEnabled = when (id) {
-                "action_cut", "action_copy" -> selection
-                "action_paste" -> paste
-                else -> true
+    /** Stan przycisków (wołane zamiast invalidateOptionsMenu). */
+    @JvmStatic
+    fun update(a: DroidEditActivity) {
+        val head = install(a) ?: return
+        val d = a.compatDocument() as? Document ?: return
+        state(head, "action_save", d.changed())
+        state(head, "action_undo", d.canUndo())
+        state(head, "action_redo", d.canRedo())
+    }
+
+    private fun state(head: View, id: String, on: Boolean) {
+        val b = head.findViewWithTag<ImageButton>(id) ?: return
+        b.isEnabled = on
+        b.imageAlpha = if (on) 255 else 96
+    }
+
+    /** Menu opcji (⋮, także klawisz Menu): lista z menu paska, stan jak w onPrepareOptionsMenu. */
+    @JvmStatic
+    fun more(a: DroidEditActivity, anchor: View? = header(a)?.findViewWithTag(MORE)) {
+        val popup = PopupMenu(a, anchor ?: return, Gravity.END)
+        a.menuInflater.inflate(AppUi.id(a, "alternative_action_bar", "menu"), popup.menu)
+        EditorMenu.prepare(a, popup.menu)
+        popup.setOnMenuItemClickListener { item ->
+            if (item.hasSubMenu()) false else { EditorMenu.selected(a, item); true }
+        }
+        popup.show()
+    }
+
+    /** Karty dokumentów (dawniej karty ActionBar w updateTabs): nazwa + znacznik zmian, dotknięcie = przełącz. */
+    @JvmStatic
+    fun tabs(a: DroidEditActivity) {
+        val head = install(a) ?: return
+        val scroll = head.findViewWithTag<HorizontalScrollView>("tabs") ?: return
+        val strip = scroll.findViewWithTag<LinearLayout>("strip") ?: return
+        val docs = a.openDocuments ?: return
+        val accent = color(a, "accent_primary", android.R.attr.colorAccent)
+        val primary = color(a, "text_primary", android.R.attr.textColorPrimary)
+        val secondary = color(a, "text_secondary", android.R.attr.textColorSecondary)
+        while (strip.childCount > docs.size) strip.removeViewAt(strip.childCount - 1)
+        while (strip.childCount < docs.size) {
+            val i = strip.childCount
+            strip.addView(TextView(a).apply {
+                gravity = Gravity.CENTER
+                setPadding(dp(a, 16), 0, dp(a, 16), 0)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                maxWidth = dp(a, 220); maxLines = 1; ellipsize = TextUtils.TruncateAt.MIDDLE
+                setOnClickListener { if (i != a.currentDocument) a.changeDocument(i, true) }
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        }
+        for (i in docs.indices) {
+            val d = docs[i] as? Document ?: continue
+            val tv = strip.getChildAt(i) as TextView
+            val selected = i == a.currentDocument
+            tv.text = d.getName() + d.getChangedMark()
+            tv.setTextColor(if (selected) primary else secondary)
+            tv.typeface = Typeface.create(AppUi.font(a) ?: Typeface.DEFAULT, if (selected) Typeface.BOLD else Typeface.NORMAL)
+            tv.background = if (!selected) null else GradientDrawable().apply { setColor(accent) }.let { bar ->
+                android.graphics.drawable.LayerDrawable(arrayOf(bar)).apply {
+                    setLayerGravity(0, Gravity.BOTTOM or Gravity.FILL_HORIZONTAL); setLayerHeight(0, dp(a, 3))
+                }
             }
         }
-        popup.setOnMenuItemClickListener { EditorActions.run(a, EDIT_ITEMS[it.itemId].first) }
-        popup.show()
+        strip.getChildAt(a.currentDocument)?.let { v -> scroll.post { scroll.smoothScrollTo(v.left - dp(a, 24), 0) } }
     }
 }
