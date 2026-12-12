@@ -22,6 +22,7 @@ Build sources: [android/2026-12-15](android/2026-12-15/README.md)
 
 ### Mirrored fields
 - A repeated field number in a code block or custom Emmet snippet (`<${1:div}>${2}</$1>`) is edited together: typing in the first copy updates the others.
+- A custom HTML Emmet snippet may be plain markup (`<${1:div}>${2}</$1>`); it is inserted as text with its fields.
 - Repeated dynamic variables inserted from the suggestion bar are mirrored too; the snippet editor preview highlights mirrors.
 - The snippets screen menu shows **Help** instead of a truncated description of fields.
 - Lines longer than 10,000 characters are not highlighted: a 3–4 MB minified JSON on one line no longer freezes the app.

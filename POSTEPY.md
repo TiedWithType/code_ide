@@ -308,4 +308,8 @@ Baza: opublikowany `Code.IDE.apk` 2026.12.14. Szczegóły: `android/2026-12-15/R
   aplikację już przy 0,25 MB, **wycofane** na prośbę użytkownika (build `9e0ccb04…f57d` nieaktualny).
 - Decyzja użytkownika: pliki > 1 MB odrzucane (`LargeFileGuard.HARD_CAP` 32 MB → 1 MB; testy hosta 113). Zbudowany: SHA-256 `f9126193…d164`.
 - [x] Punkt 6 – odmowa pliku > 1 MB i regresja potwierdzone na urządzeniu („wszystko działa, limit 1 MB ok”).
+- Użytkownik: `<${1:div}>${2}</$1>` jako snippet Emmet się nie rozwijał (Emmet traktował HTML jako nazwę znacznika)
+  → `adapter.js: rawMarkup` – snippet HTML zaczynający się od `<` wstawiany jako tekst z polami (Emmet 61, podpowiedzi 15).
+  APK jeszcze niezbudowany.
+- [ ] Punkt 7 – snippet HTML jako zwykły HTML na urządzeniu.
 - [ ] Tag i Release `2026.12.15` – właściciel; treść w `android/2026-12-15/RELEASE_NOTES.md`.

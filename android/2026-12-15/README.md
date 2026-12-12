@@ -11,6 +11,8 @@ Pola lustrzane w blokach kodu i snippetach Emmet; poprawiona pozycja „Pomoc”
   i zmienia się podczas pisania w nim; Tab odwiedza tylko pierwsze wystąpienie. Działa w blokach kodu i we własnych
   snippetach Emmet; powtórzona zmienna dynamiczna wstawiona z paska (`${1:v}` dwa razy) też jest lustrem.
   Podgląd w edytorze snippetu podświetla lustra.
+- **Snippet HTML jako zwykły HTML** (`adapter.js: rawMarkup`): treść zaczynająca się od `<` jest wstawiana jako tekst
+  z polami (`$1` → `${1}`, lustra), wcześniej Emmet brał ją za nazwę znacznika (`<tg></tg>`); `\$` = dosłowny `$`.
 - **Menu ekranu snippetów**: pozycja „Pomoc” (wcześniej napis `snip_help` zawierał dawną podpowiedź „Pola: ${1:tekst},
   końcowy kursor: ${0}. HTML…”, obciętą w menu). Otwiera pomoc snippetów albo bloków kodu, zależnie od widoku.
 - **Długie linie**: linia > 10 000 znaków nie jest kolorowana. Zminifikowany JSON (3,7 MB w jednej linii) zawieszał

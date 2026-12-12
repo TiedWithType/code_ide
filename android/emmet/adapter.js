@@ -61,6 +61,28 @@ function resolveSnippets(custom, abbr) {
     }
     return out;
 }
+// A markup snippet written as raw HTML (`<${1:div}>${2}</$1>`) is not an abbreviation: Emmet would read it as
+// a tag name. It is inserted as a text node with its fields kept; a bare `$1` becomes `${1}` (in Emmet text a
+// bare `$` is a repeat counter) and any other `$` is escaped.
+function rawMarkup(snippets) {
+    for (const key of Object.keys(snippets)) {
+        const v = snippets[key];
+        if (!/^\s*</.test(v)) continue;
+        let out = '';
+        for (let i = 0; i < v.length; i++) {
+            const c = v[i];
+            if (c === '\\' && i + 1 < v.length) { out += c + v[++i]; continue; }
+            if (c !== '$') { out += c; continue; }
+            if (v[i + 1] === '{') {
+                const close = v.indexOf('}', i);
+                if (close > i) { out += v.slice(i, close + 1); i = close; continue; }
+            }
+            const d = /^\d+/.exec(v.slice(i + 1));
+            if (d) { out += '${' + d[0] + '}'; i += d[0].length; } else out += '\\$';
+        }
+        snippets[key] = '{' + out + '}';
+    }
+}
 // Mirrored fields: Emmet numbers every field occurrence anew, so fields of custom snippets are tagged
 // before expansion (private-use marker in the placeholder) and grouped afterwards. A group is mirrored only
 // when the snippet was expanded once (marker count = field count in the snippet value).
@@ -171,6 +193,7 @@ export function expand(req) {
         if (req.snippets && typeof req.snippets === 'object') {
             const custom = req.snippets[syntax] || (type === 'stylesheet' ? req.snippets.css : req.snippets.html);
             if (custom && typeof custom === 'object') config.snippets = resolveSnippets(custom, abbr);
+            if (config.snippets && type === 'markup') rawMarkup(config.snippets);
         }
         const expected = config.snippets ? markFields(config.snippets) : {};
         if (type === 'markup' && context.parent) config.context = {name: context.parent};

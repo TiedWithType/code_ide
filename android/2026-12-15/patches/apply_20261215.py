@@ -4,6 +4,7 @@
    (Kotlin: CodeBlocks.render, FieldRanges, EmmetFields; Emmet: adapter.js – „mirrors” w wyniku);
  - długie linie (> 10 000 znaków) bez kolorowania składni (LongLines.markTokens w Document.syntaxHighlight)
    – zminifikowany JSON w jednej linii zawieszał aplikację;
+ - snippet Emmet HTML jako zwykły HTML (`<${1:div}>${2}</$1>`) wstawiany jako tekst z polami (adapter.js: rawMarkup);
  - menu ekranu snippetów: pozycja „Pomoc” zamiast obciętego opisu pól (napis snip_help);
  - pomoc: pola lustrzane w sekcji bloków kodu; numer wydania;
  - tryby składni (syntax/modes) i pakiet Emmet kopiowane jak w 2026.12.14.
@@ -49,6 +50,10 @@ def main(root, patch):
     p = R/'assets/help/pages/languages.html'; s = rd(p)
     s = sub1(s, '<li><code>\\$</code> inserts a literal', MIRROR_HELP + '<li><code>\\$</code> inserts a literal', 'help mirror')
     s = sub1(s, 'a repeated variable takes the same value.', 'a repeated variable takes the same value and is mirrored while you type.', 'help vars')
+    s = sub1(s, 'A custom snippet takes precedence over a built-in abbreviation with the same name.</p>',
+             'A custom snippet takes precedence over a built-in abbreviation with the same name. An HTML snippet may also be '
+             'written as plain markup, for example <code>&lt;${1:div}&gt;${2}&lt;/$1&gt;</code>: it is inserted as text with '
+             'its fields (<code>$1</code> = <code>${1}</code>, mirrored); write <code>\\$</code> for a literal <code>$</code>.</p>', 'help raw')
     wr(p, s)
 
     # 3) tryby składni z repozytorium (źródło prawdy)
