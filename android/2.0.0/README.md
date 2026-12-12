@@ -72,7 +72,7 @@ sh tools/size_report.sh OUT.apk BAZA_1.0.0.apk
 - Fix podpowiedzi Emmet (stare/puste pozycje): `830e96c6b0033eefd95142957cead0715d78744ae95878602b5b1f1457a7ece9` – check_apk OK (verify_links 523/0), APK 1160 KB; punkt 33 niesprawdzony.
 - Ustawienia (pola/listy obok tytułu, bez opisu): `f82ec111c64181dd5315d0d499b6ba0a4f5804452ac1bffa8de45ee5899da349` – check_apk OK (verify_links 523/0), APK 1160 KB; punkty 32–33 niesprawdzone.
 - Pasek podpowiedzi (aktualna treść), zmienne `<nazwa>`: `9f790145d3b548b493cd4e1dcf1dd4d43d25023c00ab19d7cf14bdae3932158b` – check_apk OK (verify_links 523/0), APK 1160 KB; punkty 32–34 niesprawdzone.
-- Hotfix Ustawień (lista do prawej, kolory Motywów, odstępy menu): `986930c784af24159fdbb3158af66144a461271b01efd342aa8a93b792cfe7ed` – check_apk OK (verify_links 524/0); punkty 32–35 niesprawdzone.
+- Hotfix Ustawień (lista do prawej, kolory Motywów, odstępy menu): `986930c784af24159fdbb3158af66144a461271b01efd342aa8a93b792cfe7ed` – check_apk OK (verify_links 524/0); punkty 32–35 ok.
 - M4d: `f9234bb7d09191eaf81823f5fb0aef2ad0fa876d13d625012b8c0d81e7a99e74` – check_apk OK (verify_links 520/0), APK 1156 KB; punkty 30–31 potwierdzone.
 - Punkty 14–18 potwierdzone (build `ec7aa2ef…29e3`); 19–22 (M2a) potwierdzone (build `46c07109…a20f`);
   23–26 (M2b, M3) potwierdzone (build `cbc1d713…fcc6`); 27–28 (M4a, M4b, Wyślij plik) potwierdzone (build `9be20b2a…a5b1`); 29–31 (M4c, M4d) potwierdzone (build `f9234bb7…9e74`).
