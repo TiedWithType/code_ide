@@ -1,0 +1,39 @@
+# Versioning (SemVer)
+
+Current line: **1.x “Inkwell”**. Earlier releases (dated, “Expressive You”) live on the branch `expressive-you` and in GitHub Releases.
+
+## Format
+- `MAJOR.MINOR.PATCH`; tag `vX.Y.Z`; Release title `Code IDE X.Y.Z “Inkwell”`.
+- The codename belongs to the MAJOR series; a new one only with a new MAJOR. `versionName` is the bare number.
+- `versionCode = 100000000 + MAJOR·1000000 + MINOR·1000 + PATCH` (1.0.0 → `101000000`, 1.2.3 → `101002003`); MINOR and PATCH ≤ 999. It is above the old dated codes, so it installs as an update.
+- Release sources live in `android/<version>/` (`build.sh`, `patches/apply.py`); no dates in names.
+
+## Which number to bump
+| Change | Number |
+|---|---|
+| Bug fix, syntax-mode fix, text/translation fix | PATCH |
+| New user-visible feature (action, shortcut, setting, syntax mode, changed behaviour) | MINOR |
+| Incompatible: different signing key, higher minSdk, user-data format change without migration, removed feature | MAJOR |
+| Repo only: docs, tests, scripts, refactor without behaviour change | no version |
+
+The highest applicable number wins; MINOR resets PATCH, MAJOR resets both.
+
+## When not to bump
+- The version changes once per release, when work on it starts — not per build.
+- Test builds use the target version (same `versionCode`, installable over each other); they differ by SHA-256 in `PROGRESS.psv`.
+- Fixes found while testing an unreleased version go into it without a new number.
+- No release for docs, help or a single cosmetic fix; PATCH alone only for a blocking bug (crash, data loss, wrong function).
+- Release = all `DEVICE_TESTS.psv` points confirmed on a phone + owner's consent.
+
+## Minimum scope and spacing
+| Release | Minimum scope | Minimum gap |
+|---|---|---|
+| MINOR / MAJOR | 3 user-visible features, or 2 features + 5 fixes | 14 days |
+| PATCH | 3 bug fixes | 7 days |
+| Urgent PATCH | 1 fix: crash, data loss, install/update failure, file-write bug | none |
+
+Docs, help, tests, scripts and refactors do not count. Until scope and gap are met, changes wait on the working branch. 1.0.0 has no gap (series start).
+
+## Decisions
+- targetSdk stays 34: distribution via GitHub, no Play requirement; 35 needs edge-to-edge handling, 36 also predictive back.
+- File tasks (`AsyncTask`, smali) stay; simplify only for a concrete problem (SAF performance, write errors) or when raising targetSdk.

@@ -15,7 +15,7 @@ echo "  SHA-256 $(sha256sum "$APK" | cut -d' ' -f1)"
 VER=$("$BT/aapt2" dump badging "$APK" 2>/dev/null | sed -n "1s/.*versionCode='\([0-9]*\)' versionName='\([^']*\)'.*/\1 \2/p")
 echo "  wersja  $VER"
 case "$(basename "$REL")" in
-  [0-9]*.[0-9]*.[0-9]*)   # SemVer: versionName = katalog, versionCode z wzoru (PLAN.md → Wersjonowanie)
+  [0-9]*.[0-9]*.[0-9]*)   # SemVer: versionName = katalog, versionCode z wzoru (VERSIONING.md)
     WANT="$(python3 -I "$REL/patches/apply.py" --version-code) $(basename "$REL")"
     [ "$VER" = "$WANT" ] && ok "wersja zgodna z SemVer ($WANT)" || bad "wersja $VER ≠ $WANT";;
 esac
@@ -40,7 +40,7 @@ case "$S" in *"errors: 0"*) ok "składnia: $S";; *) bad "składnia: $S";; esac
 if command -v node >/dev/null; then
   E=$(node "$ROOT/android/emmet/test.cjs" "$W/d/assets/emmet/emmet.js" 2>&1 | tail -1)
   case "$E" in *passed*) ok "Emmet (pakiet z APK): $E";; *) bad "Emmet: $E";; esac
-  E=$(node "$ROOT/android/improvements/suggestions.test.cjs" "$W/d/assets/emmet/emmet.js" 2>&1 | tail -1)
+  E=$(node "$ROOT/android/emmet/suggestions.test.cjs" "$W/d/assets/emmet/emmet.js" 2>&1 | tail -1)
   case "$E" in *passed*) ok "podpowiedzi: $E";; *) bad "podpowiedzi: $E";; esac
 else echo "  —     node niedostępny: testy Emmet pominięte"; fi
 

@@ -14,7 +14,7 @@ Użycie: apply.py <projekt apktool> <katalog łatki>"""
 import pathlib, re, sys
 
 VERSION = '1.0.0'
-CODENAME = 'Inkwell'   # nazwa serii MAJOR (PLAN.md → Wersjonowanie)
+CODENAME = 'Inkwell'   # nazwa serii MAJOR (VERSIONING.md)
 PREV = '2026.12.15'          # poprzednie wydanie (baza APK)
 
 

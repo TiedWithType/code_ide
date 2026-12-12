@@ -25,4 +25,4 @@ Wersja (`VERSION`, `CODENAME`, `PREV`) i kroki łatki: `patches/apply.py`; versi
 - `check_apk`: wszystko OK (wersja SemVer, certyfikat, verify_links 637 klasy / 0, D8, składnia 237 trybów / 367 asercji, Emmet 73, host 206).
 - APK SHA-256: `6589ce4c2e5b4fb14bdef67c45731276fa5c1a6ca737b61ed4e7b16d463e2061`,
   `.idsig`: `c6b7f5c32a09916f8cc3f8f4b9f3f3bb149cffcda1f68a7c2aed78f95ac817a9`.
-- **Test na urządzeniu: niewykonany** – punkty w `ZGODNOSC.psv`.
+- **Test na urządzeniu: niewykonany** – punkty w `DEVICE_TESTS.psv`.
