@@ -1142,6 +1142,12 @@ def m5t2_theme_carousel(R):
     print(f'  karuzela motywów: usunięte ThemeSelector, ThemeArrayAdapter, zasoby {k}')
 
 
+def cr_unused(R):
+    """Code review 2.0.0: pozostałości bez użytkownika (stała R, @-odwołanie i nazwa w Kotlinie sprawdzone)."""
+    k = drop_resources(R, [('string', 'app_name')])  # „DroidEdit” – etykiety w manifeście to „Code IDE”
+    print(f'  review: usunięte nieużywane zasoby {k}')
+
+
 def m6d_vectors(R):
     """M6d: bitmapy drawable-xxhdpi → wektory z icons.psv (Material Symbols, waga/styl/skala dopasowane do bitmapy)."""
     rows = [l.split('|') for l in (pathlib.Path(__file__).parent/'icons.psv').read_text().splitlines()[1:] if l]
@@ -1298,6 +1304,7 @@ def main(root, patch):
     m6f_icon_color(R)
     m5t3_themes(R)
     m5t2_theme_carousel(R)
+    cr_unused(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
