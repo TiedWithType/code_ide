@@ -1600,6 +1600,26 @@ def m5u_create(R):
     print(f'  M5u onCreate → EditorController.create, access$ {acc}')
 
 
+def m5v_layout(R):
+    """M5v: układ edytora i szuflady panelu szukania → EditorLayout (Kotlin); $52, $53 usunięte."""
+    d = R/'smali/com/aor/droidedit'
+    f = d/'DroidEditActivity.smali'; t = rd(f)
+    t = replace_method(t, 'onConfigurationChanged(Landroid/content/res/Configuration;)V',
+        f'    .locals 0\n\n    invoke-static {{p0}}, Lcom/aor/droidedit/EditorLayout;->configurationChanged({DA})V\n\n'
+        '    invoke-super {p0, p1}, Landroid/app/Activity;->onConfigurationChanged(Landroid/content/res/Configuration;)V\n\n    return-void\n')
+    for m in ('adjustOpenedDrawer()V', 'adjustClosedDrawer()V', 'adjustWrappedTextEditor(Z)V', 'adjustMargins()V', 'adjustMenus()V'):
+        a, b = smali_method(t, m); t = t[:a] + t[b:]
+    wr(f, t)
+    for c in ('52', '53'):
+        (d/f'DroidEditActivity${c}.smali').unlink()
+    acc = drop_unused_accessors(R, f)
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    for s in ('DroidEditActivity$52;', 'DroidEditActivity$53;', '->adjustOpenedDrawer(', '->adjustClosedDrawer(',
+              '->adjustWrappedTextEditor(', '->adjustMargins(', '->adjustMenus('):
+        assert s not in code, s
+    print(f'  M5v układ edytora/szuflady → EditorLayout, access$ {acc}')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1669,6 +1689,7 @@ def main(root, patch):
     m5r_context_menu(R)
     m5s_controller(R)
     m5u_create(R)
+    m5v_layout(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())

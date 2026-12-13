@@ -45,8 +45,6 @@ public class DroidEditActivity extends android.app.Activity {
     public boolean wasOpenedDrawer;
     // M5l Gutter
     public boolean updateLineCount;
-    public void adjustOpenedDrawer() {}
-    public void adjustClosedDrawer() {}
     public android.widget.ToggleButton toggleIgnoreCase, toggleRegularExpression, toggleWrap;
     // M5c: metody i pola publiczne łatką (dawniej prywatne, wołane przez access$NN)
     public int currentDocument;
@@ -73,8 +71,6 @@ public class DroidEditActivity extends android.app.Activity {
     public android.widget.TextView textInfo, lineNumbers;
     public boolean mTextInfo, textWrap, syntaxHighlighting;
     public void changeTheme(String id) {}
-    public void adjustWrappedTextEditor(boolean opened) {}
-    protected void adjustMenus() {}
     // M5t EditorController.create
     public android.view.View lineDivider;
     public android.widget.ProgressBar mProgress;

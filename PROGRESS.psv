@@ -134,3 +134,4 @@
 2.0.0|x|f|M5r: menu kontekstowe edytora usunięte (registerForContextMenu tylko dla API < 11 – nigdy niewidoczne), martwe enableAction usunięte
 2.0.0|x|f|M5s: onStart (ustawienia) i updateEditor → EditorController (Kotlin); usunięte martwe DocumentAdapter + layout navigation_list (lista nawigacji paska akcji nigdy niepodłączona), $63, changeFont/changeLineNumbers/changeSyntaxHighlighting/updateTabs, previousMaxDigits; komunikat restartu przetłumaczony; DroidEditActivity.smali 4040 → 3350 linii
 2.0.0|x|f|M5u: onCreate (widoki po nazwach zasobów, słuchacze zaznaczenia/przewijania jako lambdy, stan, intencja, prośba o dostęp) → EditorController.create; $6, $8, $31 usunięte; DroidEditActivity.smali 3350 → 2771 linii; testy hosta 449
+2.0.0|x|f|M5v: adjustOpenedDrawer/adjustClosedDrawer/adjustWrappedTextEditor/adjustMargins/adjustMenus i onConfigurationChanged ($52, $53) → EditorLayout (Kotlin); DroidEditActivity.smali 2771 → 2304 linii

@@ -37,6 +37,7 @@ cat > "$W/rules.pro" <<'R'
 -keep class com.aor.droidedit.IntentOpen { public static *; }
 -keep class com.aor.droidedit.EditorChanges { public static *; }
 -keep class com.aor.droidedit.EditorController { public static *; }
+-keep class com.aor.droidedit.EditorLayout { public static *; }
 -keep class com.aor.droidedit.FindPanel { public static *; }
 -keep class com.aor.droidedit.ExtraKeys { public <init>(...); public static *; }
 -keep class com.aor.droidedit.util.** { *; }

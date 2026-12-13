@@ -24,11 +24,11 @@ object FindPanel {
     fun attach(a: DroidEditActivity) {
         val back = BackHook(a) { drawer(a).close() }
         drawer(a).setOnDrawerOpenListener {
-            a.adjustOpenedDrawer()
+            EditorLayout.opened(a)
             back.set(true)
         }
         drawer(a).setOnDrawerCloseListener {
-            a.adjustClosedDrawer()
+            EditorLayout.closed(a)
             back.set(false)
         }
         a.toggleIgnoreCase.setOnCheckedChangeListener { _, _ -> SearchReplace.updateReplaceState(a) }

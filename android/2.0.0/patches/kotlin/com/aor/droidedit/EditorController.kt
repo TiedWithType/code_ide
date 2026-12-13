@@ -111,7 +111,7 @@ object EditorController {
             a.finish()
             a.startActivity(Intent(a.applicationContext, a.javaClass))
         } else if (a.textWrap) {
-            a.adjustWrappedTextEditor(a.documentListDrawer.isOpened)
+            EditorLayout.wrapWidth(a, a.documentListDrawer.isOpened)
         } else {
             a.previousLineCount = 1
             a.lineNumbers.text = "1"
@@ -135,7 +135,7 @@ object EditorController {
         if (p.getBoolean("lowProfile", false)) a.editorOuterLayout.systemUiVisibility = View.SYSTEM_UI_FLAG_LOW_PROFILE
         a.updateSpellCheckerState()
         EditorLoad.start(a)
-        Handler(Looper.getMainLooper()).postDelayed({ a.adjustMenus() }, 500)
+        Handler(Looper.getMainLooper()).postDelayed({ EditorLayout.menus(a) }, 500)
         a.textEditor.requestReflow()
     }
 
