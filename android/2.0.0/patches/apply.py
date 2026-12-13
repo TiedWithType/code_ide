@@ -1148,8 +1148,36 @@ def m5t2_theme_carousel(R):
 
 def cr_unused(R):
     """Code review 2.0.0: pozostałości bez użytkownika (stała R, @-odwołanie i nazwa w Kotlinie sprawdzone)."""
-    k = drop_resources(R, [('string', 'app_name')])  # „DroidEdit” – etykiety w manifeście to „Code IDE”
+    # app_name „DroidEdit” – etykiety w manifeście to „Code IDE”; pref_select_theme – okno wyboru motywu bez tytułu (nazwa motywu)
+    k = drop_resources(R, [('string', 'app_name'), ('string', 'pref_select_theme')])
     print(f'  review: usunięte nieużywane zasoby {k}')
+
+
+def cr14_font_size(R):
+    """CR14: rozmiar czcionki edytora dziesiętnie (FontUtils.textSizeSp: migracja dawnego odczytu base 12, zakres 4–72)."""
+    f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
+    body = f"""    .locals 3
+    .param p1, "fontSize"    # Ljava/lang/String;
+
+    invoke-static {{p0}}, Lcom/aor/droidedit/util/FontUtils;->textSizeSp(Landroid/content/Context;)F
+    move-result v0
+    const/4 v2, 0x2
+    iget-object v1, p0, {DA}->textEditor:Lcom/aor/droidedit/custom/ObservableEditText;
+    invoke-virtual {{v1, v2, v0}}, Lcom/aor/droidedit/custom/ObservableEditText;->setTextSize(IF)V
+    iget-object v1, p0, {DA}->lineNumbers:Landroid/widget/EditText;
+    invoke-virtual {{v1, v2, v0}}, Landroid/widget/EditText;->setTextSize(IF)V
+    const/4 v1, 0x0
+    iput v1, p0, {DA}->previousMaxDigits:I
+    return-void
+"""
+    assert 'parseInt(Ljava/lang/String;I)I' in t[slice(*smali_method(t, 'changeFont(Ljava/lang/String;)V'))]
+    wr(f, replace_method(t, 'changeFont(Ljava/lang/String;)V', body))
+    for lang, text in (('', 'Font size in sp (4–72)'), ('-pl', 'Rozmiar czcionki w sp (4–72)')):
+        s = R/f'res/values{lang}/strings.xml'; x = rd(s)
+        m = re.search(r'<string name="pref_select_font_size">.*?</string>', x, re.S)
+        assert m, f'values{lang}: brak pref_select_font_size'
+        wr(s, x.replace(m.group(0), f'<string name="pref_select_font_size">{text}</string>'))
+    print('  CR14: rozmiar czcionki dziesiętnie (FontUtils.textSizeSp)')
 
 
 def m6d_vectors(R):
@@ -1309,6 +1337,7 @@ def main(root, patch):
     m5t3_themes(R)
     m5t2_theme_carousel(R)
     cr_unused(R)
+    cr14_font_size(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())

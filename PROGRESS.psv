@@ -104,3 +104,5 @@
 2.0.0|x|p|Karta motywu (ThemeCard) wspólna dla wyboru, listy i edytora: nazwy zamiast numerów, czcionka/rozmiar z ustawień edytora; testy hosta (409)
 2.0.0|x|b|07d28095…8b5b: wspólna karta motywu; check_apk OK
 2.0.0|x|p|Review 2.0.0 (krok 3): GmsFonts pobiera czcionki równolegle (bez blokady na czas fetchFonts) – CR15
+2.0.0|x|p|CR14: rozmiar czcionki edytora dziesiętnie z migracją ustawienia (ten sam wygląd); opis „sp (4–72)”; testy hosta (414)
+2.0.0|x|f|Wybór motywu: bez tytułu, dynamiczna nazwa motywu nad kartami, okno na szerokość ekranu

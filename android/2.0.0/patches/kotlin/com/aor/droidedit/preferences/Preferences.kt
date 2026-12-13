@@ -33,6 +33,7 @@ import android.widget.TextView
 import com.aor.droidedit.EditorKeys
 import com.aor.droidedit.theme.Theme
 import com.aor.droidedit.util.FontTypes
+import com.aor.droidedit.util.FontUtils
 import com.code.ide.compat.AppUi
 import com.code.ide.compat.EmmetSnippetsActivity
 import com.code.ide.compat.ExtraRow
@@ -112,7 +113,8 @@ class Preferences : Activity() {
         }
         val fonts = arrayOf(FontTypes.DroidSans, FontTypes.SourceCode, FontTypes.Anonymous, FontTypes.DejaVu)
         choice("fontFace", FontTypes.DroidSans, "pref_font_face", "pref_select_font_face", fonts, fonts)
-        number("fontSize", "12", "pref_font_size", "pref_select_font_size")
+        FontUtils.migrateSize(prefs)
+        number(FontUtils.SIZE_KEY, FontUtils.SIZE_DEFAULT, "pref_font_size", "pref_select_font_size")
         switch("infoPanel", false, "pref_info_panel", "pref_info_panel_active", "pref_info_panel_inactive")
         switch("lowProfile", false, "pref_low_profile", "pref_low_profile_active", "pref_low_profile_inactive")
     }
@@ -257,21 +259,32 @@ class Preferences : Activity() {
 
     // --- okna ------------------------------------------------------------------------------------------------
 
-    /** Wybór motywu: karuzela kart (nazwa + podgląd kodu silnikiem składni), wbudowane i własne razem, bieżący zaznaczony. */
+    /**
+     * Wybór motywu: karuzela kart (podgląd kodu czcionką edytora, wbudowane i własne razem). Zamiast stałego tytułu –
+     * nazwa motywu karty na środku (z ✓ dla bieżącego), zmienia się przy przewijaniu; karty zajmują prawie całą szerokość.
+     */
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     private fun pickTheme() {
         val names = Theme.getThemeNames(this)
         val selected = prefs.getString(THEME, "0")?.toIntOrNull() ?: 0
-        val cardWidth = minOf((resources.displayMetrics.widthPixels * 0.7f).toInt(), dp(300))
+        val screen = resources.displayMetrics.widthPixels
+        val cardWidth = (screen * 0.8f).toInt()
         var dialog: AlertDialog? = null
-        val row = LinearLayout(this).apply { setPadding(dp(16), dp(8), dp(16), dp(8)) }
+        val heading = TextView(this).apply {
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 22f)
+            setTextColor(getColor(AppUi.id(this@Preferences, "text_primary", "color")))
+            gravity = Gravity.CENTER
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            setPadding(dp(24), dp(20), dp(24), dp(8))
+        }
+        val row = LinearLayout(this).apply { setPadding((screen - cardWidth) / 2, dp(8), (screen - cardWidth) / 2, dp(8)) }
         val scroll = android.widget.HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
-            clipToPadding = false
             addView(row)
         }
         for (i in names.indices) {
-            val card = com.aor.droidedit.theme.ThemeCard(this).bind(Theme.getTheme(i, this), names[i], i == selected)
+            val card = com.aor.droidedit.theme.ThemeCard(this).bind(Theme.getTheme(i, this), names[i], i == selected, showTitle = false)
             card.setOnClickListener {
                 prefs.edit().putString(THEME, i.toString()).apply()
                 dialog?.dismiss()
@@ -279,31 +292,44 @@ class Preferences : Activity() {
             row.addView(card, LinearLayout.LayoutParams(cardWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
                 .apply { if (i > 0) marginStart = dp(12) })
         }
+        fun nearest(): Int {
+            val mid = scroll.scrollX + scroll.width / 2
+            var best = 0; var dist = Int.MAX_VALUE
+            for (i in 0 until row.childCount) {
+                val c = row.getChildAt(i); val d = Math.abs(c.left + c.width / 2 - mid)
+                if (d < dist) { dist = d; best = i }
+            }
+            return best
+        }
+        fun title(i: Int) {
+            heading.text = if (i == selected) "\u2713 " + names[i] else names[i]
+            heading.setTextColor(getColor(AppUi.id(this, if (i == selected) "accent_primary" else "text_primary", "color")))
+        }
         fun centerOn(i: Int, smooth: Boolean) {
             val c = row.getChildAt(i.coerceIn(0, row.childCount - 1)) ?: return
             val x = c.left - (scroll.width - c.width) / 2
             if (smooth) scroll.smoothScrollTo(x, 0) else scroll.scrollTo(x, 0)
         }
+        scroll.setOnScrollChangeListener { _, _, _, _, _ -> title(nearest()) }
         // przyciąganie do najbliższej karty po puszczeniu palca
         scroll.setOnTouchListener { _, ev ->
             if (ev.actionMasked == android.view.MotionEvent.ACTION_UP || ev.actionMasked == android.view.MotionEvent.ACTION_CANCEL) {
-                scroll.post {
-                    val mid = scroll.scrollX + scroll.width / 2
-                    var best = 0; var dist = Int.MAX_VALUE
-                    for (i in 0 until row.childCount) {
-                        val c = row.getChildAt(i); val d = Math.abs(c.left + c.width / 2 - mid)
-                        if (d < dist) { dist = d; best = i }
-                    }
-                    centerOn(best, true)
-                }
+                scroll.post { centerOn(nearest(), true) }
             }
             false
         }
+        title(selected)
         scroll.post { centerOn(selected, false) }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(heading)
+            addView(scroll)
+        }
         dialog = AppUi.show(AlertDialog.Builder(this)
-            .setTitle(t("pref_select_theme"))
-            .setView(scroll)
+            .setView(content)
             .setNegativeButton(android.R.string.cancel, null))
+        // okno na całą szerokość ekranu – więcej miejsca na podgląd
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
     }
 
     /** Okno skrótu (dawne ShortcutPreference): klawiatura fizyczna albo dotyk (ShortcutEditor), Usuń, Domyślny. */

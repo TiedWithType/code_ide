@@ -49,7 +49,9 @@ class ThemeCard(context: Context) : LinearLayout(context) {
     }
 
     /** Nazwa, kolory i zaznaczenie (obwódka w kolorze akcentu i ✓). Wywoływane też po każdej zmianie koloru w edytorze. */
-    fun bind(theme: Theme, name: CharSequence, selected: Boolean = false): ThemeCard {
+    fun bind(theme: Theme, name: CharSequence, selected: Boolean = false, showTitle: Boolean = true): ThemeCard {
+        title.visibility = if (showTitle) VISIBLE else GONE
+        (code.layoutParams as? LayoutParams)?.topMargin = if (showTitle) dp(8) else 0
         frame.setColor(theme.getBackground())
         if (selected) frame.setStroke(dp(3), accent) else frame.setStroke(dp(1), 0x33FFFFFF)
         title.text = if (selected) "✓ $name" else name
@@ -62,22 +64,14 @@ class ThemeCard(context: Context) : LinearLayout(context) {
     private fun dp(v: Int) = (resources.displayMetrics.density * v + 0.5f).toInt()
 
     companion object {
-        /** Rozmiar w sp z ustawienia fontSize dokładnie jak w edytorze: przycięcie do 4–60, potem parseInt(…, 12). */
-        @JvmStatic
-        fun sizeSp(raw: String?): Float = try {
-            val n = (raw ?: "12").toInt()
-            (when { n > 60 -> "60"; n < 4 -> "4"; else -> raw!! }).toInt(12).toFloat()
-        } catch (e: NumberFormatException) { 14f }
-
         /**
-         * Czcionka i rozmiar jak w edytorze (DroidEditActivity: klucze fontFace/fontSize, wartość 4–60, odczyt rozmiaru
-         * jak w 1.x – Integer.parseInt(…, 12), np. „12” = 14 sp).
+         * Czcionka i rozmiar jak w edytorze (klucz fontFace, rozmiar – [FontUtils.textSizeSp]).
          */
         @JvmStatic
         fun editorFont(context: Context): Pair<Typeface, Float> {
             val prefs = PreferenceManager.getDefaultSharedPreferences(context)
             val face = FontUtils.getTypeface(context, prefs.getString("fontFace", FontTypes.DroidSans))
-            return face to sizeSp(prefs.getString("fontSize", "12"))
+            return face to FontUtils.textSizeSp(context)
         }
     }
 }
