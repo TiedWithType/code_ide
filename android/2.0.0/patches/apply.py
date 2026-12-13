@@ -1497,6 +1497,21 @@ def m5o_editor_load(R):
     print('  M5o wczytanie tekstu w onStart bez 500 ms, karta „Wczytywanie pliku…” dla dużych, przewinięcie przed rysowaniem')
 
 
+def m5p_intents(R):
+    """M5p: otwieranie z intencji → IntentOpen.open (Kotlin); openTextIntent usunięte. Skrót: odczyt pliku tylko
+    z klasami aplikacji (aktywność przyjmuje intencje z zewnątrz)."""
+    f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
+    t = replace_method(t, 'openFromIntent(Landroid/content/Intent;)V',
+        f'    .locals 0\n\n    invoke-static {{p0, p1}}, Lcom/aor/droidedit/IntentOpen;->open({DA}Landroid/content/Intent;)V\n\n    return-void\n')
+    a, b = smali_method(t, 'openTextIntent(Landroid/content/Intent;)V')
+    t = t[:a] + t[b:]
+    assert 'openTextIntent' not in t
+    wr(f, t)
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    assert 'openTextIntent' not in code
+    print('  M5p intencje (SEND, skrót, content://, file://) → IntentOpen')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1561,6 +1576,7 @@ def main(root, patch):
     m5m_toolbar_help(R)
     m5n_more_sheet(R)
     m5o_editor_load(R)
+    m5p_intents(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
