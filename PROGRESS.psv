@@ -114,3 +114,4 @@
 2.0.0|x|i|Testy telefonu: DEVICE_TESTS.psv uporządkowane (36–59 do sprawdzenia, 42 b do potwierdzenia poprawki); scratchpad: usunięte drzewo robocze m6d
 2.0.0|x|f|M7 krok 1: wspólne przejścia ekranów i okien (250 ms, fast_out_slow_in), menu i szuflada na tej samej krzywej
 2.0.0|x|f|M7 zamknięte: przewidywany gest wstecz (BackHook, enableOnBackInvokedCallback), tło okna edytora w kolorze motywu
+2.0.0|x|b|89d9e7c9…a8a1: M7; check_apk OK
