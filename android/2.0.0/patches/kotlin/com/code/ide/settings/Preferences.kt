@@ -265,85 +265,10 @@ class Preferences : Activity() {
      * karty na środku (zmienia się przy przewijaniu); na dole po lewej „Aktualny”, gdy na środku jest bieżący motyw,
      * po prawej Anuluj i Wybierz (wybiera kartę ze środka; dotknięcie karty też wybiera).
      */
-    @android.annotation.SuppressLint("ClickableViewAccessibility")
     private fun pickTheme() {
-        val names = Theme.getThemeNames(this)
         val selected = prefs.getString(THEME, "0")?.toIntOrNull() ?: 0
-        val screen = resources.displayMetrics.widthPixels
-        val cardWidth = (screen * 0.8f).toInt()
-        var dialog: AlertDialog? = null
-        var centered = selected
-        val heading = TextView(this).apply {
-            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 22f)
-            setTextColor(getColor(AppUi.id(this@Preferences, "text_primary", "color")))
-            gravity = Gravity.CENTER
-            maxLines = 1
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            setPadding(dp(24), dp(20), dp(24), dp(8))
-        }
-        val row = LinearLayout(this).apply { setPadding((screen - cardWidth) / 2, dp(8), (screen - cardWidth) / 2, dp(8)) }
-        val scroll = android.widget.HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(row)
-        }
-        fun choose(i: Int) {
-            prefs.edit().putString(THEME, i.toString()).apply()
-            dialog?.dismiss()
-        }
-        for (i in names.indices) {
-            val card = com.code.ide.theme.ThemeCard(this).bind(Theme.getTheme(i, this), names[i], i == selected, showTitle = false)
-            card.minimumHeight = (resources.displayMetrics.heightPixels * 0.42f).toInt()   // więcej miejsca na podgląd
-            card.setOnClickListener { choose(i) }
-            row.addView(card, LinearLayout.LayoutParams(cardWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
-                .apply { if (i > 0) marginStart = dp(12) })
-        }
-        fun nearest(): Int {
-            val mid = scroll.scrollX + scroll.width / 2
-            var best = 0; var dist = Int.MAX_VALUE
-            for (i in 0 until row.childCount) {
-                val c = row.getChildAt(i); val d = Math.abs(c.left + c.width / 2 - mid)
-                if (d < dist) { dist = d; best = i }
-            }
-            return best
-        }
-        fun update(i: Int) {
-            centered = i
-            heading.text = names[i]
-            dialog?.getButton(AlertDialog.BUTTON_NEUTRAL)?.visibility = if (i == selected) View.VISIBLE else View.INVISIBLE
-        }
-        fun centerOn(i: Int, smooth: Boolean) {
-            val c = row.getChildAt(i.coerceIn(0, row.childCount - 1)) ?: return
-            val x = c.left - (scroll.width - c.width) / 2
-            if (smooth) scroll.smoothScrollTo(x, 0) else scroll.scrollTo(x, 0)
-        }
-        scroll.setOnScrollChangeListener { _, _, _, _, _ -> update(nearest()) }
-        // przyciąganie do najbliższej karty po puszczeniu palca
-        scroll.setOnTouchListener { _, ev ->
-            if (ev.actionMasked == android.view.MotionEvent.ACTION_UP || ev.actionMasked == android.view.MotionEvent.ACTION_CANCEL) {
-                scroll.post { centerOn(nearest(), true) }
-            }
-            false
-        }
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(heading)
-            addView(scroll)
-        }
-        dialog = AppUi.show(AlertDialog.Builder(this)
-            .setView(content)
-            .setNeutralButton(t("theme_current"), null)
-            .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(t("theme_pick"), null))
-        // „Aktualny” to napis, nie przycisk; Wybierz – karta ze środka
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.apply {
-            isClickable = false; isFocusable = false; background = null
-            setTextColor(getColor(AppUi.id(this@Preferences, "text_secondary", "color")))
-        }
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener { choose(centered) }
-        // okno na całą szerokość ekranu – więcej miejsca na podgląd
-        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        update(selected)
-        scroll.post { centerOn(selected, false) }
+        com.code.ide.theme.ThemeCarousel.show(this, Theme.getThemeNames(this), { Theme.getTheme(it, this) }, selected, selected,
+            t("theme_pick")) { prefs.edit().putString(THEME, it.toString()).apply() }
     }
 
     /** Okno skrótu (dawne ShortcutPreference): klawiatura fizyczna albo dotyk (ShortcutEditor), Usuń, Domyślny. */

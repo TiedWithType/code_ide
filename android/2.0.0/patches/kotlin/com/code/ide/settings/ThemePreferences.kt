@@ -153,11 +153,13 @@ open class ThemePreferences : Activity() {
         ThemeIO.create(this, null, -1, 0xFF000000.toInt(), colors)?.let { openCustom(it) }
     }
 
+    /** Kopia motywu wbudowanego: ta sama karuzela co wybór motywu, tylko motywy wbudowane, przycisk „Kopiuj”. */
     private fun copyBuiltin() {
-        val names = ThemeIO.builtinNames(this).toTypedArray<CharSequence>()
-        AppUi.show(AlertDialog.Builder(this)
-            .setTitle(str("theme_copy_builtin", "Copy built-in theme…"))
-            .setItems(names) { _, which -> ThemeIO.copyBuiltin(this, which, str("theme_copy_suffix", " (copy)"))?.let { openCustom(it) } })
+        val current = android.preference.PreferenceManager.getDefaultSharedPreferences(this).getString("themePrefId", "0")?.toIntOrNull()
+        val names = ThemeIO.builtinNames(this)
+        val start = current?.takeIf { it in names.indices } ?: 0
+        com.code.ide.theme.ThemeCarousel.show(this, names, { Theme.getTheme(it, this) }, start, current?.takeIf { it in names.indices },
+            str("theme_copy", "Copy")) { ThemeIO.copyBuiltin(this, it, str("theme_copy_suffix", " (copy)"))?.let { id -> openCustom(id) } }
     }
 
     private fun import() {
@@ -263,7 +265,7 @@ open class ThemePreferences : Activity() {
                     }
                     val id = text?.let { ThemeIO.importJson(this, it) }
                     if (id == null) toast(str("theme_import_error", "This file is not a Code IDE theme"))
-                    else { toast(str("theme_imported", "Theme imported")); openCustom(id) }
+                    else { toast(str("theme_imported", "Theme imported")); showList() }
                 }
             }
         } catch (e: Exception) {
