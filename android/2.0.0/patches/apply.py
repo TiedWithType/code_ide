@@ -1512,6 +1512,22 @@ def m5p_intents(R):
     print('  M5p intencje (SEND, skrót, content://, file://) → IntentOpen')
 
 
+def m5q_undo_redo(R):
+    """M5q: cofnij/ponów i obserwator zmian tekstu (DroidEditActivity$7) → EditorChanges (Kotlin)."""
+    f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
+    t = make_public(t, (), ('autoTextChange', 'hlStart'))
+    for m, k in (('executeUndoAction()V', 'undo'), ('executeRedoAction()V', 'redo')):
+        t = replace_method(t, m, f'    .locals 0\n\n    invoke-static {{p0}}, Lcom/aor/droidedit/EditorChanges;->{k}({DA})V\n\n    return-void\n')
+    t = sub1(t, '    new-instance v4, Lcom/aor/droidedit/DroidEditActivity$7;\n\n    invoke-direct {v4, p0}, Lcom/aor/droidedit/DroidEditActivity$7;-><init>(Lcom/aor/droidedit/DroidEditActivity;)V\n',
+             f'    invoke-static {{p0}}, Lcom/aor/droidedit/EditorChanges;->watcher({DA})Landroid/text/TextWatcher;\n\n    move-result-object v4\n', 'onCreate: $7')
+    wr(f, t)
+    (R/'smali/com/aor/droidedit/DroidEditActivity$7.smali').unlink()
+    acc = drop_unused_accessors(R, f)
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    assert 'DroidEditActivity$7;' not in code, '$7'
+    print(f'  M5q cofnij/ponów + obserwator zmian → EditorChanges, access$ {acc}')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1577,6 +1593,7 @@ def main(root, patch):
     m5n_more_sheet(R)
     m5o_editor_load(R)
     m5p_intents(R)
+    m5q_undo_redo(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())

@@ -63,4 +63,9 @@ public class DroidEditActivity extends android.app.Activity {
     public void closeDocument(int i) {}
     public void executeNewDocumentEncodingAction() {}
     protected boolean canEmmetExpand() { return true; }
+    // M5q EditorChanges
+    public boolean autoTextChange;
+    public int hlStart;
+    protected synchronized void updateUndoRedoState() {}
+    protected void updateLineCount(boolean b) {}
 }

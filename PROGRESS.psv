@@ -130,3 +130,4 @@
 2.0.0|x|p|M5o: przy starcie aplikacji tekst bieżącego dokumentu od razu (1.0.0: updateEditor po 500 ms → pusty edytor); duży tekst (≥150 tys. znaków) z kartą „Wczytywanie pliku…” (też zmiana karty); przewinięcie przed pierwszym rysowaniem zamiast po 500 ms (EditorLoad)
 2.0.0|x|b|8f64029b…2530: M5o; check_apk OK (verify_links 541/0)
 2.0.0|x|f|M5p: openFromIntent/openTextIntent → IntentOpen (Kotlin; −560 linii smali); skrót: odczyt pliku tylko z klasami aplikacji (bez dowolnej deserializacji z intencji), kodowanie ze skrótu pomijane, jeden komunikat błędu; tryb root przy file:// usunięty (zawsze system lokalny); testy hosta 449
+2.0.0|x|f|M5q: executeUndoAction/executeRedoAction i obserwator zmian tekstu (DroidEditActivity$7) → EditorChanges (Kotlin); DroidEditActivity.smali 4438 → 4213 linii; testy hosta 449
