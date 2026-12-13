@@ -732,8 +732,17 @@ fun themeJson() {
     eq("JSON: tło", back.background, 0xFF101112.toInt())
     check("JSON: 19 kolorów bez zmian", back.colors.contentEquals(colors)) { back.colors.joinToString { J.hex(it) } }
     eq("JSON: bez nazwy i bazy", J.parse(J.toJson(com.aor.droidedit.theme.ThemeJson.Data(null, -1, 0, colors)))!!.let { it.name to it.base }, null to -1)
+    val file = J.toJson(d)
+    check("JSON: plik motywu zminifikowany, bez nagłówka", !file.contains('\n') && !file.contains(": ") && !file.contains("format")) { file }
+    val exported = J.toJson(d, export = true)
+    check("JSON: eksport z nagłówkiem", exported.contains("\"format\": \"code-ide-theme\"") && exported.contains("\"version\": 1")) { exported }
+    eq("JSON: eksport czytelny ponownie", J.parse(exported)?.name, "Mój motyw")
+    eq("JSON: wersja nowsza niż obsługiwana", J.parse(exported.replace("\"version\": 1", "\"version\": 99")), null)
+    J.configure("""{"format":"code-ide-theme","version":2}""")
+    eq("JSON: wersja z config.json", J.version, 2)
+    J.configure("""{"format":"code-ide-theme","version":1}""")
     // wbudowany jak z apply.py (m5t3_themes) – brakujący token: grupa z poprzednich wersji, potem NULL
-    val partial = J.parse("""{"format":"code-ide-theme","version":1,"name":"X","background":"#1A1B26",
+    val partial = J.parse("""{"name":"X","background":"#1A1B26",
         "colors":{"NULL":"#C0CAF5","KEYWORD1":"#BB9AF7","reserved":"#112233"}}""")!!
     eq("JSON: token podany", J.hex(partial.colors[8]), "#BB9AF7")
     eq("JSON: token z grupy (KEYWORD2 → reserved)", J.hex(partial.colors[9]), "#112233")

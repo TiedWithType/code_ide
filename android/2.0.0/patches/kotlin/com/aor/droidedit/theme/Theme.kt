@@ -60,7 +60,9 @@ class Theme(private val id: String, private val builtin: Boolean) {
 
         private fun loadBuiltin(context: Context) {
             val list = ArrayList<Theme>(); val names = ArrayList<String>()
-            val files = context.assets.list(DIR)?.filter { it.endsWith(".json") }?.sorted() ?: emptyList()
+            try { context.assets.open("$DIR/${ThemeJson.CONFIG}").bufferedReader().use { ThemeJson.configure(it.readText()) } }
+            catch (e: IOException) { Log.w(TAG, "brak ${ThemeJson.CONFIG}") }
+            val files = context.assets.list(DIR)?.filter { it.endsWith(".json") && it != ThemeJson.CONFIG }?.sorted() ?: emptyList()
             for (f in files) {
                 val d = try { context.assets.open("$DIR/$f").bufferedReader().use { ThemeJson.parse(it.readText()) } }
                         catch (e: IOException) { null } ?: continue

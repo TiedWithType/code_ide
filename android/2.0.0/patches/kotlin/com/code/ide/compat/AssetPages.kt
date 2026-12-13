@@ -20,6 +20,7 @@ object AssetPages {
         return WebViewAssetLoader.Builder()
             .setDomain(HOST)
             .addPathHandler("/assets/$dir/") { path -> assets.handle("$dir/$path") }
+            .addPathHandler(GmsFonts.PREFIX) { path -> GmsFonts.response(context.applicationContext, path) }
             .build()
     }
 

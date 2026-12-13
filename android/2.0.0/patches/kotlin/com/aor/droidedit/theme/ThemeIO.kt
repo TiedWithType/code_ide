@@ -63,7 +63,7 @@ object ThemeIO {
     }
 
     fun toJson(context: Context, theme: Theme, id: String?): String =
-        ThemeJson.toJson(theme.data(id?.let { name(context, it) }, -1))
+        ThemeJson.toJson(theme.data(id?.let { name(context, it) }, -1), export = true)
 
     /** Import z JSON; zwraca id nowego motywu albo null, gdy plik nie jest motywem. */
     fun importJson(context: Context, text: String): String? {

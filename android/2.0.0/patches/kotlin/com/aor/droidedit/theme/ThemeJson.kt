@@ -5,13 +5,25 @@ import org.json.JSONObject
 import java.util.Locale
 
 /**
- * Format pliku motywu (wbudowane: assets/themes/NN.json, własne: filesDir/themes/<id>.json, eksport/import ten sam):
- * {"format":"code-ide-theme","version":1,"name":…,"base":…,"background":"#RRGGBB","colors":{"NULL":…,"KEYWORD1":…}}.
+ * Format pliku motywu (wbudowane: assets/themes/NN.json, własne: filesDir/themes/<id>.json – zminifikowane, bez nagłówka):
+ * {"name":…,"base":…,"background":"#RRGGBB","colors":{"NULL":…,"KEYWORD1":…}}. Format i wersja są wspólne dla wszystkich
+ * motywów w assets/themes/config.json ([configure]); plik eksportu (do udostępnienia) ma je w sobie: {"format":…,"version":…,…}.
  * Bez zależności od Androida (testy hosta).
  */
 object ThemeJson {
     const val SLOTS = 19 // NULL + 18 tokenów, slot == id tokenu
     const val FORMAT = "code-ide-theme"
+    const val CONFIG = "config.json"
+
+    /** Nagłówek wspólny dla motywów (z assets/themes/config.json); domyślnie wartości z tej wersji aplikacji. */
+    var format = FORMAT; private set
+    var version = 1; private set
+
+    fun configure(text: String) {
+        val json = try { JSONObject(text) } catch (e: Exception) { return }
+        format = json.optString("format", format).ifBlank { format }
+        version = json.optInt("version", version)
+    }
 
     /** Klucz grupy z poprzednich wersji dla tokenu (motywy w ustawieniach i themes.properties). */
     val LEGACY = arrayOf(
@@ -34,19 +46,26 @@ object ThemeJson {
         return if (v.length == 6) (n or 0xFF000000).toInt() else n.toInt()
     }
 
-    fun toJson(d: Data): String {
+    /** Zapis: zminifikowany bez nagłówka (pliki motywów), z nagłówkiem i wcięciami dla eksportu ([export]). */
+    fun toJson(d: Data, export: Boolean = false): String {
         val colors = JSONObject()
         for (slot in 0 until SLOTS) colors.put(tokenName(slot), hex(d.colors[slot]))
-        val json = JSONObject().put("format", FORMAT).put("version", 1)
+        val json = JSONObject()
+        if (export) json.put("format", format).put("version", version)
         d.name?.let { json.put("name", it) }
         if (d.base >= 0) json.put("base", d.base)
-        return json.put("background", hex(d.background)).put("colors", colors).toString(2)
+        json.put("background", hex(d.background)).put("colors", colors)
+        return if (export) json.toString(2) else json.toString()
     }
 
-    /** Odczyt pliku motywu; brakujący kolor tokenu = kolor grupy z poprzednich wersji, potem NULL. */
+    /**
+     * Odczyt pliku motywu; brakujący kolor tokenu = kolor grupy z poprzednich wersji, potem NULL. Nagłówek opcjonalny
+     * (pliki motywów go nie mają); jeśli jest, format musi się zgadzać, a wersja nie może być nowsza od obsługiwanej.
+     */
     fun parse(text: String): Data? {
         val json = try { JSONObject(text) } catch (e: Exception) { return null }
-        if (json.optString("format") != FORMAT) return null
+        if (json.has("format") && json.optString("format") != format) return null
+        if (json.optInt("version", 0) > version) return null
         val c = json.optJSONObject("colors") ?: return null
         val background = color(json.optString("background")) ?: return null
         val normal = color(c.optString("NULL")) ?: return null

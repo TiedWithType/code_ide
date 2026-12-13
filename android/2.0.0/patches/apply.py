@@ -10,7 +10,7 @@ util.Base64 → com.code.ide.compat.B64, bez requestLegacyExternalStorage.
 Użycie: apply.py <projekt apktool> <katalog łatki>
         apply.py --version-code
         apply.py --check-modes <tryby z APK> <syntax/modes>    (kontrola w tools/check_apk.sh)"""
-import pathlib, re, struct, sys
+import json, pathlib, re, struct, sys
 import xml.etree.ElementTree as ET
 
 VERSION = '2.0.0'
@@ -43,6 +43,36 @@ def help_version(R):
         if t2 != t: wr(f, t2); n += 1
     print('  pomoc – strony z numerem wersji:', n)
     assert n, 'brak numeru wersji w pomocy'
+
+
+def help_fonts(R):
+    """Pomoc: Google Sans z dostawcy Google Fonts (GmsFonts, jak res/font/google_sans.xml) zamiast pliku woff2 w APK."""
+    f = R/'assets/help/style.css'; s = rd(f)
+    face = re.search(r'@font-face\{font-family:"Google Sans Flex";[^}]*\}', s)
+    assert face, 'style.css: brak @font-face Google Sans Flex'
+    gms = ''.join(f'@font-face{{font-family:"Google Sans";font-style:normal;font-weight:{w};font-display:swap;'
+                  f'src:url(/gms-fonts/google-sans-{w}) format("truetype")}}' for w in (400, 500, 700))
+    s = s.replace(face.group(0), gms)
+    s = sub1(s, 'font-family:"Google Sans Flex",system-ui', 'font-family:"Google Sans",system-ui', 'style.css body')
+    assert 'Google Sans Flex' not in s and 'google-sans-flex' not in s
+    wr(f, s); (R/'assets/help/fonts/google-sans-flex-latin.woff2').unlink()
+    print('  pomoc: Google Sans z Google Fonts (400/500/700), bez google-sans-flex-latin.woff2')
+
+
+GITLING = ('<div class="callout"><strong>Git repositories.</strong> Code IDE has no Git of its own – pair it with a Git app such as '
+           '<a href="https://github.com/maneeshacooray/Gitling">Gitling</a> (free, GPL-3.0; '
+           '<a href="https://f-droid.org/packages/com.maneeshacooray.gitling/">F-Droid</a>, '
+           '<a href="https://play.google.com/store/apps/details?id=com.maneeshacooray.gitling">Google Play</a>). '
+           'Clone or create the repository in Gitling in shared storage (for example <code>Documents/git</code>), then open that '
+           'folder here like any other: through <strong>Shared storage</strong> or <strong>Add folder…</strong> (add the repository folder '
+           'and give it a short name). Edit and save in Code IDE; stage, commit and sync in Gitling.</div>')
+
+
+def help_gitling(R):
+    """Pomoc → Pliki → Storage & folders: polecenie Gitlinga do pracy z repozytoriami git (jako inne foldery)."""
+    f = R/'assets/help/pages/files.html'
+    wr(f, sub1(rd(f), '</ul><h2>Character encodings', '</ul>' + GITLING + '<h2>Character encodings', 'files.html storage'))
+    print('  pomoc: Gitling w Storage & folders')
 
 
 def help_variables(R):
@@ -1180,9 +1210,12 @@ THEME_LEGACY = ('normal comment comment comment comment type function error rese
                 'literal literal literal literal preprocessor operator').split()
 
 
+THEME_CONFIG = {'format': 'code-ide-theme', 'version': 1}
+
+
 def m5t3_themes(R):
     """M5t3: Theme w Kotlinie (pliki JSON zamiast themes.properties i kluczy w ustawieniach). Wbudowane:
-    themes.properties → assets/themes/NN.json (format code-ide-theme, kolor tokenu: klucz tokenu, potem grupy jak
+    themes.properties → assets/themes/NN.json (zminifikowane, bez nagłówka; format/wersja w config.json; kolor tokenu: klucz tokenu, potem grupy jak
     w Theme.loadTokenStyles; brak function/operator → literal); własne – filesDir/themes (migracja w Theme.kt)."""
     (R/'smali/com/aor/droidedit/theme/Theme.smali').unlink()
     src = R/'assets/themes/themes.properties'
@@ -1200,12 +1233,12 @@ def m5t3_themes(R):
             v = v or g(THEME_LEGACY[slot]) or (g('literal') if THEME_LEGACY[slot] in ('function', 'operator') else None)
             assert v and re.fullmatch(r'#[0-9a-fA-F]{6}', v), (n, slot, v)
             return v.upper()
-        colors = ',\n'.join(f'    "{THEME_TOKENS[s]}": "{col(s)}"' for s in range(19))
-        name = (g('name') or f'Theme {n}').replace('\\', '\\\\').replace('"', '\\"')
-        wr(R/f'assets/themes/{n:02d}.json',
-           f'{{\n  "format": "code-ide-theme",\n  "version": 1,\n  "name": "{name}",\n'
-           f'  "background": "{g("background").upper()}",\n  "colors": {{\n{colors}\n  }}\n}}\n')
+        theme = {'name': g('name') or f'Theme {n}', 'background': g('background').upper(),
+                 'colors': {THEME_TOKENS[s]: col(s) for s in range(19)}}
+        wr(R/f'assets/themes/{n:02d}.json', json.dumps(theme, ensure_ascii=False, separators=(',', ':')))
     assert n > 0
+    # format i wersja wspólne dla wszystkich motywów (ThemeJson.configure) – pliki motywów bez nagłówka
+    wr(R/'assets/themes/config.json', json.dumps(THEME_CONFIG, separators=(',', ':')))
     src.unlink()
     print(f'  M5t3 motywy w Kotlinie: {n} motywów wbudowanych → assets/themes/*.json')
 
@@ -1230,6 +1263,8 @@ def main(root, patch):
     print(f'Code IDE {VERSION} (kod {version_code(VERSION)}) z {PREV}')
     help_version(R)
     help_variables(R)
+    help_fonts(R)
+    help_gitling(R)
     compress_dex(R)
     manifest(R)
     base64(R)
