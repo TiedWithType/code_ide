@@ -11,7 +11,7 @@ import com.code.ide.theme.Theme
 import com.code.ide.compat.LineIndex
 
 /**
- * Odroczone kolorowanie składni (M5z; dawniej syntaxHighlight i CodeActivity$SyntaxHighLight z $1): zbiera
+ * Odroczone kolorowanie składni: zbiera
  * zakres zmian, po krótkiej przerwie koloruje widoczne linie ± highlightSize. Jedna instancja na aktywność (pole shTask).
  */
 class EditorHighlight private constructor(private val a: CodeActivity) : Runnable {

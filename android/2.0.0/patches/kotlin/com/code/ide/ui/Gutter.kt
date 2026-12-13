@@ -13,7 +13,7 @@ import android.widget.TextView
 import com.code.ide.CodeActivity
 
 /**
- * Numery linii obok edytora (M5, dawniej drugi EditText z tekstem „1\n2\n3…” odświeżany zadaniem UpdateLineCount):
+ * Numery linii obok edytora:
  * rysowane w onDraw tylko dla widocznych linii, na wysokości linii bazowych układu edytora. Przy zawijaniu numer
  * stoi przy pierwszym wierszu ekranowym linii. Rozmiar, krój i kolor jak dotąd ustawia CodeActivity
  * (setTextSize/setTypeface/setTextColor), tło = tło motywu.
@@ -131,7 +131,7 @@ class Gutter @JvmOverloads constructor(context: Context, attrs: AttributeSet? = 
     }
 
     companion object {
-        /** Liczba cyfr numeru, co najmniej 2 (jak dawniej). */
+        /** Liczba cyfr numeru, co najmniej 2. */
         @JvmStatic
         fun digitsOf(lines: Int): Int {
             var n = lines

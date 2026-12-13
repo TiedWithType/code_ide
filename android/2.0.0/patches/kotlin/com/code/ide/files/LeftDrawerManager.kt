@@ -13,7 +13,7 @@ import com.code.ide.util.Buttonizer
 import com.code.ide.ui.RefreshListView
 
 /**
- * Lista plików w lewej szufladzie (M5y; dawniej smali LeftDrawerManager i $1–$4): folder bieżący systemu plików,
+ * Lista plików w lewej szufladzie: folder bieżący systemu plików,
  * odświeżanie przeciągnięciem, przycisk folderu domowego, wybór pliku.
  */
 class LeftDrawerManager(private val context: Context, private val list: RefreshListView, private val homeUp: ImageView) {

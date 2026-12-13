@@ -71,7 +71,7 @@ object DocumentIo {
 
     private val unicode = setOf("UTF8", "Unicode", "UnicodeBigUnmarked", "UnicodeLittleUnmarked", "UTF_32BE", "UTF_32LE")
 
-    /** Document in an encoding other than Unicode (legacy file, or a tab saved by 1.x): read-only. */
+    /** Document in an encoding other than Unicode (file that is not valid UTF-8): read-only. */
     @JvmStatic
     fun isLegacy(javaName: String?): Boolean = javaName != null && javaName !in unicode
 

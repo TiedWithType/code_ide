@@ -12,8 +12,7 @@ import com.code.ide.compat.RecoveryTicker
 import com.code.ide.compat.StateIo
 
 /**
- * Stan aktywności (M5w; dawniej loadCurrentState, onSaveInstanceState, removeTempFiles, exit z $46, onResume,
- * onPause/onDestroy, compatCheckpoint i RecoverySaveTask): karty między uruchomieniami, punkt odzyskiwania, wyjście.
+ * Stan aktywności: karty między uruchomieniami, punkt odzyskiwania, wyjście.
  */
 object EditorState {
 

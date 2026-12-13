@@ -10,7 +10,7 @@ import android.preference.PreferenceManager
  * Akcje edycji w wierszu dodatkowych klawiszy (ustawienie „actionKeys”, domyślnie włączone): za symbolami
  * przenieś linie, wielkość liter, sortuj, powtórzone, komentarz, Emmet, owiń – jeden wiersz przewijany w bok
  * (ScrollKeyboardView), żeby z paskiem podpowiedzi nie zajmować dwóch wierszy. Kody -101…-108 obsługuje
- * CodeActivity.extraRowKey (łatka smali).
+ * [com.code.ide.editor.ExtraKeys].
  */
 object ExtraRow {
     const val PREF = "actionKeys"

@@ -24,8 +24,8 @@ import com.code.ide.compat.StorageAccess
 import com.code.ide.ui.Gutter
 
 /**
- * Cykl życia edytora: budowa widoków i słuchaczy w onCreate (M5u), ustawienia przy każdym onStart (M5s; dawniej
- * 538 linii smali) i wczytanie dokumentu do pola (updateEditor). Pasek akcji systemu jest zawsze ukryty – karty i akcje są w [EditorToolbar].
+ * Cykl życia edytora: budowa widoków i słuchaczy w onCreate , ustawienia przy każdym onStart
+ * i wczytanie dokumentu do pola (updateEditor). Pasek akcji systemu jest zawsze ukryty – karty i akcje są w [EditorToolbar].
  */
 object EditorController {
 

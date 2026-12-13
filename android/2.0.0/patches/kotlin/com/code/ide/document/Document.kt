@@ -1,5 +1,5 @@
-// Port of com.code.ide.document.Document (M2b). Java-serialized in tabs.dat (open tabs): class name,
-// field names/types (transient included) and serialVersionUID stay as in 1.0.0 (tools/serial_compat.sh).
+// Java-serialized in tabs.dat (open tabs): class name, field names/types (transient included) and
+// serialVersionUID must stay stable between 2.x releases (tools/serial_compat.sh).
 package com.code.ide.document
 
 import com.code.ide.CodeActivity

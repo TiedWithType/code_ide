@@ -19,7 +19,7 @@ import com.code.ide.ui.RefreshListView
 import com.code.ide.ui.SideDrawer
 
 /**
- * Lewa szuflada plików (M5y; dawniej initializeLeftDrawer, $32, $33, GenericDrawerAction z $1) i pasek postępu
+ * Lewa szuflada plików i pasek postępu
  * pobierania/zapisu zdalnego pliku (updateProgress z $43).
  */
 object EditorDrawer {

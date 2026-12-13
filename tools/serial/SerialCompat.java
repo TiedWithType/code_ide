@@ -4,25 +4,26 @@ import java.net.*;
 import java.util.*;
 
 /**
- * Java serialization compatibility of persisted classes between two APKs (open tabs in droidedit.tmp,
- * "recent.N" preferences, "last_folder_*" files). Each APK's classes (dex2jar) get their own class loader.
+ * Java serialization compatibility of persisted classes between two APKs (open tabs in tabs.dat).
+ * Each APK's classes (dex2jar) get their own class loader. An APK before 2.0.0 (other packages; its data is
+ * cleared by LegacyData on update) is skipped.
  * 1) per class: serialVersionUID and serialized fields (name + type) are equal;
  * 2) objects built in one loader are written and read back in the other (both directions), getters compared.
  * Usage: java SerialCompat OLD_JARS NEW_JARS   (jar lists separated by ':', android.jar included)
  */
 public class SerialCompat {
     static final String[] CLASSES = {
-        "com.aor.droidedit.fs.implementation.FSElement", "com.aor.droidedit.fs.implementation.FSFile",
-        "com.aor.droidedit.fs.implementation.FSFolder", "com.aor.droidedit.fs.implementation.FileSystem",
-        "com.aor.droidedit.fs.implementation.local.LocalFile", "com.aor.droidedit.fs.implementation.local.LocalFolder",
-        "com.aor.droidedit.fs.implementation.local.LocalFileSystem",
-        "com.aor.droidedit.fs.implementation.recent.RecentFileSystem",
-        "com.aor.droidedit.fs.implementation.recent.RecentFolder",
-        "com.aor.droidedit.fs.exception.FSException", "com.aor.droidedit.fs.exception.FSException$REASON",
-        "com.aor.droidedit.fs.implementation.FileSystem$INIT",
-        "com.aor.droidedit.document.Change", "com.aor.droidedit.document.Change$ChangeType",
-        "com.aor.droidedit.document.Encoding", "com.aor.droidedit.document.Encoding$BOM",
-        "com.aor.droidedit.document.SyntaxHighlightSpan", "com.aor.droidedit.document.Document",
+        "com.code.ide.fs.implementation.FSElement", "com.code.ide.fs.implementation.FSFile",
+        "com.code.ide.fs.implementation.FSFolder", "com.code.ide.fs.implementation.FileSystem",
+        "com.code.ide.fs.implementation.local.LocalFile", "com.code.ide.fs.implementation.local.LocalFolder",
+        "com.code.ide.fs.implementation.local.LocalFileSystem",
+        "com.code.ide.fs.implementation.recent.RecentFileSystem",
+        "com.code.ide.fs.implementation.recent.RecentFolder",
+        "com.code.ide.fs.exception.FSException", "com.code.ide.fs.exception.FSException$REASON",
+        "com.code.ide.fs.implementation.FileSystem$INIT",
+        "com.code.ide.document.Change", "com.code.ide.document.Change$ChangeType",
+        "com.code.ide.document.Encoding", "com.code.ide.document.Encoding$BOM",
+        "com.code.ide.document.SyntaxHighlightSpan", "com.code.ide.document.Document",
         "com.code.ide.storage.SafFileSystem", "com.code.ide.storage.SafFile", "com.code.ide.storage.SafFolder",
         "com.code.ide.storage.AppStorageFileSystem",
     };
@@ -72,29 +73,29 @@ public class SerialCompat {
     static List<Object> samples(ClassLoader cl) throws Exception {
         List<Object> out = new ArrayList<>();
         Class<?>[] F = {File.class};
-        Object fs = make(cl, "com.aor.droidedit.fs.implementation.local.LocalFileSystem", new Class<?>[0]);
-        Object file = make(cl, "com.aor.droidedit.fs.implementation.local.LocalFile", F, new File("/storage/emulated/0/a b/ż.txt"));
+        Object fs = make(cl, "com.code.ide.fs.implementation.local.LocalFileSystem", new Class<?>[0]);
+        Object file = make(cl, "com.code.ide.fs.implementation.local.LocalFile", F, new File("/storage/emulated/0/a b/ż.txt"));
         call(file, "setFileSystem", fs);
         call(file, "setLocalPath", "/data/user/0/com.code.ide/files/0123abcd.tmp");
         call(file, "setDownloaded", true);
         call(file, "setLastModified", 1765000000000L);
         out.add(file);
-        out.add(make(cl, "com.aor.droidedit.fs.implementation.local.LocalFolder", new Class<?>[]{File.class, String.class}, new File("/storage/emulated/0"), ".."));
-        out.add(make(cl, "com.aor.droidedit.fs.implementation.local.LocalFolder", F, new File("/storage/emulated/0/Download")));
-        out.add(make(cl, "com.aor.droidedit.fs.implementation.recent.RecentFolder", new Class<?>[]{long.class}, 5L));
-        out.add(make(cl, "com.aor.droidedit.fs.implementation.recent.RecentFileSystem", new Class<?>[0]));
+        out.add(make(cl, "com.code.ide.fs.implementation.local.LocalFolder", new Class<?>[]{File.class, String.class}, new File("/storage/emulated/0"), ".."));
+        out.add(make(cl, "com.code.ide.fs.implementation.local.LocalFolder", F, new File("/storage/emulated/0/Download")));
+        out.add(make(cl, "com.code.ide.fs.implementation.recent.RecentFolder", new Class<?>[]{long.class}, 5L));
+        out.add(make(cl, "com.code.ide.fs.implementation.recent.RecentFileSystem", new Class<?>[0]));
         Class<?>[] C = {int.class, String.class, String.class};
-        out.add(make(cl, "com.aor.droidedit.document.Change", C, 3, "", "abc"));
-        out.add(make(cl, "com.aor.droidedit.document.Change", C, 7, "xy", ""));
-        out.add(make(cl, "com.aor.droidedit.document.Change", C, 0, "old", "new"));
-        Class<?> bom = Class.forName("com.aor.droidedit.document.Encoding$BOM", true, cl);
-        out.add(make(cl, "com.aor.droidedit.document.Encoding", new Class<?>[]{String.class, String.class, bom}, "UTF8", "UTF-8", en(cl, bom.getName(), "UTF_8")));
-        out.add(make(cl, "com.aor.droidedit.document.Encoding", new Class<?>[]{String.class, String.class}, "Cp1250", "Eastern (Windows-1250)"));
-        Class<?> reason = Class.forName("com.aor.droidedit.fs.exception.FSException$REASON", true, cl);
-        out.add(make(cl, "com.aor.droidedit.fs.exception.FSException", new Class<?>[]{String.class, reason}, "msg", en(cl, reason.getName(), "PERMISSION")));
-        Object enc = make(cl, "com.aor.droidedit.document.Encoding", new Class<?>[]{String.class, String.class, bom}, "UnicodeBigUnmarked", "UTF-16-BE", en(cl, bom.getName(), "UTF_16_BE"));
-        Object doc = make(cl, "com.aor.droidedit.document.Document",
-            new Class<?>[]{Class.forName("com.aor.droidedit.fs.implementation.FSFile", true, cl), enc.getClass()}, file, enc);
+        out.add(make(cl, "com.code.ide.document.Change", C, 3, "", "abc"));
+        out.add(make(cl, "com.code.ide.document.Change", C, 7, "xy", ""));
+        out.add(make(cl, "com.code.ide.document.Change", C, 0, "old", "new"));
+        Class<?> bom = Class.forName("com.code.ide.document.Encoding$BOM", true, cl);
+        out.add(make(cl, "com.code.ide.document.Encoding", new Class<?>[]{String.class, String.class, bom}, "UTF8", "UTF-8", en(cl, bom.getName(), "UTF_8")));
+        out.add(make(cl, "com.code.ide.document.Encoding", new Class<?>[]{String.class, String.class}, "Cp1250", "Eastern (Windows-1250)"));
+        Class<?> reason = Class.forName("com.code.ide.fs.exception.FSException$REASON", true, cl);
+        out.add(make(cl, "com.code.ide.fs.exception.FSException", new Class<?>[]{String.class, reason}, "msg", en(cl, reason.getName(), "PERMISSION")));
+        Object enc = make(cl, "com.code.ide.document.Encoding", new Class<?>[]{String.class, String.class, bom}, "UnicodeBigUnmarked", "UTF-16-BE", en(cl, bom.getName(), "UTF_16_BE"));
+        Object doc = make(cl, "com.code.ide.document.Document",
+            new Class<?>[]{Class.forName("com.code.ide.fs.implementation.FSFile", true, cl), enc.getClass()}, file, enc);
         call(doc, "setText", "zażółć\nlinia 2\n");
         call(doc, "setSelection", 3, 9);
         call(doc, "setScrollPosition", 12, 340);
@@ -137,6 +138,10 @@ public class SerialCompat {
 
     public static void main(String[] a) throws Exception {
         ClassLoader oldL = loader(a[0]), newL = loader(a[1]);
+        if (shape(oldL, "com.code.ide.document.Document").equals("brak klasy")) {
+            System.out.println("serializacja: pominięto (poprzedni APK sprzed 2.0.0, dane czyści LegacyData)");
+            System.exit(0);
+        }
         for (String c : CLASSES) {
             String o = shape(oldL, c), n = shape(newL, c);
             if (o.equals("brak klasy")) continue;   // class new in this release

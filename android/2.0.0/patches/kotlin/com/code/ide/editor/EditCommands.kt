@@ -30,16 +30,13 @@ import com.code.ide.document.Document
 import com.code.ide.settings.Preferences
 import com.code.ide.util.ColorPickerDialog
 import com.code.ide.compat.AppUi
-import com.code.ide.compat.B64
 import com.code.ide.compat.LineText
 import com.code.ide.compat.StorageAccess
-import java.io.ByteArrayOutputStream
 import java.io.File
-import java.io.ObjectOutputStream
 import java.util.Locale
 
 /**
- * Polecenia edytora (M5, dawniej metody CodeActivity w smali): wcięcia, Enter z wcięciem,
+ * Polecenia edytora: wcięcia, Enter z wcięciem,
  * przejdź do linii, wstaw kolor, podgląd w przeglądarce, skrót na ekranie głównym, ustawienia.
  * Wołane z rejestru [EditorActions], skrótów [EditorKeys] i wiersza klawiszy [ExtraKeys].
  */
@@ -222,17 +219,13 @@ object EditCommands {
     // --- skrót na ekranie głównym -------------------------------------------------------------------------------
 
     /**
-     * Skrót do bieżącego pliku: przypięty skrót (ShortcutManager) – dawny broadcast INSTALL_SHORTCUT od Androida 8
-     * nic nie robił. Intencja jak w 1.0.0 (akcja „shortcut”, plik i kodowanie zserializowane w Base64).
+     * Skrót do bieżącego pliku: przypięty skrót (ShortcutManager), intencja z [HomeShortcuts].
      */
     @JvmStatic
     fun createShortcut(a: CodeActivity) {
         try {
             val doc = a.compatDocument() as Document
-            val intent = Intent("shortcut")
-                .setComponent(ComponentName(a.packageName, a.javaClass.name))
-                .putExtra("file", serialized(doc.getFile()))
-                .putExtra("encoding", serialized(doc.getEncoding()))
+            val intent = HomeShortcuts.intent(a, doc.getFile() ?: throw IllegalStateException("dokument bez pliku"))
             val sm = a.getSystemService(ShortcutManager::class.java)
             if (sm == null || !sm.isRequestPinShortcutSupported) throw IllegalStateException("pin shortcuts unsupported")
             val info = ShortcutInfo.Builder(a, "file:" + (doc.getPath() ?: doc.getName()))
@@ -245,12 +238,6 @@ object EditCommands {
             Toast.makeText(a.applicationContext, AppUi.text(a, "error_creating_shortcut"), Toast.LENGTH_SHORT).show()
             Log.e("CodeIDE", "", e)
         }
-    }
-
-    private fun serialized(o: Any?): String {
-        val bytes = ByteArrayOutputStream()
-        ObjectOutputStream(bytes).use { it.writeObject(o) }
-        return B64.encodeBytes(bytes.toByteArray())
     }
 
     @JvmStatic

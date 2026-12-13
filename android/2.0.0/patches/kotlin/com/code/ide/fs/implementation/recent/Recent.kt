@@ -11,9 +11,6 @@ import com.code.ide.fs.implementation.FsJson
 import com.code.ide.fs.tasks.listeners.DownloadListener
 import com.code.ide.fs.tasks.listeners.UploadListener
 import com.code.ide.R
-import com.code.ide.compat.B64
-import java.io.ByteArrayInputStream
-import java.io.ObjectInputStream
 
 class RecentFolder(lastModified: Long) : FSFolder(lastModified) {
     override fun getName(): String = "Recent"
@@ -25,8 +22,7 @@ class RecentFolder(lastModified: Long) : FSFolder(lastModified) {
 }
 
 /**
- * Recently opened files (newest first). 2.0.0: preference "recent.json" (FsJson list); 1.0.0 entries
- * "recent.0".."recent.9" (B64 of the serialized FSFile) are converted once and removed.
+ * Recently opened files (newest first), stored in the preference "recent.json" (FsJson list).
  * Operations are delegated to each file's own file system.
  */
 class RecentFileSystem : FileSystem() {
@@ -57,33 +53,18 @@ class RecentFileSystem : FileSystem() {
         private const val TAG = "CodeIDE"
         const val MAX = 10
         const val KEY = "recent.json"
-        private fun legacyKey(i: Int) = "recent.$i"
 
         @Suppress("DEPRECATION")
         private fun prefs(context: Context) = PreferenceManager.getDefaultSharedPreferences(context)
 
-        /** 1.0.0 entries that still deserialize. */
-        internal fun legacy(values: List<String?>): List<FSFile> = values.mapNotNull { value ->
-            try {
-                if (value == null) null
-                else ObjectInputStream(ByteArrayInputStream(B64.decode(value))).use { it.readObject() } as FSFile
-            } catch (e: Exception) {
-                null   // damaged or from a removed class: dropped (1.0.0 logged and skipped it too)
-            }
-        }
-
         private fun load(context: Context): List<FSFile> {
             val prefs = prefs(context)
-            val json = prefs.getString(KEY, null)
-            if (json != null) return FsJson.decodeList(json, FsJson.resolver(context)).filterIsInstance<FSFile>()
-            val old = legacy((0 until MAX).map { prefs.getString(legacyKey(it), null) })
-            store(context, old)
-            return old
+            val json = prefs.getString(KEY, null) ?: return emptyList()
+            return FsJson.decodeList(json, FsJson.resolver(context)).filterIsInstance<FSFile>()
         }
 
         private fun store(context: Context, files: List<FSFile>) {
             val edit = prefs(context).edit()
-            for (i in 0 until MAX) edit.remove(legacyKey(i))
             edit.putString(KEY, FsJson.encodeList(files.take(MAX)))
             edit.apply()
         }

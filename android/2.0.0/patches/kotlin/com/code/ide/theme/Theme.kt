@@ -14,10 +14,8 @@ import java.io.IOException
 import java.util.Locale
 
 /**
- * Motyw edytora (dawniej smali, themes.properties i klucze theme.<id>.* w ustawieniach). Od 2.0.0:
- * wbudowane – assets/themes/NN.json, własne – filesDir/themes/<id>.json (format [ThemeJson]); przy pierwszym
- * odczycie motywy własne z ustawień przenoszone do plików (klucze usuwane). Indeks motywu (ustawienie "theme"):
- * najpierw wbudowane, potem własne w kolejności id – jak w poprzednich wersjach.
+ * Motyw edytora: wbudowane – assets/themes/NN.json, własne – filesDir/themes/<id>.json (format [ThemeJson]).
+ * Indeks motywu (ustawienie "theme"): najpierw wbudowane, potem własne w kolejności id.
  */
 class Theme(private val id: String, private val builtin: Boolean) {
     private var background = 0
@@ -74,7 +72,6 @@ class Theme(private val id: String, private val builtin: Boolean) {
         }
 
         private fun loadCustom(context: Context) {
-            migrate(context)
             val dir = customDir(context)
             val byId = HashMap<String, ThemeJson.Data>()
             dir.listFiles { f -> f.name.endsWith(".json") }?.forEach { f ->
@@ -85,32 +82,13 @@ class Theme(private val id: String, private val builtin: Boolean) {
             customThemes = ThemeJson.order(byId.keys).mapTo(ArrayList()) { of(it, false, byId.getValue(it)) }
         }
 
-        /** Jednorazowo: motywy własne z ustawień (theme.<id>.*) → pliki JSON; klucze usuwane po zapisie. */
-        private fun migrate(context: Context) {
-            val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-            val all = prefs.all
-            val ids = ThemeJson.legacyIds(all.keys)
-            if (ids.isEmpty()) return
-            val dir = customDir(context).apply { mkdirs() }
-            val e = prefs.edit()
-            for (id in ids) {
-                val d = ThemeJson.fromLegacy { k -> all["theme.$id.$k"] as? String }
-                val f = File(dir, "$id.json")
-                if (d != null && !f.exists()) {
-                    try { write(f, d) } catch (x: IOException) { Log.e(TAG, "migracja motywu $id", x); continue }
-                }
-                for (k in all.keys) if (k.startsWith("theme.$id.")) e.remove(k)
-            }
-            e.apply()
-        }
-
         internal fun write(f: File, d: ThemeJson.Data) {
             val tmp = File(f.parentFile, f.name + ".tmp")
             tmp.writeText(ThemeJson.toJson(d))
             if (!tmp.renameTo(f)) { f.delete(); if (!tmp.renameTo(f)) throw IOException("rename ${f.name}") }
         }
 
-        // --- API dla smali (CodeActivity) i Kotlina ------------------------------------
+        // --- API ------------------------------------------------------------------------
 
         @JvmStatic
         fun getTheme(index: Int, context: Context): Theme {
@@ -162,7 +140,7 @@ class Theme(private val id: String, private val builtin: Boolean) {
         @JvmStatic
         fun tokenKey(token: Int): String = ThemeJson.tokenName(token).lowercase(Locale.ROOT)
 
-        // --- katalog trybów składni (dawniej też tutaj; wołane ze smali i Document) ---------------------------
+        // --- katalog trybów składni ------------------------------------------------------------------------
 
         @JvmStatic
         fun loadModeCatalog(context: Context) {

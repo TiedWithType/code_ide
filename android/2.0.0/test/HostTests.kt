@@ -597,11 +597,6 @@ fun fsJson() {
     eq("nieznany typ pominięty", J.encode(com.code.ide.fs.implementation.recent.RecentFolder(1L)), null)
     eq("uszkodzony wpis pominięty", J.decodeList("""{"format":1,"items":[{"t":"local-file"},{"t":"?"},{"t":"local-file","path":"/a"}]}""", res).map { it.getPath() }, listOf("/a"))
     eq("brak JSON", J.decodeList("nie json", res).size, 0)
-    // migracja: wpis 1.0.0 (B64 serializowanego FSFile) -> JSON
-    val bytes = java.io.ByteArrayOutputStream(); java.io.ObjectOutputStream(bytes).use { it.writeObject(lf) }
-    val old = com.code.ide.fs.implementation.recent.RecentFileSystem.legacy(listOf(B64.encodeBytes(bytes.toByteArray()), "zepsute", null))
-    eq("migracja: poprawne wpisy", old.size, 1)
-    eq("migracja: ten sam plik", view(J.decode(J.encode(old[0]), res)), view(lf))
 }
 
 /** Tryby skompilowane (apply.py, expat): te same zdarzenia SAX co XML, ten sam tekst co dekompilacja Pythonem. */
@@ -724,22 +719,37 @@ fun fileKinds() {
 }
 
 fun intentOpen() {
-    val I = com.code.ide.editor.IntentOpen
+    val H = com.code.ide.editor.HomeShortcuts
+    val J = com.code.ide.fs.implementation.FsJson
     fun ser(o: Any): ByteArray {
         val b = java.io.ByteArrayOutputStream()
         java.io.ObjectOutputStream(b).use { it.writeObject(o) }
         return b.toByteArray()
     }
-    val lf = com.code.ide.fs.implementation.local.LocalFile(java.io.File("/storage/emulated/0/x/a.html")).apply {
-        fileSystem = com.code.ide.fs.implementation.local.LocalFileSystem()
+    /** Strumień jak z 1.x: nazwy klas com.code.ide.fs.* → stary pakiet (z poprawką 2-bajtowej długości UTF). */
+    fun old(bytes: ByteArray): ByteArray {
+        val from = "com.code.ide.fs.".toByteArray(); val to = ("com.aor." + "droidedit.fs.").toByteArray()
+        val out = java.io.ByteArrayOutputStream(); var i = 0
+        while (i < bytes.size) {
+            val hit = i >= 2 && i + from.size <= bytes.size && (from.indices).all { bytes[i + it] == from[it] }
+            if (hit) {
+                val len = ((bytes[i - 2].toInt() and 0xff) shl 8) or (bytes[i - 1].toInt() and 0xff)
+                val buf = out.toByteArray(); out.reset(); out.write(buf, 0, buf.size - 2)
+                val n = len + to.size - from.size
+                out.write(n shr 8); out.write(n and 0xff); out.write(to); i += from.size
+            } else out.write(bytes[i++].toInt())
+        }
+        return out.toByteArray()
     }
-    val back = I.readFile(ser(lf))
-    eq("skrót: plik lokalny odczytany", back?.getPath(), "/storage/emulated/0/x/a.html")
-    check("skrót: z systemem plików", back?.fileSystem is com.code.ide.fs.implementation.local.LocalFileSystem)
-    val bad = try { I.readFile(ser(java.util.Locale.GERMANY)); "przyjęte" } catch (e: java.io.InvalidClassException) { "odrzucone" }
-    eq("skrót: obca klasa odrzucona", bad, "odrzucone")
-    check("skrót: klasy aplikacji dozwolone", I.allowed("com.code.ide.fs.implementation.local.LocalFile") && I.allowed("[B"))
-    check("skrót: inne klasy nie", !I.allowed("java.util.Locale") && !I.allowed("org.example.Gadget"))
+    val fs = com.code.ide.fs.implementation.local.LocalFileSystem()
+    val lf = com.code.ide.fs.implementation.local.LocalFile(java.io.File("/storage/emulated/0/x/a.html")).apply { fileSystem = fs }
+    val back = J.decode(J.encode(lf)) { fs } as? com.code.ide.fs.implementation.FSFile
+    eq("skrót: plik w JSON", back?.getPath(), "/storage/emulated/0/x/a.html")
+    val legacy = H.readLegacy(old(ser(lf)))
+    eq("skrót 1.x: plik odczytany", legacy?.getPath(), "/storage/emulated/0/x/a.html")
+    check("skrót 1.x: z systemem plików", legacy?.fileSystem is com.code.ide.fs.implementation.local.LocalFileSystem)
+    check("skrót 1.x: obca klasa odrzucona", H.readLegacy(ser(java.util.Locale.GERMANY)) == null)
+    check("skrót 1.x: bieżący pakiet nie jest formatem 1.x", H.readLegacy(ser(lf)) == null)
 }
 
 fun editCommands() {
@@ -777,13 +787,6 @@ fun gutter() {
 
 fun fontSize() {
     val F = com.code.ide.util.FontUtils
-    eq("migracja „12” → „14” (ten sam wygląd co base 12)", F.legacyToDecimal("12"), "14")
-    eq("migracja „10” → „12”", F.legacyToDecimal("10"), "12")
-    eq("migracja „19” → „21”", F.legacyToDecimal("19"), "21")
-    eq("migracja „60” → „72”", F.legacyToDecimal("60"), "72")
-    eq("migracja ponad 60 → „72”", F.legacyToDecimal("99"), "72")
-    eq("migracja poniżej 4 → „4”", F.legacyToDecimal("2"), "4")
-    eq("migracja niepoprawnej → „14”", F.legacyToDecimal("x"), "14")
     eq("rozmiar dziesiętny", F.sizeSp("14"), 14f)
     eq("rozmiar max 72", F.sizeSp("99"), 72f)
     eq("rozmiar min 4", F.sizeSp("1"), 4f)
@@ -828,20 +831,7 @@ fun themeJson() {
     eq("kolor #RRGGBB", J.color("#a0b0c0"), 0xFFA0B0C0.toInt())
     eq("kolor #AARRGGBB", J.color("80a0b0c0"), 0x80A0B0C0.toInt())
     eq("kolor zły", J.color("#12345"), null)
-    // migracja z ustawień: klucze tokenu, potem grupy, potem biały
-    val prefs = mapOf("background" to "#FF000000", "normal" to "#FFEEEEEE", "keyword1" to "#FF0000FF",
-        "reserved" to "#FF00FF00", "name" to "Stary", "base" to "2")
-    val m = J.fromLegacy { prefs[it] }!!
-    eq("migracja: tło", m.background, 0xFF000000.toInt())
-    eq("migracja: klucz tokenu", J.hex(m.colors[8]), "#0000FF")
-    eq("migracja: klucz grupy", J.hex(m.colors[10]), "#00FF00")
-    eq("migracja: brak → biały", J.hex(m.colors[1]), "#FFFFFF")
-    eq("migracja: nazwa i baza", m.name to m.base, "Stary" to 2)
-    eq("migracja: bez tła = brak motywu", J.fromLegacy { null }, null)
-    val keys = listOf("theme.10.background", "theme.2.background", "theme.0.background", "theme.1.background",
-        "theme.1.name", "theme", "editor.theme.background", "theme..background")
-    eq("migracja: kolejność id jak w 1.x", J.legacyIds(keys), listOf("0", "1", "10", "2"))
-    eq("kolejność plików = kolejność 1.x", J.order(listOf("2", "10", "0", "1")), listOf("0", "1", "10", "2"))
+    eq("kolejność plików: id jako tekst", J.order(listOf("2", "10", "0", "1")), listOf("0", "1", "10", "2"))
     eq("następne wolne id", J.nextId(listOf("0", "1", "3")), "2")
 }
 

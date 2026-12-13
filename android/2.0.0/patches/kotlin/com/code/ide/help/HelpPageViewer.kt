@@ -15,16 +15,9 @@ import com.code.ide.compat.AssetPages
 import com.code.ide.compat.HelpLink
 
 /**
- * Pomoc offline (assets/help) – 2026.12.13: Kotlin + androidx.webkit.WebViewAssetLoader.
- *
- * Wcześniej (smali) własny `shouldInterceptRequest` zgadywał typ MIME po rozszerzeniu (6 typów),
- * nie obsługiwał zapytań `?`, kodowania `%2e` ani błędów (brakujący plik kończył się pustą odpowiedzią),
- * a każdy obrót ekranu przeładowywał stronę od początku.
- *
- * Teraz:
- *  - pliki serwuje [WebViewAssetLoader] pod https://appassets.androidplatform.net/assets/help/ – ta sama
- *    domena co dotąd, więc linki z aplikacji (HelpLink, EmmetSnippets.openHelp) i względne linki stron
- *    działają bez zmian; typy MIME, ścieżki i ochrona przed wyjściem poza katalog pochodzą z biblioteki;
+ * Pomoc offline (assets/help):
+ *  - pliki serwuje [WebViewAssetLoader] pod https://appassets.androidplatform.net/assets/help/ – linki
+ *    z aplikacji (HelpLink, EmmetSnippets.openHelp) i względne linki stron; typy MIME, ścieżki i ochrona przed wyjściem poza katalog pochodzą z biblioteki;
  *  - handler jest ograniczony do `assets/help/` – strona pomocy nie może wczytać innych zasobów aplikacji
  *    (np. silnika Emmet ani definicji składni);
  *  - JavaScript, dostęp do plików i treści, a także ładowanie z sieci są wyłączone (pomoc to czysty

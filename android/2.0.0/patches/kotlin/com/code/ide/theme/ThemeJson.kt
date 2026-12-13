@@ -25,8 +25,8 @@ object ThemeJson {
         version = json.optInt("version", version)
     }
 
-    /** Klucz grupy z poprzednich wersji dla tokenu (motywy w ustawieniach i themes.properties). */
-    val LEGACY = arrayOf(
+    /** Klucz grupy tokenu: kolor zapasowy, gdy plik motywu nie podaje koloru samego tokenu. */
+    val GROUP = arrayOf(
         "normal", "comment", "comment", "comment", "comment", "type", "function", "error",
         "reserved", "reserved", "reserved", "reserved", "identifier",
         "literal", "literal", "literal", "literal", "preprocessor", "operator",
@@ -59,7 +59,7 @@ object ThemeJson {
     }
 
     /**
-     * Odczyt pliku motywu; brakujący kolor tokenu = kolor grupy z poprzednich wersji, potem NULL. Nagłówek opcjonalny
+     * Odczyt pliku motywu; brakujący kolor tokenu = kolor grupy ([GROUP]), potem NULL. Nagłówek opcjonalny
      * (pliki motywów go nie mają); jeśli jest, format musi się zgadzać, a wersja nie może być nowsza od obsługiwanej.
      */
     fun parse(text: String): Data? {
@@ -70,32 +70,13 @@ object ThemeJson {
         val background = color(json.optString("background")) ?: return null
         val normal = color(c.optString("NULL")) ?: return null
         val colors = IntArray(SLOTS) { slot ->
-            if (slot == 0) normal else color(c.optString(tokenName(slot))) ?: color(c.optString(LEGACY[slot])) ?: normal
+            if (slot == 0) normal else color(c.optString(tokenName(slot))) ?: color(c.optString(GROUP[slot])) ?: normal
         }
         val name = json.optString("name").takeIf { it.isNotBlank() }?.take(80)
         return Data(name, json.optInt("base", -1), background, colors)
     }
 
-    /**
-     * Motyw z kluczy w stylu poprzednich wersji (get("background"), get("normal"), get("keyword1") albo grupa
-     * get("reserved")…) – migracja motywów własnych z ustawień. Kolor tokenu: klucz tokenu, potem grupy, potem biały.
-     */
-    fun fromLegacy(get: (String) -> String?): Data? {
-        val background = color(get("background")) ?: return null
-        val colors = IntArray(SLOTS)
-        colors[0] = color(get("normal")) ?: 0xFFFFFFFF.toInt()
-        for (slot in 1 until SLOTS) {
-            colors[slot] = color(get(tokenName(slot).lowercase(Locale.ROOT))) ?: color(get(LEGACY[slot])) ?: 0xFFFFFFFF.toInt()
-        }
-        return Data(get("name")?.takeIf { it.isNotBlank() }, get("base")?.trim()?.toIntOrNull() ?: -1, background, colors)
-    }
-
-    /** Id motywów własnych z kluczy ustawień "theme.<id>.background", w kolejności z poprzednich wersji (sortowanie kluczy). */
-    fun legacyIds(keys: Collection<String>): List<String> =
-        keys.filter { it.startsWith("theme.") && it.endsWith(".background") }.sorted()
-            .map { it.substring(6, it.length - 11) }.filter { it.isNotEmpty() && !it.contains('.') }
-
-    /** Kolejność motywów własnych: jak w poprzednich wersjach (id jako tekst), żeby zapisany indeks motywu nie przeskoczył. */
+    /** Kolejność motywów własnych: id jako tekst (stała, więc zapisany indeks motywu nie przeskakuje). */
     fun order(ids: Collection<String>): List<String> = ids.sorted()
 
     /**

@@ -79,7 +79,7 @@ class Encoding : CharSequence, Serializable {
     override fun subSequence(startIndex: Int, endIndex: Int): CharSequence = humanName.subSequence(startIndex, endIndex)
     override fun toString(): String = getHumanName()
 
-    // Order = old ordinals (smali switch maps use values()/ordinal()).
+    // Order kept: ordinals are part of the saved state.
     enum class BOM { NONE, UTF_32_BE, UTF_32_LE, UTF_16_BE, UTF_16_LE, UTF_8 }
 
     companion object {

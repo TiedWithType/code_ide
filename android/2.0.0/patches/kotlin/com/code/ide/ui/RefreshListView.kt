@@ -9,8 +9,7 @@ import android.widget.ListView
 import com.code.ide.compat.AppUi
 
 /**
- * File list of the side drawer with "pull down to reload" (M4a, replaces PullToRefreshListView: 980 lines of
- * smali, a header row and its layout). No header row – item positions are those of the adapter. While the list
+ * File list of the side drawer with "pull down to reload". No header row – item positions are those of the adapter. While the list
  * is at its top, pulling down shows a label; releasing past the threshold calls [OnRefreshListener.onRefresh].
  */
 class RefreshListView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : ListView(context, attrs) {

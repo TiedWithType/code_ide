@@ -23,8 +23,7 @@ fun interface FileSelectedListener {
 }
 
 /**
- * Dawny dialog Otwórz/Zapisz jako; API bez zmian dla wywołań w smali, ale okno to teraz
- * aktywność [FileActivity]. Parametry i odbiorca idą przez [FileActivity.Request] w pamięci procesu.
+ * Otwórz/Zapisz jako: okno to aktywność [FileActivity]. Parametry i odbiorca idą przez [FileActivity.Request] w pamięci procesu.
  */
 class FileDialog(
     private val context: Context,

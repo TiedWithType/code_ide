@@ -33,11 +33,8 @@ import com.code.ide.storage.SafFileSystem
 import java.io.File
 
 /**
- * M5: akcje dokumentów (nowy, zamknij, stan kart) przeniesione z CodeActivity.smali. Metody smali
- * (executeNewDocumentAction, closeDocument, reallyCloseDocument, saveCurrentState, removeDocumentsWithPath,
- * compatCloseSaved) zostały jednolinijkowymi delegatami, więc reszta smali woła je bez zmian.
- * Otwieranie ([Open]), zapis ([Save]) i sprawdzanie zmian na dysku ([verifyChanges]) zastąpiły klasy smali
- * GenericOpenAction, GenericSaveAction i GenericVerifyChanges (każdy krok: wybór systemu plików → inicjalizacja →
+ * Akcje dokumentów: nowy, zamknij, stan kart. Otwieranie ([Open]), zapis ([Save]) i sprawdzanie zmian na dysku
+ * ([verifyChanges]) idą krokami (każdy krok: wybór systemu plików → inicjalizacja →
  * okno plików → pobranie/wysłanie; brak danych = kolejny krok, potem execute() od nowa).
  */
 object FileActions {
@@ -95,7 +92,7 @@ object FileActions {
         saveState(a)
     }
 
-    /** Karty i bieżąca karta → tabs.dat (format zgodny z 1.0.0, sprawdza serial_compat.sh). */
+    /** Karty i bieżąca karta → tabs.dat (serializacja Javy, zgodność między wydaniami 2.x sprawdza serial_compat.sh). */
     @JvmStatic
     fun saveState(a: CodeActivity) {
         try {

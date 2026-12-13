@@ -31,7 +31,7 @@ object EmmetSnippets {
         val p = context.getSharedPreferences(PREFS, 0)
         val source = p.getString(KEY_DATA, null)
         cached?.let { if (source == cachedSource) return it }
-        val data = SnippetData.fromStored(source, p.getString(KEY_ENGINE, null))
+        val data = SnippetData.fromStored(source)
         cachedSource = source
         cached = data
         return data
@@ -49,7 +49,7 @@ object EmmetSnippets {
                 .putString(KEY_DATA, json).putString(KEY_ENGINE, engine).putInt(KEY_SCHEMA, 3).commit()
         ) throw IOException("err_save")
         cachedSource = json
-        cached = SnippetData.fromStored(json, null)
+        cached = SnippetData.fromStored(json)
     }
 
     /** Bloki kodu dostępne w składni dokumentu. */

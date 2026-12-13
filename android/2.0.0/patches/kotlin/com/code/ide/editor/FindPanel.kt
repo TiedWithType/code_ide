@@ -12,8 +12,7 @@ import com.code.ide.compat.BackHook
 import com.code.ide.compat.MenuTransitions
 
 /**
- * Panel szukania/zamiany w prawej szufladzie (M5k, dawniej openFindDialog i słuchacze CodeActivity$3/$4,
- * $22–$27, $57). Logika szukania jest w [SearchReplace]; tu tylko panel: otwieranie/zamykanie, przyciski, Enter
+ * Panel szukania/zamiany w prawej szufladzie. Logika szukania jest w [SearchReplace]; tu tylko panel: otwieranie/zamykanie, przyciski, Enter
  * w polu szukania, wstecz (BackHook – od M7 klawisz Wstecz nie trafia do pól, Android 13+).
  */
 object FindPanel {

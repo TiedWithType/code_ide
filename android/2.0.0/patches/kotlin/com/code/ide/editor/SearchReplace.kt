@@ -8,7 +8,7 @@ import java.util.regex.Matcher
 import java.util.regex.Pattern
 
 /**
- * Szukaj/zamień edytora (M5; dawniej executeFind…, executeReplace…, updateReplaceState w smali). Rdzeń bez Androida
+ * Szukaj/zamień edytora. Rdzeń bez Androida
  * (pattern/next/replaceAll) testowany na hoście. Poprawki względem 1.0.0: „zamień wszystko” i stan „zamień”
  * respektują tryb bez wyrażeń regularnych (wcześniej zawsze regex), a w trybie dosłownym zamiennik jest dosłowny
  * (znaki $ i \ nie są odwołaniami do grup).

@@ -10,17 +10,12 @@ import com.code.ide.fs.implementation.FSFile
 import com.code.ide.fs.implementation.local.LocalFile
 import com.code.ide.fs.implementation.local.LocalFileSystem
 import com.code.ide.compat.AppUi
-import com.code.ide.compat.B64
 import com.code.ide.compat.UriBridge
-import java.io.ByteArrayInputStream
 import java.io.File
-import java.io.InvalidClassException
-import java.io.ObjectInputStream
-import java.io.ObjectStreamClass
 
 /**
- * Otwieranie z intencji (M5p; dawniej openFromIntent/openTextIntent w smali): tekst udostępniony (SEND text/plain),
- * skrót z ekranu głównego (akcja „shortcut”), content:// (kopia przez UriBridge) i file://. Intencja zużyta → setIntent(null).
+ * Otwieranie z intencji: tekst udostępniony (SEND text/plain),
+ * skrót z ekranu głównego ([HomeShortcuts]), content:// (kopia przez UriBridge) i file://. Intencja zużyta → setIntent(null).
  */
 object IntentOpen {
     private const val TAG = "Code IDE"
@@ -34,7 +29,7 @@ object IntentOpen {
         try {
             when {
                 intent.action == Intent.ACTION_SEND && intent.type == "text/plain" -> text(a, intent.getStringExtra(Intent.EXTRA_TEXT))
-                intent.action == "shortcut" -> shortcut(a, intent)
+                intent.action == HomeShortcuts.ACTION -> shortcut(a, intent)
                 scheme == "content" -> UriBridge.open(a, intent.data)?.let { local(a, it) }
                 scheme == "file" -> intent.data?.path?.let { local(a, File(it)) }
             }
@@ -55,36 +50,11 @@ object IntentOpen {
         FileActions.open(a, file)
     }
 
-    /** Skrót: plik zapisany serializacją Javy (B64, format 1.0.0); kodowanie w skrócie pomijane (od M5a tylko UTF-8). */
+    /** Skrót z ekranu głównego (HomeShortcuts). */
     private fun shortcut(a: CodeActivity, intent: Intent) {
-        val data = intent.getStringExtra("file")
-        if (data == null) { error(a); return }
-        val file = readFile(B64.decode(data)) ?: run { error(a); return }
+        val file = HomeShortcuts.file(a, intent) ?: run { error(a); return }
         file.isDownloaded = false
         FileActions.open(a, file)
-    }
-
-    /**
-     * Odczyt pliku ze skrótu. Aktywność przyjmuje intencje z zewnątrz, więc dozwolone są tylko klasy aplikacji
-     * i podstawowe typy Javy (bez dowolnych klas z danych intencji).
-     */
-    @JvmStatic
-    fun readFile(bytes: ByteArray): FSFile? = SafeInput(bytes).use { it.readObject() as? FSFile }
-
-    private class SafeInput(bytes: ByteArray) : ObjectInputStream(ByteArrayInputStream(bytes)) {
-        override fun resolveClass(desc: ObjectStreamClass): Class<*> {
-            if (!allowed(desc.name)) throw InvalidClassException(desc.name, "niedozwolona klasa")
-            return super.resolveClass(desc)
-        }
-    }
-
-    @JvmStatic
-    fun allowed(name: String): Boolean {
-        val n = name.trimStart('[').removePrefix("L").removeSuffix(";")
-        return n.length == 1 ||   // tablice typów prostych (np. [B)
-            n.startsWith("com.code.ide.fs.") || n.startsWith("com.code.ide.storage.") ||
-            n in setOf("java.io.File", "java.lang.String", "java.lang.Number", "java.lang.Integer", "java.lang.Long",
-                "java.lang.Boolean", "java.util.ArrayList", "java.util.HashMap", "java.util.Date")
     }
 
     /** Udostępniony tekst: do pustego, niezmienionego dokumentu bez pliku, inaczej w nowej karcie. */

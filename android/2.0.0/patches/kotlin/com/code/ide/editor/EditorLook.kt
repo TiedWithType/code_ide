@@ -12,8 +12,7 @@ import com.code.ide.util.FontUtils
 import com.code.ide.compat.AppUi
 
 /**
- * Wygląd edytora (M5x; dawniej changeTheme, updateSpellCheckerState/setSpellCheckerState i changeSyntax z $56,
- * $56$1, $56$2): kolory motywu, czcionka, sprawdzanie pisowni i ręczny wybór składni.
+ * Wygląd edytora: kolory motywu, czcionka, sprawdzanie pisowni i ręczny wybór składni.
  */
 object EditorLook {
     /** Tekst wielowierszowy z autokorektą (0x28001). */

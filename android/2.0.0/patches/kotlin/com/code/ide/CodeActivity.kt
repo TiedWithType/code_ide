@@ -80,27 +80,34 @@ class CodeActivity : Activity() {
     var lastRedoState = true
     var lastSaveState = true
 
+    /** false do czasu decyzji w oknie danych 1.x (LegacyData): widoki nie istnieją, cykl życia nic nie robi. */
+    private var ready = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        HomeShortcuts.migrate(this)
+        if (!LegacyData.check(this)) return
+        ready = true
         EditorController.create(this, savedInstanceState)
     }
 
-    override fun onStart() { super.onStart(); EditorController.start(this) }
-    override fun onResume() { super.onResume(); EditorState.resume(this) }
-    override fun onPause() { EditorState.pause(this); super.onPause() }
-    override fun onDestroy() { EditorState.pause(this); super.onDestroy() }
-    override fun onNewIntent(intent: Intent) { IntentOpen.open(this, intent) }
-    override fun onSaveInstanceState(outState: Bundle) = EditorState.saveInstance(this, outState)
+    override fun onStart() { super.onStart(); if (ready) EditorController.start(this) }
+    override fun onResume() { super.onResume(); if (ready) EditorState.resume(this) }
+    override fun onPause() { if (ready) EditorState.pause(this); super.onPause() }
+    override fun onDestroy() { if (ready) EditorState.pause(this); super.onDestroy() }
+    override fun onNewIntent(intent: Intent) { if (ready) IntentOpen.open(this, intent) }
+    override fun onSaveInstanceState(outState: Bundle) { if (ready) EditorState.saveInstance(this, outState) }
 
     @Suppress("DEPRECATION", "UNCHECKED_CAST")
     public override fun onRestoreInstanceState(state: Bundle) {
+        if (!ready) return
         currentDocument = state.getInt("currentDocument")
         openDocuments = state.getSerializable("openDocuments") as ArrayList<Document>
         EditorController.update(this, true)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
-        EditorLayout.configurationChanged(this)
+        if (ready) EditorLayout.configurationChanged(this)
         super.onConfigurationChanged(newConfig)
     }
 

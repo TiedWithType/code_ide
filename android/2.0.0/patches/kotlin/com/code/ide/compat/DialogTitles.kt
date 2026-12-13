@@ -5,7 +5,7 @@ import android.content.DialogInterface
 import com.code.ide.document.Document
 
 /**
- * Okno „Zapisać zmiany?” przy zamykaniu pliku (wołane ze smali): tytuł bez ikony,
+ * Okno „Zapisać zmiany?” przy zamykaniu pliku: tytuł bez ikony,
  * nazwa pliku w treści, „Nie zapisuj” (przycisk neutralny, po lewej) w kolorze błędu.
  */
 object CloseFileDialogUi {

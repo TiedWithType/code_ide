@@ -9,8 +9,7 @@ import android.widget.FrameLayout
 import com.code.ide.compat.AppUi
 
 /**
- * Układ edytora (M5v; dawniej adjustOpenedDrawer/adjustClosedDrawer/adjustWrappedTextEditor/adjustMargins/
- * adjustMenus i onConfigurationChanged z $52/$53): szerokość zawijanego pola, marginesy pod prawą szufladą panelu
+ * Układ edytora: szerokość zawijanego pola, marginesy pod prawą szufladą panelu
  * szukania i miejsce paska dodatkowych znaków.
  */
 object EditorLayout {

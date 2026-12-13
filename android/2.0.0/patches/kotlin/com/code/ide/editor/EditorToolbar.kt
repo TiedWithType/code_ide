@@ -129,7 +129,7 @@ object EditorToolbar {
     fun more(a: CodeActivity) = EditorMenu.show(a)
 
     /**
-     * Karty dokumentów jak systemowe karty paska akcji (dawniej updateTabs): gdy się mieszczą – równa szerokość
+     * Karty dokumentów jak systemowe karty paska akcji: gdy się mieszczą – równa szerokość
      * na cały pasek, inaczej przewijane; tekst wyśrodkowany, bieżąca karta podkreślona kolorem akcentu.
      */
     @JvmStatic

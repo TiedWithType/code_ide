@@ -1,4 +1,3 @@
-// Port of com.code.ide.util (M2). Same class names and JVM signatures as the smali callers expect.
 package com.code.ide.util
 
 import android.content.Context
@@ -62,7 +61,7 @@ class Buttonizer : View.OnTouchListener {
     }
 }
 
-/** Editor font names as stored in preferences (historic field names kept for the smali callers). */
+/** Editor font names as stored in preferences. */
 object FontTypes {
     @JvmField val Anonymous = "DM Mono"
     @JvmField val DejaVu = "Space Mono"
@@ -96,39 +95,13 @@ object FontUtils {
 
     const val SIZE_KEY = "fontSize"
     const val SIZE_DEFAULT = "14"
-    private const val SIZE_DECIMAL = "fontSizeDecimal"   // znacznik jednorazowej migracji
     const val SIZE_MIN = 4
     const val SIZE_MAX = 72
 
-    /**
-     * Rozmiar czcionki edytora w sp (dziesiętnie, 4–72). Do 2.0.0 edytor czytał ustawienie w systemie dwunastkowym
-     * (Integer.parseInt(…, 12) po przycięciu do „4”–„60”): przy pierwszym odczycie zapisane ustawienie zamieniane jest
-     * na liczbę dającą ten sam wygląd ([legacyToDecimal]), np. „12” → „14”.
-     */
+    /** Rozmiar czcionki edytora w sp (dziesiętnie, 4–72). */
     @JvmStatic
-    fun textSizeSp(context: Context): Float {
-        val prefs = android.preference.PreferenceManager.getDefaultSharedPreferences(context)
-        migrateSize(prefs)
-        return sizeSp(prefs.getString(SIZE_KEY, SIZE_DEFAULT))
-    }
-
-    @JvmStatic
-    fun migrateSize(prefs: android.content.SharedPreferences) {
-        if (prefs.getBoolean(SIZE_DECIMAL, false)) return
-        val e = prefs.edit().putBoolean(SIZE_DECIMAL, true)
-        if (prefs.contains(SIZE_KEY)) e.putString(SIZE_KEY, legacyToDecimal(prefs.getString(SIZE_KEY, null)))
-        e.apply()
-    }
-
-    /** Wartość dawnego ustawienia → ten sam rozmiar zapisany dziesiętnie (dawny odczyt: przycięcie do 4–60, base 12, błąd = „12”). */
-    @JvmStatic
-    fun legacyToDecimal(raw: String?): String {
-        val s = try {
-            val n = (raw ?: "12").trim().toInt()
-            when { n > 60 -> "60"; n < 4 -> "4"; else -> n.toString() }
-        } catch (e: NumberFormatException) { "12" }
-        return s.toInt(12).toString()
-    }
+    fun textSizeSp(context: Context): Float =
+        sizeSp(android.preference.PreferenceManager.getDefaultSharedPreferences(context).getString(SIZE_KEY, SIZE_DEFAULT))
 
     /** Rozmiar w sp z ustawienia (dziesiętnie, przycięty do [SIZE_MIN]–[SIZE_MAX]; niepoprawny = domyślny). */
     @JvmStatic

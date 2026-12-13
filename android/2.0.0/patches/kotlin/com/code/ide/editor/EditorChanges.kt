@@ -6,7 +6,7 @@ import android.text.Editable
 import android.text.TextWatcher
 import com.code.ide.document.Document
 
-/** M5q: cofnij/ponów i obserwator zmian tekstu edytora (dawniej executeUndo/RedoAction i CodeActivity$7). */
+/** Cofnij/ponów i obserwator zmian tekstu edytora. */
 object EditorChanges {
 
     @JvmStatic fun undo(a: CodeActivity) {

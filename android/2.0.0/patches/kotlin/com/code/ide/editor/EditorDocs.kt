@@ -7,8 +7,7 @@ import com.code.ide.compat.EmmetBridge
 import com.code.ide.ui.Gutter
 
 /**
- * Bieżący dokument i stan zależny od niego (M5aa; dawniej changeDocument, updateLineCount, updateUndoRedoState,
- * updateSaveState). Zmiany stanu przycisków cofnij/ponów/zapisz odświeżają pasek narzędzi tylko przy zmianie wartości.
+ * Bieżący dokument i stan zależny od niego (liczba linii, cofnij/ponów, zapis). Zmiany stanu przycisków cofnij/ponów/zapisz odświeżają pasek narzędzi tylko przy zmianie wartości.
  */
 object EditorDocs {
     /** Przełącza na kartę [index]; [keep]: zapamiętuje zaznaczenie i przewinięcie opuszczanego dokumentu. */

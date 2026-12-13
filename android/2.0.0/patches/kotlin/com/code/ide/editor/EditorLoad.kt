@@ -22,13 +22,13 @@ import com.code.ide.compat.Ui
  * - onStart: od razu (w 1.0.0 dopiero po 500 ms – przy starcie aplikacji pusty edytor przez pół sekundy);
  * - duży tekst (≥ [LARGE] znaków), także przy zmianie karty: najpierw karta „Wczytywanie pliku…” z kółkiem postępu,
  *   tekst po jej narysowaniu, potem karta znika;
- * - pozycja przewinięcia przed pierwszym rysowaniem po ułożeniu tekstu (dawniej po 500 ms – skok widoku).
+ * - pozycja przewinięcia przed pierwszym rysowaniem po ułożeniu tekstu.
  */
 object EditorLoad {
     const val LARGE = 150_000
     private const val TAG = "code.ide.loading"
 
-    /** onStart (smali): zamiast updateEditor(true) po 500 ms. */
+    /** onStart: wczytanie bieżącego dokumentu do pola. */
     @JvmStatic
     fun start(a: CodeActivity) = update(a, true)
 

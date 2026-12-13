@@ -1,5 +1,5 @@
 #!/bin/sh
-# Java serialization compatibility of persisted classes (open tabs, recent files, last folder) between two APKs.
+# Java serialization compatibility of persisted classes (open tabs) between two APKs (skipped for APKs before 2.0.0).
 # Usage: sh tools/serial_compat.sh OLD.apk NEW.apk    Requires: . env.sh (D2J, ANDROID_JAR).
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd); W=$(mktemp -d)

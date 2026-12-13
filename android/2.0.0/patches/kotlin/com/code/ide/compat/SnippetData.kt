@@ -291,13 +291,10 @@ class SnippetData {
             return sb.append('"').toString()
         }
 
-        /** Zapisane dane: format v2/v3 (jeśli poprawny), inaczej stara mapa silnika. */
+        /** Zapisane dane (format v2/v3); brak lub niepoprawne = puste. */
         @JvmStatic
-        fun fromStored(current: String?, legacy: String?): SnippetData {
-            for (s in arrayOf(current, legacy)) {
-                if (s.isNullOrEmpty()) continue
-                try { return parse(s).data } catch (ignored: FormatException) {}
-            }
+        fun fromStored(current: String?): SnippetData {
+            if (!current.isNullOrEmpty()) try { return parse(current).data } catch (ignored: FormatException) {}
             return SnippetData()
         }
 

@@ -1,6 +1,5 @@
-// Port of com.code.ide.fs.implementation (M2). These objects are Java-serialized in tabs.dat (open tabs),
-// in preferences "recent.N" and in "last_folder_*" files: class names, field names/types and serialVersionUID
-// must stay as in 1.0.0 (checked by the host test SerialCompat).
+// These objects are Java-serialized in tabs.dat (open tabs): class names, field names/types and
+// serialVersionUID must stay stable between 2.x releases (tools/serial_compat.sh).
 package com.code.ide.fs.implementation
 
 import android.content.Context
@@ -13,8 +12,6 @@ import com.code.ide.R
 import com.code.ide.compat.B64
 import com.code.ide.storage.FileSystems
 import java.io.File
-import java.io.ObjectInputStream
-import java.io.FileInputStream
 import java.io.Serializable
 import org.json.JSONObject
 import java.security.MessageDigest
@@ -105,24 +102,16 @@ abstract class FileSystem : Serializable {
 
     private fun lastFolderName(): String = "last_folder_" + B64.encodeBytes(getUID().toByteArray()).replace('/', '_')
 
-    /** 2.0.0: "<name>.json" (FsJson); the 1.0.0 serialized file "<name>" is converted on first read. */
+    /** Last folder of this file system: "<name>.json" (FsJson) in the app's files. */
     open fun getLastFolder(context: Context): FSFolder? {
         val app = context.applicationContext
         val json = app.getFileStreamPath(lastFolderName() + ".json")
-        if (json.exists()) return try {
+        if (!json.exists()) return null
+        return try {
             FsJson.decode(JSONObject(json.readText()), FsJson.resolver(app)) as? FSFolder
         } catch (e: Exception) {
             null
         }
-        val legacy = app.getFileStreamPath(lastFolderName())
-        if (!legacy.exists()) return null
-        val folder = try {
-            ObjectInputStream(FileInputStream(legacy)).use { it.readObject() as? FSFolder }
-        } catch (e: Exception) {
-            null
-        }
-        saveLastFolder(app, folder)
-        return folder
     }
 
     fun saveLastFolder(context: Context, folder: FSFolder?) {
