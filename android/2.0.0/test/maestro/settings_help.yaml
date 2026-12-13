@@ -1,0 +1,14 @@
+# DEVICE_TESTS 66: Pomoc w Ustawieniach
+appId: com.code.ide
+---
+- launchApp:
+    clearState: true
+- tapOn: "Settings…"
+- assertVisible: "Help"
+- assertVisible: "Editor, Emmet, snippets, syntax, files"
+- takeScreenshot: settings
+- tapOn: "Help"
+- waitForAnimationToEnd
+- takeScreenshot: help
+- back
+- assertVisible: "Help"
