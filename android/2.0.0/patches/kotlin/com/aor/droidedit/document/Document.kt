@@ -168,6 +168,9 @@ class Document private constructor() : Serializable {
     fun getNumberWords(): String = getNumberWords(0, text.length)
     fun getNumberWords(start: Int, end: Int): String = WordCount.numberWords(text, start, end)
 
+    /** Długość tekstu bez kopiowania (getText() tworzy String). */
+    fun textLength(): Int = text.length
+
     fun getScrollPositionX(): Int = scrollPositionX
     fun getScrollPositionY(): Int = scrollPositionY
     fun setScrollPosition(x: Int, y: Int) { scrollPositionX = x; scrollPositionY = y }

@@ -127,3 +127,5 @@
 2.0.0|x|b|a65dd2cc…9ab5: okno przejdź do wiersza – pole w zaokrąglonej ramce (bez podkreślenia z kropką uchwytu), klawiatura numeryczna wymuszona; check_apk OK
 2.0.0|x|f|M5n: menu ⋮ (PopupMenu z alternative_action_bar) → dolny arkusz „Więcej” (EditorMenu.show, ikona ⋯ ic_more): zapisz jako, udostępnij, 3 przełączniki, wyjdź; bez szukaj/składni (w nagłówku); menu XML, 9 id i zasoby usunięte
 2.0.0|x|b|0b6f7ecd…f181: M5n arkusz „Więcej”; check_apk OK (verify_links 538/0)
+2.0.0|x|p|M5o: przy starcie aplikacji tekst bieżącego dokumentu od razu (1.0.0: updateEditor po 500 ms → pusty edytor); duży tekst (≥150 tys. znaków) z kartą „Wczytywanie pliku…” (też zmiana karty); przewinięcie przed pierwszym rysowaniem zamiast po 500 ms (EditorLoad)
+2.0.0|x|b|8f64029b…2530: M5o; check_apk OK (verify_links 541/0)

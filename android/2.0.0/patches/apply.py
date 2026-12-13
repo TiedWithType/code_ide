@@ -1454,6 +1454,49 @@ def m5n_more_sheet(R):
     print(f'  M5n arkusz „Więcej” zamiast menu ⋮, zasoby −{n}')
 
 
+M5O_STRINGS = {'values': {'loading_file': 'Loading file…'}, 'values-pl': {'loading_file': 'Wczytywanie pliku…'}}
+LOAD = 'Lcom/aor/droidedit/EditorLoad;'
+
+
+def m5o_editor_load(R):
+    """M5o: tekst dokumentu w onStart od razu (było: po 500 ms – pusty edytor przy starcie), duży tekst z kartą
+    „Wczytywanie pliku…” (EditorLoad.update, też przy zmianie karty), przewinięcie przed pierwszym rysowaniem
+    (EditorLoad.restoreScroll zamiast DroidEditActivity$64 po 500 ms)."""
+    d = R/'smali/com/aor/droidedit'
+    f = d/'DroidEditActivity.smali'; t = rd(f)
+    # onStart: wczytanie przed odroczonym adjustMenus ($63)
+    a, b = smali_method(t, 'onStart()V'); m = t[a:b]
+    h = re.search(r'\n    new-instance v1, Landroid/os/Handler;\n(?:.*\n)*?    new-instance v6, Lcom/aor/droidedit/DroidEditActivity\$63;', m)
+    assert h, 'onStart: $63'
+    m = m.replace(h.group(0), f'\n    invoke-static/range {{p0 .. p0}}, {LOAD}->start({DA})V\n' + h.group(0), 1)
+    t = t[:a] + m + t[b:]
+    # changeDocument: duży tekst z kartą wczytywania
+    a, b = smali_method(t, 'changeDocument(IZ)V'); m = t[a:b]
+    m = sub1(m, f'invoke-virtual {{p0, v0}}, {DA}->updateEditor(Z)V', f'invoke-static {{p0, v0}}, {LOAD}->update({DA}Z)V', 'changeDocument')
+    t = t[:a] + m + t[b:]
+    # updateEditor: przewinięcie bez opóźnienia
+    a, b = smali_method(t, 'updateEditor(Z)V'); m = t[a:b]
+    r = re.search(r'    new-instance v4, Lcom/aor/droidedit/DroidEditActivity\$64;\n(?:.*\n)*?\s*invoke-virtual \{v1, v4, v6, v7\}, Landroid/os/Handler;->postDelayed\(Ljava/lang/Runnable;J\)Z\n', m)
+    assert r, 'updateEditor: $64'
+    m = m.replace(r.group(0), f'    invoke-static {{p0, v0}}, {LOAD}->restoreScroll({DA}Lcom/aor/droidedit/document/Document;)V\n', 1)
+    t = t[:a] + m + t[b:]
+    wr(f, t)
+    (d/'DroidEditActivity$64.smali').unlink()
+    # $63: już tylko adjustMenus
+    q = d/'DroidEditActivity$63.smali'; x = rd(q)
+    x = sub1(x, re.search(r'\n    \.line \d+\n    iget-object v0, p0, [^\n]*\n\n    const/4 v1, 0x1\n\n    invoke-virtual \{v0, v1\}, Lcom/aor/droidedit/DroidEditActivity;->updateEditor\(Z\)V\n', x).group(0), '\n', '$63')
+    wr(q, x)
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    assert 'DroidEditActivity$64' not in code, '$64'
+    for dd, items in M5O_STRINGS.items():
+        q = R/'res'/dd/'strings.xml'; x = rd(q)
+        for k, v in items.items():
+            assert f'name="{k}"' not in x, k
+            x = x.replace('</resources>', f'    <string name="{k}">{v}</string>\n</resources>')
+        wr(q, x)
+    print('  M5o wczytanie tekstu w onStart bez 500 ms, karta „Wczytywanie pliku…” dla dużych, przewinięcie przed rysowaniem')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1517,6 +1560,7 @@ def main(root, patch):
     m5l_gutter(R)
     m5m_toolbar_help(R)
     m5n_more_sheet(R)
+    m5o_editor_load(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
