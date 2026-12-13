@@ -125,6 +125,43 @@ object AppUi {
         }
     }
 
+    /**
+     * Pole tekstowe okna w stylu Material 3 „outlined”: zaokrąglona ramka (1 dp, w fokusie 2 dp w kolorze akcentu),
+     * bez podkreślenia (systemowe podkreślenie z kropką uchwytu wyglądało jak suwak), większy tekst.
+     */
+    @JvmStatic
+    fun outlinedField(input: TextView) {
+        val c = input.context
+        val d = c.resources.displayMetrics.density
+        fun box(stroke: Float, color: Int) = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = 12 * d
+            setStroke((stroke * d).toInt(), color)
+        }
+        input.background = android.graphics.drawable.StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_focused), box(2f, c.getColor(color(c, "accent_primary"))))
+            addState(intArrayOf(), box(1f, c.getColor(android.R.color.system_neutral2_400)))
+        }
+        val h = (16 * d).toInt(); val v = (14 * d).toInt()
+        input.setPadding(h, v, h, v)
+        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+        input.setTextColor(c.getColor(color(c, "text_primary")))
+        input.setHintTextColor(c.getColor(android.R.color.system_neutral2_400))
+    }
+
+    /** Klawiatura dla pola w nowo otwartym oknie: fokus i ponowne połączenie z IME po ułożeniu okna
+     *  (inaczej mogła zostać klawiatura edytora z jego typem – tekstowa zamiast numerycznej). */
+    @JvmStatic
+    fun showKeyboard(dialog: AlertDialog, input: View) {
+        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+        input.requestFocus()
+        input.post {
+            val imm = input.context.getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+            input.requestFocus()
+            imm.restartInput(input)
+            imm.showSoftInput(input, 0)
+        }
+    }
+
     private fun color(context: Context, name: String): Int =
         id(context, name, "color").takeIf { it != 0 } ?: android.R.color.white
 

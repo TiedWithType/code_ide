@@ -16,7 +16,6 @@ import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.BaseAdapter
 import android.widget.EditText
@@ -111,23 +110,22 @@ object EditCommands {
         return n
     }
 
-    /** Okno w stylu reszty aplikacji: pole liczbowe z zakresem w podpowiedzi, bieżący wiersz zaznaczony,
-     *  klawiatura od razu, Enter/„Idź” przechodzi; liczba spoza zakresu zostawia okno z błędem przy polu. */
+    /** Okno w stylu reszty aplikacji: puste pole liczbowe w ramce z zakresem w podpowiedzi,
+     *  klawiatura numeryczna od razu, Enter/„Idź” przechodzi; liczba spoza zakresu zostawia okno z błędem przy polu. */
     @JvmStatic
     fun gotoLineDialog(a: DroidEditActivity) {
         val e = editor(a)
         val lines = lineAt(e.text, e.text.length)
         val input = EditText(a).apply {
+            setSingleLine()
             inputType = InputType.TYPE_CLASS_NUMBER
             imeOptions = EditorInfo.IME_ACTION_GO or EditorInfo.IME_FLAG_NO_EXTRACT_UI
             filters = arrayOf(InputFilter.LengthFilter(lines.toString().length))
-            setSingleLine()
             hint = AppUi.text(a, "goto_line_range", lines)
-            setText(lineAt(e.text, e.selectionStart).toString())
-            selectAll()
         }
+        AppUi.outlinedField(input)
         val pad = (24 * a.resources.displayMetrics.density).toInt()
-        val box = FrameLayout(a).apply { setPadding(pad, pad / 3, pad, 0); addView(input) }
+        val box = FrameLayout(a).apply { setPadding(pad, pad / 2, pad, 0); addView(input) }
         val dialog = AppUi.show(AlertDialog.Builder(a)
             .setTitle(AppUi.text(a, "goto_line"))
             .setView(box)
@@ -146,8 +144,7 @@ object EditCommands {
             if (event == null || event.action == KeyEvent.ACTION_UP) go()
             true
         }
-        input.requestFocus()
-        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        AppUi.showKeyboard(dialog, input)
     }
 
     // --- kolor --------------------------------------------------------------------------------------------------
