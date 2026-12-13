@@ -117,16 +117,22 @@ class Document private constructor() : Serializable {
         val head = ByteArray(4)
         val n = FileInputStream(file).use { it.read(head) }
         bom = DocumentIo.detectBom(head, n)
-        val forced = DocumentIo.encodingFor(bom)
-            ?: if (FileInputStream(file).use { DocumentIo.isUtf8(it) }) arrayOf("UTF8", "UTF-8")
-            else DocumentIo.legacyEncoding(java.util.Locale.getDefault().language)
-        encodingJavaName = forced[0]
-        encodingHumanName = forced[1]
         val skip = DocumentIo.bomBytes(bom).size
-        val input = FileInputStream(file)
-        if (skip > 0) input.read(ByteArray(skip))
-        text = PieceTable.of(LargeFileGuard.readSequence(context, input, file.length() - skip,
-            DocumentIo.charsetName(encodingJavaName!!)))
+        fun read(names: Array<String>, strict: Boolean) {
+            val input = FileInputStream(file)
+            if (skip > 0) input.read(ByteArray(skip))
+            text = PieceTable.of(LargeFileGuard.readSequence(context, input, file.length() - skip,
+                DocumentIo.charsetName(names[0]), strict))
+            encodingJavaName = names[0]
+            encodingHumanName = names[1]
+        }
+        val forced = DocumentIo.encodingFor(bom)
+        if (forced != null) read(forced, false)
+        else try {
+            read(arrayOf("UTF8", "UTF-8"), true)   // jedno czytanie: ścisły UTF-8 (CR2)
+        } catch (e: java.nio.charset.CharacterCodingException) {
+            read(DocumentIo.legacyEncoding(java.util.Locale.getDefault().language), false)
+        }
         lineIndex = null
         indexedText = null
         changed = false

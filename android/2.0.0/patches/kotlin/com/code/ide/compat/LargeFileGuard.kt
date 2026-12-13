@@ -17,11 +17,25 @@ object LargeFileGuard {
 
     @JvmStatic
     @Throws(IOException::class)
-    fun readSequence(context: Context, input: InputStream, length: Long, charset: String): ChunkedCharSequence {
+    fun readSequence(context: Context, input: InputStream, length: Long, charset: String): ChunkedCharSequence =
+        readSequence(context, input, length, charset, false)
+
+    /** Reader; [strict] zgłasza błędne bajty (MalformedInputException) zamiast wstawiać U+FFFD. */
+    @JvmStatic
+    fun reader(input: InputStream, charset: String, strict: Boolean): InputStreamReader =
+        if (!strict) InputStreamReader(input, charset)
+        else InputStreamReader(input, java.nio.charset.Charset.forName(charset).newDecoder()
+            .onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
+            .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT))
+
+    /** [strict]: błędna sekwencja bajtów → MalformedInputException (wykrywanie UTF-8 w jednym czytaniu, CR2). */
+    @JvmStatic
+    @Throws(IOException::class)
+    fun readSequence(context: Context?, input: InputStream, length: Long, charset: String, strict: Boolean): ChunkedCharSequence {
         var reader: InputStreamReader? = null
         try {
             check(context, length)
-            reader = InputStreamReader(input, charset)
+            reader = reader(input, charset, strict)
             val out = ChunkedCharSequence.Builder()
             val buf = CharArray(8192)
             var cr = false

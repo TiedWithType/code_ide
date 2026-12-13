@@ -406,6 +406,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
         @JvmStatic
         fun selection(editor: EditText) {
             sessions[editor]?.cursorMoved()
+            (editor.context as? com.aor.droidedit.DroidEditActivity)?.let { com.aor.droidedit.EditorToolbar.selection(it) }
         }
 
         @JvmStatic

@@ -61,3 +61,5 @@
 2.0.0|x|b|09b34464…dd9f: M5f; check_apk OK; punkty 36–40 niesprawdzone
 2.0.0|x|i|code review od 1.0.0: 12 znalezisk → BACKLOG CR1–CR12; CR1 zrobione (martwy DroidGrep: searchFiles, $45, 2 napisy), przełączniki menu zapisują apply()
 2.0.0|x|b|2be6ad63…f75e: CR1; check_apk OK; punkty 36–40 niesprawdzone
+2.0.0|x|p|CR2–CR12: jedno czytanie przy otwieraniu (ścisły UTF-8, fallback legacy), bez ukrytej listy dokumentów (adapter → openDocuments), Zamień z grupami regex i minimalną zmianą (jedno cofnięcie), rząd edycji zna zaznaczenie/schowek, karty po obrocie, apply() w motywach, zapis atomowy zachowuje tryb i dowiązania, Display.getHeight → widok, podgląd importu Emmet po odtworzeniu, self-test drop_dead_blocks w check_apk
+2.0.0|x|b|b8170874…eda8: CR2–CR12; check_apk OK; punkty 36–41 niesprawdzone

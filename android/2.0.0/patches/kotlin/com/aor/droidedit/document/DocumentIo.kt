@@ -4,12 +4,8 @@ import com.aor.droidedit.document.Encoding.BOM
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
-import java.io.InputStream
 import java.io.OutputStream
-import java.nio.ByteBuffer
-import java.nio.CharBuffer
 import java.nio.charset.Charset
-import java.nio.charset.CodingErrorAction
 import java.nio.file.Files
 
 /** Pure parts of Document I/O (host-tested): BOM detection and bytes, charset names, atomic file replace. */
@@ -61,33 +57,6 @@ object DocumentIo {
         "Cp1252" to "windows-1252", "Cp1253" to "windows-1253", "MS874" to "x-IBM874", "ASCII" to "US-ASCII",
     )
 
-    /** True when [input] is valid UTF-8 (strict decoder, streamed in 64 KiB chunks; an empty stream is valid). */
-    @JvmStatic
-    @Throws(IOException::class)
-    fun isUtf8(input: InputStream): Boolean {
-        val dec = Charsets.UTF_8.newDecoder()
-            .onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT)
-        val bytes = ByteBuffer.allocate(65536)
-        val chars = CharBuffer.allocate(65536)
-        while (true) {
-            val n = input.read(bytes.array(), bytes.position(), bytes.remaining())
-            val eof = n < 0
-            if (!eof) bytes.position(bytes.position() + n)
-            bytes.flip()
-            while (true) {
-                val r = dec.decode(bytes, chars, eof)
-                if (r.isError) return false
-                chars.clear()
-                if (r.isUnderflow) break
-            }
-            bytes.compact()
-            if (eof) {
-                while (!dec.flush(chars).isUnderflow) chars.clear()
-                return true
-            }
-        }
-    }
-
     /**
      * 2.0.0 has no encoding choice: files are UTF-8 (UTF-16/32 only with a BOM). A file that is not valid UTF-8 is
      * shown with the Windows code page of the user's language and opened read-only, so saving cannot damage it.
@@ -122,7 +91,8 @@ object DocumentIo {
     @Throws(IOException::class)
     fun writeAtomically(target: File, body: (OutputStream) -> Unit) {
         val temp = File(target.parentFile, target.name + ".codeide-save")
-        val direct = try { Files.isSymbolicLink(target.toPath()) } catch (e: Exception) { true }
+        // dowiązanie symboliczne albo twarde (nlink > 1): zapis w miejscu, inaczej rename zerwałby powiązanie (CR12)
+        val direct = try { Files.isSymbolicLink(target.toPath()) } catch (e: Exception) { true } || hardLinks(target) > 1
         if (!direct) {
             // only a temp file that cannot be created leads to the in-place write; a failing body must not
             // truncate the target, so its exception propagates
@@ -134,6 +104,7 @@ object DocumentIo {
                         it.flush()
                         it.fd.sync()
                     }
+                    if (target.exists()) copyMode(target, temp)   // uprawnienia, np. bit wykonywalności (CR12)
                     if (temp.renameTo(target)) return
                 } finally {
                     if (temp.exists()) temp.delete()
@@ -146,4 +117,18 @@ object DocumentIo {
             try { out.fd.sync() } catch (e: IOException) {}
         }
     }
+
+    private fun copyMode(from: File, to: File) {
+        try {
+            Files.setPosixFilePermissions(to.toPath(), Files.getPosixFilePermissions(from.toPath()))
+        } catch (e: Exception) {
+            if (from.canExecute()) to.setExecutable(true)
+        }
+    }
+
+    /** Liczba dowiązań twardych pliku (1 gdy nieznana, np. poza Androidem). */
+    @JvmStatic
+    fun hardLinks(file: File): Long = try {
+        if (file.exists()) android.system.Os.stat(file.path).st_nlink else 1
+    } catch (t: Throwable) { 1 }
 }

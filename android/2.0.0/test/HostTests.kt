@@ -465,7 +465,9 @@ fun m2Ports() {
 fun documentIo() {
     run {
         val D = com.aor.droidedit.document.DocumentIo
-        fun u(b: ByteArray) = D.isUtf8(java.io.ByteArrayInputStream(b))
+        fun u(b: ByteArray) = try {   // CR2: ścisły UTF-8 w jednym czytaniu
+            com.code.ide.compat.LargeFileGuard.reader(java.io.ByteArrayInputStream(b), "UTF-8", true).readText(); true
+        } catch (e: java.nio.charset.CharacterCodingException) { false }
         check("UTF-8: poprawny", u("zażółć gęślą jaźń 😀".toByteArray()))
         check("UTF-8: pusty", u(ByteArray(0)))
         check("UTF-8: Windows-1250 to nie UTF-8", !u("zażółć".toByteArray(charset("windows-1250"))))
@@ -511,6 +513,9 @@ fun documentIo() {
     com.aor.droidedit.document.DocumentIo.writeAtomically(link) { it.write("przez link".toByteArray()) }
     check("dowiązanie zostaje dowiązaniem", java.nio.file.Files.isSymbolicLink(link.toPath()))
     eq("zapis przez dowiązanie trafia do pliku", f.readText(), "przez link")
+    val sh = java.io.File(dir, "run.sh"); sh.writeText("x"); sh.setExecutable(true)
+    com.aor.droidedit.document.DocumentIo.writeAtomically(sh) { it.write("y".toByteArray()) }
+    check("zapis atomowy zachowuje bit wykonywalności", sh.canExecute() && sh.readText() == "y")
     dir.deleteRecursively()
 }
 
@@ -677,6 +682,11 @@ fun searchReplace() {
     eq("Zamień wszystko: dosłownie", SR.replaceAll("1+1=2", "1+1", "\$2", false, false), "\$2=2")
     eq("Zamień wszystko: regex z grupą", SR.replaceAll("a1 b2", "([a-z])(\\d)", "\$2\$1", false, true), "1a 2b")
     eq("Zamień wszystko: pusty wzorzec", SR.replaceAll("abc", "", "x", false, false), null)
+    eq("Zamień: regex z grupą", SR.replacementFor("ab12", "([a-z]+)(\\d+)", "\$2-\$1", false, true), "12-ab")
+    eq("Zamień: dosłownie", SR.replacementFor("ab", "a.", "\$1", false, false), "\$1")
+    eq("Diff: środek", SR.diffRange("abXcd", "abYYcd").toList(), listOf(2, 3, 4))
+    eq("Diff: powtórzenia", SR.diffRange("aaa", "aaaa").toList(), listOf(3, 3, 4))
+    eq("Diff: usunięcie", SR.diffRange("abc", "ac").toList(), listOf(1, 2, 1))
     check("Zamień: zaznaczenie = trafienie", SR.matches("a.c", "a.c", false, false) && !SR.matches("abc", "a.c", false, false))
 }
 

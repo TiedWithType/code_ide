@@ -33,6 +33,9 @@ mkdir "$W/dex" "$W/d8" && (cd "$W/dex" && unzip -q "$APK" 'classes*.dex') && N=$
   && ok "D8 ($N dex)" || bad "D8"
 grep -rl "$(printf '\342\200\213')" "$W/d/res"/values*/strings.xml >/dev/null 2>&1 && bad "U+200B w napisach" || ok "brak U+200B"
 
+T=$(python3 -I "$REL/patches/apply.py" --self-test 2>&1 | tail -1)   # CR11: łatki smali (drop_dead_blocks)
+case "$T" in *" OK") ok "$T";; *) bad "$T";; esac
+
 # tryby w APK = skompilowane zminifikowane syntax/modes (apply.py --check-modes); regresja jEdit na trybach z APK
 M=$(python3 -I "$REL/patches/apply.py" --check-modes "$W/d/assets/syntax/modes" "$ROOT/syntax/modes" 2>&1 | tail -1)
 case "$M" in *"różnice: 0"*) ok "$M (= syntax/modes)";; *) bad "$M";; esac

@@ -62,6 +62,10 @@ class EmmetSnippetsActivity : Activity() {
         if (view != V_ROOT && !SnippetData.isLanguage(mode)) view = V_ROOT
         buildLayout()
         actionBar?.setDisplayHomeAsUpEnabled(true)
+        live = this
+        if (state == null) { pending = null; importReady = false }   // CR9: podgląd importu przeżywa odtworzenie
+        else { preview = state.getBoolean("preview") && pending != null; mergeHow = state.getInt("mergeHow", mergeHow) }
+        takeImport()
         if (state == null && view == V_ROOT) {
             val auto = intent.getIntExtra("auto", 0)
             intent.removeExtra("auto")
@@ -74,7 +78,21 @@ class EmmetSnippetsActivity : Activity() {
         rebuild()
     }
 
+    override fun onSaveInstanceState(out: Bundle) {
+        super.onSaveInstanceState(out)
+        out.putBoolean("preview", preview)
+        out.putInt("mergeHow", mergeHow)
+    }
+
+    /** Wynik wątku importu trafia do bieżącej instancji (także po obrocie ekranu w trakcie czytania). */
+    private fun takeImport() {
+        if (!importReady) return
+        importReady = false
+        preview = pending != null; mergeHow = SnippetData.MERGE_KEEP; rebuild()
+    }
+
     override fun onDestroy() {
+        if (live === this) live = null
         ui.removeCallbacks(hideUndo)
         super.onDestroy()
     }
@@ -341,11 +359,13 @@ class EmmetSnippetsActivity : Activity() {
     }
 
     private fun readImport(uri: Uri) {
+        val app = applicationContext   // wątek nie trzyma aktywności (CR9)
+        val resolver = app.contentResolver
         Thread({
             var error: String? = null
             var parsed: SnippetData.Parsed? = null
             try {
-                val input = contentResolver.openInputStream(uri) ?: throw IOException()
+                val input = resolver.openInputStream(uri) ?: throw IOException()
                 val bytes = ByteArrayOutputStream()
                 input.use {
                     val buf = ByteArray(8192)
@@ -362,23 +382,25 @@ class EmmetSnippetsActivity : Activity() {
             } catch (t: Throwable) {
                 error = "import_fail_read"
             }
-            ui.post {
-                if (isFinishing) return@post
-                if (error != null) toast(t(error!!))
-                else { pending = parsed; preview = true; mergeHow = SnippetData.MERGE_KEEP; rebuild() }
+            Handler(Looper.getMainLooper()).post {
+                if (error != null) Toast.makeText(app, T.t(app, error!!), Toast.LENGTH_LONG).show()
+                else { pending = parsed; importReady = true; live?.takeImport() }
             }
         }, "SnippetImport").start()
     }
 
     private fun writeExport(uri: Uri, json: String) {
+        val app = applicationContext
         Thread({
             var ok = false
             try {
-                UriBridge.openForWrite(contentResolver, uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)); it.flush() }
+                UriBridge.openForWrite(app.contentResolver, uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)); it.flush() }
                 ok = true
             } catch (ignored: Throwable) {
             }
-            ui.post { toast(t(if (ok) "exported" else "export_fail")) }
+            Handler(Looper.getMainLooper()).post {
+                Toast.makeText(app, T.t(app, if (ok) "exported" else "export_fail"), Toast.LENGTH_LONG).show()
+            }
         }, "SnippetExport").start()
     }
 
@@ -559,5 +581,7 @@ class EmmetSnippetsActivity : Activity() {
         private const val M_DELETE_GROUP = 7
         private const val M_ADD_BLOCK = 8
         private var pending: SnippetData.Parsed? = null
+        private var importReady = false
+        private var live: EmmetSnippetsActivity? = null
     }
 }

@@ -77,6 +77,8 @@ object EditorToolbar {
             addView(LinearLayout(a).apply { tag = "strip"; orientation = LinearLayout.HORIZONTAL })
         }
         head.addView(tabs, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(a, 48)))
+        // obrót / zmiana rozmiaru okna: równe karty liczone od nowa (CR7)
+        tabs.addOnLayoutChangeListener { _, l, _, r, _, ol, _, or_, _ -> if (r - l != or_ - ol) tabs.post { tabs(a) } }
         val column = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
         content.removeView(root)
         column.addView(head, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -111,6 +113,20 @@ object EditorToolbar {
         state(head, "action_save", d.changed())
         state(head, "action_undo", d.canUndo())
         state(head, "action_redo", d.canRedo())
+        selection(a)
+    }
+
+    /** Rząd edycji: wytnij/kopiuj tylko z zaznaczeniem, wklej tylko z tekstem w schowku (CR6; z onSelectionChanged). */
+    @JvmStatic
+    fun selection(a: DroidEditActivity) {
+        val head = header(a) ?: return
+        val e = a.textEditor ?: return
+        val sel = e.selectionStart != e.selectionEnd
+        state(head, "action_cut", sel)
+        state(head, "action_copy", sel)
+        val cm = a.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+        val desc = if (cm?.hasPrimaryClip() == true) cm.primaryClipDescription else null   // bez odczytu treści (brak komunikatu systemu)
+        state(head, "action_paste", desc != null && (desc.hasMimeType("text/*") || desc.hasMimeType("text/html")))
     }
 
     private fun state(head: View, id: String, on: Boolean) {

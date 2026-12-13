@@ -157,7 +157,7 @@ open class ThemePreferences : Activity() {
         val colors = IntArray(ThemeIO.SLOTS) { 0xFFFFFFFF.toInt() }
         colors[7] = 0xFFFF0000.toInt() // INVALID
         ThemeIO.write(e, id, 0xFF000000.toInt(), colors)
-        e.commit()
+        e.apply()
         Theme.reloadCustomThemes()
         openCustom(id)
     }
@@ -220,7 +220,7 @@ open class ThemePreferences : Activity() {
     private fun save(t: Theme, id: String) {
         val e = ThemeIO.prefs(this).edit()
         Theme.saveTo(t, e, id)
-        e.commit()
+        e.apply()
         Theme.reloadCustomThemes()
         showList()
     }

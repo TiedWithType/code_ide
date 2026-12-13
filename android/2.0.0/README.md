@@ -82,6 +82,7 @@ sh tools/size_report.sh OUT.apk BAZA_1.0.0.apk
 - M5e karty jak systemowe: `e2c6c420465687131755077c65a8bc3b835789e4cf38fe18eb1f91fa1be22a05` – check_apk OK; punkty 36–39 niesprawdzone.
 - M5f (szukaj/zamień → SearchReplace): `09b34464658ca498ac0f5348d2a44969bd64d6c41705386c1cc6d4a9ee1edd9f` – check_apk OK; punkty 36–40 niesprawdzone.
 - CR1 (bez martwego DroidGrep): `2be6ad6320cd35cf21402ee76120ef01b574aca2e8fe50744253db76c066f75e` – check_apk OK; punkty 36–40 niesprawdzone.
+- CR2–CR12 (poprawki z przeglądu): `b8170874a329a06b53491289bc1a8d38efc44a95c68938c745dfb81a5dc6eda8` – check_apk OK; punkty 36–41 niesprawdzone.
 - M4d: `f9234bb7d09191eaf81823f5fb0aef2ad0fa876d13d625012b8c0d81e7a99e74` – check_apk OK (verify_links 520/0), APK 1156 KB; punkty 30–31 potwierdzone.
 - Punkty 14–18 potwierdzone (build `ec7aa2ef…29e3`); 19–22 (M2a) potwierdzone (build `46c07109…a20f`);
   23–26 (M2b, M3) potwierdzone (build `cbc1d713…fcc6`); 27–28 (M4a, M4b, Wyślij plik) potwierdzone (build `9be20b2a…a5b1`); 29–31 (M4c, M4d) potwierdzone (build `f9234bb7…9e74`).

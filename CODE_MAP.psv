@@ -88,5 +88,7 @@ fakt:etykiety|baksmali numeruje etykiety od nowa – kotwice regex (:cond_\w+), 
 fakt:skróty|prefs CSV „ctrl,shift,alt,keycode”, keycode -1 = brak; Alt tylko z Ctrl; okno skrótu bez klawiatury fiz. tylko przez ShortcutEditor; zajęte Ctrl: / K U P I; wolne Ctrl: B G H J M T (J→F4, M→F5)
 fakt:dodatkowe klawisze|ScrollKeyboardView (K/compat, podmieniony w editor_view*.xml; przewija translationX, gdy scrollable) z res/xml/keyboard.xml, ustawiany w onCreate; DroidEditActivity$29 = OnKeyboardActionListener (onText – symbole, onKey – wiersz akcji); prefs czytane w onStart
 fakt:ustawienia|Preferences.createPreferenceHierarchy ma 2 gałęzie (SDK<14 CheckBox, nowsze CustomSwitchPreference) – nowe pozycje dodawaj w obu; app_name = „DroidEdit”
+fakt:cr3|apply.py cr3_document_list: bez ListView documentList i $5; ArrayAdapter dokumentów → ArrayList openDocuments (add/size/remove, bez notify); w ViewAnimatorze prawego panelu dziecko 0 = pusty View (stan „szukanie zamknięte”), 1 = find_view
+fakt:cr8|apply.py cr8_display: SyntaxHighLight.doHighlighting – wysokość z textEditor.getRootView() zamiast Display.getHeight
 fakt:menu|menu opcji = alternative_action_bar.xml tylko jako lista pod ⋮ nagłówka (EditorToolbar.more, też klawisz Menu); przyciski plików/historii i edycji w EditorToolbar; akcje wiersza klawiszy (Emmet, komentarz, owiń, przenieś, wielkość liter, sortuj, powtórzone) tylko w ExtraRow i skrótach
 fakt:podpis|cert wydań SHA-256 1cb5322e4d92a990d1a2fa996e68f058da3fd04fc6d526556b1ad10e18fbef57; klucz tylko ścieżką spoza repo

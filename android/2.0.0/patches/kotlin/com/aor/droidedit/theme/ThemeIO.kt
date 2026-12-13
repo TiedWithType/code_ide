@@ -75,7 +75,7 @@ object ThemeIO {
         val e = prefs(context).edit()
         val prefix = "theme.$id."
         for (key in prefs(context).all.keys) if (key.startsWith(prefix)) e.remove(key)
-        e.commit()
+        e.apply()
     }
 
     fun name(context: Context, id: String): String? = prefs(context).getString("theme.$id.name", null)
@@ -90,7 +90,7 @@ object ThemeIO {
         write(e, id, source.getBackground(), colorsOf(source))
         builtinNames(context).getOrNull(index)?.let { e.putString("theme.$id.name", it + suffix) }
         e.putString("theme.$id.base", index.toString())
-        e.commit()
+        e.apply()
         Theme.reloadCustomThemes()
         return id
     }
@@ -124,7 +124,7 @@ object ThemeIO {
         val e = prefs(context).edit()
         write(e, id, background, colors)
         json.optString("name").takeIf { it.isNotBlank() }?.let { e.putString("theme.$id.name", it.take(80)) }
-        e.commit()
+        e.apply()
         Theme.reloadCustomThemes()
         return id
     }

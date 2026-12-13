@@ -82,21 +82,49 @@ object SearchReplace {
     @JvmStatic
     fun findAgain(a: DroidEditActivity): Boolean = findWrap(a, a.toggleWrap?.isChecked == true, true)
 
-    /** Zamienia zaznaczenie tekstem z pola „zamień” (dosłownie, jak w 1.0.0) i szuka dalej. */
+    /** Tekst wstawiany za zaznaczenie: w trybie regex z odwołaniami do grup ($1), inaczej dosłownie. */
+    @JvmStatic
+    fun replacementFor(selected: CharSequence, query: String, replacement: String, ignoreCase: Boolean, regex: Boolean): String {
+        if (!regex) return replacement
+        return try {
+            val m = pattern(query, ignoreCase, true).matcher(selected)
+            if (m.matches()) m.replaceFirst(replacement) else replacement
+        } catch (e: Exception) { replacement }
+    }
+
+    /** Najmniejszy zmieniony fragment: (początek, koniec w starym, koniec w nowym) – jedna mała zmiana do cofnięcia. */
+    @JvmStatic
+    fun diffRange(old: CharSequence, new: CharSequence): IntArray {
+        val max = minOf(old.length, new.length)
+        var p = 0
+        while (p < max && old[p] == new[p]) p++
+        var q = 0
+        while (q < max - p && old[old.length - 1 - q] == new[new.length - 1 - q]) q++
+        return intArrayOf(p, old.length - q, new.length - q)
+    }
+
+    /** Zamienia zaznaczenie (regex: z grupami, inaczej dosłownie) i szuka dalej. */
     @JvmStatic
     fun replace(a: DroidEditActivity) {
         val e = a.textEditor
-        e.editableText.replace(minOf(e.selectionStart, e.selectionEnd), maxOf(e.selectionStart, e.selectionEnd), a.replaceText?.text ?: "")
+        val s = minOf(e.selectionStart, e.selectionEnd); val t = maxOf(e.selectionStart, e.selectionEnd)
+        if (s < 0) return
+        val text = replacementFor(e.text.subSequence(s, t), query(a), a.replaceText?.text?.toString().orEmpty(), ignoreCase(a), regex(a))
+        e.editableText.replace(s, t, text)
+        e.setSelection(s + text.length)
         findAgain(a)
     }
 
+    /** Zamień wszystko jako jedna zmiana tylko zmienionego fragmentu (cofanie jednym krokiem, bez skoku na początek). */
     @JvmStatic
     fun replaceAll(a: DroidEditActivity) {
         val e = a.textEditor
-        val out = replaceAll(e.text, query(a), a.replaceText?.text?.toString().orEmpty(), ignoreCase(a), regex(a)) ?: return
-        if (out == e.text.toString()) return
-        e.setSelection(0)
-        e.setText(out)
+        val old = e.text.toString()
+        val out = replaceAll(old, query(a), a.replaceText?.text?.toString().orEmpty(), ignoreCase(a), regex(a)) ?: return
+        if (out == old) return
+        val d = diffRange(old, out)
+        e.editableText.replace(d[0], d[1], out, d[0], d[2])
+        e.setSelection(minOf(d[0], e.text.length))
     }
 
     /** Przycisk „zamień” aktywny tylko, gdy zaznaczenie jest trafieniem. */

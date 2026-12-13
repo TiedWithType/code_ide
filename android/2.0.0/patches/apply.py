@@ -854,6 +854,63 @@ def cr1_droidgrep(R):
     print(f'  CR1 bez DroidGrep (searchFiles, $45, napisy {n})')
 
 
+def cr3_document_list(R):
+    """CR3: bez ukrytej listy dokumentów w prawym panelu (od M5d panel tylko do szukania). Adapter listy → ArrayList
+    openDocuments; w ViewAnimatorze pusty widok zamiast ListView (dziecko 0 = „szukanie zamknięte”)."""
+    AL = 'Ljava/util/ArrayList;'; AA = 'Landroid/widget/ArrayAdapter;'
+    get = r'(?:iget-object (v\d+), p0, ' + re.escape(DA) + r'->documentList:Landroid/widget/ListView;' \
+          r'|invoke-static \{(v\d+)\}, ' + re.escape(DA) + r'->access\$22\(' + re.escape(DA) + r'\)Landroid/widget/ListView;\n\n?    move-result-object \2)' \
+          r'\n\n?    invoke-virtual \{(?:\1|\2)\}, Landroid/widget/ListView;->getAdapter\(\)Landroid/widget/ListAdapter;' \
+          r'\n\n?    move-result-object (v\d+)\n\n?    check-cast \3, ' + re.escape(AA)
+    def re1(pat, rep, t, flags=0):
+        t2, k = re.subn(pat, rep, t, count=1, flags=flags); assert k == 1, pat[:60]; return t2
+    n = 0
+    for f in [R/'smali/com/aor/droidedit/DroidEditActivity.smali', R/'smali/com/aor/droidedit/DroidEditActivity$GenericOpenAction.smali']:
+        t = rd(f)
+        this = 'p0' if f.stem == 'DroidEditActivity' else None
+        def sub(m):
+            if this: return f'iget-object {m.group(3)}, p0, {DA}->openDocuments:{AL}'
+            return f'invoke-static {{{m.group(2)}}}, {DA}->access$26({DA}){AL}\n\n    move-result-object {m.group(3)}'
+        t, k = re.subn(get, sub, t); n += k
+        t = t.replace(f'{AA}->add(Ljava/lang/Object;)V', f'{AL}->add(Ljava/lang/Object;)Z')
+        t = t.replace(f'{AA}->getCount()I', f'{AL}->size()I')
+        t = t.replace(f'{AA}->remove(Ljava/lang/Object;)V', f'{AL}->remove(Ljava/lang/Object;)Z')
+        t = re.sub(r'\n    invoke-virtual \{v\d+\}, ' + re.escape(AA) + r'->notifyDataSetChanged\(\)V\n', '\n', t)
+        t = re.sub(r'\n    \.(?:end |restart )?local v\d+[^\n]*' + re.escape(AA) + '[^\n]*', '', t)
+        if this:
+            t = re1(r'\n    sget (v\d+), Lcom/aor/droidedit/lib/R\$id;->documentList:I\n.*?iput-object \1, p0, ' + re.escape(DA) + r'->documentList:Landroid/widget/ListView;\n', '\n', t, re.S)
+            t = re1(r'\n    new-instance (v\d+), ' + re.escape(AA) + r'\n.*?' + re.escape(DA[:-1]) + r'\$5;-><init>.*?->setOnItemClickListener\(Landroid/widget/AdapterView\$OnItemClickListener;\)V\n', '\n', t, re.S)
+            t = re1(r'\n    iget-object (v\d+), p0, ' + re.escape(DA) + r'->documentList:Landroid/widget/ListView;\n\n?(?:    \.line \d+\n)?    iget (v\d+), p0, ' + re.escape(DA) + r'->currentDocument:I\n\n?    invoke-virtual \{\1, \2, v\d+\}, Landroid/widget/ListView;->setItemChecked\(IZ\)V\n', '\n', t)
+            a, b = smali_method(t, 'access$22(' + DA + ')Landroid/widget/ListView;'); t = t[:a] + t[b:]
+            t = re1(r'\.field private documentList:Landroid/widget/ListView;\n\n?', '', t)
+        wr(f, t)
+    (R/'smali/com/aor/droidedit/DroidEditActivity$5.smali').unlink()
+    lay = R/'res/layout/right_panel_view.xml'
+    wr(lay, re1(r'<ListView [^>]*android:id="@id/documentList"[^>]*/>', '<View android:layout_width="fill_parent" android:layout_height="fill_parent" />', rd(lay)))
+    k = drop_resources(R, [('id', 'documentList'), ('layout', 'document_row')], ['layout/document_row.xml'])
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    assert n == 5 and 'ArrayAdapter' not in rd(R/'smali/com/aor/droidedit/DroidEditActivity.smali'), n
+    assert '->documentList:' not in code and 'access$22' not in code and 'DroidEditActivity$5;' not in code
+    print(f'  CR3 bez listy dokumentów ({n} adapterów → openDocuments, zasoby {k})')
+
+
+def cr8_display(R):
+    """CR8: wysokość okna z widoku (getRootView) zamiast przestarzałego Display.getHeight (podzielony ekran)."""
+    f = R/'smali/com/aor/droidedit/DroidEditActivity$SyntaxHighLight.smali'; t = rd(f)
+    old = ('invoke-virtual {v1}, Lcom/aor/droidedit/DroidEditActivity;->getWindowManager()Landroid/view/WindowManager;\n\n'
+           '    move-result-object v1\n\n'
+           '    invoke-interface {v1}, Landroid/view/WindowManager;->getDefaultDisplay()Landroid/view/Display;\n')
+    new = ('iget-object v1, v1, Lcom/aor/droidedit/DroidEditActivity;->textEditor:Lcom/aor/droidedit/custom/ObservableEditText;\n\n'
+           '    invoke-virtual {v1}, Lcom/aor/droidedit/custom/ObservableEditText;->getRootView()Landroid/view/View;\n')
+    t = sub1(t, old, new, 'CR8 getDefaultDisplay')
+    t = sub1(t, 'invoke-virtual {v10}, Landroid/view/Display;->getHeight()I', 'invoke-virtual {v10}, Landroid/view/View;->getHeight()I', 'CR8 getHeight')
+    t = t.replace('"display":Landroid/view/Display;', '"window":Landroid/view/View;')
+    wr(f, t)
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    assert not re.search(r'Landroid/view/Display;->get(Width|Height)\(', code)
+    print('  CR8 bez Display.getHeight (wysokość okna z widoku)')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -893,12 +950,33 @@ def main(root, patch):
     m5e_toolbar(R)
     m5f_search(R)
     cr1_droidgrep(R)
+    cr3_document_list(R)
+    cr8_display(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     print('zastosowano')
 
 
+def self_test():
+    """CR11: drop_dead_blocks na wzorcowym smali (check_apk.sh)."""
+    m = lambda body: '.method private f()Ljava/lang/Object;\n    .locals 1\n' + body + '.end method\n'
+    dead = '\n    :cond_9\n    const/4 v0, 0x0\n    return-object v0\n'
+    cases = [
+        ('martwy blok po goto', m('    goto :goto_0\n' + dead + '\n    :goto_0\n    return-object p0\n'), False),
+        ('martwy blok po return-object', m('    return-object p0\n' + dead), False),
+        ('etykieta z odwołaniem', m('    if-eqz p0, :cond_9\n    return-object p0\n' + dead), True),
+        ('wejście bez skoku (fall-through)', m('    const/4 v0, 0x1\n' + dead), True),
+        ('blok z try', m('    return-object p0\n\n    :cond_9\n    :try_start_0\n    const/4 v0, 0x0\n'
+                         '    :try_end_0\n    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0\n'
+                         '    return-object v0\n'), True),
+    ]
+    bad = [n for n, t, keep in cases if (':cond_9' in drop_dead_blocks(t)) != keep]
+    print(f'self-test drop_dead_blocks: {len(cases) - len(bad)}/{len(cases)} OK' + (f', błędy: {bad}' if bad else ''))
+    return not bad
+
+
 if __name__ == '__main__':
+    if sys.argv[1:] == ['--self-test']: sys.exit(0 if self_test() else 1)
     if sys.argv[1:] == ['--version-code']: print(version_code(VERSION)); sys.exit()
     if sys.argv[1:2] == ['--compile-modes']:   # syntax/modes → katalog (testy hosta)
         out = pathlib.Path(sys.argv[3]); out.mkdir(parents=True, exist_ok=True)
