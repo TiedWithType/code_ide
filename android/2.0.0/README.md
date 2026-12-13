@@ -95,6 +95,7 @@ sh tools/size_report.sh OUT.apk BAZA_1.0.0.apk
 - M6 zamknięte, M5t3 (motywy JSON), pasek edycji bez wcięć: `301a2db7bacc6efdb75d717c94508506ca4bafcb31cb0691c4a6db19d5ae4eb1` – check_apk OK.
 - M5t1/M5t2 (podgląd motywu silnikiem, karuzela), motywy JSON zminifikowane + config.json, Pomoc: Gitling, Google Sans i Material Symbols z Google Fonts (−92 KiB): `0d808669e1ac0bf7f093365dbec795a5c5dd61d3879ac82953f565e72f32bf7c` – check_apk OK.
 - Wspólna karta motywu (nazwy, czcionka edytora): `07d28095bf55df6e210c817c1a5f335c07d992610286334ef929e45f70c88b5b` – check_apk OK.
+- Rozmiar czcionki dziesiętnie (CR14), wybór motywu z nazwą: `c8430b3f0daf8c98cf8127b7327bbc62f94ff89f0cce0128809e97d819adaacf` – check_apk OK.
 - M4d: `f9234bb7d09191eaf81823f5fb0aef2ad0fa876d13d625012b8c0d81e7a99e74` – check_apk OK (verify_links 520/0), APK 1156 KB; punkty 30–31 potwierdzone.
 - Punkty 14–18 potwierdzone (build `ec7aa2ef…29e3`); 19–22 (M2a) potwierdzone (build `46c07109…a20f`);
   23–26 (M2b, M3) potwierdzone (build `cbc1d713…fcc6`); 27–28 (M4a, M4b, Wyślij plik) potwierdzone (build `9be20b2a…a5b1`); 29–31 (M4c, M4d) potwierdzone (build `f9234bb7…9e74`).
