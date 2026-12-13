@@ -381,6 +381,9 @@ def drop_resources(R, items, files=()):
             elif t in ('string', 'dimen', 'color', 'integer', 'bool'):
                 x2 = re.sub(rf'\s*<{t} name="{re.escape(n)}"[^>]*>[^<]*</{t}>', '', x2)
             x2 = re.sub(rf'\s*<item type="{t}" name="{re.escape(n)}"[^>]*>[^<]*</item>', '', x2)   # np. font, dimen jako item
+            if t == 'style':
+                x2, k = re.subn(rf'\s*<style name="{re.escape(n)}"[^>]*/>', '', x2)   # samozamykający się
+                if not k: x2 = re.sub(rf'\s*<style name="{re.escape(n)}"[^>]*(?<!/)>.*?</style>', '', x2, flags=re.S)
         if x2 != x: wr(f, x2)
     for f in R.glob('smali*/**/R$*.smali'):
         x = rd(f); x2 = x; t = f.stem.split('$')[1]
@@ -1045,6 +1048,26 @@ def m6a_unused(R):
     print(f'  M6a zasoby bez odwołań: {k} ({len(files)} plików)')
 
 
+M6B_IDS = ('browser_list picker saturation_bar value_bar hexcolor scrollView1 linearLayout style_list theme_color_background '
+           'button_ok button_delete button_cancel external_save external_cancel external_delete LinearLayout selected list '
+           'git_info git_save git_clone git_delete action_git_actions action_text_actions action_ask_encoding action_file '
+           'action_commit action_push action_pull iconTextView keyboardView closeButton button_layout ScrollView01 '
+           'ScrollView02').split()
+M6B_STYLES = ('FileDialog custom_actionbar_tab_text_style MyCustomButton Swatch AppTextAppearanceDropDownItem '
+              'AppTextAppearanceSpinnerItem AppTextAppearanceEditText AppTextAppearanceSwitch AppTextAppearanceTab').split()
+
+
+def m6b_ids_styles(R):
+    """M6b: identyfikatory i style bez odwołań (smali: pola R i stałe, XML: @id/@style/parent, Kotlin: nazwy)."""
+    xml = ''.join(rd(f) for f in R.glob('res/values*/styles.xml'))
+    for n in M6B_STYLES:   # styl bazowy dla innych (parent= albo nazwa z kropką) zostaje
+        assert not re.search(rf'parent="(?:@style/)?{n}"|name="{n}\.', xml), n
+    k = drop_resources(R, [('id', n) for n in M6B_IDS] + [('style', n) for n in M6B_STYLES])
+    left = [n for n in M6B_STYLES if re.search(rf'<style name="{n}"', ''.join(rd(f) for f in R.glob('res/values*/*.xml')))]
+    assert not left, left
+    print(f'  M6b identyfikatory i style bez odwołań: {k}')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1090,6 +1113,7 @@ def main(root, patch):
     m5h_open_save(R)
     m5i_fs_chooser(R)
     m6a_unused(R)
+    m6b_ids_styles(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())

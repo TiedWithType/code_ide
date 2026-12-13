@@ -74,3 +74,5 @@
 2.0.0|x|b|f49dd432…2019: lista plików + wybór systemu plików; check_apk OK; punkty 36–41, 43–45 niesprawdzone
 2.0.0|x|i|M6a: zasoby bez odwołań (smali: pola R i stałe 0x7f…, XML, nazwy w Kotlinie) – 4 układy, 5 grafik, dimen textSize, 2 aliasy czcionki carlos_ae_* (−4,7 KiB); drop_resources usuwa też <item type=…>
 2.0.0|x|b|7eadafdf…453a: M6a; check_apk OK; bez zmian widocznych dla użytkownika
+2.0.0|x|i|M6b: 35 identyfikatorów i 9 stylów bez odwołań (m.in. 5 AppTextAppearance*, FileDialog, Swatch); drop_resources usuwa też style (samozamykające i z elementami)
+2.0.0|x|b|f76e46d3…d214: M6b; check_apk OK; bez zmian widocznych dla użytkownika
