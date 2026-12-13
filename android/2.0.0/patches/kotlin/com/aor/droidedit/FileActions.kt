@@ -7,7 +7,6 @@ import com.aor.droidedit.document.Document
 import com.aor.droidedit.document.Encoding
 import com.aor.droidedit.filedialog.DroidEditFileDialog
 import com.aor.droidedit.lib.R
-import com.aor.droidedit.fs.adapter.FileSystemAdapter
 import com.aor.droidedit.fs.exception.FSException
 import com.aor.droidedit.fs.implementation.FSFile
 import com.aor.droidedit.fs.implementation.FileSystem
@@ -25,8 +24,8 @@ import com.aor.droidedit.fs.tasks.listeners.UploadListener
 import com.aor.droidedit.util.Alert
 import com.code.ide.compat.AppUi
 import com.code.ide.compat.CloseFileDialogUi
-import com.code.ide.compat.FileSystemDialogUi
 import com.code.ide.compat.LargeFileGuard
+import com.code.ide.storage.FileSystemChooser
 import com.code.ide.storage.SafFileSystem
 import java.io.File
 
@@ -174,10 +173,7 @@ object FileActions {
     private fun chooseFileSystem(a: DroidEditActivity, then: (FileSystem) -> Unit) {
         val list = FileSystem.getFileSystems(a)
         if (list.size == 1) return then(list[0])
-        AppUi.show(FileSystemDialogUi.setTitle(AlertDialog.Builder(a))
-            .setAdapter(FileSystemAdapter(a, R.layout.item_row, R.id.text1, list.toTypedArray())) { _, which ->
-                remember(a, list[which]); then(list[which])
-            })
+        FileSystemChooser.show(a) { fs -> remember(a, fs); then(fs) }
     }
 
     private fun initialize(a: DroidEditActivity, fs: FileSystem, action: DroidEditActivity.Action) {

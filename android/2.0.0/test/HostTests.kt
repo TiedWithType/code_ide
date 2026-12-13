@@ -692,9 +692,31 @@ fun searchReplace() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "FileKinds" to ::fileKinds)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
     if (failures != 0) kotlin.system.exitProcess(1)
+}
+
+fun fileKinds() {
+    val K = com.code.ide.files.FileKinds
+    val T = com.code.ide.files.FileKinds.Kind.TEXT
+    val B = com.code.ide.files.FileKinds.Kind.BINARY
+    val U = com.code.ide.files.FileKinds.Kind.UNKNOWN
+    eq("obraz", K.byName("Zdjęcie.JPG"), B)
+    eq("apk", K.byName("app.apk"), B)
+    eq("kod", K.byName("Main.kt"), T)
+    eq("Makefile bez kropki", K.byName("Makefile"), T)
+    eq("nieznane rozszerzenie", K.byName("notes.weird"), U)
+    eq("plik ukryty bez rozszerzenia", K.byName(".bashrc"), U)
+    eq("sniff: UTF-8 z polskimi", K.sniff("zażółć gęślą jaźń\n\tx".toByteArray()), T)
+    eq("sniff: pusty", K.sniff(ByteArray(0)), T)
+    eq("sniff: NUL", K.sniff(byteArrayOf(0x7f, 0x45, 0x4c, 0x46, 0, 1)), B)
+    eq("sniff: Windows-1250 (błędny UTF-8)", K.sniff("zażółć".toByteArray(charset("windows-1250"))), B)
+    eq("sniff: znak ucięty na końcu próbki", K.sniff(byteArrayOf(0x61, 0xC5.toByte())), T)
+    eq("sniff: dużo sterujących", K.sniff(ByteArray(40) { if (it % 3 == 0) 1 else 0x41 }), B)
+    eq("sniff: ESC (kolory w logu)", K.sniff("\u001b[31mred\u001b[0m\n".toByteArray()), T)
+    check("lokalny nieznany bez ścieżki = nie wyszarzony", !K.isBinary("x.weird", null, 0, null))
+    check("obraz bez ścieżki = wyszarzony", K.isBinary("a.png", null, 0, null))
 }

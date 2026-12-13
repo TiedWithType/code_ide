@@ -16,6 +16,7 @@ import com.aor.droidedit.fs.implementation.FileSystem
 import com.aor.droidedit.util.StringFormatter
 import com.code.ide.compat.AppUi
 import com.code.ide.files.FileActivity
+import com.code.ide.files.FileKinds
 
 fun interface FileSelectedListener {
     fun fileSelected(file: FSFile)
@@ -50,6 +51,13 @@ class DroidEditFileDialog(
 /** Wiersz listy plików (okno plików i szuflada). */
 class FileAdapter(private val mContext: Context, private val mFiles: List<FSElement>) : BaseAdapter() {
     private val inflater = LayoutInflater.from(mContext)
+    private val ui = android.os.Handler(android.os.Looper.getMainLooper())
+    private val refresh = Runnable { ui.post { notifyDataSetChanged() } }
+
+    private fun color(name: String): Int {
+        val id = AppUi.id(mContext, name, "color")
+        return if (id != 0) mContext.getColor(id) else android.graphics.Color.GRAY
+    }
 
     override fun getCount(): Int = mFiles.size
     override fun getItem(position: Int): Any = mFiles[position]
@@ -60,8 +68,14 @@ class FileAdapter(private val mContext: Context, private val mFiles: List<FSElem
         val view = convertView ?: inflater.inflate(AppUi.id(mContext, "file_row", "layout"), parent, false)
         val item = mFiles[position]
         fun <T : View> v(name: String): T = view.findViewById(AppUi.id(mContext, name, "id"))
-        v<TextView>("file_name").text = getItemName(position)
-        v<ImageView>("file_image").setImageResource(item.getIcon())
+        // nazwa w kolorze tekstu; wyszarzone tylko pliki, które nie są tekstem (FileKinds)
+        val dim = item is FSFile && FileKinds.isBinary(item.getName(),
+            item.localPath ?: item.getPath().takeIf { it.startsWith("/") }, item.lastModified, refresh)
+        v<TextView>("file_name").apply {
+            text = getItemName(position)
+            setTextColor(color(if (dim) "text_secondary" else "text_primary"))
+        }
+        v<ImageView>("file_image").apply { setImageResource(item.getIcon()); imageAlpha = if (dim) 110 else 255 }
         val data = v<View>("file_data")
         val size = item.getSize()
         if (size.isEmpty() && item.getLastModified(DateFormat.getDateFormat(mContext)).isEmpty()) {

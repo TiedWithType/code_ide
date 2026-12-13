@@ -69,3 +69,6 @@
 2.0.0|x|b|fe63d08b…1b5b: M5 otwieranie/zapis; check_apk OK; punkty 36–43 niesprawdzone
 2.0.0|x|p|z testu na telefonie: zamknięcie niezapisanej karty → awaria (brak pól R$string dla Kotlina; apply.py r_fields dopisuje je z public.xml; verify_links nie wykrywał brakujących pól w klasach dziedziczących po Object – poprawione); Zapisz pytał ponownie o miejsce (plik otwarty po wyborze systemu plików nie pamiętał systemu) – plik zapamiętuje system, nowy dokument używa ostatnio wybranego, Zapisz jako zawsze pyta
 2.0.0|x|b|2e1f6029…ed1b: poprawki zamknięcia i zapisu; check_apk OK; punkty 36–41, 43, 44 niesprawdzone, 42 błąd (poprawiony)
+2.0.0|x|t|zapis (2e1f6029): potwierdzony na telefonie przez użytkownika
+2.0.0|x|f|lista plików: kolor tekstu dla nazw, wyszarzone tylko pliki nietekstowe (FileKinds.kt: rozszerzenie + próbka 4 KiB w tle, testy hosta +15); wybór systemu plików → FileSystemChooser.kt (sekcje jak „Pamięć i foldery”, foldery SAF zwijane od 2, tytuł bez ikony), bez układu file_system_dialog_title
+2.0.0|x|b|f49dd432…2019: lista plików + wybór systemu plików; check_apk OK; punkty 36–41, 43–45 niesprawdzone

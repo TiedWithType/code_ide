@@ -1009,6 +1009,25 @@ def r_fields(R):
     print(f'  pola R dla Kotlina: dopisane {n}')
 
 
+ICON_EXPAND = ICON_MORE.replace(ICON_MORE[ICON_MORE.index('android:pathData="') + 18:ICON_MORE.index('"', ICON_MORE.index('android:pathData="') + 18)],
+                               'M16.59,8.59L12,13.17 7.41,8.59 6,10l6,6 6,-6z')   # Material Icons „expand_more”
+M5I_STRINGS = {'values': {'fs_chooser_folders': 'Folders (%1$d)'}, 'values-pl': {'fs_chooser_folders': 'Foldery (%1$d)'}}
+
+
+def m5i_fs_chooser(R):
+    """Wybór systemu plików → FileSystemChooser.kt (sekcje jak „Pamięć i foldery”, foldery SAF zwijane, bez ikony
+    w tytule); bez układu file_system_dialog_title. Lista plików: kolory w FileAdapter + FileKinds (Kotlin)."""
+    n = drop_resources(R, [('layout', 'file_system_dialog_title')], ['layout/file_system_dialog_title.xml'])
+    wr(R/'res/drawable/ic_fs_expand.xml', ICON_EXPAND)
+    for d, items in M5I_STRINGS.items():
+        p = R/'res'/d/'strings.xml'; s = rd(p)
+        for k_, v in items.items():
+            assert f'name="{k_}"' not in s, k_
+            s = s.replace('</resources>', f'    <string name="{k_}" formatted="false">{v}</string>\n</resources>')
+        wr(p, s)
+    print(f'  M5 wybór systemu plików (sekcje, zwijane foldery), zasoby usunięte {n}')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1052,6 +1071,7 @@ def main(root, patch):
     cr8_display(R)
     m5g_file_actions(R)
     m5h_open_save(R)
+    m5i_fs_chooser(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
