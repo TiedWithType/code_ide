@@ -692,7 +692,7 @@ fun searchReplace() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "SyntaxPreview" to ::syntaxPreview)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "SyntaxPreview" to ::syntaxPreview)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
@@ -737,6 +737,17 @@ fun editCommands() {
     eq("kolor jako tekst", E.colorText(0xff12abef.toInt()), "#12ABEF")
     eq("kolor przezroczysty (dawniej ucięty)", E.colorText(0x0012abef), "#12ABEF")
     eq("odwrotny kolor z alfą 0x80", E.inverseColor(0xff102030.toInt()), 0x80efdfcf.toInt())
+}
+
+fun gutter() {
+    val G = com.code.ide.ui.Gutter
+    eq("cyfry: min 2", G.digitsOf(1), 2)
+    eq("cyfry: 99", G.digitsOf(99), 2)
+    eq("cyfry: 100", G.digitsOf(100), 3)
+    eq("cyfry: 12345", G.digitsOf(12345), 5)
+    eq("'\\n' w zakresie", G.count("a\nb\n\nc", 0, 6), 3)
+    eq("'\\n' w części", G.count("a\nb\n\nc", 2, 4), 1)
+    eq("'\\n' zakres poza tekstem", G.count("a\n", -3, 99), 1)
 }
 
 fun fontSize() {

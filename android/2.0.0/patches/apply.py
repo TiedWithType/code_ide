@@ -1368,6 +1368,47 @@ def m5k_find_panel(R):
     print(f'  M5 FindPanel: panel szukania → Kotlin, {len(M5K_CLASSES)} klas, {acc} access$')
 
 
+def m5l_gutter(R):
+    """M5: numery linii jako widok Gutter (rysowane w onDraw z układu edytora) zamiast EditText z tekstem „1\\n2…”
+    odświeżanym zadaniem UpdateLineCount; changeLineNumbers → Gutter.apply, odświeżanie → Gutter.refresh."""
+    G = 'Lcom/code/ide/ui/Gutter;'; ET = 'Landroid/widget/EditText;'; TV = 'Landroid/widget/TextView;'
+    for name in ('editor_view', 'editor_view_wrapped'):
+        f = R/f'res/layout/{name}.xml'; x = rd(f)
+        x, n = re.subn(r'<EditText [^>]*android:id="@id/lineNumbers"[^>]*/>',
+                       '<com.code.ide.ui.Gutter android:textSize="@dimen/text" android:typeface="monospace" android:id="@id/lineNumbers" '
+                       'android:padding="2.0dip" android:focusable="false" android:layout_width="wrap_content" '
+                       'android:layout_height="fill_parent" android:includeFontPadding="false" />', x)
+        assert n == 1, name
+        wr(f, x)
+    f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
+    t = make_public(t, (), ('updateLineCount',))
+    t = replace_method(t, 'changeLineNumbers(ZI)V', f'    .locals 0\n\n    invoke-static {{p0, p1}}, {G}->apply({DA}Z)V\n\n    return-void\n')
+    a, b = smali_method(t, 'updateLineCount(Z)V')
+    m, n = t[a:b], 0
+    m, n = re.subn(r'\n    :cond_1\n.*?(?=\.end method)', f'\n    :cond_1\n    invoke-static {{p0}}, {G}->refresh({DA})V\n\n    goto :goto_0\n', m, flags=re.S)
+    assert n == 1 and 'ulcTask' not in m
+    t = t[:a] + m + t[b:]
+    t, n = re.subn(r'\n    new-instance (v\d+), ' + re.escape(DA[:-1]) + r'\$UpdateLineCount;\n.*?iput-object \1, p0, ' + re.escape(DA)
+                   + r'->ulcTask:' + re.escape(DA[:-1]) + r'\$UpdateLineCount;\n', '\n', t, flags=re.S)
+    assert n == 1
+    t, n = re.subn(r'\.field (?:private )?ulcTask:[^\n]*\n', '', t); assert n == 1
+    t, n = re.subn(r',\n        ' + re.escape(DA[:-1]) + r'\$UpdateLineCount;', '', t); assert n == 1
+    t = t.replace(f'->lineNumbers:{ET}', f'->lineNumbers:{TV}').replace(f'.field private lineNumbers:{ET}', f'.field private lineNumbers:{TV}')
+    t, n = re.subn(r'(check-cast (v\d+), )' + re.escape(ET) + r'(\n\n?(?:    \.line \d+\n)?    iput-object \2, p0, ' + re.escape(DA) + '->lineNumbers:)',
+                   r'\1' + TV + r'\3', t); assert n == 1
+    t, n = re.subn(r'(iget-object (v\d+), p0, ' + re.escape(DA) + '->lineNumbers:' + re.escape(TV) + r'\n(?:(?!\.end method)[^\n]*\n){0,12}?'
+                   r'    invoke-virtual \{\2(?:, [^}]*)?\}, )' + re.escape(ET) + '->', r'\1' + TV + '->', t)
+    wr(f, t)
+    (R/'smali/com/aor/droidedit/DroidEditActivity$UpdateLineCount.smali').unlink()
+    acc = drop_unused_accessors(R, f)
+    t = rd(f)
+    rest = re.findall(r'iget-object (v\d+), p0, ' + re.escape(DA) + r'->lineNumbers:[^\n]*\n(?:(?!\.end method)[^\n]*\n){0,12}?    invoke-virtual \{\1[,}][^\n]*' + re.escape(ET), t)
+    assert not rest, rest
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    assert 'UpdateLineCount;' not in code and 'ulcTask' not in code
+    print(f'  M5 Gutter: numery linii w onDraw (bez UpdateLineCount), wywołania na widoku → TextView: {n}, access$ {acc}')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1428,6 +1469,7 @@ def main(root, patch):
     m7_back(R)
     m5j_edit_commands(R)
     m5k_find_panel(R)
+    m5l_gutter(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())

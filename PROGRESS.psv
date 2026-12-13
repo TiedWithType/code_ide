@@ -121,3 +121,4 @@
 2.0.0|x|p|skrót do pliku przez ShortcutManager (INSTALL_SHORTCUT nie działał od Androida 8); wklejanie przez ClipData
 2.0.0|x|f|M5k: panel szukania w Kotlinie (FindPanel; −9 klas smali)
 2.0.0|x|p|wstecz przy otwartym panelu szukania zamyka panel (od M7 klawisz Wstecz nie docierał do pola szukania, Android 13+)
+2.0.0|x|f|M5l: Gutter – numery linii rysowane w onDraw (bez drugiego EditText z tekstem numerów i zadania UpdateLineCount); testy hosta 439

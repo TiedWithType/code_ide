@@ -43,6 +43,8 @@ public class DroidEditActivity extends android.app.Activity {
     public android.widget.SlidingDrawer documentListDrawer;
     public android.widget.ViewAnimator docFindAnim;
     public boolean wasOpenedDrawer;
+    // M5l Gutter
+    public boolean updateLineCount;
     public void adjustOpenedDrawer() {}
     public void adjustClosedDrawer() {}
     public android.widget.ToggleButton toggleIgnoreCase, toggleRegularExpression, toggleWrap;
