@@ -993,6 +993,22 @@ def m5h_open_save(R):
     print(f'  M5 otwieranie/zapis → FileActions: {len(gone)} klas usuniętych, {n} wywołań open, access$ {acc}')
 
 
+def r_fields(R):
+    """Pola klas lib/R$… dla nazw z stubs/…/lib/R.java (Kotlin czyta je w czasie działania): brakujące pole
+    (zasób był wołany w smali stałą 0x7f…) dopisane z public.xml – inaczej NoSuchFieldError (zamknięcie karty, 1.0 M5)."""
+    stub = rd(pathlib.Path(__file__).parent/'stubs/com/aor/droidedit/lib/R.java')
+    pub = rd(R/'res/values/public.xml'); n = 0
+    for typ, body in re.findall(r'class (\w+) \{\s*public static int ([^;]*);', stub):
+        f = R/f'smali/com/aor/droidedit/lib/R${typ}.smali'; t = rd(f)
+        for name in re.split(r'[\s,]+', body.strip()):
+            if re.search(rf'^\.field public static final {name}:I', t, re.M): continue
+            m = re.search(rf'<public type="{typ}" name="{name}" id="(0x[0-9a-f]+)" />', pub)
+            assert m, f'R.{typ}.{name}: brak w public.xml'
+            t = t.rstrip('\n') + f'\n\n.field public static final {name}:I = {m.group(1)}\n'; n += 1
+        wr(f, t)
+    print(f'  pola R dla Kotlina: dopisane {n}')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1036,6 +1052,7 @@ def main(root, patch):
     cr8_display(R)
     m5g_file_actions(R)
     m5h_open_save(R)
+    r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     print('zastosowano')

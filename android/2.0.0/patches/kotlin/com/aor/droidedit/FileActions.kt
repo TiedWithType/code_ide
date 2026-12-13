@@ -27,6 +27,7 @@ import com.code.ide.compat.AppUi
 import com.code.ide.compat.CloseFileDialogUi
 import com.code.ide.compat.FileSystemDialogUi
 import com.code.ide.compat.LargeFileGuard
+import com.code.ide.storage.SafFileSystem
 import java.io.File
 
 /**
@@ -125,20 +126,23 @@ object FileActions {
     @JvmStatic
     fun open(a: DroidEditActivity, file: FSFile?) = Open(a, file?.fileSystem, file).execute()
 
-    /** Zapisz ([saveAs] = zawsze pytaj o plik; bez [saveAs] tylko gdy są zmiany). */
+    /**
+     * Zapisz: plik dokumentu bez pytań; nowy dokument – okno pliku w zapamiętanym systemie plików (wybór tylko
+     * za pierwszym razem). Zapisz jako ([saveAs]): zawsze wybór systemu plików i pliku.
+     */
     @JvmStatic
     fun save(a: DroidEditActivity, saveAs: Boolean) {
         val d = current(a) ?: return
         if (saveAs) return Save(a, d, null, null, false).execute()
         if (!d.changed()) return
-        Save(a, d, d.getFile()?.fileSystem, d.getFile(), false).execute()
+        Save(a, d, d.getFile()?.fileSystem ?: lastFileSystem(a), d.getFile(), false).execute()
     }
 
     /** „Zapisz i zamknij” z okna zamknięcia karty [i]. */
     @JvmStatic
     fun saveAndClose(a: DroidEditActivity, i: Int) {
         val d = docs(a).getOrNull(i) ?: return
-        Save(a, d, d.getFile()?.fileSystem, d.getFile(), true).execute()
+        Save(a, d, d.getFile()?.fileSystem ?: lastFileSystem(a), d.getFile(), true).execute()
     }
 
     private fun current(a: DroidEditActivity): Document? {
@@ -153,11 +157,27 @@ object FileActions {
     fun indexOfFile(a: DroidEditActivity, file: FSFile): Int =
         docs(a).indexOfFirst { d -> d.getFile()?.let { f -> f.localPath != null && f.localPath == file.localPath } == true }
 
+    private const val PREFS = "file_actions"
+    private const val LAST_FS = "last_file_system"
+
+    /** Ostatnio wybrany system plików (UID w ustawieniach), o ile nadal jest na liście. */
+    private fun lastFileSystem(a: DroidEditActivity): FileSystem? {
+        val uid = a.getSharedPreferences(PREFS, 0).getString(LAST_FS, null) ?: return null
+        return FileSystem.getFileSystems(a).firstOrNull { it !is RecentFileSystem && it.getUID() == uid }
+    }
+
+    private fun remember(a: DroidEditActivity, fs: FileSystem) {
+        if (fs is RecentFileSystem || (fs is SafFileSystem && fs.tree == null)) return   // „Ostatnie”, „Dodaj folder…”
+        a.getSharedPreferences(PREFS, 0).edit().putString(LAST_FS, fs.getUID()).apply()
+    }
+
     private fun chooseFileSystem(a: DroidEditActivity, then: (FileSystem) -> Unit) {
         val list = FileSystem.getFileSystems(a)
         if (list.size == 1) return then(list[0])
         AppUi.show(FileSystemDialogUi.setTitle(AlertDialog.Builder(a))
-            .setAdapter(FileSystemAdapter(a, R.layout.item_row, R.id.text1, list.toTypedArray())) { _, which -> then(list[which]) })
+            .setAdapter(FileSystemAdapter(a, R.layout.item_row, R.id.text1, list.toTypedArray())) { _, which ->
+                remember(a, list[which]); then(list[which])
+            })
     }
 
     private fun initialize(a: DroidEditActivity, fs: FileSystem, action: DroidEditActivity.Action) {
@@ -189,6 +209,7 @@ object FileActions {
                 override fun downloadSuccessful() { a.updateProgress(false, 0, 0); execute() }
                 override fun progress(done: Long, total: Long) = a.updateProgress(true, done.toInt(), total.toInt())
             }).execute()
+            if (file.fileSystem == null && fs !is RecentFileSystem) file.fileSystem = fs   // późniejszy zapis bez pytania
             try {
                 load(file)
             } catch (e: Exception) {
@@ -248,6 +269,7 @@ object FileActions {
             }).execute()
             try {
                 file.fileSystem = fs
+                remember(a, fs)
                 d.setFile(file)
                 val saved = d.getText()
                 d.save(a, false)

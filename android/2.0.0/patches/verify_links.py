@@ -64,6 +64,9 @@ def load(root):
     return classes
 
 
+OBJECT_METHODS = {'<init>', 'equals', 'hashCode', 'toString', 'getClass', 'notify', 'notifyAll', 'wait', 'clone', 'finalize'}
+
+
 def find(classes, cname, key, kind, seen=None):
     """Zwraca (klasa_deklarująca, flagi) albo None; 'EXTERNAL', gdy łańcuch wychodzi poza APK."""
     seen = seen or set()
@@ -78,12 +81,14 @@ def find(classes, cname, key, kind, seen=None):
         return (c, table[key])
     external = False
     for parent in ([c.sup] if c.sup else []) + c.ifaces:
+        if parent == 'Ljava/lang/Object;' and (kind != 'm' or key.split('(')[0] not in OBJECT_METHODS):
+            continue   # Object nie ma pól ani innych metod: brak = błąd, nie „zewnętrzne”
         r = find(classes, parent, key, kind, seen)
         if r == 'EXTERNAL':
             external = True
         elif r:
             return r
-    return 'EXTERNAL' if external or c.sup is None else None
+    return 'EXTERNAL' if external or (c.sup is None and c.name != 'Ljava/lang/Object;') else None
 
 
 def is_sub(classes, a, b):
