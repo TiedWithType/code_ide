@@ -13,14 +13,13 @@ import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageButton
 import android.widget.LinearLayout
-import android.widget.PopupMenu
 import android.widget.TextView
 import com.aor.droidedit.document.Document
 import com.code.ide.compat.AppUi
 
 /**
  * Nagłówek edytora (M5d/M5e) zamiast systemowego paska akcji: rząd 1 – nowy, otwórz, zapisz, zamknij, cofnij,
- * ponów, ⋮ (menu opcji jako lista, [EditorMenu]); rząd 2 – kolor, składnia, szukaj, przejdź do linii, podgląd
+ * ponów, ⋯ (arkusz „Więcej”, [EditorMenu]); rząd 2 – kolor, składnia, szukaj, przejdź do linii, podgląd
  * w przeglądarce, skrót, Ustawienia (zaznaczanie i schowek – systemowy pasek zaznaczenia i Ctrl+A/X/C/V); pod nimi karty dokumentów. Przyciski rozłożone równo na całą szerokość; akcje przez [EditorActions].
  */
 object EditorToolbar {
@@ -35,7 +34,7 @@ object EditorToolbar {
         Triple("action_close", "close", "action_bar_close"),
         Triple("action_undo", "undo", "action_bar_undo"),
         Triple("action_redo", "redo", "action_bar_redo"),
-        Triple(MORE, "ic_bar_more", "toolbar_more"),
+        Triple(MORE, "ic_more", "toolbar_more"),
     )
     val EDIT_ROW = listOf(
         Triple("action_insert_color", "color", "action_bar_insert_color"),
@@ -97,7 +96,7 @@ object EditorToolbar {
                 background = bg.getDrawable(0)
                 contentDescription = AppUi.text(a, label)
                 tooltipText = contentDescription
-                setOnClickListener { v -> if (id == MORE) more(a, v) else EditorActions.run(a, id) }
+                setOnClickListener { if (id == MORE) more(a) else EditorActions.run(a, id) }
             }
             row.addView(b, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
         }
@@ -123,17 +122,9 @@ object EditorToolbar {
         b.imageAlpha = if (on) 255 else 96
     }
 
-    /** Menu opcji (⋮, także klawisz Menu): lista z menu paska, stan jak w onPrepareOptionsMenu. */
+    /** „Więcej” (⋯, także klawisz Menu): dolny arkusz [EditorMenu]. */
     @JvmStatic
-    fun more(a: DroidEditActivity, anchor: View? = header(a)?.findViewWithTag(MORE)) {
-        val popup = PopupMenu(a, anchor ?: return, Gravity.END)
-        a.menuInflater.inflate(AppUi.id(a, "alternative_action_bar", "menu"), popup.menu)
-        EditorMenu.prepare(a, popup.menu)
-        popup.setOnMenuItemClickListener { item ->
-            if (item.hasSubMenu()) false else { EditorMenu.selected(a, item); true }
-        }
-        popup.show()
-    }
+    fun more(a: DroidEditActivity) = EditorMenu.show(a)
 
     /**
      * Karty dokumentów jak systemowe karty paska akcji (dawniej updateTabs): gdy się mieszczą – równa szerokość

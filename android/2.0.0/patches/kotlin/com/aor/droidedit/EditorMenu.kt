@@ -1,61 +1,42 @@
 package com.aor.droidedit
 
+import android.app.Dialog
+import android.content.res.ColorStateList
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
 import android.preference.PreferenceManager
-import android.text.SpannableString
-import android.text.Spanned
-import android.text.style.ForegroundColorSpan
-import android.view.Menu
-import android.view.MenuItem
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.Window
+import android.view.WindowInsets
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.Switch
+import android.widget.TextView
 import com.aor.droidedit.document.Document
 import com.code.ide.compat.AppUi
 import com.code.ide.compat.ReadOnlyGuard
+import com.code.ide.compat.Ui
 
 /**
- * Menu paska akcji edytora (M5c; dawniej onOptionsItemSelected/onPrepareOptionsMenu w smali, ~1100 linii).
- * Przyciski paska: [EditorToolbar]. Pozycja menu → nazwa zasobu → [EditorActions]; przełączniki zapisują preferencje jak w 1.0.0.
+ * „Więcej” (przycisk ⋯ nagłówka i klawisz Menu; M5n): dolny arkusz w stylu Material 3 zamiast listy menu opcji.
+ * Pozycje, których nie ma w nagłówku [EditorToolbar]: zapisz jako, udostępnij, przełączniki (przeglądanie,
+ * dodatkowe znaki, tryb pisania – zostają otwarte, preferencje jak w 1.0.0) i wyjście. Akcje przez [EditorActions].
  */
 object EditorMenu {
 
-    private fun id(a: DroidEditActivity, name: String) = AppUi.id(a, name, "id")
+    /** Przełącznik arkusza: preferencja + skutek po zmianie. */
+    private class Toggle(val icon: String, val label: String, val key: String, val apply: (DroidEditActivity, Boolean) -> Unit)
 
-    private fun item(menu: Menu?, a: DroidEditActivity, name: String): MenuItem? =
-        id(a, name).takeIf { it != 0 }?.let { menu?.findItem(it) }
-
-    /** Wyłączona pozycja: przygaszona ikona (alfa 96), jak w 1.0.0. */
-    private fun enable(menu: Menu?, a: DroidEditActivity, name: String, on: Boolean) {
-        val it = item(menu, a, name) ?: return
-        it.isEnabled = on
-        it.icon?.alpha = if (on) 255 else 96
-        // napis wygaszony razem z ikoną (styl menu ma stały kolor tekstu bez stanu disabled)
-        val plain = it.title?.toString() ?: return
-        it.title = if (on) plain else SpannableString(plain).apply {
-            setSpan(ForegroundColorSpan(0x61FFFFFF), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
-    }
-
-    private fun check(menu: Menu?, a: DroidEditActivity, name: String, on: Boolean) {
-        item(menu, a, name)?.isChecked = on
-    }
+    private val TOGGLES = listOf(
+        Toggle("ic_sheet_read_only", "action_bar_read_only", "readOnly") { a, _ -> ReadOnlyGuard.apply(a) },
+        Toggle("ic_sheet_keys", "action_bar_extra_keys", "extraKeys") { a, on -> a.extraKeys = on; ExtraKeys.update(a) },
+        Toggle("ic_sheet_spell", "action_bar_writer_mode", "spellCheck") { a, _ -> a.updateSpellCheckerState() },
+    )
 
     @Suppress("DEPRECATION")
     private fun prefs(a: DroidEditActivity) = PreferenceManager.getDefaultSharedPreferences(a.baseContext)
-
-    @JvmStatic
-    fun prepare(a: DroidEditActivity, menu: Menu) {
-        EditorToolbar.update(a)
-        val p = prefs(a)
-        check(menu, a, "action_read_only", p.getBoolean("readOnly", false))
-        check(menu, a, "action_writer_mode", p.getBoolean("spellCheck", false))
-        check(menu, a, "action_extra_keys", p.getBoolean("extraKeys", false))
-        enable(menu, a, "action_extra_keys", true)
-        val d = a.compatDocument() as? Document ?: return
-        enable(menu, a, "action_undo", d.canUndo())
-        enable(menu, a, "action_redo", d.canRedo())
-        enable(menu, a, "action_save", d.changed())
-        enable(menu, a, "action_preview", canPreview(d))
-        enable(menu, a, "action_share", !d.changed() && d.isLocal() && d.getPath() != null)
-        enable(menu, a, "action_create_shortcut", d.getPath() != null)
-    }
 
     /** Podgląd w przeglądarce: zapisany plik HTML. */
     fun canPreview(d: Document): Boolean {
@@ -63,29 +44,88 @@ object EditorMenu {
         return d.getPath() != null && !d.changed() && !d.isDropbox() && (ext == "html" || ext == "htm")
     }
 
-    @JvmStatic
-    fun selected(a: DroidEditActivity, item: MenuItem) {
-        val name = try { a.resources.getResourceEntryName(item.itemId) } catch (e: Exception) { return }
-        when (name) {
-            "action_read_only" -> {
-                toggle(a, item, "readOnly")
-                ReadOnlyGuard.apply(a)
-            }
-            "action_writer_mode" -> {
-                toggle(a, item, "spellCheck")
-                a.updateSpellCheckerState()
-            }
-            "action_extra_keys" -> {
-                a.extraKeys = toggle(a, item, "extraKeys")
-                ExtraKeys.update(a)
-            }
-            else -> EditorActions.run(a, name)
-        }
-    }
+    /** Udostępnienie: zapisany plik lokalny. */
+    fun canShare(d: Document?): Boolean = d != null && !d.changed() && d.isLocal() && d.getPath() != null
 
-    private fun toggle(a: DroidEditActivity, item: MenuItem, key: String): Boolean {
-        item.isChecked = !item.isChecked
-        prefs(a).edit().putBoolean(key, item.isChecked).apply()
-        return item.isChecked
+    @JvmStatic
+    fun show(a: DroidEditActivity) {
+        if (a.isFinishing) return
+        val dp = a.resources.displayMetrics.density
+        fun px(v: Int) = (v * dp).toInt()
+        val primary = Ui.appColor(a, "text_primary", -0x1)
+        val secondary = Ui.appColor(a, "text_secondary", -0x555556)
+        val dialog = Dialog(a)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        val sheet = LinearLayout(a).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, px(12), 0, px(12))
+            background = GradientDrawable().apply {
+                val r = 28 * dp
+                cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
+                setColor(Ui.attrColor(a, android.R.attr.colorBackgroundFloating, Ui.appColor(a, "app_background", -0xe0e0e1)))
+            }
+            // pasek nawigacji pod arkuszem: treść nad nim
+            setOnApplyWindowInsetsListener { v, insets ->
+                v.setPadding(0, px(12), 0, px(12) + insets.getInsets(WindowInsets.Type.navigationBars()).bottom)
+                insets
+            }
+        }
+        // uchwyt arkusza
+        sheet.addView(View(a).apply {
+            background = GradientDrawable().apply { cornerRadius = 2 * dp; setColor((secondary and 0x00FFFFFF) or 0x66000000) }
+        }, LinearLayout.LayoutParams(px(32), px(4)).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = px(12) })
+
+        fun row(icon: String, label: String, enabled: Boolean = true, widget: View? = null, click: () -> Unit): LinearLayout {
+            val line = LinearLayout(a).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = px(56)
+                setPadding(px(24), 0, px(24), 0)
+                val ta = a.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
+                background = ta.getDrawable(0); ta.recycle()
+                isEnabled = enabled
+                alpha = if (enabled) 1f else 0.4f
+                setOnClickListener { if (isEnabled) click() }
+            }
+            line.addView(ImageView(a).apply {
+                setImageResource(AppUi.id(a, icon, "drawable"))
+                imageTintList = ColorStateList.valueOf(secondary)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LinearLayout.LayoutParams(px(24), px(24)).apply { marginEnd = px(16) })
+            line.addView(TextView(a).apply {
+                text = AppUi.text(a, label); textSize = 16f; setTextColor(primary)
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            if (widget != null) line.addView(widget)
+            sheet.addView(line, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            return line
+        }
+        fun action(id: String) { dialog.dismiss(); EditorActions.run(a, id) }
+        fun divider() = sheet.addView(View(a).apply { setBackgroundColor((secondary and 0x00FFFFFF) or 0x33000000) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(1)).apply { setMargins(px(24), px(8), px(24), px(8)) })
+
+        val d = a.compatDocument() as? Document
+        row("save_as", "action_bar_save_as", d != null) { action("action_save_as") }
+        row("share_action", "external_send_file", canShare(d)) { action("action_share") }
+        divider()
+        val p = prefs(a)
+        for (t in TOGGLES) {
+            val sw = Switch(a).apply { isChecked = p.getBoolean(t.key, false); isClickable = false; isFocusable = false }
+            row(t.icon, t.label, widget = sw) {
+                sw.isChecked = !sw.isChecked
+                p.edit().putBoolean(t.key, sw.isChecked).apply()
+                t.apply(a, sw.isChecked)
+            }
+        }
+        divider()
+        row("ic_sheet_exit", "action_bar_exit") { action("action_exit") }
+
+        dialog.setContentView(sheet)
+        dialog.window?.apply {
+            setBackgroundDrawable(ColorDrawable(0))
+            setGravity(Gravity.BOTTOM)
+            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        AppUi.applyFont(sheet)
+        dialog.show()
     }
 }

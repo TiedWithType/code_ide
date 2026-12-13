@@ -125,3 +125,5 @@
 2.0.0|x|f|M5m: rząd edycji = kolor, składnia, szukaj, przejdź do wiersza, podgląd, skrót, ustawienia (bez zaznacz/wytnij/kopiuj/wklej i ich skrótów; schowek natywny pola); ⋮ bez duplikatów; Pomoc w Ustawieniach (ikona help); tytuł okien ostrzeżeń bez ikony (−warning_dialog_title, −ic_warning_outline); okno przejdź do wiersza w stylu aplikacji; testy hosta 444
 2.0.0|x|b|b6867d27…bf66: M5j–M5m; check_apk OK (verify_links 535/0; R8 keep dla EditCommands/FindPanel/ExtraKeys)
 2.0.0|x|b|a65dd2cc…9ab5: okno przejdź do wiersza – pole w zaokrąglonej ramce (bez podkreślenia z kropką uchwytu), klawiatura numeryczna wymuszona; check_apk OK
+2.0.0|x|f|M5n: menu ⋮ (PopupMenu z alternative_action_bar) → dolny arkusz „Więcej” (EditorMenu.show, ikona ⋯ ic_more): zapisz jako, udostępnij, 3 przełączniki, wyjdź; bez szukaj/składni (w nagłówku); menu XML, 9 id i zasoby usunięte
+2.0.0|x|b|0b6f7ecd…f181: M5n arkusz „Więcej”; check_apk OK (verify_links 538/0)

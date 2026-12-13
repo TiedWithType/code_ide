@@ -851,7 +851,6 @@ def m5e_toolbar(R):
     code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
     for w in ('updatingTabs', 'DroidEditActivity$65', 'access$67', 'onOptionsItemSelected', 'invalidateOptionsMenu'):
         assert w not in code, f'M5e: zostało {w}'
-    wr(R/'res/drawable/ic_bar_more.xml', ICON_MORE)
     for d, items in M5E_STRINGS.items():
         p = R/'res'/d/'strings.xml'; s = rd(p)
         for k_, v in items.items():
@@ -1443,6 +1442,18 @@ def m5m_toolbar_help(R):
     print(f'  M5m pasek edycji (ustawienia, wiersz, podgląd, skrót), menu ⋮ −{len(M5M_MENU)}, Pomoc w Ustawieniach, zasoby −{n}')
 
 
+def m5n_more_sheet(R):
+    """M5n: menu opcji (alternative_action_bar, PopupMenu) → arkusz „Więcej” w Kotlinie (EditorMenu.show, ikona ic_more):
+    bez pozycji z nagłówka (szukaj, składnia), bez podmenu Plik. Menu, jego id i nieużywane zasoby usunięte."""
+    ids = ('save_as', 'find', 'file_actions', 'share', 'syntax', 'read_only', 'extra_keys', 'writer_mode', 'exit')
+    n = drop_resources(R, [('menu', 'alternative_action_bar')], ['menu/alternative_action_bar.xml'])
+    n += drop_resources(R, [*(('id', f'action_{i}') for i in ids), ('drawable', 'share'),
+                            ('string', 'action_bar_file_actions')],
+                        [*(str(q.relative_to(R/'res')) for q in R.glob('res/drawable*/share.*'))])
+    assert not list(R.glob('res/menu/*')), 'zostało menu'
+    print(f'  M5n arkusz „Więcej” zamiast menu ⋮, zasoby −{n}')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1505,6 +1516,7 @@ def main(root, patch):
     m5k_find_panel(R)
     m5l_gutter(R)
     m5m_toolbar_help(R)
+    m5n_more_sheet(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
