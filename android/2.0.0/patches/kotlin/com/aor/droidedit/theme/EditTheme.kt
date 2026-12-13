@@ -59,7 +59,7 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
         }
-        body.addView(header(str("theme_preview", "Preview")))
+        body.addView(header(str("theme_preview", "Preview") + " · " + SAMPLE_SYNTAX))
         previewBox = LinearLayout(context).apply {
             setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
             background = GradientDrawable().apply { cornerRadius = dp(10f).toFloat() }
@@ -229,7 +229,7 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
             hexes[slot]?.text = ThemeIO.hex(color(slot))
         }
         (previewBox.background as GradientDrawable).setColor(theme.getBackground())
-        preview.text = sample(theme)
+        preview.text = sample(context, theme)
     }
 
     companion object {
@@ -258,7 +258,45 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
         )
         private val SHORT = SAMPLE.subList(5, 14)
 
+        /** Przykład w TypeScript kolorowany prawdziwym silnikiem składni (ten sam co w edytorze). */
+        private const val CODE = "/** @param name greeting target */\n" +
+            "@Inject\n" +
+            "export function greet(name: string): string {\n" +
+            "  const re = /\\w+/g;\n" +
+            "  if (name === null) return \"\";\n" +
+            "  return Math.max(42, 3.5) + `Hi \${name}\\n`; // done\n" +
+            "} /* block */"
+        private const val CODE_SHORT = "export function greet(name: string) {\n  return `Hi \${name}`; // 42\n}"
+        const val SAMPLE_SYNTAX = "TypeScript"
+        private var marker: com.code.ide.syntax.TokenMarker? = null
+        private var markerTried = false
+
+        private fun marker(context: Context): com.code.ide.syntax.TokenMarker? {
+            if (!markerTried) {
+                markerTried = true
+                marker = try {
+                    if (com.code.ide.syntax.ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(context)
+                    com.code.ide.syntax.ModeProvider.instance.getModeForFile("sample.ts", null)?.getTokenMarker(context)
+                } catch (e: Exception) { null }
+            }
+            return marker
+        }
+
         /** Pokolorowany przykład kodu w barwach motywu (pełny albo krótki – do listy motywów). */
+        fun sample(context: Context, theme: Theme, short: Boolean = false): CharSequence {
+            val m = marker(context) ?: return sample(theme, short)
+            val code = if (short) CODE_SHORT else CODE
+            val text = SpannableStringBuilder(code)
+            text.setSpan(ForegroundColorSpan(theme.getColor(0)), 0, code.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            for ((id, from, to) in com.code.ide.syntax.SyntaxPreview.spans(m, code)) {
+                if (id in 1 until ThemeIO.SLOTS) {
+                    text.setSpan(ForegroundColorSpan(theme.getColor(id)), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+            }
+            return text
+        }
+
+        /** Zapasowy przykład z ręcznie przypisanymi kolorami (gdy tryb składni nie wczytał się). */
         fun sample(theme: Theme, short: Boolean = false): CharSequence {
             val text = SpannableStringBuilder()
             for ((part, slot) in if (short) SHORT else SAMPLE) {

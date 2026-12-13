@@ -141,7 +141,7 @@ open class ThemePreferences : Activity() {
         setOnClickListener { click() }
         addView(TextView(context).apply { text = name; setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); setTextColor(primary()) })
         addView(TextView(context).apply {
-            text = EditTheme.sample(t, short = true)
+            text = EditTheme.sample(context, t, short = true)
             typeface = Typeface.MONOSPACE
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             maxLines = 2

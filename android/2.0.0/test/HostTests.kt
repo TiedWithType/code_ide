@@ -692,7 +692,7 @@ fun searchReplace() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "SyntaxPreview" to ::syntaxPreview)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
@@ -759,4 +759,16 @@ fun themeJson() {
     eq("migracja: kolejność id jak w 1.x", J.legacyIds(keys), listOf("0", "1", "10", "2"))
     eq("kolejność plików = kolejność 1.x", J.order(listOf("2", "10", "0", "1")), listOf("0", "1", "10", "2"))
     eq("następne wolne id", J.nextId(listOf("0", "1", "3")), "2")
+}
+
+/** Podgląd motywu: cały tekst przez Highlighter, wynik = [id tokenu, od, do]; komentarz blokowy przez kilka linii. */
+fun syntaxPreview() {
+    val main = com.code.ide.syntax.ParserRuleSet("t", "MAIN")
+    main.addRule(com.code.ide.syntax.ParserRule.createSpanRule(0, "/*", 0, "*/", null, com.code.ide.syntax.Token.COMMENT1, com.code.ide.syntax.ParserRule.MATCH_TYPE_RULE, false, false, null))
+    main.addRule(com.code.ide.syntax.ParserRule.createSpanRule(0, "\"", 0, "\"", null, com.code.ide.syntax.Token.LITERAL1, com.code.ide.syntax.ParserRule.MATCH_TYPE_RULE, true, false, "\\"))
+    val marker = com.code.ide.syntax.TokenMarker().apply { addRuleSet(main) }
+    val text = "a /* x\ny */ b \"s\"\nend"
+    val got = com.code.ide.syntax.SyntaxPreview.spans(marker, text).map { (id, f, t) -> "$id:" + text.substring(f, t) }
+    eq("podgląd: komentarz przez 2 linie i napis", got, listOf("1:/* x", "1:y */", "13:\"s\""))
+    eq("podgląd: pusty tekst", com.code.ide.syntax.SyntaxPreview.spans(marker, ""), emptyList<IntArray>())
 }
