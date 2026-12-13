@@ -63,3 +63,5 @@
 2.0.0|x|b|2be6ad63…f75e: CR1; check_apk OK; punkty 36–40 niesprawdzone
 2.0.0|x|p|CR2–CR12: jedno czytanie przy otwieraniu (ścisły UTF-8, fallback legacy), bez ukrytej listy dokumentów (adapter → openDocuments), Zamień z grupami regex i minimalną zmianą (jedno cofnięcie), rząd edycji zna zaznaczenie/schowek, karty po obrocie, apply() w motywach, zapis atomowy zachowuje tryb i dowiązania, Display.getHeight → widok, podgląd importu Emmet po odtworzeniu, self-test drop_dead_blocks w check_apk
 2.0.0|x|b|b8170874…eda8: CR2–CR12; check_apk OK; punkty 36–41 niesprawdzone
+2.0.0|x|f|M5 FileActions: nowy/zamknij/zamknij po zapisie/stan kart/usuwanie kopii tej samej ścieżki → FileActions.kt (7 metod smali jako delegaty), bez $58 i SaveCloseClick; zapis i otwieranie (GenericSave/OpenAction) nadal w smali
+2.0.0|x|b|b7bd3827…47af: M5 FileActions; check_apk OK; punkty 36–42 niesprawdzone

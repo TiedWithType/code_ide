@@ -29,6 +29,10 @@ public class DroidEditActivity extends android.app.Activity {
     public void removeDuplicateLines() {}
     public void compatSave(boolean saveAs) {}
     public void compatOpen() {}
+    // M5 FileActions
+    public void compatSaveAndClose(int id) {}
+    public void notifyDocumentListChanged() {}
+    public static void writeObjectToFile(android.content.Context c, Object o, String name) {}
     public android.widget.EditText findText, replaceText;
     public android.widget.ImageButton replaceButton;
     public android.widget.ToggleButton toggleIgnoreCase, toggleRegularExpression, toggleWrap;

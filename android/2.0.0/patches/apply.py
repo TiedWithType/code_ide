@@ -911,6 +911,32 @@ def cr8_display(R):
     print('  CR8 bez Display.getHeight (wysokość okna z widoku)')
 
 
+M5G_DELEGATES = {   # metoda smali → FileActions (delegat jednolinijkowy, wołający smali bez zmian)
+    'executeNewDocumentAction(Lcom/aor/droidedit/document/Encoding;)V': ('newDocument', 'p0', '(DA)V'),
+    'executeNewDocumentEncodingAction()V': ('newDocument', 'p0', '(DA)V'),
+    'closeDocument(I)V': ('close', 'p0, p1', '(DAI)V'),
+    'reallyCloseDocument(I)V': ('closeNow', 'p0, p1', '(DAI)V'),
+    'compatCloseSaved(Lcom/aor/droidedit/document/Document;)V': ('closeSaved', 'p0, p1', '(DADOC)V'),
+    'saveCurrentState()V': ('saveState', 'p0', '(DA)V'),
+    'removeDocumentsWithPath(Lcom/aor/droidedit/document/Document;)V': ('removeOtherCopies', 'p0, p1', '(DADOC)V'),
+}
+
+
+def m5g_file_actions(R):
+    """M5: nowy/zamknij/stan kart → FileActions.kt; bez $58 i SaveCloseClick (przyciski okna zamknięcia w Kotlinie)."""
+    f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
+    FA = 'Lcom/aor/droidedit/FileActions;'; DOC = 'Lcom/aor/droidedit/document/Document;'
+    for sig, (name, regs, proto) in M5G_DELEGATES.items():
+        proto = proto.replace('DA', DA, 1).replace('DOC', DOC)
+        t = replace_method(t, sig, f'    .locals 0\n\n    invoke-static {{{regs}}}, {FA}->{name}{proto}\n\n    return-void\n')
+    a, b = smali_method(t, 'access$66(' + DA + 'I)V'); t = t[:a] + t[b:]
+    wr(f, t)
+    for c in ['DroidEditActivity$58', 'SaveCloseClick']: (R/f'smali/com/aor/droidedit/{c}.smali').unlink()
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    assert 'access$66' not in code and 'DroidEditActivity$58;' not in code and 'SaveCloseClick' not in code
+    print(f'  M5 FileActions: {len(M5G_DELEGATES)} metod → Kotlin, bez $58 i SaveCloseClick')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -952,6 +978,7 @@ def main(root, patch):
     cr1_droidgrep(R)
     cr3_document_list(R)
     cr8_display(R)
+    m5g_file_actions(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     print('zastosowano')
