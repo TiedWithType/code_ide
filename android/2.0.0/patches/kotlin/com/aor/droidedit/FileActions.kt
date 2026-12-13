@@ -308,7 +308,7 @@ object FileActions {
                 if (time == -1L || time <= file.lastModified || a.isFinishing) return
                 val message = a.getText(R.string.file_management_file_changed_on_disk).toString()
                     .replace("\$file\$", file.getPath())
-                AppUi.show(AppUi.title(AlertDialog.Builder(a).setIcon(android.R.drawable.ic_dialog_alert), R.string.file_management_file_changed)
+                AppUi.show(AppUi.title(AlertDialog.Builder(a), R.string.file_management_file_changed)
                     .setMessage(message)
                     .setPositiveButton(R.string.generic_reload) { _, _ -> file.isDownloaded = false; open(a, file) }
                     .setNegativeButton(a.getString(R.string.generic_ignore)) { _, _ -> file.lastModified = time })

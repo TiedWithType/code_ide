@@ -36,7 +36,6 @@ fun show(activity: DroidEditActivity, doc: Document?) {
         activity.getString(R.string.external_preview_broser),
     )
     val builder = AlertDialog.Builder(activity)
-        .setIcon(android.R.drawable.ic_dialog_info)
         .setTitle(activity.getString(R.string.external_choose_action))
         .setItems(items) { _, which ->
             when (which) {
