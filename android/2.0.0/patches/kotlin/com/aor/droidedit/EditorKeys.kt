@@ -52,7 +52,7 @@ class EditorKeys(private val a: DroidEditActivity, private val prefs: SharedPref
             if (up && index < a.openDocuments.size) EditorDocs.change(a, index, true)
             return true
         }
-        if (code == KeyEvent.KEYCODE_MENU && a.hasNoModifiers(e)) {   // menu opcji pod ⋮ nagłówka
+        if (code == KeyEvent.KEYCODE_MENU && e.hasNoModifiers()) {   // menu opcji pod ⋮ nagłówka
             if (up) EditorToolbar.more(a)
             return true
         }
@@ -67,7 +67,7 @@ class EditorKeys(private val a: DroidEditActivity, private val prefs: SharedPref
                 if (up) runCatching { EditCommands.unindent(a, a.tabCharacter, false) }   // cofnij wcięcie
                 return true
             }
-            a.hasNoModifiers(e) && code == KeyEvent.KEYCODE_ENTER -> {
+            e.hasNoModifiers() && code == KeyEvent.KEYCODE_ENTER -> {
                 if (up) EditCommands.enter(a)   // Enter z wcięciem
                 return true
             }

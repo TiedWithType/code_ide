@@ -15,24 +15,8 @@ public class DroidEditActivity extends android.app.Activity {
     // M5b: EditorKeys (Kotlin, ten sam pakiet) – pola i metody z smali
     protected String tabCharacter;
     protected com.aor.droidedit.custom.ObservableEditText textEditor;
-    protected boolean hasNoModifiers(android.view.KeyEvent e) { return false; }
-    protected void emmetExpand() {}
-    public void toggleComment() {}
-    public void wrapAbbreviation() {}
-    public void moveLinesUp() {}
-    public void moveLinesDown() {}
-    public void changeCase() {}
-    public void sortLines() {}
-    public void removeDuplicateLines() {}
-    public void compatSave(boolean saveAs) {}
-    public void compatOpen() {}
     // M5 FileActions
-    public void compatSaveAndClose(int id) {}
-    public void notifyDocumentListChanged() {}
-    public static void writeObjectToFile(android.content.Context c, Object o, String name) {}
-    protected void updateFooter() {}
     protected void syntaxHighlight(int start, int end, boolean all) {}
-    protected void updateEditor(boolean keep) {}
     public android.widget.EditText findText, replaceText;
     public android.widget.ImageButton replaceButton;
     // M5k FindPanel
@@ -50,11 +34,6 @@ public class DroidEditActivity extends android.app.Activity {
     public android.inputmethodservice.KeyboardView keyboard;
     public android.widget.FrameLayout editorOuterLayout;
     public java.util.ArrayList openDocuments;
-    public void executeUndoAction() {}
-    public void executeRedoAction() {}
-    public void closeDocument(int i) {}
-    public void executeNewDocumentEncodingAction() {}
-    protected boolean canEmmetExpand() { return true; }
     // M5q EditorChanges
     public boolean autoTextChange;
     // M5s EditorController
@@ -72,7 +51,6 @@ public class DroidEditActivity extends android.app.Activity {
     protected android.widget.LinearLayout keyboardLayout;
     // M5w EditorState
     protected Action mWaitingAction;
-    public void updateReplaceState() {}
     // M5z EditorHighlight (typy Theme/EditorHighlight nienazywalne w stubie)
     public Object currentTheme;
     public Runnable shTask;

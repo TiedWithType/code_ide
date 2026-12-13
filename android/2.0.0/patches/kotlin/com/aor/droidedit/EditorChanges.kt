@@ -47,7 +47,7 @@ object EditorChanges {
             EditorDocs.lineCount(a)
             if (!was && d.changed()) {
                 EditorDocs.save(a)
-                a.notifyDocumentListChanged()
+                EditorToolbar.tabs(a)
             }
         }
     }

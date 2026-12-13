@@ -65,7 +65,7 @@ object EditorController {
             a.openDocuments = state.getSerializable("openDocuments") as java.util.ArrayList<Any?>?
         } else EditorState.load(a)
         a.textEditor.setTextSelectionListener { start, end ->
-            if (a.documentListDrawer.isOpened && a.docFindAnim.displayedChild == 1) a.updateReplaceState()
+            if (a.documentListDrawer.isOpened && a.docFindAnim.displayedChild == 1) SearchReplace.updateReplaceState(a)
             if (a.mTextInfo) (a.compatDocument() as? Document)?.let { a.textInfo.text = it.getNumberWords(start, end) }
         }
         a.textEditor.addTextChangedListener(EditorChanges.watcher(a))

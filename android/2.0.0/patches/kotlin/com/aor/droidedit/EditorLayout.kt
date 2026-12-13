@@ -59,7 +59,7 @@ object EditorLayout {
     @JvmStatic fun configurationChanged(a: DroidEditActivity) {
         val apply = {
             if (a.textWrap) wrapWidth(a, a.documentListDrawer.isOpened)
-            a.updateEditor(true)
+            EditorController.update(a, true)
         }
         if (a.textEditor.width != 0) apply()
         else a.textEditor.viewTreeObserver.addOnGlobalLayoutListener(object : ViewTreeObserver.OnGlobalLayoutListener {

@@ -93,7 +93,7 @@ object IntentOpen {
         if (current != null && current.getFile() == null && !current.changed() && current.getText().isEmpty()) {
             current.setText(value ?: "")
             current.setChanged(true)
-            a.updateEditor(false)
+            EditorController.update(a, false)
             return
         }
         val d = Document(a)
@@ -101,6 +101,6 @@ object IntentOpen {
         d.setChanged(true)
         docs.add(d)
         EditorDocs.change(a, docs.size - 1, true)
-        a.updateEditor(false)
+        EditorController.update(a, false)
     }
 }

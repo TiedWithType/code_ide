@@ -25,6 +25,7 @@ import com.aor.droidedit.util.Alert
 import com.code.ide.compat.AppUi
 import com.code.ide.compat.CloseFileDialogUi
 import com.code.ide.compat.LargeFileGuard
+import com.code.ide.compat.StateIo
 import com.code.ide.storage.FileSystemChooser
 import com.code.ide.storage.SafFileSystem
 import java.io.File
@@ -50,7 +51,7 @@ object FileActions {
         list.add(Document(a.applicationContext))
         EditorDocs.change(a, list.size - 1, true)
         Toast.makeText(a.applicationContext, a.getString(R.string.file_management_new_file), Toast.LENGTH_SHORT).show()
-        a.notifyDocumentListChanged()
+        EditorToolbar.tabs(a)
     }
 
     /** Zamknięcie karty [i]; przy niezapisanych zmianach pytanie: zapisz i zamknij / zamknij bez zapisu / anuluj. */
@@ -60,7 +61,7 @@ object FileActions {
         if (!d.changed()) return closeNow(a, i)
         val b = CloseFileDialogUi.setMessage(CloseFileDialogUi.setTitle(AlertDialog.Builder(a)), d)
             .setNeutralButton(R.string.close_without_saving) { _, _ -> closeNow(a, i) }
-            .setPositiveButton(R.string.save_and_close) { _, _ -> a.compatSaveAndClose(i) }
+            .setPositiveButton(R.string.save_and_close) { _, _ -> saveAndClose(a, i) }
             .setNegativeButton(R.string.generic_cancel, null)
         AppUi.show(b)
     }
@@ -79,7 +80,7 @@ object FileActions {
         a.currentDocument = a.currentDocument.coerceIn(0, list.size - 1)
         EditorDocs.change(a, a.currentDocument, false)
         Toast.makeText(a.applicationContext, list[a.currentDocument].getName(), Toast.LENGTH_SHORT).show()
-        a.notifyDocumentListChanged()
+        EditorToolbar.tabs(a)
     }
 
     /** Po zapisie z „zapisz i zamknij”: zamyka dokument, jeśli zapis się udał (brak zmian). */
@@ -100,7 +101,7 @@ object FileActions {
             state["openDocuments"] = a.openDocuments
             state["currentDocument"] = a.currentDocument
             state["stateVersion"] = 1
-            DroidEditActivity.writeObjectToFile(a.applicationContext, state, "droidedit.tmp")
+            StateIo.write(a.applicationContext, state, "droidedit.tmp")
         } catch (e: Exception) {
         }
     }
@@ -232,9 +233,9 @@ object FileActions {
                 if (reuse) d.setFile(null)
                 throw e
             }
-            if (reuse) a.updateEditor(false)
+            if (reuse) EditorController.update(a, false)
             else { list.add(d); EditorDocs.change(a, list.size - 1, true) }
-            a.notifyDocumentListChanged()
+            EditorToolbar.tabs(a)
             saveState(a)
             EditorToolbar.update(a)
         }
@@ -278,8 +279,8 @@ object FileActions {
                         d.setChanged(d.getText() != saved)   // zmiany wpisane w trakcie wysyłania zostają niezapisane
                         EditorDrawer.progress(a, false, 0, 0)
                         EditorDocs.save(a)
-                        a.updateFooter()
-                        a.notifyDocumentListChanged()
+                        EditorToolbar.tabs(a)
+                        EditorToolbar.tabs(a)
                         if (changedPath) {
                             EditorLook.spellAndFont(a)
                             a.syntaxHighlight(0, a.textEditor.length(), true)

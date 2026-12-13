@@ -35,7 +35,7 @@ object EditorLoad {
         val d = a.compatDocument() as? Document
         val host = a.editorOuterLayout
         host?.findViewWithTag<View>(TAG)?.let { host.removeView(it) }   // poprzednie, jeszcze niewczytane
-        if (d == null || host == null || d.textLength() < LARGE || a.isFinishing) { a.updateEditor(keep); return }
+        if (d == null || host == null || d.textLength() < LARGE || a.isFinishing) { EditorController.update(a, keep); return }
         val card = overlay(a, d.getName())
         host.addView(card, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         var started = false
@@ -47,7 +47,7 @@ object EditorLoad {
             card.post {
                 card.viewTreeObserver.removeOnDrawListener(listener)
                 if (card.parent == null || a.isFinishing) return@post   // zastąpione nowszym wywołaniem
-                try { a.updateEditor(keep) } finally { host.removeView(card) }
+                try { EditorController.update(a, keep) } finally { host.removeView(card) }
             }
         }
         card.viewTreeObserver.addOnDrawListener(listener)

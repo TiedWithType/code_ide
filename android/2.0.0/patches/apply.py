@@ -1749,6 +1749,38 @@ def m5aa_documents(R):
     print(f'  M5aa bieżący dokument i stan cofnij/ponów/zapisz → EditorDocs, access$ {acc}')
 
 
+def m5ab_forwarders(R):
+    """M5ab: metody DroidEditActivity, które tylko przekazywały wywołanie do Kotlina (Kotlin woła cel wprost), i martwe
+    (bez wywołań) usunięte; emmetExpand/canEmmetExpand z DroidEditProActivity → EditorActions (EmmetBridge.expand).
+    Zostaje API dla com.code.ide: compat*, getEmmetSyntaxName, getEmmetIndent, *CompatAction."""
+    d = R/'smali/com/aor/droidedit'
+    f = d/'DroidEditActivity.smali'; t = rd(f)
+    t, n = re.subn(r'invoke-virtual \{p0, v0\}, ' + re.escape(DA) + r'->updateEditor\(Z\)V',
+                   f'invoke-static {{p0, v0}}, Lcom/aor/droidedit/EditorController;->update({DA}Z)V', t)
+    assert n == 1, f'onRestoreInstanceState updateEditor: {n}'
+    gone = ['checkAction(Landroid/view/Menu;IZ)V', 'executeFindAction()Z', 'executeFindWrapAction(ZZ)Z', 'executeReplaceAction()V',
+            'executeReplaceAllAction()V', 'getDocument(I)Lcom/aor/droidedit/document/Document;', 'canEmmetExpand()Z', 'emmetExpand()V',
+            'executeNewDocumentAction(Lcom/aor/droidedit/document/Encoding;)V', 'executeNewDocumentEncodingAction()V',
+            'executeUndoAction()V', 'executeRedoAction()V', 'closeDocument(I)V', 'reallyCloseDocument(I)V',
+            'removeDocumentsWithPath(Lcom/aor/droidedit/document/Document;)V', 'compatCloseSaved(Lcom/aor/droidedit/document/Document;)V',
+            'compatSaveAndClose(I)V', 'compatSave(Z)V', 'compatOpen()V', 'notifyDocumentListChanged()V', 'updateFooter()V',
+            'updateEditor(Z)V', 'writeObjectToFile(Landroid/content/Context;Ljava/lang/Object;Ljava/lang/String;)V',
+            'changeCase()V', 'sortLines()V', 'moveLinesUp()V', 'moveLinesDown()V', 'removeDuplicateLines()V', 'toggleComment()V',
+            'wrapAbbreviation()V', 'updateReplaceState()V', 'hasNoModifiers(Landroid/view/KeyEvent;)Z']
+    for m in gone:
+        a, b = smali_method(t, m); t = t[:a] + t[b:]
+    wr(f, t)
+    p = d/'DroidEditProActivity.smali'; t = rd(p)
+    for m in ('canEmmetExpand()Z', 'emmetExpand()V'):
+        a, b = smali_method(t, m); t = t[:a] + t[b:]
+    wr(p, t)
+    acc = drop_unused_accessors(R, f)
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    for m in gone:
+        assert '->' + m.split('(')[0] + '(' not in code, m
+    print(f'  M5ab {len(gone)} metod pośredniczących/martwych usuniętych, access$ {acc}')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1824,6 +1856,7 @@ def main(root, patch):
     m5y_drawer(R)
     m5z_highlight(R)
     m5aa_documents(R)
+    m5ab_forwarders(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
