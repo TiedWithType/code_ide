@@ -156,3 +156,5 @@
 2.0.0|x|b|5dabb370…b712: SYN1, nazwa nowego pliku, motywy; check_apk OK (verify_links 564/0, host 672), 1062 KB
 2.0.0|x|f|Motywy własne: pola Nazwa i Autor w edytorze (nowy motyw = „Mój motyw”), eksport z nazwą i autorem z pól (także niezapisanymi), plik = nazwa motywu; klucz "author" w formacie motywu (opcjonalny, import go zachowuje); autor obok nazwy na liście, w karuzeli wyboru motywu i w podglądzie
 2.0.0|x|b|b10c5655…e78b: nazwa i autor motywu; check_apk OK (verify_links 565/0, host 677), 1062 KB
+2.0.0|x|f|Ustawienia → Wygląd: Krój czcionki pokazany wybraną czcionką (wartość i lista); motywy wbudowane z autorem „Code IDE” (karuzela wyboru i kopiowania)
+2.0.0|x|b|bbd5c812…1103: krój czcionki, autor motywów wbudowanych; check_apk OK (verify_links 565/0, host 677)

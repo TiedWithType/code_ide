@@ -114,7 +114,8 @@ class Preferences : Activity() {
             startActivity(Intent(this, ThemePreferences::class.java))
         }
         val fonts = arrayOf(FontTypes.DroidSans, FontTypes.SourceCode, FontTypes.Anonymous, FontTypes.DejaVu)
-        choice("fontFace", FontTypes.DroidSans, "pref_font_face", "pref_select_font_face", fonts, fonts)
+        // krój czcionki pokazany tą czcionką (wybrana wartość i lista)
+        choice("fontFace", FontTypes.DroidSans, "pref_font_face", "pref_select_font_face", fonts, fonts) { FontUtils.getTypeface(this, fonts[it]) }
         number(FontUtils.SIZE_KEY, FontUtils.SIZE_DEFAULT, "pref_font_size", "pref_select_font_size")
         switch("infoPanel", false, "pref_info_panel", "pref_info_panel_active", "pref_info_panel_inactive")
         switch("lowProfile", false, "pref_low_profile", "pref_low_profile_active", "pref_low_profile_inactive")
@@ -170,7 +171,7 @@ class Preferences : Activity() {
 
     /** Lista rozwijana obok tytułu (czcionka, kodowanie, koniec linii); bez opisu – tytuł wystarcza. */
     private fun choice(key: String, def: String, title: String, dialogTitle: String,
-                       labels: Array<String>, values: Array<String>) {
+                       labels: Array<String>, values: Array<String>, face: ((Int) -> android.graphics.Typeface)? = null) {
         val spinner = Spinner(this, Spinner.MODE_DROPDOWN).apply {
             prompt = t(dialogTitle)
             adapter = object : ArrayAdapter<String>(this@Preferences, android.R.layout.simple_spinner_item, labels) {
@@ -178,7 +179,16 @@ class Preferences : Activity() {
                 override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
                     super.getView(position, convertView, parent).also {
                         (it as? TextView)?.run { gravity = Gravity.END or Gravity.CENTER_VERTICAL; textAlignment = View.TEXT_ALIGNMENT_VIEW_END }
+                        typeface(it, position)
                     }
+                override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View =
+                    super.getDropDownView(position, convertView, parent).also { typeface(it, position) }
+                // własna czcionka pozycji: oznaczona, żeby AppUi.applyFont jej nie nadpisał
+                private fun typeface(v: View, position: Int) {
+                    val f = face ?: return
+                    (v as? TextView)?.typeface = f(position)
+                    v.tag = AppUi.KEEP_FONT
+                }
             }.apply {
                 setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
             }
@@ -186,7 +196,7 @@ class Preferences : Activity() {
             onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                 override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                     if (prefs.getString(key, def) != values[position]) prefs.edit().putString(key, values[position]).apply()
-                    view?.let { AppUi.applyFont(it) }
+                    if (face == null) view?.let { AppUi.applyFont(it) }
                 }
                 override fun onNothingSelected(parent: AdapterView<*>?) {}
             }

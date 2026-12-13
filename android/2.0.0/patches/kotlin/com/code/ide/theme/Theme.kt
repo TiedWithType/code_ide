@@ -124,11 +124,14 @@ class Theme(private val id: String, private val builtin: Boolean) {
             return Array(customThemes!!.size) { (n + it).toString() }
         }
 
-        /** Autorzy w kolejności indeksów (wbudowane: null). */
+        /** Autor motywów wbudowanych. */
+        const val BUILTIN_AUTHOR = "Code IDE"
+
+        /** Autorzy w kolejności indeksów (wbudowane: [BUILTIN_AUTHOR]). */
         @JvmStatic
         fun getThemeAuthors(context: Context): List<String?> {
             ensure(context)
-            return builtinNames.map { null } + customThemes!!.map { customData[it.id]?.author }
+            return builtinNames.map { BUILTIN_AUTHOR } + customThemes!!.map { customData[it.id]?.author }
         }
 
         @JvmStatic

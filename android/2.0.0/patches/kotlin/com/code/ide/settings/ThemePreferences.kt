@@ -159,7 +159,7 @@ open class ThemePreferences : Activity() {
         val names = ThemeIO.builtinNames(this)
         val start = current?.takeIf { it in names.indices } ?: 0
         com.code.ide.theme.ThemeCarousel.show(this, names, { Theme.getTheme(it, this) }, start, current?.takeIf { it in names.indices },
-            str("theme_copy", "Copy")) { ThemeIO.copyBuiltin(this, it, str("theme_copy_suffix", " (copy)"))?.let { id -> openCustom(id) } }
+            str("theme_copy", "Copy"), { Theme.BUILTIN_AUTHOR }) { ThemeIO.copyBuiltin(this, it, str("theme_copy_suffix", " (copy)"))?.let { id -> openCustom(id) } }
     }
 
     private fun import() {
