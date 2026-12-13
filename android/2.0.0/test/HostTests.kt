@@ -384,27 +384,27 @@ fun b64() {
     check("niepoprawne dane → IOException", try { B64.decode("Zm9v="); false } catch (e: java.io.IOException) { true })
 }
 
-/** M2: com.aor.droidedit document/fs/util ports (pure logic; serialization vs 1.0.0: tools/serial_compat.sh). */
+/** M2: document/fs/util (pure logic; serialization vs 1.0.0: tools/serial_compat.sh). */
 fun m2Ports() {
-    val add = com.aor.droidedit.document.Change(3, "", "a")
+    val add = com.code.ide.document.Change(3, "", "a")
     check("Change: ADD", add.getType().name == "ADD")
-    eq("Change: REMOVE", com.aor.droidedit.document.Change(1, "x", "").getType().name, "REMOVE")
-    eq("Change: REPLACE", com.aor.droidedit.document.Change(1, "x", "y").getType().name, "REPLACE")
-    eq("Change: NONE", com.aor.droidedit.document.Change(1, "", "").getType().name, "NONE")
-    val next = com.aor.droidedit.document.Change(4, "", "b")
+    eq("Change: REMOVE", com.code.ide.document.Change(1, "x", "").getType().name, "REMOVE")
+    eq("Change: REPLACE", com.code.ide.document.Change(1, "x", "y").getType().name, "REPLACE")
+    eq("Change: NONE", com.code.ide.document.Change(1, "", "").getType().name, "NONE")
+    val next = com.code.ide.document.Change(4, "", "b")
     check("Change: kolejny znak zgodny", add.compatible(next))
-    check("Change: spacja przerywa", !add.compatible(com.aor.droidedit.document.Change(4, "", " ")))
-    check("Change: przerwa w pozycji", !add.compatible(com.aor.droidedit.document.Change(9, "", "b")))
+    check("Change: spacja przerywa", !add.compatible(com.code.ide.document.Change(4, "", " ")))
+    check("Change: przerwa w pozycji", !add.compatible(com.code.ide.document.Change(9, "", "b")))
     add.add(next); eq("Change: scalone ADD", add.getNewText(), "ab")
-    val del = com.aor.droidedit.document.Change(5, "c", "")
-    val before = com.aor.droidedit.document.Change(4, "b", "")
+    val del = com.code.ide.document.Change(5, "c", "")
+    val before = com.code.ide.document.Change(4, "b", "")
     check("Change: backspace zgodny", del.compatible(before))
     del.add(before); eq("Change: scalone REMOVE", "${del.getStart()}:${del.getOldText()}", "4:bc")
 
-    val E = com.aor.droidedit.document.Encoding
+    val E = com.code.ide.document.Encoding
     for (b in listOf("UTF_32_BE", "UTF_32_LE", "UTF_16_BE", "UTF_16_LE", "UTF_8", "NONE"))
-        eq("Encoding: BOM $b", com.aor.droidedit.document.Encoding("UTF8", "x", b).getBom().name, b)
-    eq("Encoding: BOM null", com.aor.droidedit.document.Encoding("UTF8", "x", null as String?).getBom().name, "NONE")
+        eq("Encoding: BOM $b", com.code.ide.document.Encoding("UTF8", "x", b).getBom().name, b)
+    eq("Encoding: BOM null", com.code.ide.document.Encoding("UTF8", "x", null as String?).getBom().name, "NONE")
     eq("Encoding: nazwa z BOM", E.encodings[1].getHumanName(), "UTF-8 (BOM)")
     eq("Encoding: dawna nazwa → UTF-8 (2.0.0 bez wyboru)", E.byHumanName("Eastern (Windows-1250)").getJavaName(), "UTF8")
     eq("Encoding: nieznana → UTF-8", E.byHumanName("?").getHumanName(), "UTF-8")
@@ -413,14 +413,14 @@ fun m2Ports() {
     check("Encoding: clone niezależny", E.encodings[0].getBom().name == "NONE" && enc.getBom().name == "UTF_8")
     eq("Encoding: CharSequence", enc.subSequence(0, 3).toString() + enc.length, "UTF5")
 
-    val undo = java.util.Vector(listOf(com.aor.droidedit.document.Change(0, "", "aaaa"), com.aor.droidedit.document.Change(4, "", "bb")))
-    val redo = java.util.Vector(listOf(com.aor.droidedit.document.Change(0, "cc", "")))
-    com.aor.droidedit.document.UndoBudget.trim(undo, redo, 5)
+    val undo = java.util.Vector(listOf(com.code.ide.document.Change(0, "", "aaaa"), com.code.ide.document.Change(4, "", "bb")))
+    val redo = java.util.Vector(listOf(com.code.ide.document.Change(0, "cc", "")))
+    com.code.ide.document.UndoBudget.trim(undo, redo, 5)
     eq("UndoBudget: najstarsze najpierw", "${undo.size}/${redo.size}", "1/1")
-    com.aor.droidedit.document.UndoBudget.trim(undo, redo, -1)
+    com.code.ide.document.UndoBudget.trim(undo, redo, -1)
     eq("UndoBudget: budżet < 0", undo.size + redo.size, 0)
 
-    val F = com.aor.droidedit.util.StringFormatter
+    val F = com.code.ide.util.StringFormatter
     eq("bajty: -1", F.humanReadableByteCount(-1, true), "")
     eq("bajty: 999 B", F.humanReadableByteCount(999, true), "999 B")
     eq("bajty: SI", F.humanReadableByteCount(1500, true).replace(',', '.'), "1.5 kB")
@@ -430,26 +430,26 @@ fun m2Ports() {
     val dir = kotlin.io.path.createTempDirectory("m2").toFile()
     java.io.File(dir, "b.txt").writeText("12345"); java.io.File(dir, "A.txt").writeText("")
     java.io.File(dir, "zz").mkdir(); java.io.File(dir, "Bdir").mkdir()
-    val fs = com.aor.droidedit.fs.implementation.local.LocalFileSystem()
+    val fs = com.code.ide.fs.implementation.local.LocalFileSystem()
     val list = dir.listFiles()!!.map {
-        if (it.isDirectory) com.aor.droidedit.fs.implementation.local.LocalFolder(it) else com.aor.droidedit.fs.implementation.local.LocalFile(it)
-    }.toMutableList<com.aor.droidedit.fs.implementation.FSElement>()
+        if (it.isDirectory) com.code.ide.fs.implementation.local.LocalFolder(it) else com.code.ide.fs.implementation.local.LocalFile(it)
+    }.toMutableList<com.code.ide.fs.implementation.FSElement>()
     fs.sortFiles(list)
     eq("sortFiles: foldery, potem pliki, bez wielkości liter", list.map { it.getName() }, listOf("Bdir", "zz", "A.txt", "b.txt"))
     eq("LocalFile: rozmiar", list[3].getSize(), "5 B")
-    eq("LocalFolder: nazwa '..'", com.aor.droidedit.fs.implementation.local.LocalFolder(dir, "..").getName(), "..")
-    val f = fs.createFile(com.aor.droidedit.fs.implementation.local.LocalFolder(dir), " n.txt ")!!
+    eq("LocalFolder: nazwa '..'", com.code.ide.fs.implementation.local.LocalFolder(dir, "..").getName(), "..")
+    val f = fs.createFile(com.code.ide.fs.implementation.local.LocalFolder(dir), " n.txt ")!!
     eq("createFile: nazwa przycięta", f.getName(), "n.txt")
     check("getLocalPath: MD5 hex + .tmp", Regex("[0-9a-f]{32}\\.tmp").matches(fs.getLocalPath(null, f)))
-    check("getLocalPath: zależy od ścieżki", fs.getLocalPath(null, f) != fs.getLocalPath(null, list[2] as com.aor.droidedit.fs.implementation.FSFile))
-    eq("FSException: powód", com.aor.droidedit.fs.exception.FSException("m", com.aor.droidedit.fs.exception.FSException.REASON.AUTH).reason.name, "AUTH")
+    check("getLocalPath: zależy od ścieżki", fs.getLocalPath(null, f) != fs.getLocalPath(null, list[2] as com.code.ide.fs.implementation.FSFile))
+    eq("FSException: powód", com.code.ide.fs.exception.FSException("m", com.code.ide.fs.exception.FSException.REASON.AUTH).reason.name, "AUTH")
     dir.deleteRecursively()
 
     // zadania: kolejność onPre → doInBackground → onPost, anulowanie pomija wynik
     val log = ArrayList<String>()
     val direct = java.util.concurrent.Executor { it.run() }
-    com.aor.droidedit.fs.tasks.FsTask.background = direct; com.aor.droidedit.fs.tasks.FsTask.main = direct
-    class T(val id: String) : com.aor.droidedit.fs.tasks.FsTask<String>() {
+    com.code.ide.fs.tasks.FsTask.background = direct; com.code.ide.fs.tasks.FsTask.main = direct
+    class T(val id: String) : com.code.ide.fs.tasks.FsTask<String>() {
         override fun onPreExecute() { log.add("pre$id") }
         override fun doInBackground(): String { log.add("bg$id"); return "r$id" }
         override fun onPostExecute(result: String) { log.add(result) }
@@ -457,14 +457,14 @@ fun m2Ports() {
     T("1").execute()
     eq("FsTask: kolejność", log.joinToString(), "pre1, bg1, r1")
     val queued = ArrayList<Runnable>()
-    com.aor.droidedit.fs.tasks.FsTask.main = java.util.concurrent.Executor { queued.add(it) }
+    com.code.ide.fs.tasks.FsTask.main = java.util.concurrent.Executor { queued.add(it) }
     val t2 = T("2"); t2.execute(); t2.cancel(); queued.forEach { it.run() }
     check("FsTask: anulowane bez onPostExecute", "r2" !in log && t2.isCancelled())
 }
 
 fun documentIo() {
     run {
-        val D = com.aor.droidedit.document.DocumentIo
+        val D = com.code.ide.document.DocumentIo
         fun u(b: ByteArray) = try {   // CR2: ścisły UTF-8 w jednym czytaniu
             com.code.ide.compat.LargeFileGuard.reader(java.io.ByteArrayInputStream(b), "UTF-8", true).readText(); true
         } catch (e: java.nio.charset.CharacterCodingException) { false }
@@ -478,43 +478,43 @@ fun documentIo() {
         eq("strona kodowa en", D.legacyEncoding("en")[0], "Cp1252")
         check("UTF8 nie jest blokowane", !D.isLegacy("UTF8") && !D.isLegacy("UnicodeLittleUnmarked") && !D.isLegacy(null))
         check("Cp1250 blokowane", D.isLegacy("Cp1250"))
-        eq("domyślne kodowanie = UTF-8 (lista)", com.aor.droidedit.document.Encoding.encodings[0].getHumanName(), "UTF-8")
+        eq("domyślne kodowanie = UTF-8 (lista)", com.code.ide.document.Encoding.encodings[0].getHumanName(), "UTF-8")
     }
-    val B = com.aor.droidedit.document.Encoding.BOM.values()
+    val B = com.code.ide.document.Encoding.BOM.values()
     for (b in B) {
-        val bytes = com.aor.droidedit.document.DocumentIo.bomBytes(b) + "ab".toByteArray()
-        eq("BOM $b – odczyt zapisanego", com.aor.droidedit.document.DocumentIo.detectBom(bytes.copyOf(4), minOf(4, bytes.size)), b)
+        val bytes = com.code.ide.document.DocumentIo.bomBytes(b) + "ab".toByteArray()
+        eq("BOM $b – odczyt zapisanego", com.code.ide.document.DocumentIo.detectBom(bytes.copyOf(4), minOf(4, bytes.size)), b)
     }
-    eq("UTF-32 BE = 00 00 FE FF", com.aor.droidedit.document.DocumentIo.bomBytes(com.aor.droidedit.document.Encoding.BOM.UTF_32_BE).toList(), listOf<Byte>(0, 0, -2, -1))
-    eq("plik 1 bajt bez BOM", com.aor.droidedit.document.DocumentIo.detectBom(byteArrayOf(-2, 0, 0, 0), 1), com.aor.droidedit.document.Encoding.BOM.NONE)
+    eq("UTF-32 BE = 00 00 FE FF", com.code.ide.document.DocumentIo.bomBytes(com.code.ide.document.Encoding.BOM.UTF_32_BE).toList(), listOf<Byte>(0, 0, -2, -1))
+    eq("plik 1 bajt bez BOM", com.code.ide.document.DocumentIo.detectBom(byteArrayOf(-2, 0, 0, 0), 1), com.code.ide.document.Encoding.BOM.NONE)
     for (b in B) {
-        val names = com.aor.droidedit.document.DocumentIo.encodingFor(b) ?: continue
-        val cs = com.aor.droidedit.document.DocumentIo.charsetName(names[0])
+        val names = com.code.ide.document.DocumentIo.encodingFor(b) ?: continue
+        val cs = com.code.ide.document.DocumentIo.charsetName(names[0])
         check("kodowanie ${names[0]} obsługiwane ($cs)", java.nio.charset.Charset.isSupported(cs))
-        val bom = com.aor.droidedit.document.DocumentIo.bomBytes(b)
+        val bom = com.code.ide.document.DocumentIo.bomBytes(b)
         val data = bom + "zażółć\n".toByteArray(charset(cs))
         val back = String(data, bom.size, data.size - bom.size, charset(cs))
         eq("tekst $b w obie strony", back, "zażółć\n")
     }
-    for (e in com.aor.droidedit.document.Encoding.encodings)
-        check("kodowanie listy ${e.getJavaName()}", java.nio.charset.Charset.isSupported(com.aor.droidedit.document.DocumentIo.charsetName(e.getJavaName())))
+    for (e in com.code.ide.document.Encoding.encodings)
+        check("kodowanie listy ${e.getJavaName()}", java.nio.charset.Charset.isSupported(com.code.ide.document.DocumentIo.charsetName(e.getJavaName())))
     for (l in listOf("pl", "ru", "el", "en"))
-        check("strona kodowa $l obsługiwana", java.nio.charset.Charset.isSupported(com.aor.droidedit.document.DocumentIo.charsetName(com.aor.droidedit.document.DocumentIo.legacyEncoding(l)[0])))
+        check("strona kodowa $l obsługiwana", java.nio.charset.Charset.isSupported(com.code.ide.document.DocumentIo.charsetName(com.code.ide.document.DocumentIo.legacyEncoding(l)[0])))
     val dir = java.nio.file.Files.createTempDirectory("docio").toFile()
     val f = java.io.File(dir, "a.txt"); f.writeText("stare")
-    com.aor.droidedit.document.DocumentIo.writeAtomically(f) { it.write("nowe".toByteArray()) }
+    com.code.ide.document.DocumentIo.writeAtomically(f) { it.write("nowe".toByteArray()) }
     eq("zapis atomowy", f.readText(), "nowe")
     check("bez pliku tymczasowego", dir.list()!!.toList() == listOf("a.txt"))
-    val failed = try { com.aor.droidedit.document.DocumentIo.writeAtomically(f) { it.write("czę".toByteArray()); throw java.io.IOException("dysk pełny") }; false } catch (e: java.io.IOException) { true }
+    val failed = try { com.code.ide.document.DocumentIo.writeAtomically(f) { it.write("czę".toByteArray()); throw java.io.IOException("dysk pełny") }; false } catch (e: java.io.IOException) { true }
     check("błąd zapisu zgłoszony", failed)
     eq("błąd zapisu zostawia stary plik", f.readText(), "nowe")
     check("błąd zapisu – bez pliku tymczasowego", dir.list()!!.toList() == listOf("a.txt"))
     val link = java.io.File(dir, "l.txt"); java.nio.file.Files.createSymbolicLink(link.toPath(), f.toPath())
-    com.aor.droidedit.document.DocumentIo.writeAtomically(link) { it.write("przez link".toByteArray()) }
+    com.code.ide.document.DocumentIo.writeAtomically(link) { it.write("przez link".toByteArray()) }
     check("dowiązanie zostaje dowiązaniem", java.nio.file.Files.isSymbolicLink(link.toPath()))
     eq("zapis przez dowiązanie trafia do pliku", f.readText(), "przez link")
     val sh = java.io.File(dir, "run.sh"); sh.writeText("x"); sh.setExecutable(true)
-    com.aor.droidedit.document.DocumentIo.writeAtomically(sh) { it.write("y".toByteArray()) }
+    com.code.ide.document.DocumentIo.writeAtomically(sh) { it.write("y".toByteArray()) }
     check("zapis atomowy zachowuje bit wykonywalności", sh.canExecute() && sh.readText() == "y")
     dir.deleteRecursively()
 }
@@ -575,31 +575,31 @@ fun highlighterFromTop() {
 }
 
 fun fsJson() {
-    val J = com.aor.droidedit.fs.implementation.FsJson
-    val local = com.aor.droidedit.fs.implementation.local.LocalFileSystem()
+    val J = com.code.ide.fs.implementation.FsJson
+    val local = com.code.ide.fs.implementation.local.LocalFileSystem()
     val saf = com.code.ide.storage.SafFileSystem("content://t/tree/primary%3AKod")
-    val res: (String) -> com.aor.droidedit.fs.implementation.FileSystem? = { uid -> when (uid) { "LOCAL" -> local; saf.getUID() -> saf; else -> null } }
-    fun view(e: com.aor.droidedit.fs.implementation.FSElement?): String = if (e == null) "null" else listOf(e.javaClass.simpleName, e.getName(), e.getPath(),
-        e.lastModified, e.fileSystem?.getUID(), (e as? com.aor.droidedit.fs.implementation.FSFile)?.localPath,
-        (e as? com.aor.droidedit.fs.implementation.FSFile)?.isDownloaded, e.getSize()).joinToString("|")
-    val lf = com.aor.droidedit.fs.implementation.local.LocalFile(java.io.File("/storage/emulated/0/a b/ż.txt")).apply {
+    val res: (String) -> com.code.ide.fs.implementation.FileSystem? = { uid -> when (uid) { "LOCAL" -> local; saf.getUID() -> saf; else -> null } }
+    fun view(e: com.code.ide.fs.implementation.FSElement?): String = if (e == null) "null" else listOf(e.javaClass.simpleName, e.getName(), e.getPath(),
+        e.lastModified, e.fileSystem?.getUID(), (e as? com.code.ide.fs.implementation.FSFile)?.localPath,
+        (e as? com.code.ide.fs.implementation.FSFile)?.isDownloaded, e.getSize()).joinToString("|")
+    val lf = com.code.ide.fs.implementation.local.LocalFile(java.io.File("/storage/emulated/0/a b/ż.txt")).apply {
         fileSystem = local; localPath = "/data/x/1.tmp"; isDownloaded = true; lastModified = 1765000000000L }
     val root = com.code.ide.storage.SafFolder(saf.tree!!, "primary:Kod", "Kod", null, null)
     val sub = com.code.ide.storage.SafFolder(saf.tree!!, "primary:Kod/src", "src", root, null)
     val sf = com.code.ide.storage.SafFile(saf.tree!!, "primary:Kod/src/a.kt", "a.kt", sub, 1765000001000L, 2048L).apply { fileSystem = saf; localPath = "/data/x/2.tmp" }
-    val items = listOf(lf, com.aor.droidedit.fs.implementation.local.LocalFolder(java.io.File("/storage/emulated/0"), ".."),
-        com.aor.droidedit.fs.implementation.local.LocalFolder(java.io.File("/storage/emulated/0/Download")), sub.asParentLink(), sf,
+    val items = listOf(lf, com.code.ide.fs.implementation.local.LocalFolder(java.io.File("/storage/emulated/0"), ".."),
+        com.code.ide.fs.implementation.local.LocalFolder(java.io.File("/storage/emulated/0/Download")), sub.asParentLink(), sf,
         com.code.ide.storage.SafFile(saf.tree!!, null, "nowy.txt", root, 0L, -1L))
     for (e in items) eq("JSON ${e.javaClass.simpleName} ${e.getName()}", view(J.decode(J.encode(e), res)), view(e))
     val back = J.decodeList(J.encodeList(items), res)
     eq("lista JSON", back.map(::view), items.map(::view))
     eq("ścieżka SAF z rodzicami", (back[4] as com.code.ide.storage.SafFile).parent?.parent?.getName(), "Kod")
-    eq("nieznany typ pominięty", J.encode(com.aor.droidedit.fs.implementation.recent.RecentFolder(1L)), null)
+    eq("nieznany typ pominięty", J.encode(com.code.ide.fs.implementation.recent.RecentFolder(1L)), null)
     eq("uszkodzony wpis pominięty", J.decodeList("""{"format":1,"items":[{"t":"local-file"},{"t":"?"},{"t":"local-file","path":"/a"}]}""", res).map { it.getPath() }, listOf("/a"))
     eq("brak JSON", J.decodeList("nie json", res).size, 0)
     // migracja: wpis 1.0.0 (B64 serializowanego FSFile) -> JSON
     val bytes = java.io.ByteArrayOutputStream(); java.io.ObjectOutputStream(bytes).use { it.writeObject(lf) }
-    val old = com.aor.droidedit.fs.implementation.recent.RecentFileSystem.legacy(listOf(B64.encodeBytes(bytes.toByteArray()), "zepsute", null))
+    val old = com.code.ide.fs.implementation.recent.RecentFileSystem.legacy(listOf(B64.encodeBytes(bytes.toByteArray()), "zepsute", null))
     eq("migracja: poprawne wpisy", old.size, 1)
     eq("migracja: ten sam plik", view(J.decode(J.encode(old[0]), res)), view(lf))
 }
@@ -657,22 +657,22 @@ fun fileShare() {
 }
 
 fun editorKeys() {
-    val acts = com.aor.droidedit.EditorKeys.ACTIONS
+    val acts = com.code.ide.editor.EditorKeys.ACTIONS
     eq("EditorKeys: klucze unikalne", acts.map { it.key }.toSet().size, acts.size)
     eq("EditorKeys: 27 skrótów (1.0.0 bez *_enc, listy dokumentów i schowka)", acts.size, 27)
     check("EditorKeys: schowek natywny pola (bez własnych skrótów, M5m)",
         listOf("shortcut_cut", "shortcut_copy", "shortcut_paste", "shortcut_select_all").none { k -> acts.any { it.key == k } })
     check("EditorKeys: bez skrótów kodowania", acts.none { it.key.endsWith("_enc") })
-    check("EditorKeys: każda akcja w kategorii", acts.all { it.group in com.aor.droidedit.EditorKeys.GROUPS })
+    check("EditorKeys: każda akcja w kategorii", acts.all { it.group in com.code.ide.editor.EditorKeys.GROUPS })
     val d = acts.associate { it.key to it.default }
     eq("EditorKeys: domyślne jak 1.0.0", listOf(d["shortcut_save_file"], d["shortcut_prev_tab"], d["shortcut_exit"]),
         listOf("1,0,0,47", "1,1,0,61", "1,1,0,45"))
     check("EditorKeys: bez listy dokumentów (M5d)", "shortcut_document_list" !in d)
-    eq("Ustawienia: grupy z rejestru", com.aor.droidedit.preferences.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 27)
+    eq("Ustawienia: grupy z rejestru", com.code.ide.settings.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 27)
 }
 
 fun searchReplace() {
-    val SR = com.aor.droidedit.SearchReplace
+    val SR = com.code.ide.editor.SearchReplace
     eq("Szukaj: dosłownie (kropka nie jest regex)", SR.next("a.b axb", ".", 0, false, false)?.toList(), listOf(1, 2))
     eq("Szukaj: regex", SR.next("a.b axb", "a.b", 1, false, true)?.toList(), listOf(4, 7))
     eq("Szukaj: wielkość liter", SR.next("Foo foo", "foo", 0, true, false)?.toList(), listOf(0, 3))
@@ -724,27 +724,27 @@ fun fileKinds() {
 }
 
 fun intentOpen() {
-    val I = com.aor.droidedit.IntentOpen
+    val I = com.code.ide.editor.IntentOpen
     fun ser(o: Any): ByteArray {
         val b = java.io.ByteArrayOutputStream()
         java.io.ObjectOutputStream(b).use { it.writeObject(o) }
         return b.toByteArray()
     }
-    val lf = com.aor.droidedit.fs.implementation.local.LocalFile(java.io.File("/storage/emulated/0/x/a.html")).apply {
-        fileSystem = com.aor.droidedit.fs.implementation.local.LocalFileSystem()
+    val lf = com.code.ide.fs.implementation.local.LocalFile(java.io.File("/storage/emulated/0/x/a.html")).apply {
+        fileSystem = com.code.ide.fs.implementation.local.LocalFileSystem()
     }
     val back = I.readFile(ser(lf))
     eq("skrót: plik lokalny odczytany", back?.getPath(), "/storage/emulated/0/x/a.html")
-    check("skrót: z systemem plików", back?.fileSystem is com.aor.droidedit.fs.implementation.local.LocalFileSystem)
+    check("skrót: z systemem plików", back?.fileSystem is com.code.ide.fs.implementation.local.LocalFileSystem)
     val bad = try { I.readFile(ser(java.util.Locale.GERMANY)); "przyjęte" } catch (e: java.io.InvalidClassException) { "odrzucone" }
     eq("skrót: obca klasa odrzucona", bad, "odrzucone")
-    check("skrót: klasy aplikacji dozwolone", I.allowed("com.aor.droidedit.fs.implementation.local.LocalFile") && I.allowed("[B"))
+    check("skrót: klasy aplikacji dozwolone", I.allowed("com.code.ide.fs.implementation.local.LocalFile") && I.allowed("[B"))
     check("skrót: inne klasy nie", !I.allowed("java.util.Locale") && !I.allowed("org.example.Gadget"))
 }
 
 fun editCommands() {
     val L = com.code.ide.compat.LineText
-    val E = com.aor.droidedit.EditCommands
+    val E = com.code.ide.editor.EditCommands
     eq("wcięcie bloku", L.indentBlock("a\nb", "\t"), "\ta\n\tb")
     eq("wcięcie bez pustej linii po końcowym \\n", L.indentBlock("a\nb\n", "  "), "  a\n  b\n")
     eq("cofnięcie wcięcia", L.unindentBlock("\ta\n\tb\nc", "\t"), "a\nb\nc")
@@ -776,7 +776,7 @@ fun gutter() {
 }
 
 fun fontSize() {
-    val F = com.aor.droidedit.util.FontUtils
+    val F = com.code.ide.util.FontUtils
     eq("migracja „12” → „14” (ten sam wygląd co base 12)", F.legacyToDecimal("12"), "14")
     eq("migracja „10” → „12”", F.legacyToDecimal("10"), "12")
     eq("migracja „19” → „21”", F.legacyToDecimal("19"), "21")
@@ -791,7 +791,7 @@ fun fontSize() {
 }
 
 fun themeJson() {
-    val J = com.aor.droidedit.theme.ThemeJson
+    val J = com.code.ide.theme.ThemeJson
     // wybrany motyw po zmianie listy własnych (18 wbudowanych; kolejność własnych: id jako tekst)
     eq("wybór: wbudowany bez zmian", J.remap(5, 18, listOf("0", "1"), listOf("1")), 5)
     eq("wybór: własny po usunięciu wcześniejszego", J.remap(19, 18, listOf("0", "1"), listOf("1")), 18)
@@ -799,14 +799,14 @@ fun themeJson() {
     eq("wybór: nowy własny przed wybranym („10” < „2”)", J.remap(18, 18, listOf("2"), listOf("10", "2")), 19)
     eq("wybór: indeks poza listą → 0", J.remap(30, 18, listOf("0"), listOf("0")), 0)
     val colors = IntArray(J.SLOTS) { (0xFF000000.toInt()) or (it * 0x0A0B0C) }
-    val d = com.aor.droidedit.theme.ThemeJson.Data("Mój motyw", 3, 0xFF101112.toInt(), colors)
+    val d = com.code.ide.theme.ThemeJson.Data("Mój motyw", 3, 0xFF101112.toInt(), colors)
     val back = J.parse(J.toJson(d))
     check("JSON: odczyt zapisu", back != null)
     eq("JSON: nazwa", back!!.name, "Mój motyw")
     eq("JSON: motyw bazowy", back.base, 3)
     eq("JSON: tło", back.background, 0xFF101112.toInt())
     check("JSON: 19 kolorów bez zmian", back.colors.contentEquals(colors)) { back.colors.joinToString { J.hex(it) } }
-    eq("JSON: bez nazwy i bazy", J.parse(J.toJson(com.aor.droidedit.theme.ThemeJson.Data(null, -1, 0, colors)))!!.let { it.name to it.base }, null to -1)
+    eq("JSON: bez nazwy i bazy", J.parse(J.toJson(com.code.ide.theme.ThemeJson.Data(null, -1, 0, colors)))!!.let { it.name to it.base }, null to -1)
     val file = J.toJson(d)
     check("JSON: plik motywu zminifikowany, bez nagłówka", !file.contains('\n') && !file.contains(": ") && !file.contains("format")) { file }
     val exported = J.toJson(d, export = true)

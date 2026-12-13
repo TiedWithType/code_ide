@@ -13,9 +13,9 @@ import android.provider.DocumentsContract
 import android.provider.Settings
 
 import android.widget.Toast
-import com.aor.droidedit.DroidEditActivity
-import com.aor.droidedit.fs.implementation.FileSystem
-import com.aor.droidedit.fs.implementation.local.LocalFileSystem
+import com.code.ide.CodeActivity
+import com.code.ide.fs.implementation.FileSystem
+import com.code.ide.fs.implementation.local.LocalFileSystem
 import com.code.ide.storage.AppStorageFileSystem
 import com.code.ide.storage.SafFileSystem
 import com.code.ide.storage.SafTrees
@@ -45,11 +45,11 @@ object StorageAccess {
     private var pendingTree: WeakReference<SafFileSystem>? = null
 
     @JvmStatic
-    fun activity(context: Context?): DroidEditActivity? {
+    fun activity(context: Context?): CodeActivity? {
         var c = context
         var depth = 16
         while (c != null && depth-- > 0) {
-            if (c is DroidEditActivity) return c
+            if (c is CodeActivity) return c
             val base = (c as? ContextWrapper)?.baseContext ?: return null
             if (base === c) return null
             c = base
@@ -118,7 +118,7 @@ object StorageAccess {
             try {
                 activity.startActivityForResult(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION), REQ_ALL_FILES)
             } catch (e2: RuntimeException) {
-                (activity as? DroidEditActivity)?.cancelCompatAction()
+                (activity as? CodeActivity)?.cancelCompatAction()
             }
         }
     }
@@ -137,12 +137,12 @@ object StorageAccess {
         } catch (e: ActivityNotFoundException) {
             pendingTree = null
             Toast.makeText(activity, AppUi.text(activity, "storage_saf_unavailable"), Toast.LENGTH_LONG).show()
-            (activity as? DroidEditActivity)?.cancelCompatAction()
+            (activity as? CodeActivity)?.cancelCompatAction()
         }
     }
 
     /**
-     * Wynik aktywności dla żądań tej klasy (wołane z DroidEditActivity.onActivityResult przed
+     * Wynik aktywności dla żądań tej klasy (wołane z CodeActivity.onActivityResult przed
      * obsługą pozostałych kodów). Zwraca true, gdy wynik został obsłużony.
      */
     @JvmStatic
@@ -151,7 +151,7 @@ object StorageAccess {
         val fs = pendingTree?.get()
         pendingTree = null
         val uri = if (code == Activity.RESULT_OK) data?.data else null
-        val host = activity as? DroidEditActivity
+        val host = activity as? CodeActivity
         if (uri == null || !SafTrees.add(activity, uri, data?.flags ?: 0)) {
             if (uri != null) Toast.makeText(activity, AppUi.text(activity, "storage_saf_failed"), Toast.LENGTH_LONG).show()
             host?.cancelCompatAction()
@@ -166,7 +166,7 @@ object StorageAccess {
         return true
     }
 
-    /** Komunikat po odmowie (wcześniej tekst wpisany na stałe po polsku w DroidEditActivity). */
+    /** Komunikat po odmowie (wcześniej tekst wpisany na stałe po polsku w CodeActivity). */
     @JvmStatic
     fun deniedMessage(context: Context): String = AppUi.text(context, "storage_denied")
 

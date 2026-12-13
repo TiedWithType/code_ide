@@ -1,8 +1,10 @@
 package com.code.ide.compat
 
+import com.code.ide.CodeActivity
+
 import android.app.Activity
 import android.widget.EditText
-import com.aor.droidedit.custom.ObservableEditText
+import com.code.ide.editor.ObservableEditText
 import java.util.Locale
 
 /**
@@ -111,7 +113,7 @@ object LineActions {
     private fun lineStart(t: CharSequence, at: Int): Int { var i = at; while (i > 0 && t[i - 1] != '\n') i--; return i }
     private fun lineEnd(t: CharSequence, at: Int): Int { var i = at; while (i < t.length && t[i] != '\n') i++; return i }
 
-    // ---------------------------------------------------------------- edytor (wywołania z DroidEditActivity)
+    // ---------------------------------------------------------------- edytor (wywołania z CodeActivity)
 
     /** Czy edytor przyjmuje zmiany (przełącznik „tylko do odczytu”). */
     @JvmStatic

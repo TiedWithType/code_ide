@@ -64,7 +64,7 @@ object EmmetSnippets {
     @JvmStatic
     fun openHelp(activity: Activity, anchor: String = "custom") {
         try {
-            activity.startActivity(Intent().setClassName(activity.packageName, "com.aor.droidedit.custom.HelpPageViewer")
+            activity.startActivity(Intent().setClassName(activity.packageName, "com.code.ide.help.HelpPageViewer")
                 .putExtra("help_url", "https://appassets.androidplatform.net/assets/help/pages/languages.html#$anchor"))
         } catch (e: Exception) {
         }

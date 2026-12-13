@@ -5,7 +5,7 @@ import java.io.IOException
 import java.util.zip.GZIPInputStream
 
 /**
- * Zastępuje dawną kopię iharder `com.aor.droidedit.util.Base64` (6,9 tys. wierszy smali) tym samym zachowaniem dla
+ * Zastępuje dawną kopię iharder `com.code.ide.util.Base64` (6,9 tys. wierszy smali) tym samym zachowaniem dla
  * wywołań z aplikacji: `encodeBytes(byte[])` – standardowy alfabet, z dopełnieniem, bez łamania linii;
  * `decode(String)` – pomija białe znaki, a dane zaczynające się od nagłówka GZIP rozpakowuje (jak iharder bez DONT_GUNZIP).
  */

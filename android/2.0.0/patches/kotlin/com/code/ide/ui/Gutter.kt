@@ -10,12 +10,12 @@ import android.util.AttributeSet
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import com.aor.droidedit.DroidEditActivity
+import com.code.ide.CodeActivity
 
 /**
  * Numery linii obok edytora (M5, dawniej drugi EditText z tekstem „1\n2\n3…” odświeżany zadaniem UpdateLineCount):
  * rysowane w onDraw tylko dla widocznych linii, na wysokości linii bazowych układu edytora. Przy zawijaniu numer
- * stoi przy pierwszym wierszu ekranowym linii. Rozmiar, krój i kolor jak dotąd ustawia DroidEditActivity
+ * stoi przy pierwszym wierszu ekranowym linii. Rozmiar, krój i kolor jak dotąd ustawia CodeActivity
  * (setTextSize/setTypeface/setTextColor), tło = tło motywu.
  */
 class Gutter @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : TextView(context, attrs), TextWatcher {
@@ -147,11 +147,11 @@ class Gutter @JvmOverloads constructor(context: Context, attrs: AttributeSet? = 
             return n
         }
 
-        private fun gutter(a: DroidEditActivity): Gutter? = a.findViewById(com.code.ide.compat.AppUi.id(a, "lineNumbers", "id"))
+        private fun gutter(a: CodeActivity): Gutter? = a.findViewById(com.code.ide.compat.AppUi.id(a, "lineNumbers", "id"))
 
         /** Ustawienie „Numery linii” (dawne changeLineNumbers): widoczność numerów i kreski oddzielającej. */
         @JvmStatic
-        fun apply(a: DroidEditActivity, visible: Boolean) {
+        fun apply(a: CodeActivity, visible: Boolean) {
             val g = gutter(a) ?: return
             val divider = a.findViewById<View>(com.code.ide.compat.AppUi.id(a, "lineDivider", "id"))
             a.updateLineCount = visible
@@ -166,7 +166,7 @@ class Gutter @JvmOverloads constructor(context: Context, attrs: AttributeSet? = 
 
         /** Po zmianie tekstu/układu edytora (dawne zadanie UpdateLineCount). */
         @JvmStatic
-        fun refresh(a: DroidEditActivity) {
+        fun refresh(a: CodeActivity) {
             val g = gutter(a) ?: return
             if (g.visibility != View.VISIBLE) return
             g.attach(a.textEditor)

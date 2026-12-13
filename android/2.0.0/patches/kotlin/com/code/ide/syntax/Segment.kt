@@ -1,4 +1,4 @@
-// Syntax engine (M3): Kotlin port of the app's jEdit 5.5 derived engine (formerly com.aor.droidedit.highlighting).
+// Syntax engine (M3): Kotlin port of the app's jEdit 5.5 derived engine .
 // Behaviour is kept 1:1 (tools/engine_dump.sh --diff against the previous APK must show identical tokens).
 package com.code.ide.syntax
 

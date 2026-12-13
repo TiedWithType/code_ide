@@ -1,0 +1,52 @@
+package com.code.ide.editor
+
+import com.code.ide.CodeActivity
+
+import com.code.ide.document.Document
+import com.code.ide.compat.EmmetBridge
+import com.code.ide.compat.LineActions
+import com.code.ide.compat.LineComments
+
+/**
+ * Rejestr akcji edytora (M5c): identyfikator = nazwa zasobu pozycji menu (`action_save` …).
+ * Z rejestru korzystają menu ([EditorMenu]) i skróty klawiszowe ([EditorKeys]), więc akcja jest w jednym miejscu.
+ */
+object EditorActions {
+    private val actions: Map<String, (CodeActivity) -> Unit> = mapOf(
+        "action_new" to { a -> FileActions.newDocument(a) },   // od M5a zawsze domyślne kodowanie
+        "action_open" to { a -> FileActions.open(a) },
+        "action_save" to { a -> FileActions.save(a, false) },                    // tylko gdy są zmiany
+        "action_save_as" to { a -> FileActions.save(a, true) },
+        "action_close" to { a -> FileActions.close(a, a.currentDocument) },
+        "action_undo" to { a -> EditorChanges.undo(a) },
+        "action_redo" to { a -> EditorChanges.redo(a) },
+        "action_insert_color" to { a -> EditCommands.insertColor(a) },
+        "action_expand" to { a -> EmmetBridge.expand(a, a.textEditor, a.emmetSyntaxName, a.emmetIndent) },
+        "action_toggle_comment" to { a -> LineComments.toggle(a, a.textEditor, a.emmetSyntaxName) },
+        "action_wrap_abbreviation" to { a -> EmmetBridge.wrap(a, a.textEditor, a.emmetSyntaxName, a.emmetIndent) },
+        "action_move_up" to { a -> LineActions.moveUp(a, a.textEditor, a.emmetSyntaxName) },
+        "action_move_down" to { a -> LineActions.moveDown(a, a.textEditor, a.emmetSyntaxName) },
+        "action_change_case" to { a -> LineActions.changeCase(a, a.textEditor, a.emmetSyntaxName) },
+        "action_sort_lines" to { a -> LineActions.sortLines(a, a.textEditor, a.emmetSyntaxName) },
+        "action_remove_duplicates" to { a -> LineActions.removeDuplicates(a, a.textEditor, a.emmetSyntaxName) },
+        "action_find" to { a -> FindPanel.toggle(a) },
+        "action_goto" to { a -> EditCommands.gotoLineDialog(a) },
+        "action_share" to { a -> send(a, a.compatDocument() as Document?) },
+        "action_preview" to { a -> EditCommands.openInBrowser(a) },
+        "action_create_shortcut" to { a -> EditCommands.createShortcut(a) },
+        "action_settings" to { a -> EditCommands.openPreferences(a) },
+        "action_syntax" to { a -> EditorLook.changeSyntax(a) },
+        "action_exit" to { a -> EditorState.exit(a) },
+    )
+
+    @JvmStatic
+    val ids: Set<String> get() = actions.keys
+
+    /** Wykonuje akcję [id]; false – nieznany identyfikator. */
+    @JvmStatic
+    fun run(a: CodeActivity, id: String): Boolean {
+        val action = actions[id] ?: return false
+        action(a)
+        return true
+    }
+}

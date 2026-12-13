@@ -10,7 +10,7 @@ util.Base64 → com.code.ide.compat.B64, bez requestLegacyExternalStorage.
 Użycie: apply.py <projekt apktool> <katalog łatki>
         apply.py --version-code
         apply.py --check-modes <tryby z APK> <syntax/modes>    (kontrola w tools/check_apk.sh)"""
-import json, pathlib, re, struct, sys
+import json, pathlib, re, shutil, struct, sys
 import xml.etree.ElementTree as ET
 
 VERSION = '2.0.0'
@@ -1035,10 +1035,10 @@ def m5h_open_save(R):
 def r_fields(R):
     """Pola klas lib/R$… dla nazw z stubs/…/lib/R.java (Kotlin czyta je w czasie działania): brakujące pole
     (zasób był wołany w smali stałą 0x7f…) dopisane z public.xml – inaczej NoSuchFieldError (zamknięcie karty, 1.0 M5)."""
-    stub = rd(pathlib.Path(__file__).parent/'stubs/com/aor/droidedit/lib/R.java')
+    stub = rd(pathlib.Path(__file__).parent/'stubs/com/code/ide/R.java')
     pub = rd(R/'res/values/public.xml'); n = 0
     for typ, body in re.findall(r'class (\w+) \{\s*public static int ([^;]*);', stub):
-        f = R/f'smali/com/aor/droidedit/lib/R${typ}.smali'; t = rd(f)
+        f = R/f'smali/com/code/ide/R${typ}.smali'; t = rd(f)
         for name in re.split(r'[\s,]+', body.strip()):
             if re.search(rf'^\.field public static final {name}:I', t, re.M): continue
             m = re.search(rf'<public type="{typ}" name="{name}" id="(0x[0-9a-f]+)" />', pub)
@@ -1807,6 +1807,34 @@ def m5ad_views(R):
     print(f'  M5ad widoki, Style i Shortcut → Kotlin ({len(gone)} plików smali), zostają klasy R: {len(left)}')
 
 
+def m5ad_packages(R):
+    """M5ad (2): bez śladu po DroidEdit: klasy R → com.code.ide.R, pro/R usunięte; manifest (CodeActivity,
+    help.HelpPageViewer, settings.*), widoki w układach (com.code.ide.editor.*), styl DroidEdit.Theme → Code.Theme.
+    Zostaje tylko informacja o prawach autorskich w pomocy (about.html)."""
+    old = R/'smali/com/aor/droidedit'; new = R/'smali/com/code/ide'; new.mkdir(parents=True, exist_ok=True)
+    (old/'pro/R.smali').unlink()
+    for q in sorted((old/'lib').glob('R*.smali')):
+        wr(new/q.name, rd(q).replace('Lcom/aor/droidedit/lib/R', 'Lcom/code/ide/R').replace(' DroidEdit_Theme:I', ' Code_Theme:I'))
+        q.unlink()
+    assert not list(old.rglob('*.smali')), 'smali com.aor.droidedit'
+    shutil.rmtree(R/'smali/com/aor')
+    m = R/'AndroidManifest.xml'; t = rd(m)
+    for a, b in (('com.aor.droidedit.DroidEditProActivity', 'com.code.ide.CodeActivity'),
+                 ('com.aor.droidedit.custom.HelpPageViewer', 'com.code.ide.help.HelpPageViewer'),
+                 ('com.aor.droidedit.preferences.', 'com.code.ide.settings.')):
+        assert a in t, a; t = t.replace(a, b)
+    wr(m, t)
+    for q in R.glob('res/layout*/*.xml'):
+        t = rd(q)
+        if 'com.aor.droidedit.custom.' in t: wr(q, t.replace('com.aor.droidedit.custom.', 'com.code.ide.editor.'))
+    for q in (R/'res/values/styles.xml', R/'res/values/public.xml'):
+        t = rd(q); assert 'name="DroidEdit.Theme"' in t, q; wr(q, t.replace('name="DroidEdit.Theme"', 'name="Code.Theme"'))
+    left = [str(q.relative_to(R)) for q in [m, *R.glob('smali*/**/*.smali'), *R.glob('res/**/*.xml'), *R.glob('assets/**/*')]
+            if q.is_file() and q.name != 'about.html' and b'droidedit' in q.read_bytes().lower()]
+    assert not left, left
+    print('  M5ad pakiety com.code.ide: klasy R, manifest, układy, styl Code.Theme')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1885,6 +1913,7 @@ def main(root, patch):
     m5ab_forwarders(R)
     m5ac_activity(R)
     m5ad_views(R)
+    m5ad_packages(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())

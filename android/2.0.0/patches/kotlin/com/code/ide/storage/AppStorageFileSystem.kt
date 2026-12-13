@@ -1,12 +1,12 @@
 package com.code.ide.storage
 
 import android.content.Context
-import com.aor.droidedit.fs.implementation.FSElement
-import com.aor.droidedit.fs.implementation.FSFolder
-import com.aor.droidedit.fs.implementation.FileSystem
-import com.aor.droidedit.fs.implementation.local.LocalFile
-import com.aor.droidedit.fs.implementation.local.LocalFolder
-import com.aor.droidedit.fs.implementation.local.LocalFileSystem
+import com.code.ide.fs.implementation.FSElement
+import com.code.ide.fs.implementation.FSFolder
+import com.code.ide.fs.implementation.FileSystem
+import com.code.ide.fs.implementation.local.LocalFile
+import com.code.ide.fs.implementation.local.LocalFolder
+import com.code.ide.fs.implementation.local.LocalFileSystem
 import com.code.ide.compat.PlatformCompat
 import java.io.File
 import java.io.IOException

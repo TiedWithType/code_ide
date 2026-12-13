@@ -29,7 +29,7 @@ import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
 import android.widget.Toast
-import com.aor.droidedit.DroidEditActivity
+import com.code.ide.CodeActivity
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
@@ -41,7 +41,7 @@ import java.util.WeakHashMap
  *
  * 2026.12.13 (Kotlin): karta w kolorach aplikacji (Material You, Quicksand), ikony „Ukryj” i „Zamknij”
  * z opisami dla czytników ekranu zamiast nagłówka-napisu, ikony rodzaju podpowiedzi i podgląd
- * rozwinięcia; bezpośrednie wywołania DroidEditActivity zamiast refleksji przy każdym klawiszu;
+ * rozwinięcia; bezpośrednie wywołania CodeActivity zamiast refleksji przy każdym klawiszu;
  * silnik Emmet współdzielony z EmmetBridge.
  *
  * 2.0.0 (M4d): pasek jest stałym oknem – nie znika przy każdym klawiszu ani przy ruchu kursora, tylko
@@ -355,14 +355,14 @@ class EditorAssist private constructor(private val activity: Activity, private v
             return (if (nl >= 0) t.substring(0, nl).trimEnd() + " …" else t).take(120)
         }
 
-        private fun host(editor: EditText): DroidEditActivity? {
+        private fun host(editor: EditText): CodeActivity? {
             var c: Context? = editor.context
             while (c is ContextWrapper && c !is Activity) {
                 val base = c.baseContext
                 if (base === c) break
                 c = base
             }
-            return c as? DroidEditActivity
+            return c as? CodeActivity
         }
 
         internal fun automatic(editor: EditText) = try { host(editor)?.compatAutomaticEdit() ?: false } catch (e: Exception) { false }

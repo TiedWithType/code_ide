@@ -2,7 +2,7 @@ package com.code.ide.compat
 
 import android.app.AlertDialog
 import android.content.DialogInterface
-import com.aor.droidedit.document.Document
+import com.code.ide.document.Document
 
 /**
  * Okno „Zapisać zmiany?” przy zamykaniu pliku (wołane ze smali): tytuł bez ikony,

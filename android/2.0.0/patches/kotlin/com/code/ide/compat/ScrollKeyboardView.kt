@@ -1,5 +1,7 @@
 package com.code.ide.compat
 
+import com.code.ide.CodeActivity
+
 import android.content.Context
 import android.inputmethodservice.KeyboardView
 import android.util.AttributeSet
@@ -13,7 +15,7 @@ import kotlin.math.abs
 /**
  * Wiersz dodatkowych klawiszy (zamiast KeyboardView w editor_view*.xml). Gdy [scrollable] (wiersz akcji włączony),
  * cały wiersz jest szerszy od ekranu i przewija się w bok przeciągnięciem palca; dotknięcie działa jak dotąd.
- * Przewijanie przez translationX – pole i metody, których używa DroidEditActivity, zostają bez zmian.
+ * Przewijanie przez translationX – pole i metody, których używa CodeActivity, zostają bez zmian.
  */
 class ScrollKeyboardView : KeyboardView {
     // konstruktor 2-argumentowy musi wołać ten sam z KeyboardView: domyślny styl (keyboardViewStyle) daje kolor

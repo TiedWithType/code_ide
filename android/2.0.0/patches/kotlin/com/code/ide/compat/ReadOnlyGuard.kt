@@ -2,8 +2,8 @@ package com.code.ide.compat
 
 import android.preference.PreferenceManager
 import android.widget.Toast
-import com.aor.droidedit.DroidEditActivity
-import com.aor.droidedit.document.Document
+import com.code.ide.CodeActivity
+import com.code.ide.document.Document
 import java.util.Collections
 import java.util.WeakHashMap
 
@@ -16,7 +16,7 @@ object ReadOnlyGuard {
     private val told: MutableSet<Document> = Collections.newSetFromMap(WeakHashMap())
 
     @JvmStatic
-    fun apply(activity: DroidEditActivity) {
+    fun apply(activity: CodeActivity) {
         val editor = activity.compatEditor() ?: return
         val doc = activity.compatDocument() as? Document
         @Suppress("DEPRECATION")

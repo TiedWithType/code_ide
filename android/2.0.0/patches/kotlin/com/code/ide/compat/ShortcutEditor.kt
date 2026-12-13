@@ -5,7 +5,7 @@ import android.content.Context
 import android.view.KeyEvent
 import android.view.View
 import android.widget.TextView
-import com.aor.droidedit.preferences.Shortcut
+import com.code.ide.settings.Shortcut
 
 /**
  * Okno edycji skrótu (Ustawienia → Skróty) obsługiwane dotykiem: Ctrl / Shift / Alt przełączają się dotknięciem,

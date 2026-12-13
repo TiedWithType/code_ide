@@ -18,7 +18,7 @@ import java.util.regex.Pattern
 import java.util.regex.PatternSyntaxException
 import javax.xml.parsers.SAXParserFactory
 
-private const val TAG = "DroidEdit"
+private const val TAG = "CodeIDE"
 
 /** An edit mode from the catalog; its rules (TokenMarker) are loaded on first use. */
 class Mode(private val name: String) {

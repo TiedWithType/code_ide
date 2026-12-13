@@ -10,9 +10,9 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import com.aor.droidedit.fs.implementation.FileSystem
-import com.aor.droidedit.fs.implementation.local.LocalFileSystem
-import com.aor.droidedit.fs.implementation.recent.RecentFileSystem
+import com.code.ide.fs.implementation.FileSystem
+import com.code.ide.fs.implementation.local.LocalFileSystem
+import com.code.ide.fs.implementation.recent.RecentFileSystem
 import com.code.ide.compat.AppUi
 
 /**
