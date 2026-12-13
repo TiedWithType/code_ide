@@ -55,3 +55,5 @@
 2.0.0|x|b|64b1dd48…8a69: M5d + EditorToolbar; check_apk OK; punkty 36–39 niesprawdzone
 2.0.0|x|f|M5e: własny nagłówek EditorToolbar zamiast paska akcji: 2 rzędy przycisków (pliki/historia + ⋮, edycja) i karty dokumentów (zamiast kart ActionBar, $65); menu opcji tylko jako lista pod ⋮ / klawisz Menu; invalidateOptionsMenu → EditorToolbar.update
 2.0.0|x|b|0ce782dd…6636: M5e; check_apk OK; punkty 36–39 niesprawdzone
+2.0.0|x|p|M5e: karty jak systemowe (prośba użytkownika): równa szerokość gdy się mieszczą, inaczej przewijane; tekst wyśrodkowany; podkreślenie akcentem 2 dp; efekt dotknięcia
+2.0.0|x|b|e2c6c420…2a05: M5e karty; check_apk OK; punkty 36–39 niesprawdzone

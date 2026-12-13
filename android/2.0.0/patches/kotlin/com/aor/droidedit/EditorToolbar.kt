@@ -1,9 +1,9 @@
 package com.aor.droidedit
 
-import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
@@ -73,10 +73,10 @@ object EditorToolbar {
         head.addView(row(a, FILE_ROW), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(a, 48)))
         head.addView(row(a, EDIT_ROW), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(a, 44)))
         val tabs = HorizontalScrollView(a).apply {
-            tag = "tabs"; isHorizontalScrollBarEnabled = false
+            tag = "tabs"; isHorizontalScrollBarEnabled = false; isFillViewport = true
             addView(LinearLayout(a).apply { tag = "strip"; orientation = LinearLayout.HORIZONTAL })
         }
-        head.addView(tabs, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(a, 44)))
+        head.addView(tabs, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(a, 48)))
         val column = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
         content.removeView(root)
         column.addView(head, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -131,7 +131,10 @@ object EditorToolbar {
         popup.show()
     }
 
-    /** Karty dokumentów (dawniej karty ActionBar w updateTabs): nazwa + znacznik zmian, dotknięcie = przełącz. */
+    /**
+     * Karty dokumentów jak systemowe karty paska akcji (dawniej updateTabs): gdy się mieszczą – równa szerokość
+     * na cały pasek, inaczej przewijane; tekst wyśrodkowany, bieżąca karta podkreślona kolorem akcentu.
+     */
     @JvmStatic
     fun tabs(a: DroidEditActivity) {
         val head = install(a) ?: return
@@ -148,23 +151,35 @@ object EditorToolbar {
                 gravity = Gravity.CENTER
                 setPadding(dp(a, 16), 0, dp(a, 16), 0)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-                maxWidth = dp(a, 220); maxLines = 1; ellipsize = TextUtils.TruncateAt.MIDDLE
+                isAllCaps = false; maxWidth = dp(a, 240); maxLines = 1; ellipsize = TextUtils.TruncateAt.MIDDLE
                 setOnClickListener { if (i != a.currentDocument) a.changeDocument(i, true) }
-            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            })
         }
+        val ripple = a.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
+        var total = 0
         for (i in docs.indices) {
             val d = docs[i] as? Document ?: continue
             val tv = strip.getChildAt(i) as TextView
             val selected = i == a.currentDocument
             tv.text = d.getName() + d.getChangedMark()
             tv.setTextColor(if (selected) primary else secondary)
-            tv.typeface = Typeface.create(AppUi.font(a) ?: Typeface.DEFAULT, if (selected) Typeface.BOLD else Typeface.NORMAL)
-            tv.background = if (!selected) null else GradientDrawable().apply { setColor(accent) }.let { bar ->
-                android.graphics.drawable.LayerDrawable(arrayOf(bar)).apply {
-                    setLayerGravity(0, Gravity.BOTTOM or Gravity.FILL_HORIZONTAL); setLayerHeight(0, dp(a, 3))
-                }
+            val layers = mutableListOf<Drawable>()
+            ripple.getDrawable(0)?.let { layers += it }
+            if (selected) layers += GradientDrawable().apply { setColor(accent) }
+            tv.background = LayerDrawable(layers.toTypedArray()).apply {
+                if (selected) { setLayerGravity(layers.size - 1, Gravity.BOTTOM or Gravity.FILL_HORIZONTAL); setLayerHeight(layers.size - 1, dp(a, 2)) }
             }
+            tv.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+            total += tv.measuredWidth
         }
-        strip.getChildAt(a.currentDocument)?.let { v -> scroll.post { scroll.smoothScrollTo(v.left - dp(a, 24), 0) } }
+        ripple.recycle()
+        val width = scroll.width.takeIf { it > 0 } ?: a.resources.displayMetrics.widthPixels
+        val fit = total <= width   // jak ScrollingTabContainerView: mieszczą się → równe części paska
+        for (i in 0 until strip.childCount) strip.getChildAt(i).layoutParams = if (fit)
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+        else LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        if (!fit) strip.getChildAt(a.currentDocument)?.let { v ->
+            scroll.post { scroll.smoothScrollTo(v.left - (scroll.width - v.width) / 2, 0) }
+        }
     }
 }
