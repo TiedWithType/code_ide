@@ -1652,6 +1652,28 @@ def m5w_state(R):
     print(f'  M5w stan aktywności → EditorState, access$ {acc}')
 
 
+def m5x_look(R):
+    """M5x: motyw, czcionka, sprawdzanie pisowni i wybór składni → EditorLook (Kotlin); $56, $56$1, $56$2 usunięte.
+    changeTheme zostaje jako jednolinijkowiec (pole currentTheme typu Theme – czyta je SyntaxHighLight)."""
+    d = R/'smali/com/aor/droidedit'
+    f = d/'DroidEditActivity.smali'; t = rd(f)
+    t = replace_method(t, 'changeTheme(Ljava/lang/String;)V',
+        f'    .locals 1\n\n    invoke-static {{p0, p1}}, Lcom/aor/droidedit/EditorLook;->theme({DA}Ljava/lang/String;)Lcom/aor/droidedit/theme/Theme;\n\n'
+        f'    move-result-object v0\n\n    iput-object v0, p0, {DA}->currentTheme:Lcom/aor/droidedit/theme/Theme;\n\n    return-void\n')
+    t = re.sub(r'invoke-(?:virtual|direct) \{(p0|v\d+)\}, ' + re.escape(DA) + r'->updateSpellCheckerState\(\)V',
+               r'invoke-static {\1}, Lcom/aor/droidedit/EditorLook;->spellAndFont(' + DA + ')V', t)
+    for m in ('changeSyntax()V', 'updateSpellCheckerState()V', 'setSpellCheckerState(Z)V'):
+        a, b = smali_method(t, m); t = t[:a] + t[b:]
+    wr(f, t)
+    for c in ('56$1', '56$2', '56'):
+        (d/f'DroidEditActivity${c}.smali').unlink()
+    acc = drop_unused_accessors(R, f)
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    for s in ('DroidEditActivity$56', '->changeSyntax(', '->updateSpellCheckerState(', '->setSpellCheckerState('):
+        assert s not in code, s
+    print(f'  M5x motyw/czcionka/pisownia/składnia → EditorLook, access$ {acc}')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1723,6 +1745,7 @@ def main(root, patch):
     m5u_create(R)
     m5v_layout(R)
     m5w_state(R)
+    m5x_look(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())

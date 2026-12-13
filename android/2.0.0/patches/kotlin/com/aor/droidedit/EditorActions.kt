@@ -30,7 +30,7 @@ object EditorActions {
         "action_preview" to { a -> EditCommands.openInBrowser(a) },
         "action_create_shortcut" to { a -> EditCommands.createShortcut(a) },
         "action_settings" to { a -> EditCommands.openPreferences(a) },
-        "action_syntax" to { a -> a.changeSyntax() },
+        "action_syntax" to { a -> EditorLook.changeSyntax(a) },
         "action_exit" to { a -> EditorState.exit(a) },
     )
 

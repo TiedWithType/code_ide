@@ -53,8 +53,6 @@ public class DroidEditActivity extends android.app.Activity {
     public android.inputmethodservice.KeyboardView keyboard;
     public android.widget.FrameLayout editorOuterLayout;
     public java.util.ArrayList openDocuments;
-    public void updateSpellCheckerState() {}
-    public void changeSyntax() {}
     public void executeUndoAction() {}
     public void executeRedoAction() {}
     public void closeDocument(int i) {}
@@ -69,7 +67,6 @@ public class DroidEditActivity extends android.app.Activity {
     public int highlightSize, previousLineCount;
     public android.widget.TextView textInfo, lineNumbers;
     public boolean mTextInfo, textWrap, syntaxHighlighting;
-    public void changeTheme(String id) {}
     // M5t EditorController.create
     public android.view.View lineDivider;
     public android.widget.ProgressBar mProgress;
@@ -81,6 +78,7 @@ public class DroidEditActivity extends android.app.Activity {
     protected android.widget.LinearLayout keyboardLayout;
     public void initializeLeftDrawer() {}
     // M5w EditorState
+    public void changeTheme(String id) {}
     protected Action mWaitingAction;
     public void updateReplaceState() {}
 }

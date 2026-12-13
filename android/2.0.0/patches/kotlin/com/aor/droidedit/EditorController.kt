@@ -133,7 +133,7 @@ object EditorController {
         a.documentListDrawer.visibility = View.GONE
         @Suppress("DEPRECATION")
         if (p.getBoolean("lowProfile", false)) a.editorOuterLayout.systemUiVisibility = View.SYSTEM_UI_FLAG_LOW_PROFILE
-        a.updateSpellCheckerState()
+        EditorLook.spellAndFont(a)
         EditorLoad.start(a)
         Handler(Looper.getMainLooper()).postDelayed({ EditorLayout.menus(a) }, 500)
         a.textEditor.requestReflow()
@@ -142,7 +142,7 @@ object EditorController {
     /** Tekst dokumentu do pola bez zapisu w historii; [keep] przywraca zaznaczenie i przewinięcie. */
     @JvmStatic fun update(a: DroidEditActivity, keep: Boolean) {
         val d = a.compatDocument() as? Document ?: return
-        a.updateSpellCheckerState()
+        EditorLook.spellAndFont(a)
         a.autoTextChange = true
         try { a.textEditor.setText(d.getText()) } finally { a.autoTextChange = false }
         if (keep) {

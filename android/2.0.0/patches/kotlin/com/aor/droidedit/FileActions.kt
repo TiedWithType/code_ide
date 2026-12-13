@@ -281,7 +281,7 @@ object FileActions {
                         a.updateFooter()
                         a.notifyDocumentListChanged()
                         if (changedPath) {
-                            a.updateSpellCheckerState()
+                            EditorLook.spellAndFont(a)
                             a.syntaxHighlight(0, a.textEditor.length(), true)
                             removeOtherCopies(a, d)
                             a.changeDocument(docs(a).indexOf(d), true)

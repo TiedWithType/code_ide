@@ -32,7 +32,7 @@ object EditorMenu {
     private val TOGGLES = listOf(
         Toggle("ic_sheet_read_only", "action_bar_read_only", "readOnly") { a, _ -> ReadOnlyGuard.apply(a) },
         Toggle("ic_sheet_keys", "action_bar_extra_keys", "extraKeys") { a, on -> a.extraKeys = on; ExtraKeys.update(a) },
-        Toggle("ic_sheet_spell", "action_bar_writer_mode", "spellCheck") { a, _ -> a.updateSpellCheckerState() },
+        Toggle("ic_sheet_spell", "action_bar_writer_mode", "spellCheck") { a, _ -> EditorLook.spellAndFont(a) },
     )
 
     @Suppress("DEPRECATION")
