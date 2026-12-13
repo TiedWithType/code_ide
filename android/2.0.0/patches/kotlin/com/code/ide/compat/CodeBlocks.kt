@@ -92,7 +92,9 @@ object CodeBlocks {
         val group = when (lower) {
             "tsx" -> "jsx"
             "xsl", "svg" -> "xml"
-            "php", "shtml", "rhtml", "jsp", "gsp", "asp", "vue", "fhtml", "jhtml", "django", "smarty" -> "html"
+            "php", "shtml", "rhtml", "jsp", "gsp", "asp", "vue", "svelte", "django", "smarty", "handlebars", "jinja", "twig", "liquid" -> "html"
+            "scss", "sass", "less" -> "css"
+            "cuda" -> "c++"
             else -> null
         }
         return listOfNotNull(lower.ifEmpty { null }, group, SnippetData.ALL).distinct()

@@ -28,11 +28,13 @@ object PairRules {
         "html", "xhtml", "xml", "svg", "vue", "jsx", "tsx", "javascript", "js", "typescript", "ts", "css", "scss",
         "sass", "json", "jsonc", "json5", "java", "kotlin", "php", "text", "txt", "", "c", "c++", "c#", "go",
         "swift", "dart", "scala", "groovy", "gradle", "objectivec", "d", "haxe", "vala", "actionscript",
-        "coffeescript", "graphql", "hlsl", "javafx", "aspectj", "beanshell", "less", "sbt" -> C_LIKE
+        "coffeescript", "graphql", "hlsl", "aspectj", "beanshell", "less", "sbt", "svelte", "handlebars", "jinja", "twig", "liquid",
+        "zig", "glsl", "wgsl", "cuda", "protobuf", "solidity" -> C_LIKE
         "rust" -> Profile(Comments.C, "\"`")
         "smali" -> Profile(Comments.HASH, "\"")
         "python", "ruby", "perl", "shellscript", "yaml", "toml", "r", "makefile", "cmake", "powershell",
-        "dockerfile", "properties", "ini", "awk", "tcl", "rakefile", "hcl", "nim", "elixir", "nushell" -> HASH
+        "dockerfile", "properties", "ini", "awk", "tcl", "rakefile", "hcl", "nim", "elixir", "nushell", "julia", "nix", "fish", "nginx" -> HASH
+        "ocaml", "fsharp", "elm" -> Profile(Comments.NONE, "\"")
         "sql", "mysql", "postgresql", "plsql", "transactsql", "lua", "haskell" -> Profile(Comments.NONE, "\"'`")
         else -> if (s.isEmpty()) C_LIKE else null
     }

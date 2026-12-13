@@ -1,0 +1,104 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE MODE SYSTEM "../xmode.dtd">
+<!-- Mermaid. Code IDE 2.0.0 (2026-12), na podstawie dokumentacji języka: https://mermaid.js.org/intro/syntax-reference.html -->
+<MODE>
+  <PROPS>
+    <PROPERTY NAME="lineComment" VALUE="%%"/>
+  </PROPS>
+  <RULES IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE" NO_WORD_SEP="-_">
+    <EOL_SPAN TYPE="COMMENT2">%%</EOL_SPAN>
+    <SPAN TYPE="KEYWORD2">
+      <BEGIN>%%{</BEGIN>
+      <END>}%%</END>
+    </SPAN>
+    <SPAN TYPE="LITERAL1" NO_LINE_BREAK="TRUE">
+      <BEGIN>&quot;</BEGIN>
+      <END>&quot;</END>
+    </SPAN>
+    <SEQ_REGEXP TYPE="OPERATOR" HASH_CHARS="&lt;-=.|">(?:&lt;?[-=.]{2,}[-&gt;ox]?|[-=.]+&gt;&gt;?|-[)x]|--[x)]|\|)</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="DIGIT" HASH_CHARS="0123456789" AT_WORD_START="TRUE">[0-9]+(?:\.[0-9]+)?(?![\w.])</SEQ_REGEXP>
+    <SEQ TYPE="OPERATOR">;</SEQ>
+    <SEQ TYPE="OPERATOR">&amp;</SEQ>
+    <SEQ TYPE="OPERATOR">,</SEQ>
+    <SEQ TYPE="OPERATOR">]</SEQ>
+    <SEQ TYPE="OPERATOR">)</SEQ>
+    <SEQ TYPE="OPERATOR">{</SEQ>
+    <SEQ TYPE="OPERATOR">(</SEQ>
+    <SEQ TYPE="OPERATOR">[</SEQ>
+    <SEQ TYPE="OPERATOR">:</SEQ>
+    <SEQ TYPE="OPERATOR">}</SEQ>
+    <KEYWORDS>
+      <KEYWORD1>graph</KEYWORD1>
+      <KEYWORD1>flowchart</KEYWORD1>
+      <KEYWORD1>sequenceDiagram</KEYWORD1>
+      <KEYWORD1>classDiagram</KEYWORD1>
+      <KEYWORD1>stateDiagram</KEYWORD1>
+      <KEYWORD1>stateDiagram-v2</KEYWORD1>
+      <KEYWORD1>erDiagram</KEYWORD1>
+      <KEYWORD1>journey</KEYWORD1>
+      <KEYWORD1>gantt</KEYWORD1>
+      <KEYWORD1>pie</KEYWORD1>
+      <KEYWORD1>quadrantChart</KEYWORD1>
+      <KEYWORD1>requirementDiagram</KEYWORD1>
+      <KEYWORD1>gitGraph</KEYWORD1>
+      <KEYWORD1>mindmap</KEYWORD1>
+      <KEYWORD1>timeline</KEYWORD1>
+      <KEYWORD1>sankey-beta</KEYWORD1>
+      <KEYWORD1>xychart-beta</KEYWORD1>
+      <KEYWORD1>block-beta</KEYWORD1>
+      <KEYWORD1>packet-beta</KEYWORD1>
+      <KEYWORD1>kanban</KEYWORD1>
+      <KEYWORD1>architecture-beta</KEYWORD1>
+      <KEYWORD1>C4Context</KEYWORD1>
+      <KEYWORD1>subgraph</KEYWORD1>
+      <KEYWORD1>end</KEYWORD1>
+      <KEYWORD1>direction</KEYWORD1>
+      <KEYWORD1>participant</KEYWORD1>
+      <KEYWORD1>actor</KEYWORD1>
+      <KEYWORD1>as</KEYWORD1>
+      <KEYWORD1>loop</KEYWORD1>
+      <KEYWORD1>alt</KEYWORD1>
+      <KEYWORD1>else</KEYWORD1>
+      <KEYWORD1>opt</KEYWORD1>
+      <KEYWORD1>par</KEYWORD1>
+      <KEYWORD1>and</KEYWORD1>
+      <KEYWORD1>critical</KEYWORD1>
+      <KEYWORD1>break</KEYWORD1>
+      <KEYWORD1>rect</KEYWORD1>
+      <KEYWORD1>note</KEYWORD1>
+      <KEYWORD1>over</KEYWORD1>
+      <KEYWORD1>left</KEYWORD1>
+      <KEYWORD1>of</KEYWORD1>
+      <KEYWORD1>right</KEYWORD1>
+      <KEYWORD1>activate</KEYWORD1>
+      <KEYWORD1>deactivate</KEYWORD1>
+      <KEYWORD1>autonumber</KEYWORD1>
+      <KEYWORD1>class</KEYWORD1>
+      <KEYWORD1>state</KEYWORD1>
+      <KEYWORD1>title</KEYWORD1>
+      <KEYWORD1>section</KEYWORD1>
+      <KEYWORD1>dateFormat</KEYWORD1>
+      <KEYWORD1>axisFormat</KEYWORD1>
+      <KEYWORD1>excludes</KEYWORD1>
+      <KEYWORD1>includes</KEYWORD1>
+      <KEYWORD1>todayMarker</KEYWORD1>
+      <KEYWORD1>commit</KEYWORD1>
+      <KEYWORD1>branch</KEYWORD1>
+      <KEYWORD1>checkout</KEYWORD1>
+      <KEYWORD1>merge</KEYWORD1>
+      <KEYWORD1>cherry-pick</KEYWORD1>
+      <KEYWORD1>classDef</KEYWORD1>
+      <KEYWORD1>linkStyle</KEYWORD1>
+      <KEYWORD1>style</KEYWORD1>
+      <KEYWORD1>click</KEYWORD1>
+      <KEYWORD1>callback</KEYWORD1>
+      <KEYWORD1>call</KEYWORD1>
+      <KEYWORD1>href</KEYWORD1>
+      <KEYWORD1>TB</KEYWORD1>
+      <KEYWORD1>TD</KEYWORD1>
+      <KEYWORD1>BT</KEYWORD1>
+      <KEYWORD1>RL</KEYWORD1>
+      <KEYWORD1>LR</KEYWORD1>
+    </KEYWORDS>
+  </RULES>
+</MODE>

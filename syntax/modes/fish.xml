@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE MODE SYSTEM "../xmode.dtd">
+<!-- fish. Code IDE 2.0.0 (2026-12), na podstawie dokumentacji języka: https://fishshell.com/docs/current/language.html -->
+<MODE>
+  <PROPS>
+    <PROPERTY NAME="lineComment" VALUE="#"/>
+  </PROPS>
+  <RULES IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE" NO_WORD_SEP="_-">
+    <EOL_SPAN TYPE="COMMENT2">#</EOL_SPAN>
+    <SPAN TYPE="LITERAL1" ESCAPE="\">
+      <BEGIN>&quot;</BEGIN>
+      <END>&quot;</END>
+    </SPAN>
+    <SPAN TYPE="LITERAL1" ESCAPE="\">
+      <BEGIN>'</BEGIN>
+      <END>'</END>
+    </SPAN>
+    <SEQ_REGEXP TYPE="LABEL" HASH_CHARS="$">\$[A-Za-z_][\w]*</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="DIGIT" HASH_CHARS="0123456789" AT_WORD_START="TRUE">[0-9]+(?:\.[0-9]+)?(?![\w.])</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="KEYWORD2" HASH_CHARS="-" AT_WORD_START="TRUE">--?[A-Za-z][\w-]*</SEQ_REGEXP>
+    <SEQ TYPE="OPERATOR">&amp;&amp;</SEQ>
+    <SEQ TYPE="OPERATOR">||</SEQ>
+    <SEQ TYPE="OPERATOR">2&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">&gt;&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">&amp;&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">;</SEQ>
+    <SEQ TYPE="OPERATOR">]</SEQ>
+    <SEQ TYPE="OPERATOR">)</SEQ>
+    <SEQ TYPE="OPERATOR">&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">{</SEQ>
+    <SEQ TYPE="OPERATOR">(</SEQ>
+    <SEQ TYPE="OPERATOR">|</SEQ>
+    <SEQ TYPE="OPERATOR">&lt;</SEQ>
+    <SEQ TYPE="OPERATOR">[</SEQ>
+    <SEQ TYPE="OPERATOR">}</SEQ>
+    <SEQ TYPE="OPERATOR">=</SEQ>
+    <SEQ TYPE="OPERATOR">*</SEQ>
+    <SEQ TYPE="OPERATOR">&amp;</SEQ>
+    <KEYWORDS>
+      <KEYWORD1>function</KEYWORD1>
+      <KEYWORD1>end</KEYWORD1>
+      <KEYWORD1>if</KEYWORD1>
+      <KEYWORD1>else</KEYWORD1>
+      <KEYWORD1>switch</KEYWORD1>
+      <KEYWORD1>case</KEYWORD1>
+      <KEYWORD1>for</KEYWORD1>
+      <KEYWORD1>in</KEYWORD1>
+      <KEYWORD1>while</KEYWORD1>
+      <KEYWORD1>begin</KEYWORD1>
+      <KEYWORD1>return</KEYWORD1>
+      <KEYWORD1>break</KEYWORD1>
+      <KEYWORD1>continue</KEYWORD1>
+      <KEYWORD1>and</KEYWORD1>
+      <KEYWORD1>or</KEYWORD1>
+      <KEYWORD1>not</KEYWORD1>
+      <KEYWORD1>set</KEYWORD1>
+      <KEYWORD1>set_color</KEYWORD1>
+      <KEYWORD1>status</KEYWORD1>
+      <KEYWORD1>test</KEYWORD1>
+      <KEYWORD1>command</KEYWORD1>
+      <KEYWORD1>builtin</KEYWORD1>
+      <KEYWORD1>source</KEYWORD1>
+      <KEYWORD1>exit</KEYWORD1>
+      <KEYWORD1>emit</KEYWORD1>
+      <KEYWORD1>functions</KEYWORD1>
+      <KEYWORD1>abbr</KEYWORD1>
+      <KEYWORD1>alias</KEYWORD1>
+      <KEYWORD1>argparse</KEYWORD1>
+      <KEYWORD1>string</KEYWORD1>
+      <KEYWORD1>math</KEYWORD1>
+      <KEYWORD1>read</KEYWORD1>
+      <KEYWORD1>echo</KEYWORD1>
+      <KEYWORD1>printf</KEYWORD1>
+      <KEYWORD1>contains</KEYWORD1>
+      <KEYWORD1>count</KEYWORD1>
+      <KEYWORD1>random</KEYWORD1>
+      <KEYWORD1>eval</KEYWORD1>
+      <KEYWORD1>exec</KEYWORD1>
+      <LITERAL2>true</LITERAL2>
+      <LITERAL2>false</LITERAL2>
+    </KEYWORDS>
+  </RULES>
+</MODE>

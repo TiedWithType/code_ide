@@ -27,7 +27,7 @@ labels = collections.Counter(e.get('LABEL') for e in cat.iter('MODE') if e.get('
 for e in cat.iter('MODE'):
     lab = e.get('LABEL')
     if lab and labels[lab] > 1: add('catalog', 'label-dup', lab)
-    if not lab and e.get('FILE') not in referenced and e.get('NAME') != 'TXT': add('catalog', 'no-label', e.get('NAME'))
+    if not lab and e.get('FILE') not in referenced: add('catalog', 'no-label', e.get('NAME'))
 for fname, t in files.items():
     sets = {r.get('SET') or 'MAIN' for r in t.iter('RULES')}
     for st in referenced.get(fname, ()):

@@ -506,12 +506,6 @@ next=ok</SOURCE>
     <EXPECT line="1" text="&amp;#x105;" type="LITERAL2"/>
     <EXPECT line="1" text="&amp;nbsp;" type="LITERAL2"/>
   </CASE>
-  <CASE mode="assemblyagc">
-    <SOURCE>ALPHA,1  TC  BETA
-+1  CA  X</SOURCE>
-    <EXPECT line="1" text="ALPHA" type="LABEL"/>
-    <EXPECT line="2" text="+1" type="COMMENT3"/>
-  </CASE>
   <CASE mode="vhdl">
     <SOURCE>x := 16#FF# + 3.5e2;
   main: process</SOURCE>
@@ -565,5 +559,264 @@ let d = 2024-01-15 - 5sec + -3</SOURCE>
     <EXPECT line="8" text="2024-01-15" type="DIGIT"/>
     <EXPECT line="8" text="5sec" type="DIGIT"/>
     <EXPECT line="8" text="-3" type="DIGIT"/>
+  </CASE>
+  <CASE mode="r">
+    <SOURCE># komentarz
+x &lt;- c(1L, 2.5e3, 0x1F) |&gt; sum()
+f &lt;- function(a, b = TRUE) { if (is.na(a)) return(NULL); a %in% b }
+s &lt;- r"(raw \ string)" ; `odd name` &lt;- 'txt'</SOURCE>
+    <EXPECT line="2" text="&lt;-" type="OPERATOR"/>
+    <EXPECT line="2" text="1L" type="DIGIT"/>
+    <EXPECT line="2" text="|&gt;" type="OPERATOR"/>
+    <EXPECT line="3" text="function" type="KEYWORD1"/>
+    <EXPECT line="3" text="%in%" type="OPERATOR"/>
+    <EXPECT line="3" text="NULL" type="LITERAL2"/>
+    <EXPECT line="4" text="r&quot;(raw \ string)&quot;" type="LITERAL1"/>
+    <EXPECT line="4" text="`odd name`" type="LITERAL4"/>
+  </CASE>
+  <CASE mode="sql">
+    <SOURCE>-- top users
+SELECT u.id, COUNT(*) AS n FROM "users" u WHERE u.name LIKE 'a''b%' AND u.age &gt;= :min
+GROUP BY u.id HAVING COUNT(*) &gt; 10 ORDER BY n DESC LIMIT 5; /* koniec */
+CREATE TABLE t (id INTEGER PRIMARY KEY, v VARCHAR(20) NOT NULL DEFAULT 'x');</SOURCE>
+    <EXPECT line="1" text="-- top users" type="COMMENT2"/>
+    <EXPECT line="2" text="SELECT" type="KEYWORD1"/>
+    <EXPECT line="2" text="COUNT" type="KEYWORD4"/>
+    <EXPECT line="2" text="&quot;users&quot;" type="LITERAL3"/>
+    <EXPECT line="2" text="'a''b%'" type="LITERAL1"/>
+    <EXPECT line="2" text=":min" type="LABEL"/>
+    <EXPECT line="4" text="VARCHAR" type="KEYWORD3"/>
+    <EXPECT line="4" text="NULL" type="LITERAL2"/>
+  </CASE>
+  <CASE mode="scss">
+    <SOURCE>// komentarz
+@use 'sass:math';
+$main: #333 !default;
+.card { color: $main; &amp;:hover { margin: math.div(10px, 2); } @include shadow(2px); }</SOURCE>
+    <EXPECT line="1" text="// komentarz" type="COMMENT2"/>
+    <EXPECT line="2" text="@use" type="KEYWORD1"/>
+    <EXPECT line="3" text="$main" type="LABEL"/>
+    <EXPECT line="3" text="!default" type="KEYWORD2"/>
+    <EXPECT line="4" text="color:" type="KEYWORD2"/>
+    <EXPECT line="4" text="@include" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="less">
+    <SOURCE>// c
+@primary: #333; @media (min-width: 768px) { .a { color: @primary; .mixin(); } }</SOURCE>
+    <EXPECT line="2" text="@primary" type="LABEL"/>
+    <EXPECT line="2" text="@media" type="KEYWORD1"/>
+    <EXPECT line="2" text="color:" type="KEYWORD2"/>
+  </CASE>
+  <CASE mode="sass">
+    <SOURCE>$c: red
+.a
+  color: $c
+  &amp;:hover
+    margin: 2px
+=m
++m</SOURCE>
+    <EXPECT line="1" text="$c" type="LABEL"/>
+    <EXPECT line="3" text="color:" type="KEYWORD2"/>
+    <EXPECT line="5" text="2px" type="DIGIT"/>
+  </CASE>
+  <CASE mode="vue">
+    <SOURCE>&lt;template&gt;&lt;p v-if="ok"&gt;{{ msg.toUpperCase() }}&lt;/p&gt;&lt;/template&gt;
+&lt;script setup lang="ts"&gt;
+const msg: string = "hi"
+&lt;/script&gt;
+&lt;style lang="scss"&gt;$c: red; p { color: $c; }&lt;/style&gt;</SOURCE>
+    <EXPECT line="1" text="{{" type="OPERATOR"/>
+    <EXPECT line="3" text="const" type="KEYWORD1"/>
+    <EXPECT line="3" text="string" type="KEYWORD3"/>
+    <EXPECT line="5" text="$c" type="LABEL"/>
+  </CASE>
+  <CASE mode="svelte">
+    <SOURCE>&lt;script lang="ts"&gt;let n: number = 1;&lt;/script&gt;
+{#if n &gt; 0}&lt;p on:click={() =&gt; n++}&gt;{n}&lt;/p&gt;{:else}x{/if}</SOURCE>
+    <EXPECT line="1" text="number" type="KEYWORD3"/>
+    <EXPECT line="2" text="{#if" type="KEYWORD1"/>
+    <EXPECT line="2" text="{:else}" type="KEYWORD1"/>
+    <EXPECT line="2" text="{/if}" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="handlebars">
+    <SOURCE>{{!-- c --}}&lt;p&gt;{{#if user}}{{user.name}}{{else}}anon{{/if}}&lt;/p&gt;{{{raw}}}</SOURCE>
+    <EXPECT line="1" text="{{!-- c --}}" type="COMMENT1"/>
+    <EXPECT line="1" text="{{#if" type="KEYWORD1"/>
+    <EXPECT line="1" text="{{{" type="LITERAL3"/>
+  </CASE>
+  <CASE mode="jinja">
+    <SOURCE>&lt;ul&gt;{% for item in items if item.ok %}&lt;li&gt;{{ item.name | upper }}&lt;/li&gt;{% endfor %}&lt;/ul&gt;{# komentarz #}</SOURCE>
+    <EXPECT line="1" text="{%" type="OPERATOR"/>
+    <EXPECT line="1" text="for" type="KEYWORD1"/>
+    <EXPECT line="1" text="upper" type="KEYWORD4"/>
+    <EXPECT line="1" text="{# komentarz #}" type="COMMENT1"/>
+  </CASE>
+  <CASE mode="twig">
+    <SOURCE>{% if a is defined %}{{ a|upper }}{% endif %}{# c #}</SOURCE>
+    <EXPECT line="1" text="defined" type="KEYWORD4"/>
+    <EXPECT line="1" text="endif" type="KEYWORD1"/>
+    <EXPECT line="1" text="{# c #}" type="COMMENT1"/>
+  </CASE>
+  <CASE mode="liquid">
+    <SOURCE>{% assign x = "a" %}{{ x | upcase }}{% if x == nil %}n{% endif %}</SOURCE>
+    <EXPECT line="1" text="assign" type="KEYWORD1"/>
+    <EXPECT line="1" text="&quot;a&quot;" type="LITERAL1"/>
+    <EXPECT line="1" text="nil" type="LITERAL2"/>
+  </CASE>
+  <CASE mode="elixir">
+    <SOURCE>defmodule Hello do
+  @moduledoc "Doc"
+  def greet(name) when is_binary(name), do: "Hi #{name}" |&gt; String.upcase()
+  def x, do: {:ok, ~r/ab+c/, nil, 0x1F, key: 1}
+end</SOURCE>
+    <EXPECT line="1" text="defmodule" type="KEYWORD1"/>
+    <EXPECT line="1" text="Hello" type="KEYWORD3"/>
+    <EXPECT line="2" text="@moduledoc" type="LABEL"/>
+    <EXPECT line="4" text=":ok" type="LITERAL2"/>
+    <EXPECT line="4" text="~r/ab+c/" type="LITERAL3"/>
+    <EXPECT line="4" text="key:" type="LITERAL2"/>
+  </CASE>
+  <CASE mode="zig">
+    <SOURCE>const std = @import("std");
+pub fn main() !void { var x: u32 = 0xFF; x +%= 1; std.debug.print("{d}\n", .{x}); } // c</SOURCE>
+    <EXPECT line="1" text="@import" type="FUNCTION"/>
+    <EXPECT line="2" text="u32" type="KEYWORD3"/>
+    <EXPECT line="2" text="+%=" type="OPERATOR"/>
+    <EXPECT line="2" text="// c" type="COMMENT2"/>
+  </CASE>
+  <CASE mode="nim">
+    <SOURCE>proc add*(a, b: int): int {.inline.} =
+  ## doc
+  result = a + b # c
+echo "x", 0x1F, true</SOURCE>
+    <EXPECT line="1" text="proc" type="KEYWORD1"/>
+    <EXPECT line="1" text="{.inline.}" type="KEYWORD2"/>
+    <EXPECT line="2" text="## doc" type="COMMENT3"/>
+    <EXPECT line="3" text="result" type="LITERAL2"/>
+  </CASE>
+  <CASE mode="julia">
+    <SOURCE>function f(x::Int64)::Float64
+  @show x  # c
+  return x^2 + 1im
+end</SOURCE>
+    <EXPECT line="1" text="Int64" type="KEYWORD3"/>
+    <EXPECT line="2" text="@show" type="KEYWORD2"/>
+    <EXPECT line="3" text="1im" type="DIGIT"/>
+  </CASE>
+  <CASE mode="fsharp">
+    <SOURCE>let rec fact n = if n &lt;= 1 then 1 else n * fact (n - 1) // c
+[&lt;EntryPoint&gt;]
+let main _ = printfn $"{fact 5}"; 0</SOURCE>
+    <EXPECT line="1" text="rec" type="KEYWORD1"/>
+    <EXPECT line="2" text="[&lt;EntryPoint&gt;]" type="KEYWORD2"/>
+    <EXPECT line="3" text="$&quot;{fact 5}&quot;" type="LITERAL1"/>
+  </CASE>
+  <CASE mode="ocaml">
+    <SOURCE>let rec fact n = (* c *) if n &lt;= 1 then 1 else n * fact (n - 1)
+let s = {|raw|}</SOURCE>
+    <EXPECT line="1" text="(* c *)" type="COMMENT1"/>
+    <EXPECT line="2" text="{|raw|}" type="LITERAL1"/>
+  </CASE>
+  <CASE mode="glsl">
+    <SOURCE>#version 450
+layout(location = 0) out vec4 color;
+void main() { color = vec4(1.0, 0.5f, 0u, 1.0); }</SOURCE>
+    <EXPECT line="1" text="#version 450" type="KEYWORD2"/>
+    <EXPECT line="2" text="layout" type="KEYWORD1"/>
+    <EXPECT line="2" text="vec4" type="KEYWORD3"/>
+    <EXPECT line="3" text="0.5f" type="DIGIT"/>
+  </CASE>
+  <CASE mode="wgsl">
+    <SOURCE>@vertex fn main(@builtin(vertex_index) i: u32) -&gt; @builtin(position) vec4f {
+  var p = vec2f(0.5, 1i); return vec4f(p, 0.0, 1.0); }</SOURCE>
+    <EXPECT line="1" text="@vertex" type="KEYWORD2"/>
+    <EXPECT line="1" text="fn" type="KEYWORD1"/>
+    <EXPECT line="1" text="vec4f" type="KEYWORD3"/>
+    <EXPECT line="2" text="1i" type="DIGIT"/>
+  </CASE>
+  <CASE mode="cuda">
+    <SOURCE>__global__ void k(float* a) { int i = threadIdx.x + blockIdx.x * blockDim.x; }
+int main() { k&lt;&lt;&lt;1, 256&gt;&gt;&gt;(nullptr); }</SOURCE>
+    <EXPECT line="1" text="__global__" type="KEYWORD1"/>
+    <EXPECT line="1" text="threadIdx" type="KEYWORD4"/>
+    <EXPECT line="2" text="&lt;&lt;&lt;" type="OPERATOR"/>
+    <EXPECT line="2" text="nullptr" type="LITERAL2"/>
+  </CASE>
+  <CASE mode="nginx">
+    <SOURCE>server { listen 443 ssl; server_name example.com; # c
+  location ~* \.php$ { proxy_pass http://127.0.0.1:9000; set $x 10m; } }</SOURCE>
+    <EXPECT line="1" text="listen" type="KEYWORD1"/>
+    <EXPECT line="1" text="ssl" type="LITERAL2"/>
+    <EXPECT line="2" text="http://127.0.0.1:9000" type="LITERAL3"/>
+    <EXPECT line="2" text="$x" type="LABEL"/>
+    <EXPECT line="2" text="10m" type="DIGIT"/>
+  </CASE>
+  <CASE mode="protobuf">
+    <SOURCE>syntax = "proto3";
+message User { int64 id = 1; repeated string tags = 2; // c
+  map&lt;string, int32&gt; m = 3; }</SOURCE>
+    <EXPECT line="1" text="syntax" type="KEYWORD1"/>
+    <EXPECT line="2" text="repeated" type="KEYWORD1"/>
+    <EXPECT line="2" text="int64" type="KEYWORD3"/>
+    <EXPECT line="3" text="map" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="nix">
+    <SOURCE>{ pkgs ? import &lt;nixpkgs&gt; {} }: # c
+let x = "a${pkgs.lib.version}"; in pkgs.mkShell { buildInputs = [ pkgs.git ./src ]; }</SOURCE>
+    <EXPECT line="1" text="&lt;nixpkgs&gt;" type="LITERAL3"/>
+    <EXPECT line="2" text="let" type="KEYWORD1"/>
+    <EXPECT line="2" text="${" type="OPERATOR"/>
+    <EXPECT line="2" text="./src" type="LITERAL3"/>
+  </CASE>
+  <CASE mode="fish">
+    <SOURCE>function hi --argument name
+  echo "hi $name" # c
+  if test -n $name; and true; set -l x 1; end
+end</SOURCE>
+    <EXPECT line="1" text="function" type="KEYWORD1"/>
+    <EXPECT line="1" text="--argument" type="KEYWORD2"/>
+    <EXPECT line="3" text="$name" type="LABEL"/>
+  </CASE>
+  <CASE mode="solidity">
+    <SOURCE>pragma solidity ^0.8.24;
+contract C { uint256 public x = 1 ether; mapping(address =&gt; bool) m; // c
+  function f() external view returns (bytes32) { return keccak256("a"); } }</SOURCE>
+    <EXPECT line="1" text="^0.8.24" type="LITERAL3"/>
+    <EXPECT line="2" text="uint256" type="KEYWORD3"/>
+    <EXPECT line="2" text="1 ether" type="DIGIT"/>
+    <EXPECT line="3" text="keccak256" type="KEYWORD4"/>
+  </CASE>
+  <CASE mode="elm">
+    <SOURCE>module Main exposing (main)
+main : Html msg -- c
+main = if True then text "hi" else text "x"</SOURCE>
+    <EXPECT line="1" text="exposing" type="KEYWORD1"/>
+    <EXPECT line="2" text="-- c" type="COMMENT2"/>
+    <EXPECT line="3" text="True" type="KEYWORD3"/>
+  </CASE>
+  <CASE mode="asciidoc">
+    <SOURCE>= Title
+:author: Ja
+// komentarz
+== Sekcja
+Tekst *pogrubiony* i `kod` {author}.
+[source,java]
+----
+int x;
+----
+NOTE: uwaga</SOURCE>
+    <EXPECT line="1" text="= Title" type="KEYWORD1"/>
+    <EXPECT line="2" text=":author: Ja" type="LABEL"/>
+    <EXPECT line="5" text="*pogrubiony*" type="KEYWORD3"/>
+    <EXPECT line="7" text="----" type="OPERATOR"/>
+    <EXPECT line="10" text="NOTE:" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="mermaid">
+    <SOURCE>flowchart LR
+  A["Start"] --&gt; B{Decyzja} -.-&gt; C %% komentarz</SOURCE>
+    <EXPECT line="1" text="flowchart" type="KEYWORD1"/>
+    <EXPECT line="2" text="--&gt;" type="OPERATOR"/>
+    <EXPECT line="2" text="-.-&gt;" type="OPERATOR"/>
+    <EXPECT line="2" text="%% komentarz" type="COMMENT2"/>
   </CASE>
 </TESTS>

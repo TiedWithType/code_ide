@@ -1,0 +1,174 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE MODE SYSTEM "../xmode.dtd">
+<!-- Solidity. Code IDE 2.0.0 (2026-12), na podstawie dokumentacji języka: https://docs.soliditylang.org/en/latest/grammar.html -->
+<MODE>
+  <PROPS>
+    <PROPERTY NAME="lineComment" VALUE="//"/>
+    <PROPERTY NAME="commentStart" VALUE="/*"/>
+    <PROPERTY NAME="commentEnd" VALUE="*/"/>
+    <PROPERTY NAME="indentOpenBrackets" VALUE="{"/>
+    <PROPERTY NAME="indentCloseBrackets" VALUE="}"/>
+    <PROPERTY NAME="unalignedOpenBrackets" VALUE="("/>
+    <PROPERTY NAME="unalignedCloseBrackets" VALUE=")"/>
+  </PROPS>
+  <RULES IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE" NO_WORD_SEP="_">
+    <EOL_SPAN TYPE="COMMENT3">///</EOL_SPAN>
+    <SPAN TYPE="COMMENT3">
+      <BEGIN>/**</BEGIN>
+      <END>*/</END>
+    </SPAN>
+    <EOL_SPAN TYPE="COMMENT2">//</EOL_SPAN>
+    <SPAN TYPE="COMMENT1">
+      <BEGIN>/*</BEGIN>
+      <END>*/</END>
+    </SPAN>
+    <SPAN_REGEXP TYPE="LITERAL1" HASH_CHARS="uh&quot;" ESCAPE="\" NO_LINE_BREAK="TRUE">
+      <BEGIN>(?:unicode|hex)?&quot;</BEGIN>
+      <END>&quot;</END>
+    </SPAN_REGEXP>
+    <SPAN_REGEXP TYPE="LITERAL1" HASH_CHARS="uh'" ESCAPE="\" NO_LINE_BREAK="TRUE">
+      <BEGIN>(?:unicode|hex)?'</BEGIN>
+      <END>'</END>
+    </SPAN_REGEXP>
+    <SEQ_REGEXP TYPE="LITERAL3" HASH_CHARS="^~&gt;=&lt;0123456789" AT_WORD_START="TRUE">[\^~&gt;=&lt;]*[0-9]+\.[0-9]+\.[0-9]+</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="DIGIT" HASH_CHARS="0123456789." AT_WORD_START="TRUE">(?:0[xX][0-9a-fA-F](?:_?[0-9a-fA-F])*|0[xX][0-9a-fA-F](?:_?[0-9a-fA-F])*|0[bB][01](?:_?[01])*|0[oO][0-7](?:_?[0-7])*|(?:[0-9](?:_?[0-9])*(?:\.(?:[0-9](?:_?[0-9])*)?)?|\.[0-9](?:_?[0-9])*)(?:[eE][+-]?[0-9](?:_?[0-9])*)?)(?![\w.])(?:\s+(?:wei|gwei|ether|seconds|minutes|hours|days|weeks))?</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="KEYWORD3" HASH_CHARS="ubi" AT_WORD_START="TRUE">(?:u?int(?:8|16|24|32|40|48|56|64|72|80|88|96|104|112|120|128|136|144|152|160|168|176|184|192|200|208|216|224|232|240|248|256)?|bytes(?:[1-9]|[12][0-9]|3[0-2])?)(?!\w)</SEQ_REGEXP>
+    <SEQ TYPE="OPERATOR">&gt;&gt;&gt;=</SEQ>
+    <SEQ TYPE="OPERATOR">&gt;&gt;&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">**=</SEQ>
+    <SEQ TYPE="OPERATOR">=&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">&amp;=</SEQ>
+    <SEQ TYPE="OPERATOR">||</SEQ>
+    <SEQ TYPE="OPERATOR">^=</SEQ>
+    <SEQ TYPE="OPERATOR">&lt;&lt;</SEQ>
+    <SEQ TYPE="OPERATOR">-&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">**</SEQ>
+    <SEQ TYPE="OPERATOR">*=</SEQ>
+    <SEQ TYPE="OPERATOR">+=</SEQ>
+    <SEQ TYPE="OPERATOR">&gt;=</SEQ>
+    <SEQ TYPE="OPERATOR">-=</SEQ>
+    <SEQ TYPE="OPERATOR">&amp;&amp;</SEQ>
+    <SEQ TYPE="OPERATOR">==</SEQ>
+    <SEQ TYPE="OPERATOR">|=</SEQ>
+    <SEQ TYPE="OPERATOR">++</SEQ>
+    <SEQ TYPE="OPERATOR">/=</SEQ>
+    <SEQ TYPE="OPERATOR">::</SEQ>
+    <SEQ TYPE="OPERATOR">--</SEQ>
+    <SEQ TYPE="OPERATOR">!=</SEQ>
+    <SEQ TYPE="OPERATOR">%=</SEQ>
+    <SEQ TYPE="OPERATOR">&lt;=</SEQ>
+    <SEQ TYPE="OPERATOR">&gt;&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">+</SEQ>
+    <SEQ TYPE="OPERATOR">]</SEQ>
+    <SEQ TYPE="OPERATOR">!</SEQ>
+    <SEQ TYPE="OPERATOR">*</SEQ>
+    <SEQ TYPE="OPERATOR">[</SEQ>
+    <SEQ TYPE="OPERATOR">;</SEQ>
+    <SEQ TYPE="OPERATOR">%</SEQ>
+    <SEQ TYPE="OPERATOR">(</SEQ>
+    <SEQ TYPE="OPERATOR">~</SEQ>
+    <SEQ TYPE="OPERATOR">&amp;</SEQ>
+    <SEQ TYPE="OPERATOR">)</SEQ>
+    <SEQ TYPE="OPERATOR">&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">?</SEQ>
+    <SEQ TYPE="OPERATOR">-</SEQ>
+    <SEQ TYPE="OPERATOR">^</SEQ>
+    <SEQ TYPE="OPERATOR">}</SEQ>
+    <SEQ TYPE="OPERATOR">.</SEQ>
+    <SEQ TYPE="OPERATOR">,</SEQ>
+    <SEQ TYPE="OPERATOR">{</SEQ>
+    <SEQ TYPE="OPERATOR">/</SEQ>
+    <SEQ TYPE="OPERATOR">|</SEQ>
+    <SEQ TYPE="OPERATOR">=</SEQ>
+    <SEQ TYPE="OPERATOR">&lt;</SEQ>
+    <SEQ TYPE="OPERATOR">:</SEQ>
+    <KEYWORDS>
+      <KEYWORD1>pragma</KEYWORD1>
+      <KEYWORD1>solidity</KEYWORD1>
+      <KEYWORD1>import</KEYWORD1>
+      <KEYWORD1>as</KEYWORD1>
+      <KEYWORD1>from</KEYWORD1>
+      <KEYWORD1>contract</KEYWORD1>
+      <KEYWORD1>interface</KEYWORD1>
+      <KEYWORD1>library</KEYWORD1>
+      <KEYWORD1>abstract</KEYWORD1>
+      <KEYWORD1>is</KEYWORD1>
+      <KEYWORD1>using</KEYWORD1>
+      <KEYWORD1>for</KEYWORD1>
+      <KEYWORD1>struct</KEYWORD1>
+      <KEYWORD1>enum</KEYWORD1>
+      <KEYWORD1>event</KEYWORD1>
+      <KEYWORD1>error</KEYWORD1>
+      <KEYWORD1>modifier</KEYWORD1>
+      <KEYWORD1>function</KEYWORD1>
+      <KEYWORD1>constructor</KEYWORD1>
+      <KEYWORD1>fallback</KEYWORD1>
+      <KEYWORD1>receive</KEYWORD1>
+      <KEYWORD1>returns</KEYWORD1>
+      <KEYWORD1>return</KEYWORD1>
+      <KEYWORD1>if</KEYWORD1>
+      <KEYWORD1>else</KEYWORD1>
+      <KEYWORD1>while</KEYWORD1>
+      <KEYWORD1>do</KEYWORD1>
+      <KEYWORD1>break</KEYWORD1>
+      <KEYWORD1>continue</KEYWORD1>
+      <KEYWORD1>try</KEYWORD1>
+      <KEYWORD1>catch</KEYWORD1>
+      <KEYWORD1>emit</KEYWORD1>
+      <KEYWORD1>revert</KEYWORD1>
+      <KEYWORD1>require</KEYWORD1>
+      <KEYWORD1>assert</KEYWORD1>
+      <KEYWORD1>new</KEYWORD1>
+      <KEYWORD1>delete</KEYWORD1>
+      <KEYWORD1>type</KEYWORD1>
+      <KEYWORD1>unchecked</KEYWORD1>
+      <KEYWORD1>assembly</KEYWORD1>
+      <KEYWORD1>let</KEYWORD1>
+      <KEYWORD1>switch</KEYWORD1>
+      <KEYWORD1>case</KEYWORD1>
+      <KEYWORD1>default</KEYWORD1>
+      <KEYWORD1>leave</KEYWORD1>
+      <KEYWORD1>public</KEYWORD1>
+      <KEYWORD1>private</KEYWORD1>
+      <KEYWORD1>internal</KEYWORD1>
+      <KEYWORD1>external</KEYWORD1>
+      <KEYWORD1>pure</KEYWORD1>
+      <KEYWORD1>view</KEYWORD1>
+      <KEYWORD1>payable</KEYWORD1>
+      <KEYWORD1>constant</KEYWORD1>
+      <KEYWORD1>immutable</KEYWORD1>
+      <KEYWORD1>override</KEYWORD1>
+      <KEYWORD1>virtual</KEYWORD1>
+      <KEYWORD1>memory</KEYWORD1>
+      <KEYWORD1>storage</KEYWORD1>
+      <KEYWORD1>calldata</KEYWORD1>
+      <KEYWORD1>indexed</KEYWORD1>
+      <KEYWORD1>anonymous</KEYWORD1>
+      <KEYWORD1>transient</KEYWORD1>
+      <KEYWORD3>address</KEYWORD3>
+      <KEYWORD3>bool</KEYWORD3>
+      <KEYWORD3>string</KEYWORD3>
+      <KEYWORD3>bytes</KEYWORD3>
+      <KEYWORD3>mapping</KEYWORD3>
+      <KEYWORD3>int</KEYWORD3>
+      <KEYWORD3>uint</KEYWORD3>
+      <KEYWORD3>fixed</KEYWORD3>
+      <KEYWORD3>ufixed</KEYWORD3>
+      <KEYWORD4>msg</KEYWORD4>
+      <KEYWORD4>block</KEYWORD4>
+      <KEYWORD4>tx</KEYWORD4>
+      <KEYWORD4>this</KEYWORD4>
+      <KEYWORD4>super</KEYWORD4>
+      <KEYWORD4>selfdestruct</KEYWORD4>
+      <KEYWORD4>keccak256</KEYWORD4>
+      <KEYWORD4>sha256</KEYWORD4>
+      <KEYWORD4>ripemd160</KEYWORD4>
+      <KEYWORD4>ecrecover</KEYWORD4>
+      <KEYWORD4>abi</KEYWORD4>
+      <KEYWORD4>gasleft</KEYWORD4>
+      <KEYWORD4>blockhash</KEYWORD4>
+      <LITERAL2>true</LITERAL2>
+      <LITERAL2>false</LITERAL2>
+    </KEYWORDS>
+  </RULES>
+</MODE>

@@ -36,7 +36,9 @@ object FileKinds {
         "erl", "clj", "lisp", "el", "scm", "sql", "sh", "bash", "zsh", "fish", "nu", "ps1", "bat", "cmd", "ini",
         "cfg", "conf", "toml", "yaml", "yml", "properties", "env", "gitignore", "gitattributes", "editorconfig",
         "dockerfile", "makefile", "cmake", "mk", "smali", "proto", "graphql", "tex", "bib", "diff", "patch", "srt",
-        "vtt", "nix", "tf", "hcl", "zig", "v", "sv", "vhd", "asm", "s",
+        "vtt", "nix", "tf", "hcl", "zig", "zon", "v", "sv", "vhd", "asm", "s", "mli", "fs", "fsi", "fsx", "nim", "nims", "nimble",
+        "glsl", "vert", "frag", "wgsl", "cu", "cuh", "sol", "elm", "mmd", "mermaid", "hbs", "handlebars", "mustache", "j2", "jinja",
+        "njk", "twig", "liquid", "asciidoc", "pls",
     )
 
     /** Rodzaj po nazwie (bez zaglądania do pliku). */

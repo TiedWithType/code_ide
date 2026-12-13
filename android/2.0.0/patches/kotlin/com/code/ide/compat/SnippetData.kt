@@ -190,7 +190,7 @@ class SnippetData {
     }
 
     companion object {
-        @JvmField val MODES = arrayOf("html", "xhtml", "xml", "jsx", "css", "scss", "sass", "stylus")
+        @JvmField val MODES = arrayOf("html", "xhtml", "xml", "jsx", "css", "scss", "sass", "less", "stylus")
         const val ALL = "*"
         const val KIND_EMMET = "emmet"
         const val KIND_TEXT = "text"

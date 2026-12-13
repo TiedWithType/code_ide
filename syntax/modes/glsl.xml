@@ -1,0 +1,196 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE MODE SYSTEM "../xmode.dtd">
+<!-- GLSL. Code IDE 2.0.0 (2026-12), na podstawie dokumentacji języka: https://registry.khronos.org/OpenGL/specs/gl/GLSLangSpec.4.60.html -->
+<MODE>
+  <PROPS>
+    <PROPERTY NAME="lineComment" VALUE="//"/>
+    <PROPERTY NAME="commentStart" VALUE="/*"/>
+    <PROPERTY NAME="commentEnd" VALUE="*/"/>
+    <PROPERTY NAME="indentOpenBrackets" VALUE="{"/>
+    <PROPERTY NAME="indentCloseBrackets" VALUE="}"/>
+    <PROPERTY NAME="unalignedOpenBrackets" VALUE="("/>
+    <PROPERTY NAME="unalignedCloseBrackets" VALUE=")"/>
+  </PROPS>
+  <RULES IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE" NO_WORD_SEP="_">
+    <EOL_SPAN TYPE="COMMENT2">//</EOL_SPAN>
+    <SPAN TYPE="COMMENT1">
+      <BEGIN>/*</BEGIN>
+      <END>*/</END>
+    </SPAN>
+    <EOL_SPAN TYPE="KEYWORD2" AT_WHITESPACE_END="TRUE">#</EOL_SPAN>
+    <SEQ_REGEXP TYPE="DIGIT" HASH_CHARS="0123456789." AT_WORD_START="TRUE">(?:0[xX][0-9a-fA-F](?:_?[0-9a-fA-F])*|0[xX][0-9a-fA-F](?:_?[0-9a-fA-F])*|0[bB][01](?:_?[01])*|0[oO][0-7](?:_?[0-7])*|(?:[0-9](?:_?[0-9])*(?:\.(?:[0-9](?:_?[0-9])*)?)?|\.[0-9](?:_?[0-9])*)(?:[eE][+-]?[0-9](?:_?[0-9])*)?)[uUfF]?|(?:lf|LF)(?![\w.])</SEQ_REGEXP>
+    <SEQ TYPE="OPERATOR">=&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">&amp;=</SEQ>
+    <SEQ TYPE="OPERATOR">||</SEQ>
+    <SEQ TYPE="OPERATOR">^=</SEQ>
+    <SEQ TYPE="OPERATOR">&lt;&lt;</SEQ>
+    <SEQ TYPE="OPERATOR">-&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">*=</SEQ>
+    <SEQ TYPE="OPERATOR">+=</SEQ>
+    <SEQ TYPE="OPERATOR">&gt;=</SEQ>
+    <SEQ TYPE="OPERATOR">-=</SEQ>
+    <SEQ TYPE="OPERATOR">&amp;&amp;</SEQ>
+    <SEQ TYPE="OPERATOR">==</SEQ>
+    <SEQ TYPE="OPERATOR">|=</SEQ>
+    <SEQ TYPE="OPERATOR">++</SEQ>
+    <SEQ TYPE="OPERATOR">/=</SEQ>
+    <SEQ TYPE="OPERATOR">::</SEQ>
+    <SEQ TYPE="OPERATOR">--</SEQ>
+    <SEQ TYPE="OPERATOR">!=</SEQ>
+    <SEQ TYPE="OPERATOR">%=</SEQ>
+    <SEQ TYPE="OPERATOR">&lt;=</SEQ>
+    <SEQ TYPE="OPERATOR">&gt;&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">+</SEQ>
+    <SEQ TYPE="OPERATOR">]</SEQ>
+    <SEQ TYPE="OPERATOR">!</SEQ>
+    <SEQ TYPE="OPERATOR">*</SEQ>
+    <SEQ TYPE="OPERATOR">[</SEQ>
+    <SEQ TYPE="OPERATOR">;</SEQ>
+    <SEQ TYPE="OPERATOR">%</SEQ>
+    <SEQ TYPE="OPERATOR">(</SEQ>
+    <SEQ TYPE="OPERATOR">~</SEQ>
+    <SEQ TYPE="OPERATOR">&amp;</SEQ>
+    <SEQ TYPE="OPERATOR">)</SEQ>
+    <SEQ TYPE="OPERATOR">&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">?</SEQ>
+    <SEQ TYPE="OPERATOR">-</SEQ>
+    <SEQ TYPE="OPERATOR">^</SEQ>
+    <SEQ TYPE="OPERATOR">}</SEQ>
+    <SEQ TYPE="OPERATOR">.</SEQ>
+    <SEQ TYPE="OPERATOR">,</SEQ>
+    <SEQ TYPE="OPERATOR">{</SEQ>
+    <SEQ TYPE="OPERATOR">/</SEQ>
+    <SEQ TYPE="OPERATOR">|</SEQ>
+    <SEQ TYPE="OPERATOR">=</SEQ>
+    <SEQ TYPE="OPERATOR">&lt;</SEQ>
+    <SEQ TYPE="OPERATOR">:</SEQ>
+    <KEYWORDS>
+      <KEYWORD1>attribute</KEYWORD1>
+      <KEYWORD1>const</KEYWORD1>
+      <KEYWORD1>uniform</KEYWORD1>
+      <KEYWORD1>varying</KEYWORD1>
+      <KEYWORD1>buffer</KEYWORD1>
+      <KEYWORD1>shared</KEYWORD1>
+      <KEYWORD1>coherent</KEYWORD1>
+      <KEYWORD1>volatile</KEYWORD1>
+      <KEYWORD1>restrict</KEYWORD1>
+      <KEYWORD1>readonly</KEYWORD1>
+      <KEYWORD1>writeonly</KEYWORD1>
+      <KEYWORD1>centroid</KEYWORD1>
+      <KEYWORD1>flat</KEYWORD1>
+      <KEYWORD1>smooth</KEYWORD1>
+      <KEYWORD1>noperspective</KEYWORD1>
+      <KEYWORD1>patch</KEYWORD1>
+      <KEYWORD1>sample</KEYWORD1>
+      <KEYWORD1>break</KEYWORD1>
+      <KEYWORD1>continue</KEYWORD1>
+      <KEYWORD1>do</KEYWORD1>
+      <KEYWORD1>for</KEYWORD1>
+      <KEYWORD1>while</KEYWORD1>
+      <KEYWORD1>switch</KEYWORD1>
+      <KEYWORD1>case</KEYWORD1>
+      <KEYWORD1>default</KEYWORD1>
+      <KEYWORD1>if</KEYWORD1>
+      <KEYWORD1>else</KEYWORD1>
+      <KEYWORD1>subroutine</KEYWORD1>
+      <KEYWORD1>in</KEYWORD1>
+      <KEYWORD1>out</KEYWORD1>
+      <KEYWORD1>inout</KEYWORD1>
+      <KEYWORD1>invariant</KEYWORD1>
+      <KEYWORD1>precise</KEYWORD1>
+      <KEYWORD1>discard</KEYWORD1>
+      <KEYWORD1>return</KEYWORD1>
+      <KEYWORD1>lowp</KEYWORD1>
+      <KEYWORD1>mediump</KEYWORD1>
+      <KEYWORD1>highp</KEYWORD1>
+      <KEYWORD1>precision</KEYWORD1>
+      <KEYWORD1>struct</KEYWORD1>
+      <KEYWORD1>layout</KEYWORD1>
+      <KEYWORD3>void</KEYWORD3>
+      <KEYWORD3>bool</KEYWORD3>
+      <KEYWORD3>int</KEYWORD3>
+      <KEYWORD3>uint</KEYWORD3>
+      <KEYWORD3>float</KEYWORD3>
+      <KEYWORD3>double</KEYWORD3>
+      <KEYWORD3>vec2</KEYWORD3>
+      <KEYWORD3>vec3</KEYWORD3>
+      <KEYWORD3>vec4</KEYWORD3>
+      <KEYWORD3>dvec2</KEYWORD3>
+      <KEYWORD3>dvec3</KEYWORD3>
+      <KEYWORD3>dvec4</KEYWORD3>
+      <KEYWORD3>bvec2</KEYWORD3>
+      <KEYWORD3>bvec3</KEYWORD3>
+      <KEYWORD3>bvec4</KEYWORD3>
+      <KEYWORD3>ivec2</KEYWORD3>
+      <KEYWORD3>ivec3</KEYWORD3>
+      <KEYWORD3>ivec4</KEYWORD3>
+      <KEYWORD3>uvec2</KEYWORD3>
+      <KEYWORD3>uvec3</KEYWORD3>
+      <KEYWORD3>uvec4</KEYWORD3>
+      <KEYWORD3>mat2</KEYWORD3>
+      <KEYWORD3>mat3</KEYWORD3>
+      <KEYWORD3>mat4</KEYWORD3>
+      <KEYWORD3>mat2x2</KEYWORD3>
+      <KEYWORD3>mat2x3</KEYWORD3>
+      <KEYWORD3>mat2x4</KEYWORD3>
+      <KEYWORD3>mat3x2</KEYWORD3>
+      <KEYWORD3>mat3x3</KEYWORD3>
+      <KEYWORD3>mat3x4</KEYWORD3>
+      <KEYWORD3>mat4x2</KEYWORD3>
+      <KEYWORD3>mat4x3</KEYWORD3>
+      <KEYWORD3>mat4x4</KEYWORD3>
+      <KEYWORD3>sampler1D</KEYWORD3>
+      <KEYWORD3>sampler2D</KEYWORD3>
+      <KEYWORD3>sampler3D</KEYWORD3>
+      <KEYWORD3>samplerCube</KEYWORD3>
+      <KEYWORD3>sampler2DShadow</KEYWORD3>
+      <KEYWORD3>samplerCubeShadow</KEYWORD3>
+      <KEYWORD3>sampler2DArray</KEYWORD3>
+      <KEYWORD3>sampler2DArrayShadow</KEYWORD3>
+      <KEYWORD3>isampler2D</KEYWORD3>
+      <KEYWORD3>usampler2D</KEYWORD3>
+      <KEYWORD3>sampler2DMS</KEYWORD3>
+      <KEYWORD3>image2D</KEYWORD3>
+      <KEYWORD3>atomic_uint</KEYWORD3>
+      <LITERAL2>true</LITERAL2>
+      <LITERAL2>false</LITERAL2>
+      <KEYWORD4>gl_Position</KEYWORD4>
+      <KEYWORD4>gl_FragCoord</KEYWORD4>
+      <KEYWORD4>gl_FragDepth</KEYWORD4>
+      <KEYWORD4>gl_VertexID</KEYWORD4>
+      <KEYWORD4>gl_InstanceID</KEYWORD4>
+      <KEYWORD4>gl_PointSize</KEYWORD4>
+      <KEYWORD4>gl_FrontFacing</KEYWORD4>
+      <KEYWORD4>gl_GlobalInvocationID</KEYWORD4>
+      <KEYWORD4>gl_LocalInvocationID</KEYWORD4>
+      <KEYWORD4>texture</KEYWORD4>
+      <KEYWORD4>texelFetch</KEYWORD4>
+      <KEYWORD4>mix</KEYWORD4>
+      <KEYWORD4>clamp</KEYWORD4>
+      <KEYWORD4>smoothstep</KEYWORD4>
+      <KEYWORD4>step</KEYWORD4>
+      <KEYWORD4>normalize</KEYWORD4>
+      <KEYWORD4>dot</KEYWORD4>
+      <KEYWORD4>cross</KEYWORD4>
+      <KEYWORD4>length</KEYWORD4>
+      <KEYWORD4>distance</KEYWORD4>
+      <KEYWORD4>reflect</KEYWORD4>
+      <KEYWORD4>refract</KEYWORD4>
+      <KEYWORD4>pow</KEYWORD4>
+      <KEYWORD4>exp</KEYWORD4>
+      <KEYWORD4>log</KEYWORD4>
+      <KEYWORD4>sqrt</KEYWORD4>
+      <KEYWORD4>abs</KEYWORD4>
+      <KEYWORD4>min</KEYWORD4>
+      <KEYWORD4>max</KEYWORD4>
+      <KEYWORD4>floor</KEYWORD4>
+      <KEYWORD4>ceil</KEYWORD4>
+      <KEYWORD4>fract</KEYWORD4>
+      <KEYWORD4>mod</KEYWORD4>
+      <KEYWORD4>sin</KEYWORD4>
+      <KEYWORD4>cos</KEYWORD4>
+      <KEYWORD4>tan</KEYWORD4>
+      <KEYWORD4>atan</KEYWORD4>
+    </KEYWORDS>
+  </RULES>
+</MODE>

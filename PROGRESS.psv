@@ -149,3 +149,4 @@
 2.0.0|x|b|9d0489ec…54e8: M5p–M5ad + ikony; check_apk OK (verify_links 555/0, host 433), 1066 KB
 2.0.0|x|f|Wybór składni: prawdziwe nazwy (LABEL w syntax/modes/catalog, np. TypeScript, C#, Shell script), sekcje wg pierwszej litery, pole szukania, wyróżniony bieżący tryb; tryby pomocnicze COMMON* i duplikat TXT ukryte; audit: no-label, label-dup
 2.0.0|x|b|fa05ccae…f829: wybór składni; check_apk OK (verify_links 561/0, host 444), 1070 KB
+2.0.0|x|f|Składnie (SYN1a/b): *.r → R, *.sql → SQL (PL/SQL tylko .pls/.pkb/.pks/.plb, REBOL .reb/.r3); +28 trybów (R, SQL, SCSS, Sass, Less, Vue, Svelte, Handlebars, Jinja, Twig, Liquid, Elixir, Zig, Nim, Julia, F#, OCaml, GLSL, WGSL, CUDA, nginx, Protobuf, Nix, fish, Solidity, Elm, AsciiDoc, Mermaid); usunięto 39 martwych trybów i duplikatów (226 trybów); Emmet w Less/Svelte/szablonach; engine_dump --diff na modach nowego APK

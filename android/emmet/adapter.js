@@ -4,10 +4,11 @@ const MAX_ABBR = 4096;
 const MAX_OUTPUT = 256 * 1024;
 function syntaxName(value) {
     const name = String(value || '').toLowerCase();
-    if (['css', 'scss', 'sass', 'stylus'].includes(name)) return name;
+    if (['css', 'scss', 'sass', 'less', 'stylus'].includes(name)) return name;
     if (['jsx', 'tsx'].includes(name)) return 'jsx';
     if (['xml', 'xsl', 'xhtml', 'svg'].includes(name)) return name === 'xhtml' ? 'xhtml' : 'xml';
-    if (['html', 'php', 'shtml', 'rhtml', 'jsp', 'gsp', 'asp', 'vue', 'text', 'txt', ''].includes(name)) return 'html';
+    if (['html', 'php', 'shtml', 'rhtml', 'jsp', 'gsp', 'asp', 'vue', 'svelte', 'django', 'smarty', 'handlebars', 'jinja', 'twig', 'liquid',
+        'text', 'txt', ''].includes(name)) return 'html';
     throw new Error('syntax');
 }
 // Dynamic variables in custom snippet names: "link:<kind>" -> "link[as=<kind>]" (older form: ${kind}).
@@ -158,7 +159,7 @@ export function expand(req) {
         if (syntax === 'html' || syntax === 'xhtml') context = htmlContext(text.slice(0, low), req.before);
         if (context.blocked) throw new Error('context');
         if (context.css) syntax = 'css';
-        const type = ['css', 'scss', 'sass', 'stylus'].includes(syntax) ? 'stylesheet' : 'markup';
+        const type = ['css', 'scss', 'sass', 'less', 'stylus'].includes(syntax) ? 'stylesheet' : 'markup';
         let start = low, end = high, abbr, wrapped = null;
         if (typeof req.wrap === 'string') {
             // Wrap with abbreviation: the selection (whole lines when it spans several) becomes Emmet's text;
@@ -273,7 +274,7 @@ export function suggest(req) {
         const ctx = ['html','xhtml'].includes(syntax) ? htmlContext(req.text.slice(0,req.start), req.before) : {};
         if (ctx.blocked) return [];
         if (ctx.css) syntax='css';
-        const css=['css','scss','sass','stylus'].includes(syntax);
+        const css=['css','scss','sass','less','stylus'].includes(syntax);
         const lineStart=req.text.lastIndexOf('\n',req.start-1)+1;
         const found=extract(req.text.slice(lineStart,req.start),req.start-lineStart,{type:css?'stylesheet':'markup',lookAhead:false});
         if(!found || !found.abbreviation || found.abbreviation.length>128) return [];

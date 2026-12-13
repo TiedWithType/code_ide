@@ -1,0 +1,88 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE MODE SYSTEM "../xmode.dtd">
+<!-- Protocol Buffers. Code IDE 2.0.0 (2026-12), na podstawie dokumentacji języka: https://protobuf.dev/reference/protobuf/proto3-spec/, https://protobuf.dev/editions/overview/ -->
+<MODE>
+  <PROPS>
+    <PROPERTY NAME="lineComment" VALUE="//"/>
+    <PROPERTY NAME="commentStart" VALUE="/*"/>
+    <PROPERTY NAME="commentEnd" VALUE="*/"/>
+    <PROPERTY NAME="indentOpenBrackets" VALUE="{"/>
+    <PROPERTY NAME="indentCloseBrackets" VALUE="}"/>
+    <PROPERTY NAME="unalignedOpenBrackets" VALUE="("/>
+    <PROPERTY NAME="unalignedCloseBrackets" VALUE=")"/>
+  </PROPS>
+  <RULES IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE" NO_WORD_SEP="_">
+    <EOL_SPAN TYPE="COMMENT2">//</EOL_SPAN>
+    <SPAN TYPE="COMMENT1">
+      <BEGIN>/*</BEGIN>
+      <END>*/</END>
+    </SPAN>
+    <SPAN TYPE="LITERAL1" ESCAPE="\" NO_LINE_BREAK="TRUE">
+      <BEGIN>&quot;</BEGIN>
+      <END>&quot;</END>
+    </SPAN>
+    <SPAN TYPE="LITERAL1" ESCAPE="\" NO_LINE_BREAK="TRUE">
+      <BEGIN>'</BEGIN>
+      <END>'</END>
+    </SPAN>
+    <SEQ_REGEXP TYPE="DIGIT" HASH_CHARS="0123456789." AT_WORD_START="TRUE">(?:0[xX][0-9a-fA-F](?:[0-9a-fA-F])*|0[xX][0-9a-fA-F](?:[0-9a-fA-F])*|0[bB][01](?:[01])*|0[oO][0-7](?:[0-7])*|(?:[0-9](?:[0-9])*(?:\.(?:[0-9](?:[0-9])*)?)?|\.[0-9](?:[0-9])*)(?:[eE][+-]?[0-9](?:[0-9])*)?)(?![\w.])</SEQ_REGEXP>
+    <SEQ TYPE="OPERATOR">;</SEQ>
+    <SEQ TYPE="OPERATOR">.</SEQ>
+    <SEQ TYPE="OPERATOR">,</SEQ>
+    <SEQ TYPE="OPERATOR">]</SEQ>
+    <SEQ TYPE="OPERATOR">)</SEQ>
+    <SEQ TYPE="OPERATOR">{</SEQ>
+    <SEQ TYPE="OPERATOR">&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">(</SEQ>
+    <SEQ TYPE="OPERATOR">=</SEQ>
+    <SEQ TYPE="OPERATOR">[</SEQ>
+    <SEQ TYPE="OPERATOR">&lt;</SEQ>
+    <SEQ TYPE="OPERATOR">-</SEQ>
+    <SEQ TYPE="OPERATOR">}</SEQ>
+    <KEYWORDS>
+      <KEYWORD1>syntax</KEYWORD1>
+      <KEYWORD1>edition</KEYWORD1>
+      <KEYWORD1>package</KEYWORD1>
+      <KEYWORD1>import</KEYWORD1>
+      <KEYWORD1>public</KEYWORD1>
+      <KEYWORD1>weak</KEYWORD1>
+      <KEYWORD1>option</KEYWORD1>
+      <KEYWORD1>message</KEYWORD1>
+      <KEYWORD1>enum</KEYWORD1>
+      <KEYWORD1>service</KEYWORD1>
+      <KEYWORD1>rpc</KEYWORD1>
+      <KEYWORD1>returns</KEYWORD1>
+      <KEYWORD1>stream</KEYWORD1>
+      <KEYWORD1>oneof</KEYWORD1>
+      <KEYWORD1>map</KEYWORD1>
+      <KEYWORD1>reserved</KEYWORD1>
+      <KEYWORD1>extensions</KEYWORD1>
+      <KEYWORD1>extend</KEYWORD1>
+      <KEYWORD1>optional</KEYWORD1>
+      <KEYWORD1>required</KEYWORD1>
+      <KEYWORD1>repeated</KEYWORD1>
+      <KEYWORD1>to</KEYWORD1>
+      <KEYWORD1>max</KEYWORD1>
+      <KEYWORD1>group</KEYWORD1>
+      <KEYWORD3>double</KEYWORD3>
+      <KEYWORD3>float</KEYWORD3>
+      <KEYWORD3>int32</KEYWORD3>
+      <KEYWORD3>int64</KEYWORD3>
+      <KEYWORD3>uint32</KEYWORD3>
+      <KEYWORD3>uint64</KEYWORD3>
+      <KEYWORD3>sint32</KEYWORD3>
+      <KEYWORD3>sint64</KEYWORD3>
+      <KEYWORD3>fixed32</KEYWORD3>
+      <KEYWORD3>fixed64</KEYWORD3>
+      <KEYWORD3>sfixed32</KEYWORD3>
+      <KEYWORD3>sfixed64</KEYWORD3>
+      <KEYWORD3>bool</KEYWORD3>
+      <KEYWORD3>string</KEYWORD3>
+      <KEYWORD3>bytes</KEYWORD3>
+      <LITERAL2>true</LITERAL2>
+      <LITERAL2>false</LITERAL2>
+      <LITERAL2>inf</LITERAL2>
+      <LITERAL2>nan</LITERAL2>
+    </KEYWORDS>
+  </RULES>
+</MODE>
