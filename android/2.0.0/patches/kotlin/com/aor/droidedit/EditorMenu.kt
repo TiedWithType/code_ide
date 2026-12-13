@@ -72,7 +72,7 @@ object EditorMenu {
             }
             "action_extra_keys" -> {
                 a.extraKeys = toggle(a, item, "extraKeys")
-                if (a.isVisibleSoftKeyboard()) a.showCustomKeyboard() else a.hideCustomKeyboard()
+                ExtraKeys.update(a)
             }
             else -> EditorActions.run(a, name)
         }

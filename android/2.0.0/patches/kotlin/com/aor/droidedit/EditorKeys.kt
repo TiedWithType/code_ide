@@ -59,16 +59,16 @@ class EditorKeys(private val a: DroidEditActivity, private val prefs: SharedPref
         val plain = !e.isShiftPressed && !ctrl(e) && !e.isAltPressed
         when {
             code == KeyEvent.KEYCODE_TAB && plain -> {
-                if (up) runCatching { a.insertTabRight(a.tabCharacter, false) }   // wcięcie
+                if (up) runCatching { EditCommands.indent(a, a.tabCharacter, false) }   // wcięcie
                 return true
             }
             // Shift+Tab albo Ctrl+Tab (klawiatury ekranowe z Ctrl, bez Shift+Tab): cofnij wcięcie
             code == KeyEvent.KEYCODE_TAB && (e.isShiftPressed != ctrl(e)) && !e.isAltPressed -> {
-                if (up) runCatching { a.insertTabLeft(a.tabCharacter, false) }   // cofnij wcięcie
+                if (up) runCatching { EditCommands.unindent(a, a.tabCharacter, false) }   // cofnij wcięcie
                 return true
             }
             a.hasNoModifiers(e) && code == KeyEvent.KEYCODE_ENTER -> {
-                if (up) a.insertEnter()   // Enter z wcięciem
+                if (up) EditCommands.enter(a)   // Enter z wcięciem
                 return true
             }
         }
@@ -169,9 +169,9 @@ class EditorKeys(private val a: DroidEditActivity, private val prefs: SharedPref
         /** Rejestr skrótów (kolejność sprawdzania z 1.0.0). */
         @JvmField
         val ACTIONS: List<KeyAction> = listOf(
-            kb("shortcut_cut", EDIT, "action_bar_cut", "1,0,0,52") { a.cutText() },
-            kb("shortcut_copy", EDIT, "action_bar_copy", "1,0,0,31") { a.copyText() },
-            kb("shortcut_paste", EDIT, "action_bar_paste", "1,0,0,50") { a.pasteText() },
+            kb("shortcut_cut", EDIT, "action_bar_cut", "1,0,0,52") { EditCommands.cut(a) },
+            kb("shortcut_copy", EDIT, "action_bar_copy", "1,0,0,31") { EditCommands.copy(a) },
+            kb("shortcut_paste", EDIT, "action_bar_paste", "1,0,0,50") { EditCommands.paste(a) },
             k("shortcut_expand", EDIT, "action_bar_expand", "1,0,0,62") { act("action_expand") },
             k("shortcut_comment", EDIT, "action_bar_toggle_comment", "1,0,0,76") { act("action_toggle_comment") },
             k("shortcut_wrap_abbr", EDIT, "action_bar_wrap", "1,0,0,39") { act("action_wrap_abbreviation") },

@@ -117,3 +117,5 @@
 2.0.0|x|b|89d9e7c9…a8a1: M7; check_apk OK
 2.0.0|x|p|M7: wycofane własne animacje ekranów/okien (systemowe były prawidłowe); menu i szuflada w dawnym tempie; zostaje gest wstecz i tło okna
 2.0.0|x|b|aaf62bba…3f25: M7 bez własnych animacji; check_apk OK
+2.0.0|x|f|M5j: ExtraKeys + EditCommands w Kotlinie (wiersz klawiszy, wcięcia, Enter, schowek, przejdź do linii, kolor, przeglądarka, ustawienia); −20 metod, −8 klas smali; testy hosta 432
+2.0.0|x|p|skrót do pliku przez ShortcutManager (INSTALL_SHORTCUT nie działał od Androida 8); wklejanie przez ClipData

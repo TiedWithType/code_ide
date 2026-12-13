@@ -5,4 +5,5 @@ public class ObservableEditText extends android.widget.EditText {
     public boolean isEditable() { return true; }
     public void setEditable(boolean editable) {}
     public void setArrowKeyPressed(boolean pressed) {}
+    public void setSelectionNoHack(int start, int end) {}
 }

@@ -2,8 +2,6 @@ package com.aor.droidedit;
 /** Stub do kompilacji – prawdziwa klasa jest w smali (Action staje się publiczny łatką). */
 public class DroidEditActivity extends android.app.Activity {
     public interface Action { void execute(); }
-    static void access$52(DroidEditActivity a) {}
-    static void access$53(DroidEditActivity a) {}
     public void setCompatAction(Action a) {}
     public void saveCompatAction() {}
     public void resumeCompatAction() {}
@@ -44,30 +42,17 @@ public class DroidEditActivity extends android.app.Activity {
     // M5c: metody i pola publiczne łatką (dawniej prywatne, wołane przez access$NN)
     public int currentDocument;
     public boolean extraKeys;
+    // M5 ExtraKeys/EditCommands
+    public android.inputmethodservice.KeyboardView keyboard;
+    public android.widget.FrameLayout editorOuterLayout;
     public java.util.ArrayList openDocuments;
-    public void insertColor() {}
     public void updateSpellCheckerState() {}
-    public boolean isVisibleSoftKeyboard() { return false; }
-    public void createShortcut() {}
-    public void openPreferenceScreen() {}
     public void changeSyntax() {}
     public void openFindDialog() {}
-    public void openGotoLineDialog() {}
-    public void shareDocument() {}
-    public void openInBrowser() {}
     public void exit() {}
-    public void selectAll() {}
-    public boolean cutText() { return false; }
-    public boolean copyText() { return false; }
-    public boolean pasteText() { return false; }
     public void executeUndoAction() {}
     public void executeRedoAction() {}
     public void closeDocument(int i) {}
-    public void insertTabRight(String s, boolean b) {}
-    public void insertTabLeft(String s, boolean b) {}
-    public void insertEnter() {}
     public void executeNewDocumentEncodingAction() {}
     protected boolean canEmmetExpand() { return true; }
-    public void showCustomKeyboard() {}
-    public void hideCustomKeyboard() {}
 }

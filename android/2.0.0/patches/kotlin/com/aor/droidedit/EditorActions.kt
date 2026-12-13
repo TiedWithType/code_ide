@@ -2,6 +2,7 @@ package com.aor.droidedit
 
 import android.content.Intent
 import com.aor.droidedit.custom.HelpPageViewer
+import com.aor.droidedit.document.Document
 
 /**
  * Rejestr akcji edytora (M5c): identyfikator = nazwa zasobu pozycji menu (`action_save` …).
@@ -16,11 +17,11 @@ object EditorActions {
         "action_close" to { a -> a.closeDocument(a.currentDocument) },
         "action_undo" to { a -> a.executeUndoAction() },
         "action_redo" to { a -> a.executeRedoAction() },
-        "action_select_all" to { a -> a.selectAll() },
-        "action_cut" to { a -> a.cutText() },
-        "action_copy" to { a -> a.copyText() },
-        "action_paste" to { a -> a.pasteText() },
-        "action_insert_color" to { a -> a.insertColor() },
+        "action_select_all" to { a -> EditCommands.selectAll(a) },
+        "action_cut" to { a -> EditCommands.cut(a) },
+        "action_copy" to { a -> EditCommands.copy(a) },
+        "action_paste" to { a -> EditCommands.paste(a) },
+        "action_insert_color" to { a -> EditCommands.insertColor(a) },
         "action_expand" to { a -> a.emmetExpand() },
         "action_toggle_comment" to { a -> a.toggleComment() },
         "action_wrap_abbreviation" to { a -> a.wrapAbbreviation() },
@@ -30,11 +31,11 @@ object EditorActions {
         "action_sort_lines" to { a -> a.sortLines() },
         "action_remove_duplicates" to { a -> a.removeDuplicateLines() },
         "action_find" to { a -> a.openFindDialog() },
-        "action_goto" to { a -> a.openGotoLineDialog() },
-        "action_share" to { a -> a.shareDocument() },
-        "action_preview" to { a -> a.openInBrowser() },
-        "action_create_shortcut" to { a -> a.createShortcut() },
-        "action_settings" to { a -> a.openPreferenceScreen() },
+        "action_goto" to { a -> EditCommands.gotoLineDialog(a) },
+        "action_share" to { a -> send(a, a.compatDocument() as Document?) },
+        "action_preview" to { a -> EditCommands.openInBrowser(a) },
+        "action_create_shortcut" to { a -> EditCommands.createShortcut(a) },
+        "action_settings" to { a -> EditCommands.openPreferences(a) },
         "action_syntax" to { a -> a.changeSyntax() },
         "action_exit" to { a -> a.exit() },
         "action_help" to { a -> a.startActivity(Intent(a.applicationContext, HelpPageViewer::class.java)) },

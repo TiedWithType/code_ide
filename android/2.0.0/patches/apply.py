@@ -1300,6 +1300,43 @@ def m5t3_themes(R):
     print(f'  M5t3 motywy w Kotlinie: {n} motywów wbudowanych → assets/themes/*.json')
 
 
+M5J_REMOVED = ['extraRowKey(I)V', 'showCustomKeyboard()V', 'hideCustomKeyboard()V', 'isVisibleSoftKeyboard()Z',
+               'insertTabLeft(Ljava/lang/String;Z)V', 'insertTabRight(Ljava/lang/String;Z)V', 'insertEnter()V',
+               'copyText()Z', 'cutText()Z', 'pasteText()Z', 'selectAll()V', 'gotoLine(I)V', 'openGotoLineDialog()V',
+               'insertColor()V', 'getInverseColor(I)I', 'shareDocument()V', 'runShareCommand()V', 'createShortcut()V',
+               'openPreferenceScreen()V', 'openInBrowser()V']
+M5J_CLASSES = ['DroidEditActivity$29', 'DroidEditActivity$30', 'DroidEditActivity$42', 'DroidEditActivity$44',
+               'DroidEditActivity$54', 'DroidEditActivity$55', 'custom/BrowsersAdapter', 'custom/BrowsersAdapter$ResolveInfoAndIntent']
+
+
+def m5j_edit_commands(R):
+    """M5: wiersz dodatkowych klawiszy → ExtraKeys.kt, polecenia edytora (wcięcia, Enter, schowek, przejdź do linii,
+    kolor, przeglądarka, skrót, ustawienia) → EditCommands.kt; bez 20 metod i 8 klas smali."""
+    f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
+    EC = 'Lcom/aor/droidedit/EditCommands;'; EK = 'Lcom/aor/droidedit/ExtraKeys;'
+    t = make_public(t, (), ('keyboard', 'editorOuterLayout'))
+    for c in ('29', '30'):
+        t, n = re.subn(rf'new-instance (v\d+), Lcom/aor/droidedit/DroidEditActivity\${c};\n(\s*)invoke-direct \{{\1, p0\}}, '
+                       rf'Lcom/aor/droidedit/DroidEditActivity\${c};-><init>\({re.escape(DA)}\)V',
+                       rf'new-instance \1, {EK}\n\2invoke-direct {{\1, p0}}, {EK}-><init>({DA})V', t)
+        assert n == 1, c
+    for old, new in [(f'invoke-virtual {{p0}}, {DA}->showCustomKeyboard()V', f'invoke-static {{p0}}, {EK}->show({DA})V'),
+                     (f'invoke-virtual {{p0}}, {DA}->createShortcut()V', f'invoke-static {{p0}}, {EC}->createShortcut({DA})V'),
+                     (f'invoke-direct {{p0, v2}}, {DA}->getInverseColor(I)I', f'invoke-static {{v2}}, {EC}->inverseColor(I)I')]:
+        assert t.count(old) == 1, old
+        t = t.replace(old, new)
+    for sig in M5J_REMOVED:
+        a, b = smali_method(t, sig); t = t[:a] + t[b:]
+    wr(f, t)
+    for c in M5J_CLASSES: (R/f'smali/com/aor/droidedit/{c}.smali').unlink()
+    acc = drop_unused_accessors(R, f)
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    for sig in M5J_REMOVED: assert f'{DA}->{sig.split("(")[0]}(' not in code, sig
+    for c in M5J_CLASSES: assert f'Lcom/aor/droidedit/{c};' not in code, c
+    drop_resources(R, [('string', 'external_choose_action')])   # okno wyboru akcji „Udostępnij” (ShareActions.show, martwe)
+    print(f'  M5 ExtraKeys/EditCommands: {len(M5J_REMOVED)} metod i {len(M5J_CLASSES)} klas smali → Kotlin, {acc} access$')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1358,6 +1395,7 @@ def main(root, patch):
     cr_unused(R)
     cr14_font_size(R)
     m7_back(R)
+    m5j_edit_commands(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())

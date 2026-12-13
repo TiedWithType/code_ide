@@ -692,7 +692,7 @@ fun searchReplace() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "SyntaxPreview" to ::syntaxPreview)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "SyntaxPreview" to ::syntaxPreview)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
@@ -719,6 +719,24 @@ fun fileKinds() {
     eq("sniff: ESC (kolory w logu)", K.sniff("\u001b[31mred\u001b[0m\n".toByteArray()), T)
     check("lokalny nieznany bez ścieżki = nie wyszarzony", !K.isBinary("x.weird", null, 0, null))
     check("obraz bez ścieżki = wyszarzony", K.isBinary("a.png", null, 0, null))
+}
+
+fun editCommands() {
+    val L = com.code.ide.compat.LineText
+    val E = com.aor.droidedit.EditCommands
+    eq("wcięcie bloku", L.indentBlock("a\nb", "\t"), "\ta\n\tb")
+    eq("wcięcie bez pustej linii po końcowym \\n", L.indentBlock("a\nb\n", "  "), "  a\n  b\n")
+    eq("cofnięcie wcięcia", L.unindentBlock("\ta\n\tb\nc", "\t"), "a\nb\nc")
+    eq("cofnięcie wcięcia: tylko jeden poziom", L.unindentBlock("\t\ta", "\t"), "\ta")
+    eq("początek linii", L.lineStart("ab\ncd", 4), 3)
+    eq("początek linii: pierwsza", L.lineStart("ab\ncd", 1), 0)
+    eq("linia 1", E.lineOffset("a\nbb\nccc", 1), 0)
+    eq("linia 3", E.lineOffset("a\nbb\nccc", 3), 5)
+    eq("linia poza zakresem → ostatnia", E.lineOffset("a\nbb\nccc", 9), 5)
+    eq("linia 0 → początek", E.lineOffset("a\nb", 0), 0)
+    eq("kolor jako tekst", E.colorText(0xff12abef.toInt()), "#12ABEF")
+    eq("kolor przezroczysty (dawniej ucięty)", E.colorText(0x0012abef), "#12ABEF")
+    eq("odwrotny kolor z alfą 0x80", E.inverseColor(0xff102030.toInt()), 0x80efdfcf.toInt())
 }
 
 fun fontSize() {
