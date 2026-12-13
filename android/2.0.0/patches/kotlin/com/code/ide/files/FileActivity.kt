@@ -72,7 +72,9 @@ class FileActivity : Activity() {
             v<View>("new_file_layout").visibility = View.GONE
             addFolder.visibility = View.GONE
         } else if (state == null) {
-            name.setText(req.suggestedName ?: AppText.untitled() + ".txt")
+            val n = req.suggestedName ?: AppText.untitled() + ".txt"
+            name.setText(n)
+            n.lastIndexOf('.').let { dot -> if (dot > 0) name.setSelection(0, dot) }
         }
 
         list.setOnItemClickListener { _, _, position, _ -> open(list.adapter.getItem(position) as FSElement) }

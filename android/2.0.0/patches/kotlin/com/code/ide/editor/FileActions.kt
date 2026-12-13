@@ -6,6 +6,9 @@ import android.app.AlertDialog
 import android.util.Log
 import android.widget.Toast
 import com.code.ide.document.Document
+import com.code.ide.compat.AppText
+import com.code.ide.syntax.Mode
+import com.code.ide.syntax.ModeProvider
 import com.code.ide.document.Encoding
 import com.code.ide.files.FileDialog
 import com.code.ide.R
@@ -240,6 +243,12 @@ object FileActions {
         }
     }
 
+    /** New file: "untitled.<extension of the current syntax>", e.g. syntax forced to HTML → bez_nazwy.html. */
+    fun newFileName(d: Document): String {
+        val base = AppText.untitled().trim().lowercase().replace(Regex("\\s+"), "_")
+        return ModeProvider.instance.getMode(d.getSyntaxName(null))?.suggestedName(base) ?: Mode.suggestedName(null, base)
+    }
+
     class Save(
         private val a: CodeActivity, private val d: Document,
         private var fs: FileSystem?, private var file: FSFile?, private val closeAfter: Boolean,
@@ -250,7 +259,7 @@ object FileActions {
             val fs = fs ?: return chooseFileSystem(a) { this.fs = it; execute() }
             if (!fs.isInitialized(a)) return initialize(a, fs, this)
             val file = file ?: return FileDialog(a, FileDialog.DialogType.SAVE, fs, null).apply {
-                setSuggestedName(d.getName())
+                setSuggestedName(if (d.getFile() != null) d.getName() else newFileName(d))
                 setOnFileSelectedListener { this@Save.file = it; execute() }
             }.show()
             val changedPath = d.getFile()?.getPath() != file.getPath()

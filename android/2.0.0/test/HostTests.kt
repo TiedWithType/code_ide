@@ -689,7 +689,7 @@ fun searchReplace() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
@@ -866,4 +866,24 @@ fun syntaxPicker() {
     eq("etykiety unikalne", labels.size, labels.toSet().size)
     check("TypeScript z etykietą", "LABEL=\"TypeScript\"" in cat)
     check("COMMONECMASCRIPT bez etykiety", Regex("NAME=\"COMMONECMASCRIPT\"[^>]*LABEL").find(cat) == null)
+}
+
+fun saveName() {
+    val M = com.code.ide.syntax.Mode
+    eq("html: pierwsze rozszerzenie", M.suggestedName("*.{html,htm,hta}", "bez_nazwy"), "bez_nazwy.html")
+    eq("jedno rozszerzenie", M.suggestedName("*.py", "untitled"), "untitled.py")
+    eq("R: alternatywa z kropką", M.suggestedName("{*.r,.Rprofile}", "bez_nazwy"), "bez_nazwy.r")
+    eq("nginx: pierwsze *.ext", M.suggestedName("{nginx*.conf,*.nginx}", "x"), "x.nginx")
+    eq("Makefile: nazwa dosłowna", M.suggestedName("{Makefile,GNUmakefile,makefile}", "x"), "Makefile")
+    eq("brak globu → .txt", M.suggestedName(null, "bez_nazwy"), "bez_nazwy.txt")
+    eq("zagnieżdżone klamry", M.expand("*.{a,{b,c}}"), listOf("*.a", "*.b", "*.c"))
+    // każdy tryb z etykietą w katalogu daje nazwę bez znaków globu
+    val cat = java.io.File(System.getProperty("modes.xml") ?: return, "catalog").readText()
+    Regex("<MODE ([^>]*LABEL=[^>]*)>").findAll(cat).forEach { m ->
+        val g = Regex("FILE_NAME_GLOB=\"([^\"]*)\"").find(m.groupValues[1])?.groupValues?.get(1)
+        val n = M.suggestedName(g, "x")
+        check("nazwa bez globu: $n ($g)", n.none { it in "*?[]{}," })
+    }
+    val html = Regex("NAME=\"HTML\"[^>]*FILE_NAME_GLOB=\"([^\"]*)\"").find(cat)?.groupValues?.get(1)
+    eq("katalog: html → .html", M.suggestedName(html, "bez_nazwy"), "bez_nazwy.html")
 }

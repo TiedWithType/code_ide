@@ -82,6 +82,39 @@ class Mode(private val name: String) {
         return firstLine != null && m.reset(firstLine).matches()
     }
 
+    /** Proposed name of a new file in this mode (Save as): see [suggestedName]. */
+    fun suggestedName(base: String): String = suggestedName(getProperty("filenameGlob") as String?, base)
+
+    companion object {
+        private val EXT = Regex("""\*\.([\w+-]+)""")
+
+        /** base + the first "*.ext" of the glob ("*.{adoc,asciidoc}" → adoc); no such alternative → the first literal
+         *  file name ("Makefile"); no glob → base.txt. */
+        fun suggestedName(glob: String?, base: String): String {
+            val alts = if (glob.isNullOrEmpty()) emptyList() else expand(glob)
+            alts.firstNotNullOfOrNull { EXT.matchEntire(it)?.groupValues?.get(1) }?.let { return "$base.$it" }
+            return alts.firstOrNull { a -> a.isNotEmpty() && a.none { it in "*?[]{}" } } ?: "$base.txt"
+        }
+
+        /** Brace alternatives of a glob, in order: "{*.r,.Rprofile}" → [*.r, .Rprofile]. */
+        fun expand(glob: String): List<String> {
+            val open = glob.indexOf('{')
+            if (open < 0) return listOf(glob)
+            var depth = 0; var close = -1; val cuts = ArrayList<Int>()
+            for (i in open until glob.length) {
+                when (glob[i]) {
+                    '{' -> depth++
+                    '}' -> if (--depth == 0) { close = i; break }
+                    ',' -> if (depth == 1) cuts.add(i)
+                }
+            }
+            if (close < 0) return listOf(glob)
+            val head = glob.substring(0, open); val tail = glob.substring(close + 1)
+            val bounds = listOf(open) + cuts + close
+            return (0 until bounds.size - 1).flatMap { k -> expand(head + glob.substring(bounds[k] + 1, bounds[k + 1]) + tail) }
+        }
+    }
+
     /** The glob is literally the file name (e.g. "Makefile"). */
     fun acceptIdentical(filePath: String?, fileName: String?): Boolean {
         val glob = getProperty("filenameGlob") as String? ?: return false
