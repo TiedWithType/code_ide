@@ -81,8 +81,12 @@ class SideDrawer @JvmOverloads constructor(context: Context, attrs: AttributeSet
         d.visibility = if (offset > 0f) View.VISIBLE else View.INVISIBLE
     }
 
+    /** Wstecz zamyka otwartą szufladę (przewidywany gest wstecz – [BackHook]). */
+    private val back by lazy { (context as? android.app.Activity)?.let { com.code.ide.compat.BackHook(it) { closeDrawers() } } }
+
     private fun setOffset(value: Float) {
         offset = value.coerceIn(0f, 1f)
+        back?.set(offset > 0f)
         placeDrawer()
         drawer()?.importantForAccessibility = if (offset == 1f) View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         else View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS

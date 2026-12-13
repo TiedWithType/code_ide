@@ -1242,6 +1242,22 @@ def m7_transitions(R):
     print(f'  M7: przejścia ekranów i okien ({M7_MS} ms, fast_out_slow_in), {len(M7_ANIMS) + 2} animacji')
 
 
+def m7_back(R):
+    """M7: przewidywany gest wstecz (Android 13+): własna obsługa przez BackHook (szuflada, Pomoc, motywy, pliki, snippety)."""
+    f = R/'AndroidManifest.xml'
+    wr(f, sub1(rd(f), 'android:enableOnBackInvokedCallback="false"', 'android:enableOnBackInvokedCallback="true"', 'manifest back'))
+    f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; s = rd(f)
+    a = 'invoke-virtual {v1, v2}, Landroid/widget/FrameLayout;->setBackgroundColor(I)V\n'
+    s = sub1(s, a, a + f"""
+    iget-object v2, p0, {DA}->currentTheme:Lcom/aor/droidedit/theme/Theme;
+    invoke-virtual {{v2}}, Lcom/aor/droidedit/theme/Theme;->getBackground()I
+    move-result v2
+    invoke-static {{p0, v2}}, Lcom/code/ide/compat/AppUi;->windowBackground(Landroid/app/Activity;I)V
+""", 'changeTheme: tło okna')
+    wr(f, s)
+    print('  M7: enableOnBackInvokedCallback=true, tło okna edytora w kolorze motywu')
+
+
 def m6d_vectors(R):
     """M6d: bitmapy drawable-xxhdpi → wektory z icons.psv (Material Symbols, waga/styl/skala dopasowane do bitmapy)."""
     rows = [l.split('|') for l in (pathlib.Path(__file__).parent/'icons.psv').read_text().splitlines()[1:] if l]
@@ -1401,6 +1417,7 @@ def main(root, patch):
     cr_unused(R)
     cr14_font_size(R)
     m7_transitions(R)
+    m7_back(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())

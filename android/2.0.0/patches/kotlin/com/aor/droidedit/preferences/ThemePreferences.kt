@@ -62,6 +62,9 @@ open class ThemePreferences : Activity() {
         editing?.let { outState.putString(STATE_EDIT, it) }
     }
 
+    /** Wstecz z edytora motywu wraca do listy (z pytaniem o niezapisane zmiany). */
+    private val back = com.code.ide.compat.BackHook(this) { @Suppress("DEPRECATION") onBackPressed() }
+
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (item.itemId == android.R.id.home) { @Suppress("DEPRECATION") onBackPressed(); return true }
         return super.onOptionsItemSelected(item)
@@ -81,6 +84,7 @@ open class ThemePreferences : Activity() {
 
     private fun showList() {
         editing = null; theme = null; dirty = false
+        back.set(false)
         title = str("pref_custom_theme", "Custom themes")
         while (root.childCount > 1) root.removeViewAt(1)
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(4f), 0, dp(8f)) }
@@ -177,6 +181,7 @@ open class ThemePreferences : Activity() {
 
     private fun edit(t: Theme, id: String) {
         editing = id; theme = t; dirty = false
+        back.set(true)
         title = ThemeIO.name(this, id) ?: str("theme_edit", "Edit Theme")
         val editor = EditTheme(this, t, object : EditTheme.Actions {
             override fun changed() { dirty = true }

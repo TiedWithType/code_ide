@@ -56,6 +56,8 @@ class EmmetSnippetsActivity : Activity() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
+        // wstecz zawsze przez onBackPressed (panel/podgląd/niezapisane zmiany) – też przy przewidywanym geście
+        com.code.ide.compat.BackHook(this) { @Suppress("DEPRECATION") onBackPressed() }.set(true)
         view = intent.getIntExtra("view", V_ROOT)
         mode = intent.getStringExtra("mode") ?: "html"
         group = intent.getStringExtra("group") ?: ""

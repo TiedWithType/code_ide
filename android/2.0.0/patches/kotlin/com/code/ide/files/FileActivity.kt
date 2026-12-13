@@ -161,6 +161,8 @@ class FileActivity : Activity() {
         name.requestFocus()
     }
 
+    private val back = com.code.ide.compat.BackHook(this) { @Suppress("DEPRECATION") onBackPressed() }
+
     private fun changeFolder(target: FSFolder) {
         folder = target
         val token = ++listing
@@ -169,6 +171,7 @@ class FileActivity : Activity() {
             override fun listingComplete(files: List<FSElement>) {
                 if (isFinishing || token != listing) return
                 list.adapter = FileAdapter(this@FileActivity, files)
+                back.set((files.firstOrNull() as? FSFolder)?.getName() == "..")   // wstecz = folder wyżej
                 progress.visibility = View.INVISIBLE
                 v<TextView>("current_path").text = target.getDisplayPath()
                 if (files.isNotEmpty()) fs.saveLastFolder(this@FileActivity, target)

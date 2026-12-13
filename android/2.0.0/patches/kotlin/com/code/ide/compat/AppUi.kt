@@ -57,6 +57,12 @@ object AppUi {
         font(view.context)?.let { fonts(view, it) }
     }
 
+    /** Tło okna w kolorze motywu edytora (M7): przy przejściach i obrocie nie mignie inne tło. */
+    @JvmStatic
+    fun windowBackground(activity: android.app.Activity, color: Int) {
+        activity.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(color))
+    }
+
     /** Znacznik (View.tag) widoku z własną czcionką, np. kod w czcionce edytora – [applyFont] go pomija. */
     const val KEEP_FONT = "keep-font"
 

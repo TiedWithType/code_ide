@@ -34,6 +34,7 @@ import com.code.ide.compat.HelpLink
  */
 class HelpPageViewer : Activity() {
     private lateinit var web: WebView
+    private val back = com.code.ide.compat.BackHook(this) { if (web.canGoBack()) web.goBack() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -90,6 +91,10 @@ class HelpPageViewer : Activity() {
     }
 
     private inner class Client(private val loader: WebViewAssetLoader) : WebViewClient() {
+        override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
+            back.set(view.canGoBack())   // wstecz = poprzednia strona Pomocy, na pierwszej – zamknięcie
+        }
+
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
             AssetPages.intercept(loader, request.url, DIR)
 

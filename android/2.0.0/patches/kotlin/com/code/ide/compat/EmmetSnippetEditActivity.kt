@@ -62,6 +62,8 @@ class EmmetSnippetEditActivity : Activity() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
+        // wstecz zawsze przez onBackPressed (panel/podgląd/niezapisane zmiany) – też przy przewidywanym geście
+        com.code.ide.compat.BackHook(this) { @Suppress("DEPRECATION") onBackPressed() }.set(true)
         data = EmmetSnippets.load(this).copy()
         val m = intent.getStringExtra("mode")
         origMode = if (SnippetData.isLanguage(m)) m!! else "html"
