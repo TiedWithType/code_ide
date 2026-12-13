@@ -131,5 +131,6 @@
 2.0.0|x|b|8f64029b…2530: M5o; check_apk OK (verify_links 541/0)
 2.0.0|x|f|M5p: openFromIntent/openTextIntent → IntentOpen (Kotlin; −560 linii smali); skrót: odczyt pliku tylko z klasami aplikacji (bez dowolnej deserializacji z intencji), kodowanie ze skrótu pomijane, jeden komunikat błędu; tryb root przy file:// usunięty (zawsze system lokalny); testy hosta 449
 2.0.0|x|f|M5q: executeUndoAction/executeRedoAction i obserwator zmian tekstu (DroidEditActivity$7) → EditorChanges (Kotlin); DroidEditActivity.smali 4438 → 4213 linii; testy hosta 449
-2.0.0|x|f|M5r: onCreateContextMenu/onContextItemSelected → EditorMenu.context/contextSelected (identyfikatory zamiast porównania tytułów), martwe enableAction usunięte; DroidEditActivity.smali 4213 → 4040 linii
+2.0.0|x|f|M5r: menu kontekstowe edytora usunięte (registerForContextMenu tylko dla API < 11 – nigdy niewidoczne), martwe enableAction usunięte
 2.0.0|x|f|M5s: onStart (ustawienia) i updateEditor → EditorController (Kotlin); usunięte martwe DocumentAdapter + layout navigation_list (lista nawigacji paska akcji nigdy niepodłączona), $63, changeFont/changeLineNumbers/changeSyntaxHighlighting/updateTabs, previousMaxDigits; komunikat restartu przetłumaczony; DroidEditActivity.smali 4040 → 3350 linii
+2.0.0|x|f|M5u: onCreate (widoki po nazwach zasobów, słuchacze zaznaczenia/przewijania jako lambdy, stan, intencja, prośba o dostęp) → EditorController.create; $6, $8, $31 usunięte; DroidEditActivity.smali 3350 → 2771 linii; testy hosta 449

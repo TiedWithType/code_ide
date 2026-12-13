@@ -8,4 +8,6 @@ public class ObservableEditText extends android.widget.EditText {
     public boolean isWrapped() { return false; }
     public void requestReflow() {}
     public void setSelectionNoHack(int start, int end) {}
+    public void setWrapped(boolean wrapped) {}
+    public void setTextSelectionListener(TextSelectionListener l) {}
 }

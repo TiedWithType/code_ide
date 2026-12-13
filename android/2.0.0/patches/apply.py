@@ -1529,25 +1529,15 @@ def m5q_undo_redo(R):
 
 
 def m5r_context_menu(R):
-    """M5r: menu kontekstowe edytora → EditorMenu.context/contextSelected (Kotlin, identyfikatory zamiast tytułów);
-    nieużywane enableAction usunięte."""
+    """M5r: menu kontekstowe edytora usunięte – registerForContextMenu było tylko dla API < 11, więc menu nigdy się
+    nie pokazywało (minSdk 31); nieużywane enableAction też."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
-    CM = 'Landroid/view/ContextMenu;'
-    t = replace_method(t, f'onCreateContextMenu({CM}Landroid/view/View;Landroid/view/ContextMenu$ContextMenuInfo;)V',
-        f'    .locals 1\n\n    invoke-static {{p0, p1, p2}}, Lcom/aor/droidedit/EditorMenu;->context({DA}{CM}Landroid/view/View;)Z\n\n'
-        '    move-result v0\n\n    if-nez v0, :done\n\n'
-        f'    invoke-super {{p0, p1, p2, p3}}, Landroid/app/Activity;->onCreateContextMenu({CM}Landroid/view/View;Landroid/view/ContextMenu$ContextMenuInfo;)V\n\n'
-        '    :done\n    return-void\n')
-    t = replace_method(t, 'onContextItemSelected(Landroid/view/MenuItem;)Z',
-        f'    .locals 1\n\n    invoke-static {{p0, p1}}, Lcom/aor/droidedit/EditorMenu;->contextSelected({DA}Landroid/view/MenuItem;)Z\n\n'
-        '    move-result v0\n\n    if-nez v0, :done\n\n'
-        '    invoke-super {p0, p1}, Landroid/app/Activity;->onContextItemSelected(Landroid/view/MenuItem;)Z\n\n'
-        '    move-result v0\n\n    :done\n    return v0\n')
-    a, b = smali_method(t, 'enableAction(Landroid/view/Menu;IZ)V')
-    t = t[:a] + t[b:]
-    assert 'enableAction' not in t
+    for m in ('onCreateContextMenu(Landroid/view/ContextMenu;Landroid/view/View;Landroid/view/ContextMenu$ContextMenuInfo;)V',
+              'onContextItemSelected(Landroid/view/MenuItem;)Z', 'enableAction(Landroid/view/Menu;IZ)V'):
+        a, b = smali_method(t, m); t = t[:a] + t[b:]
+    assert 'enableAction' not in t and 'ContextMenu' not in t.replace('registerForContextMenu', '')
     wr(f, t)
-    print('  M5r menu kontekstowe edytora → EditorMenu.context')
+    print('  M5r martwe menu kontekstowe edytora usunięte')
 
 
 M5S_STRINGS = {'values': {'restarting': 'Restarting…'}, 'values-pl': {'restarting': 'Ponowne uruchamianie…'}}
@@ -1589,6 +1579,25 @@ def m5s_controller(R):
             x = x.replace('</resources>', f'    <string name="{k}">{v}</string>\n</resources>')
         wr(q, x)
     print(f'  M5s onStart/updateEditor → EditorController, bez DocumentAdapter, access$ {acc}, zasoby {nres}')
+
+
+def m5u_create(R):
+    """M5u: onCreate (widoki, słuchacze, stan, intencja) → EditorController.create; $6, $8, $31 usunięte."""
+    d = R/'smali/com/aor/droidedit'
+    f = d/'DroidEditActivity.smali'; t = rd(f)
+    t = make_public(t, ('initializeLeftDrawer', 'loadCurrentState', 'removeTempFiles', 'updateReplaceState'),
+                    ('lineDivider', 'mProgress', 'editorInnerLayout', 'editorHorizontalLayout', 'documentListButton', 'initialIntent'))
+    t = replace_method(t, 'onCreate(Landroid/os/Bundle;)V', '    .locals 0\n\n    invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V\n\n'
+                       f'    invoke-static {{p0, p1}}, Lcom/aor/droidedit/EditorController;->create({DA}Landroid/os/Bundle;)V\n\n    return-void\n')
+    assert 'registerForContextMenu' not in t
+    wr(f, t)
+    for c in ('6', '8', '31'):
+        (d/f'DroidEditActivity${c}.smali').unlink()
+    acc = drop_unused_accessors(R, f)
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    for c in ('6', '8', '31'):
+        assert f'DroidEditActivity${c};' not in code, c
+    print(f'  M5u onCreate → EditorController.create, access$ {acc}')
 
 
 def share_send(R):
@@ -1659,6 +1668,7 @@ def main(root, patch):
     m5q_undo_redo(R)
     m5r_context_menu(R)
     m5s_controller(R)
+    m5u_create(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())

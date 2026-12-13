@@ -1,14 +1,11 @@
 package com.aor.droidedit
 
 import android.app.Dialog
-import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.preference.PreferenceManager
-import android.view.ContextMenu
 import android.view.Gravity
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
@@ -17,7 +14,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Switch
 import android.widget.TextView
-import com.aor.droidedit.custom.HelpPageViewer
 import com.aor.droidedit.document.Document
 import com.code.ide.compat.AppUi
 import com.code.ide.compat.ReadOnlyGuard
@@ -38,25 +34,6 @@ object EditorMenu {
         Toggle("ic_sheet_keys", "action_bar_extra_keys", "extraKeys") { a, on -> a.extraKeys = on; ExtraKeys.update(a) },
         Toggle("ic_sheet_spell", "action_bar_writer_mode", "spellCheck") { a, _ -> a.updateSpellCheckerState() },
     )
-
-    /** Menu kontekstowe edytora (M5r; dawniej onCreateContextMenu/onContextItemSelected z porównaniem tytułów). */
-    private val CONTEXT = listOf("action_bar_expand" to "action_expand", "syntax_change" to "action_syntax",
-        "action_bar_create_shortcut" to "action_create_shortcut", "pref_help" to "")
-
-    /** false: widok to nie edytor – smali woła wtedy implementację Activity. */
-    @JvmStatic fun context(a: DroidEditActivity, menu: ContextMenu, view: android.view.View): Boolean {
-        if (view !== a.textEditor) return false
-        CONTEXT.forEachIndexed { i, (label, _) -> menu.add(0, CONTEXT_ID + i, i, AppUi.text(a, label)) }
-        return true
-    }
-
-    @JvmStatic fun contextSelected(a: DroidEditActivity, item: MenuItem): Boolean {
-        val id = CONTEXT.getOrNull(item.itemId - CONTEXT_ID)?.second ?: return false
-        if (id.isEmpty()) a.startActivity(Intent(a, HelpPageViewer::class.java)) else EditorActions.run(a, id)
-        return true
-    }
-
-    private const val CONTEXT_ID = 0x4d35
 
     @Suppress("DEPRECATION")
     private fun prefs(a: DroidEditActivity) = PreferenceManager.getDefaultSharedPreferences(a.baseContext)

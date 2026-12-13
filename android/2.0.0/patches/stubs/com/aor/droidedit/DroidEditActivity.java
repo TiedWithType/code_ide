@@ -75,4 +75,17 @@ public class DroidEditActivity extends android.app.Activity {
     public void changeTheme(String id) {}
     public void adjustWrappedTextEditor(boolean opened) {}
     protected void adjustMenus() {}
+    // M5t EditorController.create
+    public android.view.View lineDivider;
+    public android.widget.ProgressBar mProgress;
+    public android.widget.LinearLayout editorInnerLayout;
+    public android.widget.HorizontalScrollView editorHorizontalLayout;
+    public android.widget.ImageView documentListButton;
+    public android.content.Intent initialIntent;
+    protected com.aor.droidedit.custom.ObservableScrollView scrollView;
+    protected android.widget.LinearLayout keyboardLayout;
+    public void loadCurrentState() {}
+    public void removeTempFiles() {}
+    public void initializeLeftDrawer() {}
+    public void updateReplaceState() {}
 }
