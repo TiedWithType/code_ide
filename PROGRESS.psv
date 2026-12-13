@@ -82,3 +82,4 @@
 2.0.0|x|b|9cf17f14…fbd8: wybór systemu plików – pamięć aplikacji nie dubluje się w sekcji współdzielonej; check_apk OK
 2.0.0|x|i|M6d (1/2): 22 z 39 bitmap → wektory (icons.psv, Material Symbols dopasowane do bitmap; porównanie wizualne zgodne); bez builda APK
 2.0.0|x|i|M6d (2/2): +14 bitmap → wektory (z przesunięciem dx,dy); zostają 3 bitmapy bez odpowiednika w aktualnych Material Symbols: home, share, shortcut
+2.0.0|x|i|M6d: home/share/shortcut → zamienniki wybrane przez użytkownika (home, select_window, mobile_share); w res nie ma już bitmap
