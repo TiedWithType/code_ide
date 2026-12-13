@@ -172,13 +172,14 @@ class ModeCatalogHandler(private val directory: String) : DefaultHandler() {
 
     override fun startElement(uri: String?, localName: String?, qName: String, attrs: Attributes) {
         if (qName != "MODE") return
-        val displayName = attrs.getValue("NAME")
+        val name = attrs.getValue("NAME")
         val file = attrs.getValue("FILE")
-        if (file == null) Log.e(TAG, "$directory catalog: mode $displayName without FILE")
+        if (file == null) Log.e(TAG, "$directory catalog: mode $name without FILE")
         val glob = attrs.getValue("FILE_NAME_GLOB")
         val firstLine = attrs.getValue("FIRST_LINE_GLOB")
-        val mode = Mode(displayName.lowercase(Locale.ROOT))
-        mode.setProperty("displayName", displayName)
+        val mode = Mode(name.lowercase(Locale.ROOT))
+        // LABEL: nazwa w wyborze składni; bez niej tryb pomocniczy (importowany przez inne), ukryty w wyborze
+        attrs.getValue("LABEL")?.let { mode.setProperty("label", it) }
         ModeProvider.instance.addMode(mode)
         mode.setProperty("file", "$directory/$file")
         mode.unsetProperty("filenameGlob")

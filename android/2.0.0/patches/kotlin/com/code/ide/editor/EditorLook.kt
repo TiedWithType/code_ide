@@ -52,30 +52,28 @@ object EditorLook {
 
     /** Wybór składni bieżącej karty; dla pliku z rozszerzeniem pytanie, czy zapamiętać ją dla tego rozszerzenia. */
     @JvmStatic fun changeSyntax(a: CodeActivity) {
-        val types = Theme.getSyntaxTypes(a)
-        val names = Theme.getSyntaxNames(a)
+        val doc = a.compatDocument() as? Document ?: return
         fun s(name: String) = AppUi.id(a, name, "string")
-        AppUi.show(AlertDialog.Builder(a).setTitle(s("syntax_change")).setItems(names) { _, which ->
-            val d = a.compatDocument() as? Document ?: return@setItems
+        SyntaxPicker.show(a, doc.getSyntaxName(a)) { type, label ->
+            val d = a.compatDocument() as? Document ?: return@show
             val apply = {
-                d.setTokenMarker(types[which], a)
+                d.setTokenMarker(type, a)
                 EditorToolbar.tabs(a)
                 spellAndFont(a)
                 a.syntaxHighlight(0, d.getText().length, true)
             }
-            val ext = d.getExtension() ?: return@setItems apply()
+            val ext = d.getExtension() ?: return@show apply()
             val msg = a.getText(s("syntax_always_open")).toString()
-                .replace("\$extension\$", ext).replace("\$language\$", names[which] ?: "")
+                .replace("\$extension\$", ext).replace("\$language\$", label)
             AppUi.show(AlertDialog.Builder(a).setTitle(s("syntax_save")).setMessage(msg)
                 .setPositiveButton(s("generic_yes")) { _, _ ->
                     @Suppress("DEPRECATION")
                     val e = PreferenceManager.getDefaultSharedPreferences(a.applicationContext).edit()
-                    val type = types[which]
                     if (type == null) e.remove("syntax.$ext") else e.putString("syntax.$ext", type)
                     e.apply()
                     apply()
                 }
                 .setNegativeButton(s("generic_no")) { _, _ -> apply() })
-        })
+        }
     }
 }

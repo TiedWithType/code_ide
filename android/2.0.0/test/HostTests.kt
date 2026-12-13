@@ -689,7 +689,7 @@ fun searchReplace() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
@@ -845,4 +845,25 @@ fun syntaxPreview() {
     val got = com.code.ide.syntax.SyntaxPreview.spans(marker, text).map { (id, f, t) -> "$id:" + text.substring(f, t) }
     eq("podgląd: komentarz przez 2 linie i napis", got, listOf("1:/* x", "1:y */", "13:\"s\""))
     eq("podgląd: pusty tekst", com.code.ide.syntax.SyntaxPreview.spans(marker, ""), emptyList<IntArray>())
+}
+
+fun syntaxPicker() {
+    val P = com.code.ide.editor.SyntaxPicker
+    val c = listOf(".htaccess" to ".htaccess", "c" to "C", "c#" to "C#", "c++" to "C++", "json5" to "JSON5", "typescript" to "TypeScript",
+        "assemblyx86" to "Assembly (x86)", "4gl" to "4GL")
+    eq("sekcja: litera", P.section("TypeScript"), "T")
+    eq("sekcja: wiodąca kropka pominięta", P.section(".htaccess"), "H")
+    eq("sekcja: cyfra = #", P.section("4GL"), "#")
+    val sorted = c.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.second.trimStart('.') })
+    eq("nagłówki bez zapytania", P.filter(sorted, "").filter { it.first == null }.map { it.second }, listOf("#", "A", "C", "H", "J", "T"))
+    eq("szukanie po etykiecie, bez wielkości liter", P.filter(sorted, "script").map { it.second }, listOf("T", "TypeScript"))
+    eq("szukanie po nazwie trybu", P.filter(sorted, "x86").map { it.second }, listOf("A", "Assembly (x86)"))
+    eq("C, C#, C++ w jednej sekcji", P.filter(sorted, "c").filter { it.first?.startsWith("c") == true }.size, 3)
+    eq("brak wyników", P.filter(sorted, "zzz").size, 0)
+    // katalog: każda etykieta unikalna, tryby pomocnicze bez etykiety
+    val cat = java.io.File(System.getProperty("modes.xml") ?: return, "catalog").readText()
+    val labels = Regex("LABEL=\"([^\"]+)\"").findAll(cat).map { it.groupValues[1] }.toList()
+    eq("etykiety unikalne", labels.size, labels.toSet().size)
+    check("TypeScript z etykietą", "LABEL=\"TypeScript\"" in cat)
+    check("COMMONECMASCRIPT bez etykiety", Regex("NAME=\"COMMONECMASCRIPT\"[^>]*LABEL").find(cat) == null)
 }

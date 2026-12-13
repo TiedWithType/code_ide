@@ -1811,12 +1811,12 @@ M5AD_STRINGS = {
     'values': {'legacy_data_title': 'Data from an older version',
                'legacy_data_message': 'Code IDE 2.0 cannot read data saved by version 1.x (open tabs, recent files, folders, '
                                       'themes and settings). Clear it to continue. Files on your device are not affected.',
-               'legacy_data_clear': 'Clear data', 'legacy_data_close': 'Close'},
+               'legacy_data_clear': 'Clear data', 'legacy_data_close': 'Close', 'syntax_search': 'Search languages'},
     'values-pl': {'legacy_data_title': 'Dane ze starszej wersji',
                   'legacy_data_message': 'Code IDE 2.0 nie odczyta danych zapisanych przez wersję 1.x (otwarte karty, ostatnie '
                                          'pliki, foldery, motywy i ustawienia). Wyczyść je, aby kontynuować. Pliki na urządzeniu '
                                          'pozostaną bez zmian.',
-                  'legacy_data_clear': 'Wyczyść dane', 'legacy_data_close': 'Zamknij'}}
+                  'legacy_data_clear': 'Wyczyść dane', 'legacy_data_close': 'Zamknij', 'syntax_search': 'Szukaj języka'}}
 
 
 def m5ad_packages(R):

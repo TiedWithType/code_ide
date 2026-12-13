@@ -17,7 +17,7 @@ record untested device checks explicitly.
   `classes3.dex`), `patches/stubs/` (Java stubs for compilation), `test/`. Latest = highest version; it is built from the
   **published APK of the previous release** (Release asset `Code.IDE.apk`; `gh api repos/TiedWithType/code_ide/releases`).
 - `syntax/modes/` — syntax modes (jEdit xmode), **source of truth**; the release patch compiles them (from 2.0.0: SAX events, `CompiledXml`) into `assets/syntax/modes`.
-  `catalog` names have no hyphens, sorted A–Z.
+  `catalog` names have no hyphens, sorted A–Z; `LABEL` = real name shown in the syntax picker (no LABEL = helper mode, hidden).
 - `docs/` — screenshots and the example snippets file `code-ide-snippets.json` (described in README).
 
 ## Tools (once per session, ~20 s)

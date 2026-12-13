@@ -151,19 +151,12 @@ class Theme(private val id: String, private val builtin: Boolean) {
             }
         }
 
+        /** Tryby do wyboru (nazwa trybu, etykieta z katalogu), posortowane wg etykiety; bez trybów pomocniczych. */
         @JvmStatic
-        fun getSyntaxTypes(context: Context): Array<String?> {
+        fun syntaxChoices(context: Context): List<Pair<String, String>> {
             if (ModeProvider.instance.getModes().isEmpty()) loadModeCatalog(context)
-            val modes = ModeProvider.instance.getModes()
-            return arrayOf<String?>(null) + modes.map { it.getName() }
-        }
-
-        @JvmStatic
-        fun getSyntaxNames(context: Context): Array<String?> {
-            if (ModeProvider.instance.getModes().isEmpty()) loadModeCatalog(context)
-            val modes = ModeProvider.instance.getModes()
-            return arrayOf<String?>(context.getString(R.string.syntax_default)) +
-                modes.map { (it.getProperty("displayName") ?: it.getName()) as String }
+            return ModeProvider.instance.getModes().mapNotNull { m -> (m.getProperty("label") as? String)?.let { m.getName() to it } }
+                .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.second.trimStart('.') })
         }
     }
 }
