@@ -96,3 +96,4 @@ fakt:cr3|apply.py cr3_document_list: bez ListView documentList i $5; ArrayAdapte
 fakt:cr8|apply.py cr8_display: SyntaxHighLight.doHighlighting – wysokość z textEditor.getRootView() zamiast Display.getHeight
 fakt:menu|menu opcji = alternative_action_bar.xml tylko jako lista pod ⋮ nagłówka (EditorToolbar.more, też klawisz Menu); przyciski plików/historii i edycji w EditorToolbar; akcje wiersza klawiszy (Emmet, komentarz, owiń, przenieś, wielkość liter, sortuj, powtórzone) tylko w ExtraRow i skrótach
 fakt:podpis|cert wydań SHA-256 1cb5322e4d92a990d1a2fa996e68f058da3fd04fc6d526556b1ad10e18fbef57; klucz tylko ścieżką spoza repo
+android/2.0.0/patches/icons.psv|ikony wektorowe zamiast bitmap drawable-xxhdpi (apply.py m6d_vectors): Material Symbols (svg npm @material-symbols/svg-{300..600}), waga/styl/skala dobrane dopasowaniem do bitmapy 64 px (IoU), kolor z bitmapy; nowy wiersz = nazwa|waga/styl/symbol|skala|kolor|pathData

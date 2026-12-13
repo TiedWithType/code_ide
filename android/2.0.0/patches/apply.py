@@ -1093,6 +1093,23 @@ def m6c_strings(R):
     print(f'  M6c napisy bez odwołań: {k}')
 
 
+def m6d_vectors(R):
+    """M6d: bitmapy drawable-xxhdpi → wektory z icons.psv (Material Symbols, waga/styl/skala dopasowane do bitmapy)."""
+    rows = [l.split('|') for l in (pathlib.Path(__file__).parent/'icons.psv').read_text().splitlines()[1:] if l]
+    for name, src, sc, col, path in rows:
+        bmp = R/f'res/drawable-xxhdpi/{name}.webp'
+        assert bmp.exists() and not list(R.glob(f'res/drawable*/{name}.xml')), name
+        bmp.unlink()
+        wr(R/f'res/drawable/{name}.xml',
+           '<?xml version="1.0" encoding="utf-8"?>\n'
+           '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="21.333dip" android:height="21.333dip"'
+           ' android:viewportWidth="960.0" android:viewportHeight="960.0">\n'
+           f'    <group android:pivotX="480.0" android:pivotY="480.0" android:scaleX="{sc}" android:scaleY="{sc}">\n'
+           f'        <group android:translateY="960.0">\n            <path android:fillColor="{col}" android:pathData="{path}" />\n'
+           '        </group>\n    </group>\n</vector>\n')
+    print(f'  M6d bitmapy → wektory: {len(rows)}')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1140,6 +1157,7 @@ def main(root, patch):
     m6a_unused(R)
     m6b_ids_styles(R)
     m6c_strings(R)
+    m6d_vectors(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
