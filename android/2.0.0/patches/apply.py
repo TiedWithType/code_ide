@@ -380,6 +380,7 @@ def drop_resources(R, items, files=()):
             if t == 'id': x2 = re.sub(rf'\s*<item type="id" name="{re.escape(n)}"\s*/>', '', x2)
             elif t in ('string', 'dimen', 'color', 'integer', 'bool'):
                 x2 = re.sub(rf'\s*<{t} name="{re.escape(n)}"[^>]*>[^<]*</{t}>', '', x2)
+            x2 = re.sub(rf'\s*<item type="{t}" name="{re.escape(n)}"[^>]*>[^<]*</item>', '', x2)   # np. font, dimen jako item
         if x2 != x: wr(f, x2)
     for f in R.glob('smali*/**/R$*.smali'):
         x = rd(f); x2 = x; t = f.stem.split('$')[1]
@@ -1028,6 +1029,22 @@ def m5i_fs_chooser(R):
     print(f'  M5 wybór systemu plików (sekcje, zwijane foldery), zasoby usunięte {n}')
 
 
+M6A_DROP = [('layout', 'browser_list'), ('layout', 'dropdown_line'), ('layout', 'edit_theme'),
+            ('layout', 'close_file_dialog_title'), ('drawable', 'expand'), ('drawable', 'file_menu'),
+            ('drawable', 'ic_menu_manage'), ('drawable', 'mini_local'), ('drawable', 'ic_info_outline'),
+            ('dimen', 'textSize'), ('font', 'carlos_ae_0'), ('font', 'carlos_ae_1')]
+
+
+def m6a_unused(R):
+    """M6a: zasoby bez odwołań w smali (pola R i stałe 0x7f…), XML i Kotlinie (nazwy w AppUi.id/text): 4 układy,
+    5 grafik, dimen textSize, 2 aliasy czcionki carlos_ae_*."""
+    files = [str(f.relative_to(R/'res')) for t, n in M6A_DROP if t in ('layout', 'drawable')
+             for f in R.glob(f'res/{t}*/{n}.*')]
+    assert len(files) == 9, files
+    k = drop_resources(R, M6A_DROP, files)
+    print(f'  M6a zasoby bez odwołań: {k} ({len(files)} plików)')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1072,6 +1089,7 @@ def main(root, patch):
     m5g_file_actions(R)
     m5h_open_save(R)
     m5i_fs_chooser(R)
+    m6a_unused(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())

@@ -72,3 +72,5 @@
 2.0.0|x|t|zapis (2e1f6029): potwierdzony na telefonie przez użytkownika
 2.0.0|x|f|lista plików: kolor tekstu dla nazw, wyszarzone tylko pliki nietekstowe (FileKinds.kt: rozszerzenie + próbka 4 KiB w tle, testy hosta +15); wybór systemu plików → FileSystemChooser.kt (sekcje jak „Pamięć i foldery”, foldery SAF zwijane od 2, tytuł bez ikony), bez układu file_system_dialog_title
 2.0.0|x|b|f49dd432…2019: lista plików + wybór systemu plików; check_apk OK; punkty 36–41, 43–45 niesprawdzone
+2.0.0|x|i|M6a: zasoby bez odwołań (smali: pola R i stałe 0x7f…, XML, nazwy w Kotlinie) – 4 układy, 5 grafik, dimen textSize, 2 aliasy czcionki carlos_ae_* (−4,7 KiB); drop_resources usuwa też <item type=…>
+2.0.0|x|b|7eadafdf…453a: M6a; check_apk OK; bez zmian widocznych dla użytkownika

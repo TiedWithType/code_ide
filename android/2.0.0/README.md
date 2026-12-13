@@ -87,6 +87,7 @@ sh tools/size_report.sh OUT.apk BAZA_1.0.0.apk
 - M5 otwieranie/zapis: `fe63d08b486a2c2a0e2efb305e4313e689a6a8049db98c09940db42b9c061b5b` – check_apk OK; punkty 36–43 niesprawdzone.
 - Poprawki zamknięcia karty (awaria) i zapisu bez pytań: `2e1f6029b84b6c610804ad7150fa9f4a8e847b2011a63db24923196fd9ffed1b` – check_apk OK; punkt 44 niesprawdzony.
 - Lista plików (kolory, FileKinds) i wybór systemu plików (sekcje): `f49dd43248344c328a80290d74ab12b2f3e6c476254f7efeac9c448287a42019` – check_apk OK; punkt 45 niesprawdzony.
+- M6a (zasoby bez odwołań): `7eadafdf4d80f3768b2efe42227e9d9d5076b99f1517cc13188e28f75255453a` – check_apk OK.
 - M4d: `f9234bb7d09191eaf81823f5fb0aef2ad0fa876d13d625012b8c0d81e7a99e74` – check_apk OK (verify_links 520/0), APK 1156 KB; punkty 30–31 potwierdzone.
 - Punkty 14–18 potwierdzone (build `ec7aa2ef…29e3`); 19–22 (M2a) potwierdzone (build `46c07109…a20f`);
   23–26 (M2b, M3) potwierdzone (build `cbc1d713…fcc6`); 27–28 (M4a, M4b, Wyślij plik) potwierdzone (build `9be20b2a…a5b1`); 29–31 (M4c, M4d) potwierdzone (build `f9234bb7…9e74`).
