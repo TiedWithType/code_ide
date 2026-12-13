@@ -105,6 +105,7 @@ sh tools/size_report.sh OUT.apk BAZA_1.0.0.apk
 - M5o tekst przy starcie od razu, karta wczytywania dużych plików: `8f64029bcbf70c1adb63709ffc097024f3cd99f872a65720dabd7681c2fe2530` – check_apk OK (verify_links 541/0).
 - Wybór składni (nazwy, sekcje, szukanie): `fa05ccaeeb94636e7f9f98a2cc90f1af0cc1f62c1750c9e582e00634f005f829` – check_apk OK (verify_links 561/0, host 444), APK 1070 KB; punkty 70–88 niesprawdzone.
 - Składnie SYN1 (−39, +28, aktualizacja), nazwa nowego pliku z rozszerzeniem, motywy (import bez edycji, kopia w karuzeli): `5dabb370b4e28f8ec1eb98b16e363428bb91a1db441a446e5921e046f0f3b712` – check_apk OK (verify_links 564/0, host 672, składnia 105 przypadków), APK 1062 KB; punkty 70–92 niesprawdzone.
+- Motywy: nazwa i autor w edytorze, eksport pod nazwą motywu: `b10c56554e1ad87d109dbd5d5413086489dce6d492d2a1f7a047f0f71c6ee78b` – check_apk OK (verify_links 565/0, host 677), APK 1062 KB; punkty 70–93 niesprawdzone.
 - M5p–M5ad (Kotlin bez smali DroidEdit, pakiety com.code.ide, strażnik danych 1.x, skróty, ikony globus/pomoc/⌘): `9d0489ec5123779e6d3fb6c377c7902cdb28020724dea348f68f03d9612e54e8` – check_apk OK (verify_links 555/0, host 433), APK 1066 KB; punkty 70–87 niesprawdzone.
 - M4d: `f9234bb7d09191eaf81823f5fb0aef2ad0fa876d13d625012b8c0d81e7a99e74` – check_apk OK (verify_links 520/0), APK 1156 KB; punkty 30–31 potwierdzone.
 - Punkty 14–18 potwierdzone (build `ec7aa2ef…29e3`); 19–22 (M2a) potwierdzone (build `46c07109…a20f`);

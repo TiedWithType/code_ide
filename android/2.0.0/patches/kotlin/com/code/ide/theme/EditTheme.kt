@@ -35,7 +35,17 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
         fun exportTheme(theme: Theme)
         fun builtinBase(): Int
         fun name(): CharSequence = ""
+        fun author(): CharSequence? = null
+        /** Zmiana nazwy w polu edytora (tytuł ekranu). */
+        fun renamed(name: CharSequence) {}
     }
+
+    private lateinit var nameEdit: EditText
+    private lateinit var authorEdit: EditText
+
+    /** Nazwa i autor z pól edytora (puste = brak). */
+    fun name(): String? = ThemeIO.clean(nameEdit.text)
+    fun author(): String? = ThemeIO.clean(authorEdit.text)
 
     private val swatches = HashMap<Int, View>()   // -1 = tło
     private val hexes = HashMap<Int, TextView>()
@@ -59,9 +69,33 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
         }
+        fun field(hint: String, value: CharSequence?) = EditText(context).apply {
+            this.hint = hint
+            setSingleLine()
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            filters = arrayOf(InputFilter.LengthFilter(80))
+            setText(value ?: "")
+        }
+        body.addView(header(str("theme_name", "Name")))
+        nameEdit = field(str("theme_name", "Name"), actions.name())
+        body.addView(nameEdit, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        body.addView(header(str("theme_author", "Author")))
+        authorEdit = field(str("theme_author_hint", "Optional"), actions.author())
+        body.addView(authorEdit, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        val watcher = object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                refresh()
+                actions.renamed(name() ?: "")
+                actions.changed()
+            }
+        }
         body.addView(header(str("theme_preview", "Preview") + " · " + SAMPLE_SYNTAX))
         preview = ThemeCard(context)
         body.addView(preview, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        nameEdit.addTextChangedListener(watcher)
+        authorEdit.addTextChangedListener(watcher)
 
         for ((title, slots) in GROUPS) {
             body.addView(header(str(title.first, title.second)))
@@ -219,7 +253,7 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
             }
             hexes[slot]?.text = ThemeIO.hex(color(slot))
         }
-        preview.bind(theme, actions.name())
+        preview.bind(theme, name() ?: actions.name(), author = author())
     }
 
     companion object {

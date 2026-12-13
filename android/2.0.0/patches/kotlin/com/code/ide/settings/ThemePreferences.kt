@@ -101,7 +101,7 @@ open class ThemePreferences : Activity() {
         for (value in custom) {
             val t = Theme.getTheme(value.toString().toInt(), applicationContext)
             val id = t.getId()
-            list.addView(themeRow(ThemeIO.name(this, id) ?: id, t) { openCustom(id) })
+            list.addView(themeRow(ThemeIO.name(this, id) ?: id, t, ThemeIO.author(this, id)) { openCustom(id) })
         }
         scroll.removeAllViews()
         scroll.addView(list)
@@ -140,9 +140,9 @@ open class ThemePreferences : Activity() {
     }
 
     /** Wiersz listy: ta sama karta co w wyborze motywu i w edytorze. */
-    private fun themeRow(name: String, t: Theme, click: () -> Unit) = LinearLayout(this).apply {
+    private fun themeRow(name: String, t: Theme, author: String?, click: () -> Unit) = LinearLayout(this).apply {
         setPadding(dp(16f), dp(6f), dp(16f), dp(6f))
-        addView(ThemeCard(context).bind(t, name).apply {
+        addView(ThemeCard(context).bind(t, name, author = author).apply {
             setOnClickListener { click() }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
@@ -150,7 +150,7 @@ open class ThemePreferences : Activity() {
     private fun create() {
         val colors = IntArray(ThemeIO.SLOTS) { 0xFFFFFFFF.toInt() }
         colors[7] = 0xFFFF0000.toInt() // INVALID
-        ThemeIO.create(this, null, -1, 0xFF000000.toInt(), colors)?.let { openCustom(it) }
+        ThemeIO.create(this, str("theme_new", "My theme"), -1, 0xFF000000.toInt(), colors)?.let { openCustom(it) }
     }
 
     /** Kopia motywu wbudowanego: ta sama karuzela co wybór motywu, tylko motywy wbudowane, przycisk „Kopiuj”. */
@@ -185,11 +185,14 @@ open class ThemePreferences : Activity() {
         editing = id; theme = t; dirty = false
         back.set(true)
         title = ThemeIO.name(this, id) ?: str("theme_edit", "Edit Theme")
-        val editor = EditTheme(this, t, object : EditTheme.Actions {
+        lateinit var editor: EditTheme
+        editor = EditTheme(this, t, object : EditTheme.Actions {
             override fun changed() { dirty = true }
-            override fun exportTheme(theme: Theme) = export(theme, id)
+            override fun exportTheme(theme: Theme) = export(theme, id, editor.name(), editor.author())
             override fun builtinBase(): Int = ThemeIO.base(this@ThemePreferences, id)
-            override fun name(): CharSequence = ThemeIO.name(this@ThemePreferences, id) ?: id
+            override fun name(): CharSequence = ThemeIO.name(this@ThemePreferences, id) ?: ""
+            override fun author(): CharSequence? = ThemeIO.author(this@ThemePreferences, id)
+            override fun renamed(name: CharSequence) { title = name.ifEmpty { str("theme_edit", "Edit Theme") } }
         })
         scroll.removeAllViews()
         scroll.addView(editor.view)
@@ -202,7 +205,7 @@ open class ThemePreferences : Activity() {
         }
         buttons.addView(button(str("generic_delete", "Delete")) { confirmDelete(id) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         buttons.addView(button(str("generic_cancel", "Cancel")) { discard() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        buttons.addView(button(str("generic_save", "Save")) { save(t, id) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        buttons.addView(button(str("generic_save", "Save")) { save(t, id, editor.name(), editor.author()) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(buttons, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         AppUi.applyFont(root)
     }
@@ -212,8 +215,8 @@ open class ThemePreferences : Activity() {
         showList()
     }
 
-    private fun save(t: Theme, id: String) {
-        ThemeIO.save(this, id, t)
+    private fun save(t: Theme, id: String, name: String?, author: String?) {
+        ThemeIO.save(this, id, t, name, author)
         showList()
     }
 
@@ -228,9 +231,10 @@ open class ThemePreferences : Activity() {
             })
     }
 
-    private fun export(t: Theme, id: String) {
-        pendingExport = ThemeIO.toJson(this, t, id)
-        val name = (ThemeIO.name(this, id) ?: "theme-$id")
+    /** Eksport z nazwą i autorem z pól edytora; nazwa pliku = nazwa motywu. */
+    private fun export(t: Theme, id: String, themeName: String?, author: String?) {
+        pendingExport = ThemeIO.toJson(t, themeName, author)
+        val name = (themeName ?: "theme-$id")
             .replace(Regex("[^\\p{L}\\p{N} ._-]"), "").trim().ifEmpty { "theme-$id" }
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)

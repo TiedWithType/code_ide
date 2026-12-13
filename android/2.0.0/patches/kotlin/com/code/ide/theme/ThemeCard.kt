@@ -20,6 +20,8 @@ import com.code.ide.compat.AppUi
  */
 class ThemeCard(context: Context) : LinearLayout(context) {
     private val title = TextView(context)
+    private val authorView = TextView(context)
+    private val head = LinearLayout(context)
     private val code = TextView(context)
     private val frame = GradientDrawable()
     private val accent = context.getColor(AppUi.id(context, "accent_primary", "color"))
@@ -38,7 +40,19 @@ class ThemeCard(context: Context) : LinearLayout(context) {
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
         }
-        addView(title)
+        authorView.apply {
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            alpha = 0.7f
+        }
+        head.apply {
+            orientation = HORIZONTAL
+            gravity = android.view.Gravity.BOTTOM
+            addView(title, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { weight = 0f })
+            addView(authorView, LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(8) })
+        }
+        addView(head)
         code.apply {
             tag = AppUi.KEEP_FONT   // czcionka edytora, nie aplikacji
             val (face, size) = editorFont(context)
@@ -50,15 +64,18 @@ class ThemeCard(context: Context) : LinearLayout(context) {
     }
 
     /** Nazwa, kolory i zaznaczenie (obwódka w kolorze akcentu). Wywoływane też po każdej zmianie koloru w edytorze. */
-    fun bind(theme: Theme, name: CharSequence, selected: Boolean = false, showTitle: Boolean = true): ThemeCard {
-        title.visibility = if (showTitle) VISIBLE else GONE
+    fun bind(theme: Theme, name: CharSequence, selected: Boolean = false, showTitle: Boolean = true, author: CharSequence? = null): ThemeCard {
+        head.visibility = if (showTitle) VISIBLE else GONE
+        authorView.text = author ?: ""
         (code.layoutParams as? LayoutParams)?.topMargin = if (showTitle) dp(8) else 0
         frame.setColor(theme.getBackground())
         if (selected) frame.setStroke(dp(3), accent) else frame.setStroke(dp(1), 0x33FFFFFF)
         title.text = name
         title.setTextColor(if (selected) accent else theme.getColor(0))
+        authorView.setTextColor(theme.getColor(0))
+        authorView.visibility = if (author.isNullOrEmpty()) GONE else VISIBLE
         code.text = EditTheme.sample(context, theme)
-        contentDescription = name
+        contentDescription = if (author.isNullOrEmpty()) name else "$name, $author"
         return this
     }
 

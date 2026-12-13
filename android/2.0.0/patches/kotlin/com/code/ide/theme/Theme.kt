@@ -33,8 +33,8 @@ class Theme(private val id: String, private val builtin: Boolean) {
     fun getStyles(): ArrayList<Style> = styles
     fun getStyleForToken(type: Int): Style? = if (type <= 0 || type >= styles.size) null else styles[type]
 
-    internal fun data(name: String?, base: Int) =
-        ThemeJson.Data(name, base, background, IntArray(ThemeJson.SLOTS) { getColor(it) })
+    internal fun data(name: String?, base: Int, author: String? = null) =
+        ThemeJson.Data(name, base, background, IntArray(ThemeJson.SLOTS) { getColor(it) }, author)
 
     companion object {
         private const val TAG = "Theme"
@@ -122,6 +122,13 @@ class Theme(private val id: String, private val builtin: Boolean) {
             ensure(context)
             val n = themes!!.size
             return Array(customThemes!!.size) { (n + it).toString() }
+        }
+
+        /** Autorzy w kolejności indeksów (wbudowane: null). */
+        @JvmStatic
+        fun getThemeAuthors(context: Context): List<String?> {
+            ensure(context)
+            return builtinNames.map { null } + customThemes!!.map { customData[it.id]?.author }
         }
 
         @JvmStatic

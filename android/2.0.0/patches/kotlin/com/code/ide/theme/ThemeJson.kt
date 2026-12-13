@@ -32,7 +32,7 @@ object ThemeJson {
         "literal", "literal", "literal", "literal", "preprocessor", "operator",
     )
 
-    class Data(val name: String?, val base: Int, val background: Int, val colors: IntArray)
+    class Data(val name: String?, val base: Int, val background: Int, val colors: IntArray, val author: String? = null)
 
     fun tokenName(slot: Int): String = Token.TOKEN_TYPES[slot]
 
@@ -53,6 +53,7 @@ object ThemeJson {
         val json = JSONObject()
         if (export) json.put("format", format).put("version", version)
         d.name?.let { json.put("name", it) }
+        d.author?.let { json.put("author", it) }
         if (d.base >= 0) json.put("base", d.base)
         json.put("background", hex(d.background)).put("colors", colors)
         return if (export) json.toString(2) else json.toString()
@@ -72,8 +73,9 @@ object ThemeJson {
         val colors = IntArray(SLOTS) { slot ->
             if (slot == 0) normal else color(c.optString(tokenName(slot))) ?: color(c.optString(GROUP[slot])) ?: normal
         }
-        val name = json.optString("name").takeIf { it.isNotBlank() }?.take(80)
-        return Data(name, json.optInt("base", -1), background, colors)
+        val name = json.optString("name").takeIf { it.isNotBlank() }?.trim()?.take(80)
+        val author = json.optString("author").takeIf { it.isNotBlank() }?.trim()?.take(80)
+        return Data(name, json.optInt("base", -1), background, colors, author)
     }
 
     /** Kolejność motywów własnych: id jako tekst (stała, więc zapisany indeks motywu nie przeskakuje). */

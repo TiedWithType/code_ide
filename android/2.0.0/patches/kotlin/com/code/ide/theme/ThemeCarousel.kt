@@ -20,7 +20,7 @@ import com.code.ide.compat.AppUi
  */
 object ThemeCarousel {
     @SuppressLint("ClickableViewAccessibility")
-    fun show(a: Activity, names: List<String>, theme: (Int) -> Theme, selected: Int, current: Int?, pickLabel: String, pick: (Int) -> Unit) {
+    fun show(a: Activity, names: List<String>, theme: (Int) -> Theme, selected: Int, current: Int?, pickLabel: String, author: (Int) -> String? = { null }, pick: (Int) -> Unit) {
         fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), a.resources.displayMetrics).toInt()
         val screen = a.resources.displayMetrics.widthPixels
         val cardWidth = (screen * 0.8f).toInt()
@@ -61,7 +61,13 @@ object ThemeCarousel {
         }
         fun update(i: Int) {
             centered = i
-            heading.text = names[i]
+            val by = author(i)
+            heading.text = if (by.isNullOrEmpty()) names[i] else android.text.SpannableStringBuilder(names[i]).apply {
+                val s = length
+                append("  ").append(by)
+                setSpan(android.text.style.RelativeSizeSpan(0.65f), s, length, 0)
+                setSpan(android.text.style.ForegroundColorSpan(a.getColor(AppUi.id(a, "text_secondary", "color"))), s, length, 0)
+            }
             dialog?.getButton(AlertDialog.BUTTON_NEUTRAL)?.visibility = if (i == current) View.VISIBLE else View.INVISIBLE
         }
         fun centerOn(i: Int, smooth: Boolean) {

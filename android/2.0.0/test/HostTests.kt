@@ -809,6 +809,12 @@ fun themeJson() {
     eq("JSON: motyw bazowy", back.base, 3)
     eq("JSON: tło", back.background, 0xFF101112.toInt())
     check("JSON: 19 kolorów bez zmian", back.colors.contentEquals(colors)) { back.colors.joinToString { J.hex(it) } }
+    val withAuthor = J.parse(J.toJson(com.code.ide.theme.ThemeJson.Data("N", -1, 0, colors, "Jan K."), export = true))!!
+    eq("JSON: autor", withAuthor.author, "Jan K.")
+    eq("JSON: brak autora", back.author, null)
+    eq("JSON: autor przycięty", J.parse("{\"author\":\"  A  \",\"background\":\"#000000\",\"colors\":{\"NULL\":\"#FFFFFF\"}}")!!.author, "A")
+    eq("nazwa z pola: puste → brak", com.code.ide.theme.ThemeIO.clean("  "), null)
+    eq("nazwa z pola: przycięta", com.code.ide.theme.ThemeIO.clean(" Mój "), "Mój")
     eq("JSON: bez nazwy i bazy", J.parse(J.toJson(com.code.ide.theme.ThemeJson.Data(null, -1, 0, colors)))!!.let { it.name to it.base }, null to -1)
     val file = J.toJson(d)
     check("JSON: plik motywu zminifikowany, bez nagłówka", !file.contains('\n') && !file.contains(": ") && !file.contains("format")) { file }

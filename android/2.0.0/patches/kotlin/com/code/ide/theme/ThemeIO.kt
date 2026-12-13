@@ -23,6 +23,11 @@ object ThemeIO {
 
     fun name(context: Context, id: String): String? = Theme.custom(context, id)?.name
 
+    fun author(context: Context, id: String): String? = Theme.custom(context, id)?.author
+
+    /** Nazwa/autor z pola edytora: przycięte, maks. 80 znaków, puste = brak. */
+    fun clean(text: CharSequence?): String? = text?.toString()?.trim()?.take(80)?.ifEmpty { null }
+
     fun base(context: Context, id: String): Int = Theme.custom(context, id)?.base ?: -1
 
     private fun file(context: Context, id: String) = File(Theme.customDir(context).apply { mkdirs() }, "$id.json")
@@ -58,15 +63,15 @@ object ThemeIO {
         Theme.customIds(context) + (Theme.customDir(context).list()?.map { it.substringBefore('.') } ?: emptyList()))
 
     /** Nowy motyw własny; zwraca id albo null przy błędzie zapisu. */
-    fun create(context: Context, name: String?, base: Int, background: Int, colors: IntArray): String? {
+    fun create(context: Context, name: String?, base: Int, background: Int, colors: IntArray, author: String? = null): String? {
         val id = newId(context)
-        return if (store(context, id, ThemeJson.Data(name?.take(80), base, background, colors))) id else null
+        return if (store(context, id, ThemeJson.Data(clean(name), base, background, colors, clean(author)))) id else null
     }
 
-    /** Zapis kolorów motywu własnego (nazwa i motyw bazowy bez zmian). */
-    fun save(context: Context, id: String, theme: Theme): Boolean {
+    /** Zapis motywu własnego: kolory, nazwa i autor (motyw bazowy bez zmian). */
+    fun save(context: Context, id: String, theme: Theme, name: String?, author: String?): Boolean {
         val old = Theme.custom(context, id)
-        return store(context, id, theme.data(old?.name, old?.base ?: -1))
+        return store(context, id, theme.data(clean(name), old?.base ?: -1, clean(author)))
     }
 
     fun remove(context: Context, id: String) = keepSelection(context) {
@@ -81,12 +86,13 @@ object ThemeIO {
         return create(context, name, index, source.getBackground(), IntArray(SLOTS) { source.getColor(it) })
     }
 
-    fun toJson(context: Context, theme: Theme, id: String?): String =
-        ThemeJson.toJson(theme.data(id?.let { name(context, it) }, -1), export = true)
+    /** Eksport z nazwą i autorem z edytora (także niezapisanymi). */
+    fun toJson(theme: Theme, name: String?, author: String?): String =
+        ThemeJson.toJson(theme.data(clean(name), -1, clean(author)), export = true)
 
     /** Import z JSON; zwraca id nowego motywu albo null, gdy plik nie jest motywem. */
     fun importJson(context: Context, text: String): String? {
         val d = ThemeJson.parse(text) ?: return null
-        return create(context, d.name, -1, d.background, d.colors)
+        return create(context, d.name, -1, d.background, d.colors, d.author)
     }
 }

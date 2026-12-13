@@ -267,8 +267,9 @@ class Preferences : Activity() {
      */
     private fun pickTheme() {
         val selected = prefs.getString(THEME, "0")?.toIntOrNull() ?: 0
+        val authors = Theme.getThemeAuthors(this)
         com.code.ide.theme.ThemeCarousel.show(this, Theme.getThemeNames(this), { Theme.getTheme(it, this) }, selected, selected,
-            t("theme_pick")) { prefs.edit().putString(THEME, it.toString()).apply() }
+            t("theme_pick"), { authors.getOrNull(it) }) { prefs.edit().putString(THEME, it.toString()).apply() }
     }
 
     /** Okno skrótu (dawne ShortcutPreference): klawiatura fizyczna albo dotyk (ShortcutEditor), Usuń, Domyślny. */
