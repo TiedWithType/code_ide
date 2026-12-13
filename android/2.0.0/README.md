@@ -103,6 +103,7 @@ sh tools/size_report.sh OUT.apk BAZA_1.0.0.apk
 - Okno przejdź do wiersza: pole w ramce, klawiatura numeryczna: `a65dd2cc241f9796b419d3d69340f9261afb7aad206fbace8ae37b0279159ab5` – check_apk OK.
 - M5n arkusz „Więcej” zamiast menu ⋮: `0b6f7ecd363177c5f4d00f300946127a48993b47bb14e51e57d9463eca17f181` – check_apk OK (verify_links 538/0).
 - M5o tekst przy starcie od razu, karta wczytywania dużych plików: `8f64029bcbf70c1adb63709ffc097024f3cd99f872a65720dabd7681c2fe2530` – check_apk OK (verify_links 541/0).
+- M5p–M5ad (Kotlin bez smali DroidEdit, pakiety com.code.ide, strażnik danych 1.x, skróty, ikony globus/pomoc/⌘): `9d0489ec5123779e6d3fb6c377c7902cdb28020724dea348f68f03d9612e54e8` – check_apk OK (verify_links 555/0, host 433), APK 1066 KB; punkty 70–87 niesprawdzone.
 - M4d: `f9234bb7d09191eaf81823f5fb0aef2ad0fa876d13d625012b8c0d81e7a99e74` – check_apk OK (verify_links 520/0), APK 1156 KB; punkty 30–31 potwierdzone.
 - Punkty 14–18 potwierdzone (build `ec7aa2ef…29e3`); 19–22 (M2a) potwierdzone (build `46c07109…a20f`);
   23–26 (M2b, M3) potwierdzone (build `cbc1d713…fcc6`); 27–28 (M4a, M4b, Wyślij plik) potwierdzone (build `9be20b2a…a5b1`); 29–31 (M4c, M4d) potwierdzone (build `f9234bb7…9e74`).

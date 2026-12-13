@@ -51,7 +51,7 @@ if [ -n "$PREV_APK" ]; then
   T=$(sh "$ROOT/tools/engine_dump.sh" --diff "$PREV_APK" "$APK" 2>&1 | tail -1)
   case "$T" in "tokeny identyczne"*) ok "silnik aplikacji vs poprzedni APK: $T";; *) bad "silnik aplikacji: $T";; esac
   T=$(sh "$ROOT/tools/serial_compat.sh" "$PREV_APK" "$APK" 2>&1 | tail -1)
-  case "$T" in "serializacja zgodna"*) ok "karty vs poprzedni APK: $T";; "serializacja: pominięto"*) ok "$T";; *) bad "serializacja: $T";; esac
+  case "$T" in "serializacja zgodna"*) ok "karty vs poprzedni APK: $T";; "serializacja: pomini"*) ok "$T";; *) bad "serializacja: $T";; esac
 fi
 
 if command -v node >/dev/null; then
