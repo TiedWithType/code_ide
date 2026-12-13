@@ -37,7 +37,6 @@ sh tools/verify_release.sh 1.0.0 [SHA256] [NOTES.md]   # ~2 s: tag = main, asset
 sh tools/size_report.sh OUT.apk [PREV.apk]              # size per section, delta
 sh tools/engine_dump.sh --diff PREV.apk OUT.apk         # app syntax engine tokens (dex2jar on JVM), must be identical
 sh tools/serial_compat.sh PREV.apk OUT.apk              # Java serialization of saved state (tabs, recent, last folder)
-EMU_HOME=$SCRATCH/emu sh tools/emu.sh setup|start|install APK|launch|shot PNG|stop   # slow emulator screenshots, no KVM (skill: emulator)
 
 # Syntax — single mode diagnosis (from syntax/; C = class dir)
 javac -d $C -cp $JEDIT_JAR tools/*.java tests/EngineRegression.java
