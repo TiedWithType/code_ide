@@ -100,3 +100,4 @@
 2.0.0|x|f|Pomoc: Material Symbols Rounded z Google Fonts (lokalny podzbiór 3 KB tylko jako zapas)
 2.0.0|x|b|0d808669…bf7c: M5t1/M5t2, motywy zminifikowane, Pomoc (Gitling, Google Fonts); check_apk OK, −92 KiB
 2.0.0|x|i|Scratchpad posprzątany (2,3 → 1,1 GB): zostały base-1.0.0.apk, toolchain, Material Symbols, venv, skrypty, ostatni APK
+2.0.0|x|i|Review 2.0.0 (krok 2): apply.py – wszystkie funkcje i stałe używane (CODENAME zarezerwowane dla M8), brak TODO/FIXME w kotlin/apply.py/build; __pycache__ ignorowane
