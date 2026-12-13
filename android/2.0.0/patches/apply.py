@@ -1109,7 +1109,14 @@ def m6d_vectors(R):
            f' android:translateX="{dx}.0" android:translateY="{dy}.0">\n'
            f'        <group android:translateY="960.0">\n            <path android:fillColor="{col}" android:pathData="{path}" />\n'
            '        </group>\n    </group>\n</vector>\n')
-    print(f'  M6d bitmapy → wektory: {len(rows)}')
+    # systemowy 9-patch divider_horizontal_bright (pasek komunikatu UndoBar) → kształt 1 dp
+    f = R/'res/values/styles.xml'; s = rd(f)
+    assert s.count('@android:drawable/divider_horizontal_bright') == 1
+    wr(f, s.replace('@android:drawable/divider_horizontal_bright', '@drawable/bar_divider'))
+    wr(R/'res/drawable/bar_divider.xml', '<?xml version="1.0" encoding="utf-8"?>\n'
+       '<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">\n'
+       '    <size android:width="1.0dip" android:height="1.0dip" />\n    <solid android:color="#33ffffff" />\n</shape>\n')
+    print(f'  M6d bitmapy → wektory: {len(rows)} (+ bar_divider zamiast systemowego 9-patch)')
 
 
 def share_send(R):

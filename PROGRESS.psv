@@ -84,4 +84,4 @@
 2.0.0|x|i|M6d (2/2): +14 bitmap → wektory (z przesunięciem dx,dy); zostają 3 bitmapy bez odpowiednika w aktualnych Material Symbols: home, share, shortcut
 2.0.0|x|i|M6d: home/share/shortcut → zamienniki wybrane przez użytkownika (home, select_window, mobile_share); w res nie ma już bitmap
 2.0.0|x|b|79007df2…c05d: M6d ikony wektorowe; check_apk OK; APK +16 KiB (ścieżki wektorów większe niż małe webp)
-2.0.0|x|i|M6d: w APK brak bitmap (res i assets); usunięte systemowe ikony okien ic_dialog_alert/ic_dialog_info (FileActions, ShareActions); zostaje systemowy 9-patch divider_horizontal_bright w stylu paska klawiszy (ExtraKeys) – do M6 style
+2.0.0|x|i|M6d: w APK brak bitmap (res i assets); usunięte systemowe ikony okien ic_dialog_alert/ic_dialog_info (FileActions, ShareActions); systemowy 9-patch divider_horizontal_bright (styl UndoBar) → kształt bar_divider 1 dp
