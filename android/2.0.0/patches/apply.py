@@ -1096,7 +1096,8 @@ def m6c_strings(R):
 def m6d_vectors(R):
     """M6d: bitmapy drawable-xxhdpi → wektory z icons.psv (Material Symbols, waga/styl/skala dopasowane do bitmapy)."""
     rows = [l.split('|') for l in (pathlib.Path(__file__).parent/'icons.psv').read_text().splitlines()[1:] if l]
-    for name, src, sc, col, path in rows:
+    for name, src, sc, off, col, path in rows:
+        dx, dy = (int(v) * 15 for v in off.split(','))
         bmp = R/f'res/drawable-xxhdpi/{name}.webp'
         assert bmp.exists() and not list(R.glob(f'res/drawable*/{name}.xml')), name
         bmp.unlink()
@@ -1104,7 +1105,8 @@ def m6d_vectors(R):
            '<?xml version="1.0" encoding="utf-8"?>\n'
            '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="21.333dip" android:height="21.333dip"'
            ' android:viewportWidth="960.0" android:viewportHeight="960.0">\n'
-           f'    <group android:pivotX="480.0" android:pivotY="480.0" android:scaleX="{sc}" android:scaleY="{sc}">\n'
+           f'    <group android:pivotX="480.0" android:pivotY="480.0" android:scaleX="{sc}" android:scaleY="{sc}"'
+           f' android:translateX="{dx}.0" android:translateY="{dy}.0">\n'
            f'        <group android:translateY="960.0">\n            <path android:fillColor="{col}" android:pathData="{path}" />\n'
            '        </group>\n    </group>\n</vector>\n')
     print(f'  M6d bitmapy → wektory: {len(rows)}')
