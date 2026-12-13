@@ -152,21 +152,16 @@ open class ThemePreferences : Activity() {
     }
 
     private fun create() {
-        val id = ThemeIO.nextId(this)
-        val e = ThemeIO.prefs(this).edit()
         val colors = IntArray(ThemeIO.SLOTS) { 0xFFFFFFFF.toInt() }
         colors[7] = 0xFFFF0000.toInt() // INVALID
-        ThemeIO.write(e, id, 0xFF000000.toInt(), colors)
-        e.apply()
-        Theme.reloadCustomThemes()
-        openCustom(id)
+        ThemeIO.create(this, null, -1, 0xFF000000.toInt(), colors)?.let { openCustom(it) }
     }
 
     private fun copyBuiltin() {
         val names = ThemeIO.builtinNames(this).toTypedArray<CharSequence>()
         AppUi.show(AlertDialog.Builder(this)
             .setTitle(str("theme_copy_builtin", "Copy built-in theme…"))
-            .setItems(names) { _, which -> openCustom(ThemeIO.copyBuiltin(this, which, str("theme_copy_suffix", " (copy)"))) })
+            .setItems(names) { _, which -> ThemeIO.copyBuiltin(this, which, str("theme_copy_suffix", " (copy)"))?.let { openCustom(it) } })
     }
 
     private fun import() {
@@ -213,15 +208,12 @@ open class ThemePreferences : Activity() {
     }
 
     private fun discard() {
-        Theme.reloadCustomThemes()   // zmiany w obiekcie motywu nie trafiają do ustawień
+        Theme.reloadCustomThemes()   // zmiany w obiekcie motywu nie trafiają do pliku
         showList()
     }
 
     private fun save(t: Theme, id: String) {
-        val e = ThemeIO.prefs(this).edit()
-        Theme.saveTo(t, e, id)
-        e.apply()
-        Theme.reloadCustomThemes()
+        ThemeIO.save(this, id, t)
         showList()
     }
 
@@ -232,7 +224,6 @@ open class ThemePreferences : Activity() {
             .setNegativeButton(str("generic_cancel", "Cancel"), null)
             .setPositiveButton(str("generic_delete", "Delete")) { _, _ ->
                 ThemeIO.remove(this, id)
-                Theme.reloadCustomThemes()
                 showList()
             })
     }

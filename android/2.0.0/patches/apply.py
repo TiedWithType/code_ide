@@ -1094,6 +1094,15 @@ def m6c_strings(R):
     print(f'  M6c napisy bez odwołań: {k}')
 
 
+def m6g_indent_buttons(R):
+    """Pasek edycji: przyciski wcięć zastąpione „Wymuś składnię” i „Znajdź i zamień” (EditorToolbar); wcięcia z klawiatury:
+    Tab, Shift+Tab / Ctrl+Tab (EditorKeys). Ikony, napisy i id wcięć bez użytkownika – usunięte."""
+    items = [('drawable', 'indent'), ('drawable', 'unindent'), ('string', 'action_bar_indent'), ('string', 'action_bar_unindent'),
+             ('id', 'action_indent'), ('id', 'action_unindent')]
+    k = drop_resources(R, items, ['drawable-xxhdpi/indent.webp', 'drawable-xxhdpi/unindent.webp'])
+    print(f'  pasek bez przycisków wcięć: usunięte zasoby {k}')
+
+
 def m6d_vectors(R):
     """M6d: bitmapy drawable-xxhdpi → wektory z icons.psv (Material Symbols, waga/styl/skala dopasowane do bitmapy)."""
     rows = [l.split('|') for l in (pathlib.Path(__file__).parent/'icons.psv').read_text().splitlines()[1:] if l]
@@ -1156,6 +1165,42 @@ def m6f_icon_color(R):
     print(f'  M6f ikony z tokenu icon_normal: {n}')
 
 
+THEME_TOKENS = ('NULL COMMENT1 COMMENT2 COMMENT3 COMMENT4 DIGIT FUNCTION INVALID KEYWORD1 KEYWORD2 KEYWORD3 KEYWORD4 '
+                'LABEL LITERAL1 LITERAL2 LITERAL3 LITERAL4 MARKUP OPERATOR').split()
+THEME_LEGACY = ('normal comment comment comment comment type function error reserved reserved reserved reserved identifier '
+                'literal literal literal literal preprocessor operator').split()
+
+
+def m5t3_themes(R):
+    """M5t3: Theme w Kotlinie (pliki JSON zamiast themes.properties i kluczy w ustawieniach). Wbudowane:
+    themes.properties → assets/themes/NN.json (format code-ide-theme, kolor tokenu: klucz tokenu, potem grupy jak
+    w Theme.loadTokenStyles; brak function/operator → literal); własne – filesDir/themes (migracja w Theme.kt)."""
+    (R/'smali/com/aor/droidedit/theme/Theme.smali').unlink()
+    src = R/'assets/themes/themes.properties'
+    props = {}
+    for line in rd(src).splitlines():
+        line = line.strip()
+        if line and line[0] not in '!#' and '=' in line:
+            k, v = line.split('=', 1); props[k.strip()] = v.strip()
+    n = 0
+    while f'theme.{n + 1}.background' in props:
+        n += 1
+        g = lambda k: props.get(f'theme.{n}.{k}')
+        def col(slot):
+            v = g(THEME_TOKENS[slot].lower()) if slot else g('normal')
+            v = v or g(THEME_LEGACY[slot]) or (g('literal') if THEME_LEGACY[slot] in ('function', 'operator') else None)
+            assert v and re.fullmatch(r'#[0-9a-fA-F]{6}', v), (n, slot, v)
+            return v.upper()
+        colors = ',\n'.join(f'    "{THEME_TOKENS[s]}": "{col(s)}"' for s in range(19))
+        name = (g('name') or f'Theme {n}').replace('\\', '\\\\').replace('"', '\\"')
+        wr(R/f'assets/themes/{n:02d}.json',
+           f'{{\n  "format": "code-ide-theme",\n  "version": 1,\n  "name": "{name}",\n'
+           f'  "background": "{g("background").upper()}",\n  "colors": {{\n{colors}\n  }}\n}}\n')
+    assert n > 0
+    src.unlink()
+    print(f'  M5t3 motywy w Kotlinie: {n} motywów wbudowanych → assets/themes/*.json')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1203,9 +1248,11 @@ def main(root, patch):
     m6a_unused(R)
     m6b_ids_styles(R)
     m6c_strings(R)
+    m6g_indent_buttons(R)
     m6d_vectors(R)
     m6e_text_styles(R)
     m6f_icon_color(R)
+    m5t3_themes(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())

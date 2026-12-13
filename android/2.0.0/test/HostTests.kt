@@ -692,7 +692,7 @@ fun searchReplace() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "FileKinds" to ::fileKinds)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
@@ -719,4 +719,44 @@ fun fileKinds() {
     eq("sniff: ESC (kolory w logu)", K.sniff("\u001b[31mred\u001b[0m\n".toByteArray()), T)
     check("lokalny nieznany bez ścieżki = nie wyszarzony", !K.isBinary("x.weird", null, 0, null))
     check("obraz bez ścieżki = wyszarzony", K.isBinary("a.png", null, 0, null))
+}
+
+fun themeJson() {
+    val J = com.aor.droidedit.theme.ThemeJson
+    val colors = IntArray(J.SLOTS) { (0xFF000000.toInt()) or (it * 0x0A0B0C) }
+    val d = com.aor.droidedit.theme.ThemeJson.Data("Mój motyw", 3, 0xFF101112.toInt(), colors)
+    val back = J.parse(J.toJson(d))
+    check("JSON: odczyt zapisu", back != null)
+    eq("JSON: nazwa", back!!.name, "Mój motyw")
+    eq("JSON: motyw bazowy", back.base, 3)
+    eq("JSON: tło", back.background, 0xFF101112.toInt())
+    check("JSON: 19 kolorów bez zmian", back.colors.contentEquals(colors)) { back.colors.joinToString { J.hex(it) } }
+    eq("JSON: bez nazwy i bazy", J.parse(J.toJson(com.aor.droidedit.theme.ThemeJson.Data(null, -1, 0, colors)))!!.let { it.name to it.base }, null to -1)
+    // wbudowany jak z apply.py (m5t3_themes) – brakujący token: grupa z poprzednich wersji, potem NULL
+    val partial = J.parse("""{"format":"code-ide-theme","version":1,"name":"X","background":"#1A1B26",
+        "colors":{"NULL":"#C0CAF5","KEYWORD1":"#BB9AF7","reserved":"#112233"}}""")!!
+    eq("JSON: token podany", J.hex(partial.colors[8]), "#BB9AF7")
+    eq("JSON: token z grupy (KEYWORD2 → reserved)", J.hex(partial.colors[9]), "#112233")
+    eq("JSON: token bez klucza → NULL", J.hex(partial.colors[1]), "#C0CAF5")
+    eq("JSON: inny format", J.parse("""{"format":"x","background":"#000000","colors":{"NULL":"#ffffff"}}"""), null)
+    eq("JSON: bez NULL", J.parse("""{"format":"code-ide-theme","background":"#000000","colors":{}}"""), null)
+    eq("JSON: nie JSON", J.parse("theme.1.background=#000"), null)
+    eq("kolor #RRGGBB", J.color("#a0b0c0"), 0xFFA0B0C0.toInt())
+    eq("kolor #AARRGGBB", J.color("80a0b0c0"), 0x80A0B0C0.toInt())
+    eq("kolor zły", J.color("#12345"), null)
+    // migracja z ustawień: klucze tokenu, potem grupy, potem biały
+    val prefs = mapOf("background" to "#FF000000", "normal" to "#FFEEEEEE", "keyword1" to "#FF0000FF",
+        "reserved" to "#FF00FF00", "name" to "Stary", "base" to "2")
+    val m = J.fromLegacy { prefs[it] }!!
+    eq("migracja: tło", m.background, 0xFF000000.toInt())
+    eq("migracja: klucz tokenu", J.hex(m.colors[8]), "#0000FF")
+    eq("migracja: klucz grupy", J.hex(m.colors[10]), "#00FF00")
+    eq("migracja: brak → biały", J.hex(m.colors[1]), "#FFFFFF")
+    eq("migracja: nazwa i baza", m.name to m.base, "Stary" to 2)
+    eq("migracja: bez tła = brak motywu", J.fromLegacy { null }, null)
+    val keys = listOf("theme.10.background", "theme.2.background", "theme.0.background", "theme.1.background",
+        "theme.1.name", "theme", "editor.theme.background", "theme..background")
+    eq("migracja: kolejność id jak w 1.x", J.legacyIds(keys), listOf("0", "1", "10", "2"))
+    eq("kolejność plików = kolejność 1.x", J.order(listOf("2", "10", "0", "1")), listOf("0", "1", "10", "2"))
+    eq("następne wolne id", J.nextId(listOf("0", "1", "3")), "2")
 }

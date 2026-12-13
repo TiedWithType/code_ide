@@ -43,8 +43,8 @@ object EditorToolbar {
         Triple("action_copy", "copy", "action_bar_copy"),
         Triple("action_paste", "paste", "action_bar_paste"),
         Triple("action_insert_color", "color", "action_bar_insert_color"),
-        Triple("action_indent", "indent", "action_bar_indent"),
-        Triple("action_unindent", "unindent", "action_bar_unindent"),
+        Triple("action_syntax", "force", "action_bar_force_syntax"),
+        Triple("action_find", "find", "action_bar_find_replace"),
     )
 
     private fun dp(a: DroidEditActivity, v: Int) = (v * a.resources.displayMetrics.density).toInt()

@@ -21,8 +21,6 @@ object EditorActions {
         "action_copy" to { a -> a.copyText() },
         "action_paste" to { a -> a.pasteText() },
         "action_insert_color" to { a -> a.insertColor() },
-        "action_indent" to { a -> a.insertTabRight(a.tabCharacter, true) },
-        "action_unindent" to { a -> a.insertTabLeft(a.tabCharacter, true) },
         "action_expand" to { a -> a.emmetExpand() },
         "action_toggle_comment" to { a -> a.toggleComment() },
         "action_wrap_abbreviation" to { a -> a.wrapAbbreviation() },

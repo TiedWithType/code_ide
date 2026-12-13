@@ -62,7 +62,8 @@ class EditorKeys(private val a: DroidEditActivity, private val prefs: SharedPref
                 if (up) runCatching { a.insertTabRight(a.tabCharacter, false) }   // wcięcie
                 return true
             }
-            code == KeyEvent.KEYCODE_TAB && e.isShiftPressed && !ctrl(e) && !e.isAltPressed -> {
+            // Shift+Tab albo Ctrl+Tab (klawiatury ekranowe z Ctrl, bez Shift+Tab): cofnij wcięcie
+            code == KeyEvent.KEYCODE_TAB && (e.isShiftPressed != ctrl(e)) && !e.isAltPressed -> {
                 if (up) runCatching { a.insertTabLeft(a.tabCharacter, false) }   // cofnij wcięcie
                 return true
             }
