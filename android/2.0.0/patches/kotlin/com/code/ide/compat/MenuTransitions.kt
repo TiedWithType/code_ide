@@ -2,19 +2,19 @@ package com.code.ide.compat
 
 import android.provider.Settings
 import android.view.View
-import android.view.animation.AccelerateInterpolator
 import android.view.animation.AlphaAnimation
 import android.view.animation.Animation
 import android.view.animation.AnimationSet
-import android.view.animation.DecelerateInterpolator
 import android.view.animation.Interpolator
+import android.view.animation.PathInterpolator
 import android.view.animation.TranslateAnimation
 import android.widget.ViewAnimator
 
 /** Przejścia między poziomami menu (przesunięcie + przenikanie), wyłączone przy wyłączonych animacjach. */
 object MenuTransitions {
-    private const val IN_MS = 220L
-    private const val OUT_MS = 140L
+    // jak przejścia ekranów i okien (apply.py M7_MS, fast_out_slow_in); wychodzący poziom krócej
+    private const val IN_MS = 250L
+    private const val OUT_MS = 150L
     private const val SHIFT = 0.12f
 
     @JvmStatic
@@ -25,8 +25,8 @@ object MenuTransitions {
             animator.outAnimation = null
         } else {
             val dir = if (child > animator.displayedChild) 1f else -1f
-            animator.inAnimation = build(dir * SHIFT, 0f, 0f, 1f, IN_MS, DecelerateInterpolator(1.6f))
-            animator.outAnimation = build(0f, -dir * SHIFT, 1f, 0f, OUT_MS, AccelerateInterpolator(1.2f))
+            animator.inAnimation = build(dir * SHIFT, 0f, 0f, 1f, IN_MS, PathInterpolator(0.4f, 0f, 0.2f, 1f))
+            animator.outAnimation = build(0f, -dir * SHIFT, 1f, 0f, OUT_MS, PathInterpolator(0.4f, 0f, 0.2f, 1f))
         }
         animator.displayedChild = child
     }

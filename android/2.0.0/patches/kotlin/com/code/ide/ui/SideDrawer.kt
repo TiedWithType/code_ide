@@ -11,7 +11,6 @@ import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
-import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -103,7 +102,7 @@ class SideDrawer @JvmOverloads constructor(context: Context, attrs: AttributeSet
         if (offset == target) { setOffset(target); return }
         animator = ValueAnimator.ofFloat(offset, target).apply {
             duration = (250 * abs(target - offset)).toLong().coerceAtLeast(120)
-            interpolator = DecelerateInterpolator()
+            interpolator = android.view.animation.PathInterpolator(0.4f, 0f, 0.2f, 1f)   // fast_out_slow_in jak ekrany (M7)
             addUpdateListener { setOffset(it.animatedValue as Float) }
             start()
         }

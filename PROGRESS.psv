@@ -112,3 +112,4 @@
 2.0.0|x|p|Karta motywu: kod w czcionce edytora (AppUi.applyFont pomija KEEP_FONT); okno wyboru: bez ✓, wyższe karty, „Aktualny” po lewej, Anuluj/Wybierz
 2.0.0|x|b|cd42454e…d0cd: czcionka edytora w podglądzie, okno wyboru motywu, CR15/CR16; check_apk OK
 2.0.0|x|i|Testy telefonu: DEVICE_TESTS.psv uporządkowane (36–59 do sprawdzenia, 42 b do potwierdzenia poprawki); scratchpad: usunięte drzewo robocze m6d
+2.0.0|x|f|M7 krok 1: wspólne przejścia ekranów i okien (250 ms, fast_out_slow_in), menu i szuflada na tej samej krzywej

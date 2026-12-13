@@ -1182,6 +1182,66 @@ def cr14_font_size(R):
     print('  CR14: rozmiar czcionki dziesiętnie (FontUtils.textSizeSp)')
 
 
+M7_MS = 250   # wspólny czas przejść (ekrany, okna, poziomy menu – MenuTransitions)
+
+
+def m7_anim(shift_from, shift_to, alpha_from, alpha_to, ms=M7_MS, scale=None):
+    """Animacja okna: przesunięcie w poziomie (% szerokości) i przenikanie, krzywa fast_out_slow_in."""
+    parts = [f'<alpha android:fromAlpha="{alpha_from}" android:toAlpha="{alpha_to}" />']
+    if shift_from != shift_to:
+        parts.append(f'<translate android:fromXDelta="{shift_from}%" android:toXDelta="{shift_to}%" />')
+    if scale:
+        a, b = scale
+        parts.append(f'<scale android:fromXScale="{a}" android:toXScale="{b}" android:fromYScale="{a}" android:toYScale="{b}" '
+                     'android:pivotX="50%" android:pivotY="50%" />')
+    return ('<?xml version="1.0" encoding="utf-8"?>\n'
+            '<set xmlns:android="http://schemas.android.com/apk/res/android" android:shareInterpolator="true" '
+            f'android:interpolator="@android:interpolator/fast_out_slow_in" android:duration="{ms}">\n    '
+            + '\n    '.join(parts) + '\n</set>\n')
+
+
+M7_ANIMS = {
+    # ekrany: nowy wsuwa się z prawej, poprzedni lekko w lewo i gaśnie; powrót odwrotnie
+    'screen_open_enter': (8, 0, 0.0, 1.0), 'screen_open_exit': (0, -4, 1.0, 0.0),
+    'screen_close_enter': (-4, 0, 0.0, 1.0), 'screen_close_exit': (0, 8, 1.0, 0.0),
+}
+
+
+def m7_transitions(R):
+    """M7: jedna animacja przejść dla wszystkich ekranów (bez względu na to, skąd otwarte) i okien dialogowych."""
+    d = R/'res/anim'; d.mkdir(exist_ok=True)
+    for name, args in M7_ANIMS.items():
+        wr(d/f'{name}.xml', m7_anim(*args))
+    wr(d/'dialog_enter.xml', m7_anim(0, 0, 0.0, 1.0, scale=(0.94, 1.0)))
+    wr(d/'dialog_exit.xml', m7_anim(0, 0, 1.0, 0.0, ms=150, scale=(1.0, 0.97)))
+    f = R/'res/values/styles.xml'; s = rd(f)
+    styles = (
+        '    <style name="AppWindowAnimation" parent="@android:style/Animation.Activity">\n'
+        '        <item name="android:activityOpenEnterAnimation">@anim/screen_open_enter</item>\n'
+        '        <item name="android:activityOpenExitAnimation">@anim/screen_open_exit</item>\n'
+        '        <item name="android:activityCloseEnterAnimation">@anim/screen_close_enter</item>\n'
+        '        <item name="android:activityCloseExitAnimation">@anim/screen_close_exit</item>\n'
+        '        <item name="android:taskOpenEnterAnimation">@anim/screen_open_enter</item>\n'
+        '        <item name="android:taskOpenExitAnimation">@anim/screen_open_exit</item>\n'
+        '        <item name="android:taskCloseEnterAnimation">@anim/screen_close_enter</item>\n'
+        '        <item name="android:taskCloseExitAnimation">@anim/screen_close_exit</item>\n'
+        '    </style>\n'
+        '    <style name="AppDialogAnimation" parent="@android:style/Animation.Dialog">\n'
+        '        <item name="android:windowEnterAnimation">@anim/dialog_enter</item>\n'
+        '        <item name="android:windowExitAnimation">@anim/dialog_exit</item>\n'
+        '    </style>\n')
+    s = sub1(s, '</resources>', styles + '</resources>', 'styles.xml koniec')
+    s = sub1(s, '    <style name="AppTheme" parent="@android:style/Theme.DeviceDefault">\n',
+             '    <style name="AppTheme" parent="@android:style/Theme.DeviceDefault">\n'
+             '        <item name="android:windowAnimationStyle">@style/AppWindowAnimation</item>\n', 'AppTheme')
+    for dlg in ('AppDialogTheme', 'AppAlertDialogTheme'):
+        m = re.search(rf'    <style name="{dlg}" parent="[^"]+">\n', s)
+        assert m, dlg
+        s = s.replace(m.group(0), m.group(0) + '        <item name="android:windowAnimationStyle">@style/AppDialogAnimation</item>\n', 1)
+    wr(f, s)
+    print(f'  M7: przejścia ekranów i okien ({M7_MS} ms, fast_out_slow_in), {len(M7_ANIMS) + 2} animacji')
+
+
 def m6d_vectors(R):
     """M6d: bitmapy drawable-xxhdpi → wektory z icons.psv (Material Symbols, waga/styl/skala dopasowane do bitmapy)."""
     rows = [l.split('|') for l in (pathlib.Path(__file__).parent/'icons.psv').read_text().splitlines()[1:] if l]
@@ -1340,6 +1400,7 @@ def main(root, patch):
     m5t2_theme_carousel(R)
     cr_unused(R)
     cr14_font_size(R)
+    m7_transitions(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
