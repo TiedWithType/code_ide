@@ -1139,6 +1139,22 @@ def m6e_text_styles(R):
     print(f'  M6e style tekstu bez użytkownika: {k} (wpisy motywu: {n})')
 
 
+def m6f_icon_color(R):
+    """M6f: ikony wektorowe z jednego tokenu koloru icon_normal (system_neutral1_100, Material You) zamiast stałych
+    #e8eaed/#e3e3e3/#ffffff (pozostałości po bitmapach); ikona aplikacji ma własne kolory launcher_*."""
+    f = R/'res/values/colors.xml'; s = rd(f)
+    assert 'name="icon_normal"' not in s
+    wr(f, s.replace('</resources>', '    <color name="icon_normal">@android:color/system_neutral1_100</color>\n</resources>'))
+    n = 0
+    for f in R.glob('res/drawable/*.xml'):
+        if f.name.startswith('ic_launcher'): continue
+        s, k = re.subn(r'fillColor="#(?:ff|FF)(?:e8eaed|e3e3e3|ffffff|FFFFFF)"', 'fillColor="@color/icon_normal"', rd(f))
+        if k: wr(f, s); n += 1
+    left = [f.name for f in R.glob('res/drawable/*.xml') if re.search(r'fillColor="#', rd(f))]
+    assert not left, left
+    print(f'  M6f ikony z tokenu icon_normal: {n}')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1188,6 +1204,7 @@ def main(root, patch):
     m6c_strings(R)
     m6d_vectors(R)
     m6e_text_styles(R)
+    m6f_icon_color(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
