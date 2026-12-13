@@ -34,13 +34,13 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
         fun changed()
         fun exportTheme(theme: Theme)
         fun builtinBase(): Int
+        fun name(): CharSequence = ""
     }
 
     private val swatches = HashMap<Int, View>()   // -1 = tło
     private val hexes = HashMap<Int, TextView>()
     private val rows = HashMap<Int, LinearLayout>()
-    private lateinit var preview: TextView
-    private lateinit var previewBox: LinearLayout
+    private lateinit var preview: ThemeCard
     private var open: Pair<Int, View>? = null
     private var updating = false
 
@@ -60,17 +60,8 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
             setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
         }
         body.addView(header(str("theme_preview", "Preview") + " · " + SAMPLE_SYNTAX))
-        previewBox = LinearLayout(context).apply {
-            setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
-            background = GradientDrawable().apply { cornerRadius = dp(10f).toFloat() }
-        }
-        preview = TextView(context).apply {
-            typeface = Typeface.MONOSPACE
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
-            setLineSpacing(0f, 1.15f)
-        }
-        previewBox.addView(preview)
-        body.addView(previewBox, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        preview = ThemeCard(context)
+        body.addView(preview, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
 
         for ((title, slots) in GROUPS) {
             body.addView(header(str(title.first, title.second)))
@@ -228,8 +219,7 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
             }
             hexes[slot]?.text = ThemeIO.hex(color(slot))
         }
-        (previewBox.background as GradientDrawable).setColor(theme.getBackground())
-        preview.text = sample(context, theme)
+        preview.bind(theme, actions.name())
     }
 
     companion object {

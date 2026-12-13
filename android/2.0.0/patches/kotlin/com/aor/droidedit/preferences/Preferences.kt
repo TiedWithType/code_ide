@@ -260,9 +260,8 @@ class Preferences : Activity() {
     /** Wybór motywu: karuzela kart (nazwa + podgląd kodu silnikiem składni), wbudowane i własne razem, bieżący zaznaczony. */
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     private fun pickTheme() {
-        val names = Theme.getThemes(this)
+        val names = Theme.getThemeNames(this)
         val selected = prefs.getString(THEME, "0")?.toIntOrNull() ?: 0
-        val accent = getColor(AppUi.id(this, "accent_primary", "color"))
         val cardWidth = minOf((resources.displayMetrics.widthPixels * 0.7f).toInt(), dp(300))
         var dialog: AlertDialog? = null
         val row = LinearLayout(this).apply { setPadding(dp(16), dp(8), dp(16), dp(8)) }
@@ -272,36 +271,11 @@ class Preferences : Activity() {
             addView(row)
         }
         for (i in names.indices) {
-            val theme = Theme.getTheme(i, this)
-            val card = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(dp(12), dp(10), dp(12), dp(12))
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    cornerRadius = dp(16).toFloat()
-                    setColor(theme.getBackground())
-                    if (i == selected) setStroke(dp(3), accent) else setStroke(dp(1), 0x33FFFFFF)
-                }
-                contentDescription = names[i]
-                setOnClickListener {
-                    prefs.edit().putString(THEME, i.toString()).apply()
-                    dialog?.dismiss()
-                }
+            val card = com.aor.droidedit.theme.ThemeCard(this).bind(Theme.getTheme(i, this), names[i], i == selected)
+            card.setOnClickListener {
+                prefs.edit().putString(THEME, i.toString()).apply()
+                dialog?.dismiss()
             }
-            card.addView(TextView(this).apply {
-                text = if (i == selected) "\u2713 " + names[i] else names[i]
-                setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f)
-                setTextColor(if (i == selected) accent else theme.getColor(0))
-                typeface = android.graphics.Typeface.DEFAULT_BOLD
-                maxLines = 1
-                ellipsize = android.text.TextUtils.TruncateAt.END
-            })
-            card.addView(TextView(this).apply {
-                text = com.aor.droidedit.theme.EditTheme.sample(context, theme)
-                typeface = android.graphics.Typeface.MONOSPACE
-                setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 11f)
-                setHorizontallyScrolling(true)
-            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                .apply { topMargin = dp(8) })
             row.addView(card, LinearLayout.LayoutParams(cardWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
                 .apply { if (i > 0) marginStart = dp(12) })
         }

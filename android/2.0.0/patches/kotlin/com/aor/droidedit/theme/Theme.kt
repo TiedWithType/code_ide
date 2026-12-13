@@ -124,6 +124,13 @@ class Theme(private val id: String, private val builtin: Boolean) {
         @JvmStatic
         fun getCustomTheme(index: Int, context: Context): Theme { ensure(context); return customThemes!![index] }
 
+        /** Nazwy w kolejności indeksów [getThemes]: wbudowane, potem własne (nazwa z pliku albo id). */
+        @JvmStatic
+        fun getThemeNames(context: Context): List<String> {
+            ensure(context)
+            return builtinNames + customThemes!!.map { customData[it.id]?.name ?: it.id }
+        }
+
         @JvmStatic
         fun getThemes(context: Context): Array<CharSequence> {
             ensure(context)

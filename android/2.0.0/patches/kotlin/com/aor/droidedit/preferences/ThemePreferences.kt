@@ -19,6 +19,7 @@ import android.widget.TextView
 import android.widget.Toast
 import com.aor.droidedit.theme.EditTheme
 import com.aor.droidedit.theme.Theme
+import com.aor.droidedit.theme.ThemeCard
 import com.aor.droidedit.theme.ThemeIO
 import com.code.ide.compat.AppUi
 
@@ -134,21 +135,12 @@ open class ThemePreferences : Activity() {
         })
     }
 
+    /** Wiersz listy: ta sama karta co w wyborze motywu i w edytorze. */
     private fun themeRow(name: String, t: Theme, click: () -> Unit) = LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL
-        setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
-        selectable(this)
-        setOnClickListener { click() }
-        addView(TextView(context).apply { text = name; setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); setTextColor(primary()) })
-        addView(TextView(context).apply {
-            text = EditTheme.sample(context, t, short = true)
-            typeface = Typeface.MONOSPACE
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            maxLines = 2
-            setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
-            background = GradientDrawable().apply { cornerRadius = dp(8f).toFloat(); setColor(t.getBackground()) }
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            .apply { topMargin = dp(4f) })
+        setPadding(dp(16f), dp(6f), dp(16f), dp(6f))
+        addView(ThemeCard(context).bind(t, name).apply {
+            setOnClickListener { click() }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
 
     private fun create() {
@@ -190,6 +182,7 @@ open class ThemePreferences : Activity() {
             override fun changed() { dirty = true }
             override fun exportTheme(theme: Theme) = export(theme, id)
             override fun builtinBase(): Int = ThemeIO.base(this@ThemePreferences, id)
+            override fun name(): CharSequence = ThemeIO.name(this@ThemePreferences, id) ?: id
         })
         scroll.removeAllViews()
         scroll.addView(editor.view)
