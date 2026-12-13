@@ -1793,6 +1793,20 @@ def m5ac_activity(R):
     print('  M5ac DroidEditActivity/DroidEditProActivity → Kotlin, smali usunięte')
 
 
+def m5ad_views(R):
+    """M5ad (1): ostatnie klasy smali z DroidEdit → Kotlin: custom (ObservableEditText(+$1), SoftEditText,
+    ObservableScrollView, FastHorizontalScrollView, MessageBarController(+$1–$3, MessageListener), ScrollViewListener,
+    TextSelectionListener), theme/Style, preferences/Shortcut. Zostają tylko klasy R."""
+    d = R/'smali/com/aor/droidedit'
+    gone = list((d/'custom').glob('*.smali')) + [d/'theme/Style.smali', d/'preferences/Shortcut.smali']
+    assert len(gone) == 14, len(gone)
+    for q in gone:
+        q.unlink()
+    left = sorted(str(q.relative_to(d)) for q in d.rglob('*.smali'))
+    assert all(x.startswith(('lib/R', 'pro/R')) for x in left), left
+    print(f'  M5ad widoki, Style i Shortcut → Kotlin ({len(gone)} plików smali), zostają klasy R: {len(left)}')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1870,6 +1884,7 @@ def main(root, patch):
     m5aa_documents(R)
     m5ab_forwarders(R)
     m5ac_activity(R)
+    m5ad_views(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
