@@ -87,3 +87,4 @@
 2.0.0|x|i|M6d: w APK brak bitmap (res i assets); usunięte systemowe ikony okien ic_dialog_alert/ic_dialog_info (FileActions, ShareActions); systemowy 9-patch divider_horizontal_bright (styl UndoBar) → kształt bar_divider 1 dp
 2.0.0|x|i|M6e: 7 stylów tekstu bez użytkownika (Inverse ×4, SearchTitle/Subtitle, DropDownHint) + 9 wpisów motywu; zostaje 15 AppTextAppearance* – każdy to atrybut motywu używany przez widżet (czcionka aplikacji + kolor), scalenie zmieniłoby rozmiary
 2.0.0|x|i|M6f: 51 ikon wektorowych z tokenu @color/icon_normal (system_neutral1_100) zamiast stałych #e8eaed/#e3e3e3/#fff; kolory aplikacji już były tokenami Material You (system_accent*/neutral*); stałe w Kotlinie to fallbacki albo celowe (tło pomocy = CSS, ERROR = M3 error80, bo system_error_* dopiero od API 34)
+2.0.0|x|i|M6 zamknięte: czcionki bez podzbioru (powód w BACKLOG), EN/PL kompletne (usunięty nieużywany napis Background); pomoc tylko EN

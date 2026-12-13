@@ -1081,7 +1081,8 @@ M6C_STRINGS = ('action_bar_file action_bar_expand_condensed action_bar_search_fi
                'pref_position_hack_inactive pref_ad_margin pref_ad_margin_active pref_ad_margin_inactive '
                'pref_undo_level_summary pref_save_temp pref_save_temp_enabled pref_save_temp_disabled pref_global_options '
                'pref_edit_external_command_summary pref_private_key_path pref_global_private_key_path fontFamily Text Keyword '
-               'Type String Variable Macro Comment Error Method Operator file_dialog_name').split()
+               'Type String Variable Macro Comment Error Method Operator file_dialog_name'
+               ' Background').split()
 
 
 def m6c_strings(R):
