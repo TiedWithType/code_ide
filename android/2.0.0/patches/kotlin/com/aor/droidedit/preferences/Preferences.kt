@@ -31,6 +31,7 @@ import android.widget.Spinner
 import android.widget.Switch
 import android.widget.TextView
 import com.aor.droidedit.EditorKeys
+import com.aor.droidedit.custom.HelpPageViewer
 import com.aor.droidedit.theme.Theme
 import com.aor.droidedit.util.FontTypes
 import com.aor.droidedit.util.FontUtils
@@ -104,6 +105,7 @@ class Preferences : Activity() {
             startActivity(Intent(this, EmmetSnippetsActivity::class.java))
         }
         link("ic_fs_app", "storage_title", "storage_summary") { startActivity(Intent(this, StorageActivity::class.java)) }
+        link("ic_help", "pref_help", "pref_help_summary") { startActivity(Intent(this, HelpPageViewer::class.java)) }
     }
 
     private fun appearance() {

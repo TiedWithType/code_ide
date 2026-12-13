@@ -163,15 +163,9 @@ class EditorKeys(private val a: DroidEditActivity, private val prefs: SharedPref
         private fun k(key: String, group: String, title: String, def: String, run: EditorKeys.(KeyEvent) -> Unit) =
             KeyAction(key, group, title, def) { keys, e -> keys.run(e); true }
 
-        private fun kb(key: String, group: String, title: String, def: String, run: EditorKeys.(KeyEvent) -> Boolean) =
-            KeyAction(key, group, title, def) { keys, e -> keys.run(e) }
-
         /** Rejestr skrótów (kolejność sprawdzania z 1.0.0). */
         @JvmField
         val ACTIONS: List<KeyAction> = listOf(
-            kb("shortcut_cut", EDIT, "action_bar_cut", "1,0,0,52") { EditCommands.cut(a) },
-            kb("shortcut_copy", EDIT, "action_bar_copy", "1,0,0,31") { EditCommands.copy(a) },
-            kb("shortcut_paste", EDIT, "action_bar_paste", "1,0,0,50") { EditCommands.paste(a) },
             k("shortcut_expand", EDIT, "action_bar_expand", "1,0,0,62") { act("action_expand") },
             k("shortcut_comment", EDIT, "action_bar_toggle_comment", "1,0,0,76") { act("action_toggle_comment") },
             k("shortcut_wrap_abbr", EDIT, "action_bar_wrap", "1,0,0,39") { act("action_wrap_abbreviation") },
@@ -182,7 +176,6 @@ class EditorKeys(private val a: DroidEditActivity, private val prefs: SharedPref
             k("shortcut_remove_duplicates", EDIT, "action_bar_remove_duplicates", "1,0,0,37") { act("action_remove_duplicates") },
             k("shortcut_next_tab", TABS, "action_bar_next_tab", "1,0,0,61") { tab(1) },
             k("shortcut_prev_tab", TABS, "action_bar_prev_tab", "1,1,0,61") { tab(-1) },
-            k("shortcut_select_all", EDIT, "action_bar_select_all", "1,0,0,29") { act("action_select_all") },
             k("shortcut_duplicate_line", EDIT, "action_bar_duplicate_line", "1,0,0,32") { duplicateLine() },
             k("shortcut_delete_line", EDIT, "action_bar_delete_line", "1,1,0,32") { deleteLine() },
             k("shortcut_line_start", EDIT, "action_bar_goto_line_start", "1,0,0,45") { lineStart(it.isShiftPressed) },

@@ -1,8 +1,6 @@
 package com.aor.droidedit
 
 import android.app.AlertDialog
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -11,13 +9,18 @@ import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
 import android.net.Uri
+import android.text.InputFilter
 import android.text.InputType
 import android.util.Log
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
 import android.widget.BaseAdapter
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.ListView
 import android.widget.TextView
@@ -35,7 +38,7 @@ import java.io.ObjectOutputStream
 import java.util.Locale
 
 /**
- * Polecenia edytora (M5, dawniej metody DroidEditActivity w smali): wcięcia, Enter z wcięciem, schowek,
+ * Polecenia edytora (M5, dawniej metody DroidEditActivity w smali): wcięcia, Enter z wcięciem,
  * przejdź do linii, wstaw kolor, podgląd w przeglądarce, skrót na ekranie głównym, ustawienia.
  * Wołane z rejestru [EditorActions], skrótów [EditorKeys] i wiersza klawiszy [ExtraKeys].
  */
@@ -84,39 +87,6 @@ object EditCommands {
         e.text.replace(lo, hi(e), "\n" + LineText.indentPrefix(e.text, lo))
     }
 
-    // --- schowek ------------------------------------------------------------------------------------------------
-
-    private fun clipboard(a: DroidEditActivity) = a.getSystemService(ClipboardManager::class.java)
-
-    @JvmStatic
-    fun copy(a: DroidEditActivity): Boolean = toClipboard(a, false)
-
-    @JvmStatic
-    fun cut(a: DroidEditActivity): Boolean = toClipboard(a, true)
-
-    private fun toClipboard(a: DroidEditActivity, delete: Boolean): Boolean {
-        val e = editor(a)
-        if (e.selectionStart == e.selectionEnd) return true
-        val lo = lo(e); val hi = hi(e)
-        val cm = clipboard(a) ?: return false
-        cm.setPrimaryClip(ClipData.newPlainText(null, e.text.subSequence(lo, hi).toString()))
-        if (delete) e.text.delete(lo, hi)
-        return true
-    }
-
-    @JvmStatic
-    fun paste(a: DroidEditActivity): Boolean {
-        val e = editor(a)
-        val text = clipboard(a)?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(a) ?: return false
-        val lo = lo(e)
-        e.text.replace(lo, hi(e), text)
-        e.setSelection(lo + text.length)
-        return true
-    }
-
-    @JvmStatic
-    fun selectAll(a: DroidEditActivity) = editor(a).setSelectionNoHack(0, editor(a).text.length)
-
     // --- przejdź do linii ---------------------------------------------------------------------------------------
 
     /** Przesunięcie początku linii [line] (numerowanej od 1, poza zakresem → najbliższa istniejąca). */
@@ -133,19 +103,51 @@ object EditCommands {
         return offset
     }
 
+    /** Numer wiersza (od 1) dla pozycji [offset]. */
+    @JvmStatic
+    fun lineAt(text: CharSequence, offset: Int): Int {
+        var n = 1
+        for (k in 0 until minOf(offset, text.length)) if (text[k] == '\n') n++
+        return n
+    }
+
+    /** Okno w stylu reszty aplikacji: pole liczbowe z zakresem w podpowiedzi, bieżący wiersz zaznaczony,
+     *  klawiatura od razu, Enter/„Idź” przechodzi; liczba spoza zakresu zostawia okno z błędem przy polu. */
     @JvmStatic
     fun gotoLineDialog(a: DroidEditActivity) {
-        val input = EditText(a).apply { inputType = InputType.TYPE_CLASS_NUMBER }
-        val builder = AlertDialog.Builder(a)
+        val e = editor(a)
+        val lines = lineAt(e.text, e.text.length)
+        val input = EditText(a).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            imeOptions = EditorInfo.IME_ACTION_GO or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+            filters = arrayOf(InputFilter.LengthFilter(lines.toString().length))
+            setSingleLine()
+            hint = AppUi.text(a, "goto_line_range", lines)
+            setText(lineAt(e.text, e.selectionStart).toString())
+            selectAll()
+        }
+        val pad = (24 * a.resources.displayMetrics.density).toInt()
+        val box = FrameLayout(a).apply { setPadding(pad, pad / 3, pad, 0); addView(input) }
+        val dialog = AppUi.show(AlertDialog.Builder(a)
             .setTitle(AppUi.text(a, "goto_line"))
-            .setMessage(AppUi.text(a, "goto_line_number"))
-            .setView(input)
-            .setPositiveButton(AppUi.text(a, "goto_line_go")) { d, _ ->
-                input.text.toString().toIntOrNull()?.let { editor(a).setSelection(lineOffset(editor(a).text, it)) }
-                d.dismiss()
-            }
-            .setNegativeButton(AppUi.text(a, "generic_cancel")) { d, _ -> d.dismiss() }
-        AppUi.show(builder)
+            .setView(box)
+            .setPositiveButton(AppUi.text(a, "goto_line_go"), null)
+            .setNegativeButton(AppUi.text(a, "generic_cancel"), null))
+        fun go() {
+            val n = input.text.toString().toIntOrNull()
+            if (n == null || n < 1 || n > lines) { input.error = AppUi.text(a, "goto_line_bad", lines); return }
+            dialog.dismiss()
+            e.requestFocus()
+            e.setSelection(lineOffset(e.text, n))
+        }
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener { go() }
+        // Enter z klawiatury fizycznej przychodzi dwa razy (KEY_DOWN i KEY_UP) – przejście raz, przy puszczeniu
+        input.setOnEditorActionListener { _, _, event ->
+            if (event == null || event.action == KeyEvent.ACTION_UP) go()
+            true
+        }
+        input.requestFocus()
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
     }
 
     // --- kolor --------------------------------------------------------------------------------------------------

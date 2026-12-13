@@ -52,10 +52,15 @@ object EditorMenu {
         enable(menu, a, "action_undo", d.canUndo())
         enable(menu, a, "action_redo", d.canRedo())
         enable(menu, a, "action_save", d.changed())
-        val ext = d.getExtension()
-        enable(menu, a, "action_preview", d.getPath() != null && !d.changed() && !d.isDropbox() && (ext == "html" || ext == "htm"))
+        enable(menu, a, "action_preview", canPreview(d))
         enable(menu, a, "action_share", !d.changed() && d.isLocal() && d.getPath() != null)
         enable(menu, a, "action_create_shortcut", d.getPath() != null)
+    }
+
+    /** Podgląd w przeglądarce: zapisany plik HTML. */
+    fun canPreview(d: Document): Boolean {
+        val ext = d.getExtension()
+        return d.getPath() != null && !d.changed() && !d.isDropbox() && (ext == "html" || ext == "htm")
     }
 
     @JvmStatic

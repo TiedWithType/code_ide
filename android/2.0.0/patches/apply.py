@@ -1205,8 +1205,9 @@ def m6d_vectors(R):
     for name, src, sc, off, col, path in rows:
         dx, dy = (int(v) * 15 for v in off.split(','))
         bmp = R/f'res/drawable-xxhdpi/{name}.webp'
-        assert bmp.exists() and not list(R.glob(f'res/drawable*/{name}.xml')), name
-        bmp.unlink()
+        assert not list(R.glob(f'res/drawable*/{name}.xml')), name
+        if bmp.exists(): bmp.unlink()
+        else: assert name.startswith('ic_'), name   # nowa ikona (bez bitmapy w 1.0.0)
         wr(R/f'res/drawable/{name}.xml',
            '<?xml version="1.0" encoding="utf-8"?>\n'
            '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="21.333dip" android:height="21.333dip"'
@@ -1409,6 +1410,39 @@ def m5l_gutter(R):
     print(f'  M5 Gutter: numery linii w onDraw (bez UpdateLineCount), wywołania na widoku → TextView: {n}, access$ {acc}')
 
 
+M5M_MENU = ('goto', 'preview', 'create_shortcut', 'settings', 'help')
+M5M_STRINGS = {'values': {'pref_help_summary': 'Editor, Emmet, snippets, syntax, files', 'goto_line_range': 'Line (1–%d)',
+                          'goto_line_bad': 'Enter a number from 1 to %d'},
+               'values-pl': {'pref_help_summary': 'Edytor, Emmet, snippety, składnia, pliki', 'goto_line_range': 'Wiersz (1–%d)',
+                             'goto_line_bad': 'Podaj liczbę od 1 do %d'}}
+
+
+def m5m_toolbar_help(R):
+    """M5m: w rzędzie edycji ustawienia, idź do linii, podgląd, skrót (bez zaznacz/wytnij/kopiuj/wklej – zostają
+    natywne Ctrl+A/X/C/V pola); te pozycje i Pomoc znikają z menu ⋮ (Pomoc → Ustawienia); tytuł ostrzeżeń bez ikony;
+    okno „Przejdź do wiersza” z zakresem w podpowiedzi."""
+    p = R/'res/menu/alternative_action_bar.xml'; s = rd(p)
+    for a_ in M5M_MENU:
+        s = sub1(s, re.search(rf'\s*<item [^>]*android:id="@id/action_{a_}"[^>]*/>', s).group(0), '', a_)
+    wr(p, s)
+    for d, items in M5M_STRINGS.items():
+        q = R/'res'/d/'strings.xml'; x = rd(q)
+        for k, v in items.items():
+            assert f'name="{k}"' not in x, k
+            x = x.replace('</resources>', f'    <string name="{k}">{v}</string>\n</resources>')
+        wr(q, x)
+    for d, v in (('values', 'Help'), ('values-pl', 'Pomoc')):
+        q = R/'res'/d/'strings.xml'; wr(q, re.sub(r'(<string name="pref_help">)[^<]*(</string>)', rf'\g<1>{v}\g<2>', rd(q)))
+    icons = ('select_all', 'cut', 'copy', 'paste', 'ic_warning_outline')
+    n = drop_resources(R, [('layout', 'warning_dialog_title')], ['layout/warning_dialog_title.xml'])
+    n += drop_resources(R, [*(('drawable', i) for i in icons),
+                            *(('string', f'action_bar_{i}') for i in ('select_all', 'cut', 'copy', 'paste')),
+                            ('string', 'goto_line_number'),
+                            *(('id', f'action_{i}') for i in ('select_all', 'cut', 'copy', 'paste', 'help'))],
+                        [str(q.relative_to(R/'res')) for i in icons for q in R.glob(f'res/drawable*/{i}.*')])
+    print(f'  M5m pasek edycji (ustawienia, wiersz, podgląd, skrót), menu ⋮ −{len(M5M_MENU)}, Pomoc w Ustawieniach, zasoby −{n}')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1470,6 +1504,7 @@ def main(root, patch):
     m5j_edit_commands(R)
     m5k_find_panel(R)
     m5l_gutter(R)
+    m5m_toolbar_help(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())

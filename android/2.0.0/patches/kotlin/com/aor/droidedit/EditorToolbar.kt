@@ -20,8 +20,8 @@ import com.code.ide.compat.AppUi
 
 /**
  * Nagłówek edytora (M5d/M5e) zamiast systemowego paska akcji: rząd 1 – nowy, otwórz, zapisz, zamknij, cofnij,
- * ponów, ⋮ (menu opcji jako lista, [EditorMenu]); rząd 2 – edycja (zaznacz wszystko, wytnij, kopiuj, wklej,
- * kolor, wcięcia); pod nimi karty dokumentów. Przyciski rozłożone równo na całą szerokość; akcje przez [EditorActions].
+ * ponów, ⋮ (menu opcji jako lista, [EditorMenu]); rząd 2 – kolor, składnia, szukaj, przejdź do linii, podgląd
+ * w przeglądarce, skrót, Ustawienia (zaznaczanie i schowek – systemowy pasek zaznaczenia i Ctrl+A/X/C/V); pod nimi karty dokumentów. Przyciski rozłożone równo na całą szerokość; akcje przez [EditorActions].
  */
 object EditorToolbar {
     private const val TAG = "code.ide.header"
@@ -38,13 +38,13 @@ object EditorToolbar {
         Triple(MORE, "ic_bar_more", "toolbar_more"),
     )
     val EDIT_ROW = listOf(
-        Triple("action_select_all", "select_all", "action_bar_select_all"),
-        Triple("action_cut", "cut", "action_bar_cut"),
-        Triple("action_copy", "copy", "action_bar_copy"),
-        Triple("action_paste", "paste", "action_bar_paste"),
         Triple("action_insert_color", "color", "action_bar_insert_color"),
         Triple("action_syntax", "force", "action_bar_force_syntax"),
         Triple("action_find", "find", "action_bar_find_replace"),
+        Triple("action_goto", "ic_bar_goto", "action_bar_goto_line"),
+        Triple("action_preview", "preview", "external_preview_broser"),
+        Triple("action_create_shortcut", "shortcut", "action_bar_create_shortcut"),
+        Triple("action_settings", "ic_bar_settings", "action_bar_settings"),
     )
 
     private fun dp(a: DroidEditActivity, v: Int) = (v * a.resources.displayMetrics.density).toInt()
@@ -113,20 +113,8 @@ object EditorToolbar {
         state(head, "action_save", d.changed())
         state(head, "action_undo", d.canUndo())
         state(head, "action_redo", d.canRedo())
-        selection(a)
-    }
-
-    /** Rząd edycji: wytnij/kopiuj tylko z zaznaczeniem, wklej tylko z tekstem w schowku (CR6; z onSelectionChanged). */
-    @JvmStatic
-    fun selection(a: DroidEditActivity) {
-        val head = header(a) ?: return
-        val e = a.textEditor ?: return
-        val sel = e.selectionStart != e.selectionEnd
-        state(head, "action_cut", sel)
-        state(head, "action_copy", sel)
-        val cm = a.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
-        val desc = if (cm?.hasPrimaryClip() == true) cm.primaryClipDescription else null   // bez odczytu treści (brak komunikatu systemu)
-        state(head, "action_paste", desc != null && (desc.hasMimeType("text/*") || desc.hasMimeType("text/html")))
+        state(head, "action_preview", EditorMenu.canPreview(d))
+        state(head, "action_create_shortcut", d.getPath() != null)
     }
 
     private fun state(head: View, id: String, on: Boolean) {

@@ -1,7 +1,5 @@
 package com.aor.droidedit
 
-import android.content.Intent
-import com.aor.droidedit.custom.HelpPageViewer
 import com.aor.droidedit.document.Document
 
 /**
@@ -17,10 +15,6 @@ object EditorActions {
         "action_close" to { a -> a.closeDocument(a.currentDocument) },
         "action_undo" to { a -> a.executeUndoAction() },
         "action_redo" to { a -> a.executeRedoAction() },
-        "action_select_all" to { a -> EditCommands.selectAll(a) },
-        "action_cut" to { a -> EditCommands.cut(a) },
-        "action_copy" to { a -> EditCommands.copy(a) },
-        "action_paste" to { a -> EditCommands.paste(a) },
         "action_insert_color" to { a -> EditCommands.insertColor(a) },
         "action_expand" to { a -> a.emmetExpand() },
         "action_toggle_comment" to { a -> a.toggleComment() },
@@ -38,7 +32,6 @@ object EditorActions {
         "action_settings" to { a -> EditCommands.openPreferences(a) },
         "action_syntax" to { a -> a.changeSyntax() },
         "action_exit" to { a -> a.exit() },
-        "action_help" to { a -> a.startActivity(Intent(a.applicationContext, HelpPageViewer::class.java)) },
     )
 
     @JvmStatic

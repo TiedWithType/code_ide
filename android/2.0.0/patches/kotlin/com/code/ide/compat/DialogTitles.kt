@@ -5,7 +5,7 @@ import android.content.DialogInterface
 import com.aor.droidedit.document.Document
 
 /**
- * Okno „Zapisać zmiany?” przy zamykaniu pliku (wołane ze smali): ikona ostrzeżenia nad tytułem,
+ * Okno „Zapisać zmiany?” przy zamykaniu pliku (wołane ze smali): tytuł bez ikony,
  * nazwa pliku w treści, „Nie zapisuj” (przycisk neutralny, po lewej) w kolorze błędu.
  */
 object CloseFileDialogUi {

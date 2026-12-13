@@ -659,14 +659,16 @@ fun fileShare() {
 fun editorKeys() {
     val acts = com.aor.droidedit.EditorKeys.ACTIONS
     eq("EditorKeys: klucze unikalne", acts.map { it.key }.toSet().size, acts.size)
-    eq("EditorKeys: 31 skrótów (1.0.0 bez *_enc i listy dokumentów)", acts.size, 31)
+    eq("EditorKeys: 27 skrótów (1.0.0 bez *_enc, listy dokumentów i schowka)", acts.size, 27)
+    check("EditorKeys: schowek natywny pola (bez własnych skrótów, M5m)",
+        listOf("shortcut_cut", "shortcut_copy", "shortcut_paste", "shortcut_select_all").none { k -> acts.any { it.key == k } })
     check("EditorKeys: bez skrótów kodowania", acts.none { it.key.endsWith("_enc") })
     check("EditorKeys: każda akcja w kategorii", acts.all { it.group in com.aor.droidedit.EditorKeys.GROUPS })
     val d = acts.associate { it.key to it.default }
     eq("EditorKeys: domyślne jak 1.0.0", listOf(d["shortcut_save_file"], d["shortcut_prev_tab"], d["shortcut_exit"]),
         listOf("1,0,0,47", "1,1,0,61", "1,1,0,45"))
     check("EditorKeys: bez listy dokumentów (M5d)", "shortcut_document_list" !in d)
-    eq("Ustawienia: grupy z rejestru", com.aor.droidedit.preferences.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 31)
+    eq("Ustawienia: grupy z rejestru", com.aor.droidedit.preferences.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 27)
 }
 
 fun searchReplace() {
@@ -734,6 +736,10 @@ fun editCommands() {
     eq("linia 3", E.lineOffset("a\nbb\nccc", 3), 5)
     eq("linia poza zakresem → ostatnia", E.lineOffset("a\nbb\nccc", 9), 5)
     eq("linia 0 → początek", E.lineOffset("a\nb", 0), 0)
+    eq("wiersz kursora: początek", E.lineAt("a\nbb\nccc", 0), 1)
+    eq("wiersz kursora: po \\n", E.lineAt("a\nbb\nccc", 2), 2)
+    eq("liczba wierszy = wiersz końca", E.lineAt("a\nbb\nccc", 8), 3)
+    eq("wiersz: pozycja poza tekstem", E.lineAt("a\n", 99), 2)
     eq("kolor jako tekst", E.colorText(0xff12abef.toInt()), "#12ABEF")
     eq("kolor przezroczysty (dawniej ucięty)", E.colorText(0x0012abef), "#12ABEF")
     eq("odwrotny kolor z alfą 0x80", E.inverseColor(0xff102030.toInt()), 0x80efdfcf.toInt())

@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.DialogInterface
 import android.graphics.Typeface
 import android.util.TypedValue
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -79,7 +78,7 @@ object AppUi {
         return builder
     }
 
-    /** Tytuł ostrzeżenia z ikoną i przycisk „tak” jako destrukcyjny (wyjście bez zapisu, nadpisanie pliku). */
+    /** Tytuł ostrzeżenia i przycisk „tak” jako destrukcyjny (wyjście bez zapisu, nadpisanie pliku). */
     @JvmStatic
     fun destructiveTitle(builder: AlertDialog.Builder, res: Int): AlertDialog.Builder =
         destructive(title(builder, res), DialogInterface.BUTTON_POSITIVE)
@@ -133,13 +132,8 @@ object AppUi {
     fun title(builder: AlertDialog.Builder, res: Int): AlertDialog.Builder =
         title(builder, builder.context.getText(res))
 
-    /** Tytuł z ikoną ostrzeżenia nad nim, wyśrodkowany (układ warning_dialog_title). */
+    /** Tytuł ostrzeżenia: zwykły tytuł okna, bez ikony (jak w pozostałych oknach). */
     @JvmStatic
-    fun title(builder: AlertDialog.Builder, title: CharSequence?): AlertDialog.Builder {
-        val view = LayoutInflater.from(builder.context)
-            .inflate(id(builder.context, "warning_dialog_title", "layout"), null)
-        view.findViewById<TextView>(android.R.id.title).text = title
-        builder.setIcon(0)
-        return builder.setCustomTitle(view)
-    }
+    fun title(builder: AlertDialog.Builder, title: CharSequence?): AlertDialog.Builder =
+        builder.setIcon(0).setTitle(title)
 }
