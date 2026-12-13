@@ -76,3 +76,5 @@
 2.0.0|x|b|7eadafdf…453a: M6a; check_apk OK; bez zmian widocznych dla użytkownika
 2.0.0|x|i|M6b: 35 identyfikatorów i 9 stylów bez odwołań (m.in. 5 AppTextAppearance*, FileDialog, Swatch); drop_resources usuwa też style (samozamykające i z elementami)
 2.0.0|x|b|f76e46d3…d214: M6b; check_apk OK; bez zmian widocznych dla użytkownika
+2.0.0|x|i|M6c: 73 napisy bez odwołań (stare action_bar_*, theme_* edytora, pref_*, error_*, nazwy tokenów); zostają prefiksy dynamiczne snip_/emmet_/token_ i app_name
+2.0.0|x|b|1880e6ad…a8ba: M6c; check_apk OK; bez zmian widocznych dla użytkownika

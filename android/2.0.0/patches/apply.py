@@ -1068,6 +1068,31 @@ def m6b_ids_styles(R):
     print(f'  M6b identyfikatory i style bez odwołań: {k}')
 
 
+M6C_STRINGS = ('action_bar_file action_bar_expand_condensed action_bar_search_files action_bar_ask_encoding '
+               'action_bar_text_actions action_bar_new_encoding action_bar_open_encoding action_bar_toggle_document_list '
+               'theme_background theme_normal_text theme_reserved_keyword theme_data_type theme_literal theme_variable '
+               'theme_preprocessor theme_comment theme_parsing_error theme_function theme_operator theme_select_color '
+               'generic_ok generic_test generic_close file_management_file_not_exists_msg file_management_select_encoding '
+               'file_management_add_folder error_file_too_big_msg error_auth_failed_msg error_authenticating error_invalid_key '
+               'error_color error_unknown error_market error_not_in_initial_folder error_no_initial_folder error_no_base_url '
+               'pref_yes pref_no pref_font_size_summary pref_font_face_summary pref_line_break_summary pref_default_encoding '
+               'pref_default_encoding_summary pref_space_tab_size_summary pref_highlight_size_summary pref_select_encoding '
+               'pref_select_encoding_active pref_select_encoding_inactive pref_position_hack pref_position_hack_active '
+               'pref_position_hack_inactive pref_ad_margin pref_ad_margin_active pref_ad_margin_inactive '
+               'pref_undo_level_summary pref_save_temp pref_save_temp_enabled pref_save_temp_disabled pref_global_options '
+               'pref_edit_external_command_summary pref_private_key_path pref_global_private_key_path fontFamily Text Keyword '
+               'Type String Variable Macro Comment Error Method Operator file_dialog_name').split()
+
+
+def m6c_strings(R):
+    """M6c: napisy bez odwołań (smali: pola R i stałe, XML: @string, Kotlin: nazwy i prefiksy snip_/emmet_/token_)."""
+    k = drop_resources(R, [('string', n) for n in M6C_STRINGS])
+    vals = ''.join(rd(f) for f in R.glob('res/values*/*.xml'))
+    left = [n for n in M6C_STRINGS if f'<string name="{n}"' in vals]
+    assert not left, left
+    print(f'  M6c napisy bez odwołań: {k}')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1114,6 +1139,7 @@ def main(root, patch):
     m5i_fs_chooser(R)
     m6a_unused(R)
     m6b_ids_styles(R)
+    m6c_strings(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
