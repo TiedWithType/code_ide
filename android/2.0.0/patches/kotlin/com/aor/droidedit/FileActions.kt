@@ -200,10 +200,10 @@ object FileActions {
                 .apply { setOnFileSelectedListener { this@Open.file = it; execute() } }.show()
             if (!file.isDownloaded) return DownloadFileTask(a, fs, file, object : DownloadListener {
                 override fun downloadFailed(e: FSException?) {
-                    a.updateProgress(false, 0, 0); failed(a, R.string.error_open_failed, e, R.string.error_open_failed_msg)
+                    EditorDrawer.progress(a, false, 0, 0); failed(a, R.string.error_open_failed, e, R.string.error_open_failed_msg)
                 }
-                override fun downloadSuccessful() { a.updateProgress(false, 0, 0); execute() }
-                override fun progress(done: Long, total: Long) = a.updateProgress(true, done.toInt(), total.toInt())
+                override fun downloadSuccessful() { EditorDrawer.progress(a, false, 0, 0); execute() }
+                override fun progress(done: Long, total: Long) = EditorDrawer.progress(a, true, done.toInt(), total.toInt())
             }).execute()
             if (file.fileSystem == null && fs !is RecentFileSystem) file.fileSystem = fs   // późniejszy zapis bez pytania
             try {
@@ -270,13 +270,13 @@ object FileActions {
                 val saved = d.getText()
                 d.save(a, false)
                 UploadFileTask(a, fs, file, object : UploadListener {
-                    override fun progress(done: Long, total: Long) = a.updateProgress(true, done.toInt(), total.toInt())
+                    override fun progress(done: Long, total: Long) = EditorDrawer.progress(a, true, done.toInt(), total.toInt())
                     override fun uploadFailed(e: FSException?) {
-                        a.updateProgress(false, 0, 0); failed(a, R.string.error_save_failed, e, R.string.error_save_failed_msg)
+                        EditorDrawer.progress(a, false, 0, 0); failed(a, R.string.error_save_failed, e, R.string.error_save_failed_msg)
                     }
                     override fun uploadSuccessful() {
                         d.setChanged(d.getText() != saved)   // zmiany wpisane w trakcie wysyłania zostają niezapisane
-                        a.updateProgress(false, 0, 0)
+                        EditorDrawer.progress(a, false, 0, 0)
                         a.updateSaveState()
                         a.updateFooter()
                         a.notifyDocumentListChanged()

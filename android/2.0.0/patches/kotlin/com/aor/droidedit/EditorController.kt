@@ -83,7 +83,7 @@ object EditorController {
         if (!p.getBoolean("navigation_tip_read", false))
             MessageBarController(v("undobar")) { p.edit().putBoolean("navigation_tip_read", true).apply() }
                 .showUndoBar(false, AppUi.text(a, "navigation_drawer_tip"))
-        a.initializeLeftDrawer()
+        EditorDrawer.attach(a)
         a.initialIntent = a.intent
         IntentOpen.open(a, a.intent)
         if (!StorageAccess.hasStorage(a)) StorageAccess.request(a, LocalFileSystem())

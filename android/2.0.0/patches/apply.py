@@ -1674,6 +1674,30 @@ def m5x_look(R):
     print(f'  M5x motyw/czcionka/pisownia/składnia → EditorLook, access$ {acc}')
 
 
+def m5y_drawer(R):
+    """M5y: lewa szuflada plików i pasek postępu → EditorDrawer + LeftDrawerManager (Kotlin); $32, $33, $43,
+    GenericDrawerAction(+$1), smali LeftDrawerManager($1–$4) i pole mLeftDrawerManager usunięte."""
+    d = R/'smali/com/aor/droidedit'
+    f = d/'DroidEditActivity.smali'; t = rd(f)
+    for m in ('initializeLeftDrawer()V', 'updateProgress(ZII)V'):
+        a, b = smali_method(t, m); t = t[:a] + t[b:]
+    t, n = re.subn(r',\n        ' + re.escape(DA[:-1]) + r'\$GenericDrawerAction;', '', t); assert n == 1, 'MemberClasses'
+    wr(f, t)
+    for c in ('32', '33', '43', 'GenericDrawerAction', 'GenericDrawerAction$1'):
+        (d/f'DroidEditActivity${c}.smali').unlink()
+    acc = drop_unused_accessors(R, f)
+    t = rd(f)
+    t = sub1(t, '.field private mLeftDrawerManager:Lcom/aor/droidedit/filedialog/LeftDrawerManager;\n', '', 'mLeftDrawerManager')
+    wr(f, t)
+    for q in (d/'filedialog').glob('LeftDrawerManager*.smali'):
+        q.unlink()
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    for s in ('GenericDrawerAction', 'LeftDrawerManager', 'DroidEditActivity$32;', 'DroidEditActivity$33;', 'DroidEditActivity$43;',
+              '->initializeLeftDrawer(', '->updateProgress('):
+        assert s not in code, s
+    print(f'  M5y lewa szuflada i postęp → EditorDrawer/LeftDrawerManager, access$ {acc}')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1746,6 +1770,7 @@ def main(root, patch):
     m5v_layout(R)
     m5w_state(R)
     m5x_look(R)
+    m5y_drawer(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())

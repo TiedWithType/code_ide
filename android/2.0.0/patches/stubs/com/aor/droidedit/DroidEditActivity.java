@@ -31,7 +31,6 @@ public class DroidEditActivity extends android.app.Activity {
     public void compatSaveAndClose(int id) {}
     public void notifyDocumentListChanged() {}
     public static void writeObjectToFile(android.content.Context c, Object o, String name) {}
-    public void updateProgress(boolean show, int done, int total) {}
     protected synchronized void updateSaveState() {}
     protected void updateFooter() {}
     protected void syntaxHighlight(int start, int end, boolean all) {}
@@ -76,7 +75,6 @@ public class DroidEditActivity extends android.app.Activity {
     public android.content.Intent initialIntent;
     protected com.aor.droidedit.custom.ObservableScrollView scrollView;
     protected android.widget.LinearLayout keyboardLayout;
-    public void initializeLeftDrawer() {}
     // M5w EditorState
     public void changeTheme(String id) {}
     protected Action mWaitingAction;
