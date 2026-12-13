@@ -10,5 +10,6 @@ public class ObservableEditText extends android.widget.EditText {
     public void setSelectionNoHack(int start, int end) {}
     public void setWrapped(boolean wrapped) {}
     public void setBracketSpanColor(int color) {}
+    public int getLineNumber(int offset) { return 0; }
     public void setTextSelectionListener(TextSelectionListener l) {}
 }

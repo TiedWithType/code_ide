@@ -59,7 +59,6 @@ public class DroidEditActivity extends android.app.Activity {
     protected boolean canEmmetExpand() { return true; }
     // M5q EditorChanges
     public boolean autoTextChange;
-    public int hlStart;
     protected synchronized void updateUndoRedoState() {}
     protected void updateLineCount(boolean b) {}
     // M5s EditorController
@@ -76,7 +75,9 @@ public class DroidEditActivity extends android.app.Activity {
     protected com.aor.droidedit.custom.ObservableScrollView scrollView;
     protected android.widget.LinearLayout keyboardLayout;
     // M5w EditorState
-    public void changeTheme(String id) {}
     protected Action mWaitingAction;
     public void updateReplaceState() {}
+    // M5z EditorHighlight (typy Theme/EditorHighlight nienazywalne w stubie)
+    public Object currentTheme;
+    public Runnable shTask;
 }

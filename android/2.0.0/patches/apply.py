@@ -1698,6 +1698,40 @@ def m5y_drawer(R):
     print(f'  M5y lewa szuflada i postęp → EditorDrawer/LeftDrawerManager, access$ {acc}')
 
 
+def m5z_highlight(R):
+    """M5z: odroczone kolorowanie składni → EditorHighlight (Kotlin); syntaxHighlight deleguje, SyntaxHighLight(+$1),
+    changeTheme, pola hlStart/hlEnd/hlChange/mHandler i stałe *DELAY usunięte; currentTheme jako Object, shTask jako Runnable."""
+    d = R/'smali/com/aor/droidedit'
+    f = d/'DroidEditActivity.smali'; t = rd(f)
+    EH = 'Lcom/aor/droidedit/EditorHighlight;'; SH = DA[:-1] + '$SyntaxHighLight;'
+    t = replace_method(t, 'syntaxHighlight(IIZ)V',
+                       f'    .locals 0\n\n    invoke-static {{p0, p1, p2, p3}}, {EH}->request({DA}IIZ)V\n\n    return-void\n')
+    a, b = smali_method(t, 'changeTheme(Ljava/lang/String;)V'); t = t[:a] + t[b:]
+    t = sub1(t, f',\n        {SH}', '', 'MemberClasses')
+    t, n = re.subn(r'    new-instance v0, Landroid/os/Handler;\n.*?->shTask:' + re.escape(SH) + r'\n', '', t, flags=re.S)
+    assert n == 1, f'konstruktor mHandler/shTask: {n}'
+    t, n = re.subn(r'\n    iput(?:-boolean)? v\d, p0, ' + re.escape(DA) + r'->hl(?:Start|End|Change):[IZ]\n', '\n', t)
+    assert n == 3, f'konstruktor hl*: {n}'
+    t, n = re.subn(r'\n    sput v\d, ' + re.escape(DA) + r'->[A-Z]+DELAY:I\n', '\n', t)
+    assert n == 4, f'clinit *DELAY: {n}'
+    wr(f, t)
+    for c in ('SyntaxHighLight', 'SyntaxHighLight$1'):
+        (d/f'DroidEditActivity${c}.smali').unlink()
+    acc = drop_unused_accessors(R, f)
+    t = rd(f)
+    for fld in ('static AUTODELAY:I', 'static LINECOUNTDELAY:I', 'static SCROLLDELAY:I', 'static TYPEDELAY:I',
+                'hlChange:Z', 'hlEnd:I', 'mHandler:Landroid/os/Handler;'):
+        t = sub1(t, f'.field private {fld}\n', '', fld)
+    t = sub1(t, '.field public hlStart:I\n', '', 'hlStart')
+    t = sub1(t, '.field private currentTheme:Lcom/aor/droidedit/theme/Theme;\n', '.field public currentTheme:Ljava/lang/Object;\n', 'currentTheme')
+    t = sub1(t, f'.field shTask:{SH}\n', '.field public shTask:Ljava/lang/Runnable;\n', 'shTask')
+    wr(f, t)
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    for s in ('SyntaxHighLight', '->hlStart', '->hlEnd', '->hlChange', '->mHandler', 'DELAY:I', '->changeTheme(', '->currentTheme', '->shTask'):
+        assert s not in code, s
+    print(f'  M5z harmonogram kolorowania → EditorHighlight, access$ {acc}')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1771,6 +1805,7 @@ def main(root, patch):
     m5w_state(R)
     m5x_look(R)
     m5y_drawer(R)
+    m5z_highlight(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())

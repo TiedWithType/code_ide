@@ -42,7 +42,7 @@ object EditorChanges {
             val d = a.compatDocument() as? Document ?: return
             val was = d.changed()
             if (!a.autoTextChange) d.textChanged(s, start, before, count)
-            a.syntaxHighlight(minOf(a.hlStart, start), start + maxOf(before, count), true)
+            a.syntaxHighlight(minOf(EditorHighlight.of(a).start, start), start + maxOf(before, count), true)
             a.updateUndoRedoState()
             a.updateLineCount(true)
             if (!was && d.changed()) {
