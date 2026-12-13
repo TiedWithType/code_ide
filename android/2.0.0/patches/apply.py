@@ -1528,6 +1528,28 @@ def m5q_undo_redo(R):
     print(f'  M5q cofnij/ponów + obserwator zmian → EditorChanges, access$ {acc}')
 
 
+def m5r_context_menu(R):
+    """M5r: menu kontekstowe edytora → EditorMenu.context/contextSelected (Kotlin, identyfikatory zamiast tytułów);
+    nieużywane enableAction usunięte."""
+    f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
+    CM = 'Landroid/view/ContextMenu;'
+    t = replace_method(t, f'onCreateContextMenu({CM}Landroid/view/View;Landroid/view/ContextMenu$ContextMenuInfo;)V',
+        f'    .locals 1\n\n    invoke-static {{p0, p1, p2}}, Lcom/aor/droidedit/EditorMenu;->context({DA}{CM}Landroid/view/View;)Z\n\n'
+        '    move-result v0\n\n    if-nez v0, :done\n\n'
+        f'    invoke-super {{p0, p1, p2, p3}}, Landroid/app/Activity;->onCreateContextMenu({CM}Landroid/view/View;Landroid/view/ContextMenu$ContextMenuInfo;)V\n\n'
+        '    :done\n    return-void\n')
+    t = replace_method(t, 'onContextItemSelected(Landroid/view/MenuItem;)Z',
+        f'    .locals 1\n\n    invoke-static {{p0, p1}}, Lcom/aor/droidedit/EditorMenu;->contextSelected({DA}Landroid/view/MenuItem;)Z\n\n'
+        '    move-result v0\n\n    if-nez v0, :done\n\n'
+        '    invoke-super {p0, p1}, Landroid/app/Activity;->onContextItemSelected(Landroid/view/MenuItem;)Z\n\n'
+        '    move-result v0\n\n    :done\n    return v0\n')
+    a, b = smali_method(t, 'enableAction(Landroid/view/Menu;IZ)V')
+    t = t[:a] + t[b:]
+    assert 'enableAction' not in t
+    wr(f, t)
+    print('  M5r menu kontekstowe edytora → EditorMenu.context')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1594,6 +1616,7 @@ def main(root, patch):
     m5o_editor_load(R)
     m5p_intents(R)
     m5q_undo_redo(R)
+    m5r_context_menu(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
