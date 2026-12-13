@@ -108,3 +108,4 @@
 2.0.0|x|f|Wybór motywu: bez tytułu, dynamiczna nazwa motywu nad kartami, okno na szerokość ekranu
 2.0.0|x|b|c8430b3f…aacf: CR14 + wybór motywu z nazwą; check_apk OK
 2.0.0|x|p|Review 2.0.0 (krok 4): wybrany motyw nie przeskakuje po dodaniu/usunięciu motywu własnego (CR16); testy hosta (419)
+2.0.0|x|i|Review 2.0.0 (krok 5): wszystkie zasoby wołane z Kotlina po nazwie (AppUi.id, str z wartością zapasową) istnieją w APK – bez napisów zapasowych EN w PL
