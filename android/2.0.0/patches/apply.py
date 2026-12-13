@@ -46,7 +46,7 @@ def help_version(R):
 
 
 def help_fonts(R):
-    """Pomoc: Google Sans z dostawcy Google Fonts (GmsFonts, jak res/font/google_sans.xml) zamiast pliku woff2 w APK."""
+    """Pomoc: Google Sans i Material Symbols Rounded z dostawcy Google Fonts (GmsFonts, jak res/font/google_sans.xml)."""
     f = R/'assets/help/style.css'; s = rd(f)
     face = re.search(r'@font-face\{font-family:"Google Sans Flex";[^}]*\}', s)
     assert face, 'style.css: brak @font-face Google Sans Flex'
@@ -54,9 +54,13 @@ def help_fonts(R):
                   f'src:url(/gms-fonts/google-sans-{w}) format("truetype")}}' for w in (400, 500, 700))
     s = s.replace(face.group(0), gms)
     s = sub1(s, 'font-family:"Google Sans Flex",system-ui', 'font-family:"Google Sans",system-ui', 'style.css body')
+    # ikony: Material Symbols Rounded też z Google Fonts; lokalny podzbiór (3 KB) tylko gdy dostawca niedostępny
+    s = sub1(s, 'src:url(fonts/material-symbols-rounded-subset.woff2) format("woff2")',
+             'src:url(/gms-fonts/material-symbols-rounded-400) format("truetype"),'
+             'url(fonts/material-symbols-rounded-subset.woff2) format("woff2")', 'style.css Material Symbols')
     assert 'Google Sans Flex' not in s and 'google-sans-flex' not in s
     wr(f, s); (R/'assets/help/fonts/google-sans-flex-latin.woff2').unlink()
-    print('  pomoc: Google Sans z Google Fonts (400/500/700), bez google-sans-flex-latin.woff2')
+    print('  pomoc: Google Sans (400/500/700) i Material Symbols Rounded z Google Fonts, bez google-sans-flex-latin.woff2')
 
 
 GITLING = ('<div class="callout"><strong>Git repositories.</strong> Code IDE has no Git of its own – pair it with a Git app such as '
