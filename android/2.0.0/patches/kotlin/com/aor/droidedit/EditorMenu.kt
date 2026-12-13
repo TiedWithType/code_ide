@@ -1,6 +1,9 @@
 package com.aor.droidedit
 
 import android.preference.PreferenceManager
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.view.Menu
 import android.view.MenuItem
 import com.aor.droidedit.document.Document
@@ -23,6 +26,11 @@ object EditorMenu {
         val it = item(menu, a, name) ?: return
         it.isEnabled = on
         it.icon?.alpha = if (on) 255 else 96
+        // napis wygaszony razem z ikoną (styl menu ma stały kolor tekstu bez stanu disabled)
+        val plain = it.title?.toString() ?: return
+        it.title = if (on) plain else SpannableString(plain).apply {
+            setSpan(ForegroundColorSpan(0x61FFFFFF), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
     }
 
     private fun check(menu: Menu?, a: DroidEditActivity, name: String, on: Boolean) {
