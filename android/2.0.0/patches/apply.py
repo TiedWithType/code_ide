@@ -821,6 +821,27 @@ def m5e_toolbar(R):
     print(f'  M5e nagłówek EditorToolbar (2 rzędy + karty), pasek systemowy ukryty, odświeżenia: {n}')
 
 
+SR = 'Lcom/aor/droidedit/SearchReplace;'
+M5F_FIELDS = ('findText', 'replaceText', 'replaceButton', 'toggleIgnoreCase', 'toggleRegularExpression', 'toggleWrap')
+
+
+def m5f_search(R):
+    """M5f: szukaj/zamień → SearchReplace.kt (find, findWrap, replace, replaceAll, updateReplaceState); pola panelu
+    publiczne; panel (openFindDialog) i słuchacze zostają w smali, wołają te same metody."""
+    f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
+    t = make_public(t, (), M5F_FIELDS)
+    for sig, call, ret in (('executeFindAction()Z', f'invoke-static {{p0}}, {SR}->find({DA})Z', 'Z'),
+                           ('executeFindWrapAction(ZZ)Z', f'invoke-static {{p0, p1, p2}}, {SR}->findWrap({DA}ZZ)Z', 'Z'),
+                           ('executeReplaceAction()V', f'invoke-static {{p0}}, {SR}->replace({DA})V', 'V'),
+                           ('executeReplaceAllAction()V', f'invoke-static {{p0}}, {SR}->replaceAll({DA})V', 'V'),
+                           ('updateReplaceState()V', f'invoke-static {{p0}}, {SR}->updateReplaceState({DA})V', 'V')):
+        body = (f'    .locals 1\n\n    {call}\n\n    move-result v0\n\n    return v0\n' if ret == 'Z'
+                else f'    .locals 0\n\n    {call}\n\n    return-void\n')
+        t = replace_method(t, sig, body)
+    wr(f, t)
+    print('  M5f szukaj/zamień → SearchReplace (zamień wszystko respektuje tryb bez regex)')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -858,6 +879,7 @@ def main(root, patch):
     m5c_menu(R)
     m5d_appearance(R)
     m5e_toolbar(R)
+    m5f_search(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     print('zastosowano')

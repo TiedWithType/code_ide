@@ -196,7 +196,7 @@ class EditorKeys(private val a: DroidEditActivity, private val prefs: SharedPref
             k("shortcut_undo", EDIT, "action_bar_undo", "1,0,0,54") { act("action_undo") },
             k("shortcut_redo", EDIT, "action_bar_redo", "1,0,0,53") { act("action_redo") },
             k("shortcut_find_again", MENUS, "action_bar_find_again", "1,0,0,46") {
-                DroidEditActivity.`access$50`(a, DroidEditActivity.`access$49`(a).isChecked, true)
+                SearchReplace.findAgain(a)
             },
             k("shortcut_exit", GENERAL, "action_bar_exit", "1,1,0,45") { act("action_exit") },
             k("shortcut_share_file", EXTERNAL, "external_send_file", "0,0,0,-1") {

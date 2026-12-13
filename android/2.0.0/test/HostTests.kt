@@ -664,9 +664,25 @@ fun editorKeys() {
     eq("Ustawienia: grupy z rejestru", com.aor.droidedit.preferences.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 31)
 }
 
+fun searchReplace() {
+    val SR = com.aor.droidedit.SearchReplace
+    eq("Szukaj: dosłownie (kropka nie jest regex)", SR.next("a.b axb", ".", 0, false, false)?.toList(), listOf(1, 2))
+    eq("Szukaj: regex", SR.next("a.b axb", "a.b", 1, false, true)?.toList(), listOf(4, 7))
+    eq("Szukaj: wielkość liter", SR.next("Foo foo", "foo", 0, true, false)?.toList(), listOf(0, 3))
+    eq("Szukaj: polskie litery bez wielkości", SR.next("ZAŻÓŁĆ", "żółć", 0, true, false)?.toList(), listOf(2, 6))
+    eq("Szukaj: od pozycji", SR.next("ab ab", "ab", 1, false, false)?.toList(), listOf(3, 5))
+    eq("Szukaj: puste trafienia pomijane", SR.next("xaa", "a*", 0, false, true)?.toList(), listOf(1, 3))
+    eq("Szukaj: błędny regex = brak", SR.next("abc", "(", 0, false, true), null)
+    eq("Szukaj: MULTILINE ^", SR.next("a\nb", "^b", 0, false, true)?.toList(), listOf(2, 3))
+    eq("Zamień wszystko: dosłownie", SR.replaceAll("1+1=2", "1+1", "\$2", false, false), "\$2=2")
+    eq("Zamień wszystko: regex z grupą", SR.replaceAll("a1 b2", "([a-z])(\\d)", "\$2\$1", false, true), "1a 2b")
+    eq("Zamień wszystko: pusty wzorzec", SR.replaceAll("abc", "", "x", false, false), null)
+    check("Zamień: zaznaczenie = trafienie", SR.matches("a.c", "a.c", false, false) && !SR.matches("abc", "a.c", false, false))
+}
+
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")

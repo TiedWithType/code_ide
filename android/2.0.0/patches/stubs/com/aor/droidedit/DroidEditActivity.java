@@ -29,8 +29,9 @@ public class DroidEditActivity extends android.app.Activity {
     public void removeDuplicateLines() {}
     public void compatSave(boolean saveAs) {}
     public void compatOpen() {}
-    static android.widget.ToggleButton access$49(DroidEditActivity a) { return null; }
-    static boolean access$50(DroidEditActivity a, boolean b, boolean c) { return false; }
+    public android.widget.EditText findText, replaceText;
+    public android.widget.ImageButton replaceButton;
+    public android.widget.ToggleButton toggleIgnoreCase, toggleRegularExpression, toggleWrap;
     // M5c: metody i pola publiczne łatką (dawniej prywatne, wołane przez access$NN)
     public int currentDocument;
     public boolean extraKeys;
