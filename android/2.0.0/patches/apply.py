@@ -1620,6 +1620,38 @@ def m5v_layout(R):
     print(f'  M5v układ edytora/szuflady → EditorLayout, access$ {acc}')
 
 
+def m5w_state(R):
+    """M5w: stan aktywności (wczytanie/zapis kart, wyjście, onResume/onPause/onDestroy, punkt odzyskiwania) → EditorState;
+    $46 i RecoverySaveTask usunięte."""
+    d = R/'smali/com/aor/droidedit'
+    f = d/'DroidEditActivity.smali'; t = rd(f)
+    ES = 'Lcom/aor/droidedit/EditorState;'
+    t = replace_method(t, 'onResume()V', '    .locals 0\n\n    invoke-super {p0}, Landroid/app/Activity;->onResume()V\n\n'
+                       f'    invoke-static {{p0}}, {ES}->resume({DA})V\n\n    return-void\n')
+    for m in ('onPause', 'onDestroy'):
+        t = replace_method(t, f'{m}()V', f'    .locals 0\n\n    invoke-static {{p0}}, {ES}->pause({DA})V\n\n'
+                           f'    invoke-super {{p0}}, Landroid/app/Activity;->{m}()V\n\n    return-void\n')
+    t = replace_method(t, 'onSaveInstanceState(Landroid/os/Bundle;)V',
+                       f'    .locals 0\n\n    invoke-static {{p0, p1}}, {ES}->saveInstance({DA}Landroid/os/Bundle;)V\n\n    return-void\n')
+    t = replace_method(t, 'onNewIntent(Landroid/content/Intent;)V',
+                       f'    .locals 0\n\n    invoke-static {{p0, p1}}, Lcom/aor/droidedit/IntentOpen;->open({DA}Landroid/content/Intent;)V\n\n    return-void\n')
+    for m in ('exit()V', 'loadCurrentState()V', 'removeTempFiles()V', 'compatCheckpoint()V', 'compatStartRecovery()V',
+              'openFromIntent(Landroid/content/Intent;)V', 'readObjectFromFile(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/Object;'):
+        a, b = smali_method(t, m); t = t[:a] + t[b:]
+    wr(f, t)
+    (d/'DroidEditActivity$46.smali').unlink()
+    (d/'RecoverySaveTask.smali').unlink()
+    acc = drop_unused_accessors(R, f)
+    t = rd(f)
+    a, b = smali_method(t, 'saveCurrentState()V'); t = t[:a] + t[b:]
+    wr(f, t)
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    for s in ('DroidEditActivity$46;', 'RecoverySaveTask', '->exit()V', 'saveCurrentState', '->loadCurrentState(', '->removeTempFiles(',
+              '->compatCheckpoint(', '->compatStartRecovery(', '->openFromIntent(', '->readObjectFromFile('):
+        assert s not in code, s
+    print(f'  M5w stan aktywności → EditorState, access$ {acc}')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1690,6 +1722,7 @@ def main(root, patch):
     m5s_controller(R)
     m5u_create(R)
     m5v_layout(R)
+    m5w_state(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())

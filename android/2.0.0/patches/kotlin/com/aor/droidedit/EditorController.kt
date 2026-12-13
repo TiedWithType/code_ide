@@ -63,7 +63,7 @@ object EditorController {
         if (state != null) {
             a.currentDocument = state.getInt("currentDocument")
             a.openDocuments = state.getSerializable("openDocuments") as java.util.ArrayList<Any?>?
-        } else a.loadCurrentState()
+        } else EditorState.load(a)
         a.textEditor.setTextSelectionListener { start, end ->
             if (a.documentListDrawer.isOpened && a.docFindAnim.displayedChild == 1) a.updateReplaceState()
             if (a.mTextInfo) (a.compatDocument() as? Document)?.let { a.textInfo.text = it.getNumberWords(start, end) }
@@ -79,7 +79,7 @@ object EditorController {
         ExtraKeys.show(a)
         StorageAccess.requestNotifications(a)
         a.editorOuterLayout.viewTreeObserver.addOnGlobalLayoutListener(ExtraKeys(a))
-        a.removeTempFiles()
+        EditorState.removeTempFiles(a)
         if (!p.getBoolean("navigation_tip_read", false))
             MessageBarController(v("undobar")) { p.edit().putBoolean("navigation_tip_read", true).apply() }
                 .showUndoBar(false, AppUi.text(a, "navigation_drawer_tip"))

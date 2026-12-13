@@ -31,7 +31,7 @@ object EditorActions {
         "action_create_shortcut" to { a -> EditCommands.createShortcut(a) },
         "action_settings" to { a -> EditCommands.openPreferences(a) },
         "action_syntax" to { a -> a.changeSyntax() },
-        "action_exit" to { a -> a.exit() },
+        "action_exit" to { a -> EditorState.exit(a) },
     )
 
     @JvmStatic

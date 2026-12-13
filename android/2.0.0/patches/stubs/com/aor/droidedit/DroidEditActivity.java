@@ -55,7 +55,6 @@ public class DroidEditActivity extends android.app.Activity {
     public java.util.ArrayList openDocuments;
     public void updateSpellCheckerState() {}
     public void changeSyntax() {}
-    public void exit() {}
     public void executeUndoAction() {}
     public void executeRedoAction() {}
     public void closeDocument(int i) {}
@@ -80,8 +79,8 @@ public class DroidEditActivity extends android.app.Activity {
     public android.content.Intent initialIntent;
     protected com.aor.droidedit.custom.ObservableScrollView scrollView;
     protected android.widget.LinearLayout keyboardLayout;
-    public void loadCurrentState() {}
-    public void removeTempFiles() {}
     public void initializeLeftDrawer() {}
+    // M5w EditorState
+    protected Action mWaitingAction;
     public void updateReplaceState() {}
 }
