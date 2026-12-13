@@ -1119,6 +1119,26 @@ def m6d_vectors(R):
     print(f'  M6d bitmapy → wektory: {len(rows)} (+ bar_divider zamiast systemowego 9-patch)')
 
 
+M6E_TEXT = ('AppTextAppearanceInverse AppTextAppearanceLargeInverse AppTextAppearanceMediumInverse AppTextAppearanceSmallInverse '
+            'AppTextAppearanceSearchTitle AppTextAppearanceSearchSubtitle AppTextAppearanceDropDownHint').split()
+
+
+def m6e_text_styles(R):
+    """M6e: style tekstu dla atrybutów motywu bez użytkownika w aplikacji (Inverse, wyniki SearchManager, podpowiedź
+    AutoCompleteTextView bez completionHint) – wpisy motywu i style usunięte; zostają te używane przez widżety."""
+    n = 0
+    for f in R.glob('res/values*/styles.xml'):
+        s = rd(f)
+        for st in M6E_TEXT:
+            s, k = re.subn(rf'\n\s*<item name="android:\w+">@style/{st}</item>', '', s); n += k
+        wr(f, s)
+    xml = ''.join(rd(f) for f in R.glob('res/**/*.xml'))
+    for st in M6E_TEXT:
+        assert not re.search(rf'@style/{st}\b|parent="(@style/)?{st}"', xml), st
+    k = drop_resources(R, [('style', s) for s in M6E_TEXT])
+    print(f'  M6e style tekstu bez użytkownika: {k} (wpisy motywu: {n})')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1167,6 +1187,7 @@ def main(root, patch):
     m6b_ids_styles(R)
     m6c_strings(R)
     m6d_vectors(R)
+    m6e_text_styles(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
