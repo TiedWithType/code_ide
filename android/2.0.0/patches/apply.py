@@ -842,6 +842,18 @@ def m5f_search(R):
     print('  M5f szukaj/zamień → SearchReplace (zamień wszystko respektuje tryb bez regex)')
 
 
+def cr1_droidgrep(R):
+    """CR1: martwe „szukaj w plikach” (searchFiles bez wywołań, otwierało zewnętrzną aplikację DroidGrep)."""
+    f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
+    a, b = smali_method(t, 'searchFiles()V'); t = t[:a] + t[b:]
+    wr(f, t)
+    (R/'smali/com/aor/droidedit/DroidEditActivity$45.smali').unlink()
+    n = drop_resources(R, [('string', 'install_droidgrep_title'), ('string', 'install_droidgrep_message')])
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    assert 'searchFiles' not in code and 'DroidEditActivity$45' not in code and 'droidgrep' not in code
+    print(f'  CR1 bez DroidGrep (searchFiles, $45, napisy {n})')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -880,6 +892,7 @@ def main(root, patch):
     m5d_appearance(R)
     m5e_toolbar(R)
     m5f_search(R)
+    cr1_droidgrep(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     print('zastosowano')

@@ -72,7 +72,7 @@ object EditorMenu {
 
     private fun toggle(a: DroidEditActivity, item: MenuItem, key: String): Boolean {
         item.isChecked = !item.isChecked
-        prefs(a).edit().putBoolean(key, item.isChecked).commit()
+        prefs(a).edit().putBoolean(key, item.isChecked).apply()
         return item.isChecked
     }
 }

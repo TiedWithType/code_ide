@@ -59,3 +59,5 @@
 2.0.0|x|b|e2c6c420…2a05: M5e karty; check_apk OK; punkty 36–39 niesprawdzone
 2.0.0|x|f|M5f: szukaj/zamień → SearchReplace.kt (find/findWrap/replace/replaceAll/updateReplaceState, 5 metod smali); poprawka: zamień wszystko i stan Zamień respektują tryb bez regex, zamiennik dosłowny; puste trafienia regex pomijane; testy hosta +12
 2.0.0|x|b|09b34464…dd9f: M5f; check_apk OK; punkty 36–40 niesprawdzone
+2.0.0|x|i|code review od 1.0.0: 12 znalezisk → BACKLOG CR1–CR12; CR1 zrobione (martwy DroidGrep: searchFiles, $45, 2 napisy), przełączniki menu zapisują apply()
+2.0.0|x|b|2be6ad63…f75e: CR1; check_apk OK; punkty 36–40 niesprawdzone
