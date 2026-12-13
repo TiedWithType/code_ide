@@ -111,3 +111,4 @@
 2.0.0|x|i|Review 2.0.0 (krok 5): wszystkie zasoby wołane z Kotlina po nazwie (AppUi.id, str z wartością zapasową) istnieją w APK – bez napisów zapasowych EN w PL
 2.0.0|x|p|Karta motywu: kod w czcionce edytora (AppUi.applyFont pomija KEEP_FONT); okno wyboru: bez ✓, wyższe karty, „Aktualny” po lewej, Anuluj/Wybierz
 2.0.0|x|b|cd42454e…d0cd: czcionka edytora w podglądzie, okno wyboru motywu, CR15/CR16; check_apk OK
+2.0.0|x|i|Testy telefonu: DEVICE_TESTS.psv uporządkowane (36–59 do sprawdzenia, 42 b do potwierdzenia poprawki); scratchpad: usunięte drzewo robocze m6d
