@@ -937,6 +937,62 @@ def m5g_file_actions(R):
     print(f'  M5 FileActions: {len(M5G_DELEGATES)} metod → Kotlin, bez $58 i SaveCloseClick')
 
 
+def drop_unused_accessors(R, f):
+    """Usuwa z [f] syntetyczne access$N bez wywołań w smali (po usunięciu klas wewnętrznych)."""
+    t = rd(f); cls = 'L' + str(f.relative_to(R)).split('/', 1)[1][:-6] + ';'
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    n = 0
+    for m in re.finditer(r'^\.method static synthetic (access\$\d+)\(([^)]*)\)(\S+)$', t, re.M):
+        if f'{cls}->{m.group(1)}(' not in code:
+            a, b = smali_method(t, f'{m.group(1)}({m.group(2)}){m.group(3)}'); t = t[:a] + t[b:]; n += 1
+    wr(f, t)
+    return n
+
+
+def m5h_open_save(R):
+    """M5: otwieranie/zapis/zmiany na dysku → FileActions.Open/Save/verifyChanges; bez GenericOpenAction,
+    GenericSaveAction, GenericVerifyChanges (15 klas). Poprawka: EditorToolbar.update po otwarciu i zmianie karty
+    (warunek „pasek systemowy widoczny” był zawsze fałszywy od M5e)."""
+    FA = 'Lcom/aor/droidedit/FileActions;'; FS = 'Lcom/aor/droidedit/fs/implementation/FSFile;'
+    GOA = DA[:-1] + '$GenericOpenAction;'
+    f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
+    t = replace_method(t, 'compatSave(Z)V', f'    .locals 0\n\n    invoke-static {{p0, p1}}, {FA}->save({DA}Z)V\n\n    return-void\n')
+    t = replace_method(t, 'compatSaveAndClose(I)V', f'    .locals 0\n\n    invoke-static {{p0, p1}}, {FA}->saveAndClose({DA}I)V\n\n    return-void\n')
+    t = replace_method(t, 'compatOpen()V', f'    .locals 0\n\n    invoke-static {{p0}}, {FA}->open({DA})V\n\n    return-void\n')
+    t, k = re.subn(r'new-instance (v\d+), Lcom/aor/droidedit/DroidEditActivity\$GenericVerifyChanges;\n(.*?)'
+                   r'invoke-virtual \{\1\}, Lcom/aor/droidedit/DroidEditActivity\$GenericVerifyChanges;->execute\(\)V\n',
+                   f'invoke-static {{p0}}, {FA}->verifyChanges({DA})V\n', t, flags=re.S)
+    assert k == 1, k
+    t, k = re.subn(r'sget (v\d+), Landroid/os/Build\$VERSION;->SDK_INT:I\n\n?(?:    \.line \d+\n)?    const/16 v\d+, 0xb\n\n?'
+                   r'    if-lt \1, v\d+, :(cond_\d+)\n(?:(?!\n    :).)*?->isShowing\(\)Z\n(?:(?!\n    :).)*?if-eqz v\d+, :\2\n\n?'
+                   r'(?:    \.line \d+\n)?    (invoke-static \{p0\}, Lcom/aor/droidedit/EditorToolbar;->update)', r'\3', t, flags=re.S)
+    assert k == 1, f'changeDocument isShowing: {k}'
+    t = make_public(t, ['updateProgress'])
+    wr(f, t)
+    n = 0
+    for q in [f, R/'smali/com/aor/droidedit/DroidEditActivity$33.smali']:
+        x = rd(q)
+        x, k = re.subn(r'new-instance (v\d+), ' + re.escape(GOA) + r'\n(.*?)invoke-direct \{\1, (\w+), (\w+), \w+\}, ' + re.escape(GOA)
+                       + r'-><init>\(' + re.escape(DA + FS) + r'Lcom/aor/droidedit/document/Encoding;\)V\n\n?(?:    \.line \d+\n)?'
+                       r'    invoke-virtual \{\1\}, ' + re.escape(GOA) + r'->execute\(\)V\n',
+                       lambda m: m.group(2) + f'invoke-static {{{m.group(3)}, {m.group(4)}}}, {FA}->open({DA}{FS})V\n', x, flags=re.S)
+        n += k; wr(q, x)
+    assert n == 4, n
+    gone = [q for q in R.glob('smali/com/aor/droidedit/DroidEditActivity$Generic*.smali')
+            if re.search(r'\$Generic(Open|Save)Action|\$GenericVerifyChanges', q.name)]
+    for q in gone: q.unlink()
+    t = rd(f)
+    a, b = smali_method(t, f'genericAlreadyOpen({FS})I'); t = t[:a] + t[b:]
+    t, k = re.subn(r'\n        Lcom/aor/droidedit/DroidEditActivity\$Generic(?:OpenAction|SaveAction|VerifyChanges);,', '', t)
+    assert k == 3, k
+    wr(f, t)
+    acc = drop_unused_accessors(R, f)
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    for w in ('$GenericOpenAction', '$GenericSaveAction', '$GenericVerifyChanges', 'genericAlreadyOpen'):
+        assert w not in code, w
+    print(f'  M5 otwieranie/zapis → FileActions: {len(gone)} klas usuniętych, {n} wywołań open, access$ {acc}')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -979,6 +1035,7 @@ def main(root, patch):
     cr3_document_list(R)
     cr8_display(R)
     m5g_file_actions(R)
+    m5h_open_save(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     print('zastosowano')

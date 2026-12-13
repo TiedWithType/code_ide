@@ -33,6 +33,11 @@ public class DroidEditActivity extends android.app.Activity {
     public void compatSaveAndClose(int id) {}
     public void notifyDocumentListChanged() {}
     public static void writeObjectToFile(android.content.Context c, Object o, String name) {}
+    public void updateProgress(boolean show, int done, int total) {}
+    protected synchronized void updateSaveState() {}
+    protected void updateFooter() {}
+    protected void syntaxHighlight(int start, int end, boolean all) {}
+    protected void updateEditor(boolean keep) {}
     public android.widget.EditText findText, replaceText;
     public android.widget.ImageButton replaceButton;
     public android.widget.ToggleButton toggleIgnoreCase, toggleRegularExpression, toggleWrap;

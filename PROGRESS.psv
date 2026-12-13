@@ -65,3 +65,5 @@
 2.0.0|x|b|b8170874…eda8: CR2–CR12; check_apk OK; punkty 36–41 niesprawdzone
 2.0.0|x|f|M5 FileActions: nowy/zamknij/zamknij po zapisie/stan kart/usuwanie kopii tej samej ścieżki → FileActions.kt (7 metod smali jako delegaty), bez $58 i SaveCloseClick; zapis i otwieranie (GenericSave/OpenAction) nadal w smali
 2.0.0|x|b|b7bd3827…47af: M5 FileActions; check_apk OK; punkty 36–42 niesprawdzone
+2.0.0|x|f|M5 otwieranie/zapis: GenericOpenAction, GenericSaveAction, GenericVerifyChanges (19 klas smali, 24 access$) → FileActions.Open/Save/verifyChanges; compatOpen/compatSave/compatSaveAndClose i 4 miejsca otwierania pliku = delegaty; poprawka: stan przycisków nagłówka po otwarciu i zmianie karty (warunek widocznego paska systemowego zawsze fałszywy od M5e)
+2.0.0|x|b|fe63d08b…1b5b: M5 otwieranie/zapis; check_apk OK; punkty 36–43 niesprawdzone
