@@ -1,5 +1,6 @@
 #!/bin/sh
-# Emulator Androida do testów UI w kontenerze (bez KVM: emulacja programowa, wolno – start ok. 7 min, ekran 720×1600).
+# Emulator Androida w kontenerze – tylko do pojedynczych zrzutów ekranu. Bez KVM emulacja programowa na 1 rdzeniu:
+# start ok. 7 min, uruchomienie aplikacji kilka minut, system często zgłasza ANR. Nie zastępuje telefonu (RULES 5).
 # Katalog roboczy EMU_HOME (scratchpad, nie repo). Użycie:
 #   sh tools/emu.sh setup                 # raz: emulator, platform-tools, obraz Android 14 x86_64 (~1,4 GB), AVD
 #   sh tools/emu.sh start                 # start bez okna, czeka na pełny rozruch
@@ -10,7 +11,6 @@
 #   sh tools/emu.sh tap X Y | tap-text NAPIS   # dotknięcie punktu albo elementu po tekście/opisie (pierwszy pasujący)
 #   sh tools/emu.sh swipe X1 Y1 X2 Y2 [MS] | type TEKST | key KOD|NAZWA | back
 #   sh tools/emu.sh push PLIK /sdcard/... | logcat [N] | sh 'polecenie adb shell' | stop
-#   sh tools/emu.sh flow PLIK.yaml|KATALOG [OUT]   # testy Maestro (YAML); zrzuty takeScreenshot i raport w OUT
 set -eu
 : "${EMU_HOME:?ustaw EMU_HOME (np. \$SCRATCH/emu)}"
 SDK="$EMU_HOME/sdk"
@@ -19,8 +19,6 @@ PATH="$SDK/platform-tools:$SDK/emulator:$PATH"
 PKG=com.code.ide
 AVD=codeide
 REPO=https://dl.google.com/android/repository
-MAESTRO_VER=2.13.0
-MAESTRO="$EMU_HOME/maestro/bin/maestro"
 
 get() { [ -s "$EMU_HOME/dl/$2" ] || curl -fsS -m 1800 -o "$EMU_HOME/dl/$2" "$1"; }
 center() {  # bounds "[x1,y1][x2,y2]" → "x y"
@@ -41,8 +39,6 @@ setup)
   get "$REPO/emulator-linux_x64-17110731.zip" emulator.zip
   get "$REPO/platform-tools_r37.0.4-linux.zip" platform-tools.zip
   get "$REPO/sys-img/android/x86_64-34_r04.zip" sys34.zip
-  get "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VER/maestro.zip" maestro.zip
-  [ -x "$MAESTRO" ] || unzip -q -o "$EMU_HOME/dl/maestro.zip" -d "$EMU_HOME"
   [ -x "$SDK/emulator/emulator" ] || unzip -q -o "$EMU_HOME/dl/emulator.zip" -d "$SDK"
   [ -x "$SDK/platform-tools/adb" ] || unzip -q -o "$EMU_HOME/dl/platform-tools.zip" -d "$SDK"
   [ -d "$SDK/system-images/android-34/default/x86_64" ] || unzip -q -o "$EMU_HOME/dl/sys34.zip" -d "$SDK/system-images/android-34/default"
@@ -79,12 +75,14 @@ start)
   adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0
   adb shell settings put global animator_duration_scale 0; adb shell wm dismiss-keyguard 2>/dev/null || true
   # bez KVM wszystko trwa: zbędne usługi wyłączone, żeby mniej było ANR (obsługa ANR potrafi wywrócić system_server)
+  adb shell settings put global hide_error_dialogs 1; adb shell settings put global anr_show_background 0
   adb shell cmd bluetooth_manager disable >/dev/null 2>&1 || true; adb shell svc wifi disable >/dev/null 2>&1 || true
   for p in com.android.bluetooth com.android.printspooler com.android.camera2 com.android.dreams.basic; do
     adb shell pm disable-user --user 0 $p >/dev/null 2>&1 || true; done
   echo "emulator gotowy po ~${i} s" ;;
-install) adb install -r "$2" ;;
-launch) adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null ;;
+install) adb install -r "$2"; adb shell appops set $PKG MANAGE_EXTERNAL_STORAGE allow   # bez ekranów zgody
+  adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null || true ;;
+launch) adb shell am start -n $PKG/com.aor.droidedit.DroidEditProActivity >/dev/null ;;
 shot) adb exec-out screencap -p > "$2"; echo "$2" ;;
 ui) dump ;;
 tap) adb shell input tap "$2" "$3" ;;
@@ -99,10 +97,6 @@ back) adb shell input keyevent KEYCODE_BACK ;;
 push) adb push "$2" "$3" ;;
 logcat) adb logcat -d -t "${2:-200}" ;;
 sh) shift; adb shell "$@" ;;
-flow)
-  out="${3:-$EMU_HOME/flow-out}"; mkdir -p "$out"
-  MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DISABLE_UPDATE_CHECK=true "$MAESTRO" test --no-ansi --format junit \
-    --output "$out/report.xml" --test-output-dir "$out" "$2" ;;
 stop) adb emu kill 2>/dev/null || true ;;
-*) sed -n '2,14p' "$0"; exit 2 ;;
+*) sed -n '2,13p' "$0"; exit 2 ;;
 esac
