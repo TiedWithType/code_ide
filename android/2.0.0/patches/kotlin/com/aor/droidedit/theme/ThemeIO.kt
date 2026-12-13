@@ -27,13 +27,32 @@ object ThemeIO {
 
     private fun file(context: Context, id: String) = File(Theme.customDir(context).apply { mkdirs() }, "$id.json")
 
-    private fun store(context: Context, id: String, d: ThemeJson.Data): Boolean = try {
-        Theme.write(file(context, id), d); true
-    } catch (e: IOException) {
-        Log.e("ThemeIO", "zapis motywu $id", e); false
-    } finally {
-        Theme.reloadCustomThemes()
+    private fun store(context: Context, id: String, d: ThemeJson.Data): Boolean = keepSelection(context) {
+        try {
+            Theme.write(file(context, id), d); true
+        } catch (e: IOException) {
+            Log.e("ThemeIO", "zapis motywu $id", e); false
+        } finally {
+            Theme.reloadCustomThemes()
+        }
     }
+
+    /**
+     * Wybrany motyw edytora jest zapisany jako indeks (themePrefId, jak w 1.x). Dodanie/usunięcie motywu własnego
+     * przesuwa kolejność – po zmianie indeks wskazuje ten sam motyw (usunięty → pierwszy wbudowany).
+     */
+    private fun <T> keepSelection(context: Context, change: () -> T): T {
+        val prefs = android.preference.PreferenceManager.getDefaultSharedPreferences(context)
+        val index = prefs.getString(THEME_PREF, "0")?.toIntOrNull() ?: 0
+        val builtin = Theme.builtinNames(context).size
+        val before = Theme.customIds(context)
+        val result = change()
+        val now = ThemeJson.remap(index, builtin, before, Theme.customIds(context))
+        if (now != index) prefs.edit().putString(THEME_PREF, now.toString()).apply()
+        return result
+    }
+
+    private const val THEME_PREF = "themePrefId"
 
     private fun newId(context: Context): String = ThemeJson.nextId(
         Theme.customIds(context) + (Theme.customDir(context).list()?.map { it.substringBefore('.') } ?: emptyList()))
@@ -50,7 +69,7 @@ object ThemeIO {
         return store(context, id, theme.data(old?.name, old?.base ?: -1))
     }
 
-    fun remove(context: Context, id: String) {
+    fun remove(context: Context, id: String) = keepSelection(context) {
         file(context, id).delete()
         Theme.reloadCustomThemes()
     }

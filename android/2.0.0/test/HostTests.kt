@@ -738,6 +738,12 @@ fun fontSize() {
 
 fun themeJson() {
     val J = com.aor.droidedit.theme.ThemeJson
+    // wybrany motyw po zmianie listy własnych (18 wbudowanych; kolejność własnych: id jako tekst)
+    eq("wybór: wbudowany bez zmian", J.remap(5, 18, listOf("0", "1"), listOf("1")), 5)
+    eq("wybór: własny po usunięciu wcześniejszego", J.remap(19, 18, listOf("0", "1"), listOf("1")), 18)
+    eq("wybór: usunięty wybrany → pierwszy wbudowany", J.remap(18, 18, listOf("0", "1"), listOf("1")), 0)
+    eq("wybór: nowy własny przed wybranym („10” < „2”)", J.remap(18, 18, listOf("2"), listOf("10", "2")), 19)
+    eq("wybór: indeks poza listą → 0", J.remap(30, 18, listOf("0"), listOf("0")), 0)
     val colors = IntArray(J.SLOTS) { (0xFF000000.toInt()) or (it * 0x0A0B0C) }
     val d = com.aor.droidedit.theme.ThemeJson.Data("Mój motyw", 3, 0xFF101112.toInt(), colors)
     val back = J.parse(J.toJson(d))

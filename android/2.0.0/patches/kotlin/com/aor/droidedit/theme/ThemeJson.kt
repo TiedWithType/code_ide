@@ -98,6 +98,17 @@ object ThemeJson {
     /** Kolejność motywów własnych: jak w poprzednich wersjach (id jako tekst), żeby zapisany indeks motywu nie przeskoczył. */
     fun order(ids: Collection<String>): List<String> = ids.sorted()
 
+    /**
+     * Wybrany motyw (indeks: wbudowane, potem własne w kolejności [order]) po zmianie listy motywów własnych:
+     * ten sam motyw własny pod nowym indeksem; usunięty → 0 (pierwszy wbudowany); wbudowany bez zmian.
+     */
+    fun remap(index: Int, builtinCount: Int, before: List<String>, after: List<String>): Int {
+        if (index < builtinCount) return index
+        val id = before.getOrNull(index - builtinCount) ?: return 0
+        val pos = after.indexOf(id)
+        return if (pos >= 0) builtinCount + pos else 0
+    }
+
     /** Najmniejsze wolne id liczbowe. */
     fun nextId(ids: Collection<String>): String {
         val used = ids.mapNotNull { it.toIntOrNull() }.toHashSet()
