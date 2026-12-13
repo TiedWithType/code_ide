@@ -38,6 +38,13 @@ public class DroidEditActivity extends android.app.Activity {
     protected void updateEditor(boolean keep) {}
     public android.widget.EditText findText, replaceText;
     public android.widget.ImageButton replaceButton;
+    // M5k FindPanel
+    public android.widget.ImageButton findButton, replaceAllButton;
+    public android.widget.SlidingDrawer documentListDrawer;
+    public android.widget.ViewAnimator docFindAnim;
+    public boolean wasOpenedDrawer;
+    public void adjustOpenedDrawer() {}
+    public void adjustClosedDrawer() {}
     public android.widget.ToggleButton toggleIgnoreCase, toggleRegularExpression, toggleWrap;
     // M5c: metody i pola publiczne łatką (dawniej prywatne, wołane przez access$NN)
     public int currentDocument;
@@ -48,7 +55,6 @@ public class DroidEditActivity extends android.app.Activity {
     public java.util.ArrayList openDocuments;
     public void updateSpellCheckerState() {}
     public void changeSyntax() {}
-    public void openFindDialog() {}
     public void exit() {}
     public void executeUndoAction() {}
     public void executeRedoAction() {}

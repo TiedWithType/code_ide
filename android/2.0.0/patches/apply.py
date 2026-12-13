@@ -1337,6 +1337,37 @@ def m5j_edit_commands(R):
     print(f'  M5 ExtraKeys/EditCommands: {len(M5J_REMOVED)} metod i {len(M5J_CLASSES)} klas smali → Kotlin, {acc} access$')
 
 
+M5K_CLASSES = ['DroidEditActivity$3', 'DroidEditActivity$4', 'DroidEditActivity$22', 'DroidEditActivity$23', 'DroidEditActivity$24',
+               'DroidEditActivity$25', 'DroidEditActivity$26', 'DroidEditActivity$27', 'DroidEditActivity$57']
+
+
+def m5k_find_panel(R):
+    """M5: panel szukania (openFindDialog, słuchacze szuflady i pól/przycisków) → FindPanel.kt; wstecz przez BackHook."""
+    f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
+    FP = 'Lcom/aor/droidedit/FindPanel;'
+    t = make_public(t, ('adjustOpenedDrawer', 'adjustClosedDrawer'),
+                    ('findButton', 'replaceAllButton', 'documentListDrawer', 'docFindAnim', 'wasOpenedDrawer'))
+    def block(c, call, typ):   # iget-object vX, p0, pole / new-instance $c / invoke-direct / invoke-virtual setOn…
+        return (rf'\n    iget-object (v\d+), p0, {re.escape(DA)}->\w+:L[\w/]+;\n(?:\n|    \.line \d+\n)*'
+                rf'    new-instance (v\d+), {re.escape(DA[:-1])}\${c};\n(?:\n|    \.line \d+\n)*'
+                rf'    invoke-direct \{{\2, p0\}}, {re.escape(DA[:-1])}\${c};-><init>\({re.escape(DA)}\)V\n(?:\n|    \.line \d+\n)*'
+                rf'    invoke-virtual \{{\1, \2\}}, L[\w/]+;->{call}\(L[\w/$]+;\)V\n')
+    for i, c in enumerate(('3', '4', '22', '23', '24', '25', '26', '27')):
+        call = {'3': 'setOnDrawerOpenListener', '4': 'setOnDrawerCloseListener', '22': 'setOnCheckedChangeListener',
+                '24': 'setOnKeyListener', '25': 'setOnKeyListener'}.get(c, 'setOnClickListener')
+        rep = f'\n    invoke-static {{p0}}, {FP}->attach({DA})V\n' if c == '22' else '\n'
+        t, n = re.subn(block(c, call, None), rep, t)
+        assert n == 1, c
+    a, b = smali_method(t, 'openFindDialog()V'); t = t[:a] + t[b:]
+    wr(f, t)
+    for c in M5K_CLASSES: (R/f'smali/com/aor/droidedit/{c}.smali').unlink()
+    acc = drop_unused_accessors(R, f)
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    for c in M5K_CLASSES: assert f'Lcom/aor/droidedit/{c};' not in code, c
+    assert '->openFindDialog(' not in code
+    print(f'  M5 FindPanel: panel szukania → Kotlin, {len(M5K_CLASSES)} klas, {acc} access$')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1396,6 +1427,7 @@ def main(root, patch):
     cr14_font_size(R)
     m7_back(R)
     m5j_edit_commands(R)
+    m5k_find_panel(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())

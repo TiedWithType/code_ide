@@ -30,7 +30,7 @@ object EditorActions {
         "action_change_case" to { a -> a.changeCase() },
         "action_sort_lines" to { a -> a.sortLines() },
         "action_remove_duplicates" to { a -> a.removeDuplicateLines() },
-        "action_find" to { a -> a.openFindDialog() },
+        "action_find" to { a -> FindPanel.toggle(a) },
         "action_goto" to { a -> EditCommands.gotoLineDialog(a) },
         "action_share" to { a -> send(a, a.compatDocument() as Document?) },
         "action_preview" to { a -> EditCommands.openInBrowser(a) },

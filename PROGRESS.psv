@@ -119,3 +119,5 @@
 2.0.0|x|b|aaf62bba…3f25: M7 bez własnych animacji; check_apk OK
 2.0.0|x|f|M5j: ExtraKeys + EditCommands w Kotlinie (wiersz klawiszy, wcięcia, Enter, schowek, przejdź do linii, kolor, przeglądarka, ustawienia); −20 metod, −8 klas smali; testy hosta 432
 2.0.0|x|p|skrót do pliku przez ShortcutManager (INSTALL_SHORTCUT nie działał od Androida 8); wklejanie przez ClipData
+2.0.0|x|f|M5k: panel szukania w Kotlinie (FindPanel; −9 klas smali)
+2.0.0|x|p|wstecz przy otwartym panelu szukania zamyka panel (od M7 klawisz Wstecz nie docierał do pola szukania, Android 13+)
