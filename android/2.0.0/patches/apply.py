@@ -1550,6 +1550,47 @@ def m5r_context_menu(R):
     print('  M5r menu kontekstowe edytora → EditorMenu.context')
 
 
+M5S_STRINGS = {'values': {'restarting': 'Restarting…'}, 'values-pl': {'restarting': 'Ponowne uruchamianie…'}}
+
+
+def m5s_controller(R):
+    """M5s: onStart (ustawienia) i updateEditor → EditorController (Kotlin); martwe: DocumentAdapter (lista nawigacji
+    paska akcji nigdy nie podłączona), $63, changeFont/changeLineNumbers/changeSyntaxHighlighting/updateTabs, previousMaxDigits."""
+    d = R/'smali/com/aor/droidedit'
+    f = d/'DroidEditActivity.smali'; t = rd(f)
+    t = make_public(t, ('changeTheme', 'adjustWrappedTextEditor'),
+                    ('highlightSize', 'textInfo', 'mTextInfo', 'previousLineCount', 'lineNumbers', 'textWrap', 'syntaxHighlighting'))
+    t = replace_method(t, 'onStart()V', '    .locals 0\n\n    invoke-super {p0}, Landroid/app/Activity;->onStart()V\n\n'
+                       f'    invoke-static {{p0}}, Lcom/aor/droidedit/EditorController;->start({DA})V\n\n    return-void\n')
+    t = replace_method(t, 'updateEditor(Z)V',
+                       f'    .locals 0\n\n    invoke-static {{p0, p1}}, Lcom/aor/droidedit/EditorController;->update({DA}Z)V\n\n    return-void\n')
+    tabs = f'    .locals 0\n\n    invoke-static {{p0}}, Lcom/aor/droidedit/EditorToolbar;->tabs({DA})V\n\n    return-void\n'
+    t = replace_method(t, 'notifyDocumentListChanged()V', tabs)
+    t = replace_method(t, 'updateFooter()V', tabs)
+    for m in ('updateTabs()V', 'changeFont(Ljava/lang/String;)V', 'changeLineNumbers(ZI)V', 'changeSyntaxHighlighting(Z)V'):
+        a, b = smali_method(t, m); t = t[:a] + t[b:]
+        assert m.split('(')[0] + '(' not in t, m
+    t = sub1(t, '.field private navigationBarAdapter:Lcom/aor/droidedit/custom/DocumentAdapter;\n', '', 'navigationBarAdapter')
+    t = sub1(t, '.field private previousMaxDigits:I\n', '', 'previousMaxDigits')
+    t, n = re.subn(r'\n(?:    \.line \d+\n)?    iput v\d+, p0, ' + re.escape(DA) + r'->previousMaxDigits:I\n', '\n', t); assert n == 1, n
+    wr(f, t)
+    (d/'DroidEditActivity$63.smali').unlink()
+    (d/'custom/DocumentAdapter.smali').unlink()
+    acc = drop_unused_accessors(R, f)
+    nres = drop_resources(R, [('layout', 'navigation_list'), ('id', 'navigation_list'), ('id', 'nl_title'), ('id', 'nl_subtitle')],
+                       ['layout/navigation_list.xml'])
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    for s in ('DroidEditActivity$63;', 'DocumentAdapter;', 'navigationBarAdapter', 'previousMaxDigits', '->updateTabs('):
+        assert s not in code, s
+    for dd, items in M5S_STRINGS.items():
+        q = R/'res'/dd/'strings.xml'; x = rd(q)
+        for k, v in items.items():
+            assert f'name="{k}"' not in x, k
+            x = x.replace('</resources>', f'    <string name="{k}">{v}</string>\n</resources>')
+        wr(q, x)
+    print(f'  M5s onStart/updateEditor → EditorController, bez DocumentAdapter, access$ {acc}, zasoby {nres}')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1617,6 +1658,7 @@ def main(root, patch):
     m5p_intents(R)
     m5q_undo_redo(R)
     m5r_context_menu(R)
+    m5s_controller(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())

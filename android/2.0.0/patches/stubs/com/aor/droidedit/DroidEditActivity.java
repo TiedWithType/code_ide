@@ -68,4 +68,11 @@ public class DroidEditActivity extends android.app.Activity {
     public int hlStart;
     protected synchronized void updateUndoRedoState() {}
     protected void updateLineCount(boolean b) {}
+    // M5s EditorController
+    public int highlightSize, previousLineCount;
+    public android.widget.TextView textInfo, lineNumbers;
+    public boolean mTextInfo, textWrap, syntaxHighlighting;
+    public void changeTheme(String id) {}
+    public void adjustWrappedTextEditor(boolean opened) {}
+    protected void adjustMenus() {}
 }
