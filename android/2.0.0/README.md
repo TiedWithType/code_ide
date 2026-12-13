@@ -98,6 +98,7 @@ sh tools/size_report.sh OUT.apk BAZA_1.0.0.apk
 - Rozmiar czcionki dziesiętnie (CR14), wybór motywu z nazwą: `c8430b3f0daf8c98cf8127b7327bbc62f94ff89f0cce0128809e97d819adaacf` – check_apk OK.
 - Podgląd motywu w czcionce edytora, okno wyboru z Aktualny/Anuluj/Wybierz, CR15/CR16: `cd42454e9dc0ae0369c33d23f6154e8ebd22776872625001d7689e71fc0ed0cd` – check_apk OK.
 - M7 (przejścia ekranów/okien, gest wstecz, tło okna): `89d9e7c9e158c1e9e31754cdeef22279156feec3168a883e4b9590d4cd98a8a1` – check_apk OK.
+- M7 bez własnych animacji (systemowe przejścia), gest wstecz, tło okna: `aaf62bba1d641f02bbcbe3a1154c0f4e77bca3c6f12c467e174a7e399c213f25` – check_apk OK.
 - M4d: `f9234bb7d09191eaf81823f5fb0aef2ad0fa876d13d625012b8c0d81e7a99e74` – check_apk OK (verify_links 520/0), APK 1156 KB; punkty 30–31 potwierdzone.
 - Punkty 14–18 potwierdzone (build `ec7aa2ef…29e3`); 19–22 (M2a) potwierdzone (build `46c07109…a20f`);
   23–26 (M2b, M3) potwierdzone (build `cbc1d713…fcc6`); 27–28 (M4a, M4b, Wyślij plik) potwierdzone (build `9be20b2a…a5b1`); 29–31 (M4c, M4d) potwierdzone (build `f9234bb7…9e74`).

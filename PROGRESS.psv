@@ -115,3 +115,5 @@
 2.0.0|x|f|M7 krok 1: wspólne przejścia ekranów i okien (250 ms, fast_out_slow_in), menu i szuflada na tej samej krzywej
 2.0.0|x|f|M7 zamknięte: przewidywany gest wstecz (BackHook, enableOnBackInvokedCallback), tło okna edytora w kolorze motywu
 2.0.0|x|b|89d9e7c9…a8a1: M7; check_apk OK
+2.0.0|x|p|M7: wycofane własne animacje ekranów/okien (systemowe były prawidłowe); menu i szuflada w dawnym tempie; zostaje gest wstecz i tło okna
+2.0.0|x|b|aaf62bba…3f25: M7 bez własnych animacji; check_apk OK
