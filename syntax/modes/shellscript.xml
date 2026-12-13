@@ -107,6 +107,16 @@
       <KEYWORD1>done</KEYWORD1>
       <KEYWORD1>continue</KEYWORD1>
       <KEYWORD1>local</KEYWORD1>
+      <KEYWORD1>declare</KEYWORD1>
+      <KEYWORD1>typeset</KEYWORD1>
+      <KEYWORD1>readonly</KEYWORD1>
+      <KEYWORD1>mapfile</KEYWORD1>
+      <KEYWORD1>readarray</KEYWORD1>
+      <KEYWORD1>select</KEYWORD1>
+      <KEYWORD1>coproc</KEYWORD1>
+      <KEYWORD1>function</KEYWORD1>
+      <KEYWORD1>shopt</KEYWORD1>
+      <KEYWORD1>trap</KEYWORD1>
       <KEYWORD1>return</KEYWORD1>
     </KEYWORDS>
   </RULES>

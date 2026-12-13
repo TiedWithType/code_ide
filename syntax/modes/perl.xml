@@ -425,6 +425,16 @@
       <!--<KEYWORD1>import</KEYWORD1>-->
       <KEYWORD1>local</KEYWORD1>
       <KEYWORD1>my</KEYWORD1>
+      <KEYWORD1>class</KEYWORD1>
+      <KEYWORD1>field</KEYWORD1>
+      <KEYWORD1>method</KEYWORD1>
+      <KEYWORD1>ADJUST</KEYWORD1>
+      <KEYWORD1>try</KEYWORD1>
+      <KEYWORD1>catch</KEYWORD1>
+      <KEYWORD1>finally</KEYWORD1>
+      <KEYWORD1>defer</KEYWORD1>
+      <KEYWORD1>isa</KEYWORD1>
+      <KEYWORD1>__SUB__</KEYWORD1>
       <KEYWORD1>our</KEYWORD1>
       <KEYWORD1>package</KEYWORD1>
       <KEYWORD1>state</KEYWORD1>

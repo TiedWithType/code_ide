@@ -819,4 +819,93 @@ NOTE: uwaga</SOURCE>
     <EXPECT line="2" text="-.-&gt;" type="OPERATOR"/>
     <EXPECT line="2" text="%% komentarz" type="COMMENT2"/>
   </CASE>
+  <CASE mode="c">
+    <SOURCE>_Static_assert(sizeof(int) == 4, "x");
+_Atomic int n;</SOURCE>
+    <EXPECT line="1" text="_Static_assert" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="perl">
+    <SOURCE>use v5.38;
+class Point { field $x; method len { try { 1 } catch ($e) { 0 } } }</SOURCE>
+    <EXPECT line="2" text="class" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="lua">
+    <SOURCE>goto continue</SOURCE>
+    <EXPECT line="1" text="goto" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="shellscript">
+    <SOURCE>declare -A m
+readarray -t lines &lt; f</SOURCE>
+    <EXPECT line="2" text="readarray" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="powershell">
+    <SOURCE>class Car { hidden [int]$x; static [void] Run() {} }</SOURCE>
+    <EXPECT line="1" text="class" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="scala">
+    <SOURCE>enum Color:
+  case Red
+given Ord[Int] = ???</SOURCE>
+    <EXPECT line="3" text="given" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="erlang">
+    <SOURCE>maybe
+  ok
+end</SOURCE>
+    <EXPECT line="1" text="maybe" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="groovy">
+    <SOURCE>record Point(int x) {}</SOURCE>
+    <EXPECT line="1" text="record" type="KEYWORD2"/>
+  </CASE>
+  <CASE mode="fortran90">
+    <SOURCE>pure elemental function f(x)
+submodule (m) s</SOURCE>
+    <EXPECT line="2" text="submodule" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="postgresql">
+    <SOURCE>MERGE INTO t USING s ON t.id = s.id;
+CREATE TABLE j (d JSONB);</SOURCE>
+    <EXPECT line="2" text="JSONB" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="transactsql">
+    <SOURCE>SELECT TRY_CAST(x AS int), IIF(a &gt; 1, 1, 0);</SOURCE>
+    <EXPECT line="1" text="TRY_CAST" type="KEYWORD2"/>
+  </CASE>
+  <CASE mode="mysql">
+    <SOURCE>SELECT ROW_NUMBER() OVER w FROM t WINDOW w AS (ORDER BY id);</SOURCE>
+    <EXPECT line="1" text="WINDOW" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="visualbasic">
+    <SOURCE>Async Function F() As Task
+  Await G()</SOURCE>
+    <EXPECT line="2" text="Await" type="KEYWORD4"/>
+  </CASE>
+  <CASE mode="makefile">
+    <SOURCE>override CFLAGS += -O2
+include rules.mk</SOURCE>
+    <EXPECT line="2" text="include" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="haxe">
+    <SOURCE>final x = 1;</SOURCE>
+    <EXPECT line="1" text="final" type="KEYWORD2"/>
+  </CASE>
+  <CASE mode="coffeescript">
+    <SOURCE>import x from "y"
+await f()</SOURCE>
+    <EXPECT line="2" text="await" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="haskell">
+    <SOURCE>f :: forall a. a -&gt; a</SOURCE>
+    <EXPECT line="1" text="forall" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="ruby">
+    <SOURCE>puts __method__</SOURCE>
+    <EXPECT line="1" text="__method__" type="KEYWORD3"/>
+  </CASE>
+  <CASE mode="objectivec">
+    <SOURCE>@import Foundation;
+- (instancetype)init;</SOURCE>
+    <EXPECT line="2" text="instancetype" type="KEYWORD3"/>
+  </CASE>
 </TESTS>

@@ -42,6 +42,7 @@
         <KEYWORDS>
             <!-- Types (Objective C) -->
             <KEYWORD3>id</KEYWORD3>
+            <KEYWORD3>instancetype</KEYWORD3>
             <KEYWORD3>Class</KEYWORD3>
             <KEYWORD3>SEL</KEYWORD3>
             <KEYWORD3>IMP</KEYWORD3>
@@ -59,6 +60,8 @@
 
             <!-- Preprocessor Directives (Objective C)-->
             <KEYWORD1>@interface</KEYWORD1>
+            <KEYWORD1>@import</KEYWORD1>
+            <KEYWORD1>@available</KEYWORD1>
             <KEYWORD1>@implementation</KEYWORD1>
             <KEYWORD1>@protocol</KEYWORD1>
             <KEYWORD1>@end</KEYWORD1>
