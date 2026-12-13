@@ -260,8 +260,9 @@ class Preferences : Activity() {
     // --- okna ------------------------------------------------------------------------------------------------
 
     /**
-     * Wybór motywu: karuzela kart (podgląd kodu czcionką edytora, wbudowane i własne razem). Zamiast stałego tytułu –
-     * nazwa motywu karty na środku (z ✓ dla bieżącego), zmienia się przy przewijaniu; karty zajmują prawie całą szerokość.
+     * Wybór motywu: karuzela kart (kod czcionką i rozmiarem edytora, wbudowane i własne razem). U góry nazwa motywu
+     * karty na środku (zmienia się przy przewijaniu); na dole po lewej „Aktualny”, gdy na środku jest bieżący motyw,
+     * po prawej Anuluj i Wybierz (wybiera kartę ze środka; dotknięcie karty też wybiera).
      */
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     private fun pickTheme() {
@@ -270,6 +271,7 @@ class Preferences : Activity() {
         val screen = resources.displayMetrics.widthPixels
         val cardWidth = (screen * 0.8f).toInt()
         var dialog: AlertDialog? = null
+        var centered = selected
         val heading = TextView(this).apply {
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 22f)
             setTextColor(getColor(AppUi.id(this@Preferences, "text_primary", "color")))
@@ -283,12 +285,14 @@ class Preferences : Activity() {
             isHorizontalScrollBarEnabled = false
             addView(row)
         }
+        fun choose(i: Int) {
+            prefs.edit().putString(THEME, i.toString()).apply()
+            dialog?.dismiss()
+        }
         for (i in names.indices) {
             val card = com.aor.droidedit.theme.ThemeCard(this).bind(Theme.getTheme(i, this), names[i], i == selected, showTitle = false)
-            card.setOnClickListener {
-                prefs.edit().putString(THEME, i.toString()).apply()
-                dialog?.dismiss()
-            }
+            card.minimumHeight = (resources.displayMetrics.heightPixels * 0.42f).toInt()   // więcej miejsca na podgląd
+            card.setOnClickListener { choose(i) }
             row.addView(card, LinearLayout.LayoutParams(cardWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
                 .apply { if (i > 0) marginStart = dp(12) })
         }
@@ -301,16 +305,17 @@ class Preferences : Activity() {
             }
             return best
         }
-        fun title(i: Int) {
-            heading.text = if (i == selected) "\u2713 " + names[i] else names[i]
-            heading.setTextColor(getColor(AppUi.id(this, if (i == selected) "accent_primary" else "text_primary", "color")))
+        fun update(i: Int) {
+            centered = i
+            heading.text = names[i]
+            dialog?.getButton(AlertDialog.BUTTON_NEUTRAL)?.visibility = if (i == selected) View.VISIBLE else View.INVISIBLE
         }
         fun centerOn(i: Int, smooth: Boolean) {
             val c = row.getChildAt(i.coerceIn(0, row.childCount - 1)) ?: return
             val x = c.left - (scroll.width - c.width) / 2
             if (smooth) scroll.smoothScrollTo(x, 0) else scroll.scrollTo(x, 0)
         }
-        scroll.setOnScrollChangeListener { _, _, _, _, _ -> title(nearest()) }
+        scroll.setOnScrollChangeListener { _, _, _, _, _ -> update(nearest()) }
         // przyciąganie do najbliższej karty po puszczeniu palca
         scroll.setOnTouchListener { _, ev ->
             if (ev.actionMasked == android.view.MotionEvent.ACTION_UP || ev.actionMasked == android.view.MotionEvent.ACTION_CANCEL) {
@@ -318,8 +323,6 @@ class Preferences : Activity() {
             }
             false
         }
-        title(selected)
-        scroll.post { centerOn(selected, false) }
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(heading)
@@ -327,9 +330,19 @@ class Preferences : Activity() {
         }
         dialog = AppUi.show(AlertDialog.Builder(this)
             .setView(content)
-            .setNegativeButton(android.R.string.cancel, null))
+            .setNeutralButton(t("theme_current"), null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(t("theme_pick"), null))
+        // „Aktualny” to napis, nie przycisk; Wybierz – karta ze środka
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.apply {
+            isClickable = false; isFocusable = false; background = null
+            setTextColor(getColor(AppUi.id(this@Preferences, "text_secondary", "color")))
+        }
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener { choose(centered) }
         // okno na całą szerokość ekranu – więcej miejsca na podgląd
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        update(selected)
+        scroll.post { centerOn(selected, false) }
     }
 
     /** Okno skrótu (dawne ShortcutPreference): klawiatura fizyczna albo dotyk (ShortcutEditor), Usuń, Domyślny. */

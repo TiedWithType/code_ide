@@ -500,9 +500,11 @@ def m4c_settings(R):
 
 M4D_STRINGS = {
     'values': {'theme_discard': 'Discard unsaved changes?', 'theme_discard_yes': 'Discard',
-               'theme_hue': 'Hue', 'theme_saturation': 'Saturation', 'theme_brightness': 'Brightness'},
+               'theme_hue': 'Hue', 'theme_saturation': 'Saturation', 'theme_brightness': 'Brightness',
+               'theme_pick': 'Select', 'theme_current': 'Current'},
     'values-pl': {'theme_discard': 'Odrzucić niezapisane zmiany?', 'theme_discard_yes': 'Odrzuć',
-                  'theme_hue': 'Odcień', 'theme_saturation': 'Nasycenie', 'theme_brightness': 'Jasność'},
+                  'theme_hue': 'Odcień', 'theme_saturation': 'Nasycenie', 'theme_brightness': 'Jasność',
+                  'theme_pick': 'Wybierz', 'theme_current': 'Aktualny'},
 }
 
 

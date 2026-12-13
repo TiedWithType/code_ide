@@ -40,6 +40,7 @@ class ThemeCard(context: Context) : LinearLayout(context) {
         }
         addView(title)
         code.apply {
+            tag = AppUi.KEEP_FONT   // czcionka edytora, nie aplikacji
             val (face, size) = editorFont(context)
             typeface = face
             setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
@@ -48,13 +49,13 @@ class ThemeCard(context: Context) : LinearLayout(context) {
         addView(code, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
     }
 
-    /** Nazwa, kolory i zaznaczenie (obwódka w kolorze akcentu i ✓). Wywoływane też po każdej zmianie koloru w edytorze. */
+    /** Nazwa, kolory i zaznaczenie (obwódka w kolorze akcentu). Wywoływane też po każdej zmianie koloru w edytorze. */
     fun bind(theme: Theme, name: CharSequence, selected: Boolean = false, showTitle: Boolean = true): ThemeCard {
         title.visibility = if (showTitle) VISIBLE else GONE
         (code.layoutParams as? LayoutParams)?.topMargin = if (showTitle) dp(8) else 0
         frame.setColor(theme.getBackground())
         if (selected) frame.setStroke(dp(3), accent) else frame.setStroke(dp(1), 0x33FFFFFF)
-        title.text = if (selected) "✓ $name" else name
+        title.text = name
         title.setTextColor(if (selected) accent else theme.getColor(0))
         code.text = EditTheme.sample(context, theme)
         contentDescription = name

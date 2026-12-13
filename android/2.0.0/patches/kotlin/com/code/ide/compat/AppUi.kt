@@ -57,7 +57,11 @@ object AppUi {
         font(view.context)?.let { fonts(view, it) }
     }
 
+    /** Znacznik (View.tag) widoku z własną czcionką, np. kod w czcionce edytora – [applyFont] go pomija. */
+    const val KEEP_FONT = "keep-font"
+
     private fun fonts(view: View, typeface: Typeface) {
+        if (view.tag == KEEP_FONT) return
         if (view is TextView) view.typeface = Typeface.create(typeface, view.typeface?.style ?: Typeface.NORMAL)
         if (view is ViewGroup) for (i in 0 until view.childCount) fonts(view.getChildAt(i), typeface)
     }
