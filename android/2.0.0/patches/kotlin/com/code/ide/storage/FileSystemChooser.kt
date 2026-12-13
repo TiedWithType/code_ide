@@ -31,7 +31,7 @@ object FileSystemChooser {
         var dialog: AlertDialog? = null
         fun pick(fs: FileSystem) { dialog?.dismiss(); then(fs) }
 
-        val shared = all.filter { it is LocalFileSystem }
+        val shared = all.filter { it is LocalFileSystem && it !is AppStorageFileSystem }
         val folders = all.filter { it is SafFileSystem && it.tree != null }
         val add = all.filter { it is SafFileSystem && it.tree == null }
         val app = all.filter { it is AppStorageFileSystem }
