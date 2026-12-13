@@ -32,8 +32,6 @@ import android.widget.Switch
 import android.widget.TextView
 import com.aor.droidedit.EditorKeys
 import com.aor.droidedit.theme.Theme
-import com.aor.droidedit.theme.ThemeArrayAdapter
-import com.aor.droidedit.theme.ThemeSelector
 import com.aor.droidedit.util.FontTypes
 import com.code.ide.compat.AppUi
 import com.code.ide.compat.EmmetSnippetsActivity
@@ -259,23 +257,78 @@ class Preferences : Activity() {
 
     // --- okna ------------------------------------------------------------------------------------------------
 
-    /** Wybór motywu: ten sam podgląd kolorów co w 1.0.0 (ThemeArrayAdapter, wynik przez ThemeSelector.setResult). */
+    /** Wybór motywu: karuzela kart (nazwa + podgląd kodu silnikiem składni), wbudowane i własne razem, bieżący zaznaczony. */
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
     private fun pickTheme() {
-        val themes = Theme.getThemes(this)
+        val names = Theme.getThemes(this)
         val selected = prefs.getString(THEME, "0")?.toIntOrNull() ?: 0
+        val accent = getColor(AppUi.id(this, "accent_primary", "color"))
+        val cardWidth = minOf((resources.displayMetrics.widthPixels * 0.7f).toInt(), dp(300))
         var dialog: AlertDialog? = null
-        val selector = object : ThemeSelector(this) {
-            override fun setResult(id: Int) {
-                super.setResult(id)
-                dialog?.dismiss()
-            }
+        val row = LinearLayout(this).apply { setPadding(dp(16), dp(8), dp(16), dp(8)) }
+        val scroll = android.widget.HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            clipToPadding = false
+            addView(row)
         }
-        selector.key = THEME
-        selector.entryValues = themes
-        val adapter = ThemeArrayAdapter(this, AppUi.id(this, "theme_row", "layout"), themes, selected, selector, false)
+        for (i in names.indices) {
+            val theme = Theme.getTheme(i, this)
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(12), dp(10), dp(12), dp(12))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = dp(16).toFloat()
+                    setColor(theme.getBackground())
+                    if (i == selected) setStroke(dp(3), accent) else setStroke(dp(1), 0x33FFFFFF)
+                }
+                contentDescription = names[i]
+                setOnClickListener {
+                    prefs.edit().putString(THEME, i.toString()).apply()
+                    dialog?.dismiss()
+                }
+            }
+            card.addView(TextView(this).apply {
+                text = if (i == selected) "\u2713 " + names[i] else names[i]
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f)
+                setTextColor(if (i == selected) accent else theme.getColor(0))
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            })
+            card.addView(TextView(this).apply {
+                text = com.aor.droidedit.theme.EditTheme.sample(context, theme)
+                typeface = android.graphics.Typeface.MONOSPACE
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 11f)
+                setHorizontallyScrolling(true)
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                .apply { topMargin = dp(8) })
+            row.addView(card, LinearLayout.LayoutParams(cardWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
+                .apply { if (i > 0) marginStart = dp(12) })
+        }
+        fun centerOn(i: Int, smooth: Boolean) {
+            val c = row.getChildAt(i.coerceIn(0, row.childCount - 1)) ?: return
+            val x = c.left - (scroll.width - c.width) / 2
+            if (smooth) scroll.smoothScrollTo(x, 0) else scroll.scrollTo(x, 0)
+        }
+        // przyciąganie do najbliższej karty po puszczeniu palca
+        scroll.setOnTouchListener { _, ev ->
+            if (ev.actionMasked == android.view.MotionEvent.ACTION_UP || ev.actionMasked == android.view.MotionEvent.ACTION_CANCEL) {
+                scroll.post {
+                    val mid = scroll.scrollX + scroll.width / 2
+                    var best = 0; var dist = Int.MAX_VALUE
+                    for (i in 0 until row.childCount) {
+                        val c = row.getChildAt(i); val d = Math.abs(c.left + c.width / 2 - mid)
+                        if (d < dist) { dist = d; best = i }
+                    }
+                    centerOn(best, true)
+                }
+            }
+            false
+        }
+        scroll.post { centerOn(selected, false) }
         dialog = AppUi.show(AlertDialog.Builder(this)
             .setTitle(t("pref_select_theme"))
-            .setAdapter(adapter, null)
+            .setView(scroll)
             .setNegativeButton(android.R.string.cancel, null))
     }
 

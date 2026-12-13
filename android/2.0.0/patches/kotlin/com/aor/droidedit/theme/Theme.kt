@@ -106,7 +106,7 @@ class Theme(private val id: String, private val builtin: Boolean) {
             if (!tmp.renameTo(f)) { f.delete(); if (!tmp.renameTo(f)) throw IOException("rename ${f.name}") }
         }
 
-        // --- API dla smali (DroidEditActivity, ThemeArrayAdapter) i Kotlina ------------------------------------
+        // --- API dla smali (DroidEditActivity) i Kotlina ------------------------------------
 
         @JvmStatic
         fun getTheme(index: Int, context: Context): Theme {
@@ -147,14 +147,6 @@ class Theme(private val id: String, private val builtin: Boolean) {
 
         @JvmStatic
         fun reloadCustomThemes() { customThemes = null }
-
-        @JvmStatic
-        fun getColorResource(slot: Int): Int = intArrayOf(
-            R.id.theme_color_1, R.id.theme_color_2, R.id.theme_color_3, R.id.theme_color_4, R.id.theme_color_5,
-            R.id.theme_color_6, R.id.theme_color_7, R.id.theme_color_8, R.id.theme_color_9, R.id.theme_color_10,
-            R.id.theme_color_11, R.id.theme_color_12, R.id.theme_color_13, R.id.theme_color_14, R.id.theme_color_15,
-            R.id.theme_color_16, R.id.theme_color_17, R.id.theme_color_18, R.id.theme_color_19,
-        )[slot]
 
         @JvmStatic
         fun tokenKey(token: Int): String = ThemeJson.tokenName(token).lowercase(Locale.ROOT)

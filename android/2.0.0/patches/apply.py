@@ -1103,6 +1103,15 @@ def m6g_indent_buttons(R):
     print(f'  pasek bez przycisków wcięć: usunięte zasoby {k}')
 
 
+def m5t2_theme_carousel(R):
+    """M5t2: wybór motywu jako karuzela kart w Kotlinie (Preferences.pickTheme). Stara lista (ThemeSelector,
+    ThemeArrayAdapter, układ theme_row z 19 kwadracikami kolorów) bez użytkownika – usunięta."""
+    for c in ('ThemeSelector', 'ThemeArrayAdapter'): (R/f'smali/com/aor/droidedit/theme/{c}.smali').unlink()
+    items = [('layout', 'theme_row'), ('id', 'theme_checkbox')] + [('id', f'theme_color_{i}') for i in range(1, 20)]
+    k = drop_resources(R, items, ['layout/theme_row.xml'])
+    print(f'  karuzela motywów: usunięte ThemeSelector, ThemeArrayAdapter, zasoby {k}')
+
+
 def m6d_vectors(R):
     """M6d: bitmapy drawable-xxhdpi → wektory z icons.psv (Material Symbols, waga/styl/skala dopasowane do bitmapy)."""
     rows = [l.split('|') for l in (pathlib.Path(__file__).parent/'icons.psv').read_text().splitlines()[1:] if l]
@@ -1253,6 +1262,7 @@ def main(root, patch):
     m6e_text_styles(R)
     m6f_icon_color(R)
     m5t3_themes(R)
+    m5t2_theme_carousel(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())

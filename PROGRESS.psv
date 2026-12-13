@@ -92,3 +92,4 @@
 2.0.0|x|i|M5t3: Theme w Kotlinie, motywy jako pliki JSON (wbudowane assets/themes, własne filesDir/themes, migracja z ustawień); testy hosta ThemeJson (396)
 2.0.0|x|b|301a2db7…4eb1: M6 + M5t3 + pasek; check_apk OK
 2.0.0|x|f|M5t1: podgląd motywu (edytor i lista) kolorowany silnikiem składni (TypeScript, SyntaxPreview); testy hosta (398)
+2.0.0|x|f|M5t2: wybór motywu jako karuzela kart z podglądem (Kotlin); usunięte ThemeSelector, ThemeArrayAdapter, theme_row

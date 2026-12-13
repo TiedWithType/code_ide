@@ -11,6 +11,6 @@ public final class R {
             generic_reload, generic_ignore;
     }
     public static final class drawable { public static int file, folder, local, recent; }
-    public static final class id { public static int icon1, text1, theme_color_1, theme_color_2, theme_color_3, theme_color_4, theme_color_5, theme_color_6, theme_color_7, theme_color_8, theme_color_9, theme_color_10, theme_color_11, theme_color_12, theme_color_13, theme_color_14, theme_color_15, theme_color_16, theme_color_17, theme_color_18, theme_color_19; }
+    public static final class id { public static int icon1, text1; }
     public static final class layout { public static int toast_layout, item_row; }
 }
