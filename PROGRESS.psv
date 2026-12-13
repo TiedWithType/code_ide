@@ -103,3 +103,4 @@
 2.0.0|x|i|Review 2.0.0 (krok 2): apply.py – wszystkie funkcje i stałe używane (CODENAME zarezerwowane dla M8), brak TODO/FIXME w kotlin/apply.py/build; __pycache__ ignorowane
 2.0.0|x|p|Karta motywu (ThemeCard) wspólna dla wyboru, listy i edytora: nazwy zamiast numerów, czcionka/rozmiar z ustawień edytora; testy hosta (409)
 2.0.0|x|b|07d28095…8b5b: wspólna karta motywu; check_apk OK
+2.0.0|x|p|Review 2.0.0 (krok 3): GmsFonts pobiera czcionki równolegle (bez blokady na czas fetchFonts) – CR15

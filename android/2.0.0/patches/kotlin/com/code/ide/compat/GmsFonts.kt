@@ -32,7 +32,8 @@ object GmsFonts {
     /** Odpowiedź dla ścieżki pod [PREFIX] (wywoływane poza wątkiem UI – fetchFonts blokuje). */
     fun response(context: Context, path: String): WebResourceResponse? {
         val q = query(path) ?: return null
-        val uri = synchronized(cache) { cache.getOrPut(q) { fetch(context, q) } } ?: return null
+        // pobranie poza blokadą: WebView prosi o kilka czcionek naraz, fetchFonts może czekać na sieć
+        val uri = synchronized(cache) { cache[q] } ?: fetch(context, q)?.also { synchronized(cache) { cache[q] = it } } ?: return null
         val input = try { context.contentResolver.openInputStream(uri) } catch (e: Exception) { null } ?: return null
         return WebResourceResponse("font/ttf", null, 200, "OK", mapOf("Cache-Control" to "max-age=86400"), input)
     }
