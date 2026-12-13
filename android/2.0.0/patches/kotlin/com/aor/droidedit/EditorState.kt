@@ -18,14 +18,15 @@ object EditorState {
     /** Karty zapisane przy ostatnim zamknięciu („droidedit.tmp”); brak lub błąd → jedna pusta karta. */
     @Suppress("UNCHECKED_CAST")
     @JvmStatic fun load(a: DroidEditActivity) {
+        var docs: ArrayList<Document>? = null
         try {
             val m = StateIo.read(a.applicationContext, "droidedit.tmp") as? Map<*, *>
             if (m != null) {
-                a.openDocuments = m["openDocuments"] as java.util.ArrayList<Any?>?
+                docs = m["openDocuments"] as ArrayList<Document>?
                 a.currentDocument = m["currentDocument"] as? Int ?: 0
             }
         } catch (_: Exception) {}
-        if (a.openDocuments == null) a.openDocuments = arrayListOf<Any?>(Document(a.applicationContext))
+        a.openDocuments = docs ?: arrayListOf(Document(a.applicationContext))
     }
 
     /** Obrót/zabicie procesu: zaznaczenie i przewinięcie bieżącej karty, potem lista kart do Bundle. */

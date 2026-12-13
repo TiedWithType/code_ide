@@ -1781,6 +1781,18 @@ def m5ab_forwarders(R):
     print(f'  M5ab {len(gone)} metod pośredniczących/martwych usuniętych, access$ {acc}')
 
 
+def m5ac_activity(R):
+    """M5ac: DroidEditActivity (+$Action) i DroidEditProActivity → Kotlin (DroidEditActivity.kt); smali usunięte,
+    stub DroidEditActivity.java zbędny. Martwe pola statyczne ACTION_OPEN i STORE nie przeniesione."""
+    d = R/'smali/com/aor/droidedit'
+    for c in ('DroidEditActivity', 'DroidEditActivity$Action', 'DroidEditProActivity'):
+        (d/f'{c}.smali').unlink()
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    assert 'Lcom/aor/droidedit/DroidEdit' not in code, 'odwołanie smali do aktywności'
+    assert 'android:name="com.aor.droidedit.DroidEditProActivity"' in rd(R/'AndroidManifest.xml')
+    print('  M5ac DroidEditActivity/DroidEditProActivity → Kotlin, smali usunięte')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1857,6 +1869,7 @@ def main(root, patch):
     m5z_highlight(R)
     m5aa_documents(R)
     m5ab_forwarders(R)
+    m5ac_activity(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())

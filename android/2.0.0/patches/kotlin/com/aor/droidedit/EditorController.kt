@@ -62,7 +62,8 @@ object EditorController {
         a.keyboard.keyboard = Keyboard(a.applicationContext, AppUi.id(a, "keyboard", "xml"))
         if (state != null) {
             a.currentDocument = state.getInt("currentDocument")
-            a.openDocuments = state.getSerializable("openDocuments") as java.util.ArrayList<Any?>?
+            @Suppress("UNCHECKED_CAST", "DEPRECATION")
+            a.openDocuments = state.getSerializable("openDocuments") as? ArrayList<Document> ?: arrayListOf(Document(a.applicationContext))
         } else EditorState.load(a)
         a.textEditor.setTextSelectionListener { start, end ->
             if (a.documentListDrawer.isOpened && a.docFindAnim.displayedChild == 1) SearchReplace.updateReplaceState(a)

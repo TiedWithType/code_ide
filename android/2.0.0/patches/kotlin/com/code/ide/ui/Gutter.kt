@@ -159,7 +159,7 @@ class Gutter @JvmOverloads constructor(context: Context, attrs: AttributeSet? = 
             divider?.visibility = g.visibility
             g.layoutParams?.width = if (visible) ViewGroup.LayoutParams.WRAP_CONTENT else 0
             divider?.layoutParams?.width = if (visible) 1 else 0
-            if (visible) g.attach(a.compatEditor()) else g.detach()
+            if (visible) g.attach(a.textEditor) else g.detach()
             g.requestLayout()
             divider?.requestLayout()
         }
@@ -169,7 +169,7 @@ class Gutter @JvmOverloads constructor(context: Context, attrs: AttributeSet? = 
         fun refresh(a: DroidEditActivity) {
             val g = gutter(a) ?: return
             if (g.visibility != View.VISIBLE) return
-            g.attach(a.compatEditor())
+            g.attach(a.textEditor)
             g.updateWidth()
             g.invalidate()
         }

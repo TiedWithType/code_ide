@@ -29,8 +29,7 @@ object EditorDocs {
     @JvmStatic fun lineCount(a: DroidEditActivity) {
         if (a.updateLineCount) { Gutter.refresh(a); return }
         val n = a.textEditor.lineCount
-        if (a.editorHorizontalLayout != null && a.previousLineCount.toString().length != n.toString().length)
-            a.editorHorizontalLayout.requestLayout()
+        if (a.previousLineCount.toString().length != n.toString().length) a.editorHorizontalLayout?.requestLayout()
         a.previousLineCount = n
     }
 

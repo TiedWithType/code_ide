@@ -62,7 +62,7 @@ Release: `main` only on request; the owner makes the tag and Release (cloud sess
 
 - No new helper files without need; use existing tools and the scratchpad. A new `android/<version>/` only at the first build of a release.
 - Working files (decompilation, APKs, downloaded tools) go to the scratchpad, never the repo.
-- Do not read whole smali/large XML: `grep -n` + `sed -n a,bp` (`DroidEditActivity.smali` has >10k lines).
+- Do not read whole smali/large XML: `grep -n` + `sed -n a,bp` (large smali files in the base APK; `DroidEditActivity` is Kotlin since 2.0.0 M5ac).
 - To compare with the previous release, decompile the Release APK; do not reconstruct history from commits.
 - Builds are not byte-reproducible (ZIP timestamps) — compare entry contents, not the APK hash.
 - Every user-visible change = a point in `DEVICE_TESTS.psv`; tick phone confirmations there and in `PROGRESS.psv`.
