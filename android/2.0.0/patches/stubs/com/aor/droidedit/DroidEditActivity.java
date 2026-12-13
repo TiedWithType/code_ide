@@ -15,7 +15,6 @@ public class DroidEditActivity extends android.app.Activity {
     // M5b: EditorKeys (Kotlin, ten sam pakiet) – pola i metody z smali
     protected String tabCharacter;
     protected com.aor.droidedit.custom.ObservableEditText textEditor;
-    protected synchronized void changeDocument(int id, boolean saveState) {}
     protected boolean hasNoModifiers(android.view.KeyEvent e) { return false; }
     protected void emmetExpand() {}
     public void toggleComment() {}
@@ -31,7 +30,6 @@ public class DroidEditActivity extends android.app.Activity {
     public void compatSaveAndClose(int id) {}
     public void notifyDocumentListChanged() {}
     public static void writeObjectToFile(android.content.Context c, Object o, String name) {}
-    protected synchronized void updateSaveState() {}
     protected void updateFooter() {}
     protected void syntaxHighlight(int start, int end, boolean all) {}
     protected void updateEditor(boolean keep) {}
@@ -59,8 +57,6 @@ public class DroidEditActivity extends android.app.Activity {
     protected boolean canEmmetExpand() { return true; }
     // M5q EditorChanges
     public boolean autoTextChange;
-    protected synchronized void updateUndoRedoState() {}
-    protected void updateLineCount(boolean b) {}
     // M5s EditorController
     public int highlightSize, previousLineCount;
     public android.widget.TextView textInfo, lineNumbers;
@@ -80,4 +76,6 @@ public class DroidEditActivity extends android.app.Activity {
     // M5z EditorHighlight (typy Theme/EditorHighlight nienazywalne w stubie)
     public Object currentTheme;
     public Runnable shTask;
+    // M5aa EditorDocs
+    public boolean lastUndoState, lastRedoState, lastSaveState;
 }

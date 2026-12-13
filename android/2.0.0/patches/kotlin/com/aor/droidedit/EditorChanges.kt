@@ -23,7 +23,7 @@ object EditorChanges {
     private inline fun apply(a: DroidEditActivity, d: Document, step: () -> Triple<Int, Int, String>?) {
         val e = a.textEditor
         try {
-            val (start, end, text) = step() ?: return a.updateSaveState()
+            val (start, end, text) = step() ?: return EditorDocs.save(a)
             a.autoTextChange = true
             try { e.text.replace(start, end, text) } finally { a.autoTextChange = false }
             e.setSelection(d.getSelectionStart())
@@ -32,7 +32,7 @@ object EditorChanges {
             try { e.setText(d.getText()) } finally { a.autoTextChange = false }
             try { e.setSelection(d.getSelectionStart()) } catch (_: Exception) {}
         }
-        a.updateSaveState()
+        EditorDocs.save(a)
     }
 
     @JvmStatic fun watcher(a: DroidEditActivity): TextWatcher = object : TextWatcher {
@@ -43,10 +43,10 @@ object EditorChanges {
             val was = d.changed()
             if (!a.autoTextChange) d.textChanged(s, start, before, count)
             a.syntaxHighlight(minOf(EditorHighlight.of(a).start, start), start + maxOf(before, count), true)
-            a.updateUndoRedoState()
-            a.updateLineCount(true)
+            EditorDocs.undoRedo(a)
+            EditorDocs.lineCount(a)
             if (!was && d.changed()) {
-                a.updateSaveState()
+                EditorDocs.save(a)
                 a.notifyDocumentListChanged()
             }
         }

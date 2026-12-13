@@ -147,7 +147,7 @@ object EditorToolbar {
                 setPadding(dp(a, 16), 0, dp(a, 16), 0)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
                 isAllCaps = false; maxWidth = dp(a, 240); maxLines = 1; ellipsize = TextUtils.TruncateAt.MIDDLE
-                setOnClickListener { if (i != a.currentDocument) a.changeDocument(i, true) }
+                setOnClickListener { if (i != a.currentDocument) EditorDocs.change(a, i, true) }
             })
         }
         val ripple = a.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))

@@ -1732,6 +1732,23 @@ def m5z_highlight(R):
     print(f'  M5z harmonogram kolorowania → EditorHighlight, access$ {acc}')
 
 
+def m5aa_documents(R):
+    """M5aa: changeDocument, updateLineCount, updateUndoRedoState, updateSaveState → EditorDocs (Kotlin); martwy
+    createDocument (bez wywołań) usunięty; pola lastUndoState/lastRedoState/lastSaveState publiczne."""
+    f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
+    for m in ('changeDocument(IZ)V', 'updateLineCount(Z)V', 'updateUndoRedoState()V', 'updateSaveState()V',
+              'createDocument(Lcom/aor/droidedit/document/Document;Ljava/lang/String;)V'):
+        a, b = smali_method(t, m); t = t[:a] + t[b:]
+    for s in ('Redo', 'Save', 'Undo'):
+        t = sub1(t, f'.field private last{s}State:Z\n', f'.field public last{s}State:Z\n', s)
+    wr(f, t)
+    acc = drop_unused_accessors(R, f)
+    code = ''.join(rd(q) for q in R.glob('smali*/**/*.smali'))
+    for s in ('->changeDocument(', '->updateLineCount(', '->updateUndoRedoState(', '->updateSaveState(', '->createDocument('):
+        assert s not in code, s
+    print(f'  M5aa bieżący dokument i stan cofnij/ponów/zapisz → EditorDocs, access$ {acc}')
+
+
 def share_send(R):
     """DroidEditActivity.shareDocument (file:// → FileUriExposedException od 1.0.0) → ShareActions.send (content://)."""
     f = R/'smali/com/aor/droidedit/DroidEditActivity.smali'; t = rd(f)
@@ -1806,6 +1823,7 @@ def main(root, patch):
     m5x_look(R)
     m5y_drawer(R)
     m5z_highlight(R)
+    m5aa_documents(R)
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())

@@ -48,7 +48,7 @@ object FileActions {
     fun newDocument(a: DroidEditActivity) {
         val list = docs(a)
         list.add(Document(a.applicationContext))
-        a.changeDocument(list.size - 1, true)
+        EditorDocs.change(a, list.size - 1, true)
         Toast.makeText(a.applicationContext, a.getString(R.string.file_management_new_file), Toast.LENGTH_SHORT).show()
         a.notifyDocumentListChanged()
     }
@@ -77,7 +77,7 @@ object FileActions {
             a.currentDocument--
         }
         a.currentDocument = a.currentDocument.coerceIn(0, list.size - 1)
-        a.changeDocument(a.currentDocument, false)
+        EditorDocs.change(a, a.currentDocument, false)
         Toast.makeText(a.applicationContext, list[a.currentDocument].getName(), Toast.LENGTH_SHORT).show()
         a.notifyDocumentListChanged()
     }
@@ -220,7 +220,7 @@ object FileActions {
             val open = indexOfFile(a, file)
             if (open != -1) {   // już otwarty: wczytaj ponownie (np. „przeładuj” po zmianie na dysku)
                 list[open].load(a, false)
-                a.changeDocument(open, true)
+                EditorDocs.change(a, open, true)
                 return
             }
             val cur = current(a)
@@ -233,7 +233,7 @@ object FileActions {
                 throw e
             }
             if (reuse) a.updateEditor(false)
-            else { list.add(d); a.changeDocument(list.size - 1, true) }
+            else { list.add(d); EditorDocs.change(a, list.size - 1, true) }
             a.notifyDocumentListChanged()
             saveState(a)
             EditorToolbar.update(a)
@@ -277,14 +277,14 @@ object FileActions {
                     override fun uploadSuccessful() {
                         d.setChanged(d.getText() != saved)   // zmiany wpisane w trakcie wysyłania zostają niezapisane
                         EditorDrawer.progress(a, false, 0, 0)
-                        a.updateSaveState()
+                        EditorDocs.save(a)
                         a.updateFooter()
                         a.notifyDocumentListChanged()
                         if (changedPath) {
                             EditorLook.spellAndFont(a)
                             a.syntaxHighlight(0, a.textEditor.length(), true)
                             removeOtherCopies(a, d)
-                            a.changeDocument(docs(a).indexOf(d), true)
+                            EditorDocs.change(a, docs(a).indexOf(d), true)
                         }
                         Alert.show(a, R.string.generic_saved, file.getDisplayPath())
                         if (closeAfter) closeSaved(a, d)

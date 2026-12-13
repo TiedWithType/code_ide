@@ -49,7 +49,7 @@ class EditorKeys(private val a: DroidEditActivity, private val prefs: SharedPref
         // Ctrl+1…9: karta o tym numerze
         if (code in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9 && !e.isAltPressed && !e.isShiftPressed && ctrl(e)) {
             val index = code - KeyEvent.KEYCODE_1
-            if (up && index < a.openDocuments.size) a.changeDocument(index, true)
+            if (up && index < a.openDocuments.size) EditorDocs.change(a, index, true)
             return true
         }
         if (code == KeyEvent.KEYCODE_MENU && a.hasNoModifiers(e)) {   // menu opcji pod ⋮ nagłówka
@@ -138,7 +138,7 @@ class EditorKeys(private val a: DroidEditActivity, private val prefs: SharedPref
 
     private fun tab(step: Int) {
         val n = a.openDocuments.size
-        if (n > 0) a.changeDocument((a.currentDocument + step + n) % n, true)
+        if (n > 0) EditorDocs.change(a, (a.currentDocument + step + n) % n, true)
     }
 
     /** Wyślij / podgląd: tylko zapisany plik (inaczej komunikat jak w 1.0.0). */

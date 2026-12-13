@@ -149,9 +149,9 @@ object EditorController {
             a.textEditor.setSelectionNoHack(d.getSelectionStart(), d.getSelectionEnd())
             EditorLoad.restoreScroll(a, d)
         }
-        a.updateLineCount(true)
-        a.updateUndoRedoState()
-        a.updateSaveState()
+        EditorDocs.lineCount(a)
+        EditorDocs.undoRedo(a)
+        EditorDocs.save(a)
         EditorToolbar.tabs(a)
         ReadOnlyGuard.apply(a)
     }

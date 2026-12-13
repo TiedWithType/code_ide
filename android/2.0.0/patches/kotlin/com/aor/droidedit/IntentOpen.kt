@@ -100,7 +100,7 @@ object IntentOpen {
         d.setText(value ?: "")
         d.setChanged(true)
         docs.add(d)
-        a.changeDocument(docs.size - 1, true)
+        EditorDocs.change(a, docs.size - 1, true)
         a.updateEditor(false)
     }
 }
