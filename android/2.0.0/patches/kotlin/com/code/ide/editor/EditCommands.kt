@@ -147,16 +147,37 @@ object EditCommands {
 
     // --- kolor --------------------------------------------------------------------------------------------------
 
-    /** Kolor wybrany w oknie → „#RRGGBB” (wielkie litery) w miejsce zaznaczenia. */
+    /**
+     * Wybór koloru: kolor pod kursorem (#hex, rgb()/rgba(), hsl()/hsla()) albo zaznaczenie otwiera okno z tą wartością
+     * i zostaje zastąpiony wynikiem; bez koloru pod kursorem wynik trafia w miejsce zaznaczenia/kursora.
+     * Format wyniku wybiera się w oknie (domyślnie format zastanego koloru, inaczej ostatnio użyty).
+     */
     @JvmStatic
     fun insertColor(a: CodeActivity) {
+        val e = editor(a)
+        val range = colorAt(e.text, e.selectionStart, e.selectionEnd)
         val dialog = ColorPickerDialog(a)
         dialog.setShowOldColor(false)
-        dialog.setOnColorListener { color ->
-            val e = editor(a)
-            e.text.replace(lo(e), hi(e), colorText(color))
+        if (range[0] < range[1]) dialog.setText(e.text.subSequence(range[0], range[1]).toString())
+        dialog.setOnTextListener { css ->
+            val t = e.text
+            val s = range[0].coerceIn(0, t.length); val f = range[1].coerceIn(s, t.length)
+            t.replace(s, f, css)
+            e.setSelection(s + css.length)
         }
         dialog.show()
+    }
+
+    private val COLOR = Regex("#(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3,4})(?![0-9A-Za-z_-])|(?<![\\w-])(?:rgba?|hsla?)\\([^()\\n]{0,60}\\)", RegexOption.IGNORE_CASE)
+
+    /** Zakres do zastąpienia: zaznaczenie, a bez niego kolor CSS obejmujący kursor; brak koloru = pusty zakres w kursorze. */
+    @JvmStatic
+    fun colorAt(text: CharSequence, selStart: Int, selEnd: Int): IntArray {
+        val lo = minOf(selStart, selEnd).coerceIn(0, text.length); val hi = maxOf(selStart, selEnd).coerceIn(0, text.length)
+        if (lo < hi) return intArrayOf(lo, hi)
+        val from = maxOf(0, lo - 80); val to = minOf(text.length, lo + 80)
+        val m = COLOR.findAll(text.subSequence(from, to)).firstOrNull { from + it.range.first <= lo && lo <= from + it.range.last + 1 }
+        return if (m == null) intArrayOf(lo, lo) else intArrayOf(from + m.range.first, from + m.range.last + 1)
     }
 
     @JvmStatic

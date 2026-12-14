@@ -17,7 +17,7 @@ object AppUi {
     private val destructive = java.util.WeakHashMap<AlertDialog.Builder, Int>()
 
     /** Kolor przycisku destrukcyjnego: Material 3, rola „error” w ciemnym schemacie. */
-    private const val ERROR = 0xFFF2B8B5.toInt()
+    const val ERROR = 0xFFF2B8B5.toInt()
 
     @JvmStatic
     fun id(context: Context, name: String, type: String): Int =

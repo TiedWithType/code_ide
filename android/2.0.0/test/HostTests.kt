@@ -704,6 +704,18 @@ fun blockContrast() {
     eq("Czytelność: jasny tekst zostaje", H.readable(0xFFE0E0E0.toInt(), bg, accent), 0xFFE0E0E0.toInt())
 }
 
+fun colorAt() {
+    val E = com.code.ide.editor.EditCommands
+    eq("Kolor: hex pod kursorem", E.colorAt("a{color:#ff8800;}", 12, 12).toList(), listOf(8, 15))
+    eq("Kolor: kursor tuż za hexem", E.colorAt("x #abc;", 6, 6).toList(), listOf(2, 6))
+    eq("Kolor: rgba()", E.colorAt("c: rgba(1, 2, 3, .5) ", 6, 6).toList(), listOf(3, 20))
+    eq("Kolor: hsl()", E.colorAt("hsl(30, 100%, 50%)", 0, 0).toList(), listOf(0, 18))
+    eq("Kolor: zaznaczenie ma pierwszeństwo", E.colorAt("abc #fff", 0, 2).toList(), listOf(0, 2))
+    eq("Kolor: brak – pusty zakres w kursorze", E.colorAt("width: 10px", 4, 4).toList(), listOf(4, 4))
+    eq("Kolor: #1234567 (7 cyfr) to nie kolor", E.colorAt("#1234567", 2, 2).toList(), listOf(2, 2))
+    eq("Kolor: id #abc-def to nie kolor", E.colorAt("#abc-def", 1, 1).toList(), listOf(1, 1))
+}
+
 fun searchReplace() {
     val SR = com.code.ide.editor.SearchReplace
     eq("Szukaj: dosłownie (kropka nie jest regex)", SR.next("a.b axb", ".", 0, false, false)?.toList(), listOf(1, 2))
@@ -740,7 +752,7 @@ fun searchReplace() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")

@@ -2035,6 +2035,7 @@ def main(root, patch):
     r_fields(R)
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
+    (R/'assets/colorpicker/index.html').write_bytes((P/'assets/colorpicker/index.html').read_bytes())   # nowe okno koloru
     print('zastosowano')
 
 
