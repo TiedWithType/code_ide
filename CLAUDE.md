@@ -56,7 +56,7 @@ Build — only on request (or when collected fixes are ready for a phone test):
 `build.sh` + `check_apk.sh`; hashes and notes in `android/<version>/README.md`, `README.md`, `PROGRESS.psv`; points in
 `DEVICE_TESTS.psv`; send `Code.IDE.apk` to the user (SendUserFile). Release notes are delivered to the user as a file, not kept in the repo.
 
-Release: `main` only on request; the owner makes the tag and Release (cloud sessions get 403) → `tools/verify_release.sh` and the `release-auditor` agent (`.claude/agents/release-auditor.md`, read-only: tags, Release, hashes, codename, DEVICE_TESTS, README counts) → tick in `PROGRESS.psv`.
+Release: `main` only on request; the owner makes the tag and Release (cloud sessions get 403) → `tools/verify_release.sh` and the `release-auditor` agent (`.claude/agents/release-auditor.md`, read-only: tags, Release, hashes, codename, DEVICE_TESTS, README counts) → tick in `PROGRESS.psv`; after the Release clear `DEVICE_TESTS`/`PROGRESS` (numbering from 1) and done rows of `BACKLOG`.
 
 ## Economy
 
@@ -74,3 +74,5 @@ Release: `main` only on request; the owner makes the tag and Release (cloud sess
   estimate, tightened prompt. Switch the model (`/model`) only on its clear recommendation; small edits skip it.
   It may delegate read-only analysis to subagents or use skills (listed under `Delegacje` in its answer); review
   what it and its subagents did with the `agent-log` skill (`python3 -I tools/agent_log.py --agent model-supervisor`).
+  The supervisor also oversees the subagents (audit, tuning, cost statistics with vs without optimisation in
+  `.claude/supervisor/STATS.psv`, skills); it writes only under `.claude/agents|skills|supervisor/`.

@@ -7,6 +7,7 @@ Niczego nie zapisuje.
   python3 -I tools/agent_log.py                  # drzewo agentów bieżącej sesji + kroki (narzędzia) w skrócie
   python3 -I tools/agent_log.py --agent model-supervisor   # tylko nadzorca i jego potomkowie
   python3 -I tools/agent_log.py --full ID        # jeden agent: zlecenie, każde wywołanie narzędzia, odpowiedź
+  python3 -I tools/agent_log.py --stats [--agent T] [--psv]   # tokeny i koszt: faktyczny vs „bez optymalizacji” (te same tokeny po cenie modelu odniesienia); --psv = wiersze do .claude/supervisor/STATS.psv
   python3 -I tools/agent_log.py --sessions       # lista sesji projektu; --session ID wybiera inną niż ostatnia
 """
 import argparse
@@ -73,6 +74,71 @@ def read_agent(f):
             'answer': answer, 'uses': uses, 'first': first, 'last': last}
 
 
+def usage(f):
+    """Sumy tokenów agenta z transkryptu (wiadomość asystenta bywa zapisana kilka razy – liczona raz, po id)."""
+    by = {}
+    for line in f.open(encoding='utf-8', errors='replace'):
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        m = d.get('message') or {}
+        u = m.get('usage')
+        if d.get('type') == 'assistant' and u and m.get('id'):
+            by[m['id']] = (m.get('model'), u)
+    t = {'in': 0, 'write': 0, 'read': 0, 'out': 0, 'model': None}
+    for model, u in by.values():
+        t['model'] = t['model'] or model
+        t['in'] += u.get('input_tokens', 0)
+        t['write'] += u.get('cache_creation_input_tokens', 0)
+        t['read'] += u.get('cache_read_input_tokens', 0)
+        t['out'] += u.get('output_tokens', 0)
+    return t
+
+
+def prices():
+    f = Path(__file__).resolve().parent.parent / '.claude' / 'supervisor' / 'PRICES.psv'
+    p, base = {}, None
+    if f.exists():
+        for line in f.read_text(encoding='utf-8').splitlines()[1:]:
+            c = line.split('|')
+            if len(c) >= 6:
+                p[c[0]] = tuple(float(x) for x in c[1:5])
+                if c[5] == '1':
+                    base = c[0]
+    return p, base
+
+
+def cost(t, row):
+    return (t['in'] * row[0] + t['write'] * row[1] + t['read'] * row[2] + t['out'] * row[3]) / 1e6
+
+
+def stats(sess, agents, psv):
+    """Koszt faktyczny (model agenta) i „bez optymalizacji” (te same tokeny po cenie modelu odniesienia) – szacunek."""
+    pr, base = prices()
+    rows, tot = [], [0.0, 0.0]
+    for x in agents:
+        t = usage(sess / 'subagents' / f"agent-{x['id']}.jsonl")
+        m = t['model'] or x['meta'].get('model') or '?'
+        c = cost(t, pr[m]) if m in pr else None
+        b = cost(t, pr[base]) if base else None
+        calls = sum(1 for s in x['steps'] if s[0] == 'call')
+        rows.append((x, m, calls, t, c, b))
+        tot[0] += c or 0
+        tot[1] += b or 0
+    for x, m, calls, t, c, b in rows:
+        if psv:
+            print('|'.join(str(v) for v in [(x['first'] or '')[:10], sess.name[:8], x['id'][:8], x['meta'].get('agentType', '?'), m,
+                  short(x['meta'].get('description', ''), 60).replace('|', '/'), calls, t['in'] + t['write'], t['read'], t['out'],
+                  '%.4f' % c if c is not None else '?', '%.4f' % b if b is not None else '?', '']))
+        else:
+            print(f"{x['id'][:8]} {x['meta'].get('agentType', '?'):18} {m:18} kroki {calls:3}  in {t['in'] + t['write']:>7} "
+                  f"cache {t['read']:>7} out {t['out']:>6}  ${c if c is None else round(c, 4)}  (bez opt. ${b if b is None else round(b, 4)})")
+    if not psv:
+        print(f"\nRAZEM faktycznie ${tot[0]:.4f}, bez optymalizacji (model {base}) ${tot[1]:.4f}"
+              + (f", oszczędność {100 * (1 - tot[0] / tot[1]):.0f}%" if tot[1] else '') + '  [ceny: .claude/supervisor/PRICES.psv, szacunek]')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--session')
@@ -80,6 +146,8 @@ def main():
     ap.add_argument('--agent', help='typ agenta (np. model-supervisor): on i jego potomkowie')
     ap.add_argument('--full', help='id agenta (lub jego początek)')
     ap.add_argument('--last', type=int, default=0, help='tylko N ostatnich agentów najwyższego poziomu')
+    ap.add_argument('--stats', action='store_true', help='tokeny i koszt (faktyczny vs bez optymalizacji) agentów sesji')
+    ap.add_argument('--psv', action='store_true', help='z --stats: wiersze do .claude/supervisor/STATS.psv')
     a = ap.parse_args()
 
     proj = project_dir()
@@ -99,6 +167,10 @@ def main():
         sys.exit('nie ma sesji ' + a.session)
     agents = [read_agent(f) for f in (sess / 'subagents').glob('agent-*.jsonl')]
     agents.sort(key=lambda x: x['first'] or '')
+
+    if a.stats:
+        stats(sess, [x for x in agents if not a.agent or x['meta'].get('agentType') == a.agent], a.psv)
+        return
 
     if a.full:
         ag = next((x for x in agents if x['id'].startswith(a.full)), None)

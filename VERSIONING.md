@@ -23,7 +23,7 @@ The highest applicable number wins; MINOR resets PATCH, MAJOR resets both.
 - Test builds use the target version (same `versionCode`, installable over each other); they differ by SHA-256 in `PROGRESS.psv`.
 - Fixes found while testing an unreleased version go into it without a new number.
 - No release for docs, help or a single cosmetic fix; PATCH alone only for a blocking bug (crash, data loss, wrong function).
-- Release = all `DEVICE_TESTS.psv` points confirmed on a phone + owner's consent.
+- Release = all `DEVICE_TESTS.psv` points confirmed on a phone + owner's consent. After a Release the PSV state files (`DEVICE_TESTS`, `PROGRESS`, done rows of `BACKLOG`) are cleared and numbering restarts; history stays in the release tag (`git show vX.Y.Z:<file>`).
 
 ## Minimum scope and spacing
 | Release | Minimum scope | Minimum gap |
@@ -31,6 +31,8 @@ The highest applicable number wins; MINOR resets PATCH, MAJOR resets both.
 | MINOR / MAJOR | 3 user-visible features, or 2 features + 5 fixes | 14 days |
 | PATCH | 3 bug fixes | 7 days |
 | Urgent PATCH | 1 fix: crash, data loss, install/update failure, file-write bug | none |
+
+The gap runs from the previous Release's publication date. Exception recorded: 2.0.0 was published two days after 1.0.0 (owner's decision, MAJOR for the data-format break); the next MINOR (2.1.0) waits until 14 days after 2.0.0, i.e. not before 2026-12-28.
 
 Docs, help, tests, scripts and refactors do not count. Until scope and gap are met, changes wait on the working branch. 1.0.0 has no gap (series start).
 
