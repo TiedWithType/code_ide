@@ -10,7 +10,7 @@
 :root{--surface:#2b2930;--text:#e6e0e9;--muted:#cac4d0;--line:#938f99;--accent:#d0bcff;--error:#f2b8b5;--field:#00000000;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:transparent;color:var(--text);font:14px/1.4 "Google Sans",system-ui,Roboto,sans-serif;user-select:none}
-body{min-height:100vh;display:flex;align-items:center;padding:8px 0;overflow-y:auto}
+body{min-height:100vh;display:flex;align-items:safe center;padding:8px 0;overflow-y:auto}
 .card{background:var(--surface);border-radius:28px;padding:24px 24px 12px;width:100%;max-width:420px;margin:auto;display:flex;flex-direction:column;gap:14px}
 h1{font-weight:400;font-size:22px;line-height:28px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .check{background-color:#fff;background-image:linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%),linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%);background-size:12px 12px;background-position:0 0,6px 6px}
@@ -218,7 +218,8 @@ $("ok").onclick=()=>{
 };
 $("cancel").onclick=()=>send("codeide-color:cancel");
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("cancel").click();});
-window.addEventListener("resize",()=>schedule());
+window.addEventListener("resize",()=>{schedule();if(document.activeElement===txt)txt.scrollIntoView({block:"center"});});
+txt.addEventListener("focus",()=>setTimeout(()=>txt.scrollIntoView({block:"center",behavior:"smooth"}),250));
 drawRecent();
 render();
 </script>

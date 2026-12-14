@@ -47,10 +47,9 @@ class ThemeCard(context: Context) : LinearLayout(context) {
             alpha = 0.7f
         }
         head.apply {
-            orientation = HORIZONTAL
-            gravity = android.view.Gravity.BOTTOM
-            addView(title, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { weight = 0f })
-            addView(authorView, LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(8) })
+            orientation = VERTICAL   // autor pod nazwą motywu
+            addView(title, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            addView(authorView, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(1) })
         }
         addView(head)
         code.apply {

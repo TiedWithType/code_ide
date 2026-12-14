@@ -11,7 +11,6 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.code.ide.help.AssetPages
 import com.code.ide.ui.AppUi
-import kotlin.math.min
 
 /**
  * Okno wyboru koloru: strona assets/colorpicker/index.html w WebView (sRGB, kontrast WCAG), serwowana przez
@@ -32,6 +31,7 @@ open class ColorPickerDialog(context: Context) : Dialog(context) {
 
     init {
         requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+        window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
     }
 
     fun setShowOldColor(show: Boolean) { showOld = show }
@@ -76,10 +76,9 @@ open class ColorPickerDialog(context: Context) : Dialog(context) {
         super.show()
         window?.let { w ->
             w.setBackgroundDrawable(ColorDrawable(0))
+            // okno na cały ekran i adjustResize: gdy wyskoczy klawiatura, WebView się zmniejsza, a strona przewija pole na widok
             w.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-            val m = context.resources.displayMetrics
-            val height = min(m.heightPixels * 0.92f, 640f * m.density).toInt()
-            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, height)
+            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         }
     }
 
