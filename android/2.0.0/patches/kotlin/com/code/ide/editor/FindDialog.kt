@@ -13,6 +13,7 @@ import android.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.WindowManager
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -121,6 +122,10 @@ object FindDialog {
             val from = SearchReplace.startFor(text, e.selectionStart, e.selectionEnd, q, icase.isChecked, regex.isChecked, word.isChecked)
             val hit = SearchReplace.locate(text, q, from, icase.isChecked, regex.isChecked, word.isChecked, true)
             if (hit == null) { input.error = AppUi.text(a, "generic_not_found"); return }
+            // klawiatura ma przejść z okna do edytora bez chowania: fokus i selekcja przed zamknięciem okna, pokazanie od razu po nim
+            e.requestFocus()
+            e.setSelection(hit[0], hit[1])
+            dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_UNCHANGED)
             dialog.dismiss()
             select(a, hit)
         }
@@ -154,8 +159,8 @@ object FindDialog {
         val e = a.textEditor
         e.requestFocus()
         e.setSelection(hit[0], hit[1])
+        (a.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.showSoftInput(e, 0)
         e.post {
-            (a.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.showSoftInput(e, 0)
             mode?.finish()
             val cb = object : ActionMode.Callback2() {
                 private val watcher = object : SpanWatcher {
