@@ -2,21 +2,12 @@ package com.code.ide.editor
 
 import com.code.ide.CodeActivity
 import android.app.AlertDialog
-import android.content.Context
-import android.graphics.Rect
 import android.preference.PreferenceManager
 import android.text.InputType
-import android.text.Selection
-import android.text.SpanWatcher
-import android.text.Spannable
-import android.text.Spanned
-import android.view.ActionMode
 import android.view.KeyEvent
-import android.view.Menu
-import android.view.MenuItem
 import android.view.View
 import android.view.inputmethod.EditorInfo
-import android.view.inputmethod.InputMethodManager
+import android.view.WindowManager
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Switch
@@ -27,7 +18,7 @@ import com.code.ide.ui.Ui
 /**
  * Szukaj i zamień: okno dialogowe z polami „Wzorzec” i „Zamień na” (etykieta na ramce) oraz przełącznikami jak w Ustawieniach:
  * wyrażenie regularne (domyślnie włączone), ignoruj wielkość liter, zastąp wszystkie.
- * „Szukaj” zaznacza pierwsze wystąpienie (kolejne zatwierdzenie tego samego zapytania idzie do następnego, z zawijaniem);
+ * „Szukaj” ustawia kursor na pierwszym wystąpieniu (kolejne zatwierdzenie idzie do następnego, z zawijaniem);
  * „Zamień” podmienia następne trafienie albo – z przełącznikiem „Zastąp wszystkie” – wszystkie, jako jedną zmianę do cofnięcia.
  * Ustawienia i ostatnie zapytanie są pamiętane. Skrót „Szukaj dalej” – [again]. Logika: [SearchReplace].
  */
@@ -80,7 +71,7 @@ object FindDialog {
             addView(regex, LinearLayout.LayoutParams(-1, -2).apply { topMargin = gap })
             addView(icase); addView(all)
         }
-        val dialog = AppUi.show(AlertDialog.Builder(a)
+        val dialog = AppUi.show(AppUi.destructive(AlertDialog.Builder(a), android.content.DialogInterface.BUTTON_NEGATIVE)
             .setTitle(AppUi.text(a, "find_title"))
             .setView(box)
             .setPositiveButton(AppUi.text(a, "find_do_replace"), null)
@@ -102,7 +93,7 @@ object FindDialog {
             val from = SearchReplace.startFor(text, e.selectionStart, e.selectionEnd, q, icase.isChecked, regex.isChecked, false)
             val hit = SearchReplace.locate(text, q, from, icase.isChecked, regex.isChecked, false, true)
             if (hit == null) { query.error = AppUi.text(a, "generic_not_found"); return }
-            finish(a, dialog, query)
+            finish(a, dialog)
             select(a, hit)
         }
         fun replace() {
@@ -118,7 +109,7 @@ object FindDialog {
                     e.editableText.replace(d[0], d[1], out, d[0], d[2])   // jedna zmiana najmniejszego fragmentu – cofanie jednym krokiem
                     e.setSelection(minOf(d[0], e.text.length))
                 }
-                finish(a, dialog, query)
+                finish(a, dialog)
                 Toast.makeText(a.applicationContext, AppUi.text(a, "find_replaced", n), Toast.LENGTH_SHORT).show()
             } else {
                 val hit = SearchReplace.replaceTarget(e.text, e.selectionStart, e.selectionEnd, q, icase.isChecked, regex.isChecked)
@@ -126,7 +117,7 @@ object FindDialog {
                 val text = SearchReplace.replacementFor(e.text.subSequence(hit[0], hit[1]), q, r, icase.isChecked, regex.isChecked)
                 e.editableText.replace(hit[0], hit[1], text)
                 e.setSelection(hit[0] + text.length)
-                finish(a, dialog, query)
+                finish(a, dialog)
             }
         }
         dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener { replace() }
@@ -143,17 +134,11 @@ object FindDialog {
         AppUi.showKeyboard(dialog, query)
     }
 
-    /**
-     * Zamyka okno bez skoku klawiatury: schowanie przy zamykaniu, a po ułożeniu układu edytora (po animacji okna) jedno pokazanie;
-     * wcześniej klawiatura znikała z oknem i pojawiała się ponownie, a układ edytora skakał dwa razy.
-     */
-    private fun finish(a: CodeActivity, dialog: AlertDialog, input: View) {
-        val imm = a.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
-        imm?.hideSoftInputFromWindow(input.windowToken, 0)
+    /** Zamyka okno; fokus wraca do edytora jeszcze przed zamknięciem, a klawiatury nie chowam ani nie pokazuję ręcznie (skakała). */
+    private fun finish(a: CodeActivity, dialog: AlertDialog) {
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_UNCHANGED)
+        a.textEditor.requestFocus()
         dialog.dismiss()
-        val e = a.textEditor
-        e.requestFocus()
-        e.postDelayed({ if (!a.isFinishing) imm?.showSoftInput(e, 0) }, 250)
     }
 
     /** Skrót „Szukaj dalej”: ostatnie zapytanie od końca zaznaczenia, z zawijaniem; bez zapytania otwiera okno. */
@@ -170,53 +155,10 @@ object FindDialog {
         select(a, hit)
     }
 
-    private var mode: ActionMode? = null
-
-    /** Zaznacza trafienie i pokazuje systemowy, pływający pasek akcji (wytnij, kopiuj, wklej, zaznacz wszystko). */
+    /** Kursor na początku trafienia. */
     private fun select(a: CodeActivity, hit: IntArray) {
         val e = a.textEditor
         e.requestFocus()
-        e.setSelection(hit[0], hit[1])
-        e.postDelayed({
-            if (a.isFinishing) return@postDelayed
-            mode?.finish()
-            val cb = object : ActionMode.Callback2() {
-                private val watcher = object : SpanWatcher {
-                    override fun onSpanAdded(t: Spannable, w: Any, s: Int, e2: Int) {}
-                    override fun onSpanRemoved(t: Spannable, w: Any, s: Int, e2: Int) {}
-                    override fun onSpanChanged(t: Spannable, w: Any, os: Int, oe: Int, ns: Int, ne: Int) {
-                        if (w !== Selection.SELECTION_START && w !== Selection.SELECTION_END) return
-                        if (e.selectionStart == e.selectionEnd) mode?.finish() else mode?.invalidateContentRect()
-                    }
-                }
-                override fun onCreateActionMode(m: ActionMode, menu: Menu): Boolean {
-                    menu.add(0, android.R.id.cut, 0, android.R.string.cut)
-                    menu.add(0, android.R.id.copy, 1, android.R.string.copy)
-                    menu.add(0, android.R.id.paste, 2, android.R.string.paste)
-                    menu.add(0, android.R.id.selectAll, 3, android.R.string.selectAll)
-                    e.text.setSpan(watcher, 0, e.text.length, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
-                    return true
-                }
-                override fun onPrepareActionMode(m: ActionMode, menu: Menu) = false
-                override fun onActionItemClicked(m: ActionMode, item: MenuItem): Boolean {
-                    e.onTextContextMenuItem(item.itemId)
-                    if (item.itemId != android.R.id.selectAll) m.finish()
-                    return true
-                }
-                override fun onDestroyActionMode(m: ActionMode) { e.text.removeSpan(watcher); if (mode === m) mode = null }
-                override fun onGetContentRect(m: ActionMode, v: View, outRect: Rect) {
-                    val l = e.layout ?: return
-                    val lo = minOf(e.selectionStart, e.selectionEnd).coerceAtLeast(0)
-                    val hi = maxOf(e.selectionStart, e.selectionEnd).coerceAtLeast(0)
-                    val l1 = l.getLineForOffset(lo); val l2 = l.getLineForOffset(hi)
-                    val x1 = l.getPrimaryHorizontal(lo); val x2 = l.getPrimaryHorizontal(hi)
-                    val left = if (l1 == l2) minOf(x1, x2) else 0f
-                    val right = if (l1 == l2) maxOf(x1, x2) else l.width.toFloat()
-                    outRect.set((left + e.totalPaddingLeft - e.scrollX).toInt(), l.getLineTop(l1) + e.totalPaddingTop - e.scrollY,
-                        (right + e.totalPaddingLeft - e.scrollX).toInt(), l.getLineBottom(l2) + e.totalPaddingTop - e.scrollY)
-                }
-            }
-            mode = e.startActionMode(cb, ActionMode.TYPE_FLOATING)
-        }, 300)
+        e.setSelection(hit[0])
     }
 }

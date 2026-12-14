@@ -133,19 +133,22 @@ object AppUi {
     fun outlinedField(input: TextView) {
         val c = input.context
         val d = c.resources.displayMetrics.density
+        // wymiary i kolory jak pole „Nazwa pliku” w oknie plików (res/drawable/file_name_underline + układ file_dialog)
+        val radius = id(c, "r_toggle", "dimen").takeIf { it != 0 }?.let { c.resources.getDimension(it) } ?: (6 * d)
         fun box(stroke: Float, color: Int) = android.graphics.drawable.GradientDrawable().apply {
-            cornerRadius = 10 * d
+            cornerRadius = radius
             setStroke((stroke * d).toInt(), color)
         }
         input.background = android.graphics.drawable.StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_focused), box(2f, c.getColor(color(c, "accent_primary"))))
-            addState(intArrayOf(), box(1f, c.getColor(android.R.color.system_neutral2_400)))
+            addState(intArrayOf(), box(1f, c.getColor(color(c, "text_secondary"))))
         }
-        val h = (12 * d).toInt(); val v = (8 * d).toInt()
-        input.setPadding(h, v, h, v)
-        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-        input.setTextColor(c.getColor(color(c, "text_primary")))
-        input.setHintTextColor(c.getColor(android.R.color.system_neutral2_400))
+        input.setPadding((12 * d).toInt(), (8 * d).toInt(), (12 * d).toInt(), (4 * d).toInt())
+        input.minimumHeight = (48 * d).toInt()
+        input.gravity = android.view.Gravity.CENTER_VERTICAL
+        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        input.setTextColor(c.getColor(color(c, "accent_primary")))
+        input.setHintTextColor(c.getColor(color(c, "text_secondary")))
     }
 
     /**
@@ -175,7 +178,7 @@ object AppUi {
         return android.widget.FrameLayout(c).apply {
             clipChildren = false
             addView(input, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = (8 * d).toInt() })
-            addView(tag, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP or android.view.Gravity.START).apply { marginStart = (14 * d).toInt() })
+            addView(tag, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP or android.view.Gravity.START).apply { marginStart = (16 * d).toInt() })
         }
     }
 
