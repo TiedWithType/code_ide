@@ -52,6 +52,8 @@ You may start subagents (Agent tool) and use skills (Skill tool) **when that is 
 alone**. Typical cases:
 
 - a broad inventory: grep across many files, list call sites, measure sizes;
+- the repo's own agents, preferred over ad-hoc briefs: `code-locator` (Haiku, where something lives, file:line),
+  `code-auditor` (Sonnet, audit of a named scope), `release-auditor` (Sonnet, published Release vs repo facts);
 - a second opinion on a risky plan;
 - a skill that already covers the question (e.g. `claude-api` for current prices, `code-review` for a diff).
 
