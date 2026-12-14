@@ -67,6 +67,8 @@ Release: `main` only on request; the owner makes the tag and Release (cloud sess
 - Builds are not byte-reproducible (ZIP timestamps) — compare entry contents, not the APK hash.
 - Every user-visible change = a point in `DEVICE_TESTS.psv`; tick phone confirmations there and in `PROGRESS.psv`.
 - Filter long tool output (`| tail`, `grep`).
+- Repo agents (`.claude/agents/`): `code-locator` (Haiku) before a broad grep or reading a large file – returns file:line
+  instead of search output; `code-auditor` (Sonnet) for an audit/review of a named scope; `release-auditor` after a Release.
 - Before a large or critical task (redesign, audit, many files, release), ask the `model-supervisor` agent
   (`.claude/agents/model-supervisor.md`, Haiku, cheap): model/effort for the session and subagents, token and cost
   estimate, tightened prompt. Switch the model (`/model`) only on its clear recommendation; small edits skip it.
