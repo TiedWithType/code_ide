@@ -4,18 +4,15 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.util.TypedValue
-import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
-import android.widget.TextView
 import com.code.ide.ui.AppUi
 
 /**
- * Okno-karuzela kart motywów (kod czcionką i rozmiarem edytora): u góry nazwa karty na środku (zmienia się przy
- * przewijaniu), na dole po lewej „Aktualny”, gdy na środku jest [current], po prawej Anuluj i [pickLabel] (wybiera
+ * Okno-karuzela kart motywów ([ThemeCard] jak na liście motywów użytkownika: nazwa, autor, podgląd kodu); na dole po lewej „Aktualny”, gdy na środku jest [current], po prawej Anuluj i [pickLabel] (wybiera
  * kartę ze środka; dotknięcie karty też wybiera). Wspólne dla wyboru motywu i kopiowania motywu wbudowanego.
  */
 object ThemeCarousel {
@@ -26,14 +23,6 @@ object ThemeCarousel {
         val cardWidth = (screen * 0.8f).toInt()
         var dialog: AlertDialog? = null
         var centered = selected
-        val heading = TextView(a).apply {
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
-            setTextColor(a.getColor(AppUi.id(a, "text_primary", "color")))
-            gravity = Gravity.CENTER
-            maxLines = 1
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            setPadding(dp(24), dp(20), dp(24), dp(8))
-        }
         val row = LinearLayout(a).apply { setPadding((screen - cardWidth) / 2, dp(8), (screen - cardWidth) / 2, dp(8)) }
         val scroll = HorizontalScrollView(a).apply {
             isHorizontalScrollBarEnabled = false
@@ -44,8 +33,8 @@ object ThemeCarousel {
             pick(i)
         }
         for (i in names.indices) {
-            val card = ThemeCard(a).bind(theme(i), names[i], i == current, showTitle = false)
-            card.minimumHeight = (a.resources.displayMetrics.heightPixels * 0.42f).toInt()   // więcej miejsca na podgląd
+            // ta sama karta i wielkość co na liście motywów użytkownika: nazwa, pod nią autor, podgląd kodu
+            val card = ThemeCard(a).bind(theme(i), names[i], i == current, author = author(i))
             card.setOnClickListener { choose(i) }
             row.addView(card, LinearLayout.LayoutParams(cardWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
                 .apply { if (i > 0) marginStart = dp(12) })
@@ -61,13 +50,6 @@ object ThemeCarousel {
         }
         fun update(i: Int) {
             centered = i
-            val by = author(i)
-            heading.text = if (by.isNullOrEmpty()) names[i] else android.text.SpannableStringBuilder(names[i]).apply {
-                val s = length
-                append("\n").append(by)   // autor w drugiej linii, pod nazwą
-                setSpan(android.text.style.RelativeSizeSpan(0.6f), s, length, 0)
-                setSpan(android.text.style.ForegroundColorSpan(a.getColor(AppUi.id(a, "text_secondary", "color"))), s, length, 0)
-            }
             dialog?.getButton(AlertDialog.BUTTON_NEUTRAL)?.visibility = if (i == current) View.VISIBLE else View.INVISIBLE
         }
         fun centerOn(i: Int, smooth: Boolean) {
@@ -85,7 +67,7 @@ object ThemeCarousel {
         }
         val content = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
-            addView(heading)
+            setPadding(0, dp(16), 0, 0)
             addView(scroll)
         }
         val b = AlertDialog.Builder(a).setView(content)
