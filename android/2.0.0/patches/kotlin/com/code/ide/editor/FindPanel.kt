@@ -66,10 +66,13 @@ object FindPanel {
         isChecked = on
         setBackgroundResource(dr(a, "toggle_style"))
         contentDescription = desc
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
         typeface = Typeface.DEFAULT_BOLD
         gravity = Gravity.CENTER
+        includeFontPadding = false
+        isAllCaps = false
         if (icon != null) { setCompoundDrawablesWithIntrinsicBounds(0, dr(a, icon), 0, 0); setPadding(0, dp(a, 6), 0, 0) }
+        else setPadding(0, 0, 0, 0)   // tło toggle_style ma własne wcięcia – bez tego etykieta „ab” zjeżdża w dół i się ucina
         layoutParams = LinearLayout.LayoutParams(0, dp(a, 40), 1f)
     }
 
@@ -97,6 +100,7 @@ object FindPanel {
         a.findCount = counter
         fun row(vararg v: View) = LinearLayout(a).apply {
             orientation = LinearLayout.HORIZONTAL
+            isBaselineAligned = false   // inaczej etykieta „ab” wyrównuje się do linii bazowej pustych przycisków z ikonami
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
             v.forEach { addView(it) }
         }
