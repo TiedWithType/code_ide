@@ -1,0 +1,9 @@
+#STATS v1|1 wiersz=1 uruchomienie agenta; dopisuje nadzorca z `python3 -I tools/agent_log.py --stats --psv`, bez duplikatów (klucz: agent_id)|pola: data|sesja|agent_id|typ|model|opis|kroki|in|cache_read|out|koszt_usd|koszt_bez_optymalizacji_usd|opt
+2026-12-13|76609d7b|a63cc789|web-fetch|claude-haiku-5-5|Fetch Gitling repo info|1|16776|3950|1442|0.0029|0.1135|
+2026-12-14|76609d7b|a5ef6aab|model-supervisor|claude-haiku-5-5|Model/cost advice for task|1|15217|10920|4359|0.0042|0.1654|
+2026-12-14|76609d7b|aca1d5dd|model-supervisor|claude-haiku-5-5|Test delegacji nadzorcy|0|10640|0|650|0.0017|0.0662|
+2026-12-14|76609d7b|aa57d0e2|model-supervisor|claude-haiku-5-5|Wycena release 2.0.0|1|25718|22210|5734|0.0063|0.2477|
+2026-12-14|76609d7b|aaba3cef|model-supervisor|claude-haiku-5-5|Projekt agenta audytu release|1|25794|22320|5217|0.0061|0.2378|
+2026-12-14|76609d7b|a424c7f1|general-purpose|claude-sonnet-5-5|Test release-auditor 2.0.0|8|96879|513762|3982|0.3334|0.6668|
+2026-12-14|76609d7b|a4d89373|model-supervisor|claude-haiku-5-5|Analiza potrzebnych subagentów|5|29322|129390|11557|0.0107|0.4036|
+2026-12-14|76609d7b|a51b3531|model-supervisor|claude-haiku-5-5|Prompt: poprawka commitu main|1|27728|22713|3831|0.0056|0.2198|

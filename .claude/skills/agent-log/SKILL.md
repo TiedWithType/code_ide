@@ -13,6 +13,7 @@ Read-only. Source: the transcripts Claude Code keeps in `~/.claude/projects/<pro
    python3 -I tools/agent_log.py --agent model-supervisor  # the supervisor and everything it delegated
    python3 -I tools/agent_log.py --last 3                  # 3 latest top-level agents
    python3 -I tools/agent_log.py --full <id>               # one agent: brief, every tool call/result, answer
+   python3 -I tools/agent_log.py --stats                   # tokens and cost per agent: actual vs without optimisation (estimate)
    python3 -I tools/agent_log.py --sessions                # other sessions; then --session <id>
    ```
 2. Reply in Polish, briefly: a table with agent, model, task, step count, errors, status. Then flag what needs

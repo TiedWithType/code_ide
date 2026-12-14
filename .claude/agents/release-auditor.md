@@ -30,8 +30,9 @@ optionally the expected APK SHA-256 and the path of the release-notes file.
    differs); `releases/latest` is this release unless a newer version exists.
 4. **Docs vs facts**
    a. Published SHA-256 appears (full) in `android/X.Y.Z/README.md` and (prefix) in a `b` line of `PROGRESS.psv` for X.Y.Z.
+      State files are cleared after a Release: read them from the release tag (`git show vX.Y.Z:PROGRESS.psv`), not from the working tree.
    b. `CODENAME` in `android/X.Y.Z/patches/apply.py` = codename in `VERSIONING.md` = codename in the Release title.
-   c. `DEVICE_TESTS.psv` rows of version X.Y.Z: every status `ok` → OK; any `n` = UWAGA (untested, list numbers); any `b` = BŁĄD.
+   c. `DEVICE_TESTS.psv` at the release tag (`git show vX.Y.Z:DEVICE_TESTS.psv`), rows of version X.Y.Z: every status `ok` → OK; any `n` = UWAGA (untested, list numbers); any `b` = BŁĄD.
       Never mark a point OK yourself.
    d. Counts in `README.md` match the repo: languages = number of `LABEL` in `syntax/modes/catalog`; preset entries in
       `docs/code-ide-preset.json`; theme files in `docs/themes/*/` and inside `docs/themes/*.zip` (`unzip -l`).
