@@ -3,16 +3,16 @@
 [English](#english) · [Polski](#polski)
 
 <p>
-<img src="docs/screenshots/editor-extra-keys.jpg" alt="Editor with the extra keys row" width="190" /> <img src="docs/screenshots/suggestion-bar.jpg" alt="Suggestion bar" width="190" /> <img src="docs/screenshots/editor-css.jpg" alt="CSS editing" width="190" /> <img src="docs/screenshots/change-syntax.jpg" alt="Change syntax" width="190" />
+<img src="docs/screenshots/find-replace.jpg" alt="Find and replace" width="190" /> <img src="docs/screenshots/color-picker.jpg" alt="Color picker" width="190" /> <img src="docs/screenshots/change-syntax.jpg" alt="Syntax picker" width="190" /> <img src="docs/screenshots/more-sheet.jpg" alt="More sheet" width="190" />
 </p>
 <p>
-<img src="docs/screenshots/snippets-and-blocks.jpg" alt="Snippets and code blocks" width="190" /> <img src="docs/screenshots/add-code-block.jpg" alt="Add code block" width="190" /> <img src="docs/screenshots/edit-snippet.jpg" alt="Edit snippet" width="190" /> <img src="docs/screenshots/storage-folders.jpg" alt="Storage and folders" width="190" />
+<img src="docs/screenshots/theme-picker.jpg" alt="Theme carousel" width="190" /> <img src="docs/screenshots/custom-themes.jpg" alt="Custom themes" width="190" /> <img src="docs/screenshots/theme-editor.jpg" alt="Theme editor" width="190" /> <img src="docs/screenshots/settings-editor.jpg" alt="Editor settings" width="190" />
 </p>
 <p>
-<img src="docs/screenshots/file-systems.jpg" alt="File systems" width="190" /> <img src="docs/screenshots/settings.jpg" alt="Settings" width="190" /> <img src="docs/screenshots/theme-picker.jpg" alt="Theme picker" width="190" /> <img src="docs/screenshots/theme-editor.jpg" alt="Theme editor" width="190" />
+<img src="docs/screenshots/code-blocks.jpg" alt="Code blocks" width="190" /> <img src="docs/screenshots/edit-block.jpg" alt="Edit code block" width="190" /> <img src="docs/screenshots/edit-snippet.jpg" alt="Edit Emmet snippet" width="190" /> <img src="docs/screenshots/wrap-emmet.jpg" alt="Wrap with abbreviation" width="190" />
 </p>
 <p>
-<img src="docs/screenshots/color-picker.jpg" alt="Color picker" width="190" /> <img src="docs/screenshots/help.jpg" alt="Help" width="190" />
+<img src="docs/screenshots/storage-folders.jpg" alt="Storage and folders" width="190" /> <img src="docs/screenshots/folder-name.jpg" alt="Folder name" width="190" /> <img src="docs/screenshots/file-chooser.jpg" alt="File chooser" width="190" /> <img src="docs/screenshots/settings.jpg" alt="Settings" width="190" />
 </p>
 
 ## English
