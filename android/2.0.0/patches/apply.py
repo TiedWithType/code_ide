@@ -1839,7 +1839,8 @@ M5AD_STRINGS = {
                'find_title': 'Find and replace', 'find_pattern': 'Pattern', 'find_replace_with': 'Replace with',
                'find_switch_regex': 'Regular expression', 'find_switch_case': 'Ignore case', 'find_switch_all': 'Replace all',
                'find_do_find': 'Find', 'find_do_replace': 'Replace', 'find_replaced': 'Replaced: %d',
-               'find_bad_pattern': 'Invalid regular expression'},
+               'find_bad_pattern': 'Invalid regular expression',
+               'snip_add_emmet': 'Add Emmet abbreviation'},
     'values-pl': {'legacy_data_title': 'Dane ze starszej wersji',
                   'legacy_data_message': 'Code IDE 2.0 nie odczyta danych zapisanych przez wersję 1.x (otwarte karty, ostatnie '
                                          'pliki, foldery, motywy i ustawienia). Wyczyść je, aby kontynuować. Pliki na urządzeniu '
@@ -1870,7 +1871,8 @@ M5AD_STRINGS = {
                'find_title': 'Szukaj i zamień', 'find_pattern': 'Wzorzec', 'find_replace_with': 'Zamień na',
                'find_switch_regex': 'Wyrażenie regularne', 'find_switch_case': 'Ignoruj wielkość liter', 'find_switch_all': 'Zastąp wszystkie',
                'find_do_find': 'Szukaj', 'find_do_replace': 'Zamień', 'find_replaced': 'Zamieniono: %d',
-               'find_bad_pattern': 'Niepoprawne wyrażenie regularne'}}
+               'find_bad_pattern': 'Niepoprawne wyrażenie regularne',
+                  'snip_add_emmet': 'Dodaj skrót Emmet'}}
 
 
 def find_bar_layout(R):
@@ -1890,7 +1892,7 @@ def find_bar_layout(R):
 MOVED = {'AppText': ('AppText', 'ui'), 'AppUi': ('AppUi', 'ui'), 'AssetPages': ('AssetPages', 'help'), 'AtomicStore': ('AtomicStore', 'document'), 'B64': ('B64', 'util'), 'BackHook': ('BackHook', 'ui'), 'BlockHighlighter': ('BlockHighlighter', 'emmet'), 'BlockSyntax': ('BlockSyntax', 'emmet'), 'CloseFileDialogUi': ('CloseFileDialogUi', 'ui'), 'CodeBlocks': ('CodeBlocks', 'emmet'), 'DocumentStreamWriter': ('DocumentStreamWriter', 'document'), 'EditorAssist': ('EditorAssist', 'editor'), 'EmmetBridge': ('EmmetBridge', 'emmet'), 'EmmetFields': ('EmmetFields', 'emmet'), 'EmmetSnippetEditActivity': ('EmmetSnippetEditActivity', 'emmet'), 'EmmetSnippets': ('EmmetSnippets', 'emmet'), 'EmmetSnippetsActivity': ('EmmetSnippetsActivity', 'emmet'), 'ExtraRow': ('ExtraRow', 'ui'), 'FieldRanges': ('FieldRanges', 'textops'), 'FileShare': ('FileShare', 'storage'), 'GmsFonts': ('GmsFonts', 'util'), 'HelpLink': ('HelpLink', 'help'), 'LargeFileGuard': ('LargeFileGuard', 'document'), 'LineActions': ('LineActions', 'textops'), 'LineComments': ('LineComments', 'textops'), 'LineText': ('LineText', 'textops'), 'LongLines': ('LongLines', 'textops'), 'MenuTransitions': ('MenuTransitions', 'ui'), 'PairRules': ('PairRules', 'textops'), 'PieceTableFactory': ('PieceTableFactory', 'document'), 'PlatformCompat': ('PathGuard', 'util'), 'ReadOnlyGuard': ('ReadOnlyGuard', 'editor'), 'RecoveryTicker': ('RecoveryTicker', 'document'), 'RetryListing': ('RetryListing', 'fs/tasks'), 'ScrollKeyboardView': ('ScrollKeyboardView', 'ui'), 'ShortcutEditor': ('ShortcutEditor', 'settings'), 'SnippetData': ('SnippetData', 'emmet'), 'StateIo': ('StateIo', 'document'), 'StorageAccess': ('StorageAccess', 'storage'), 'TagPairs': ('TagPairs', 'textops'), 'TagRename': ('TagRename', 'textops'), 'UriBridge': ('UriBridge', 'storage'), 'WordCount': ('WordCount', 'textops')}
 
 
-UNUSED_STRINGS = ('find_regular_expression', 'find_dialog_tip', 'find_replace', 'find_replace_all', 'find_wrap_around')
+UNUSED_STRINGS = ('snip_add', 'find_regular_expression', 'find_dialog_tip', 'find_replace', 'find_replace_all', 'find_wrap_around')
 UNUSED_DRAWABLES = ('button_background_selector', 'divider', 'ignorecase', 'replace', 'toggle_style', 'wraparound',
                     'bg_toggle_on', 'bg_toggle_off')
 
@@ -1915,6 +1917,11 @@ def moved_names(R):
     for q in [R/'AndroidManifest.xml', *R.glob('res/layout*/*.xml'), *R.glob('smali*/**/*.smali')]:
         t = rd(q); u = fix(t)
         if u != t: wr(q, u)
+    # drugi formularz snippetu: blok kodu (kopia wpisu formularza skrótu Emmet)
+    m = R/'AndroidManifest.xml'; x = rd(m)
+    e = re.search(r'<activity [^>]*com\.code\.ide\.emmet\.EmmetSnippetEditActivity[^>]*?(/>|>.*?</activity>)', x, re.S)
+    assert e, 'manifest: EmmetSnippetEditActivity'
+    wr(m, x.replace(e.group(0), e.group(0) + e.group(0).replace('EmmetSnippetEditActivity', 'CodeBlockEditActivity'), 1))
 
 
 def m5ad_packages(R):

@@ -245,7 +245,7 @@ class EmmetSnippetsActivity : Activity() {
             if (line.length > 90) line = line.substring(0, 90) + "…"
             if (SnippetData.isMode(mode)) line = t(if (e.isText) "kind_text" else "kind_emmet") + " · " + line
             row(R_ITEM, k, line).apply {
-                click = { openEditor(mode, k, group, null) }
+                click = { openEditor(mode, k, group, if (e.isText) SnippetData.KIND_TEXT else SnippetData.KIND_EMMET) }
                 longClick = { mutate("deleted") { data.remove(mode, k) } }
             }
         }
@@ -278,9 +278,10 @@ class EmmetSnippetsActivity : Activity() {
     }
 
     private fun openEditor(m: String, shortcut: String?, g: String, kind: String?) {
-        val i = Intent(this, EmmetSnippetEditActivity::class.java).putExtra("mode", m).putExtra("group", g)
+        val block = (kind ?: shortcut?.let { data[m, it]?.kind } ?: SnippetData.defaultKind(m)) == SnippetData.KIND_TEXT
+        val i = Intent(this, if (block) CodeBlockEditActivity::class.java else EmmetSnippetEditActivity::class.java)
+            .putExtra("mode", m).putExtra("group", g)
         if (shortcut != null) i.putExtra("shortcut", shortcut)
-        if (kind != null) i.putExtra("kind", kind)
         startActivity(i)
     }
 
@@ -445,17 +446,16 @@ class EmmetSnippetsActivity : Activity() {
         val add = Ui.drawable(this, "ic_menu_add_snippet").takeIf { it != 0 } ?: android.R.drawable.ic_menu_add
         when (view) {
             V_ROOT -> {
-                menu.add(0, M_ADD, 0, t("add")).setIcon(add).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
-                menu.add(0, M_ADD_BLOCK, 1, t("add_block")).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+                addEntries(menu, add)
                 menu.add(0, M_IMPORT, 2, t("import")).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
                 menu.add(0, M_EXPORT, 3, t("export")).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
             }
             V_LANG -> {
-                menu.add(0, M_ADD, 0, t("add")).setIcon(add).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
-                menu.add(0, M_NEW_GROUP, 1, t("new_group")).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+                addEntries(menu, add)
+                menu.add(0, M_NEW_GROUP, 2, t("new_group")).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
             }
             else -> {
-                menu.add(0, M_ADD, 0, t("add")).setIcon(add).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+                addEntries(menu, add)
                 if (group.isNotEmpty()) {
                     menu.add(0, M_RENAME, 1, t("rename_group")).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
                     menu.add(0, M_DELETE_GROUP, 2, t("delete_group")).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
@@ -466,11 +466,20 @@ class EmmetSnippetsActivity : Activity() {
         return true
     }
 
+    /** „Dodaj skrót Emmet” (tylko w trybach Emmet) i „Dodaj blok kodu” – rodzaj wybiera się tu, a nie w formularzu. */
+    private fun addEntries(menu: Menu, icon: Int) {
+        val emmet = view == V_ROOT || SnippetData.isMode(mode)
+        if (emmet) {
+            menu.add(0, M_ADD, 0, t("add_emmet")).setIcon(icon).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+            menu.add(0, M_ADD_BLOCK, 1, t("add_block")).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+        } else menu.add(0, M_ADD_BLOCK, 0, t("add_block")).setIcon(icon).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+    }
+
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             android.R.id.home -> { @Suppress("DEPRECATION") onBackPressed(); return true }
-            M_ADD -> openEditor(if (view == V_ROOT) "html" else mode, null, if (view == V_GROUP) group else "", null)
-            M_ADD_BLOCK -> openEditor(SnippetData.ALL, null, "", SnippetData.KIND_TEXT)
+            M_ADD -> openEditor(if (view == V_ROOT) "html" else mode, null, if (view == V_GROUP) group else "", SnippetData.KIND_EMMET)
+            M_ADD_BLOCK -> openEditor(if (view == V_ROOT) SnippetData.ALL else mode, null, if (view == V_GROUP) group else "", SnippetData.KIND_TEXT)
             M_IMPORT -> startImport()
             M_EXPORT -> startExport()
             M_HELP -> EmmetSnippets.openHelp(this, if (view != V_ROOT && !SnippetData.isMode(mode)) "blocks" else "custom")
