@@ -18,6 +18,15 @@ object AppUi {
 
     /** Kolor przycisku destrukcyjnego: Material 3, rola „error” w ciemnym schemacie. */
     const val ERROR = 0xFFF2B8B5.toInt()
+    /** Linia podziału i obrys pól kodu (szary, półprzezroczysty – czytelny na jasnym i ciemnym tle). */
+    const val DIVIDER = 0x33808080
+    /** Obrys karty motywu i fala dotyku na niej (tło karty ma kolor motywu). */
+    const val CARD_FRAME = 0x33FFFFFF
+
+    /** Promień zaokrągleń jak w polach tekstowych (@dimen/r_toggle, 6 dp) – karty, pola kodu, paski. */
+    @JvmStatic
+    fun radius(c: Context): Float =
+        id(c, "r_toggle", "dimen").takeIf { it != 0 }?.let { c.resources.getDimension(it) } ?: (6 * c.resources.displayMetrics.density)
 
     @JvmStatic
     fun id(context: Context, name: String, type: String): Int =
@@ -97,7 +106,8 @@ object AppUi {
 
     /**
      * Wygląd okien jak w Material 3: tytuł (22 sp) wyraźnie większy od treści (15 sp, kolor drugorzędny),
-     * przyciski tekstowe bez wersalików w kolorze akcentu, przycisk destrukcyjny w kolorze błędu.
+     * przyciski tekstowe bez wersalików w kolorze akcentu, przycisk destrukcyjny w kolorze błędu; bez wskazanego
+     * przycisku destrukcyjnego w kolorze błędu jest przycisk negatywny („Anuluj”, „Nie”) – jedna reguła dla wszystkich okien.
      * Krótkie etykiety mieszczą się w jednym wierszu; dłuższe system nadal układa w kolumnie.
      */
     @JvmStatic
@@ -120,7 +130,8 @@ object AppUi {
             dialog.getButton(which)?.apply {
                 isAllCaps = false
                 setTextSize(sp, 14f)
-                setTextColor(if (which == destructiveButton) ERROR else accent)
+                val red = if (destructiveButton != null) which == destructiveButton else which == DialogInterface.BUTTON_NEGATIVE
+                setTextColor(if (red) ERROR else accent)
             }
         }
     }
@@ -134,7 +145,7 @@ object AppUi {
         val c = input.context
         val d = c.resources.displayMetrics.density
         // wymiary i kolory jak pole „Nazwa pliku” w oknie plików (res/drawable/file_name_underline + układ file_dialog)
-        val radius = id(c, "r_toggle", "dimen").takeIf { it != 0 }?.let { c.resources.getDimension(it) } ?: (6 * d)
+        val radius = radius(c)
         fun box(stroke: Float, color: Int) = android.graphics.drawable.GradientDrawable().apply {
             cornerRadius = radius
             setStroke((stroke * d).toInt(), color)
@@ -191,7 +202,7 @@ object AppUi {
     fun labeledBox(child: View, label: CharSequence, under: Int? = null): android.widget.FrameLayout {
         val c = child.context
         val d = c.resources.displayMetrics.density
-        val radius = id(c, "r_toggle", "dimen").takeIf { it != 0 }?.let { c.resources.getDimension(it) } ?: (6 * d)
+        val radius = radius(c)
         val bg = under ?: screenBackground(c)
         val frame = android.widget.FrameLayout(c).apply {
             minimumHeight = (48 * d).toInt()

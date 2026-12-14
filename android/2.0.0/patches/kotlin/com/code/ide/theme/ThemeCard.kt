@@ -29,11 +29,11 @@ class ThemeCard(context: Context) : LinearLayout(context) {
     init {
         orientation = VERTICAL
         setPadding(dp(14), dp(10), dp(14), dp(12))
-        val radius = AppUi.id(context, "r_toggle", "dimen").takeIf { it != 0 }?.let { context.resources.getDimension(it) } ?: dp(6).toFloat()   // jak pola tekstowe
+        val radius = AppUi.radius(context)   // jak pola tekstowe
         frame.cornerRadius = radius
         background = frame
         // dotyk: fala przycięta do zaokrąglonej karty (tło karty zostaje kolorem motywu)
-        foreground = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x33FFFFFF), null,
+        foreground = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(AppUi.CARD_FRAME), null,
             GradientDrawable().apply { cornerRadius = radius; setColor(-1) })
         title.apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
@@ -69,7 +69,7 @@ class ThemeCard(context: Context) : LinearLayout(context) {
         authorView.text = author ?: ""
         (code.layoutParams as? LayoutParams)?.topMargin = if (showTitle) dp(8) else 0
         frame.setColor(theme.getBackground())
-        if (selected) frame.setStroke(dp(3), accent) else frame.setStroke(dp(1), 0x33FFFFFF)
+        if (selected) frame.setStroke(dp(3), accent) else frame.setStroke(dp(1), AppUi.CARD_FRAME)
         title.text = name
         title.setTextColor(if (selected) accent else theme.getColor(0))
         authorView.setTextColor(theme.getColor(0))
@@ -87,7 +87,7 @@ class ThemeCard(context: Context) : LinearLayout(context) {
         head.visibility = GONE
         (this.code.layoutParams as? LayoutParams)?.topMargin = 0
         frame.setColor(theme.getBackground())
-        frame.setStroke(dp(1), 0x33FFFFFF)
+        frame.setStroke(dp(1), AppUi.CARD_FRAME)
         this.code.setHorizontallyScrolling(false)
         this.code.setTextColor(theme.getColor(0))
         this.code.text = code

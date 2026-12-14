@@ -38,6 +38,7 @@ import com.code.ide.util.CustomFonts
 import com.code.ide.util.FontTypes
 import com.code.ide.util.FontUtils
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.ListRows
 import com.code.ide.emmet.EmmetSnippets
 import com.code.ide.emmet.CodeBlocksActivity
 import com.code.ide.emmet.EmmetSnippetsActivity
@@ -433,54 +434,15 @@ class Preferences : Activity() {
 
     private fun dp(v: Int) = (resources.displayMetrics.density * v + 0.5f).toInt()
 
-    private fun color(name: String, attr: Int): Int {
-        val id = AppUi.id(this, name, "color")
-        if (id != 0) return getColor(id)
-        val a = obtainStyledAttributes(intArrayOf(attr))
-        return try { a.getColor(0, 0xFF888888.toInt()) } finally { a.recycle() }
-    }
-
     private fun header(key: String) {
-        list.addView(TextView(this).apply {
-            text = t(key)
-            textSize = 13f
-            setTextColor(color("accent_primary", android.R.attr.colorAccent))
-            setPadding(dp(16), dp(20), dp(16), dp(6))
-        })
+        list.addView(ListRows.header(this, t(key)))
     }
 
     private fun row(icon: String?, title: String, sub: String?, widget: View? = null,
                     click: () -> Unit): Row {
-        val line = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(64)
-            setPadding(dp(16), dp(8), dp(16), dp(8))
-            val a = obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
-            background = a.getDrawable(0); a.recycle()
-            setOnClickListener { if (isEnabled) click() }
-        }
-        val res = icon?.let { AppUi.id(this, it, "drawable") } ?: 0
-        if (res != 0) line.addView(ImageView(this).apply {
-            setImageResource(res)
-            imageTintList = ColorStateList.valueOf(color("text_secondary", android.R.attr.textColorSecondary))
-        }, LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginEnd = dp(24) })
-        val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        texts.addView(TextView(this).apply {
-            text = title; textSize = 16f
-            setTextColor(color("text_primary", android.R.attr.textColorPrimary))
-        })
-        val subView = TextView(this).apply {
-            text = sub; textSize = 13f
-            setTextColor(color("text_secondary", android.R.attr.textColorSecondary))
-            visibility = if (sub.isNullOrEmpty()) View.GONE else View.VISIBLE
-        }
-        texts.addView(subView)
-        line.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        if (widget != null) line.addView(widget, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(16) })
-        list.addView(line)
-        return Row(line, subView)
+        val r = ListRows.row(this, icon, title, sub, widget, click = click)
+        list.addView(r.view)
+        return Row(r.view, r.sub)
     }
 
     private class Row(val view: View, val sub: TextView)

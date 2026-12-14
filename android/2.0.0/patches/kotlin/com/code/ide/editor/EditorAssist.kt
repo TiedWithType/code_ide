@@ -269,7 +269,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
         val holder = FrameLayout(activity).apply { addView(card) }
         val window = PopupWindow(holder, width, card.measuredHeight, false).apply {
             setBackgroundDrawable(GradientDrawable().apply {
-                cornerRadius = dp(16).toFloat()
+                cornerRadius = AppUi.radius(activity)
                 setColor(surface)
                 setStroke(dp(1), (secondary and 0x00FFFFFF) or 0x33000000)
             })

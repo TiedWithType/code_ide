@@ -19,6 +19,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.ListRows
 import com.code.ide.storage.StorageAccess
 
 /**
@@ -127,74 +128,31 @@ class StorageActivity : Activity() {
 
     private fun dp(v: Int) = (resources.displayMetrics.density * v + 0.5f).toInt()
 
-    private fun color(name: String, attr: Int): Int {
-        val id = AppUi.id(this, name, "color")
-        if (id != 0) return getColor(id)
-        val a = obtainStyledAttributes(intArrayOf(attr))
-        return try { a.getColor(0, 0xFF888888.toInt()) } finally { a.recycle() }
-    }
-
     private fun header(key: String) {
-        list.addView(TextView(this).apply {
-            text = AppUi.text(this@StorageActivity, key)
-            textSize = 13f
-            setTextColor(color("accent_primary", android.R.attr.colorAccent))
-            setPadding(dp(16), dp(20), dp(16), dp(6))
-        })
+        list.addView(ListRows.header(this, AppUi.text(this, key)))
     }
 
     private fun note(text: String) {
-        list.addView(TextView(this).apply {
-            this.text = text
-            textSize = 13f
-            setTextColor(color("text_secondary", android.R.attr.textColorSecondary))
-            setPadding(dp(16), dp(4), dp(16), dp(8))
-        })
+        list.addView(ListRows.note(this, text))
     }
 
     private fun row(icon: String, title: String, sub: String?, action: String? = null, onAction: (() -> Unit)? = null,
                     click: (() -> Unit)?) {
-        val line = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(64)
-            setPadding(dp(16), dp(8), dp(8), dp(8))
-            if (click != null) {
-                val a = obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
-                background = a.getDrawable(0); a.recycle()
-                setOnClickListener { click() }
+        val a = action?.let { AppUi.id(this, it, "drawable") } ?: 0
+        val button = if (a == 0) null else ImageView(this).apply {
+            setImageResource(a)
+            contentDescription = AppUi.text(this@StorageActivity, "storage_saf_remove")
+            imageTintList = android.content.res.ColorStateList.valueOf(ListRows.color(this@StorageActivity, "text_secondary", android.R.attr.textColorSecondary))
+            scaleType = ImageView.ScaleType.CENTER
+            if (onAction != null) {
+                val b = obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackgroundBorderless))
+                background = b.getDrawable(0); b.recycle()
+                setOnClickListener { onAction() }
             }
+            layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
         }
-        val res = AppUi.id(this, icon, "drawable")
-        if (res != 0) line.addView(ImageView(this).apply {
-            setImageResource(res)
-            imageTintList = android.content.res.ColorStateList.valueOf(color("text_secondary", android.R.attr.textColorSecondary))
-        }, LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginEnd = dp(24) })
-        val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        texts.addView(TextView(this).apply {
-            text = title; textSize = 16f
-            setTextColor(color("text_primary", android.R.attr.textColorPrimary))
-        })
-        if (!sub.isNullOrEmpty()) texts.addView(TextView(this).apply {
-            text = sub; textSize = 13f
-            setTextColor(color("text_secondary", android.R.attr.textColorSecondary))
-            setTextIsSelectable(click == null)
-        })
-        line.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        if (action != null) {
-            val a = AppUi.id(this, action, "drawable")
-            if (a != 0) line.addView(ImageView(this).apply {
-                setImageResource(a)
-                contentDescription = AppUi.text(this@StorageActivity, "storage_saf_remove")
-                imageTintList = android.content.res.ColorStateList.valueOf(color("text_secondary", android.R.attr.textColorSecondary))
-                scaleType = ImageView.ScaleType.CENTER
-                if (onAction != null) {
-                    val b = obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackgroundBorderless))
-                    background = b.getDrawable(0); b.recycle()
-                    setOnClickListener { onAction() }
-                }
-            }, LinearLayout.LayoutParams(dp(48), dp(48)))
-        }
-        list.addView(line)
+        val r = ListRows.row(this, icon, title, sub, button, endPadding = 8, click = click)
+        if (click == null) r.sub.setTextIsSelectable(true)
+        list.addView(r.view)
     }
 }

@@ -191,7 +191,7 @@ abstract class SnippetEditActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-            addView(View(this@SnippetEditActivity).apply { setBackgroundColor(0x33808080) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1))
+            addView(View(this@SnippetEditActivity).apply { setBackgroundColor(AppUi.DIVIDER) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1))
             addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))   // przyciski na dole ekranu
         }
         setContentView(root)
@@ -257,9 +257,9 @@ abstract class SnippetEditActivity : Activity() {
         v.setTextColor(theme.getColor(0))
         v.setPadding(dp(12), dp(10), dp(12), dp(10))
         v.background = GradientDrawable().apply {
-            cornerRadius = dp(8).toFloat()
+            cornerRadius = AppUi.radius(this@SnippetEditActivity)
             setColor(theme.getBackground())
-            setStroke(dp(1), 0x33808080)
+            setStroke(dp(1), AppUi.DIVIDER)
         }
     }
 

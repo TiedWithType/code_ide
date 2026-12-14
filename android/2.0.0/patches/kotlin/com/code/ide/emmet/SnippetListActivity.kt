@@ -12,7 +12,6 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import android.view.inputmethod.InputMethodManager
 import android.widget.BaseAdapter
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -25,6 +24,7 @@ import java.io.IOException
 import com.code.ide.editor.EditorAssist
 import com.code.ide.storage.UriBridge
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.ListRows
 import com.code.ide.ui.Ui
 
 /**
@@ -56,9 +56,6 @@ abstract class SnippetListActivity : Activity() {
     private var data = SnippetData()
     private val rows = ArrayList<Row>()
     private lateinit var adapter: Adapter
-    private lateinit var inputPanel: LinearLayout
-    private lateinit var inputEdit: EditText
-    private var inputHandler: ((String) -> String?)? = null
     private lateinit var previewBar: LinearLayout
     private lateinit var undoBar: LinearLayout
     private lateinit var undoText: TextView
@@ -116,7 +113,6 @@ abstract class SnippetListActivity : Activity() {
     private fun t(key: String) = SnippetText.t(this, key)
     private fun dp(v: Int) = Ui.dp(this, v)
     private val primary get() = Ui.appColor(this, "text_primary", Ui.primary(this))
-    private val secondary get() = Ui.appColor(this, "text_secondary", Ui.secondary(this))
     private val accent get() = Ui.appColor(this, "accent_primary", Ui.accent(this))
 
     // ---------------------------------------------------------------- układ
@@ -124,21 +120,6 @@ abstract class SnippetListActivity : Activity() {
     private fun buildLayout() {
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val p = dp(12)
-        inputPanel = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(p, p / 2, p, p / 2)
-            visibility = View.GONE
-        }
-        inputEdit = EditText(this).apply {
-            setSingleLine()
-            filters = arrayOf(android.text.InputFilter.LengthFilter(SnippetData.MAX_GROUP_INPUT))
-        }
-        inputPanel.addView(inputEdit, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        inputPanel.addView(Ui.button(this, t("ok")) { submitInput() })
-        inputPanel.addView(Ui.button(this, t("cancel")) { hideInput() })
-        root.addView(inputPanel, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-
         val list = ListView(this)
         adapter = Adapter()
         list.adapter = adapter
@@ -163,7 +144,7 @@ abstract class SnippetListActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(16), p / 2, p, p / 2)
             background = GradientDrawable().apply {
-                cornerRadius = dp(12).toFloat()
+                cornerRadius = AppUi.radius(this@SnippetListActivity)
                 setColor(Ui.attrColor(this@SnippetListActivity, android.R.attr.colorBackgroundFloating, -0xcdcdce))
             }
             elevation = dp(6).toFloat()
@@ -302,27 +283,31 @@ abstract class SnippetListActivity : Activity() {
         rebuild()
     }
 
+    /**
+     * Nazwa grupy w oknie z polem w ramce (jak „Nazwa folderu SAF”); [handler] zwraca klucz błędu albo null.
+     * Przy błędzie okno zostaje otwarte z komunikatem w polu.
+     */
     private fun showInput(initial: String, handler: (String) -> String?) {
-        inputHandler = handler
-        inputEdit.hint = t("group_name")
-        inputEdit.setText(initial)
-        inputEdit.error = null
-        inputPanel.visibility = View.VISIBLE
-        inputEdit.requestFocus()
-        inputEdit.setSelection(inputEdit.text.length)
-        (getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager)?.showSoftInput(inputEdit, 0)
-    }
-
-    private fun hideInput() {
-        inputPanel.visibility = View.GONE
-        inputHandler = null
-        (getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager)?.hideSoftInputFromWindow(inputEdit.windowToken, 0)
-    }
-
-    private fun submitInput() {
-        val h = inputHandler ?: return
-        val err = h(SnippetData.cleanGroup(inputEdit.text.toString()))
-        if (err != null) inputEdit.error = t(err) else { hideInput(); rebuild() }
+        val input = EditText(this).apply {
+            setSingleLine()
+            filters = arrayOf(android.text.InputFilter.LengthFilter(SnippetData.MAX_GROUP_INPUT))
+            hint = t("group_name")
+            setText(initial)
+            setSelection(text.length)
+        }
+        val pad = dp(20)
+        val box = android.widget.FrameLayout(this).apply { setPadding(pad, pad / 2, pad, 0); addView(AppUi.labeled(input)) }
+        val dialog = AppUi.show(android.app.AlertDialog.Builder(this)
+            .setTitle(t("rename_group"))
+            .setView(box)
+            .setPositiveButton(android.R.string.ok, null)
+            .setNegativeButton(android.R.string.cancel, null))
+        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        input.requestFocus()
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+            val err = handler(SnippetData.cleanGroup(input.text.toString()))
+            if (err != null) input.error = t(err) else { dialog.dismiss(); rebuild() }
+        }
     }
 
     // ---------------------------------------------------------------- import / eksport
@@ -421,7 +406,6 @@ abstract class SnippetListActivity : Activity() {
     @Deprecated("Activity API")
     override fun onBackPressed() {
         when {
-            inputPanel.visibility == View.VISIBLE -> hideInput()
             preview -> endPreview()
             else -> @Suppress("DEPRECATION") super.onBackPressed()
         }
@@ -434,8 +418,8 @@ abstract class SnippetListActivity : Activity() {
         val add = Ui.drawable(this, "ic_menu_add_snippet").takeIf { it != 0 } ?: android.R.drawable.ic_menu_add
         menu.add(0, M_ADD, 0, t(addKey)).setIcon(add).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
         if (view == V_ROOT) {
-            menu.add(0, M_IMPORT, 2, t("import")).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
-            menu.add(0, M_EXPORT, 3, t("export")).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+            menu.add(0, M_IMPORT, 2, t("import_all")).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+            menu.add(0, M_EXPORT, 3, t("export_all")).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
         } else if (view == V_GROUP && group.isNotEmpty()) {
             menu.add(0, M_RENAME, 1, t("rename_group")).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
             menu.add(0, M_DELETE_GROUP, 2, t("delete_group")).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
@@ -481,16 +465,11 @@ abstract class SnippetListActivity : Activity() {
         override fun getView(i: Int, convert: View?, parent: ViewGroup?): View {
             val r = rows[i]
             val c = this@SnippetListActivity
-            val p = dp(16)
-            val box = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
-            when (r.type) {
-                R_NOTE -> {
-                    box.setPadding(p, dp(6), p, dp(6))
-                    box.addView(Ui.text(c, r.title, 14f, false, secondary))
-                }
-                R_RADIO -> {
-                    box.setPadding(p, dp(4), p, dp(4))
-                    box.addView(RadioButton(c).apply {
+            val view: View = when (r.type) {
+                R_NOTE -> ListRows.note(c, r.title)
+                R_RADIO -> LinearLayout(c).apply {
+                    setPadding(dp(16), dp(4), dp(16), dp(4))
+                    addView(RadioButton(c).apply {
                         text = r.title
                         isChecked = r.checked
                         isClickable = false
@@ -499,14 +478,10 @@ abstract class SnippetListActivity : Activity() {
                         setTextColor(primary)
                     })
                 }
-                else -> {
-                    box.setPadding(p, dp(10), p, dp(10))
-                    box.addView(Ui.text(c, r.title, 17f, false, primary))
-                    r.sub?.let { box.addView(Ui.text(c, it, 13f, false, secondary)) }
-                }
+                else -> ListRows.row(c, null, r.title, r.sub).view   // jak wiersze Ustawień (16/13 sp, 64 dp)
             }
-            AppUi.applyFont(box)
-            return box
+            AppUi.applyFont(view)
+            return view
         }
     }
 
