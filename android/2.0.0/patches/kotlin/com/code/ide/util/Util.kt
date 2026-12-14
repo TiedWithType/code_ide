@@ -80,6 +80,9 @@ object FontUtils {
 
     @JvmStatic
     fun getTypeface(context: Context, name: String?): Typeface {
+        if (name != null && name.startsWith(CustomFonts.PREFIX)) {
+            return CustomFonts.typeface(context, name.removePrefix(CustomFonts.PREFIX)) ?: Typeface.MONOSPACE
+        }
         val asset = assets[name] ?: return Typeface.MONOSPACE
         synchronized(cache) {
             cache[asset]?.let { return it }

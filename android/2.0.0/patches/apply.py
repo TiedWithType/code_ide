@@ -1824,7 +1824,18 @@ M5AD_STRINGS = {
                'snip_lint_brackets': 'Unbalanced {…} or […] in the abbreviation.',
                'snip_lint_emmet_fail': 'Emmet cannot expand this shortcut – check the abbreviation syntax.',
                'snip_save_anyway': 'Save anyway',
-               'snip_lint_review': 'Review the warnings, or tap again to save anyway.'},
+               'snip_lint_review': 'Review the warnings, or tap again to save anyway.',
+               'custom_font_add': 'Add font…',
+               'custom_font_remove': 'Remove custom font…',
+               'custom_font_remove_title': 'Remove font',
+               'custom_font_remove_confirm': 'Remove the font %1$s?',
+               'custom_font_removed': 'Font removed',
+               'custom_font_added': 'Font added: %1$s',
+               'custom_font_err_too_big': 'The file is larger than %1$d MB',
+               'custom_font_err_limit': 'Limit of %1$d custom fonts reached – remove one first',
+               'custom_font_err_woff': 'Android cannot load WOFF or WOFF2 – convert the font to TTF or OTF',
+               'custom_font_err_format': 'This is not a valid TTF or OTF font',
+               'custom_font_err_read': 'Cannot read the file'},
     'values-pl': {'legacy_data_title': 'Dane ze starszej wersji',
                   'legacy_data_message': 'Code IDE 2.0 nie odczyta danych zapisanych przez wersję 1.x (otwarte karty, ostatnie '
                                          'pliki, foldery, motywy i ustawienia). Wyczyść je, aby kontynuować. Pliki na urządzeniu '
@@ -1840,7 +1851,18 @@ M5AD_STRINGS = {
                'snip_lint_brackets': 'Niezamknięte lub nadmiarowe {…} albo […] w skrócie.',
                'snip_lint_emmet_fail': 'Emmet nie rozwija tego skrótu – sprawdź składnię skrótu.',
                'snip_save_anyway': 'Zapisz mimo to',
-               'snip_lint_review': 'Sprawdź ostrzeżenia albo dotknij ponownie, aby zapisać mimo to.'}}
+               'snip_lint_review': 'Sprawdź ostrzeżenia albo dotknij ponownie, aby zapisać mimo to.',
+               'custom_font_add': 'Dodaj czcionkę…',
+               'custom_font_remove': 'Usuń własną czcionkę…',
+               'custom_font_remove_title': 'Usuń czcionkę',
+               'custom_font_remove_confirm': 'Usunąć czcionkę %1$s?',
+               'custom_font_removed': 'Czcionka usunięta',
+               'custom_font_added': 'Dodano czcionkę: %1$s',
+               'custom_font_err_too_big': 'Plik jest większy niż %1$d MB',
+               'custom_font_err_limit': 'Osiągnięto limit %1$d własnych czcionek – najpierw usuń jedną',
+               'custom_font_err_woff': 'Android nie wczytuje WOFF ani WOFF2 – zamień czcionkę na TTF lub OTF',
+               'custom_font_err_format': 'To nie jest poprawna czcionka TTF ani OTF',
+               'custom_font_err_read': 'Nie można odczytać pliku'}}
 
 
 def m5ad_packages(R):

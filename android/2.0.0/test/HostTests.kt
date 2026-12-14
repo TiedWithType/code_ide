@@ -689,7 +689,7 @@ fun searchReplace() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
@@ -935,4 +935,29 @@ fun blockSyntax() {
     eq("render: za długi numer dosłownie", r.text, "a \$99999999999 b \${99999999999:x} c ")
     eq("render: dobre pole nadal działa", r.fields.size, 2)
     eq("bind: za długi numer bez wyjątku", com.code.ide.compat.CodeBlocks.bind("\$99999999999 <m>", listOf("m"), null), "\$99999999999 \${1:m}")
+}
+
+fun customFonts() {
+    val F = com.code.ide.util.CustomFonts
+    fun head(vararg b: Int) = ByteArray(b.size) { b[it].toByte() }
+    eq("kind: TrueType", F.kind(head(0, 1, 0, 0)), "ttf")
+    eq("kind: true", F.kind("true".toByteArray()), "ttf")
+    eq("kind: OpenType CFF", F.kind("OTTO".toByteArray()), "otf")
+    eq("kind: kolekcja", F.kind("ttcf".toByteArray()), "ttc")
+    eq("kind: WOFF to nie sfnt", F.kind("wOFF".toByteArray()), null)
+    eq("kind: za krótki", F.kind(head(0, 1)), null)
+    eq("kind: PNG", F.kind(head(0x89, 0x50, 0x4E, 0x47)), null)
+    check("isWoff: wOFF i wOF2", F.isWoff("wOFF".toByteArray()) && F.isWoff("wOF2".toByteArray()))
+    check("isWoff: TTF nie", !F.isWoff(head(0, 1, 0, 0)))
+    eq("sanitize: zwykła nazwa", F.sanitize("JetBrains Mono"), "JetBrains Mono")
+    eq("sanitize: ukośniki i ..", F.sanitize("../../etc/passwd"), "etcpasswd")
+    eq("sanitize: kropki zbite", F.sanitize("a..b"), "a.b")
+    eq("sanitize: wiodąca kropka", F.sanitize(".hidden"), "hidden")
+    eq("sanitize: polskie litery", F.sanitize("Źródło Mono"), "Źródło Mono")
+    eq("sanitize: puste → font", F.sanitize("///"), "font")
+    eq("sanitize: null → font", F.sanitize(null), "font")
+    eq("sanitize: długość 48", F.sanitize("x".repeat(200)).length, 48)
+    eq("label: bez rozszerzenia", F.label("Fira Code.ttf"), "Fira Code")
+    eq("label: kropka w nazwie", F.label("Font.v2.otf"), "Font.v2")
+    eq("limity", F.MAX_FILES to F.MAX_BYTES, 10 to 5L * 1024 * 1024)
 }

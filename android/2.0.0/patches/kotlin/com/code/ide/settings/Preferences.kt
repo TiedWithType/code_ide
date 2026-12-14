@@ -30,9 +30,11 @@ import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.Switch
 import android.widget.TextView
+import android.widget.Toast
 import com.code.ide.editor.EditorKeys
 import com.code.ide.help.HelpPageViewer
 import com.code.ide.theme.Theme
+import com.code.ide.util.CustomFonts
 import com.code.ide.util.FontTypes
 import com.code.ide.util.FontUtils
 import com.code.ide.compat.AppUi
@@ -113,9 +115,17 @@ class Preferences : Activity() {
         link(null, "pref_custom_theme", "pref_custom_theme_summary") {
             startActivity(Intent(this, ThemePreferences::class.java))
         }
-        val fonts = arrayOf(FontTypes.DroidSans, FontTypes.SourceCode, FontTypes.Anonymous, FontTypes.DejaVu)
-        // krój czcionki pokazany tą czcionką (wybrana wartość i lista)
-        choice("fontFace", FontTypes.DroidSans, "pref_font_face", "pref_select_font_face", fonts, fonts) { FontUtils.getTypeface(this, fonts[it]) }
+        // czcionki wbudowane, własne (files/fonts) i działania „Dodaj…”/„Usuń…” na końcu listy; krój pokazany tą czcionką
+        val builtin = arrayOf(FontTypes.DroidSans, FontTypes.SourceCode, FontTypes.Anonymous, FontTypes.DejaVu)
+        val custom = CustomFonts.list(this)
+        val labels = builtin.toList() + custom.map { CustomFonts.label(it) } + t("custom_font_add") +
+            (if (custom.isNotEmpty()) listOf(t("custom_font_remove")) else emptyList())
+        val values = builtin.toList() + custom.map { CustomFonts.PREFIX + it } + FONT_ADD +
+            (if (custom.isNotEmpty()) listOf(FONT_REMOVE) else emptyList())
+        choice("fontFace", FontTypes.DroidSans, "pref_font_face", "pref_select_font_face", labels.toTypedArray(), values.toTypedArray(),
+            face = { if (values[it].startsWith("@")) android.graphics.Typeface.DEFAULT else FontUtils.getTypeface(this, values[it]) }) { a ->
+            if (a == FONT_ADD) pickFont() else removeFont(custom)
+        }
         number(FontUtils.SIZE_KEY, FontUtils.SIZE_DEFAULT, "pref_font_size", "pref_select_font_size")
         switch("infoPanel", false, "pref_info_panel", "pref_info_panel_active", "pref_info_panel_inactive")
         switch("lowProfile", false, "pref_low_profile", "pref_low_profile_active", "pref_low_profile_inactive")
@@ -153,6 +163,68 @@ class Preferences : Activity() {
 
     private fun open(target: String) = startActivity(Intent(this, Preferences::class.java).putExtra(EXTRA_PAGE, target))
 
+    // --- własne czcionki ----------------------------------------------------------------------------------------
+
+    private var importingFont = false
+
+    private fun pickFont() {
+        if (importingFont) return
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("*/*")
+            .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("font/ttf", "font/otf", "font/sfnt", "font/collection", "application/x-font-ttf",
+                "application/x-font-otf", "application/vnd.ms-opentype", "application/octet-stream"))
+        @Suppress("DEPRECATION") startActivityForResult(intent, REQUEST_FONT)
+    }
+
+    @Deprecated("Activity API")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (requestCode != REQUEST_FONT || resultCode != RESULT_OK || uri == null || importingFont) return
+        importingFont = true
+        val app = applicationContext
+        Thread {   // odczyt z SAF i wczytanie fontu poza wątkiem interfejsu
+            val r = CustomFonts.import(app, uri)
+            runOnUiThread {
+                importingFont = false
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (r.file != null) {
+                    prefs.edit().putString("fontFace", CustomFonts.PREFIX + r.file).apply()
+                    Toast.makeText(this, AppUi.text(this, "custom_font_added", CustomFonts.label(r.file)), Toast.LENGTH_SHORT).show()
+                    rebuild()
+                } else {
+                    val mb = (CustomFonts.MAX_BYTES / (1024 * 1024)).toInt()
+                    val message = when (r.error) {
+                        CustomFonts.Error.TOO_BIG -> AppUi.text(this, "custom_font_err_too_big", mb)
+                        CustomFonts.Error.LIMIT -> AppUi.text(this, "custom_font_err_limit", CustomFonts.MAX_FILES)
+                        CustomFonts.Error.WOFF -> t("custom_font_err_woff")
+                        CustomFonts.Error.FORMAT -> t("custom_font_err_format")
+                        else -> t("custom_font_err_read")
+                    }
+                    Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
+    }
+
+    /** Lista własnych czcionek do usunięcia, potem potwierdzenie. */
+    private fun removeFont(files: List<String>) {
+        AppUi.show(AlertDialog.Builder(this)
+            .setTitle(t("custom_font_remove_title"))
+            .setItems(files.map { CustomFonts.label(it) }.toTypedArray<CharSequence>()) { _, which ->
+                val file = files[which]
+                AppUi.show(AppUi.destructive(AlertDialog.Builder(this), android.content.DialogInterface.BUTTON_POSITIVE)
+                    .setMessage(AppUi.text(this, "custom_font_remove_confirm", CustomFonts.label(file)))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(t("custom_font_remove_title")) { _, _ ->
+                        CustomFonts.remove(this, file)
+                        Toast.makeText(this, t("custom_font_removed"), Toast.LENGTH_SHORT).show()
+                        rebuild()
+                    })
+            })
+    }
+
     // --- wiersze ---------------------------------------------------------------------------------------------
 
     private fun t(name: String) = AppUi.text(this, name)
@@ -171,7 +243,8 @@ class Preferences : Activity() {
 
     /** Lista rozwijana obok tytułu (czcionka, kodowanie, koniec linii); bez opisu – tytuł wystarcza. */
     private fun choice(key: String, def: String, title: String, dialogTitle: String,
-                       labels: Array<String>, values: Array<String>, face: ((Int) -> android.graphics.Typeface)? = null) {
+                       labels: Array<String>, values: Array<String>, face: ((Int) -> android.graphics.Typeface)? = null,
+                       action: ((String) -> Unit)? = null) {
         val spinner = Spinner(this, Spinner.MODE_DROPDOWN).apply {
             prompt = t(dialogTitle)
             adapter = object : ArrayAdapter<String>(this@Preferences, android.R.layout.simple_spinner_item, labels) {
@@ -195,6 +268,11 @@ class Preferences : Activity() {
             setSelection(values.indexOf(prefs.getString(key, def)).coerceAtLeast(0), false)
             onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                 override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                    if (values[position].startsWith("@")) {   // działanie, nie wartość: wybór wraca do zapisanego
+                        setSelection(values.indexOf(prefs.getString(key, def)).coerceAtLeast(0), false)
+                        action?.invoke(values[position])
+                        return
+                    }
                     if (prefs.getString(key, def) != values[position]) prefs.edit().putString(key, values[position]).apply()
                     if (face == null) view?.let { AppUi.applyFont(it) }
                 }
@@ -401,6 +479,9 @@ class Preferences : Activity() {
         private const val EDITOR = "editor"
         private const val SHORTCUTS = "shortcuts"
         private const val THEME = "themePrefId"
+        private const val FONT_ADD = "@font-add"
+        private const val FONT_REMOVE = "@font-remove"
+        private const val REQUEST_FONT = 0x7e03
         private val MODIFIERS = setOf(KeyEvent.KEYCODE_ALT_LEFT, KeyEvent.KEYCODE_ALT_RIGHT, KeyEvent.KEYCODE_SHIFT_LEFT,
             KeyEvent.KEYCODE_SHIFT_RIGHT, KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_CTRL_RIGHT)
 
