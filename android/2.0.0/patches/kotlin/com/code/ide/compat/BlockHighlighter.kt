@@ -30,6 +30,34 @@ object BlockHighlighter {
     /** Powyżej tej długości tekst zostaje bez kolorowania (limit treści bloku to 16 Ki). */
     const val MAX_CHARS = 20_000
 
+    private fun lum(c: Int): Double {
+        fun ch(v: Int): Double { val x = v / 255.0; return if (x <= 0.03928) x / 12.92 else Math.pow((x + 0.055) / 1.055, 2.4) }
+        return 0.2126 * ch((c shr 16) and 0xFF) + 0.7152 * ch((c shr 8) and 0xFF) + 0.0722 * ch(c and 0xFF)
+    }
+
+    /** Kontrast WCAG dwóch nieprzezroczystych barw (1..21). */
+    @JvmStatic
+    fun contrast(a: Int, b: Int): Double {
+        val x = lum(a); val y = lum(b)
+        return (maxOf(x, y) + 0.05) / (minOf(x, y) + 0.05)
+    }
+
+    /** Tło [bg] z nałożonym [over] (ARGB, z alfą). */
+    @JvmStatic
+    fun blend(bg: Int, over: Int): Int {
+        val a = (over ushr 24) / 255.0
+        fun mix(s: Int) = Math.round(((over shr s) and 0xFF) * a + ((bg shr s) and 0xFF) * (1 - a)).toInt()
+        return (0xFF shl 24) or (mix(16) shl 16) or (mix(8) shl 8) or mix(0)
+    }
+
+    /** Barwa tekstu pola czytelna na tle pola: dotychczasowa, a gdy kontrast < 3,5 (np. komentarz na akcencie) biel lub czerń. */
+    @JvmStatic
+    fun readable(fg: Int, bg: Int, mark: Int): Int {
+        val under = blend(bg or (0xFF shl 24), mark)
+        if (contrast(fg or (0xFF shl 24), under) >= 3.5) return fg
+        return if (contrast(0xFFFFFFFF.toInt(), under) >= contrast(0xFF000000.toInt(), under)) 0xFFFFFFFF.toInt() else 0xFF000000.toInt()
+    }
+
     private val markers = HashMap<String, TokenMarker?>()
 
     /** Znacznik składni dla języka snippetu (małe litery jak w menu; „*” i nieznany → null). */
@@ -64,15 +92,23 @@ object BlockHighlighter {
         }
         val soft = (accent and 0x00FFFFFF) or 0x40000000
         val strong = (accent and 0x00FFFFFF) or 0x66000000
+        // tekst pola zachowuje barwę składni, ale musi być czytelny na tle pola (np. pole w komentarzu)
+        fun legible(from: Int, to: Int, mark: Int) {
+            val base = text.getSpans(from, from + 1, Color::class.java).lastOrNull()?.foregroundColor ?: theme.getColor(0)
+            val fixed = readable(base, theme.getBackground(), mark)
+            if (fixed != base) text.setSpan(Color(fixed), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
         for (p in pieces) {
             if (p.end <= p.start) continue
             when (p.kind) {
                 BlockSyntax.Kind.FIELD, BlockSyntax.Kind.FINAL, BlockSyntax.Kind.OPEN, BlockSyntax.Kind.CLOSE -> {
                     text.setSpan(Mark(soft), p.start, p.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     text.setSpan(Bold(), p.start, p.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    legible(p.start, p.end, soft)
                 }
                 BlockSyntax.Kind.VARIABLE -> {
                     text.setSpan(Mark(strong), p.start, p.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    legible(p.start, p.end, strong)
                     text.setSpan(Under(), p.start, p.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
                 BlockSyntax.Kind.ESCAPE -> text.setSpan(Bold(), p.start, p.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -80,7 +116,10 @@ object BlockHighlighter {
                     text.setSpan(Mark(error), p.start, p.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
         }
-        for (r in ranges) if (r[1] > r[0] && r[1] <= text.length) text.setSpan(Mark(soft), r[0], r[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        for (r in ranges) if (r[1] > r[0] && r[1] <= text.length) {
+            text.setSpan(Mark(soft), r[0], r[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            legible(r[0], r[1], soft)
+        }
         for (i in issues) {
             if (i.end > i.start && i.end <= text.length) text.setSpan(Mark(error), i.start, i.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
