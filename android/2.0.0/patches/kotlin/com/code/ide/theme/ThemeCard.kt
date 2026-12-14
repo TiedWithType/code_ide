@@ -29,11 +29,12 @@ class ThemeCard(context: Context) : LinearLayout(context) {
     init {
         orientation = VERTICAL
         setPadding(dp(14), dp(10), dp(14), dp(12))
-        frame.cornerRadius = dp(16).toFloat()
+        val radius = AppUi.id(context, "r_toggle", "dimen").takeIf { it != 0 }?.let { context.resources.getDimension(it) } ?: dp(6).toFloat()   // jak pola tekstowe
+        frame.cornerRadius = radius
         background = frame
         // dotyk: fala przycięta do zaokrąglonej karty (tło karty zostaje kolorem motywu)
         foreground = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x33FFFFFF), null,
-            GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(-1) })
+            GradientDrawable().apply { cornerRadius = radius; setColor(-1) })
         title.apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             typeface = Typeface.DEFAULT_BOLD
