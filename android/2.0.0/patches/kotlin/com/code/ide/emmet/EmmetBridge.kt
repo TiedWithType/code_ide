@@ -100,7 +100,7 @@ object EmmetBridge {
             selectAll()
         }
         val pad = (20 * activity.resources.displayMetrics.density).toInt()
-        val box = android.widget.FrameLayout(activity).apply { setPadding(pad, pad / 2, pad, 0); addView(input) }
+        val box = android.widget.FrameLayout(activity).apply { setPadding(pad, pad / 2, pad, 0); addView(com.code.ide.ui.AppUi.labeled(input)) }
         var dialog: android.app.AlertDialog? = null
         var busy = false
         fun go() {

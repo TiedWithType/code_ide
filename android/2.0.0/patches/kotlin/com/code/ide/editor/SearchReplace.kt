@@ -1,5 +1,6 @@
 package com.code.ide.editor
 
+import java.util.regex.Matcher
 import java.util.regex.Pattern
 import java.util.regex.PatternSyntaxException
 
@@ -56,5 +57,49 @@ object SearchReplace {
     fun startFor(text: CharSequence, selStart: Int, selEnd: Int, query: String, ignoreCase: Boolean, regex: Boolean, word: Boolean): Int {
         val s = minOf(selStart, selEnd); val t = maxOf(selStart, selEnd)
         return if (matchesAt(text, s, t, query, ignoreCase, regex, word)) t else 0
+    }
+
+    /** Cały tekst po zamianie wszystkich trafień (regex: odwołania do grup $1) albo null (pusty lub błędny wzorzec). */
+    @JvmStatic
+    fun replaceAll(text: CharSequence, query: String, replacement: String, ignoreCase: Boolean, regex: Boolean, word: Boolean = false): String? {
+        if (query.isEmpty()) return null
+        return try {
+            pattern(query, ignoreCase, regex, word).matcher(text).replaceAll(if (regex) replacement else Matcher.quoteReplacement(replacement))
+        } catch (e: Exception) { null }
+    }
+
+    /** Liczba niepustych trafień. */
+    @JvmStatic
+    fun count(text: CharSequence, query: String, ignoreCase: Boolean, regex: Boolean, word: Boolean = false): Int = try {
+        if (query.isEmpty()) 0 else { val m = pattern(query, ignoreCase, regex, word).matcher(text); var n = 0; while (m.find()) if (m.end() > m.start()) n++; n }
+    } catch (e: Exception) { 0 }
+
+    /** Tekst wstawiany za trafienie [selected]: w trybie regex z odwołaniami do grup ($1), inaczej dosłownie. */
+    @JvmStatic
+    fun replacementFor(selected: CharSequence, query: String, replacement: String, ignoreCase: Boolean, regex: Boolean, word: Boolean = false): String {
+        if (!regex) return replacement
+        return try {
+            val m = pattern(query, ignoreCase, true, word).matcher(selected)
+            if (m.matches()) m.replaceFirst(replacement) else replacement
+        } catch (e: Exception) { replacement }
+    }
+
+    /** Najmniejszy zmieniony fragment: (początek, koniec w starym, koniec w nowym) – jedna mała zmiana do cofnięcia. */
+    @JvmStatic
+    fun diffRange(old: CharSequence, new: CharSequence): IntArray {
+        val max = minOf(old.length, new.length)
+        var p = 0
+        while (p < max && old[p] == new[p]) p++
+        var q = 0
+        while (q < max - p && old[old.length - 1 - q] == new[new.length - 1 - q]) q++
+        return intArrayOf(p, old.length - q, new.length - q)
+    }
+
+    /** Trafienie, które zamienia „Zamień” (bez „wszystkich”): zaznaczenie, jeśli jest trafieniem, inaczej następne od jego końca (z zawijaniem). */
+    @JvmStatic
+    fun replaceTarget(text: CharSequence, selStart: Int, selEnd: Int, query: String, ignoreCase: Boolean, regex: Boolean, word: Boolean = false): IntArray? {
+        val s = minOf(selStart, selEnd); val t = maxOf(selStart, selEnd)
+        return if (matchesAt(text, s, t, query, ignoreCase, regex, word)) intArrayOf(s, t)
+        else locate(text, query, t, ignoreCase, regex, word, true)
     }
 }

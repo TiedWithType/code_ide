@@ -726,6 +726,16 @@ fun searchReplace() {
     eq("Start: bez zaznaczenia – od początku (pierwsze wystąpienie)", SR.startFor("ab ab", 3, 3, "ab", false, true, false), 0)
     eq("Start: zaznaczenie nie jest trafieniem – od początku", SR.startFor("ab ab", 1, 2, "ab", false, true, false), 0)
     eq("Start: zaznaczone trafienie – dalej", SR.startFor("ab ab", 0, 2, "ab", false, true, false), 2)
+    eq("Zamień wszystkie: dosłownie ($ bez grup)", SR.replaceAll("a.b a.b", "a.b", "$1", false, false), "$1 $1")
+    eq("Zamień wszystkie: regex z grupą", SR.replaceAll("ab12 cd34", "([a-z]+)(\\d+)", "$2$1", false, true), "12ab 34cd")
+    eq("Zamień wszystkie: pusty wzorzec/błędny regex", listOf(SR.replaceAll("a", "", "x", false, true), SR.replaceAll("a", "(", "x", false, true)), listOf(null, null))
+    eq("Zamień wszystkie: wielkość liter", SR.replaceAll("Foo foo", "foo", "x", true, false), "x x")
+    eq("Licznik trafień", SR.count("aa a", "a+", false, true), 2)
+    eq("Zamień jedno: zaznaczenie jest trafieniem", SR.replaceTarget("ab ab", 3, 5, "ab", false, true)?.toList(), listOf(3, 5))
+    eq("Zamień jedno: następne od końca zaznaczenia", SR.replaceTarget("ab ab", 0, 1, "ab", false, true)?.toList(), listOf(3, 5))
+    eq("Zamień jedno: zawijanie", SR.replaceTarget("ab cd", 4, 5, "ab", false, true)?.toList(), listOf(0, 2))
+    eq("Zamień jedno: grupa w zaznaczeniu", SR.replacementFor("ab12", "([a-z]+)(\\d+)", "$2$1", false, true), "12ab")
+    eq("Zmiana: najmniejszy fragment", SR.diffRange("abcXdef", "abcYYdef").toList(), listOf(3, 4, 5))
 }
 
 fun main() {

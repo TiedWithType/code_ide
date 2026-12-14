@@ -91,7 +91,7 @@ class StorageActivity : Activity() {
             selectAll()
         }
         val pad = dp(20)
-        val box = FrameLayout(this).apply { setPadding(pad, pad / 2, pad, 0); addView(input) }
+        val box = FrameLayout(this).apply { setPadding(pad, pad / 2, pad, 0); addView(com.code.ide.ui.AppUi.labeled(input)) }
         var done = false
         fun save() {
             if (done) return

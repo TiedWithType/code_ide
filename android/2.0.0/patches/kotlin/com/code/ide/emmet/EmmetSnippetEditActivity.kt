@@ -121,7 +121,7 @@ class EmmetSnippetEditActivity : Activity() {
         groupAdapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, ArrayList())
         groupEdit.setAdapter(groupAdapter)
         groupEdit.setText(existing?.group ?: intent.getStringExtra("group") ?: "")
-        box.addView(groupEdit)
+        box.addView(com.code.ide.ui.AppUi.labeled(groupEdit, background = com.code.ide.ui.AppUi.screenBackground(this)))
 
         keyEdit = EditText(this).apply {
             setSingleLine()
@@ -129,7 +129,7 @@ class EmmetSnippetEditActivity : Activity() {
             setText(origKey ?: "")
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
         }
-        box.addView(keyEdit)
+        box.addView(com.code.ide.ui.AppUi.labeled(keyEdit, background = com.code.ide.ui.AppUi.screenBackground(this)))
 
         bodyEdit = EditText(this).apply {
             minLines = 6

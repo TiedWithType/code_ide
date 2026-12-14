@@ -148,6 +148,43 @@ object AppUi {
         input.setHintTextColor(c.getColor(android.R.color.system_neutral2_400))
     }
 
+    /**
+     * Pole z etykietą na ramce (jak „Nazwa pliku” w oknie plików): ramka outlined, etykieta w kolorze akcentu przecina jej
+     * górną krawędź. [background] = kolor tła pod etykietą (domyślnie tło okna dialogowego). Podpowiedź pola przechodzi do etykiety.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun labeled(input: android.widget.EditText, label: CharSequence = input.hint ?: "", background: Int? = null): android.widget.FrameLayout {
+        val c = input.context
+        val d = c.resources.displayMetrics.density
+        input.hint = null
+        outlinedField(input)
+        val bg = background ?: TypedValue().let { tv ->
+            if (c.theme.resolveAttribute(android.R.attr.colorBackgroundFloating, tv, true) && tv.type >= TypedValue.TYPE_FIRST_COLOR_INT && tv.type <= TypedValue.TYPE_LAST_COLOR_INT) tv.data
+            else c.getColor(color(c, "app_background"))
+        }
+        val tag = TextView(c).apply {
+            text = label
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setTextColor(c.getColor(color(c, "accent_primary")))
+            setBackgroundColor(bg)
+            setPadding((5 * d).toInt(), 0, (5 * d).toInt(), 0)
+            includeFontPadding = false
+            isClickable = false
+        }
+        return android.widget.FrameLayout(c).apply {
+            clipChildren = false
+            addView(input, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = (8 * d).toInt() })
+            addView(tag, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP or android.view.Gravity.START).apply { marginStart = (14 * d).toInt() })
+        }
+    }
+
+    /** Kolor tła ekranu aktywności (tło etykiety pól poza oknami dialogowymi). */
+    @JvmStatic
+    fun screenBackground(context: Context): Int = TypedValue().let { tv ->
+        if (context.theme.resolveAttribute(android.R.attr.colorBackground, tv, true)) tv.data else context.getColor(color(context, "app_background"))
+    }
+
     /** Klawiatura dla pola w nowo otwartym oknie: fokus i ponowne połączenie z IME po ułożeniu okna
      *  (inaczej mogła zostać klawiatura edytora z jego typem – tekstowa zamiast numerycznej). */
     @JvmStatic

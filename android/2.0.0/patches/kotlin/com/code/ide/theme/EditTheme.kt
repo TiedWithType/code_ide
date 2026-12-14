@@ -1,5 +1,6 @@
 package com.code.ide.theme
 
+import com.code.ide.ui.AppUi
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
@@ -76,12 +77,10 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
             filters = arrayOf(InputFilter.LengthFilter(80))
             setText(value ?: "")
         }
-        body.addView(header(str("theme_name", "Name")))
         nameEdit = field(str("theme_name", "Name"), actions.name())
-        body.addView(nameEdit, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        body.addView(header(str("theme_author", "Author")))
-        authorEdit = field(str("theme_author_hint", "Optional"), actions.author())
-        body.addView(authorEdit, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        body.addView(AppUi.labeled(nameEdit), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        authorEdit = field(str("theme_author", "Author"), actions.author())
+        body.addView(AppUi.labeled(authorEdit), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8f) })
         val watcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
@@ -230,7 +229,8 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
                 setColor(slot, (c and 0xFFFFFF) or (opacity shl 24))
             }
         })
-        panel.addView(hexEdit, LinearLayout.LayoutParams(dp(140f), WRAP_CONTENT))
+        hexEdit.hint = "HEX"
+        panel.addView(AppUi.labeled(hexEdit), LinearLayout.LayoutParams(dp(140f), WRAP_CONTENT))
         return panel
     }
 

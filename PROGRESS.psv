@@ -174,3 +174,4 @@
 2.0.0|x|b|19065c71…: po wyszukaniu zaznaczenie z klawiaturą i systemowym paskiem zaznaczenia; check_apk OK; do potwierdzenia: punkt 98
 2.0.0|x|b|53a72aa9…: Szukaj: własny pływający pasek akcji zamiast długiego dotknięcia (bez lupy i podwójnego zaznaczenia); check_apk OK; do potwierdzenia: punkt 98
 2.0.0|x|b|ecb2cf1d…: Szukaj: klawiatura przechodzi z okna do edytora bez chowania i skakania; check_apk OK; do potwierdzenia: punkt 98
+2.0.0|x|b|72598aeb…: Szukaj i zamień z powrotem jako okno (Wzorzec / Zamień na, przełączniki), etykiety na ramce we wszystkich oknach, klawiatura po zamknięciu bez skoku; check_apk OK (588/0, host 751); do potwierdzenia: punkty 98, 101

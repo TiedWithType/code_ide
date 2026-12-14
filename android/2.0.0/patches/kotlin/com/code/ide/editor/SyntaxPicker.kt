@@ -104,7 +104,6 @@ object SyntaxPicker {
         val search = EditText(context).apply {
             hint = AppUi.text(context, "syntax_search")
             isSingleLine = true
-            AppUi.outlinedField(this)
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
                 override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
@@ -113,7 +112,7 @@ object SyntaxPicker {
         }
         val body = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            addView(search, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            addView(AppUi.labeled(search), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 .apply { setMargins(dp(24), dp(4), dp(24), dp(8)) })
             addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         }
