@@ -177,3 +177,4 @@
 2.0.0|x|b|72598aeb…: Szukaj i zamień z powrotem jako okno (Wzorzec / Zamień na, przełączniki), etykiety na ramce we wszystkich oknach, klawiatura po zamknięciu bez skoku; check_apk OK (588/0, host 751); do potwierdzenia: punkty 98, 101
 2.0.0|x|b|7c1e7804…: wspólny styl pól = pole „Nazwa pliku” (ramka r_toggle, kolory, 14 sp, 48 dp), Anuluj w Szukaj i Idź do linii w kolorze błędu, Szukaj ustawia sam kursor; check_apk OK (585/0, host 751); do potwierdzenia: 98, 101
 2.0.0|x|b|okno koloru: alfa, HEX/RGB/HSL, ostatnie, kolor pod kursorem; do potwierdzenia: 102
+2.0.0|x|t|punkty 98 i 102 ok (Szukaj i zamień, okno koloru) potwierdzone na telefonie
