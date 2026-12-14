@@ -159,3 +159,5 @@
 2.0.0|x|f|Ustawienia → Wygląd: Krój czcionki pokazany wybraną czcionką (wartość i lista); motywy wbudowane z autorem „Code IDE” (karuzela wyboru i kopiowania)
 2.0.0|x|b|bbd5c812…1103: krój czcionki, autor motywów wbudowanych; check_apk OK (verify_links 565/0, host 677)
 2.0.0|x|p|Zapisz jako: zaznaczona tylko nazwa przed rozszerzeniem (zaznaczenie ustawiane po pokazaniu okna; wcześniej fokus zaznaczał całość)
+2.0.0|x|f|Edytor snippetów: treść w barwach bieżącego motywu i czcionce edytora, kolorowana językiem snippetu, pola ${…}/$n/<zmienna> wyróżnione (błędne na czerwono); ostrzeżenia przed zapisem (niezamknięte/zagnieżdżone pole, dwa $0, za długi numer, lustro z innym tekstem, nieużyta lub zepsuta zmienna, niezbalansowane {} []) z potwierdzeniem „Zapisz mimo to”; podgląd skrótu Emmet przez silnik z niezapisaną treścią, brak rozwinięcia = ostrzeżenie
+2.0.0|x|p|CodeBlocks: numer pola z >4 cyframi rzucał NumberFormatException przy rozwinięciu/bind – teraz dosłowny tekst; testy hosta BlockSyntax (708)

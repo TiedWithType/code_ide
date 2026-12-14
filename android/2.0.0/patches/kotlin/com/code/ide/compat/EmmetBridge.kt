@@ -167,6 +167,25 @@ object EmmetBridge {
         }
     }
 
+    /**
+     * Podgląd rozwinięcia skrótu [abbr] w składni [syntax] z podanymi snippetami (edytor snippetów: jeszcze niezapisanymi).
+     * Wynik to JSON z CodeIDEEmmet.expand (ok, text, fields | error) albo null, gdy silnik niedostępny.
+     */
+    @JvmStatic
+    fun preview(activity: Activity, syntax: String, abbr: String, snippets: JSONObject, done: (String?) -> Unit) {
+        if (activity.isFinishing || activity.isDestroyed) return
+        val e = engine(activity)
+        if (e.broken) { drop(activity, e); done(null); return }
+        e.whenReady {
+            try {
+                val json = JSONObject().put("text", abbr).put("start", 0).put("end", abbr.length).put("syntax", syntax)
+                    .put("indent", "    ").put("lang", Locale.getDefault().language).put("snippets", snippets).toString()
+                    .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+                e.view.evaluateJavascript("CodeIDEEmmet.expand($json)") { done(it) }
+            } catch (x: Exception) { done(null) }
+        }
+    }
+
     /** Przygotowuje silnik dla aktywności (bez kosztu, jeśli już istnieje). */
     @JvmStatic
     fun warm(activity: Activity) {

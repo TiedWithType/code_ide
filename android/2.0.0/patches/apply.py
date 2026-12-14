@@ -1813,12 +1813,34 @@ M5AD_STRINGS = {
     'values': {'legacy_data_title': 'Data from an older version',
                'legacy_data_message': 'Code IDE 2.0 cannot read data saved by version 1.x (open tabs, recent files, folders, '
                                       'themes and settings). Clear it to continue. Files on your device are not affected.',
-               'legacy_data_clear': 'Clear data', 'legacy_data_close': 'Close', 'syntax_search': 'Search languages'},
+               'legacy_data_clear': 'Clear data', 'legacy_data_close': 'Close', 'syntax_search': 'Search languages',
+               'snip_lint_unclosed': 'Field ${n:…} has no closing } – it will be inserted as plain text.',
+               'snip_lint_nested': 'Fields cannot be nested – the first } closes the outer field.',
+               'snip_lint_many_final': 'More than one final cursor ($0) – only the first one is used.',
+               'snip_lint_index': 'Field number is too long (up to 4 digits) – it will be inserted as plain text.',
+               'snip_lint_unused_var': 'Variable &lt;%1$s> from the shortcut is not used in the content.',
+               'snip_lint_mirror_text': 'Field %1$s is repeated with different text – the first text is used.',
+               'snip_lint_key_var': 'The shortcut has a broken variable – write &lt;name> using letters, digits, _ or -.',
+               'snip_lint_brackets': 'Unbalanced {…} or […] in the abbreviation.',
+               'snip_lint_emmet_fail': 'Emmet cannot expand this shortcut – check the abbreviation syntax.',
+               'snip_save_anyway': 'Save anyway',
+               'snip_lint_review': 'Review the warnings, or tap again to save anyway.'},
     'values-pl': {'legacy_data_title': 'Dane ze starszej wersji',
                   'legacy_data_message': 'Code IDE 2.0 nie odczyta danych zapisanych przez wersję 1.x (otwarte karty, ostatnie '
                                          'pliki, foldery, motywy i ustawienia). Wyczyść je, aby kontynuować. Pliki na urządzeniu '
                                          'pozostaną bez zmian.',
-                  'legacy_data_clear': 'Wyczyść dane', 'legacy_data_close': 'Zamknij', 'syntax_search': 'Szukaj języka'}}
+                  'legacy_data_clear': 'Wyczyść dane', 'legacy_data_close': 'Zamknij', 'syntax_search': 'Szukaj języka',
+               'snip_lint_unclosed': 'Pole ${n:…} nie ma zamykającego } – zostanie wstawione jako zwykły tekst.',
+               'snip_lint_nested': 'Pól nie można zagnieżdżać – pierwszy } zamyka zewnętrzne pole.',
+               'snip_lint_many_final': 'Więcej niż jeden końcowy kursor ($0) – użyty będzie pierwszy.',
+               'snip_lint_index': 'Numer pola jest za długi (do 4 cyfr) – zostanie wstawiony jako zwykły tekst.',
+               'snip_lint_unused_var': 'Zmienna &lt;%1$s> ze skrótu nie jest użyta w treści.',
+               'snip_lint_mirror_text': 'Pole %1$s powtórzone z innym tekstem – obowiązuje pierwszy tekst.',
+               'snip_lint_key_var': 'Skrót ma błędną zmienną – zapisz &lt;nazwa> literami, cyframi, _ lub -.',
+               'snip_lint_brackets': 'Niezamknięte lub nadmiarowe {…} albo […] w skrócie.',
+               'snip_lint_emmet_fail': 'Emmet nie rozwija tego skrótu – sprawdź składnię skrótu.',
+               'snip_save_anyway': 'Zapisz mimo to',
+               'snip_lint_review': 'Sprawdź ostrzeżenia albo dotknij ponownie, aby zapisać mimo to.'}}
 
 
 def m5ad_packages(R):

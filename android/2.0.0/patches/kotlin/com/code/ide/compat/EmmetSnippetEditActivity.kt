@@ -3,7 +3,15 @@ package com.code.ide.compat
 import com.code.ide.syntax.CompiledXml
 import android.app.Activity
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.text.SpannableStringBuilder
+import android.util.TypedValue
+import com.code.ide.theme.Theme
+import com.code.ide.theme.ThemeCard
+import org.json.JSONObject
 import android.text.Editable
 import android.text.InputType
 import android.text.SpannableString
@@ -53,6 +61,15 @@ class EmmetSnippetEditActivity : Activity() {
     private lateinit var previewLabel: TextView
     private lateinit var previewText: TextView
     private var deleteButton: Button? = null
+    private lateinit var saveButton: Button
+    private lateinit var theme: Theme
+    private val handler = Handler(Looper.getMainLooper())
+    private val highlightRun = Runnable { highlightNow() }
+    private val previewRun = Runnable { runEmmetPreview() }
+    private var issues: List<BlockSyntax.Issue> = emptyList()
+    private var emmetFail = false
+    private var previewSeq = 0
+    private var confirmedLint = false
     private var initialSignature = ""
     private var warnedDiscard = false
     private var armedDelete = false
@@ -75,6 +92,8 @@ class EmmetSnippetEditActivity : Activity() {
         actionBar?.setDisplayHomeAsUpEnabled(true)
 
         val secondary = Ui.appColor(this, "text_secondary", Ui.secondary(this))
+        theme = Theme.getTheme(android.preference.PreferenceManager.getDefaultSharedPreferences(this)
+            .getString("themePrefId", "0")?.toIntOrNull() ?: 0, this)
         val p = dp(16)
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(p, p, p, p) }
 
@@ -116,11 +135,12 @@ class EmmetSnippetEditActivity : Activity() {
         bodyEdit = EditText(this).apply {
             minLines = 6
             gravity = Gravity.TOP
-            typeface = Typeface.MONOSPACE
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
             setHorizontallyScrolling(false)
             setText(existing?.body ?: "")
         }
+        codeBox(bodyEdit)
+        bodyEdit.setHintTextColor((theme.getColor(0) and 0x00FFFFFF) or 0x66000000)
         box.addView(bodyEdit)
 
         warnText = Ui.text(this, t("warn_fields"), 13f, false, Ui.appColor(this, "warning", -0x3da200)).apply { visibility = View.GONE }
@@ -131,19 +151,14 @@ class EmmetSnippetEditActivity : Activity() {
         box.addView(helpText)
         previewLabel = Ui.text(this, t("preview"), 13f, true, secondary).apply { setPadding(0, dp(12), 0, dp(4)) }
         box.addView(previewLabel)
-        previewText = Ui.text(this, "", 13f, false, Ui.appColor(this, "text_primary", Ui.primary(this))).apply {
-            typeface = Typeface.MONOSPACE
-            setPadding(dp(12), dp(8), dp(12), dp(8))
-            background = android.graphics.drawable.GradientDrawable().apply {
-                cornerRadius = dp(8).toFloat()
-                setColor((secondary and 0x00FFFFFF) or 0x1A000000)
-            }
-        }
+        previewText = Ui.text(this, "", 13f, false, Ui.appColor(this, "text_primary", Ui.primary(this)))
+        codeBox(previewText)
         box.addView(previewText)
 
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, p, 0, 0) }
         val weight = { LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f) }
-        actions.addView(Ui.button(this, t("save")) { save() }, weight())
+        saveButton = Ui.button(this, t("save")) { save() }
+        actions.addView(saveButton, weight())
         if (existing != null) {
             deleteButton = Ui.button(this, t("delete")) { delete() }
             actions.addView(deleteButton, weight())
@@ -154,21 +169,23 @@ class EmmetSnippetEditActivity : Activity() {
         val scroll = ScrollView(this).apply { isFillViewport = true; addView(box) }
         setContentView(scroll)
         AppUi.applyFont(scroll)
-        bodyEdit.typeface = Typeface.MONOSPACE
-        previewText.typeface = Typeface.MONOSPACE
 
         spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, v: View?, position: Int, id: Long) { refreshGroups(); refresh() }
+            override fun onItemSelected(parent: AdapterView<*>?, v: View?, position: Int, id: Long) { resetConfirm(); refreshGroups(); refresh() }
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
-        kindGroup.setOnCheckedChangeListener { _, _ -> refresh() }
+        kindGroup.setOnCheckedChangeListener { _, _ -> resetConfirm(); refresh() }
         refreshGroups()
         refresh()
         initialSignature = signature()
         val watcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) { warnedDiscard = false; refresh() }
-            override fun afterTextChanged(s: Editable?) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                warnedDiscard = false
+                resetConfirm()
+                refresh()
+            }
         }
         keyEdit.addTextChangedListener(watcher)
         bodyEdit.addTextChangedListener(watcher)
@@ -229,22 +246,125 @@ class EmmetSnippetEditActivity : Activity() {
             SnippetData.isMarkup(mode) -> "field_help_markup"
             else -> "field_help_style"
         })
-        val raw = bodyEdit.text.toString()
-        // zmienne dynamiczne ze skrótu (`link:<kind>`, starsze `link:${kind}`) są podstawiane przed Emmetem – nie są polami
-        val vars = CodeBlocks.pattern(keyEdit.text.toString())
-        val body = vars?.let { CodeBlocks.bind(raw, it.names, if (text) null else it.names) } ?: raw
-        warnText.visibility = if (!text && SnippetData.hasFieldOutsideBraces(mode, body)) View.VISIBLE else View.GONE
-        previewLabel.visibility = if (text && body.isNotEmpty()) View.VISIBLE else View.GONE
-        previewText.visibility = previewLabel.visibility
-        if (text && body.isNotEmpty()) {
-            val r = CodeBlocks.render(body, "", "    ")
-            val span = SpannableString(r.text.ifEmpty { " " })
-            val mark = (Ui.appColor(this, "accent_primary", Ui.accent(this)) and 0x00FFFFFF) or 0x55000000
-            for (f in r.fields + r.mirrors.flatten()) {
-                if (f[1] > f[0]) span.setSpan(BackgroundColorSpan(mark), f[0], f[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
-            previewText.text = span
+        updateIssues()
+        scheduleHighlight()
+        if (text) textPreview(bodyEdit.text.toString(), mode) else scheduleEmmetPreview()
+    }
+
+    /** Ostrzeżenia z [BlockSyntax.lint] (i z podglądu silnika Emmet) pod polem treści. */
+    private fun updateIssues() {
+        issues = BlockSyntax.lint(bodyEdit.text.toString(), keyEdit.text.toString(), selectedKind(), selectedMode()) +
+            (if (emmetFail && selectedKind() != SnippetData.KIND_TEXT) listOf(BlockSyntax.Issue("lint_emmet_fail")) else emptyList())
+        warnText.text = issues.joinToString("\n") { message(it) }
+        warnText.visibility = if (issues.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    /** Pole kodu w barwach bieżącego motywu i czcionce edytora – jak w edytorze plików. */
+    private fun codeBox(v: TextView) {
+        val (face, size) = ThemeCard.editorFont(this)
+        v.tag = AppUi.KEEP_FONT   // AppUi.applyFont zostawia czcionkę edytora
+        v.typeface = face
+        v.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+        v.setTextColor(theme.getColor(0))
+        v.setPadding(dp(12), dp(10), dp(12), dp(10))
+        v.background = GradientDrawable().apply {
+            cornerRadius = dp(8).toFloat()
+            setColor(theme.getBackground())
+            setStroke(dp(1), 0x33808080)
         }
+    }
+
+    private fun message(i: BlockSyntax.Issue): String = i.arg?.let { T.f(this, i.key, it) } ?: t(i.key)
+
+    private fun vars(): List<String> = CodeBlocks.pattern(keyEdit.text.toString().trim())?.names ?: emptyList()
+
+    /** Język kolorowania treści: tryb snippetu (rodzaj „blok kodu”); skrót Emmet – tylko znaczniki pól. */
+    private fun language(): String? = if (selectedKind() == SnippetData.KIND_TEXT) selectedMode() else null
+
+    private fun accent() = Ui.appColor(this, "accent_primary", Ui.accent(this))
+
+    private fun scheduleHighlight() {
+        handler.removeCallbacks(highlightRun)
+        if (bodyEdit.length() < 2000) highlightNow() else handler.postDelayed(highlightRun, 200)
+    }
+
+    private fun highlightNow() {
+        BlockHighlighter.apply(this, bodyEdit.text, language(), theme, vars(), issues, accent(), ERROR_MARK)
+    }
+
+    /** Podgląd bloku kodu: treść z polami wyrenderowana jak w edytorze, kolorowana językiem snippetu. */
+    private fun textPreview(raw: String, mode: String) {
+        val body = CodeBlocks.pattern(keyEdit.text.toString().trim())?.let { CodeBlocks.bind(raw, it.names, null) } ?: raw
+        previewLabel.visibility = if (body.isNotEmpty()) View.VISIBLE else View.GONE
+        previewText.visibility = previewLabel.visibility
+        if (body.isEmpty()) return
+        val r = CodeBlocks.render(body, "", "    ")
+        showPreview(r.text, mode, r.fields + r.mirrors.flatten())
+    }
+
+    private fun showPreview(text: String, mode: String, fields: List<IntArray>) {
+        val span = SpannableStringBuilder(text.ifEmpty { " " })
+        BlockHighlighter.apply(this, span, mode, theme, emptyList(), emptyList(), accent(), ERROR_MARK, fields = false, ranges = fields)
+        previewLabel.visibility = View.VISIBLE
+        previewText.visibility = View.VISIBLE
+        previewText.text = span
+    }
+
+    private fun scheduleEmmetPreview() {
+        handler.removeCallbacks(previewRun)
+        handler.postDelayed(previewRun, 250)
+    }
+
+    /**
+     * Podgląd skrótu Emmet: silnik rozwija nazwę skrótu (zmienne `<x>` jako ich nazwy) z treścią z formularza, jeszcze
+     * niezapisaną. Brak rozwinięcia = ostrzeżenie przed zapisem (skrót nie zadziała albo treść jest niepoprawna).
+     */
+    private fun runEmmetPreview() {
+        val mode = selectedMode()
+        val key = keyEdit.text.toString().trim()
+        val body = bodyEdit.text.toString().replace("\r\n", "\n").replace('\r', '\n')
+        if (selectedKind() == SnippetData.KIND_TEXT || !SnippetData.isMode(mode) || key.isEmpty() || body.isEmpty() ||
+            body.length > SnippetData.MAX_BODY || SnippetData.validateShortcut(key) != null) {
+            previewSeq++
+            previewLabel.visibility = View.GONE; previewText.visibility = View.GONE
+            setEmmetFail(false)
+            return
+        }
+        val seq = ++previewSeq
+        val next = data.copy()
+        origKey?.let { next.remove(origMode, it) }
+        next.put(mode, key, body, SnippetData.cleanGroup(groupEdit.text.toString()), SnippetData.KIND_EMMET)
+        val names = CodeBlocks.pattern(key)?.names ?: emptyList()
+        val abbr = if (names.isEmpty()) key else CodeBlocks.bind(key, names, names)
+        EmmetBridge.preview(this, mode, abbr, next.toEngine()) { result ->
+            if (seq != previewSeq || isFinishing || isDestroyed) return@preview
+            val v = try { JSONObject(result ?: "null") } catch (e: Exception) { null }
+            when {
+                v == null -> { previewLabel.visibility = View.GONE; previewText.visibility = View.GONE; setEmmetFail(false) }   // silnik niedostępny
+                v.optBoolean("ok") -> {
+                    val fields = ArrayList<IntArray>()
+                    v.optJSONArray("fields")?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.let { fields.add(intArrayOf(it.optInt("start"), it.optInt("end"))) } }
+                    showPreview(v.optString("text"), mode, fields)
+                    setEmmetFail(false)
+                }
+                else -> { previewLabel.visibility = View.GONE; previewText.visibility = View.GONE; setEmmetFail(true) }
+            }
+        }
+    }
+
+    private fun setEmmetFail(fail: Boolean) {
+        if (fail == emmetFail) return
+        emmetFail = fail
+        resetConfirm()
+        updateIssues()
+        scheduleHighlight()
+    }
+
+    /** Zmiana treści/ustawień unieważnia potwierdzenie „Zapisz mimo to”. */
+    private fun resetConfirm() {
+        if (!confirmedLint) return
+        confirmedLint = false
+        saveButton.text = t("save")
     }
 
     private fun insert(value: String) {
@@ -266,6 +386,13 @@ class EmmetSnippetEditActivity : Activity() {
         SnippetData.validateShortcut(key)?.let { keyEdit.error = t(it); keyEdit.requestFocus(); return }
         SnippetData.validateBody(body, kind)?.let { bodyEdit.error = t(it); bodyEdit.requestFocus(); return }
         SnippetData.validateGroup(group)?.let { groupEdit.error = t(it); groupEdit.requestFocus(); return }
+        updateIssues()
+        if (issues.isNotEmpty() && !confirmedLint) {
+            confirmedLint = true
+            saveButton.text = t("save_anyway")
+            Toast.makeText(this, t("lint_review"), Toast.LENGTH_LONG).show()
+            return
+        }
         val sameSlot = origKey != null && mode == origMode && key == origKey
         if (data[mode, key] != null && !sameSlot) { keyEdit.error = t("err_dup"); keyEdit.requestFocus(); return }
         val next = data.copy()
@@ -298,6 +425,17 @@ class EmmetSnippetEditActivity : Activity() {
         }
         Toast.makeText(this, t("deleted"), Toast.LENGTH_SHORT).show()
         finish()
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        previewSeq++
+        super.onDestroy()
+    }
+
+    private companion object {
+        /** Tło zakresów z błędami w treści (czerwień z przezroczystością – czytelna na jasnym i ciemnym motywie). */
+        const val ERROR_MARK = 0x66E53935
     }
 
     @Deprecated("Activity API")

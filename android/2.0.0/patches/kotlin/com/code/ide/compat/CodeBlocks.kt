@@ -72,8 +72,8 @@ object CodeBlocks {
     fun bind(body: String, names: List<String>, values: List<String>?): String {
         if (names.isEmpty()) return body
         val src = if (values != null) body else Regex("""(?<!\\)\$(\{?)(\d+)""").replace(body) {
-            val n = it.groupValues[2].toInt()
-            if (n == 0) it.value else "\$" + it.groupValues[1] + (n + names.size)
+            val n = BlockSyntax.index(it.groupValues[2], 0, it.groupValues[2].length)
+            if (n == null || n == 0) it.value else "\$" + it.groupValues[1] + (n + names.size)
         }
         return VAR.replace(src) {
             val i = names.indexOf(name(it))
@@ -197,14 +197,17 @@ object CodeBlocks {
                 c == '$' && i + 1 < body.length && body[i + 1].isDigit() -> {
                     var j = i + 1
                     while (j < body.length && body[j].isDigit()) j++
-                    emit(body.substring(i + 1, j).toInt(), "")
+                    val index = BlockSyntax.index(body, i + 1, j)
+                    if (index == null) { out.append(body, i, j) } else emit(index, "")   // za długi numer – dosłownie
                     i = j
                 }
                 c == '$' && i + 2 < body.length && body[i + 1] == '{' && body[i + 2].isDigit() -> {
                     var j = i + 2
                     while (j < body.length && body[j].isDigit()) j++
-                    val index = body.substring(i + 2, j).toInt()
-                    if (j < body.length && body[j] == '}') {
+                    val index = BlockSyntax.index(body, i + 2, j)
+                    if (index == null) {
+                        out.append(body, i, j); i = j
+                    } else if (j < body.length && body[j] == '}') {
                         emit(index, ""); i = j + 1
                     } else if (j < body.length && body[j] == ':') {
                         var k = j + 1

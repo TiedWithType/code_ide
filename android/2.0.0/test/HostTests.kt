@@ -689,7 +689,7 @@ fun searchReplace() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
@@ -892,4 +892,47 @@ fun saveName() {
     }
     val html = Regex("NAME=\"HTML\"[^>]*FILE_NAME_GLOB=\"([^\"]*)\"").find(cat)?.groupValues?.get(1)
     eq("katalog: html → .html", M.suggestedName(html, "bez_nazwy"), "bez_nazwy.html")
+}
+
+fun blockSyntax() {
+    val B = com.code.ide.compat.BlockSyntax
+    fun kinds(body: String, vars: List<String> = emptyList()) = B.scan(body, vars).map { it.kind.name }
+    eq("pola: $1, ${2}, $0", kinds("a \$1 b \${2} c \$0"), listOf("FIELD", "FIELD", "FINAL"))
+    eq("pole z tekstem", kinds("f(\${1:x})"), listOf("OPEN", "CLOSE"))
+    eq("tekst pola domyślny", B.scan("f(\${1:abc})").first { it.kind.name == "OPEN" }.text, "abc")
+    eq("\\$ dosłowny", kinds("cena \\\$5"), listOf("ESCAPE"))
+    eq("brak } → UNCLOSED", kinds("\${1:abc"), listOf("UNCLOSED"))
+    eq("zagnieżdżone", kinds("\${1:a \${2:b}}").contains("NESTED"), true)
+    eq("numer za długi", kinds("\$12345"), listOf("BAD_INDEX"))
+    eq("zmienna zadeklarowana", kinds("log(<msg>) \${msg}", listOf("msg")), listOf("VARIABLE", "VARIABLE"))
+    eq("<tag> bez deklaracji to zwykły tekst", kinds("<div>\$1</div>"), listOf("FIELD"))
+    // maskowanie: ta sama długość, nowe linie zostają, pola jako identyfikator
+    val src = "if (<c>) {\n  \${1:x}\n}"
+    val masked = B.mask(src, B.scan(src, listOf("c")))
+    eq("maska: długość", masked.length, src.length)
+    eq("maska: znaki nowej linii", masked.count { it == '\n' }, 2)
+    check("maska: bez < > \$ {", masked.none { it == '<' || it == '>' || it == '\$' }) { masked }
+    // linter
+    fun lint(body: String, key: String = "k", kind: String = "text", mode: String = "java") = B.lint(body, key, kind, mode).map { it.key }
+    eq("lint: czysta treść", lint("for (int \${1:i} = 0;;) {\n\t\$0\n}"), emptyList<String>())
+    eq("lint: niezamknięte", lint("\${1:abc"), listOf("lint_unclosed"))
+    eq("lint: dwa \$0", lint("\$0 \$0"), listOf("lint_many_final"))
+    eq("lint: za długi numer", lint("\$12345"), listOf("lint_index"))
+    eq("lint: zagnieżdżenie", lint("\${1:a \${2:b}}").contains("lint_nested"), true)
+    eq("lint: lustro z innym tekstem", lint("\${1:a} \${1:b}"), listOf("lint_mirror_text"))
+    eq("lint: lustro z tym samym tekstem", lint("\${1:a} \${1:a} \$1"), emptyList<String>())
+    eq("lint: nieużyta zmienna", lint("x", "log:<msg>"), listOf("lint_unused_var"))
+    eq("lint: użyta zmienna", lint("log(<msg>)", "log:<msg>"), emptyList<String>())
+    eq("lint: zepsuta zmienna w skrócie", lint("x", "log:<msg"), listOf("lint_key_var"))
+    eq("lint: skrót ze znakiem > bez zmiennej", lint("x", "a>b"), emptyList<String>())
+    eq("lint Emmet: pole poza {}", lint("h1>\${1:x}", "k", "emmet", "html"), listOf("warn_fields"))
+    eq("lint Emmet: pole w {}", lint("h1{\${1:x}}", "k", "emmet", "html"), emptyList<String>())
+    eq("lint Emmet: starsza zmienna \${kind} nie jest polem", lint("link[as=\${kind} href=\$0]", "link:<kind>", "emmet", "html"), emptyList<String>())
+    eq("lint Emmet: niezamknięty [", lint("a[href=\$0", "k", "emmet", "html"), listOf("lint_brackets"))
+    eq("lint Emmet: nadmiarowy }", lint("a}", "k", "emmet", "html"), listOf("lint_brackets"))
+    // silnik nie wywala się na złych numerach pól (wcześniej NumberFormatException)
+    val r = com.code.ide.compat.CodeBlocks.render("a \$99999999999 b \${99999999999:x} c \$1", "", "  ")
+    eq("render: za długi numer dosłownie", r.text, "a \$99999999999 b \${99999999999:x} c ")
+    eq("render: dobre pole nadal działa", r.fields.size, 2)
+    eq("bind: za długi numer bez wyjątku", com.code.ide.compat.CodeBlocks.bind("\$99999999999 <m>", listOf("m"), null), "\$99999999999 \${1:m}")
 }
