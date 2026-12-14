@@ -44,7 +44,7 @@ K/emmet/EmmetBridge.kt|Emmet w WebView: expand, wrap (okno zostaje przy błędzi
 K/emmet/EmmetFields.kt, K/textops/FieldRanges.kt|pola Tab/Shift+Tab, lustra
 K/emmet/CodeBlocks.kt|bloki kodu: skrót, języki, pola ${N:…}, wcięcia, zmienne dynamiczne <nazwa> (starsze ${nazwa})
 K/emmet/SnippetData.kt, EmmetSnippets.kt|dane snippetów (JSON v3, prefs emmet)
-K/emmet/SnippetListActivity.kt (baza listy) + EmmetSnippetsActivity.kt, CodeBlocksActivity.kt; SnippetEditActivity.kt (baza formularza) + EmmetSnippetEditActivity.kt, CodeBlockEditActivity.kt|osobne listy i formularze: skróty Emmet / bloki kodu (wejścia w Ustawieniach)
+K/emmet/SnippetListActivity.kt (baza listy: akordeon języki → grupy → wpisy) + EmmetSnippetsActivity.kt, CodeBlocksActivity.kt; SnippetEditActivity.kt (baza formularza) + EmmetSnippetEditActivity.kt, CodeBlockEditActivity.kt|osobne listy i formularze: skróty Emmet / bloki kodu (wejścia w Ustawieniach)
 K/textops/LineActions.kt|przenieś linie Ctrl+↑/↓, wielkość liter Ctrl+U, sortuj Ctrl+P, usuń powtórzone Ctrl+I; writable = tylko do odczytu
 K/editor/ReadOnlyGuard.kt|M5a: setEditable = !readOnly && !Document.isLocked(); wołane z onStart, menu Tylko do odczytu, updateEditor; komunikat raz na dokument (smali: compatEditor/compatDocument)
 K/editor/EditorKeys.kt|M5b: klawiatura sprzętowa edytora (dawniej CodeActivity$9); rejestr ACTIONS (klucz, kategoria, napis, domyślny CSV, akcja) = źródło ekranu Skróty (Preferences.SHORTCUT_GROUPS); akcje przez EditorActions; smali: compatSave(Z), compatOpen()
