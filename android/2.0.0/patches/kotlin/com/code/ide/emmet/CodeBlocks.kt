@@ -16,7 +16,10 @@ import com.code.ide.textops.LineText
  *
  * Zmienne dynamiczne w skrócie: `log:<msg>` z treścią `console.log("<msg>")` (albo `${msg}`) – wpisane `log:start` daje
  * `console.log("start")`; podpowiedź dla `log:` wstawia zmienne jako pierwsze pola (`${1:msg}`).
- * Wartość zmiennej: litery, cyfry, `_`, `-`, `:`. Niezadeklarowane `${nazwa}` w treści zostają bez zmian.
+ * Wartość zmiennej: litery, cyfry, `_`, `-`, `:`, `.` (najkrótsza pasująca – `<a>.<b>` dla `x.y.z` daje a=x, b=y.z).
+ * Niepełny skrót (`module:foo` dla `module:<name>.<ts>`, `module:`) rozwija się, gdy wpisano cały stały początek
+ * kończący się separatorem (np. `:`): wpisane zmienne dostają wartości, brakujące stają się pierwszymi polami.
+ * Niezadeklarowane `${nazwa}` w treści zostają bez zmian.
  */
 object CodeBlocks {
     /** Wynik: zamiana [start, end) na [text]; pola względem start; [select] – zaznaczenie po wstawieniu. */
@@ -36,14 +39,52 @@ object CodeBlocks {
     @JvmStatic
     fun label(key: String): String = VAR.replace(key) { "<" + name(it) + ">" }
 
-    /** Skrót ze zmiennymi: [head] – stały początek, [names] – zmienne w kolejności wystąpienia. */
-    class Pattern(val key: String, val names: List<String>, val head: String, val regex: Regex)
+    /**
+     * Skrót ze zmiennymi: [head] – stały początek, [names] – zmienne w kolejności wystąpienia,
+     * [parts] – kolejne części skrótu: tekst stały (String) albo numer zmiennej w [names] (Int).
+     */
+    class Pattern(val key: String, val names: List<String>, val head: String, val regex: Regex, val parts: List<Any>)
 
-    /** Dopasowany skrót: początek w tekście, klucz bloku, wartości zmiennych (puste dla zwykłego skrótu). */
-    class Match(val start: Int, val key: String, val values: List<String> = emptyList())
+    /** Dopasowany skrót: początek w tekście, klucz bloku, wartości zmiennych (null – niewpisana, staje się polem). */
+    class Match(val start: Int, val key: String, val values: List<String?> = emptyList())
 
-    /** Podpowiedź bloku: [key] do wyświetlenia, [values] – wartości zmiennych albo null (wstaw pola). */
-    class Candidate(val key: String, val values: List<String>?)
+    /** Podpowiedź bloku: [key] do wyświetlenia, [values] – wartości zmiennych (null – pole) albo null (same pola). */
+    class Candidate(val key: String, val values: List<String?>?)
+
+    private fun valueChar(c: Char) = wordChar(c) || c == ':' || c == '-' || c == '.'
+
+    /**
+     * Niepełny skrót: [s] to początek tekstu pasującego do [p] (cały stały początek wpisany, kończy się separatorem).
+     * Zwraca wartości zmiennych (null – jeszcze niewpisana) albo null.
+     */
+    @JvmStatic
+    fun partial(p: Pattern, s: String): List<String?>? {
+        if (p.head.isEmpty() || wordChar(p.head.last()) || !s.startsWith(p.head)) return null
+        val values = arrayOfNulls<String>(p.names.size)
+        fun walk(k: Int, pos: Int): Boolean {
+            if (pos == s.length) return true
+            if (k == p.parts.size) return false
+            val part = p.parts[k]
+            if (part is String) {
+                if (s.startsWith(part, pos)) return walk(k + 1, pos + part.length)
+                return part.startsWith(s.substring(pos))
+            }
+            val i = part as Int
+            values[i]?.let { v ->
+                if (s.startsWith(v, pos)) return walk(k + 1, pos + v.length)
+                return v.startsWith(s.substring(pos))
+            }
+            var end = pos
+            while (end < s.length && valueChar(s[end])) {
+                end++
+                values[i] = s.substring(pos, end)
+                if (walk(k + 1, end)) return true
+            }
+            values[i] = null
+            return false
+        }
+        return if (walk(0, 0)) values.toList() else null
+    }
 
     private val patterns = java.util.WeakHashMap<String, Pattern?>()
 
@@ -51,37 +92,44 @@ object CodeBlocks {
     fun pattern(key: String): Pattern? = synchronized(patterns) {
         if (patterns.containsKey(key)) return patterns[key]
         val names = ArrayList<String>()
+        val parts = ArrayList<Any>()
         val src = StringBuilder("^")
         var last = 0
         for (m in VAR.findAll(key)) {
-            src.append(Regex.escape(key.substring(last, m.range.first)).takeIf { m.range.first > last } ?: "")
+            if (m.range.first > last) { src.append(Regex.escape(key.substring(last, m.range.first))); parts.add(key.substring(last, m.range.first)) }
             val at = names.indexOf(name(m))
-            if (at >= 0) src.append("\\").append(at + 1)
-            else { names.add(name(m)); src.append("([\\w:-]+?)") }
+            if (at >= 0) { src.append("\\").append(at + 1); parts.add(at) }
+            else { parts.add(names.size); names.add(name(m)); src.append("([\\w:.-]+?)") }
             last = m.range.last + 1
         }
         val p = if (names.isEmpty()) null else {
-            if (last < key.length) src.append(Regex.escape(key.substring(last)))
-            Pattern(key, names, key.substring(0, VAR.find(key)!!.range.first), Regex(src.append('$').toString()))
+            if (last < key.length) { src.append(Regex.escape(key.substring(last))); parts.add(key.substring(last)) }
+            Pattern(key, names, key.substring(0, VAR.find(key)!!.range.first), Regex(src.append('$').toString()), parts)
         }
         patterns[key] = p
         p
     }
 
-    /** Wstawia wartości zmiennych do treści; values == null – zmienne jako pierwsze pola, własne pola przesunięte. */
+    /**
+     * Wstawia wartości zmiennych do treści. Zmienna bez wartości (values == null albo null na jej miejscu) staje się
+     * polem przed własnymi polami treści (te są przesunięte o liczbę takich zmiennych).
+     */
     @JvmStatic
-    fun bind(body: String, names: List<String>, values: List<String>?): String {
+    fun bind(body: String, names: List<String>, values: List<String?>?): String {
         if (names.isEmpty()) return body
-        val src = if (values != null) body else Regex("""(?<!\\)\$(\{?)(\d+)""").replace(body) {
+        val field = IntArray(names.size)
+        var missing = 0
+        for (i in names.indices) if (values?.getOrNull(i) == null) field[i] = ++missing
+        val src = if (missing == 0) body else Regex("""(?<!\\)\$(\{?)(\d+)""").replace(body) {
             val n = BlockSyntax.index(it.groupValues[2], 0, it.groupValues[2].length)
-            if (n == null || n == 0) it.value else "\$" + it.groupValues[1] + (n + names.size)
+            if (n == null || n == 0) it.value else "\$" + it.groupValues[1] + (n + missing)
         }
         return VAR.replace(src) {
             val i = names.indexOf(name(it))
             when {
                 i < 0 -> it.value
-                values != null -> values[i] // wynik lambdy jest wstawiany dosłownie
-                else -> "\${" + (i + 1) + ":" + names[i] + "}"
+                field[i] == 0 -> values!![i]!! // wynik lambdy jest wstawiany dosłownie
+                else -> "\${" + field[i] + ":" + names[i] + "}"
             }
         }
     }
@@ -120,6 +168,7 @@ object CodeBlocks {
             val sel = text.subSequence(lo, hi).toString()
             if (sel in keys) return Match(lo, sel)
             return dynamic.firstNotNullOfOrNull { p -> p.regex.matchEntire(sel)?.let { Match(lo, p.key, it.groupValues.drop(1)) } }
+                ?: dynamic.firstNotNullOfOrNull { p -> partial(p, sel)?.let { Match(lo, p.key, it) } }
         }
         var start = hi
         while (start > 0 && hi - start < MAX_TOKEN && !Character.isWhitespace(text[start - 1])) start--
@@ -129,6 +178,11 @@ object CodeBlocks {
             if (i > 0 && wordChar(token[i - 1]) && wordChar(key[0])) continue
             if (key in keys) return Match(start + i, key)
             for (p in dynamic) p.regex.matchEntire(key)?.let { return Match(start + i, p.key, it.groupValues.drop(1)) }
+        }
+        for (i in token.indices) { // niepełny skrót: brakujące zmienne jako pola
+            if (i > 0 && wordChar(token[i - 1]) && wordChar(token[i])) continue
+            val key = token.substring(i)
+            for (p in dynamic.sortedByDescending { it.head.length }) partial(p, key)?.let { return Match(start + i, p.key, it) }
         }
         return null
     }
@@ -152,8 +206,11 @@ object CodeBlocks {
             plain.filter { it.startsWith(s) }.sortedWith(compareBy({ it.length }, { it })).forEach { out.add(Candidate(it, emptyList())) }
             for (p in dynamic.sortedBy { it.key }) {
                 val m = p.regex.matchEntire(s)
-                if (m != null) out.add(0, Candidate(p.key, m.groupValues.drop(1)))
-                else if (p.head.startsWith(s) || s.startsWith(p.head)) out.add(Candidate(p.key, null))
+                if (m != null) { out.add(0, Candidate(p.key, m.groupValues.drop(1))); continue }
+                val part = partial(p, s)
+                if (part != null) out.add(Candidate(p.key, part))
+                else if (p.head.startsWith(s) || (s.startsWith(p.head) && (p.head.isEmpty() || wordChar(p.head.last()))))
+                    out.add(Candidate(p.key, null))
             }
             if (out.isNotEmpty()) return start + i to out
         }

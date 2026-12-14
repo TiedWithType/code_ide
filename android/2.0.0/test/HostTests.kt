@@ -125,7 +125,7 @@ fun codeBlocks() {
     fun sg(t: String) = CodeBlocks.suggest(t, t.length, dk)?.let { (st, l) -> "$st " + l.joinToString { it.key + "=" + (it.values?.joinToString("|") ?: "?") } }
     eq("suggest po dwukropku", sg("  nazwa:"), "2 nazwa:sub=")
     eq("suggest część po dwukropku", sg("nazwa:s"), "0 nazwa:sub=")
-    eq("suggest zmienna – pola", sg("log:"), "0 log:\${msg}=?")
+    eq("suggest zmienna – pola", sg("log:"), "0 log:\${msg}=null")
     eq("suggest zmienna – wartość", sg("f(log:start"), "2 log:\${msg}=start")
     eq("suggest dwie zmienne", sg("g:3x4"), "0 g:\${a}x\${b}=3|4")
     eq("suggest brak", sg("zzz"), null)
@@ -143,7 +143,54 @@ fun codeBlocks() {
     eq("ostre: bind pola", CodeBlocks.bind("f(<msg>, \${1:x})", listOf("msg"), null), "f(\${1:msg}, \${2:x})")
     eq("ostre: niezadeklarowane zostaje", CodeBlocks.bind("<div><msg>", listOf("msg"), listOf("a")), "<div>a")
     eq("etykieta", CodeBlocks.label("load:\${as}") + " " + CodeBlocks.label("g<a>x<b>"), "load:<as> g<a>x<b>")
-    eq("ostre: podpowiedź pola", CodeBlocks.suggest("list:", 5, ak)?.second?.map { it.key + "=" + it.values }, listOf("list:<T>=null"))
+    eq("ostre: podpowiedź pola", CodeBlocks.suggest("list:", 5, ak)?.second?.map { it.key + "=" + it.values }, listOf("list:<T>=[null]"))
+    blockVariants()
+}
+
+/** Skróty złożone (`module:<name>.<ts>`): pełne, niepełne, wartości z kropką, zmienne powtórzone. */
+fun blockVariants() {
+    val bodies = mapOf(
+        "module:<name>.<ts>" to "export module <name> /* <ts> */ {\$0}",
+        "g:<a>x<b>" to "grid(<a>, <b>)",
+        "eq:<a>=<a>" to "<a> == <a>",
+        "imp:<pkg>" to "import <pkg>;",
+        "log:<msg>" to "log(\"<msg>\", \${1:lvl})",
+        "f<a>()" to "fun <a>() {}",
+        "psvm" to "main")
+    val blocks = bodies.mapValues { SnippetData.Entry(it.value, "", SnippetData.KIND_TEXT) }
+    // jak CodeBlocks.expand (bez LineText – TextUtils to zaślepka na JVM)
+    fun ex(t: String) = CodeBlocks.match(t, t.length, t.length, blocks.keys)?.let { m ->
+        val body = CodeBlocks.pattern(m.key)?.let { CodeBlocks.bind(blocks[m.key]!!.body, it.names, m.values) } ?: blocks[m.key]!!.body
+        CodeBlocks.render(body, "", "\t")
+    }?.let { e ->
+        e.text + (" " + e.fields.map { e.text.substring(it[0], it[1]) }.filter { it.isNotEmpty() }.joinToString(",")).trimEnd()
+    }
+    fun sg(t: String) = CodeBlocks.suggest(t, t.length, blocks.keys)?.second
+        ?.joinToString { it.key + "=" + (it.values?.joinToString("|") { v -> v ?: "?" } ?: "?") }
+    val v = "VAR "
+    eq(v + "pełny", ex("module:foo.ts"), "export module foo /* ts */ {}")
+    eq(v + "bez drugiej zmiennej", ex("module:foo"), "export module foo /* ts */ {} ts")
+    eq(v + "z kropką bez wartości", ex("module:foo."), "export module foo /* ts */ {} ts")
+    eq(v + "sam początek", ex("module:"), "export module name /* ts */ {} name,ts")
+    eq(v + "kropka w wartości", ex("module:a.b.c"), "export module a /* b.c */ {}")
+    eq(v + "myślnik i dwukropek", ex("module:my-app.d:ts"), "export module my-app /* d:ts */ {}")
+    eq(v + "pakiet z kropkami", ex("imp:java.util.List"), "import java.util.List;")
+    eq(v + "dwie zmienne pełne", ex("g:3x4"), "grid(3, 4)")
+    eq(v + "dwie zmienne – pierwsza", ex("g:3"), "grid(3, b) b")
+    eq(v + "dwie zmienne – separator", ex("g:3x"), "grid(3, b) b")
+    eq(v + "powtórzona pełna", ex("eq:x=x"), "x == x")
+    eq(v + "powtórzona niepełna", ex("eq:x"), "x == x")
+    eq(v + "powtórzona sprzeczna", ex("eq:x=y"), null)
+    eq(v + "własne pole po zmiennej", ex("log:"), "log(\"msg\", lvl) msg,lvl")
+    eq(v + "własne pole, wartość", ex("log:ok"), "log(\"ok\", lvl) lvl")
+    eq(v + "literał na końcu", ex("fgo()"), "fun go() {}")
+    eq(v + "bez separatora – tylko pełny", ex("fgo"), null)
+    eq(v + "niepełny początek – brak", ex("modu"), null)
+    eq(v + "zły znak – brak", ex("module:a/b"), null)
+    eq(v + "zwykły skrót", ex("x psvm"), "main")
+    eq(v + "podpowiedź niepełna", sg("module:foo"), "module:<name>.<ts>=foo|?")
+    eq(v + "podpowiedź pełna", sg("module:foo.ts"), "module:<name>.<ts>=foo|ts")
+    eq(v + "podpowiedź początku", sg("mod"), "module:<name>.<ts>=?")
 }
 
 fun pairRules() {
