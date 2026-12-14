@@ -41,10 +41,10 @@ K/emmet/SnippetText.kt|napisy ekranów snippetów (zasoby snip_*)
 K/editor/EditorAssist.kt|domykanie par, Backspace pary, pasek podpowiedzi, InputConnection
 K/textops/PairRules.kt|profile języków par/komentarzy (C, HASH, NONE), domykanie HTML/XML
 K/emmet/EmmetBridge.kt|Emmet w WebView: expand, wrap (okno zostaje przy błędzie), before (stan HTML przed oknem 64 Ki)
-K/compat/EmmetFields.kt, FieldRanges.kt|pola Tab/Shift+Tab, lustra
+K/emmet/EmmetFields.kt, K/textops/FieldRanges.kt|pola Tab/Shift+Tab, lustra
 K/emmet/CodeBlocks.kt|bloki kodu: skrót, języki, pola ${N:…}, wcięcia, zmienne dynamiczne <nazwa> (starsze ${nazwa})
-K/compat/SnippetData.kt, EmmetSnippets.kt|dane snippetów (JSON v3, prefs emmet)
-K/compat/EmmetSnippetsActivity.kt, EmmetSnippetEditActivity.kt|ekrany snippetów i formularz
+K/emmet/SnippetData.kt, EmmetSnippets.kt|dane snippetów (JSON v3, prefs emmet)
+K/emmet/EmmetSnippetsActivity.kt, EmmetSnippetEditActivity.kt|ekrany snippetów i formularz
 K/textops/LineActions.kt|przenieś linie Ctrl+↑/↓, wielkość liter Ctrl+U, sortuj Ctrl+P, usuń powtórzone Ctrl+I; writable = tylko do odczytu
 K/editor/ReadOnlyGuard.kt|M5a: setEditable = !readOnly && !Document.isLocked(); wołane z onStart, menu Tylko do odczytu, updateEditor; komunikat raz na dokument (smali: compatEditor/compatDocument)
 K/editor/EditorKeys.kt|M5b: klawiatura sprzętowa edytora (dawniej CodeActivity$9); rejestr ACTIONS (klucz, kategoria, napis, domyślny CSV, akcja) = źródło ekranu Skróty (Preferences.SHORTCUT_GROUPS); akcje przez EditorActions; smali: compatSave(Z), compatOpen()
@@ -85,11 +85,11 @@ K/storage/FileShare.kt|ContentProvider udostępniania (zamiast support FileProvi
 K/syntax/|silnik składni (M3a, dawne highlighting/*): TokenMarker, ParserRule(Set), Token, Segment, Modes (Mode, ModeProvider, katalog, XMLUtilities), XModeHandler
 K/syntax/Highlighter.kt|pętla kolorowania (dawne Document.syntaxHighlight): start od pierwszej potrzebnej linii, LineContextCache; test hosta różnicowy z przebiegiem od linii 0
 K/syntax/CompiledXml.kt|tryby i katalog skompilowane (apply.py compile_xml, expat): replay zdarzeń SAX do tych samych handlerów; text()/assetText() – równoważny XML dla LineComments i edytora snippetów
-K/compat/RecoveryTicker.kt, StateIo.kt|punkt kontrolny sesji co 15 s, odzyskiwanie
+K/document/RecoveryTicker.kt, StateIo.kt|punkt kontrolny sesji co 15 s, odzyskiwanie
 K/storage/UriBridge.kt|otwieranie content:// z zapisem do oryginału
 K/storage/StorageAccess.kt|uprawnienia (wszystkie pliki), wybór folderu SAF, wynik onActivityResult
 K/ui/CloseFileDialogUi.kt|okno „Zapisać zmiany?” przy zamykaniu
-K/compat/MenuTransitions.kt, RetryListing.kt, Small.kt, WordCount.kt|animacje menu; ponowne listowanie; ścieżki FileProvider; statystyka linii/słów
+K/ui/MenuTransitions.kt, K/fs/tasks/RetryListing.kt, K/util/PathGuard.kt, K/textops/WordCount.kt|animacje menu; ponowne listowanie; ścieżki FileProvider; statystyka linii/słów
 K/storage/FileSystems.kt|lista systemów plików, etykiety, pozycja w ustawieniach
 K/storage/SafFileSystem.kt, SafTrees.kt|SAF: pliki jako kopia robocza; lista folderów, nazwa od dostawcy (saf_labels:<uri>) i własna (saf_names:<uri>, rename/cleanName)
 K/storage/StorageActivity.kt|Ustawienia → Pamięć i foldery: dotknięcie folderu = nazwa, ✕ = usuń
@@ -105,7 +105,7 @@ K/util/GmsFonts.kt|czcionki dla WebView z dostawcy Google Fonts (FontsContract.f
 fakt:smali|CodeActivity (K/CodeActivity.kt) od M5ad, bez smali z DroidEdit; EditorKeys: Alt bez Ctrl → false, skróty na ACTION_UP
 fakt:etykiety|baksmali numeruje etykiety od nowa – kotwice regex (:cond_\w+), własne etykiety z prefiksem TAG wydania (:cond_v100_…)
 fakt:skróty|prefs CSV „ctrl,shift,alt,keycode”, keycode -1 = brak; Alt tylko z Ctrl; okno skrótu bez klawiatury fiz. tylko przez ShortcutEditor; zajęte Ctrl: / K U P I; wolne Ctrl: B G H J M T (J→F4, M→F5)
-fakt:dodatkowe klawisze|ScrollKeyboardView (K/compat, podmieniony w editor_view*.xml; przewija translationX, gdy scrollable) z res/xml/keyboard.xml, ustawiany w onCreate; CodeActivity$29 = OnKeyboardActionListener (onText – symbole, onKey – wiersz akcji); prefs czytane w onStart
+fakt:dodatkowe klawisze|ScrollKeyboardView (K/ui, podmieniony w editor_view*.xml; przewija translationX, gdy scrollable) z res/xml/keyboard.xml, ustawiany w onCreate; CodeActivity$29 = OnKeyboardActionListener (onText – symbole, onKey – wiersz akcji); prefs czytane w onStart
 fakt:ustawienia|Preferences.createPreferenceHierarchy ma 2 gałęzie (SDK<14 CheckBox, nowsze CustomSwitchPreference) – nowe pozycje dodawaj w obu
 K/editor/FileActions.kt|M5: newDocument, newFileName (nazwa nowego pliku: Mode.suggestedName z globu bieżącej składni), close/closeNow/closeSaved, saveState (tabs.dat), removeOtherCopies, indexOfFile; open(a[,file]) → Open, save(a,saveAs)/saveAndClose → Save, verifyChanges (Action: wybór FS → InitializationTask (WAIT → setCompatAction) → okno plików → Download/FileExists/Upload); smali compatOpen/compatSave/compatSaveAndClose, executeNewDocument…, closeDocument, reallyCloseDocument, compatCloseSaved, saveCurrentState, removeDocumentsWithPath = delegaty (apply.py m5g_file_actions, m5h_open_save); klas Generic{Open,Save}Action/GenericVerifyChanges już nie ma
 K/files/FileKinds.kt|TEXT/BINARY/UNKNOWN: byName (rozszerzenia), sniff (NUL, sterujące >10%, błędny UTF-8), isBinary z próbką 4 KiB w tle (cache path@mtime); używa FileAdapter (FileDialog.kt) do wyszarzania
