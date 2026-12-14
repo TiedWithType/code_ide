@@ -56,7 +56,7 @@ Build — only on request (or when collected fixes are ready for a phone test):
 `build.sh` + `check_apk.sh`; hashes and notes in `android/<version>/README.md`, `README.md`, `PROGRESS.psv`; points in
 `DEVICE_TESTS.psv`; send `Code.IDE.apk` to the user (SendUserFile). Release notes are delivered to the user as a file, not kept in the repo.
 
-Release: `main` only on request; the owner makes the tag and Release (cloud sessions get 403) → `tools/verify_release.sh` → tick in `PROGRESS.psv`.
+Release: `main` only on request; the owner makes the tag and Release (cloud sessions get 403) → `tools/verify_release.sh` and the `release-auditor` agent (`.claude/agents/release-auditor.md`, read-only: tags, Release, hashes, codename, DEVICE_TESTS, README counts) → tick in `PROGRESS.psv`.
 
 ## Economy
 
