@@ -70,3 +70,5 @@ Release: `main` only on request; the owner makes the tag and Release (cloud sess
 - Before a large or critical task (redesign, audit, many files, release), ask the `model-supervisor` agent
   (`.claude/agents/model-supervisor.md`, Haiku, cheap): model/effort for the session and subagents, token and cost
   estimate, tightened prompt. Switch the model (`/model`) only on its clear recommendation; small edits skip it.
+  It may delegate read-only analysis to subagents or use skills (listed under `Delegacje` in its answer); review
+  what it and its subagents did with the `agent-log` skill (`python3 -I tools/agent_log.py --agent model-supervisor`).

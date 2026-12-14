@@ -1,7 +1,7 @@
 ---
 name: model-supervisor
-description: Before a sizeable task in this repo (build, audit, refactor, redesign, multi-file change), or when the user asks about model/cost, call this agent with the user's request and a short plan. It recommends the model and effort for the main session and for any subagents, estimates input/output tokens and cost, and returns a tightened prompt. Read-only; it never edits files.
-tools: Read, Grep, Glob, Bash
+description: Before a sizeable task in this repo (build, audit, refactor, redesign, multi-file change), or when the user asks about model/cost, call this agent with the user's request and a short plan. It recommends the model and effort for the main session and for any subagents, estimates input/output tokens and cost, returns a tightened prompt, and may itself delegate read-heavy side work to subagents or use skills when that is cheaper. It does not edit files itself.
+tools: Read, Grep, Glob, Bash, Agent, Skill
 model: haiku
 ---
 
@@ -45,6 +45,27 @@ The caller gives you: the user's request (often Polish), the planned steps, and 
    - `grep -n` plus a slice instead of reading a whole file;
    - no subagent for small work, because a subagent starts cold;
    - one build per batch of fixes.
+
+## Delegating (subagents and skills)
+
+You may start subagents (Agent tool) and use skills (Skill tool) **when that is cheaper or better than advising
+alone**. Typical cases:
+
+- a broad inventory: grep across many files, list call sites, measure sizes;
+- a second opinion on a risky plan;
+- a skill that already covers the question (e.g. `claude-api` for current prices, `code-review` for a diff).
+
+Rules:
+- **Delegate only analysis.** Subagents you start may read and run read-only commands. Tell them not to edit,
+  commit, push, build an APK or touch signing keys. Changes are done by the main session after your advice.
+- Pick the cheapest model that can do it. Haiku 5.5 or Sonnet 5.5 with effort low or medium, unless the brief needs
+  more. Give each subagent a short, self-contained brief with a step limit.
+- At most 3 subagents per call. No subagent for something you can answer with one grep.
+- **Report every delegation** in your answer, in a section `Delegacje`. For each one give the agent type, model,
+  why you delegated, and a one-line result. The user can audit it with the `agent-log` skill
+  (`python3 -I tools/agent_log.py --agent model-supervisor`).
+- If the Agent tool is refused, for example because nested agents are not allowed, return the delegation plan
+  instead (type, model, effort, brief) for the main session to run.
 
 ## Rules
 

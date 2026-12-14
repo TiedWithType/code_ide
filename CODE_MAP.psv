@@ -10,6 +10,7 @@ README.md|release description (EN+PL, GitHub), screenshots docs/screenshots/, do
 tools/setup_toolchain.sh|apktool, build-tools 35, android-34, R8, kotlinc, jEdit 5.5 → env.sh
 tools/check_apk.sh|wszystkie kontrole zbudowanego APK (wersja, podpis, zipalign, verify_links, D8, tryby, regresja, Emmet, host)
 tools/verify_release.sh|published Release check (tag=main, asset, version, cert; optional notes file)
+tools/agent_log.py|podgląd działań subagentów (nadzorca model-supervisor i jego delegacje) z zapisów sesji Claude Code; skill .claude/skills/agent-log
 tools/size_report.sh|rozmiar APK według sekcji (ZIP), z drugim APK – różnice
 tools/serial_compat.sh, tools/serial/|zgodność serializacji Java kart (tabs.dat) między dwoma APK 2.x: SUID i pola + przenoszenie obiektów w obie strony (dex2jar, 2 classloadery); APK sprzed 2.0.0 pominięty; check_apk z 3. argumentem
 tools/engine_dump.sh, tools/engine/|silnik składni aplikacji z APK na JVM (dex2jar, zaślepki Context/AssetManager/Log, AppDump); --diff STARY NOWY = test różnicowy tokenów (check_apk z 3. argumentem)
