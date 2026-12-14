@@ -16,27 +16,17 @@ import kotlin.math.min
 /**
  * Okno wyboru koloru: strona assets/colorpicker/index.html w WebView (sRGB, kontrast WCAG), serwowana przez
  * [AssetPages] (WebViewAssetLoader, https://appassets.androidplatform.net/assets/colorpicker/) – bez file:///.
- * Wynik wraca nawigacją `codeide-color:ok:AARRGGBB:<tekst CSS, zakodowany>` albo `codeide-color:cancel`.
+ * Wynik wraca nawigacją `codeide-color:ok:AARRGGBB:<tekst CSS, zakodowany>` (używany jest tekst) albo `codeide-color:cancel`.
  * Kolory strony (powierzchnia, tekst, ramka, akcent, błąd) przychodzą z motywu aplikacji – okno wygląda jak pozostałe.
- * API zgodne z poprzednią klasą (CodeActivity, edytor motywu).
  */
 open class ColorPickerDialog(context: Context) : Dialog(context) {
-
-    fun interface ColorSelectedListener {
-        fun colorSelected(color: Int)
-    }
 
     /** Wynik jako tekst CSS w formacie wybranym w oknie (#RRGGBB[AA], rgb()/rgba(), hsl()/hsla()). */
     fun interface TextListener {
         fun textSelected(text: String)
     }
 
-    private var color = -1
-    private var backdrop = 0
-    private var hasBackdrop = false
-    private var label: String? = null
     private var showOld = true
-    private var listener: ColorSelectedListener? = null
     private var textListener: TextListener? = null
     private var text: String? = null
 
@@ -44,23 +34,17 @@ open class ColorPickerDialog(context: Context) : Dialog(context) {
         requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
     }
 
-    fun setColor(color: Int) { this.color = color }
-    fun setOnColorListener(listener: ColorSelectedListener?) { this.listener = listener }
     fun setShowOldColor(show: Boolean) { showOld = show }
-    fun setBackdrop(color: Int) { backdrop = color; hasBackdrop = true }
-    fun setLabel(label: String?) { this.label = label }
-    /** Kolor startowy jako tekst CSS (np. kolor pod kursorem); ma pierwszeństwo przed [setColor], ustala też format. */
+    /** Kolor startowy jako tekst CSS (np. kolor pod kursorem); ustala też format wyniku. */
     fun setText(text: String?) { this.text = text }
     fun setOnTextListener(listener: TextListener?) { textListener = listener }
 
     /** Obsługa adresu z WebView; zawsze zatrzymuje nawigację. */
     fun handleUrl(url: String): Boolean {
         if (url.startsWith(OK)) {
-            val rest = url.substring(OK.length)
-            val value = rest.substringBefore(':').toLongOrNull(16)
-            if (value != null) listener?.colorSelected(value.toInt())
-            val css = rest.substringAfter(':', "").let { Uri.decode(it) }
-            if (css.isNotEmpty()) textListener?.textSelected(css)
+            val css = Uri.decode(url.substring(OK.length).substringAfter(':', ""))
+            // wstawiany tekst pochodzi ze strony: tylko krótka jedna linia
+            if (css.isNotEmpty() && css.length <= MAX_TEXT && css.none { it == '\n' || it == '\r' }) textListener?.textSelected(css)
         }
         dismiss()
         return true
@@ -83,9 +67,7 @@ open class ColorPickerDialog(context: Context) : Dialog(context) {
         }
         setContentView(web)
 
-        val url = StringBuilder(AssetPages.url(DIR)).append("#c=").append(Integer.toHexString(color))
-        if (hasBackdrop) url.append("&bg=").append(Integer.toHexString(backdrop))
-        label?.let { url.append("&label=").append(Uri.encode(it)) }
+        val url = StringBuilder(AssetPages.url(DIR)).append("#c=ffffffff")
         if (!showOld) url.append("&old=0")
         text?.let { url.append("&t=").append(Uri.encode(it)) }
         url.append("&ui=").append(uiColors().joinToString(",") { Integer.toHexString(it) })
@@ -117,5 +99,6 @@ open class ColorPickerDialog(context: Context) : Dialog(context) {
         const val SCHEME = "codeide-color"
         const val OK = "$SCHEME:ok:"
         const val DIR = "colorpicker"
+        const val MAX_TEXT = 100
     }
 }

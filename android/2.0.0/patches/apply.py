@@ -502,11 +502,11 @@ M4D_STRINGS = {
     'values': {'theme_discard': 'Discard unsaved changes?', 'theme_discard_yes': 'Discard',
                'theme_hue': 'Hue', 'theme_saturation': 'Saturation', 'theme_brightness': 'Brightness',
                'theme_pick': 'Select', 'theme_current': 'Current', 'theme_copy': 'Copy',
-               'theme_name': 'Name', 'theme_author': 'Author', 'theme_author_hint': 'Optional', 'theme_new': 'My theme'},
+               'theme_name': 'Name', 'theme_author': 'Author', 'theme_new': 'My theme'},
     'values-pl': {'theme_discard': 'Odrzucić niezapisane zmiany?', 'theme_discard_yes': 'Odrzuć',
                   'theme_hue': 'Odcień', 'theme_saturation': 'Nasycenie', 'theme_brightness': 'Jasność',
                   'theme_pick': 'Wybierz', 'theme_current': 'Aktualny', 'theme_copy': 'Kopiuj',
-                  'theme_name': 'Nazwa', 'theme_author': 'Autor', 'theme_author_hint': 'Opcjonalnie', 'theme_new': 'Mój motyw'},
+                  'theme_name': 'Nazwa', 'theme_author': 'Autor', 'theme_new': 'Mój motyw'},
 }
 
 
@@ -1881,7 +1881,8 @@ def find_bar_layout(R):
     items += [('id', i) for i in ('SlidingDrawer', 'documentListButton', 'documentListFrame', 'documentsFindAnimator', 'findEdit',
                                   'replaceEdit', 'checkBoxWrap', 'checkBoxRegularExpression', 'checkBoxIgnoreCase', 'findButton',
                                   'replaceButton', 'replaceAllButton')]
-    k = drop_resources(R, items, ['layout/right_panel_view.xml', 'layout/find_view.xml'])
+    files = ['layout/right_panel_view.xml', 'layout/find_view.xml'] + [str(q.relative_to(R/'res')) for n in ('open_drawer', 'close_drawer') for q in R.glob(f'res/drawable*/{n}.*')]
+    k = drop_resources(R, items, files)
     print(f'  panel szukania: pasek z Kotlina, zasoby szuflady usunięte ({k})')
 
 
@@ -1889,7 +1890,7 @@ def find_bar_layout(R):
 MOVED = {'AppText': ('AppText', 'ui'), 'AppUi': ('AppUi', 'ui'), 'AssetPages': ('AssetPages', 'help'), 'AtomicStore': ('AtomicStore', 'document'), 'B64': ('B64', 'util'), 'BackHook': ('BackHook', 'ui'), 'BlockHighlighter': ('BlockHighlighter', 'emmet'), 'BlockSyntax': ('BlockSyntax', 'emmet'), 'CloseFileDialogUi': ('CloseFileDialogUi', 'ui'), 'CodeBlocks': ('CodeBlocks', 'emmet'), 'DocumentStreamWriter': ('DocumentStreamWriter', 'document'), 'EditorAssist': ('EditorAssist', 'editor'), 'EmmetBridge': ('EmmetBridge', 'emmet'), 'EmmetFields': ('EmmetFields', 'emmet'), 'EmmetSnippetEditActivity': ('EmmetSnippetEditActivity', 'emmet'), 'EmmetSnippets': ('EmmetSnippets', 'emmet'), 'EmmetSnippetsActivity': ('EmmetSnippetsActivity', 'emmet'), 'ExtraRow': ('ExtraRow', 'ui'), 'FieldRanges': ('FieldRanges', 'textops'), 'FileShare': ('FileShare', 'storage'), 'GmsFonts': ('GmsFonts', 'util'), 'HelpLink': ('HelpLink', 'help'), 'LargeFileGuard': ('LargeFileGuard', 'document'), 'LineActions': ('LineActions', 'textops'), 'LineComments': ('LineComments', 'textops'), 'LineText': ('LineText', 'textops'), 'LongLines': ('LongLines', 'textops'), 'MenuTransitions': ('MenuTransitions', 'ui'), 'PairRules': ('PairRules', 'textops'), 'PieceTableFactory': ('PieceTableFactory', 'document'), 'PlatformCompat': ('PathGuard', 'util'), 'ReadOnlyGuard': ('ReadOnlyGuard', 'editor'), 'RecoveryTicker': ('RecoveryTicker', 'document'), 'RetryListing': ('RetryListing', 'fs/tasks'), 'ScrollKeyboardView': ('ScrollKeyboardView', 'ui'), 'ShortcutEditor': ('ShortcutEditor', 'settings'), 'SnippetData': ('SnippetData', 'emmet'), 'StateIo': ('StateIo', 'document'), 'StorageAccess': ('StorageAccess', 'storage'), 'TagPairs': ('TagPairs', 'textops'), 'TagRename': ('TagRename', 'textops'), 'UriBridge': ('UriBridge', 'storage'), 'WordCount': ('WordCount', 'textops')}
 
 
-UNUSED_STRINGS = ('find_dialog_tip', 'find_replace', 'find_replace_all', 'find_wrap_around')
+UNUSED_STRINGS = ('find_regular_expression', 'find_dialog_tip', 'find_replace', 'find_replace_all', 'find_wrap_around')
 UNUSED_DRAWABLES = ('button_background_selector', 'divider', 'ignorecase', 'replace', 'toggle_style', 'wraparound',
                     'bg_toggle_on', 'bg_toggle_off')
 
@@ -1898,7 +1899,7 @@ def unused_resources(R):
     """Przegląd res (2.0.0): zasoby bez odwołań po przejściu na okno Szukaj (stare pole/przyciski/chipy panelu) i napisy
     okien, których już nie ma. Napisy wołane dynamicznie (token_*, emmet_*, snip_*) zostają."""
     files = [str(q.relative_to(R/'res')) for n in UNUSED_DRAWABLES for q in R.glob(f'res/drawable*/{n}.*')]
-    items = [('string', s) for s in UNUSED_STRINGS] + [('drawable', n) for n in UNUSED_DRAWABLES] + [('style', 'AppButton'), ('dimen', 'ad_bottom_padding')]
+    items = [('string', s) for s in UNUSED_STRINGS] + [('drawable', n) for n in UNUSED_DRAWABLES] + [('style', 'AppButton'), ('dimen', 'ad_bottom_padding'), ('dimen', 'gap')]
     items += [('id', i) for i in ('LinearLayout1', 'LinearLayout2', 'LinearLayout3', 'RelativeLayout1')]
     k = drop_resources(R, items, files)
     print(f'  zasoby bez odwołań usunięte ({k})')
