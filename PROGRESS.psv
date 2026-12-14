@@ -163,6 +163,7 @@
 2.0.0|x|p|CodeBlocks: numer pola z >4 cyframi rzucał NumberFormatException przy rozwinięciu/bind – teraz dosłowny tekst; testy hosta BlockSyntax (708)
 2.0.0|x|f|Własne czcionki edytora: Ustawienia → Wygląd → Krój czcionki → „Dodaj czcionkę…” (TTF/OTF/TTC z pliku), do 10 czcionek po 5 MB w files/fonts, sprawdzane nagłówkiem i Typeface.createFromFile, WOFF/WOFF2 odrzucone z komunikatem; lista kroju pokazuje każdy krój własną czcionką, „Usuń własną czcionkę…” z potwierdzeniem; uszkodzona czcionka usuwana po awarii zamiast zapętlać start; testy hosta CustomFonts (728)
 2.0.0|x|i|Emmet (android/emmet): usunięty martwy EmmetBridge.java (most jest w Kotlinie), README zaktualizowany (2.4.11 = najnowsze wydanie), testy i build z domyślną ścieżką bieżącego wydania, npm test uruchamia też suggestions.test.cjs
+2.0.0|x|b|2dcd62a7…d9e0: kompaktowy pasek szukania z podświetlaniem na żywo, zamiana w oknie; check_apk OK (verify_links 592/0, host 745)
 2.0.0|x|b|ccec6f4f…50a4: przeprojektowany pasek znajdź/zamień (pola w ramce, chipy, przyciski z napisami); check_apk OK (verify_links 588/0, host 745)
 2.0.0|x|b|a60943b3…528b: + kontrast pól w komentarzach, zmienne w podglądzie Emmet; check_apk OK (verify_links 588/0, host 745)
 2.0.0|x|b|4658ac27…878b: zapisz-jako, edytor bloków, własne czcionki, pasek szukania; check_apk OK (verify_links 587/0, host 738)
