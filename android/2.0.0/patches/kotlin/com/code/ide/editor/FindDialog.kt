@@ -4,6 +4,15 @@ import com.code.ide.CodeActivity
 
 import android.app.AlertDialog
 import android.content.Context
+import android.graphics.Rect
+import android.text.Selection
+import android.text.Spannable
+import android.text.SpanWatcher
+import android.text.Spanned
+import android.view.ActionMode
+import android.view.Menu
+import android.view.MenuItem
+import android.view.View
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -18,7 +27,6 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
 import android.widget.ToggleButton
 import com.code.ide.ui.AppUi
@@ -139,16 +147,53 @@ object FindDialog {
         select(a, hit)
     }
 
-    /** Zaznacza trafienie, zostawia klawiaturę i uruchamia systemowy pasek zaznaczenia (kopiuj, wytnij, udostępnij…). */
+    private var mode: ActionMode? = null
+
+    /** Zaznacza trafienie, zostawia klawiaturę i pokazuje systemowy, pływający pasek akcji (kopiuj, wytnij, wklej, zaznacz wszystko). */
     private fun select(a: CodeActivity, hit: IntArray) {
         val e = a.textEditor
         e.requestFocus()
         e.setSelection(hit[0], hit[1])
         e.post {
             (a.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.showSoftInput(e, 0)
-            // startSelectionActionMode jest ukryte w SDK – gdy niedostępne, długie dotknięcie robi to samo i zaznaczenie wraca poniżej
-            val started = runCatching { TextView::class.java.getMethod("startSelectionActionMode").invoke(e) as? Boolean }.getOrNull() == true
-            if (!started) { e.performLongClick(); e.setSelection(hit[0], hit[1]) }
+            mode?.finish()
+            val cb = object : ActionMode.Callback2() {
+                private val watcher = object : SpanWatcher {
+                    override fun onSpanAdded(t: Spannable, w: Any, s: Int, e2: Int) {}
+                    override fun onSpanRemoved(t: Spannable, w: Any, s: Int, e2: Int) {}
+                    override fun onSpanChanged(t: Spannable, w: Any, os: Int, oe: Int, ns: Int, ne: Int) {
+                        if (w !== Selection.SELECTION_START && w !== Selection.SELECTION_END) return
+                        if (e.selectionStart == e.selectionEnd) mode?.finish() else mode?.invalidateContentRect()
+                    }
+                }
+                override fun onCreateActionMode(m: ActionMode, menu: Menu): Boolean {
+                    menu.add(0, android.R.id.cut, 0, android.R.string.cut)
+                    menu.add(0, android.R.id.copy, 1, android.R.string.copy)
+                    menu.add(0, android.R.id.paste, 2, android.R.string.paste)
+                    menu.add(0, android.R.id.selectAll, 3, android.R.string.selectAll)
+                    e.text.setSpan(watcher, 0, e.text.length, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
+                    return true
+                }
+                override fun onPrepareActionMode(m: ActionMode, menu: Menu) = false
+                override fun onActionItemClicked(m: ActionMode, item: MenuItem): Boolean {
+                    e.onTextContextMenuItem(item.itemId)
+                    if (item.itemId != android.R.id.selectAll) m.finish()
+                    return true
+                }
+                override fun onDestroyActionMode(m: ActionMode) { e.text.removeSpan(watcher); if (mode === m) mode = null }
+                override fun onGetContentRect(m: ActionMode, v: View, outRect: Rect) {
+                    val l = e.layout ?: return
+                    val lo = minOf(e.selectionStart, e.selectionEnd).coerceAtLeast(0)
+                    val hi = maxOf(e.selectionStart, e.selectionEnd).coerceAtLeast(0)
+                    val l1 = l.getLineForOffset(lo); val l2 = l.getLineForOffset(hi)
+                    val x1 = l.getPrimaryHorizontal(lo); val x2 = l.getPrimaryHorizontal(hi)
+                    val left = if (l1 == l2) minOf(x1, x2) else 0f
+                    val right = if (l1 == l2) maxOf(x1, x2) else l.width.toFloat()
+                    outRect.set((left + e.totalPaddingLeft - e.scrollX).toInt(), l.getLineTop(l1) + e.totalPaddingTop - e.scrollY,
+                        (right + e.totalPaddingLeft - e.scrollX).toInt(), l.getLineBottom(l2) + e.totalPaddingTop - e.scrollY)
+                }
+            }
+            mode = e.startActionMode(cb, ActionMode.TYPE_FLOATING)
         }
     }
 }
