@@ -56,13 +56,11 @@ object EditorController {
             a.openDocuments = state.getSerializable("openDocuments") as? ArrayList<Document> ?: arrayListOf(Document(a.applicationContext))
         } else EditorState.load(a)
         a.textEditor.setTextSelectionListener { start, end ->
-            FindPanel.selectionChanged(a)
             if (a.mTextInfo) (a.compatDocument() as? Document)?.let { a.textInfo.text = it.getNumberWords(start, end) }
         }
         a.textEditor.addTextChangedListener(EditorChanges.watcher(a))
-        a.scrollView.setScrollViewListener { _, _, _, _, _ -> a.syntaxHighlight(-1, -1, false); FindPanel.scrolled(a) }
+        a.scrollView.setScrollViewListener { _, _, _, _, _ -> a.syntaxHighlight(-1, -1, false) }
         a.textEditor.setOnKeyListener(EditorKeys(a, p))
-        FindPanel.attach(a)
         a.keyboard.setOnKeyboardActionListener(ExtraKeys(a))
         a.extraKeys = true
         ExtraKeys.show(a)

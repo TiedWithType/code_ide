@@ -9,14 +9,12 @@ import android.inputmethodservice.KeyboardView
 import android.os.Bundle
 import android.view.Menu
 import android.view.View
-import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
-import android.widget.ToggleButton
 import com.code.ide.editor.ObservableEditText
 import com.code.ide.editor.ObservableScrollView
 import com.code.ide.document.Document
@@ -42,14 +40,6 @@ class CodeActivity : Activity() {
     var editorHorizontalLayout: HorizontalScrollView? = null
     lateinit var keyboardLayout: LinearLayout
     lateinit var keyboard: KeyboardView
-    lateinit var findText: EditText
-    var replacement = ""
-    lateinit var toggleIgnoreCase: ToggleButton
-    lateinit var toggleRegularExpression: ToggleButton
-    lateinit var toggleWrap: ToggleButton
-    lateinit var toggleWord: ToggleButton
-    var findBar: android.widget.LinearLayout? = null
-    var findCount: android.widget.TextView? = null
 
     // Stan
     var openDocuments = ArrayList<Document>()

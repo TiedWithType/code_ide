@@ -29,7 +29,7 @@ object EditorActions {
         "action_change_case" to { a -> LineActions.changeCase(a, a.textEditor, a.emmetSyntaxName) },
         "action_sort_lines" to { a -> LineActions.sortLines(a, a.textEditor, a.emmetSyntaxName) },
         "action_remove_duplicates" to { a -> LineActions.removeDuplicates(a, a.textEditor, a.emmetSyntaxName) },
-        "action_find" to { a -> FindPanel.toggle(a) },
+        "action_find" to { a -> FindDialog.show(a) },
         "action_goto" to { a -> EditCommands.gotoLineDialog(a) },
         "action_share" to { a -> send(a, a.compatDocument() as Document?) },
         "action_preview" to { a -> EditCommands.openInBrowser(a) },

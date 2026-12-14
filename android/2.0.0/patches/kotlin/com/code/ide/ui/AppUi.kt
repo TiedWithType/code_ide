@@ -134,16 +134,16 @@ object AppUi {
         val c = input.context
         val d = c.resources.displayMetrics.density
         fun box(stroke: Float, color: Int) = android.graphics.drawable.GradientDrawable().apply {
-            cornerRadius = 12 * d
+            cornerRadius = 10 * d
             setStroke((stroke * d).toInt(), color)
         }
         input.background = android.graphics.drawable.StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_focused), box(2f, c.getColor(color(c, "accent_primary"))))
             addState(intArrayOf(), box(1f, c.getColor(android.R.color.system_neutral2_400)))
         }
-        val h = (16 * d).toInt(); val v = (14 * d).toInt()
+        val h = (12 * d).toInt(); val v = (8 * d).toInt()
         input.setPadding(h, v, h, v)
-        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         input.setTextColor(c.getColor(color(c, "text_primary")))
         input.setHintTextColor(c.getColor(android.R.color.system_neutral2_400))
     }

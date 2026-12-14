@@ -1836,8 +1836,7 @@ M5AD_STRINGS = {
                'custom_font_err_woff': 'Android cannot load WOFF or WOFF2 – convert the font to TTF or OTF',
                'custom_font_err_format': 'This is not a valid TTF or OTF font',
                'custom_font_err_read': 'Cannot read the file',
-               'find_whole_word': 'Whole word', 'find_next': 'Next', 'find_replace_with': 'Replace with', 'find_close': 'Close search',
-               'find_count': '%1$d of %2$s', 'find_count_none': 'No matches'},
+               'find_whole_word': 'Whole word', 'find_bad_pattern': 'Invalid regular expression'},
     'values-pl': {'legacy_data_title': 'Dane ze starszej wersji',
                   'legacy_data_message': 'Code IDE 2.0 nie odczyta danych zapisanych przez wersję 1.x (otwarte karty, ostatnie '
                                          'pliki, foldery, motywy i ustawienia). Wyczyść je, aby kontynuować. Pliki na urządzeniu '
@@ -1865,8 +1864,7 @@ M5AD_STRINGS = {
                'custom_font_err_woff': 'Android nie wczytuje WOFF ani WOFF2 – zamień czcionkę na TTF lub OTF',
                'custom_font_err_format': 'To nie jest poprawna czcionka TTF ani OTF',
                'custom_font_err_read': 'Nie można odczytać pliku',
-               'find_whole_word': 'Cały wyraz', 'find_next': 'Dalej', 'find_replace_with': 'Zamień na', 'find_close': 'Zamknij wyszukiwanie',
-               'find_count': '%1$d z %2$s', 'find_count_none': 'Brak trafień'}}
+               'find_whole_word': 'Cały wyraz', 'find_bad_pattern': 'Niepoprawne wyrażenie regularne'}}
 
 
 def find_bar_layout(R):
