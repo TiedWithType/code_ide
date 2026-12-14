@@ -50,16 +50,26 @@ class SnippetData {
 
     operator fun get(mode: String, shortcut: String): Entry? = snippets[mode]?.get(shortcut)
 
-    /** Języki z co najmniej jednym blokiem kodu (bez trybów Emmet, które mają własną sekcję). */
-    fun codeLanguages(): List<String> = snippets.keys.filter { !isMode(it) && (snippets[it]?.isNotEmpty() == true) }
-        .sortedWith(compareBy({ it != ALL }, { it }))
-
     fun groupNames(mode: String): List<String> {
         val all = TreeSet(String.CASE_INSENSITIVE_ORDER)
         groups[mode]?.let { all.addAll(it) }
         snippets[mode]?.values?.forEach { if (it.group.isNotEmpty()) all.add(it.group) }
         return ArrayList(all)
     }
+
+    /** Grupy z co najmniej jednym wpisem danego rodzaju (listy Emmet i bloków pokazują tylko swoje). */
+    fun groupNames(mode: String, kind: String): List<String> {
+        val all = TreeSet(String.CASE_INSENSITIVE_ORDER)
+        snippets[mode]?.values?.forEach { if (it.kind == kind && it.group.isNotEmpty()) all.add(it.group) }
+        return ArrayList(all)
+    }
+
+    /** Języki z co najmniej jednym wpisem danego rodzaju: „*”, tryby Emmet, potem pozostałe A–Z. */
+    fun languages(kind: String): List<String> = snippets.keys.filter { m -> snippets[m]?.values?.any { it.kind == kind } == true }
+        .sortedWith(compareBy({ it != ALL }, { !isMode(it) }, { if (isMode(it)) MODES.indexOf(it).toString().padStart(2, '0') else it }))
+
+    fun shortcuts(mode: String, kind: String, group: String): List<String> =
+        (snippets[mode]?.filterValues { it.kind == kind && it.group == group }?.keys ?: emptySet()).sortedWith(String.CASE_INSENSITIVE_ORDER)
 
     fun shortcuts(mode: String, group: String): List<String> =
         (snippets[mode]?.filterValues { it.group == group }?.keys ?: emptySet()).sortedWith(String.CASE_INSENSITIVE_ORDER)
@@ -81,24 +91,26 @@ class SnippetData {
         groups.getOrPut(mode) { TreeSet() }.add(name)
     }
 
-    fun hasGroup(mode: String, name: String): Boolean = groupNames(mode).any { it.equals(name, true) }
-
-    fun renameGroup(mode: String, oldName: String, newName: String) {
+    /** Zmiana nazwy grupy; z [kind] – tylko we wpisach tego rodzaju (lista Emmet nie rusza bloków i odwrotnie). */
+    fun renameGroup(mode: String, oldName: String, newName: String, kind: String? = null) {
         snippets[mode]?.let { m ->
-            for ((k, e) in ArrayList(m.entries)) if (e.group == oldName) m[k] = Entry(e.body, newName, e.kind)
+            for ((k, e) in ArrayList(m.entries)) if (e.group == oldName && (kind == null || e.kind == kind)) m[k] = Entry(e.body, newName, e.kind)
         }
-        groups[mode]?.let { if (it.remove(oldName)) it.add(newName) }
+        groups[mode]?.let { if (!stillUsed(mode, oldName) && it.remove(oldName)) it.add(newName) }
     }
 
-    fun deleteGroup(mode: String, name: String, deleteSnippets: Boolean) {
+    /** Usunięcie grupy (wpisy do „bez grupy” albo usunięte); z [kind] – tylko wpisy tego rodzaju. */
+    fun deleteGroup(mode: String, name: String, deleteSnippets: Boolean, kind: String? = null) {
         snippets[mode]?.let { m ->
-            for ((k, e) in ArrayList(m.entries)) if (e.group == name) {
+            for ((k, e) in ArrayList(m.entries)) if (e.group == name && (kind == null || e.kind == kind)) {
                 if (deleteSnippets) m.remove(k) else m[k] = Entry(e.body, "", e.kind)
             }
             if (m.isEmpty()) snippets.remove(mode)
         }
-        groups[mode]?.remove(name)
+        if (!stillUsed(mode, name)) groups[mode]?.remove(name)
     }
+
+    private fun stillUsed(mode: String, group: String) = snippets[mode]?.values?.any { it.group == group } == true
 
     fun copy(): SnippetData {
         val d = SnippetData()
@@ -199,6 +211,8 @@ class SnippetData {
         const val MAX_BODY = 4096
         const val MAX_BODY_TEXT = 16384
         const val MAX_GROUP = 40
+        /** Nowa / zmieniana nazwa grupy w formularzu i na liście (import przyjmuje do [MAX_GROUP]). */
+        const val MAX_GROUP_INPUT = 10
         const val MAX_TOTAL_CHARS = 262144
         const val MAX_FILE_BYTES = 1048576
         const val FORMAT = "code-ide-emmet-snippets"

@@ -86,7 +86,8 @@ fun snippetData() {
     eq("textBlocks kolejność", d.textBlocks(CodeBlocks.languages("java"))["t"]?.body, "JAVA")
     eq("textBlocks *", d.textBlocks(CodeBlocks.languages("python"))["t"]?.body, "ALL")
     eq("textBlocks php->html", d.textBlocks(CodeBlocks.languages("php")).containsKey("h"), true)
-    eq("codeLanguages", d.codeLanguages().toSet(), setOf("*", "java"))
+    eq("languages bloki", d.languages(SnippetData.KIND_TEXT), listOf("*", "html", "java"))
+    eq("languages emmet", d.languages(SnippetData.KIND_EMMET), emptyList<String>())
 }
 
 fun codeBlocks() {

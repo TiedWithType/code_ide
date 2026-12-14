@@ -31,8 +31,9 @@ class CodeBlockEditActivity : SnippetEditActivity() {
         return out
     }
 
-    override fun inserts(mode: String, field: String): List<Pair<String, String>> =
-        listOf(t("chip_field") to "\${1:$field}", t("chip_end") to "\${0}", t("chip_tab") to "\t")
+    override fun inserts(mode: String): List<Pair<String, String>> = listOf(t("chip_tab") to "\t")
+
+    override fun howtoKey(mode: String) = "howto_block"
 
     override fun refreshPreview(mode: String) {
         val raw = bodyEdit.text.toString()

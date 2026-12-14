@@ -1841,7 +1841,12 @@ M5AD_STRINGS = {
                'find_do_find': 'Find', 'find_do_replace': 'Replace', 'find_replaced': 'Replaced: %d',
                'find_bad_pattern': 'Invalid regular expression',
                'snip_add_emmet': 'Add Emmet abbreviation',
-               'snip_chip_field': 'Field', 'snip_chip_end': 'Final cursor', 'snip_chip_tab': 'Indent',
+               'snip_chip_tab': 'Indent', 'snip_group_label': 'Group', 'snip_shortcut_label': 'Shortcut',
+               'snip_howto_markup': '${1:name} = a field to fill in (Tab jumps to the next one), ${0} = cursor at the end. In HTML put them inside {text}, e.g. h1{${1:Title}}.',
+               'snip_howto_style': '${1:name} = a field to fill in (Tab jumps to the next one), ${0} = cursor at the end, e.g. color: ${1:#000};',
+               'snip_howto_block': 'The code is inserted as written. ${1:name} = a field to fill in (Tab jumps to the next one), ${0} = cursor at the end.',
+               'pref_emmet_list_summary': 'Your own abbreviations expanded by Emmet (HTML, CSS…)',
+               'pref_blocks_list_summary': 'Code fragments inserted for a shortcut in any language',
                'pref_emmet_suggestions': 'Emmet and block suggestions', 'pref_emmet_suggestions_active': 'Suggestions bar is shown',
                'pref_emmet_suggestions_inactive': 'Suggestions bar is hidden',
                'pref_emmet_pairs': 'Auto-close brackets and quotes', 'pref_emmet_pairs_active': 'Pairs are closed automatically',
@@ -1878,7 +1883,12 @@ M5AD_STRINGS = {
                'find_do_find': 'Szukaj', 'find_do_replace': 'Zamień', 'find_replaced': 'Zamieniono: %d',
                'find_bad_pattern': 'Niepoprawne wyrażenie regularne',
                   'snip_add_emmet': 'Dodaj skrót Emmet',
-                  'snip_chip_field': 'Pole', 'snip_chip_end': 'Kursor końcowy', 'snip_chip_tab': 'Wcięcie',
+                  'snip_chip_tab': 'Wcięcie', 'snip_group_label': 'Grupa', 'snip_shortcut_label': 'Skrót',
+                  'snip_howto_markup': '${1:nazwa} = pole do wpisania (Tab przechodzi do następnego), ${0} = kursor na końcu. W HTML wstawiaj je w {tekst}, np. h1{${1:Tytuł}}.',
+                  'snip_howto_style': '${1:nazwa} = pole do wpisania (Tab przechodzi do następnego), ${0} = kursor na końcu, np. color: ${1:#000};',
+                  'snip_howto_block': 'Kod jest wstawiany tak, jak go wpiszesz. ${1:nazwa} = pole do wpisania (Tab przechodzi do następnego), ${0} = kursor na końcu.',
+                  'pref_emmet_list_summary': 'Własne skróty rozwijane przez Emmet (HTML, CSS…)',
+                  'pref_blocks_list_summary': 'Fragmenty kodu wstawiane po skrócie w dowolnym języku',
                   'pref_emmet_suggestions': 'Podpowiedzi Emmet i bloków', 'pref_emmet_suggestions_active': 'Pasek podpowiedzi jest pokazywany',
                   'pref_emmet_suggestions_inactive': 'Pasek podpowiedzi jest ukryty',
                   'pref_emmet_pairs': 'Zamykanie nawiasów i cudzysłowów', 'pref_emmet_pairs_active': 'Pary zamykane automatycznie',
@@ -1902,7 +1912,7 @@ def find_bar_layout(R):
 MOVED = {'AppText': ('AppText', 'ui'), 'AppUi': ('AppUi', 'ui'), 'AssetPages': ('AssetPages', 'help'), 'AtomicStore': ('AtomicStore', 'document'), 'B64': ('B64', 'util'), 'BackHook': ('BackHook', 'ui'), 'BlockHighlighter': ('BlockHighlighter', 'emmet'), 'BlockSyntax': ('BlockSyntax', 'emmet'), 'CloseFileDialogUi': ('CloseFileDialogUi', 'ui'), 'CodeBlocks': ('CodeBlocks', 'emmet'), 'DocumentStreamWriter': ('DocumentStreamWriter', 'document'), 'EditorAssist': ('EditorAssist', 'editor'), 'EmmetBridge': ('EmmetBridge', 'emmet'), 'EmmetFields': ('EmmetFields', 'emmet'), 'EmmetSnippetEditActivity': ('EmmetSnippetEditActivity', 'emmet'), 'EmmetSnippets': ('EmmetSnippets', 'emmet'), 'EmmetSnippetsActivity': ('EmmetSnippetsActivity', 'emmet'), 'ExtraRow': ('ExtraRow', 'ui'), 'FieldRanges': ('FieldRanges', 'textops'), 'FileShare': ('FileShare', 'storage'), 'GmsFonts': ('GmsFonts', 'util'), 'HelpLink': ('HelpLink', 'help'), 'LargeFileGuard': ('LargeFileGuard', 'document'), 'LineActions': ('LineActions', 'textops'), 'LineComments': ('LineComments', 'textops'), 'LineText': ('LineText', 'textops'), 'LongLines': ('LongLines', 'textops'), 'MenuTransitions': ('MenuTransitions', 'ui'), 'PairRules': ('PairRules', 'textops'), 'PieceTableFactory': ('PieceTableFactory', 'document'), 'PlatformCompat': ('PathGuard', 'util'), 'ReadOnlyGuard': ('ReadOnlyGuard', 'editor'), 'RecoveryTicker': ('RecoveryTicker', 'document'), 'RetryListing': ('RetryListing', 'fs/tasks'), 'ScrollKeyboardView': ('ScrollKeyboardView', 'ui'), 'ShortcutEditor': ('ShortcutEditor', 'settings'), 'SnippetData': ('SnippetData', 'emmet'), 'StateIo': ('StateIo', 'document'), 'StorageAccess': ('StorageAccess', 'storage'), 'TagPairs': ('TagPairs', 'textops'), 'TagRename': ('TagRename', 'textops'), 'UriBridge': ('UriBridge', 'storage'), 'WordCount': ('WordCount', 'textops')}
 
 
-UNUSED_STRINGS = ('snip_add', 'snip_field_help_markup', 'snip_field_help_style', 'snip_field_help_block', 'snip_blocks_intro', 'snip_assistant', 'snip_suggestions', 'snip_pairs', 'find_regular_expression', 'find_dialog_tip', 'find_replace', 'find_replace_all', 'find_wrap_around')
+UNUSED_STRINGS = ('snip_add', 'snip_field_help_markup', 'snip_field_help_style', 'snip_field_help_block', 'snip_blocks_intro', 'snip_assistant', 'snip_suggestions', 'snip_pairs', 'snip_kind_emmet', 'snip_kind_text', 'snip_new_group', 'snip_shortcut_block', 'snip_field_word', 'emmet_snippets_help', 'find_regular_expression', 'find_dialog_tip', 'find_replace', 'find_replace_all', 'find_wrap_around')
 UNUSED_DRAWABLES = ('button_background_selector', 'divider', 'ignorecase', 'replace', 'toggle_style', 'wraparound',
                     'bg_toggle_on', 'bg_toggle_off')
 
@@ -1927,11 +1937,13 @@ def moved_names(R):
     for q in [R/'AndroidManifest.xml', *R.glob('res/layout*/*.xml'), *R.glob('smali*/**/*.smali')]:
         t = rd(q); u = fix(t)
         if u != t: wr(q, u)
-    # drugi formularz snippetu: blok kodu (kopia wpisu formularza skrótu Emmet)
+    # bloki kodu osobno od skrótów Emmet: lista i formularz (kopie wpisów aktywności Emmet)
     m = R/'AndroidManifest.xml'; x = rd(m)
-    e = re.search(r'<activity [^>]*com\.code\.ide\.emmet\.EmmetSnippetEditActivity[^>]*?(/>|>.*?</activity>)', x, re.S)
-    assert e, 'manifest: EmmetSnippetEditActivity'
-    wr(m, x.replace(e.group(0), e.group(0) + e.group(0).replace('EmmetSnippetEditActivity', 'CodeBlockEditActivity'), 1))
+    for old, new in (('EmmetSnippetEditActivity', 'CodeBlockEditActivity'), ('EmmetSnippetsActivity', 'CodeBlocksActivity')):
+        e = re.search(rf'<activity [^>]*com\.code\.ide\.emmet\.{old}"[^>]*?(/>|>.*?</activity>)', x, re.S)
+        assert e, f'manifest: {old}'
+        x = x.replace(e.group(0), e.group(0) + e.group(0).replace(old, new), 1)
+    wr(m, x)
 
 
 def m5ad_packages(R):

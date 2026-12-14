@@ -39,6 +39,7 @@ import com.code.ide.util.FontTypes
 import com.code.ide.util.FontUtils
 import com.code.ide.ui.AppUi
 import com.code.ide.emmet.EmmetSnippets
+import com.code.ide.emmet.CodeBlocksActivity
 import com.code.ide.emmet.EmmetSnippetsActivity
 import com.code.ide.editor.EditorAssist
 import com.code.ide.ui.ExtraRow
@@ -105,8 +106,11 @@ class Preferences : Activity() {
         link("ic_menu_view", "pref_cat_appearance", "pref_cat_appearance_summary") { open(APPEARANCE) }
         link("ic_menu_edit", "pref_cat_editor", "pref_cat_editor_summary") { open(EDITOR) }
         link("ic_menu_sort_alphabetically", "pref_cat_shortcuts", "pref_cat_shortcuts_summary") { open(SHORTCUTS) }
-        link("preferences", "emmet_snippets_title", "emmet_snippets_help") {
+        link("ic_assist_emmet", "snip_section_emmet", "pref_emmet_list_summary") {
             startActivity(Intent(this, EmmetSnippetsActivity::class.java))
+        }
+        link("ic_assist_snippet", "snip_section_blocks", "pref_blocks_list_summary") {
+            startActivity(Intent(this, CodeBlocksActivity::class.java))
         }
         link("ic_fs_app", "storage_title", "storage_summary") { startActivity(Intent(this, StorageActivity::class.java)) }
         link("ic_help", "pref_help", "pref_help_summary") { startActivity(Intent(this, HelpPageViewer::class.java)) }

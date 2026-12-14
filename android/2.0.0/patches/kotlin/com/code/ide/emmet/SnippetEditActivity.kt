@@ -51,7 +51,9 @@ abstract class SnippetEditActivity : Activity() {
     protected abstract fun refreshPreview(mode: String)
 
     /** Przyciski wstawiania pól: (napis, wstawiany tekst). */
-    protected abstract fun inserts(mode: String, field: String): List<Pair<String, String>>
+    protected abstract fun inserts(mode: String): List<Pair<String, String>>
+    /** Krótki opis „co i jak” pod polem treści (klucz napisu snip_*). */
+    protected abstract fun howtoKey(mode: String): String
 
     protected abstract val addTitleKey: String
 
@@ -68,6 +70,7 @@ abstract class SnippetEditActivity : Activity() {
     protected lateinit var keyEdit: EditText
     protected lateinit var bodyEdit: EditText
     private lateinit var chips: LinearLayout
+    private lateinit var howto: TextView
     private lateinit var warnText: TextView
     protected lateinit var previewLabel: TextView
     protected lateinit var previewCard: ThemeCard
@@ -117,22 +120,27 @@ abstract class SnippetEditActivity : Activity() {
         spinner.setSelection(languages.indexOf(origMode).coerceAtLeast(0))
         spinner.background = null   // bez własnej kreski i wcięcia – ramka z etykietą jak w polach
         spinner.setPadding(dp(4), 0, 0, 0)
-        add(AppUi.labeledBox(spinner, t("language"), screenBg), 0)
+        // język i grupa obok siebie
+        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        top.addView(AppUi.labeledBox(spinner, t("language"), screenBg), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
         groupEdit = AutoCompleteTextView(this).apply {
             setSingleLine()
-            hint = t("group")
+            hint = t("group_label")
             threshold = 0
+            filters = arrayOf(android.text.InputFilter.LengthFilter(SnippetData.MAX_GROUP_INPUT))
             setOnClickListener { showDropDown() }
         }
         groupAdapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, ArrayList())
         groupEdit.setAdapter(groupAdapter)
         groupEdit.setText(existing?.group ?: intent.getStringExtra("group") ?: "")
-        add(AppUi.labeled(groupEdit, background = screenBg).also { groupEdit.setTextSize(TypedValue.COMPLEX_UNIT_SP, editorSize) })
+        top.addView(AppUi.labeled(groupEdit, background = screenBg).also { groupEdit.setTextSize(TypedValue.COMPLEX_UNIT_SP, editorSize) },
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(10) })
+        add(top, 0)
 
         keyEdit = EditText(this).apply {
             setSingleLine()
-            hint = t("shortcut")
+            hint = t("shortcut_label")
             setText(origKey ?: "")
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
         }
@@ -156,6 +164,8 @@ abstract class SnippetEditActivity : Activity() {
         add(warnText, dp(10))
         chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         add(chips, dp(10))
+        howto = Ui.text(this, "", 13f, false, secondary)
+        add(howto, dp(6))
         previewLabel = Ui.text(this, t("preview"), 13f, true, secondary)
         add(previewLabel, gap + dp(6))
         // podgląd w tej samej karcie co podgląd motywu; wysokość ograniczona, dłuższy wynik przewijany
@@ -213,7 +223,7 @@ abstract class SnippetEditActivity : Activity() {
 
     private fun refreshGroups() {
         groupAdapter.clear()
-        groupAdapter.addAll(data.groupNames(selectedMode()))
+        groupAdapter.addAll(data.groupNames(selectedMode(), selectedKind()))
         groupAdapter.notifyDataSetChanged()
     }
 
@@ -221,8 +231,9 @@ abstract class SnippetEditActivity : Activity() {
     protected fun refresh() {
         val mode = selectedMode()
         chips.removeAllViews()
-        for ((label, value) in inserts(mode, t("field_word"))) chips.addView(Ui.button(this, label) { insert(value) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        keyEdit.hint = t(if (isBlock) "shortcut_block" else "shortcut")
+        for ((label, value) in inserts(mode)) chips.addView(Ui.button(this, label) { insert(value) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        chips.visibility = if (chips.childCount == 0) View.GONE else View.VISIBLE
+        howto.text = t(howtoKey(mode))
         bodyEdit.hint = t(if (isBlock) "body_block" else "body")
         updateIssues()
         scheduleHighlight()

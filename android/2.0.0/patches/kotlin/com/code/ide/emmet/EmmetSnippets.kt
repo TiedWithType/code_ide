@@ -1,8 +1,6 @@
 package com.code.ide.emmet
 
-import android.app.Activity
 import android.content.Context
-import android.content.Intent
 import org.json.JSONObject
 import java.io.IOException
 
@@ -60,13 +58,4 @@ object EmmetSnippets {
     @JvmStatic
     fun enabled(context: Context, key: String): Boolean = context.getSharedPreferences(PREFS, 0).getBoolean(key, true)
 
-
-    @JvmStatic
-    fun openHelp(activity: Activity, anchor: String = "custom") {
-        try {
-            activity.startActivity(Intent().setClassName(activity.packageName, "com.code.ide.help.HelpPageViewer")
-                .putExtra("help_url", "https://appassets.androidplatform.net/assets/help/pages/languages.html#$anchor"))
-        } catch (e: Exception) {
-        }
-    }
 }

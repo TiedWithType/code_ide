@@ -18,9 +18,9 @@ class EmmetSnippetEditActivity : SnippetEditActivity() {
 
     override fun languageList(current: String): List<String> = SnippetData.MODES.toList()
 
-    override fun inserts(mode: String, field: String): List<Pair<String, String>> =
-        if (SnippetData.isMarkup(mode)) listOf(t("chip_field") to "{\${1:$field}}", t("chip_end") to "{\${0}}")
-        else listOf(t("chip_field") to "\${1:$field}", t("chip_end") to "\${0}")
+    override fun inserts(mode: String): List<Pair<String, String>> = emptyList()
+
+    override fun howtoKey(mode: String) = if (SnippetData.isMarkup(mode)) "howto_markup" else "howto_style"
 
     override fun refreshPreview(mode: String) {
         handler.removeCallbacks(previewRun)
