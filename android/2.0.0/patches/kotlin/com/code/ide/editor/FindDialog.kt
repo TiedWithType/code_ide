@@ -3,6 +3,7 @@ package com.code.ide.editor
 import com.code.ide.CodeActivity
 
 import android.app.AlertDialog
+import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -13,9 +14,11 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import android.widget.ToggleButton
 import com.code.ide.ui.AppUi
@@ -111,8 +114,7 @@ object FindDialog {
             val hit = SearchReplace.locate(text, q, from, icase.isChecked, regex.isChecked, word.isChecked, true)
             if (hit == null) { input.error = AppUi.text(a, "generic_not_found"); return }
             dialog.dismiss()
-            e.requestFocus()
-            e.setSelection(hit[0], hit[1])
+            select(a, hit)
         }
         dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener { go() }
         // Enter z klawiatury fizycznej przychodzi dwa razy (KEY_DOWN i KEY_UP) – szukanie raz, przy puszczeniu
@@ -134,7 +136,19 @@ object FindDialog {
         val hit = if (!SearchReplace.valid(q, regex)) null
             else SearchReplace.locate(e.text, q, e.selectionEnd, p.getBoolean(CASE, false), regex, p.getBoolean(WORD, false), true)
         if (hit == null) { Toast.makeText(a.applicationContext, AppUi.text(a, "generic_not_found"), Toast.LENGTH_SHORT).show(); return }
+        select(a, hit)
+    }
+
+    /** Zaznacza trafienie, zostawia klawiaturę i uruchamia systemowy pasek zaznaczenia (kopiuj, wytnij, udostępnij…). */
+    private fun select(a: CodeActivity, hit: IntArray) {
+        val e = a.textEditor
         e.requestFocus()
         e.setSelection(hit[0], hit[1])
+        e.post {
+            (a.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.showSoftInput(e, 0)
+            // startSelectionActionMode jest ukryte w SDK – gdy niedostępne, długie dotknięcie robi to samo i zaznaczenie wraca poniżej
+            val started = runCatching { TextView::class.java.getMethod("startSelectionActionMode").invoke(e) as? Boolean }.getOrNull() == true
+            if (!started) { e.performLongClick(); e.setSelection(hit[0], hit[1]) }
+        }
     }
 }

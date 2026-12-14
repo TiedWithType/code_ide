@@ -171,3 +171,4 @@
 2.0.0|x|t|wszystkie punkty DEVICE_TESTS.psv (1–100) potwierdzone na telefonie przez użytkownika (build 89b518b8…43c0)
 2.0.0|x|b|022fac84…: okno Szukaj bez potrójnego „Znajdź” (tytuł Znajdź, podpowiedź „Tekst lub wzorzec”, przycisk „Idź”); check_apk OK (584/0, host 741); do potwierdzenia na telefonie: punkt 98
 2.0.0|x|t|punkt 98 ok: okno Szukaj (022fac84…) potwierdzone na telefonie
+2.0.0|x|b|19065c71…: po wyszukaniu zaznaczenie z klawiaturą i systemowym paskiem zaznaczenia; check_apk OK; do potwierdzenia: punkt 98
