@@ -1,0 +1,177 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE MODE SYSTEM "../xmode.dtd">
+<!-- Zig. Code IDE 2.0.0 (2026-12), na podstawie dokumentacji języka: https://ziglang.org/documentation/master/ -->
+<MODE>
+  <PROPS>
+    <PROPERTY NAME="lineComment" VALUE="//"/>
+    <PROPERTY NAME="indentOpenBrackets" VALUE="{"/>
+    <PROPERTY NAME="indentCloseBrackets" VALUE="}"/>
+  </PROPS>
+  <RULES IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE" NO_WORD_SEP="_">
+    <EOL_SPAN TYPE="COMMENT3">///</EOL_SPAN>
+    <EOL_SPAN TYPE="COMMENT3">//!</EOL_SPAN>
+    <EOL_SPAN TYPE="COMMENT2">//</EOL_SPAN>
+    <EOL_SPAN TYPE="LITERAL1">\\</EOL_SPAN>
+    <SPAN TYPE="LITERAL1" ESCAPE="\" NO_LINE_BREAK="TRUE">
+      <BEGIN>&quot;</BEGIN>
+      <END>&quot;</END>
+    </SPAN>
+    <SPAN TYPE="LITERAL1" ESCAPE="\" NO_LINE_BREAK="TRUE">
+      <BEGIN>'</BEGIN>
+      <END>'</END>
+    </SPAN>
+    <SEQ_REGEXP TYPE="FUNCTION" HASH_CHARS="@">@[A-Za-z_]\w*</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="DIGIT" HASH_CHARS="0123456789." AT_WORD_START="TRUE">(?:0[xX][0-9a-fA-F](?:_?[0-9a-fA-F])*(?:\.(?:[0-9a-fA-F](?:_?[0-9a-fA-F])*)?)?[pP][+-]?[0-9]+|0[xX][0-9a-fA-F](?:_?[0-9a-fA-F])*|0[bB][01](?:_?[01])*|0[oO][0-7](?:_?[0-7])*|(?:[0-9](?:_?[0-9])*(?:\.(?:[0-9](?:_?[0-9])*)?)?|\.[0-9](?:_?[0-9])*)(?:[eE][+-]?[0-9](?:_?[0-9])*)?)(?![\w.])</SEQ_REGEXP>
+    <SEQ TYPE="OPERATOR">&lt;&lt;|</SEQ>
+    <SEQ TYPE="OPERATOR">&lt;&lt;=</SEQ>
+    <SEQ TYPE="OPERATOR">...</SEQ>
+    <SEQ TYPE="OPERATOR">*|=</SEQ>
+    <SEQ TYPE="OPERATOR">+|=</SEQ>
+    <SEQ TYPE="OPERATOR">-|=</SEQ>
+    <SEQ TYPE="OPERATOR">&gt;&gt;=</SEQ>
+    <SEQ TYPE="OPERATOR">-%=</SEQ>
+    <SEQ TYPE="OPERATOR">*%=</SEQ>
+    <SEQ TYPE="OPERATOR">+%=</SEQ>
+    <SEQ TYPE="OPERATOR">=&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">&amp;=</SEQ>
+    <SEQ TYPE="OPERATOR">+%</SEQ>
+    <SEQ TYPE="OPERATOR">||</SEQ>
+    <SEQ TYPE="OPERATOR">^=</SEQ>
+    <SEQ TYPE="OPERATOR">&lt;&lt;</SEQ>
+    <SEQ TYPE="OPERATOR">**</SEQ>
+    <SEQ TYPE="OPERATOR">-&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">*=</SEQ>
+    <SEQ TYPE="OPERATOR">+=</SEQ>
+    <SEQ TYPE="OPERATOR">&gt;=</SEQ>
+    <SEQ TYPE="OPERATOR">-=</SEQ>
+    <SEQ TYPE="OPERATOR">==</SEQ>
+    <SEQ TYPE="OPERATOR">&amp;&amp;</SEQ>
+    <SEQ TYPE="OPERATOR">|=</SEQ>
+    <SEQ TYPE="OPERATOR">++</SEQ>
+    <SEQ TYPE="OPERATOR">.?</SEQ>
+    <SEQ TYPE="OPERATOR">/=</SEQ>
+    <SEQ TYPE="OPERATOR">::</SEQ>
+    <SEQ TYPE="OPERATOR">--</SEQ>
+    <SEQ TYPE="OPERATOR">!=</SEQ>
+    <SEQ TYPE="OPERATOR">.*</SEQ>
+    <SEQ TYPE="OPERATOR">-|</SEQ>
+    <SEQ TYPE="OPERATOR">%=</SEQ>
+    <SEQ TYPE="OPERATOR">*|</SEQ>
+    <SEQ TYPE="OPERATOR">&lt;=</SEQ>
+    <SEQ TYPE="OPERATOR">-%</SEQ>
+    <SEQ TYPE="OPERATOR">*%</SEQ>
+    <SEQ TYPE="OPERATOR">&gt;&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">+|</SEQ>
+    <SEQ TYPE="OPERATOR">+</SEQ>
+    <SEQ TYPE="OPERATOR">!</SEQ>
+    <SEQ TYPE="OPERATOR">]</SEQ>
+    <SEQ TYPE="OPERATOR">*</SEQ>
+    <SEQ TYPE="OPERATOR">[</SEQ>
+    <SEQ TYPE="OPERATOR">;</SEQ>
+    <SEQ TYPE="OPERATOR">%</SEQ>
+    <SEQ TYPE="OPERATOR">(</SEQ>
+    <SEQ TYPE="OPERATOR">~</SEQ>
+    <SEQ TYPE="OPERATOR">&amp;</SEQ>
+    <SEQ TYPE="OPERATOR">)</SEQ>
+    <SEQ TYPE="OPERATOR">&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">?</SEQ>
+    <SEQ TYPE="OPERATOR">-</SEQ>
+    <SEQ TYPE="OPERATOR">^</SEQ>
+    <SEQ TYPE="OPERATOR">}</SEQ>
+    <SEQ TYPE="OPERATOR">.</SEQ>
+    <SEQ TYPE="OPERATOR">,</SEQ>
+    <SEQ TYPE="OPERATOR">{</SEQ>
+    <SEQ TYPE="OPERATOR">/</SEQ>
+    <SEQ TYPE="OPERATOR">=</SEQ>
+    <SEQ TYPE="OPERATOR">&lt;</SEQ>
+    <SEQ TYPE="OPERATOR">|</SEQ>
+    <SEQ TYPE="OPERATOR">:</SEQ>
+    <KEYWORDS>
+      <KEYWORD1>addrspace</KEYWORD1>
+      <KEYWORD1>align</KEYWORD1>
+      <KEYWORD1>allowzero</KEYWORD1>
+      <KEYWORD1>and</KEYWORD1>
+      <KEYWORD1>anyframe</KEYWORD1>
+      <KEYWORD1>anytype</KEYWORD1>
+      <KEYWORD1>asm</KEYWORD1>
+      <KEYWORD1>break</KEYWORD1>
+      <KEYWORD1>callconv</KEYWORD1>
+      <KEYWORD1>catch</KEYWORD1>
+      <KEYWORD1>comptime</KEYWORD1>
+      <KEYWORD1>const</KEYWORD1>
+      <KEYWORD1>continue</KEYWORD1>
+      <KEYWORD1>defer</KEYWORD1>
+      <KEYWORD1>else</KEYWORD1>
+      <KEYWORD1>enum</KEYWORD1>
+      <KEYWORD1>errdefer</KEYWORD1>
+      <KEYWORD1>error</KEYWORD1>
+      <KEYWORD1>export</KEYWORD1>
+      <KEYWORD1>extern</KEYWORD1>
+      <KEYWORD1>fn</KEYWORD1>
+      <KEYWORD1>for</KEYWORD1>
+      <KEYWORD1>if</KEYWORD1>
+      <KEYWORD1>inline</KEYWORD1>
+      <KEYWORD1>linksection</KEYWORD1>
+      <KEYWORD1>noalias</KEYWORD1>
+      <KEYWORD1>noinline</KEYWORD1>
+      <KEYWORD1>nosuspend</KEYWORD1>
+      <KEYWORD1>opaque</KEYWORD1>
+      <KEYWORD1>or</KEYWORD1>
+      <KEYWORD1>orelse</KEYWORD1>
+      <KEYWORD1>packed</KEYWORD1>
+      <KEYWORD1>pub</KEYWORD1>
+      <KEYWORD1>resume</KEYWORD1>
+      <KEYWORD1>return</KEYWORD1>
+      <KEYWORD1>struct</KEYWORD1>
+      <KEYWORD1>suspend</KEYWORD1>
+      <KEYWORD1>switch</KEYWORD1>
+      <KEYWORD1>test</KEYWORD1>
+      <KEYWORD1>threadlocal</KEYWORD1>
+      <KEYWORD1>try</KEYWORD1>
+      <KEYWORD1>union</KEYWORD1>
+      <KEYWORD1>unreachable</KEYWORD1>
+      <KEYWORD1>var</KEYWORD1>
+      <KEYWORD1>volatile</KEYWORD1>
+      <KEYWORD1>while</KEYWORD1>
+      <KEYWORD3>i8</KEYWORD3>
+      <KEYWORD3>u8</KEYWORD3>
+      <KEYWORD3>i16</KEYWORD3>
+      <KEYWORD3>u16</KEYWORD3>
+      <KEYWORD3>i32</KEYWORD3>
+      <KEYWORD3>u32</KEYWORD3>
+      <KEYWORD3>i64</KEYWORD3>
+      <KEYWORD3>u64</KEYWORD3>
+      <KEYWORD3>i128</KEYWORD3>
+      <KEYWORD3>u128</KEYWORD3>
+      <KEYWORD3>isize</KEYWORD3>
+      <KEYWORD3>usize</KEYWORD3>
+      <KEYWORD3>c_char</KEYWORD3>
+      <KEYWORD3>c_short</KEYWORD3>
+      <KEYWORD3>c_ushort</KEYWORD3>
+      <KEYWORD3>c_int</KEYWORD3>
+      <KEYWORD3>c_uint</KEYWORD3>
+      <KEYWORD3>c_long</KEYWORD3>
+      <KEYWORD3>c_ulong</KEYWORD3>
+      <KEYWORD3>c_longlong</KEYWORD3>
+      <KEYWORD3>c_ulonglong</KEYWORD3>
+      <KEYWORD3>c_longdouble</KEYWORD3>
+      <KEYWORD3>f16</KEYWORD3>
+      <KEYWORD3>f32</KEYWORD3>
+      <KEYWORD3>f64</KEYWORD3>
+      <KEYWORD3>f80</KEYWORD3>
+      <KEYWORD3>f128</KEYWORD3>
+      <KEYWORD3>bool</KEYWORD3>
+      <KEYWORD3>anyopaque</KEYWORD3>
+      <KEYWORD3>void</KEYWORD3>
+      <KEYWORD3>noreturn</KEYWORD3>
+      <KEYWORD3>type</KEYWORD3>
+      <KEYWORD3>anyerror</KEYWORD3>
+      <KEYWORD3>comptime_int</KEYWORD3>
+      <KEYWORD3>comptime_float</KEYWORD3>
+      <LITERAL2>true</LITERAL2>
+      <LITERAL2>false</LITERAL2>
+      <LITERAL2>null</LITERAL2>
+      <LITERAL2>undefined</LITERAL2>
+    </KEYWORDS>
+  </RULES>
+</MODE>

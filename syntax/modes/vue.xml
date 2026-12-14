@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE MODE SYSTEM "../xmode.dtd">
+<!-- Vue (Single-File Component). Code IDE 2.0.0 (2026-12), na podstawie dokumentacji języka: https://vuejs.org/api/sfc-spec.html -->
+<MODE>
+  <PROPS>
+    <PROPERTY NAME="commentStart" VALUE="&lt;!--"/>
+    <PROPERTY NAME="commentEnd" VALUE="--&gt;"/>
+  </PROPS>
+  <RULES IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE">
+    <SPAN TYPE="COMMENT1">
+      <BEGIN>&lt;!--</BEGIN>
+      <END>--&gt;</END>
+    </SPAN>
+    <SPAN TYPE="OPERATOR" DELEGATE="typescript::MAIN">
+      <BEGIN>{{</BEGIN>
+      <END>}}</END>
+    </SPAN>
+    <SEQ_REGEXP TYPE="MARKUP" HASH_CHARS="&lt;" DELEGATE="TS_TAG">(?i)&lt;(?=script\b[^&gt;]*\blang\s*=\s*[&quot;']?ts\b)</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="MARKUP" HASH_CHARS="&lt;" DELEGATE="SCSS_TAG">(?i)&lt;(?=style\b[^&gt;]*\blang\s*=\s*[&quot;']?scss\b)</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="MARKUP" HASH_CHARS="&lt;" DELEGATE="LESS_TAG">(?i)&lt;(?=style\b[^&gt;]*\blang\s*=\s*[&quot;']?less\b)</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="MARKUP" HASH_CHARS="&lt;" DELEGATE="JS_TAG">(?i)&lt;(?=script\b)</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="MARKUP" HASH_CHARS="&lt;" DELEGATE="CSS_TAG">(?i)&lt;(?=style\b)</SEQ_REGEXP>
+    <IMPORT DELEGATE="html::MAIN"/>
+  </RULES>
+  <RULES SET="ENDTAG" IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE" DEFAULT="MARKUP">
+    <SEQ TYPE="MARKUP" DELEGATE="MAIN">&gt;</SEQ>
+    <IMPORT DELEGATE="html::TAGS"/>
+  </RULES>
+  <RULES SET="TS_TAG" IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE" DEFAULT="MARKUP">
+    <SEQ TYPE="MARKUP" DELEGATE="TS">&gt;</SEQ>
+    <IMPORT DELEGATE="html::TAGS"/>
+  </RULES>
+  <RULES SET="TS" IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE" NO_WORD_SEP="_$">
+    <SEQ_REGEXP TYPE="MARKUP" HASH_CHARS="&lt;" DELEGATE="ENDTAG">(?i)&lt;(?=/script\b)</SEQ_REGEXP>
+    <IMPORT DELEGATE="typescript::MAIN"/>
+  </RULES>
+  <RULES SET="SCSS_TAG" IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE" DEFAULT="MARKUP">
+    <SEQ TYPE="MARKUP" DELEGATE="SCSS">&gt;</SEQ>
+    <IMPORT DELEGATE="html::TAGS"/>
+  </RULES>
+  <RULES SET="SCSS" IGNORE_CASE="TRUE" HIGHLIGHT_DIGITS="TRUE" DIGIT_RE="-?(\d+\.?\d*|\.\d+)(pt|pc|in|mm|cm|rlh|lh|rem|em|ex|ch|vw|vh|vmin|vmax|dvh|dvw|dvmin|dvmax|svh|svw|lvh|lvw|cqw|cqh|cqi|cqb|cqmin|cqmax|px|ms|s|fr|%)?" NO_WORD_SEP="-_%">
+    <SEQ_REGEXP TYPE="MARKUP" HASH_CHARS="&lt;" DELEGATE="ENDTAG">(?i)&lt;(?=/style\b)</SEQ_REGEXP>
+    <IMPORT DELEGATE="scss::MAIN"/>
+  </RULES>
+  <RULES SET="LESS_TAG" IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE" DEFAULT="MARKUP">
+    <SEQ TYPE="MARKUP" DELEGATE="LESS">&gt;</SEQ>
+    <IMPORT DELEGATE="html::TAGS"/>
+  </RULES>
+  <RULES SET="LESS" IGNORE_CASE="TRUE" HIGHLIGHT_DIGITS="TRUE" DIGIT_RE="-?(\d+\.?\d*|\.\d+)(pt|pc|in|mm|cm|rlh|lh|rem|em|ex|ch|vw|vh|vmin|vmax|dvh|dvw|dvmin|dvmax|svh|svw|lvh|lvw|cqw|cqh|cqi|cqb|cqmin|cqmax|px|ms|s|fr|%)?" NO_WORD_SEP="-_%">
+    <SEQ_REGEXP TYPE="MARKUP" HASH_CHARS="&lt;" DELEGATE="ENDTAG">(?i)&lt;(?=/style\b)</SEQ_REGEXP>
+    <IMPORT DELEGATE="less::MAIN"/>
+  </RULES>
+  <RULES SET="JS_TAG" IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE" DEFAULT="MARKUP">
+    <SEQ TYPE="MARKUP" DELEGATE="JS">&gt;</SEQ>
+    <IMPORT DELEGATE="html::TAGS"/>
+  </RULES>
+  <RULES SET="JS" IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE" NO_WORD_SEP="_$">
+    <SEQ_REGEXP TYPE="MARKUP" HASH_CHARS="&lt;" DELEGATE="ENDTAG">(?i)&lt;(?=/script\b)</SEQ_REGEXP>
+    <IMPORT DELEGATE="javascript::MAIN"/>
+  </RULES>
+  <RULES SET="CSS_TAG" IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE" DEFAULT="MARKUP">
+    <SEQ TYPE="MARKUP" DELEGATE="CSS">&gt;</SEQ>
+    <IMPORT DELEGATE="html::TAGS"/>
+  </RULES>
+  <RULES SET="CSS" IGNORE_CASE="TRUE" HIGHLIGHT_DIGITS="TRUE" DIGIT_RE="-?(\d+\.?\d*|\.\d+)(pt|pc|in|mm|cm|rlh|lh|rem|em|ex|ch|vw|vh|vmin|vmax|dvh|dvw|dvmin|dvmax|svh|svw|lvh|lvw|cqw|cqh|cqi|cqb|cqmin|cqmax|px|ms|s|fr|%)?" NO_WORD_SEP="-_%">
+    <SEQ_REGEXP TYPE="MARKUP" HASH_CHARS="&lt;" DELEGATE="ENDTAG">(?i)&lt;(?=/style\b)</SEQ_REGEXP>
+    <IMPORT DELEGATE="css::MAIN"/>
+  </RULES>
+</MODE>

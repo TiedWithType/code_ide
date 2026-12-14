@@ -1,0 +1,85 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE MODE SYSTEM "../xmode.dtd">
+<!-- CUDA C++: tryb c++ + kwalifikatory, typy i zmienne wbudowane CUDA. Code IDE 2.0.0 (2026-12),
+     https://docs.nvidia.com/cuda/cuda-c-programming-guide/ -->
+<MODE>
+  <PROPS>
+    <PROPERTY NAME="commentStart" VALUE="/*"/>
+    <PROPERTY NAME="commentEnd" VALUE="*/"/>
+    <PROPERTY NAME="lineComment" VALUE="//"/>
+    <PROPERTY NAME="indentOpenBrackets" VALUE="{"/>
+    <PROPERTY NAME="indentCloseBrackets" VALUE="}"/>
+  </PROPS>
+  <RULES IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="TRUE" DIGIT_RE="[0-9][0-9a-zA-Z]*">
+    <SEQ TYPE="OPERATOR">&lt;&lt;&lt;</SEQ>
+    <SEQ TYPE="OPERATOR">&gt;&gt;&gt;</SEQ>
+    <IMPORT DELEGATE="c++::MAIN"/>
+    <KEYWORDS>
+      <KEYWORD1>__global__</KEYWORD1>
+      <KEYWORD1>__device__</KEYWORD1>
+      <KEYWORD1>__host__</KEYWORD1>
+      <KEYWORD1>__shared__</KEYWORD1>
+      <KEYWORD1>__constant__</KEYWORD1>
+      <KEYWORD1>__managed__</KEYWORD1>
+      <KEYWORD1>__restrict__</KEYWORD1>
+      <KEYWORD1>__noinline__</KEYWORD1>
+      <KEYWORD1>__forceinline__</KEYWORD1>
+      <KEYWORD1>__launch_bounds__</KEYWORD1>
+      <KEYWORD1>__grid_constant__</KEYWORD1>
+      <KEYWORD3>dim3</KEYWORD3>
+      <KEYWORD3>cudaError_t</KEYWORD3>
+      <KEYWORD3>cudaStream_t</KEYWORD3>
+      <KEYWORD3>cudaEvent_t</KEYWORD3>
+      <KEYWORD3>half</KEYWORD3>
+      <KEYWORD3>half2</KEYWORD3>
+      <KEYWORD3>__half</KEYWORD3>
+      <KEYWORD3>__half2</KEYWORD3>
+      <KEYWORD3>__nv_bfloat16</KEYWORD3>
+      <KEYWORD3>char1</KEYWORD3>
+      <KEYWORD3>char2</KEYWORD3>
+      <KEYWORD3>char3</KEYWORD3>
+      <KEYWORD3>char4</KEYWORD3>
+      <KEYWORD3>uchar2</KEYWORD3>
+      <KEYWORD3>uchar4</KEYWORD3>
+      <KEYWORD3>short2</KEYWORD3>
+      <KEYWORD3>int2</KEYWORD3>
+      <KEYWORD3>int3</KEYWORD3>
+      <KEYWORD3>int4</KEYWORD3>
+      <KEYWORD3>uint2</KEYWORD3>
+      <KEYWORD3>uint3</KEYWORD3>
+      <KEYWORD3>uint4</KEYWORD3>
+      <KEYWORD3>long2</KEYWORD3>
+      <KEYWORD3>float2</KEYWORD3>
+      <KEYWORD3>float3</KEYWORD3>
+      <KEYWORD3>float4</KEYWORD3>
+      <KEYWORD3>double2</KEYWORD3>
+      <KEYWORD3>double3</KEYWORD3>
+      <KEYWORD3>double4</KEYWORD3>
+      <KEYWORD4>threadIdx</KEYWORD4>
+      <KEYWORD4>blockIdx</KEYWORD4>
+      <KEYWORD4>blockDim</KEYWORD4>
+      <KEYWORD4>gridDim</KEYWORD4>
+      <KEYWORD4>warpSize</KEYWORD4>
+      <KEYWORD4>__syncthreads</KEYWORD4>
+      <KEYWORD4>__syncwarp</KEYWORD4>
+      <KEYWORD4>__threadfence</KEYWORD4>
+      <KEYWORD4>atomicAdd</KEYWORD4>
+      <KEYWORD4>atomicSub</KEYWORD4>
+      <KEYWORD4>atomicExch</KEYWORD4>
+      <KEYWORD4>atomicMin</KEYWORD4>
+      <KEYWORD4>atomicMax</KEYWORD4>
+      <KEYWORD4>atomicCAS</KEYWORD4>
+      <KEYWORD4>__shfl_sync</KEYWORD4>
+      <KEYWORD4>__shfl_down_sync</KEYWORD4>
+      <KEYWORD4>__ballot_sync</KEYWORD4>
+      <KEYWORD4>cudaMalloc</KEYWORD4>
+      <KEYWORD4>cudaFree</KEYWORD4>
+      <KEYWORD4>cudaMemcpy</KEYWORD4>
+      <KEYWORD4>cudaMemcpyAsync</KEYWORD4>
+      <KEYWORD4>cudaMemset</KEYWORD4>
+      <KEYWORD4>cudaDeviceSynchronize</KEYWORD4>
+      <KEYWORD4>cudaGetLastError</KEYWORD4>
+      <KEYWORD4>cudaMallocManaged</KEYWORD4>
+    </KEYWORDS>
+  </RULES>
+</MODE>

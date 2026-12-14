@@ -1,0 +1,150 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE MODE SYSTEM "../xmode.dtd">
+<!-- WGSL. Code IDE 2.0.0 (2026-12), na podstawie dokumentacji języka: https://www.w3.org/TR/WGSL/ -->
+<MODE>
+  <PROPS>
+    <PROPERTY NAME="lineComment" VALUE="//"/>
+    <PROPERTY NAME="commentStart" VALUE="/*"/>
+    <PROPERTY NAME="commentEnd" VALUE="*/"/>
+    <PROPERTY NAME="indentOpenBrackets" VALUE="{"/>
+    <PROPERTY NAME="indentCloseBrackets" VALUE="}"/>
+    <PROPERTY NAME="unalignedOpenBrackets" VALUE="("/>
+    <PROPERTY NAME="unalignedCloseBrackets" VALUE=")"/>
+  </PROPS>
+  <RULES IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE" NO_WORD_SEP="_">
+    <EOL_SPAN TYPE="COMMENT2">//</EOL_SPAN>
+    <SPAN TYPE="COMMENT1">
+      <BEGIN>/*</BEGIN>
+      <END>*/</END>
+    </SPAN>
+    <SEQ_REGEXP TYPE="KEYWORD2" HASH_CHARS="@">@[A-Za-z_]\w*</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="DIGIT" HASH_CHARS="0123456789." AT_WORD_START="TRUE">(?:0[xX][0-9a-fA-F](?:[0-9a-fA-F])*(?:\.(?:[0-9a-fA-F](?:[0-9a-fA-F])*)?)?[pP][+-]?[0-9]+|0[xX][0-9a-fA-F](?:[0-9a-fA-F])*|0[bB][01](?:[01])*|0[oO][0-7](?:[0-7])*|(?:[0-9](?:[0-9])*(?:\.(?:[0-9](?:[0-9])*)?)?|\.[0-9](?:[0-9])*)(?:[eE][+-]?[0-9](?:[0-9])*)?)[iuhf]?(?![\w.])</SEQ_REGEXP>
+    <SEQ TYPE="OPERATOR">=&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">&amp;=</SEQ>
+    <SEQ TYPE="OPERATOR">||</SEQ>
+    <SEQ TYPE="OPERATOR">^=</SEQ>
+    <SEQ TYPE="OPERATOR">&lt;&lt;</SEQ>
+    <SEQ TYPE="OPERATOR">-&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">*=</SEQ>
+    <SEQ TYPE="OPERATOR">+=</SEQ>
+    <SEQ TYPE="OPERATOR">&gt;=</SEQ>
+    <SEQ TYPE="OPERATOR">-=</SEQ>
+    <SEQ TYPE="OPERATOR">&amp;&amp;</SEQ>
+    <SEQ TYPE="OPERATOR">==</SEQ>
+    <SEQ TYPE="OPERATOR">|=</SEQ>
+    <SEQ TYPE="OPERATOR">++</SEQ>
+    <SEQ TYPE="OPERATOR">/=</SEQ>
+    <SEQ TYPE="OPERATOR">::</SEQ>
+    <SEQ TYPE="OPERATOR">--</SEQ>
+    <SEQ TYPE="OPERATOR">!=</SEQ>
+    <SEQ TYPE="OPERATOR">%=</SEQ>
+    <SEQ TYPE="OPERATOR">&lt;=</SEQ>
+    <SEQ TYPE="OPERATOR">&gt;&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">+</SEQ>
+    <SEQ TYPE="OPERATOR">]</SEQ>
+    <SEQ TYPE="OPERATOR">!</SEQ>
+    <SEQ TYPE="OPERATOR">*</SEQ>
+    <SEQ TYPE="OPERATOR">[</SEQ>
+    <SEQ TYPE="OPERATOR">;</SEQ>
+    <SEQ TYPE="OPERATOR">%</SEQ>
+    <SEQ TYPE="OPERATOR">(</SEQ>
+    <SEQ TYPE="OPERATOR">~</SEQ>
+    <SEQ TYPE="OPERATOR">&amp;</SEQ>
+    <SEQ TYPE="OPERATOR">)</SEQ>
+    <SEQ TYPE="OPERATOR">&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">?</SEQ>
+    <SEQ TYPE="OPERATOR">-</SEQ>
+    <SEQ TYPE="OPERATOR">^</SEQ>
+    <SEQ TYPE="OPERATOR">}</SEQ>
+    <SEQ TYPE="OPERATOR">.</SEQ>
+    <SEQ TYPE="OPERATOR">,</SEQ>
+    <SEQ TYPE="OPERATOR">{</SEQ>
+    <SEQ TYPE="OPERATOR">/</SEQ>
+    <SEQ TYPE="OPERATOR">|</SEQ>
+    <SEQ TYPE="OPERATOR">=</SEQ>
+    <SEQ TYPE="OPERATOR">&lt;</SEQ>
+    <SEQ TYPE="OPERATOR">:</SEQ>
+    <KEYWORDS>
+      <KEYWORD1>alias</KEYWORD1>
+      <KEYWORD1>break</KEYWORD1>
+      <KEYWORD1>case</KEYWORD1>
+      <KEYWORD1>const</KEYWORD1>
+      <KEYWORD1>const_assert</KEYWORD1>
+      <KEYWORD1>continue</KEYWORD1>
+      <KEYWORD1>continuing</KEYWORD1>
+      <KEYWORD1>default</KEYWORD1>
+      <KEYWORD1>diagnostic</KEYWORD1>
+      <KEYWORD1>discard</KEYWORD1>
+      <KEYWORD1>else</KEYWORD1>
+      <KEYWORD1>enable</KEYWORD1>
+      <KEYWORD1>fn</KEYWORD1>
+      <KEYWORD1>for</KEYWORD1>
+      <KEYWORD1>if</KEYWORD1>
+      <KEYWORD1>let</KEYWORD1>
+      <KEYWORD1>loop</KEYWORD1>
+      <KEYWORD1>override</KEYWORD1>
+      <KEYWORD1>requires</KEYWORD1>
+      <KEYWORD1>return</KEYWORD1>
+      <KEYWORD1>struct</KEYWORD1>
+      <KEYWORD1>switch</KEYWORD1>
+      <KEYWORD1>var</KEYWORD1>
+      <KEYWORD1>while</KEYWORD1>
+      <KEYWORD3>bool</KEYWORD3>
+      <KEYWORD3>i32</KEYWORD3>
+      <KEYWORD3>u32</KEYWORD3>
+      <KEYWORD3>f32</KEYWORD3>
+      <KEYWORD3>f16</KEYWORD3>
+      <KEYWORD3>vec2</KEYWORD3>
+      <KEYWORD3>vec3</KEYWORD3>
+      <KEYWORD3>vec4</KEYWORD3>
+      <KEYWORD3>vec2i</KEYWORD3>
+      <KEYWORD3>vec3i</KEYWORD3>
+      <KEYWORD3>vec4i</KEYWORD3>
+      <KEYWORD3>vec2u</KEYWORD3>
+      <KEYWORD3>vec3u</KEYWORD3>
+      <KEYWORD3>vec4u</KEYWORD3>
+      <KEYWORD3>vec2f</KEYWORD3>
+      <KEYWORD3>vec3f</KEYWORD3>
+      <KEYWORD3>vec4f</KEYWORD3>
+      <KEYWORD3>vec2h</KEYWORD3>
+      <KEYWORD3>vec3h</KEYWORD3>
+      <KEYWORD3>vec4h</KEYWORD3>
+      <KEYWORD3>mat2x2</KEYWORD3>
+      <KEYWORD3>mat2x3</KEYWORD3>
+      <KEYWORD3>mat2x4</KEYWORD3>
+      <KEYWORD3>mat3x2</KEYWORD3>
+      <KEYWORD3>mat3x3</KEYWORD3>
+      <KEYWORD3>mat3x4</KEYWORD3>
+      <KEYWORD3>mat4x2</KEYWORD3>
+      <KEYWORD3>mat4x3</KEYWORD3>
+      <KEYWORD3>mat4x4</KEYWORD3>
+      <KEYWORD3>mat2x2f</KEYWORD3>
+      <KEYWORD3>mat3x3f</KEYWORD3>
+      <KEYWORD3>mat4x4f</KEYWORD3>
+      <KEYWORD3>array</KEYWORD3>
+      <KEYWORD3>atomic</KEYWORD3>
+      <KEYWORD3>ptr</KEYWORD3>
+      <KEYWORD3>sampler</KEYWORD3>
+      <KEYWORD3>sampler_comparison</KEYWORD3>
+      <KEYWORD3>texture_1d</KEYWORD3>
+      <KEYWORD3>texture_2d</KEYWORD3>
+      <KEYWORD3>texture_2d_array</KEYWORD3>
+      <KEYWORD3>texture_3d</KEYWORD3>
+      <KEYWORD3>texture_cube</KEYWORD3>
+      <KEYWORD3>texture_cube_array</KEYWORD3>
+      <KEYWORD3>texture_multisampled_2d</KEYWORD3>
+      <KEYWORD3>texture_storage_2d</KEYWORD3>
+      <KEYWORD3>texture_depth_2d</KEYWORD3>
+      <KEYWORD3>function</KEYWORD3>
+      <KEYWORD3>private</KEYWORD3>
+      <KEYWORD3>workgroup</KEYWORD3>
+      <KEYWORD3>uniform</KEYWORD3>
+      <KEYWORD3>storage</KEYWORD3>
+      <KEYWORD3>read</KEYWORD3>
+      <KEYWORD3>write</KEYWORD3>
+      <KEYWORD3>read_write</KEYWORD3>
+      <LITERAL2>true</LITERAL2>
+      <LITERAL2>false</LITERAL2>
+    </KEYWORDS>
+  </RULES>
+</MODE>

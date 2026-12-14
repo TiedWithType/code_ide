@@ -141,6 +141,11 @@
       <KEYWORD2>private</KEYWORD2>
       <KEYWORD2>public</KEYWORD2>
       <KEYWORD2>static</KEYWORD2>
+      <KEYWORD2>final</KEYWORD2>
+      <KEYWORD2>abstract</KEYWORD2>
+      <KEYWORD2>overload</KEYWORD2>
+      <KEYWORD2>operator</KEYWORD2>
+      <KEYWORD2>macro</KEYWORD2>
       <KEYWORD2>typedef</KEYWORD2>
       <KEYWORD2>var</KEYWORD2>
       <KEYWORD2>dynamic</KEYWORD2>

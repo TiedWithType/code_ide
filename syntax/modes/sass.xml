@@ -1,0 +1,68 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE MODE SYSTEM "../xmode.dtd">
+<!-- Sass (składnia wcięć). Code IDE 2.0.0 (2026-12), na podstawie dokumentacji języka: https://sass-lang.com/documentation/syntax/#the-indented-syntax -->
+<MODE>
+  <PROPS>
+    <PROPERTY NAME="lineComment" VALUE="//"/>
+    <PROPERTY NAME="commentStart" VALUE="/*"/>
+    <PROPERTY NAME="commentEnd" VALUE="*/"/>
+  </PROPS>
+  <RULES IGNORE_CASE="TRUE" HIGHLIGHT_DIGITS="TRUE" DIGIT_RE="-?(\d+\.?\d*|\.\d+)(pt|pc|in|mm|cm|rlh|lh|rem|em|ex|ch|vw|vh|vmin|vmax|dvh|dvw|dvmin|dvmax|svh|svw|lvh|lvw|cqw|cqh|cqi|cqb|cqmin|cqmax|px|ms|s|fr|%)?" NO_WORD_SEP="-_%">
+    <EOL_SPAN TYPE="COMMENT2">//</EOL_SPAN>
+    <SPAN TYPE="COMMENT1">
+      <BEGIN>/*</BEGIN>
+      <END>*/</END>
+    </SPAN>
+    <SPAN TYPE="LITERAL3" DELEGATE="VALUE">
+      <BEGIN>#{</BEGIN>
+      <END>}</END>
+    </SPAN>
+    <SPAN TYPE="LITERAL1" ESCAPE="\" NO_LINE_BREAK="TRUE">
+      <BEGIN>&quot;</BEGIN>
+      <END>&quot;</END>
+    </SPAN>
+    <SPAN TYPE="LITERAL1" ESCAPE="\" NO_LINE_BREAK="TRUE">
+      <BEGIN>'</BEGIN>
+      <END>'</END>
+    </SPAN>
+    <SEQ_REGEXP TYPE="KEYWORD1" HASH_CHARS="@">@(?:use|forward|import|mixin|include|extend|function|return|if|else|each|for|while|debug|warn|error|at-root|content)\b</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LABEL" HASH_CHARS="$">\$[\w-]+</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="KEYWORD2" HASH_CHARS="%">%[\w-]+</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="KEYWORD2" HASH_CHARS="!">!(?:default|global|important|optional)\b</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="KEYWORD1" HASH_CHARS="=+ 	">^\s*[=+](?=[\w-])</SEQ_REGEXP>
+    <EOL_SPAN_REGEXP TYPE="KEYWORD2" HASH_CHARS="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-" AT_WHITESPACE_END="TRUE" DELEGATE="VALUE">(?&lt;![\w.#:&amp;$-])(?:--[\w-]+|[A-Za-z-]+)\s*:(?=\s|$)</EOL_SPAN_REGEXP>
+    <IMPORT DELEGATE="css::MAIN"/>
+  </RULES>
+  <RULES SET="VALUE" IGNORE_CASE="TRUE" HIGHLIGHT_DIGITS="TRUE" DIGIT_RE="-?(\d+\.?\d*|\.\d+)(pt|pc|in|mm|cm|rlh|lh|rem|em|ex|ch|vw|vh|vmin|vmax|dvh|dvw|dvmin|dvmax|svh|svw|lvh|lvw|cqw|cqh|cqi|cqb|cqmin|cqmax|px|ms|s|fr|%)?" NO_WORD_SEP="-_%">
+    <EOL_SPAN TYPE="COMMENT2">//</EOL_SPAN>
+    <SPAN TYPE="COMMENT1">
+      <BEGIN>/*</BEGIN>
+      <END>*/</END>
+    </SPAN>
+    <SPAN TYPE="LITERAL3" DELEGATE="VALUE">
+      <BEGIN>#{</BEGIN>
+      <END>}</END>
+    </SPAN>
+    <SPAN TYPE="LITERAL1" ESCAPE="\" NO_LINE_BREAK="TRUE">
+      <BEGIN>&quot;</BEGIN>
+      <END>&quot;</END>
+    </SPAN>
+    <SPAN TYPE="LITERAL1" ESCAPE="\" NO_LINE_BREAK="TRUE">
+      <BEGIN>'</BEGIN>
+      <END>'</END>
+    </SPAN>
+    <SEQ_REGEXP TYPE="KEYWORD1" HASH_CHARS="@">@(?:use|forward|import|mixin|include|extend|function|return|if|else|each|for|while|debug|warn|error|at-root|content)\b</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LABEL" HASH_CHARS="$">\$[\w-]+</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="KEYWORD2" HASH_CHARS="%">%[\w-]+</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="KEYWORD2" HASH_CHARS="!">!(?:default|global|important|optional)\b</SEQ_REGEXP>
+    <SEQ TYPE="OPERATOR">==</SEQ>
+    <SEQ TYPE="OPERATOR">!=</SEQ>
+    <SEQ TYPE="OPERATOR">&gt;=</SEQ>
+    <SEQ TYPE="OPERATOR">&lt;=</SEQ>
+    <SEQ TYPE="OPERATOR">%</SEQ>
+    <SEQ TYPE="OPERATOR">+</SEQ>
+    <SEQ TYPE="OPERATOR">/</SEQ>
+    <SEQ TYPE="OPERATOR">*</SEQ>
+    <IMPORT DELEGATE="css::PROP_VALUE"/>
+  </RULES>
+</MODE>

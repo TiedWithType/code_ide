@@ -1,0 +1,28 @@
+{
+  "format": "code-ide-theme",
+  "version": 1,
+  "name": "Midnight Ink",
+  "author": "Code IDE · Visual Impressions",
+  "background": "#121420",
+  "colors": {
+    "NULL": "#D8DCF0",
+    "COMMENT1": "#6A7096",
+    "COMMENT2": "#757BA3",
+    "COMMENT3": "#8A90B8",
+    "COMMENT4": "#A29BD0",
+    "DIGIT": "#F5B971",
+    "FUNCTION": "#8AB4FF",
+    "INVALID": "#FF6E8A",
+    "KEYWORD1": "#C3A6FF",
+    "KEYWORD2": "#7FD4FF",
+    "KEYWORD3": "#FFC6E0",
+    "KEYWORD4": "#9DE0AD",
+    "LABEL": "#FFD580",
+    "LITERAL1": "#A8E07F",
+    "LITERAL2": "#FF9C7A",
+    "LITERAL3": "#7FE3D4",
+    "LITERAL4": "#E5D4FF",
+    "MARKUP": "#FF8FB1",
+    "OPERATOR": "#9FB8FF"
+  }
+}

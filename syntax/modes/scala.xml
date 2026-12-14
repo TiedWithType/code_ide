@@ -101,6 +101,19 @@
       <KEYWORD1>forSome</KEYWORD1>
       <KEYWORD1>if</KEYWORD1>
       <KEYWORD1>implicit</KEYWORD1>
+      <KEYWORD1>given</KEYWORD1>
+      <KEYWORD1>using</KEYWORD1>
+      <KEYWORD1>enum</KEYWORD1>
+      <KEYWORD1>then</KEYWORD1>
+      <KEYWORD1>extension</KEYWORD1>
+      <KEYWORD1>export</KEYWORD1>
+      <KEYWORD1>opaque</KEYWORD1>
+      <KEYWORD1>transparent</KEYWORD1>
+      <KEYWORD1>inline</KEYWORD1>
+      <KEYWORD1>derives</KEYWORD1>
+      <KEYWORD1>end</KEYWORD1>
+      <KEYWORD1>infix</KEYWORD1>
+      <KEYWORD1>open</KEYWORD1>
       <KEYWORD1>import</KEYWORD1>
       <KEYWORD1>lazy</KEYWORD1>
       <KEYWORD1>match</KEYWORD1>

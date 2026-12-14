@@ -15,6 +15,14 @@ get https://dl.google.com/android/maven2/com/android/tools/r8/9.6.1/r8-9.6.1.jar
 get https://github.com/JetBrains/kotlin/releases/download/v2.1.21/kotlin-compiler-2.1.21.zip kotlinc.zip
 get https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar json.jar
 get https://sourceforge.net/projects/jedit/files/jedit/5.5.0/jedit5.5.0install.jar/download jedit-install.jar
+# dex2jar (tools/engine_dump.sh: silnik składni aplikacji z APK na JVM)
+mkdir -p "$T/d2j"
+for a in dex-tools dex-translator dex-reader dex-reader-api dex-ir d2j-base-cmd d2j-external; do
+  get "https://repo1.maven.org/maven2/de/femtopedia/dex2jar/$a/2.4.39/$a-2.4.39.jar" "d2j-$a.jar"; cp "$T/dl/d2j-$a.jar" "$T/d2j/$a.jar"
+done
+for a in asm asm-tree asm-util asm-commons asm-analysis; do
+  get "https://repo1.maven.org/maven2/org/ow2/asm/$a/9.11.1/$a-9.11.1.jar" "$a.jar"; cp "$T/dl/$a.jar" "$T/d2j/$a.jar"
+done
 
 # rozpakowanie do katalogu z jednym podkatalogiem → przeniesienie pod stałą nazwę
 unpack() { [ -d "$T/$2" ] && return 0; rm -rf "$T/x"; mkdir "$T/x"; unzip -q "$T/dl/$1" -d "$T/x"; mv "$T/x"/* "$T/$2"; rmdir "$T/x"; }
@@ -33,7 +41,7 @@ cat > "$T/env.sh" <<EOF
 export PATH="$T/bin:\$PATH"
 export BT="$T/bt35" ANDROID_JAR="$T/android-34/android.jar" R8_JAR="$T/dl/r8.jar"
 export KOTLINC="$T/kotlinc/bin/kotlinc" KOTLIN_STDLIB="$T/kotlinc/lib/kotlin-stdlib.jar"
-export JSON_JAR="$T/dl/json.jar" JEDIT_JAR="$T/jedit/jedit.jar" DEPS_DIR="$T/deps"
+export JSON_JAR="$T/dl/json.jar" JEDIT_JAR="$T/jedit/jedit.jar" DEPS_DIR="$T/deps" D2J="$T/d2j"
 EOF
 for f in "$T/bt35/zipalign" "$T/android-34/android.jar" "$T/kotlinc/bin/kotlinc" "$T/jedit/jedit.jar"; do
   [ -e "$f" ] || { echo "BRAK: $f" >&2; exit 1; }

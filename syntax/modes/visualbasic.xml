@@ -643,6 +643,12 @@
       <KEYWORD4>DefVar</KEYWORD4>
       <KEYWORD4>DeleteSetting</KEYWORD4>
       <KEYWORD4>Dim</KEYWORD4>
+      <KEYWORD4>Async</KEYWORD4>
+      <KEYWORD4>Await</KEYWORD4>
+      <KEYWORD4>Iterator</KEYWORD4>
+      <KEYWORD4>Yield</KEYWORD4>
+      <KEYWORD4>NameOf</KEYWORD4>
+      <KEYWORD4>Global</KEYWORD4>
       <KEYWORD4>Do</KEYWORD4>
       <KEYWORD4>Each</KEYWORD4>
       <KEYWORD4>Else</KEYWORD4>

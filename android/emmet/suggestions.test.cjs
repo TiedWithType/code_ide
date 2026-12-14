@@ -1,4 +1,4 @@
-const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');const c=vm.createContext({});vm.runInContext(fs.readFileSync(process.argv[2]||'decoded/assets/emmet/emmet.js','utf8'),c);let count=0;
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');const c=vm.createContext({});vm.runInContext(fs.readFileSync(process.argv[2]||require('path').join(__dirname,'../2.0.0/patches/assets/emmet/emmet.js'),'utf8'),c);let count=0;
 function suggest(text,syntax='html',snippets={}){return c.CodeIDEEmmet.suggest({text,start:text.length,end:text.length,syntax,snippets,indent:'  '});}
 function test(name,f){try{f();count++}catch(e){console.error(name);throw e}}
 test('html preview',()=>assert(suggest('di').some(x=>x.name==='div'&&x.value.text==='<div></div>')));
@@ -16,4 +16,8 @@ test('selection blocked',()=>assert.equal(c.CodeIDEEmmet.suggest({text:'div',sta
 test('bounded',()=>assert.equal(suggest('li*9999').length,0));
 test('replace prefix range',()=>{let r=suggest('<main>di')[0].value;assert.equal(r.start,6);assert.equal(r.end,8)});
 test('unique choices',()=>{let r=suggest('d','html',{html:{div:'div.special'}});assert.equal(new Set(r.map(x=>x.name)).size,r.length);assert(r.length<=4)});
+test('no bare unknown tag',()=>{assert(suggest('l').every(x=>x.name!=='l'));assert(suggest('qx').every(x=>x.name!=='qx'))});
+test('element prefix kept',()=>assert(suggest('li')[0].name==='li'));
+test('operators kept',()=>assert(suggest('ab.c').some(x=>x.name==='ab.c'&&x.value.text.includes('class="c"'))));
+test('pattern label',()=>assert(suggest('l','html',{html:{'load:${as}':'link[rel=preload as=${as}]'}}).some(x=>x.name==='load:<as>')));
 console.log(count+' suggestion cases passed');

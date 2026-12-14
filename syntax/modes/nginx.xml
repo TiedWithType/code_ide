@@ -1,0 +1,106 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE MODE SYSTEM "../xmode.dtd">
+<!-- nginx. Code IDE 2.0.0 (2026-12), na podstawie dokumentacji języka: https://nginx.org/en/docs/dirindex.html -->
+<MODE>
+  <PROPS>
+    <PROPERTY NAME="lineComment" VALUE="#"/>
+    <PROPERTY NAME="indentOpenBrackets" VALUE="{"/>
+    <PROPERTY NAME="indentCloseBrackets" VALUE="}"/>
+  </PROPS>
+  <RULES IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE" NO_WORD_SEP="_">
+    <EOL_SPAN TYPE="COMMENT2">#</EOL_SPAN>
+    <SPAN TYPE="LITERAL1" ESCAPE="\">
+      <BEGIN>&quot;</BEGIN>
+      <END>&quot;</END>
+    </SPAN>
+    <SPAN TYPE="LITERAL1" ESCAPE="\">
+      <BEGIN>'</BEGIN>
+      <END>'</END>
+    </SPAN>
+    <SEQ_REGEXP TYPE="LABEL" HASH_CHARS="$">\$(?:\{\w+\}|\w+)</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="DIGIT" HASH_CHARS="0123456789" AT_WORD_START="TRUE">[0-9]+(?:\.[0-9]+)?[kKmMgGsShHdDwWyY]?(?![\w.])</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LITERAL3" HASH_CHARS="abcdefghijklmnopqrstuvwxyz" AT_WORD_START="TRUE">[a-z][a-z0-9+.-]*://[^\s;]+</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LITERAL3" HASH_CHARS="~">~\*?\s*\S+</SEQ_REGEXP>
+    <SEQ TYPE="OPERATOR">^~</SEQ>
+    <SEQ TYPE="OPERATOR">;</SEQ>
+    <SEQ TYPE="OPERATOR">{</SEQ>
+    <SEQ TYPE="OPERATOR">=</SEQ>
+    <SEQ TYPE="OPERATOR">~</SEQ>
+    <SEQ TYPE="OPERATOR">}</SEQ>
+    <KEYWORDS>
+      <KEYWORD1>http</KEYWORD1>
+      <KEYWORD1>server</KEYWORD1>
+      <KEYWORD1>location</KEYWORD1>
+      <KEYWORD1>upstream</KEYWORD1>
+      <KEYWORD1>events</KEYWORD1>
+      <KEYWORD1>stream</KEYWORD1>
+      <KEYWORD1>map</KEYWORD1>
+      <KEYWORD1>geo</KEYWORD1>
+      <KEYWORD1>types</KEYWORD1>
+      <KEYWORD1>if</KEYWORD1>
+      <KEYWORD1>include</KEYWORD1>
+      <KEYWORD1>return</KEYWORD1>
+      <KEYWORD1>rewrite</KEYWORD1>
+      <KEYWORD1>listen</KEYWORD1>
+      <KEYWORD1>server_name</KEYWORD1>
+      <KEYWORD1>root</KEYWORD1>
+      <KEYWORD1>index</KEYWORD1>
+      <KEYWORD1>try_files</KEYWORD1>
+      <KEYWORD1>proxy_pass</KEYWORD1>
+      <KEYWORD1>proxy_set_header</KEYWORD1>
+      <KEYWORD1>proxy_redirect</KEYWORD1>
+      <KEYWORD1>proxy_buffering</KEYWORD1>
+      <KEYWORD1>proxy_http_version</KEYWORD1>
+      <KEYWORD1>proxy_read_timeout</KEYWORD1>
+      <KEYWORD1>fastcgi_pass</KEYWORD1>
+      <KEYWORD1>fastcgi_param</KEYWORD1>
+      <KEYWORD1>uwsgi_pass</KEYWORD1>
+      <KEYWORD1>grpc_pass</KEYWORD1>
+      <KEYWORD1>alias</KEYWORD1>
+      <KEYWORD1>error_page</KEYWORD1>
+      <KEYWORD1>access_log</KEYWORD1>
+      <KEYWORD1>error_log</KEYWORD1>
+      <KEYWORD1>log_format</KEYWORD1>
+      <KEYWORD1>add_header</KEYWORD1>
+      <KEYWORD1>expires</KEYWORD1>
+      <KEYWORD1>gzip</KEYWORD1>
+      <KEYWORD1>gzip_types</KEYWORD1>
+      <KEYWORD1>ssl_certificate</KEYWORD1>
+      <KEYWORD1>ssl_certificate_key</KEYWORD1>
+      <KEYWORD1>ssl_protocols</KEYWORD1>
+      <KEYWORD1>ssl_ciphers</KEYWORD1>
+      <KEYWORD1>client_max_body_size</KEYWORD1>
+      <KEYWORD1>keepalive_timeout</KEYWORD1>
+      <KEYWORD1>sendfile</KEYWORD1>
+      <KEYWORD1>tcp_nopush</KEYWORD1>
+      <KEYWORD1>worker_processes</KEYWORD1>
+      <KEYWORD1>worker_connections</KEYWORD1>
+      <KEYWORD1>user</KEYWORD1>
+      <KEYWORD1>pid</KEYWORD1>
+      <KEYWORD1>default_type</KEYWORD1>
+      <KEYWORD1>charset</KEYWORD1>
+      <KEYWORD1>limit_req</KEYWORD1>
+      <KEYWORD1>limit_req_zone</KEYWORD1>
+      <KEYWORD1>limit_conn</KEYWORD1>
+      <KEYWORD1>allow</KEYWORD1>
+      <KEYWORD1>deny</KEYWORD1>
+      <KEYWORD1>auth_basic</KEYWORD1>
+      <KEYWORD1>auth_basic_user_file</KEYWORD1>
+      <KEYWORD1>set</KEYWORD1>
+      <KEYWORD1>break</KEYWORD1>
+      <KEYWORD1>internal</KEYWORD1>
+      <KEYWORD1>resolver</KEYWORD1>
+      <KEYWORD1>http2</KEYWORD1>
+      <KEYWORD1>http3</KEYWORD1>
+      <KEYWORD1>quic</KEYWORD1>
+      <LITERAL2>on</LITERAL2>
+      <LITERAL2>off</LITERAL2>
+      <LITERAL2>default_server</LITERAL2>
+      <LITERAL2>ssl</LITERAL2>
+      <LITERAL2>reuseport</LITERAL2>
+      <LITERAL2>last</LITERAL2>
+      <LITERAL2>permanent</LITERAL2>
+      <LITERAL2>redirect</LITERAL2>
+    </KEYWORDS>
+  </RULES>
+</MODE>

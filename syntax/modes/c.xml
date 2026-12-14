@@ -270,6 +270,10 @@
       <!-- Additional keywords from ISO C Standard(C99) -->
       <KEYWORD3>restrict</KEYWORD3>
       <KEYWORD3>_Bool</KEYWORD3>
+      <KEYWORD3>_Atomic</KEYWORD3>
+      <KEYWORD1>_Generic</KEYWORD1>
+      <KEYWORD1>_Noreturn</KEYWORD1>
+      <KEYWORD1>_Static_assert</KEYWORD1>
       <KEYWORD3>_Complex</KEYWORD3>
       <KEYWORD3>_Pragma</KEYWORD3>
       <KEYWORD3>_Imaginary</KEYWORD3>

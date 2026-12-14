@@ -8,6 +8,6 @@
   "private": true,
   "scripts": {
     "build": "node build.cjs",
-    "test": "node test.cjs"
+    "test": "node test.cjs && node suggestions.test.cjs"
   }
 }

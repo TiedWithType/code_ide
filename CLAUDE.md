@@ -9,15 +9,15 @@ record untested device checks explicitly.
 - Working files are **PSV** (1 line = 1 item, fields split by `|`, format in line 1; edit by line):
   `CODE_MAP.psv` code map and smali facts (start here instead of searching `android/`), `PROGRESS.psv` release progress and
   build hashes, `DEVICE_TESTS.psv` phone test points, `BACKLOG.psv` open tasks (add new ones there).
-- Markdown only for humans/GitHub: `README.md` (EN+PL), `VERSIONING.md`, `RULES.md`, `android/<version>/README.md`.
+- Markdown only for humans/GitHub: `README.md` (EN+PL), `VERSIONING.md`, `RULES.md`, `MIGRATION.md` (2.0.0 plan; tasks M0–M8 in `BACKLOG.psv`), `android/<version>/README.md`.
 - **Versioning: SemVer per `VERSIONING.md`.** Version once per release; test builds and fixes found in testing keep the number;
   repo-only changes get no version. Before proposing a release check minimum scope and gap (table in `VERSIONING.md`).
 - History before 1.0.0 (dated “Expressive You” releases): branch `expressive-you` — do not read unless asked.
 - `android/<version>/` — one release: `build.sh`, `patches/apply.py` (smali/resource patches), `patches/kotlin/` (own code →
   `classes3.dex`), `patches/stubs/` (Java stubs for compilation), `test/`. Latest = highest version; it is built from the
   **published APK of the previous release** (Release asset `Code.IDE.apk`; `gh api repos/TiedWithType/code_ide/releases`).
-- `syntax/modes/` — syntax modes (jEdit xmode), **source of truth**; the release patch copies them to `assets/syntax/modes`.
-  `catalog` names have no hyphens, sorted A–Z.
+- `syntax/modes/` — syntax modes (jEdit xmode), **source of truth**; the release patch compiles them (from 2.0.0: SAX events, `CompiledXml`) into `assets/syntax/modes`.
+  `catalog` names have no hyphens, sorted A–Z; `LABEL` = real name shown in the syntax picker (no LABEL = helper mode, hidden).
 - `docs/` — screenshots and the example snippets file `code-ide-snippets.json` (described in README).
 
 ## Tools (once per session, ~20 s)
@@ -29,11 +29,14 @@ sh tools/setup_toolchain.sh "$SCRATCH/tc" && . "$SCRATCH/tc/env.sh"   # apktool,
 ## Commands
 
 ```sh
-# APK (example 1.0.0, base = previous Release APK); KEY/CERT = paths to the user's files
-sh android/1.0.0/build.sh BASE.apk KEY.pk8 CERT.pem OUT.apk
-sh tools/check_apk.sh OUT.apk android/1.0.0   # ~25 s: SemVer version, signature, zipalign, verify_links, D8, U+200B,
-                                              # modes = syntax/modes, syntax regression, Emmet from APK, host tests
+# APK (example 2.0.0, base = previous Release APK v1.0.0); KEY/CERT = paths to the user's files
+sh android/2.0.0/build.sh BASE.apk KEY.pk8 CERT.pem OUT.apk
+sh tools/check_apk.sh OUT.apk android/2.0.0 [PREV.apk]   # ~35 s: SemVer version, signature, zipalign, verify_links, D8, U+200B,
+                                              # modes = compiled minified syntax/modes, regression, app engine vs PREV, Emmet, host tests
 sh tools/verify_release.sh 1.0.0 [SHA256] [NOTES.md]   # ~2 s: tag = main, asset, version, signature, optional notes diff
+sh tools/size_report.sh OUT.apk [PREV.apk]              # size per section, delta
+sh tools/engine_dump.sh --diff PREV.apk OUT.apk         # app syntax engine tokens (dex2jar on JVM), must be identical
+sh tools/serial_compat.sh PREV.apk OUT.apk              # Java serialization of open tabs (skipped vs APKs before 2.0.0)
 
 # Syntax — single mode diagnosis (from syntax/; C = class dir)
 javac -d $C -cp $JEDIT_JAR tools/*.java tests/EngineRegression.java
@@ -59,8 +62,13 @@ Release: `main` only on request; the owner makes the tag and Release (cloud sess
 
 - No new helper files without need; use existing tools and the scratchpad. A new `android/<version>/` only at the first build of a release.
 - Working files (decompilation, APKs, downloaded tools) go to the scratchpad, never the repo.
-- Do not read whole smali/large XML: `grep -n` + `sed -n a,bp` (`DroidEditActivity.smali` has >10k lines).
+- Do not read whole smali/large XML: `grep -n` + `sed -n a,bp` (large smali files in the base APK; `DroidEditActivity` is Kotlin since 2.0.0 M5ac).
 - To compare with the previous release, decompile the Release APK; do not reconstruct history from commits.
 - Builds are not byte-reproducible (ZIP timestamps) — compare entry contents, not the APK hash.
 - Every user-visible change = a point in `DEVICE_TESTS.psv`; tick phone confirmations there and in `PROGRESS.psv`.
 - Filter long tool output (`| tail`, `grep`).
+- Before a large or critical task (redesign, audit, many files, release), ask the `model-supervisor` agent
+  (`.claude/agents/model-supervisor.md`, Haiku, cheap): model/effort for the session and subagents, token and cost
+  estimate, tightened prompt. Switch the model (`/model`) only on its clear recommendation; small edits skip it.
+  It may delegate read-only analysis to subagents or use skills (listed under `Delegacje` in its answer); review
+  what it and its subagents did with the `agent-log` skill (`python3 -I tools/agent_log.py --agent model-supervisor`).

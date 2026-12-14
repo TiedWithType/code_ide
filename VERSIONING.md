@@ -1,9 +1,9 @@
 # Versioning (SemVer)
 
-Current line: **1.x “Inkwell”**. Earlier releases (dated, “Expressive You”) live on the branch `expressive-you` and in GitHub Releases.
+Current line: **2.x “Quill”** (previous: 1.x “Inkwell”). Earlier releases (dated, “Expressive You”) live on the branch `expressive-you` and in GitHub Releases.
 
 ## Format
-- `MAJOR.MINOR.PATCH`; tag `vX.Y.Z`; Release title `Code IDE X.Y.Z “Inkwell”`.
+- `MAJOR.MINOR.PATCH`; tag `vX.Y.Z`; Release title `Code IDE X.Y.Z “<codename>”` (2.x: “Quill”).
 - The codename belongs to the MAJOR series; a new one only with a new MAJOR. `versionName` is the bare number.
 - `versionCode = 100000000 + MAJOR·1000000 + MINOR·1000 + PATCH` (1.0.0 → `101000000`, 1.2.3 → `101002003`); MINOR and PATCH ≤ 999. It is above the old dated codes, so it installs as an update.
 - Release sources live in `android/<version>/` (`build.sh`, `patches/apply.py`); no dates in names.

@@ -89,6 +89,7 @@
       <KEYWORD1>else</KEYWORD1>
       <KEYWORD1>return</KEYWORD1>
       <KEYWORD1>break</KEYWORD1>
+      <KEYWORD1>goto</KEYWORD1>
       <KEYWORD1>for</KEYWORD1>
       <KEYWORD1>in</KEYWORD1>
       <KEYWORD1>function</KEYWORD1>

@@ -7,3 +7,181 @@
 1.0.0|x|b|6589ce4c…2061: check_apk OK (host 206, Emmet 73, syntax 237/367, verify_links 637/0)
 1.0.0|x|t|DEVICE_TESTS.psv 1-13 confirmed on a phone
 1.0.0|o|w|tag v1.0.0 and Release (owner) -> tools/verify_release.sh 1.0.0
+2.0.0|x|i|android/2.0.0 (łatki przyrostowe od 1.0.0), MIGRATION.md, zadania M0–M8, W1
+2.0.0|x|i|M0: tools/size_report.sh, tools/engine_dump.sh (silnik aplikacji na JVM, test różnicowy w check_apk), testy hosta z androidx.webkit
+2.0.0|x|p|M1: dex kompresowany, tryby zminifikowane, bez resztek Play Services/koła kolorów, Base64 → B64, bez requestLegacyExternalStorage (APK −320 KB)
+2.0.0|x|p|W1: wybór koloru przez WebViewAssetLoader (AssetPages), bez file:///
+2.0.0|x|b|ec7aa2ef…29e3: check_apk OK (host 218, Emmet 73, składnia 237/367, silnik = 1.0.0, verify_links 636/0), APK 1268 KB
+2.0.0|x|t|DEVICE_TESTS.psv 14–18 potwierdzone na telefonie (build ec7aa2ef…29e3); 18 = lista do M7
+2.0.0|x|i|M2a: util, fs, Change/Encoding/UndoBudget/SyntaxHighlightSpan → Kotlin (−43 klasy smali), FsTask zamiast AsyncTask, tools/serial_compat.sh
+2.0.0|x|p|M2a: Encoding – BOM UTF-32 BE/LE z nazwy (wcześniej zamienione), komunikat „nie można odczytać folderu” EN/PL zamiast stałego PL, last_folder: flush przed sync
+2.0.0|x|b|46c07109…a20f: check_apk OK (host 257, serializacja = 1.0.0 (55), silnik = 1.0.0, verify_links 655/0), APK 1272 KB
+2.0.0|x|t|DEVICE_TESTS.psv 19–22 potwierdzone na telefonie (build 46c07109…a20f)
+2.0.0|x|i|M3a: silnik składni (highlighting/*, 22 klasy) → Kotlin com.code.ide.syntax; engine_dump: każdy tryb na wspólnym korpusie
+2.0.0|x|i|M2b: Document → Kotlin (pola i SUID jak 1.0.0, serial_compat 58); pętla kolorowania → syntax/Highlighter (start od pierwszej potrzebnej linii zamiast od 0, test różnicowy z przebiegiem 1.0.0); zadania kolorowania i licznika linii bez TimerTask
+2.0.0|x|p|M2b: zapis atomowy (plik tymczasowy + rename, przy błędzie zostaje stary plik); BOM UTF-32 BE 00 00 FE FF (1.0.0 zapisywał 00 00 FF 00); nazwy kodowań z odpowiednikiem standardowym, gdy runtime nie zna nazwy Java
+2.0.0|x|i|M2b: Ostatnie (prefs recent.json) i ostatni folder (last_folder_*.json) w JSON (FsJson) z jednorazową migracją z serializacji 1.0.0
+2.0.0|x|p|M3b: tryby i katalog skompilowane przy buildzie (zdarzenia SAX z expat, CompiledXml v2) – bez parsowania XML na telefonie (JVM: 237 trybów 95–104 ms zamiast 140–166 ms), assets/syntax −64 KB; Ctrl+/ dla DOT i Inform poprawny
+2.0.0|x|b|cbc1d713…fcc6: check_apk OK (host 320, serializacja = poprzedni build (58), silnik = poprzedni build: 665 plików / 258 883 linii, verify_links 676/0), APK 1208 KB
+2.0.0|x|t|DEVICE_TESTS.psv 23–26 potwierdzone na telefonie (build cbc1d713…fcc6)
+2.0.0|x|i|M4a: bez android.support.v4 (160 klas smali): własna szuflada ui/SideDrawer, ui/RefreshListView zamiast PullToRefreshListView (+ nagłówek, 7 zasobów), compat/FileShare zamiast FileProvider
+2.0.0|x|b|bd38f590…16ab: check_apk OK (host 327, serializacja i silnik = poprzedni build), APK 1144 KB (−64 KB)
+2.0.0|x|i|M4b: dialog Otwórz/Zapisz jako → aktywność files/FileActivity; DroidEditFileDialog (fasada, to samo API), FileAdapter, FileSelectedListener w Kotlinie (−14 klas smali)
+2.0.0|x|b|422b6cbc…99ac: check_apk OK (host 327, verify_links 517/0, serializacja i silnik = poprzedni build), APK 1144 KB
+2.0.0|x|i|poprawka: Wyślij plik wysyłał file:// (FileUriExposedException, awaria od 1.0.0) → ShareActions.send z content:// (FileShare), kopia robocza dla SAF/pamięci aplikacji
+2.0.0|x|b|9be20b2a…a5b1: check_apk OK (verify_links 517/0, serializacja i silnik = poprzedni build), APK 1148 KB
+2.0.0|x|t|DEVICE_TESTS.psv 27–28 potwierdzone na telefonie (build 9be20b2a…a5b1)
+2.0.0|x|i|M4c: Ustawienia w Kotlinie (preferences/Preferences: własny ekran z podstronami, te same klucze), bez PreferenceActivity, ShortcutPreference i CustomSwitchPreference (−7 klas smali)
+2.0.0|x|b|80ea7737…0e58: check_apk OK (verify_links 521/0, serializacja i silnik = poprzedni build), APK 1152 KB
+2.0.0|x|i|M4d: Motywy w jednym ekranie (ThemePreferences bez PreferenceActivity; edytor motywu w ekranie zamiast okna, kolor w panelu pod tokenem: HSV + hex); podpowiedzi Emmet jako stałe okno odświeżane w miejscu (ruch kursora nie chowa paska, Backspace przywraca listę)
+2.0.0|x|b|f9234bb7…9e74: check_apk OK (verify_links 520/0, serializacja i silnik = poprzedni build), APK 1156 KB
+2.0.0|x|t|DEVICE_TESTS.psv 29–31 potwierdzone na telefonie (build f9234bb7…9e74)
+2.0.0|x|i|M4 domknięte: w Ustawieniach liczby jako pola w wierszu (zapis od razu), krój czcionki, kodowanie i koniec linii jako listy rozwijane; Pomoc była już w Kotlinie (HelpPageViewer)
+2.0.0|x|b|80cdd26b…2c13: check_apk OK (verify_links 523/0, serializacja i silnik = poprzedni build), APK 1156 KB
+2.0.0|x|b|830e96c6…7ece9: fix podpowiedzi Emmet (kompozycja IME, bez surowego słowa, etykiety ‹var›); check_apk OK (verify_links 523/0), APK 1160 KB; punkt 33 niesprawdzony
+2.0.0|x|b|f82ec111…a349: Ustawienia – pola i listy obok tytułu bez opisu, linie do wyróżnienia na końcu; check_apk OK (verify_links 523/0), APK 1160 KB; punkty 32–33 niesprawdzone
+2.0.0|x|b|9f790145…158b: pasek podpowiedzi odświeża treść (PopupWindow.setContentView nie działa na widocznym oknie), zmienne <nazwa>; check_apk OK (verify_links 523/0), APK 1160 KB; punkty 32–34 niesprawdzone
+2.0.0|x|b|986930c7…e7ed: hotfix Ustawień (lista do prawej, kolory Motywów, odstępy menu); check_apk OK (verify_links 524/0); 
+2.0.0|x|t|DEVICE_TESTS.psv 32–35 potwierdzone na telefonie (build 986930c7…e7ed)
+2.0.0|x|f|M5a: bez wyboru kodowania (zawsze UTF-8, BOM/UTF-16 wykrywane), plik spoza UTF-8 w stronie kodowej Windows i tylko do odczytu (ReadOnlyGuard)
+2.0.0|x|b|d9a2adda…63f3: M5a; check_apk OK; punkt 36 niesprawdzony
+2.0.0|x|i|M5b: klawiatura edytora DroidEditActivity$9 (smali 2,4 tys. linii) → EditorKeys.kt z rejestrem skrótów wspólnym z ekranem Skróty; usunięte skróty *_enc
+2.0.0|x|b|dd5c7525…81f5: M5b; check_apk OK; punkty 36–37 niesprawdzone
+2.0.0|x|i|M5c: menu paska akcji (onOptionsItemSelected 864 + onPrepareOptionsMenu 221 linii smali) → EditorMenu.kt; rejestr EditorActions wspólny dla menu i skrótów; make_public zamiast access$NN
+2.0.0|x|b|43083987…9314: M5c; check_apk OK; punkty 36–38 niesprawdzone
+2.0.0|x|f|M5d: pasek akcji, menu skrócone, karty, ukryta lista dokumentów i podzielony pasek na stałe; usunięte: 5 przełączników Wyglądu, dolne menu (menu_view, 16 klas, przyciski, stopka), menu action_bar, lista nawigacji ($62), skrót listy dokumentów; podmenu Tekst zawsze w pasku bez akcji z wiersza klawiszy; wiersz akcji (actionKeys) domyślnie włączony
+2.0.0|x|b|040b4a41…3e32: M5d; check_apk OK; punkty 36–39 niesprawdzone
+2.0.0|x|p|M5d test: ⋮ poza ekranem (7 pozycji „always”) → EditorToolbar: przyciski w widoku paska na całą szerokość, „Edytuj” (ołówek) z PopupMenu; w menu ⋮ tylko reszta
+2.0.0|x|b|64b1dd48…8a69: M5d + EditorToolbar; check_apk OK; punkty 36–39 niesprawdzone
+2.0.0|x|f|M5e: własny nagłówek EditorToolbar zamiast paska akcji: 2 rzędy przycisków (pliki/historia + ⋮, edycja) i karty dokumentów (zamiast kart ActionBar, $65); menu opcji tylko jako lista pod ⋮ / klawisz Menu; invalidateOptionsMenu → EditorToolbar.update
+2.0.0|x|b|0ce782dd…6636: M5e; check_apk OK; punkty 36–39 niesprawdzone
+2.0.0|x|p|M5e: karty jak systemowe (prośba użytkownika): równa szerokość gdy się mieszczą, inaczej przewijane; tekst wyśrodkowany; podkreślenie akcentem 2 dp; efekt dotknięcia
+2.0.0|x|b|e2c6c420…2a05: M5e karty; check_apk OK; punkty 36–39 niesprawdzone
+2.0.0|x|f|M5f: szukaj/zamień → SearchReplace.kt (find/findWrap/replace/replaceAll/updateReplaceState, 5 metod smali); poprawka: zamień wszystko i stan Zamień respektują tryb bez regex, zamiennik dosłowny; puste trafienia regex pomijane; testy hosta +12
+2.0.0|x|b|09b34464…dd9f: M5f; check_apk OK; punkty 36–40 niesprawdzone
+2.0.0|x|i|code review od 1.0.0: 12 znalezisk → BACKLOG CR1–CR12; CR1 zrobione (martwy DroidGrep: searchFiles, $45, 2 napisy), przełączniki menu zapisują apply()
+2.0.0|x|b|2be6ad63…f75e: CR1; check_apk OK; punkty 36–40 niesprawdzone
+2.0.0|x|p|CR2–CR12: jedno czytanie przy otwieraniu (ścisły UTF-8, fallback legacy), bez ukrytej listy dokumentów (adapter → openDocuments), Zamień z grupami regex i minimalną zmianą (jedno cofnięcie), rząd edycji zna zaznaczenie/schowek, karty po obrocie, apply() w motywach, zapis atomowy zachowuje tryb i dowiązania, Display.getHeight → widok, podgląd importu Emmet po odtworzeniu, self-test drop_dead_blocks w check_apk
+2.0.0|x|b|b8170874…eda8: CR2–CR12; check_apk OK; punkty 36–41 niesprawdzone
+2.0.0|x|f|M5 FileActions: nowy/zamknij/zamknij po zapisie/stan kart/usuwanie kopii tej samej ścieżki → FileActions.kt (7 metod smali jako delegaty), bez $58 i SaveCloseClick; zapis i otwieranie (GenericSave/OpenAction) nadal w smali
+2.0.0|x|b|b7bd3827…47af: M5 FileActions; check_apk OK; punkty 36–42 niesprawdzone
+2.0.0|x|f|M5 otwieranie/zapis: GenericOpenAction, GenericSaveAction, GenericVerifyChanges (19 klas smali, 24 access$) → FileActions.Open/Save/verifyChanges; compatOpen/compatSave/compatSaveAndClose i 4 miejsca otwierania pliku = delegaty; poprawka: stan przycisków nagłówka po otwarciu i zmianie karty (warunek widocznego paska systemowego zawsze fałszywy od M5e)
+2.0.0|x|b|fe63d08b…1b5b: M5 otwieranie/zapis; check_apk OK; punkty 36–43 niesprawdzone
+2.0.0|x|p|z testu na telefonie: zamknięcie niezapisanej karty → awaria (brak pól R$string dla Kotlina; apply.py r_fields dopisuje je z public.xml; verify_links nie wykrywał brakujących pól w klasach dziedziczących po Object – poprawione); Zapisz pytał ponownie o miejsce (plik otwarty po wyborze systemu plików nie pamiętał systemu) – plik zapamiętuje system, nowy dokument używa ostatnio wybranego, Zapisz jako zawsze pyta
+2.0.0|x|b|2e1f6029…ed1b: poprawki zamknięcia i zapisu; check_apk OK; punkty 36–41, 43, 44 niesprawdzone, 42 błąd (poprawiony)
+2.0.0|x|t|zapis (2e1f6029): potwierdzony na telefonie przez użytkownika
+2.0.0|x|f|lista plików: kolor tekstu dla nazw, wyszarzone tylko pliki nietekstowe (FileKinds.kt: rozszerzenie + próbka 4 KiB w tle, testy hosta +15); wybór systemu plików → FileSystemChooser.kt (sekcje jak „Pamięć i foldery”, foldery SAF zwijane od 2, tytuł bez ikony), bez układu file_system_dialog_title
+2.0.0|x|b|f49dd432…2019: lista plików + wybór systemu plików; check_apk OK; punkty 36–41, 43–45 niesprawdzone
+2.0.0|x|i|M6a: zasoby bez odwołań (smali: pola R i stałe 0x7f…, XML, nazwy w Kotlinie) – 4 układy, 5 grafik, dimen textSize, 2 aliasy czcionki carlos_ae_* (−4,7 KiB); drop_resources usuwa też <item type=…>
+2.0.0|x|b|7eadafdf…453a: M6a; check_apk OK; bez zmian widocznych dla użytkownika
+2.0.0|x|i|M6b: 35 identyfikatorów i 9 stylów bez odwołań (m.in. 5 AppTextAppearance*, FileDialog, Swatch); drop_resources usuwa też style (samozamykające i z elementami)
+2.0.0|x|b|f76e46d3…d214: M6b; check_apk OK; bez zmian widocznych dla użytkownika
+2.0.0|x|i|M6c: 73 napisy bez odwołań (stare action_bar_*, theme_* edytora, pref_*, error_*, nazwy tokenów); zostają prefiksy dynamiczne snip_/emmet_/token_ i app_name
+2.0.0|x|b|1880e6ad…a8ba: M6c; check_apk OK; bez zmian widocznych dla użytkownika
+2.0.0|x|t|punkt 44 ok: zamknięcie niezapisanej karty (1880e6ad)
+2.0.0|x|b|9cf17f14…fbd8: wybór systemu plików – pamięć aplikacji nie dubluje się w sekcji współdzielonej; check_apk OK
+2.0.0|x|i|M6d (1/2): 22 z 39 bitmap → wektory (icons.psv, Material Symbols dopasowane do bitmap; porównanie wizualne zgodne); bez builda APK
+2.0.0|x|i|M6d (2/2): +14 bitmap → wektory (z przesunięciem dx,dy); zostają 3 bitmapy bez odpowiednika w aktualnych Material Symbols: home, share, shortcut
+2.0.0|x|i|M6d: home/share/shortcut → zamienniki wybrane przez użytkownika (home, select_window, mobile_share); w res nie ma już bitmap
+2.0.0|x|b|79007df2…c05d: M6d ikony wektorowe; check_apk OK; APK +16 KiB (ścieżki wektorów większe niż małe webp)
+2.0.0|x|i|M6d: w APK brak bitmap (res i assets); usunięte systemowe ikony okien ic_dialog_alert/ic_dialog_info (FileActions, ShareActions); systemowy 9-patch divider_horizontal_bright (styl UndoBar) → kształt bar_divider 1 dp
+2.0.0|x|i|M6e: 7 stylów tekstu bez użytkownika (Inverse ×4, SearchTitle/Subtitle, DropDownHint) + 9 wpisów motywu; zostaje 15 AppTextAppearance* – każdy to atrybut motywu używany przez widżet (czcionka aplikacji + kolor), scalenie zmieniłoby rozmiary
+2.0.0|x|i|M6f: 51 ikon wektorowych z tokenu @color/icon_normal (system_neutral1_100) zamiast stałych #e8eaed/#e3e3e3/#fff; kolory aplikacji już były tokenami Material You (system_accent*/neutral*); stałe w Kotlinie to fallbacki albo celowe (tło pomocy = CSS, ERROR = M3 error80, bo system_error_* dopiero od API 34)
+2.0.0|x|i|M6 zamknięte: czcionki bez podzbioru (powód w BACKLOG), EN/PL kompletne (usunięty nieużywany napis Background); pomoc tylko EN
+2.0.0|x|i|M6e/f/g: style tekstu, token icon_normal, pasek edycji bez wcięć (Wymuś składnię, Znajdź i zamień; Ctrl+Tab cofa wcięcie); menu: wyłączone pozycje wygaszają napis
+2.0.0|x|i|M5t3: Theme w Kotlinie, motywy jako pliki JSON (wbudowane assets/themes, własne filesDir/themes, migracja z ustawień); testy hosta ThemeJson (396)
+2.0.0|x|b|301a2db7…4eb1: M6 + M5t3 + pasek; check_apk OK
+2.0.0|x|f|M5t1: podgląd motywu (edytor i lista) kolorowany silnikiem składni (TypeScript, SyntaxPreview); testy hosta (398)
+2.0.0|x|f|M5t2: wybór motywu jako karuzela kart z podglądem (Kotlin); usunięte ThemeSelector, ThemeArrayAdapter, theme_row
+2.0.0|x|f|Pomoc: polecenie Gitlinga (repozytoria git jako inne foldery) w Files → Storage & folders
+2.0.0|x|f|Pomoc: Google Sans z dostawcy Google Fonts (GmsFonts, /gms-fonts/ w WebViewAssetLoader) zamiast woff2 w APK (−92 KiB)
+2.0.0|x|i|Motywy: pliki JSON zminifikowane bez nagłówka, format/wersja w assets/themes/config.json (ThemeJson.configure); eksport z nagłówkiem; testy hosta (403)
+2.0.0|x|i|Review 2.0.0 (krok 1): martwe klasy/stuby/napisy – usunięty nieużywany app_name „DroidEdit” (CR13)
+2.0.0|x|f|Pomoc: Material Symbols Rounded z Google Fonts (lokalny podzbiór 3 KB tylko jako zapas)
+2.0.0|x|b|0d808669…bf7c: M5t1/M5t2, motywy zminifikowane, Pomoc (Gitling, Google Fonts); check_apk OK, −92 KiB
+2.0.0|x|i|Scratchpad posprzątany (2,3 → 1,1 GB): zostały base-1.0.0.apk, toolchain, Material Symbols, venv, skrypty, ostatni APK
+2.0.0|x|i|Review 2.0.0 (krok 2): apply.py – wszystkie funkcje i stałe używane (CODENAME zarezerwowane dla M8), brak TODO/FIXME w kotlin/apply.py/build; __pycache__ ignorowane
+2.0.0|x|p|Karta motywu (ThemeCard) wspólna dla wyboru, listy i edytora: nazwy zamiast numerów, czcionka/rozmiar z ustawień edytora; testy hosta (409)
+2.0.0|x|b|07d28095…8b5b: wspólna karta motywu; check_apk OK
+2.0.0|x|p|Review 2.0.0 (krok 3): GmsFonts pobiera czcionki równolegle (bez blokady na czas fetchFonts) – CR15
+2.0.0|x|p|CR14: rozmiar czcionki edytora dziesiętnie z migracją ustawienia (ten sam wygląd); opis „sp (4–72)”; testy hosta (414)
+2.0.0|x|f|Wybór motywu: bez tytułu, dynamiczna nazwa motywu nad kartami, okno na szerokość ekranu
+2.0.0|x|b|c8430b3f…aacf: CR14 + wybór motywu z nazwą; check_apk OK
+2.0.0|x|p|Review 2.0.0 (krok 4): wybrany motyw nie przeskakuje po dodaniu/usunięciu motywu własnego (CR16); testy hosta (419)
+2.0.0|x|i|Review 2.0.0 (krok 5): wszystkie zasoby wołane z Kotlina po nazwie (AppUi.id, str z wartością zapasową) istnieją w APK – bez napisów zapasowych EN w PL
+2.0.0|x|p|Karta motywu: kod w czcionce edytora (AppUi.applyFont pomija KEEP_FONT); okno wyboru: bez ✓, wyższe karty, „Aktualny” po lewej, Anuluj/Wybierz
+2.0.0|x|b|cd42454e…d0cd: czcionka edytora w podglądzie, okno wyboru motywu, CR15/CR16; check_apk OK
+2.0.0|x|i|Testy telefonu: DEVICE_TESTS.psv uporządkowane (36–59 do sprawdzenia, 42 b do potwierdzenia poprawki); scratchpad: usunięte drzewo robocze m6d
+2.0.0|x|f|M7 krok 1: wspólne przejścia ekranów i okien (250 ms, fast_out_slow_in), menu i szuflada na tej samej krzywej
+2.0.0|x|f|M7 zamknięte: przewidywany gest wstecz (BackHook, enableOnBackInvokedCallback), tło okna edytora w kolorze motywu
+2.0.0|x|b|89d9e7c9…a8a1: M7; check_apk OK
+2.0.0|x|p|M7: wycofane własne animacje ekranów/okien (systemowe były prawidłowe); menu i szuflada w dawnym tempie; zostaje gest wstecz i tło okna
+2.0.0|x|b|aaf62bba…3f25: M7 bez własnych animacji; check_apk OK
+2.0.0|x|f|M5j: ExtraKeys + EditCommands w Kotlinie (wiersz klawiszy, wcięcia, Enter, schowek, przejdź do linii, kolor, przeglądarka, ustawienia); −20 metod, −8 klas smali; testy hosta 432
+2.0.0|x|p|skrót do pliku przez ShortcutManager (INSTALL_SHORTCUT nie działał od Androida 8); wklejanie przez ClipData
+2.0.0|x|f|M5k: panel szukania w Kotlinie (FindPanel; −9 klas smali)
+2.0.0|x|p|wstecz przy otwartym panelu szukania zamyka panel (od M7 klawisz Wstecz nie docierał do pola szukania, Android 13+)
+2.0.0|x|f|M5l: Gutter – numery linii rysowane w onDraw (bez drugiego EditText z tekstem numerów i zadania UpdateLineCount); testy hosta 439
+2.0.0|x|f|M5m: rząd edycji = kolor, składnia, szukaj, przejdź do wiersza, podgląd, skrót, ustawienia (bez zaznacz/wytnij/kopiuj/wklej i ich skrótów; schowek natywny pola); ⋮ bez duplikatów; Pomoc w Ustawieniach (ikona help); tytuł okien ostrzeżeń bez ikony (−warning_dialog_title, −ic_warning_outline); okno przejdź do wiersza w stylu aplikacji; testy hosta 444
+2.0.0|x|b|b6867d27…bf66: M5j–M5m; check_apk OK (verify_links 535/0; R8 keep dla EditCommands/FindPanel/ExtraKeys)
+2.0.0|x|b|a65dd2cc…9ab5: okno przejdź do wiersza – pole w zaokrąglonej ramce (bez podkreślenia z kropką uchwytu), klawiatura numeryczna wymuszona; check_apk OK
+2.0.0|x|f|M5n: menu ⋮ (PopupMenu z alternative_action_bar) → dolny arkusz „Więcej” (EditorMenu.show, ikona ⋯ ic_more): zapisz jako, udostępnij, 3 przełączniki, wyjdź; bez szukaj/składni (w nagłówku); menu XML, 9 id i zasoby usunięte
+2.0.0|x|b|0b6f7ecd…f181: M5n arkusz „Więcej”; check_apk OK (verify_links 538/0)
+2.0.0|x|p|M5o: przy starcie aplikacji tekst bieżącego dokumentu od razu (1.0.0: updateEditor po 500 ms → pusty edytor); duży tekst (≥150 tys. znaków) z kartą „Wczytywanie pliku…” (też zmiana karty); przewinięcie przed pierwszym rysowaniem zamiast po 500 ms (EditorLoad)
+2.0.0|x|b|8f64029b…2530: M5o; check_apk OK (verify_links 541/0)
+2.0.0|x|f|M5p: openFromIntent/openTextIntent → IntentOpen (Kotlin; −560 linii smali); skrót: odczyt pliku tylko z klasami aplikacji (bez dowolnej deserializacji z intencji), kodowanie ze skrótu pomijane, jeden komunikat błędu; tryb root przy file:// usunięty (zawsze system lokalny); testy hosta 449
+2.0.0|x|f|M5q: executeUndoAction/executeRedoAction i obserwator zmian tekstu (DroidEditActivity$7) → EditorChanges (Kotlin); DroidEditActivity.smali 4438 → 4213 linii; testy hosta 449
+2.0.0|x|f|M5r: menu kontekstowe edytora usunięte (registerForContextMenu tylko dla API < 11 – nigdy niewidoczne), martwe enableAction usunięte
+2.0.0|x|f|M5s: onStart (ustawienia) i updateEditor → EditorController (Kotlin); usunięte martwe DocumentAdapter + layout navigation_list (lista nawigacji paska akcji nigdy niepodłączona), $63, changeFont/changeLineNumbers/changeSyntaxHighlighting/updateTabs, previousMaxDigits; komunikat restartu przetłumaczony; DroidEditActivity.smali 4040 → 3350 linii
+2.0.0|x|f|M5u: onCreate (widoki po nazwach zasobów, słuchacze zaznaczenia/przewijania jako lambdy, stan, intencja, prośba o dostęp) → EditorController.create; $6, $8, $31 usunięte; DroidEditActivity.smali 3350 → 2771 linii; testy hosta 449
+2.0.0|x|f|M5v: adjustOpenedDrawer/adjustClosedDrawer/adjustWrappedTextEditor/adjustMargins/adjustMenus i onConfigurationChanged ($52, $53) → EditorLayout (Kotlin); DroidEditActivity.smali 2771 → 2304 linii
+2.0.0|x|f|M5w: loadCurrentState, onSaveInstanceState, removeTempFiles, exit ($46), onResume/onPause/onDestroy, onNewIntent, compatCheckpoint/compatStartRecovery (RecoverySaveTask), saveCurrentState, openFromIntent, readObjectFromFile → EditorState (Kotlin); DroidEditActivity.smali 2304 → 1880 linii
+2.0.0|x|f|M5x: changeTheme (zostaje jednolinijkowiec do pola currentTheme), updateSpellCheckerState/setSpellCheckerState, changeSyntax ($56, $56$1, $56$2) → EditorLook (Kotlin); czcionka ustawiana tylko przy zmianie (było: zawsze – warunek odwrócony); DroidEditActivity.smali 1880 → 1632 linii
+2.0.0|x|f|M5y: initializeLeftDrawer ($32, $33, GenericDrawerAction+$1) → EditorDrawer, LeftDrawerManager ($1–$4) → Kotlin (trzymany w słuchaczach zamiast pola mLeftDrawerManager), updateProgress ($43) → EditorDrawer.progress z poprawką kolejności (było: max=done, postęp=total); DroidEditActivity.smali 1632 → 1505 linii
+2.0.0|x|f|M5z: syntaxHighlight + SyntaxHighLight($1) → EditorHighlight (Kotlin, własny Handler i zakres start/end/change, opóźnienia 400/100/300 ms), changeTheme usunięty (currentTheme ustawiany z EditorController), pola hlStart/hlEnd/hlChange/mHandler i stałe *DELAY (w tym nieużywana LINECOUNTDELAY) usunięte, currentTheme → Object, shTask → Runnable; DroidEditActivity.smali 1505 → 1283 linii
+2.0.0|x|f|M5aa: changeDocument, updateLineCount, updateUndoRedoState, updateSaveState → EditorDocs (Kotlin, pusta lista dokumentów nie wywraca stanu przycisków), martwy createDocument usunięty; DroidEditActivity.smali 1283 → 1011 linii
+2.0.0|x|f|M5ab: 32 metody DroidEditActivity tylko przekazujące do Kotlina albo martwe usunięte (Kotlin woła FileActions/EditorChanges/LineActions/LineComments/EmmetBridge/EditorToolbar/EditorController/StateIo wprost), emmetExpand/canEmmetExpand z DroidEditProActivity → EditorActions; DroidEditActivity.smali 1011 → 686 linii
+2.0.0|x|f|M5ac: DroidEditActivity (+$Action) i DroidEditProActivity → Kotlin (DroidEditActivity.kt), smali i stub DroidEditActivity.java usunięte; widoki jako lateinit (editorHorizontalLayout nullable – brak w układzie z zawijaniem), stan ładowany bez null (pusta/uszkodzona lista → jedna pusta karta); martwe ACTION_OPEN/STORE nie przeniesione; DroidEditActivity.smali 686 → 0
+2.0.0|x|f|M5ad (1): ostatnie klasy smali DroidEdit → Kotlin (ObservableEditText, SoftEditText, ObservableScrollView, FastHorizontalScrollView, MessageBarController, ScrollViewListener, TextSelectionListener, Style, Shortcut; 14 plików smali, stuby usunięte); w smali com.aor.droidedit zostają tylko klasy R
+2.0.0|x|f|M5ad (2): pakiety com.aor.droidedit → com.code.ide (editor, document, files, fs, settings, theme, util, help), DroidEditActivity+DroidEditProActivity → com.code.ide.CodeActivity, DroidEditFileDialog → FileDialog, klasy R → com.code.ide.R, pro/R usunięte, styl Code.Theme, plik kart tabs.dat, log CodeIDE; w APK bez „droidedit” poza prawami autorskimi w pomocy
+2.0.0|x|f|M5ad (3): bez zgodności z danymi 1.x: strażnik LegacyData (okno „Dane ze starszej wersji”: wyczyść i uruchom ponownie albo zamknij; znacznik dataVersion=2), skróty na ekranie głównym przepisywane przy starcie na CodeActivity + JSON (HomeShortcuts, odczyt starego formatu z białą listą klas), usunięte migracje 1.x (ostatnie recent.N, last_folder_* serializowany, motywy theme.<id>.*, rozmiar czcionki base 12, stara mapa snippetów); serial_compat.sh dla com.code.ide (APK sprzed 2.0.0 pomijany); komentarze bez historii smali
+2.0.0|x|f|Ikony: „Podejrzyj w przeglądarce” → globus (Material Symbols language, 600), Pomoc w Ustawieniach 400 → 600 i skala 0,833 (była cieńsza od sąsiednich), ⌘ (Skróty) 400 → 600
+2.0.0|x|b|9d0489ec…54e8: M5p–M5ad + ikony; check_apk OK (verify_links 555/0, host 433), 1066 KB
+2.0.0|x|f|Wybór składni: prawdziwe nazwy (LABEL w syntax/modes/catalog, np. TypeScript, C#, Shell script), sekcje wg pierwszej litery, pole szukania, wyróżniony bieżący tryb; tryby pomocnicze COMMON* i duplikat TXT ukryte; audit: no-label, label-dup
+2.0.0|x|b|fa05ccae…f829: wybór składni; check_apk OK (verify_links 561/0, host 444), 1070 KB
+2.0.0|x|f|Składnie (SYN1a/b): *.r → R, *.sql → SQL (PL/SQL tylko .pls/.pkb/.pks/.plb, REBOL .reb/.r3); +28 trybów (R, SQL, SCSS, Sass, Less, Vue, Svelte, Handlebars, Jinja, Twig, Liquid, Elixir, Zig, Nim, Julia, F#, OCaml, GLSL, WGSL, CUDA, nginx, Protobuf, Nix, fish, Solidity, Elm, AsciiDoc, Mermaid); usunięto 39 martwych trybów i duplikatów (226 trybów); Emmet w Less/Svelte/szablonach; engine_dump --diff na modach nowego APK
+2.0.0|x|f|Zapisz nowy plik: proponowana nazwa z rozszerzeniem bieżącej składni (pierwsze z FILE_NAME_GLOB, np. wymuszony HTML → bez_nazwy.html; Makefile/Dockerfile → nazwa dosłowna; brak składni → .txt), część przed rozszerzeniem zaznaczona
+2.0.0|x|f|Składnie (SYN1c): nowe słowa kluczowe w starych trybach – C11/C23 (_Generic, _Static_assert…), Perl 5.38 (class/field/method/try/defer), Lua goto, bash (declare, readarray…), PowerShell 7 (class, enum, clean), Scala 3 (given, using, enum, extension…), Erlang maybe, Groovy 4 (record, sealed), Objective-C (@import, instancetype), Fortran 2008/2018, MySQL 8, PostgreSQL (MERGE, JSONB), T-SQL (TRY_CAST, IIF), VB.NET (Async/Await), make, Haxe 4, CoffeeScript 2, Haskell forall, Ruby __method__
+2.0.0|x|f|Motywy własne: zaimportowany motyw nie otwiera się w edycji (tylko odświeżona lista); „Kopiuj motyw wbudowany” w tej samej karuzeli co wybór motywu (wspólny ThemeCarousel, przycisk Kopiuj)
+2.0.0|x|b|5dabb370…b712: SYN1, nazwa nowego pliku, motywy; check_apk OK (verify_links 564/0, host 672), 1062 KB
+2.0.0|x|f|Motywy własne: pola Nazwa i Autor w edytorze (nowy motyw = „Mój motyw”), eksport z nazwą i autorem z pól (także niezapisanymi), plik = nazwa motywu; klucz "author" w formacie motywu (opcjonalny, import go zachowuje); autor obok nazwy na liście, w karuzeli wyboru motywu i w podglądzie
+2.0.0|x|b|b10c5655…e78b: nazwa i autor motywu; check_apk OK (verify_links 565/0, host 677), 1062 KB
+2.0.0|x|f|Ustawienia → Wygląd: Krój czcionki pokazany wybraną czcionką (wartość i lista); motywy wbudowane z autorem „Code IDE” (karuzela wyboru i kopiowania)
+2.0.0|x|b|bbd5c812…1103: krój czcionki, autor motywów wbudowanych; check_apk OK (verify_links 565/0, host 677)
+2.0.0|x|p|Zapisz jako: zaznaczona tylko nazwa przed rozszerzeniem (zaznaczenie ustawiane po pokazaniu okna; wcześniej fokus zaznaczał całość)
+2.0.0|x|f|Edytor snippetów: treść w barwach bieżącego motywu i czcionce edytora, kolorowana językiem snippetu, pola ${…}/$n/<zmienna> wyróżnione (błędne na czerwono); ostrzeżenia przed zapisem (niezamknięte/zagnieżdżone pole, dwa $0, za długi numer, lustro z innym tekstem, nieużyta lub zepsuta zmienna, niezbalansowane {} []) z potwierdzeniem „Zapisz mimo to”; podgląd skrótu Emmet przez silnik z niezapisaną treścią, brak rozwinięcia = ostrzeżenie
+2.0.0|x|p|CodeBlocks: numer pola z >4 cyframi rzucał NumberFormatException przy rozwinięciu/bind – teraz dosłowny tekst; testy hosta BlockSyntax (708)
+2.0.0|x|f|Własne czcionki edytora: Ustawienia → Wygląd → Krój czcionki → „Dodaj czcionkę…” (TTF/OTF/TTC z pliku), do 10 czcionek po 5 MB w files/fonts, sprawdzane nagłówkiem i Typeface.createFromFile, WOFF/WOFF2 odrzucone z komunikatem; lista kroju pokazuje każdy krój własną czcionką, „Usuń własną czcionkę…” z potwierdzeniem; uszkodzona czcionka usuwana po awarii zamiast zapętlać start; testy hosta CustomFonts (728)
+2.0.0|x|i|Emmet (android/emmet): usunięty martwy EmmetBridge.java (most jest w Kotlinie), README zaktualizowany (2.4.11 = najnowsze wydanie), testy i build z domyślną ścieżką bieżącego wydania, npm test uruchamia też suggestions.test.cjs
+2.0.0|x|b|2dcd62a7…d9e0: kompaktowy pasek szukania z podświetlaniem na żywo, zamiana w oknie; check_apk OK (verify_links 592/0, host 745)
+2.0.0|x|b|ccec6f4f…50a4: przeprojektowany pasek znajdź/zamień (pola w ramce, chipy, przyciski z napisami); check_apk OK (verify_links 588/0, host 745)
+2.0.0|x|b|a60943b3…528b: + kontrast pól w komentarzach, zmienne w podglądzie Emmet; check_apk OK (verify_links 588/0, host 745)
+2.0.0|x|b|4658ac27…878b: zapisz-jako, edytor bloków, własne czcionki, pasek szukania; check_apk OK (verify_links 587/0, host 738)
+2.0.0|x|b|89b518b8…43c0: okno Szukaj (regex domyślnie), mniejsze pola w oknach, pakiety zamiast compat, allowlista stanu, mniej zasobów; check_apk OK (verify_links 584/0, host 741); test na telefonie: punkty 98–100
+2.0.0|x|t|wszystkie punkty DEVICE_TESTS.psv (1–100) potwierdzone na telefonie przez użytkownika (build 89b518b8…43c0)
+2.0.0|x|b|022fac84…: okno Szukaj bez potrójnego „Znajdź” (tytuł Znajdź, podpowiedź „Tekst lub wzorzec”, przycisk „Idź”); check_apk OK (584/0, host 741); do potwierdzenia na telefonie: punkt 98
+2.0.0|x|t|punkt 98 ok: okno Szukaj (022fac84…) potwierdzone na telefonie
+2.0.0|x|b|19065c71…: po wyszukaniu zaznaczenie z klawiaturą i systemowym paskiem zaznaczenia; check_apk OK; do potwierdzenia: punkt 98
+2.0.0|x|b|53a72aa9…: Szukaj: własny pływający pasek akcji zamiast długiego dotknięcia (bez lupy i podwójnego zaznaczenia); check_apk OK; do potwierdzenia: punkt 98
+2.0.0|x|b|ecb2cf1d…: Szukaj: klawiatura przechodzi z okna do edytora bez chowania i skakania; check_apk OK; do potwierdzenia: punkt 98
+2.0.0|x|b|72598aeb…: Szukaj i zamień z powrotem jako okno (Wzorzec / Zamień na, przełączniki), etykiety na ramce we wszystkich oknach, klawiatura po zamknięciu bez skoku; check_apk OK (588/0, host 751); do potwierdzenia: punkty 98, 101
+2.0.0|x|b|7c1e7804…: wspólny styl pól = pole „Nazwa pliku” (ramka r_toggle, kolory, 14 sp, 48 dp), Anuluj w Szukaj i Idź do linii w kolorze błędu, Szukaj ustawia sam kursor; check_apk OK (585/0, host 751); do potwierdzenia: 98, 101
+2.0.0|x|b|okno koloru: alfa, HEX/RGB/HSL, ostatnie, kolor pod kursorem; do potwierdzenia: 102
+2.0.0|x|t|punkty 98 i 102 ok (Szukaj i zamień, okno koloru) potwierdzone na telefonie
+2.0.0|x|f|snippety Emmet i bloki kodu: osobne ekrany, akordeon język → grupa → wpisy, menu grupy (zmień nazwę/usuń z cofnięciem), edytor z podglądem i ostrzeżeniami
+2.0.0|x|f|złożone skróty: kilka zmiennych z separatorami, kropki w wartościach, rozwinięcie przy niepełnym wpisaniu (brakujące zmienne jako pola), snippety złożone z innych snippetów
+2.0.0|x|p|podgląd snippetu z markerami (tbl:<cols>x<rows>) poprawny; Emmet CSS: pole przyklejone do jednostki (${1:v}px)
+2.0.0|x|i|docs/code-ide-preset.json (137 wpisów, 12 języków) + test hosta presetu; agent model-supervisor z delegowaniem i skill agent-log
+2.0.0|x|t|punkty 103–111 ok (akordeon, złożone skróty, preset, podgląd tabeli) potwierdzone na telefonie
+2.0.0|x|w|pomoc w aplikacji przepisana pod 2.0.0 „Quill” (co potrafi / czego nie, 1.x → 2.0, licencje Kotlin i Material Symbols); README EN+PL; nazwa serii Quill
+2.0.0|x|b|ce51e1c4…: kandydat 2.0.0 „Quill” – pomoc 2.0.0, README, motywy „Wrażenia wizualne” (docs/themes) i instrukcja docs/README.md; check_apk OK (594/0, host 802); do potwierdzenia: 112, 113
