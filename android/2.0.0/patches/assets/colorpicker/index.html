@@ -18,6 +18,8 @@ h1{font-weight:400;font-size:22px;line-height:28px;margin:0;overflow:hidden;text
 .preview>div{flex:1;display:flex;align-items:center;justify-content:center;font:500 15px ui-monospace,"Roboto Mono",monospace;position:relative}
 .preview>div>span{position:relative;z-index:1}
 .preview .fill{position:absolute;inset:0}
+.preview .tag{display:none}
+.preview.changed .tag{display:block}
 .preview .tag{position:absolute;left:8px;top:4px;font:500 10px "Google Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;z-index:1;opacity:.8}
 .badges{display:flex;gap:6px;flex-wrap:wrap;min-height:22px}
 .badge{font:500 12px "Google Sans",sans-serif;padding:2px 8px;border-radius:8px;border:1px solid var(--line);color:var(--muted)}
@@ -55,7 +57,7 @@ h1{font-weight:400;font-size:22px;line-height:28px;margin:0;overflow:hidden;text
   <h1 id="title"></h1>
   <div class="preview" id="preview">
     <div id="pv-old" class="check"><div class="fill" id="f-old"></div><span class="tag" data-t="before"></span><span id="s-old"></span></div>
-    <div id="pv-new" class="check"><div class="fill" id="f-new"></div><span id="s-new"></span></div>
+    <div id="pv-new" class="check"><div class="fill" id="f-new"></div><span class="tag" data-t="after"></span><span id="s-new"></span></div>
   </div>
   <div class="badges" id="badges"></div>
   <div class="plane" id="plane" role="slider" data-a="satval"><canvas id="cv"></canvas><div class="knob" id="knob"></div></div>
@@ -69,9 +71,9 @@ h1{font-weight:400;font-size:22px;line-height:28px;margin:0;overflow:hidden;text
 <script>
 "use strict";
 const I18N={
-  en:{before:"before",cancel:"Cancel",ok:"Insert",color:"Color",value:"Color (any CSS)",onWhite:"on white",onBlack:"on black",onBg:"on background",
+  en:{before:"before",after:"after",cancel:"Cancel",ok:"Insert",color:"Color",value:"Color (any CSS)",onWhite:"on white",onBlack:"on black",onBg:"on background",
       satval:"Saturation and brightness",hue:"Hue",alpha:"Opacity"},
-  pl:{before:"przed",cancel:"Anuluj",ok:"Wstaw",color:"Kolor",value:"Kolor (dowolny CSS)",onWhite:"na białym",onBlack:"na czarnym",onBg:"na tle",
+  pl:{before:"przed",after:"po",cancel:"Anuluj",ok:"Wstaw",color:"Kolor",value:"Kolor (dowolny CSS)",onWhite:"na białym",onBlack:"na czarnym",onBg:"na tle",
       satval:"Nasycenie i jasność",hue:"Odcień",alpha:"Krycie"}
 };
 const L=I18N[(navigator.language||"en").toLowerCase().startsWith("pl")?"pl":"en"];
@@ -200,6 +202,8 @@ function render(skip){
   segs.forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===fmt));
   if(skip!=="txt"){txt.value=format(S.rgb,S.a,fmt);txt.classList.remove("err");$("ok").disabled=false;}
   paint("new",S.rgb,S.a);
+  // „przed/po” tylko przy faktycznej zmianie względem koloru startowego
+  $("preview").classList.toggle("changed",showOld&&format(S.rgb,S.a,"hex")!==format(init.rgb,init.a,"hex"));
   const b=$("badges");
   b.innerHTML=bgRgb?badge(L.onBg,contrast(over(S.rgb,S.a,bgRgb),bgRgb))
     :badge(L.onWhite,contrast(over(S.rgb,S.a,[1,1,1]),[1,1,1]))+badge(L.onBlack,contrast(over(S.rgb,S.a,[0,0,0]),[0,0,0]));
