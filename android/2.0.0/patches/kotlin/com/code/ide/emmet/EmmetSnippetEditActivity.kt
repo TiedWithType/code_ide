@@ -25,8 +25,6 @@ import android.widget.AutoCompleteTextView
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.RadioButton
-import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
@@ -47,9 +45,10 @@ class EmmetSnippetEditActivity : Activity() {
     private var origKey: String? = null
     private lateinit var languages: List<String>
     private lateinit var spinner: Spinner
-    private lateinit var kindGroup: RadioGroup
-    private lateinit var kindEmmet: RadioButton
-    private lateinit var kindText: RadioButton
+    private lateinit var kindEmmet: TextView
+    private lateinit var kindText: TextView
+    private lateinit var kindRow: LinearLayout
+    private var kindIsText = false
     private lateinit var groupEdit: AutoCompleteTextView
     private lateinit var groupAdapter: ArrayAdapter<String>
     private lateinit var keyEdit: EditText
@@ -58,13 +57,15 @@ class EmmetSnippetEditActivity : Activity() {
     private lateinit var helpText: TextView
     private lateinit var warnText: TextView
     private lateinit var previewLabel: TextView
-    private lateinit var previewText: TextView
+    private lateinit var previewCard: ThemeCard
+    private lateinit var previewScroll: View
     private var deleteButton: Button? = null
     private lateinit var saveButton: Button
     private lateinit var theme: Theme
     private val handler = Handler(Looper.getMainLooper())
     private val highlightRun = Runnable { highlightNow() }
     private val previewRun = Runnable { runEmmetPreview() }
+    private var firstPreview = true
     private var issues: List<BlockSyntax.Issue> = emptyList()
     private var emmetFail = false
     private var previewSeq = 0
@@ -94,23 +95,33 @@ class EmmetSnippetEditActivity : Activity() {
         theme = Theme.getTheme(android.preference.PreferenceManager.getDefaultSharedPreferences(this)
             .getString("themePrefId", "0")?.toIntOrNull() ?: 0, this)
         val p = dp(16)
+        val gap = dp(14)
+        val screenBg = AppUi.screenBackground(this)
+        val (editorFace, editorSize) = ThemeCard.editorFont(this)
+        EmmetBridge.warm(this)   // silnik Emmet startuje od razu – podgląd skrótu nie czeka na pierwsze użycie
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(p, p, p, p) }
+        fun add(v: View, top: Int = gap) = box.addView(v, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = top })
 
-        box.addView(Ui.text(this, t("language"), 13f, true, secondary))
         languages = languageList(origMode)
         spinner = Spinner(this)
         spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, languages.map { SnippetText.language(this, it) })
             .apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
         spinner.setSelection(languages.indexOf(origMode).coerceAtLeast(0))
-        box.addView(spinner)
+        spinner.background = null   // bez własnej kreski i wcięcia – ramka z etykietą jak w polach
+        spinner.setPadding(dp(4), 0, 0, 0)
+        add(AppUi.labeledBox(spinner, t("language"), screenBg), 0)
 
-        kindGroup = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
-        kindEmmet = RadioButton(this).apply { id = View.generateViewId(); text = t("kind_emmet") }
-        kindText = RadioButton(this).apply { id = View.generateViewId(); text = t("kind_text") }
-        kindGroup.addView(kindEmmet)
-        kindGroup.addView(kindText)
-        (if (kind == SnippetData.KIND_TEXT) kindText else kindEmmet).isChecked = true
-        box.addView(kindGroup)
+        // rodzaj jako dwie karty obok siebie (zaznaczona: obwódka i tło w kolorze akcentu)
+        kindEmmet = kindCard(t("kind_emmet")) { setKind(false) }
+        kindText = kindCard(t("kind_text")) { setKind(true) }
+        kindRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(kindEmmet, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(6) })
+            addView(kindText, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = dp(6) })
+        }
+        kindIsText = kind == SnippetData.KIND_TEXT
+        styleKinds()
+        add(kindRow)
 
         groupEdit = AutoCompleteTextView(this).apply {
             setSingleLine()
@@ -121,7 +132,7 @@ class EmmetSnippetEditActivity : Activity() {
         groupAdapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, ArrayList())
         groupEdit.setAdapter(groupAdapter)
         groupEdit.setText(existing?.group ?: intent.getStringExtra("group") ?: "")
-        box.addView(com.code.ide.ui.AppUi.labeled(groupEdit, background = com.code.ide.ui.AppUi.screenBackground(this)))
+        add(AppUi.labeled(groupEdit, background = screenBg).also { groupEdit.setTextSize(TypedValue.COMPLEX_UNIT_SP, editorSize) })
 
         keyEdit = EditText(this).apply {
             setSingleLine()
@@ -129,10 +140,13 @@ class EmmetSnippetEditActivity : Activity() {
             setText(origKey ?: "")
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
         }
-        box.addView(com.code.ide.ui.AppUi.labeled(keyEdit, background = com.code.ide.ui.AppUi.screenBackground(this)))
+        add(AppUi.labeled(keyEdit, background = screenBg).also {
+            keyEdit.tag = AppUi.KEEP_FONT; keyEdit.typeface = editorFace; keyEdit.setTextSize(TypedValue.COMPLEX_UNIT_SP, editorSize)
+        })
 
         bodyEdit = EditText(this).apply {
-            minLines = 6
+            minLines = 2
+            maxLines = 10   // dłuższa treść przewija się w polu
             gravity = Gravity.TOP
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
             setHorizontallyScrolling(false)
@@ -140,40 +154,49 @@ class EmmetSnippetEditActivity : Activity() {
         }
         codeBox(bodyEdit)
         bodyEdit.setHintTextColor((theme.getColor(0) and 0x00FFFFFF) or 0x66000000)
-        box.addView(bodyEdit)
+        add(bodyEdit)
 
         warnText = Ui.text(this, t("warn_fields"), 13f, false, Ui.appColor(this, "warning", -0x3da200)).apply { visibility = View.GONE }
-        box.addView(warnText)
+        add(warnText, dp(10))
         chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        box.addView(chips)
+        add(chips, dp(10))
         helpText = Ui.text(this, "", 13f, false, secondary)
-        box.addView(helpText)
-        previewLabel = Ui.text(this, t("preview"), 13f, true, secondary).apply { setPadding(0, dp(12), 0, dp(4)) }
-        box.addView(previewLabel)
-        previewText = Ui.text(this, "", 13f, false, Ui.appColor(this, "text_primary", Ui.primary(this)))
-        codeBox(previewText)
-        box.addView(previewText)
+        add(helpText, dp(6))
+        previewLabel = Ui.text(this, t("preview"), 13f, true, secondary)
+        add(previewLabel, gap + dp(6))
+        // podgląd w tej samej karcie co podgląd motywu; wysokość ograniczona, dłuższy wynik przewijany
+        previewCard = ThemeCard(this)
+        previewScroll = com.code.ide.ui.MaxHeightScroll(this, 220).apply { addView(previewCard) }
+        add(previewScroll, dp(6))
 
-        val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, p, 0, 0) }
-        val weight = { LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f) }
-        saveButton = Ui.button(this, t("save")) { save() }
-        actions.addView(saveButton, weight())
-        if (existing != null) {
-            deleteButton = Ui.button(this, t("delete")) { delete() }
-            actions.addView(deleteButton, weight())
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(p, dp(6), p, dp(6))
+            setBackgroundColor(screenBg)
         }
-        actions.addView(Ui.button(this, t("cancel")) { finish() }, weight())
-        box.addView(actions)
+        val weight = { LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f) }
+        saveButton = Ui.button(this, t("save")) { save() }.apply { setTextColor(accent()) }
+        bar.addView(saveButton, weight())
+        if (existing != null) {
+            deleteButton = Ui.button(this, t("delete")) { delete() }.apply { setTextColor(AppUi.ERROR) }   // jak „Nie zapisuj”
+            bar.addView(deleteButton, weight())
+        }
+        bar.addView(Ui.button(this, t("cancel")) { finish() }.apply { setTextColor(accent()) }, weight())
 
         val scroll = ScrollView(this).apply { isFillViewport = true; addView(box) }
-        setContentView(scroll)
-        AppUi.applyFont(scroll)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            addView(View(this@EmmetSnippetEditActivity).apply { setBackgroundColor(0x33808080) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1))
+            addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))   // przyciski na dole ekranu
+        }
+        setContentView(root)
+        AppUi.applyFont(root)
 
         spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, v: View?, position: Int, id: Long) { resetConfirm(); refreshGroups(); refresh() }
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
-        kindGroup.setOnCheckedChangeListener { _, _ -> resetConfirm(); refresh() }
         refreshGroups()
         refresh()
         initialSignature = signature()
@@ -188,6 +211,37 @@ class EmmetSnippetEditActivity : Activity() {
         }
         keyEdit.addTextChangedListener(watcher)
         bodyEdit.addTextChangedListener(watcher)
+    }
+
+    /** Karta rodzaju snippetu: zaokrąglona ramka, zaznaczona w kolorze akcentu (obwódka 2 dp i lekkie tło). */
+    private fun kindCard(label: String, click: () -> Unit) = TextView(this).apply {
+        text = label
+        gravity = Gravity.CENTER
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        isClickable = true
+        setOnClickListener { click() }
+    }
+
+    private fun styleKinds() {
+        val accent = accent()
+        val line = Ui.appColor(this, "text_secondary", Ui.secondary(this))
+        val plain = Ui.appColor(this, "text_primary", Ui.primary(this))
+        fun style(v: TextView, on: Boolean) {
+            v.background = GradientDrawable().apply {
+                cornerRadius = dp(6).toFloat()
+                setColor(if (on) (accent and 0x00FFFFFF) or 0x33000000 else 0)
+                setStroke(dp(if (on) 2 else 1), if (on) accent else line)
+            }
+            v.setTextColor(if (on) accent else plain)
+            v.isSelected = on
+        }
+        style(kindEmmet, !kindIsText); style(kindText, kindIsText)
+    }
+
+    private fun setKind(text: Boolean) {
+        if (kindIsText == text) return
+        kindIsText = text
+        styleKinds(); resetConfirm(); refresh()
     }
 
     /** „*”, tryby Emmet, potem tryby składni z katalogu edytora (małymi literami). */
@@ -213,7 +267,7 @@ class EmmetSnippetEditActivity : Activity() {
     private fun selectedMode(): String = languages[spinner.selectedItemPosition.coerceIn(0, languages.size - 1)]
 
     private fun selectedKind(): String =
-        if (!SnippetData.isMode(selectedMode()) || kindText.isChecked) SnippetData.KIND_TEXT else SnippetData.KIND_EMMET
+        if (!SnippetData.isMode(selectedMode()) || kindIsText) SnippetData.KIND_TEXT else SnippetData.KIND_EMMET
 
     private fun refreshGroups() {
         groupAdapter.clear()
@@ -225,7 +279,7 @@ class EmmetSnippetEditActivity : Activity() {
     private fun refresh() {
         val mode = selectedMode()
         val emmetMode = SnippetData.isMode(mode)
-        kindGroup.visibility = if (emmetMode) View.VISIBLE else View.GONE
+        kindRow.visibility = if (emmetMode) View.VISIBLE else View.GONE
         val kind = selectedKind()
         val text = kind == SnippetData.KIND_TEXT
         val field = t("field_word")
@@ -294,25 +348,35 @@ class EmmetSnippetEditActivity : Activity() {
     /** Podgląd bloku kodu: treść z polami wyrenderowana jak w edytorze, kolorowana językiem snippetu. */
     private fun textPreview(raw: String, mode: String) {
         val body = CodeBlocks.pattern(keyEdit.text.toString().trim())?.let { CodeBlocks.bind(raw, it.names, null) } ?: raw
-        previewLabel.visibility = if (body.isNotEmpty()) View.VISIBLE else View.GONE
-        previewText.visibility = previewLabel.visibility
-        if (body.isEmpty()) return
+        if (body.isEmpty()) { hidePreview(); return }
         val r = CodeBlocks.render(body, "", "    ")
         showPreview(r.text, mode, r.fields + r.mirrors.flatten())
     }
 
+    private fun hidePreview() {
+        previewLabel.visibility = View.GONE
+        previewScroll.visibility = View.GONE
+    }
+
+    /** Podgląd bez pustych linii na początku i końcu (pozycje pól przesunięte razem z tekstem). */
     private fun showPreview(raw: String, mode: String, rawFields: List<IntArray>) {
         val u = BlockSyntax.unmark(raw, rawFields)
-        val span = SpannableStringBuilder(u.text.ifEmpty { " " })
-        BlockHighlighter.apply(this, span, mode, theme, emptyList(), emptyList(), accent(), ERROR_MARK, fields = false, ranges = u.fields, varRanges = u.vars)
+        var from = 0
+        while (true) { val nl = u.text.indexOf('\n', from); if (nl >= 0 && u.text.substring(from, nl).isBlank()) from = nl + 1 else break }
+        val trimmed = u.text.substring(from).trimEnd()
+        val shift = { r: IntArray -> intArrayOf((r[0] - from).coerceAtLeast(0), (r[1] - from).coerceIn(0, trimmed.length)) }
+        val span = SpannableStringBuilder(trimmed.ifEmpty { " " })
+        BlockHighlighter.apply(this, span, mode, theme, emptyList(), emptyList(), accent(), ERROR_MARK, fields = false,
+            ranges = u.fields.map(shift), varRanges = u.vars.map(shift))
         previewLabel.visibility = View.VISIBLE
-        previewText.visibility = View.VISIBLE
-        previewText.text = span
+        previewScroll.visibility = View.VISIBLE
+        previewCard.bindCode(theme, span)
     }
 
     private fun scheduleEmmetPreview() {
         handler.removeCallbacks(previewRun)
-        handler.postDelayed(previewRun, 250)
+        handler.postDelayed(previewRun, if (firstPreview) 0L else 120L)
+        firstPreview = false
     }
 
     /**
@@ -326,7 +390,7 @@ class EmmetSnippetEditActivity : Activity() {
         if (selectedKind() == SnippetData.KIND_TEXT || !SnippetData.isMode(mode) || key.isEmpty() || body.isEmpty() ||
             body.length > SnippetData.MAX_BODY || SnippetData.validateShortcut(key) != null) {
             previewSeq++
-            previewLabel.visibility = View.GONE; previewText.visibility = View.GONE
+            hidePreview()
             setEmmetFail(false)
             return
         }
@@ -340,14 +404,14 @@ class EmmetSnippetEditActivity : Activity() {
             if (seq != previewSeq || isFinishing || isDestroyed) return@preview
             val v = try { JSONObject(result ?: "null") } catch (e: Exception) { null }
             when {
-                v == null -> { previewLabel.visibility = View.GONE; previewText.visibility = View.GONE; setEmmetFail(false) }   // silnik niedostępny
+                v == null -> { hidePreview(); setEmmetFail(false) }   // silnik niedostępny
                 v.optBoolean("ok") -> {
                     val fields = ArrayList<IntArray>()
                     v.optJSONArray("fields")?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.let { fields.add(intArrayOf(it.optInt("start"), it.optInt("end"))) } }
                     showPreview(v.optString("text"), mode, fields)
                     setEmmetFail(false)
                 }
-                else -> { previewLabel.visibility = View.GONE; previewText.visibility = View.GONE; setEmmetFail(true) }
+                else -> { hidePreview(); setEmmetFail(true) }
             }
         }
     }

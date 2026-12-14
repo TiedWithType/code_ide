@@ -78,6 +78,21 @@ class ThemeCard(context: Context) : LinearLayout(context) {
         return this
     }
 
+    /**
+     * Ta sama karta z własnym tekstem zamiast próbki (podgląd snippetu): bez nagłówka, linie zawijane, barwa i tło motywu.
+     * Barwy składni i znaczniki pól są w [code] (Spannable).
+     */
+    fun bindCode(theme: Theme, code: CharSequence): ThemeCard {
+        head.visibility = GONE
+        (this.code.layoutParams as? LayoutParams)?.topMargin = 0
+        frame.setColor(theme.getBackground())
+        frame.setStroke(dp(1), 0x33FFFFFF)
+        this.code.setHorizontallyScrolling(false)
+        this.code.setTextColor(theme.getColor(0))
+        this.code.text = code
+        return this
+    }
+
     private fun dp(v: Int) = (resources.displayMetrics.density * v + 0.5f).toInt()
 
     companion object {

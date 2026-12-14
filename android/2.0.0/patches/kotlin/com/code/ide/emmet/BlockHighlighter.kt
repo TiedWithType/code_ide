@@ -118,6 +118,7 @@ object BlockHighlighter {
         }
         for (r in ranges) if (r[1] > r[0] && r[1] <= text.length) {
             text.setSpan(Mark(soft), r[0], r[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            text.setSpan(Bold(), r[0], r[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)   // jak pola ${…} w treści
             legible(r[0], r[1], soft)
         }
         for (r in varRanges) if (r[1] > r[0] && r[1] <= text.length) {

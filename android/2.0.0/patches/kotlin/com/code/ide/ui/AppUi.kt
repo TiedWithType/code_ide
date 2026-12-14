@@ -182,6 +182,41 @@ object AppUi {
         }
     }
 
+    /**
+     * Dowolny widok (np. lista rozwijana) w ramce jak pole tekstowe, z etykietą na ramce – ten sam wygląd co [labeled].
+     * [background] = kolor tła pod etykietą (domyślnie tło ekranu).
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun labeledBox(child: View, label: CharSequence, under: Int? = null): android.widget.FrameLayout {
+        val c = child.context
+        val d = c.resources.displayMetrics.density
+        val radius = id(c, "r_toggle", "dimen").takeIf { it != 0 }?.let { c.resources.getDimension(it) } ?: (6 * d)
+        val bg = under ?: screenBackground(c)
+        val frame = android.widget.FrameLayout(c).apply {
+            minimumHeight = (48 * d).toInt()
+            setPadding((8 * d).toInt(), (4 * d).toInt(), (8 * d).toInt(), (2 * d).toInt())
+            this.background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = radius
+                setStroke((1 * d).toInt(), c.getColor(color(c, "text_secondary")))
+            }
+            addView(child, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.CENTER_VERTICAL))
+        }
+        val tag = TextView(c).apply {
+            text = label
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setTextColor(c.getColor(color(c, "accent_primary")))
+            setBackgroundColor(bg)
+            setPadding((5 * d).toInt(), 0, (5 * d).toInt(), 0)
+            includeFontPadding = false
+        }
+        return android.widget.FrameLayout(c).apply {
+            clipChildren = false
+            addView(frame, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = (8 * d).toInt() })
+            addView(tag, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP or android.view.Gravity.START).apply { marginStart = (16 * d).toInt() })
+        }
+    }
+
     /** Kolor tła ekranu aktywności (tło etykiety pól poza oknami dialogowymi). */
     @JvmStatic
     fun screenBackground(context: Context): Int = TypedValue().let { tv ->
