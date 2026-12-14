@@ -64,8 +64,8 @@ object ThemeCarousel {
             val by = author(i)
             heading.text = if (by.isNullOrEmpty()) names[i] else android.text.SpannableStringBuilder(names[i]).apply {
                 val s = length
-                append("  ").append(by)
-                setSpan(android.text.style.RelativeSizeSpan(0.65f), s, length, 0)
+                append("\n").append(by)   // autor w drugiej linii, pod nazwą
+                setSpan(android.text.style.RelativeSizeSpan(0.6f), s, length, 0)
                 setSpan(android.text.style.ForegroundColorSpan(a.getColor(AppUi.id(a, "text_secondary", "color"))), s, length, 0)
             }
             dialog?.getButton(AlertDialog.BUTTON_NEUTRAL)?.visibility = if (i == current) View.VISIBLE else View.INVISIBLE
