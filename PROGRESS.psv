@@ -168,3 +168,4 @@
 2.0.0|x|b|a60943b3…528b: + kontrast pól w komentarzach, zmienne w podglądzie Emmet; check_apk OK (verify_links 588/0, host 745)
 2.0.0|x|b|4658ac27…878b: zapisz-jako, edytor bloków, własne czcionki, pasek szukania; check_apk OK (verify_links 587/0, host 738)
 2.0.0|x|b|89b518b8…43c0: okno Szukaj (regex domyślnie), mniejsze pola w oknach, pakiety zamiast compat, allowlista stanu, mniej zasobów; check_apk OK (verify_links 584/0, host 741); test na telefonie: punkty 98–100
+2.0.0|x|t|wszystkie punkty DEVICE_TESTS.psv (1–100) potwierdzone na telefonie przez użytkownika (build 89b518b8…43c0)
