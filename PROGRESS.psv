@@ -186,3 +186,4 @@
 2.0.0|x|w|pomoc w aplikacji przepisana pod 2.0.0 „Quill” (co potrafi / czego nie, 1.x → 2.0, licencje Kotlin i Material Symbols); README EN+PL; nazwa serii Quill
 2.0.0|x|b|ce51e1c4…: kandydat 2.0.0 „Quill” – pomoc 2.0.0, README, motywy „Wrażenia wizualne” (docs/themes) i instrukcja docs/README.md; check_apk OK (594/0, host 802); do potwierdzenia: 112, 113
 2.0.0|x|i|zrzuty ekranu 2.0.0 (16) w README i docs/screenshots; Release 2.0.0 zweryfikowany po usunięciu starych tagów (verify_release: wszystko OK)
+2.0.0|x|t|punkty 112 i 113 ok (pomoc 2.0.0, import motywów „Wrażenia wizualne”) – testy manualne potwierdzone przez użytkownika; wszystkie punkty 2.0.0 ok
