@@ -15,7 +15,6 @@ import com.code.ide.editor.MessageBarController
 import com.code.ide.fs.implementation.local.LocalFileSystem
 import com.code.ide.document.Document
 import com.code.ide.util.FontUtils
-import com.code.ide.util.TooltipListener
 import com.code.ide.compat.AppText
 import com.code.ide.compat.AppUi
 import com.code.ide.compat.ExtraRow
@@ -44,20 +43,9 @@ object EditorController {
         a.lineDivider = v("lineDivider")
         a.mProgress = v("progress")
         a.textInfo = v("text_info")
-        a.docFindAnim = v("documentsFindAnimator")
         a.editorOuterLayout = v("mainLayout")
         a.editorInnerLayout = v("editorInnerLayout")
         a.editorHorizontalLayout = v("editorHorizontalLayout")
-        a.documentListDrawer = v("SlidingDrawer")
-        a.documentListButton = v("documentListButton")
-        a.findButton = v("findButton")
-        a.replaceButton = v("replaceButton")
-        a.replaceAllButton = v("replaceAllButton")
-        a.findText = v("findEdit")
-        a.replaceText = v("replaceEdit")
-        a.toggleWrap = v("checkBoxWrap")
-        a.toggleIgnoreCase = v("checkBoxIgnoreCase")
-        a.toggleRegularExpression = v("checkBoxRegularExpression")
         a.scrollView = v("scrollview")
         a.keyboardLayout = v("keyboardLayout")
         a.keyboard = v("keyboard")
@@ -68,15 +56,13 @@ object EditorController {
             a.openDocuments = state.getSerializable("openDocuments") as? ArrayList<Document> ?: arrayListOf(Document(a.applicationContext))
         } else EditorState.load(a)
         a.textEditor.setTextSelectionListener { start, end ->
-            if (a.documentListDrawer.isOpened && a.docFindAnim.displayedChild == 1) SearchReplace.updateReplaceState(a)
+            if (FindPanel.isOpen(a)) SearchReplace.updateReplaceState(a)
             if (a.mTextInfo) (a.compatDocument() as? Document)?.let { a.textInfo.text = it.getNumberWords(start, end) }
         }
         a.textEditor.addTextChangedListener(EditorChanges.watcher(a))
         a.scrollView.setScrollViewListener { _, _, _, _, _ -> a.syntaxHighlight(-1, -1, false) }
         a.textEditor.setOnKeyListener(EditorKeys(a, p))
         FindPanel.attach(a)
-        for (b in listOf(a.findButton, a.replaceButton, a.replaceAllButton, a.toggleWrap, a.toggleIgnoreCase, a.toggleRegularExpression))
-            b.setOnLongClickListener(TooltipListener(a))
         a.keyboard.setOnKeyboardActionListener(ExtraKeys(a))
         a.extraKeys = true
         ExtraKeys.show(a)
@@ -114,7 +100,7 @@ object EditorController {
             a.finish()
             a.startActivity(Intent(a.applicationContext, a.javaClass))
         } else if (a.textWrap) {
-            EditorLayout.wrapWidth(a, a.documentListDrawer.isOpened)
+            EditorLayout.wrapWidth(a)
         } else {
             a.previousLineCount = 1
             a.lineNumbers.text = "1"
@@ -133,7 +119,6 @@ object EditorController {
             hide()
         }
         EditorToolbar.tabs(a)
-        a.documentListDrawer.visibility = View.GONE
         @Suppress("DEPRECATION")
         if (p.getBoolean("lowProfile", false)) a.editorOuterLayout.systemUiVisibility = View.SYSTEM_UI_FLAG_LOW_PROFILE
         EditorLook.spellAndFont(a)

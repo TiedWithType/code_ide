@@ -13,14 +13,11 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageButton
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
-import android.widget.SlidingDrawer
 import android.widget.TextView
 import android.widget.Toast
 import android.widget.ToggleButton
-import android.widget.ViewAnimator
 import com.code.ide.editor.ObservableEditText
 import com.code.ide.editor.ObservableScrollView
 import com.code.ide.document.Document
@@ -46,9 +43,6 @@ class CodeActivity : Activity() {
     var editorHorizontalLayout: HorizontalScrollView? = null
     lateinit var keyboardLayout: LinearLayout
     lateinit var keyboard: KeyboardView
-    lateinit var documentListButton: ImageView
-    lateinit var documentListDrawer: SlidingDrawer
-    lateinit var docFindAnim: ViewAnimator
     lateinit var findText: EditText
     lateinit var replaceText: EditText
     lateinit var findButton: ImageButton
@@ -57,6 +51,9 @@ class CodeActivity : Activity() {
     lateinit var toggleIgnoreCase: ToggleButton
     lateinit var toggleRegularExpression: ToggleButton
     lateinit var toggleWrap: ToggleButton
+    lateinit var toggleWord: ToggleButton
+    var findBar: android.widget.LinearLayout? = null
+    var findCount: android.widget.TextView? = null
 
     // Stan
     var openDocuments = ArrayList<Document>()
@@ -75,7 +72,6 @@ class CodeActivity : Activity() {
     var extraKeys = false
     var updateLineCount = false
     var previousLineCount = 1
-    var wasOpenedDrawer = false
     var lastUndoState = true
     var lastRedoState = true
     var lastSaveState = true

@@ -1835,7 +1835,9 @@ M5AD_STRINGS = {
                'custom_font_err_limit': 'Limit of %1$d custom fonts reached – remove one first',
                'custom_font_err_woff': 'Android cannot load WOFF or WOFF2 – convert the font to TTF or OTF',
                'custom_font_err_format': 'This is not a valid TTF or OTF font',
-               'custom_font_err_read': 'Cannot read the file'},
+               'custom_font_err_read': 'Cannot read the file',
+               'find_whole_word': 'Whole word', 'find_close': 'Close search',
+               'find_count': '%1$d of %2$s', 'find_count_none': 'No matches'},
     'values-pl': {'legacy_data_title': 'Dane ze starszej wersji',
                   'legacy_data_message': 'Code IDE 2.0 nie odczyta danych zapisanych przez wersję 1.x (otwarte karty, ostatnie '
                                          'pliki, foldery, motywy i ustawienia). Wyczyść je, aby kontynuować. Pliki na urządzeniu '
@@ -1862,7 +1864,21 @@ M5AD_STRINGS = {
                'custom_font_err_limit': 'Osiągnięto limit %1$d własnych czcionek – najpierw usuń jedną',
                'custom_font_err_woff': 'Android nie wczytuje WOFF ani WOFF2 – zamień czcionkę na TTF lub OTF',
                'custom_font_err_format': 'To nie jest poprawna czcionka TTF ani OTF',
-               'custom_font_err_read': 'Nie można odczytać pliku'}}
+               'custom_font_err_read': 'Nie można odczytać pliku',
+               'find_whole_word': 'Cały wyraz', 'find_close': 'Zamknij wyszukiwanie',
+               'find_count': '%1$d z %2$s', 'find_count_none': 'Brak trafień'}}
+
+
+def find_bar_layout(R):
+    """Panel szukania jest paskiem z Kotlina (FindPanel): bez SlidingDrawer, układów right_panel_view i find_view oraz ich zasobów."""
+    for lay in ('main_window.xml', 'main_window_wrapped.xml'):
+        p = R/'res/layout'/lay; wr(p, sub1(rd(p), '        <include layout="@layout/right_panel_view" />\n', '', lay))
+    items = [('layout', 'right_panel_view'), ('layout', 'find_view'), ('drawable', 'open_drawer'), ('drawable', 'close_drawer')]
+    items += [('id', i) for i in ('SlidingDrawer', 'documentListButton', 'documentListFrame', 'documentsFindAnimator', 'findEdit',
+                                  'replaceEdit', 'checkBoxWrap', 'checkBoxRegularExpression', 'checkBoxIgnoreCase', 'findButton',
+                                  'replaceButton', 'replaceAllButton')]
+    k = drop_resources(R, items, ['layout/right_panel_view.xml', 'layout/find_view.xml'])
+    print(f'  panel szukania: pasek z Kotlina, zasoby szuflady usunięte ({k})')
 
 
 def m5ad_packages(R):
@@ -1977,6 +1993,7 @@ def main(root, patch):
     m5ab_forwarders(R)
     m5ac_activity(R)
     m5ad_views(R)
+    find_bar_layout(R)
     m5ad_packages(R)
     r_fields(R)
     syntax_modes(R, repo)
