@@ -60,8 +60,13 @@ export function partial(p, s) {
     return walk(0, 0) ? values : null;
 }
 // Replace declared variables in a snippet value (other ${...} stay for Emmet).
-function bind(value, names, values) {
-    return value.replace(VAR_RE, (all, a, b) => { const i = names.indexOf(a || b); return i < 0 ? all : values[i]; });
+// In markup a repeat count (`*<n>`) takes only a number; any other value counts as 1.
+function bind(value, names, values, markup = false) {
+    return value.replace(VAR_RE, (all, a, b, offset) => {
+        const i = names.indexOf(a || b);
+        if (i < 0) return all;
+        return markup && value[offset - 1] === '*' && !/^\d+$/.test(values[i]) ? '1' : values[i];
+    });
 }
 // Positions outside [attributes], {text} and fields of an Emmet abbreviation: a field there (class, id, element
 // name) would be read as a repeat counter, so a missing variable is inserted there as its name.
@@ -93,7 +98,7 @@ function bindFields(value, names, values = [], markup = false) {
     return shifted.replace(VAR_RE, (all, a, b, offset) => {
         const i = names.indexOf(a || b);
         if (i < 0) return all;
-        if (!num[i]) return values[i];
+        if (!num[i]) return outside && shifted[offset - 1] === '*' && !/^\d+$/.test(values[i]) ? '1' : values[i];
         // outside attributes and text a field is impossible: a repeat count gets 1, a class or name the variable name
         if (outside && outside(offset)) return shifted[offset - 1] === '*' ? '1' : names[i];
         return '${' + num[i] + ':' + names[i] + '}';
@@ -145,7 +150,7 @@ function resolveSnippets(custom, abbr, type) {
     };
     const resolve = word => {
         if (word in out) return /[.#]/.test(word) ? alias(word, out[word]) : word;
-        for (const p of patterns) { const m = p.re.exec(word); if (m) return alias(word, bind(custom[p.key], p.names, m.slice(1))); }
+        for (const p of patterns) { const m = p.re.exec(word); if (m) return alias(word, bind(custom[p.key], p.names, m.slice(1), !css)); }
         for (const p of patterns) { const v = partial(p, word); if (v) return alias(word, bindFields(custom[p.key], p.names, v, !css)); }
         return null;
     };
@@ -164,7 +169,7 @@ function resolveSnippets(custom, abbr, type) {
     if (!css && patterns.length) {
         const full = word => {
             if (word in out) return word;
-            for (const p of patterns) { const m = p.re.exec(word); if (m) return alias(word, bind(custom[p.key], p.names, m.slice(1))); }
+            for (const p of patterns) { const m = p.re.exec(word); if (m) return alias(word, bind(custom[p.key], p.names, m.slice(1), !css)); }
             return null;
         };
         const done = new Set();

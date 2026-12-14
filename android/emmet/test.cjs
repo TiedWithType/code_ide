@@ -119,4 +119,11 @@ const comp={'btn-ok':'button{${1:OK}}','hero:<t>':'section.hero>h1{<t>}+btn-ok',
 test('compose: snippet uses dynamic snippets, nested',()=>output('land','html','<main>\n  <section class="hero">\n    <h1>Hi</h1>\n    <button>OK</button>\n  </section>\n  <div class="cards">\n    <article class="card">\n      <h3>T</h3>\n    </article>\n    <article class="card">\n      <h3>T</h3>\n    </article>\n  </div>\n</main>',{snippets:{html:comp}}));
 test('compose: missing repeat count becomes 1',()=>{const r=output('ul:','html','<ul>\n  <li>x</li>\n</ul>',{snippets:{html:comp}});assert.equal(r.text.slice(r.fields[0].start,r.fields[0].end),'x');});
 test('compose: self reference stops',()=>assert(run('loop:1','html',{snippets:{html:comp}}).ok!==undefined));
+const tb={'tbl:<cols>x<rows>':'table>thead>tr>th*<cols>{Kol $}^^tbody>tr*<rows>>td*<cols>'};
+const cnt=(r,tag)=>(r.text.match(new RegExp('<'+tag+'>','g'))||[]).length;
+test('table: full 3x2',()=>{const r=run('tbl:3x2','html',{snippets:{html:tb}});assert.equal(cnt(r,'th'),3);assert.equal(cnt(r,'tr'),3);assert.equal(cnt(r,'td'),6);});
+test('table: rows missing -> 1',()=>{for(const t of ['tbl:3','tbl:3x']){const r=run(t,'html',{snippets:{html:tb}});assert.equal(cnt(r,'th'),3,t);assert.equal(cnt(r,'td'),3,t);}});
+test('table: head only -> 1x1',()=>{const r=run('tbl:','html',{snippets:{html:tb}});assert.equal(cnt(r,'th'),1);assert.equal(cnt(r,'td'),1);});
+test('table: non-number count -> 1, no stray tags',()=>{const r=run('tbl:x2','html',{snippets:{html:tb}});assert(r.ok);assert(!/<x2>|<cols>|<rows>/.test(r.text),r.text);});
+test('table: inside abbreviation',()=>{const r=run('div>tbl:2x1+p','html',{snippets:{html:tb}});assert.equal(cnt(r,'th'),2);assert.equal(cnt(r,'p'),1);});
 console.log(`${count} Emmet regression cases passed`);

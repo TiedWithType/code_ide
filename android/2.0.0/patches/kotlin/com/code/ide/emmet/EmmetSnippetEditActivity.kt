@@ -46,8 +46,22 @@ class EmmetSnippetEditActivity : SnippetEditActivity() {
         val next = data.copy()
         origKey?.let { next.remove(origMode, it) }
         next.put(mode, key, body, SnippetData.cleanGroup(groupEdit.text.toString()), SnippetData.KIND_EMMET)
+        // Skrót ze zmiennymi: podgląd rozwija treść z oznaczonymi zmiennymi pod osobną nazwą, nie przez dopasowanie
+        // skrótu (znacznik zawiera litery, które mogą być separatorem w skrócie, np. „x” w `tbl:<cols>x<rows>`).
+        // Liczba powtórzeń (`*<n>`) dostaje 2.
         val names = CodeBlocks.pattern(key)?.names ?: emptyList()
-        val abbr = if (names.isEmpty()) key else CodeBlocks.bind(key, names, names.map { BlockSyntax.VAR_OPEN + it + BlockSyntax.VAR_CLOSE })
+        val abbr = if (names.isEmpty()) key else {
+            val marked = PREVIEW_VAR.replace(body) { m ->
+                val n = m.groupValues[1].ifEmpty { m.groupValues[2] }
+                when {
+                    n !in names -> m.value
+                    m.range.first > 0 && body[m.range.first - 1] == '*' -> "2"
+                    else -> BlockSyntax.VAR_OPEN + n + BlockSyntax.VAR_CLOSE
+                }
+            }
+            next.put(mode, PREVIEW_KEY, marked, "", SnippetData.KIND_EMMET)
+            PREVIEW_KEY
+        }
         EmmetBridge.preview(this, mode, abbr, next.toEngine()) { result ->
             if (seq != previewSeq || isFinishing || isDestroyed) return@preview
             val v = try { JSONObject(result ?: "null") } catch (e: Exception) { null }
@@ -75,5 +89,10 @@ class EmmetSnippetEditActivity : SnippetEditActivity() {
     override fun onDestroy() {
         previewSeq++
         super.onDestroy()
+    }
+
+    private companion object {
+        const val PREVIEW_KEY = "cideqpreview"
+        val PREVIEW_VAR = Regex("""\$\{([A-Za-z_][\w-]*)\}|<([A-Za-z_][\w-]*)>""")
     }
 }
