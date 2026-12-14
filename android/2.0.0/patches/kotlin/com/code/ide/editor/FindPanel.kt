@@ -9,7 +9,10 @@ import android.graphics.drawable.StateListDrawable
 import android.os.Handler
 import android.os.Looper
 import android.preference.PreferenceManager
+import android.app.AlertDialog
 import android.text.Editable
+import android.text.Spanned
+import android.text.style.BackgroundColorSpan
 import android.text.InputType
 import android.text.TextUtils
 import android.text.TextWatcher
@@ -20,6 +23,7 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -44,6 +48,7 @@ object FindPanel {
     private val handler = Handler(Looper.getMainLooper())
     private var back: BackHook? = null
     private var refresh: Runnable? = null
+    private var scroll: Runnable? = null
 
     private fun dp(a: CodeActivity, v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), a.resources.displayMetrics).toInt()
     private fun dr(a: CodeActivity, name: String) = AppUi.id(a, name, "drawable")
@@ -63,6 +68,7 @@ object FindPanel {
         setSelectAllOnFocus(true)
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
         imeOptions = (if (search) EditorInfo.IME_ACTION_SEARCH else EditorInfo.IME_ACTION_NONE) or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+        importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO   // bez podpowiedzi „silne hasło” (typ pola to tryb widocznego tekstu)
         AppUi.outlinedField(this)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
         setPadding(dp(a, 14), dp(a, 9), dp(a, 14), dp(a, 9))
@@ -119,12 +125,9 @@ object FindPanel {
     @JvmStatic
     fun attach(a: CodeActivity) {
         val find = field(a, AppUi.text(a, "find"), true)
-        val replace = field(a, AppUi.text(a, "find_replace"), false)
-        a.findText = find; a.replaceText = replace
-        a.findButton = action(a, AppUi.text(a, "find"), true)
-        a.replaceButton = action(a, AppUi.text(a, "find_replace"), false).apply { isEnabled = false }
-        a.replaceAllButton = action(a, AppUi.text(a, "find_replace_all"), false).apply {
-            (layoutParams as LinearLayout.LayoutParams).marginEnd = 0
+        a.findText = find
+        val next = action(a, AppUi.text(a, "find_next"), true).apply {
+            (layoutParams as LinearLayout.LayoutParams).apply { width = dp(a, 76); marginStart = dp(a, 8); marginEnd = 0 }
         }
         val close = ImageButton(a).apply {
             setImageResource(dr(a, "ic_assist_close"))
@@ -140,12 +143,14 @@ object FindPanel {
         val counter = TextView(a).apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             setTextColor(color(a, "text_secondary", 0xFF8A8FA8.toInt()))
-            gravity = Gravity.CENTER_VERTICAL or Gravity.END
+            gravity = Gravity.CENTER
             ellipsize = TextUtils.TruncateAt.END; maxLines = 1
-            setPadding(dp(a, 4), 0, dp(a, 4), 0)
-            layoutParams = LinearLayout.LayoutParams(0, dp(a, 36), 1.3f)
+            layoutParams = LinearLayout.LayoutParams(0, dp(a, 36), 1.2f)
         }
         a.findCount = counter
+        val replace = action(a, AppUi.text(a, "find_replace") + "…", false).apply {
+            (layoutParams as LinearLayout.LayoutParams).apply { weight = 1.5f; marginEnd = 0 }
+        }
         fun row(top: Int, vararg v: View) = LinearLayout(a).apply {
             orientation = LinearLayout.HORIZONTAL
             isBaselineAligned = false   // inaczej etykiety wyrównują się do linii bazowej przycisków z samą ikoną
@@ -157,67 +162,153 @@ object FindPanel {
         val bar = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(color(a, "app_background", 0xFF1B1B25.toInt()))
-            setPadding(dp(a, 12), dp(a, 8), dp(a, 8), dp(a, 10))
+            setPadding(dp(a, 12), dp(a, 8), dp(a, 8), dp(a, 8))
             visibility = View.GONE
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-            addView(row(0, find, close))
-            addView(row(8, replace, View(a).apply { layoutParams = LinearLayout.LayoutParams(dp(a, 44), 1) }))
-            addView(row(8, a.toggleWrap, a.toggleRegularExpression, a.toggleIgnoreCase, a.toggleWord, counter))
-            addView(row(8, a.findButton, a.replaceButton, a.replaceAllButton))
+            addView(row(0, find, next, close))
+            addView(row(6, a.toggleWrap, a.toggleRegularExpression, a.toggleIgnoreCase, a.toggleWord, counter, replace))
         }
         a.findBar = bar
         a.keyboardLayout.addView(bar, 0)
 
         back = BackHook(a) { hide(a) }
         close.setOnClickListener { hide(a) }
-        a.findButton.setOnClickListener { SearchReplace.findAgain(a); refresh(a) }
-        a.replaceButton.setOnClickListener { SearchReplace.replace(a); refresh(a) }
-        a.replaceAllButton.setOnClickListener { SearchReplace.replaceAll(a); refresh(a) }
+        next.setOnClickListener { SearchReplace.findAgain(a); refresh(a) }
+        replace.setOnClickListener { replaceDialog(a) }
         for (t in listOf(a.toggleRegularExpression, a.toggleIgnoreCase, a.toggleWord, a.toggleWrap))
-            t.setOnCheckedChangeListener { _, _ -> SearchReplace.updateReplaceState(a); refresh(a) }
+            t.setOnCheckedChangeListener { _, _ -> refresh(a) }
         for (b in listOf(close, a.toggleWrap, a.toggleRegularExpression, a.toggleIgnoreCase, a.toggleWord))
             b.setOnLongClickListener(TooltipListener(a))
         find.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, af: Int) {}
             override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) {}
-            override fun afterTextChanged(s: Editable?) { SearchReplace.updateReplaceState(a); refresh(a) }
+            override fun afterTextChanged(s: Editable?) { refresh(a) }
+        })
+        a.textEditor.addTextChangedListener(object : TextWatcher {   // edycja przy otwartym panelu: licznik i podświetlenie nadążają
+            override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, af: Int) {}
+            override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: Editable?) { if (isOpen(a)) refresh(a) }
         })
         find.setOnEditorActionListener { _, action, _ ->
             (action == EditorInfo.IME_ACTION_SEARCH).also { if (it) { SearchReplace.findAgain(a); refresh(a) } }
         }
-        find.setOnKeyListener { _, code, e -> fieldKey(a, code, e, true) }
-        replace.setOnKeyListener { _, code, e -> fieldKey(a, code, e, false) }
+        find.setOnKeyListener { _, code, e -> fieldKey(a, code, e) }
+    }
+
+    /** „Zamień…”: okno jak „Idź do linii” – pole w ramce, Zamień (bieżące i dalej), Zamień wszystko; tekst zamiennika pamiętany. */
+    private fun replaceDialog(a: CodeActivity) {
+        val input = EditText(a).apply {
+            setSingleLine()
+            setText(a.replacement)
+            setSelectAllOnFocus(true)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+            hint = AppUi.text(a, "find_replace_with")
+        }
+        AppUi.outlinedField(input)
+        val pad = dp(a, 24)
+        val box = FrameLayout(a).apply { setPadding(pad, pad / 2, pad, 0); addView(input) }
+        val dialog = AppUi.show(AlertDialog.Builder(a)
+            .setTitle(AppUi.text(a, "find_replace"))
+            .setView(box)
+            .setPositiveButton(AppUi.text(a, "find_replace_all"), null)
+            .setNeutralButton(AppUi.text(a, "find_replace"), null)
+            .setNegativeButton(AppUi.text(a, "generic_cancel"), null))
+        val query = a.findText.text.toString()
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.apply {
+            isEnabled = query.isNotEmpty()
+            setOnClickListener {
+                a.replacement = input.text.toString()
+                if (SearchReplace.canReplace(a)) SearchReplace.replace(a) else SearchReplace.findAgain(a)
+                refresh(a)
+            }
+        }
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.apply {
+            isEnabled = query.isNotEmpty()
+            setOnClickListener {
+                a.replacement = input.text.toString()
+                SearchReplace.replaceAll(a)
+                refresh(a)
+                dialog.dismiss()
+            }
+        }
+        dialog.setOnDismissListener { a.replacement = input.text.toString(); a.textEditor.requestFocus() }
+        AppUi.showKeyboard(dialog, input)
     }
 
     fun isOpen(a: CodeActivity) = a.findBar?.visibility == View.VISIBLE
 
     /** Enter w polu szukania → szukaj dalej; Wstecz (klawiatura sprzętowa, Android < 13) → zamknij panel. */
-    private fun fieldKey(a: CodeActivity, code: Int, e: KeyEvent, find: Boolean): Boolean {
+    private fun fieldKey(a: CodeActivity, code: Int, e: KeyEvent): Boolean {
         val up = e.action == KeyEvent.ACTION_UP
         when {
-            find && up && code == KeyEvent.KEYCODE_ENTER -> { SearchReplace.findAgain(a); refresh(a) }
+            up && code == KeyEvent.KEYCODE_ENTER -> { SearchReplace.findAgain(a); refresh(a) }
             up && code == KeyEvent.KEYCODE_BACK -> hide(a)
-            else -> {
-                SearchReplace.updateReplaceState(a)
-                return false
-            }
+            else -> return false
         }
         return true
     }
 
-    /** Odświeża licznik „k/n” z krótkim opóźnieniem (jedno liczenie przy serii zmian). */
+    /** Znacznik własnych podświetleń trafień (tylko te są czyszczone). */
+    private class Hit(c: Int) : BackgroundColorSpan(c)
+    private const val HIT_CAP = 500
+
+    /** Odświeża licznik „k z n” i podświetlenie trafień z krótkim opóźnieniem (jedno przeliczenie przy serii zmian). */
     @JvmStatic
     fun refresh(a: CodeActivity) {
         refresh?.let { handler.removeCallbacks(it) }
-        refresh = Runnable { count(a) }.also { handler.postDelayed(it, 120) }
+        refresh = Runnable { count(a); highlight(a) }.also { handler.postDelayed(it, 120) }
+    }
+
+    /** Zmiana zaznaczenia (np. po „Dalej”): tylko licznik, bez przeliczania podświetlenia. */
+    @JvmStatic
+    fun selectionChanged(a: CodeActivity) {
+        if (isOpen(a)) refresh(a)
+    }
+
+    /** Przewinięcie: podświetlenie dla nowego widocznego fragmentu. */
+    @JvmStatic
+    fun scrolled(a: CodeActivity) {
+        if (!isOpen(a)) return
+        scroll?.let { handler.removeCallbacks(it) }
+        scroll = Runnable { highlight(a) }.also { handler.postDelayed(it, 60) }
+    }
+
+    private fun clearHits(a: CodeActivity) {
+        val e = a.textEditor.editableText ?: return
+        for (s in e.getSpans(0, e.length, Hit::class.java)) e.removeSpan(s)
+    }
+
+    /** Podświetla trafienia na bieżąco: tylko w widocznym fragmencie (± pół ekranu), do [HIT_CAP] sztuk. */
+    private fun highlight(a: CodeActivity) {
+        clearHits(a)
+        val q = a.findText.text.toString()
+        if (!isOpen(a) || q.isEmpty()) return
+        val e = a.textEditor.editableText ?: return
+        val layout = a.textEditor.layout ?: return
+        val h = a.scrollView.height
+        val top = (a.scrollView.scrollY - h / 2).coerceAtLeast(0)
+        val from = layout.getLineStart(layout.getLineForVertical(top))
+        val to = layout.getLineEnd(layout.getLineForVertical(a.scrollView.scrollY + h + h / 2))
+        val color = (color(a, "accent_primary", 0xFFB0B8FF.toInt()) and 0x00FFFFFF) or 0x55000000
+        try {
+            val m = SearchReplace.pattern(q, a.toggleIgnoreCase.isChecked, a.toggleRegularExpression.isChecked, a.toggleWord.isChecked)
+                .matcher(e).region(from, minOf(to, e.length)).useTransparentBounds(true).useAnchoringBounds(false)
+            var n = 0
+            while (n < HIT_CAP && m.find()) {
+                if (m.end() == m.start()) continue
+                e.setSpan(Hit(color), m.start(), m.end(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                n++
+            }
+        } catch (_: Exception) { /* błędny wzorzec: brak podświetlenia */ }
     }
 
     private fun count(a: CodeActivity) {
         val view = a.findCount ?: return
         val q = a.findText.text.toString()
         val text = a.textEditor.text
-        if (!isOpen(a) || q.isEmpty()) { view.text = ""; return }
-        if (text.length > COUNT_MAX_CHARS) { view.text = ""; return }
+        if (!isOpen(a) || q.isEmpty() || text.length > COUNT_MAX_CHARS) { view.text = ""; return }
         val r = SearchReplace.count(text, q, a.textEditor.selectionStart, a.toggleIgnoreCase.isChecked,
             a.toggleRegularExpression.isChecked, a.toggleWord.isChecked, COUNT_CAP)
         view.text = when {
@@ -240,7 +331,6 @@ object FindPanel {
         }
         a.findText.requestFocus()
         a.findText.selectAll()
-        SearchReplace.updateReplaceState(a)
         refresh(a)
     }
 
@@ -248,6 +338,8 @@ object FindPanel {
         a.findBar?.visibility = View.GONE
         back?.set(false)
         refresh?.let { handler.removeCallbacks(it) }
+        scroll?.let { handler.removeCallbacks(it) }
+        clearHits(a)
         a.textEditor.requestFocus()
     }
 

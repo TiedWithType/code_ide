@@ -12,7 +12,6 @@ import android.view.View
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
-import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -44,10 +43,7 @@ class CodeActivity : Activity() {
     lateinit var keyboardLayout: LinearLayout
     lateinit var keyboard: KeyboardView
     lateinit var findText: EditText
-    lateinit var replaceText: EditText
-    lateinit var findButton: android.widget.Button
-    lateinit var replaceButton: android.widget.Button
-    lateinit var replaceAllButton: android.widget.Button
+    var replacement = ""
     lateinit var toggleIgnoreCase: ToggleButton
     lateinit var toggleRegularExpression: ToggleButton
     lateinit var toggleWrap: ToggleButton

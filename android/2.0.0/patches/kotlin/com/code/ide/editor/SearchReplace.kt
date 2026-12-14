@@ -142,7 +142,7 @@ object SearchReplace {
         val e = a.textEditor
         val s = minOf(e.selectionStart, e.selectionEnd); val t = maxOf(e.selectionStart, e.selectionEnd)
         if (s < 0) return
-        val text = replacementFor(e.text.subSequence(s, t), query(a), a.replaceText?.text?.toString().orEmpty(), ignoreCase(a), regex(a), word(a))
+        val text = replacementFor(e.text.subSequence(s, t), query(a), a.replacement, ignoreCase(a), regex(a), word(a))
         e.editableText.replace(s, t, text)
         e.setSelection(s + text.length)
         findAgain(a)
@@ -153,18 +153,18 @@ object SearchReplace {
     fun replaceAll(a: CodeActivity) {
         val e = a.textEditor
         val old = e.text.toString()
-        val out = replaceAll(old, query(a), a.replaceText?.text?.toString().orEmpty(), ignoreCase(a), regex(a), word(a)) ?: return
+        val out = replaceAll(old, query(a), a.replacement, ignoreCase(a), regex(a), word(a)) ?: return
         if (out == old) return
         val d = diffRange(old, out)
         e.editableText.replace(d[0], d[1], out, d[0], d[2])
         e.setSelection(minOf(d[0], e.text.length))
     }
 
-    /** Przycisk „zamień” aktywny tylko, gdy zaznaczenie jest trafieniem. */
+    /** Czy zaznaczenie jest w całości trafieniem (wtedy „Zamień” podmienia je, inaczej najpierw szuka). */
     @JvmStatic
-    fun updateReplaceState(a: CodeActivity) {
+    fun canReplace(a: CodeActivity): Boolean {
         val e = a.textEditor
         val s = minOf(e.selectionStart, e.selectionEnd); val t = maxOf(e.selectionStart, e.selectionEnd)
-        a.replaceButton?.isEnabled = matchesAt(e.text, s, t, query(a), ignoreCase(a), regex(a), word(a))
+        return matchesAt(e.text, s, t, query(a), ignoreCase(a), regex(a), word(a))
     }
 }
