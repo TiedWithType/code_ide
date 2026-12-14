@@ -12,8 +12,8 @@ import com.code.ide.fs.tasks.listeners.DownloadListener
 import com.code.ide.fs.tasks.listeners.UploadListener
 import com.code.ide.R
 import com.code.ide.util.StringFormatter
-import com.code.ide.compat.AppUi
-import com.code.ide.compat.StorageAccess
+import com.code.ide.ui.AppUi
+import com.code.ide.storage.StorageAccess
 import java.io.File
 import java.io.IOException
 import java.text.DateFormat

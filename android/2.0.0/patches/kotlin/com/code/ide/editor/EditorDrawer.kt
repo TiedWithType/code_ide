@@ -14,7 +14,7 @@ import com.code.ide.fs.implementation.FileSystem
 import com.code.ide.fs.implementation.local.LocalFileSystem
 import com.code.ide.fs.tasks.InitializationTask
 import com.code.ide.fs.tasks.listeners.InitializationListener
-import com.code.ide.compat.AppUi
+import com.code.ide.ui.AppUi
 import com.code.ide.ui.RefreshListView
 import com.code.ide.ui.SideDrawer
 

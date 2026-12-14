@@ -3,7 +3,7 @@
 Abbreviation expansion in the editor uses the official MIT-licensed [Emmet](https://github.com/emmetio/emmet) core
 (2.4.11, the latest release), bundled with `adapter.js` into one script. The script runs offline in an isolated
 Android WebView (no JavaScript interface, file or content access, remote scripts or network). The Kotlin side is
-`android/<version>/patches/kotlin/com/code/ide/compat/EmmetBridge.kt`.
+`android/<version>/patches/kotlin/com/code/ide/emmet/EmmetBridge.kt`.
 
 Supported: HTML and HTML template modes, XHTML, XML/XSL/SVG, CSS/SCSS/Sass/Less/Stylus, JSX/TSX. HTML context detection
 is intentionally lightweight (style blocks/attributes, comments, scripts, implicit parent tags). The adapter keeps

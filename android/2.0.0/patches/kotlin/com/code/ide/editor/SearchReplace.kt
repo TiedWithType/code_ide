@@ -3,7 +3,7 @@ package com.code.ide.editor
 import com.code.ide.CodeActivity
 
 import android.widget.Toast
-import com.code.ide.compat.AppUi
+import com.code.ide.ui.AppUi
 import java.util.regex.Matcher
 import java.util.regex.Pattern
 

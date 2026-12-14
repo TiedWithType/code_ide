@@ -9,7 +9,7 @@ import com.code.ide.document.Document
 import com.code.ide.theme.Theme
 import com.code.ide.util.FontTypes
 import com.code.ide.util.FontUtils
-import com.code.ide.compat.AppUi
+import com.code.ide.ui.AppUi
 
 /**
  * Wygląd edytora: kolory motywu, czcionka, sprawdzanie pisowni i ręczny wybór składni.

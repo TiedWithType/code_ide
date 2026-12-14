@@ -3,6 +3,21 @@
 package com.code.ide.compat
 
 import org.json.JSONObject
+import com.code.ide.document.LargeFileGuard
+import com.code.ide.emmet.CodeBlocks
+import com.code.ide.emmet.EmmetBridge
+import com.code.ide.emmet.SnippetData
+import com.code.ide.settings.ShortcutEditor
+import com.code.ide.storage.FileShare
+import com.code.ide.textops.FieldRanges
+import com.code.ide.textops.LineActions
+import com.code.ide.textops.LineComments
+import com.code.ide.textops.LongLines
+import com.code.ide.textops.PairRules
+import com.code.ide.textops.TagPairs
+import com.code.ide.textops.WordCount
+import com.code.ide.ui.ScrollKeyboardView
+import com.code.ide.util.B64
 
 private var failures = 0
 private var checks = 0
@@ -466,7 +481,7 @@ fun documentIo() {
     run {
         val D = com.code.ide.document.DocumentIo
         fun u(b: ByteArray) = try {   // CR2: ścisły UTF-8 w jednym czytaniu
-            com.code.ide.compat.LargeFileGuard.reader(java.io.ByteArrayInputStream(b), "UTF-8", true).readText(); true
+            com.code.ide.document.LargeFileGuard.reader(java.io.ByteArrayInputStream(b), "UTF-8", true).readText(); true
         } catch (e: java.nio.charset.CharacterCodingException) { false }
         check("UTF-8: poprawny", u("zażółć gęślą jaźń 😀".toByteArray()))
         check("UTF-8: pusty", u(ByteArray(0)))
@@ -667,15 +682,22 @@ fun editorKeys() {
 }
 
 fun previewUnmark() {
-    val u = com.code.ide.compat.BlockSyntax.unmark("<a href=\"qzvxnamexzvq.css\">x</a>", listOf(intArrayOf(23, 24)))
+    val u = com.code.ide.emmet.BlockSyntax.unmark("<a href=\"qzvxnamexzvq.css\">x</a>", listOf(intArrayOf(23, 24)))
     eq("Podgląd: tekst bez znaczników", u.text, "<a href=\"name.css\">x</a>")
     eq("Podgląd: zakres zmiennej", u.vars.map { it.toList() }, listOf(listOf(9, 13)))
     eq("Podgląd: pole przesunięte", u.fields.map { it.toList() }, listOf(listOf(15, 16)))
-    eq("Podgląd: pusta wartość i brak znaczników", com.code.ide.compat.BlockSyntax.unmark("qzvxxzvq-z", emptyList()).text, "-z")
+    eq("Podgląd: pusta wartość i brak znaczników", com.code.ide.emmet.BlockSyntax.unmark("qzvxxzvq-z", emptyList()).text, "-z")
+}
+
+fun stateAllowlist() {
+    val S = com.code.ide.document.AtomicStore
+    eq("Stan: klasa własna", S.allowed("com.code.ide.document.Document"), true)
+    eq("Stan: java i tablice", listOf(S.allowed("java.util.ArrayList"), S.allowed("[I"), S.allowed("[Ljava.lang.String;"), S.allowed("[[Lcom.code.ide.X;")), listOf(true, true, true, true))
+    eq("Stan: obce klasy odrzucone", listOf(S.allowed("androidx.foo.Bar"), S.allowed("org.apache.Gadget"), S.allowed("[Landroidx.foo.Bar;")), listOf(false, false, false))
 }
 
 fun blockContrast() {
-    val H = com.code.ide.compat.BlockHighlighter
+    val H = com.code.ide.emmet.BlockHighlighter
     val bg = 0xFF1B1B25.toInt(); val accent = 0x40B0B8FF
     eq("Kontrast: czerń/biel", Math.round(H.contrast(0xFF000000.toInt(), 0xFFFFFFFF.toInt())).toInt(), 21)
     eq("Czytelność: ciemny komentarz na polu dostaje jasną barwę", H.readable(0xFF4A4F6B.toInt(), bg, accent), 0xFFFFFFFF.toInt())
@@ -715,7 +737,7 @@ fun searchReplace() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "BlockContrast" to ::blockContrast, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
@@ -779,7 +801,7 @@ fun intentOpen() {
 }
 
 fun editCommands() {
-    val L = com.code.ide.compat.LineText
+    val L = com.code.ide.textops.LineText
     val E = com.code.ide.editor.EditCommands
     eq("wcięcie bloku", L.indentBlock("a\nb", "\t"), "\ta\n\tb")
     eq("wcięcie bez pustej linii po końcowym \\n", L.indentBlock("a\nb\n", "  "), "  a\n  b\n")
@@ -921,7 +943,7 @@ fun saveName() {
 }
 
 fun blockSyntax() {
-    val B = com.code.ide.compat.BlockSyntax
+    val B = com.code.ide.emmet.BlockSyntax
     fun kinds(body: String, vars: List<String> = emptyList()) = B.scan(body, vars).map { it.kind.name }
     eq("pola: $1, ${2}, $0", kinds("a \$1 b \${2} c \$0"), listOf("FIELD", "FIELD", "FINAL"))
     eq("pole z tekstem", kinds("f(\${1:x})"), listOf("OPEN", "CLOSE"))
@@ -957,10 +979,10 @@ fun blockSyntax() {
     eq("lint Emmet: niezamknięty [", lint("a[href=\$0", "k", "emmet", "html"), listOf("lint_brackets"))
     eq("lint Emmet: nadmiarowy }", lint("a}", "k", "emmet", "html"), listOf("lint_brackets"))
     // silnik nie wywala się na złych numerach pól (wcześniej NumberFormatException)
-    val r = com.code.ide.compat.CodeBlocks.render("a \$99999999999 b \${99999999999:x} c \$1", "", "  ")
+    val r = com.code.ide.emmet.CodeBlocks.render("a \$99999999999 b \${99999999999:x} c \$1", "", "  ")
     eq("render: za długi numer dosłownie", r.text, "a \$99999999999 b \${99999999999:x} c ")
     eq("render: dobre pole nadal działa", r.fields.size, 2)
-    eq("bind: za długi numer bez wyjątku", com.code.ide.compat.CodeBlocks.bind("\$99999999999 <m>", listOf("m"), null), "\$99999999999 \${1:m}")
+    eq("bind: za długi numer bez wyjątku", com.code.ide.emmet.CodeBlocks.bind("\$99999999999 <m>", listOf("m"), null), "\$99999999999 \${1:m}")
 }
 
 fun customFonts() {

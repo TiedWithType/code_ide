@@ -5,7 +5,7 @@ import android.net.Uri
 import com.code.ide.fs.implementation.FileSystem
 import com.code.ide.fs.implementation.local.LocalFileSystem
 import com.code.ide.fs.implementation.recent.RecentFileSystem
-import com.code.ide.compat.AppUi
+import com.code.ide.ui.AppUi
 
 /**
  * Lista systemów plików w oknach „Otwórz”, „Zapisz jako” i w szufladzie plików

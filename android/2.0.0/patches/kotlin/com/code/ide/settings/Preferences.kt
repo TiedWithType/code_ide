@@ -37,10 +37,10 @@ import com.code.ide.theme.Theme
 import com.code.ide.util.CustomFonts
 import com.code.ide.util.FontTypes
 import com.code.ide.util.FontUtils
-import com.code.ide.compat.AppUi
-import com.code.ide.compat.EmmetSnippetsActivity
-import com.code.ide.compat.ExtraRow
-import com.code.ide.compat.ShortcutEditor
+import com.code.ide.ui.AppUi
+import com.code.ide.emmet.EmmetSnippetsActivity
+import com.code.ide.ui.ExtraRow
+import com.code.ide.settings.ShortcutEditor
 import com.code.ide.storage.StorageActivity
 
 /**

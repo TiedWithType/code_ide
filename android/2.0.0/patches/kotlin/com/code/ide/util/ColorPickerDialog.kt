@@ -11,7 +11,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import com.code.ide.compat.AssetPages
+import com.code.ide.help.AssetPages
 import kotlin.math.min
 
 /**

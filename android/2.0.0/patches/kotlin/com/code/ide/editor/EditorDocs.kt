@@ -3,7 +3,7 @@ package com.code.ide.editor
 import com.code.ide.CodeActivity
 
 import com.code.ide.document.Document
-import com.code.ide.compat.EmmetBridge
+import com.code.ide.emmet.EmmetBridge
 import com.code.ide.ui.Gutter
 
 /**

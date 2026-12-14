@@ -6,7 +6,7 @@ import android.app.AlertDialog
 import android.util.Log
 import android.widget.Toast
 import com.code.ide.document.Document
-import com.code.ide.compat.AppText
+import com.code.ide.ui.AppText
 import com.code.ide.syntax.Mode
 import com.code.ide.syntax.ModeProvider
 import com.code.ide.document.Encoding
@@ -27,10 +27,10 @@ import com.code.ide.fs.tasks.listeners.InitializationListener
 import com.code.ide.fs.tasks.listeners.ModifiedListener
 import com.code.ide.fs.tasks.listeners.UploadListener
 import com.code.ide.util.Alert
-import com.code.ide.compat.AppUi
-import com.code.ide.compat.CloseFileDialogUi
-import com.code.ide.compat.LargeFileGuard
-import com.code.ide.compat.StateIo
+import com.code.ide.ui.AppUi
+import com.code.ide.ui.CloseFileDialogUi
+import com.code.ide.document.LargeFileGuard
+import com.code.ide.document.StateIo
 import com.code.ide.storage.FileSystemChooser
 import com.code.ide.storage.SafFileSystem
 import java.io.File

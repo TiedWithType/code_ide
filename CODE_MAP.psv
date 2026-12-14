@@ -33,20 +33,20 @@ K/fs/tasks/Tasks.kt|FsTask (jeden wątek w tle, wynik na wątku głównym, cance
 android/2.0.0/patches/verify_links.py|odwołania i dostępność w zdekompilowanym APK
 android/2.0.0/test/|HostTests.kt + run_host_tests.sh (JVM, czysta logika; deps.txt na classpath)
 android/2.0.0/README.md|release build notes (PL)
-K/compat/AssetPages.kt|WebViewAssetLoader dla assets/<katalog> (Pomoc, wybór koloru): url, loader, intercept (404), lockDown (bez plików/sieci)
-K/compat/B64.kt|Base64 zgodne z dawnym iharder util.Base64 (encodeBytes bez łamania, decode z GZIP) – wywołania z FileSystem, RecentFileSystem, CodeActivity
-K/compat/AppUi.kt|okna Material 3 (show/style/destructive), czcionka, napisy po nazwie zasobu (text)
-K/compat/AppText.kt|napisy zależne od czasu, nazwa nowego pliku
-K/compat/T.kt|napisy ekranów snippetów (zasoby snip_*)
-K/compat/EditorAssist.kt|domykanie par, Backspace pary, pasek podpowiedzi, InputConnection
-K/compat/PairRules.kt|profile języków par/komentarzy (C, HASH, NONE), domykanie HTML/XML
-K/compat/EmmetBridge.kt|Emmet w WebView: expand, wrap (okno zostaje przy błędzie), before (stan HTML przed oknem 64 Ki)
+K/help/AssetPages.kt|WebViewAssetLoader dla assets/<katalog> (Pomoc, wybór koloru): url, loader, intercept (404), lockDown (bez plików/sieci)
+K/util/B64.kt|Base64 zgodne z dawnym iharder util.Base64 (encodeBytes bez łamania, decode z GZIP) – wywołania z FileSystem, RecentFileSystem, CodeActivity
+K/ui/AppUi.kt|okna Material 3 (show/style/destructive), czcionka, napisy po nazwie zasobu (text)
+K/ui/AppText.kt|napisy zależne od czasu, nazwa nowego pliku
+K/emmet/SnippetText.kt|napisy ekranów snippetów (zasoby snip_*)
+K/editor/EditorAssist.kt|domykanie par, Backspace pary, pasek podpowiedzi, InputConnection
+K/textops/PairRules.kt|profile języków par/komentarzy (C, HASH, NONE), domykanie HTML/XML
+K/emmet/EmmetBridge.kt|Emmet w WebView: expand, wrap (okno zostaje przy błędzie), before (stan HTML przed oknem 64 Ki)
 K/compat/EmmetFields.kt, FieldRanges.kt|pola Tab/Shift+Tab, lustra
-K/compat/CodeBlocks.kt|bloki kodu: skrót, języki, pola ${N:…}, wcięcia, zmienne dynamiczne <nazwa> (starsze ${nazwa})
+K/emmet/CodeBlocks.kt|bloki kodu: skrót, języki, pola ${N:…}, wcięcia, zmienne dynamiczne <nazwa> (starsze ${nazwa})
 K/compat/SnippetData.kt, EmmetSnippets.kt|dane snippetów (JSON v3, prefs emmet)
 K/compat/EmmetSnippetsActivity.kt, EmmetSnippetEditActivity.kt|ekrany snippetów i formularz
-K/compat/LineActions.kt|przenieś linie Ctrl+↑/↓, wielkość liter Ctrl+U, sortuj Ctrl+P, usuń powtórzone Ctrl+I; writable = tylko do odczytu
-K/compat/ReadOnlyGuard.kt|M5a: setEditable = !readOnly && !Document.isLocked(); wołane z onStart, menu Tylko do odczytu, updateEditor; komunikat raz na dokument (smali: compatEditor/compatDocument)
+K/textops/LineActions.kt|przenieś linie Ctrl+↑/↓, wielkość liter Ctrl+U, sortuj Ctrl+P, usuń powtórzone Ctrl+I; writable = tylko do odczytu
+K/editor/ReadOnlyGuard.kt|M5a: setEditable = !readOnly && !Document.isLocked(); wołane z onStart, menu Tylko do odczytu, updateEditor; komunikat raz na dokument (smali: compatEditor/compatDocument)
 K/editor/EditorKeys.kt|M5b: klawiatura sprzętowa edytora (dawniej CodeActivity$9); rejestr ACTIONS (klucz, kategoria, napis, domyślny CSV, akcja) = źródło ekranu Skróty (Preferences.SHORTCUT_GROUPS); akcje przez EditorActions; smali: compatSave(Z), compatOpen()
 K/editor/EditorActions.kt|M5c: rejestr akcji edytora (id = nazwa zasobu pozycji menu, np. action_save) dla menu i skrótów
 K/editor/EditorMenu.kt|M5n: arkusz „Więcej” (show: Dialog u dołu, uchwyt, wiersze ikona+napis, przełączniki readOnly/extraKeys/spellCheck, zapisz jako/udostępnij/wyjdź przez EditorActions), canPreview/canShare; dawniej M5c onOptionsItemSelected/onPrepareOptionsMenu (apply.py make_public, lista M5C_PUBLIC)
@@ -68,28 +68,28 @@ K/CodeActivity.kt|M5ad: aktywność edytora (manifest, skróty); pola widoków i
 K/editor/EditorToolbar.kt|M5d/M5e: nagłówek nad android.R.id.content (systemowy pasek ukryty w onStart): FILE_ROW (nowy…ponów, ⋯ → EditorMenu.show: dolny arkusz „Więcej”, M5n), EDIT_ROW (M5m: kolor, składnia, szukaj, wiersz, podgląd, skrót, ustawienia; bez schowka), karty tabs() (smali updateTabs); update() zamiast invalidateOptionsMenu (apply.py m5e_toolbar); onCreateOptionsMenu → false
 K/editor/SearchReplace.kt|M5f: szukaj/zamień (rdzeń pattern/next/replaceAll/matches testowany na hoście; find/findWrap/findAgain/replace/replaceAll/updateReplaceState dla aktywności); smali executeFind*/executeReplace*/updateReplaceState → wywołania; pola panelu publiczne (M5F_FIELDS); panel openFindDialog wciąż w smali
 fakt:m5d|apply.py m5d_appearance: M5d: getBoolean(actionBar/alternativeActionBar/actionBarTabs/hideDocumentList/splitActionBar) ≡ true; bez menu_view (pola przycisków, stopka, $1 $2 $10–$21 $28), menu action_bar, $62/navigation_dropdown; adjustClosedMenu → adjustMargins; updateFooter → updateTabs; updateSaveState/UndoRedoState → invalidateOptionsMenu; drop_dead_blocks usuwa nieosiągalne bloki :cond
-K/compat/ExtraRow.kt|akcje za symbolami w jednym wierszu dodatkowych klawiszy (pref actionKeys, domyślnie włączony; keyboard_actions.xml z apply.py; kody -101…-108 → CodeActivity.extraRowKey; hak w onStart)
-K/compat/ShortcutEditor.kt|okno skrótu dotykiem (Ctrl/Shift/Alt, lista klawiszy; change = zasady); hak w ShortcutPreference.onCreateDialogView, refresh() z łatki
-K/compat/LineComments.kt|zakomentuj Ctrl+/ (znaki z trybu, kontekst script/style/php)
-K/compat/TagPairs.kt|para tagów HTML/XML i zmiana nazwy (TagRename)
-K/compat/LongLines.kt|linie > 10 000 znaków bez kolorowania
-K/compat/LargeFileGuard.kt|odczyt z kontrolą pamięci, limit 1 MB, CR/CRLF → LF
+K/ui/ExtraRow.kt|akcje za symbolami w jednym wierszu dodatkowych klawiszy (pref actionKeys, domyślnie włączony; keyboard_actions.xml z apply.py; kody -101…-108 → CodeActivity.extraRowKey; hak w onStart)
+K/settings/ShortcutEditor.kt|okno skrótu dotykiem (Ctrl/Shift/Alt, lista klawiszy; change = zasady); hak w ShortcutPreference.onCreateDialogView, refresh() z łatki
+K/textops/LineComments.kt|zakomentuj Ctrl+/ (znaki z trybu, kontekst script/style/php)
+K/textops/TagPairs.kt|para tagów HTML/XML i zmiana nazwy (TagRename)
+K/textops/LongLines.kt|linie > 10 000 znaków bez kolorowania
+K/document/LargeFileGuard.kt|odczyt z kontrolą pamięci, limit 1 MB, CR/CRLF → LF
 K/compat/PieceTableFactory.kt|bufor PieceTable dla ≥ 256 Ki znaków (rdzeń bufora w smali)
-K/compat/DocumentStreamWriter.kt|zapis strumieniowy z końcami linii
+K/document/DocumentStreamWriter.kt|zapis strumieniowy z końcami linii
 K/ui/SideDrawer.kt|szuflada (M4a, zamiast support DrawerLayout): dziecko z layout_gravity=start; krawędź 24 dp, przyciemnienie, Wstecz; closeDrawers()
 K/ui/RefreshListView.kt|lista plików szuflady z „pociągnij, aby odświeżyć” (zamiast PullToRefreshListView, bez wiersza nagłówka)
 K/preferences/ThemePreferences.kt|Motywy (M4d): lista motywów własnych + edytor w tym samym ekranie (theme/EditTheme: widok, panel koloru HSV/hex pod tokenem); ColorPickerDialog zostaje dla edytora
 K/preferences/Preferences.kt|Ustawienia (M4c): własny ekran, podstrony przez EXTRA_PAGE (appearance/editor/shortcuts), te same klucze SharedPreferences; SHORTCUT_GROUPS = skróty i domyślne CSV; motyw przez ThemeArrayAdapter+ThemeSelector.setResult (smali)
 K/files/FileActivity.kt|okno Otwórz/Zapisz jako (M4b, układ file_dialog); żądanie i odbiorca w pamięci procesu (register), wynik tylko do żywej aktywności
 K/files/FileDialog.kt|com.code.ide.files: FileDialog (fasada uruchamiająca FileActivity, DialogType), FileAdapter (też szuflada), FileSelectedListener
-K/compat/FileShare.kt|ContentProvider udostępniania (zamiast support FileProvider): content://com.code.ide.files/{shared,cache,documents}/ścieżka
+K/storage/FileShare.kt|ContentProvider udostępniania (zamiast support FileProvider): content://com.code.ide.files/{shared,cache,documents}/ścieżka
 K/syntax/|silnik składni (M3a, dawne highlighting/*): TokenMarker, ParserRule(Set), Token, Segment, Modes (Mode, ModeProvider, katalog, XMLUtilities), XModeHandler
 K/syntax/Highlighter.kt|pętla kolorowania (dawne Document.syntaxHighlight): start od pierwszej potrzebnej linii, LineContextCache; test hosta różnicowy z przebiegiem od linii 0
 K/syntax/CompiledXml.kt|tryby i katalog skompilowane (apply.py compile_xml, expat): replay zdarzeń SAX do tych samych handlerów; text()/assetText() – równoważny XML dla LineComments i edytora snippetów
 K/compat/RecoveryTicker.kt, StateIo.kt|punkt kontrolny sesji co 15 s, odzyskiwanie
-K/compat/UriBridge.kt|otwieranie content:// z zapisem do oryginału
-K/compat/StorageAccess.kt|uprawnienia (wszystkie pliki), wybór folderu SAF, wynik onActivityResult
-K/compat/DialogTitles.kt|okno „Zapisać zmiany?” przy zamykaniu
+K/storage/UriBridge.kt|otwieranie content:// z zapisem do oryginału
+K/storage/StorageAccess.kt|uprawnienia (wszystkie pliki), wybór folderu SAF, wynik onActivityResult
+K/ui/CloseFileDialogUi.kt|okno „Zapisać zmiany?” przy zamykaniu
 K/compat/MenuTransitions.kt, RetryListing.kt, Small.kt, WordCount.kt|animacje menu; ponowne listowanie; ścieżki FileProvider; statystyka linii/słów
 K/storage/FileSystems.kt|lista systemów plików, etykiety, pozycja w ustawieniach
 K/storage/SafFileSystem.kt, SafTrees.kt|SAF: pliki jako kopia robocza; lista folderów, nazwa od dostawcy (saf_labels:<uri>) i własna (saf_names:<uri>, rename/cleanName)
@@ -102,7 +102,7 @@ K/ui/Gutter.kt|M5l: numery linii (widok w layoutach editor_view*.xml zamiast Edi
 K/editor/FindPanel.kt|Panel szukania: pasek nad tekstem budowany w Kotlinie i wpięty na początek keyboardLayout (bez SlidingDrawer i układów right_panel_view/find_view – apply.py find_bar_layout): attach (pola, przyciski, przełączniki wrap/regex/wielkość/cały wyraz, licznik k z n z opóźnieniem 120 ms i limitem 9999 / 3 mln znaków, BackHook), toggle (akcja action_find), isOpen, refresh; jednorazowa podpowiedź find_tip_read
 K/editor/ExtraKeys.kt|M5j: wiersz dodatkowych klawiszy (KeyboardView listener + OnGlobalLayout: widoczny przy klawiaturze ekranowej), kody -101…-108 → EditorActions; pola smali keyboard, editorOuterLayout publiczne
 K/theme/Theme.kt, ThemeJson.kt, ThemeIO.kt, EditTheme.kt, ThemeCarousel.kt (karuzela: wybór motywu i kopia wbudowanego), preferences/ThemePreferences.kt|motywy (M5t3): Theme w Kotlinie (smali usunięte), wbudowane assets/themes/NN.json zminifikowane bez nagłówka, format/wersja w assets/themes/config.json (apply.py m5t3_themes z themes.properties; eksport z nagłówkiem), własne filesDir/themes/<id>.json; migracja kluczy theme.<id>.* z ustawień przy pierwszym odczycie (kolejność id jak w 1.x – indeks motywu bez zmian); ThemeJson = format bez Androida (testy hosta ThemeJson); ThemeIO: create/save/remove/copyBuiltin/importJson; edytor, ekran
-K/compat/GmsFonts.kt|czcionki dla WebView z dostawcy Google Fonts (FontsContract.fetchFonts, certyfikaty z @array/com_google_android_gms_fonts_certs) pod /gms-fonts/<rodzina>-<grubość> w AssetPages.loader; Pomoc (apply.py help_fonts) używa Google Sans 400/500/700; help_gitling – polecenie Gitlinga w files.html
+K/util/GmsFonts.kt|czcionki dla WebView z dostawcy Google Fonts (FontsContract.fetchFonts, certyfikaty z @array/com_google_android_gms_fonts_certs) pod /gms-fonts/<rodzina>-<grubość> w AssetPages.loader; Pomoc (apply.py help_fonts) używa Google Sans 400/500/700; help_gitling – polecenie Gitlinga w files.html
 fakt:smali|CodeActivity (K/CodeActivity.kt) od M5ad, bez smali z DroidEdit; EditorKeys: Alt bez Ctrl → false, skróty na ACTION_UP
 fakt:etykiety|baksmali numeruje etykiety od nowa – kotwice regex (:cond_\w+), własne etykiety z prefiksem TAG wydania (:cond_v100_…)
 fakt:skróty|prefs CSV „ctrl,shift,alt,keycode”, keycode -1 = brak; Alt tylko z Ctrl; okno skrótu bez klawiatury fiz. tylko przez ShortcutEditor; zajęte Ctrl: / K U P I; wolne Ctrl: B G H J M T (J→F4, M→F5)
@@ -117,6 +117,6 @@ fakt:cr8|apply.py cr8_display: SyntaxHighLight.doHighlighting – wysokość z t
 fakt:menu|brak menu opcji (M5n): res/menu usunięte; ⋯ nagłówka i klawisz Menu → EditorMenu.show (arkusz „Więcej”); przyciski plików/historii i edycji w EditorToolbar; akcje wiersza klawiszy (Emmet, komentarz, owiń, przenieś, wielkość liter, sortuj, powtórzone) tylko w ExtraRow i skrótach
 fakt:podpis|cert wydań SHA-256 1cb5322e4d92a990d1a2fa996e68f058da3fd04fc6d526556b1ad10e18fbef57; klucz tylko ścieżką spoza repo
 android/2.0.0/patches/icons.psv|ikony wektorowe zamiast bitmap drawable-xxhdpi (apply.py m6d_vectors): Material Symbols (svg npm @material-symbols/svg-{300..600}), waga/styl/skala dobrane dopasowaniem do bitmapy 64 px (IoU), kolor z bitmapy; nowy wiersz = nazwa|waga/styl/symbol|skala|kolor|pathData
-K/compat/BlockSyntax.kt|składnia pól bloków i skrótów Emmet (scan: $1 ${1:x} $0 \$ <zmienna>, mask, lint → Issue z kluczem snip_<key>); gramatyka jak CodeBlocks.render, host: BlockSyntax
-K/compat/BlockHighlighter.kt|kolorowanie treści w edytorze snippetów: język snippetu (SyntaxPreview, barwy bieżącego motywu) na zmaskowanej treści + znaczniki pól; EmmetBridge.preview = podgląd rozwinięcia skrótu przez silnik (niezapisana treść)
+K/emmet/BlockSyntax.kt|składnia pól bloków i skrótów Emmet (scan: $1 ${1:x} $0 \$ <zmienna>, mask, lint → Issue z kluczem snip_<key>); gramatyka jak CodeBlocks.render, host: BlockSyntax
+K/emmet/BlockHighlighter.kt|kolorowanie treści w edytorze snippetów: język snippetu (SyntaxPreview, barwy bieżącego motywu) na zmaskowanej treści + znaczniki pól; EmmetBridge.preview = podgląd rozwinięcia skrótu przez silnik (niezapisana treść)
 K/util/CustomFonts.kt|własne czcionki edytora: files/fonts (TTF/OTF/TTC, max 10 plików po 5 MB), import przez SAF w tle (rozmiar, nagłówek, WOFF odrzucone, Typeface.createFromFile; DEFAULT = niepoprawny), fontFace = custom:<plik>, znacznik wczytywania chroni przed zapętleniem awarii; FontUtils.getTypeface obsługuje custom:; Preferences: pozycje „Dodaj/Usuń własną czcionkę” w liście kroju

@@ -9,7 +9,6 @@ import android.provider.Settings
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MenuItem
-import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.EditText
@@ -19,8 +18,8 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
-import com.code.ide.compat.AppUi
-import com.code.ide.compat.StorageAccess
+import com.code.ide.ui.AppUi
+import com.code.ide.storage.StorageAccess
 
 /**
  * Ustawienia → Pamięć i foldery: stan dostępu do pamięci współdzielonej, foldery SAF

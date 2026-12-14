@@ -4,8 +4,6 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.DialogInterface
 import android.content.Intent
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.Gravity
@@ -21,7 +19,7 @@ import com.code.ide.theme.EditTheme
 import com.code.ide.theme.Theme
 import com.code.ide.theme.ThemeCard
 import com.code.ide.theme.ThemeIO
-import com.code.ide.compat.AppUi
+import com.code.ide.ui.AppUi
 
 /**
  * Motywy własne (M4d): jeden ekran – lista motywów z podglądem i akcjami (nowy, kopia wbudowanego,
@@ -63,7 +61,7 @@ open class ThemePreferences : Activity() {
     }
 
     /** Wstecz z edytora motywu wraca do listy (z pytaniem o niezapisane zmiany). */
-    private val back = com.code.ide.compat.BackHook(this) { @Suppress("DEPRECATION") onBackPressed() }
+    private val back = com.code.ide.ui.BackHook(this) { @Suppress("DEPRECATION") onBackPressed() }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (item.itemId == android.R.id.home) { @Suppress("DEPRECATION") onBackPressed(); return true }

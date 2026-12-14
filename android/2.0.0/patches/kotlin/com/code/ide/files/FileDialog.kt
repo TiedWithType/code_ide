@@ -14,7 +14,7 @@ import com.code.ide.fs.implementation.FSFile
 import com.code.ide.fs.implementation.FSFolder
 import com.code.ide.fs.implementation.FileSystem
 import com.code.ide.util.StringFormatter
-import com.code.ide.compat.AppUi
+import com.code.ide.ui.AppUi
 import com.code.ide.files.FileActivity
 import com.code.ide.files.FileKinds
 

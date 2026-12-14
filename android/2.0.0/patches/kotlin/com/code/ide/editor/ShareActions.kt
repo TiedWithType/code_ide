@@ -10,8 +10,8 @@ import android.webkit.MimeTypeMap
 import android.widget.Toast
 import com.code.ide.document.Document
 import com.code.ide.R
-import com.code.ide.compat.AppUi
-import com.code.ide.compat.StorageAccess
+import com.code.ide.ui.AppUi
+import com.code.ide.storage.StorageAccess
 import java.io.File
 import java.util.Locale
 

@@ -26,8 +26,8 @@ import com.code.ide.fs.tasks.ListFilesTask
 import com.code.ide.fs.tasks.listeners.CreateFolderListener
 import com.code.ide.fs.tasks.listeners.FileListingListener
 import com.code.ide.util.Buttonizer
-import com.code.ide.compat.AppText
-import com.code.ide.compat.AppUi
+import com.code.ide.ui.AppText
+import com.code.ide.ui.AppUi
 
 /**
  * Okno Otwórz / Zapisz jako (M4b): osobna aktywność zamiast pełnoekranowego Dialogu.
@@ -164,7 +164,7 @@ class FileActivity : Activity() {
         name.requestFocus()
     }
 
-    private val back = com.code.ide.compat.BackHook(this) { @Suppress("DEPRECATION") onBackPressed() }
+    private val back = com.code.ide.ui.BackHook(this) { @Suppress("DEPRECATION") onBackPressed() }
 
     private fun changeFolder(target: FSFolder) {
         folder = target

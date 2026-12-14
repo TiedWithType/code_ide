@@ -11,7 +11,7 @@ import android.view.ViewGroup
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
-import com.code.ide.compat.AppUi
+import com.code.ide.ui.AppUi
 
 /**
  * Okno-karuzela kart motywów (kod czcionką i rozmiarem edytora): u góry nazwa karty na środku (zmienia się przy

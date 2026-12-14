@@ -15,11 +15,11 @@ import com.code.ide.editor.MessageBarController
 import com.code.ide.fs.implementation.local.LocalFileSystem
 import com.code.ide.document.Document
 import com.code.ide.util.FontUtils
-import com.code.ide.compat.AppText
-import com.code.ide.compat.AppUi
-import com.code.ide.compat.ExtraRow
-import com.code.ide.compat.ReadOnlyGuard
-import com.code.ide.compat.StorageAccess
+import com.code.ide.ui.AppText
+import com.code.ide.ui.AppUi
+import com.code.ide.ui.ExtraRow
+import com.code.ide.editor.ReadOnlyGuard
+import com.code.ide.storage.StorageAccess
 import com.code.ide.ui.Gutter
 
 /**

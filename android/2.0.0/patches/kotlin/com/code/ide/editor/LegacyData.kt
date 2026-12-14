@@ -5,7 +5,7 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.preference.PreferenceManager
-import com.code.ide.compat.AppUi
+import com.code.ide.ui.AppUi
 import java.io.File
 
 /**

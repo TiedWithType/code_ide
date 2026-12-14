@@ -7,7 +7,7 @@ import com.code.ide.fs.implementation.FileSystem
 import com.code.ide.fs.implementation.local.LocalFile
 import com.code.ide.fs.implementation.local.LocalFolder
 import com.code.ide.fs.implementation.local.LocalFileSystem
-import com.code.ide.compat.PlatformCompat
+import com.code.ide.util.PathGuard
 import java.io.File
 import java.io.IOException
 
@@ -51,7 +51,7 @@ class AppStorageFileSystem(root: File) : LocalFileSystem() {
     }
 
     private fun inside(file: File): Boolean = try {
-        PlatformCompat.contains(file.canonicalPath, root.canonicalPath)
+        PathGuard.contains(file.canonicalPath, root.canonicalPath)
     } catch (e: IOException) {
         false
     }

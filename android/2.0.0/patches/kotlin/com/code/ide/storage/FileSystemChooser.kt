@@ -13,7 +13,7 @@ import android.widget.TextView
 import com.code.ide.fs.implementation.FileSystem
 import com.code.ide.fs.implementation.local.LocalFileSystem
 import com.code.ide.fs.implementation.recent.RecentFileSystem
-import com.code.ide.compat.AppUi
+import com.code.ide.ui.AppUi
 
 /**
  * Wybór systemu plików (Otwórz, Zapisz jako): tytuł bez ikony, sekcje jak w „Pamięć i foldery” – pamięć

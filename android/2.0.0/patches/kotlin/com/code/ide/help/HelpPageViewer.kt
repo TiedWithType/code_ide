@@ -11,8 +11,8 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.webkit.WebViewAssetLoader
-import com.code.ide.compat.AssetPages
-import com.code.ide.compat.HelpLink
+import com.code.ide.help.AssetPages
+import com.code.ide.help.HelpLink
 
 /**
  * Pomoc offline (assets/help):
@@ -27,7 +27,7 @@ import com.code.ide.compat.HelpLink
  */
 class HelpPageViewer : Activity() {
     private lateinit var web: WebView
-    private val back = com.code.ide.compat.BackHook(this) { if (web.canGoBack()) web.goBack() }
+    private val back = com.code.ide.ui.BackHook(this) { if (web.canGoBack()) web.goBack() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

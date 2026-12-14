@@ -1,6 +1,6 @@
 package com.code.ide.syntax
 
-import com.code.ide.compat.LongLines
+import com.code.ide.textops.LongLines
 
 /** Line layout of the highlighted text (LineIndex in the app, a plain list in host tests). */
 interface HighlightLines {

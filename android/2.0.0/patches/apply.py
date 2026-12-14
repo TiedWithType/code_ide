@@ -5,7 +5,7 @@ Schemat wydania SemVer: zmiany poprzedniego wydania są już w bazowym APK; tu t
 plus mechanizmy stałe (numer w pomocy, tryby składni, Emmet). Kod Kotlin (`patches/kotlin`) budowany w całości
 do classes3.dex. Wersję w `apktool.yml` ustawia `build.sh`.
 2.0.0 / M1: dex kompresowany, tryby składni minifikowane, bez resztek Play Services i starego koła kolorów,
-util.Base64 → com.code.ide.compat.B64, bez requestLegacyExternalStorage.
+util.Base64 → com.code.ide.util.B64, bez requestLegacyExternalStorage.
 
 Użycie: apply.py <projekt apktool> <katalog łatki>
         apply.py --version-code
@@ -263,7 +263,7 @@ def manifest(R):
 
 # ---------------------------------------------------------------- M1: Base64 → B64 (Kotlin)
 def base64(R):
-    old, new = 'Lcom/aor/droidedit/util/Base64;', 'Lcom/code/ide/compat/B64;'
+    old, new = 'Lcom/aor/droidedit/util/Base64;', 'Lcom/code/ide/util/B64;'
     calls = {'->encodeBytes([B)Ljava/lang/String;', '->decode(Ljava/lang/String;)[B'}
     n = 0
     for f in R.glob('smali*/**/*.smali'):
@@ -432,12 +432,12 @@ M4A_PROVIDER_OLD = ('<provider android:authorities="com.code.ide.files" android:
                     '            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/compat_file_paths"/>\n'
                     '        </provider>')
 M4A_PROVIDER_NEW = ('<provider android:authorities="com.code.ide.files" android:exported="false" '
-                    'android:grantUriPermissions="true" android:name="com.code.ide.compat.FileShare"/>')
+                    'android:grantUriPermissions="true" android:name="com.code.ide.storage.FileShare"/>')
 
 
 def m4a_support(R):
     """support.v4 (smali) zastąpione: DrawerLayout → com.code.ide.ui.SideDrawer, FileProvider →
-    com.code.ide.compat.FileShare (bez xml/compat_file_paths); PullToRefreshListView (+ nagłówek) → RefreshListView."""
+    com.code.ide.storage.FileShare (bez xml/compat_file_paths); PullToRefreshListView (+ nagłówek) → RefreshListView."""
     sup = list(R.glob('smali*/android/support/**/*.smali'))
     ptr = list(R.glob('smali*/com/aor/droidedit/custom/PullToRefreshListView*.smali'))
     assert len(sup) > 150 and len(ptr) == 3, (len(sup), len(ptr))
@@ -527,7 +527,7 @@ M5A_STRINGS = {
 }
 
 ED = 'Lcom/aor/droidedit/DroidEditActivity;'
-GUARD = 'invoke-static/range {p0 .. p0}, Lcom/code/ide/compat/ReadOnlyGuard;->apply(Lcom/aor/droidedit/DroidEditActivity;)V'
+GUARD = 'invoke-static/range {p0 .. p0}, Lcom/code/ide/editor/ReadOnlyGuard;->apply(Lcom/aor/droidedit/DroidEditActivity;)V'
 DEFAULT_ENC = 'Lcom/aor/droidedit/document/Encoding;->getDefaultEncoding(Landroid/content/Context;)Lcom/aor/droidedit/document/Encoding;'
 
 
@@ -1194,7 +1194,7 @@ def m7_back(R):
     iget-object v2, p0, {DA}->currentTheme:Lcom/aor/droidedit/theme/Theme;
     invoke-virtual {{v2}}, Lcom/aor/droidedit/theme/Theme;->getBackground()I
     move-result v2
-    invoke-static {{p0, v2}}, Lcom/code/ide/compat/AppUi;->windowBackground(Landroid/app/Activity;I)V
+    invoke-static {{p0, v2}}, Lcom/code/ide/ui/AppUi;->windowBackground(Landroid/app/Activity;I)V
 """, 'changeTheme: tło okna')
     wr(f, s)
     print('  M7: enableOnBackInvokedCallback=true, tło okna edytora w kolorze motywu')
@@ -1881,6 +1881,22 @@ def find_bar_layout(R):
     print(f'  panel szukania: pasek z Kotlina, zasoby szuflady usunięte ({k})')
 
 
+# klasy Kotlin przeniesione z com.code.ide.compat (stara nazwa → (nowa nazwa, pakiet)); w bazie 1.0.0 odwołują się do nich manifest, układy i smali
+MOVED = {'AppText': ('AppText', 'ui'), 'AppUi': ('AppUi', 'ui'), 'AssetPages': ('AssetPages', 'help'), 'AtomicStore': ('AtomicStore', 'document'), 'B64': ('B64', 'util'), 'BackHook': ('BackHook', 'ui'), 'BlockHighlighter': ('BlockHighlighter', 'emmet'), 'BlockSyntax': ('BlockSyntax', 'emmet'), 'CloseFileDialogUi': ('CloseFileDialogUi', 'ui'), 'CodeBlocks': ('CodeBlocks', 'emmet'), 'DocumentStreamWriter': ('DocumentStreamWriter', 'document'), 'EditorAssist': ('EditorAssist', 'editor'), 'EmmetBridge': ('EmmetBridge', 'emmet'), 'EmmetFields': ('EmmetFields', 'emmet'), 'EmmetSnippetEditActivity': ('EmmetSnippetEditActivity', 'emmet'), 'EmmetSnippets': ('EmmetSnippets', 'emmet'), 'EmmetSnippetsActivity': ('EmmetSnippetsActivity', 'emmet'), 'ExtraRow': ('ExtraRow', 'ui'), 'FieldRanges': ('FieldRanges', 'textops'), 'FileShare': ('FileShare', 'storage'), 'GmsFonts': ('GmsFonts', 'util'), 'HelpLink': ('HelpLink', 'help'), 'LargeFileGuard': ('LargeFileGuard', 'document'), 'LineActions': ('LineActions', 'textops'), 'LineComments': ('LineComments', 'textops'), 'LineText': ('LineText', 'textops'), 'LongLines': ('LongLines', 'textops'), 'MenuTransitions': ('MenuTransitions', 'ui'), 'PairRules': ('PairRules', 'textops'), 'PieceTableFactory': ('PieceTableFactory', 'document'), 'PlatformCompat': ('PathGuard', 'util'), 'ReadOnlyGuard': ('ReadOnlyGuard', 'editor'), 'RecoveryTicker': ('RecoveryTicker', 'document'), 'RetryListing': ('RetryListing', 'fs/tasks'), 'ScrollKeyboardView': ('ScrollKeyboardView', 'ui'), 'ShortcutEditor': ('ShortcutEditor', 'settings'), 'SnippetData': ('SnippetData', 'emmet'), 'StateIo': ('StateIo', 'document'), 'StorageAccess': ('StorageAccess', 'storage'), 'TagPairs': ('TagPairs', 'textops'), 'TagRename': ('TagRename', 'textops'), 'UriBridge': ('UriBridge', 'storage'), 'WordCount': ('WordCount', 'textops')}
+
+
+def moved_names(R):
+    """Odwołania z bazy 1.0.0 do klas z dawnego pakietu com.code.ide.compat → nowe pakiety (manifest, układy, smali)."""
+    def fix(t):
+        for old, (new, pkg) in MOVED.items():
+            t = t.replace(f'com.code.ide.compat.{old}', f'com.code.ide.{pkg.replace("/", ".")}.{new}')
+            t = re.sub(rf'Lcom/code/ide/compat/{old}([;$])', lambda m: f'Lcom/code/ide/{pkg}/{new}{m.group(1)}', t)
+        return t
+    for q in [R/'AndroidManifest.xml', *R.glob('res/layout*/*.xml'), *R.glob('smali*/**/*.smali')]:
+        t = rd(q); u = fix(t)
+        if u != t: wr(q, u)
+
+
 def m5ad_packages(R):
     """M5ad (2): bez śladu po DroidEdit: klasy R → com.code.ide.R, pro/R usunięte; manifest (CodeActivity,
     help.HelpPageViewer, settings.*), widoki w układach (com.code.ide.editor.*), styl DroidEdit.Theme → Code.Theme.
@@ -1994,6 +2010,7 @@ def main(root, patch):
     m5ac_activity(R)
     m5ad_views(R)
     find_bar_layout(R)
+    moved_names(R)
     m5ad_packages(R)
     r_fields(R)
     syntax_modes(R, repo)

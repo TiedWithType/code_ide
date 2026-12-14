@@ -6,8 +6,8 @@ import android.graphics.Rect
 import android.inputmethodservice.KeyboardView
 import android.view.View
 import android.view.ViewTreeObserver
-import com.code.ide.compat.EditorAssist
-import com.code.ide.compat.EmmetFields
+import com.code.ide.editor.EditorAssist
+import com.code.ide.emmet.EmmetFields
 
 /**
  * Wiersz dodatkowych klawiszy nad klawiaturą ekranową:

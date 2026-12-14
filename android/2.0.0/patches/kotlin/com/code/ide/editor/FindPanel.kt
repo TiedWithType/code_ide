@@ -29,9 +29,9 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.ToggleButton
-import com.code.ide.compat.AppUi
-import com.code.ide.compat.BackHook
-import com.code.ide.compat.Ui
+import com.code.ide.ui.AppUi
+import com.code.ide.ui.BackHook
+import com.code.ide.ui.Ui
 import com.code.ide.util.TooltipListener
 
 /**

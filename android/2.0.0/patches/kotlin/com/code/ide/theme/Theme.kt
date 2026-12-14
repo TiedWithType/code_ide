@@ -1,11 +1,8 @@
 package com.code.ide.theme
 
-import com.code.ide.CodeActivity
 
 import android.content.Context
-import android.preference.PreferenceManager
 import android.util.Log
-import com.code.ide.R
 import com.code.ide.syntax.ModeCatalogHandler
 import com.code.ide.syntax.ModeProvider
 import com.code.ide.syntax.XMLUtilities

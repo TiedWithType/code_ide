@@ -147,13 +147,13 @@ class Gutter @JvmOverloads constructor(context: Context, attrs: AttributeSet? = 
             return n
         }
 
-        private fun gutter(a: CodeActivity): Gutter? = a.findViewById(com.code.ide.compat.AppUi.id(a, "lineNumbers", "id"))
+        private fun gutter(a: CodeActivity): Gutter? = a.findViewById(com.code.ide.ui.AppUi.id(a, "lineNumbers", "id"))
 
         /** Ustawienie „Numery linii” (dawne changeLineNumbers): widoczność numerów i kreski oddzielającej. */
         @JvmStatic
         fun apply(a: CodeActivity, visible: Boolean) {
             val g = gutter(a) ?: return
-            val divider = a.findViewById<View>(com.code.ide.compat.AppUi.id(a, "lineDivider", "id"))
+            val divider = a.findViewById<View>(com.code.ide.ui.AppUi.id(a, "lineDivider", "id"))
             a.updateLineCount = visible
             g.visibility = if (visible) View.VISIBLE else View.GONE
             divider?.visibility = g.visibility

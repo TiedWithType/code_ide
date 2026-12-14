@@ -419,7 +419,7 @@ class TokenMarker {
                 if ((c != '$' && c != '~') || i == text.size - 1 || !Character.isDigit(text[i + 1])) {
                     b.append(c)
                 } else {
-                    val group = m.group(text[i + 1] - '0')
+                    val group = m.group(text[i + 1] - '0') ?: ""   // grupa, która nie wzięła udziału w dopasowaniu = pusty tekst (bez NPE)
                     if (c == '$') {
                         b.append(if (escape) "\\Q" + group.replace("\\E", "\\\\E") + "\\E" else group)
                     } else if (group.length == 1) {

@@ -5,11 +5,11 @@ import com.code.ide.CodeActivity
 import android.app.AlertDialog
 import android.os.Bundle
 import com.code.ide.document.Document
-import com.code.ide.compat.AppUi
-import com.code.ide.compat.EditorAssist
-import com.code.ide.compat.EmmetBridge
-import com.code.ide.compat.RecoveryTicker
-import com.code.ide.compat.StateIo
+import com.code.ide.ui.AppUi
+import com.code.ide.editor.EditorAssist
+import com.code.ide.emmet.EmmetBridge
+import com.code.ide.document.RecoveryTicker
+import com.code.ide.document.StateIo
 
 /**
  * Stan aktywności: karty między uruchomieniami, punkt odzyskiwania, wyjście.

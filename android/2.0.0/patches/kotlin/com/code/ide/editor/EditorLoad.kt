@@ -14,8 +14,8 @@ import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import com.code.ide.document.Document
-import com.code.ide.compat.AppUi
-import com.code.ide.compat.Ui
+import com.code.ide.ui.AppUi
+import com.code.ide.ui.Ui
 
 /**
  * Wczytanie tekstu bieżącego dokumentu do edytora (M5o).
@@ -36,8 +36,8 @@ object EditorLoad {
     fun update(a: CodeActivity, keep: Boolean) {
         val d = a.compatDocument() as? Document
         val host = a.editorOuterLayout
-        host?.findViewWithTag<View>(TAG)?.let { host.removeView(it) }   // poprzednie, jeszcze niewczytane
-        if (d == null || host == null || d.textLength() < LARGE || a.isFinishing) { EditorController.update(a, keep); return }
+        host.findViewWithTag<View>(TAG)?.let { host.removeView(it) }   // poprzednie, jeszcze niewczytane
+        if (d == null || d.textLength() < LARGE || a.isFinishing) { EditorController.update(a, keep); return }
         val card = overlay(a, d.getName())
         host.addView(card, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         var started = false

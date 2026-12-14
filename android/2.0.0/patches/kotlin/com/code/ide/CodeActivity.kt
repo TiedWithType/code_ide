@@ -20,8 +20,8 @@ import android.widget.ToggleButton
 import com.code.ide.editor.ObservableEditText
 import com.code.ide.editor.ObservableScrollView
 import com.code.ide.document.Document
-import com.code.ide.compat.RetryListing
-import com.code.ide.compat.StorageAccess
+import com.code.ide.fs.tasks.RetryListing
+import com.code.ide.storage.StorageAccess
 
 /**
  * Główna aktywność edytora. Trzyma widoki i stan, a logika jest w obiektach Editor*, FileActions, SearchReplace i in.

@@ -6,11 +6,10 @@ import android.content.Intent
 import android.util.Log
 import android.widget.Toast
 import com.code.ide.document.Document
-import com.code.ide.fs.implementation.FSFile
 import com.code.ide.fs.implementation.local.LocalFile
 import com.code.ide.fs.implementation.local.LocalFileSystem
-import com.code.ide.compat.AppUi
-import com.code.ide.compat.UriBridge
+import com.code.ide.ui.AppUi
+import com.code.ide.storage.UriBridge
 import java.io.File
 
 /**

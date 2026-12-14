@@ -17,9 +17,9 @@ import android.widget.LinearLayout
 import android.widget.Switch
 import android.widget.TextView
 import com.code.ide.document.Document
-import com.code.ide.compat.AppUi
-import com.code.ide.compat.ReadOnlyGuard
-import com.code.ide.compat.Ui
+import com.code.ide.ui.AppUi
+import com.code.ide.editor.ReadOnlyGuard
+import com.code.ide.ui.Ui
 
 /**
  * „Więcej” (przycisk ⋯ nagłówka i klawisz Menu; M5n): dolny arkusz w stylu Material 3 zamiast listy menu opcji.

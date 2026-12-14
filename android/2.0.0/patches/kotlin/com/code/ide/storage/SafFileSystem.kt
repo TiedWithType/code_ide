@@ -14,7 +14,7 @@ import com.code.ide.fs.implementation.FSFolder
 import com.code.ide.fs.implementation.FileSystem
 import com.code.ide.fs.tasks.listeners.DownloadListener
 import com.code.ide.fs.tasks.listeners.UploadListener
-import com.code.ide.compat.UriBridge
+import com.code.ide.storage.UriBridge
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream

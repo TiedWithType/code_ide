@@ -8,7 +8,7 @@ import android.os.Looper
 import android.text.TextUtils
 import android.view.View
 import android.widget.TextView
-import com.code.ide.compat.AppUi
+import com.code.ide.ui.AppUi
 
 /** Pasek wskazówki z przyciskiem „rozumiem” (undobar): znika po 15 s albo po dotknięciu przycisku. */
 class MessageBarController(private val bar: View, private val listener: MessageListener) {

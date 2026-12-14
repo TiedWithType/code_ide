@@ -6,7 +6,7 @@ import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.widget.ListView
-import com.code.ide.compat.AppUi
+import com.code.ide.ui.AppUi
 
 /**
  * File list of the side drawer with "pull down to reload". No header row – item positions are those of the adapter. While the list

@@ -83,7 +83,7 @@ class SideDrawer @JvmOverloads constructor(context: Context, attrs: AttributeSet
     }
 
     /** Wstecz zamyka otwartą szufladę (przewidywany gest wstecz – [BackHook]). */
-    private val back by lazy { (context as? android.app.Activity)?.let { com.code.ide.compat.BackHook(it) { closeDrawers() } } }
+    private val back by lazy { (context as? android.app.Activity)?.let { com.code.ide.ui.BackHook(it) { closeDrawers() } } }
 
     private fun setOffset(value: Float) {
         offset = value.coerceIn(0f, 1f)

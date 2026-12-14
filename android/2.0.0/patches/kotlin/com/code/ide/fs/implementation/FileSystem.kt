@@ -5,11 +5,10 @@ package com.code.ide.fs.implementation
 import android.content.Context
 import android.util.Log
 import com.code.ide.document.DocumentIo
-import com.code.ide.fs.exception.FSException
 import com.code.ide.fs.tasks.listeners.DownloadListener
 import com.code.ide.fs.tasks.listeners.UploadListener
 import com.code.ide.R
-import com.code.ide.compat.B64
+import com.code.ide.util.B64
 import com.code.ide.storage.FileSystems
 import java.io.File
 import java.io.Serializable

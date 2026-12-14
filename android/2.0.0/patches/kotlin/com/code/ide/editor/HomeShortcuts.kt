@@ -7,7 +7,7 @@ import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.util.Log
 import com.code.ide.CodeActivity
-import com.code.ide.compat.B64
+import com.code.ide.util.B64
 import com.code.ide.fs.implementation.FSFile
 import com.code.ide.fs.implementation.FsJson
 import org.json.JSONObject

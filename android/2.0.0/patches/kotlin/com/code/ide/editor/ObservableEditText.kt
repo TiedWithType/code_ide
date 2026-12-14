@@ -1,7 +1,6 @@
 package com.code.ide.editor
 
 import android.content.Context
-import android.graphics.Paint
 import android.preference.PreferenceManager
 import android.text.Spanned
 import android.text.style.BackgroundColorSpan
@@ -12,7 +11,7 @@ import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import android.widget.EditText
-import com.code.ide.compat.EditorAssist
+import com.code.ide.editor.EditorAssist
 import com.code.ide.compat.LineIndex
 import com.code.ide.compat.PieceTableFactory
 

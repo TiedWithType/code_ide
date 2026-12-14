@@ -29,9 +29,9 @@ import android.widget.Toast
 import com.code.ide.document.Document
 import com.code.ide.settings.Preferences
 import com.code.ide.util.ColorPickerDialog
-import com.code.ide.compat.AppUi
-import com.code.ide.compat.LineText
-import com.code.ide.compat.StorageAccess
+import com.code.ide.ui.AppUi
+import com.code.ide.textops.LineText
+import com.code.ide.storage.StorageAccess
 import java.io.File
 import java.util.Locale
 

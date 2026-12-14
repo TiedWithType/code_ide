@@ -11,7 +11,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.code.ide.util.FontTypes
 import com.code.ide.util.FontUtils
-import com.code.ide.compat.AppUi
+import com.code.ide.ui.AppUi
 
 /**
  * Wspólna karta motywu: nazwa + podgląd kodu (TypeScript, silnik składni – [EditTheme.sample]) na tle motywu,

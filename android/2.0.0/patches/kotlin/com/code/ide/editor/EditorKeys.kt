@@ -9,9 +9,9 @@ import android.widget.EditText
 import android.widget.Toast
 import com.code.ide.document.Document
 import com.code.ide.settings.Shortcut
-import com.code.ide.compat.AppUi
-import com.code.ide.compat.EditorAssist
-import com.code.ide.compat.EmmetFields
+import com.code.ide.ui.AppUi
+import com.code.ide.editor.EditorAssist
+import com.code.ide.emmet.EmmetFields
 
 /**
  * Klawiatura sprzętowa w edytorze.

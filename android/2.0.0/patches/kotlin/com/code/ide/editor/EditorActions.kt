@@ -3,9 +3,9 @@ package com.code.ide.editor
 import com.code.ide.CodeActivity
 
 import com.code.ide.document.Document
-import com.code.ide.compat.EmmetBridge
-import com.code.ide.compat.LineActions
-import com.code.ide.compat.LineComments
+import com.code.ide.emmet.EmmetBridge
+import com.code.ide.textops.LineActions
+import com.code.ide.textops.LineComments
 
 /**
  * Rejestr akcji edytora (M5c): identyfikator = nazwa zasobu pozycji menu (`action_save` …).

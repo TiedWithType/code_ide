@@ -12,7 +12,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import com.code.ide.R
-import com.code.ide.compat.AppText
+import com.code.ide.ui.AppText
 import java.util.Locale
 import kotlin.math.ln
 import kotlin.math.pow

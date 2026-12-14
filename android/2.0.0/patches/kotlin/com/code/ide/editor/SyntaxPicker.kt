@@ -12,7 +12,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
-import com.code.ide.compat.AppUi
+import com.code.ide.ui.AppUi
 import com.code.ide.theme.Theme
 import java.util.Locale
 
