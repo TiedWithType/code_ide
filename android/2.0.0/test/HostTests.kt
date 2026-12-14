@@ -930,6 +930,17 @@ fun fontSize() {
 
 fun themeJson() {
     val J = com.code.ide.theme.ThemeJson
+    // pakiet docs/themes/visual-impressions: każdy plik czytelny, nazwa i autor, kolor dla każdego z 19 tokenów
+    val pack = listOf("../../docs/themes/visual-impressions", "docs/themes/visual-impressions").map { java.io.File(it) }.firstOrNull { it.isDirectory }
+    if (pack == null) println("motywy z docs: pominięte (brak katalogu)") else {
+        val files = pack.listFiles { f -> f.name.endsWith(".json") }!!.sorted()
+        check("motywy z docs: są pliki", files.size >= 8) { files.size.toString() }
+        for (f in files) {
+            val t = f.readText(); val m = J.parse(t)
+            check("motyw ${f.name}: odczyt, nazwa, autor", m != null && m.name != null && m.author != null)
+            check("motyw ${f.name}: wszystkie tokeny", (0 until J.SLOTS).all { t.contains("\"" + J.tokenName(it) + "\"") })
+        }
+    }
     // wybrany motyw po zmianie listy własnych (18 wbudowanych; kolejność własnych: id jako tekst)
     eq("wybór: wbudowany bez zmian", J.remap(5, 18, listOf("0", "1"), listOf("1")), 5)
     eq("wybór: własny po usunięciu wcześniejszego", J.remap(19, 18, listOf("0", "1"), listOf("1")), 18)

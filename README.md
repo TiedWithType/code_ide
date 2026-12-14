@@ -17,21 +17,28 @@
 
 ## English
 
-A code editor for Android (a redesigned DroidEdit): Material 3 look, 18 themes with a colour for every syntax token, 237 syntax modes, Emmet, your own code blocks, any storage via the system folder picker.
+**Code IDE** is a code and text editor for Android: tabs, syntax highlighting for 220 languages, Emmet, your own snippets and code blocks, regex search and replace, themes with a colour for every syntax token, and any storage through the system folder picker. It started as a modified build of DroidEdit (André Restivo); since 2.0.0 it is an app of its own, written in Kotlin (`com.code.ide`).
 
-### 1.0.0 “Inkwell” — first SemVer release
-Installs as an update of 2026.12.15 (same signing key). minSdk 31, targetSdk 34. Notes: Release page.
+### 2.0.0 “Quill”
+minSdk 31, targetSdk 34, same signing key as 1.0.0. **Data saved by 1.x (tabs, recent files, folders, themes, snippets, settings) cannot be read** – export your snippets and themes in 1.0.0 before updating; files on the device are not affected. Notes: Release page.
 
-- **Line actions** — move lines `Ctrl+↑/↓`, change case `Ctrl+U`, sort `Ctrl+P`, remove duplicates `Ctrl+I`; in the Edit menu, shortcuts configurable.
-- **Editing row** — Settings → Editor: the extra keys row continues with the actions (one row, swipe sideways). The Emmet suggestion bar sits above it.
-- **Shortcut editing by touch** — tap Ctrl/Shift/Alt and pick the key from a list; no hardware keyboard needed.
-- **Nushell** syntax mode (`*.nu`); **folder names** — name folders from other apps (SAF) yourself, e.g. “Termux”.
-- **Fixes** — Emmet, toggle comment and tag-pair rename see blocks starting far above the cursor; wrap keeps its dialog on an invalid abbreviation; read-only mode blocks all text-changing actions.
+- **Rewritten in Kotlin** – no DroidEdit code left; smaller APK, atomic saving, faster highlighting (modes compiled at build time).
+- **New editor screen** – two-row toolbar, tabs, a *More* sheet; find & replace dialog with regex, `$1` groups and one-step undo; colour picker (HEX/RGB/HSL, alpha, recent colours).
+- **Snippets and code blocks** – separate screens (languages → groups → entries), editor with live preview and warnings, variables in shortcuts (`tbl:<cols>x<rows>`) that also expand when typed partially, snippets composed of other snippets.
+- **Look** – theme carousel with a code preview, custom themes with name and author, your own fonts (TTF/OTF), decimal font size.
+- **Languages** – picker with real names and search; 28 new modes (R, SQL, SCSS, Vue, Svelte, Zig, Nix…), updated keywords.
+- **Files** – UTF-8 only (other encodings open read-only), coloured file list, clearer storage chooser.
 
-Also in the line since 2026.12.13: custom Emmet snippets and code blocks with `${1:fields}`, suggestion bar, app storage (`/data/data/com.code.ide`) and SAF folders (Termux, SD, cloud) in Open/Save, Material 3 dialogs, toggle comment `Ctrl+/`, wrap with abbreviation `Ctrl+K`.
+### What it can do
+Edit UTF-8 text and code with tabs, undo/redo, line actions (move, duplicate, sort, case, comment), regex search and replace, highlighting for 220 languages, Emmet 2.4.11 in HTML/CSS/JSX, your own Emmet snippets and code blocks with fields, mirrors and variables, configurable keyboard shortcuts, files in device storage, app storage and folders of other apps (SD card, USB, cloud, Termux), sharing, HTML preview, home-screen shortcuts, session recovery.
 
-### Example snippets
-[`docs/code-ide-snippets.json`](docs/code-ide-snippets.json) is a sample file for **Settings → Emmet snippets & code blocks → Import JSON** (format v3). Groups `core` are enabled for `html` and `typescript`.
+### What it cannot do (yet)
+No code completion, linting, building or running code; no Git (pair it with a Git app), terminal or search across files; no editing of non-UTF-8 files or files over 1 MB; no split view, multiple cursors or code folding. Planned for 2.x: select next occurrence, jump to matching bracket, JSON formatting, symbol navigation.
+
+### Example snippets, preset and themes
+Step-by-step instructions: [docs/README.md](docs/README.md). **“Visual Impressions”** — 8 custom themes in [`docs/themes/visual-impressions.zip`](docs/themes/visual-impressions.zip) (Settings → Appearance → Manage Custom Themes → Import theme…).
+
+[`docs/code-ide-snippets.json`](docs/code-ide-snippets.json) is a sample file for **Settings → Emmet snippets / Code blocks → Import all (JSON)** (format v3). Groups `core` are enabled for `html` and `typescript`.
 
 [`docs/code-ide-preset.json`](docs/code-ide-preset.json) is a ready-to-use preset (137 entries, 12 languages): Emmet building blocks for HTML that compose into bigger ones (`landing:<title>` → `hero:Witaj` + `cards:3` → `card` → `btn-ok`), Emmet CSS shorthands, and code blocks for JS/TS, Kotlin, Java, Python, shell, SQL, Markdown, smali and all languages (`*`). Variables work also when not typed: `cls:` expands with `<Name>` as a field.
 
@@ -50,25 +57,32 @@ Also in the line since 2026.12.13: custom Emmet snippets and code blocks with `$
 Sources of one release: `android/<version>/` (`build.sh`, `patches/apply.py`, Kotlin in `patches/kotlin`, host tests in `test/`). It is built from the **published APK of the previous release**; `tools/check_apk.sh` verifies the result. Syntax modes: `syntax/`, Emmet: `android/emmet/`. See [CLAUDE.md](CLAUDE.md), [VERSIONING.md](VERSIONING.md), [RULES.md](RULES.md).
 
 ### History
-Releases before 1.0.0 (dated, “Expressive You”) are kept with their full history on the branch [`expressive-you`](../../tree/expressive-you); their APKs are in [Releases](../../releases).
+1.x “Inkwell” (1.0.0) is on the [Releases](../../releases) page. Releases before 1.0.0 (dated, “Expressive You”) are kept with their full history on the branch [`expressive-you`](../../tree/expressive-you); their APKs are in [Releases](../../releases).
 
 ## Polski
 
-Edytor kodu na Androida (przeprojektowany DroidEdit): wygląd Material 3, 18 motywów z osobnym kolorem dla każdego tokenu składni, 237 trybów składni, Emmet, własne bloki kodu, dowolna pamięć przez systemowy wybór folderu.
+**Code IDE** to edytor kodu i tekstu na Androida: karty, kolorowanie składni 220 języków, Emmet, własne snippety i bloki kodu, szukanie i zamiana z wyrażeniami regularnymi, motywy z kolorem dla każdego tokenu składni i dowolna pamięć przez systemowy wybór folderu. Powstał jako zmodyfikowany DroidEdit (André Restivo); od 2.0.0 to osobna aplikacja napisana w Kotlinie (`com.code.ide`).
 
-### 1.0.0 „Inkwell” — pierwsze wydanie SemVer
-Instaluje się jako aktualizacja 2026.12.15 (ten sam klucz podpisu). minSdk 31, targetSdk 34. Opis: strona Release.
+### 2.0.0 „Quill”
+minSdk 31, targetSdk 34, ten sam klucz podpisu co 1.0.0. **Dane zapisane przez 1.x (karty, ostatnie pliki, foldery, motywy, snippety, ustawienia) nie są odczytywane** – przed aktualizacją wyeksportuj w 1.0.0 snippety i motywy; pliki na urządzeniu zostają. Opis: strona Release.
 
-- **Akcje na liniach** — przenieś linie `Ctrl+↑/↓`, wielkość liter `Ctrl+U`, sortuj `Ctrl+P`, usuń powtórzenia `Ctrl+I`; w menu Edycja, skróty do zmiany.
-- **Wiersz akcji** — Ustawienia → Edytor: wiersz dodatkowych klawiszy ciągnie się dalej o akcje (jeden wiersz, przesuwany w bok). Pasek podpowiedzi Emmet jest nad nim.
-- **Edycja skrótów dotykiem** — dotknij Ctrl/Shift/Alt i wybierz klawisz z listy; klawiatura fizyczna niepotrzebna.
-- Tryb składni **Nushell** (`*.nu`); **nazwy folderów** — własne nazwy folderów z innych aplikacji (SAF), np. „Termux”.
-- **Poprawki** — Emmet, komentarze i zmiana nazwy pary tagów widzą bloki zaczęte daleko nad kursorem; owijanie zostawia okno przy błędnym skrócie; tryb tylko do odczytu blokuje akcje zmieniające tekst.
+- **Przepisany w Kotlinie** – bez kodu DroidEdit; mniejszy APK, zapis atomowy, szybsze kolorowanie (tryby kompilowane przy budowaniu).
+- **Nowy ekran edytora** – pasek w dwóch rzędach, karty, arkusz *Więcej*; okno szukania i zamiany z regex, grupami `$1` i cofaniem jednym krokiem; wybór koloru (HEX/RGB/HSL, alfa, ostatnie kolory).
+- **Snippety i bloki kodu** – osobne ekrany (języki → grupy → wpisy), edytor z podglądem na żywo i ostrzeżeniami, zmienne w skrótach (`tbl:<cols>x<rows>`) rozwijane też przy niepełnym wpisaniu, snippety złożone z innych snippetów.
+- **Wygląd** – karuzela motywów z podglądem kodu, własne motywy z nazwą i autorem, własne czcionki (TTF/OTF), ułamkowy rozmiar czcionki.
+- **Języki** – wybór z prawdziwymi nazwami i wyszukiwaniem; 28 nowych trybów (R, SQL, SCSS, Vue, Svelte, Zig, Nix…), nowsze słowa kluczowe.
+- **Pliki** – tylko UTF-8 (inne kodowania tylko do odczytu), kolorowa lista plików, czytelniejszy wybór pamięci.
 
-Od 2026.12.13 w linii także: własne snippety Emmet i bloki kodu z polami `${1:…}`, pasek podpowiedzi, pamięć aplikacji (`/data/data/com.code.ide`) i foldery SAF (Termux, SD, chmura) w Otwórz/Zapisz, okna Material 3, komentarz `Ctrl+/`, owijanie skrótem `Ctrl+K`.
+### Co potrafi
+Edycja tekstu i kodu UTF-8 w kartach, cofanie/ponawianie, akcje na liniach (przenieś, duplikuj, sortuj, wielkość liter, komentarz), szukanie i zamiana z regex, kolorowanie 220 języków, Emmet 2.4.11 w HTML/CSS/JSX, własne snippety Emmet i bloki kodu z polami, lustrami i zmiennymi, własne skróty klawiszowe, pliki w pamięci urządzenia, pamięci aplikacji i folderach innych aplikacji (karta SD, USB, chmura, Termux), udostępnianie, podgląd HTML, skróty na ekranie głównym, odzyskiwanie sesji.
 
-### Przykładowe snippety
-[`docs/code-ide-snippets.json`](docs/code-ide-snippets.json) to plik przykładowy do **Ustawienia → Snippety Emmet i bloki kodu → Import JSON** (format v3). Grupy `core` są włączone dla `html` i `typescript`.
+### Czego (jeszcze) nie potrafi
+Bez podpowiadania kodu, lintowania, budowania i uruchamiania; bez Gita (używaj z aplikacją Git), terminala i szukania w wielu plikach; bez edycji plików spoza UTF-8 i plików ponad 1 MB; bez podziału ekranu, wielu kursorów i zwijania kodu. W planie 2.x: zaznacz następne wystąpienie, skok do pary nawiasu, formatowanie JSON, nawigacja po symbolach.
+
+### Przykładowe snippety, preset i motywy
+Instrukcja krok po kroku: [docs/README.md](docs/README.md#polski). **„Wrażenia wizualne”** — 8 własnych motywów w [`docs/themes/visual-impressions.zip`](docs/themes/visual-impressions.zip) (Ustawienia → Wygląd → Motywy użytkownika → Importuj motyw…).
+
+[`docs/code-ide-snippets.json`](docs/code-ide-snippets.json) to plik przykładowy do **Ustawienia → Snippety Emmet / Bloki kodu → Importuj wszystkie (JSON)** (format v3). Grupy `core` są włączone dla `html` i `typescript`.
 
 [`docs/code-ide-preset.json`](docs/code-ide-preset.json) to gotowy preset (137 wpisów, 12 języków): klocki Emmet dla HTML składane w większe całości (`landing:<title>` → `hero:Witaj` + `cards:3` → `card` → `btn-ok`), skróty Emmet CSS i bloki kodu dla JS/TS, Kotlina, Javy, Pythona, shella, SQL, Markdown, smali i wszystkich języków (`*`). Zmienne działają też niewpisane: `cls:` rozwija się z `<Name>` jako polem.
 
@@ -87,4 +101,4 @@ Od 2026.12.13 w linii także: własne snippety Emmet i bloki kodu z polami `${1:
 Źródła jednego wydania: `android/<wersja>/` (`build.sh`, `patches/apply.py`, Kotlin w `patches/kotlin`, testy hosta w `test/`). Buduje się z **opublikowanego APK poprzedniego wydania**; wynik sprawdza `tools/check_apk.sh`. Tryby składni: `syntax/`, Emmet: `android/emmet/`. Zob. [CLAUDE.md](CLAUDE.md), [VERSIONING.md](VERSIONING.md), [RULES.md](RULES.md).
 
 ### Historia
-Wydania przed 1.0.0 (datowane, „Expressive You”) są z pełną historią na gałęzi [`expressive-you`](../../tree/expressive-you); ich APK — w [Releases](../../releases).
+1.x „Inkwell” (1.0.0) – na stronie [Releases](../../releases). Wydania przed 1.0.0 (datowane, „Expressive You”) są z pełną historią na gałęzi [`expressive-you`](../../tree/expressive-you); ich APK — w [Releases](../../releases).

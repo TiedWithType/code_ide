@@ -1,7 +1,9 @@
-# Code IDE 2.0.0 (w toku; baza: Release 1.0.0)
+# Code IDE 2.0.0 „Quill” (baza: Release 1.0.0)
 
-Migracja `com.aor.droidedit` → `com.code.ide` (Kotlin), mniejszy APK, porządek w `res`, spójne przejścia.
-Plan: `MIGRATION.md`; zadania M0–M8, W1 w `BACKLOG.psv`. Wydanie dopiero po wszystkich etapach.
+Pierwsze wydanie serii 2.x: cała aplikacja w Kotlinie (`com.code.ide`, bez klas DroidEdit), nowy ekran edytora,
+osobne ekrany snippetów i bloków kodu ze złożonymi skrótami, karuzela motywów, własne czcionki, tylko UTF-8.
+MAJOR, bo dane 1.x (karty, ostatnie, foldery, motywy, snippety, ustawienia) nie są odczytywane – okno „Dane ze starszej
+wersji” proponuje ich wyczyszczenie. Plan: `MIGRATION.md`; zadania M0–M8 w `BACKLOG.psv`.
 
 ## Budowanie
 ```sh
@@ -111,3 +113,4 @@ sh tools/size_report.sh OUT.apk BAZA_1.0.0.apk
 - M4d: `f9234bb7d09191eaf81823f5fb0aef2ad0fa876d13d625012b8c0d81e7a99e74` – check_apk OK (verify_links 520/0), APK 1156 KB; punkty 30–31 potwierdzone.
 - Punkty 14–18 potwierdzone (build `ec7aa2ef…29e3`); 19–22 (M2a) potwierdzone (build `46c07109…a20f`);
   23–26 (M2b, M3) potwierdzone (build `cbc1d713…fcc6`); 27–28 (M4a, M4b, Wyślij plik) potwierdzone (build `9be20b2a…a5b1`); 29–31 (M4c, M4d) potwierdzone (build `f9234bb7…9e74`).
+- **Kandydat 2.0.0 „Quill”** (pomoc 2.0.0, motywy „Wrażenia wizualne”): `ce51e1c42b06565de1b4962a30e3ed0e46fc46b07eed23ed0133260260b02cf4`, `.idsig` `0c27c568148925d9055acb92fcca44a7a58d9d353d37e76a9f9788b77eb6b0e0` – check_apk OK (verify_links 594/0, host 802), APK 1081 KB; do potwierdzenia: 112, 113.

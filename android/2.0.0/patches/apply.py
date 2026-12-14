@@ -14,7 +14,7 @@ import json, pathlib, re, shutil, struct, sys
 import xml.etree.ElementTree as ET
 
 VERSION = '2.0.0'
-CODENAME = 'Inkwell'   # nazwa serii MAJOR (VERSIONING.md) – nowa nazwa przed wydaniem 2.0.0 (M8)
+CODENAME = 'Quill'   # nazwa serii MAJOR 2.x (VERSIONING.md)
 PREV = '1.0.0'          # poprzednie wydanie (baza APK)
 
 
@@ -2070,6 +2070,8 @@ def main(root, patch):
     syntax_modes(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     (R/'assets/colorpicker/index.html').write_bytes((P/'assets/colorpicker/index.html').read_bytes())   # nowe okno koloru
+    for f in sorted((P/'assets/help').rglob('*.html')):   # pomoc 2.0.0 „Quill” (zastępuje strony bazy)
+        (R/'assets/help'/f.relative_to(P/'assets/help')).write_bytes(f.read_bytes())
     print('zastosowano')
 
 

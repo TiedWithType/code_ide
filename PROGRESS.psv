@@ -178,3 +178,10 @@
 2.0.0|x|b|7c1e7804…: wspólny styl pól = pole „Nazwa pliku” (ramka r_toggle, kolory, 14 sp, 48 dp), Anuluj w Szukaj i Idź do linii w kolorze błędu, Szukaj ustawia sam kursor; check_apk OK (585/0, host 751); do potwierdzenia: 98, 101
 2.0.0|x|b|okno koloru: alfa, HEX/RGB/HSL, ostatnie, kolor pod kursorem; do potwierdzenia: 102
 2.0.0|x|t|punkty 98 i 102 ok (Szukaj i zamień, okno koloru) potwierdzone na telefonie
+2.0.0|x|f|snippety Emmet i bloki kodu: osobne ekrany, akordeon język → grupa → wpisy, menu grupy (zmień nazwę/usuń z cofnięciem), edytor z podglądem i ostrzeżeniami
+2.0.0|x|f|złożone skróty: kilka zmiennych z separatorami, kropki w wartościach, rozwinięcie przy niepełnym wpisaniu (brakujące zmienne jako pola), snippety złożone z innych snippetów
+2.0.0|x|p|podgląd snippetu z markerami (tbl:<cols>x<rows>) poprawny; Emmet CSS: pole przyklejone do jednostki (${1:v}px)
+2.0.0|x|i|docs/code-ide-preset.json (137 wpisów, 12 języków) + test hosta presetu; agent model-supervisor z delegowaniem i skill agent-log
+2.0.0|x|t|punkty 103–111 ok (akordeon, złożone skróty, preset, podgląd tabeli) potwierdzone na telefonie
+2.0.0|x|w|pomoc w aplikacji przepisana pod 2.0.0 „Quill” (co potrafi / czego nie, 1.x → 2.0, licencje Kotlin i Material Symbols); README EN+PL; nazwa serii Quill
+2.0.0|x|b|ce51e1c4…: kandydat 2.0.0 „Quill” – pomoc 2.0.0, README, motywy „Wrażenia wizualne” (docs/themes) i instrukcja docs/README.md; check_apk OK (594/0, host 802); do potwierdzenia: 112, 113
