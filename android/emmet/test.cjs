@@ -115,4 +115,8 @@ test('complex CSS: missing value, unit kept',()=>{const r=output('pad-1','css','
 test('complex CSS: field before unit',()=>{const r=output('q','css','margin: vpx bem;',{snippets:{css:cc}});assert.equal(ft(r),'v,b');});
 test('complex suggest: incomplete shows name, keeps value',()=>{const r=sug('mod:a',cx);assert.equal(r[0].name,'mod:<name>.<ts>');assert.equal(r[0].value.text,'<section data-n="a" data-t="ts"></section>');assert.equal(r[0].value.end,5);});
 test('complex suggest: before head inserts all fields',()=>{const r=sug('mo',cx);const d=r.find(x=>x.name==='mod:<name>.<ts>');assert(d,JSON.stringify(r.map(x=>x.name)));assert.equal(d.value.text,'<section data-n="name" data-t="ts"></section>');});
+const comp={'btn-ok':'button{${1:OK}}','hero:<t>':'section.hero>h1{<t>}+btn-ok','card':'article.card>h3{${1:T}}','cards:<n>':'div.cards>card*<n>','land':'main>hero:Hi+cards:2','ul:<n>':'ul>li*<n>{${1:x}}','loop:<a>':'b>loop:<a>'};
+test('compose: snippet uses dynamic snippets, nested',()=>output('land','html','<main>\n  <section class="hero">\n    <h1>Hi</h1>\n    <button>OK</button>\n  </section>\n  <div class="cards">\n    <article class="card">\n      <h3>T</h3>\n    </article>\n    <article class="card">\n      <h3>T</h3>\n    </article>\n  </div>\n</main>',{snippets:{html:comp}}));
+test('compose: missing repeat count becomes 1',()=>{const r=output('ul:','html','<ul>\n  <li>x</li>\n</ul>',{snippets:{html:comp}});assert.equal(r.text.slice(r.fields[0].start,r.fields[0].end),'x');});
+test('compose: self reference stops',()=>assert(run('loop:1','html',{snippets:{html:comp}}).ok!==undefined));
 console.log(`${count} Emmet regression cases passed`);

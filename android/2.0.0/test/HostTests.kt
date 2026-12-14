@@ -191,6 +191,30 @@ fun blockVariants() {
     eq(v + "podpowiedź niepełna", sg("module:foo"), "module:<name>.<ts>=foo|?")
     eq(v + "podpowiedź pełna", sg("module:foo.ts"), "module:<name>.<ts>=foo|ts")
     eq(v + "podpowiedź początku", sg("mod"), "module:<name>.<ts>=?")
+    presetFile()
+}
+
+/** docs/code-ide-preset.json: import bez odrzuceń, każdy blok rozwija się pełny i niepełny (bez pozostałych `${`). */
+fun presetFile() {
+    val f = listOf("../../docs/code-ide-preset.json", "docs/code-ide-preset.json").map { java.io.File(it) }.firstOrNull { it.exists() }
+        ?: return println("preset: pominięty (brak pliku)")
+    val p = SnippetData.parse(f.readText())
+    eq("preset: odrzucone", p.skipped.toString() + p.problems, "0[]")
+    var bad = ArrayList<String>()
+    var n = 0
+    for ((mode, map) in p.data.snippets) for ((key, e) in map) {
+        if (e.kind != SnippetData.KIND_TEXT) continue
+        val pat = CodeBlocks.pattern(key)
+        val variants = if (pat == null) listOf<List<String?>?>(emptyList()) else listOf(pat.names.map { "x" + it.length }, null,
+            pat.names.mapIndexed { i, s -> if (i == 0) "v" else null })
+        for (vals in variants) {
+            n++
+            val body = if (pat == null) e.body else CodeBlocks.bind(e.body, pat.names, vals)
+            val r = CodeBlocks.render(body, "", "\t")
+            if ("\${" in r.text || r.fields.any { it[0] < 0 || it[1] > r.text.length || it[0] > it[1] }) bad.add("$mode $key $vals: ${r.text}")
+        }
+    }
+    eq("preset: bloki bez błędów ($n rozwinięć)", bad, emptyList<String>())
 }
 
 fun pairRules() {

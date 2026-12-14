@@ -33,6 +33,8 @@ Also in the line since 2026.12.13: custom Emmet snippets and code blocks with `$
 ### Example snippets
 [`docs/code-ide-snippets.json`](docs/code-ide-snippets.json) is a sample file for **Settings → Emmet snippets & code blocks → Import JSON** (format v3). Groups `core` are enabled for `html` and `typescript`.
 
+[`docs/code-ide-preset.json`](docs/code-ide-preset.json) is a ready-to-use preset (137 entries, 12 languages): Emmet building blocks for HTML that compose into bigger ones (`landing:<title>` → `hero:Witaj` + `cards:3` → `card` → `btn-ok`), Emmet CSS shorthands, and code blocks for JS/TS, Kotlin, Java, Python, shell, SQL, Markdown, smali and all languages (`*`). Variables work also when not typed: `cls:` expands with `<Name>` as a field.
+
 | Language | Shortcut | Kind | Expands to |
 |---|---|---|---|
 | html | `css` | Emmet | `<link rel="stylesheet" href="…">` |
@@ -67,6 +69,8 @@ Od 2026.12.13 w linii także: własne snippety Emmet i bloki kodu z polami `${1:
 
 ### Przykładowe snippety
 [`docs/code-ide-snippets.json`](docs/code-ide-snippets.json) to plik przykładowy do **Ustawienia → Snippety Emmet i bloki kodu → Import JSON** (format v3). Grupy `core` są włączone dla `html` i `typescript`.
+
+[`docs/code-ide-preset.json`](docs/code-ide-preset.json) to gotowy preset (137 wpisów, 12 języków): klocki Emmet dla HTML składane w większe całości (`landing:<title>` → `hero:Witaj` + `cards:3` → `card` → `btn-ok`), skróty Emmet CSS i bloki kodu dla JS/TS, Kotlina, Javy, Pythona, shella, SQL, Markdown, smali i wszystkich języków (`*`). Zmienne działają też niewpisane: `cls:` rozwija się z `<Name>` jako polem.
 
 | Język | Skrót | Rodzaj | Rozwija się do |
 |---|---|---|---|

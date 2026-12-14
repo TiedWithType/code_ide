@@ -94,7 +94,9 @@ function bindFields(value, names, values = [], markup = false) {
         const i = names.indexOf(a || b);
         if (i < 0) return all;
         if (!num[i]) return values[i];
-        return outside && outside(offset) ? names[i] : '${' + num[i] + ':' + names[i] + '}';
+        // outside attributes and text a field is impossible: a repeat count gets 1, a class or name the variable name
+        if (outside && outside(offset)) return shifted[offset - 1] === '*' ? '1' : names[i];
+        return '${' + num[i] + ':' + names[i] + '}';
     });
 }
 // Calls fn for every name run of an abbreviation (outside [..], {..} and quotes) and puts back what it returns.
@@ -157,6 +159,35 @@ function resolveSnippets(custom, abbr, type) {
         }
         return run;
     });
+    // Snippet values may use other snippets, also ones with variables ("hero:Witaj" inside "landing"): full matches
+    // in markup values become aliases too (a few rounds, so nested uses resolve and cycles stop).
+    if (!css && patterns.length) {
+        const full = word => {
+            if (word in out) return word;
+            for (const p of patterns) { const m = p.re.exec(word); if (m) return alias(word, bind(custom[p.key], p.names, m.slice(1))); }
+            return null;
+        };
+        const done = new Set();
+        for (let round = 0; round < 4; round++) {
+            let changed = false;
+            for (const key of Object.keys(out)) {
+                if (done.has(key) || /^\s*</.test(out[key])) continue;
+                done.add(key);
+                const value = mapRuns(out[key], run => {
+                    for (let end = run.length; end > 0; ) {
+                        const name = full(run.slice(0, end));
+                        if (name !== null) return name + run.slice(end);
+                        let cut = -1;
+                        for (let i = end - 1; i > 0; i--) if (run[i] === '.' || run[i] === '#') { cut = i; break; }
+                        end = cut;
+                    }
+                    return run;
+                });
+                if (value !== out[key]) { out[key] = value; changed = true; }
+            }
+            if (!changed && Object.keys(out).every(k => done.has(k))) break;
+        }
+    }
     return {snippets: out, abbr: text};
 }
 // A markup snippet written as raw HTML (`<${1:div}>${2}</$1>`) is not an abbreviation: Emmet would read it as
