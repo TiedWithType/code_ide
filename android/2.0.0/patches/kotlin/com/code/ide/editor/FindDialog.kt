@@ -74,7 +74,7 @@ object FindDialog {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
             imeOptions = EditorInfo.IME_ACTION_SEARCH or EditorInfo.IME_FLAG_NO_EXTRACT_UI
             importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_NO   // bez podpowiedzi „silne hasło”
-            hint = AppUi.text(a, "find")
+            hint = AppUi.text(a, "find_hint")
         }
         AppUi.outlinedField(input)
         // zaznaczony jednolinijkowy tekst trafia do pola
@@ -99,7 +99,7 @@ object FindDialog {
         val dialog = AppUi.show(AlertDialog.Builder(a)
             .setTitle(AppUi.text(a, "find"))
             .setView(box)
-            .setPositiveButton(AppUi.text(a, "find"), null)
+            .setPositiveButton(AppUi.text(a, "find_go"), null)
             .setNegativeButton(AppUi.text(a, "generic_cancel"), null))
         fun go() {
             val q = input.text.toString()
