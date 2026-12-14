@@ -164,4 +164,45 @@ object BlockSyntax {
         }
         return braces != 0 || brackets != 0
     }
+
+    /** Znaczniki wartości zmiennych w podglądzie rozwinięcia (same litery, więc silnik Emmet ich nie zmienia). */
+    const val VAR_OPEN = "qzvx"
+    const val VAR_CLOSE = "xzvq"
+
+    /** Wynik [unmark]: tekst bez znaczników, zakresy wartości zmiennych i pól przesunięte do nowego tekstu. */
+    class Unmarked(val text: String, val vars: List<IntArray>, val fields: List<IntArray>)
+
+    /**
+     * Usuwa znaczniki [VAR_OPEN]…[VAR_CLOSE] z [text], zwraca zakresy zawartości (wartości zmiennych). [fields] – zakresy
+     * w starym tekście, przeliczane na nowy (granice wewnątrz znacznika przechodzą na jego brzeg).
+     */
+    @JvmStatic
+    fun unmark(text: String, fields: List<IntArray>): Unmarked {
+        val out = StringBuilder(); val vars = ArrayList<IntArray>()
+        val cuts = ArrayList<IntArray>()   // (pozycja w starym, ile znaków usunięto przed nią łącznie po tym cięciu)
+        var i = 0; var removed = 0
+        val old = ArrayList<Int>(); val gone = ArrayList<Int>()
+        while (i < text.length) {
+            val o = if (text.startsWith(VAR_OPEN, i)) i else -1
+            val c = if (o >= 0) text.indexOf(VAR_CLOSE, i + VAR_OPEN.length) else -1
+            if (o >= 0 && c >= 0) {
+                old.add(i); gone.add(removed)
+                removed += VAR_OPEN.length
+                old.add(i + VAR_OPEN.length); gone.add(removed)
+                val start = out.length
+                out.append(text, i + VAR_OPEN.length, c)
+                if (out.length > start) vars.add(intArrayOf(start, out.length))
+                old.add(c); gone.add(removed)
+                removed += VAR_CLOSE.length
+                i = c + VAR_CLOSE.length
+                old.add(i); gone.add(removed)
+            } else { out.append(text[i]); i++ }
+        }
+        fun map(pos: Int): Int {
+            var cut = 0
+            for (k in old.indices) { if (old[k] <= pos) cut = gone[k] else break }
+            return (pos - cut).coerceIn(0, out.length)
+        }
+        return Unmarked(out.toString(), vars, fields.map { intArrayOf(map(it[0]), map(it[1])) })
+    }
 }

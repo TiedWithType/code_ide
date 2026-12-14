@@ -78,7 +78,7 @@ object BlockHighlighter {
      * (podgląd rozwinięcia: pozycje pól w wyniku).
      */
     fun apply(context: Context, text: Spannable, language: String?, theme: Theme, vars: Collection<String>,
-              issues: List<BlockSyntax.Issue>, accent: Int, error: Int, fields: Boolean = true, ranges: List<IntArray> = emptyList()) {
+              issues: List<BlockSyntax.Issue>, accent: Int, error: Int, fields: Boolean = true, ranges: List<IntArray> = emptyList(), varRanges: List<IntArray> = emptyList()) {
         for (s in text.getSpans(0, text.length, CodeSpan::class.java)) text.removeSpan(s)
         if (text.isEmpty() || text.length > MAX_CHARS) return
         val src = text.toString()
@@ -119,6 +119,11 @@ object BlockHighlighter {
         for (r in ranges) if (r[1] > r[0] && r[1] <= text.length) {
             text.setSpan(Mark(soft), r[0], r[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             legible(r[0], r[1], soft)
+        }
+        for (r in varRanges) if (r[1] > r[0] && r[1] <= text.length) {
+            text.setSpan(Mark(strong), r[0], r[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            legible(r[0], r[1], strong)
+            text.setSpan(Under(), r[0], r[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         for (i in issues) {
             if (i.end > i.start && i.end <= text.length) text.setSpan(Mark(error), i.start, i.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)

@@ -302,9 +302,10 @@ class EmmetSnippetEditActivity : Activity() {
         showPreview(r.text, mode, r.fields + r.mirrors.flatten())
     }
 
-    private fun showPreview(text: String, mode: String, fields: List<IntArray>) {
-        val span = SpannableStringBuilder(text.ifEmpty { " " })
-        BlockHighlighter.apply(this, span, mode, theme, emptyList(), emptyList(), accent(), ERROR_MARK, fields = false, ranges = fields)
+    private fun showPreview(raw: String, mode: String, rawFields: List<IntArray>) {
+        val u = BlockSyntax.unmark(raw, rawFields)
+        val span = SpannableStringBuilder(u.text.ifEmpty { " " })
+        BlockHighlighter.apply(this, span, mode, theme, emptyList(), emptyList(), accent(), ERROR_MARK, fields = false, ranges = u.fields, varRanges = u.vars)
         previewLabel.visibility = View.VISIBLE
         previewText.visibility = View.VISIBLE
         previewText.text = span
@@ -335,7 +336,7 @@ class EmmetSnippetEditActivity : Activity() {
         origKey?.let { next.remove(origMode, it) }
         next.put(mode, key, body, SnippetData.cleanGroup(groupEdit.text.toString()), SnippetData.KIND_EMMET)
         val names = CodeBlocks.pattern(key)?.names ?: emptyList()
-        val abbr = if (names.isEmpty()) key else CodeBlocks.bind(key, names, names)
+        val abbr = if (names.isEmpty()) key else CodeBlocks.bind(key, names, names.map { BlockSyntax.VAR_OPEN + it + BlockSyntax.VAR_CLOSE })
         EmmetBridge.preview(this, mode, abbr, next.toEngine()) { result ->
             if (seq != previewSeq || isFinishing || isDestroyed) return@preview
             val v = try { JSONObject(result ?: "null") } catch (e: Exception) { null }
