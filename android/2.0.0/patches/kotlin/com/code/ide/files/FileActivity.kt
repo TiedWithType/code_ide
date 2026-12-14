@@ -74,7 +74,8 @@ class FileActivity : Activity() {
         } else if (state == null) {
             val n = req.suggestedName ?: AppText.untitled() + ".txt"
             name.setText(n)
-            n.lastIndexOf('.').let { dot -> if (dot > 0) name.setSelection(0, dot) }
+            // po pokazaniu okna (fokus zaznacza wtedy cały tekst): tylko część przed rozszerzeniem
+            name.post { name.requestFocus(); n.lastIndexOf('.').let { dot -> if (dot > 0) name.setSelection(0, dot) } }
         }
 
         list.setOnItemClickListener { _, _, position, _ -> open(list.adapter.getItem(position) as FSElement) }
