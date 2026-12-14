@@ -38,7 +38,9 @@ import com.code.ide.util.CustomFonts
 import com.code.ide.util.FontTypes
 import com.code.ide.util.FontUtils
 import com.code.ide.ui.AppUi
+import com.code.ide.emmet.EmmetSnippets
 import com.code.ide.emmet.EmmetSnippetsActivity
+import com.code.ide.editor.EditorAssist
 import com.code.ide.ui.ExtraRow
 import com.code.ide.settings.ShortcutEditor
 import com.code.ide.storage.StorageActivity
@@ -147,6 +149,12 @@ class Preferences : Activity() {
             dependsOn = "spaceTab")
         number("undoLevel", "100", "pref_undo_level", "pref_undo_level")
         number("highlightSize", "50", "pref_highlight_size", "pref_highlight_size")
+        // asystent Emmet / bloków (dawniej na ekranie snippetów)
+        val emmetPrefs = getSharedPreferences(EmmetSnippets.PREFS, 0)
+        switch("suggestions", true, "pref_emmet_suggestions", "pref_emmet_suggestions_active", "pref_emmet_suggestions_inactive",
+            store = emmetPrefs) { EditorAssist.dismiss(this) }
+        switch("pairs", true, "pref_emmet_pairs", "pref_emmet_pairs_active", "pref_emmet_pairs_inactive",
+            store = emmetPrefs) { EditorAssist.dismiss(this) }
     }
 
     private fun shortcuts() {
@@ -229,12 +237,14 @@ class Preferences : Activity() {
 
     private fun t(name: String) = AppUi.text(this, name)
 
-    private fun switch(key: String, def: Boolean, title: String, on: String, off: String, dependsOn: String? = null) {
-        val sw = Switch(this).apply { isChecked = prefs.getBoolean(key, def); isClickable = false; isFocusable = false }
+    private fun switch(key: String, def: Boolean, title: String, on: String, off: String, dependsOn: String? = null,
+                       store: android.content.SharedPreferences = prefs, after: (() -> Unit)? = null) {
+        val sw = Switch(this).apply { isChecked = store.getBoolean(key, def); isClickable = false; isFocusable = false }
         lateinit var row: Row
         row = row(null, t(title), t(if (sw.isChecked) on else off), sw) {
             sw.isChecked = !sw.isChecked
-            prefs.edit().putBoolean(key, sw.isChecked).apply()
+            store.edit().putBoolean(key, sw.isChecked).apply()
+            after?.invoke()
             row.sub.text = t(if (sw.isChecked) on else off)
             updateDependents()
         }

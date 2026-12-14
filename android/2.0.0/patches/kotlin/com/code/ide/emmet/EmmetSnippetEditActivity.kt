@@ -8,7 +8,6 @@ import org.json.JSONObject
  */
 class EmmetSnippetEditActivity : SnippetEditActivity() {
     override val isBlock = false
-    override val helpTopic = "custom"
     override val addTitleKey = "add_emmet"
     override val engineFailed get() = emmetFail
 
@@ -19,11 +18,9 @@ class EmmetSnippetEditActivity : SnippetEditActivity() {
 
     override fun languageList(current: String): List<String> = SnippetData.MODES.toList()
 
-    override fun helpKey(mode: String) = if (SnippetData.isMarkup(mode)) "field_help_markup" else "field_help_style"
-
     override fun inserts(mode: String, field: String): List<Pair<String, String>> =
-        if (SnippetData.isMarkup(mode)) listOf("{\${1:$field}}" to "{\${1:$field}}", "{\${0}}" to "{\${0}}")
-        else listOf("\${1:$field}" to "\${1:$field}", "\${0}" to "\${0}")
+        if (SnippetData.isMarkup(mode)) listOf(t("chip_field") to "{\${1:$field}}", t("chip_end") to "{\${0}}")
+        else listOf(t("chip_field") to "\${1:$field}", t("chip_end") to "\${0}")
 
     override fun refreshPreview(mode: String) {
         handler.removeCallbacks(previewRun)

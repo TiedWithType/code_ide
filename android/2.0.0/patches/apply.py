@@ -1840,7 +1840,12 @@ M5AD_STRINGS = {
                'find_switch_regex': 'Regular expression', 'find_switch_case': 'Ignore case', 'find_switch_all': 'Replace all',
                'find_do_find': 'Find', 'find_do_replace': 'Replace', 'find_replaced': 'Replaced: %d',
                'find_bad_pattern': 'Invalid regular expression',
-               'snip_add_emmet': 'Add Emmet abbreviation'},
+               'snip_add_emmet': 'Add Emmet abbreviation',
+               'snip_chip_field': 'Field', 'snip_chip_end': 'Final cursor', 'snip_chip_tab': 'Indent',
+               'pref_emmet_suggestions': 'Emmet and block suggestions', 'pref_emmet_suggestions_active': 'Suggestions bar is shown',
+               'pref_emmet_suggestions_inactive': 'Suggestions bar is hidden',
+               'pref_emmet_pairs': 'Auto-close brackets and quotes', 'pref_emmet_pairs_active': 'Pairs are closed automatically',
+               'pref_emmet_pairs_inactive': 'Pairs are not closed'},
     'values-pl': {'legacy_data_title': 'Dane ze starszej wersji',
                   'legacy_data_message': 'Code IDE 2.0 nie odczyta danych zapisanych przez wersję 1.x (otwarte karty, ostatnie '
                                          'pliki, foldery, motywy i ustawienia). Wyczyść je, aby kontynuować. Pliki na urządzeniu '
@@ -1872,7 +1877,12 @@ M5AD_STRINGS = {
                'find_switch_regex': 'Wyrażenie regularne', 'find_switch_case': 'Ignoruj wielkość liter', 'find_switch_all': 'Zastąp wszystkie',
                'find_do_find': 'Szukaj', 'find_do_replace': 'Zamień', 'find_replaced': 'Zamieniono: %d',
                'find_bad_pattern': 'Niepoprawne wyrażenie regularne',
-                  'snip_add_emmet': 'Dodaj skrót Emmet'}}
+                  'snip_add_emmet': 'Dodaj skrót Emmet',
+                  'snip_chip_field': 'Pole', 'snip_chip_end': 'Kursor końcowy', 'snip_chip_tab': 'Wcięcie',
+                  'pref_emmet_suggestions': 'Podpowiedzi Emmet i bloków', 'pref_emmet_suggestions_active': 'Pasek podpowiedzi jest pokazywany',
+                  'pref_emmet_suggestions_inactive': 'Pasek podpowiedzi jest ukryty',
+                  'pref_emmet_pairs': 'Zamykanie nawiasów i cudzysłowów', 'pref_emmet_pairs_active': 'Pary zamykane automatycznie',
+                  'pref_emmet_pairs_inactive': 'Pary nie są zamykane'}}
 
 
 def find_bar_layout(R):
@@ -1892,7 +1902,7 @@ def find_bar_layout(R):
 MOVED = {'AppText': ('AppText', 'ui'), 'AppUi': ('AppUi', 'ui'), 'AssetPages': ('AssetPages', 'help'), 'AtomicStore': ('AtomicStore', 'document'), 'B64': ('B64', 'util'), 'BackHook': ('BackHook', 'ui'), 'BlockHighlighter': ('BlockHighlighter', 'emmet'), 'BlockSyntax': ('BlockSyntax', 'emmet'), 'CloseFileDialogUi': ('CloseFileDialogUi', 'ui'), 'CodeBlocks': ('CodeBlocks', 'emmet'), 'DocumentStreamWriter': ('DocumentStreamWriter', 'document'), 'EditorAssist': ('EditorAssist', 'editor'), 'EmmetBridge': ('EmmetBridge', 'emmet'), 'EmmetFields': ('EmmetFields', 'emmet'), 'EmmetSnippetEditActivity': ('EmmetSnippetEditActivity', 'emmet'), 'EmmetSnippets': ('EmmetSnippets', 'emmet'), 'EmmetSnippetsActivity': ('EmmetSnippetsActivity', 'emmet'), 'ExtraRow': ('ExtraRow', 'ui'), 'FieldRanges': ('FieldRanges', 'textops'), 'FileShare': ('FileShare', 'storage'), 'GmsFonts': ('GmsFonts', 'util'), 'HelpLink': ('HelpLink', 'help'), 'LargeFileGuard': ('LargeFileGuard', 'document'), 'LineActions': ('LineActions', 'textops'), 'LineComments': ('LineComments', 'textops'), 'LineText': ('LineText', 'textops'), 'LongLines': ('LongLines', 'textops'), 'MenuTransitions': ('MenuTransitions', 'ui'), 'PairRules': ('PairRules', 'textops'), 'PieceTableFactory': ('PieceTableFactory', 'document'), 'PlatformCompat': ('PathGuard', 'util'), 'ReadOnlyGuard': ('ReadOnlyGuard', 'editor'), 'RecoveryTicker': ('RecoveryTicker', 'document'), 'RetryListing': ('RetryListing', 'fs/tasks'), 'ScrollKeyboardView': ('ScrollKeyboardView', 'ui'), 'ShortcutEditor': ('ShortcutEditor', 'settings'), 'SnippetData': ('SnippetData', 'emmet'), 'StateIo': ('StateIo', 'document'), 'StorageAccess': ('StorageAccess', 'storage'), 'TagPairs': ('TagPairs', 'textops'), 'TagRename': ('TagRename', 'textops'), 'UriBridge': ('UriBridge', 'storage'), 'WordCount': ('WordCount', 'textops')}
 
 
-UNUSED_STRINGS = ('snip_add', 'find_regular_expression', 'find_dialog_tip', 'find_replace', 'find_replace_all', 'find_wrap_around')
+UNUSED_STRINGS = ('snip_add', 'snip_field_help_markup', 'snip_field_help_style', 'snip_field_help_block', 'snip_blocks_intro', 'snip_assistant', 'snip_suggestions', 'snip_pairs', 'find_regular_expression', 'find_dialog_tip', 'find_replace', 'find_replace_all', 'find_wrap_around')
 UNUSED_DRAWABLES = ('button_background_selector', 'divider', 'ignorecase', 'replace', 'toggle_style', 'wraparound',
                     'bg_toggle_on', 'bg_toggle_off')
 

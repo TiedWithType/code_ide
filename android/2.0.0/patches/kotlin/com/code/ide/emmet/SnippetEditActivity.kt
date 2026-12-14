@@ -53,8 +53,6 @@ abstract class SnippetEditActivity : Activity() {
     /** Przyciski wstawiania pól: (napis, wstawiany tekst). */
     protected abstract fun inserts(mode: String, field: String): List<Pair<String, String>>
 
-    protected abstract fun helpKey(mode: String): String
-    protected abstract val helpTopic: String
     protected abstract val addTitleKey: String
 
     /** Silnik Emmet nie rozwinął skrótu (ostrzeżenie przy treści); blok kodu: zawsze false. */
@@ -70,7 +68,6 @@ abstract class SnippetEditActivity : Activity() {
     protected lateinit var keyEdit: EditText
     protected lateinit var bodyEdit: EditText
     private lateinit var chips: LinearLayout
-    private lateinit var helpText: TextView
     private lateinit var warnText: TextView
     protected lateinit var previewLabel: TextView
     protected lateinit var previewCard: ThemeCard
@@ -159,8 +156,6 @@ abstract class SnippetEditActivity : Activity() {
         add(warnText, dp(10))
         chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         add(chips, dp(10))
-        helpText = Ui.text(this, "", 13f, false, secondary)
-        add(helpText, dp(6))
         previewLabel = Ui.text(this, t("preview"), 13f, true, secondary)
         add(previewLabel, gap + dp(6))
         // podgląd w tej samej karcie co podgląd motywu; wysokość ograniczona, dłuższy wynik przewijany
@@ -226,12 +221,9 @@ abstract class SnippetEditActivity : Activity() {
     protected fun refresh() {
         val mode = selectedMode()
         chips.removeAllViews()
-        for ((label, value) in inserts(mode, t("field_word"))) chips.addView(Ui.button(this, label) { insert(value) }.apply {
-            typeface = Typeface.MONOSPACE
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        for ((label, value) in inserts(mode, t("field_word"))) chips.addView(Ui.button(this, label) { insert(value) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         keyEdit.hint = t(if (isBlock) "shortcut_block" else "shortcut")
         bodyEdit.hint = t(if (isBlock) "body_block" else "body")
-        helpText.text = t(helpKey(mode))
         updateIssues()
         scheduleHighlight()
         refreshPreview(mode)
@@ -278,10 +270,8 @@ abstract class SnippetEditActivity : Activity() {
         BlockHighlighter.apply(this, bodyEdit.text, language(), theme, vars(), issues, accent(), ERROR_MARK)
     }
 
-    protected fun hidePreview() {
-        previewLabel.visibility = View.GONE
-        previewScroll.visibility = View.GONE
-    }
+    /** Brak treści do pokazania: karta podglądu zostaje (pusta), żeby układ nie skakał. */
+    protected fun hidePreview() = showPreview("", selectedMode(), emptyList())
 
     /** Podgląd bez pustych linii na początku i końcu (pozycje pól przesunięte razem z tekstem). */
     protected fun showPreview(raw: String, mode: String, rawFields: List<IntArray>) {
@@ -385,14 +375,8 @@ abstract class SnippetEditActivity : Activity() {
         @Suppress("DEPRECATION") super.onBackPressed()
     }
 
-    override fun onCreateOptionsMenu(menu: android.view.Menu): Boolean {
-        menu.add(0, 4, 0, t("help")).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
-        return true
-    }
-
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            4 -> EmmetSnippets.openHelp(this, helpTopic)
             android.R.id.home -> @Suppress("DEPRECATION") onBackPressed()
             else -> return super.onOptionsItemSelected(item)
         }

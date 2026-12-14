@@ -198,26 +198,10 @@ class EmmetSnippetsActivity : Activity() {
         row(R_HEADER, t("section_emmet"))
         for (m in SnippetData.MODES) row(R_ITEM, SnippetText.language(this, m), summary(m)).click = { openLevel(V_LANG, m, "") }
         row(R_HEADER, t("section_blocks"))
-        row(R_NOTE, t("blocks_intro"))
         row(R_ITEM, SnippetText.language(this, SnippetData.ALL), summary(SnippetData.ALL)).click = { openLevel(V_LANG, SnippetData.ALL, "") }
         for (m in data.codeLanguages()) {
             if (m == SnippetData.ALL) continue
             row(R_ITEM, SnippetText.language(this, m), summary(m)).click = { openLevel(V_LANG, m, "") }
-        }
-        row(R_ACTION, t("add_block")).click = { openEditor(SnippetData.ALL, null, "", SnippetData.KIND_TEXT) }
-        row(R_HEADER, t("assistant"))
-        addSwitch("suggestions", t("suggestions"))
-        addSwitch("pairs", t("pairs"))
-    }
-
-    private fun addSwitch(key: String, label: String) {
-        val prefs = getSharedPreferences(EmmetSnippets.PREFS, 0)
-        row(R_SWITCH, label).apply {
-            checked = prefs.getBoolean(key, true)
-            onCheck = { on ->
-                prefs.edit().putBoolean(key, on).apply()
-                EditorAssist.dismiss(this@EmmetSnippetsActivity)
-            }
         }
     }
 
@@ -462,7 +446,6 @@ class EmmetSnippetsActivity : Activity() {
                 }
             }
         }
-        menu.add(0, M_HELP, 9, t("help")).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
         return true
     }
 
@@ -482,7 +465,6 @@ class EmmetSnippetsActivity : Activity() {
             M_ADD_BLOCK -> openEditor(if (view == V_ROOT) SnippetData.ALL else mode, null, if (view == V_GROUP) group else "", SnippetData.KIND_TEXT)
             M_IMPORT -> startImport()
             M_EXPORT -> startExport()
-            M_HELP -> EmmetSnippets.openHelp(this, if (view != V_ROOT && !SnippetData.isMode(mode)) "blocks" else "custom")
             M_NEW_GROUP -> showInput("") { name ->
                 when {
                     name.isEmpty() -> "err_required"
@@ -590,7 +572,6 @@ class EmmetSnippetsActivity : Activity() {
         private const val M_ADD = 1
         private const val M_IMPORT = 2
         private const val M_EXPORT = 3
-        private const val M_HELP = 4
         private const val M_NEW_GROUP = 5
         private const val M_RENAME = 6
         private const val M_DELETE_GROUP = 7
