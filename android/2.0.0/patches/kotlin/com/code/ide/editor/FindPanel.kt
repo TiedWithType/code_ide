@@ -2,7 +2,10 @@ package com.code.ide.editor
 
 import com.code.ide.CodeActivity
 
+import android.content.res.ColorStateList
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
 import android.os.Handler
 import android.os.Looper
 import android.preference.PreferenceManager
@@ -15,6 +18,7 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.ImageView
@@ -23,6 +27,7 @@ import android.widget.TextView
 import android.widget.ToggleButton
 import com.code.ide.compat.AppUi
 import com.code.ide.compat.BackHook
+import com.code.ide.compat.Ui
 import com.code.ide.util.TooltipListener
 
 /**
@@ -43,37 +48,71 @@ object FindPanel {
     private fun dp(a: CodeActivity, v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), a.resources.displayMetrics).toInt()
     private fun dr(a: CodeActivity, name: String) = AppUi.id(a, name, "drawable")
 
+    private fun color(a: CodeActivity, name: String, fallback: Int) = Ui.appColor(a, name, fallback)
+
+    private fun box(a: CodeActivity, fill: Int, stroke: Int, width: Float = 1f) = GradientDrawable().apply {
+        cornerRadius = dp(a, 12).toFloat()
+        setColor(fill)
+        setStroke((width * a.resources.displayMetrics.density).toInt().coerceAtLeast(1), stroke)
+    }
+
+    /** Pole w ramce jak w oknie „Idź do linii” ([AppUi.outlinedField]), niższe, bo panel dzieli ekran z tekstem. */
     private fun field(a: CodeActivity, hint: String, search: Boolean) = EditText(a).apply {
         this.hint = hint
         setSingleLine()
         setSelectAllOnFocus(true)
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
         imeOptions = (if (search) EditorInfo.IME_ACTION_SEARCH else EditorInfo.IME_ACTION_NONE) or EditorInfo.IME_FLAG_NO_EXTRACT_UI
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        AppUi.outlinedField(this)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+        setPadding(dp(a, 14), dp(a, 9), dp(a, 14), dp(a, 9))
         layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
     }
 
-    private fun button(a: CodeActivity, icon: String, desc: String) = ImageButton(a).apply {
-        setImageResource(dr(a, icon))
-        setBackgroundResource(dr(a, "button_background_selector"))
-        contentDescription = desc
-        scaleType = ImageView.ScaleType.CENTER
-        layoutParams = LinearLayout.LayoutParams(dp(a, 48), dp(a, 44))
+    /** Przycisk z napisem: główny (wypełniony akcentem) albo w ramce; wyszarzony, gdy nieaktywny. */
+    private fun action(a: CodeActivity, label: String, primary: Boolean) = Button(a).apply {
+        val accent = color(a, "accent_primary", 0xFFB0B8FF.toInt())
+        val dim = color(a, "text_secondary", 0xFF8A8FA8.toInt())
+        text = label
+        isAllCaps = false
+        maxLines = 1; ellipsize = TextUtils.TruncateAt.END
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        setPadding(dp(a, 6), 0, dp(a, 6), 0)
+        minHeight = 0; minimumHeight = 0
+        stateListAnimator = null
+        val off = (dim and 0x00FFFFFF) or 0x66000000
+        background = StateListDrawable().apply {
+            addState(intArrayOf(-android.R.attr.state_enabled), box(a, 0, off))
+            addState(intArrayOf(), if (primary) box(a, accent, accent) else box(a, 0, accent))
+        }
+        setTextColor(ColorStateList(arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()),
+            intArrayOf(off, if (primary) color(a, "app_background", 0xFF1B1B25.toInt()) else accent)))
+        contentDescription = label
+        layoutParams = LinearLayout.LayoutParams(0, dp(a, 40), 1f).apply { marginEnd = dp(a, 6) }
     }
 
+    /** Przełącznik jako „chip”: w ramce, po włączeniu wypełniony akcentem; napis albo ikona. */
     private fun toggle(a: CodeActivity, icon: String?, label: String?, desc: String, on: Boolean = false) = ToggleButton(a).apply {
+        val accent = color(a, "accent_primary", 0xFFB0B8FF.toInt())
+        val plain = color(a, "text_primary", 0xFFEEEEFF.toInt())
         textOn = label ?: ""; textOff = label ?: ""
         isChecked = on
-        setBackgroundResource(dr(a, "toggle_style"))
-        contentDescription = desc
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+        isAllCaps = false
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         typeface = Typeface.DEFAULT_BOLD
         gravity = Gravity.CENTER
         includeFontPadding = false
-        isAllCaps = false
-        if (icon != null) { setCompoundDrawablesWithIntrinsicBounds(0, dr(a, icon), 0, 0); setPadding(0, dp(a, 6), 0, 0) }
-        else setPadding(0, 0, 0, 0)   // tło toggle_style ma własne wcięcia – bez tego etykieta „ab” zjeżdża w dół i się ucina
-        layoutParams = LinearLayout.LayoutParams(0, dp(a, 40), 1f)
+        stateListAnimator = null
+        minHeight = 0; minimumHeight = 0; minWidth = 0; minimumWidth = 0
+        background = StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_checked), box(a, (accent and 0x00FFFFFF) or 0x33000000, accent, 1.5f))
+            addState(intArrayOf(), box(a, 0, color(a, "text_secondary", 0xFF8A8FA8.toInt())))
+        }
+        setTextColor(ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(accent, plain)))
+        setPadding(0, 0, 0, 0)
+        if (icon != null) setCompoundDrawablesWithIntrinsicBounds(dr(a, icon), 0, 0, 0)
+        contentDescription = desc
+        layoutParams = LinearLayout.LayoutParams(0, dp(a, 36), 1f).apply { marginEnd = dp(a, 6) }
     }
 
     /** Buduje pasek i wpina go nad polem tekstu (ukryty); słuchacze. Wołane raz w onCreate. */
@@ -82,37 +121,49 @@ object FindPanel {
         val find = field(a, AppUi.text(a, "find"), true)
         val replace = field(a, AppUi.text(a, "find_replace"), false)
         a.findText = find; a.replaceText = replace
-        a.findButton = button(a, "find", AppUi.text(a, "find"))
-        a.replaceButton = button(a, "replace", AppUi.text(a, "find_replace")).apply { isEnabled = false }
-        a.replaceAllButton = button(a, "replace_all", AppUi.text(a, "find_replace_all"))
-        val close = button(a, "ic_assist_close", AppUi.text(a, "find_close"))
+        a.findButton = action(a, AppUi.text(a, "find"), true)
+        a.replaceButton = action(a, AppUi.text(a, "find_replace"), false).apply { isEnabled = false }
+        a.replaceAllButton = action(a, AppUi.text(a, "find_replace_all"), false).apply {
+            (layoutParams as LinearLayout.LayoutParams).marginEnd = 0
+        }
+        val close = ImageButton(a).apply {
+            setImageResource(dr(a, "ic_assist_close"))
+            setBackgroundColor(0)
+            contentDescription = AppUi.text(a, "find_close")
+            scaleType = ImageView.ScaleType.CENTER
+            layoutParams = LinearLayout.LayoutParams(dp(a, 44), dp(a, 44))
+        }
         a.toggleWrap = toggle(a, "wraparound", null, AppUi.text(a, "find_wrap_around"), true)
-        a.toggleRegularExpression = toggle(a, "regexp", null, AppUi.text(a, "find_regular_expression"))
-        a.toggleIgnoreCase = toggle(a, "ignorecase", null, AppUi.text(a, "find_ignore_case"))
+        a.toggleRegularExpression = toggle(a, null, ".*", AppUi.text(a, "find_regular_expression"))
+        a.toggleIgnoreCase = toggle(a, null, "Aa", AppUi.text(a, "find_ignore_case"))
         a.toggleWord = toggle(a, null, "ab", AppUi.text(a, "find_whole_word"))
         val counter = TextView(a).apply {
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setTextColor(color(a, "text_secondary", 0xFF8A8FA8.toInt()))
             gravity = Gravity.CENTER_VERTICAL or Gravity.END
             ellipsize = TextUtils.TruncateAt.END; maxLines = 1
-            setPadding(dp(a, 8), 0, dp(a, 8), 0)
-            layoutParams = LinearLayout.LayoutParams(0, dp(a, 40), 1.2f)
+            setPadding(dp(a, 4), 0, dp(a, 4), 0)
+            layoutParams = LinearLayout.LayoutParams(0, dp(a, 36), 1.3f)
         }
         a.findCount = counter
-        fun row(vararg v: View) = LinearLayout(a).apply {
+        fun row(top: Int, vararg v: View) = LinearLayout(a).apply {
             orientation = LinearLayout.HORIZONTAL
-            isBaselineAligned = false   // inaczej etykieta „ab” wyrównuje się do linii bazowej pustych przycisków z ikonami
+            isBaselineAligned = false   // inaczej etykiety wyrównują się do linii bazowej przycisków z samą ikoną
+            gravity = Gravity.CENTER_VERTICAL
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { topMargin = dp(a, top) }
             v.forEach { addView(it) }
         }
         val bar = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(a.resources.getColor(AppUi.id(a, "app_background", "color"), a.theme))
-            setPadding(dp(a, 6), dp(a, 4), dp(a, 6), dp(a, 4))
+            setBackgroundColor(color(a, "app_background", 0xFF1B1B25.toInt()))
+            setPadding(dp(a, 12), dp(a, 8), dp(a, 8), dp(a, 10))
             visibility = View.GONE
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-            addView(row(find, a.findButton, close))
-            addView(row(replace, a.replaceButton, a.replaceAllButton))
-            addView(row(a.toggleWrap, a.toggleRegularExpression, a.toggleIgnoreCase, a.toggleWord, counter))
+            addView(row(0, find, close))
+            addView(row(8, replace, View(a).apply { layoutParams = LinearLayout.LayoutParams(dp(a, 44), 1) }))
+            addView(row(8, a.toggleWrap, a.toggleRegularExpression, a.toggleIgnoreCase, a.toggleWord, counter))
+            addView(row(8, a.findButton, a.replaceButton, a.replaceAllButton))
         }
         a.findBar = bar
         a.keyboardLayout.addView(bar, 0)
@@ -124,7 +175,7 @@ object FindPanel {
         a.replaceAllButton.setOnClickListener { SearchReplace.replaceAll(a); refresh(a) }
         for (t in listOf(a.toggleRegularExpression, a.toggleIgnoreCase, a.toggleWord, a.toggleWrap))
             t.setOnCheckedChangeListener { _, _ -> SearchReplace.updateReplaceState(a); refresh(a) }
-        for (b in listOf(close, a.findButton, a.replaceButton, a.replaceAllButton, a.toggleWrap, a.toggleRegularExpression, a.toggleIgnoreCase, a.toggleWord))
+        for (b in listOf(close, a.toggleWrap, a.toggleRegularExpression, a.toggleIgnoreCase, a.toggleWord))
             b.setOnLongClickListener(TooltipListener(a))
         find.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, af: Int) {}

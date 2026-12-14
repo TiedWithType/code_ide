@@ -45,9 +45,9 @@ class CodeActivity : Activity() {
     lateinit var keyboard: KeyboardView
     lateinit var findText: EditText
     lateinit var replaceText: EditText
-    lateinit var findButton: ImageButton
-    lateinit var replaceButton: ImageButton
-    lateinit var replaceAllButton: ImageButton
+    lateinit var findButton: android.widget.Button
+    lateinit var replaceButton: android.widget.Button
+    lateinit var replaceAllButton: android.widget.Button
     lateinit var toggleIgnoreCase: ToggleButton
     lateinit var toggleRegularExpression: ToggleButton
     lateinit var toggleWrap: ToggleButton
