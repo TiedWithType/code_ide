@@ -186,6 +186,7 @@ object AppUi {
             includeFontPadding = false
             isClickable = false
         }
+        matchBackground(tag)
         return android.widget.FrameLayout(c).apply {
             clipChildren = false
             addView(input, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = (8 * d).toInt() })
@@ -221,11 +222,44 @@ object AppUi {
             setPadding((5 * d).toInt(), 0, (5 * d).toInt(), 0)
             includeFontPadding = false
         }
+        matchBackground(tag)
         return android.widget.FrameLayout(c).apply {
             clipChildren = false
             addView(frame, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = (8 * d).toInt() })
             addView(tag, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP or android.view.Gravity.START).apply { marginStart = (16 * d).toInt() })
         }
+    }
+
+    /**
+     * Etykieta na ramce ma tło dokładnie takie jak to, na czym leży pole: po dołączeniu do okna szuka koloru tła
+     * w rodzicach, a na końcu w tle okna (w oknach dialogowych to kształt w kolorze powierzchni, który bywa inny niż
+     * atrybut motywu). Kolor wyliczony wcześniej zostaje, gdy niczego nie znajdzie.
+     */
+    private fun matchBackground(tag: View) {
+        tag.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {
+                v.post { colorUnder(v)?.let { v.setBackgroundColor(it) } }
+            }
+            override fun onViewDetachedFromWindow(v: View) {}
+        })
+    }
+
+    private fun colorUnder(v: View): Int? {
+        var p = v.parent
+        while (p is View) {
+            drawableColor(p.background)?.let { return it }
+            p = p.parent
+        }
+        return drawableColor(v.rootView.background)
+    }
+
+    private fun drawableColor(d: android.graphics.drawable.Drawable?): Int? = when (d) {
+        null -> null
+        is android.graphics.drawable.ColorDrawable -> d.color.takeIf { android.graphics.Color.alpha(it) == 255 }
+        is android.graphics.drawable.GradientDrawable -> d.color?.defaultColor?.takeIf { android.graphics.Color.alpha(it) == 255 }
+        is android.graphics.drawable.DrawableWrapper -> drawableColor(d.drawable)
+        is android.graphics.drawable.LayerDrawable -> (0 until d.numberOfLayers).firstNotNullOfOrNull { drawableColor(d.getDrawable(it)) }
+        else -> null
     }
 
     /** Kolor tła ekranu aktywności (tło etykiety pól poza oknami dialogowymi). */

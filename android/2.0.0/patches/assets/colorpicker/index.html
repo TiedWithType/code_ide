@@ -55,7 +55,7 @@ h1{font-weight:400;font-size:22px;line-height:28px;margin:0;overflow:hidden;text
   <h1 id="title"></h1>
   <div class="preview" id="preview">
     <div id="pv-old" class="check"><div class="fill" id="f-old"></div><span class="tag" data-t="before"></span><span id="s-old"></span></div>
-    <div id="pv-new" class="check"><div class="fill" id="f-new"></div><span class="tag" data-t="after"></span><span id="s-new"></span></div>
+    <div id="pv-new" class="check"><div class="fill" id="f-new"></div><span id="s-new"></span></div>
   </div>
   <div class="badges" id="badges"></div>
   <div class="plane" id="plane" role="slider" data-a="satval"><canvas id="cv"></canvas><div class="knob" id="knob"></div></div>
@@ -69,9 +69,9 @@ h1{font-weight:400;font-size:22px;line-height:28px;margin:0;overflow:hidden;text
 <script>
 "use strict";
 const I18N={
-  en:{before:"before",after:"after",cancel:"Cancel",ok:"Insert",color:"Color",value:"Color (any CSS)",onWhite:"on white",onBlack:"on black",onBg:"on background",
+  en:{before:"before",cancel:"Cancel",ok:"Insert",color:"Color",value:"Color (any CSS)",onWhite:"on white",onBlack:"on black",onBg:"on background",
       satval:"Saturation and brightness",hue:"Hue",alpha:"Opacity"},
-  pl:{before:"przed",after:"po",cancel:"Anuluj",ok:"Wstaw",color:"Kolor",value:"Kolor (dowolny CSS)",onWhite:"na białym",onBlack:"na czarnym",onBg:"na tle",
+  pl:{before:"przed",cancel:"Anuluj",ok:"Wstaw",color:"Kolor",value:"Kolor (dowolny CSS)",onWhite:"na białym",onBlack:"na czarnym",onBg:"na tle",
       satval:"Nasycenie i jasność",hue:"Odcień",alpha:"Krycie"}
 };
 const L=I18N[(navigator.language||"en").toLowerCase().startsWith("pl")?"pl":"en"];

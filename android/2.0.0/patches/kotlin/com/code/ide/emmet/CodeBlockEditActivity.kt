@@ -10,6 +10,8 @@ import java.util.Locale
 class CodeBlockEditActivity : SnippetEditActivity() {
     override val isBlock = true
     override val addTitleKey = "add_block"
+    override val editTitleKey = "edit_block"
+    override val deleteKey = "delete_block"
 
     /** „*”, tryby Emmet, potem tryby składni z katalogu edytora (małymi literami). */
     override fun languageList(current: String): List<String> {
@@ -37,7 +39,9 @@ class CodeBlockEditActivity : SnippetEditActivity() {
 
     override fun refreshPreview(mode: String) {
         val raw = bodyEdit.text.toString()
-        val body = CodeBlocks.pattern(keyEdit.text.toString().trim())?.let { CodeBlocks.bind(raw, it.names, null) } ?: raw
+        // zmienne ze skrótu (<nazwa>) oznaczone jak w podglądzie skrótu Emmet – ten sam wygląd w obu formularzach
+        val body = CodeBlocks.pattern(keyEdit.text.toString().trim())
+            ?.let { p -> CodeBlocks.bind(raw, p.names, p.names.map { BlockSyntax.VAR_OPEN + it + BlockSyntax.VAR_CLOSE }) } ?: raw
         if (body.isEmpty()) { hidePreview(); return }
         val r = CodeBlocks.render(body, "", "    ")
         showPreview(r.text, mode, r.fields + r.mirrors.flatten())

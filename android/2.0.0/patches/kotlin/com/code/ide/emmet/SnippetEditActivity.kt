@@ -56,6 +56,9 @@ abstract class SnippetEditActivity : Activity() {
     protected abstract fun howtoKey(mode: String): String
 
     protected abstract val addTitleKey: String
+    /** Tytuł edycji istniejącego wpisu i przycisk usuwania (snippet / blok). */
+    protected open val editTitleKey = "edit"
+    protected open val deleteKey = "delete"
 
     /** Silnik Emmet nie rozwinął skrótu (ostrzeżenie przy treści); blok kodu: zawsze false. */
     protected open val engineFailed: Boolean get() = false
@@ -99,7 +102,7 @@ abstract class SnippetEditActivity : Activity() {
         origKey = intent.getStringExtra("shortcut")
         val existing = origKey?.let { data[origMode, it] }
         if (existing == null) origKey = null
-        title = t(if (existing != null) "edit" else addTitleKey)
+        title = t(if (existing != null) editTitleKey else addTitleKey)
         actionBar?.setDisplayHomeAsUpEnabled(true)
 
         val secondary = Ui.appColor(this, "text_secondary", Ui.secondary(this))
@@ -182,7 +185,7 @@ abstract class SnippetEditActivity : Activity() {
         saveButton = Ui.button(this, t("save")) { save() }.apply { setTextColor(accent()) }
         bar.addView(saveButton, weight())
         if (existing != null) {
-            deleteButton = Ui.button(this, t("delete")) { delete() }.apply { setTextColor(AppUi.ERROR) }   // jak „Nie zapisuj”
+            deleteButton = Ui.button(this, t(deleteKey)) { delete() }.apply { setTextColor(AppUi.ERROR) }   // jak „Nie zapisuj”
             bar.addView(deleteButton, weight())
         }
         bar.addView(Ui.button(this, t("cancel")) { finish() }.apply { setTextColor(accent()) }, weight())
