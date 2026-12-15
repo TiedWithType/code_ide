@@ -78,7 +78,7 @@ class CodeActivity : Activity() {
     override fun onResume() { super.onResume(); if (ready) EditorState.resume(this) }
     override fun onPause() { if (ready) EditorState.pause(this); super.onPause() }
     override fun onDestroy() { if (ready) EditorState.pause(this); super.onDestroy() }
-    override fun onNewIntent(intent: Intent) { if (ready) IntentOpen.open(this, intent) }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); if (ready) IntentOpen.open(this, intent) }
     override fun onSaveInstanceState(outState: Bundle) { if (ready) EditorState.saveInstance(this, outState) }
 
     @Suppress("DEPRECATION", "UNCHECKED_CAST")

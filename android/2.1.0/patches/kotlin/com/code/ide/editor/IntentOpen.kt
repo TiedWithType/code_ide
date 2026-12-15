@@ -29,7 +29,7 @@ object IntentOpen {
             when {
                 intent.action == Intent.ACTION_SEND && intent.type == "text/plain" -> text(a, intent.getStringExtra(Intent.EXTRA_TEXT))
                 intent.action == HomeShortcuts.ACTION -> shortcut(a, intent)
-                scheme == "content" -> UriBridge.open(a, intent.data)?.let { local(a, it) }
+                scheme == "content" -> UriBridge.open(a, intent.data).let { if (it != null) local(a, it) else error(a) }
                 scheme == "file" -> intent.data?.path?.let { File(it).canonicalFile }   // AUD2-4: tylko pamięć współdzielona
                     ?.takeIf { UriBridge.allowedLocation(a, it) }.let { if (it != null) local(a, it) else error(a) }
             }

@@ -22,4 +22,6 @@
 2.1.0|x|p|AUD3 Zamień wszystko liczone w tle (duże pliki bez blokady ekranu)
 2.1.0|x|i|AUD3 kanał daily: zapis tylko w jobie publikacji, akcje po SHA, trap na klucz, publikacja bez kasowania wydania, N --first-parent, opis bez linii technicznych z commitów; setup_toolchain.sh z sumami SHA-256, zopfli przypięte; build.cjs domyślnie najwyższa wersja
 2.1.0|x|b|build testowy c24728624771ca53d26ab79b3dd6489300c036f4c49022a14d903e437800b691 – check_apk OK vs 2.0.0, 951,5 KB (−129,7 KB vs 2.0.0), testy hosta 848
+2.1.0|x|p|ponowne otwarcie pliku z innej aplikacji przy aplikacji w tle: onNewIntent woła super, brak dostępu do URI = komunikat zamiast ciszy (zgłoszenie z testu)
+2.1.0|x|b|build testowy c4a9f093914a96b31687c8c3cd754c61cbe5d978b31eda40c0749a2e9a38881c – check_apk OK vs 2.0.0
 2.1.0|o|w|wydanie 2.1.0 (AUD1-1/2/3 + F4, F5, F6; 2.0.1 pominięte): nie wcześniej niż 2026-12-28 (14 dni od 2.0.0); wymaga 3 funkcji i potwierdzonych punktów DEVICE_TESTS
