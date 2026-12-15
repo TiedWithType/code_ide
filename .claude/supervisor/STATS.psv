@@ -12,3 +12,7 @@
 2026-12-15|76609d7b|a2a69952|code-auditor|claude-sonnet-5-5|Audyt A: bezpieczeństwo 2.1.0|15|56549|399952|9017|0.2715|0.5431|sonnet zamiast opus; limit 25 kroków
 2026-12-15|76609d7b|a2632574|code-auditor|claude-sonnet-5-5|Audyt B: porządek i rozmiar 2.1.0|17|37402|429297|11125|0.2477|0.4953|sonnet zamiast opus; limit 25 kroków
 2026-12-15|76609d7b|ae352535|model-supervisor|claude-haiku-5-5|Supervisor: plan aktualizacji i audyt uniwersalny|5|48996|100774|11900|0.0131|0.5031|haiku zamiast opus; nadzór bez delegacji
+2026-12-15|76609d7b|a3bfbf51|model-supervisor|claude-haiku-5-5|Aktualizacja skilla audit|5|41873|171300|7640|0.0108|0.3964|bez delegacji
+2026-12-15|76609d7b|ab24fc4d|code-auditor|claude-sonnet-5-5|AUD3-A bezpieczeństwo|9|51141|258594|12448|0.2782|0.5564|sonnet zamiast opus; limit 25 kroków
+2026-12-15|76609d7b|a18cd181|code-auditor|claude-sonnet-5-5|AUD3-B+C porządek i formaty|9|28535|141719|6963|0.1551|0.3103|sonnet zamiast opus; limit 25 kroków
+2026-12-15|76609d7b|accf3d28|code-auditor|claude-sonnet-5-5|AUD3-D kanał daily CI|7|18844|40065|4676|0.0979|0.1957|sonnet zamiast opus; limit 25 kroków
