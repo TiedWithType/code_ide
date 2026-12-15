@@ -63,8 +63,15 @@ if [ ! -f "$T/jedit/jedit.jar" ]; then
   rm -rf "$T/x"
 fi
 
-# zopfli: mniejszy deflate przy przepakowaniu APK (build.sh od 2.1.0; bez modułu – zlib 9)
-[ -n "${CODE_IDE_NO_PIP:-}" ] || python3 -c "import zopfli" 2>/dev/null || python3 -m pip install -q "zopfli==0.4.3" 2>/dev/null || echo "uwaga: brak zopfli (build użyje zlib 9)" >&2
+# zopfli: mniejszy deflate przy przepakowaniu APK (build.sh od 2.1.0; bez modułu – zlib 9). Tylko koło z przypiętą sumą
+# SHA-256 (tools/zopfli-requirements.txt), w venv $T/venv (env.sh dodaje go do PATH); CODE_IDE_NO_PIP=1 pomija.
+if [ -z "${CODE_IDE_NO_PIP:-}" ] && ! python3 -c "import zopfli" 2>/dev/null \
+   && ! "$T/venv/bin/python3" -c "import zopfli" 2>/dev/null; then
+  python3 -m venv --clear "$T/venv" \
+    && "$T/venv/bin/python3" -m pip install -q --disable-pip-version-check --only-binary=:all: --require-hashes \
+         -r "$(dirname "$0")/zopfli-requirements.txt" \
+    || echo "uwaga: brak zopfli (build użyje zlib 9)" >&2
+fi
 
 printf '#!/bin/sh\nexec java -jar "%s" "$@"\n' "$T/dl/apktool.jar" > "$T/bin/apktool"; chmod +x "$T/bin/apktool"
 cat > "$T/env.sh" <<EOF
@@ -73,6 +80,7 @@ export BT="$T/bt35" ANDROID_JAR="$T/android-34/android.jar" R8_JAR="$T/dl/r8.jar
 export KOTLINC="$T/kotlinc/bin/kotlinc" KOTLIN_STDLIB="$T/kotlinc/lib/kotlin-stdlib.jar"
 export JSON_JAR="$T/dl/json.jar" JEDIT_JAR="$T/jedit/jedit.jar" DEPS_DIR="$T/deps" D2J="$T/d2j"
 EOF
+[ -x "$T/venv/bin/python3" ] && printf 'export PATH="%s/venv/bin:$PATH"\n' "$T" >> "$T/env.sh"
 for f in "$T/bt35/zipalign" "$T/android-34/android.jar" "$T/kotlinc/bin/kotlinc" "$T/jedit/jedit.jar"; do
   [ -e "$f" ] || { echo "BRAK: $f" >&2; exit 1; }
 done

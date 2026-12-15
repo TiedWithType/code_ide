@@ -29,10 +29,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Narzędzia (sumy SHA-256)
-        env:
-          CODE_IDE_NO_PIP: '1'   # bez pip (zopfli bez sumy) w jobie z kluczem – repack zlib 9
+      # Pobrane narzędzia (apktool, build-tools, kotlinc, platforma, jEdit, R8…) w pamięci podręcznej: tylko katalog dl/ z
+      # archiwami – setup_toolchain.sh sprawdza ich sumy SHA-256 przy każdym uruchomieniu, a rozpakowuje je od nowa.
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830   # v4.3.0
+        with:
+          path: ${{ runner.temp }}/tc/dl
+          key: tc-dl-${{ runner.os }}-${{ hashFiles('tools/setup_toolchain.sh') }}
+      - name: Narzędzia (sumy SHA-256, zopfli z przypiętym kołem)
         run: sh tools/setup_toolchain.sh "$RUNNER_TEMP/tc"
+      - name: Kontrola zopfli (ta sama kompresja co build lokalny)
+        run: |
+          . "$RUNNER_TEMP/tc/env.sh"
+          python3 -c "import zopfli.zlib" || { echo "::error::brak zopfli – APK byłby ok. 5% większy niż lokalny"; exit 1; }
       - name: Wersja i baza
         id: v
         env:
