@@ -44,3 +44,4 @@ AUD3-10|d|2.1.0|S|ui|UpdateReceiver: PENDING_USER_ACTION z tła – powiadomieni
 AUD3-11|d|2.1.0|S|sec|UriBridge: dokument SAF mapowany na ścieżkę tylko po udanym openInputStream (grant nadawcy)|UriBridge.kt:70-103 sprzed 2.1.0
 AUD3-12|d|2.1.0|S|sec|drobne: HomeShortcuts.key synchronized; exclude uri_bridge.xml w data_extraction_rules; fetch limit 1 MB; logi bez nazw motywu/czcionki|HomeShortcuts.kt:73-79, apply.py:371-381, Updater.kt:94, Theme.kt:63,87, GmsFonts.kt:46
 AUD3-13|d|2.1.0|S|code|build.cjs: domyślny katalog = najwyższa wersja; FindDialog Zamień wszystko poza wątkiem UI (do sprawdzenia)|build.cjs:4 ../2.0.0 nie istnieje; FindDialog.kt:103
+DAILY1|o|2.2.0|S|ui|test aktualizacji przez kanał daily (DEVICE_TESTS 15, 16, 22) na pierwszym daily 2.2.0|wymaga android/2.2.0 po wydaniu 2.1.0; telefon ma build testowy 102001000

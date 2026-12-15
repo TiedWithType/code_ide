@@ -20,7 +20,7 @@ The highest applicable number wins; MINOR resets PATCH, MAJOR resets both.
 
 ## When not to bump
 - The version changes once per release, when work on it starts — not per build.
-- Test builds use the target version (same `versionCode`, installable over each other); they differ by SHA-256 in `PROGRESS.psv`.
+- Test builds are numbered like daily builds: `X.Y.0-daily.N` with the same N as the workflow (first-parent commits since the last `v*` tag), `DAILY_N=N build.sh …`; so a newer daily updates a test install and the stable X.Y.0 replaces both. Only the published Release gets the bare `X.Y.Z`. (Up to 2.1.0 test builds carried `2.1.0` itself, so they rank above 2.1.0 dailies; such installs get updates again from the 2.2.0 dailies.)
 - Fixes found while testing an unreleased version go into it without a new number.
 - No release for docs, help or a single cosmetic fix; PATCH alone only for a blocking bug (crash, data loss, wrong function).
 - Release = all `DEVICE_TESTS.psv` points confirmed on a phone + owner's consent. After a Release the PSV state files (`DEVICE_TESTS`, `PROGRESS`, done rows of `BACKLOG`) are cleared and numbering restarts; history stays in the release tag (`git show vX.Y.Z:<file>`).
