@@ -17,7 +17,7 @@ Requires Node.js. From this directory:
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
-node build.cjs ../2.0.0/patches/assets/emmet     # bundle + upstream LICENSE (default: the latest release directory)
+node build.cjs ../2.0.1/patches/assets/emmet     # bundle + upstream LICENSE (default: the latest release directory)
 npm test                                           # test.cjs + suggestions.test.cjs against that bundle
 ```
 

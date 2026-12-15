@@ -18,7 +18,7 @@ dump() {  # APK WYJŚCIE [APK_TRYBÓW] – tryby z innego APK (--diff: oba silni
     rm -rf "$W/a/assets/syntax" && (cd "$W" && unzip -q -o "$3" 'assets/syntax/*' -d a)
     # silnik sprzed 2.0.0 czyta tylko XML: tryby skompilowane (CIDM) → XML
     [ "$OLDFMT" != CIDM ] && head -c 4 "$W/a/assets/syntax/modes/catalog" | grep -q CIDM && \
-      python3 -I "$ROOT/android/2.0.0/patches/apply.py" --decompile-modes "$W/a/assets/syntax/modes" >/dev/null
+      python3 -I "$ROOT/android/2.0.1/patches/apply.py" --decompile-modes "$W/a/assets/syntax/modes" >/dev/null
   fi
   for d in "$W"/a/classes*.dex; do
     java -cp "$D2J/*" com.googlecode.dex2jar.tools.Dex2jarCmd -f -o "$W/jar/$(basename "$d" .dex).jar" "$d" >/dev/null 2>&1

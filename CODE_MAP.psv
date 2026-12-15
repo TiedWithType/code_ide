@@ -1,4 +1,4 @@
-#CODE_MAP v1|1 wiersz=1 ścieżka albo fakt|pola: ścieżka|opis|K=android/2.0.0/patches/kotlin/com/code/ide (bieżące wydanie = katalog android/ o najwyższej wersji; przy nowym wydaniu skopiuj katalog, zmień VERSION/PREV w apply.py i K tutaj)|archiwum: historia/, android/<data>/, android/improvements, overlay, assist, editor-2026-11– nie czytać bez potrzeby
+#CODE_MAP v1|1 wiersz=1 ścieżka albo fakt|pola: ścieżka|opis|K=android/2.0.1/patches/kotlin/com/code/ide (bieżące wydanie = katalog android/ o najwyższej wersji; przy nowym wydaniu skopiuj katalog, zmień VERSION/PREV w apply.py i K tutaj)|archiwum: historia/, android/<data>/, android/improvements, overlay, assist, editor-2026-11– nie czytać bez potrzeby
 CLAUDE.md|instrukcje asystenta: polecenia, checklista, oszczędna praca
 RULES.md|repo rules (consent, keys, device tests, no decompilation in repo)
 VERSIONING.md|SemVer, minimum scope/spacing of releases, decisions
@@ -19,10 +19,10 @@ syntax/tests/|cases.xml (przypadki EXPECT: 1. wystąpienie tekstu ma typ), Engin
 syntax/tools/|Dump (tokeny), CommentProbe, NumProbe, audit.py (audyt statyczny)
 syntax/TEST_RESULTS.txt|1. wiersz = wynik EngineRegression (aktualizuj przy nowym przypadku)
 android/emmet/|adapter.js (rozwinięcia, podpowiedzi, htmlContext), build.cjs, test.cjs; bundle → android/<wersja>/patches/assets/emmet/emmet.js
-android/2.0.0/build.sh|BAZA.apk KEY CERT OUT: apktool d → apply.py → wersja w apktool.yml → apktool b → classes3.dex → zipalign → podpis
-android/2.0.0/patches/apply.py|VERSION/CODENAME/PREV, --version-code, --check-modes; łatki przyrostowe względem PREV (kroki poprzedniego wydania są w bazowym APK, historia w tagu v1.0.0); help_version, syntax_modes (minifikacja + kontrola drzewa XML + compile_xml: tryby skompilowane, --compile-modes/--decompile-modes), compress_dex, manifest, base64, dead_resources
-android/2.0.0/patches/build_kotlin.sh|stuby javac → kotlinc → R8 → classes3.dex; deps.txt = biblioteki AndroidX (SHA-256)
-android/2.0.0/patches/stubs/|sygnatury klas ze smali tylko do kompilacji (R: pola nie-final, wartości z prawdziwego R)
+android/2.0.1/build.sh|BAZA.apk KEY CERT OUT: apktool d → apply.py → wersja w apktool.yml → apktool b → classes3.dex → zipalign → podpis
+android/2.0.1/patches/apply.py|VERSION/CODENAME/PREV, --version-code, --check-modes, --self-test; łatki przyrostowe względem PREV=2.0.0 (kroki aud1_*: szuflada, okno plików, zasoby, czcionki; historia kroków M1–M8 w tagu v2.0.0); stałe: syntax_modes (minifikacja + compile_xml, --compile-modes/--decompile-modes), emmet.js, colorpicker, pomoc z patches/assets/help (numer wersji w index.html)
+android/2.0.1/patches/build_kotlin.sh|stuby javac → kotlinc → R8 → classes3.dex; deps.txt = biblioteki AndroidX (SHA-256)
+android/2.0.1/patches/stubs/|sygnatury klas ze smali tylko do kompilacji (R: pola nie-final, wartości z prawdziwego R)
 K/util/Util.kt|Alert, Buttonizer, FontTypes, FontUtils (cache krojów), StringFormatter, TooltipListener (M2)
 K/document/Change.kt|Change, Encoding (BOM po nazwie – naprawa UTF_32), UndoBudget, SyntaxHighlightSpan
 K/document/Document.kt|Document (M2b): pola/SUID jak 1.0.0 (karty tabs.dat); load/save (zapis atomowy), undo/redo, textChanged, syntaxHighlight → K/syntax/Highlighter
@@ -31,9 +31,9 @@ K/fs/implementation/FsJson.kt|JSON plików/folderów (LocalFile/Folder, SafFile/
 K/fs/implementation/FileSystem.kt|FSElement/FSFile/FSFolder/FileSystem – serialVersionUID stałe (serializowane w kartach tabs.dat); ostatni folder: last_folder_*.json (FsJson)
 K/fs/implementation/local/Local.kt, recent/Recent.kt|LocalFile/Folder/FileSystem, RecentFileSystem (prefs recent.json, FsJson)
 K/fs/tasks/Tasks.kt|FsTask (jeden wątek w tle, wynik na wątku głównym, cancel) + 7 zadań; apply.py m2_kotlin: execute(Object[]) → execute()
-android/2.0.0/patches/verify_links.py|odwołania i dostępność w zdekompilowanym APK
-android/2.0.0/test/|HostTests.kt + run_host_tests.sh (JVM, czysta logika; deps.txt na classpath)
-android/2.0.0/README.md|release build notes (PL)
+android/2.0.1/patches/verify_links.py|odwołania i dostępność w zdekompilowanym APK
+android/2.0.1/test/|HostTests.kt + run_host_tests.sh (JVM, czysta logika; deps.txt na classpath; BASE_APK=APK → rdzeń bufora compat/* ze smali przez dex2jar, test BufferCore)
+android/2.0.1/README.md|release build notes (PL)
 K/help/AssetPages.kt|WebViewAssetLoader dla assets/<katalog> (Pomoc, wybór koloru): url, loader, intercept (404), lockDown (bez plików/sieci)
 K/util/B64.kt|Base64 zgodne z dawnym iharder util.Base64 (encodeBytes bez łamania, decode z GZIP) – wywołania z FileSystem, RecentFileSystem, CodeActivity
 K/ui/AppUi.kt|okna Material 3 (show/style/destructive), czcionka, napisy po nazwie zasobu (text)
@@ -116,7 +116,9 @@ fakt:cr3|apply.py cr3_document_list: bez ListView documentList i $5; ArrayAdapte
 fakt:cr8|apply.py cr8_display: SyntaxHighLight.doHighlighting – wysokość z textEditor.getRootView() zamiast Display.getHeight
 fakt:menu|brak menu opcji (M5n): res/menu usunięte; ⋯ nagłówka i klawisz Menu → EditorMenu.show (arkusz „Więcej”); przyciski plików/historii i edycji w EditorToolbar; akcje wiersza klawiszy (Emmet, komentarz, owiń, przenieś, wielkość liter, sortuj, powtórzone) tylko w ExtraRow i skrótach
 fakt:podpis|cert wydań SHA-256 1cb5322e4d92a990d1a2fa996e68f058da3fd04fc6d526556b1ad10e18fbef57; klucz tylko ścieżką spoza repo
-android/2.0.0/patches/icons.psv|ikony wektorowe zamiast bitmap drawable-xxhdpi (apply.py m6d_vectors): Material Symbols (svg npm @material-symbols/svg-{300..600}), waga/styl/skala dobrane dopasowaniem do bitmapy 64 px (IoU), kolor z bitmapy; nowy wiersz = nazwa|waga/styl/symbol|skala|kolor|pathData
+android/2.0.1/patches/icons.psv|ikony wektorowe zamiast bitmap drawable-xxhdpi (apply.py m6d_vectors): Material Symbols (svg npm @material-symbols/svg-{300..600}), waga/styl/skala dobrane dopasowaniem do bitmapy 64 px (IoU), kolor z bitmapy; nowy wiersz = nazwa|waga/styl/symbol|skala|kolor|pathData
+android/2.0.1/patches/assets/fonts/|DM Mono i Space Mono bez hintingu, podzbiór znaków (AUD1-8, pyftsubset); zastępują assets/fonts bazy; Fantasque z bazy
+K/compat/TextChars.kt|copy(text, start, end, dst): PieceTable/GetChars/String bez pętli po znakach (WordCount, DocumentStreamWriter)
 K/emmet/BlockSyntax.kt|składnia pól bloków i skrótów Emmet (scan: $1 ${1:x} $0 \$ <zmienna>, mask, lint → Issue z kluczem snip_<key>); gramatyka jak CodeBlocks.render, host: BlockSyntax
 K/emmet/BlockHighlighter.kt|kolorowanie treści w edytorze snippetów: język snippetu (SyntaxPreview, barwy bieżącego motywu) na zmaskowanej treści + znaczniki pól; EmmetBridge.preview = podgląd rozwinięcia skrótu przez silnik (niezapisana treść)
 K/util/CustomFonts.kt|własne czcionki edytora: files/fonts (TTF/OTF/TTC, max 10 plików po 5 MB), import przez SAF w tle (rozmiar, nagłówek, WOFF odrzucone, Typeface.createFromFile; DEFAULT = niepoprawny), fontFace = custom:<plik>, znacznik wczytywania chroni przed zapętleniem awarii; FontUtils.getTypeface obsługuje custom:; Preferences: pozycje „Dodaj/Usuń własną czcionkę” w liście kroju
