@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "mkdir -p ~/.claude/agents ~/.claude/skills && cp -rn \"$CLAUDE_PROJECT_DIR\"/.claude/agents/. ~/.claude/agents/ 2>/dev/null; cp -rn \"$CLAUDE_PROJECT_DIR\"/.claude/skills/. ~/.claude/skills/ 2>/dev/null; true"
+          }
+        ]
+      }
+    ]
+  }
+}

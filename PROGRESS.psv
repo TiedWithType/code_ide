@@ -10,5 +10,5 @@
 2.1.0|x|i|okno skrótu w Kotlinie (ShortcutEditor.show), spójne z innymi oknami, napisy EN/PL
 2.1.0|x|p|Ustawienia → Edytor: kolejność przełączniki → znak końca wiersza → liczby
 2.1.0|x|b|build testowy 88d1ba5cb6f03688af9da2ec860848da2f6e872c24f94101e92c5ba31d79569f – check_apk OK vs 2.0.0, 936,5 KB (−144,7 KB vs 2.0.0)
-2.1.0|o|t|test na telefonie: DEVICE_TESTS 6–12
+2.1.0|x|t|test na telefonie: DEVICE_TESTS 6–12 ok (build 88d1ba5c)
 2.1.0|o|w|wydanie 2.1.0 (AUD1-1/2/3 + F4, F5, F6; 2.0.1 pominięte): nie wcześniej niż 2026-12-28 (14 dni od 2.0.0); wymaga 3 funkcji i potwierdzonych punktów DEVICE_TESTS

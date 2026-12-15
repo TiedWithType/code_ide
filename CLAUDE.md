@@ -54,9 +54,16 @@ Fixes: change + test (host / `test.cjs` / `cases.xml`), **no APK build**; commit
 
 Build — only on request (or when collected fixes are ready for a phone test):
 `build.sh` + `check_apk.sh`; hashes and notes in `android/<version>/README.md`, `README.md`, `PROGRESS.psv`; points in
-`DEVICE_TESTS.psv`; send `Code.IDE.apk` to the user (SendUserFile). Release notes are delivered to the user as a file, not kept in the repo.
+`DEVICE_TESTS.psv`; send the APK to the user (SendUserFile) under a descriptive name `Code.IDE-<version>-<sha8>[-<topic>].apk` (e.g. `Code.IDE-2.1.0-88d1ba5c-edytor.apk`); only the Release asset is called `Code.IDE.apk`. Release notes are delivered to the user as a file, not kept in the repo.
 
 Release: `main` only on request; the owner makes the tag and Release (cloud sessions get 403) → `tools/verify_release.sh` and the `release-auditor` agent (`.claude/agents/release-auditor.md`, read-only: tags, Release, hashes, codename, DEVICE_TESTS, README counts) → tick in `PROGRESS.psv`; after the Release clear `DEVICE_TESTS`/`PROGRESS` (numbering from 1) and done rows of `BACKLOG`.
+
+## Sessions and scheduled tasks
+
+- Cloud session = fresh container: only the repo checkout and git survive. Context is compacted when full; the container is
+  reclaimed after inactivity. Scheduled tasks start a new session with **no repo unless it is attached as the task's source**
+  (then agents/skills come from the checkout). Agents, skills and the supervisor live in `.claude/` on `main` and are copied
+  to `~/.claude/` by the SessionStart hook in `.claude/settings.json`; a task prompt must begin with "KROK 0" (add_repo, clone, own branch).
 
 ## Economy
 
