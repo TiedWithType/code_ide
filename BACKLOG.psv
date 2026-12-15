@@ -30,17 +30,17 @@ AUD2-7|d|2.1.0|S|code|apply.py: usunąć nieużywane make_public/smali_method/re
 AUD2-8|d|2.1.0|S|code|jeden Handler(main) w Ui zamiast kilkunastu; LeftDrawerManager: FolderLister z alive/cancel w onDestroy|SnippetListActivity.kt:415,431, EditorController.kt:124, UriBridge.kt:198; LeftDrawerManager.kt:21
 AUD2-9|d|2.1.0|S|size|motywy: jeden plik themes.pack (ten sam JSON, kontener jak ModePack) zamiast 19 plików|−3,8 KB (dane 4,3 KB + nagłówki ZIP 1,7 KB → 2,2 KB); format binarny kolorów dodatkowo ~0,5 KB – nieopłacalny; eksport/import zostaje JSON
 AUD2-10|d|2.1.0|S|size|emmet.js, help, colorpicker: tree-shaking/minifikacja|szacunek 5–10 KB razem (do zmierzenia; minifikacja pomocy dawała wcześniej 77 B)
-AUD3|o|-|M|sec|audyt 2.1.0 po aktualizacjach i daily (2026-12-15)|raport: plik od Claude (Audyt-2.1.0-raport.md); D1–D5 przed uruchomieniem daily
-AUD3-1|o|-|S|sec|daily: linie versionCode/SHA-256 w opisie wstrzykiwalne tematem commita|daily.yml:64-66 git log przed liniami; UpdateInfo.kt:57,59,69 pierwsze niezakotwiczone wystąpienie; kotwica ^ + ostatnie wystąpienie, linie techniczne na końcu
-AUD3-2|o|-|S|sec|daily: klucz i certyfikat usuwane trap EXIT|daily.yml:49-53 cert.pem nieusuwany, key.pk8 zostaje przy błędzie
-AUD3-3|o|-|S|code|daily: publikacja bez okna 404 (upload --clobber + edit), bez cancel-in-progress w trakcie|daily.yml:68-70, 13-15
-AUD3-4|o|-|S|sec|daily: contents read + osobny job publikacji, persist-credentials false, if ref=daily, akcje po SHA, wartości przez env|daily.yml:8-12,21,24,51,53
-AUD3-5|o|-|M|sec|daily: sumy SHA-256 narzędzi w setup_toolchain, podpis w osobnym jobie bez pobranych narzędzi|setup_toolchain.sh:9-24 bez sum; pip zopfli bez wersji
-AUD3-6|o|-|S|code|daily: N z --first-parent; UpdateInfo dla kanału daily wymaga isDaily i zgodnej nazwy|daily.yml:38-40; UpdateInfo.parse
-AUD3-7|o|-|S|code|Updater.install: blokada AtomicBoolean|Updater.kt:134-158 dwa wątki kasują cacheDir/update
-AUD3-8|o|-|S|code|Updater.commit: abandonSession przy błędzie, KEY_PENDING po commit|Updater.kt:150,207-222
-AUD3-9|o|-|S|sec|aktualizacje: SHA-256 wymagane, host po przekierowaniu sprawdzany|UpdateInfo.kt:68-70 null = brak sprawdzenia; Updater.kt:166-173 tylko protokół
-AUD3-10|o|-|S|ui|UpdateReceiver: PENDING_USER_ACTION z tła – powiadomienie zamiast startActivity|UpdateReceiver.kt:26-29; do sprawdzenia na telefonie (DEVICE_TESTS 16)
-AUD3-11|o|-|S|sec|UriBridge: dokument SAF mapowany na ścieżkę tylko po udanym openInputStream (grant nadawcy)|UriBridge.kt:70-103 sprzed 2.1.0
-AUD3-12|o|-|S|sec|drobne: HomeShortcuts.key synchronized; exclude uri_bridge.xml w data_extraction_rules; fetch limit 1 MB; logi bez nazw motywu/czcionki|HomeShortcuts.kt:73-79, apply.py:371-381, Updater.kt:94, Theme.kt:63,87, GmsFonts.kt:46
-AUD3-13|o|-|S|code|build.cjs: domyślny katalog = najwyższa wersja; FindDialog Zamień wszystko poza wątkiem UI (do sprawdzenia)|build.cjs:4 ../2.0.0 nie istnieje; FindDialog.kt:103
+AUD3|d|2.1.0|M|sec|audyt 2.1.0 po aktualizacjach i daily (2026-12-15)|raport: plik od Claude (Audyt-2.1.0-raport.md); D1–D5 przed uruchomieniem daily
+AUD3-1|d|2.1.0|S|sec|daily: linie versionCode/SHA-256 w opisie wstrzykiwalne tematem commita|daily.yml:64-66 git log przed liniami; UpdateInfo.kt:57,59,69 pierwsze niezakotwiczone wystąpienie; kotwica ^ + ostatnie wystąpienie, linie techniczne na końcu
+AUD3-2|d|2.1.0|S|sec|daily: klucz i certyfikat usuwane trap EXIT|daily.yml:49-53 cert.pem nieusuwany, key.pk8 zostaje przy błędzie
+AUD3-3|d|2.1.0|S|code|daily: publikacja bez okna 404 (upload --clobber + edit), bez cancel-in-progress w trakcie|daily.yml:68-70, 13-15
+AUD3-4|d|2.1.0|S|sec|daily: contents read + osobny job publikacji, persist-credentials false, if ref=daily, akcje po SHA, wartości przez env|daily.yml:8-12,21,24,51,53
+AUD3-5|d|2.1.0|M|sec|daily: sumy SHA-256 narzędzi w setup_toolchain, podpis w osobnym jobie bez pobranych narzędzi|setup_toolchain.sh:9-24 bez sum; pip zopfli bez wersji
+AUD3-6|d|2.1.0|S|code|daily: N z --first-parent; UpdateInfo dla kanału daily wymaga isDaily i zgodnej nazwy|daily.yml:38-40; UpdateInfo.parse
+AUD3-7|d|2.1.0|S|code|Updater.install: blokada AtomicBoolean|Updater.kt:134-158 dwa wątki kasują cacheDir/update
+AUD3-8|d|2.1.0|S|code|Updater.commit: abandonSession przy błędzie, KEY_PENDING po commit|Updater.kt:150,207-222
+AUD3-9|d|2.1.0|S|sec|aktualizacje: SHA-256 wymagane, host po przekierowaniu sprawdzany|UpdateInfo.kt:68-70 null = brak sprawdzenia; Updater.kt:166-173 tylko protokół
+AUD3-10|d|2.1.0|S|ui|UpdateReceiver: PENDING_USER_ACTION z tła – powiadomienie zamiast startActivity|UpdateReceiver.kt:26-29; do sprawdzenia na telefonie (DEVICE_TESTS 16)
+AUD3-11|d|2.1.0|S|sec|UriBridge: dokument SAF mapowany na ścieżkę tylko po udanym openInputStream (grant nadawcy)|UriBridge.kt:70-103 sprzed 2.1.0
+AUD3-12|d|2.1.0|S|sec|drobne: HomeShortcuts.key synchronized; exclude uri_bridge.xml w data_extraction_rules; fetch limit 1 MB; logi bez nazw motywu/czcionki|HomeShortcuts.kt:73-79, apply.py:371-381, Updater.kt:94, Theme.kt:63,87, GmsFonts.kt:46
+AUD3-13|d|2.1.0|S|code|build.cjs: domyślny katalog = najwyższa wersja; FindDialog Zamień wszystko poza wątkiem UI (do sprawdzenia)|build.cjs:4 ../2.0.0 nie istnieje; FindDialog.kt:103

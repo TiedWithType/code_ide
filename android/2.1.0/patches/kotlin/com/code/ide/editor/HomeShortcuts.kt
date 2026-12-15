@@ -53,11 +53,18 @@ object HomeShortcuts {
     private const val SIG = "sig"
     private const val KEY_PREF = "shortcutKey"
 
+    @Volatile private var cachedKey: ByteArray? = null
+
+    /** AUD3-12: jeden klucz także przy równoległym pierwszym użyciu (migrate + nowy skrót); zapis synchroniczny. */
+    @Synchronized
     private fun key(context: Context): ByteArray {
+        cachedKey?.let { return it }
         val prefs = context.getSharedPreferences("shortcuts", 0)
-        prefs.getString(KEY_PREF, null)?.let { return B64.decode(it) }
-        val k = ByteArray(32).also { SecureRandom().nextBytes(it) }
-        prefs.edit().putString(KEY_PREF, B64.encodeBytes(k)).apply()
+        val k = prefs.getString(KEY_PREF, null)?.let { B64.decode(it) } ?: ByteArray(32).also {
+            SecureRandom().nextBytes(it)
+            prefs.edit().putString(KEY_PREF, B64.encodeBytes(it)).commit()
+        }
+        cachedKey = k
         return k
     }
 

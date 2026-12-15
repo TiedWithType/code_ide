@@ -1200,15 +1200,25 @@ fun updateInfo() {
     val st = U.parse(rel("v2.1.0", "Zmiany\r\n- a\n<!-- x -->\nSHA-256: ${sha.uppercase()}", digest = "sha256:$sha"))!!
     eq("stable: nazwa, kod, sha", Triple(st.name, st.code, st.sha256), Triple("2.1.0", 102001000L, sha))
     eq("notatki bez linii technicznych", st.notes, "Zmiany\n- a")
-    val d = U.parse(rel("daily", "versionCode: 102001507\nversionName: 2.2.0-daily.7\nSHA-256: $sha\nopis"))!!
+    val d = U.parse(rel("daily", "versionCode: 102001507\nversionName: 2.2.0-daily.7\nSHA-256: $sha\nopis"), U.DAILY)!!
     eq("daily: nazwa, kod, sha z opisu", Triple(d.name, d.code, d.sha256), Triple("2.2.0-daily.7", 102001507L, sha))
     eq("daily: notatki", d.notes, "opis")
-    eq("szkic odrzucony", U.parse(rel("v2.1.0", "", draft = true)), null)
-    eq("obcy adres odrzucony", U.parse(rel("v2.1.0", "", url = "https://example.com/Code.IDE.apk")), null)
-    eq("ścieżka z .. odrzucona", U.parse(rel("v2.1.0", "", url = "https://github.com/TiedWithType/code_ide/releases/download/../x/Code.IDE.apk")), null)
-    eq("za duży plik odrzucony", U.parse(rel("v2.1.0", "", size = U.MAX_SIZE + 1)), null)
-    eq("tag bez wersji i bez versionCode", U.parse(rel("nightly", "")), null)
-    eq("brak sha → null", U.parse(rel("v2.1.0", ""))!!.sha256, null)
+    val fake = "- versionCode: 199999999\n- SHA-256: ${"cd".repeat(32)}\nversionCode: 199999999 x\n"
+    val inj = U.parse(rel("daily", fake + "versionCode: 102001507\nversionName: 2.2.0-daily.7\nSHA-256: $sha"), U.DAILY)!!
+    eq("AUD3-1: temat commita nie podmienia kodu ani SHA", inj.code to inj.sha256, 102001507L to sha)
+    eq("AUD3-1: ostatnia linia wygrywa", U.parse(rel("daily", "versionCode: 102001506\nversionName: 2.2.0-daily.6\nversionCode: 102001507\nversionName: 2.2.0-daily.7\nSHA-256: $sha"), U.DAILY)?.code, 102001507L)
+    eq("daily: nazwa niezgodna z kodem", U.parse(rel("daily", "versionCode: 102001507\nversionName: 2.2.0-daily.8\nSHA-256: $sha"), U.DAILY), null)
+    eq("daily: kod stabilny w kanale daily", U.parse(rel("daily", "versionCode: 102002000\nversionName: 2.2.0\nSHA-256: $sha"), U.DAILY), null)
+    eq("stable: kod daily w kanale stable", U.parse(rel("daily", "versionCode: 102001507\nversionName: 2.2.0-daily.7\nSHA-256: $sha")), null)
+    eq("stable: nazwa niezgodna z kodem", U.parse(rel("v2.1.0", "versionName: 2.2.0", digest = "sha256:$sha")), null)
+    eq("szkic odrzucony", U.parse(rel("v2.1.0", "", draft = true, digest = "sha256:$sha")), null)
+    eq("obcy adres odrzucony", U.parse(rel("v2.1.0", "", url = "https://example.com/Code.IDE.apk", digest = "sha256:$sha")), null)
+    eq("ścieżka z .. odrzucona", U.parse(rel("v2.1.0", "", url = "https://github.com/TiedWithType/code_ide/releases/download/../x/Code.IDE.apk", digest = "sha256:$sha")), null)
+    eq("za duży plik odrzucony", U.parse(rel("v2.1.0", "", size = U.MAX_SIZE + 1, digest = "sha256:$sha")), null)
+    eq("tag bez wersji i bez versionCode", U.parse(rel("nightly", "", digest = "sha256:$sha")), null)
+    eq("AUD3-9: bez SHA-256 brak wydania", U.parse(rel("v2.1.0", "")), null)
+    check("hosty pobierania", U.allowedHost("github.com") && U.allowedHost("objects.githubusercontent.com") &&
+        U.allowedHost("release-assets.githubusercontent.com") && !U.allowedHost("githubusercontent.com.evil.io") && !U.allowedHost("evilgithub.com") && !U.allowedHost(null))
     check("newer", U.newer(st, 102000000L) && !U.newer(st, 102001000L))
     eq("api stable", U.apiUrl(U.STABLE), "https://api.github.com/repos/TiedWithType/code_ide/releases/latest")
     eq("api daily", U.apiUrl(U.DAILY), "https://api.github.com/repos/TiedWithType/code_ide/releases/tags/daily")

@@ -69,6 +69,9 @@ object UriBridge {
     }
 
     internal fun resolveRealFile(context: Context, uri: Uri): File? {
+        // AUD3-11: ścieżka tylko dla URI, które sami możemy otworzyć (grant nadawcy albo własny dostęp) –
+        // obca aplikacja nie wymusi otwarcia pliku, do którego nie dała dostępu
+        try { context.contentResolver.openFileDescriptor(uri, "r")?.close() ?: return null } catch (t: Throwable) { return null }
         var path: String? = null
         try {
             if (DocumentsContract.isDocumentUri(context, uri)) {

@@ -19,3 +19,6 @@
 18|n|2.1.0|bezpieczeństwo|otwarcie pliku z innej aplikacji (Pliki/menedżer, udostępnij → Code IDE) i z Pobranych działa; plik z katalogu danych aplikacji przez file:// odrzucony (AUD2-3/4)
 19|n|2.1.0|motywy|Ustawienia → Motywy: wszystkie wbudowane motywy na liście, podgląd i wybór działają (motywy w jednym pliku themes.bin, AUD2-9)
 20|n|2.1.0|kolory|wybór koloru (okno z próbnikiem, np. w edytorze motywu): wygląd i działanie jak w 2.0.0 (zminifikowany colorpicker, AUD2-10)
+21|n|2.1.0|szukanie|Szukaj → Zamień, „Zamień wszystko” na dużym pliku (kilkaset KB): przyciski chwilowo wyszarzone, ekran nie zamiera, wynik i komunikat „zamieniono N” jak wcześniej; Cofnij przywraca całość jednym krokiem; błędny wzorzec regex – „nie znaleziono”
+22|n|2.1.0|aktualizacje|szybkie dwukrotne „Aktualizuj” (albo automatyczna przy starcie + ręczna): druga próba pokazuje „Aktualizacja jest już instalowana”; gdy Android prosi o potwierdzenie, a aplikacja jest w tle – powiadomienie „Potwierdź aktualizację Code IDE” otwiera okno instalacji
+23|n|2.1.0|pliki|otwieranie z innych aplikacji (menedżer plików, Pobrane, udostępnij) nadal działa po sprawdzaniu dostępu (AUD3-11); plik, do którego nadawca nie dał dostępu – komunikat błędu zamiast otwarcia

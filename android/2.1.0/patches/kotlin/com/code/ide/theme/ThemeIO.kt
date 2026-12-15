@@ -36,7 +36,7 @@ object ThemeIO {
         try {
             Theme.write(file(context, id), d); true
         } catch (e: IOException) {
-            AppLog.e("ThemeIO", "zapis motywu $id", e); false
+            AppLog.e("ThemeIO", "zapis motywu", e); false
         } finally {
             Theme.reloadCustomThemes()
         }

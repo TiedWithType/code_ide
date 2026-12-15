@@ -1,7 +1,10 @@
 const esbuild = require('esbuild');
 const fs = require('fs');
 const path = require('path');
-const target = path.resolve(process.argv[2] || path.join(__dirname, '../2.0.0/patches/assets/emmet'));
+// AUD3-13: domyślnie najwyższa wersja z android/ (X.Y.Z)
+const newest = fs.readdirSync(path.join(__dirname, '..')).filter(d => /^\d+\.\d+\.\d+$/.test(d))
+  .sort((x, y) => { const a = x.split('.').map(Number), b = y.split('.').map(Number); return a[0] - b[0] || a[1] - b[1] || a[2] - b[2]; }).pop();
+const target = path.resolve(process.argv[2] || path.join(__dirname, '..', newest, 'patches/assets/emmet'));
 fs.mkdirSync(target, {recursive:true});
 esbuild.buildSync({entryPoints:[__dirname+'/adapter.js'],bundle:true,format:'iife',globalName:'CodeIDEEmmet',target:'chrome61',outfile:path.join(target,'emmet.js'),minify:true,legalComments:'eof'});
 fs.copyFileSync(path.join(__dirname,'node_modules/emmet/LICENSE'),path.join(target,'LICENSE'));

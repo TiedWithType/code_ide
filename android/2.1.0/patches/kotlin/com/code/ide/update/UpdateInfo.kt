@@ -9,7 +9,7 @@ data class Release(
     val notes: String,
     val url: String,
     val size: Long,
-    val sha256: String?,
+    val sha256: String,
 )
 
 /**
@@ -48,15 +48,21 @@ object UpdateInfo {
 
     fun isDaily(code: Long): Boolean = code % 1000 >= 500
 
-    /** Odpowiedź API GitHub dla jednego wydania → [Release]; null: szkic, brak pliku, obcy adres, zły rozmiar. */
-    fun parse(json: String): Release? {
+    /**
+     * Odpowiedź API GitHub dla jednego wydania → [Release]; null: szkic, brak pliku, obcy adres, zły rozmiar, brak SHA-256,
+     * kod niezgodny z kanałem. AUD3-1: linie techniczne opisu tylko jako całe wiersze, liczy się ostatnie wystąpienie
+     * (tematy commitów w opisie daily nie podmienią wersji ani skrótu).
+     */
+    fun parse(json: String, channel: String = STABLE): Release? {
         val o = JSONObject(json)
         if (o.optBoolean("draft")) return null
         val body = o.optString("body", "").replace("\r", "")
         val tag = o.optString("tag_name", "")
-        val code = Regex("versionCode[:=]\\s*(\\d{9})").find(body)?.groupValues?.get(1)?.toLong()
-            ?: versionCode(tag) ?: return null
-        val name = Regex("versionName[:=]\\s*([0-9A-Za-z.+-]+)").find(body)?.groupValues?.get(1) ?: tag.removePrefix("v")
+        val code = field(body, "versionCode", "(\\d{9})")?.toLong() ?: versionCode(tag) ?: return null
+        val name = field(body, "versionName", "([0-9A-Za-z.+-]+)") ?: tag.removePrefix("v")
+        if (channel == DAILY) {   // AUD3-6: daily = kod −500+N i nazwa X.Y.0-daily.N zgodna z kodem
+            if (!isDaily(code) || dailyCode(name.substringBefore("-daily."), name.substringAfter("-daily.", "").toIntOrNull() ?: -1) != code) return null
+        } else if (isDaily(code) || versionCode(name) != code) return null
         val assets = o.optJSONArray("assets") ?: return null
         var asset: JSONObject? = null
         for (i in 0 until assets.length()) assets.optJSONObject(i)?.takeIf { it.optString("name") == ASSET }?.let { asset = it }
@@ -66,8 +72,19 @@ object UpdateInfo {
         val size = a.optLong("size", -1)
         if (size <= 0 || size > MAX_SIZE) return null
         val sha = a.optString("digest", "").removePrefix("sha256:").lowercase().takeIf { SHA.matches(it) }
-            ?: Regex("SHA-256[^0-9a-fA-F]{0,8}([0-9a-fA-F]{64})").find(body)?.groupValues?.get(1)?.lowercase()
+            ?: field(body, "SHA-256", "([0-9a-fA-F]{64})")?.lowercase()
+            ?: return null   // AUD3-9: bez skrótu nie instalujemy
         return Release(name, code, notes(body), url, size, sha)
+    }
+
+    /** Wartość z wiersza „klucz: wartość” (cały wiersz, ostatni pasujący). */
+    private fun field(body: String, key: String, value: String): String? =
+        Regex("(?m)^\\s*" + Regex.escape(key) + "[:=]\\s*" + value + "\\s*$").findAll(body).lastOrNull()?.groupValues?.get(1)
+
+    /** Dozwolone hosty pobierania po przekierowaniach (github.com → objects/release-assets.githubusercontent.com). */
+    fun allowedHost(host: String?): Boolean {
+        val h = host?.lowercase() ?: return false
+        return h == "github.com" || h.endsWith(".githubusercontent.com")
     }
 
     /** Opis wydania bez wierszy technicznych i komentarzy HTML, skrócony. */

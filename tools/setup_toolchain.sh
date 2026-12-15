@@ -6,7 +6,34 @@ set -eu
 T=${1:-${CODE_IDE_TOOLS:-$HOME/.cache/code-ide-tools}}
 mkdir -p "$T/dl" "$T/bin"
 T=$(cd "$T" && pwd)
-get() { [ -s "$T/dl/$2" ] || { curl -sSfL -o "$T/dl/$2.part" "$1" && mv "$T/dl/$2.part" "$T/dl/$2"; }; }
+# AUD3-5: każdy plik ma przypiętą sumę SHA-256 (sprawdzana też dla pamięci podręcznej) – build daily dostaje klucz wydań
+pinned() { sed -n "s/^$1 //p" <<'SUMS'
+apktool.jar 66cf4524a4a45a7f56567d08b2c9b6ec237bcdd78cee69fd4a59c8a0243aeafa
+asm-analysis.jar 3a91769287d0a186333d6e384e5d4eec37e4b8f705dcf920ff4aea4cc452fac2
+asm-commons.jar 6a5095ec53726156a78b2cd2efd45bc4e877754eca7c234f61224a53d6bfa661
+asm-tree.jar 2b15c3c1b288a9fad3bb2cd6d988ba9521554914ed1f2a2029141fa3f483154a
+asm-util.jar 23fdffacdfc38f447cbd8b80e058f462451fa5d4709e437067d530fa6513579d
+asm.jar ae4e6e10d59d0a1500317764b21881ad883f8550e33c66e6142f7032c6fb566c
+bt.zip 5993499f3229a021b89f87088c57242aeefaa62316bf3d69da7de40bfd5350f1
+d2j-d2j-base-cmd.jar 24e78646983b79e4f73ffda4379197d434cdf6047b71567dbcc503e41ab74166
+d2j-d2j-external.jar 56d60ce3202119c1929ccc4d884234669a227b9856088463d4379c1c525e3b25
+d2j-dex-ir.jar 0e325fcf65b576869db506d1b488d173b0ab7eb518db557e9d7eac4f7aa6cfc8
+d2j-dex-reader-api.jar fd2d5d9db4550e50ba3eb8904e3999277728ad257a60c781d2bccc1995e22bf6
+d2j-dex-reader.jar 57800591bc1a6ecd3276ddedc82ef87bac1c34b91df1cb39dba14a6cd4d1f482
+d2j-dex-tools.jar a6e5e2bb8b514c823639f1f88074f1f64a3e34075e58530e5326afdea51a76f8
+d2j-dex-translator.jar f5a09e3aae94747d11175c07bed3d499ea1c3e23646c753e67ce29f6842679b6
+jedit-install.jar 1965fa06a58d6ad4b6aa587d5d1407beca1f31693c0c0acaa38db39c8e3a55df
+json.jar 3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed
+kotlinc.zip 1ba08a8b45da99339a0601134cc037b54cf85e9bc0edbe76dcbd27c2d684a977
+platform.zip 16fdb74c55e59ae3ef52def135aec713508467bd56d7dabcd8c9be31fa8b20f3
+r8.jar 1067d4bb884a065f7a73119e8adbfecfe260d5c53018a4cb4f2592061cbf62a2
+SUMS
+}
+get() {
+  want=$(pinned "$2"); [ -n "$want" ] || { echo "brak sumy dla $2" >&2; exit 1; }
+  [ -s "$T/dl/$2" ] || { curl -sSfL -o "$T/dl/$2.part" "$1" && mv "$T/dl/$2.part" "$T/dl/$2"; }
+  echo "$want  $T/dl/$2" | sha256sum -c --quiet - || { echo "błędna suma SHA-256: $2" >&2; rm -f "$T/dl/$2"; exit 1; }
+}
 
 get https://github.com/iBotPeaches/Apktool/releases/download/v2.12.1/apktool_2.12.1.jar apktool.jar
 get https://dl.google.com/android/repository/build-tools_r35.0.1_linux.zip bt.zip
@@ -37,7 +64,7 @@ if [ ! -f "$T/jedit/jedit.jar" ]; then
 fi
 
 # zopfli: mniejszy deflate przy przepakowaniu APK (build.sh od 2.1.0; bez modułu – zlib 9)
-python3 -c "import zopfli" 2>/dev/null || python3 -m pip install -q zopfli 2>/dev/null || echo "uwaga: brak zopfli (build użyje zlib 9)" >&2
+python3 -c "import zopfli" 2>/dev/null || python3 -m pip install -q "zopfli==0.4.3" 2>/dev/null || echo "uwaga: brak zopfli (build użyje zlib 9)" >&2
 
 printf '#!/bin/sh\nexec java -jar "%s" "$@"\n' "$T/dl/apktool.jar" > "$T/bin/apktool"; chmod +x "$T/bin/apktool"
 cat > "$T/env.sh" <<EOF

@@ -325,7 +325,7 @@ UPDATE_STRINGS = {
         'update_title': 'Updates', 'update_summary': 'Channel, automatic updates, check now',
         'update_installed': 'Installed version', 'update_channel': 'Update channel',
         'update_channel_stable': 'Stable', 'update_channel_daily': 'Daily',
-        'update_daily_note': 'Daily builds come from the development branch every day: newest changes, no guarantee of fixes or stability. Switching back to Stable takes effect with the next stable release.',
+        'update_daily_note': 'Daily builds are made from the development branch after each change: newest changes, no guarantee of fixes or stability. Switching back to Stable takes effect with the next stable release.',
         'update_mode': 'When an update is found', 'update_mode_ask': 'Ask (show changes)', 'update_mode_auto': 'Install automatically',
         'update_on_start': 'Check at startup', 'update_on_start_on': 'Once a day when the editor opens', 'update_on_start_off': 'Only on request',
         'update_check_now': 'Check now', 'update_never': 'Not checked yet', 'update_last': 'Last checked: %1$s',
@@ -337,12 +337,14 @@ UPDATE_STRINGS = {
         'update_permission_title': 'Allow updates', 'update_open_settings': 'Open settings',
         'update_permission': 'To install updates, allow Code IDE to install apps (Android asks once). Then tap Update again.',
         'update_done': 'Code IDE updated to %1$s', 'update_tap_to_open': 'Tap to open',
+        'update_in_progress': 'An update is already being installed',
+        'update_confirm': 'Confirm the Code IDE update', 'update_tap_to_confirm': 'Tap to finish installing',
     },
     'values-pl': {
         'update_title': 'Aktualizacje', 'update_summary': 'Kanał, aktualizacje automatyczne, sprawdź teraz',
         'update_installed': 'Zainstalowana wersja', 'update_channel': 'Kanał aktualizacji',
         'update_channel_stable': 'Stabilny', 'update_channel_daily': 'Daily',
-        'update_daily_note': 'Wersje daily powstają codziennie z gałęzi rozwojowej: najnowsze zmiany, bez gwarancji poprawek i działania. Powrót do kanału Stabilny działa od następnego wydania stabilnego.',
+        'update_daily_note': 'Wersje daily powstają z gałęzi rozwojowej po każdej zmianie: najnowsze zmiany, bez gwarancji poprawek i działania. Powrót do kanału Stabilny działa od następnego wydania stabilnego.',
         'update_mode': 'Gdy jest aktualizacja', 'update_mode_ask': 'Pytaj (pokaż zmiany)', 'update_mode_auto': 'Instaluj automatycznie',
         'update_on_start': 'Sprawdzaj przy starcie', 'update_on_start_on': 'Raz dziennie przy otwarciu edytora', 'update_on_start_off': 'Tylko na żądanie',
         'update_check_now': 'Sprawdź teraz', 'update_never': 'Jeszcze nie sprawdzano', 'update_last': 'Ostatnio: %1$s',
@@ -354,6 +356,8 @@ UPDATE_STRINGS = {
         'update_permission_title': 'Zezwól na aktualizacje', 'update_open_settings': 'Otwórz ustawienia',
         'update_permission': 'Aby instalować aktualizacje, zezwól Code IDE na instalowanie aplikacji (Android pyta raz). Potem stuknij Aktualizuj ponownie.',
         'update_done': 'Code IDE zaktualizowano do %1$s', 'update_tap_to_open': 'Stuknij, aby otworzyć',
+        'update_in_progress': 'Aktualizacja jest już instalowana',
+        'update_confirm': 'Potwierdź aktualizację Code IDE', 'update_tap_to_confirm': 'Stuknij, aby dokończyć instalację',
     },
 }
 
@@ -368,16 +372,17 @@ UPDATE_ICON = """<?xml version="1.0" encoding="utf-8"?>
 </vector>
 """
 
-# AUD2-1: bez kopii przez adb/chmurę (allowBackup) i bez przenoszenia stanu kart/klucza skrótów między urządzeniami
+# AUD2-1: bez kopii przez adb/chmurę (allowBackup) i bez przenoszenia stanu kart/klucza skrótów między urządzeniami;
+# AUD3-12: ani URI dokumentów (uri_bridge.xml – uprawnienia SAF nie przechodzą na inne urządzenie)
 DATA_RULES = """<?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="tabs.dat" /><exclude domain="file" path="tabs.dat.bak" /><exclude domain="file" path="tabs.dat.new" />
-        <exclude domain="sharedpref" path="shortcuts.xml" />
+        <exclude domain="sharedpref" path="shortcuts.xml" /><exclude domain="sharedpref" path="uri_bridge.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="tabs.dat" /><exclude domain="file" path="tabs.dat.bak" /><exclude domain="file" path="tabs.dat.new" />
-        <exclude domain="sharedpref" path="shortcuts.xml" />
+        <exclude domain="sharedpref" path="shortcuts.xml" /><exclude domain="sharedpref" path="uri_bridge.xml" />
     </device-transfer>
 </data-extraction-rules>
 """

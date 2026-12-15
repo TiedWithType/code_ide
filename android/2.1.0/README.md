@@ -56,6 +56,14 @@ sh tools/size_report.sh OUT.apk BAZA_2.0.0.apk
   **AUD2-9** motywy w `assets/themes/themes.bin` (kontener ModePack, −3,8 KB). **AUD2-10** okno koloru minifikowane
   przez `android/emmet/build.cjs` ze źródła `android/colorpicker/index.html` (−0,6 KB); pomoc i emmet.js bez zysku.
 - Testy hosta `UpdateInfo` (+21), stan kart z białą listą, `ModePack.readAll`.
+- **AUD3** (audyt po aktualizacjach): `UpdateInfo.parse` – linie `versionCode/versionName/SHA-256` tylko jako całe
+  wiersze (ostatnie wystąpienie), SHA-256 wymagane, kanał daily = kod −500+N i zgodna nazwa, stable bez kodu daily;
+  `Updater` – jedna instalacja naraz, `abandonSession` przy błędzie, `updatePending` po `commit`, host pobierania
+  `github.com`/`*.githubusercontent.com`, odpowiedź API ≤ 1 MB; `UpdateReceiver` – potwierdzenie instalacji także jako
+  powiadomienie; `UriBridge` – ścieżka tylko dla URI, które aplikacja może otworzyć; `uri_bridge.xml` poza transferem;
+  `HomeShortcuts.key` synchronizowany; logi bez nazw; „Zamień wszystko” w tle. CI: `daily.yml` (job publikacji z zapisem,
+  akcje po SHA, `trap`, bez kasowania wydania, `--first-parent`), `setup_toolchain.sh` z sumami SHA-256, `build.cjs`
+  domyślnie najwyższa wersja. Testy hosta 848.
 
 ## Weryfikacja (build testowy)
 - APK SHA-256: `88d1ba5cb6f03688af9da2ec860848da2f6e872c24f94101e92c5ba31d79569f`,
@@ -70,4 +78,6 @@ sh tools/size_report.sh OUT.apk BAZA_2.0.0.apk
 - APK SHA-256: `635e240ab90d92f6cebf9b5a41677a988a41a9226a8f497e220b40b5d9045abd`, 947,5 KB (−133,7 KB vs 2.0.0).
 - `check_apk` (vs 2.0.0): wszystko OK – SemVer 102001000, certyfikat `1cb5322e…ef57`, verify_links 619/0, D8,
   tryby, regresja 0 błędów, tokeny identyczne, karty zgodne (biała lista), Emmet 106 + 19, testy hosta 820 (+21 UpdateInfo po buildzie: 841).
-- Telefon: niesprawdzone – punkty 13–20 w `DEVICE_TESTS.psv`; kanał daily niesprawdzony na GitHub (wymaga sekretów i gałęzi `daily`).
+- Build po AUD3: `c24728624771ca53d26ab79b3dd6489300c036f4c49022a14d903e437800b691` (`.idsig` `a8812c72…c73f`), 951,5 KB
+  (−129,7 KB vs 2.0.0), `check_apk` wszystko OK, verify_links 621/0, testy hosta 848.
+- Telefon: niesprawdzone – punkty 13–23 w `DEVICE_TESTS.psv`; kanał daily niesprawdzony na GitHub (wymaga sekretów i gałęzi `daily`).

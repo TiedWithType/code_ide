@@ -43,7 +43,7 @@ object GmsFonts {
         if (r.statusCode != FontsContract.FontFamilyResult.STATUS_OK) null
         else r.fonts.firstOrNull { it.resultCode == FontsContract.Columns.RESULT_CODE_OK && !it.isItalic }?.uri
     } catch (e: Exception) {
-        AppLog.w(TAG, "czcionka $query niedostępna", e); null
+        AppLog.w(TAG, "czcionka niedostępna", e); null
     }
 
     /** Certyfikaty dostawcy z @array/com_google_android_gms_fonts_certs (dev i prod, Base64). */

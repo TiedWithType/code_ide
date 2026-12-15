@@ -100,17 +100,31 @@ object FindDialog {
             val q = accepted() ?: return
             val r = with.text.toString()
             if (all.isChecked) {
+                // AUD3-13: liczenie, zamiana i różnica w tle (duże pliki); okno modalne – tekst się w tym czasie nie zmienia
                 val old = e.text.toString()
-                val n = SearchReplace.count(old, q, icase.isChecked, regex.isChecked)
-                val out = SearchReplace.replaceAll(old, q, r, icase.isChecked, regex.isChecked)
-                if (n == 0 || out == null) { query.error = AppUi.text(a, "generic_not_found"); return }
-                if (out != old) {
-                    val d = SearchReplace.diffRange(old, out)
-                    e.editableText.replace(d[0], d[1], out, d[0], d[2])   // jedna zmiana najmniejszego fragmentu – cofanie jednym krokiem
-                    e.setSelection(minOf(d[0], e.text.length))
-                }
-                finish(a, dialog)
-                Toast.makeText(a.applicationContext, AppUi.text(a, "find_replaced", n), Toast.LENGTH_SHORT).show()
+                val icaseOn = icase.isChecked; val regexOn = regex.isChecked
+                val buttons = listOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEUTRAL).mapNotNull { dialog.getButton(it) }
+                buttons.forEach { it.isEnabled = false }
+                Thread({
+                    var n = 0; var out: String? = null; var d: IntArray? = null
+                    try {
+                        n = SearchReplace.count(old, q, icaseOn, regexOn)
+                        out = if (n == 0) null else SearchReplace.replaceAll(old, q, r, icaseOn, regexOn)
+                        d = out?.takeIf { it != old }?.let { SearchReplace.diffRange(old, it) }
+                    } catch (t: Throwable) { n = 0 }   // np. StackOverflowError w regex – jak „nie znaleziono”
+                    val count = n; val result = out; val range = d
+                    Ui.main.post {
+                        if (a.isFinishing || a.isDestroyed || !dialog.isShowing) return@post
+                        buttons.forEach { it.isEnabled = true }
+                        if (count == 0 || result == null) { query.error = AppUi.text(a, "generic_not_found"); return@post }
+                        if (range != null) {
+                            e.editableText.replace(range[0], range[1], result, range[0], range[2])   // jedna zmiana najmniejszego fragmentu – cofanie jednym krokiem
+                            e.setSelection(minOf(range[0], e.text.length))
+                        }
+                        finish(a, dialog)
+                        Toast.makeText(a.applicationContext, AppUi.text(a, "find_replaced", count), Toast.LENGTH_SHORT).show()
+                    }
+                }, "replace-all").start()
             } else {
                 val hit = SearchReplace.replaceTarget(e.text, e.selectionStart, e.selectionEnd, q, icase.isChecked, regex.isChecked)
                 if (hit == null) { query.error = AppUi.text(a, "generic_not_found"); return }

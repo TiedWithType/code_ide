@@ -24,33 +24,46 @@ class UpdateReceiver : BroadcastReceiver() {
         when (intent.action) {
             ACTION_STATUS -> when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
                 PackageInstaller.STATUS_PENDING_USER_ACTION ->
-                    intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)?.let {
-                        c.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)?.let { confirm ->
+                        confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        // AUD3-10: z tła Android może zablokować start okna – powiadomienie zostaje jako zapas
+                        post(c, AppUi.text(c, "update_confirm"), AppUi.text(c, "update_tap_to_confirm"),
+                            PendingIntent.getActivity(c, 1, confirm, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+                        try { c.startActivity(confirm) } catch (e: RuntimeException) { /* zostaje powiadomienie */ }
                     }
                 PackageInstaller.STATUS_SUCCESS -> Unit   // proces zaraz zostanie zamknięty; dalej MY_PACKAGE_REPLACED
-                PackageInstaller.STATUS_FAILURE_ABORTED -> Unit   // użytkownik anulował
-                else -> Toast.makeText(c, AppUi.text(c, "update_failed"), Toast.LENGTH_LONG).show()
+                PackageInstaller.STATUS_FAILURE_ABORTED -> cancel(c)   // użytkownik anulował
+                else -> {
+                    cancel(c)
+                    Toast.makeText(c, AppUi.text(c, "update_failed"), Toast.LENGTH_LONG).show()
+                }
             }
             Intent.ACTION_MY_PACKAGE_REPLACED -> notifyUpdated(c)
         }
     }
 
     private fun notifyUpdated(c: Context) {
-        if (c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
-        val nm = c.getSystemService(NotificationManager::class.java) ?: return
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, AppUi.text(c, "update_title"), NotificationManager.IMPORTANCE_DEFAULT))
         val name = try { Updater.currentName(c) } catch (e: Exception) { "" }
         val open = PendingIntent.getActivity(c, 0, Intent(c, CodeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val n = Notification.Builder(c, CHANNEL)
-            .setSmallIcon(Ui.drawable(c, "ic_sheet_update"))
-            .setContentTitle(AppUi.text(c, "update_done", name))
-            .setContentText(AppUi.text(c, "update_tap_to_open"))
-            .setContentIntent(open)
-            .setAutoCancel(true)
-            .build()
-        nm.notify(NOTIFICATION, n)
+        post(c, AppUi.text(c, "update_done", name), AppUi.text(c, "update_tap_to_open"), open)
     }
+
+    /** Jedno powiadomienie kanału „updates” (to samo id: potwierdzenie zastępuje „zaktualizowano” i odwrotnie). */
+    private fun post(c: Context, title: String, text: String, pi: PendingIntent) {
+        if (c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        val nm = c.getSystemService(NotificationManager::class.java) ?: return
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, AppUi.text(c, "update_title"), NotificationManager.IMPORTANCE_DEFAULT))
+        nm.notify(NOTIFICATION, Notification.Builder(c, CHANNEL)
+            .setSmallIcon(Ui.drawable(c, "ic_sheet_update"))
+            .setContentTitle(title)
+            .setContentText(text)
+            .setContentIntent(pi)
+            .setAutoCancel(true)
+            .build())
+    }
+
+    private fun cancel(c: Context) { c.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION) }
 
     companion object {
         const val ACTION_STATUS = "com.code.ide.update.STATUS"

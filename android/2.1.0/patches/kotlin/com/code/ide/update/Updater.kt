@@ -27,7 +27,7 @@ import java.security.MessageDigest
  * Aktualizacje z GitHub Releases (ekran Ustawienia → Aktualizacje, arkusz „Więcej”, sprawdzenie przy starcie raz na dobę).
  * Kanał stable/daily, tryb „pytaj” (okno ze zmianami: Aktualizuj / Odrzuć) albo „automatycznie” (pobranie i instalacja
  * w tle bez pytania – Android 12+ pozwala aplikacji aktualizować samą siebie po jednorazowej zgodzie na instalowanie
- * aplikacji z tego źródła). Przed instalacją: rozmiar, SHA-256 (gdy znany), pakiet, versionCode i certyfikat podpisu
+ * aplikacji z tego źródła). Przed instalacją: rozmiar, SHA-256 (wymagany), pakiet, versionCode i certyfikat podpisu
  * pobranego APK = zainstalowanej aplikacji. Po aktualizacji system zamyka aplikację; [UpdateReceiver] pokazuje
  * powiadomienie „Zaktualizowano – otwórz” (Android nie pozwala uruchomić aktywności z tła).
  */
@@ -42,6 +42,9 @@ object Updater {
     private const val KEY_PENDING = "updatePending"
     private const val DAY = 24L * 60 * 60 * 1000
     private const val TAG = "CodeIDE"
+    private const val API_MAX = 1 shl 20
+    /** AUD3-7: jedna instalacja naraz (start + „Aktualizuj”). */
+    private val installing = java.util.concurrent.atomic.AtomicBoolean(false)
 
     sealed class Result {
         class UpToDate(val name: String) : Result()
@@ -66,7 +69,7 @@ object Updater {
             val r = try {
                 val json = fetch(UpdateInfo.apiUrl(channel(app)))
                 prefs(app).edit().putLong(KEY_LAST, System.currentTimeMillis()).apply()
-                val rel = json?.let { UpdateInfo.parse(it) }
+                val rel = json?.let { UpdateInfo.parse(it, channel(app)) }
                 when {
                     json == null -> Result.Failed(t(app, "update_no_release"))
                     rel == null -> Result.Failed(t(app, "update_bad_release"))
@@ -91,7 +94,14 @@ object Updater {
         try {
             if (conn.responseCode == 404) return null
             if (conn.responseCode != 200) throw IOException("HTTP ${conn.responseCode}")
-            return conn.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }
+            return conn.inputStream.use { input ->   // AUD3-12: odpowiedź API najwyżej 1 MB
+                val b = java.io.ByteArrayOutputStream(); val buf = ByteArray(16384)
+                while (true) {
+                    val n = input.read(buf); if (n < 0) break
+                    b.write(buf, 0, n); if (b.size() > API_MAX) throw IOException("response too large")
+                }
+                b.toString("UTF-8")
+            }
         } finally {
             conn.disconnect()
         }
@@ -142,17 +152,22 @@ object Updater {
             return
         }
         val app = a.applicationContext
+        if (!installing.compareAndSet(false, true)) {
+            Toast.makeText(a, t(a, "update_in_progress"), Toast.LENGTH_SHORT).show()
+            return
+        }
         Toast.makeText(a, t(a, "update_downloading", r.name), Toast.LENGTH_SHORT).show()
         Thread({
             val error = try {
                 val apk = download(app, r)
                 verify(app, apk, r)
-                prefs(app).edit().putLong(KEY_PENDING, r.code).commit()
-                commit(app, apk, auto)
+                commit(app, apk, auto, r.code)
                 null
             } catch (e: Exception) {
                 AppLog.w(TAG, "update install", e)
                 e as? UpdateError ?: UpdateError(t(app, "update_network_error"))
+            } finally {
+                installing.set(false)
             }
             if (error != null) Ui.main.post { Toast.makeText(app, error.message, Toast.LENGTH_LONG).show() }
         }, "update-install").start()
@@ -170,7 +185,7 @@ object Updater {
         }
         try {
             if (conn.responseCode != 200) throw UpdateError(t(c, "update_network_error"))
-            if (conn.url.protocol != "https") throw UpdateError(t(c, "update_verify_failed"))
+            if (conn.url.protocol != "https" || !UpdateInfo.allowedHost(conn.url.host)) throw UpdateError(t(c, "update_verify_failed"))
             var total = 0L
             conn.inputStream.use { input ->
                 out.outputStream().use { o ->
@@ -191,11 +206,9 @@ object Updater {
     }
 
     private fun verify(c: Context, apk: File, r: Release) {
-        r.sha256?.let { want ->
-            val md = MessageDigest.getInstance("SHA-256")
-            apk.inputStream().use { i -> val buf = ByteArray(65536); while (true) { val n = i.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
-            if (md.digest().joinToString("") { "%02x".format(it) } != want) throw UpdateError(t(c, "update_verify_failed"))
-        }
+        val md = MessageDigest.getInstance("SHA-256")
+        apk.inputStream().use { i -> val buf = ByteArray(65536); while (true) { val n = i.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
+        if (md.digest().joinToString("") { "%02x".format(it) } != r.sha256) throw UpdateError(t(c, "update_verify_failed"))
         val pm = c.packageManager
         val info = pm.getPackageArchiveInfo(apk.path, PackageManager.GET_SIGNING_CERTIFICATES)
             ?: throw UpdateError(t(c, "update_verify_failed"))
@@ -205,7 +218,7 @@ object Updater {
             certs(info).isEmpty() || certs(info) != certs(mine)) throw UpdateError(t(c, "update_verify_failed"))
     }
 
-    private fun commit(c: Context, apk: File, auto: Boolean) {
+    private fun commit(c: Context, apk: File, auto: Boolean, code: Long) {
         val installer = c.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(c.packageName)
@@ -214,11 +227,17 @@ object Updater {
             if (Build.VERSION.SDK_INT >= 34) setPackageSource(PackageInstaller.PACKAGE_SOURCE_DOWNLOADED_FILE)
         }
         val id = installer.createSession(params)
-        installer.openSession(id).use { s ->
-            s.openWrite("base.apk", 0, apk.length()).use { o -> apk.inputStream().use { it.copyTo(o, 65536) }; s.fsync(o) }
-            val status = Intent(c, UpdateReceiver::class.java).setAction(UpdateReceiver.ACTION_STATUS)
-            val pi = PendingIntent.getBroadcast(c, id, status, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
-            s.commit(pi.intentSender)
+        try {   // AUD3-8: sesja porzucona przy błędzie; „oczekująca” wersja dopiero po commit
+            installer.openSession(id).use { s ->
+                s.openWrite("base.apk", 0, apk.length()).use { o -> apk.inputStream().use { it.copyTo(o, 65536) }; s.fsync(o) }
+                val status = Intent(c, UpdateReceiver::class.java).setAction(UpdateReceiver.ACTION_STATUS)
+                val pi = PendingIntent.getBroadcast(c, id, status, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
+                s.commit(pi.intentSender)
+            }
+        } catch (e: Exception) {
+            runCatching { installer.abandonSession(id) }
+            throw e
         }
+        prefs(c).edit().putLong(KEY_PENDING, code).commit()
     }
 }
