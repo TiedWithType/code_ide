@@ -26,10 +26,10 @@ class UpdateReceiver : BroadcastReceiver() {
                 PackageInstaller.STATUS_PENDING_USER_ACTION ->
                     intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)?.let { confirm ->
                         confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        // AUD3-10: z tła Android może zablokować start okna – powiadomienie zostaje jako zapas
-                        post(c, AppUi.text(c, "update_confirm"), AppUi.text(c, "update_tap_to_confirm"),
+                        // AUD3-10: z tła Android może zablokować start okna – wtedy powiadomienie; na pierwszym planie samo okno
+                        val front = try { c.startActivity(confirm); foreground() } catch (e: RuntimeException) { false }
+                        if (!front) post(c, AppUi.text(c, "update_confirm"), AppUi.text(c, "update_tap_to_confirm"),
                             PendingIntent.getActivity(c, 1, confirm, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
-                        try { c.startActivity(confirm) } catch (e: RuntimeException) { /* zostaje powiadomienie */ }
                     }
                 PackageInstaller.STATUS_SUCCESS -> Unit   // proces zaraz zostanie zamknięty; dalej MY_PACKAGE_REPLACED
                 PackageInstaller.STATUS_FAILURE_ABORTED -> cancel(c)   // użytkownik anulował
@@ -62,6 +62,11 @@ class UpdateReceiver : BroadcastReceiver() {
             .setAutoCancel(true)
             .build())
     }
+
+    /** Proces na pierwszym planie (widoczne okno) – start okna potwierdzenia nie jest blokowany. */
+    private fun foreground(): Boolean = android.app.ActivityManager.RunningAppProcessInfo().also {
+        android.app.ActivityManager.getMyMemoryState(it)
+    }.importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
 
     private fun cancel(c: Context) { c.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION) }
 

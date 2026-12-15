@@ -9,6 +9,7 @@ import com.code.ide.document.Document
 import com.code.ide.fs.implementation.local.LocalFile
 import com.code.ide.fs.implementation.local.LocalFileSystem
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Ui
 import com.code.ide.storage.UriBridge
 import java.io.File
 
@@ -29,7 +30,7 @@ object IntentOpen {
             when {
                 intent.action == Intent.ACTION_SEND && intent.type == "text/plain" -> text(a, intent.getStringExtra(Intent.EXTRA_TEXT))
                 intent.action == HomeShortcuts.ACTION -> shortcut(a, intent)
-                scheme == "content" -> UriBridge.open(a, intent.data).let { if (it != null) local(a, it) else error(a) }
+                scheme == "content" -> content(a, intent.data)
                 scheme == "file" -> intent.data?.path?.let { File(it).canonicalFile }   // AUD2-4: tylko pamięć współdzielona
                     ?.takeIf { UriBridge.allowedLocation(a, it) }.let { if (it != null) local(a, it) else error(a) }
             }
@@ -38,6 +39,17 @@ object IntentOpen {
             error(a)
         }
         a.intent = null
+    }
+
+    /** content:// – sprawdzenie dostępu i kopia (duże pliki) w tle, otwarcie na wątku UI. */
+    private fun content(a: CodeActivity, uri: android.net.Uri?) {
+        Thread({
+            val f = try { UriBridge.open(a, uri) } catch (e: Exception) { AppLog.e(TAG, "open uri", e); null }
+            Ui.main.post {
+                if (a.isFinishing || a.isDestroyed) return@post
+                try { if (f != null) local(a, f) else error(a) } catch (e: Exception) { AppLog.e(TAG, "open uri", e); error(a) }
+            }
+        }, "open-uri").start()
     }
 
     private fun error(a: CodeActivity) =

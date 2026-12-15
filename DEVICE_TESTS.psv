@@ -27,3 +27,5 @@
 26|n|2.1.0|intencje|udostępnij tekst (SEND) do działającego edytora i skrót pliku z ekranu głównego przy edytorze w tle: tekst w nowej karcie, plik ze skrótu otwarty
 27|n|2.1.0|szukanie|Zamień wszystko na dużym pliku: w trakcie liczenia okna nie da się zamknąć Wstecz; po wyniku zamyka się normalnie
 28|n|2.1.0|karty|otwórz kilka kart (w tym niezapisaną zmianę i cofanie), zamknij aplikację (Ostatnie → przesuń), otwórz ponownie: wszystkie karty, bieżąca karta i Cofnij wracają
+29|n|2.1.0|intencje|otwórz duży plik z innej aplikacji (content://, np. menedżer plików / Pobrane): edytor nie zacina się w trakcie kopiowania, plik się otwiera; plik bez dostępu → komunikat błędu
+30|n|2.2.0-daily|aktualizacje|aktualizacja z działającą aplikacją na ekranie: od razu okno potwierdzenia Androida bez dodatkowego powiadomienia; z aplikacją w tle: powiadomienie „Potwierdź aktualizację” (sprawdzić z DAILY1)

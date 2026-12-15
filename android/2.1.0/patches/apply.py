@@ -339,6 +339,7 @@ UPDATE_STRINGS = {
         'update_done': 'Code IDE updated to %1$s', 'update_tap_to_open': 'Tap to open',
         'update_in_progress': 'An update is already being installed',
         'update_confirm': 'Confirm the Code IDE update', 'update_tap_to_confirm': 'Tap to finish installing',
+        'find_out_of_memory': 'Not enough memory to replace in this file',
     },
     'values-pl': {
         'update_title': 'Aktualizacje', 'update_summary': 'Kanał, aktualizacje automatyczne, sprawdź teraz',
@@ -358,6 +359,7 @@ UPDATE_STRINGS = {
         'update_done': 'Code IDE zaktualizowano do %1$s', 'update_tap_to_open': 'Stuknij, aby otworzyć',
         'update_in_progress': 'Aktualizacja jest już instalowana',
         'update_confirm': 'Potwierdź aktualizację Code IDE', 'update_tap_to_confirm': 'Stuknij, aby dokończyć instalację',
+        'find_out_of_memory': 'Za mało pamięci, aby zamienić w tym pliku',
     },
 }
 

@@ -4,6 +4,7 @@ const path = require('path');
 // AUD3-13: domyślnie najwyższa wersja z android/ (X.Y.Z)
 const newest = fs.readdirSync(path.join(__dirname, '..')).filter(d => /^\d+\.\d+\.\d+$/.test(d))
   .sort((x, y) => { const a = x.split('.').map(Number), b = y.split('.').map(Number); return a[0] - b[0] || a[1] - b[1] || a[2] - b[2]; }).pop();
+if (!process.argv[2] && !newest) { console.error('build.cjs: brak katalogu android/X.Y.Z – podaj katalog docelowy jako argument'); process.exit(1); }
 const target = path.resolve(process.argv[2] || path.join(__dirname, '..', newest, 'patches/assets/emmet'));
 fs.mkdirSync(target, {recursive:true});
 esbuild.buildSync({entryPoints:[__dirname+'/adapter.js'],bundle:true,format:'iife',globalName:'CodeIDEEmmet',target:'chrome61',outfile:path.join(target,'emmet.js'),minify:true,legalComments:'eof'});

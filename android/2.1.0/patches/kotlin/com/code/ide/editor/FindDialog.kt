@@ -108,20 +108,23 @@ object FindDialog {
                 buttons.forEach { it.isEnabled = false }
                 dialog.setCancelable(false)   // bez zamknięcia w trakcie liczenia (wynik nie przepada bez słowa)
                 Thread({
-                    var n = 0; var out: String? = null; var d: IntArray? = null
+                    var n = 0; var out: String? = null; var d: IntArray? = null; var oom = false
                     try {
                         n = SearchReplace.count(old, q, icaseOn, regexOn)
                         out = if (n == 0) null else SearchReplace.replaceAll(old, q, r, icaseOn, regexOn)
                         d = out?.takeIf { it != old }?.let { SearchReplace.diffRange(old, it) }
-                    } catch (t: Throwable) {   // np. StackOverflowError w regex, OOM – jak „nie znaleziono”
+                    } catch (t: OutOfMemoryError) {   // osobny komunikat – nie „nie znaleziono”
+                        AppLog.w("CodeIDE", "replace all", t); n = 0; out = null; oom = true
+                    } catch (t: Throwable) {   // np. StackOverflowError w regex – jak „nie znaleziono”
                         AppLog.w("CodeIDE", "replace all", t); n = 0
                     }
-                    val count = n; val result = out; val range = d
+                    val count = n; val result = out; val range = d; val noMemory = oom
                     Ui.main.post {
                         if (a.isFinishing || a.isDestroyed || !dialog.isShowing) return@post
                         buttons.forEach { it.isEnabled = true }
                         dialog.setCancelable(true)
                         if (e.text.length != old.length) return@post   // tekst zmieniony w tle (np. przeładowanie) – bez zamiany
+                        if (noMemory) { query.error = AppUi.text(a, "find_out_of_memory"); return@post }
                         if (count == 0 || result == null) { query.error = AppUi.text(a, "generic_not_found"); return@post }
                         if (range != null) {
                             e.editableText.replace(range[0], range[1], result, range[0], range[2])   // jedna zmiana najmniejszego fragmentu – cofanie jednym krokiem
