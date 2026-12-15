@@ -56,8 +56,12 @@ object AtomicStore {
     @JvmStatic
     fun allowed(name: String): Boolean {
         val n = name.trimStart('[')
-        return n.length == 1 || (n.startsWith("L") && name.startsWith("[") && allowed(n.substring(1).removeSuffix(";"))) ||
-            n.startsWith("com.code.ide.") || n in JDK
+        if (name.startsWith("[")) {   // tablica: typ prosty albo dozwolony element; Object[] = wnętrze Vector/ArrayList (undo)
+            if (n.length == 1) return true
+            val elem = n.removePrefix("L").removeSuffix(";")
+            return n.startsWith("L") && (elem == "java.lang.Object" || allowed(elem))
+        }
+        return n.startsWith("com.code.ide.") || n in JDK
     }
 
     private fun readOne(file: File): Any? =

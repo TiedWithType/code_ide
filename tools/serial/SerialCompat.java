@@ -126,11 +126,23 @@ public class SerialCompat {
         return b.toString();
     }
 
+    /** Biała lista klas stanu z APK (AtomicStore.allowed, od 2.1.0) albo null – odczyt jak w aplikacji. */
+    static java.lang.reflect.Method allowedOf(ClassLoader l) {
+        try { return Class.forName("com.code.ide.document.AtomicStore", true, l).getMethod("allowed", String.class); }
+        catch (Throwable t) { return null; }
+    }
+
     static Object transfer(Object o, ClassLoader to) throws Exception {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (ObjectOutputStream out = new ObjectOutputStream(bytes)) { out.writeObject(o); }
+        // filtr tabs.dat tylko dla obiektów stanu kart; wyjątki (FSException) nie trafiają do tabs.dat
+        java.lang.reflect.Method allowed = o instanceof Throwable ? null : allowedOf(to);
         try (ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray())) {
             @Override protected Class<?> resolveClass(ObjectStreamClass d) throws IOException, ClassNotFoundException {
+                try {
+                    if (allowed != null && !(Boolean) allowed.invoke(null, d.getName()))
+                        throw new java.io.InvalidClassException(d.getName(), "odrzucona przez AtomicStore.allowed");
+                } catch (ReflectiveOperationException e) { throw new IOException(e); }
                 return Class.forName(d.getName(), false, to);
             }
         }) { return in.readObject(); }
@@ -147,6 +159,7 @@ public class SerialCompat {
             if (o.equals("brak klasy")) continue;   // class new in this release
             check(o.equals(n), c + "\n  stara: " + o + "\n  nowa:  " + n);
         }
+        System.out.println("filtr klas stanu: " + (allowedOf(newL) != null ? "AtomicStore.allowed z nowego APK" : "brak"));
         List<Object> olds = samples(oldL), news = samples(newL);
         for (int i = 0; i < olds.size(); i++) {
             String vo = view(olds.get(i)), vn = view(news.get(i));

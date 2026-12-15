@@ -27,4 +27,6 @@
 2.1.0|x|p|ponowne otwarcie tego samego pliku z innej aplikacji przy edytorze w tle: CodeActivity singleTask (przy standard intencja równa startowej tylko przywracała zadanie); onNewIntent przed gotowością – setIntent; LegacyData recreate(); check_apk pilnuje launchMode
 2.1.0|x|p|audyt poprawek AUD3: updatePending przed commit sesji (usuwany przy błędzie), Zamień wszystko – okno nie do zamknięcia w trakcie, log błędu, bez zamiany przy zmienionym tekście; klucz skrótów bez cache przy nieudanym zapisie; daily: describe bez --first-parent (tag z main), bez pip w jobie z kluczem; pinned() przez awk
 2.1.0|x|b|build testowy 84cff03b5c0dacd88fe17924597c316f4907495debf70de3e20ed516f2285128 – check_apk OK vs 2.0.0 (launchMode=singleTask), testy hosta 848
+2.1.0|x|p|karty nie wracały po zamknięciu aplikacji (regresja AUD2-2): biała lista odrzucała Object[] z wnętrza Vector (undo) – cały tabs.dat nieczytelny; tablica Object[] dozwolona, test hosta zapis→odczyt, serial_compat czyta przez AtomicStore.allowed nowego APK
+2.1.0|x|b|build testowy b54098d74863f3583e10cd25ed24050908163f6ef95ef96b32c6936a3058eecc – check_apk OK vs 2.0.0, testy hosta 849
 2.1.0|o|w|wydanie 2.1.0 (AUD1-1/2/3 + F4, F5, F6; 2.0.1 pominięte): nie wcześniej niż 2026-12-28 (14 dni od 2.0.0); wymaga 3 funkcji i potwierdzonych punktów DEVICE_TESTS

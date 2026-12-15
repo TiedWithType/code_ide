@@ -767,6 +767,16 @@ fun stateAllowlist() {
     eq("Stan: java i tablice", listOf(S.allowed("java.util.ArrayList"), S.allowed("[I"), S.allowed("[Ljava.lang.String;"), S.allowed("[[Lcom.code.ide.X;")), listOf(true, true, true, true))
     eq("Stan: obce klasy odrzucone", listOf(S.allowed("androidx.foo.Bar"), S.allowed("org.apache.Gadget"), S.allowed("[Landroidx.foo.Bar;")), listOf(false, false, false))
     eq("Stan: JDK tylko z listy (AUD2-2)", listOf(S.allowed("java.util.Vector"), S.allowed("java.io.File"), S.allowed("java.net.URL"), S.allowed("java.util.PriorityQueue"), S.allowed("kotlin.Pair"), S.allowed("[Ljava.net.URL;")), listOf(true, true, false, false, false, false))
+    // zapis i odczyt jak tabs.dat: HashMap → ArrayList → Vector (undo, tablica Object[] w środku), File, Integer, enum
+    val f = java.io.File.createTempFile("tabs", ".dat"); f.delete()
+    val state = HashMap<String, Any?>().apply {
+        put("openDocuments", arrayListOf(java.util.Vector<Any?>(listOf("x", 1L)), java.io.File("/sdcard/a.txt"), arrayOf("a", "b"), intArrayOf(1, 2)))
+        put("currentDocument", 0); put("stateVersion", 1)
+    }
+    com.code.ide.document.AtomicStore.write(f, state)
+    val back = com.code.ide.document.AtomicStore.read(f) as? Map<*, *>
+    eq("Stan: tabs.dat zapis → odczyt (Vector, Object[], File)", back?.get("currentDocument"), 0)
+    f.delete(); java.io.File(f.path + ".bak").delete()
 }
 
 fun blockContrast() {
