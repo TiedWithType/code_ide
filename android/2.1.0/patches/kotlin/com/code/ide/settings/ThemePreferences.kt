@@ -33,6 +33,7 @@ open class ThemePreferences : Activity() {
     private var editing: String? = null
     private var theme: Theme? = null
     private var dirty = false
+    private var copying = false
     private var pendingExport: String? = null
 
     private fun str(name: String, fallback: String): String {
@@ -51,29 +52,40 @@ open class ThemePreferences : Activity() {
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(root)
         val id = savedInstanceState?.getString(STATE_EDIT)
-        if (intent?.getBooleanExtra(EXTRA_PICK, false) == true) showPick()
+        if (intent?.getBooleanExtra(EXTRA_PICK, false) == true) showThemes(false)
         else if (id != null) openCustom(id) else showList()
     }
 
-    /** Wybór motywu: ta sama lista kart co „Kreator motywów”, ale tylko do wyboru (wbudowane i własne razem). */
-    private fun showPick() {
-        title = str("pref_theme", "Theme")
+    /**
+     * Lista kart motywów tylko do wyboru. [copy] = false: wybór motywu aplikacji (wbudowane i własne), klik zapisuje i zamyka;
+     * [copy] = true: tylko wbudowane, klik robi z wybranego kopię i otwiera ją w edytorze (Wstecz wraca do listy motywów).
+     */
+    private fun showThemes(copy: Boolean) {
+        copying = copy; editing = null; theme = null; dirty = false
+        back.set(copy)
+        title = if (copy) str("theme_copy_builtin", "Copy built-in theme…") else str("pref_theme", "Theme")
+        while (root.childCount > 1) root.removeViewAt(1)
         val prefs = android.preference.PreferenceManager.getDefaultSharedPreferences(this)
-        val selected = prefs.getString("themePrefId", "0")?.toIntOrNull() ?: 0
-        val names = Theme.getThemeNames(this)
-        val authors = Theme.getThemeAuthors(this)
+        val current = prefs.getString("themePrefId", "0")?.toIntOrNull() ?: 0
+        val names = if (copy) ThemeIO.builtinNames(this) else Theme.getThemeNames(this)
+        val authors = if (copy) null else Theme.getThemeAuthors(this)
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(8f), 0, dp(8f)) }
         for (i in names.indices) {
-            val card = ThemeCard(this).bind(Theme.getTheme(i, this), names[i], i == selected, author = authors.getOrNull(i))
-            card.setOnClickListener { prefs.edit().putString("themePrefId", i.toString()).apply(); finish() }
+            val author = if (copy) Theme.BUILTIN_AUTHOR else authors?.getOrNull(i)
+            val card = ThemeCard(this).bind(Theme.getTheme(i, this), names[i], i == current, author = author)
+            card.setOnClickListener {
+                if (!copy) { prefs.edit().putString("themePrefId", i.toString()).apply(); finish() }
+                else ThemeIO.copyBuiltin(this, i, str("theme_copy_suffix", " (copy)"))?.let { id -> copying = false; openCustom(id) }
+            }
             list.addView(LinearLayout(this).apply {
                 setPadding(dp(16f), dp(6f), dp(16f), dp(6f))
                 addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             })
         }
+        scroll.removeAllViews()
         scroll.addView(list)
         AppUi.applyFont(list)
-        scroll.post { list.getChildAt(selected.coerceIn(0, list.childCount - 1))?.let { scroll.scrollTo(0, (it.top - dp(8f)).coerceAtLeast(0)) } }
+        scroll.post { list.getChildAt(current.coerceIn(0, maxOf(list.childCount - 1, 0)))?.let { scroll.scrollTo(0, (it.top - dp(8f)).coerceAtLeast(0)) } }
     }
 
     // JSON czekający na wybór pliku eksportu i otwarty motyw przetrwają odtworzenie aktywności
@@ -93,6 +105,7 @@ open class ThemePreferences : Activity() {
 
     @Deprecated("Activity API")
     override fun onBackPressed() {
+        if (copying) { showList(); return }
         if (editing == null) { @Suppress("DEPRECATION") super.onBackPressed(); return }
         if (!dirty) { discard(); return }
         AppUi.show(AppUi.destructive(AlertDialog.Builder(this), DialogInterface.BUTTON_POSITIVE)
@@ -104,7 +117,7 @@ open class ThemePreferences : Activity() {
     // --- lista -----------------------------------------------------------------------------------------------
 
     private fun showList() {
-        editing = null; theme = null; dirty = false
+        editing = null; theme = null; dirty = false; copying = false
         back.set(false)
         title = str("pref_custom_theme", "Custom themes")
         while (root.childCount > 1) root.removeViewAt(1)
@@ -175,14 +188,8 @@ open class ThemePreferences : Activity() {
         ThemeIO.create(this, str("theme_new", "My theme"), -1, 0xFF000000.toInt(), colors)?.let { openCustom(it) }
     }
 
-    /** Kopia motywu wbudowanego: ta sama karuzela co wybór motywu, tylko motywy wbudowane, przycisk „Kopiuj”. */
-    private fun copyBuiltin() {
-        val current = android.preference.PreferenceManager.getDefaultSharedPreferences(this).getString("themePrefId", "0")?.toIntOrNull()
-        val names = ThemeIO.builtinNames(this)
-        val start = current?.takeIf { it in names.indices } ?: 0
-        com.code.ide.theme.ThemeCarousel.show(this, names, { Theme.getTheme(it, this) }, start, current?.takeIf { it in names.indices },
-            str("theme_copy", "Copy"), { Theme.BUILTIN_AUTHOR }) { ThemeIO.copyBuiltin(this, it, str("theme_copy_suffix", " (copy)"))?.let { id -> openCustom(id) } }
-    }
+    /** Kopia motywu wbudowanego: ta sama lista kart co wybór motywu, tylko wbudowane; klik kopiuje i otwiera edytor. */
+    private fun copyBuiltin() = showThemes(true)
 
     private fun import() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)

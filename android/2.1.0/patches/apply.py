@@ -437,6 +437,13 @@ THEME_PLURALS = {
 
 
 def theme_text(R):
+    # karuzela motywów usunięta (wybór i kopia = lista kart ThemePreferences): jej napisy są martwe
+    n = drop_resources(R, [('string', k) for k in ('theme_current', 'theme_pick', 'theme_copy', 'theme_custom')])
+    # ikona monochromatyczna (motywy ikon Androida 13+): warstwa z napisu <> jest jednokolorowa, system barwi ją sam
+    ic = R/'res/mipmap-anydpi/ic_launcher.xml'; x = rd(ic)
+    assert '<monochrome' not in x
+    wr(ic, sub1(x, '</adaptive-icon>', '    <monochrome android:drawable="@drawable/ic_launcher_foreground" />\n</adaptive-icon>', 'monochrome'))
+    print('  motywy: martwe napisy karuzeli -%d, ikona monochromatyczna' % n)
     for d, items in THEME_TEXT.items():
         p = R/'res'/d/'strings.xml'; s = rd(p)
         for k, v in items.items():
