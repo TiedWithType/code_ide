@@ -10,12 +10,12 @@ AUD1|w|2.1.0|L|size|audyt 2.0.0: porządek źródeł (res, assets, xml), PieceTa
 AUD1-1|d|2.0.1|S|ui|szuflada: lista źródeł zasłania nagłówek i pierwsze foldery|Spinner w left_drawer.xml bez spinnerMode/offsetu (EditorDrawer.kt:31); dropdown pod spinnerem
 AUD1-2|d|2.0.1|S|ui|szuflada: pozycje listy źródeł przygaszone|item_row.xml bez textColor, popup bez popupBackground; kolor tekstu i tło jak motyw
 AUD1-3|d|2.0.1|S|i18n|„Nazwa pliku” na sztywno w file_dialog.xml|@string + EN/PL
-AUD1-4|o|2.1.0|M|ui|jeden wybór źródła: szuflada przycisk + FileSystemChooser|usuwa FileSystemAdapter; zmiana widoczna (MINOR)
-AUD1-5|o|-|L|fs|wspólny FolderListController dla LeftDrawerManager i FileActivity|refaktor po AUD1-4; ryzyko L
+AUD1-4|w|2.1.0|M|ui|jeden wybór źródła: szuflada przycisk + FileSystemChooser|usuwa FileSystemAdapter; zmiana widoczna (MINOR)
+AUD1-5|w|2.1.0|L|fs|wspólny FolderListController dla LeftDrawerManager i FileActivity|refaktor po AUD1-4; ryzyko L
 AUD1-6|d|-|S|code|jedno Ui.dp zamiast 14 lokalnych kopii fun dp|refaktor
 AUD1-7|d|-|S|res|porządek res: dimens/style w file_dialog i left_drawer, usunięty color/button_text|zrobione w 2.0.1; nie: AppDialogBase (różni rodzice stylów), MyCustomTheme (motyw aplikacji w manifeście), spłaszczenie left_drawer (wiersz pole+ikona potrzebny)
 AUD1-8|d|2.0.1|M|size|subset fontów (Latin, Latin-Ext, interpunkcja, strzałki, ramki)|zgoda właściciela 2026-12-15; zrobione: bez hintingu + podzbiór (łacina, IPA, greka, symbole), −18,9 KB; Fantasque bez zmian
-AUD1-9|o|-|M|size|kompresja: tryby składni w jednym blobie, poziom zip/zopfli, minifikacja colorpicker/help, themes.json|~50–100 KB; engine_dump i check_apk
+AUD1-9|w|2.1.0|M|size|kompresja: tryby składni w jednym blobie, poziom zip/zopfli, minifikacja colorpicker/help, themes.json|~50–100 KB; engine_dump i check_apk
 AUD1-10|d|-|S|test|testy hosta bufora: PieceTable/LineIndex różnicowo vs StringBuilder, CR/CRLF (granica 8192)|klasy z APK (smali poza repo)
 AUD1-11|o|-|M|perf|pomiar na telefonie: próg 256 Ki, podwójny bufor PieceTable+Editable, dwa LineIndex|zmiany tylko po pomiarze; łączy się z ANL1
 AUD1-12|d|-|S|code|bufor drobne: komentarz progu, log błędów spill_*, wspólny copyChars (WordCount, DocumentStreamWriter), komentarz FileSystemAdapter.kt:13|

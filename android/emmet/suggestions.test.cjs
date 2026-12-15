@@ -1,4 +1,4 @@
-const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');const c=vm.createContext({});vm.runInContext(fs.readFileSync(process.argv[2]||require('path').join(__dirname,'../2.0.1/patches/assets/emmet/emmet.js'),'utf8'),c);let count=0;
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');const c=vm.createContext({});vm.runInContext(fs.readFileSync(process.argv[2]||require('path').join(__dirname,'../2.1.0/patches/assets/emmet/emmet.js'),'utf8'),c);let count=0;
 function suggest(text,syntax='html',snippets={}){return c.CodeIDEEmmet.suggest({text,start:text.length,end:text.length,syntax,snippets,indent:'  '});}
 function test(name,f){try{f();count++}catch(e){console.error(name);throw e}}
 test('html preview',()=>assert(suggest('di').some(x=>x.name==='div'&&x.value.text==='<div></div>')));

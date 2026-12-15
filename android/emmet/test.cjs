@@ -3,7 +3,7 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');
 const context = vm.createContext({});
-vm.runInContext(fs.readFileSync(process.argv[2] || path.join(__dirname,'../2.0.1/patches/assets/emmet/emmet.js'),'utf8'),context);
+vm.runInContext(fs.readFileSync(process.argv[2] || path.join(__dirname,'../2.1.0/patches/assets/emmet/emmet.js'),'utf8'),context);
 const expand = context.CodeIDEEmmet.expand;
 let count=0;
 function run(text,syntax='html',extra={}) { return expand({text,syntax,start:text.length,end:text.length,indent:'  ',lang:'pl',...extra}); }

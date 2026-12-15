@@ -4,3 +4,8 @@
 3|ok|2.0.1|okno plików|Otwórz/Zapisz jako przy języku EN: etykieta pola „File name” (PL: „Nazwa pliku”); przełączenie na folder → „Folder name”/„Nazwa folderu” i z powrotem
 4|ok|2.0.1|czcionki|Ustawienia → czcionka edytora DM Mono i Space Mono: polskie znaki, nawiasy, strzałki, ramki ─│┌ i ≤ ≥ ≠ wyglądają jak w 2.0.0 (ostre, bez artefaktów)
 5|ok|2.0.1|wygląd|ikony 48 dp w szufladzie (dom) i w oknie plików (w górę, dom, nowy folder) bez zmian rozmiaru i położenia; szerokość szuflady bez zmian
+6|n|2.1.0|szuflada|nad listą plików pole źródła (ikona, nazwa, strzałka); stuknięcie → okno wyboru jak w Otwórz (sekcje, foldery, Ostatnie); wybór zmienia listę i nazwę w polu
+7|n|2.1.0|szuflada|Dodaj folder… z szuflady: po wybraniu folderu w systemowym oknie folder od razu na liście w szufladzie i w oknie wyboru (bez restartu); Termux/Pamięć aplikacji działają
+8|n|2.1.0|listy plików|szybkie przełączanie folderów i źródeł w szufladzie oraz w Otwórz/Zapisz: zawsze lista ostatnio wybranego folderu; odśwież przeciągnięciem; wstecz w oknie plików = folder wyżej
+9|n|2.1.0|składnia|kolorowanie kilku języków (HTML z JS/CSS, Kotlin, Python, Markdown, rzadki np. Lilypond) jak w 2.0.1; wybór składni pokazuje pełną listę; Ctrl+/ komentuje linie; edycja bloku kodu – lista języków
+10|n|2.1.0|aktualizacja|instalacja na 2.0.1 bez odinstalowania; karty, ustawienia, motywy i ostatnie pliki zostają; pierwsze otwarcie pliku bez zauważalnego opóźnienia
