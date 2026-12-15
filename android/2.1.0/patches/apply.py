@@ -408,6 +408,11 @@ def updates(R):
              '    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>', 'uprawnienia')
     assert 'allowBackup' not in s
     s = sub1(s, '<application ', '<application android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules" ', 'backup')
+    # Ponowne otwarcie tego samego pliku przy aplikacji w tle: przy launchMode="standard" intencja równa intencji
+    # startowej zadania tylko przywraca zadanie (bez onNewIntent, bez nowej aktywności) – plik się nie otwierał.
+    # singleTask: jedna instancja edytora (jeden stan kart), każda intencja trafia do onNewIntent.
+    s = sub1(s, 'android:launchMode="standard" android:name="com.code.ide.CodeActivity"',
+             'android:launchMode="singleTask" android:name="com.code.ide.CodeActivity"', 'launchMode')
     s = sub1(s, '</application>', '    <receiver android:exported="false" android:name="com.code.ide.update.UpdateReceiver">\n'
              '            <intent-filter><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>\n'
              '        </receiver>\n    </application>', 'odbiornik')

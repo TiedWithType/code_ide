@@ -62,7 +62,7 @@ object HomeShortcuts {
         val prefs = context.getSharedPreferences("shortcuts", 0)
         val k = prefs.getString(KEY_PREF, null)?.let { B64.decode(it) } ?: ByteArray(32).also {
             SecureRandom().nextBytes(it)
-            prefs.edit().putString(KEY_PREF, B64.encodeBytes(it)).commit()
+            if (!prefs.edit().putString(KEY_PREF, B64.encodeBytes(it)).commit()) return it   // bez cache: następna próba zapisze
         }
         cachedKey = k
         return k

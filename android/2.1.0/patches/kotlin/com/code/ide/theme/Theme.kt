@@ -84,7 +84,7 @@ class Theme(private val id: String, private val builtin: Boolean) {
             val byId = HashMap<String, ThemeJson.Data>()
             dir.listFiles { f -> f.name.endsWith(".json") }?.forEach { f ->
                 val d = try { ThemeJson.parse(f.readText()) } catch (e: IOException) { null }
-                if (d != null) byId[f.name.removeSuffix(".json")] = d else Log.w(TAG, "pominięty motyw wbudowany")
+                if (d != null) byId[f.name.removeSuffix(".json")] = d else Log.w(TAG, "pominięty motyw użytkownika")
             }
             customData.clear(); customData.putAll(byId)
             customThemes = ThemeJson.order(byId.keys).mapTo(ArrayList()) { of(it, false, byId.getValue(it)) }

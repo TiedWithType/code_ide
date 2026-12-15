@@ -30,6 +30,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Narzędzia (sumy SHA-256)
+        env:
+          CODE_IDE_NO_PIP: '1'   # bez pip (zopfli bez sumy) w jobie z kluczem – repack zlib 9
         run: sh tools/setup_toolchain.sh "$RUNNER_TEMP/tc"
       - name: Wersja i baza
         id: v
@@ -41,7 +43,7 @@ jobs:
             echo "::error::${REL#android/} już wydana – dodaj android/<następna X.Y.0>"; exit 1
           fi
           PREV=$(sed -n "s/^PREV = '\([^']*\)'.*/\1/p" "$REL/patches/apply.py")
-          TAG=$(git describe --tags --abbrev=0 --first-parent --match 'v[0-9]*' 2>/dev/null || true)
+          TAG=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)   # tag także z main scalonego do daily
           N=$(git rev-list --count --first-parent ${TAG:+$TAG..}HEAD)
           if [ "$N" -lt 1 ] || [ "$N" -gt 499 ]; then echo "::error::N=$N poza 1…499 (scal main do daily albo wydaj stable)"; exit 1; fi
           gh release download "v$PREV" -R "$GITHUB_REPOSITORY" -p Code.IDE.apk -O "$RUNNER_TEMP/base.apk"

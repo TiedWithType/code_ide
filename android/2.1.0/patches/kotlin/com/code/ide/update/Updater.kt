@@ -227,7 +227,9 @@ object Updater {
             if (Build.VERSION.SDK_INT >= 34) setPackageSource(PackageInstaller.PACKAGE_SOURCE_DOWNLOADED_FILE)
         }
         val id = installer.createSession(params)
-        try {   // AUD3-8: sesja porzucona przy błędzie; „oczekująca” wersja dopiero po commit
+        // przed commit: instalacja bez pytania może zamknąć proces zaraz po commit (informacja po aktualizacji)
+        prefs(c).edit().putLong(KEY_PENDING, code).commit()
+        try {   // AUD3-8: sesja porzucona i „oczekująca” wersja usunięta przy błędzie
             installer.openSession(id).use { s ->
                 s.openWrite("base.apk", 0, apk.length()).use { o -> apk.inputStream().use { it.copyTo(o, 65536) }; s.fsync(o) }
                 val status = Intent(c, UpdateReceiver::class.java).setAction(UpdateReceiver.ACTION_STATUS)
@@ -236,8 +238,8 @@ object Updater {
             }
         } catch (e: Exception) {
             runCatching { installer.abandonSession(id) }
+            prefs(c).edit().remove(KEY_PENDING).commit()
             throw e
         }
-        prefs(c).edit().putLong(KEY_PENDING, code).commit()
     }
 }

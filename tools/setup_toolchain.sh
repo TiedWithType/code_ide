@@ -7,7 +7,7 @@ T=${1:-${CODE_IDE_TOOLS:-$HOME/.cache/code-ide-tools}}
 mkdir -p "$T/dl" "$T/bin"
 T=$(cd "$T" && pwd)
 # AUD3-5: każdy plik ma przypiętą sumę SHA-256 (sprawdzana też dla pamięci podręcznej) – build daily dostaje klucz wydań
-pinned() { sed -n "s/^$1 //p" <<'SUMS'
+pinned() { awk -v n="$1" '$1 == n {print $2}' <<'SUMS'
 apktool.jar 66cf4524a4a45a7f56567d08b2c9b6ec237bcdd78cee69fd4a59c8a0243aeafa
 asm-analysis.jar 3a91769287d0a186333d6e384e5d4eec37e4b8f705dcf920ff4aea4cc452fac2
 asm-commons.jar 6a5095ec53726156a78b2cd2efd45bc4e877754eca7c234f61224a53d6bfa661
@@ -64,7 +64,7 @@ if [ ! -f "$T/jedit/jedit.jar" ]; then
 fi
 
 # zopfli: mniejszy deflate przy przepakowaniu APK (build.sh od 2.1.0; bez modułu – zlib 9)
-python3 -c "import zopfli" 2>/dev/null || python3 -m pip install -q "zopfli==0.4.3" 2>/dev/null || echo "uwaga: brak zopfli (build użyje zlib 9)" >&2
+[ -n "${CODE_IDE_NO_PIP:-}" ] || python3 -c "import zopfli" 2>/dev/null || python3 -m pip install -q "zopfli==0.4.3" 2>/dev/null || echo "uwaga: brak zopfli (build użyje zlib 9)" >&2
 
 printf '#!/bin/sh\nexec java -jar "%s" "$@"\n' "$T/dl/apktool.jar" > "$T/bin/apktool"; chmod +x "$T/bin/apktool"
 cat > "$T/env.sh" <<EOF

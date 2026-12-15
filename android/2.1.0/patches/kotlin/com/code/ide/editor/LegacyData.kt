@@ -31,8 +31,7 @@ object LegacyData {
             .setPositiveButton(AppUi.text(a, "legacy_data_clear")) { _, _ ->
                 clear(a)
                 mark(a)
-                a.finish()
-                a.startActivity(Intent(a.intent))
+                a.recreate()   // singleTask: ta sama instancja od nowa (finish + startActivity trafiałby w kończącą się)
             }
             .setNegativeButton(AppUi.text(a, "legacy_data_close")) { _, _ -> a.finish() }
             .show()
