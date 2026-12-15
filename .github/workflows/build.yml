@@ -52,8 +52,7 @@ jobs:
           N=
           case "$CHANNEL" in
             daily)
-              TAG=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)   # tag także z main scalonego do daily
-              N=$(git rev-list --count --first-parent ${TAG:+$TAG..}HEAD)
+              N=$(sh tools/daily_n.sh n "$REL")   # tylko commity z kodem (bez *.md, *.psv, docs/, .claude/)
               if [ "$N" -lt 1 ] || [ "$N" -gt 499 ]; then echo "::error::N=$N poza 1…499 (scal main do daily albo wydaj stable)"; exit 1; fi;;
             stable) ;;
             *) echo "::error::nieznany kanał: $CHANNEL"; exit 1;;
@@ -91,12 +90,13 @@ jobs:
             cp "$REL/RELEASE_NOTES.md" "$RUNNER_TEMP/out/notes.md"
             echo "Code IDE $NAME “$CODENAME”" > "$RUNNER_TEMP/out/title.txt"
           else
+            CODE_SHA=$(sh tools/daily_n.sh commit)   # commit, w którym weszły ostatnie poprawki (nie późniejszy commit z dokumentacją)
             {
               echo "Code IDE $NAME – build daily, bez gwarancji poprawek i działania."
-              echo; echo "Commit: ${GITHUB_SHA}"; echo
-              git log -15 --first-parent --format='- %s' HEAD | grep -viE 'versionCode|versionName|SHA-?256' || true
+              echo; echo "Commit: ${CODE_SHA}"; echo
+              sh tools/daily_n.sh log 15 | grep -viE 'versionCode|versionName|SHA-?256' || true
             } > "$RUNNER_TEMP/out/notes.md"
-            echo "Code IDE $NAME (daily)" > "$RUNNER_TEMP/out/title.txt"
+            echo "Code IDE $NAME (daily, ${CODE_SHA:0:7})" > "$RUNNER_TEMP/out/title.txt"
           fi
           {   # linie czytane przez aktualizator (cała linia „klucz: wartość”, ostatnie wystąpienie wygrywa)
             echo; echo "versionCode: ${VER%% *}"; echo "versionName: $NAME"

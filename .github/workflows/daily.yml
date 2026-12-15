@@ -1,10 +1,11 @@
 # Code IDE – kanał daily (VERSIONING.md „Channels”): każdy push na gałąź `daily` buduje najwyższą niewydaną wersję
-# z android/ jako X.Y.0-daily.N (N = commity pierwszego rodzica od ostatniego tagu vX.Y.Z) i publikuje pre-release
+# z android/ jako X.Y.0-daily.N (N z commitów z kodem – tools/daily_n.sh, android/X.Y.Z/DAILY_BASE) i publikuje pre-release
 # z tagiem `daily` (tag przesuwany, zasób podmieniany). Bez gwarancji działania. Build: build.yml (wspólny ze stable).
 name: daily
 on:
   push:
     branches: [daily]
+    paths-ignore: ['**.md', '**.psv', 'docs/**', '.claude/**']   # sama dokumentacja i pliki stanu nie budują daily
   workflow_dispatch:
 permissions:
   contents: read
