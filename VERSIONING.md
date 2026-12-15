@@ -39,3 +39,4 @@ Docs, help, tests, scripts and refactors do not count. Until scope and gap are m
 ## Decisions
 - targetSdk stays 34: distribution via GitHub, no Play requirement; 35 needs edge-to-edge handling, 36 also predictive back.
 - File tasks (`AsyncTask`, smali) stay; simplify only for a concrete problem (SAF performance, write errors) or when raising targetSdk.
+- 2.0.1 was built and phone-tested but not published: its fixes ship in 2.1.0 (built from Release 2.0.0). A PATCH that waits for the next MINOR may be skipped this way.

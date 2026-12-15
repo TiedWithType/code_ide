@@ -1,6 +1,6 @@
 #!/bin/sh
 # Wszystkie sprawdzenia zbudowanego APK w jednym przebiegu; krótki raport, kod wyjścia ≠ 0 przy błędzie.
-# Użycie: sh tools/check_apk.sh APK KATALOG_WYDANIA [POPRZEDNI.apk]   (np. android/2.0.0)
+# Użycie: sh tools/check_apk.sh APK KATALOG_WYDANIA [POPRZEDNI.apk]   (np. android/2.1.0)
 #         z POPRZEDNIM.apk: tokeny silnika składni aplikacji dla syntax/examples muszą być identyczne
 # Wymaga: . env.sh z tools/setup_toolchain.sh (BT, R8_JAR, ANDROID_JAR, JEDIT_JAR); node – opcjonalnie.
 set -u
@@ -37,6 +37,7 @@ T=$(python3 -I "$REL/patches/apply.py" --self-test 2>&1 | tail -1)   # CR11: ła
 case "$T" in *" OK") ok "$T";; *) bad "$T";; esac
 
 # tryby w APK = skompilowane zminifikowane syntax/modes (apply.py --check-modes); regresja jEdit na trybach z APK
+python3 -I "$REL/patches/apply.py" --unpack-modes "$W/d/assets/syntax"   # od 2.1.0: modes.bin → modes/ (bez modes.bin nic)
 M=$(python3 -I "$REL/patches/apply.py" --check-modes "$W/d/assets/syntax/modes" "$ROOT/syntax/modes" 2>&1 | tail -1)
 case "$M" in *"różnice: 0"*) ok "$M (= syntax/modes)";; *) bad "$M";; esac
 mkdir "$W/cls" "$W/syn" && cp -r "$ROOT/syntax/tests" "$ROOT/syntax/examples" "$ROOT"/syntax/*.dtd "$W/syn/" 2>/dev/null
@@ -61,7 +62,7 @@ if command -v node >/dev/null; then
   case "$E" in *passed*) ok "podpowiedzi: $E";; *) bad "podpowiedzi: $E";; esac
 else echo "  —     node niedostępny: testy Emmet pominięte"; fi
 
-H=$(sh "$REL/test/run_host_tests.sh" 2>&1 | q | tail -1)
+H=$(BASE_APK="$APK" sh "$REL/test/run_host_tests.sh" 2>&1 | q | tail -1)   # BASE_APK: rdzeń bufora ze smali tego APK (BufferCore)
 case "$H" in *"TESTY OK"*) ok "testy hosta: $H";; *) bad "testy hosta: $H";; esac
 rm -rf "$W"
 [ $FAIL = 0 ] && echo "WYNIK: wszystko OK" || echo "WYNIK: są błędy"

@@ -36,6 +36,9 @@ if [ ! -f "$T/jedit/jedit.jar" ]; then
   rm -rf "$T/x"
 fi
 
+# zopfli: mniejszy deflate przy przepakowaniu APK (build.sh od 2.1.0; bez modułu – zlib 9)
+python3 -c "import zopfli" 2>/dev/null || python3 -m pip install -q zopfli 2>/dev/null || echo "uwaga: brak zopfli (build użyje zlib 9)" >&2
+
 printf '#!/bin/sh\nexec java -jar "%s" "$@"\n' "$T/dl/apktool.jar" > "$T/bin/apktool"; chmod +x "$T/bin/apktool"
 cat > "$T/env.sh" <<EOF
 export PATH="$T/bin:\$PATH"

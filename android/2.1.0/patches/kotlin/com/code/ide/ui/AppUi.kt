@@ -1,0 +1,296 @@
+package com.code.ide.ui
+
+import android.app.AlertDialog
+import android.content.Context
+import android.content.DialogInterface
+import android.graphics.Typeface
+import android.util.TypedValue
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+
+/** Wspólne elementy wyglądu: czcionka aplikacji (Quicksand), okna dialogowe, napisy po nazwie zasobu. */
+object AppUi {
+    private var font: Typeface? = null
+
+    /** Przycisk z nieodwracalnym skutkiem (usuń, nadpisz, odrzuć zmiany) danego buildera – czytany w [show]. */
+    private val destructive = java.util.WeakHashMap<AlertDialog.Builder, Int>()
+
+    /** Kolor przycisku destrukcyjnego: Material 3, rola „error” w ciemnym schemacie. */
+    const val ERROR = 0xFFF2B8B5.toInt()
+    /** Linia podziału i obrys pól kodu (szary, półprzezroczysty – czytelny na jasnym i ciemnym tle). */
+    const val DIVIDER = 0x33808080
+    /** Obrys karty motywu i fala dotyku na niej (tło karty ma kolor motywu). */
+    const val CARD_FRAME = 0x33FFFFFF
+
+    /** Promień zaokrągleń jak w polach tekstowych (@dimen/r_toggle, 6 dp) – karty, pola kodu, paski. */
+    @JvmStatic
+    fun radius(c: Context): Float =
+        id(c, "r_toggle", "dimen").takeIf { it != 0 }?.let { c.resources.getDimension(it) } ?: (6 * c.resources.displayMetrics.density)
+
+    @JvmStatic
+    fun id(context: Context, name: String, type: String): Int =
+        context.resources.getIdentifier(name, type, context.packageName)
+
+    /** Napis z zasobów po nazwie; brak zasobu = sama nazwa (zamiast wyjątku). */
+    @JvmStatic
+    fun text(context: Context, name: String): String {
+        val id = id(context, name, "string")
+        return if (id == 0) name else context.getString(id)
+    }
+
+    @JvmStatic
+    fun text(context: Context, name: String, vararg args: Any?): String {
+        val id = id(context, name, "string")
+        return if (id == 0) name else context.getString(id, *args)
+    }
+
+    @JvmStatic
+    fun font(context: Context): Typeface? {
+        if (font == null) {
+            val id = id(context, "app_default", "font")
+            if (id != 0) font = try { context.resources.getFont(id) } catch (e: Exception) { null }
+        }
+        return font
+    }
+
+    @JvmStatic
+    fun applyFont(dialog: AlertDialog) {
+        val f = font(dialog.context) ?: return
+        dialog.window?.let { fonts(it.decorView, f) }
+    }
+
+    @JvmStatic
+    fun applyFont(view: View) {
+        font(view.context)?.let { fonts(view, it) }
+    }
+
+    /** Tło okna w kolorze motywu edytora (M7): przy przejściach i obrocie nie mignie inne tło. */
+    @JvmStatic
+    fun windowBackground(activity: android.app.Activity, color: Int) {
+        activity.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(color))
+    }
+
+    /** Znacznik (View.tag) widoku z własną czcionką, np. kod w czcionce edytora – [applyFont] go pomija. */
+    const val KEEP_FONT = "keep-font"
+
+    private fun fonts(view: View, typeface: Typeface) {
+        if (view.tag == KEEP_FONT) return
+        if (view is TextView) view.typeface = Typeface.create(typeface, view.typeface?.style ?: Typeface.NORMAL)
+        if (view is ViewGroup) for (i in 0 until view.childCount) fonts(view.getChildAt(i), typeface)
+    }
+
+    /** Oznacza przycisk [which] (DialogInterface.BUTTON_*) jako destrukcyjny: kolor błędu zamiast akcentu. */
+    @JvmStatic
+    fun destructive(builder: AlertDialog.Builder, which: Int): AlertDialog.Builder {
+        destructive[builder] = which
+        return builder
+    }
+
+    /** Tytuł ostrzeżenia i przycisk „tak” jako destrukcyjny (wyjście bez zapisu, nadpisanie pliku). */
+    @JvmStatic
+    fun destructiveTitle(builder: AlertDialog.Builder, res: Int): AlertDialog.Builder =
+        destructive(title(builder, res), DialogInterface.BUTTON_POSITIVE)
+
+    @JvmStatic
+    fun destructiveTitle(builder: AlertDialog.Builder, text: CharSequence?): AlertDialog.Builder =
+        destructive(title(builder, text), DialogInterface.BUTTON_POSITIVE)
+
+    @JvmStatic
+    fun show(builder: AlertDialog.Builder): AlertDialog {
+        val which = destructive.remove(builder)
+        val dialog = builder.show()
+        style(dialog, which)
+        return dialog
+    }
+
+    /**
+     * Wygląd okien jak w Material 3: tytuł (22 sp) wyraźnie większy od treści (15 sp, kolor drugorzędny),
+     * przyciski tekstowe bez wersalików w kolorze akcentu, przycisk destrukcyjny w kolorze błędu; bez wskazanego
+     * przycisku destrukcyjnego w kolorze błędu jest przycisk negatywny („Anuluj”, „Nie”) – jedna reguła dla wszystkich okien.
+     * Krótkie etykiety mieszczą się w jednym wierszu; dłuższe system nadal układa w kolumnie.
+     */
+    @JvmStatic
+    fun style(dialog: AlertDialog, destructiveButton: Int?) {
+        applyFont(dialog)
+        val context = dialog.context
+        val sp = TypedValue.COMPLEX_UNIT_SP
+        val systemTitle = context.resources.getIdentifier("alertTitle", "id", "android")
+        if (systemTitle != 0) dialog.findViewById<TextView>(systemTitle)?.apply {
+            setTextSize(sp, 22f)
+            setTextColor(context.getColor(color(context, "text_primary")))
+        }
+        dialog.findViewById<TextView>(android.R.id.message)?.apply {
+            setTextSize(sp, 15f)
+            setLineSpacing(0f, 1.2f)
+            setTextColor(context.getColor(android.R.color.system_neutral2_200))
+        }
+        val accent = context.getColor(color(context, "accent_primary"))
+        for (which in intArrayOf(DialogInterface.BUTTON_POSITIVE, DialogInterface.BUTTON_NEGATIVE, DialogInterface.BUTTON_NEUTRAL)) {
+            dialog.getButton(which)?.apply {
+                isAllCaps = false
+                setTextSize(sp, 14f)
+                val red = if (destructiveButton != null) which == destructiveButton else which == DialogInterface.BUTTON_NEGATIVE
+                setTextColor(if (red) ERROR else accent)
+            }
+        }
+    }
+
+    /**
+     * Pole tekstowe okna w stylu Material 3 „outlined”: zaokrąglona ramka (1 dp, w fokusie 2 dp w kolorze akcentu),
+     * bez podkreślenia (systemowe podkreślenie z kropką uchwytu wyglądało jak suwak), większy tekst.
+     */
+    @JvmStatic
+    fun outlinedField(input: TextView) {
+        val c = input.context
+        val d = c.resources.displayMetrics.density
+        // wymiary i kolory jak pole „Nazwa pliku” w oknie plików (res/drawable/file_name_underline + układ file_dialog)
+        val radius = radius(c)
+        fun box(stroke: Float, color: Int) = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = radius
+            setStroke((stroke * d).toInt(), color)
+        }
+        input.background = android.graphics.drawable.StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_focused), box(2f, c.getColor(color(c, "accent_primary"))))
+            addState(intArrayOf(), box(1f, c.getColor(color(c, "text_secondary"))))
+        }
+        input.setPadding((12 * d).toInt(), (8 * d).toInt(), (12 * d).toInt(), (4 * d).toInt())
+        input.minimumHeight = (48 * d).toInt()
+        input.gravity = android.view.Gravity.CENTER_VERTICAL
+        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        input.setTextColor(c.getColor(color(c, "accent_primary")))
+        input.setHintTextColor(c.getColor(color(c, "text_secondary")))
+    }
+
+    /**
+     * Pole z etykietą na ramce (jak „Nazwa pliku” w oknie plików): ramka outlined, etykieta w kolorze akcentu przecina jej
+     * górną krawędź. [background] = kolor tła pod etykietą (domyślnie tło okna dialogowego). Podpowiedź pola przechodzi do etykiety.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun labeled(input: android.widget.EditText, label: CharSequence = input.hint ?: "", background: Int? = null): android.widget.FrameLayout {
+        val c = input.context
+        val d = c.resources.displayMetrics.density
+        input.hint = null
+        outlinedField(input)
+        val bg = background ?: TypedValue().let { tv ->
+            if (c.theme.resolveAttribute(android.R.attr.colorBackgroundFloating, tv, true) && tv.type >= TypedValue.TYPE_FIRST_COLOR_INT && tv.type <= TypedValue.TYPE_LAST_COLOR_INT) tv.data
+            else c.getColor(color(c, "app_background"))
+        }
+        val tag = TextView(c).apply {
+            text = label
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setTextColor(c.getColor(color(c, "accent_primary")))
+            setBackgroundColor(bg)
+            setPadding((5 * d).toInt(), 0, (5 * d).toInt(), 0)
+            includeFontPadding = false
+            isClickable = false
+        }
+        matchBackground(tag)
+        return android.widget.FrameLayout(c).apply {
+            clipChildren = false
+            addView(input, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = (8 * d).toInt() })
+            addView(tag, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP or android.view.Gravity.START).apply { marginStart = (16 * d).toInt() })
+        }
+    }
+
+    /**
+     * Dowolny widok (np. lista rozwijana) w ramce jak pole tekstowe, z etykietą na ramce – ten sam wygląd co [labeled].
+     * [background] = kolor tła pod etykietą (domyślnie tło ekranu).
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun labeledBox(child: View, label: CharSequence, under: Int? = null): android.widget.FrameLayout {
+        val c = child.context
+        val d = c.resources.displayMetrics.density
+        val radius = radius(c)
+        val bg = under ?: screenBackground(c)
+        val frame = android.widget.FrameLayout(c).apply {
+            minimumHeight = (48 * d).toInt()
+            setPadding((8 * d).toInt(), (4 * d).toInt(), (8 * d).toInt(), (2 * d).toInt())
+            this.background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = radius
+                setStroke((1 * d).toInt(), c.getColor(color(c, "text_secondary")))
+            }
+            addView(child, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.CENTER_VERTICAL))
+        }
+        val tag = TextView(c).apply {
+            text = label
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setTextColor(c.getColor(color(c, "accent_primary")))
+            setBackgroundColor(bg)
+            setPadding((5 * d).toInt(), 0, (5 * d).toInt(), 0)
+            includeFontPadding = false
+        }
+        matchBackground(tag)
+        return android.widget.FrameLayout(c).apply {
+            clipChildren = false
+            addView(frame, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = (8 * d).toInt() })
+            addView(tag, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP or android.view.Gravity.START).apply { marginStart = (16 * d).toInt() })
+        }
+    }
+
+    /**
+     * Etykieta na ramce ma tło dokładnie takie jak to, na czym leży pole: po dołączeniu do okna szuka koloru tła
+     * w rodzicach, a na końcu w tle okna (w oknach dialogowych to kształt w kolorze powierzchni, który bywa inny niż
+     * atrybut motywu). Kolor wyliczony wcześniej zostaje, gdy niczego nie znajdzie.
+     */
+    private fun matchBackground(tag: View) {
+        tag.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {
+                v.post { colorUnder(v)?.let { v.setBackgroundColor(it) } }
+            }
+            override fun onViewDetachedFromWindow(v: View) {}
+        })
+    }
+
+    private fun colorUnder(v: View): Int? {
+        var p = v.parent
+        while (p is View) {
+            drawableColor(p.background)?.let { return it }
+            p = p.parent
+        }
+        return drawableColor(v.rootView.background)
+    }
+
+    private fun drawableColor(d: android.graphics.drawable.Drawable?): Int? = when (d) {
+        null -> null
+        is android.graphics.drawable.ColorDrawable -> d.color.takeIf { android.graphics.Color.alpha(it) == 255 }
+        is android.graphics.drawable.GradientDrawable -> d.color?.defaultColor?.takeIf { android.graphics.Color.alpha(it) == 255 }
+        is android.graphics.drawable.DrawableWrapper -> drawableColor(d.drawable)
+        is android.graphics.drawable.LayerDrawable -> (0 until d.numberOfLayers).firstNotNullOfOrNull { drawableColor(d.getDrawable(it)) }
+        else -> null
+    }
+
+    /** Kolor tła ekranu aktywności (tło etykiety pól poza oknami dialogowymi). */
+    @JvmStatic
+    fun screenBackground(context: Context): Int = TypedValue().let { tv ->
+        if (context.theme.resolveAttribute(android.R.attr.colorBackground, tv, true)) tv.data else context.getColor(color(context, "app_background"))
+    }
+
+    /** Klawiatura dla pola w nowo otwartym oknie: fokus i ponowne połączenie z IME po ułożeniu okna
+     *  (inaczej mogła zostać klawiatura edytora z jego typem – tekstowa zamiast numerycznej). */
+    @JvmStatic
+    fun showKeyboard(dialog: AlertDialog, input: View) {
+        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+        input.requestFocus()
+        input.post {
+            val imm = input.context.getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+            input.requestFocus()
+            imm.restartInput(input)
+            imm.showSoftInput(input, 0)
+        }
+    }
+
+    private fun color(context: Context, name: String): Int =
+        id(context, name, "color").takeIf { it != 0 } ?: android.R.color.white
+
+    @JvmStatic
+    fun title(builder: AlertDialog.Builder, res: Int): AlertDialog.Builder =
+        title(builder, builder.context.getText(res))
+
+    /** Tytuł ostrzeżenia: zwykły tytuł okna, bez ikony (jak w pozostałych oknach). */
+    @JvmStatic
+    fun title(builder: AlertDialog.Builder, title: CharSequence?): AlertDialog.Builder =
+        builder.setIcon(0).setTitle(title)
+}

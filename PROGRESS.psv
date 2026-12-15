@@ -1,2 +1,14 @@
 #PROGRESS v1|1 line = 1 item of the current release|fields: ver|st|type|text|st: x=done o=open|type: f=feature p=fix i=infra b=build t=phone test w=release|f and p count toward the scope (VERSIONING.md)|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:PROGRESS.psv` i android/<wersja>/README.md)
-2.1.0|o|w|wydanie 2.1.0 (F4, F5, F6): nie wcześniej niż 2026-12-28 (14 dni od 2.0.0); wymaga 3 funkcji i potwierdzonych punktów DEVICE_TESTS
+2.1.0|x|p|AUD1-1 szuflada: lista źródeł nie zasłania nagłówka (dropDownVerticalOffset)
+2.1.0|x|p|AUD1-2 szuflada: pozycje listy źródeł w kolorze tekstu, tło jak szuflada
+2.1.0|x|p|AUD1-3 okno plików: etykieta nazwy z @string (EN/PL)
+2.1.0|x|i|AUD1-6/7/8/10/12: Ui.dp, porządek res, czcionki bez hintingu (−18,9 KB), testy BufferCore (+13), TextChars
+2.1.0|x|t|test na telefonie: DEVICE_TESTS 1–5 ok (build testowy 2.0.1, be41695a)
+2.1.0|x|i|AUD1-4 szuflada: pole źródła + FileSystemChooser (bez Spinnera i FileSystemAdapter)
+2.1.0|x|i|AUD1-5 FolderLister: wspólne listowanie szuflada/okno plików, bez spóźnionych list
+2.1.0|x|i|AUD1-9 tryby w modes.bin (−74,6 KB) + zopfli; testy ModePack (+3)
+2.1.0|x|i|okno skrótu w Kotlinie (ShortcutEditor.show), spójne z innymi oknami, napisy EN/PL
+2.1.0|x|p|Ustawienia → Edytor: kolejność przełączniki → znak końca wiersza → liczby
+2.1.0|x|b|build testowy 88d1ba5cb6f03688af9da2ec860848da2f6e872c24f94101e92c5ba31d79569f – check_apk OK vs 2.0.0, 936,5 KB (−144,7 KB vs 2.0.0)
+2.1.0|x|t|test na telefonie: DEVICE_TESTS 6–12 ok (build 88d1ba5c)
+2.1.0|o|w|wydanie 2.1.0 (AUD1-1/2/3 + F4, F5, F6; 2.0.1 pominięte): nie wcześniej niż 2026-12-28 (14 dni od 2.0.0); wymaga 3 funkcji i potwierdzonych punktów DEVICE_TESTS

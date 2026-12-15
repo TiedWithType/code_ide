@@ -13,12 +13,14 @@ corpus() {  # przykłady trybów + pliki tekstowe repozytorium (bez obrazów i p
 dump() {  # APK WYJŚCIE [APK_TRYBÓW] – tryby z innego APK (--diff: oba silniki na trybach nowego APK)
   W=$(mktemp -d); mkdir -p "$W/jar" "$W/cls" "$W/a" "$W/dtd"; : > "$W/dtd/catalog.dtd"; : > "$W/dtd/xmode.dtd"
   (cd "$W" && unzip -q -o "$1" 'classes*.dex' 'assets/syntax/*' -d a)
+  python3 -I "$ROOT/android/2.1.0/patches/apply.py" --unpack-modes "$W/a/assets/syntax"   # modes.bin (2.1.0+) → modes/ dla starszych silników
   if [ -n "${3:-}" ]; then
     OLDFMT=$(head -c 4 "$W/a/assets/syntax/modes/catalog")
     rm -rf "$W/a/assets/syntax" && (cd "$W" && unzip -q -o "$3" 'assets/syntax/*' -d a)
+    python3 -I "$ROOT/android/2.1.0/patches/apply.py" --unpack-modes "$W/a/assets/syntax"
     # silnik sprzed 2.0.0 czyta tylko XML: tryby skompilowane (CIDM) → XML
     [ "$OLDFMT" != CIDM ] && head -c 4 "$W/a/assets/syntax/modes/catalog" | grep -q CIDM && \
-      python3 -I "$ROOT/android/2.0.0/patches/apply.py" --decompile-modes "$W/a/assets/syntax/modes" >/dev/null
+      python3 -I "$ROOT/android/2.1.0/patches/apply.py" --decompile-modes "$W/a/assets/syntax/modes" >/dev/null
   fi
   for d in "$W"/a/classes*.dex; do
     java -cp "$D2J/*" com.googlecode.dex2jar.tools.Dex2jarCmd -f -o "$W/jar/$(basename "$d" .dex).jar" "$d" >/dev/null 2>&1
