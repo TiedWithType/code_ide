@@ -342,8 +342,8 @@ class Preferences : Activity() {
     private fun shortcut(s: ShortcutItem) {
         val def = Shortcut(s.default)
         lateinit var row: Row
-        row = row(null, t(s.title), current(s.key, def).toString()) {
-            editShortcut(s, def) { row.sub.text = current(s.key, def).toString() }
+        row = row(null, t(s.title), ShortcutEditor.label(this, current(s.key, def))) {
+            editShortcut(s, def) { row.sub.text = ShortcutEditor.label(this, current(s.key, def)) }
         }
     }
 
@@ -376,59 +376,12 @@ class Preferences : Activity() {
             t("theme_pick"), { authors.getOrNull(it) }) { prefs.edit().putString(THEME, it.toString()).apply() }
     }
 
-    /** Okno skrótu (dawne ShortcutPreference): klawiatura fizyczna albo dotyk (ShortcutEditor), Usuń, Domyślny. */
+    /** Okno skrótu: ShortcutEditor.show; null = domyślny (wpis usunięty). */
     private fun editShortcut(s: ShortcutItem, def: Shortcut, changed: () -> Unit) {
-        val view = layoutInflater.inflate(AppUi.id(this, "shortcut", "layout"), null)
-        fun v(name: String): View = view.findViewById(AppUi.id(this, name, "id"))
-        var shortcut = current(s.key, def)
-        fun refresh() {
-            (v("textKey") as TextView).text = shortcut.displayLabel
-            (v("textAlt") as TextView).alpha = if (shortcut.isAltPressed) 1f else 0.5f
-            (v("textCtrl") as TextView).alpha = if (shortcut.isCtrlPressed) 1f else 0.5f
-            (v("textShift") as TextView).alpha = if (shortcut.isShiftPressed) 1f else 0.5f
-        }
-        var dialog: AlertDialog? = null
-        fun store(value: Shortcut?) {
+        ShortcutEditor.show(this, t(s.title), current(s.key, def), prefs.getBoolean("rawKeys", false)) { value ->
             if (value == null) prefs.edit().remove(s.key).apply() else prefs.edit().putString(s.key, value.toCSV()).apply()
             changed()
-            dialog?.dismiss()
         }
-        (v("buttonRemove") as Button).setOnClickListener { store(Shortcut(false, false, false, -1)) }
-        (v("buttonDefault") as Button).setOnClickListener { store(null) }
-        val sink = v("editTextFocusSink") as EditText
-        if (prefs.getBoolean("rawKeys", false)) {
-            sink.postDelayed({
-                (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(sink, InputMethodManager.SHOW_FORCED)
-            }, 200)
-        } else sink.inputType = InputType.TYPE_NULL
-        var volumeCtrl = false
-        sink.setOnKeyListener { _, code, event ->
-            fun ctrl() = volumeCtrl || event.isCtrlPressed
-            when {
-                code == KeyEvent.KEYCODE_VOLUME_UP -> {
-                    if (event.action == KeyEvent.ACTION_DOWN) volumeCtrl = true
-                    if (event.action == KeyEvent.ACTION_UP) volumeCtrl = false
-                    true
-                }
-                event.isAltPressed && !ctrl() -> false
-                code == KeyEvent.KEYCODE_BACK -> false
-                code in MODIFIERS -> true
-                else -> {
-                    if (event.action == KeyEvent.ACTION_UP) {
-                        shortcut = Shortcut(ctrl(), event.isShiftPressed, event.isAltPressed, event.keyCode)
-                        refresh()
-                    }
-                    true
-                }
-            }
-        }
-        refresh()
-        ShortcutEditor.attach(view, { shortcut }) { shortcut = it; refresh() }
-        dialog = AppUi.show(AlertDialog.Builder(this)
-            .setTitle(t(s.title))
-            .setView(view)
-            .setPositiveButton(android.R.string.ok) { _, _ -> store(shortcut) }
-            .setNegativeButton(android.R.string.cancel, null))
     }
 
     // --- widoki ----------------------------------------------------------------------------------------------
@@ -459,8 +412,6 @@ class Preferences : Activity() {
         private const val FONT_ADD = "@font-add"
         private const val FONT_REMOVE = "@font-remove"
         private const val REQUEST_FONT = 0x7e03
-        private val MODIFIERS = setOf(KeyEvent.KEYCODE_ALT_LEFT, KeyEvent.KEYCODE_ALT_RIGHT, KeyEvent.KEYCODE_SHIFT_LEFT,
-            KeyEvent.KEYCODE_SHIFT_RIGHT, KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_CTRL_RIGHT)
 
         /** Kategorie i skróty z rejestru [EditorKeys.ACTIONS] (klucz, napis, domyślny CSV ctrl,shift,alt,kod). */
         @JvmField

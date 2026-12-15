@@ -25,13 +25,18 @@ sh tools/size_report.sh OUT.apk BAZA_2.0.1.apk
   Przepakowanie APK zopfli (`build.sh`, 8 iteracji, ~1 min dłużej): pozostałe sekcje −1…−12 KB.
   Nie zrobione (brak zysku): minifikacja pomocy i okna koloru (już zminifikowane, −77 B), `themes.json` (~1,5 KB,
   zmiana formatu motywów).
+- **Okno skrótu** (Ustawienia → Skróty klawiszowe) przebudowane w Kotlinie (`ShortcutEditor.show`) jak pozostałe
+  okna: tytuł = akcja, opis, podgląd kombinacji (np. „Ctrl+Shift+S”), kafelki Ctrl / Alt / Shift (wypełnione = włączone)
+  i pole klawisza, pod nimi „Usuń skrót” i „Przywróć domyślny” (EN/PL; wcześniej „Remove”/„Default” po angielsku
+  i wyśrodkowany tytuł-opis), Anuluj / OK. Brak skrótu w liście: „Brak skrótu” zamiast „No Shortcut Selected”.
+  Usunięte: `layout/shortcut` i 8 id; nasłuch klawiatury fizycznej przeniesiony z `Preferences`.
 - Testy hosta `ModePack` (+3): 223 tryby z paczki = pliki skompilowane, także przy `skip()` zwracającym 0.
 
 ## Weryfikacja (build testowy)
-- APK SHA-256: `0e5f936587ab097411b79d000f1aa532b3191eefa2c9453eb8f7faf6f5a35090`,
-  `.idsig`: `ffe291cf8bc4c56e92078bb2cb90261f166bf24166a1c78b504687578eefb259`;
-  936,6 KB (−124,5 KB vs 2.0.1, −144,6 KB vs 2.0.0).
-- `check_apk` (vs 2.0.1): wszystko OK – SemVer 102001000, certyfikat `1cb5322e…ef57`, verify_links 598/0, D8,
+- APK SHA-256: `5a83417201cda24582929544b54256ff635ea0ae3ca8bbfa92eacc805ecf58de`,
+  `.idsig`: `daebe148d9e2fbac980171e28a652c2679675f16fa0471f0eb636833368f6e2b`;
+  936,5 KB (−124,6 KB vs 2.0.1, −144,7 KB vs 2.0.0).
+- `check_apk` (vs 2.0.1): wszystko OK – SemVer 102001000, certyfikat `1cb5322e…ef57`, verify_links 597/0, D8,
   tryby = `syntax/modes`, regresja jEdit 0 błędów, tokeny silnika (czytającego `modes.bin`) identyczne z 2.0.1,
   karty zgodne, Emmet 106 + 19, testy hosta 818.
-- Telefon: niesprawdzone – punkty 6–10 w `DEVICE_TESTS.psv`.
+- Telefon: niesprawdzone – punkty 6–11 w `DEVICE_TESTS.psv`.

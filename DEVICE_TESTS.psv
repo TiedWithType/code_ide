@@ -9,3 +9,4 @@
 8|n|2.1.0|listy plików|szybkie przełączanie folderów i źródeł w szufladzie oraz w Otwórz/Zapisz: zawsze lista ostatnio wybranego folderu; odśwież przeciągnięciem; wstecz w oknie plików = folder wyżej
 9|n|2.1.0|składnia|kolorowanie kilku języków (HTML z JS/CSS, Kotlin, Python, Markdown, rzadki np. Lilypond) jak w 2.0.1; wybór składni pokazuje pełną listę; Ctrl+/ komentuje linie; edycja bloku kodu – lista języków
 10|n|2.1.0|aktualizacja|instalacja na 2.0.1 bez odinstalowania; karty, ustawienia, motywy i ostatnie pliki zostają; pierwsze otwarcie pliku bez zauważalnego opóźnienia
+11|n|2.1.0|skróty|Ustawienia → Skróty klawiszowe → dowolny: okno jak inne (tytuł = akcja, opis, podgląd np. „Ctrl+Q”), kafelki Ctrl/Alt/Shift przełączają się dotknięciem (wypełniony = włączony, Alt włącza Ctrl), pole klawisza → lista; klawiatura fizyczna i Głośniej=Ctrl ustawiają skrót; „Usuń skrót” → w liście „Brak skrótu”; „Przywróć domyślny”; po angielsku napisy EN

@@ -320,12 +320,33 @@ def aud1_modes_pack(R, repo):
     print(f'  AUD1-9 składnia: {len(modes)} trybów w modes.bin ({before} B w plikach → {(R/"assets/syntax/modes.bin").stat().st_size} B)')
 
 
+SHORTCUT_STRINGS = {
+    'values': {'shortcut_none': 'No shortcut', 'shortcut_remove': 'Remove shortcut', 'shortcut_default': 'Restore default'},
+    'values-pl': {'shortcut_none': 'Brak skrótu', 'shortcut_remove': 'Usuń skrót', 'shortcut_default': 'Przywróć domyślny'},
+}
+
+
+def shortcut_dialog(R):
+    """Okno skrótu w Kotlinie (settings/ShortcutEditor.show) zamiast układu shortcut.xml: napisy EN/PL zamiast
+    „Remove”/„Default”/„No Shortcut Selected”; usunięte: layout shortcut i jego id."""
+    for d, items in SHORTCUT_STRINGS.items():
+        p = R/'res'/d/'strings.xml'; s = rd(p)
+        for k, v in items.items():
+            assert f'name="{k}"' not in s, k
+            s = s.replace('</resources>', f'    <string name="{k}">{v}</string>\n</resources>')
+        wr(p, s)
+    ids = ['textView1', 'textCtrl', 'textAlt', 'textShift', 'textKey', 'buttonRemove', 'buttonDefault', 'editTextFocusSink']
+    n = drop_resources(R, [('layout', 'shortcut')] + [('id', i) for i in ids], ['layout/shortcut.xml'])
+    print(f'  okno skrótu: napisy +3, zasoby −{n} (layout shortcut, {len(ids)} id)')
+
+
 def main(root, patch):
     R, P = pathlib.Path(root), pathlib.Path(patch)
     repo = P.resolve().parents[2]
     print(f'Code IDE {VERSION} (kod {version_code(VERSION)}) z {PREV}')
     aud1_drawer_source(R)
     aud1_modes_pack(R, repo)
+    shortcut_dialog(R)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     (R/'assets/colorpicker/index.html').write_bytes((P/'assets/colorpicker/index.html').read_bytes())
     for f in sorted((P/'assets/help').rglob('*.html')):   # pomoc (strony z repo zastępują strony bazy)

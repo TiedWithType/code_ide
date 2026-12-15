@@ -9,6 +9,7 @@
 2.1.0|x|i|AUD1-4 szuflada: pole źródła + FileSystemChooser (bez Spinnera i FileSystemAdapter)
 2.1.0|x|i|AUD1-5 FolderLister: wspólne listowanie szuflada/okno plików, bez spóźnionych list
 2.1.0|x|i|AUD1-9 tryby w modes.bin (−74,6 KB) + zopfli; testy ModePack (+3)
-2.1.0|x|b|build testowy 0e5f936587ab097411b79d000f1aa532b3191eefa2c9453eb8f7faf6f5a35090 – check_apk OK, 936,6 KB (−124,5 KB vs 2.0.1)
-2.1.0|o|t|test na telefonie: DEVICE_TESTS 6–10
+2.1.0|x|i|okno skrótu w Kotlinie (ShortcutEditor.show), spójne z innymi oknami, napisy EN/PL
+2.1.0|x|b|build testowy 5a83417201cda24582929544b54256ff635ea0ae3ca8bbfa92eacc805ecf58de – check_apk OK, 936,5 KB (−124,6 KB vs 2.0.1)
+2.1.0|o|t|test na telefonie: DEVICE_TESTS 6–11
 2.1.0|o|w|wydanie 2.1.0 (F4, F5, F6): nie wcześniej niż 2026-12-28 (14 dni od 2.0.0); wymaga 3 funkcji i potwierdzonych punktów DEVICE_TESTS
