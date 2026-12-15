@@ -1,17 +1,23 @@
-# Code IDE 2.1.0 „Quill” (baza: Release 2.0.1) – w toku
+# Code IDE 2.1.0 „Quill” (baza: Release 2.0.0) – w toku
 
-MINOR serii 2.x. Na razie: etap C audytu AUD1 (szuflada z oknem wyboru źródła, wspólne listowanie folderów,
-tryby składni w jednym pliku, zopfli). Do wydania potrzebne funkcje F4–F6 (`BACKLOG.psv`, `VERSIONING.md`),
-nie wcześniej niż 2026-12-28. Historia 2.0.1: tag `v2.0.1` (commit `7876606`, katalog `android/2.0.1`).
+MINOR serii 2.x. 2.0.1 nie zostało wydane: jego poprawki (etapy A i B audytu AUD1) są tutaj, razem z etapem C
+(szuflada z oknem wyboru źródła, wspólne listowanie folderów, tryby składni w jednym pliku, zopfli). Do wydania
+potrzebne funkcje F4–F6 (`BACKLOG.psv`, `VERSIONING.md`), nie wcześniej niż 2026-12-28. Build testowy 2.0.1:
+commit `7876606` (katalog `android/2.0.1`).
 
 ## Budowanie
 ```sh
-sh android/2.1.0/build.sh BAZA_2.0.1.apk KEY.pk8 CERT.pem OUT.apk      # zopfli z pip (setup_toolchain.sh), inaczej zlib 9
-sh tools/check_apk.sh OUT.apk android/2.1.0 BAZA_2.0.1.apk
-sh tools/size_report.sh OUT.apk BAZA_2.0.1.apk
+sh android/2.1.0/build.sh BAZA_2.0.0.apk KEY.pk8 CERT.pem OUT.apk      # zopfli z pip (setup_toolchain.sh), inaczej zlib 9
+sh tools/check_apk.sh OUT.apk android/2.1.0 BAZA_2.0.0.apk
+sh tools/size_report.sh OUT.apk BAZA_2.0.0.apk
 ```
 
 ## Zmiany
+- **AUD1-1/2** (dawne 2.0.1) szuflada: odstęp i tło listy źródeł, wspólny styl przycisków ikon, `@dimen/drawer_width`
+  (lista rozwijana zastąpiona potem przez AUD1-4).
+- **AUD1-3** (dawne 2.0.1) okno plików: etykieta „Nazwa pliku”/„File name” z `@string` (EN/PL).
+- **AUD1-6/7/8/10/12** (dawne 2.0.1): `Ui.dp` w jednym miejscu, `compat/TextChars`, porządek zasobów, czcionki
+  DM Mono/Space Mono bez hintingu i z podzbiorem znaków (−18,9 KB), testy hosta `BufferCore` (+13).
 - **AUD1-4** szuflada: zamiast rozwijanej listy (Spinner) pole źródła z ikoną i strzałką; stuknięcie otwiera to
   samo okno wyboru co Otwórz/Zapisz (`FileSystemChooser`: sekcje, foldery z innych aplikacji, Ostatnie). Lista
   źródeł budowana przy każdym otwarciu – nowy folder SAF widoczny od razu (Spinner miał listę z chwili startu).
@@ -30,13 +36,14 @@ sh tools/size_report.sh OUT.apk BAZA_2.0.1.apk
   i pole klawisza, pod nimi „Usuń skrót” i „Przywróć domyślny” (EN/PL; wcześniej „Remove”/„Default” po angielsku
   i wyśrodkowany tytuł-opis), Anuluj / OK. Brak skrótu w liście: „Brak skrótu” zamiast „No Shortcut Selected”.
   Usunięte: `layout/shortcut` i 8 id; nasłuch klawiatury fizycznej przeniesiony z `Preferences`.
+- **Ustawienia → Edytor**: kolejność przełączniki → znak końca wiersza → pola liczbowe.
 - Testy hosta `ModePack` (+3): 223 tryby z paczki = pliki skompilowane, także przy `skip()` zwracającym 0.
 
 ## Weryfikacja (build testowy)
-- APK SHA-256: `5a83417201cda24582929544b54256ff635ea0ae3ca8bbfa92eacc805ecf58de`,
-  `.idsig`: `daebe148d9e2fbac980171e28a652c2679675f16fa0471f0eb636833368f6e2b`;
-  936,5 KB (−124,6 KB vs 2.0.1, −144,7 KB vs 2.0.0).
-- `check_apk` (vs 2.0.1): wszystko OK – SemVer 102001000, certyfikat `1cb5322e…ef57`, verify_links 597/0, D8,
-  tryby = `syntax/modes`, regresja jEdit 0 błędów, tokeny silnika (czytającego `modes.bin`) identyczne z 2.0.1,
+- APK SHA-256: `88d1ba5cb6f03688af9da2ec860848da2f6e872c24f94101e92c5ba31d79569f`,
+  `.idsig`: `65f2f8d260339f4d9195662a046e487b49e81e1eeddc6a4706a502d0bcbb4361`;
+  936,5 KB (−144,7 KB vs 2.0.0).
+- `check_apk` (vs 2.0.0): wszystko OK – SemVer 102001000, certyfikat `1cb5322e…ef57`, verify_links 597/0, D8,
+  tryby = `syntax/modes`, regresja jEdit 0 błędów, tokeny silnika (czytającego `modes.bin`) identyczne z 2.0.0,
   karty zgodne, Emmet 106 + 19, testy hosta 818.
-- Telefon: niesprawdzone – punkty 6–11 w `DEVICE_TESTS.psv`.
+- Telefon: niesprawdzone – punkty 6–12 (1–5 potwierdzone na buildzie 2.0.1) w `DEVICE_TESTS.psv`.

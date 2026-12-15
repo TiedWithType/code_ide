@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Code IDE 2.1.0 (baza: wydanie 2.0.1, apktool d) – łatki przyrostowe (etap C audytu AUD1, funkcje F4–F6).
+"""Code IDE 2.1.0 (baza: wydanie 2.0.0, apktool d) – łatki przyrostowe: audyt AUD1 (dawne 2.0.1 i etap C), okno skrótu, F4–F6.
 
 Schemat wydania SemVer: zmiany poprzedniego wydania są już w bazowym APK; tu tylko nowe kroki w `main`
 plus mechanizmy stałe (pomoc, tryby składni, Emmet, okno koloru). Kod Kotlin (`patches/kotlin`) budowany
-w całości do classes3.dex. Wersję w `apktool.yml` ustawia `build.sh`. Historia kroków: tagi v2.0.0, v2.0.1.
+w całości do classes3.dex. Wersję w `apktool.yml` ustawia `build.sh`. Historia kroków 2.0.0: tag v2.0.0 (2.0.1 pominięte przy publikacji).
 
 Użycie: apply.py <projekt apktool> <katalog łatki>
         apply.py --version-code
@@ -12,7 +12,7 @@ import pathlib, re, shutil, struct, sys
 
 VERSION = '2.1.0'
 CODENAME = 'Quill'   # nazwa serii MAJOR 2.x (VERSIONING.md)
-PREV = '2.0.1'       # poprzednie wydanie (baza APK)
+PREV = '2.0.0'       # poprzednie wydanie (baza APK); 2.0.1 nie wydane – jego zmiany są tutaj
 
 import xml.etree.ElementTree as ET
 
@@ -280,6 +280,54 @@ def add_values(R, kind, items):
     wr(p, s)
 
 
+ICON = ('android:layout_width="48.0dip" android:layout_height="48.0dip"', 'style="@style/IconButton"')
+
+
+def aud1_drawer(R):
+    """AUD1-1/2/7: szuflada – szerokość z @dimen, bez alpha=1.0, ikona ze stylu; wiersz listy źródeł w kolorze tekstu."""
+    add_values(R, 'dimen', [('drawer_width', '<dimen name="drawer_width">300.0dip</dimen>')])
+    add_values(R, 'style', [('IconButton', '<style name="IconButton"><item name="android:layout_width">48.0dip</item>'
+                             '<item name="android:layout_height">48.0dip</item>'
+                             '<item name="android:scaleType">centerInside</item></style>')])
+    p = R/'res/layout/left_drawer.xml'; s = rd(p)
+    s = sub1(s, ' android:layout_width="300.0dip"', ' android:layout_width="@dimen/drawer_width"', 'drawer width')
+    s = sub1(s, ' android:alpha="1.0"', '', 'drawer alpha')
+    s = sub1(s, ' '.join(['android:paddingRight="6.0dip"', ICON[0]]), 'android:paddingRight="6.0dip" ' + ICON[1], 'drawer home')
+    s = s.replace(' android:scaleType="centerInside" />', ' />')
+    wr(p, s)
+    print('  AUD1 szuflada: @dimen/drawer_width, styl IconButton')
+
+
+def aud1_file_dialog(R):
+    """AUD1-3/7: okno plików – etykieta z @string (EN/PL), bez textSize na ImageView, ikony ze stylu IconButton."""
+    p = R/'res/layout/file_dialog.xml'; s = rd(p)
+    s = sub1(s, 'android:text="Nazwa pliku"', 'android:text="@string/file_name_label"', 'file name label')
+    n = s.count('<ImageView android:textSize="@dimen/text" ')
+    assert n == 3, n
+    s = s.replace('<ImageView android:textSize="@dimen/text" ', '<ImageView ')
+    k = s.count(ICON[0] + ' android:src=')
+    assert k == 3, k
+    s = s.replace(ICON[0] + ' android:src=', ICON[1] + ' android:src=')
+    s = re.sub(r'(style="@style/IconButton" android:src="@drawable/\w+") android:scaleType="centerInside"', r'\1', s)
+    wr(p, s)
+    print('  AUD1 okno plików: etykieta @string/file_name_label, ikony IconButton')
+
+
+def aud1_resources(R):
+    """AUD1-7: nieużywany res/color/button_text."""
+    n = drop_resources(R, [('color', 'button_text')], ['color/button_text.xml'])
+    print(f'  AUD1 zasoby: usunięte {n} (color/button_text)')
+
+
+def aud1_fonts(R, P):
+    """AUD1-8: DM Mono i Space Mono bez hintingu TrueType, podzbiór znaków (łacina, IPA, greka, interpunkcja,
+    strzałki, ramki, matematyka); Fantasque bez zmian (brak hintingu, brak zysku)."""
+    for f in sorted((P/'assets/fonts').glob('*.ttf')):
+        d = R/'assets/fonts'/f.name; assert d.exists(), f.name
+        before = d.stat().st_size; d.write_bytes(f.read_bytes())
+        print(f'  AUD1 font {f.name}: {before} → {f.stat().st_size} B')
+
+
 def pack_modes(modes):
     """AUD1-9: tryby (skompilowane) w jednym pliku modes.bin – format w syntax/ModePack.kt; katalog pierwszy."""
     names = ['catalog'] + sorted(n for n in modes if n != 'catalog')
@@ -344,6 +392,10 @@ def main(root, patch):
     R, P = pathlib.Path(root), pathlib.Path(patch)
     repo = P.resolve().parents[2]
     print(f'Code IDE {VERSION} (kod {version_code(VERSION)}) z {PREV}')
+    aud1_drawer(R)
+    aud1_file_dialog(R)
+    aud1_resources(R)
+    aud1_fonts(R, P)
     aud1_drawer_source(R)
     aud1_modes_pack(R, repo)
     shortcut_dialog(R)

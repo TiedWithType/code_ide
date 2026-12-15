@@ -146,21 +146,22 @@ class Preferences : Activity() {
         switch("lineWrap", true, "pref_line_wrap", "pref_line_wrap_active", "pref_line_wrap_inactive")
         switch("extraKeys", false, "pref_extra_keys", "pref_extra_keys_active", "pref_extra_keys_inactive")
         switch(ExtraRow.PREF, true, "pref_action_keys", "pref_action_keys_active", "pref_action_keys_inactive")
-        choice("lineBreak", "linux", "pref_line_break", "pref_line_break",
-            arrayOf("Linux (\\n)", "Windows (\\r\\n)", "Mac OS (\\r)"), arrayOf("linux", "windows", "mac"))
         switch("readOnly", false, "pref_read_only", "pref_read_only_active", "pref_read_only_inactive")
         switch("spellCheck", false, "pref_spell_check", "pref_spell_check_active", "pref_spell_check_inactive")
         switch("spaceTab", false, "pref_space_tab", "pref_space_tab_active", "pref_space_tab_inactive")
-        number("spaceTabSize", "2", "pref_space_tab_size", "pref_space_tab_size",
-            dependsOn = "spaceTab")
-        number("undoLevel", "100", "pref_undo_level", "pref_undo_level")
-        number("highlightSize", "50", "pref_highlight_size", "pref_highlight_size")
         // asystent Emmet / bloków (dawniej na ekranie snippetów)
         val emmetPrefs = getSharedPreferences(EmmetSnippets.PREFS, 0)
         switch("suggestions", true, "pref_emmet_suggestions", "pref_emmet_suggestions_active", "pref_emmet_suggestions_inactive",
             store = emmetPrefs) { EditorAssist.dismiss(this) }
         switch("pairs", true, "pref_emmet_pairs", "pref_emmet_pairs_active", "pref_emmet_pairs_inactive",
             store = emmetPrefs) { EditorAssist.dismiss(this) }
+        // przełączniki → znak końca wiersza → liczby
+        choice("lineBreak", "linux", "pref_line_break", "pref_line_break",
+            arrayOf("Linux (\\n)", "Windows (\\r\\n)", "Mac OS (\\r)"), arrayOf("linux", "windows", "mac"))
+        number("spaceTabSize", "2", "pref_space_tab_size", "pref_space_tab_size",
+            dependsOn = "spaceTab")
+        number("undoLevel", "100", "pref_undo_level", "pref_undo_level")
+        number("highlightSize", "50", "pref_highlight_size", "pref_highlight_size")
     }
 
     private fun shortcuts() {
