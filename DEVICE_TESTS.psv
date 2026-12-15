@@ -1,5 +1,5 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na telefonie|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone ok=potwierdzone b=błąd (opis dopisz w polu)|potwierdzenie: st=ok + wiersz t w PROGRESS.psv|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
-1|n|2.0.1|szuflada|lista źródeł (Lokalne, Pamięć aplikacji, Termux/foldery, Dodaj folder…, Ostatnie) rozwija się pod polem wyboru – nagłówek z polem i ikoną domu widoczny
+1|ok|2.0.1|szuflada|lista źródeł (Lokalne, Pamięć aplikacji, Termux/foldery, Dodaj folder…, Ostatnie) rozwija się pod polem wyboru – nagłówek z polem i ikoną domu widoczny
 2|ok|2.0.1|szuflada|pozycje listy źródeł i wybrane źródło w kolorze zwykłego tekstu (nie przygaszone), tło listy jak szuflada; wybór źródła działa
 3|ok|2.0.1|okno plików|Otwórz/Zapisz jako przy języku EN: etykieta pola „File name” (PL: „Nazwa pliku”); przełączenie na folder → „Folder name”/„Nazwa folderu” i z powrotem
 4|ok|2.0.1|czcionki|Ustawienia → czcionka edytora DM Mono i Space Mono: polskie znaki, nawiasy, strzałki, ramki ─│┌ i ≤ ≥ ≠ wyglądają jak w 2.0.0 (ostre, bez artefaktów)
