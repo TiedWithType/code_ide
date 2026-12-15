@@ -6,6 +6,8 @@ import com.code.ide.ui.AppUi
 
 /** Drobne pomocniki widoków tworzonych w kodzie. */
 internal object Ui {
+    /** AUD2-8: wspólny Handler wątku UI dla jednorazowych post/postDelayed (pola z removeCallbacks mają własne). */
+    val main = android.os.Handler(android.os.Looper.getMainLooper())
     fun dp(context: Context, value: Float): Int = (context.resources.displayMetrics.density * value + 0.5f).toInt()
     fun dp(context: Context, value: Int): Int = dp(context, value.toFloat())
 

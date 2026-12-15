@@ -1,8 +1,8 @@
 package com.code.ide.fs.implementation.recent
 
+import com.code.ide.util.AppLog
 import android.content.Context
 import android.preference.PreferenceManager
-import android.util.Log
 import com.code.ide.fs.implementation.FSElement
 import com.code.ide.fs.implementation.FSFile
 import com.code.ide.fs.implementation.FSFolder
@@ -78,7 +78,7 @@ class RecentFileSystem : FileSystem() {
                 load(context).filterTo(list) { it.localPath != file.localPath }
                 store(context, list)
             } catch (e: Exception) {
-                Log.e(TAG, "addToRecentFiles", e)
+                AppLog.e(TAG, "addToRecentFiles", e)
             }
         }
     }

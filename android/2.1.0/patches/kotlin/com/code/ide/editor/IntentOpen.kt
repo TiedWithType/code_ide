@@ -1,9 +1,9 @@
 package com.code.ide.editor
 
+import com.code.ide.util.AppLog
 import com.code.ide.CodeActivity
 
 import android.content.Intent
-import android.util.Log
 import android.widget.Toast
 import com.code.ide.document.Document
 import com.code.ide.fs.implementation.local.LocalFile
@@ -30,10 +30,11 @@ object IntentOpen {
                 intent.action == Intent.ACTION_SEND && intent.type == "text/plain" -> text(a, intent.getStringExtra(Intent.EXTRA_TEXT))
                 intent.action == HomeShortcuts.ACTION -> shortcut(a, intent)
                 scheme == "content" -> UriBridge.open(a, intent.data)?.let { local(a, it) }
-                scheme == "file" -> intent.data?.path?.let { local(a, File(it)) }
+                scheme == "file" -> intent.data?.path?.let { File(it).canonicalFile }   // AUD2-4: tylko pamięć współdzielona
+                    ?.takeIf { UriBridge.allowedLocation(a, it) }.let { if (it != null) local(a, it) else error(a) }
             }
         } catch (e: Exception) {
-            Log.e(TAG, "open intent", e)
+            AppLog.e(TAG, "open intent", e)
             error(a)
         }
         a.intent = null

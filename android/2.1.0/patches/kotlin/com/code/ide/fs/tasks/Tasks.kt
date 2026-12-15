@@ -2,11 +2,11 @@
 // task with execute() (apply.py rewrites the old execute(Object[]) call sites).
 package com.code.ide.fs.tasks
 
+import com.code.ide.util.AppLog
 import android.app.AlertDialog
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
 import android.widget.Toast
 import com.code.ide.fs.exception.FSException
 import com.code.ide.fs.implementation.FSElement
@@ -82,7 +82,7 @@ class CreateFolderTask(
     override fun doInBackground(): FSFolder? = try {
         mFileSystem.createFolder(mContext, mFolder, mName)
     } catch (e: Exception) {
-        Log.e(TAG, "createFolder", e)
+        AppLog.e(TAG, "createFolder", e)
         null
     }
 
@@ -105,10 +105,10 @@ class DownloadFileTask(
         ok = true
         null
     } catch (e: FSException) {
-        Log.e(TAG, "download", e)
+        AppLog.e(TAG, "download", e)
         e
     } catch (e: Exception) {
-        Log.e(TAG, "download", e)
+        AppLog.e(TAG, "download", e)
         null
     }
 
@@ -130,10 +130,10 @@ class UploadFileTask(
         ok = true
         null
     } catch (e: FSException) {
-        Log.e(TAG, "upload", e)
+        AppLog.e(TAG, "upload", e)
         e
     } catch (e: Exception) {
-        Log.e(TAG, "upload", e)
+        AppLog.e(TAG, "upload", e)
         null
     }
 
@@ -151,7 +151,7 @@ class FileExistsTask(
     override fun doInBackground(): Boolean = try {
         mFileSystem.fileExists(mContext, mFile)
     } catch (e: Exception) {
-        Log.e(TAG, "fileExists", e)
+        AppLog.e(TAG, "fileExists", e)
         false
     }
 
@@ -198,7 +198,7 @@ class InitializationTask(
     override fun doInBackground(): FileSystem.INIT = try {
         mFileSystem.initialize(mContext, mStartAuthProcess)
     } catch (e: Exception) {
-        Log.e(TAG, "initialize", e)
+        AppLog.e(TAG, "initialize", e)
         FileSystem.INIT.FAILED
     }
 
@@ -231,7 +231,7 @@ class ListFilesTask(
         mFileSystem.getFiles(mContext, mFolder).also { mFileSystem.sortFiles(it) }
     } catch (e: Exception) {
         failure = e.message
-        Log.e(TAG, "getFiles", e)
+        AppLog.e(TAG, "getFiles", e)
         null
     }
 

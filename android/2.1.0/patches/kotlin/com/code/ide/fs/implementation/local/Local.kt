@@ -1,8 +1,8 @@
 package com.code.ide.fs.implementation.local
 
+import com.code.ide.util.AppLog
 import android.content.Context
 import android.os.Environment
-import android.util.Log
 import com.code.ide.fs.exception.FSException
 import com.code.ide.fs.implementation.FSElement
 import com.code.ide.fs.implementation.FSFile
@@ -106,10 +106,10 @@ open class LocalFileSystem : FileSystem() {
         try {
             StorageAccess.copy(from, to)
         } catch (e: IOException) {
-            Log.e(TAG, "copy", e)
+            AppLog.e(TAG, "copy", e)
             throw FSException(e.toString(), FSException.REASON.UNKNOWN)
         } catch (e: SecurityException) {
-            Log.e(TAG, "copy", e)
+            AppLog.e(TAG, "copy", e)
             throw FSException(e.toString(), FSException.REASON.UNKNOWN)
         }
     }

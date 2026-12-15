@@ -7,3 +7,8 @@
 2026-12-14|76609d7b|a424c7f1|general-purpose|claude-sonnet-5-5|Test release-auditor 2.0.0|8|96879|513762|3982|0.3334|0.6668|
 2026-12-14|76609d7b|a4d89373|model-supervisor|claude-haiku-5-5|Analiza potrzebnych subagentów|5|29322|129390|11557|0.0107|0.4036|
 2026-12-14|76609d7b|a51b3531|model-supervisor|claude-haiku-5-5|Prompt: poprawka commitu main|1|27728|22713|3831|0.0056|0.2198|
+2026-12-15|76609d7b|ae2e9199|model-supervisor|claude-haiku-5-5|Plan etapu C AUD1|2|30455|53975|3637|0.0062|0.2358|haiku zamiast opus; nadzór bez delegacji
+2026-12-15|76609d7b|aaf10dc1|model-supervisor|claude-haiku-5-5|Supervisor: plan pełnego audytu|2|29830|54418|5846|0.0072|0.2769|haiku zamiast opus; nadzór bez delegacji
+2026-12-15|76609d7b|a2a69952|code-auditor|claude-sonnet-5-5|Audyt A: bezpieczeństwo 2.1.0|15|56549|399952|9017|0.2715|0.5431|sonnet zamiast opus; limit 25 kroków
+2026-12-15|76609d7b|a2632574|code-auditor|claude-sonnet-5-5|Audyt B: porządek i rozmiar 2.1.0|17|37402|429297|11125|0.2477|0.4953|sonnet zamiast opus; limit 25 kroków
+2026-12-15|76609d7b|ae352535|model-supervisor|claude-haiku-5-5|Supervisor: plan aktualizacji i audyt uniwersalny|5|48996|100774|11900|0.0131|0.5031|haiku zamiast opus; nadzór bez delegacji

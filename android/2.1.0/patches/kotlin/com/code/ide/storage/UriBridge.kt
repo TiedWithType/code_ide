@@ -1,5 +1,7 @@
 package com.code.ide.storage
 
+import com.code.ide.ui.Ui
+
 import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context
@@ -101,7 +103,8 @@ object UriBridge {
                     }
                 }
             }
-            if (path == null) path = queryData(context, uri)
+            // AUD2-3: kolumna _data tylko od systemowych dostawców; obcy dostawca → kopia w cache (null tutaj)
+            if (path == null && uri.authority in DATA_AUTHORITIES) path = queryData(context, uri)
         } catch (t: Throwable) {
             path = null
         }
@@ -115,7 +118,9 @@ object UriBridge {
     }
 
     /** Tylko pamięć współdzielona; nigdy katalog danych aplikacji (te pliki idą przez kopię). */
-    private fun allowedLocation(context: Context, file: File): Boolean {
+    private val DATA_AUTHORITIES = setOf("media", "downloads")
+
+    internal fun allowedLocation(context: Context, file: File): Boolean {
         val path = file.path
         val data = context.applicationInfo.dataDir
         if (data != null && PathGuard.contains(path, File(data).canonicalPath)) return false
@@ -195,7 +200,7 @@ object UriBridge {
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     private fun toast(context: Context, text: String) {
-        Handler(Looper.getMainLooper()).post {
+        Ui.main.post {
             Toast.makeText(context.applicationContext, text, Toast.LENGTH_LONG).show()
         }
     }

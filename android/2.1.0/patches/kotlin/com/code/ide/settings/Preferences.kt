@@ -1,5 +1,7 @@
 package com.code.ide.settings
 
+import com.code.ide.update.UpdateInfo
+import com.code.ide.update.Updater
 import com.code.ide.ui.Ui
 import android.app.Activity
 import android.app.AlertDialog
@@ -64,7 +66,7 @@ class Preferences : Activity() {
         prefs = PreferenceManager.getDefaultSharedPreferences(this)
         page = intent.getStringExtra(EXTRA_PAGE)
         when (page) {
-            APPEARANCE -> "pref_cat_appearance"; EDITOR -> "pref_cat_editor"; SHORTCUTS -> "pref_cat_shortcuts"; else -> null
+            APPEARANCE -> "pref_cat_appearance"; EDITOR -> "pref_cat_editor"; SHORTCUTS -> "pref_cat_shortcuts"; UPDATES -> "update_title"; else -> null
         }?.let { title = AppUi.text(this, it) }
         actionBar?.setDisplayHomeAsUpEnabled(true)
         list = LinearLayout(this).apply {
@@ -95,6 +97,7 @@ class Preferences : Activity() {
             APPEARANCE -> appearance()
             EDITOR -> editor()
             SHORTCUTS -> shortcuts()
+            UPDATES -> updates()
             else -> root()
         }
         updateDependents()
@@ -115,7 +118,35 @@ class Preferences : Activity() {
             startActivity(Intent(this, CodeBlocksActivity::class.java))
         }
         link("ic_fs_app", "storage_title", "storage_summary") { startActivity(Intent(this, StorageActivity::class.java)) }
+        link("ic_sheet_update", "update_title", "update_summary") { open(UPDATES) }
         link("ic_help", "pref_help", "pref_help_summary") { startActivity(Intent(this, HelpPageViewer::class.java)) }
+    }
+
+    /** Aktualizacje: wersja, kanał (stable/daily), tryb (pytaj/automatycznie), sprawdzanie przy starcie, „Sprawdź teraz”. */
+    private fun updates() {
+        val code = Updater.currentCode(this)
+        row(null, t("update_installed"), Updater.currentName(this) + " · " +
+            t(if (UpdateInfo.isDaily(code)) "update_channel_daily" else "update_channel_stable")) {}
+        choice(Updater.KEY_CHANNEL, UpdateInfo.STABLE, "update_channel", "update_channel",
+            arrayOf(t("update_channel_stable"), t("update_channel_daily")), arrayOf(UpdateInfo.STABLE, UpdateInfo.DAILY))
+        row(null, t("update_daily_note"), null) {}.sub.visibility = View.GONE
+        choice(Updater.KEY_MODE, Updater.MODE_ASK, "update_mode", "update_mode",
+            arrayOf(t("update_mode_ask"), t("update_mode_auto")), arrayOf(Updater.MODE_ASK, Updater.MODE_AUTO))
+        switch(Updater.KEY_ON_START, true, "update_on_start", "update_on_start_on", "update_on_start_off")
+        val last = Updater.lastCheck(this)
+        lateinit var status: Row
+        status = row("ic_sheet_update", t("update_check_now"),
+            if (last == 0L) t("update_never") else t("update_last", android.text.format.DateUtils.getRelativeTimeSpanString(last))) {
+            status.sub.text = t("update_checking")
+            Updater.check(this) { r ->
+                if (isFinishing || isDestroyed) return@check
+                when (r) {
+                    is Updater.Result.Available -> { status.sub.text = t("update_available", r.release.name); Updater.offer(this, r.release) }
+                    is Updater.Result.UpToDate -> status.sub.text = t("update_up_to_date", r.name)
+                    is Updater.Result.Failed -> status.sub.text = r.message
+                }
+            }
+        }
     }
 
     private fun appearance() {
@@ -243,6 +274,7 @@ class Preferences : Activity() {
     // --- wiersze ---------------------------------------------------------------------------------------------
 
     private fun t(name: String) = AppUi.text(this, name)
+    private fun t(name: String, vararg args: Any) = String.format(AppUi.text(this, name), *args)
 
     private fun switch(key: String, def: Boolean, title: String, on: String, off: String, dependsOn: String? = null,
                        store: android.content.SharedPreferences = prefs, after: (() -> Unit)? = null) {
@@ -409,6 +441,7 @@ class Preferences : Activity() {
         private const val APPEARANCE = "appearance"
         private const val EDITOR = "editor"
         private const val SHORTCUTS = "shortcuts"
+        const val UPDATES = "updates"
         private const val THEME = "themePrefId"
         private const val FONT_ADD = "@font-add"
         private const val FONT_REMOVE = "@font-remove"

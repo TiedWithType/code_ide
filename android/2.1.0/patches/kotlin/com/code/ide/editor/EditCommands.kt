@@ -1,5 +1,6 @@
 package com.code.ide.editor
 
+import com.code.ide.util.AppLog
 import com.code.ide.CodeActivity
 
 import android.app.AlertDialog
@@ -13,7 +14,6 @@ import android.graphics.drawable.Icon
 import android.net.Uri
 import android.text.InputFilter
 import android.text.InputType
-import android.util.Log
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
@@ -210,7 +210,7 @@ object EditCommands {
             }
         } catch (e: Exception) {
             Toast.makeText(a.applicationContext, AppUi.text(a, "error_failed_open_browser"), Toast.LENGTH_SHORT).show()
-            Log.e("CodeIDE", "", e)
+            AppLog.e("CodeIDE", "", e)
         }
     }
 
@@ -256,7 +256,7 @@ object EditCommands {
             sm.requestPinShortcut(info, null)
         } catch (e: Exception) {
             Toast.makeText(a.applicationContext, AppUi.text(a, "error_creating_shortcut"), Toast.LENGTH_SHORT).show()
-            Log.e("CodeIDE", "", e)
+            AppLog.e("CodeIDE", "", e)
         }
     }
 

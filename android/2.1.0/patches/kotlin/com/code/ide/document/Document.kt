@@ -2,12 +2,12 @@
 // serialVersionUID must stay stable between 2.x releases (tools/serial_compat.sh).
 package com.code.ide.document
 
+import com.code.ide.util.AppLog
 import com.code.ide.CodeActivity
 
 import android.content.Context
 import android.preference.PreferenceManager
 import android.text.Spannable
-import android.util.Log
 import android.widget.EditText
 import com.code.ide.document.Encoding.BOM
 import com.code.ide.fs.implementation.FSFile
@@ -282,7 +282,7 @@ class Document private constructor() : Serializable {
     }
 
     fun clearSyntaxHighlighting(editor: EditText) {
-        clearSyntaxHighlighting(editor.text, 0, text.toString().length)
+        clearSyntaxHighlighting(editor.text, 0, editor.text.length)   // AUD2-6: bez kopii PieceTable
         clearBaseTokens()
     }
 
@@ -319,7 +319,7 @@ class Document private constructor() : Serializable {
             }, { id -> theme.getStyleForToken(id)?.getForeground() },
                 start, end, lstart, lend, change, lastSHLineStart, lastSHLineEnd)
         } catch (e: Error) {
-            Log.e("CodeIDE", "", e)
+            AppLog.e("CodeIDE", "", e)
         }
         lastSHLineStart = lstart
         lastSHLineEnd = lend

@@ -19,14 +19,14 @@ AUD1-9|w|2.1.0|M|size|kompresja: tryby składni w jednym blobie, poziom zip/zopf
 AUD1-10|d|-|S|test|testy hosta bufora: PieceTable/LineIndex różnicowo vs StringBuilder, CR/CRLF (granica 8192)|klasy z APK (smali poza repo)
 AUD1-11|o|-|M|perf|pomiar na telefonie: próg 256 Ki, podwójny bufor PieceTable+Editable, dwa LineIndex|zmiany tylko po pomiarze; łączy się z ANL1
 AUD1-12|d|-|S|code|bufor drobne: komentarz progu, log błędów spill_*, wspólny copyChars (WordCount, DocumentStreamWriter), komentarz FileSystemAdapter.kt:13|
-AUD2|o|2.1.0|M|sec|audyt 2.1.0 (2026-12-15): bezpieczeństwo, porządek, rozmiar, motywy → bin|raport: plik od Claude (AUD2-raport.md); brak błędów krytycznych
-AUD2-1|o|2.1.0|S|sec|manifest: allowBackup="false" (albo dataExtractionRules bez tabs.dat)|kopia/przywrócenie z adb albo chmury zawiera niezapisane karty i pozwala podmienić tabs.dat; apply.py
-AUD2-2|o|2.1.0|S|sec|StateIo.allowed: biała lista klas zamiast java.*/kotlin.*|StateIo.kt:49-52; gadżety JDK (np. URLDNS) przy spreparowanym tabs.dat; lista jak w HomeShortcuts.kt:78
-AUD2-3|o|-|S|sec|UriBridge.resolveRealFile: _data tylko od znanych dostawców (media, downloads), inne → kopia w cache|UriBridge.kt:104; allowedLocation odcina katalog aplikacji, ale obcy provider może wskazać dowolny plik w pamięci współdzielonej
-AUD2-4|o|-|S|sec|IntentOpen: file:// tylko przez allowedLocation; akcja shortcut tylko z własnego pakietu|IntentOpen.kt:29-31, HomeShortcuts.kt:34; rozważyć usunięcie BROWSABLE z filtra text/*
-AUD2-5|o|-|S|sec|logi: Log.e bez ścieżek plików w wydaniu|FileActions.kt:215,303, EditCommands.kt:213,259, Document.kt:322, Tasks.kt
-AUD2-6|o|2.1.0|S|perf|Document.clearSyntaxHighlighting: text.length zamiast text.toString().length|Document.kt:285 – kopia całego PieceTable na wątku UI
-AUD2-7|o|-|S|code|apply.py: usunąć nieużywane make_public/smali_method/replace_method/drop_dead_blocks (+ self-test i krok w check_apk)|po M5 brak smali do łatania tymi funkcjami
-AUD2-8|o|-|S|code|jeden Handler(main) w Ui zamiast kilkunastu; LeftDrawerManager: FolderLister z alive/cancel w onDestroy|SnippetListActivity.kt:415,431, EditorController.kt:124, UriBridge.kt:198; LeftDrawerManager.kt:21
-AUD2-9|o|-|S|size|motywy: jeden plik themes.pack (ten sam JSON, kontener jak ModePack) zamiast 19 plików|−3,8 KB (dane 4,3 KB + nagłówki ZIP 1,7 KB → 2,2 KB); format binarny kolorów dodatkowo ~0,5 KB – nieopłacalny; eksport/import zostaje JSON
-AUD2-10|o|-|S|size|emmet.js, help, colorpicker: tree-shaking/minifikacja|szacunek 5–10 KB razem (do zmierzenia; minifikacja pomocy dawała wcześniej 77 B)
+AUD2|d|2.1.0|M|sec|audyt 2.1.0 (2026-12-15): bezpieczeństwo, porządek, rozmiar, motywy → bin|raport: plik od Claude (AUD2-raport.md); brak błędów krytycznych
+AUD2-1|d|2.1.0|S|sec|manifest: allowBackup="false" (albo dataExtractionRules bez tabs.dat)|kopia/przywrócenie z adb albo chmury zawiera niezapisane karty i pozwala podmienić tabs.dat; apply.py
+AUD2-2|d|2.1.0|S|sec|StateIo.allowed: biała lista klas zamiast java.*/kotlin.*|StateIo.kt:49-52; gadżety JDK (np. URLDNS) przy spreparowanym tabs.dat; lista jak w HomeShortcuts.kt:78
+AUD2-3|d|2.1.0|S|sec|UriBridge.resolveRealFile: _data tylko od znanych dostawców (media, downloads), inne → kopia w cache|UriBridge.kt:104; allowedLocation odcina katalog aplikacji, ale obcy provider może wskazać dowolny plik w pamięci współdzielonej
+AUD2-4|d|2.1.0|S|sec|IntentOpen: file:// tylko przez allowedLocation; akcja shortcut tylko z własnego pakietu|IntentOpen.kt:29-31, HomeShortcuts.kt:34; rozważyć usunięcie BROWSABLE z filtra text/*
+AUD2-5|d|2.1.0|S|sec|logi: Log.e bez ścieżek plików w wydaniu|FileActions.kt:215,303, EditCommands.kt:213,259, Document.kt:322, Tasks.kt
+AUD2-6|d|2.1.0|S|perf|Document.clearSyntaxHighlighting: text.length zamiast text.toString().length|Document.kt:285 – kopia całego PieceTable na wątku UI
+AUD2-7|d|2.1.0|S|code|apply.py: usunąć nieużywane make_public/smali_method/replace_method/drop_dead_blocks (+ self-test i krok w check_apk)|po M5 brak smali do łatania tymi funkcjami
+AUD2-8|d|2.1.0|S|code|jeden Handler(main) w Ui zamiast kilkunastu; LeftDrawerManager: FolderLister z alive/cancel w onDestroy|SnippetListActivity.kt:415,431, EditorController.kt:124, UriBridge.kt:198; LeftDrawerManager.kt:21
+AUD2-9|d|2.1.0|S|size|motywy: jeden plik themes.pack (ten sam JSON, kontener jak ModePack) zamiast 19 plików|−3,8 KB (dane 4,3 KB + nagłówki ZIP 1,7 KB → 2,2 KB); format binarny kolorów dodatkowo ~0,5 KB – nieopłacalny; eksport/import zostaje JSON
+AUD2-10|d|2.1.0|S|size|emmet.js, help, colorpicker: tree-shaking/minifikacja|szacunek 5–10 KB razem (do zmierzenia; minifikacja pomocy dawała wcześniej 77 B)

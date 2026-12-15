@@ -1,9 +1,9 @@
 package com.code.ide.editor
 
+import com.code.ide.util.AppLog
 import com.code.ide.CodeActivity
 
 import android.app.AlertDialog
-import android.util.Log
 import android.widget.Toast
 import com.code.ide.document.Document
 import com.code.ide.ui.AppText
@@ -212,7 +212,7 @@ object FileActions {
             try {
                 load(file)
             } catch (e: Exception) {
-                Log.e("CodeIDE", "", e)
+                AppLog.e("CodeIDE", "", e)
                 LargeFileGuard.report(a.applicationContext, e, R.string.error_opening)
             }
         }
@@ -300,7 +300,7 @@ object FileActions {
                     }
                 }).execute()
             } catch (e: Exception) {
-                Log.e("CodeIDE", "", e)
+                AppLog.e("CodeIDE", "", e)
                 Alert.show(a, R.string.error_save_failed, R.string.error_save_failed_msg)
             }
         }

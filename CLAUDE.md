@@ -58,6 +58,12 @@ Build — only on request (or when collected fixes are ready for a phone test):
 
 Release: `main` only on request; the owner makes the tag and Release (cloud sessions get 403) → `tools/verify_release.sh` and the `release-auditor` agent (`.claude/agents/release-auditor.md`, read-only: tags, Release, hashes, codename, DEVICE_TESTS, README counts) → tick in `PROGRESS.psv`; after the Release clear `DEVICE_TESTS`/`PROGRESS` (numbering from 1) and done rows of `BACKLOG`.
 
+Daily (VERSIONING.md „Channels”): push to branch `daily` → `.github/workflows/daily.yml` builds `X.Y.0-daily.N` (`DAILY_N`)
+and replaces the pre-release `daily`; no DEVICE_TESTS, no version bump. Push to `daily` only with the owner's consent.
+
+Audit: skill `audit` (`.claude/skills/audit/SKILL.md`) when asked for „audyt”; newest `android/` version; report in the
+scratchpad (sent as a file) + rows `AUD<n>-*` in `BACKLOG.psv`.
+
 ## Sessions and scheduled tasks
 
 - Cloud session = fresh container: only the repo checkout and git survive. Context is compacted when full; the container is

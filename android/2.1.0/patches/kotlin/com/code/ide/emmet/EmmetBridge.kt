@@ -1,5 +1,7 @@
 package com.code.ide.emmet
 
+import com.code.ide.ui.Ui
+
 import android.app.Activity
 import android.app.Application
 import android.content.Context
@@ -370,7 +372,7 @@ object EmmetBridge {
         fun destroy() {
             broken = true
             waiting.clear()
-            Handler(Looper.getMainLooper()).post { view.stopLoading(); view.destroy() }
+            Ui.main.post { view.stopLoading(); view.destroy() }
         }
     }
 

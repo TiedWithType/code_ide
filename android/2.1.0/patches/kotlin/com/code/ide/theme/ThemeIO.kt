@@ -1,7 +1,7 @@
 package com.code.ide.theme
 
+import com.code.ide.util.AppLog
 import android.content.Context
-import android.util.Log
 import java.io.File
 import java.io.IOException
 
@@ -36,7 +36,7 @@ object ThemeIO {
         try {
             Theme.write(file(context, id), d); true
         } catch (e: IOException) {
-            Log.e("ThemeIO", "zapis motywu $id", e); false
+            AppLog.e("ThemeIO", "zapis motywu $id", e); false
         } finally {
             Theme.reloadCustomThemes()
         }

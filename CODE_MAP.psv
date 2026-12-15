@@ -122,7 +122,7 @@ K/util/CustomFonts.kt|własne czcionki edytora: files/fonts (TTF/OTF/TTC, max 10
 
 #CODE_MAP v1|1 wiersz=1 ścieżka albo fakt|pola: ścieżka|opis|K=android/2.1.0/patches/kotlin/com/code/ide (bieżące wydanie = katalog android/ o najwyższej wersji; przy nowym wydaniu skopiuj katalog, zmień VERSION/PREV w apply.py i K tutaj)|archiwum: historia/, android/<data>/, android/improvements, overlay, assist, editor-2026-11– nie czytać bez potrzeby
 android/2.1.0/build.sh|BAZA.apk KEY CERT OUT: apktool d → apply.py → wersja w apktool.yml → apktool b → classes3.dex → zipalign → podpis
-android/2.1.0/patches/apply.py|VERSION/CODENAME/PREV, --version-code, --check-modes (katalog albo modes.bin), --self-test, --pack-modes/--unpack-modes; łatki przyrostowe względem PREV=2.0.0, 2.0.1 pominięte (aud1_drawer_source, aud1_modes_pack; historia: tagi v2.0.0, v2.0.1); stałe: compile_xml trybów, emmet.js, colorpicker, pomoc z patches/assets/help (numer wersji w index.html)
+android/2.1.0/patches/apply.py|VERSION/CODENAME/PREV, --version-code, --check-modes (katalog albo modes.bin), --pack-modes/--unpack-modes; łatki przyrostowe względem PREV=2.0.0, 2.0.1 pominięte (aud1_drawer_source, aud1_modes_pack; historia: tagi v2.0.0, v2.0.1); stałe: compile_xml trybów, emmet.js, colorpicker, pomoc z patches/assets/help (numer wersji w index.html)
 android/2.1.0/patches/build_kotlin.sh|stuby javac → kotlinc → R8 → classes3.dex; deps.txt = biblioteki AndroidX (SHA-256)
 android/2.1.0/patches/stubs/|sygnatury klas ze smali tylko do kompilacji (R: pola nie-final, wartości z prawdziwego R); uwaga: stub compat/PieceTableEditable dziedziczy po SpannableStringBuilder tylko dla kompilacji – w APK (smali) klasa implementuje Editable bezpośrednio, więc testy hosta nie sprawdzają jej zachowania (BufferCore testuje PieceTable i LineIndex z APK)
 android/2.1.0/patches/verify_links.py|odwołania i dostępność w zdekompilowanym APK
@@ -134,3 +134,12 @@ K/syntax/ModePack.kt|assets/syntax/modes.bin (2.1.0+): "CIDP" v1, indeks (nazwa,
 K/files/FolderLister.kt|listowanie folderu (ListFilesTask) + save/forgetLastFolder + token ostatniego żądania; LeftDrawerManager (cancel przy zmianie źródła) i FileActivity
 android/2.1.0/build.sh|przepakowanie APK: zopfli (moduł pip, 8 iteracji) albo zlib 9; classes3.dex przez writestr
 K/settings/ShortcutEditor.kt|okno skrótu (2.1.0: show() buduje okno w kodzie – podgląd, kafelki Ctrl/Alt/Shift, klawisz z listy, Usuń skrót / Przywróć domyślny, nasłuch klawiatury fizycznej i Głośniej=Ctrl; bez layout/shortcut); change() = zasady (Alt tylko z Ctrl, litera dostaje Ctrl); label() = „Ctrl+S” albo shortcut_none
+K/update/UpdateInfo.kt|2.1.0: kanały stable (releases/latest) / daily (tag daily), versionCode/dailyCode/isDaily, parse(JSON GitHub) – tylko zasób Code.IDE.apk z releases/download repo, ≤32 MB, SHA-256 z digest albo opisu; notes(); testy hosta UpdateInfo
+K/update/Updater.kt|2.1.0: prefs updateChannel/updateMode/updateOnStart/updateLastCheck/updateSkipped/updatePending; check() w tle; startup() (CodeActivity, raz na 24 h); offer() okno zmian Aktualizuj/Odrzuć; install(): zgoda na instalację → pobranie → weryfikacja (SHA, pakiet, kod, certyfikaty) → PackageInstaller (auto: USER_ACTION_NOT_REQUIRED)
+K/update/UpdateReceiver.kt|2.1.0: status sesji instalacji (PENDING_USER_ACTION → okno systemu, błąd → toast), MY_PACKAGE_REPLACED → powiadomienie (kanał updates) otwierające CodeActivity
+K/util/AppLog.kt|2.1.0 AUD2-5: AppLog.e/w – wyjątek w logu bez komunikatów (klasa + stos, przyczyny do głębokości 8)
+K/ui/Ui.kt|Ui.main – wspólny Handler głównego wątku (AUD2-8); Ui.dp
+K/settings/Preferences.kt|strona UPDATES (EXTRA_PAGE) – ekran Aktualizacje; link w głównej liście przed Pomocą; EditorMenu otwiera ją z menu
+assets/themes/themes.bin|2.1.0 AUD2-9: motywy wbudowane w kontenerze ModePack (config.json pierwszy); Theme.builtinFiles, fallback na pliki; apply.py aud2_themes_pack
+android/colorpicker/index.html|źródło okna koloru; android/emmet/build.cjs zapisuje wersję zminifikowaną do patches/assets/colorpicker (AUD2-10)
+.github/workflows/daily.yml|kanał daily: push na gałąź daily → build najwyższej niewydanej android/X.Y.0 z DAILY_N (commity od tagu v*) → check_apk → pre-release daily; sekrety SIGNING_KEY_PK8_B64, SIGNING_CERT_PEM_B64

@@ -39,6 +39,24 @@ sh tools/size_report.sh OUT.apk BAZA_2.0.0.apk
 - **Ustawienia → Edytor**: kolejność przełączniki → znak końca wiersza → pola liczbowe.
 - Testy hosta `ModePack` (+3): 223 tryby z paczki = pliki skompilowane, także przy `skip()` zwracającym 0.
 
+- **Aktualizacje** (Menu → Aktualizacje, Ustawienia → Aktualizacje; `update/UpdateInfo`, `Updater`, `UpdateReceiver`):
+  kanał Stabilny (`releases/latest`) albo Daily (pre-release `daily`), tryb Pytaj (okno ze zmianami, Aktualizuj /
+  Odrzuć) albo Automatycznie (instalacja w tle `PackageInstaller`, bez okna przy zgodzie na instalację), sprawdzanie
+  przy starcie raz na 24 h. Przed instalacją: adres tylko z wydań repozytorium, rozmiar ≤ 32 MB, SHA-256, pakiet,
+  wyższa wersja, ten sam certyfikat. Po aktualizacji powiadomienie otwiera aplikację (Android nie pozwala uruchomić
+  jej samej z tła). Uprawnienia `INTERNET`, `REQUEST_INSTALL_PACKAGES`. Pomoc: bez odnośnika do wydań, sekcja
+  Aktualizacje w Ustawieniach. Kanał daily: `VERSIONING.md` „Channels”, `build.sh` z `DAILY_N`,
+  `.github/workflows/daily.yml`.
+- **AUD2-1** `allowBackup=false` + `data_extraction_rules` (bez `tabs.dat*` i skrótów). **AUD2-2** stan kart: biała
+  lista klas JDK (String, liczby, Enum, ArrayList, Vector, HashMap, LinkedHashMap, File). **AUD2-3** `_data` tylko od
+  dostawców media/downloads. **AUD2-4** `file://` tylko przez `allowedLocation`; skróty na ekranie głównym podpisane
+  HMAC-SHA256 (klucz w prefs, stare skróty podpisywane przy starcie). **AUD2-5** `util/AppLog`: wyjątki w logu bez
+  komunikatów (ścieżek). **AUD2-6** czyszczenie kolorowania bez kopii bufora. **AUD2-7** `apply.py` bez martwych
+  funkcji i `--self-test`. **AUD2-8** wspólny `Ui.main`, `FolderLister` w szufladzie przerywany po zamknięciu.
+  **AUD2-9** motywy w `assets/themes/themes.bin` (kontener ModePack, −3,8 KB). **AUD2-10** okno koloru minifikowane
+  przez `android/emmet/build.cjs` ze źródła `android/colorpicker/index.html` (−0,6 KB); pomoc i emmet.js bez zysku.
+- Testy hosta `UpdateInfo` (+21), stan kart z białą listą, `ModePack.readAll`.
+
 ## Weryfikacja (build testowy)
 - APK SHA-256: `88d1ba5cb6f03688af9da2ec860848da2f6e872c24f94101e92c5ba31d79569f`,
   `.idsig`: `65f2f8d260339f4d9195662a046e487b49e81e1eeddc6a4706a502d0bcbb4361`;
@@ -46,4 +64,10 @@ sh tools/size_report.sh OUT.apk BAZA_2.0.0.apk
 - `check_apk` (vs 2.0.0): wszystko OK – SemVer 102001000, certyfikat `1cb5322e…ef57`, verify_links 597/0, D8,
   tryby = `syntax/modes`, regresja jEdit 0 błędów, tokeny silnika (czytającego `modes.bin`) identyczne z 2.0.0,
   karty zgodne, Emmet 106 + 19, testy hosta 818.
-- Telefon: niesprawdzone – punkty 6–12 (1–5 potwierdzone na buildzie 2.0.1) w `DEVICE_TESTS.psv`.
+- Telefon: punkty 1–12 potwierdzone (build 88d1ba5c).
+
+## Weryfikacja (build testowy: aktualizacje + AUD2)
+- APK SHA-256: `635e240ab90d92f6cebf9b5a41677a988a41a9226a8f497e220b40b5d9045abd`, 947,5 KB (−133,7 KB vs 2.0.0).
+- `check_apk` (vs 2.0.0): wszystko OK – SemVer 102001000, certyfikat `1cb5322e…ef57`, verify_links 619/0, D8,
+  tryby, regresja 0 błędów, tokeny identyczne, karty zgodne (biała lista), Emmet 106 + 19, testy hosta 820 (+21 UpdateInfo po buildzie: 841).
+- Telefon: niesprawdzone – punkty 13–20 w `DEVICE_TESTS.psv`; kanał daily niesprawdzony na GitHub (wymaga sekretów i gałęzi `daily`).

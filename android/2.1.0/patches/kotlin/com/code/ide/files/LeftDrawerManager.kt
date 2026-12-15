@@ -18,7 +18,8 @@ class LeftDrawerManager(private val context: Context, private val list: RefreshL
     private var fileSystem: FileSystem? = null
     private var folder: FSFolder? = null
     private var listener: FileSelectedListener? = null
-    private val lister = FolderLister(context)
+    // AUD2-8: wynik listy tylko dla żywej aktywności (jak w oknie plików)
+    private val lister = FolderLister(context) { (context as? android.app.Activity)?.let { !it.isFinishing && !it.isDestroyed } ?: true }
 
     init {
         homeUp.setOnTouchListener(Buttonizer())

@@ -1,16 +1,20 @@
 package com.code.ide.editor
 
+import com.code.ide.util.AppLog
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
-import android.util.Log
 import com.code.ide.CodeActivity
 import com.code.ide.util.B64
 import com.code.ide.fs.implementation.FSFile
 import com.code.ide.fs.implementation.FsJson
 import org.json.JSONObject
+import java.security.MessageDigest
+import java.security.SecureRandom
+import javax.crypto.Mac
+import javax.crypto.spec.SecretKeySpec
 import java.io.ByteArrayInputStream
 import java.io.InvalidClassException
 import java.io.ObjectInputStream
@@ -19,6 +23,8 @@ import java.io.ObjectStreamClass
 /**
  * Skróty plików na ekranie głównym: intencja „shortcut” do [CodeActivity] z plikiem w JSON (FsJson, extra „fileJson”).
  * Skróty z wersji 1.x (inna aktywność, plik jako serializacja Javy) są przepisywane przy uruchomieniu ([migrate]).
+ * AUD2-4: JSON podpisany HMAC-SHA256 kluczem z ustawień aplikacji (extra „sig”) – obca aplikacja nie podrobi skrótu
+ * do pliku w pamięci aplikacji; przypięte skróty bez podpisu (2.0.0) są podpisywane w [migrate].
  */
 object HomeShortcuts {
     const val ACTION = "shortcut"
@@ -27,17 +33,44 @@ object HomeShortcuts {
     private const val TAG = "CodeIDE"
 
     @JvmStatic
-    fun intent(context: Context, file: FSFile): Intent = Intent(ACTION)
-        .setComponent(ComponentName(context, CodeActivity::class.java))
-        .putExtra(EXTRA, FsJson.encode(file).toString())
+    fun intent(context: Context, file: FSFile): Intent = signed(context, FsJson.encode(file).toString())
 
-    /** Plik ze skrótu; null dla uszkodzonego albo nieznanego. */
+    private fun signed(context: Context, json: String): Intent = Intent(ACTION)
+        .setComponent(ComponentName(context, CodeActivity::class.java))
+        .putExtra(EXTRA, json)
+        .putExtra(SIG, sign(context, json))
+
+    /** Plik ze skrótu; null dla uszkodzonego, nieznanego albo bez poprawnego podpisu. */
     @JvmStatic
     fun file(context: Context, intent: Intent): FSFile? = try {
-        intent.getStringExtra(EXTRA)?.let { FsJson.decode(JSONObject(it), FsJson.resolver(context)) as? FSFile }
+        val json = intent.getStringExtra(EXTRA)
+        if (json == null || !valid(context, json, intent.getStringExtra(SIG))) null
+        else FsJson.decode(JSONObject(json), FsJson.resolver(context)) as? FSFile
     } catch (e: Exception) {
         null
     }
+
+    private const val SIG = "sig"
+    private const val KEY_PREF = "shortcutKey"
+
+    private fun key(context: Context): ByteArray {
+        val prefs = context.getSharedPreferences("shortcuts", 0)
+        prefs.getString(KEY_PREF, null)?.let { return B64.decode(it) }
+        val k = ByteArray(32).also { SecureRandom().nextBytes(it) }
+        prefs.edit().putString(KEY_PREF, B64.encodeBytes(k)).apply()
+        return k
+    }
+
+    internal fun sign(context: Context, json: String): String = sign(key(context), json)
+
+    internal fun sign(key: ByteArray, json: String): String {
+        val mac = Mac.getInstance("HmacSHA256")
+        mac.init(SecretKeySpec(key, "HmacSHA256"))
+        return B64.encodeBytes(mac.doFinal(json.toByteArray(Charsets.UTF_8)))
+    }
+
+    private fun valid(context: Context, json: String, sig: String?): Boolean =
+        sig != null && MessageDigest.isEqual(sig.toByteArray(), sign(context, json).toByteArray())
 
     /** Przypięte skróty z 1.x → nowa aktywność i JSON (raz; skróty już przepisane są pomijane). */
     @JvmStatic
@@ -47,6 +80,10 @@ object HomeShortcuts {
             val target = ComponentName(context, CodeActivity::class.java)
             val updated = sm.pinnedShortcuts.mapNotNull { s ->
                 val old = s.intent ?: return@mapNotNull null
+                old.getStringExtra(EXTRA)?.let { json ->   // 2.0.0: JSON bez podpisu → podpisany (AUD2-4)
+                    if (valid(context, json, old.getStringExtra(SIG))) return@mapNotNull null
+                    return@mapNotNull ShortcutInfo.Builder(context, s.id).setIntent(signed(context, json)).build()
+                }
                 val data = old.getStringExtra(OLD_EXTRA) ?: return@mapNotNull null
                 val file = readLegacy(B64.decode(data)) ?: return@mapNotNull null
                 file.isDownloaded = false
@@ -56,7 +93,7 @@ object HomeShortcuts {
             sm.updateShortcuts(updated)
             try { sm.enableShortcuts(updated.map { it.id }) } catch (_: Exception) {}
         } catch (e: Exception) {
-            Log.e(TAG, "skróty 1.x", e)
+            AppLog.e(TAG, "skróty 1.x", e)
         }
     }
 

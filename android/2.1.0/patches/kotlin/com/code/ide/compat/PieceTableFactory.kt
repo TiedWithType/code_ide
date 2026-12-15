@@ -1,5 +1,6 @@
 package com.code.ide.compat
 
+import com.code.ide.util.AppLog
 import android.content.Context
 import android.os.SystemClock
 import android.text.Editable
@@ -50,7 +51,7 @@ class PieceTableFactory private constructor() : Editable.Factory() {
                 val old = System.currentTimeMillis() - 7L * 24 * 3600 * 1000
                 dir.listFiles()?.forEach { if (it.name.startsWith("spill_") && it.lastModified() < old) it.delete() }
             } catch (t: Throwable) {
-                Log.w("CodeIDE", "PieceTable: spill dir cleanup failed", t)
+                AppLog.w("CodeIDE", "PieceTable: spill dir cleanup failed", t)
             }
         }
     }

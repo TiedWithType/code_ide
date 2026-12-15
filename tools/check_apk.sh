@@ -18,6 +18,10 @@ echo "  wersja  $VER"
 case "$(basename "$REL")" in
   [0-9]*.[0-9]*.[0-9]*)   # SemVer: versionName = katalog, versionCode z wzoru (VERSIONING.md)
     WANT="$(python3 -I "$REL/patches/apply.py" --version-code) $(basename "$REL")"
+    case "$VER" in *-daily.*)   # kanał daily: kod(X.Y.0) − 500 + N, nazwa X.Y.0-daily.N
+      N=${VER##*-daily.}; { [ "$N" -ge 1 ] && [ "$N" -le 499 ]; } 2>/dev/null || N=0
+      [ "$N" = 0 ] && WANT="daily.N poza 1…499" || case "$(basename "$REL")" in *.0) WANT="$(( ${WANT% *} - 500 + N )) $(basename "$REL")-daily.$N";; esac;;
+    esac
     [ "$VER" = "$WANT" ] && ok "wersja zgodna z SemVer ($WANT)" || bad "wersja $VER ≠ $WANT";;
 esac
 "$BT/zipalign" -c -P 16 4 "$APK" >/dev/null 2>&1 && ok "zipalign -P 16" || bad "zipalign"
@@ -33,8 +37,10 @@ mkdir "$W/dex" "$W/d8" && (cd "$W/dex" && unzip -q "$APK" 'classes*.dex') && N=$
   && ok "D8 ($N dex)" || bad "D8"
 grep -rl "$(printf '\342\200\213')" "$W/d/res"/values*/strings.xml >/dev/null 2>&1 && bad "U+200B w napisach" || ok "brak U+200B"
 
-T=$(python3 -I "$REL/patches/apply.py" --self-test 2>&1 | tail -1)   # CR11: łatki smali (drop_dead_blocks)
-case "$T" in *" OK") ok "$T";; *) bad "$T";; esac
+if grep -q -- "--self-test" "$REL/patches/apply.py"; then   # CR11: łatki smali (drop_dead_blocks; do 2.0.0, AUD2-7 usunął)
+  T=$(python3 -I "$REL/patches/apply.py" --self-test 2>&1 | tail -1)
+  case "$T" in *" OK") ok "$T";; *) bad "$T";; esac
+fi
 
 # tryby w APK = skompilowane zminifikowane syntax/modes (apply.py --check-modes); regresja jEdit na trybach z APK
 python3 -I "$REL/patches/apply.py" --unpack-modes "$W/d/assets/syntax"   # od 2.1.0: modes.bin → modes/ (bez modes.bin nic)

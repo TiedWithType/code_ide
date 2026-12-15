@@ -1,5 +1,7 @@
 package com.code.ide.editor
 
+import com.code.ide.ui.Ui
+
 import com.code.ide.CodeActivity
 
 import android.content.Intent
@@ -121,7 +123,7 @@ object EditorController {
         if (p.getBoolean("lowProfile", false)) a.editorOuterLayout.systemUiVisibility = View.SYSTEM_UI_FLAG_LOW_PROFILE
         EditorLook.spellAndFont(a)
         EditorLoad.start(a)
-        Handler(Looper.getMainLooper()).postDelayed({ EditorLayout.menus(a) }, 500)
+        Ui.main.postDelayed({ EditorLayout.menus(a) }, 500)
         a.textEditor.requestReflow()
     }
 

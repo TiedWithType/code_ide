@@ -50,6 +50,25 @@ object ModePack {
         }
     }
 
+    /** Cała paczka w tym samym formacie (np. assets/themes/themes.bin, AUD2-9): nazwa → dane, w kolejności wpisów. */
+    @JvmStatic
+    @Throws(IOException::class)
+    fun readAll(stream: InputStream): LinkedHashMap<String, ByteArray> = DataInputStream(stream.buffered()).use { input ->
+        if (input.readInt() != MAGIC || input.readUnsignedByte() != 1) throw IOException("pack: zły format")
+        val entries = List(input.readUnsignedShort()) {
+            val n = ByteArray(input.readUnsignedShort()).also { input.readFully(it) }
+            Triple(String(n, Charsets.UTF_8), input.readInt().toLong() and 0xffffffffL, input.readInt())
+        }
+        val out = LinkedHashMap<String, ByteArray>()
+        var pos = 0L
+        for ((name, offset, length) in entries.sortedBy { it.second }) {
+            skipFully(input, offset - pos)
+            out[name] = ByteArray(length).also { input.readFully(it) }
+            pos = offset + length
+        }
+        entries.associateTo(LinkedHashMap()) { it.first to out.getValue(it.first) }
+    }
+
     private fun skipFully(input: InputStream, n: Long) {
         var left = n
         while (left > 0) {

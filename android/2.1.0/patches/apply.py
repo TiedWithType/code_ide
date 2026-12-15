@@ -30,7 +30,7 @@ def sub1(s, old, new, what):
 
 def version_code(v):
     major, minor, patch = (int(x) for x in v.split('.'))
-    assert minor <= 999 and patch <= 999
+    assert minor <= 999 and patch <= 499   # 500–999: daily (VERSIONING.md)
     return 100000000 + major * 1000000 + minor * 1000 + patch
 
 
@@ -208,69 +208,6 @@ def drop_resources(R, items, files=()):
     return len(ids)
 
 
-def make_public(t, methods, fields=()):
-    """Metody prywatne DroidEditActivity → public (invoke-direct → invoke-virtual), pola prywatne → public."""
-    for m in methods:
-        t, n = re.subn(r'^\.method private ((?:declared-synchronized )?)' + m + r'\(', r'.method public \g<1>' + m + '(', t, flags=re.M)
-        assert n == 1, m
-        t = re.sub(r'invoke-direct(/range)? (\{[^}]*\}), Lcom/aor/droidedit/DroidEditActivity;->' + m + r'\(',
-                   r'invoke-virtual\1 \2, Lcom/aor/droidedit/DroidEditActivity;->' + m + '(', t)
-    for f in fields:
-        t, n = re.subn(r'^\.field private ' + f + ':', '.field public ' + f + ':', t, flags=re.M)
-        assert n == 1, f
-    return t
-
-
-def smali_method(t, sig):
-    """(start, end) metody o podanej sygnaturze (np. 'updateFooter()V')."""
-    m = re.search(rf'\.method [^\n]*\b{re.escape(sig)}\n.*?\.end method\n', t, re.S)
-    assert m, f'brak metody {sig}'
-    return m.start(), m.end()
-
-
-def replace_method(t, sig, body):
-    a, b = smali_method(t, sig)
-    head = t[a:t.index('\n', a) + 1]
-    return t[:a] + head + body + '.end method\n' + t[b:]
-
-
-def drop_dead_blocks(t):
-    """Usuwa bloki `:cond_N … goto/return` bez odwołań, do których nie da się wejść (poprzednia instrukcja to skok)."""
-    while True:
-        changed = False
-        for a, b in [(m.start(), m.end()) for m in re.finditer(r'\.method .*?\.end method\n', t, re.S)]:
-            body = t[a:b]
-            for m in re.finditer(r'\n    :(cond_\w+)\n(.*?\n    (?:goto(?:/16|/32)? :\w+|return(?:-\w+)?(?: \w+)?|throw \w+)\n)', body, re.S):
-                label, block = m.group(1), m.group(2)
-                if re.search(rf':{label}\b', body[:m.start()] + body[m.end():]): continue
-                if re.search(r'\n    [:.](?!end local|restart local|local)', block): continue   # inne etykiety / try
-                prev = [l for l in body[:m.start()].split('\n') if l.strip() and not l.strip().startswith('.')]
-                if not re.match(r'\s*(goto|return|throw)', prev[-1]): continue
-                body = body[:m.start()] + '\n' + body[m.end():]
-                t = t[:a] + body + t[b:]; changed = True
-                break
-            if changed: break
-        if not changed: return t
-
-
-def self_test():
-    """CR11: drop_dead_blocks na wzorcowym smali (check_apk.sh)."""
-    m = lambda body: '.method private f()Ljava/lang/Object;\n    .locals 1\n' + body + '.end method\n'
-    dead = '\n    :cond_9\n    const/4 v0, 0x0\n    return-object v0\n'
-    cases = [
-        ('martwy blok po goto', m('    goto :goto_0\n' + dead + '\n    :goto_0\n    return-object p0\n'), False),
-        ('martwy blok po return-object', m('    return-object p0\n' + dead), False),
-        ('etykieta z odwołaniem', m('    if-eqz p0, :cond_9\n    return-object p0\n' + dead), True),
-        ('wejście bez skoku (fall-through)', m('    const/4 v0, 0x1\n' + dead), True),
-        ('blok z try', m('    return-object p0\n\n    :cond_9\n    :try_start_0\n    const/4 v0, 0x0\n'
-                         '    :try_end_0\n    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0\n'
-                         '    return-object v0\n'), True),
-    ]
-    bad = [n for n, t, keep in cases if (':cond_9' in drop_dead_blocks(t)) != keep]
-    print(f'self-test drop_dead_blocks: {len(cases) - len(bad)}/{len(cases)} OK' + (f', błędy: {bad}' if bad else ''))
-    return not bad
-
-
 def add_values(R, kind, items):
     """Nowe wartości (dimen, style jako surowy XML) w res/values/<kind>s.xml; bez wpisu w public.xml (ID nada aapt2)."""
     p = R/'res/values'/f'{kind}s.xml'; s = rd(p)
@@ -330,10 +267,15 @@ def aud1_fonts(R, P):
 
 def pack_modes(modes):
     """AUD1-9: tryby (skompilowane) w jednym pliku modes.bin – format w syntax/ModePack.kt; katalog pierwszy."""
-    names = ['catalog'] + sorted(n for n in modes if n != 'catalog')
+    return pack_files(modes, first=('catalog',))
+
+
+def pack_files(files, first=()):
+    """Paczka w formacie ModePack ("CIDP", u8 1, u16 n, wpisy, dane); nazwy z [first] na początku, reszta A–Z."""
+    names = [n for n in first if n in files] + sorted(n for n in files if n not in first)
     head = b'CIDP' + bytes([1]) + struct.pack('>H', len(names)); data = b''; idx = b''
     for n in names:
-        e = n.encode(); idx += struct.pack('>H', len(e)) + e + struct.pack('>II', len(data), len(modes[n])); data += modes[n]
+        e = n.encode(); idx += struct.pack('>H', len(e)) + e + struct.pack('>II', len(data), len(files[n])); data += files[n]
     return head + idx + data
 
 
@@ -368,6 +310,106 @@ def aud1_modes_pack(R, repo):
     print(f'  AUD1-9 składnia: {len(modes)} trybów w modes.bin ({before} B w plikach → {(R/"assets/syntax/modes.bin").stat().st_size} B)')
 
 
+def aud2_themes_pack(R):
+    """AUD2-9: assets/themes/*.json (19 plików, ~1,7 KB nagłówków ZIP) → assets/themes/themes.bin (Theme.builtinFiles)."""
+    d = R/'assets/themes'; files = {f.name: f.read_bytes() for f in d.iterdir() if f.suffix == '.json'}
+    assert 'config.json' in files and len(files) > 1, 'brak motywów'
+    for f in d.iterdir(): f.unlink()
+    (d/'themes.bin').write_bytes(pack_files(files, first=('config.json',)))
+    assert unpack_modes((d/'themes.bin').read_bytes()) == files
+    print(f'  AUD2-9 motywy: {len(files)} plików → themes.bin ({(d/"themes.bin").stat().st_size} B)')
+
+
+UPDATE_STRINGS = {
+    'values': {
+        'update_title': 'Updates', 'update_summary': 'Channel, automatic updates, check now',
+        'update_installed': 'Installed version', 'update_channel': 'Update channel',
+        'update_channel_stable': 'Stable', 'update_channel_daily': 'Daily',
+        'update_daily_note': 'Daily builds come from the development branch every day: newest changes, no guarantee of fixes or stability. Switching back to Stable takes effect with the next stable release.',
+        'update_mode': 'When an update is found', 'update_mode_ask': 'Ask (show changes)', 'update_mode_auto': 'Install automatically',
+        'update_on_start': 'Check at startup', 'update_on_start_on': 'Once a day when the editor opens', 'update_on_start_off': 'Only on request',
+        'update_check_now': 'Check now', 'update_never': 'Not checked yet', 'update_last': 'Last checked: %1$s',
+        'update_checking': 'Checking…', 'update_up_to_date': 'Up to date (%1$s)', 'update_available': 'Version %1$s is available',
+        'update_no_notes': 'No release notes.', 'update_install': 'Update', 'update_dismiss': 'Dismiss',
+        'update_no_release': 'No release in this channel yet', 'update_bad_release': 'Release without an installable file',
+        'update_network_error': 'Could not reach GitHub', 'update_verify_failed': 'Downloaded file failed verification – not installed',
+        'update_downloading': 'Downloading %1$s…', 'update_failed': 'Update failed',
+        'update_permission_title': 'Allow updates', 'update_open_settings': 'Open settings',
+        'update_permission': 'To install updates, allow Code IDE to install apps (Android asks once). Then tap Update again.',
+        'update_done': 'Code IDE updated to %1$s', 'update_tap_to_open': 'Tap to open',
+    },
+    'values-pl': {
+        'update_title': 'Aktualizacje', 'update_summary': 'Kanał, aktualizacje automatyczne, sprawdź teraz',
+        'update_installed': 'Zainstalowana wersja', 'update_channel': 'Kanał aktualizacji',
+        'update_channel_stable': 'Stabilny', 'update_channel_daily': 'Daily',
+        'update_daily_note': 'Wersje daily powstają codziennie z gałęzi rozwojowej: najnowsze zmiany, bez gwarancji poprawek i działania. Powrót do kanału Stabilny działa od następnego wydania stabilnego.',
+        'update_mode': 'Gdy jest aktualizacja', 'update_mode_ask': 'Pytaj (pokaż zmiany)', 'update_mode_auto': 'Instaluj automatycznie',
+        'update_on_start': 'Sprawdzaj przy starcie', 'update_on_start_on': 'Raz dziennie przy otwarciu edytora', 'update_on_start_off': 'Tylko na żądanie',
+        'update_check_now': 'Sprawdź teraz', 'update_never': 'Jeszcze nie sprawdzano', 'update_last': 'Ostatnio: %1$s',
+        'update_checking': 'Sprawdzanie…', 'update_up_to_date': 'Aktualna (%1$s)', 'update_available': 'Dostępna wersja %1$s',
+        'update_no_notes': 'Brak opisu zmian.', 'update_install': 'Aktualizuj', 'update_dismiss': 'Odrzuć',
+        'update_no_release': 'Brak wydania w tym kanale', 'update_bad_release': 'Wydanie bez pliku do instalacji',
+        'update_network_error': 'Brak połączenia z GitHub', 'update_verify_failed': 'Pobrany plik nie przeszedł weryfikacji – nie zainstalowano',
+        'update_downloading': 'Pobieranie %1$s…', 'update_failed': 'Aktualizacja nie powiodła się',
+        'update_permission_title': 'Zezwól na aktualizacje', 'update_open_settings': 'Otwórz ustawienia',
+        'update_permission': 'Aby instalować aktualizacje, zezwól Code IDE na instalowanie aplikacji (Android pyta raz). Potem stuknij Aktualizuj ponownie.',
+        'update_done': 'Code IDE zaktualizowano do %1$s', 'update_tap_to_open': 'Stuknij, aby otworzyć',
+    },
+}
+
+UPDATE_ICON = """<?xml version="1.0" encoding="utf-8"?>
+<vector android:height="21.332977dip" android:width="21.332977dip" android:viewportWidth="960.0" android:viewportHeight="960.0"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:pivotX="480.0" android:pivotY="480.0" android:scaleX="0.875" android:scaleY="0.875" android:translateX="0.0" android:translateY="0.0">
+        <group android:translateY="960.0">
+            <path android:fillColor="@color/icon_normal" android:pathData="M483-120q-75 0-141-28.5T226.5-226q-49.5-49-78-115T120-482q0-75 28.5-140t78-113.5Q276-784 342-812t141-28q80 0 151.5 35T758-709v-76q0-13 8.5-21.5T788-815q13 0 21.5 8.5T818-785v148q0 13-8.5 21.5T788-607H639q-13 0-21.5-8.5T609-637q0-13 8.5-21.5T639-667h75q-44-51-103.5-82T483-780q-125 0-214 85.5T180-485q0 127 88 216t215 89q117 0 201-78t95-193q2-13 10.5-21.5T810-481q13 0 21.5 9t7.5 21q-11 140-112.5 235.5T483-120Zm28-374 115 113q9 9 9 21.5t-9 21.5q-9 9-21 9t-21-9L460-460q-5-5-7-10.5t-2-11.5v-171q0-13 8.5-21.5T481-683q13 0 21.5 8.5T511-653v159Z" />
+        </group>
+    </group>
+</vector>
+"""
+
+# AUD2-1: bez kopii przez adb/chmurę (allowBackup) i bez przenoszenia stanu kart/klucza skrótów między urządzeniami
+DATA_RULES = """<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="tabs.dat" /><exclude domain="file" path="tabs.dat.bak" /><exclude domain="file" path="tabs.dat.new" />
+        <exclude domain="sharedpref" path="shortcuts.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="tabs.dat" /><exclude domain="file" path="tabs.dat.bak" /><exclude domain="file" path="tabs.dat.new" />
+        <exclude domain="sharedpref" path="shortcuts.xml" />
+    </device-transfer>
+</data-extraction-rules>
+"""
+
+
+def updates(R):
+    """Aktualizacje (update/Updater, UpdateReceiver) + AUD2-1: uprawnienia INTERNET i REQUEST_INSTALL_PACKAGES,
+    odbiornik MY_PACKAGE_REPLACED/wyniku instalacji (nieeksportowany), allowBackup=false + dataExtractionRules,
+    napisy EN/PL, ikona ic_sheet_update."""
+    for d, items in UPDATE_STRINGS.items():
+        p = R/'res'/d/'strings.xml'; s = rd(p)
+        for k, v in items.items():
+            assert f'name="{k}"' not in s, k
+            v = v.replace('&', '&amp;').replace('<', '&lt;').replace("'", "\\'")
+            s = s.replace('</resources>', f'    <string name="{k}">{v}</string>\n</resources>')
+        wr(p, s)
+    wr(R/'res/drawable/ic_sheet_update.xml', UPDATE_ICON)
+    (R/'res/xml').mkdir(exist_ok=True); wr(R/'res/xml/data_extraction_rules.xml', DATA_RULES)
+    m = R/'AndroidManifest.xml'; s = rd(m)
+    s = sub1(s, '<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>',
+             '<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n'
+             '    <uses-permission android:name="android.permission.INTERNET"/>\n'
+             '    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>', 'uprawnienia')
+    assert 'allowBackup' not in s
+    s = sub1(s, '<application ', '<application android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules" ', 'backup')
+    s = sub1(s, '</application>', '    <receiver android:exported="false" android:name="com.code.ide.update.UpdateReceiver">\n'
+             '            <intent-filter><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>\n'
+             '        </receiver>\n    </application>', 'odbiornik')
+    wr(m, s)
+    print('  aktualizacje: uprawnienia +2, odbiornik, napisy +%d, allowBackup=false (AUD2-1)' % len(UPDATE_STRINGS['values']))
+
+
 SHORTCUT_STRINGS = {
     'values': {'shortcut_none': 'No shortcut', 'shortcut_remove': 'Remove shortcut', 'shortcut_default': 'Restore default'},
     'values-pl': {'shortcut_none': 'Brak skrótu', 'shortcut_remove': 'Usuń skrót', 'shortcut_default': 'Przywróć domyślny'},
@@ -398,7 +440,9 @@ def main(root, patch):
     aud1_fonts(R, P)
     aud1_drawer_source(R)
     aud1_modes_pack(R, repo)
+    aud2_themes_pack(R)
     shortcut_dialog(R)
+    updates(R)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     (R/'assets/colorpicker/index.html').write_bytes((P/'assets/colorpicker/index.html').read_bytes())
     for f in sorted((P/'assets/help').rglob('*.html')):   # pomoc (strony z repo zastępują strony bazy)
@@ -409,7 +453,6 @@ def main(root, patch):
 
 
 if __name__ == '__main__':
-    if sys.argv[1:] == ['--self-test']: sys.exit(0 if self_test() else 1)
     if sys.argv[1:] == ['--version-code']: print(version_code(VERSION)); sys.exit()
     if sys.argv[1:2] == ['--compile-modes']:   # syntax/modes → katalog (testy hosta)
         out = pathlib.Path(sys.argv[3]); out.mkdir(parents=True, exist_ok=True)

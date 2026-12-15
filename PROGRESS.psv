@@ -11,4 +11,10 @@
 2.1.0|x|p|Ustawienia → Edytor: kolejność przełączniki → znak końca wiersza → liczby
 2.1.0|x|b|build testowy 88d1ba5cb6f03688af9da2ec860848da2f6e872c24f94101e92c5ba31d79569f – check_apk OK vs 2.0.0, 936,5 KB (−144,7 KB vs 2.0.0)
 2.1.0|x|t|test na telefonie: DEVICE_TESTS 6–12 ok (build 88d1ba5c)
+2.1.0|x|f|ekran Aktualizacje (menu + Ustawienia): kanały stable/daily, tryb pytaj/automatycznie, sprawdzanie przy starcie, okno zmian Aktualizuj/Odrzuć, instalacja w tle (PackageInstaller) z weryfikacją SHA-256 i certyfikatu, powiadomienie po aktualizacji; odnośnik do wydań usunięty z pomocy
+2.1.0|x|i|kanał daily: VERSIONING (X.Y.0-daily.N, kod −500+N, PATCH ≤ 499), build.sh DAILY_N, check_apk, .github/workflows/daily.yml (pre-release „daily”)
+2.1.0|x|p|AUD2-1 kopia zapasowa: allowBackup=false, dataExtractionRules bez tabs.dat i skrótów
+2.1.0|x|p|AUD2-2 stan kart: biała lista klas JDK; AUD2-3 _data tylko od media/downloads; AUD2-4 file:// przez allowedLocation, skróty podpisane HMAC
+2.1.0|x|p|AUD2-5 logi bez komunikatów wyjątków (AppLog); AUD2-6 bez kopii bufora przy czyszczeniu kolorowania
+2.1.0|x|i|AUD2-7 apply.py bez martwych funkcji; AUD2-8 wspólny Ui.main, FolderLister z alive; AUD2-9 motywy w themes.bin (−3,8 KB); AUD2-10 colorpicker minifikowany (−0,6 KB)
 2.1.0|o|w|wydanie 2.1.0 (AUD1-1/2/3 + F4, F5, F6; 2.0.1 pominięte): nie wcześniej niż 2026-12-28 (14 dni od 2.0.0); wymaga 3 funkcji i potwierdzonych punktów DEVICE_TESTS

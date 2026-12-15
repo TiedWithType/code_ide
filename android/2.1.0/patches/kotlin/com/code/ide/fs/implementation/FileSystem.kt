@@ -2,8 +2,8 @@
 // serialVersionUID must stay stable between 2.x releases (tools/serial_compat.sh).
 package com.code.ide.fs.implementation
 
+import com.code.ide.util.AppLog
 import android.content.Context
-import android.util.Log
 import com.code.ide.document.DocumentIo
 import com.code.ide.fs.tasks.listeners.DownloadListener
 import com.code.ide.fs.tasks.listeners.UploadListener
@@ -122,7 +122,7 @@ abstract class FileSystem : Serializable {
             else DocumentIo.writeAtomically(json) { it.write(o.toString().toByteArray()) }
             app.deleteFile(lastFolderName())
         } catch (e: Exception) {
-            Log.w(TAG, "saveLastFolder", e)
+            AppLog.w(TAG, "saveLastFolder", e)
         }
     }
 

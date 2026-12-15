@@ -119,6 +119,11 @@ object EditorMenu {
             }
         }
         divider()
+        row("ic_sheet_update", "update_title") {   // ekran Aktualizacje (kanał, tryb, sprawdź teraz)
+            dialog.dismiss()
+            a.startActivity(android.content.Intent(a, com.code.ide.settings.Preferences::class.java)
+                .putExtra(com.code.ide.settings.Preferences.EXTRA_PAGE, com.code.ide.settings.Preferences.UPDATES))
+        }
         row("ic_sheet_exit", "action_bar_exit") { action("action_exit") }
 
         dialog.setContentView(sheet)

@@ -1,5 +1,6 @@
 package com.code.ide.syntax
 
+import com.code.ide.util.AppLog
 import android.content.Context
 import android.util.Log
 import org.xml.sax.Attributes
@@ -64,7 +65,7 @@ class Mode(private val name: String) {
             val first = getProperty("firstlineGlob") as String?
             if (first != null && first.isNotEmpty()) firstlineMatcher = Pattern.compile(globToRE(first), Pattern.CASE_INSENSITIVE).matcher("")
         } catch (e: PatternSyntaxException) {
-            Log.e(TAG, "Invalid filename/firstline globs in mode $name", e)
+            AppLog.e(TAG, "Invalid filename/firstline globs in mode $name", e)
         }
         marker = null
     }
@@ -171,7 +172,7 @@ class ModeProvider {
         val input = try {
             BufferedInputStream(ModePack.open(context.assets, file ?: ""))
         } catch (e: Exception) {
-            Log.e(TAG, "mode $file", e)
+            AppLog.e(TAG, "mode $file", e)
             return
         }
         try {
@@ -256,10 +257,10 @@ object XMLUtilities {
             reader.errorHandler = handler
             reader.parse(source)
         } catch (e: SAXException) {
-            Log.e(TAG, "parseXML", e)
+            AppLog.e(TAG, "parseXML", e)
             return true
         } catch (e: javax.xml.parsers.ParserConfigurationException) {
-            Log.e(TAG, "parseXML", e)
+            AppLog.e(TAG, "parseXML", e)
             return true
         }
         return false

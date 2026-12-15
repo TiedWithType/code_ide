@@ -71,6 +71,7 @@ class CodeActivity : Activity() {
         if (!LegacyData.check(this)) return
         ready = true
         EditorController.create(this, savedInstanceState)
+        com.code.ide.update.Updater.startup(this)   // po aktualizacji: informacja; sprawdzenie raz na dobę
     }
 
     override fun onStart() { super.onStart(); if (ready) EditorController.start(this) }

@@ -1,7 +1,7 @@
 package com.code.ide.document
 
+import com.code.ide.util.AppLog
 import android.content.Context
-import android.util.Log
 import android.widget.Toast
 import java.io.File
 import java.io.FileInputStream
@@ -24,7 +24,7 @@ object StateIo {
             AtomicStore.write(context.getFileStreamPath(name), state)
             warned = false
         } catch (e: Exception) {
-            Log.e("CodeIDE", "Session checkpoint failed", e)
+            AppLog.e("CodeIDE", "Session checkpoint failed", e)
             if (!warned) {
                 warned = true
                 Toast.makeText(context, AppUi.text(context, "recovery_write_failed"), Toast.LENGTH_LONG).show()
@@ -44,12 +44,20 @@ object AtomicStore {
     private data class Stamp(val length: Long, val modified: Long)
     private val committed = HashMap<String, Stamp>()
 
-    /** Klasy dozwolone w zapisanym stanie: własne, standardowe (java.*, kotlin.*), tablice i typy proste – inne = błąd odczytu. */
+    /** AUD2-2: klasy JDK, które faktycznie są w tabs.dat (karty: ArrayList/HashMap, undo: Vector, LocalFile: File,
+     *  liczby i enumy) – reszta java.* i kotlin.* odrzucona (gadżety deserializacji z JDK). */
+    private val JDK = setOf(
+        "java.lang.String", "java.lang.Number", "java.lang.Integer", "java.lang.Long", "java.lang.Short",
+        "java.lang.Byte", "java.lang.Character", "java.lang.Boolean", "java.lang.Float", "java.lang.Double",
+        "java.lang.Enum", "java.util.ArrayList", "java.util.Vector", "java.util.HashMap", "java.util.LinkedHashMap",
+        "java.io.File")
+
+    /** Klasy dozwolone w zapisanym stanie: własne, wybrane JDK (JDK), tablice i typy proste – inne = błąd odczytu. */
     @JvmStatic
     fun allowed(name: String): Boolean {
         val n = name.trimStart('[')
         return n.length == 1 || (n.startsWith("L") && name.startsWith("[") && allowed(n.substring(1).removeSuffix(";"))) ||
-            n.startsWith("com.code.ide.") || n.startsWith("java.") || n.startsWith("kotlin.")
+            n.startsWith("com.code.ide.") || n in JDK
     }
 
     private fun readOne(file: File): Any? =

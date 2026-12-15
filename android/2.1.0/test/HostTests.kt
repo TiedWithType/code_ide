@@ -766,6 +766,7 @@ fun stateAllowlist() {
     eq("Stan: klasa własna", S.allowed("com.code.ide.document.Document"), true)
     eq("Stan: java i tablice", listOf(S.allowed("java.util.ArrayList"), S.allowed("[I"), S.allowed("[Ljava.lang.String;"), S.allowed("[[Lcom.code.ide.X;")), listOf(true, true, true, true))
     eq("Stan: obce klasy odrzucone", listOf(S.allowed("androidx.foo.Bar"), S.allowed("org.apache.Gadget"), S.allowed("[Landroidx.foo.Bar;")), listOf(false, false, false))
+    eq("Stan: JDK tylko z listy (AUD2-2)", listOf(S.allowed("java.util.Vector"), S.allowed("java.io.File"), S.allowed("java.net.URL"), S.allowed("java.util.PriorityQueue"), S.allowed("kotlin.Pair"), S.allowed("[Ljava.net.URL;")), listOf(true, true, false, false, false, false))
 }
 
 fun blockContrast() {
@@ -824,7 +825,7 @@ fun searchReplace() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
@@ -1174,5 +1175,41 @@ fun modePack() {
     check("ModePack: $n trybów = pliki skompilowane", bad == 0 && n > 200) { "różnic: $bad" }
     check("ModePack: brak trybu → null", com.code.ide.syntax.ModePack.open({ if (it == com.code.ide.syntax.ModePack.PACK) pack.inputStream() else null }, "modes/nie-ma.xml") == null)
     val f = bin.listFiles()!!.first { it.name != "catalog" }
+    val all = pack.inputStream().use { com.code.ide.syntax.ModePack.readAll(it) }   // AUD2-9: themes.bin tym samym czytnikiem
+    check("ModePack.readAll: wszystkie wpisy = pliki, katalog pierwszy", all.keys.first() == "catalog" && all.size == n &&
+        bin.listFiles()!!.all { all[it.name]?.contentEquals(it.readBytes()) == true })
     check("ModePack: bez modes.bin → assets/syntax/modes/…", com.code.ide.syntax.ModePack.open({ if (it == "syntax/modes/${f.name}") f.inputStream() else null }, "modes/${f.name}")?.use { it.readBytes() }?.contentEquals(f.readBytes()) == true)
+}
+
+fun updateInfo() {
+    val U = com.code.ide.update.UpdateInfo
+    eq("kod 2.1.0", U.versionCode("v2.1.0"), 102001000L)
+    eq("kod z sufiksem", U.versionCode("2.2.0-daily.7"), 102002000L)
+    eq("kod: śmieci", U.versionCode("latest"), null)
+    eq("daily 2.2.0 #7", U.dailyCode("2.2.0", 7), 102001507L)
+    check("daily poniżej X.Y.0, powyżej X.(Y-1).499", U.dailyCode("2.2.0", 499)!! < 102002000L && U.dailyCode("2.2.0", 1)!! > 102001499L)
+    eq("daily tylko dla X.Y.0", U.dailyCode("2.1.3", 1), null)
+    eq("daily n poza zakresem", U.dailyCode("2.2.0", 500), null)
+    check("isDaily", U.isDaily(102001507L) && !U.isDaily(102001000L) && !U.isDaily(102001499L))
+    val sha = "ab".repeat(32)
+    fun rel(tag: String, body: String, url: String = "https://github.com/TiedWithType/code_ide/releases/download/$tag/Code.IDE.apk",
+            size: Long = 900_000, digest: String = "", draft: Boolean = false) =
+        org.json.JSONObject().put("tag_name", tag).put("body", body).put("draft", draft)
+            .put("assets", org.json.JSONArray().put(org.json.JSONObject().put("name", "Code.IDE.apk")
+                .put("browser_download_url", url).put("size", size).put("digest", digest))).toString()
+    val st = U.parse(rel("v2.1.0", "Zmiany\r\n- a\n<!-- x -->\nSHA-256: ${sha.uppercase()}", digest = "sha256:$sha"))!!
+    eq("stable: nazwa, kod, sha", Triple(st.name, st.code, st.sha256), Triple("2.1.0", 102001000L, sha))
+    eq("notatki bez linii technicznych", st.notes, "Zmiany\n- a")
+    val d = U.parse(rel("daily", "versionCode: 102001507\nversionName: 2.2.0-daily.7\nSHA-256: $sha\nopis"))!!
+    eq("daily: nazwa, kod, sha z opisu", Triple(d.name, d.code, d.sha256), Triple("2.2.0-daily.7", 102001507L, sha))
+    eq("daily: notatki", d.notes, "opis")
+    eq("szkic odrzucony", U.parse(rel("v2.1.0", "", draft = true)), null)
+    eq("obcy adres odrzucony", U.parse(rel("v2.1.0", "", url = "https://example.com/Code.IDE.apk")), null)
+    eq("ścieżka z .. odrzucona", U.parse(rel("v2.1.0", "", url = "https://github.com/TiedWithType/code_ide/releases/download/../x/Code.IDE.apk")), null)
+    eq("za duży plik odrzucony", U.parse(rel("v2.1.0", "", size = U.MAX_SIZE + 1)), null)
+    eq("tag bez wersji i bez versionCode", U.parse(rel("nightly", "")), null)
+    eq("brak sha → null", U.parse(rel("v2.1.0", ""))!!.sha256, null)
+    check("newer", U.newer(st, 102000000L) && !U.newer(st, 102001000L))
+    eq("api stable", U.apiUrl(U.STABLE), "https://api.github.com/repos/TiedWithType/code_ide/releases/latest")
+    eq("api daily", U.apiUrl(U.DAILY), "https://api.github.com/repos/TiedWithType/code_ide/releases/tags/daily")
 }

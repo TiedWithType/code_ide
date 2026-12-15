@@ -412,7 +412,7 @@ abstract class SnippetListActivity : Activity() {
             } catch (t: Throwable) {
                 error = "import_fail_read"
             }
-            Handler(Looper.getMainLooper()).post {
+            ui.post {
                 if (error != null) Toast.makeText(app, SnippetText.t(app, error!!), Toast.LENGTH_LONG).show()
                 else { pending = parsed; importReady = true; live?.takeImport() }
             }
@@ -428,7 +428,7 @@ abstract class SnippetListActivity : Activity() {
                 ok = true
             } catch (ignored: Throwable) {
             }
-            Handler(Looper.getMainLooper()).post {
+            ui.post {
                 Toast.makeText(app, SnippetText.t(app, if (ok) "exported" else "export_fail"), Toast.LENGTH_LONG).show()
             }
         }, "SnippetExport").start()

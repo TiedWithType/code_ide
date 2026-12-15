@@ -1,6 +1,7 @@
 package com.code.ide.theme
 
 
+import com.code.ide.util.AppLog
 import android.content.Context
 import android.util.Log
 import com.code.ide.syntax.ModeCatalogHandler
@@ -36,6 +37,7 @@ class Theme(private val id: String, private val builtin: Boolean) {
     companion object {
         private const val TAG = "Theme"
         private const val DIR = "themes"
+        private const val PACK = "themes.bin"
         private var themes: ArrayList<Theme>? = null
         private var customThemes: ArrayList<Theme>? = null
         private var builtinNames: List<String> = emptyList()
@@ -57,15 +59,24 @@ class Theme(private val id: String, private val builtin: Boolean) {
 
         private fun loadBuiltin(context: Context) {
             val list = ArrayList<Theme>(); val names = ArrayList<String>()
-            try { context.assets.open("$DIR/${ThemeJson.CONFIG}").bufferedReader().use { ThemeJson.configure(it.readText()) } }
-            catch (e: IOException) { Log.w(TAG, "brak ${ThemeJson.CONFIG}") }
-            val files = context.assets.list(DIR)?.filter { it.endsWith(".json") && it != ThemeJson.CONFIG }?.sorted() ?: emptyList()
-            for (f in files) {
-                val d = try { context.assets.open("$DIR/$f").bufferedReader().use { ThemeJson.parse(it.readText()) } }
-                        catch (e: IOException) { null } ?: continue
+            val files = builtinFiles(context)
+            files[ThemeJson.CONFIG]?.let { ThemeJson.configure(String(it, Charsets.UTF_8)) } ?: Log.w(TAG, "brak ${ThemeJson.CONFIG}")
+            for (f in files.keys.filter { it.endsWith(".json") && it != ThemeJson.CONFIG }.sorted()) {
+                val d = try { ThemeJson.parse(String(files.getValue(f), Charsets.UTF_8)) } catch (e: Exception) { null } ?: continue
                 list.add(of((list.size + 1).toString(), true, d)); names.add(d.name ?: "Theme ${list.size}")
             }
             themes = list; builtinNames = names
+        }
+
+        /** AUD2-9: wbudowane motywy z assets/themes/themes.bin (format ModePack); bez paczki – osobne pliki. */
+        private fun builtinFiles(context: Context): Map<String, ByteArray> {
+            try { return context.assets.open("$DIR/$PACK").use { com.code.ide.syntax.ModePack.readAll(it) } }
+            catch (e: IOException) { /* brak paczki */ }
+            val out = LinkedHashMap<String, ByteArray>()
+            context.assets.list(DIR)?.filter { it.endsWith(".json") }?.forEach { f ->
+                try { out[f] = context.assets.open("$DIR/$f").use { it.readBytes() } } catch (e: IOException) {}
+            }
+            return out
         }
 
         private fun loadCustom(context: Context) {
@@ -154,7 +165,7 @@ class Theme(private val id: String, private val builtin: Boolean) {
             try {
                 com.code.ide.syntax.ModePack.open(context.assets, "modes/catalog").use { XMLUtilities.parseXML(it, ModeCatalogHandler("modes")) }
             } catch (e: IOException) {
-                Log.e("CodeIDE", "", e)
+                AppLog.e("CodeIDE", "", e)
             }
         }
 
