@@ -422,6 +422,32 @@ def updates(R):
     print('  aktualizacje: uprawnienia +2, odbiornik, napisy +%d, allowBackup=false (AUD2-1)' % len(UPDATE_STRINGS['values']))
 
 
+THEME_TEXT = {   # Kreator motywów: nowa nazwa ekranu i poprawna liczba mnoga nagłówka listy (plurals wg języka)
+    'values': {'pref_custom_theme': 'Theme Creator', 'pref_custom_theme_summary': 'Create your own color themes'},
+    'values-pl': {'pref_custom_theme': 'Kreator motywów', 'pref_custom_theme_summary': 'Twórz własne motywy kolorystyczne'},
+}
+THEME_PLURALS = {
+    'values': ('<plurals name="theme_your_n">\n        <item quantity="one">Your themes · %d theme</item>\n'
+               '        <item quantity="other">Your themes · %d themes</item>\n    </plurals>'),
+    'values-pl': ('<plurals name="theme_your_n">\n        <item quantity="one">Twoje motywy · %d motyw</item>\n'
+                  '        <item quantity="few">Twoje motywy · %d motywy</item>\n'
+                  '        <item quantity="many">Twoje motywy · %d motywów</item>\n'
+                  '        <item quantity="other">Twoje motywy · %d motywu</item>\n    </plurals>'),
+}
+
+
+def theme_text(R):
+    for d, items in THEME_TEXT.items():
+        p = R/'res'/d/'strings.xml'; s = rd(p)
+        for k, v in items.items():
+            s = re.sub(r'(<string name="%s">)[^<]*(</string>)' % k, lambda m: m.group(1) + v + m.group(2), s, count=1)
+            assert v in s, k
+        wr(p, s)
+    for d, block in THEME_PLURALS.items():
+        p = R/'res'/d/'plurals.xml'; s = rd(p)
+        wr(p, s.replace('</resources>', '    ' + block + '\n</resources>'))
+
+
 SHORTCUT_STRINGS = {
     'values': {'shortcut_none': 'No shortcut', 'shortcut_remove': 'Remove shortcut', 'shortcut_default': 'Restore default'},
     'values-pl': {'shortcut_none': 'Brak skrótu', 'shortcut_remove': 'Usuń skrót', 'shortcut_default': 'Przywróć domyślny'},
@@ -455,6 +481,7 @@ def main(root, patch):
     aud2_themes_pack(R)
     shortcut_dialog(R)
     updates(R)
+    theme_text(R)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     (R/'assets/colorpicker/index.html').write_bytes((P/'assets/colorpicker/index.html').read_bytes())
     for f in sorted((P/'assets/help').rglob('*.html')):   # pomoc (strony z repo zastępują strony bazy)

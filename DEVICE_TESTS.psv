@@ -29,4 +29,5 @@
 28|n|2.1.0|karty|otwórz kilka kart (w tym niezapisaną zmianę i cofanie), zamknij aplikację (Ostatnie → przesuń), otwórz ponownie: wszystkie karty, bieżąca karta i Cofnij wracają
 29|n|2.1.0|intencje|otwórz duży plik z innej aplikacji (content://, np. menedżer plików / Pobrane): edytor nie zacina się w trakcie kopiowania, plik się otwiera; plik bez dostępu → komunikat błędu
 30|n|2.2.0-daily|aktualizacje|aktualizacja z działającą aplikacją na ekranie: od razu okno potwierdzenia Androida bez dodatkowego powiadomienia; z aplikacją w tle: powiadomienie „Potwierdź aktualizację” (sprawdzić z DAILY1)
-31|n|2.1.0|motywy|Ustawienia → Wygląd → Motyw: pełny ekran z listą kart jak w „Motywy użytkownika” (wbudowane i własne), bieżący zaznaczony i przewinięty; dotknięcie karty wybiera motyw i wraca; „Kopiuj motyw wbudowany…” nadal pokazuje karuzelę
+31|n|2.1.0|motywy|Ustawienia → Wygląd → Motyw: pełny ekran z listą kart jak w „Kreator motywów” (wbudowane i własne), bieżący zaznaczony i przewinięty; dotknięcie karty wybiera motyw i wraca; „Kopiuj motyw wbudowany…” nadal pokazuje karuzelę
+32|n|2.1.0|motywy|Ustawienia → Wygląd: pozycja „Kreator motywów” z podpisem „Twórz własne motywy kolorystyczne”; nagłówek listy „Twoje motywy · N motyw/motywy/motywów” poprawny dla 1, 2–4, 5, 12, 22 (angielski: theme/themes)

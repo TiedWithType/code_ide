@@ -55,7 +55,7 @@ open class ThemePreferences : Activity() {
         else if (id != null) openCustom(id) else showList()
     }
 
-    /** Wybór motywu: ta sama lista kart co „Motywy użytkownika”, ale tylko do wyboru (wbudowane i własne razem). */
+    /** Wybór motywu: ta sama lista kart co „Kreator motywów”, ale tylko do wyboru (wbudowane i własne razem). */
     private fun showPick() {
         title = str("pref_theme", "Theme")
         val prefs = android.preference.PreferenceManager.getDefaultSharedPreferences(this)
@@ -114,7 +114,8 @@ open class ThemePreferences : Activity() {
         list.addView(action(str("theme_import", "Import theme…"), str("theme_import_summary", "")) { import() })
         val custom = Theme.getCustomThemes(applicationContext)
         list.addView(TextView(this).apply {
-            text = str("theme_edit", "Edit Theme") + " · " + custom.size + " " + str("theme_custom", "custom themes")
+            val id = AppUi.id(context, "theme_your_n", "plurals")
+            text = if (id != 0) resources.getQuantityString(id, custom.size, custom.size) else "Your themes · " + custom.size
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             setTextColor(color("accent_primary", android.R.attr.colorAccent))   // jak nagłówki w Ustawieniach
             setPadding(dp(16f), dp(20f), dp(16f), dp(6f))

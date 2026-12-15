@@ -30,9 +30,9 @@ Eight dark themes with a colour for every token, checked for contrast (text ≥ 
 
 **How to install**
 1. Download `themes/visual-impressions.zip` and extract it (the Files app on Android can extract ZIP: tap the file → *Extract*). You get a folder with one `.json` file per theme. You can also download single files from `themes/visual-impressions/`.
-2. Code IDE → **Settings → Appearance → Manage Custom Themes → Import theme…** → pick a `.json` file. Repeat for each theme you want.
+2. Code IDE → **Settings → Appearance → Theme Creator → Import theme…** → pick a `.json` file. Repeat for each theme you want.
 3. **Settings → Appearance → Theme**: swipe the carousel to the new theme and choose it.
-4. To adjust a theme, open it in **Manage Custom Themes**: change the name, author or the colour of any token; **Export** saves it as a file to share.
+4. To adjust a theme, open it in **Theme Creator**: change the name, author or the colour of any token; **Export** saves it as a file to share.
 
 Requires Code IDE 2.0.0 or newer (theme file format `code-ide-theme` v1).
 
@@ -58,8 +58,8 @@ Osiem ciemnych motywów z kolorem dla każdego tokenu, sprawdzonych pod kątem k
 
 **Jak zainstalować**
 1. Pobierz `themes/visual-impressions.zip` i rozpakuj (aplikacja Pliki na Androidzie rozpakowuje ZIP: dotknij pliku → *Wyodrębnij*). Powstanie folder z jednym plikiem `.json` na motyw. Pojedyncze pliki są też w `themes/visual-impressions/`.
-2. Code IDE → **Ustawienia → Wygląd → Motywy użytkownika → Importuj motyw…** → wybierz plik `.json`. Powtórz dla każdego motywu.
+2. Code IDE → **Ustawienia → Wygląd → Kreator motywów → Importuj motyw…** → wybierz plik `.json`. Powtórz dla każdego motywu.
 3. **Ustawienia → Wygląd → Motyw**: przesuń karuzelę do nowego motywu i wybierz go.
-4. Żeby dopasować motyw, otwórz go w **Motywy użytkownika**: zmień nazwę, autora albo kolor dowolnego tokenu; **Eksportuj** zapisuje go do pliku.
+4. Żeby dopasować motyw, otwórz go w **Kreator motywów**: zmień nazwę, autora albo kolor dowolnego tokenu; **Eksportuj** zapisuje go do pliku.
 
 Wymaga Code IDE 2.0.0 lub nowszego (format pliku motywu `code-ide-theme` v1).

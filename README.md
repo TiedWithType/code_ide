@@ -36,7 +36,7 @@ Edit UTF-8 text and code with tabs, undo/redo, line actions (move, duplicate, so
 No code completion, linting, building or running code; no Git (pair it with a Git app), terminal or search across files; no editing of non-UTF-8 files or files over 1 MB; no split view, multiple cursors or code folding. Planned for 2.x: select next occurrence, jump to matching bracket, JSON formatting, symbol navigation.
 
 ### Example snippets, preset and themes
-Step-by-step instructions: [docs/README.md](docs/README.md). **“Visual Impressions”** — 8 custom themes in [`docs/themes/visual-impressions.zip`](docs/themes/visual-impressions.zip) (Settings → Appearance → Manage Custom Themes → Import theme…).
+Step-by-step instructions: [docs/README.md](docs/README.md). **“Visual Impressions”** — 8 custom themes in [`docs/themes/visual-impressions.zip`](docs/themes/visual-impressions.zip) (Settings → Appearance → Theme Creator → Import theme…).
 
 [`docs/code-ide-snippets.json`](docs/code-ide-snippets.json) is a sample file for **Settings → Emmet snippets / Code blocks → Import all (JSON)** (format v3). Groups `core` are enabled for `html` and `typescript`.
 
@@ -86,7 +86,7 @@ Edycja tekstu i kodu UTF-8 w kartach, cofanie/ponawianie, akcje na liniach (prze
 Bez podpowiadania kodu, lintowania, budowania i uruchamiania; bez Gita (używaj z aplikacją Git), terminala i szukania w wielu plikach; bez edycji plików spoza UTF-8 i plików ponad 1 MB; bez podziału ekranu, wielu kursorów i zwijania kodu. W planie 2.x: zaznacz następne wystąpienie, skok do pary nawiasu, formatowanie JSON, nawigacja po symbolach.
 
 ### Przykładowe snippety, preset i motywy
-Instrukcja krok po kroku: [docs/README.md](docs/README.md#polski). **„Wrażenia wizualne”** — 8 własnych motywów w [`docs/themes/visual-impressions.zip`](docs/themes/visual-impressions.zip) (Ustawienia → Wygląd → Motywy użytkownika → Importuj motyw…).
+Instrukcja krok po kroku: [docs/README.md](docs/README.md#polski). **„Wrażenia wizualne”** — 8 własnych motywów w [`docs/themes/visual-impressions.zip`](docs/themes/visual-impressions.zip) (Ustawienia → Wygląd → Kreator motywów → Importuj motyw…).
 
 [`docs/code-ide-snippets.json`](docs/code-ide-snippets.json) to plik przykładowy do **Ustawienia → Snippety Emmet / Bloki kodu → Importuj wszystkie (JSON)** (format v3). Grupy `core` są włączone dla `html` i `typescript`.
 
