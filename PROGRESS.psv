@@ -35,6 +35,7 @@
 2.1.0|x|p|„Motywy użytkownika” → „Kreator motywów” (podpis „Twórz własne motywy kolorystyczne”); nagłówek listy z poprawną liczbą mnogą (plurals EN/PL)
 2.1.0|x|p|kopia motywu wbudowanego przez listę kart zamiast karuzeli (ThemeCarousel usunięta, martwe napisy theme_current/pick/copy/custom); ikona z warstwą monochrome (motywy ikon Androida 13+)
 2.1.0|x|i|daily.yml: zopfli z przypiętym kołem (CI pakuje APK jak build lokalny, ok. −5 %) i pamięć podręczna pobranych narzędzi (actions/cache, tc/dl)
+2.1.0|x|i|CI: wspólny build.yml (daily i stable), release.yml – stable z main za bramką (wiersz w w PROGRESS, brak otwartych wierszy, RELEASE_NOTES.md); zgoda stała zapisana w RULES.md
 2.1.0|x|b|build testowy 2.1.0-daily.19 (102000519) 30170c77918cd21fd3b743bd5b46ed766c603bc3dbd795932fe5e1fcbd5a4027 – wybór motywu jako lista kart; check_apk OK vs 2.0.0, testy hosta 849
 2.1.0|x|b|build testowy 2.1.0-daily.21 (102000521) c4bccd915c3aa5604a4aea7b1103c5372feefaecd40e124e4091a8bc2ec1894e – Kreator motywów; check_apk OK vs 2.0.0
 2.1.0|o|w|wydanie 2.1.0 (AUD1-1/2/3 + F4, F5, F6; 2.0.1 pominięte): nie wcześniej niż 2026-12-28 (14 dni od 2.0.0); wymaga 3 funkcji i potwierdzonych punktów DEVICE_TESTS

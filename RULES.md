@@ -1,7 +1,7 @@
 # Project rules
 
 1. New Android code is Kotlin. Migrate existing own Java in stages, with regression tests. Leave smali and decompiled app code as is unless migration clearly pays off.
-2. No commit, push, tag or GitHub Release without explicit consent, and only within the consented scope. Tags and Releases are made by the owner.
+2. No commit, push, tag or GitHub Release without explicit consent, and only within the consented scope. Standing consent from the owner (2026-12-15): pushes to branch `daily` (daily builds) and pushes to `main` that publish a stable Release through `release.yml`, the latter only after an audit has passed and every goal the owner set is done (the workflow gate: `X.Y.Z|x|w|` in `PROGRESS.psv`, no open rows, `android/X.Y.Z/RELEASE_NOTES.md`). Builds of both channels are made by GitHub Actions in the repository; Release API calls from a cloud session are refused (403).
 3. Never publish signing keys or other secrets. Keys are used by path only (never copied into the repo, never printed). The APK is published only as a Release asset.
 4. Before a release: host tests, version consistency, APK SHA-256, signature (`tools/check_apk.sh`, `tools/verify_release.sh`).
 5. Host tests, rebuilds and re-decompilation do not replace a test on a real device. Record untested device points explicitly (`DEVICE_TESTS.psv`).

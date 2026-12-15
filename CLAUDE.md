@@ -54,12 +54,12 @@ Fixes: change + test (host / `test.cjs` / `cases.xml`), **no APK build**; commit
 
 Build — only on request (or when collected fixes are ready for a phone test):
 `build.sh` + `check_apk.sh`; hashes and notes in `android/<version>/README.md`, `README.md`, `PROGRESS.psv`; points in
-`DEVICE_TESTS.psv`; send the APK to the user (SendUserFile) under a descriptive name `Code.IDE-<version>-<sha8>[-<topic>].apk` (e.g. `Code.IDE-2.2.0-daily.3-88d1ba5c-edytor.apk`); test builds use `DAILY_N` (VERSIONING.md), never the bare release number; only the Release asset is called `Code.IDE.apk`. Release notes are delivered to the user as a file, not kept in the repo.
+`DEVICE_TESTS.psv`; send the APK to the user (SendUserFile) under a descriptive name `Code.IDE-<version>-<sha8>[-<topic>].apk` (e.g. `Code.IDE-2.2.0-daily.3-88d1ba5c-edytor.apk`); test builds use `DAILY_N` (VERSIONING.md), never the bare release number; only the Release asset is called `Code.IDE.apk`. Stable release notes live in `android/<version>/RELEASE_NOTES.md` (the Release body); show them to the user before the `w` row is ticked.
 
-Release: `main` only on request; the owner makes the tag and Release (cloud sessions get 403) → `tools/verify_release.sh` and the `release-auditor` agent (`.claude/agents/release-auditor.md`, read-only: tags, Release, hashes, codename, DEVICE_TESTS, README counts) → tick in `PROGRESS.psv`; after the Release clear `DEVICE_TESTS`/`PROGRESS` (numbering from 1) and done rows of `BACKLOG`.
+Release (stable): `main`; the build, tag and Release are made by `.github/workflows/release.yml` (cloud sessions get 403 on the Release API); it publishes only when the gate is open (`PROGRESS.psv` row `X.Y.Z|x|w|`, no open rows for X.Y.Z, `android/X.Y.Z/RELEASE_NOTES.md`) – set the `w` row to `x` only after the audit passed and every goal the owner set is done (standing consent, RULES.md pt 2). Then `tools/verify_release.sh` and the `release-auditor` agent (`.claude/agents/release-auditor.md`, read-only: tags, Release, hashes, codename, DEVICE_TESTS, README counts) → tick in `PROGRESS.psv`; after the Release clear `DEVICE_TESTS`/`PROGRESS` (numbering from 1) and done rows of `BACKLOG`.
 
 Daily (VERSIONING.md „Channels”): push to branch `daily` → `.github/workflows/daily.yml` builds `X.Y.0-daily.N` (`DAILY_N`)
-and replaces the pre-release `daily`; no DEVICE_TESTS, no version bump. Push to `daily` only with the owner's consent.
+and replaces the pre-release `daily`; no DEVICE_TESTS, no version bump. The owner's standing consent covers pushes to `daily`; both channels build in the repo (`build.yml`), not in the session.
 
 Audit: skill `audit` (`.claude/skills/audit/SKILL.md`) when asked for „audyt”; newest `android/` version; report in the
 scratchpad (sent as a file) + rows `AUD<n>-*` in `BACKLOG.psv`.

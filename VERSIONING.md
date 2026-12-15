@@ -39,10 +39,11 @@ Docs, help, tests, scripts and refactors do not count. Until scope and gap are m
 ## Channels
 | Channel | Source | Version | Published as | Guarantee |
 |---|---|---|---|---|
-| stable | `main`, owner's Release | `X.Y.Z`, code from the formula | Release `vX.Y.Z`, asset `Code.IDE.apk` (`releases/latest`) | all `DEVICE_TESTS.psv` points confirmed |
+| stable | `main`, GitHub Actions (`.github/workflows/release.yml`) once the gate opens | `X.Y.Z`, code from the formula | Release `vX.Y.Z`, asset `Code.IDE.apk` (`releases/latest`) | all `DEVICE_TESTS.psv` points confirmed |
 | daily | branch `daily`, GitHub Actions (`.github/workflows/daily.yml`) on every push | `X.Y.0-daily.N`, code = code(X.Y.0) − 500 + N | pre-release with tag `daily` (replaced each time); body carries `versionCode`, `versionName`, `SHA-256` | none: fixes and features may be unfinished or broken |
 
 - Daily builds only the highest `android/X.Y.0` that is not yet released (the next MINOR/MAJOR); N = first-parent commits since the last `v*` tag, 1–499 (merge `main` into `daily` regularly). The release body ends with the lines `versionCode`, `versionName`, `SHA-256`; the app reads only whole lines, the last of each, and requires a daily code with a matching `-daily.N` name. Its code is below X.Y.0 and above any X.(Y−1).PATCH, so the stable X.Y.0 replaces it as an update, and daily never downgrades a stable install.
+- Stable is built by `release.yml` on every push to `main`, but publishes only when its gate is open: tag `vX.Y.Z` does not exist yet, `PROGRESS.psv` has the row `X.Y.Z|x|w|…` (set after the audit passed and the owner's goals are done) and no open `X.Y.Z|o|…` row, and `android/X.Y.Z/RELEASE_NOTES.md` exists (it becomes the Release body; the workflow appends the `versionCode` / `versionName` / `SHA-256` lines the updater reads). Both channels build through the shared `build.yml` (same steps, zopfli, cached tool downloads).
 - Both channels use the same signing key (repository secrets `SIGNING_KEY_PK8_B64`, `SIGNING_CERT_PEM_B64`, set by the owner), so switching channels updates in place.
 - Daily does not change version rules for stable: no version bump per daily build, no `DEVICE_TESTS` requirement.
 - The app checks the chosen channel in Settings → Updates (also from the menu); it verifies size, SHA-256, package, version and signing certificate before installing.
