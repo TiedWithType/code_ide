@@ -51,7 +51,29 @@ open class ThemePreferences : Activity() {
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(root)
         val id = savedInstanceState?.getString(STATE_EDIT)
-        if (id != null) openCustom(id) else showList()
+        if (intent?.getBooleanExtra(EXTRA_PICK, false) == true) showPick()
+        else if (id != null) openCustom(id) else showList()
+    }
+
+    /** Wybór motywu: ta sama lista kart co „Motywy użytkownika”, ale tylko do wyboru (wbudowane i własne razem). */
+    private fun showPick() {
+        title = str("pref_theme", "Theme")
+        val prefs = android.preference.PreferenceManager.getDefaultSharedPreferences(this)
+        val selected = prefs.getString("themePrefId", "0")?.toIntOrNull() ?: 0
+        val names = Theme.getThemeNames(this)
+        val authors = Theme.getThemeAuthors(this)
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(8f), 0, dp(8f)) }
+        for (i in names.indices) {
+            val card = ThemeCard(this).bind(Theme.getTheme(i, this), names[i], i == selected, author = authors.getOrNull(i))
+            card.setOnClickListener { prefs.edit().putString("themePrefId", i.toString()).apply(); finish() }
+            list.addView(LinearLayout(this).apply {
+                setPadding(dp(16f), dp(6f), dp(16f), dp(6f))
+                addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            })
+        }
+        scroll.addView(list)
+        AppUi.applyFont(list)
+        scroll.post { list.getChildAt(selected.coerceIn(0, list.childCount - 1))?.let { scroll.scrollTo(0, (it.top - dp(8f)).coerceAtLeast(0)) } }
     }
 
     // JSON czekający na wybór pliku eksportu i otwarty motyw przetrwają odtworzenie aktywności
@@ -280,11 +302,13 @@ open class ThemePreferences : Activity() {
 
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
 
-    private companion object {
-        const val REQUEST_EXPORT = 0x7e01
-        const val REQUEST_IMPORT = 0x7e02
-        const val MAX_IMPORT = 64 * 1024
-        const val STATE_EXPORT = "pending_export"
-        const val STATE_EDIT = "editing_theme"
+    companion object {
+        /** Intencja do wyboru motywu (lista kart bez edycji): [Preferences] → Motyw. */
+        const val EXTRA_PICK = "pick_theme"
+        private const val REQUEST_EXPORT = 0x7e01
+        private const val REQUEST_IMPORT = 0x7e02
+        private const val MAX_IMPORT = 64 * 1024
+        private const val STATE_EXPORT = "pending_export"
+        private const val STATE_EDIT = "editing_theme"
     }
 }

@@ -30,5 +30,6 @@
 2.1.0|x|p|karty nie wracały po zamknięciu aplikacji (regresja AUD2-2): biała lista odrzucała Object[] z wnętrza Vector (undo) – cały tabs.dat nieczytelny; tablica Object[] dozwolona, test hosta zapis→odczyt, serial_compat czyta przez AtomicStore.allowed nowego APK
 2.1.0|x|b|build testowy b54098d74863f3583e10cd25ed24050908163f6ef95ef96b32c6936a3058eecc – check_apk OK vs 2.0.0, testy hosta 849
 2.1.0|x|p|drobne z audytu nowego kodu: otwieranie content:// w tle (IntentOpen), powiadomienie potwierdzenia aktualizacji tylko gdy aplikacja w tle, osobny komunikat braku pamięci w Zamień wszystko, czytelny błąd build.cjs bez katalogu wersji
+2.1.0|x|p|wybór motywu jako ekran z listą kart (jak Motywy użytkownika), tylko do wyboru; karuzela zostaje przy kopiowaniu motywu wbudowanego
 2.1.0|x|b|build testowy 2.1.0-daily.13 (102000513) a10fde41191c08fef7cbd70ede88b184bbc5a08e1d5754ee0061daa498152831 – check_apk OK vs 2.0.0, testy hosta 849
 2.1.0|o|w|wydanie 2.1.0 (AUD1-1/2/3 + F4, F5, F6; 2.0.1 pominięte): nie wcześniej niż 2026-12-28 (14 dni od 2.0.0); wymaga 3 funkcji i potwierdzonych punktów DEVICE_TESTS

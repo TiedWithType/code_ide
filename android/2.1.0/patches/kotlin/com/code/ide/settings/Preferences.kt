@@ -150,7 +150,9 @@ class Preferences : Activity() {
     }
 
     private fun appearance() {
-        link(null, "pref_theme", "pref_theme_summary") { pickTheme() }
+        link(null, "pref_theme", "pref_theme_summary") {
+            startActivity(Intent(this, ThemePreferences::class.java).putExtra(ThemePreferences.EXTRA_PICK, true))
+        }
         link(null, "pref_custom_theme", "pref_custom_theme_summary") {
             startActivity(Intent(this, ThemePreferences::class.java))
         }
@@ -397,18 +399,6 @@ class Preferences : Activity() {
 
     // --- okna ------------------------------------------------------------------------------------------------
 
-    /**
-     * Wybór motywu: karuzela kart (kod czcionką i rozmiarem edytora, wbudowane i własne razem). U góry nazwa motywu
-     * karty na środku (zmienia się przy przewijaniu); na dole po lewej „Aktualny”, gdy na środku jest bieżący motyw,
-     * po prawej Anuluj i Wybierz (wybiera kartę ze środka; dotknięcie karty też wybiera).
-     */
-    private fun pickTheme() {
-        val selected = prefs.getString(THEME, "0")?.toIntOrNull() ?: 0
-        val authors = Theme.getThemeAuthors(this)
-        com.code.ide.theme.ThemeCarousel.show(this, Theme.getThemeNames(this), { Theme.getTheme(it, this) }, selected, selected,
-            t("theme_pick"), { authors.getOrNull(it) }) { prefs.edit().putString(THEME, it.toString()).apply() }
-    }
-
     /** Okno skrótu: ShortcutEditor.show; null = domyślny (wpis usunięty). */
     private fun editShortcut(s: ShortcutItem, def: Shortcut, changed: () -> Unit) {
         ShortcutEditor.show(this, t(s.title), current(s.key, def), prefs.getBoolean("rawKeys", false)) { value ->
@@ -442,7 +432,6 @@ class Preferences : Activity() {
         private const val EDITOR = "editor"
         private const val SHORTCUTS = "shortcuts"
         const val UPDATES = "updates"
-        private const val THEME = "themePrefId"
         private const val FONT_ADD = "@font-add"
         private const val FONT_REMOVE = "@font-remove"
         private const val REQUEST_FONT = 0x7e03
