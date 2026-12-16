@@ -456,8 +456,10 @@ def theme_text(R):
 
 
 SHORTCUT_STRINGS = {
-    'values': {'shortcut_none': 'No shortcut', 'shortcut_remove': 'Remove shortcut', 'shortcut_default': 'Restore default'},
-    'values-pl': {'shortcut_none': 'Brak skrótu', 'shortcut_remove': 'Usuń skrót', 'shortcut_default': 'Przywróć domyślny'},
+    'values': {'shortcut_none': 'No shortcut', 'shortcut_remove': 'Remove shortcut', 'shortcut_default': 'Restore default',
+               'shortcut_cut': 'Cut', 'shortcut_copy': 'Copy', 'shortcut_paste': 'Paste'},
+    'values-pl': {'shortcut_none': 'Brak skrótu', 'shortcut_remove': 'Usuń skrót', 'shortcut_default': 'Przywróć domyślny',
+                  'shortcut_cut': 'Wytnij', 'shortcut_copy': 'Kopiuj', 'shortcut_paste': 'Wklej'},
 }
 
 
@@ -472,7 +474,7 @@ def shortcut_dialog(R):
         wr(p, s)
     ids = ['textView1', 'textCtrl', 'textAlt', 'textShift', 'textKey', 'buttonRemove', 'buttonDefault', 'editTextFocusSink']
     n = drop_resources(R, [('layout', 'shortcut')] + [('id', i) for i in ids], ['layout/shortcut.xml'])
-    print(f'  okno skrótu: napisy +3, zasoby −{n} (layout shortcut, {len(ids)} id)')
+    print(f'  okno skrótu: napisy +6, zasoby −{n} (layout shortcut, {len(ids)} id)')
 
 
 def main(root, patch):
