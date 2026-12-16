@@ -52,3 +52,9 @@ CLEAN1|o|2.2.0|S|build|usunąć martwe klasy R (smali/com/code/ide/R*.smali, 8 k
 SYN2|o|2.2.0|M|syntax|własne tryby składni na telefonie: import pliku xmode .xml (+ glob rozszerzeń, LABEL) do pamięci aplikacji, dopisanie do katalogu w czasie działania; walidacja i limit rozmiaru|dziś tryby tylko w buildzie: syntax/modes/*.xml + wpis w catalog → apply.py kompiluje do modes.bin
 SYN3|o|-|S|syntax|katalog trybów w indeksie modes.bin (etykieta, glob, first-line w wpisie; bez pliku catalog i pola FILE) + mapa rozszerzenie→tryb budowana w buildzie (regex tylko dla nietypowych globów)|do decyzji właściciela; zysk ~5–8 KB i szybszy start (dziś 223 globy → regex przy pierwszym użyciu); źródłem prawdy zostaje syntax/modes/catalog (XML)
 SYN4|o|-|M|syntax|wspólna tablica napisów dla skompilowanych trybów w modes.bin (słowa kluczowe, nazwy reguł, osadzone html/css/js) – odwołania po numerze|do decyzji właściciela; najpierw pomiar prototypu na hoście (szac. −20–40% przed deflate; dziś 1 281 562 B, w APK ~349 KB)
+REL1|o|2.1.0|M|repo|inwentarz plików/gałęzi, mapa „co i jak budować”, sprzątanie|S1; kasowanie po zgodzie; plik zbędny do APK → osobna gałąź; scalić/usunąć gałęzie; optymalizacja workflow; mapa: motyw→themes.bin, syntax→modes.bin
+REL2|o|2.1.0|M|repo|BACKLOG/PROGRESS w md lub json (kod, koszt, ryzyko, problem, wystąpienia, kiedy, poprawka, zastosowano)|S1; przepisać teraz, PSV zostaje do pełnej migracji
+REL3|o|2.1.0|M|code|audyt i usunięcie martwego i przestarzałego kodu|S2; skill audit, CLEAN1
+REL4|o|2.1.0|M|ui|light theme gdy system ma jasny motyw|S4; kontrast względem themes.bin
+REL5|o|2.1.0|L|ui|migracja do targetSdk 35+ z tabelą przesunięć widoków (status/nav/IME/cutout)|S5; Opus high; B2 (36, predictive back) osobno; nav-bar fixy z gałęzi fix/settings-navigation-bar-color po decyzji
+REL6|o|2.1.0|S|perf|użycie pamięci masowej: 1,7/4,3/1,4 MB – co generuje i optymalizacja|S3; zrzut daily.34; filesDir, cache uri_docs/share/update
