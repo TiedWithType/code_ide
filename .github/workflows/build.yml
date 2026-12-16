@@ -1,4 +1,4 @@
-# Wspólny build APK dla kanałów daily i stable (wywoływany z daily.yml i release.yml): ta sama kolejność kroków, te same
+# Build APK wydania stable (wywoływany z release.yml; jedyny kanał wydań): stałe kroki, te same
 # przypięte akcje, narzędzia z sumami SHA-256 (setup_toolchain.sh), zopfli z przypiętym kołem, cache archiwów narzędzi.
 # Klucz wydań tylko w kroku budowania (trap usuwa go zawsze); zapis do repozytorium dopiero w jobach publikacji wywołujących.
 # Sekrety (Settings → Secrets and variables → Actions): SIGNING_KEY_PK8_B64, SIGNING_CERT_PEM_B64 (base64 .pk8 i .pem).
@@ -6,11 +6,6 @@
 name: build
 on:
   workflow_call:
-    inputs:
-      channel:
-        description: daily albo stable
-        required: true
-        type: string
 permissions:
   contents: read
 jobs:
@@ -43,29 +38,19 @@ jobs:
         id: v
         env:
           GH_TOKEN: ${{ github.token }}
-          CHANNEL: ${{ inputs.channel }}
         run: |
           REL=$(ls -d android/[0-9]*.[0-9]*.[0-9]* | sort -V | tail -1); VER=${REL#android/}
           if git rev-parse -q --verify "refs/tags/v$VER" >/dev/null; then
             echo "::error::$VER już wydana – dodaj android/<następna X.Y.Z>"; exit 1
           fi
           PREV=$(sed -n "s/^PREV = '\([^']*\)'.*/\1/p" "$REL/patches/apply.py")
-          N=
-          case "$CHANNEL" in
-            daily)
-              N=$(sh tools/daily_n.sh n "$REL")   # tylko commity z kodem (bez *.md, *.psv, docs/, .claude/)
-              if [ "$N" -lt 1 ] || [ "$N" -gt 499 ]; then echo "::error::N=$N poza 1…499 (scal main do daily albo wydaj stable)"; exit 1; fi;;
-            stable) ;;
-            *) echo "::error::nieznany kanał: $CHANNEL"; exit 1;;
-          esac
           gh release download "v$PREV" -R "$GITHUB_REPOSITORY" -p Code.IDE.apk -O "$RUNNER_TEMP/base.apk"
-          echo "rel=$REL" >> "$GITHUB_OUTPUT"; echo "n=$N" >> "$GITHUB_OUTPUT"
+          echo "rel=$REL" >> "$GITHUB_OUTPUT"
       - name: Build, podpis i sprawdzenie
         env:
           KEY_B64: ${{ secrets.SIGNING_KEY_PK8_B64 }}
           CERT_B64: ${{ secrets.SIGNING_CERT_PEM_B64 }}
           REL: ${{ steps.v.outputs.rel }}
-          DAILY_N: ${{ steps.v.outputs.n }}
         run: |
           [ -n "$KEY_B64" ] && [ -n "$CERT_B64" ] || { echo "::error::brak sekretów podpisu"; exit 1; }
           K="$RUNNER_TEMP/key.pk8"; C="$RUNNER_TEMP/cert.pem"
@@ -78,27 +63,16 @@ jobs:
           sh tools/check_apk.sh "$RUNNER_TEMP/out/Code.IDE.apk" "$REL" "$RUNNER_TEMP/base.apk"
       - name: Opis wydania
         env:
-          CHANNEL: ${{ inputs.channel }}
           REL: ${{ steps.v.outputs.rel }}
         run: |
           . "$RUNNER_TEMP/tc/env.sh"
           APK="$RUNNER_TEMP/out/Code.IDE.apk"
           VER=$("$BT/aapt2" dump badging "$APK" | sed -n "1s/.*versionCode='\([0-9]*\)' versionName='\([^']*\)'.*/\1 \2/p")
           NAME=${VER#* }
-          if [ "$CHANNEL" = stable ]; then
-            [ -s "$REL/RELEASE_NOTES.md" ] || { echo "::error::brak $REL/RELEASE_NOTES.md (opis wydania stable)"; exit 1; }
-            CODENAME=$(sed -n "s/^CODENAME = '\([^']*\)'.*/\1/p" "$REL/patches/apply.py")
-            cp "$REL/RELEASE_NOTES.md" "$RUNNER_TEMP/out/notes.md"
-            echo "Code IDE $NAME “$CODENAME”" > "$RUNNER_TEMP/out/title.txt"
-          else
-            CODE_SHA=$(sh tools/daily_n.sh commit)   # commit, w którym weszły ostatnie poprawki (nie późniejszy commit z dokumentacją)
-            {
-              echo "Code IDE $NAME – build daily, bez gwarancji poprawek i działania."
-              echo; echo "Commit: ${CODE_SHA}"; echo
-              sh tools/daily_n.sh log 15 | grep -viE 'versionCode|versionName|SHA-?256' || true
-            } > "$RUNNER_TEMP/out/notes.md"
-            echo "Code IDE $NAME (daily, ${CODE_SHA:0:7})" > "$RUNNER_TEMP/out/title.txt"
-          fi
+          [ -s "$REL/RELEASE_NOTES.md" ] || { echo "::error::brak $REL/RELEASE_NOTES.md (opis wydania)"; exit 1; }
+          CODENAME=$(sed -n "s/^CODENAME = '\([^']*\)'.*/\1/p" "$REL/patches/apply.py")
+          cp "$REL/RELEASE_NOTES.md" "$RUNNER_TEMP/out/notes.md"
+          echo "Code IDE $NAME “$CODENAME”" > "$RUNNER_TEMP/out/title.txt"
           {   # linie czytane przez aktualizator (cała linia „klucz: wartość”, ostatnie wystąpienie wygrywa)
             echo; echo "versionCode: ${VER%% *}"; echo "versionName: $NAME"
             echo "SHA-256: $(sha256sum "$APK" | cut -d' ' -f1)"

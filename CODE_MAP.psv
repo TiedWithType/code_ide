@@ -3,9 +3,8 @@ CLAUDE.md|instrukcje asystenta: polecenia, checklista, oszczędna praca
 RULES.md|repo rules (consent, keys, device tests, no decompilation in repo)
 VERSIONING.md|SemVer, minimum scope/spacing of releases, decisions
 MIGRATION.md|plan migracji com.aor.droidedit → com.code.ide (Kotlin) do 2.0.0: przegląd, etapy M0–M8, cele rozmiaru
-BACKLOG.psv|otwarte zadania
-PROGRESS.psv|progress of the current release, build hashes
 DEVICE_TESTS.psv|points to check on a phone
+progress/*.json|current/previous/next: stan prac (step_N{desc,done}, progress); tools/progress.py status|sync|gate|promote
 README.md|release description (EN+PL, GitHub), screenshots of 2.0.0 docs/screenshots/, docs/code-ide-snippets.json
 tools/setup_toolchain.sh|apktool, build-tools 35, android-34, R8, kotlinc, jEdit 5.5 → env.sh
 tools/check_apk.sh|wszystkie kontrole zbudowanego APK (wersja, podpis, zipalign, verify_links, D8, tryby, regresja, Emmet, host)
@@ -142,9 +141,8 @@ K/ui/Ui.kt|Ui.main – wspólny Handler głównego wątku (AUD2-8); Ui.dp
 K/settings/Preferences.kt|strona UPDATES (EXTRA_PAGE) – ekran Aktualizacje; link w głównej liście przed Pomocą; EditorMenu otwiera ją z menu
 assets/themes/themes.bin|2.1.0 AUD2-9: motywy wbudowane w kontenerze ModePack (config.json pierwszy); Theme.builtinFiles, fallback na pliki; apply.py aud2_themes_pack
 android/colorpicker/index.html|źródło okna koloru; android/emmet/build.cjs zapisuje wersję zminifikowaną do patches/assets/colorpicker (AUD2-10)
-.github/workflows/daily.yml|kanał daily: push na gałąź daily → job build (contents: read; build najwyższej niewydanej android/X.Y.0 z DAILY_N = commity --first-parent od tagu v*; check_apk; artefakt) → job publish (contents: write; tag daily przesuwany, zasób --clobber); akcje po SHA; sekrety SIGNING_KEY_PK8_B64, SIGNING_CERT_PEM_B64 ; build w wywoływanym build.yml (patrz niżej)
-.github/workflows/build.yml|wspólny build daily i stable (workflow_call, input channel): checkout, Java 17, actions/cache (SHA) katalogu tc/dl (archiwa sprawdzane sumami przy każdym uruchomieniu), setup_toolchain (zopfli z przypiętym kołem), kontrola zopfli, wersja/baza (daily: N z git; stable: bez DAILY_N), build+podpis (klucz tylko w tym kroku, trap), check_apk, opis (stable z android/X.Y.Z/RELEASE_NOTES.md; linie versionCode/versionName/SHA-256 dopisywane), artefakt „apk”
-.github/workflows/release.yml|stable: push na main/ręcznie → job gate (tag v<ver> nie istnieje, PROGRESS.psv ma wiersz <ver>|x|w| i zero wierszy <ver>|o|, istnieje RELEASE_NOTES.md) → build.yml (stable) → publish (contents: write; gh release create v<ver> --target SHA --latest); bramka zamknięta = job kończy się bez publikacji
+.github/workflows/build.yml|build stable (workflow_call z release.yml): checkout, Java 17, actions/cache tc/dl, setup_toolchain (sumy SHA-256, zopfli i fonttools z przypiętymi kołami), build + podpis (klucz tylko w tym kroku, trap), check_apk, notatki; artefakt apk
+.github/workflows/release.yml|stable: push na main/ręcznie → job gate (tag v<ver> nie istnieje, progress/current.json progress 100 wg tools/progress.py gate, istnieje RELEASE_NOTES.md) → build.yml → publikacja Release vX.Y.Z (tag na commicie main, asset Code.IDE.apk, opis z RELEASE_NOTES.md + linie versionCode/versionName/SHA-256)
 tools/setup_toolchain.sh|narzędzia z przypiętymi sumami SHA-256 (pinned() + get(), także dla pamięci podręcznej; AUD3-5); zopfli 0.4.3 jako koło z sumą (tools/zopfli-requirements.txt, pip --require-hashes) w venv $T/venv dodawanym do PATH w env.sh – to samo w CI i lokalnie; nowe narzędzie = nowa suma
 assets/fonts/|czcionki edytora (źródło): *.ttf/*.otf + fonts.psv (plik|nazwa w ustawieniach, kolejność listy); apply.py fonts_pack odchudza przy buildzie (fonttools: bez hintingu, podzbiór FONT_RANGES) → assets/fonts w APK; nowa czcionka = plik do katalogu (+ opcjonalny wiersz w fonts.psv)
 assets/themes/|motywy wbudowane (źródło): NN.json + config.json; apply.py aud2_themes_pack pakuje do themes.bin; mapa wszystkich źródeł: assets/BUILD_MAP.md

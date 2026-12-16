@@ -13,10 +13,10 @@ medium severity or higher before the report. Subagents only analyse (also D: Git
 ```sh
 cd /home/user/code_ide
 V=$(ls android | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)     # newest version, e.g. 2.1.0
-N=$(( $(grep -o '^AUD[0-9]*' BACKLOG.psv | sed 's/AUD//' | sort -n | tail -n 1) + 1 ))  # next free AUD<n>
+N=$(( $(grep -oh 'AUD[0-9]*' progress/*.json | sed 's/AUD//' | sort -n | tail -n 1) + 1 ))  # next free AUD<n>
 W="<scratchpad of this session>/audit-$V"   # the scratchpad path from the environment; fresh dirs only
 mkdir -p "$W" && date +%F
-awk -F'|' '$2=="d"||$2=="x"||$2=="o"||$2=="w"{print $1"|"$2"|"$8}' BACKLOG.psv | cut -c1-200   # done, dropped, open: do not repeat
+python3 -I tools/progress.py status progress/next.json; python3 -I tools/progress.py status   # open steps: do not repeat
 ```
 
 Rounds AUD1 and AUD2 are done (rows in BACKLOG.psv, including the 2.1.0 changes from commit aae0074): do not repeat
@@ -84,7 +84,7 @@ verdict line; mark unverified items „do sprawdzenia”; text in files and API 
    file:line and fix; **Odrzucone** (each with reason); measurements; **Do sprawdzenia** (needs build or device).
    Do not write this into the repo.
 2. Send the file to the user with SendUserFile under its name.
-3. In `BACKLOG.psv` (main session) add one summary row `AUD<N>|o|<cel>|M|<obszar>|audyt <V> (<date>): <topic>|raport: <path>`
+3. In `progress/next.json` (main session) add steps `AUD<N>-…: <topic> (report: <path>)`
    and one row per confirmed finding `AUD<N>-<k>|o|<cel>|S|<sec|size|code|perf|ui|i18n|fmt|ci>|<title>|<file:line, evidence, fix>`.
    `cel` is `-` unless the owner chose a version. Check for duplicates first. No `|` inside text.
 

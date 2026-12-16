@@ -1,6 +1,6 @@
 # Migration plan → 2.0.0 (review of `com.aor.droidedit`)
 
-Zadania: `BACKLOG.psv` (M0–M8, W1). Stan etapów aktualizuj tam, nie tutaj.
+Zadania M0–M8 wykonane (historia: `git log`, tag v2.0.0).
 
 Podstawa: dekompilacja wydania 1.0.0 (APK 1 626 497 B). Liczby to pomiary z tego APK. Wartości oznaczone „szac.” to szacunki.
 

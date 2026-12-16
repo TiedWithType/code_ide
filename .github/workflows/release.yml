@@ -1,8 +1,8 @@
 # Code IDE – wydanie stable (VERSIONING.md „Channels”): push na `main` (albo ręcznie) buduje najwyższą wersję z android/
 # i publikuje Release vX.Y.Z (tag na commicie main, asset Code.IDE.apk, opis z android/X.Y.Z/RELEASE_NOTES.md).
-# Wydanie rusza tylko, gdy bramka jest otwarta: (1) tag vX.Y.Z jeszcze nie istnieje, (2) PROGRESS.psv ma wiersz
-# `X.Y.Z|x|w|…` (wydanie zatwierdzone po audycie i spełnieniu celów) i żadnego otwartego wiersza `X.Y.Z|o|…`,
-# (3) istnieje android/X.Y.Z/RELEASE_NOTES.md. Inaczej workflow kończy się bez publikacji. Build: build.yml (wspólny z daily).
+# Wydanie rusza tylko, gdy bramka jest otwarta: (1) tag vX.Y.Z jeszcze nie istnieje, (2) progress/current.json ma
+# progress = 100 (wszystkie kroki done, audyt przeszedł, cele właściciela spełnione), (3) istnieje android/X.Y.Z/RELEASE_NOTES.md.
+# Inaczej workflow kończy się bez publikacji. Build: build.yml.
 name: release
 on:
   push:
@@ -31,17 +31,13 @@ jobs:
           REL=$(ls -d android/[0-9]*.[0-9]*.[0-9]* | sort -V | tail -1); VER=${REL#android/}
           no() { echo "Bez wydania $VER: $1"; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; }
           git rev-parse -q --verify "refs/tags/v$VER" >/dev/null && no "tag v$VER już istnieje"
-          awk -F'|' -v v="$VER" '$1 == v && $2 == "x" && $3 == "w" {f=1} END {exit !f}' PROGRESS.psv || no "brak wiersza ${VER}|x|w| w PROGRESS.psv (wydanie niezatwierdzone)"
-          OPEN=$(awk -F'|' -v v="$VER" '$1 == v && $2 == "o"' PROGRESS.psv | wc -l)
-          [ "$OPEN" -eq 0 ] || no "$OPEN otwartych wierszy w PROGRESS.psv"
+          python3 -I tools/progress.py gate || no "progress/current.json: progress < 100 albo kroki niezrobione"
           [ -s "$REL/RELEASE_NOTES.md" ] || no "brak $REL/RELEASE_NOTES.md"
           echo "Wydanie $VER zatwierdzone – start builda"; echo "go=true" >> "$GITHUB_OUTPUT"
   build:
     needs: gate
     if: needs.gate.outputs.go == 'true'
     uses: ./.github/workflows/build.yml
-    with:
-      channel: stable
     secrets: inherit
     permissions:
       contents: read

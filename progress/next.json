@@ -1,0 +1,41 @@
+{
+ "last_commit": "3abdf3bfe6fb8578b5e783b918d4c452f055d118",
+ "current_commit": "",
+ "step_0": {
+  "desc": "BUF2 analiza pracy edytora z tekstem dla dużych plików (pełne kopie: toString/getText/zapis/szukanie/kolorowanie/undo/stan kart), pomiar 1/10/50 MB na JVM [M]",
+  "done": false
+ },
+ "step_1": {
+  "desc": "BUF1 rdzeń bufora (PieceTable, PieceTableEditable, Grow, ChunkedCharSequence, LineIndex) ze smali na Kotlin, pakiet com.code.ide.text, bez zgodności wstecz (X+1: cache clear), usunąć smali_classes2 i wszystkie stuby [L]",
+  "done": false
+ },
+ "step_2": {
+  "desc": "BUF3 prawdziwy PieceTable: bufor oryginału (mmap/chunki), bufor dodatków, kawałki w drzewie O(log n), LineIndex przyrostowy, próg 256 Ki/LargeFileGuard [L]",
+  "done": false
+ },
+ "step_3": {
+  "desc": "CLEAN1 usunąć martwe klasy R (8) i stub R.java; DTD z APK [S]",
+  "done": false
+ },
+ "step_4": {
+  "desc": "SYN2 własne tryby składni na telefonie: import xmode .xml (glob, LABEL), walidacja i limit [M]",
+  "done": false
+ },
+ "step_5": {
+  "desc": "SYN3 katalog trybów w indeksie modes.bin (etykieta, glob, first-line) bez pliku catalog; mapa rozszerzenie→tryb [S]",
+  "done": false
+ },
+ "step_6": {
+  "desc": "SYN4 wspólna tablica napisów w modes.bin (pomiar prototypu na hoście) [M]",
+  "done": false
+ },
+ "step_7": {
+  "desc": "NAV1 okno-lista symboli pliku (regex per tryb) i „idź do” [L]",
+  "done": false
+ },
+ "step_8": {
+  "desc": "C1 Jetpack Compose + Material Design 3 (wersja 3.0.0, po buildzie ze źródeł) [L]",
+  "done": false
+ },
+ "progress": 0
+}

@@ -1,0 +1,257 @@
+{
+ "last_commit": "372eabde57c3cfee09e03e52c8182b8ef2bbd5be",
+ "current_commit": "3abdf3bfe6fb8578b5e783b918d4c452f055d118",
+ "step_0": {
+  "desc": "AUD1-1 szuflada: lista źródeł nie zasłania nagłówka (dropDownVerticalOffset)",
+  "done": true
+ },
+ "step_1": {
+  "desc": "AUD1-2 szuflada: pozycje listy źródeł w kolorze tekstu, tło jak szuflada",
+  "done": true
+ },
+ "step_2": {
+  "desc": "AUD1-3 okno plików: etykieta nazwy z @string (EN/PL)",
+  "done": true
+ },
+ "step_3": {
+  "desc": "AUD1-6/7/8/10/12: Ui.dp, porządek res, czcionki bez hintingu (−18,9 KB), testy BufferCore (+13), TextChars",
+  "done": true
+ },
+ "step_4": {
+  "desc": "test na telefonie: DEVICE_TESTS 1–5 ok (build testowy 2.0.1, be41695a)",
+  "done": true
+ },
+ "step_5": {
+  "desc": "AUD1-4 szuflada: pole źródła + FileSystemChooser (bez Spinnera i FileSystemAdapter)",
+  "done": true
+ },
+ "step_6": {
+  "desc": "AUD1-5 FolderLister: wspólne listowanie szuflada/okno plików, bez spóźnionych list",
+  "done": true
+ },
+ "step_7": {
+  "desc": "AUD1-9 tryby w modes.bin (−74,6 KB) + zopfli; testy ModePack (+3)",
+  "done": true
+ },
+ "step_8": {
+  "desc": "okno skrótu w Kotlinie (ShortcutEditor.show), spójne z innymi oknami, napisy EN/PL",
+  "done": true
+ },
+ "step_9": {
+  "desc": "Ustawienia → Edytor: kolejność przełączniki → znak końca wiersza → liczby",
+  "done": true
+ },
+ "step_10": {
+  "desc": "build testowy 88d1ba5cb6f03688af9da2ec860848da2f6e872c24f94101e92c5ba31d79569f – check_apk OK vs 2.0.0, 936,5 KB (−144,7 KB vs 2.0.0)",
+  "done": true
+ },
+ "step_11": {
+  "desc": "test na telefonie: DEVICE_TESTS 6–12 ok (build 88d1ba5c)",
+  "done": true
+ },
+ "step_12": {
+  "desc": "ekran Aktualizacje (menu + Ustawienia): kanały stable/daily, tryb pytaj/automatycznie, sprawdzanie przy starcie, okno zmian Aktualizuj/Odrzuć, instalacja w tle (PackageI…",
+  "done": true
+ },
+ "step_13": {
+  "desc": "kanał daily: VERSIONING (X.Y.0-daily.N, kod −500+N, PATCH ≤ 499), build.sh DAILY_N, check_apk, .github/workflows/daily.yml (pre-release „daily”)",
+  "done": true
+ },
+ "step_14": {
+  "desc": "AUD2-1 kopia zapasowa: allowBackup=false, dataExtractionRules bez tabs.dat i skrótów",
+  "done": true
+ },
+ "step_15": {
+  "desc": "AUD2-2 stan kart: biała lista klas JDK; AUD2-3 _data tylko od media/downloads; AUD2-4 file:// przez allowedLocation, skróty podpisane HMAC",
+  "done": true
+ },
+ "step_16": {
+  "desc": "AUD2-5 logi bez komunikatów wyjątków (AppLog); AUD2-6 bez kopii bufora przy czyszczeniu kolorowania",
+  "done": true
+ },
+ "step_17": {
+  "desc": "AUD2-7 apply.py bez martwych funkcji; AUD2-8 wspólny Ui.main, FolderLister z alive; AUD2-9 motywy w themes.bin (−3,8 KB); AUD2-10 colorpicker minifikowany (−0,6 KB)",
+  "done": true
+ },
+ "step_18": {
+  "desc": "AUD3 aktualizacje: SHA-256 wymagane, linie wersji z opisu tylko jako całe wiersze (ostatnie), daily = kod −500+N i zgodna nazwa, host pobierania github.com/*.githubuserc…",
+  "done": true
+ },
+ "step_19": {
+  "desc": "AUD3 bezpieczeństwo: URI dokumentu mapowany na ścieżkę tylko po udanym otwarciu (grant nadawcy), uri_bridge.xml poza transferem między urządzeniami, klucz skrótów synchr…",
+  "done": true
+ },
+ "step_20": {
+  "desc": "AUD3 Zamień wszystko liczone w tle (duże pliki bez blokady ekranu)",
+  "done": true
+ },
+ "step_21": {
+  "desc": "AUD3 kanał daily: zapis tylko w jobie publikacji, akcje po SHA, trap na klucz, publikacja bez kasowania wydania, N --first-parent, opis bez linii technicznych z commitów…",
+  "done": true
+ },
+ "step_22": {
+  "desc": "build testowy c24728624771ca53d26ab79b3dd6489300c036f4c49022a14d903e437800b691 – check_apk OK vs 2.0.0, 951,5 KB (−129,7 KB vs 2.0.0), testy hosta 848",
+  "done": true
+ },
+ "step_23": {
+  "desc": "ponowne otwarcie pliku z innej aplikacji przy aplikacji w tle: onNewIntent woła super, brak dostępu do URI = komunikat zamiast ciszy (zgłoszenie z testu)",
+  "done": true
+ },
+ "step_24": {
+  "desc": "build testowy c4a9f093914a96b31687c8c3cd754c61cbe5d978b31eda40c0749a2e9a38881c – check_apk OK vs 2.0.0",
+  "done": true
+ },
+ "step_25": {
+  "desc": "ponowne otwarcie tego samego pliku z innej aplikacji przy edytorze w tle: CodeActivity singleTask (przy standard intencja równa startowej tylko przywracała zadanie); onN…",
+  "done": true
+ },
+ "step_26": {
+  "desc": "audyt poprawek AUD3: updatePending przed commit sesji (usuwany przy błędzie), Zamień wszystko – okno nie do zamknięcia w trakcie, log błędu, bez zamiany przy zmienionym …",
+  "done": true
+ },
+ "step_27": {
+  "desc": "build testowy 84cff03b5c0dacd88fe17924597c316f4907495debf70de3e20ed516f2285128 – check_apk OK vs 2.0.0 (launchMode=singleTask), testy hosta 848",
+  "done": true
+ },
+ "step_28": {
+  "desc": "karty nie wracały po zamknięciu aplikacji (regresja AUD2-2): biała lista odrzucała Object[] z wnętrza Vector (undo) – cały tabs.dat nieczytelny; tablica Object[] dozwolo…",
+  "done": true
+ },
+ "step_29": {
+  "desc": "build testowy b54098d74863f3583e10cd25ed24050908163f6ef95ef96b32c6936a3058eecc – check_apk OK vs 2.0.0, testy hosta 849",
+  "done": true
+ },
+ "step_30": {
+  "desc": "drobne z audytu nowego kodu: otwieranie content:// w tle (IntentOpen), powiadomienie potwierdzenia aktualizacji tylko gdy aplikacja w tle, osobny komunikat braku pamięci…",
+  "done": true
+ },
+ "step_31": {
+  "desc": "wybór motywu jako ekran z listą kart (jak Motywy użytkownika), tylko do wyboru; karuzela zostaje przy kopiowaniu motywu wbudowanego",
+  "done": true
+ },
+ "step_32": {
+  "desc": "build testowy 2.1.0-daily.13 (102000513) a10fde41191c08fef7cbd70ede88b184bbc5a08e1d5754ee0061daa498152831 – check_apk OK vs 2.0.0, testy hosta 849",
+  "done": true
+ },
+ "step_33": {
+  "desc": "„Motywy użytkownika” → „Kreator motywów” (podpis „Twórz własne motywy kolorystyczne”); nagłówek listy z poprawną liczbą mnogą (plurals EN/PL)",
+  "done": true
+ },
+ "step_34": {
+  "desc": "kopia motywu wbudowanego przez listę kart zamiast karuzeli (ThemeCarousel usunięta, martwe napisy theme_current/pick/copy/custom); ikona z warstwą monochrome (motywy iko…",
+  "done": true
+ },
+ "step_35": {
+  "desc": "daily.yml: zopfli z przypiętym kołem (CI pakuje APK jak build lokalny, ok. −5 %) i pamięć podręczna pobranych narzędzi (actions/cache, tc/dl)",
+  "done": true
+ },
+ "step_36": {
+  "desc": "CI: wspólny build.yml (daily i stable), release.yml – stable z main za bramką (wiersz w w PROGRESS, brak otwartych wierszy, RELEASE_NOTES.md); zgoda stała zapisana w RUL…",
+  "done": true
+ },
+ "step_37": {
+  "desc": "build testowy 2.1.0-daily.19 (102000519) 30170c77918cd21fd3b743bd5b46ed766c603bc3dbd795932fe5e1fcbd5a4027 – wybór motywu jako lista kart; check_apk OK vs 2.0.0, testy ho…",
+  "done": true
+ },
+ "step_38": {
+  "desc": "build testowy 2.1.0-daily.21 (102000521) c4bccd915c3aa5604a4aea7b1103c5372feefaecd40e124e4091a8bc2ec1894e – Kreator motywów; check_apk OK vs 2.0.0",
+  "done": true
+ },
+ "step_39": {
+  "desc": "test na telefonie: DEVICE_TESTS 13–34 ok (potwierdzone przez właściciela 2026-12-15)",
+  "done": true
+ },
+ "step_40": {
+  "desc": "assets/fonts w repo: czcionki edytora odchudzane przy buildzie (fonttools, przypięte koło w CI), lista z fonts.psv; test hosta apply.py + kompilacja Kotlin OK; telefon: …",
+  "done": true
+ },
+ "step_41": {
+  "desc": "assets/fonts w repo: czcionki edytora odchudzane fonttools przy buildzie, lista z fonts.psv",
+  "done": true
+ },
+ "step_42": {
+  "desc": "assets/themes i assets/syntax w repo jako źródła (themes.bin, modes.bin), mapa assets/BUILD_MAP.md",
+  "done": true
+ },
+ "step_43": {
+  "desc": "baza: poprawki koloru paska nawigacji (EditorLook, AppUi, Ustawienia, Motywy) – build testowy 2.1.0-daily.34, potwierdzone na telefonie",
+  "done": true
+ },
+ "step_44": {
+  "desc": "postęp i plan: progress/*.json zamiast PROGRESS.psv i BACKLOG.psv, tools/progress.py, bramka release.yml czyta progress/current.json",
+  "done": true
+ },
+ "step_45": {
+  "desc": "polityka wersji X.Y.Z bez kanałów: zapisana w VERSIONING.md; usunięte daily.yml, daily_n.sh, DAILY_BASE",
+  "done": true
+ },
+ "step_46": {
+  "desc": "F4 Ctrl+J: zaznacz następne wystąpienie zaznaczonego tekstu (zawijanie; bez zaznaczenia słowo przy kursorze) [M]",
+  "done": false
+ },
+ "step_47": {
+  "desc": "F5 Ctrl+M: skok do pary nawiasów ()[]{} (pomija napisy/komentarze wg tokenów, jeśli tanio) [M]",
+  "done": false
+ },
+ "step_48": {
+  "desc": "F6 formatuj JSON na żądanie z menu (≤256 KB, w tle z przerwaniem; nie formatować przy wczytaniu) [M]",
+  "done": false
+ },
+ "step_49": {
+  "desc": "patch Z: skróty Ctrl+C / Ctrl+X / Ctrl+V (kopiuj/wytnij/wklej) w edytorze – brak uniemożliwia normalne użytkowanie [S, ryzyko niskie]; punkt DEVICE_TESTS",
+  "done": false
+ },
+ "step_50": {
+  "desc": "motyw z czcionką: pole font w motywie zastępuje czcionkę edytora; motyw tam gdzie dotąd, plik czcionki tam gdzie czcionki użytkownika; motywy systemowe bez zmian [M]",
+  "done": false
+ },
+ "step_51": {
+  "desc": "napisy: „Krój czcionki” → „Czcionka” (EN/PL); zarządzanie czcionkami użytkownika jako osobna opcja w ustawieniach edytora [S]",
+  "done": false
+ },
+ "step_52": {
+  "desc": "aktualizacje: release notes bieżącej wersji widoczne na stałe w ekranie Aktualizacje [S]",
+  "done": false
+ },
+ "step_53": {
+  "desc": "aktualizacje: usunąć kanał daily (UpdateInfo, Updater, Preferences, pomoc, DAILY_N w build.sh i check_apk, testy hosta); wydania stable bez ograniczeń czasowych [M]",
+  "done": false
+ },
+ "step_54": {
+  "desc": "wersjonowanie: kod = 100000000 + X·1e6 + Y·1e3 + Z, Z do 999; X (brak zgodności wstecz) bumpuje dataVersion i wymusza czyszczenie cache (LegacyData) [S]",
+  "done": false
+ },
+ "step_55": {
+  "desc": "REL3 audyt i usunięcie martwego i przestarzałego kodu (skill audit, CLEAN1: dead R, DTD w APK) [M]",
+  "done": false
+ },
+ "step_56": {
+  "desc": "REL4 light theme domyślny, gdy system ma jasny motyw; kontrast względem themes.bin [M]",
+  "done": false
+ },
+ "step_57": {
+  "desc": "REL5 targetSdk 35+ (edge-to-edge) z tabelą przesunięć widoków (status/nav/IME/cutout) tak, by zachować pozycje; B2 (36, predictive back) osobno [L]",
+  "done": false
+ },
+ "step_58": {
+  "desc": "REL6 użycie pamięci masowej (zrzut: aplikacja 1,7 / dane 4,3 / cache 1,4 MB): co generuje (filesDir, uri_docs, share, update) i optymalizacja [S]",
+  "done": false
+ },
+ "step_59": {
+  "desc": "ANL1/AUD1-11 pomiar na telefonie: benchmark silnika kolorowania, próg 256 Ki, podwójny bufor [M]",
+  "done": false
+ },
+ "step_60": {
+  "desc": "DEVICE_TESTS 35: lista czcionek z assets/fonts; potem punkty nowych zmian (Ctrl+C/X/V, motyw z czcionką, Czcionka, notatki) [telefon]",
+  "done": false
+ },
+ "step_61": {
+  "desc": "branże: usunąć zbędne gałęzie (build/*, fix/* nawigacji, daily; feature/editor-engine-2026-12 i claude/…-0c2a51 do decyzji) – wymaga właściciela (sesja nie ma uprawnień do usuwania)",
+  "done": false
+ },
+ "step_62": {
+  "desc": "wydanie 2.1.0 stable: audyt (skill audit), RELEASE_NOTES.md pokazane właścicielowi, progress 100 → commit na main → release.yml [w]",
+  "done": false
+ },
+ "progress": 73
+}

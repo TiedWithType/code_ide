@@ -53,11 +53,10 @@ Step-by-step instructions: [docs/README.md](docs/README.md). **“Visual Impress
 
 `<x>`/`<name>` in a shortcut are variables: whatever you type there is inserted into the body (the older `${name}` form still works; a literal `<T>` around a variable is written `<<T>>`). `${0}` is the final caret position; `${1:text}` is a Tab-able field.
 
-### Update channels (from 2.1.0)
-- **Stable** – [Releases](../../releases) `vX.Y.Z`, tested on a phone before publishing.
-- **Daily** – pre-release [`daily`](../../releases/tag/daily), built automatically from the branch `daily` on every push; no guarantee that fixes are complete or that it works at all.
+### Updates (from 2.1.0)
+Releases are published as [Releases](../../releases) `vX.Y.Z`, tested on a phone before publishing.
 
-The app checks the chosen channel in Settings → Updates (also in the menu) and can ask before updating or update in the background. See [VERSIONING.md](VERSIONING.md#channels).
+The app checks for updates in Settings → Updates (also in the menu) and can ask before updating or update in the background. See [VERSIONING.md](VERSIONING.md#channels).
 
 ### Build
 Sources of one release: `android/<version>/` (`build.sh`, `patches/apply.py`, Kotlin in `patches/kotlin`, host tests in `test/`). It is built from the **published APK of the previous release**; `tools/check_apk.sh` verifies the result. Syntax modes: `assets/syntax/`, Emmet: `android/emmet/`. See [CLAUDE.md](CLAUDE.md), [VERSIONING.md](VERSIONING.md), [RULES.md](RULES.md).
@@ -103,11 +102,10 @@ Instrukcja krok po kroku: [docs/README.md](docs/README.md#polski). **„Wrażeni
 
 `<x>`/`<name>` w skrócie to zmienne: wpisany tekst trafia do treści (starsza forma `${name}` nadal działa; dosłowne `<T>` wokół zmiennej zapisuje się `<<T>>`). `${0}` to końcowa pozycja kursora, `${1:tekst}` — pole przełączane Tabem.
 
-### Kanały aktualizacji (od 2.1.0)
-- **Stabilny** – [Releases](../../releases) `vX.Y.Z`, sprawdzone na telefonie przed publikacją.
-- **Daily** – pre-release [`daily`](../../releases/tag/daily), budowany automatycznie z gałęzi `daily` przy każdym pushu; bez gwarancji poprawek ani działania.
+### Aktualizacje (od 2.1.0)
+Wydania ukazują się jako [Releases](../../releases) `vX.Y.Z`, przetestowane na telefonie przed publikacją.
 
-Aplikacja sprawdza wybrany kanał w Ustawieniach → Aktualizacje (także w menu) i może pytać przed aktualizacją albo aktualizować się w tle. Zob. [VERSIONING.md](VERSIONING.md#channels).
+Aplikacja sprawdza aktualizacje w Ustawieniach → Aktualizacje (także w menu) i może pytać przed aktualizacją albo aktualizować się w tle. Zob. [VERSIONING.md](VERSIONING.md).
 
 ### Budowanie
 Źródła jednego wydania: `android/<wersja>/` (`build.sh`, `patches/apply.py`, Kotlin w `patches/kotlin`, testy hosta w `test/`). Buduje się z **opublikowanego APK poprzedniego wydania**; wynik sprawdza `tools/check_apk.sh`. Tryby składni: `assets/syntax/`, Emmet: `android/emmet/`. Zob. [CLAUDE.md](CLAUDE.md), [VERSIONING.md](VERSIONING.md), [RULES.md](RULES.md).
