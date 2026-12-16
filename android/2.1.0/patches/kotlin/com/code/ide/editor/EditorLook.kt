@@ -3,8 +3,11 @@ package com.code.ide.editor
 import com.code.ide.CodeActivity
 
 import android.app.AlertDialog
+import android.graphics.Color
 import android.preference.PreferenceManager
 import android.text.InputType.*
+import android.view.WindowInsetsController
+import android.view.WindowManager
 import com.code.ide.document.Document
 import com.code.ide.theme.Theme
 import com.code.ide.util.FontTypes
@@ -21,6 +24,31 @@ object EditorLook {
     private const val PLAIN = TYPE_CLASS_TEXT or TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or TYPE_TEXT_FLAG_MULTI_LINE or
         TYPE_TEXT_FLAG_AUTO_COMPLETE or TYPE_TEXT_FLAG_NO_SUGGESTIONS
 
+    /**
+     * Pasek systemowy musi używać tego samego tła co edytor. W przeciwnym razie Android
+     * pozostawia kolor zadeklarowany w bazowym motywie APK (zwykle czarny).
+     *
+     * Aplikacja ma minSdk 31, więc natywny WindowInsetsController jest dostępny.
+     * Wyłączamy systemowy scrim kontrastu, aby Android nie nakładał własnej warstwy
+     * na kolor paska w nawigacji trzema przyciskami.
+     */
+    @Suppress("DEPRECATION")
+    private fun applyNavigationBar(a: CodeActivity, color: Int) {
+        val window = a.window
+        window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+        window.navigationBarColor = color
+        window.navigationBarDividerColor = color
+        window.isNavigationBarContrastEnforced = false
+
+        val lightBar = Color.luminance(color) > 0.179f
+        val appearance = if (lightBar) WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS else 0
+        window.insetsController?.setSystemBarsAppearance(
+            appearance,
+            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+        )
+    }
+
     /** Motyw o numerze z preferencji na tło, tekst, numery linii i kolor nawiasów; zwraca go do pola currentTheme. */
     @JvmStatic fun theme(a: CodeActivity, id: String?): Theme {
         val t = Theme.getTheme(id?.trim()?.toIntOrNull() ?: 0, a.applicationContext)
@@ -29,6 +57,7 @@ object EditorLook {
         a.editorInnerLayout.setBackgroundColor(bg)
         a.editorOuterLayout.setBackgroundColor(bg)
         AppUi.windowBackground(a, bg)
+        applyNavigationBar(a, bg)
         a.textEditor.setBackgroundColor(bg)
         a.lineNumbers.setBackgroundColor(bg)
         a.textEditor.setTextColor(fg)

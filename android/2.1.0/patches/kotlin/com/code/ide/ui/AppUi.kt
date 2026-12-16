@@ -4,8 +4,11 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.DialogInterface
 import android.graphics.Typeface
+import android.graphics.Color
 import android.util.TypedValue
 import android.view.View
+import android.view.WindowInsetsController
+import android.view.WindowManager
 import android.view.ViewGroup
 import android.widget.TextView
 
@@ -63,6 +66,25 @@ object AppUi {
     @JvmStatic
     fun applyFont(view: View) {
         font(view.context)?.let { fonts(view, it) }
+    }
+
+    /** Kolor paska nawigacyjnego zgodny z tłem danego ekranu, także poza edytorem. */
+    @JvmStatic
+    @Suppress("DEPRECATION")
+    fun applyNavigationBar(activity: android.app.Activity, color: Int) {
+        val window = activity.window
+        window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+        window.navigationBarColor = color
+        window.navigationBarDividerColor = color
+        window.isNavigationBarContrastEnforced = false
+
+        val lightBar = Color.luminance(color) > 0.179f
+        val appearance = if (lightBar) WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS else 0
+        window.insetsController?.setSystemBarsAppearance(
+            appearance,
+            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+        )
     }
 
     /** Tło okna w kolorze motywu edytora (M7): przy przejściach i obrocie nie mignie inne tło. */
