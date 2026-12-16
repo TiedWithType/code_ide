@@ -14,10 +14,10 @@ tools/agent_log.py|podgląd działań subagentów (nadzorca model-supervisor i j
 tools/size_report.sh|rozmiar APK według sekcji (ZIP), z drugim APK – różnice
 tools/serial_compat.sh, tools/serial/|zgodność serializacji Java kart (tabs.dat) między dwoma APK 2.x: SUID i pola + przenoszenie obiektów w obie strony (dex2jar, 2 classloadery); APK sprzed 2.0.0 pominięty; check_apk z 3. argumentem
 tools/engine_dump.sh, tools/engine/|silnik składni aplikacji z APK na JVM (dex2jar, zaślepki Context/AssetManager/Log, AppDump); --diff STARY NOWY = test różnicowy tokenów (check_apk z 3. argumentem)
-syntax/modes/|tryby jEdit xmode – źródło prawdy; catalog: nazwy WIELKIE bez łączników, A–Z
-syntax/tests/|cases.xml (przypadki EXPECT: 1. wystąpienie tekstu ma typ), EngineRegression.java (globTests)
-syntax/tools/|Dump (tokeny), CommentProbe, NumProbe, audit.py (audyt statyczny)
-syntax/TEST_RESULTS.txt|1. wiersz = wynik EngineRegression (aktualizuj przy nowym przypadku)
+assets/syntax/modes/|tryby jEdit xmode – źródło prawdy; catalog: nazwy WIELKIE bez łączników, A–Z
+assets/syntax/tests/|cases.xml (przypadki EXPECT: 1. wystąpienie tekstu ma typ), EngineRegression.java (globTests)
+assets/syntax/tools/|Dump (tokeny), CommentProbe, NumProbe, audit.py (audyt statyczny)
+assets/syntax/TEST_RESULTS.txt|1. wiersz = wynik EngineRegression (aktualizuj przy nowym przypadku)
 android/emmet/|adapter.js (rozwinięcia, podpowiedzi, htmlContext), build.cjs, test.cjs; bundle → android/<wersja>/patches/assets/emmet/emmet.js
 android/2.0.0/build.sh|BAZA.apk KEY CERT OUT: apktool d → apply.py → wersja w apktool.yml → apktool b → classes3.dex → zipalign → podpis
 android/2.0.0/patches/apply.py|VERSION/CODENAME/PREV, --version-code, --check-modes; łatki przyrostowe względem PREV (kroki poprzedniego wydania są w bazowym APK, historia w tagu v1.0.0); help_version, syntax_modes (minifikacja + kontrola drzewa XML + compile_xml: tryby skompilowane, --compile-modes/--decompile-modes), compress_dex, manifest, base64, dead_resources

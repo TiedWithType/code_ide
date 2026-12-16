@@ -60,7 +60,7 @@ Step-by-step instructions: [docs/README.md](docs/README.md). **“Visual Impress
 The app checks the chosen channel in Settings → Updates (also in the menu) and can ask before updating or update in the background. See [VERSIONING.md](VERSIONING.md#channels).
 
 ### Build
-Sources of one release: `android/<version>/` (`build.sh`, `patches/apply.py`, Kotlin in `patches/kotlin`, host tests in `test/`). It is built from the **published APK of the previous release**; `tools/check_apk.sh` verifies the result. Syntax modes: `syntax/`, Emmet: `android/emmet/`. See [CLAUDE.md](CLAUDE.md), [VERSIONING.md](VERSIONING.md), [RULES.md](RULES.md).
+Sources of one release: `android/<version>/` (`build.sh`, `patches/apply.py`, Kotlin in `patches/kotlin`, host tests in `test/`). It is built from the **published APK of the previous release**; `tools/check_apk.sh` verifies the result. Syntax modes: `assets/syntax/`, Emmet: `android/emmet/`. See [CLAUDE.md](CLAUDE.md), [VERSIONING.md](VERSIONING.md), [RULES.md](RULES.md).
 
 ### History
 1.x “Inkwell” (1.0.0) is on the [Releases](../../releases) page. Releases before 1.0.0 (dated, “Expressive You”) are kept with their full history on the branch [`expressive-you`](../../tree/expressive-you); their APKs are in [Releases](../../releases).
@@ -110,7 +110,7 @@ Instrukcja krok po kroku: [docs/README.md](docs/README.md#polski). **„Wrażeni
 Aplikacja sprawdza wybrany kanał w Ustawieniach → Aktualizacje (także w menu) i może pytać przed aktualizacją albo aktualizować się w tle. Zob. [VERSIONING.md](VERSIONING.md#channels).
 
 ### Budowanie
-Źródła jednego wydania: `android/<wersja>/` (`build.sh`, `patches/apply.py`, Kotlin w `patches/kotlin`, testy hosta w `test/`). Buduje się z **opublikowanego APK poprzedniego wydania**; wynik sprawdza `tools/check_apk.sh`. Tryby składni: `syntax/`, Emmet: `android/emmet/`. Zob. [CLAUDE.md](CLAUDE.md), [VERSIONING.md](VERSIONING.md), [RULES.md](RULES.md).
+Źródła jednego wydania: `android/<wersja>/` (`build.sh`, `patches/apply.py`, Kotlin w `patches/kotlin`, testy hosta w `test/`). Buduje się z **opublikowanego APK poprzedniego wydania**; wynik sprawdza `tools/check_apk.sh`. Tryby składni: `assets/syntax/`, Emmet: `android/emmet/`. Zob. [CLAUDE.md](CLAUDE.md), [VERSIONING.md](VERSIONING.md), [RULES.md](RULES.md).
 
 ### Historia
 1.x „Inkwell” (1.0.0) – na stronie [Releases](../../releases). Wydania przed 1.0.0 (datowane, „Expressive You”) są z pełną historią na gałęzi [`expressive-you`](../../tree/expressive-you); ich APK — w [Releases](../../releases).

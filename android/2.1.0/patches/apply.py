@@ -7,7 +7,7 @@ w całości do classes3.dex. Wersję w `apktool.yml` ustawia `build.sh`. Histori
 
 Użycie: apply.py <projekt apktool> <katalog łatki>
         apply.py --version-code
-        apply.py --check-modes <tryby z APK> <syntax/modes>    (kontrola w tools/check_apk.sh)"""
+        apply.py --check-modes <tryby z APK> <assets/syntax/modes>    (kontrola w tools/check_apk.sh)"""
 import pathlib, re, shutil, struct, sys
 
 VERSION = '2.1.0'
@@ -60,7 +60,7 @@ def _same_tree(a, b, where):
 
 
 def minified_modes(repo_modes):
-    """{nazwa: bajty} – zminifikowane tryby z syntax/modes, każdy sprawdzony parserem XML."""
+    """{nazwa: bajty} – zminifikowane tryby z assets/syntax/modes, każdy sprawdzony parserem XML."""
     out = {}
     for f in sorted(repo_modes.iterdir()):
         if f.suffix != '.xml' and f.name != 'catalog': continue
@@ -155,7 +155,7 @@ def compiled_modes(repo_modes):
 
 def syntax_modes(R, repo):
     dst = R/'assets/syntax/modes'
-    modes = compiled_modes(repo/'syntax/modes')
+    modes = compiled_modes(repo/'assets/syntax/modes')
     gone = {f.name for f in dst.iterdir()} - set(modes)
     for name in gone: (dst/name).unlink()
     before = sum(f.stat().st_size for f in dst.iterdir())
@@ -340,7 +340,7 @@ def aud1_drawer_source(R):
 
 def aud1_modes_pack(R, repo):
     """AUD1-9: assets/syntax/modes/* → assets/syntax/modes.bin."""
-    d = R/'assets/syntax/modes'; modes = compiled_modes(repo/'syntax/modes')
+    d = R/'assets/syntax/modes'; modes = compiled_modes(repo/'assets/syntax/modes')
     before = sum(f.stat().st_size for f in d.iterdir()); shutil.rmtree(d)
     (R/'assets/syntax/modes.bin').write_bytes(pack_modes(modes))
     print(f'  AUD1-9 składnia: {len(modes)} trybów w modes.bin ({before} B w plikach → {(R/"assets/syntax/modes.bin").stat().st_size} B)')
@@ -538,7 +538,7 @@ def main(root, patch):
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['--version-code']: print(version_code(VERSION)); sys.exit()
-    if sys.argv[1:2] == ['--compile-modes']:   # syntax/modes → katalog (testy hosta)
+    if sys.argv[1:2] == ['--compile-modes']:   # assets/syntax/modes → katalog (testy hosta)
         out = pathlib.Path(sys.argv[3]); out.mkdir(parents=True, exist_ok=True)
         for n, b in compiled_modes(pathlib.Path(sys.argv[2])).items(): (out/n).write_bytes(b)
         if len(sys.argv) > 4:   # opcjonalnie zminifikowany XML (to, co aplikacja czytała do 1.0.0)
@@ -548,7 +548,7 @@ if __name__ == '__main__':
     if sys.argv[1:2] == ['--decompile-modes']:   # katalog z APK → XML w miejscu (narzędzia jEdit)
         for f in pathlib.Path(sys.argv[2]).iterdir(): f.write_bytes(decompile_xml(f.read_bytes()))
         sys.exit()
-    if sys.argv[1:2] == ['--pack-modes']:   # syntax/modes → modes.bin (testy hosta: ModePack)
+    if sys.argv[1:2] == ['--pack-modes']:   # assets/syntax/modes → modes.bin (testy hosta: ModePack)
         pathlib.Path(sys.argv[3]).write_bytes(pack_modes(compiled_modes(pathlib.Path(sys.argv[2])))); sys.exit()
     if sys.argv[1:2] == ['--unpack-modes']:   # assets/syntax z modes.bin → assets/syntax/modes/ (narzędzia; modes.bin zostaje)
         s = pathlib.Path(sys.argv[2]); b = s/'modes.bin'

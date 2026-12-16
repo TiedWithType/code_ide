@@ -18,9 +18,9 @@ javac -nowarn -source 11 -target 11 -cp "$ANDROID_JAR" -d "$W/stubs" $(find "$P/
 "$KOTLINC" -jvm-target 11 -nowarn -cp "$ANDROID_JAR:$W/stubs$CP" -d "$W/kt" $(find "$P/kotlin" -name "*.kt") 2>&1 | grep -v '^warning' || true
 "$KOTLINC" -jvm-target 11 -nowarn -Xfriend-paths="$W/kt" -cp "$W/kt:$JSON_JAR:$ANDROID_JAR:$W/stubs" -d "$W/t" "$HERE/HostTests.kt" 2>&1 | grep -v '^warning' || true
 # tryby skompilowane jak w apply.py (CompiledXml) + ich dekompilacja Pythonem, dla testu compiledModes
-python3 -I "$P/apply.py" --compile-modes "$HERE/../../../syntax/modes" "$W/modes-bin" "$W/modes-min"
+python3 -I "$P/apply.py" --compile-modes "$HERE/../../../assets/syntax/modes" "$W/modes-bin" "$W/modes-min"
 cp -r "$W/modes-bin" "$W/modes-py" && python3 -I "$P/apply.py" --decompile-modes "$W/modes-py"
-python3 -I "$P/apply.py" --pack-modes "$HERE/../../../syntax/modes" "$W/modes.pack"
+python3 -I "$P/apply.py" --pack-modes "$HERE/../../../assets/syntax/modes" "$W/modes.pack"
 REAL=""; JVMOPT=""
 if [ -n "${BASE_APK:-}" ]; then
   mkdir -p "$W/apk" "$W/real"; (cd "$W/apk" && unzip -q -o "$BASE_APK" 'classes*.dex')

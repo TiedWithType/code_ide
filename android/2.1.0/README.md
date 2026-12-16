@@ -70,7 +70,7 @@ sh tools/size_report.sh OUT.apk BAZA_2.0.0.apk
   `.idsig`: `65f2f8d260339f4d9195662a046e487b49e81e1eeddc6a4706a502d0bcbb4361`;
   936,5 KB (−144,7 KB vs 2.0.0).
 - `check_apk` (vs 2.0.0): wszystko OK – SemVer 102001000, certyfikat `1cb5322e…ef57`, verify_links 597/0, D8,
-  tryby = `syntax/modes`, regresja jEdit 0 błędów, tokeny silnika (czytającego `modes.bin`) identyczne z 2.0.0,
+  tryby = `assets/syntax/modes`, regresja jEdit 0 błędów, tokeny silnika (czytającego `modes.bin`) identyczne z 2.0.0,
   karty zgodne, Emmet 106 + 19, testy hosta 818.
 - Telefon: punkty 1–12 potwierdzone (build 88d1ba5c).
 
