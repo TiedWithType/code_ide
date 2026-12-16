@@ -741,16 +741,19 @@ fun fileShare() {
 fun editorKeys() {
     val acts = com.code.ide.editor.EditorKeys.ACTIONS
     eq("EditorKeys: klucze unikalne", acts.map { it.key }.toSet().size, acts.size)
-    eq("EditorKeys: 27 skrótów (1.0.0 bez *_enc, listy dokumentów i schowka)", acts.size, 27)
-    check("EditorKeys: schowek natywny pola (bez własnych skrótów, M5m)",
-        listOf("shortcut_cut", "shortcut_copy", "shortcut_paste", "shortcut_select_all").none { k -> acts.any { it.key == k } })
+    eq("EditorKeys: 30 skrótów (bez *_enc i listy dokumentów)", acts.size, 30)
+    check("EditorKeys: skróty schowka", listOf("shortcut_cut", "shortcut_copy", "shortcut_paste").all { k ->
+        acts.any { it.key == k } })
     check("EditorKeys: bez skrótów kodowania", acts.none { it.key.endsWith("_enc") })
     check("EditorKeys: każda akcja w kategorii", acts.all { it.group in com.code.ide.editor.EditorKeys.GROUPS })
     val d = acts.associate { it.key to it.default }
     eq("EditorKeys: domyślne jak 1.0.0", listOf(d["shortcut_save_file"], d["shortcut_prev_tab"], d["shortcut_exit"]),
         listOf("1,0,0,47", "1,1,0,61", "1,1,0,45"))
+    eq("EditorKeys: domyślne skróty schowka",
+        listOf(d["shortcut_cut"], d["shortcut_copy"], d["shortcut_paste"]),
+        listOf("1,0,0,52", "1,0,0,31", "1,0,0,50"))
     check("EditorKeys: bez listy dokumentów (M5d)", "shortcut_document_list" !in d)
-    eq("Ustawienia: grupy z rejestru", com.code.ide.settings.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 27)
+    eq("Ustawienia: grupy z rejestru", com.code.ide.settings.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 30)
 }
 
 fun previewUnmark() {
