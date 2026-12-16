@@ -346,14 +346,16 @@ def aud1_modes_pack(R, repo):
     print(f'  AUD1-9 składnia: {len(modes)} trybów w modes.bin ({before} B w plikach → {(R/"assets/syntax/modes.bin").stat().st_size} B)')
 
 
-def aud2_themes_pack(R):
-    """AUD2-9: assets/themes/*.json (19 plików, ~1,7 KB nagłówków ZIP) → assets/themes/themes.bin (Theme.builtinFiles)."""
-    d = R/'assets/themes'; files = {f.name: f.read_bytes() for f in d.iterdir() if f.suffix == '.json'}
-    assert 'config.json' in files and len(files) > 1, 'brak motywów'
-    for f in d.iterdir(): f.unlink()
+def aud2_themes_pack(R, repo):
+    """AUD2-9 + katalog repo: motywy wbudowane są w repo assets/themes/*.json (config.json = ustawienia domyślne, NN.json = motywy);
+    przy buildzie zastępują assets/themes bazy i trafiają razem do assets/themes/themes.bin (Theme.builtinFiles).
+    Nowy motyw = nowy plik NN.json w katalogu (format: theme/ThemeJson.kt)."""
+    src = repo/'assets/themes'; files = {f.name: f.read_bytes() for f in src.iterdir() if f.suffix == '.json'}
+    assert 'config.json' in files and len(files) > 1, 'assets/themes: brak config.json lub motywów'
+    d = R/'assets/themes'; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True)
     (d/'themes.bin').write_bytes(pack_files(files, first=('config.json',)))
     assert unpack_modes((d/'themes.bin').read_bytes()) == files
-    print(f'  AUD2-9 motywy: {len(files)} plików → themes.bin ({(d/"themes.bin").stat().st_size} B)')
+    print(f'  motywy: {len(files)} plików z repo → themes.bin ({(d/"themes.bin").stat().st_size} B)')
 
 
 UPDATE_STRINGS = {
@@ -521,7 +523,7 @@ def main(root, patch):
     fonts_pack(R, repo)
     aud1_drawer_source(R)
     aud1_modes_pack(R, repo)
-    aud2_themes_pack(R)
+    aud2_themes_pack(R, repo)
     shortcut_dialog(R)
     updates(R)
     theme_text(R)

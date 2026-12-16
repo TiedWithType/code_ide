@@ -58,3 +58,7 @@ REL3|o|2.1.0|M|code|audyt i usunięcie martwego i przestarzałego kodu|S2; skill
 REL4|o|2.1.0|M|ui|light theme gdy system ma jasny motyw|S4; kontrast względem themes.bin
 REL5|o|2.1.0|L|ui|migracja do targetSdk 35+ z tabelą przesunięć widoków (status/nav/IME/cutout)|S5; Opus high; B2 (36, predictive back) osobno; nav-bar fixy z gałęzi fix/settings-navigation-bar-color po decyzji
 REL6|o|2.1.0|S|perf|użycie pamięci masowej: 1,7/4,3/1,4 MB – co generuje i optymalizacja|S3; zrzut daily.34; filesDir, cache uri_docs/share/update
+CH1|o|2.1.0|M|ci|.github/channels.json + workflow czytający konfigurację (gałąź channel/* → kanał), release na build z tagiem i plikami vX.Y.Z_<kanał>_N.apk / -release-notes.md|spec w VERSIONING.md „Channels v2”; zastępuje daily.yml i release.yml na main; keep=N czyści stare wydania
+CH2|o|2.1.0|M|update|aplikacja: kanały z assets/channels.json, lista wydań z API, wybór wg hierarchii (kanał + wyższe rangi, najwyższy versionCode), notatki z pliku -release-notes.md w oknie aktualizacji|UpdateInfo.kt, Updater.kt; testy hosta parse/wybór
+CH3|o|2.1.0|S|repo|uzgodnić z właścicielem rolę main i migrację z gałęzi daily/main na channel/*|właściciel decyduje; stable nadal za bramką PROGRESS
+CH4|o|2.1.0|S|repo|katalog assets/ jako źródło motywów i czcionek (zrobione), mapa assets/BUILD_MAP.md; składnia zostaje w syntax/modes|część zrobiona 2026-12-16

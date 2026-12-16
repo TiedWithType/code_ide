@@ -53,3 +53,14 @@ Docs, help, tests, scripts and refactors do not count. Until scope and gap are m
 - targetSdk stays 34: distribution via GitHub, no Play requirement; 35 needs edge-to-edge handling, 36 also predictive back.
 - File tasks (`AsyncTask`, smali) stay; simplify only for a concrete problem (SAF performance, write errors) or when raising targetSdk.
 - 2.0.1 was built and phone-tested but not published: its fixes ship in 2.1.0 (built from Release 2.0.0). A PATCH that waits for the next MINOR may be skipped this way.
+
+### Channels v2 (plan, CH1–CH4 in `BACKLOG.psv`; not yet implemented)
+
+- **Config**: `.github/channels.json` – one entry per channel: `id`, `branch` (must match `channel/*`, e.g. `channel/stable`, `channel/daily`), `rank` (stability, higher = more stable), `prerelease`, `versioning` (`semver` | `daily`), `keep` (how many releases to keep). Workflows read it (a job resolves `github.ref_name` → channel and refuses a branch that is not listed); the build copies it into the APK (`assets/channels.json`), so the app knows the channels without a network call.
+- **Release per build**: tag `vX.Y.Z` (stable) / `vX.Y.Z-<channel>.N`; assets `vX.Y.Z_<channel>_N.apk` and `vX.Y.Z_<channel>_N-release-notes.md` (same base name; stable: `vX.Y.Z.apk` + `vX.Y.Z-release-notes.md`). The notes file is the release notes of that build (stable: `android/X.Y.Z/RELEASE_NOTES.md`; other channels: generated from code commits), shown in the update dialog. Old releases of a channel beyond `keep` are deleted by the workflow.
+- **Hierarchy and priority** (the user picks one channel; Android never downgrades, so the version code decides):
+  1. Candidate set for channel C = releases of C **and of every channel with higher rank** (a daily user also gets stable; a stable user never sees daily).
+  2. The offer is the candidate with the highest `versionCode`; on a tie the higher rank wins. Only an offer with `versionCode` > installed is shown.
+  3. Switching to a more stable channel does not downgrade: the app keeps the installed build until that channel's code exceeds it (a daily install is replaced by `X.Y.0`, since code(X.Y.0) > any `X.Y.0-daily.N`).
+  4. A release must carry `rank`/`channel` in its tag and notes name; one that does not match the config is ignored.
+  5. Branch roles: `channel/stable` publishes stable (gate as now), `channel/daily` replaces the `daily` branch; `main` stays the development line merged into them.
