@@ -1,16 +1,16 @@
 # Testowy build APK dla poprawki paska nawigacyjnego.
-# Uruchamiany wyłącznie na gałęzi build/navigation-bar-theme-color.
-# Wykorzystuje wspólny, zweryfikowany build.yml; publikuje wyłącznie artefakt Actions, bez release.
-name: build-navigation-bar-theme
+# Uruchamiany wyłącznie na gałęzi build/settings-navigation-bar-color.
+# Publikuje wyłącznie artefakt Actions, bez tworzenia GitHub Release.
+name: build-settings-navigation-bar
 on:
   push:
     branches:
-      - build/navigation-bar-theme-color
+      - build/settings-navigation-bar-color
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: build-navigation-bar-theme
+  group: build-settings-navigation-bar
   cancel-in-progress: false
 jobs:
   build:
