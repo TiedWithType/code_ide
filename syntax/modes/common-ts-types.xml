@@ -24,58 +24,60 @@
       <KEYWORD1>unique</KEYWORD1>
       <KEYWORD1>out</KEYWORD1>
       <KEYWORD1>intrinsic</KEYWORD1>
-      <KEYWORD3>any</KEYWORD3>
-      <KEYWORD3>bigint</KEYWORD3>
-      <KEYWORD3>boolean</KEYWORD3>
-      <KEYWORD3>never</KEYWORD3>
-      <KEYWORD3>number</KEYWORD3>
-      <KEYWORD3>object</KEYWORD3>
-      <KEYWORD3>string</KEYWORD3>
-      <KEYWORD3>symbol</KEYWORD3>
-      <KEYWORD3>unknown</KEYWORD3>
+      <!-- Primitive TypeScript types: distinct from built-in runtime objects. -->
+      <KEYWORD4>any</KEYWORD4>
+      <KEYWORD4>bigint</KEYWORD4>
+      <KEYWORD4>boolean</KEYWORD4>
+      <KEYWORD4>never</KEYWORD4>
+      <KEYWORD4>number</KEYWORD4>
+      <KEYWORD4>object</KEYWORD4>
+      <KEYWORD4>string</KEYWORD4>
+      <KEYWORD4>symbol</KEYWORD4>
+      <KEYWORD4>unknown</KEYWORD4>
       <KEYWORD2>module</KEYWORD2>
       <KEYWORD2>require</KEYWORD2>
-      <KEYWORD3>ArrayLike</KEYWORD3>
-      <KEYWORD3>Awaited</KEYWORD3>
-      <KEYWORD3>Partial</KEYWORD3>
-      <KEYWORD3>Required</KEYWORD3>
-      <KEYWORD3>Readonly</KEYWORD3>
-      <KEYWORD3>Record</KEYWORD3>
-      <KEYWORD3>Pick</KEYWORD3>
-      <KEYWORD3>Omit</KEYWORD3>
-      <KEYWORD3>Exclude</KEYWORD3>
-      <KEYWORD3>Extract</KEYWORD3>
-      <KEYWORD3>NonNullable</KEYWORD3>
-      <KEYWORD3>Parameters</KEYWORD3>
-      <KEYWORD3>ConstructorParameters</KEYWORD3>
-      <KEYWORD3>ReturnType</KEYWORD3>
-      <KEYWORD3>InstanceType</KEYWORD3>
-      <KEYWORD3>ThisParameterType</KEYWORD3>
-      <KEYWORD3>OmitThisParameter</KEYWORD3>
-      <KEYWORD3>ThisType</KEYWORD3>
-      <KEYWORD3>Uppercase</KEYWORD3>
-      <KEYWORD3>Lowercase</KEYWORD3>
-      <KEYWORD3>Capitalize</KEYWORD3>
-      <KEYWORD3>Uncapitalize</KEYWORD3>
-      <KEYWORD3>NoInfer</KEYWORD3>
-      <KEYWORD3>PropertyKey</KEYWORD3>
-      <KEYWORD3>PromiseLike</KEYWORD3>
-      <KEYWORD3>Iterable</KEYWORD3>
-      <KEYWORD3>IterableIterator</KEYWORD3>
-      <KEYWORD3>AsyncIterable</KEYWORD3>
-      <KEYWORD3>AsyncIterableIterator</KEYWORD3>
-      <KEYWORD3>ReadonlyArray</KEYWORD3>
-      <KEYWORD3>ReadonlyMap</KEYWORD3>
-      <KEYWORD3>ReadonlySet</KEYWORD3>
-      <KEYWORD3>TemplateStringsArray</KEYWORD3>
-      <KEYWORD3>ClassDecorator</KEYWORD3>
-      <KEYWORD3>MethodDecorator</KEYWORD3>
-      <KEYWORD3>PropertyDecorator</KEYWORD3>
-      <KEYWORD3>ParameterDecorator</KEYWORD3>
-      <KEYWORD3>ClassDecoratorContext</KEYWORD3>
-      <KEYWORD3>ClassMethodDecoratorContext</KEYWORD3>
-      <KEYWORD3>ClassFieldDecoratorContext</KEYWORD3>
-      <KEYWORD3>ClassAccessorDecoratorContext</KEYWORD3>
+      <!-- Standard utility/generic types have their own semantic token. -->
+      <KEYWORD4>ArrayLike</KEYWORD4>
+      <KEYWORD4>Awaited</KEYWORD4>
+      <KEYWORD4>Partial</KEYWORD4>
+      <KEYWORD4>Required</KEYWORD4>
+      <KEYWORD4>Readonly</KEYWORD4>
+      <KEYWORD4>Record</KEYWORD4>
+      <KEYWORD4>Pick</KEYWORD4>
+      <KEYWORD4>Omit</KEYWORD4>
+      <KEYWORD4>Exclude</KEYWORD4>
+      <KEYWORD4>Extract</KEYWORD4>
+      <KEYWORD4>NonNullable</KEYWORD4>
+      <KEYWORD4>Parameters</KEYWORD4>
+      <KEYWORD4>ConstructorParameters</KEYWORD4>
+      <KEYWORD4>ReturnType</KEYWORD4>
+      <KEYWORD4>InstanceType</KEYWORD4>
+      <KEYWORD4>ThisParameterType</KEYWORD4>
+      <KEYWORD4>OmitThisParameter</KEYWORD4>
+      <KEYWORD4>ThisType</KEYWORD4>
+      <KEYWORD4>Uppercase</KEYWORD4>
+      <KEYWORD4>Lowercase</KEYWORD4>
+      <KEYWORD4>Capitalize</KEYWORD4>
+      <KEYWORD4>Uncapitalize</KEYWORD4>
+      <KEYWORD4>NoInfer</KEYWORD4>
+      <KEYWORD4>PropertyKey</KEYWORD4>
+      <KEYWORD4>PromiseLike</KEYWORD4>
+      <KEYWORD4>Iterable</KEYWORD4>
+      <KEYWORD4>IterableIterator</KEYWORD4>
+      <KEYWORD4>AsyncIterable</KEYWORD4>
+      <KEYWORD4>AsyncIterableIterator</KEYWORD4>
+      <KEYWORD4>ReadonlyArray</KEYWORD4>
+      <KEYWORD4>ReadonlyMap</KEYWORD4>
+      <KEYWORD4>ReadonlySet</KEYWORD4>
+      <KEYWORD4>TemplateStringsArray</KEYWORD4>
+      <KEYWORD4>ClassDecorator</KEYWORD4>
+      <KEYWORD4>MethodDecorator</KEYWORD4>
+      <KEYWORD4>PropertyDecorator</KEYWORD4>
+      <KEYWORD4>ParameterDecorator</KEYWORD4>
+      <KEYWORD4>ClassDecoratorContext</KEYWORD4>
+      <KEYWORD4>ClassMethodDecoratorContext</KEYWORD4>
+      <KEYWORD4>ClassFieldDecoratorContext</KEYWORD4>
+      <KEYWORD4>ClassAccessorDecoratorContext</KEYWORD4>
     </KEYWORDS>
   </RULES>
 </MODE>
