@@ -51,6 +51,7 @@ open class ThemePreferences : Activity() {
         scroll = ScrollView(this)
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(root)
+        AppUi.applyNavigationBar(this, AppUi.screenBackground(this))
         val id = savedInstanceState?.getString(STATE_EDIT)
         if (intent?.getBooleanExtra(EXTRA_PICK, false) == true) showThemes(false)
         else if (id != null) openCustom(id) else showList()
