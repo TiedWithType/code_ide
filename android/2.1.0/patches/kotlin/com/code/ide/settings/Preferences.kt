@@ -76,6 +76,7 @@ class Preferences : Activity() {
             descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
         }
         setContentView(ScrollView(this).apply { addView(list) })
+        AppUi.applyNavigationBar(this, AppUi.screenBackground(this))
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
             WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
     }

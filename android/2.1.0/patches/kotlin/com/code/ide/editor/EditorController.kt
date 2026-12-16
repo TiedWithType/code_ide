@@ -120,7 +120,15 @@ object EditorController {
         }
         EditorToolbar.tabs(a)
         @Suppress("DEPRECATION")
-        if (p.getBoolean("lowProfile", false)) a.editorOuterLayout.systemUiVisibility = View.SYSTEM_UI_FLAG_LOW_PROFILE
+        run {
+            // Zmieniaj wyłącznie LOW_PROFILE; nie kasuj flag wyglądu pasków ustawionych przez WindowInsetsController.
+            val decor = a.window.decorView
+            val visibility = decor.systemUiVisibility
+            decor.systemUiVisibility = if (p.getBoolean("lowProfile", false))
+                visibility or View.SYSTEM_UI_FLAG_LOW_PROFILE
+            else
+                visibility and View.SYSTEM_UI_FLAG_LOW_PROFILE.inv()
+        }
         EditorLook.spellAndFont(a)
         EditorLoad.start(a)
         Ui.main.postDelayed({ EditorLayout.menus(a) }, 500)
