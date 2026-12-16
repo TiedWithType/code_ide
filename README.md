@@ -25,7 +25,7 @@ minSdk 31, targetSdk 34, same signing key as 1.0.0. **Data saved by 1.x (tabs, r
 - **Rewritten in Kotlin** – no DroidEdit code left; smaller APK, atomic saving, faster highlighting (modes compiled at build time).
 - **New editor screen** – two-row toolbar, tabs, a *More* sheet; find & replace dialog with regex, `$1` groups and one-step undo; colour picker (HEX/RGB/HSL, alpha, recent colours).
 - **Snippets and code blocks** – separate screens (languages → groups → entries), editor with live preview and warnings, variables in shortcuts (`tbl:<cols>x<rows>`) that also expand when typed partially, snippets composed of other snippets.
-- **Look** – theme carousel with a code preview, custom themes with name and author, your own fonts (TTF/OTF), decimal font size.
+- **Look** – theme carousel with a code preview, custom themes with name and author, your own fonts (TTF/OTF), decimal font size; built-in fonts come from `assets/fonts` (slimmed at build, see `fonts.psv`).
 - **Languages** – picker with real names and search; 28 new modes (R, SQL, SCSS, Vue, Svelte, Zig, Nix…), updated keywords.
 - **Files** – UTF-8 only (other encodings open read-only), coloured file list, clearer storage chooser.
 

@@ -157,7 +157,7 @@ class Preferences : Activity() {
             startActivity(Intent(this, ThemePreferences::class.java))
         }
         // czcionki wbudowane, własne (files/fonts) i działania „Dodaj…”/„Usuń…” na końcu listy; krój pokazany tą czcionką
-        val builtin = arrayOf(FontTypes.DroidSans, FontTypes.SourceCode, FontTypes.Anonymous, FontTypes.DejaVu)
+        val builtin = listOf(FontTypes.DroidSans) + FontUtils.builtinNames(this)
         val custom = CustomFonts.list(this)
         val labels = builtin.toList() + custom.map { CustomFonts.label(it) } + t("custom_font_add") +
             (if (custom.isNotEmpty()) listOf(t("custom_font_remove")) else emptyList())

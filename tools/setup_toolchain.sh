@@ -65,12 +65,13 @@ fi
 
 # zopfli: mniejszy deflate przy przepakowaniu APK (build.sh od 2.1.0; bez modułu – zlib 9). Tylko koło z przypiętą sumą
 # SHA-256 (tools/zopfli-requirements.txt), w venv $T/venv (env.sh dodaje go do PATH); CODE_IDE_NO_PIP=1 pomija.
-if [ -z "${CODE_IDE_NO_PIP:-}" ] && ! python3 -c "import zopfli" 2>/dev/null \
-   && ! "$T/venv/bin/python3" -c "import zopfli" 2>/dev/null; then
+# fonttools (odchudzanie assets/fonts) z tego samego pliku: venv powstaje, gdy brakuje któregokolwiek modułu.
+if [ -z "${CODE_IDE_NO_PIP:-}" ] && ! python3 -c "import zopfli, fontTools" 2>/dev/null \
+   && ! "$T/venv/bin/python3" -c "import zopfli, fontTools" 2>/dev/null; then
   python3 -m venv --clear "$T/venv" \
     && "$T/venv/bin/python3" -m pip install -q --disable-pip-version-check --only-binary=:all: --require-hashes \
          -r "$(dirname "$0")/zopfli-requirements.txt" \
-    || echo "uwaga: brak zopfli (build użyje zlib 9)" >&2
+    || echo "uwaga: brak zopfli/fonttools (zlib 9, czcionki bez odchudzania)" >&2
 fi
 
 printf '#!/bin/sh\nexec java -jar "%s" "$@"\n' "$T/dl/apktool.jar" > "$T/bin/apktool"; chmod +x "$T/bin/apktool"
