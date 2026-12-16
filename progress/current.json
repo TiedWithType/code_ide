@@ -198,8 +198,8 @@
   "done": false
  },
  "step_49": {
-  "desc": "patch Z: skróty Ctrl+C / Ctrl+X / Ctrl+V (kopiuj/wytnij/wklej) w edytorze – brak uniemożliwia normalne użytkowanie [S, ryzyko niskie]; punkt DEVICE_TESTS",
-  "done": false
+  "desc": "patch Z: skróty Ctrl+C / Ctrl+X / Ctrl+V (kopiuj/wytnij/wklej) w edytorze – brak uniemożliwia normalne użytkowanie [S, ryzyko niskie]; punkt DEVICE_TESTS – zrobione: EditorKeys (onTextContextMenuItem), DEVICE_TESTS 36",
+  "done": true
  },
  "step_50": {
   "desc": "motyw z czcionką: pole font w motywie zastępuje czcionkę edytora; motyw tam gdzie dotąd, plik czcionki tam gdzie czcionki użytkownika; motywy systemowe bez zmian [M]",
@@ -253,5 +253,5 @@
   "desc": "wydanie 2.1.0 stable: audyt (skill audit), RELEASE_NOTES.md pokazane właścicielowi, progress 100 → commit na main → release.yml [w]",
   "done": false
  },
- "progress": 73
+ "progress": 74
 }

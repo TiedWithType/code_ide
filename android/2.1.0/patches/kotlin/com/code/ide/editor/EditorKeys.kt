@@ -85,6 +85,16 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
             if (action.key == "shortcut_find_menu" && code == KeyEvent.KEYCODE_SEARCH && !ctrl(e))
                 return done(up) { act("action_find") }
         }
+        // Ctrl+C / X / V / A (także Ctrl z klawisza głośności): schowek i zaznaczenie bez polegania na skrótach widoku;
+        // skrót przypisany przez użytkownika do innej akcji (pętla wyżej) ma pierwszeństwo
+        val clip = if (ctrl(e) && !e.isAltPressed && !e.isShiftPressed) when (code) {
+            KeyEvent.KEYCODE_C -> android.R.id.copy
+            KeyEvent.KEYCODE_X -> android.R.id.cut
+            KeyEvent.KEYCODE_V -> android.R.id.paste
+            KeyEvent.KEYCODE_A -> android.R.id.selectAll
+            else -> 0
+        } else 0
+        if (clip != 0) return done(up) { runCatching { editor.onTextContextMenuItem(clip) } }
         return false
     }
 

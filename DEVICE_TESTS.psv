@@ -34,3 +34,4 @@
 33|ok|2.1.0|motywy|Kreator motywów → „Kopiuj motyw wbudowany…”: lista kart (tylko wbudowane, bieżący zaznaczony); dotknięcie kopiuje i otwiera edytor kopii; Wstecz z listy wraca do Kreatora, z edytora do listy motywów
 34|ok|2.1.0|ikona|ikona aplikacji w motywie ikon Androida 13+ (Ustawienia/tapeta → ikony tematyczne): znak <> barwiony kolorami systemu; na ColorOS sprawdzić, czy ikona przyjmuje styl motywu systemu
 35|n|2.1.0|czcionki|Ustawienia → Wygląd → Czcionka: Fantasque Sans Mono, DM Mono, Space Mono jak dotąd (zapisany wybór zachowany), znaki ♥ ☰ → ≠ │ ┌ w edytorze bez „tofu”; po dodaniu czcionki do assets/fonts pojawia się na liście
+36|n|2.1.0|edytor|klawiatura sprzętowa/Ctrl z klawisza głośności: Ctrl+C kopiuje, Ctrl+X wycina, Ctrl+V wkleja, Ctrl+A zaznacza wszystko; skrót przypisany w Skrótach do innej akcji ma pierwszeństwo
