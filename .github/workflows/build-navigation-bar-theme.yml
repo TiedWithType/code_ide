@@ -1,11 +1,12 @@
 # Testowy build APK dla poprawki paska nawigacyjnego.
-# Uruchamiany wyłącznie na gałęzi build/settings-navigation-bar-color.
+# Build testowy uruchamiany na gałęzi ustawień lub schowka.
 # Publikuje wyłącznie artefakt Actions, bez tworzenia GitHub Release.
 name: build-settings-navigation-bar
 on:
   push:
     branches:
       - build/settings-navigation-bar-color
+      - build/clipboard-shortcuts
   workflow_dispatch:
 permissions:
   contents: read
