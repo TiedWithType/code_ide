@@ -41,7 +41,7 @@ object EditorLook {
         window.navigationBarDividerColor = color
         window.isNavigationBarContrastEnforced = false
 
-        val lightBar = Color.luminance(color) >= 0.5f
+        val lightBar = Color.luminance(color) > 0.179f
         val appearance = if (lightBar) WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS else 0
         window.insetsController?.setSystemBarsAppearance(
             appearance,
