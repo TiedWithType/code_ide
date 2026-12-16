@@ -16,7 +16,7 @@ jobs:
   build:
     uses: ./.github/workflows/build.yml
     with:
-      channel: stable
+      channel: daily
     secrets: inherit
     permissions:
       contents: read
