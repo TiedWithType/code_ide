@@ -868,7 +868,7 @@ fun editorKeyFeatures() {
     check("JSON: zachowuje BOM i CRLF", bom.startsWith("\uFEFF") && bom.contains("\r\n") && bom.endsWith("\r\n"))
     val largeNumber = "1234567890123456789012345678901234567890"
     check("JSON: zachowuje precyzję dużych liczb",
-        EditorKeyFeatures.formatJson("{\\"id\\":$largeNumber}").contains(largeNumber))
+        EditorKeyFeatures.formatJson("{\"id\":$largeNumber}").contains(largeNumber))
     for (badJson in listOf("{} trailing", "{/* komentarz */}", """{"a":1,}""", """{'a':1}""")) {
         var invalid = false
         try { EditorKeyFeatures.formatJson(badJson) } catch (_: Exception) { invalid = true }
