@@ -203,20 +203,20 @@ object EditorKeyFeatures {
             val start = index
             take('-')
             if (take('0')) {
-                if (index < source.length && source[index].isDigit()) invalid()
+                if (index < source.length && digit(source[index])) invalid()
             } else {
                 if (index >= source.length || source[index] !in '1'..'9') invalid()
                 index++
-                while (index < source.length && source[index].isDigit()) index++
+                while (index < source.length && digit(source[index])) index++
             }
             if (take('.')) {
-                if (index >= source.length || !source[index].isDigit()) invalid()
-                while (index < source.length && source[index].isDigit()) index++
+                if (index >= source.length || !digit(source[index])) invalid()
+                while (index < source.length && digit(source[index])) index++
             }
             if (take('e') || take('E')) {
                 if (!take('+')) take('-')
-                if (index >= source.length || !source[index].isDigit()) invalid()
-                while (index < source.length && source[index].isDigit()) index++
+                if (index >= source.length || !digit(source[index])) invalid()
+                while (index < source.length && digit(source[index])) index++
             }
             return source.substring(start, index)
         }
@@ -245,6 +245,7 @@ object EditorKeyFeatures {
         }
 
         private fun indent(depth: Int) = "  ".repeat(depth)
+        private fun digit(c: Char) = c in '0'..'9'
         private fun Char.isHexDigit() = this in '0'..'9' || this in 'a'..'f' || this in 'A'..'F'
         private fun invalid(): Nothing = throw IllegalArgumentException("Invalid JSON at offset $index")
     }
