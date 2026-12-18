@@ -61,5 +61,9 @@
   "step_14": {
     "desc": "PredictContext: sprawdzić, czy składnia została jawnie wymuszona; jeśli nie, analizować zawartość edytora, automatycznie rozpoznać najbardziej prawdopodobny tryb składni i zastosować kolorowanie bez nadpisywania ręcznego wyboru użytkownika",
     "done": false
+  },
+  "step_15": {
+    "desc": "Dodać i zweryfikować standardowe skróty edycji: Ctrl+C — Copy, Ctrl+X — Cut, Ctrl+V — Paste oraz Ctrl+A — Select All; obsłużyć poprawnie fokus edytora i nie przechwytywać skrótów, gdy aktywne jest inne pole tekstowe",
+    "done": false
   }
 }
