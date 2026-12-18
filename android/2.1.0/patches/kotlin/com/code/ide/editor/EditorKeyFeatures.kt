@@ -63,7 +63,7 @@ object EditorKeyFeatures {
                 else when {
                     c == '\\' -> escaped = true
                     c == quote -> quote = null
-                    c == '\n' && quote != '`' -> quote = null
+                    c == '\n' && quote != '\u0060' -> quote = null
                 }
                 i++
                 continue
@@ -89,7 +89,7 @@ object EditorKeyFeatures {
             }
             if (c == '/' && next == '/') { lineComment = true; i += 2; continue }
             if (c == '/' && next == '*') { blockComment = true; i += 2; continue }
-            if (c == '\'' || c == '"' || c == '`') { quote = c; i++; continue }
+            if (c == '\'' || c == '"' || c == '\u0060') { quote = c; i++; continue }
             when (c) {
                 '(', '[', '{' -> stack.addLast(OpenBracket(c, i))
                 ')', ']', '}' -> {
@@ -121,9 +121,8 @@ object EditorKeyFeatures {
         }
 
         private fun value(depth: Int): String {
-            if (depth > 256 || index >= source.length) invalid()
             whitespace()
-            if (index >= source.length) invalid()
+            if (depth > 256 || index >= source.length) invalid()
             return when (source[index]) {
                 '{' -> objectValue(depth)
                 '[' -> arrayValue(depth)
@@ -139,12 +138,12 @@ object EditorKeyFeatures {
             expect('{')
             whitespace()
             if (take('}')) return "{}"
-            val out = StringBuilder("{\\n")
+            val out = StringBuilder("{\n")
             var first = true
             while (true) {
                 whitespace()
                 if (index >= source.length || source[index] != '"') invalid()
-                if (!first) out.append(",\\n")
+                if (!first) out.append(",\n")
                 out.append(indent(depth + 1)).append(stringToken())
                 whitespace()
                 expect(':')
@@ -154,24 +153,24 @@ object EditorKeyFeatures {
                 expect(',')
                 first = false
             }
-            return out.append('\\n').append(indent(depth)).append('}').toString()
+            return out.append('\n').append(indent(depth)).append('}').toString()
         }
 
         private fun arrayValue(depth: Int): String {
             expect('[')
             whitespace()
             if (take(']')) return "[]"
-            val out = StringBuilder("[\\n")
+            val out = StringBuilder("[\n")
             var first = true
             while (true) {
-                if (!first) out.append(",\\n")
+                if (!first) out.append(",\n")
                 out.append(indent(depth + 1)).append(value(depth + 1))
                 whitespace()
                 if (take(']')) break
                 expect(',')
                 first = false
             }
-            return out.append('\\n').append(indent(depth)).append(']').toString()
+            return out.append('\n').append(indent(depth)).append(']').toString()
         }
 
         /** Zwraca oryginalny token napisu, nie zmieniając sekwencji escape. */
@@ -183,10 +182,10 @@ object EditorKeyFeatures {
                 when {
                     c == '"' -> return source.substring(start, index)
                     c < ' ' -> invalid()
-                    c == '\\\\' -> {
+                    c == '\\' -> {
                         if (index >= source.length) invalid()
                         when (source[index++]) {
-                            '"', '\\\\', '/' , 'b', 'f', 'n', 'r', 't' -> Unit
+                            '"', '\\', '/', 'b', 'f', 'n', 'r', 't' -> Unit
                             'u' -> repeat(4) {
                                 if (index >= source.length || !source[index].isHexDigit()) invalid()
                                 index++
@@ -229,7 +228,11 @@ object EditorKeyFeatures {
         }
 
         private fun whitespace() {
-            while (index < source.length && source[index] in charArrayOf(' ', '\\t', '\\r', '\\n')) index++
+            while (index < source.length) {
+                val c = source[index]
+                if (c != ' ' && c != '\t' && c != '\r' && c != '\n') return
+                index++
+            }
         }
 
         private fun take(c: Char): Boolean {
@@ -249,12 +252,16 @@ object EditorKeyFeatures {
     /** Formatuje ścisły JSON bez przebudowy wartości; zachowuje BOM i zakończenie linii pliku. */
     @JvmStatic
     fun formatJson(source: String): String {
-        val bom = source.startsWith("\\uFEFF")
+        val bom = source.startsWith("\uFEFF")
         val input = if (bom) source.substring(1) else source
         val pretty = JsonFormatter(input).format()
-        val lineEnding = if (source.contains("\\r\\n")) "\\r\\n" else "\\n"
-        val normalized = pretty.replace("\\r\\n", "\\n").replace("\\n", lineEnding)
-        val trailingNewline = source.endsWith("\\n") || source.endsWith("\\r")
-        return (if (bom) "\\uFEFF" else "") + normalized + if (trailingNewline) lineEnding else ""
+        val lineEnding = when {
+            source.contains("\r\n") -> "\r\n"
+            source.contains('\r') && !source.contains('\n') -> "\r"
+            else -> "\n"
+        }
+        val normalized = pretty.replace("\r\n", "\n").replace("\n", lineEnding)
+        val trailingNewline = source.endsWith("\n") || source.endsWith("\r")
+        return (if (bom) "\uFEFF" else "") + normalized + if (trailingNewline) lineEnding else ""
     }
 }
