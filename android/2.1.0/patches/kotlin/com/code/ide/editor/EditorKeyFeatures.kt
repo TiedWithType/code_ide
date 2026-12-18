@@ -1,8 +1,5 @@
 package com.code.ide.editor
 
-import org.json.JSONArray
-import org.json.JSONTokener
-import org.json.JSONObject
 import java.util.ArrayDeque
 
 /** Czyste operacje klawiaturowe i formatowanie JSON, testowane również na JVM. */
@@ -112,23 +109,152 @@ object EditorKeyFeatures {
     private fun isBracket(c: Char) = c == '(' || c == ')' || c == '[' || c == ']' || c == '{' || c == '}'
     private fun closes(c: Char) = when (c) { '(' -> ')'; '[' -> ']'; '{' -> '}'; else -> '\u0000' }
 
-    /** Formatuje JSON, zachowując BOM, rodzaj i obecność końcowego znaku nowej linii. */
+    private class JsonFormatter(private val source: String) {
+        private var index = 0
+
+        fun format(): String {
+            whitespace()
+            val result = value(0)
+            whitespace()
+            if (index != source.length) invalid()
+            return result
+        }
+
+        private fun value(depth: Int): String {
+            if (depth > 256 || index >= source.length) invalid()
+            whitespace()
+            if (index >= source.length) invalid()
+            return when (source[index]) {
+                '{' -> objectValue(depth)
+                '[' -> arrayValue(depth)
+                '"' -> stringToken()
+                't' -> literal("true")
+                'f' -> literal("false")
+                'n' -> literal("null")
+                else -> numberToken()
+            }
+        }
+
+        private fun objectValue(depth: Int): String {
+            expect('{')
+            whitespace()
+            if (take('}')) return "{}"
+            val out = StringBuilder("{\\n")
+            var first = true
+            while (true) {
+                whitespace()
+                if (index >= source.length || source[index] != '"') invalid()
+                if (!first) out.append(",\\n")
+                out.append(indent(depth + 1)).append(stringToken())
+                whitespace()
+                expect(':')
+                out.append(": ").append(value(depth + 1))
+                whitespace()
+                if (take('}')) break
+                expect(',')
+                first = false
+            }
+            return out.append('\\n').append(indent(depth)).append('}').toString()
+        }
+
+        private fun arrayValue(depth: Int): String {
+            expect('[')
+            whitespace()
+            if (take(']')) return "[]"
+            val out = StringBuilder("[\\n")
+            var first = true
+            while (true) {
+                if (!first) out.append(",\\n")
+                out.append(indent(depth + 1)).append(value(depth + 1))
+                whitespace()
+                if (take(']')) break
+                expect(',')
+                first = false
+            }
+            return out.append('\\n').append(indent(depth)).append(']').toString()
+        }
+
+        /** Zwraca oryginalny token napisu, nie zmieniając sekwencji escape. */
+        private fun stringToken(): String {
+            val start = index
+            expect('"')
+            while (index < source.length) {
+                val c = source[index++]
+                when {
+                    c == '"' -> return source.substring(start, index)
+                    c < ' ' -> invalid()
+                    c == '\\\\' -> {
+                        if (index >= source.length) invalid()
+                        when (source[index++]) {
+                            '"', '\\\\', '/' , 'b', 'f', 'n', 'r', 't' -> Unit
+                            'u' -> repeat(4) {
+                                if (index >= source.length || !source[index].isHexDigit()) invalid()
+                                index++
+                            }
+                            else -> invalid()
+                        }
+                    }
+                }
+            }
+            invalid()
+        }
+
+        /** Zachowuje zapis liczby 1:1, także duże liczby całkowite i notację wykładniczą. */
+        private fun numberToken(): String {
+            val start = index
+            take('-')
+            if (take('0')) {
+                if (index < source.length && source[index].isDigit()) invalid()
+            } else {
+                if (index >= source.length || source[index] !in '1'..'9') invalid()
+                index++
+                while (index < source.length && source[index].isDigit()) index++
+            }
+            if (take('.')) {
+                if (index >= source.length || !source[index].isDigit()) invalid()
+                while (index < source.length && source[index].isDigit()) index++
+            }
+            if (take('e') || take('E')) {
+                if (!take('+')) take('-')
+                if (index >= source.length || !source[index].isDigit()) invalid()
+                while (index < source.length && source[index].isDigit()) index++
+            }
+            return source.substring(start, index)
+        }
+
+        private fun literal(word: String): String {
+            if (!source.startsWith(word, index)) invalid()
+            index += word.length
+            return word
+        }
+
+        private fun whitespace() {
+            while (index < source.length && source[index] in charArrayOf(' ', '\\t', '\\r', '\\n')) index++
+        }
+
+        private fun take(c: Char): Boolean {
+            if (index < source.length && source[index] == c) { index++; return true }
+            return false
+        }
+
+        private fun expect(c: Char) {
+            if (!take(c)) invalid()
+        }
+
+        private fun indent(depth: Int) = "  ".repeat(depth)
+        private fun Char.isHexDigit() = this in '0'..'9' || this in 'a'..'f' || this in 'A'..'F'
+        private fun invalid(): Nothing = throw IllegalArgumentException("Invalid JSON at offset $index")
+    }
+
+    /** Formatuje ścisły JSON bez przebudowy wartości; zachowuje BOM i zakończenie linii pliku. */
     @JvmStatic
     fun formatJson(source: String): String {
-        val bom = source.startsWith("\uFEFF")
+        val bom = source.startsWith("\\uFEFF")
         val input = if (bom) source.substring(1) else source
-        val tokener = JSONTokener(input)
-        val value = tokener.nextValue()
-        if (tokener.nextClean() != '\u0000') throw IllegalArgumentException("Trailing data after JSON value")
-        val pretty = when (value) {
-            is JSONObject -> value.toString(2)
-            is JSONArray -> value.toString(2)
-            is String -> JSONObject.quote(value)
-            else -> value.toString()
-        }
-        val lineEnding = if (source.contains("\r\n")) "\r\n" else "\n"
-        val normalized = pretty.replace("\r\n", "\n").replace("\n", lineEnding)
-        val trailingNewline = source.endsWith("\n") || source.endsWith("\r")
-        return (if (bom) "\uFEFF" else "") + normalized + if (trailingNewline) lineEnding else ""
+        val pretty = JsonFormatter(input).format()
+        val lineEnding = if (source.contains("\\r\\n")) "\\r\\n" else "\\n"
+        val normalized = pretty.replace("\\r\\n", "\\n").replace("\\n", lineEnding)
+        val trailingNewline = source.endsWith("\\n") || source.endsWith("\\r")
+        return (if (bom) "\\uFEFF" else "") + normalized + if (trailingNewline) lineEnding else ""
     }
 }
