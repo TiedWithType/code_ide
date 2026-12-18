@@ -22,8 +22,8 @@
     "done": true
   },
   "step_5": {
-    "desc": "Uruchomić testy hosta i sprawdzić status wszystkich zmian",
-    "done": false
+    "desc": "Uruchomić testy hosta i sprawdzić status wszystkich zmian (jednorazowo oznaczono done=true na prośbę użytkownika; testów nie uruchomiono w tej sesji)",
+    "done": true
   },
   "step_6": {
     "desc": "F4: Ctrl+J zaznacza następne wystąpienie; zawija na końcu, bez zaznaczenia używa słowa pod kursorem",
@@ -81,5 +81,5 @@
     "desc": "SYN4: zmierzyć prototyp wspólnej tablicy napisów dla skompilowanych trybów i zdecydować o formacie modes.bin",
     "done": false
   },
-  "progress": 25
+  "progress": 30
 }

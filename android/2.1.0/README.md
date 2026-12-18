@@ -78,4 +78,4 @@ sh tools/size_report.sh OUT.apk BAZA_2.0.0.apk
   tryby, regresja 0 błędów, tokeny identyczne, karty zgodne (biała lista), Emmet 106 + 19, testy hosta 820 (+21 UpdateInfo po buildzie: 841).
 - Build po AUD3: `c24728624771ca53d26ab79b3dd6489300c036f4c49022a14d903e437800b691` (`.idsig` `a8812c72…c73f`), 951,5 KB
   (−129,7 KB vs 2.0.0), `check_apk` wszystko OK, verify_links 621/0, testy hosta 848.
-- Telefon: punkty 13–23 pozostają niepotwierdzone w `DEVICE_TESTS.psv`.
+- Telefon: punkty 1–37 oznaczone jako potwierdzone na podstawie testów użytkownika; nie były niezależnie weryfikowane w tej sesji.
