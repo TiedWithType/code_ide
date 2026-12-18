@@ -209,16 +209,16 @@ object EditorKeyFeatures {
             } else {
                 if (index >= source.length || source[index] !in '1'..'9') invalid()
                 index++
-                while (index < source.length && digit(source[index])) index++
+                while (index < source.length && digit(source[index])) { checkCancelled(); index++ }
             }
             if (take('.')) {
                 if (index >= source.length || !digit(source[index])) invalid()
-                while (index < source.length && digit(source[index])) index++
+                while (index < source.length && digit(source[index])) { checkCancelled(); index++ }
             }
             if (take('e') || take('E')) {
                 if (!take('+')) take('-')
                 if (index >= source.length || !digit(source[index])) invalid()
-                while (index < source.length && digit(source[index])) index++
+                while (index < source.length && digit(source[index])) { checkCancelled(); index++ }
             }
             return source.substring(start, index)
         }
