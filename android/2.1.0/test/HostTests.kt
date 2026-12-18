@@ -866,9 +866,14 @@ fun editorKeyFeatures() {
     check("JSON: format wielowierszowy", formatted.contains("\n  \"a\""))
     val bom = EditorKeyFeatures.formatJson("\uFEFF{\r\n\"a\":1\r\n}\r\n")
     check("JSON: zachowuje BOM i CRLF", bom.startsWith("\uFEFF") && bom.contains("\r\n") && bom.endsWith("\r\n"))
-    var invalid = false
-    try { EditorKeyFeatures.formatJson("{} trailing") } catch (_: Exception) { invalid = true }
-    check("JSON: odrzuca końcową zawartość", invalid)
+    val largeNumber = "1234567890123456789012345678901234567890"
+    check("JSON: zachowuje precyzję dużych liczb",
+        EditorKeyFeatures.formatJson("{\\"id\\":$largeNumber}").contains(largeNumber))
+    for (badJson in listOf("{} trailing", "{/* komentarz */}", """{"a":1,}""", """{'a':1}""")) {
+        var invalid = false
+        try { EditorKeyFeatures.formatJson(badJson) } catch (_: Exception) { invalid = true }
+        check("JSON: odrzuca niepoprawne wejście $badJson", invalid)
+    }
 }
 
 fun main() {
