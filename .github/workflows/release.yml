@@ -1,7 +1,6 @@
 # Code IDE – wydanie stable (VERSIONING.md „Channels”): push na `main` (albo ręcznie) buduje najwyższą wersję z android/
 # i publikuje Release vX.Y.Z (tag na commicie main, asset Code.IDE.apk, opis z android/X.Y.Z/RELEASE_NOTES.md).
-# Wydanie rusza, gdy tag vX.Y.Z nie istnieje i android/X.Y.Z/RELEASE_NOTES.md istnieje.
-# Nie ma ograniczeń czasowych ani kanału prerelease/daily.
+# Wydanie rusza po ukończeniu progress i potwierdzeniu wszystkich testów urządzeniowych dla wersji.
 name: release
 on:
   push:
@@ -30,6 +29,10 @@ jobs:
           REL=$(ls -d android/[0-9]*.[0-9]*.[0-9]* | sort -V | tail -1); VER=${REL#android/}
           no() { echo "Bez wydania $VER: $1"; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; }
           git rev-parse -q --verify "refs/tags/v$VER" >/dev/null && no "tag v$VER już istnieje"
+          PROGRESS=$(python3 -c 'import json; print(json.load(open("progress/previous.json")).get("progress", 0))')
+          [ "$PROGRESS" = "100" ] || no "progress/previous.json nie wskazuje ukończenia (progress=$PROGRESS)"
+          UNCONFIRMED=$(awk -F'|' -v v="$VER" 'NR > 1 && $3 == v && $2 != "ok" {n++} END {print n+0}' DEVICE_TESTS.psv)
+          [ "$UNCONFIRMED" -eq 0 ] || no "$UNCONFIRMED niepotwierdzonych testów urządzeniowych dla $VER"
           [ -s "$REL/RELEASE_NOTES.md" ] || no "brak $REL/RELEASE_NOTES.md"
           echo "Wydanie $VER zatwierdzone – start builda"; echo "go=true" >> "$GITHUB_OUTPUT"
   build:
