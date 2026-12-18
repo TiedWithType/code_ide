@@ -854,6 +854,8 @@ fun editorKeyFeatures() {
     eq("Ctrl+M: kursor za nawiasem", EditorKeyFeatures.matchingBracket(nested, nested.lastIndexOf(')') + 1), nested.indexOf('('))
     val ignored = "fn(\")\", /* } ] */ { value[0] })"
     eq("Ctrl+M: pomija napisy i komentarze", EditorKeyFeatures.matchingBracket(ignored, ignored.indexOf('(')), ignored.lastIndexOf(')'))
+    val triple = "val s = \"\"\" ) } ] \"\"\"; call(x)"
+    eq("Ctrl+M: pomija potrójny napis", EditorKeyFeatures.matchingBracket(triple, triple.indexOf('(', triple.indexOf("call"))), triple.lastIndexOf(')'))
     val inString = "val s = \"(not code)\""
     eq("Ctrl+M: nie działa wewnątrz napisu", EditorKeyFeatures.matchingBracket(inString, inString.indexOf('(')), null)
     val html = "<!-- ( --> call(x)"
