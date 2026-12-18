@@ -154,8 +154,9 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
     private fun clipboard(action: Int) {
         when (action) {
             android.R.id.copy -> if (editor.selectionStart != editor.selectionEnd) editor.onTextContextMenuItem(action)
+            android.R.id.cut -> if (editor.isEditable() && editor.selectionStart != editor.selectionEnd) editor.onTextContextMenuItem(action)
+            android.R.id.paste -> if (editor.isEditable()) editor.onTextContextMenuItem(action)
             android.R.id.selectAll -> editor.selectAll()
-            android.R.id.cut, android.R.id.paste -> if (editor.isEditable()) editor.onTextContextMenuItem(action)
         }
     }
 
