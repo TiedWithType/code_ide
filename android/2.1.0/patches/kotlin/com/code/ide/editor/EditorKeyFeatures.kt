@@ -41,10 +41,11 @@ object EditorKeyFeatures {
     /** Dopasowuje nawias pod kursorem (lub bezpośrednio przed nim), ignorując komentarze i napisy. */
     @JvmStatic
     fun matchingBracket(text: CharSequence, cursor: Int): Int? {
-        if (text.isEmpty()) return null
+        val value = text.toString()
+        if (value.isEmpty()) return null
         val target = when {
-            cursor in 0 until text.length && isBracket(text[cursor]) -> cursor
-            cursor - 1 in 0 until text.length && isBracket(text[cursor - 1]) -> cursor - 1
+            cursor in 0 until value.length && isBracket(value[cursor]) -> cursor
+            cursor - 1 in 0 until value.length && isBracket(value[cursor - 1]) -> cursor - 1
             else -> return null
         }
         val stack = ArrayDeque<OpenBracket>()
@@ -53,9 +54,9 @@ object EditorKeyFeatures {
         var lineComment = false
         var blockComment = false
         var i = 0
-        while (i < text.length) {
-            val c = text[i]
-            val next = if (i + 1 < text.length) text[i + 1] else '\u0000'
+        while (i < value.length) {
+            val c = value[i]
+            val next = if (i + 1 < value.length) value[i + 1] else '\u0000'
             if (quote != null) {
                 if (escaped) escaped = false
                 else when {
@@ -75,14 +76,14 @@ object EditorKeyFeatures {
                 if (c == '*' && next == '/') { blockComment = false; i += 2 } else i++
                 continue
             }
-            if (text.startsWith("<!--", i)) {
-                val end = text.indexOf("-->", i + 4)
-                i = if (end < 0) text.length else end + 3
+            if (value.startsWith("<!--", i)) {
+                val end = value.indexOf("-->", i + 4)
+                i = if (end < 0) value.length else end + 3
                 continue
             }
-            if (text.startsWith("<![CDATA[", i)) {
-                val end = text.indexOf("]]>", i + 9)
-                i = if (end < 0) text.length else end + 3
+            if (value.startsWith("<![CDATA[", i)) {
+                val end = value.indexOf("]]>", i + 9)
+                i = if (end < 0) value.length else end + 3
                 continue
             }
             if (c == '/' && next == '/') { lineComment = true; i += 2; continue }
