@@ -56,7 +56,11 @@ object JsonFormatAction {
             val formatted = try { EditorKeyFeatures.formatJson(source) } catch (_: Exception) { null }
             if (cancelled.get() || Thread.currentThread().isInterrupted) return@Thread
             a.runOnUiThread {
-                if (cancelled.get() || a.isFinishing || editor.text.toString() != source) return@runOnUiThread
+                if (cancelled.get() || a.isFinishing) return@runOnUiThread
+                if (editor.text.toString() != source) {
+                    dialog.dismiss()
+                    return@runOnUiThread
+                }
                 dialog.dismiss()
                 if (formatted == null) {
                     Toast.makeText(a, AppUi.text(a, "format_json_invalid"), Toast.LENGTH_LONG).show()
