@@ -32,8 +32,10 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
     private fun ctrl(e: KeyEvent) = volumeCtrl || e.isCtrlPressed
 
     override fun onKey(v: View, keyCode: Int, e: KeyEvent): Boolean {
-        if (EditorAssist.key(v as EditText, e)) return true
-        if (EmmetFields.key(v, keyCode, e)) return true
+        val field = v as? EditText ?: return false
+        if (field !== editor) return false
+        if (EditorAssist.key(field, e)) return true
+        if (EmmetFields.key(field, keyCode, e)) return true
         if (prefs.getBoolean("volumeUpAsCtrl", false) && keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
             if (e.action == KeyEvent.ACTION_DOWN) volumeCtrl = true
             if (e.action == KeyEvent.ACTION_UP) volumeCtrl = false
@@ -138,6 +140,24 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
         if (extend) editor.setSelection(lo, p) else editor.setSelection(p)
     }
 
+    private fun selectNextOccurrence() {
+        val range = EditorKeyFeatures.nextOccurrence(editor.text, editor.selectionStart, editor.selectionEnd) ?: return
+        editor.setSelection(range[0], range[1])
+    }
+
+    private fun matchBracket() {
+        val partner = EditorKeyFeatures.matchingBracket(editor.text, editor.selectionStart) ?: return
+        editor.setSelection(partner)
+    }
+
+    private fun clipboard(action: Int) {
+        when (action) {
+            android.R.id.copy -> if (editor.selectionStart != editor.selectionEnd) editor.onTextContextMenuItem(action)
+            android.R.id.selectAll -> editor.selectAll()
+            android.R.id.cut, android.R.id.paste -> if (editor.isEditable()) editor.onTextContextMenuItem(action)
+        }
+    }
+
     private fun tab(step: Int) {
         val n = a.openDocuments.size
         if (n > 0) EditorDocs.change(a, (a.currentDocument + step + n) % n, true)
@@ -189,6 +209,12 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
             k("shortcut_close_file", FILES, "action_bar_close", "1,0,0,51") { act("action_close") },
             k("shortcut_open_file", FILES, "action_bar_open", "1,0,0,43") { act("action_open") },
             k("shortcut_find_menu", MENUS, "action_bar_find_replace", "1,0,0,34") { act("action_find") },
+            k("shortcut_select_next_occurrence", EDIT, "shortcut_select_next_occurrence", "1,0,0,38") { selectNextOccurrence() }, // Ctrl+J
+            k("shortcut_match_bracket", EDIT, "shortcut_match_bracket", "1,0,0,41") { matchBracket() }, // Ctrl+M
+            k("shortcut_copy", EDIT, "shortcut_copy", "1,0,0,31") { clipboard(android.R.id.copy) },
+            k("shortcut_cut", EDIT, "shortcut_cut", "1,0,0,52") { clipboard(android.R.id.cut) },
+            k("shortcut_paste", EDIT, "shortcut_paste", "1,0,0,50") { clipboard(android.R.id.paste) },
+            k("shortcut_select_all", EDIT, "shortcut_select_all", "1,0,0,29") { clipboard(android.R.id.selectAll) },
             k("shortcut_undo", EDIT, "action_bar_undo", "1,0,0,54") { act("action_undo") },
             k("shortcut_redo", EDIT, "action_bar_redo", "1,0,0,53") { act("action_redo") },
             k("shortcut_find_again", MENUS, "action_bar_find_again", "1,0,0,46") {

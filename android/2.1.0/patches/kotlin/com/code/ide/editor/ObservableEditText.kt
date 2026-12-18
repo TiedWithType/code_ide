@@ -159,35 +159,15 @@ open class ObservableEditText : EditText {
         if (openBracket != null && selectionStart == selectionEnd) matchBracket(selectionStart)
     }
 
-    /** Podświetla nawias przed kursorem i jego parę. */
+    /** Podświetla nawias przed kursorem i jego parę, ignorując komentarze oraz napisy. */
     private fun matchBracket(pos: Int) {
         val t = text
         t.removeSpan(openBracket)
         t.removeSpan(closeBracket)
         if (pos <= 0 || pos > t.length) return
-        val c = t[pos - 1]
-        for (i in BRACKETS.indices) {
-            if (BRACKETS[i] != c) continue
-            val pair = BRACKETS[(i + 3) % 6]
-            var depth = 1
-            if (i <= 2) {
-                var j = pos
-                while (j < t.length) {
-                    if (t[j] == pair) depth--
-                    if (t[j] == c) depth++
-                    if (depth == 0) { show(pos - 1, j); break }
-                    j++
-                }
-            } else {
-                var j = pos - 2
-                while (j >= 0) {
-                    if (t[j] == pair) depth--
-                    if (t[j] == c) depth++
-                    if (depth == 0) { show(j, pos - 1); break }
-                    j--
-                }
-            }
-        }
+        val current = pos - 1
+        val partner = EditorKeyFeatures.matchingBracket(t, current) ?: return
+        show(minOf(current, partner), maxOf(current, partner))
     }
 
     private fun show(open: Int, close: Int) {
@@ -195,8 +175,4 @@ open class ObservableEditText : EditText {
         text.setSpan(closeBracket, close, close + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 
-    private companion object {
-        const val BRACKET = -0x100
-        val BRACKETS = charArrayOf('{', '[', '(', '}', ']', ')')
-    }
 }

@@ -21,6 +21,7 @@ object EditorActions {
         "action_undo" to { a -> EditorChanges.undo(a) },
         "action_redo" to { a -> EditorChanges.redo(a) },
         "action_insert_color" to { a -> EditCommands.insertColor(a) },
+        "action_format_json" to { a -> JsonFormatAction.show(a) },
         "action_expand" to { a -> EmmetBridge.expand(a, a.textEditor, a.emmetSyntaxName, a.emmetIndent) },
         "action_toggle_comment" to { a -> LineComments.toggle(a, a.textEditor, a.emmetSyntaxName) },
         "action_wrap_abbreviation" to { a -> EmmetBridge.wrap(a, a.textEditor, a.emmetSyntaxName, a.emmetIndent) },
