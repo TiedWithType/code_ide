@@ -57,5 +57,9 @@
     "desc": "SYN4: zmierzyć prototyp wspólnej tablicy napisów dla skompilowanych trybów i zdecydować o formacie modes.bin",
     "done": false
   },
-  "progress": 0
+  "progress": 0,
+  "step_14": {
+    "desc": "PredictContext: sprawdzić, czy składnia została jawnie wymuszona; jeśli nie, analizować zawartość edytora, automatycznie rozpoznać najbardziej prawdopodobny tryb składni i zastosować kolorowanie bez nadpisywania ręcznego wyboru użytkownika",
+    "done": false
+  }
 }
