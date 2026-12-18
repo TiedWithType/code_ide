@@ -3,9 +3,10 @@ CLAUDE.md|instrukcje asystenta: polecenia, checklista, oszczędna praca
 RULES.md|repo rules (consent, keys, device tests, no decompilation in repo)
 VERSIONING.md|SemVer, minimum scope/spacing of releases, decisions
 MIGRATION.md|plan migracji com.aor.droidedit → com.code.ide (Kotlin) do 2.0.0: przegląd, etapy M0–M8, cele rozmiaru
-progress/current.json|bieżące kroki i propozycje, procent postępu
+progress/current.json|ukończone bieżące kroki, procent postępu
 progress/previous.json|ostatnio ukończone zadanie
-progress/next.json|następne zadanie
+progress/next.json|kolejka niedokończonych zadań
+progress/proposal.json|odłożone propozycje
 DEVICE_TESTS.psv|points to check on a phone
 README.md|release description (EN+PL, GitHub), screenshots of 2.0.0 docs/screenshots/, docs/code-ide-snippets.json
 tools/setup_toolchain.sh|apktool, build-tools 35, android-34, R8, kotlinc, jEdit 5.5 → env.sh

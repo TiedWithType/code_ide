@@ -6,7 +6,7 @@ record untested device checks explicitly.
 
 ## Where things are (read only what you need)
 
-- Progress state is JSON in `progress/current.json`, `progress/previous.json`, and `progress/next.json`. Update `progress` only when a step becomes done; never mark an unrun device test as passed.
+- Progress state is JSON in `progress/current.json`, `progress/previous.json`, `progress/next.json`, and `progress/proposal.json`. Keep unfinished work in `next.json`, deferred proposals in `proposal.json`; update `progress` only when a step becomes done. Never mark an unrun device test as passed.
 - `CODE_MAP.psv` maps code and smali facts; `DEVICE_TESTS.psv` records phone checks.
 - Markdown for humans/GitHub: `README.md` (EN+PL), `VERSIONING.md`, `RULES.md`, `MIGRATION.md`, `android/<version>/README.md`.
 - **Versioning: SemVer per `VERSIONING.md`.** Version once per release; test builds and fixes found in testing keep the number;
