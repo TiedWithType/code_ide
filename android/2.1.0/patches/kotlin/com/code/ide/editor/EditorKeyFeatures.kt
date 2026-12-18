@@ -31,8 +31,12 @@ object EditorKeyFeatures {
         if (needle.isEmpty()) return null
         val after = value.indexOf(needle, end)
         if (after >= 0) return intArrayOf(after, after + needle.length)
-        val before = value.indexOf(needle)
-        return if (before >= 0 && before + needle.length <= start) intArrayOf(before, before + needle.length) else null
+        var before = value.indexOf(needle)
+        while (before >= 0) {
+            if (before + needle.length <= start) return intArrayOf(before, before + needle.length)
+            before = value.indexOf(needle, before + 1)
+        }
+        return null
     }
 
     private fun wordChar(c: Char) = Character.isLetterOrDigit(c) || c == '_' || c == '$'
