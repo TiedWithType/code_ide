@@ -63,13 +63,13 @@ object EditorKeyFeatures {
                 else when {
                     c == '\\' -> escaped = true
                     c == quote -> quote = null
-                    c == '\n' && quote != '\u0060' -> quote = null
+                    (c == '\n' || c == '\r') && quote != '\u0060' -> quote = null
                 }
                 i++
                 continue
             }
             if (lineComment) {
-                if (c == '\n') lineComment = false
+                if (c == '\n' || c == '\r') lineComment = false
                 i++
                 continue
             }
@@ -89,6 +89,13 @@ object EditorKeyFeatures {
             }
             if (c == '/' && next == '/') { lineComment = true; i += 2; continue }
             if (c == '/' && next == '*') { blockComment = true; i += 2; continue }
+            if ((c == '\'' || c == '"') && i + 2 < value.length &&
+                value[i + 1] == c && value[i + 2] == c) {
+                val delimiter = "$c$c$c"
+                val end = value.indexOf(delimiter, i + 3)
+                i = if (end < 0) value.length else end + 3
+                continue
+            }
             if (c == '\'' || c == '"' || c == '\u0060') { quote = c; i++; continue }
             when (c) {
                 '(', '[', '{' -> stack.addLast(OpenBracket(c, i))
