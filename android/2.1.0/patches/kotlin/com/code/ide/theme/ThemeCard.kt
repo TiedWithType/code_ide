@@ -76,6 +76,9 @@ class ThemeCard(context: Context) : LinearLayout(context) {
         authorView.setTextColor(theme.getColor(0))
         authorView.visibility = if (author.isNullOrEmpty()) GONE else VISIBLE
         code.text = EditTheme.sample(context, theme)
+        val face = themeFont(theme)
+        code.typeface = face
+        setFontPreservingSize(face)
         contentDescription = if (author.isNullOrEmpty()) name else "$name, $author"
         return this
     }
@@ -96,6 +99,24 @@ class ThemeCard(context: Context) : LinearLayout(context) {
     }
 
     private fun dp(v: Int) = Ui.dp(context, v)
+
+    private fun themeFont(theme: Theme): Typeface {
+        val font = theme.getFont()
+        if (!font.isNullOrBlank()) {
+            if (font.startsWith(com.code.ide.util.CustomFonts.PREFIX)) {
+                return com.code.ide.util.CustomFonts.typeface(context, font.removePrefix(com.code.ide.util.CustomFonts.PREFIX))
+                    ?: Typeface.MONOSPACE
+            }
+            return FontUtils.getTypeface(context, font)
+        }
+        return editorFont(context).first
+    }
+
+    private fun setFontPreservingSize(face: Typeface) {
+        val size = code.textSize / context.resources.displayMetrics.scaledDensity
+        code.typeface = face
+        code.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+    }
 
     companion object {
         /**

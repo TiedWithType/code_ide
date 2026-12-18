@@ -12,6 +12,7 @@ import com.code.ide.document.Document
 import com.code.ide.theme.Theme
 import com.code.ide.util.FontTypes
 import com.code.ide.util.FontUtils
+import com.code.ide.util.CustomFonts
 import com.code.ide.ui.AppUi
 
 /**
@@ -72,7 +73,14 @@ object EditorLook {
     @JvmStatic fun spellAndFont(a: CodeActivity) {
         val p = PreferenceManager.getDefaultSharedPreferences(a.baseContext)
         a.textEditor.inputType = if (p.getBoolean("spellCheck", false)) SPELL else PLAIN
-        val tf = FontUtils.getTypeface(a.applicationContext, p.getString("fontFace", FontTypes.DroidSans))
+        val editorFont = FontUtils.getTypeface(a.applicationContext, p.getString("fontFace", FontTypes.DroidSans))
+        val themeFont = (a.currentTheme as? Theme)?.getFont()
+        val tf = when {
+            themeFont == null -> editorFont
+            themeFont.startsWith(CustomFonts.PREFIX) ->
+                CustomFonts.typeface(a.applicationContext, themeFont.removePrefix(CustomFonts.PREFIX)) ?: editorFont
+            else -> FontUtils.getTypeface(a.applicationContext, themeFont)
+        }
         if (tf != a.textEditor.typeface) {
             FontUtils.setFont(a.textEditor, tf)
             FontUtils.setFont(a.lineNumbers, tf)

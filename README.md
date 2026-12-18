@@ -55,7 +55,7 @@ Step-by-step instructions: [docs/README.md](docs/README.md). **“Visual Impress
 
 ### Update channels (from 2.1.0)
 - **Stable** – [Releases](../../releases) `vX.Y.Z`, tested on a phone before publishing.
-- **Daily** – pre-release [`daily`](../../releases/tag/daily), built automatically from the branch `daily` on every push; no guarantee that fixes are complete or that it works at all.
+- Prerelease/daily channels are not used.
 
 The app checks the chosen channel in Settings → Updates (also in the menu) and can ask before updating or update in the background. See [VERSIONING.md](VERSIONING.md#channels).
 
@@ -104,8 +104,8 @@ Instrukcja krok po kroku: [docs/README.md](docs/README.md#polski). **„Wrażeni
 `<x>`/`<name>` w skrócie to zmienne: wpisany tekst trafia do treści (starsza forma `${name}` nadal działa; dosłowne `<T>` wokół zmiennej zapisuje się `<<T>>`). `${0}` to końcowa pozycja kursora, `${1:tekst}` — pole przełączane Tabem.
 
 ### Kanały aktualizacji (od 2.1.0)
-- **Stabilny** – [Releases](../../releases) `vX.Y.Z`, sprawdzone na telefonie przed publikacją.
-- **Daily** – pre-release [`daily`](../../releases/tag/daily), budowany automatycznie z gałęzi `daily` przy każdym pushu; bez gwarancji poprawek ani działania.
+- **Stabilny** – [Releases](../../releases) `vX.Y.Z`, sprawdzony na telefonie przed publikacją.
+- Kanały prerelease/daily nie są używane.
 
 Aplikacja sprawdza wybrany kanał w Ustawieniach → Aktualizacje (także w menu) i może pytać przed aktualizacją albo aktualizować się w tle. Zob. [VERSIONING.md](VERSIONING.md#channels).
 

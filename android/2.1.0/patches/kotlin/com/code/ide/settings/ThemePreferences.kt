@@ -21,6 +21,8 @@ import com.code.ide.theme.Theme
 import com.code.ide.theme.ThemeCard
 import com.code.ide.theme.ThemeIO
 import com.code.ide.ui.AppUi
+import com.code.ide.util.CustomFonts
+import android.net.Uri
 
 /**
  * Motywy własne (M4d): jeden ekran – lista motywów z podglądem i akcjami (nowy, kopia wbudowanego,
@@ -35,6 +37,7 @@ open class ThemePreferences : Activity() {
     private var dirty = false
     private var copying = false
     private var pendingExport: String? = null
+    private var pendingThemeFont: Theme? = null
 
     private fun str(name: String, fallback: String): String {
         val id = resources.getIdentifier(name, "string", packageName)
@@ -233,6 +236,7 @@ open class ThemePreferences : Activity() {
             text = label
             setOnClickListener { action() }
         }
+        buttons.addView(button(str("theme_font", "Font")) { chooseFont(t) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         buttons.addView(button(str("generic_delete", "Delete")) { confirmDelete(id) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         buttons.addView(button(str("generic_cancel", "Cancel")) { discard() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         buttons.addView(button(str("generic_save", "Save")) { save(t, id, editor.name(), editor.author()) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -248,6 +252,35 @@ open class ThemePreferences : Activity() {
     private fun save(t: Theme, id: String, name: String?, author: String?) {
         ThemeIO.save(this, id, t, name, author)
         showList()
+    }
+
+    private fun chooseFont(theme: Theme) {
+        val files = CustomFonts.list(this)
+        val labels = mutableListOf<String>()
+        val values = mutableListOf<String?>()
+        files.forEach { file ->
+            labels.add(CustomFonts.label(file))
+            values.add(CustomFonts.PREFIX + file)
+        }
+        labels.add(str("theme_font_add", "Attach font file…"))
+        values.add("@add")
+        labels.add(str("theme_font_default", "Use editor font"))
+        values.add("@default")
+        AppUi.show(AlertDialog.Builder(this)
+            .setTitle(str("theme_font", "Font"))
+            .setItems(labels.toTypedArray<CharSequence>()) { _, which ->
+                when (values[which]) {
+                    "@add" -> {
+                        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+                            .addCategory(Intent.CATEGORY_OPENABLE)
+                            .setType("*/*")
+                        @Suppress("DEPRECATION") startActivityForResult(intent, REQUEST_THEME_FONT)
+                        pendingThemeFont = theme
+                    }
+                    "@default" -> { theme.setFont(null); dirty = true }
+                    else -> { theme.setFont(values[which]); dirty = true }
+                }
+            }.setNegativeButton(android.R.string.cancel, null))
     }
 
     // usunięcie motywu wymaga potwierdzenia
@@ -277,7 +310,7 @@ open class ThemePreferences : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
         val uri = data?.data
-        if (resultCode != RESULT_OK || uri == null) { pendingExport = null; return }
+        if (resultCode != RESULT_OK || uri == null) { pendingExport = null; pendingThemeFont = null; return }
         try {
             when (requestCode) {
                 REQUEST_EXPORT -> {
@@ -301,6 +334,23 @@ open class ThemePreferences : Activity() {
                     if (id == null) toast(str("theme_import_error", "This file is not a Code IDE theme"))
                     else { toast(str("theme_imported", "Theme imported")); showList() }
                 }
+                REQUEST_THEME_FONT -> {
+                    val theme = pendingThemeFont
+                    pendingThemeFont = null
+                    val app = applicationContext
+                    Thread {
+                        val result = CustomFonts.import(app, uri)
+                        runOnUiThread {
+                            if (result.file != null) {
+                                theme?.setFont(CustomFonts.PREFIX + result.file)
+                                dirty = true
+                                toast(str("custom_font_added", "Font added"))
+                            } else {
+                                toast(str("custom_font_err_format", "The selected file is not a supported font"))
+                            }
+                        }
+                    }.start()
+                }
             }
         } catch (e: Exception) {
             toast(e.message ?: e.toString())
@@ -316,6 +366,7 @@ open class ThemePreferences : Activity() {
         const val EXTRA_PICK = "pick_theme"
         private const val REQUEST_EXPORT = 0x7e01
         private const val REQUEST_IMPORT = 0x7e02
+        private const val REQUEST_THEME_FONT = 0x7e03
         private const val MAX_IMPORT = 64 * 1024
         private const val STATE_EXPORT = "pending_export"
         private const val STATE_EDIT = "editing_theme"

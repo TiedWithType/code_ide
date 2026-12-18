@@ -968,6 +968,8 @@ fun themeJson() {
     check("JSON: 19 kolorów bez zmian", back.colors.contentEquals(colors)) { back.colors.joinToString { J.hex(it) } }
     val withAuthor = J.parse(J.toJson(com.code.ide.theme.ThemeJson.Data("N", -1, 0, colors, "Jan K."), export = true))!!
     eq("JSON: autor", withAuthor.author, "Jan K.")
+    val withFont = J.parse(J.toJson(com.code.ide.theme.ThemeJson.Data("Font", -1, 0, colors, null, "custom:my-font.ttf"), export = true))!!
+    eq("JSON: czcionka motywu", withFont.font, "custom:my-font.ttf")
     eq("JSON: brak autora", back.author, null)
     eq("JSON: autor przycięty", J.parse("{\"author\":\"  A  \",\"background\":\"#000000\",\"colors\":{\"NULL\":\"#FFFFFF\"}}")!!.author, "A")
     eq("nazwa z pola: puste → brak", com.code.ide.theme.ThemeIO.clean("  "), null)
@@ -1194,13 +1196,8 @@ fun modePack() {
 fun updateInfo() {
     val U = com.code.ide.update.UpdateInfo
     eq("kod 2.1.0", U.versionCode("v2.1.0"), 102001000L)
-    eq("kod z sufiksem", U.versionCode("2.2.0-daily.7"), 102002000L)
+    eq("kod stabilny z v", U.versionCode("v2.2.0"), 102002000L)
     eq("kod: śmieci", U.versionCode("latest"), null)
-    eq("daily 2.2.0 #7", U.dailyCode("2.2.0", 7), 102001507L)
-    check("daily poniżej X.Y.0, powyżej X.(Y-1).499", U.dailyCode("2.2.0", 499)!! < 102002000L && U.dailyCode("2.2.0", 1)!! > 102001499L)
-    eq("daily tylko dla X.Y.0", U.dailyCode("2.1.3", 1), null)
-    eq("daily n poza zakresem", U.dailyCode("2.2.0", 500), null)
-    check("isDaily", U.isDaily(102001507L) && !U.isDaily(102001000L) && !U.isDaily(102001499L))
     val sha = "ab".repeat(32)
     fun rel(tag: String, body: String, url: String = "https://github.com/TiedWithType/code_ide/releases/download/$tag/Code.IDE.apk",
             size: Long = 900_000, digest: String = "", draft: Boolean = false) =
@@ -1210,16 +1207,6 @@ fun updateInfo() {
     val st = U.parse(rel("v2.1.0", "Zmiany\r\n- a\n<!-- x -->\nSHA-256: ${sha.uppercase()}", digest = "sha256:$sha"))!!
     eq("stable: nazwa, kod, sha", Triple(st.name, st.code, st.sha256), Triple("2.1.0", 102001000L, sha))
     eq("notatki bez linii technicznych", st.notes, "Zmiany\n- a")
-    val d = U.parse(rel("daily", "versionCode: 102001507\nversionName: 2.2.0-daily.7\nSHA-256: $sha\nopis"), U.DAILY)!!
-    eq("daily: nazwa, kod, sha z opisu", Triple(d.name, d.code, d.sha256), Triple("2.2.0-daily.7", 102001507L, sha))
-    eq("daily: notatki", d.notes, "opis")
-    val fake = "- versionCode: 199999999\n- SHA-256: ${"cd".repeat(32)}\nversionCode: 199999999 x\n"
-    val inj = U.parse(rel("daily", fake + "versionCode: 102001507\nversionName: 2.2.0-daily.7\nSHA-256: $sha"), U.DAILY)!!
-    eq("AUD3-1: temat commita nie podmienia kodu ani SHA", inj.code to inj.sha256, 102001507L to sha)
-    eq("AUD3-1: ostatnia linia wygrywa", U.parse(rel("daily", "versionCode: 102001506\nversionName: 2.2.0-daily.6\nversionCode: 102001507\nversionName: 2.2.0-daily.7\nSHA-256: $sha"), U.DAILY)?.code, 102001507L)
-    eq("daily: nazwa niezgodna z kodem", U.parse(rel("daily", "versionCode: 102001507\nversionName: 2.2.0-daily.8\nSHA-256: $sha"), U.DAILY), null)
-    eq("daily: kod stabilny w kanale daily", U.parse(rel("daily", "versionCode: 102002000\nversionName: 2.2.0\nSHA-256: $sha"), U.DAILY), null)
-    eq("stable: kod daily w kanale stable", U.parse(rel("daily", "versionCode: 102001507\nversionName: 2.2.0-daily.7\nSHA-256: $sha")), null)
     eq("stable: nazwa niezgodna z kodem", U.parse(rel("v2.1.0", "versionName: 2.2.0", digest = "sha256:$sha")), null)
     eq("szkic odrzucony", U.parse(rel("v2.1.0", "", draft = true, digest = "sha256:$sha")), null)
     eq("obcy adres odrzucony", U.parse(rel("v2.1.0", "", url = "https://example.com/Code.IDE.apk", digest = "sha256:$sha")), null)
@@ -1231,5 +1218,4 @@ fun updateInfo() {
         U.allowedHost("release-assets.githubusercontent.com") && !U.allowedHost("githubusercontent.com.evil.io") && !U.allowedHost("evilgithub.com") && !U.allowedHost(null))
     check("newer", U.newer(st, 102000000L) && !U.newer(st, 102001000L))
     eq("api stable", U.apiUrl(U.STABLE), "https://api.github.com/repos/TiedWithType/code_ide/releases/latest")
-    eq("api daily", U.apiUrl(U.DAILY), "https://api.github.com/repos/TiedWithType/code_ide/releases/tags/daily")
 }

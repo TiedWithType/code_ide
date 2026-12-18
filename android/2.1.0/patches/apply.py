@@ -30,7 +30,7 @@ def sub1(s, old, new, what):
 
 def version_code(v):
     major, minor, patch = (int(x) for x in v.split('.'))
-    assert minor <= 999 and patch <= 499   # 500–999: daily (VERSIONING.md)
+    assert minor <= 999 and patch <= 999
     return 100000000 + major * 1000000 + minor * 1000 + patch
 
 
@@ -322,10 +322,10 @@ def aud2_themes_pack(R):
 
 UPDATE_STRINGS = {
     'values': {
-        'update_title': 'Updates', 'update_summary': 'Channel, automatic updates, check now',
+        'update_title': 'Updates', 'update_summary': 'Automatic updates, release notes, check now',
         'update_installed': 'Installed version', 'update_channel': 'Update channel',
-        'update_channel_stable': 'Stable', 'update_channel_daily': 'Daily',
-        'update_daily_note': 'Daily builds are made from the development branch after each change: newest changes, no guarantee of fixes or stability. Switching back to Stable takes effect with the next stable release.',
+        'update_channel_stable': 'Stable',
+        'update_release_notes': 'Release notes',
         'update_mode': 'When an update is found', 'update_mode_ask': 'Ask (show changes)', 'update_mode_auto': 'Install automatically',
         'update_on_start': 'Check at startup', 'update_on_start_on': 'Once a day when the editor opens', 'update_on_start_off': 'Only on request',
         'update_check_now': 'Check now', 'update_never': 'Not checked yet', 'update_last': 'Last checked: %1$s',
@@ -340,12 +340,19 @@ UPDATE_STRINGS = {
         'update_in_progress': 'An update is already being installed',
         'update_confirm': 'Confirm the Code IDE update', 'update_tap_to_confirm': 'Tap to finish installing',
         'find_out_of_memory': 'Not enough memory to replace in this file',
+        'pref_font_face': 'Font',
+        'pref_select_font_face': 'Choose font',
+        'custom_font_manage': 'Manage user fonts',
+        'custom_font_manage_summary': 'Add or remove TTF, OTF and TTC files',
+        'theme_font': 'Font',
+        'theme_font_add': 'Attach font file…',
+        'theme_font_default': 'Use editor font',
     },
     'values-pl': {
-        'update_title': 'Aktualizacje', 'update_summary': 'Kanał, aktualizacje automatyczne, sprawdź teraz',
+        'update_title': 'Aktualizacje', 'update_summary': 'Automatyczne aktualizacje, opis wydania, sprawdź teraz',
         'update_installed': 'Zainstalowana wersja', 'update_channel': 'Kanał aktualizacji',
-        'update_channel_stable': 'Stabilny', 'update_channel_daily': 'Daily',
-        'update_daily_note': 'Wersje daily powstają z gałęzi rozwojowej po każdej zmianie: najnowsze zmiany, bez gwarancji poprawek i działania. Powrót do kanału Stabilny działa od następnego wydania stabilnego.',
+        'update_channel_stable': 'Stabilny',
+        'update_release_notes': 'Opis wydania',
         'update_mode': 'Gdy jest aktualizacja', 'update_mode_ask': 'Pytaj (pokaż zmiany)', 'update_mode_auto': 'Instaluj automatycznie',
         'update_on_start': 'Sprawdzaj przy starcie', 'update_on_start_on': 'Raz dziennie przy otwarciu edytora', 'update_on_start_off': 'Tylko na żądanie',
         'update_check_now': 'Sprawdź teraz', 'update_never': 'Jeszcze nie sprawdzano', 'update_last': 'Ostatnio: %1$s',
@@ -360,6 +367,13 @@ UPDATE_STRINGS = {
         'update_in_progress': 'Aktualizacja jest już instalowana',
         'update_confirm': 'Potwierdź aktualizację Code IDE', 'update_tap_to_confirm': 'Stuknij, aby dokończyć instalację',
         'find_out_of_memory': 'Za mało pamięci, aby zamienić w tym pliku',
+        'pref_font_face': 'Czcionka',
+        'pref_select_font_face': 'Wybierz czcionkę',
+        'custom_font_manage': 'Zarządzaj czcionkami użytkownika',
+        'custom_font_manage_summary': 'Dodaj lub usuń pliki TTF, OTF i TTC',
+        'theme_font': 'Czcionka',
+        'theme_font_add': 'Dołącz plik czcionki…',
+        'theme_font_default': 'Użyj czcionki edytora',
     },
 }
 

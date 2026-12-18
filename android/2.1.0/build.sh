@@ -1,17 +1,12 @@
 #!/bin/sh
 # Code IDE – build wydania SemVer z opublikowanego APK poprzedniego wydania (VERSION/PREV w patches/apply.py).
 # Wymaga: . env.sh z tools/setup_toolchain.sh (apktool, BT, ANDROID_JAR, R8_JAR, KOTLINC, KOTLIN_STDLIB).
-# Użycie: build.sh BAZA.apk KEY.pk8 CERT.pem WYJŚCIE.apk   (DAILY_N=n → wersja daily X.Y.0-daily.n)
+# Użycie: build.sh BAZA.apk KEY.pk8 CERT.pem WYJŚCIE.apk
 # Klucz i certyfikat podaje się ścieżką – nie są i nie mogą być częścią repozytorium.
 set -eu
 BASE=$1; KEY=$2; CERT=$3; OUT=$4
 P=$(cd "$(dirname "$0")/patches" && pwd)
 V=$(sed -n "s/^VERSION = '\(.*\)'/\1/p" "$P/apply.py"); CODE=$(python3 -I "$P/apply.py" --version-code)
-if [ -n "${DAILY_N:-}" ]; then   # kanał daily (VERSIONING.md): X.Y.0-daily.N, versionCode = kod(X.Y.0) − 500 + N
-  case "$V" in *.*.0) ;; *) echo "daily tylko dla wersji X.Y.0 (jest $V)" >&2; exit 1;; esac
-  [ "$DAILY_N" -ge 1 ] && [ "$DAILY_N" -le 499 ] || { echo "DAILY_N poza 1…499" >&2; exit 1; }
-  CODE=$((CODE - 500 + DAILY_N)); V="$V-daily.$DAILY_N"
-fi
 W=$(mktemp -d)
 apktool d -q -f "$BASE" -o "$W/proj"
 rm -rf "$W/proj/smali_classes3"          # kod Kotlin budowany od nowa (classes3.dex)

@@ -1,8 +1,7 @@
 # Code IDE 2.1.0 „Quill” (baza: Release 2.0.0) – w toku
 
 MINOR serii 2.x. 2.0.1 nie zostało wydane: jego poprawki (etapy A i B audytu AUD1) są tutaj, razem z etapem C
-(szuflada z oknem wyboru źródła, wspólne listowanie folderów, tryby składni w jednym pliku, zopfli). Do wydania
-potrzebne funkcje F4–F6 (`BACKLOG.psv`, `VERSIONING.md`), nie wcześniej niż 2026-12-28. Build testowy 2.0.1:
+(szuflada z oknem wyboru źródła, wspólne listowanie folderów, tryby składni w jednym pliku, zopfli). Build testowy 2.0.1:
 commit `7876606` (katalog `android/2.0.1`).
 
 ## Budowanie
@@ -40,13 +39,12 @@ sh tools/size_report.sh OUT.apk BAZA_2.0.0.apk
 - Testy hosta `ModePack` (+3): 223 tryby z paczki = pliki skompilowane, także przy `skip()` zwracającym 0.
 
 - **Aktualizacje** (Menu → Aktualizacje, Ustawienia → Aktualizacje; `update/UpdateInfo`, `Updater`, `UpdateReceiver`):
-  kanał Stabilny (`releases/latest`) albo Daily (pre-release `daily`), tryb Pytaj (okno ze zmianami, Aktualizuj /
+  kanał Stabilny (`releases/latest`), tryb Pytaj (okno ze zmianami, Aktualizuj /
   Odrzuć) albo Automatycznie (instalacja w tle `PackageInstaller`, bez okna przy zgodzie na instalację), sprawdzanie
   przy starcie raz na 24 h. Przed instalacją: adres tylko z wydań repozytorium, rozmiar ≤ 32 MB, SHA-256, pakiet,
   wyższa wersja, ten sam certyfikat. Po aktualizacji powiadomienie otwiera aplikację (Android nie pozwala uruchomić
   jej samej z tła). Uprawnienia `INTERNET`, `REQUEST_INSTALL_PACKAGES`. Pomoc: bez odnośnika do wydań, sekcja
-  Aktualizacje w Ustawieniach. Kanał daily: `VERSIONING.md` „Channels”, `build.sh` z `DAILY_N`,
-  `.github/workflows/daily.yml`.
+  Aktualizacje w Ustawieniach. Jedyny kanał: stable, opis wersji z taga wydania dostępny stale.
 - **AUD2-1** `allowBackup=false` + `data_extraction_rules` (bez `tabs.dat*` i skrótów). **AUD2-2** stan kart: biała
   lista klas JDK (String, liczby, Enum, ArrayList, Vector, HashMap, LinkedHashMap, File). **AUD2-3** `_data` tylko od
   dostawców media/downloads. **AUD2-4** `file://` tylko przez `allowedLocation`; skróty na ekranie głównym podpisane
@@ -57,12 +55,12 @@ sh tools/size_report.sh OUT.apk BAZA_2.0.0.apk
   przez `android/emmet/build.cjs` ze źródła `android/colorpicker/index.html` (−0,6 KB); pomoc i emmet.js bez zysku.
 - Testy hosta `UpdateInfo` (+21), stan kart z białą listą, `ModePack.readAll`.
 - **AUD3** (audyt po aktualizacjach): `UpdateInfo.parse` – linie `versionCode/versionName/SHA-256` tylko jako całe
-  wiersze (ostatnie wystąpienie), SHA-256 wymagane, kanał daily = kod −500+N i zgodna nazwa, stable bez kodu daily;
+  wiersze (ostatnie wystąpienie), SHA-256 wymagane; walidacja wersji stable;
   `Updater` – jedna instalacja naraz, `abandonSession` przy błędzie, `updatePending` po `commit`, host pobierania
   `github.com`/`*.githubusercontent.com`, odpowiedź API ≤ 1 MB; `UpdateReceiver` – potwierdzenie instalacji także jako
   powiadomienie; `UriBridge` – ścieżka tylko dla URI, które aplikacja może otworzyć; `uri_bridge.xml` poza transferem;
-  `HomeShortcuts.key` synchronizowany; logi bez nazw; „Zamień wszystko” w tle. CI: `daily.yml` (job publikacji z zapisem,
-  akcje po SHA, `trap`, bez kasowania wydania, `--first-parent`), `setup_toolchain.sh` z sumami SHA-256, `build.cjs`
+  `HomeShortcuts.key` synchronizowany; logi bez nazw; „Zamień wszystko” w tle. CI: historyczny kanał daily usunięty;
+  `setup_toolchain.sh` z sumami SHA-256, `build.cjs`
   domyślnie najwyższa wersja. Testy hosta 848.
 
 ## Weryfikacja (build testowy)
@@ -80,4 +78,4 @@ sh tools/size_report.sh OUT.apk BAZA_2.0.0.apk
   tryby, regresja 0 błędów, tokeny identyczne, karty zgodne (biała lista), Emmet 106 + 19, testy hosta 820 (+21 UpdateInfo po buildzie: 841).
 - Build po AUD3: `c24728624771ca53d26ab79b3dd6489300c036f4c49022a14d903e437800b691` (`.idsig` `a8812c72…c73f`), 951,5 KB
   (−129,7 KB vs 2.0.0), `check_apk` wszystko OK, verify_links 621/0, testy hosta 848.
-- Telefon: niesprawdzone – punkty 13–23 w `DEVICE_TESTS.psv`; kanał daily niesprawdzony na GitHub (wymaga sekretów i gałęzi `daily`).
+- Telefon: punkty 13–23 pozostają niepotwierdzone w `DEVICE_TESTS.psv`.

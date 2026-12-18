@@ -123,14 +123,16 @@ class Preferences : Activity() {
         link("ic_help", "pref_help", "pref_help_summary") { startActivity(Intent(this, HelpPageViewer::class.java)) }
     }
 
-    /** Aktualizacje: wersja, kanał (stable/daily), tryb (pytaj/automatycznie), sprawdzanie przy starcie, „Sprawdź teraz”. */
+    /** Aktualizacje: wersja stable, tryb (pytaj/automatycznie), sprawdzanie przy starcie, „Sprawdź teraz”. */
     private fun updates() {
         val code = Updater.currentCode(this)
         row(null, t("update_installed"), Updater.currentName(this) + " · " +
-            t(if (UpdateInfo.isDaily(code)) "update_channel_daily" else "update_channel_stable")) {}
-        choice(Updater.KEY_CHANNEL, UpdateInfo.STABLE, "update_channel", "update_channel",
-            arrayOf(t("update_channel_stable"), t("update_channel_daily")), arrayOf(UpdateInfo.STABLE, UpdateInfo.DAILY))
-        row(null, t("update_daily_note"), null) {}.sub.visibility = View.GONE
+            t("update_channel_stable")) {}
+        lateinit var notesRow: Row
+        notesRow = row(null, t("update_release_notes"), t("update_checking")) {}
+        Updater.currentNotes(this) { notes ->
+            if (!isFinishing && !isDestroyed) notesRow.sub.text = notes
+        }
         choice(Updater.KEY_MODE, Updater.MODE_ASK, "update_mode", "update_mode",
             arrayOf(t("update_mode_ask"), t("update_mode_auto")), arrayOf(Updater.MODE_ASK, Updater.MODE_AUTO))
         switch(Updater.KEY_ON_START, true, "update_on_start", "update_on_start_on", "update_on_start_off")
@@ -157,17 +159,14 @@ class Preferences : Activity() {
         link(null, "pref_custom_theme", "pref_custom_theme_summary") {
             startActivity(Intent(this, ThemePreferences::class.java))
         }
-        // czcionki wbudowane, własne (files/fonts) i działania „Dodaj…”/„Usuń…” na końcu listy; krój pokazany tą czcionką
+        // Czcionka edytora
         val builtin = arrayOf(FontTypes.DroidSans, FontTypes.SourceCode, FontTypes.Anonymous, FontTypes.DejaVu)
         val custom = CustomFonts.list(this)
-        val labels = builtin.toList() + custom.map { CustomFonts.label(it) } + t("custom_font_add") +
-            (if (custom.isNotEmpty()) listOf(t("custom_font_remove")) else emptyList())
-        val values = builtin.toList() + custom.map { CustomFonts.PREFIX + it } + FONT_ADD +
-            (if (custom.isNotEmpty()) listOf(FONT_REMOVE) else emptyList())
+        val labels = builtin.toList() + custom.map { CustomFonts.label(it) }
+        val values = builtin.toList() + custom.map { CustomFonts.PREFIX + it }
         choice("fontFace", FontTypes.DroidSans, "pref_font_face", "pref_select_font_face", labels.toTypedArray(), values.toTypedArray(),
-            face = { if (values[it].startsWith("@")) android.graphics.Typeface.DEFAULT else FontUtils.getTypeface(this, values[it]) }) { a ->
-            if (a == FONT_ADD) pickFont() else removeFont(custom)
-        }
+            face = { FontUtils.getTypeface(this, values[it]) }) { }
+        link(null, "custom_font_manage", "custom_font_manage_summary") { manageFonts(custom) }
         number(FontUtils.SIZE_KEY, FontUtils.SIZE_DEFAULT, "pref_font_size", "pref_select_font_size")
         switch("infoPanel", false, "pref_info_panel", "pref_info_panel_active", "pref_info_panel_inactive")
         switch("lowProfile", false, "pref_low_profile", "pref_low_profile_active", "pref_low_profile_inactive")
@@ -215,6 +214,18 @@ class Preferences : Activity() {
     // --- własne czcionki ----------------------------------------------------------------------------------------
 
     private var importingFont = false
+
+    private fun manageFonts(files: List<String>) {
+        val add = t("custom_font_add")
+        val remove = t("custom_font_remove")
+        val labels = mutableListOf(add)
+        if (files.isNotEmpty()) labels.add(remove)
+        AppUi.show(AlertDialog.Builder(this)
+            .setTitle(t("custom_font_manage"))
+            .setItems(labels.toTypedArray<CharSequence>()) { _, which ->
+                if (which == 0) pickFont() else removeFont(files)
+            }.setNegativeButton(android.R.string.cancel, null))
+    }
 
     private fun pickFont() {
         if (importingFont) return

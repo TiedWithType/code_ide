@@ -13,10 +13,7 @@ data class Release(
 )
 
 /**
- * Kanały aktualizacji (VERSIONING.md):
- * - stable – ostatni Release (`releases/latest`, tag vX.Y.Z), versionCode ze wzoru SemVer;
- * - daily – pre-release z tagiem `daily` (gałąź `daily`, GitHub Actions), versionCode i versionName w opisie
- *   (`versionCode: N`, `versionName: X.Y.0-daily.N`).
+ * Kanał stable: ostatni Release (`releases/latest`, tag vX.Y.Z), versionCode ze wzoru SemVer.
  * Plik: zasób `Code.IDE.apk`; SHA-256 z pola `digest` zasobu albo z opisu (`SHA-256: …`).
  * Bez Androida (testy hosta).
  */
@@ -24,13 +21,15 @@ object UpdateInfo {
     const val REPO = "TiedWithType/code_ide"
     const val ASSET = "Code.IDE.apk"
     const val STABLE = "stable"
-    const val DAILY = "daily"
     const val MAX_SIZE = 32L * 1024 * 1024
     private const val DOWNLOAD = "https://github.com/$REPO/releases/download/"
     private const val NOTES_MAX = 6000
 
-    fun apiUrl(channel: String): String =
-        "https://api.github.com/repos/$REPO/releases/" + if (channel == DAILY) "tags/daily" else "latest"
+    fun apiUrl(channel: String = STABLE): String =
+        "https://api.github.com/repos/$REPO/releases/latest"
+
+    fun tagApiUrl(name: String): String =
+        "https://api.github.com/repos/$REPO/releases/tags/v" + name.removePrefix("v")
 
     /** versionCode = 100000000 + MAJOR·1e6 + MINOR·1e3 + PATCH dla „X.Y.Z” (z „v” i bez sufiksu); inaczej null. */
     fun versionCode(name: String): Long? {
@@ -39,19 +38,9 @@ object UpdateInfo {
         return 100_000_000L + a.toLong() * 1_000_000 + b.toLong() * 1_000 + c.toLong()
     }
 
-    /** Daily: kod wersji docelowej X.Y.0 − 500 + n (n = 1…499) – zawsze poniżej X.Y.0, powyżej X.(Y−1).PATCH ≤ 499. */
-    fun dailyCode(target: String, n: Int): Long? {
-        val base = versionCode(target) ?: return null
-        if (n !in 1..499 || base % 1000 != 0L) return null
-        return base - 500 + n
-    }
-
-    fun isDaily(code: Long): Boolean = code % 1000 >= 500
-
     /**
      * Odpowiedź API GitHub dla jednego wydania → [Release]; null: szkic, brak pliku, obcy adres, zły rozmiar, brak SHA-256,
-     * kod niezgodny z kanałem. AUD3-1: linie techniczne opisu tylko jako całe wiersze, liczy się ostatnie wystąpienie
-     * (tematy commitów w opisie daily nie podmienią wersji ani skrótu).
+     * kod niezgodny z wydaniem stable. Linie techniczne opisu są całymi wierszami; liczy się ostatnie wystąpienie.
      */
     fun parse(json: String, channel: String = STABLE): Release? {
         val o = JSONObject(json)
@@ -60,9 +49,7 @@ object UpdateInfo {
         val tag = o.optString("tag_name", "")
         val code = field(body, "versionCode", "(\\d{9})")?.toLong() ?: versionCode(tag) ?: return null
         val name = field(body, "versionName", "([0-9A-Za-z.+-]+)") ?: tag.removePrefix("v")
-        if (channel == DAILY) {   // AUD3-6: daily = kod −500+N i nazwa X.Y.0-daily.N zgodna z kodem
-            if (!isDaily(code) || dailyCode(name.substringBefore("-daily."), name.substringAfter("-daily.", "").toIntOrNull() ?: -1) != code) return null
-        } else if (isDaily(code) || versionCode(name) != code) return null
+        if (versionCode(name) != code) return null
         val assets = o.optJSONArray("assets") ?: return null
         var asset: JSONObject? = null
         for (i in 0 until assets.length()) assets.optJSONObject(i)?.takeIf { it.optString("name") == ASSET }?.let { asset = it }

@@ -24,7 +24,7 @@ Uwagi sesji głównej: katalog android/2.2.0 powstaje przy pierwszym buildzie (b
 
 ## Prompt startowy sesji 1 (BUF2, potem BUF1 krok 1)
 
-Cel: BUF2 (raport, bez zmian w kodzie), potem BUF1 krok 1 (port rdzenia bufora na Kotlin). Źródła: CODE_MAP.psv (wiersze compat/*), BACKLOG.psv BUF1–3, android/2.1.0/test/run_host_tests.sh (BASE_APK przez dex2jar = oracle). Nie czytaj całego HostTests.kt ani smali; grep -n i wycinki.
+Cel: BUF2 (raport, bez zmian w kodzie), potem BUF1 krok 1 (port rdzenia bufora na Kotlin). Źródła: CODE_MAP.psv (wiersze compat/*), propozycje BUF1–3 w `progress/current.json`, android/2.1.0/test/run_host_tests.sh (BASE_APK przez dex2jar = oracle). Nie czytaj całego HostTests.kt ani smali; grep -n i wycinki.
 BUF2: raport w scratchpadzie z plik:linia wszystkich pełnych kopii (toString, getText, zapis, szukanie, EditorHighlight, undo, tabs.dat/AtomicStore); pomiar pamięci i czasu otwarcia 1/10/50 MB na JVM; ocena progu 256 Ki i LargeFileGuard; wyszukiwanie przez code-locator.
 BUF1 krok 1: PieceTable, PieceTableEditable, Grow, ChunkedCharSequence, LineIndex na Kotlin w com.code.ide.compat; zachowaj FQCN, serialVersionUID i pola; PieceTableEditable implementuje Editable/Spanned wprost; test różnicowy smali 2.1.0 vs Kotlin (tekst i indeks linii) w run_host_tests.sh.
 Nie usuwaj smali/stubów (sesja 3), nie buduj APK. Commit tylko przy zielonych testach hosta. Stop po dwóch nieudanych próbach tej samej naprawy. Raport ≤ 15 linii.

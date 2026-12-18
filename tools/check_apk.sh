@@ -18,10 +18,6 @@ echo "  wersja  $VER"
 case "$(basename "$REL")" in
   [0-9]*.[0-9]*.[0-9]*)   # SemVer: versionName = katalog, versionCode z wzoru (VERSIONING.md)
     WANT="$(python3 -I "$REL/patches/apply.py" --version-code) $(basename "$REL")"
-    case "$VER" in *-daily.*)   # kanał daily: kod(X.Y.0) − 500 + N, nazwa X.Y.0-daily.N
-      N=${VER##*-daily.}; { [ "$N" -ge 1 ] && [ "$N" -le 499 ]; } 2>/dev/null || N=0
-      [ "$N" = 0 ] && WANT="daily.N poza 1…499" || case "$(basename "$REL")" in *.0) WANT="$(( ${WANT% *} - 500 + N )) $(basename "$REL")-daily.$N";; esac;;
-    esac
     [ "$VER" = "$WANT" ] && ok "wersja zgodna z SemVer ($WANT)" || bad "wersja $VER ≠ $WANT";;
 esac
 "$BT/zipalign" -c -P 16 4 "$APK" >/dev/null 2>&1 && ok "zipalign -P 16" || bad "zipalign"

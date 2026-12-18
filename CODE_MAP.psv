@@ -3,8 +3,9 @@ CLAUDE.md|instrukcje asystenta: polecenia, checklista, oszczędna praca
 RULES.md|repo rules (consent, keys, device tests, no decompilation in repo)
 VERSIONING.md|SemVer, minimum scope/spacing of releases, decisions
 MIGRATION.md|plan migracji com.aor.droidedit → com.code.ide (Kotlin) do 2.0.0: przegląd, etapy M0–M8, cele rozmiaru
-BACKLOG.psv|otwarte zadania
-PROGRESS.psv|progress of the current release, build hashes
+progress/current.json|bieżące kroki i propozycje, procent postępu
+progress/previous.json|ostatnio ukończone zadanie
+progress/next.json|następne zadanie
 DEVICE_TESTS.psv|points to check on a phone
 README.md|release description (EN+PL, GitHub), screenshots of 2.0.0 docs/screenshots/, docs/code-ide-snippets.json
 tools/setup_toolchain.sh|apktool, build-tools 35, android-34, R8, kotlinc, jEdit 5.5 → env.sh
@@ -134,15 +135,14 @@ K/syntax/ModePack.kt|assets/syntax/modes.bin (2.1.0+): "CIDP" v1, indeks (nazwa,
 K/files/FolderLister.kt|listowanie folderu (ListFilesTask) + save/forgetLastFolder + token ostatniego żądania; LeftDrawerManager (cancel przy zmianie źródła) i FileActivity
 android/2.1.0/build.sh|przepakowanie APK: zopfli (moduł pip, 8 iteracji) albo zlib 9; classes3.dex przez writestr
 K/settings/ShortcutEditor.kt|okno skrótu (2.1.0: show() buduje okno w kodzie – podgląd, kafelki Ctrl/Alt/Shift, klawisz z listy, Usuń skrót / Przywróć domyślny, nasłuch klawiatury fizycznej i Głośniej=Ctrl; bez layout/shortcut); change() = zasady (Alt tylko z Ctrl, litera dostaje Ctrl); label() = „Ctrl+S” albo shortcut_none
-K/update/UpdateInfo.kt|2.1.0: kanały stable (releases/latest) / daily (tag daily), versionCode/dailyCode/isDaily, parse(JSON GitHub) – tylko zasób Code.IDE.apk z releases/download repo, ≤32 MB, SHA-256 z digest albo opisu; notes(); testy hosta UpdateInfo
-K/update/Updater.kt|2.1.0: prefs updateChannel/updateMode/updateOnStart/updateLastCheck/updateSkipped/updatePending; check() w tle; startup() (CodeActivity, raz na 24 h); offer() okno zmian Aktualizuj/Odrzuć; install(): zgoda na instalację → pobranie → weryfikacja (SHA, pakiet, kod, certyfikaty) → PackageInstaller (auto: USER_ACTION_NOT_REQUIRED)
+K/update/UpdateInfo.kt|stable: releases/latest, versionCode, parse(JSON GitHub) – tylko zasób Code.IDE.apk z releases/download repo, ≤32 MB, SHA-256 z digest albo opisu; notes(); stały opis wydania bieżącej wersji; testy hosta UpdateInfo
+K/update/Updater.kt|prefs updateMode/updateOnStart/updateLastCheck/updateSkipped/updatePending; check() w tle; currentNotes() pobiera opis taga bieżącej wersji; startup() (CodeActivity, raz na 24 h); offer() okno zmian Aktualizuj/Odrzuć; install(): zgoda na instalację → pobranie → weryfikacja (SHA, pakiet, kod, certyfikaty) → PackageInstaller (auto: USER_ACTION_NOT_REQUIRED)
 K/update/UpdateReceiver.kt|2.1.0: status sesji instalacji (PENDING_USER_ACTION → okno systemu, błąd → toast), MY_PACKAGE_REPLACED → powiadomienie (kanał updates) otwierające CodeActivity
 K/util/AppLog.kt|2.1.0 AUD2-5: AppLog.e/w – wyjątek w logu bez komunikatów (klasa + stos, przyczyny do głębokości 8)
 K/ui/Ui.kt|Ui.main – wspólny Handler głównego wątku (AUD2-8); Ui.dp
 K/settings/Preferences.kt|strona UPDATES (EXTRA_PAGE) – ekran Aktualizacje; link w głównej liście przed Pomocą; EditorMenu otwiera ją z menu
 assets/themes/themes.bin|2.1.0 AUD2-9: motywy wbudowane w kontenerze ModePack (config.json pierwszy); Theme.builtinFiles, fallback na pliki; apply.py aud2_themes_pack
 android/colorpicker/index.html|źródło okna koloru; android/emmet/build.cjs zapisuje wersję zminifikowaną do patches/assets/colorpicker (AUD2-10)
-.github/workflows/daily.yml|kanał daily: push na gałąź daily → job build (contents: read; build najwyższej niewydanej android/X.Y.0 z DAILY_N = commity --first-parent od tagu v*; check_apk; artefakt) → job publish (contents: write; tag daily przesuwany, zasób --clobber); akcje po SHA; sekrety SIGNING_KEY_PK8_B64, SIGNING_CERT_PEM_B64 ; build w wywoływanym build.yml (patrz niżej)
-.github/workflows/build.yml|wspólny build daily i stable (workflow_call, input channel): checkout, Java 17, actions/cache (SHA) katalogu tc/dl (archiwa sprawdzane sumami przy każdym uruchomieniu), setup_toolchain (zopfli z przypiętym kołem), kontrola zopfli, wersja/baza (daily: N z git; stable: bez DAILY_N), build+podpis (klucz tylko w tym kroku, trap), check_apk, opis (stable z android/X.Y.Z/RELEASE_NOTES.md; linie versionCode/versionName/SHA-256 dopisywane), artefakt „apk”
-.github/workflows/release.yml|stable: push na main/ręcznie → job gate (tag v<ver> nie istnieje, PROGRESS.psv ma wiersz <ver>|x|w| i zero wierszy <ver>|o|, istnieje RELEASE_NOTES.md) → build.yml (stable) → publish (contents: write; gh release create v<ver> --target SHA --latest); bramka zamknięta = job kończy się bez publikacji
+.github/workflows/build.yml|build stable (workflow_call): checkout, Java 17, actions/cache (SHA) katalogu tc/dl (archiwa sprawdzane sumami przy każdym uruchomieniu), setup_toolchain (zopfli z przypiętym kołem), kontrola zopfli, wersja/baza stable, build+podpis (klucz tylko w tym kroku, trap), check_apk, opis z android/X.Y.Z/RELEASE_NOTES.md i linie versionCode/versionName/SHA-256, artefakt „apk”
+.github/workflows/release.yml|stable: push na main/ręcznie → job gate (tag v<ver> nie istnieje i istnieje RELEASE_NOTES.md) → build.yml → publish (contents: write; gh release create v<ver> --target SHA --latest); bez limitów czasu i kanału prerelease
 tools/setup_toolchain.sh|narzędzia z przypiętymi sumami SHA-256 (pinned() + get(), także dla pamięci podręcznej; AUD3-5); zopfli 0.4.3 jako koło z sumą (tools/zopfli-requirements.txt, pip --require-hashes) w venv $T/venv dodawanym do PATH w env.sh – to samo w CI i lokalnie; nowe narzędzie = nowa suma

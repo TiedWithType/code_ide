@@ -1,6 +1,6 @@
 # Migration plan → 2.0.0 (review of `com.aor.droidedit`)
 
-Zadania: `BACKLOG.psv` (M0–M8, W1). Stan etapów aktualizuj tam, nie tutaj.
+Plan historyczny migracji; bieżące propozycje i stan śledzi katalog `progress/`.
 
 Podstawa: dekompilacja wydania 1.0.0 (APK 1 626 497 B). Liczby to pomiary z tego APK. Wartości oznaczone „szac.” to szacunki.
 
