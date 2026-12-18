@@ -121,6 +121,7 @@ object EditorKeyFeatures {
         }
 
         private fun value(depth: Int): String {
+            checkCancelled()
             whitespace()
             if (depth > 256 || index >= source.length) invalid()
             return when (source[index]) {
@@ -178,6 +179,7 @@ object EditorKeyFeatures {
             val start = index
             expect('"')
             while (index < source.length) {
+                checkCancelled()
                 val c = source[index++]
                 when {
                     c == '"' -> return source.substring(start, index)
@@ -229,6 +231,7 @@ object EditorKeyFeatures {
 
         private fun whitespace() {
             while (index < source.length) {
+                checkCancelled()
                 val c = source[index]
                 if (c != ' ' && c != '\t' && c != '\r' && c != '\n') return
                 index++
@@ -242,6 +245,10 @@ object EditorKeyFeatures {
 
         private fun expect(c: Char) {
             if (!take(c)) invalid()
+        }
+
+        private fun checkCancelled() {
+            if (Thread.currentThread().isInterrupted) throw InterruptedException("JSON formatting cancelled")
         }
 
         private fun indent(depth: Int) = "  ".repeat(depth)
