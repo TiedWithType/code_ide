@@ -52,8 +52,12 @@ cp -r "$W/d/assets/syntax/modes" "$W/syn/modes"
 # 2.0.0: tryby w APK skompilowane (CompiledXml) → XML dla narzędzi jEdit; starsze APK mają XML
 head -c 4 "$W/syn/modes/catalog" | grep -q CIDM && python3 -I "$REL/patches/apply.py" --decompile-modes "$W/syn/modes"
 javac -d "$W/cls" -cp "$JEDIT_JAR" "$ROOT"/syntax/tools/*.java "$ROOT/syntax/tests/EngineRegression.java" 2>&1 | q
-S=$(cd "$W/syn" && java -Djava.awt.headless=true -cp "$JEDIT_JAR:$W/cls" EngineRegression . 2>&1 | q | tail -1)
-case "$S" in *"errors: 0"*) ok "składnia (tryby z APK): $S";; *) bad "składnia: $S";; esac
+S=$(cd "$W/syn" && java -Djava.awt.headless=true -cp "$JEDIT_JAR:$W/cls" EngineRegression . 2>&1 | q)
+case "$S" in
+  *"errors: 0"*) ok "składnia (tryby z APK): $(printf '%s\n' "$S" | tail -1)";;
+  *) printf '%s\n' "$S" | grep -E '^(FAIL|LOAD_ERROR) ' >&2 || true
+     bad "składnia: $(printf '%s\n' "$S" | tail -1)";;
+esac
 
 if [ -n "$PREV_APK" ]; then
   T=$(sh "$ROOT/tools/engine_dump.sh" --diff "$PREV_APK" "$APK" 2>&1 | tail -1)
