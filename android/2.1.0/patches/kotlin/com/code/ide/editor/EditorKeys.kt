@@ -146,7 +146,8 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
     }
 
     private fun matchBracket() {
-        val partner = EditorKeyFeatures.matchingBracket(editor.text, editor.selectionStart) ?: return
+        val cursor = if (editor.selectionStart == editor.selectionEnd) editor.selectionStart else editor.selectionEnd
+        val partner = EditorKeyFeatures.matchingBracket(editor.text, cursor) ?: return
         editor.setSelection(partner)
     }
 
