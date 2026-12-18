@@ -844,11 +844,14 @@ fun editorKeyFeatures() {
     eq("Ctrl+J: zawijanie na początek", wrapped?.toList(), listOf(0, 3))
     val word = EditorKeyFeatures.nextOccurrence("foo bar foo", 1, 1)
     eq("Ctrl+J: słowo pod kursorem", word?.toList(), listOf(8, 11))
+    val wordEnd = EditorKeyFeatures.nextOccurrence("foo foo", 3, 3)
+    eq("Ctrl+J: słowo przed kursorem na granicy", wordEnd?.toList(), listOf(4, 7))
     eq("Ctrl+J: brak drugiego wystąpienia", EditorKeyFeatures.nextOccurrence("only", 1, 1), null)
 
     val nested = "call({x[0]})"
     eq("Ctrl+M: nawias zagnieżdżony", EditorKeyFeatures.matchingBracket(nested, nested.indexOf('(')), nested.lastIndexOf(')'))
     eq("Ctrl+M: nawias kwadratowy", EditorKeyFeatures.matchingBracket(nested, nested.indexOf('[')), nested.indexOf(']'))
+    eq("Ctrl+M: kursor za nawiasem", EditorKeyFeatures.matchingBracket(nested, nested.lastIndexOf(')') + 1), nested.indexOf('('))
     val ignored = "fn(\")\", /* } ] */ { value[0] })"
     eq("Ctrl+M: pomija napisy i komentarze", EditorKeyFeatures.matchingBracket(ignored, ignored.indexOf('(')), ignored.lastIndexOf(')'))
     val inString = "val s = \"(not code)\""
@@ -857,6 +860,7 @@ fun editorKeyFeatures() {
     eq("Ctrl+M: pomija komentarz HTML", EditorKeyFeatures.matchingBracket(html, html.indexOf('(')), null)
     eq("Ctrl+M: para po komentarzu HTML", EditorKeyFeatures.matchingBracket(html, html.indexOf('(', html.indexOf("-->"))), html.lastIndexOf(')'))
 
+    eq("JSON: limit 256 KiB", EditorKeyFeatures.MAX_JSON_BYTES, 262144)
     val formatted = EditorKeyFeatures.formatJson("""{"a":1,"b":[true,null]}""")
     eq("JSON: poprawne dane po formatowaniu", JSONObject(formatted).optInt("a"), 1)
     check("JSON: format wielowierszowy", formatted.contains("\n  \"a\""))
