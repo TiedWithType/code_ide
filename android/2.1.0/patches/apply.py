@@ -345,6 +345,13 @@ UPDATE_STRINGS = {
         'theme_font': 'Font',
         'theme_font_add': 'Attach font file…',
         'theme_font_default': 'Use editor font',
+        'shortcut_select_next_occurrence': 'Select next occurrence',
+        'shortcut_match_bracket': 'Go to matching bracket',
+        'shortcut_copy': 'Copy', 'shortcut_cut': 'Cut', 'shortcut_paste': 'Paste', 'shortcut_select_all': 'Select all',
+        'format_json_title': 'Format JSON', 'format_json_working': 'Formatting JSON…', 'format_json_cancel': 'Cancel',
+        'format_json_invalid': 'The document is not valid JSON.',
+        'format_json_too_large': 'JSON files up to 256 KB can be formatted.',
+        'format_json_read_only': 'The editor is read-only.',
     },
     'values-pl': {
         'update_title': 'Aktualizacje', 'update_summary': 'Automatyczne aktualizacje, opis wydania, sprawdź teraz',
@@ -370,6 +377,13 @@ UPDATE_STRINGS = {
         'theme_font': 'Czcionka',
         'theme_font_add': 'Dołącz plik czcionki…',
         'theme_font_default': 'Użyj czcionki edytora',
+        'shortcut_select_next_occurrence': 'Zaznacz następne wystąpienie',
+        'shortcut_match_bracket': 'Przejdź do pasującego nawiasu',
+        'shortcut_copy': 'Kopiuj', 'shortcut_cut': 'Wytnij', 'shortcut_paste': 'Wklej', 'shortcut_select_all': 'Zaznacz wszystko',
+        'format_json_title': 'Formatuj JSON', 'format_json_working': 'Formatowanie JSON…', 'format_json_cancel': 'Anuluj',
+        'format_json_invalid': 'Dokument nie zawiera poprawnego JSON.',
+        'format_json_too_large': 'Można formatować pliki JSON o rozmiarze do 256 KB.',
+        'format_json_read_only': 'Edytor jest tylko do odczytu.',
     },
 }
 
