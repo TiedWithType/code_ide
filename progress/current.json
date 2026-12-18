@@ -1,21 +1,21 @@
 {
   "last_commit": "4117f3a",
-  "current_commit": "",
+  "current_commit": "445a766",
   "step_0": {
     "desc": "Zweryfikować zachowanie aplikacji na telefonie",
     "done": false
   },
   "step_1": {
     "desc": "F4: Ctrl+J zaznacza następne wystąpienie; zawija na końcu, bez zaznaczenia używa słowa pod kursorem",
-    "done": false
+    "done": true
   },
   "step_2": {
     "desc": "F5: Ctrl+M przechodzi między nawiasami (), [] i {}; pomija komentarze i napisy, jeśli silnik składni na to pozwala",
-    "done": false
+    "done": true
   },
   "step_3": {
     "desc": "F6: formatowanie JSON na żądanie z menu, do 256 KB, w tle i z możliwością przerwania",
-    "done": false
+    "done": true
   },
   "step_4": {
     "desc": "ANL1: zmierzyć kolorowanie na telefonie dla długich plików i trybów z wieloma regułami; nie używać Google Fonts dla UI",
@@ -57,13 +57,13 @@
     "desc": "SYN4: zmierzyć prototyp wspólnej tablicy napisów dla skompilowanych trybów i zdecydować o formacie modes.bin",
     "done": false
   },
-  "progress": 0,
+  "progress": 25,
   "step_14": {
     "desc": "PredictContext: sprawdzić, czy składnia została jawnie wymuszona; jeśli nie, analizować zawartość edytora, automatycznie rozpoznać najbardziej prawdopodobny tryb składni i zastosować kolorowanie bez nadpisywania ręcznego wyboru użytkownika",
     "done": false
   },
   "step_15": {
     "desc": "Dodać i zweryfikować standardowe skróty edycji: Ctrl+C — Copy, Ctrl+X — Cut, Ctrl+V — Paste oraz Ctrl+A — Select All; obsłużyć poprawnie fokus edytora i nie przechwytywać skrótów, gdy aktywne jest inne pole tekstowe",
-    "done": false
+    "done": true
   }
 }
