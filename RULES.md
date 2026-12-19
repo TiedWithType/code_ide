@@ -15,3 +15,5 @@
     2. Przy `progress` = 100 (`python3 tools/progress.py gate`): commit i push na `main` (uruchamia `release.yml`: build, tag, Release), po czym `current.json` → `previous.json` (z `last_commit`/`current_commit`).
     3. Dopiero potem `next.json` → `current.json` (nowa praca, `progress` 0), a `next.json` zostaje pusty. Niedokończone kroki nigdy nie trafiają do `previous.json`.
     4. Nowe pomysły i długi wpisujemy do `next.json` (odłożone propozycje – `proposal.json`); `current.json` w trakcie wydania nie rośnie o nowe kroki bez zgody właściciela.
+12. Narzędzia w sesji: preferuj odpowiedniki w Rust, gdy są dostępne (`rg` zamiast `grep`, `eza` zamiast `ls`, `fd` zamiast `find`); gdy ich brak – zwykłe narzędzia.
+13. Testowy APK (lokalnie, dla właściciela) buduje się od `progress` >= 60% w `progress/current.json` (build + `check_apk.sh`, plik wysyłany jako `Code.IDE-<wersja>-<sha8>-test.apk`); poniżej 60% tylko na prośbę.
