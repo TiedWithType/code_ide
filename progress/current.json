@@ -46,8 +46,8 @@
   "done": true
  },
  "step_11": {
-  "desc": "SYN2: umożliwić import i walidację własnego xmode XML na urządzeniu, z globami, etykietą i limitem rozmiaru — syntax/CustomModes.kt + Ustawienia → Własne tryby składni, testy hosta walidatora; czeka na test urządzenia (DEVICE_TESTS 51)",
-  "done": false
+  "desc": "SYN2: umożliwić import i walidację własnego xmode XML na urządzeniu, z globami, etykietą i limitem rozmiaru — syntax/CustomModes.kt + Ustawienia → Własne tryby składni, testy hosta walidatora; potwierdzone na telefonie 2026-12-19 (demo.xml, DEVICE_TESTS 51, 57)",
+  "done": true
  },
  "step_12": {
   "desc": "SYN3: zapisać etykietę, glob i first-line w indeksie modes.bin oraz zbudować mapę rozszerzeń w buildzie — wpis extmap w modes.bin (ExtensionMap), etykieta/glob/first-line w katalogu",
@@ -57,7 +57,7 @@
   "desc": "SYN4: zmierzyć prototyp wspólnej tablicy napisów dla skompilowanych trybów i zdecydować o formacie modes.bin — pomiar: wspólna tablica +13,6% po zlib, format bez zmian (CODE_MAP)",
   "done": true
  },
- "progress": 88,
+ "progress": 94,
  "step_14": {
   "desc": "PredictContext: sprawdzić, czy składnia została jawnie wymuszona; jeśli nie, analizować zawartość edytora, automatycznie rozpoznać najbardziej prawdopodobny tryb składni i zastosować kolorowanie bez nadpisywania ręcznego wyboru użytkownika — syntax/PredictContext.kt + Document.predict, testy hosta; rozszerzone o ~30 języków (TS, Rust, Go, C#, Swift, Ruby, Lua, Perl, R, Dart, Scala, PowerShell, Dockerfile, Makefile, TOML, SCSS/LESS, GraphQL, Vue, Gradle, Haskell, Elixir, Clojure…)",
   "done": true
