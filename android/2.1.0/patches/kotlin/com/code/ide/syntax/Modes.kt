@@ -187,7 +187,7 @@ class ModeProvider {
                 reader.parse(InputSource(input))
             }
             mode.setProperties(handler.getModeProperties())
-        } catch (e: Throwable) {
+        } catch (e: Exception) {
             // as before: a broken mode keeps the rules read so far
         } finally {
             try { input.close() } catch (e: Exception) {}

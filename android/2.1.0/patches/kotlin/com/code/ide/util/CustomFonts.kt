@@ -79,7 +79,7 @@ object CustomFonts {
     } catch (e: Exception) { null }
 
     /** Dodaje czcionkę wybraną przez użytkownika (SAF). Blokuje – wołać poza głównym wątkiem. */
-    fun import(context: Context, uri: Uri): Result {
+    @Synchronized fun import(context: Context, uri: Uri): Result {
         recover(context)
         val d = dir(context)
         if (!d.isDirectory && !d.mkdirs()) return Result(null, Error.READ)
@@ -129,7 +129,7 @@ object CustomFonts {
     }
 
     /** Dodaje czcionkę z bajtów (paczka motywu); nazwa pliku decyduje o nazwie czcionki. */
-    fun importBytes(context: Context, fileName: String, data: ByteArray): Result {
+    @Synchronized fun importBytes(context: Context, fileName: String, data: ByteArray): Result {
         recover(context)
         if (data.size > MAX_BYTES) return Result(null, Error.TOO_BIG)
         val d = dir(context)

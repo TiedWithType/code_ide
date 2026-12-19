@@ -444,8 +444,6 @@ class Preferences : Activity() {
         private const val EDITOR = "editor"
         private const val SHORTCUTS = "shortcuts"
         const val UPDATES = "updates"
-        private const val FONT_ADD = "@font-add"
-        private const val FONT_REMOVE = "@font-remove"
         private const val REQUEST_FONT = 0x7e03
 
         /** Kategorie i skróty z rejestru [EditorKeys.ACTIONS] (klucz, napis, domyślny CSV ctrl,shift,alt,kod). */

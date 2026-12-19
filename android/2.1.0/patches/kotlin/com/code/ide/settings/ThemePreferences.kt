@@ -20,6 +20,7 @@ import com.code.ide.theme.EditTheme
 import com.code.ide.theme.Theme
 import com.code.ide.theme.ThemeCard
 import com.code.ide.theme.ThemeIO
+import com.code.ide.theme.ThemeJson
 import com.code.ide.util.CustomFonts
 import com.code.ide.ui.AppUi
 import android.net.Uri
@@ -320,10 +321,16 @@ open class ThemePreferences : Activity() {
                 }
                 REQUEST_IMPORT -> {
                     // plik motywu (JSON ≤ MAX_IMPORT) albo paczka ZIP: motyw .json + czcionka .ttf/.otf (trafia do czcionek użytkownika)
-                    val bytes = contentResolver.openInputStream(uri)?.use { readLimited(it, MAX_BUNDLE) }
-                    val id = bytes?.let { importBytes(it) }
-                    if (id == null) toast(str("theme_import_error", "This file is not a Code IDE theme"))
-                    else { toast(str("theme_imported", "Theme imported")); showList() }
+                    val resolver = contentResolver
+                    Thread {   // dekompresja ZIP i zapis czcionki poza wątkiem UI
+                        val id = try {
+                            resolver.openInputStream(uri)?.use { readLimited(it, MAX_BUNDLE) }?.let { importBytes(it) }
+                        } catch (e: java.io.IOException) { null }
+                        runOnUiThread {
+                            if (id == null) toast(str("theme_import_error", "This file is not a Code IDE theme"))
+                            else { toast(str("theme_imported", "Theme imported")); showList() }
+                        }
+                    }.start()
                 }
                 REQUEST_THEME_FONT -> {
                     val theme = pendingThemeFont
@@ -373,23 +380,34 @@ open class ThemePreferences : Activity() {
     /** Paczka ZIP motywu: pierwszy .json = motyw, pierwszy .ttf/.otf = czcionka motywu (dodana do czcionek użytkownika). */
     private fun importBundle(b: ByteArray): String? {
         var json: String? = null
-        var font: String? = null
-        java.util.zip.ZipInputStream(b.inputStream()).use { z ->
-            var count = 0
-            while (count++ < 16) {
-                val e = z.nextEntry ?: break
-                if (e.isDirectory) continue
-                val name = e.name.substringAfterLast('/')
-                val low = name.lowercase()
-                val isJson = low.endsWith(".json")
-                val isFont = low.endsWith(".ttf") || low.endsWith(".otf")
-                if (!(isJson && json == null) && !(isFont && font == null)) continue
-                val data = readLimited(z, if (isJson) MAX_IMPORT else CustomFonts.MAX_BYTES.toInt()) ?: continue
-                if (isJson) json = String(data, Charsets.UTF_8)
-                else CustomFonts.importBytes(this, name, data).file?.let { font = CustomFonts.PREFIX + it }
+        var fontName: String? = null
+        var fontData: ByteArray? = null
+        var total = 0
+        try {
+            java.util.zip.ZipInputStream(b.inputStream()).use { z ->
+                var count = 0
+                while (count++ < 16) {
+                    val e = z.nextEntry ?: break
+                    if (e.isDirectory) continue
+                    val name = e.name.substringAfterLast('/')
+                    val low = name.lowercase()
+                    val isJson = low.endsWith(".json")
+                    val isFont = low.endsWith(".ttf") || low.endsWith(".otf")
+                    // każdy wpis (także pomijany) czytany z limitem: bomba dekompresyjna przerywa import
+                    val data = readLimited(z, if (isJson) MAX_IMPORT else CustomFonts.MAX_BYTES.toInt()) ?: return null
+                    total += data.size
+                    if (total > MAX_BUNDLE) return null
+                    if (isJson && json == null) json = String(data, Charsets.UTF_8)
+                    else if (isFont && fontData == null) { fontName = name; fontData = data }
+                }
             }
+        } catch (e: java.io.IOException) {
+            return null
         }
-        return json?.let { ThemeIO.importJson(this, it, font) }
+        val text = json ?: return null
+        if (ThemeJson.parse(text) == null) return null   // czcionka dopiero po akceptacji motywu (bez osieroconych plików)
+        val font = fontData?.let { CustomFonts.importBytes(this, fontName!!, it).file?.let { f -> CustomFonts.PREFIX + f } }
+        return ThemeIO.importJson(this, text, font)
     }
 
     companion object {
