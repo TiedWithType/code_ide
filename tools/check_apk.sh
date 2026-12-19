@@ -18,10 +18,6 @@ echo "  wersja  $VER"
 case "$(basename "$REL")" in
   [0-9]*.[0-9]*.[0-9]*)   # SemVer: versionName = katalog, versionCode z wzoru (VERSIONING.md)
     WANT="$(python3 -I "$REL/patches/apply.py" --version-code) $(basename "$REL")"
-    case "$VER" in *-daily.*)   # kanał daily: kod(X.Y.0) − 500 + N, nazwa X.Y.0-daily.N
-      N=${VER##*-daily.}; { [ "$N" -ge 1 ] && [ "$N" -le 499 ]; } 2>/dev/null || N=0
-      [ "$N" = 0 ] && WANT="daily.N poza 1…499" || case "$(basename "$REL")" in *.0) WANT="$(( ${WANT% *} - 500 + N )) $(basename "$REL")-daily.$N";; esac;;
-    esac
     [ "$VER" = "$WANT" ] && ok "wersja zgodna z SemVer ($WANT)" || bad "wersja $VER ≠ $WANT";;
 esac
 "$BT/zipalign" -c -P 16 4 "$APK" >/dev/null 2>&1 && ok "zipalign -P 16" || bad "zipalign"
@@ -56,8 +52,12 @@ cp -r "$W/d/assets/syntax/modes" "$W/syn/modes"
 # 2.0.0: tryby w APK skompilowane (CompiledXml) → XML dla narzędzi jEdit; starsze APK mają XML
 head -c 4 "$W/syn/modes/catalog" | grep -q CIDM && python3 -I "$REL/patches/apply.py" --decompile-modes "$W/syn/modes"
 javac -d "$W/cls" -cp "$JEDIT_JAR" "$ROOT"/assets/syntax/tools/*.java "$ROOT/assets/syntax/tests/EngineRegression.java" 2>&1 | q
-S=$(cd "$W/syn" && java -Djava.awt.headless=true -cp "$JEDIT_JAR:$W/cls" EngineRegression . 2>&1 | q | tail -1)
-case "$S" in *"errors: 0"*) ok "składnia (tryby z APK): $S";; *) bad "składnia: $S";; esac
+S=$(cd "$W/syn" && java -Djava.awt.headless=true -cp "$JEDIT_JAR:$W/cls" EngineRegression . 2>&1 | q)
+case "$S" in
+  *"errors: 0"*) ok "składnia (tryby z APK): $(printf '%s\n' "$S" | tail -1)";;
+  *) printf '%s\n' "$S" | grep -E '^(FAIL|LOAD_ERROR) ' >&2 || true
+     bad "składnia: $(printf '%s\n' "$S" | tail -1)";;
+esac
 
 if [ -n "$PREV_APK" ]; then
   T=$(sh "$ROOT/tools/engine_dump.sh" --diff "$PREV_APK" "$APK" 2>&1 | tail -1)

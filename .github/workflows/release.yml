@@ -1,8 +1,6 @@
 # Code IDE – wydanie stable (VERSIONING.md „Channels”): push na `main` (albo ręcznie) buduje najwyższą wersję z android/
 # i publikuje Release vX.Y.Z (tag na commicie main, asset Code.IDE.apk, opis z android/X.Y.Z/RELEASE_NOTES.md).
-# Wydanie rusza tylko, gdy bramka jest otwarta: (1) tag vX.Y.Z jeszcze nie istnieje, (2) progress/current.json ma
-# progress = 100 (wszystkie kroki done, audyt przeszedł, cele właściciela spełnione), (3) istnieje android/X.Y.Z/RELEASE_NOTES.md.
-# Inaczej workflow kończy się bez publikacji. Build: build.yml.
+# Wydanie rusza po ukończeniu progress i potwierdzeniu wszystkich testów urządzeniowych dla wersji.
 name: release
 on:
   push:
@@ -31,13 +29,18 @@ jobs:
           REL=$(ls -d android/[0-9]*.[0-9]*.[0-9]* | sort -V | tail -1); VER=${REL#android/}
           no() { echo "Bez wydania $VER: $1"; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; }
           git rev-parse -q --verify "refs/tags/v$VER" >/dev/null && no "tag v$VER już istnieje"
-          python3 -I tools/progress.py gate || no "progress/current.json: progress < 100 albo kroki niezrobione"
+          PROGRESS=$(python3 -c 'import json; print(json.load(open("progress/current.json")).get("progress", 0))')
+          [ "$PROGRESS" = "100" ] || no "progress/current.json nie wskazuje ukończenia (progress=$PROGRESS)"
+          UNCONFIRMED=$(awk -F'|' -v v="$VER" 'NR > 1 && $3 == v && $2 != "ok" {n++} END {print n+0}' DEVICE_TESTS.psv)
+          [ "$UNCONFIRMED" -eq 0 ] || no "$UNCONFIRMED niepotwierdzonych testów urządzeniowych dla $VER"
           [ -s "$REL/RELEASE_NOTES.md" ] || no "brak $REL/RELEASE_NOTES.md"
           echo "Wydanie $VER zatwierdzone – start builda"; echo "go=true" >> "$GITHUB_OUTPUT"
   build:
     needs: gate
     if: needs.gate.outputs.go == 'true'
     uses: ./.github/workflows/build.yml
+    with:
+      release: true
     secrets: inherit
     permissions:
       contents: read

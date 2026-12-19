@@ -29,12 +29,11 @@ optionally the expected APK SHA-256 and the path of the release-notes file.
    `Code.IDE.apk`, title `Code IDE X.Y.Z “<CODENAME>”` or `X.Y.Z "<CODENAME>"` (UWAGA if the form differs, BŁĄD if the codename
    differs); `releases/latest` is this release unless a newer version exists.
 4. **Docs vs facts**
-   a. Published SHA-256 appears (full) in `android/X.Y.Z/README.md` and (prefix) in a done step of `progress/previous.json` (after promote) for X.Y.Z.
-      State files are cleared after a Release: read them from the release tag (`git show vX.Y.Z:progress/current.json`), not from the working tree.
+   a. Published SHA-256 appears in `android/X.Y.Z/README.md`; progress state is tracked in `progress/` and is not release evidence for the APK hash.
    b. `CODENAME` in `android/X.Y.Z/patches/apply.py` = codename in `VERSIONING.md` = codename in the Release title.
    c. `DEVICE_TESTS.psv` at the release tag (`git show vX.Y.Z:DEVICE_TESTS.psv`), rows of version X.Y.Z: every status `ok` → OK; any `n` = UWAGA (untested, list numbers); any `b` = BŁĄD.
       Never mark a point OK yourself.
-   d. Counts in `README.md` match the repo: languages = number of `LABEL` in `assets/syntax/modes/catalog`; preset entries in
+   d. Counts in `README.md` match the repo: languages = number of `LABEL` in `syntax/modes/catalog`; preset entries in
       `docs/code-ide-preset.json`; theme files in `docs/themes/*/` and inside `docs/themes/*.zip` (`unzip -l`).
    e. Help: the published APK's `assets/help/index.html` (via `unzip -p` on the APK downloaded by step 1 if kept, otherwise
       `android/X.Y.Z/patches/assets/help/index.html`) names version X.Y.Z and the codename.

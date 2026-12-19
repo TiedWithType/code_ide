@@ -30,7 +30,7 @@ def sub1(s, old, new, what):
 
 def version_code(v):
     major, minor, patch = (int(x) for x in v.split('.'))
-    assert minor <= 999 and patch <= 499   # 500–999: daily (VERSIONING.md)
+    assert minor <= 999 and patch <= 999
     return 100000000 + major * 1000000 + minor * 1000 + patch
 
 
@@ -301,13 +301,6 @@ def fonts_pack(R, repo):
     print(f'  czcionki: {len(files)} plików, {before} → {after} B ({"fonttools" if slim else "bez odchudzania"}): {", ".join(labels)}')
 
 
-def release_notes(R, P):
-    """Notatki wydania (android/X.Y.Z/RELEASE_NOTES.md) w APK: Ustawienia → Aktualizacje pokazuje je na stałe dla zainstalowanej
-    wersji. Bez pliku (build testowy przed wydaniem) – bez notatek."""
-    f = P.parent/'RELEASE_NOTES.md'
-    if f.exists(): (R/'assets/release-notes.md').write_bytes(f.read_bytes()); print('  notatki wydania w APK:', f.stat().st_size, 'B')
-
-
 def pack_modes(modes):
     """AUD1-9: tryby (skompilowane) w jednym pliku modes.bin – format w syntax/ModePack.kt; katalog pierwszy."""
     return pack_files(modes, first=('catalog',))
@@ -367,8 +360,10 @@ def aud2_themes_pack(R, repo):
 
 UPDATE_STRINGS = {
     'values': {
-        'update_title': 'Updates', 'update_summary': 'Version, automatic updates, check now',
-        'update_installed': 'Installed version',
+        'update_title': 'Updates', 'update_summary': 'Automatic updates, release notes, check now',
+        'update_installed': 'Installed version', 'update_channel': 'Update channel',
+        'update_channel_stable': 'Stable',
+        'update_release_notes': 'Release notes',
         'update_mode': 'When an update is found', 'update_mode_ask': 'Ask (show changes)', 'update_mode_auto': 'Install automatically',
         'update_on_start': 'Check at startup', 'update_on_start_on': 'Once a day when the editor opens', 'update_on_start_off': 'Only on request',
         'update_check_now': 'Check now', 'update_never': 'Not checked yet', 'update_last': 'Last checked: %1$s',
@@ -383,10 +378,24 @@ UPDATE_STRINGS = {
         'update_in_progress': 'An update is already being installed',
         'update_confirm': 'Confirm the Code IDE update', 'update_tap_to_confirm': 'Tap to finish installing',
         'find_out_of_memory': 'Not enough memory to replace in this file',
+        'custom_font_manage': 'Manage user fonts',
+        'custom_font_manage_summary': 'Add or remove TTF, OTF and TTC files',
+        'theme_font': 'Font',
+        'theme_font_add': 'Attach font file…',
+        'theme_font_default': 'Use editor font',
+        'shortcut_select_next_occurrence': 'Select next occurrence',
+        'shortcut_match_bracket': 'Go to matching bracket',
+        'shortcut_copy': 'Copy', 'shortcut_cut': 'Cut', 'shortcut_paste': 'Paste', 'shortcut_select_all': 'Select all',
+        'format_json_title': 'Format JSON', 'format_json_working': 'Formatting JSON…', 'format_json_cancel': 'Cancel',
+        'format_json_invalid': 'The document is not valid JSON.',
+        'format_json_too_large': 'JSON files up to 256 KB can be formatted.',
+        'format_json_read_only': 'The editor is read-only.',
     },
     'values-pl': {
-        'update_title': 'Aktualizacje', 'update_summary': 'Wersja, aktualizacje automatyczne, sprawdź teraz',
-        'update_installed': 'Zainstalowana wersja',
+        'update_title': 'Aktualizacje', 'update_summary': 'Automatyczne aktualizacje, opis wydania, sprawdź teraz',
+        'update_installed': 'Zainstalowana wersja', 'update_channel': 'Kanał aktualizacji',
+        'update_channel_stable': 'Stabilny',
+        'update_release_notes': 'Opis wydania',
         'update_mode': 'Gdy jest aktualizacja', 'update_mode_ask': 'Pytaj (pokaż zmiany)', 'update_mode_auto': 'Instaluj automatycznie',
         'update_on_start': 'Sprawdzaj przy starcie', 'update_on_start_on': 'Raz dziennie przy otwarciu edytora', 'update_on_start_off': 'Tylko na żądanie',
         'update_check_now': 'Sprawdź teraz', 'update_never': 'Jeszcze nie sprawdzano', 'update_last': 'Ostatnio: %1$s',
@@ -401,6 +410,18 @@ UPDATE_STRINGS = {
         'update_in_progress': 'Aktualizacja jest już instalowana',
         'update_confirm': 'Potwierdź aktualizację Code IDE', 'update_tap_to_confirm': 'Stuknij, aby dokończyć instalację',
         'find_out_of_memory': 'Za mało pamięci, aby zamienić w tym pliku',
+        'custom_font_manage': 'Zarządzaj czcionkami użytkownika',
+        'custom_font_manage_summary': 'Dodaj lub usuń pliki TTF, OTF i TTC',
+        'theme_font': 'Czcionka',
+        'theme_font_add': 'Dołącz plik czcionki…',
+        'theme_font_default': 'Użyj czcionki edytora',
+        'shortcut_select_next_occurrence': 'Zaznacz następne wystąpienie',
+        'shortcut_match_bracket': 'Przejdź do pasującego nawiasu',
+        'shortcut_copy': 'Kopiuj', 'shortcut_cut': 'Wytnij', 'shortcut_paste': 'Wklej', 'shortcut_select_all': 'Zaznacz wszystko',
+        'format_json_title': 'Formatuj JSON', 'format_json_working': 'Formatowanie JSON…', 'format_json_cancel': 'Anuluj',
+        'format_json_invalid': 'Dokument nie zawiera poprawnego JSON.',
+        'format_json_too_large': 'Można formatować pliki JSON o rozmiarze do 256 KB.',
+        'format_json_read_only': 'Edytor jest tylko do odczytu.',
     },
 }
 
@@ -469,12 +490,6 @@ THEME_TEXT = {   # Kreator motywów: nowa nazwa ekranu i poprawna liczba mnoga n
     'values-pl': {'pref_custom_theme': 'Kreator motywów', 'pref_custom_theme_summary': 'Twórz własne motywy kolorystyczne',
                   'pref_font_face': 'Czcionka'},
 }
-FONT_STRINGS = {   # Edytor → osobna opcja zarządzania czcionkami użytkownika
-    'values': {'pref_manage_fonts': 'Your fonts', 'pref_manage_fonts_summary': 'Add or remove your own fonts (TTF/OTF)',
-               'update_whats_new': 'What’s new in %1$s'},
-    'values-pl': {'pref_manage_fonts': 'Czcionki użytkownika', 'pref_manage_fonts_summary': 'Dodaj lub usuń własne czcionki (TTF/OTF)',
-                  'update_whats_new': 'Co nowego w %1$s'},
-}
 THEME_PLURALS = {
     'values': ('<plurals name="theme_your_n">\n        <item quantity="one">Your themes · %d theme</item>\n'
                '        <item quantity="other">Your themes · %d themes</item>\n    </plurals>'),
@@ -498,12 +513,6 @@ def theme_text(R):
         for k, v in items.items():
             s = re.sub(r'(<string name="%s">)[^<]*(</string>)' % k, lambda m: m.group(1) + v + m.group(2), s, count=1)
             assert v in s, k
-        wr(p, s)
-    for d, items in FONT_STRINGS.items():
-        p = R/'res'/d/'strings.xml'; s = rd(p)
-        for k, v in items.items():
-            assert f'name="{k}"' not in s, k
-            s = s.replace('</resources>', f'    <string name="{k}">{v}</string>\n</resources>')
         wr(p, s)
     for d, block in THEME_PLURALS.items():
         p = R/'res'/d/'plurals.xml'; s = rd(p)
@@ -538,7 +547,6 @@ def main(root, patch):
     aud1_file_dialog(R)
     aud1_resources(R)
     fonts_pack(R, repo)
-    release_notes(R, P)
     aud1_drawer_source(R)
     aud1_modes_pack(R, repo)
     aud2_themes_pack(R, repo)

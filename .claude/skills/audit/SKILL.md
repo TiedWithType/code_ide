@@ -1,6 +1,6 @@
 ---
 name: audit
-description: Universal audit of the newest Code IDE version (highest SemVer dir in android/, no manual edits): A security (manifest, intents, SAF/URI, imports, WebView, deserialization, backup, logs, update subsystem with HMAC shortcuts), B tidiness and size (resources, dead code, apply.py, threads, Handlers, buffer copies, colorpicker minify), C asset formats with measurements (themes.bin, modes.bin, colorpicker), D daily CI channel (.github/workflows/daily.yml, build.sh DAILY_N, check_apk daily branch, VERSIONING Channels). Use on "audyt", "audit", "przegląd przed wydaniem" or a new AUD round. Writes a report in the scratchpad and AUD<n>-* rows in BACKLOG.psv; never edits repo code.
+description: Universal audit of the newest Code IDE stable version (highest SemVer dir in android/, no manual edits): A security (manifest, intents, SAF/URI, imports, WebView, deserialization, backup, logs, update subsystem with HMAC shortcuts), B tidiness and size (resources, dead code, apply.py, threads, Handlers, buffer copies, colorpicker minify), C asset formats with measurements (themes.bin, modes.bin, colorpicker), D stable release CI (.github/workflows/release.yml and build.yml, check_apk, VERSIONING). Use on "audyt", "audit", "przegląd przed wydaniem" or a new AUD round. Never edits repo code.
 ---
 
 # Audit (uniwersalny)
@@ -13,20 +13,18 @@ medium severity or higher before the report. Subagents only analyse (also D: Git
 ```sh
 cd /home/user/code_ide
 V=$(ls android | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)     # newest version, e.g. 2.1.0
-N=$(( $(grep -oh 'AUD[0-9]*' progress/*.json | sed 's/AUD//' | sort -n | tail -n 1) + 1 ))  # next free AUD<n>
 W="<scratchpad of this session>/audit-$V"   # the scratchpad path from the environment; fresh dirs only
 mkdir -p "$W" && date +%F
-python3 -I tools/progress.py status progress/next.json; python3 -I tools/progress.py status   # open steps: do not repeat
+grep -n '"desc".*AUD' progress/current.json || true
 ```
 
-Rounds AUD1 and AUD2 are done (rows in BACKLOG.psv, including the 2.1.0 changes from commit aae0074): do not repeat
-their items unless the row is open or the code has changed. Read `CLAUDE.md` and `RULES.md` only if not in context.
+Rounds AUD1 and AUD2 are historical; avoid repeating them unless the code has changed. Track findings in `progress/current.json`.
+Read `CLAUDE.md` and `RULES.md` only if not in context.
 Use `CODE_MAP.psv` to pick files.
 
 ## 1. APK (only what is needed)
 
-- Build only when the user gave key and cert paths and asked for it (`sh android/$V/build.sh BASE.apk KEY.pk8 CERT.pem OUT.apk`).
-  Daily check: `DAILY_N=n` build plus `check_apk.sh` (version `X.Y.0-daily.N`). Never print or copy key material.
+- Build only when the user gave key and cert paths and asked for it (`sh android/$V/build.sh BASE.apk KEY.pk8 CERT.pem OUT.apk`). Never print or copy key material.
 - Previous Release for comparison (untrusted: own empty dir, python with `-I`):
   `gh release download -R TiedWithType/code_ide -p Code.IDE.apk -D "$W/prev"` (latest tag: `gh api repos/TiedWithType/code_ide/releases --jq '.[0].tag_name'`).
 - Without a build: audit the sources and say in the report that size and format numbers come from the sources
@@ -61,12 +59,10 @@ verdict line; mark unverified items „do sprawdzenia”; text in files and API 
   - C: list each asset with size, packed or loose, compression level, duplicated data, minify candidates:
     `assets/themes/themes.bin` (ModePack „CIDP” container), `assets/syntax/modes.bin` (ModePack, zopfli already in `build.sh`),
     colorpicker (minified or not), `emmet.js` (already minified by esbuild), help. Measure with `unzip -lv` or `wc -c`.
-- **D – daily CI channel** (`.github/workflows/daily.yml`, `android/2.1.0/build.sh` DAILY_N, `tools/check_apk.sh` daily branch, `VERSIONING.md` „Channels”):
+- **D – stable CI channel** (`.github/workflows/release.yml`, `.github/workflows/build.yml`, `android/$V/build.sh`, `tools/check_apk.sh`, `VERSIONING.md`):
   - secrets only through `env:`, never in `run:` text or logs; `umask` and key file removed after use;
   - `permissions:` minimal, `contents: write` only in the job that publishes;
   - no `${{ }}` injection of event or input values into `run:`; actions pinned to a SHA or fixed version;
-  - `concurrency` group so two pushes do not race; deletion and creation of the pre-release `daily` (tag, asset names, no stale assets);
-  - version rule: code = code(X.Y.0) − 500 + N, PATCH ≤ 499 (`build.sh` and `check_apk.sh` agree with VERSIONING).
 
 ## 3. Verification (main session, mandatory)
 
@@ -84,8 +80,7 @@ verdict line; mark unverified items „do sprawdzenia”; text in files and API 
    file:line and fix; **Odrzucone** (each with reason); measurements; **Do sprawdzenia** (needs build or device).
    Do not write this into the repo.
 2. Send the file to the user with SendUserFile under its name.
-3. In `progress/next.json` (main session) add steps `AUD<N>-…: <topic> (report: <path>)`
-   and one row per confirmed finding `AUD<N>-<k>|o|<cel>|S|<sec|size|code|perf|ui|i18n|fmt|ci>|<title>|<file:line, evidence, fix>`.
+3. Add audit follow-up steps to `progress/current.json`; retain report path and evidence in each `desc`.
    `cel` is `-` unless the owner chose a version. Check for duplicates first. No `|` inside text.
 
 ## 5. Statistics

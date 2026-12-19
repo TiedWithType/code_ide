@@ -6,7 +6,7 @@ set -eu
 T=${1:-${CODE_IDE_TOOLS:-$HOME/.cache/code-ide-tools}}
 mkdir -p "$T/dl" "$T/bin"
 T=$(cd "$T" && pwd)
-# AUD3-5: każdy plik ma przypiętą sumę SHA-256 (sprawdzana też dla pamięci podręcznej) – build daily dostaje klucz wydań
+# AUD3-5: każdy plik ma przypiętą sumę SHA-256 (sprawdzana też dla pamięci podręcznej)
 pinned() { awk -v n="$1" '$1 == n {print $2}' <<'SUMS'
 apktool.jar 66cf4524a4a45a7f56567d08b2c9b6ec237bcdd78cee69fd4a59c8a0243aeafa
 asm-analysis.jar 3a91769287d0a186333d6e384e5d4eec37e4b8f705dcf920ff4aea4cc452fac2

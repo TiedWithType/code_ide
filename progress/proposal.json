@@ -1,0 +1,6 @@
+{
+  "step_9": {
+    "desc": "C1: migracja UI do Jetpack Compose i Material 3 etapami, zaczynając od Ustawień, Motywów i plików; zmierzyć wpływ na APK",
+    "done": false
+  }
+}

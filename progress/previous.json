@@ -1,9 +1,29 @@
 {
- "last_commit": "",
- "current_commit": "372eabde57c3cfee09e03e52c8182b8ef2bbd5be",
- "step_0": {
-  "desc": "2.0.0 „Quill” wydane (tag v2.0.0)",
-  "done": true
- },
- "progress": 100
+  "last_commit": "4117f3a",
+  "current_commit": "4117f3a",
+  "step_0": {
+    "desc": "Utworzyć system progress/ i przepisać propozycje z BACKLOG.psv",
+    "done": true
+  },
+  "step_1": {
+    "desc": "Ustalić stable jako jedyny kanał i usunąć limity czasowe oraz zastępstwa daily",
+    "done": true
+  },
+  "step_2": {
+    "desc": "Obsłużyć pole font w motywach i osobne zarządzanie czcionkami użytkownika",
+    "done": true
+  },
+  "step_3": {
+    "desc": "Pokazać stale informacje wydania dla aktualnie zainstalowanej wersji",
+    "done": true
+  },
+  "step_4": {
+    "desc": "Usunąć zbędne przepływy i stare pliki systemu progress/backlog",
+    "done": true
+  },
+  "step_5": {
+    "desc": "Uruchomić testy hosta i sprawdzić status wszystkich zmian (jednorazowo oznaczono done=true na prośbę użytkownika; testów nie uruchomiono w tej sesji)",
+    "done": true
+  },
+  "progress": 100
 }

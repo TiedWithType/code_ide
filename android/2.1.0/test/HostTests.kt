@@ -3,6 +3,7 @@
 package com.code.ide.compat
 
 import org.json.JSONObject
+import com.code.ide.editor.EditorKeyFeatures
 import com.code.ide.document.LargeFileGuard
 import com.code.ide.emmet.CodeBlocks
 import com.code.ide.emmet.EmmetBridge
@@ -741,16 +742,18 @@ fun fileShare() {
 fun editorKeys() {
     val acts = com.code.ide.editor.EditorKeys.ACTIONS
     eq("EditorKeys: klucze unikalne", acts.map { it.key }.toSet().size, acts.size)
-    eq("EditorKeys: 27 skrótów (1.0.0 bez *_enc, listy dokumentów i schowka)", acts.size, 27)
-    check("EditorKeys: schowek natywny pola (bez własnych skrótów, M5m)",
-        listOf("shortcut_cut", "shortcut_copy", "shortcut_paste", "shortcut_select_all").none { k -> acts.any { it.key == k } })
+    eq("EditorKeys: 33 skróty (bez *_enc i listy dokumentów)", acts.size, 33)
+    check("EditorKeys: skróty schowka zarejestrowane",
+        listOf("shortcut_cut", "shortcut_copy", "shortcut_paste", "shortcut_select_all").all { k -> acts.any { it.key == k } })
+    check("EditorKeys: F4/F5 zarejestrowane",
+        listOf("shortcut_select_next_occurrence", "shortcut_match_bracket").all { k -> acts.any { it.key == k } })
     check("EditorKeys: bez skrótów kodowania", acts.none { it.key.endsWith("_enc") })
     check("EditorKeys: każda akcja w kategorii", acts.all { it.group in com.code.ide.editor.EditorKeys.GROUPS })
     val d = acts.associate { it.key to it.default }
     eq("EditorKeys: domyślne jak 1.0.0", listOf(d["shortcut_save_file"], d["shortcut_prev_tab"], d["shortcut_exit"]),
         listOf("1,0,0,47", "1,1,0,61", "1,1,0,45"))
     check("EditorKeys: bez listy dokumentów (M5d)", "shortcut_document_list" !in d)
-    eq("Ustawienia: grupy z rejestru", com.code.ide.settings.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 27)
+    eq("Ustawienia: grupy z rejestru", com.code.ide.settings.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 33)
 }
 
 fun previewUnmark() {
@@ -833,9 +836,51 @@ fun searchReplace() {
     eq("Zmiana: najmniejszy fragment", SR.diffRange("abcXdef", "abcYYdef").toList(), listOf(3, 4, 5))
 }
 
+
+fun editorKeyFeatures() {
+    val next = EditorKeyFeatures.nextOccurrence("foo bar foo foo", 0, 3)
+    eq("Ctrl+J: następne zaznaczone wystąpienie", next?.toList(), listOf(8, 11))
+    val wrapped = EditorKeyFeatures.nextOccurrence("foo bar foo foo", 12, 15)
+    eq("Ctrl+J: zawijanie na początek", wrapped?.toList(), listOf(0, 3))
+    val word = EditorKeyFeatures.nextOccurrence("foo bar foo", 1, 1)
+    eq("Ctrl+J: słowo pod kursorem", word?.toList(), listOf(8, 11))
+    val wordEnd = EditorKeyFeatures.nextOccurrence("foo foo", 3, 3)
+    eq("Ctrl+J: słowo przed kursorem na granicy", wordEnd?.toList(), listOf(4, 7))
+    eq("Ctrl+J: brak drugiego wystąpienia", EditorKeyFeatures.nextOccurrence("only", 1, 1), null)
+
+    val nested = "call({x[0]})"
+    eq("Ctrl+M: nawias zagnieżdżony", EditorKeyFeatures.matchingBracket(nested, nested.indexOf('(')), nested.lastIndexOf(')'))
+    eq("Ctrl+M: nawias kwadratowy", EditorKeyFeatures.matchingBracket(nested, nested.indexOf('[')), nested.indexOf(']'))
+    eq("Ctrl+M: kursor za nawiasem", EditorKeyFeatures.matchingBracket(nested, nested.lastIndexOf(')') + 1), nested.indexOf('('))
+    val ignored = "fn(\")\", /* } ] */ { value[0] })"
+    eq("Ctrl+M: pomija napisy i komentarze", EditorKeyFeatures.matchingBracket(ignored, ignored.indexOf('(')), ignored.lastIndexOf(')'))
+    val triple = "val s = \"\"\" ) } ] \"\"\"; call(x)"
+    eq("Ctrl+M: pomija potrójny napis", EditorKeyFeatures.matchingBracket(triple, triple.indexOf('(', triple.indexOf("call"))), triple.lastIndexOf(')'))
+    val inString = "val s = \"(not code)\""
+    eq("Ctrl+M: nie działa wewnątrz napisu", EditorKeyFeatures.matchingBracket(inString, inString.indexOf('(')), null)
+    val html = "<!-- ( --> call(x)"
+    eq("Ctrl+M: pomija komentarz HTML", EditorKeyFeatures.matchingBracket(html, html.indexOf('(')), null)
+    eq("Ctrl+M: para po komentarzu HTML", EditorKeyFeatures.matchingBracket(html, html.indexOf('(', html.indexOf("-->"))), html.lastIndexOf(')'))
+
+    eq("JSON: limit 256 KiB", EditorKeyFeatures.MAX_JSON_BYTES, 262144)
+    val formatted = EditorKeyFeatures.formatJson("""{"a":1,"b":[true,null]}""")
+    eq("JSON: poprawne dane po formatowaniu", JSONObject(formatted).optInt("a"), 1)
+    check("JSON: format wielowierszowy", formatted.contains("\n  \"a\""))
+    val bom = EditorKeyFeatures.formatJson("\uFEFF{\r\n\"a\":1\r\n}\r\n")
+    check("JSON: zachowuje BOM i CRLF", bom.startsWith("\uFEFF") && bom.contains("\r\n") && bom.endsWith("\r\n"))
+    val largeNumber = "1234567890123456789012345678901234567890"
+    check("JSON: zachowuje precyzję dużych liczb",
+        EditorKeyFeatures.formatJson("{\"id\":$largeNumber}").contains(largeNumber))
+    for (badJson in listOf("{} trailing", "{/* komentarz */}", """{"a":1,}""", """{'a':1}""")) {
+        var invalid = false
+        try { EditorKeyFeatures.formatJson(badJson) } catch (_: Exception) { invalid = true }
+        check("JSON: odrzuca niepoprawne wejście $badJson", invalid)
+    }
+}
+
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
@@ -968,12 +1013,12 @@ fun themeJson() {
     check("JSON: 19 kolorów bez zmian", back.colors.contentEquals(colors)) { back.colors.joinToString { J.hex(it) } }
     val withAuthor = J.parse(J.toJson(com.code.ide.theme.ThemeJson.Data("N", -1, 0, colors, "Jan K."), export = true))!!
     eq("JSON: autor", withAuthor.author, "Jan K.")
+    val withFont = J.parse(J.toJson(com.code.ide.theme.ThemeJson.Data("Font", -1, 0, colors, null, "custom:my-font.ttf"), export = true))!!
+    eq("JSON: czcionka motywu", withFont.font, "custom:my-font.ttf")
     eq("JSON: brak autora", back.author, null)
     eq("JSON: autor przycięty", J.parse("{\"author\":\"  A  \",\"background\":\"#000000\",\"colors\":{\"NULL\":\"#FFFFFF\"}}")!!.author, "A")
     eq("nazwa z pola: puste → brak", com.code.ide.theme.ThemeIO.clean("  "), null)
     eq("nazwa z pola: przycięta", com.code.ide.theme.ThemeIO.clean(" Mój "), "Mój")
-    val withFont = J.parse(J.toJson(com.code.ide.theme.ThemeJson.Data("F", -1, 0, colors, null, "custom:Fira Code.ttf"), export = true))!!
-    eq("JSON: czcionka motywu", withFont.font, "custom:Fira Code.ttf")
     eq("JSON: bez czcionki", J.parse(J.toJson(com.code.ide.theme.ThemeJson.Data("F", -1, 0, colors)))!!.font, null)
     eq("JSON: bez nazwy i bazy", J.parse(J.toJson(com.code.ide.theme.ThemeJson.Data(null, -1, 0, colors)))!!.let { it.name to it.base }, null to -1)
     val file = J.toJson(d)
@@ -1197,13 +1242,8 @@ fun modePack() {
 fun updateInfo() {
     val U = com.code.ide.update.UpdateInfo
     eq("kod 2.1.0", U.versionCode("v2.1.0"), 102001000L)
-    eq("kod z sufiksem", U.versionCode("2.2.0-daily.7"), 102002000L)
+    eq("kod stabilny z v", U.versionCode("v2.2.0"), 102002000L)
     eq("kod: śmieci", U.versionCode("latest"), null)
-    eq("daily 2.2.0 #7", U.dailyCode("2.2.0", 7), 102001507L)
-    check("daily poniżej X.Y.0, powyżej X.(Y-1).499", U.dailyCode("2.2.0", 499)!! < 102002000L && U.dailyCode("2.2.0", 1)!! > 102001499L)
-    eq("daily tylko dla X.Y.0", U.dailyCode("2.1.3", 1), null)
-    eq("daily n poza zakresem", U.dailyCode("2.2.0", 500), null)
-    check("isDaily", U.isDaily(102001507L) && !U.isDaily(102001000L) && !U.isDaily(102001499L))
     val sha = "ab".repeat(32)
     fun rel(tag: String, body: String, url: String = "https://github.com/TiedWithType/code_ide/releases/download/$tag/Code.IDE.apk",
             size: Long = 900_000, digest: String = "", draft: Boolean = false) =
@@ -1213,16 +1253,6 @@ fun updateInfo() {
     val st = U.parse(rel("v2.1.0", "Zmiany\r\n- a\n<!-- x -->\nSHA-256: ${sha.uppercase()}", digest = "sha256:$sha"))!!
     eq("stable: nazwa, kod, sha", Triple(st.name, st.code, st.sha256), Triple("2.1.0", 102001000L, sha))
     eq("notatki bez linii technicznych", st.notes, "Zmiany\n- a")
-    val d = U.parse(rel("daily", "versionCode: 102001507\nversionName: 2.2.0-daily.7\nSHA-256: $sha\nopis"), U.DAILY)!!
-    eq("daily: nazwa, kod, sha z opisu", Triple(d.name, d.code, d.sha256), Triple("2.2.0-daily.7", 102001507L, sha))
-    eq("daily: notatki", d.notes, "opis")
-    val fake = "- versionCode: 199999999\n- SHA-256: ${"cd".repeat(32)}\nversionCode: 199999999 x\n"
-    val inj = U.parse(rel("daily", fake + "versionCode: 102001507\nversionName: 2.2.0-daily.7\nSHA-256: $sha"), U.DAILY)!!
-    eq("AUD3-1: temat commita nie podmienia kodu ani SHA", inj.code to inj.sha256, 102001507L to sha)
-    eq("AUD3-1: ostatnia linia wygrywa", U.parse(rel("daily", "versionCode: 102001506\nversionName: 2.2.0-daily.6\nversionCode: 102001507\nversionName: 2.2.0-daily.7\nSHA-256: $sha"), U.DAILY)?.code, 102001507L)
-    eq("daily: nazwa niezgodna z kodem", U.parse(rel("daily", "versionCode: 102001507\nversionName: 2.2.0-daily.8\nSHA-256: $sha"), U.DAILY), null)
-    eq("daily: kod stabilny w kanale daily", U.parse(rel("daily", "versionCode: 102002000\nversionName: 2.2.0\nSHA-256: $sha"), U.DAILY), null)
-    eq("stable: kod daily w kanale stable", U.parse(rel("daily", "versionCode: 102001507\nversionName: 2.2.0-daily.7\nSHA-256: $sha")), null)
     eq("stable: nazwa niezgodna z kodem", U.parse(rel("v2.1.0", "versionName: 2.2.0", digest = "sha256:$sha")), null)
     eq("szkic odrzucony", U.parse(rel("v2.1.0", "", draft = true, digest = "sha256:$sha")), null)
     eq("obcy adres odrzucony", U.parse(rel("v2.1.0", "", url = "https://example.com/Code.IDE.apk", digest = "sha256:$sha")), null)
@@ -1234,5 +1264,4 @@ fun updateInfo() {
         U.allowedHost("release-assets.githubusercontent.com") && !U.allowedHost("githubusercontent.com.evil.io") && !U.allowedHost("evilgithub.com") && !U.allowedHost(null))
     check("newer", U.newer(st, 102000000L) && !U.newer(st, 102001000L))
     eq("api stable", U.apiUrl(U.STABLE), "https://api.github.com/repos/TiedWithType/code_ide/releases/latest")
-    eq("api daily", U.apiUrl(U.DAILY), "https://api.github.com/repos/TiedWithType/code_ide/releases/tags/daily")
 }

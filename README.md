@@ -25,7 +25,7 @@ minSdk 31, targetSdk 34, same signing key as 1.0.0. **Data saved by 1.x (tabs, r
 - **Rewritten in Kotlin** – no DroidEdit code left; smaller APK, atomic saving, faster highlighting (modes compiled at build time).
 - **New editor screen** – two-row toolbar, tabs, a *More* sheet; find & replace dialog with regex, `$1` groups and one-step undo; colour picker (HEX/RGB/HSL, alpha, recent colours).
 - **Snippets and code blocks** – separate screens (languages → groups → entries), editor with live preview and warnings, variables in shortcuts (`tbl:<cols>x<rows>`) that also expand when typed partially, snippets composed of other snippets.
-- **Look** – theme carousel with a code preview, custom themes with name and author, your own fonts (TTF/OTF), decimal font size; built-in fonts come from `assets/fonts` (slimmed at build, see `fonts.psv`).
+- **Look** – theme carousel with a code preview, custom themes with name and author, your own fonts (TTF/OTF), decimal font size.
 - **Languages** – picker with real names and search; 28 new modes (R, SQL, SCSS, Vue, Svelte, Zig, Nix…), updated keywords.
 - **Files** – UTF-8 only (other encodings open read-only), coloured file list, clearer storage chooser.
 
@@ -53,13 +53,14 @@ Step-by-step instructions: [docs/README.md](docs/README.md). **“Visual Impress
 
 `<x>`/`<name>` in a shortcut are variables: whatever you type there is inserted into the body (the older `${name}` form still works; a literal `<T>` around a variable is written `<<T>>`). `${0}` is the final caret position; `${1:text}` is a Tab-able field.
 
-### Updates (from 2.1.0)
-Releases are published as [Releases](../../releases) `vX.Y.Z`, tested on a phone before publishing.
+### Update channels (from 2.1.0)
+- **Stable** – [Releases](../../releases) `vX.Y.Z`, tested on a phone before publishing.
+- Prerelease/daily channels are not used.
 
-The app checks for updates in Settings → Updates (also in the menu) and can ask before updating or update in the background. See [VERSIONING.md](VERSIONING.md#channels).
+The app checks the chosen channel in Settings → Updates (also in the menu) and can ask before updating or update in the background. See [VERSIONING.md](VERSIONING.md#channels).
 
 ### Build
-Sources of one release: `android/<version>/` (`build.sh`, `patches/apply.py`, Kotlin in `patches/kotlin`, host tests in `test/`). It is built from the **published APK of the previous release**; `tools/check_apk.sh` verifies the result. Syntax modes: `assets/syntax/`, Emmet: `android/emmet/`. See [CLAUDE.md](CLAUDE.md), [VERSIONING.md](VERSIONING.md), [RULES.md](RULES.md).
+Sources of one release: `android/<version>/` (`build.sh`, `patches/apply.py`, Kotlin in `patches/kotlin`, host tests in `test/`). It is built from the **published APK of the previous release**; `tools/check_apk.sh` verifies the result. Syntax modes: `syntax/`, Emmet: `android/emmet/`. See [CLAUDE.md](CLAUDE.md), [VERSIONING.md](VERSIONING.md), [RULES.md](RULES.md).
 
 ### History
 1.x “Inkwell” (1.0.0) is on the [Releases](../../releases) page. Releases before 1.0.0 (dated, “Expressive You”) are kept with their full history on the branch [`expressive-you`](../../tree/expressive-you); their APKs are in [Releases](../../releases).
@@ -102,13 +103,14 @@ Instrukcja krok po kroku: [docs/README.md](docs/README.md#polski). **„Wrażeni
 
 `<x>`/`<name>` w skrócie to zmienne: wpisany tekst trafia do treści (starsza forma `${name}` nadal działa; dosłowne `<T>` wokół zmiennej zapisuje się `<<T>>`). `${0}` to końcowa pozycja kursora, `${1:tekst}` — pole przełączane Tabem.
 
-### Aktualizacje (od 2.1.0)
-Wydania ukazują się jako [Releases](../../releases) `vX.Y.Z`, przetestowane na telefonie przed publikacją.
+### Kanały aktualizacji (od 2.1.0)
+- **Stabilny** – [Releases](../../releases) `vX.Y.Z`, sprawdzony na telefonie przed publikacją.
+- Kanały prerelease/daily nie są używane.
 
-Aplikacja sprawdza aktualizacje w Ustawieniach → Aktualizacje (także w menu) i może pytać przed aktualizacją albo aktualizować się w tle. Zob. [VERSIONING.md](VERSIONING.md).
+Aplikacja sprawdza wybrany kanał w Ustawieniach → Aktualizacje (także w menu) i może pytać przed aktualizacją albo aktualizować się w tle. Zob. [VERSIONING.md](VERSIONING.md#channels).
 
 ### Budowanie
-Źródła jednego wydania: `android/<wersja>/` (`build.sh`, `patches/apply.py`, Kotlin w `patches/kotlin`, testy hosta w `test/`). Buduje się z **opublikowanego APK poprzedniego wydania**; wynik sprawdza `tools/check_apk.sh`. Tryby składni: `assets/syntax/`, Emmet: `android/emmet/`. Zob. [CLAUDE.md](CLAUDE.md), [VERSIONING.md](VERSIONING.md), [RULES.md](RULES.md).
+Źródła jednego wydania: `android/<wersja>/` (`build.sh`, `patches/apply.py`, Kotlin w `patches/kotlin`, testy hosta w `test/`). Buduje się z **opublikowanego APK poprzedniego wydania**; wynik sprawdza `tools/check_apk.sh`. Tryby składni: `syntax/`, Emmet: `android/emmet/`. Zob. [CLAUDE.md](CLAUDE.md), [VERSIONING.md](VERSIONING.md), [RULES.md](RULES.md).
 
 ### Historia
 1.x „Inkwell” (1.0.0) – na stronie [Releases](../../releases). Wydania przed 1.0.0 (datowane, „Expressive You”) są z pełną historią na gałęzi [`expressive-you`](../../tree/expressive-you); ich APK — w [Releases](../../releases).

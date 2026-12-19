@@ -1,6 +1,6 @@
 # Migration plan → 2.0.0 (review of `com.aor.droidedit`)
 
-Zadania M0–M8 wykonane (historia: `git log`, tag v2.0.0).
+Plan historyczny migracji; bieżące propozycje i stan śledzi katalog `progress/`.
 
 Podstawa: dekompilacja wydania 1.0.0 (APK 1 626 497 B). Liczby to pomiary z tego APK. Wartości oznaczone „szac.” to szacunki.
 
@@ -88,7 +88,7 @@ Każdy etap kończy się buildem z zielonym `check_apk`, punktami w `DEVICE_TEST
 
 ### Etap 0 — siatka bezpieczeństwa
 - `tools/size_report.sh`: rozmiar APK z podziałem na sekcje, porównanie z poprzednim buildem.
-- Testy różnicowe silnika podświetlania: tokeny obecnego `TokenMarker` (uruchamiany na JVM ze smali→jar) kontra nowy silnik, dla `assets/syntax/examples` i przypadków z `cases.xml`.
+- Testy różnicowe silnika podświetlania: tokeny obecnego `TokenMarker` (uruchamiany na JVM ze smali→jar) kontra nowy silnik, dla `syntax/examples` i przypadków z `cases.xml`.
 - Testy hosta dla `Document` (kodowania, końce linii, zapis) i `fs` (ścieżki, SAF jako atrapa).
 - Lista ekranów i przejść do testu na telefonie, jako punkty bazowe w `DEVICE_TESTS.psv`.
 
@@ -110,7 +110,7 @@ Wynik etapu: ok. 1,2 MB, ten sam kod.
 
 ### Etap 3 — silnik składni
 - Port `highlighting/*` do `com.code.ide.syntax`, z testem różnicowym 1:1 względem starego silnika.
-- **Prekompilacja trybów przy buildzie:** XML zamieniany na zwarty format binarny (pula napisów, tablice reguł, słowa kluczowe jako posortowane tablice) z leniwym ładowaniem. Zysk szac.: −150–250 KB w APK, szybsze pierwsze otwarcie pliku, brak SAX w runtime. jEdit XML w `assets/syntax/modes` pozostaje źródłem prawdy.
+- **Prekompilacja trybów przy buildzie:** XML zamieniany na zwarty format binarny (pula napisów, tablice reguł, słowa kluczowe jako posortowane tablice) z leniwym ładowaniem. Zysk szac.: −150–250 KB w APK, szybsze pierwsze otwarcie pliku, brak SAX w runtime. jEdit XML w `syntax/modes` pozostaje źródłem prawdy.
 - Inkrementalne podświetlanie: stan `LineContext` cachowany per linia, przeliczanie od zmienionej linii do miejsca, gdzie stan się zbiega, tylko w widocznym obszarze, wyzwalane zmianą tekstu i przewinięciem (bez `Timer`).
 
 ### Etap 4 — ekrany

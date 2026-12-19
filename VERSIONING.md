@@ -1,32 +1,46 @@
-# Versioning (X.Y.Z, stable only)
+# Versioning (SemVer)
 
-Current line: **2.x “Quill”** (previous: 1.x “Inkwell”). Earlier releases (dated, “Expressive You”) live on the branch `expressive-you` and in GitHub Releases. There is one release channel: **stable**. No daily/beta channels, no time limits between releases.
+Current line: **2.x “Quill”** (previous: 1.x “Inkwell”). Earlier releases (dated, “Expressive You”) live on the branch `expressive-you` and in GitHub Releases.
 
 ## Format
-- `X.Y.Z`; tag `vX.Y.Z`; Release title `Code IDE X.Y.Z “<codename>”` (2.x: “Quill”). The codename belongs to the X series. `versionName` is the bare number.
-- `versionCode = 100000000 + X·1000000 + Y·1000 + Z` (2.1.0 → `102001000`); Y and Z ≤ 999. It is above the old dated codes, so it installs as an update.
+- `MAJOR.MINOR.PATCH`; tag `vX.Y.Z`; Release title `Code IDE X.Y.Z “<codename>”` (2.x: “Quill”).
+- The codename belongs to the MAJOR series; a new one only with a new MAJOR. `versionName` is the bare number.
+- `versionCode = 100000000 + MAJOR·1000000 + MINOR·1000 + PATCH` (1.0.0 → `101000000`, 1.2.3 → `101002003`); MINOR ≤ 999, PATCH ≤ 999. It is above the old dated codes, so it installs as an update.
 - Release sources live in `android/<version>/` (`build.sh`, `patches/apply.py`); no dates in names.
 
 ## Which number to bump
-| Part | Meaning | When |
-|---|---|---|
-| **X** | no backward compatibility: the app forces a cache/data clear (`dataVersion` in `LegacyData`) | incompatible user-data format, different signing key, higher minSdk, removed feature |
-| **Y** (0–999) | new features and visible changes | new action, shortcut, setting, theme, syntax mode, changed behaviour |
-| **Z** (0–999) | patch: a bug that prevents normal use of the app | e.g. missing Ctrl+C/X/V, crash, data loss, wrong function, install/update failure |
-| – | repo only: docs, tests, scripts, refactor without behaviour change | no version |
+| Change | Number |
+|---|---|
+| Bug fix, syntax-mode fix, text/translation fix | PATCH |
+| New user-visible feature (action, shortcut, setting, syntax mode, changed behaviour) | MINOR |
+| Incompatible: different signing key, higher minSdk, user-data format change without migration, removed feature | MAJOR |
+| Repo only: docs, tests, scripts, refactor without behaviour change | no version |
 
-The highest applicable part wins; Y resets Z, X resets both. A cosmetic fix alone is not a release.
+The highest applicable number wins; MINOR resets PATCH, MAJOR resets both.
 
-## Rules
-- The version changes once per release, when work on it starts — not per build. Fixes found while testing an unreleased version go into it.
-- Test builds (from the session or from CI artifacts) carry the number of the release being prepared; only the published Release is `Code.IDE.apk`.
-- Release gate (`.github/workflows/release.yml` on a push to `main`): tag `vX.Y.Z` does not exist, `progress/current.json` has `progress` 100 (`python3 -I tools/progress.py gate`: every step done, audit passed, the owner's goals met), `android/X.Y.Z/RELEASE_NOTES.md` exists (it becomes the Release body; the workflow appends the `versionCode` / `versionName` / `SHA-256` lines the updater reads). Release = all `DEVICE_TESTS.psv` points confirmed on a phone + owner's consent (standing consent: `RULES.md` pt 2).
-- After a Release: `python3 -I tools/progress.py promote` (current → previous, next → current), `DEVICE_TESTS.psv` cleared and renumbered.
-- The app (Settings → Updates, also from the menu) checks `releases/latest`, verifies size, SHA-256, package, version and signing certificate before installing, and shows the release notes of the installed version permanently.
+## When not to bump
+- The version changes once per release, when work on it starts — not per build.
+- Test builds use the target stable version; only the published Release gets the bare `X.Y.Z`.
+- Fixes found while testing an unreleased version go into it without a new number.
+- No release for docs, help or a single cosmetic fix; PATCH alone only for a critical bug that prevents normal use (crash, data loss, broken `Ctrl+C/X/V`, install/update failure).
+- Release = all device tests confirmed on a phone + owner's consent.
 
-## Progress files
-`progress/current.json` (release in work), `previous.json` (last done), `next.json` (queued). Format: `last_commit`, `current_commit`, `step_N: {desc, done}`, `progress` (0–100). `progress` rises only when a step gets `done: true` (100 / number of steps); at 100 the release commit may be made. Status for a cheap Haiku-low subagent: `python3 -I tools/progress.py status`.
+## Minimum scope
+| Release | Minimum scope |
+|---|---|
+| MINOR / MAJOR | 3 user-visible features, or 2 features + 5 fixes |
+| PATCH | 3 bug fixes |
+| Urgent PATCH | 1 critical fix |
+
+There are no release cooldowns or timing restrictions.
+
+## Channel
+
+Only stable releases are published. Stable builds run on `main` through
+`.github/workflows/release.yml`, use the `X.Y.Z` version and tag `vX.Y.Z`,
+and publish `Code.IDE.apk`. Prerelease/daily releases are not supported.
 
 ## Decisions
-- targetSdk stays 34 until the edge-to-edge migration step (35: insets; 36: predictive back) is done.
-- 2.0.1 was built and phone-tested but not published: its fixes ship in 2.1.0 (built from Release 2.0.0).
+- targetSdk stays 34: distribution via GitHub, no Play requirement; 35 needs edge-to-edge handling, 36 also predictive back.
+- File tasks (`AsyncTask`, smali) stay; simplify only for a concrete problem (SAF performance, write errors) or when raising targetSdk.
+- 2.0.1 was built and phone-tested but not published: its fixes ship in 2.1.0 (built from Release 2.0.0). A PATCH that waits for the next MINOR may be skipped this way.

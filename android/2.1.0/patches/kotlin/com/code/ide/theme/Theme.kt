@@ -21,8 +21,6 @@ class Theme(private val id: String, private val builtin: Boolean) {
     private val styles = ArrayList<Style>()
 
     fun getId(): String = id
-    /** Czcionka dołączona do motywu (zastępuje czcionkę edytora) albo null. */
-    fun getFont(): String? = font
     fun isBuiltin(): Boolean = builtin
     fun getBackground(): Int = background
     fun setBackground(color: Int) { background = color }
@@ -31,6 +29,8 @@ class Theme(private val id: String, private val builtin: Boolean) {
     fun getColorHex(slot: Int): String = "#FF" + ThemeJson.hex(getColor(slot)).substring(1)
     fun setColor(slot: Int, color: Int) { styles[slot] = Style(color) }
     fun getDefaultStyle(): Style = styles[0]
+    fun getFont(): String? = font
+    fun setFont(value: String?) { font = value?.takeIf { it.isNotBlank() } }
     fun getStyles(): ArrayList<Style> = styles
     fun getStyleForToken(type: Int): Style? = if (type <= 0 || type >= styles.size) null else styles[type]
 

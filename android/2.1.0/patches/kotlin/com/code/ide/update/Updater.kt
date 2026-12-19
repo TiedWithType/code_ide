@@ -25,13 +25,14 @@ import java.security.MessageDigest
 
 /**
  * Aktualizacje z GitHub Releases (ekran Ustawienia → Aktualizacje, arkusz „Więcej”, sprawdzenie przy starcie raz na dobę).
- * Kanał stable/daily, tryb „pytaj” (okno ze zmianami: Aktualizuj / Odrzuć) albo „automatycznie” (pobranie i instalacja
+ * Kanał stable, tryb „pytaj” (okno ze zmianami: Aktualizuj / Odrzuć) albo „automatycznie” (pobranie i instalacja
  * w tle bez pytania – Android 12+ pozwala aplikacji aktualizować samą siebie po jednorazowej zgodzie na instalowanie
  * aplikacji z tego źródła). Przed instalacją: rozmiar, SHA-256 (wymagany), pakiet, versionCode i certyfikat podpisu
  * pobranego APK = zainstalowanej aplikacji. Po aktualizacji system zamyka aplikację; [UpdateReceiver] pokazuje
  * powiadomienie „Zaktualizowano – otwórz” (Android nie pozwala uruchomić aktywności z tła).
  */
 object Updater {
+    const val KEY_CHANNEL = "updateChannel"
     const val KEY_MODE = "updateMode"
     const val KEY_ON_START = "updateOnStart"
     const val MODE_ASK = "ask"
@@ -52,9 +53,7 @@ object Updater {
     }
 
     private fun prefs(c: Context) = PreferenceManager.getDefaultSharedPreferences(c)
-    /** Jedyny kanał wydań: stable (ustawienie kanału zostało usunięte). */
-    @Suppress("UNUSED_PARAMETER")
-    fun channel(c: Context): String = UpdateInfo.STABLE
+    fun channel(c: Context): String = prefs(c).getString(KEY_CHANNEL, UpdateInfo.STABLE) ?: UpdateInfo.STABLE
     fun mode(c: Context): String = prefs(c).getString(KEY_MODE, MODE_ASK) ?: MODE_ASK
     fun lastCheck(c: Context): Long = prefs(c).getLong(KEY_LAST, 0)
 
@@ -83,6 +82,21 @@ object Updater {
             }
             Ui.main.post { done(r) }
         }, "update-check").start()
+    }
+
+    /** Stały opis wydania dla bieżąco zainstalowanej wersji (pobierany z jego taga stable). */
+    fun currentNotes(c: Context, done: (String) -> Unit) {
+        val app = c.applicationContext
+        val name = currentName(app)
+        Thread({
+            val notes = try {
+                fetch(UpdateInfo.tagApiUrl(name))?.let { UpdateInfo.parse(it, UpdateInfo.STABLE)?.notes }
+                    ?: t(app, "update_no_notes")
+            } catch (e: Exception) {
+                t(app, "update_network_error")
+            }
+            Ui.main.post { done(notes) }
+        }, "release-notes").start()
     }
 
     /** JSON wydania; null przy 404 (kanał bez wydania). */

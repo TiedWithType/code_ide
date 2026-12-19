@@ -1,0 +1,34 @@
+# Host-side regression tests for Kotlin patch code (no device required).
+name: host-tests
+on:
+  pull_request:
+    paths:
+      - "android/2.1.0/patches/**"
+      - "android/2.1.0/test/**"
+      - "assets/syntax/modes/**"
+      - "tools/setup_toolchain.sh"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ runner.temp }}/tc/dl
+          key: host-tc-${{ runner.os }}-${{ hashFiles('tools/setup_toolchain.sh') }}
+      - name: Toolchain
+        run: sh tools/setup_toolchain.sh "$RUNNER_TEMP/tc"
+      - name: Host tests
+        run: |
+          . "$RUNNER_TEMP/tc/env.sh"
+          sh android/2.1.0/test/run_host_tests.sh

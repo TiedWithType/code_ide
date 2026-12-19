@@ -25,6 +25,8 @@ object ThemeIO {
 
     fun author(context: Context, id: String): String? = Theme.custom(context, id)?.author
 
+    fun font(context: Context, id: String): String? = Theme.custom(context, id)?.font
+
     /** Nazwa/autor z pola edytora: przycięte, maks. 80 znaków, puste = brak. */
     fun clean(text: CharSequence?): String? = text?.toString()?.trim()?.take(80)?.ifEmpty { null }
 
@@ -63,8 +65,7 @@ object ThemeIO {
         Theme.customIds(context) + (Theme.customDir(context).list()?.map { it.substringBefore('.') } ?: emptyList()))
 
     /** Nowy motyw własny; zwraca id albo null przy błędzie zapisu. */
-    fun create(context: Context, name: String?, base: Int, background: Int, colors: IntArray, author: String? = null,
-               font: String? = null): String? {
+    fun create(context: Context, name: String?, base: Int, background: Int, colors: IntArray, author: String? = null, font: String? = null): String? {
         val id = newId(context)
         return if (store(context, id, ThemeJson.Data(clean(name), base, background, colors, clean(author), font))) id else null
     }

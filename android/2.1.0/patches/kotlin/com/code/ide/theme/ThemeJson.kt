@@ -32,9 +32,14 @@ object ThemeJson {
         "literal", "literal", "literal", "literal", "preprocessor", "operator",
     )
 
-    class Data(val name: String?, val base: Int, val background: Int, val colors: IntArray, val author: String? = null,
-               /** Czcionka motywu (wartość ustawienia fontFace: nazwa wbudowanej albo `custom:<plik>`); zastępuje czcionkę edytora. */
-               val font: String? = null)
+    class Data(
+        val name: String?,
+        val base: Int,
+        val background: Int,
+        val colors: IntArray,
+        val author: String? = null,
+        val font: String? = null,
+    )
 
     fun tokenName(slot: Int): String = Token.TOKEN_TYPES[slot]
 
@@ -78,7 +83,7 @@ object ThemeJson {
         }
         val name = json.optString("name").takeIf { it.isNotBlank() }?.trim()?.take(80)
         val author = json.optString("author").takeIf { it.isNotBlank() }?.trim()?.take(80)
-        val font = json.optString("font").takeIf { it.isNotBlank() }?.trim()?.take(100)
+        val font = json.optString("font").takeIf { it.isNotBlank() }?.trim()?.take(80)
         return Data(name, json.optInt("base", -1), background, colors, author, font)
     }
 
