@@ -20,8 +20,9 @@ import com.code.ide.theme.EditTheme
 import com.code.ide.theme.Theme
 import com.code.ide.theme.ThemeCard
 import com.code.ide.theme.ThemeIO
-import com.code.ide.ui.AppUi
+import com.code.ide.theme.ThemeJson
 import com.code.ide.util.CustomFonts
+import com.code.ide.ui.AppUi
 import android.net.Uri
 
 /**
@@ -199,7 +200,7 @@ open class ThemePreferences : Activity() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
             .setType("*/*")
-            .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain", "application/octet-stream"))
+            .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain", "application/zip", "application/octet-stream"))
         @Suppress("DEPRECATION") startActivityForResult(intent, REQUEST_IMPORT)
     }
 
@@ -319,20 +320,17 @@ open class ThemePreferences : Activity() {
                     toast(str("theme_exported", "Theme exported"))
                 }
                 REQUEST_IMPORT -> {
-                    // czytane najwyżej MAX_IMPORT + 1 bajtów
-                    val text = contentResolver.openInputStream(uri)?.use { s ->
-                        val buf = java.io.ByteArrayOutputStream()
-                        val chunk = ByteArray(8192)
-                        while (buf.size() <= MAX_IMPORT) {
-                            val n = s.read(chunk, 0, minOf(chunk.size, MAX_IMPORT + 1 - buf.size()))
-                            if (n < 0) break
-                            buf.write(chunk, 0, n)
+                    // plik motywu (JSON ≤ MAX_IMPORT) albo paczka ZIP: motyw .json + czcionka .ttf/.otf (trafia do czcionek użytkownika)
+                    val resolver = contentResolver
+                    Thread {   // dekompresja ZIP i zapis czcionki poza wątkiem UI
+                        val id = try {
+                            resolver.openInputStream(uri)?.use { readLimited(it, MAX_BUNDLE) }?.let { importBytes(it) }
+                        } catch (e: java.io.IOException) { null }
+                        runOnUiThread {
+                            if (id == null) toast(str("theme_import_error", "This file is not a Code IDE theme"))
+                            else { toast(str("theme_imported", "Theme imported")); showList() }
                         }
-                        if (buf.size() > MAX_IMPORT) null else buf.toString("UTF-8")
-                    }
-                    val id = text?.let { ThemeIO.importJson(this, it) }
-                    if (id == null) toast(str("theme_import_error", "This file is not a Code IDE theme"))
-                    else { toast(str("theme_imported", "Theme imported")); showList() }
+                    }.start()
                 }
                 REQUEST_THEME_FONT -> {
                     val theme = pendingThemeFont
@@ -361,6 +359,57 @@ open class ThemePreferences : Activity() {
 
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
 
+    /** Bajty strumienia albo null, gdy dłuższy niż [max]. */
+    private fun readLimited(s: java.io.InputStream, max: Int): ByteArray? {
+        val buf = java.io.ByteArrayOutputStream()
+        val chunk = ByteArray(8192)
+        while (buf.size() <= max) {
+            val n = s.read(chunk, 0, minOf(chunk.size, max + 1 - buf.size()))
+            if (n < 0) break
+            buf.write(chunk, 0, n)
+        }
+        return if (buf.size() > max) null else buf.toByteArray()
+    }
+
+    private fun importBytes(b: ByteArray): String? {
+        if (b.size >= 4 && b[0] == 'P'.code.toByte() && b[1] == 'K'.code.toByte()) return importBundle(b)
+        if (b.size > MAX_IMPORT) return null
+        return ThemeIO.importJson(this, String(b, Charsets.UTF_8))
+    }
+
+    /** Paczka ZIP motywu: pierwszy .json = motyw, pierwszy .ttf/.otf = czcionka motywu (dodana do czcionek użytkownika). */
+    private fun importBundle(b: ByteArray): String? {
+        var json: String? = null
+        var fontName: String? = null
+        var fontData: ByteArray? = null
+        var total = 0
+        try {
+            java.util.zip.ZipInputStream(b.inputStream()).use { z ->
+                var count = 0
+                while (count++ < 16) {
+                    val e = z.nextEntry ?: break
+                    if (e.isDirectory) continue
+                    val name = e.name.substringAfterLast('/')
+                    val low = name.lowercase()
+                    val isJson = low.endsWith(".json")
+                    val isFont = low.endsWith(".ttf") || low.endsWith(".otf")
+                    // każdy wpis (także pomijany) czytany z limitem: bomba dekompresyjna przerywa import
+                    val data = readLimited(z, if (isJson) MAX_IMPORT else CustomFonts.MAX_BYTES.toInt()) ?: return null
+                    total += data.size
+                    if (total > MAX_BUNDLE) return null
+                    if (isJson && json == null) json = String(data, Charsets.UTF_8)
+                    else if (isFont && fontData == null) { fontName = name; fontData = data }
+                }
+            }
+        } catch (e: java.io.IOException) {
+            return null
+        }
+        val text = json ?: return null
+        if (ThemeJson.parse(text) == null) return null   // czcionka dopiero po akceptacji motywu (bez osieroconych plików)
+        val font = fontData?.let { CustomFonts.importBytes(this, fontName!!, it).file?.let { f -> CustomFonts.PREFIX + f } }
+        return ThemeIO.importJson(this, text, font)
+    }
+
     companion object {
         /** Intencja do wyboru motywu (lista kart bez edycji): [Preferences] → Motyw. */
         const val EXTRA_PICK = "pick_theme"
@@ -368,6 +417,7 @@ open class ThemePreferences : Activity() {
         private const val REQUEST_IMPORT = 0x7e02
         private const val REQUEST_THEME_FONT = 0x7e03
         private const val MAX_IMPORT = 64 * 1024
+        private const val MAX_BUNDLE = CustomFonts.MAX_BYTES.toInt() + MAX_IMPORT + 4096
         private const val STATE_EXPORT = "pending_export"
         private const val STATE_EDIT = "editing_theme"
     }

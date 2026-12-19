@@ -5,7 +5,7 @@ on:
     paths:
       - "android/2.1.0/patches/**"
       - "android/2.1.0/test/**"
-      - "syntax/modes/**"
+      - "assets/syntax/modes/**"
       - "tools/setup_toolchain.sh"
   workflow_dispatch:
 permissions:

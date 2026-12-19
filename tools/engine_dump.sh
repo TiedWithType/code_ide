@@ -1,12 +1,12 @@
 #!/bin/sh
-# Tokeny silnikiem składni aplikacji (z APK → dex2jar → JVM) dla syntax/examples i plików tekstowych repo (git ls-files).
+# Tokeny silnikiem składni aplikacji (z APK → dex2jar → JVM) dla assets/syntax/examples i plików tekstowych repo (git ls-files).
 # Użycie: sh tools/engine_dump.sh APK [WYJŚCIE.txt]        – zrzut
 #         sh tools/engine_dump.sh --diff STARY.apk NOWY.apk – różnice tokenów silników na trybach NOWEGO (kod 1 przy różnicach)
 # Wymaga: . env.sh (D2J). Zewnętrzne DTD nie są wczytywane (puste pliki), jak parser SAX na Androidzie.
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 corpus() {  # przykłady trybów + pliki tekstowe repozytorium (bez obrazów i plików > 256 KB)
-  find "$ROOT/syntax/examples" -type f | sort
+  find "$ROOT/assets/syntax/examples" -type f | sort
   (cd "$ROOT" && git ls-files | grep -vE '\.(jpg|png|jar|apk)$' | while read -r f; do
     [ -f "$f" ] && [ "$(wc -c < "$f")" -le 262144 ] && echo "$ROOT/$f"; done)
 }
@@ -37,7 +37,7 @@ dump() {  # APK WYJŚCIE [APK_TRYBÓW] – tryby z innego APK (--diff: oba silni
      $(corpus) 2>&1 | grep -v 'Picked up') > "$2"
   # każdy tryb katalogu na wspólnym korpusie: przykłady + wejścia testów jEdit
   (cd "$W/dtd" && java -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -cp "$W/cls:$CP" AppDump "$W/a/assets" \
-     --all-modes $(find "$ROOT/syntax/examples" -type f | sort) "$ROOT/syntax/tests/cases.xml" 2>&1 | grep -v 'Picked up') >> "$2"
+     --all-modes $(find "$ROOT/assets/syntax/examples" -type f | sort) "$ROOT/assets/syntax/tests/cases.xml" 2>&1 | grep -v 'Picked up') >> "$2"
   rm -rf "$W"
 }
 if [ "$1" = --diff ]; then

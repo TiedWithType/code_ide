@@ -38,7 +38,7 @@ jobs:
       - name: Kontrola zopfli (ta sama kompresja co build lokalny)
         run: |
           . "$RUNNER_TEMP/tc/env.sh"
-          python3 -c "import zopfli.zlib" || { echo "::error::brak zopfli – APK byłby ok. 5% większy niż lokalny"; exit 1; }
+          python3 -c "import zopfli.zlib, fontTools" || { echo "::error::brak zopfli – APK byłby ok. 5% większy niż lokalny"; exit 1; }
       - name: Wersja i baza
         id: v
         env:

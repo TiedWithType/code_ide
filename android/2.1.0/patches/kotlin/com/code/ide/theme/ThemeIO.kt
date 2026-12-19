@@ -93,8 +93,8 @@ object ThemeIO {
         ThemeJson.toJson(theme.data(clean(name), -1, clean(author)), export = true)
 
     /** Import z JSON; zwraca id nowego motywu albo null, gdy plik nie jest motywem. */
-    fun importJson(context: Context, text: String): String? {
+    fun importJson(context: Context, text: String, font: String? = null): String? {
         val d = ThemeJson.parse(text) ?: return null
-        return create(context, d.name, -1, d.background, d.colors, d.author)
+        return create(context, d.name, -1, d.background, d.colors, d.author, font ?: d.font)
     }
 }

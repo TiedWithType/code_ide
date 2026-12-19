@@ -1,7 +1,7 @@
 #!/bin/sh
 # Wszystkie sprawdzenia zbudowanego APK w jednym przebiegu; krótki raport, kod wyjścia ≠ 0 przy błędzie.
 # Użycie: sh tools/check_apk.sh APK KATALOG_WYDANIA [POPRZEDNI.apk]   (np. android/2.1.0)
-#         z POPRZEDNIM.apk: tokeny silnika składni aplikacji dla syntax/examples muszą być identyczne
+#         z POPRZEDNIM.apk: tokeny silnika składni aplikacji dla assets/syntax/examples muszą być identyczne
 # Wymaga: . env.sh z tools/setup_toolchain.sh (BT, R8_JAR, ANDROID_JAR, JEDIT_JAR); node – opcjonalnie.
 set -u
 APK=$(readlink -f "$1"); REL=$(readlink -f "$2"); PREV_APK=${3:+$(readlink -f "$3")}; ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -43,15 +43,15 @@ if grep -q -- "--self-test" "$REL/patches/apply.py"; then   # CR11: łatki smali
   case "$T" in *" OK") ok "$T";; *) bad "$T";; esac
 fi
 
-# tryby w APK = skompilowane zminifikowane syntax/modes (apply.py --check-modes); regresja jEdit na trybach z APK
+# tryby w APK = skompilowane zminifikowane assets/syntax/modes (apply.py --check-modes); regresja jEdit na trybach z APK
 python3 -I "$REL/patches/apply.py" --unpack-modes "$W/d/assets/syntax"   # od 2.1.0: modes.bin → modes/ (bez modes.bin nic)
-M=$(python3 -I "$REL/patches/apply.py" --check-modes "$W/d/assets/syntax/modes" "$ROOT/syntax/modes" 2>&1 | tail -1)
-case "$M" in *"różnice: 0"*) ok "$M (= syntax/modes)";; *) bad "$M";; esac
-mkdir "$W/cls" "$W/syn" && cp -r "$ROOT/syntax/tests" "$ROOT/syntax/examples" "$ROOT"/syntax/*.dtd "$W/syn/" 2>/dev/null
+M=$(python3 -I "$REL/patches/apply.py" --check-modes "$W/d/assets/syntax/modes" "$ROOT/assets/syntax/modes" 2>&1 | tail -1)
+case "$M" in *"różnice: 0"*) ok "$M (= assets/syntax/modes)";; *) bad "$M";; esac
+mkdir "$W/cls" "$W/syn" && cp -r "$ROOT/assets/syntax/tests" "$ROOT/assets/syntax/examples" "$ROOT"/assets/syntax/*.dtd "$W/syn/" 2>/dev/null
 cp -r "$W/d/assets/syntax/modes" "$W/syn/modes"
 # 2.0.0: tryby w APK skompilowane (CompiledXml) → XML dla narzędzi jEdit; starsze APK mają XML
 head -c 4 "$W/syn/modes/catalog" | grep -q CIDM && python3 -I "$REL/patches/apply.py" --decompile-modes "$W/syn/modes"
-javac -d "$W/cls" -cp "$JEDIT_JAR" "$ROOT"/syntax/tools/*.java "$ROOT/syntax/tests/EngineRegression.java" 2>&1 | q
+javac -d "$W/cls" -cp "$JEDIT_JAR" "$ROOT"/assets/syntax/tools/*.java "$ROOT/assets/syntax/tests/EngineRegression.java" 2>&1 | q
 S=$(cd "$W/syn" && java -Djava.awt.headless=true -cp "$JEDIT_JAR:$W/cls" EngineRegression . 2>&1 | q)
 case "$S" in
   *"errors: 0"*) ok "składnia (tryby z APK): $(printf '%s\n' "$S" | tail -1)";;

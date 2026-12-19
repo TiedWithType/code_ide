@@ -39,6 +39,9 @@ abstract class FsTask<T> {
     protected abstract fun doInBackground(): T
     protected abstract fun onPostExecute(result: T)
 
+    /** Wyjątek z [doInBackground] (na wątku głównym): domyślnie nic; podklasy mogą schować spinner. */
+    protected open fun onFailed(e: Exception) {}
+
     /** The result is dropped; work already running in the background is not interrupted. */
     fun cancel() {
         canceled = true
@@ -50,7 +53,10 @@ abstract class FsTask<T> {
     fun execute() {
         onPreExecute()
         background.execute {
-            val result = doInBackground()
+            val result = try { doInBackground() } catch (e: Exception) {
+                main.execute { if (!canceled) onFailed(e) }
+                return@execute
+            }
             main.execute { if (!canceled) onPostExecute(result) }
         }
     }
