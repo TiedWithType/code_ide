@@ -142,7 +142,7 @@ object LineComments {
     @JvmStatic
     fun at(text: CharSequence, at: Int, mode: Tokens, main: Tokens): Tokens {
         if (main.start != "<!--") return main
-        // cały tekst przed kursorem (pliki ≤ 1 MB, akcja na żądanie): blok zaczęty dowolnie daleko wyżej
+        // cały tekst przed kursorem (pliki ≤ 16 MiB, akcja na żądanie): blok zaczęty dowolnie daleko wyżej
         val before = text.subSequence(0, at).toString().lowercase(Locale.ROOT)
         if (before.lastIndexOf("<?") > before.lastIndexOf("?>") && mode != main && mode.usable) return mode
         if (before.lastIndexOf("<script") > before.lastIndexOf("</script")) return SCRIPT

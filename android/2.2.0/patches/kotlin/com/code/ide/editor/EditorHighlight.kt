@@ -61,18 +61,14 @@ class EditorHighlight private constructor(private val a: CodeActivity) : Runnabl
             var first = r.top / e.lineHeight
             var last = (r.top + e.rootView.height) / e.lineHeight
             if (a.textWrap) {
-                val idx = LineIndex.of(e.text)
-                var offset = 0
-                var f = 0
-                var l = 0
-                for (i in 0 until idx.count()) {
-                    val row = e.getLineNumber(offset)
-                    offset += idx.length(i) + 1
-                    if (row <= first) f = i
-                    if (row <= last) l = i
+                val idx = e.lineIndex()   // BUF3: indeks pola (przyrostowy) zamiast pełnego skanu
+                val lay = e.layout
+                if (lay != null && lay.lineCount > 0) {
+                    // BUF3: wiersz ekranu → offset → linia tekstu (2 wyszukiwania zamiast pętli po wszystkich liniach)
+                    val top = lay.lineCount - 1
+                    first = idx.lineForOffset(lay.getLineStart(first.coerceIn(0, top)))
+                    last = idx.lineForOffset(lay.getLineStart(last.coerceIn(0, top)))
                 }
-                first = f
-                last = l
             }
             d.syntaxHighlight(e, theme(), start, end, first - a.highlightSize, last + a.highlightSize, change, a.applicationContext)
         } catch (_: Exception) {}

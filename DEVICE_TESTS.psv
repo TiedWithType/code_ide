@@ -56,3 +56,5 @@
 55|n|2.2.0|składnia|PredictContext dla nowych języków: nowy plik bez rozszerzenia z wklejonym kodem Rust/Go/TypeScript/C#/Ruby/Dockerfile → właściwa składnia; Diagnostyka predict_context 14/14 (TypeScript jako typescript)
 56|n|2.2.0|składnia|PredictContext: nowy plik bez rozszerzenia z tekstem `class MyClass {}` → JavaScript; z `private x: number` → TypeScript
 57|ok|2.2.0|składnia|Własny tryb: otwarcie pliku z rozszerzeniem z globu (np. example.demo) koloruje od razu, bez wymuszania składni (też po restarcie aplikacji)
+58|n|2.2.0|bufor|BUF3: plik duzy-plik-10MB.js (10 MB, 328 tys. linii) otwiera się (bez komunikatu o limicie), przewijanie, skok na koniec, pisanie w środku, cofanie, szukanie, zapis; po restarcie aplikacji karta wraca z treścią; plik > 16 MiB – komunikat o limicie
+59|n|2.2.0|diagnostyka|BUF3: Diagnostyka → large_file_read dla 1/4/~16 MiB bez błędów (read_ms, editable_ms, lineindex_ms, insert_mid_ms) – wyślij JSON

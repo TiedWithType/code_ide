@@ -74,7 +74,7 @@ K/ui/ExtraRow.kt|akcje za symbolami w jednym wierszu dodatkowych klawiszy (pref 
 K/textops/LineComments.kt|zakomentuj Ctrl+/ (znaki z trybu, kontekst script/style/php)
 K/textops/TagPairs.kt|para tagów HTML/XML i zmiana nazwy (TagRename)
 K/textops/LongLines.kt|linie > 10 000 znaków bez kolorowania
-K/document/LargeFileGuard.kt|odczyt z kontrolą pamięci, limit 1 MB, CR/CRLF → LF
+K/document/LargeFileGuard.kt|odczyt z kontrolą pamięci (BUF3: limit 16 MiB, FACTOR 6, blokami 8 Ki), CR/CRLF → LF
 K/compat/PieceTableFactory.kt|bufor PieceTable dla ≥ 256 Ki znaków (rdzeń bufora w smali)
 K/document/DocumentStreamWriter.kt|zapis strumieniowy z końcami linii
 K/ui/SideDrawer.kt|szuflada (M4a, zamiast support DrawerLayout): dziecko z layout_gravity=start; krawędź 24 dp, przyciemnienie, Wstecz; closeDrawers()
@@ -160,3 +160,4 @@ android/2.2.0/patches/kotlin/com/code/ide/compat/|BUF1: rdzeń bufora w Kotlinie
 android/2.2.0/patches/kotlin/com/code/ide/textops/Symbols.kt|NAV1: symbole z regexów per tryb (grupy name/kind, jedna linia = jeden symbol, pomija linie komentarzy); okno editor/SymbolsDialog.kt, akcja action_symbols, skrót shortcut_symbols (Ctrl+Shift+O)
 android/2.2.0/patches/kotlin/com/code/ide/syntax/CustomModes.kt|SYN2: własne xmode w filesDir/syntax-custom (catalog.json + <nazwa>.xml), rejestracja po katalogu wbudowanym (Theme.loadModeCatalog), Mode.file = ścieżka bezwzględna (ModeProvider.loadMode czyta plik); walidacja validate() + trialLoad(); UI: Preferences strona syntax
 android/2.2.0/patches/kotlin/com/code/ide/diag/Diagnostics.kt|Diagnostyka: JSON schema code-ide-diagnostics v1 (sekcje device, catalog, anl1_highlight, aud1_11_buffer, large_file_read, predict_context, nav1_symbols, syn2_custom_modes, fonts); UI: Preferences strona diagnostics, eksport ACTION_CREATE_DOCUMENT
+K/compat/Chars.kt|BUF3: blokowe getChars dla String/StringBuilder/ChunkedCharSequence/PieceTable/PieceTableEditable (LineIndex.build, ChunkedCharSequence.copyOf, PieceTableEditable(text))

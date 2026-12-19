@@ -74,7 +74,7 @@ object IntentOpen {
         @Suppress("UNCHECKED_CAST")
         val docs = a.openDocuments as java.util.ArrayList<Document>
         val current = a.compatDocument() as? Document
-        if (current != null && current.getFile() == null && !current.changed() && current.getText().isEmpty()) {
+        if (current != null && current.getFile() == null && !current.changed() && current.textLength() == 0) {
             current.setText(value ?: "")
             current.setChanged(true)
             EditorController.update(a, false)

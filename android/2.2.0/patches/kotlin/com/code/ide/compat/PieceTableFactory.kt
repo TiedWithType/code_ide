@@ -12,7 +12,7 @@ import java.io.File
  * Duże dokumenty (≥ 256 Ki znaków) dostają bufor PieceTableEditable zamiast SpannableStringBuilder.
  * Próg: SpannableStringBuilder przesuwa przy każdej edycji całą lukę i tablicę spanów, co od ok. 256 Ki znaków
  * daje odczuwalne opóźnienie pisania; poniżej koszt PieceTable (materializacja String, indeks linii) nie zwraca się.
- * Wartość do potwierdzenia pomiarem na urządzeniu (BACKLOG AUD1-11); inne progi: LargeFileGuard (ostrzeżenie, limit 1 MiB).
+ * Wartość do potwierdzenia pomiarem na urządzeniu (BACKLOG AUD1-11); inne progi: LargeFileGuard (limit 16 MiB od BUF3).
  */
 class PieceTableFactory private constructor() : Editable.Factory() {
     override fun newEditable(source: CharSequence?): Editable =

@@ -158,6 +158,12 @@ class Document private constructor() : Serializable {
 
     fun getText(): String = text.toString()
 
+    /** BUF3: treść bez jednego dużego Stringa (po otwarciu – bez kopii); do TextView.setText (PieceTableEditable ją przejmuje). */
+    fun getTextSequence(): CharSequence = text.frozen()
+
+    /** BUF3: wersja treści – porównanie „czy zmieniono” bez materializacji. */
+    fun textVersion(): Long = text.version()
+
     fun setText(value: String) {
         text = PieceTable.of(value)
         lineIndex = null

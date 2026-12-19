@@ -11,9 +11,14 @@ import com.code.ide.ui.AppUi
 
 /** Odczyt plików z kontrolą pamięci; końce linii CR/CRLF zamieniane na LF. */
 object LargeFileGuard {
-    internal const val FACTOR = 16
-    /** Pliki > 1 MiB są odrzucane: edytor Androida nie radzi sobie z nimi płynnie (szczególnie z długimi liniami). */
-    internal const val HARD_CAP = 1L * 1024 * 1024
+    /**
+     * BUF3: wolna sterta ≥ FACTOR × rozmiar. Po BUF3 tekst jest w pamięci raz (ChunkedCharSequence współdzielony przez
+     * Document i PieceTableEditable, 2 B/znak), do tego indeks linii, układ TextView, spany, cofanie i chwilowe kopie
+     * (szukanie, zapis) – 6× z zapasem.
+     */
+    internal const val FACTOR = 6
+    /** BUF3: limit 16 MiB (wcześniej 1 MiB); większe pliki – komunikat. Długie linie nadal są wolne (PERF1). */
+    internal const val HARD_CAP = 16L * 1024 * 1024
 
     class TooBigException(message: String) : IOException(message)
 
@@ -40,19 +45,23 @@ object LargeFileGuard {
             reader = reader(input, charset, strict)
             val out = ChunkedCharSequence.Builder()
             val buf = CharArray(8192)
+            val tmp = CharArray(8193)   // +1: zaległy LF po CR z poprzedniego bloku
             var cr = false
             while (true) {
                 val n = reader.read(buf)
                 if (n == -1) break
+                // BUF3: blokowo; CR/CRLF → LF w buforze pośrednim (bez dopisywania po znaku)
+                var k = 0
                 for (i in 0 until n) {
                     val c = buf[i]
                     if (cr) {
-                        out.append('\n')
+                        tmp[k++] = '\n'
                         cr = false
                         if (c == '\n') continue
                     }
-                    if (c == '\r') cr = true else out.append(c)
+                    if (c == '\r') cr = true else tmp[k++] = c
                 }
+                out.append(tmp, 0, k)
             }
             if (cr) out.append('\n')
             return out.build()

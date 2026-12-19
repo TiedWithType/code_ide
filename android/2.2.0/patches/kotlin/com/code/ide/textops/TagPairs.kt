@@ -15,7 +15,7 @@ import com.code.ide.emmet.EmmetSnippets
  * tagi samozamykające (`/>`) i puste elementy HTML (br, img…) nie mają pary.
  */
 object TagPairs {
-    /** Zasięg szukania pary: cały dokument (pliki ≤ 1 MB, `LargeFileGuard.HARD_CAP`); szukanie tylko na starcie zmiany nazwy. */
+    /** Zasięg szukania pary: cały dokument (pliki ≤ 16 MiB, `LargeFileGuard.HARD_CAP`); szukanie tylko na starcie zmiany nazwy. */
     const val WINDOW = 2_000_000
     private const val VOID = "|area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr|"
     private const val MARKUP = "|html|xhtml|xml|svg|vue|php|jsp|shtml|rhtml|gsp|asp|xsl|"

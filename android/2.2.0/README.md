@@ -26,6 +26,7 @@ sh tools/size_report.sh OUT.apk BAZA_2.1.0.apk
 - **Edytor**: Ctrl+C/X/V/A, F4 (Ctrl+J), F5 (Ctrl+M), F6 (formatowanie JSON).
 - **Czcionki/motywy**: czcionki z repo `assets/fonts` odchudzane przy buildzie, motyw ma listę `fonts` (pierwsza dostępna, inaczej czcionka edytora; stare `font` czytane), import paczki ZIP (JSON + wymienione w `fonts` czcionki, inne pomijane) w wątku z limitami, podgląd w edycji motywu odświeżany od razu po zmianie czcionki; „Czcionka” zamiast „Krój czcionki”; przykład formatu: `docs/code-ide-theme-example.json`.
 - **Poprawki audytu**: walidacja nazw plików/folderów (`..`, `/`), blokada importu czcionek, `FsTask.onFailed`.
+- **BUF3 – duże pliki do 16 MiB** (wcześniej 1 MiB): tekst trzymany raz (`Document.getTextSequence()` → `PieceTableEditable` przejmuje `ChunkedCharSequence` bez kopii; `PieceTable.frozen()`), przyrostowy indeks linii pola (`ObservableEditText.lineIndex()`, wcześniej pełny skan przy każdym pomiarze), `LineIndex`, `ChunkedCharSequence.copyOf` i `readSequence` blokami 8 Ki (`compat/Chars.kt`), plik wymiany kart zapisywany strumieniowo i ponownie używany, gdy treść się nie zmieniła (format `tabs.dat` bez zmian), `FileActions`/`EditorLook` bez pełnego `getText()` (`textVersion()`, `textLength()`), przy zawijaniu widoczne linie z 2 wyszukiwań zamiast pętli po wszystkich liniach; `LargeFileGuard.HARD_CAP` 16 MiB, `FACTOR` 6. Długie linie nadal wolne (PERF1).
 - BUF2: `docs/BUF2-raport.md` (analiza, wejście dla BUF3).
 
 ## Test na telefonie

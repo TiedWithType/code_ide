@@ -1,73 +1,73 @@
 {
- "last_commit": "4117f3a",
- "current_commit": "445a766",
- "step_0": {
-  "desc": "Zweryfikować zachowanie aplikacji na telefonie — potwierdzone przez właściciela 2026-12-19 (testy manualne)",
-  "done": true
- },
- "step_1": {
-  "desc": "F4: Ctrl+J zaznacza następne wystąpienie; zawija na końcu, bez zaznaczenia używa słowa pod kursorem",
-  "done": true
- },
- "step_2": {
-  "desc": "F5: Ctrl+M przechodzi między nawiasami (), [] i {}; pomija komentarze i napisy, jeśli silnik składni na to pozwala",
-  "done": true
- },
- "step_3": {
-  "desc": "F6: formatowanie JSON na żądanie z menu, do 256 KB, w tle i z możliwością przerwania",
-  "done": true
- },
- "step_4": {
-  "desc": "ANL1: zmierzyć kolorowanie na telefonie dla długich plików i trybów z wieloma regułami; nie używać Google Fonts dla UI — zmierzone Diagnostyką (OPPO CPH2743, SDK 37): zwykłe linie ≤20 µs (kotlin/php/xml/json/sh), java 182 µs/linię; jedna linia 20k znaków ≈ kwadratowo (java 4,7 s, html 2,6 s, js 2,2 s, css 1,8 s) → PERF1 w next.json",
-  "done": true
- },
- "step_5": {
-  "desc": "NAV1: okno listy symboli bieżącego pliku i przejście do symbolu, regex per tryb składni, bez parsera/LSP; graf między plikami odłożyć do Compose — textops/Symbols.kt + editor/SymbolsDialog.kt (menu ⋮ i Ctrl+Shift+O), testy hosta; potwierdzone na telefonie 2026-12-19 (DEVICE_TESTS 50)",
-  "done": true
- },
- "step_6": {
-  "desc": "AUD1-11: zmierzyć próg 256 KiB i koszt kopii PieceTable/Editable oraz dwóch LineIndex na urządzeniu przed zmianami — zmierzone (4 Mi znaków): PieceTableEditable tworzenie 0,03 ms vs SSB 12 ms, sterta 0 vs 16 MB, 200 wstawień 0,49 vs 8,4 ms; LineIndex.of(PTE) 99 ms vs 10 ms na String (charAt przez PTE wolny → BUF3); poniżej 256 Ki SSB ≤1 ms, próg OK",
-  "done": true
- },
- "step_7": {
-  "desc": "BUF1: przenieść rdzeń PieceTable/Editable/Grow/ChunkedCharSequence/LineIndex ze smali do Kotlin; stary tabs.dat może być odrzucony bez błędu — port w Kotlinie (compat/PieceTable, PieceTableEditable, Grow, ChunkedCharSequence, LineIndex), smali usunięte w apply.py, testy różnicowe vs smali 2.1.0 (PieceTable/LineIndex/Chunked 148 226, PieceTableEditable 50 000 operacji, 0 różnic), serializacja kart zgodna z 2.1.0",
-  "done": true
- },
- "step_8": {
-  "desc": "BUF2: przeanalizować pełne kopie tekstu, pamięć i czas otwierania plików 1/10/50 MB; zapisać raport i wąskie gardła — raport docs/BUF2-raport.md (analiza kodu)",
-  "done": true
- },
- "step_9": {
-  "desc": "BUF3: wdrożyć PieceTable z buforem oryginału i dodatków, drzewem kawałków, przyrostowym LineIndex i LargeFileGuard; zależy od BUF1 i BUF2",
-  "done": false
- },
- "step_10": {
-  "desc": "CLEAN1: usunąć martwe klasy/stuby R oraz zbędne DTD z APK po potwierdzeniu braku zależności w testach — apply.py clean1_dead: DTD + R$id/R$menu/R$style/R$xml",
-  "done": true
- },
- "step_11": {
-  "desc": "SYN2: umożliwić import i walidację własnego xmode XML na urządzeniu, z globami, etykietą i limitem rozmiaru — syntax/CustomModes.kt + Ustawienia → Własne tryby składni, testy hosta walidatora; potwierdzone na telefonie 2026-12-19 (demo.xml, DEVICE_TESTS 51, 57)",
-  "done": true
- },
- "step_12": {
-  "desc": "SYN3: zapisać etykietę, glob i first-line w indeksie modes.bin oraz zbudować mapę rozszerzeń w buildzie — wpis extmap w modes.bin (ExtensionMap), etykieta/glob/first-line w katalogu",
-  "done": true
- },
- "step_13": {
-  "desc": "SYN4: zmierzyć prototyp wspólnej tablicy napisów dla skompilowanych trybów i zdecydować o formacie modes.bin — pomiar: wspólna tablica +13,6% po zlib, format bez zmian (CODE_MAP)",
-  "done": true
- },
- "progress": 94,
- "step_14": {
-  "desc": "PredictContext: sprawdzić, czy składnia została jawnie wymuszona; jeśli nie, analizować zawartość edytora, automatycznie rozpoznać najbardziej prawdopodobny tryb składni i zastosować kolorowanie bez nadpisywania ręcznego wyboru użytkownika — syntax/PredictContext.kt + Document.predict, testy hosta; rozszerzone o ~30 języków (TS, Rust, Go, C#, Swift, Ruby, Lua, Perl, R, Dart, Scala, PowerShell, Dockerfile, Makefile, TOML, SCSS/LESS, GraphQL, Vue, Gradle, Haskell, Elixir, Clojure…)",
-  "done": true
- },
- "step_15": {
-  "desc": "Dodać i zweryfikować standardowe skróty edycji: Ctrl+C — Copy, Ctrl+X — Cut, Ctrl+V — Paste oraz Ctrl+A — Select All; obsłużyć poprawnie fokus edytora i nie przechwytywać skrótów, gdy aktywne jest inne pole tekstowe",
-  "done": true
- },
- "step_16": {
-  "desc": "Diagnostyka w Ustawieniach: pomiary ANL1/AUD1-11 i autotesty w tle, eksport JSON do analizy (diag/Diagnostics.kt); wynik z telefonu rozstrzyga ANL1, AUD1-11 i testy NAV1/SYN2 — uruchomiona i wyeksportowana na telefonie 2026-12-19 (DEVICE_TESTS 52); znaleziska: 4 tryby szablonów odrzucane przez ICU (naprawione), large_file_read przekraczał limit 1 MiB (naprawione)",
-  "done": true
- }
+  "last_commit": "4117f3a",
+  "current_commit": "445a766",
+  "step_0": {
+    "desc": "Zweryfikować zachowanie aplikacji na telefonie — potwierdzone przez właściciela 2026-12-19 (testy manualne)",
+    "done": true
+  },
+  "step_1": {
+    "desc": "F4: Ctrl+J zaznacza następne wystąpienie; zawija na końcu, bez zaznaczenia używa słowa pod kursorem",
+    "done": true
+  },
+  "step_2": {
+    "desc": "F5: Ctrl+M przechodzi między nawiasami (), [] i {}; pomija komentarze i napisy, jeśli silnik składni na to pozwala",
+    "done": true
+  },
+  "step_3": {
+    "desc": "F6: formatowanie JSON na żądanie z menu, do 256 KB, w tle i z możliwością przerwania",
+    "done": true
+  },
+  "step_4": {
+    "desc": "ANL1: zmierzyć kolorowanie na telefonie dla długich plików i trybów z wieloma regułami; nie używać Google Fonts dla UI — zmierzone Diagnostyką (OPPO CPH2743, SDK 37): zwykłe linie ≤20 µs (kotlin/php/xml/json/sh), java 182 µs/linię; jedna linia 20k znaków ≈ kwadratowo (java 4,7 s, html 2,6 s, js 2,2 s, css 1,8 s) → PERF1 w next.json",
+    "done": true
+  },
+  "step_5": {
+    "desc": "NAV1: okno listy symboli bieżącego pliku i przejście do symbolu, regex per tryb składni, bez parsera/LSP; graf między plikami odłożyć do Compose — textops/Symbols.kt + editor/SymbolsDialog.kt (menu ⋮ i Ctrl+Shift+O), testy hosta; potwierdzone na telefonie 2026-12-19 (DEVICE_TESTS 50)",
+    "done": true
+  },
+  "step_6": {
+    "desc": "AUD1-11: zmierzyć próg 256 KiB i koszt kopii PieceTable/Editable oraz dwóch LineIndex na urządzeniu przed zmianami — zmierzone (4 Mi znaków): PieceTableEditable tworzenie 0,03 ms vs SSB 12 ms, sterta 0 vs 16 MB, 200 wstawień 0,49 vs 8,4 ms; LineIndex.of(PTE) 99 ms vs 10 ms na String (charAt przez PTE wolny → BUF3); poniżej 256 Ki SSB ≤1 ms, próg OK",
+    "done": true
+  },
+  "step_7": {
+    "desc": "BUF1: przenieść rdzeń PieceTable/Editable/Grow/ChunkedCharSequence/LineIndex ze smali do Kotlin; stary tabs.dat może być odrzucony bez błędu — port w Kotlinie (compat/PieceTable, PieceTableEditable, Grow, ChunkedCharSequence, LineIndex), smali usunięte w apply.py, testy różnicowe vs smali 2.1.0 (PieceTable/LineIndex/Chunked 148 226, PieceTableEditable 50 000 operacji, 0 różnic), serializacja kart zgodna z 2.1.0",
+    "done": true
+  },
+  "step_8": {
+    "desc": "BUF2: przeanalizować pełne kopie tekstu, pamięć i czas otwierania plików 1/10/50 MB; zapisać raport i wąskie gardła — raport docs/BUF2-raport.md (analiza kodu)",
+    "done": true
+  },
+  "step_9": {
+    "desc": "BUF3: wdrożyć PieceTable z buforem oryginału i dodatków, drzewem kawałków, przyrostowym LineIndex i LargeFileGuard; zależy od BUF1 i BUF2 — wdrożone (bez drzewa kawałków: P ≤ 2048 + kompakcja wystarcza): tekst w pamięci raz (Document.getTextSequence → PieceTableEditable przejmuje ChunkedCharSequence bez kopii), indeks linii pola przyrostowy (ObservableEditText.lineIndex), LineIndex/copyOf/readSequence blokami 8 Ki, plik wymiany strumieniowo i ponownie używany przy niezmienionej treści, HARD_CAP 16 MiB, FACTOR 6; czeka na test urządzenia (DEVICE_TESTS 58–59)",
+    "done": false
+  },
+  "step_10": {
+    "desc": "CLEAN1: usunąć martwe klasy/stuby R oraz zbędne DTD z APK po potwierdzeniu braku zależności w testach — apply.py clean1_dead: DTD + R$id/R$menu/R$style/R$xml",
+    "done": true
+  },
+  "step_11": {
+    "desc": "SYN2: umożliwić import i walidację własnego xmode XML na urządzeniu, z globami, etykietą i limitem rozmiaru — syntax/CustomModes.kt + Ustawienia → Własne tryby składni, testy hosta walidatora; potwierdzone na telefonie 2026-12-19 (demo.xml, DEVICE_TESTS 51, 57)",
+    "done": true
+  },
+  "step_12": {
+    "desc": "SYN3: zapisać etykietę, glob i first-line w indeksie modes.bin oraz zbudować mapę rozszerzeń w buildzie — wpis extmap w modes.bin (ExtensionMap), etykieta/glob/first-line w katalogu",
+    "done": true
+  },
+  "step_13": {
+    "desc": "SYN4: zmierzyć prototyp wspólnej tablicy napisów dla skompilowanych trybów i zdecydować o formacie modes.bin — pomiar: wspólna tablica +13,6% po zlib, format bez zmian (CODE_MAP)",
+    "done": true
+  },
+  "progress": 94,
+  "step_14": {
+    "desc": "PredictContext: sprawdzić, czy składnia została jawnie wymuszona; jeśli nie, analizować zawartość edytora, automatycznie rozpoznać najbardziej prawdopodobny tryb składni i zastosować kolorowanie bez nadpisywania ręcznego wyboru użytkownika — syntax/PredictContext.kt + Document.predict, testy hosta; rozszerzone o ~30 języków (TS, Rust, Go, C#, Swift, Ruby, Lua, Perl, R, Dart, Scala, PowerShell, Dockerfile, Makefile, TOML, SCSS/LESS, GraphQL, Vue, Gradle, Haskell, Elixir, Clojure…)",
+    "done": true
+  },
+  "step_15": {
+    "desc": "Dodać i zweryfikować standardowe skróty edycji: Ctrl+C — Copy, Ctrl+X — Cut, Ctrl+V — Paste oraz Ctrl+A — Select All; obsłużyć poprawnie fokus edytora i nie przechwytywać skrótów, gdy aktywne jest inne pole tekstowe",
+    "done": true
+  },
+  "step_16": {
+    "desc": "Diagnostyka w Ustawieniach: pomiary ANL1/AUD1-11 i autotesty w tle, eksport JSON do analizy (diag/Diagnostics.kt); wynik z telefonu rozstrzyga ANL1, AUD1-11 i testy NAV1/SYN2 — uruchomiona i wyeksportowana na telefonie 2026-12-19 (DEVICE_TESTS 52); znaleziska: 4 tryby szablonów odrzucane przez ICU (naprawione), large_file_read przekraczał limit 1 MiB (naprawione)",
+    "done": true
+  }
 }

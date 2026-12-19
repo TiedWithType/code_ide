@@ -92,6 +92,18 @@ class ChunkedCharSequence private constructor(chunkList: List<String>, private v
             if (used == buffer.size) flush()
         }
 
+        /** Appends [count] chars of [src] from [off] (block copy). */
+        fun append(src: CharArray, off: Int, count: Int) {
+            var o = off
+            var left = count
+            while (left > 0) {
+                val n = minOf(left, buffer.size - used)
+                System.arraycopy(src, o, buffer, used, n)
+                used += n; length += n; o += n; left -= n
+                if (used == buffer.size) flush()
+            }
+        }
+
         fun build(): ChunkedCharSequence {
             flush()
             return ChunkedCharSequence(chunks, length)
@@ -127,6 +139,17 @@ class ChunkedCharSequence private constructor(chunkList: List<String>, private v
         fun copyOf(cs: CharSequence): ChunkedCharSequence {
             if (cs is ChunkedCharSequence) return cs
             val b = Builder()
+            if (Chars.blockCopy(cs)) {   // BUF3: kopiowanie blokami 8 Ki zamiast charAt
+                val buf = CharArray(8192)
+                var pos = 0
+                while (pos < cs.length) {
+                    val end = minOf(cs.length, pos + buf.size)
+                    Chars.get(cs, pos, end, buf)
+                    b.append(buf, 0, end - pos)
+                    pos = end
+                }
+                return b.build()
+            }
             var i = 0
             while (i < cs.length) {
                 b.append(cs[i])

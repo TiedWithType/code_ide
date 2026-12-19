@@ -47,8 +47,11 @@ open class PieceTableEditable : CharSequence, GetChars, Spannable, Editable, App
         var srcLen = end - start
         if (srcLen < 0) throw StringIndexOutOfBoundsException()
         mPT = PieceTable()
-        val s: String =
-            if (start == 0 && end == text.length && text is String) text
+        val whole = start == 0 && end == text.length
+        // BUF3: niezmienny tekst w kawałkach (Document.getTextSequence) przejmowany bez kopii
+        val s: CharSequence =
+            if (whole && (text is String || text is ChunkedCharSequence)) text
+            else if (Chars.blockCopy(text)) sub(text, start, end)
             else TextUtils.substring(text, start, end)
         mPT.set(s)
         mCap = Grow.growSize(srcLen)
@@ -905,6 +908,20 @@ open class PieceTableEditable : CharSequence, GetChars, Spannable, Editable, App
     override fun toString(): String = mPT.toString()
 
     companion object {
+        /** Fragment [t] jako ChunkedCharSequence (blokami), bez pośredniego Stringa. */
+        private fun sub(t: CharSequence, start: Int, end: Int): CharSequence {
+            val b = ChunkedCharSequence.Builder()
+            val buf = CharArray(8192)
+            var pos = start
+            while (pos < end) {
+                val e = minOf(end, pos + buf.size)
+                Chars.get(t, pos, e, buf)
+                b.append(buf, 0, e - pos)
+                pos = e
+            }
+            return b.build()
+        }
+
         private const val END_MASK = 15
         private const val MARK = 1
         private val NO_FILTERS: Array<InputFilter> = arrayOf()

@@ -230,12 +230,12 @@ object Diagnostics {
         o.put("sizes", rows)
     }
 
-    /** Odczyt plików 256 Ki / 512 Ki / ~1 MiB (≤ LargeFileGuard.HARD_CAP) przez LargeFileGuard – dane do BUF2/BUF3. */
+    /** BUF3: odczyt plików 1 / 4 / ~16 MiB (≤ LargeFileGuard.HARD_CAP): odczyt, edytor (PieceTableEditable bez kopii), indeks linii. */
     private fun largeRead(r: Run, o: JSONObject) {
         val rows = JSONArray()
         val dir = File(r.context.cacheDir, "diag").apply { mkdirs() }
         try {
-            for (kb in intArrayOf(256, 512, 1020)) {
+            for (kb in intArrayOf(1024, 4096, 16000)) {
                 r.check()
                 val f = File(dir, "big-$kb.txt")
                 val line = (GENERIC_SAMPLE.lines().first() + "\n").toByteArray()
@@ -249,7 +249,10 @@ object Diagnostics {
                     val seq = f.inputStream().use { LargeFileGuard.readSequence(r.context, it, f.length(), "UTF-8") }
                     row.put("read_ms", round(ms(t))).put("chars", seq.length).put("heap_kb", (used() - m0) / 1024)
                     t = nanos(); val pt = PieceTable.of(seq); row.put("piecetable_of_ms", round(ms(t)))
-                    t = nanos(); LineIndex.of(pt); row.put("lineindex_ms", round(ms(t)))
+                    t = nanos(); val pte = com.code.ide.compat.PieceTableEditable(pt.frozen()); row.put("editable_ms", round(ms(t)))
+                        .put("editable_heap_kb", (used() - m0) / 1024)
+                    t = nanos(); val li = LineIndex.of(pte); row.put("lineindex_ms", round(ms(t))).put("lines", li.count())
+                    t = nanos(); pte.insert(pte.length / 2, "x"); row.put("insert_mid_ms", round(ms(t)))
                 } catch (e: Exception) {
                     row.put("error", e.toString())
                 }

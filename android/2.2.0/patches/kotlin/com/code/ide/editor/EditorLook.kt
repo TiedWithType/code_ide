@@ -91,7 +91,7 @@ object EditorLook {
                 d.setTokenMarker(type, a)
                 EditorToolbar.tabs(a)
                 spellAndFont(a)
-                a.syntaxHighlight(0, d.getText().length, true)
+                a.syntaxHighlight(0, d.textLength(), true)
             }
             val ext = d.getExtension() ?: return@show apply()
             val msg = a.getText(s("syntax_always_open")).toString()

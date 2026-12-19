@@ -112,8 +112,24 @@ open class ObservableEditText : EditText {
     }
 
     /** Liczba linii i najdłuższa linia (dla szerokości bez zawijania). */
+    // BUF3: jeden indeks linii pola, aktualizowany przyrostowo w onTextChanged (wcześniej pełny skan przy każdym pomiarze)
+    private var lineIdx: LineIndex? = null
+    private var lineIdxText: CharSequence? = null
+
+    /** Indeks linii bieżącej treści pola (przyrostowy; pełna budowa tylko po setText lub niezgodności długości). */
+    fun lineIndex(): LineIndex {
+        val t: CharSequence = text
+        var i = lineIdx
+        if (i == null || lineIdxText !== t || i.textLength() != t.length) {
+            i = LineIndex.of(t)
+            lineIdx = i
+            lineIdxText = t
+        }
+        return i
+    }
+
     fun updateFastLineCount() {
-        val idx = LineIndex.of(text)
+        val idx = lineIndex()
         val before = numberCols
         numberCols = 0
         numberLines = idx.count()
@@ -154,6 +170,11 @@ open class ObservableEditText : EditText {
 
     override fun onTextChanged(t: CharSequence?, start: Int, before: Int, after: Int) {
         super.onTextChanged(t, start, before, after)
+        @Suppress("SENSELESS_COMPARISON")
+        val i = if (lineIdxText === t) lineIdx else null
+        if (i != null && t != null) {
+            lineIdx = try { i.updated(t, start, before, t.subSequence(start, start + after)) } catch (_: Exception) { null }
+        }
         // onTextChanged przychodzi już z konstruktora TextView – pola klasy mogą być jeszcze puste
         @Suppress("SENSELESS_COMPARISON")
         if (openBracket != null && selectionStart == selectionEnd) matchBracket(selectionStart)

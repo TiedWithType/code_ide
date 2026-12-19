@@ -227,7 +227,7 @@ object FileActions {
                 return
             }
             val cur = current(a)
-            val reuse = cur != null && cur.getFile() == null && !cur.changed() && cur.getText().isEmpty()
+            val reuse = cur != null && cur.getFile() == null && !cur.changed() && cur.textLength() == 0
             val d = if (reuse) cur!!.also { it.setFile(file) } else Document(file, Encoding.getDefaultEncoding(a))
             try {
                 d.load(a, false)
@@ -276,7 +276,7 @@ object FileActions {
                 file.fileSystem = fs
                 remember(a, fs)
                 d.setFile(file)
-                val saved = d.getText()
+                val saved = d.textVersion()
                 d.save(a, false)
                 UploadFileTask(a, fs, file, object : UploadListener {
                     override fun progress(done: Long, total: Long) = EditorDrawer.progress(a, true, done.toInt(), total.toInt())
@@ -284,7 +284,7 @@ object FileActions {
                         EditorDrawer.progress(a, false, 0, 0); failed(a, R.string.error_save_failed, e, R.string.error_save_failed_msg)
                     }
                     override fun uploadSuccessful() {
-                        d.setChanged(d.getText() != saved)   // zmiany wpisane w trakcie wysyłania zostają niezapisane
+                        d.setChanged(d.textVersion() != saved)   // zmiany wpisane w trakcie wysyłania zostają niezapisane
                         EditorDrawer.progress(a, false, 0, 0)
                         EditorDocs.save(a)
                         EditorToolbar.tabs(a)

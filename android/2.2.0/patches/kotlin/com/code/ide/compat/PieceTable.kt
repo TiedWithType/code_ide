@@ -302,6 +302,23 @@ class PieceTable : CharSequence, Serializable {
     override val length: Int
         get() = total
 
+    /** Licznik zmian (rośnie przy każdej mutacji); BUF3: porównanie treści bez materializacji Stringa. */
+    @Synchronized
+    fun version(): Long = mutationVersion
+
+    /**
+     * BUF3: niezmienna kopia treści bez jednego dużego Stringa: po otwarciu pliku (jeden kawałek z oryginału) –
+     * sam oryginał (bez kopii), po edycjach – kopia w kawałkach 8 Ki ([ChunkedCharSequence]).
+     */
+    @Synchronized
+    fun frozen(): CharSequence {
+        if (n == 0) return ""
+        if (n == 1 && src[0] == 0 && start[0] == 0 && len[0] == original.length &&
+            (original is String || original is ChunkedCharSequence)) return original
+        cache?.let { return it }
+        return ChunkedCharSequence.copyOf(this)
+    }
+
     @Synchronized
     override fun get(index: Int): Char {
         if (index >= 0 && index < total) {
@@ -386,32 +403,49 @@ class PieceTable : CharSequence, Serializable {
 
     // ---------------------------------------------------------- serialization
 
+    // BUF3: plik wymiany ostatniego zapisu; ten sam stan treści (mutationVersion) = ten sam plik, bez ponownego zapisu
+    @Transient private var spillPath: String? = null
+    @Transient private var spillVersion = -1L
+
     @Synchronized
     @Throws(IOException::class)
     private fun writeObject(out: ObjectOutputStream) {
         out.defaultWriteObject()
-        val text = toString()
         val dir = spillDir
-        if (dir != null && text.length > SPILL_THRESHOLD) {
+        if (dir != null && total > SPILL_THRESHOLD) {
             try {
-                dir.mkdirs()
-                val f = File(dir, "spill_" + System.nanoTime() + "_" + System.identityHashCode(this) + ".txt")
-                val os = FileOutputStream(f)
-                try {
-                    os.write(text.toByteArray(Charsets.UTF_8))
-                } finally {
-                    os.close()
+                val prev = spillPath
+                val path = if (prev != null && spillVersion == mutationVersion && File(prev).length() > 0) {
+                    File(prev).setLastModified(System.currentTimeMillis())   // sprzątanie usuwa pliki starsze niż 7 dni
+                    prev
+                } else {
+                    dir.mkdirs()
+                    val f = File(dir, "spill_" + System.nanoTime() + "_" + System.identityHashCode(this) + ".txt")
+                    // BUF3: strumieniowo z kawałków (bez toString() całości i bez tablicy bajtów)
+                    java.io.BufferedWriter(java.io.OutputStreamWriter(FileOutputStream(f), Charsets.UTF_8), 65536).use { w ->
+                        val buf = CharArray(8192)
+                        var pos = 0
+                        while (pos < total) {
+                            val end = minOf(total, pos + buf.size)
+                            getChars(pos, end, buf, 0)
+                            w.write(buf, 0, end - pos)
+                            pos = end
+                        }
+                    }
+                    spillPath = f.absolutePath
+                    spillVersion = mutationVersion
+                    f.absolutePath
                 }
                 out.writeBoolean(true)
-                out.writeObject(f.absolutePath)
-                out.writeInt(text.length)
+                out.writeObject(path)
+                out.writeInt(total)
                 return
             } catch (ignored: IOException) {
                 // no space / permission: write the text into the stream instead
             }
         }
         out.writeBoolean(false)
-        out.writeObject(text)
+        out.writeObject(toString())
     }
 
     @Throws(IOException::class, ClassNotFoundException::class)
@@ -422,14 +456,16 @@ class PieceTable : CharSequence, Serializable {
         start = IntArray(16)
         len = IntArray(16)
         cacheIdx = -1
-        val text: String = if (inp.readBoolean()) {
+        var spilled: String? = null
+        val text: CharSequence = if (inp.readBoolean()) {
             val path = inp.readObject() as String
             val expected = inp.readInt()
-            readSpill(path, expected)
+            readSpill(path, expected).also { if (it.length > 0) spilled = path }
         } else {
             inp.readObject() as String
         }
         set(text)
+        if (spilled != null) { spillPath = spilled; spillVersion = mutationVersion }   // niezmieniona karta: ten sam plik
     }
 
     // ----------------------------------------------------------- nested types
@@ -511,20 +547,19 @@ class PieceTable : CharSequence, Serializable {
         @JvmStatic
         fun of(text: String): PieceTable = of(text as CharSequence)
 
-        private fun readSpill(path: String, expectedChars: Int): String {
+        /** BUF3: plik wymiany → ChunkedCharSequence (bez jednego dużego Stringa); "" przy błędzie lub innej długości. */
+        private fun readSpill(path: String, expectedChars: Int): CharSequence {
             try {
-                val f = File(path)
-                val size = f.length().toInt()
-                val data = ByteArray(size)
-                val ins = FileInputStream(f)
-                var off = 0
-                while (off < size) {
-                    val r = ins.read(data, off, size - off)
-                    if (r < 0) break
-                    off += r
+                val b = ChunkedCharSequence.Builder()
+                java.io.InputStreamReader(FileInputStream(File(path)), Charsets.UTF_8).use { r ->
+                    val buf = CharArray(8192)
+                    while (true) {
+                        val k = r.read(buf)
+                        if (k < 0) break
+                        b.append(buf, 0, k)
+                    }
                 }
-                ins.close()
-                val t = String(data, Charsets.UTF_8)
+                val t = b.build()
                 return if (t.length != expectedChars) "" else t
             } catch (e: Exception) {
                 return ""

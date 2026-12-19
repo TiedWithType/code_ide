@@ -140,7 +140,7 @@ object EditorController {
         val d = a.compatDocument() as? Document ?: return
         EditorLook.spellAndFont(a)
         a.autoTextChange = true
-        try { a.textEditor.setText(d.getText()) } finally { a.autoTextChange = false }
+        try { a.textEditor.setText(d.getTextSequence()) } finally { a.autoTextChange = false }
         if (keep) {
             a.textEditor.setSelectionNoHack(d.getSelectionStart(), d.getSelectionEnd())
             EditorLoad.restoreScroll(a, d)

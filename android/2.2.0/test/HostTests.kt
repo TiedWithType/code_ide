@@ -288,9 +288,75 @@ fun longLines() {
 fun largeFiles() {
     fun refused(n: Long) = try { LargeFileGuard.check(null, n); false } catch (e: LargeFileGuard.TooBigException) { true }
     check("1 MB przyjęty", !refused(1L shl 20))
-    check("ponad 1 MB odrzucony", refused((1L shl 20) + 1))
-    check("3,7 MB odrzucony", refused(3_900_000))
-    eq("limit w komunikacie", LargeFileGuard.mb(LargeFileGuard.maxFileSize()), "1.0 MB")
+    check("BUF3: 10 MB przyjęty", !refused(10L shl 20))
+    check("BUF3: 16 MiB przyjęty", !refused(16L shl 20))
+    check("BUF3: ponad 16 MiB odrzucony", refused((16L shl 20) + 1))
+    check("BUF3: limit w komunikacie ≤ 16 MiB", LargeFileGuard.maxFileSize() in 1..(16L shl 20))
+    buf3()
+}
+
+/** BUF3: blokowy odczyt, współdzielenie tekstu Document ↔ PieceTableEditable, LineIndex blokami, plik wymiany. */
+fun buf3() {
+    fun read(t: String) = LargeFileGuard.readSequence(null, t.toByteArray().inputStream(), t.length.toLong(), "UTF-8", false)
+    // CR/CRLF na granicy bloku 8192 znaków
+    for (at in intArrayOf(8190, 8191, 8192, 8193)) {
+        val t = "a".repeat(at) + "\r\nb\rc\r\r\nd\r"
+        eq("BUF3: CR/CRLF → LF na granicy bloku ($at)", read(t).toString(), t.replace("\r\n", "\n").replace('\r', '\n'))
+    }
+    val rnd = java.util.Random(7)
+    val sb = StringBuilder()
+    while (sb.length < 3_000_000) { val n = rnd.nextInt(90); repeat(n) { sb.append('a' + rnd.nextInt(26)) }; sb.append(if (rnd.nextInt(9) == 0) "\r\n" else "\n") }
+    sb.append("ąę€😀 koniec")
+    val big = sb.toString()
+    val norm = big.replace("\r\n", "\n")
+    var t0 = System.nanoTime()
+    val seq = read(big)
+    val readMs = (System.nanoTime() - t0) / 1_000_000
+    eq("BUF3: 3 MB odczyt = treść", seq.toString(), norm)
+    // Document.text → frozen bez kopii → PieceTableEditable przejmuje
+    val pt = PieceTable.of(seq)
+    check("BUF3: frozen() po otwarciu = oryginał (bez kopii)", pt.frozen() === seq)
+    val pte = PieceTableEditable(pt.frozen())
+    eq("BUF3: PieceTableEditable z ChunkedCharSequence = treść", pte.toString(), norm)
+    // edycje PieceTableEditable wymagają android.text.Selection (na hoście zaślepka) – sprawdzane na telefonie (DEVICE_TESTS)
+    val exp = norm
+    eq("BUF3: oryginał Document nietknięty", pt.toString(), norm)
+    pt.replace(0, 3, "Q")
+    val fr = pt.frozen()
+    eq("BUF3: frozen() po edycji = treść", fr.toString(), "Q" + norm.substring(3))
+    eq("BUF3: ChunkedCharSequence.copyOf(PieceTable) = treść", ChunkedCharSequence.copyOf(pt).toString(), pt.toString())
+    // LineIndex blokami = po znaku (String jako referencja; ten sam kod dla każdego typu nie-blokowego)
+    class Plain(val s: String) : CharSequence { override val length get() = s.length; override fun get(index: Int) = s[index]; override fun subSequence(startIndex: Int, endIndex: Int) = s.subSequence(startIndex, endIndex) }
+    t0 = System.nanoTime()
+    val a = LineIndex.of(pte)
+    val pteMs = (System.nanoTime() - t0) / 1_000_000
+    val b = LineIndex.of(Plain(exp))
+    eq("BUF3: LineIndex blokami: liczba linii", a.count(), b.count())
+    var same = true
+    for (i in 0 until a.count()) if (a.start(i) != b.start(i) || a.length(i) != b.length(i)) { same = false; break }
+    check("BUF3: LineIndex blokami = po znaku (starty, długości)", same)
+    println("  BUF3 host: odczyt 3 MB $readMs ms, LineIndex.of(PieceTableEditable) $pteMs ms, linii ${a.count()}")
+    // plik wymiany: ten sam stan = ten sam plik; po edycji nowy; odczyt = treść
+    val dir = java.nio.file.Files.createTempDirectory("buf3").toFile()
+    val old = PieceTable.spillDir
+    PieceTable.spillDir = dir
+    try {
+        fun ser(o: Any) = java.io.ByteArrayOutputStream().also { bo -> java.io.ObjectOutputStream(bo).use { it.writeObject(o) } }.toByteArray()
+        fun de(b: ByteArray) = java.io.ObjectInputStream(java.io.ByteArrayInputStream(b)).use { it.readObject() } as PieceTable
+        val p = PieceTable.of(seq)
+        ser(p); ser(p)
+        eq("BUF3: niezmieniony tekst – jeden plik wymiany", dir.listFiles()!!.size, 1)
+        p.replace(5, 1, "€")
+        val bytes = ser(p)
+        eq("BUF3: po edycji – nowy plik wymiany", dir.listFiles()!!.size, 2)
+        val q = de(bytes)
+        eq("BUF3: odczyt z pliku wymiany = treść", q.toString(), p.toString())
+        ser(q)
+        eq("BUF3: karta po odczycie bez zmian – bez nowego pliku", dir.listFiles()!!.size, 2)
+    } finally {
+        PieceTable.spillDir = old
+        dir.deleteRecursively()
+    }
 }
 
 fun lineComments() {

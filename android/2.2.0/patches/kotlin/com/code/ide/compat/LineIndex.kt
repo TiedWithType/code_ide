@@ -47,7 +47,22 @@ class LineIndex private constructor(
         val n = t.length
         val l = Lines(maxOf(16, minOf(1024, n / 32 + 1)))
         var lineStart = 0
-        for (i in 0 until n) {
+        if (Chars.blockCopy(t)) {   // BUF3: blokami (PieceTableEditable: 1 blokada na 8 Ki znaków zamiast na znak)
+            val buf = CharArray(8192)
+            var pos = 0
+            while (pos < n) {
+                val end = minOf(n, pos + buf.size)
+                Chars.get(t, pos, end, buf)
+                for (k in 0 until end - pos) {
+                    if (buf[k] == '\n') {
+                        val i = pos + k
+                        l.add(lineStart, i - lineStart)
+                        lineStart = i + 1
+                    }
+                }
+                pos = end
+            }
+        } else for (i in 0 until n) {
             if (t[i] == '\n') {
                 l.add(lineStart, i - lineStart)
                 lineStart = i + 1

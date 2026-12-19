@@ -31,7 +31,7 @@ object EditorChanges {
             e.setSelection(d.getSelectionStart())
         } catch (x: Exception) {
             a.autoTextChange = true
-            try { e.setText(d.getText()) } finally { a.autoTextChange = false }
+            try { e.setText(d.getTextSequence()) } finally { a.autoTextChange = false }
             try { e.setSelection(d.getSelectionStart()) } catch (_: Exception) {}
         }
         EditorDocs.save(a)
