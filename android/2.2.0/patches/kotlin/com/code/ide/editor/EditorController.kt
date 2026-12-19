@@ -52,7 +52,7 @@ object EditorController {
         a.keyboardLayout = v("keyboardLayout")
         a.keyboard = v("keyboard")
         a.keyboard.keyboard = Keyboard(a.applicationContext, AppUi.id(a, "keyboard", "xml"))
-        if (state != null) {
+        if (state != null && state.containsKey("openDocuments")) {
             a.currentDocument = state.getInt("currentDocument")
             @Suppress("UNCHECKED_CAST", "DEPRECATION")
             a.openDocuments = state.getSerializable("openDocuments") as? ArrayList<Document> ?: arrayListOf(Document(a.applicationContext))

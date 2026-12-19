@@ -42,7 +42,24 @@ open class ObservableEditText : EditText {
     private var numberCols = 0
     private var numberColsChanged = false
 
-    init { PieceTableFactory.install(this) }
+    init {
+        PieceTableFactory.install(this)
+        // BUF3: autofill i stan widoku wysyłają całą treść przez Binder (limit ~1 MB) – przy dużym pliku awaria
+        importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        freezesText = false
+    }
+
+    override fun getAutofillType(): Int = View.AUTOFILL_TYPE_NONE
+
+    /** Dostępność: zamiast całej treści (Binder) okno wokół kursora. */
+    override fun onInitializeAccessibilityNodeInfo(info: android.view.accessibility.AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        val t = text ?: return
+        if (t.length > A11Y_MAX) {
+            val from = (selectionStart.coerceAtLeast(0) - A11Y_MAX / 2).coerceIn(0, t.length - A11Y_MAX)
+            info.text = t.subSequence(from, from + A11Y_MAX).toString()
+        }
+    }
 
     fun isEditable() = editable
     fun setEditable(e: Boolean) { editable = e }
@@ -218,6 +235,7 @@ open class ObservableEditText : EditText {
 
     private companion object {
         const val BRACKET = -0x100
+        const val A11Y_MAX = 64 * 1024
         val BRACKETS = charArrayOf('{', '[', '(', '}', ']', ')')
     }
 }

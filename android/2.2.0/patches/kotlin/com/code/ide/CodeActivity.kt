@@ -67,6 +67,7 @@ class CodeActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.code.ide.diag.CrashLog.install(this)   // awarie do Diagnostyki
         HomeShortcuts.migrate(this)
         if (!LegacyData.check(this)) return
         ready = true
@@ -87,7 +88,7 @@ class CodeActivity : Activity() {
 
     @Suppress("DEPRECATION", "UNCHECKED_CAST")
     public override fun onRestoreInstanceState(state: Bundle) {
-        if (!ready) return
+        if (!ready || !state.containsKey("openDocuments")) return
         currentDocument = state.getInt("currentDocument")
         openDocuments = state.getSerializable("openDocuments") as ArrayList<Document>
         EditorController.update(this, true)

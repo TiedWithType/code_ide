@@ -15,6 +15,7 @@ import com.code.ide.document.StateIo
  * Stan aktywności: karty między uruchomieniami, punkt odzyskiwania, wyjście.
  */
 object EditorState {
+    private const val BUNDLE_MAX = 256 * 1024L
 
     /** Karty zapisane przy ostatnim zamknięciu („tabs.dat”); brak lub błąd → jedna pusta karta. */
     @Suppress("UNCHECKED_CAST")
@@ -37,7 +38,18 @@ object EditorState {
             it.setScrollPosition(a.scrollView.scrollX, a.scrollView.scrollY)
         }
         out.putInt("currentDocument", a.currentDocument)
-        out.putSerializable("openDocuments", a.openDocuments)
+        // BUF3: Bundle idzie przez Binder (limit ~1 MB); duży stan zostaje tylko w tabs.dat (odtwarzany w create)
+        val size = try {
+            val counter = object : java.io.OutputStream() {
+                var n = 0L
+                override fun write(b: Int) { n++ }
+                override fun write(b: ByteArray, off: Int, len: Int) { n += len }
+            }
+            java.io.ObjectOutputStream(counter).use { it.writeObject(a.openDocuments) }
+            counter.n
+        } catch (e: Throwable) { Long.MAX_VALUE }
+        if (size <= BUNDLE_MAX) out.putSerializable("openDocuments", a.openDocuments)
+        else FileActions.saveState(a)
     }
 
     /** Pliki tymczasowe zdalnych dokumentów (*.remote, *.tmp) w katalogu aplikacji. */

@@ -105,6 +105,8 @@ object FileActions {
             state["stateVersion"] = 1
             StateIo.write(a.applicationContext, state, "tabs.dat")
         } catch (e: Exception) {
+        } catch (e: OutOfMemoryError) {   // BUF3: brak pamięci przy zapisie stanu nie zamyka aplikacji
+            AppLog.e("CodeIDE", "saveState: OOM", e)
         }
     }
 

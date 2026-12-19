@@ -43,7 +43,7 @@ object Diagnostics {
     private class Run(val context: Context, val cancelled: AtomicBoolean, val progress: (String, Int, Int) -> Unit) {
         val errors = JSONArray()
         var step = 0
-        val steps = 9
+        val steps = 11
         fun check() { if (cancelled.get()) throw Cancelled() }
         fun section(name: String, out: JSONObject, body: (JSONObject) -> Unit) {
             check()
@@ -72,6 +72,7 @@ object Diagnostics {
         val results = JSONObject()
         try {
             r.section("device", results) { device(r.context, it) }
+            r.section("crashes", results) { it.put("app", CrashLog.crashes(r.context)).put("exit_reasons", CrashLog.exitReasons(r.context)) }
             r.section("catalog", results) { catalog(r, it) }
             r.section("anl1_highlight", results) { highlight(r, it) }
             r.section("aud1_11_buffer", results) { buffer(r, it) }
@@ -80,6 +81,7 @@ object Diagnostics {
             r.section("nav1_symbols", results) { symbols(r, it) }
             r.section("syn2_custom_modes", results) { custom(r.context, it) }
             r.section("fonts", results) { fonts(r.context, it) }
+            r.section("device_tests", results) { it.put("cases", DeviceTests.run(r.context, results) { r.check() }) }
             out.put("complete", true)
         } catch (e: Cancelled) {
             out.put("complete", false).put("cancelled", true)
