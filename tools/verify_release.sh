@@ -33,7 +33,7 @@ C=$(java -jar "$BT/lib/apksigner.jar" verify --print-certs "$W/Code.IDE.apk" 2>&
 "$BT/zipalign" -c -P 16 4 "$W/Code.IDE.apk" >/dev/null 2>&1 && ok "zipalign -P 16" || bad "zipalign"
 if [ -n "$NOTES" ]; then
   # bez różnic CR i pustych linii na końcu (GitHub zmienia końce linii, print dodaje \n)
-  python3 -I -c "import json,sys;print((json.load(open(sys.argv[1]))['body'] or '').replace('\r','').rstrip())" "$W/r.json" > "$W/body.md"
+  python3 -I -c "import json,sys;import re;print(re.sub(r'\n+versionCode: \d+\nversionName: [^\n]*\nSHA-256: [0-9a-f]{64}\s*$','',(json.load(open(sys.argv[1]))['body'] or '').replace('\r','')).rstrip())" "$W/r.json" > "$W/body.md"
   python3 -I -c "import sys;print(open(sys.argv[1],encoding='utf-8').read().replace('\r','').rstrip())" "$NOTES" > "$W/notes.md"
   diff -q "$W/body.md" "$W/notes.md" >/dev/null && ok "opis = $NOTES" || bad "opis różni się od $NOTES"
 fi
