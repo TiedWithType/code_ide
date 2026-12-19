@@ -245,7 +245,8 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
         actions.changed()
     }
 
-    private fun refresh() {
+    /** Podgląd i pola po zmianie motywu (także z zewnątrz: wybór czcionki motywu). */
+    fun refresh() {
         for ((slot, v) in swatches) {
             v.background = GradientDrawable().apply {
                 cornerRadius = dp(6f).toFloat()

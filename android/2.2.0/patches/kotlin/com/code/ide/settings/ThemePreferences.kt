@@ -36,6 +36,8 @@ open class ThemePreferences : Activity() {
     private var editing: String? = null
     private var theme: Theme? = null
     private var dirty = false
+    /** Otwarty edytor motywu: podgląd odświeżany od razu po zmianie czcionki. */
+    private var themeEditor: EditTheme? = null
     private var copying = false
     private var pendingExport: String? = null
     private var pendingThemeFont: Theme? = null
@@ -122,7 +124,7 @@ open class ThemePreferences : Activity() {
     // --- lista -----------------------------------------------------------------------------------------------
 
     private fun showList() {
-        editing = null; theme = null; dirty = false; copying = false
+        editing = null; theme = null; dirty = false; copying = false; themeEditor = null
         back.set(false)
         title = str("pref_custom_theme", "Custom themes")
         while (root.childCount > 1) root.removeViewAt(1)
@@ -228,6 +230,7 @@ open class ThemePreferences : Activity() {
             override fun author(): CharSequence? = ThemeIO.author(this@ThemePreferences, id)
             override fun renamed(name: CharSequence) { title = name.ifEmpty { str("theme_edit", "Edit Theme") } }
         })
+        themeEditor = editor
         scroll.removeAllViews()
         scroll.addView(editor.view)
         scroll.scrollTo(0, 0)
@@ -278,8 +281,8 @@ open class ThemePreferences : Activity() {
                         @Suppress("DEPRECATION") startActivityForResult(intent, REQUEST_THEME_FONT)
                         pendingThemeFont = theme
                     }
-                    "@default" -> { theme.setFont(null); dirty = true }
-                    else -> { theme.setFont(values[which]); dirty = true }
+                    "@default" -> { theme.setFont(null); dirty = true; themeEditor?.refresh() }
+                    else -> { theme.setFont(values[which]); dirty = true; themeEditor?.refresh() }
                 }
             }.setNegativeButton(android.R.string.cancel, null))
     }
@@ -342,6 +345,7 @@ open class ThemePreferences : Activity() {
                             if (result.file != null) {
                                 theme?.setFont(CustomFonts.PREFIX + result.file)
                                 dirty = true
+                                themeEditor?.refresh()
                                 toast(str("custom_font_added", "Font added"))
                             } else {
                                 toast(str("custom_font_err_format", "The selected file is not a supported font"))
@@ -377,16 +381,19 @@ open class ThemePreferences : Activity() {
         return ThemeIO.importJson(this, String(b, Charsets.UTF_8))
     }
 
-    /** Paczka ZIP motywu: pierwszy .json = motyw, pierwszy .ttf/.otf = czcionka motywu (dodana do czcionek użytkownika). */
+    /**
+     * Paczka ZIP motywu: pierwszy .json = motyw, pliki .ttf/.otf = czcionki. Ładowane są tylko czcionki wymienione w polu
+     * `fonts` motywu (nazwa pliku, wielkość liter bez znaczenia); pozostałe są pomijane. Wpisy listy zamienione na
+     * `custom:<plik>` czcionek użytkownika; wpisy bez pliku w paczce zostają (czcionka wbudowana/zainstalowana później).
+     */
     private fun importBundle(b: ByteArray): String? {
         var json: String? = null
-        var fontName: String? = null
-        var fontData: ByteArray? = null
+        val fontData = LinkedHashMap<String, ByteArray>()
         var total = 0
         try {
             java.util.zip.ZipInputStream(b.inputStream()).use { z ->
                 var count = 0
-                while (count++ < 16) {
+                while (count++ < 32) {
                     val e = z.nextEntry ?: break
                     if (e.isDirectory) continue
                     val name = e.name.substringAfterLast('/')
@@ -398,16 +405,19 @@ open class ThemePreferences : Activity() {
                     total += data.size
                     if (total > MAX_BUNDLE) return null
                     if (isJson && json == null) json = String(data, Charsets.UTF_8)
-                    else if (isFont && fontData == null) { fontName = name; fontData = data }
+                    else if (isFont && fontData.size < ThemeJson.MAX_FONTS) fontData.putIfAbsent(name, data)
                 }
             }
         } catch (e: java.io.IOException) {
             return null
         }
         val text = json ?: return null
-        if (ThemeJson.parse(text) == null) return null   // czcionka dopiero po akceptacji motywu (bez osieroconych plików)
-        val font = fontData?.let { CustomFonts.importBytes(this, fontName!!, it).file?.let { f -> CustomFonts.PREFIX + f } }
-        return ThemeIO.importJson(this, text, font)
+        val d = ThemeJson.parse(text) ?: return null   // czcionki dopiero po akceptacji motywu (bez osieroconych plików)
+        val fonts = d.fonts.map { wanted ->
+            val entry = fontData.keys.firstOrNull { it.equals(wanted, ignoreCase = true) } ?: return@map wanted
+            CustomFonts.importBytes(this, entry, fontData.getValue(entry)).file?.let { CustomFonts.PREFIX + it } ?: wanted
+        }
+        return ThemeIO.importJson(this, text, fonts)
     }
 
     companion object {
@@ -417,7 +427,7 @@ open class ThemePreferences : Activity() {
         private const val REQUEST_IMPORT = 0x7e02
         private const val REQUEST_THEME_FONT = 0x7e03
         private const val MAX_IMPORT = 64 * 1024
-        private const val MAX_BUNDLE = CustomFonts.MAX_BYTES.toInt() + MAX_IMPORT + 4096
+        private const val MAX_BUNDLE = 3 * CustomFonts.MAX_BYTES.toInt() + MAX_IMPORT + 4096   // do 3 czcionek o maks. rozmiarze
         private const val STATE_EXPORT = "pending_export"
         private const val STATE_EDIT = "editing_theme"
     }

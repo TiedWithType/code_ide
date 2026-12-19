@@ -17,7 +17,7 @@ import java.util.Locale
  */
 class Theme(private val id: String, private val builtin: Boolean) {
     private var background = 0
-    private var font: String? = null
+    private var fonts: List<String> = emptyList()
     private val styles = ArrayList<Style>()
 
     fun getId(): String = id
@@ -29,13 +29,15 @@ class Theme(private val id: String, private val builtin: Boolean) {
     fun getColorHex(slot: Int): String = "#FF" + ThemeJson.hex(getColor(slot)).substring(1)
     fun setColor(slot: Int, color: Int) { styles[slot] = Style(color) }
     fun getDefaultStyle(): Style = styles[0]
-    fun getFont(): String? = font
-    fun setFont(value: String?) { font = value?.takeIf { it.isNotBlank() } }
+    fun getFont(): String? = fonts.firstOrNull()
+    fun getFonts(): List<String> = fonts
+    /** Edytor motywu: jedna wybrana czcionka (null = czcionka edytora). */
+    fun setFont(value: String?) { fonts = value?.takeIf { it.isNotBlank() }?.let { listOf(it) } ?: emptyList() }
     fun getStyles(): ArrayList<Style> = styles
     fun getStyleForToken(type: Int): Style? = if (type <= 0 || type >= styles.size) null else styles[type]
 
     internal fun data(name: String?, base: Int, author: String? = null) =
-        ThemeJson.Data(name, base, background, IntArray(ThemeJson.SLOTS) { getColor(it) }, author, font)
+        ThemeJson.Data(name, base, background, IntArray(ThemeJson.SLOTS) { getColor(it) }, author, fonts)
 
     companion object {
         private const val TAG = "Theme"
@@ -48,7 +50,7 @@ class Theme(private val id: String, private val builtin: Boolean) {
 
         private fun of(id: String, builtin: Boolean, d: ThemeJson.Data) = Theme(id, builtin).apply {
             background = d.background
-            font = d.font
+            fonts = d.fonts
             for (c in d.colors) styles.add(Style(c))
         }
 

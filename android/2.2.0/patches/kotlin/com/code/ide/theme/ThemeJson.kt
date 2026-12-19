@@ -14,6 +14,7 @@ object ThemeJson {
     const val SLOTS = 19 // NULL + 18 tokenów, slot == id tokenu
     const val FORMAT = "code-ide-theme"
     const val CONFIG = "config.json"
+    const val MAX_FONTS = 8
 
     /** Nagłówek wspólny dla motywów (z assets/themes/config.json); domyślnie wartości z tej wersji aplikacji. */
     var format = FORMAT; private set
@@ -38,8 +39,12 @@ object ThemeJson {
         val background: Int,
         val colors: IntArray,
         val author: String? = null,
-        val font: String? = null,
-    )
+        /** Czcionki motywu w kolejności preferencji (pole `fonts`; dawne `font` = lista jednoelementowa). */
+        val fonts: List<String> = emptyList(),
+    ) {
+        /** Pierwsza czcionka z listy (zgodność: edytor motywu, eksport starszego pola). */
+        val font: String? get() = fonts.firstOrNull()
+    }
 
     fun tokenName(slot: Int): String = Token.TOKEN_TYPES[slot]
 
@@ -61,7 +66,7 @@ object ThemeJson {
         if (export) json.put("format", format).put("version", version)
         d.name?.let { json.put("name", it) }
         d.author?.let { json.put("author", it) }
-        d.font?.let { json.put("font", it) }
+        if (d.fonts.isNotEmpty()) json.put("fonts", org.json.JSONArray(d.fonts))
         if (d.base >= 0) json.put("base", d.base)
         json.put("background", hex(d.background)).put("colors", colors)
         return if (export) json.toString(2) else json.toString()
@@ -83,8 +88,15 @@ object ThemeJson {
         }
         val name = json.optString("name").takeIf { it.isNotBlank() }?.trim()?.take(80)
         val author = json.optString("author").takeIf { it.isNotBlank() }?.trim()?.take(80)
-        val font = json.optString("font").takeIf { it.isNotBlank() }?.trim()?.take(80)
-        return Data(name, json.optInt("base", -1), background, colors, author, font)
+        return Data(name, json.optInt("base", -1), background, colors, author, fonts(json))
+    }
+
+    /** Pole `fonts` (tablica nazw: wbudowana, `custom:<plik>` albo nazwa pliku z paczki) albo dawne `font`; do [MAX_FONTS], bez powtórzeń. */
+    fun fonts(json: JSONObject): List<String> {
+        val out = LinkedHashSet<String>()
+        json.optJSONArray("fonts")?.let { a -> for (i in 0 until a.length()) a.optString(i).trim().take(80).takeIf { it.isNotEmpty() }?.let(out::add) }
+        if (out.isEmpty()) json.optString("font").trim().take(80).takeIf { it.isNotEmpty() }?.let(out::add)
+        return out.take(MAX_FONTS)
     }
 
     /** Kolejność motywów własnych: id jako tekst (stała, więc zapisany indeks motywu nie przeskakuje). */

@@ -1013,8 +1013,13 @@ fun themeJson() {
     check("JSON: 19 kolorów bez zmian", back.colors.contentEquals(colors)) { back.colors.joinToString { J.hex(it) } }
     val withAuthor = J.parse(J.toJson(com.code.ide.theme.ThemeJson.Data("N", -1, 0, colors, "Jan K."), export = true))!!
     eq("JSON: autor", withAuthor.author, "Jan K.")
-    val withFont = J.parse(J.toJson(com.code.ide.theme.ThemeJson.Data("Font", -1, 0, colors, null, "custom:my-font.ttf"), export = true))!!
+    val withFont = J.parse(J.toJson(com.code.ide.theme.ThemeJson.Data("Font", -1, 0, colors, null, listOf("custom:my-font.ttf")), export = true))!!
     eq("JSON: czcionka motywu", withFont.font, "custom:my-font.ttf")
+    val many = J.parse(J.toJson(com.code.ide.theme.ThemeJson.Data("M", -1, 0, colors, null, listOf("DM Mono.ttf", "Other font.ttf")), export = true))!!
+    eq("JSON: fonts – lista w kolejności", many.fonts, listOf("DM Mono.ttf", "Other font.ttf"))
+    eq("JSON: dawne pole font → lista", J.parse("{\"font\":\"DM Mono\",\"background\":\"#000000\",\"colors\":{\"NULL\":\"#FFFFFF\"}}")!!.fonts, listOf("DM Mono"))
+    eq("JSON: fonts bez powtórzeń i pustych", J.parse("{\"fonts\":[\"A\",\"\",\"A\",\"B\"],\"background\":\"#000000\",\"colors\":{\"NULL\":\"#FFFFFF\"}}")!!.fonts, listOf("A", "B"))
+    check("JSON: zapis jako tablica fonts", J.toJson(many).contains("\"fonts\":[\"DM Mono.ttf\"")) { J.toJson(many) }
     eq("JSON: brak autora", back.author, null)
     eq("JSON: autor przycięty", J.parse("{\"author\":\"  A  \",\"background\":\"#000000\",\"colors\":{\"NULL\":\"#FFFFFF\"}}")!!.author, "A")
     eq("nazwa z pola: puste → brak", com.code.ide.theme.ThemeIO.clean("  "), null)

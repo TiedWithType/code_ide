@@ -256,33 +256,55 @@ class Document private constructor() : Serializable {
         if (ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(context)
         mMode = ModeProvider.instance.getMode(modeName)
         mTokenMarker = mMode?.getTokenMarker(context)
+        predictable = false   // wybór użytkownika: bez zgadywania z treści
         clearNext = true
     }
 
-    /** PredictContext ponownie dopiero po zmianie długości tekstu o ≥ 64 znaki (wołane przy każdym kolorowaniu bez trybu). */
+    /**
+     * PredictContext: tryb zgadnięty z treści (albo zwykły tekst z `*.txt`, np. nowy „bez_nazwy.txt”) nie jest ostateczny –
+     * przy kolejnych kolorowaniach, po zmianie długości o ≥ [PREDICT_STEP] znaków, treść jest analizowana ponownie i tryb
+     * może się zmienić. Wybór z listy składni albo preferencja `syntax.<rozszerzenie>` blokuje zgadywanie.
+     */
     @Transient private var predictedAt = -1
+    @Transient private var predictable = true
 
-    private fun predict(): Mode? {
-        val len = text.length
-        if (predictedAt >= 0 && kotlin.math.abs(len - predictedAt) < 64) return null
-        predictedAt = len
-        return PredictContext.guess(text) { ModeProvider.instance.getMode(it) != null }?.let { ModeProvider.instance.getMode(it) }
-    }
+    private fun guess(): Mode? =
+        PredictContext.guess(text) { ModeProvider.instance.getMode(it) != null }?.let { ModeProvider.instance.getMode(it) }
 
     private fun updateTokenMarker(context: Context) {
-        if (mTokenMarker != null) return
+        if (mTokenMarker != null && !predictable) return
         if (ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(context)
-        val preferred = getExtension()?.let {
-            @Suppress("DEPRECATION")
-            PreferenceManager.getDefaultSharedPreferences(context).getString("syntax.$it", null)
-        }
-        val mode = if (preferred == null) {
-            // nazwa pliku (+ pierwsza linia: shebang, <?xml); bez trafienia – PredictContext z treści, gdy składnia nie jest wymuszona
+        if (mTokenMarker == null && predictedAt < 0) {
+            val preferred = getExtension()?.let {
+                @Suppress("DEPRECATION")
+                PreferenceManager.getDefaultSharedPreferences(context).getString("syntax.$it", null)
+            }
+            if (preferred != null) {
+                predictable = false
+                setMode(ModeProvider.instance.getMode(preferred), context)
+                return
+            }
+            // nazwa pliku (+ pierwsza linia: shebang, <?xml); konkretny tryb po nazwie = bez zgadywania
             val first = text.subSequence(0, minOf(text.length, 256)).toString().substringBefore('\n')
-            ModeProvider.instance.getModeForFile(getName(), first) ?: predict()
-        } else ModeProvider.instance.getMode(preferred)
-        if (mode != null) mTokenMarker = mode.getTokenMarker(context)
+            val byName = ModeProvider.instance.getModeForFile(getName(), first)
+            if (byName != null && byName.getName() != PLAIN_MODE) {
+                predictable = false
+                setMode(byName, context)
+                return
+            }
+            predictedAt = text.length
+            setMode(guess() ?: byName, context)
+            return
+        }
+        if (!predictable || kotlin.math.abs(text.length - predictedAt) < PREDICT_STEP) return
+        predictedAt = text.length
+        val g = guess() ?: return   // brak pewnego wyniku: zostaje obecny tryb
+        if (g !== mMode) { setMode(g, context); clearNext = true }
+    }
+
+    private fun setMode(mode: Mode?, context: Context) {
         mMode = mode
+        mTokenMarker = mode?.getTokenMarker(context)
     }
 
     private fun contexts(): LineContextCache = baseToken ?: LineContextCache().also { baseToken = it }
@@ -308,11 +330,12 @@ class Document private constructor() : Serializable {
         try {
             updateTokenMarker(context)
             val marker = mTokenMarker
-            if (marker == null) {
-                if (clearNext) clearSyntaxHighlighting(editor)
+            if (clearNext) {   // zmiana trybu (wybór, PredictContext): stare kolory znikają z całego tekstu
+                clearSyntaxHighlighting(editor)
                 clearNext = false
-                return
+                lastSHLineStart = -1; lastSHLineEnd = -1   // przebieg od pierwszej linii (konteksty od nowa)
             }
+            if (marker == null) return
             val spannable = editor.text
             var index = lineIndex
             if (indexedText !== spannable || index == null || spannable.length != index.textLength()) {
@@ -340,6 +363,8 @@ class Document private constructor() : Serializable {
     }
 
     companion object {
+        private const val PREDICT_STEP = 16
+        private const val PLAIN_MODE = "text"
         private const val serialVersionUID = 5694953733319378323L
         private const val UNDO_BUDGET = 4 * 1024 * 1024
         private var undoLevel = 100

@@ -87,6 +87,24 @@ object FontUtils {
         }.also { builtin = it }
     }
 
+    /**
+     * Czcionka motywu: pierwsza dostępna z listy `fonts` – `custom:<plik>`, nazwa wbudowana albo nazwa pliku/etykieta
+     * czcionki użytkownika („DM Mono.ttf”, „DM Mono”); żadna niedostępna → null (motyw używa czcionki edytora).
+     */
+    @JvmStatic
+    fun themeTypeface(context: Context, fonts: List<String>): Typeface? {
+        if (fonts.isEmpty()) return null
+        val user by lazy { CustomFonts.list(context) }
+        for (f in fonts) {
+            resolve(context, f)?.let { return it }
+            val base = f.substringBeforeLast('.')
+            val file = user.firstOrNull { it.equals(f, ignoreCase = true) } ?: user.firstOrNull { CustomFonts.label(it).equals(base, ignoreCase = true) }
+            file?.let { CustomFonts.typeface(context, it) }?.let { return it }
+            index(context).keys.firstOrNull { it.equals(base, ignoreCase = true) }?.let { return getTypeface(context, it) }
+        }
+        return null
+    }
+
     /** Czcionka o tej nazwie (wbudowana albo `custom:<plik>`) albo null, gdy nie istnieje – bez czcionki zastępczej. */
     @JvmStatic
     fun resolve(context: Context, name: String?): Typeface? = when {

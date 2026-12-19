@@ -405,7 +405,8 @@ SHORTCUT_STRINGS = {
 
 # Napisy, których kod 2.2.0 potrzebuje: brakujące w bazie są dodawane (EN/PL), istniejące zostają; RENAME – nowa treść.
 STRINGS = {d: {**UPDATE_STRINGS[d], **SHORTCUT_STRINGS[d]} for d in ('values', 'values-pl')}
-RENAME = {'values': {'pref_font_face': 'Font'}, 'values-pl': {'pref_font_face': 'Czcionka'}}
+RENAME = {'values': {'pref_font_face': 'Font', 'theme_import_summary': 'A .json file or a .zip archive with the theme JSON and its fonts'},
+          'values-pl': {'pref_font_face': 'Czcionka', 'theme_import_summary': 'Plik .json lub archiwum .zip z plikiem JSON motywu i czcionkami'}}
 
 
 def esc_res(v):
@@ -423,7 +424,7 @@ def ensure_strings(R):
             s2 = re.sub(r'(<string name="%s">)[^<]*(</string>)' % k, lambda m: m.group(1) + v + m.group(2), s, count=1)
             assert v in s2, k; renamed += s2 != s; s = s2
         wr(p, s)
-    print(f'  napisy: +{added} (F4–F6, Ctrl+C/X/V/A, formatowanie JSON), zmienione {renamed}')
+    print(f'  napisy: +{added} (F4–F6, Ctrl+C/X/V/A, formatowanie JSON), zmienione {renamed} (Czcionka, opis importu motywu)')
 
 
 def modes_pack(R, repo):

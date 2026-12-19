@@ -101,15 +101,7 @@ class ThemeCard(context: Context) : LinearLayout(context) {
     private fun dp(v: Int) = Ui.dp(context, v)
 
     private fun themeFont(theme: Theme): Typeface {
-        val font = theme.getFont()
-        if (!font.isNullOrBlank()) {
-            if (font.startsWith(com.code.ide.util.CustomFonts.PREFIX)) {
-                return com.code.ide.util.CustomFonts.typeface(context, font.removePrefix(com.code.ide.util.CustomFonts.PREFIX))
-                    ?: Typeface.MONOSPACE
-            }
-            return FontUtils.getTypeface(context, font)
-        }
-        return editorFont(context).first
+        return FontUtils.themeTypeface(context, theme.getFonts()) ?: editorFont(context).first
     }
 
     private fun setFontPreservingSize(face: Typeface) {

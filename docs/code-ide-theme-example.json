@@ -3,7 +3,10 @@
   "version": 1,
   "name": "Example Night",
   "author": "Your Name",
-  "font": "Space Mono",
+  "fonts": [
+    "DM Mono.ttf",
+    "Space Mono"
+  ],
   "background": "#101218",
   "colors": {
     "NULL": "#D6DAE5",

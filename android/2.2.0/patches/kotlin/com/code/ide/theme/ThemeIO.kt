@@ -65,9 +65,9 @@ object ThemeIO {
         Theme.customIds(context) + (Theme.customDir(context).list()?.map { it.substringBefore('.') } ?: emptyList()))
 
     /** Nowy motyw własny; zwraca id albo null przy błędzie zapisu. */
-    fun create(context: Context, name: String?, base: Int, background: Int, colors: IntArray, author: String? = null, font: String? = null): String? {
+    fun create(context: Context, name: String?, base: Int, background: Int, colors: IntArray, author: String? = null, fonts: List<String> = emptyList()): String? {
         val id = newId(context)
-        return if (store(context, id, ThemeJson.Data(clean(name), base, background, colors, clean(author), font))) id else null
+        return if (store(context, id, ThemeJson.Data(clean(name), base, background, colors, clean(author), fonts))) id else null
     }
 
     /** Zapis motywu własnego: kolory, nazwa i autor (motyw bazowy bez zmian). */
@@ -93,8 +93,9 @@ object ThemeIO {
         ThemeJson.toJson(theme.data(clean(name), -1, clean(author)), export = true)
 
     /** Import z JSON; zwraca id nowego motywu albo null, gdy plik nie jest motywem. */
-    fun importJson(context: Context, text: String, font: String? = null): String? {
+    /** [fonts]: lista czcionek po imporcie paczki (null = lista z pliku motywu). */
+    fun importJson(context: Context, text: String, fonts: List<String>? = null): String? {
         val d = ThemeJson.parse(text) ?: return null
-        return create(context, d.name, -1, d.background, d.colors, d.author, font ?: d.font)
+        return create(context, d.name, -1, d.background, d.colors, d.author, fonts ?: d.fonts)
     }
 }
