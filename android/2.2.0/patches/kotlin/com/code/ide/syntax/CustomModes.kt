@@ -70,6 +70,8 @@ object CustomModes {
         val errors = ArrayList<String>()
         if (bytes.isEmpty()) return Check(listOf("empty"), 0, 0, emptyMap())
         if (bytes.size > MAX_BYTES) return Check(listOf("too_big"), 0, 0, emptyMap())
+        // audyt 2.2.0: bez deklaracji encji (rozwinięcie wewnętrznych encji – „billion laughs”); tryby jEdit ich nie używają
+        if (String(bytes, Charsets.ISO_8859_1).contains("<!ENTITY", ignoreCase = true)) return Check(listOf("xml: <!ENTITY"), 0, 0, emptyMap())
         var root: String? = null
         var rules = 0; var ruleSets = 0
         val props = LinkedHashMap<String, String>()

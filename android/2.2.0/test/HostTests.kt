@@ -1498,7 +1498,7 @@ fun customModesSyn2() {
     check("SYN2: nie XML", !C.validate("{\"a\":1}".toByteArray()).ok)
     eq("SYN2: pusty", C.validate(ByteArray(0)).errors, listOf("empty"))
     eq("SYN2: za duży", C.validate(ByteArray(C.MAX_BYTES + 1) { ' '.code.toByte() }).errors, listOf("too_big"))
-    check("SYN2: encja zewnętrzna nie jest czytana", C.validate("<!DOCTYPE MODE [<!ENTITY x SYSTEM \"file:///etc/passwd\">]><MODE><RULES><SEQ TYPE=\"NULL\">&x;</SEQ></RULES></MODE>".toByteArray()).ok)
+    check("SYN2: deklaracja encji odrzucona", !C.validate("<!DOCTYPE MODE [<!ENTITY x SYSTEM \"file:///etc/passwd\">]><MODE><RULES><SEQ TYPE=\"NULL\">&x;</SEQ></RULES></MODE>".toByteArray()).ok)
     eq("SYN2: nazwa z pliku", C.nameFrom("/sdcard/My Lang.xml"), "my-lang")
     eq("SYN2: nazwa z pliku bez znaków", C.nameFrom("###.xml"), null)
     check("SYN2: nazwy", C.validName("foo+bar.v2") && !C.validName("Foo") && !C.validName("../x") && !C.validName(""))

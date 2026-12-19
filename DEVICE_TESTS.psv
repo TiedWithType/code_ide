@@ -56,7 +56,6 @@
 55|ok|2.2.0|składnia|PredictContext dla nowych języków: nowy plik bez rozszerzenia z wklejonym kodem Rust/Go/TypeScript/C#/Ruby/Dockerfile → właściwa składnia; Diagnostyka predict_context 14/14 (TypeScript jako typescript)
 56|ok|2.2.0|składnia|PredictContext: nowy plik bez rozszerzenia z tekstem `class MyClass {}` → JavaScript; z `private x: number` → TypeScript
 57|ok|2.2.0|składnia|Własny tryb: otwarcie pliku z rozszerzeniem z globu (np. example.demo) koloruje od razu, bez wymuszania składni (też po restarcie aplikacji)
-58|b|2.2.0|bufor|BUF3: plik duzy-plik-10MB.js (10 MB, 328 tys. linii) otwiera się (bez komunikatu o limicie), przewijanie, skok na koniec, pisanie w środku, cofanie, szukanie, zapis; po restarcie aplikacji karta wraca z treścią; plik > 16 MiB – komunikat o limicie — BŁĄD: wczytanie 10 MB trwało bez końca (trzeba było czyścić pamięć); limit wrócił do 1 MiB (p. 59)
 59|ok|2.2.0|bufor|Limit 1 MiB: plik ~1 MB otwiera się i edytuje płynnie; plik > 1 MiB (np. duzy-plik-10MB.js) – komunikat o limicie, aplikacja działa dalej
 60|ok|2.2.0|emmet|Emmet w plikach .js/.ts: `div.card` + klawisz rozwijania → `<div className="card"></div>` (jak JSX); własny blok dla JavaScript działa też w .ts; pasek podpowiedzi w JS/TS pokazuje tylko bloki (bez podpowiedzi Emmet)
 61|ok|2.2.0|ustawienia|Brak pozycji Diagnostyka w Ustawieniach (usunięta z APK)

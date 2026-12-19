@@ -550,8 +550,12 @@ class PieceTable : CharSequence, Serializable {
         /** BUF3: plik wymiany → ChunkedCharSequence (bez jednego dużego Stringa); "" przy błędzie lub innej długości. */
         private fun readSpill(path: String, expectedChars: Int): CharSequence {
             try {
+                // audyt 2.2.0: tylko plik spill_* z katalogu wymiany (ścieżka pochodzi z tabs.dat)
+                val dir = spillDir ?: return ""
+                val f = File(path).canonicalFile
+                if (f.parentFile != dir.canonicalFile || !f.name.startsWith("spill_") || !f.name.endsWith(".txt")) return ""
                 val b = ChunkedCharSequence.Builder()
-                java.io.InputStreamReader(FileInputStream(File(path)), Charsets.UTF_8).use { r ->
+                java.io.InputStreamReader(FileInputStream(f), Charsets.UTF_8).use { r ->
                     val buf = CharArray(8192)
                     while (true) {
                         val k = r.read(buf)

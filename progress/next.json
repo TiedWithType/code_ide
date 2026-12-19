@@ -49,5 +49,13 @@
   "step_11": {
     "desc": "BUF4: pliki > 1 MiB – wczytanie i układ TextView poza wątkiem UI (DynamicLayout dla 10 MB/328 tys. linii blokuje UI, test 2026-12-19), potem podnieść LargeFileGuard.HARD_CAP; rdzeń BUF3 (bez kopii, przyrostowy LineIndex, spill) gotowy",
     "done": false
+  },
+  "step_12": {
+    "desc": "AUD-E (audyt 2.2.0, otwarte, niskie): import trybu – limit czasu regexów (ReDoS własnego trybu, CustomModes/TokenMarker); StateIo – zawęzić listę klas com.code.ide.* do klas stanu; CustomModes catalog.json i plik trybu – zapis atomowy; Modes.kt:164 log bez subst; Symbols – anulowanie także bez trafień; EditorKeyFeatures.nextOccurrence/matchingBracket i LineComments.at – okno zamiast toString() całości; 8× Handler(Looper.getMainLooper()) → Ui.main; LineIndex.ofWithEof bez użycia",
+    "done": false
+  },
+  "step_13": {
+    "desc": "BUILD2 (audyt 2.2.0): release.yml/build.yml – uruchamiać tools/check_apk.sh (z npm ci w android/emmet) przed publikacją; SHA-256 bazowego APK przypięty; podpis w osobnym kroku (sekret nie w env narzędzi budujących); usunąć stary prerelease daily (za zgodą)",
+    "done": false
   }
 }

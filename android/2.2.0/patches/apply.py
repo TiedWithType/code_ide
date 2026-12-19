@@ -402,7 +402,7 @@ SHORTCUT_STRINGS = {
     'values-pl': {'shortcut_none': 'Brak skrótu', 'shortcut_remove': 'Usuń skrót', 'shortcut_default': 'Przywróć domyślny'},
 }
 
-# NAV1 (symbole), SYN2 (własne tryby składni), Diagnostyka
+# NAV1 (symbole), SYN2 (własne tryby składni)
 FEATURE_STRINGS = {
     'values': {
         'symbols_title': 'Symbols', 'symbols_filter': 'Filter', 'symbols_working': 'Searching…', 'symbols_none': 'No symbols found',
@@ -456,7 +456,7 @@ def ensure_strings(R):
             s2 = re.sub(r'(<string name="%s">)[^<]*(</string>)' % k, lambda m: m.group(1) + v + m.group(2), s, count=1)
             assert v in s2, k; renamed += s2 != s; s = s2
         wr(p, s)
-    print(f'  napisy: +{added} (F4–F6, Ctrl+C/X/V/A, formatowanie JSON, NAV1, SYN2, Diagnostyka), zmienione {renamed} (Czcionka, opis importu motywu)')
+    print(f'  napisy: +{added} (F4–F6, Ctrl+C/X/V/A, formatowanie JSON, NAV1, SYN2), zmienione {renamed} (Czcionka, opis importu motywu)')
 
 
 BUF1_CLASSES = ('PieceTable', 'PieceTableEditable', 'Grow', 'ChunkedCharSequence', 'LineIndex')
