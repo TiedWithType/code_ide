@@ -265,8 +265,16 @@ class Document private constructor() : Serializable {
      * przy kolejnych kolorowaniach, po zmianie długości o ≥ [PREDICT_STEP] znaków, treść jest analizowana ponownie i tryb
      * może się zmienić. Wybór z listy składni albo preferencja `syntax.<rozszerzenie>` blokuje zgadywanie.
      */
-    @Transient private var predictedAt = -1
-    @Transient private var predictable = true
+    // Pola @Transient bez inicjalizatora w odczycie (deserializacja kart nie uruchamia inicjalizatorów): domyślne 0/false
+    // muszą oznaczać „jeszcze nie zgadywano / zgadywanie dozwolone”.
+    @Transient private var predictedAtPlus1 = 0
+    @Transient private var predictBlocked = false
+    private var predictedAt: Int
+        get() = predictedAtPlus1 - 1
+        set(v) { predictedAtPlus1 = v + 1 }
+    private var predictable: Boolean
+        get() = !predictBlocked
+        set(v) { predictBlocked = !v }
 
     private fun guess(): Mode? =
         PredictContext.guess(text) { ModeProvider.instance.getMode(it) != null }?.let { ModeProvider.instance.getMode(it) }

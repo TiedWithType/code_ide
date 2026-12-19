@@ -1296,6 +1296,27 @@ fun predictContext() {
     eq("Predict: zwykły tekst → brak", P.guess("Lista zakupów: mleko, chleb, masło."), null)
     eq("Predict: pusty → brak", P.guess("   \n"), null)
     eq("Predict: tryb spoza katalogu pominięty", P.guess("<?php echo 1;") { it != "php" }, null)
+    run {   // karta po deserializacji: pola @Transient muszą pozwalać na zgadywanie (inicjalizatory nie są uruchamiane)
+        val d0 = com.code.ide.document.Document(null, com.code.ide.document.Encoding("UTF8", "x", null as String?))
+        val bo = java.io.ByteArrayOutputStream(); java.io.ObjectOutputStream(bo).use { it.writeObject(d0) }
+        val d1 = java.io.ObjectInputStream(java.io.ByteArrayInputStream(bo.toByteArray())).use { it.readObject() }
+        fun f(n: String) = d1.javaClass.getDeclaredField(n).apply { isAccessible = true }.get(d1)
+        eq("Document po deserializacji: zgadywanie dozwolone", f("predictBlocked"), false)
+        eq("Document po deserializacji: jeszcze nie zgadywano", f("predictedAtPlus1"), 0)
+    }
+    for (re in P.patterns()) {   // ICU (Android) odrzuca nieescapowane } – NoClassDefFoundError PredictContext na telefonie
+        var i = 0; var inClass = false; var bad = false
+        while (i < re.length) {
+            val c = re[i]
+            if (c == '\\') { i += 2; continue }
+            if (inClass) { if (c == ']') inClass = false }
+            else if (c == '[') inClass = true
+            else if (c == '{') { val m = Regex("""\{\d+(,\d*)?}""").matchAt(re, i); if (m == null) bad = true else { i += m.value.length; continue } }
+            else if (c == '}') bad = true
+            i++
+        }
+        check("Predict: wzorzec zgodny z ICU: $re", !bad)
+    }
     eq("Predict: class X {} → JavaScript", P.guess("class MyClass {}"), "javascript")
     eq("Predict: class z konstruktorem → JavaScript", P.guess("class A {\n  constructor(x) { this.x = x; }\n}\n"), "javascript")
     eq("Predict: class z polami typów → TypeScript", P.guess("export class A {\n  private readonly x: number = 1;\n  get(): string { return ''; }\n}\n"), "typescript")

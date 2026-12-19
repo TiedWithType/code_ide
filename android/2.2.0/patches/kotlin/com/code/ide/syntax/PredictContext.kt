@@ -87,7 +87,7 @@ object PredictContext {
         r("makefile", 6, """^\.PHONY\s*:"""),
         r("makefile", 3, """\$\((CC|CXX|CFLAGS|LDFLAGS|MAKE|RM)\)|\$@|\$<|\$\^"""),
         r("toml", 4, """^\[\[[\w .-]+]]\s*$"""),
-        r("toml", 2, """^[\w.-]+\s*=\s*("[^"]*"|\[.*]|true|false|\{.*})\s*$"""),
+        r("toml", 2, """^[\w.-]+\s*=\s*("[^"]*"|\[.*]|true|false|\{.*\})\s*$"""),
         r("scss", 4, """^\s*\$[\w-]+\s*:|@(mixin|include|extend|use)\s"""),
         r("scss", 2, """&(:[\w-]+|\.[\w-]+|-[\w-]+)"""),
         r("less", 4, """^\s*@[\w-]+\s*:\s*[^;]+;|\.[\w-]+\(\s*\)\s*;"""),
@@ -110,7 +110,7 @@ object PredictContext {
         r("batch", 6, """^@echo\s+off\b""", RegexOption.IGNORE_CASE),
         r("batch", 2, """^\s*(set\s+\w+=|goto\s+:?\w+|rem\s)""", RegexOption.IGNORE_CASE),
         r("cmake", 4, """^\s*(cmake_minimum_required|project|add_executable|add_library|target_link_libraries)\s*\(""", RegexOption.IGNORE_CASE),
-        r("latex", 6, """^\s*\\(documentclass|usepackage)\b|\\begin\{document}"""),
+        r("latex", 6, """^\s*\\(documentclass|usepackage)\b|\\begin\{document\}"""),
         r("protobuf", 6, """^syntax\s*=\s*"proto[23]"\s*;"""),
         r("protobuf", 3, """^\s*message\s+\w+\s*\{"""),
         r("solidity", 6, """^pragma\s+solidity\b"""),
@@ -122,6 +122,9 @@ object PredictContext {
         r("dot", 5, """\A\s*(strict\s+)?(di)?graph\s+\w*\s*\{"""),
         r("nginx", 3, """^\s*(server|http|upstream)\s*(\w+\s*)?\{|^\s*location\s+[~=^/@]|^\s*(listen|server_name|proxy_pass|root)\s+\S+;"""),
     )
+
+    /** Wzorce reguł (test ICU: klamra poza klasą znaków tylko jako kwantyfikator). */
+    internal fun patterns(): List<String> = RULES.map { it.re.pattern }
 
     /** Tryb dla treści albo null; [available] – nazwy trybów w katalogu (inne pomijane). */
     @JvmStatic

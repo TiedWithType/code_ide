@@ -288,7 +288,13 @@ object Diagnostics {
             val f = File(CustomModes.dir(c), "${e.name}.xml")
             val check = if (f.isFile) CustomModes.validate(f.readBytes()) else null
             rows.put(JSONObject().put("name", e.name).put("glob", e.glob).put("file", f.isFile)
-                .put("errors", JSONArray(check?.errors ?: listOf("missing"))).put("registered", ModeProvider.instance.getMode(e.name) != null))
+                .put("errors", JSONArray(check?.errors ?: listOf("missing"))).put("registered", ModeProvider.instance.getMode(e.name) != null)
+                .put("by_name", run {   // dopasowanie po nazwie pliku i kolorowanie próbki (jak przy otwarciu bez wymuszania)
+                    val ext = Regex("""\*\.([A-Za-z0-9_]+)""").find(e.glob)?.groupValues?.get(1) ?: e.name
+                    val m = ModeProvider.instance.getModeForFile("example.$ext", "")
+                    JSONObject().put("file", "example.$ext").put("mode", m?.getName() ?: JSONObject.NULL)
+                        .put("marker", try { m?.getTokenMarker(c) != null } catch (t: Throwable) { t.toString() })
+                }))
         }
         // walidator na wzorcach (bez zapisu)
         val good = """<?xml version="1.0"?><MODE><RULES><SEQ TYPE="OPERATOR">=</SEQ><SEQ_REGEXP TYPE="DIGIT">\d+</SEQ_REGEXP></RULES></MODE>"""
