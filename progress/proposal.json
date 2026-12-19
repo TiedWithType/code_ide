@@ -1,6 +1,10 @@
 {
-  "step_9": {
-    "desc": "C1: migracja UI do Jetpack Compose i Material 3 etapami, zaczynając od Ustawień, Motywów i plików; zmierzyć wpływ na APK",
-    "done": false
-  }
+ "step_9": {
+  "desc": "C1: migracja UI do Jetpack Compose i Material 3 etapami, zaczynając od Ustawień, Motywów i plików; zmierzyć wpływ na APK",
+  "done": false
+ },
+ "step_10": {
+  "desc": "PLAN-SAT: migracja targetSdk 35+ z tabelą przesunięć widoków; wariant light theme; analiza pamięci (app 1,7 / dane 4,3 / cache 1,4 MB); sprzątanie repo i workflow",
+  "done": false
+ }
 }
