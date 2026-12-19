@@ -38,8 +38,8 @@
     "done": true
   },
   "step_9": {
-    "desc": "BUF3: wdrożyć PieceTable z buforem oryginału i dodatków, drzewem kawałków, przyrostowym LineIndex i LargeFileGuard; zależy od BUF1 i BUF2 — wdrożone (bez drzewa kawałków: P ≤ 2048 + kompakcja wystarcza): tekst w pamięci raz (Document.getTextSequence → PieceTableEditable przejmuje ChunkedCharSequence bez kopii), indeks linii pola przyrostowy (ObservableEditText.lineIndex), LineIndex/copyOf/readSequence blokami 8 Ki, plik wymiany strumieniowo i ponownie używany przy niezmienionej treści, FACTOR 6; HARD_CAP wrócił do 1 MiB – test 10 MB na telefonie: wczytanie bez końca (DEVICE_TESTS 58 b), większe pliki → next.json BUF4; czeka na test limitu 1 MiB (DEVICE_TESTS 59)",
-    "done": false
+    "desc": "BUF3: wdrożyć PieceTable z buforem oryginału i dodatków, drzewem kawałków, przyrostowym LineIndex i LargeFileGuard; zależy od BUF1 i BUF2 — wdrożone (bez drzewa kawałków: P ≤ 2048 + kompakcja wystarcza): tekst w pamięci raz (Document.getTextSequence → PieceTableEditable przejmuje ChunkedCharSequence bez kopii), indeks linii pola przyrostowy (ObservableEditText.lineIndex), LineIndex/copyOf/readSequence blokami 8 Ki, plik wymiany strumieniowo i ponownie używany przy niezmienionej treści, FACTOR 6; HARD_CAP wrócił do 1 MiB – test 10 MB na telefonie: wczytanie bez końca (DEVICE_TESTS 58 b), większe pliki → next.json BUF4; limit 1 MiB potwierdzony na telefonie (DEVICE_TESTS 59)",
+    "done": true
   },
   "step_10": {
     "desc": "CLEAN1: usunąć martwe klasy/stuby R oraz zbędne DTD z APK po potwierdzeniu braku zależności w testach — apply.py clean1_dead: DTD + R$id/R$menu/R$style/R$xml",
@@ -57,7 +57,7 @@
     "desc": "SYN4: zmierzyć prototyp wspólnej tablicy napisów dla skompilowanych trybów i zdecydować o formacie modes.bin — pomiar: wspólna tablica +13,6% po zlib, format bez zmian (CODE_MAP)",
     "done": true
   },
-  "progress": 94,
+  "progress": 100,
   "step_14": {
     "desc": "PredictContext: sprawdzić, czy składnia została jawnie wymuszona; jeśli nie, analizować zawartość edytora, automatycznie rozpoznać najbardziej prawdopodobny tryb składni i zastosować kolorowanie bez nadpisywania ręcznego wyboru użytkownika — syntax/PredictContext.kt + Document.predict, testy hosta; rozszerzone o ~30 języków (TS, Rust, Go, C#, Swift, Ruby, Lua, Perl, R, Dart, Scala, PowerShell, Dockerfile, Makefile, TOML, SCSS/LESS, GraphQL, Vue, Gradle, Haskell, Elixir, Clojure…)",
     "done": true
