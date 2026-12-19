@@ -102,22 +102,47 @@ object CustomFonts {
                     }
                 }
             }
-            val head = ByteArray(4)
-            val read = tmp.inputStream().use { it.read(head) }
-            if (read < 4) return Result(null, Error.FORMAT)
-            val ext = kind(head) ?: return Result(null, if (isWoff(head)) Error.WOFF else Error.FORMAT)
-            if (load(context, tmp, TMP) == null) return Result(null, Error.FORMAT)
-            val target = File(d, "$base.$ext")
-            for (other in d.listFiles().orEmpty()) {   // ta sama nazwa w innym rozszerzeniu = wymiana
-                if (other != tmp && other.isFile && label(other.name).equals(base, ignoreCase = true)) other.delete()
-            }
-            if (!tmp.renameTo(target)) return Result(null, Error.READ)
-            synchronized(cache) { cache.clear() }
-            return Result(target.name, null)
+            return commit(context, d, tmp, base)
         } catch (e: java.io.IOException) {
             return Result(null, Error.READ)
         } catch (e: SecurityException) {
             return Result(null, Error.READ)
+        } finally {
+            tmp.delete()
+        }
+    }
+
+    /** Sprawdza plik tymczasowy (nagłówek, wczytanie) i zastępuje czcionkę o tej samej nazwie; wspólne dla SAF i paczki motywu. */
+    private fun commit(context: Context, d: File, tmp: File, base: String): Result {
+        val head = ByteArray(4)
+        val read = tmp.inputStream().use { it.read(head) }
+        if (read < 4) return Result(null, Error.FORMAT)
+        val ext = kind(head) ?: return Result(null, if (isWoff(head)) Error.WOFF else Error.FORMAT)
+        if (load(context, tmp, TMP) == null) return Result(null, Error.FORMAT)
+        val target = File(d, "$base.$ext")
+        for (other in d.listFiles().orEmpty()) {   // ta sama nazwa w innym rozszerzeniu = wymiana
+            if (other != tmp && other.isFile && label(other.name).equals(base, ignoreCase = true)) other.delete()
+        }
+        if (!tmp.renameTo(target)) return Result(null, Error.READ)
+        synchronized(cache) { cache.clear() }
+        return Result(target.name, null)
+    }
+
+    /** Dodaje czcionkę z bajtów (paczka motywu); nazwa pliku decyduje o nazwie czcionki. */
+    fun importBytes(context: Context, fileName: String, data: ByteArray): Result {
+        recover(context)
+        if (data.size > MAX_BYTES) return Result(null, Error.TOO_BIG)
+        val d = dir(context)
+        if (!d.isDirectory && !d.mkdirs()) return Result(null, Error.READ)
+        val base = sanitize(fileName.substringBeforeLast('.'))
+        val existing = list(context)
+        if (existing.none { label(it).equals(base, ignoreCase = true) } && existing.size >= MAX_FILES) return Result(null, Error.LIMIT)
+        val tmp = File(d, TMP)
+        return try {
+            tmp.writeBytes(data)
+            commit(context, d, tmp, base)
+        } catch (e: java.io.IOException) {
+            Result(null, Error.READ)
         } finally {
             tmp.delete()
         }

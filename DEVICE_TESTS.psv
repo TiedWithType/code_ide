@@ -35,3 +35,6 @@
 34|ok|2.1.0|ikona|ikona aplikacji w motywie ikon Androida 13+ (Ustawienia/tapeta → ikony tematyczne): znak <> barwiony kolorami systemu; na ColorOS sprawdzić, czy ikona przyjmuje styl motywu systemu
 35|n|2.1.0|czcionki|Ustawienia → Wygląd → Czcionka: Fantasque Sans Mono, DM Mono, Space Mono jak dotąd (zapisany wybór zachowany), znaki ♥ ☰ → ≠ │ ┌ w edytorze bez „tofu”; po dodaniu czcionki do assets/fonts pojawia się na liście
 36|n|2.1.0|edytor|klawiatura sprzętowa/Ctrl z klawisza głośności: Ctrl+C kopiuje, Ctrl+X wycina, Ctrl+V wkleja, Ctrl+A zaznacza wszystko; skrót przypisany w Skrótach do innej akcji ma pierwszeństwo
+37|n|2.1.0|czcionki|Ustawienia → Wygląd: pozycja „Czcionka” (nie „Krój czcionki”) z listą wbudowanych i własnych; Ustawienia → Edytor → „Czcionki użytkownika”: dodaj z pliku TTF/OTF i usuń
+38|n|2.1.0|motywy|import paczki ZIP motywu (plik .json + .ttf/.otf): motyw na liście, czcionka w czcionkach użytkownika, edytor używa czcionki motywu; motyw bez pola font używa czcionki z ustawień; motywy wbudowane bez zmian
+39|n|2.1.0|aktualizacje|Ustawienia → Aktualizacje: brak wyboru kanału; „Co nowego w <wersja>” z notatkami zainstalowanej wersji widoczne na stałe (po buildzie wydania z RELEASE_NOTES.md)

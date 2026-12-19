@@ -972,6 +972,9 @@ fun themeJson() {
     eq("JSON: autor przycięty", J.parse("{\"author\":\"  A  \",\"background\":\"#000000\",\"colors\":{\"NULL\":\"#FFFFFF\"}}")!!.author, "A")
     eq("nazwa z pola: puste → brak", com.code.ide.theme.ThemeIO.clean("  "), null)
     eq("nazwa z pola: przycięta", com.code.ide.theme.ThemeIO.clean(" Mój "), "Mój")
+    val withFont = J.parse(J.toJson(com.code.ide.theme.ThemeJson.Data("F", -1, 0, colors, null, "custom:Fira Code.ttf"), export = true))!!
+    eq("JSON: czcionka motywu", withFont.font, "custom:Fira Code.ttf")
+    eq("JSON: bez czcionki", J.parse(J.toJson(com.code.ide.theme.ThemeJson.Data("F", -1, 0, colors)))!!.font, null)
     eq("JSON: bez nazwy i bazy", J.parse(J.toJson(com.code.ide.theme.ThemeJson.Data(null, -1, 0, colors)))!!.let { it.name to it.base }, null to -1)
     val file = J.toJson(d)
     check("JSON: plik motywu zminifikowany, bez nagłówka", !file.contains('\n') && !file.contains(": ") && !file.contains("format")) { file }

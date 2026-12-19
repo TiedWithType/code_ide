@@ -202,19 +202,19 @@
   "done": true
  },
  "step_50": {
-  "desc": "motyw z czcionką: pole font w motywie zastępuje czcionkę edytora; motyw tam gdzie dotąd, plik czcionki tam gdzie czcionki użytkownika; motywy systemowe bez zmian [M]",
-  "done": false
+  "desc": "motyw z czcionką: pole font w motywie zastępuje czcionkę edytora; motyw tam gdzie dotąd, plik czcionki tam gdzie czcionki użytkownika; motywy systemowe bez zmian [M] – zrobione: pole font (ThemeJson/Theme), import paczki ZIP, EditorLook; DEVICE_TESTS 38",
+  "done": true
  },
  "step_51": {
-  "desc": "napisy: „Krój czcionki” → „Czcionka” (EN/PL); zarządzanie czcionkami użytkownika jako osobna opcja w ustawieniach edytora [S]",
-  "done": false
+  "desc": "napisy: „Krój czcionki” → „Czcionka” (EN/PL); zarządzanie czcionkami użytkownika jako osobna opcja w ustawieniach edytora [S] – zrobione: Czcionka + Edytor → Czcionki użytkownika; DEVICE_TESTS 37",
+  "done": true
  },
  "step_52": {
-  "desc": "aktualizacje: release notes bieżącej wersji widoczne na stałe w ekranie Aktualizacje [S]",
-  "done": false
+  "desc": "aktualizacje: release notes bieżącej wersji widoczne na stałe w ekranie Aktualizacje [S] – zrobione: assets/release-notes.md z RELEASE_NOTES.md, wiersz „Co nowego”; DEVICE_TESTS 39",
+  "done": true
  },
  "step_53": {
-  "desc": "aktualizacje: usunąć kanał daily (UpdateInfo, Updater, Preferences, pomoc, DAILY_N w build.sh i check_apk, testy hosta); wydania stable bez ograniczeń czasowych [M]",
+  "desc": "aktualizacje: usunąć kanał daily (UpdateInfo, Updater, Preferences, pomoc, DAILY_N w build.sh i check_apk, testy hosta); wydania stable bez ograniczeń czasowych [M] – częściowo: UI i Updater.channel tylko stable; zostaje martwy kod daily w UpdateInfo, build.sh DAILY_N, check_apk, testy",
   "done": false
  },
  "step_54": {
@@ -253,5 +253,5 @@
   "desc": "wydanie 2.1.0 stable: audyt (skill audit), RELEASE_NOTES.md pokazane właścicielowi, progress 100 → commit na main → release.yml [w]",
   "done": false
  },
- "progress": 74
+ "progress": 79
 }

@@ -123,14 +123,13 @@ class Preferences : Activity() {
         link("ic_help", "pref_help", "pref_help_summary") { startActivity(Intent(this, HelpPageViewer::class.java)) }
     }
 
-    /** Aktualizacje: wersja, kanał (stable/daily), tryb (pytaj/automatycznie), sprawdzanie przy starcie, „Sprawdź teraz”. */
+    /** Aktualizacje: wersja, jej notatki (na stałe), tryb (pytaj/automatycznie), sprawdzanie przy starcie, „Sprawdź teraz”. */
     private fun updates() {
-        val code = Updater.currentCode(this)
-        row(null, t("update_installed"), Updater.currentName(this) + " · " +
-            t(if (UpdateInfo.isDaily(code)) "update_channel_daily" else "update_channel_stable")) {}
-        choice(Updater.KEY_CHANNEL, UpdateInfo.STABLE, "update_channel", "update_channel",
-            arrayOf(t("update_channel_stable"), t("update_channel_daily")), arrayOf(UpdateInfo.STABLE, UpdateInfo.DAILY))
-        row(null, t("update_daily_note"), null) {}.sub.visibility = View.GONE
+        row(null, t("update_installed"), Updater.currentName(this)) {}
+        // notatki zainstalowanej wersji: assets/release-notes.md (RELEASE_NOTES.md wydania, dołączone przy buildzie)
+        val notes = try { assets.open("release-notes.md").bufferedReader().use { it.readText() }.trim().take(6000) }
+            catch (e: java.io.IOException) { "" }
+        if (notes.isNotEmpty()) row(null, t("update_whats_new", Updater.currentName(this)), notes) {}
         choice(Updater.KEY_MODE, Updater.MODE_ASK, "update_mode", "update_mode",
             arrayOf(t("update_mode_ask"), t("update_mode_auto")), arrayOf(Updater.MODE_ASK, Updater.MODE_AUTO))
         switch(Updater.KEY_ON_START, true, "update_on_start", "update_on_start_on", "update_on_start_off")
@@ -157,23 +156,20 @@ class Preferences : Activity() {
         link(null, "pref_custom_theme", "pref_custom_theme_summary") {
             startActivity(Intent(this, ThemePreferences::class.java))
         }
-        // czcionki wbudowane, własne (files/fonts) i działania „Dodaj…”/„Usuń…” na końcu listy; krój pokazany tą czcionką
+        // czcionki wbudowane (assets/fonts) i własne (files/fonts); dodawanie i usuwanie: Edytor → Czcionki użytkownika
         val builtin = listOf(FontTypes.DroidSans) + FontUtils.builtinNames(this)
         val custom = CustomFonts.list(this)
-        val labels = builtin.toList() + custom.map { CustomFonts.label(it) } + t("custom_font_add") +
-            (if (custom.isNotEmpty()) listOf(t("custom_font_remove")) else emptyList())
-        val values = builtin.toList() + custom.map { CustomFonts.PREFIX + it } + FONT_ADD +
-            (if (custom.isNotEmpty()) listOf(FONT_REMOVE) else emptyList())
+        val labels = builtin + custom.map { CustomFonts.label(it) }
+        val values = builtin + custom.map { CustomFonts.PREFIX + it }
         choice("fontFace", FontTypes.DroidSans, "pref_font_face", "pref_select_font_face", labels.toTypedArray(), values.toTypedArray(),
-            face = { if (values[it].startsWith("@")) android.graphics.Typeface.DEFAULT else FontUtils.getTypeface(this, values[it]) }) { a ->
-            if (a == FONT_ADD) pickFont() else removeFont(custom)
-        }
+            face = { FontUtils.getTypeface(this, values[it]) }) { }
         number(FontUtils.SIZE_KEY, FontUtils.SIZE_DEFAULT, "pref_font_size", "pref_select_font_size")
         switch("infoPanel", false, "pref_info_panel", "pref_info_panel_active", "pref_info_panel_inactive")
         switch("lowProfile", false, "pref_low_profile", "pref_low_profile_active", "pref_low_profile_inactive")
     }
 
     private fun editor() {
+        link(null, "pref_manage_fonts", "pref_manage_fonts_summary") { manageFonts() }
         switch("lineNumbers", true, "pref_line_numbers", "pref_show_line_numbers", "pref_hide_line_numbers")
         switch("syntaxHighlight", true, "pref_syntax_highlighting", "pref_syntax_highlighting_active",
             "pref_syntax_highlighting_inactive")
@@ -255,6 +251,15 @@ class Preferences : Activity() {
                 }
             }
         }.start()
+    }
+
+    /** Czcionki użytkownika: dodaj z pliku albo usuń (lista, potem potwierdzenie). */
+    private fun manageFonts() {
+        val custom = CustomFonts.list(this)
+        val items = buildList { add(t("custom_font_add")); if (custom.isNotEmpty()) add(t("custom_font_remove")) }
+        AppUi.show(AlertDialog.Builder(this)
+            .setTitle(t("pref_manage_fonts"))
+            .setItems(items.toTypedArray<CharSequence>()) { _, which -> if (which == 0) pickFont() else removeFont(custom) })
     }
 
     /** Lista własnych czcionek do usunięcia, potem potwierdzenie. */
@@ -433,8 +438,6 @@ class Preferences : Activity() {
         private const val EDITOR = "editor"
         private const val SHORTCUTS = "shortcuts"
         const val UPDATES = "updates"
-        private const val FONT_ADD = "@font-add"
-        private const val FONT_REMOVE = "@font-remove"
         private const val REQUEST_FONT = 0x7e03
 
         /** Kategorie i skróty z rejestru [EditorKeys.ACTIONS] (klucz, napis, domyślny CSV ctrl,shift,alt,kod). */

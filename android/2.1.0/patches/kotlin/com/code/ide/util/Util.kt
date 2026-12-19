@@ -87,6 +87,15 @@ object FontUtils {
         }.also { builtin = it }
     }
 
+    /** Czcionka o tej nazwie (wbudowana albo `custom:<plik>`) albo null, gdy nie istnieje – bez czcionki zastępczej. */
+    @JvmStatic
+    fun resolve(context: Context, name: String?): Typeface? = when {
+        name == null -> null
+        name.startsWith(CustomFonts.PREFIX) -> CustomFonts.typeface(context, name.removePrefix(CustomFonts.PREFIX))
+        index(context).containsKey(name) -> getTypeface(context, name)
+        else -> null
+    }
+
     @JvmStatic
     fun getTypeface(context: Context, name: String?): Typeface {
         if (name != null && name.startsWith(CustomFonts.PREFIX)) {

@@ -301,6 +301,13 @@ def fonts_pack(R, repo):
     print(f'  czcionki: {len(files)} plików, {before} → {after} B ({"fonttools" if slim else "bez odchudzania"}): {", ".join(labels)}')
 
 
+def release_notes(R, P):
+    """Notatki wydania (android/X.Y.Z/RELEASE_NOTES.md) w APK: Ustawienia → Aktualizacje pokazuje je na stałe dla zainstalowanej
+    wersji. Bez pliku (build testowy przed wydaniem) – bez notatek."""
+    f = P.parent/'RELEASE_NOTES.md'
+    if f.exists(): (R/'assets/release-notes.md').write_bytes(f.read_bytes()); print('  notatki wydania w APK:', f.stat().st_size, 'B')
+
+
 def pack_modes(modes):
     """AUD1-9: tryby (skompilowane) w jednym pliku modes.bin – format w syntax/ModePack.kt; katalog pierwszy."""
     return pack_files(modes, first=('catalog',))
@@ -360,10 +367,8 @@ def aud2_themes_pack(R, repo):
 
 UPDATE_STRINGS = {
     'values': {
-        'update_title': 'Updates', 'update_summary': 'Channel, automatic updates, check now',
-        'update_installed': 'Installed version', 'update_channel': 'Update channel',
-        'update_channel_stable': 'Stable', 'update_channel_daily': 'Daily',
-        'update_daily_note': 'Daily builds are made from the development branch after each change: newest changes, no guarantee of fixes or stability. Switching back to Stable takes effect with the next stable release.',
+        'update_title': 'Updates', 'update_summary': 'Version, automatic updates, check now',
+        'update_installed': 'Installed version',
         'update_mode': 'When an update is found', 'update_mode_ask': 'Ask (show changes)', 'update_mode_auto': 'Install automatically',
         'update_on_start': 'Check at startup', 'update_on_start_on': 'Once a day when the editor opens', 'update_on_start_off': 'Only on request',
         'update_check_now': 'Check now', 'update_never': 'Not checked yet', 'update_last': 'Last checked: %1$s',
@@ -380,10 +385,8 @@ UPDATE_STRINGS = {
         'find_out_of_memory': 'Not enough memory to replace in this file',
     },
     'values-pl': {
-        'update_title': 'Aktualizacje', 'update_summary': 'Kanał, aktualizacje automatyczne, sprawdź teraz',
-        'update_installed': 'Zainstalowana wersja', 'update_channel': 'Kanał aktualizacji',
-        'update_channel_stable': 'Stabilny', 'update_channel_daily': 'Daily',
-        'update_daily_note': 'Wersje daily powstają z gałęzi rozwojowej po każdej zmianie: najnowsze zmiany, bez gwarancji poprawek i działania. Powrót do kanału Stabilny działa od następnego wydania stabilnego.',
+        'update_title': 'Aktualizacje', 'update_summary': 'Wersja, aktualizacje automatyczne, sprawdź teraz',
+        'update_installed': 'Zainstalowana wersja',
         'update_mode': 'Gdy jest aktualizacja', 'update_mode_ask': 'Pytaj (pokaż zmiany)', 'update_mode_auto': 'Instaluj automatycznie',
         'update_on_start': 'Sprawdzaj przy starcie', 'update_on_start_on': 'Raz dziennie przy otwarciu edytora', 'update_on_start_off': 'Tylko na żądanie',
         'update_check_now': 'Sprawdź teraz', 'update_never': 'Jeszcze nie sprawdzano', 'update_last': 'Ostatnio: %1$s',
@@ -461,8 +464,16 @@ def updates(R):
 
 
 THEME_TEXT = {   # Kreator motywów: nowa nazwa ekranu i poprawna liczba mnoga nagłówka listy (plurals wg języka)
-    'values': {'pref_custom_theme': 'Theme Creator', 'pref_custom_theme_summary': 'Create your own color themes'},
-    'values-pl': {'pref_custom_theme': 'Kreator motywów', 'pref_custom_theme_summary': 'Twórz własne motywy kolorystyczne'},
+    'values': {'pref_custom_theme': 'Theme Creator', 'pref_custom_theme_summary': 'Create your own color themes',
+               'pref_font_face': 'Font'},
+    'values-pl': {'pref_custom_theme': 'Kreator motywów', 'pref_custom_theme_summary': 'Twórz własne motywy kolorystyczne',
+                  'pref_font_face': 'Czcionka'},
+}
+FONT_STRINGS = {   # Edytor → osobna opcja zarządzania czcionkami użytkownika
+    'values': {'pref_manage_fonts': 'Your fonts', 'pref_manage_fonts_summary': 'Add or remove your own fonts (TTF/OTF)',
+               'update_whats_new': 'What’s new in %1$s'},
+    'values-pl': {'pref_manage_fonts': 'Czcionki użytkownika', 'pref_manage_fonts_summary': 'Dodaj lub usuń własne czcionki (TTF/OTF)',
+                  'update_whats_new': 'Co nowego w %1$s'},
 }
 THEME_PLURALS = {
     'values': ('<plurals name="theme_your_n">\n        <item quantity="one">Your themes · %d theme</item>\n'
@@ -487,6 +498,12 @@ def theme_text(R):
         for k, v in items.items():
             s = re.sub(r'(<string name="%s">)[^<]*(</string>)' % k, lambda m: m.group(1) + v + m.group(2), s, count=1)
             assert v in s, k
+        wr(p, s)
+    for d, items in FONT_STRINGS.items():
+        p = R/'res'/d/'strings.xml'; s = rd(p)
+        for k, v in items.items():
+            assert f'name="{k}"' not in s, k
+            s = s.replace('</resources>', f'    <string name="{k}">{v}</string>\n</resources>')
         wr(p, s)
     for d, block in THEME_PLURALS.items():
         p = R/'res'/d/'plurals.xml'; s = rd(p)
@@ -521,6 +538,7 @@ def main(root, patch):
     aud1_file_dialog(R)
     aud1_resources(R)
     fonts_pack(R, repo)
+    release_notes(R, P)
     aud1_drawer_source(R)
     aud1_modes_pack(R, repo)
     aud2_themes_pack(R, repo)

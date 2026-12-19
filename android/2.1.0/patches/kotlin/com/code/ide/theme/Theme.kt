@@ -17,9 +17,12 @@ import java.util.Locale
  */
 class Theme(private val id: String, private val builtin: Boolean) {
     private var background = 0
+    private var font: String? = null
     private val styles = ArrayList<Style>()
 
     fun getId(): String = id
+    /** Czcionka dołączona do motywu (zastępuje czcionkę edytora) albo null. */
+    fun getFont(): String? = font
     fun isBuiltin(): Boolean = builtin
     fun getBackground(): Int = background
     fun setBackground(color: Int) { background = color }
@@ -32,7 +35,7 @@ class Theme(private val id: String, private val builtin: Boolean) {
     fun getStyleForToken(type: Int): Style? = if (type <= 0 || type >= styles.size) null else styles[type]
 
     internal fun data(name: String?, base: Int, author: String? = null) =
-        ThemeJson.Data(name, base, background, IntArray(ThemeJson.SLOTS) { getColor(it) }, author)
+        ThemeJson.Data(name, base, background, IntArray(ThemeJson.SLOTS) { getColor(it) }, author, font)
 
     companion object {
         private const val TAG = "Theme"
@@ -45,6 +48,7 @@ class Theme(private val id: String, private val builtin: Boolean) {
 
         private fun of(id: String, builtin: Boolean, d: ThemeJson.Data) = Theme(id, builtin).apply {
             background = d.background
+            font = d.font
             for (c in d.colors) styles.add(Style(c))
         }
 

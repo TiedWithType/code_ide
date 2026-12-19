@@ -72,7 +72,10 @@ object EditorLook {
     @JvmStatic fun spellAndFont(a: CodeActivity) {
         val p = PreferenceManager.getDefaultSharedPreferences(a.baseContext)
         a.textEditor.inputType = if (p.getBoolean("spellCheck", false)) SPELL else PLAIN
-        val tf = FontUtils.getTypeface(a.applicationContext, p.getString("fontFace", FontTypes.DroidSans))
+        // czcionka dołączona do motywu zastępuje czcionkę edytora (brak pliku czcionki = ustawienie użytkownika)
+        val themeFont = Theme.getTheme(p.getString("themePrefId", "0")?.trim()?.toIntOrNull() ?: 0, a.applicationContext).getFont()
+        val tf = FontUtils.resolve(a.applicationContext, themeFont)
+            ?: FontUtils.getTypeface(a.applicationContext, p.getString("fontFace", FontTypes.DroidSans))
         if (tf != a.textEditor.typeface) {
             FontUtils.setFont(a.textEditor, tf)
             FontUtils.setFont(a.lineNumbers, tf)

@@ -32,7 +32,6 @@ import java.security.MessageDigest
  * powiadomienie „Zaktualizowano – otwórz” (Android nie pozwala uruchomić aktywności z tła).
  */
 object Updater {
-    const val KEY_CHANNEL = "updateChannel"
     const val KEY_MODE = "updateMode"
     const val KEY_ON_START = "updateOnStart"
     const val MODE_ASK = "ask"
@@ -53,7 +52,9 @@ object Updater {
     }
 
     private fun prefs(c: Context) = PreferenceManager.getDefaultSharedPreferences(c)
-    fun channel(c: Context): String = prefs(c).getString(KEY_CHANNEL, UpdateInfo.STABLE) ?: UpdateInfo.STABLE
+    /** Jedyny kanał wydań: stable (ustawienie kanału zostało usunięte). */
+    @Suppress("UNUSED_PARAMETER")
+    fun channel(c: Context): String = UpdateInfo.STABLE
     fun mode(c: Context): String = prefs(c).getString(KEY_MODE, MODE_ASK) ?: MODE_ASK
     fun lastCheck(c: Context): Long = prefs(c).getLong(KEY_LAST, 0)
 

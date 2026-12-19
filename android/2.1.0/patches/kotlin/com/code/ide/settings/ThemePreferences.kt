@@ -20,6 +20,7 @@ import com.code.ide.theme.EditTheme
 import com.code.ide.theme.Theme
 import com.code.ide.theme.ThemeCard
 import com.code.ide.theme.ThemeIO
+import com.code.ide.util.CustomFonts
 import com.code.ide.ui.AppUi
 
 /**
@@ -196,7 +197,7 @@ open class ThemePreferences : Activity() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
             .setType("*/*")
-            .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain", "application/octet-stream"))
+            .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain", "application/zip", "application/octet-stream"))
         @Suppress("DEPRECATION") startActivityForResult(intent, REQUEST_IMPORT)
     }
 
@@ -286,18 +287,9 @@ open class ThemePreferences : Activity() {
                     toast(str("theme_exported", "Theme exported"))
                 }
                 REQUEST_IMPORT -> {
-                    // czytane najwyżej MAX_IMPORT + 1 bajtów
-                    val text = contentResolver.openInputStream(uri)?.use { s ->
-                        val buf = java.io.ByteArrayOutputStream()
-                        val chunk = ByteArray(8192)
-                        while (buf.size() <= MAX_IMPORT) {
-                            val n = s.read(chunk, 0, minOf(chunk.size, MAX_IMPORT + 1 - buf.size()))
-                            if (n < 0) break
-                            buf.write(chunk, 0, n)
-                        }
-                        if (buf.size() > MAX_IMPORT) null else buf.toString("UTF-8")
-                    }
-                    val id = text?.let { ThemeIO.importJson(this, it) }
+                    // plik motywu (JSON ≤ MAX_IMPORT) albo paczka ZIP: motyw .json + czcionka .ttf/.otf (trafia do czcionek użytkownika)
+                    val bytes = contentResolver.openInputStream(uri)?.use { readLimited(it, MAX_BUNDLE) }
+                    val id = bytes?.let { importBytes(it) }
                     if (id == null) toast(str("theme_import_error", "This file is not a Code IDE theme"))
                     else { toast(str("theme_imported", "Theme imported")); showList() }
                 }
@@ -311,12 +303,53 @@ open class ThemePreferences : Activity() {
 
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
 
+    /** Bajty strumienia albo null, gdy dłuższy niż [max]. */
+    private fun readLimited(s: java.io.InputStream, max: Int): ByteArray? {
+        val buf = java.io.ByteArrayOutputStream()
+        val chunk = ByteArray(8192)
+        while (buf.size() <= max) {
+            val n = s.read(chunk, 0, minOf(chunk.size, max + 1 - buf.size()))
+            if (n < 0) break
+            buf.write(chunk, 0, n)
+        }
+        return if (buf.size() > max) null else buf.toByteArray()
+    }
+
+    private fun importBytes(b: ByteArray): String? {
+        if (b.size >= 4 && b[0] == 'P'.code.toByte() && b[1] == 'K'.code.toByte()) return importBundle(b)
+        if (b.size > MAX_IMPORT) return null
+        return ThemeIO.importJson(this, String(b, Charsets.UTF_8))
+    }
+
+    /** Paczka ZIP motywu: pierwszy .json = motyw, pierwszy .ttf/.otf = czcionka motywu (dodana do czcionek użytkownika). */
+    private fun importBundle(b: ByteArray): String? {
+        var json: String? = null
+        var font: String? = null
+        java.util.zip.ZipInputStream(b.inputStream()).use { z ->
+            var count = 0
+            while (count++ < 16) {
+                val e = z.nextEntry ?: break
+                if (e.isDirectory) continue
+                val name = e.name.substringAfterLast('/')
+                val low = name.lowercase()
+                val isJson = low.endsWith(".json")
+                val isFont = low.endsWith(".ttf") || low.endsWith(".otf")
+                if (!(isJson && json == null) && !(isFont && font == null)) continue
+                val data = readLimited(z, if (isJson) MAX_IMPORT else CustomFonts.MAX_BYTES.toInt()) ?: continue
+                if (isJson) json = String(data, Charsets.UTF_8)
+                else CustomFonts.importBytes(this, name, data).file?.let { font = CustomFonts.PREFIX + it }
+            }
+        }
+        return json?.let { ThemeIO.importJson(this, it, font) }
+    }
+
     companion object {
         /** Intencja do wyboru motywu (lista kart bez edycji): [Preferences] → Motyw. */
         const val EXTRA_PICK = "pick_theme"
         private const val REQUEST_EXPORT = 0x7e01
         private const val REQUEST_IMPORT = 0x7e02
         private const val MAX_IMPORT = 64 * 1024
+        private const val MAX_BUNDLE = CustomFonts.MAX_BYTES.toInt() + MAX_IMPORT + 4096
         private const val STATE_EXPORT = "pending_export"
         private const val STATE_EDIT = "editing_theme"
     }
