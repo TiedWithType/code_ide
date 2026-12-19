@@ -417,13 +417,6 @@ FEATURE_STRINGS = {
         'custom_modes_invalid': 'Invalid mode', 'custom_modes_name': 'Name (id)', 'custom_modes_label': 'Label in the syntax list',
         'custom_modes_glob': 'File name glob, e.g. *.{foo,bar}', 'custom_modes_first_line': 'First line glob (optional), e.g. #!*foo*',
         'custom_modes_valid': 'Valid mode: %1$d rule sets, %2$d rules', 'custom_modes_save': 'Save', 'custom_modes_added': 'Mode %1$s added',
-        'diag_title': 'Diagnostics', 'diag_summary': 'Measurements and self-tests, result as a JSON file',
-        'diag_about': 'What is measured',
-        'diag_about_summary': 'Syntax highlighting of long files, buffers around the 256 Ki threshold, reading 1 and 10 MB files, loading all syntax modes, syntax detection, symbols and custom modes. Takes about a minute; keep the screen on.',
-        'diag_run': 'Run diagnostics', 'diag_run_summary': 'Runs in the background, then asks where to save the JSON file',
-        'diag_running': 'Running…', 'diag_progress': '%1$d/%2$d: %3$s', 'diag_done': 'Done in %1$d s, errors: %2$d',
-        'diag_failed': 'Diagnostics failed', 'diag_results': 'Results', 'diag_export': 'Save as file',
-        'diag_exported': 'Diagnostics saved', 'diag_export_failed': 'Could not save the file',
     },
     'values-pl': {
         'symbols_title': 'Symbole', 'symbols_filter': 'Filtr', 'symbols_working': 'Szukanie…', 'symbols_none': 'Nie znaleziono symboli',
@@ -438,13 +431,6 @@ FEATURE_STRINGS = {
         'custom_modes_invalid': 'Niepoprawny tryb', 'custom_modes_name': 'Nazwa (id)', 'custom_modes_label': 'Etykieta na liście składni',
         'custom_modes_glob': 'Wzorzec nazwy pliku, np. *.{foo,bar}', 'custom_modes_first_line': 'Wzorzec 1. linii (opcjonalnie), np. #!*foo*',
         'custom_modes_valid': 'Poprawny tryb: %1$d zestawów reguł, %2$d reguł', 'custom_modes_save': 'Zapisz', 'custom_modes_added': 'Dodano tryb %1$s',
-        'diag_title': 'Diagnostyka', 'diag_summary': 'Pomiary i autotesty, wynik w pliku JSON',
-        'diag_about': 'Co jest mierzone',
-        'diag_about_summary': 'Kolorowanie składni długich plików, bufory wokół progu 256 Ki, odczyt plików 1 i 10 MB, wczytanie wszystkich trybów składni, rozpoznawanie składni, symbole i własne tryby. Trwa około minuty; ekran pozostaje włączony.',
-        'diag_run': 'Uruchom diagnostykę', 'diag_run_summary': 'Działa w tle, potem pyta, gdzie zapisać plik JSON',
-        'diag_running': 'Trwa…', 'diag_progress': '%1$d/%2$d: %3$s', 'diag_done': 'Gotowe w %1$d s, błędów: %2$d',
-        'diag_failed': 'Diagnostyka nie powiodła się', 'diag_results': 'Wyniki', 'diag_export': 'Zapisz jako plik',
-        'diag_exported': 'Zapisano diagnostykę', 'diag_export_failed': 'Nie udało się zapisać pliku',
     },
 }
 

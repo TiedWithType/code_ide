@@ -17,8 +17,8 @@ object LargeFileGuard {
      * (szukanie, zapis) – 6× z zapasem.
      */
     internal const val FACTOR = 6
-    /** BUF3: limit 16 MiB (wcześniej 1 MiB); większe pliki – komunikat. Długie linie nadal są wolne (PERF1). */
-    internal const val HARD_CAP = 16L * 1024 * 1024
+    /** Limit 1 MiB: bufor (BUF3) zniesie więcej, ale układ TextView dużego pliku na wątku UI trwa zbyt długo (test 10 MB). */
+    internal const val HARD_CAP = 1L * 1024 * 1024
 
     class TooBigException(message: String) : IOException(message)
 

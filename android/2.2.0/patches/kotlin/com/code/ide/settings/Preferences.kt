@@ -67,7 +67,7 @@ class Preferences : Activity() {
         page = intent.getStringExtra(EXTRA_PAGE)
         when (page) {
             APPEARANCE -> "pref_cat_appearance"; EDITOR -> "pref_cat_editor"; SHORTCUTS -> "pref_cat_shortcuts"; UPDATES -> "update_title"
-            SYNTAX -> "custom_modes_title"; DIAGNOSTICS -> "diag_title"; else -> null
+            SYNTAX -> "custom_modes_title"; else -> null
         }?.let { title = AppUi.text(this, it) }
         actionBar?.setDisplayHomeAsUpEnabled(true)
         list = LinearLayout(this).apply {
@@ -101,7 +101,6 @@ class Preferences : Activity() {
             SHORTCUTS -> shortcuts()
             UPDATES -> updates()
             SYNTAX -> customModes()
-            DIAGNOSTICS -> diagnostics()
             else -> root()
         }
         updateDependents()
@@ -123,7 +122,6 @@ class Preferences : Activity() {
         }
         link("ic_fs_app", "storage_title", "storage_summary") { startActivity(Intent(this, StorageActivity::class.java)) }
         link("ic_sheet_update", "update_title", "update_summary") { open(UPDATES) }
-        link("ic_sheet_keys", "diag_title", "diag_summary") { open(DIAGNOSTICS) }
         link("ic_help", "pref_help", "pref_help_summary") { startActivity(Intent(this, HelpPageViewer::class.java)) }
     }
 
@@ -247,7 +245,6 @@ class Preferences : Activity() {
         @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
         val uri = data?.data
         if (requestCode == REQUEST_MODE && resultCode == RESULT_OK && uri != null) { readMode(uri); return }
-        if (requestCode == REQUEST_DIAG_EXPORT && resultCode == RESULT_OK && uri != null) { exportDiag(uri); return }
         if (requestCode != REQUEST_FONT || resultCode != RESULT_OK || uri == null || importingFont) return
         importingFont = true
         val app = applicationContext
@@ -385,64 +382,6 @@ class Preferences : Activity() {
                     } else modeError(err.split('\n').joinToString("\n") { errText(it) })
                 }
             }.start()
-        }
-    }
-
-    // --- Diagnostyka -----------------------------------------------------------------------------------------
-
-    private var diagRunning: java.util.concurrent.atomic.AtomicBoolean? = null
-    private var diagLast: java.io.File? = null
-
-    private fun diagnostics() {
-        row(null, t("diag_about"), t("diag_about_summary")) {}
-        lateinit var status: Row
-        status = row("ic_sheet_keys", t("diag_run"), if (diagRunning != null) t("diag_running") else t("diag_run_summary")) {
-            if (diagRunning != null) return@row
-            val cancel = java.util.concurrent.atomic.AtomicBoolean(false)
-            diagRunning = cancel
-            status.sub.text = t("diag_running")
-            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            val app = applicationContext
-            Thread({
-                val result = try { com.code.ide.diag.Diagnostics.run(app, cancel) { step, i, n ->
-                    runOnUiThread { if (!isDestroyed) status.sub.text = AppUi.text(this, "diag_progress", i, n, step) } }
-                } catch (e: Throwable) { org.json.JSONObject().put("error", e.toString()) }
-                val file = try { com.code.ide.diag.Diagnostics.save(app, result) } catch (e: Exception) { null }
-                runOnUiThread {
-                    diagRunning = null
-                    if (isDestroyed) return@runOnUiThread
-                    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                    diagLast = file
-                    status.sub.text = if (file != null) AppUi.text(this, "diag_done", result.optLong("duration_ms") / 1000, result.optJSONArray("errors")?.length() ?: 0)
-                        else t("diag_failed")
-                    if (file != null) exportDiagPick(file)
-                }
-            }, "CodeIDE-Diagnostics").apply { priority = Thread.NORM_PRIORITY; start() }
-        }
-        val dir = java.io.File(filesDir, "diagnostics")
-        val files = dir.listFiles { f -> f.name.startsWith("diag-") }?.sortedByDescending { it.lastModified() }.orEmpty()
-        if (files.isNotEmpty()) header("diag_results")
-        for (f in files) {
-            row(null, android.text.format.DateFormat.getDateFormat(this).format(java.util.Date(f.lastModified())) + " " +
-                android.text.format.DateFormat.getTimeFormat(this).format(java.util.Date(f.lastModified())),
-                "${f.length() / 1024} KB · ${t("diag_export")}") { exportDiagPick(f) }
-        }
-    }
-
-    private fun exportDiagPick(f: java.io.File) {
-        diagLast = f
-        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json")
-            .putExtra(Intent.EXTRA_TITLE, "code-ide-" + f.name)
-        @Suppress("DEPRECATION") startActivityForResult(intent, REQUEST_DIAG_EXPORT)
-    }
-
-    private fun exportDiag(uri: android.net.Uri) {
-        val f = diagLast ?: return
-        try {
-            contentResolver.openOutputStream(uri, "wt")?.use { out -> f.inputStream().use { it.copyTo(out) } }
-            Toast.makeText(this, t("diag_exported"), Toast.LENGTH_SHORT).show()
-        } catch (e: Exception) {
-            Toast.makeText(this, t("diag_export_failed"), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -606,10 +545,8 @@ class Preferences : Activity() {
         private const val SHORTCUTS = "shortcuts"
         const val UPDATES = "updates"
         private const val SYNTAX = "syntax"
-        private const val DIAGNOSTICS = "diagnostics"
         private const val REQUEST_FONT = 0x7e03
         private const val REQUEST_MODE = 0x7e04
-        private const val REQUEST_DIAG_EXPORT = 0x7e05
 
         /** Kategorie i skróty z rejestru [EditorKeys.ACTIONS] (klucz, napis, domyślny CSV ctrl,shift,alt,kod). */
         @JvmField

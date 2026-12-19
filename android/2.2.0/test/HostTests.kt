@@ -86,13 +86,16 @@ fun snippetData() {
     d.put("html", "h", "<b/>", null, SnippetData.KIND_TEXT)
     eq("textBlocks kolejność", d.textBlocks(CodeBlocks.languages("java"))["t"]?.body, "JAVA")
     eq("textBlocks *", d.textBlocks(CodeBlocks.languages("python"))["t"]?.body, "ALL")
+    eq("bloki: TS używa JS", CodeBlocks.languages("typescript"), listOf("typescript", "javascript", "*"))
+    eq("bloki: TSX", CodeBlocks.languages("tsx"), listOf("tsx", "jsx", "typescript", "javascript", "*"))
+    check("Emmet w JS/TS: rozwijanie tak, podpowiedzi nie", com.code.ide.emmet.EmmetBridge.supported("javascript") && com.code.ide.emmet.EmmetBridge.supported("TypeScript") && !com.code.ide.emmet.EmmetBridge.suggests("javascript") && com.code.ide.emmet.EmmetBridge.suggests("jsx"))
     eq("textBlocks php->html", d.textBlocks(CodeBlocks.languages("php")).containsKey("h"), true)
     eq("languages bloki", d.languages(SnippetData.KIND_TEXT), listOf("*", "html", "java"))
     eq("languages emmet", d.languages(SnippetData.KIND_EMMET), emptyList<String>())
 }
 
 fun codeBlocks() {
-    eq("languages tsx", CodeBlocks.languages("TSX"), listOf("tsx", "jsx", "*"))
+    eq("languages tsx", CodeBlocks.languages("TSX"), listOf("tsx", "jsx", "typescript", "javascript", "*"))
     eq("languages pusty", CodeBlocks.languages(null), listOf("*"))
     val keys = setOf("psvm", "fun", "!", "sout")
     eq("find koniec", CodeBlocks.find("  psvm", 6, 6, keys), 2 to "psvm")
@@ -288,10 +291,8 @@ fun longLines() {
 fun largeFiles() {
     fun refused(n: Long) = try { LargeFileGuard.check(null, n); false } catch (e: LargeFileGuard.TooBigException) { true }
     check("1 MB przyjęty", !refused(1L shl 20))
-    check("BUF3: 10 MB przyjęty", !refused(10L shl 20))
-    check("BUF3: 16 MiB przyjęty", !refused(16L shl 20))
-    check("BUF3: ponad 16 MiB odrzucony", refused((16L shl 20) + 1))
-    check("BUF3: limit w komunikacie ≤ 16 MiB", LargeFileGuard.maxFileSize() in 1..(16L shl 20))
+    check("ponad 1 MiB odrzucony", refused((1L shl 20) + 1))
+    check("limit w komunikacie ≤ 1 MiB", LargeFileGuard.maxFileSize() in 1..(1L shl 20))
     buf3()
 }
 
@@ -305,14 +306,14 @@ fun buf3() {
     }
     val rnd = java.util.Random(7)
     val sb = StringBuilder()
-    while (sb.length < 3_000_000) { val n = rnd.nextInt(90); repeat(n) { sb.append('a' + rnd.nextInt(26)) }; sb.append(if (rnd.nextInt(9) == 0) "\r\n" else "\n") }
+    while (sb.length < 1_000_000) { val n = rnd.nextInt(90); repeat(n) { sb.append('a' + rnd.nextInt(26)) }; sb.append(if (rnd.nextInt(9) == 0) "\r\n" else "\n") }
     sb.append("ąę€😀 koniec")
     val big = sb.toString()
     val norm = big.replace("\r\n", "\n")
     var t0 = System.nanoTime()
     val seq = read(big)
     val readMs = (System.nanoTime() - t0) / 1_000_000
-    eq("BUF3: 3 MB odczyt = treść", seq.toString(), norm)
+    eq("BUF3: ~1 MB odczyt = treść", seq.toString(), norm)
     // Document.text → frozen bez kopii → PieceTableEditable przejmuje
     val pt = PieceTable.of(seq)
     check("BUF3: frozen() po otwarciu = oryginał (bez kopii)", pt.frozen() === seq)
@@ -946,7 +947,7 @@ fun editorKeyFeatures() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "DiagSamples" to ::diagSamples)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
@@ -1508,12 +1509,3 @@ fun customModesSyn2() {
     eq("SYN2: wpis z niepoprawną nazwą pominięty", C.parseCatalog("[{\"name\":\"../x\"},{\"name\":\"ok\"}]").map { it.name }, listOf("ok"))
 }
 
-/** Diagnostyka: próbki trybów rozpoznawane przez PredictContext i dające symbole. */
-fun diagSamples() {
-    val D = com.code.ide.diag.Diagnostics
-    for ((mode, text) in D.SAMPLES) {
-        val g = com.code.ide.syntax.PredictContext.guess(text)
-        check("Diag: próbka $mode rozpoznana", g == mode || (mode == "typescript" && g == "javascript")) { "zgadnięto $g" }
-        if (mode != "json") check("Diag: próbka $mode ma symbole", com.code.ide.textops.Symbols.find(mode, text).isNotEmpty())
-    }
-}

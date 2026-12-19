@@ -34,7 +34,7 @@ import com.code.ide.ui.AppUi
 object EmmetBridge {
     private const val WINDOW = 0x10000
     private const val MAX_DOCUMENT = 512 * 1024
-    private const val SUPPORTED = "|html|xhtml|xml|xsl|svg|php|shtml|rhtml|jsp|gsp|asp|vue|css|scss|sass|stylus|jsx|tsx|text|txt||"
+    private const val SUPPORTED = "|html|xhtml|xml|xsl|svg|php|shtml|rhtml|jsp|gsp|asp|vue|css|scss|sass|stylus|jsx|tsx|javascript|typescript|text|txt||"
 
     private val active = WeakHashMap<Activity, Request>()
     private val engines = WeakHashMap<Activity, Engine>()
@@ -44,6 +44,12 @@ object EmmetBridge {
     @JvmStatic
     fun supported(syntax: String?): Boolean =
         SUPPORTED.contains("|" + (syntax ?: "").lowercase(Locale.ROOT) + "|")
+
+    /** Podpowiedzi Emmet na pasku: w JS/TS tylko bloki (skrót Emmet rozwijany klawiszem jak JSX, bez podpowiedzi przy każdym słowie). */
+    @JvmStatic
+    fun suggests(syntax: String?): Boolean = supported(syntax) && (syntax ?: "").lowercase(Locale.ROOT) !in SCRIPT
+
+    private val SCRIPT = setOf("javascript", "typescript")
 
     @JvmStatic
     fun canExpand(editor: EditText?, syntax: String?): Boolean {

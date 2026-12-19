@@ -36,27 +36,27 @@
 35|ok|2.1.0|czcionki|Ustawienia → Wygląd → Czcionka wybiera czcionkę edytora; osobna opcja „Zarządzaj czcionkami użytkownika” pozwala dodać i usunąć plik TTF/OTF/TTC
 36|ok|2.1.0|motywy|Kreator motywów → Czcionka umożliwia dołączyć czcionkę użytkownika; zapis motywu zachowuje pole font i podgląd korzysta z tej czcionki
 37|ok|2.1.0|aktualizacje|Ustawienia → Aktualizacje stale pokazują „Opis wydania” dla aktualnie zainstalowanej wersji stable, także bez dostępnej nowszej aktualizacji
-38|n|2.2.0|składnia|PredictContext: nowy plik bez nazwy – wklejony kod PHP/HTML/JSON/Python/Java/Kotlin/SQL/Markdown dostaje kolorowanie właściwego trybu; ręczny wybór składni nie jest nadpisywany
-39|n|2.2.0|składnia|plik bez rozszerzenia ze shebangiem (#!/bin/bash, #!/usr/bin/env python) koloruje się wg pierwszej linii
-40|n|2.2.0|składnia|CLEAN1: po usunięciu DTD i klas R$id/R$menu/R$style/R$xml – lista składni, kolorowanie, menu i ustawienia działają jak w 2.1.0
-41|n|2.2.0|edytor|Ctrl+C/X/V/A z klawiatury fizycznej: kopiuj, wytnij, wklej, zaznacz wszystko; skrót użytkownika na tej kombinacji ma pierwszeństwo
-42|n|2.2.0|motywy|import paczki ZIP (motyw .json + czcionka .ttf/.otf) – motyw z czcionką; zły ZIP/bez JSON – komunikat i brak nowej czcionki w „Zarządzaj czcionkami”
-43|n|2.2.0|pliki|tworzenie pliku/folderu o nazwie z „/”, „..” albo pustej – odrzucone komunikatem, nic nie powstaje poza wybranym folderem
-44|n|2.2.0|motywy|pole fonts (lista): motyw używa pierwszej dostępnej czcionki z listy; gdy żadnej brak – czcionka edytora; stary motyw z polem font działa jak dotąd
-45|n|2.2.0|motywy|import ZIP: wczytane są tylko czcionki wymienione w fonts (nazwa pliku, bez wielkości liter); inne pliki czcionek z paczki nie pojawiają się w „Zarządzaj czcionkami”
-46|n|2.2.0|motywy|Kreator/edycja motywu: zmiana czcionki (wybór i import pliku) od razu zmienia podgląd i pole czcionki, bez ponownego otwierania
-47|n|2.2.0|motywy|opis „Importuj motyw”: „Plik .json lub archiwum .zip z plikiem JSON motywu i czcionkami” (EN: „A .json file or a .zip archive…”)
-48|n|2.2.0|składnia|PredictContext: nowy plik bez_nazwy.txt – po wklejeniu kodu tryb zgadywany; po dalszej zmianie treści (≥16 znaków) zgadywany ponownie; ręczny wybór składni lub ustawienie syntax.<ext> blokuje zgadywanie
-49|n|2.2.0|bufor|BUF1 (rdzeń bufora w Kotlinie): plik > 256 Ki znaków – pisanie, zaznaczanie, cofanie, szukanie/zamiana, kolorowanie jak w 2.1.0; karty otwarte w 2.1.0 wracają po aktualizacji z treścią i pozycją
+38|ok|2.2.0|składnia|PredictContext: nowy plik bez nazwy – wklejony kod PHP/HTML/JSON/Python/Java/Kotlin/SQL/Markdown dostaje kolorowanie właściwego trybu; ręczny wybór składni nie jest nadpisywany
+39|ok|2.2.0|składnia|plik bez rozszerzenia ze shebangiem (#!/bin/bash, #!/usr/bin/env python) koloruje się wg pierwszej linii
+40|ok|2.2.0|składnia|CLEAN1: po usunięciu DTD i klas R$id/R$menu/R$style/R$xml – lista składni, kolorowanie, menu i ustawienia działają jak w 2.1.0
+41|ok|2.2.0|edytor|Ctrl+C/X/V/A z klawiatury fizycznej: kopiuj, wytnij, wklej, zaznacz wszystko; skrót użytkownika na tej kombinacji ma pierwszeństwo
+42|ok|2.2.0|motywy|import paczki ZIP (motyw .json + czcionka .ttf/.otf) – motyw z czcionką; zły ZIP/bez JSON – komunikat i brak nowej czcionki w „Zarządzaj czcionkami”
+43|ok|2.2.0|pliki|tworzenie pliku/folderu o nazwie z „/”, „..” albo pustej – odrzucone komunikatem, nic nie powstaje poza wybranym folderem
+44|ok|2.2.0|motywy|pole fonts (lista): motyw używa pierwszej dostępnej czcionki z listy; gdy żadnej brak – czcionka edytora; stary motyw z polem font działa jak dotąd
+45|ok|2.2.0|motywy|import ZIP: wczytane są tylko czcionki wymienione w fonts (nazwa pliku, bez wielkości liter); inne pliki czcionek z paczki nie pojawiają się w „Zarządzaj czcionkami”
+46|ok|2.2.0|motywy|Kreator/edycja motywu: zmiana czcionki (wybór i import pliku) od razu zmienia podgląd i pole czcionki, bez ponownego otwierania
+47|ok|2.2.0|motywy|opis „Importuj motyw”: „Plik .json lub archiwum .zip z plikiem JSON motywu i czcionkami” (EN: „A .json file or a .zip archive…”)
+48|ok|2.2.0|składnia|PredictContext: nowy plik bez_nazwy.txt – po wklejeniu kodu tryb zgadywany; po dalszej zmianie treści (≥16 znaków) zgadywany ponownie; ręczny wybór składni lub ustawienie syntax.<ext> blokuje zgadywanie
+49|ok|2.2.0|bufor|BUF1 (rdzeń bufora w Kotlinie): plik > 256 Ki znaków – pisanie, zaznaczanie, cofanie, szukanie/zamiana, kolorowanie jak w 2.1.0; karty otwarte w 2.1.0 wracają po aktualizacji z treścią i pozycją
 50|ok|2.2.0|nawigacja|NAV1: menu ⋮ → Symbole (i Ctrl+Shift+O) – lista klas/funkcji/nagłówków bieżącego pliku z filtrem; dotknięcie przenosi kursor do symbolu (Kotlin, Python, JS, Markdown, CSS)
 51|ok|2.2.0|składnia|SYN2: Ustawienia → Wygląd (na dole, pod „Zarządzaj czcionkami”) → Własne tryby składni → Importuj tryb (XML) (demo.xml z DELEGATE do własnego zestawu reguł nie daje błędu delegate-invalid): poprawny plik xmode – okno nazwy/etykiety/globów, po zapisie tryb na liście składni i koloruje pliki wg globu; zły XML/regex/za duży – komunikat, nic nie zapisane; usunięcie trybu
 52|ok|2.2.0|diagnostyka|Ustawienia → Diagnostyka → Uruchom: postęp w wierszu, ekran nie gaśnie, po zakończeniu zapis pliku JSON przez okno systemowe; poprzednie wyniki na liście (zapis ponownie)
-53|n|2.2.0|składnia|PredictContext: plik PHP z funkcjami (<?php … function) rozpoznany jako PHP, nie JavaScript
-54|n|2.2.0|składnia|Tryby Handlebars, Jinja, Liquid i Twig ładują się na telefonie (w 2.2.0-f62e7886 odrzucane przez regex ICU: nieescapowane }}); plik .twig/.jinja koloruje {{ }} i {% %}; Diagnostyka: catalog bez błędów
-55|n|2.2.0|składnia|PredictContext dla nowych języków: nowy plik bez rozszerzenia z wklejonym kodem Rust/Go/TypeScript/C#/Ruby/Dockerfile → właściwa składnia; Diagnostyka predict_context 14/14 (TypeScript jako typescript)
-56|n|2.2.0|składnia|PredictContext: nowy plik bez rozszerzenia z tekstem `class MyClass {}` → JavaScript; z `private x: number` → TypeScript
+53|ok|2.2.0|składnia|PredictContext: plik PHP z funkcjami (<?php … function) rozpoznany jako PHP, nie JavaScript
+54|ok|2.2.0|składnia|Tryby Handlebars, Jinja, Liquid i Twig ładują się na telefonie (w 2.2.0-f62e7886 odrzucane przez regex ICU: nieescapowane }}); plik .twig/.jinja koloruje {{ }} i {% %}; Diagnostyka: catalog bez błędów
+55|ok|2.2.0|składnia|PredictContext dla nowych języków: nowy plik bez rozszerzenia z wklejonym kodem Rust/Go/TypeScript/C#/Ruby/Dockerfile → właściwa składnia; Diagnostyka predict_context 14/14 (TypeScript jako typescript)
+56|ok|2.2.0|składnia|PredictContext: nowy plik bez rozszerzenia z tekstem `class MyClass {}` → JavaScript; z `private x: number` → TypeScript
 57|ok|2.2.0|składnia|Własny tryb: otwarcie pliku z rozszerzeniem z globu (np. example.demo) koloruje od razu, bez wymuszania składni (też po restarcie aplikacji)
-58|n|2.2.0|bufor|BUF3: plik duzy-plik-10MB.js (10 MB, 328 tys. linii) otwiera się (bez komunikatu o limicie), przewijanie, skok na koniec, pisanie w środku, cofanie, szukanie, zapis; po restarcie aplikacji karta wraca z treścią; plik > 16 MiB – komunikat o limicie
-59|n|2.2.0|diagnostyka|BUF3: Diagnostyka → large_file_read dla 1/4/~16 MiB bez błędów (read_ms, editable_ms, lineindex_ms, insert_mid_ms) – wyślij JSON
-60|n|2.2.0|bufor|BUF3: duży plik otwarty z menu Otwórz (wewnątrz aplikacji) nie zamyka aplikacji; po otwarciu z zewnątrz – przełączenie do innej aplikacji i powrót, obrót ekranu, pisanie: bez awarii (autofill wyłączony w edytorze, duży stan tylko w tabs.dat)
-61|n|2.2.0|diagnostyka|Diagnostyka: sekcje crashes (app – zapisane awarie, exit_reasons – powody zakończenia procesu) i device_tests (automatyczne punkty 38–40, 49, 53–59) – po awarii uruchom Diagnostykę i wyślij JSON
+58|b|2.2.0|bufor|BUF3: plik duzy-plik-10MB.js (10 MB, 328 tys. linii) otwiera się (bez komunikatu o limicie), przewijanie, skok na koniec, pisanie w środku, cofanie, szukanie, zapis; po restarcie aplikacji karta wraca z treścią; plik > 16 MiB – komunikat o limicie — BŁĄD: wczytanie 10 MB trwało bez końca (trzeba było czyścić pamięć); limit wrócił do 1 MiB (p. 59)
+59|n|2.2.0|bufor|Limit 1 MiB: plik ~1 MB otwiera się i edytuje płynnie; plik > 1 MiB (np. duzy-plik-10MB.js) – komunikat o limicie, aplikacja działa dalej
+60|n|2.2.0|emmet|Emmet w plikach .js/.ts: `div.card` + klawisz rozwijania → `<div className="card"></div>` (jak JSX); własny blok dla JavaScript działa też w .ts; pasek podpowiedzi w JS/TS pokazuje tylko bloki (bez podpowiedzi Emmet)
+61|n|2.2.0|ustawienia|Brak pozycji Diagnostyka w Ustawieniach (usunięta z APK)

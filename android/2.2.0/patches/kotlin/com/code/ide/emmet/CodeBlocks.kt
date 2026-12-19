@@ -138,15 +138,17 @@ object CodeBlocks {
     @JvmStatic
     fun languages(syntax: String?): List<String> {
         val lower = (syntax ?: "").lowercase(Locale.ROOT)
-        val group = when (lower) {
-            "tsx" -> "jsx"
-            "xsl", "svg" -> "xml"
-            "php", "shtml", "rhtml", "jsp", "gsp", "asp", "vue", "svelte", "django", "smarty", "handlebars", "jinja", "twig", "liquid" -> "html"
-            "scss", "sass", "less" -> "css"
-            "cuda" -> "c++"
-            else -> null
+        val group: List<String> = when (lower) {
+            "tsx" -> listOf("jsx", "typescript", "javascript")
+            "jsx" -> listOf("javascript")
+            "typescript" -> listOf("javascript")   // bloki JS działają też w TS
+            "xsl", "svg" -> listOf("xml")
+            "php", "shtml", "rhtml", "jsp", "gsp", "asp", "vue", "svelte", "django", "smarty", "handlebars", "jinja", "twig", "liquid" -> listOf("html")
+            "scss", "sass", "less" -> listOf("css")
+            "cuda" -> listOf("c++")
+            else -> emptyList()
         }
-        return listOfNotNull(lower.ifEmpty { null }, group, SnippetData.ALL).distinct()
+        return (listOfNotNull(lower.ifEmpty { null }) + group + SnippetData.ALL).distinct()
     }
 
     private fun wordChar(c: Char) = Character.isLetterOrDigit(c) || c == '_'

@@ -24,6 +24,7 @@ test('Stylus',()=>output('m10','stylus','margin 10px'));
 test('CSS value',()=>output('margin: a','css','auto'));
 test('JSX class',()=>output('div.card','jsx','<div className="card"></div>'));
 test('TSX alias',()=>output('label','tsx','<label htmlFor=""></label>'));
+test('JS/TS = JSX',()=>{output('div.card','javascript','<div className="card"></div>');output('label','typescript','<label htmlFor=""></label>');});
 test('XML self closing',()=>output('node/','xml','<node/>'));
 test('implicit list parent',()=>output('<ul>\n  .item','html','<li class="item"></li>'));
 test('inline style',()=>output('<div style="m10','html','margin: 10px;'));

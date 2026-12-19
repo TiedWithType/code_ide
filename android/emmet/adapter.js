@@ -5,7 +5,7 @@ const MAX_OUTPUT = 256 * 1024;
 function syntaxName(value) {
     const name = String(value || '').toLowerCase();
     if (['css', 'scss', 'sass', 'less', 'stylus'].includes(name)) return name;
-    if (['jsx', 'tsx'].includes(name)) return 'jsx';
+    if (['jsx', 'tsx', 'javascript', 'typescript'].includes(name)) return 'jsx';   // jak VS Code: Emmet w JS/TS = JSX
     if (['xml', 'xsl', 'xhtml', 'svg'].includes(name)) return name === 'xhtml' ? 'xhtml' : 'xml';
     if (['html', 'php', 'shtml', 'rhtml', 'jsp', 'gsp', 'asp', 'vue', 'svelte', 'django', 'smarty', 'handlebars', 'jinja', 'twig', 'liquid',
         'text', 'txt', ''].includes(name)) return 'html';

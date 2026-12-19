@@ -67,7 +67,6 @@ class CodeActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        com.code.ide.diag.CrashLog.install(this)   // awarie do Diagnostyki
         HomeShortcuts.migrate(this)
         if (!LegacyData.check(this)) return
         ready = true

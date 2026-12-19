@@ -38,7 +38,7 @@
     "done": true
   },
   "step_9": {
-    "desc": "BUF3: wdrożyć PieceTable z buforem oryginału i dodatków, drzewem kawałków, przyrostowym LineIndex i LargeFileGuard; zależy od BUF1 i BUF2 — wdrożone (bez drzewa kawałków: P ≤ 2048 + kompakcja wystarcza): tekst w pamięci raz (Document.getTextSequence → PieceTableEditable przejmuje ChunkedCharSequence bez kopii), indeks linii pola przyrostowy (ObservableEditText.lineIndex), LineIndex/copyOf/readSequence blokami 8 Ki, plik wymiany strumieniowo i ponownie używany przy niezmienionej treści, HARD_CAP 16 MiB, FACTOR 6; czeka na test urządzenia (DEVICE_TESTS 58–59)",
+    "desc": "BUF3: wdrożyć PieceTable z buforem oryginału i dodatków, drzewem kawałków, przyrostowym LineIndex i LargeFileGuard; zależy od BUF1 i BUF2 — wdrożone (bez drzewa kawałków: P ≤ 2048 + kompakcja wystarcza): tekst w pamięci raz (Document.getTextSequence → PieceTableEditable przejmuje ChunkedCharSequence bez kopii), indeks linii pola przyrostowy (ObservableEditText.lineIndex), LineIndex/copyOf/readSequence blokami 8 Ki, plik wymiany strumieniowo i ponownie używany przy niezmienionej treści, FACTOR 6; HARD_CAP wrócił do 1 MiB – test 10 MB na telefonie: wczytanie bez końca (DEVICE_TESTS 58 b), większe pliki → next.json BUF4; czeka na test limitu 1 MiB (DEVICE_TESTS 59)",
     "done": false
   },
   "step_10": {
@@ -67,7 +67,7 @@
     "done": true
   },
   "step_16": {
-    "desc": "Diagnostyka w Ustawieniach: pomiary ANL1/AUD1-11 i autotesty w tle, eksport JSON do analizy (diag/Diagnostics.kt); wynik z telefonu rozstrzyga ANL1, AUD1-11 i testy NAV1/SYN2 — uruchomiona i wyeksportowana na telefonie 2026-12-19 (DEVICE_TESTS 52); znaleziska: 4 tryby szablonów odrzucane przez ICU (naprawione), large_file_read przekraczał limit 1 MiB (naprawione)",
+    "desc": "Diagnostyka w Ustawieniach: pomiary ANL1/AUD1-11 i autotesty w tle, eksport JSON do analizy (diag/Diagnostics.kt); wynik z telefonu rozstrzyga ANL1, AUD1-11 i testy NAV1/SYN2 — uruchomiona i wyeksportowana na telefonie 2026-12-19 (DEVICE_TESTS 52); znaleziska: 4 tryby szablonów odrzucane przez ICU (naprawione), large_file_read przekraczał limit 1 MiB (naprawione); po analizie usunięta z APK (2026-12-19, prośba właściciela)",
     "done": true
   }
 }
