@@ -242,7 +242,7 @@ abstract class XModeHandler(private val modeName: String, private val context: C
                 val sep = d.indexOf("::")
                 val dMode = if (sep != -1) d.substring(0, sep) else modeName
                 val dSet = if (sep != -1) d.substring(sep + 2) else d
-                val m = this@XModeHandler.getTokenMarker(dMode)
+                val m = if (dMode == modeName) marker else this@XModeHandler.getTokenMarker(dMode)   // własny zestaw: tryb własny jeszcze nie jest w katalogu (SYN2)
                 if (m == null) {
                     error("delegate-invalid", d)
                 } else {

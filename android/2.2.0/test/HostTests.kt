@@ -1379,6 +1379,19 @@ fun customModesSyn2() {
     eq("SYN2: liczba RULES", ok.ruleSets, 1)
     check("SYN2: reguły policzone", ok.rules >= 4) { ok.rules.toString() }
     eq("SYN2: PROPERTY", ok.props["lineComment"], "#")
+    // własny tryb z DELEGATE do własnego zestawu reguł (tryb jeszcze nie w katalogu) – błąd delegate-invalid na telefonie
+    run {
+        val uf = sun.misc.Unsafe::class.java.getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null) as sun.misc.Unsafe
+        val ctx = uf.allocateInstance(android.content.ContextWrapper::class.java) as android.content.Context
+        val errs = ArrayList<String>()
+        val h = object : com.code.ide.syntax.XModeHandler("demo", ctx) {
+            override fun error(what: String, subst: Any?) { errs.add("$what $subst") }
+            override fun getTokenMarker(modeName: String): com.code.ide.syntax.TokenMarker? = null
+        }
+        val xml = "<MODE><RULES><SPAN TYPE=\"LITERAL1\" DELEGATE=\"STRING\"><BEGIN>\"</BEGIN><END>\"</END></SPAN></RULES><RULES SET=\"STRING\" DEFAULT=\"LITERAL1\"><SEQ TYPE=\"KEYWORD4\">$</SEQ></RULES></MODE>"
+        javax.xml.parsers.SAXParserFactory.newInstance().newSAXParser().parse(org.xml.sax.InputSource(java.io.StringReader(xml)), h)
+        eq("SYN2: DELEGATE do własnego zestawu reguł", errs, emptyList<String>())
+    }
     eq("SYN2: zły regex", C.validate("<MODE><RULES><SEQ_REGEXP TYPE=\"DIGIT\">(</SEQ_REGEXP></RULES></MODE>".toByteArray()).errors.size, 1)
     eq("SYN2: zły regex w BEGIN", C.validate("<MODE><RULES><SPAN_REGEXP><BEGIN>[a</BEGIN><END>x</END></SPAN_REGEXP></RULES></MODE>".toByteArray()).ok, false)
     eq("SYN2: zły DIGIT_RE", C.validate("<MODE><RULES DIGIT_RE=\"(\"></RULES></MODE>".toByteArray()).ok, false)

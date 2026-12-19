@@ -122,7 +122,6 @@ class Preferences : Activity() {
             startActivity(Intent(this, CodeBlocksActivity::class.java))
         }
         link("ic_fs_app", "storage_title", "storage_summary") { startActivity(Intent(this, StorageActivity::class.java)) }
-        link("ic_menu_view", "custom_modes_title", "custom_modes_summary") { open(SYNTAX) }   // SYN2
         link("ic_sheet_update", "update_title", "update_summary") { open(UPDATES) }
         link("ic_sheet_keys", "diag_title", "diag_summary") { open(DIAGNOSTICS) }
         link("ic_help", "pref_help", "pref_help_summary") { startActivity(Intent(this, HelpPageViewer::class.java)) }
@@ -171,10 +170,11 @@ class Preferences : Activity() {
         val values = builtin.toList() + custom.map { CustomFonts.PREFIX + it }
         choice("fontFace", FontTypes.DroidSans, "pref_font_face", "pref_select_font_face", labels.toTypedArray(), values.toTypedArray(),
             face = { FontUtils.getTypeface(this, values[it]) }) { }
-        link(null, "custom_font_manage", "custom_font_manage_summary") { manageFonts(custom) }
         number(FontUtils.SIZE_KEY, FontUtils.SIZE_DEFAULT, "pref_font_size", "pref_select_font_size")
         switch("infoPanel", false, "pref_info_panel", "pref_info_panel_active", "pref_info_panel_inactive")
         switch("lowProfile", false, "pref_low_profile", "pref_low_profile_active", "pref_low_profile_inactive")
+        link(null, "custom_font_manage", "custom_font_manage_summary") { manageFonts(custom) }
+        link(null, "custom_modes_title", "custom_modes_summary") { open(SYNTAX) }   // SYN2
     }
 
     private fun editor() {
