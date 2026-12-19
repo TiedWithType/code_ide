@@ -30,6 +30,8 @@ object PredictContext {
         r("python", 2, """^if __name__ == ['"]__main__['"]:"""),
         r("javascript", 6, """\A#!\S*node\b"""),
         r("javascript", 3, """\b(const|let)\s+\w+\s*=|=>\s*\{|\bfunction\s*\w*\s*\(|\bconsole\.log\("""),
+        r("javascript", 3, """^\s*(export\s+)?(default\s+)?(abstract\s+)?class\s+\w+(\s+extends\s+[\w.]+)?\s*\{"""),   // class X {} bez modyfikatorów: JS (Java/C# mają własne reguły z modyfikatorem)
+        r("javascript", 2, """\bnew\s+[A-Z]\w*\(|\bthis\.\w+\s*=|^\s*constructor\s*\("""),
         r("javascript", 2, """\b(require\(['"]|module\.exports|export\s+(default|const|function))"""),
         r("java", 4, """^\s*(public|private|protected)\s+(static\s+)?(final\s+)?(class|interface|enum)\s+\w+"""),
         r("java", 3, """^\s*package\s+[\w.]+;\s*$"""),

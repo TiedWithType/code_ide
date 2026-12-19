@@ -54,3 +54,5 @@
 53|n|2.2.0|składnia|PredictContext: plik PHP z funkcjami (<?php … function) rozpoznany jako PHP, nie JavaScript
 54|n|2.2.0|składnia|Tryby Handlebars, Jinja, Liquid i Twig ładują się na telefonie (w 2.2.0-f62e7886 odrzucane przez regex ICU: nieescapowane }}); plik .twig/.jinja koloruje {{ }} i {% %}; Diagnostyka: catalog bez błędów
 55|n|2.2.0|składnia|PredictContext dla nowych języków: nowy plik bez rozszerzenia z wklejonym kodem Rust/Go/TypeScript/C#/Ruby/Dockerfile → właściwa składnia; Diagnostyka predict_context 14/14 (TypeScript jako typescript)
+56|n|2.2.0|składnia|PredictContext: nowy plik bez rozszerzenia z tekstem `class MyClass {}` → JavaScript; z `private x: number` → TypeScript
+57|n|2.2.0|składnia|Własny tryb: otwarcie pliku z rozszerzeniem z globu (np. example.demo) koloruje od razu, bez wymuszania składni (też po restarcie aplikacji)

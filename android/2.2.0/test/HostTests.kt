@@ -1296,6 +1296,9 @@ fun predictContext() {
     eq("Predict: zwykły tekst → brak", P.guess("Lista zakupów: mleko, chleb, masło."), null)
     eq("Predict: pusty → brak", P.guess("   \n"), null)
     eq("Predict: tryb spoza katalogu pominięty", P.guess("<?php echo 1;") { it != "php" }, null)
+    eq("Predict: class X {} → JavaScript", P.guess("class MyClass {}"), "javascript")
+    eq("Predict: class z konstruktorem → JavaScript", P.guess("class A {\n  constructor(x) { this.x = x; }\n}\n"), "javascript")
+    eq("Predict: class z polami typów → TypeScript", P.guess("export class A {\n  private readonly x: number = 1;\n  get(): string { return ''; }\n}\n"), "typescript")
     val more = linkedMapOf(
         "typescript" to "interface Point { x: number; y: number }\ntype Id = string | number;\nexport const make = (p: Point): Id => p.x;\nconst a = 1;\nlet b = 2;\n",
         "javascript" to "const fs = require('fs');\nconst x = 1;\nfunction f(a) { console.log(a); }\nmodule.exports = f;\n",
@@ -1391,6 +1394,13 @@ fun customModesSyn2() {
         val xml = "<MODE><RULES><SPAN TYPE=\"LITERAL1\" DELEGATE=\"STRING\"><BEGIN>\"</BEGIN><END>\"</END></SPAN></RULES><RULES SET=\"STRING\" DEFAULT=\"LITERAL1\"><SEQ TYPE=\"KEYWORD4\">$</SEQ></RULES></MODE>"
         javax.xml.parsers.SAXParserFactory.newInstance().newSAXParser().parse(org.xml.sax.InputSource(java.io.StringReader(xml)), h)
         eq("SYN2: DELEGATE do własnego zestawu reguł", errs, emptyList<String>())
+    }
+    run {   // dopasowanie trybu własnego po nazwie pliku (glob z formularza importu)
+        val MP = com.code.ide.syntax.ModeProvider.instance
+        val m = com.code.ide.syntax.Mode("demo"); m.setProperty("label", "Demo"); m.setProperty("filenameGlob", "*.demo"); m.init(); MP.addMode(m)
+        eq("SYN2: tryb własny po nazwie pliku", MP.getModeForFile("example.demo", "# komentarz")?.getName(), "demo")
+        eq("SYN2: tryb własny po ścieżce", MP.getModeForFile("/storage/x/example.demo", "example.demo", null)?.getName(), "demo")
+        MP.removeMode("demo")
     }
     eq("SYN2: zły regex", C.validate("<MODE><RULES><SEQ_REGEXP TYPE=\"DIGIT\">(</SEQ_REGEXP></RULES></MODE>".toByteArray()).errors.size, 1)
     eq("SYN2: zły regex w BEGIN", C.validate("<MODE><RULES><SPAN_REGEXP><BEGIN>[a</BEGIN><END>x</END></SPAN_REGEXP></RULES></MODE>".toByteArray()).ok, false)
