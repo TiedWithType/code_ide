@@ -66,7 +66,8 @@ class Preferences : Activity() {
         prefs = PreferenceManager.getDefaultSharedPreferences(this)
         page = intent.getStringExtra(EXTRA_PAGE)
         when (page) {
-            APPEARANCE -> "pref_cat_appearance"; EDITOR -> "pref_cat_editor"; SHORTCUTS -> "pref_cat_shortcuts"; UPDATES -> "update_title"; else -> null
+            APPEARANCE -> "pref_cat_appearance"; EDITOR -> "pref_cat_editor"; SHORTCUTS -> "pref_cat_shortcuts"; UPDATES -> "update_title"
+            SYNTAX -> "custom_modes_title"; DIAGNOSTICS -> "diag_title"; else -> null
         }?.let { title = AppUi.text(this, it) }
         actionBar?.setDisplayHomeAsUpEnabled(true)
         list = LinearLayout(this).apply {
@@ -99,6 +100,8 @@ class Preferences : Activity() {
             EDITOR -> editor()
             SHORTCUTS -> shortcuts()
             UPDATES -> updates()
+            SYNTAX -> customModes()
+            DIAGNOSTICS -> diagnostics()
             else -> root()
         }
         updateDependents()
@@ -119,7 +122,9 @@ class Preferences : Activity() {
             startActivity(Intent(this, CodeBlocksActivity::class.java))
         }
         link("ic_fs_app", "storage_title", "storage_summary") { startActivity(Intent(this, StorageActivity::class.java)) }
+        link("ic_menu_view", "custom_modes_title", "custom_modes_summary") { open(SYNTAX) }   // SYN2
         link("ic_sheet_update", "update_title", "update_summary") { open(UPDATES) }
+        link("ic_sheet_keys", "diag_title", "diag_summary") { open(DIAGNOSTICS) }
         link("ic_help", "pref_help", "pref_help_summary") { startActivity(Intent(this, HelpPageViewer::class.java)) }
     }
 
@@ -241,6 +246,8 @@ class Preferences : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
         val uri = data?.data
+        if (requestCode == REQUEST_MODE && resultCode == RESULT_OK && uri != null) { readMode(uri); return }
+        if (requestCode == REQUEST_DIAG_EXPORT && resultCode == RESULT_OK && uri != null) { exportDiag(uri); return }
         if (requestCode != REQUEST_FONT || resultCode != RESULT_OK || uri == null || importingFont) return
         importingFont = true
         val app = applicationContext
@@ -283,6 +290,160 @@ class Preferences : Activity() {
                         rebuild()
                     })
             })
+    }
+
+    // --- SYN2: własne tryby składni ---------------------------------------------------------------------------
+
+    private fun customModes() {
+        val entries = com.code.ide.syntax.CustomModes.list(this)
+        row("ic_menu_add_snippet", t("custom_modes_import"), t("custom_modes_import_summary", com.code.ide.syntax.CustomModes.MAX_BYTES / 1024)) {
+            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/xml", "application/xml", "text/plain", "application/octet-stream"))
+            @Suppress("DEPRECATION") startActivityForResult(intent, REQUEST_MODE)
+        }
+        if (entries.isEmpty()) { row(null, t("custom_modes_empty"), null) {}; return }
+        header("custom_modes_installed")
+        for (e in entries) {
+            row(null, e.label, listOf(e.name, e.glob, e.firstLine).filter { it.isNotEmpty() }.joinToString(" · ")) {
+                AppUi.show(AppUi.destructive(AlertDialog.Builder(this), android.content.DialogInterface.BUTTON_POSITIVE)
+                    .setMessage(AppUi.text(this, "custom_modes_remove_confirm", e.label))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(t("custom_modes_remove")) { _, _ ->
+                        com.code.ide.syntax.CustomModes.remove(this, e.name); rebuild()
+                    })
+            }
+        }
+    }
+
+    /** Plik z SAF → walidacja w tle → okno nazwy/etykiety/globów → zapis (próbne wczytanie silnikiem). */
+    private fun readMode(uri: android.net.Uri) {
+        val app = applicationContext
+        val fileName = try {
+            contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                if (c.moveToFirst()) c.getString(0) else null } } catch (e: Exception) { null } ?: "mode.xml"
+        Thread {
+            val max = com.code.ide.syntax.CustomModes.MAX_BYTES
+            val bytes = try {
+                app.contentResolver.openInputStream(uri)?.use { input ->
+                    val out = java.io.ByteArrayOutputStream(); val buf = ByteArray(8192); var n: Int
+                    while (input.read(buf).also { n = it } > 0) { out.write(buf, 0, n); if (out.size() > max) break }
+                    out.toByteArray() }
+            } catch (e: Exception) { null }
+            val check = if (bytes == null) null else com.code.ide.syntax.CustomModes.validate(bytes)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                when {
+                    bytes == null -> Toast.makeText(this, t("custom_modes_err_read"), Toast.LENGTH_LONG).show()
+                    !check!!.ok -> modeError(check.errors.joinToString("\n") { errText(it) })
+                    else -> modeForm(bytes, fileName, check)
+                }
+            }
+        }.start()
+    }
+
+    private fun errText(e: String) = when (e) {
+        "too_big" -> AppUi.text(this, "custom_modes_err_too_big", com.code.ide.syntax.CustomModes.MAX_BYTES / 1024)
+        "empty", "root" -> t("custom_modes_err_root"); "no_rules" -> t("custom_modes_err_no_rules")
+        "name" -> t("custom_modes_err_name"); "name_taken" -> t("custom_modes_err_name_taken")
+        "limit" -> AppUi.text(this, "custom_modes_err_limit", com.code.ide.syntax.CustomModes.MAX_MODES)
+        "io" -> t("custom_modes_err_read"); else -> e
+    }
+
+    private fun modeError(msg: String) {
+        AppUi.show(AlertDialog.Builder(this).setTitle(t("custom_modes_invalid")).setMessage(msg).setPositiveButton(android.R.string.ok, null))
+    }
+
+    private fun modeForm(bytes: ByteArray, fileName: String, check: com.code.ide.syntax.CustomModes.Check) {
+        val CM = com.code.ide.syntax.CustomModes
+        val base = CM.nameFrom(fileName) ?: "custom"
+        fun field(hint: String, value: String) = EditText(this).apply { setSingleLine(); this.hint = hint; setText(value) }
+        val name = field(t("custom_modes_name"), base)
+        val label = field(t("custom_modes_label"), base.replaceFirstChar { it.uppercase() })
+        val glob = field(t("custom_modes_glob"), check.props["filenameGlob"] ?: "*.$base")
+        val first = field(t("custom_modes_first_line"), check.props["firstlineGlob"] ?: "")
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(24), dp(8), dp(24), 0)
+            addView(TextView(this@Preferences).apply { text = AppUi.text(this@Preferences, "custom_modes_valid", check.ruleSets, check.rules) })
+            for (f in listOf(name, label, glob, first)) addView(AppUi.labeled(f))
+        }
+        AppUi.applyFont(box)
+        val dialog = AppUi.show(AlertDialog.Builder(this).setTitle(t("custom_modes_import")).setView(ScrollView(this).apply { addView(box) })
+            .setNegativeButton(android.R.string.cancel, null).setPositiveButton(t("custom_modes_save"), null))
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener {
+            val n = name.text.toString().trim().lowercase()
+            if (!CM.validName(n)) { name.error = t("custom_modes_err_name"); return@setOnClickListener }
+            val entry = com.code.ide.syntax.CustomModes.Entry(n, label.text.toString().trim().ifEmpty { n }, glob.text.toString().trim(), first.text.toString().trim())
+            val app = applicationContext
+            Thread {
+                val err = try { CM.save(app, bytes, entry) } catch (e: Exception) { e.toString() }
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    if (err == null) {
+                        dialog.dismiss()
+                        Toast.makeText(this, AppUi.text(this, "custom_modes_added", entry.label), Toast.LENGTH_SHORT).show()
+                        rebuild()
+                    } else modeError(err.split('\n').joinToString("\n") { errText(it) })
+                }
+            }.start()
+        }
+    }
+
+    // --- Diagnostyka -----------------------------------------------------------------------------------------
+
+    private var diagRunning: java.util.concurrent.atomic.AtomicBoolean? = null
+    private var diagLast: java.io.File? = null
+
+    private fun diagnostics() {
+        row(null, t("diag_about"), t("diag_about_summary")) {}
+        lateinit var status: Row
+        status = row("ic_sheet_keys", t("diag_run"), if (diagRunning != null) t("diag_running") else t("diag_run_summary")) {
+            if (diagRunning != null) return@row
+            val cancel = java.util.concurrent.atomic.AtomicBoolean(false)
+            diagRunning = cancel
+            status.sub.text = t("diag_running")
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            val app = applicationContext
+            Thread({
+                val result = try { com.code.ide.diag.Diagnostics.run(app, cancel) { step, i, n ->
+                    runOnUiThread { if (!isDestroyed) status.sub.text = AppUi.text(this, "diag_progress", i, n, step) } }
+                } catch (e: Throwable) { org.json.JSONObject().put("error", e.toString()) }
+                val file = try { com.code.ide.diag.Diagnostics.save(app, result) } catch (e: Exception) { null }
+                runOnUiThread {
+                    diagRunning = null
+                    if (isDestroyed) return@runOnUiThread
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    diagLast = file
+                    status.sub.text = if (file != null) AppUi.text(this, "diag_done", result.optLong("duration_ms") / 1000, result.optJSONArray("errors")?.length() ?: 0)
+                        else t("diag_failed")
+                    if (file != null) exportDiagPick(file)
+                }
+            }, "CodeIDE-Diagnostics").apply { priority = Thread.NORM_PRIORITY; start() }
+        }
+        val dir = java.io.File(filesDir, "diagnostics")
+        val files = dir.listFiles { f -> f.name.startsWith("diag-") }?.sortedByDescending { it.lastModified() }.orEmpty()
+        if (files.isNotEmpty()) header("diag_results")
+        for (f in files) {
+            row(null, android.text.format.DateFormat.getDateFormat(this).format(java.util.Date(f.lastModified())) + " " +
+                android.text.format.DateFormat.getTimeFormat(this).format(java.util.Date(f.lastModified())),
+                "${f.length() / 1024} KB · ${t("diag_export")}") { exportDiagPick(f) }
+        }
+    }
+
+    private fun exportDiagPick(f: java.io.File) {
+        diagLast = f
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json")
+            .putExtra(Intent.EXTRA_TITLE, "code-ide-" + f.name)
+        @Suppress("DEPRECATION") startActivityForResult(intent, REQUEST_DIAG_EXPORT)
+    }
+
+    private fun exportDiag(uri: android.net.Uri) {
+        val f = diagLast ?: return
+        try {
+            contentResolver.openOutputStream(uri, "wt")?.use { out -> f.inputStream().use { it.copyTo(out) } }
+            Toast.makeText(this, t("diag_exported"), Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, t("diag_export_failed"), Toast.LENGTH_LONG).show()
+        }
     }
 
     // --- wiersze ---------------------------------------------------------------------------------------------
@@ -444,7 +605,11 @@ class Preferences : Activity() {
         private const val EDITOR = "editor"
         private const val SHORTCUTS = "shortcuts"
         const val UPDATES = "updates"
+        private const val SYNTAX = "syntax"
+        private const val DIAGNOSTICS = "diagnostics"
         private const val REQUEST_FONT = 0x7e03
+        private const val REQUEST_MODE = 0x7e04
+        private const val REQUEST_DIAG_EXPORT = 0x7e05
 
         /** Kategorie i skróty z rejestru [EditorKeys.ACTIONS] (klucz, napis, domyślny CSV ctrl,shift,alt,kod). */
         @JvmField

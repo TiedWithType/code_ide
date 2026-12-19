@@ -1,0 +1,186 @@
+package com.code.ide.syntax
+
+import android.content.Context
+import com.code.ide.util.AppLog
+import org.json.JSONArray
+import org.json.JSONObject
+import org.xml.sax.Attributes
+import org.xml.sax.InputSource
+import org.xml.sax.SAXParseException
+import org.xml.sax.helpers.DefaultHandler
+import java.io.ByteArrayInputStream
+import java.io.File
+import java.io.StringReader
+import java.util.Locale
+import javax.xml.parsers.SAXParserFactory
+
+/**
+ * SYN2: własne tryby składni (jEdit xmode XML) importowane na urządzeniu.
+ * Pliki w filesDir/syntax-custom/<nazwa>.xml, opis w catalog.json (nazwa, etykieta, glob nazwy, glob 1. linii).
+ * Tryby trafiają do [ModeProvider] po katalogu wbudowanym; plik jest czytany przy pierwszym użyciu jak tryby z APK.
+ */
+object CustomModes {
+    const val MAX_BYTES = 256 * 1024
+    const val MAX_MODES = 32
+    private const val DIR = "syntax-custom"
+    private const val CATALOG = "catalog.json"
+    private val NAME = Regex("[a-z0-9][a-z0-9_+.-]{0,39}")
+
+    class Entry(val name: String, val label: String, val glob: String, val firstLine: String) {
+        fun toJson(): JSONObject = JSONObject().put("name", name).put("label", label).put("glob", glob).put("firstLine", firstLine)
+    }
+
+    /** Wynik walidacji: błędy (puste = poprawny) i liczba reguł / zestawów reguł. */
+    class Check(val errors: List<String>, val rules: Int, val ruleSets: Int, val props: Map<String, String>) {
+        val ok get() = errors.isEmpty()
+    }
+
+    fun dir(context: Context): File = File(context.filesDir, DIR)
+
+    /** Wpisy z catalog.json (uszkodzony plik = brak własnych trybów). */
+    fun list(context: Context): List<Entry> = parseCatalog(File(dir(context), CATALOG).takeIf { it.isFile }?.readText() ?: "")
+
+    fun parseCatalog(text: String): List<Entry> = try {
+        val a = if (text.isBlank()) JSONArray() else JSONArray(text)
+        (0 until a.length()).mapNotNull { i ->
+            val o = a.optJSONObject(i) ?: return@mapNotNull null
+            val n = o.optString("name")
+            if (!NAME.matches(n)) null else Entry(n, o.optString("label", n), o.optString("glob"), o.optString("firstLine"))
+        }
+    } catch (e: Exception) {
+        emptyList()
+    }
+
+    fun catalogJson(entries: List<Entry>): String = JSONArray().apply { entries.forEach { put(it.toJson()) } }.toString(1)
+
+    /** Nazwa trybu z nazwy pliku: małe litery, dozwolone znaki, bez rozszerzenia (null, gdy nic nie zostaje). */
+    fun nameFrom(fileName: String): String? {
+        val base = fileName.substringAfterLast('/').substringBeforeLast('.').lowercase(Locale.ROOT)
+            .replace(Regex("[^a-z0-9_+.-]+"), "-").trim('-', '.')
+        return base.take(40).takeIf { NAME.matches(it) }
+    }
+
+    fun validName(name: String) = NAME.matches(name)
+
+    /**
+     * Walidacja bez kontekstu (testy hosta i urządzenie): rozmiar, poprawny XML bez zewnętrznych encji,
+     * korzeń MODE, co najmniej jeden RULES, poprawne wyrażenia regularne (SEQ_REGEXP, SPAN_REGEXP/BEGIN, EOL_SPAN_REGEXP, HASH_CHAR…).
+     */
+    fun validate(bytes: ByteArray): Check {
+        val errors = ArrayList<String>()
+        if (bytes.isEmpty()) return Check(listOf("empty"), 0, 0, emptyMap())
+        if (bytes.size > MAX_BYTES) return Check(listOf("too_big"), 0, 0, emptyMap())
+        var root: String? = null
+        var rules = 0; var ruleSets = 0
+        val props = LinkedHashMap<String, String>()
+        val text = StringBuilder()
+        var regexTag: String? = null
+        val handler = object : DefaultHandler() {
+            override fun resolveEntity(publicId: String?, systemId: String?) = InputSource(StringReader(""))   // bez DTD z sieci/dysku
+            override fun startElement(uri: String?, localName: String?, qName: String, attrs: Attributes) {
+                if (root == null) root = qName
+                when (qName) {
+                    "RULES" -> ruleSets++
+                    "PROPERTY" -> attrs.getValue("NAME")?.let { props[it] = attrs.getValue("VALUE") ?: "" }
+                    "SEQ", "SPAN", "EOL_SPAN", "MARK_FOLLOWING", "MARK_PREVIOUS", "KEYWORDS", "IMPORT" -> rules++
+                    "SEQ_REGEXP", "EOL_SPAN_REGEXP", "SPAN_REGEXP" -> rules++
+                }
+                if (qName == "SEQ_REGEXP" || qName == "EOL_SPAN_REGEXP") regexTag = qName
+                if (qName == "BEGIN" && regexParent) regexTag = "SPAN_REGEXP"
+                if (qName == "SPAN_REGEXP") regexParent = true
+                attrs.getValue("DIGIT_RE")?.let { checkRegex("DIGIT_RE", it) }
+                text.setLength(0)
+            }
+            var regexParent = false
+            override fun characters(ch: CharArray, start: Int, length: Int) { text.append(ch, start, length) }
+            override fun endElement(uri: String?, localName: String?, qName: String) {
+                if (regexTag != null && (qName == "SEQ_REGEXP" || qName == "EOL_SPAN_REGEXP" || qName == "BEGIN")) {
+                    checkRegex(regexTag!!, text.toString()); regexTag = null
+                }
+                if (qName == "SPAN_REGEXP") regexParent = false
+            }
+            fun checkRegex(tag: String, re: String) {
+                try { java.util.regex.Pattern.compile(re) } catch (e: java.util.regex.PatternSyntaxException) {
+                    if (errors.size < 10) errors.add("regex $tag: ${e.description} :: ${re.take(80)}")
+                }
+            }
+        }
+        try {
+            val f = SAXParserFactory.newInstance()
+            try { f.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false) } catch (_: Exception) {}
+            val r = f.newSAXParser().xmlReader
+            r.contentHandler = handler; r.entityResolver = handler; r.errorHandler = handler
+            r.parse(InputSource(ByteArrayInputStream(bytes)))
+        } catch (e: SAXParseException) {
+            errors.add("xml ${e.lineNumber}:${e.columnNumber}: ${e.message}")
+        } catch (e: Exception) {
+            errors.add("xml: ${e.message}")
+        }
+        if (errors.isEmpty() && root != "MODE") errors.add("root")
+        if (errors.isEmpty() && ruleSets == 0) errors.add("no_rules")
+        return Check(errors, rules, ruleSets, props)
+    }
+
+    /** Dodaje własne tryby do [ModeProvider.instance] (po katalogu wbudowanym; nazwa wbudowana nie jest nadpisywana). */
+    @JvmStatic
+    fun register(context: Context) {
+        val d = dir(context)
+        for (e in list(context)) {
+            val f = File(d, "${e.name}.xml")
+            if (!f.isFile) continue
+            val old = ModeProvider.instance.getMode(e.name)
+            if (old != null && old.getProperty("custom") == null) continue
+            val m = Mode(e.name)
+            m.setProperty("label", e.label)
+            m.setProperty("file", f.absolutePath)
+            m.setProperty("custom", "1")
+            if (e.glob.isNotEmpty()) m.setProperty("filenameGlob", e.glob)
+            if (e.firstLine.isNotEmpty()) m.setProperty("firstlineGlob", e.firstLine)
+            m.init()
+            ModeProvider.instance.addMode(m)
+        }
+    }
+
+    /** Błędy wczytania trybu silnikiem aplikacji (XModeHandler), np. nieznany typ tokenu lub brakujący DELEGATE. */
+    fun trialLoad(context: Context, name: String, file: File): List<String> {
+        val errors = ArrayList<String>()
+        val m = Mode(name).apply { setProperty("file", file.absolutePath) }
+        ModeProvider.instance.loadMode(context, m, object : XModeHandler(name, context) {
+            override fun error(what: String, subst: Any?) { if (errors.size < 10) errors.add("$what ${subst ?: ""}".trim()) }
+            override fun getTokenMarker(modeName: String): TokenMarker? = ModeProvider.instance.getMode(modeName)?.getTokenMarker(context)
+        })
+        return errors
+    }
+
+    /** Zapisuje tryb (po walidacji); null = OK, inaczej klucz błędu / opis. Nazwa trybu wbudowanego jest zajęta. */
+    @Synchronized
+    fun save(context: Context, bytes: ByteArray, entry: Entry): String? {
+        if (!validName(entry.name)) return "name"
+        val existing = ModeProvider.instance.getMode(entry.name)
+        if (existing != null && existing.getProperty("custom") == null) return "name_taken"
+        val check = validate(bytes)
+        if (!check.ok) return check.errors.joinToString("\n")
+        val all = list(context).filter { it.name != entry.name }
+        if (all.size >= MAX_MODES) return "limit"
+        val d = dir(context).apply { mkdirs() }
+        val tmp = File(d, "${entry.name}.xml.tmp")
+        tmp.writeBytes(bytes)
+        val trial = try { trialLoad(context, entry.name, tmp) } catch (e: Exception) { listOf(e.toString()) }
+        if (trial.isNotEmpty()) { tmp.delete(); return trial.joinToString("\n") }
+        val f = File(d, "${entry.name}.xml")
+        if (!tmp.renameTo(f)) { f.delete(); if (!tmp.renameTo(f)) { tmp.delete(); return "io" } }
+        File(d, CATALOG).writeText(catalogJson(all + entry))
+        register(context)
+        return null
+    }
+
+    @Synchronized
+    fun remove(context: Context, name: String) {
+        val d = dir(context)
+        File(d, "$name.xml").delete()
+        File(d, CATALOG).writeText(catalogJson(list(context).filter { it.name != name }))
+        val m = ModeProvider.instance.getMode(name)
+        if (m?.getProperty("custom") != null) ModeProvider.instance.removeMode(name)
+        try { com.code.ide.theme.Theme.loadModeCatalog(context) } catch (e: Exception) { AppLog.e("CodeIDE", "catalog", e) }
+    }
+}

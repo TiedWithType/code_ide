@@ -1,8 +1,8 @@
 #!/bin/sh
 # Testy hosta (JVM, bez urządzenia): czysta logika Kotlin (HostTests.kt).
 # Zmienne: ANDROID_JAR, KOTLINC, KOTLIN_STDLIB, JSON_JAR (org.json dla JVM, np. org.json:json:20240303).
-# Opcjonalnie BASE_APK (APK poprzedniego wydania) + D2J: rdzeń bufora ze smali (com/code/ide/compat: PieceTable,
-# LineIndex, ChunkedCharSequence…) przez dex2jar przed stubami – test BufferCore; bez BASE_APK jest pomijany.
+# Rdzeń bufora (PieceTable, PieceTableEditable, LineIndex, ChunkedCharSequence, Grow) jest w Kotlinie od 2.2.0 (BUF1),
+# więc test BufferCore nie potrzebuje już APK bazy (dex2jar).
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd); P="$HERE/../patches"
 W=$(mktemp -d); mkdir -p "$W/stubs" "$W/kt" "$W/t" "$W/deps"
@@ -14,8 +14,7 @@ for path in $(grep -v '^#' "$P/deps.txt" | awk 'NF {print $1}'); do
   echo "$sum  $f" | sha256sum -c --quiet - || { echo "błędna suma SHA-256: $f" >&2; exit 1; }
   case "$f" in *.aar) j="$W/deps/$(basename "$f" .aar).jar"; unzip -q -o -p "$f" classes.jar > "$j"; CP="$CP:$j";; *) CP="$CP:$f";; esac
 done
-javac -nowarn -source 11 -target 11 -cp "$ANDROID_JAR" -d "$W/stubs" $(find "$P/stubs" -name '*.java') 2>/dev/null
-# stuby Kotlin (R: pola @JvmField var) – tylko do kompilacji, jak stuby Java (te zostają: wołania statyczne compat)
+# stub R (Kotlin, pola @JvmField var) – tylko do kompilacji; stubów Java nie ma od BUF1 (rdzeń bufora w Kotlinie)
 "$KOTLINC" -jvm-target 11 -nowarn -cp "$ANDROID_JAR:$W/stubs" -d "$W/stubs" $(find "$P/stubs" -name '*.kt') 2>&1 | grep -v '^warning' || true
 "$KOTLINC" -jvm-target 11 -nowarn -cp "$ANDROID_JAR:$W/stubs$CP" -d "$W/kt" $(find "$P/kotlin" -name "*.kt") 2>&1 | grep -v '^warning' || true
 "$KOTLINC" -jvm-target 11 -nowarn -Xfriend-paths="$W/kt" -cp "$W/kt:$JSON_JAR:$ANDROID_JAR:$W/stubs" -d "$W/t" "$HERE/HostTests.kt" 2>&1 | grep -v '^warning' || true
@@ -23,16 +22,6 @@ javac -nowarn -source 11 -target 11 -cp "$ANDROID_JAR" -d "$W/stubs" $(find "$P/
 python3 -I "$P/apply.py" --compile-modes "$HERE/../../../assets/syntax/modes" "$W/modes-bin" "$W/modes-min"
 cp -r "$W/modes-bin" "$W/modes-py" && python3 -I "$P/apply.py" --decompile-modes "$W/modes-py"
 python3 -I "$P/apply.py" --pack-modes "$HERE/../../../assets/syntax/modes" "$W/modes.pack"
-REAL=""; JVMOPT=""
-if [ -n "${BASE_APK:-}" ]; then
-  mkdir -p "$W/apk" "$W/real"; (cd "$W/apk" && unzip -q -o "$BASE_APK" 'classes*.dex')
-  for d in "$W"/apk/classes*.dex; do
-    java -cp "$D2J/*" com.googlecode.dex2jar.tools.Dex2jarCmd -f -o "$d.jar" "$d" >/dev/null 2>&1
-    (cd "$W/real" && unzip -q -o "$d.jar" 'com/code/ide/compat/PieceTable*' 'com/code/ide/compat/LineIndex*' \
-       'com/code/ide/compat/ChunkedCharSequence*' 'com/code/ide/compat/Grow*' 2>/dev/null) || true
-  done
-  REAL="$W/real:"; JVMOPT="-XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote"   # dex2jar: bez StackMapTable
-fi
 # org.json z JSON_JAR przed android.jar (w android.jar są tylko zaślepki)
-java $JVMOPT -Dfile.encoding=UTF-8 -Dmodes.bin="$W/modes-bin" -Dmodes.pack="$W/modes.pack" -Dmodes.py="$W/modes-py" -Dmodes.xml="$W/modes-min" -cp "$W/t:$W/kt:$JSON_JAR:$KOTLIN_STDLIB:$REAL$W/stubs:$ANDROID_JAR" com.code.ide.compat.HostTestsKt
+java -Dfile.encoding=UTF-8 -Dmodes.bin="$W/modes-bin" -Dmodes.pack="$W/modes.pack" -Dmodes.py="$W/modes-py" -Dmodes.xml="$W/modes-min" -cp "$W/t:$W/kt:$JSON_JAR:$KOTLIN_STDLIB:$W/stubs:$ANDROID_JAR" com.code.ide.compat.HostTestsKt
 rm -rf "$W"

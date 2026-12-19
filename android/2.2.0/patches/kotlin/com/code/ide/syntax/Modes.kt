@@ -141,6 +141,8 @@ class ModeProvider {
 
     fun removeAll() = modes.clear()
 
+    fun removeMode(name: String) { modes.remove(name) }
+
     fun getModeForFile(fileName: String?, firstLine: String?): Mode? = getModeForFile(null, fileName, firstLine)
 
     /** Several matches: exact glob name, then glob + first line, then glob, then the last-defined mode. */
@@ -170,7 +172,8 @@ class ModeProvider {
         val file = mode.getProperty("file") as String?
         mode.setTokenMarker(handler.getTokenMarker())
         val input = try {
-            BufferedInputStream(ModePack.open(context.assets, file ?: ""))
+            // SYN2: własny tryb ma ścieżkę bezwzględną (filesDir/syntax-custom), wbudowane – modes.bin / assets
+            BufferedInputStream(if (file != null && file.startsWith("/")) FileInputStream(file) else ModePack.open(context.assets, file ?: ""))
         } catch (e: Exception) {
             AppLog.e(TAG, "mode $file", e)
             return

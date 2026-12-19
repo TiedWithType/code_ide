@@ -109,6 +109,7 @@ object EditorMenu {
         row("save_as", "action_bar_save_as", d != null) { action("action_save_as") }
         row("share_action", "external_send_file", canShare(d)) { action("action_share") }
         row("ic_sheet_keys", "format_json_title") { action("action_format_json") }
+        row("ic_menu_sort_alphabetically", "symbols_title") { action("action_symbols") }   // NAV1
         divider()
         val p = prefs(a)
         for (t in TOGGLES) {

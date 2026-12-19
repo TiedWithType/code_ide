@@ -402,9 +402,55 @@ SHORTCUT_STRINGS = {
     'values-pl': {'shortcut_none': 'Brak skrótu', 'shortcut_remove': 'Usuń skrót', 'shortcut_default': 'Przywróć domyślny'},
 }
 
+# NAV1 (symbole), SYN2 (własne tryby składni), Diagnostyka
+FEATURE_STRINGS = {
+    'values': {
+        'symbols_title': 'Symbols', 'symbols_filter': 'Filter', 'symbols_working': 'Searching…', 'symbols_none': 'No symbols found',
+        'custom_modes_title': 'Custom syntax modes', 'custom_modes_summary': 'Import jEdit mode files (XML)',
+        'custom_modes_import': 'Import mode (XML)', 'custom_modes_import_summary': 'jEdit xmode file up to %1$d KB, checked before saving',
+        'custom_modes_empty': 'No custom modes yet', 'custom_modes_installed': 'Installed modes',
+        'custom_modes_remove': 'Remove', 'custom_modes_remove_confirm': 'Remove the mode %1$s?',
+        'custom_modes_err_read': 'Could not read the file', 'custom_modes_err_too_big': 'The file is larger than %1$d KB',
+        'custom_modes_err_root': 'Not a jEdit mode: the root element must be MODE',
+        'custom_modes_err_no_rules': 'The mode has no RULES', 'custom_modes_err_name': 'Name: lowercase letters, digits and _ + . - (up to 40)',
+        'custom_modes_err_name_taken': 'A built-in mode has this name', 'custom_modes_err_limit': 'Up to %1$d custom modes',
+        'custom_modes_invalid': 'Invalid mode', 'custom_modes_name': 'Name (id)', 'custom_modes_label': 'Label in the syntax list',
+        'custom_modes_glob': 'File name glob, e.g. *.{foo,bar}', 'custom_modes_first_line': 'First line glob (optional), e.g. #!*foo*',
+        'custom_modes_valid': 'Valid mode: %1$d rule sets, %2$d rules', 'custom_modes_save': 'Save', 'custom_modes_added': 'Mode %1$s added',
+        'diag_title': 'Diagnostics', 'diag_summary': 'Measurements and self-tests, result as a JSON file',
+        'diag_about': 'What is measured',
+        'diag_about_summary': 'Syntax highlighting of long files, buffers around the 256 Ki threshold, reading 1 and 10 MB files, loading all syntax modes, syntax detection, symbols and custom modes. Takes about a minute; keep the screen on.',
+        'diag_run': 'Run diagnostics', 'diag_run_summary': 'Runs in the background, then asks where to save the JSON file',
+        'diag_running': 'Running…', 'diag_progress': '%1$d/%2$d: %3$s', 'diag_done': 'Done in %1$d s, errors: %2$d',
+        'diag_failed': 'Diagnostics failed', 'diag_results': 'Results', 'diag_export': 'Save as file',
+        'diag_exported': 'Diagnostics saved', 'diag_export_failed': 'Could not save the file',
+    },
+    'values-pl': {
+        'symbols_title': 'Symbole', 'symbols_filter': 'Filtr', 'symbols_working': 'Szukanie…', 'symbols_none': 'Nie znaleziono symboli',
+        'custom_modes_title': 'Własne tryby składni', 'custom_modes_summary': 'Import plików trybów jEdit (XML)',
+        'custom_modes_import': 'Importuj tryb (XML)', 'custom_modes_import_summary': 'Plik xmode jEdit do %1$d KB, sprawdzany przed zapisem',
+        'custom_modes_empty': 'Brak własnych trybów', 'custom_modes_installed': 'Zainstalowane tryby',
+        'custom_modes_remove': 'Usuń', 'custom_modes_remove_confirm': 'Usunąć tryb %1$s?',
+        'custom_modes_err_read': 'Nie udało się odczytać pliku', 'custom_modes_err_too_big': 'Plik jest większy niż %1$d KB',
+        'custom_modes_err_root': 'To nie jest tryb jEdit: elementem głównym musi być MODE',
+        'custom_modes_err_no_rules': 'Tryb nie ma sekcji RULES', 'custom_modes_err_name': 'Nazwa: małe litery, cyfry oraz _ + . - (do 40)',
+        'custom_modes_err_name_taken': 'Tę nazwę ma tryb wbudowany', 'custom_modes_err_limit': 'Najwyżej %1$d własnych trybów',
+        'custom_modes_invalid': 'Niepoprawny tryb', 'custom_modes_name': 'Nazwa (id)', 'custom_modes_label': 'Etykieta na liście składni',
+        'custom_modes_glob': 'Wzorzec nazwy pliku, np. *.{foo,bar}', 'custom_modes_first_line': 'Wzorzec 1. linii (opcjonalnie), np. #!*foo*',
+        'custom_modes_valid': 'Poprawny tryb: %1$d zestawów reguł, %2$d reguł', 'custom_modes_save': 'Zapisz', 'custom_modes_added': 'Dodano tryb %1$s',
+        'diag_title': 'Diagnostyka', 'diag_summary': 'Pomiary i autotesty, wynik w pliku JSON',
+        'diag_about': 'Co jest mierzone',
+        'diag_about_summary': 'Kolorowanie składni długich plików, bufory wokół progu 256 Ki, odczyt plików 1 i 10 MB, wczytanie wszystkich trybów składni, rozpoznawanie składni, symbole i własne tryby. Trwa około minuty; ekran pozostaje włączony.',
+        'diag_run': 'Uruchom diagnostykę', 'diag_run_summary': 'Działa w tle, potem pyta, gdzie zapisać plik JSON',
+        'diag_running': 'Trwa…', 'diag_progress': '%1$d/%2$d: %3$s', 'diag_done': 'Gotowe w %1$d s, błędów: %2$d',
+        'diag_failed': 'Diagnostyka nie powiodła się', 'diag_results': 'Wyniki', 'diag_export': 'Zapisz jako plik',
+        'diag_exported': 'Zapisano diagnostykę', 'diag_export_failed': 'Nie udało się zapisać pliku',
+    },
+}
+
 
 # Napisy, których kod 2.2.0 potrzebuje: brakujące w bazie są dodawane (EN/PL), istniejące zostają; RENAME – nowa treść.
-STRINGS = {d: {**UPDATE_STRINGS[d], **SHORTCUT_STRINGS[d]} for d in ('values', 'values-pl')}
+STRINGS = {d: {**UPDATE_STRINGS[d], **SHORTCUT_STRINGS[d], **FEATURE_STRINGS[d]} for d in ('values', 'values-pl')}
 RENAME = {'values': {'pref_font_face': 'Font', 'theme_import_summary': 'A .json file or a .zip archive with the theme JSON and its fonts'},
           'values-pl': {'pref_font_face': 'Czcionka', 'theme_import_summary': 'Plik .json lub archiwum .zip z plikiem JSON motywu i czcionkami'}}
 
@@ -424,7 +470,26 @@ def ensure_strings(R):
             s2 = re.sub(r'(<string name="%s">)[^<]*(</string>)' % k, lambda m: m.group(1) + v + m.group(2), s, count=1)
             assert v in s2, k; renamed += s2 != s; s = s2
         wr(p, s)
-    print(f'  napisy: +{added} (F4–F6, Ctrl+C/X/V/A, formatowanie JSON), zmienione {renamed} (Czcionka, opis importu motywu)')
+    print(f'  napisy: +{added} (F4–F6, Ctrl+C/X/V/A, formatowanie JSON, NAV1, SYN2, Diagnostyka), zmienione {renamed} (Czcionka, opis importu motywu)')
+
+
+BUF1_CLASSES = ('PieceTable', 'PieceTableEditable', 'Grow', 'ChunkedCharSequence', 'LineIndex')
+
+
+def buf1_remove_smali(R):
+    """BUF1: rdzeń bufora jest w Kotlinie (classes3.dex) – smali com/code/ide/compat z bazy 2.1.0 usuwane."""
+    files = [f for d in R.glob('smali*') for f in (d/'com/code/ide/compat').glob('*.smali')
+             if f.stem.split('$')[0] in BUF1_CLASSES]
+    assert files, 'brak smali rdzenia bufora w bazie'
+    names = {'Lcom/code/ide/compat/%s' % f.stem for f in files}
+    for f in files: f.unlink()
+    # żadna pozostała klasa smali nie może się do nich odwoływać (wołania są teraz tylko z Kotlina)
+    for d in R.glob('smali*'):
+        for f in d.rglob('*.smali'):
+            t = rd(f)
+            for n in names:
+                assert n + ';' not in t and n + '$' not in t, f'{f}: odwołanie do {n}'
+    print(f'  BUF1: usunięto {len(files)} klas smali rdzenia bufora (PieceTable…, Kotlin w classes3.dex)')
 
 
 def modes_pack(R, repo):
@@ -442,6 +507,7 @@ def main(root, patch):
     fonts_pack(R, repo)
     modes_pack(R, repo)
     clean1_dead(R)
+    buf1_remove_smali(R)
     aud2_themes_pack(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     (R/'assets/colorpicker/index.html').write_bytes((P/'assets/colorpicker/index.html').read_bytes())

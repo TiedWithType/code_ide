@@ -19,8 +19,7 @@ for path in $(grep -v '^#' "$P/deps.txt" | awk 'NF {print $1}'); do
     *) ANN="$f"; CP="$CP:$f" ;;   # adnotacje: tylko do kompilacji
   esac
 done
-javac -nowarn -source 11 -target 11 -cp "$ANDROID_JAR" -d "$W/stubs" $(find "$P/stubs" -name '*.java') 2>/dev/null
-# stuby Kotlin (R: pola @JvmField var) – tylko do kompilacji, jak stuby Java (te zostają: wołania statyczne compat)
+# stub R (Kotlin, pola @JvmField var) – tylko do kompilacji; stubów Java nie ma od BUF1 (rdzeń bufora w Kotlinie)
 "$KOTLINC" -jvm-target 11 -nowarn -cp "$ANDROID_JAR:$W/stubs" -d "$W/stubs" $(find "$P/stubs" -name '*.kt') 2>&1 | grep -v '^warning' || true
 "$KOTLINC" -jvm-target 11 -no-reflect -Xno-param-assertions -Xno-call-assertions -Xno-receiver-assertions -cp "$ANDROID_JAR:$W/stubs$CP" -d "$W/kt" $(find "$P/kotlin" -name '*.kt') 2>&1 | grep -v '^warning: unable to find' || true
 (cd "$W/kt" && jar cf ../kt.jar .) && (cd "$W/stubs" && jar cf ../stubs.jar .)

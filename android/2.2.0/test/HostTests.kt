@@ -742,7 +742,7 @@ fun fileShare() {
 fun editorKeys() {
     val acts = com.code.ide.editor.EditorKeys.ACTIONS
     eq("EditorKeys: klucze unikalne", acts.map { it.key }.toSet().size, acts.size)
-    eq("EditorKeys: 33 skróty (bez *_enc i listy dokumentów)", acts.size, 33)
+    eq("EditorKeys: 34 skróty (bez *_enc i listy dokumentów; + Symbole)", acts.size, 34)
     check("EditorKeys: skróty schowka zarejestrowane",
         listOf("shortcut_cut", "shortcut_copy", "shortcut_paste", "shortcut_select_all").all { k -> acts.any { it.key == k } })
     check("EditorKeys: F4/F5 zarejestrowane",
@@ -753,7 +753,7 @@ fun editorKeys() {
     eq("EditorKeys: domyślne jak 1.0.0", listOf(d["shortcut_save_file"], d["shortcut_prev_tab"], d["shortcut_exit"]),
         listOf("1,0,0,47", "1,1,0,61", "1,1,0,45"))
     check("EditorKeys: bez listy dokumentów (M5d)", "shortcut_document_list" !in d)
-    eq("Ustawienia: grupy z rejestru", com.code.ide.settings.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 33)
+    eq("Ustawienia: grupy z rejestru", com.code.ide.settings.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 34)
 }
 
 fun previewUnmark() {
@@ -880,7 +880,7 @@ fun editorKeyFeatures() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "DiagSamples" to ::diagSamples)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
@@ -1175,7 +1175,6 @@ fun customFonts() {
 /** AUD1-10: rdzeń bufora (smali z APK bazy: PieceTable, LineIndex, ChunkedCharSequence) różnicowo względem StringBuilder.
  *  Uruchamiane, gdy run_host_tests.sh dostał BASE_APK (prawdziwe klasy przed stubami); inaczej pominięte. */
 fun bufferCore() {
-    if (com.code.ide.compat.PieceTable.of("x") == null) { println("BufferCore: pominięte (bez BASE_APK – same stuby)"); return }
     val rnd = java.util.Random(20261215)
     val alphabet = "ab \n\tżę😀{}"
     fun randomText(n: Int) = buildString { repeat(n) { append(alphabet[rnd.nextInt(alphabet.length)]) } }
@@ -1281,6 +1280,7 @@ fun updateInfo() {
 /** PredictContext: tryb z treści (bez wymuszonej składni i bez trafienia po nazwie). */
 fun predictContext() {
     val P = com.code.ide.syntax.PredictContext
+    eq("Predict: PHP z funkcjami (nie JavaScript)", P.guess("<?php\nfunction a() { return 1; }\nfunction b() {}\nconst X = 1;\n"), "php")
     eq("Predict: PHP", P.guess("<?php\necho 'x';\n?>\n<div>a</div>"), "php")
     eq("Predict: HTML doctype", P.guess("<!DOCTYPE html>\n<html><body><p>x</p></body></html>"), "html")
     eq("Predict: XML", P.guess("<?xml version=\"1.0\"?>\n<root><item a=\"1\"/></root>"), "xml")
@@ -1298,4 +1298,78 @@ fun predictContext() {
     eq("Predict: tryb spoza katalogu pominięty", P.guess("<?php echo 1;") { it != "php" }, null)
     val big = "x".repeat(10_000) + "<?php"
     eq("Predict: tylko pierwsze 4 KB", P.guess(big), null)
+}
+
+
+/** NAV1: symbole z wyrażeń per tryb (kolejność w pliku, jedna linia = jeden symbol, komentarze pominięte). */
+fun symbolsNav1() {
+    val S = com.code.ide.textops.Symbols
+    fun names(mode: String, text: String) = S.find(mode, text).map { "${it.kind}:${it.name}" }
+    eq("Symbols kotlin", names("kotlin", "package a\n\nclass Foo {\n    fun bar(x: Int) = x\n    companion object { }\n}\n// fun hidden()\nfun top() {}\nobject Single\ninterface Api\ntypealias Id = String\n"),
+        listOf("class:Foo", "fun:bar", "object:Companion", "fun:top", "object:Single", "interface:Api", "typealias:Id"))
+    eq("Symbols python", names("python", "class A:\n    def f(self):\n        pass\nasync def g():\n    pass\n# def no():\n"), listOf("class:A", "def:f", "def:g"))
+    eq("Symbols markdown", names("markdown", "# Tytuł\ntext\n## Sekcja ##\n```\n# nie (w bloku też liczy się jako nagłówek – bez parsera)\n```\n"),
+        listOf("h1:Tytuł", "h2:Sekcja", "h1:nie (w bloku też liczy się jako nagłówek – bez parsera)"))
+    eq("Symbols js", names("javascript", "export class Shape {\n  area() {\n    if (x) {\n    }\n  }\n}\nconst f = (a) => a;\nfunction g() {}\n"),
+        listOf("class:Shape", "method:area", "function:f", "function:g"))
+    eq("Symbols css", names("css", "body { margin: 0; }\n@media (max-width: 1px) {\n  .a > b { }\n}\n"), listOf("rule:body", "at-rule:@media (max-width: 1px)", "rule:.a > b"))
+    eq("Symbols sql", names("sql", "create table if not exists users (id int);\nCREATE OR REPLACE VIEW v AS select 1;\n"), listOf("table:users", "view:v"))
+    eq("Symbols java", names("java", "public class A {\n    private static int f(int x) {\n        return x;\n    }\n    if (a) {\n}\n"), listOf("class:A", "method:f"))
+    eq("Symbols c", names("c++", "#define N 3\nstruct P {\n};\nint main(int argc, char** argv) {\n  if (x) {\n  }\n  return 0;\n}\n"), listOf("macro:N", "struct:P", "function:main"))
+    eq("Symbols go", names("go", "package m\nfunc (s *S) Run() {}\nfunc main() {}\ntype S struct{}\n"), listOf("func:Run", "func:main", "type:S"))
+    eq("Symbols yaml", names("yaml", "name: x\nitems:\n  - a\nnested:\n  key: v\n"), listOf("key:name", "key:items", "key:nested"))
+    eq("Symbols tryb nieznany (ogólne)", names("nieznany", "function a() {}\nclass B\n"), listOf("function:a", "class:B"))
+    eq("Symbols pusty tekst", names("kotlin", ""), emptyList<String>())
+    val list = S.find("kotlin", "class A {\n    fun b() {}\n        fun c() {}\n}\n")
+    eq("Symbols linie i offsety", list.map { it.line to it.offset }, listOf(0 to 6, 1 to 18, 2 to 37))
+    eq("Symbols głębokość", S.depths(list).toList(), listOf(0, 1, 2))
+    val big = "fun f() {}\n".repeat(20_000)
+    val t = System.nanoTime(); val n = S.find("kotlin", big).size
+    check("Symbols: limit ${S.MAX_SYMBOLS} przy 20 000 funkcji", n == S.MAX_SYMBOLS) { "$n" }
+    check("Symbols: 220 KB w < 2 s", System.nanoTime() - t < 2_000_000_000L)
+    var calls = 0
+    check("Symbols: przerwanie", S.find("kotlin", big) { ++calls > 10 }.size < 50)
+}
+
+/** SYN2: walidacja xmode, katalog JSON, nazwa z pliku. */
+fun customModesSyn2() {
+    val C = com.code.ide.syntax.CustomModes
+    val good = """<?xml version="1.0"?>
+<!DOCTYPE MODE SYSTEM "xmode.dtd">
+<MODE><PROPS><PROPERTY NAME="lineComment" VALUE="#"/></PROPS>
+<RULES IGNORE_CASE="TRUE"><EOL_SPAN TYPE="COMMENT1">#</EOL_SPAN><SEQ_REGEXP TYPE="DIGIT">\d+</SEQ_REGEXP>
+<SPAN_REGEXP TYPE="LITERAL1" DELEGATE="x"><BEGIN>&lt;&lt;(\w+)</BEGIN><END>$1</END></SPAN_REGEXP>
+<KEYWORDS><KEYWORD1>if</KEYWORD1></KEYWORDS></RULES></MODE>"""
+    val ok = C.validate(good.toByteArray())
+    check("SYN2: poprawny tryb", ok.ok) { ok.errors.toString() }
+    eq("SYN2: liczba RULES", ok.ruleSets, 1)
+    check("SYN2: reguły policzone", ok.rules >= 4) { ok.rules.toString() }
+    eq("SYN2: PROPERTY", ok.props["lineComment"], "#")
+    eq("SYN2: zły regex", C.validate("<MODE><RULES><SEQ_REGEXP TYPE=\"DIGIT\">(</SEQ_REGEXP></RULES></MODE>".toByteArray()).errors.size, 1)
+    eq("SYN2: zły regex w BEGIN", C.validate("<MODE><RULES><SPAN_REGEXP><BEGIN>[a</BEGIN><END>x</END></SPAN_REGEXP></RULES></MODE>".toByteArray()).ok, false)
+    eq("SYN2: zły DIGIT_RE", C.validate("<MODE><RULES DIGIT_RE=\"(\"></RULES></MODE>".toByteArray()).ok, false)
+    eq("SYN2: korzeń inny niż MODE", C.validate("<ACTIONS><RULES/></ACTIONS>".toByteArray()).errors, listOf("root"))
+    eq("SYN2: bez RULES", C.validate("<MODE><PROPS/></MODE>".toByteArray()).errors, listOf("no_rules"))
+    check("SYN2: nie XML", !C.validate("{\"a\":1}".toByteArray()).ok)
+    eq("SYN2: pusty", C.validate(ByteArray(0)).errors, listOf("empty"))
+    eq("SYN2: za duży", C.validate(ByteArray(C.MAX_BYTES + 1) { ' '.code.toByte() }).errors, listOf("too_big"))
+    check("SYN2: encja zewnętrzna nie jest czytana", C.validate("<!DOCTYPE MODE [<!ENTITY x SYSTEM \"file:///etc/passwd\">]><MODE><RULES><SEQ TYPE=\"NULL\">&x;</SEQ></RULES></MODE>".toByteArray()).ok)
+    eq("SYN2: nazwa z pliku", C.nameFrom("/sdcard/My Lang.xml"), "my-lang")
+    eq("SYN2: nazwa z pliku bez znaków", C.nameFrom("###.xml"), null)
+    check("SYN2: nazwy", C.validName("foo+bar.v2") && !C.validName("Foo") && !C.validName("../x") && !C.validName(""))
+    val e = listOf(com.code.ide.syntax.CustomModes.Entry("foo", "Foo", "*.foo", ""), com.code.ide.syntax.CustomModes.Entry("bar", "Bar lang", "*.{bar,br}", "#!*bar*"))
+    eq("SYN2: katalog JSON w obie strony", C.parseCatalog(C.catalogJson(e)).map { "${it.name}|${it.label}|${it.glob}|${it.firstLine}" },
+        listOf("foo|Foo|*.foo|", "bar|Bar lang|*.{bar,br}|#!*bar*"))
+    eq("SYN2: uszkodzony katalog", C.parseCatalog("[{").size, 0)
+    eq("SYN2: wpis z niepoprawną nazwą pominięty", C.parseCatalog("[{\"name\":\"../x\"},{\"name\":\"ok\"}]").map { it.name }, listOf("ok"))
+}
+
+/** Diagnostyka: próbki trybów rozpoznawane przez PredictContext i dające symbole. */
+fun diagSamples() {
+    val D = com.code.ide.diag.Diagnostics
+    for ((mode, text) in D.SAMPLES) {
+        val g = com.code.ide.syntax.PredictContext.guess(text)
+        check("Diag: próbka $mode rozpoznana", g == mode || (mode == "typescript" && g == "javascript")) { "zgadnięto $g" }
+        if (mode != "json") check("Diag: próbka $mode ma symbole", com.code.ide.textops.Symbols.find(mode, text).isNotEmpty())
+    }
 }

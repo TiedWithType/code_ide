@@ -173,6 +173,7 @@ class Theme(private val id: String, private val builtin: Boolean) {
             } catch (e: IOException) {
                 AppLog.e("CodeIDE", "", e)
             }
+            try { com.code.ide.syntax.CustomModes.register(context) } catch (e: Exception) { AppLog.e("CodeIDE", "custom modes", e) }   // SYN2
         }
 
         /** Tryby do wyboru (nazwa trybu, etykieta z katalogu), posortowane wg etykiety; bez trybów pomocniczych. */

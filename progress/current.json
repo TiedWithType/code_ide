@@ -22,7 +22,7 @@
   "done": false
  },
  "step_5": {
-  "desc": "NAV1: okno listy symboli bieżącego pliku i przejście do symbolu, regex per tryb składni, bez parsera/LSP; graf między plikami odłożyć do Compose",
+  "desc": "NAV1: okno listy symboli bieżącego pliku i przejście do symbolu, regex per tryb składni, bez parsera/LSP; graf między plikami odłożyć do Compose — textops/Symbols.kt + editor/SymbolsDialog.kt (menu ⋮ i Ctrl+Shift+O), testy hosta; czeka na test urządzenia (DEVICE_TESTS 50)",
   "done": false
  },
  "step_6": {
@@ -30,8 +30,8 @@
   "done": false
  },
  "step_7": {
-  "desc": "BUF1: przenieść rdzeń PieceTable/Editable/Grow/ChunkedCharSequence/LineIndex ze smali do Kotlin; stary tabs.dat może być odrzucony bez błędu",
-  "done": false
+  "desc": "BUF1: przenieść rdzeń PieceTable/Editable/Grow/ChunkedCharSequence/LineIndex ze smali do Kotlin; stary tabs.dat może być odrzucony bez błędu — port w Kotlinie (compat/PieceTable, PieceTableEditable, Grow, ChunkedCharSequence, LineIndex), smali usunięte w apply.py, testy różnicowe vs smali 2.1.0 (PieceTable/LineIndex/Chunked 148 226, PieceTableEditable 50 000 operacji, 0 różnic), serializacja kart zgodna z 2.1.0",
+  "done": true
  },
  "step_8": {
   "desc": "BUF2: przeanalizować pełne kopie tekstu, pamięć i czas otwierania plików 1/10/50 MB; zapisać raport i wąskie gardła — raport docs/BUF2-raport.md (analiza kodu)",
@@ -46,7 +46,7 @@
   "done": true
  },
  "step_11": {
-  "desc": "SYN2: umożliwić import i walidację własnego xmode XML na urządzeniu, z globami, etykietą i limitem rozmiaru",
+  "desc": "SYN2: umożliwić import i walidację własnego xmode XML na urządzeniu, z globami, etykietą i limitem rozmiaru — syntax/CustomModes.kt + Ustawienia → Własne tryby składni, testy hosta walidatora; czeka na test urządzenia (DEVICE_TESTS 51)",
   "done": false
  },
  "step_12": {
@@ -57,7 +57,7 @@
   "desc": "SYN4: zmierzyć prototyp wspólnej tablicy napisów dla skompilowanych trybów i zdecydować o formacie modes.bin — pomiar: wspólna tablica +13,6% po zlib, format bez zmian (CODE_MAP)",
   "done": true
  },
- "progress": 62,
+ "progress": 64,
  "step_14": {
   "desc": "PredictContext: sprawdzić, czy składnia została jawnie wymuszona; jeśli nie, analizować zawartość edytora, automatycznie rozpoznać najbardziej prawdopodobny tryb składni i zastosować kolorowanie bez nadpisywania ręcznego wyboru użytkownika — syntax/PredictContext.kt + Document.predict, testy hosta",
   "done": true
@@ -65,5 +65,9 @@
  "step_15": {
   "desc": "Dodać i zweryfikować standardowe skróty edycji: Ctrl+C — Copy, Ctrl+X — Cut, Ctrl+V — Paste oraz Ctrl+A — Select All; obsłużyć poprawnie fokus edytora i nie przechwytywać skrótów, gdy aktywne jest inne pole tekstowe",
   "done": true
+ },
+ "step_16": {
+  "desc": "Diagnostyka w Ustawieniach: pomiary ANL1/AUD1-11 i autotesty w tle, eksport JSON do analizy (diag/Diagnostics.kt); wynik z telefonu rozstrzyga ANL1, AUD1-11 i testy NAV1/SYN2",
+  "done": false
  }
 }

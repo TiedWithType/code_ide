@@ -32,6 +32,7 @@ object EditorActions {
         "action_remove_duplicates" to { a -> LineActions.removeDuplicates(a, a.textEditor, a.emmetSyntaxName) },
         "action_find" to { a -> FindDialog.show(a) },
         "action_goto" to { a -> EditCommands.gotoLineDialog(a) },
+        "action_symbols" to { a -> SymbolsDialog.show(a) },   // NAV1
         "action_share" to { a -> send(a, a.compatDocument() as Document?) },
         "action_preview" to { a -> EditCommands.openInBrowser(a) },
         "action_create_shortcut" to { a -> EditCommands.createShortcut(a) },

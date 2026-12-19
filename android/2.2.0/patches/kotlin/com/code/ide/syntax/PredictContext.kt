@@ -62,7 +62,7 @@ object PredictContext {
             val n = rule.re.findAll(head).take(3).count()   // do 3 trafień na regułę: jedna linia nie przesądza
             if (n > 0) score.merge(rule.mode, rule.score * n, Int::plus)
         }
-        if ((score["php"] ?: 0) > 0) score.remove("html")   // PHP z HTML-em to nadal PHP
+        if ((score["php"] ?: 0) > 0) { score.remove("html"); score.remove("javascript") }   // PHP z HTML-em / funkcjami to nadal PHP
         if ((score["html"] ?: 0) > 0) score["xml"]?.let { score["xml"] = it / 2 }   // znaczniki HTML pasują też do XML
         val ranked = score.entries.filter { available(it.key) }.sortedByDescending { it.value }
         val best = ranked.firstOrNull() ?: return null
