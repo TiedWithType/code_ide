@@ -108,7 +108,6 @@ object EditorMenu {
         val d = a.compatDocument() as? Document
         row("save_as", "action_bar_save_as", d != null) { action("action_save_as") }
         row("share_action", "external_send_file", canShare(d)) { action("action_share") }
-        row("ic_sheet_keys", "format_json_title") { action("action_format_json") }
         divider()
         val p = prefs(a)
         for (t in TOGGLES) {

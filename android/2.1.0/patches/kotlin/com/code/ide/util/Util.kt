@@ -63,45 +63,27 @@ class Buttonizer : View.OnTouchListener {
 
 /** Editor font names as stored in preferences. */
 object FontTypes {
+    @JvmField val Anonymous = "DM Mono"
+    @JvmField val DejaVu = "Space Mono"
     @JvmField val DroidSans = "System Default"
+    @JvmField val SourceCode = "Fantasque Sans Mono"
 }
 
 object FontUtils {
-    /** Wbudowane czcionki: assets/fonts/fonts.psv (plik|nazwa), budowane z katalogu repo assets/fonts (apply.py fonts_pack). */
-    private var builtin: Map<String, String>? = null
+    private val assets = mapOf(
+        FontTypes.SourceCode to "fonts/fantasque-mono.ttf",
+        FontTypes.Anonymous to "fonts/dm-mono.ttf",
+        FontTypes.DejaVu to "fonts/space-mono.ttf",
+    )
     /** Typeface.createFromAsset reads the file each time; cache per asset. */
     private val cache = HashMap<String, Typeface>()
-
-    /** Nazwy wbudowanych czcionek w kolejności listy (bez „System Default”). */
-    @JvmStatic
-    fun builtinNames(context: Context): List<String> = index(context).keys.toList()
-
-    private fun index(context: Context): Map<String, String> = synchronized(cache) {
-        builtin ?: try {
-            context.assets.open("fonts/fonts.psv").bufferedReader().useLines { lines ->
-                lines.map { it.split('|') }.filter { it.size >= 2 && it[0].isNotBlank() }
-                    .associateTo(LinkedHashMap()) { it[1] to "fonts/" + it[0] }
-            }
-        } catch (e: java.io.IOException) {
-            emptyMap()
-        }.also { builtin = it }
-    }
-
-    /** Czcionka o tej nazwie (wbudowana albo `custom:<plik>`) albo null, gdy nie istnieje – bez czcionki zastępczej. */
-    @JvmStatic
-    fun resolve(context: Context, name: String?): Typeface? = when {
-        name == null -> null
-        name.startsWith(CustomFonts.PREFIX) -> CustomFonts.typeface(context, name.removePrefix(CustomFonts.PREFIX))
-        index(context).containsKey(name) -> getTypeface(context, name)
-        else -> null
-    }
 
     @JvmStatic
     fun getTypeface(context: Context, name: String?): Typeface {
         if (name != null && name.startsWith(CustomFonts.PREFIX)) {
             return CustomFonts.typeface(context, name.removePrefix(CustomFonts.PREFIX)) ?: Typeface.MONOSPACE
         }
-        val asset = index(context)[name] ?: return Typeface.MONOSPACE
+        val asset = assets[name] ?: return Typeface.MONOSPACE
         synchronized(cache) {
             cache[asset]?.let { return it }
             val face = try {

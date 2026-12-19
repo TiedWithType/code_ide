@@ -80,18 +80,10 @@ open class LocalFileSystem : FileSystem() {
         return list
     }
 
-    /** Nazwa pliku/folderu: bez ścieżki (`/`, `\\`, `.`/`..`) i niepusta – nie wychodzi poza wybrany folder. */
-    private fun validName(name: String): String? {
-        val n = name.trim()
-        return if (n.isEmpty() || n == "." || n == ".." || n.any { it == '/' || it == '\\' || it == '\u0000' }) null else n
-    }
-
-    override fun createFile(folder: FSFolder, name: String): FSFile? =
-        validName(name)?.let { LocalFile(File(folder.getPath(), it)) }
+    override fun createFile(folder: FSFolder, name: String): FSFile? = LocalFile(File(folder.getPath(), name.trim()))
 
     override fun createFolder(context: Context, folder: FSFolder, name: String): FSFolder? {
-        val n = validName(name) ?: return null
-        val created = LocalFolder(File(folder.getPath(), n), n)
+        val created = LocalFolder(File(folder.getPath(), name.trim()), name.trim())
         return if (created.file.mkdir()) created else null
     }
 

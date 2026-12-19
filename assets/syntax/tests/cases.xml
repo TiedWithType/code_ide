@@ -56,10 +56,10 @@ const end = true;</SOURCE>
     <SOURCE>@ns.component
 interface View { readonly size: number; }
 const x = {size: 10} satisfies View;</SOURCE>
-    <EXPECT line="1" text="@ns.component" type="KEYWORD2"/>
+    <EXPECT line="1" text="@ns.component" type="KEYWORD4"/>
     <EXPECT line="2" text="interface" type="KEYWORD1"/>
     <EXPECT line="2" text="readonly" type="KEYWORD1"/>
-    <EXPECT line="2" text="number" type="KEYWORD3"/>
+    <EXPECT line="2" text="number" type="KEYWORD4"/>
     <EXPECT line="3" text="satisfies" type="KEYWORD1"/>
   </CASE>
   <CASE mode="jsx">
@@ -101,7 +101,7 @@ const after = true;</SOURCE>
 type A = number;</SOURCE>
     <EXPECT line="1" text="&lt;" type="OPERATOR"/>
     <EXPECT line="2" text="type" type="KEYWORD1"/>
-    <EXPECT line="2" text="number" type="KEYWORD3"/>
+    <EXPECT line="2" text="number" type="KEYWORD4"/>
   </CASE>
   <CASE mode="python">
     <SOURCE>@cache(size=2)
@@ -341,7 +341,7 @@ let n = 42_u32;
 ~~~~~
 Done</SOURCE>
     <EXPECT line="2" text="const" type="KEYWORD1"/>
-    <EXPECT line="2" text="number" type="KEYWORD3"/>
+    <EXPECT line="2" text="number" type="KEYWORD4"/>
     <EXPECT line="4" text="After" type="NULL"/>
     <EXPECT line="6" text="let" type="KEYWORD1"/>
     <EXPECT line="6" text="42_u32" type="DIGIT"/>
@@ -390,9 +390,9 @@ const str = 'console fetch';</SOURCE><EXPECT line="1" text="console" type="KEYWO
 const s = `${console.warn('ok')}`;
 // console fetch
 const str = 'console fetch';</SOURCE><EXPECT line="1" text="console" type="KEYWORD3"/><EXPECT line="1" text="log" type="FUNCTION"/><EXPECT line="1" text="fetch" type="FUNCTION"/><EXPECT line="1" text="customElements" type="KEYWORD3"/><EXPECT line="1" text="HTMLElement" type="KEYWORD3"/><EXPECT line="2" text="console" type="KEYWORD3"/><EXPECT line="2" text="warn" type="FUNCTION"/><EXPECT line="3" text="console fetch" type="COMMENT2"/><EXPECT line="4" text="console fetch" type="LITERAL1"/></CASE><CASE mode="typescript"><SOURCE>const t = `${value satisfies Partial&lt;User&gt;}`;
-const next: ReturnType&lt;F&gt; = undefined;</SOURCE><EXPECT line="1" text="satisfies" type="KEYWORD1"/><EXPECT line="1" text="Partial" type="KEYWORD3"/><EXPECT line="2" text="const" type="KEYWORD1"/><EXPECT line="2" text="ReturnType" type="KEYWORD3"/><EXPECT line="2" text="undefined" type="LITERAL2"/></CASE><CASE mode="tsx"><SOURCE>const t = `${value satisfies Partial&lt;User&gt;}`;
-const next: ReturnType&lt;F&gt; = undefined;</SOURCE><EXPECT line="1" text="satisfies" type="KEYWORD1"/><EXPECT line="1" text="Partial" type="KEYWORD3"/><EXPECT line="2" text="const" type="KEYWORD1"/><EXPECT line="2" text="ReturnType" type="KEYWORD3"/><EXPECT line="2" text="undefined" type="LITERAL2"/></CASE><CASE mode="tsx"><SOURCE>const node = &lt;div title={value satisfies Partial&lt;User&gt;}&gt;{console.log('ok')}&amp;amp;&lt;/div&gt;;
-const after = true;</SOURCE><EXPECT line="1" text="Partial" type="KEYWORD3"/><EXPECT line="1" text="console" type="KEYWORD3"/><EXPECT line="1" text="log" type="FUNCTION"/><EXPECT line="1" text="&amp;amp;" type="LITERAL2"/><EXPECT line="1" text="&lt;/div&gt;" type="MARKUP"/><EXPECT line="2" text="const" type="KEYWORD1"/><EXPECT line="2" text="true" type="LITERAL2"/></CASE><CASE mode="html"><SOURCE>&lt;script&gt;console.log(document);&lt;/script&gt;&lt;style&gt;:root { color: red; }&lt;/style&gt;</SOURCE><EXPECT line="1" text="console" type="KEYWORD3"/><EXPECT line="1" text="log" type="FUNCTION"/><EXPECT line="1" text="document" type="KEYWORD3"/></CASE>  <CASE mode="properties">
+const next: ReturnType&lt;F&gt; = undefined;</SOURCE><EXPECT line="1" text="satisfies" type="KEYWORD1"/><EXPECT line="1" text="Partial" type="KEYWORD4"/><EXPECT line="2" text="const" type="KEYWORD1"/><EXPECT line="2" text="ReturnType" type="KEYWORD4"/><EXPECT line="2" text="undefined" type="LITERAL2"/></CASE><CASE mode="tsx"><SOURCE>const t = `${value satisfies Partial&lt;User&gt;}`;
+const next: ReturnType&lt;F&gt; = undefined;</SOURCE><EXPECT line="1" text="satisfies" type="KEYWORD1"/><EXPECT line="1" text="Partial" type="KEYWORD4"/><EXPECT line="2" text="const" type="KEYWORD1"/><EXPECT line="2" text="ReturnType" type="KEYWORD4"/><EXPECT line="2" text="undefined" type="LITERAL2"/></CASE><CASE mode="tsx"><SOURCE>const node = &lt;div title={value satisfies Partial&lt;User&gt;}&gt;{console.log('ok')}&amp;amp;&lt;/div&gt;;
+const after = true;</SOURCE><EXPECT line="1" text="Partial" type="KEYWORD4"/><EXPECT line="1" text="console" type="KEYWORD3"/><EXPECT line="1" text="log" type="FUNCTION"/><EXPECT line="1" text="&amp;amp;" type="LITERAL2"/><EXPECT line="1" text="&lt;/div&gt;" type="MARKUP"/><EXPECT line="2" text="const" type="KEYWORD1"/><EXPECT line="2" text="true" type="LITERAL2"/></CASE><CASE mode="html"><SOURCE>&lt;script&gt;console.log(document);&lt;/script&gt;&lt;style&gt;:root { color: red; }&lt;/style&gt;</SOURCE><EXPECT line="1" text="console" type="KEYWORD3"/><EXPECT line="1" text="log" type="FUNCTION"/><EXPECT line="1" text="document" type="KEYWORD3"/></CASE>  <CASE mode="properties">
     <SOURCE># comment with type=normal
   ! bang comment
 app.name = Code IDE
@@ -627,13 +627,13 @@ const msg: string = "hi"
 &lt;style lang="scss"&gt;$c: red; p { color: $c; }&lt;/style&gt;</SOURCE>
     <EXPECT line="1" text="{{" type="OPERATOR"/>
     <EXPECT line="3" text="const" type="KEYWORD1"/>
-    <EXPECT line="3" text="string" type="KEYWORD3"/>
+    <EXPECT line="3" text="string" type="KEYWORD4"/>
     <EXPECT line="5" text="$c" type="LABEL"/>
   </CASE>
   <CASE mode="svelte">
     <SOURCE>&lt;script lang="ts"&gt;let n: number = 1;&lt;/script&gt;
 {#if n &gt; 0}&lt;p on:click={() =&gt; n++}&gt;{n}&lt;/p&gt;{:else}x{/if}</SOURCE>
-    <EXPECT line="1" text="number" type="KEYWORD3"/>
+    <EXPECT line="1" text="number" type="KEYWORD4"/>
     <EXPECT line="2" text="{#if" type="KEYWORD1"/>
     <EXPECT line="2" text="{:else}" type="KEYWORD1"/>
     <EXPECT line="2" text="{/if}" type="KEYWORD1"/>

@@ -32,10 +32,8 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
     private fun ctrl(e: KeyEvent) = volumeCtrl || e.isCtrlPressed
 
     override fun onKey(v: View, keyCode: Int, e: KeyEvent): Boolean {
-        val field = v as? EditText ?: return false
-        if (field !== editor) return false
-        if (EditorAssist.key(field, e)) return true
-        if (EmmetFields.key(field, keyCode, e)) return true
+        if (EditorAssist.key(v as EditText, e)) return true
+        if (EmmetFields.key(v, keyCode, e)) return true
         if (prefs.getBoolean("volumeUpAsCtrl", false) && keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
             if (e.action == KeyEvent.ACTION_DOWN) volumeCtrl = true
             if (e.action == KeyEvent.ACTION_UP) volumeCtrl = false
@@ -87,16 +85,6 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
             if (action.key == "shortcut_find_menu" && code == KeyEvent.KEYCODE_SEARCH && !ctrl(e))
                 return done(up) { act("action_find") }
         }
-        // Ctrl+C / X / V / A (także Ctrl z klawisza głośności): schowek i zaznaczenie bez polegania na skrótach widoku;
-        // skrót przypisany przez użytkownika do innej akcji (pętla wyżej) ma pierwszeństwo
-        val clip = if (ctrl(e) && !e.isAltPressed && !e.isShiftPressed) when (code) {
-            KeyEvent.KEYCODE_C -> android.R.id.copy
-            KeyEvent.KEYCODE_X -> android.R.id.cut
-            KeyEvent.KEYCODE_V -> android.R.id.paste
-            KeyEvent.KEYCODE_A -> android.R.id.selectAll
-            else -> 0
-        } else 0
-        if (clip != 0) return done(up) { runCatching { editor.onTextContextMenuItem(clip) } }
         return false
     }
 
@@ -150,26 +138,6 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
         if (extend) editor.setSelection(lo, p) else editor.setSelection(p)
     }
 
-    private fun selectNextOccurrence() {
-        val range = EditorKeyFeatures.nextOccurrence(editor.text, editor.selectionStart, editor.selectionEnd) ?: return
-        editor.setSelection(range[0], range[1])
-    }
-
-    private fun matchBracket() {
-        val cursor = if (editor.selectionStart == editor.selectionEnd) editor.selectionStart else editor.selectionEnd
-        val partner = EditorKeyFeatures.matchingBracket(editor.text, cursor) ?: return
-        editor.setSelection(partner)
-    }
-
-    private fun clipboard(action: Int) {
-        when (action) {
-            android.R.id.copy -> if (editor.selectionStart != editor.selectionEnd) editor.onTextContextMenuItem(action)
-            android.R.id.cut -> if (editor.isEditable() && editor.selectionStart != editor.selectionEnd) editor.onTextContextMenuItem(action)
-            android.R.id.paste -> if (editor.isEditable()) editor.onTextContextMenuItem(action)
-            android.R.id.selectAll -> editor.selectAll()
-        }
-    }
-
     private fun tab(step: Int) {
         val n = a.openDocuments.size
         if (n > 0) EditorDocs.change(a, (a.currentDocument + step + n) % n, true)
@@ -221,12 +189,6 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
             k("shortcut_close_file", FILES, "action_bar_close", "1,0,0,51") { act("action_close") },
             k("shortcut_open_file", FILES, "action_bar_open", "1,0,0,43") { act("action_open") },
             k("shortcut_find_menu", MENUS, "action_bar_find_replace", "1,0,0,34") { act("action_find") },
-            k("shortcut_select_next_occurrence", EDIT, "shortcut_select_next_occurrence", "1,0,0,38") { selectNextOccurrence() }, // Ctrl+J
-            k("shortcut_match_bracket", EDIT, "shortcut_match_bracket", "1,0,0,41") { matchBracket() }, // Ctrl+M
-            k("shortcut_copy", EDIT, "shortcut_copy", "1,0,0,31") { clipboard(android.R.id.copy) },
-            k("shortcut_cut", EDIT, "shortcut_cut", "1,0,0,52") { clipboard(android.R.id.cut) },
-            k("shortcut_paste", EDIT, "shortcut_paste", "1,0,0,50") { clipboard(android.R.id.paste) },
-            k("shortcut_select_all", EDIT, "shortcut_select_all", "1,0,0,29") { clipboard(android.R.id.selectAll) },
             k("shortcut_undo", EDIT, "action_bar_undo", "1,0,0,54") { act("action_undo") },
             k("shortcut_redo", EDIT, "action_bar_redo", "1,0,0,53") { act("action_redo") },
             k("shortcut_find_again", MENUS, "action_bar_find_again", "1,0,0,46") {

@@ -7,7 +7,7 @@ w całości do classes3.dex. Wersję w `apktool.yml` ustawia `build.sh`. Histori
 
 Użycie: apply.py <projekt apktool> <katalog łatki>
         apply.py --version-code
-        apply.py --check-modes <tryby z APK> <assets/syntax/modes>    (kontrola w tools/check_apk.sh)"""
+        apply.py --check-modes <tryby z APK> <syntax/modes>    (kontrola w tools/check_apk.sh)"""
 import pathlib, re, shutil, struct, sys
 
 VERSION = '2.1.0'
@@ -60,7 +60,7 @@ def _same_tree(a, b, where):
 
 
 def minified_modes(repo_modes):
-    """{nazwa: bajty} – zminifikowane tryby z assets/syntax/modes, każdy sprawdzony parserem XML."""
+    """{nazwa: bajty} – zminifikowane tryby z syntax/modes, każdy sprawdzony parserem XML."""
     out = {}
     for f in sorted(repo_modes.iterdir()):
         if f.suffix != '.xml' and f.name != 'catalog': continue
@@ -155,7 +155,7 @@ def compiled_modes(repo_modes):
 
 def syntax_modes(R, repo):
     dst = R/'assets/syntax/modes'
-    modes = compiled_modes(repo/'assets/syntax/modes')
+    modes = compiled_modes(repo/'syntax/modes')
     gone = {f.name for f in dst.iterdir()} - set(modes)
     for name in gone: (dst/name).unlink()
     before = sum(f.stat().st_size for f in dst.iterdir())
@@ -167,7 +167,6 @@ def syntax_modes(R, repo):
 def check_modes(apk_modes, repo_modes):
     """apk_modes: katalog assets/syntax/modes albo plik modes.bin (od 2.1.0)."""
     a = pathlib.Path(apk_modes); want = compiled_modes(pathlib.Path(repo_modes))
-    if 'catalog' in want and (a.is_file() or (a/'modes.bin').exists()): want['extmap'] = ext_map(decompile_xml(want['catalog']).decode('utf-8'))
     if a.is_dir() and (a/'modes.bin').exists(): a = a/'modes.bin'
     have = unpack_modes(a.read_bytes()) if a.is_file() else {f.name: f.read_bytes() for f in a.iterdir()}
     bad = sorted(n for n in set(want) | set(have) if want.get(n) != have.get(n))
@@ -257,116 +256,18 @@ def aud1_resources(R):
     print(f'  AUD1 zasoby: usunięte {n} (color/button_text)')
 
 
-FONT_RANGES = ((0x0D, 0x0D), (0x20, 0x7E), (0xA0, 0x24F), (0x250, 0x36F), (0x370, 0x3FF), (0x400, 0x4FF), (0x1E00, 0x1EFF),
-               (0x2000, 0x209F), (0x20A0, 0x20CF), (0x2100, 0x214F), (0x2190, 0x243F), (0x2500, 0x25FF), (0x2600, 0x27BF),
-               (0xFB00, 0xFB06), (0xE0A0, 0xE0D7))   # łacina, IPA, greka, cyrylica, interpunkcja, strzałki, ramki, matematyka, powerline
-
-
-def slim_font(src, dst):
-    """Odchudza czcionkę (fonttools): bez hintingu TrueType, podzbiór FONT_RANGES, cechy kern/liga/calt/mark, tylko nazwy 1–6, 16, 17;
-    wynik zapisany w formacie źródła (TTF/OTF). Zwraca nazwę rodziny (do listy czcionek edytora)."""
-    from fontTools import subset
-    from fontTools.ttLib import TTFont
-    o = subset.Options(); o.hinting = False; o.layout_features = ['kern', 'liga', 'calt', 'ccmp', 'locl', 'mark', 'mkmk']
-    o.name_IDs = [1, 2, 3, 4, 5, 6, 16, 17]; o.name_languages = [0x409]; o.notdef_outline = True; o.glyph_names = False
-    o.drop_tables += ['DSIG', 'gasp', 'FFTM', 'meta']; o.legacy_kern = True
-    f = TTFont(src); sub = subset.Subsetter(o)
-    sub.populate(unicodes=[c for a, b in FONT_RANGES for c in range(a, b + 1)]); sub.subset(f)
-    n = f['name']; fam = (n.getDebugName(16) or n.getDebugName(1) or src.stem)
-    f.save(dst); return fam
-
-
-def fonts_pack(R, repo):
-    """Czcionki edytora z katalogu repo assets/fonts (*.ttf, *.otf) zastępują assets/fonts bazy; każda odchudzona przy buildzie
-    (slim_font). Lista w assets/fonts/fonts.psv (plik|nazwa pokazywana i zapisywana w ustawieniach): kolejność z repo
-    assets/fonts/fonts.psv, czcionki bez wiersza – po nich, A–Z, nazwa z tabeli name. Bez fonttools – kopia bez odchudzania."""
-    src = repo/'assets/fonts'; dst = R/'assets/fonts'; shutil.rmtree(dst, ignore_errors=True); dst.mkdir(parents=True)
-    files = sorted(f for f in src.iterdir() if f.suffix.lower() in ('.ttf', '.otf'))
-    assert files, 'assets/fonts: brak czcionek'
-    names = {}
-    if (src/'fonts.psv').exists():
-        for l in rd(src/'fonts.psv').splitlines():
-            if l and not l.startswith('#'): k, v = l.split('|')[:2]; names[k] = v
-    miss = [k for k in names if not (src/k).exists()]; assert not miss, f'fonts.psv: brak plików {miss}'
-    try: import fontTools; slim = True
-    except ImportError: slim = False; print('  uwaga: brak fonttools – czcionki bez odchudzania')
-    fam = {}; before = after = 0
-    for f in files:
-        d = dst/f.name
-        if slim: fam[f.name] = slim_font(f, d)
-        else: shutil.copyfile(f, d); fam[f.name] = f.stem
-        before += f.stat().st_size; after += d.stat().st_size
-    order = [k for k in names if (src/k).exists()] + sorted((f.name for f in files if f.name not in names), key=lambda n: fam[n].lower())
-    labels = [names.get(k) or fam[k] for k in order]; assert len(set(labels)) == len(labels), f'powtórzone nazwy czcionek: {labels}'
-    (dst/'fonts.psv').write_text(''.join(f'{k}|{n}\n' for k, n in zip(order, labels)), encoding='utf-8')
-    print(f'  czcionki: {len(files)} plików, {before} → {after} B ({"fonttools" if slim else "bez odchudzania"}): {", ".join(labels)}')
-
-
-def clean1_dead(R):
-    """CLEAN1: martwe zasoby APK. (1) assets/syntax/*.dtd – XMLUtilities.findEntity czyta DTD z katalogu roboczego, nie z assets, a tryby
-    są skompilowane (CompiledXml). (2) klasy R bez odwołań: R$id, R$menu, R$style, R$xml (stałe wpisuje kompilator; w classes3.dex
-    zostają tylko R$drawable, R$layout, R$string). Zabezpieczenie: nadal używana klasa R w smali = błąd."""
-    n = 0
-    for f in (R/'assets/syntax').glob('*.dtd'): f.unlink(); n += 1
-    dead = ['R$id', 'R$menu', 'R$style', 'R$xml']
-    for sm in R.glob('smali*'):
-        for name in dead:
-            f = sm/'com/code/ide'/f'{name}.smali'
-            if f.exists(): f.unlink(); n += 1
-    for sm in R.glob('smali*'):
-        for f in sm.rglob('*.smali'):
-            if f.parent.name == 'ide' and f.name.startswith('R'): continue   # R i R$*: tylko adnotacje MemberClasses
-            t = rd(f)
-            for name in dead:
-                assert f'Lcom/code/ide/{name};' not in t, f'{f}: odwołanie do usuniętej klasy {name}'
-    print(f'  CLEAN1: usunięte pliki: {n} (DTD składni, klasy R bez odwołań)')
-
-
-def _glob_alts(glob):
-    """Alternatywy glob z klamrami: "*.{ada,adb}" → ["*.ada", "*.adb"]."""
-    o = glob.find('{')
-    if o < 0: return [glob]
-    depth = 0; cuts = [o]
-    for i in range(o, len(glob)):
-        if glob[i] == '{': depth += 1
-        elif glob[i] == '}':
-            depth -= 1
-            if depth == 0: c = i; break
-        elif glob[i] == ',' and depth == 1: cuts.append(i)
-    else: return [glob]
-    cuts.append(c)
-    return [a for k in range(len(cuts) - 1) for a in _glob_alts(glob[:o] + glob[cuts[k] + 1:cuts[k + 1]] + glob[c + 1:])]
-
-
-def ext_map(catalog_xml):
-    """SYN3: mapa rozszerzeń „ext|NAZWA” z FILE_NAME_GLOB katalogu: tylko proste wzorce `*.ext` i tylko rozszerzenia jednoznaczne
-    (jedyny tryb z takim wzorcem i żaden inny wzorzec nie pasuje do `x.ext`). Podpowiedź (nowy plik, narzędzia) – wybór trybu dla
-    pliku nadal robi ModeProvider.getModeForFile (kolejność reguł)."""
-    import fnmatch
-    modes = re.findall(r'<MODE\b([^>]*)>', catalog_xml)
-    pairs = []
-    for attrs in modes:
-        n = re.search(r'\bNAME="([^"]*)"', attrs); g = re.search(r'\bFILE_NAME_GLOB="([^"]*)"', attrs)
-        if n and g: pairs.append((n.group(1), _glob_alts(g.group(1).replace('&amp;', '&'))))
-    owners = {}
-    for name, alts in pairs:
-        for a in alts:
-            m = re.fullmatch(r'\*\.([A-Za-z0-9+_-]+)', a)
-            if m: owners.setdefault(m.group(1).lower(), set()).add(name)
-    out = []
-    for ext, names in sorted(owners.items()):
-        if len(names) != 1: continue
-        probe = 'x.' + ext
-        hit = {n for n, alts in pairs if any(fnmatch.fnmatchcase(probe.lower(), a.lower()) for a in alts if not re.search(r'[{}]', a))}
-        if hit == names: out.append(f'{ext}|{next(iter(names))}\n')
-    return ''.join(out).encode()
+def aud1_fonts(R, P):
+    """AUD1-8: DM Mono i Space Mono bez hintingu TrueType, podzbiór znaków (łacina, IPA, greka, interpunkcja,
+    strzałki, ramki, matematyka); Fantasque bez zmian (brak hintingu, brak zysku)."""
+    for f in sorted((P/'assets/fonts').glob('*.ttf')):
+        d = R/'assets/fonts'/f.name; assert d.exists(), f.name
+        before = d.stat().st_size; d.write_bytes(f.read_bytes())
+        print(f'  AUD1 font {f.name}: {before} → {f.stat().st_size} B')
 
 
 def pack_modes(modes):
-    """AUD1-9: tryby (skompilowane) w jednym pliku modes.bin – format w syntax/ModePack.kt; katalog pierwszy, potem `extmap` (SYN3)."""
-    files = dict(modes)
-    if 'catalog' in modes: files['extmap'] = ext_map(decompile_xml(modes['catalog']).decode('utf-8'))
-    return pack_files(files, first=('catalog', 'extmap'))
+    """AUD1-9: tryby (skompilowane) w jednym pliku modes.bin – format w syntax/ModePack.kt; katalog pierwszy."""
+    return pack_files(modes, first=('catalog',))
 
 
 def pack_files(files, first=()):
@@ -403,22 +304,20 @@ def aud1_drawer_source(R):
 
 def aud1_modes_pack(R, repo):
     """AUD1-9: assets/syntax/modes/* → assets/syntax/modes.bin."""
-    d = R/'assets/syntax/modes'; modes = compiled_modes(repo/'assets/syntax/modes')
+    d = R/'assets/syntax/modes'; modes = compiled_modes(repo/'syntax/modes')
     before = sum(f.stat().st_size for f in d.iterdir()); shutil.rmtree(d)
     (R/'assets/syntax/modes.bin').write_bytes(pack_modes(modes))
     print(f'  AUD1-9 składnia: {len(modes)} trybów w modes.bin ({before} B w plikach → {(R/"assets/syntax/modes.bin").stat().st_size} B)')
 
 
-def aud2_themes_pack(R, repo):
-    """AUD2-9 + katalog repo: motywy wbudowane są w repo assets/themes/*.json (config.json = ustawienia domyślne, NN.json = motywy);
-    przy buildzie zastępują assets/themes bazy i trafiają razem do assets/themes/themes.bin (Theme.builtinFiles).
-    Nowy motyw = nowy plik NN.json w katalogu (format: theme/ThemeJson.kt)."""
-    src = repo/'assets/themes'; files = {f.name: f.read_bytes() for f in src.iterdir() if f.suffix == '.json'}
-    assert 'config.json' in files and len(files) > 1, 'assets/themes: brak config.json lub motywów'
-    d = R/'assets/themes'; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True)
+def aud2_themes_pack(R):
+    """AUD2-9: assets/themes/*.json (19 plików, ~1,7 KB nagłówków ZIP) → assets/themes/themes.bin (Theme.builtinFiles)."""
+    d = R/'assets/themes'; files = {f.name: f.read_bytes() for f in d.iterdir() if f.suffix == '.json'}
+    assert 'config.json' in files and len(files) > 1, 'brak motywów'
+    for f in d.iterdir(): f.unlink()
     (d/'themes.bin').write_bytes(pack_files(files, first=('config.json',)))
     assert unpack_modes((d/'themes.bin').read_bytes()) == files
-    print(f'  motywy: {len(files)} plików z repo → themes.bin ({(d/"themes.bin").stat().st_size} B)')
+    print(f'  AUD2-9 motywy: {len(files)} plików → themes.bin ({(d/"themes.bin").stat().st_size} B)')
 
 
 UPDATE_STRINGS = {
@@ -446,13 +345,6 @@ UPDATE_STRINGS = {
         'theme_font': 'Font',
         'theme_font_add': 'Attach font file…',
         'theme_font_default': 'Use editor font',
-        'shortcut_select_next_occurrence': 'Select next occurrence',
-        'shortcut_match_bracket': 'Go to matching bracket',
-        'shortcut_copy': 'Copy', 'shortcut_cut': 'Cut', 'shortcut_paste': 'Paste', 'shortcut_select_all': 'Select all',
-        'format_json_title': 'Format JSON', 'format_json_working': 'Formatting JSON…', 'format_json_cancel': 'Cancel',
-        'format_json_invalid': 'The document is not valid JSON.',
-        'format_json_too_large': 'JSON files up to 256 KB can be formatted.',
-        'format_json_read_only': 'The editor is read-only.',
     },
     'values-pl': {
         'update_title': 'Aktualizacje', 'update_summary': 'Automatyczne aktualizacje, opis wydania, sprawdź teraz',
@@ -478,13 +370,6 @@ UPDATE_STRINGS = {
         'theme_font': 'Czcionka',
         'theme_font_add': 'Dołącz plik czcionki…',
         'theme_font_default': 'Użyj czcionki edytora',
-        'shortcut_select_next_occurrence': 'Zaznacz następne wystąpienie',
-        'shortcut_match_bracket': 'Przejdź do pasującego nawiasu',
-        'shortcut_copy': 'Kopiuj', 'shortcut_cut': 'Wytnij', 'shortcut_paste': 'Wklej', 'shortcut_select_all': 'Zaznacz wszystko',
-        'format_json_title': 'Formatuj JSON', 'format_json_working': 'Formatowanie JSON…', 'format_json_cancel': 'Anuluj',
-        'format_json_invalid': 'Dokument nie zawiera poprawnego JSON.',
-        'format_json_too_large': 'Można formatować pliki JSON o rozmiarze do 256 KB.',
-        'format_json_read_only': 'Edytor jest tylko do odczytu.',
     },
 }
 
@@ -548,10 +433,8 @@ def updates(R):
 
 
 THEME_TEXT = {   # Kreator motywów: nowa nazwa ekranu i poprawna liczba mnoga nagłówka listy (plurals wg języka)
-    'values': {'pref_custom_theme': 'Theme Creator', 'pref_custom_theme_summary': 'Create your own color themes',
-               'pref_font_face': 'Font'},
-    'values-pl': {'pref_custom_theme': 'Kreator motywów', 'pref_custom_theme_summary': 'Twórz własne motywy kolorystyczne',
-                  'pref_font_face': 'Czcionka'},
+    'values': {'pref_custom_theme': 'Theme Creator', 'pref_custom_theme_summary': 'Create your own color themes'},
+    'values-pl': {'pref_custom_theme': 'Kreator motywów', 'pref_custom_theme_summary': 'Twórz własne motywy kolorystyczne'},
 }
 THEME_PLURALS = {
     'values': ('<plurals name="theme_your_n">\n        <item quantity="one">Your themes · %d theme</item>\n'
@@ -609,11 +492,10 @@ def main(root, patch):
     aud1_drawer(R)
     aud1_file_dialog(R)
     aud1_resources(R)
-    fonts_pack(R, repo)
+    aud1_fonts(R, P)
     aud1_drawer_source(R)
     aud1_modes_pack(R, repo)
-    clean1_dead(R)
-    aud2_themes_pack(R, repo)
+    aud2_themes_pack(R)
     shortcut_dialog(R)
     updates(R)
     theme_text(R)
@@ -628,7 +510,7 @@ def main(root, patch):
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['--version-code']: print(version_code(VERSION)); sys.exit()
-    if sys.argv[1:2] == ['--compile-modes']:   # assets/syntax/modes → katalog (testy hosta)
+    if sys.argv[1:2] == ['--compile-modes']:   # syntax/modes → katalog (testy hosta)
         out = pathlib.Path(sys.argv[3]); out.mkdir(parents=True, exist_ok=True)
         for n, b in compiled_modes(pathlib.Path(sys.argv[2])).items(): (out/n).write_bytes(b)
         if len(sys.argv) > 4:   # opcjonalnie zminifikowany XML (to, co aplikacja czytała do 1.0.0)
@@ -638,7 +520,7 @@ if __name__ == '__main__':
     if sys.argv[1:2] == ['--decompile-modes']:   # katalog z APK → XML w miejscu (narzędzia jEdit)
         for f in pathlib.Path(sys.argv[2]).iterdir(): f.write_bytes(decompile_xml(f.read_bytes()))
         sys.exit()
-    if sys.argv[1:2] == ['--pack-modes']:   # assets/syntax/modes → modes.bin (testy hosta: ModePack)
+    if sys.argv[1:2] == ['--pack-modes']:   # syntax/modes → modes.bin (testy hosta: ModePack)
         pathlib.Path(sys.argv[3]).write_bytes(pack_modes(compiled_modes(pathlib.Path(sys.argv[2])))); sys.exit()
     if sys.argv[1:2] == ['--unpack-modes']:   # assets/syntax z modes.bin → assets/syntax/modes/ (narzędzia; modes.bin zostaje)
         s = pathlib.Path(sys.argv[2]); b = s/'modes.bin'

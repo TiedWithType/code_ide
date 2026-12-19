@@ -3,9 +3,9 @@ name: host-tests
 on:
   pull_request:
     paths:
-      - "android/2.1.0/patches/**"
-      - "android/2.1.0/test/**"
-      - "assets/syntax/modes/**"
+      - "android/[0-9]*/patches/**"
+      - "android/[0-9]*/test/**"
+      - "assets/**"
       - "tools/setup_toolchain.sh"
   workflow_dispatch:
 permissions:
@@ -31,4 +31,5 @@ jobs:
       - name: Host tests
         run: |
           . "$RUNNER_TEMP/tc/env.sh"
-          sh android/2.1.0/test/run_host_tests.sh
+          V=$(ls -d android/[0-9]*.[0-9]*.[0-9]* | sort -V | tail -1)   # najnowsze wydanie
+          sh "$V/test/run_host_tests.sh"

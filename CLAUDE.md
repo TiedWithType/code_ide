@@ -29,8 +29,8 @@ sh tools/setup_toolchain.sh "$SCRATCH/tc" && . "$SCRATCH/tc/env.sh"   # apktool,
 
 ```sh
 # APK (example 2.1.0, base = previous Release APK v2.0.0 (2.0.1 skipped)); KEY/CERT = paths to the user's files
-sh android/2.1.0/build.sh BASE.apk KEY.pk8 CERT.pem OUT.apk
-sh tools/check_apk.sh OUT.apk android/2.1.0 [PREV.apk]   # ~35 s: SemVer version, signature, zipalign, verify_links, D8, U+200B,
+sh android/2.2.0/build.sh BASE.apk KEY.pk8 CERT.pem OUT.apk
+sh tools/check_apk.sh OUT.apk android/2.2.0 [PREV.apk]   # ~35 s: SemVer version, signature, zipalign, verify_links, D8, U+200B,
                                               # modes = compiled minified assets/syntax/modes, regression, app engine vs PREV, Emmet, host tests
 sh tools/verify_release.sh 1.0.0 [SHA256] [NOTES.md]   # ~2 s: tag = main, asset, version, signature, optional notes diff
 sh tools/size_report.sh OUT.apk [PREV.apk]              # size per section, delta

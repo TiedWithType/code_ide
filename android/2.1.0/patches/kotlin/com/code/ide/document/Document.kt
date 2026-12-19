@@ -26,7 +26,6 @@ import com.code.ide.syntax.Highlighter
 import com.code.ide.syntax.LineContextCache
 import com.code.ide.syntax.Mode
 import com.code.ide.syntax.ModeProvider
-import com.code.ide.syntax.PredictContext
 import com.code.ide.syntax.TokenMarker
 import java.io.BufferedWriter
 import java.io.File
@@ -259,16 +258,6 @@ class Document private constructor() : Serializable {
         clearNext = true
     }
 
-    /** PredictContext ponownie dopiero po zmianie długości tekstu o ≥ 64 znaki (wołane przy każdym kolorowaniu bez trybu). */
-    @Transient private var predictedAt = -1
-
-    private fun predict(): Mode? {
-        val len = text.length
-        if (predictedAt >= 0 && kotlin.math.abs(len - predictedAt) < 64) return null
-        predictedAt = len
-        return PredictContext.guess(text) { ModeProvider.instance.getMode(it) != null }?.let { ModeProvider.instance.getMode(it) }
-    }
-
     private fun updateTokenMarker(context: Context) {
         if (mTokenMarker != null) return
         if (ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(context)
@@ -276,11 +265,8 @@ class Document private constructor() : Serializable {
             @Suppress("DEPRECATION")
             PreferenceManager.getDefaultSharedPreferences(context).getString("syntax.$it", null)
         }
-        val mode = if (preferred == null) {
-            // nazwa pliku (+ pierwsza linia: shebang, <?xml); bez trafienia – PredictContext z treści, gdy składnia nie jest wymuszona
-            val first = text.subSequence(0, minOf(text.length, 256)).toString().substringBefore('\n')
-            ModeProvider.instance.getModeForFile(getName(), first) ?: predict()
-        } else ModeProvider.instance.getMode(preferred)
+        val mode = if (preferred == null) ModeProvider.instance.getModeForFile(getName(), null)
+        else ModeProvider.instance.getMode(preferred)
         if (mode != null) mTokenMarker = mode.getTokenMarker(context)
         mMode = mode
     }
