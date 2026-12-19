@@ -38,8 +38,8 @@ sh tools/engine_dump.sh --diff PREV.apk OUT.apk         # app syntax engine toke
 sh tools/serial_compat.sh PREV.apk OUT.apk              # Java serialization of open tabs (skipped vs APKs before 2.0.0)
 
 # Syntax — single mode diagnosis (from assets/syntax/; C = class dir)
-javac -d $C -cp $JEDIT_JAR tools/*.java tests/EngineRegression.java
-java -Djava.awt.headless=true -cp $JEDIT_JAR:$C Dump . <mode> <file>   # tokens [TYPE|text]
+$KOTLINC -d $C -cp $JEDIT_JAR tools/*.kt tests/*.kt                    # tools and tests are Kotlin
+java -Djava.awt.headless=true -cp $JEDIT_JAR:$C:$KOTLIN_STDLIB Dump . <mode> <file>   # tokens [TYPE|text]
 python3 -I tools/audit.py .                                            # static audit of modes
 # Emmet: android/emmet → npm ci --ignore-scripts; node build.cjs <dir>; node test.cjs <dir>/emmet.js
 ```

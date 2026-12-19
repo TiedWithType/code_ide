@@ -1,0 +1,68 @@
+import android.content.Context
+import android.content.res.AssetManager
+import com.code.ide.syntax.ModeCatalogHandler
+import com.code.ide.syntax.Segment
+import com.code.ide.syntax.DefaultTokenHandler
+import com.code.ide.syntax.ModeProvider
+import com.code.ide.syntax.Token
+import com.code.ide.syntax.TokenMarker
+import com.code.ide.syntax.XMLUtilities
+import java.io.File
+import java.nio.charset.StandardCharsets
+import java.nio.file.Files
+
+/**
+ * Zrzut tokenów silnikiem składni aplikacji (com.code.ide.syntax z APK 2.0.0+ po dex2jar), uruchamiany na JVM.
+ * Wyjście jak assets/syntax/tools/Dump: „== plik (tryb)”, potem jedna linia źródła = jedna linia „[TYP|tekst]…”.
+ * Tylko API Javy (bez kotlin.*): klasy biblioteki Kotlin w APK są okrojone przez R8 i mają pierwszeństwo na ścieżce klas.
+ * Użycie: java -cp silnik.jar:zaślepki AppDumpKt KATALOG_ASSETS PLIK…  (tryb dobierany jak w aplikacji: nazwa + 1. linia)
+ */
+fun main(args: Array<String>) {
+    val am = AssetManager(File(args[0]))
+    val ctx = object : Context() { override fun getAssets() = am }
+    if (ModeProvider.instance == null) ModeProvider.instance = ModeProvider()
+    XMLUtilities.parseXML(ctx.getAssets().open("syntax/modes/catalog"), ModeCatalogHandler("modes"))
+    val out = StringBuilder()
+    if (args.size > 1 && args[1] == "--all-modes") {   // każdy tryb na tym samym korpusie (pliki args[2..])
+        val text = StringBuilder()
+        for (i in 2 until args.size) text.append(String(Files.readAllBytes(File(args[i]).toPath()), StandardCharsets.UTF_8)).append('\n')
+        val lines = java.util.Arrays.asList(*(text.toString() as java.lang.String).split("\n", -1))
+        for (mode in ModeProvider.instance.getModes()) {
+            out.append("== * (").append(mode.getName()).append(")\n")
+            try {
+                mark(out, mode.getTokenMarker(ctx), lines)
+            } catch (e: RuntimeException) {
+                out.append("! ").append(e).append('\n')
+            }
+        }
+        System.out.print(out)
+        return
+    }
+    for (i in 1 until args.size) {
+        val f = File(args[i])
+        val lines = Files.readAllLines(f.toPath(), StandardCharsets.UTF_8)
+        val mode = ModeProvider.instance.getModeForFile(f.getName(), if (lines.isEmpty()) "" else lines[0])
+        out.append("== ").append(f.name).append(" (").append(mode?.getName() ?: "-").append(")\n")
+        if (mode == null) continue
+        mark(out, mode.getTokenMarker(ctx), lines)
+    }
+    System.out.print(out)
+}
+
+/** Linie przez TokenMarker jak w aplikacji: Segment nad CharSequence (Segment.set), kontekst z linii do linii. */
+fun mark(out: StringBuilder, marker: TokenMarker, lines: List<String>) {
+    var lc: TokenMarker.LineContext? = null
+    val h = DefaultTokenHandler()
+    val seg = Segment()
+    for (line in lines) {
+        h.init()
+        seg.set(line, 0, line.length)
+        lc = marker.markTokens(lc, h, seg)
+        var t: Token? = h.getTokens()
+        while (t != null && t.id != Token.END) {
+            out.append('[').append(Token.tokenToString(t.id)).append('|').append(line, t.offset, t.offset + t.length).append(']')
+            t = t.next
+        }
+        out.append('\n')
+    }
+}

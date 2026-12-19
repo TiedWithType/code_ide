@@ -2,12 +2,12 @@
 # Tokeny silnikiem składni aplikacji (z APK → dex2jar → JVM) dla assets/syntax/examples i plików tekstowych repo (git ls-files).
 # Użycie: sh tools/engine_dump.sh APK [WYJŚCIE.txt]        – zrzut
 #         sh tools/engine_dump.sh --diff STARY.apk NOWY.apk – różnice tokenów silników na trybach NOWEGO (kod 1 przy różnicach)
-# Wymaga: . env.sh (D2J). Zewnętrzne DTD nie są wczytywane (puste pliki), jak parser SAX na Androidzie.
+# Wymaga: . env.sh (D2J, KOTLINC, KOTLIN_STDLIB). Zewnętrzne DTD nie są wczytywane (puste pliki), jak parser SAX na Androidzie.
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 corpus() {  # przykłady trybów + pliki tekstowe repozytorium (bez obrazów i plików > 256 KB)
   find "$ROOT/assets/syntax/examples" -type f | sort
-  (cd "$ROOT" && git ls-files | grep -vE '\.(jpg|png|jar|apk)$' | while read -r f; do
+  (cd "$ROOT" && git ls-files | grep -vE '\.(jpg|png|jar|apk|ttf|otf|zip|bin)$' | while read -r f; do
     [ -f "$f" ] && [ "$(wc -c < "$f")" -le 262144 ] && echo "$ROOT/$f"; done)
 }
 dump() {  # APK WYJŚCIE [APK_TRYBÓW] – tryby z innego APK (--diff: oba silniki na trybach nowego APK)
@@ -26,17 +26,17 @@ dump() {  # APK WYJŚCIE [APK_TRYBÓW] – tryby z innego APK (--diff: oba silni
     java -cp "$D2J/*" com.googlecode.dex2jar.tools.Dex2jarCmd -f -o "$W/jar/$(basename "$d" .dex).jar" "$d" >/dev/null 2>&1
   done
   CP=$(ls "$W"/jar/*.jar | tr '\n' ':')
-  # silnik 2.0.0+ (M3) jest w com.code.ide.syntax – te same nazwy klas i składowych
+  # silnik aplikacji: com.code.ide.syntax (od 2.0.0; starszych APK z pakietem com.aor.droidedit już nie obsługujemy)
+  unzip -l "$W/jar/classes3.jar" 2>/dev/null | grep -q 'com/code/ide/syntax/TokenMarker.class' || { echo "brak com.code.ide.syntax (APK sprzed 2.0.0)" >&2; exit 1; }
   mkdir -p "$W/src"; cp -r "$ROOT/tools/engine/." "$W/src/"
-  if unzip -l "$W/jar/classes3.jar" 2>/dev/null | grep -q 'com/code/ide/syntax/TokenMarker.class'; then
-    sed -i 's/com\.aor\.droidedit\.highlighting\.[a-z]*\./com.code.ide.syntax./' "$W/src/AppDump.java"
-  fi
-  javac -nowarn -d "$W/cls" -cp "$CP" $(find "$W/src" -name '*.java') 2>&1 | grep -v 'Picked up' || true
+  # kompilacja z pełną biblioteką Kotlin (okrojona przez R8 w APK myli kotlinc); AppDump nie woła kotlin.* w czasie działania
+  "$KOTLINC" -nowarn -Xskip-metadata-version-check -Xno-param-assertions -Xno-call-assertions -Xno-receiver-assertions \
+    -d "$W/cls" -cp "$KOTLIN_STDLIB:$CP" $(find "$W/src" -name '*.kt') 2>&1 | grep -v 'Picked up' || true
   # dex2jar nie zapisuje ramek StackMapTable – weryfikacja bajtkodu wyłączona (kod pochodzi z naszego APK)
-  (cd "$W/dtd" && java -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -cp "$W/cls:$CP" AppDump "$W/a/assets" \
+  (cd "$W/dtd" && java -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -cp "$W/cls:$CP" AppDumpKt "$W/a/assets" \
      $(corpus) 2>&1 | grep -v 'Picked up') > "$2"
   # każdy tryb katalogu na wspólnym korpusie: przykłady + wejścia testów jEdit
-  (cd "$W/dtd" && java -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -cp "$W/cls:$CP" AppDump "$W/a/assets" \
+  (cd "$W/dtd" && java -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -cp "$W/cls:$CP" AppDumpKt "$W/a/assets" \
      --all-modes $(find "$ROOT/assets/syntax/examples" -type f | sort) "$ROOT/assets/syntax/tests/cases.xml" 2>&1 | grep -v 'Picked up') >> "$2"
   rm -rf "$W"
 }

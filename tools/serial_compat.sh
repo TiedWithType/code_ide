@@ -1,6 +1,6 @@
 #!/bin/sh
 # Java serialization compatibility of persisted classes (open tabs) between two APKs (skipped for APKs before 2.0.0).
-# Usage: sh tools/serial_compat.sh OLD.apk NEW.apk    Requires: . env.sh (D2J, ANDROID_JAR).
+# Usage: sh tools/serial_compat.sh OLD.apk NEW.apk    Requires: . env.sh (D2J, ANDROID_JAR, KOTLINC, KOTLIN_STDLIB).
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd); W=$(mktemp -d)
 jars() {  # APK NAME -> jar list
@@ -11,8 +11,8 @@ jars() {  # APK NAME -> jar list
   ls "$W/$2"/*.jar | tr '\n' ':'
 }
 OLD=$(jars "$(readlink -f "$1")" old); NEW=$(jars "$(readlink -f "$2")" new)
-mkdir -p "$W/cls"; javac -nowarn -d "$W/cls" "$ROOT/tools/serial/SerialCompat.java" 2>&1 | grep -v 'Picked up' || true
+mkdir -p "$W/cls"; "$KOTLINC" -nowarn -d "$W/cls" "$ROOT/tools/serial/SerialCompat.kt" 2>&1 | grep -v 'Picked up' || true
 # dex2jar writes no StackMapTable frames: remote bytecode verification off (code from our own APKs)
-rc=0; java -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -cp "$W/cls" SerialCompat \
+rc=0; java -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -cp "$W/cls:$KOTLIN_STDLIB" SerialCompatKt \
   "$OLD$ANDROID_JAR" "$NEW$ANDROID_JAR" > "$W/out" 2>&1 || rc=$?
 grep -v 'Picked up' "$W/out"; rm -rf "$W"; exit $rc

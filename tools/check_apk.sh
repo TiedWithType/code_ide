@@ -51,8 +51,8 @@ mkdir "$W/cls" "$W/syn" && cp -r "$ROOT/assets/syntax/tests" "$ROOT/assets/synta
 cp -r "$W/d/assets/syntax/modes" "$W/syn/modes"
 # 2.0.0: tryby w APK skompilowane (CompiledXml) → XML dla narzędzi jEdit; starsze APK mają XML
 head -c 4 "$W/syn/modes/catalog" | grep -q CIDM && python3 -I "$REL/patches/apply.py" --decompile-modes "$W/syn/modes"
-javac -d "$W/cls" -cp "$JEDIT_JAR" "$ROOT"/assets/syntax/tools/*.java "$ROOT/assets/syntax/tests/EngineRegression.java" 2>&1 | q
-S=$(cd "$W/syn" && java -Djava.awt.headless=true -cp "$JEDIT_JAR:$W/cls" EngineRegression . 2>&1 | q)
+"$KOTLINC" -nowarn -d "$W/cls" -cp "$JEDIT_JAR" "$ROOT"/assets/syntax/tools/*.kt "$ROOT/assets/syntax/tests/EngineRegression.kt" 2>&1 | q
+S=$(cd "$W/syn" && java -Djava.awt.headless=true -cp "$JEDIT_JAR:$W/cls:$KOTLIN_STDLIB" EngineRegression . 2>&1 | q)
 case "$S" in
   *"errors: 0"*) ok "składnia (tryby z APK): $(printf '%s\n' "$S" | tail -1)";;
   *) printf '%s\n' "$S" | grep -E '^(FAIL|LOAD_ERROR) ' >&2 || true
