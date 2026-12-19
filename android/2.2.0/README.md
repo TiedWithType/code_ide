@@ -34,3 +34,10 @@ sh tools/size_report.sh OUT.apk BAZA_2.1.0.apk
 
 ## Test na telefonie
 Punkty 38–43 w `DEVICE_TESTS.psv` (status `n` do czasu testu). Aktualizacja z 2.1.0 zachowuje dane (ten sam podpis).
+
+## Wydanie v2.2.0
+- Release `v2.2.0` (tag = main `cb858744`), zbudowany przez `release.yml`: APK SHA-256
+  `8299666ca0c98c0a60013842c1cb7070ac31dd16bf738f031eef7dddb995b361`, 979,4 KB; versionCode 102002000, certyfikat `1cb5322e…ef57`.
+- `tools/verify_release.sh 2.2.0`: wszystko OK; `release-auditor`: zgodny (po dopisaniu tej sumy).
+- Przed wydaniem: `check_apk` wszystko OK (testy hosta 1087, Emmet 107, składnia 512 asercji), audyt 2.2.0 (poprawki w sekcji Zmiany, otwarte AUD-E/BUILD2).
+- Telefon: punkty 38–61 potwierdzone przez użytkownika (58 – test 10 MB – zastąpiony przez 59 po powrocie limitu 1 MiB).
