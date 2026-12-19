@@ -18,16 +18,16 @@
   "done": true
  },
  "step_4": {
-  "desc": "ANL1: zmierzyć kolorowanie na telefonie dla długich plików i trybów z wieloma regułami; nie używać Google Fonts dla UI",
-  "done": false
+  "desc": "ANL1: zmierzyć kolorowanie na telefonie dla długich plików i trybów z wieloma regułami; nie używać Google Fonts dla UI — zmierzone Diagnostyką (OPPO CPH2743, SDK 37): zwykłe linie ≤20 µs (kotlin/php/xml/json/sh), java 182 µs/linię; jedna linia 20k znaków ≈ kwadratowo (java 4,7 s, html 2,6 s, js 2,2 s, css 1,8 s) → PERF1 w next.json",
+  "done": true
  },
  "step_5": {
-  "desc": "NAV1: okno listy symboli bieżącego pliku i przejście do symbolu, regex per tryb składni, bez parsera/LSP; graf między plikami odłożyć do Compose — textops/Symbols.kt + editor/SymbolsDialog.kt (menu ⋮ i Ctrl+Shift+O), testy hosta; czeka na test urządzenia (DEVICE_TESTS 50)",
-  "done": false
+  "desc": "NAV1: okno listy symboli bieżącego pliku i przejście do symbolu, regex per tryb składni, bez parsera/LSP; graf między plikami odłożyć do Compose — textops/Symbols.kt + editor/SymbolsDialog.kt (menu ⋮ i Ctrl+Shift+O), testy hosta; potwierdzone na telefonie 2026-12-19 (DEVICE_TESTS 50)",
+  "done": true
  },
  "step_6": {
-  "desc": "AUD1-11: zmierzyć próg 256 KiB i koszt kopii PieceTable/Editable oraz dwóch LineIndex na urządzeniu przed zmianami",
-  "done": false
+  "desc": "AUD1-11: zmierzyć próg 256 KiB i koszt kopii PieceTable/Editable oraz dwóch LineIndex na urządzeniu przed zmianami — zmierzone (4 Mi znaków): PieceTableEditable tworzenie 0,03 ms vs SSB 12 ms, sterta 0 vs 16 MB, 200 wstawień 0,49 vs 8,4 ms; LineIndex.of(PTE) 99 ms vs 10 ms na String (charAt przez PTE wolny → BUF3); poniżej 256 Ki SSB ≤1 ms, próg OK",
+  "done": true
  },
  "step_7": {
   "desc": "BUF1: przenieść rdzeń PieceTable/Editable/Grow/ChunkedCharSequence/LineIndex ze smali do Kotlin; stary tabs.dat może być odrzucony bez błędu — port w Kotlinie (compat/PieceTable, PieceTableEditable, Grow, ChunkedCharSequence, LineIndex), smali usunięte w apply.py, testy różnicowe vs smali 2.1.0 (PieceTable/LineIndex/Chunked 148 226, PieceTableEditable 50 000 operacji, 0 różnic), serializacja kart zgodna z 2.1.0",
@@ -57,9 +57,9 @@
   "desc": "SYN4: zmierzyć prototyp wspólnej tablicy napisów dla skompilowanych trybów i zdecydować o formacie modes.bin — pomiar: wspólna tablica +13,6% po zlib, format bez zmian (CODE_MAP)",
   "done": true
  },
- "progress": 64,
+ "progress": 88,
  "step_14": {
-  "desc": "PredictContext: sprawdzić, czy składnia została jawnie wymuszona; jeśli nie, analizować zawartość edytora, automatycznie rozpoznać najbardziej prawdopodobny tryb składni i zastosować kolorowanie bez nadpisywania ręcznego wyboru użytkownika — syntax/PredictContext.kt + Document.predict, testy hosta",
+  "desc": "PredictContext: sprawdzić, czy składnia została jawnie wymuszona; jeśli nie, analizować zawartość edytora, automatycznie rozpoznać najbardziej prawdopodobny tryb składni i zastosować kolorowanie bez nadpisywania ręcznego wyboru użytkownika — syntax/PredictContext.kt + Document.predict, testy hosta; rozszerzone o ~30 języków (TS, Rust, Go, C#, Swift, Ruby, Lua, Perl, R, Dart, Scala, PowerShell, Dockerfile, Makefile, TOML, SCSS/LESS, GraphQL, Vue, Gradle, Haskell, Elixir, Clojure…)",
   "done": true
  },
  "step_15": {
@@ -67,7 +67,7 @@
   "done": true
  },
  "step_16": {
-  "desc": "Diagnostyka w Ustawieniach: pomiary ANL1/AUD1-11 i autotesty w tle, eksport JSON do analizy (diag/Diagnostics.kt); wynik z telefonu rozstrzyga ANL1, AUD1-11 i testy NAV1/SYN2",
-  "done": false
+  "desc": "Diagnostyka w Ustawieniach: pomiary ANL1/AUD1-11 i autotesty w tle, eksport JSON do analizy (diag/Diagnostics.kt); wynik z telefonu rozstrzyga ANL1, AUD1-11 i testy NAV1/SYN2 — uruchomiona i wyeksportowana na telefonie 2026-12-19 (DEVICE_TESTS 52); znaleziska: 4 tryby szablonów odrzucane przez ICU (naprawione), large_file_read przekraczał limit 1 MiB (naprawione)",
+  "done": true
  }
 }

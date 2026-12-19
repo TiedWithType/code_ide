@@ -1296,6 +1296,40 @@ fun predictContext() {
     eq("Predict: zwykły tekst → brak", P.guess("Lista zakupów: mleko, chleb, masło."), null)
     eq("Predict: pusty → brak", P.guess("   \n"), null)
     eq("Predict: tryb spoza katalogu pominięty", P.guess("<?php echo 1;") { it != "php" }, null)
+    val more = linkedMapOf(
+        "typescript" to "interface Point { x: number; y: number }\ntype Id = string | number;\nexport const make = (p: Point): Id => p.x;\nconst a = 1;\nlet b = 2;\n",
+        "javascript" to "const fs = require('fs');\nconst x = 1;\nfunction f(a) { console.log(a); }\nmodule.exports = f;\n",
+        "rust" to "use std::io;\n\nfn main() {\n    let mut v = vec![1, 2];\n    println!(\"{:?}\", v);\n}\n",
+        "go" to "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tx := 1\n\tfmt.Println(x)\n}\n",
+        "c#" to "using System;\nnamespace Demo\n{\n    public class P { public int X { get; set; } static void Main() { Console.WriteLine(1); } }\n}\n",
+        "swift" to "import Foundation\n\nfunc area(r: Double) -> Double { return r * r }\nvar x = 1\nguard let y = opt else { return }\n",
+        "ruby" to "require 'json'\n\nclass Foo < Bar\n  attr_accessor :name\n  def hello\n    puts \"hi\"\n  end\nend\n",
+        "lua" to "local M = {}\nlocal function f(t)\n  for k, v in pairs(t) do print(k) end\nend\nreturn M\n",
+        "perl" to "#!/usr/bin/perl\nuse strict;\nuse warnings;\nmy \$x = 1;\nprint \"\$x\\n\";\n",
+        "r" to "library(ggplot2)\nx <- c(1, 2, 3)\nf <- function(a) {\n  a * 2\n}\n",
+        "dart" to "import 'package:flutter/material.dart';\n\nvoid main() {\n  runApp(App());\n}\n",
+        "scala" to "import scala.collection.mutable\n\nobject Main extends App {\n  case class P(x: Int)\n  val p = P(1)\n}\n",
+        "powershell" to "param(\n  [string]\$Path\n)\nGet-ChildItem \$Path | ForEach-Object { Write-Host \$_ }\nif (\$a -eq 1) { }\n",
+        "dockerfile" to "FROM eclipse-temurin:21\nWORKDIR /app\nCOPY . .\nRUN ./gradlew build\nCMD [\"java\", \"-jar\", \"app.jar\"]\n",
+        "makefile" to ".PHONY: all clean\n\nall: main.o\n\t\$(CC) \$(CFLAGS) -o app \$^\n\nclean:\n\t\$(RM) *.o\n",
+        "toml" to "[package]\nname = \"demo\"\nversion = \"0.1.0\"\n\n[[bin]]\nname = \"demo\"\n",
+        "scss" to "\$main: #333;\n@mixin flex { display: flex; }\n.a {\n  color: \$main;\n  &:hover { color: red; }\n}\n",
+        "less" to "@main: #333;\n.mixin() { color: red; }\n.a {\n  .mixin();\n  color: @main;\n}\n",
+        "graphql" to "query GetUser(\$id: ID!) {\n  user(id: \$id) { name }\n}\n",
+        "vue" to "<template>\n  <div class=\"a\">{{ msg }}</div>\n</template>\n\n<script>\nexport default { data() { return { msg: 'x' } } }\n</script>\n",
+        "gradle" to "plugins {\n    id 'java'\n}\n\ndependencies {\n    implementation 'a:b:1.0'\n}\n",
+        "haskell" to "module Main where\n\nimport Data.List\n\nmain :: IO ()\nmain = print 1\n",
+        "elixir" to "defmodule Demo do\n  def hello(name) do\n    IO.puts(name)\n  end\nend\n",
+        "clojure" to "(ns demo.core)\n\n(defn hello [x]\n  (println x))\n",
+        "batch" to "@echo off\nset NAME=x\ngoto :end\n:end\n",
+        "cmake" to "cmake_minimum_required(VERSION 3.20)\nproject(demo)\nadd_executable(demo main.c)\n",
+        "latex" to "\\documentclass{article}\n\\usepackage{amsmath}\n\\begin{document}\nx\n\\end{document}\n",
+        "protobuf" to "syntax = \"proto3\";\n\nmessage User {\n  string name = 1;\n}\n",
+        "smali" to ".class public Lcom/a/B;\n.super Ljava/lang/Object;\n\n.method public constructor <init>()V\n.end method\n",
+        "mermaid" to "graph TD\n  A --> B\n",
+        "nginx" to "server {\n    listen 80;\n    server_name example.com;\n    location / {\n        proxy_pass http://app;\n    }\n}\n",
+    )
+    for ((mode, text) in more) eq("Predict: $mode", P.guess(text), mode)
     val big = "x".repeat(10_000) + "<?php"
     eq("Predict: tylko pierwsze 4 KB", P.guess(big), null)
 }

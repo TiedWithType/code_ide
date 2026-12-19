@@ -230,24 +230,29 @@ object Diagnostics {
         o.put("sizes", rows)
     }
 
-    /** Odczyt pliku 1/10 MB przez LargeFileGuard (ChunkedCharSequence) – dane do BUF2/BUF3. */
+    /** Odczyt plików 256 Ki / 512 Ki / ~1 MiB (≤ LargeFileGuard.HARD_CAP) przez LargeFileGuard – dane do BUF2/BUF3. */
     private fun largeRead(r: Run, o: JSONObject) {
         val rows = JSONArray()
         val dir = File(r.context.cacheDir, "diag").apply { mkdirs() }
         try {
-            for (mb in intArrayOf(1, 10)) {
+            for (kb in intArrayOf(256, 512, 1020)) {
                 r.check()
-                val f = File(dir, "big-$mb.txt")
+                val f = File(dir, "big-$kb.txt")
                 val line = (GENERIC_SAMPLE.lines().first() + "\n").toByteArray()
-                var t = nanos()
-                f.outputStream().buffered().use { out -> var n = 0L; while (n < mb * MB) { out.write(line); n += line.size } }
-                val row = JSONObject().put("mb", mb).put("write_ms", round(ms(t)))
-                gc(); val m0 = used()
-                t = nanos()
-                val seq = f.inputStream().use { LargeFileGuard.readSequence(r.context, it, f.length(), "UTF-8") }
-                row.put("read_ms", round(ms(t))).put("chars", seq.length).put("heap_kb", (used() - m0) / 1024)
-                t = nanos(); val pt = PieceTable.of(seq); row.put("piecetable_of_ms", round(ms(t)))
-                t = nanos(); LineIndex.of(pt); row.put("lineindex_ms", round(ms(t)))
+                val row = JSONObject().put("kb", kb)
+                try {
+                    var t = nanos()
+                    f.outputStream().buffered().use { out -> var n = 0L; while (n + line.size <= kb * 1024L) { out.write(line); n += line.size } }
+                    row.put("write_ms", round(ms(t)))
+                    gc(); val m0 = used()
+                    t = nanos()
+                    val seq = f.inputStream().use { LargeFileGuard.readSequence(r.context, it, f.length(), "UTF-8") }
+                    row.put("read_ms", round(ms(t))).put("chars", seq.length).put("heap_kb", (used() - m0) / 1024)
+                    t = nanos(); val pt = PieceTable.of(seq); row.put("piecetable_of_ms", round(ms(t)))
+                    t = nanos(); LineIndex.of(pt); row.put("lineindex_ms", round(ms(t)))
+                } catch (e: Exception) {
+                    row.put("error", e.toString())
+                }
                 rows.put(row)
                 f.delete()
             }
@@ -261,7 +266,7 @@ object Diagnostics {
         val rows = JSONArray(); var ok = 0
         for ((mode, text) in SAMPLES) {
             val g = PredictContext.guess(text) { ModeProvider.instance.getMode(it) != null }
-            if (g == mode || (mode == "typescript" && g == "javascript")) ok++
+            if (g == mode) ok++
             rows.put(JSONObject().put("expected", mode).put("guessed", g))
         }
         o.put("cases", rows).put("ok", ok).put("total", SAMPLES.size)

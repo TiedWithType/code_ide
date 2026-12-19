@@ -17,7 +17,7 @@ tools/size_report.sh|rozmiar APK według sekcji (ZIP), z drugim APK – różnic
 tools/serial_compat.sh, tools/serial/|zgodność serializacji Java kart (tabs.dat) między dwoma APK 2.x: SUID i pola + przenoszenie obiektów w obie strony (dex2jar, 2 classloadery; SerialCompat.kt); APK sprzed 2.0.0 pominięty; check_apk z 3. argumentem
 tools/engine_dump.sh, tools/engine/|silnik składni aplikacji z APK na JVM (dex2jar, zaślepki Context/AssetManager/Log, AppDump; Kotlin); --diff STARY NOWY = test różnicowy tokenów (check_apk z 3. argumentem)
 assets/syntax/modes/|tryby jEdit xmode – źródło prawdy; catalog: nazwy WIELKIE bez łączników, A–Z
-assets/syntax/tests/|cases.xml (przypadki EXPECT: 1. wystąpienie tekstu ma typ), EngineRegression.kt (GLOB_TESTS), EngineProbe.kt, RegexCheck.kt
+assets/syntax/tests/|cases.xml (przypadki EXPECT: 1. wystąpienie tekstu ma typ), EngineRegression.kt (GLOB_TESTS), EngineProbe.kt, RegexCheck.kt (Java + reguła ICU: klamra poza klasą tylko jako kwantyfikator; w check_apk)
 assets/syntax/tools/|JEditModes.kt (wspólny katalog trybów, tokeny), Dump, CommentProbe, NumProbe (Kotlin, @file:JvmName), audit.py (audyt statyczny)
 assets/syntax/TEST_RESULTS.txt|1. wiersz = wynik EngineRegression (aktualizuj przy nowym przypadku)
 android/emmet/|adapter.js (rozwinięcia, podpowiedzi, htmlContext), build.cjs, test.cjs; bundle → android/<wersja>/patches/assets/emmet/emmet.js
@@ -151,7 +151,7 @@ assets/fonts/|czcionki edytora w repo (*.ttf/*.otf + fonts.psv plik|nazwa); appl
 assets/themes/|motywy wbudowane NN.json + config.json; apply.py aud2_themes_pack pakuje do assets/themes/themes.bin; nowy motyw = nowy plik
 assets/BUILD_MAP.md|mapa: który katalog assets/ jak trafia do APK (syntax, themes, fonts)
 assets/syntax/SOURCES.md|pochodzenie trybów jEdit; examples/ – próbki do regresji
-K/syntax/PredictContext.kt|PredictContext: tryb z treści (pierwsze 4 KB, punktowane wyrażenia, min. 3 pkt, remis = brak); Document.predict() tylko bez wymuszonej składni i bez trafienia po nazwie/pierwszej linii; ponownie po zmianie długości ≥ 64
+K/syntax/PredictContext.kt|PredictContext: tryb z treści (pierwsze 4 KB, punktowane wyrażenia, ~45 języków, min. 3 pkt, remis = brak; nadzbiory: TS⊃JS, vue/scss/less/gradle usuwają składowe); Document.predict() tylko bez wymuszonej składni i bez trafienia po nazwie/pierwszej linii; ponownie po zmianie długości ≥ 64
 K/syntax/ModePack.kt ExtensionMap|SYN3: wpis `extmap` w modes.bin (apply.py ext_map: „ext|NAZWA” z FILE_NAME_GLOB, tylko `*.ext` jednoznaczne); etykieta, glob i first-line są w katalogu (wpis `catalog`, pierwszy)
 apply.py compile_xml (SYN4)|pomiar 2026-12-19: wspólna tablica 42 589 wartości dla 223 trybów = modes.bin 1 116 878 B, ale zlib-9 418 784 B wobec 368 732 B obecnie (+13,6%) i bez leniwego odczytu jednego trybu – decyzja: format CIDM v2 bez zmian
 apply.py clean1_dead|CLEAN1: usuwa assets/syntax/*.dtd (findEntity czyta DTD z katalogu roboczego) i klasy R$id/R$menu/R$style/R$xml (stałe wkompilowane; dex używa tylko R$drawable/R$layout/R$string); assert braku odwołań w smali

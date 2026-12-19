@@ -13,11 +13,11 @@
     </SPAN>
     <SPAN_REGEXP TYPE="OPERATOR" HASH_CHARS="{" DELEGATE="EXPR">
       <BEGIN>\{%-?</BEGIN>
-      <END REGEXP="TRUE">-?%}</END>
+      <END REGEXP="TRUE">-?%\}</END>
     </SPAN_REGEXP>
     <SPAN_REGEXP TYPE="OPERATOR" HASH_CHARS="{" DELEGATE="EXPR">
       <BEGIN>\{\{-?</BEGIN>
-      <END REGEXP="TRUE">-?}}</END>
+      <END REGEXP="TRUE">-?\}\}</END>
     </SPAN_REGEXP>
     <SEQ_REGEXP TYPE="MARKUP" HASH_CHARS="&lt;" DELEGATE="JS_TAG">(?i)&lt;(?=script\b)</SEQ_REGEXP>
     <SEQ_REGEXP TYPE="MARKUP" HASH_CHARS="&lt;" DELEGATE="CSS_TAG">(?i)&lt;(?=style\b)</SEQ_REGEXP>

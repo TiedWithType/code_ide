@@ -48,7 +48,9 @@
 47|n|2.2.0|motywy|opis „Importuj motyw”: „Plik .json lub archiwum .zip z plikiem JSON motywu i czcionkami” (EN: „A .json file or a .zip archive…”)
 48|n|2.2.0|składnia|PredictContext: nowy plik bez_nazwy.txt – po wklejeniu kodu tryb zgadywany; po dalszej zmianie treści (≥16 znaków) zgadywany ponownie; ręczny wybór składni lub ustawienie syntax.<ext> blokuje zgadywanie
 49|n|2.2.0|bufor|BUF1 (rdzeń bufora w Kotlinie): plik > 256 Ki znaków – pisanie, zaznaczanie, cofanie, szukanie/zamiana, kolorowanie jak w 2.1.0; karty otwarte w 2.1.0 wracają po aktualizacji z treścią i pozycją
-50|n|2.2.0|nawigacja|NAV1: menu ⋮ → Symbole (i Ctrl+Shift+O) – lista klas/funkcji/nagłówków bieżącego pliku z filtrem; dotknięcie przenosi kursor do symbolu (Kotlin, Python, JS, Markdown, CSS)
+50|ok|2.2.0|nawigacja|NAV1: menu ⋮ → Symbole (i Ctrl+Shift+O) – lista klas/funkcji/nagłówków bieżącego pliku z filtrem; dotknięcie przenosi kursor do symbolu (Kotlin, Python, JS, Markdown, CSS)
 51|n|2.2.0|składnia|SYN2: Ustawienia → Własne tryby składni → Importuj tryb (XML): poprawny plik xmode – okno nazwy/etykiety/globów, po zapisie tryb na liście składni i koloruje pliki wg globu; zły XML/regex/za duży – komunikat, nic nie zapisane; usunięcie trybu
-52|n|2.2.0|diagnostyka|Ustawienia → Diagnostyka → Uruchom: postęp w wierszu, ekran nie gaśnie, po zakończeniu zapis pliku JSON przez okno systemowe; poprzednie wyniki na liście (zapis ponownie)
+52|ok|2.2.0|diagnostyka|Ustawienia → Diagnostyka → Uruchom: postęp w wierszu, ekran nie gaśnie, po zakończeniu zapis pliku JSON przez okno systemowe; poprzednie wyniki na liście (zapis ponownie)
 53|n|2.2.0|składnia|PredictContext: plik PHP z funkcjami (<?php … function) rozpoznany jako PHP, nie JavaScript
+54|n|2.2.0|składnia|Tryby Handlebars, Jinja, Liquid i Twig ładują się na telefonie (w 2.2.0-f62e7886 odrzucane przez regex ICU: nieescapowane }}); plik .twig/.jinja koloruje {{ }} i {% %}; Diagnostyka: catalog bez błędów
+55|n|2.2.0|składnia|PredictContext dla nowych języków: nowy plik bez rozszerzenia z wklejonym kodem Rust/Go/TypeScript/C#/Ruby/Dockerfile → właściwa składnia; Diagnostyka predict_context 14/14 (TypeScript jako typescript)

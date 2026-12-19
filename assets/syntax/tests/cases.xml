@@ -649,6 +649,8 @@ const msg: string = "hi"
     <EXPECT line="1" text="{%" type="OPERATOR"/>
     <EXPECT line="1" text="for" type="KEYWORD1"/>
     <EXPECT line="1" text="upper" type="KEYWORD4"/>
+    <EXPECT line="1" text="%}" type="OPERATOR"/>
+    <EXPECT line="1" text="}}" type="OPERATOR"/>
     <EXPECT line="1" text="{# komentarz #}" type="COMMENT1"/>
   </CASE>
   <CASE mode="twig">
