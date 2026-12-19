@@ -151,3 +151,8 @@ assets/fonts/|czcionki edytora w repo (*.ttf/*.otf + fonts.psv plik|nazwa); appl
 assets/themes/|motywy wbudowane NN.json + config.json; apply.py aud2_themes_pack pakuje do assets/themes/themes.bin; nowy motyw = nowy plik
 assets/BUILD_MAP.md|mapa: który katalog assets/ jak trafia do APK (syntax, themes, fonts)
 assets/syntax/SOURCES.md|pochodzenie trybów jEdit; examples/ – próbki do regresji
+K/syntax/PredictContext.kt|PredictContext: tryb z treści (pierwsze 4 KB, punktowane wyrażenia, min. 3 pkt, remis = brak); Document.predict() tylko bez wymuszonej składni i bez trafienia po nazwie/pierwszej linii; ponownie po zmianie długości ≥ 64
+K/syntax/ModePack.kt ExtensionMap|SYN3: wpis `extmap` w modes.bin (apply.py ext_map: „ext|NAZWA” z FILE_NAME_GLOB, tylko `*.ext` jednoznaczne); etykieta, glob i first-line są w katalogu (wpis `catalog`, pierwszy)
+apply.py compile_xml (SYN4)|pomiar 2026-12-19: wspólna tablica 42 589 wartości dla 223 trybów = modes.bin 1 116 878 B, ale zlib-9 418 784 B wobec 368 732 B obecnie (+13,6%) i bez leniwego odczytu jednego trybu – decyzja: format CIDM v2 bez zmian
+apply.py clean1_dead|CLEAN1: usuwa assets/syntax/*.dtd (findEntity czyta DTD z katalogu roboczego) i klasy R$id/R$menu/R$style/R$xml (stałe wkompilowane; dex używa tylko R$drawable/R$layout/R$string); assert braku odwołań w smali
+docs/BUF2-raport.md|BUF2: kopie tekstu, pamięć i wąskie gardła otwierania 1/10/50 MB (analiza kodu, bez pomiaru na urządzeniu) – wejście dla BUF3

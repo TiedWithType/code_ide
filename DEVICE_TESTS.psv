@@ -36,3 +36,9 @@
 35|ok|2.1.0|czcionki|Ustawienia → Wygląd → Czcionka wybiera czcionkę edytora; osobna opcja „Zarządzaj czcionkami użytkownika” pozwala dodać i usunąć plik TTF/OTF/TTC
 36|ok|2.1.0|motywy|Kreator motywów → Czcionka umożliwia dołączyć czcionkę użytkownika; zapis motywu zachowuje pole font i podgląd korzysta z tej czcionki
 37|ok|2.1.0|aktualizacje|Ustawienia → Aktualizacje stale pokazują „Opis wydania” dla aktualnie zainstalowanej wersji stable, także bez dostępnej nowszej aktualizacji
+38|n|2.2.0|składnia|PredictContext: nowy plik bez nazwy – wklejony kod PHP/HTML/JSON/Python/Java/Kotlin/SQL/Markdown dostaje kolorowanie właściwego trybu; ręczny wybór składni nie jest nadpisywany
+39|n|2.2.0|składnia|plik bez rozszerzenia ze shebangiem (#!/bin/bash, #!/usr/bin/env python) koloruje się wg pierwszej linii
+40|n|2.2.0|składnia|CLEAN1: po usunięciu DTD i klas R$id/R$menu/R$style/R$xml – lista składni, kolorowanie, menu i ustawienia działają jak w 2.1.0
+41|n|2.2.0|edytor|Ctrl+C/X/V/A z klawiatury fizycznej: kopiuj, wytnij, wklej, zaznacz wszystko; skrót użytkownika na tej kombinacji ma pierwszeństwo
+42|n|2.2.0|motywy|import paczki ZIP (motyw .json + czcionka .ttf/.otf) – motyw z czcionką; zły ZIP/bez JSON – komunikat i brak nowej czcionki w „Zarządzaj czcionkami”
+43|n|2.2.0|pliki|tworzenie pliku/folderu o nazwie z „/”, „..” albo pustej – odrzucone komunikatem, nic nie powstaje poza wybranym folderem

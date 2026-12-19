@@ -880,7 +880,7 @@ fun editorKeyFeatures() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
@@ -1234,8 +1234,15 @@ fun modePack() {
     check("ModePack: brak trybu → null", com.code.ide.syntax.ModePack.open({ if (it == com.code.ide.syntax.ModePack.PACK) pack.inputStream() else null }, "modes/nie-ma.xml") == null)
     val f = bin.listFiles()!!.first { it.name != "catalog" }
     val all = pack.inputStream().use { com.code.ide.syntax.ModePack.readAll(it) }   // AUD2-9: themes.bin tym samym czytnikiem
-    check("ModePack.readAll: wszystkie wpisy = pliki, katalog pierwszy", all.keys.first() == "catalog" && all.size == n &&
+    check("ModePack.readAll: wszystkie wpisy = pliki, katalog pierwszy", all.keys.first() == "catalog" && all.keys.elementAt(1) == "extmap" && all.size == n + 1 &&
         bin.listFiles()!!.all { all[it.name]?.contentEquals(it.readBytes()) == true })
+    val ext = com.code.ide.syntax.ExtensionMap.load { if (it == com.code.ide.syntax.ModePack.PACK) pack.inputStream() else null }   // SYN3
+    check("ExtensionMap: ${ext.size} rozszerzeń z modes.bin", ext.size > 200) { ext.size.toString() }
+    eq("ExtensionMap: html", ext["html"], "html"); eq("ExtensionMap: json", ext["json"], "json"); eq("ExtensionMap: kt", ext["kt"], "kotlin")
+    eq("ExtensionMap: rozszerzenie dwuznaczne (.pl) pominięte", ext["pl"], null)
+    eq("ExtensionMap: bez modes.bin → pusta", com.code.ide.syntax.ExtensionMap.load { null }.size, 0)
+    val catalogText = String(all.getValue("catalog"), Charsets.ISO_8859_1)
+    check("ExtensionMap: każdy tryb z mapy jest w katalogu", ext.values.toSet().all { catalogText.contains(it, ignoreCase = true) })
     check("ModePack: bez modes.bin → assets/syntax/modes/…", com.code.ide.syntax.ModePack.open({ if (it == "syntax/modes/${f.name}") f.inputStream() else null }, "modes/${f.name}")?.use { it.readBytes() }?.contentEquals(f.readBytes()) == true)
 }
 
@@ -1264,4 +1271,26 @@ fun updateInfo() {
         U.allowedHost("release-assets.githubusercontent.com") && !U.allowedHost("githubusercontent.com.evil.io") && !U.allowedHost("evilgithub.com") && !U.allowedHost(null))
     check("newer", U.newer(st, 102000000L) && !U.newer(st, 102001000L))
     eq("api stable", U.apiUrl(U.STABLE), "https://api.github.com/repos/TiedWithType/code_ide/releases/latest")
+}
+
+/** PredictContext: tryb z treści (bez wymuszonej składni i bez trafienia po nazwie). */
+fun predictContext() {
+    val P = com.code.ide.syntax.PredictContext
+    eq("Predict: PHP", P.guess("<?php\necho 'x';\n?>\n<div>a</div>"), "php")
+    eq("Predict: HTML doctype", P.guess("<!DOCTYPE html>\n<html><body><p>x</p></body></html>"), "html")
+    eq("Predict: XML", P.guess("<?xml version=\"1.0\"?>\n<root><item a=\"1\"/></root>"), "xml")
+    eq("Predict: JSON", P.guess("{\n  \"name\": \"x\",\n  \"n\": 1\n}"), "json")
+    eq("Predict: shebang bash", P.guess("#!/bin/bash\necho hi\nif true; then\n  ls\nfi\n"), "shellscript")
+    eq("Predict: Python", P.guess("import os\n\ndef main():\n    print(1)\n\nif __name__ == '__main__':\n    main()\n"), "python")
+    eq("Predict: Java", P.guess("package a.b;\n\npublic class X {\n  @Override\n  public String toString() { return \"\"; }\n}"), "java")
+    eq("Predict: Kotlin", P.guess("package a.b\n\nfun main() {\n    val x = 1\n}\n"), "kotlin")
+    eq("Predict: CSS", P.guess("@media (max-width: 600px) {\n  body {\n    color: red;\n  }\n}"), "css")
+    eq("Predict: SQL", P.guess("SELECT id, name FROM users WHERE id = 1;"), "sql")
+    eq("Predict: Markdown", P.guess("# Tytuł\n\nTekst z [linkiem](https://x).\n\n## Sekcja\n"), "markdown")
+    eq("Predict: diff", P.guess("diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -1,2 +1,2 @@\n-a\n+b\n"), "diff")
+    eq("Predict: zwykły tekst → brak", P.guess("Lista zakupów: mleko, chleb, masło."), null)
+    eq("Predict: pusty → brak", P.guess("   \n"), null)
+    eq("Predict: tryb spoza katalogu pominięty", P.guess("<?php echo 1;") { it != "php" }, null)
+    val big = "x".repeat(10_000) + "<?php"
+    eq("Predict: tylko pierwsze 4 KB", P.guess(big), null)
 }

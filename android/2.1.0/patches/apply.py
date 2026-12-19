@@ -167,6 +167,7 @@ def syntax_modes(R, repo):
 def check_modes(apk_modes, repo_modes):
     """apk_modes: katalog assets/syntax/modes albo plik modes.bin (od 2.1.0)."""
     a = pathlib.Path(apk_modes); want = compiled_modes(pathlib.Path(repo_modes))
+    if 'catalog' in want and (a.is_file() or (a/'modes.bin').exists()): want['extmap'] = ext_map(decompile_xml(want['catalog']).decode('utf-8'))
     if a.is_dir() and (a/'modes.bin').exists(): a = a/'modes.bin'
     have = unpack_modes(a.read_bytes()) if a.is_file() else {f.name: f.read_bytes() for f in a.iterdir()}
     bad = sorted(n for n in set(want) | set(have) if want.get(n) != have.get(n))
@@ -301,9 +302,71 @@ def fonts_pack(R, repo):
     print(f'  czcionki: {len(files)} plików, {before} → {after} B ({"fonttools" if slim else "bez odchudzania"}): {", ".join(labels)}')
 
 
+def clean1_dead(R):
+    """CLEAN1: martwe zasoby APK. (1) assets/syntax/*.dtd – XMLUtilities.findEntity czyta DTD z katalogu roboczego, nie z assets, a tryby
+    są skompilowane (CompiledXml). (2) klasy R bez odwołań: R$id, R$menu, R$style, R$xml (stałe wpisuje kompilator; w classes3.dex
+    zostają tylko R$drawable, R$layout, R$string). Zabezpieczenie: nadal używana klasa R w smali = błąd."""
+    n = 0
+    for f in (R/'assets/syntax').glob('*.dtd'): f.unlink(); n += 1
+    dead = ['R$id', 'R$menu', 'R$style', 'R$xml']
+    for sm in R.glob('smali*'):
+        for name in dead:
+            f = sm/'com/code/ide'/f'{name}.smali'
+            if f.exists(): f.unlink(); n += 1
+    for sm in R.glob('smali*'):
+        for f in sm.rglob('*.smali'):
+            if f.parent.name == 'ide' and f.name.startswith('R'): continue   # R i R$*: tylko adnotacje MemberClasses
+            t = rd(f)
+            for name in dead:
+                assert f'Lcom/code/ide/{name};' not in t, f'{f}: odwołanie do usuniętej klasy {name}'
+    print(f'  CLEAN1: usunięte pliki: {n} (DTD składni, klasy R bez odwołań)')
+
+
+def _glob_alts(glob):
+    """Alternatywy glob z klamrami: "*.{ada,adb}" → ["*.ada", "*.adb"]."""
+    o = glob.find('{')
+    if o < 0: return [glob]
+    depth = 0; cuts = [o]
+    for i in range(o, len(glob)):
+        if glob[i] == '{': depth += 1
+        elif glob[i] == '}':
+            depth -= 1
+            if depth == 0: c = i; break
+        elif glob[i] == ',' and depth == 1: cuts.append(i)
+    else: return [glob]
+    cuts.append(c)
+    return [a for k in range(len(cuts) - 1) for a in _glob_alts(glob[:o] + glob[cuts[k] + 1:cuts[k + 1]] + glob[c + 1:])]
+
+
+def ext_map(catalog_xml):
+    """SYN3: mapa rozszerzeń „ext|NAZWA” z FILE_NAME_GLOB katalogu: tylko proste wzorce `*.ext` i tylko rozszerzenia jednoznaczne
+    (jedyny tryb z takim wzorcem i żaden inny wzorzec nie pasuje do `x.ext`). Podpowiedź (nowy plik, narzędzia) – wybór trybu dla
+    pliku nadal robi ModeProvider.getModeForFile (kolejność reguł)."""
+    import fnmatch
+    modes = re.findall(r'<MODE\b([^>]*)>', catalog_xml)
+    pairs = []
+    for attrs in modes:
+        n = re.search(r'\bNAME="([^"]*)"', attrs); g = re.search(r'\bFILE_NAME_GLOB="([^"]*)"', attrs)
+        if n and g: pairs.append((n.group(1), _glob_alts(g.group(1).replace('&amp;', '&'))))
+    owners = {}
+    for name, alts in pairs:
+        for a in alts:
+            m = re.fullmatch(r'\*\.([A-Za-z0-9+_-]+)', a)
+            if m: owners.setdefault(m.group(1).lower(), set()).add(name)
+    out = []
+    for ext, names in sorted(owners.items()):
+        if len(names) != 1: continue
+        probe = 'x.' + ext
+        hit = {n for n, alts in pairs if any(fnmatch.fnmatchcase(probe.lower(), a.lower()) for a in alts if not re.search(r'[{}]', a))}
+        if hit == names: out.append(f'{ext}|{next(iter(names))}\n')
+    return ''.join(out).encode()
+
+
 def pack_modes(modes):
-    """AUD1-9: tryby (skompilowane) w jednym pliku modes.bin – format w syntax/ModePack.kt; katalog pierwszy."""
-    return pack_files(modes, first=('catalog',))
+    """AUD1-9: tryby (skompilowane) w jednym pliku modes.bin – format w syntax/ModePack.kt; katalog pierwszy, potem `extmap` (SYN3)."""
+    files = dict(modes)
+    if 'catalog' in modes: files['extmap'] = ext_map(decompile_xml(modes['catalog']).decode('utf-8'))
+    return pack_files(files, first=('catalog', 'extmap'))
 
 
 def pack_files(files, first=()):
@@ -549,6 +612,7 @@ def main(root, patch):
     fonts_pack(R, repo)
     aud1_drawer_source(R)
     aud1_modes_pack(R, repo)
+    clean1_dead(R)
     aud2_themes_pack(R, repo)
     shortcut_dialog(R)
     updates(R)

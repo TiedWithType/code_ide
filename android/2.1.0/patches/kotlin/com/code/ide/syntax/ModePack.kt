@@ -90,3 +90,17 @@ object ModePack {
         override fun markSupported() = false
     }
 }
+
+/** SYN3: mapa rozszerzeń z modes.bin (`extmap`, linie „ext|NAZWA” zbudowane z FILE_NAME_GLOB w apply.py ext_map). */
+object ExtensionMap {
+    /** Rozszerzenie (bez kropki, małe litery) → nazwa trybu (małe litery, jak w katalogu); tylko rozszerzenia jednoznaczne. */
+    @JvmStatic
+    fun parse(text: String): Map<String, String> = text.lineSequence().mapNotNull { l ->
+        val i = l.indexOf('|'); if (i <= 0) null else l.substring(0, i) to l.substring(i + 1).lowercase(java.util.Locale.ROOT)
+    }.toMap()
+
+    @JvmStatic
+    fun load(opener: (String) -> InputStream?): Map<String, String> =
+        try { ModePack.open(opener, "modes/extmap")?.use { parse(String(it.readBytes(), Charsets.UTF_8)) } ?: emptyMap() }
+        catch (e: IOException) { emptyMap() }
+}
