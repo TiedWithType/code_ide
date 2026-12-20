@@ -34,6 +34,22 @@ private fun <T> eq(name: String, actual: T, expected: T) =
 private fun r(a: IntArray) = "${a[0]}..${a[1]}"
 
 /** Import skrótów Emmet i bloków kodu nie kasuje drugiego rodzaju (SNIP-MERGE). */
+/** TFONT1: wybór czcionki motywu (kolejność, „Przywróć domyślną”), etykiety. */
+fun themeFonts() {
+    val F = com.code.ide.theme.ThemeFonts
+    val list = listOf("google:IBM Plex Mono:500", "custom:Fira.ttf", "DM Mono")
+    eq("TFONT1: wybór przestawia na początek", F.choose(list, "custom:Fira.ttf"), listOf("custom:Fira.ttf", "google:IBM Plex Mono:500", "DM Mono"))
+    val def = F.choose(list, null)
+    check("TFONT1: domyślna zachowuje czcionki motywu", F.usesEditorFont(def) && F.entries(def) == list)
+    eq("TFONT1: powrót z domyślnej", F.choose(def, "DM Mono"), listOf("DM Mono", "google:IBM Plex Mono:500", "custom:Fira.ttf"))
+    eq("TFONT1: czcionka spoza listy na początek", F.choose(listOf("DM Mono"), "custom:My.otf"), listOf("custom:My.otf", "DM Mono"))
+    eq("TFONT1: etykiety", list.map { F.label(it) }, listOf("IBM Plex Mono 500", "Fira", "DM Mono"))
+    check("TFONT1: DM Mono 400 z listy edytora chroniona", com.code.ide.util.GoogleFonts.isEditorFont(com.code.ide.util.GoogleFonts.parse("google:DM Mono")!!) &&
+        !com.code.ide.util.GoogleFonts.isEditorFont(com.code.ide.util.GoogleFonts.parse("google:DM Mono:500")!!))
+    val j = org.json.JSONObject().put("fonts", org.json.JSONArray(listOf(F.EDITOR) + (1..8).map { "f$it" }))
+    eq("TFONT1: JSON ze znacznikiem + 8 czcionek", com.code.ide.theme.ThemeJson.fonts(j).size, 9)
+}
+
 fun snippetMergeKinds() {
     val D = com.code.ide.emmet.SnippetData
     fun SD() = com.code.ide.emmet.SnippetData()
@@ -1112,7 +1128,7 @@ fun editorKeyFeatures() {
 }
 
 fun main() {
-    for ((name, t) in listOf("SnippetData" to ::snippetData, "SnippetMerge" to ::snippetMergeKinds, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
+    for ((name, t) in listOf("SnippetData" to ::snippetData, "SnippetMerge" to ::snippetMergeKinds, "ThemeFonts" to ::themeFonts, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
                              "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "AppSpace" to ::appSpaceClear, "FileRefuse" to ::fileRefuse, "GoogleFonts" to ::googleFonts, "Markdown" to ::markdown, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "TagUndo" to ::tagUndo, "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }

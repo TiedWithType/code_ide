@@ -25,8 +25,6 @@ object ThemeIO {
 
     fun author(context: Context, id: String): String? = Theme.custom(context, id)?.author
 
-    fun font(context: Context, id: String): String? = Theme.custom(context, id)?.font
-
     /** Nazwa/autor z pola edytora: przycięte, maks. 80 znaków, puste = brak. */
     fun clean(text: CharSequence?): String? = text?.toString()?.trim()?.take(80)?.ifEmpty { null }
 
@@ -77,8 +75,10 @@ object ThemeIO {
     }
 
     fun remove(context: Context, id: String) = keepSelection(context) {
+        val fonts = Theme.custom(context, id)?.fonts.orEmpty()
         file(context, id).delete()
         Theme.reloadCustomThemes()
+        ThemeFonts.cleanup(context, id, fonts)   // TFONT1: czcionki z paczki i pobrane Google tego motywu
     }
 
     /** Nowy motyw własny jako kopia wbudowanego; zwraca id. */

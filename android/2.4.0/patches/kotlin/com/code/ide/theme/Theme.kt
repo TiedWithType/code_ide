@@ -29,10 +29,9 @@ class Theme(private val id: String, private val builtin: Boolean) {
     fun getColorHex(slot: Int): String = "#FF" + ThemeJson.hex(getColor(slot)).substring(1)
     fun setColor(slot: Int, color: Int) { styles[slot] = Style(color) }
     fun getDefaultStyle(): Style = styles[0]
-    fun getFont(): String? = fonts.firstOrNull()
     fun getFonts(): List<String> = fonts
-    /** Edytor motywu: jedna wybrana czcionka (null = czcionka edytora). */
-    fun setFont(value: String?) { fonts = value?.takeIf { it.isNotBlank() }?.let { listOf(it) } ?: emptyList() }
+    /** TFONT1: wybór w edytorze motywu – [ThemeFonts.choose]. */
+    fun setFonts(value: List<String>) { fonts = value }
     fun getStyles(): ArrayList<Style> = styles
     fun getStyleForToken(type: Int): Style? = if (type <= 0 || type >= styles.size) null else styles[type]
 

@@ -68,6 +68,16 @@ object GoogleFonts {
         return Spec(family, weight, italic)
     }
 
+    /** TFONT1: DM Mono / Space Mono z listy czcionek edytora (waga 400) – nie usuwane razem z motywem. */
+    @JvmStatic fun isEditorFont(s: Spec): Boolean = s.weight == 400 && !s.italic && LABELS.any { Spec(it).fileName == s.fileName }
+
+    /** Usuwa pobrany plik czcionki (usunięcie motywu). */
+    @JvmStatic
+    fun delete(c: Context, s: Spec): Boolean {
+        synchronized(cache) { cache.remove(s.fileName) }
+        return file(c, s).delete()
+    }
+
     /** Zapytanie dostawcy dla rodziny (np. „name=DM Mono&weight=400”). */
     @JvmStatic fun query(label: String): String = query(Spec(label))
 

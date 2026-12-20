@@ -343,11 +343,12 @@ UPDATE_STRINGS = {
         'update_in_progress': 'An update is already being installed',
         'update_confirm': 'Confirm the Code IDE update', 'update_tap_to_confirm': 'Tap to finish installing',
         'find_out_of_memory': 'Not enough memory to replace in this file',
-        'custom_font_manage': 'Manage fonts',
+        'custom_font_manage': 'Custom fonts',
         'custom_font_manage_summary': 'Add or remove TTF, OTF and TTC files',
         'theme_font': 'Font',
         'theme_font_add': 'Attach font file…',
-        'theme_font_default': 'Use editor font',
+        'theme_font_default': 'Restore default (editor font)',
+        'theme_font_theme_suffix': '(theme)', 'theme_font_none': 'No fonts in this theme or in Custom fonts',
         'shortcut_select_next_occurrence': 'Select next occurrence',
         'shortcut_match_bracket': 'Go to matching bracket',
         'shortcut_copy': 'Copy', 'shortcut_cut': 'Cut', 'shortcut_paste': 'Paste', 'shortcut_select_all': 'Select all',
@@ -374,11 +375,12 @@ UPDATE_STRINGS = {
         'update_in_progress': 'Aktualizacja jest już instalowana',
         'update_confirm': 'Potwierdź aktualizację Code IDE', 'update_tap_to_confirm': 'Stuknij, aby dokończyć instalację',
         'find_out_of_memory': 'Za mało pamięci, aby zamienić w tym pliku',
-        'custom_font_manage': 'Zarządzaj czcionkami',
+        'custom_font_manage': 'Własne czcionki',
         'custom_font_manage_summary': 'Dodaj lub usuń pliki TTF, OTF i TTC',
         'theme_font': 'Czcionka',
         'theme_font_add': 'Dołącz plik czcionki…',
-        'theme_font_default': 'Użyj czcionki edytora',
+        'theme_font_default': 'Przywróć domyślną (czcionka edytora)',
+        'theme_font_theme_suffix': '(motyw)', 'theme_font_none': 'Brak czcionek w motywie i we Własnych czcionkach',
         'shortcut_select_next_occurrence': 'Zaznacz następne wystąpienie',
         'shortcut_match_bracket': 'Przejdź do pasującego nawiasu',
         'shortcut_copy': 'Kopiuj', 'shortcut_cut': 'Wytnij', 'shortcut_paste': 'Wklej', 'shortcut_select_all': 'Zaznacz wszystko',
@@ -473,7 +475,8 @@ STORAGE_STRINGS = {
 
 # Napisy, których kod 2.2.0 potrzebuje: brakujące w bazie są dodawane (EN/PL), istniejące zostają; RENAME – nowa treść.
 STRINGS = {d: {**UPDATE_STRINGS[d], **SHORTCUT_STRINGS[d], **FEATURE_STRINGS[d], **STORAGE_STRINGS[d]} for d in ('values', 'values-pl')}
-RENAME = {'values': {'snip_merge_keep': 'Merge Emmet shortcuts, keep mine on conflict', 'snip_merge_overwrite': 'Merge Emmet shortcuts, overwrite mine on conflict',
+RENAME = {'values': {'custom_font_manage': 'Custom fonts', 'theme_font_default': 'Restore default (editor font)',
+                     'snip_merge_keep': 'Merge Emmet shortcuts, keep mine on conflict', 'snip_merge_overwrite': 'Merge Emmet shortcuts, overwrite mine on conflict',
                      'snip_replace_all': 'Replace all my Emmet shortcuts (code blocks stay)',  # SNIP-MERGE
                      'snip_import_summary': 'In file: %1$d Emmet shortcuts (%2$d new, %3$d already exist)',
                      'pref_font_face': 'Font', 'theme_import_summary': 'A .json file or a .zip archive with the theme JSON and its fonts',
@@ -481,7 +484,8 @@ RENAME = {'values': {'snip_merge_keep': 'Merge Emmet shortcuts, keep mine on con
                      'storage_summary': 'All-files access, folders from other apps, app storage and cache',  # STOR3
                      'storage_app_note': 'The app’s private files folder; internal files (open tabs, fonts, temporary copies) are hidden. '
                                          'Removed when the app is uninstalled or its data is cleared.'},  # STOR2
-          'values-pl': {'snip_merge_keep': 'Scal skróty Emmet, zachowaj moje przy konflikcie', 'snip_merge_overwrite': 'Scal skróty Emmet, nadpisz moje przy konflikcie',
+          'values-pl': {'custom_font_manage': 'Własne czcionki', 'theme_font_default': 'Przywróć domyślną (czcionka edytora)',
+                        'snip_merge_keep': 'Scal skróty Emmet, zachowaj moje przy konflikcie', 'snip_merge_overwrite': 'Scal skróty Emmet, nadpisz moje przy konflikcie',
                         'snip_replace_all': 'Zastąp wszystkie moje skróty Emmet (bloki kodu zostają)',
                         'snip_import_summary': 'W pliku: %1$d skrótów Emmet (%2$d nowych, %3$d już istnieje)',
                         'pref_font_face': 'Czcionka', 'theme_import_summary': 'Plik .json lub archiwum .zip z plikiem JSON motywu i czcionkami',

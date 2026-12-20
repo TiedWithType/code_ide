@@ -44,10 +44,14 @@ open class ObservableEditText : EditText {
     /** TAG2: przesunięcie drugiego kursora (w nazwie tagu do pary) albo -1. */
     private var mirrorCaret = -1
     private val mirrorPaint = android.graphics.Paint()
+    /** TAG2b: faza migania jak kursor systemowy (start przy ruchu kursora / zmianie tekstu) i ten sam wygląd (textCursorDrawable). */
+    private var blinkStart = 0L
+    private var mirrorDrawable: android.graphics.drawable.Drawable? = null
 
     fun setMirrorCaret(offset: Int) {
         if (offset == mirrorCaret) return
         mirrorCaret = offset
+        blinkStart = android.os.SystemClock.uptimeMillis()
         invalidate()
     }
 
@@ -57,17 +61,22 @@ open class ObservableEditText : EditText {
         val l = layout
         if (at < 0 || l == null || !isFocused || at > (text?.length ?: 0)) return
         val line = l.getLineForOffset(at)
-        val x = l.getPrimaryHorizontal(at) + compoundPaddingLeft
+        val x = (l.getPrimaryHorizontal(at) + compoundPaddingLeft).toInt()
         val top = l.getLineTop(line) + extendedPaddingTop
         val bottom = l.getLineBottom(line) + extendedPaddingTop
-        // mruganie jak przy kursorze systemowym (500 ms)
-        val phase = android.os.SystemClock.uptimeMillis() % 500
-        // AUD4: odświeżenie tylko na zmianę fazy migania (co 500 ms), nie co 120 ms
-        if (isCursorVisible && android.os.SystemClock.uptimeMillis() % 1000 >= 500) { postInvalidateDelayed(500 - phase); return }
-        mirrorPaint.color = currentTextColor
-        mirrorPaint.strokeWidth = resources.displayMetrics.density * 2f
-        canvas.drawLine(x, top.toFloat(), x, bottom.toFloat(), mirrorPaint)
-        postInvalidateDelayed(500 - phase)
+        val since = android.os.SystemClock.uptimeMillis() - blinkStart
+        postInvalidateDelayed(500 - since % 500)   // tylko na zmianę fazy migania
+        if (isCursorVisible && since % 1000 >= 500) return
+        val d = mirrorDrawable ?: textCursorDrawable?.constantState?.newDrawable(resources)?.mutate()?.also { mirrorDrawable = it }
+        if (d != null) {
+            val w = d.intrinsicWidth.takeIf { it > 0 } ?: (resources.displayMetrics.density * 2f).toInt()
+            d.setBounds(x - w / 2, top, x - w / 2 + w, bottom)
+            d.draw(canvas)
+        } else {
+            mirrorPaint.color = currentTextColor
+            mirrorPaint.strokeWidth = resources.displayMetrics.density * 2f
+            canvas.drawLine(x.toFloat(), top.toFloat(), x.toFloat(), bottom.toFloat(), mirrorPaint)
+        }
     }
 
     init {
@@ -185,6 +194,7 @@ open class ObservableEditText : EditText {
     }
 
     override fun onSelectionChanged(selStart: Int, selEnd: Int) {
+        blinkStart = android.os.SystemClock.uptimeMillis()   // TAG2b: jak kursor systemowy – widoczny od razu po ruchu
         EditorAssist.selection(this)
         com.code.ide.textops.TagRename.moved(this)
         var s = selStart
@@ -217,6 +227,13 @@ open class ObservableEditText : EditText {
 
     override fun onTextChanged(t: CharSequence?, start: Int, before: Int, after: Int) {
         super.onTextChanged(t, start, before, after)
+        // TAG2b: drugi kursor przesuwa się razem z tekstem (bez skoku do czasu przeliczenia przez TagRename)
+        @Suppress("SENSELESS_COMPARISON")
+        if (mirrorPaint != null && mirrorCaret >= 0) {
+            blinkStart = android.os.SystemClock.uptimeMillis()
+            if (start + before <= mirrorCaret) mirrorCaret += after - before
+            else if (start < mirrorCaret) mirrorCaret = -1
+        }
         @Suppress("SENSELESS_COMPARISON")
         val i = if (lineIdxText === t) lineIdx else null
         if (i != null && t != null) {

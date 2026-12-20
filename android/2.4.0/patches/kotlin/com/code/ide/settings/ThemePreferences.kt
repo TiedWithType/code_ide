@@ -21,6 +21,7 @@ import com.code.ide.theme.Theme
 import com.code.ide.theme.ThemeCard
 import com.code.ide.theme.ThemeIO
 import com.code.ide.theme.ThemeJson
+import com.code.ide.theme.ThemeFonts
 import com.code.ide.util.CustomFonts
 import com.code.ide.ui.AppUi
 import android.net.Uri
@@ -40,7 +41,6 @@ open class ThemePreferences : Activity() {
     private var themeEditor: EditTheme? = null
     private var copying = false
     private var pendingExport: String? = null
-    private var pendingThemeFont: Theme? = null
 
     private fun str(name: String, fallback: String): String {
         val id = resources.getIdentifier(name, "string", packageName)
@@ -235,15 +235,34 @@ open class ThemePreferences : Activity() {
         scroll.addView(editor.view)
         scroll.scrollTo(0, 0)
         while (root.childCount > 1) root.removeViewAt(1)
-        val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(8f), 0, dp(8f), dp(4f)) }
-        fun button(label: String, action: () -> Unit) = Button(this, null, android.R.attr.borderlessButtonStyle).apply {
-            text = label
-            setOnClickListener { action() }
+        // TFONT1: pasek w stylu Material 3 – po lewej czcionka i usunięcie (kolor błędu), po prawej Anuluj i wypełnione Zapisz
+        val colors = AppUi.dialogColors(this)
+        val accent = colors[4]
+        val buttons = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(dp(12f), dp(8f), dp(12f), dp(12f))
         }
-        buttons.addView(button(str("theme_font", "Font")) { chooseFont(t) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        buttons.addView(button(str("generic_delete", "Delete")) { confirmDelete(id) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        buttons.addView(button(str("generic_cancel", "Cancel")) { discard() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        buttons.addView(button(str("generic_save", "Save")) { save(t, id, editor.name(), editor.author()) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        fun button(label: String, color: Int, filled: Boolean = false, action: () -> Unit) =
+            Button(this, null, android.R.attr.borderlessButtonStyle).apply {
+                text = label
+                isAllCaps = false
+                maxLines = 1
+                textSize = 14f
+                minWidth = 0; minimumWidth = 0
+                minHeight = dp(40f); minimumHeight = dp(40f)
+                setPadding(dp(16f), 0, dp(16f), 0)
+                setTextColor(if (filled) colors[0] else color)
+                if (filled) background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(20f).toFloat(); setColor(color) }
+                setOnClickListener { action() }
+            }
+        fun lp() = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(4f) }
+        buttons.addView(button(str("theme_font", "Font"), accent) { chooseFont(t) }, lp())
+        buttons.addView(button(str("generic_delete", "Delete"), AppUi.ERROR) { confirmDelete(id) }, lp())
+        buttons.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        buttons.addView(button(str("generic_cancel", "Cancel"), accent) { discard() }, lp())
+        buttons.addView(button(str("generic_save", "Save"), accent, filled = true) { save(t, id, editor.name(), editor.author()) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(buttons, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         AppUi.applyFont(root)
     }
@@ -258,32 +277,26 @@ open class ThemePreferences : Activity() {
         showList()
     }
 
+    /**
+     * TFONT1: wybór czcionki motywu wg hierarchii – czcionki motywu „(motyw)”, czcionki z „Własnych czcionek”,
+     * „Przywróć domyślną” (czcionka edytora). Dodawanie plików czcionek tylko przez JSON/ZIP motywu.
+     */
     private fun chooseFont(theme: Theme) {
-        val files = CustomFonts.list(this)
-        val labels = mutableListOf<String>()
-        val values = mutableListOf<String?>()
-        files.forEach { file ->
-            labels.add(CustomFonts.label(file))
-            values.add(CustomFonts.PREFIX + file)
-        }
-        labels.add(str("theme_font_add", "Attach font file…"))
-        values.add("@add")
-        labels.add(str("theme_font_default", "Use editor font"))
-        values.add("@default")
+        val fonts = theme.getFonts()
+        val own = ThemeFonts.entries(fonts)
+        val owned = ThemeFonts.allOwned(this)
+        val user = CustomFonts.list(this).filter { it !in owned }.map { CustomFonts.PREFIX + it }.filter { it !in own }
+        val suffix = str("theme_font_theme_suffix", "(theme)")
+        val labels = own.map { ThemeFonts.label(it) + " " + suffix } + user.map { ThemeFonts.label(it) } + str("theme_font_default", "Restore default (editor font)")
+        val values: List<String?> = own + user + listOf(null)
+        val checked = if (ThemeFonts.usesEditorFont(fonts) || fonts.isEmpty()) values.size - 1 else 0
         AppUi.show(AlertDialog.Builder(this)
             .setTitle(str("theme_font", "Font"))
-            .setItems(labels.toTypedArray<CharSequence>()) { _, which ->
-                when (values[which]) {
-                    "@add" -> {
-                        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
-                            .addCategory(Intent.CATEGORY_OPENABLE)
-                            .setType("*/*")
-                        @Suppress("DEPRECATION") startActivityForResult(intent, REQUEST_THEME_FONT)
-                        pendingThemeFont = theme
-                    }
-                    "@default" -> { theme.setFont(null); dirty = true; themeEditor?.refresh() }
-                    else -> { theme.setFont(values[which]); dirty = true; themeEditor?.refresh() }
-                }
+            .setSingleChoiceItems(labels.toTypedArray<CharSequence>(), checked) { d, which ->
+                theme.setFonts(if (values[which] == null && own.isEmpty()) emptyList() else ThemeFonts.choose(fonts, values[which]))
+                dirty = true
+                themeEditor?.refresh()
+                d.dismiss()
             }.setNegativeButton(android.R.string.cancel, null))
     }
 
@@ -314,7 +327,7 @@ open class ThemePreferences : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
         val uri = data?.data
-        if (resultCode != RESULT_OK || uri == null) { pendingExport = null; pendingThemeFont = null; return }
+        if (resultCode != RESULT_OK || uri == null) { pendingExport = null; return }
         try {
             when (requestCode) {
                 REQUEST_EXPORT -> {
@@ -332,24 +345,6 @@ open class ThemePreferences : Activity() {
                         runOnUiThread {
                             if (id == null) toast(str("theme_import_error", "This file is not a Code IDE theme"))
                             else { toast(str("theme_imported", "Theme imported")); showList() }
-                        }
-                    }.start()
-                }
-                REQUEST_THEME_FONT -> {
-                    val theme = pendingThemeFont
-                    pendingThemeFont = null
-                    val app = applicationContext
-                    Thread {
-                        val result = CustomFonts.import(app, uri)
-                        runOnUiThread {
-                            if (result.file != null) {
-                                theme?.setFont(CustomFonts.PREFIX + result.file)
-                                dirty = true
-                                themeEditor?.refresh()
-                                toast(str("custom_font_added", "Font added"))
-                            } else {
-                                toast(str("custom_font_err_format", "The selected file is not a supported font"))
-                            }
                         }
                     }.start()
                 }
@@ -413,11 +408,17 @@ open class ThemePreferences : Activity() {
         }
         val text = json ?: return null
         val d = ThemeJson.parse(text) ?: return null   // czcionki dopiero po akceptacji motywu (bez osieroconych plików)
+        val before = CustomFonts.list(this).map { CustomFonts.label(it).lowercase() }.toSet()
+        val added = ArrayList<String>()
         val fonts = d.fonts.map { wanted ->
             val entry = fontData.keys.firstOrNull { it.equals(wanted, ignoreCase = true) } ?: return@map wanted
-            CustomFonts.importBytes(this, entry, fontData.getValue(entry)).file?.let { CustomFonts.PREFIX + it } ?: wanted
+            val file = CustomFonts.importBytes(this, entry, fontData.getValue(entry)).file ?: return@map wanted
+            if (CustomFonts.label(file).lowercase() !in before) added.add(file)   // TFONT1: nowa czcionka należy do motywu
+            CustomFonts.PREFIX + file
         }
-        return ThemeIO.importJson(this, text, fonts)
+        val id = ThemeIO.importJson(this, text, fonts)
+        if (id != null) ThemeFonts.setOwned(this, id, added) else added.forEach { CustomFonts.remove(this, it) }
+        return id
     }
 
     companion object {
@@ -425,7 +426,6 @@ open class ThemePreferences : Activity() {
         const val EXTRA_PICK = "pick_theme"
         private const val REQUEST_EXPORT = 0x7e01
         private const val REQUEST_IMPORT = 0x7e02
-        private const val REQUEST_THEME_FONT = 0x7e03
         private const val MAX_IMPORT = 64 * 1024
         private const val MAX_BUNDLE = 3 * CustomFonts.MAX_BYTES.toInt() + MAX_IMPORT + 4096   // do 3 czcionek o maks. rozmiarze
         private const val STATE_EXPORT = "pending_export"

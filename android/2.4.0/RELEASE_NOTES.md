@@ -8,8 +8,9 @@ Code IDE 2.4.0 brings Google Fonts to themes, better paired-tag editing, colors 
 
 ### Highlights
 
-- **Paired tags:** while you edit an HTML/XML tag name, a second blinking cursor shows the same spot in the matching tag. Undo and redo change both tags at once, in one step.
+- **Paired tags:** while you edit an HTML/XML tag name, a second cursor, which looks and blinks like the normal one, shows the same spot in the matching tag. Undo and redo change both tags at once, in one step.
 - **Theme fonts from Google Fonts:** a theme’s `fonts` list can name `google:<Family>[:<weight 100–900>[:italic]]`, e.g. `google:IBM Plex Mono:500`. The font is downloaded once in the background and applied when ready. The order is Google Fonts, then a local font, then the editor font from Settings. Older versions skip these entries.
+- **Theme editor:** **Font** lists the theme’s fonts “(theme)”, then your **Custom fonts**, then **Restore default (editor font)**; font files come only with the theme’s JSON or ZIP. Deleting a theme also removes its own fonts and downloaded Google Fonts that nothing else uses. Clearer button bar; “Manage fonts” is now **Custom fonts**.
 - **Minified files:** lines over 10,000 characters (minified JS/CSS) now have colors in the part on screen, and the colors follow scrolling.
 - **Custom syntax:** a syntax picked by hand, custom modes included, is kept after the app restarts and no longer switches by itself. A custom mode that was deleted no longer leaves files without colors. Custom modes keep their colors on short lines.
 - **Snippet import:** importing Emmet shortcuts no longer deletes code blocks, and the reverse. “Replace all” affects only the kind on that screen, and the import options name it.
@@ -26,8 +27,9 @@ Code IDE 2.4.0 dodaje czcionki Google w motywach, lepszą edycję par tagów, ko
 
 ### Najważniejsze zmiany
 
-- **Pary tagów:** przy edycji nazwy tagu HTML/XML drugi, migający kursor pokazuje to samo miejsce w tagu do pary. Cofnij i ponów zmieniają oba tagi naraz, jednym krokiem.
+- **Pary tagów:** przy edycji nazwy tagu HTML/XML drugi kursor, wyglądający i migający jak zwykły, pokazuje to samo miejsce w tagu do pary. Cofnij i ponów zmieniają oba tagi naraz, jednym krokiem.
 - **Czcionki motywów z Google Fonts:** lista `fonts` motywu może zawierać `google:<Rodzina>[:<grubość 100–900>[:italic]]`, np. `google:IBM Plex Mono:500`. Czcionka pobiera się raz w tle i włącza po pobraniu. Kolejność: Google Fonts, potem czcionka lokalna, potem czcionka edytora z ustawień. Starsze wersje pomijają te wpisy.
+- **Edytor motywu:** **Czcionka** pokazuje czcionki motywu „(motyw)”, potem **Własne czcionki**, na końcu **Przywróć domyślną (czcionka edytora)**; pliki czcionek trafiają do motywu tylko z jego JSON lub ZIP. Usunięcie motywu usuwa też jego czcionki i pobrane czcionki Google, których nic innego nie używa. Czytelniejszy pasek przycisków; „Zarządzaj czcionkami” to teraz **Własne czcionki**.
 - **Pliki zminifikowane:** linie dłuższe niż 10 000 znaków (zminifikowany JS/CSS) mają kolory w widocznym fragmencie, a kolory podążają za przewijaniem.
 - **Własna składnia:** składnia wybrana ręcznie, także własna, zostaje po ponownym uruchomieniu aplikacji i nie przestawia się sama. Usunięty tryb własny nie zostawia plików bez kolorów. Tryby własne nie tracą kolorów w krótkich liniach.
 - **Import skrótów:** import skrótów Emmet nie kasuje już bloków kodu i odwrotnie. „Zastąp wszystko” dotyczy tylko rodzaju z danego ekranu, a opcje importu to nazywają.

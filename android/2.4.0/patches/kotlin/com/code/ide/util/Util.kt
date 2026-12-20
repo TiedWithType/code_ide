@@ -97,7 +97,7 @@ object FontUtils {
      */
     @JvmStatic
     fun themeTypeface(context: Context, fonts: List<String>, onReady: (() -> Unit)? = null): Typeface? {
-        if (fonts.isEmpty()) return null
+        if (fonts.isEmpty() || com.code.ide.theme.ThemeFonts.usesEditorFont(fonts)) return null   // TFONT1: „Przywróć domyślną”
         val specs = fonts.mapNotNull { GoogleFonts.parse(it) }
         if (specs.isNotEmpty()) {
             if (onReady != null) GoogleFonts.requestAny(context, specs, onReady)

@@ -96,7 +96,7 @@ object ThemeJson {
         val out = LinkedHashSet<String>()
         json.optJSONArray("fonts")?.let { a -> for (i in 0 until a.length()) a.optString(i).trim().take(80).takeIf { it.isNotEmpty() }?.let(out::add) }
         if (out.isEmpty()) json.optString("font").trim().take(80).takeIf { it.isNotEmpty() }?.let(out::add)
-        return out.take(MAX_FONTS)
+        return out.take(MAX_FONTS + 1)   // + znacznik ThemeFonts.EDITOR
     }
 
     /** Kolejność motywów własnych: id jako tekst (stała, więc zapisany indeks motywu nie przeskakuje). */

@@ -127,8 +127,10 @@ class TagRename private constructor(activity: Activity, editor: EditText) : Text
 
     /** TAG2: drugi kursor – ten sam punkt w nazwie tagu do pary; liczony z opóźnieniem, by nie spowalniać strzałek. */
     private fun moved() {
-        editor.removeCallbacks(refresh)
-        editor.postDelayed(refresh, MIRROR_DELAY)
+        val e = editorRef.get() ?: return
+        e.removeCallbacks(refresh)
+        // TAG2b: od razu (po bieżącym zdarzeniu) w zwykłych plikach; z opóźnieniem tylko w dużych
+        if (e.length() <= MIRROR_NOW) e.post(refresh) else e.postDelayed(refresh, MIRROR_DELAY)
     }
 
     private fun updateMirror() {
@@ -187,6 +189,7 @@ class TagRename private constructor(activity: Activity, editor: EditText) : Text
             setRanges(null)
         } finally {
             syncing = false
+            moved()   // TAG2b: drugi kursor po skopiowaniu zmiany do tagu do pary
         }
     }
 
@@ -208,6 +211,7 @@ class TagRename private constructor(activity: Activity, editor: EditText) : Text
         private val watchers = java.util.WeakHashMap<EditText, TagRename>()
         private const val MIRROR_DELAY = 100L
         private const val MIRROR_MAX = 400_000
+        private const val MIRROR_NOW = 100_000
 
         /** TAG2: kursor edytora się przesunął – odśwież drugi kursor (wywołuje [ObservableEditText]). */
         @JvmStatic
