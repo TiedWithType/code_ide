@@ -1245,6 +1245,36 @@ fun customFonts() {
     eq("label: bez rozszerzenia", F.label("Fira Code.ttf"), "Fira Code")
     eq("label: kropka w nazwie", F.label("Font.v2.otf"), "Font.v2")
     eq("limity", F.MAX_FILES to F.MAX_BYTES, 10 to 5L * 1024 * 1024)
+    // FONT1: nazwa z tabeli `name` – czcionki wbudowane z repo (assets/fonts) i pliki syntetyczne
+    val fonts = java.io.File(System.getProperty("syntax.examples") ?: "", "../../fonts")
+    for ((f, want) in listOf("space-mono.ttf" to "Space Mono", "dm-mono.ttf" to "DM Mono", "fantasque-mono.ttf" to "FantasqueSansM Nerd Font Mono")) {
+        val n = F.nameOf(java.io.File(fonts, f).readBytes())
+        check("nameOf $f: $n", n != null && n.startsWith(want))
+    }
+    fun sfnt(records: List<IntArray>, strings: ByteArray, ttc: Boolean = false): ByteArray {
+        val o = java.io.ByteArrayOutputStream(); val d = java.io.DataOutputStream(o)
+        val base = if (ttc) 16 else 0
+        if (ttc) { d.writeBytes("ttcf"); d.writeInt(0x10000); d.writeInt(1); d.writeInt(16) }
+        d.writeInt(0x10000); d.writeShort(1); d.writeShort(16); d.writeShort(0); d.writeShort(0)
+        val name = base + 12 + 16
+        d.writeBytes("name"); d.writeInt(0); d.writeInt(name); d.writeInt(6 + records.size * 12 + strings.size)
+        d.writeShort(0); d.writeShort(records.size); d.writeShort(6 + records.size * 12)
+        for (r in records) r.forEach { d.writeShort(it) }
+        d.write(strings); return o.toByteArray()
+    }
+    val win = "Moja Czcionka Bold".toByteArray(Charsets.UTF_16BE); val mac = "Mac Name".toByteArray(Charsets.ISO_8859_1)
+    // platforma, kodowanie, język, nameID, długość, przesunięcie
+    val recs = listOf(intArrayOf(1, 0, 0, 4, mac.size, win.size), intArrayOf(3, 1, 0x409, 4, win.size, 0))
+    eq("nameOf: Windows przed Mac", F.nameOf(sfnt(recs, win + mac)), "Moja Czcionka Bold")
+    eq("nameOf: kolekcja TTC", F.nameOf(sfnt(recs, win + mac, ttc = true)), "Moja Czcionka Bold")
+    eq("nameOf: tylko Mac", F.nameOf(sfnt(listOf(intArrayOf(1, 0, 0, 4, mac.size, 0)), mac)), "Mac Name")
+    eq("nameOf: rodzina (1), gdy brak 4", F.nameOf(sfnt(listOf(intArrayOf(3, 1, 0x409, 1, win.size, 0)), win)), "Moja Czcionka Bold")
+    eq("nameOf: zły zakres", F.nameOf(sfnt(listOf(intArrayOf(3, 1, 0x409, 4, 500, 0)), win)), null)
+    eq("nameOf: obcięty plik", F.nameOf(sfnt(recs, win + mac).copyOf(40)), null)
+    eq("nameOf: śmieci", F.nameOf(ByteArray(64) { 0x7f }), null)
+    val reg = "Fira Code Regular".toByteArray(Charsets.UTF_16BE)
+    eq("nameOf: bez „ Regular”", F.nameOf(sfnt(listOf(intArrayOf(3, 1, 0x409, 4, reg.size, 0)), reg)), "Fira Code")
+    eq("nameOf: pusty", F.nameOf(ByteArray(0)), null)
 }
 
 /** AUD1-10: rdzeń bufora (smali z APK bazy: PieceTable, LineIndex, ChunkedCharSequence) różnicowo względem StringBuilder.

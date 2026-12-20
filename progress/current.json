@@ -1,7 +1,7 @@
 {
  "last_commit": "",
  "current_commit": "",
- "progress": 100,
+ "progress": 77,
  "step_0": {
   "desc": "Wersja po v2.1.0: nowe prace (czcionka motywu, import ZIP, Ctrl+C/X/V/A, F4–F6) przenieść do android/2.2.0 przy pierwszym buildzie (SemVer wg VERSIONING.md); host-tests.yml i engine_dump.sh bez sztywnego 2.1.0",
   "done": true
@@ -58,5 +58,26 @@
   "desc": "AUD-2.3.0: audyt 2.3.0 (A/B+C/D) – naprawa znalezisk ≥ Ś przed wydaniem",
   "done": true,
   "note": "Naprawione: B1 EditorAssist removeCallbacksAndMessages(null) na Ui.main; A1 UTF-16 w imporcie trybu; A2 budżet regexów na każdej linii trybu własnego; A3 SAF bez usuwania tmp przy nieudanym przywróceniu; A5 test listy klas Serializable; B2 FileDialog Ui.main; B3 JSON bez kopii ponad limit; D1 PREV_SHA256 wymagane; D2 ≥1 test urządzeniowy; D5/D8/D12/D14. Odłożone: proposal AUD3-D4, AUD3-A2b, AUD3-D3. Raport: scratchpad audit-2.3.0."
+ },
+ "step_15": {
+  "desc": "FONT1: import czcionki – nazwa z tabeli `name` pliku (nameID 4, potem 1; Windows UTF-16BE, Unicode, Mac Roman), nazwa pliku jako zapas; lista Wygląd → Czcionka: jedna linia z „…”",
+  "done": true,
+  "note": "CustomFonts.nameOf (sfnt/TTC, nameID 4→1, Windows→Unicode→Mac, bez „ Regular”); import z SAF bierze nazwę z pliku (paczka motywu – nadal z nazwy pliku, bo motyw odwołuje się do pliku); spinner Czcionka: jedna linia, „…”, max ½ ekranu. Test hosta CustomFonts (+12). DEVICE_TESTS 8 (n)."
+ },
+ "step_16": {
+  "desc": "STOR1: shared_prefs/storage.xml – jeden wpis na folder SAF (scalone saf_labels/saf_names w JSON), migracja starych kluczy",
+  "done": false
+ },
+ "step_17": {
+  "desc": "STOR2: pamięć aplikacji w przeglądarce plików ograniczona do files/; ukryte pliki wewnętrzne (tabs.dat, state/, fonts/, pliki tymczasowe)",
+  "done": false
+ },
+ "step_18": {
+  "desc": "STOR3: Ustawienia → Pamięć i foldery: zajętość pamięci podręcznej i danych, „Wyczyść pamięć podręczną”, „Wyczyść wszystkie dane” z ostrzeżeniem",
+  "done": false
+ },
+ "step_19": {
+  "desc": "REL1: opis wydania (Ustawienia → Aktualizacje, okno „Dostępna wersja”) – podgląd Markdown w WebView po kliknięciu zamiast surowego tekstu",
+  "done": false
  }
 }

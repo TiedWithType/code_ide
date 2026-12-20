@@ -67,6 +67,56 @@ object CustomFonts {
         }
     }
 
+    private fun fontName(f: File): String? = try {
+        if (f.length() in 12..MAX_BYTES) nameOf(f.readBytes()) else null
+    } catch (e: java.io.IOException) { null }
+
+    /**
+     * Nazwa czcionki z tabeli `name` (sfnt; w kolekcji TTC – pierwsza czcionka): pełna nazwa (nameID 4, bez końcówki „ Regular”), a bez
+     * niej rodzina (nameID 1). Kolejność platform: Windows (3) po angielsku, Windows, Unicode (0), Mac Roman (1). Null przy błędzie.
+     */
+    @JvmStatic
+    fun nameOf(b: ByteArray): String? {
+        fun u16(o: Int) = if (o < 0 || o + 2 > b.size) -1 else ((b[o].toInt() and 0xff) shl 8) or (b[o + 1].toInt() and 0xff)
+        fun u32(o: Int): Long = if (o < 0 || o + 4 > b.size) -1 else (u16(o).toLong() shl 16) or u16(o + 2).toLong()
+        var font = 0
+        if (b.size >= 16 && String(b, 0, 4, Charsets.ISO_8859_1) == "ttcf") font = u32(12).takeIf { it in 0..Int.MAX_VALUE }?.toInt() ?: return null
+        val tables = u16(font + 4)
+        if (tables <= 0) return null
+        var name = -1
+        for (i in 0 until tables) {
+            val r = font + 12 + i * 16
+            if (r + 16 > b.size) return null
+            if (String(b, r, 4, Charsets.ISO_8859_1) == "name") { name = u32(r + 8).takeIf { it in 0 until b.size }?.toInt() ?: return null; break }
+        }
+        if (name < 0) return null
+        val count = u16(name + 2)
+        val strings = name + u16(name + 4)
+        if (count <= 0) return null
+        var best: String? = null
+        var bestRank = Int.MAX_VALUE
+        for (i in 0 until count) {
+            val r = name + 6 + i * 12
+            if (r + 12 > b.size) break
+            val platform = u16(r); val encoding = u16(r + 2); val lang = u16(r + 4); val id = u16(r + 6)
+            val len = u16(r + 8); val off = strings + u16(r + 10)
+            if (id != 4 && id != 1 || len <= 0 || off + len > b.size) continue
+            val p = when {
+                platform == 3 && (encoding == 1 || encoding == 10) && lang == 0x409 -> 0
+                platform == 3 && (encoding == 1 || encoding == 10) -> 1
+                platform == 0 -> 2
+                platform == 1 && encoding == 0 -> 3
+                else -> continue
+            }
+            val rank = (if (id == 4) 0 else 10) + p
+            if (rank >= bestRank) continue
+            val text = (if (platform == 1) String(b, off, len, Charsets.ISO_8859_1) else String(b, off, len and 1.inv(), Charsets.UTF_16BE))
+                .replace(Regex("[\\p{Cntrl}\\x{FFFD}]"), "").trim()
+            if (text.isNotEmpty()) { best = text; bestRank = rank }
+        }
+        return best?.removeSuffix(" Regular")?.trim()?.ifEmpty { null }
+    }
+
     /** WOFF i WOFF2 – popularne w sieci, ale Android ich nie wczytuje. */
     @JvmStatic
     fun isWoff(head: ByteArray): Boolean =
@@ -83,9 +133,6 @@ object CustomFonts {
         recover(context)
         val d = dir(context)
         if (!d.isDirectory && !d.mkdirs()) return Result(null, Error.READ)
-        val base = sanitize(displayName(context, uri)?.substringBeforeLast('.'))
-        val existing = list(context)
-        if (existing.none { label(it).equals(base, ignoreCase = true) } && existing.size >= MAX_FILES) return Result(null, Error.LIMIT)
         val tmp = File(d, TMP)
         try {
             val input = context.contentResolver.openInputStream(uri) ?: return Result(null, Error.READ)
@@ -102,6 +149,10 @@ object CustomFonts {
                     }
                 }
             }
+            // FONT1: nazwa zapisana w pliku czcionki (tabela `name`), nazwa pliku tylko jako zapas
+            val base = sanitize(fontName(tmp) ?: displayName(context, uri)?.substringBeforeLast('.'))
+            val existing = list(context)
+            if (existing.none { label(it).equals(base, ignoreCase = true) } && existing.size >= MAX_FILES) return Result(null, Error.LIMIT)
             return commit(context, d, tmp, base)
         } catch (e: java.io.IOException) {
             return Result(null, Error.READ)

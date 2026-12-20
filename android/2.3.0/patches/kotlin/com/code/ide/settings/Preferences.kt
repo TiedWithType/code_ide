@@ -413,11 +413,15 @@ class Preferences : Activity() {
                 // wybrana wartość wyrównana do prawej (spinner ma szerokość najdłuższej pozycji)
                 override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
                     super.getView(position, convertView, parent).also {
-                        (it as? TextView)?.run { gravity = Gravity.END or Gravity.CENTER_VERTICAL; textAlignment = View.TEXT_ALIGNMENT_VIEW_END }
+                        (it as? TextView)?.run {
+                            gravity = Gravity.END or Gravity.CENTER_VERTICAL; textAlignment = View.TEXT_ALIGNMENT_VIEW_END
+                            oneLine(this); maxWidth = resources.displayMetrics.widthPixels / 2   // FONT1: długa nazwa nie wypycha tytułu
+                        }
                         typeface(it, position)
                     }
                 override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View =
-                    super.getDropDownView(position, convertView, parent).also { typeface(it, position) }
+                    super.getDropDownView(position, convertView, parent).also { (it as? TextView)?.let(::oneLine); typeface(it, position) }
+                private fun oneLine(v: TextView) { v.isSingleLine = true; v.ellipsize = android.text.TextUtils.TruncateAt.END }
                 // własna czcionka pozycji: oznaczona, żeby AppUi.applyFont jej nie nadpisał
                 private fun typeface(v: View, position: Int) {
                     val f = face ?: return
