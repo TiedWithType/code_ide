@@ -28,8 +28,8 @@
   "done": false
  },
  "step_16": {
-  "desc": "FONT2 (do decyzji): czcionki wbudowane assets/fonts (Space Mono 44 KB, DM Mono 26 KB, Fantasque Nerd Mono 64 KB = 134 KB, ~14% APK) poza APK. Opcje: (a) Space Mono i DM Mono z Google Fonts przez dostawcę GMS (GmsFonts już jest) – pobierane przy pierwszym wyborze do pamięci prywatnej, APK −70 KB, wymaga Usług Google i sieci przy pierwszym użyciu; Fantasque (brak w Google Fonts) zostaje albo usunięta; (b) rozpakowanie do files/fonts przy starcie – bez zysku (plik w APK i kopia). Od STOR2 katalog files/fonts (czcionki importowane) jest już ukryty w Pamięci aplikacji; pliki z assets nigdy nie były widoczne.",
-  "done": false
+  "desc": "FONT2 (do decyzji): czcionki wbudowane assets/fonts (Space Mono 44 KB, DM Mono 26 KB, Fantasque Nerd Mono 64 KB = 134 KB, ~14% APK) poza APK. Opcje: (a) Space Mono i DM Mono z Google Fonts przez dostawcę GMS (GmsFonts już jest) – pobierane przy pierwszym wyborze do pamięci prywatnej, APK −70 KB, wymaga Usług Google i sieci przy pierwszym użyciu; Fantasque (brak w Google Fonts) zostaje albo usunięta; (b) rozpakowanie do files/fonts przy starcie – bez zysku (plik w APK i kopia). Od STOR2 katalog files/fonts (czcionki importowane) jest już ukryty w Pamięci aplikacji; pliki z assets nigdy nie były widoczne. — 2.3.0: właściciel wybrał (a) dla DM Mono i Space Mono → current step_22.",
+  "done": true
  },
  "step_17": {
   "desc": "CP1 (do decyzji): natywny wybór koloru zamiast WebView (assets/colorpicker/index.html 14 KB): okno Kotlin (pole SV + suwak odcienia/przezroczystości, pole tekstowe #RRGGBB/rgb()/hsl(), kontrast WCAG), bez uruchamiania WebView – start okna z ~200–600 ms (pierwsze WebView w procesie) do kilkunastu ms, mniej pamięci; koszt ~400–600 linii Kotlin + testy hosta konwersji formatów; pomiar czasu otwarcia na telefonie przed decyzją (DEVICE_TESTS). Czy ANR z 2.3.0 dotyczy wyboru koloru – nieustalone (raport ANR bez czytelnego stosu).",
