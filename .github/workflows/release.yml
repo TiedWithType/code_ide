@@ -29,11 +29,13 @@ jobs:
           REL=$(ls -d android/[0-9]*.[0-9]*.[0-9]* | sort -V | tail -1); VER=${REL#android/}
           no() { echo "Bez wydania $VER: $1"; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; }
           git rev-parse -q --verify "refs/tags/v$VER" >/dev/null && no "tag v$VER już istnieje"
-          PROGRESS=$(python3 -c 'import json; print(json.load(open("progress/current.json")).get("progress", 0))')
-          [ "$PROGRESS" = "100" ] || no "progress/current.json nie wskazuje ukończenia (progress=$PROGRESS)"
+          python3 tools/progress.py gate || no "progress/current.json – nie wszystkie kroki ukończone"
+          PREV=$(sed -n "s/^PREV = '\\([^']*\\)'.*/\\1/p" "$REL/patches/apply.py")
+          [ -n "$PREV" ] && git rev-parse -q --verify "refs/tags/v$PREV" >/dev/null || no "brak tagu bazy v$PREV (PREV w $REL/patches/apply.py)"
           UNCONFIRMED=$(awk -F'|' -v v="$VER" 'NR > 1 && $3 == v && $2 != "ok" {n++} END {print n+0}' DEVICE_TESTS.psv)
           [ "$UNCONFIRMED" -eq 0 ] || no "$UNCONFIRMED niepotwierdzonych testów urządzeniowych dla $VER"
           [ -s "$REL/RELEASE_NOTES.md" ] || no "brak $REL/RELEASE_NOTES.md"
+          grep -q 'do uzupełnienia' "$REL/RELEASE_NOTES.md" && no "$REL/RELEASE_NOTES.md to jeszcze szablon"
           echo "Wydanie $VER zatwierdzone – start builda"; echo "go=true" >> "$GITHUB_OUTPUT"
   build:
     needs: gate

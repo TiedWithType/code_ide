@@ -1,7 +1,7 @@
 {
  "last_commit": "",
  "current_commit": "",
- "progress": 83,
+ "progress": 91,
  "step_0": {
   "desc": "Wersja po v2.1.0: nowe prace (czcionka motywu, import ZIP, Ctrl+C/X/V/A, F4–F6) przenieść do android/2.2.0 przy pierwszym buildzie (SemVer wg VERSIONING.md); host-tests.yml i engine_dump.sh bez sztywnego 2.1.0",
   "done": true
@@ -36,7 +36,8 @@
  },
  "step_8": {
   "desc": "BUILD1: bramka release.yml – sprawdzać RELEASE_NOTES.md i istnienie tagu PREV; CODE_MAP K= nagłówek na bieżące wydanie",
-  "done": false
+  "done": true,
+  "note": "release.yml: progress.py gate (przeliczenie z kroków), tag bazy v$PREV musi istnieć, RELEASE_NOTES.md nie może być szablonem („do uzupełnienia”); sprawdzone lokalnie 4 gałęzie bramki. CODE_MAP K= android/2.3.0."
  },
  "step_10": {
   "desc": "PERF1: kolorowanie długich linii — limit/okno dopasowania regex w liniach > N znaków (java/js/html/css/ts ≈ kwadratowo: 20k znaków 1–4,7 s na telefonie) i profil najdroższych reguł java.xml (182 µs/linię); mierzyć Diagnostyką",
