@@ -415,6 +415,7 @@ class Preferences : Activity() {
     private fun choice(key: String, def: String, title: String, dialogTitle: String,
                        labels: Array<String>, values: Array<String>, face: ((Int) -> android.graphics.Typeface)? = null,
                        gate: ((String, (Boolean) -> Unit) -> Boolean)? = null, action: ((String) -> Unit)? = null) {
+        var pendingPick = -1   // ostatnio wybrana pozycja (czeka na pobranie czcionki)
         val spinner = Spinner(this, Spinner.MODE_DROPDOWN).apply {
             prompt = t(dialogTitle)
             adapter = object : ArrayAdapter<String>(this@Preferences, android.R.layout.simple_spinner_item, labels) {
@@ -449,8 +450,10 @@ class Preferences : Activity() {
                     }
                     // FONT2: czcionka do pobrania – zapis i wybór dopiero po pobraniu (bez Usług Google: wybór wraca)
                     val chosen = position
+                    pendingPick = chosen
                     if (gate?.invoke(values[position]) { ok ->
-                            if (ok) {
+                            // zapis tylko, gdy użytkownik nie wybrał w tym czasie innej pozycji (AUD2.3-1)
+                            if (ok && pendingPick == chosen) {
                                 prefs.edit().putString(key, values[chosen]).apply()
                                 setSelection(chosen, false)
                             }

@@ -1,7 +1,7 @@
 {
  "last_commit": "",
  "current_commit": "",
- "progress": 91,
+ "progress": 95,
  "step_0": {
   "desc": "Wersja po v2.1.0: nowe prace (czcionka motywu, import ZIP, Ctrl+C/X/V/A, F4–F6) przenieść do android/2.2.0 przy pierwszym buildzie (SemVer wg VERSIONING.md); host-tests.yml i engine_dump.sh bez sztywnego 2.1.0",
   "done": true
@@ -106,7 +106,8 @@
  },
  "step_24": {
   "desc": "AUD-2.3.0-2: audyt (skill audit) po FILE1/ANR1/FONT2/OPT1 – naprawa znalezisk ≥ Ś",
-  "done": false
+  "done": true,
+  "note": "Audyt 2.3.0 (runda 2): AUD2.3-1 Ś naprawione (nadpisanie wyboru czcionki po pobraniu); AUD2.3-2 S do rozważenia (wczytanie czcionki Google na wątku UI). Raport: scratchpad audit-2.3.0-2/Audyt-2.3.0-2-raport.md"
  },
  "step_25": {
   "desc": "BUILD-2.3.0-test: build testowy + check_apk + wysłanie Code.IDE-2.3.0-<sha8>-test.apk i listy testów ręcznych",
