@@ -1,7 +1,7 @@
 {
  "last_commit": "",
  "current_commit": "",
- "progress": 25,
+ "progress": 33,
  "step_0": {
   "desc": "Wersja po v2.1.0: nowe prace (czcionka motywu, import ZIP, Ctrl+C/X/V/A, F4–F6) przenieść do android/2.2.0 przy pierwszym buildzie (SemVer wg VERSIONING.md); host-tests.yml i engine_dump.sh bez sztywnego 2.1.0",
   "done": true
@@ -23,8 +23,8 @@
   "done": false
  },
  "step_5": {
-  "desc": "AUD-D: SafFileSystem.getFiles null id; FileSystem.getLocalPath hasz z documentId; FileKinds.cache LruCache; Recent.addToRecentFiles @Synchronized",
-  "done": false
+  "desc": "AUD-D: SafFileSystem.getFiles null id; FileSystem.getLocalPath hasz z documentId; FileKinds.cache LruCache; Recent.addToRecentFiles @Synchronized — 2.3.0: getFiles pomija wiersz bez id, FileKinds cache ≤ 2048 wpisów, addToRecentFiles @Synchronized; getLocalPath bez zmian (ścieżka SAF zawiera UID drzewa i folder – kolizja tylko przy tej samej nazwie w tym samym folderze; zmiana unieważniłaby kopie robocze otwartych kart)",
+  "done": true
  },
  "step_6": {
   "desc": "CLEAN2: usunąć pozostałości kanałów (Updater.KEY_CHANNEL/channel(), parametr channel w UpdateInfo.apiUrl/parse, napisy update_channel*), README sekcja 'Update channels' i kotwica #channels",

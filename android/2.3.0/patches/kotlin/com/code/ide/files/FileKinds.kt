@@ -82,6 +82,7 @@ object FileKinds {
         return if (control * 10 > n) Kind.BINARY else Kind.TEXT
     }
 
+    private const val MAX_CACHE = 2048
     private val cache = ConcurrentHashMap<String, Kind>()
     private val pending = ConcurrentHashMap.newKeySet<String>()
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "FileKinds").apply { isDaemon = true } }
@@ -106,6 +107,7 @@ object FileKinds {
                 if (!f.isFile || !f.canRead()) Kind.UNKNOWN
                 else FileInputStream(f).use { val b = ByteArray(4096); sniff(b, maxOf(0, it.read(b))) }
             } catch (e: Exception) { Kind.UNKNOWN }
+            if (cache.size >= MAX_CACHE) cache.clear()   // AUD-D: bez nieograniczonego wzrostu (klucz zawiera czas modyfikacji)
             cache[key] = kind
             pending.remove(key)
             if (kind == Kind.BINARY) changed?.run()

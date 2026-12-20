@@ -65,7 +65,7 @@ class SafFileSystem(var tree: String?) : FileSystem() {
         val out = ArrayList<FSElement>()
         val uri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri(), real.documentId)
         query(context.contentResolver, uri) { c ->
-            val id = c.getString(0)
+            val id = c.getString(0) ?: return@query   // AUD-D: dostawca bez identyfikatora – wpis pominięty
             val name = c.getString(1) ?: id
             val mime = c.getString(2)
             val modified = if (c.isNull(3)) 0L else c.getLong(3)

@@ -71,6 +71,7 @@ class RecentFileSystem : FileSystem() {
 
         /** Puts [file] first; drops older entries with the same working copy. */
         @JvmStatic
+        @Synchronized   // AUD-D: równoległe dodania (wątek otwierania i UI) nie gubią wpisów
         fun addToRecentFiles(file: FSFile, context: Context) {
             try {
                 val list = ArrayList<FSFile>(MAX)
