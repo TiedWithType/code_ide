@@ -1,122 +1,25 @@
 {
- "last_commit": "",
+ "last_commit": "cb858744b604ef81b5d4816025f9284604405edf",
  "current_commit": "",
- "progress": 100,
- "step_0": {
-  "desc": "Wersja po v2.1.0: nowe prace (czcionka motywu, import ZIP, Ctrl+C/X/V/A, F4–F6) przenieść do android/2.2.0 przy pierwszym buildzie (SemVer wg VERSIONING.md); host-tests.yml i engine_dump.sh bez sztywnego 2.1.0",
-  "done": true
- },
+ "progress": 0,
  "step_1": {
-  "desc": "DEVICE_TESTS.psv: dodać punkty (status n) dla Ctrl+C/X/V/A, Ctrl+J, Ctrl+M, formatowania JSON, importu ZIP motywu, czcionek z assets/fonts; punkt 36 zweryfikować",
-  "done": true
+  "desc": "GFONT1: czcionki Google w motywach i edytorze – wpis fonts `google:<Rodzina>[:<grubość>[:italic]]` (grubość 100–900), uogólnienie GoogleFonts (dowolna rodzina, plik gfonts/<slug>-<wght>[i].ttf, zapytanie name=…&weight=…&italic=…, pobranie w tle z komunikatem, ten sam mechanizm co DM Mono); kolejność: Google (wg listy) → lokalna (wbudowana/custom/plik użytkownika) → czcionka z ustawień edytora; test hosta parsera wpisu i kolejności; DEVICE_TESTS n. Paczka motywów: docs/starter-pack/themes (moss-terminal, plex-dusk)",
+  "done": false
  },
  "step_2": {
-  "desc": "AUD-A: SafFileSystem/UriBridge zapis 'wt' obcina cel przy błędzie pump – zapis do kopii i dopiero podmiana; UriBridge.resolveRealFile sprawdzać grant zapisu — 2.3.0: SafFileSystem.upload nadpisuje przez dokument tymczasowy + zamianę nazw (fallback „wt”, gdy dostawca nie umie zmieniać nazw); test na urządzeniu DEVICE_TESTS 1. Grant zapisu w resolveRealFile → propozycja (decyzja właściciela; canWrite() już sprawdzane)",
-  "done": true
+  "desc": "UPD2: wersje testowe tej samej wersji nadpisywane przy aktualizacji z aplikacji – oferta, gdy versionCode równy, a SHA-256 zainstalowanego APK (sourceDir) różni się od assetu Release (digest/SHA z opisu); wyliczanie w tle, przy błędzie bez oferty; test hosta funkcji decyzji; DEVICE_TESTS n",
+  "done": false
  },
  "step_3": {
-  "desc": "AUD-B: StorageAccess.shareUri kasuje wcześniejsze kopie share/ (podkatalog na udostępnienie); spill_* w filesDir/state czyścić przy zamknięciu dokumentu — 2.3.0: shareUri – podkatalog na każde udostępnienie (starsze niż 1 h usuwane); po zapisie stanu PieceTable.pruneSpills usuwa pliki wymiany bez karty starsze niż 1 h (test hosta)",
-  "done": true
+  "desc": "AUD4: audyt 2.4.0 (skill audit) i poprawki; czyszczenie martwego kodu (CODE_MAP, nieużywane funkcje/zasoby/pliki) tylko przy identycznym engine_dump --diff i zielonych testach hosta",
+  "done": false
  },
  "step_4": {
-  "desc": "AUD-C: CodeActivity.onSaveInstanceState bez super, cast ArrayList<Document>, ryzyko TransactionTooLarge; stała REQ_ALL_FILES zamiast 0x53a1 — 2.3.0: onSaveInstanceState/onRestoreInstanceState wołają super (pole edytora isSaveEnabled=false), karty z Bundle bez ślepego rzutowania (filterIsInstance, indeks w zakresie), StorageAccess.REQ_ALL_FILES zamiast 0x53a1; limit Bundle 256 KiB z 2.2.0",
-  "done": true
+  "desc": "TEST-AUTO1: emulator-smoke.yml + tools/emulator_smoke.sh (progress/proposal.json step_18)",
+  "done": false
  },
  "step_5": {
-  "desc": "AUD-D: SafFileSystem.getFiles null id; FileSystem.getLocalPath hasz z documentId; FileKinds.cache LruCache; Recent.addToRecentFiles @Synchronized — 2.3.0: getFiles pomija wiersz bez id, FileKinds cache ≤ 2048 wpisów, addToRecentFiles @Synchronized; getLocalPath bez zmian (ścieżka SAF zawiera UID drzewa i folder – kolizja tylko przy tej samej nazwie w tym samym folderze; zmiana unieważniłaby kopie robocze otwartych kart)",
-  "done": true
- },
- "step_6": {
-  "desc": "CLEAN2: usunąć pozostałości kanałów (Updater.KEY_CHANNEL/channel(), parametr channel w UpdateInfo.apiUrl/parse, napisy update_channel*), README sekcja 'Update channels' i kotwica #channels — 2.3.0: bez KEY_CHANNEL/channel(), UpdateInfo.apiUrl()/parse(json) bez kanału, STABLE usunięte, napisy update_channel* usunięte z apply.py, „Brak opublikowanego wydania” (RENAME), README „Updates/Aktualizacje” bez kotwicy #channels",
-  "done": true
- },
- "step_7": {
-  "desc": "SYN5: audit.py hash-chars-miss (sas.xml, stata.xml), 28 trybów comment-without-rule, domyślny katalog audit.py, check_apk.sh *.dtd, PathGuard.normalize, usunąć !! w SnippetData/CodeBlocks — 2.3.0: audit.py – domyślny katalog, reguły komentarzy przez IMPORT/DELEGATE i regexy (28 fałszywych alarmów → 0), sas.xml (&+), stata.xml (\\w+\\() zgodne z HASH_CHAR(S); check_apk bez *.dtd; PathGuard.contains po normalize() (test hosta); bez !! w SnippetData/CodeBlocks; tokeny silnika identyczne z 2.2.0",
-  "done": true
- },
- "step_8": {
-  "desc": "BUILD1: bramka release.yml – sprawdzać RELEASE_NOTES.md i istnienie tagu PREV; CODE_MAP K= nagłówek na bieżące wydanie",
-  "done": true,
-  "note": "release.yml: progress.py gate (przeliczenie z kroków), tag bazy v$PREV musi istnieć, RELEASE_NOTES.md nie może być szablonem („do uzupełnienia”); sprawdzone lokalnie 4 gałęzie bramki. CODE_MAP K= android/2.3.0."
- },
- "step_10": {
-  "desc": "PERF1: kolorowanie długich linii — limit/okno dopasowania regex w liniach > N znaków (java/js/html/css/ts ≈ kwadratowo: 20k znaków 1–4,7 s na telefonie) i profil najdroższych reguł java.xml (182 µs/linię); mierzyć Diagnostyką",
-  "done": true,
-  "note": "Diagnostyka usunięta – pomiar na hoście (HostTests perf1): przyczyną O(n²) na Androidzie było kopiowanie reszty linii do ICU przy każdej próbie regexu (20k znaków: 160–343 mln znaków → ~57 tys.); okno 2048/hitEnd (tokeny jak bez okna), budżet 100 ms dla linii > 2048, StackOverflowError łapany, 23 tryby bez rekurencyjnych wzorców. Czas na telefonie: DEVICE_TESTS 5 (n)."
- },
- "step_12": {
-  "desc": "AUD-E (audyt 2.2.0, otwarte, niskie): import trybu – limit czasu regexów (ReDoS własnego trybu, CustomModes/TokenMarker); StateIo – zawęzić listę klas com.code.ide.* do klas stanu; CustomModes catalog.json i plik trybu – zapis atomowy; Modes.kt:164 log bez subst; Symbols – anulowanie także bez trafień; EditorKeyFeatures.nextOccurrence/matchingBracket i LineComments.at – okno zamiast toString() całości; 8× Handler(Looper.getMainLooper()) → Ui.main; LineIndex.ofWithEof bez użycia",
-  "done": true,
-  "note": "Wszystkie 8 punktów; ReDoS: heurystyka statyczna (Java 9+ na hoście nie jest wykładnicza dla (a+)+b, ICU tak) + próba czasowa; 222 tryby wbudowane bez fałszywych alarmów. Test hosta AudE."
- },
- "step_13": {
-  "desc": "BUILD2 (audyt 2.2.0): release.yml/build.yml – uruchamiać tools/check_apk.sh (z npm ci w android/emmet) przed publikacją; SHA-256 bazowego APK przypięty; podpis w osobnym kroku (sekret nie w env narzędzi budujących); prerelease daily usuwa właściciel ręcznie (sesja: 403)",
-  "done": true,
-  "note": "build.sh „- -” = bez podpisu; build.yml: build bez sekretów → podpis (apksigner) → npm ci + emmet.js = build(adapter.js) → check_apk.sh; PREV_SHA256 w apply.py. Lokalnie ta sama sekwencja: check_apk wszystko OK. Workflow w Actions niesprawdzony do pierwszego wydania. Prerelease daily – właściciel ręcznie (403 w sesji)."
- },
- "step_14": {
-  "desc": "AUD-2.3.0: audyt 2.3.0 (A/B+C/D) – naprawa znalezisk ≥ Ś przed wydaniem",
-  "done": true,
-  "note": "Naprawione: B1 EditorAssist removeCallbacksAndMessages(null) na Ui.main; A1 UTF-16 w imporcie trybu; A2 budżet regexów na każdej linii trybu własnego; A3 SAF bez usuwania tmp przy nieudanym przywróceniu; A5 test listy klas Serializable; B2 FileDialog Ui.main; B3 JSON bez kopii ponad limit; D1 PREV_SHA256 wymagane; D2 ≥1 test urządzeniowy; D5/D8/D12/D14. Odłożone: proposal AUD3-D4, AUD3-A2b, AUD3-D3. Raport: scratchpad audit-2.3.0."
- },
- "step_15": {
-  "desc": "FONT1: import czcionki – nazwa z tabeli `name` pliku (nameID 4, potem 1; Windows UTF-16BE, Unicode, Mac Roman), nazwa pliku jako zapas; lista Wygląd → Czcionka: jedna linia z „…”",
-  "done": true,
-  "note": "CustomFonts.nameOf (sfnt/TTC, nameID 4→1, Windows→Unicode→Mac, bez „ Regular”); import z SAF bierze nazwę z pliku (paczka motywu – nadal z nazwy pliku, bo motyw odwołuje się do pliku); spinner Czcionka: jedna linia, „…”, max ½ ekranu. Test hosta CustomFonts (+12). DEVICE_TESTS 8 (n)."
- },
- "step_16": {
-  "desc": "STOR1: shared_prefs/storage.xml – jeden wpis na folder SAF (scalone saf_labels/saf_names w JSON), migracja starych kluczy",
-  "done": true,
-  "note": "SafTrees: wpis saf:<uri> = JSON {label, name}; plan() scala saf_labels/saf_names (istniejący saf: ma pierwszeństwo) i usuwa wpisy folderów bez zgody, wołane z list(); remove/rename/add na jednym wpisie. Test hosta SafNames (+7). DEVICE_TESTS 9 (n)."
- },
- "step_17": {
-  "desc": "STOR2: pamięć aplikacji w przeglądarce plików ograniczona do files/; ukryte pliki wewnętrzne (tabs.dat, state/, fonts/, pliki tymczasowe)",
-  "done": true,
-  "note": "AppStorageFileSystem: korzeń filesDir; hidden() – tabs.dat*, state/, fonts/, ukryte człony, *.tmp/*.remote/*.new/*.bak w katalogu głównym; sprawdzane w getFiles, getLastFolder, createFile/Folder, download/upload (ścieżki kanoniczne). Napis storage_app_note i pomoc files.html. Test hosta AppStorage (+20). DEVICE_TESTS 10 (n)."
- },
- "step_18": {
-  "desc": "STOR3: Ustawienia → Pamięć i foldery: zajętość pamięci podręcznej i danych, „Wyczyść pamięć podręczną”, „Wyczyść wszystkie dane” z ostrzeżeniem",
-  "done": true,
-  "note": "AppSpace: size (bez dowiązań), clear (pomija update w trakcie instalacji i kopie uri_docs otwarte w kartach; bez listy kart – cały uri_docs zostaje), clearAll = ActivityManager.clearApplicationUserData; EditorState.pause ustawia openFiles. StorageActivity: wiersze Pamięć podręczna / Wyczyść wszystkie dane (rozmiary w tle, potwierdzenie, ostrzeżenie destrukcyjne). Napisy EN/PL w apply.py (STORAGE_STRINGS, storage_summary). Test hosta AppSpace (+6). DEVICE_TESTS 11 (n)."
- },
- "step_19": {
-  "desc": "REL1: opis wydania (Ustawienia → Aktualizacje, okno „Dostępna wersja”) – podgląd Markdown w WebView po kliknięciu zamiast surowego tekstu",
-  "done": true,
-  "note": "update/Markdown.kt (podzbiór GitHub: nagłówki z kotwicami jak GitHub, listy, cytaty, ```, `kod`, **/*, linki tylko https/http/#; całość escapowana) + ReleaseNotes.kt (WebView bez JS i sieci, CSP default-src 'none', kolory okna z AppUi.dialogColors – przeniesione z ColorPickerDialog); Ustawienia → Aktualizacje: skrót 3 linie (Markdown.plain), dotknięcie = podgląd; okno „Dostępna wersja” – podgląd. Test hosta Markdown (+16, w tym RELEASE_NOTES 2.2.0). DEVICE_TESTS 12 (n)."
- },
- "step_20": {
-  "desc": "FILE1: pliki wyszarzone na liście (nieobsługiwane: PDF, binarne itp.) nie otwierają się w edytorze – komunikat zamiast otwarcia",
-  "done": true,
-  "note": "FileKinds.refusesOpen (rozszerzenie; dla nieznanego 4 KiB zawartości): sprawdzane w FileActions.Open po pobraniu pliku – obejmuje listę, ostatnie, intencje i ponowne wczytanie. Komunikat file_binary_refused (EN/PL, apply.py). Test hosta FileRefuse (+8). DEVICE_TESTS 13 (n)."
- },
- "step_21": {
-  "desc": "ANR1: usunąć z kodu przyczyny zawieszeń/awarii (ANR, crash) i logi crash reportów",
-  "done": true,
-  "note": "Usunięte: MaterializeListener (służył tylko do logowania; licznik materializations) i Log.d w PieceTableFactory; printStackTrace w kontrolach PieceTableEditable (mGapLength); Log.e przy każdym zerowym spanie; sprzątanie state/ (listowanie i kasowanie plików wymiany) przeniesione z wątku głównego. Nie ma pliku raportów awarii ani własnego handlera – logi zostają tylko na ścieżkach błędów (AppLog, bez treści wyjątków). Przyczyny ANR z raportu niezidentyfikowane (brak stosu); pozostaje zapis stanu tabs.dat w onPause na wątku głównym – do rozważenia w audycie. DEVICE_TESTS 14 (n)."
- },
- "step_22": {
-  "desc": "FONT2: DM Mono i Space Mono z Google Fonts (dostawca GMS) zamiast assets/fonts; Fantasque zostaje w APK",
-  "done": true,
-  "note": "DM Mono i Space Mono: usunięte z assets/fonts (APK −70 KB), util/GoogleFonts.kt pobiera przez dostawcę GMS (GmsFonts.AUTHORITY/PACKAGE/certs) do files/gfonts (ukryte), weryfikacja nagłówka i wczytania; FontUtils.index dodaje je na koniec listy; getTypeface/resolve zwracają brak, gdy nie pobrane (motyw przechodzi dalej). Preferences.choice: bramka gate – zapis dopiero po pobraniu, komunikaty. Test hosta GoogleFonts (+3). DEVICE_TESTS 15 (n). Fantasque w APK."
- },
- "step_23": {
-  "desc": "OPT1 (przed audytem): optymalizacja kodu Kotlin – usunąć komentarze i zbędne metadane, jeśli zwiększają APK (sprawdzić pomiarem: size_report + porównanie dex z i bez komentarzy/KDoc; komentarze nie trafiają do dex, więc zmienia się tylko to, co kompilator zapisuje jako debug info i stałe)",
-  "done": true,
-  "note": "Pomiar (warunek „jeśli komentarze zwiększają APK”): usunięcie wszystkich komentarzy-linii // z 66 plików Kotlin daje classes3.dex identyczny bajt w bajt (816344 B) → komentarze nie zwiększają APK, nic nie usunięto (zostają jako dokumentacja). Wyłączenie LineNumberTable (-keepattributes) też nie zmienia rozmiaru dex (816344 B) → numery linii w stosach zostają."
- },
- "step_24": {
-  "desc": "AUD-2.3.0-2: audyt (skill audit) po FILE1/ANR1/FONT2/OPT1 – naprawa znalezisk ≥ Ś",
-  "done": true,
-  "note": "Audyt 2.3.0 (runda 2): AUD2.3-1 Ś naprawione (nadpisanie wyboru czcionki po pobraniu); AUD2.3-2 S do rozważenia (wczytanie czcionki Google na wątku UI). Raport: scratchpad audit-2.3.0-2/Audyt-2.3.0-2-raport.md"
- },
- "step_25": {
-  "desc": "BUILD-2.3.0-test: build testowy + check_apk + wysłanie Code.IDE-2.3.0-<sha8>-test.apk i listy testów ręcznych",
-  "done": true,
-  "note": "Code.IDE-2.3.0-62e38f0f-test.apk, SHA-256 62e38f0f5e298f31a7dc8884ca59f5e3baf362777b0f5982fadfcf66434b1287; check_apk wszystko OK; testy hosta 1195; 963 KB."
- },
- "step_26": {
-  "desc": "FONT3: pobieranie DM Mono/Space Mono w tle przy pierwszym uruchomieniu (GoogleFonts.prefetch w CodeActivity.onCreate, bez komunikatów); przy wyborze: komunikat „Pobieranie…”, dołączenie do trwającego pobierania lub ponowienie, po pobraniu zapis wyboru; komunikaty google_font_* dodane do apply.py (wcześniej brakowało – surowe klucze).",
-  "done": true,
-  "note": "Testy 13–15 potwierdzone przez właściciela. Napisy google_font_downloading/ready/failed w apply.py (EN/PL). Test 16 n."
+  "desc": "TAG2: ulepszona edycja par tagów HTML/XML – dwa kursory (otwierający i zamykający tag) widoczne jednocześnie; undo/redo cofa i ponawia zmianę po obu stronach naraz jako jeden krok (dziś przeskakuje co jeden znak); test hosta (TagPairs + historia zmian), DEVICE_TESTS n; wzmianka o dwóch kursorach i undo/redo w pomocy (assets/help/pages/editor.html, EN+PL) – sprawdzić, czy opis edycji par tagów już jest, i uzupełnić",
+  "done": false
  }
 }
