@@ -1,0 +1,242 @@
+package com.code.ide.editor
+
+import android.content.Context
+import android.preference.PreferenceManager
+import android.text.Spanned
+import android.text.style.BackgroundColorSpan
+import android.util.AttributeSet
+import android.view.KeyEvent
+import android.view.View
+import android.view.inputmethod.BaseInputConnection
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
+import android.widget.EditText
+import com.code.ide.editor.EditorAssist
+import com.code.ide.compat.LineIndex
+import com.code.ide.compat.PieceTableFactory
+
+/** Wybór i zaznaczenie w edytorze (EditorController). */
+fun interface TextSelectionListener { fun selectionChanged(start: Int, end: Int) }
+
+/**
+ * Pole edytora: para nawiasów przy kursorze, kolumna przy strzałkach góra/dół, szybki pomiar bez zawijania
+ * (szerokość z najdłuższej linii), tryb „surowe klawisze” (bez podpowiedzi IME) i asystent pisania (EditorAssist).
+ */
+open class ObservableEditText : EditText {
+    constructor(c: Context) : super(c)
+    constructor(c: Context, a: AttributeSet?) : super(c, a)
+    constructor(c: Context, a: AttributeSet?, s: Int) : super(c, a, s)
+
+    private var selectionListener: TextSelectionListener? = null
+    private var positionHack = false
+    private var openBracket = BackgroundColorSpan(BRACKET)
+    private var closeBracket = BackgroundColorSpan(BRACKET)
+    private var lastLine = -1
+    private var lastColumn = -1
+    private var lastPosition = 0
+    private var secLastPosition = 0
+    private var arrowKeyPressed = false
+    private var editable = false
+    private var wrapped = false
+    private var numberLines = 0
+    private var numberCols = 0
+    private var numberColsChanged = false
+
+    init {
+        PieceTableFactory.install(this)
+        // BUF3: autofill i stan widoku wysyłają całą treść przez Binder (limit ~1 MB) – przy dużym pliku awaria
+        importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        freezesText = false
+        isSaveEnabled = false   // AUD-C: EditText zawsze zamraża tekst – treść nie może trafić do Bundle (karty: tabs.dat/EditorState)
+    }
+
+    override fun getAutofillType(): Int = View.AUTOFILL_TYPE_NONE
+
+    /** Dostępność: zamiast całej treści (Binder) okno wokół kursora. */
+    override fun onInitializeAccessibilityNodeInfo(info: android.view.accessibility.AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        val t = text ?: return
+        if (t.length > A11Y_MAX) {
+            val from = (selectionStart.coerceAtLeast(0) - A11Y_MAX / 2).coerceIn(0, t.length - A11Y_MAX)
+            info.text = t.subSequence(from, from + A11Y_MAX).toString()
+        }
+    }
+
+    fun isEditable() = editable
+    fun setEditable(e: Boolean) { editable = e }
+    fun isWrapped() = wrapped
+    fun setWrapped(w: Boolean) { wrapped = w }
+    fun setArrowKeyPressed(p: Boolean) { arrowKeyPressed = p }
+    fun setPositionHack(h: Boolean) { positionHack = h }
+    fun setTextSelectionListener(l: TextSelectionListener?) { selectionListener = l }
+
+    fun setBracketSpanColor(color: Int) {
+        openBracket = BackgroundColorSpan(color)
+        closeBracket = BackgroundColorSpan(color)
+    }
+
+    /** Numer wiersza ekranu dla przesunięcia (0 bez układu). */
+    fun getLineNumber(offset: Int): Int = layout?.getLineForOffset(offset) ?: 0
+
+    /** Wymusza ponowne ułożenie tekstu (zmiana flag farby w tę i z powrotem). */
+    fun requestReflow() {
+        paintFlags = paintFlags + 1
+        paintFlags = paintFlags - 1
+    }
+
+    fun setSelectionNoHack(start: Int, end: Int) {
+        val hack = positionHack
+        positionHack = false
+        try { setSelection(start, end) } catch (_: Exception) {}
+        positionHack = hack
+    }
+
+    override fun setWidth(pixels: Int) { if (pixels != 0) super.setWidth(pixels) }
+
+    override fun onCheckIsTextEditor() = editable
+
+    @Suppress("DEPRECATION")
+    override fun onCreateInputConnection(info: EditorInfo): InputConnection? {
+        val ic = if (PreferenceManager.getDefaultSharedPreferences(context).getBoolean("rawKeys", false)) {
+            info.actionLabel = null
+            info.inputType = 0x20001
+            info.imeOptions = 0x50000000
+            RawKeys(this)
+        } else super.onCreateInputConnection(info)
+        return EditorAssist.wrap(this, ic)
+    }
+
+    /** Bez IME: Backspace jako zdarzenie klawisza (DEL), żeby działał w każdej klawiaturze. */
+    private class RawKeys(v: View) : BaseInputConnection(v, false) {
+        override fun deleteSurroundingText(before: Int, after: Int): Boolean =
+            if (before == 1 && after == 0)
+                super.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DEL)) &&
+                    super.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DEL))
+            else super.deleteSurroundingText(before, after)
+    }
+
+    /** Pomiar bez onMeasure EditText dla układu bez zawijania (FastHorizontalScrollView). */
+    fun fastMeasure(w: Int, h: Int) = onMeasure(w, h)
+
+    override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+        if (wrapped) { super.onMeasure(widthSpec, heightSpec); return }
+        val charW = paint.measureText("X")
+        val lineH = lineHeight
+        updateFastLineCount()
+        val w = maxOf(((numberLines.toString().length + numberCols) * charW).toInt() + 10, MeasureSpec.getSize(widthSpec))
+        val h = maxOf(numberLines * lineH + 10, MeasureSpec.getSize(heightSpec))
+        setMeasuredDimension(w, h)
+        if (numberColsChanged) requestReflow()
+    }
+
+    /** Liczba linii i najdłuższa linia (dla szerokości bez zawijania). */
+    // BUF3: jeden indeks linii pola, aktualizowany przyrostowo w onTextChanged (wcześniej pełny skan przy każdym pomiarze)
+    private var lineIdx: LineIndex? = null
+    private var lineIdxText: CharSequence? = null
+
+    /** Indeks linii bieżącej treści pola (przyrostowy; pełna budowa tylko po setText lub niezgodności długości). */
+    fun lineIndex(): LineIndex {
+        val t: CharSequence = text
+        var i = lineIdx
+        if (i == null || lineIdxText !== t || i.textLength() != t.length) {
+            i = LineIndex.of(t)
+            lineIdx = i
+            lineIdxText = t
+        }
+        return i
+    }
+
+    fun updateFastLineCount() {
+        val idx = lineIndex()
+        val before = numberCols
+        numberCols = 0
+        numberLines = idx.count()
+        for (i in 0 until idx.count()) numberCols = maxOf(numberCols, idx.length(i))
+        if (numberLines == 0) numberLines = 1
+        numberColsChanged = before != numberCols
+    }
+
+    override fun onSelectionChanged(selStart: Int, selEnd: Int) {
+        EditorAssist.selection(this)
+        var s = selStart
+        var e = selEnd
+        try {
+            if (positionHack && s == secLastPosition && s == e) {
+                s = lastPosition
+                setSelection(s)
+            } else if (s == e) {
+                val line = getLineNumber(s)
+                val lineStart = layout.getLineStart(line)
+                if (arrowKeyPressed && Math.abs(line - lastLine) == 1) {
+                    val lineEnd = layout.getLineEnd(line) - 1
+                    if (s < lastColumn + lineStart) s = minOf(lastColumn + lineStart, lineEnd)
+                    setSelection(s)
+                } else lastColumn = s - lineStart
+                lastLine = line
+                e = s
+            } else {
+                lastLine = -1
+                lastColumn = -1
+            }
+            super.onSelectionChanged(s, e)
+            selectionListener?.selectionChanged(s, e)
+            secLastPosition = lastPosition
+            lastPosition = s
+            if (s == e) matchBracket(s)
+        } catch (_: Exception) {}
+    }
+
+    override fun onTextChanged(t: CharSequence?, start: Int, before: Int, after: Int) {
+        super.onTextChanged(t, start, before, after)
+        @Suppress("SENSELESS_COMPARISON")
+        val i = if (lineIdxText === t) lineIdx else null
+        if (i != null && t != null) {
+            lineIdx = try { i.updated(t, start, before, t.subSequence(start, start + after)) } catch (_: Exception) { null }
+        }
+        // onTextChanged przychodzi już z konstruktora TextView – pola klasy mogą być jeszcze puste
+        @Suppress("SENSELESS_COMPARISON")
+        if (openBracket != null && selectionStart == selectionEnd) matchBracket(selectionStart)
+    }
+
+    /** Podświetla nawias przed kursorem i jego parę. */
+    private fun matchBracket(pos: Int) {
+        val t = text
+        t.removeSpan(openBracket)
+        t.removeSpan(closeBracket)
+        if (pos <= 0 || pos > t.length) return
+        val c = t[pos - 1]
+        for (i in BRACKETS.indices) {
+            if (BRACKETS[i] != c) continue
+            val pair = BRACKETS[(i + 3) % 6]
+            var depth = 1
+            if (i <= 2) {
+                var j = pos
+                while (j < t.length) {
+                    if (t[j] == pair) depth--
+                    if (t[j] == c) depth++
+                    if (depth == 0) { show(pos - 1, j); break }
+                    j++
+                }
+            } else {
+                var j = pos - 2
+                while (j >= 0) {
+                    if (t[j] == pair) depth--
+                    if (t[j] == c) depth++
+                    if (depth == 0) { show(j, pos - 1); break }
+                    j--
+                }
+            }
+        }
+    }
+
+    private fun show(open: Int, close: Int) {
+        text.setSpan(openBracket, open, open + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        text.setSpan(closeBracket, close, close + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+
+    private companion object {
+        const val BRACKET = -0x100
+        const val A11Y_MAX = 64 * 1024
+        val BRACKETS = charArrayOf('{', '[', '(', '}', ']', ')')
+    }
+}

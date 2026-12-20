@@ -1,4 +1,4 @@
-#CODE_MAP v1|1 wiersz=1 ścieżka albo fakt|pola: ścieżka|opis|K=android/2.3.0/patches/kotlin/com/code/ide (bieżące wydanie = katalog android/ o najwyższej wersji; przy nowym wydaniu skopiuj katalog, zmień VERSION/PREV w apply.py i K tutaj)|archiwum: historia/, android/<data>/, android/improvements, overlay, assist, editor-2026-11– nie czytać bez potrzeby
+#CODE_MAP v1|1 wiersz=1 ścieżka albo fakt|pola: ścieżka|opis|K=android/2.4.0/patches/kotlin/com/code/ide (bieżące wydanie = katalog android/ o najwyższej wersji; przy nowym wydaniu skopiuj katalog, zmień VERSION/PREV w apply.py i K tutaj)|archiwum: historia/, android/<data>/, android/improvements, overlay, assist, editor-2026-11– nie czytać bez potrzeby
 CLAUDE.md|instrukcje asystenta: polecenia, checklista, oszczędna praca
 RULES.md|repo rules (consent, keys, device tests, no decompilation in repo)
 VERSIONING.md|SemVer, minimum scope/spacing of releases, decisions
