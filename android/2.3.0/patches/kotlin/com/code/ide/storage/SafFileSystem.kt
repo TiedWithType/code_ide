@@ -165,8 +165,9 @@ class SafFileSystem(var tree: String?) : FileSystem() {
         }
         val done = try { DocumentsContract.renameDocument(r, tmp, name) } catch (e: Exception) { null }
         if (done == null) {   // przywróć oryginał
-            try { DocumentsContract.renameDocument(r, bak, name) } catch (_: Exception) {}
-            try { DocumentsContract.deleteDocument(r, tmp) } catch (_: Exception) {}
+            // audyt 2.3.0: tymczasowy (nowa treść) usuwany tylko po przywróceniu oryginału – inaczej zostaje w folderze
+            val restored = try { DocumentsContract.renameDocument(r, bak, name) != null } catch (_: Exception) { false }
+            if (restored) try { DocumentsContract.deleteDocument(r, tmp) } catch (_: Exception) {}
             throw FSException(FSException.REASON.UNKNOWN)
         }
         try { DocumentsContract.deleteDocument(r, bak) } catch (_: Exception) {}

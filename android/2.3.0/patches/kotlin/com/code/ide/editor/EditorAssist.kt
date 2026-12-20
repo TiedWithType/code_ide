@@ -429,7 +429,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
         fun stop(activity: Activity) {
             for (a in ArrayList(sessions.values)) if (a.activity === activity) {
                 a.closed = true
-                a.handler.removeCallbacksAndMessages(null)
+                a.handler.removeCallbacks(a.pending)   // wspólny Ui.main: tylko własne zadanie
                 a.hide()
                 a.editor.removeTextChangedListener(a)
                 TagRename.stop(a.editor)

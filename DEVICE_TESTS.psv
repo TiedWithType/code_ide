@@ -4,4 +4,5 @@
 3|n|2.3.0|edytor|Obrót ekranu i powrót z tła z kilkoma kartami (także plik ~1 MB): karty, bieżąca karta, kursor i przewinięcie wracają, bez awarii; z opcją dewelopera „Nie zachowuj działań” – to samo po powrocie do aplikacji
 4|n|2.3.0|aktualizacje|Ustawienia → Aktualizacje: wiersz „Zainstalowana wersja” pokazuje sam numer (bez „· Stabilny”); „Sprawdź teraz” działa jak wcześniej
 5|n|2.3.0|edytor|Plik z jedną długą linią (np. zminifikowany .js/.json/.css 5–10 tys. znaków): otwarcie i przewijanie płynne (bez kilkusekundowego zawieszenia), linia pokolorowana; plik z linią > 10 tys. znaków – bez koloru, bez zawieszenia
-6|n|2.3.0|składnia|Ustawienia → własne tryby → Importuj plik trybu z regexem (a+)+b w SEQ_REGEXP: import odrzucony z komunikatem „regex …: slow”, bez zawieszenia; poprawny tryb nadal się importuje, a usunięcie trybu go usuwa z listy
+6|n|2.3.0|składnia|Ustawienia → własne tryby → Importuj plik trybu z regexem (a+)+b w SEQ_REGEXP: import odrzucony z komunikatem „regex …: slow”, bez zawieszenia; plik trybu zapisany w UTF-16 – odrzucony („xml: UTF-8”); poprawny tryb nadal się importuje, a usunięcie trybu go usuwa z listy
+7|n|2.3.0|edytor|Pisanie z podpowiedziami (pasek skrótów/Emmet), potem zamknięcie karty lub przejście do Ustawień i powrót: kolorowanie składni, pasek komunikatów i podpowiedzi dalej działają (bez „zamarzniętych” podświetleń)

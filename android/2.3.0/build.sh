@@ -9,7 +9,8 @@ set -eu
 BASE=$1; KEY=$2; CERT=$3; OUT=$4
 P=$(cd "$(dirname "$0")/patches" && pwd)
 PREV_SHA=$(sed -n "s/^PREV_SHA256 = '\([0-9a-f]*\)'.*/\1/p" "$P/apply.py")
-if [ -n "$PREV_SHA" ] && [ "$(sha256sum "$BASE" | cut -d' ' -f1)" != "$PREV_SHA" ]; then
+[ -n "$PREV_SHA" ] || { echo "brak PREV_SHA256 w apply.py" >&2; exit 1; }
+if [ "$(sha256sum "$BASE" | cut -d' ' -f1)" != "$PREV_SHA" ]; then
   echo "baza $BASE: SHA-256 inna niż PREV_SHA256 w apply.py (oczekiwany APK z Release poprzedniego wydania)" >&2; exit 1
 fi
 V=$(sed -n "s/^VERSION = '\(.*\)'/\1/p" "$P/apply.py"); CODE=$(python3 -I "$P/apply.py" --version-code)

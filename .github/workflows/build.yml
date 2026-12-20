@@ -50,10 +50,17 @@ jobs:
             echo "::error::$VER już wydana – dodaj android/<następna X.Y.Z>"; exit 1
           fi
           PREV=$(sed -n "s/^PREV = '\\([^']*\\)'.*/\\1/p" "$REL/patches/apply.py")
+          [ -n "$PREV" ] || { echo "::error::brak PREV w $REL/patches/apply.py"; exit 1; }
           gh release download "v$PREV" -R "$GITHUB_REPOSITORY" -p Code.IDE.apk -O "$RUNNER_TEMP/base.apk"
           echo "rel=$REL" >> "$GITHUB_OUTPUT"
       # BUILD2: narzędzia budujące (apktool, kotlinc, R8, skrypty łatek) bez sekretów – APK bez podpisu; build.sh sprawdza
       # SHA-256 bazy (PREV_SHA256 w apply.py). Podpis osobno: w kroku z kluczem działa tylko apksigner.
+      - name: Emmet z adapter.js (= emmet.js w łatkach)
+        env:
+          REL: ${{ steps.v.outputs.rel }}
+        run: |
+          (cd android/emmet && npm ci --ignore-scripts --no-audit --no-fund && node build.cjs "$RUNNER_TEMP/emmet")
+          cmp "$RUNNER_TEMP/emmet/emmet.js" "$REL/patches/assets/emmet/emmet.js" || { echo "::error::emmet.js w łatkach ≠ build z android/emmet/adapter.js"; exit 1; }
       - name: Build APK (bez sekretów)
         env:
           REL: ${{ steps.v.outputs.rel }}
@@ -69,20 +76,18 @@ jobs:
           [ -n "$KEY_B64" ] && [ -n "$CERT_B64" ] || { echo "::error::brak sekretów podpisu"; exit 1; }
           K="$RUNNER_TEMP/key.pk8"; C="$RUNNER_TEMP/cert.pem"
           trap 'rm -f "$K" "$C"' EXIT
-          umask 077; printf '%s' "$KEY_B64" | base64 -d > "$K"; printf '%s' "$CERT_B64" | base64 -d > "$C"
           . "$RUNNER_TEMP/tc/env.sh"
+          umask 077; printf '%s' "$KEY_B64" | base64 -d > "$K"; printf '%s' "$CERT_B64" | base64 -d > "$C"
           java -jar "$BT/lib/apksigner.jar" sign --key "$K" --cert "$C" \
             --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled true \
             --out "$RUNNER_TEMP/out/Code.IDE.apk" "$RUNNER_TEMP/unsigned/Code.IDE.apk"
           rm -f "$K" "$C"
           java -jar "$BT/lib/apksigner.jar" verify "$RUNNER_TEMP/out/Code.IDE.apk"
-      - name: Kontrola APK (check_apk.sh, Emmet z adapter.js)
+      - name: Kontrola APK (check_apk.sh)
         env:
           REL: ${{ steps.v.outputs.rel }}
         run: |
           . "$RUNNER_TEMP/tc/env.sh"
-          (cd android/emmet && npm ci --ignore-scripts --no-audit --no-fund && node build.cjs "$RUNNER_TEMP/emmet")
-          cmp "$RUNNER_TEMP/emmet/emmet.js" "$REL/patches/assets/emmet/emmet.js" || { echo "::error::emmet.js w łatkach ≠ build z android/emmet/adapter.js"; exit 1; }
           sh tools/check_apk.sh "$RUNNER_TEMP/out/Code.IDE.apk" "$REL" "$RUNNER_TEMP/base.apk"
       - name: Opis wydania
         env:

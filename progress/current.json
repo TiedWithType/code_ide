@@ -53,5 +53,10 @@
   "desc": "BUILD2 (audyt 2.2.0): release.yml/build.yml – uruchamiać tools/check_apk.sh (z npm ci w android/emmet) przed publikacją; SHA-256 bazowego APK przypięty; podpis w osobnym kroku (sekret nie w env narzędzi budujących); prerelease daily usuwa właściciel ręcznie (sesja: 403)",
   "done": true,
   "note": "build.sh „- -” = bez podpisu; build.yml: build bez sekretów → podpis (apksigner) → npm ci + emmet.js = build(adapter.js) → check_apk.sh; PREV_SHA256 w apply.py. Lokalnie ta sama sekwencja: check_apk wszystko OK. Workflow w Actions niesprawdzony do pierwszego wydania. Prerelease daily – właściciel ręcznie (403 w sesji)."
+ },
+ "step_14": {
+  "desc": "AUD-2.3.0: audyt 2.3.0 (A/B+C/D) – naprawa znalezisk ≥ Ś przed wydaniem",
+  "done": true,
+  "note": "Naprawione: B1 EditorAssist removeCallbacksAndMessages(null) na Ui.main; A1 UTF-16 w imporcie trybu; A2 budżet regexów na każdej linii trybu własnego; A3 SAF bez usuwania tmp przy nieudanym przywróceniu; A5 test listy klas Serializable; B2 FileDialog Ui.main; B3 JSON bez kopii ponad limit; D1 PREV_SHA256 wymagane; D2 ≥1 test urządzeniowy; D5/D8/D12/D14. Odłożone: proposal AUD3-D4, AUD3-A2b, AUD3-D3. Raport: scratchpad audit-2.3.0."
  }
 }

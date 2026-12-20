@@ -72,6 +72,9 @@ object CustomModes {
         if (bytes.size > MAX_BYTES) return Check(listOf("too_big"), 0, 0, emptyMap())
         // audyt 2.2.0: bez deklaracji encji (rozwinięcie wewnętrznych encji – „billion laughs”); tryby jEdit ich nie używają
         if (String(bytes, Charsets.ISO_8859_1).contains("<!ENTITY", ignoreCase = true)) return Check(listOf("xml: <!ENTITY"), 0, 0, emptyMap())
+        // audyt 2.3.0: tylko UTF-8/ASCII – w UTF-16/32 (bajty 0) powyższy filtr encji byłby ominięty
+        if (bytes.any { it.toInt() == 0 } || (bytes.size >= 2 && (bytes[0].toInt() and 0xFE) == 0xFE && (bytes[1].toInt() and 0xFE) == 0xFE))
+            return Check(listOf("xml: UTF-8"), 0, 0, emptyMap())
         var root: String? = null
         var rules = 0; var ruleSets = 0
         val props = LinkedHashMap<String, String>()
@@ -149,6 +152,7 @@ object CustomModes {
     }
 
     const val SLOW_MS = 50L
+    private val OPEN_RANGE = Regex("""\{\d*,\}""")
 
     /**
      * Statycznie (niezależnie od silnika – Java 9+ zapamiętuje pętle, ICU na Androidzie nie): grupa z kwantyfikatorem
@@ -162,7 +166,7 @@ object CustomModes {
         }
         val stack = ArrayList<G>()
         fun unboundedAt(j: Int): Boolean = j < re.length && (re[j] == '*' || re[j] == '+' ||
-            (re[j] == '{' && Regex("""\{\d*,\}""").find(re, j)?.range?.first == j))
+            (re[j] == '{' && OPEN_RANGE.find(re, j)?.range?.first == j))
         fun atom(end: Int) {   // atom kończy się przed [end]; kwantyfikator za nim
             val g = stack.lastOrNull() ?: return
             g.count++
@@ -277,7 +281,7 @@ object CustomModes {
     fun remove(context: Context, name: String) {
         val d = dir(context)
         File(d, "$name.xml").delete()
-        writeAtomic(File(d, CATALOG), catalogJson(list(context).filter { it.name != name }))
+        try { writeAtomic(File(d, CATALOG), catalogJson(list(context).filter { it.name != name })) } catch (e: Exception) { AppLog.e("CodeIDE", "catalog", e) }
         val m = ModeProvider.instance.getMode(name)
         if (m?.getProperty("custom") != null) ModeProvider.instance.removeMode(name)
         try { com.code.ide.theme.Theme.loadModeCatalog(context) } catch (e: Exception) { AppLog.e("CodeIDE", "catalog", e) }

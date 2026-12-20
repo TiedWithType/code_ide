@@ -14,5 +14,17 @@
  "step_12": {
   "desc": "AUD-A2 (decyzja właściciela): UriBridge.resolveRealFile – edytować plik bezpośrednio tylko gdy nadawca dał grant zapisu (FLAG_GRANT_WRITE_URI_PERMISSION); inaczej kopia w cache i zapis zwrotny (bez grantu – komunikat). Zmienia zachowanie „Otwórz z menedżera plików” dla udostępnień tylko do odczytu",
   "done": false
+ },
+ "step_13": {
+  "desc": "AUD3-D4 (audyt 2.3.0, Ś): build.yml – actions/setup-node przypięte do SHA (node 20); testy Emmet i cmp emmet.js zależą od Node z obrazu runnera",
+  "done": false
+ },
+ "step_14": {
+  "desc": "AUD3-A2b (audyt 2.3.0, Ś): wielomianowy ReDoS własnego trybu (np. a*a*a*a*b) – import nie wykrywa, dopasowania ICU nie da się przerwać; dziś budżet 100 ms między próbami na linii",
+  "done": false
+ },
+ "step_15": {
+  "desc": "AUD3-D3 (decyzja właściciela): zgoda na wydanie w CI – environment release z recenzentem zamiast samego pushu na main; też sprawdzić SHA/komentarz actions/checkout v4.4.0",
+  "done": false
  }
 }

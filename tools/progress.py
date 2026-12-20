@@ -14,17 +14,17 @@ def steps(o): return [(k, v) for k, v in o.items() if k.startswith('step_')]
 def calc(o):
     s = steps(o)
     if not s: return 0
-    d = sum(1 for _, v in s if v['done'])
+    d = sum(1 for _, v in s if v.get('done') is True)
     return 100 if d == len(s) else int(100 * d / len(s))
 
 def main(a):
     cmd = a[0] if a else 'status'
     if cmd == 'status':
         o = json.loads(pathlib.Path(a[1]).read_text(encoding='utf-8')) if len(a) > 1 else load('current')
-        s = steps(o); d = sum(1 for _, v in s if v['done'])
+        s = steps(o); d = sum(1 for _, v in s if v.get('done') is True)
         print(f'{d}/{len(s)} kroków, progress {calc(o)}% (zapisane {o["progress"]})')
         for k, v in s:
-            if not v['done']: print(f'  {k}: {v["desc"]}')
+            if v.get('done') is not True: print(f'  {k}: {v["desc"]}')
     elif cmd == 'sync':
         o = load('current'); o['progress'] = calc(o); save('current', o); print(o['progress'])
     elif cmd == 'gate':

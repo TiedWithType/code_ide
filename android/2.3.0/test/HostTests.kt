@@ -1617,6 +1617,18 @@ fun audE() {
     val big = "a(" + "b".repeat(20000) + ")c"
     eq("matchingBracket bez toString (20k)", com.code.ide.editor.EditorKeyFeatures.matchingBracket(StringBuilder(big), 1), big.length - 2)
     eq("nextOccurrence bez toString", com.code.ide.editor.EditorKeyFeatures.nextOccurrence(StringBuilder("foo " + "x".repeat(9000) + " foo"), 0, 3)?.toList(), listOf(9005, 9008))
+    eq("audyt 2.3.0: tryb w UTF-16 odrzucony (filtr encji)", C.validate("<MODE><RULES/></MODE>".toByteArray(Charsets.UTF_16)).errors, listOf("xml: UTF-8"))
+    // audyt 2.3.0 (A5): klasy Serializable w pakietach dozwolonych przez StateIo – nowa klasa wymaga świadomej zmiany tej listy
+    val root = java.io.File(com.code.ide.document.Document::class.java.protectionDomain.codeSource.location.toURI())
+    val ser = listOf("document", "compat", "fs", "storage").flatMap { pkg ->
+        java.io.File(root, "com/code/ide/$pkg").walk().filter { it.isFile && it.name.endsWith(".class") }.mapNotNull { f ->
+            val n = f.relativeTo(root).path.removeSuffix(".class").replace('/', '.')
+            try { Class.forName(n, false, root.javaClass.classLoader ?: ClassLoader.getSystemClassLoader()) } catch (e: Throwable) { null }
+                ?.takeIf { java.io.Serializable::class.java.isAssignableFrom(it) && !it.isInterface && !it.isEnum && !n.contains("$\$") }?.name
+        }.toList()
+    }.sorted()
+    eq("audyt 2.3.0: klasy Serializable w pakietach stanu (${ser.size})", ser.joinToString(" "),
+        "com.code.ide.compat.PieceTable com.code.ide.document.Change com.code.ide.document.Document com.code.ide.document.Encoding com.code.ide.document.LargeFileGuard#TooBigException com.code.ide.document.SyntaxHighlightSpan com.code.ide.fs.exception.FSException com.code.ide.fs.implementation.FSElement com.code.ide.fs.implementation.FSFile com.code.ide.fs.implementation.FSFolder com.code.ide.fs.implementation.FileSystem com.code.ide.fs.implementation.local.LocalFile com.code.ide.fs.implementation.local.LocalFileSystem com.code.ide.fs.implementation.local.LocalFolder com.code.ide.fs.implementation.recent.RecentFileSystem com.code.ide.fs.implementation.recent.RecentFolder com.code.ide.storage.AppStorageFileSystem com.code.ide.storage.SafFile com.code.ide.storage.SafFileSystem com.code.ide.storage.SafFolder".replace('#', '$'))
     eq("Symbols: anulowane przed pierwszą regułą", com.code.ide.textops.Symbols.find("java", "class A {}\nclass B {}") { true }.size, 0)
 }
 

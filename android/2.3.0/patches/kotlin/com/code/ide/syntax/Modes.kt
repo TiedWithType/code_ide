@@ -171,6 +171,7 @@ class ModeProvider {
     fun loadMode(context: Context, mode: Mode, handler: XModeHandler) {
         val file = mode.getProperty("file") as String?
         mode.setTokenMarker(handler.getTokenMarker())
+        if (mode.getProperty("custom") != null) handler.getTokenMarker().budgetAll = true   // audyt 2.3.0: ReDoS własnego trybu
         val input = try {
             // SYN2: własny tryb ma ścieżkę bezwzględną (filesDir/syntax-custom), wbudowane – modes.bin / assets
             BufferedInputStream(if (file != null && file.startsWith("/")) FileInputStream(file) else ModePack.open(context.assets, file ?: ""))

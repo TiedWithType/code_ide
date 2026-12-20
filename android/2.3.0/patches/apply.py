@@ -25,13 +25,6 @@ def rd(p): return p.read_text(encoding='utf-8')
 def wr(p, s): p.write_text(s, encoding='utf-8')
 
 
-
-def sub1(s, old, new, what):
-    assert s.count(old) == 1, f'{what}: {s.count(old)} wystąpień'
-    return s.replace(old, new)
-
-
-
 def version_code(v):
     major, minor, patch = (int(x) for x in v.split('.'))
     assert minor <= 999 and patch <= 999

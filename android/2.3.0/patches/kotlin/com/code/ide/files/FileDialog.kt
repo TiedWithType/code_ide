@@ -50,7 +50,7 @@ class FileDialog(
 /** Wiersz listy plików (okno plików i szuflada). */
 class FileAdapter(private val mContext: Context, private val mFiles: List<FSElement>) : BaseAdapter() {
     private val inflater = LayoutInflater.from(mContext)
-    private val ui = android.os.Handler(android.os.Looper.getMainLooper())
+    private val ui = com.code.ide.ui.Ui.main
     private val refresh = Runnable { ui.post { notifyDataSetChanged() } }
 
     private fun color(name: String): Int {

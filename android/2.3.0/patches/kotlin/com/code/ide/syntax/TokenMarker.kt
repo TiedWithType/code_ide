@@ -27,6 +27,8 @@ class TokenMarker {
     private var whitespaceEnd = 0
     private var seenWhitespaceEnd = false
     internal val regex = LineRegex()
+    /** Własny tryb (import użytkownika): budżet czasu regexów na każdej linii, nie tylko dłuższej niż okno. */
+    @JvmField var budgetAll = false
 
     fun addRuleSet(rules: ParserRuleSet) {
         ruleSets[rules.getSetName()] = rules
@@ -43,7 +45,7 @@ class TokenMarker {
         line = seg
         lastOffset = seg.offset
         lineLength = seg.count + seg.offset
-        regex.reset(seg)
+        regex.reset(seg, budgetAll)
         var ctx = LineContext()
         context = ctx
         if (prev == null) {
@@ -474,9 +476,9 @@ internal class LineRegex {
     @JvmField var skipped = 0
     private var deadline = 0L
 
-    fun reset(s: Segment) {
+    fun reset(s: Segment, always: Boolean = false) {
         release(); seg = s; base = s.offset; len = s.count
-        deadline = if (len > CHUNK) System.nanoTime() + BUDGET_MS * 1_000_000L else 0L
+        deadline = if (always || len > CHUNK) System.nanoTime() + BUDGET_MS * 1_000_000L else 0L
     }
 
     fun release() {

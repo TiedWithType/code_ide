@@ -22,8 +22,9 @@ object JsonFormatAction {
             Toast.makeText(a, AppUi.text(a, "format_json_read_only"), Toast.LENGTH_SHORT).show()
             return
         }
-        val source = editor.text.toString()
-        if (source.toByteArray(StandardCharsets.UTF_8).size > EditorKeyFeatures.MAX_JSON_BYTES) {
+        // audyt 2.3.0: długość przed kopią (UTF-8 ≥ 1 B/znak) – za duży plik bez toString()
+        val source = if (editor.text.length > EditorKeyFeatures.MAX_JSON_BYTES) null else editor.text.toString()
+        if (source == null || source.toByteArray(StandardCharsets.UTF_8).size > EditorKeyFeatures.MAX_JSON_BYTES) {
             Toast.makeText(a, AppUi.text(a, "format_json_too_large"), Toast.LENGTH_LONG).show()
             return
         }
