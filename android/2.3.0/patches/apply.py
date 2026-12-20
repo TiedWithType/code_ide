@@ -333,15 +333,14 @@ def aud2_themes_pack(R, repo):
 UPDATE_STRINGS = {
     'values': {
         'update_title': 'Updates', 'update_summary': 'Automatic updates, release notes, check now',
-        'update_installed': 'Installed version', 'update_channel': 'Update channel',
-        'update_channel_stable': 'Stable',
+        'update_installed': 'Installed version',
         'update_release_notes': 'Release notes',
         'update_mode': 'When an update is found', 'update_mode_ask': 'Ask (show changes)', 'update_mode_auto': 'Install automatically',
         'update_on_start': 'Check at startup', 'update_on_start_on': 'Once a day when the editor opens', 'update_on_start_off': 'Only on request',
         'update_check_now': 'Check now', 'update_never': 'Not checked yet', 'update_last': 'Last checked: %1$s',
         'update_checking': 'Checking…', 'update_up_to_date': 'Up to date (%1$s)', 'update_available': 'Version %1$s is available',
         'update_no_notes': 'No release notes.', 'update_install': 'Update', 'update_dismiss': 'Dismiss',
-        'update_no_release': 'No release in this channel yet', 'update_bad_release': 'Release without an installable file',
+        'update_no_release': 'No release published yet', 'update_bad_release': 'Release without an installable file',
         'update_network_error': 'Could not reach GitHub', 'update_verify_failed': 'Downloaded file failed verification – not installed',
         'update_downloading': 'Downloading %1$s…', 'update_failed': 'Update failed',
         'update_permission_title': 'Allow updates', 'update_open_settings': 'Open settings',
@@ -365,15 +364,14 @@ UPDATE_STRINGS = {
     },
     'values-pl': {
         'update_title': 'Aktualizacje', 'update_summary': 'Automatyczne aktualizacje, opis wydania, sprawdź teraz',
-        'update_installed': 'Zainstalowana wersja', 'update_channel': 'Kanał aktualizacji',
-        'update_channel_stable': 'Stabilny',
+        'update_installed': 'Zainstalowana wersja',
         'update_release_notes': 'Opis wydania',
         'update_mode': 'Gdy jest aktualizacja', 'update_mode_ask': 'Pytaj (pokaż zmiany)', 'update_mode_auto': 'Instaluj automatycznie',
         'update_on_start': 'Sprawdzaj przy starcie', 'update_on_start_on': 'Raz dziennie przy otwarciu edytora', 'update_on_start_off': 'Tylko na żądanie',
         'update_check_now': 'Sprawdź teraz', 'update_never': 'Jeszcze nie sprawdzano', 'update_last': 'Ostatnio: %1$s',
         'update_checking': 'Sprawdzanie…', 'update_up_to_date': 'Aktualna (%1$s)', 'update_available': 'Dostępna wersja %1$s',
         'update_no_notes': 'Brak opisu zmian.', 'update_install': 'Aktualizuj', 'update_dismiss': 'Odrzuć',
-        'update_no_release': 'Brak wydania w tym kanale', 'update_bad_release': 'Wydanie bez pliku do instalacji',
+        'update_no_release': 'Brak opublikowanego wydania', 'update_bad_release': 'Wydanie bez pliku do instalacji',
         'update_network_error': 'Brak połączenia z GitHub', 'update_verify_failed': 'Pobrany plik nie przeszedł weryfikacji – nie zainstalowano',
         'update_downloading': 'Pobieranie %1$s…', 'update_failed': 'Aktualizacja nie powiodła się',
         'update_permission_title': 'Zezwól na aktualizacje', 'update_open_settings': 'Otwórz ustawienia',
@@ -437,8 +435,10 @@ FEATURE_STRINGS = {
 
 # Napisy, których kod 2.2.0 potrzebuje: brakujące w bazie są dodawane (EN/PL), istniejące zostają; RENAME – nowa treść.
 STRINGS = {d: {**UPDATE_STRINGS[d], **SHORTCUT_STRINGS[d], **FEATURE_STRINGS[d]} for d in ('values', 'values-pl')}
-RENAME = {'values': {'pref_font_face': 'Font', 'theme_import_summary': 'A .json file or a .zip archive with the theme JSON and its fonts'},
-          'values-pl': {'pref_font_face': 'Czcionka', 'theme_import_summary': 'Plik .json lub archiwum .zip z plikiem JSON motywu i czcionkami'}}
+RENAME = {'values': {'pref_font_face': 'Font', 'theme_import_summary': 'A .json file or a .zip archive with the theme JSON and its fonts',
+                     'update_no_release': 'No release published yet'},  # CLEAN2: bez „kanału”
+          'values-pl': {'pref_font_face': 'Czcionka', 'theme_import_summary': 'Plik .json lub archiwum .zip z plikiem JSON motywu i czcionkami',
+                        'update_no_release': 'Brak opublikowanego wydania'}}
 
 
 def esc_res(v):
@@ -456,7 +456,7 @@ def ensure_strings(R):
             s2 = re.sub(r'(<string name="%s">)[^<]*(</string>)' % k, lambda m: m.group(1) + v + m.group(2), s, count=1)
             assert v in s2, k; renamed += s2 != s; s = s2
         wr(p, s)
-    print(f'  napisy: +{added} (F4–F6, Ctrl+C/X/V/A, formatowanie JSON, NAV1, SYN2), zmienione {renamed} (Czcionka, opis importu motywu)')
+    print(f'  napisy: +{added} (F4–F6, Ctrl+C/X/V/A, formatowanie JSON, NAV1, SYN2), zmienione {renamed} (Czcionka, opis importu motywu, brak wydania)')
 
 
 BUF1_CLASSES = ('PieceTable', 'PieceTableEditable', 'Grow', 'ChunkedCharSequence', 'LineIndex')

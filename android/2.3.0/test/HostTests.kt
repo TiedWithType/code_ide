@@ -1347,7 +1347,7 @@ fun updateInfo() {
     check("hosty pobierania", U.allowedHost("github.com") && U.allowedHost("objects.githubusercontent.com") &&
         U.allowedHost("release-assets.githubusercontent.com") && !U.allowedHost("githubusercontent.com.evil.io") && !U.allowedHost("evilgithub.com") && !U.allowedHost(null))
     check("newer", U.newer(st, 102000000L) && !U.newer(st, 102001000L))
-    eq("api stable", U.apiUrl(U.STABLE), "https://api.github.com/repos/TiedWithType/code_ide/releases/latest")
+    eq("api stable", U.apiUrl(), "https://api.github.com/repos/TiedWithType/code_ide/releases/latest")
 }
 
 /** PredictContext: tryb z treści (bez wymuszonej składni i bez trafienia po nazwie). */

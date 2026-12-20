@@ -20,12 +20,11 @@ data class Release(
 object UpdateInfo {
     const val REPO = "TiedWithType/code_ide"
     const val ASSET = "Code.IDE.apk"
-    const val STABLE = "stable"
     const val MAX_SIZE = 32L * 1024 * 1024
     private const val DOWNLOAD = "https://github.com/$REPO/releases/download/"
     private const val NOTES_MAX = 6000
 
-    fun apiUrl(channel: String = STABLE): String =
+    fun apiUrl(): String =
         "https://api.github.com/repos/$REPO/releases/latest"
 
     fun tagApiUrl(name: String): String =
@@ -42,7 +41,7 @@ object UpdateInfo {
      * Odpowiedź API GitHub dla jednego wydania → [Release]; null: szkic, brak pliku, obcy adres, zły rozmiar, brak SHA-256,
      * kod niezgodny z wydaniem stable. Linie techniczne opisu są całymi wierszami; liczy się ostatnie wystąpienie.
      */
-    fun parse(json: String, channel: String = STABLE): Release? {
+    fun parse(json: String): Release? {
         val o = JSONObject(json)
         if (o.optBoolean("draft")) return null
         val body = o.optString("body", "").replace("\r", "")

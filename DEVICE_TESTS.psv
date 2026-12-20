@@ -2,3 +2,4 @@
 1|n|2.3.0|pliki|Folder SAF (Dodaj folder…): otwórz istniejący plik, zmień, zapisz – treść zapisana, nazwa ta sama, w folderze brak plików .code-ide-tmp/.code-ide-bak; nowy plik w tym folderze też się zapisuje
 2|n|2.3.0|pliki|Udostępnij plik spoza pamięci współdzielonej dwa razy pod rząd (np. do dwóch aplikacji) – oba udostępnienia otwierają poprawną treść
 3|n|2.3.0|edytor|Obrót ekranu i powrót z tła z kilkoma kartami (także plik ~1 MB): karty, bieżąca karta, kursor i przewinięcie wracają, bez awarii; z opcją dewelopera „Nie zachowuj działań” – to samo po powrocie do aplikacji
+4|n|2.3.0|aktualizacje|Ustawienia → Aktualizacje: wiersz „Zainstalowana wersja” pokazuje sam numer (bez „· Stabilny”); „Sprawdź teraz” działa jak wcześniej

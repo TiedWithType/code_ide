@@ -1,7 +1,7 @@
 {
  "last_commit": "",
  "current_commit": "",
- "progress": 50,
+ "progress": 58,
  "step_0": {
   "desc": "Wersja po v2.1.0: nowe prace (czcionka motywu, import ZIP, Ctrl+C/X/V/A, F4–F6) przenieść do android/2.2.0 przy pierwszym buildzie (SemVer wg VERSIONING.md); host-tests.yml i engine_dump.sh bez sztywnego 2.1.0",
   "done": true
@@ -27,8 +27,8 @@
   "done": true
  },
  "step_6": {
-  "desc": "CLEAN2: usunąć pozostałości kanałów (Updater.KEY_CHANNEL/channel(), parametr channel w UpdateInfo.apiUrl/parse, napisy update_channel*), README sekcja 'Update channels' i kotwica #channels",
-  "done": false
+  "desc": "CLEAN2: usunąć pozostałości kanałów (Updater.KEY_CHANNEL/channel(), parametr channel w UpdateInfo.apiUrl/parse, napisy update_channel*), README sekcja 'Update channels' i kotwica #channels — 2.3.0: bez KEY_CHANNEL/channel(), UpdateInfo.apiUrl()/parse(json) bez kanału, STABLE usunięte, napisy update_channel* usunięte z apply.py, „Brak opublikowanego wydania” (RENAME), README „Updates/Aktualizacje” bez kotwicy #channels",
+  "done": true
  },
  "step_7": {
   "desc": "SYN5: audit.py hash-chars-miss (sas.xml, stata.xml), 28 trybów comment-without-rule, domyślny katalog audit.py, check_apk.sh *.dtd, PathGuard.normalize, usunąć !! w SnippetData/CodeBlocks",

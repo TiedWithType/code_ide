@@ -128,8 +128,7 @@ class Preferences : Activity() {
     /** Aktualizacje: wersja stable, tryb (pytaj/automatycznie), sprawdzanie przy starcie, „Sprawdź teraz”. */
     private fun updates() {
         val code = Updater.currentCode(this)
-        row(null, t("update_installed"), Updater.currentName(this) + " · " +
-            t("update_channel_stable")) {}
+        row(null, t("update_installed"), Updater.currentName(this)) {}
         lateinit var notesRow: Row
         notesRow = row(null, t("update_release_notes"), t("update_checking")) {}
         Updater.currentNotes(this) { notes ->

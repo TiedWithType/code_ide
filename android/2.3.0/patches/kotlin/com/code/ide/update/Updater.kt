@@ -32,7 +32,6 @@ import java.security.MessageDigest
  * powiadomienie „Zaktualizowano – otwórz” (Android nie pozwala uruchomić aktywności z tła).
  */
 object Updater {
-    const val KEY_CHANNEL = "updateChannel"
     const val KEY_MODE = "updateMode"
     const val KEY_ON_START = "updateOnStart"
     const val MODE_ASK = "ask"
@@ -53,7 +52,6 @@ object Updater {
     }
 
     private fun prefs(c: Context) = PreferenceManager.getDefaultSharedPreferences(c)
-    fun channel(c: Context): String = prefs(c).getString(KEY_CHANNEL, UpdateInfo.STABLE) ?: UpdateInfo.STABLE
     fun mode(c: Context): String = prefs(c).getString(KEY_MODE, MODE_ASK) ?: MODE_ASK
     fun lastCheck(c: Context): Long = prefs(c).getLong(KEY_LAST, 0)
 
@@ -67,9 +65,9 @@ object Updater {
         val app = c.applicationContext
         Thread({
             val r = try {
-                val json = fetch(UpdateInfo.apiUrl(channel(app)))
+                val json = fetch(UpdateInfo.apiUrl())
                 prefs(app).edit().putLong(KEY_LAST, System.currentTimeMillis()).apply()
-                val rel = json?.let { UpdateInfo.parse(it, channel(app)) }
+                val rel = json?.let { UpdateInfo.parse(it) }
                 when {
                     json == null -> Result.Failed(t(app, "update_no_release"))
                     rel == null -> Result.Failed(t(app, "update_bad_release"))
@@ -90,7 +88,7 @@ object Updater {
         val name = currentName(app)
         Thread({
             val notes = try {
-                fetch(UpdateInfo.tagApiUrl(name))?.let { UpdateInfo.parse(it, UpdateInfo.STABLE)?.notes }
+                fetch(UpdateInfo.tagApiUrl(name))?.let { UpdateInfo.parse(it)?.notes }
                     ?: t(app, "update_no_notes")
             } catch (e: Exception) {
                 t(app, "update_network_error")
