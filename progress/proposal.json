@@ -6,5 +6,9 @@
  "step_10": {
   "desc": "PLAN-SAT: migracja targetSdk 35+ z tabelą przesunięć widoków; wariant light theme; analiza pamięci (app 1,7 / dane 4,3 / cache 1,4 MB); sprzątanie repo i workflow",
   "done": false
+ },
+ "step_11": {
+  "desc": "BUF4: pliki > 1 MiB – wczytanie i układ TextView poza wątkiem UI (DynamicLayout dla 10 MB/328 tys. linii blokuje UI, test 2026-12-19), potem podnieść LargeFileGuard.HARD_CAP; rdzeń BUF3 (bez kopii, przyrostowy LineIndex, spill) gotowy — przeniesione do propozycji 2026-12-20 (nadzorca: wysokie ryzyko, wymaga testu urządzenia, nie jest konieczne dla 2.3.0)",
+  "done": false
  }
 }

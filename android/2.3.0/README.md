@@ -1,0 +1,14 @@
+# Code IDE 2.3.0 „Quill” (baza: Release 2.2.0) – w toku
+
+MINOR serii 2.x. Zmiany po tagu `v2.2.0` leżą tu (stan wydania 2.2.0: tag `v2.2.0`, katalog `android/2.2.0`).
+
+## Budowanie
+```sh
+sh android/2.3.0/build.sh BAZA_2.2.0.apk KEY.pk8 CERT.pem OUT.apk      # baza = asset Release v2.2.0
+sh tools/check_apk.sh OUT.apk android/2.3.0 BAZA_2.2.0.apk
+sh tools/size_report.sh OUT.apk BAZA_2.2.0.apk
+```
+`apply.py` z 2.2.0 działa także na bazie 2.2.0 (kroki jednorazowe – BUF1, CLEAN1, napisy – są pomijane, gdy baza ich nie potrzebuje).
+
+## Zmiany
+- Szkielet 2.3.0: kopia 2.2.0, `VERSION`/`PREV`, numer w pomocy; build na bazie v2.2.0 – `check_apk` wszystko OK.
