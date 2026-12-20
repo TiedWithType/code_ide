@@ -97,6 +97,7 @@ object Highlighter {
                         token = token.next
                     }
                 } catch (e: Exception) {
+                } catch (e: StackOverflowError) {   // PERF1: regex rekurencyjny na długiej linii – linia bez koloru, nie awaria
                 }
                 cache[line] = atStart
             } else {

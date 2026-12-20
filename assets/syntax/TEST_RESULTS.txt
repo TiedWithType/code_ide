@@ -1,4 +1,4 @@
-Modes loaded: 226, cases: 105, assertions incl. globs: 512, errors: 0
+Modes loaded: 226, cases: 107, assertions incl. globs: 516, errors: 0
 Catalog, delegates and local help links: OK
 APK build and cryptographic v2/v3 verification: OK
 Android device/emulator: not tested

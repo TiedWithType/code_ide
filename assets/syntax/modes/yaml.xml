@@ -20,7 +20,7 @@ YAML mode by Jakub Roztočil <jakub@webkitchen.cz>
     <EOL_SPAN_REGEXP TYPE="COMMENT1" HASH_CHARS=" &#9;">[ \t]+#</EOL_SPAN_REGEXP>
     <SEQ_REGEXP TYPE="KEYWORD3" AT_LINE_START="TRUE" HASH_CHARS="-.">---(?=\s|$)|\.\.\.(?=\s|$)</SEQ_REGEXP>
     <EOL_SPAN_REGEXP TYPE="KEYWORD2" AT_LINE_START="TRUE" HASH_CHAR="%">%(?:YAML|TAG)\b</EOL_SPAN_REGEXP>
-    <SEQ_REGEXP TYPE="KEYWORD1" HASH_CHAR="&quot;">"(?:\\.|[^"\\])*"(?=\s*:)</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="KEYWORD1" HASH_CHAR="&quot;">"[^"\\]*(?:\\.[^"\\]*)*"(?=\s*:)</SEQ_REGEXP>
     <SEQ_REGEXP TYPE="KEYWORD1" HASH_CHAR="'">'(?:''|[^'])*'(?=\s*:)</SEQ_REGEXP>
     <SPAN TYPE="LITERAL1" ESCAPE="\">
       <BEGIN>"</BEGIN>

@@ -8,7 +8,7 @@
     <PROPERTY NAME="tabSize" VALUE="4"/>
   </PROPS>
   <RULES IGNORE_CASE="FALSE">
-    <SEQ_REGEXP TYPE="KEYWORD2" HASH_CHAR="&quot;">"(?:\\.|[^"\\\r\n])*"(?=\s*:)</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="KEYWORD2" HASH_CHAR="&quot;">"[^"\\\r\n]*(?:\\.[^"\\\r\n]*)*"(?=\s*:)</SEQ_REGEXP>
     <SPAN TYPE="LITERAL1" ESCAPE="\" NO_LINE_BREAK="TRUE">
       <BEGIN>"</BEGIN>
       <END>"</END>

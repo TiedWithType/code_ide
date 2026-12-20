@@ -19,7 +19,7 @@
     <EOL_SPAN_REGEXP TYPE="COMMENT1" AT_LINE_START="TRUE">\s*[#!]</EOL_SPAN_REGEXP>
 
     <!-- klucz -->
-    <SEQ_REGEXP TYPE="KEYWORD2" AT_LINE_START="TRUE">\s*(?:\\.|[^\s=:\\])+</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="KEYWORD2" AT_LINE_START="TRUE">\s*(?:[^\s=:\\]|\\.)[^\s=:\\]*(?:\\.[^\s=:\\]*)*</SEQ_REGEXP>
 
     <!-- separator: =, : albo same białe znaki -->
     <SEQ_REGEXP TYPE="OPERATOR">\s*[=:]\s*|\s+</SEQ_REGEXP>

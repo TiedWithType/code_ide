@@ -953,7 +953,7 @@ fun editorKeyFeatures() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "PathGuard" to ::pathGuard)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "PathGuard" to ::pathGuard, "Perf1" to ::perf1)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
@@ -1523,3 +1523,65 @@ fun pathGuard() {
     check("PathGuard: prefiks tekstu to nie katalog", !G.contains("/data/app/xy/a.txt", "/data/app/x"))
     check("PathGuard: . i .. wewnątrz", G.contains("/data/app/x/./b/../a.txt", "/data/app/x/"))
 }
+
+/** PERF1: regexy na oknie linii (LineRegex) – te same tokeny co bez okna, bez kopiowania reszty linii przy każdej próbie. */
+fun perf1() {
+    val bin = java.io.File(System.getProperty("modes.bin") ?: return)
+    val ex = java.io.File(System.getProperty("syntax.examples") ?: return)
+    val uf = sun.misc.Unsafe::class.java.getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null) as sun.misc.Unsafe
+    val ctx = uf.allocateInstance(android.content.ContextWrapper::class.java) as android.content.Context
+    val MP = com.code.ide.syntax.ModeProvider.instance
+    val cat = java.io.File(System.getProperty("modes.xml"), "catalog").readText()
+    val added = ArrayList<String>(); val byFile = HashMap<String, String>()
+    for (m in Regex("""<MODE\s+NAME="([^"]+)"[^>]*?\sFILE="([^"]+)"""").findAll(cat)) {
+        val n = m.groupValues[1].lowercase(); byFile.putIfAbsent(m.groupValues[2].removeSuffix(".xml"), n)
+        if (MP.getMode(n) == null) { MP.addMode(com.code.ide.syntax.Mode(n).apply { setProperty("file", java.io.File(bin, m.groupValues[2]).absolutePath) }); added.add(n) }
+    }
+    fun marker(n: String) = (MP.getMode(n) ?: error("brak trybu $n")).getTokenMarker(ctx)!!
+    fun tokens(mk: com.code.ide.syntax.TokenMarker, text: String): List<String> {
+        val out = ArrayList<String>(); var c: com.code.ide.syntax.TokenMarker.LineContext? = null; val seg = com.code.ide.syntax.Segment()
+        for (line in text.split('\n')) {
+            val h = com.code.ide.syntax.DefaultTokenHandler(); seg.set(line, 0, line.length); c = mk.markTokens(c, h, seg)
+            var t = h.getTokens(); while (t != null) { out.add("${t.id}:${t.offset}:${t.length}"); t = t.next }; out.add("|")
+        }
+        return out
+    }
+    val R = com.code.ide.syntax.LineRegex
+    val ext = mapOf("md" to "markdown", "php" to "php", "tsx" to "tsx")
+    var files = 0; var bad = 0
+    try {
+        for (f in ex.listFiles()!!.sortedBy { it.name }) {
+            val mode = (if (f.name.contains('-')) f.name.substringBefore('-') else ext[f.extension] ?: continue).let { byFile[if (it == "cpp") "cplusplus" else it] ?: it }
+            val text = f.readText(); val mk = marker(mode)
+            R.CHUNK = Int.MAX_VALUE; val exact = tokens(mk, text)
+            R.CHUNK = 64; R.WINDOW = 32; R.BUDGET_MS = 60_000; val windowed = tokens(mk, text)
+            files++; if (exact != windowed) { bad++; println("  PERF1: $mode ${f.name} różni się") }
+        }
+    } finally { R.CHUNK = 2048; R.WINDOW = 1024; R.BUDGET_MS = 100 }
+    eq("PERF1: okno 64 znaków = bez okna ($files plików przykładów)", bad, 0)
+    check("PERF1: przykłady sprawdzone", files >= 30) { files.toString() }
+    // długa linia: wejście regexów ograniczone (dotąd reszta linii przy każdej próbie – O(n²) na Androidzie)
+    for ((mode, unit) in listOf("javascript" to "var a=function(b,c){if(b>c){return \"x\"+b}else{d[i]=e.f(i,'y',0x1F,1_000)}};",
+                                "java" to "public static int foo(String a, int b) { if (a.length() > b) { return 1; } return b * 2; } ",
+                                "json" to "{\"key\":\"value\",\"n\":123.5,\"arr\":[1,2,true,null]},")) {
+        val line = unit.repeat(20000 / unit.length + 1).substring(0, 20000); val mk = marker(mode)
+        tokens(mk, line); val r = mk.regex
+        println("  PERF1 $mode 20k: kopiowane znaki ${r.copied} (dotąd ${r.naive}), ponowienia ${r.retries}")
+        check("PERF1: $mode 20k znaków – kopiowane ${r.copied} zamiast ${r.naive}", r.copied <= 4L * line.length + r.retries.toLong() * line.length && r.naive > 50L * r.copied) { "${r.copied}/${r.naive}/${r.retries}" }
+    }
+    // długie liczby i niezamknięte napisy: bez StackOverflowError (wzorce (?:_?[0-9])* i (?:\\.|[^"])* przepisane)
+    for ((mode, line) in listOf("javascript" to "1".repeat(20000), "python" to "1".repeat(20000), "typescript" to "1".repeat(20000),
+                                "json" to "\"" + "a".repeat(20000), "toml" to "\"" + "a".repeat(20000), "rust" to "1".repeat(20000))) {
+        val ok = try { tokens(marker(mode), line); true } catch (e: StackOverflowError) { false }
+        check("PERF1: $mode – długa linia bez StackOverflowError", ok)
+    }
+    // regexy kwadratowe same w sobie (coffeescript, less): linia > okna ma budżet czasu, potem reszta bez reguł regex
+    for ((mode, unit) in listOf("coffeescript" to "a", "less" to "{a")) {
+        val line = unit.repeat(10000 / unit.length); val mk = marker(mode)
+        val t0 = System.nanoTime(); tokens(mk, line); val ms = (System.nanoTime() - t0) / 1_000_000
+        println("  PERF1 $mode 10k patologiczna: $ms ms, pominięte próby ${mk.regex.skipped}")
+        check("PERF1: $mode 10k – budżet czasu linii", ms < 1000 && mk.regex.skipped > 0) { "$ms ms" }
+    }
+    for (n in added) MP.removeMode(n)
+}
+

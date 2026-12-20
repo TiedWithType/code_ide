@@ -3,3 +3,4 @@
 2|n|2.3.0|pliki|Udostępnij plik spoza pamięci współdzielonej dwa razy pod rząd (np. do dwóch aplikacji) – oba udostępnienia otwierają poprawną treść
 3|n|2.3.0|edytor|Obrót ekranu i powrót z tła z kilkoma kartami (także plik ~1 MB): karty, bieżąca karta, kursor i przewinięcie wracają, bez awarii; z opcją dewelopera „Nie zachowuj działań” – to samo po powrocie do aplikacji
 4|n|2.3.0|aktualizacje|Ustawienia → Aktualizacje: wiersz „Zainstalowana wersja” pokazuje sam numer (bez „· Stabilny”); „Sprawdź teraz” działa jak wcześniej
+5|n|2.3.0|edytor|Plik z jedną długą linią (np. zminifikowany .js/.json/.css 5–10 tys. znaków): otwarcie i przewijanie płynne (bez kilkusekundowego zawieszenia), linia pokolorowana; plik z linią > 10 tys. znaków – bez koloru, bez zawieszenia

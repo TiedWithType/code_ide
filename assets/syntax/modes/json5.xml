@@ -15,12 +15,12 @@
       <END>*/</END>
     </SPAN>
     <EOL_SPAN TYPE="COMMENT2">//</EOL_SPAN>
-    <SEQ_REGEXP TYPE="KEYWORD2" HASH_CHAR="&quot;">"(?:\\.|[^"\\\r\n])*"(?=\s*:)</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="KEYWORD2" HASH_CHAR="&quot;">"[^"\\\r\n]*(?:\\.[^"\\\r\n]*)*"(?=\s*:)</SEQ_REGEXP>
     <SPAN TYPE="LITERAL1" ESCAPE="\" NO_LINE_BREAK="TRUE">
       <BEGIN>"</BEGIN>
       <END>"</END>
     </SPAN>
-    <SEQ_REGEXP TYPE="KEYWORD2" HASH_CHAR="'">'(?:\\.|[^'\\\r\n])*'(?=\s*:)</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="KEYWORD2" HASH_CHAR="'">'[^'\\\r\n]*(?:\\.[^'\\\r\n]*)*'(?=\s*:)</SEQ_REGEXP>
     <SPAN TYPE="LITERAL1" ESCAPE="\" NO_LINE_BREAK="TRUE">
       <BEGIN>'</BEGIN>
       <END>'</END>

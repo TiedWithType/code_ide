@@ -39,7 +39,7 @@
     <SEQ_REGEXP TYPE="LITERAL2" AT_WORD_START="TRUE">[A-Za-z_]\w*[?!]?:(?=\s)</SEQ_REGEXP>
     <SEQ_REGEXP TYPE="LABEL" HASH_CHARS="@">@[a-z_]\w*</SEQ_REGEXP>
     <SEQ_REGEXP TYPE="KEYWORD3" HASH_CHARS="ABCDEFGHIJKLMNOPQRSTUVWXYZ" AT_WORD_START="TRUE">[A-Z]\w*(?:\.[A-Z]\w*)*</SEQ_REGEXP>
-    <SEQ_REGEXP TYPE="DIGIT" HASH_CHARS="0123456789." AT_WORD_START="TRUE">(?:0[xX][0-9a-fA-F](?:_?[0-9a-fA-F])*|0[xX][0-9a-fA-F](?:_?[0-9a-fA-F])*|0[bB][01](?:_?[01])*|0[oO][0-7](?:_?[0-7])*|(?:[0-9](?:_?[0-9])*(?:\.(?:[0-9](?:_?[0-9])*)?)?|\.[0-9](?:_?[0-9])*)(?:[eE][+-]?[0-9](?:_?[0-9])*)?)(?![\w.])</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="DIGIT" HASH_CHARS="0123456789." AT_WORD_START="TRUE">(?:0[xX][0-9a-fA-F]+(?:_[0-9a-fA-F]+)*|0[xX][0-9a-fA-F]+(?:_[0-9a-fA-F]+)*|0[bB][01]+(?:_[01]+)*|0[oO][0-7]+(?:_[0-7]+)*|(?:[0-9]+(?:_[0-9]+)*(?:\.(?:[0-9]+(?:_[0-9]+)*)?)?|\.[0-9]+(?:_[0-9]+)*)(?:[eE][+-]?[0-9]+(?:_[0-9]+)*)?)(?![\w.])</SEQ_REGEXP>
     <SEQ_REGEXP TYPE="DIGIT" HASH_CHARS="?">\?(?:\\.|\S)</SEQ_REGEXP>
     <SEQ TYPE="OPERATOR">===</SEQ>
     <SEQ TYPE="OPERATOR">!==</SEQ>

@@ -1,7 +1,7 @@
 {
  "last_commit": "",
  "current_commit": "",
- "progress": 66,
+ "progress": 75,
  "step_0": {
   "desc": "Wersja po v2.1.0: nowe prace (czcionka motywu, import ZIP, Ctrl+C/X/V/A, F4–F6) przenieść do android/2.2.0 przy pierwszym buildzie (SemVer wg VERSIONING.md); host-tests.yml i engine_dump.sh bez sztywnego 2.1.0",
   "done": true
@@ -40,7 +40,8 @@
  },
  "step_10": {
   "desc": "PERF1: kolorowanie długich linii — limit/okno dopasowania regex w liniach > N znaków (java/js/html/css/ts ≈ kwadratowo: 20k znaków 1–4,7 s na telefonie) i profil najdroższych reguł java.xml (182 µs/linię); mierzyć Diagnostyką",
-  "done": false
+  "done": true,
+  "note": "Diagnostyka usunięta – pomiar na hoście (HostTests perf1): przyczyną O(n²) na Androidzie było kopiowanie reszty linii do ICU przy każdej próbie regexu (20k znaków: 160–343 mln znaków → ~57 tys.); okno 2048/hitEnd (tokeny jak bez okna), budżet 100 ms dla linii > 2048, StackOverflowError łapany, 23 tryby bez rekurencyjnych wzorców. Czas na telefonie: DEVICE_TESTS 5 (n)."
  },
  "step_12": {
   "desc": "AUD-E (audyt 2.2.0, otwarte, niskie): import trybu – limit czasu regexów (ReDoS własnego trybu, CustomModes/TokenMarker); StateIo – zawęzić listę klas com.code.ide.* do klas stanu; CustomModes catalog.json i plik trybu – zapis atomowy; Modes.kt:164 log bez subst; Symbols – anulowanie także bez trafień; EditorKeyFeatures.nextOccurrence/matchingBracket i LineComments.at – okno zamiast toString() całości; 8× Handler(Looper.getMainLooper()) → Ui.main; LineIndex.ofWithEof bez użycia",

@@ -9,6 +9,11 @@
     <EXPECT line="1" text="-1.25e+3" type="DIGIT"/>
   </CASE>
   <CASE mode="json">
+    <SOURCE>{"a\"b": 1, "c\\": "x\"y"}</SOURCE>
+    <EXPECT line="1" text="&quot;a\&quot;b&quot;" type="KEYWORD2"/>
+    <EXPECT line="1" text="&quot;c\\&quot;" type="KEYWORD2"/>
+  </CASE>
+  <CASE mode="json">
     <SOURCE>{"truth": trueValue, "n": 01}</SOURCE>
     <EXPECT line="1" text="trueValue" type="NULL"/>
   </CASE>
@@ -127,6 +132,11 @@ match = 3</SOURCE>
     <EXPECT line="3" text="case" type="KEYWORD1"/>
     <EXPECT line="4" text="print" type="KEYWORD2"/>
     <EXPECT line="5" text="match" type="NULL"/>
+  </CASE>
+  <CASE mode="python">
+    <SOURCE>n = 1_000_000 + 0x_FF + 3.141_59e1_0j</SOURCE>
+    <EXPECT line="1" text="1_000_000" type="DIGIT"/>
+    <EXPECT line="1" text="3.141_59e1_0j" type="DIGIT"/>
   </CASE>
   <CASE mode="go">
     <SOURCE>/* block

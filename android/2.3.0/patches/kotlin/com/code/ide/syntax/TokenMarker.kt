@@ -26,6 +26,7 @@ class TokenMarker {
     private var pos = 0
     private var whitespaceEnd = 0
     private var seenWhitespaceEnd = false
+    internal val regex = LineRegex()
 
     fun addRuleSet(rules: ParserRuleSet) {
         ruleSets[rules.getSetName()] = rules
@@ -42,6 +43,7 @@ class TokenMarker {
         line = seg
         lastOffset = seg.offset
         lineLength = seg.count + seg.offset
+        regex.reset(seg)
         var ctx = LineContext()
         context = ctx
         if (prev == null) {
@@ -129,6 +131,7 @@ class TokenMarker {
         handler.setLineContext(ctx)
         tokenHandler = null
         line = null
+        regex.release()
         return ctx
     }
 
@@ -173,10 +176,10 @@ class TokenMarker {
             matchedChars = pattern.count
             if (!KeywordMap.regionMatches(context!!.rules!!.getIgnoreCase(), seg, pos, pattern.array!!)) return false
         } else {
-            val m = rule.startRegexp!!.matcher(SegmentCharSequence(seg, pos - seg.offset, seg.count - (pos - seg.offset)))
-            if (!m.lookingAt()) return false
-            if (m.start() != 0) throw InternalError("Can't happen")
-            matchedChars = if (m.end() == 0) 1 else m.end()
+            val m = regex.lookingAt(rule.startRegexp!!, pos - seg.offset) ?: return false
+            if (m.start() != m.regionStart()) throw InternalError("Can't happen")
+            val n = m.end() - m.regionStart()
+            matchedChars = if (n == 0) 1 else n
             match = m
         }
 
@@ -244,9 +247,8 @@ class TokenMarker {
                 pattern.count = pattern.array!!.size
                 if (!KeywordMap.regionMatches(c.rules!!.getIgnoreCase(), seg, pos, pattern.array!!)) return false
             } else {
-                val m = (c.spanEndSubstRegex ?: rule.endRegexp!!).matcher(SegmentCharSequence(seg, pos - seg.offset, seg.count - (pos - seg.offset)))
-                if (!m.lookingAt()) return false
-                pattern.count = m.end()
+                val m = regex.lookingAt(c.spanEndSubstRegex ?: rule.endRegexp!!, pos - seg.offset) ?: return false
+                pattern.count = m.end() - m.regionStart()
             }
         }
         val c = context!!
@@ -439,5 +441,81 @@ class TokenMarker {
             '(' -> ')'; ')' -> '('; '<' -> '>'; '>' -> '<'; '[' -> ']'; ']' -> '['; '{' -> '}'; '}' -> '{'
             else -> 0.toChar()
         }
+    }
+}
+
+/**
+ * PERF1: regex rules of one line. On Android every new Matcher (and every reset/region) turns its input into a String
+ * and copies it into ICU, so a fresh matcher over "the rest of the line" at each position cost O(n²) on long lines
+ * (20k chars: 1–4.7 s). Now one String per line (≤ [CHUNK] chars from the position on long lines) with one matcher per
+ * pattern, moved with region(): with the default opaque, anchoring bounds this matches exactly like the old
+ * subsequence (^, $, \b, lookbehind see only [pos, end)). If the engine reached the end of a window shorter than the
+ * line (hitEnd), the match is repeated on the whole line, so the result does not depend on the window.
+ * Lines longer than the window also get a time budget ([BUDGET_MS]): some modes have regexes that scan to the end of the
+ * line from every position (O(n²) even on the JVM, e.g. coffeescript, less/scss, yaml); after the budget the rest of the
+ * line is marked without regex rules instead of freezing the UI thread. Shorter lines are marked exactly as before.
+ */
+internal class LineRegex {
+    private var seg: Segment? = null
+    private var base = 0
+    private var len = 0
+    private var full: String? = null
+    private var chunk: String? = null
+    private var chunkStart = 0
+    private val fullMatchers = HashMap<Pattern, Matcher>()
+    private val chunkMatchers = HashMap<Pattern, Matcher>()
+    /** Chars copied into Strings for regex input (host tests). */
+    @JvmField var copied = 0L
+    /** Retries on the whole line after hitEnd in a window (host tests). */
+    @JvmField var retries = 0
+    /** Chars the old code turned into Strings (rest of the line per attempt; host tests). */
+    @JvmField var naive = 0L
+    /** Regex attempts skipped after the budget ran out (host tests). */
+    @JvmField var skipped = 0
+    private var deadline = 0L
+
+    fun reset(s: Segment) {
+        release(); seg = s; base = s.offset; len = s.count
+        deadline = if (len > CHUNK) System.nanoTime() + BUDGET_MS * 1_000_000L else 0L
+    }
+
+    fun release() {
+        seg = null; full = null; chunk = null; fullMatchers.clear(); chunkMatchers.clear()
+    }
+
+    private fun text(from: Int, to: Int): String {
+        val s = seg!!
+        val b = StringBuilder(to - from)
+        for (i in from until to) b.append(s.charAtAbsolute(base + i))
+        copied += to - from
+        return b.toString()
+    }
+
+    /** Pattern.lookingAt at [rel] (from the line start); match coordinates are relative to [Matcher.regionStart]. */
+    fun lookingAt(p: Pattern, rel: Int): Matcher? {
+        naive += len - rel
+        if (deadline != 0L && System.nanoTime() > deadline) { skipped++; return null }
+        if (len - rel > CHUNK) {
+            var c = chunk
+            if (c == null || rel < chunkStart || rel + WINDOW > chunkStart + c.length) {
+                c = text(rel, rel + CHUNK); chunk = c; chunkStart = rel; chunkMatchers.clear()
+            }
+            val m = chunkMatchers.getOrPut(p) { p.matcher(c) }
+            m.region(rel - chunkStart, c.length)
+            val found = m.lookingAt()
+            if (!m.hitEnd()) return if (found) m else null
+            retries++
+        }
+        val f = full ?: text(0, len).also { full = it }
+        val m = fullMatchers.getOrPut(p) { p.matcher(f) }
+        m.region(rel, len)
+        return if (m.lookingAt()) m else null
+    }
+
+    companion object {
+        /** Window length on long lines; a match starting at a position sees at least [WINDOW] chars ahead (var: host tests). */
+        @JvmField internal var CHUNK = 2048
+        @JvmField internal var WINDOW = 1024
+        @JvmField internal var BUDGET_MS = 100L
     }
 }
