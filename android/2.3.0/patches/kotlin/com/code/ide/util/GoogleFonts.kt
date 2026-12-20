@@ -19,8 +19,10 @@ object GoogleFonts {
     private val FILES = linkedMapOf("DM Mono" to "dm-mono.ttf", "Space Mono" to "space-mono.ttf")
     private const val DIR = "gfonts"
     private const val TAG = "GoogleFonts"
-    private val pending = HashSet<String>()
     private val cache = HashMap<String, Typeface>()
+    /** Trwające pobierania: rodzina → wywołania czekających na wynik (pusta lista = tylko w tle, bez komunikatów). */
+    private val waiting = HashMap<String, MutableList<(Boolean) -> Unit>>()
+    private var prefetchStarted = false
 
     @JvmStatic fun labels(): List<String> = FILES.keys.toList()
 
@@ -41,26 +43,51 @@ object GoogleFonts {
     }
 
     /**
-     * Wybór czcionki z listy: false, gdy nie ma czego pobierać (zwykła czcionka lub już pobrana). Gdy trzeba pobrać,
-     * uruchamia pobieranie, pokazuje komunikat i zwraca true; [done] (na wątku UI) dostaje wynik.
+     * Pierwsze uruchomienie procesu: pobranie wszystkich brakujących rodzin w tle, bez komunikatów. Nieudane pobranie
+     * nie blokuje niczego – przy wyborze czcionki pobieranie zostanie ponowione z komunikatem.
+     */
+    @JvmStatic
+    fun prefetch(c: Context) {
+        val app = c.applicationContext
+        val missing = synchronized(waiting) {
+            if (prefetchStarted) return
+            prefetchStarted = true
+            labels().filter { typeface(app, it) == null && it !in waiting }.onEach { waiting[it] = mutableListOf() }
+        }
+        for (label in missing) startFetch(app, label)
+    }
+
+    /**
+     * Wybór czcionki z listy: false, gdy nie ma czego pobierać (zwykła czcionka albo już pobrana). Inaczej pokazuje
+     * komunikat, dołącza do trwającego pobierania (lub je uruchamia) i zwraca true; [done] na wątku UI dostaje wynik.
      */
     @JvmStatic
     fun gate(c: Context, label: String, done: (Boolean) -> Unit): Boolean {
         if (!isGoogle(label) || typeface(c, label) != null) return false
-        val target = file(c, label) ?: return false
-        val start = synchronized(pending) { pending.add(label) }
-        if (!start) { Toast.makeText(c, AppUi.text(c, "google_font_busy", label), Toast.LENGTH_SHORT).show(); return true }
-        Toast.makeText(c, AppUi.text(c, "google_font_downloading", label), Toast.LENGTH_SHORT).show()
         val app = c.applicationContext
+        val start = synchronized(waiting) {
+            val list = waiting[label]
+            if (list != null) { list.add(done); false } else { waiting[label] = mutableListOf(done); true }
+        }
+        Toast.makeText(app, AppUi.text(app, "google_font_downloading", label), Toast.LENGTH_LONG).show()
+        if (start) startFetch(app, label)
+        return true
+    }
+
+    /** Pobieranie w tle; wynik trafia do czekających (na wątku UI) i wyczyszczenie wpisu, by kolejny wybór mógł ponowić. */
+    private fun startFetch(app: Context, label: String) {
+        val target = file(app, label) ?: return
         Thread({
             val ok = try { fetch(app, label, target) } catch (e: Exception) { AppLog.w(TAG, "pobranie czcionki", e); false }
-            synchronized(pending) { pending.remove(label) }
+            val callbacks = synchronized(waiting) { waiting.remove(label) }.orEmpty()
             Ui.main.post {
-                if (!ok) Toast.makeText(app, AppUi.text(app, "google_font_failed", label), Toast.LENGTH_LONG).show()
-                done(ok)
+                if (callbacks.isNotEmpty()) {
+                    val text = if (ok) "google_font_ready" else "google_font_failed"
+                    Toast.makeText(app, AppUi.text(app, text, label), Toast.LENGTH_LONG).show()
+                }
+                callbacks.forEach { it(ok) }
             }
         }, "google-font").start()
-        return true
     }
 
     /** Pobranie i sprawdzenie (nagłówek sfnt, wczytanie) – wątek roboczy, blokuje. */

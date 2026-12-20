@@ -113,5 +113,10 @@
   "desc": "BUILD-2.3.0-test: build testowy + check_apk + wysłanie Code.IDE-2.3.0-<sha8>-test.apk i listy testów ręcznych",
   "done": true,
   "note": "Code.IDE-2.3.0-62e38f0f-test.apk, SHA-256 62e38f0f5e298f31a7dc8884ca59f5e3baf362777b0f5982fadfcf66434b1287; check_apk wszystko OK; testy hosta 1195; 963 KB."
+ },
+ "step_26": {
+  "desc": "FONT3: pobieranie DM Mono/Space Mono w tle przy pierwszym uruchomieniu (GoogleFonts.prefetch w CodeActivity.onCreate, bez komunikatów); przy wyborze: komunikat „Pobieranie…”, dołączenie do trwającego pobierania lub ponowienie, po pobraniu zapis wyboru; komunikaty google_font_* dodane do apply.py (wcześniej brakowało – surowe klucze).",
+  "done": true,
+  "note": "Testy 13–15 potwierdzone przez właściciela. Napisy google_font_downloading/ready/failed w apply.py (EN/PL). Test 16 n."
  }
 }

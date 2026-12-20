@@ -442,6 +442,8 @@ STORAGE_STRINGS = {
                                      'Files in shared storage and in those folders are not touched. The app closes.',
         'storage_clear_all_confirm': 'Delete everything', 'storage_clear_failed': 'The system did not allow clearing the data',
         'file_binary_refused': '“%1$s” is not a text file – Code IDE does not open it',  # FILE1
+        'google_font_downloading': 'Downloading the font %1$s from Google Fonts…', 'google_font_ready': 'Font %1$s downloaded',
+        'google_font_failed': 'Could not download %1$s. Needs Google Play services and internet; the previous font stays.',  # FONT3
     },
     'values-pl': {
         'storage_counting': 'Obliczanie…', 'storage_cache': 'Pamięć podręczna', 'storage_cache_summary': '%1$s · dotknij, aby wyczyścić',
@@ -456,6 +458,8 @@ STORAGE_STRINGS = {
                                      'do folderów z innych aplikacji. Pliki w pamięci współdzielonej i w tych folderach zostają. Aplikacja się zamknie.',
         'storage_clear_all_confirm': 'Usuń wszystko', 'storage_clear_failed': 'System nie pozwolił wyczyścić danych',
         'file_binary_refused': 'Plik „%1$s” nie jest plikiem tekstowym – Code IDE go nie otwiera',  # FILE1
+        'google_font_downloading': 'Pobieranie czcionki %1$s z Google Fonts…', 'google_font_ready': 'Pobrano czcionkę %1$s',
+        'google_font_failed': 'Nie udało się pobrać czcionki %1$s. Potrzebne są Usługi Google Play i internet; zostaje poprzednia czcionka.',  # FONT3
     },
 }
 
