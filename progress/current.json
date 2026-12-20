@@ -1,7 +1,7 @@
 {
  "last_commit": "cb858744b604ef81b5d4816025f9284604405edf",
  "current_commit": "",
- "progress": 80,
+ "progress": 100,
  "step_1": {
   "desc": "GFONT1: czcionki Google w motywach i edytorze – wpis fonts `google:<Rodzina>[:<grubość>[:italic]]` (grubość 100–900), uogólnienie GoogleFonts (dowolna rodzina, plik gfonts/<slug>-<wght>[i].ttf, zapytanie name=…&weight=…&italic=…, pobranie w tle z komunikatem, ten sam mechanizm co DM Mono); kolejność: Google (wg listy) → lokalna (wbudowana/custom/plik użytkownika) → czcionka z ustawień edytora; test hosta parsera wpisu i kolejności; DEVICE_TESTS n. Paczka motywów: docs/starter-pack/themes (moss-terminal, plex-dusk)",
   "done": true
@@ -12,7 +12,7 @@
  },
  "step_3": {
   "desc": "AUD4: audyt 2.4.0 (skill audit) i poprawki; czyszczenie martwego kodu (CODE_MAP, nieużywane funkcje/zasoby/pliki) tylko przy identycznym engine_dump --diff i zielonych testach hosta",
-  "done": false
+  "done": true
  },
  "step_4": {
   "desc": "TEST-AUTO1: emulator-smoke.yml + tools/emulator_smoke.sh (progress/proposal.json step_18)",

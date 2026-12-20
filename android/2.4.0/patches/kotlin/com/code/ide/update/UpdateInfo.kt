@@ -22,6 +22,7 @@ object UpdateInfo {
     const val ASSET = "Code.IDE.apk"
     const val MAX_SIZE = 32L * 1024 * 1024
     private const val DOWNLOAD = "https://github.com/$REPO/releases/download/"
+    private val ASSET_PATH = Regex("v[0-9]+\\.[0-9]+\\.[0-9]+/" + Regex.escape("Code.IDE.apk"))
     private const val NOTES_MAX = 6000
 
     fun apiUrl(): String =
@@ -54,7 +55,7 @@ object UpdateInfo {
         for (i in 0 until assets.length()) assets.optJSONObject(i)?.takeIf { it.optString("name") == ASSET }?.let { asset = it }
         val a = asset ?: return null
         val url = a.optString("browser_download_url", "")
-        if (!url.startsWith(DOWNLOAD) || url.contains("..")) return null
+        if (!url.startsWith(DOWNLOAD) || !ASSET_PATH.matches(url.removePrefix(DOWNLOAD))) return null   // AUD4: tylko <tag>/Code.IDE.apk
         val size = a.optLong("size", -1)
         if (size <= 0 || size > MAX_SIZE) return null
         val sha = a.optString("digest", "").removePrefix("sha256:").lowercase().takeIf { SHA.matches(it) }

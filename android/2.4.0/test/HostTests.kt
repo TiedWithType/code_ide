@@ -1530,6 +1530,8 @@ fun updateInfo() {
     eq("stable: nazwa niezgodna z kodem", U.parse(rel("v2.1.0", "versionName: 2.2.0", digest = "sha256:$sha")), null)
     eq("szkic odrzucony", U.parse(rel("v2.1.0", "", draft = true, digest = "sha256:$sha")), null)
     eq("obcy adres odrzucony", U.parse(rel("v2.1.0", "", url = "https://example.com/Code.IDE.apk", digest = "sha256:$sha")), null)
+    eq("AUD4: zakodowane %2e%2e odrzucone", U.parse(rel("v2.1.0", "", url = "https://github.com/TiedWithType/code_ide/releases/download/%2e%2e/x/Code.IDE.apk", digest = "sha256:$sha")), null)
+    eq("AUD4: inny plik w ścieżce odrzucony", U.parse(rel("v2.1.0", "", url = "https://github.com/TiedWithType/code_ide/releases/download/v2.1.0/inny.apk", digest = "sha256:$sha")), null)
     eq("ścieżka z .. odrzucona", U.parse(rel("v2.1.0", "", url = "https://github.com/TiedWithType/code_ide/releases/download/../x/Code.IDE.apk", digest = "sha256:$sha")), null)
     eq("za duży plik odrzucony", U.parse(rel("v2.1.0", "", size = U.MAX_SIZE + 1, digest = "sha256:$sha")), null)
     eq("tag bez wersji i bez versionCode", U.parse(rel("nightly", "", digest = "sha256:$sha")), null)

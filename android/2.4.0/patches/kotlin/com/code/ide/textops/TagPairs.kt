@@ -102,7 +102,11 @@ object TagPairs {
 }
 
 /** Obserwator edytora: edycja nazwy tagu kopiowana do nazwy tagu do pary (sesja jak pole lustrzane). */
-class TagRename private constructor(private val activity: Activity, private val editor: EditText) : TextWatcher {
+class TagRename private constructor(activity: Activity, editor: EditText) : TextWatcher {
+    // AUD4: słabe odwołania – wartość WeakHashMap nie może trzymać klucza (edytora), inaczej wpis nigdy nie znika
+    private val activityRef = java.lang.ref.WeakReference(activity)
+    private val editorRef = java.lang.ref.WeakReference(editor)
+    private val editor: EditText get() = editorRef.get() ?: throw IllegalStateException("editor")
     private var ranges: FieldRanges? = null
     private var syncing = false
     private var pending = false
@@ -128,6 +132,7 @@ class TagRename private constructor(private val activity: Activity, private val 
     }
 
     private fun updateMirror() {
+        val editor = editorRef.get() ?: return
         var at = -1
         try {
             val e = editor.text
@@ -136,7 +141,7 @@ class TagRename private constructor(private val activity: Activity, private val 
                 val n = TagPairs.nameAt(e, a, a)
                 if (n != null) {
                     val html = EditorAssist.syntax(editor).lowercase() !in setOf("xml", "svg", "xsl")
-                    TagPairs.partner(e, n[0], n[1], n[2] == 1, html)?.let { p -> at = p[0] + (a - n[0]).coerceIn(0, p[1] - p[0]) }
+                    partnerNear(e, n[0], n[1], n[2] == 1, html)?.let { p -> at = p[0] + (a - n[0]).coerceIn(0, p[1] - p[0]) }
                 }
             }
         } catch (_: Exception) {
@@ -155,11 +160,12 @@ class TagRename private constructor(private val activity: Activity, private val 
         val syntax = EditorAssist.syntax(editor)
         if (!TagPairs.supported(syntax)) return
         val html = syntax.lowercase() !in setOf("xml", "svg", "xsl")
-        val p = TagPairs.partner(s, n[0], n[1], n[2] == 1, html) ?: return
+        val p = partnerNear(s, n[0], n[1], n[2] == 1, html) ?: return
         setRanges(FieldRanges().apply { add(n[0], n[1]); mirror(p[0], p[1]) })
     }
 
     override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+        cached = null
         if (syncing || s == null) return
         val r = ranges ?: return
         for (i in start until start + count) if (!TagPairs.isName(s[i])) { setRanges(null); return }
@@ -184,8 +190,19 @@ class TagRename private constructor(private val activity: Activity, private val 
         }
     }
 
-    private fun blocked(): Boolean =
-        EditorAssist.automatic(editor) || EmmetFields.isActive(activity) || !EmmetSnippets.enabled(activity, "pairs")
+    private fun blocked(): Boolean {
+        val activity = activityRef.get() ?: return true
+        val editor = editorRef.get() ?: return true
+        return EditorAssist.automatic(editor) || EmmetFields.isActive(activity) || !EmmetSnippets.enabled(activity, "pairs")
+    }
+
+    /** AUD4: kopia tekstu (String) używana ponownie, dopóki tekst się nie zmieni – ruch kursora nie kopiuje całego pola. */
+    private var cached: String? = null
+
+    private fun partnerNear(s: CharSequence, a: Int, b: Int, close: Boolean, html: Boolean): IntArray? {
+        val t = cached?.takeIf { it.length == s.length } ?: s.toString().also { cached = it }
+        return TagPairs.partner(t, a, b, close, html)
+    }
 
     companion object {
         private val watchers = java.util.WeakHashMap<EditText, TagRename>()

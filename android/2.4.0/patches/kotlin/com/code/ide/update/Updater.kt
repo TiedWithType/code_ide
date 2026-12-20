@@ -188,14 +188,26 @@ object Updater {
     private fun download(c: Context, r: Release): File {
         val dir = File(c.cacheDir, "update").apply { deleteRecursively(); mkdirs() }
         val out = File(dir, UpdateInfo.ASSET)
-        val conn = (URL(r.url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 15000; readTimeout = 30000
-            setRequestProperty("User-Agent", "CodeIDE-updater")
-            instanceFollowRedirects = true   // github.com → objects.githubusercontent.com (https → https)
+        // AUD4: przekierowania obsługiwane ręcznie – każdy adres (https, dozwolony host) sprawdzany przed połączeniem
+        var url = URL(r.url)
+        var conn: HttpURLConnection
+        var hops = 0
+        while (true) {
+            if (url.protocol != "https" || !UpdateInfo.allowedHost(url.host)) throw UpdateError(t(c, "update_verify_failed"))
+            conn = (url.openConnection() as HttpURLConnection).apply {
+                connectTimeout = 15000; readTimeout = 30000
+                setRequestProperty("User-Agent", "CodeIDE-updater")
+                instanceFollowRedirects = false
+            }
+            val code = try { conn.responseCode } catch (e: java.io.IOException) { conn.disconnect(); throw e }
+            if (code !in 300..399) break
+            val loc = conn.getHeaderField("Location")
+            conn.disconnect()
+            if (loc == null || ++hops > 5) throw UpdateError(t(c, "update_network_error"))
+            url = URL(url, loc)
         }
         try {
             if (conn.responseCode != 200) throw UpdateError(t(c, "update_network_error"))
-            if (conn.url.protocol != "https" || !UpdateInfo.allowedHost(conn.url.host)) throw UpdateError(t(c, "update_verify_failed"))
             var total = 0L
             conn.inputStream.use { input ->
                 out.outputStream().use { o ->

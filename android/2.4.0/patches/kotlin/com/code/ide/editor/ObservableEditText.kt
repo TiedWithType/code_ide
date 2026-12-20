@@ -61,11 +61,13 @@ open class ObservableEditText : EditText {
         val top = l.getLineTop(line) + extendedPaddingTop
         val bottom = l.getLineBottom(line) + extendedPaddingTop
         // mruganie jak przy kursorze systemowym (500 ms)
-        if (isCursorVisible && android.os.SystemClock.uptimeMillis() % 1000 >= 500) { postInvalidateDelayed(120); return }
+        val phase = android.os.SystemClock.uptimeMillis() % 500
+        // AUD4: odświeżenie tylko na zmianę fazy migania (co 500 ms), nie co 120 ms
+        if (isCursorVisible && android.os.SystemClock.uptimeMillis() % 1000 >= 500) { postInvalidateDelayed(500 - phase); return }
         mirrorPaint.color = currentTextColor
         mirrorPaint.strokeWidth = resources.displayMetrics.density * 2f
         canvas.drawLine(x, top.toFloat(), x, bottom.toFloat(), mirrorPaint)
-        postInvalidateDelayed(120)
+        postInvalidateDelayed(500 - phase)
     }
 
     init {
