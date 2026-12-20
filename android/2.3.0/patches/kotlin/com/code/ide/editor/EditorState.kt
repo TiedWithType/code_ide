@@ -89,6 +89,10 @@ object EditorState {
         RecoveryTicker.stop(a)
         EmmetBridge.cancel(a)
         FileActions.saveState(a)
+        // STOR3: czyszczenie pamięci podręcznej nie usuwa kopii plików otwartych w kartach
+        com.code.ide.storage.AppSpace.openFiles = a.openDocuments.flatMap { d ->
+            listOfNotNull((d as? Document)?.getFile()?.getPath(), (d as? Document)?.getFile()?.localPath)
+        }.toSet()
     }
 
     private fun checkpoint(a: CodeActivity) {

@@ -510,6 +510,23 @@ fun appStorageHidden() {
         check("widoczne: $p", !h(p))
 }
 
+/** STOR3: czyszczenie pamięci podręcznej – kopie z kart i pobierana aktualizacja zostają. */
+fun appSpaceClear() {
+    val A = com.code.ide.storage.AppSpace
+    val root = java.nio.file.Files.createTempDirectory("cache").toFile()
+    fun mk(p: String, n: Int) = java.io.File(root, p).apply { parentFile.mkdirs(); writeBytes(ByteArray(n)) }
+    val open = mk("uri_docs/aa/open.txt", 10); mk("uri_docs/bb/old.txt", 20); mk("share/1/x", 30); mk("update/Code.IDE.apk", 40); mk("t.tmp", 5)
+    val outside = java.nio.file.Files.createTempDirectory("out").toFile().also { java.io.File(it, "keep").writeBytes(ByteArray(7)) }
+    java.nio.file.Files.createSymbolicLink(java.io.File(root, "link").toPath(), outside.toPath())
+    eq("STOR3: rozmiar bez dowiązań", A.size(root), 105L)
+    eq("STOR3: zwolnione (bez kart w procesie – uri_docs zostaje, update w trakcie)", A.clear(root, null, true), 35L)
+    check("STOR3: uri_docs nietknięte", java.io.File(root, "uri_docs/bb/old.txt").exists() && open.exists())
+    check("STOR3: dowiązanie usunięte, cel nietknięty", !java.io.File(root, "link").exists() && java.io.File(outside, "keep").exists())
+    eq("STOR3: zwolnione (karta z open.txt, aktualizacja skończona)", A.clear(root, setOf(open.absolutePath), false), 60L)
+    eq("STOR3: zostaje tylko kopia z karty", root.walk().filter { it.isFile }.map { it.relativeTo(root).path }.toList(), listOf("uri_docs/aa/open.txt"))
+    root.deleteRecursively(); outside.deleteRecursively()
+}
+
 fun safNames() {
     // STOR1: jeden wpis na folder w storage.xml
     val T = com.code.ide.storage.SafTrees; fun E(l: String?, n: String?) = com.code.ide.storage.SafTrees.Entry(l, n)
@@ -981,7 +998,7 @@ fun editorKeyFeatures() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "AppSpace" to ::appSpaceClear, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")

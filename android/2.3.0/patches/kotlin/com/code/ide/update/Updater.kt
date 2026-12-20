@@ -45,6 +45,9 @@ object Updater {
     /** AUD3-7: jedna instalacja naraz (start + „Aktualizuj”). */
     private val installing = java.util.concurrent.atomic.AtomicBoolean(false)
 
+    /** Trwa pobieranie lub instalacja (cache/update w użyciu). */
+    val busy: Boolean get() = installing.get()
+
     sealed class Result {
         class UpToDate(val name: String) : Result()
         class Available(val release: Release) : Result()

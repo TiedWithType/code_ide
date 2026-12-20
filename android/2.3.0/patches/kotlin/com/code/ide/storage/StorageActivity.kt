@@ -25,7 +25,7 @@ import com.code.ide.storage.StorageAccess
 
 /**
  * Ustawienia → Pamięć i foldery: stan dostępu do pamięci współdzielonej, foldery SAF
- * (dodawanie, własna nazwa, odłączanie) i informacja o pamięci aplikacji.
+ * (dodawanie, własna nazwa, odłączanie), pamięć aplikacji: zajętość, czyszczenie pamięci podręcznej i wszystkich danych.
  */
 class StorageActivity : Activity() {
     private lateinit var list: LinearLayout
@@ -72,7 +72,48 @@ class StorageActivity : Activity() {
         header("storage_app")
         row("ic_fs_app", AppUi.text(this, "file_system_app"), filesDir.absolutePath, click = null)
         note(AppUi.text(this, "storage_app_note"))
+        // STOR3: zajętość liczona w tle, czyszczenie z potwierdzeniem
+        val counting = AppUi.text(this, "storage_counting")
+        val cache = row(null, AppUi.text(this, "storage_cache"), counting) { confirmClearCache() }
+        val all = row(null, AppUi.text(this, "storage_clear_all"), counting) { confirmClearAll() }
+        val app = applicationContext
+        Thread({
+            val c = AppSpace.cacheSize(app); val d = AppSpace.dataSize(app)
+            Ui.main.post {
+                if (isFinishing || isDestroyed) return@post
+                cache.sub.text = AppUi.text(this, "storage_cache_summary", SafTrees.size(c))
+                all.sub.text = AppUi.text(this, "storage_clear_all_summary", SafTrees.size(d))
+            }
+        }, "app-space").start()
         AppUi.applyFont(list)
+    }
+
+    private fun confirmClearCache() {
+        AppUi.show(AlertDialog.Builder(this)
+            .setTitle(AppUi.text(this, "storage_cache_clear_title"))
+            .setMessage(AppUi.text(this, "storage_cache_clear_message"))
+            .setPositiveButton(AppUi.text(this, "storage_clear")) { _, _ ->
+                val app = applicationContext
+                Thread({
+                    val freed = AppSpace.clearCache(app)
+                    Ui.main.post {
+                        Toast.makeText(app, AppUi.text(app, "storage_cache_cleared", SafTrees.size(freed)), Toast.LENGTH_SHORT).show()
+                        if (!isFinishing && !isDestroyed) rebuild()
+                    }
+                }, "app-space-clear").start()
+            }
+            .setNegativeButton(android.R.string.cancel, null))
+    }
+
+    /** Ostrzeżenie: znika wszystko (karty z niezapisanymi zmianami, ustawienia, motywy, czcionki, foldery); system zamyka aplikację. */
+    private fun confirmClearAll() {
+        AppUi.show(AppUi.destructive(AlertDialog.Builder(this), android.content.DialogInterface.BUTTON_POSITIVE)
+            .setTitle(AppUi.text(this, "storage_clear_all_title"))
+            .setMessage(AppUi.text(this, "storage_clear_all_message"))
+            .setPositiveButton(AppUi.text(this, "storage_clear_all_confirm")) { _, _ ->
+                if (!AppSpace.clearAll(this)) Toast.makeText(this, AppUi.text(this, "storage_clear_failed"), Toast.LENGTH_LONG).show()
+            }
+            .setNegativeButton(android.R.string.cancel, null))
     }
 
     private fun confirmRemove(tree: Uri) {
@@ -137,8 +178,8 @@ class StorageActivity : Activity() {
         list.addView(ListRows.note(this, text))
     }
 
-    private fun row(icon: String, title: String, sub: String?, action: String? = null, onAction: (() -> Unit)? = null,
-                    click: (() -> Unit)?) {
+    private fun row(icon: String?, title: String, sub: String?, action: String? = null, onAction: (() -> Unit)? = null,
+                    click: (() -> Unit)?): ListRows.Row {
         val a = action?.let { AppUi.id(this, it, "drawable") } ?: 0
         val button = if (a == 0) null else ImageView(this).apply {
             setImageResource(a)
@@ -155,5 +196,6 @@ class StorageActivity : Activity() {
         val r = ListRows.row(this, icon, title, sub, button, endPadding = 8, click = click)
         if (click == null) r.sub.setTextIsSelectable(true)
         list.addView(r.view)
+        return r
     }
 }

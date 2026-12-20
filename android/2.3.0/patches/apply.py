@@ -429,8 +429,32 @@ FEATURE_STRINGS = {
 
 # STOR2/STOR3 (pamięć aplikacji, pamięć podręczna), REL1 (opis wydania jako Markdown)
 STORAGE_STRINGS = {
-    'values': {},
-    'values-pl': {},
+    'values': {
+        'storage_counting': 'Calculating…', 'storage_cache': 'Cache', 'storage_cache_summary': '%1$s · tap to clear',
+        'storage_cache_clear_title': 'Clear cache?',
+        'storage_cache_clear_message': 'Temporary files are removed: shared copies, downloaded updates, copies of files opened from other apps '
+                                       '(except those open in tabs). Settings, tabs and your files stay.',
+        'storage_clear': 'Clear', 'storage_cache_cleared': 'Freed %1$s',
+        'storage_clear_all': 'Clear all app data', 'storage_clear_all_summary': 'App data: %1$s',
+        'storage_clear_all_title': 'Clear all app data?',
+        'storage_clear_all_message': 'Everything Code IDE keeps is deleted for good: open tabs with unsaved changes, settings, shortcuts, '
+                                     'themes, fonts, snippets, syntax modes, files in app storage and access to folders from other apps. '
+                                     'Files in shared storage and in those folders are not touched. The app closes.',
+        'storage_clear_all_confirm': 'Delete everything', 'storage_clear_failed': 'The system did not allow clearing the data',
+    },
+    'values-pl': {
+        'storage_counting': 'Obliczanie…', 'storage_cache': 'Pamięć podręczna', 'storage_cache_summary': '%1$s · dotknij, aby wyczyścić',
+        'storage_cache_clear_title': 'Wyczyścić pamięć podręczną?',
+        'storage_cache_clear_message': 'Usunięte zostaną pliki tymczasowe: kopie udostępnień, pobrane aktualizacje, kopie plików otwartych '
+                                       'z innych aplikacji (poza otwartymi w kartach). Ustawienia, karty i Twoje pliki zostają.',
+        'storage_clear': 'Wyczyść', 'storage_cache_cleared': 'Zwolniono %1$s',
+        'storage_clear_all': 'Wyczyść wszystkie dane aplikacji', 'storage_clear_all_summary': 'Dane aplikacji: %1$s',
+        'storage_clear_all_title': 'Wyczyścić wszystkie dane aplikacji?',
+        'storage_clear_all_message': 'Wszystko, co przechowuje Code IDE, zostanie trwale usunięte: otwarte karty z niezapisanymi zmianami, '
+                                     'ustawienia, skróty, motywy, czcionki, fragmenty kodu, tryby składni, pliki w pamięci aplikacji i dostęp '
+                                     'do folderów z innych aplikacji. Pliki w pamięci współdzielonej i w tych folderach zostają. Aplikacja się zamknie.',
+        'storage_clear_all_confirm': 'Usuń wszystko', 'storage_clear_failed': 'System nie pozwolił wyczyścić danych',
+    },
 }
 
 
@@ -438,10 +462,12 @@ STORAGE_STRINGS = {
 STRINGS = {d: {**UPDATE_STRINGS[d], **SHORTCUT_STRINGS[d], **FEATURE_STRINGS[d], **STORAGE_STRINGS[d]} for d in ('values', 'values-pl')}
 RENAME = {'values': {'pref_font_face': 'Font', 'theme_import_summary': 'A .json file or a .zip archive with the theme JSON and its fonts',
                      'update_no_release': 'No release published yet',  # CLEAN2: bez „kanału”
+                     'storage_summary': 'All-files access, folders from other apps, app storage and cache',  # STOR3
                      'storage_app_note': 'The app’s private files folder; internal files (open tabs, fonts, temporary copies) are hidden. '
                                          'Removed when the app is uninstalled or its data is cleared.'},  # STOR2
           'values-pl': {'pref_font_face': 'Czcionka', 'theme_import_summary': 'Plik .json lub archiwum .zip z plikiem JSON motywu i czcionkami',
                         'update_no_release': 'Brak opublikowanego wydania',
+                        'storage_summary': 'Dostęp do plików, foldery z innych aplikacji, pamięć aplikacji i podręczna',
                         'storage_app_note': 'Prywatny folder plików Code IDE; pliki wewnętrzne (otwarte karty, czcionki, kopie robocze) są '
                                             'ukryte. Usuwany przy odinstalowaniu aplikacji lub czyszczeniu jej danych.'}}
 

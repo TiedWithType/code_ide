@@ -1,7 +1,7 @@
 {
  "last_commit": "",
  "current_commit": "",
- "progress": 88,
+ "progress": 94,
  "step_0": {
   "desc": "Wersja po v2.1.0: nowe prace (czcionka motywu, import ZIP, Ctrl+C/X/V/A, F4–F6) przenieść do android/2.2.0 przy pierwszym buildzie (SemVer wg VERSIONING.md); host-tests.yml i engine_dump.sh bez sztywnego 2.1.0",
   "done": true
@@ -76,7 +76,8 @@
  },
  "step_18": {
   "desc": "STOR3: Ustawienia → Pamięć i foldery: zajętość pamięci podręcznej i danych, „Wyczyść pamięć podręczną”, „Wyczyść wszystkie dane” z ostrzeżeniem",
-  "done": false
+  "done": true,
+  "note": "AppSpace: size (bez dowiązań), clear (pomija update w trakcie instalacji i kopie uri_docs otwarte w kartach; bez listy kart – cały uri_docs zostaje), clearAll = ActivityManager.clearApplicationUserData; EditorState.pause ustawia openFiles. StorageActivity: wiersze Pamięć podręczna / Wyczyść wszystkie dane (rozmiary w tle, potwierdzenie, ostrzeżenie destrukcyjne). Napisy EN/PL w apply.py (STORAGE_STRINGS, storage_summary). Test hosta AppSpace (+6). DEVICE_TESTS 11 (n)."
  },
  "step_19": {
   "desc": "REL1: opis wydania (Ustawienia → Aktualizacje, okno „Dostępna wersja”) – podgląd Markdown w WebView po kliknięciu zamiast surowego tekstu",
