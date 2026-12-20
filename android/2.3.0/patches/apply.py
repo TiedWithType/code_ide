@@ -16,6 +16,7 @@ import xml.etree.ElementTree as ET
 VERSION = '2.3.0'
 CODENAME = 'Quill'   # nazwa serii MAJOR 2.x (VERSIONING.md)
 PREV = '2.2.0'       # poprzednie wydanie (baza APK)
+PREV_SHA256 = '8299666ca0c98c0a60013842c1cb7070ac31dd16bf738f031eef7dddb995b361'   # BUILD2: SHA-256 Code.IDE.apk z Release vPREV (build.sh)
 
 def rd(p): return p.read_text(encoding='utf-8')
 

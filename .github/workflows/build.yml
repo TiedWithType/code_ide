@@ -1,6 +1,7 @@
 # Build APK stable (wywoływany z release.yml): ta sama kolejność kroków, te same
 # przypięte akcje, narzędzia z sumami SHA-256 (setup_toolchain.sh), zopfli z przypiętym kołem, cache archiwów narzędzi.
-# Klucz wydań tylko w kroku budowania (trap usuwa go zawsze); zapis do repozytorium dopiero w jobach publikacji wywołujących.
+# Klucz wydań tylko w kroku podpisu (sam apksigner; trap usuwa go zawsze), build bez sekretów; przed artefaktem check_apk.sh.
+# Zapis do repozytorium dopiero w jobach publikacji wywołujących.
 # Sekrety (Settings → Secrets and variables → Actions): SIGNING_KEY_PK8_B64, SIGNING_CERT_PEM_B64 (base64 .pk8 i .pem).
 # Artefakt „apk”: Code.IDE.apk, notes.md (opis wydania), name.txt (wersja), title.txt (tytuł wydania).
 name: build
@@ -51,20 +52,38 @@ jobs:
           PREV=$(sed -n "s/^PREV = '\\([^']*\\)'.*/\\1/p" "$REL/patches/apply.py")
           gh release download "v$PREV" -R "$GITHUB_REPOSITORY" -p Code.IDE.apk -O "$RUNNER_TEMP/base.apk"
           echo "rel=$REL" >> "$GITHUB_OUTPUT"
-      - name: Build i podpis APK
+      # BUILD2: narzędzia budujące (apktool, kotlinc, R8, skrypty łatek) bez sekretów – APK bez podpisu; build.sh sprawdza
+      # SHA-256 bazy (PREV_SHA256 w apply.py). Podpis osobno: w kroku z kluczem działa tylko apksigner.
+      - name: Build APK (bez sekretów)
+        env:
+          REL: ${{ steps.v.outputs.rel }}
+        run: |
+          . "$RUNNER_TEMP/tc/env.sh"
+          mkdir -p "$RUNNER_TEMP/out" "$RUNNER_TEMP/unsigned"
+          sh "$REL/build.sh" "$RUNNER_TEMP/base.apk" - - "$RUNNER_TEMP/unsigned/Code.IDE.apk"
+      - name: Podpis APK (tylko apksigner)
         env:
           KEY_B64: ${{ secrets.SIGNING_KEY_PK8_B64 }}
           CERT_B64: ${{ secrets.SIGNING_CERT_PEM_B64 }}
-          REL: ${{ steps.v.outputs.rel }}
         run: |
           [ -n "$KEY_B64" ] && [ -n "$CERT_B64" ] || { echo "::error::brak sekretów podpisu"; exit 1; }
           K="$RUNNER_TEMP/key.pk8"; C="$RUNNER_TEMP/cert.pem"
           trap 'rm -f "$K" "$C"' EXIT
           umask 077; printf '%s' "$KEY_B64" | base64 -d > "$K"; printf '%s' "$CERT_B64" | base64 -d > "$C"
           . "$RUNNER_TEMP/tc/env.sh"
-          mkdir -p "$RUNNER_TEMP/out"
-          sh "$REL/build.sh" "$RUNNER_TEMP/base.apk" "$K" "$C" "$RUNNER_TEMP/out/Code.IDE.apk"
+          java -jar "$BT/lib/apksigner.jar" sign --key "$K" --cert "$C" \
+            --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled true \
+            --out "$RUNNER_TEMP/out/Code.IDE.apk" "$RUNNER_TEMP/unsigned/Code.IDE.apk"
           rm -f "$K" "$C"
+          java -jar "$BT/lib/apksigner.jar" verify "$RUNNER_TEMP/out/Code.IDE.apk"
+      - name: Kontrola APK (check_apk.sh, Emmet z adapter.js)
+        env:
+          REL: ${{ steps.v.outputs.rel }}
+        run: |
+          . "$RUNNER_TEMP/tc/env.sh"
+          (cd android/emmet && npm ci --ignore-scripts --no-audit --no-fund && node build.cjs "$RUNNER_TEMP/emmet")
+          cmp "$RUNNER_TEMP/emmet/emmet.js" "$REL/patches/assets/emmet/emmet.js" || { echo "::error::emmet.js w łatkach ≠ build z android/emmet/adapter.js"; exit 1; }
+          sh tools/check_apk.sh "$RUNNER_TEMP/out/Code.IDE.apk" "$REL" "$RUNNER_TEMP/base.apk"
       - name: Opis wydania
         env:
           REL: ${{ steps.v.outputs.rel }}

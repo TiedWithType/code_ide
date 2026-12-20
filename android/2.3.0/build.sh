@@ -3,9 +3,15 @@
 # Wymaga: . env.sh z tools/setup_toolchain.sh (apktool, BT, ANDROID_JAR, R8_JAR, KOTLINC, KOTLIN_STDLIB).
 # Użycie: build.sh BAZA.apk KEY.pk8 CERT.pem WYJŚCIE.apk
 # Klucz i certyfikat podaje się ścieżką – nie są i nie mogą być częścią repozytorium.
+# BUILD2: KEY i CERT = „-” → WYJŚCIE wyrównane, bez podpisu (CI podpisuje w osobnym kroku, bez sekretów przy narzędziach
+# budujących); baza musi mieć SHA-256 = PREV_SHA256 z apply.py (opublikowany APK poprzedniego wydania).
 set -eu
 BASE=$1; KEY=$2; CERT=$3; OUT=$4
 P=$(cd "$(dirname "$0")/patches" && pwd)
+PREV_SHA=$(sed -n "s/^PREV_SHA256 = '\([0-9a-f]*\)'.*/\1/p" "$P/apply.py")
+if [ -n "$PREV_SHA" ] && [ "$(sha256sum "$BASE" | cut -d' ' -f1)" != "$PREV_SHA" ]; then
+  echo "baza $BASE: SHA-256 inna niż PREV_SHA256 w apply.py (oczekiwany APK z Release poprzedniego wydania)" >&2; exit 1
+fi
 V=$(sed -n "s/^VERSION = '\(.*\)'/\1/p" "$P/apply.py"); CODE=$(python3 -I "$P/apply.py" --version-code)
 W=$(mktemp -d)
 apktool d -q -f "$BASE" -o "$W/proj"
@@ -44,9 +50,14 @@ with zipfile.ZipFile(apk) as z, zipfile.ZipFile(out, 'w') as o:
 PY
 mv "$W/repacked.apk" "$W/unsigned.apk"
 "$BT/zipalign" -P 16 -f 4 "$W/unsigned.apk" "$W/aligned.apk"
-java -jar "$BT/lib/apksigner.jar" sign --key "$KEY" --cert "$CERT" \
-  --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled true \
-  --out "$OUT" "$W/aligned.apk"
-java -jar "$BT/lib/apksigner.jar" verify "$OUT"
-echo "zbudowano $V ($CODE): $OUT"
+if [ "$KEY" = - ] && [ "$CERT" = - ]; then
+  cp "$W/aligned.apk" "$OUT"
+  echo "zbudowano $V ($CODE) bez podpisu: $OUT"
+else
+  java -jar "$BT/lib/apksigner.jar" sign --key "$KEY" --cert "$CERT" \
+    --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled true \
+    --out "$OUT" "$W/aligned.apk"
+  java -jar "$BT/lib/apksigner.jar" verify "$OUT"
+  echo "zbudowano $V ($CODE): $OUT"
+fi
 rm -rf "$W"

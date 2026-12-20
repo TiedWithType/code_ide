@@ -1,7 +1,7 @@
 {
  "last_commit": "",
  "current_commit": "",
- "progress": 91,
+ "progress": 100,
  "step_0": {
   "desc": "Wersja po v2.1.0: nowe prace (czcionka motywu, import ZIP, Ctrl+C/X/V/A, F4–F6) przenieść do android/2.2.0 przy pierwszym buildzie (SemVer wg VERSIONING.md); host-tests.yml i engine_dump.sh bez sztywnego 2.1.0",
   "done": true
@@ -51,6 +51,7 @@
  },
  "step_13": {
   "desc": "BUILD2 (audyt 2.2.0): release.yml/build.yml – uruchamiać tools/check_apk.sh (z npm ci w android/emmet) przed publikacją; SHA-256 bazowego APK przypięty; podpis w osobnym kroku (sekret nie w env narzędzi budujących); prerelease daily usuwa właściciel ręcznie (sesja: 403)",
-  "done": false
+  "done": true,
+  "note": "build.sh „- -” = bez podpisu; build.yml: build bez sekretów → podpis (apksigner) → npm ci + emmet.js = build(adapter.js) → check_apk.sh; PREV_SHA256 w apply.py. Lokalnie ta sama sekwencja: check_apk wszystko OK. Workflow w Actions niesprawdzony do pierwszego wydania. Prerelease daily – właściciel ręcznie (403 w sesji)."
  }
 }
