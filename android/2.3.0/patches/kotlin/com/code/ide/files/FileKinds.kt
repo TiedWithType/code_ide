@@ -82,6 +82,22 @@ object FileKinds {
         return if (control * 10 > n) Kind.BINARY else Kind.TEXT
     }
 
+    /**
+     * FILE1: czy plik nie wolno otworzyć w edytorze (ten sam wniosek co wyszarzenie na liście). Wywołać po pobraniu pliku
+     * na urządzenie ([localPath]); dla nieznanego rozszerzenia czyta pierwsze 4 KiB synchronicznie (mały odczyt).
+     */
+    @JvmStatic
+    fun refusesOpen(name: String, localPath: String?): Boolean = when (byName(name)) {
+        Kind.BINARY -> true
+        Kind.TEXT -> false
+        Kind.UNKNOWN -> {
+            val f = localPath?.let { File(it) }
+            if (f == null || !f.isFile || !f.canRead()) false
+            else try { FileInputStream(f).use { val b = ByteArray(4096); sniff(b, maxOf(0, it.read(b))) } == Kind.BINARY }
+            catch (e: java.io.IOException) { false }
+        }
+    }
+
     private const val MAX_CACHE = 2048
     private val cache = ConcurrentHashMap<String, Kind>()
     private val pending = ConcurrentHashMap.newKeySet<String>()

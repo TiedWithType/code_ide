@@ -212,6 +212,10 @@ object FileActions {
                 override fun downloadSuccessful() { EditorDrawer.progress(a, false, 0, 0); execute() }
                 override fun progress(done: Long, total: Long) = EditorDrawer.progress(a, true, done.toInt(), total.toInt())
             }).execute()
+            if (com.code.ide.files.FileKinds.refusesOpen(file.getName(), file.localPath)) {   // FILE1: jak wyszarzony na liście
+                android.widget.Toast.makeText(a, AppUi.text(a, "file_binary_refused", file.getName()), android.widget.Toast.LENGTH_LONG).show()
+                return
+            }
             if (file.fileSystem == null && fs !is RecentFileSystem) file.fileSystem = fs   // późniejszy zapis bez pytania
             try {
                 load(file)

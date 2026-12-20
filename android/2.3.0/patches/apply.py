@@ -441,6 +441,7 @@ STORAGE_STRINGS = {
                                      'themes, fonts, snippets, syntax modes, files in app storage and access to folders from other apps. '
                                      'Files in shared storage and in those folders are not touched. The app closes.',
         'storage_clear_all_confirm': 'Delete everything', 'storage_clear_failed': 'The system did not allow clearing the data',
+        'file_binary_refused': '“%1$s” is not a text file – Code IDE does not open it',  # FILE1
     },
     'values-pl': {
         'storage_counting': 'Obliczanie…', 'storage_cache': 'Pamięć podręczna', 'storage_cache_summary': '%1$s · dotknij, aby wyczyścić',
@@ -454,6 +455,7 @@ STORAGE_STRINGS = {
                                      'ustawienia, skróty, motywy, czcionki, fragmenty kodu, tryby składni, pliki w pamięci aplikacji i dostęp '
                                      'do folderów z innych aplikacji. Pliki w pamięci współdzielonej i w tych folderach zostają. Aplikacja się zamknie.',
         'storage_clear_all_confirm': 'Usuń wszystko', 'storage_clear_failed': 'System nie pozwolił wyczyścić danych',
+        'file_binary_refused': 'Plik „%1$s” nie jest plikiem tekstowym – Code IDE go nie otwiera',  # FILE1
     },
 }
 

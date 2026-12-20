@@ -1,7 +1,7 @@
 {
  "last_commit": "",
  "current_commit": "",
- "progress": 85,
+ "progress": 86,
  "step_0": {
   "desc": "Wersja po v2.1.0: nowe prace (czcionka motywu, import ZIP, Ctrl+C/X/V/A, F4–F6) przenieść do android/2.2.0 przy pierwszym buildzie (SemVer wg VERSIONING.md); host-tests.yml i engine_dump.sh bez sztywnego 2.1.0",
   "done": true
@@ -86,7 +86,8 @@
  },
  "step_20": {
   "desc": "FILE1: pliki wyszarzone na liście (nieobsługiwane: PDF, binarne itp.) nie otwierają się w edytorze – komunikat zamiast otwarcia",
-  "done": false
+  "done": true,
+  "note": "FileKinds.refusesOpen (rozszerzenie; dla nieznanego 4 KiB zawartości): sprawdzane w FileActions.Open po pobraniu pliku – obejmuje listę, ostatnie, intencje i ponowne wczytanie. Komunikat file_binary_refused (EN/PL, apply.py). Test hosta FileRefuse (+8). DEVICE_TESTS 13 (n)."
  },
  "step_21": {
   "desc": "ANR1: usunąć z kodu przyczyny zawieszeń/awarii (ANR, crash) i logi crash reportów",
