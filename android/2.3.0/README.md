@@ -27,3 +27,4 @@ sh tools/size_report.sh OUT.apk BAZA_2.2.0.apk
 
 ## Build testowy
 - 2026-12-20, commit `9e1b8b2`: `Code.IDE-2.3.0-fe95eb8d-test.apk`, SHA-256 `fe95eb8db6e483e8d8fcda5efa4aaf07e4eb449ffc10ed50c1a9f98a58464795`, 983 KB (+4 KB vs 2.2.0); `check_apk`: wszystko OK (tokeny silnika = 2.2.0, 1017 plików; testy hosta 1123). Testy urządzeniowe 1–7: niesprawdzone.
+- 2026-12-20, commit `c9475db`: `Code.IDE-2.3.0-3b76ab48-test.apk`, SHA-256 `3b76ab487fab89fda46671fcaa28aa9b4bf897a551cb9631fc64525749facb5c`, 995 KB (+16 KB vs 2.2.0); FONT1, STOR1–3, REL1; `check_apk`: wszystko OK (tokeny silnika = 2.2.0, 1020 plików; testy hosta 1184). Testy urządzeniowe 1–12: niesprawdzone.
