@@ -1,0 +1,80 @@
+<?xml version="1.0"?>
+<!--
+  css-plus – przykład trybu, który rozszerza wbudowany CSS (import: Wygląd → Własne tryby składni).
+  Ten plik: bierze wszystkie reguły CSS (IMPORT DELEGATE="css::…"), dopisuje nowe i nadpisuje kolory części tokenów.
+  Dopisane:  komentarze //, zmienne $nazwa, @apply … ; (jak Tailwind/PostCSS), nawiasy { } z tymi samymi regułami wewnątrz.
+  Nadpisane: !important → INVALID (czerwony), własności ds-… (zaczynające się od dwóch myślników i ds) → LITERAL4 (zamiast LITERAL3), @media/@supports/@container/@layer → KEYWORD1.
+  Reguły własne stoją przed IMPORT, więc wygrywają z regułami CSS na tym samym znaku.
+-->
+<MODE>
+  <PROPS>
+    <PROPERTY NAME="commentStart" VALUE="/*"/>
+    <PROPERTY NAME="commentEnd" VALUE="*/"/>
+    <PROPERTY NAME="lineComment" VALUE="//"/>
+    <PROPERTY NAME="indentOpenBrackets" VALUE="{"/>
+    <PROPERTY NAME="indentCloseBrackets" VALUE="}"/>
+    <PROPERTY NAME="noWordSep" VALUE="-_$"/>
+    <PROPERTY NAME="filenameGlob" VALUE="*.{pcss,postcss}"/>
+  </PROPS>
+
+  <!-- poziom główny: selektory, reguły @ -->
+  <RULES IGNORE_CASE="TRUE" HIGHLIGHT_DIGITS="FALSE" NO_WORD_SEP="-_$">
+    <SPAN TYPE="COMMENT1">
+      <BEGIN>/*</BEGIN>
+      <END>*/</END>
+    </SPAN>
+    <EOL_SPAN TYPE="COMMENT2">//</EOL_SPAN>
+    <SEQ_REGEXP TYPE="LITERAL4" HASH_CHAR="$">\$[\w-]+</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="KEYWORD1" HASH_CHAR="@">@(media|supports|container|layer|scope|starting-style)\b</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LABEL" HASH_CHAR="@">@(apply|tailwind|screen|theme|custom-variant|plugin)\b</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LITERAL4" HASH_CHAR="-">--ds-[\w-]+</SEQ_REGEXP>
+    <SPAN TYPE="OPERATOR" DELEGATE="PROPS">
+      <BEGIN>{</BEGIN>
+      <END>}</END>
+    </SPAN>
+    <IMPORT DELEGATE="css::MAIN"/>
+  </RULES>
+
+  <!-- wnętrze bloku { … }: własności i wartości -->
+  <RULES SET="PROPS" IGNORE_CASE="TRUE" HIGHLIGHT_DIGITS="FALSE" NO_WORD_SEP="-_$">
+    <SPAN TYPE="COMMENT1">
+      <BEGIN>/*</BEGIN>
+      <END>*/</END>
+    </SPAN>
+    <EOL_SPAN TYPE="COMMENT2">//</EOL_SPAN>
+    <SEQ_REGEXP TYPE="INVALID" HASH_CHAR="!">!\s*important\b</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LITERAL4" HASH_CHAR="$">\$[\w-]+</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LITERAL4" HASH_CHAR="-">--ds-[\w-]+</SEQ_REGEXP>
+    <SPAN_REGEXP TYPE="LITERAL2" MATCH_TYPE="LABEL" HASH_CHAR="@">
+      <BEGIN>@apply\b</BEGIN>
+      <END REGEXP="TRUE">;|(?=\})</END>
+    </SPAN_REGEXP>
+    <!-- własność: wartość; – własne przejście do VALUE, żeby reguły z VALUE działały też po dwukropku -->
+    <SPAN_REGEXP TYPE="OPERATOR" DELEGATE="VALUE" MATCH_TYPE="LITERAL4" HASH_CHAR="-">
+      <BEGIN>--ds-[\w-]+\s*:</BEGIN>
+      <END REGEXP="TRUE">;|(?=\})</END>
+    </SPAN_REGEXP>
+    <SPAN_REGEXP TYPE="OPERATOR" DELEGATE="VALUE" MATCH_TYPE="KEYWORD2">
+      <BEGIN>(?&lt;![\w.#:&amp;-])(?:--[\w-]+|[A-Za-z-]+)\s*:(?![^;{}]*\{)</BEGIN>
+      <END REGEXP="TRUE">;|(?=\})</END>
+    </SPAN_REGEXP>
+    <SPAN TYPE="OPERATOR" DELEGATE="PROPS">
+      <BEGIN>{</BEGIN>
+      <END>}</END>
+    </SPAN>
+    <IMPORT DELEGATE="css::PROPERTIES"/>
+  </RULES>
+
+  <!-- wartość własności -->
+  <RULES SET="VALUE" IGNORE_CASE="TRUE" HIGHLIGHT_DIGITS="TRUE" DIGIT_RE="-?(\d+\.?\d*|\.\d+)(px|rem|em|vw|vh|%|s|ms|fr)?" NO_WORD_SEP="-_$">
+    <SPAN TYPE="COMMENT1">
+      <BEGIN>/*</BEGIN>
+      <END>*/</END>
+    </SPAN>
+    <EOL_SPAN TYPE="COMMENT2">//</EOL_SPAN>
+    <SEQ_REGEXP TYPE="INVALID" HASH_CHAR="!">!\s*important\b</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LITERAL4" HASH_CHAR="$">\$[\w-]+</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LITERAL4" HASH_CHAR="-">--ds-[\w-]+</SEQ_REGEXP>
+    <IMPORT DELEGATE="css::PROP_VALUE"/>
+  </RULES>
+</MODE>

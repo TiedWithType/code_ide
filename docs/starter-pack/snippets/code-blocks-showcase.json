@@ -1,0 +1,341 @@
+{
+ "format": "code-ide-emmet-snippets",
+ "version": 3,
+ "groups": {
+  "*": [
+   "notatki"
+  ],
+  "javascript": [
+   "funkcje",
+   "moduły",
+   "pętle",
+   "async",
+   "DOM",
+   "testy"
+  ],
+  "typescript": [
+   "typy",
+   "komponenty"
+  ],
+  "kotlin": [
+   "typy",
+   "funkcje",
+   "kontrola",
+   "android"
+  ],
+  "java": [
+   "podstawy",
+   "testy"
+  ],
+  "python": [
+   "funkcje",
+   "klasy",
+   "podstawy"
+  ],
+  "shellscript": [
+   "skrypty"
+  ],
+  "sql": [
+   "zapytania",
+   "schemat"
+  ],
+  "markdown": [
+   "dokument"
+  ],
+  "smali": [
+   "pola"
+  ]
+ },
+ "snippets": {
+  "*": {
+   "todo": {
+    "body": "TODO(${1:kto}): ${2:co}$0",
+    "group": "notatki",
+    "kind": "text"
+   },
+   "fixme": {
+    "body": "FIXME(${1:kto}): ${2:co} – ${3:dlaczego}$0",
+    "group": "notatki",
+    "kind": "text"
+   },
+   "sep:<title>": {
+    "body": "// ───────── <title> ─────────\n$0",
+    "group": "notatki",
+    "kind": "text"
+   },
+   "banner:<name>": {
+    "body": "/*\n * <name>\n * ${1:Opis}\n * (c) ${2:2026} ${3:Autor}\n */\n$0",
+    "group": "notatki",
+    "kind": "text"
+   },
+   "lic": {
+    "body": "SPDX-License-Identifier: ${1:MIT}\nCopyright (c) ${2:2026} ${3:Autor}",
+    "group": "notatki",
+    "kind": "text"
+   },
+   "price": {
+    "body": "Cena: \\$${1:9.99} (dosłowny znak dolara przez \\$)$0",
+    "group": "notatki",
+    "kind": "text"
+   }
+  },
+  "javascript": {
+   "fn:<name>": {
+    "body": "function <name>(${1:arg}) {\n\t$0\n}",
+    "group": "funkcje",
+    "kind": "text"
+   },
+   "afn:<name>": {
+    "body": "const <name> = async (${1}) => {\n\t$0\n};",
+    "group": "funkcje",
+    "kind": "text"
+   },
+   "cls:<Name>": {
+    "body": "class <Name> {\n\t#${1:state} = ${2:null};\n\n\tconstructor(${3}) {\n\t\t$0\n\t}\n\n\tget ${1:state}() { return this.#${1:state}; }\n}",
+    "group": "funkcje",
+    "kind": "text"
+   },
+   "imp:<name>": {
+    "body": "import { <name> } from \"./<name>.js\";$0",
+    "group": "moduły",
+    "kind": "text"
+   },
+   "exp:<name>": {
+    "body": "export const <name> = ${1:null};$0",
+    "group": "moduły",
+    "kind": "text"
+   },
+   "for-of:<item>:<list>": {
+    "body": "for (const <item> of <list>) {\n\t$0\n}",
+    "group": "pętle",
+    "kind": "text"
+   },
+   "map:<list>": {
+    "body": "<list>.map((${1:x}) => ${2:x})$0",
+    "group": "pętle",
+    "kind": "text"
+   },
+   "fetch:<url>": {
+    "body": "const res = await fetch(\"<url>\", { headers: { Accept: \"application/json\" } });\nif (!res.ok) throw new Error(`HTTP ${res.status}`);\nconst ${1:data} = await res.json();$0",
+    "group": "async",
+    "kind": "text"
+   },
+   "try": {
+    "body": "try {\n\t$0\n} catch (${1:e}) {\n\tconsole.error(${1:e});\n}",
+    "group": "async",
+    "kind": "text"
+   },
+   "evt:<el>:<event>": {
+    "body": "<el>.addEventListener(\"<event>\", (${1:e}) => {\n\t$0\n});",
+    "group": "DOM",
+    "kind": "text"
+   },
+   "qs:<sel>": {
+    "body": "document.querySelector(\"<sel>\")$0",
+    "group": "DOM",
+    "kind": "text"
+   },
+   "test:<name>": {
+    "body": "test(\"<name>\", () => {\n\texpect(${1:actual}).toBe(${2:expected});\n});$0",
+    "group": "testy",
+    "kind": "text"
+   },
+   "log<msg>": {
+    "body": "console.log(\"<msg>\", ${1});$0",
+    "group": "testy",
+    "kind": "text"
+   }
+  },
+  "typescript": {
+   "iface:<Name>": {
+    "body": "export interface <Name> {\n\t${1:id}: ${2:string};\n\t$0\n}",
+    "group": "typy",
+    "kind": "text"
+   },
+   "type:<Name>": {
+    "body": "export type <Name> = ${1:string} | ${2:number};$0",
+    "group": "typy",
+    "kind": "text"
+   },
+   "enum:<Name>": {
+    "body": "export enum <Name> {\n\t${1:A} = \"${1:A}\",\n\t$0\n}",
+    "group": "typy",
+    "kind": "text"
+   },
+   "react:<Name>": {
+    "body": "type <Name>Props = { ${1:title}: string };\n\nexport function <Name>({ ${1:title} }: <Name>Props) {\n\treturn <section><h2>{${1:title}}</h2>$0</section>;\n}",
+    "group": "komponenty",
+    "kind": "text"
+   },
+   "guard:<Name>": {
+    "body": "export const is<Name> = (v: unknown): v is <Name> =>\n\ttypeof v === \"object\" && v !== null && \"${1:id}\" in v;$0",
+    "group": "typy",
+    "kind": "text"
+   }
+  },
+  "kotlin": {
+   "data:<Name>": {
+    "body": "data class <Name>(\n\tval ${1:id}: ${2:Long},\n\tval ${3:name}: String,\n)$0",
+    "group": "typy",
+    "kind": "text"
+   },
+   "sealed:<Name>": {
+    "body": "sealed interface <Name> {\n\tdata object ${1:Loading} : <Name>\n\tdata class ${2:Ok}(val value: ${3:String}) : <Name>\n\t$0\n}",
+    "group": "typy",
+    "kind": "text"
+   },
+   "fn:<name>": {
+    "body": "fun <name>(${1}): ${2:Unit} {\n\t$0\n}",
+    "group": "funkcje",
+    "kind": "text"
+   },
+   "ext:<Type>.<name>": {
+    "body": "fun <Type>.<name>(${1}): ${2:Unit} {\n\t$0\n}",
+    "group": "funkcje",
+    "kind": "text"
+   },
+   "when:<x>": {
+    "body": "when (<x>) {\n\t${1:a} -> $0\n\telse -> ${2:Unit}\n}",
+    "group": "kontrola",
+    "kind": "text"
+   },
+   "vm:<Name>": {
+    "body": "class <Name>ViewModel : ViewModel() {\n\tprivate val _state = MutableStateFlow(${1:State()})\n\tval state = _state.asStateFlow()\n\n\tfun ${2:load}() {\n\t\tviewModelScope.launch {\n\t\t\t$0\n\t\t}\n\t}\n}",
+    "group": "android",
+    "kind": "text"
+   },
+   "log:<tag>": {
+    "body": "Log.d(\"<tag>\", \"${1:msg}\")$0",
+    "group": "android",
+    "kind": "text"
+   }
+  },
+  "java": {
+   "main": {
+    "body": "public static void main(String[] args) {\n\t$0\n}",
+    "group": "podstawy",
+    "kind": "text"
+   },
+   "rec:<Name>": {
+    "body": "public record <Name>(${1:int id}, ${2:String name}) {\n\t$0\n}",
+    "group": "podstawy",
+    "kind": "text"
+   },
+   "test:<name>": {
+    "body": "@Test\nvoid <name>() {\n\t$0\n}",
+    "group": "testy",
+    "kind": "text"
+   },
+   "imp:<fqcn>": {
+    "body": "import <fqcn>;$0",
+    "group": "podstawy",
+    "kind": "text"
+   }
+  },
+  "python": {
+   "def:<name>": {
+    "body": "def <name>(${1:arg}):\n\t\"\"\"${2:Opis}\"\"\"\n\t$0",
+    "group": "funkcje",
+    "kind": "text"
+   },
+   "dc:<Name>": {
+    "body": "@dataclass(frozen=True)\nclass <Name>:\n\t${1:id}: ${2:int}\n\t$0",
+    "group": "klasy",
+    "kind": "text"
+   },
+   "main": {
+    "body": "def main() -> None:\n\t$0\n\n\nif __name__ == \"__main__\":\n\tmain()",
+    "group": "podstawy",
+    "kind": "text"
+   },
+   "with:<path>": {
+    "body": "with open(\"<path>\", encoding=\"utf-8\") as ${1:f}:\n\t$0",
+    "group": "podstawy",
+    "kind": "text"
+   }
+  },
+  "shellscript": {
+   "sh": {
+    "body": "#!/usr/bin/env bash\nset -euo pipefail\n\n$0",
+    "group": "skrypty",
+    "kind": "text"
+   },
+   "usage": {
+    "body": "[ \"\\$#\" -ge ${1:1} ] || { echo \"Użycie: \\$0 ${2:arg}\" >&2; exit 2; }$0",
+    "group": "skrypty",
+    "kind": "text"
+   },
+   "for-f:<glob>": {
+    "body": "for ${1:f} in <glob>; do\n\t[ -e \"\\$${1:f}\" ] || continue\n\t$0\ndone",
+    "group": "skrypty",
+    "kind": "text"
+   },
+   "fn:<name>": {
+    "body": "<name>() {\n\tlocal ${1:arg}=\"\\$1\"\n\t$0\n}",
+    "group": "skrypty",
+    "kind": "text"
+   }
+  },
+  "sql": {
+   "sel:<table>": {
+    "body": "SELECT ${1:*}\nFROM <table>\nWHERE ${2:id} = ${3:1}\nORDER BY ${4:id} DESC\nLIMIT ${5:50};$0",
+    "group": "zapytania",
+    "kind": "text"
+   },
+   "ins:<table>": {
+    "body": "INSERT INTO <table> (${1:col})\nVALUES (${2:val})\nRETURNING ${3:id};$0",
+    "group": "zapytania",
+    "kind": "text"
+   },
+   "cte:<name>": {
+    "body": "WITH <name> AS (\n\tSELECT ${1:*} FROM ${2:t}\n)\nSELECT * FROM <name>$0;",
+    "group": "zapytania",
+    "kind": "text"
+   },
+   "idx:<table>:<col>": {
+    "body": "CREATE INDEX idx_<table>_<col> ON <table> (<col>);$0",
+    "group": "schemat",
+    "kind": "text"
+   }
+  },
+  "markdown": {
+   "fm": {
+    "body": "---\ntitle: ${1:Tytuł}\ndate: ${2:2026-12-20}\ntags: [${3}]\n---\n\n$0",
+    "group": "dokument",
+    "kind": "text"
+   },
+   "link:<text>": {
+    "body": "[<text>](${1:https://})$0",
+    "group": "dokument",
+    "kind": "text"
+   },
+   "code:<lang>": {
+    "body": "```<lang>\n$0\n```",
+    "group": "dokument",
+    "kind": "text"
+   },
+   "chk": {
+    "body": "- [ ] ${1:zadanie}\n- [ ] ${2}\n- [ ] ${3}$0",
+    "group": "dokument",
+    "kind": "text"
+   },
+   "tbl:<a>:<b>": {
+    "body": "| <a> | <b> |\n| --- | --- |\n| ${1} | ${2} |$0",
+    "group": "dokument",
+    "kind": "text"
+   }
+  },
+  "smali": {
+   "field:<name>:<type>": {
+    "body": ".field private <name>:<type>$0",
+    "group": "pola",
+    "kind": "text"
+   },
+   "log:<tag>": {
+    "body": "const-string v0, \"<tag>\"\nconst-string v1, \"${1:msg}\"\ninvoke-static {v0, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I$0",
+    "group": "pola",
+    "kind": "text"
+   }
+  }
+ }
+}

@@ -6,6 +6,7 @@
 |---|---|
 | [`code-ide-preset.json`](code-ide-preset.json) | preset: 137 Emmet snippets and code blocks for writing code |
 | [`code-ide-snippets.json`](code-ide-snippets.json) | small example of the snippet file format (v3) |
+| [`code-ide-starter-pack.zip`](code-ide-starter-pack.zip) | starter pack: 4 themes (2 with Google fonts), Emmet and code-block presets, 4 custom syntax modes with examples, minified JS test files ([`starter-pack/`](starter-pack/README.md)) |
 | [`themes/visual-impressions.zip`](themes/visual-impressions.zip) | “Visual Impressions” — 8 custom themes ([`themes/visual-impressions/`](themes/visual-impressions/)) |
 
 ## English

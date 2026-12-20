@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<!--
+  http-rest: pliki zapytań HTTP (*.http, *.rest) jak w edytorach REST: ### rozdziela zapytania,
+  metoda + adres, nagłówki, zmienne {{nazwa}}, @nazwa = wartość, komentarze # i //, ciało JSON z kolorami.
+-->
+<MODE>
+  <PROPS>
+    <PROPERTY NAME="lineComment" VALUE="#"/>
+    <PROPERTY NAME="filenameGlob" VALUE="*.{http,rest}"/>
+  </PROPS>
+  <RULES IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="TRUE" NO_WORD_SEP="-_">
+    <EOL_SPAN TYPE="COMMENT3" AT_LINE_START="TRUE">###</EOL_SPAN>
+    <EOL_SPAN TYPE="COMMENT1" AT_WHITESPACE_END="TRUE">#</EOL_SPAN>
+    <EOL_SPAN TYPE="COMMENT1" AT_WHITESPACE_END="TRUE">//</EOL_SPAN>
+    <SEQ_REGEXP TYPE="KEYWORD4" HASH_CHAR="@" AT_LINE_START="TRUE">@[A-Za-z_][\w-]*(?=\s*=)</SEQ_REGEXP>
+    <SPAN TYPE="KEYWORD3" NO_LINE_BREAK="TRUE">
+      <BEGIN>{{</BEGIN>
+      <END>}}</END>
+    </SPAN>
+    <SEQ_REGEXP TYPE="LITERAL3" HASH_CHAR="H">HTTP/\d(\.\d)?</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LITERAL1" HASH_CHAR="h">https?://[^\s"]+</SEQ_REGEXP>
+    <SPAN TYPE="LITERAL1" NO_LINE_BREAK="TRUE">
+      <BEGIN>"</BEGIN>
+      <END>"</END>
+    </SPAN>
+    <SEQ TYPE="OPERATOR">:</SEQ>
+    <SEQ TYPE="OPERATOR">=</SEQ>
+    <KEYWORDS>
+      <KEYWORD1>GET</KEYWORD1>
+      <KEYWORD1>POST</KEYWORD1>
+      <KEYWORD1>PUT</KEYWORD1>
+      <KEYWORD1>PATCH</KEYWORD1>
+      <KEYWORD1>DELETE</KEYWORD1>
+      <KEYWORD1>HEAD</KEYWORD1>
+      <KEYWORD1>OPTIONS</KEYWORD1>
+      <KEYWORD2>Accept</KEYWORD2>
+      <KEYWORD2>Authorization</KEYWORD2>
+      <KEYWORD2>Cache-Control</KEYWORD2>
+      <KEYWORD2>Content-Type</KEYWORD2>
+      <KEYWORD2>Content-Length</KEYWORD2>
+      <KEYWORD2>Cookie</KEYWORD2>
+      <KEYWORD2>Host</KEYWORD2>
+      <KEYWORD2>If-None-Match</KEYWORD2>
+      <KEYWORD2>User-Agent</KEYWORD2>
+      <KEYWORD2>X-Api-Key</KEYWORD2>
+      <LITERAL3>true</LITERAL3>
+      <LITERAL3>false</LITERAL3>
+      <LITERAL3>null</LITERAL3>
+    </KEYWORDS>
+  </RULES>
+</MODE>

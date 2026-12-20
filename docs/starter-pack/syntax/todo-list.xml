@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!--
+  todo-list: lista zadań w zwykłym tekście (*.todo, TODO).
+    # Nagłówek            – KEYWORD2
+    - [ ] zadanie         – otwarte: znacznik KEYWORD1
+    - [x] zadanie         – zrobione: cała linia wyszarzona (COMMENT3)
+    (A) priorytet, @tag, @due(2026-12-24), #etykieta, +projekt, daty RRRR-MM-DD
+-->
+<MODE>
+  <PROPS>
+    <PROPERTY NAME="lineComment" VALUE="//"/>
+    <PROPERTY NAME="filenameGlob" VALUE="{*.todo,TODO,TODO.txt}"/>
+  </PROPS>
+  <RULES IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE" NO_WORD_SEP="-_@#+">
+    <EOL_SPAN TYPE="KEYWORD2" AT_LINE_START="TRUE">#</EOL_SPAN>
+    <EOL_SPAN TYPE="COMMENT1" AT_WHITESPACE_END="TRUE">//</EOL_SPAN>
+    <EOL_SPAN_REGEXP TYPE="COMMENT3" HASH_CHAR="-" AT_WHITESPACE_END="TRUE">-\s\[[xX]\].*</EOL_SPAN_REGEXP>
+    <SEQ_REGEXP TYPE="KEYWORD1" HASH_CHAR="-" AT_WHITESPACE_END="TRUE">-\s\[\s\]</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="KEYWORD1" HASH_CHAR="-" AT_WHITESPACE_END="TRUE">-\s\[~\]</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="INVALID" HASH_CHAR="(">\([A-C]\)</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LITERAL3" HASH_CHAR="@">@due\([^)]*\)</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LITERAL2" HASH_CHAR="@">@[A-Za-z][\w-]*(\([^)]*\))?</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LABEL" HASH_CHAR="#">#[A-Za-z][\w-]*</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LITERAL4" HASH_CHAR="+">\+[A-Za-z][\w-]*</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="DIGIT" HASH_CHARS="0123456789">\d{4}-\d{2}-\d{2}</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LITERAL1" HASH_CHAR="h">https?://[^\s)]+</SEQ_REGEXP>
+  </RULES>
+</MODE>

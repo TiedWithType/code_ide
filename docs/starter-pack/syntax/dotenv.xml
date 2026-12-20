@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<!-- dotenv: pliki .env. KLUCZ=wartość, komentarze #, cudzysłowy, interpolacja ${ZMIENNA}. Po znaku = reguły przechodzą do zestawu VALUE. -->
+<MODE>
+  <PROPS>
+    <PROPERTY NAME="lineComment" VALUE="#"/>
+    <PROPERTY NAME="filenameGlob" VALUE="{.env,.env.*,*.env}"/>
+  </PROPS>
+  <RULES IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE" NO_WORD_SEP="_.">
+    <EOL_SPAN TYPE="COMMENT1" AT_WHITESPACE_END="TRUE">#</EOL_SPAN>
+    <SEQ_REGEXP TYPE="KEYWORD1" AT_WHITESPACE_END="TRUE">export(?=\s)</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="KEYWORD2" HASH_CHARS="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_">[A-Za-z_][A-Za-z0-9_.]*(?==)</SEQ_REGEXP>
+    <SPAN TYPE="OPERATOR" DELEGATE="VALUE" NO_LINE_BREAK="TRUE">
+      <BEGIN>=</BEGIN>
+      <END>&#xFFFD;</END>
+    </SPAN>
+  </RULES>
+  <RULES SET="VALUE" IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="TRUE" NO_WORD_SEP="_.">
+    <EOL_SPAN TYPE="COMMENT1"> #</EOL_SPAN>
+    <SPAN TYPE="LITERAL1" DELEGATE="INTERP" NO_LINE_BREAK="TRUE">
+      <BEGIN>"</BEGIN>
+      <END>"</END>
+    </SPAN>
+    <SPAN TYPE="LITERAL1" NO_LINE_BREAK="TRUE">
+      <BEGIN>'</BEGIN>
+      <END>'</END>
+    </SPAN>
+    <SPAN TYPE="KEYWORD3" NO_LINE_BREAK="TRUE">
+      <BEGIN>${</BEGIN>
+      <END>}</END>
+    </SPAN>
+    <KEYWORDS>
+      <LITERAL3>true</LITERAL3>
+      <LITERAL3>false</LITERAL3>
+      <LITERAL3>null</LITERAL3>
+    </KEYWORDS>
+  </RULES>
+  <RULES SET="INTERP" DEFAULT="LITERAL1">
+    <SPAN TYPE="KEYWORD3" NO_LINE_BREAK="TRUE">
+      <BEGIN>${</BEGIN>
+      <END>}</END>
+    </SPAN>
+    <SEQ_REGEXP TYPE="INVALID" HASH_CHAR="\">\\[^nrt"\\$]</SEQ_REGEXP>
+  </RULES>
+</MODE>

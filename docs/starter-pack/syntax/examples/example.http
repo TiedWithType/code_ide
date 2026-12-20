@@ -1,0 +1,18 @@
+# http-rest – przykład (glob *.http, *.rest)
+@host = https://api.example.com
+@token = {{$dotenv API_TOKEN}}
+
+### Lista zadań
+GET {{host}}/v1/tasks?done=false HTTP/1.1
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Nowe zadanie
+POST {{host}}/v1/tasks
+Content-Type: application/json
+X-Api-Key: {{token}}
+
+{"title": "Test 2.4.0", "done": false, "retries": 3, "tags": ["ide", "fonts"]}
+
+// usuń po teście
+DELETE {{host}}/v1/tasks/42

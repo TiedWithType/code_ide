@@ -1,0 +1,7 @@
+# Wydanie 2.4.0
+- [ ] (A) Czcionki Google w motywie @code +ide #fonts @due(2026-12-24)
+- [ ] Audyt i czyszczenie martwego kodu +ide 2026-12-21
+- [~] Test emulatora w CI https://github.com/TiedWithType/code_ide
+- [x] Wydać 2.3.0 @done(2026-12-20) +ide
+- [x] (B) Usunąć prerelease daily
+// komentarz prywatny

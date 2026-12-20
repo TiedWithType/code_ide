@@ -1,0 +1,24 @@
+/* css-plus: przykład – otwórz po zaimportowaniu trybu (glob *.pcss) */
+$radius: 12px;
+:root {
+  --ds-accent: #6d5efc;   // własność --ds-* → LITERAL4
+  --ds-surface: #14161d;
+  --brand: #ff7a59;       // zwykła własność CSS → LITERAL3
+}
+
+@layer base, components;
+
+@media (min-width: 48rem) {
+  .card {
+    // komentarz jednoliniowy (dopisana reguła)
+    border-radius: $radius;
+    background: var(--ds-surface);
+    color: var(--brand) !important; /* !important → INVALID */
+    @apply px-4 py-2 rounded-lg;
+    &:hover { outline: 2px solid var(--ds-accent); }
+  }
+}
+
+@container (width > 30rem) {
+  .grid { display: grid; gap: 1rem; grid-template-columns: repeat(3, 1fr); }
+}
