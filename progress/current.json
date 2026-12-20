@@ -1,7 +1,7 @@
 {
  "last_commit": "",
  "current_commit": "",
- "progress": 100,
+ "progress": 91,
  "step_0": {
   "desc": "Wersja po v2.1.0: nowe prace (czcionka motywu, import ZIP, Ctrl+C/X/V/A, F4–F6) przenieść do android/2.2.0 przy pierwszym buildzie (SemVer wg VERSIONING.md); host-tests.yml i engine_dump.sh bez sztywnego 2.1.0",
   "done": true
@@ -103,5 +103,13 @@
   "desc": "OPT1 (przed audytem): optymalizacja kodu Kotlin – usunąć komentarze i zbędne metadane, jeśli zwiększają APK (sprawdzić pomiarem: size_report + porównanie dex z i bez komentarzy/KDoc; komentarze nie trafiają do dex, więc zmienia się tylko to, co kompilator zapisuje jako debug info i stałe)",
   "done": true,
   "note": "Pomiar (warunek „jeśli komentarze zwiększają APK”): usunięcie wszystkich komentarzy-linii // z 66 plików Kotlin daje classes3.dex identyczny bajt w bajt (816344 B) → komentarze nie zwiększają APK, nic nie usunięto (zostają jako dokumentacja). Wyłączenie LineNumberTable (-keepattributes) też nie zmienia rozmiaru dex (816344 B) → numery linii w stosach zostają."
+ },
+ "step_24": {
+  "desc": "AUD-2.3.0-2: audyt (skill audit) po FILE1/ANR1/FONT2/OPT1 – naprawa znalezisk ≥ Ś",
+  "done": false
+ },
+ "step_25": {
+  "desc": "BUILD-2.3.0-test: build testowy + check_apk + wysłanie Code.IDE-2.3.0-<sha8>-test.apk i listy testów ręcznych",
+  "done": false
  }
 }
