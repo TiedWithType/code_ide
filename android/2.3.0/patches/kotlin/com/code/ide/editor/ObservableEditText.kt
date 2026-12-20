@@ -47,6 +47,7 @@ open class ObservableEditText : EditText {
         // BUF3: autofill i stan widoku wysyłają całą treść przez Binder (limit ~1 MB) – przy dużym pliku awaria
         importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         freezesText = false
+        isSaveEnabled = false   // AUD-C: EditText zawsze zamraża tekst – treść nie może trafić do Bundle (karty: tabs.dat/EditorState)
     }
 
     override fun getAutofillType(): Int = View.AUTOFILL_TYPE_NONE

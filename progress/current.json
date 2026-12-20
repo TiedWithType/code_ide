@@ -1,7 +1,7 @@
 {
  "last_commit": "",
  "current_commit": "",
- "progress": 41,
+ "progress": 50,
  "step_0": {
   "desc": "Wersja po v2.1.0: nowe prace (czcionka motywu, import ZIP, Ctrl+C/X/V/A, F4–F6) przenieść do android/2.2.0 przy pierwszym buildzie (SemVer wg VERSIONING.md); host-tests.yml i engine_dump.sh bez sztywnego 2.1.0",
   "done": true
@@ -19,8 +19,8 @@
   "done": true
  },
  "step_4": {
-  "desc": "AUD-C: CodeActivity.onSaveInstanceState bez super, cast ArrayList<Document>, ryzyko TransactionTooLarge; stała REQ_ALL_FILES zamiast 0x53a1",
-  "done": false
+  "desc": "AUD-C: CodeActivity.onSaveInstanceState bez super, cast ArrayList<Document>, ryzyko TransactionTooLarge; stała REQ_ALL_FILES zamiast 0x53a1 — 2.3.0: onSaveInstanceState/onRestoreInstanceState wołają super (pole edytora isSaveEnabled=false), karty z Bundle bez ślepego rzutowania (filterIsInstance, indeks w zakresie), StorageAccess.REQ_ALL_FILES zamiast 0x53a1; limit Bundle 256 KiB z 2.2.0",
+  "done": true
  },
  "step_5": {
   "desc": "AUD-D: SafFileSystem.getFiles null id; FileSystem.getLocalPath hasz z documentId; FileKinds.cache LruCache; Recent.addToRecentFiles @Synchronized — 2.3.0: getFiles pomija wiersz bez id, FileKinds cache ≤ 2048 wpisów, addToRecentFiles @Synchronized; getLocalPath bez zmian (ścieżka SAF zawiera UID drzewa i folder – kolizja tylko przy tej samej nazwie w tym samym folderze; zmiana unieważniłaby kopie robocze otwartych kart)",

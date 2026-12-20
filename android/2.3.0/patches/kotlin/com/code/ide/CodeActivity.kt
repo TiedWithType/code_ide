@@ -83,13 +83,19 @@ class CodeActivity : Activity() {
         super.onNewIntent(intent)
         if (ready) IntentOpen.open(this, intent) else setIntent(intent)
     }
-    override fun onSaveInstanceState(outState: Bundle) { if (ready) EditorState.saveInstance(this, outState) }
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)   // AUD-C: stan widoków (pole edytora ma isSaveEnabled = false – treść nie trafia do Bundle)
+        if (ready) EditorState.saveInstance(this, outState)
+    }
 
     @Suppress("DEPRECATION", "UNCHECKED_CAST")
     public override fun onRestoreInstanceState(state: Bundle) {
+        super.onRestoreInstanceState(state)
         if (!ready || !state.containsKey("openDocuments")) return
-        currentDocument = state.getInt("currentDocument")
-        openDocuments = state.getSerializable("openDocuments") as ArrayList<Document>
+        val docs = (state.getSerializable("openDocuments") as? ArrayList<*>)?.filterIsInstance<Document>()
+        if (docs.isNullOrEmpty()) return   // AUD-C: bez ślepego rzutowania; uszkodzony stan → karty z create()
+        currentDocument = state.getInt("currentDocument").coerceIn(0, docs.size - 1)
+        openDocuments = ArrayList(docs)
         EditorController.update(this, true)
     }
 
@@ -105,7 +111,7 @@ class CodeActivity : Activity() {
     @Suppress("DEPRECATION")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (StorageAccess.result(this, requestCode, resultCode, data)) return
-        if (requestCode == 0x53a1) { if (StorageAccess.hasStorage(this)) resumeCompatAction() else cancelCompatAction() }
+        if (requestCode == StorageAccess.REQ_ALL_FILES) { if (StorageAccess.hasStorage(this)) resumeCompatAction() else cancelCompatAction() }
     }
 
     /** Bieżący dokument; null przy pustej liście. Indeks poza listą cofa się do ostatniej karty. */

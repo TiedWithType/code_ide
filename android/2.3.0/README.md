@@ -15,3 +15,4 @@ sh tools/size_report.sh OUT.apk BAZA_2.2.0.apk
 - **AUD-A** `storage/SafFileSystem.upload`: nadpisanie przez dokument tymczasowy w folderze i zamianę nazw (oryginał → `.bak`, tymczasowy → nazwa, `.bak` usunięty); błąd zapisu nie obcina oryginału; dostawca bez zmiany nazw – zapis „wt” jak wcześniej.
 - **AUD-D**: `SafFileSystem.getFiles` pomija wpisy bez id, `FileKinds` – pamięć podręczna ograniczona do 2048, `Recent.addToRecentFiles` synchronizowane.
 - **AUD-B**: `StorageAccess.shareUri` – kopia w osobnym podkatalogu `cache/share/<id>/` (wcześniejsze udostępnienie zostaje, podkatalogi > 1 h usuwane); `FileActions.saveState` → `PieceTable.pruneSpills` (pliki wymiany zamkniętych kart > 1 h).
+- **AUD-C** `CodeActivity`: `super.onSaveInstanceState`/`onRestoreInstanceState` (stan widoków; pole edytora `isSaveEnabled = false`, bo EditText zawsze zamraża tekst), karty z Bundle przez `filterIsInstance<Document>()`, `StorageAccess.REQ_ALL_FILES`.
