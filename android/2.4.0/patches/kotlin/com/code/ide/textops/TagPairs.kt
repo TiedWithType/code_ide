@@ -5,7 +5,9 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.widget.EditText
 import java.util.Locale
+import com.code.ide.document.UndoGroups
 import com.code.ide.editor.EditorAssist
+import com.code.ide.editor.ObservableEditText
 import com.code.ide.emmet.EmmetFields
 import com.code.ide.emmet.EmmetSnippets
 
@@ -104,26 +106,64 @@ class TagRename private constructor(private val activity: Activity, private val 
     private var ranges: FieldRanges? = null
     private var syncing = false
     private var pending = false
+    private var group = 0L
+    private val refresh = Runnable { updateMirror() }
+
+    /** TAG2: nowa sesja edycji pary (null – koniec); zmiany zapisane w historii w trakcie sesji mają wspólną grupę undo/redo. */
+    private fun setRanges(r: FieldRanges?) {
+        ranges = r
+        if (r == null) {
+            if (UndoGroups.current == group) UndoGroups.current = 0L
+            group = 0L
+        } else {
+            group = UndoGroups.next()
+            UndoGroups.current = group
+        }
+    }
+
+    /** TAG2: drugi kursor – ten sam punkt w nazwie tagu do pary; liczony z opóźnieniem, by nie spowalniać strzałek. */
+    private fun moved() {
+        editor.removeCallbacks(refresh)
+        editor.postDelayed(refresh, MIRROR_DELAY)
+    }
+
+    private fun updateMirror() {
+        var at = -1
+        try {
+            val e = editor.text
+            val a = editor.selectionStart
+            if (a >= 0 && a == editor.selectionEnd && e.length <= MIRROR_MAX && !blocked() && TagPairs.supported(EditorAssist.syntax(editor))) {
+                val n = TagPairs.nameAt(e, a, a)
+                if (n != null) {
+                    val html = EditorAssist.syntax(editor).lowercase() !in setOf("xml", "svg", "xsl")
+                    TagPairs.partner(e, n[0], n[1], n[2] == 1, html)?.let { p -> at = p[0] + (a - n[0]).coerceIn(0, p[1] - p[0]) }
+                }
+            }
+        } catch (_: Exception) {
+            at = -1
+        }
+        (editor as? ObservableEditText)?.setMirrorCaret(at)
+    }
 
     override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
         if (syncing || s == null) return
         val r = ranges
         if (r != null && r.contains(start, start + count) && !blocked()) return
-        ranges = null
+        setRanges(null)
         if (blocked()) return
         val n = TagPairs.nameAt(s, start, start + count) ?: return
         val syntax = EditorAssist.syntax(editor)
         if (!TagPairs.supported(syntax)) return
         val html = syntax.lowercase() !in setOf("xml", "svg", "xsl")
         val p = TagPairs.partner(s, n[0], n[1], n[2] == 1, html) ?: return
-        ranges = FieldRanges().apply { add(n[0], n[1]); mirror(p[0], p[1]) }
+        setRanges(FieldRanges().apply { add(n[0], n[1]); mirror(p[0], p[1]) })
     }
 
     override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
         if (syncing || s == null) return
         val r = ranges ?: return
-        for (i in start until start + count) if (!TagPairs.isName(s[i])) { ranges = null; return }
-        if (!r.edit(start, before, count)) { ranges = null; return }
+        for (i in start until start + count) if (!TagPairs.isName(s[i])) { setRanges(null); return }
+        if (!r.edit(start, before, count)) { setRanges(null); return }
         pending = true
     }
 
@@ -138,7 +178,7 @@ class TagRename private constructor(private val activity: Activity, private val 
                 r.replaced(a, b, text.length)
             }
         } catch (e: Exception) {
-            ranges = null
+            setRanges(null)
         } finally {
             syncing = false
         }
@@ -149,6 +189,12 @@ class TagRename private constructor(private val activity: Activity, private val 
 
     companion object {
         private val watchers = java.util.WeakHashMap<EditText, TagRename>()
+        private const val MIRROR_DELAY = 100L
+        private const val MIRROR_MAX = 400_000
+
+        /** TAG2: kursor edytora się przesunął – odśwież drugi kursor (wywołuje [ObservableEditText]). */
+        @JvmStatic
+        fun moved(editor: EditText) { watchers[editor]?.moved() }
 
         @JvmStatic
         fun start(activity: Activity, editor: EditText) {
@@ -160,7 +206,12 @@ class TagRename private constructor(private val activity: Activity, private val 
 
         @JvmStatic
         fun stop(editor: EditText) {
-            watchers.remove(editor)?.let { editor.removeTextChangedListener(it) }
+            watchers.remove(editor)?.let {
+                editor.removeTextChangedListener(it)
+                editor.removeCallbacks(it.refresh)
+                it.setRanges(null)
+                (editor as? ObservableEditText)?.setMirrorCaret(-1)
+            }
         }
     }
 }

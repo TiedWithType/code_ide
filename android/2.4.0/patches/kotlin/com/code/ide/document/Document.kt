@@ -193,40 +193,53 @@ class Document private constructor() : Serializable {
     fun canUndo(): Boolean = undo.size > 0
     fun canRedo(): Boolean = redo.size > 0
 
-    fun undo(): Change? {
+    /**
+     * Cofnięcie jednej zmiany albo całej grupy (TAG2: edycja pary tagów = zmiany obu tagów naraz). Zwraca zmiany w kolejności
+     * stosowania; kursor ląduje przy najwcześniejszej zmianie grupy (tam, gdzie zaczęła się edycja).
+     */
+    fun undo(): List<Change> {
+        val done = ArrayList<Change>()
         var caret = 0
-        var change: Change? = null
         if (undo.isNotEmpty()) {
-            change = undo.lastElement()
-            undo.removeElement(change)
-            text.replace(change.getStart(), change.getNewText().length, change.getOldText())
-            redo.insertElementAt(change, 0)
+            val group = undo.lastElement().getGroup()
+            do {
+                val change = undo.lastElement()
+                undo.removeElement(change)
+                text.replace(change.getStart(), change.getNewText().length, change.getOldText())
+                redo.insertElementAt(change, 0)
+                done.add(change)
+                caret = change.getStart() + change.getOldText().length
+            } while (group != 0L && undo.isNotEmpty() && undo.lastElement().getGroup() == group)
             changed = true
-            caret = change.getStart() + change.getOldText().length
         }
         selectionStart = caret
         selectionEnd = caret
         lineIndex = null
         indexedText = null
-        return change
+        return done
     }
 
-    fun redo(): Change? {
+    /** Ponowienie jednej zmiany albo grupy (jak [undo]); kursor za pierwszą zmianą grupy. */
+    fun redo(): List<Change> {
+        val done = ArrayList<Change>()
         var caret = 0
-        var change: Change? = null
         if (redo.isNotEmpty()) {
-            change = redo.firstElement()
-            redo.removeElement(change)
-            text.replace(change.getStart(), change.getOldText().length, change.getNewText())
-            undo.addElement(change)
+            val group = redo.firstElement().getGroup()
+            do {
+                val change = redo.firstElement()
+                redo.removeElement(change)
+                text.replace(change.getStart(), change.getOldText().length, change.getNewText())
+                undo.addElement(change)
+                if (done.isEmpty()) caret = change.getStart() + change.getNewText().length
+                done.add(change)
+            } while (group != 0L && redo.isNotEmpty() && redo.firstElement().getGroup() == group)
             changed = true
-            caret = change.getStart() + change.getNewText().length
         }
         selectionEnd = caret
         selectionStart = caret
         lineIndex = null
         indexedText = null
-        return change
+        return done
     }
 
     /** Editor text changed at [start]: [before] chars replaced by [count] chars of [s]. */
@@ -241,7 +254,7 @@ class Document private constructor() : Serializable {
                 indexedText = s
                 if (lines != updated.count()) clearBaseTokens()
             }
-            val change = Change(start, edit[0], edit[1])
+            val change = Change(start, edit[0], edit[1]).also { it.setGroup(UndoGroups.current) }
             if (undo.size > 0 && undo.lastElement().compatible(change)) undo.lastElement().add(change)
             else undo.addElement(change)
             while (true) {

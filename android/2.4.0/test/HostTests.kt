@@ -1046,7 +1046,7 @@ fun editorKeyFeatures() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "AppSpace" to ::appSpaceClear, "FileRefuse" to ::fileRefuse, "GoogleFonts" to ::googleFonts, "Markdown" to ::markdown, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "AppSpace" to ::appSpaceClear, "FileRefuse" to ::fileRefuse, "GoogleFonts" to ::googleFonts, "Markdown" to ::markdown, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "TagUndo" to ::tagUndo, "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
@@ -1470,7 +1470,50 @@ fun updateInfo() {
     check("hosty pobierania", U.allowedHost("github.com") && U.allowedHost("objects.githubusercontent.com") &&
         U.allowedHost("release-assets.githubusercontent.com") && !U.allowedHost("githubusercontent.com.evil.io") && !U.allowedHost("evilgithub.com") && !U.allowedHost(null))
     check("newer", U.newer(st, 102000000L) && !U.newer(st, 102001000L))
+    // UPD2: ta sama wersja, inny plik (build testowy → wydanie) jest ofertą; ten sam plik, nieczytelny plik i starsze wydanie – nie
+    check("UPD2: ten sam kod, inny SHA → oferta", U.offer(st, 102001000L, "cd".repeat(32)))
+    check("UPD2: ten sam kod, ten sam SHA (wielkość liter bez znaczenia) → brak", !U.offer(st, 102001000L, sha) && !U.offer(st, 102001000L, sha.uppercase()))
+    check("UPD2: ten sam kod, SHA nieznany → brak oferty (fail-safe)", !U.offer(st, 102001000L, null))
+    check("UPD2: starsze wydanie niż zainstalowane → brak", !U.offer(st, 102002000L, "cd".repeat(32)))
+    check("UPD2: nowsza wersja → oferta bez SHA", U.offer(st, 102000000L, null))
     eq("api stable", U.apiUrl(), "https://api.github.com/repos/TiedWithType/code_ide/releases/latest")
+}
+
+/** TAG2: edycja pary tagów = jedna grupa w historii; undo/redo obejmuje oba tagi naraz, zwykłe zmiany po jednej. */
+fun tagUndo() {
+    val UG = com.code.ide.document.UndoGroups
+    fun doc(t: String) = com.code.ide.document.Document(null, com.code.ide.document.Encoding("UTF8", "x", null as String?)).also { it.setText(t) }
+    val d = doc("<div></div>")
+    val sb = StringBuilder("<div></div>")
+    fun edit(start: Int, before: Int, ins: String) { sb.replace(start, start + before, ins); d.textChanged(sb, start, before, ins.length) }
+    UG.current = UG.next()
+    edit(4, 0, "x"); edit(11, 0, "x")   // znak w otwierającym i lustro w zamykającym
+    edit(5, 0, "y"); edit(13, 0, "y")
+    UG.current = 0L
+    eq("TAG2: tekst po edycji pary", d.getText(), "<divxy></divxy>")
+    val rep = StringBuilder(d.getText())
+    val undone = d.undo()
+    for (c in undone) rep.replace(c.getStart(), c.getStart() + c.getNewText().length, c.getOldText())
+    eq("TAG2: jedno cofnięcie = cztery zmiany obu tagów", undone.size, 4)
+    eq("TAG2: po cofnięciu oba tagi jak na początku", rep.toString(), "<div></div>")
+    eq("TAG2: bufor dokumentu zgodny z odtworzeniem", d.getText(), rep.toString())
+    eq("TAG2: nic więcej do cofnięcia", d.canUndo(), false)
+    val redone = d.redo()
+    for (c in redone) rep.replace(c.getStart(), c.getStart() + c.getOldText().length, c.getNewText())
+    eq("TAG2: jedno ponowienie = cztery zmiany", redone.size, 4)
+    eq("TAG2: po ponowieniu oba tagi zmienione", rep.toString(), "<divxy></divxy>")
+    eq("TAG2: kursor po undo przy początku edycji", d.getSelectionStart() > 0, true)
+    // zwykłe pisanie przed i po grupie nie dołącza do niej; wpisane znaki łączą się jak dotąd
+    val e = doc("ab")
+    val sb2 = StringBuilder("ab")
+    fun ed(start: Int, ins: String) { sb2.insert(start, ins); e.textChanged(sb2, start, 0, ins.length) }
+    ed(2, "c"); ed(3, "d")
+    UG.current = UG.next(); ed(0, "<"); UG.current = 0L
+    ed(4, "e")
+    eq("TAG2: cofnięcie zwykłej zmiany pojedynczo", e.undo().size, 1)
+    eq("TAG2: grupa jednoelementowa osobno", e.undo().size, 1)
+    eq("TAG2: pisanie łączy się w jeden krok", e.undo().size, 1)
+    eq("TAG2: koniec historii", e.canUndo(), false)
 }
 
 /** PredictContext: tryb z treści (bez wymuszonej składni i bez trafienia po nazwie). */

@@ -12,22 +12,23 @@ object EditorChanges {
     @JvmStatic fun undo(a: CodeActivity) {
         val d = a.compatDocument() as? Document ?: return
         if (!d.canUndo()) return
-        apply(a, d) { d.undo()?.let { Triple(it.getStart(), it.getStart() + it.getNewText().length, it.getOldText()) } }
+        apply(a, d) { d.undo().map { Triple(it.getStart(), it.getStart() + it.getNewText().length, it.getOldText()) } }
     }
 
     @JvmStatic fun redo(a: CodeActivity) {
         val d = a.compatDocument() as? Document ?: return
         if (!d.canRedo()) return
-        apply(a, d) { d.redo()?.let { Triple(it.getStart(), it.getStart() + it.getOldText().length, it.getNewText()) } }
+        apply(a, d) { d.redo().map { Triple(it.getStart(), it.getStart() + it.getOldText().length, it.getNewText()) } }
     }
 
     /** Podmienia zakres w edytorze bez zapisu do historii; przy niespójności wczytuje cały tekst dokumentu. */
-    private inline fun apply(a: CodeActivity, d: Document, step: () -> Triple<Int, Int, String>?) {
+    private inline fun apply(a: CodeActivity, d: Document, step: () -> List<Triple<Int, Int, String>>) {
         val e = a.textEditor
         try {
-            val (start, end, text) = step() ?: return EditorDocs.save(a)
+            val edits = step()
+            if (edits.isEmpty()) return EditorDocs.save(a)
             a.autoTextChange = true
-            try { e.text.replace(start, end, text) } finally { a.autoTextChange = false }
+            try { for ((start, end, text) in edits) e.text.replace(start, end, text) } finally { a.autoTextChange = false }
             e.setSelection(d.getSelectionStart())
         } catch (x: Exception) {
             a.autoTextChange = true

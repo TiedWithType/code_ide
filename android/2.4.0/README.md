@@ -11,7 +11,8 @@ sh tools/size_report.sh OUT.apk BAZA_2.3.0.apk
 `build.sh BAZA - - OUT.apk` – bez podpisu (CI: build bez sekretów, podpis `apksigner` w osobnym kroku); baza musi mieć SHA-256 `PREV_SHA256` z `apply.py`.
 
 ## Zmiany
-(uzupełniane przy każdym kroku z `progress/current.json`)
+- **UPD2**: wersja testowa tego samego numeru jest nadpisywana wydaniem – `UpdateInfo.offer` (ten sam `versionCode`, SHA-256 zainstalowanego APK ≠ SHA-256 wydania; skrót liczony w tle tylko przy tej samej wersji, błąd odczytu = brak oferty); `Updater.verify` przepuszcza tę samą wersję tylko dla innego pliku. Test hosta `UpdateInfo`.
+- **TAG2**: edycja par tagów HTML/XML – drugi kursor w tagu do pary (`ObservableEditText.setMirrorCaret`, `TagRename.moved`, liczony z opóźnieniem 100 ms, pliki ≤ 400 tys. znaków); zmiany obu tagów mają wspólny numer grupy (`Change.group`, `UndoGroups`), `Document.undo/redo` cofają i ponawiają całą grupę (zwracają listę zmian, `EditorChanges` stosuje je kolejno). Test hosta `TagUndo`; pomoc `editor.html#tags`.
 
 ## Build testowy
 (brak)

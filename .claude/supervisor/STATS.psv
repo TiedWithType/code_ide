@@ -44,3 +44,6 @@
 2026-12-20|76609d7b|aeb0e9e2|code-auditor|claude-sonnet-5-5|Audyt D CI release/build|15|37843|173730|11650|0.2285|0.4569|
 2026-12-20|76609d7b|a6667d3e|model-supervisor|claude-haiku-5-5|Plan for 2.3.0 additions|1|28387|25075|4544|0.0061|0.2378|
 2026-12-20|76609d7b|a8b6ae72|model-supervisor|claude-haiku-5-5|Plan: release 2.3.0 → 2.4.0|3|33512|55541|3472|0.0065|0.2481|
+2026-12-20|76609d7b|a4c5e3ff|release-auditor|claude-sonnet-5-5|Audyt Release 2.3.0|9|27715|122219|4946|0.1310|0.2619|
+2026-12-20|76609d7b|ae2863f7|general-purpose|claude-sonnet-5-5|Badanie testów APK bez ręcznych|4|80273|226380|4433|0.2676|0.5353|
+2026-12-20|76609d7b|a3666c89|model-supervisor|claude-haiku-5-5|Plan 2.4.0: podział na subagentów|6|47251|149743|7265|0.0110|0.4115|plan 2.4.0 bez zbędnych delegacji

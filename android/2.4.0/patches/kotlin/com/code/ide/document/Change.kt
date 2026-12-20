@@ -16,6 +16,11 @@ class Change(private var start: Int, private var oldText: String, private var ne
         else -> ChangeType.NONE
     }
 
+    /** TAG2: zmiany jednej edycji pary tagów mają wspólny numer grupy (0 = zwykła zmiana); cofanie i ponawianie obejmuje całą grupę. */
+    private var group: Long = 0L
+    fun getGroup(): Long = group
+    fun setGroup(value: Long) { group = value }
+
     fun getStart(): Int = start
     fun getOldText(): String = oldText
     fun getNewText(): String = newText
@@ -31,7 +36,7 @@ class Change(private var start: Int, private var oldText: String, private var ne
     }
 
     /** True when [next] continues this change: one non-whitespace character typed after it, or deleted before it. */
-    fun compatible(next: Change): Boolean =
+    fun compatible(next: Change): Boolean = group == next.group &&
         (type == ChangeType.ADD && next.type == ChangeType.ADD && next.newText.length == 1 &&
             !Character.isWhitespace(next.newText[0]) && start + newText.length == next.start) ||
             (type == ChangeType.REMOVE && next.type == ChangeType.REMOVE && next.oldText.length == 1 &&
@@ -43,6 +48,16 @@ class Change(private var start: Int, private var oldText: String, private var ne
     companion object {
         private const val serialVersionUID = 723213576695176167L
     }
+}
+
+/** TAG2: numer grupy dla zmian zapisywanych w historii teraz (ustawia edycja pary tagów; 0 = brak grupy). */
+object UndoGroups {
+    @JvmField @Volatile var current = 0L
+
+    private var last = 0L
+
+    /** Nowy numer grupy (rosnący, niezerowy). */
+    @JvmStatic @Synchronized fun next(): Long { last = maxOf(last + 1, System.nanoTime()); return last }
 }
 
 class Encoding : CharSequence, Serializable {

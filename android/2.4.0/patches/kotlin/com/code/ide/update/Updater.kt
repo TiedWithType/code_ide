@@ -69,10 +69,12 @@ object Updater {
                 val json = fetch(UpdateInfo.apiUrl())
                 prefs(app).edit().putLong(KEY_LAST, System.currentTimeMillis()).apply()
                 val rel = json?.let { UpdateInfo.parse(it) }
+                val cur = currentCode(app)
+                val installed = if (rel != null && rel.code == cur) installedSha(app) else null   // UPD2: skrót liczony tylko przy tej samej wersji
                 when {
                     json == null -> Result.Failed(t(app, "update_no_release"))
                     rel == null -> Result.Failed(t(app, "update_bad_release"))
-                    UpdateInfo.newer(rel, currentCode(app)) -> Result.Available(rel)
+                    UpdateInfo.offer(rel, cur, installed) -> Result.Available(rel)
                     else -> Result.UpToDate(currentName(app))
                 }
             } catch (e: Exception) {
@@ -213,18 +215,30 @@ object Updater {
         return out
     }
 
-    private fun verify(c: Context, apk: File, r: Release) {
+    /** SHA-256 pliku (małe litery szesnastkowo). */
+    private fun sha256(f: File): String {
         val md = MessageDigest.getInstance("SHA-256")
-        apk.inputStream().use { i -> val buf = ByteArray(65536); while (true) { val n = i.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
-        if (md.digest().joinToString("") { "%02x".format(it) } != r.sha256) throw UpdateError(t(c, "update_verify_failed"))
+        f.inputStream().use { i -> val buf = ByteArray(65536); while (true) { val n = i.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    /** UPD2: SHA-256 zainstalowanego APK (pakiet bazowy) albo null, gdy nie da się odczytać – wtedy bez oferty tej samej wersji. */
+    private fun installedSha(c: Context): String? = try { sha256(File(c.applicationInfo.sourceDir)) } catch (e: Exception) { AppLog.w(TAG, "installed sha", e); null }
+
+    private fun verify(c: Context, apk: File, r: Release) {
+        if (sha256(apk) != r.sha256) throw UpdateError(t(c, "update_verify_failed"))
         val pm = c.packageManager
         val info = pm.getPackageArchiveInfo(apk.path, PackageManager.GET_SIGNING_CERTIFICATES)
             ?: throw UpdateError(t(c, "update_verify_failed"))
         val mine = pm.getPackageInfo(c.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
         fun certs(i: android.content.pm.PackageInfo) = i.signingInfo?.apkContentsSigners?.map { it.toCharsString() }?.toSet().orEmpty()
-        if (info.packageName != c.packageName || info.longVersionCode != r.code || info.longVersionCode <= mine.longVersionCode ||
-            certs(info).isEmpty() || certs(info) != certs(mine)) throw UpdateError(t(c, "update_verify_failed"))
+        if (info.packageName != c.packageName || info.longVersionCode != r.code || info.longVersionCode < mine.longVersionCode ||
+            sameFile(c, info.longVersionCode, mine.longVersionCode, r) || certs(info).isEmpty() || certs(info) != certs(mine)) throw UpdateError(t(c, "update_verify_failed"))
     }
+
+    /** UPD2: ta sama wersja jest dozwolona tylko dla innego pliku niż zainstalowany (nieczytelny zainstalowany = odrzucone). */
+    private fun sameFile(c: Context, code: Long, mine: Long, r: Release): Boolean =
+        code == mine && installedSha(c)?.equals(r.sha256, ignoreCase = true) != false
 
     private fun commit(c: Context, apk: File, auto: Boolean, code: Long) {
         val installer = c.packageManager.packageInstaller

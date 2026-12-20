@@ -41,6 +41,32 @@ open class ObservableEditText : EditText {
     private var numberLines = 0
     private var numberCols = 0
     private var numberColsChanged = false
+    /** TAG2: przesunięcie drugiego kursora (w nazwie tagu do pary) albo -1. */
+    private var mirrorCaret = -1
+    private val mirrorPaint = android.graphics.Paint()
+
+    fun setMirrorCaret(offset: Int) {
+        if (offset == mirrorCaret) return
+        mirrorCaret = offset
+        invalidate()
+    }
+
+    override fun onDraw(canvas: android.graphics.Canvas) {
+        super.onDraw(canvas)
+        val at = mirrorCaret
+        val l = layout
+        if (at < 0 || l == null || !isFocused || at > (text?.length ?: 0)) return
+        val line = l.getLineForOffset(at)
+        val x = l.getPrimaryHorizontal(at) + compoundPaddingLeft
+        val top = l.getLineTop(line) + extendedPaddingTop
+        val bottom = l.getLineBottom(line) + extendedPaddingTop
+        // mruganie jak przy kursorze systemowym (500 ms)
+        if (isCursorVisible && android.os.SystemClock.uptimeMillis() % 1000 >= 500) { postInvalidateDelayed(120); return }
+        mirrorPaint.color = currentTextColor
+        mirrorPaint.strokeWidth = resources.displayMetrics.density * 2f
+        canvas.drawLine(x, top.toFloat(), x, bottom.toFloat(), mirrorPaint)
+        postInvalidateDelayed(120)
+    }
 
     init {
         PieceTableFactory.install(this)
@@ -158,6 +184,7 @@ open class ObservableEditText : EditText {
 
     override fun onSelectionChanged(selStart: Int, selEnd: Int) {
         EditorAssist.selection(this)
+        com.code.ide.textops.TagRename.moved(this)
         var s = selStart
         var e = selEnd
         try {

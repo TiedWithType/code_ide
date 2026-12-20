@@ -83,5 +83,12 @@ object UpdateInfo {
 
     fun newer(r: Release, current: Long): Boolean = r.code > current
 
+    /**
+     * UPD2: oferta aktualizacji. Nowsza wersja albo ta sama wersja, ale inny plik (build testowy → wydanie stable):
+     * SHA-256 zainstalowanego APK różni się od SHA-256 wydania. Bez SHA zainstalowanego (błąd odczytu) – tylko nowsza wersja.
+     */
+    fun offer(r: Release, current: Long, installedSha: String?): Boolean =
+        newer(r, current) || (r.code == current && installedSha != null && !installedSha.equals(r.sha256, ignoreCase = true))
+
     private val SHA = Regex("[0-9a-f]{64}")
 }
