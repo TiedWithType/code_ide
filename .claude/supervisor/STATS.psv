@@ -16,3 +16,31 @@
 2026-12-15|76609d7b|ab24fc4d|code-auditor|claude-sonnet-5-5|AUD3-A bezpieczeństwo|9|51141|258594|12448|0.2782|0.5564|sonnet zamiast opus; limit 25 kroków
 2026-12-15|76609d7b|a18cd181|code-auditor|claude-sonnet-5-5|AUD3-B+C porządek i formaty|9|28535|141719|6963|0.1551|0.3103|sonnet zamiast opus; limit 25 kroków
 2026-12-15|76609d7b|accf3d28|code-auditor|claude-sonnet-5-5|AUD3-D kanał daily CI|7|18844|40065|4676|0.0979|0.1957|sonnet zamiast opus; limit 25 kroków
+2026-12-15|76609d7b|a17498a7|code-auditor|claude-sonnet-5-5|Audyt poprawek AUD3|13|65801|567580|15412|0.3754|0.7507|
+2026-12-15|76609d7b|ac842392|model-supervisor|claude-haiku-5-5|Wycena BUF1–3 na 2.2.0|3|34272|87065|13031|0.0117|0.4494|
+2026-12-16|76609d7b|ac0aaf8b|web-fetch|claude-haiku-5-5|Android 17 nawigacja i edge-to-edge|5|62853|4485|12128|0.0140|0.5577|
+2026-12-16|76609d7b|a004ff57|model-supervisor|claude-haiku-5-5|Wycena planu 2.1.0 stable|1|29880|25917|9190|0.0086|0.3384|
+2026-12-16|76609d7b|a17c88c3|model-supervisor|claude-haiku-5-5|Optymalizacja promptu i wycena|4|44070|99864|9205|0.0111|0.4244|
+2026-12-19|76609d7b|a4243489|model-supervisor|claude-haiku-5-5|Plan scalenia main i audytu|2|30811|54441|5625|0.0072|0.2774|
+2026-12-19|76609d7b|a506b1f6|model-supervisor|claude-haiku-5-5|Audyt kodu przez supervisora|1|29560|25263|3760|0.0058|0.2280|
+2026-12-19|76609d7b|a51f3804|code-auditor|claude-sonnet-5-5|Audyt emmet+syntax+util|7|24008|108057|5209|0.1229|0.2458|
+2026-12-19|76609d7b|a0ed4fb7|code-auditor|claude-sonnet-5-5|Audyt editor+settings+theme+update|7|23247|77192|4462|0.1105|0.2209|
+2026-12-19|76609d7b|a177cf30|code-auditor|claude-sonnet-5-5|Audyt reszty Kotlina|15|55782|363111|8902|0.2648|0.5296|
+2026-12-19|76609d7b|a7b42ab5|code-auditor|claude-sonnet-5-5|Audyt apply.py, build, CI, docs|9|35604|166930|6556|0.1713|0.3425|
+2026-12-19|76609d7b|a689f4b0|code-locator|claude-haiku-5-5|Greps krzyżowe pozostałości|2|20761|29164|5327|0.0056|0.2162|
+2026-12-19|76609d7b|a26efaaf|code-auditor|claude-sonnet-5-5|BUF2 analiza kopii tekstu i pamięci|12|52745|228049|14135|0.2960|0.5920|
+2026-12-19|76609d7b|a086d731|general-purpose|claude-haiku-5-5|Porównanie rozmiaru 2.1.0 vs 2.2.0|2|82431|75368|2956|0.0125|0.4863|
+2026-12-19|76609d7b|a697cfde|model-supervisor|claude-haiku-5-5|Supervisor: BUF1/NAV1/SYN2/Diagnostyka|1|28828|25258|4279|0.0060|0.2348|
+2026-12-19|76609d7b|ad48d180|general-purpose|claude-sonnet-5-5|BUF1: PieceTable, LineIndex, Chunked|21|167155|2531287|53737|1.2084|2.4167|
+2026-12-19|76609d7b|a0da692d|general-purpose|claude-sonnet-5-5|BUF1: PieceTableEditable, Grow|25|128278|3373942|58954|1.2476|2.4952|
+2026-12-19|76609d7b|a1a48c2c|model-supervisor|claude-haiku-5-5|BUF3 model/plan check|1|29124|25133|3236|0.0055|0.2154|
+2026-12-19|76609d7b|ae62a9f1|code-auditor|claude-sonnet-5-5|Audyt A bezpieczeństwo 2.2.0|12|42776|284501|7836|0.2137|0.4275|
+2026-12-19|76609d7b|ab36a6c9|code-auditor|claude-sonnet-5-5|Audyt B+C porządek i rozmiar|9|22986|185231|5382|0.1298|0.2596|
+2026-12-19|76609d7b|ac05294d|code-auditor|claude-sonnet-5-5|Audyt D workflow wydania|6|27416|88402|5424|0.1316|0.2632|
+2026-12-19|76609d7b|ade3f92e|release-auditor|claude-sonnet-5-5|Release-auditor v2.2.0|7|21457|68672|3423|0.0947|0.1895|
+2026-12-20|76609d7b|af5f34d5|model-supervisor|claude-haiku-5-5|Plan od model-supervisor|3|31595|54950|6814|0.0079|0.3052|
+2026-12-20|76609d7b|a38378db|code-auditor|claude-sonnet-5-5|Audyt A bezpieczeństwo 2.3.0|22|61834|734380|11629|0.3443|0.6886|
+2026-12-20|76609d7b|acc40985|code-auditor|claude-sonnet-5-5|Audyt B+C porządek i formaty|9|27047|167706|8784|0.1722|0.3444|
+2026-12-20|76609d7b|aeb0e9e2|code-auditor|claude-sonnet-5-5|Audyt D CI release/build|15|37843|173730|11650|0.2285|0.4569|
+2026-12-20|76609d7b|a6667d3e|model-supervisor|claude-haiku-5-5|Plan for 2.3.0 additions|1|28387|25075|4544|0.0061|0.2378|
+2026-12-20|76609d7b|a8b6ae72|model-supervisor|claude-haiku-5-5|Plan: release 2.3.0 → 2.4.0|3|33512|55541|3472|0.0065|0.2481|

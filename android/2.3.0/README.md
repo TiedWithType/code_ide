@@ -30,3 +30,6 @@ sh tools/size_report.sh OUT.apk BAZA_2.2.0.apk
 - 2026-12-20, commit `c9475db`: `Code.IDE-2.3.0-3b76ab48-test.apk`, SHA-256 `3b76ab487fab89fda46671fcaa28aa9b4bf897a551cb9631fc64525749facb5c`, 995 KB (+16 KB vs 2.2.0); FONT1, STOR1–3, REL1; `check_apk`: wszystko OK (tokeny silnika = 2.2.0, 1020 plików; testy hosta 1184). Testy urządzeniowe 1–12: niesprawdzone.
 - 2026-12-20, commit 68f798f: `Code.IDE-2.3.0-62e38f0f-test.apk`, SHA-256 `62e38f0f5e298f31a7dc8884ca59f5e3baf362777b0f5982fadfcf66434b1287`, 963 KB (−16 KB vs 2.2.0 po usunięciu czcionek z APK). FILE1, ANR1, FONT2, OPT1, audyt (runda 2); `check_apk`: wszystko OK (tokeny silnika = 2.2.0, 1021 plików; testy hosta 1195). Testy urządzeniowe 13–15: niesprawdzone.
 - 2026-12-20, commit 0a23c05: `Code.IDE-2.3.0-c6c593e7-test.apk`, SHA-256 `c6c593e7a0b2ef597acdaf24e17b4c762a05bfc3f2be33839f41ad8f73b38300`; FONT3 (pobieranie czcionek Google w tle przy starcie, komunikaty przy wyborze); `check_apk`: wszystko OK (testy hosta 1195). Testy 13–15 potwierdzone; test 16 niesprawdzony.
+
+## Wydanie
+- 2026-12-20, tag `v2.3.0` = `main` `c65fb67` (kod testu `c6c593e7`): `Code.IDE.apk`, 986367 B, SHA-256 `6be0a9b84a3b31b6a1a9522b87bb27b8edccde07e557ac05ee477f41f6cd15de` (build `release.yml`); `tools/verify_release.sh`: wszystko OK. Testy urządzeniowe 1–16 potwierdzone (`DEVICE_TESTS.psv`).
