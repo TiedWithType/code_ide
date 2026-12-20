@@ -1,7 +1,7 @@
 {
  "last_commit": "",
  "current_commit": "",
- "progress": 95,
+ "progress": 100,
  "step_0": {
   "desc": "Wersja po v2.1.0: nowe prace (czcionka motywu, import ZIP, Ctrl+C/X/V/A, F4–F6) przenieść do android/2.2.0 przy pierwszym buildzie (SemVer wg VERSIONING.md); host-tests.yml i engine_dump.sh bez sztywnego 2.1.0",
   "done": true
@@ -111,6 +111,7 @@
  },
  "step_25": {
   "desc": "BUILD-2.3.0-test: build testowy + check_apk + wysłanie Code.IDE-2.3.0-<sha8>-test.apk i listy testów ręcznych",
-  "done": false
+  "done": true,
+  "note": "Code.IDE-2.3.0-62e38f0f-test.apk, SHA-256 62e38f0f5e298f31a7dc8884ca59f5e3baf362777b0f5982fadfcf66434b1287; check_apk wszystko OK; testy hosta 1195; 963 KB."
  }
 }
