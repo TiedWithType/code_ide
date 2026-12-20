@@ -274,17 +274,20 @@ abstract class SnippetListActivity : Activity() {
         }
     }
 
+    /** SNIP-MERGE: napisy importu ekranu bloków kodu mówią o blokach, nie o snippetach. */
+    private fun kindKey(key: String) = if (kind == SnippetData.KIND_TEXT) key + "_blocks" else key
+
     private fun buildPreviewRows() {
         val p = pending ?: return
         val d = data.diff(p.data, kind)
-        row(R_NOTE, SnippetText.f(this, "import_summary", p.data.countKind(kind), d[0], d[1]))
+        row(R_NOTE, SnippetText.f(this, kindKey("import_summary"), p.data.countKind(kind), d[0], d[1]))
         if (p.skipped > 0) {
             row(R_NOTE, SnippetText.f(this, "import_skipped", p.skipped))
             for (pr in p.problems) row(R_NOTE, "• " + SnippetText.problem(this, pr))
         }
-        addRadio(SnippetData.MERGE_KEEP, t("merge_keep"))
-        addRadio(SnippetData.MERGE_OVERWRITE, t("merge_overwrite"))
-        addRadio(SnippetData.REPLACE_ALL, t("replace_all"))
+        addRadio(SnippetData.MERGE_KEEP, t(kindKey("merge_keep")))
+        addRadio(SnippetData.MERGE_OVERWRITE, t(kindKey("merge_overwrite")))
+        addRadio(SnippetData.REPLACE_ALL, t(kindKey("replace_all")))
     }
 
     private fun addRadio(how: Int, label: String) {

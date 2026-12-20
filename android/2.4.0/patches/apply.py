@@ -397,6 +397,10 @@ SHORTCUT_STRINGS = {
 # NAV1 (symbole), SYN2 (własne tryby składni)
 FEATURE_STRINGS = {
     'values': {
+        # SNIP-MERGE: import bloków kodu ma własne napisy (nie „snippety”)
+        'snip_merge_keep_blocks': 'Merge code blocks, keep mine on conflict', 'snip_merge_overwrite_blocks': 'Merge code blocks, overwrite mine on conflict',
+        'snip_replace_all_blocks': 'Replace all my code blocks (Emmet shortcuts stay)',
+        'snip_import_summary_blocks': 'In file: %1$d code blocks (%2$d new, %3$d already exist)',
         'symbols_title': 'Symbols', 'symbols_filter': 'Filter', 'symbols_working': 'Searching…', 'symbols_none': 'No symbols found',
         'custom_modes_title': 'Custom syntax modes', 'custom_modes_summary': 'Import jEdit mode files (XML)',
         'custom_modes_import': 'Import mode (XML)', 'custom_modes_import_summary': 'jEdit xmode file up to %1$d KB, checked before saving',
@@ -411,6 +415,9 @@ FEATURE_STRINGS = {
         'custom_modes_valid': 'Valid mode: %1$d rule sets, %2$d rules', 'custom_modes_save': 'Save', 'custom_modes_added': 'Mode %1$s added',
     },
     'values-pl': {
+        'snip_merge_keep_blocks': 'Scal bloki kodu, zachowaj moje przy konflikcie', 'snip_merge_overwrite_blocks': 'Scal bloki kodu, nadpisz moje przy konflikcie',
+        'snip_replace_all_blocks': 'Zastąp wszystkie moje bloki kodu (skróty Emmet zostają)',
+        'snip_import_summary_blocks': 'W pliku: %1$d bloków kodu (%2$d nowych, %3$d już istnieje)',
         'symbols_title': 'Symbole', 'symbols_filter': 'Filtr', 'symbols_working': 'Szukanie…', 'symbols_none': 'Nie znaleziono symboli',
         'custom_modes_title': 'Własne tryby składni', 'custom_modes_summary': 'Import plików trybów jEdit (XML)',
         'custom_modes_import': 'Importuj tryb (XML)', 'custom_modes_import_summary': 'Plik xmode jEdit do %1$d KB, sprawdzany przed zapisem',
@@ -466,12 +473,18 @@ STORAGE_STRINGS = {
 
 # Napisy, których kod 2.2.0 potrzebuje: brakujące w bazie są dodawane (EN/PL), istniejące zostają; RENAME – nowa treść.
 STRINGS = {d: {**UPDATE_STRINGS[d], **SHORTCUT_STRINGS[d], **FEATURE_STRINGS[d], **STORAGE_STRINGS[d]} for d in ('values', 'values-pl')}
-RENAME = {'values': {'pref_font_face': 'Font', 'theme_import_summary': 'A .json file or a .zip archive with the theme JSON and its fonts',
+RENAME = {'values': {'snip_merge_keep': 'Merge Emmet shortcuts, keep mine on conflict', 'snip_merge_overwrite': 'Merge Emmet shortcuts, overwrite mine on conflict',
+                     'snip_replace_all': 'Replace all my Emmet shortcuts (code blocks stay)',  # SNIP-MERGE
+                     'snip_import_summary': 'In file: %1$d Emmet shortcuts (%2$d new, %3$d already exist)',
+                     'pref_font_face': 'Font', 'theme_import_summary': 'A .json file or a .zip archive with the theme JSON and its fonts',
                      'update_no_release': 'No release published yet',  # CLEAN2: bez „kanału”
                      'storage_summary': 'All-files access, folders from other apps, app storage and cache',  # STOR3
                      'storage_app_note': 'The app’s private files folder; internal files (open tabs, fonts, temporary copies) are hidden. '
                                          'Removed when the app is uninstalled or its data is cleared.'},  # STOR2
-          'values-pl': {'pref_font_face': 'Czcionka', 'theme_import_summary': 'Plik .json lub archiwum .zip z plikiem JSON motywu i czcionkami',
+          'values-pl': {'snip_merge_keep': 'Scal skróty Emmet, zachowaj moje przy konflikcie', 'snip_merge_overwrite': 'Scal skróty Emmet, nadpisz moje przy konflikcie',
+                        'snip_replace_all': 'Zastąp wszystkie moje skróty Emmet (bloki kodu zostają)',
+                        'snip_import_summary': 'W pliku: %1$d skrótów Emmet (%2$d nowych, %3$d już istnieje)',
+                        'pref_font_face': 'Czcionka', 'theme_import_summary': 'Plik .json lub archiwum .zip z plikiem JSON motywu i czcionkami',
                         'update_no_release': 'Brak opublikowanego wydania',
                         'storage_summary': 'Dostęp do plików, foldery z innych aplikacji, pamięć aplikacji i podręczna',
                         'storage_app_note': 'Prywatny folder plików Code IDE; pliki wewnętrzne (otwarte karty, czcionki, kopie robocze) są '
