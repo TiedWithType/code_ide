@@ -90,14 +90,22 @@ object FontUtils {
     }
 
     /**
-     * Czcionka motywu: pierwsza dostępna z listy `fonts` – `custom:<plik>`, nazwa wbudowana albo nazwa pliku/etykieta
+     * Czcionka motywu (GFONT1), kolejność: 1) wpisy `google:<Rodzina>[:<grubość>[:italic]]` w kolejności listy (pobrane;
+     * niepobrane są pobierane w tle, a [onReady] wywoła się po pobraniu, by zastosować motyw ponownie), 2) czcionka lokalna
+     * z listy, 3) null – wywołujący używa czcionki z ustawień edytora. Lokalna: pierwsza dostępna z listy `fonts` – `custom:<plik>`, nazwa wbudowana albo nazwa pliku/etykieta
      * czcionki użytkownika („DM Mono.ttf”, „DM Mono”); żadna niedostępna → null (motyw używa czcionki edytora).
      */
     @JvmStatic
-    fun themeTypeface(context: Context, fonts: List<String>): Typeface? {
+    fun themeTypeface(context: Context, fonts: List<String>, onReady: (() -> Unit)? = null): Typeface? {
         if (fonts.isEmpty()) return null
+        val specs = fonts.mapNotNull { GoogleFonts.parse(it) }
+        if (specs.isNotEmpty()) {
+            if (onReady != null) GoogleFonts.requestAny(context, specs, onReady)
+            for (s in specs) GoogleFonts.typeface(context, s)?.let { return it }
+        }
         val user by lazy { CustomFonts.list(context) }
         for (f in fonts) {
+            if (f.startsWith(GoogleFonts.PREFIX, ignoreCase = true)) continue
             resolve(context, f)?.let { return it }
             val base = f.substringBeforeLast('.')
             val file = user.firstOrNull { it.equals(f, ignoreCase = true) } ?: user.firstOrNull { CustomFonts.label(it).equals(base, ignoreCase = true) }

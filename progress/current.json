@@ -1,10 +1,10 @@
 {
  "last_commit": "cb858744b604ef81b5d4816025f9284604405edf",
  "current_commit": "",
- "progress": 40,
+ "progress": 80,
  "step_1": {
   "desc": "GFONT1: czcionki Google w motywach i edytorze – wpis fonts `google:<Rodzina>[:<grubość>[:italic]]` (grubość 100–900), uogólnienie GoogleFonts (dowolna rodzina, plik gfonts/<slug>-<wght>[i].ttf, zapytanie name=…&weight=…&italic=…, pobranie w tle z komunikatem, ten sam mechanizm co DM Mono); kolejność: Google (wg listy) → lokalna (wbudowana/custom/plik użytkownika) → czcionka z ustawień edytora; test hosta parsera wpisu i kolejności; DEVICE_TESTS n. Paczka motywów: docs/starter-pack/themes (moss-terminal, plex-dusk)",
-  "done": false
+  "done": true
  },
  "step_2": {
   "desc": "UPD2: wersje testowe tej samej wersji nadpisywane przy aktualizacji z aplikacji – oferta, gdy versionCode równy, a SHA-256 zainstalowanego APK (sourceDir) różni się od assetu Release (digest/SHA z opisu); wyliczanie w tle, przy błędzie bez oferty; test hosta funkcji decyzji; DEVICE_TESTS n",
@@ -16,7 +16,7 @@
  },
  "step_4": {
   "desc": "TEST-AUTO1: emulator-smoke.yml + tools/emulator_smoke.sh (progress/proposal.json step_18)",
-  "done": false
+  "done": true
  },
  "step_5": {
   "desc": "TAG2: ulepszona edycja par tagów HTML/XML – dwa kursory (otwierający i zamykający tag) widoczne jednocześnie; undo/redo cofa i ponawia zmianę po obu stronach naraz jako jeden krok (dziś przeskakuje co jeden znak); test hosta (TagPairs + historia zmian), DEVICE_TESTS n; wzmianka o dwóch kursorach i undo/redo w pomocy (assets/help/pages/editor.html, EN+PL) – sprawdzić, czy opis edycji par tagów już jest, i uzupełnić",

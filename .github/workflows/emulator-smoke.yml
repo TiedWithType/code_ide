@@ -1,0 +1,64 @@
+# Smoke test APK na emulatorze (TEST-AUTO1, progress/proposal.json step_18): build.yml → artefakt „apk” → emulator Android 34 x86_64
+# (KVM na ubuntu-latest): instalacja poprzedniego Release APK, install -r nowego, start, plik tekstowy, fałszywy PDF, obrót.
+# Wyniki (zrzuty, logcat) jako artefakt „emulator-smoke”. Nie zmienia statusu w DEVICE_TESTS.psv (tylko test na telefonie).
+# Uwaga: build.yml podpisuje APK sekretami – w PR z forka sekretów brak, build się nie powiedzie (oczekiwane).
+name: emulator-smoke
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'android/[0-9]*/**'
+permissions:
+  contents: read
+concurrency:
+  group: emulator-smoke-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    secrets: inherit
+    permissions:
+      contents: read
+  smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Włącz KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4.3.0
+        with:
+          name: apk
+          path: ${{ runner.temp }}/apk
+      - name: Poprzedni Release APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          REL=$(ls -d android/[0-9]*.[0-9]*.[0-9]* | sort -V | tail -1)
+          PREV=$(sed -n "s/^PREV = '\\([^']*\\)'.*/\\1/p" "$REL/patches/apply.py")
+          [ -n "$PREV" ] || { echo "::error::brak PREV w $REL/patches/apply.py"; exit 1; }
+          gh release download "v$PREV" -R "$GITHUB_REPOSITORY" -p Code.IDE.apk -O "$RUNNER_TEMP/prev.apk"
+          cp "$RUNNER_TEMP/apk/Code.IDE.apk" "$RUNNER_TEMP/new.apk"
+          mkdir -p shots
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d   # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          disable-animations: true
+          script: sh tools/emulator_smoke.sh "$RUNNER_TEMP/prev.apk" "$RUNNER_TEMP/new.apk" shots
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        if: always()
+        with:
+          name: emulator-smoke
+          path: shots/
+          if-no-files-found: ignore
+          retention-days: 7

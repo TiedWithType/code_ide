@@ -507,6 +507,18 @@ fun googleFonts() {
     eq("FONT2: lista", G.labels(), listOf("DM Mono", "Space Mono"))
     eq("FONT2: zapytanie", G.query("DM Mono"), "name=DM Mono&weight=400")
     check("FONT2: rozpoznanie", G.isGoogle("Space Mono") && !G.isGoogle("Fantasque Sans Mono"))
+    // GFONT1: wpisy google:<Rodzina>[:<grubość>[:italic]]
+    val a = G.parse("google:IBM Plex Mono:500:italic")!!
+    check("GFONT1: rodzina/waga/italic", a.family == "IBM Plex Mono" && a.weight == 500 && a.italic)
+    val b = G.parse("Google:JetBrains Mono")!!
+    check("GFONT1: domyślnie 400", b.weight == 400 && !b.italic && b.fileName == "jetbrains-mono.ttf")
+    eq("GFONT1: plik z wagą", a.fileName, "ibm-plex-mono-500i.ttf")
+    eq("GFONT1: plik zgodny z FONT2", G.parse("google:DM Mono")!!.fileName, "dm-mono.ttf")
+    eq("GFONT1: zapytanie waga+italic", G.query(a), "name=IBM Plex Mono&weight=500&italic=1")
+    eq("GFONT1: zapytanie zwykłe", G.query(b), "name=JetBrains Mono&weight=400")
+    check("GFONT1: zły wpis", G.parse("Fantasque Sans Mono") == null && G.parse("google:") == null &&
+        G.parse("google:A&weight=1") == null && G.parse("google:Mono:450") == null && G.parse("google:Mono:1000") == null &&
+        G.parse("google:Mono:400:bold") == null && G.parse("google:Mono:400:italic:x") == null && G.parse("google:x") == null)
 }
 
 /** FILE1: pliki nie-tekstowe nie otwierają się w edytorze (rozszerzenie i zawartość nieznanych typów). */

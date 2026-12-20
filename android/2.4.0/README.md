@@ -13,6 +13,7 @@ sh tools/size_report.sh OUT.apk BAZA_2.3.0.apk
 ## Zmiany
 - **UPD2**: wersja testowa tego samego numeru jest nadpisywana wydaniem – `UpdateInfo.offer` (ten sam `versionCode`, SHA-256 zainstalowanego APK ≠ SHA-256 wydania; skrót liczony w tle tylko przy tej samej wersji, błąd odczytu = brak oferty); `Updater.verify` przepuszcza tę samą wersję tylko dla innego pliku. Test hosta `UpdateInfo`.
 - **TAG2**: edycja par tagów HTML/XML – drugi kursor w tagu do pary (`ObservableEditText.setMirrorCaret`, `TagRename.moved`, liczony z opóźnieniem 100 ms, pliki ≤ 400 tys. znaków); zmiany obu tagów mają wspólny numer grupy (`Change.group`, `UndoGroups`), `Document.undo/redo` cofają i ponawiają całą grupę (zwracają listę zmian, `EditorChanges` stosuje je kolejno). Test hosta `TagUndo`; pomoc `editor.html#tags`.
+- **GFONT1**: czcionki Google w motywach – wpis `fonts` `google:<Rodzina>[:<grubość 100–900>[:italic]]` (`GoogleFonts.parse`, plik `files/gfonts/<rodzina>[-<waga>[i]].ttf`, zapytanie `name=…&weight=…[&italic=1]`). Kolejność: czcionki Google z listy → czcionka lokalna → czcionka z ustawień edytora (`FontUtils.themeTypeface`); niepobrana jest pobierana w tle (komunikat, bez ponawiania po błędzie w tym procesie), po pobraniu edytor i karta motywu stosują ją ponownie. Starsze wersje pomijają nieznane wpisy `google:`. Test hosta `GoogleFonts`.
 
 ## Build testowy
 (brak)
