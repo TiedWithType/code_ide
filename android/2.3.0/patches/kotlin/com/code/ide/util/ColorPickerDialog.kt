@@ -70,7 +70,7 @@ open class ColorPickerDialog(context: Context) : Dialog(context) {
         val url = StringBuilder(AssetPages.url(DIR)).append("#c=ffffffff")
         if (!showOld) url.append("&old=0")
         text?.let { url.append("&t=").append(Uri.encode(it)) }
-        url.append("&ui=").append(uiColors().joinToString(",") { Integer.toHexString(it) })
+        url.append("&ui=").append(AppUi.dialogColors(context).joinToString(",") { Integer.toHexString(it) })
         web.loadUrl(url.toString())
 
         super.show()
@@ -80,18 +80,6 @@ open class ColorPickerDialog(context: Context) : Dialog(context) {
             w.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
             w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         }
-    }
-
-    /** Kolory okien aplikacji: powierzchnia okna, tekst, tekst drugorzędny, ramka pola, akcent, błąd (jak „Nie zapisuj”). */
-    private fun uiColors(): List<Int> {
-        val c = context
-        fun app(name: String, def: Int) = AppUi.id(c, name, "color").takeIf { it != 0 }?.let { c.getColor(it) } ?: def
-        val surface = android.util.TypedValue().let { tv ->
-            if (c.theme.resolveAttribute(android.R.attr.colorBackgroundFloating, tv, true) && tv.type >= android.util.TypedValue.TYPE_FIRST_COLOR_INT
-                && tv.type <= android.util.TypedValue.TYPE_LAST_COLOR_INT) tv.data else app("app_background", 0xFF2B2930.toInt())
-        }
-        return listOf(surface, app("text_primary", 0xFFE6E0E9.toInt()), c.getColor(android.R.color.system_neutral2_200),
-            app("text_secondary", 0xFF938F99.toInt()), app("accent_primary", 0xFFD0BCFF.toInt()), AppUi.ERROR)
     }
 
     private companion object {

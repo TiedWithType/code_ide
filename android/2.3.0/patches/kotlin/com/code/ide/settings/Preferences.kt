@@ -129,10 +129,17 @@ class Preferences : Activity() {
     private fun updates() {
         val code = Updater.currentCode(this)
         row(null, t("update_installed"), Updater.currentName(this)) {}
-        lateinit var notesRow: Row
-        notesRow = row(null, t("update_release_notes"), t("update_checking")) {}
-        Updater.currentNotes(this) { notes ->
-            if (!isFinishing && !isDestroyed) notesRow.sub.text = notes
+        // REL1: w wierszu skrót opisu (bez znaczników), dotknięcie – podgląd Markdown
+        var notes: String? = null
+        val notesRow = row(null, t("update_release_notes"), t("update_checking")) {
+            notes?.let { com.code.ide.update.ReleaseNotes.show(this, t("update_release_notes"), it) }
+        }
+        notesRow.sub.maxLines = 3
+        notesRow.sub.ellipsize = android.text.TextUtils.TruncateAt.END
+        Updater.currentNotes(this) { text ->
+            if (isFinishing || isDestroyed) return@currentNotes
+            notes = text
+            notesRow.sub.text = com.code.ide.update.Markdown.plain(text)
         }
         choice(Updater.KEY_MODE, Updater.MODE_ASK, "update_mode", "update_mode",
             arrayOf(t("update_mode_ask"), t("update_mode_auto")), arrayOf(Updater.MODE_ASK, Updater.MODE_AUTO))

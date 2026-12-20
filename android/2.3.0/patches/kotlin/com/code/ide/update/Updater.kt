@@ -11,8 +11,6 @@ import android.net.Uri
 import android.os.Build
 import android.preference.PreferenceManager
 import android.provider.Settings
-import android.widget.ScrollView
-import android.widget.TextView
 import android.widget.Toast
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Ui
@@ -143,14 +141,8 @@ object Updater {
 
     /** Okno „Dostępna wersja”: zmiany z opisu wydania, Aktualizuj / Odrzuć (odrzucona wersja nie wraca przy starcie). */
     fun offer(a: Activity, r: Release) {
-        val notes = TextView(a).apply {
-            text = r.notes.ifEmpty { t(a, "update_no_notes") }
-            setTextIsSelectable(true)
-            val pad = Ui.dp(a, 24)
-            setPadding(pad, Ui.dp(a, 8), pad, 0)
-        }
         val b = AlertDialog.Builder(a)
-            .setView(ScrollView(a).apply { addView(notes) })
+            .setView(ReleaseNotes.view(a, r.notes.ifEmpty { t(a, "update_no_notes") }))   // REL1: Markdown
             .setPositiveButton(t(a, "update_install")) { _, _ -> install(a, r, auto = false) }
             .setNegativeButton(t(a, "update_dismiss")) { _, _ -> prefs(a).edit().putLong(KEY_SKIPPED, r.code).apply() }
         AppUi.show(AppUi.title(b, t(a, "update_available", r.name)))

@@ -527,6 +527,30 @@ fun appSpaceClear() {
     root.deleteRecursively(); outside.deleteRecursively()
 }
 
+/** REL1: opis wydania Markdown → HTML (escapowanie, bezpieczne linki, kotwice). */
+fun markdown() {
+    val M = com.code.ide.update.Markdown
+    eq("nagłówek z kotwicą", M.toHtml("## Polski"), "<h2 id=\"polski\">Polski</h2>\n")
+    eq("slug jak GitHub", M.slug("Code IDE 2.2.0 “Quill”"), "code-ide-220-quill")
+    eq("akapit z łamaniem", M.toHtml("a\nb"), "<p>a b</p>\n")
+    eq("lista", M.toHtml("- **A:** x\n- `b`"), "<ul>\n<li><strong>A:</strong> x</li>\n<li><code>b</code></li></ul>\n")
+    eq("lista numerowana", M.toHtml("1. a\n2. b"), "<ol>\n<li>a</li>\n<li>b</li></ol>\n")
+    eq("link https", M.inline("[Polski](#polski) · [x](https://a.b/c?d=1&e=2)"),
+        "<a href=\"#polski\">Polski</a> · <a href=\"https://a.b/c?d=1&amp;e=2\">x</a>")
+    eq("link javascript: → tekst", M.inline("[x](javascript:alert(1))"), "x)")
+    eq("HTML escapowany", M.inline("<script>alert('x')</script> & \""), "&lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt; &amp; &quot;")
+    eq("kod bez formatowania", M.inline("`<b>**x**</b>`"), "<code>&lt;b&gt;**x**&lt;/b&gt;</code>")
+    eq("kursywa, nie snake_case", M.inline("*a* b_c_d 2*3"), "<em>a</em> b_c_d 2*3")
+    eq("blok kodu", M.toHtml("```\n<a>\n  b\n```\npo"), "<pre><code>&lt;a&gt;\n  b</code></pre>\n<p>po</p>\n")
+    eq("cytat i linia", M.toHtml("> a\n> b\n\n---"), "<blockquote>a b</blockquote>\n<hr>\n")
+    eq("plain", M.plain("# T\n\n- **a** [l](#x)\n```\n"), "T\n• a l")
+    val notes = java.io.File(System.getProperty("syntax.examples") ?: "", "../../../android/2.2.0/RELEASE_NOTES.md")
+    val html = M.toHtml(notes.readText())
+    check("RELEASE_NOTES 2.2.0: kotwice english/polski", "id=\"english\"" in html && "id=\"polski\"" in html && "href=\"#polski\"" in html)
+    check("RELEASE_NOTES 2.2.0: bez surowych **", "**" !in html && "<script" !in html)
+    check("page: CSP bez skryptów", "default-src 'none'" in M.page("x", intArrayOf(0, 0xffffff, 0x888888, 0x00ff00)))
+}
+
 fun safNames() {
     // STOR1: jeden wpis na folder w storage.xml
     val T = com.code.ide.storage.SafTrees; fun E(l: String?, n: String?) = com.code.ide.storage.SafTrees.Entry(l, n)
@@ -998,7 +1022,7 @@ fun editorKeyFeatures() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "AppSpace" to ::appSpaceClear, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "AppSpace" to ::appSpaceClear, "Markdown" to ::markdown, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")

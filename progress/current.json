@@ -1,7 +1,7 @@
 {
  "last_commit": "",
  "current_commit": "",
- "progress": 94,
+ "progress": 100,
  "step_0": {
   "desc": "Wersja po v2.1.0: nowe prace (czcionka motywu, import ZIP, Ctrl+C/X/V/A, F4–F6) przenieść do android/2.2.0 przy pierwszym buildzie (SemVer wg VERSIONING.md); host-tests.yml i engine_dump.sh bez sztywnego 2.1.0",
   "done": true
@@ -81,6 +81,7 @@
  },
  "step_19": {
   "desc": "REL1: opis wydania (Ustawienia → Aktualizacje, okno „Dostępna wersja”) – podgląd Markdown w WebView po kliknięciu zamiast surowego tekstu",
-  "done": false
+  "done": true,
+  "note": "update/Markdown.kt (podzbiór GitHub: nagłówki z kotwicami jak GitHub, listy, cytaty, ```, `kod`, **/*, linki tylko https/http/#; całość escapowana) + ReleaseNotes.kt (WebView bez JS i sieci, CSP default-src 'none', kolory okna z AppUi.dialogColors – przeniesione z ColorPickerDialog); Ustawienia → Aktualizacje: skrót 3 linie (Markdown.plain), dotknięcie = podgląd; okno „Dostępna wersja” – podgląd. Test hosta Markdown (+16, w tym RELEASE_NOTES 2.2.0). DEVICE_TESTS 12 (n)."
  }
 }

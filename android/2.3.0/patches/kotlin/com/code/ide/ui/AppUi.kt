@@ -315,4 +315,16 @@ object AppUi {
     @JvmStatic
     fun title(builder: AlertDialog.Builder, title: CharSequence?): AlertDialog.Builder =
         builder.setIcon(0).setTitle(title)
+
+    /** Kolory okien aplikacji: powierzchnia okna, tekst, tekst drugorzędny, ramka pola, akcent, błąd (jak „Nie zapisuj”). */
+    @JvmStatic
+    fun dialogColors(c: Context): List<Int> {
+        fun app(name: String, def: Int) = AppUi.id(c, name, "color").takeIf { it != 0 }?.let { c.getColor(it) } ?: def
+        val surface = android.util.TypedValue().let { tv ->
+            if (c.theme.resolveAttribute(android.R.attr.colorBackgroundFloating, tv, true) && tv.type >= android.util.TypedValue.TYPE_FIRST_COLOR_INT
+                && tv.type <= android.util.TypedValue.TYPE_LAST_COLOR_INT) tv.data else app("app_background", 0xFF2B2930.toInt())
+        }
+        return listOf(surface, app("text_primary", 0xFFE6E0E9.toInt()), c.getColor(android.R.color.system_neutral2_200),
+            app("text_secondary", 0xFF938F99.toInt()), app("accent_primary", 0xFFD0BCFF.toInt()), AppUi.ERROR)
+    }
 }
