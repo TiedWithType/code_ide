@@ -104,6 +104,8 @@ object FileActions {
             state["currentDocument"] = a.currentDocument
             state["stateVersion"] = 1
             StateIo.write(a.applicationContext, state, "tabs.dat")
+            // AUD-B: pliki wymiany zamkniętych kart (po zapisie stanu żadna karta ich nie wskazuje)
+            com.code.ide.compat.PieceTable.pruneSpills(a.openDocuments.mapNotNull { it.spillFile() })
         } catch (e: Exception) {
         } catch (e: OutOfMemoryError) {   // BUF3: brak pamięci przy zapisie stanu nie zamyka aplikacji
             AppLog.e("CodeIDE", "saveState: OOM", e)

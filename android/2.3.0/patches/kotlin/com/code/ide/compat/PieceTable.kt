@@ -407,6 +407,9 @@ class PieceTable : CharSequence, Serializable {
     @Transient private var spillPath: String? = null
     @Transient private var spillVersion = -1L
 
+    /** Plik wymiany ostatniego zapisu stanu (null – tekst w strumieniu). */
+    internal fun spillFile(): String? = spillPath
+
     @Synchronized
     @Throws(IOException::class)
     private fun writeObject(out: ObjectOutputStream) {
@@ -532,6 +535,22 @@ class PieceTable : CharSequence, Serializable {
 
         /** Directory for spill files; null = always write into the stream. */
         @JvmField @Volatile var spillDir: File? = null
+
+        /**
+         * AUD-B: pliki wymiany, do których nie odwołuje się żadna otwarta karta ([live]) i starsze niż [minAgeMs]
+         * (kopia zapasowa tabs.dat.bak może jeszcze wskazywać nieco starszy plik). Zwraca liczbę usuniętych.
+         */
+        @JvmStatic
+        fun pruneSpills(live: Collection<String>, minAgeMs: Long = 3600_000L): Int {
+            val dir = spillDir ?: return 0
+            val keep = live.mapNotNull { try { File(it).canonicalPath } catch (e: Exception) { null } }.toSet()
+            val old = System.currentTimeMillis() - minAgeMs
+            var n = 0
+            dir.listFiles()?.forEach { f ->
+                if (f.name.startsWith("spill_") && f.lastModified() < old && f.canonicalPath !in keep && f.delete()) n++
+            }
+            return n
+        }
 
         @JvmField @Volatile var materializeListener: MaterializeListener? = null
 

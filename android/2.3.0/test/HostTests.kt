@@ -354,6 +354,12 @@ fun buf3() {
         eq("BUF3: odczyt z pliku wymiany = treść", q.toString(), p.toString())
         ser(q)
         eq("BUF3: karta po odczycie bez zmian – bez nowego pliku", dir.listFiles()!!.size, 2)
+        // AUD-B: sprzątanie – plik bieżącej karty zostaje, stary nieużywany znika, świeży nieużywany (kopia .bak) zostaje
+        eq("AUD-B: świeże pliki nie są usuwane", PieceTable.pruneSpills(listOf(q.spillFile()!!)), 0)
+        dir.listFiles()!!.forEach { it.setLastModified(System.currentTimeMillis() - 2 * 3600_000L) }
+        java.io.File(dir, "inny.txt").writeText("x"); java.io.File(dir, "inny.txt").setLastModified(0)
+        eq("AUD-B: usunięty tylko nieużywany plik wymiany", PieceTable.pruneSpills(listOf(q.spillFile()!!)), 1)
+        check("AUD-B: plik karty i obce pliki zostają", java.io.File(q.spillFile()!!).exists() && java.io.File(dir, "inny.txt").exists())
     } finally {
         PieceTable.spillDir = old
         dir.deleteRecursively()

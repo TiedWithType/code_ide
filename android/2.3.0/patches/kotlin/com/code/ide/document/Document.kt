@@ -164,6 +164,9 @@ class Document private constructor() : Serializable {
     /** BUF3: wersja treści – porównanie „czy zmieniono” bez materializacji. */
     fun textVersion(): Long = text.version()
 
+    /** Plik wymiany tekstu tej karty po ostatnim zapisie stanu (AUD-B: sprzątanie nieużywanych). */
+    internal fun spillFile(): String? = text.spillFile()
+
     fun setText(value: String) {
         text = PieceTable.of(value)
         lineIndex = null

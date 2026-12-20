@@ -188,9 +188,13 @@ object StorageAccess {
         return try {
             FileShare.getUriForFile(context, authority, file)
         } catch (e: IllegalArgumentException) {
-            val dir = File(context.cacheDir, "share")
+            // AUD-B: każda kopia w osobnym podkatalogu – wcześniejsze udostępnienie (jeszcze czytane przez odbiorcę)
+            // zostaje; podkatalogi starsze niż godzina usuwane
+            val root = File(context.cacheDir, "share")
+            val old = System.currentTimeMillis() - 3600_000L
+            root.listFiles()?.forEach { if (it.lastModified() < old) it.deleteRecursively() }
+            val dir = File(root, System.currentTimeMillis().toString(36) + "_" + System.nanoTime().toString(36))
             dir.mkdirs()
-            dir.listFiles()?.forEach { it.delete() }
             val copy = File(dir, UriBridge.safeName(file.name))
             file.copyTo(copy, overwrite = true)
             FileShare.getUriForFile(context, authority, copy)
