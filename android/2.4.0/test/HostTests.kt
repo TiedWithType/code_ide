@@ -33,6 +33,26 @@ private fun <T> eq(name: String, actual: T, expected: T) =
 
 private fun r(a: IntArray) = "${a[0]}..${a[1]}"
 
+/** Import skrótów Emmet i bloków kodu nie kasuje drugiego rodzaju (SNIP-MERGE). */
+fun snippetMergeKinds() {
+    val D = com.code.ide.emmet.SnippetData
+    fun SD() = com.code.ide.emmet.SnippetData()
+    fun base() = SD().apply { put("html", "card", "article", "g1", D.KIND_EMMET); put("html", "tpl", "<x>", "g2", D.KIND_TEXT); put("kotlin", "main", "fun main()", "", D.KIND_TEXT); addGroup("html", "g2") }
+    val inEmmet = SD().apply { put("html", "nav", "nav>ul", "n", D.KIND_EMMET); put("html", "tpl", "NOWY", "", D.KIND_TEXT); put("kotlin", "zz", "z", "", D.KIND_TEXT) }
+    var d = base(); var r = d.merge(inEmmet, D.REPLACE_ALL, D.KIND_EMMET)
+    check("SNIP-MERGE: zastąp Emmet zostawia bloki", d["html", "tpl"]?.body == "<x>" && d["kotlin", "main"] != null && d["html", "card"] == null && d["html", "nav"] != null && d["kotlin", "zz"] == null)
+    eq("SNIP-MERGE: licznik", r.toList(), listOf(1, 0, 0))
+    d = base(); r = d.merge(inEmmet.also { it.put("html", "card", "X", "", D.KIND_EMMET) }, D.MERGE_OVERWRITE, D.KIND_EMMET)
+    check("SNIP-MERGE: nadpisanie tylko tego rodzaju", d["html", "card"]?.body == "X" && d["html", "tpl"]?.body == "<x>")
+    val inText = SD().apply { put("html", "card", "BLOK", "", D.KIND_TEXT); put("css", "a", "b", "", D.KIND_TEXT) }
+    d = base(); r = d.merge(inText, D.MERGE_OVERWRITE, D.KIND_TEXT)
+    check("SNIP-MERGE: skrót innego rodzaju nie jest nadpisany", d["html", "card"]?.kind == D.KIND_EMMET && d["css", "a"] != null)
+    eq("SNIP-MERGE: pominięty", r.toList(), listOf(1, 0, 1))
+    d = base(); d.merge(inText, D.REPLACE_ALL, D.KIND_TEXT)
+    check("SNIP-MERGE: zastąp bloki zostawia Emmet", d["html", "card"] != null && d["html", "tpl"] == null && d["kotlin", "main"] == null)
+    eq("SNIP-MERGE: diff z rodzajem", base().diff(inEmmet, D.KIND_EMMET).toList(), listOf(1, 1))   // nav nowy, card koliduje
+}
+
 fun snippetData() {
     // v1: płaska mapa silnika Emmet (tylko tryby Emmet)
     val v1 = SnippetData.parse("""{"html":{"card":"div.card"},"java":{"x":"y"}}""")
@@ -286,6 +306,41 @@ fun longLines() {
     check("zwykła linia kolorowana", LongLines.markTokens(marker, null, h, seg(10)) !== null && h.getTokens() != null)
     h.init()
     check("długa linia pominięta, kontekst bez zmian", LongLines.markTokens(marker, ctx, h, seg(LongLines.MAX_HIGHLIGHT + 1)) === ctx && h.getTokens() == null)
+    // LONG2: okno długiej linii
+    eq("LONG2: okno w środku", LongLines.window(100, 50_000, 20_000, 21_000), (20_000 - LongLines.MARGIN) until (21_000 + LongLines.MARGIN))
+    eq("LONG2: okno przy początku", LongLines.window(100, 50_000, 0, 500)?.first, 100)
+    eq("LONG2: okno przy końcu", LongLines.window(100, 50_000, 49_000, 60_000)?.last, 50_099)
+    check("LONG2: bez fokusu / poza linią / za długa", LongLines.window(0, 50_000, -1, -1) == null &&
+        LongLines.window(0, 50_000, 60_000, 61_000) == null && LongLines.window(0, LongLines.MAX_TOKENIZE + 1, 0, 10) == null)
+    // Highlighter: zminifikowana linia koloruje się tylko w oknie, kontekst następnej linii bez zmian
+    val rs = com.code.ide.syntax.ParserRuleSet("t", "MAIN")
+    rs.addRule(com.code.ide.syntax.ParserRule.createSpanRule(0, "\"", 0, "\"", null, com.code.ide.syntax.Token.LITERAL1,
+        com.code.ide.syntax.ParserRule.MATCH_TYPE_RULE, true, false, "\\"))
+    val mk = com.code.ide.syntax.TokenMarker().apply { addRuleSet(rs) }
+    val min = "a=\"x\";".repeat(6000)   // 36 000 znaków w jednej linii
+    val text = min + "\nb=\"y\""
+    val lines = object : com.code.ide.syntax.HighlightLines {
+        override fun count() = 2
+        override fun start(line: Int) = if (line == 0) 0 else min.length + 1
+        override fun length(line: Int) = if (line == 0) min.length else 5
+        override fun lineForOffset(offset: Int) = if (offset <= min.length) 0 else 1
+    }
+    val spans = ArrayList<IntArray>()
+    val sink = object : com.code.ide.syntax.HighlightSink {
+        override fun clear(from: Int, to: Int) {}
+        override fun span(color: Int, from: Int, to: Int) { spans.add(intArrayOf(from, to)) }
+    }
+    val H = com.code.ide.syntax.Highlighter
+    fun pass(f: Int, t: Int) { spans.clear(); H.focusFrom = f; H.focusTo = t
+        try { H.run(mk, text, lines, com.code.ide.syntax.LineContextCache(), sink, { id -> if (id == 0) null else id }, -1, -1, 0, 1, false, -1, -1) }
+        finally { H.focusFrom = -1; H.focusTo = -1 } }
+    pass(-1, -1)
+    check("LONG2: bez okna długa linia bez koloru, krótka z kolorem", spans.isNotEmpty() && spans.all { it[0] > min.length })
+    pass(18_000, 18_500)
+    val inLong = spans.filter { it[1] <= min.length }
+    check("LONG2: kolory tylko w oknie", inLong.isNotEmpty() && inLong.all { it[0] >= 18_000 - LongLines.MARGIN && it[1] <= 18_500 + LongLines.MARGIN })
+    check("LONG2: limit spanów", inLong.size <= LongLines.MAX_SPANS)
+    check("LONG2: następna linia nadal kolorowana", spans.any { it[0] > min.length })
 }
 
 fun largeFiles() {
@@ -1057,7 +1112,7 @@ fun editorKeyFeatures() {
 }
 
 fun main() {
-    for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
+    for ((name, t) in listOf("SnippetData" to ::snippetData, "SnippetMerge" to ::snippetMergeKinds, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
                              "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "AppSpace" to ::appSpaceClear, "FileRefuse" to ::fileRefuse, "GoogleFonts" to ::googleFonts, "Markdown" to ::markdown, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "TagUndo" to ::tagUndo, "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }

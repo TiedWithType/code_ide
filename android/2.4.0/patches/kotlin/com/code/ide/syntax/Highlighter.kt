@@ -47,6 +47,10 @@ class LineContextCache {
  * carried the cached context forward (see [firstLine]); the result is identical (host test highlighterFromTop).
  */
 object Highlighter {
+    /** LONG2: widoczny zakres znaków (z układu edytora) dla długich linii; -1 = nieznany (długie linie bez koloru). */
+    @JvmField var focusFrom = -1
+    @JvmField var focusTo = -1
+
     @JvmStatic
     fun run(
         marker: TokenMarker, text: CharSequence, lines: HighlightLines, cache: LineContextCache, sink: HighlightSink,
@@ -87,6 +91,24 @@ object Highlighter {
                 try {
                     val handler = DefaultTokenHandler()
                     segment.set(text, lines.start(line), length)
+                    val window = if (length > LongLines.MAX_HIGHLIGHT) LongLines.window(offset, length, focusFrom, focusTo) else null
+                    if (window != null) {
+                        // LONG2: cała linia przez marker (budżet czasu regexów), spany tylko w oknie; kontekst bez zmian jak dotąd,
+                        // by wynik dla następnych linii nie zależał od przewinięcia
+                        marker.markTokens(context, handler, segment)
+                        var token = handler.getTokens()
+                        var spans = 0
+                        while (token != null && spans < LongLines.MAX_SPANS) {
+                            val from = maxOf(offset + token.offset, window.first)
+                            val to = minOf(offset + token.offset + token.length, window.last + 1)
+                            if (visible && from < to) {
+                                val color = colors.color(token.id.toInt())
+                                if (color != null) { sink.span(color, from, to); spans++ }
+                            }
+                            if (offset + token.offset > window.last) break
+                            token = token.next
+                        }
+                    } else {
                     context = LongLines.markTokens(marker, context, handler, segment)
                     var token = handler.getTokens()
                     while (token != null) {
@@ -95,6 +117,7 @@ object Highlighter {
                             if (color != null) sink.span(color, offset + token.offset, offset + token.offset + token.length)
                         }
                         token = token.next
+                    }
                     }
                 } catch (e: Exception) {
                 } catch (e: StackOverflowError) {   // PERF1: regex rekurencyjny na długiej linii – linia bez koloru, nie awaria

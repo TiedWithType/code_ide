@@ -68,8 +68,37 @@ class EditorHighlight private constructor(private val a: CodeActivity) : Runnabl
                     last = idx.lineForOffset(lay.getLineStart(last.coerceIn(0, top)))
                 }
             }
-            d.syntaxHighlight(e, theme(), start, end, first - a.highlightSize, last + a.highlightSize, change, a.applicationContext)
+            focus(e, r)
+            try {
+                d.syntaxHighlight(e, theme(), start, end, first - a.highlightSize, last + a.highlightSize, change, a.applicationContext)
+            } finally {
+                com.code.ide.syntax.Highlighter.focusFrom = -1; com.code.ide.syntax.Highlighter.focusTo = -1
+            }
         } catch (_: Exception) {}
+    }
+
+    /**
+     * LONG2: widoczny zakres znaków do kolorowania długich linii – przy zawijaniu od pierwszego do ostatniego wiersza ekranu,
+     * bez zawijania od lewej do prawej krawędzi widoku w wierszach na ekranie (najwyżej 200 wierszy).
+     */
+    private fun focus(e: ObservableEditText, r: Rect) {
+        val H = com.code.ide.syntax.Highlighter
+        val lay = e.layout ?: return
+        if (lay.lineCount == 0) return
+        val top = lay.lineCount - 1
+        val rowFirst = lay.getLineForVertical(r.top).coerceIn(0, top)
+        val rowLast = lay.getLineForVertical(r.bottom).coerceIn(rowFirst, top)
+        if (a.textWrap) {
+            H.focusFrom = lay.getLineStart(rowFirst); H.focusTo = lay.getLineEnd(rowLast)
+            return
+        }
+        var from = Int.MAX_VALUE; var to = -1
+        for (row in rowFirst..minOf(rowLast, rowFirst + 200)) {
+            if (lay.getLineEnd(row) - lay.getLineStart(row) <= com.code.ide.textops.LongLines.MAX_HIGHLIGHT) continue
+            from = minOf(from, lay.getOffsetForHorizontal(row, r.left.toFloat()))
+            to = maxOf(to, lay.getOffsetForHorizontal(row, r.right.toFloat()))
+        }
+        if (to >= 0) { H.focusFrom = from; H.focusTo = to }
     }
 
     companion object {

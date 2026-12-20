@@ -41,6 +41,12 @@ class FastHorizontalScrollView : HorizontalScrollView {
         val w = getChildMeasureSpec(wSpec, lp.leftMargin + lp.rightMargin + wUsed, lp.width)
         (child as ObservableEditText).fastMeasure(w, h)
     }
+
+    /** LONG2: przewinięcie w bok koloruje widoczny fragment długiej linii (zminifikowany kod). */
+    override fun onScrollChanged(x: Int, y: Int, oldX: Int, oldY: Int) {
+        super.onScrollChanged(x, y, oldX, oldY)
+        if (x != oldX) (context as? com.code.ide.CodeActivity)?.syntaxHighlight(-1, -1, false)
+    }
 }
 
 /** Pole tekstowe okien (szukaj/zamień, skróty): w trybie „surowe klawisze” bez podpowiedzi IME. */

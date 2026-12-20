@@ -276,8 +276,8 @@ abstract class SnippetListActivity : Activity() {
 
     private fun buildPreviewRows() {
         val p = pending ?: return
-        val d = data.diff(p.data)
-        row(R_NOTE, SnippetText.f(this, "import_summary", p.data.count(), d[0], d[1]))
+        val d = data.diff(p.data, kind)
+        row(R_NOTE, SnippetText.f(this, "import_summary", p.data.countKind(kind), d[0], d[1]))
         if (p.skipped > 0) {
             row(R_NOTE, SnippetText.f(this, "import_skipped", p.skipped))
             for (pr in p.problems) row(R_NOTE, "• " + SnippetText.problem(this, pr))
@@ -435,7 +435,7 @@ abstract class SnippetListActivity : Activity() {
     private fun applyImport() {
         val p = pending ?: return endPreview()
         val next = data.copy()
-        val r = next.merge(p.data, mergeHow)
+        val r = next.merge(p.data, mergeHow, kind)
         try {
             EmmetSnippets.save(this, next)
         } catch (e: IOException) {

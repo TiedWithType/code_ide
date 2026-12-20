@@ -11,6 +11,21 @@ import com.code.ide.syntax.TokenMarker
  */
 object LongLines {
     const val MAX_HIGHLIGHT = 10_000
+    /** LONG2: dłuższe linie (np. zminifikowany JS) – kolorowany tylko widoczny fragment ± [MARGIN], najwyżej [MAX_SPANS] spanów. */
+    const val MAX_TOKENIZE = 2_000_000
+    const val MARGIN = 3_000
+    const val MAX_SPANS = 3_000
+
+    /** Zakres (bezwzględny) do pokolorowania w długiej linii [lineStart, lineStart+length) albo null (poza widokiem / za długa). */
+    @JvmStatic
+    fun window(lineStart: Int, length: Int, focusFrom: Int, focusTo: Int): IntRange? {
+        if (length > MAX_TOKENIZE || focusFrom < 0 || focusTo < focusFrom) return null
+        val lineEnd = lineStart + length
+        if (focusTo < lineStart - MARGIN || focusFrom > lineEnd + MARGIN) return null
+        val from = maxOf(lineStart, focusFrom - MARGIN)
+        val to = minOf(lineEnd, focusTo + MARGIN)
+        return if (from < to) from until to else null
+    }
 
     @JvmStatic
     fun markTokens(marker: TokenMarker, context: TokenMarker.LineContext?, handler: TokenHandler, line: Segment): TokenMarker.LineContext? =
