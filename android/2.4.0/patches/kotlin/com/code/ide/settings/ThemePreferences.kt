@@ -242,7 +242,7 @@ open class ThemePreferences : Activity() {
             setPadding(dp(12f), dp(8f), dp(12f), dp(12f))
         }
         fun button(label: String, kind: Int, action: () -> Unit) = Ui.button(this, label, kind, action).apply { setPadding(dp(16f), 0, dp(16f), 0) }
-        fun lp() = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(4f) }
+        fun lp() = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(8f) }
         buttons.addView(button(str("theme_font", "Font"), AppUi.BTN_OUTLINED) { chooseFont(t) }, lp())
         buttons.addView(button(str("generic_delete", "Delete"), AppUi.BTN_DESTRUCTIVE) { confirmDelete(id) }, lp())
         buttons.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))

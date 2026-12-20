@@ -179,7 +179,7 @@ abstract class SnippetEditActivity : Activity() {
             setPadding(p, dp(6), p, dp(6))
             setBackgroundColor(screenBg)
         }
-        val weight = { LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(4); marginEnd = dp(4) } }
+        val weight = { LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(6); marginEnd = dp(6) } }
         saveButton = Ui.button(this, t("save"), AppUi.BTN_PRIMARY) { save() }
         bar.addView(saveButton, weight())
         if (existing != null) {

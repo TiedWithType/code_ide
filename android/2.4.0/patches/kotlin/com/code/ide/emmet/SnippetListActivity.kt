@@ -145,8 +145,8 @@ abstract class SnippetListActivity : Activity() {
             setPadding(p, p / 2, p, p / 2)
             visibility = View.GONE
         }
-        previewBar.addView(Ui.button(this, t("apply"), AppUi.BTN_PRIMARY) { applyImport() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(4) })
-        previewBar.addView(Ui.button(this, t("cancel"), AppUi.BTN_OUTLINED) { endPreview() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(4) })
+        previewBar.addView(Ui.button(this, t("apply"), AppUi.BTN_PRIMARY) { applyImport() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(6) })
+        previewBar.addView(Ui.button(this, t("cancel"), AppUi.BTN_OUTLINED) { endPreview() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(6) })
         root.addView(previewBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         undoBar = LinearLayout(this).apply {

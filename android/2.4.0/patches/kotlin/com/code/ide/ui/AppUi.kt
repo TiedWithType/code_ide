@@ -155,6 +155,12 @@ object AppUi {
                     which == DialogInterface.BUTTON_POSITIVE -> BTN_PRIMARY
                     else -> BTN_OUTLINED
                 })
+                val d = context.resources.displayMetrics.density
+                (it.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
+                    lp.marginStart = (6 * d).toInt(); lp.marginEnd = (6 * d).toInt()
+                    lp.topMargin = (12 * d).toInt(); lp.bottomMargin = (4 * d).toInt()
+                    it.layoutParams = lp
+                }
             }
         }
     }
@@ -174,7 +180,7 @@ object AppUi {
         val colors = dialogColors(c)
         val accent = colors[4]
         val shape = android.graphics.drawable.GradientDrawable().apply {
-            cornerRadius = 20 * d
+            cornerRadius = 8 * d   // jak „Utwórz” w oknie plików (file_dialog_create_button)
             when (kind) {
                 BTN_PRIMARY -> setColor(accent)
                 BTN_DESTRUCTIVE -> setColor(ERROR)
@@ -184,9 +190,10 @@ object AppUi {
         b.background = shape
         b.isAllCaps = false
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-        b.setTextColor(if (kind == BTN_OUTLINED) accent else colors[0])
+        b.setTextColor(if (kind == BTN_OUTLINED) accent else id(c, "launcher_background", "color").takeIf { it != 0 }?.let { c.getColor(it) } ?: colors[0])
+        b.setTypeface(b.typeface, Typeface.BOLD)
         b.minWidth = 0; b.minimumWidth = 0
-        b.minHeight = (40 * d).toInt(); b.minimumHeight = (40 * d).toInt()
+        b.minHeight = (48 * d).toInt(); b.minimumHeight = (48 * d).toInt()
         b.setPadding((16 * d).toInt(), 0, (16 * d).toInt(), 0)
         b.maxLines = 1
     }
