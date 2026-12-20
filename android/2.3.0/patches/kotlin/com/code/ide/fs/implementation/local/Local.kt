@@ -81,7 +81,7 @@ open class LocalFileSystem : FileSystem() {
     }
 
     /** Nazwa pliku/folderu: bez ścieżki (`/`, `\\`, `.`/`..`) i niepusta – nie wychodzi poza wybrany folder. */
-    private fun validName(name: String): String? {
+    protected fun validName(name: String): String? {
         val n = name.trim()
         return if (n.isEmpty() || n == "." || n == ".." || n.any { it == '/' || it == '\\' || it == '\u0000' }) null else n
     }

@@ -427,12 +427,23 @@ FEATURE_STRINGS = {
 }
 
 
+# STOR2/STOR3 (pamięć aplikacji, pamięć podręczna), REL1 (opis wydania jako Markdown)
+STORAGE_STRINGS = {
+    'values': {},
+    'values-pl': {},
+}
+
+
 # Napisy, których kod 2.2.0 potrzebuje: brakujące w bazie są dodawane (EN/PL), istniejące zostają; RENAME – nowa treść.
-STRINGS = {d: {**UPDATE_STRINGS[d], **SHORTCUT_STRINGS[d], **FEATURE_STRINGS[d]} for d in ('values', 'values-pl')}
+STRINGS = {d: {**UPDATE_STRINGS[d], **SHORTCUT_STRINGS[d], **FEATURE_STRINGS[d], **STORAGE_STRINGS[d]} for d in ('values', 'values-pl')}
 RENAME = {'values': {'pref_font_face': 'Font', 'theme_import_summary': 'A .json file or a .zip archive with the theme JSON and its fonts',
-                     'update_no_release': 'No release published yet'},  # CLEAN2: bez „kanału”
+                     'update_no_release': 'No release published yet',  # CLEAN2: bez „kanału”
+                     'storage_app_note': 'The app’s private files folder; internal files (open tabs, fonts, temporary copies) are hidden. '
+                                         'Removed when the app is uninstalled or its data is cleared.'},  # STOR2
           'values-pl': {'pref_font_face': 'Czcionka', 'theme_import_summary': 'Plik .json lub archiwum .zip z plikiem JSON motywu i czcionkami',
-                        'update_no_release': 'Brak opublikowanego wydania'}}
+                        'update_no_release': 'Brak opublikowanego wydania',
+                        'storage_app_note': 'Prywatny folder plików Code IDE; pliki wewnętrzne (otwarte karty, czcionki, kopie robocze) są '
+                                            'ukryte. Usuwany przy odinstalowaniu aplikacji lub czyszczeniu jej danych.'}}
 
 
 def esc_res(v):

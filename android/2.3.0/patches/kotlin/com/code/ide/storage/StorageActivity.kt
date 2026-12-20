@@ -70,7 +70,7 @@ class StorageActivity : Activity() {
         }
 
         header("storage_app")
-        row("ic_fs_app", AppUi.text(this, "file_system_app"), applicationInfo.dataDir, click = null)
+        row("ic_fs_app", AppUi.text(this, "file_system_app"), filesDir.absolutePath, click = null)
         note(AppUi.text(this, "storage_app_note"))
         AppUi.applyFont(list)
     }

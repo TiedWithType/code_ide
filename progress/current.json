@@ -1,7 +1,7 @@
 {
  "last_commit": "",
  "current_commit": "",
- "progress": 83,
+ "progress": 88,
  "step_0": {
   "desc": "Wersja po v2.1.0: nowe prace (czcionka motywu, import ZIP, Ctrl+C/X/V/A, F4–F6) przenieść do android/2.2.0 przy pierwszym buildzie (SemVer wg VERSIONING.md); host-tests.yml i engine_dump.sh bez sztywnego 2.1.0",
   "done": true
@@ -71,7 +71,8 @@
  },
  "step_17": {
   "desc": "STOR2: pamięć aplikacji w przeglądarce plików ograniczona do files/; ukryte pliki wewnętrzne (tabs.dat, state/, fonts/, pliki tymczasowe)",
-  "done": false
+  "done": true,
+  "note": "AppStorageFileSystem: korzeń filesDir; hidden() – tabs.dat*, state/, fonts/, ukryte człony, *.tmp/*.remote/*.new/*.bak w katalogu głównym; sprawdzane w getFiles, getLastFolder, createFile/Folder, download/upload (ścieżki kanoniczne). Napis storage_app_note i pomoc files.html. Test hosta AppStorage (+20). DEVICE_TESTS 10 (n)."
  },
  "step_18": {
   "desc": "STOR3: Ustawienia → Pamięć i foldery: zajętość pamięci podręcznej i danych, „Wyczyść pamięć podręczną”, „Wyczyść wszystkie dane” z ostrzeżeniem",
