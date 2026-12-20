@@ -73,9 +73,13 @@ open class ObservableEditText : EditText {
             d.setBounds(x - w / 2, top, x - w / 2 + w, bottom)
             d.draw(canvas)
         } else {
+            // TAG2c: textCursorDrawable="@null" w układzie edytora – kursor systemowy to linia „hairline” (1 px, STROKE,
+            // grubość 0) w kolorze tekstu w miejscu getPrimaryHorizontal − 0,5; drugi kursor rysowany identycznie
             mirrorPaint.color = currentTextColor
-            mirrorPaint.strokeWidth = resources.displayMetrics.density * 2f
-            canvas.drawLine(x.toFloat(), top.toFloat(), x.toFloat(), bottom.toFloat(), mirrorPaint)
+            mirrorPaint.style = android.graphics.Paint.Style.STROKE
+            mirrorPaint.strokeWidth = 0f
+            val hx = l.getPrimaryHorizontal(at) - 0.5f + compoundPaddingLeft
+            canvas.drawLine(hx, top.toFloat(), hx, bottom.toFloat(), mirrorPaint)
         }
     }
 
