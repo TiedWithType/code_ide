@@ -37,3 +37,4 @@ sh tools/size_report.sh OUT.apk BAZA_2.3.0.apk
 - `Code.IDE-2.4.0-47fc061c-emmet.apk` (EMM-PREV): SHA-256 `47fc061c980681e3673c8901a7f4b3df67d76ef289f7fd95822a046eccb31a9a`; `check_apk`: wszystko OK. Punkt 1 (aktualizacja do tej samej wersji) przeniesiony do 2.5.0 – da się go sprawdzić dopiero po opublikowaniu.
 - `Code.IDE-2.4.0-3090cc7f-ui.apk` (EMM-HELP, FMT2, BTN1): SHA-256 `3090cc7fb14383cf8c3c636c4442996159564baa02c98c9e6808de01ad55ea27`; check_apk OK, testy hosta 1249 OK.
 - `Code.IDE-2.4.0-e6ce5d40-ui.apk` (BTN1b: przyciski jak „Utwórz” w oknie plików – promień 8 dp, pogrubione, 48 dp, większe odstępy): SHA-256 `e6ce5d40daf93ec3be5a35c69c9a6d51e4e661d2982957d934e92a0c0016f368`; check_apk OK.
+- `Code.IDE-2.4.0-cadcd4d1-ui.apk` (BTN1c: powrót do kształtu 20 dp / 40 dp, bez pogrubienia i pionowych marginesów; zostaje odstęp poziomy 6 dp): SHA-256 `cadcd4d167a9ae84ac3a4c2e2d51524d01cd3ebbd299f3915c980fbc94d360bc`; check_apk OK.
