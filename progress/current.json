@@ -1,7 +1,7 @@
 {
  "last_commit": "",
  "current_commit": "",
- "progress": 86,
+ "progress": 90,
  "step_0": {
   "desc": "Wersja po v2.1.0: nowe prace (czcionka motywu, import ZIP, Ctrl+C/X/V/A, F4–F6) przenieść do android/2.2.0 przy pierwszym buildzie (SemVer wg VERSIONING.md); host-tests.yml i engine_dump.sh bez sztywnego 2.1.0",
   "done": true
@@ -91,7 +91,8 @@
  },
  "step_21": {
   "desc": "ANR1: usunąć z kodu przyczyny zawieszeń/awarii (ANR, crash) i logi crash reportów",
-  "done": false
+  "done": true,
+  "note": "Usunięte: MaterializeListener (służył tylko do logowania; licznik materializations) i Log.d w PieceTableFactory; printStackTrace w kontrolach PieceTableEditable (mGapLength); Log.e przy każdym zerowym spanie; sprzątanie state/ (listowanie i kasowanie plików wymiany) przeniesione z wątku głównego. Nie ma pliku raportów awarii ani własnego handlera – logi zostają tylko na ścieżkach błędów (AppLog, bez treści wyjątków). Przyczyny ANR z raportu niezidentyfikowane (brak stosu); pozostaje zapis stanu tabs.dat w onPause na wątku głównym – do rozważenia w audycie. DEVICE_TESTS 14 (n)."
  },
  "step_22": {
   "desc": "FONT2: DM Mono i Space Mono z Google Fonts (dostawca GMS) zamiast assets/fonts; Fantasque zostaje w APK",

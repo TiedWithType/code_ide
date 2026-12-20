@@ -392,12 +392,6 @@ class PieceTable : CharSequence, Serializable {
             sb.append(source, start[i], start[i] + len[i])
         }
         cache = sb.toString()
-        // The counter counts every materialization; the listener hears only the large ones.
-        materializations = materializations + 1
-        val listener = materializeListener
-        if (listener != null && total >= MATERIALIZE_NOTIFY_MIN) {
-            listener.onMaterialize(total, materializations)
-        }
         return cache!!
     }
 
@@ -520,15 +514,10 @@ class PieceTable : CharSequence, Serializable {
         }
     }
 
-    /** Called from [toString] when a large text (>= 262144 chars) is materialized; [count] = [materializations]. */
-    fun interface MaterializeListener {
-        fun onMaterialize(total: Int, count: Int)
-    }
 
     companion object {
         private const val serialVersionUID = 1L
         private const val MAX_PIECES = 2048
-        private const val MATERIALIZE_NOTIFY_MIN = 262144
 
         /** Above this many chars the text is spilled to a file when serialized (needs [spillDir]). */
         const val SPILL_THRESHOLD = 65536
@@ -552,9 +541,7 @@ class PieceTable : CharSequence, Serializable {
             return n
         }
 
-        @JvmField @Volatile var materializeListener: MaterializeListener? = null
 
-        @JvmField @Volatile var materializations: Int = 0
 
         @JvmStatic
         fun of(text: CharSequence): PieceTable {

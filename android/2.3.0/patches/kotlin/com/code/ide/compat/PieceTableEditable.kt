@@ -11,7 +11,6 @@ import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.TextUtils
 import android.text.TextWatcher
-import android.util.Log
 import java.lang.reflect.Array as JArray
 import java.util.IdentityHashMap
 
@@ -149,7 +148,6 @@ open class PieceTableEditable : CharSequence, GetChars, Spannable, Editable, App
         val delta = newLength - oldLength
         mCap = newLength
         mGapLength += delta
-        if (mGapLength < 1) Exception("mGapLength < 1").printStackTrace()
         if (mSpanCount != 0) {
             for (i in 0 until mSpanCount) {
                 if (mSpanStarts[i] > mGapStart) mSpanStarts[i] += delta
@@ -247,7 +245,6 @@ open class PieceTableEditable : CharSequence, GetChars, Spannable, Editable, App
 
         mGapStart += nbNewChars
         mGapLength -= nbNewChars
-        if (mGapLength < 1) Exception("mGapLength < 1").printStackTrace()
 
         mPT.replace(start, replacedLength, cs, csStart, csEnd)
 
@@ -601,7 +598,6 @@ open class PieceTableEditable : CharSequence, GetChars, Spannable, Editable, App
 
         // 0-length Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         if (flagsStart == POINT && flagsEnd == MARK && start == end) {
-            if (send) Log.e(TAG, "SPAN_EXCLUSIVE_EXCLUSIVE spans cannot have a zero length")
             return
         }
 
@@ -936,7 +932,6 @@ open class PieceTableEditable : CharSequence, GetChars, Spannable, Editable, App
         private const val SPAN_PARAGRAPH = 51
         private const val START_MASK = 240
         private const val START_SHIFT = 4
-        private const val TAG = "PieceTableEditable"
         private val sCachedIntBuffer: Array<IntArray?> = Array(6) { IntArray(0) }
 
         /** Returns [source] itself when it already is a [PieceTableEditable], otherwise a copy. */
