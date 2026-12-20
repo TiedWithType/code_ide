@@ -142,11 +142,12 @@ object LineComments {
     @JvmStatic
     fun at(text: CharSequence, at: Int, mode: Tokens, main: Tokens): Tokens {
         if (main.start != "<!--") return main
-        // cały tekst przed kursorem (pliki ≤ 1 MiB, akcja na żądanie): blok zaczęty dowolnie daleko wyżej
-        val before = text.subSequence(0, at).toString().lowercase(Locale.ROOT)
-        if (before.lastIndexOf("<?") > before.lastIndexOf("?>") && mode != main && mode.usable) return mode
-        if (before.lastIndexOf("<script") > before.lastIndexOf("</script")) return SCRIPT
-        if (before.lastIndexOf("<style") > before.lastIndexOf("</style")) return STYLE
+        // cały tekst przed kursorem (blok zaczęty dowolnie daleko wyżej), czytany oknem od kursora wstecz (AUD-E: bez toString)
+        val r = com.code.ide.compat.Chars.Reader(text)
+        fun last(s: String) = r.lastIndexOf(s, at, ignoreCase = true)
+        if (last("<?") > last("?>") && mode != main && mode.usable) return mode
+        if (last("<script") > last("</script")) return SCRIPT
+        if (last("<style") > last("</style")) return STYLE
         return main
     }
 

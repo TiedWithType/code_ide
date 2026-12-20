@@ -6,8 +6,6 @@ import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.text.Editable
 import android.text.TextWatcher
 import android.webkit.WebView
@@ -395,7 +393,7 @@ object EmmetBridge {
         val selectionEnd = editor.selectionEnd
         val offset: Int
         val original: String
-        val handler = Handler(Looper.getMainLooper())
+        val handler = com.code.ide.ui.Ui.main
         var closed = false
         private var engine: Engine? = null
         private val timeout = Runnable { fail("timeout") }

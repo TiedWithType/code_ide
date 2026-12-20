@@ -3,8 +3,6 @@ package com.code.ide.editor
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.text.TextUtils
 import android.view.View
 import android.widget.TextView
@@ -14,7 +12,7 @@ import com.code.ide.ui.AppUi
 class MessageBarController(private val bar: View, private val listener: MessageListener) {
     fun interface MessageListener { fun messageRead() }
 
-    private val handler = Handler(Looper.getMainLooper())
+    private val handler = com.code.ide.ui.Ui.main
     private val hide = Runnable { hideUndoBar(false) }
     private val animator = bar.animate()
     private val messageView: TextView = bar.findViewById(AppUi.id(bar.context, "undobar_message", "id"))

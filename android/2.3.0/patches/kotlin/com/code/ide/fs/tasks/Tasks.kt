@@ -5,8 +5,6 @@ package com.code.ide.fs.tasks
 import com.code.ide.util.AppLog
 import android.app.AlertDialog
 import android.content.Context
-import android.os.Handler
-import android.os.Looper
 import android.widget.Toast
 import com.code.ide.fs.exception.FSException
 import com.code.ide.fs.implementation.FSElement
@@ -70,7 +68,7 @@ abstract class FsTask<T> {
 
         @JvmStatic
         internal var main: Executor = object : Executor {
-            private val handler by lazy { Handler(Looper.getMainLooper()) }
+            private val handler get() = com.code.ide.ui.Ui.main
             override fun execute(command: Runnable) {
                 handler.post(command)
             }

@@ -102,9 +102,11 @@ object CustomModes {
                 if (qName == "SPAN_REGEXP") regexParent = false
             }
             fun checkRegex(tag: String, re: String) {
-                try { java.util.regex.Pattern.compile(re) } catch (e: java.util.regex.PatternSyntaxException) {
+                val p = try { java.util.regex.Pattern.compile(re) } catch (e: java.util.regex.PatternSyntaxException) {
                     if (errors.size < 10) errors.add("regex $tag: ${e.description} :: ${re.take(80)}")
+                    return
                 }
+                if (slowRegex(p, re) && errors.size < 10) errors.add("regex $tag: slow :: ${re.take(80)}")
             }
         }
         try {
@@ -121,6 +123,101 @@ object CustomModes {
         if (errors.isEmpty() && root != "MODE") errors.add("root")
         if (errors.isEmpty() && ruleSets == 0) errors.add("no_rules")
         return Check(errors, rules, ruleSets, props)
+    }
+
+    /**
+     * AUD-E (ReDoS): wyrażenie z wykładniczym nawracaniem (np. `(a+)+b`) zawiesiłoby wątek UI przy kolorowaniu – ICU nie
+     * da się przerwać. Próba przy imporcie: find() na ciągach 8…24 powtórzeń znaków z wyrażenia (+ znak, który nie pasuje);
+     * czas rośnie z długością, więc pierwsza próba ponad [SLOW_MS] (powtórzona – nie przypadkowa pauza GC) odrzuca tryb.
+     */
+    fun slowRegex(p: java.util.regex.Pattern, re: String): Boolean {
+        if (nestedQuantifier(re)) return true
+        val chars = LinkedHashSet<Char>()
+        for (c in re) if (c.isLetterOrDigit() || c in " \t_-.,:;/\\\"'<>=#@$%&*+!?()[]{}") chars.add(c)
+        chars.addAll(listOf('a', '1', ' ', '_'))
+        val probes = chars.take(24)
+        fun ms(s: String): Long { val t = System.nanoTime(); p.matcher(s).find(); return (System.nanoTime() - t) / 1_000_000 }
+        var n = 8
+        while (n <= 24) {
+            for (c in probes) {
+                val s = c.toString().repeat(n) + "\u0001"
+                if (ms(s) > SLOW_MS && ms(s) > SLOW_MS) return true
+            }
+            n += 4
+        }
+        return false
+    }
+
+    const val SLOW_MS = 50L
+
+    /**
+     * Statycznie (niezależnie od silnika – Java 9+ zapamiętuje pętle, ICU na Androidzie nie): grupa z kwantyfikatorem
+     * nieograniczonym (*, +, {n,}), której alternatywa składa się tylko z atomów z kwantyfikatorem, ma w środku
+     * kwantyfikator nieograniczony i jest pojedynczym atomem albo ma atom opcjonalny (?, *, {0,…}) – `(a+)+`,
+     * `(\\w+\\s?)+`, `(\\d+,?)*`. Obowiązkowy separator (`(?:_[0-9]+)*`, `((x)?::)*`) albo `(\\s+\\w+)+` przechodzą.
+     */
+    fun nestedQuantifier(re: String): Boolean {
+        class G { var danger = false; var count = 0; var allQ = true; var opt = false; var unb = false
+            fun endAlt() { if (count > 0 && allQ && unb && (count == 1 || opt)) danger = true; count = 0; allQ = true; opt = false; unb = false }
+        }
+        val stack = ArrayList<G>()
+        fun unboundedAt(j: Int): Boolean = j < re.length && (re[j] == '*' || re[j] == '+' ||
+            (re[j] == '{' && Regex("""\{\d*,\}""").find(re, j)?.range?.first == j))
+        fun atom(end: Int) {   // atom kończy się przed [end]; kwantyfikator za nim
+            val g = stack.lastOrNull() ?: return
+            g.count++
+            val q = if (end < re.length) re[end] else ' '
+            when {
+                q == '?' || q == '*' || re.startsWith("{0", end) -> g.opt = true
+                q == '+' || q == '{' -> {}
+                else -> g.allQ = false
+            }
+            if (unboundedAt(end)) g.unb = true
+        }
+        var i = 0
+        while (i < re.length) {
+            when (re[i]) {
+                '\\' -> { i += 2; atom(i) }
+                '[' -> {
+                    var j = i + 1
+                    if (j < re.length && re[j] == '^') j++
+                    if (j < re.length && re[j] == ']') j++
+                    while (j < re.length && re[j] != ']') { if (re[j] == '\\') j++; j++ }
+                    i = j + 1; atom(i)
+                }
+                '(' -> {
+                    stack.add(G())
+                    i++
+                    if (i < re.length && re[i] == '?') {   // (?: (?= (?! (?<= (?<! (?<name> (?i)
+                        i++
+                        if (i + 1 < re.length && re[i] == '<' && re[i + 1] != '=' && re[i + 1] != '!') { while (i < re.length && re[i] != '>') i++; i++ }
+                        else { while (i < re.length && re[i] != ':' && re[i] != ')' && re[i] != '=' && re[i] != '!') i++; if (i < re.length && re[i] != ')') i++ }
+                    }
+                }
+                ')' -> {
+                    val g = stack.removeLastOrNull()
+                    i++
+                    if (g != null) {
+                        g.endAlt()
+                        if (g.danger && unboundedAt(i)) return true
+                        atom(i)
+                    }
+                }
+                '|' -> { stack.lastOrNull()?.endAlt(); i++ }
+                '*', '+', '?' -> { i++; if (i < re.length && (re[i] == '?' || re[i] == '+')) i++ }
+                '{' -> { val e = re.indexOf('}', i); i = if (e < 0) re.length else e + 1 }
+                '^', '$' -> i++
+                else -> { i++; atom(i) }
+            }
+        }
+        return false
+    }
+
+    /** AUD-E: zapis przez plik tymczasowy i rename – przerwany zapis nie zostawia uciętego catalog.json. */
+    private fun writeAtomic(f: File, text: String) {
+        val t = File(f.parentFile, f.name + ".tmp")
+        t.writeText(text)
+        if (!t.renameTo(f)) { t.delete(); throw java.io.IOException("rename ${f.name}") }
     }
 
     /** Dodaje własne tryby do [ModeProvider.instance] (po katalogu wbudowanym; nazwa wbudowana nie jest nadpisywana). */
@@ -171,7 +268,7 @@ object CustomModes {
         if (trial.isNotEmpty()) { tmp.delete(); return trial.joinToString("\n") }
         val f = File(d, "${entry.name}.xml")
         if (!tmp.renameTo(f)) { f.delete(); if (!tmp.renameTo(f)) { tmp.delete(); return "io" } }
-        File(d, CATALOG).writeText(catalogJson(all + entry))
+        try { writeAtomic(File(d, CATALOG), catalogJson(all + entry)) } catch (e: Exception) { return "io" }
         register(context)
         return null
     }
@@ -180,7 +277,7 @@ object CustomModes {
     fun remove(context: Context, name: String) {
         val d = dir(context)
         File(d, "$name.xml").delete()
-        File(d, CATALOG).writeText(catalogJson(list(context).filter { it.name != name }))
+        writeAtomic(File(d, CATALOG), catalogJson(list(context).filter { it.name != name }))
         val m = ModeProvider.instance.getMode(name)
         if (m?.getProperty("custom") != null) ModeProvider.instance.removeMode(name)
         try { com.code.ide.theme.Theme.loadModeCatalog(context) } catch (e: Exception) { AppLog.e("CodeIDE", "catalog", e) }

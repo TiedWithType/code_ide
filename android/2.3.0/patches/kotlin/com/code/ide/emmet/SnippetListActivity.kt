@@ -5,8 +5,6 @@ import android.content.Intent
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.Gravity
 import android.view.Menu
 import android.view.MenuItem
@@ -74,7 +72,7 @@ abstract class SnippetListActivity : Activity() {
     private var undoSnapshot: SnippetData? = null
     private var preview = false
     private var mergeHow = SnippetData.MERGE_KEEP
-    private val ui = Handler(Looper.getMainLooper())
+    private val ui = com.code.ide.ui.Ui.main
     private val hideUndo = Runnable { undoBar.visibility = View.GONE; undoSnapshot = null }
 
     override fun onCreate(state: Bundle?) {

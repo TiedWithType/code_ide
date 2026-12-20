@@ -133,10 +133,12 @@ object Symbols {
         val s = if (text.length > MAX_CHARS) text.subSequence(0, MAX_CHARS).toString() else text.toString()
         val lineStarts = lineStarts(s)
         val hits = HashMap<Int, Symbol>()   // jeden symbol na linię: pierwsza pasująca reguła wygrywa
-        for (rule in rulesFor(mode)) {
+        rules@ for (rule in rulesFor(mode)) {
+            if (cancelled()) break   // AUD-E: anulowanie także między regułami bez trafień
             val m = rule.pattern.matcher(s)
             while (m.find()) {
-                if (hits.size >= MAX_SYMBOLS || cancelled()) break
+                if (cancelled()) break@rules
+                if (hits.size >= MAX_SYMBOLS) break
                 val name = group(m, "name")?.trim()?.takeIf { it.isNotEmpty() } ?: (if (rule.kind == "object") "Companion" else continue)
                 val kind = group(m, "kind")?.trim()?.takeIf { it.isNotEmpty() } ?: rule.kind
                 if (name in C_LIKE_SKIP) continue

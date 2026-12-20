@@ -9,8 +9,8 @@ object EditorKeyFeatures {
     /** Zwraca zakres kolejnego wystąpienia zaznaczenia albo słowa pod kursorem; wyszukiwanie zawija na początek. */
     @JvmStatic
     fun nextOccurrence(text: CharSequence, selectionStart: Int, selectionEnd: Int): IntArray? {
-        val value = text.toString()
-        if (value.isEmpty()) return null
+        val value = com.code.ide.compat.Chars.Reader(text)   // AUD-E: okno zamiast toString() całości
+        if (value.length == 0) return null
         var start = minOf(selectionStart, selectionEnd).coerceIn(0, value.length)
         var end = maxOf(selectionStart, selectionEnd).coerceIn(0, value.length)
         if (start == end) {
@@ -28,11 +28,8 @@ object EditorKeyFeatures {
         if (needle.isEmpty()) return null
         val after = value.indexOf(needle, end)
         if (after >= 0) return intArrayOf(after, after + needle.length)
-        var before = value.indexOf(needle)
-        while (before >= 0) {
-            if (before + needle.length <= start) return intArrayOf(before, before + needle.length)
-            before = value.indexOf(needle, before + 1)
-        }
+        val before = value.indexOf(needle, 0)
+        if (before >= 0 && before + needle.length <= start) return intArrayOf(before, before + needle.length)
         return null
     }
 
@@ -42,8 +39,8 @@ object EditorKeyFeatures {
     /** Dopasowuje nawias pod kursorem (lub bezpośrednio przed nim), ignorując komentarze i napisy. */
     @JvmStatic
     fun matchingBracket(text: CharSequence, cursor: Int): Int? {
-        val value = text.toString()
-        if (value.isEmpty()) return null
+        val value = com.code.ide.compat.Chars.Reader(text)   // AUD-E: okno zamiast toString() całości
+        if (value.length == 0) return null
         val target = when {
             cursor in 0 until value.length && isBracket(value[cursor]) -> cursor
             cursor - 1 in 0 until value.length && isBracket(value[cursor - 1]) -> cursor - 1

@@ -3,8 +3,6 @@ package com.code.ide.editor
 import com.code.ide.CodeActivity
 
 import android.graphics.Rect
-import android.os.Handler
-import android.os.Looper
 import android.view.ViewTreeObserver
 import com.code.ide.document.Document
 import com.code.ide.theme.Theme
@@ -15,7 +13,7 @@ import com.code.ide.compat.LineIndex
  * zakres zmian, po krótkiej przerwie koloruje widoczne linie ± highlightSize. Jedna instancja na aktywność (pole shTask).
  */
 class EditorHighlight private constructor(private val a: CodeActivity) : Runnable {
-    private val handler = Handler(Looper.getMainLooper())
+    private val handler = com.code.ide.ui.Ui.main
     /** Początek zmienionego zakresu od ostatniego kolorowania (-1: brak). */
     var start = -1
         private set

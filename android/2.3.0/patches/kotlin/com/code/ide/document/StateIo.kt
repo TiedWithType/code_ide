@@ -52,7 +52,7 @@ object AtomicStore {
         "java.lang.Enum", "java.util.ArrayList", "java.util.Vector", "java.util.HashMap", "java.util.LinkedHashMap",
         "java.io.File")
 
-    /** Klasy dozwolone w zapisanym stanie: własne, wybrane JDK (JDK), tablice i typy proste – inne = błąd odczytu. */
+    /** Klasy dozwolone w zapisanym stanie: własne z pakietów stanu ([OWN]), wybrane JDK (JDK), tablice i typy proste – inne = błąd odczytu. */
     @JvmStatic
     fun allowed(name: String): Boolean {
         val n = name.trimStart('[')
@@ -61,8 +61,11 @@ object AtomicStore {
             val elem = n.removePrefix("L").removeSuffix(";")
             return n.startsWith("L") && (elem == "java.lang.Object" || allowed(elem))
         }
-        return n.startsWith("com.code.ide.") || n in JDK
+        return OWN.any { n.startsWith(it) } || n in JDK
     }
+
+    /** AUD-E: własne klasy tylko z pakietów stanu (Document/Change/BOM, PieceTable, FSElement/FileSystem i podklasy SAF/pamięci aplikacji). */
+    private val OWN = listOf("com.code.ide.document.", "com.code.ide.compat.", "com.code.ide.fs.", "com.code.ide.storage.")
 
     private fun readOne(file: File): Any? =
         object : ObjectInputStream(FileInputStream(file)) {

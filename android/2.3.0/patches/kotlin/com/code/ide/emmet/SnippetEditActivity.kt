@@ -5,8 +5,6 @@ import android.app.Activity
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.text.SpannableStringBuilder
 import android.util.TypedValue
 import com.code.ide.theme.Theme
@@ -81,7 +79,7 @@ abstract class SnippetEditActivity : Activity() {
     private var deleteButton: Button? = null
     private lateinit var saveButton: Button
     protected lateinit var theme: Theme
-    protected val handler = Handler(Looper.getMainLooper())
+    protected val handler = com.code.ide.ui.Ui.main
     private val highlightRun = Runnable { highlightNow() }
     private var issues: List<BlockSyntax.Issue> = emptyList()
     private var confirmedLint = false
@@ -370,7 +368,7 @@ abstract class SnippetEditActivity : Activity() {
     }
 
     override fun onDestroy() {
-        handler.removeCallbacksAndMessages(null)
+        handler.removeCallbacks(highlightRun)
         super.onDestroy()
     }
 

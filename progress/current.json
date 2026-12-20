@@ -1,7 +1,7 @@
 {
  "last_commit": "",
  "current_commit": "",
- "progress": 75,
+ "progress": 83,
  "step_0": {
   "desc": "Wersja po v2.1.0: nowe prace (czcionka motywu, import ZIP, Ctrl+C/X/V/A, F4–F6) przenieść do android/2.2.0 przy pierwszym buildzie (SemVer wg VERSIONING.md); host-tests.yml i engine_dump.sh bez sztywnego 2.1.0",
   "done": true
@@ -45,7 +45,8 @@
  },
  "step_12": {
   "desc": "AUD-E (audyt 2.2.0, otwarte, niskie): import trybu – limit czasu regexów (ReDoS własnego trybu, CustomModes/TokenMarker); StateIo – zawęzić listę klas com.code.ide.* do klas stanu; CustomModes catalog.json i plik trybu – zapis atomowy; Modes.kt:164 log bez subst; Symbols – anulowanie także bez trafień; EditorKeyFeatures.nextOccurrence/matchingBracket i LineComments.at – okno zamiast toString() całości; 8× Handler(Looper.getMainLooper()) → Ui.main; LineIndex.ofWithEof bez użycia",
-  "done": false
+  "done": true,
+  "note": "Wszystkie 8 punktów; ReDoS: heurystyka statyczna (Java 9+ na hoście nie jest wykładnicza dla (a+)+b, ICU tak) + próba czasowa; 222 tryby wbudowane bez fałszywych alarmów. Test hosta AudE."
  },
  "step_13": {
   "desc": "BUILD2 (audyt 2.2.0): release.yml/build.yml – uruchamiać tools/check_apk.sh (z npm ci w android/emmet) przed publikacją; SHA-256 bazowego APK przypięty; podpis w osobnym kroku (sekret nie w env narzędzi budujących); prerelease daily usuwa właściciel ręcznie (sesja: 403)",

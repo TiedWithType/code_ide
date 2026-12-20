@@ -161,7 +161,7 @@ class ModeProvider {
     fun loadMode(mode: Mode, context: Context) {
         loadMode(context, mode, object : XModeHandler(mode.getName(), context) {
             override fun error(what: String, subst: Any?) {
-                Log.e(TAG, "${mode.getName()}: $what $subst")
+                Log.e(TAG, "${mode.getName()}: $what")   // AUD-E: bez subst (treść z pliku trybu)
             }
 
             override fun getTokenMarker(modeName: String): TokenMarker? = getMode(modeName)?.getTokenMarker(context)

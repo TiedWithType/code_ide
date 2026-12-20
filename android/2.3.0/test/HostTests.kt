@@ -840,7 +840,9 @@ fun previewUnmark() {
 fun stateAllowlist() {
     val S = com.code.ide.document.AtomicStore
     eq("Stan: klasa własna", S.allowed("com.code.ide.document.Document"), true)
-    eq("Stan: java i tablice", listOf(S.allowed("java.util.ArrayList"), S.allowed("[I"), S.allowed("[Ljava.lang.String;"), S.allowed("[[Lcom.code.ide.X;")), listOf(true, true, true, true))
+    eq("Stan: java i tablice", listOf(S.allowed("java.util.ArrayList"), S.allowed("[I"), S.allowed("[Ljava.lang.String;"), S.allowed("[[Lcom.code.ide.document.X;")), listOf(true, true, true, true))
+    eq("Stan: własne klasy tylko z pakietów stanu (AUD-E)", listOf(S.allowed("com.code.ide.storage.SafFileSystem"), S.allowed("com.code.ide.fs.implementation.local.LocalFile"),
+        S.allowed("com.code.ide.compat.PieceTable"), S.allowed("com.code.ide.ui.Ui"), S.allowed("com.code.ide.emmet.EmmetBridge"), S.allowed("[Lcom.code.ide.update.X;")), listOf(true, true, true, false, false, false))
     eq("Stan: obce klasy odrzucone", listOf(S.allowed("androidx.foo.Bar"), S.allowed("org.apache.Gadget"), S.allowed("[Landroidx.foo.Bar;")), listOf(false, false, false))
     eq("Stan: JDK tylko z listy (AUD2-2)", listOf(S.allowed("java.util.Vector"), S.allowed("java.io.File"), S.allowed("java.net.URL"), S.allowed("java.util.PriorityQueue"), S.allowed("kotlin.Pair"), S.allowed("[Ljava.net.URL;")), listOf(true, true, false, false, false, false))
     // zapis i odczyt jak tabs.dat: HashMap → ArrayList → Vector (undo, tablica Object[] w środku), File, Integer, enum
@@ -953,7 +955,7 @@ fun editorKeyFeatures() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "PathGuard" to ::pathGuard, "Perf1" to ::perf1)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
@@ -1583,5 +1585,38 @@ fun perf1() {
         check("PERF1: $mode 10k – budżet czasu linii", ms < 1000 && mk.regex.skipped > 0) { "$ms ms" }
     }
     for (n in added) MP.removeMode(n)
+}
+
+/** AUD-E: ReDoS własnego trybu, Chars.Reader (okno zamiast toString), anulowanie Symbols. */
+fun audE() {
+    val C = com.code.ide.syntax.CustomModes
+    fun mode(re: String) = "<MODE><RULES><SEQ_REGEXP TYPE=\"DIGIT\">$re</SEQ_REGEXP></RULES></MODE>".toByteArray()
+    check("AUD-E: (a+)+b odrzucone (ReDoS)", C.validate(mode("(a+)+b")).errors.any { "slow" in it })
+    check("AUD-E: (\\w+\\s?)+$ odrzucone", C.validate(mode("(\\w+\\s?)+$")).errors.any { "slow" in it })
+    check("AUD-E: zwykły regex przyjęty", C.validate(mode("[0-9]+(?:_[0-9]+)*")).ok)
+    eq("AUD-E: heurystyka zagnieżdżonych kwantyfikatorów", listOf("(a+)+b", "(\\d+,?)*x", "(?:a|b+)+c", "((\\w+)?::)*x", "(\\s+\\w+)+", "(?:_[0-9]+)*", "[(a+)]+", "\\(a+\\)+").map { C.nestedQuantifier(it) },
+        listOf(true, true, true, false, false, false, false, false))
+    System.getProperty("modes.xml")?.let { dir ->
+        val t0 = System.nanoTime(); var n = 0
+        val slow = java.io.File(dir).listFiles { f -> f.name.endsWith(".xml") }!!.sortedBy { it.name }.filter { f -> n++; C.validate(f.readBytes()).errors.any { "slow" in it } }.map { it.name }
+        for (f in slow) for (m in Regex("<(SEQ_REGEXP|EOL_SPAN_REGEXP|BEGIN)[^>]*>(.*?)</\\1>").findAll(java.io.File(dir, f).readText())) {
+            val re = m.groupValues[2].replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'").replace("&amp;", "&")
+            if (C.nestedQuantifier(re)) println("  AUD-E slow? $f: ${re.take(140)}")
+        }
+        eq("AUD-E: tryby wbudowane bez fałszywego „slow” ($n)", slow, emptyList<String>())
+        println("  AUD-E: próba ReDoS $n trybów: ${(System.nanoTime() - t0) / 1_000_000} ms")
+    }
+    // Chars.Reader: wyszukiwanie przez granicę bloku 8192 w obie strony
+    val text = "x".repeat(8190) + "<script>" + "y".repeat(9000) + "</SCRIPT>" + "z".repeat(100)
+    val r = com.code.ide.compat.Chars.Reader(StringBuilder(text))
+    eq("Reader.indexOf przez granicę bloku", r.indexOf("<script>", 0), text.indexOf("<script>"))
+    eq("Reader.lastIndexOf bez rozróżniania wielkości", r.lastIndexOf("</script", text.length, ignoreCase = true), text.lowercase().lastIndexOf("</script"))
+    eq("Reader.lastIndexOf do pozycji", r.lastIndexOf("<script", 8195, ignoreCase = true), -1)
+    eq("Reader.substring", r.substring(8188, 8200), text.substring(8188, 8200))
+    eq("LineComments.at: <script> przez granicę bloku", LineComments.at(text, 17200, LineComments.Tokens(null, "<!--", "-->"), LineComments.Tokens(null, "<!--", "-->")).line, "//")
+    val big = "a(" + "b".repeat(20000) + ")c"
+    eq("matchingBracket bez toString (20k)", com.code.ide.editor.EditorKeyFeatures.matchingBracket(StringBuilder(big), 1), big.length - 2)
+    eq("nextOccurrence bez toString", com.code.ide.editor.EditorKeyFeatures.nextOccurrence(StringBuilder("foo " + "x".repeat(9000) + " foo"), 0, 3)?.toList(), listOf(9005, 9008))
+    eq("Symbols: anulowane przed pierwszą regułą", com.code.ide.textops.Symbols.find("java", "class A {}\nclass B {}") { true }.size, 0)
 }
 

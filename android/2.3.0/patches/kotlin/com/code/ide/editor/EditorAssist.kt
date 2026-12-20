@@ -9,8 +9,6 @@ import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
-import android.os.Handler
-import android.os.Looper
 import android.text.Editable
 import android.text.TextUtils
 import android.text.TextWatcher
@@ -58,7 +56,7 @@ import com.code.ide.ui.Ui
  * rozwinięciu skrótem klawiszy, „Zamknij”/„Ukryj”, zaznaczeniu tekstu albo gdy dla słowa nic nie pasuje.
  */
 class EditorAssist private constructor(private val activity: Activity, private val editor: EditText) : TextWatcher {
-    private val handler = Handler(Looper.getMainLooper())
+    private val handler = com.code.ide.ui.Ui.main
     private var generation = 0
     private var busy = false
     private var closed = false

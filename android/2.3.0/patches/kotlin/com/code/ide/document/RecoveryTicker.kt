@@ -1,8 +1,6 @@
 package com.code.ide.document
 
 import android.app.Activity
-import android.os.Handler
-import android.os.Looper
 import android.text.Editable
 import android.text.TextWatcher
 import android.widget.EditText
@@ -14,7 +12,7 @@ class RecoveryTicker private constructor(
     private val editor: EditText,
     private val save: Runnable,
 ) : TextWatcher, Runnable {
-    private val handler = Handler(Looper.getMainLooper())
+    private val handler = com.code.ide.ui.Ui.main
     private var dirty = true
 
     override fun run() {

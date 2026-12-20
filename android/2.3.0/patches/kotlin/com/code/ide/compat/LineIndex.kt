@@ -2,12 +2,10 @@ package com.code.ide.compat
 
 /**
  * Line table of a text: start offset and length (without `\n`) of each line.
- * With [ofWithEof] an extra sentinel line is appended (start = length + 1, length = 3).
  * [updated] re-scans only the lines touched by an edit.
  */
 class LineIndex private constructor(
     private var text: CharSequence,
-    private val eof: Boolean,
     prebuilt: Boolean,
 ) {
     private var starts = IntArray(0)
@@ -68,12 +66,11 @@ class LineIndex private constructor(
                 lineStart = i + 1
             }
         }
-        if (eof || lineStart < n || l.size == 0) l.add(lineStart, n - lineStart)
-        if (eof) l.add(n + 1, 3)
+        if (lineStart < n || l.size == 0) l.add(lineStart, n - lineStart)
         finish(l, n)
     }
 
-    /** Number of entries (including the EOF sentinel, if any). */
+    /** Number of lines. */
     fun count(): Int = lineCount
 
     fun length(line: Int): Int = lens[line]
@@ -84,7 +81,7 @@ class LineIndex private constructor(
 
     /** Line containing [offset] (binary search over line starts). */
     fun lineForOffset(offset: Int): Int {
-        val lines = if (eof) lineCount - 1 else lineCount
+        val lines = lineCount
         if (lines > 1 && offset > 0) {
             val last = lines - 1
             var lo = 0
@@ -106,8 +103,8 @@ class LineIndex private constructor(
         if (newText != null && offset >= 0 && removed >= 0 && offset <= textLen && offset + removed <= textLen) {
             val end = offset + removed
             val delta = (inserted?.length ?: 0) - removed
-            val lines = if (eof) lineCount - 1 else lineCount
-            if (lines <= 0) return LineIndex(newText, eof, false)
+            val lines = lineCount
+            if (lines <= 0) return LineIndex(newText, false)
             val last = lines - 1
             val first = maxOf(0, minOf(lineForOffset(offset), last))
             val endLine = maxOf(first, minOf(lineForOffset(minOf(textLen, end)), last)) + 1
@@ -128,21 +125,17 @@ class LineIndex private constructor(
                 for (i in endLine until lines) l.add(starts[i] + delta, lens[i])
             } else {
                 val n = newText.length
-                if (eof || lineStart < n || l.size == 0) l.add(lineStart, n - lineStart)
+                if (lineStart < n || l.size == 0) l.add(lineStart, n - lineStart)
             }
-            if (eof) l.add(newText.length + 1, 3)
-            val result = LineIndex(newText, eof, true)
+            val result = LineIndex(newText, true)
             result.finish(l, newText.length)
             return result
         }
-        return LineIndex(newText ?: "", eof, false)
+        return LineIndex(newText ?: "", false)
     }
 
     companion object {
         @JvmStatic
-        fun of(text: CharSequence): LineIndex = LineIndex(text, false, false)
-
-        @JvmStatic
-        fun ofWithEof(text: CharSequence): LineIndex = LineIndex(text, true, false)
+        fun of(text: CharSequence): LineIndex = LineIndex(text, false)
     }
 }
