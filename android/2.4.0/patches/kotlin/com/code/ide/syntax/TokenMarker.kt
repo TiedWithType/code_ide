@@ -478,7 +478,9 @@ internal class LineRegex {
 
     fun reset(s: Segment, always: Boolean = false) {
         release(); seg = s; base = s.offset; len = s.count
-        deadline = if (always || len > CHUNK) System.nanoTime() + BUDGET_MS * 1_000_000L else 0L
+        // własny tryb (always): budżet tylko dla dłuższych linii i z zapasem – krótka linia nie traci kolorów przez pauzę GC/zimny start
+        deadline = if (len > CHUNK) System.nanoTime() + BUDGET_MS * 1_000_000L
+            else if (always && len > CUSTOM_MIN) System.nanoTime() + CUSTOM_BUDGET_MS * 1_000_000L else 0L
     }
 
     fun release() {
@@ -519,5 +521,7 @@ internal class LineRegex {
         @JvmField internal var CHUNK = 2048
         @JvmField internal var WINDOW = 1024
         @JvmField internal var BUDGET_MS = 100L
+        private const val CUSTOM_MIN = 200
+        private const val CUSTOM_BUDGET_MS = 300L
     }
 }

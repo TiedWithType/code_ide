@@ -51,6 +51,8 @@ class Document private constructor() : Serializable {
     private var mFile: FSFile? = null
     @Transient private var mMode: Mode? = null
     @Transient private var mTokenMarker: TokenMarker? = null
+    /** SYN2b: tryb wybrany ręcznie (z listy) – zapisywany z kartą (pole dodane; stare strumienie dają null), by po restarcie nie wracało zgadywanie. */
+    private var forcedMode: String? = null
     private var redo: Vector<Change> = Vector()
     private var scrollPositionX = 0
     private var scrollPositionY = 0
@@ -278,6 +280,7 @@ class Document private constructor() : Serializable {
         if (ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(context)
         mMode = ModeProvider.instance.getMode(modeName)
         mTokenMarker = mMode?.getTokenMarker(context)
+        forcedMode = if (mMode != null) modeName else null
         predictable = false   // wybór użytkownika: bez zgadywania z treści
         clearNext = true
     }
@@ -305,10 +308,16 @@ class Document private constructor() : Serializable {
         if (mTokenMarker != null && !predictable) return
         if (ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(context)
         if (mTokenMarker == null && predictedAt < 0) {
+            val forced = forcedMode?.let { ModeProvider.instance.getMode(it) }
+            if (forced != null) {   // SYN2b: ręczny wybór przeżywa restart aplikacji
+                predictable = false
+                setMode(forced, context)
+                return
+            }
             val preferred = getExtension()?.let {
                 @Suppress("DEPRECATION")
                 PreferenceManager.getDefaultSharedPreferences(context).getString("syntax.$it", null)
-            }
+            }?.takeIf { ModeProvider.instance.getMode(it) != null }   // usunięty tryb własny: wykrywanie od nowa
             if (preferred != null) {
                 predictable = false
                 setMode(ModeProvider.instance.getMode(preferred), context)
