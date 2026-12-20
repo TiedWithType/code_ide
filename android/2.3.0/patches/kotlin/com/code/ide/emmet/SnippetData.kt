@@ -327,7 +327,7 @@ class SnippetData {
             val out = Parsed()
             val structured = root.optJSONObject("snippets") != null && (root.has("version") || root.has("format"))
             val anyLanguage = structured && root.optInt("version", 2) >= 3
-            val body = if (structured) root.optJSONObject("snippets")!! else root
+            val body = if (structured) root.optJSONObject("snippets") ?: root else root
             for (mode in body.keys()) {
                 val accepted = if (anyLanguage) isLanguage(mode) else isMode(mode)
                 if (!accepted) {
@@ -336,11 +336,11 @@ class SnippetData {
                     addProblem(out, "problem_mode", mode)
                     continue
                 }
-                var mo = body.opt(mode) as? JSONObject
-                if (mo == null) { out.skipped++; addProblem(out, "problem_type", mode); continue }
-                (mo.opt("snippets") as? JSONObject)?.let { mo = it } // konfiguracja Emmet
-                for (key in mo!!.keys()) {
-                    val v = mo!!.opt(key)
+                val outer = body.opt(mode) as? JSONObject
+                if (outer == null) { out.skipped++; addProblem(out, "problem_type", mode); continue }
+                val mo = outer.opt("snippets") as? JSONObject ?: outer // konfiguracja Emmet
+                for (key in mo.keys()) {
+                    val v = mo.opt(key)
                     var b: String? = null
                     var g = ""
                     var kind = defaultKind(mode)
@@ -359,8 +359,8 @@ class SnippetData {
                         } else err = "err_body_empty"
                     }
                     if (err == null) err = validateGroup(g)
-                    if (err != null) { out.skipped++; addProblem(out, "problem_entry", "$mode · $key"); continue }
-                    out.data.put(mode, key, b!!, g, kind)
+                    if (err != null || b == null) { out.skipped++; addProblem(out, "problem_entry", "$mode · $key"); continue }
+                    out.data.put(mode, key, b, g, kind)
                     if (out.data.count() > MAX_SNIPPETS) throw FormatException("import_fail_many")
                 }
             }

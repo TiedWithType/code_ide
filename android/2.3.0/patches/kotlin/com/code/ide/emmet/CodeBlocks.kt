@@ -104,7 +104,7 @@ object CodeBlocks {
         }
         val p = if (names.isEmpty()) null else {
             if (last < key.length) { src.append(Regex.escape(key.substring(last))); parts.add(key.substring(last)) }
-            Pattern(key, names, key.substring(0, VAR.find(key)!!.range.first), Regex(src.append('$').toString()), parts)
+            Pattern(key, names, key.substring(0, VAR.find(key)?.range?.first ?: 0), Regex(src.append('$').toString()), parts)
         }
         patterns[key] = p
         p
@@ -128,7 +128,7 @@ object CodeBlocks {
             val i = names.indexOf(name(it))
             when {
                 i < 0 -> it.value
-                field[i] == 0 -> values!![i]!! // wynik lambdy jest wstawiany dosłownie
+                field[i] == 0 -> values?.getOrNull(i) ?: it.value // wynik lambdy jest wstawiany dosłownie
                 else -> "\${" + field[i] + ":" + names[i] + "}"
             }
         }
@@ -287,7 +287,7 @@ object CodeBlocks {
             }
         }
         val keys = fields.keys.filter { it != 0 }.sorted()
-        val ordered = keys.map { fields[it]!! }.toMutableList()
+        val ordered = keys.map { fields.getValue(it) }.toMutableList()
         val mirrorList = keys.map { mirrors[it].orEmpty() }.toMutableList()
         val final = fields[0]
         if (ordered.isNotEmpty()) { ordered.add(final ?: intArrayOf(out.length, out.length)); mirrorList.add(emptyList()) }

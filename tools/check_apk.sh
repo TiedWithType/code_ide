@@ -47,7 +47,7 @@ fi
 python3 -I "$REL/patches/apply.py" --unpack-modes "$W/d/assets/syntax"   # od 2.1.0: modes.bin → modes/ (bez modes.bin nic)
 M=$(python3 -I "$REL/patches/apply.py" --check-modes "$W/d/assets/syntax/modes" "$ROOT/assets/syntax/modes" 2>&1 | tail -1)
 case "$M" in *"różnice: 0"*) ok "$M (= assets/syntax/modes)";; *) bad "$M";; esac
-mkdir "$W/cls" "$W/syn" && cp -r "$ROOT/assets/syntax/tests" "$ROOT/assets/syntax/examples" "$ROOT"/assets/syntax/*.dtd "$W/syn/" 2>/dev/null
+mkdir "$W/cls" "$W/syn" && cp -r "$ROOT/assets/syntax/tests" "$ROOT/assets/syntax/examples" "$W/syn/"
 cp -r "$W/d/assets/syntax/modes" "$W/syn/modes"
 # 2.0.0: tryby w APK skompilowane (CompiledXml) → XML dla narzędzi jEdit; starsze APK mają XML
 head -c 4 "$W/syn/modes/catalog" | grep -q CIDM && python3 -I "$REL/patches/apply.py" --decompile-modes "$W/syn/modes"

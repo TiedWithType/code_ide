@@ -1,7 +1,7 @@
 {
  "last_commit": "",
  "current_commit": "",
- "progress": 58,
+ "progress": 66,
  "step_0": {
   "desc": "Wersja po v2.1.0: nowe prace (czcionka motywu, import ZIP, Ctrl+C/X/V/A, F4–F6) przenieść do android/2.2.0 przy pierwszym buildzie (SemVer wg VERSIONING.md); host-tests.yml i engine_dump.sh bez sztywnego 2.1.0",
   "done": true
@@ -31,8 +31,8 @@
   "done": true
  },
  "step_7": {
-  "desc": "SYN5: audit.py hash-chars-miss (sas.xml, stata.xml), 28 trybów comment-without-rule, domyślny katalog audit.py, check_apk.sh *.dtd, PathGuard.normalize, usunąć !! w SnippetData/CodeBlocks",
-  "done": false
+  "desc": "SYN5: audit.py hash-chars-miss (sas.xml, stata.xml), 28 trybów comment-without-rule, domyślny katalog audit.py, check_apk.sh *.dtd, PathGuard.normalize, usunąć !! w SnippetData/CodeBlocks — 2.3.0: audit.py – domyślny katalog, reguły komentarzy przez IMPORT/DELEGATE i regexy (28 fałszywych alarmów → 0), sas.xml (&+), stata.xml (\\w+\\() zgodne z HASH_CHAR(S); check_apk bez *.dtd; PathGuard.contains po normalize() (test hosta); bez !! w SnippetData/CodeBlocks; tokeny silnika identyczne z 2.2.0",
+  "done": true
  },
  "step_8": {
   "desc": "BUILD1: bramka release.yml – sprawdzać RELEASE_NOTES.md i istnienie tagu PREV; CODE_MAP K= nagłówek na bieżące wydanie",
