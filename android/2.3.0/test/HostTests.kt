@@ -502,6 +502,23 @@ fun cutOff() {
 }
 
 fun safNames() {
+    // STOR1: jeden wpis na folder w storage.xml
+    val T = com.code.ide.storage.SafTrees; fun E(l: String?, n: String?) = com.code.ide.storage.SafTrees.Entry(l, n)
+    val a = "content://x/tree/a"; val b = "content://x/tree/b"; val gone = "content://x/tree/gone"
+    val old = mapOf("saf_labels:$a" to "home", "saf_names:$a" to "Termux", "saf_labels:$b" to "Docs",
+        "saf_labels:$gone" to "x", "saf_names:$gone" to "y", "saf:$gone" to "{\"label\":\"x\"}", "inne" to "zostaje")
+    val (put, drop) = T.plan(old, setOf(a, b))
+    eq("STOR1: scalone wpisy", put.mapValues { T.decode(it.value) },
+        mapOf("saf:$a" to E("home", "Termux"), "saf:$b" to E("Docs", null)))
+    eq("STOR1: usunięte stare i bez zgody", drop, setOf("saf_labels:$a", "saf_names:$a", "saf_labels:$b",
+        "saf_labels:$gone", "saf_names:$gone", "saf:$gone"))
+    val now = mapOf("saf:$a" to "{\"label\":\"home\",\"name\":\"Mój\"}", "saf_names:$a" to "Stara")
+    eq("STOR1: istniejący wpis ma pierwszeństwo", T.plan(now, setOf(a)).first.mapValues { T.decode(it.value) },
+        mapOf("saf:$a" to E("home", "Mój")))
+    eq("STOR1: nic do zrobienia", T.plan(mapOf("saf:$a" to "{\"label\":\"home\"}"), setOf(a)), emptyMap<String, String>() to emptySet<String>())
+    eq("STOR1: JSON w obie strony", T.decode(T.encode(E("a\"b", "ż"))), E("a\"b", "ż"))
+    eq("STOR1: pusty wpis", T.encode(E(null, null)), null)
+    eq("STOR1: uszkodzony JSON", T.decode("{"), E(null, null))
     val clean = com.code.ide.storage.SafTrees::cleanName
     eq("null", clean(null), null)
     eq("puste", clean("   "), null)

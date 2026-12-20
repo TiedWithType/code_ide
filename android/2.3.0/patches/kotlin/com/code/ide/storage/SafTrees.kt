@@ -6,18 +6,28 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import java.util.Locale
 
-/** Lista folderów SAF z trwałą zgodą (źródłem prawdy są uprawnienia ContentResolver). */
+/**
+ * Lista folderów SAF z trwałą zgodą (źródłem prawdy są uprawnienia ContentResolver). W shared_prefs `storage` każdy
+ * folder ma jeden wpis `saf:<uri>` = JSON {"label": nazwa od dostawcy, "name": własna nazwa} (STOR1; do 2.2.0 dwa wpisy
+ * `saf_labels:<uri>` i `saf_names:<uri>` – scalane przy pierwszym odczycie, wpisy folderów bez zgody są usuwane).
+ */
 object SafTrees {
     private const val PREFS = "storage"
-    private const val KEY = "saf_labels"
-    private const val NAME = "saf_names"
+    internal const val ENTRY = "saf:"
+    internal const val OLD_LABEL = "saf_labels:"
+    internal const val OLD_NAME = "saf_names:"
+    private const val LABEL = "label"
+    private const val CUSTOM = "name"
     const val MAX_NAME = 60
 
     @JvmStatic
-    fun list(context: Context): List<Uri> = context.contentResolver.persistedUriPermissions
-        .filter { it.isReadPermission && it.isWritePermission && DocumentsContract.isTreeUri(it.uri) }
-        .sortedBy { label(context, it.uri).lowercase(Locale.ROOT) }
-        .map { it.uri }
+    fun list(context: Context): List<Uri> {
+        val trees = context.contentResolver.persistedUriPermissions
+            .filter { it.isReadPermission && it.isWritePermission && DocumentsContract.isTreeUri(it.uri) }
+            .map { it.uri }
+        tidy(context, trees.map { it.toString() }.toSet())
+        return trees.sortedBy { label(context, it).lowercase(Locale.ROOT) }
+    }
 
     @JvmStatic
     fun granted(context: Context, tree: Uri): Boolean = context.contentResolver.persistedUriPermissions
@@ -30,9 +40,7 @@ object SafTrees {
         return try {
             val mode = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
             context.contentResolver.takePersistableUriPermission(tree, mode)
-            queryLabel(context, tree)?.let { name ->
-                context.getSharedPreferences(PREFS, 0).edit().putString(KEY + ":" + tree, name).apply()
-            }
+            queryLabel(context, tree)?.let { name -> put(context, tree, entry(context, tree).copy(label = name)) }
             true
         } catch (e: SecurityException) {
             false
@@ -46,7 +54,8 @@ object SafTrees {
                 Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         } catch (e: SecurityException) {
         }
-        context.getSharedPreferences(PREFS, 0).edit().remove(KEY + ":" + tree).remove(NAME + ":" + tree).apply()
+        val t = tree.toString()
+        prefs(context).edit().remove(ENTRY + t).remove(OLD_LABEL + t).remove(OLD_NAME + t).apply()
     }
 
     /** Nazwa na liście folderów: własna (jeśli nadana) albo nazwa od dostawcy. */
@@ -55,21 +64,88 @@ object SafTrees {
 
     /** Nazwa podana przez dostawcę przy dodaniu folderu (np. „home” dla Termux). */
     @JvmStatic
-    fun providerLabel(context: Context, tree: Uri): String =
-        context.getSharedPreferences(PREFS, 0).getString(KEY + ":" + tree, null) ?: fallbackLabel(tree)
+    fun providerLabel(context: Context, tree: Uri): String = entry(context, tree).label ?: fallbackLabel(tree)
 
     @JvmStatic
-    fun customName(context: Context, tree: Uri): String? =
-        context.getSharedPreferences(PREFS, 0).getString(NAME + ":" + tree, null)
+    fun customName(context: Context, tree: Uri): String? = entry(context, tree).name
 
     /** Własna nazwa folderu; pusta albo równa nazwie dostawcy przywraca nazwę dostawcy. */
     @JvmStatic
     fun rename(context: Context, tree: Uri, name: String?) {
         val clean = cleanName(name)
-        val edit = context.getSharedPreferences(PREFS, 0).edit()
-        if (clean == null || clean == providerLabel(context, tree)) edit.remove(NAME + ":" + tree)
-        else edit.putString(NAME + ":" + tree, clean)
+        val e = entry(context, tree)
+        put(context, tree, e.copy(name = if (clean == null || clean == providerLabel(context, tree)) null else clean))
+    }
+
+    /** Wpis folderu: nazwa od dostawcy i własna. */
+    data class Entry(val label: String?, val name: String?)
+
+    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, 0)
+
+    private fun entry(context: Context, tree: Uri): Entry = decode(prefs(context).getString(ENTRY + tree, null))
+
+    private fun put(context: Context, tree: Uri, e: Entry) {
+        val t = tree.toString()
+        val edit = prefs(context).edit().remove(OLD_LABEL + t).remove(OLD_NAME + t)
+        encode(e)?.let { edit.putString(ENTRY + t, it) } ?: edit.remove(ENTRY + t)
         edit.apply()
+    }
+
+    /** Scalenie starych wpisów i usunięcie wpisów folderów bez zgody (jedna transakcja, tylko gdy jest co zmienić). */
+    private fun tidy(context: Context, trees: Set<String>) {
+        val p = prefs(context)
+        val (put, drop) = plan(p.all, trees)
+        if (put.isEmpty() && drop.isEmpty()) return
+        val edit = p.edit()
+        drop.forEach { edit.remove(it) }
+        put.forEach { (k, v) -> edit.putString(k, v) }
+        edit.apply()
+    }
+
+    /**
+     * Zmiany w shared_prefs: (wpisy do zapisania, klucze do usunięcia). Stare `saf_labels:`/`saf_names:` łączą się z
+     * `saf:` tego samego folderu (istniejący wpis `saf:` ma pierwszeństwo); wpisy folderów spoza [trees] są usuwane.
+     */
+    @JvmStatic
+    internal fun plan(all: Map<String, *>, trees: Set<String>): Pair<Map<String, String>, Set<String>> {
+        val drop = HashSet<String>()
+        val merged = LinkedHashMap<String, Entry>()
+        for ((k, v) in all) {
+            val (tree, kind) = when {
+                k.startsWith(ENTRY) -> k.substring(ENTRY.length) to 0
+                k.startsWith(OLD_LABEL) -> k.substring(OLD_LABEL.length) to 1
+                k.startsWith(OLD_NAME) -> k.substring(OLD_NAME.length) to 2
+                else -> continue
+            }
+            if (kind != 0 || tree !in trees) drop.add(k)
+            if (kind == 0 || tree !in trees) continue
+            val s = (v as? String)?.takeIf { it.isNotEmpty() } ?: continue
+            val e = merged[tree] ?: decode(all[ENTRY + tree] as? String)
+            merged[tree] = if (kind == 1) e.copy(label = e.label ?: s) else e.copy(name = e.name ?: s)
+        }
+        val put = LinkedHashMap<String, String>()
+        for ((tree, e) in merged) {
+            val text = encode(e)
+            if (text != null) { put[ENTRY + tree] = text; drop.remove(ENTRY + tree) } else drop.add(ENTRY + tree)
+        }
+        return put to drop
+    }
+
+    @JvmStatic
+    internal fun decode(text: String?): Entry = try {
+        val o = org.json.JSONObject(text ?: return Entry(null, null))
+        Entry(o.optString(LABEL).ifEmpty { null }, o.optString(CUSTOM).ifEmpty { null })
+    } catch (e: org.json.JSONException) {
+        Entry(null, null)
+    }
+
+    @JvmStatic
+    internal fun encode(e: Entry): String? {
+        if (e.label == null && e.name == null) return null
+        val o = org.json.JSONObject()
+        e.label?.let { o.put(LABEL, it) }
+        e.name?.let { o.put(CUSTOM, it) }
+        return o.toString()
     }
 
     /** Jedna linia bez znaków sterujących, najwyżej [MAX_NAME] znaków; pusta = null. */

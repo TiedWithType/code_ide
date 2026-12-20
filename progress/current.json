@@ -1,7 +1,7 @@
 {
  "last_commit": "",
  "current_commit": "",
- "progress": 77,
+ "progress": 83,
  "step_0": {
   "desc": "Wersja po v2.1.0: nowe prace (czcionka motywu, import ZIP, Ctrl+C/X/V/A, F4–F6) przenieść do android/2.2.0 przy pierwszym buildzie (SemVer wg VERSIONING.md); host-tests.yml i engine_dump.sh bez sztywnego 2.1.0",
   "done": true
@@ -66,7 +66,8 @@
  },
  "step_16": {
   "desc": "STOR1: shared_prefs/storage.xml – jeden wpis na folder SAF (scalone saf_labels/saf_names w JSON), migracja starych kluczy",
-  "done": false
+  "done": true,
+  "note": "SafTrees: wpis saf:<uri> = JSON {label, name}; plan() scala saf_labels/saf_names (istniejący saf: ma pierwszeństwo) i usuwa wpisy folderów bez zgody, wołane z list(); remove/rename/add na jednym wpisie. Test hosta SafNames (+7). DEVICE_TESTS 9 (n)."
  },
  "step_17": {
   "desc": "STOR2: pamięć aplikacji w przeglądarce plików ograniczona do files/; ukryte pliki wewnętrzne (tabs.dat, state/, fonts/, pliki tymczasowe)",
