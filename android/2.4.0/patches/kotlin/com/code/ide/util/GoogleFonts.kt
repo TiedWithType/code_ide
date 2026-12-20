@@ -138,9 +138,9 @@ object GoogleFonts {
     @JvmStatic
     fun requestAny(c: Context, specs: List<Spec>, done: () -> Unit) {
         val next = specs.firstOrNull { typeface(c, it) == null } ?: return
-        request(c, next, { ok ->
-            if (ok) done() else requestAny(c, specs.dropWhile { it !== next }.drop(1), done)
-        })
+        val rest = specs.dropWhile { it !== next }.drop(1)
+        val started = request(c, next, { ok -> if (ok) done() else requestAny(c, rest, done) })
+        if (!started) requestAny(c, rest, done)   // już nieudane w tym procesie: następna z listy
     }
 
     /** Pobieranie w tle; wynik trafia do czekających (na wątku UI) i wyczyszczenie wpisu, by kolejny wybór mógł ponowić. */
@@ -173,7 +173,9 @@ object GoogleFonts {
             .minByOrNull { Math.abs(it.weight - s.weight) }?.uri ?: return false
         val tmp = File(dir, target.name + ".part")
         val input = c.contentResolver.openInputStream(uri) ?: return false
-        input.use { st -> tmp.outputStream().use { out -> st.copyTo(out, 16 * 1024) } }
+        try {
+            input.use { st -> tmp.outputStream().use { out -> st.copyTo(out, 16 * 1024) } }
+        } catch (e: java.io.IOException) { tmp.delete(); return false }
         val head = ByteArray(4)
         val ok = tmp.length() in 12..CustomFonts.MAX_BYTES && tmp.inputStream().use { it.read(head) } == 4 &&
             CustomFonts.kind(head) != null &&

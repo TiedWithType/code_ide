@@ -74,7 +74,7 @@ object EditorLook {
         a.textEditor.inputType = if (p.getBoolean("spellCheck", false)) SPELL else PLAIN
         val editorFont = FontUtils.getTypeface(a.applicationContext, p.getString("fontFace", FontTypes.DroidSans))
         // czcionka motywu: pierwsza dostępna z listy fonts; brak – czcionka edytora
-        val tf = (a.currentTheme as? Theme)?.let { FontUtils.themeTypeface(a.applicationContext, it.getFonts()) { spellAndFont(a) } } ?: editorFont
+        val tf = (a.currentTheme as? Theme)?.let { FontUtils.themeTypeface(a.applicationContext, it.getFonts()) { if (!a.isFinishing && !a.isDestroyed) spellAndFont(a) } } ?: editorFont
         if (tf != a.textEditor.typeface) {
             FontUtils.setFont(a.textEditor, tf)
             FontUtils.setFont(a.lineNumbers, tf)

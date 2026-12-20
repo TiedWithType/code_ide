@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Code IDE 2.4.0 (baza: opublikowany APK 2.3.0, apktool d; łatki 2.3.0 działają też na bazie 2.3.0) – łatki przyrostowe po v2.1.0: F4–F6 i Ctrl+C/X/V/A (napisy),
+"""Code IDE 2.4.0 (baza: opublikowany APK 2.3.0, apktool d) – łatki przyrostowe po v2.1.0: F4–F6 i Ctrl+C/X/V/A (napisy),
 czcionki edytora z repo assets/fonts (odchudzane), motywy z repo assets/themes, tryby z repo assets/syntax + mapa rozszerzeń (SYN3),
 CLEAN1 (DTD, martwe klasy R), „Czcionka” zamiast „Krój czcionki”, pomoc z numerem wersji.
 

@@ -100,8 +100,11 @@ class ThemeCard(context: Context) : LinearLayout(context) {
 
     private fun dp(v: Int) = Ui.dp(context, v)
 
+    private var bound: Theme? = null
+
     private fun themeFont(theme: Theme): Typeface {
-        return FontUtils.themeTypeface(context, theme.getFonts()) { setFontPreservingSize(themeFont(theme)) } ?: editorFont(context).first
+        bound = theme
+        return FontUtils.themeTypeface(context, theme.getFonts()) { if (bound === theme) setFontPreservingSize(themeFont(theme)) } ?: editorFont(context).first
     }
 
     private fun setFontPreservingSize(face: Typeface) {

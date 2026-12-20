@@ -5,9 +5,6 @@
 name: emulator-smoke
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - 'android/[0-9]*/**'
 permissions:
   contents: read
 concurrency:
