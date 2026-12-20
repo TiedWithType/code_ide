@@ -67,6 +67,9 @@ class EmmetSnippetEditActivity : SnippetEditActivity() {
             val v = try { JSONObject(result ?: "null") } catch (e: Exception) { null }
             when {
                 v == null -> { hidePreview(); setEmmetFail(false) }   // silnik niedostępny
+                // EMM-PREV: treść nie jest poprawnym skrótem Emmet (np. HTML ze spacjami) – silnik rozwija nazwę robocza jak tag;
+                // zamiast „<cideqpreview></cideqpreview>” ostrzeżenie „brak rozwinięcia”
+                v.optBoolean("ok") && v.optString("text").contains(PREVIEW_KEY) -> { hidePreview(); setEmmetFail(true) }
                 v.optBoolean("ok") -> {
                     val fields = ArrayList<IntArray>()
                     v.optJSONArray("fields")?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.let { fields.add(intArrayOf(it.optInt("start"), it.optInt("end"))) } }
