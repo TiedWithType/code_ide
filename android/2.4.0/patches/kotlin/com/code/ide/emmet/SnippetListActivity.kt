@@ -144,6 +144,7 @@ abstract class SnippetListActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             setPadding(p, p / 2, p, p / 2)
             visibility = View.GONE
+            isBaselineAligned = false
         }
         previewBar.addView(Ui.button(this, t("apply"), AppUi.BTN_PRIMARY) { applyImport() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(6) })
         previewBar.addView(Ui.button(this, t("cancel"), AppUi.BTN_OUTLINED) { endPreview() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(6) })

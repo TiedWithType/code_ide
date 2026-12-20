@@ -67,7 +67,7 @@ class Preferences : Activity() {
         page = intent.getStringExtra(EXTRA_PAGE)
         when (page) {
             APPEARANCE -> "pref_cat_appearance"; EDITOR -> "pref_cat_editor"; SHORTCUTS -> "pref_cat_shortcuts"; UPDATES -> "update_title"
-            SYNTAX -> "custom_modes_title"; else -> null
+            SYNTAX -> "custom_modes_title"; FONTS -> "custom_font_manage"; else -> null
         }?.let { title = AppUi.text(this, it) }
         actionBar?.setDisplayHomeAsUpEnabled(true)
         list = LinearLayout(this).apply {
@@ -101,6 +101,7 @@ class Preferences : Activity() {
             SHORTCUTS -> shortcuts()
             UPDATES -> updates()
             SYNTAX -> customModes()
+            FONTS -> customFonts()
             else -> root()
         }
         updateDependents()
@@ -178,7 +179,7 @@ class Preferences : Activity() {
         number(FontUtils.SIZE_KEY, FontUtils.SIZE_DEFAULT, "pref_font_size", "pref_select_font_size")
         switch("infoPanel", false, "pref_info_panel", "pref_info_panel_active", "pref_info_panel_inactive")
         switch("lowProfile", false, "pref_low_profile", "pref_low_profile_active", "pref_low_profile_inactive")
-        link(null, "custom_font_manage", "custom_font_manage_summary") { manageFonts(custom) }
+        link(null, "custom_font_manage", "custom_font_manage_summary") { open(FONTS) }   // FONTS1: osobny ekran jak własne tryby
         link(null, "custom_modes_title", "custom_modes_summary") { open(SYNTAX) }   // SYN2
     }
 
@@ -225,16 +226,13 @@ class Preferences : Activity() {
 
     private var importingFont = false
 
-    private fun manageFonts(files: List<String>) {
-        val add = t("custom_font_add")
-        val remove = t("custom_font_remove")
-        val labels = mutableListOf(add)
-        if (files.isNotEmpty()) labels.add(remove)
-        AppUi.show(AlertDialog.Builder(this)
-            .setTitle(t("custom_font_manage"))
-            .setItems(labels.toTypedArray<CharSequence>()) { _, which ->
-                if (which == 0) pickFont() else removeFont(files)
-            }.setNegativeButton(android.R.string.cancel, null))
+    /** FONTS1: ekran „Własne czcionki” na wzór „Własnych trybów składni”: dodawanie u góry, lista, dotknięcie = usunięcie. */
+    private fun customFonts() {
+        val files = CustomFonts.list(this)
+        row("ic_menu_add_snippet", t("custom_font_add"), t("custom_font_add_summary", (CustomFonts.MAX_BYTES / (1024 * 1024)).toInt())) { pickFont() }
+        if (files.isEmpty()) { row(null, t("custom_font_empty"), null) {}; return }
+        header("custom_font_installed")
+        for (file in files) row(null, CustomFonts.label(file), file) { removeFont(file) }
     }
 
     private fun pickFont() {
@@ -279,20 +277,14 @@ class Preferences : Activity() {
         }.start()
     }
 
-    /** Lista własnych czcionek do usunięcia, potem potwierdzenie. */
-    private fun removeFont(files: List<String>) {
-        AppUi.show(AlertDialog.Builder(this)
-            .setTitle(t("custom_font_remove_title"))
-            .setItems(files.map { CustomFonts.label(it) }.toTypedArray<CharSequence>()) { _, which ->
-                val file = files[which]
-                AppUi.show(AppUi.destructive(AlertDialog.Builder(this), android.content.DialogInterface.BUTTON_POSITIVE)
-                    .setMessage(AppUi.text(this, "custom_font_remove_confirm", CustomFonts.label(file)))
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .setPositiveButton(t("custom_font_remove_title")) { _, _ ->
-                        CustomFonts.remove(this, file)
-                        Toast.makeText(this, t("custom_font_removed"), Toast.LENGTH_SHORT).show()
-                        rebuild()
-                    })
+    private fun removeFont(file: String) {
+        AppUi.show(AppUi.destructive(AlertDialog.Builder(this), android.content.DialogInterface.BUTTON_POSITIVE)
+            .setMessage(AppUi.text(this, "custom_font_remove_confirm", CustomFonts.label(file)))
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(t("custom_modes_remove")) { _, _ ->
+                CustomFonts.remove(this, file)
+                Toast.makeText(this, t("custom_font_removed"), Toast.LENGTH_SHORT).show()
+                rebuild()
             })
     }
 
@@ -570,6 +562,7 @@ class Preferences : Activity() {
         private const val SHORTCUTS = "shortcuts"
         const val UPDATES = "updates"
         private const val SYNTAX = "syntax"
+        private const val FONTS = "fonts"
         private const val REQUEST_FONT = 0x7e03
         private const val REQUEST_MODE = 0x7e04
 

@@ -239,6 +239,7 @@ open class ThemePreferences : Activity() {
         val buttons = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL
+            isBaselineAligned = false
             setPadding(dp(12f), dp(8f), dp(12f), dp(12f))
         }
         fun button(label: String, kind: Int, action: () -> Unit) = Ui.button(this, label, kind, action).apply { setPadding(dp(16f), 0, dp(16f), 0) }

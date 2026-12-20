@@ -178,6 +178,8 @@ abstract class SnippetEditActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             setPadding(p, dp(6), p, dp(6))
             setBackgroundColor(screenBg)
+            isBaselineAligned = false   // BTN1d: przyciski w jednej linii (wyrównanie do linii bazowej przesuwało „Usuń”)
+            gravity = android.view.Gravity.CENTER_VERTICAL
         }
         val weight = { LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(6); marginEnd = dp(6) } }
         saveButton = Ui.button(this, t("save"), AppUi.BTN_PRIMARY) { save() }

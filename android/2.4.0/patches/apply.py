@@ -404,6 +404,7 @@ FEATURE_STRINGS = {
         'snip_replace_all_blocks': 'Replace all my code blocks (Emmet shortcuts stay)',
         'snip_import_summary_blocks': 'In file: %1$d code blocks (%2$d new, %3$d already exist)',
         # EMM-HELP: dokładniejsza pomoc wyrażeń; lint zmiennej bez przedrostka
+        'custom_font_add_summary': 'TTF, OTF or TTC file up to %1$d MB', 'custom_font_empty': 'No custom fonts yet', 'custom_font_installed': 'Installed fonts',  # FONTS1
         'snip_lint_key_only_var': 'A shortcut made only of a <variable> never matches in Emmet – add a fixed prefix, e.g. wc:<name>.',
         'symbols_title': 'Symbols', 'symbols_filter': 'Filter', 'symbols_working': 'Searching…', 'symbols_none': 'No symbols found',
         'custom_modes_title': 'Custom syntax modes', 'custom_modes_summary': 'Import jEdit mode files (XML)',
@@ -422,6 +423,7 @@ FEATURE_STRINGS = {
         'snip_merge_keep_blocks': 'Scal bloki kodu, zachowaj moje przy konflikcie', 'snip_merge_overwrite_blocks': 'Scal bloki kodu, nadpisz moje przy konflikcie',
         'snip_replace_all_blocks': 'Zastąp wszystkie moje bloki kodu (skróty Emmet zostają)',
         'snip_import_summary_blocks': 'W pliku: %1$d bloków kodu (%2$d nowych, %3$d już istnieje)',
+        'custom_font_add_summary': 'Plik TTF, OTF lub TTC do %1$d MB', 'custom_font_empty': 'Brak własnych czcionek', 'custom_font_installed': 'Zainstalowane czcionki',
         'snip_lint_key_only_var': 'Skrót złożony tylko ze zmiennej <nazwa> nigdy nie zadziała w Emmet – dodaj stały przedrostek, np. wc:<nazwa>.',
         'symbols_title': 'Symbole', 'symbols_filter': 'Filtr', 'symbols_working': 'Szukanie…', 'symbols_none': 'Nie znaleziono symboli',
         'custom_modes_title': 'Własne tryby składni', 'custom_modes_summary': 'Import plików trybów jEdit (XML)',
@@ -479,9 +481,9 @@ STORAGE_STRINGS = {
 # Napisy, których kod 2.2.0 potrzebuje: brakujące w bazie są dodawane (EN/PL), istniejące zostają; RENAME – nowa treść.
 STRINGS = {d: {**UPDATE_STRINGS[d], **SHORTCUT_STRINGS[d], **FEATURE_STRINGS[d], **STORAGE_STRINGS[d]} for d in ('values', 'values-pl')}
 RENAME = {'values': {
-                     'snip_howto_markup': "Body = an Emmet abbreviation, not ready HTML: h1>span, ul>li*3, a[href=${1:#}]. Variables from the shortcut are written <name> in both places: shortcut wc:<tag-name>, body <tag-name>{${0}}. A shortcut cannot be only a variable. Fields ${1:x} go inside {text} or [attr]; ${0} = final cursor; \\$ = a literal $.",
+                     'snip_howto_markup': "Body = an Emmet abbreviation, not ready HTML: h1>span, ul>li*3, a[href=${1:#}]. Variables from the shortcut are written <name> in both places: shortcut wc:<tag-name>, body <tag-name>{${0}}. A shortcut cannot be only a variable. Fields ${1:x} go inside {text} or [attr]; ${0} = final cursor; \\\\$ = a literal $.",
                      'snip_howto_style': "Body = CSS properties. ${1:x} = a field to fill in (Tab jumps to the next), ${0} = final cursor, e.g. color: ${1:#000}; Variables from the shortcut are written <name> in both places, e.g. shortcut m:<n>, body margin: <n>px;",
-                     'snip_howto_block': "The code is inserted exactly as written. Variables from the shortcut are written <name> in both places: shortcut for:<n>, body for i in 0..<n>. ${1:x} = a field (Tab jumps to the next), ${0} = final cursor, \\$ = a literal $.",
+                     'snip_howto_block': "The code is inserted exactly as written. Variables from the shortcut are written <name> in both places: shortcut for:<n>, body for i in 0..<n>. ${1:x} = a field (Tab jumps to the next), ${0} = final cursor, \\\\$ = a literal $.",
                      'custom_font_manage': 'Custom fonts', 'theme_font_default': 'Restore default (editor font)',
                      'snip_merge_keep': 'Merge Emmet shortcuts, keep mine on conflict', 'snip_merge_overwrite': 'Merge Emmet shortcuts, overwrite mine on conflict',
                      'snip_replace_all': 'Replace all my Emmet shortcuts (code blocks stay)',  # SNIP-MERGE
@@ -492,9 +494,9 @@ RENAME = {'values': {
                      'storage_app_note': 'The app’s private files folder; internal files (open tabs, fonts, temporary copies) are hidden. '
                                          'Removed when the app is uninstalled or its data is cleared.'},  # STOR2
           'values-pl': {
-                        'snip_howto_markup': "Treść = skrót Emmet, a nie gotowy HTML: h1>span, ul>li*3, a[href=${1:#}]. Zmienne ze skrótu zapisuj jako <nazwa> w obu miejscach: skrót wc:<tag-name>, treść <tag-name>{${0}}. Skrót nie może być samą zmienną. Pola ${1:x} wstawiaj w {tekst} lub [atrybut]; ${0} = końcowy kursor; \\$ = znak $.",
+                        'snip_howto_markup': "Treść = skrót Emmet, a nie gotowy HTML: h1>span, ul>li*3, a[href=${1:#}]. Zmienne ze skrótu zapisuj jako <nazwa> w obu miejscach: skrót wc:<tag-name>, treść <tag-name>{${0}}. Skrót nie może być samą zmienną. Pola ${1:x} wstawiaj w {tekst} lub [atrybut]; ${0} = końcowy kursor; \\\\$ = znak $.",
                         'snip_howto_style': "Treść = właściwości CSS. ${1:x} = pole do wpisania (Tab przechodzi do następnego), ${0} = końcowy kursor, np. color: ${1:#000}; Zmienne ze skrótu zapisuj jako <nazwa> w obu miejscach, np. skrót m:<n>, treść margin: <n>px;",
-                        'snip_howto_block': "Kod jest wstawiany dokładnie tak, jak go wpiszesz. Zmienne ze skrótu zapisuj jako <nazwa> w obu miejscach: skrót for:<n>, treść for i in 0..<n>. ${1:x} = pole (Tab przechodzi do następnego), ${0} = końcowy kursor, \\$ = znak $.",
+                        'snip_howto_block': "Kod jest wstawiany dokładnie tak, jak go wpiszesz. Zmienne ze skrótu zapisuj jako <nazwa> w obu miejscach: skrót for:<n>, treść for i in 0..<n>. ${1:x} = pole (Tab przechodzi do następnego), ${0} = końcowy kursor, \\\\$ = znak $.",
                         'custom_font_manage': 'Własne czcionki', 'theme_font_default': 'Przywróć domyślną (czcionka edytora)',
                         'snip_merge_keep': 'Scal skróty Emmet, zachowaj moje przy konflikcie', 'snip_merge_overwrite': 'Scal skróty Emmet, nadpisz moje przy konflikcie',
                         'snip_replace_all': 'Zastąp wszystkie moje skróty Emmet (bloki kodu zostają)',
