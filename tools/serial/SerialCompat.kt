@@ -15,7 +15,8 @@ import kotlin.system.exitProcess
  * Java serialization compatibility of persisted classes between two APKs (open tabs in tabs.dat).
  * Each APK's classes (dex2jar) get their own class loader. An APK before 2.0.0 (other packages; its data is
  * cleared by LegacyData on update) is skipped.
- * 1) per class: serialVersionUID and serialized fields (name + type) are equal;
+ * 1) per class: serialVersionUID is equal and every old serialized field (name + type) is still there; added fields are
+ *    compatible (Java serialization: missing on read = default value, unknown on read in the old app = ignored);
  * 2) objects built in one loader are written and read back in the other (both directions), getters compared.
  * Usage: java -cp cls:kotlin-stdlib.jar SerialCompatKt OLD_JARS NEW_JARS   (jar lists separated by ':', android.jar included)
  */
@@ -162,7 +163,9 @@ fun main(a: Array<String>) {
         val o = shape(oldL, c)
         val n = shape(newL, c)
         if (o == "brak klasy") continue   // class new in this release
-        check(o == n, "$c\n  stara: $o\n  nowa:  $n")
+        val of = o.split(' '); val nf = n.split(' ')
+        check(of[0] == nf[0] && nf.containsAll(of), "$c\n  stara: $o\n  nowa:  $n")
+        if (o != n) println("dodane pola $c:" + (nf - of.toSet()).joinToString(" ", " "))
     }
     println("filtr klas stanu: " + if (allowedOf(newL) != null) "AtomicStore.allowed z nowego APK" else "brak")
     val olds = samples(oldL)

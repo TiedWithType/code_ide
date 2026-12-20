@@ -21,3 +21,7 @@ sh tools/size_report.sh OUT.apk BAZA_2.3.0.apk
 
 ## Build testowy
 (brak)
+
+## Build testowy
+
+- `Code.IDE-2.4.0-a9106e79-test.apk` (z bazy v2.3.0 `6be0a9b8…15de`): SHA-256 `a9106e790bd67eb6f1969f3f18876a7135907ce9ddb4bb9c886fdf06d2610040`, 971,2 KB (+8 KB); `check_apk`: wszystko OK (silnik składni identyczny z 2.3.0, serializacja kart zgodna – dodane pola `Change.group`, `Document.forcedMode`). Testy na telefonie: `DEVICE_TESTS.psv` 1–6, niewykonane.
