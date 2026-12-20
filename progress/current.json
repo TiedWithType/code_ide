@@ -95,5 +95,9 @@
  "step_22": {
   "desc": "FONT2: DM Mono i Space Mono z Google Fonts (dostawca GMS) zamiast assets/fonts; Fantasque zostaje w APK",
   "done": false
+ },
+ "step_23": {
+  "desc": "OPT1 (przed audytem): optymalizacja kodu Kotlin – usunąć komentarze i zbędne metadane, jeśli zwiększają APK (sprawdzić pomiarem: size_report + porównanie dex z i bez komentarzy/KDoc; komentarze nie trafiają do dex, więc zmienia się tylko to, co kompilator zapisuje jako debug info i stałe)",
+  "done": false
  }
 }
