@@ -16,6 +16,8 @@ Code IDE 2.4.0 brings Google Fonts to themes, better paired-tag editing, colors 
 - **Snippet import:** importing Emmet shortcuts no longer deletes code blocks, and the reverse. “Replace all” affects only the kind on that screen, and the import options name it.
 - **Updates:** a test build of the same version can be replaced by the release from the in-app updater. Downloads follow redirects only to allowed HTTPS hosts.
 - **Emmet shortcuts:** the preview warns when a snippet body is not a valid abbreviation instead of showing an internal name.
+- **Snippet files and help:** Emmet shortcuts export as `emmet-snippets.json` (`"format": "emmet-snippets"`) and code blocks as `code-blocks.json` (`"format": "code-blocks"`); older files still import. The code-block editor no longer has the “Indent” button, and the expression help explains `<name>` variables, fields and the final cursor.
+- **Buttons:** one style everywhere – the main action filled with the accent colour, Delete / Don’t save on a red background, Cancel and the rest outlined.
 - **Help:** a section on paired tags; the stale “Daily channel” text is gone.
 
 A starter pack (themes, snippet presets, custom syntax modes, test files) is in the repository: `docs/code-ide-starter-pack.zip`.
@@ -36,6 +38,8 @@ Code IDE 2.4.0 dodaje czcionki Google w motywach, lepszą edycję par tagów, ko
 - **Import skrótów:** import skrótów Emmet nie kasuje już bloków kodu i odwrotnie. „Zastąp wszystko” dotyczy tylko rodzaju z danego ekranu, a opcje importu to nazywają.
 - **Aktualizacje:** wersję testową tego samego numeru można zastąpić wydaniem z aktualizatora w aplikacji. Pobieranie idzie przez przekierowania tylko do dozwolonych hostów HTTPS.
 - **Skróty Emmet:** podgląd ostrzega, gdy treść nie jest poprawnym skrótem, zamiast pokazywać wewnętrzną nazwę.
+- **Pliki snippetów i pomoc:** skróty Emmet eksportują się jako `emmet-snippets.json` (`"format": "emmet-snippets"`), a bloki kodu jako `code-blocks.json` (`"format": "code-blocks"`); starsze pliki nadal się importują. Edytor bloku nie ma już przycisku „Wcięcie”, a pomoc wyrażeń opisuje zmienne `<nazwa>`, pola i końcowy kursor.
+- **Przyciski:** jeden styl w całej aplikacji – główna akcja wypełniona kolorem akcentu, Usuń / Nie zapisuj na czerwonym tle, Anuluj i pozostałe z ramką.
 - **Pomoc:** sekcja o parach tagów; usunięto nieaktualny opis kanału „Daily”.
 
 Paczka startowa (motywy, zestawy skrótów, własne tryby składni, pliki testowe) jest w repozytorium: `docs/code-ide-starter-pack.zip`.

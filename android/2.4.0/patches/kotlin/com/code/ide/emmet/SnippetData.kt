@@ -190,12 +190,13 @@ class SnippetData {
     }
 
     /** Eksport v3: czytelny, posortowany, bez ucieczki „\/”. */
-    fun toJson(): String {
+    fun toJson(only: String? = null): String {
         val sb = StringBuilder()
-        sb.append("{\n  \"format\": ").append(q(FORMAT)).append(",\n  \"version\": 3,\n  \"groups\": {")
+        val fmt = when (only) { KIND_EMMET -> FORMAT_EMMET; KIND_TEXT -> FORMAT_BLOCKS; else -> FORMAT }
+        sb.append("{\n  \"format\": ").append(q(fmt)).append(",\n  \"version\": 3,\n  \"groups\": {")
         var first = true
         for (mode in orderedLanguages(groups.keys + snippets.keys)) {
-            val names = groupNames(mode)
+            val names = if (only == null) groupNames(mode) else groupNames(mode, only)
             if (names.isEmpty()) continue
             sb.append(if (first) "\n" else ",\n"); first = false
             sb.append("    ").append(q(mode)).append(": [").append(names.joinToString(", ") { q(it) }).append("]")
@@ -205,11 +206,12 @@ class SnippetData {
         first = true
         for (mode in orderedLanguages(snippets.keys)) {
             val m = snippets[mode]
-            if (m.isNullOrEmpty()) continue
+            if (m.isNullOrEmpty() || only != null && m.values.none { it.kind == only }) continue
             sb.append(if (first) "\n" else ",\n"); first = false
             sb.append("    ").append(q(mode)).append(": {")
             var firstEntry = true
             for ((k, e) in m) {
+                if (only != null && e.kind != only) continue
                 sb.append(if (firstEntry) "\n" else ",\n"); firstEntry = false
                 sb.append("      ").append(q(k)).append(": {\"body\": ").append(q(e.body))
                 if (e.kind != KIND_EMMET) sb.append(", \"kind\": ").append(q(e.kind))
@@ -237,6 +239,8 @@ class SnippetData {
         const val MAX_TOTAL_CHARS = 262144
         const val MAX_FILE_BYTES = 1048576
         const val FORMAT = "code-ide-emmet-snippets"
+        const val FORMAT_EMMET = "emmet-snippets"
+        const val FORMAT_BLOCKS = "code-blocks"
         const val MERGE_KEEP = 0
         const val MERGE_OVERWRITE = 1
         const val REPLACE_ALL = 2
@@ -364,7 +368,7 @@ class SnippetData {
                     val v = mo.opt(key)
                     var b: String? = null
                     var g = ""
-                    var kind = defaultKind(mode)
+                    var kind = if (root.optString("format") == FORMAT_BLOCKS) KIND_TEXT else defaultKind(mode)
                     if (v is String) b = v
                     else if (v is JSONObject) {
                         b = if (v.has("body") && !v.isNull("body")) v.optString("body") else null

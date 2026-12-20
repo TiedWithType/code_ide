@@ -147,15 +147,48 @@ object AppUi {
             setLineSpacing(0f, 1.2f)
             setTextColor(context.getColor(android.R.color.system_neutral2_200))
         }
-        val accent = context.getColor(color(context, "accent_primary"))
+        // BTN1: jedna reguła – destrukcyjny na czerwonym tle, główny (Zapisz/Utwórz/OK) wypełniony akcentem, reszta (Anuluj…) z ramką
         for (which in intArrayOf(DialogInterface.BUTTON_POSITIVE, DialogInterface.BUTTON_NEGATIVE, DialogInterface.BUTTON_NEUTRAL)) {
-            dialog.getButton(which)?.apply {
-                isAllCaps = false
-                setTextSize(sp, 14f)
-                val red = if (destructiveButton != null) which == destructiveButton else which == DialogInterface.BUTTON_NEGATIVE
-                setTextColor(if (red) ERROR else accent)
+            dialog.getButton(which)?.let {
+                styleButton(it, when {
+                    which == destructiveButton -> BTN_DESTRUCTIVE
+                    which == DialogInterface.BUTTON_POSITIVE -> BTN_PRIMARY
+                    else -> BTN_OUTLINED
+                })
             }
         }
+    }
+
+    const val BTN_PRIMARY = 0
+    const val BTN_DESTRUCTIVE = 1
+    const val BTN_OUTLINED = 2
+
+    /**
+     * BTN1: wspólny wygląd przycisków okien i ekranów edycji: [BTN_PRIMARY] – tło w kolorze akcentu (jak „Utwórz” w oknie plików),
+     * [BTN_DESTRUCTIVE] – tło w kolorze błędu („Usuń”, „Nie zapisuj”), [BTN_OUTLINED] – ramka 1 dp, tekst w kolorze akcentu.
+     */
+    @JvmStatic
+    fun styleButton(b: TextView, kind: Int) {
+        val c = b.context
+        val d = c.resources.displayMetrics.density
+        val colors = dialogColors(c)
+        val accent = colors[4]
+        val shape = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = 20 * d
+            when (kind) {
+                BTN_PRIMARY -> setColor(accent)
+                BTN_DESTRUCTIVE -> setColor(ERROR)
+                else -> { setColor(0); setStroke((1 * d).toInt().coerceAtLeast(1), colors[3]) }
+            }
+        }
+        b.background = shape
+        b.isAllCaps = false
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        b.setTextColor(if (kind == BTN_OUTLINED) accent else colors[0])
+        b.minWidth = 0; b.minimumWidth = 0
+        b.minHeight = (40 * d).toInt(); b.minimumHeight = (40 * d).toInt()
+        b.setPadding((16 * d).toInt(), 0, (16 * d).toInt(), 0)
+        b.maxLines = 1
     }
 
     /**

@@ -145,8 +145,8 @@ abstract class SnippetListActivity : Activity() {
             setPadding(p, p / 2, p, p / 2)
             visibility = View.GONE
         }
-        previewBar.addView(Ui.button(this, t("apply")) { applyImport() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        previewBar.addView(Ui.button(this, t("cancel")) { endPreview() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        previewBar.addView(Ui.button(this, t("apply"), AppUi.BTN_PRIMARY) { applyImport() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(4) })
+        previewBar.addView(Ui.button(this, t("cancel"), AppUi.BTN_OUTLINED) { endPreview() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(4) })
         root.addView(previewBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         undoBar = LinearLayout(this).apply {
@@ -162,7 +162,7 @@ abstract class SnippetListActivity : Activity() {
         }
         undoText = Ui.text(this, "", 15f, false, primary)
         undoBar.addView(undoText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        undoBar.addView(Ui.button(this, t("undo")) { doUndo() }.apply { setTextColor(accent) })
+        undoBar.addView(Ui.button(this, t("undo"), AppUi.BTN_OUTLINED) { doUndo() })
         root.addView(undoBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { setMargins(dp(8), dp(4), dp(8), dp(8)) })
 
@@ -374,7 +374,7 @@ abstract class SnippetListActivity : Activity() {
     private fun startExport() {
         try {
             startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json")
-                .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, "code-ide-snippets.json"), REQ_EXPORT)
+                .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, if (kind == SnippetData.KIND_TEXT) "code-blocks.json" else "emmet-snippets.json"), REQ_EXPORT)
         } catch (e: Exception) {
             toast(t("export_fail"))
         }
@@ -386,7 +386,7 @@ abstract class SnippetListActivity : Activity() {
         val uri = result?.data
         if (resultCode != RESULT_OK || uri == null) return
         if (requestCode == REQ_IMPORT) readImport(uri)
-        else if (requestCode == REQ_EXPORT) writeExport(uri, EmmetSnippets.load(this).toJson())
+        else if (requestCode == REQ_EXPORT) writeExport(uri, EmmetSnippets.load(this).toJson(kind))
     }
 
     private fun readImport(uri: Uri) {

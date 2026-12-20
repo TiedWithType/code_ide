@@ -67,6 +67,19 @@ fun snippetMergeKinds() {
     d = base(); d.merge(inText, D.REPLACE_ALL, D.KIND_TEXT)
     check("SNIP-MERGE: zastąp bloki zostawia Emmet", d["html", "card"] != null && d["html", "tpl"] == null && d["kotlin", "main"] == null)
     eq("SNIP-MERGE: diff z rodzajem", base().diff(inEmmet, D.KIND_EMMET).toList(), listOf(1, 1))   // nav nowy, card koliduje
+    // FMT2: eksport per rodzaj ma własną nazwę formatu i nie miesza rodzajów; stary format nadal się importuje
+    val mixed = base()
+    val je = mixed.toJson(D.KIND_EMMET); val jb = mixed.toJson(D.KIND_TEXT)
+    check("FMT2: format emmet-snippets", je.contains("\"format\": \"emmet-snippets\"") && je.contains("\"card\"") && !je.contains("\"tpl\"") && !je.contains("main"))
+    check("FMT2: format code-blocks", jb.contains("\"format\": \"code-blocks\"") && jb.contains("\"tpl\"") && jb.contains("main") && !jb.contains("\"card\""))
+    val pb = com.code.ide.emmet.SnippetData.parse(jb).data
+    check("FMT2: import code-blocks", pb["html", "tpl"]?.kind == D.KIND_TEXT && pb["kotlin", "main"] != null && pb["html", "card"] == null)
+    val pe = com.code.ide.emmet.SnippetData.parse(je).data
+    check("FMT2: import emmet-snippets", pe["html", "card"]?.kind == D.KIND_EMMET && pe["html", "tpl"] == null)
+    val legacy = com.code.ide.emmet.SnippetData.parse(mixed.toJson()).data
+    check("FMT2: pełny eksport (stary format)", legacy["html", "card"] != null && legacy["html", "tpl"] != null && mixed.toJson().contains("code-ide-emmet-snippets"))
+    check("FMT2: lint samej zmiennej", com.code.ide.emmet.BlockSyntax.lint("<tag-name>{x}", "<tag-name>", D.KIND_EMMET, "html").any { it.key == "lint_key_only_var" } &&
+        com.code.ide.emmet.BlockSyntax.lint("<tag-name>{x}", "wc:<tag-name>", D.KIND_EMMET, "html").none { it.key == "lint_key_only_var" })
 }
 
 fun snippetData() {

@@ -179,14 +179,14 @@ abstract class SnippetEditActivity : Activity() {
             setPadding(p, dp(6), p, dp(6))
             setBackgroundColor(screenBg)
         }
-        val weight = { LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f) }
-        saveButton = Ui.button(this, t("save")) { save() }.apply { setTextColor(accent()) }
+        val weight = { LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(4); marginEnd = dp(4) } }
+        saveButton = Ui.button(this, t("save"), AppUi.BTN_PRIMARY) { save() }
         bar.addView(saveButton, weight())
         if (existing != null) {
-            deleteButton = Ui.button(this, t(deleteKey)) { delete() }.apply { setTextColor(AppUi.ERROR) }   // jak „Nie zapisuj”
+            deleteButton = Ui.button(this, t(deleteKey), AppUi.BTN_DESTRUCTIVE) { delete() }
             bar.addView(deleteButton, weight())
         }
-        bar.addView(Ui.button(this, t("cancel")) { finish() }.apply { setTextColor(accent()) }, weight())
+        bar.addView(Ui.button(this, t("cancel"), AppUi.BTN_OUTLINED) { finish() }, weight())
 
         val scroll = ScrollView(this).apply { isFillViewport = true; addView(box) }
         val root = LinearLayout(this).apply {

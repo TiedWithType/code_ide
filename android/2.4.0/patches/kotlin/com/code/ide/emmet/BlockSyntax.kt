@@ -124,6 +124,7 @@ object BlockSyntax {
         val pattern = CodeBlocks.pattern(key)
         val names = pattern?.names ?: emptyList()
         if (pattern == null && (Regex("<[A-Za-z_]").containsMatchIn(key) || key.contains("\${"))) out.add(Issue("lint_key_var"))
+        if (kind == SnippetData.KIND_EMMET && Regex("<[A-Za-z_][A-Za-z0-9_\\-]*>").matchEntire(key) != null) out.add(Issue("lint_key_only_var"))
         val pieces = scan(body, names)
         for (p in pieces) when (p.kind) {
             Kind.UNCLOSED -> out.add(Issue("lint_unclosed", p.start, p.end))

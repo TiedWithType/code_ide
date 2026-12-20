@@ -33,7 +33,7 @@ class CodeBlockEditActivity : SnippetEditActivity() {
         return out
     }
 
-    override fun inserts(mode: String): List<Pair<String, String>> = listOf(t("chip_tab") to "\t")
+    override fun inserts(mode: String): List<Pair<String, String>> = emptyList()
 
     override fun howtoKey(mode: String) = "howto_block"
 

@@ -236,32 +236,18 @@ open class ThemePreferences : Activity() {
         scroll.scrollTo(0, 0)
         while (root.childCount > 1) root.removeViewAt(1)
         // TFONT1: pasek w stylu Material 3 – po lewej czcionka i usunięcie (kolor błędu), po prawej Anuluj i wypełnione Zapisz
-        val colors = AppUi.dialogColors(this)
-        val accent = colors[4]
         val buttons = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL
             setPadding(dp(12f), dp(8f), dp(12f), dp(12f))
         }
-        fun button(label: String, color: Int, filled: Boolean = false, action: () -> Unit) =
-            Button(this, null, android.R.attr.borderlessButtonStyle).apply {
-                text = label
-                isAllCaps = false
-                maxLines = 1
-                textSize = 14f
-                minWidth = 0; minimumWidth = 0
-                minHeight = dp(40f); minimumHeight = dp(40f)
-                setPadding(dp(16f), 0, dp(16f), 0)
-                setTextColor(if (filled) colors[0] else color)
-                if (filled) background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(20f).toFloat(); setColor(color) }
-                setOnClickListener { action() }
-            }
+        fun button(label: String, kind: Int, action: () -> Unit) = Ui.button(this, label, kind, action).apply { setPadding(dp(16f), 0, dp(16f), 0) }
         fun lp() = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(4f) }
-        buttons.addView(button(str("theme_font", "Font"), accent) { chooseFont(t) }, lp())
-        buttons.addView(button(str("generic_delete", "Delete"), AppUi.ERROR) { confirmDelete(id) }, lp())
+        buttons.addView(button(str("theme_font", "Font"), AppUi.BTN_OUTLINED) { chooseFont(t) }, lp())
+        buttons.addView(button(str("generic_delete", "Delete"), AppUi.BTN_DESTRUCTIVE) { confirmDelete(id) }, lp())
         buttons.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-        buttons.addView(button(str("generic_cancel", "Cancel"), accent) { discard() }, lp())
-        buttons.addView(button(str("generic_save", "Save"), accent, filled = true) { save(t, id, editor.name(), editor.author()) },
+        buttons.addView(button(str("generic_cancel", "Cancel"), AppUi.BTN_OUTLINED) { discard() }, lp())
+        buttons.addView(button(str("generic_save", "Save"), AppUi.BTN_PRIMARY) { save(t, id, editor.name(), editor.author()) },
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(buttons, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         AppUi.applyFont(root)

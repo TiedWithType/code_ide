@@ -36,6 +36,10 @@ internal object Ui {
             if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
         }
 
+    /** BTN1: przycisk w jednym ze stylów [AppUi.BTN_PRIMARY] / [AppUi.BTN_DESTRUCTIVE] / [AppUi.BTN_OUTLINED]. */
+    fun button(context: Context, text: CharSequence, kind: Int, click: () -> Unit) =
+        button(context, text, click).also { AppUi.styleButton(it, kind) }
+
     fun button(context: Context, text: CharSequence, click: () -> Unit) =
         android.widget.Button(context, null, android.R.attr.borderlessButtonStyle).apply {
             this.text = text
