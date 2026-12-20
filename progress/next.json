@@ -16,5 +16,11 @@
   "desc": "AUD-A2 (decyzja właściciela): UriBridge.resolveRealFile – edytować plik bezpośrednio tylko gdy nadawca dał grant zapisu (FLAG_GRANT_WRITE_URI_PERMISSION); inaczej kopia w cache i zapis zwrotny (bez grantu – komunikat)",
   "done": false,
   "source": "step_12"
+ },
+ "step_4": {
+  "desc": "THEME-M3 (2.5.0, na życzenie właściciela): przejście z android:Theme.DeviceDefault na Material 3 – najpierw rozpoznanie i pomiar, potem decyzja: (a) styl platformy (@android:style/Theme.DeviceDefault.* z kolorami dynamicznymi system_*), (b) biblioteka Material Components (Theme.Material3.*) dla aktywności Kotlin, (c) Jetpack Compose + Material 3 etapami (powiązane z proposal step_9 / C1). Dla każdej opcji: wpływ na rozmiar APK, zgodność z łatanym smali (bez AppCompat w bazie), przyciski i okna (AppUi.styleButton/BTN1) oraz motywy użytkownika; wynik i rekomendacja w README wydania; zmiana wyglądu = punkty DEVICE_TESTS (n)",
+  "done": false,
+  "source": "owner 2026-12-20",
+  "release": "2.5.0"
  }
 }
