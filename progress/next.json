@@ -1,5 +1,20 @@
 {
- "last_commit": "c65fb67df928d753c7a6e1d017218c61b95f9f3e",
+ "last_commit": "f035679",
  "current_commit": "",
- "progress": 0
+ "progress": 0,
+ "step_1": {
+  "desc": "AUD3-D3 (decyzja właściciela): zgoda na wydanie w CI – environment release z recenzentem zamiast samego pusha na main; sprawdzić SHA/komentarz actions/checkout v4.4.0",
+  "done": false,
+  "source": "step_15"
+ },
+ "step_2": {
+  "desc": "AUD3-A2b (audyt 2.3.0, Ś): wielomianowy ReDoS własnego trybu (np. a*a*a*a*b) – import nie wykrywa, dopasowania ICU nie da się przerwać; budżet czasu/limit długości dopasowania",
+  "done": false,
+  "source": "step_14"
+ },
+ "step_3": {
+  "desc": "AUD-A2 (decyzja właściciela): UriBridge.resolveRealFile – edytować plik bezpośrednio tylko gdy nadawca dał grant zapisu (FLAG_GRANT_WRITE_URI_PERMISSION); inaczej kopia w cache i zapis zwrotny (bez grantu – komunikat)",
+  "done": false,
+  "source": "step_12"
+ }
 }
