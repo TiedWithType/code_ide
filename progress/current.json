@@ -1,7 +1,7 @@
 {
  "last_commit": "",
  "current_commit": "",
- "progress": 90,
+ "progress": 95,
  "step_0": {
   "desc": "Wersja po v2.1.0: nowe prace (czcionka motywu, import ZIP, Ctrl+C/X/V/A, F4–F6) przenieść do android/2.2.0 przy pierwszym buildzie (SemVer wg VERSIONING.md); host-tests.yml i engine_dump.sh bez sztywnego 2.1.0",
   "done": true
@@ -96,7 +96,8 @@
  },
  "step_22": {
   "desc": "FONT2: DM Mono i Space Mono z Google Fonts (dostawca GMS) zamiast assets/fonts; Fantasque zostaje w APK",
-  "done": false
+  "done": true,
+  "note": "DM Mono i Space Mono: usunięte z assets/fonts (APK −70 KB), util/GoogleFonts.kt pobiera przez dostawcę GMS (GmsFonts.AUTHORITY/PACKAGE/certs) do files/gfonts (ukryte), weryfikacja nagłówka i wczytania; FontUtils.index dodaje je na koniec listy; getTypeface/resolve zwracają brak, gdy nie pobrane (motyw przechodzi dalej). Preferences.choice: bramka gate – zapis dopiero po pobraniu, komunikaty. Test hosta GoogleFonts (+3). DEVICE_TESTS 15 (n). Fantasque w APK."
  },
  "step_23": {
   "desc": "OPT1 (przed audytem): optymalizacja kodu Kotlin – usunąć komentarze i zbędne metadane, jeśli zwiększają APK (sprawdzić pomiarem: size_report + porównanie dex z i bez komentarzy/KDoc; komentarze nie trafiają do dex, więc zmienia się tylko to, co kompilator zapisuje jako debug info i stałe)",

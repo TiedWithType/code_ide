@@ -17,8 +17,8 @@ import com.code.ide.ui.AppUi
 object GmsFonts {
     const val PREFIX = "/gms-fonts/"
     private const val TAG = "GmsFonts"
-    private const val AUTHORITY = "com.google.android.gms.fonts"
-    private const val PACKAGE = "com.google.android.gms"
+    internal const val AUTHORITY = "com.google.android.gms.fonts"
+    internal const val PACKAGE = "com.google.android.gms"
     private val NAME = Regex("([a-z]+(?:-[a-z]+)*)-([1-9]00)")
     private val cache = HashMap<String, Uri?>()
 
@@ -47,7 +47,7 @@ object GmsFonts {
     }
 
     /** Certyfikaty dostawcy z @array/com_google_android_gms_fonts_certs (dev i prod, Base64). */
-    private fun certs(context: Context): List<List<ByteArray>> {
+    internal fun certs(context: Context): List<List<ByteArray>> {
         val res = context.resources
         val arr = res.obtainTypedArray(AppUi.id(context, "com_google_android_gms_fonts_certs", "array"))
         try {

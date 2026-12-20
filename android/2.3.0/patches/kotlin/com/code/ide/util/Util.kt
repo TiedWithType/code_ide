@@ -69,6 +69,7 @@ object FontTypes {
 object FontUtils {
     /** Wbudowane czcionki: assets/fonts/fonts.psv (plik|nazwa), budowane z katalogu repo assets/fonts (apply.py fonts_pack). */
     private var builtin: Map<String, String>? = null
+    private const val GOOGLE = "google:"
     /** Typeface.createFromAsset reads the file each time; cache per asset. */
     private val cache = HashMap<String, Typeface>()
 
@@ -77,14 +78,15 @@ object FontUtils {
     fun builtinNames(context: Context): List<String> = index(context).keys.toList()
 
     private fun index(context: Context): Map<String, String> = synchronized(cache) {
-        builtin ?: try {
+        builtin ?: (try {
             context.assets.open("fonts/fonts.psv").bufferedReader().useLines { lines ->
                 lines.map { it.split('|') }.filter { it.size >= 2 && it[0].isNotBlank() }
                     .associateTo(LinkedHashMap()) { it[1] to "fonts/" + it[0] }
             }
         } catch (e: java.io.IOException) {
-            emptyMap()
-        }.also { builtin = it }
+            LinkedHashMap()
+        }).also { m -> GoogleFonts.labels().forEach { m.putIfAbsent(it, GOOGLE + it) } }   // FONT2: Google Fonts na końcu
+            .also { builtin = it }
     }
 
     /**
@@ -100,7 +102,7 @@ object FontUtils {
             val base = f.substringBeforeLast('.')
             val file = user.firstOrNull { it.equals(f, ignoreCase = true) } ?: user.firstOrNull { CustomFonts.label(it).equals(base, ignoreCase = true) }
             file?.let { CustomFonts.typeface(context, it) }?.let { return it }
-            index(context).keys.firstOrNull { it.equals(base, ignoreCase = true) }?.let { return getTypeface(context, it) }
+            index(context).keys.firstOrNull { it.equals(base, ignoreCase = true) }?.let { resolve(context, it)?.let { t -> return t } }
         }
         return null
     }
@@ -110,7 +112,7 @@ object FontUtils {
     fun resolve(context: Context, name: String?): Typeface? = when {
         name == null -> null
         name.startsWith(CustomFonts.PREFIX) -> CustomFonts.typeface(context, name.removePrefix(CustomFonts.PREFIX))
-        index(context).containsKey(name) -> getTypeface(context, name)
+        index(context).containsKey(name) -> if (GoogleFonts.isGoogle(name)) GoogleFonts.typeface(context, name) else getTypeface(context, name)
         else -> null
     }
 
@@ -120,6 +122,7 @@ object FontUtils {
             return CustomFonts.typeface(context, name.removePrefix(CustomFonts.PREFIX)) ?: Typeface.MONOSPACE
         }
         val asset = index(context)[name] ?: return Typeface.MONOSPACE
+        if (asset.startsWith(GOOGLE)) return GoogleFonts.typeface(context, asset.removePrefix(GOOGLE)) ?: Typeface.MONOSPACE   // FONT2: do pobrania
         synchronized(cache) {
             cache[asset]?.let { return it }
             val face = try {

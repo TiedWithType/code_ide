@@ -173,7 +173,8 @@ class Preferences : Activity() {
         val labels = builtin.toList() + custom.map { CustomFonts.label(it) }
         val values = builtin.toList() + custom.map { CustomFonts.PREFIX + it }
         choice("fontFace", FontTypes.DroidSans, "pref_font_face", "pref_select_font_face", labels.toTypedArray(), values.toTypedArray(),
-            face = { FontUtils.getTypeface(this, values[it]) }) { }
+            face = { FontUtils.getTypeface(this, values[it]) },
+            gate = { v, done -> com.code.ide.util.GoogleFonts.gate(this, v, done) }) { }
         number(FontUtils.SIZE_KEY, FontUtils.SIZE_DEFAULT, "pref_font_size", "pref_select_font_size")
         switch("infoPanel", false, "pref_info_panel", "pref_info_panel_active", "pref_info_panel_inactive")
         switch("lowProfile", false, "pref_low_profile", "pref_low_profile_active", "pref_low_profile_inactive")
@@ -413,7 +414,7 @@ class Preferences : Activity() {
     /** Lista rozwijana obok tytułu (czcionka, kodowanie, koniec linii); bez opisu – tytuł wystarcza. */
     private fun choice(key: String, def: String, title: String, dialogTitle: String,
                        labels: Array<String>, values: Array<String>, face: ((Int) -> android.graphics.Typeface)? = null,
-                       action: ((String) -> Unit)? = null) {
+                       gate: ((String, (Boolean) -> Unit) -> Boolean)? = null, action: ((String) -> Unit)? = null) {
         val spinner = Spinner(this, Spinner.MODE_DROPDOWN).apply {
             prompt = t(dialogTitle)
             adapter = object : ArrayAdapter<String>(this@Preferences, android.R.layout.simple_spinner_item, labels) {
@@ -444,6 +445,17 @@ class Preferences : Activity() {
                     if (values[position].startsWith("@")) {   // działanie, nie wartość: wybór wraca do zapisanego
                         setSelection(values.indexOf(prefs.getString(key, def)).coerceAtLeast(0), false)
                         action?.invoke(values[position])
+                        return
+                    }
+                    // FONT2: czcionka do pobrania – zapis i wybór dopiero po pobraniu (bez Usług Google: wybór wraca)
+                    val chosen = position
+                    if (gate?.invoke(values[position]) { ok ->
+                            if (ok) {
+                                prefs.edit().putString(key, values[chosen]).apply()
+                                setSelection(chosen, false)
+                            }
+                        } == true) {
+                        setSelection(values.indexOf(prefs.getString(key, def)).coerceAtLeast(0), false)
                         return
                     }
                     if (prefs.getString(key, def) != values[position]) prefs.edit().putString(key, values[position]).apply()

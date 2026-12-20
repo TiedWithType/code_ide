@@ -501,6 +501,14 @@ fun cutOff() {
     eq("<scripts> to nie script", b("<scripts>"), null)
 }
 
+/** FONT2: DM Mono i Space Mono z Google Fonts (zapytanie dostawcy, lista bez plików w APK). */
+fun googleFonts() {
+    val G = com.code.ide.util.GoogleFonts
+    eq("FONT2: lista", G.labels(), listOf("DM Mono", "Space Mono"))
+    eq("FONT2: zapytanie", G.query("DM Mono"), "name=DM Mono&weight=400")
+    check("FONT2: rozpoznanie", G.isGoogle("Space Mono") && !G.isGoogle("Fantasque Sans Mono"))
+}
+
 /** FILE1: pliki nie-tekstowe nie otwierają się w edytorze (rozszerzenie i zawartość nieznanych typów). */
 fun fileRefuse() {
     val K = com.code.ide.files.FileKinds
@@ -520,7 +528,7 @@ fun fileRefuse() {
 /** STOR2: pliki wewnętrzne w files/ ukryte w „Pamięci aplikacji”. */
 fun appStorageHidden() {
     val h = com.code.ide.storage.AppStorageFileSystem::hidden
-    for (p in listOf("tabs.dat", "tabs.dat.bak", "tabs.dat.new", "state", "state/spill_1", "fonts", "fonts/a.ttf", "0a1b.tmp", "x.remote",
+    for (p in listOf("tabs.dat", "tabs.dat.bak", "tabs.dat.new", "state", "state/spill_1", "fonts", "fonts/a.ttf", "gfonts", "gfonts/dm-mono.ttf", "0a1b.tmp", "x.remote",
             ".hidden", "themes/.x", "a/.git/config")) check("ukryte: $p", h(p))
     for (p in listOf("", "themes", "themes/1.json", "syntax-custom/catalog.json", "notatki.txt", "dir/x.tmp", "fontsy", "state2"))
         check("widoczne: $p", !h(p))
@@ -1038,7 +1046,7 @@ fun editorKeyFeatures() {
 
 fun main() {
     for ((name, t) in listOf("SnippetData" to ::snippetData, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "AppSpace" to ::appSpaceClear, "FileRefuse" to ::fileRefuse, "Markdown" to ::markdown, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "AppSpace" to ::appSpaceClear, "FileRefuse" to ::fileRefuse, "GoogleFonts" to ::googleFonts, "Markdown" to ::markdown, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
@@ -1330,7 +1338,7 @@ fun customFonts() {
     eq("limity", F.MAX_FILES to F.MAX_BYTES, 10 to 5L * 1024 * 1024)
     // FONT1: nazwa z tabeli `name` – czcionki wbudowane z repo (assets/fonts) i pliki syntetyczne
     val fonts = java.io.File(System.getProperty("syntax.examples") ?: "", "../../fonts")
-    for ((f, want) in listOf("space-mono.ttf" to "Space Mono", "dm-mono.ttf" to "DM Mono", "fantasque-mono.ttf" to "FantasqueSansM Nerd Font Mono")) {
+    for ((f, want) in listOf("fantasque-mono.ttf" to "FantasqueSansM Nerd Font Mono")) {
         val n = F.nameOf(java.io.File(fonts, f).readBytes())
         check("nameOf $f: $n", n != null && n.startsWith(want))
     }
