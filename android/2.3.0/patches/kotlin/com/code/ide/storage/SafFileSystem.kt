@@ -118,10 +118,11 @@ class SafFileSystem(var tree: String?) : FileSystem() {
     override fun upload(context: Context, file: FSFile, listener: UploadListener?) {
         val f = file as SafFile
         try {
-            val id = resolve(context, f) ?: create(context, f) ?: throw FSException(FSException.REASON.PERMISSION)
-            val out = UriBridge.openForWrite(context.contentResolver, DocumentsContract.buildDocumentUriUsingTree(treeUri(), id))
-                ?: throw FSException(FSException.REASON.PERMISSION)
-            out.use { o -> FileInputStream(f.localPath).use { UriBridge.pump(it, o) } }
+            val existing = resolve(context, f)
+            if (existing == null || !replaceViaTemp(context, f, existing)) {
+                val id = existing ?: create(context, f) ?: throw FSException(FSException.REASON.PERMISSION)
+                write(context, DocumentsContract.buildDocumentUriUsingTree(treeUri(), id), f.localPath)
+            }
             f.lastModified = lastModified(context, f)
         } catch (e: FSException) {
             throw e
@@ -130,6 +131,47 @@ class SafFileSystem(var tree: String?) : FileSystem() {
         } catch (e: Exception) {
             throw FSException(e.toString(), FSException.REASON.UNKNOWN)
         }
+    }
+
+    private fun write(context: Context, uri: android.net.Uri, localPath: String?) {
+        val out = UriBridge.openForWrite(context.contentResolver, uri) ?: throw FSException(FSException.REASON.PERMISSION)
+        out.use { o -> FileInputStream(localPath).use { UriBridge.pump(it, o) } }
+    }
+
+    /**
+     * AUD-A (2.3.0): nadpisanie istniejącego pliku bez ryzyka obcięcia – treść do dokumentu tymczasowego w tym samym
+     * folderze, potem zamiana nazw (oryginał → .bak, tymczasowy → nazwa, usunięcie .bak). Błąd zapisu zostawia oryginał.
+     * false = dostawca nie obsługuje tworzenia/zmiany nazwy (zwykły zapis „wt”, jak wcześniej).
+     */
+    private fun replaceViaTemp(context: Context, f: SafFile, id: String): Boolean {
+        val parent = f.parent ?: return false
+        val r = context.contentResolver
+        val name = f.getName()
+        val orig = DocumentsContract.buildDocumentUriUsingTree(treeUri(), id)
+        val tmp = try {
+            DocumentsContract.createDocument(r, DocumentsContract.buildDocumentUriUsingTree(treeUri(), parent.documentId),
+                "application/octet-stream", ".$name.code-ide-tmp")
+        } catch (e: Exception) { null } ?: return false
+        try {
+            write(context, tmp, f.localPath)
+        } catch (e: Exception) {
+            try { DocumentsContract.deleteDocument(r, tmp) } catch (_: Exception) {}
+            throw e   // oryginał nietknięty
+        }
+        val bak = try { DocumentsContract.renameDocument(r, orig, ".$name.code-ide-bak") } catch (e: Exception) { null }
+        if (bak == null) {   // bez zmiany nazwy: zwykły zapis, tymczasowy usunięty
+            try { DocumentsContract.deleteDocument(r, tmp) } catch (_: Exception) {}
+            return false
+        }
+        val done = try { DocumentsContract.renameDocument(r, tmp, name) } catch (e: Exception) { null }
+        if (done == null) {   // przywróć oryginał
+            try { DocumentsContract.renameDocument(r, bak, name) } catch (_: Exception) {}
+            try { DocumentsContract.deleteDocument(r, tmp) } catch (_: Exception) {}
+            throw FSException(FSException.REASON.UNKNOWN)
+        }
+        try { DocumentsContract.deleteDocument(r, bak) } catch (_: Exception) {}
+        f.documentId = DocumentsContract.getDocumentId(done)
+        return true
     }
 
     override fun fileExists(context: Context, file: FSFile): Boolean = resolve(context, file as SafFile) != null

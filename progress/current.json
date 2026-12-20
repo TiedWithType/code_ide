@@ -1,7 +1,7 @@
 {
  "last_commit": "",
  "current_commit": "",
- "progress": 16,
+ "progress": 25,
  "step_0": {
   "desc": "Wersja po v2.1.0: nowe prace (czcionka motywu, import ZIP, Ctrl+C/X/V/A, F4–F6) przenieść do android/2.2.0 przy pierwszym buildzie (SemVer wg VERSIONING.md); host-tests.yml i engine_dump.sh bez sztywnego 2.1.0",
   "done": true
@@ -11,8 +11,8 @@
   "done": true
  },
  "step_2": {
-  "desc": "AUD-A: SafFileSystem/UriBridge zapis 'wt' obcina cel przy błędzie pump – zapis do kopii i dopiero podmiana; UriBridge.resolveRealFile sprawdzać grant zapisu",
-  "done": false
+  "desc": "AUD-A: SafFileSystem/UriBridge zapis 'wt' obcina cel przy błędzie pump – zapis do kopii i dopiero podmiana; UriBridge.resolveRealFile sprawdzać grant zapisu — 2.3.0: SafFileSystem.upload nadpisuje przez dokument tymczasowy + zamianę nazw (fallback „wt”, gdy dostawca nie umie zmieniać nazw); test na urządzeniu DEVICE_TESTS 1. Grant zapisu w resolveRealFile → propozycja (decyzja właściciela; canWrite() już sprawdzane)",
+  "done": true
  },
  "step_3": {
   "desc": "AUD-B: StorageAccess.shareUri kasuje wcześniejsze kopie share/ (podkatalog na udostępnienie); spill_* w filesDir/state czyścić przy zamknięciu dokumentu",

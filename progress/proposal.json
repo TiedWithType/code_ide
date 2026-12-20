@@ -10,5 +10,9 @@
  "step_11": {
   "desc": "BUF4: pliki > 1 MiB – wczytanie i układ TextView poza wątkiem UI (DynamicLayout dla 10 MB/328 tys. linii blokuje UI, test 2026-12-19), potem podnieść LargeFileGuard.HARD_CAP; rdzeń BUF3 (bez kopii, przyrostowy LineIndex, spill) gotowy — przeniesione do propozycji 2026-12-20 (nadzorca: wysokie ryzyko, wymaga testu urządzenia, nie jest konieczne dla 2.3.0)",
   "done": false
+ },
+ "step_12": {
+  "desc": "AUD-A2 (decyzja właściciela): UriBridge.resolveRealFile – edytować plik bezpośrednio tylko gdy nadawca dał grant zapisu (FLAG_GRANT_WRITE_URI_PERMISSION); inaczej kopia w cache i zapis zwrotny (bez grantu – komunikat). Zmienia zachowanie „Otwórz z menedżera plików” dla udostępnień tylko do odczytu",
+  "done": false
  }
 }

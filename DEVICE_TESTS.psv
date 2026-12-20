@@ -1,1 +1,2 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na telefonie|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone ok=potwierdzone b=błąd (opis dopisz w polu)|ok wyłącznie po teście na urządzeniu|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
+1|n|2.3.0|pliki|Folder SAF (Dodaj folder…): otwórz istniejący plik, zmień, zapisz – treść zapisana, nazwa ta sama, w folderze brak plików .code-ide-tmp/.code-ide-bak; nowy plik w tym folderze też się zapisuje
