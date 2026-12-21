@@ -15,4 +15,4 @@ sh tools/size_report.sh OUT.apk BAZA_2.5.0.apk
 - **SYN2d**: `.env`, `.env.*`, `*.env`, `.envrc` rozpoznawane po nazwie jako Shell script (komentarze, `export`, `${VAR}`, cudzysłowy) – wcześniej brak trybu po nazwie i zgadywanie z treści dawało TOML (`KEY="x"`). Katalog `assets/syntax/modes/catalog`, testy hosta „SYN2d”.
 
 ## Testy
-Host: 1303 sprawdzeń OK. Build testowy `Code.IDE-2.5.0-73a4ff0e-syn2c.apk` (z katalogu 2.5.0 przed przeniesieniem): `check_apk.sh` wszystko OK. Urządzenie: `DEVICE_TESTS.psv` 23–24 – niesprawdzone (n).
+Host: 1303 sprawdzeń OK. Build testowy 2.6.0 (`Code.IDE-2.6.0-e06f2fa3-env.apk`, SYN2c + SYN2d, baza Release v2.5.0): `check_apk.sh` wszystko OK. Urządzenie: `DEVICE_TESTS.psv` 23–24 – niesprawdzone (n).

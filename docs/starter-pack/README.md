@@ -37,7 +37,7 @@ Contrast against the background: text ≥ 7:1, code ≥ 4.5:1, comments ≥ 3:1.
 ### Custom syntax (Settings → Appearance → Custom syntax modes → Import)
 Each `.xml` carries its file-name glob; the form is pre-filled. Open the example from `syntax/examples/` after importing. All four pass the 2.5.0 import check, which rejects regular expressions that are too slow (e.g. `a*a*a*a*b`).
 - `css-plus.xml` (`*.pcss`) – **extends the built-in CSS** (`IMPORT DELEGATE="css::…"`): adds `//` comments, `$var`, `@apply …;`; **overrides** colours: `!important` → INVALID, `--ds-*` → LITERAL4, `@media/@supports/@container/@layer` → KEYWORD1.
-- `dotenv.xml` (`.env`, `.env.*`, `*.env`) – keys, quotes, `${VAR}` interpolation, comments, escapes.
+- `dotenv.xml` (`.env`, `.env.*`, `*.env`) – keys, quotes, `${VAR}` interpolation, comments, escapes. From 2.6.0 these files open as the built-in Shell script without importing; the imported `dotenv` takes precedence (keys and values in separate colours). If a `.env` tab still shows TOML, check there is no saved “always open *.env as …” choice.
 - `todo-list.xml` (`*.todo`, `TODO`) – `- [ ]` / `- [x]` lists, `(A)` priorities, `@tag`, `@due(…)`, `#label`, `+project`, dates.
 - `http-rest.xml` (`*.http`, `*.rest`) – requests with methods, headers, `{{variables}}`, `###` separators.
 
@@ -63,6 +63,7 @@ Pięć motywów (tabela wyżej). Kontrast względem tła: tekst ≥ 7:1, kod ≥
 Każdy plik `.xml` zawiera wzorzec nazw plików, więc formularz jest wypełniony. Po imporcie otwórz przykład z `syntax/examples/`. Wszystkie cztery przechodzą kontrolę importu 2.5.0, która odrzuca zbyt wolne wyrażenia regularne (np. `a*a*a*a*b`).
 - `css-plus.xml` – **rozszerza wbudowany CSS** i **nadpisuje** kolory (`!important`, `--ds-*`, reguły `@`).
 - `dotenv.xml`, `todo-list.xml`, `http-rest.xml` – patrz wyżej.
+- Od 2.6.0 pliki `.env`, `.env.*`, `*.env` otwierają się bez importu jako wbudowany Shell script; zaimportowany `dotenv` ma pierwszeństwo (klucze i wartości w osobnych kolorach). Jeśli karta `.env` nadal pokazuje TOML, sprawdź, czy nie zapisano wyboru „zawsze otwieraj *.env jako …”.
 
 ### JS zminifikowany (`test/`)
 `demo.min.js` (10,6 KB, jedna linia) i `emmet.min.js` (91 KB, jedna linia, MIT) – do sprawdzenia kolorowania, przewijania i edycji bardzo długich linii.
