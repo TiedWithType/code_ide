@@ -34,7 +34,7 @@ import com.code.ide.ui.Ui
  * nowo powstały język lub grupa (po dodaniu wpisu) otwiera się sama. Opcje grupy (nazwa, usunięcie) pod „⋮”. Import/eksport obejmuje cały plik snippetów (oba rodzaje), import
  * ma ekran podglądu (scalanie / zastępowanie).
  */
-abstract class SnippetListActivity : com.code.ide.storage.FileTransferActivity() {
+abstract class SnippetListActivity : Activity() {
     /** Rodzaj wpisów na liście ([SnippetData.KIND_EMMET] / [SnippetData.KIND_TEXT]). */
     protected abstract val kind: String
     /** Formularz wpisu tego rodzaju. */
@@ -146,8 +146,8 @@ abstract class SnippetListActivity : com.code.ide.storage.FileTransferActivity()
             visibility = View.GONE
             isBaselineAligned = false
         }
-        previewBar.addView(Ui.button(this, t("cancel"), AppUi.BTN_OUTLINED) { endPreview() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(6) })
-        previewBar.addView(Ui.button(this, t("apply"), AppUi.BTN_PRIMARY) { applyImport() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(6) })
+        previewBar.addView(Ui.button(this, t("apply"), AppUi.BTN_PRIMARY) { applyImport() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(6) })
+        previewBar.addView(Ui.button(this, t("cancel"), AppUi.BTN_OUTLINED) { endPreview() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(6) })
         root.addView(previewBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         undoBar = LinearLayout(this).apply {
@@ -364,42 +364,76 @@ abstract class SnippetListActivity : com.code.ide.storage.FileTransferActivity()
 
     // ---------------------------------------------------------------- import / eksport
 
-    private fun startImport() { if (!pickFile(REQ_IMPORT)) toast(t("import_fail_read")) }
-
-    private fun startExport() {
-        if (!createFile(REQ_EXPORT, if (kind == SnippetData.KIND_TEXT) "code-blocks.json" else "emmet-snippets.json")) toast(t("export_fail"))
+    private fun startImport() {
+        try {
+            startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE), REQ_IMPORT)
+        } catch (e: Exception) {
+            toast(t("import_fail_read"))
+        }
     }
 
-    override fun onPicked(request: Int, uri: Uri) { if (request == REQ_IMPORT) readImport(uri) }
+    private fun startExport() {
+        try {
+            startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json")
+                .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, if (kind == SnippetData.KIND_TEXT) "code-blocks.json" else "emmet-snippets.json"), REQ_EXPORT)
+        } catch (e: Exception) {
+            toast(t("export_fail"))
+        }
+    }
 
-    override fun onCreated(request: Int, uri: Uri) {
-        if (request == REQ_EXPORT) writeExport(uri, EmmetSnippets.load(this).toJson(kind))
+    @Deprecated("Activity API")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, result: Intent?) {
+        super.onActivityResult(requestCode, resultCode, result)
+        val uri = result?.data
+        if (resultCode != RESULT_OK || uri == null) return
+        if (requestCode == REQ_IMPORT) readImport(uri)
+        else if (requestCode == REQ_EXPORT) writeExport(uri, EmmetSnippets.load(this).toJson(kind))
     }
 
     private fun readImport(uri: Uri) {
-        // odczyt z limitem i parsowanie w tle; wynik także po zamknięciu ekranu (komunikat błędu / gotowy podgląd)
-        readThen(uri, SnippetData.MAX_FILE_BYTES, true, { r ->
+        val app = applicationContext   // wątek nie trzyma aktywności (CR9)
+        val resolver = app.contentResolver
+        Thread({
             var error: String? = null
             var parsed: SnippetData.Parsed? = null
             try {
-                if (r.tooBig) throw SnippetData.FormatException("import_fail_big")
-                parsed = SnippetData.parse(String(r.bytes ?: throw IOException(), Charsets.UTF_8))
+                val input = resolver.openInputStream(uri) ?: throw IOException()
+                val bytes = ByteArrayOutputStream()
+                input.use {
+                    val buf = ByteArray(8192)
+                    while (true) {
+                        val n = it.read(buf)
+                        if (n == -1) break
+                        bytes.write(buf, 0, n)
+                        if (bytes.size() > SnippetData.MAX_FILE_BYTES) throw SnippetData.FormatException("import_fail_big")
+                    }
+                }
+                parsed = SnippetData.parse(String(bytes.toByteArray(), Charsets.UTF_8))
             } catch (e: SnippetData.FormatException) {
                 error = e.message
             } catch (t: Throwable) {
                 error = "import_fail_read"
             }
-            error to parsed
-        }) { (error, parsed) ->
-            if (error != null) Toast.makeText(applicationContext, SnippetText.t(applicationContext, error), Toast.LENGTH_LONG).show()
-            else { pending = parsed; importReady = true; live?.takeImport() }
-        }
+            ui.post {
+                if (error != null) Toast.makeText(app, SnippetText.t(app, error!!), Toast.LENGTH_LONG).show()
+                else { pending = parsed; importReady = true; live?.takeImport() }
+            }
+        }, "SnippetImport").start()
     }
 
     private fun writeExport(uri: Uri, json: String) {
-        writeAsync(uri, json.toByteArray(Charsets.UTF_8)) { ok ->
-            Toast.makeText(applicationContext, SnippetText.t(applicationContext, if (ok) "exported" else "export_fail"), Toast.LENGTH_LONG).show()
-        }
+        val app = applicationContext
+        Thread({
+            var ok = false
+            try {
+                UriBridge.openForWrite(app.contentResolver, uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)); it.flush() }
+                ok = true
+            } catch (ignored: Throwable) {
+            }
+            ui.post {
+                Toast.makeText(app, SnippetText.t(app, if (ok) "exported" else "export_fail"), Toast.LENGTH_LONG).show()
+            }
+        }, "SnippetExport").start()
     }
 
     private fun applyImport() {

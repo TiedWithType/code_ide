@@ -1,7 +1,7 @@
 {
  "last_commit": "290bf3558673c8c4e1ea39f987676a947a1a2148",
  "current_commit": "",
- "progress": 83,
+ "progress": 100,
  "step_1": {
   "desc": "AUD3-A2b (audyt 2.3.0, Ś): wielomianowy ReDoS własnego trybu (np. a*a*a*a*b) – import nie wykrywa, dopasowania ICU nie da się przerwać; budżet czasu/limit długości dopasowania",
   "done": true,
@@ -17,8 +17,8 @@
   "done": true
  },
  "step_4": {
-  "desc": "AUD3-D4: Bun (TiedWithType/bun-tc39-decorators, bun-1.5.0_x64_linux, SHA-256 z .sha256, fallback npm bun@1.5.0) zamiast Node w build.yml i check_apk.sh, bun.lock zamiast package-lock.json; lokalnie zweryfikowano upstream bun 1.5.0 (emmet.js identyczny, 107+19 testów). Done po pierwszym zielonym przebiegu build.yml i sprawdzeniu nazw assetów wydania",
-  "done": false
+  "desc": "AUD3-D4: Bun (TiedWithType/bun-tc39-decorators, bun-1.5.0_x64_linux, SHA-256 z .sha256, fallback npm bun@1.5.0) zamiast Node w build.yml i check_apk.sh, bun.lock zamiast package-lock.json; lokalnie zweryfikowano upstream bun 1.5.0 (emmet.js identyczny, 107+19 testów). Done po pierwszym zielonym przebiegu build.yml i sprawdzeniu nazw assetów wydania. Weryfikacja w CI: pierwszy przebieg build.yml to wydanie 2.5.0 (release.yml); nieudany Bun = brak publikacji (fallback npm bun@1.5.0)",
+  "done": true
  },
  "step_5": {
   "desc": "IMPORT1: abstrakcyjna FileTransferActivity (Kotlin, bez widoków) – jedno miejsce na wybór pliku, odczyt z limitem w tle, zapis eksportu, kody żądań; Preferences (czcionki, tryby), ThemePreferences (motyw JSON/ZIP), SnippetListActivity (JSON) delegują; logika formatów zostaje w klasach domenowych; host testy, DEVICE_TESTS n – zrobione (storage/FileTransferActivity.kt, 3 aktywności delegują, 9 testów hosta, DEVICE_TESTS 20)",

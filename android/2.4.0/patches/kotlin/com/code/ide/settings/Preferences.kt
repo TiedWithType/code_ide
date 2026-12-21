@@ -55,7 +55,7 @@ import com.code.ide.storage.StorageActivity
  * Te same klucze i typy w domyślnych SharedPreferences co w 1.0.0 (przełączniki boolean, listy i liczby jako
  * String, skróty jako CSV), więc edytor czyta je bez zmian. Podstrony to ta sama aktywność z [EXTRA_PAGE].
  */
-class Preferences : com.code.ide.storage.FileTransferActivity() {
+class Preferences : Activity() {
     private lateinit var list: LinearLayout
     private lateinit var prefs: SharedPreferences
     private var page: String? = null
@@ -224,6 +224,7 @@ class Preferences : com.code.ide.storage.FileTransferActivity() {
 
     // --- własne czcionki ----------------------------------------------------------------------------------------
 
+    private var importingFont = false
 
     /** FONTS1: ekran „Własne czcionki” na wzór „Własnych trybów składni”: dodawanie u góry, lista, dotknięcie = usunięcie. */
     private fun customFonts() {
@@ -236,30 +237,41 @@ class Preferences : com.code.ide.storage.FileTransferActivity() {
 
     private fun pickFont() {
         if (importingFont) return
-        pickFile(REQUEST_FONT, arrayOf("font/ttf", "font/otf", "font/sfnt", "font/collection", "application/x-font-ttf",
-            "application/x-font-otf", "application/vnd.ms-opentype", "application/octet-stream"))
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("*/*")
+            .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("font/ttf", "font/otf", "font/sfnt", "font/collection", "application/x-font-ttf",
+                "application/x-font-otf", "application/vnd.ms-opentype", "application/octet-stream"))
+        @Suppress("DEPRECATION") startActivityForResult(intent, REQUEST_FONT)
     }
 
-    override fun onPicked(request: Int, uri: android.net.Uri) {
-        if (request == REQUEST_MODE) { readMode(uri); return }
-        if (request != REQUEST_FONT || importingFont) return
+    @Deprecated("Activity API")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (requestCode == REQUEST_MODE && resultCode == RESULT_OK && uri != null) { readMode(uri); return }
+        if (requestCode != REQUEST_FONT || resultCode != RESULT_OK || uri == null || importingFont) return
         importingFont = true
         val app = applicationContext
         Thread {   // odczyt z SAF i wczytanie fontu poza wątkiem interfejsu
             val r = CustomFonts.import(app, uri)
-            if (r.file != null) PreferenceManager.getDefaultSharedPreferences(app).edit().putString("fontFace", CustomFonts.PREFIX + r.file).apply()
             runOnUiThread {
                 importingFont = false
-                if (isFinishing || isDestroyed) {   // ekran już zamknięty: wynik nadal zapisany, użytkownik dostaje komunikat
-                    Toast.makeText(app, if (r.file != null) AppUi.text(app, "custom_font_added", CustomFonts.label(r.file)) else fontError(app, r.error), Toast.LENGTH_LONG).show()
-                    return@runOnUiThread
-                }
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 if (r.file != null) {
                     prefs.edit().putString("fontFace", CustomFonts.PREFIX + r.file).apply()
                     Toast.makeText(this, AppUi.text(this, "custom_font_added", CustomFonts.label(r.file)), Toast.LENGTH_SHORT).show()
                     rebuild()
                 } else {
-                    Toast.makeText(this, fontError(this, r.error), Toast.LENGTH_LONG).show()
+                    val mb = (CustomFonts.MAX_BYTES / (1024 * 1024)).toInt()
+                    val message = when (r.error) {
+                        CustomFonts.Error.TOO_BIG -> AppUi.text(this, "custom_font_err_too_big", mb)
+                        CustomFonts.Error.LIMIT -> AppUi.text(this, "custom_font_err_limit", CustomFonts.MAX_FILES)
+                        CustomFonts.Error.WOFF -> t("custom_font_err_woff")
+                        CustomFonts.Error.FORMAT -> t("custom_font_err_format")
+                        else -> t("custom_font_err_read")
+                    }
+                    Toast.makeText(this, message, Toast.LENGTH_LONG).show()
                 }
             }
         }.start()
@@ -281,7 +293,9 @@ class Preferences : com.code.ide.storage.FileTransferActivity() {
     private fun customModes() {
         val entries = com.code.ide.syntax.CustomModes.list(this)
         row("ic_menu_add_snippet", t("custom_modes_import"), t("custom_modes_import_summary", com.code.ide.syntax.CustomModes.MAX_BYTES / 1024)) {
-            pickFile(REQUEST_MODE, arrayOf("text/xml", "application/xml", "text/plain", "application/octet-stream"))
+            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/xml", "application/xml", "text/plain", "application/octet-stream"))
+            @Suppress("DEPRECATION") startActivityForResult(intent, REQUEST_MODE)
         }
         if (entries.isEmpty()) { row(null, t("custom_modes_empty"), null) {}; return }
         header("custom_modes_installed")
@@ -299,19 +313,28 @@ class Preferences : com.code.ide.storage.FileTransferActivity() {
 
     /** Plik z SAF → walidacja w tle → okno nazwy/etykiety/globów → zapis (próbne wczytanie silnikiem). */
     private fun readMode(uri: android.net.Uri) {
+        val app = applicationContext
         val fileName = try {
             contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
                 if (c.moveToFirst()) c.getString(0) else null } } catch (e: Exception) { null } ?: "mode.xml"
-        readThen(uri, com.code.ide.syntax.CustomModes.MAX_BYTES, false, { r ->   // walidacja (próba ReDoS) w tle
-            r to (if (r.bytes != null) com.code.ide.syntax.CustomModes.validate(r.bytes) else null)
-        }) { (r, check) ->
-            when {
-                r.tooBig -> modeError(errText("too_big"))
-                r.bytes == null || check == null -> Toast.makeText(this, t("custom_modes_err_read"), Toast.LENGTH_LONG).show()
-                !check.ok -> modeError(check.errors.joinToString("\n") { errText(it) })
-                else -> modeForm(r.bytes, fileName, check)
+        Thread {
+            val max = com.code.ide.syntax.CustomModes.MAX_BYTES
+            val bytes = try {
+                app.contentResolver.openInputStream(uri)?.use { input ->
+                    val out = java.io.ByteArrayOutputStream(); val buf = ByteArray(8192); var n: Int
+                    while (input.read(buf).also { n = it } > 0) { out.write(buf, 0, n); if (out.size() > max) break }
+                    out.toByteArray() }
+            } catch (e: Exception) { null }
+            val check = if (bytes == null) null else com.code.ide.syntax.CustomModes.validate(bytes)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                when {
+                    bytes == null -> Toast.makeText(this, t("custom_modes_err_read"), Toast.LENGTH_LONG).show()
+                    !check!!.ok -> modeError(check.errors.joinToString("\n") { errText(it) })
+                    else -> modeForm(bytes, fileName, check)
+                }
             }
-        }
+        }.start()
     }
 
     private fun errText(e: String) = when (e) {
@@ -540,16 +563,6 @@ class Preferences : com.code.ide.storage.FileTransferActivity() {
         const val UPDATES = "updates"
         private const val SYNTAX = "syntax"
         private const val FONTS = "fonts"
-        /** Komunikat błędu importu czcionki – jedno mapowanie dla ekranu otwartego i już zamkniętego. */
-        private fun fontError(c: android.content.Context, error: CustomFonts.Error?): String = when (error) {
-            CustomFonts.Error.TOO_BIG -> AppUi.text(c, "custom_font_err_too_big", (CustomFonts.MAX_BYTES / (1024 * 1024)).toInt())
-            CustomFonts.Error.LIMIT -> AppUi.text(c, "custom_font_err_limit", CustomFonts.MAX_FILES)
-            CustomFonts.Error.WOFF -> AppUi.text(c, "custom_font_err_woff")
-            CustomFonts.Error.FORMAT -> AppUi.text(c, "custom_font_err_format")
-            else -> AppUi.text(c, "custom_font_err_read")
-        }
-
-        @Volatile private var importingFont = false   // przeżywa odtworzenie aktywności (obrót)
         private const val REQUEST_FONT = 0x7e03
         private const val REQUEST_MODE = 0x7e04
 

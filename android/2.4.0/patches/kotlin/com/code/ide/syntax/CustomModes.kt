@@ -148,32 +148,10 @@ object CustomModes {
             }
             n += 4
         }
-        return polynomial(p, probes)
-    }
-
-    /**
-     * AUD3-A2b: wielomianowe nawracanie (`a*a*a*a*b`, `\\s*\\s*\\s*x`) – dla 8…24 znaków jest jeszcze szybkie, a dla linii
-     * tysięcy znaków zawiesza wątek (ICU nie da się przerwać). Próba rosnąca: 32 i 64 powtórzenia; odrzucenie, gdy 64 trwa
-     * ponad [SLOW_MS] albo czas rośnie ≥ [POLY_RATIO]× przy podwojeniu długości (stopień ≥ 4) i przekracza [POLY_MIN_MS].
-     */
-    private fun polynomial(p: java.util.regex.Pattern, probes: List<Char>): Boolean {
-        fun ms(s: String): Long { val t = System.nanoTime(); p.matcher(s).find(); return (System.nanoTime() - t) / 1_000_000 }
-        for (c in probes) {
-            val t32 = ms(c.toString().repeat(32) + "\u0001")
-            if (t32 > EARLY_MS && ms(c.toString().repeat(32) + "\u0001") > EARLY_MS) return true   // stopień ≥ 6: sama próba 64 zawiesiłaby import – odrzucamy bez niej
-            var t64 = ms(c.toString().repeat(64) + "\u0001")
-            if (t64 > SLOW_MS || (t64 > POLY_MIN_MS && t64 >= POLY_RATIO * maxOf(t32, 1L))) {
-                t64 = minOf(t64, ms(c.toString().repeat(64) + "\u0001"))   // powtórzenie: pauza GC/JIT nie odrzuca dobrego trybu
-                if (t64 > SLOW_MS || (t64 > POLY_MIN_MS && t64 >= POLY_RATIO * maxOf(t32, 1L))) return true
-            }
-        }
         return false
     }
 
     const val SLOW_MS = 50L
-    private const val POLY_MIN_MS = 4L
-    private const val EARLY_MS = 20L
-    private const val POLY_RATIO = 12L
     private val OPEN_RANGE = Regex("""\{\d*,\}""")
 
     /**

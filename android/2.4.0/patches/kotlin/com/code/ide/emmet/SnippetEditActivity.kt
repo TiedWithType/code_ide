@@ -182,14 +182,13 @@ abstract class SnippetEditActivity : Activity() {
             gravity = android.view.Gravity.CENTER_VERTICAL
         }
         val weight = { LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(6); marginEnd = dp(6) } }
-        // BTN1e: kolejność jak w oknach i edytorze motywu – Anuluj, (Usuń), główny po prawej
-        bar.addView(Ui.button(this, t("cancel"), AppUi.BTN_OUTLINED) { finish() }, weight())
+        saveButton = Ui.button(this, t("save"), AppUi.BTN_PRIMARY) { save() }
+        bar.addView(saveButton, weight())
         if (existing != null) {
             deleteButton = Ui.button(this, t(deleteKey), AppUi.BTN_DESTRUCTIVE) { delete() }
             bar.addView(deleteButton, weight())
         }
-        saveButton = Ui.button(this, t("save"), AppUi.BTN_PRIMARY) { save() }
-        bar.addView(saveButton, weight())
+        bar.addView(Ui.button(this, t("cancel"), AppUi.BTN_OUTLINED) { finish() }, weight())
 
         val scroll = ScrollView(this).apply { isFillViewport = true; addView(box) }
         val root = LinearLayout(this).apply {

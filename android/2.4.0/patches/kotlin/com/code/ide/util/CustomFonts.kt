@@ -233,11 +233,10 @@ object CustomFonts {
     }
 
     /** Poprzednie wczytanie czcionki nie skończyło się (awaria): plik trafia do usunięcia, wybór wraca do domyślnej. */
-    private val guardLock = Any()   // osobna blokada: import (długi odczyt z SAF) nie może blokować wątku UI przy typeface()
-
-    private fun recover(context: Context) = synchronized(guardLock) {
+    @Synchronized
+    private fun recover(context: Context) {
         val prefs = context.getSharedPreferences(GUARD, 0)
-        val name = prefs.getString("loading", null) ?: return@synchronized
+        val name = prefs.getString("loading", null) ?: return
         prefs.edit().remove("loading").commit()
         if (name == TMP) File(dir(context), TMP).delete() else remove(context, name)
     }

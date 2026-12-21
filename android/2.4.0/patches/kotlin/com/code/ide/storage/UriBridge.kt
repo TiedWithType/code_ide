@@ -31,23 +31,13 @@ import com.code.ide.util.PathGuard
  */
 object UriBridge {
     private const val PREFS = "uri_bridge"
-    private const val MAX_COPY = 64L * 1024 * 1024   // kopia content:// do cache – większe pliki odrzucane
 
     @JvmStatic
     fun open(context: Context, uri: Uri?): File? {
         if (uri == null) return null
         prune(context)
-        resolveRealFile(context, uri)?.let { return it }
-        // kopia w cache bez grantu zapisu (np. nieznany dostawca): zapis może nie wrócić do źródła – komunikat od razu
-        if (!hasWriteGrant(context, uri)) toast(context, AppUi.text(context, "uri_read_only_copy"))
-        return copyToCache(context, uri)
+        return resolveRealFile(context, uri) ?: copyToCache(context, uri)
     }
-
-    /** AUD-A2: nadawca (lub wybór w selektorze) dał nam zapis do tego URI – grant tymczasowy albo trwały. */
-    internal fun hasWriteGrant(context: Context, uri: Uri): Boolean = try {
-        context.checkUriPermission(uri, android.os.Process.myPid(), android.os.Process.myUid(),
-            Intent.FLAG_GRANT_WRITE_URI_PERMISSION) == android.content.pm.PackageManager.PERMISSION_GRANTED
-    } catch (t: Throwable) { false }
 
     /**
      * 2026.12.13: sukces dopiero po close() strumienia – wielu dostawców zatwierdza zapis przy
@@ -121,80 +111,13 @@ object UriBridge {
         } catch (t: Throwable) {
             path = null
         }
-        if (path.isNullOrEmpty()) return foreignFile(context, uri)
+        if (path.isNullOrEmpty()) return null
         return try {
             val file = File(path).canonicalFile
             if (allowedLocation(context, file) && file.isFile && file.canRead() && file.canWrite()) file else null
         } catch (t: Throwable) {
             null
         }
-    }
-
-    /**
-     * Obcy dostawca (menedżer plików innej firmy, FileProvider): ścieżki nie podaje, ale zwykle da się ją odgadnąć z URI
-     * (`…/root/storage/emulated/0/x`, zakodowane `file:///…`, nazwa katalogu FileProvidera + ścieżka względna) albo z `_data`.
-     * Kandydat jest przyjmowany tylko przy własnym dostępie do wszystkich plików i gdy jest tym samym plikiem: rozmiar
-     * zgodny i identyczna treść (do [VERIFY_MAX]; większe – także zgodna nazwa). Inaczej kopia w cache jak dotąd.
-     */
-    private fun foreignFile(context: Context, uri: Uri): File? {
-        if (!StorageAccess.hasStorage(context)) return null
-        val candidates = LinkedHashSet<String>()
-        try { queryData(context, uri)?.let { candidates.add(it) } } catch (t: Throwable) {}
-        candidates.addAll(guessPaths(uri.path, Environment.getExternalStorageDirectory().absolutePath))
-        val meta = meta(context, uri) ?: return null
-        for (p in candidates) {
-            val file = try { File(p).canonicalFile } catch (t: Throwable) { continue }
-            try {
-                if (!allowedLocation(context, file) || !file.isFile || !file.canRead() || !file.canWrite()) continue
-                if (sameFile(context, uri, file, meta.first, meta.second)) return file
-            } catch (t: Throwable) {}
-        }
-        return null
-    }
-
-    /** Ścieżki-kandydaci z (zdekodowanej) ścieżki URI; [external] = katalog pamięci współdzielonej. */
-    internal fun guessPaths(uriPath: String?, external: String): List<String> {
-        if (uriPath.isNullOrEmpty()) return emptyList()
-        val out = ArrayList<String>()
-        val fileAt = uriPath.indexOf("file://")
-        if (fileAt >= 0) out.add(uriPath.substring(fileAt + 7).substringBefore('?'))
-        val segs = uriPath.split('/').filter { it.isNotEmpty() }
-        for (i in segs.indices) {
-            val rest = segs.subList(i, segs.size).joinToString("/")
-            if (segs[i] == "storage" || segs[i] == "sdcard") out.add("/$rest")
-        }
-        // FileProvider: pierwszy segment to nazwa katalogu (np. external_files), reszta – względem pamięci współdzielonej
-        for (i in 1 until minOf(segs.size, 3)) out.add(external + "/" + segs.subList(i, segs.size).joinToString("/"))
-        return out.distinct().filter { it.startsWith("/") && !it.contains("/../") }.take(8)
-    }
-
-    private const val VERIFY_MAX = 16L * 1024 * 1024
-
-    /** Rozmiar i nazwa od dostawcy (rozmiar -1, gdy nieznany). */
-    private fun meta(context: Context, uri: Uri): Pair<Long, String?>? = try {
-        context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE, OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
-            if (!c.moveToFirst()) null else {
-                val si = c.getColumnIndex(OpenableColumns.SIZE); val ni = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                Pair(if (si >= 0 && !c.isNull(si)) c.getLong(si) else -1L, if (ni >= 0) c.getString(ni) else null)
-            }
-        } ?: Pair(-1L, null)
-    } catch (t: Throwable) { null }
-
-    /** Ten sam plik: zgodny rozmiar i treść; ponad [VERIFY_MAX] wystarczy zgodny rozmiar i nazwa. */
-    private fun sameFile(context: Context, uri: Uri, file: File, size: Long, name: String?): Boolean {
-        val len = file.length()
-        if (size >= 0 && size != len) return false
-        if (len > VERIFY_MAX) return size == len && name != null && name == file.name
-        val a = context.contentResolver.openInputStream(uri)?.use { digest(it) } ?: return false
-        val b = FileInputStream(file).use { digest(it) }
-        return a.contentEquals(b)
-    }
-
-    private fun digest(input: InputStream): ByteArray {
-        val md = MessageDigest.getInstance("SHA-256")
-        val buf = ByteArray(65536); var total = 0L
-        while (true) { val n = input.read(buf); if (n < 0) break; total += n; if (total > VERIFY_MAX + 1) break; md.update(buf, 0, n) }
-        return md.digest()
     }
 
     /** Tylko pamięć współdzielona; nigdy katalog danych aplikacji (te pliki idą przez kopię). */
@@ -205,9 +128,7 @@ object UriBridge {
         val data = context.applicationInfo.dataDir
         if (data != null && PathGuard.contains(path, File(data).canonicalPath)) return false
         val external = Environment.getExternalStorageDirectory().canonicalPath
-        // AUD-A: nigdy katalogi danych innych aplikacji (Android/data, Android/obb) ani własne
-        if (Regex(".*/Android/(data|obb)(/.*)?").matches(path)) return false
-        return path.startsWith("$external/") || path.startsWith("/storage/")
+        return path.startsWith("$external/") || path.startsWith("/storage/") || path.startsWith("/sdcard/")
     }
 
     private fun queryData(context: Context, uri: Uri): String? = try {
@@ -228,23 +149,12 @@ object UriBridge {
                 dir.mkdirs()
                 val file = File(dir, safeName(displayName(resolver, uri)))
                 val tmp = File(dir, file.name + ".part")
-                var copied = 0L
-                FileOutputStream(tmp).use { out ->
-                    val buf = ByteArray(16384)
-                    while (true) {
-                        val n = input.read(buf)
-                        if (n == -1) break
-                        copied += n
-                        if (copied > MAX_COPY) { tmp.delete(); toast(context, AppUi.text(context, "large_file_too_big", "> 64 MB", "64 MB")); return null }
-                        out.write(buf, 0, n)
-                    }
-                    out.flush()
-                }
+                FileOutputStream(tmp).use { pump(input, it) }
                 if (!tmp.renameTo(file)) { tmp.delete(); return null }
                 prefs(context).edit().putString(file.absolutePath, uri.toString()).apply()
-                try {   // AUD-A2: trwały zapis tylko, gdy nadawca go dał (inaczej prośba o write jest bezcelowa)
-                    resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                        (if (hasWriteGrant(context, uri)) Intent.FLAG_GRANT_WRITE_URI_PERMISSION else 0))
+                try {
+                    resolver.takePersistableUriPermission(uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                 } catch (t: Throwable) {
                 }
                 file

@@ -21,8 +21,6 @@ object AppUi {
 
     /** Kolor przycisku destrukcyjnego: Material 3, rola „error” w ciemnym schemacie. */
     const val ERROR = 0xFFF2B8B5.toInt()
-    /** Tekst na tle [ERROR] (rola onError ciemnego schematu M3) – czytelny także w jasnym motywie. */
-    const val ON_ERROR = 0xFF601410.toInt()
     /** Linia podziału i obrys pól kodu (szary, półprzezroczysty – czytelny na jasnym i ciemnym tle). */
     const val DIVIDER = 0x33808080
     /** Obrys karty motywu i fala dotyku na niej (tło karty ma kolor motywu). */
@@ -130,8 +128,8 @@ object AppUi {
 
     /**
      * Wygląd okien jak w Material 3: tytuł (22 sp) wyraźnie większy od treści (15 sp, kolor drugorzędny),
-     * przyciski (BTN1): główny (pozytywny) wypełniony akcentem, wskazany [destructive] na czerwonym tle, pozostałe
-     * („Anuluj”, „Nie”) z ramką – jedna reguła dla wszystkich okien.
+     * przyciski tekstowe bez wersalików w kolorze akcentu, przycisk destrukcyjny w kolorze błędu; bez wskazanego
+     * przycisku destrukcyjnego w kolorze błędu jest przycisk negatywny („Anuluj”, „Nie”) – jedna reguła dla wszystkich okien.
      * Krótkie etykiety mieszczą się w jednym wierszu; dłuższe system nadal układa w kolumnie.
      */
     @JvmStatic
@@ -191,7 +189,7 @@ object AppUi {
         b.background = shape
         b.isAllCaps = false
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-        b.setTextColor(when (kind) { BTN_OUTLINED -> accent; BTN_DESTRUCTIVE -> ON_ERROR; else -> colors[0] })
+        b.setTextColor(if (kind == BTN_OUTLINED) accent else colors[0])
         b.minWidth = 0; b.minimumWidth = 0
         b.minHeight = (40 * d).toInt(); b.minimumHeight = (40 * d).toInt()
         b.setPadding((16 * d).toInt(), 0, (16 * d).toInt(), 0)

@@ -31,7 +31,7 @@ import android.net.Uri
  * import), a po wybraniu motywu jego edytor w tym samym oknie (podgląd, tokeny, kolor w panelu pod tokenem,
  * eksport, przywracanie, Usuń / Anuluj / Zapisz). Wstecz w edytorze wraca do listy (pyta o niezapisane zmiany).
  */
-open class ThemePreferences : com.code.ide.storage.FileTransferActivity() {
+open class ThemePreferences : Activity() {
     private lateinit var scroll: ScrollView
     private lateinit var root: LinearLayout
     private var editing: String? = null
@@ -199,7 +199,11 @@ open class ThemePreferences : com.code.ide.storage.FileTransferActivity() {
     private fun copyBuiltin() = showThemes(true)
 
     private fun import() {
-        pickFile(REQUEST_IMPORT, arrayOf("application/json", "text/plain", "application/zip", "application/octet-stream"))
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("*/*")
+            .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain", "application/zip", "application/octet-stream"))
+        @Suppress("DEPRECATION") startActivityForResult(intent, REQUEST_IMPORT)
     }
 
     // --- edytor ----------------------------------------------------------------------------------------------
@@ -215,7 +219,6 @@ open class ThemePreferences : com.code.ide.storage.FileTransferActivity() {
 
     private fun edit(t: Theme, id: String) {
         editing = id; theme = t; dirty = false
-        com.code.ide.util.GoogleFonts.prefetchSpecs(this, t.getFonts().mapNotNull { com.code.ide.util.GoogleFonts.parse(it) })   // lista czcionek w oknie wyboru: tylko pobrane
         back.set(true)
         title = ThemeIO.name(this, id) ?: str("theme_edit", "Edit Theme")
         lateinit var editor: EditTheme
@@ -267,26 +270,17 @@ open class ThemePreferences : com.code.ide.storage.FileTransferActivity() {
      */
     private fun chooseFont(theme: Theme) {
         val fonts = theme.getFonts()
-        val declared = ThemeFonts.entries(fonts)
-        // na liście tylko czcionki, których można użyć: niepobrane (Google) i nieistniejące wpisy są ukryte
-        val own = declared.filter { entry ->
-            com.code.ide.util.GoogleFonts.parse(entry)?.let { com.code.ide.util.GoogleFonts.typeface(this, it) != null }
-                ?: (com.code.ide.util.FontUtils.themeTypeface(this, listOf(entry)) != null)
-        }
+        val own = ThemeFonts.entries(fonts)
         val owned = ThemeFonts.allOwned(this)
         val user = CustomFonts.list(this).filter { it !in owned }.map { CustomFonts.PREFIX + it }.filter { it !in own }
         val suffix = str("theme_font_theme_suffix", "(theme)")
-        com.code.ide.util.GoogleFonts.prefetchSpecs(this, declared.mapNotNull { com.code.ide.util.GoogleFonts.parse(it) })   // dociągnięcie brakujących (pojawią się po ponownym otwarciu okna)
-        // stała kolejność w oknie (wybór przesuwa wpis na początek listy motywu, ale nie w oknie): wg etykiety
-        val ownSorted = own.sortedBy { ThemeFonts.label(it).lowercase() }
-        val userSorted = user.sortedBy { ThemeFonts.label(it).lowercase() }
-        val labels = ownSorted.map { ThemeFonts.label(it) + " " + suffix } + userSorted.map { ThemeFonts.label(it) } + str("theme_font_default", "Restore default (editor font)")
-        val values: List<String?> = ownSorted + userSorted + listOf(null)
-        val checked = if (ThemeFonts.usesEditorFont(fonts) || own.isEmpty()) values.size - 1 else values.indexOf(own.first()).coerceAtLeast(0)
+        val labels = own.map { ThemeFonts.label(it) + " " + suffix } + user.map { ThemeFonts.label(it) } + str("theme_font_default", "Restore default (editor font)")
+        val values: List<String?> = own + user + listOf(null)
+        val checked = if (ThemeFonts.usesEditorFont(fonts) || fonts.isEmpty()) values.size - 1 else 0
         AppUi.show(AlertDialog.Builder(this)
             .setTitle(str("theme_font", "Font"))
             .setSingleChoiceItems(labels.toTypedArray<CharSequence>(), checked) { d, which ->
-                theme.setFonts(if (values[which] == null && declared.isEmpty()) emptyList() else ThemeFonts.choose(fonts, values[which]))
+                theme.setFonts(if (values[which] == null && own.isEmpty()) emptyList() else ThemeFonts.choose(fonts, values[which]))
                 dirty = true
                 themeEditor?.refresh()
                 d.dismiss()
@@ -309,28 +303,59 @@ open class ThemePreferences : com.code.ide.storage.FileTransferActivity() {
         pendingExport = ThemeIO.toJson(t, themeName, author)
         val name = (themeName ?: "theme-$id")
             .replace(Regex("[^\\p{L}\\p{N} ._-]"), "").trim().ifEmpty { "theme-$id" }
-        createFile(REQUEST_EXPORT, "$name.json")
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("application/json")
+            .putExtra(Intent.EXTRA_TITLE, "$name.json")
+        @Suppress("DEPRECATION") startActivityForResult(intent, REQUEST_EXPORT)
     }
 
-    override fun onTransferCancelled(request: Int) { pendingExport = null }
-
-    override fun onCreated(request: Int, uri: android.net.Uri) {
-        val json = pendingExport ?: return
-        pendingExport = null
-        writeAsync(uri, json.toByteArray(Charsets.UTF_8)) { ok ->
-            toast(if (ok) str("theme_exported", "Theme exported") else str("theme_export_error", "Could not save the theme file"))
-        }
-    }
-
-    override fun onPicked(request: Int, uri: android.net.Uri) {
-        // plik motywu (JSON ≤ MAX_IMPORT) albo paczka ZIP: motyw .json + czcionka .ttf/.otf (trafia do czcionek użytkownika)
-        readThen(uri, MAX_BUNDLE, false, { r -> r.bytes?.let { importBytes(it) } }) { id ->   // dekompresja ZIP i zapis czcionki poza wątkiem UI
-            if (id == null) toast(str("theme_import_error", "This file is not a Code IDE theme"))
-            else { toast(str("theme_imported", "Theme imported")); showList() }
+    @Deprecated("Activity API")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) { pendingExport = null; return }
+        try {
+            when (requestCode) {
+                REQUEST_EXPORT -> {
+                    val json = pendingExport ?: return
+                    contentResolver.openOutputStream(uri, "wt")?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+                    toast(str("theme_exported", "Theme exported"))
+                }
+                REQUEST_IMPORT -> {
+                    // plik motywu (JSON ≤ MAX_IMPORT) albo paczka ZIP: motyw .json + czcionka .ttf/.otf (trafia do czcionek użytkownika)
+                    val resolver = contentResolver
+                    Thread {   // dekompresja ZIP i zapis czcionki poza wątkiem UI
+                        val id = try {
+                            resolver.openInputStream(uri)?.use { readLimited(it, MAX_BUNDLE) }?.let { importBytes(it) }
+                        } catch (e: java.io.IOException) { null }
+                        runOnUiThread {
+                            if (id == null) toast(str("theme_import_error", "This file is not a Code IDE theme"))
+                            else { toast(str("theme_imported", "Theme imported")); showList() }
+                        }
+                    }.start()
+                }
+            }
+        } catch (e: Exception) {
+            toast(e.message ?: e.toString())
+        } finally {
+            if (requestCode == REQUEST_EXPORT) pendingExport = null
         }
     }
 
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
+
+    /** Bajty strumienia albo null, gdy dłuższy niż [max]. */
+    private fun readLimited(s: java.io.InputStream, max: Int): ByteArray? {
+        val buf = java.io.ByteArrayOutputStream()
+        val chunk = ByteArray(8192)
+        while (buf.size() <= max) {
+            val n = s.read(chunk, 0, minOf(chunk.size, max + 1 - buf.size()))
+            if (n < 0) break
+            buf.write(chunk, 0, n)
+        }
+        return if (buf.size() > max) null else buf.toByteArray()
+    }
 
     private fun importBytes(b: ByteArray): String? {
         if (b.size >= 4 && b[0] == 'P'.code.toByte() && b[1] == 'K'.code.toByte()) return importBundle(b)
@@ -358,7 +383,7 @@ open class ThemePreferences : com.code.ide.storage.FileTransferActivity() {
                     val isJson = low.endsWith(".json")
                     val isFont = low.endsWith(".ttf") || low.endsWith(".otf")
                     // każdy wpis (także pomijany) czytany z limitem: bomba dekompresyjna przerywa import
-                    val data = com.code.ide.storage.FileTransferActivity.readLimited(z, if (isJson) MAX_IMPORT else CustomFonts.MAX_BYTES.toInt()) ?: return null
+                    val data = readLimited(z, if (isJson) MAX_IMPORT else CustomFonts.MAX_BYTES.toInt()) ?: return null
                     total += data.size
                     if (total > MAX_BUNDLE) return null
                     if (isJson && json == null) json = String(data, Charsets.UTF_8)

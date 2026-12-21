@@ -72,7 +72,7 @@ object FindDialog {
             addView(regex, LinearLayout.LayoutParams(-1, -2).apply { topMargin = gap })
             addView(icase); addView(all)
         }
-        val dialog = AppUi.show(AlertDialog.Builder(a)
+        val dialog = AppUi.show(AppUi.destructive(AlertDialog.Builder(a), android.content.DialogInterface.BUTTON_NEGATIVE)
             .setTitle(AppUi.text(a, "find_title"))
             .setView(box)
             .setPositiveButton(AppUi.text(a, "find_do_replace"), null)

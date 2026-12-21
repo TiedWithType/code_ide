@@ -90,34 +90,28 @@ object FontUtils {
     }
 
     /**
-     * Czcionka motywu (GFONT1): pierwsza dostępna z listy `fonts` w kolejności listy (wybór w edytorze motywu przesuwa wpis
-     * na początek). Wpis `google:<Rodzina>[:<grubość>[:italic]]` – po pobraniu (niepobrane przed pierwszą dostępną są pobierane
-     * w tle, a [onReady] wywoła się po pobraniu, by zastosować motyw ponownie); wpis lokalny – `custom:<plik>`, nazwa wbudowana
-     * albo nazwa pliku/etykieta czcionki użytkownika („DM Mono.ttf”, „DM Mono”). Żadna niedostępna → null (czcionka edytora).
+     * Czcionka motywu (GFONT1), kolejność: 1) wpisy `google:<Rodzina>[:<grubość>[:italic]]` w kolejności listy (pobrane;
+     * niepobrane są pobierane w tle, a [onReady] wywoła się po pobraniu, by zastosować motyw ponownie), 2) czcionka lokalna
+     * z listy, 3) null – wywołujący używa czcionki z ustawień edytora. Lokalna: pierwsza dostępna z listy `fonts` – `custom:<plik>`, nazwa wbudowana albo nazwa pliku/etykieta
+     * czcionki użytkownika („DM Mono.ttf”, „DM Mono”); żadna niedostępna → null (motyw używa czcionki edytora).
      */
     @JvmStatic
     fun themeTypeface(context: Context, fonts: List<String>, onReady: (() -> Unit)? = null): Typeface? {
         if (fonts.isEmpty() || com.code.ide.theme.ThemeFonts.usesEditorFont(fonts)) return null   // TFONT1: „Przywróć domyślną”
+        val specs = fonts.mapNotNull { GoogleFonts.parse(it) }
+        if (specs.isNotEmpty()) {
+            if (onReady != null) GoogleFonts.requestAny(context, specs, onReady)
+            for (s in specs) GoogleFonts.typeface(context, s)?.let { return it }
+        }
         val user by lazy { CustomFonts.list(context) }
-        fun local(f: String): Typeface? {
+        for (f in fonts) {
+            if (f.startsWith(GoogleFonts.PREFIX, ignoreCase = true)) continue
             resolve(context, f)?.let { return it }
             val base = f.substringBeforeLast('.')
             val file = user.firstOrNull { it.equals(f, ignoreCase = true) } ?: user.firstOrNull { CustomFonts.label(it).equals(base, ignoreCase = true) }
             file?.let { CustomFonts.typeface(context, it) }?.let { return it }
-            return index(context).keys.firstOrNull { it.equals(base, ignoreCase = true) }?.let { resolve(context, it) }
+            index(context).keys.firstOrNull { it.equals(base, ignoreCase = true) }?.let { resolve(context, it)?.let { t -> return t } }
         }
-        // kolejność listy decyduje (wybór w edytorze motywu przesuwa wpis na początek); niepobrane czcionki Google przed
-        // pierwszą dostępną są pobierane w tle i po pobraniu [onReady] stosuje motyw ponownie
-        val pending = ArrayList<GoogleFonts.Spec>()
-        for (f in fonts) {
-            val spec = GoogleFonts.parse(f)
-            if (spec != null) { GoogleFonts.typeface(context, spec)?.let { return it }; pending.add(spec); continue }
-            local(f)?.let { face ->
-                if (onReady != null && pending.isNotEmpty()) GoogleFonts.requestAny(context, pending, onReady)
-                return face
-            }
-        }
-        if (onReady != null && pending.isNotEmpty()) GoogleFonts.requestAny(context, pending, onReady)
         return null
     }
 
