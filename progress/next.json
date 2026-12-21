@@ -9,7 +9,7 @@
  },
  "step_3": {
   "desc": "AUD-A2 (decyzja właściciela): UriBridge.resolveRealFile – edytować plik bezpośrednio tylko gdy nadawca dał grant zapisu (FLAG_GRANT_WRITE_URI_PERMISSION); inaczej kopia w cache i zapis zwrotny (bez grantu – komunikat)",
-  "done": false,
+  "done": true,
   "source": "step_12"
  },
  "step_4": {
