@@ -1,5 +1,7 @@
-#PRICES v1|USD za 1M tokenów, stan 2026-11-03 (tabela z model-supervisor); cache_write = 1.25×in i cache_read Haiku = 0.1×in to założenia; sprawdź skillem claude-api, gdy starsze niż ~3 mies.|pola: model|in|cache_write|cache_read|out|baseline|baseline=1: cena odniesienia „bez optymalizacji” (model sesji głównej)
+#PRICES v1|USD za 1M tokenów, stan 2026-12-21 (Opus 5.6, Sonnet 5.6: platform.claude.com/docs, cennik); reszta 2026-11-03; cache_write = 1.25×in i cache_read Haiku = 0.1×in to założenia; sprawdź skillem claude-api, gdy starsze niż ~3 mies.|pola: model|in|cache_write|cache_read|out|baseline|baseline=1: cena odniesienia „bez optymalizacji” (model sesji głównej)
 claude-fable-5-2|8.00|10.00|0.20|40.00|0
-claude-opus-5-5|4.00|5.00|0.20|20.00|1
+claude-opus-5-6|4.00|5.00|0.20|20.00|1
+claude-opus-5-5|4.00|5.00|0.20|20.00|0
+claude-sonnet-5-6|2.00|2.50|0.10|10.00|0
 claude-sonnet-5-5|2.00|2.50|0.10|10.00|0
 claude-haiku-5-5|0.10|0.125|0.01|0.50|0
