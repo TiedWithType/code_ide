@@ -29,3 +29,6 @@
 29|ok|2.7.0|okna|„Przejdź do wiersza”: wyraźny odstęp między polem a przyciskami i pod przyciskami, „Idź” kończy się równo z prawą krawędzią pola; tak samo okna zmiany nazwy folderu SAF i grupy snippetów oraz owijania Emmet; okna z trzema przyciskami (Znajdź i zamień, zamykanie niezapisanej karty) nadal mają przyciski w jednym wierszu
 30|ok|2.7.0|okna|Ustawienia → Własne tryby składni → import pliku XML: cztery pola mają wyraźne odstępy (etykiety nie dotykają pola wyżej), odstęp nad przyciskami; przy otwartej klawiaturze okno się przewija
 31|ok|2.7.0|pomoc|Strona główna Pomocy: nagłówek „Documentation · version 2.7.0” i stopka z tym samym numerem (wcześniej nagłówek pokazywał 2.3.0)
+32|n|2.8.0|wygląd|Ustawienia (np. Edytor): przełączniki wyglądają jak w Ustawieniach systemu – pełny zaokrąglony tor, biała gałka, włączony w kolorze systemu; po zmianie kolorów systemu (tapeta/paleta) i ponownym otwarciu aplikacji kolor też się zmienia; wyłączony jest szary i czytelny
+33|n|2.8.0|wygląd|Panel „Więcej” i okno „Znajdź i zamień”: te same przełączniki, działają po dotknięciu wiersza lub napisu, nic nie jest ucięte
+34|n|2.8.0|wygląd|Ikona „Aktualizacje” w Ustawieniach ma tę samą grubość linii co sąsiednie; w panelu „Więcej” tak samo ikony tylko do odczytu, dodatkowe klawisze, pisownia i wyjście
