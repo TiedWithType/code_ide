@@ -1074,6 +1074,11 @@ fun stateAllowlist() {
 }
 
 fun blockContrast() {
+    // SW1: kolor włączonego przełącznika blisko wzorca ze zrzutu ustawień; szary akcent zostaje szary
+    val sw = com.code.ide.ui.AppUi.vivid(0xFFC8BDE8.toInt())
+    println("  SW1: #c8bde8 -> #%06x; %s".format(sw and 0xFFFFFF, listOf(0xA8C7FA, 0xB5CCBB, 0xFFB4AB, 0xE0C55B).joinToString { "%06x".format(com.code.ide.ui.AppUi.vivid(it) and 0xFFFFFF) }))
+    eq("SW1: kolor jak w ustawieniach (±4 na kanał)", listOf(16, 8, 0).all { Math.abs((sw shr it and 0xFF) - (0x7A6AC2 shr it and 0xFF)) <= 4 }, true)
+    com.code.ide.ui.AppUi.vivid(0xFFC6C6C6.toInt()).let { eq("SW1: szary akcent", listOf(it shr 16 and 0xFF, it shr 8 and 0xFF).all { v -> Math.abs(v - (it and 0xFF)) <= 1 }, true) }
     val H = com.code.ide.emmet.BlockHighlighter
     val bg = 0xFF1B1B25.toInt(); val accent = 0x40B0B8FF
     eq("Kontrast: czerń/biel", Math.round(H.contrast(0xFF000000.toInt(), 0xFFFFFFFF.toInt())).toInt(), 21)

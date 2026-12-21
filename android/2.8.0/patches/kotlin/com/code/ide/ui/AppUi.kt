@@ -180,13 +180,15 @@ object AppUi {
 
     /**
      * SW1: przełącznik jak w ustawieniach systemu telefonu: pełny tor 44×24 dp z białą gałką 18 dp w środku. Włączony tor
-     * w odcieniu 500 akcentu systemu (paleta z tapety), wyłączony neutralny; kolory zmieniają się razem z motywem systemu.
+     * w odcieniu akcentu systemu ([vivid]: paleta dla aplikacji jest bledsza niż kolor w ustawieniach), wyłączony neutralny;
+     * kolory zmieniają się razem z motywem systemu. Widget z frameworka bez tych zmian rysuje stary wygląd, a przełącznik
+     * ustawień należy do nakładki producenta.
      */
     @JvmStatic
     fun switch(c: Context): android.widget.Switch = android.widget.Switch(c).apply {
         fun px(v: Int) = Ui.dp(c, v)
         fun faded(color: Int) = (color and 0x00FFFFFF) or 0x61000000   // wyłączone okno: 38 %
-        val on = c.getColor(android.R.color.system_accent1_500)
+        val on = vivid(c.getColor(android.R.color.system_accent1_200))
         val off = c.getColor(android.R.color.system_neutral1_600)
         val states = arrayOf(intArrayOf(-android.R.attr.state_enabled, android.R.attr.state_checked),
             intArrayOf(-android.R.attr.state_enabled), intArrayOf(android.R.attr.state_checked), intArrayOf())
@@ -208,6 +210,66 @@ object AppUi {
         trackDrawable = track
         thumbDrawable = android.graphics.drawable.LayerDrawable(arrayOf(oval)).apply { setLayerInset(0, px(1), px(3), px(1), px(3)) }
         switchMinWidth = px(44)
+    }
+
+    /**
+     * Ten sam odcień co [color], ale jasność (L* 50) i nasycenie jak na włączonym przełączniku ustawień; wzorzec ze zrzutu:
+     * akcent #c8bde8 (nasycenie 25) → tor #7a6ac2 (49). Model CAM16, z którego system buduje paletę (warunki domyślne HCT).
+     * Szara paleta (nasycenie < 4) zostaje szara.
+     */
+    @JvmStatic
+    fun vivid(color: Int): Int {
+        val fl = 0.3884814537800353; val nbb = 1.0169191804458755; val aw = 29.980997194447333
+        val cz = 0.69 * 1.909169568483652; val base = Math.pow(1.64 - Math.pow(0.29, 0.18418651851244416), 0.73)
+        val dr = 1.02117770275752; val dg = 0.9863077294280124; val db = 0.9339605082802299
+        fun lin(shift: Int): Double {
+            val v = (color shr shift and 0xFF) / 255.0
+            return 100 * if (v <= 0.04045) v / 12.92 else Math.pow((v + 0.055) / 1.055, 2.4)
+        }
+        fun adapt(v: Double): Double {
+            val f = Math.pow(fl * Math.abs(v) / 100, 0.42)
+            return Math.signum(v) * 400 * f / (f + 27.13)
+        }
+        fun restore(v: Double) =
+            Math.signum(v) * 100 / fl * Math.pow(Math.max(0.0, 27.13 * Math.abs(v) / (400 - Math.abs(v))), 1 / 0.42)
+        val r = lin(16); val g = lin(8); val b = lin(0)
+        val x = 0.41233895 * r + 0.35762064 * g + 0.18051042 * b
+        val y = 0.2126 * r + 0.7152 * g + 0.0722 * b
+        val z = 0.01932141 * r + 0.11916382 * g + 0.95034478 * b
+        val ra = adapt(dr * (0.401288 * x + 0.650173 * y - 0.051461 * z))
+        val ga = adapt(dg * (-0.250268 * x + 1.204414 * y + 0.045854 * z))
+        val ba = adapt(db * (-0.002079 * x + 0.048952 * y + 0.953127 * z))
+        val p = (11 * ra - 12 * ga + ba) / 11; val q = (ra + ga - 2 * ba) / 9
+        val hue = Math.atan2(q, p)
+        val p1 = 50000.0 / 13 * 0.25 * (Math.cos(hue + 2) + 3.8) * nbb
+        val j = 100 * Math.pow((40 * ra + 20 * ga + ba) / 20 * nbb / aw, cz)
+        val t = p1 * Math.hypot(p, q) / ((20 * ra + 20 * ga + 21 * ba) / 20 + 0.305)
+        val own = Math.pow(t, 0.9) * base * Math.sqrt(j / 100)
+        val chroma = if (own < 4) own else Math.min(1.92 * own, 48.7)   // CAM16 daje szarościom śladowe nasycenie (ok. 2)
+        // jasność J w CAM16 dla L* 50 (Y = 18,42) szukana połowieniem
+        var lo = 1.0; var hi = 100.0
+        var out = doubleArrayOf(0.0, 0.0, 0.0)
+        repeat(30) {
+            val mid = (lo + hi) / 2
+            val tt = Math.pow(chroma / Math.sqrt(mid / 100) / base, 1 / 0.9)
+            val p2 = aw * Math.pow(mid / 100, 1 / cz) / nbb
+            val gamma = 23 * (p2 + 0.305) * tt / (23 * p1 + 11 * tt * Math.cos(hue) + 108 * tt * Math.sin(hue))
+            val u = gamma * Math.cos(hue); val v = gamma * Math.sin(hue)
+            val rf = restore((460 * p2 + 451 * u + 288 * v) / 1403) / dr
+            val gf = restore((460 * p2 - 891 * u - 261 * v) / 1403) / dg
+            val bf = restore((460 * p2 - 220 * u - 6300 * v) / 1403) / db
+            out = doubleArrayOf(1.86206786 * rf - 1.01125463 * gf + 0.14918677 * bf,
+                0.38752654 * rf + 0.62144744 * gf - 0.00897398 * bf, -0.01584150 * rf - 0.03412294 * gf + 1.04996444 * bf)
+            if (out[1] < 18.42) lo = mid else hi = mid
+        }
+        fun channel(v: Double): Int {
+            val c = v / 100
+            return Math.round(255 * if (c <= 0.0031308) c * 12.92 else 1.055 * Math.pow(c, 1 / 2.4) - 0.055).toInt().coerceIn(0, 255)
+        }
+        val (x2, y2, z2) = out
+        return (0xFF shl 24) or (channel(3.2413774792 * x2 - 1.5376652402 * y2 - 0.4988536626 * z2) shl 16) or
+            (channel(-0.9691452513 * x2 + 1.8758853451 * y2 + 0.0415658500 * z2) shl 8) or
+            channel(0.0556203500 * x2 - 0.2039552460 * y2 + 1.0571799111 * z2)
     }
 
     const val BTN_PRIMARY = 0
