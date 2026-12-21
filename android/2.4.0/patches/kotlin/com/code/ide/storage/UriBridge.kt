@@ -173,7 +173,7 @@ object UriBridge {
                         val n = input.read(buf)
                         if (n == -1) break
                         copied += n
-                        if (copied > MAX_COPY) { tmp.delete(); toast(context, AppUi.text(context, "large_file_too_big")); return null }
+                        if (copied > MAX_COPY) { tmp.delete(); toast(context, AppUi.text(context, "large_file_too_big", "> 64 MB", "64 MB")); return null }
                         out.write(buf, 0, n)
                     }
                     out.flush()

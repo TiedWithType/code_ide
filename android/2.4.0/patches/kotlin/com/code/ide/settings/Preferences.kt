@@ -258,7 +258,7 @@ class Preferences : Activity() {
             runOnUiThread {
                 importingFont = false
                 if (isFinishing || isDestroyed) {   // ekran już zamknięty: wynik nadal zapisany, użytkownik dostaje komunikat
-                    Toast.makeText(app, if (r.file != null) AppUi.text(app, "custom_font_added", CustomFonts.label(r.file)) else AppUi.text(app, "custom_font_err_read"), Toast.LENGTH_LONG).show()
+                    Toast.makeText(app, if (r.file != null) AppUi.text(app, "custom_font_added", CustomFonts.label(r.file)) else fontError(app, r.error), Toast.LENGTH_LONG).show()
                     return@runOnUiThread
                 }
                 if (r.file != null) {
@@ -266,15 +266,7 @@ class Preferences : Activity() {
                     Toast.makeText(this, AppUi.text(this, "custom_font_added", CustomFonts.label(r.file)), Toast.LENGTH_SHORT).show()
                     rebuild()
                 } else {
-                    val mb = (CustomFonts.MAX_BYTES / (1024 * 1024)).toInt()
-                    val message = when (r.error) {
-                        CustomFonts.Error.TOO_BIG -> AppUi.text(this, "custom_font_err_too_big", mb)
-                        CustomFonts.Error.LIMIT -> AppUi.text(this, "custom_font_err_limit", CustomFonts.MAX_FILES)
-                        CustomFonts.Error.WOFF -> t("custom_font_err_woff")
-                        CustomFonts.Error.FORMAT -> t("custom_font_err_format")
-                        else -> t("custom_font_err_read")
-                    }
-                    Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, fontError(this, r.error), Toast.LENGTH_LONG).show()
                 }
             }
         }.start()
@@ -566,6 +558,15 @@ class Preferences : Activity() {
         const val UPDATES = "updates"
         private const val SYNTAX = "syntax"
         private const val FONTS = "fonts"
+        /** Komunikat błędu importu czcionki – jedno mapowanie dla ekranu otwartego i już zamkniętego. */
+        private fun fontError(c: android.content.Context, error: CustomFonts.Error?): String = when (error) {
+            CustomFonts.Error.TOO_BIG -> AppUi.text(c, "custom_font_err_too_big", (CustomFonts.MAX_BYTES / (1024 * 1024)).toInt())
+            CustomFonts.Error.LIMIT -> AppUi.text(c, "custom_font_err_limit", CustomFonts.MAX_FILES)
+            CustomFonts.Error.WOFF -> AppUi.text(c, "custom_font_err_woff")
+            CustomFonts.Error.FORMAT -> AppUi.text(c, "custom_font_err_format")
+            else -> AppUi.text(c, "custom_font_err_read")
+        }
+
         @Volatile private var importingFont = false   // przeżywa odtworzenie aktywności (obrót)
         private const val REQUEST_FONT = 0x7e03
         private const val REQUEST_MODE = 0x7e04
