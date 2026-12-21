@@ -1,5 +1,10 @@
 {
  "last_commit": "",
  "current_commit": "",
- "progress": 0
+ "progress": 0,
+ "step_1": {
+  "desc": "PREVIEW2: podgląd kolejnych typów w ContentPreview (po 3.0.0: HTML, Markdown, SVG) – JSON jako drzewo, CSV jako tabela",
+  "done": false,
+  "source": "owner 2026-12-21 („narazie A, reszta trafia jako next”)"
+ }
 }
