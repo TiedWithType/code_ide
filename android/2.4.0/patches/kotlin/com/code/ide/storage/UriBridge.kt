@@ -121,13 +121,80 @@ object UriBridge {
         } catch (t: Throwable) {
             path = null
         }
-        if (path.isNullOrEmpty()) return null
+        if (path.isNullOrEmpty()) return foreignFile(context, uri)
         return try {
             val file = File(path).canonicalFile
             if (allowedLocation(context, file) && file.isFile && file.canRead() && file.canWrite()) file else null
         } catch (t: Throwable) {
             null
         }
+    }
+
+    /**
+     * Obcy dostawca (menedżer plików innej firmy, FileProvider): ścieżki nie podaje, ale zwykle da się ją odgadnąć z URI
+     * (`…/root/storage/emulated/0/x`, zakodowane `file:///…`, nazwa katalogu FileProvidera + ścieżka względna) albo z `_data`.
+     * Kandydat jest przyjmowany tylko przy własnym dostępie do wszystkich plików i gdy jest tym samym plikiem: rozmiar
+     * zgodny i identyczna treść (do [VERIFY_MAX]; większe – także zgodna nazwa). Inaczej kopia w cache jak dotąd.
+     */
+    private fun foreignFile(context: Context, uri: Uri): File? {
+        if (!StorageAccess.hasStorage(context)) return null
+        val candidates = LinkedHashSet<String>()
+        try { queryData(context, uri)?.let { candidates.add(it) } } catch (t: Throwable) {}
+        candidates.addAll(guessPaths(uri.path, Environment.getExternalStorageDirectory().absolutePath))
+        val meta = meta(context, uri) ?: return null
+        for (p in candidates) {
+            val file = try { File(p).canonicalFile } catch (t: Throwable) { continue }
+            try {
+                if (!allowedLocation(context, file) || !file.isFile || !file.canRead() || !file.canWrite()) continue
+                if (sameFile(context, uri, file, meta.first, meta.second)) return file
+            } catch (t: Throwable) {}
+        }
+        return null
+    }
+
+    /** Ścieżki-kandydaci z (zdekodowanej) ścieżki URI; [external] = katalog pamięci współdzielonej. */
+    internal fun guessPaths(uriPath: String?, external: String): List<String> {
+        if (uriPath.isNullOrEmpty()) return emptyList()
+        val out = ArrayList<String>()
+        val fileAt = uriPath.indexOf("file://")
+        if (fileAt >= 0) out.add(uriPath.substring(fileAt + 7).substringBefore('?'))
+        val segs = uriPath.split('/').filter { it.isNotEmpty() }
+        for (i in segs.indices) {
+            val rest = segs.subList(i, segs.size).joinToString("/")
+            if (segs[i] == "storage" || segs[i] == "sdcard") out.add("/$rest")
+        }
+        // FileProvider: pierwszy segment to nazwa katalogu (np. external_files), reszta – względem pamięci współdzielonej
+        for (i in 1 until minOf(segs.size, 3)) out.add(external + "/" + segs.subList(i, segs.size).joinToString("/"))
+        return out.distinct().filter { it.startsWith("/") && !it.contains("/../") }.take(8)
+    }
+
+    private const val VERIFY_MAX = 16L * 1024 * 1024
+
+    /** Rozmiar i nazwa od dostawcy (rozmiar -1, gdy nieznany). */
+    private fun meta(context: Context, uri: Uri): Pair<Long, String?>? = try {
+        context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE, OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (!c.moveToFirst()) null else {
+                val si = c.getColumnIndex(OpenableColumns.SIZE); val ni = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                Pair(if (si >= 0 && !c.isNull(si)) c.getLong(si) else -1L, if (ni >= 0) c.getString(ni) else null)
+            }
+        } ?: Pair(-1L, null)
+    } catch (t: Throwable) { null }
+
+    /** Ten sam plik: zgodny rozmiar i treść; ponad [VERIFY_MAX] wystarczy zgodny rozmiar i nazwa. */
+    private fun sameFile(context: Context, uri: Uri, file: File, size: Long, name: String?): Boolean {
+        val len = file.length()
+        if (size >= 0 && size != len) return false
+        if (len > VERIFY_MAX) return size == len && name != null && name == file.name
+        val a = context.contentResolver.openInputStream(uri)?.use { digest(it) } ?: return false
+        val b = FileInputStream(file).use { digest(it) }
+        return a.contentEquals(b)
+    }
+
+    private fun digest(input: InputStream): ByteArray {
+        val md = MessageDigest.getInstance("SHA-256")
+        val buf = ByteArray(65536); var total = 0L
+        while (true) { val n = input.read(buf); if (n < 0) break; total += n; if (total > VERIFY_MAX + 1) break; md.update(buf, 0, n) }
+        return md.digest()
     }
 
     /** Tylko pamięć współdzielona; nigdy katalog danych aplikacji (te pliki idą przez kopię). */

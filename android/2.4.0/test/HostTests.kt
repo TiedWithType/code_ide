@@ -1855,6 +1855,15 @@ fun audE() {
     fun mode(re: String) = "<MODE><RULES><SEQ_REGEXP TYPE=\"DIGIT\">$re</SEQ_REGEXP></RULES></MODE>".toByteArray()
     check("AUD-E: (a+)+b odrzucone (ReDoS)", C.validate(mode("(a+)+b")).errors.any { "slow" in it })
     check("AUD-E: (\\w+\\s?)+$ odrzucone", C.validate(mode("(\\w+\\s?)+$")).errors.any { "slow" in it })
+    run {   // FIX4: ścieżki-kandydaci z URI obcego dostawcy (weryfikowane treścią na urządzeniu)
+        val g = com.code.ide.storage.UriBridge::guessPaths
+        val ext = "/storage/emulated/0"
+        check("FIX4: Files od Google (file:/// w ścieżce)", "/storage/emulated/0/a/x.txt" in g("/1/file:///storage/emulated/0/a/x.txt", ext))
+        check("FIX4: FileProvider root/storage", g("/root/storage/emulated/0/x.txt", ext).first() == "/storage/emulated/0/x.txt")
+        check("FIX4: FileProvider external_files", "/storage/emulated/0/Download/x.txt" in g("/external_files/Download/x.txt", ext))
+        check("FIX4: bez ../ i bez pustej ścieżki", g("/x/../../data/data/a", ext).none { "/../" in it } && g(null, ext).isEmpty())
+        check("FIX4: najwyżej 8 kandydatów", g("/" + (1..30).joinToString("/") { "storage" }, ext).size <= 8)
+    }
     check("AUD3-A2b: a*a*a*a*b odrzucone (wielomianowy ReDoS)", C.validate(mode("a*a*a*a*b")).errors.any { "slow" in it })
     check("AUD3-A2b: \\s*\\s*\\s*\\s*x odrzucone", C.validate(mode("\\s*\\s*\\s*\\s*x")).errors.any { "slow" in it })
     check("AUD3-A2b: zwykłe regexy z kwantyfikatorami przyjęte", listOf("[a-z]+\\s*=\\s*\\d+", "\\w+(?:\\.\\w+)*\\(", "a*b*c*d", "0x[0-9a-fA-F]+").all { C.validate(mode(it)).ok })
