@@ -1,7 +1,7 @@
 {
  "last_commit": "d2c114ec6815d3c8313405ad0b470bfb2f15dc57",
  "current_commit": "",
- "progress": 66,
+ "progress": 75,
  "step_1": {
   "desc": "THEME-M3 (2.6.0, na życzenie właściciela): przejście z android:Theme.DeviceDefault na Material 3 – najpierw rozpoznanie i pomiar, potem decyzja: (a) styl platformy (@android:style/Theme.DeviceDefault.* z kolorami dynamicznymi system_*), (b) biblioteka Material Components (Theme.Material3.*) dla aktywności Kotlin, (c) Jetpack Compose + Material 3 etapami (powiązane z proposal step_9 / C1). Dla każdej opcji: wpływ na rozmiar APK, zgodność z łatanym smali (bez AppCompat w bazie), przyciski i okna (AppUi.styleButton/BTN1) oraz motywy użytkownika; wynik i rekomendacja w README wydania; zmiana wyglądu = punkty DEVICE_TESTS (n)",
   "done": false,
@@ -18,6 +18,12 @@
   "desc": "SYN2d: pliki .env/.env.*/*.env/.envrc po nazwie jako Shell script (wcześniej zgadywanie z treści → TOML); katalog trybów + testy hosta; telefon: DEVICE_TESTS 24 (n)",
   "done": true,
   "source": "owner 2026-12-21 („env otwiera sie jako TOML mimo wymuszenia składni”)",
+  "release": "2.6.0"
+ },
+ "step_4": {
+  "desc": "SYN2e/SYN2f: „Domyślna” w wyborze składni = wykrywanie od nowa; nowy plik w ponownie użytej pustej karcie i „Zapisz jako” bez ręcznego wyboru dobierają tryb od nowa (przyczyna .env → TOML do restartu); testy hosta; telefon: DEVICE_TESTS 25 (n)",
+  "done": true,
+  "source": "owner 2026-12-21 („.env nadal otwiera sie jako toml… domyślne kolorowanie sprawia, że sie nie koloruje”)",
   "release": "2.6.0"
  }
 }

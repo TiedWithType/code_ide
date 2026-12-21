@@ -236,7 +236,7 @@ object FileActions {
             }
             val cur = current(a)
             val reuse = cur != null && cur.getFile() == null && !cur.changed() && cur.textLength() == 0
-            val d = if (reuse) cur!!.also { it.setFile(file) } else Document(file, Encoding.getDefaultEncoding(a))
+            val d = if (reuse) cur!!.also { it.setFile(file); it.resetSyntax(true) } else Document(file, Encoding.getDefaultEncoding(a))
             try {
                 d.load(a, false)
             } catch (e: Exception) {

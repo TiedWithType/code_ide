@@ -1670,6 +1670,23 @@ fun predictContext() {
         eq("Document po deserializacji: zgadywanie dozwolone", f("predictBlocked"), false)
         eq("Document po deserializacji: jeszcze nie zgadywano", f("predictedAtPlus1"), 0)
     }
+    run {   // SYN2f: pusta karta użyta ponownie dla otwieranego pliku – stan zgadywania nie może przejść na plik
+        val d = com.code.ide.document.Document(null, com.code.ide.document.Encoding("UTF8", "x", null as String?))
+        fun fld(n: String) = d.javaClass.getDeclaredField(n).apply { isAccessible = true }
+        fld("predictedAtPlus1").set(d, 40); fld("autoGenPlus1").set(d, 3)
+        d.setFile(com.code.ide.fs.implementation.local.LocalFile(java.io.File("/storage/emulated/0/x/.env")))
+        eq("SYN2f: nowy plik → zgadywanie od nowa", fld("predictedAtPlus1").get(d), 0)
+        eq("SYN2f: nowy plik → bez generacji auto", fld("autoGenPlus1").get(d), 0)
+        fld("forcedMode").set(d, "html"); fld("predictedAtPlus1").set(d, 5)
+        d.setFile(com.code.ide.fs.implementation.local.LocalFile(java.io.File("/storage/emulated/0/x/a.html")))
+        eq("SYN2f: „Zapisz jako” zachowuje ręczny wybór", fld("forcedMode").get(d), "html")
+        eq("SYN2f: ręczny wybór – stan bez zmian", fld("predictedAtPlus1").get(d), 5)
+        d.setFile(com.code.ide.fs.implementation.local.LocalFile(java.io.File("/storage/emulated/0/y/a.html")))
+        eq("SYN2f: ta sama nazwa – bez resetu", fld("predictedAtPlus1").get(d), 5)
+        d.resetSyntax(true)
+        eq("SYN2f/SYN2e: resetSyntax(true) czyści ręczny wybór", fld("forcedMode").get(d), null)
+        eq("SYN2e: resetSyntax → zgadywanie dozwolone", fld("predictBlocked").get(d), false)
+    }
     for (re in P.patterns()) {   // ICU (Android) odrzuca nieescapowane } – NoClassDefFoundError PredictContext na telefonie
         var i = 0; var inClass = false; var bad = false
         while (i < re.length) {

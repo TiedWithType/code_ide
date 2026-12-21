@@ -77,7 +77,19 @@ class Document private constructor() : Serializable {
     // --- file -------------------------------------------------------------------------------------------------
 
     fun getFile(): FSFile? = mFile
-    fun setFile(file: FSFile?) { mFile = file }
+    /** Nowy plik karty: tryb dobrany automatycznie (nazwa/treść) dobierany od nowa; ręczny wybór zostaje (np. „Zapisz jako” po wyborze HTML). */
+    fun setFile(file: FSFile?) {
+        val renamed = file?.getName() != mFile?.getName()
+        mFile = file
+        if (renamed && forcedMode == null) resetSyntax(false)
+    }
+
+    /** SYN2f: wykrywanie trybu od nowa; [manual] = także ręczny wybór (pusta karta ponownie użyta dla otwieranego pliku). */
+    fun resetSyntax(manual: Boolean) {
+        if (manual) forcedMode = null
+        autoGenPlus1 = 0
+        mMode = null; mTokenMarker = null; predictedAt = -1; predictable = true; clearNext = true
+    }
     fun getName(): String = mFile?.getName() ?: AppText.untitled()
     fun getPath(): String? = mFile?.getPath()
 
@@ -278,6 +290,12 @@ class Document private constructor() : Serializable {
 
     fun setTokenMarker(modeName: String?, context: Context) {
         if (ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(context)
+        if (modeName == null) {
+            // SYN2e: „Domyślna” = wykrywanie od nowa (nazwa pliku, „zawsze otwieraj”, treść), nie brak kolorowania
+            resetSyntax(true)
+            updateTokenMarker(context)
+            return
+        }
         mMode = ModeProvider.instance.getMode(modeName)
         mTokenMarker = mMode?.getTokenMarker(context)
         forcedMode = if (mMode != null) modeName else null
