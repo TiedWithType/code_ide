@@ -9,6 +9,10 @@ Niczego nie zapisuje.
   python3 -I tools/agent_log.py --full ID        # jeden agent: zlecenie, każde wywołanie narzędzia, odpowiedź
   python3 -I tools/agent_log.py --stats [--agent T] [--psv]   # tokeny i koszt: faktyczny vs „bez optymalizacji” (te same tokeny po cenie modelu odniesienia); --psv = wiersze do .claude/supervisor/STATS.psv
   python3 -I tools/agent_log.py --sessions       # lista sesji projektu; --session ID wybiera inną niż ostatnia
+  python3 -I tools/agent_log.py --usage          # REALNE tokeny sesji: główna rozmowa (wg dnia i modelu) + subagenci (wg typu), koszt wg PRICES.psv
+  python3 -I tools/agent_log.py --compare [E1]   # przed/po: liczby z transkryptów przed i po epoce z .claude/supervisor/EPOCHS.psv (domyślnie ostatnia)
+  python3 -I tools/agent_log.py --overhead       # stały koszt kontekstu: CLAUDE.md, RULES.md, opisy agentów i skilli (tokeny na każde wywołanie)
+  python3 -I tools/agent_log.py --snapshot       # zapis dziennych sum sesji głównej do .claude/supervisor/USAGE.psv (idempotentnie)
 """
 import argparse
 import json
@@ -139,6 +143,154 @@ def stats(sess, agents, psv):
               + (f", oszczędność {100 * (1 - tot[0] / tot[1]):.0f}%" if tot[1] else '') + '  [ceny: .claude/supervisor/PRICES.psv, szacunek]')
 
 
+SUP = Path(__file__).resolve().parent.parent / '.claude' / 'supervisor'
+CPT = 3.5   # znaków na token (kod i polski tekst) – szacunek tylko dla --overhead; reszta to liczby z API
+
+
+def calls_of(f):
+    """Wywołania modelu z transkryptu: [(timestamp, model, in, write, read, out)], po id wiadomości (zapisy bywają powtórzone)."""
+    by = {}
+    for line in f.open(encoding='utf-8', errors='replace'):
+        if '"usage"' not in line:
+            continue
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        m = d.get('message') or {}
+        u = m.get('usage')
+        if d.get('type') != 'assistant' or not u or not m.get('id') or (m.get('model') or '').startswith('<'):
+            continue
+        by[m['id']] = (d.get('timestamp') or '', m.get('model') or '?', u.get('input_tokens', 0),
+                       u.get('cache_creation_input_tokens', 0), u.get('cache_read_input_tokens', 0), u.get('output_tokens', 0))
+    return sorted(by.values())
+
+
+def price_cost(model, w, r, o, i, pr):
+    row = pr.get(model)
+    return (i * row[0] + w * row[1] + r * row[2] + o * row[3]) / 1e6 if row else 0.0
+
+
+def total(calls, pr):
+    t = {'calls': len(calls), 'in': 0, 'write': 0, 'read': 0, 'out': 0, 'usd': 0.0}
+    for ts, model, i, w, r, o in calls:
+        t['in'] += i; t['write'] += w; t['read'] += r; t['out'] += o
+        t['usd'] += price_cost(model, w, r, o, i, pr)
+    return t
+
+
+def ctx(t):
+    return t['in'] + t['write'] + t['read']
+
+
+def line(label, t):
+    n = max(t['calls'], 1)
+    return (f"{label:30} wywołań {t['calls']:>5}  kontekst/wywołanie {ctx(t) // n:>7}  cache-hit {100 * t['read'] // max(ctx(t), 1):>3}%  "
+            f"nowe in {t['in'] + t['write']:>9}  odczyt cache {t['read']:>11}  out {t['out']:>8}  ${t['usd']:>8.2f}  out/wywołanie {t['out'] // n:>5}")
+
+
+def epochs():
+    f = SUP / 'EPOCHS.psv'
+    out = []
+    if f.exists():
+        for l in f.read_text(encoding='utf-8').splitlines()[1:]:
+            c = l.split('|', 2)
+            if len(c) == 3 and c[0] and not c[0].startswith('#'):
+                out.append(c)
+    return out
+
+
+def subagent_calls(sess):
+    """Uruchomienia subagentów: [(typ, id, początek, [wywołania], kroki)] – z transkryptów (kroki = tool_use)."""
+    res = []
+    for f in sorted((sess / 'subagents').glob('agent-*.jsonl')):
+        meta = {}
+        m = f.with_name(f.name[:-6] + '.meta.json')
+        if m.exists():
+            try:
+                meta = json.loads(m.read_text())
+            except ValueError:
+                pass
+        steps = sum(f.read_text(encoding='utf-8', errors='replace').count('"type":"tool_use"') for _ in [0])
+        c = calls_of(f)
+        res.append((meta.get('agentType', '?'), f.name[6:-6], c[0][0] if c else '', c, steps))
+    return res
+
+
+def cmd_usage(sess, jsonl, pr, epoch):
+    main = calls_of(jsonl) if jsonl.exists() else []
+    subs = subagent_calls(sess)
+    print(f'Sesja {sess.name[:8]}: REALNE tokeny z transkryptów (API usage), koszt wg PRICES.psv (ceny katalogowe)\n')
+    if epoch:
+        print(f'Epoka {epoch[0]} od {epoch[1]}: {epoch[2]}\n')
+    windows = [('cała sesja', None, None)] if not epoch else [('PRZED ' + epoch[0], None, epoch[1]), ('PO ' + epoch[0], epoch[1], None)]
+    for name, lo, hi in windows:
+        sel = [c for c in main if (not lo or c[0] >= lo) and (not hi or c[0] < hi)]
+        print(f'== rozmowa główna – {name}')
+        if not sel:
+            print('   brak wywołań\n')
+            continue
+        print('  ' + line('razem', total(sel, pr)))
+        for mdl in sorted({c[1] for c in sel}):
+            print('  ' + line(mdl, total([c for c in sel if c[1] == mdl], pr)))
+        for day in sorted({c[0][:10] for c in sel}):
+            print('  ' + line(day, total([c for c in sel if c[0][:10] == day], pr)))
+        print()
+    for name, lo, hi in windows:
+        sel = [x for x in subs if (not lo or x[2] >= lo) and (not hi or x[2] < hi)]
+        print(f'== subagenci – {name}: {len(sel)} uruchomień')
+        types = sorted({x[0] for x in sel})
+        allc = [c for x in sel for c in x[3]]
+        if allc:
+            print('  ' + line('razem', total(allc, pr)))
+        for ty in types:
+            rows = [x for x in sel if x[0] == ty]
+            t = total([c for x in rows for c in x[3]], pr)
+            n = len(rows)
+            print(f"  {ty:18} uruchomień {n:>3}  śr. nowe in {(t['in'] + t['write']) // n:>7}  śr. cache {t['read'] // n:>9}  śr. out {t['out'] // n:>6}  "
+                  f"śr. kroki {sum(x[4] for x in rows) // n:>3}  śr. ${t['usd'] / n:.3f}  razem ${t['usd']:.2f}")
+        print()
+    if epoch:
+        print('Uwaga: okna mają różny czas i inne zadania; porównuj wskaźniki na wywołanie/uruchomienie (kontekst, cache-hit, out), '
+              'nie sumy.')
+
+
+def cmd_overhead(pr):
+    root = SUP.parent.parent
+    items = []
+    for f in ['CLAUDE.md', 'RULES.md']:
+        if (root / f).exists():
+            items.append((f + ' (czytane na starcie sesji)', len((root / f).read_text(encoding='utf-8'))))
+    def desc(fp):
+        m = re.search(r'^description:\s*(.+)$', fp.read_text(encoding='utf-8'), re.M)
+        return len(m.group(1)) if m else 0
+    for fp in sorted((root / '.claude' / 'agents').glob('*.md')):
+        items.append((f'agent {fp.stem}: opis (w każdym wywołaniu)', desc(fp)))
+        items.append((f'agent {fp.stem}: pełny plik (przy uruchomieniu)', len(fp.read_text(encoding='utf-8'))))
+    for fp in sorted((root / '.claude' / 'skills').glob('*/SKILL.md')):
+        items.append((f'skill {fp.parent.name}: opis (w każdym wywołaniu)', desc(fp)))
+        items.append((f'skill {fp.parent.name}: pełny plik (przy użyciu)', len(fp.read_text(encoding='utf-8'))))
+    fixed = sum(n for l, n in items if 'opis' in l or 'CLAUDE.md' in l)
+    for l, n in items:
+        print(f'{l:62} {n:>6} zn  ≈ {int(n / CPT):>5} tok')
+    print(f'\nStały narzut repo w każdym wywołaniu (CLAUDE.md + opisy) ≈ {int(fixed / CPT)} tokenów; RULES.md czytany raz na sesję.')
+
+
+def cmd_snapshot(sess, jsonl, pr):
+    out = SUP / 'USAGE.psv'
+    head = ('#USAGE v1|dzienne sumy REALNYCH tokenów sesji głównej z transkryptu (bez subagentów); `agent_log.py --snapshot` zastępuje wiersze tej sesji; '
+            'koszt = ceny katalogowe PRICES.psv|pola: sesja|dzień|model|wywołań|in|cache_write|cache_read|out|usd')
+    keep = [l for l in out.read_text(encoding='utf-8').splitlines()[1:] if l and not l.startswith(sess.name[:8] + '|')] if out.exists() else []
+    main = calls_of(jsonl)
+    rows = []
+    for day in sorted({c[0][:10] for c in main}):
+        for mdl in sorted({c[1] for c in main if c[0][:10] == day}):
+            t = total([c for c in main if c[0][:10] == day and c[1] == mdl], pr)
+            rows.append(f"{sess.name[:8]}|{day}|{mdl}|{t['calls']}|{t['in']}|{t['write']}|{t['read']}|{t['out']}|{t['usd']:.2f}")
+    out.write_text('\n'.join([head] + keep + rows) + '\n', encoding='utf-8')
+    print(f'{out}: {len(rows)} wierszy sesji {sess.name[:8]}')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--session')
@@ -148,6 +300,10 @@ def main():
     ap.add_argument('--last', type=int, default=0, help='tylko N ostatnich agentów najwyższego poziomu')
     ap.add_argument('--stats', action='store_true', help='tokeny i koszt (faktyczny vs bez optymalizacji) agentów sesji')
     ap.add_argument('--psv', action='store_true', help='z --stats: wiersze do .claude/supervisor/STATS.psv')
+    ap.add_argument('--usage', action='store_true', help='realne tokeny sesji (rozmowa główna + subagenci)')
+    ap.add_argument('--compare', nargs='?', const='', metavar='EPOKA', help='przed/po epoce z EPOCHS.psv (domyślnie ostatnia)')
+    ap.add_argument('--overhead', action='store_true', help='stały koszt kontekstu: CLAUDE.md, opisy agentów i skilli')
+    ap.add_argument('--snapshot', action='store_true', help='zapis dziennych sum sesji do .claude/supervisor/USAGE.psv')
     a = ap.parse_args()
 
     proj = project_dir()
@@ -165,6 +321,23 @@ def main():
     sess = next((s for s in sessions if s.name.startswith(a.session)), None) if a.session else sessions[-1]
     if not sess:
         sys.exit('nie ma sesji ' + a.session)
+    jsonl = sess.with_name(sess.name + '.jsonl')
+    pr = prices()[0]
+    if a.overhead:
+        cmd_overhead(pr)
+        return
+    if a.snapshot:
+        cmd_snapshot(sess, jsonl, pr)
+        return
+    if a.usage or a.compare is not None:
+        ep = None
+        if a.compare is not None:
+            es = epochs()
+            ep = next((e for e in es if e[0] == a.compare), None) if a.compare else (es[-1] if es else None)
+            if not ep:
+                sys.exit('brak epoki w .claude/supervisor/EPOCHS.psv')
+        cmd_usage(sess, jsonl, pr, ep)
+        return
     agents = [read_agent(f) for f in (sess / 'subagents').glob('agent-*.jsonl')]
     agents.sort(key=lambda x: x['first'] or '')
 
