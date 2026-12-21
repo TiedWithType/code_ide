@@ -68,7 +68,7 @@ object FindDialog {
             orientation = LinearLayout.VERTICAL
             setPadding(pad, pad / 2, pad, 0)
             addView(AppUi.labeled(query))
-            addView(AppUi.labeled(with), LinearLayout.LayoutParams(-1, -2).apply { topMargin = gap })
+            addView(AppUi.labeled(with), LinearLayout.LayoutParams(-1, -2).apply { topMargin = 2 * gap })
             addView(regex, LinearLayout.LayoutParams(-1, -2).apply { topMargin = gap })
             addView(icase); addView(all)
         }

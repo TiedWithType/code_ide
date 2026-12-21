@@ -573,7 +573,11 @@ def main(root, patch):
     (R/'assets/colorpicker/index.html').write_bytes((P/'assets/colorpicker/index.html').read_bytes())
     for f in sorted((P/'assets/help').rglob('*.html')):   # pomoc (strony z repo zastępują strony bazy)
         (R/'assets/help'/f.relative_to(P/'assets/help')).write_bytes(f.read_bytes())
-    assert f'version {VERSION}' in rd(R/'assets/help/index.html'), 'brak numeru wersji w pomocy'
+    # numer wersji w nagłówku i stopce strony głównej pomocy zawsze z VERSION (nagłówek został kiedyś na 2.3.0)
+    index = R/'assets/help/index.html'
+    text, n = re.subn(r'version \d+\.\d+\.\d+', f'version {VERSION}', index.read_text(encoding='utf-8'))
+    assert n == 2, f'numer wersji w pomocy: {n} miejsc zamiast 2 (nagłówek, stopka)'
+    index.write_text(text, encoding='utf-8')
     print('zastosowano')
 
 

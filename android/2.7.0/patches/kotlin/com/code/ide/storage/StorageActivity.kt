@@ -13,7 +13,6 @@ import android.view.MenuItem
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.EditText
-import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -133,8 +132,7 @@ class StorageActivity : Activity() {
             setText(SafTrees.label(this@StorageActivity, tree))
             selectAll()
         }
-        val pad = dp(20)
-        val box = FrameLayout(this).apply { setPadding(pad, pad / 2, pad, 0); addView(com.code.ide.ui.AppUi.labeled(input)) }
+        val box = com.code.ide.ui.AppUi.fieldBox(this, listOf(input))
         var done = false
         fun save() {
             if (done) return

@@ -21,7 +21,6 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.BaseAdapter
 import android.widget.EditText
-import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.ListView
 import android.widget.TextView
@@ -122,8 +121,7 @@ object EditCommands {
             filters = arrayOf(InputFilter.LengthFilter(lines.toString().length))
             hint = AppUi.text(a, "goto_line_range", lines)
         }
-        val pad = (24 * a.resources.displayMetrics.density).toInt()
-        val box = FrameLayout(a).apply { setPadding(pad, pad / 2, pad, 0); addView(AppUi.labeled(input)) }
+        val box = AppUi.fieldBox(a, listOf(input))
         val dialog = AppUi.show(AlertDialog.Builder(a)
             .setTitle(AppUi.text(a, "goto_line"))
             .setView(box)

@@ -164,6 +164,18 @@ object AppUi {
                 }
             }
         }
+        buttonBar(dialog)
+    }
+
+    /** Odstęp przycisków od krawędzi okna: 20 dp od dołu, a przy 1–2 przyciskach także równo z prawą krawędzią pól (24 dp). */
+    private fun buttonBar(dialog: AlertDialog) {
+        val buttons = listOf(DialogInterface.BUTTON_POSITIVE, DialogInterface.BUTTON_NEGATIVE, DialogInterface.BUTTON_NEUTRAL)
+            .mapNotNull { dialog.getButton(it) }.filter { it.visibility == View.VISIBLE }
+        val bar = buttons.firstOrNull()?.parent as? ViewGroup ?: return
+        val d = dialog.context.resources.displayMetrics.density
+        // trzy przyciski potrzebują całej szerokości – węższy pasek układałby je w kolumnie
+        val end = if (buttons.size <= 2) maxOf(bar.paddingEnd, (18 * d).toInt()) else bar.paddingEnd
+        bar.setPaddingRelative(bar.paddingStart, bar.paddingTop, end, maxOf(bar.paddingBottom, (20 * d).toInt()))
     }
 
     const val BTN_PRIMARY = 0
@@ -253,6 +265,22 @@ object AppUi {
             clipChildren = false
             addView(input, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = (8 * d).toInt() })
             addView(tag, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP or android.view.Gravity.START).apply { marginStart = (16 * d).toInt() })
+        }
+    }
+
+    /**
+     * Treść okna z polami [labeled] jedno pod drugim: 24 dp po bokach, 12 dp między polami (etykieta dodaje swoje 8 dp),
+     * 16 dp nad przyciskami. [header] = widok nad polami.
+     */
+    @JvmStatic
+    fun fieldBox(c: Context, inputs: List<android.widget.EditText>, header: View? = null): android.widget.LinearLayout {
+        val d = c.resources.displayMetrics.density
+        return android.widget.LinearLayout(c).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding((24 * d).toInt(), (12 * d).toInt(), (24 * d).toInt(), (16 * d).toInt())
+            header?.let { addView(it) }
+            for (input in inputs) addView(labeled(input), android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                .apply { if (childCount > 0) topMargin = (12 * d).toInt() })
         }
     }
 

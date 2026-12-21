@@ -334,11 +334,8 @@ class Preferences : com.code.ide.storage.FileTransferActivity() {
         val label = field(t("custom_modes_label"), base.replaceFirstChar { it.uppercase() })
         val glob = field(t("custom_modes_glob"), check.props["filenameGlob"] ?: "*.$base")
         val first = field(t("custom_modes_first_line"), check.props["firstlineGlob"] ?: "")
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(dp(24), dp(8), dp(24), 0)
-            addView(TextView(this@Preferences).apply { text = AppUi.text(this@Preferences, "custom_modes_valid", check.ruleSets, check.rules) })
-            for (f in listOf(name, label, glob, first)) addView(AppUi.labeled(f))
-        }
+        val box = AppUi.fieldBox(this, listOf(name, label, glob, first),
+            TextView(this).apply { text = AppUi.text(this@Preferences, "custom_modes_valid", check.ruleSets, check.rules) })
         AppUi.applyFont(box)
         val dialog = AppUi.show(AlertDialog.Builder(this).setTitle(t("custom_modes_import")).setView(ScrollView(this).apply { addView(box) })
             .setNegativeButton(android.R.string.cancel, null).setPositiveButton(t("custom_modes_save"), null))

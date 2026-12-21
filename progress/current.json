@@ -1,7 +1,7 @@
 {
  "last_commit": "671dae5",
  "current_commit": "",
- "progress": 50,
+ "progress": 66,
  "step_1": {
   "desc": "EMM-TS (2.7.0): Emmet bez zawieszania – adapter w TypeScript (android/emmet/src), liniowy skaner kontekstu, ograniczone dopasowanie nazw, limit czasu i restart silnika, onRenderProcessGone we wszystkich WebView, target chrome100 z kontrolą wersji; kod, testy hosta i porównanie z 2.6.0 gotowe",
   "done": true,
@@ -9,9 +9,15 @@
   "release": "2.7.0"
  },
  "step_2": {
-  "desc": "EMM-TS: build testowy 2.7.0 i test na telefonie (DEVICE_TESTS 26–29, n)",
-  "done": false,
+  "desc": "EMM-TS: build testowy 2.7.0 i test na telefonie: DEVICE_TESTS 26–28 ok (punkt o starym WebView usunięty na życzenie właściciela)",
+  "done": true,
   "source": "owner 2026-12-21 („tak, zakres 1-5, target chrome100+ o ile to możliwe”)",
+  "release": "2.7.0"
+ },
+ "step_3": {
+  "desc": "DLG1: odstępy w oknach z polami (Przejdź do wiersza, import trybu składni, zmiana nazwy, owijanie Emmet) – AppUi.fieldBox i buttonBar; HELP-VER: numer wersji w nagłówku Pomocy z apply.py; telefon: DEVICE_TESTS 29–31 (n)",
+  "done": false,
+  "source": "owner 2026-12-21 (zrzut „Przejdź do wiersza”)",
   "release": "2.7.0"
  }
 }

@@ -347,8 +347,7 @@ abstract class SnippetListActivity : com.code.ide.storage.FileTransferActivity()
             setText(initial)
             setSelection(text.length)
         }
-        val pad = dp(20)
-        val box = android.widget.FrameLayout(this).apply { setPadding(pad, pad / 2, pad, 0); addView(AppUi.labeled(input)) }
+        val box = AppUi.fieldBox(this, listOf(input))
         val dialog = AppUi.show(android.app.AlertDialog.Builder(this)
             .setTitle(t("rename_group"))
             .setView(box)
