@@ -1,2 +1,4 @@
 #EPOCHS v1|znaczniki optymalizacji do porównań przed/po (`agent_log.py --compare [id]`); czas UTC, wywołania od tego momentu liczą się jako „po”|pola: id|czas_utc|opis
 E1|2026-12-21T19:30:00Z|Nadzór agentów 2.0: realne tokeny przed/po (agent_log --usage/--compare/--overhead/--snapshot), szerszy zakres i uprawnienia nadzorcy, decyzje o subagentach przez nadzorcę
+E2|2026-12-21T19:34:00Z|Opis skilla audit skrócony 596->~190 zn (mniej tokenów w każdym wywołaniu)
+E3|2026-12-21T19:34:00Z|Opis skilla agent-log skrócony 330->~160 zn

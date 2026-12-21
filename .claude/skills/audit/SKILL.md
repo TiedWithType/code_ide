@@ -1,6 +1,6 @@
 ---
 name: audit
-description: Universal audit of the newest Code IDE stable version (highest SemVer dir in android/, no manual edits): A security (manifest, intents, SAF/URI, imports, WebView, deserialization, backup, logs, update subsystem with HMAC shortcuts), B tidiness and size (resources, dead code, apply.py, threads, Handlers, buffer copies, colorpicker minify), C asset formats with measurements (themes.bin, modes.bin, colorpicker), D stable release CI (.github/workflows/release.yml and build.yml, check_apk, VERSIONING). Use on "audyt", "audit", "przegląd przed wydaniem" or a new AUD round. Never edits repo code.
+description: Audit of the newest Code IDE stable (android/ highest SemVer): A security, B tidiness/size, C asset formats, D release CI. Use on "audyt", "audit", "przegląd przed wydaniem", new AUD round. Read-only.
 ---
 
 # Audit (uniwersalny)

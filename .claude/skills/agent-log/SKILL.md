@@ -1,6 +1,6 @@
 ---
 name: agent-log
-description: Show what the model-supervisor agent and the subagents it delegated to have done in this session (or an earlier one) — the agent tree, each tool call, errors and final answers. Use when the user asks to see, check or audit the supervisor's or subagents' actions (e.g. "co robił nadzorca", "pokaż działania agentów", "/agent-log").
+description: Show what model-supervisor and its subagents did (agent tree, tool calls, errors, answers). Use on "co robił nadzorca", "pokaż działania agentów", "/agent-log".
 ---
 
 # Podgląd działań nadzorcy i subagentów

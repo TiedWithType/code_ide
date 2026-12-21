@@ -47,3 +47,15 @@
 2026-12-20|76609d7b|a4c5e3ff|release-auditor|claude-sonnet-5-5|Audyt Release 2.3.0|9|27715|122219|4946|0.1310|0.2619|
 2026-12-20|76609d7b|ae2863f7|general-purpose|claude-sonnet-5-5|Badanie testów APK bez ręcznych|4|80273|226380|4433|0.2676|0.5353|
 2026-12-20|76609d7b|a3666c89|model-supervisor|claude-haiku-5-5|Plan 2.4.0: podział na subagentów|6|47251|149743|7265|0.0110|0.4115|plan 2.4.0 bez zbędnych delegacji
+2026-12-20|76609d7b|a7775599|code-locator|claude-haiku-5-5|Lokalizacja TAG2: pary tagów i undo|7|24100|70847|5176|0.0063|0.2382|haiku zamiast sonnet/opus; limit 8 kroków
+2026-12-20|76609d7b|ae3ef717|code-locator|claude-haiku-5-5|Lokalizacja GFONT1: czcionki|6|26572|69705|3814|0.0059|0.2231|haiku zamiast sonnet/opus; limit 8 kroków
+2026-12-20|76609d7b|a4a04157|general-purpose|claude-sonnet-5-5|TEST-AUTO1: emulator smoke workflow|8|93262|680629|9108|0.3923|0.7846|bez dedykowanego agenta
+2026-12-20|76609d7b|a8aef3b8|code-auditor|claude-sonnet-5-5|AUD4 audyt 2.4.0|10|51070|267300|9737|0.2518|0.5035|sonnet zamiast opus; limit 25 kroków
+2026-12-21|76609d7b|a89142ee|model-supervisor|claude-haiku-5-5|Plan, model i koszt zadania|1|28862|25174|4784|0.0063|0.2450|haiku zamiast opus
+2026-12-21|76609d7b|a377a20b|code-auditor|claude-sonnet-5-5|Audyt A: bezpieczeństwo i SAF|17|48279|228053|6777|0.2113|0.4225|sonnet zamiast opus; limit 25 kroków
+2026-12-21|76609d7b|a837d0c8|code-auditor|claude-sonnet-5-5|Audyt B: UI i spójność stylu|23|48833|803148|13235|0.3347|0.6695|sonnet zamiast opus; limit 25 kroków
+2026-12-21|76609d7b|a2071a60|code-auditor|claude-sonnet-5-5|Audyt C: kod, wątki, zasoby|22|69659|618713|11483|0.3508|0.7017|sonnet zamiast opus; limit 25 kroków
+2026-12-21|76609d7b|a8f7bf89|general-purpose|claude-sonnet-5-5|/code-review medium origin/main..HEAD – oprócz po…|5|99031|445341|4073|0.3328|0.6657|bez dedykowanego agenta
+2026-12-21|76609d7b|afd0323d|code-auditor|claude-sonnet-5-5|Audyt zmian 2.6.0 przed wydaniem|11|46119|302187|9056|0.2361|0.4721|sonnet zamiast opus; limit 25 kroków
+2026-12-21|76609d7b|a8936675|release-auditor|claude-sonnet-5-5|Weryfikacja wydania 2.6.0|8|21939|86379|5369|0.1172|0.2343|sonnet zamiast opus; limity twarde
+2026-12-21|76609d7b|a938b772|model-supervisor|claude-sonnet-5-5|Nadzór: ocena i decyzje o subagentach|3|39466|61694|1015|0.1150|0.2300|sonnet (nadzór)
