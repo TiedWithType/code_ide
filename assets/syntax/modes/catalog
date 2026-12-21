@@ -178,7 +178,7 @@
   <MODE NAME="SCSS" LABEL="SCSS" FILE="scss.xml" FILE_NAME_GLOB="*.scss"/>
   <MODE NAME="SDL/PR" LABEL="SDL/PR" FILE="sdl_pr.xml" FILE_NAME_GLOB="*.pr"/>
   <MODE NAME="SGML" LABEL="SGML" FILE="sgml.xml" FILE_NAME_GLOB="*.{sgml,sgm,dtd}"/>
-  <MODE NAME="SHELLSCRIPT" LABEL="Shell script" FILE="shellscript.xml" FILE_NAME_GLOB="{*.{sh,bash,zsh,ksh},.bashrc,.bash_profile,.zshrc,.profile}" FIRST_LINE_GLOB="#!/*sh*"/>
+  <MODE NAME="SHELLSCRIPT" LABEL="Shell script" FILE="shellscript.xml" FILE_NAME_GLOB="{*.{sh,bash,zsh,ksh},.bashrc,.bash_profile,.zshrc,.profile,*.env,.env.*,.envrc}" FIRST_LINE_GLOB="#!/*sh*"/>
   <MODE NAME="SHTML" LABEL="SHTML (SSI)" FILE="shtml.xml" FILE_NAME_GLOB="*.{shtml,shtm,ssi}"/>
   <MODE NAME="SIP" LABEL="SIP" FILE="sip.xml"/>
   <MODE NAME="SLAX" LABEL="SLAX" FILE="slax.xml" FILE_NAME_GLOB="*.slax"/>

@@ -12,6 +12,7 @@ sh tools/size_report.sh OUT.apk BAZA_2.5.0.apk
 
 ## Zmiany
 - **SYN2c**: karta z trybem dobranym automatycznie (po nazwie albo zgadniętym z treści) dobiera go od nowa po imporcie/usunięciu trybu własnego – `ModeProvider.generation`, `Document.autoGenPlus1`, ponowne kolorowanie w `EditorState.resume`; ręczny wybór i „zawsze otwieraj jako” bez zmian (np. `.pcss` otwarty przed importem css-plus nie zostaje przy SCSS). Testy hosta „SYN2c”.
+- **SYN2d**: `.env`, `.env.*`, `*.env`, `.envrc` rozpoznawane po nazwie jako Shell script (komentarze, `export`, `${VAR}`, cudzysłowy) – wcześniej brak trybu po nazwie i zgadywanie z treści dawało TOML (`KEY="x"`). Katalog `assets/syntax/modes/catalog`, testy hosta „SYN2d”.
 
 ## Testy
-Host: 1293 sprawdzeń OK. Build testowy `Code.IDE-2.5.0-73a4ff0e-syn2c.apk` (z katalogu 2.5.0 przed przeniesieniem): `check_apk.sh` wszystko OK. Urządzenie: `DEVICE_TESTS.psv` 23 – niesprawdzone (n).
+Host: 1303 sprawdzeń OK. Build testowy `Code.IDE-2.5.0-73a4ff0e-syn2c.apk` (z katalogu 2.5.0 przed przeniesieniem): `check_apk.sh` wszystko OK. Urządzenie: `DEVICE_TESTS.psv` 23–24 – niesprawdzone (n).

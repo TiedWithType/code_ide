@@ -1386,6 +1386,13 @@ fun saveName() {
     }
     val html = Regex("NAME=\"HTML\"[^>]*FILE_NAME_GLOB=\"([^\"]*)\"").find(cat)?.groupValues?.get(1)
     eq("katalog: html → .html", M.suggestedName(html, "bez_nazwy"), "bez_nazwy.html")
+    // SYN2d: .env (KEY="x" wyglądało dla zgadywania jak TOML) – po nazwie Shell script
+    val sh = Regex("NAME=\"SHELLSCRIPT\"[^>]*FILE_NAME_GLOB=\"([^\"]*)\"").find(cat)?.groupValues?.get(1)
+    val shm = com.code.ide.syntax.Mode("sh-test").apply { setProperty("filenameGlob", sh!!); init() }
+    for (f in listOf(".env", ".env.local", ".env.production", "prod.env", ".envrc", "a.sh"))
+        check("SYN2d: $f → Shell script", shm.accept(null, f, ""))
+    for (f in listOf("env", "a.environment", "envoy.yaml")) check("SYN2d: $f nie jest Shell script", !shm.accept(null, f, ""))
+    eq("SYN2d: zapis z trybu sh nadal .sh", M.suggestedName(sh, "x"), "x.sh")
 }
 
 fun blockSyntax() {

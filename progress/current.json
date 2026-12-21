@@ -1,7 +1,7 @@
 {
  "last_commit": "d2c114ec6815d3c8313405ad0b470bfb2f15dc57",
  "current_commit": "",
- "progress": 50,
+ "progress": 66,
  "step_1": {
   "desc": "THEME-M3 (2.6.0, na życzenie właściciela): przejście z android:Theme.DeviceDefault na Material 3 – najpierw rozpoznanie i pomiar, potem decyzja: (a) styl platformy (@android:style/Theme.DeviceDefault.* z kolorami dynamicznymi system_*), (b) biblioteka Material Components (Theme.Material3.*) dla aktywności Kotlin, (c) Jetpack Compose + Material 3 etapami (powiązane z proposal step_9 / C1). Dla każdej opcji: wpływ na rozmiar APK, zgodność z łatanym smali (bez AppCompat w bazie), przyciski i okna (AppUi.styleButton/BTN1) oraz motywy użytkownika; wynik i rekomendacja w README wydania; zmiana wyglądu = punkty DEVICE_TESTS (n)",
   "done": false,
@@ -12,6 +12,12 @@
   "desc": "SYN2c: karta z trybem dobranym automatycznie dobiera go od nowa po imporcie/usunięciu trybu własnego (ModeProvider.generation, Document.autoGenPlus1, EditorState.resume); kod i testy hosta gotowe (043664f), test na telefonie: DEVICE_TESTS 23 (n)",
   "done": true,
   "source": "owner 2026-12-21 („pcss dostaje skladnie scss”)",
+  "release": "2.6.0"
+ },
+ "step_3": {
+  "desc": "SYN2d: pliki .env/.env.*/*.env/.envrc po nazwie jako Shell script (wcześniej zgadywanie z treści → TOML); katalog trybów + testy hosta; telefon: DEVICE_TESTS 24 (n)",
+  "done": true,
+  "source": "owner 2026-12-21 („env otwiera sie jako TOML mimo wymuszenia składni”)",
   "release": "2.6.0"
  }
 }
