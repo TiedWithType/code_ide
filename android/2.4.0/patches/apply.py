@@ -405,6 +405,7 @@ FEATURE_STRINGS = {
         'snip_import_summary_blocks': 'In file: %1$d code blocks (%2$d new, %3$d already exist)',
         # EMM-HELP: dokładniejsza pomoc wyrażeń; lint zmiennej bez przedrostka
         'custom_font_add_summary': 'TTF, OTF or TTC file up to %1$d MB', 'custom_font_empty': 'No custom fonts yet', 'custom_font_installed': 'Installed fonts',  # FONTS1
+        'theme_export_error': 'Could not save the theme file',  # IMPORT1
         'uri_read_only_copy': 'No write permission for the source: you are editing a copy, saving may not change the original',  # AUD-A2
         'snip_lint_key_only_var': 'A shortcut made only of a <variable> never matches in Emmet – add a fixed prefix, e.g. wc:<name>.',
         'symbols_title': 'Symbols', 'symbols_filter': 'Filter', 'symbols_working': 'Searching…', 'symbols_none': 'No symbols found',
@@ -425,6 +426,7 @@ FEATURE_STRINGS = {
         'snip_replace_all_blocks': 'Zastąp wszystkie moje bloki kodu (skróty Emmet zostają)',
         'snip_import_summary_blocks': 'W pliku: %1$d bloków kodu (%2$d nowych, %3$d już istnieje)',
         'custom_font_add_summary': 'Plik TTF, OTF lub TTC do %1$d MB', 'custom_font_empty': 'Brak własnych czcionek', 'custom_font_installed': 'Zainstalowane czcionki',
+        'theme_export_error': 'Nie udało się zapisać pliku motywu',
         'uri_read_only_copy': 'Brak zgody na zapis w źródle: edytujesz kopię, zapis może nie zmienić oryginału',
         'snip_lint_key_only_var': 'Skrót złożony tylko ze zmiennej <nazwa> nigdy nie zadziała w Emmet – dodaj stały przedrostek, np. wc:<nazwa>.',
         'symbols_title': 'Symbole', 'symbols_filter': 'Filtr', 'symbols_working': 'Szukanie…', 'symbols_none': 'Nie znaleziono symboli',

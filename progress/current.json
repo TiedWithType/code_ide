@@ -1,7 +1,7 @@
 {
  "last_commit": "290bf3558673c8c4e1ea39f987676a947a1a2148",
  "current_commit": "",
- "progress": 50,
+ "progress": 80,
  "step_1": {
   "desc": "AUD3-A2b (audyt 2.3.0, Ś): wielomianowy ReDoS własnego trybu (np. a*a*a*a*b) – import nie wykrywa, dopasowania ICU nie da się przerwać; budżet czasu/limit długości dopasowania",
   "done": true,
@@ -17,17 +17,11 @@
   "done": true
  },
  "step_4": {
-  "desc": "THEME-M3 (2.5.0, na życzenie właściciela): przejście z android:Theme.DeviceDefault na Material 3 – najpierw rozpoznanie i pomiar, potem decyzja: (a) styl platformy (@android:style/Theme.DeviceDefault.* z kolorami dynamicznymi system_*), (b) biblioteka Material Components (Theme.Material3.*) dla aktywności Kotlin, (c) Jetpack Compose + Material 3 etapami (powiązane z proposal step_9 / C1). Dla każdej opcji: wpływ na rozmiar APK, zgodność z łatanym smali (bez AppCompat w bazie), przyciski i okna (AppUi.styleButton/BTN1) oraz motywy użytkownika; wynik i rekomendacja w README wydania; zmiana wyglądu = punkty DEVICE_TESTS (n)",
-  "done": false,
-  "source": "owner 2026-12-20",
-  "release": "2.5.0"
- },
- "step_5": {
   "desc": "AUD3-D4: Bun (TiedWithType/bun-tc39-decorators, bun-1.5.0_x64_linux, SHA-256 z .sha256, fallback npm bun@1.5.0) zamiast Node w build.yml i check_apk.sh, bun.lock zamiast package-lock.json; lokalnie zweryfikowano upstream bun 1.5.0 (emmet.js identyczny, 107+19 testów). Done po pierwszym zielonym przebiegu build.yml i sprawdzeniu nazw assetów wydania",
   "done": false
  },
- "step_6": {
-  "desc": "IMPORT1: abstrakcyjna FileTransferActivity (Kotlin, bez widoków) – jedno miejsce na wybór pliku, odczyt z limitem w tle, zapis eksportu, kody żądań; Preferences (czcionki, tryby), ThemePreferences (motyw JSON/ZIP), SnippetListActivity (JSON) delegują; logika formatów zostaje w klasach domenowych; host testy, DEVICE_TESTS n",
-  "done": false
+ "step_5": {
+  "desc": "IMPORT1: abstrakcyjna FileTransferActivity (Kotlin, bez widoków) – jedno miejsce na wybór pliku, odczyt z limitem w tle, zapis eksportu, kody żądań; Preferences (czcionki, tryby), ThemePreferences (motyw JSON/ZIP), SnippetListActivity (JSON) delegują; logika formatów zostaje w klasach domenowych; host testy, DEVICE_TESTS n – zrobione (storage/FileTransferActivity.kt, 3 aktywności delegują, 9 testów hosta, DEVICE_TESTS 20)",
+  "done": true
  }
 }

@@ -31,7 +31,7 @@ import android.net.Uri
  * import), a po wybraniu motywu jego edytor w tym samym oknie (podgląd, tokeny, kolor w panelu pod tokenem,
  * eksport, przywracanie, Usuń / Anuluj / Zapisz). Wstecz w edytorze wraca do listy (pyta o niezapisane zmiany).
  */
-open class ThemePreferences : Activity() {
+open class ThemePreferences : com.code.ide.storage.FileTransferActivity() {
     private lateinit var scroll: ScrollView
     private lateinit var root: LinearLayout
     private var editing: String? = null
@@ -199,11 +199,7 @@ open class ThemePreferences : Activity() {
     private fun copyBuiltin() = showThemes(true)
 
     private fun import() {
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
-            .addCategory(Intent.CATEGORY_OPENABLE)
-            .setType("*/*")
-            .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain", "application/zip", "application/octet-stream"))
-        @Suppress("DEPRECATION") startActivityForResult(intent, REQUEST_IMPORT)
+        pickFile(REQUEST_IMPORT, arrayOf("application/json", "text/plain", "application/zip", "application/octet-stream"))
     }
 
     // --- edytor ----------------------------------------------------------------------------------------------
@@ -303,59 +299,28 @@ open class ThemePreferences : Activity() {
         pendingExport = ThemeIO.toJson(t, themeName, author)
         val name = (themeName ?: "theme-$id")
             .replace(Regex("[^\\p{L}\\p{N} ._-]"), "").trim().ifEmpty { "theme-$id" }
-        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
-            .addCategory(Intent.CATEGORY_OPENABLE)
-            .setType("application/json")
-            .putExtra(Intent.EXTRA_TITLE, "$name.json")
-        @Suppress("DEPRECATION") startActivityForResult(intent, REQUEST_EXPORT)
+        createFile(REQUEST_EXPORT, "$name.json")
     }
 
-    @Deprecated("Activity API")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
-        val uri = data?.data
-        if (resultCode != RESULT_OK || uri == null) { pendingExport = null; return }
-        try {
-            when (requestCode) {
-                REQUEST_EXPORT -> {
-                    val json = pendingExport ?: return
-                    contentResolver.openOutputStream(uri, "wt")?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
-                    toast(str("theme_exported", "Theme exported"))
-                }
-                REQUEST_IMPORT -> {
-                    // plik motywu (JSON ≤ MAX_IMPORT) albo paczka ZIP: motyw .json + czcionka .ttf/.otf (trafia do czcionek użytkownika)
-                    val resolver = contentResolver
-                    Thread {   // dekompresja ZIP i zapis czcionki poza wątkiem UI
-                        val id = try {
-                            resolver.openInputStream(uri)?.use { readLimited(it, MAX_BUNDLE) }?.let { importBytes(it) }
-                        } catch (e: java.io.IOException) { null }
-                        runOnUiThread {
-                            if (id == null) toast(str("theme_import_error", "This file is not a Code IDE theme"))
-                            else { toast(str("theme_imported", "Theme imported")); showList() }
-                        }
-                    }.start()
-                }
-            }
-        } catch (e: Exception) {
-            toast(e.message ?: e.toString())
-        } finally {
-            if (requestCode == REQUEST_EXPORT) pendingExport = null
+    override fun onTransferCancelled(request: Int) { pendingExport = null }
+
+    override fun onCreated(request: Int, uri: android.net.Uri) {
+        val json = pendingExport ?: return
+        pendingExport = null
+        writeAsync(uri, json.toByteArray(Charsets.UTF_8)) { ok ->
+            toast(if (ok) str("theme_exported", "Theme exported") else str("theme_export_error", "Could not save the theme file"))
+        }
+    }
+
+    override fun onPicked(request: Int, uri: android.net.Uri) {
+        // plik motywu (JSON ≤ MAX_IMPORT) albo paczka ZIP: motyw .json + czcionka .ttf/.otf (trafia do czcionek użytkownika)
+        readThen(uri, MAX_BUNDLE, false, { r -> r.bytes?.let { importBytes(it) } }) { id ->   // dekompresja ZIP i zapis czcionki poza wątkiem UI
+            if (id == null) toast(str("theme_import_error", "This file is not a Code IDE theme"))
+            else { toast(str("theme_imported", "Theme imported")); showList() }
         }
     }
 
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
-
-    /** Bajty strumienia albo null, gdy dłuższy niż [max]. */
-    private fun readLimited(s: java.io.InputStream, max: Int): ByteArray? {
-        val buf = java.io.ByteArrayOutputStream()
-        val chunk = ByteArray(8192)
-        while (buf.size() <= max) {
-            val n = s.read(chunk, 0, minOf(chunk.size, max + 1 - buf.size()))
-            if (n < 0) break
-            buf.write(chunk, 0, n)
-        }
-        return if (buf.size() > max) null else buf.toByteArray()
-    }
 
     private fun importBytes(b: ByteArray): String? {
         if (b.size >= 4 && b[0] == 'P'.code.toByte() && b[1] == 'K'.code.toByte()) return importBundle(b)
@@ -383,7 +348,7 @@ open class ThemePreferences : Activity() {
                     val isJson = low.endsWith(".json")
                     val isFont = low.endsWith(".ttf") || low.endsWith(".otf")
                     // każdy wpis (także pomijany) czytany z limitem: bomba dekompresyjna przerywa import
-                    val data = readLimited(z, if (isJson) MAX_IMPORT else CustomFonts.MAX_BYTES.toInt()) ?: return null
+                    val data = com.code.ide.storage.FileTransferActivity.readLimited(z, if (isJson) MAX_IMPORT else CustomFonts.MAX_BYTES.toInt()) ?: return null
                     total += data.size
                     if (total > MAX_BUNDLE) return null
                     if (isJson && json == null) json = String(data, Charsets.UTF_8)

@@ -1897,6 +1897,17 @@ fun audE() {
     }.sorted()
     eq("audyt 2.3.0: klasy Serializable w pakietach stanu (${ser.size})", ser.joinToString(" "),
         "com.code.ide.compat.PieceTable com.code.ide.document.Change com.code.ide.document.Document com.code.ide.document.Encoding com.code.ide.document.LargeFileGuard#TooBigException com.code.ide.document.SyntaxHighlightSpan com.code.ide.fs.exception.FSException com.code.ide.fs.implementation.FSElement com.code.ide.fs.implementation.FSFile com.code.ide.fs.implementation.FSFolder com.code.ide.fs.implementation.FileSystem com.code.ide.fs.implementation.local.LocalFile com.code.ide.fs.implementation.local.LocalFileSystem com.code.ide.fs.implementation.local.LocalFolder com.code.ide.fs.implementation.recent.RecentFileSystem com.code.ide.fs.implementation.recent.RecentFolder com.code.ide.storage.AppStorageFileSystem com.code.ide.storage.SafFile com.code.ide.storage.SafFileSystem com.code.ide.storage.SafFolder".replace('#', '$'))
+    // IMPORT1: odczyt z limitem we wspólnej FileTransferActivity
+    val FT = com.code.ide.storage.FileTransferActivity
+    eq("IMPORT1: readLimited w limicie", FT.readLimited(ByteArray(100) { 1 }.inputStream(), 100)?.size, 100)
+    eq("IMPORT1: readLimited ponad limit = null", FT.readLimited(ByteArray(101).inputStream(), 100), null)
+    eq("IMPORT1: readLimited pusty", FT.readLimited(ByteArray(0).inputStream(), 0)?.size, 0)
+    eq("IMPORT1: readLimited strumień 1 bajt na odczyt", FT.readLimited(object : java.io.InputStream() { var n = 0; override fun read() = if (n++ < 50) 7 else -1 }, 50)?.size, 50)
+    FT.read({ ByteArray(10).inputStream() }, 5).let { eq("IMPORT1: read tooBig", it.tooBig to (it.bytes == null), true to true) }
+    FT.read({ null }, 5).let { eq("IMPORT1: read brak strumienia = błąd, nie tooBig", it.tooBig to (it.bytes == null), false to true) }
+    FT.read({ throw java.io.IOException() }, 5).let { eq("IMPORT1: read wyjątek = błąd", it.tooBig to (it.bytes == null), false to true) }
+    FT.read({ "ok".byteInputStream() }, 5).let { eq("IMPORT1: read ok", String(it.bytes!!) to it.tooBig, "ok" to false) }
+    eq("IMPORT1: bit CREATE nie koliduje z kodami żądań", listOf(0x7e01, 0x7e02, 0x7e03, 0x7e04, 1, 2).all { it < FT.CREATE }, true)
     eq("Symbols: anulowane przed pierwszą regułą", com.code.ide.textops.Symbols.find("java", "class A {}\nclass B {}") { true }.size, 0)
 }
 

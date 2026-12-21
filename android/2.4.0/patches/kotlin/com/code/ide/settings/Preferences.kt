@@ -55,7 +55,7 @@ import com.code.ide.storage.StorageActivity
  * Te same klucze i typy w domyślnych SharedPreferences co w 1.0.0 (przełączniki boolean, listy i liczby jako
  * String, skróty jako CSV), więc edytor czyta je bez zmian. Podstrony to ta sama aktywność z [EXTRA_PAGE].
  */
-class Preferences : Activity() {
+class Preferences : com.code.ide.storage.FileTransferActivity() {
     private lateinit var list: LinearLayout
     private lateinit var prefs: SharedPreferences
     private var page: String? = null
@@ -236,20 +236,13 @@ class Preferences : Activity() {
 
     private fun pickFont() {
         if (importingFont) return
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
-            .addCategory(Intent.CATEGORY_OPENABLE)
-            .setType("*/*")
-            .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("font/ttf", "font/otf", "font/sfnt", "font/collection", "application/x-font-ttf",
-                "application/x-font-otf", "application/vnd.ms-opentype", "application/octet-stream"))
-        @Suppress("DEPRECATION") startActivityForResult(intent, REQUEST_FONT)
+        pickFile(REQUEST_FONT, arrayOf("font/ttf", "font/otf", "font/sfnt", "font/collection", "application/x-font-ttf",
+            "application/x-font-otf", "application/vnd.ms-opentype", "application/octet-stream"))
     }
 
-    @Deprecated("Activity API")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
-        val uri = data?.data
-        if (requestCode == REQUEST_MODE && resultCode == RESULT_OK && uri != null) { readMode(uri); return }
-        if (requestCode != REQUEST_FONT || resultCode != RESULT_OK || uri == null || importingFont) return
+    override fun onPicked(request: Int, uri: android.net.Uri) {
+        if (request == REQUEST_MODE) { readMode(uri); return }
+        if (request != REQUEST_FONT || importingFont) return
         importingFont = true
         val app = applicationContext
         Thread {   // odczyt z SAF i wczytanie fontu poza wątkiem interfejsu
@@ -288,9 +281,7 @@ class Preferences : Activity() {
     private fun customModes() {
         val entries = com.code.ide.syntax.CustomModes.list(this)
         row("ic_menu_add_snippet", t("custom_modes_import"), t("custom_modes_import_summary", com.code.ide.syntax.CustomModes.MAX_BYTES / 1024)) {
-            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
-                .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/xml", "application/xml", "text/plain", "application/octet-stream"))
-            @Suppress("DEPRECATION") startActivityForResult(intent, REQUEST_MODE)
+            pickFile(REQUEST_MODE, arrayOf("text/xml", "application/xml", "text/plain", "application/octet-stream"))
         }
         if (entries.isEmpty()) { row(null, t("custom_modes_empty"), null) {}; return }
         header("custom_modes_installed")
@@ -308,28 +299,19 @@ class Preferences : Activity() {
 
     /** Plik z SAF → walidacja w tle → okno nazwy/etykiety/globów → zapis (próbne wczytanie silnikiem). */
     private fun readMode(uri: android.net.Uri) {
-        val app = applicationContext
         val fileName = try {
             contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
                 if (c.moveToFirst()) c.getString(0) else null } } catch (e: Exception) { null } ?: "mode.xml"
-        Thread {
-            val max = com.code.ide.syntax.CustomModes.MAX_BYTES
-            val bytes = try {
-                app.contentResolver.openInputStream(uri)?.use { input ->
-                    val out = java.io.ByteArrayOutputStream(); val buf = ByteArray(8192); var n: Int
-                    while (input.read(buf).also { n = it } > 0) { out.write(buf, 0, n); if (out.size() > max) break }
-                    out.toByteArray() }
-            } catch (e: Exception) { null }
-            val check = if (bytes == null) null else com.code.ide.syntax.CustomModes.validate(bytes)
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                when {
-                    bytes == null -> Toast.makeText(this, t("custom_modes_err_read"), Toast.LENGTH_LONG).show()
-                    !check!!.ok -> modeError(check.errors.joinToString("\n") { errText(it) })
-                    else -> modeForm(bytes, fileName, check)
-                }
+        readThen(uri, com.code.ide.syntax.CustomModes.MAX_BYTES, false, { r ->   // walidacja (próba ReDoS) w tle
+            r to (if (r.bytes != null) com.code.ide.syntax.CustomModes.validate(r.bytes) else null)
+        }) { (r, check) ->
+            when {
+                r.tooBig -> modeError(errText("too_big"))
+                r.bytes == null || check == null -> Toast.makeText(this, t("custom_modes_err_read"), Toast.LENGTH_LONG).show()
+                !check.ok -> modeError(check.errors.joinToString("\n") { errText(it) })
+                else -> modeForm(r.bytes, fileName, check)
             }
-        }.start()
+        }
     }
 
     private fun errText(e: String) = when (e) {
