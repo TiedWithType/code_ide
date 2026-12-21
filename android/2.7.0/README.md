@@ -23,3 +23,6 @@ sh tools/size_report.sh OUT.apk BAZA_2.6.0.apk
 Host: 1310 sprawdzeń OK. Emmet: 107 + 19 + 101 OK (bun i Node/V8). Porównanie z `emmet.js` 2.6.0 na losowych wejściach (ok. 110 tys. wywołań expand/suggest i 170 tys. kontekstów HTML): 0 różnic. Build testowy `Code.IDE-2.7.0-4605c8d9-odstepy.apk` (1 002 751 B, SHA-256 `4605c8d98b951e387e6cdbe74918047d581fe3d32eae4e08732e32f7a0b6b66b`, baza Release v2.6.0): `check_apk.sh` wszystko OK. Urządzenie: `DEVICE_TESTS.psv` 26–28 ok (build a5007b44), 29–31 ok (build 4605c8d9). Większy odstęp między polami w „Znajdź i zamień” nie miał osobnego punktu – nie potwierdzony osobno na telefonie.
 
 Audyt przed wydaniem (2026-12-21, A bezpieczeństwo, B+C porządek i formaty, D CI): bez uwag wysokich i średnich w kodzie; poprawione zdanie w Pomocy (WebView 100), niskie uwagi w `progress/proposal.json` (AUD5). Po audycie zmieniła się tylko ta strona Pomocy; build kontrolny: `check_apk.sh` wszystko OK.
+
+## Wydanie
+Release `v2.7.0` (release.yml): `Code.IDE.apk` 1 002 751 B, SHA-256 `913041313582c34f00159b24b1c27ce6577f7493cb19e57ab80c26fd53bf03b9`, `verify_release.sh` – wszystko OK.
