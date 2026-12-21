@@ -114,6 +114,21 @@ object GoogleFonts {
     }
 
     /**
+     * Czcionki Google z listy motywu pobierane w tle, po cichu (bez komunikatów, bez ponawiania nieudanych): lista motywu może mieć
+     * kilka wpisów, a samo zastosowanie motywu pobiera tylko pierwszy brakujący – reszta jest potrzebna dopiero przy wyborze
+     * w edytorze motywu, więc tam jest pobierana z wyprzedzeniem.
+     */
+    @JvmStatic
+    fun prefetchSpecs(c: Context, specs: List<Spec>) {
+        val app = c.applicationContext
+        val missing = synchronized(waiting) {
+            specs.distinctBy { it.fileName }.filter { typeface(app, it) == null && it.fileName !in failed && it.fileName !in waiting }
+                .take(8).onEach { waiting[it.fileName] = mutableListOf() }
+        }
+        for (s in missing) startFetch(app, s)
+    }
+
+    /**
      * Wybór czcionki z listy: false, gdy nie ma czego pobierać (zwykła czcionka albo już pobrana). Inaczej pokazuje
      * komunikat, dołącza do trwającego pobierania (lub je uruchamia) i zwraca true; [done] na wątku UI dostaje wynik.
      */

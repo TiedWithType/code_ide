@@ -270,6 +270,7 @@ open class ThemePreferences : com.code.ide.storage.FileTransferActivity() {
         val owned = ThemeFonts.allOwned(this)
         val user = CustomFonts.list(this).filter { it !in owned }.map { CustomFonts.PREFIX + it }.filter { it !in own }
         val suffix = str("theme_font_theme_suffix", "(theme)")
+        com.code.ide.util.GoogleFonts.prefetchSpecs(this, own.mapNotNull { com.code.ide.util.GoogleFonts.parse(it) })   // wszystkie wpisy dostępne od razu przy wyborze
         // stała kolejność w oknie (wybór przesuwa wpis na początek listy motywu, ale nie w oknie): wg etykiety
         val ownSorted = own.sortedBy { ThemeFonts.label(it).lowercase() }
         val userSorted = user.sortedBy { ThemeFonts.label(it).lowercase() }
