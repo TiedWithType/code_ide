@@ -160,15 +160,19 @@ object CustomModes {
         fun ms(s: String): Long { val t = System.nanoTime(); p.matcher(s).find(); return (System.nanoTime() - t) / 1_000_000 }
         for (c in probes) {
             val t32 = ms(c.toString().repeat(32) + "\u0001")
-            val t64 = ms(c.toString().repeat(64) + "\u0001")
-            if (t64 > SLOW_MS && ms(c.toString().repeat(64) + "\u0001") > SLOW_MS) return true
-            if (t64 > POLY_MIN_MS && t64 >= POLY_RATIO * maxOf(t32, 1L)) return true
+            if (t32 > EARLY_MS) return true   // stopień ≥ 6: sama próba 64 zawiesiłaby import – odrzucamy bez niej
+            var t64 = ms(c.toString().repeat(64) + "\u0001")
+            if (t64 > SLOW_MS || (t64 > POLY_MIN_MS && t64 >= POLY_RATIO * maxOf(t32, 1L))) {
+                t64 = minOf(t64, ms(c.toString().repeat(64) + "\u0001"))   // powtórzenie: pauza GC/JIT nie odrzuca dobrego trybu
+                if (t64 > SLOW_MS || (t64 > POLY_MIN_MS && t64 >= POLY_RATIO * maxOf(t32, 1L))) return true
+            }
         }
         return false
     }
 
     const val SLOW_MS = 50L
     private const val POLY_MIN_MS = 4L
+    private const val EARLY_MS = 20L
     private const val POLY_RATIO = 12L
     private val OPEN_RANGE = Regex("""\{\d*,\}""")
 

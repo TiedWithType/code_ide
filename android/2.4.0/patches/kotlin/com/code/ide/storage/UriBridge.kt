@@ -31,6 +31,7 @@ import com.code.ide.util.PathGuard
  */
 object UriBridge {
     private const val PREFS = "uri_bridge"
+    private const val MAX_COPY = 64L * 1024 * 1024   // kopia content:// do cache – większe pliki odrzucane
 
     @JvmStatic
     fun open(context: Context, uri: Uri?): File? {
@@ -142,7 +143,9 @@ object UriBridge {
         val data = context.applicationInfo.dataDir
         if (data != null && PathGuard.contains(path, File(data).canonicalPath)) return false
         val external = Environment.getExternalStorageDirectory().canonicalPath
-        return path.startsWith("$external/") || path.startsWith("/storage/") || path.startsWith("/sdcard/")
+        // AUD-A: nigdy katalogi danych innych aplikacji (Android/data, Android/obb) ani własne
+        if (Regex(".*/Android/(data|obb)(/.*)?").matches(path)) return false
+        return path.startsWith("$external/") || path.startsWith("/storage/")
     }
 
     private fun queryData(context: Context, uri: Uri): String? = try {
@@ -163,12 +166,23 @@ object UriBridge {
                 dir.mkdirs()
                 val file = File(dir, safeName(displayName(resolver, uri)))
                 val tmp = File(dir, file.name + ".part")
-                FileOutputStream(tmp).use { pump(input, it) }
+                var copied = 0L
+                FileOutputStream(tmp).use { out ->
+                    val buf = ByteArray(16384)
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n == -1) break
+                        copied += n
+                        if (copied > MAX_COPY) { tmp.delete(); toast(context, AppUi.text(context, "large_file_too_big")); return null }
+                        out.write(buf, 0, n)
+                    }
+                    out.flush()
+                }
                 if (!tmp.renameTo(file)) { tmp.delete(); return null }
                 prefs(context).edit().putString(file.absolutePath, uri.toString()).apply()
-                try {
-                    resolver.takePersistableUriPermission(uri,
-                        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                try {   // AUD-A2: trwały zapis tylko, gdy nadawca go dał (inaczej prośba o write jest bezcelowa)
+                    resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                        (if (hasWriteGrant(context, uri)) Intent.FLAG_GRANT_WRITE_URI_PERMISSION else 0))
                 } catch (t: Throwable) {
                 }
                 file

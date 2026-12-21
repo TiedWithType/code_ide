@@ -224,7 +224,6 @@ class Preferences : Activity() {
 
     // --- własne czcionki ----------------------------------------------------------------------------------------
 
-    private var importingFont = false
 
     /** FONTS1: ekran „Własne czcionki” na wzór „Własnych trybów składni”: dodawanie u góry, lista, dotknięcie = usunięcie. */
     private fun customFonts() {
@@ -255,9 +254,13 @@ class Preferences : Activity() {
         val app = applicationContext
         Thread {   // odczyt z SAF i wczytanie fontu poza wątkiem interfejsu
             val r = CustomFonts.import(app, uri)
+            if (r.file != null) PreferenceManager.getDefaultSharedPreferences(app).edit().putString("fontFace", CustomFonts.PREFIX + r.file).apply()
             runOnUiThread {
                 importingFont = false
-                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (isFinishing || isDestroyed) {   // ekran już zamknięty: wynik nadal zapisany, użytkownik dostaje komunikat
+                    Toast.makeText(app, if (r.file != null) AppUi.text(app, "custom_font_added", CustomFonts.label(r.file)) else AppUi.text(app, "custom_font_err_read"), Toast.LENGTH_LONG).show()
+                    return@runOnUiThread
+                }
                 if (r.file != null) {
                     prefs.edit().putString("fontFace", CustomFonts.PREFIX + r.file).apply()
                     Toast.makeText(this, AppUi.text(this, "custom_font_added", CustomFonts.label(r.file)), Toast.LENGTH_SHORT).show()
@@ -563,6 +566,7 @@ class Preferences : Activity() {
         const val UPDATES = "updates"
         private const val SYNTAX = "syntax"
         private const val FONTS = "fonts"
+        @Volatile private var importingFont = false   // przeżywa odtworzenie aktywności (obrót)
         private const val REQUEST_FONT = 0x7e03
         private const val REQUEST_MODE = 0x7e04
 

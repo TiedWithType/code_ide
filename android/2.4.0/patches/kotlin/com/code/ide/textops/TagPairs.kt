@@ -153,7 +153,7 @@ class TagRename private constructor(activity: Activity, editor: EditText) : Text
     }
 
     override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
-        if (syncing || s == null) return
+        if (syncing || s == null || s.length > MIRROR_MAX) return   // bez toString() całego dużego pola na wątku UI
         val r = ranges
         if (r != null && r.contains(start, start + count) && !blocked()) return
         setRanges(null)

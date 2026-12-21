@@ -124,7 +124,7 @@ object EditCommands {
         }
         val pad = (24 * a.resources.displayMetrics.density).toInt()
         val box = FrameLayout(a).apply { setPadding(pad, pad / 2, pad, 0); addView(AppUi.labeled(input)) }
-        val dialog = AppUi.show(AppUi.destructive(AlertDialog.Builder(a), android.content.DialogInterface.BUTTON_NEGATIVE)
+        val dialog = AppUi.show(AlertDialog.Builder(a)
             .setTitle(AppUi.text(a, "goto_line"))
             .setView(box)
             .setPositiveButton(AppUi.text(a, "goto_line_go"), null)

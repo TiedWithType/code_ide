@@ -99,11 +99,11 @@ object Highlighter {
                         var token = handler.getTokens()
                         var spans = 0
                         while (token != null && spans < LongLines.MAX_SPANS) {
-                            val from = maxOf(offset + token.offset, window.first)
-                            val to = minOf(offset + token.offset + token.length, window.last + 1)
-                            if (visible && from < to) {
+                            val spanFrom = maxOf(offset + token.offset, window.first)
+                            val spanTo = minOf(offset + token.offset + token.length, window.last + 1)
+                            if (visible && spanFrom < spanTo) {
                                 val color = colors.color(token.id.toInt())
-                                if (color != null) { sink.span(color, from, to); spans++ }
+                                if (color != null) { sink.span(color, spanFrom, spanTo); spans++ }
                             }
                             if (offset + token.offset > window.last) break
                             token = token.next
