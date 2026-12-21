@@ -21,3 +21,6 @@ sh tools/size_report.sh OUT.apk BAZA_2.5.0.apk
 
 ## Testy
 Host: 1306 sprawdzeń OK. Build testowy 2.6.0 (`Code.IDE-2.6.0-b29737fe-syn2f.apk`, SYN2c–SYN2f, baza Release v2.5.0): `check_apk.sh` wszystko OK. Urządzenie: `DEVICE_TESTS.psv` 23–25 – niesprawdzone (n).
+
+## Wydanie
+Release `v2.6.0` (release.yml): `Code.IDE.apk` 1 002 751 B, SHA-256 `a7f2ebbda0bde0a44dd54f8283054a3535ce41639aaf76144c34c4bec1633f98`, `verify_release.sh` – wszystko OK. UPD2 (DEVICE_TESTS 1) przeniesiony do 2.7.0: sprawdzalny dopiero po tym Release.
