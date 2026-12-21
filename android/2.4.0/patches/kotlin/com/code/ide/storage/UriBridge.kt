@@ -39,7 +39,7 @@ object UriBridge {
         prune(context)
         resolveRealFile(context, uri)?.let { return it }
         // AUD-A2: bez grantu zapisu edytujemy kopię; zapis nie wróci do źródła – użytkownik dostaje komunikat od razu
-        if (!hasWriteGrant(context, uri)) toast(context, AppUi.text(context, "uri_read_only_copy"))
+        if (!hasWriteGrant(context, uri) && !ownAccess(context, uri)) toast(context, AppUi.text(context, "uri_read_only_copy"))
         return copyToCache(context, uri)
     }
 
@@ -50,7 +50,19 @@ object UriBridge {
     } catch (t: Throwable) { false }
 
     /** AUD-A2: bezpośrednia edycja pliku wymaga grantu zapisu nadawcy ORAZ zapisywalnego pliku (inaczej kopia w cache). */
-    internal fun directEdit(writeGrant: Boolean, fileWritable: Boolean): Boolean = writeGrant && fileWritable
+    internal fun directEdit(writeGrant: Boolean, fileWritable: Boolean, ownAccess: Boolean = false): Boolean = (writeGrant || ownAccess) && fileWritable
+
+    /**
+     * Własny dostęp użytkownika zamiast grantu nadawcy: aplikacja ma „dostęp do wszystkich plików”, a URI pochodzi od
+     * dostawcy systemowego (ścieżka z identyfikatora dokumentu jest wiarygodna). Menedżery plików dają „Otwórz w…” zwykle
+     * tylko odczyt, a zgodę na zapis użytkownik już dał w ustawieniach systemu.
+     */
+    internal fun ownAccess(context: Context, uri: Uri): Boolean = ownAccessFor(StorageAccess.hasStorage(context), uri.authority)
+
+    internal fun ownAccessFor(allFiles: Boolean, authority: String?): Boolean = allFiles && authority in SYSTEM_DOCS
+
+    private val SYSTEM_DOCS = setOf("com.android.externalstorage.documents", "com.android.providers.downloads.documents",
+        "com.android.providers.media.documents", "media", "downloads")
 
     /**
      * 2026.12.13: sukces dopiero po close() strumienia – wielu dostawców zatwierdza zapis przy
@@ -85,8 +97,10 @@ object UriBridge {
         // AUD3-11: ścieżka tylko dla URI, które sami możemy otworzyć (grant nadawcy albo własny dostęp) –
         // obca aplikacja nie wymusi otwarcia pliku, do którego nie dała dostępu
         try { context.contentResolver.openFileDescriptor(uri, "r")?.close() ?: return null } catch (t: Throwable) { return null }
-        // AUD-A2: tylko-do-odczytu udostępnienie nie daje prawa do zmiany oryginału – kopia w cache zamiast edycji pliku
-        if (!hasWriteGrant(context, uri)) return null
+        // AUD-A2: tylko-do-odczytu udostępnienie nie daje prawa do zmiany oryginału – kopia w cache zamiast edycji pliku (wyjątek: własny dostęp do wszystkich plików + dostawca systemowy)
+        val grant = hasWriteGrant(context, uri)
+        val own = !grant && ownAccess(context, uri)
+        if (!grant && !own) return null
         var path: String? = null
         try {
             if (DocumentsContract.isDocumentUri(context, uri)) {
@@ -129,7 +143,7 @@ object UriBridge {
         if (path.isNullOrEmpty()) return null
         return try {
             val file = File(path).canonicalFile
-            if (allowedLocation(context, file) && file.isFile && file.canRead() && directEdit(true, file.canWrite())) file else null
+            if (allowedLocation(context, file) && file.isFile && file.canRead() && directEdit(grant, file.canWrite(), own)) file else null
         } catch (t: Throwable) {
             null
         }

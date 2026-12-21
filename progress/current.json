@@ -1,7 +1,7 @@
 {
  "last_commit": "290bf3558673c8c4e1ea39f987676a947a1a2148",
  "current_commit": "",
- "progress": 80,
+ "progress": 83,
  "step_1": {
   "desc": "AUD3-A2b (audyt 2.3.0, Ś): wielomianowy ReDoS własnego trybu (np. a*a*a*a*b) – import nie wykrywa, dopasowania ICU nie da się przerwać; budżet czasu/limit długości dopasowania",
   "done": true,
@@ -22,6 +22,10 @@
  },
  "step_5": {
   "desc": "IMPORT1: abstrakcyjna FileTransferActivity (Kotlin, bez widoków) – jedno miejsce na wybór pliku, odczyt z limitem w tle, zapis eksportu, kody żądań; Preferences (czcionki, tryby), ThemePreferences (motyw JSON/ZIP), SnippetListActivity (JSON) delegują; logika formatów zostaje w klasach domenowych; host testy, DEVICE_TESTS n – zrobione (storage/FileTransferActivity.kt, 3 aktywności delegują, 9 testów hosta, DEVICE_TESTS 20)",
+  "done": true
+ },
+ "step_6": {
+  "desc": "FIX2 (zgłoszone z testu): (a) UriBridge – edycja bezpośrednia pliku z content:// także bez grantu nadawcy, gdy aplikacja ma dostęp do wszystkich plików i URI pochodzi od dostawcy systemowego (poprzednio kopia w cache, zapis nie zastępował oryginału); (b) Okno „Czcionka” motywu ma stałą kolejność (wg nazwy), a FontUtils.themeTypeface respektuje kolejność listy (czcionka Google na liście wygrywała z wybraną lokalną); DEVICE_TESTS 21, 22",
   "done": true
  }
 }

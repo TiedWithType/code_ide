@@ -270,9 +270,12 @@ open class ThemePreferences : com.code.ide.storage.FileTransferActivity() {
         val owned = ThemeFonts.allOwned(this)
         val user = CustomFonts.list(this).filter { it !in owned }.map { CustomFonts.PREFIX + it }.filter { it !in own }
         val suffix = str("theme_font_theme_suffix", "(theme)")
-        val labels = own.map { ThemeFonts.label(it) + " " + suffix } + user.map { ThemeFonts.label(it) } + str("theme_font_default", "Restore default (editor font)")
-        val values: List<String?> = own + user + listOf(null)
-        val checked = if (ThemeFonts.usesEditorFont(fonts) || fonts.isEmpty()) values.size - 1 else 0
+        // stała kolejność w oknie (wybór przesuwa wpis na początek listy motywu, ale nie w oknie): wg etykiety
+        val ownSorted = own.sortedBy { ThemeFonts.label(it).lowercase() }
+        val userSorted = user.sortedBy { ThemeFonts.label(it).lowercase() }
+        val labels = ownSorted.map { ThemeFonts.label(it) + " " + suffix } + userSorted.map { ThemeFonts.label(it) } + str("theme_font_default", "Restore default (editor font)")
+        val values: List<String?> = ownSorted + userSorted + listOf(null)
+        val checked = if (ThemeFonts.usesEditorFont(fonts) || fonts.isEmpty()) values.size - 1 else values.indexOf(own.firstOrNull()).coerceAtLeast(0)
         AppUi.show(AlertDialog.Builder(this)
             .setTitle(str("theme_font", "Font"))
             .setSingleChoiceItems(labels.toTypedArray<CharSequence>(), checked) { d, which ->
