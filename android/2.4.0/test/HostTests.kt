@@ -1855,15 +1855,6 @@ fun audE() {
     fun mode(re: String) = "<MODE><RULES><SEQ_REGEXP TYPE=\"DIGIT\">$re</SEQ_REGEXP></RULES></MODE>".toByteArray()
     check("AUD-E: (a+)+b odrzucone (ReDoS)", C.validate(mode("(a+)+b")).errors.any { "slow" in it })
     check("AUD-E: (\\w+\\s?)+$ odrzucone", C.validate(mode("(\\w+\\s?)+$")).errors.any { "slow" in it })
-    check("AUD-A2: edycja bezpośrednia tylko z grantem zapisu i zapisywalnym plikiem",
-        com.code.ide.storage.UriBridge.directEdit(true, true) && !com.code.ide.storage.UriBridge.directEdit(false, true) &&
-        !com.code.ide.storage.UriBridge.directEdit(true, false) && !com.code.ide.storage.UriBridge.directEdit(false, false))
-    val UB = com.code.ide.storage.UriBridge
-    check("AUD-A2b: własny dostęp (wszystkie pliki + dostawca systemowy) zastępuje grant nadawcy, ale nie zapisywalność pliku",
-        UB.directEdit(false, true, true) && !UB.directEdit(false, false, true) && !UB.directEdit(false, true, false))
-    check("AUD-A2b: ownAccessFor tylko z dostępem do wszystkich plików i dostawcą systemowym",
-        UB.ownAccessFor(true, "com.android.externalstorage.documents") && UB.ownAccessFor(true, "media") &&
-        !UB.ownAccessFor(false, "com.android.externalstorage.documents") && !UB.ownAccessFor(true, "com.evil.provider") && !UB.ownAccessFor(true, null))
     check("AUD3-A2b: a*a*a*a*b odrzucone (wielomianowy ReDoS)", C.validate(mode("a*a*a*a*b")).errors.any { "slow" in it })
     check("AUD3-A2b: \\s*\\s*\\s*\\s*x odrzucone", C.validate(mode("\\s*\\s*\\s*\\s*x")).errors.any { "slow" in it })
     check("AUD3-A2b: zwykłe regexy z kwantyfikatorami przyjęte", listOf("[a-z]+\\s*=\\s*\\d+", "\\w+(?:\\.\\w+)*\\(", "a*b*c*d", "0x[0-9a-fA-F]+").all { C.validate(mode(it)).ok })

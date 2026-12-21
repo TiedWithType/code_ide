@@ -8,7 +8,7 @@
   "source": "step_14"
  },
  "step_2": {
-  "desc": "AUD-A2 (decyzja właściciela): UriBridge.resolveRealFile – edytować plik bezpośrednio tylko gdy nadawca dał grant zapisu (FLAG_GRANT_WRITE_URI_PERMISSION); inaczej kopia w cache i zapis zwrotny (bez grantu – komunikat)",
+  "desc": "AUD-A2 (cofnięte 2026-12-21 na życzenie właściciela): UriBridge – edycja bezpośrednia pliku z content:// od dostawców systemowych niezależnie od grantu zapisu nadawcy (ścieżka z identyfikatora dokumentu, allowedLocation, zapisywalny plik); kopia w cache + komunikat tylko dla nieznanych dostawców; zostają: limit kopii 64 MB, wykluczenie Android/data",
   "done": true,
   "source": "step_12"
  },
@@ -25,7 +25,7 @@
   "done": true
  },
  "step_6": {
-  "desc": "FIX2 (zgłoszone z testu): (a) UriBridge – edycja bezpośrednia pliku z content:// także bez grantu nadawcy, gdy aplikacja ma dostęp do wszystkich plików i URI pochodzi od dostawcy systemowego (poprzednio kopia w cache, zapis nie zastępował oryginału); (b) Okno „Czcionka” motywu ma stałą kolejność (wg nazwy), a FontUtils.themeTypeface respektuje kolejność listy (czcionka Google na liście wygrywała z wybraną lokalną); DEVICE_TESTS 21, 22",
+  "desc": "FIX2 (zgłoszone z testu): (a) zrealizowane przez cofnięcie wymogu grantu w UriBridge (krok 2); (b) Okno „Czcionka” motywu ma stałą kolejność (wg nazwy), a FontUtils.themeTypeface respektuje kolejność listy (czcionka Google na liście wygrywała z wybraną lokalną); DEVICE_TESTS 16, 22",
   "done": true
  }
 }
