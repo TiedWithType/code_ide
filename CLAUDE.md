@@ -78,6 +78,7 @@ scratchpad (sent as a file) and findings tracked in `progress/current.json`.
 - Builds are not byte-reproducible (ZIP timestamps) — compare entry contents, not the APK hash.
 - Every user-visible change = a point in `DEVICE_TESTS.psv`; only tick phone confirmations after a real device test.
 - Filter long tool output (`| tail`, `grep`).
+- Context: compact at ~300K tokens (`/compact`; auto-compact: env `CLAUDE_CODE_AUTO_COMPACT_WINDOW=300000` in `.claude/settings.json`).
 - Repo agents (`.claude/agents/`): `code-locator` (Haiku) before a broad grep or reading a large file – returns file:line
   instead of search output; `code-auditor` (Sonnet) for an audit/review of a named scope; `release-auditor` after a Release.
 - Before a large or critical task (redesign, audit, many files, release), ask the `model-supervisor` agent
