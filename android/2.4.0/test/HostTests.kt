@@ -1855,6 +1855,9 @@ fun audE() {
     fun mode(re: String) = "<MODE><RULES><SEQ_REGEXP TYPE=\"DIGIT\">$re</SEQ_REGEXP></RULES></MODE>".toByteArray()
     check("AUD-E: (a+)+b odrzucone (ReDoS)", C.validate(mode("(a+)+b")).errors.any { "slow" in it })
     check("AUD-E: (\\w+\\s?)+$ odrzucone", C.validate(mode("(\\w+\\s?)+$")).errors.any { "slow" in it })
+    check("AUD3-A2b: a*a*a*a*b odrzucone (wielomianowy ReDoS)", C.validate(mode("a*a*a*a*b")).errors.any { "slow" in it })
+    check("AUD3-A2b: \\s*\\s*\\s*\\s*x odrzucone", C.validate(mode("\\s*\\s*\\s*\\s*x")).errors.any { "slow" in it })
+    check("AUD3-A2b: zwykłe regexy z kwantyfikatorami przyjęte", listOf("[a-z]+\\s*=\\s*\\d+", "\\w+(?:\\.\\w+)*\\(", "a*b*c*d", "0x[0-9a-fA-F]+").all { C.validate(mode(it)).ok })
     check("AUD-E: zwykły regex przyjęty", C.validate(mode("[0-9]+(?:_[0-9]+)*")).ok)
     eq("AUD-E: heurystyka zagnieżdżonych kwantyfikatorów", listOf("(a+)+b", "(\\d+,?)*x", "(?:a|b+)+c", "((\\w+)?::)*x", "(\\s+\\w+)+", "(?:_[0-9]+)*", "[(a+)]+", "\\(a+\\)+").map { C.nestedQuantifier(it) },
         listOf(true, true, true, false, false, false, false, false))

@@ -4,7 +4,7 @@
  "progress": 0,
  "step_2": {
   "desc": "AUD3-A2b (audyt 2.3.0, Ś): wielomianowy ReDoS własnego trybu (np. a*a*a*a*b) – import nie wykrywa, dopasowania ICU nie da się przerwać; budżet czasu/limit długości dopasowania",
-  "done": false,
+  "done": true,
   "source": "step_14"
  },
  "step_3": {
