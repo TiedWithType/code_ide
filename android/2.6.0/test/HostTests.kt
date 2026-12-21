@@ -266,7 +266,7 @@ fun starterPack() {
         val bad = d?.fonts.orEmpty().filter { it.startsWith("google:") && com.code.ide.util.GoogleFonts.parse(it) == null }
         eq("starter-pack: ${f.name} czcionki google:", bad, emptyList<String>())
     }
-    check("starter-pack: komplet (tryby ${modes.size}, snippety ${snippets.size}, motywy ${themes.size})", modes.size >= 4 && snippets.size >= 4 && themes.size >= 5)
+    check("starter-pack: komplet (tryby ${modes.size}, snippety ${snippets.size}, motywy ${themes.size})", modes.size >= 4 && snippets.size >= 2 && themes.size >= 5)
 }
 
 /** docs/code-ide-preset.json: import bez odrzuceń, każdy blok rozwija się pełny i niepełny (bez pozostałych `${`). */

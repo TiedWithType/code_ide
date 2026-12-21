@@ -38,7 +38,7 @@ No code completion, linting, building or running code; no Git (pair it with a Gi
 ### Example snippets, preset and themes
 Step-by-step instructions: [docs/README.md](docs/README.md). **“Visual Impressions”** — 8 custom themes in [`docs/themes/visual-impressions.zip`](docs/themes/visual-impressions.zip) (Settings → Appearance → Theme Creator → Import theme…).
 
-**Starter pack** [`docs/code-ide-starter-pack.zip`](docs/code-ide-starter-pack.zip) ([contents](docs/starter-pack/README.md)): 5 themes (incl. Google Fonts), the preset below split into `preset-emmet.json` / `preset-blocks.json`, showcase snippets, 4 custom syntax modes with examples and minified test files.
+**Starter pack** [`docs/code-ide-starter-pack.zip`](docs/code-ide-starter-pack.zip) ([contents](docs/starter-pack/README.md)): 5 themes (incl. Google Fonts), the preset below merged with the showcases into `emmet.json` (69) and `code-blocks.json` (135), 4 custom syntax modes with examples and minified test files.
 
 [`docs/code-ide-snippets.json`](docs/code-ide-snippets.json) is a sample file for **Settings → Emmet snippets / Code blocks → Import all (JSON)** (format v3). Groups `core` are enabled for `html` and `typescript`.
 
@@ -87,7 +87,7 @@ Bez podpowiadania kodu, lintowania, budowania i uruchamiania; bez Gita (używaj 
 ### Przykładowe snippety, preset i motywy
 Instrukcja krok po kroku: [docs/README.md](docs/README.md#polski). **„Wrażenia wizualne”** — 8 własnych motywów w [`docs/themes/visual-impressions.zip`](docs/themes/visual-impressions.zip) (Ustawienia → Wygląd → Kreator motywów → Importuj motyw…).
 
-**Paczka startowa** [`docs/code-ide-starter-pack.zip`](docs/code-ide-starter-pack.zip) ([zawartość](docs/starter-pack/README.md#polski)): 5 motywów (także z czcionkami Google), poniższy preset rozdzielony na `preset-emmet.json` / `preset-blocks.json`, snippety pokazowe, 4 własne tryby składni z przykładami i zminifikowane pliki testowe.
+**Paczka startowa** [`docs/code-ide-starter-pack.zip`](docs/code-ide-starter-pack.zip) ([zawartość](docs/starter-pack/README.md#polski)): 5 motywów (także z czcionkami Google), poniższy preset scalony z pokazowymi w `emmet.json` (69) i `code-blocks.json` (135), 4 własne tryby składni z przykładami i zminifikowane pliki testowe.
 
 [`docs/code-ide-snippets.json`](docs/code-ide-snippets.json) to plik przykładowy do **Ustawienia → Snippety Emmet / Bloki kodu → Importuj wszystkie (JSON)** (format v3). Grupy `core` są włączone dla `html` i `typescript`.
 

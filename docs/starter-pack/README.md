@@ -5,7 +5,7 @@
 | Folder | What / Co |
 |---|---|
 | [`themes/`](themes/) | 5 themes: 2 without a font, 1 with one font, 1 with two fonts, 1 with four (3 Google Fonts) / 5 motywów: 2 bez czcionki, 1 z jedną, 1 z dwiema, 1 z czterema (3 Google Fonts) |
-| [`snippets/`](snippets/) | 4 files: showcases (Emmet, code blocks) and the preset split by kind (Emmet 33, code blocks 104) / 4 pliki: pokazowe (Emmet, bloki) i preset rozdzielony wg rodzaju |
+| [`snippets/`](snippets/) | 2 files, one per kind: `emmet.json` (69 Emmet snippets) and `code-blocks.json` (135 code blocks) – preset and showcases merged / 2 pliki, po jednym na rodzaj: `emmet.json` (69 skrótów Emmet) i `code-blocks.json` (135 bloków kodu) – preset i pokazowe scalone |
 | [`syntax/`](syntax/) | 4 custom syntax modes + examples / 4 własne tryby składni + przykłady |
 | [`test/`](test/) | minified JS files for long-line tests / zminifikowane pliki JS do testów długich linii |
 
@@ -30,9 +30,8 @@ Contrast against the background: text ≥ 7:1, code ≥ 4.5:1, comments ≥ 3:1.
 - Order of use (2.5.0): the **first available entry of the list** wins, Google or local; the **font from Editor settings** when nothing matches. Choosing a font in the theme editor moves it to the top of the list. Google fonts missing on the device are downloaded in the background when the theme editor opens; until then they are hidden in the **Font** dialog.
 
 ### Snippets (Settings → Emmet snippets → Import all (JSON))
-- `emmet-showcase.json` – Emmet: variables `<n>` / `<cols>x<rows>`, fields `${1:default}`, mirrored fields (`fld-id`), snippets that use other snippets (`shell:<title>` → `hdr-nav:3` + `ftr`, `form-login` → `fld-mail` + `fld-pass` + `btn-ok`), multiplication and numbering (`tabs:3`, `grid:3x2`), climbing `^`, CSS / SCSS / JSX / XML.
-- `preset-emmet.json` (Emmet) and `preset-blocks.json` (code blocks) – the ready-to-use preset `docs/code-ide-preset.json` split by kind (2.4.0+ formats `emmet-snippets` / `code-blocks`): HTML building blocks that compose (`landing:<title>` → `hero:Witaj` + `cards:3`), CSS shorthands, blocks for 12 languages. Import each on its own screen.
-- `code-blocks-showcase.json` – code blocks for `*` (all languages), JavaScript, TypeScript, Kotlin, Java, Python, shell, SQL, Markdown, smali: several variables (`for-of:<item>:<list>`, `ext:<Type>.<name>`), mirrored fields (`cls:<Name>`), `$0` final cursor, literal dollar `\$` (`usage`, `price`), partial shortcuts (type `fn:` and fill the fields).
+- `emmet.json` (Emmet, format `emmet-snippets`) – the ready-to-use preset `docs/code-ide-preset.json` merged with the showcase: HTML building blocks that compose (`landing:<title>` → `hero:Witaj` + `cards:3`, `shell:<title>` → `hdr-nav:3` + `ftr`, `form-login` → `fld-mail` + `fld-pass` + `btn-ok`), variables `<n>` / `<cols>x<rows>`, fields `${1:default}`, mirrored fields (`fld-id`), multiplication and numbering (`tabs:3`, `grid:3x2`), climbing `^`, CSS / SCSS / JSX / XML. Where both had the same shortcut the richer showcase version won.
+- `code-blocks.json` (code blocks, format `code-blocks`) – the preset merged with the showcase: blocks for `*` (all languages), JavaScript, TypeScript, Kotlin, Java, Python, shell, SQL, Markdown, CSS, smali; several variables (`for-of:<item>:<list>`, `ext:<Type>.<name>`), mirrored fields (`cls:<Name>`), `$0` final cursor, literal dollar `\$` (`usage`, `price`), partial shortcuts (type `fn:` and fill the fields). Variants displaced by a richer shortcut keep a new name (`afnd:<name>`, `impd:<name>`, `shp`, `logi:<tag>`). Import each file on its own screen (Emmet / code blocks).
 
 ### Custom syntax (Settings → Appearance → Custom syntax modes → Import)
 Each `.xml` carries its file-name glob; the form is pre-filled. Open the example from `syntax/examples/` after importing. All four pass the 2.5.0 import check, which rejects regular expressions that are too slow (e.g. `a*a*a*a*b`).
@@ -55,9 +54,8 @@ Pięć motywów (tabela wyżej). Kontrast względem tła: tekst ≥ 7:1, kod ≥
 - Kolejność (2.5.0): wygrywa **pierwszy dostępny wpis z listy**, Google albo lokalny; **czcionka z ustawień edytora**, gdy nic nie pasuje. Wybór czcionki w edytorze motywu przesuwa ją na początek listy. Brakujące czcionki Google pobierają się w tle przy otwarciu edytora motywu; do tego czasu są ukryte w oknie **Czcionka**.
 
 ### Snippety (Ustawienia → Snippety Emmet → Importuj wszystkie (JSON))
-- `emmet-showcase.json` – Emmet: zmienne, pola, pola lustrzane, skróty używające innych skrótów, mnożenie i numeracja, wspinanie `^`, CSS/SCSS/JSX/XML.
-- `preset-emmet.json` (Emmet) i `preset-blocks.json` (bloki kodu) – gotowy preset `docs/code-ide-preset.json` rozdzielony wg rodzaju (formaty 2.4.0+ `emmet-snippets` / `code-blocks`): klocki HTML składane w większe całości, skróty CSS, bloki dla 12 języków. Każdy importuj na jego ekranie.
-- `code-blocks-showcase.json` – bloki dla `*`, JS, TS, Kotlina, Javy, Pythona, powłoki, SQL, Markdown i smali: kilka zmiennych, pola lustrzane, `$0`, dosłowny `\$`, skróty niepełne (wpisz `fn:` i wypełnij pola).
+- `emmet.json` (Emmet, format `emmet-snippets`) – preset `docs/code-ide-preset.json` scalony z pokazowym: klocki HTML składane w większe całości (`landing:<title>`, `shell:<title>`, `form-login`), zmienne, pola, pola lustrzane, mnożenie i numeracja, wspinanie `^`, CSS/SCSS/JSX/XML. Przy tym samym skrócie wygrała bogatsza wersja pokazowa.
+- `code-blocks.json` (bloki kodu, format `code-blocks`) – preset scalony z pokazowym: bloki dla `*`, JS, TS, Kotlina, Javy, Pythona, powłoki, SQL, Markdown, CSS i smali; kilka zmiennych, pola lustrzane, `$0`, dosłowny `\$`, skróty niepełne (wpisz `fn:` i wypełnij pola). Odmiany wyparte przez bogatszy skrót mają nową nazwę (`afnd:<name>`, `impd:<name>`, `shp`, `logi:<tag>`). Każdy plik importuj na jego ekranie.
 
 ### Własne tryby składni (Ustawienia → Wygląd → Własne tryby składni → Importuj)
 Każdy plik `.xml` zawiera wzorzec nazw plików, więc formularz jest wypełniony. Po imporcie otwórz przykład z `syntax/examples/`. Wszystkie cztery przechodzą kontrolę importu 2.5.0, która odrzuca zbyt wolne wyrażenia regularne (np. `a*a*a*a*b`).
