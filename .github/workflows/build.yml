@@ -76,12 +76,13 @@ jobs:
           fi
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/bin/bun" --version
-      - name: Emmet z adapter.js (= emmet.js w łatkach)
+      - name: Emmet z android/emmet/src (typy, testy, = emmet.js w łatkach)
         env:
           REL: ${{ steps.v.outputs.rel }}
         run: |
-          (cd android/emmet && bun install --frozen-lockfile --ignore-scripts && bun build.cjs "$RUNNER_TEMP/emmet")
-          cmp "$RUNNER_TEMP/emmet/emmet.js" "$REL/patches/assets/emmet/emmet.js" || { echo "::error::emmet.js w łatkach ≠ build z android/emmet/adapter.js"; exit 1; }
+          (cd android/emmet && bun install --frozen-lockfile --ignore-scripts && bun run check && bun build.cjs "$RUNNER_TEMP/emmet" \
+            && for t in test suggestions.test limits.test; do timeout 120 bun $t.cjs "$RUNNER_TEMP/emmet/emmet.js" || exit 1; done)
+          cmp "$RUNNER_TEMP/emmet/emmet.js" "$REL/patches/assets/emmet/emmet.js" || { echo "::error::emmet.js w łatkach ≠ build z android/emmet/src"; exit 1; }
       - name: Build APK (bez sekretów)
         env:
           REL: ${{ steps.v.outputs.rel }}

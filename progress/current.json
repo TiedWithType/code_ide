@@ -1,5 +1,17 @@
 {
- "last_commit": "d2c114ec6815d3c8313405ad0b470bfb2f15dc57",
+ "last_commit": "671dae5",
  "current_commit": "",
- "progress": 0
+ "progress": 50,
+ "step_1": {
+  "desc": "EMM-TS (2.7.0): Emmet bez zawieszania – adapter w TypeScript (android/emmet/src), liniowy skaner kontekstu, ograniczone dopasowanie nazw, limit czasu i restart silnika, onRenderProcessGone we wszystkich WebView, target chrome100 z kontrolą wersji; kod, testy hosta i porównanie z 2.6.0 gotowe",
+  "done": true,
+  "source": "owner 2026-12-21 („tak, zakres 1-5, target chrome100+ o ile to możliwe”)",
+  "release": "2.7.0"
+ },
+ "step_2": {
+  "desc": "EMM-TS: build testowy 2.7.0 i test na telefonie (DEVICE_TESTS 26–29, n)",
+  "done": false,
+  "source": "owner 2026-12-21 („tak, zakres 1-5, target chrome100+ o ile to możliwe”)",
+  "release": "2.7.0"
+ }
 }

@@ -41,11 +41,11 @@ sh tools/serial_compat.sh PREV.apk OUT.apk              # Java serialization of 
 $KOTLINC -d $C -cp $JEDIT_JAR tools/*.kt tests/*.kt                    # tools and tests are Kotlin
 java -Djava.awt.headless=true -cp $JEDIT_JAR:$C:$KOTLIN_STDLIB Dump . <mode> <file>   # tokens [TYPE|text]
 python3 -I tools/audit.py .                                            # static audit of modes
-# Emmet: android/emmet → bun install --frozen-lockfile --ignore-scripts; bun build.cjs <dir>; bun test.cjs <dir>/emmet.js (Node też działa)
+# Emmet: android/emmet → bun install --frozen-lockfile --ignore-scripts; bun run check; bun build.cjs; bun run test (Node też działa)
 ```
 
 New syntax rule = new case in `assets/syntax/tests/cases.xml` + update `assets/syntax/TEST_RESULTS.txt`.
-Changing `adapter.js` = rebuild `android/<version>/patches/assets/emmet/emmet.js` + a case in `android/emmet/test.cjs`.
+Changing `android/emmet/src/*.ts` (strict TypeScript) = `bun run check`, `bun build.cjs` (rebuilds `android/<version>/patches/assets/emmet/emmet.js`), `bun run test` + a case in `android/emmet/test.cjs` (hostile input: `limits.test.cjs`).
 
 ## Workflow
 

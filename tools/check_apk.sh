@@ -74,6 +74,8 @@ if [ -n "$JS" ]; then
   case "$E" in *passed*) ok "Emmet (pakiet z APK): $E";; *) bad "Emmet: $E";; esac
   E=$("$JS" "$ROOT/android/emmet/suggestions.test.cjs" "$W/d/assets/emmet/emmet.js" 2>&1 | tail -1)
   case "$E" in *passed*) ok "podpowiedzi: $E";; *) bad "podpowiedzi: $E";; esac
+  E=$(timeout 60 "$JS" "$ROOT/android/emmet/limits.test.cjs" "$W/d/assets/emmet/emmet.js" 2>&1 | tail -1)
+  case "$E" in *passed*) ok "Emmet limity czasu: $E";; *) bad "Emmet limity czasu (zawieszenie): $E";; esac
 else echo "  —     bun/node niedostępny: testy Emmet pominięte"; fi
 
 H=$(BASE_APK="$APK" sh "$REL/test/run_host_tests.sh" 2>&1 | q | tail -1)   # BASE_APK: rdzeń bufora ze smali tego APK (BufferCore)
