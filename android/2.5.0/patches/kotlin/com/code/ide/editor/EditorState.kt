@@ -81,13 +81,7 @@ object EditorState {
         if (i != null && i != a.initialIntent) IntentOpen.open(a, i)
         RecoveryTicker.start(a, a.textEditor) { checkpoint(a) }
         EditorAssist.start(a, a.textEditor)
-        // powrót z Ustawień po imporcie/usunięciu trybu własnego: karta z trybem dobranym automatycznie koloruje się od nowa
-        val gen = com.code.ide.syntax.ModeProvider.instance.generation
-        if (seenGen != -1 && seenGen != gen) a.syntaxHighlight(0, a.textEditor.length(), true)
-        seenGen = gen
     }
-
-    private var seenGen = -1
 
     /** onPause/onDestroy: zatrzymanie zadań w tle i zapis stanu. */
     @JvmStatic fun pause(a: CodeActivity) {

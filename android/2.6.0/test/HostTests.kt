@@ -1,0 +1,1949 @@
+// Testy hosta (JVM, bez urządzenia) czystej logiki Kotlin (bieżące wydanie).
+// Uruchamianie: android/<wersja>/test/run_host_tests.sh
+package com.code.ide.compat
+
+import org.json.JSONObject
+import com.code.ide.editor.EditorKeyFeatures
+import com.code.ide.document.LargeFileGuard
+import com.code.ide.emmet.CodeBlocks
+import com.code.ide.emmet.EmmetBridge
+import com.code.ide.emmet.SnippetData
+import com.code.ide.settings.ShortcutEditor
+import com.code.ide.storage.FileShare
+import com.code.ide.textops.FieldRanges
+import com.code.ide.textops.LineActions
+import com.code.ide.textops.LineComments
+import com.code.ide.textops.LongLines
+import com.code.ide.textops.PairRules
+import com.code.ide.textops.TagPairs
+import com.code.ide.textops.WordCount
+import com.code.ide.ui.ScrollKeyboardView
+import com.code.ide.util.B64
+
+private var failures = 0
+private var checks = 0
+
+private fun check(name: String, ok: Boolean, detail: () -> String = { "" }) {
+    checks++
+    if (!ok) { failures++; println("FAIL $name ${detail()}") }
+}
+
+private fun <T> eq(name: String, actual: T, expected: T) =
+    check(name, actual == expected) { "\n  oczekiwano: $expected\n  jest:       $actual" }
+
+private fun r(a: IntArray) = "${a[0]}..${a[1]}"
+
+/** Import skrótów Emmet i bloków kodu nie kasuje drugiego rodzaju (SNIP-MERGE). */
+/** TFONT1: wybór czcionki motywu (kolejność, „Przywróć domyślną”), etykiety. */
+fun themeFonts() {
+    val F = com.code.ide.theme.ThemeFonts
+    val list = listOf("google:IBM Plex Mono:500", "custom:Fira.ttf", "DM Mono")
+    eq("TFONT1: wybór przestawia na początek", F.choose(list, "custom:Fira.ttf"), listOf("custom:Fira.ttf", "google:IBM Plex Mono:500", "DM Mono"))
+    val def = F.choose(list, null)
+    check("TFONT1: domyślna zachowuje czcionki motywu", F.usesEditorFont(def) && F.entries(def) == list)
+    eq("TFONT1: powrót z domyślnej", F.choose(def, "DM Mono"), listOf("DM Mono", "google:IBM Plex Mono:500", "custom:Fira.ttf"))
+    eq("TFONT1: czcionka spoza listy na początek", F.choose(listOf("DM Mono"), "custom:My.otf"), listOf("custom:My.otf", "DM Mono"))
+    eq("TFONT1: etykiety", list.map { F.label(it) }, listOf("IBM Plex Mono 500", "Fira", "DM Mono"))
+    check("TFONT1: DM Mono 400 z listy edytora chroniona", com.code.ide.util.GoogleFonts.isEditorFont(com.code.ide.util.GoogleFonts.parse("google:DM Mono")!!) &&
+        !com.code.ide.util.GoogleFonts.isEditorFont(com.code.ide.util.GoogleFonts.parse("google:DM Mono:500")!!))
+    val j = org.json.JSONObject().put("fonts", org.json.JSONArray(listOf(F.EDITOR) + (1..8).map { "f$it" }))
+    eq("TFONT1: JSON ze znacznikiem + 8 czcionek", com.code.ide.theme.ThemeJson.fonts(j).size, 9)
+}
+
+fun snippetMergeKinds() {
+    val D = com.code.ide.emmet.SnippetData
+    fun SD() = com.code.ide.emmet.SnippetData()
+    fun base() = SD().apply { put("html", "card", "article", "g1", D.KIND_EMMET); put("html", "tpl", "<x>", "g2", D.KIND_TEXT); put("kotlin", "main", "fun main()", "", D.KIND_TEXT); addGroup("html", "g2") }
+    val inEmmet = SD().apply { put("html", "nav", "nav>ul", "n", D.KIND_EMMET); put("html", "tpl", "NOWY", "", D.KIND_TEXT); put("kotlin", "zz", "z", "", D.KIND_TEXT) }
+    var d = base(); var r = d.merge(inEmmet, D.REPLACE_ALL, D.KIND_EMMET)
+    check("SNIP-MERGE: zastąp Emmet zostawia bloki", d["html", "tpl"]?.body == "<x>" && d["kotlin", "main"] != null && d["html", "card"] == null && d["html", "nav"] != null && d["kotlin", "zz"] == null)
+    eq("SNIP-MERGE: licznik", r.toList(), listOf(1, 0, 0))
+    d = base(); r = d.merge(inEmmet.also { it.put("html", "card", "X", "", D.KIND_EMMET) }, D.MERGE_OVERWRITE, D.KIND_EMMET)
+    check("SNIP-MERGE: nadpisanie tylko tego rodzaju", d["html", "card"]?.body == "X" && d["html", "tpl"]?.body == "<x>")
+    val inText = SD().apply { put("html", "card", "BLOK", "", D.KIND_TEXT); put("css", "a", "b", "", D.KIND_TEXT) }
+    d = base(); r = d.merge(inText, D.MERGE_OVERWRITE, D.KIND_TEXT)
+    check("SNIP-MERGE: skrót innego rodzaju nie jest nadpisany", d["html", "card"]?.kind == D.KIND_EMMET && d["css", "a"] != null)
+    eq("SNIP-MERGE: pominięty", r.toList(), listOf(1, 0, 1))
+    d = base(); d.merge(inText, D.REPLACE_ALL, D.KIND_TEXT)
+    check("SNIP-MERGE: zastąp bloki zostawia Emmet", d["html", "card"] != null && d["html", "tpl"] == null && d["kotlin", "main"] == null)
+    eq("SNIP-MERGE: diff z rodzajem", base().diff(inEmmet, D.KIND_EMMET).toList(), listOf(1, 1))   // nav nowy, card koliduje
+    // FMT2: eksport per rodzaj ma własną nazwę formatu i nie miesza rodzajów; stary format nadal się importuje
+    val mixed = base()
+    val je = mixed.toJson(D.KIND_EMMET); val jb = mixed.toJson(D.KIND_TEXT)
+    check("FMT2: format emmet-snippets", je.contains("\"format\": \"emmet-snippets\"") && je.contains("\"card\"") && !je.contains("\"tpl\"") && !je.contains("main"))
+    check("FMT2: format code-blocks", jb.contains("\"format\": \"code-blocks\"") && jb.contains("\"tpl\"") && jb.contains("main") && !jb.contains("\"card\""))
+    val pb = com.code.ide.emmet.SnippetData.parse(jb).data
+    check("FMT2: import code-blocks", pb["html", "tpl"]?.kind == D.KIND_TEXT && pb["kotlin", "main"] != null && pb["html", "card"] == null)
+    val pe = com.code.ide.emmet.SnippetData.parse(je).data
+    check("FMT2: import emmet-snippets", pe["html", "card"]?.kind == D.KIND_EMMET && pe["html", "tpl"] == null)
+    val legacy = com.code.ide.emmet.SnippetData.parse(mixed.toJson()).data
+    check("FMT2: pełny eksport (stary format)", legacy["html", "card"] != null && legacy["html", "tpl"] != null && mixed.toJson().contains("code-ide-emmet-snippets"))
+    check("FMT2: lint samej zmiennej", com.code.ide.emmet.BlockSyntax.lint("<tag-name>{x}", "<tag-name>", D.KIND_EMMET, "html").any { it.key == "lint_key_only_var" } &&
+        com.code.ide.emmet.BlockSyntax.lint("<tag-name>{x}", "wc:<tag-name>", D.KIND_EMMET, "html").none { it.key == "lint_key_only_var" })
+}
+
+fun snippetData() {
+    // v1: płaska mapa silnika Emmet (tylko tryby Emmet)
+    val v1 = SnippetData.parse("""{"html":{"card":"div.card"},"java":{"x":"y"}}""")
+    eq("v1 html", v1.data["html", "card"]?.body, "div.card")
+    eq("v1 java odrzucone", v1.data["java", "x"], null)
+    eq("v1 pominięte", v1.skipped, 1)
+    // v2: grupy, tylko tryby Emmet
+    val v2 = SnippetData.parse("""{"format":"code-ide-emmet-snippets","version":2,"groups":{"css":["Moje"]},
+        "snippets":{"css":{"bx":{"body":"box-sizing: border-box;","group":"Moje"}},"kotlin":{"f":{"body":"fun"}}}}""")
+    eq("v2 css", v2.data["css", "bx"]?.group, "Moje")
+    eq("v2 kotlin odrzucony", v2.data["kotlin", "f"], null)
+    eq("v2 grupy", v2.data.groupNames("css").contains("Moje"), true)
+    // v3: dowolne języki, rodzaj, „*”
+    val v3 = SnippetData.parse("""{"format":"code-ide-emmet-snippets","version":3,"snippets":{
+        "java":{"psvm":{"body":"public static void main(String[] args) {\n\t${'$'}0\n}"}},
+        "*":{"todo":{"body":"// TODO ${'$'}{1:opis}"}},
+        "html":{"hdr":{"body":"<header>${'$'}0</header>","kind":"text"},"c":"div.c"},
+        "Bad Lang":{"x":"y"}}}""")
+    eq("v3 java", v3.data["java", "psvm"]?.kind, SnippetData.KIND_TEXT)
+    eq("v3 *", v3.data["*", "todo"]?.isText, true)
+    eq("v3 html text", v3.data["html", "hdr"]?.kind, SnippetData.KIND_TEXT)
+    eq("v3 html emmet", v3.data["html", "c"]?.kind, SnippetData.KIND_EMMET)
+    eq("v3 zły język pominięty", v3.skipped, 1)
+    // emmet w nie-Emmet języku = błąd
+    val bad = SnippetData.parse("""{"version":3,"snippets":{"java":{"a":{"body":"x","kind":"emmet"}}}}""")
+    eq("emmet w java odrzucony", bad.data.count(), 0)
+    // silnik dostaje tylko emmet z trybów Emmet
+    val engine = v3.data.toEngine()
+    eq("silnik bez text", engine.optJSONObject("html")?.has("hdr"), false)
+    eq("silnik emmet", engine.optJSONObject("html")?.optString("c"), "div.c")
+    eq("silnik bez java", engine.has("java"), false)
+    // round-trip v3
+    val again = SnippetData.parse(v3.data.toJson()).data
+    eq("round-trip liczba", again.count(), v3.data.count())
+    eq("round-trip treść", again["java", "psvm"]?.body, v3.data["java", "psvm"]?.body)
+    eq("round-trip rodzaj", again["html", "hdr"]?.kind, SnippetData.KIND_TEXT)
+    check("toJson wersja 3", JSONObject(v3.data.toJson()).optInt("version") == 3)
+    // BOM, CRLF
+    val bom = SnippetData.parse("\uFEFF{\"html\":{\"a\":\"b\\r\\nc\"}}")
+    eq("BOM+CRLF", bom.data["html", "a"]?.body, "b\nc")
+    // limity
+    eq("limit treści emmet", SnippetData.validateBody("x".repeat(4097)), "err_body_long")
+    eq("limit treści bloku ok", SnippetData.validateBody("x".repeat(4097), SnippetData.KIND_TEXT), null)
+    eq("limit bloku", SnippetData.validateBody("x".repeat(16385), SnippetData.KIND_TEXT), "err_body_long_text")
+    eq("skrót ze spacją", SnippetData.validateShortcut("a b"), "err_space")
+    try { SnippetData.parse("[1]"); check("tablica odrzucona", false) } catch (e: SnippetData.FormatException) { eq("tablica", e.message, "import_fail_json") }
+    // bloki dla języków: konkretny przed „*”
+    val d = SnippetData()
+    d.put("*", "t", "ALL", null)
+    d.put("java", "t", "JAVA", null)
+    d.put("html", "h", "<b/>", null, SnippetData.KIND_TEXT)
+    eq("textBlocks kolejność", d.textBlocks(CodeBlocks.languages("java"))["t"]?.body, "JAVA")
+    eq("textBlocks *", d.textBlocks(CodeBlocks.languages("python"))["t"]?.body, "ALL")
+    eq("bloki: TS używa JS", CodeBlocks.languages("typescript"), listOf("typescript", "javascript", "*"))
+    eq("bloki: TSX", CodeBlocks.languages("tsx"), listOf("tsx", "jsx", "typescript", "javascript", "*"))
+    check("Emmet w JS/TS: rozwijanie tak, podpowiedzi nie", com.code.ide.emmet.EmmetBridge.supported("javascript") && com.code.ide.emmet.EmmetBridge.supported("TypeScript") && !com.code.ide.emmet.EmmetBridge.suggests("javascript") && com.code.ide.emmet.EmmetBridge.suggests("jsx"))
+    eq("textBlocks php->html", d.textBlocks(CodeBlocks.languages("php")).containsKey("h"), true)
+    eq("languages bloki", d.languages(SnippetData.KIND_TEXT), listOf("*", "html", "java"))
+    eq("languages emmet", d.languages(SnippetData.KIND_EMMET), emptyList<String>())
+}
+
+fun codeBlocks() {
+    eq("languages tsx", CodeBlocks.languages("TSX"), listOf("tsx", "jsx", "typescript", "javascript", "*"))
+    eq("languages pusty", CodeBlocks.languages(null), listOf("*"))
+    val keys = setOf("psvm", "fun", "!", "sout")
+    eq("find koniec", CodeBlocks.find("  psvm", 6, 6, keys), 2 to "psvm")
+    eq("find granica słowa", CodeBlocks.find("xpsvm", 5, 5, keys), null)
+    eq("find znak niealfanum.", CodeBlocks.find("a!", 2, 2, keys), 1 to "!")
+    eq("find zaznaczenie", CodeBlocks.find("fun x", 0, 3, keys), 0 to "fun")
+    eq("find zaznaczenie obce", CodeBlocks.find("fun x", 0, 4, keys), null)
+    eq("find po kropce", CodeBlocks.find("System.sout", 11, 11, keys), 7 to "sout")
+    eq("prefix", CodeBlocks.prefix("abc ps", 6), "ps")
+
+    var x = CodeBlocks.render("fun \${1:name}(\${2}) {\n\t\${0}\n}", "    ", "  ")
+    eq("render tekst", x.text, "fun name() {\n      \n    }")
+    eq("render pola", x.fields.map(::r), listOf("4..8", "9..9", "19..19"))
+    eq("render zaznaczenie", r(x.select), "4..8")
+    x = CodeBlocks.render("cena: \\$5 \${1:a\\}b}", "", "\t")
+    eq("render ucieczki", x.text, "cena: $5 a}b")
+    x = CodeBlocks.render("a\$1b\$1c", "", "\t")
+    eq("render powtórzone pole (jedno pole + kursor końcowy)", x.fields.map(::r), listOf("1..1", "3..3"))
+    x = CodeBlocks.render("bez pól", "", "\t")
+    eq("render bez pól", x.fields.size, 0)
+    eq("render kursor na końcu", r(x.select), "7..7")
+    x = CodeBlocks.render("\${1:x", "", "\t")
+    eq("render niedomknięte", x.text, "\${1:x")
+    x = CodeBlocks.render("a\${1:p\nq}", "  ", "\t")
+    eq("render wcięcie w polu", x.text, "ap\n  q")
+
+    // dwukropek w skrócie i zmienne dynamiczne
+    eq("prefix z dwukropkiem", CodeBlocks.prefix("x nazwa:su", 10), "nazwa:su")
+    eq("prefix sam dwukropek", CodeBlocks.prefix("x nazwa:", 8), "nazwa:")
+    val dk = setOf("nazwa:sub", "log:\${msg}", "g:\${a}x\${b}", "psvm")
+    fun sg(t: String) = CodeBlocks.suggest(t, t.length, dk)?.let { (st, l) -> "$st " + l.joinToString { it.key + "=" + (it.values?.joinToString("|") ?: "?") } }
+    eq("suggest po dwukropku", sg("  nazwa:"), "2 nazwa:sub=")
+    eq("suggest część po dwukropku", sg("nazwa:s"), "0 nazwa:sub=")
+    eq("suggest zmienna – pola", sg("log:"), "0 log:\${msg}=null")
+    eq("suggest zmienna – wartość", sg("f(log:start"), "2 log:\${msg}=start")
+    eq("suggest dwie zmienne", sg("g:3x4"), "0 g:\${a}x\${b}=3|4")
+    eq("suggest brak", sg("zzz"), null)
+    eq("match zmienna", CodeBlocks.match("  log:a-b", 9, 9, dk)?.let { it.start.toString() + it.key + it.values }, "2log:\${msg}[a-b]")
+    eq("find zwykły nadal", CodeBlocks.find("  psvm", 6, 6, dk), 2 to "psvm")
+    eq("bind wartości", CodeBlocks.bind("console.log(\"\${msg}\")\$0 \${HOME}", listOf("msg"), listOf("start")), "console.log(\"start\")\$0 \${HOME}")
+    eq("bind pola", CodeBlocks.bind("f(\${msg}, \${1:x})\$0", listOf("msg"), null), "f(\${1:msg}, \${2:x})\$0")
+    val blocks = mapOf("log:\${msg}" to SnippetData.Entry("console.log(\"\${msg}\");", "", SnippetData.KIND_TEXT))
+    val m = CodeBlocks.match("  log:ok", 8, 8, blocks.keys)!!
+    eq("render po bind", CodeBlocks.render(CodeBlocks.bind(blocks[m.key]!!.body, listOf("msg"), m.values), "", "\t").text, "console.log(\"ok\");")
+    // zmienne w nawiasach ostrych
+    val ak = setOf("log<msg>", "list:<T>")
+    eq("ostre: wartość", CodeBlocks.match("  logstart", 10, 10, ak)?.let { it.key + it.values }, "log<msg>[start]")
+    eq("ostre: bind", CodeBlocks.bind("List<<T>> x = <T>;", listOf("T"), listOf("Int")), "List<Int> x = Int;")
+    eq("ostre: bind pola", CodeBlocks.bind("f(<msg>, \${1:x})", listOf("msg"), null), "f(\${1:msg}, \${2:x})")
+    eq("ostre: niezadeklarowane zostaje", CodeBlocks.bind("<div><msg>", listOf("msg"), listOf("a")), "<div>a")
+    eq("etykieta", CodeBlocks.label("load:\${as}") + " " + CodeBlocks.label("g<a>x<b>"), "load:<as> g<a>x<b>")
+    eq("ostre: podpowiedź pola", CodeBlocks.suggest("list:", 5, ak)?.second?.map { it.key + "=" + it.values }, listOf("list:<T>=[null]"))
+    blockVariants()
+}
+
+/** Skróty złożone (`module:<name>.<ts>`): pełne, niepełne, wartości z kropką, zmienne powtórzone. */
+fun blockVariants() {
+    val bodies = mapOf(
+        "module:<name>.<ts>" to "export module <name> /* <ts> */ {\$0}",
+        "g:<a>x<b>" to "grid(<a>, <b>)",
+        "eq:<a>=<a>" to "<a> == <a>",
+        "imp:<pkg>" to "import <pkg>;",
+        "log:<msg>" to "log(\"<msg>\", \${1:lvl})",
+        "f<a>()" to "fun <a>() {}",
+        "psvm" to "main")
+    val blocks = bodies.mapValues { SnippetData.Entry(it.value, "", SnippetData.KIND_TEXT) }
+    // jak CodeBlocks.expand (bez LineText – TextUtils to zaślepka na JVM)
+    fun ex(t: String) = CodeBlocks.match(t, t.length, t.length, blocks.keys)?.let { m ->
+        val body = CodeBlocks.pattern(m.key)?.let { CodeBlocks.bind(blocks[m.key]!!.body, it.names, m.values) } ?: blocks[m.key]!!.body
+        CodeBlocks.render(body, "", "\t")
+    }?.let { e ->
+        e.text + (" " + e.fields.map { e.text.substring(it[0], it[1]) }.filter { it.isNotEmpty() }.joinToString(",")).trimEnd()
+    }
+    fun sg(t: String) = CodeBlocks.suggest(t, t.length, blocks.keys)?.second
+        ?.joinToString { it.key + "=" + (it.values?.joinToString("|") { v -> v ?: "?" } ?: "?") }
+    val v = "VAR "
+    eq(v + "pełny", ex("module:foo.ts"), "export module foo /* ts */ {}")
+    eq(v + "bez drugiej zmiennej", ex("module:foo"), "export module foo /* ts */ {} ts")
+    eq(v + "z kropką bez wartości", ex("module:foo."), "export module foo /* ts */ {} ts")
+    eq(v + "sam początek", ex("module:"), "export module name /* ts */ {} name,ts")
+    eq(v + "kropka w wartości", ex("module:a.b.c"), "export module a /* b.c */ {}")
+    eq(v + "myślnik i dwukropek", ex("module:my-app.d:ts"), "export module my-app /* d:ts */ {}")
+    eq(v + "pakiet z kropkami", ex("imp:java.util.List"), "import java.util.List;")
+    eq(v + "dwie zmienne pełne", ex("g:3x4"), "grid(3, 4)")
+    eq(v + "dwie zmienne – pierwsza", ex("g:3"), "grid(3, b) b")
+    eq(v + "dwie zmienne – separator", ex("g:3x"), "grid(3, b) b")
+    eq(v + "powtórzona pełna", ex("eq:x=x"), "x == x")
+    eq(v + "powtórzona niepełna", ex("eq:x"), "x == x")
+    eq(v + "powtórzona sprzeczna", ex("eq:x=y"), null)
+    eq(v + "własne pole po zmiennej", ex("log:"), "log(\"msg\", lvl) msg,lvl")
+    eq(v + "własne pole, wartość", ex("log:ok"), "log(\"ok\", lvl) lvl")
+    eq(v + "literał na końcu", ex("fgo()"), "fun go() {}")
+    eq(v + "bez separatora – tylko pełny", ex("fgo"), null)
+    eq(v + "niepełny początek – brak", ex("modu"), null)
+    eq(v + "zły znak – brak", ex("module:a/b"), null)
+    eq(v + "zwykły skrót", ex("x psvm"), "main")
+    eq(v + "podpowiedź niepełna", sg("module:foo"), "module:<name>.<ts>=foo|?")
+    eq(v + "podpowiedź pełna", sg("module:foo.ts"), "module:<name>.<ts>=foo|ts")
+    eq(v + "podpowiedź początku", sg("mod"), "module:<name>.<ts>=?")
+    presetFile()
+}
+
+/** docs/starter-pack: tryby przechodzą walidację importu (w tym próbę ReDoS), snippety bez odrzuceń, motywy z poprawnymi czcionkami. */
+fun starterPack() {
+    val root = listOf("../../docs/starter-pack", "docs/starter-pack").map { java.io.File(it) }.firstOrNull { it.isDirectory }
+        ?: return println("starter-pack: pominięty (brak katalogu)")
+    val modes = java.io.File(root, "syntax").listFiles { f -> f.name.endsWith(".xml") }!!.sortedBy { it.name }
+    for (m in modes) eq("starter-pack: tryb ${m.name}", com.code.ide.syntax.CustomModes.validate(m.readBytes()).errors, emptyList<String>())
+    val snippets = java.io.File(root, "snippets").listFiles { f -> f.name.endsWith(".json") }!!.sortedBy { it.name }
+    for (f in snippets) {
+        val p = SnippetData.parse(f.readText())
+        eq("starter-pack: ${f.name} bez odrzuceń", p.skipped.toString() + p.problems, "0[]")
+        check("starter-pack: ${f.name} niepusty", p.data.snippets.values.sumOf { it.size } > 0)
+    }
+    val themes = java.io.File(root, "themes").listFiles { f -> f.name.endsWith(".json") }!!.sortedBy { it.name }
+    for (f in themes) {
+        val d = com.code.ide.theme.ThemeJson.parse(f.readText())
+        check("starter-pack: motyw ${f.name}", d != null)
+        val bad = d?.fonts.orEmpty().filter { it.startsWith("google:") && com.code.ide.util.GoogleFonts.parse(it) == null }
+        eq("starter-pack: ${f.name} czcionki google:", bad, emptyList<String>())
+    }
+    check("starter-pack: komplet (tryby ${modes.size}, snippety ${snippets.size}, motywy ${themes.size})", modes.size >= 4 && snippets.size >= 4 && themes.size >= 5)
+}
+
+/** docs/code-ide-preset.json: import bez odrzuceń, każdy blok rozwija się pełny i niepełny (bez pozostałych `${`). */
+fun presetFile() {
+    val f = listOf("../../docs/code-ide-preset.json", "docs/code-ide-preset.json").map { java.io.File(it) }.firstOrNull { it.exists() }
+        ?: return println("preset: pominięty (brak pliku)")
+    val p = SnippetData.parse(f.readText())
+    eq("preset: odrzucone", p.skipped.toString() + p.problems, "0[]")
+    var bad = ArrayList<String>()
+    var n = 0
+    for ((mode, map) in p.data.snippets) for ((key, e) in map) {
+        if (e.kind != SnippetData.KIND_TEXT) continue
+        val pat = CodeBlocks.pattern(key)
+        val variants = if (pat == null) listOf<List<String?>?>(emptyList()) else listOf(pat.names.map { "x" + it.length }, null,
+            pat.names.mapIndexed { i, s -> if (i == 0) "v" else null })
+        for (vals in variants) {
+            n++
+            val body = if (pat == null) e.body else CodeBlocks.bind(e.body, pat.names, vals)
+            val r = CodeBlocks.render(body, "", "\t")
+            if ("\${" in r.text || r.fields.any { it[0] < 0 || it[1] > r.text.length || it[0] > it[1] }) bad.add("$mode $key $vals: ${r.text}")
+        }
+    }
+    eq("preset: bloki bez błędów ($n rozwinięć)", bad, emptyList<String>())
+}
+
+fun pairRules() {
+    fun t(text: String, at: Int, c: Char, syn: String?) = PairRules.type(text, at, at, c, syn)?.let { it.text + "@" + it.from }
+    eq("java (", t("", 0, '(', "java"), "()@1")
+    eq("java ' po literze", t("a", 1, '\'', "java"), null)
+    eq("rust ' (lifetime)", t("&", 1, '\'', "rust"), null)
+    eq("rust \"", t("", 0, '"', "rust"), "\"\"@1")
+    eq("smali ' wyłączony", t("", 0, '\'', "smali"), null)
+    eq("smali komentarz #", t("# a ", 4, '(', "smali"), null)
+    eq("python komentarz #", t("x # ", 4, '"', "python"), null)
+    eq("java komentarz //", t("// ", 3, '(', "java"), null)
+    eq("nushell komentarz #", t("ls # ", 5, '(', "nushell"), null)
+    eq("nushell (", t("", 0, '(', "nushell"), "()@1")
+    eq("java # to nie komentarz", t("# ", 2, '(', "java"), "()@1")
+    eq("przeskok zamykającego", PairRules.type("()", 1, 1, ')', "java")?.text, "")
+    eq("otaczanie zaznaczenia", PairRules.type("abc", 0, 3, '[', "kotlin")?.text, "[abc]")
+    eq("nieznany język", t("", 0, '(', "brainfuck"), null)
+    eq("html tag", PairRules.type("<div", 4, 4, '>', "html")?.text, "></div>")
+    eq("html void", PairRules.type("<br", 3, 3, '>', "html"), null)
+    eq("backspace pary", PairRules.backspace("()", 1)?.let { "${it.start}-${it.end}" }, "0-2")
+    eq("backspace zwykły", PairRules.backspace("(a", 1), null)
+}
+
+fun fieldRanges() {
+    val f = FieldRanges(); f.add(4, 8); f.add(9, 9); f.add(19, 19)
+    check("edit w polu", f.edit(5, 1, 3))           // 4..10
+    eq("pole rośnie", f.end(), 10)
+    check("następne", f.move(false)); eq("pole 2 przesunięte", f.start(), 11)
+    check("edit poza polem odrzucony", !f.edit(0, 1, 0))
+    check("ostatnie", f.move(false)); check("brak dalej", !f.move(false))
+    eq("pole 3", f.start(), 21)
+
+    // lustra: symulacja edytora na StringBuilder (jak EmmetFields: edycja pola, potem kopiowanie do luster)
+    val r = CodeBlocks.render("<\${1:div}>\${2:x}</\$1>\$0", "", "\t")
+    eq("render lustro – tekst", r.text, "<div>x</div>")
+    eq("render lustro – zakresy", r.mirrors.map { l -> l.map(::r) }, listOf(listOf("8..11"), emptyList(), emptyList()))
+    val doc = StringBuilder(r.text)
+    val g = FieldRanges()
+    for ((i, fr) in r.fields.withIndex()) { g.add(fr[0], fr[1]); r.mirrors[i].forEach { g.mirror(it[0], it[1]) } }
+    fun type(at: Int, del: Int, ins: String) {
+        check("edycja w polu $ins", g.edit(at, del, ins.length)); doc.replace(at, at + del, ins)
+        for ((a, b, t) in g.mirrorEdits(doc)) { doc.replace(a, b, t); g.replaced(a, b, t.length) }
+    }
+    type(1, 3, "section")                 // zaznaczone „div” zastąpione
+    eq("lustro po zamianie", doc.toString(), "<section>x</section>")
+    type(8, 0, "s")                       // dopisanie na końcu pola
+    eq("lustro po dopisaniu", doc.toString(), "<sections>x</sections>")
+    type(1, 8, "")                        // skasowanie całego pola
+    eq("lustro po skasowaniu", doc.toString(), "<>x</>")
+    type(1, 0, "p")
+    check("następne pole", g.move(false)); eq("pole 2 po zmianach", g.start() to g.end(), 3 to 4)
+    type(3, 1, "tekst")
+    eq("pole bez lustra", doc.toString(), "<p>tekst</p>")
+    check("końcowy kursor", g.move(false)); eq("kursor końcowy przesunięty", g.start(), doc.length)
+    check("edycja w lustrze odrzucona", !FieldRanges().apply { add(0, 1); mirror(3, 4) }.edit(3, 1, 1))
+    eq("render lustro bez tekstu domyślnego", CodeBlocks.render("\$1-\${1:a}", "", "\t").text, "-")
+}
+
+fun longLines() {
+    val marker = com.code.ide.syntax.TokenMarker().apply { addRuleSet(com.code.ide.syntax.ParserRuleSet("t", "MAIN")) }
+    val ctx = com.code.ide.syntax.TokenMarker.LineContext()
+    val h = com.code.ide.syntax.DefaultTokenHandler()
+    fun seg(n: Int) = com.code.ide.syntax.Segment().apply { set(" ".repeat(n), 0, n) }
+    check("zwykła linia kolorowana", LongLines.markTokens(marker, null, h, seg(10)) !== null && h.getTokens() != null)
+    h.init()
+    check("długa linia pominięta, kontekst bez zmian", LongLines.markTokens(marker, ctx, h, seg(LongLines.MAX_HIGHLIGHT + 1)) === ctx && h.getTokens() == null)
+    // LONG2: okno długiej linii
+    eq("LONG2: okno w środku", LongLines.window(100, 50_000, 20_000, 21_000), (20_000 - LongLines.MARGIN) until (21_000 + LongLines.MARGIN))
+    eq("LONG2: okno przy początku", LongLines.window(100, 50_000, 0, 500)?.first, 100)
+    eq("LONG2: okno przy końcu", LongLines.window(100, 50_000, 49_000, 60_000)?.last, 50_099)
+    check("LONG2: bez fokusu / poza linią / za długa", LongLines.window(0, 50_000, -1, -1) == null &&
+        LongLines.window(0, 50_000, 60_000, 61_000) == null && LongLines.window(0, LongLines.MAX_TOKENIZE + 1, 0, 10) == null)
+    // Highlighter: zminifikowana linia koloruje się tylko w oknie, kontekst następnej linii bez zmian
+    val rs = com.code.ide.syntax.ParserRuleSet("t", "MAIN")
+    rs.addRule(com.code.ide.syntax.ParserRule.createSpanRule(0, "\"", 0, "\"", null, com.code.ide.syntax.Token.LITERAL1,
+        com.code.ide.syntax.ParserRule.MATCH_TYPE_RULE, true, false, "\\"))
+    val mk = com.code.ide.syntax.TokenMarker().apply { addRuleSet(rs) }
+    val min = "a=\"x\";".repeat(6000)   // 36 000 znaków w jednej linii
+    val text = min + "\nb=\"y\""
+    val lines = object : com.code.ide.syntax.HighlightLines {
+        override fun count() = 2
+        override fun start(line: Int) = if (line == 0) 0 else min.length + 1
+        override fun length(line: Int) = if (line == 0) min.length else 5
+        override fun lineForOffset(offset: Int) = if (offset <= min.length) 0 else 1
+    }
+    val spans = ArrayList<IntArray>()
+    val sink = object : com.code.ide.syntax.HighlightSink {
+        override fun clear(from: Int, to: Int) {}
+        override fun span(color: Int, from: Int, to: Int) { spans.add(intArrayOf(from, to)) }
+    }
+    val H = com.code.ide.syntax.Highlighter
+    fun pass(f: Int, t: Int) { spans.clear(); H.focusFrom = f; H.focusTo = t
+        try { H.run(mk, text, lines, com.code.ide.syntax.LineContextCache(), sink, { id -> if (id == 0) null else id }, -1, -1, 0, 1, false, -1, -1) }
+        finally { H.focusFrom = -1; H.focusTo = -1 } }
+    pass(-1, -1)
+    check("LONG2: bez okna długa linia bez koloru, krótka z kolorem", spans.isNotEmpty() && spans.all { it[0] > min.length })
+    pass(18_000, 18_500)
+    val inLong = spans.filter { it[1] <= min.length }
+    check("LONG2: kolory tylko w oknie", inLong.isNotEmpty() && inLong.all { it[0] >= 18_000 - LongLines.MARGIN && it[1] <= 18_500 + LongLines.MARGIN })
+    check("LONG2: limit spanów", inLong.size <= LongLines.MAX_SPANS)
+    check("LONG2: następna linia nadal kolorowana", spans.any { it[0] > min.length })
+}
+
+fun largeFiles() {
+    fun refused(n: Long) = try { LargeFileGuard.check(null, n); false } catch (e: LargeFileGuard.TooBigException) { true }
+    check("1 MB przyjęty", !refused(1L shl 20))
+    check("ponad 1 MiB odrzucony", refused((1L shl 20) + 1))
+    check("limit w komunikacie ≤ 1 MiB", LargeFileGuard.maxFileSize() in 1..(1L shl 20))
+    buf3()
+}
+
+/** BUF3: blokowy odczyt, współdzielenie tekstu Document ↔ PieceTableEditable, LineIndex blokami, plik wymiany. */
+fun buf3() {
+    fun read(t: String) = LargeFileGuard.readSequence(null, t.toByteArray().inputStream(), t.length.toLong(), "UTF-8", false)
+    // CR/CRLF na granicy bloku 8192 znaków
+    for (at in intArrayOf(8190, 8191, 8192, 8193)) {
+        val t = "a".repeat(at) + "\r\nb\rc\r\r\nd\r"
+        eq("BUF3: CR/CRLF → LF na granicy bloku ($at)", read(t).toString(), t.replace("\r\n", "\n").replace('\r', '\n'))
+    }
+    val rnd = java.util.Random(7)
+    val sb = StringBuilder()
+    while (sb.length < 1_000_000) { val n = rnd.nextInt(90); repeat(n) { sb.append('a' + rnd.nextInt(26)) }; sb.append(if (rnd.nextInt(9) == 0) "\r\n" else "\n") }
+    sb.append("ąę€😀 koniec")
+    val big = sb.toString()
+    val norm = big.replace("\r\n", "\n")
+    var t0 = System.nanoTime()
+    val seq = read(big)
+    val readMs = (System.nanoTime() - t0) / 1_000_000
+    eq("BUF3: ~1 MB odczyt = treść", seq.toString(), norm)
+    // Document.text → frozen bez kopii → PieceTableEditable przejmuje
+    val pt = PieceTable.of(seq)
+    check("BUF3: frozen() po otwarciu = oryginał (bez kopii)", pt.frozen() === seq)
+    val pte = PieceTableEditable(pt.frozen())
+    eq("BUF3: PieceTableEditable z ChunkedCharSequence = treść", pte.toString(), norm)
+    // edycje PieceTableEditable wymagają android.text.Selection (na hoście zaślepka) – sprawdzane na telefonie (DEVICE_TESTS)
+    val exp = norm
+    eq("BUF3: oryginał Document nietknięty", pt.toString(), norm)
+    pt.replace(0, 3, "Q")
+    val fr = pt.frozen()
+    eq("BUF3: frozen() po edycji = treść", fr.toString(), "Q" + norm.substring(3))
+    eq("BUF3: ChunkedCharSequence.copyOf(PieceTable) = treść", ChunkedCharSequence.copyOf(pt).toString(), pt.toString())
+    // LineIndex blokami = po znaku (String jako referencja; ten sam kod dla każdego typu nie-blokowego)
+    class Plain(val s: String) : CharSequence { override val length get() = s.length; override fun get(index: Int) = s[index]; override fun subSequence(startIndex: Int, endIndex: Int) = s.subSequence(startIndex, endIndex) }
+    t0 = System.nanoTime()
+    val a = LineIndex.of(pte)
+    val pteMs = (System.nanoTime() - t0) / 1_000_000
+    val b = LineIndex.of(Plain(exp))
+    eq("BUF3: LineIndex blokami: liczba linii", a.count(), b.count())
+    var same = true
+    for (i in 0 until a.count()) if (a.start(i) != b.start(i) || a.length(i) != b.length(i)) { same = false; break }
+    check("BUF3: LineIndex blokami = po znaku (starty, długości)", same)
+    println("  BUF3 host: odczyt 3 MB $readMs ms, LineIndex.of(PieceTableEditable) $pteMs ms, linii ${a.count()}")
+    // plik wymiany: ten sam stan = ten sam plik; po edycji nowy; odczyt = treść
+    val dir = java.nio.file.Files.createTempDirectory("buf3").toFile()
+    val old = PieceTable.spillDir
+    PieceTable.spillDir = dir
+    try {
+        fun ser(o: Any) = java.io.ByteArrayOutputStream().also { bo -> java.io.ObjectOutputStream(bo).use { it.writeObject(o) } }.toByteArray()
+        fun de(b: ByteArray) = java.io.ObjectInputStream(java.io.ByteArrayInputStream(b)).use { it.readObject() } as PieceTable
+        val p = PieceTable.of(seq)
+        ser(p); ser(p)
+        eq("BUF3: niezmieniony tekst – jeden plik wymiany", dir.listFiles()!!.size, 1)
+        p.replace(5, 1, "€")
+        val bytes = ser(p)
+        eq("BUF3: po edycji – nowy plik wymiany", dir.listFiles()!!.size, 2)
+        val q = de(bytes)
+        eq("BUF3: odczyt z pliku wymiany = treść", q.toString(), p.toString())
+        ser(q)
+        eq("BUF3: karta po odczycie bez zmian – bez nowego pliku", dir.listFiles()!!.size, 2)
+        // AUD-B: sprzątanie – plik bieżącej karty zostaje, stary nieużywany znika, świeży nieużywany (kopia .bak) zostaje
+        eq("AUD-B: świeże pliki nie są usuwane", PieceTable.pruneSpills(listOf(q.spillFile()!!)), 0)
+        dir.listFiles()!!.forEach { it.setLastModified(System.currentTimeMillis() - 2 * 3600_000L) }
+        java.io.File(dir, "inny.txt").writeText("x"); java.io.File(dir, "inny.txt").setLastModified(0)
+        eq("AUD-B: usunięty tylko nieużywany plik wymiany", PieceTable.pruneSpills(listOf(q.spillFile()!!)), 1)
+        check("AUD-B: plik karty i obce pliki zostają", java.io.File(q.spillFile()!!).exists() && java.io.File(dir, "inny.txt").exists())
+    } finally {
+        PieceTable.spillDir = old
+        dir.deleteRecursively()
+    }
+}
+
+fun lineComments() {
+    val js = LineComments.Tokens("//", "/*", "*/")
+    val css = LineComments.Tokens(null, "/*", "*/")
+    val html = LineComments.Tokens(null, "<!--", "-->")
+    fun run(t: String, s: Int, e: Int, k: LineComments.Tokens): String {
+        val ed = LineComments.toggle(t, s, e, k)!!
+        return t.substring(0, ed.start) + ed.text + t.substring(ed.end)
+    }
+    eq("linia – dodanie", run("a\n  b()\nc", 3, 3, js), "a\n  // b()\nc")
+    eq("linia – usunięcie", run("a\n  // b()\nc", 3, 3, js), "a\n  b()\nc")
+    eq("bez spacji po //", run("//x", 0, 0, js), "x")
+    val t = "if (a) {\n    x();\n\n  y();\n}"
+    eq("kilka linii, wspólne wcięcie, pusta bez zmian", run(t, 9, 25, js), "if (a) {\n  //   x();\n\n  // y();\n}")
+    eq("i z powrotem", run(run(t, 9, 25, js), 9, 31, js), t)
+    eq("mieszane – dodaje wszędzie", run("// a\nb", 0, 6, js), "// // a\n// b")
+    eq("zaznaczenie do początku linii nie obejmuje jej", run("a\nb\n", 0, 2, js), "// a\nb\n")
+    val c = LineComments.toggle("  abc", 3, 3, js)!!
+    eq("kursor przesunięty", c.selStart, 6)
+    eq("blok CSS", run("  color: red;", 0, 0, css), "  /* color: red; */")
+    eq("blok CSS – usunięcie", run("  /* color: red; */", 0, 0, css), "  color: red;")
+    eq("blok HTML kilka linii", run("<p>\n  x\n</p>", 0, 10, html), "<!-- <p>\n  x\n</p> -->")
+    eq("blok HTML – usunięcie", run("<!-- <p>\n  x\n</p> -->", 0, 20, html), "<p>\n  x\n</p>")
+    check("pusta linia – brak zmiany", LineComments.toggle("a\n\nb", 2, 2, js) == null)
+
+    val php = """<MODE><PROPS><PROPERTY NAME="commentStart" VALUE="/*"/><PROPERTY NAME="lineComment" VALUE="//"/>
+        <PROPERTY NAME="commentEnd" VALUE="*/"/></PROPS>
+        <RULES IGNORE_CASE="TRUE"><PROPS><PROPERTY NAME="commentStart" VALUE="&lt;!--"/><PROPERTY NAME="commentEnd" VALUE="--&gt;"/>
+        <PROPERTY NAME="lineComment" VALUE=""/></PROPS><SPAN/></RULES>
+        <RULES SET="TAGS"><PROPS><PROPERTY NAME="lineComment" VALUE="x"/></PROPS></RULES></MODE>"""
+    val (mode, main) = LineComments.parseMode(php)
+    eq("PHP – właściwości trybu", mode, js)
+    eq("PHP – główny zestaw (HTML)", main, html)
+    eq("PHP – w <?php", LineComments.at("<p>\n<?php\n\$a;", 13, mode, main), js)
+    eq("PHP – po ?>", LineComments.at("<?php ?>\n<p>", 12, mode, main), html)
+    val (hm, hmain) = LineComments.parseMode("""<MODE><PROPS><PROPERTY NAME="commentStart" VALUE="&lt;!--"/><PROPERTY NAME="commentEnd" VALUE="--&gt;"/></PROPS><RULES><SPAN/></RULES></MODE>""")
+    eq("HTML – w <script>", LineComments.at("<script>\nvar a", 14, hm, hmain).line, "//")
+    eq("HTML – w <style>", LineComments.at("<style type=\"x\">\nb{", 19, hm, hmain), css)
+    eq("HTML – po </script>", LineComments.at("<script></script>\n<p>", 21, hm, hmain), html)
+    eq("tryb bez komentarzy", LineComments.parseMode("<MODE><RULES/></MODE>").second.usable, false)
+}
+
+fun tagPairs() {
+    fun pair(t: String, at: Int, html: Boolean = true): String? {
+        val n = TagPairs.nameAt(t, at, at) ?: return null
+        val p = TagPairs.partner(t, n[0], n[1], n[2] == 1, html) ?: return "-"
+        return t.substring(p[0], p[1]) + "@" + p[0]
+    }
+    val t = "<div class=\"a>b\"><div>x</div><br><img/></div>"
+    eq("otwierający → zamykający (zagnieżdżenie, > w cudzysłowie)", pair(t, 2), "div@41")
+    eq("wewnętrzny div", pair(t, 19), "div@25")
+    eq("zamykający → otwierający", pair(t, 42), "div@1")
+    eq("wewnętrzny zamykający", pair(t, 27), "div@18")
+    eq("pusty element bez pary", pair(t, 31), "-")
+    eq("samozamykający bez pary", pair("<a/><a></a>", 1), "-")
+    eq("niedokończony tag nie startuje", pair("<p><pa</p>", 5), null)
+    eq("zamykający niedokończony", pair("<p></p", 5), null)
+    eq("komentarz pominięty", pair("<b><!-- </b> --></b>", 1), "b@18")
+    eq("HTML bez rozróżniania wielkości liter", pair("<DIV></div>", 2), "div@7")
+    eq("XML z rozróżnianiem", pair("<a><A></A></a>", 1, html = false), "a@12")
+    eq("poza nazwą", pair("<p class=x></p>", 9), null)
+    eq("tekst bez tagu", pair("a < b", 4), null)
+    // sesja jak w TagRename: zaznaczone "div" zastąpione "s", potem dopisane "ection"
+    val doc = StringBuilder("<div>x</div>")
+    val n = TagPairs.nameAt(doc, 1, 4)!!; val pr = TagPairs.partner(doc, n[0], n[1], false, true)!!
+    val r = FieldRanges().apply { add(n[0], n[1]); mirror(pr[0], pr[1]) }
+    fun type(at: Int, del: Int, ins: String) {
+        check("edycja w nazwie", r.edit(at, del, ins.length)); doc.replace(at, at + del, ins)
+        for ((a, b, x) in r.mirrorEdits(doc)) { doc.replace(a, b, x); r.replaced(a, b, x.length) }
+    }
+    type(1, 3, "s"); type(2, 0, "ection")
+    eq("zmiana nazwy pary", doc.toString(), "<section>x</section>")
+    type(1, 7, "")
+    eq("pusta nazwa – para też pusta", doc.toString(), "<>x</>")
+    type(1, 0, "p")
+    eq("i znowu wpisana", doc.toString(), "<p>x</p>")
+}
+
+fun wordCount() {
+    eq("słowa", WordCount.count("ala ma kota", 0, 11), 1 to 3)
+    eq("linie", WordCount.count("a\nb\nc", 0, 5), 3 to 3)
+    eq("apostrof i myślnik", WordCount.count("don't well-known", 0, 16), 1 to 2)
+    eq("zakres", WordCount.count("aa bb cc", 3, 8), 1 to 2)
+    eq("pusty", WordCount.count("x", 1, 1), 1 to 0)
+    val big = "słowo ".repeat(5000)
+    eq("duży tekst (bloki)", WordCount.count(big, 0, big.length - 1).second, 5000)
+}
+
+fun lineActions() {
+    fun ap(t: String, e: LineComments.Edit?) = e?.let { t.substring(0, it.start) + it.text + t.substring(it.end) }
+    val t = "a\nb\nc"
+    eq("w górę", ap(t, LineActions.move(t, 2, 2, true)), "b\na\nc")
+    eq("w dół", ap(t, LineActions.move(t, 2, 2, false)), "a\nc\nb")
+    eq("pierwsza w górę – brak", LineActions.move(t, 0, 0, true), null)
+    eq("ostatnia w dół – brak", LineActions.move(t, 4, 4, false), null)
+    eq("blok na końcu w dół – brak", LineActions.move(t, 2, 5, false)?.let { 0 }, null)
+    val u = LineActions.move(t, 2, 4, true)!!    // "b\n" – zaznaczenie do początku linii c obejmuje tylko b
+    eq("blok w górę", ap(t, u), "b\na\nc"); eq("zaznaczenie przesunięte", u.selStart to u.selEnd, 0 to 2)
+    val d = LineActions.move("x\nab\ny", 3, 3, false)!!
+    eq("kursor idzie z linią", d.selStart, 5)
+    eq("wielkie", ap("ab cd", LineActions.changeCase("ab Cd", 0, 5)), "AB CD")
+    eq("małe", ap("AB CD", LineActions.changeCase("AB CD", 0, 5)), "ab cd")
+    eq("tytuł", ap("ab cd", LineActions.changeCase("ab cd", 0, 5)), "Ab Cd")
+    eq("polskie znaki", ap("zażółć", LineActions.changeCase("zażółć", 0, 6)), "Zażółć")
+    eq("słowo przy kursorze", ap("ala ma_kota x", LineActions.changeCase("ala ma_kota x", 6, 6)), "ala Ma_kota x")
+    eq("bez liter – brak", LineActions.changeCase("12 3", 0, 4), null)
+    eq("sortuj (bez wielkości liter)", ap("b\nA\nc\na", LineActions.sort("b\nA\nc\na", 0, 7)), "A\na\nb\nc")
+    eq("posortowane → malejąco", ap("a\nb\nc", LineActions.sort("a\nb\nc", 0, 5)), "c\nb\na")
+    eq("cały dokument, końcowy \\n zostaje", ap("b\na\n", LineActions.sort("b\na\n", 0, 0)), "a\nb\n")
+    eq("CRLF zachowane", ap("b\r\na\r\n", LineActions.sort("b\r\na\r\n", 0, 0)), "a\r\nb\r\n")
+    eq("zaznaczenie – tylko jego linie", ap("z\nb\na\ny", LineActions.sort("z\nb\na\ny", 2, 5)), "z\na\nb\ny")
+    eq("usuń duplikaty", ap("a\nb\na\nc\nb", LineActions.removeDuplicates("a\nb\na\nc\nb", 0, 0)), "a\nb\nc")
+    eq("bez duplikatów – brak", LineActions.removeDuplicates("a\nb", 0, 0), null)
+    check("tytuł: start po cyfrze nie", LineActions.title("x1y z") == "X1y Z")
+}
+
+fun farContext() {
+    val far = "x".repeat(70_000)
+    val hmain = LineComments.Tokens(null, "<!--", "-->")
+    eq("komentarz: <script> ponad 64 Ki wyżej", LineComments.at("<script>\n$far\n", 70_010, hmain, hmain).line, "//")
+    val doc = "<div>" + "y".repeat(250_000) + "</div>"
+    eq("para tagów ponad 200 KB dalej", TagPairs.partner(doc, 1, 4, false, true)?.toList(), listOf(250_007, 250_010))
+}
+
+fun cutOff() {
+    fun b(text: String) = EmmetBridge.before(text, text.length)
+    eq("bez znaczników", b("abc"), null)
+    eq("otwarty script", b("<p><script type=\"x\">\nvar a"), "script")
+    eq("zamknięty script", b("<SCRIPT>x</Script>\n<p>"), null)
+    eq("otwarty style", b("<style>\na{}"), "style")
+    eq("otwarty komentarz", b("<p><!-- x <b>"), "comment")
+    eq("zamknięty komentarz z <script>", b("<!-- <script> -->\n<p>"), null)
+    eq("script przed komentarzem", b("<script>\n<!-- x -->\nvar"), "script")
+    eq("<scripts> to nie script", b("<scripts>"), null)
+}
+
+/** FONT2: DM Mono i Space Mono z Google Fonts (zapytanie dostawcy, lista bez plików w APK). */
+fun googleFonts() {
+    val G = com.code.ide.util.GoogleFonts
+    eq("FONT2: lista", G.labels(), listOf("DM Mono", "Space Mono"))
+    eq("FONT2: zapytanie", G.query("DM Mono"), "name=DM Mono&weight=400")
+    check("FONT2: rozpoznanie", G.isGoogle("Space Mono") && !G.isGoogle("Fantasque Sans Mono"))
+    // GFONT1: wpisy google:<Rodzina>[:<grubość>[:italic]]
+    val a = G.parse("google:IBM Plex Mono:500:italic")!!
+    check("GFONT1: rodzina/waga/italic", a.family == "IBM Plex Mono" && a.weight == 500 && a.italic)
+    val b = G.parse("Google:JetBrains Mono")!!
+    check("GFONT1: domyślnie 400", b.weight == 400 && !b.italic && b.fileName == "jetbrains-mono.ttf")
+    eq("GFONT1: plik z wagą", a.fileName, "ibm-plex-mono-500i.ttf")
+    eq("GFONT1: plik zgodny z FONT2", G.parse("google:DM Mono")!!.fileName, "dm-mono.ttf")
+    eq("GFONT1: zapytanie waga+italic", G.query(a), "name=IBM Plex Mono&weight=500&italic=1")
+    eq("GFONT1: zapytanie zwykłe", G.query(b), "name=JetBrains Mono&weight=400")
+    check("GFONT1: zły wpis", G.parse("Fantasque Sans Mono") == null && G.parse("google:") == null &&
+        G.parse("google:A&weight=1") == null && G.parse("google:Mono:450") == null && G.parse("google:Mono:1000") == null &&
+        G.parse("google:Mono:400:bold") == null && G.parse("google:Mono:400:italic:x") == null && G.parse("google:x") == null)
+}
+
+/** FILE1: pliki nie-tekstowe nie otwierają się w edytorze (rozszerzenie i zawartość nieznanych typów). */
+fun fileRefuse() {
+    val K = com.code.ide.files.FileKinds
+    val dir = java.nio.file.Files.createTempDirectory("file1").toFile()
+    fun mk(n: String, bytes: ByteArray) = java.io.File(dir, n).apply { writeBytes(bytes) }
+    check("FILE1: pdf odmowa", K.refusesOpen("raport.pdf", null))
+    check("FILE1: zip odmowa", K.refusesOpen("a.ZIP", null))
+    check("FILE1: kt zgoda", !K.refusesOpen("Main.kt", null))
+    check("FILE1: bez rozszerzenia tekst", !K.refusesOpen("Makefile", null))
+    check("FILE1: nieznane + NUL = odmowa", K.refusesOpen("dane.xyz", mk("b.xyz", byteArrayOf(0x41, 0, 0x42)).path))
+    check("FILE1: nieznane + tekst = zgoda", !K.refusesOpen("notatka.xyz", mk("t.xyz", "zwykły tekst\n".toByteArray()).path))
+    check("FILE1: nieznane bez pliku = zgoda", !K.refusesOpen("x.qqq", java.io.File(dir, "brak").path))
+    check("FILE1: nieznane null = zgoda", !K.refusesOpen("x.qqq", null))
+    dir.deleteRecursively()
+}
+
+/** STOR2: pliki wewnętrzne w files/ ukryte w „Pamięci aplikacji”. */
+fun appStorageHidden() {
+    val h = com.code.ide.storage.AppStorageFileSystem::hidden
+    for (p in listOf("tabs.dat", "tabs.dat.bak", "tabs.dat.new", "state", "state/spill_1", "fonts", "fonts/a.ttf", "gfonts", "gfonts/dm-mono.ttf", "0a1b.tmp", "x.remote",
+            ".hidden", "themes/.x", "a/.git/config")) check("ukryte: $p", h(p))
+    for (p in listOf("", "themes", "themes/1.json", "syntax-custom/catalog.json", "notatki.txt", "dir/x.tmp", "fontsy", "state2"))
+        check("widoczne: $p", !h(p))
+}
+
+/** STOR3: czyszczenie pamięci podręcznej – kopie z kart i pobierana aktualizacja zostają. */
+fun appSpaceClear() {
+    val A = com.code.ide.storage.AppSpace
+    val root = java.nio.file.Files.createTempDirectory("cache").toFile()
+    fun mk(p: String, n: Int) = java.io.File(root, p).apply { parentFile.mkdirs(); writeBytes(ByteArray(n)) }
+    val open = mk("uri_docs/aa/open.txt", 10); mk("uri_docs/bb/old.txt", 20); mk("share/1/x", 30); mk("update/Code.IDE.apk", 40); mk("t.tmp", 5)
+    val outside = java.nio.file.Files.createTempDirectory("out").toFile().also { java.io.File(it, "keep").writeBytes(ByteArray(7)) }
+    java.nio.file.Files.createSymbolicLink(java.io.File(root, "link").toPath(), outside.toPath())
+    eq("STOR3: rozmiar bez dowiązań", A.size(root), 105L)
+    eq("STOR3: zwolnione (bez kart w procesie – uri_docs zostaje, update w trakcie)", A.clear(root, null, true), 35L)
+    check("STOR3: uri_docs nietknięte", java.io.File(root, "uri_docs/bb/old.txt").exists() && open.exists())
+    check("STOR3: dowiązanie usunięte, cel nietknięty", !java.io.File(root, "link").exists() && java.io.File(outside, "keep").exists())
+    eq("STOR3: zwolnione (karta z open.txt, aktualizacja skończona)", A.clear(root, setOf(open.absolutePath), false), 60L)
+    eq("STOR3: zostaje tylko kopia z karty", root.walk().filter { it.isFile }.map { it.relativeTo(root).path }.toList(), listOf("uri_docs/aa/open.txt"))
+    root.deleteRecursively(); outside.deleteRecursively()
+}
+
+/** REL1: opis wydania Markdown → HTML (escapowanie, bezpieczne linki, kotwice). */
+fun markdown() {
+    val M = com.code.ide.update.Markdown
+    eq("nagłówek z kotwicą", M.toHtml("## Polski"), "<h2 id=\"polski\">Polski</h2>\n")
+    eq("slug jak GitHub", M.slug("Code IDE 2.2.0 “Quill”"), "code-ide-220-quill")
+    eq("akapit z łamaniem", M.toHtml("a\nb"), "<p>a b</p>\n")
+    eq("lista", M.toHtml("- **A:** x\n- `b`"), "<ul>\n<li><strong>A:</strong> x</li>\n<li><code>b</code></li></ul>\n")
+    eq("lista numerowana", M.toHtml("1. a\n2. b"), "<ol>\n<li>a</li>\n<li>b</li></ol>\n")
+    eq("link https", M.inline("[Polski](#polski) · [x](https://a.b/c?d=1&e=2)"),
+        "<a href=\"#polski\">Polski</a> · <a href=\"https://a.b/c?d=1&amp;e=2\">x</a>")
+    eq("link javascript: → tekst", M.inline("[x](javascript:alert(1))"), "x)")
+    eq("HTML escapowany", M.inline("<script>alert('x')</script> & \""), "&lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt; &amp; &quot;")
+    eq("kod bez formatowania", M.inline("`<b>**x**</b>`"), "<code>&lt;b&gt;**x**&lt;/b&gt;</code>")
+    eq("kursywa, nie snake_case", M.inline("*a* b_c_d 2*3"), "<em>a</em> b_c_d 2*3")
+    eq("blok kodu", M.toHtml("```\n<a>\n  b\n```\npo"), "<pre><code>&lt;a&gt;\n  b</code></pre>\n<p>po</p>\n")
+    eq("cytat i linia", M.toHtml("> a\n> b\n\n---"), "<blockquote>a b</blockquote>\n<hr>\n")
+    eq("plain", M.plain("# T\n\n- **a** [l](#x)\n```\n"), "T\n• a l")
+    val notes = java.io.File(System.getProperty("syntax.examples") ?: "", "../../../android/2.2.0/RELEASE_NOTES.md")
+    val html = M.toHtml(notes.readText())
+    check("RELEASE_NOTES 2.2.0: kotwice english/polski", "id=\"english\"" in html && "id=\"polski\"" in html && "href=\"#polski\"" in html)
+    check("RELEASE_NOTES 2.2.0: bez surowych **", "**" !in html && "<script" !in html)
+    check("page: CSP bez skryptów", "default-src 'none'" in M.page("x", intArrayOf(0, 0xffffff, 0x888888, 0x00ff00)))
+}
+
+fun safNames() {
+    // STOR1: jeden wpis na folder w storage.xml
+    val T = com.code.ide.storage.SafTrees; fun E(l: String?, n: String?) = com.code.ide.storage.SafTrees.Entry(l, n)
+    val a = "content://x/tree/a"; val b = "content://x/tree/b"; val gone = "content://x/tree/gone"
+    val old = mapOf("saf_labels:$a" to "home", "saf_names:$a" to "Termux", "saf_labels:$b" to "Docs",
+        "saf_labels:$gone" to "x", "saf_names:$gone" to "y", "saf:$gone" to "{\"label\":\"x\"}", "inne" to "zostaje")
+    val (put, drop) = T.plan(old, setOf(a, b))
+    eq("STOR1: scalone wpisy", put.mapValues { T.decode(it.value) },
+        mapOf("saf:$a" to E("home", "Termux"), "saf:$b" to E("Docs", null)))
+    eq("STOR1: usunięte stare i bez zgody", drop, setOf("saf_labels:$a", "saf_names:$a", "saf_labels:$b",
+        "saf_labels:$gone", "saf_names:$gone", "saf:$gone"))
+    val now = mapOf("saf:$a" to "{\"label\":\"home\",\"name\":\"Mój\"}", "saf_names:$a" to "Stara")
+    eq("STOR1: istniejący wpis ma pierwszeństwo", T.plan(now, setOf(a)).first.mapValues { T.decode(it.value) },
+        mapOf("saf:$a" to E("home", "Mój")))
+    eq("STOR1: nic do zrobienia", T.plan(mapOf("saf:$a" to "{\"label\":\"home\"}"), setOf(a)), emptyMap<String, String>() to emptySet<String>())
+    eq("STOR1: JSON w obie strony", T.decode(T.encode(E("a\"b", "ż"))), E("a\"b", "ż"))
+    eq("STOR1: pusty wpis", T.encode(E(null, null)), null)
+    eq("STOR1: uszkodzony JSON", T.decode("{"), E(null, null))
+    val clean = com.code.ide.storage.SafTrees::cleanName
+    eq("null", clean(null), null)
+    eq("puste", clean("   "), null)
+    eq("przycięcie", clean("  Termux  "), "Termux")
+    eq("jedna linia", clean("a\n\tb"), "a b")
+    eq("znaki sterujące", clean("a\u0000b"), "a b")
+    val max = com.code.ide.storage.SafTrees.MAX_NAME
+    eq("limit długości", clean("x".repeat(max + 10))?.length, max)
+    eq("bez połowy pary zastępczej", clean("x".repeat(max - 1) + "😀"), "x".repeat(max - 1))
+}
+
+fun shortcutEditor() {
+    val e = ShortcutEditor
+    val none = ShortcutEditor.Combo(false, false, false, -1)
+    eq("Alt włącza Ctrl", e.change(none, 'a'), ShortcutEditor.Combo(true, false, true, -1))
+    eq("Ctrl wył. zdejmuje Alt", e.change(ShortcutEditor.Combo(true, false, true, 29), 'c'), ShortcutEditor.Combo(false, false, false, 29))
+    eq("Shift przełącza", e.change(none, 's').shift, true)
+    eq("litera dostaje Ctrl", e.change(none, 'k', android.view.KeyEvent.KEYCODE_K), ShortcutEditor.Combo(true, false, false, 39))
+    eq("F5 bez Ctrl", e.change(none, 'k', android.view.KeyEvent.KEYCODE_F5).ctrl, false)
+    eq("lista: 26+10 liter/cyfr, F1–F12", e.KEYS.count { it.second.length == 1 && it.second[0].isLetterOrDigit() } to e.KEYS.count { it.second.startsWith("F") && it.second.length > 1 }, 36 to 12)
+    eq("lista bez powtórzeń kodów", e.KEYS.map { it.first }.toSet().size, e.KEYS.size)
+    eq("przewijanie: w zakresie", ScrollKeyboardView.clamp(-50f, 100f), -50f)
+    eq("przewijanie: nie dalej niż koniec", ScrollKeyboardView.clamp(-150f, 100f), -100f)
+    eq("przewijanie: nie w prawo", ScrollKeyboardView.clamp(20f, 100f), 0f)
+    eq("przewijanie: wiersz się mieści", ScrollKeyboardView.clamp(-20f, -5f), 0f)
+}
+
+fun b64() {
+    for ((plain, enc) in listOf("" to "", "f" to "Zg==", "fo" to "Zm8=", "foo" to "Zm9v", "foobar" to "Zm9vYmFy"))
+        eq("encode '$plain'", B64.encodeBytes(plain.toByteArray()), enc)
+    val big = ByteArray(300) { (it * 7).toByte() }
+    check("bez łamania linii (iharder NO_OPTIONS)", '\n' !in B64.encodeBytes(big))
+    check("round trip 300 B", B64.decode(B64.encodeBytes(big)).contentEquals(big))
+    check("białe znaki pomijane", B64.decode("Zm9v\nYmFy\r\n").decodeToString() == "foobar")
+    val gz = java.io.ByteArrayOutputStream().also { o -> java.util.zip.GZIPOutputStream(o).use { it.write("gzip!".toByteArray()) } }.toByteArray()
+    eq("GZIP rozpakowany", B64.decode(B64.encodeBytes(gz)).decodeToString(), "gzip!")
+    val fake = byteArrayOf(0x1f, 0x8b.toByte(), 1, 2, 3)
+    check("zły GZIP → surowe bajty", B64.decode(B64.encodeBytes(fake)).contentEquals(fake))
+    val ser = java.io.ByteArrayOutputStream().also { o -> java.io.ObjectOutputStream(o).use { it.writeObject(arrayListOf("a", "b")) } }.toByteArray()
+    check("ObjectOutputStream round trip", java.io.ObjectInputStream(B64.decode(B64.encodeBytes(ser)).inputStream()).readObject() == listOf("a", "b"))
+    check("niepoprawne dane → IOException", try { B64.decode("Zm9v="); false } catch (e: java.io.IOException) { true })
+}
+
+/** M2: document/fs/util (pure logic; serialization vs 1.0.0: tools/serial_compat.sh). */
+fun m2Ports() {
+    val add = com.code.ide.document.Change(3, "", "a")
+    check("Change: ADD", add.getType().name == "ADD")
+    eq("Change: REMOVE", com.code.ide.document.Change(1, "x", "").getType().name, "REMOVE")
+    eq("Change: REPLACE", com.code.ide.document.Change(1, "x", "y").getType().name, "REPLACE")
+    eq("Change: NONE", com.code.ide.document.Change(1, "", "").getType().name, "NONE")
+    val next = com.code.ide.document.Change(4, "", "b")
+    check("Change: kolejny znak zgodny", add.compatible(next))
+    check("Change: spacja przerywa", !add.compatible(com.code.ide.document.Change(4, "", " ")))
+    check("Change: przerwa w pozycji", !add.compatible(com.code.ide.document.Change(9, "", "b")))
+    add.add(next); eq("Change: scalone ADD", add.getNewText(), "ab")
+    val del = com.code.ide.document.Change(5, "c", "")
+    val before = com.code.ide.document.Change(4, "b", "")
+    check("Change: backspace zgodny", del.compatible(before))
+    del.add(before); eq("Change: scalone REMOVE", "${del.getStart()}:${del.getOldText()}", "4:bc")
+
+    val E = com.code.ide.document.Encoding
+    for (b in listOf("UTF_32_BE", "UTF_32_LE", "UTF_16_BE", "UTF_16_LE", "UTF_8", "NONE"))
+        eq("Encoding: BOM $b", com.code.ide.document.Encoding("UTF8", "x", b).getBom().name, b)
+    eq("Encoding: BOM null", com.code.ide.document.Encoding("UTF8", "x", null as String?).getBom().name, "NONE")
+    eq("Encoding: nazwa z BOM", E.encodings[1].getHumanName(), "UTF-8 (BOM)")
+    eq("Encoding: dawna nazwa → UTF-8 (2.0.0 bez wyboru)", E.byHumanName("Eastern (Windows-1250)").getJavaName(), "UTF8")
+    eq("Encoding: nieznana → UTF-8", E.byHumanName("?").getHumanName(), "UTF-8")
+    eq("Encoding: lista nazw", E.getEncodingHumanNames().size, E.encodings.size)
+    val enc = E.encodings[0].clone(); enc.changeTo(1)
+    check("Encoding: clone niezależny", E.encodings[0].getBom().name == "NONE" && enc.getBom().name == "UTF_8")
+    eq("Encoding: CharSequence", enc.subSequence(0, 3).toString() + enc.length, "UTF5")
+
+    val undo = java.util.Vector(listOf(com.code.ide.document.Change(0, "", "aaaa"), com.code.ide.document.Change(4, "", "bb")))
+    val redo = java.util.Vector(listOf(com.code.ide.document.Change(0, "cc", "")))
+    com.code.ide.document.UndoBudget.trim(undo, redo, 5)
+    eq("UndoBudget: najstarsze najpierw", "${undo.size}/${redo.size}", "1/1")
+    com.code.ide.document.UndoBudget.trim(undo, redo, -1)
+    eq("UndoBudget: budżet < 0", undo.size + redo.size, 0)
+
+    val F = com.code.ide.util.StringFormatter
+    eq("bajty: -1", F.humanReadableByteCount(-1, true), "")
+    eq("bajty: 999 B", F.humanReadableByteCount(999, true), "999 B")
+    eq("bajty: SI", F.humanReadableByteCount(1500, true).replace(',', '.'), "1.5 kB")
+    eq("bajty: binarne", F.humanReadableByteCount(1024, false).replace(',', '.'), "1.0 KiB")
+    eq("bajty: MB", F.humanReadableByteCount(5_000_000, true).replace(',', '.'), "5.0 MB")
+
+    val dir = kotlin.io.path.createTempDirectory("m2").toFile()
+    java.io.File(dir, "b.txt").writeText("12345"); java.io.File(dir, "A.txt").writeText("")
+    java.io.File(dir, "zz").mkdir(); java.io.File(dir, "Bdir").mkdir()
+    val fs = com.code.ide.fs.implementation.local.LocalFileSystem()
+    val list = dir.listFiles()!!.map {
+        if (it.isDirectory) com.code.ide.fs.implementation.local.LocalFolder(it) else com.code.ide.fs.implementation.local.LocalFile(it)
+    }.toMutableList<com.code.ide.fs.implementation.FSElement>()
+    fs.sortFiles(list)
+    eq("sortFiles: foldery, potem pliki, bez wielkości liter", list.map { it.getName() }, listOf("Bdir", "zz", "A.txt", "b.txt"))
+    eq("LocalFile: rozmiar", list[3].getSize(), "5 B")
+    eq("LocalFolder: nazwa '..'", com.code.ide.fs.implementation.local.LocalFolder(dir, "..").getName(), "..")
+    val f = fs.createFile(com.code.ide.fs.implementation.local.LocalFolder(dir), " n.txt ")!!
+    eq("createFile: nazwa przycięta", f.getName(), "n.txt")
+    check("getLocalPath: MD5 hex + .tmp", Regex("[0-9a-f]{32}\\.tmp").matches(fs.getLocalPath(null, f)))
+    check("getLocalPath: zależy od ścieżki", fs.getLocalPath(null, f) != fs.getLocalPath(null, list[2] as com.code.ide.fs.implementation.FSFile))
+    eq("FSException: powód", com.code.ide.fs.exception.FSException("m", com.code.ide.fs.exception.FSException.REASON.AUTH).reason.name, "AUTH")
+    dir.deleteRecursively()
+
+    // zadania: kolejność onPre → doInBackground → onPost, anulowanie pomija wynik
+    val log = ArrayList<String>()
+    val direct = java.util.concurrent.Executor { it.run() }
+    com.code.ide.fs.tasks.FsTask.background = direct; com.code.ide.fs.tasks.FsTask.main = direct
+    class T(val id: String) : com.code.ide.fs.tasks.FsTask<String>() {
+        override fun onPreExecute() { log.add("pre$id") }
+        override fun doInBackground(): String { log.add("bg$id"); return "r$id" }
+        override fun onPostExecute(result: String) { log.add(result) }
+    }
+    T("1").execute()
+    eq("FsTask: kolejność", log.joinToString(), "pre1, bg1, r1")
+    val queued = ArrayList<Runnable>()
+    com.code.ide.fs.tasks.FsTask.main = java.util.concurrent.Executor { queued.add(it) }
+    val t2 = T("2"); t2.execute(); t2.cancel(); queued.forEach { it.run() }
+    check("FsTask: anulowane bez onPostExecute", "r2" !in log && t2.isCancelled())
+}
+
+fun documentIo() {
+    run {
+        val D = com.code.ide.document.DocumentIo
+        fun u(b: ByteArray) = try {   // CR2: ścisły UTF-8 w jednym czytaniu
+            com.code.ide.document.LargeFileGuard.reader(java.io.ByteArrayInputStream(b), "UTF-8", true).readText(); true
+        } catch (e: java.nio.charset.CharacterCodingException) { false }
+        check("UTF-8: poprawny", u("zażółć gęślą jaźń 😀".toByteArray()))
+        check("UTF-8: pusty", u(ByteArray(0)))
+        check("UTF-8: Windows-1250 to nie UTF-8", !u("zażółć".toByteArray(charset("windows-1250"))))
+        check("UTF-8: ucięty znak na końcu", !u(byteArrayOf(0x61, 0xC5.toByte())))
+        val big = ("ą".repeat(40000) + "x").toByteArray()   // znak 2-bajtowy na granicy bufora 64 KiB
+        check("UTF-8: granica bufora", u(big))
+        eq("strona kodowa pl", D.legacyEncoding("pl").toList(), listOf("Cp1250", "Windows-1250"))
+        eq("strona kodowa en", D.legacyEncoding("en")[0], "Cp1252")
+        check("UTF8 nie jest blokowane", !D.isLegacy("UTF8") && !D.isLegacy("UnicodeLittleUnmarked") && !D.isLegacy(null))
+        check("Cp1250 blokowane", D.isLegacy("Cp1250"))
+        eq("domyślne kodowanie = UTF-8 (lista)", com.code.ide.document.Encoding.encodings[0].getHumanName(), "UTF-8")
+    }
+    val B = com.code.ide.document.Encoding.BOM.values()
+    for (b in B) {
+        val bytes = com.code.ide.document.DocumentIo.bomBytes(b) + "ab".toByteArray()
+        eq("BOM $b – odczyt zapisanego", com.code.ide.document.DocumentIo.detectBom(bytes.copyOf(4), minOf(4, bytes.size)), b)
+    }
+    eq("UTF-32 BE = 00 00 FE FF", com.code.ide.document.DocumentIo.bomBytes(com.code.ide.document.Encoding.BOM.UTF_32_BE).toList(), listOf<Byte>(0, 0, -2, -1))
+    eq("plik 1 bajt bez BOM", com.code.ide.document.DocumentIo.detectBom(byteArrayOf(-2, 0, 0, 0), 1), com.code.ide.document.Encoding.BOM.NONE)
+    for (b in B) {
+        val names = com.code.ide.document.DocumentIo.encodingFor(b) ?: continue
+        val cs = com.code.ide.document.DocumentIo.charsetName(names[0])
+        check("kodowanie ${names[0]} obsługiwane ($cs)", java.nio.charset.Charset.isSupported(cs))
+        val bom = com.code.ide.document.DocumentIo.bomBytes(b)
+        val data = bom + "zażółć\n".toByteArray(charset(cs))
+        val back = String(data, bom.size, data.size - bom.size, charset(cs))
+        eq("tekst $b w obie strony", back, "zażółć\n")
+    }
+    for (e in com.code.ide.document.Encoding.encodings)
+        check("kodowanie listy ${e.getJavaName()}", java.nio.charset.Charset.isSupported(com.code.ide.document.DocumentIo.charsetName(e.getJavaName())))
+    for (l in listOf("pl", "ru", "el", "en"))
+        check("strona kodowa $l obsługiwana", java.nio.charset.Charset.isSupported(com.code.ide.document.DocumentIo.charsetName(com.code.ide.document.DocumentIo.legacyEncoding(l)[0])))
+    val dir = java.nio.file.Files.createTempDirectory("docio").toFile()
+    val f = java.io.File(dir, "a.txt"); f.writeText("stare")
+    com.code.ide.document.DocumentIo.writeAtomically(f) { it.write("nowe".toByteArray()) }
+    eq("zapis atomowy", f.readText(), "nowe")
+    check("bez pliku tymczasowego", dir.list()!!.toList() == listOf("a.txt"))
+    val failed = try { com.code.ide.document.DocumentIo.writeAtomically(f) { it.write("czę".toByteArray()); throw java.io.IOException("dysk pełny") }; false } catch (e: java.io.IOException) { true }
+    check("błąd zapisu zgłoszony", failed)
+    eq("błąd zapisu zostawia stary plik", f.readText(), "nowe")
+    check("błąd zapisu – bez pliku tymczasowego", dir.list()!!.toList() == listOf("a.txt"))
+    val link = java.io.File(dir, "l.txt"); java.nio.file.Files.createSymbolicLink(link.toPath(), f.toPath())
+    com.code.ide.document.DocumentIo.writeAtomically(link) { it.write("przez link".toByteArray()) }
+    check("dowiązanie zostaje dowiązaniem", java.nio.file.Files.isSymbolicLink(link.toPath()))
+    eq("zapis przez dowiązanie trafia do pliku", f.readText(), "przez link")
+    val sh = java.io.File(dir, "run.sh"); sh.writeText("x"); sh.setExecutable(true)
+    com.code.ide.document.DocumentIo.writeAtomically(sh) { it.write("y".toByteArray()) }
+    check("zapis atomowy zachowuje bit wykonywalności", sh.canExecute() && sh.readText() == "y")
+    dir.deleteRecursively()
+}
+
+/** Highlighter od pierwszej potrzebnej linii == przebieg 1.0.0 od linii 0 (spany, czyszczenia, cache kontekstów). */
+fun highlighterFromTop() {
+    val main = com.code.ide.syntax.ParserRuleSet("t", "MAIN")
+    main.addRule(com.code.ide.syntax.ParserRule.createSpanRule(0, "/*", 0, "*/", null, com.code.ide.syntax.Token.COMMENT1,
+        com.code.ide.syntax.ParserRule.MATCH_TYPE_RULE, false, false, null))
+    main.addRule(com.code.ide.syntax.ParserRule.createSpanRule(0, "\"", 0, "\"", null, com.code.ide.syntax.Token.LITERAL1,
+        com.code.ide.syntax.ParserRule.MATCH_TYPE_RULE, true, false, "\\"))
+    val marker = com.code.ide.syntax.TokenMarker().apply { addRuleSet(main) }
+    class Lines(t: String) : com.code.ide.syntax.HighlightLines {
+        val starts = ArrayList<Int>(); val lens = ArrayList<Int>()
+        init { var p = 0; for (l in t.split('\n')) { starts.add(p); lens.add(l.length); p += l.length + 1 } }
+        override fun count() = starts.size
+        override fun start(line: Int) = starts[line]
+        override fun length(line: Int) = lens[line]
+        override fun lineForOffset(offset: Int): Int { var i = 0; while (i + 1 < starts.size && starts[i + 1] <= offset) i++; return i }
+    }
+    class Log : com.code.ide.syntax.HighlightSink {
+        val ops = ArrayList<String>()
+        override fun clear(from: Int, to: Int) { ops.add("c$from-$to") }
+        override fun span(color: Int, from: Int, to: Int) { ops.add("s$color:$from-$to") }
+    }
+    val colors = com.code.ide.syntax.TokenColors { id: Int -> if (id == 0) null else id }
+    val rnd = java.util.Random(7)
+    val parts = listOf("a", "b ", "/*", "*/", "\"", "x\"y", "\\", " ")
+    fun line() = (0 until rnd.nextInt(6)).joinToString("") { parts[rnd.nextInt(parts.size)] }
+    var diffs = 0; var passes = 0; var saved = 0L
+    repeat(60) {
+        var text = (0 until 40 + rnd.nextInt(80)).joinToString("\n") { line() }
+        val a = com.code.ide.syntax.LineContextCache(); val b = com.code.ide.syntax.LineContextCache()
+        var lastS = 0; var lastE = 0
+        repeat(40) {
+            var lines = Lines(text)
+            var change = false; var cs = -1; var ce = -1
+            if (rnd.nextInt(3) == 0) {   // edycja: wstawienie fragmentu w losowe miejsce
+                val at = rnd.nextInt(text.length + 1); val ins = if (rnd.nextInt(4) == 0) "\n" + line() else parts[rnd.nextInt(parts.size)]
+                val before = lines.count()
+                text = text.substring(0, at) + ins + text.substring(at); lines = Lines(text)
+                if (lines.count() != before) { a.clear(); b.clear() }
+                change = true; cs = at; ce = at + ins.length
+            }
+            val ls = rnd.nextInt(lines.count() + 4) - 2; val le = ls + rnd.nextInt(25)
+            val la = Log(); val lb = Log()
+            com.code.ide.syntax.Highlighter.runFrom(marker, text, lines, a, la, colors, cs, ce, ls, le, change, lastS, lastE, 0)
+            com.code.ide.syntax.Highlighter.runFrom(marker, text, lines, b, lb, colors, cs, ce, ls, le, change, lastS, lastE, -1)
+            passes++
+            saved += com.code.ide.syntax.Highlighter.firstLine(lines, cs, ce, ls, maxOf(le, if (change) lines.lineForOffset(ce) else le), change, lastS)
+            val sameCache = a.size() == b.size() && (0 until a.size()).all { a[it] == b[it] }
+            if (la.ops != lb.ops || !sameCache) diffs++
+            lastS = ls; lastE = le
+        }
+    }
+    eq("przebiegi zgodne z 1.0.0 ($passes, pominięte linie: $saved)", diffs, 0)
+    check("start pomija linie", saved > 0)
+}
+
+fun fsJson() {
+    val J = com.code.ide.fs.implementation.FsJson
+    val local = com.code.ide.fs.implementation.local.LocalFileSystem()
+    val saf = com.code.ide.storage.SafFileSystem("content://t/tree/primary%3AKod")
+    val res: (String) -> com.code.ide.fs.implementation.FileSystem? = { uid -> when (uid) { "LOCAL" -> local; saf.getUID() -> saf; else -> null } }
+    fun view(e: com.code.ide.fs.implementation.FSElement?): String = if (e == null) "null" else listOf(e.javaClass.simpleName, e.getName(), e.getPath(),
+        e.lastModified, e.fileSystem?.getUID(), (e as? com.code.ide.fs.implementation.FSFile)?.localPath,
+        (e as? com.code.ide.fs.implementation.FSFile)?.isDownloaded, e.getSize()).joinToString("|")
+    val lf = com.code.ide.fs.implementation.local.LocalFile(java.io.File("/storage/emulated/0/a b/ż.txt")).apply {
+        fileSystem = local; localPath = "/data/x/1.tmp"; isDownloaded = true; lastModified = 1765000000000L }
+    val root = com.code.ide.storage.SafFolder(saf.tree!!, "primary:Kod", "Kod", null, null)
+    val sub = com.code.ide.storage.SafFolder(saf.tree!!, "primary:Kod/src", "src", root, null)
+    val sf = com.code.ide.storage.SafFile(saf.tree!!, "primary:Kod/src/a.kt", "a.kt", sub, 1765000001000L, 2048L).apply { fileSystem = saf; localPath = "/data/x/2.tmp" }
+    val items = listOf(lf, com.code.ide.fs.implementation.local.LocalFolder(java.io.File("/storage/emulated/0"), ".."),
+        com.code.ide.fs.implementation.local.LocalFolder(java.io.File("/storage/emulated/0/Download")), sub.asParentLink(), sf,
+        com.code.ide.storage.SafFile(saf.tree!!, null, "nowy.txt", root, 0L, -1L))
+    for (e in items) eq("JSON ${e.javaClass.simpleName} ${e.getName()}", view(J.decode(J.encode(e), res)), view(e))
+    val back = J.decodeList(J.encodeList(items), res)
+    eq("lista JSON", back.map(::view), items.map(::view))
+    eq("ścieżka SAF z rodzicami", (back[4] as com.code.ide.storage.SafFile).parent?.parent?.getName(), "Kod")
+    eq("nieznany typ pominięty", J.encode(com.code.ide.fs.implementation.recent.RecentFolder(1L)), null)
+    eq("uszkodzony wpis pominięty", J.decodeList("""{"format":1,"items":[{"t":"local-file"},{"t":"?"},{"t":"local-file","path":"/a"}]}""", res).map { it.getPath() }, listOf("/a"))
+    eq("brak JSON", J.decodeList("nie json", res).size, 0)
+}
+
+/** Tryby skompilowane (apply.py, expat): te same zdarzenia SAX co XML, ten sam tekst co dekompilacja Pythonem. */
+fun compiledModes() {
+    val bin = java.io.File(System.getProperty("modes.bin") ?: return)
+    val py = java.io.File(System.getProperty("modes.py")); val xml = java.io.File(System.getProperty("modes.xml"))
+    class Rec : org.xml.sax.helpers.DefaultHandler() {
+        val ev = ArrayList<String>(); private val text = StringBuilder()
+        private fun flush() { if (text.isNotEmpty()) { ev.add("T" + text); text.setLength(0) } }
+        override fun startElement(u: String?, l: String?, q: String, a: org.xml.sax.Attributes) {
+            flush(); ev.add("S" + q + (0 until a.length).joinToString("") { " ${a.getQName(it)}=${a.getValue(it)}" })
+        }
+        override fun endElement(u: String?, l: String?, q: String) { flush(); ev.add("E$q") }
+        override fun characters(c: CharArray, s: Int, n: Int) { text.append(c, s, n) }
+        override fun resolveEntity(p: String?, s: String?) = org.xml.sax.InputSource(java.io.StringReader(""))
+    }
+    fun sax(t: String) = Rec().also { javax.xml.parsers.SAXParserFactory.newInstance().newSAXParser().parse(org.xml.sax.InputSource(java.io.StringReader(t)), it) }.ev
+    var n = 0; var bad = 0
+    for (f in bin.listFiles()!!.sortedBy { it.name }) {
+        val replayed = Rec().also { com.code.ide.syntax.CompiledXml.replay(f.inputStream(), it) }.ev
+        val text = com.code.ide.syntax.CompiledXml.assetText(f.inputStream())
+        val orig = java.io.File(xml, f.name).readText()
+        val ok = text == java.io.File(py, f.name).readText() &&     // Kotlin = Python
+            sax(text) == replayed &&                                  // tekst ↔ zdarzenia
+            sax(orig) == replayed &&                                  // = zminifikowany XML (dotąd w APK)
+            (f.name in setOf("catalog", "dot.xml", "inform.xml") || LineComments.parseMode(orig) == LineComments.parseMode(text))
+        if (!ok) { bad++; if (bad < 4) println("  tryb ${f.name} różni się") }
+        n++
+    }
+    eq("tryby skompilowane zgodne ($n)", bad, 0)
+    // dot.xml ma atrybuty w apostrofach: regex komentarzy ich nie widział, tekst z dekompilacji ma cudzysłowy
+    // inform.xml: minifikator 1.0.0 zostawił komentarz z /* */ (Inform ma tylko „!”); zdarzenia SAX komentarzy nie mają
+    val inform = LineComments.parseMode(com.code.ide.syntax.CompiledXml.assetText(java.io.File(bin, "inform.xml").inputStream())).first
+    eq("inform: komentarz linii !, bez /* */", listOf(inform.line, inform.start), listOf("!", null))
+    eq("dot: komentarze /* */ rozpoznane", LineComments.parseMode(com.code.ide.syntax.CompiledXml.assetText(java.io.File(bin, "dot.xml").inputStream())).first.start, "/*")
+    check("wszystkie tryby", n > 200)
+    val cat = com.code.ide.syntax.CompiledXml.assetText(java.io.File(bin, "catalog").inputStream())
+    val re = Regex("""<MODE\s+NAME="([^"]+)"\s+FILE="([^"]+)"""")
+    eq("katalog: NAME/FILE jak w XML", re.findAll(cat).map { it.value }.count(), re.findAll(java.io.File(xml, "catalog").readText()).count())
+    check("plik XML nie jest rozpoznany jako skompilowany", !com.code.ide.syntax.CompiledXml.isCompiled(java.io.BufferedInputStream(java.io.File(xml, "catalog").inputStream())))
+}
+
+fun fileShare() {
+    val roots = listOf("shared" to java.io.File("/storage/emulated/0"), "cache" to java.io.File("/data/user/0/com.code.ide/cache"),
+        "documents" to java.io.File("/data/user/0/com.code.ide/files"))
+    eq("plik w pamięci wspólnej", FileShare.locate(roots, java.io.File("/storage/emulated/0/a b/z.txt")), "shared" to "a b/z.txt")
+    eq("cache", FileShare.locate(roots, java.io.File("/data/user/0/com.code.ide/cache/share/x.html")), "cache" to "share/x.html")
+    eq("poza katalogami", FileShare.locate(roots, java.io.File("/data/user/0/com.code.ide/databases/x")), null)
+    eq("podobny prefiks to nie ten katalog", FileShare.locate(roots, java.io.File("/storage/emulated/01/x")), null)
+    eq("URI → plik", FileShare.resolve(roots, listOf("shared", "a b", "z.txt"))?.path, "/storage/emulated/0/a b/z.txt")
+    eq("wyjście z katalogu odrzucone", FileShare.resolve(roots, listOf("cache", "..", "files", "x")), null)
+    eq("nieznany katalog", FileShare.resolve(roots, listOf("root", "etc")), null)
+}
+
+fun editorKeys() {
+    val acts = com.code.ide.editor.EditorKeys.ACTIONS
+    eq("EditorKeys: klucze unikalne", acts.map { it.key }.toSet().size, acts.size)
+    eq("EditorKeys: 34 skróty (bez *_enc i listy dokumentów; + Symbole)", acts.size, 34)
+    check("EditorKeys: skróty schowka zarejestrowane",
+        listOf("shortcut_cut", "shortcut_copy", "shortcut_paste", "shortcut_select_all").all { k -> acts.any { it.key == k } })
+    check("EditorKeys: F4/F5 zarejestrowane",
+        listOf("shortcut_select_next_occurrence", "shortcut_match_bracket").all { k -> acts.any { it.key == k } })
+    check("EditorKeys: bez skrótów kodowania", acts.none { it.key.endsWith("_enc") })
+    check("EditorKeys: każda akcja w kategorii", acts.all { it.group in com.code.ide.editor.EditorKeys.GROUPS })
+    val d = acts.associate { it.key to it.default }
+    eq("EditorKeys: domyślne jak 1.0.0", listOf(d["shortcut_save_file"], d["shortcut_prev_tab"], d["shortcut_exit"]),
+        listOf("1,0,0,47", "1,1,0,61", "1,1,0,45"))
+    check("EditorKeys: bez listy dokumentów (M5d)", "shortcut_document_list" !in d)
+    eq("Ustawienia: grupy z rejestru", com.code.ide.settings.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 34)
+}
+
+fun previewUnmark() {
+    val u = com.code.ide.emmet.BlockSyntax.unmark("<a href=\"qzvxnamexzvq.css\">x</a>", listOf(intArrayOf(23, 24)))
+    eq("Podgląd: tekst bez znaczników", u.text, "<a href=\"name.css\">x</a>")
+    eq("Podgląd: zakres zmiennej", u.vars.map { it.toList() }, listOf(listOf(9, 13)))
+    eq("Podgląd: pole przesunięte", u.fields.map { it.toList() }, listOf(listOf(15, 16)))
+    eq("Podgląd: pusta wartość i brak znaczników", com.code.ide.emmet.BlockSyntax.unmark("qzvxxzvq-z", emptyList()).text, "-z")
+}
+
+fun stateAllowlist() {
+    val S = com.code.ide.document.AtomicStore
+    eq("Stan: klasa własna", S.allowed("com.code.ide.document.Document"), true)
+    eq("Stan: java i tablice", listOf(S.allowed("java.util.ArrayList"), S.allowed("[I"), S.allowed("[Ljava.lang.String;"), S.allowed("[[Lcom.code.ide.document.X;")), listOf(true, true, true, true))
+    eq("Stan: własne klasy tylko z pakietów stanu (AUD-E)", listOf(S.allowed("com.code.ide.storage.SafFileSystem"), S.allowed("com.code.ide.fs.implementation.local.LocalFile"),
+        S.allowed("com.code.ide.compat.PieceTable"), S.allowed("com.code.ide.ui.Ui"), S.allowed("com.code.ide.emmet.EmmetBridge"), S.allowed("[Lcom.code.ide.update.X;")), listOf(true, true, true, false, false, false))
+    eq("Stan: obce klasy odrzucone", listOf(S.allowed("androidx.foo.Bar"), S.allowed("org.apache.Gadget"), S.allowed("[Landroidx.foo.Bar;")), listOf(false, false, false))
+    eq("Stan: JDK tylko z listy (AUD2-2)", listOf(S.allowed("java.util.Vector"), S.allowed("java.io.File"), S.allowed("java.net.URL"), S.allowed("java.util.PriorityQueue"), S.allowed("kotlin.Pair"), S.allowed("[Ljava.net.URL;")), listOf(true, true, false, false, false, false))
+    // zapis i odczyt jak tabs.dat: HashMap → ArrayList → Vector (undo, tablica Object[] w środku), File, Integer, enum
+    val f = java.io.File.createTempFile("tabs", ".dat"); f.delete()
+    val state = HashMap<String, Any?>().apply {
+        put("openDocuments", arrayListOf(java.util.Vector<Any?>(listOf("x", 1L)), java.io.File("/sdcard/a.txt"), arrayOf("a", "b"), intArrayOf(1, 2)))
+        put("currentDocument", 0); put("stateVersion", 1)
+    }
+    com.code.ide.document.AtomicStore.write(f, state)
+    val back = com.code.ide.document.AtomicStore.read(f) as? Map<*, *>
+    eq("Stan: tabs.dat zapis → odczyt (Vector, Object[], File)", back?.get("currentDocument"), 0)
+    f.delete(); java.io.File(f.path + ".bak").delete()
+}
+
+fun blockContrast() {
+    val H = com.code.ide.emmet.BlockHighlighter
+    val bg = 0xFF1B1B25.toInt(); val accent = 0x40B0B8FF
+    eq("Kontrast: czerń/biel", Math.round(H.contrast(0xFF000000.toInt(), 0xFFFFFFFF.toInt())).toInt(), 21)
+    eq("Czytelność: ciemny komentarz na polu dostaje jasną barwę", H.readable(0xFF4A4F6B.toInt(), bg, accent), 0xFFFFFFFF.toInt())
+    eq("Czytelność: jasny tekst zostaje", H.readable(0xFFE0E0E0.toInt(), bg, accent), 0xFFE0E0E0.toInt())
+}
+
+fun colorAt() {
+    val E = com.code.ide.editor.EditCommands
+    eq("Kolor: hex pod kursorem", E.colorAt("a{color:#ff8800;}", 12, 12).toList(), listOf(8, 15))
+    eq("Kolor: kursor tuż za hexem", E.colorAt("x #abc;", 6, 6).toList(), listOf(2, 6))
+    eq("Kolor: rgba()", E.colorAt("c: rgba(1, 2, 3, .5) ", 6, 6).toList(), listOf(3, 20))
+    eq("Kolor: hsl()", E.colorAt("hsl(30, 100%, 50%)", 0, 0).toList(), listOf(0, 18))
+    eq("Kolor: zaznaczenie ma pierwszeństwo", E.colorAt("abc #fff", 0, 2).toList(), listOf(0, 2))
+    eq("Kolor: brak – pusty zakres w kursorze", E.colorAt("width: 10px", 4, 4).toList(), listOf(4, 4))
+    eq("Kolor: #1234567 (7 cyfr) to nie kolor", E.colorAt("#1234567", 2, 2).toList(), listOf(2, 2))
+    eq("Kolor: id #abc-def to nie kolor", E.colorAt("#abc-def", 1, 1).toList(), listOf(1, 1))
+}
+
+fun searchReplace() {
+    val SR = com.code.ide.editor.SearchReplace
+    eq("Szukaj: dosłownie (kropka nie jest regex)", SR.next("a.b axb", ".", 0, false, false)?.toList(), listOf(1, 2))
+    eq("Szukaj: regex", SR.next("a.b axb", "a.b", 1, false, true)?.toList(), listOf(4, 7))
+    eq("Szukaj: wielkość liter", SR.next("Foo foo", "foo", 0, true, false)?.toList(), listOf(0, 3))
+    eq("Szukaj: polskie litery bez wielkości", SR.next("ZAŻÓŁĆ", "żółć", 0, true, false)?.toList(), listOf(2, 6))
+    eq("Szukaj: od pozycji", SR.next("ab ab", "ab", 1, false, false)?.toList(), listOf(3, 5))
+    eq("Szukaj: puste trafienia pomijane", SR.next("xaa", "a*", 0, false, true)?.toList(), listOf(1, 3))
+    eq("Szukaj: błędny regex = brak", SR.next("abc", "(", 0, false, true), null)
+    eq("Szukaj: MULTILINE ^", SR.next("a\nb", "^b", 0, false, true)?.toList(), listOf(2, 3))
+    eq("Cały wyraz: pomija część wyrazu", SR.next("foobar foo", "foo", 0, false, false, true)?.toList(), listOf(7, 10))
+    eq("Cały wyraz: znaki specjalne dosłownie", SR.next("a.b xa.bx a.b", "a.b", 1, false, false, true)?.toList(), listOf(10, 13))
+    eq("Cały wyraz: regex", SR.next("cat concat cats cat", "ca.", 0, false, true, true)?.toList(), listOf(0, 3))
+    eq("Cały wyraz: zaznaczenie w środku wyrazu nie jest trafieniem", SR.matchesAt("xfoo foo", 1, 4, "foo", false, false, true), false)
+    eq("Cały wyraz: zaznaczenie całego wyrazu jest trafieniem", SR.matchesAt("xfoo foo", 5, 8, "foo", false, false, true), true)
+    eq("Poprawny wzorzec", listOf(SR.valid("a.c", true), SR.valid("(", true), SR.valid("(", false)), listOf(true, false, true))
+    eq("Locate: zawijanie", SR.locate("ab cd ab", "ab", 3, false, true, false, true)?.toList(), listOf(6, 8))
+    eq("Locate: zawijanie od początku", SR.locate("ab cd", "ab", 3, false, true, false, true)?.toList(), listOf(0, 2))
+    eq("Locate: bez zawijania", SR.locate("ab cd", "ab", 3, false, true, false, false), null)
+    eq("Start: bez zaznaczenia – od początku (pierwsze wystąpienie)", SR.startFor("ab ab", 3, 3, "ab", false, true, false), 0)
+    eq("Start: zaznaczenie nie jest trafieniem – od początku", SR.startFor("ab ab", 1, 2, "ab", false, true, false), 0)
+    eq("Start: zaznaczone trafienie – dalej", SR.startFor("ab ab", 0, 2, "ab", false, true, false), 2)
+    eq("Zamień wszystkie: dosłownie ($ bez grup)", SR.replaceAll("a.b a.b", "a.b", "$1", false, false), "$1 $1")
+    eq("Zamień wszystkie: regex z grupą", SR.replaceAll("ab12 cd34", "([a-z]+)(\\d+)", "$2$1", false, true), "12ab 34cd")
+    eq("Zamień wszystkie: pusty wzorzec/błędny regex", listOf(SR.replaceAll("a", "", "x", false, true), SR.replaceAll("a", "(", "x", false, true)), listOf(null, null))
+    eq("Zamień wszystkie: wielkość liter", SR.replaceAll("Foo foo", "foo", "x", true, false), "x x")
+    eq("Licznik trafień", SR.count("aa a", "a+", false, true), 2)
+    eq("Zamień jedno: zaznaczenie jest trafieniem", SR.replaceTarget("ab ab", 3, 5, "ab", false, true)?.toList(), listOf(3, 5))
+    eq("Zamień jedno: następne od końca zaznaczenia", SR.replaceTarget("ab ab", 0, 1, "ab", false, true)?.toList(), listOf(3, 5))
+    eq("Zamień jedno: zawijanie", SR.replaceTarget("ab cd", 4, 5, "ab", false, true)?.toList(), listOf(0, 2))
+    eq("Zamień jedno: grupa w zaznaczeniu", SR.replacementFor("ab12", "([a-z]+)(\\d+)", "$2$1", false, true), "12ab")
+    eq("Zmiana: najmniejszy fragment", SR.diffRange("abcXdef", "abcYYdef").toList(), listOf(3, 4, 5))
+}
+
+
+fun editorKeyFeatures() {
+    val next = EditorKeyFeatures.nextOccurrence("foo bar foo foo", 0, 3)
+    eq("Ctrl+J: następne zaznaczone wystąpienie", next?.toList(), listOf(8, 11))
+    val wrapped = EditorKeyFeatures.nextOccurrence("foo bar foo foo", 12, 15)
+    eq("Ctrl+J: zawijanie na początek", wrapped?.toList(), listOf(0, 3))
+    val word = EditorKeyFeatures.nextOccurrence("foo bar foo", 1, 1)
+    eq("Ctrl+J: słowo pod kursorem", word?.toList(), listOf(8, 11))
+    val wordEnd = EditorKeyFeatures.nextOccurrence("foo foo", 3, 3)
+    eq("Ctrl+J: słowo przed kursorem na granicy", wordEnd?.toList(), listOf(4, 7))
+    eq("Ctrl+J: brak drugiego wystąpienia", EditorKeyFeatures.nextOccurrence("only", 1, 1), null)
+
+    val nested = "call({x[0]})"
+    eq("Ctrl+M: nawias zagnieżdżony", EditorKeyFeatures.matchingBracket(nested, nested.indexOf('(')), nested.lastIndexOf(')'))
+    eq("Ctrl+M: nawias kwadratowy", EditorKeyFeatures.matchingBracket(nested, nested.indexOf('[')), nested.indexOf(']'))
+    eq("Ctrl+M: kursor za nawiasem", EditorKeyFeatures.matchingBracket(nested, nested.lastIndexOf(')') + 1), nested.indexOf('('))
+    val ignored = "fn(\")\", /* } ] */ { value[0] })"
+    eq("Ctrl+M: pomija napisy i komentarze", EditorKeyFeatures.matchingBracket(ignored, ignored.indexOf('(')), ignored.lastIndexOf(')'))
+    val triple = "val s = \"\"\" ) } ] \"\"\"; call(x)"
+    eq("Ctrl+M: pomija potrójny napis", EditorKeyFeatures.matchingBracket(triple, triple.indexOf('(', triple.indexOf("call"))), triple.lastIndexOf(')'))
+    val inString = "val s = \"(not code)\""
+    eq("Ctrl+M: nie działa wewnątrz napisu", EditorKeyFeatures.matchingBracket(inString, inString.indexOf('(')), null)
+    val html = "<!-- ( --> call(x)"
+    eq("Ctrl+M: pomija komentarz HTML", EditorKeyFeatures.matchingBracket(html, html.indexOf('(')), null)
+    eq("Ctrl+M: para po komentarzu HTML", EditorKeyFeatures.matchingBracket(html, html.indexOf('(', html.indexOf("-->"))), html.lastIndexOf(')'))
+
+    eq("JSON: limit 256 KiB", EditorKeyFeatures.MAX_JSON_BYTES, 262144)
+    val formatted = EditorKeyFeatures.formatJson("""{"a":1,"b":[true,null]}""")
+    eq("JSON: poprawne dane po formatowaniu", JSONObject(formatted).optInt("a"), 1)
+    check("JSON: format wielowierszowy", formatted.contains("\n  \"a\""))
+    val bom = EditorKeyFeatures.formatJson("\uFEFF{\r\n\"a\":1\r\n}\r\n")
+    check("JSON: zachowuje BOM i CRLF", bom.startsWith("\uFEFF") && bom.contains("\r\n") && bom.endsWith("\r\n"))
+    val largeNumber = "1234567890123456789012345678901234567890"
+    check("JSON: zachowuje precyzję dużych liczb",
+        EditorKeyFeatures.formatJson("{\"id\":$largeNumber}").contains(largeNumber))
+    for (badJson in listOf("{} trailing", "{/* komentarz */}", """{"a":1,}""", """{'a':1}""")) {
+        var invalid = false
+        try { EditorKeyFeatures.formatJson(badJson) } catch (_: Exception) { invalid = true }
+        check("JSON: odrzuca niepoprawne wejście $badJson", invalid)
+    }
+}
+
+fun main() {
+    for ((name, t) in listOf("SnippetData" to ::snippetData, "SnippetMerge" to ::snippetMergeKinds, "ThemeFonts" to ::themeFonts, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "AppSpace" to ::appSpaceClear, "FileRefuse" to ::fileRefuse, "GoogleFonts" to ::googleFonts, "Markdown" to ::markdown, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "TagUndo" to ::tagUndo, "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE, "StarterPack" to ::starterPack)) {
+        try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
+    }
+    println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
+    if (failures != 0) kotlin.system.exitProcess(1)
+}
+
+fun fileKinds() {
+    val K = com.code.ide.files.FileKinds
+    val T = com.code.ide.files.FileKinds.Kind.TEXT
+    val B = com.code.ide.files.FileKinds.Kind.BINARY
+    val U = com.code.ide.files.FileKinds.Kind.UNKNOWN
+    eq("obraz", K.byName("Zdjęcie.JPG"), B)
+    eq("apk", K.byName("app.apk"), B)
+    eq("kod", K.byName("Main.kt"), T)
+    eq("Makefile bez kropki", K.byName("Makefile"), T)
+    eq("nieznane rozszerzenie", K.byName("notes.weird"), U)
+    eq("plik ukryty bez rozszerzenia", K.byName(".bashrc"), U)
+    eq("sniff: UTF-8 z polskimi", K.sniff("zażółć gęślą jaźń\n\tx".toByteArray()), T)
+    eq("sniff: pusty", K.sniff(ByteArray(0)), T)
+    eq("sniff: NUL", K.sniff(byteArrayOf(0x7f, 0x45, 0x4c, 0x46, 0, 1)), B)
+    eq("sniff: Windows-1250 (błędny UTF-8)", K.sniff("zażółć".toByteArray(charset("windows-1250"))), B)
+    eq("sniff: znak ucięty na końcu próbki", K.sniff(byteArrayOf(0x61, 0xC5.toByte())), T)
+    eq("sniff: dużo sterujących", K.sniff(ByteArray(40) { if (it % 3 == 0) 1 else 0x41 }), B)
+    eq("sniff: ESC (kolory w logu)", K.sniff("\u001b[31mred\u001b[0m\n".toByteArray()), T)
+    check("lokalny nieznany bez ścieżki = nie wyszarzony", !K.isBinary("x.weird", null, 0, null))
+    check("obraz bez ścieżki = wyszarzony", K.isBinary("a.png", null, 0, null))
+}
+
+fun intentOpen() {
+    val H = com.code.ide.editor.HomeShortcuts
+    val J = com.code.ide.fs.implementation.FsJson
+    fun ser(o: Any): ByteArray {
+        val b = java.io.ByteArrayOutputStream()
+        java.io.ObjectOutputStream(b).use { it.writeObject(o) }
+        return b.toByteArray()
+    }
+    /** Strumień jak z 1.x: nazwy klas com.code.ide.fs.* → stary pakiet (z poprawką 2-bajtowej długości UTF). */
+    fun old(bytes: ByteArray): ByteArray {
+        val from = "com.code.ide.fs.".toByteArray(); val to = ("com.aor." + "droidedit.fs.").toByteArray()
+        val out = java.io.ByteArrayOutputStream(); var i = 0
+        while (i < bytes.size) {
+            val hit = i >= 2 && i + from.size <= bytes.size && (from.indices).all { bytes[i + it] == from[it] }
+            if (hit) {
+                val len = ((bytes[i - 2].toInt() and 0xff) shl 8) or (bytes[i - 1].toInt() and 0xff)
+                val buf = out.toByteArray(); out.reset(); out.write(buf, 0, buf.size - 2)
+                val n = len + to.size - from.size
+                out.write(n shr 8); out.write(n and 0xff); out.write(to); i += from.size
+            } else out.write(bytes[i++].toInt())
+        }
+        return out.toByteArray()
+    }
+    val fs = com.code.ide.fs.implementation.local.LocalFileSystem()
+    val lf = com.code.ide.fs.implementation.local.LocalFile(java.io.File("/storage/emulated/0/x/a.html")).apply { fileSystem = fs }
+    val back = J.decode(J.encode(lf)) { fs } as? com.code.ide.fs.implementation.FSFile
+    eq("skrót: plik w JSON", back?.getPath(), "/storage/emulated/0/x/a.html")
+    val legacy = H.readLegacy(old(ser(lf)))
+    eq("skrót 1.x: plik odczytany", legacy?.getPath(), "/storage/emulated/0/x/a.html")
+    check("skrót 1.x: z systemem plików", legacy?.fileSystem is com.code.ide.fs.implementation.local.LocalFileSystem)
+    check("skrót 1.x: obca klasa odrzucona", H.readLegacy(ser(java.util.Locale.GERMANY)) == null)
+    check("skrót 1.x: bieżący pakiet nie jest formatem 1.x", H.readLegacy(ser(lf)) == null)
+}
+
+fun editCommands() {
+    val L = com.code.ide.textops.LineText
+    val E = com.code.ide.editor.EditCommands
+    eq("wcięcie bloku", L.indentBlock("a\nb", "\t"), "\ta\n\tb")
+    eq("wcięcie bez pustej linii po końcowym \\n", L.indentBlock("a\nb\n", "  "), "  a\n  b\n")
+    eq("cofnięcie wcięcia", L.unindentBlock("\ta\n\tb\nc", "\t"), "a\nb\nc")
+    eq("cofnięcie wcięcia: tylko jeden poziom", L.unindentBlock("\t\ta", "\t"), "\ta")
+    eq("początek linii", L.lineStart("ab\ncd", 4), 3)
+    eq("początek linii: pierwsza", L.lineStart("ab\ncd", 1), 0)
+    eq("linia 1", E.lineOffset("a\nbb\nccc", 1), 0)
+    eq("linia 3", E.lineOffset("a\nbb\nccc", 3), 5)
+    eq("linia poza zakresem → ostatnia", E.lineOffset("a\nbb\nccc", 9), 5)
+    eq("linia 0 → początek", E.lineOffset("a\nb", 0), 0)
+    eq("wiersz kursora: początek", E.lineAt("a\nbb\nccc", 0), 1)
+    eq("wiersz kursora: po \\n", E.lineAt("a\nbb\nccc", 2), 2)
+    eq("liczba wierszy = wiersz końca", E.lineAt("a\nbb\nccc", 8), 3)
+    eq("wiersz: pozycja poza tekstem", E.lineAt("a\n", 99), 2)
+    eq("kolor jako tekst", E.colorText(0xff12abef.toInt()), "#12ABEF")
+    eq("kolor przezroczysty (dawniej ucięty)", E.colorText(0x0012abef), "#12ABEF")
+    eq("odwrotny kolor z alfą 0x80", E.inverseColor(0xff102030.toInt()), 0x80efdfcf.toInt())
+}
+
+fun gutter() {
+    val G = com.code.ide.ui.Gutter
+    eq("cyfry: min 2", G.digitsOf(1), 2)
+    eq("cyfry: 99", G.digitsOf(99), 2)
+    eq("cyfry: 100", G.digitsOf(100), 3)
+    eq("cyfry: 12345", G.digitsOf(12345), 5)
+    eq("'\\n' w zakresie", G.count("a\nb\n\nc", 0, 6), 3)
+    eq("'\\n' w części", G.count("a\nb\n\nc", 2, 4), 1)
+    eq("'\\n' zakres poza tekstem", G.count("a\n", -3, 99), 1)
+}
+
+fun fontSize() {
+    val F = com.code.ide.util.FontUtils
+    eq("rozmiar dziesiętny", F.sizeSp("14"), 14f)
+    eq("rozmiar max 72", F.sizeSp("99"), 72f)
+    eq("rozmiar min 4", F.sizeSp("1"), 4f)
+    eq("rozmiar niepoprawny = domyślny", F.sizeSp("x"), 14f)
+}
+
+fun themeJson() {
+    val J = com.code.ide.theme.ThemeJson
+    // pakiet docs/themes/visual-impressions: każdy plik czytelny, nazwa i autor, kolor dla każdego z 19 tokenów
+    val pack = listOf("../../docs/themes/visual-impressions", "docs/themes/visual-impressions").map { java.io.File(it) }.firstOrNull { it.isDirectory }
+    if (pack == null) println("motywy z docs: pominięte (brak katalogu)") else {
+        val files = pack.listFiles { f -> f.name.endsWith(".json") }!!.sorted()
+        check("motywy z docs: są pliki", files.size >= 8) { files.size.toString() }
+        for (f in files) {
+            val t = f.readText(); val m = J.parse(t)
+            check("motyw ${f.name}: odczyt, nazwa, autor", m != null && m.name != null && m.author != null)
+            check("motyw ${f.name}: wszystkie tokeny", (0 until J.SLOTS).all { t.contains("\"" + J.tokenName(it) + "\"") })
+        }
+    }
+    // wybrany motyw po zmianie listy własnych (18 wbudowanych; kolejność własnych: id jako tekst)
+    eq("wybór: wbudowany bez zmian", J.remap(5, 18, listOf("0", "1"), listOf("1")), 5)
+    eq("wybór: własny po usunięciu wcześniejszego", J.remap(19, 18, listOf("0", "1"), listOf("1")), 18)
+    eq("wybór: usunięty wybrany → pierwszy wbudowany", J.remap(18, 18, listOf("0", "1"), listOf("1")), 0)
+    eq("wybór: nowy własny przed wybranym („10” < „2”)", J.remap(18, 18, listOf("2"), listOf("10", "2")), 19)
+    eq("wybór: indeks poza listą → 0", J.remap(30, 18, listOf("0"), listOf("0")), 0)
+    val colors = IntArray(J.SLOTS) { (0xFF000000.toInt()) or (it * 0x0A0B0C) }
+    val d = com.code.ide.theme.ThemeJson.Data("Mój motyw", 3, 0xFF101112.toInt(), colors)
+    val back = J.parse(J.toJson(d))
+    check("JSON: odczyt zapisu", back != null)
+    eq("JSON: nazwa", back!!.name, "Mój motyw")
+    eq("JSON: motyw bazowy", back.base, 3)
+    eq("JSON: tło", back.background, 0xFF101112.toInt())
+    check("JSON: 19 kolorów bez zmian", back.colors.contentEquals(colors)) { back.colors.joinToString { J.hex(it) } }
+    val withAuthor = J.parse(J.toJson(com.code.ide.theme.ThemeJson.Data("N", -1, 0, colors, "Jan K."), export = true))!!
+    eq("JSON: autor", withAuthor.author, "Jan K.")
+    val withFont = J.parse(J.toJson(com.code.ide.theme.ThemeJson.Data("Font", -1, 0, colors, null, listOf("custom:my-font.ttf")), export = true))!!
+    eq("JSON: czcionka motywu", withFont.font, "custom:my-font.ttf")
+    val many = J.parse(J.toJson(com.code.ide.theme.ThemeJson.Data("M", -1, 0, colors, null, listOf("DM Mono.ttf", "Other font.ttf")), export = true))!!
+    eq("JSON: fonts – lista w kolejności", many.fonts, listOf("DM Mono.ttf", "Other font.ttf"))
+    eq("JSON: dawne pole font → lista", J.parse("{\"font\":\"DM Mono\",\"background\":\"#000000\",\"colors\":{\"NULL\":\"#FFFFFF\"}}")!!.fonts, listOf("DM Mono"))
+    eq("JSON: fonts bez powtórzeń i pustych", J.parse("{\"fonts\":[\"A\",\"\",\"A\",\"B\"],\"background\":\"#000000\",\"colors\":{\"NULL\":\"#FFFFFF\"}}")!!.fonts, listOf("A", "B"))
+    check("JSON: zapis jako tablica fonts", J.toJson(many).contains("\"fonts\":[\"DM Mono.ttf\"")) { J.toJson(many) }
+    eq("JSON: brak autora", back.author, null)
+    eq("JSON: autor przycięty", J.parse("{\"author\":\"  A  \",\"background\":\"#000000\",\"colors\":{\"NULL\":\"#FFFFFF\"}}")!!.author, "A")
+    eq("nazwa z pola: puste → brak", com.code.ide.theme.ThemeIO.clean("  "), null)
+    eq("nazwa z pola: przycięta", com.code.ide.theme.ThemeIO.clean(" Mój "), "Mój")
+    eq("JSON: bez czcionki", J.parse(J.toJson(com.code.ide.theme.ThemeJson.Data("F", -1, 0, colors)))!!.font, null)
+    eq("JSON: bez nazwy i bazy", J.parse(J.toJson(com.code.ide.theme.ThemeJson.Data(null, -1, 0, colors)))!!.let { it.name to it.base }, null to -1)
+    val file = J.toJson(d)
+    check("JSON: plik motywu zminifikowany, bez nagłówka", !file.contains('\n') && !file.contains(": ") && !file.contains("format")) { file }
+    val exported = J.toJson(d, export = true)
+    check("JSON: eksport z nagłówkiem", exported.contains("\"format\": \"code-ide-theme\"") && exported.contains("\"version\": 1")) { exported }
+    eq("JSON: eksport czytelny ponownie", J.parse(exported)?.name, "Mój motyw")
+    eq("JSON: wersja nowsza niż obsługiwana", J.parse(exported.replace("\"version\": 1", "\"version\": 99")), null)
+    J.configure("""{"format":"code-ide-theme","version":2}""")
+    eq("JSON: wersja z config.json", J.version, 2)
+    J.configure("""{"format":"code-ide-theme","version":1}""")
+    // wbudowany jak z apply.py (m5t3_themes) – brakujący token: grupa z poprzednich wersji, potem NULL
+    val partial = J.parse("""{"name":"X","background":"#1A1B26",
+        "colors":{"NULL":"#C0CAF5","KEYWORD1":"#BB9AF7","reserved":"#112233"}}""")!!
+    eq("JSON: token podany", J.hex(partial.colors[8]), "#BB9AF7")
+    eq("JSON: token z grupy (KEYWORD2 → reserved)", J.hex(partial.colors[9]), "#112233")
+    eq("JSON: token bez klucza → NULL", J.hex(partial.colors[1]), "#C0CAF5")
+    eq("JSON: inny format", J.parse("""{"format":"x","background":"#000000","colors":{"NULL":"#ffffff"}}"""), null)
+    eq("JSON: bez NULL", J.parse("""{"format":"code-ide-theme","background":"#000000","colors":{}}"""), null)
+    eq("JSON: nie JSON", J.parse("theme.1.background=#000"), null)
+    eq("kolor #RRGGBB", J.color("#a0b0c0"), 0xFFA0B0C0.toInt())
+    eq("kolor #AARRGGBB", J.color("80a0b0c0"), 0x80A0B0C0.toInt())
+    eq("kolor zły", J.color("#12345"), null)
+    eq("kolejność plików: id jako tekst", J.order(listOf("2", "10", "0", "1")), listOf("0", "1", "10", "2"))
+    eq("następne wolne id", J.nextId(listOf("0", "1", "3")), "2")
+}
+
+/** Podgląd motywu: cały tekst przez Highlighter, wynik = [id tokenu, od, do]; komentarz blokowy przez kilka linii. */
+fun syntaxPreview() {
+    val main = com.code.ide.syntax.ParserRuleSet("t", "MAIN")
+    main.addRule(com.code.ide.syntax.ParserRule.createSpanRule(0, "/*", 0, "*/", null, com.code.ide.syntax.Token.COMMENT1, com.code.ide.syntax.ParserRule.MATCH_TYPE_RULE, false, false, null))
+    main.addRule(com.code.ide.syntax.ParserRule.createSpanRule(0, "\"", 0, "\"", null, com.code.ide.syntax.Token.LITERAL1, com.code.ide.syntax.ParserRule.MATCH_TYPE_RULE, true, false, "\\"))
+    val marker = com.code.ide.syntax.TokenMarker().apply { addRuleSet(main) }
+    val text = "a /* x\ny */ b \"s\"\nend"
+    val got = com.code.ide.syntax.SyntaxPreview.spans(marker, text).map { (id, f, t) -> "$id:" + text.substring(f, t) }
+    eq("podgląd: komentarz przez 2 linie i napis", got, listOf("1:/* x", "1:y */", "13:\"s\""))
+    eq("podgląd: pusty tekst", com.code.ide.syntax.SyntaxPreview.spans(marker, ""), emptyList<IntArray>())
+}
+
+fun syntaxPicker() {
+    val P = com.code.ide.editor.SyntaxPicker
+    val c = listOf(".htaccess" to ".htaccess", "c" to "C", "c#" to "C#", "c++" to "C++", "json5" to "JSON5", "typescript" to "TypeScript",
+        "assemblyx86" to "Assembly (x86)", "4gl" to "4GL")
+    eq("sekcja: litera", P.section("TypeScript"), "T")
+    eq("sekcja: wiodąca kropka pominięta", P.section(".htaccess"), "H")
+    eq("sekcja: cyfra = #", P.section("4GL"), "#")
+    val sorted = c.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.second.trimStart('.') })
+    eq("nagłówki bez zapytania", P.filter(sorted, "").filter { it.first == null }.map { it.second }, listOf("#", "A", "C", "H", "J", "T"))
+    eq("szukanie po etykiecie, bez wielkości liter", P.filter(sorted, "script").map { it.second }, listOf("T", "TypeScript"))
+    eq("szukanie po nazwie trybu", P.filter(sorted, "x86").map { it.second }, listOf("A", "Assembly (x86)"))
+    eq("C, C#, C++ w jednej sekcji", P.filter(sorted, "c").filter { it.first?.startsWith("c") == true }.size, 3)
+    eq("brak wyników", P.filter(sorted, "zzz").size, 0)
+    // katalog: każda etykieta unikalna, tryby pomocnicze bez etykiety
+    val cat = java.io.File(System.getProperty("modes.xml") ?: return, "catalog").readText()
+    val labels = Regex("LABEL=\"([^\"]+)\"").findAll(cat).map { it.groupValues[1] }.toList()
+    eq("etykiety unikalne", labels.size, labels.toSet().size)
+    check("TypeScript z etykietą", "LABEL=\"TypeScript\"" in cat)
+    check("COMMONECMASCRIPT bez etykiety", Regex("NAME=\"COMMONECMASCRIPT\"[^>]*LABEL").find(cat) == null)
+}
+
+fun saveName() {
+    val M = com.code.ide.syntax.Mode
+    eq("html: pierwsze rozszerzenie", M.suggestedName("*.{html,htm,hta}", "bez_nazwy"), "bez_nazwy.html")
+    eq("jedno rozszerzenie", M.suggestedName("*.py", "untitled"), "untitled.py")
+    eq("R: alternatywa z kropką", M.suggestedName("{*.r,.Rprofile}", "bez_nazwy"), "bez_nazwy.r")
+    eq("nginx: pierwsze *.ext", M.suggestedName("{nginx*.conf,*.nginx}", "x"), "x.nginx")
+    eq("Makefile: nazwa dosłowna", M.suggestedName("{Makefile,GNUmakefile,makefile}", "x"), "Makefile")
+    eq("brak globu → .txt", M.suggestedName(null, "bez_nazwy"), "bez_nazwy.txt")
+    eq("zagnieżdżone klamry", M.expand("*.{a,{b,c}}"), listOf("*.a", "*.b", "*.c"))
+    // każdy tryb z etykietą w katalogu daje nazwę bez znaków globu
+    val cat = java.io.File(System.getProperty("modes.xml") ?: return, "catalog").readText()
+    Regex("<MODE ([^>]*LABEL=[^>]*)>").findAll(cat).forEach { m ->
+        val g = Regex("FILE_NAME_GLOB=\"([^\"]*)\"").find(m.groupValues[1])?.groupValues?.get(1)
+        val n = M.suggestedName(g, "x")
+        check("nazwa bez globu: $n ($g)", n.none { it in "*?[]{}," })
+    }
+    val html = Regex("NAME=\"HTML\"[^>]*FILE_NAME_GLOB=\"([^\"]*)\"").find(cat)?.groupValues?.get(1)
+    eq("katalog: html → .html", M.suggestedName(html, "bez_nazwy"), "bez_nazwy.html")
+}
+
+fun blockSyntax() {
+    val B = com.code.ide.emmet.BlockSyntax
+    fun kinds(body: String, vars: List<String> = emptyList()) = B.scan(body, vars).map { it.kind.name }
+    eq("pola: $1, ${2}, $0", kinds("a \$1 b \${2} c \$0"), listOf("FIELD", "FIELD", "FINAL"))
+    eq("pole z tekstem", kinds("f(\${1:x})"), listOf("OPEN", "CLOSE"))
+    eq("tekst pola domyślny", B.scan("f(\${1:abc})").first { it.kind.name == "OPEN" }.text, "abc")
+    eq("\\$ dosłowny", kinds("cena \\\$5"), listOf("ESCAPE"))
+    eq("brak } → UNCLOSED", kinds("\${1:abc"), listOf("UNCLOSED"))
+    eq("zagnieżdżone", kinds("\${1:a \${2:b}}").contains("NESTED"), true)
+    eq("numer za długi", kinds("\$12345"), listOf("BAD_INDEX"))
+    eq("zmienna zadeklarowana", kinds("log(<msg>) \${msg}", listOf("msg")), listOf("VARIABLE", "VARIABLE"))
+    eq("<tag> bez deklaracji to zwykły tekst", kinds("<div>\$1</div>"), listOf("FIELD"))
+    // maskowanie: ta sama długość, nowe linie zostają, pola jako identyfikator
+    val src = "if (<c>) {\n  \${1:x}\n}"
+    val masked = B.mask(src, B.scan(src, listOf("c")))
+    eq("maska: długość", masked.length, src.length)
+    eq("maska: znaki nowej linii", masked.count { it == '\n' }, 2)
+    check("maska: bez < > \$ {", masked.none { it == '<' || it == '>' || it == '\$' }) { masked }
+    // linter
+    fun lint(body: String, key: String = "k", kind: String = "text", mode: String = "java") = B.lint(body, key, kind, mode).map { it.key }
+    eq("lint: czysta treść", lint("for (int \${1:i} = 0;;) {\n\t\$0\n}"), emptyList<String>())
+    eq("lint: niezamknięte", lint("\${1:abc"), listOf("lint_unclosed"))
+    eq("lint: dwa \$0", lint("\$0 \$0"), listOf("lint_many_final"))
+    eq("lint: za długi numer", lint("\$12345"), listOf("lint_index"))
+    eq("lint: zagnieżdżenie", lint("\${1:a \${2:b}}").contains("lint_nested"), true)
+    eq("lint: lustro z innym tekstem", lint("\${1:a} \${1:b}"), listOf("lint_mirror_text"))
+    eq("lint: lustro z tym samym tekstem", lint("\${1:a} \${1:a} \$1"), emptyList<String>())
+    eq("lint: nieużyta zmienna", lint("x", "log:<msg>"), listOf("lint_unused_var"))
+    eq("lint: użyta zmienna", lint("log(<msg>)", "log:<msg>"), emptyList<String>())
+    eq("lint: zepsuta zmienna w skrócie", lint("x", "log:<msg"), listOf("lint_key_var"))
+    eq("lint: skrót ze znakiem > bez zmiennej", lint("x", "a>b"), emptyList<String>())
+    eq("lint Emmet: pole poza {}", lint("h1>\${1:x}", "k", "emmet", "html"), listOf("warn_fields"))
+    eq("lint Emmet: pole w {}", lint("h1{\${1:x}}", "k", "emmet", "html"), emptyList<String>())
+    eq("lint Emmet: starsza zmienna \${kind} nie jest polem", lint("link[as=\${kind} href=\$0]", "link:<kind>", "emmet", "html"), emptyList<String>())
+    eq("lint Emmet: niezamknięty [", lint("a[href=\$0", "k", "emmet", "html"), listOf("lint_brackets"))
+    eq("lint Emmet: nadmiarowy }", lint("a}", "k", "emmet", "html"), listOf("lint_brackets"))
+    // silnik nie wywala się na złych numerach pól (wcześniej NumberFormatException)
+    val r = com.code.ide.emmet.CodeBlocks.render("a \$99999999999 b \${99999999999:x} c \$1", "", "  ")
+    eq("render: za długi numer dosłownie", r.text, "a \$99999999999 b \${99999999999:x} c ")
+    eq("render: dobre pole nadal działa", r.fields.size, 2)
+    eq("bind: za długi numer bez wyjątku", com.code.ide.emmet.CodeBlocks.bind("\$99999999999 <m>", listOf("m"), null), "\$99999999999 \${1:m}")
+}
+
+fun customFonts() {
+    val F = com.code.ide.util.CustomFonts
+    fun head(vararg b: Int) = ByteArray(b.size) { b[it].toByte() }
+    eq("kind: TrueType", F.kind(head(0, 1, 0, 0)), "ttf")
+    eq("kind: true", F.kind("true".toByteArray()), "ttf")
+    eq("kind: OpenType CFF", F.kind("OTTO".toByteArray()), "otf")
+    eq("kind: kolekcja", F.kind("ttcf".toByteArray()), "ttc")
+    eq("kind: WOFF to nie sfnt", F.kind("wOFF".toByteArray()), null)
+    eq("kind: za krótki", F.kind(head(0, 1)), null)
+    eq("kind: PNG", F.kind(head(0x89, 0x50, 0x4E, 0x47)), null)
+    check("isWoff: wOFF i wOF2", F.isWoff("wOFF".toByteArray()) && F.isWoff("wOF2".toByteArray()))
+    check("isWoff: TTF nie", !F.isWoff(head(0, 1, 0, 0)))
+    eq("sanitize: zwykła nazwa", F.sanitize("JetBrains Mono"), "JetBrains Mono")
+    eq("sanitize: ukośniki i ..", F.sanitize("../../etc/passwd"), "etcpasswd")
+    eq("sanitize: kropki zbite", F.sanitize("a..b"), "a.b")
+    eq("sanitize: wiodąca kropka", F.sanitize(".hidden"), "hidden")
+    eq("sanitize: polskie litery", F.sanitize("Źródło Mono"), "Źródło Mono")
+    eq("sanitize: puste → font", F.sanitize("///"), "font")
+    eq("sanitize: null → font", F.sanitize(null), "font")
+    eq("sanitize: długość 48", F.sanitize("x".repeat(200)).length, 48)
+    eq("label: bez rozszerzenia", F.label("Fira Code.ttf"), "Fira Code")
+    eq("label: kropka w nazwie", F.label("Font.v2.otf"), "Font.v2")
+    eq("limity", F.MAX_FILES to F.MAX_BYTES, 10 to 5L * 1024 * 1024)
+    // FONT1: nazwa z tabeli `name` – czcionki wbudowane z repo (assets/fonts) i pliki syntetyczne
+    val fonts = java.io.File(System.getProperty("syntax.examples") ?: "", "../../fonts")
+    for ((f, want) in listOf("fantasque-mono.ttf" to "FantasqueSansM Nerd Font Mono")) {
+        val n = F.nameOf(java.io.File(fonts, f).readBytes())
+        check("nameOf $f: $n", n != null && n.startsWith(want))
+    }
+    fun sfnt(records: List<IntArray>, strings: ByteArray, ttc: Boolean = false): ByteArray {
+        val o = java.io.ByteArrayOutputStream(); val d = java.io.DataOutputStream(o)
+        val base = if (ttc) 16 else 0
+        if (ttc) { d.writeBytes("ttcf"); d.writeInt(0x10000); d.writeInt(1); d.writeInt(16) }
+        d.writeInt(0x10000); d.writeShort(1); d.writeShort(16); d.writeShort(0); d.writeShort(0)
+        val name = base + 12 + 16
+        d.writeBytes("name"); d.writeInt(0); d.writeInt(name); d.writeInt(6 + records.size * 12 + strings.size)
+        d.writeShort(0); d.writeShort(records.size); d.writeShort(6 + records.size * 12)
+        for (r in records) r.forEach { d.writeShort(it) }
+        d.write(strings); return o.toByteArray()
+    }
+    val win = "Moja Czcionka Bold".toByteArray(Charsets.UTF_16BE); val mac = "Mac Name".toByteArray(Charsets.ISO_8859_1)
+    // platforma, kodowanie, język, nameID, długość, przesunięcie
+    val recs = listOf(intArrayOf(1, 0, 0, 4, mac.size, win.size), intArrayOf(3, 1, 0x409, 4, win.size, 0))
+    eq("nameOf: Windows przed Mac", F.nameOf(sfnt(recs, win + mac)), "Moja Czcionka Bold")
+    eq("nameOf: kolekcja TTC", F.nameOf(sfnt(recs, win + mac, ttc = true)), "Moja Czcionka Bold")
+    eq("nameOf: tylko Mac", F.nameOf(sfnt(listOf(intArrayOf(1, 0, 0, 4, mac.size, 0)), mac)), "Mac Name")
+    eq("nameOf: rodzina (1), gdy brak 4", F.nameOf(sfnt(listOf(intArrayOf(3, 1, 0x409, 1, win.size, 0)), win)), "Moja Czcionka Bold")
+    eq("nameOf: zły zakres", F.nameOf(sfnt(listOf(intArrayOf(3, 1, 0x409, 4, 500, 0)), win)), null)
+    eq("nameOf: obcięty plik", F.nameOf(sfnt(recs, win + mac).copyOf(40)), null)
+    eq("nameOf: śmieci", F.nameOf(ByteArray(64) { 0x7f }), null)
+    val reg = "Fira Code Regular".toByteArray(Charsets.UTF_16BE)
+    eq("nameOf: bez „ Regular”", F.nameOf(sfnt(listOf(intArrayOf(3, 1, 0x409, 4, reg.size, 0)), reg)), "Fira Code")
+    eq("nameOf: pusty", F.nameOf(ByteArray(0)), null)
+}
+
+/** AUD1-10: rdzeń bufora (smali z APK bazy: PieceTable, LineIndex, ChunkedCharSequence) różnicowo względem StringBuilder.
+ *  Uruchamiane, gdy run_host_tests.sh dostał BASE_APK (prawdziwe klasy przed stubami); inaczej pominięte. */
+fun bufferCore() {
+    val rnd = java.util.Random(20261215)
+    val alphabet = "ab \n\tżę😀{}"
+    fun randomText(n: Int) = buildString { repeat(n) { append(alphabet[rnd.nextInt(alphabet.length)]) } }
+    // PieceTable vs StringBuilder: losowe wstawienia i usunięcia, także w środku pary surogatów
+    val sb = StringBuilder(randomText(300_000))
+    val pt = com.code.ide.compat.PieceTable.of(sb.toString())
+    var lines = com.code.ide.compat.LineIndex.of(sb)
+    var ok = true; var linesOk = true
+    for (step in 0 until 400) {
+        val start = rnd.nextInt(sb.length + 1)
+        val len = minOf(sb.length - start, rnd.nextInt(40))
+        val ins = if (rnd.nextInt(3) == 0) "" else randomText(rnd.nextInt(60))
+        sb.replace(start, start + len, ins); pt.replace(start, len, ins)
+        lines = lines.updated(sb, start, len, ins)
+        if (step % 50 == 0 || step == 399) {
+            ok = ok && pt.length == sb.length && pt.toString() == sb.toString()
+            val a = rnd.nextInt(sb.length); val b = minOf(sb.length, a + rnd.nextInt(5000))
+            val buf = CharArray(b - a); pt.getChars(a, b, buf, 0)
+            ok = ok && String(buf) == sb.substring(a, b) && pt.subSequence(a, b).toString() == sb.substring(a, b) && pt[a] == sb[a]
+            val ref = com.code.ide.compat.LineIndex.of(sb)
+            linesOk = linesOk && lines.count() == ref.count() && lines.textLength() == sb.length &&
+                (0 until ref.count() step 97).all { lines.start(it) == ref.start(it) && lines.length(it) == ref.length(it) }
+        }
+    }
+    check("PieceTable = StringBuilder po 400 edycjach (300 Ki znaków)", ok)
+    check("LineIndex.updated = LineIndex.of po 400 edycjach", linesOk)
+    val idx = com.code.ide.compat.LineIndex.of("a\nbc\n\nd")
+    eq("LineIndex: linie", idx.count(), 4)
+    eq("LineIndex: linia offsetu", (0..7).map { idx.lineForOffset(it) }, listOf(0, 0, 1, 1, 1, 2, 3, 3))
+    // TextChars.copy: ta sama treść z PieceTable, SpannableStringBuilder-podobnego GetChars, String i CharSequence
+    val src = "0123456789"; val out = CharArray(4)
+    for (cs in listOf<CharSequence>(src, StringBuilder(src), com.code.ide.compat.PieceTable.of(src), java.nio.CharBuffer.wrap(src))) {
+        java.util.Arrays.fill(out, '.'); com.code.ide.compat.TextChars.copy(cs, 3, 6, out, 1)
+        eq("TextChars.copy ${cs.javaClass.simpleName}", String(out), ".345")
+    }
+    // LargeFileGuard: CR, CRLF i LF → LF, także CRLF rozdzielone na granicy bufora 8192
+    fun read(s: String) = LargeFileGuard.readSequence(null, s.toByteArray().inputStream(), s.length.toLong(), "UTF-8", false).toString()
+    eq("CRLF → LF", read("a\r\nb\r\n"), "a\nb\n")
+    eq("CR → LF", read("a\rb\r"), "a\nb\n")
+    eq("CR CR LF", read("a\r\r\nb"), "a\n\nb")
+    val edge = "x".repeat(8191) + "\r\n" + "y"
+    eq("CRLF na granicy 8192", read(edge), "x".repeat(8191) + "\ny")
+    val mixed = (1..5000).joinToString("") { if (it % 3 == 0) "l$it\r\n" else if (it % 3 == 1) "l$it\r" else "l$it\n" }
+    eq("mieszane końce linii (duży plik)", read(mixed), mixed.replace("\r\n", "\n").replace('\r', '\n'))
+}
+
+/** AUD1-9: modes.bin (apply.py pack_modes) czytany przez ModePack = pliki skompilowane; także skip zwracający 0. */
+fun modePack() {
+    val pack = java.io.File(System.getProperty("modes.pack") ?: return)
+    val bin = java.io.File(System.getProperty("modes.bin"))
+    class NoSkip(i: java.io.InputStream) : java.io.FilterInputStream(i) { override fun skip(n: Long) = 0L }
+    var bad = 0; var n = 0
+    for (f in bin.listFiles()!!) {
+        for (noSkip in listOf(false, true)) {
+            val s = com.code.ide.syntax.ModePack.open({ if (it == com.code.ide.syntax.ModePack.PACK) pack.inputStream().let { i -> if (noSkip) NoSkip(i) else i } else null }, "modes/${f.name}")
+            if (s?.use { it.readBytes() }?.contentEquals(f.readBytes()) != true) bad++
+        }
+        n++
+    }
+    check("ModePack: $n trybów = pliki skompilowane", bad == 0 && n > 200) { "różnic: $bad" }
+    check("ModePack: brak trybu → null", com.code.ide.syntax.ModePack.open({ if (it == com.code.ide.syntax.ModePack.PACK) pack.inputStream() else null }, "modes/nie-ma.xml") == null)
+    val f = bin.listFiles()!!.first { it.name != "catalog" }
+    val all = pack.inputStream().use { com.code.ide.syntax.ModePack.readAll(it) }   // AUD2-9: themes.bin tym samym czytnikiem
+    check("ModePack.readAll: wszystkie wpisy = pliki, katalog pierwszy", all.keys.first() == "catalog" && all.keys.elementAt(1) == "extmap" && all.size == n + 1 &&
+        bin.listFiles()!!.all { all[it.name]?.contentEquals(it.readBytes()) == true })
+    val ext = com.code.ide.syntax.ExtensionMap.load { if (it == com.code.ide.syntax.ModePack.PACK) pack.inputStream() else null }   // SYN3
+    check("ExtensionMap: ${ext.size} rozszerzeń z modes.bin", ext.size > 200) { ext.size.toString() }
+    eq("ExtensionMap: html", ext["html"], "html"); eq("ExtensionMap: json", ext["json"], "json"); eq("ExtensionMap: kt", ext["kt"], "kotlin")
+    eq("ExtensionMap: rozszerzenie dwuznaczne (.pl) pominięte", ext["pl"], null)
+    eq("ExtensionMap: bez modes.bin → pusta", com.code.ide.syntax.ExtensionMap.load { null }.size, 0)
+    val catalogText = String(all.getValue("catalog"), Charsets.ISO_8859_1)
+    check("ExtensionMap: każdy tryb z mapy jest w katalogu", ext.values.toSet().all { catalogText.contains(it, ignoreCase = true) })
+    check("ModePack: bez modes.bin → assets/syntax/modes/…", com.code.ide.syntax.ModePack.open({ if (it == "syntax/modes/${f.name}") f.inputStream() else null }, "modes/${f.name}")?.use { it.readBytes() }?.contentEquals(f.readBytes()) == true)
+}
+
+fun updateInfo() {
+    val U = com.code.ide.update.UpdateInfo
+    eq("kod 2.1.0", U.versionCode("v2.1.0"), 102001000L)
+    eq("kod stabilny z v", U.versionCode("v2.2.0"), 102002000L)
+    eq("kod: śmieci", U.versionCode("latest"), null)
+    val sha = "ab".repeat(32)
+    fun rel(tag: String, body: String, url: String = "https://github.com/TiedWithType/code_ide/releases/download/$tag/Code.IDE.apk",
+            size: Long = 900_000, digest: String = "", draft: Boolean = false) =
+        org.json.JSONObject().put("tag_name", tag).put("body", body).put("draft", draft)
+            .put("assets", org.json.JSONArray().put(org.json.JSONObject().put("name", "Code.IDE.apk")
+                .put("browser_download_url", url).put("size", size).put("digest", digest))).toString()
+    val st = U.parse(rel("v2.1.0", "Zmiany\r\n- a\n<!-- x -->\nSHA-256: ${sha.uppercase()}", digest = "sha256:$sha"))!!
+    eq("stable: nazwa, kod, sha", Triple(st.name, st.code, st.sha256), Triple("2.1.0", 102001000L, sha))
+    eq("notatki bez linii technicznych", st.notes, "Zmiany\n- a")
+    eq("stable: nazwa niezgodna z kodem", U.parse(rel("v2.1.0", "versionName: 2.2.0", digest = "sha256:$sha")), null)
+    eq("szkic odrzucony", U.parse(rel("v2.1.0", "", draft = true, digest = "sha256:$sha")), null)
+    eq("obcy adres odrzucony", U.parse(rel("v2.1.0", "", url = "https://example.com/Code.IDE.apk", digest = "sha256:$sha")), null)
+    eq("AUD4: zakodowane %2e%2e odrzucone", U.parse(rel("v2.1.0", "", url = "https://github.com/TiedWithType/code_ide/releases/download/%2e%2e/x/Code.IDE.apk", digest = "sha256:$sha")), null)
+    eq("AUD4: inny plik w ścieżce odrzucony", U.parse(rel("v2.1.0", "", url = "https://github.com/TiedWithType/code_ide/releases/download/v2.1.0/inny.apk", digest = "sha256:$sha")), null)
+    eq("ścieżka z .. odrzucona", U.parse(rel("v2.1.0", "", url = "https://github.com/TiedWithType/code_ide/releases/download/../x/Code.IDE.apk", digest = "sha256:$sha")), null)
+    eq("za duży plik odrzucony", U.parse(rel("v2.1.0", "", size = U.MAX_SIZE + 1, digest = "sha256:$sha")), null)
+    eq("tag bez wersji i bez versionCode", U.parse(rel("nightly", "", digest = "sha256:$sha")), null)
+    eq("AUD3-9: bez SHA-256 brak wydania", U.parse(rel("v2.1.0", "")), null)
+    check("hosty pobierania", U.allowedHost("github.com") && U.allowedHost("objects.githubusercontent.com") &&
+        U.allowedHost("release-assets.githubusercontent.com") && !U.allowedHost("githubusercontent.com.evil.io") && !U.allowedHost("evilgithub.com") && !U.allowedHost(null))
+    check("newer", U.newer(st, 102000000L) && !U.newer(st, 102001000L))
+    // UPD2: ta sama wersja, inny plik (build testowy → wydanie) jest ofertą; ten sam plik, nieczytelny plik i starsze wydanie – nie
+    check("UPD2: ten sam kod, inny SHA → oferta", U.offer(st, 102001000L, "cd".repeat(32)))
+    check("UPD2: ten sam kod, ten sam SHA (wielkość liter bez znaczenia) → brak", !U.offer(st, 102001000L, sha) && !U.offer(st, 102001000L, sha.uppercase()))
+    check("UPD2: ten sam kod, SHA nieznany → brak oferty (fail-safe)", !U.offer(st, 102001000L, null))
+    check("UPD2: starsze wydanie niż zainstalowane → brak", !U.offer(st, 102002000L, "cd".repeat(32)))
+    check("UPD2: nowsza wersja → oferta bez SHA", U.offer(st, 102000000L, null))
+    eq("api stable", U.apiUrl(), "https://api.github.com/repos/TiedWithType/code_ide/releases/latest")
+}
+
+/** TAG2: edycja pary tagów = jedna grupa w historii; undo/redo obejmuje oba tagi naraz, zwykłe zmiany po jednej. */
+fun tagUndo() {
+    val UG = com.code.ide.document.UndoGroups
+    fun doc(t: String) = com.code.ide.document.Document(null, com.code.ide.document.Encoding("UTF8", "x", null as String?)).also { it.setText(t) }
+    val d = doc("<div></div>")
+    val sb = StringBuilder("<div></div>")
+    fun edit(start: Int, before: Int, ins: String) { sb.replace(start, start + before, ins); d.textChanged(sb, start, before, ins.length) }
+    UG.current = UG.next()
+    edit(4, 0, "x"); edit(11, 0, "x")   // znak w otwierającym i lustro w zamykającym
+    edit(5, 0, "y"); edit(13, 0, "y")
+    UG.current = 0L
+    eq("TAG2: tekst po edycji pary", d.getText(), "<divxy></divxy>")
+    val rep = StringBuilder(d.getText())
+    val undone = d.undo()
+    for (c in undone) rep.replace(c.getStart(), c.getStart() + c.getNewText().length, c.getOldText())
+    eq("TAG2: jedno cofnięcie = cztery zmiany obu tagów", undone.size, 4)
+    eq("TAG2: po cofnięciu oba tagi jak na początku", rep.toString(), "<div></div>")
+    eq("TAG2: bufor dokumentu zgodny z odtworzeniem", d.getText(), rep.toString())
+    eq("TAG2: nic więcej do cofnięcia", d.canUndo(), false)
+    val redone = d.redo()
+    for (c in redone) rep.replace(c.getStart(), c.getStart() + c.getOldText().length, c.getNewText())
+    eq("TAG2: jedno ponowienie = cztery zmiany", redone.size, 4)
+    eq("TAG2: po ponowieniu oba tagi zmienione", rep.toString(), "<divxy></divxy>")
+    eq("TAG2: kursor po undo przy początku edycji", d.getSelectionStart() > 0, true)
+    // zwykłe pisanie przed i po grupie nie dołącza do niej; wpisane znaki łączą się jak dotąd
+    val e = doc("ab")
+    val sb2 = StringBuilder("ab")
+    fun ed(start: Int, ins: String) { sb2.insert(start, ins); e.textChanged(sb2, start, 0, ins.length) }
+    ed(2, "c"); ed(3, "d")
+    UG.current = UG.next(); ed(0, "<"); UG.current = 0L
+    ed(4, "e")
+    eq("TAG2: cofnięcie zwykłej zmiany pojedynczo", e.undo().size, 1)
+    eq("TAG2: grupa jednoelementowa osobno", e.undo().size, 1)
+    eq("TAG2: pisanie łączy się w jeden krok", e.undo().size, 1)
+    eq("TAG2: koniec historii", e.canUndo(), false)
+}
+
+/** PredictContext: tryb z treści (bez wymuszonej składni i bez trafienia po nazwie). */
+fun predictContext() {
+    val P = com.code.ide.syntax.PredictContext
+    eq("Predict: PHP z funkcjami (nie JavaScript)", P.guess("<?php\nfunction a() { return 1; }\nfunction b() {}\nconst X = 1;\n"), "php")
+    eq("Predict: PHP", P.guess("<?php\necho 'x';\n?>\n<div>a</div>"), "php")
+    eq("Predict: HTML doctype", P.guess("<!DOCTYPE html>\n<html><body><p>x</p></body></html>"), "html")
+    eq("Predict: XML", P.guess("<?xml version=\"1.0\"?>\n<root><item a=\"1\"/></root>"), "xml")
+    eq("Predict: JSON", P.guess("{\n  \"name\": \"x\",\n  \"n\": 1\n}"), "json")
+    eq("Predict: shebang bash", P.guess("#!/bin/bash\necho hi\nif true; then\n  ls\nfi\n"), "shellscript")
+    eq("Predict: Python", P.guess("import os\n\ndef main():\n    print(1)\n\nif __name__ == '__main__':\n    main()\n"), "python")
+    eq("Predict: Java", P.guess("package a.b;\n\npublic class X {\n  @Override\n  public String toString() { return \"\"; }\n}"), "java")
+    eq("Predict: Kotlin", P.guess("package a.b\n\nfun main() {\n    val x = 1\n}\n"), "kotlin")
+    eq("Predict: CSS", P.guess("@media (max-width: 600px) {\n  body {\n    color: red;\n  }\n}"), "css")
+    eq("Predict: SQL", P.guess("SELECT id, name FROM users WHERE id = 1;"), "sql")
+    eq("Predict: Markdown", P.guess("# Tytuł\n\nTekst z [linkiem](https://x).\n\n## Sekcja\n"), "markdown")
+    eq("Predict: diff", P.guess("diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -1,2 +1,2 @@\n-a\n+b\n"), "diff")
+    eq("Predict: zwykły tekst → brak", P.guess("Lista zakupów: mleko, chleb, masło."), null)
+    eq("Predict: pusty → brak", P.guess("   \n"), null)
+    eq("Predict: tryb spoza katalogu pominięty", P.guess("<?php echo 1;") { it != "php" }, null)
+    run {   // karta po deserializacji: pola @Transient muszą pozwalać na zgadywanie (inicjalizatory nie są uruchamiane)
+        val d0 = com.code.ide.document.Document(null, com.code.ide.document.Encoding("UTF8", "x", null as String?))
+        val bo = java.io.ByteArrayOutputStream(); java.io.ObjectOutputStream(bo).use { it.writeObject(d0) }
+        val d1 = java.io.ObjectInputStream(java.io.ByteArrayInputStream(bo.toByteArray())).use { it.readObject() }
+        fun f(n: String) = d1.javaClass.getDeclaredField(n).apply { isAccessible = true }.get(d1)
+        eq("Document po deserializacji: zgadywanie dozwolone", f("predictBlocked"), false)
+        eq("Document po deserializacji: jeszcze nie zgadywano", f("predictedAtPlus1"), 0)
+    }
+    for (re in P.patterns()) {   // ICU (Android) odrzuca nieescapowane } – NoClassDefFoundError PredictContext na telefonie
+        var i = 0; var inClass = false; var bad = false
+        while (i < re.length) {
+            val c = re[i]
+            if (c == '\\') { i += 2; continue }
+            if (inClass) { if (c == ']') inClass = false }
+            else if (c == '[') inClass = true
+            else if (c == '{') { val m = Regex("""\{\d+(,\d*)?}""").matchAt(re, i); if (m == null) bad = true else { i += m.value.length; continue } }
+            else if (c == '}') bad = true
+            i++
+        }
+        check("Predict: wzorzec zgodny z ICU: $re", !bad)
+    }
+    eq("Predict: class X {} → JavaScript", P.guess("class MyClass {}"), "javascript")
+    eq("Predict: class z konstruktorem → JavaScript", P.guess("class A {\n  constructor(x) { this.x = x; }\n}\n"), "javascript")
+    eq("Predict: class z polami typów → TypeScript", P.guess("export class A {\n  private readonly x: number = 1;\n  get(): string { return ''; }\n}\n"), "typescript")
+    val more = linkedMapOf(
+        "typescript" to "interface Point { x: number; y: number }\ntype Id = string | number;\nexport const make = (p: Point): Id => p.x;\nconst a = 1;\nlet b = 2;\n",
+        "javascript" to "const fs = require('fs');\nconst x = 1;\nfunction f(a) { console.log(a); }\nmodule.exports = f;\n",
+        "rust" to "use std::io;\n\nfn main() {\n    let mut v = vec![1, 2];\n    println!(\"{:?}\", v);\n}\n",
+        "go" to "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {\n\tx := 1\n\tfmt.Println(x)\n}\n",
+        "c#" to "using System;\nnamespace Demo\n{\n    public class P { public int X { get; set; } static void Main() { Console.WriteLine(1); } }\n}\n",
+        "swift" to "import Foundation\n\nfunc area(r: Double) -> Double { return r * r }\nvar x = 1\nguard let y = opt else { return }\n",
+        "ruby" to "require 'json'\n\nclass Foo < Bar\n  attr_accessor :name\n  def hello\n    puts \"hi\"\n  end\nend\n",
+        "lua" to "local M = {}\nlocal function f(t)\n  for k, v in pairs(t) do print(k) end\nend\nreturn M\n",
+        "perl" to "#!/usr/bin/perl\nuse strict;\nuse warnings;\nmy \$x = 1;\nprint \"\$x\\n\";\n",
+        "r" to "library(ggplot2)\nx <- c(1, 2, 3)\nf <- function(a) {\n  a * 2\n}\n",
+        "dart" to "import 'package:flutter/material.dart';\n\nvoid main() {\n  runApp(App());\n}\n",
+        "scala" to "import scala.collection.mutable\n\nobject Main extends App {\n  case class P(x: Int)\n  val p = P(1)\n}\n",
+        "powershell" to "param(\n  [string]\$Path\n)\nGet-ChildItem \$Path | ForEach-Object { Write-Host \$_ }\nif (\$a -eq 1) { }\n",
+        "dockerfile" to "FROM eclipse-temurin:21\nWORKDIR /app\nCOPY . .\nRUN ./gradlew build\nCMD [\"java\", \"-jar\", \"app.jar\"]\n",
+        "makefile" to ".PHONY: all clean\n\nall: main.o\n\t\$(CC) \$(CFLAGS) -o app \$^\n\nclean:\n\t\$(RM) *.o\n",
+        "toml" to "[package]\nname = \"demo\"\nversion = \"0.1.0\"\n\n[[bin]]\nname = \"demo\"\n",
+        "scss" to "\$main: #333;\n@mixin flex { display: flex; }\n.a {\n  color: \$main;\n  &:hover { color: red; }\n}\n",
+        "less" to "@main: #333;\n.mixin() { color: red; }\n.a {\n  .mixin();\n  color: @main;\n}\n",
+        "graphql" to "query GetUser(\$id: ID!) {\n  user(id: \$id) { name }\n}\n",
+        "vue" to "<template>\n  <div class=\"a\">{{ msg }}</div>\n</template>\n\n<script>\nexport default { data() { return { msg: 'x' } } }\n</script>\n",
+        "gradle" to "plugins {\n    id 'java'\n}\n\ndependencies {\n    implementation 'a:b:1.0'\n}\n",
+        "haskell" to "module Main where\n\nimport Data.List\n\nmain :: IO ()\nmain = print 1\n",
+        "elixir" to "defmodule Demo do\n  def hello(name) do\n    IO.puts(name)\n  end\nend\n",
+        "clojure" to "(ns demo.core)\n\n(defn hello [x]\n  (println x))\n",
+        "batch" to "@echo off\nset NAME=x\ngoto :end\n:end\n",
+        "cmake" to "cmake_minimum_required(VERSION 3.20)\nproject(demo)\nadd_executable(demo main.c)\n",
+        "latex" to "\\documentclass{article}\n\\usepackage{amsmath}\n\\begin{document}\nx\n\\end{document}\n",
+        "protobuf" to "syntax = \"proto3\";\n\nmessage User {\n  string name = 1;\n}\n",
+        "smali" to ".class public Lcom/a/B;\n.super Ljava/lang/Object;\n\n.method public constructor <init>()V\n.end method\n",
+        "mermaid" to "graph TD\n  A --> B\n",
+        "nginx" to "server {\n    listen 80;\n    server_name example.com;\n    location / {\n        proxy_pass http://app;\n    }\n}\n",
+    )
+    for ((mode, text) in more) eq("Predict: $mode", P.guess(text), mode)
+    val big = "x".repeat(10_000) + "<?php"
+    eq("Predict: tylko pierwsze 4 KB", P.guess(big), null)
+}
+
+
+/** NAV1: symbole z wyrażeń per tryb (kolejność w pliku, jedna linia = jeden symbol, komentarze pominięte). */
+fun symbolsNav1() {
+    val S = com.code.ide.textops.Symbols
+    fun names(mode: String, text: String) = S.find(mode, text).map { "${it.kind}:${it.name}" }
+    eq("Symbols kotlin", names("kotlin", "package a\n\nclass Foo {\n    fun bar(x: Int) = x\n    companion object { }\n}\n// fun hidden()\nfun top() {}\nobject Single\ninterface Api\ntypealias Id = String\n"),
+        listOf("class:Foo", "fun:bar", "object:Companion", "fun:top", "object:Single", "interface:Api", "typealias:Id"))
+    eq("Symbols python", names("python", "class A:\n    def f(self):\n        pass\nasync def g():\n    pass\n# def no():\n"), listOf("class:A", "def:f", "def:g"))
+    eq("Symbols markdown", names("markdown", "# Tytuł\ntext\n## Sekcja ##\n```\n# nie (w bloku też liczy się jako nagłówek – bez parsera)\n```\n"),
+        listOf("h1:Tytuł", "h2:Sekcja", "h1:nie (w bloku też liczy się jako nagłówek – bez parsera)"))
+    eq("Symbols js", names("javascript", "export class Shape {\n  area() {\n    if (x) {\n    }\n  }\n}\nconst f = (a) => a;\nfunction g() {}\n"),
+        listOf("class:Shape", "method:area", "function:f", "function:g"))
+    eq("Symbols css", names("css", "body { margin: 0; }\n@media (max-width: 1px) {\n  .a > b { }\n}\n"), listOf("rule:body", "at-rule:@media (max-width: 1px)", "rule:.a > b"))
+    eq("Symbols sql", names("sql", "create table if not exists users (id int);\nCREATE OR REPLACE VIEW v AS select 1;\n"), listOf("table:users", "view:v"))
+    eq("Symbols java", names("java", "public class A {\n    private static int f(int x) {\n        return x;\n    }\n    if (a) {\n}\n"), listOf("class:A", "method:f"))
+    eq("Symbols c", names("c++", "#define N 3\nstruct P {\n};\nint main(int argc, char** argv) {\n  if (x) {\n  }\n  return 0;\n}\n"), listOf("macro:N", "struct:P", "function:main"))
+    eq("Symbols go", names("go", "package m\nfunc (s *S) Run() {}\nfunc main() {}\ntype S struct{}\n"), listOf("func:Run", "func:main", "type:S"))
+    eq("Symbols yaml", names("yaml", "name: x\nitems:\n  - a\nnested:\n  key: v\n"), listOf("key:name", "key:items", "key:nested"))
+    eq("Symbols tryb nieznany (ogólne)", names("nieznany", "function a() {}\nclass B\n"), listOf("function:a", "class:B"))
+    eq("Symbols pusty tekst", names("kotlin", ""), emptyList<String>())
+    val list = S.find("kotlin", "class A {\n    fun b() {}\n        fun c() {}\n}\n")
+    eq("Symbols linie i offsety", list.map { it.line to it.offset }, listOf(0 to 6, 1 to 18, 2 to 37))
+    eq("Symbols głębokość", S.depths(list).toList(), listOf(0, 1, 2))
+    val big = "fun f() {}\n".repeat(20_000)
+    val t = System.nanoTime(); val n = S.find("kotlin", big).size
+    check("Symbols: limit ${S.MAX_SYMBOLS} przy 20 000 funkcji", n == S.MAX_SYMBOLS) { "$n" }
+    check("Symbols: 220 KB w < 2 s", System.nanoTime() - t < 2_000_000_000L)
+    var calls = 0
+    check("Symbols: przerwanie", S.find("kotlin", big) { ++calls > 10 }.size < 50)
+}
+
+/** SYN2: walidacja xmode, katalog JSON, nazwa z pliku. */
+fun customModesSyn2() {
+    val C = com.code.ide.syntax.CustomModes
+    val good = """<?xml version="1.0"?>
+<!DOCTYPE MODE SYSTEM "xmode.dtd">
+<MODE><PROPS><PROPERTY NAME="lineComment" VALUE="#"/></PROPS>
+<RULES IGNORE_CASE="TRUE"><EOL_SPAN TYPE="COMMENT1">#</EOL_SPAN><SEQ_REGEXP TYPE="DIGIT">\d+</SEQ_REGEXP>
+<SPAN_REGEXP TYPE="LITERAL1" DELEGATE="x"><BEGIN>&lt;&lt;(\w+)</BEGIN><END>$1</END></SPAN_REGEXP>
+<KEYWORDS><KEYWORD1>if</KEYWORD1></KEYWORDS></RULES></MODE>"""
+    val ok = C.validate(good.toByteArray())
+    check("SYN2: poprawny tryb", ok.ok) { ok.errors.toString() }
+    eq("SYN2: liczba RULES", ok.ruleSets, 1)
+    check("SYN2: reguły policzone", ok.rules >= 4) { ok.rules.toString() }
+    eq("SYN2: PROPERTY", ok.props["lineComment"], "#")
+    // własny tryb z DELEGATE do własnego zestawu reguł (tryb jeszcze nie w katalogu) – błąd delegate-invalid na telefonie
+    run {
+        val uf = sun.misc.Unsafe::class.java.getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null) as sun.misc.Unsafe
+        val ctx = uf.allocateInstance(android.content.ContextWrapper::class.java) as android.content.Context
+        val errs = ArrayList<String>()
+        val h = object : com.code.ide.syntax.XModeHandler("demo", ctx) {
+            override fun error(what: String, subst: Any?) { errs.add("$what $subst") }
+            override fun getTokenMarker(modeName: String): com.code.ide.syntax.TokenMarker? = null
+        }
+        val xml = "<MODE><RULES><SPAN TYPE=\"LITERAL1\" DELEGATE=\"STRING\"><BEGIN>\"</BEGIN><END>\"</END></SPAN></RULES><RULES SET=\"STRING\" DEFAULT=\"LITERAL1\"><SEQ TYPE=\"KEYWORD4\">$</SEQ></RULES></MODE>"
+        javax.xml.parsers.SAXParserFactory.newInstance().newSAXParser().parse(org.xml.sax.InputSource(java.io.StringReader(xml)), h)
+        eq("SYN2: DELEGATE do własnego zestawu reguł", errs, emptyList<String>())
+    }
+    run {   // dopasowanie trybu własnego po nazwie pliku (glob z formularza importu)
+        val MP = com.code.ide.syntax.ModeProvider.instance
+        val m = com.code.ide.syntax.Mode("demo"); m.setProperty("label", "Demo"); m.setProperty("filenameGlob", "*.demo"); m.init(); MP.addMode(m)
+        eq("SYN2: tryb własny po nazwie pliku", MP.getModeForFile("example.demo", "# komentarz")?.getName(), "demo")
+        eq("SYN2: tryb własny po ścieżce", MP.getModeForFile("/storage/x/example.demo", "example.demo", null)?.getName(), "demo")
+        val g0 = MP.generation
+        MP.removeMode("demo")
+        check("SYN2c: usunięcie trybu zmienia generację katalogu", MP.generation != g0)
+        val g1 = MP.generation; MP.removeMode("demo")
+        eq("SYN2c: usunięcie nieistniejącego bez zmiany", MP.generation, g1)
+        MP.addMode(com.code.ide.syntax.Mode("demo2").apply { setProperty("filenameGlob", "*.pcss"); init() })
+        check("SYN2c: dodanie trybu zmienia generację", MP.generation != g1)
+        eq("SYN2c: *.pcss po imporcie", MP.getModeForFile("a.pcss", "")?.getName(), "demo2")
+        MP.removeMode("demo2")
+    }
+    eq("SYN2: zły regex", C.validate("<MODE><RULES><SEQ_REGEXP TYPE=\"DIGIT\">(</SEQ_REGEXP></RULES></MODE>".toByteArray()).errors.size, 1)
+    eq("SYN2: zły regex w BEGIN", C.validate("<MODE><RULES><SPAN_REGEXP><BEGIN>[a</BEGIN><END>x</END></SPAN_REGEXP></RULES></MODE>".toByteArray()).ok, false)
+    eq("SYN2: zły DIGIT_RE", C.validate("<MODE><RULES DIGIT_RE=\"(\"></RULES></MODE>".toByteArray()).ok, false)
+    eq("SYN2: korzeń inny niż MODE", C.validate("<ACTIONS><RULES/></ACTIONS>".toByteArray()).errors, listOf("root"))
+    eq("SYN2: bez RULES", C.validate("<MODE><PROPS/></MODE>".toByteArray()).errors, listOf("no_rules"))
+    check("SYN2: nie XML", !C.validate("{\"a\":1}".toByteArray()).ok)
+    eq("SYN2: pusty", C.validate(ByteArray(0)).errors, listOf("empty"))
+    eq("SYN2: za duży", C.validate(ByteArray(C.MAX_BYTES + 1) { ' '.code.toByte() }).errors, listOf("too_big"))
+    check("SYN2: deklaracja encji odrzucona", !C.validate("<!DOCTYPE MODE [<!ENTITY x SYSTEM \"file:///etc/passwd\">]><MODE><RULES><SEQ TYPE=\"NULL\">&x;</SEQ></RULES></MODE>".toByteArray()).ok)
+    eq("SYN2: nazwa z pliku", C.nameFrom("/sdcard/My Lang.xml"), "my-lang")
+    eq("SYN2: nazwa z pliku bez znaków", C.nameFrom("###.xml"), null)
+    check("SYN2: nazwy", C.validName("foo+bar.v2") && !C.validName("Foo") && !C.validName("../x") && !C.validName(""))
+    val e = listOf(com.code.ide.syntax.CustomModes.Entry("foo", "Foo", "*.foo", ""), com.code.ide.syntax.CustomModes.Entry("bar", "Bar lang", "*.{bar,br}", "#!*bar*"))
+    eq("SYN2: katalog JSON w obie strony", C.parseCatalog(C.catalogJson(e)).map { "${it.name}|${it.label}|${it.glob}|${it.firstLine}" },
+        listOf("foo|Foo|*.foo|", "bar|Bar lang|*.{bar,br}|#!*bar*"))
+    eq("SYN2: uszkodzony katalog", C.parseCatalog("[{").size, 0)
+    eq("SYN2: wpis z niepoprawną nazwą pominięty", C.parseCatalog("[{\"name\":\"../x\"},{\"name\":\"ok\"}]").map { it.name }, listOf("ok"))
+}
+
+/** SYN5: PathGuard po normalizacji – „..” nie wychodzi poza katalog. */
+fun pathGuard() {
+    val G = com.code.ide.util.PathGuard
+    check("PathGuard: plik w katalogu", G.contains("/data/app/x/a.txt", "/data/app/x"))
+    check("PathGuard: .. poza katalog", !G.contains("/data/app/x/../y/a.txt", "/data/app/x"))
+    check("PathGuard: prefiks tekstu to nie katalog", !G.contains("/data/app/xy/a.txt", "/data/app/x"))
+    check("PathGuard: . i .. wewnątrz", G.contains("/data/app/x/./b/../a.txt", "/data/app/x/"))
+}
+
+/** PERF1: regexy na oknie linii (LineRegex) – te same tokeny co bez okna, bez kopiowania reszty linii przy każdej próbie. */
+fun perf1() {
+    val bin = java.io.File(System.getProperty("modes.bin") ?: return)
+    val ex = java.io.File(System.getProperty("syntax.examples") ?: return)
+    val uf = sun.misc.Unsafe::class.java.getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null) as sun.misc.Unsafe
+    val ctx = uf.allocateInstance(android.content.ContextWrapper::class.java) as android.content.Context
+    val MP = com.code.ide.syntax.ModeProvider.instance
+    val cat = java.io.File(System.getProperty("modes.xml"), "catalog").readText()
+    val added = ArrayList<String>(); val byFile = HashMap<String, String>()
+    for (m in Regex("""<MODE\s+NAME="([^"]+)"[^>]*?\sFILE="([^"]+)"""").findAll(cat)) {
+        val n = m.groupValues[1].lowercase(); byFile.putIfAbsent(m.groupValues[2].removeSuffix(".xml"), n)
+        if (MP.getMode(n) == null) { MP.addMode(com.code.ide.syntax.Mode(n).apply { setProperty("file", java.io.File(bin, m.groupValues[2]).absolutePath) }); added.add(n) }
+    }
+    fun marker(n: String) = (MP.getMode(n) ?: error("brak trybu $n")).getTokenMarker(ctx)!!
+    fun tokens(mk: com.code.ide.syntax.TokenMarker, text: String): List<String> {
+        val out = ArrayList<String>(); var c: com.code.ide.syntax.TokenMarker.LineContext? = null; val seg = com.code.ide.syntax.Segment()
+        for (line in text.split('\n')) {
+            val h = com.code.ide.syntax.DefaultTokenHandler(); seg.set(line, 0, line.length); c = mk.markTokens(c, h, seg)
+            var t = h.getTokens(); while (t != null) { out.add("${t.id}:${t.offset}:${t.length}"); t = t.next }; out.add("|")
+        }
+        return out
+    }
+    val R = com.code.ide.syntax.LineRegex
+    val ext = mapOf("md" to "markdown", "php" to "php", "tsx" to "tsx")
+    var files = 0; var bad = 0
+    try {
+        for (f in ex.listFiles()!!.sortedBy { it.name }) {
+            val mode = (if (f.name.contains('-')) f.name.substringBefore('-') else ext[f.extension] ?: continue).let { byFile[if (it == "cpp") "cplusplus" else it] ?: it }
+            val text = f.readText(); val mk = marker(mode)
+            R.CHUNK = Int.MAX_VALUE; val exact = tokens(mk, text)
+            R.CHUNK = 64; R.WINDOW = 32; R.BUDGET_MS = 60_000; val windowed = tokens(mk, text)
+            files++; if (exact != windowed) { bad++; println("  PERF1: $mode ${f.name} różni się") }
+        }
+    } finally { R.CHUNK = 2048; R.WINDOW = 1024; R.BUDGET_MS = 100 }
+    eq("PERF1: okno 64 znaków = bez okna ($files plików przykładów)", bad, 0)
+    check("PERF1: przykłady sprawdzone", files >= 30) { files.toString() }
+    // długa linia: wejście regexów ograniczone (dotąd reszta linii przy każdej próbie – O(n²) na Androidzie)
+    for ((mode, unit) in listOf("javascript" to "var a=function(b,c){if(b>c){return \"x\"+b}else{d[i]=e.f(i,'y',0x1F,1_000)}};",
+                                "java" to "public static int foo(String a, int b) { if (a.length() > b) { return 1; } return b * 2; } ",
+                                "json" to "{\"key\":\"value\",\"n\":123.5,\"arr\":[1,2,true,null]},")) {
+        val line = unit.repeat(20000 / unit.length + 1).substring(0, 20000); val mk = marker(mode)
+        tokens(mk, line); val r = mk.regex
+        println("  PERF1 $mode 20k: kopiowane znaki ${r.copied} (dotąd ${r.naive}), ponowienia ${r.retries}")
+        check("PERF1: $mode 20k znaków – kopiowane ${r.copied} zamiast ${r.naive}", r.copied <= 4L * line.length + r.retries.toLong() * line.length && r.naive > 50L * r.copied) { "${r.copied}/${r.naive}/${r.retries}" }
+    }
+    // długie liczby i niezamknięte napisy: bez StackOverflowError (wzorce (?:_?[0-9])* i (?:\\.|[^"])* przepisane)
+    for ((mode, line) in listOf("javascript" to "1".repeat(20000), "python" to "1".repeat(20000), "typescript" to "1".repeat(20000),
+                                "json" to "\"" + "a".repeat(20000), "toml" to "\"" + "a".repeat(20000), "rust" to "1".repeat(20000))) {
+        val ok = try { tokens(marker(mode), line); true } catch (e: StackOverflowError) { false }
+        check("PERF1: $mode – długa linia bez StackOverflowError", ok)
+    }
+    // regexy kwadratowe same w sobie (coffeescript, less): linia > okna ma budżet czasu, potem reszta bez reguł regex
+    for ((mode, unit) in listOf("coffeescript" to "a", "less" to "{a")) {
+        val line = unit.repeat(10000 / unit.length); val mk = marker(mode)
+        val t0 = System.nanoTime(); tokens(mk, line); val ms = (System.nanoTime() - t0) / 1_000_000
+        println("  PERF1 $mode 10k patologiczna: $ms ms, pominięte próby ${mk.regex.skipped}")
+        check("PERF1: $mode 10k – budżet czasu linii", ms < 1000 && mk.regex.skipped > 0) { "$ms ms" }
+    }
+    for (n in added) MP.removeMode(n)
+}
+
+/** AUD-E: ReDoS własnego trybu, Chars.Reader (okno zamiast toString), anulowanie Symbols. */
+fun audE() {
+    val C = com.code.ide.syntax.CustomModes
+    fun mode(re: String) = "<MODE><RULES><SEQ_REGEXP TYPE=\"DIGIT\">$re</SEQ_REGEXP></RULES></MODE>".toByteArray()
+    check("AUD-E: (a+)+b odrzucone (ReDoS)", C.validate(mode("(a+)+b")).errors.any { "slow" in it })
+    check("AUD-E: (\\w+\\s?)+$ odrzucone", C.validate(mode("(\\w+\\s?)+$")).errors.any { "slow" in it })
+    run {   // FIX4: ścieżki-kandydaci z URI obcego dostawcy (weryfikowane treścią na urządzeniu)
+        val g = com.code.ide.storage.UriBridge::guessPaths
+        val ext = "/storage/emulated/0"
+        check("FIX4: Files od Google (file:/// w ścieżce)", "/storage/emulated/0/a/x.txt" in g("/1/file:///storage/emulated/0/a/x.txt", ext))
+        check("FIX4: FileProvider root/storage", g("/root/storage/emulated/0/x.txt", ext).first() == "/storage/emulated/0/x.txt")
+        check("FIX4: FileProvider external_files", "/storage/emulated/0/Download/x.txt" in g("/external_files/Download/x.txt", ext))
+        check("FIX4: bez ../ i bez pustej ścieżki", g("/x/../../data/data/a", ext).none { "/../" in it } && g(null, ext).isEmpty())
+        check("FIX4: najwyżej 8 kandydatów", g("/" + (1..30).joinToString("/") { "storage" }, ext).size <= 8)
+    }
+    check("AUD3-A2b: a*a*a*a*b odrzucone (wielomianowy ReDoS)", C.validate(mode("a*a*a*a*b")).errors.any { "slow" in it })
+    check("AUD3-A2b: \\s*\\s*\\s*\\s*x odrzucone", C.validate(mode("\\s*\\s*\\s*\\s*x")).errors.any { "slow" in it })
+    check("AUD3-A2b: zwykłe regexy z kwantyfikatorami przyjęte", listOf("[a-z]+\\s*=\\s*\\d+", "\\w+(?:\\.\\w+)*\\(", "a*b*c*d", "0x[0-9a-fA-F]+").all { C.validate(mode(it)).ok })
+    check("AUD-E: zwykły regex przyjęty", C.validate(mode("[0-9]+(?:_[0-9]+)*")).ok)
+    eq("AUD-E: heurystyka zagnieżdżonych kwantyfikatorów", listOf("(a+)+b", "(\\d+,?)*x", "(?:a|b+)+c", "((\\w+)?::)*x", "(\\s+\\w+)+", "(?:_[0-9]+)*", "[(a+)]+", "\\(a+\\)+").map { C.nestedQuantifier(it) },
+        listOf(true, true, true, false, false, false, false, false))
+    System.getProperty("modes.xml")?.let { dir ->
+        val t0 = System.nanoTime(); var n = 0
+        val slow = java.io.File(dir).listFiles { f -> f.name.endsWith(".xml") }!!.sortedBy { it.name }.filter { f -> n++; C.validate(f.readBytes()).errors.any { "slow" in it } }.map { it.name }
+        for (f in slow) for (m in Regex("<(SEQ_REGEXP|EOL_SPAN_REGEXP|BEGIN)[^>]*>(.*?)</\\1>").findAll(java.io.File(dir, f).readText())) {
+            val re = m.groupValues[2].replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'").replace("&amp;", "&")
+            if (C.nestedQuantifier(re)) println("  AUD-E slow? $f: ${re.take(140)}")
+        }
+        eq("AUD-E: tryby wbudowane bez fałszywego „slow” ($n)", slow, emptyList<String>())
+        println("  AUD-E: próba ReDoS $n trybów: ${(System.nanoTime() - t0) / 1_000_000} ms")
+    }
+    // Chars.Reader: wyszukiwanie przez granicę bloku 8192 w obie strony
+    val text = "x".repeat(8190) + "<script>" + "y".repeat(9000) + "</SCRIPT>" + "z".repeat(100)
+    val r = com.code.ide.compat.Chars.Reader(StringBuilder(text))
+    eq("Reader.indexOf przez granicę bloku", r.indexOf("<script>", 0), text.indexOf("<script>"))
+    eq("Reader.lastIndexOf bez rozróżniania wielkości", r.lastIndexOf("</script", text.length, ignoreCase = true), text.lowercase().lastIndexOf("</script"))
+    eq("Reader.lastIndexOf do pozycji", r.lastIndexOf("<script", 8195, ignoreCase = true), -1)
+    eq("Reader.substring", r.substring(8188, 8200), text.substring(8188, 8200))
+    eq("LineComments.at: <script> przez granicę bloku", LineComments.at(text, 17200, LineComments.Tokens(null, "<!--", "-->"), LineComments.Tokens(null, "<!--", "-->")).line, "//")
+    val big = "a(" + "b".repeat(20000) + ")c"
+    eq("matchingBracket bez toString (20k)", com.code.ide.editor.EditorKeyFeatures.matchingBracket(StringBuilder(big), 1), big.length - 2)
+    eq("nextOccurrence bez toString", com.code.ide.editor.EditorKeyFeatures.nextOccurrence(StringBuilder("foo " + "x".repeat(9000) + " foo"), 0, 3)?.toList(), listOf(9005, 9008))
+    eq("audyt 2.3.0: tryb w UTF-16 odrzucony (filtr encji)", C.validate("<MODE><RULES/></MODE>".toByteArray(Charsets.UTF_16)).errors, listOf("xml: UTF-8"))
+    // audyt 2.3.0 (A5): klasy Serializable w pakietach dozwolonych przez StateIo – nowa klasa wymaga świadomej zmiany tej listy
+    val root = java.io.File(com.code.ide.document.Document::class.java.protectionDomain.codeSource.location.toURI())
+    val ser = listOf("document", "compat", "fs", "storage").flatMap { pkg ->
+        java.io.File(root, "com/code/ide/$pkg").walk().filter { it.isFile && it.name.endsWith(".class") }.mapNotNull { f ->
+            val n = f.relativeTo(root).path.removeSuffix(".class").replace('/', '.')
+            try { Class.forName(n, false, root.javaClass.classLoader ?: ClassLoader.getSystemClassLoader()) } catch (e: Throwable) { null }
+                ?.takeIf { java.io.Serializable::class.java.isAssignableFrom(it) && !it.isInterface && !it.isEnum && !n.contains("$\$") }?.name
+        }.toList()
+    }.sorted()
+    eq("audyt 2.3.0: klasy Serializable w pakietach stanu (${ser.size})", ser.joinToString(" "),
+        "com.code.ide.compat.PieceTable com.code.ide.document.Change com.code.ide.document.Document com.code.ide.document.Encoding com.code.ide.document.LargeFileGuard#TooBigException com.code.ide.document.SyntaxHighlightSpan com.code.ide.fs.exception.FSException com.code.ide.fs.implementation.FSElement com.code.ide.fs.implementation.FSFile com.code.ide.fs.implementation.FSFolder com.code.ide.fs.implementation.FileSystem com.code.ide.fs.implementation.local.LocalFile com.code.ide.fs.implementation.local.LocalFileSystem com.code.ide.fs.implementation.local.LocalFolder com.code.ide.fs.implementation.recent.RecentFileSystem com.code.ide.fs.implementation.recent.RecentFolder com.code.ide.storage.AppStorageFileSystem com.code.ide.storage.SafFile com.code.ide.storage.SafFileSystem com.code.ide.storage.SafFolder".replace('#', '$'))
+    // IMPORT1: odczyt z limitem we wspólnej FileTransferActivity
+    val FT = com.code.ide.storage.FileTransferActivity
+    eq("IMPORT1: readLimited w limicie", FT.readLimited(ByteArray(100) { 1 }.inputStream(), 100)?.size, 100)
+    eq("IMPORT1: readLimited ponad limit = null", FT.readLimited(ByteArray(101).inputStream(), 100), null)
+    eq("IMPORT1: readLimited pusty", FT.readLimited(ByteArray(0).inputStream(), 0)?.size, 0)
+    eq("IMPORT1: readLimited strumień 1 bajt na odczyt", FT.readLimited(object : java.io.InputStream() { var n = 0; override fun read() = if (n++ < 50) 7 else -1 }, 50)?.size, 50)
+    FT.read({ ByteArray(10).inputStream() }, 5).let { eq("IMPORT1: read tooBig", it.tooBig to (it.bytes == null), true to true) }
+    FT.read({ null }, 5).let { eq("IMPORT1: read brak strumienia = błąd, nie tooBig", it.tooBig to (it.bytes == null), false to true) }
+    FT.read({ throw java.io.IOException() }, 5).let { eq("IMPORT1: read wyjątek = błąd", it.tooBig to (it.bytes == null), false to true) }
+    FT.read({ "ok".byteInputStream() }, 5).let { eq("IMPORT1: read ok", String(it.bytes!!) to it.tooBig, "ok" to false) }
+    eq("IMPORT1: bit CREATE nie koliduje z kodami żądań", listOf(0x7e01, 0x7e02, 0x7e03, 0x7e04, 1, 2).all { it < FT.CREATE }, true)
+    eq("Symbols: anulowane przed pierwszą regułą", com.code.ide.textops.Symbols.find("java", "class A {}\nclass B {}") { true }.size, 0)
+}
+
