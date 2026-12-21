@@ -7,7 +7,7 @@
 <style>
 @font-face{font-family:"Google Sans";font-weight:400;src:url(/gms-fonts/google-sans-400) format("truetype")}
 @font-face{font-family:"Google Sans";font-weight:500;src:url(/gms-fonts/google-sans-500) format("truetype")}
-:root{--surface:#2b2930;--text:#e6e0e9;--muted:#cac4d0;--line:#938f99;--accent:#d0bcff;--error:#f2b8b5;--field:#00000000;color-scheme:dark}
+:root{--surface:#2b2930;--text:#e6e0e9;--muted:#cac4d0;--line:#938f99;--accent:#d0bcff;--error:#f2b8b5;--fill:#7d69c1;--field:#00000000;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:transparent;color:var(--text);font:14px/1.4 "Google Sans",system-ui,Roboto,sans-serif;user-select:none}
 body{min-height:100vh;display:flex;align-items:safe center;padding:8px 0;overflow-y:auto}
@@ -36,8 +36,8 @@ h1{font-weight:400;font-size:22px;line-height:28px;margin:0;overflow:hidden;text
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 24%,transparent);color:var(--accent)}
 .field{position:relative;margin-top:6px}
-.field input{width:100%;height:48px;background:transparent;border:1px solid var(--line);border-radius:6px;color:var(--accent);padding:8px 12px 4px;font:14px ui-monospace,"Roboto Mono",monospace;outline:none;user-select:text}
-.field input:focus{border:2px solid var(--accent);padding:7px 11px 3px}
+.field input{width:100%;height:48px;background:transparent;border:1px solid var(--fill);border-radius:6px;color:var(--accent);padding:8px 12px 4px;font:14px ui-monospace,"Roboto Mono",monospace;outline:none;user-select:text}
+.field input:focus{border:2px solid var(--fill);padding:7px 11px 3px}
 .field input.err{border-color:var(--error)}
 .field label{position:absolute;left:11px;top:-7px;padding:0 5px;font-size:12px;line-height:14px;color:var(--accent);background:var(--surface)}
 .field input.err+label{color:var(--error)}
@@ -124,10 +124,10 @@ function parseCss(t){
   return {rgb:n.slice(0,3).map(x=>x/255),a:n.length>3?n[3]:1,f};
 }
 
-/* ---------- parametry (Kotlin: #c=AARRGGBB&t=tekst&bg=…&label=…&old=0&ui=surface,text,muted,line,accent,error) ---------- */
+/* ---------- parametry (Kotlin: #c=AARRGGBB&t=tekst&bg=…&label=…&old=0&ui=surface,text,muted,line,accent,error,fill) ---------- */
 const P=new URLSearchParams(location.hash.slice(1));
 const ui=(P.get("ui")||"").split(",").map(parseArgb);
-["surface","text","muted","line","accent","error"].forEach((k,i)=>{if(ui[i])document.documentElement.style.setProperty("--"+k,css(ui[i]));});
+["surface","text","muted","line","accent","error","fill"].forEach((k,i)=>{if(ui[i])document.documentElement.style.setProperty("--"+k,css(ui[i]));});
 const given=parseCss(P.get("t"));
 const init=given||{rgb:parseArgb(P.get("c"))||[1,1,1],a:1,f:null};
 const bgRgb=parseArgb(P.get("bg"));

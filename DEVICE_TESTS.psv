@@ -32,3 +32,5 @@
 32|n|2.8.0|wygląd|Ustawienia (np. Edytor): przełączniki wyglądają jak w Ustawieniach systemu – pełny zaokrąglony tor, biała gałka, włączony w tym samym kolorze co w Ustawieniach systemu (porównaj obok siebie); po zmianie kolorów systemu (tapeta/paleta) i ponownym otwarciu aplikacji kolor też się zmienia; wyłączony jest szary i czytelny
 33|n|2.8.0|wygląd|Panel „Więcej” i okno „Znajdź i zamień”: te same przełączniki, działają po dotknięciu wiersza lub napisu, nic nie jest ucięte
 34|n|2.8.0|wygląd|Ikona „Aktualizacje” w Ustawieniach ma tę samą grubość linii co sąsiednie; w panelu „Więcej” tak samo ikony tylko do odczytu, dodatkowe klawisze, pisownia i wyjście
+35|n|2.8.0|wygląd|Tło głównych przycisków („Zapisz”, „OK”, „Zastosuj”, „Utwórz” w oknie zapisu pliku, włączone Ctrl/Alt/Shift w oknie skrótu) w tym samym kolorze co włączony przełącznik, biały czytelny tekst; „Anuluj” nadal z ramką, „Usuń” czerwone
+36|n|2.8.0|wygląd|Ramki pól tekstowych w kolorze przełącznika, grubsza w polu z kursorem: „Znajdź i zamień”, „Przejdź do wiersza”, „Nazwa pliku” przy zapisie, edycja snippetu (także lista języka), edytor motywu, okno koloru

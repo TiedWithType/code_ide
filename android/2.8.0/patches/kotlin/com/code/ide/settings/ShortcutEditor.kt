@@ -78,7 +78,7 @@ object ShortcutEditor {
         var combo = Combo(initial.isCtrlPressed, initial.isShiftPressed, initial.isAltPressed, initial.keyCode)
         fun shortcut() = Shortcut(combo.ctrl, combo.shift, combo.alt, combo.key)
         val accent = color(ctx, "accent_primary"); val primary = color(ctx, "text_primary")
-        val secondary = color(ctx, "text_secondary"); val background = color(ctx, "app_background")
+        val secondary = color(ctx, "text_secondary"); val fill = AppUi.fill(ctx)
 
         val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(ctx, 24), dp(ctx, 4), dp(ctx, 24), 0) }
         val preview = TextView(ctx).apply { textSize = 26f; setTextColor(accent); setPadding(0, dp(ctx, 4), 0, dp(ctx, 12)) }
@@ -93,9 +93,9 @@ object ShortcutEditor {
         fun paint(v: TextView, on: Boolean) {
             v.background = GradientDrawable().apply {
                 cornerRadius = dp(ctx, 8).toFloat()
-                if (on) setColor(accent) else setStroke(dp(ctx, 1), secondary)
+                if (on) setColor(fill) else setStroke(dp(ctx, 1), secondary)
             }
-            v.setTextColor(if (on) background else primary)
+            v.setTextColor(if (on) android.graphics.Color.WHITE else primary)
         }
         lateinit var refresh: () -> Unit
         val ctrl = chip("Ctrl") { combo = change(combo, 'c'); refresh() }
@@ -107,7 +107,7 @@ object ShortcutEditor {
             preview.text = label(ctx, shortcut())
             paint(ctrl, combo.ctrl); paint(alt, combo.alt); paint(shift, combo.shift)
             key.text = shortcut().displayLabel.ifEmpty { AppUi.text(ctx, "shortcut_pick_key") }
-            key.background = GradientDrawable().apply { cornerRadius = dp(ctx, 8).toFloat(); setStroke(dp(ctx, 1), accent) }
+            key.background = GradientDrawable().apply { cornerRadius = dp(ctx, 8).toFloat(); setStroke(dp(ctx, 1), fill) }
             key.setTextColor(if (combo.key >= 0) primary else secondary)
         }
 

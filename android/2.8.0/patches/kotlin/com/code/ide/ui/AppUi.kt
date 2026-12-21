@@ -188,7 +188,7 @@ object AppUi {
     fun switch(c: Context): android.widget.Switch = android.widget.Switch(c).apply {
         fun px(v: Int) = Ui.dp(c, v)
         fun faded(color: Int) = (color and 0x00FFFFFF) or 0x61000000   // wyłączone okno: 38 %
-        val on = vivid(c.getColor(android.R.color.system_accent1_200))
+        val on = fill(c)
         val off = c.getColor(android.R.color.system_neutral1_600)
         val states = arrayOf(intArrayOf(-android.R.attr.state_enabled, android.R.attr.state_checked),
             intArrayOf(-android.R.attr.state_enabled), intArrayOf(android.R.attr.state_checked), intArrayOf())
@@ -272,12 +272,16 @@ object AppUi {
             channel(0.0556203500 * x2 - 0.2039552460 * y2 + 1.0571799111 * z2)
     }
 
+    /** Wypełnienie w kolorze systemu, wspólne dla przełączników, tła przycisków i ramek pól; tekst na nim biały. */
+    @JvmStatic
+    fun fill(c: Context): Int = vivid(c.getColor(android.R.color.system_accent1_200))
+
     const val BTN_PRIMARY = 0
     const val BTN_DESTRUCTIVE = 1
     const val BTN_OUTLINED = 2
 
     /**
-     * BTN1: wspólny wygląd przycisków okien i ekranów edycji: [BTN_PRIMARY] – tło w kolorze akcentu (jak „Utwórz” w oknie plików),
+     * BTN1: wspólny wygląd przycisków okien i ekranów edycji: [BTN_PRIMARY] – tło [fill] i biały tekst (jak „Utwórz” w oknie plików),
      * [BTN_DESTRUCTIVE] – tło w kolorze błędu („Usuń”, „Nie zapisuj”), [BTN_OUTLINED] – ramka 1 dp, tekst w kolorze akcentu.
      */
     @JvmStatic
@@ -289,7 +293,7 @@ object AppUi {
         val shape = android.graphics.drawable.GradientDrawable().apply {
             cornerRadius = 20 * d
             when (kind) {
-                BTN_PRIMARY -> setColor(accent)
+                BTN_PRIMARY -> setColor(fill(c))
                 BTN_DESTRUCTIVE -> setColor(ERROR)
                 else -> { setColor(0); setStroke((1 * d).toInt().coerceAtLeast(1), colors[3]) }
             }
@@ -297,7 +301,7 @@ object AppUi {
         b.background = shape
         b.isAllCaps = false
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-        b.setTextColor(when (kind) { BTN_OUTLINED -> accent; BTN_DESTRUCTIVE -> ON_ERROR; else -> colors[0] })
+        b.setTextColor(when (kind) { BTN_OUTLINED -> accent; BTN_DESTRUCTIVE -> ON_ERROR; else -> Color.WHITE })
         b.minWidth = 0; b.minimumWidth = 0
         b.minHeight = (40 * d).toInt(); b.minimumHeight = (40 * d).toInt()
         b.setPadding((16 * d).toInt(), 0, (16 * d).toInt(), 0)
@@ -305,29 +309,35 @@ object AppUi {
     }
 
     /**
-     * Pole tekstowe okna w stylu Material 3 „outlined”: zaokrąglona ramka (1 dp, w fokusie 2 dp w kolorze akcentu),
+     * Pole tekstowe okna w stylu Material 3 „outlined”: zaokrąglona ramka w kolorze [fill] (1 dp, w fokusie 2 dp),
      * bez podkreślenia (systemowe podkreślenie z kropką uchwytu wyglądało jak suwak), większy tekst.
      */
     @JvmStatic
     fun outlinedField(input: TextView) {
         val c = input.context
         val d = c.resources.displayMetrics.density
-        // wymiary i kolory jak pole „Nazwa pliku” w oknie plików (res/drawable/file_name_underline + układ file_dialog)
-        val radius = radius(c)
-        fun box(stroke: Float, color: Int) = android.graphics.drawable.GradientDrawable().apply {
-            cornerRadius = radius
-            setStroke((stroke * d).toInt(), color)
-        }
-        input.background = android.graphics.drawable.StateListDrawable().apply {
-            addState(intArrayOf(android.R.attr.state_focused), box(2f, c.getColor(color(c, "accent_primary"))))
-            addState(intArrayOf(), box(1f, c.getColor(color(c, "text_secondary"))))
-        }
+        input.background = fieldFrame(c)   // wymiary jak pole „Nazwa pliku” w oknie plików (układ file_dialog)
         input.setPadding((12 * d).toInt(), (8 * d).toInt(), (12 * d).toInt(), (4 * d).toInt())
         input.minimumHeight = (48 * d).toInt()
         input.gravity = android.view.Gravity.CENTER_VERTICAL
         input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
         input.setTextColor(c.getColor(color(c, "accent_primary")))
         input.setHintTextColor(c.getColor(color(c, "text_secondary")))
+    }
+
+    /** Ramka pola tekstowego: kolor [fill], 1 dp, w fokusie 2 dp. */
+    @JvmStatic
+    fun fieldFrame(c: Context): android.graphics.drawable.Drawable {
+        val d = c.resources.displayMetrics.density
+        val color = fill(c)
+        fun box(stroke: Float) = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = radius(c)
+            setStroke((stroke * d).toInt(), color)
+        }
+        return android.graphics.drawable.StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_focused), box(2f))
+            addState(intArrayOf(), box(1f))
+        }
     }
 
     /**
@@ -394,7 +404,7 @@ object AppUi {
             setPadding((8 * d).toInt(), (4 * d).toInt(), (8 * d).toInt(), (2 * d).toInt())
             this.background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = radius
-                setStroke((1 * d).toInt(), c.getColor(color(c, "text_secondary")))
+                setStroke((1 * d).toInt(), fill(c))
             }
             addView(child, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.CENTER_VERTICAL))
         }
@@ -478,7 +488,7 @@ object AppUi {
     fun title(builder: AlertDialog.Builder, title: CharSequence?): AlertDialog.Builder =
         builder.setIcon(0).setTitle(title)
 
-    /** Kolory okien aplikacji: powierzchnia okna, tekst, tekst drugorzędny, ramka pola, akcent, błąd (jak „Nie zapisuj”). */
+    /** Kolory okien aplikacji: powierzchnia okna, tekst, tekst drugorzędny, linie, akcent, błąd (jak „Nie zapisuj”), [fill] (ramka pola). */
     @JvmStatic
     fun dialogColors(c: Context): List<Int> {
         fun app(name: String, def: Int) = AppUi.id(c, name, "color").takeIf { it != 0 }?.let { c.getColor(it) } ?: def
@@ -487,6 +497,6 @@ object AppUi {
                 && tv.type <= android.util.TypedValue.TYPE_LAST_COLOR_INT) tv.data else app("app_background", 0xFF2B2930.toInt())
         }
         return listOf(surface, app("text_primary", 0xFFE6E0E9.toInt()), c.getColor(android.R.color.system_neutral2_200),
-            app("text_secondary", 0xFF938F99.toInt()), app("accent_primary", 0xFFD0BCFF.toInt()), AppUi.ERROR)
+            app("text_secondary", 0xFF938F99.toInt()), app("accent_primary", 0xFFD0BCFF.toInt()), AppUi.ERROR, fill(c))
     }
 }
