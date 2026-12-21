@@ -3,7 +3,7 @@
   css-plus – przykład trybu, który rozszerza wbudowany CSS (import: Wygląd → Własne tryby składni).
   Ten plik: bierze wszystkie reguły CSS (IMPORT DELEGATE="css::…"), dopisuje nowe i nadpisuje kolory części tokenów.
   Dopisane:  komentarze //, zmienne $nazwa, @apply … ; (jak Tailwind/PostCSS), nawiasy { } z tymi samymi regułami wewnątrz.
-  Nadpisane: !important → INVALID (czerwony), własności ds-… (zaczynające się od dwóch myślników i ds) → LITERAL4 (zamiast LITERAL3), @media/@supports/@container/@layer → KEYWORD1.
+  Nadpisane: !important → INVALID (czerwony), własności ds-… (zaczynające się od dwóch myślników i ds) → LITERAL4 (zamiast LITERAL3), także w var(…), @media/@supports/@container/@layer → KEYWORD1.
   Reguły własne stoją przed IMPORT, więc wygrywają z regułami CSS na tym samym znaku.
 -->
 <MODE>
@@ -75,6 +75,19 @@
     <SEQ_REGEXP TYPE="INVALID" HASH_CHAR="!">!\s*important\b</SEQ_REGEXP>
     <SEQ_REGEXP TYPE="LITERAL4" HASH_CHAR="$">\$[\w-]+</SEQ_REGEXP>
     <SEQ_REGEXP TYPE="LITERAL4" HASH_CHAR="-">--ds-[\w-]+</SEQ_REGEXP>
+    <!-- var(…) – wbudowany CSS koloruje środek po swojemu; własny zestaw, żeby własności ds-… były LITERAL4 także tu -->
+    <SPAN TYPE="FUNCTION" DELEGATE="VARREF" NO_LINE_BREAK="TRUE">
+      <BEGIN>var(</BEGIN>
+      <END>)</END>
+    </SPAN>
+    <IMPORT DELEGATE="css::PROP_VALUE"/>
+  </RULES>
+
+  <!-- wnętrze var( … ): własności ds-… → LITERAL4, inne własności → LITERAL3, reszta jak wartość CSS -->
+  <RULES SET="VARREF" IGNORE_CASE="TRUE" HIGHLIGHT_DIGITS="TRUE" NO_WORD_SEP="-_$">
+    <SEQ_REGEXP TYPE="LITERAL4" HASH_CHAR="-">--ds-[\w-]+</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LITERAL3" HASH_CHAR="-">--[\w-]+</SEQ_REGEXP>
+    <SEQ TYPE="OPERATOR">,</SEQ>
     <IMPORT DELEGATE="css::PROP_VALUE"/>
   </RULES>
 </MODE>
