@@ -1,10 +1,10 @@
 {
  "last_commit": "d2c114ec6815d3c8313405ad0b470bfb2f15dc57",
  "current_commit": "",
- "progress": 75,
+ "progress": 100,
  "step_1": {
-  "desc": "THEME-M3 (2.6.0, na życzenie właściciela): przejście z android:Theme.DeviceDefault na Material 3 – najpierw rozpoznanie i pomiar, potem decyzja: (a) styl platformy (@android:style/Theme.DeviceDefault.* z kolorami dynamicznymi system_*), (b) biblioteka Material Components (Theme.Material3.*) dla aktywności Kotlin, (c) Jetpack Compose + Material 3 etapami (powiązane z proposal step_9 / C1). Dla każdej opcji: wpływ na rozmiar APK, zgodność z łatanym smali (bez AppCompat w bazie), przyciski i okna (AppUi.styleButton/BTN1) oraz motywy użytkownika; wynik i rekomendacja w README wydania; zmiana wyglądu = punkty DEVICE_TESTS (n)",
-  "done": false,
+  "desc": "THEME-M3 (2.6.0, na życzenie właściciela): przejście z android:Theme.DeviceDefault na Material 3 – najpierw rozpoznanie i pomiar, potem decyzja: (a) styl platformy (@android:style/Theme.DeviceDefault.* z kolorami dynamicznymi system_*), (b) biblioteka Material Components (Theme.Material3.*) dla aktywności Kotlin, (c) Jetpack Compose + Material 3 etapami (powiązane z proposal step_9 / C1). Dla każdej opcji: wpływ na rozmiar APK, zgodność z łatanym smali (bez AppCompat w bazie), przyciski i okna (AppUi.styleButton/BTN1) oraz motywy użytkownika; wynik i rekomendacja w README wydania; zmiana wyglądu = punkty DEVICE_TESTS (n) — ROZPOZNANIE WYKONANE: rekomendacja (a) styl platformy; wynik w android/2.6.0/README.md",
+  "done": true,
   "source": "owner 2026-12-20",
   "release": "2.6.0"
  },
