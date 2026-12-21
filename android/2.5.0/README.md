@@ -22,3 +22,6 @@ sh tools/size_report.sh OUT.apk BAZA_2.4.0.apk
 
 ## Testy
 Host: 1289 sprawdzeń OK. `check_apk.sh`: wszystko OK (build testowy). Urządzenie: `DEVICE_TESTS.psv` 16–20, 22 = ok (telefon właściciela); UPD2 (wiersz 1) przeniesiony do 2.6.0.
+
+## Wydanie
+Release `v2.5.0` (release.yml, run 50730576077): `Code.IDE.apk` 1 002 751 B, SHA-256 `bf1ab577b9d56eafa9a5a6f9bae039a4de1ccc78ebd3032daf206f3105031836`, `verify_release.sh` – wszystko OK. Bun w CI pobrany z `TiedWithType/bun-tc39-decorators` (bez fallbacku npm).
