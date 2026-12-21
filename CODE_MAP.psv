@@ -36,14 +36,14 @@ K/fs/tasks/Tasks.kt|FsTask (jeden wątek w tle, wynik na wątku głównym, cance
 android/2.0.0/patches/verify_links.py|odwołania i dostępność w zdekompilowanym APK
 android/2.0.0/test/|HostTests.kt + run_host_tests.sh (JVM, czysta logika; deps.txt na classpath)
 android/2.0.0/README.md|release build notes (PL)
-K/help/AssetPages.kt|WebViewAssetLoader dla assets/<katalog> (Pomoc, wybór koloru): url, loader, intercept (404), lockDown (bez plików/sieci)
+K/help/AssetPages.kt|WebViewAssetLoader dla assets/<katalog> (Pomoc, wybór koloru): url, loader, intercept (404), lockDown (bez plików/sieci), Client (onRenderProcessGone dla każdego WebView)
 K/util/B64.kt|Base64 zgodne z dawnym iharder util.Base64 (encodeBytes bez łamania, decode z GZIP) – wywołania z FileSystem, RecentFileSystem, CodeActivity
-K/ui/AppUi.kt|okna Material 3 (show/style/destructive), czcionka, napisy po nazwie zasobu (text)
+K/ui/AppUi.kt|okna Material 3 (show/style/destructive), czcionka, napisy po nazwie zasobu (text), fieldBox (okna z polami, odstępy), buttonBar
 K/ui/AppText.kt|napisy zależne od czasu, nazwa nowego pliku
 K/emmet/SnippetText.kt|napisy ekranów snippetów (zasoby snip_*)
 K/editor/EditorAssist.kt|domykanie par, Backspace pary, pasek podpowiedzi, InputConnection
 K/textops/PairRules.kt|profile języków par/komentarzy (C, HASH, NONE), domykanie HTML/XML
-K/emmet/EmmetBridge.kt|Emmet w WebView: expand, wrap (okno zostaje przy błędzie), before (stan HTML przed oknem 64 Ki)
+K/emmet/EmmetBridge.kt|Emmet w WebView: expand, wrap (okno zostaje przy błędzie), before (stan HTML przed oknem 64 Ki), Engine.eval (limit 10 s/3 s, restart silnika), MIN_WEBVIEW = target z build.cjs
 K/emmet/EmmetFields.kt, K/textops/FieldRanges.kt|pola Tab/Shift+Tab, lustra
 K/emmet/CodeBlocks.kt|bloki kodu: skrót, języki, pola ${N:…}, wcięcia, zmienne dynamiczne <nazwa> (starsze ${nazwa})
 K/emmet/SnippetData.kt, EmmetSnippets.kt|dane snippetów (JSON v3, prefs emmet)
@@ -79,8 +79,8 @@ K/compat/PieceTableFactory.kt|bufor PieceTable dla ≥ 256 Ki znaków (rdzeń bu
 K/document/DocumentStreamWriter.kt|zapis strumieniowy z końcami linii
 K/ui/SideDrawer.kt|szuflada (M4a, zamiast support DrawerLayout): dziecko z layout_gravity=start; krawędź 24 dp, przyciemnienie, Wstecz; closeDrawers()
 K/ui/RefreshListView.kt|lista plików szuflady z „pociągnij, aby odświeżyć” (zamiast PullToRefreshListView, bez wiersza nagłówka)
-K/preferences/ThemePreferences.kt|Motywy (M4d): lista motywów własnych + edytor w tym samym ekranie (theme/EditTheme: widok, panel koloru HSV/hex pod tokenem); ColorPickerDialog zostaje dla edytora
-K/preferences/Preferences.kt|Ustawienia (M4c): własny ekran, podstrony przez EXTRA_PAGE (appearance/editor/shortcuts), te same klucze SharedPreferences; SHORTCUT_GROUPS = skróty i domyślne CSV; motyw przez ThemeArrayAdapter+ThemeSelector.setResult (smali)
+K/settings/ThemePreferences.kt|Motywy (M4d): lista motywów własnych + edytor w tym samym ekranie (theme/EditTheme: widok, panel koloru HSV/hex pod tokenem); ColorPickerDialog zostaje dla edytora
+K/settings/Preferences.kt|Ustawienia (M4c): własny ekran, podstrony przez EXTRA_PAGE (appearance/editor/shortcuts), te same klucze SharedPreferences; SHORTCUT_GROUPS = skróty i domyślne CSV; motyw przez ThemeArrayAdapter+ThemeSelector.setResult (smali)
 K/files/FileActivity.kt|okno Otwórz/Zapisz jako (M4b, układ file_dialog); żądanie i odbiorca w pamięci procesu (register), wynik tylko do żywej aktywności
 K/files/FileDialog.kt|com.code.ide.files: FileDialog (fasada uruchamiająca FileActivity, DialogType), FileAdapter (też szuflada), FileSelectedListener
 K/storage/FileShare.kt|ContentProvider udostępniania (zamiast support FileProvider): content://com.code.ide.files/{shared,cache,documents}/ścieżka

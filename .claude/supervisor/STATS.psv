@@ -59,3 +59,6 @@
 2026-12-21|76609d7b|afd0323d|code-auditor|claude-sonnet-5-5|Audyt zmian 2.6.0 przed wydaniem|11|46119|302187|9056|0.2361|0.4721|sonnet zamiast opus; limit 25 kroków
 2026-12-21|76609d7b|a8936675|release-auditor|claude-sonnet-5-5|Weryfikacja wydania 2.6.0|8|21939|86379|5369|0.1172|0.2343|sonnet zamiast opus; limity twarde
 2026-12-21|76609d7b|a938b772|model-supervisor|claude-sonnet-5-5|Nadzór: ocena i decyzje o subagentach|3|39466|61694|1015|0.1150|0.2300|sonnet (nadzór)
+2026-12-21|76609d7b|abc19d57|web-fetch|claude-haiku-5-5|Cennik Opus 5.6|1|23950|3971|1970|0.0040|0.1599|odczyt cennika
+2026-12-21|76609d7b|a4925b83|code-auditor|claude-sonnet-5-6|Audyt A: bezpieczeństwo 2.7.0|15|72740|372721|15002|0.3691|0.7383|sonnet zamiast opus; limit 25 kroków
+2026-12-21|76609d7b|ac7412f2|code-auditor|claude-sonnet-5-6|Audyt B+C: porządek i formaty 2.7.0|17|64440|385253|9671|0.2963|0.5927|sonnet zamiast opus; limit 25 kroków
