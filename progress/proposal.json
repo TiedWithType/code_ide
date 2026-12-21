@@ -24,8 +24,8 @@
   "done": false
  },
  "step_15": {
-  "desc": "AUD3-D3 (decyzja właściciela): zgoda na wydanie w CI – environment release z recenzentem zamiast samego pushu na main; też sprawdzić SHA/komentarz actions/checkout v4.4.0",
-  "done": false
+  "desc": "ODRZUCONE 2026-12-21 (właściciel: recenzent w environment release niepotrzebny; przegląd zmian robią subagenty code-review i code-auditor). Było: AUD3-D3 (decyzja właściciela): zgoda na wydanie w CI – environment release z recenzentem zamiast samego pushu na main; też sprawdzić SHA/komentarz actions/checkout v4.4.0",
+  "done": true
  },
  "step_16": {
   "desc": "FONT2 (do decyzji): czcionki wbudowane assets/fonts (Space Mono 44 KB, DM Mono 26 KB, Fantasque Nerd Mono 64 KB = 134 KB, ~14% APK) poza APK. Opcje: (a) Space Mono i DM Mono z Google Fonts przez dostawcę GMS (GmsFonts już jest) – pobierane przy pierwszym wyborze do pamięci prywatnej, APK −70 KB, wymaga Usług Google i sieci przy pierwszym użyciu; Fantasque (brak w Google Fonts) zostaje albo usunięta; (b) rozpakowanie do files/fonts przy starcie – bez zysku (plik w APK i kopia). Od STOR2 katalog files/fonts (czcionki importowane) jest już ukryty w Pamięci aplikacji; pliki z assets nigdy nie były widoczne. — 2.3.0: właściciel wybrał (a) dla DM Mono i Space Mono → current step_22.",

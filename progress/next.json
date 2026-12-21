@@ -2,11 +2,6 @@
  "last_commit": "f035679",
  "current_commit": "",
  "progress": 0,
- "step_1": {
-  "desc": "AUD3-D3 (decyzja właściciela): zgoda na wydanie w CI – environment release z recenzentem zamiast samego pusha na main; sprawdzić SHA/komentarz actions/checkout v4.4.0",
-  "done": false,
-  "source": "step_15"
- },
  "step_2": {
   "desc": "AUD3-A2b (audyt 2.3.0, Ś): wielomianowy ReDoS własnego trybu (np. a*a*a*a*b) – import nie wykrywa, dopasowania ICU nie da się przerwać; budżet czasu/limit długości dopasowania",
   "done": false,
