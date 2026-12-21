@@ -12,7 +12,7 @@ Niczego nie zapisuje.
   python3 -I tools/agent_log.py --usage          # REALNE tokeny sesji: główna rozmowa (wg dnia i modelu) + subagenci (wg typu), koszt wg PRICES.psv
   python3 -I tools/agent_log.py --compare [E1]   # przed/po: liczby z transkryptów przed i po epoce z .claude/supervisor/EPOCHS.psv (domyślnie ostatnia)
   python3 -I tools/agent_log.py --overhead       # stały koszt kontekstu: CLAUDE.md, RULES.md, opisy agentów i skilli (tokeny na każde wywołanie)
-  python3 -I tools/agent_log.py --context        # rozmiar kontekstu przy ostatnim wywołaniu rozmowy głównej (próg /compact: 250K)
+  python3 -I tools/agent_log.py --context        # rozmiar kontekstu przy ostatnim wywołaniu rozmowy głównej (próg /compact: 300K)
   python3 -I tools/agent_log.py --snapshot       # zapis dziennych sum sesji głównej do .claude/supervisor/USAGE.psv (idempotentnie)
 """
 import argparse
@@ -328,7 +328,7 @@ def main():
     if a.context:
         c = calls_of(jsonl)[-1]
         n = c[2] + c[3] + c[4]
-        print(f'kontekst ostatniego wywołania ({c[1]}, {c[0][:19]}): {n} tokenów' + ('  >= 250K: czas na /compact' if n >= 250000 else ''))
+        print(f'kontekst ostatniego wywołania ({c[1]}, {c[0][:19]}): {n} tokenów' + ('  >= 300K: czas na /compact' if n >= 300000 else ''))
         return
     if a.overhead:
         cmd_overhead(pr)
