@@ -2,3 +2,4 @@
 E1|2026-12-21T19:30:00Z|Nadzór agentów 2.0: realne tokeny przed/po (agent_log --usage/--compare/--overhead/--snapshot), szerszy zakres i uprawnienia nadzorcy, decyzje o subagentach przez nadzorcę
 E2|2026-12-21T19:34:00Z|Opis skilla audit skrócony 596->~190 zn (mniej tokenów w każdym wywołaniu)
 E3|2026-12-21T19:34:00Z|Opis skilla agent-log skrócony 330->~160 zn
+E4|2026-12-21T19:40:00Z|Próg kontekstu: /compact przy 250K (CLAUDE.md Economy, settings.json env, agent_log --context); w cloud zmienna musi być ustawiona w Settings przez użytkownika
