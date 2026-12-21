@@ -1,11 +1,11 @@
-# Code IDE 2.8.0 (baza: Release 2.7.0)
+# Code IDE 3.0.0 “Typecase” (baza: Release 2.7.0)
 
-MINOR serii 2.x, w przygotowaniu. Zmiany po tagu `v2.7.0` leżą tu (stan wydania 2.7.0: tag `v2.7.0`, katalog `android/2.7.0`). Plan: `progress/current.json`.
+MAJOR, w przygotowaniu (nieopublikowane 2.8.0 weszło tutaj). Zmiany po tagu `v2.7.0` leżą tu (stan wydania 2.7.0: tag `v2.7.0`, katalog `android/2.7.0`). Plan: `progress/current.json`.
 
 ## Budowanie
 ```sh
-sh android/2.8.0/build.sh BAZA_2.7.0.apk KEY.pk8 CERT.pem OUT.apk      # baza = asset Release v2.7.0
-sh tools/check_apk.sh OUT.apk android/2.8.0 BAZA_2.7.0.apk
+sh android/3.0.0/build.sh BAZA_2.7.0.apk KEY.pk8 CERT.pem OUT.apk      # baza = asset Release v2.7.0
+sh tools/check_apk.sh OUT.apk android/3.0.0 BAZA_2.7.0.apk
 sh tools/size_report.sh OUT.apk BAZA_2.7.0.apk
 ```
 `build.sh BAZA - - OUT.apk` – bez podpisu (CI: build bez sekretów, podpis `apksigner` w osobnym kroku); baza musi mieć SHA-256 `PREV_SHA256` z `apply.py`.

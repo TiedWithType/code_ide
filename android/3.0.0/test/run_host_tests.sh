@@ -14,14 +14,18 @@ for path in $(grep -v '^#' "$P/deps.txt" | awk 'NF {print $1}'); do
   echo "$sum  $f" | sha256sum -c --quiet - || { echo "błędna suma SHA-256: $f" >&2; exit 1; }
   case "$f" in *.aar) j="$W/deps/$(basename "$f" .aar).jar"; unzip -q -o -p "$f" classes.jar > "$j"; CP="$CP:$j";; *) CP="$CP:$f";; esac
 done
-# stub R (Kotlin, pola @JvmField var) – tylko do kompilacji; stubów Java nie ma od BUF1 (rdzeń bufora w Kotlinie)
-"$KOTLINC" -jvm-target 11 -nowarn -cp "$ANDROID_JAR:$W/stubs" -d "$W/stubs" $(find "$P/stubs" -name '*.kt') 2>&1 | grep -v '^warning' || true
-"$KOTLINC" -jvm-target 11 -nowarn -cp "$ANDROID_JAR:$W/stubs$CP" -d "$W/kt" $(find "$P/kotlin" -name "*.kt") 2>&1 | grep -v '^warning' || true
-"$KOTLINC" -jvm-target 11 -nowarn -Xfriend-paths="$W/kt" -cp "$W/kt:$JSON_JAR:$ANDROID_JAR:$W/stubs" -d "$W/t" "$HERE/HostTests.kt" 2>&1 | grep -v '^warning' || true
-# tryby skompilowane jak w apply.py (CompiledXml) + ich dekompilacja Pythonem, dla testu compiledModes
+# tryby skompilowane jak w apply.py (CompiledXml) + ich dekompilacja Pythonem, dla testu compiledModes – równolegle z kotlinc
+(
+set -e
 python3 -I "$P/apply.py" --compile-modes "$HERE/../../../assets/syntax/modes" "$W/modes-bin" "$W/modes-min"
 cp -r "$W/modes-bin" "$W/modes-py" && python3 -I "$P/apply.py" --decompile-modes "$W/modes-py"
 python3 -I "$P/apply.py" --pack-modes "$HERE/../../../assets/syntax/modes" "$W/modes.pack"
+) & MODES=$!
+# stub R (Kotlin, pola @JvmField var) – tylko do kompilacji; stubów Java nie ma od BUF1 (rdzeń bufora w Kotlinie)
+"$KOTLINC" -jvm-target 11 -nowarn -cp "$ANDROID_JAR:$W/stubs" -d "$W/stubs" $(find "$P/stubs" -name '*.kt') 2>&1 | grep -v '^warning' || true
+"$KOTLINC" -jvm-target 11 -nowarn -cp "$ANDROID_JAR:$W/stubs$CP" -d "$W/kt" $(find "$P/kotlin" -name "*.kt") 2>&1 | grep -v '^warning' || true
+"$KOTLINC" -jvm-target 11 -nowarn -Xfriend-paths="$W/kt" -cp "$W/kt:$JSON_JAR:$ANDROID_JAR:$W/stubs" -d "$W/t" "$HERE"/*.kt 2>&1 | grep -v '^warning' || true
+wait "$MODES" || { echo "apply.py: błąd kompilacji trybów" >&2; exit 1; }
 # org.json z JSON_JAR przed android.jar (w android.jar są tylko zaślepki)
 java -Dfile.encoding=UTF-8 -Dmodes.bin="$W/modes-bin" -Dmodes.pack="$W/modes.pack" -Dmodes.py="$W/modes-py" -Dmodes.xml="$W/modes-min" -Demmet.build="$HERE/../../emmet/build.cjs" -Dsyntax.examples="$HERE/../../../assets/syntax/examples" -cp "$W/t:$W/kt:$JSON_JAR:$KOTLIN_STDLIB:$W/stubs:$ANDROID_JAR" com.code.ide.compat.HostTestsKt
 rm -rf "$W"

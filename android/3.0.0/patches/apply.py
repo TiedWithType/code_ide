@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Code IDE 2.8.0 (baza: opublikowany APK 2.7.0, apktool d) – łatki przyrostowe po v2.1.0: F4–F6 i Ctrl+C/X/V/A (napisy),
+"""Code IDE 3.0.0 (baza: opublikowany APK 2.7.0, apktool d) – łatki przyrostowe po v2.1.0: F4–F6 i Ctrl+C/X/V/A (napisy),
 czcionki edytora z repo assets/fonts (odchudzane), motywy z repo assets/themes, tryby z repo assets/syntax + mapa rozszerzeń (SYN3),
 CLEAN1 (DTD, martwe klasy R), „Czcionka” zamiast „Krój czcionki”, pomoc z numerem wersji.
 
@@ -13,8 +13,8 @@ Użycie: apply.py <projekt apktool> <katalog łatki>
 import pathlib, re, shutil, struct, sys
 import xml.etree.ElementTree as ET
 
-VERSION = '2.8.0'
-CODENAME = 'Quill'   # nazwa serii MAJOR 2.x (VERSIONING.md)
+VERSION = '3.0.0'
+CODENAME = 'Typecase'   # nazwa serii MAJOR 3.x (VERSIONING.md)
 PREV = '2.7.0'       # poprzednie wydanie (baza APK)
 PREV_SHA256 = '913041313582c34f00159b24b1c27ce6577f7493cb19e57ab80c26fd53bf03b9'   # BUILD2: SHA-256 Code.IDE.apk z Release vPREV (build.sh)
 
@@ -592,6 +592,10 @@ def main(root, patch):
     text, n = re.subn(r'version \d+\.\d+\.\d+', f'version {VERSION}', index.read_text(encoding='utf-8'))
     assert n == 2, f'numer wersji w pomocy: {n} miejsc zamiast 2 (nagłówek, stopka)'
     index.write_text(text, encoding='utf-8')
+    about = R/'assets/help/pages/about.html'   # „O aplikacji” miało na stałe 2.0.0 “Quill”
+    text, n = re.subn(r'Version \d+\.\d+\.\d+ “[^”]*”', f'Version {VERSION} “{CODENAME}”', about.read_text(encoding='utf-8'))
+    assert n == 1, f'numer wersji w „O aplikacji”: {n} miejsc zamiast 1'
+    about.write_text(text, encoding='utf-8')
     print('zastosowano')
 
 
