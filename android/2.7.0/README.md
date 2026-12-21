@@ -18,4 +18,4 @@ sh tools/size_report.sh OUT.apk BAZA_2.6.0.apk
 - **EMM-TS (target chrome100)**: `emmet.js` wymaga Chromium 100 (sprawdzane z User-Agent WebView); na starszym zamiast rozwinięcia komunikat o aktualizacji. Na wydajność i rozmiar target praktycznie nie wpływa.
 
 ## Testy
-Host: 1310 sprawdzeń OK. Emmet: 107 + 19 + 101 OK (bun i Node/V8). Porównanie z `emmet.js` 2.6.0 na losowych wejściach (ok. 110 tys. wywołań expand/suggest i 170 tys. kontekstów HTML): 0 różnic. APK jeszcze nie zbudowany; urządzenie: `DEVICE_TESTS.psv` 26–29 – niesprawdzone (n).
+Host: 1310 sprawdzeń OK. Emmet: 107 + 19 + 101 OK (bun i Node/V8). Porównanie z `emmet.js` 2.6.0 na losowych wejściach (ok. 110 tys. wywołań expand/suggest i 170 tys. kontekstów HTML): 0 różnic. Build testowy `Code.IDE-2.7.0-a5007b44-emmet-ts.apk` (1 002 751 B, SHA-256 `a5007b4499d787bc876c2a611eb2854c06a46491dc60a28663d2e9becf04dcbc`, baza Release v2.6.0): `check_apk.sh` wszystko OK. Urządzenie: `DEVICE_TESTS.psv` 26–29 – niesprawdzone (n).
