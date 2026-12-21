@@ -82,7 +82,7 @@ abstract class SnippetListActivity : com.code.ide.storage.FileTransferActivity()
         state?.getStringArrayList("openLangs")?.let { openLangs.addAll(it) }
         state?.getStringArrayList("openGroups")?.let { openGroups.addAll(it) }
         buildLayout()
-        actionBar?.setDisplayHomeAsUpEnabled(true)
+        AppUi.homeBar(this)
         live = this
         if (state == null) { pending = null; importReady = false }   // CR9: podgląd importu przeżywa odtworzenie
         else { preview = state.getBoolean("preview") && pending != null; mergeHow = state.getInt("mergeHow", mergeHow) }
@@ -123,7 +123,6 @@ abstract class SnippetListActivity : com.code.ide.storage.FileTransferActivity()
     private fun t(key: String) = SnippetText.t(this, key)
     private fun dp(v: Int) = Ui.dp(this, v)
     private val primary get() = Ui.appColor(this, "text_primary", Ui.primary(this))
-    private val accent get() = Ui.appColor(this, "accent_primary", Ui.accent(this))
 
     // ---------------------------------------------------------------- układ
 
@@ -433,7 +432,7 @@ abstract class SnippetListActivity : com.code.ide.storage.FileTransferActivity()
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         if (preview) return true
         val add = Ui.drawable(this, "ic_menu_add_snippet").takeIf { it != 0 } ?: android.R.drawable.ic_menu_add
-        menu.add(0, M_ADD, 0, t(addKey)).setIcon(add).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+        menu.add(0, M_ADD, 0, t(addKey)).setIcon(add).setIconTintList(AppUi.tint(this)).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
         menu.add(0, M_IMPORT, 2, t("import_all")).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
         menu.add(0, M_EXPORT, 3, t("export_all")).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
         return true
@@ -489,12 +488,11 @@ abstract class SnippetListActivity : com.code.ide.storage.FileTransferActivity()
     /** Wiersz drzewa: jak wiersze Ustawień (16/13 sp, 64 dp), wcięty o poziom, ze strzałką albo „⋮”. */
     private fun rowView(r: Row): View {
         val c = this
-        val secondary = ListRows.color(c, "text_secondary", android.R.attr.textColorSecondary)
         val widgets = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         r.more?.let { action ->
             widgets.addView(ImageView(c).apply {
                 setImageResource(AppUi.id(c, "ic_more", "drawable"))
-                imageTintList = android.content.res.ColorStateList.valueOf(secondary)
+                imageTintList = AppUi.tint(c)
                 contentDescription = t("group_options")
                 isFocusable = false
                 val a = c.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackgroundBorderless))
@@ -506,7 +504,7 @@ abstract class SnippetListActivity : com.code.ide.storage.FileTransferActivity()
         r.open?.let { open ->
             widgets.addView(ImageView(c).apply {
                 setImageResource(AppUi.id(c, "ic_fs_expand", "drawable"))
-                imageTintList = android.content.res.ColorStateList.valueOf(secondary)
+                imageTintList = AppUi.tint(c)
                 rotation = if (open) 180f else 0f
             }, LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginStart = dp(8) })
         }

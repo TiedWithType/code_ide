@@ -3,7 +3,6 @@ package com.code.ide.storage
 import com.code.ide.ui.Ui
 import android.app.AlertDialog
 import android.content.Context
-import android.content.res.ColorStateList
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -52,7 +51,7 @@ object FileSystemChooser {
                 chevron.rotation = if (open) 180f else 0f
             }
             chevron.setImageResource(AppUi.id(context, "ic_fs_expand", "drawable"))
-            chevron.imageTintList = ColorStateList.valueOf(color(context, "text_secondary"))
+            chevron.imageTintList = AppUi.tint(context)
             group.addView(chevron, LinearLayout.LayoutParams(dp(context, 24), dp(context, 24)))
             body.addView(group)
             body.addView(children)
@@ -75,7 +74,7 @@ object FileSystemChooser {
         parent.addView(TextView(c).apply {
             text = AppUi.text(c, key)
             textSize = 13f
-            setTextColor(color(c, "accent_primary"))
+            setTextColor(AppUi.fill(c))
             setPadding(dp(c, 24), dp(c, 14), dp(c, 24), dp(c, 4))
         })
     }
@@ -99,7 +98,7 @@ object FileSystemChooser {
         }
         l.addView(ImageView(c).apply {
             if (icon != null) setImageResource(AppUi.id(c, icon, "drawable"))
-            imageTintList = ColorStateList.valueOf(color(c, "text_secondary"))
+            imageTintList = AppUi.tint(c)
         }, LinearLayout.LayoutParams(dp(c, 24), dp(c, 24)).apply { marginEnd = dp(c, 20) })
         val texts = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
         texts.addView(TextView(c).apply { text = title; textSize = 16f; setTextColor(color(c, "text_primary")) })

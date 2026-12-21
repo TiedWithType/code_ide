@@ -114,7 +114,7 @@ object ShortcutEditor {
         var dialog: AlertDialog? = null
         val actions = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(ctx, 12), 0, 0) }
         fun action(textKey: String, value: () -> Shortcut?) = TextView(ctx).apply {
-            text = AppUi.text(ctx, textKey); textSize = 14f; setTextColor(accent); minHeight = dp(ctx, 40)
+            text = AppUi.text(ctx, textKey); textSize = 14f; setTextColor(fill); minHeight = dp(ctx, 40)
             gravity = Gravity.CENTER_VERTICAL; setPadding(0, 0, dp(ctx, 24), 0)
             setOnClickListener { store(value()); dialog?.dismiss() }
         }.also { actions.addView(it) }

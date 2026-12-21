@@ -96,6 +96,7 @@ object EditorToolbar {
             val b = ImageButton(a).apply {
                 tag = id
                 setImageResource(AppUi.id(a, icon, "drawable"))
+                imageTintList = AppUi.tint(a)
                 background = bg.getDrawable(0)
                 contentDescription = AppUi.text(a, label)
                 tooltipText = contentDescription

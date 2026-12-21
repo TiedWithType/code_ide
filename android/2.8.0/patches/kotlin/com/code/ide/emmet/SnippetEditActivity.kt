@@ -101,7 +101,7 @@ abstract class SnippetEditActivity : Activity() {
         val existing = origKey?.let { data[origMode, it] }
         if (existing == null) origKey = null
         title = t(if (existing != null) editTitleKey else addTitleKey)
-        actionBar?.setDisplayHomeAsUpEnabled(true)
+        AppUi.homeBar(this)
 
         val secondary = Ui.appColor(this, "text_secondary", Ui.secondary(this))
         theme = Theme.getTheme(android.preference.PreferenceManager.getDefaultSharedPreferences(this)

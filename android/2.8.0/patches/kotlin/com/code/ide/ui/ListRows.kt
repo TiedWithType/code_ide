@@ -1,7 +1,6 @@
 package com.code.ide.ui
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -30,7 +29,7 @@ object ListRows {
     fun header(c: Context, text: CharSequence): TextView = TextView(c).apply {
         this.text = text
         textSize = 13f
-        setTextColor(color(c, "accent_primary", android.R.attr.colorAccent))
+        setTextColor(AppUi.fill(c))
         setPadding(dp(c, 16), dp(c, 20), dp(c, 16), dp(c, 6))
     }
 
@@ -64,7 +63,7 @@ object ListRows {
         val res = icon?.let { AppUi.id(c, it, "drawable") } ?: 0
         if (res != 0) line.addView(ImageView(c).apply {
             setImageResource(res)
-            imageTintList = ColorStateList.valueOf(secondary)
+            imageTintList = AppUi.tint(c)
         }, LinearLayout.LayoutParams(dp(c, 24), dp(c, 24)).apply { marginEnd = dp(c, 24) })
         val texts = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
         val titleView = TextView(c).apply {

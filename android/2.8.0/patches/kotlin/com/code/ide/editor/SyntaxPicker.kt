@@ -78,7 +78,7 @@ object SyntaxPicker {
                 val tv = convert as? TextView ?: TextView(context)
                 when (val it = items[i]) {
                     is Item.Header -> tv.apply {
-                        text = it.letter; textSize = 13f; setTextColor(accent)
+                        text = it.letter; textSize = 13f; setTextColor(AppUi.fill(context))
                         setPadding(dp(24), dp(14), dp(24), dp(4)); minHeight = 0
                     }
                     is Item.Mode -> tv.apply {

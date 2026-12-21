@@ -38,7 +38,7 @@ android/2.0.0/test/|HostTests.kt + run_host_tests.sh (JVM, czysta logika; deps.t
 android/2.0.0/README.md|release build notes (PL)
 K/help/AssetPages.kt|WebViewAssetLoader dla assets/<katalog> (Pomoc, wybór koloru): url, loader, intercept (404), lockDown (bez plików/sieci), Client (onRenderProcessGone dla każdego WebView)
 K/util/B64.kt|Base64 zgodne z dawnym iharder util.Base64 (encodeBytes bez łamania, decode z GZIP) – wywołania z FileSystem, RecentFileSystem, CodeActivity
-K/ui/AppUi.kt|okna Material 3 (show/style/destructive), czcionka, napisy po nazwie zasobu (text), fieldBox (okna z polami, odstępy), buttonBar, switch (SW1 2.8.0: wszystkie przełączniki aplikacji, wygląd systemowy; nie używać Switch() wprost), vivid (kolor z odcienia akcentu, CAM16), fill (przełączniki, tło głównych przycisków, ramki pól – fieldFrame)
+K/ui/AppUi.kt|okna Material 3 (show/style/destructive), czcionka, napisy po nazwie zasobu (text), fieldBox (okna z polami, odstępy), buttonBar, switch (SW1 2.8.0: wszystkie przełączniki aplikacji, wygląd systemowy; nie używać Switch() wprost), vivid (kolor z odcienia akcentu, CAM16), fill (przełączniki, tło głównych przycisków, ramki pól – fieldFrame, ikony – tint, strzałka i „⋮” – homeBar, nagłówki sekcji)
 K/ui/AppText.kt|napisy zależne od czasu, nazwa nowego pliku
 K/emmet/SnippetText.kt|napisy ekranów snippetów (zasoby snip_*)
 K/editor/EditorAssist.kt|domykanie par, Backspace pary, pasek podpowiedzi, InputConnection

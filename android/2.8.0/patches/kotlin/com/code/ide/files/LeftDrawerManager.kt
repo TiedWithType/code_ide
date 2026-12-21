@@ -22,6 +22,7 @@ class LeftDrawerManager(private val context: Context, private val list: RefreshL
     private val lister = FolderLister(context) { (context as? android.app.Activity)?.let { !it.isFinishing && !it.isDestroyed } ?: true }
 
     init {
+        homeUp.imageTintList = com.code.ide.ui.AppUi.tint(context)
         homeUp.setOnTouchListener(Buttonizer())
         list.setOnItemClickListener { _, _, position, _ ->
             when (val item = list.adapter.getItem(position) as FSElement?) {

@@ -8,7 +8,6 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
-import android.content.res.ColorStateList
 import android.os.Bundle
 import android.preference.PreferenceManager
 import android.text.Editable
@@ -68,7 +67,7 @@ class Preferences : com.code.ide.storage.FileTransferActivity() {
             APPEARANCE -> "pref_cat_appearance"; EDITOR -> "pref_cat_editor"; SHORTCUTS -> "pref_cat_shortcuts"; UPDATES -> "update_title"
             SYNTAX -> "custom_modes_title"; FONTS -> "custom_font_manage"; else -> null
         }?.let { title = AppUi.text(this, it) }
-        actionBar?.setDisplayHomeAsUpEnabled(true)
+        AppUi.homeBar(this)
         list = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             // pola liczb w wierszach nie łapią fokusu (ani klawiatury) przy otwarciu ekranu

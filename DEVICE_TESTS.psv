@@ -34,3 +34,5 @@
 34|n|2.8.0|wygląd|Ikona „Aktualizacje” w Ustawieniach ma tę samą grubość linii co sąsiednie; w panelu „Więcej” tak samo ikony tylko do odczytu, dodatkowe klawisze, pisownia i wyjście
 35|n|2.8.0|wygląd|Tło głównych przycisków („Zapisz”, „OK”, „Zastosuj”, „Utwórz” w oknie zapisu pliku, włączone Ctrl/Alt/Shift w oknie skrótu) w tym samym kolorze co włączony przełącznik, biały czytelny tekst; „Anuluj” nadal z ramką, „Usuń” czerwone
 36|n|2.8.0|wygląd|Ramki pól tekstowych w kolorze przełącznika, grubsza w polu z kursorem: „Znajdź i zamień”, „Przejdź do wiersza”, „Nazwa pliku” przy zapisie, edycja snippetu (także lista języka), edytor motywu, okno koloru
+37|n|2.8.0|wygląd|Ikony w kolorze przełącznika: pasek edytora (nieaktywne przygaszone), „Więcej”, okno plików i szuflada, Ustawienia, Snippety, pasek podpowiedzi, strzałka wstecz i „⋮” na górze ekranów
+38|n|2.8.0|wygląd|Tekst przycisków z ramką („Anuluj”, „Cofnij”) i tekstowych („Eksportuj”, „Przywróć kolory”, okno skrótu, okno koloru) oraz nagłówki sekcji (Ustawienia, Pamięć, wybór składni, edytor motywu) w kolorze przełącznika i czytelne na ciemnym tle

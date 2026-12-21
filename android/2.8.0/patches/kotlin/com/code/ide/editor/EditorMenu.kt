@@ -3,7 +3,6 @@ package com.code.ide.editor
 import com.code.ide.CodeActivity
 
 import android.app.Dialog
-import android.content.res.ColorStateList
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.preference.PreferenceManager
@@ -90,7 +89,7 @@ object EditorMenu {
             }
             line.addView(ImageView(a).apply {
                 setImageResource(AppUi.id(a, icon, "drawable"))
-                imageTintList = ColorStateList.valueOf(secondary)
+                imageTintList = AppUi.tint(a)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }, LinearLayout.LayoutParams(px(24), px(24)).apply { marginEnd = px(16) })
             line.addView(TextView(a).apply {

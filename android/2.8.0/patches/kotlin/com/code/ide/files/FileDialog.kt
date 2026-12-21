@@ -74,7 +74,7 @@ class FileAdapter(private val mContext: Context, private val mFiles: List<FSElem
             text = getItemName(position)
             setTextColor(color(if (dim) "text_secondary" else "text_primary"))
         }
-        v<ImageView>("file_image").apply { setImageResource(item.getIcon()); imageAlpha = if (dim) 110 else 255 }
+        v<ImageView>("file_image").apply { setImageResource(item.getIcon()); imageTintList = AppUi.tint(mContext); imageAlpha = if (dim) 110 else 255 }
         val data = v<View>("file_data")
         val size = item.getSize()
         if (size.isEmpty() && item.getLastModified(DateFormat.getDateFormat(mContext)).isEmpty()) {

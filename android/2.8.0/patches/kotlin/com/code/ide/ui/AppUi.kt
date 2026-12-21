@@ -276,6 +276,23 @@ object AppUi {
     @JvmStatic
     fun fill(c: Context): Int = vivid(c.getColor(android.R.color.system_accent1_200))
 
+    /** [fill] dla ikon (imageTintList). */
+    @JvmStatic
+    fun tint(c: Context): android.content.res.ColorStateList = android.content.res.ColorStateList.valueOf(fill(c))
+
+    /** Pasek ekranu ze strzałką wstecz; strzałka i „⋮” w kolorze [fill] (systemowe ikony paska, więc po każdym układzie). */
+    @JvmStatic
+    fun homeBar(activity: android.app.Activity) {
+        activity.actionBar?.setDisplayHomeAsUpEnabled(true) ?: return
+        val id = activity.resources.getIdentifier("action_bar", "id", "android")
+        val bar = activity.window.decorView.findViewById<View>(id) as? android.widget.Toolbar ?: return
+        val color = fill(activity)
+        bar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            bar.navigationIcon?.mutate()?.setTint(color)
+            bar.overflowIcon?.mutate()?.setTint(color)
+        }
+    }
+
     const val BTN_PRIMARY = 0
     const val BTN_DESTRUCTIVE = 1
     const val BTN_OUTLINED = 2
@@ -289,7 +306,6 @@ object AppUi {
         val c = b.context
         val d = c.resources.displayMetrics.density
         val colors = dialogColors(c)
-        val accent = colors[4]
         val shape = android.graphics.drawable.GradientDrawable().apply {
             cornerRadius = 20 * d
             when (kind) {
@@ -301,7 +317,7 @@ object AppUi {
         b.background = shape
         b.isAllCaps = false
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-        b.setTextColor(when (kind) { BTN_OUTLINED -> accent; BTN_DESTRUCTIVE -> ON_ERROR; else -> Color.WHITE })
+        b.setTextColor(when (kind) { BTN_OUTLINED -> fill(c); BTN_DESTRUCTIVE -> ON_ERROR; else -> Color.WHITE })
         b.minWidth = 0; b.minimumWidth = 0
         b.minHeight = (40 * d).toInt(); b.minimumHeight = (40 * d).toInt()
         b.setPadding((16 * d).toInt(), 0, (16 * d).toInt(), 0)

@@ -67,7 +67,7 @@ class FileActivity : Activity() {
         val addFolder = v<ImageView>("add_folder")
         val home = v<ImageView>("home_folder")
         val up = v<ImageView>("home_up")
-        for (b in listOf(addFolder, home, up)) b.setOnTouchListener(Buttonizer())
+        for (b in listOf(addFolder, home, up)) { b.imageTintList = AppUi.tint(this); b.setOnTouchListener(Buttonizer()) }
 
         if (req.type == DialogType.OPEN) {
             v<View>("new_file_layout").visibility = View.GONE

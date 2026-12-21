@@ -30,6 +30,7 @@ object EditorDrawer {
         // (nowe foldery SAF bez restartu), bez rozwijanej listy nad nagłówkiem szuflady
         val source: TextView = v("filesystem_source")
         val manager = LeftDrawerManager(a, v<RefreshListView>("file_list"), v<ImageView>("home_folder"))
+        source.compoundDrawableTintList = AppUi.tint(a)
         fun show(fs: FileSystem) {
             source.text = FileSystems.label(a, fs)
             source.setCompoundDrawablesRelativeWithIntrinsicBounds(fs.getIcon(), 0, AppUi.id(a, "ic_fs_expand", "drawable"), 0)

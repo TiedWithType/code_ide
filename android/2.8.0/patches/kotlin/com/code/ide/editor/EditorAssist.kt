@@ -222,7 +222,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
         val surface = themeColor(android.R.attr.colorBackgroundFloating, Ui.appColor(activity, "app_background", -0xe0e0e1))
         val primary = Ui.appColor(activity, "text_primary", Ui.primary(activity))
         val secondary = Ui.appColor(activity, "text_secondary", Ui.secondary(activity))
-        val accent = Ui.appColor(activity, "accent_primary", Ui.accent(activity))
+        val accent = AppUi.fill(activity)
 
         val card = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
@@ -240,8 +240,8 @@ class EditorAssist private constructor(private val activity: Activity, private v
             setTextColor(secondary)
             letterSpacing = 0.04f
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        header.addView(iconButton("ic_assist_hide", "assist_hide", secondary) { hideForSession() })
-        header.addView(iconButton("ic_assist_close", "assist_close", secondary) { dismissedAt = wordStart; generation++; hide() })
+        header.addView(iconButton("ic_assist_hide", "assist_hide", accent) { hideForSession() })
+        header.addView(iconButton("ic_assist_close", "assist_close", accent) { dismissedAt = wordStart; generation++; hide() })
         card.addView(header, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(40)))
 
         for (s in list) card.addView(row(s, primary, secondary, accent))

@@ -52,7 +52,7 @@ open class ThemePreferences : com.code.ide.storage.FileTransferActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         pendingExport = savedInstanceState?.getString(STATE_EXPORT)
-        actionBar?.setDisplayHomeAsUpEnabled(true)
+        AppUi.homeBar(this)
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         scroll = ScrollView(this)
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -137,7 +137,7 @@ open class ThemePreferences : com.code.ide.storage.FileTransferActivity() {
             val id = AppUi.id(context, "theme_your_n", "plurals")
             text = if (id != 0) resources.getQuantityString(id, custom.size, custom.size) else "Your themes · " + custom.size
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            setTextColor(color("accent_primary", android.R.attr.colorAccent))   // jak nagłówki w Ustawieniach
+            setTextColor(AppUi.fill(context))   // jak nagłówki w Ustawieniach
             setPadding(dp(16f), dp(20f), dp(16f), dp(6f))
         })
         for (value in custom) {

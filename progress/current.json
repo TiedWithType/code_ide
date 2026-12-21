@@ -3,13 +3,13 @@
  "current_commit": "",
  "progress": 50,
  "step_1": {
-  "desc": "SW1 (2.8.0): przełączniki w wyglądzie i kolorach systemu – AppUi.switch we wszystkich miejscach; BTN2: ten sam kolor w tle głównych przycisków i ramkach pól; ICON1: wyrównana grubość 5 ikon ic_sheet_*; kod, check_apk i build testowy ae3160b8 gotowe",
+  "desc": "SW1 (2.8.0): przełączniki w wyglądzie i kolorach systemu – AppUi.switch we wszystkich miejscach; BTN2: ten sam kolor w tle głównych przycisków i ramkach pól; BTN3: także ikony, teksty przycisków i nagłówki sekcji; ICON1: wyrównana grubość 5 ikon ic_sheet_*; kod, check_apk i build testowy a54cf350 gotowe",
   "done": true,
   "source": "owner 2026-12-21 (zrzuty Ustawień; „apka ma stare przełączniki…”, „ikona aktualizacji odstaje od reszty”)",
   "release": "2.8.0"
  },
  "step_2": {
-  "desc": "SW1/BTN2/ICON1: test na telefonie – DEVICE_TESTS 32–36",
+  "desc": "SW1/BTN2/BTN3/ICON1: test na telefonie – DEVICE_TESTS 32–38",
   "done": false,
   "source": "owner 2026-12-21 (zrzuty Ustawień; „apka ma stare przełączniki…”, „ikona aktualizacji odstaje od reszty”)",
   "release": "2.8.0"

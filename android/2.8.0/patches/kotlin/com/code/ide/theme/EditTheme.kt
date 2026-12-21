@@ -109,11 +109,13 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
         val tools = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.END }
         tools.addView(Button(context, null, android.R.attr.borderlessButtonStyle).apply {
             text = str("theme_export", "Export")
+            setTextColor(AppUi.fill(context))
             setOnClickListener { actions.exportTheme(theme) }
         })
         val base = actions.builtinBase()
         if (base >= 0) tools.addView(Button(context, null, android.R.attr.borderlessButtonStyle).apply {
             text = str("theme_restore", "Restore colors")
+            setTextColor(AppUi.fill(context))
             setOnClickListener { restore(base) }
         })
         body.addView(tools, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
@@ -123,6 +125,7 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
 
     private fun header(text: String) = TextView(context).apply {
         this.text = text
+        setTextColor(AppUi.fill(context))
         setTypeface(typeface, Typeface.BOLD)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
         setPadding(0, dp(14f), 0, dp(6f))

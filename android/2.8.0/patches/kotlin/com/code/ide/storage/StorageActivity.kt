@@ -32,7 +32,7 @@ class StorageActivity : Activity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         title = AppUi.text(this, "storage_title")
-        actionBar?.setDisplayHomeAsUpEnabled(true)
+        AppUi.homeBar(this)
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         setContentView(ScrollView(this).apply { addView(list) })
     }
@@ -182,7 +182,7 @@ class StorageActivity : Activity() {
         val button = if (a == 0) null else ImageView(this).apply {
             setImageResource(a)
             contentDescription = AppUi.text(this@StorageActivity, "storage_saf_remove")
-            imageTintList = android.content.res.ColorStateList.valueOf(ListRows.color(this@StorageActivity, "text_secondary", android.R.attr.textColorSecondary))
+            imageTintList = AppUi.tint(this@StorageActivity)
             scaleType = ImageView.ScaleType.CENTER
             if (onAction != null) {
                 val b = obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackgroundBorderless))
