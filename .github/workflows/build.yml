@@ -55,11 +55,32 @@ jobs:
           echo "rel=$REL" >> "$GITHUB_OUTPUT"
       # BUILD2: narzędzia budujące (apktool, kotlinc, R8, skrypty łatek) bez sekretów – APK bez podpisu; build.sh sprawdza
       # SHA-256 bazy (PREV_SHA256 w apply.py). Podpis osobno: w kroku z kluczem działa tylko apksigner.
+      # AUD3-D4: Bun zamiast Node/npm z obrazu runnera – binarka z własnego repo (bun-tc39-decorators), suma z pliku .sha256
+      # tego samego wydania; bez wydania awaryjnie bun 1.5.0 z npm (wynik i tak weryfikuje cmp emmet.js poniżej)
+      - name: Bun (TiedWithType/bun-tc39-decorators)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUN_TAG: bun-1.5.0_x64_linux
+        run: |
+          mkdir -p "$RUNNER_TEMP/bun-dl" "$RUNNER_TEMP/bin"
+          if ( set -e; gh release download "$BUN_TAG" -R TiedWithType/bun-tc39-decorators -D "$RUNNER_TEMP/bun-dl" --pattern 'bun-1.5.0-*'
+               cd "$RUNNER_TEMP/bun-dl"; f=$(ls | grep -v '\.sha256$' | head -n1); test -n "$f"
+               printf '%s  %s\n' "$(awk '{print $1}' "$f.sha256")" "$f" | sha256sum -c -
+               install -m 755 "$f" "$RUNNER_TEMP/bin/bun" ) && "$RUNNER_TEMP/bin/bun" --version; then
+            echo "Bun z wydania $BUN_TAG"
+          else
+            echo "::warning::brak lub błędne wydanie $BUN_TAG – awaryjnie bun 1.5.0 z npm"
+            rm -f "$RUNNER_TEMP/bin/bun"
+            npm install --prefix "$RUNNER_TEMP/bunnpm" --no-audit --no-fund bun@1.5.0
+            ln -s "$RUNNER_TEMP/bunnpm/node_modules/.bin/bun" "$RUNNER_TEMP/bin/bun"
+          fi
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/bin/bun" --version
       - name: Emmet z adapter.js (= emmet.js w łatkach)
         env:
           REL: ${{ steps.v.outputs.rel }}
         run: |
-          (cd android/emmet && npm ci --ignore-scripts --no-audit --no-fund && node build.cjs "$RUNNER_TEMP/emmet")
+          (cd android/emmet && bun install --frozen-lockfile --ignore-scripts && bun build.cjs "$RUNNER_TEMP/emmet")
           cmp "$RUNNER_TEMP/emmet/emmet.js" "$REL/patches/assets/emmet/emmet.js" || { echo "::error::emmet.js w łatkach ≠ build z android/emmet/adapter.js"; exit 1; }
       - name: Build APK (bez sekretów)
         env:

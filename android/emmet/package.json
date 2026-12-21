@@ -7,7 +7,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "node build.cjs",
-    "test": "node test.cjs && node suggestions.test.cjs"
+    "build": "bun build.cjs",
+    "test": "bun test.cjs && bun suggestions.test.cjs"
   }
 }

@@ -68,12 +68,13 @@ if [ -n "$PREV_APK" ]; then
   case "$T" in "serializacja zgodna"*) ok "karty vs poprzedni APK: $T";; "serializacja: pomini"*) ok "$T";; *) bad "serializacja: $T";; esac
 fi
 
-if command -v node >/dev/null; then
-  E=$(node "$ROOT/android/emmet/test.cjs" "$W/d/assets/emmet/emmet.js" 2>&1 | tail -1)
+JS=$(command -v bun || command -v node)   # AUD3-D4: bun z wydania bun-tc39-decorators (albo Node, jeśli bun niedostępny)
+if [ -n "$JS" ]; then
+  E=$("$JS" "$ROOT/android/emmet/test.cjs" "$W/d/assets/emmet/emmet.js" 2>&1 | tail -1)
   case "$E" in *passed*) ok "Emmet (pakiet z APK): $E";; *) bad "Emmet: $E";; esac
-  E=$(node "$ROOT/android/emmet/suggestions.test.cjs" "$W/d/assets/emmet/emmet.js" 2>&1 | tail -1)
+  E=$("$JS" "$ROOT/android/emmet/suggestions.test.cjs" "$W/d/assets/emmet/emmet.js" 2>&1 | tail -1)
   case "$E" in *passed*) ok "podpowiedzi: $E";; *) bad "podpowiedzi: $E";; esac
-else echo "  —     node niedostępny: testy Emmet pominięte"; fi
+else echo "  —     bun/node niedostępny: testy Emmet pominięte"; fi
 
 H=$(BASE_APK="$APK" sh "$REL/test/run_host_tests.sh" 2>&1 | q | tail -1)   # BASE_APK: rdzeń bufora ze smali tego APK (BufferCore)
 case "$H" in *"TESTY OK"*) ok "testy hosta: $H";; *) bad "testy hosta: $H";; esac

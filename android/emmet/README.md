@@ -13,13 +13,13 @@ Limits: 512 Ki UTF-16 code units per document, 4096 per abbreviation, 256 Ki out
 
 ## Build and test
 
-Requires Node.js. From this directory:
+Requires Bun (the CI uses the build from `TiedWithType/bun-tc39-decorators`; upstream Bun 1.5.0 gives a byte-identical bundle) or Node.js. From this directory:
 
 ```sh
-npm ci --ignore-scripts --no-audit --no-fund
-node build.cjs ../2.0.0/patches/assets/emmet     # bundle + upstream LICENSE (default: the latest release directory)
-npm test                                           # test.cjs + suggestions.test.cjs against that bundle
+bun install --frozen-lockfile --ignore-scripts   # bun.lock; with Node: npm install --ignore-scripts
+bun build.cjs ../2.0.0/patches/assets/emmet      # bundle + upstream LICENSE (default: the latest release directory)
+bun run test                                       # test.cjs + suggestions.test.cjs against that bundle
 ```
 
-A bundle elsewhere can be tested with `node test.cjs PATH/emmet.js`. Changing `adapter.js` means rebuilding the bundle and
+A bundle elsewhere can be tested with `bun test.cjs PATH/emmet.js`. Changing `adapter.js` means rebuilding the bundle and
 adding a case to `test.cjs`.
