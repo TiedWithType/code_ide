@@ -215,6 +215,7 @@ open class ThemePreferences : com.code.ide.storage.FileTransferActivity() {
 
     private fun edit(t: Theme, id: String) {
         editing = id; theme = t; dirty = false
+        com.code.ide.util.GoogleFonts.prefetchSpecs(this, t.getFonts().mapNotNull { com.code.ide.util.GoogleFonts.parse(it) })   // lista czcionek w oknie wyboru: tylko pobrane
         back.set(true)
         title = ThemeIO.name(this, id) ?: str("theme_edit", "Edit Theme")
         lateinit var editor: EditTheme
@@ -266,21 +267,26 @@ open class ThemePreferences : com.code.ide.storage.FileTransferActivity() {
      */
     private fun chooseFont(theme: Theme) {
         val fonts = theme.getFonts()
-        val own = ThemeFonts.entries(fonts)
+        val declared = ThemeFonts.entries(fonts)
+        // na liście tylko czcionki, których można użyć: niepobrane (Google) i nieistniejące wpisy są ukryte
+        val own = declared.filter { entry ->
+            com.code.ide.util.GoogleFonts.parse(entry)?.let { com.code.ide.util.GoogleFonts.typeface(this, it) != null }
+                ?: (com.code.ide.util.FontUtils.themeTypeface(this, listOf(entry)) != null)
+        }
         val owned = ThemeFonts.allOwned(this)
         val user = CustomFonts.list(this).filter { it !in owned }.map { CustomFonts.PREFIX + it }.filter { it !in own }
         val suffix = str("theme_font_theme_suffix", "(theme)")
-        com.code.ide.util.GoogleFonts.prefetchSpecs(this, own.mapNotNull { com.code.ide.util.GoogleFonts.parse(it) })   // wszystkie wpisy dostępne od razu przy wyborze
+        com.code.ide.util.GoogleFonts.prefetchSpecs(this, declared.mapNotNull { com.code.ide.util.GoogleFonts.parse(it) })   // dociągnięcie brakujących (pojawią się po ponownym otwarciu okna)
         // stała kolejność w oknie (wybór przesuwa wpis na początek listy motywu, ale nie w oknie): wg etykiety
         val ownSorted = own.sortedBy { ThemeFonts.label(it).lowercase() }
         val userSorted = user.sortedBy { ThemeFonts.label(it).lowercase() }
         val labels = ownSorted.map { ThemeFonts.label(it) + " " + suffix } + userSorted.map { ThemeFonts.label(it) } + str("theme_font_default", "Restore default (editor font)")
         val values: List<String?> = ownSorted + userSorted + listOf(null)
-        val checked = if (ThemeFonts.usesEditorFont(fonts) || fonts.isEmpty()) values.size - 1 else values.indexOf(own.firstOrNull()).coerceAtLeast(0)
+        val checked = if (ThemeFonts.usesEditorFont(fonts) || own.isEmpty()) values.size - 1 else values.indexOf(own.first()).coerceAtLeast(0)
         AppUi.show(AlertDialog.Builder(this)
             .setTitle(str("theme_font", "Font"))
             .setSingleChoiceItems(labels.toTypedArray<CharSequence>(), checked) { d, which ->
-                theme.setFonts(if (values[which] == null && own.isEmpty()) emptyList() else ThemeFonts.choose(fonts, values[which]))
+                theme.setFonts(if (values[which] == null && declared.isEmpty()) emptyList() else ThemeFonts.choose(fonts, values[which]))
                 dirty = true
                 themeEditor?.refresh()
                 d.dismiss()
