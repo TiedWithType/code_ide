@@ -129,9 +129,13 @@ class Mode(private val name: String) {
 class ModeProvider {
     private val modes = LinkedHashMap<String, Mode>(180)
 
+    /** Zmienia się przy każdej zmianie listy trybów (import/usunięcie trybu własnego): karty z trybem dobranym automatycznie dobierają go od nowa. */
+    @Volatile @JvmField var generation = 0
+
     fun addMode(mode: Mode) {
         modes.remove(mode.getName())
         modes[mode.getName()] = mode
+        generation++
     }
 
     fun getMode(name: String?): Mode? = modes[name]
@@ -141,7 +145,7 @@ class ModeProvider {
 
     fun removeAll() = modes.clear()
 
-    fun removeMode(name: String) { modes.remove(name) }
+    fun removeMode(name: String) { if (modes.remove(name) != null) generation++ }
 
     fun getModeForFile(fileName: String?, firstLine: String?): Mode? = getModeForFile(null, fileName, firstLine)
 

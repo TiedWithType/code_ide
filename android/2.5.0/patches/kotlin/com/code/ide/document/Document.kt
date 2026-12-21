@@ -281,6 +281,7 @@ class Document private constructor() : Serializable {
         mMode = ModeProvider.instance.getMode(modeName)
         mTokenMarker = mMode?.getTokenMarker(context)
         forcedMode = if (mMode != null) modeName else null
+        autoGenPlus1 = 0
         predictable = false   // wybór użytkownika: bez zgadywania z treści
         clearNext = true
     }
@@ -294,6 +295,8 @@ class Document private constructor() : Serializable {
     // muszą oznaczać „jeszcze nie zgadywano / zgadywanie dozwolone”.
     @Transient private var predictedAtPlus1 = 0
     @Transient private var predictBlocked = false
+    // tryb dobrany automatycznie (nazwa pliku / zgadywanie): generacja katalogu trybów + 1; 0 = wybór ręczny albo jeszcze brak
+    @Transient private var autoGenPlus1 = 0
     private var predictedAt: Int
         get() = predictedAtPlus1 - 1
         set(v) { predictedAtPlus1 = v + 1 }
@@ -305,6 +308,10 @@ class Document private constructor() : Serializable {
         PredictContext.guess(text) { ModeProvider.instance.getMode(it) != null }?.let { ModeProvider.instance.getMode(it) }
 
     private fun updateTokenMarker(context: Context) {
+        if (autoGenPlus1 != 0 && autoGenPlus1 - 1 != ModeProvider.instance.generation) {
+            // zmieniła się lista trybów (np. zaimportowano tryb własny dla *.pcss): tryb dobrany automatycznie – od nowa
+            autoGenPlus1 = 0; mTokenMarker = null; mMode = null; predictedAt = -1; predictable = true; clearNext = true
+        }
         if (mTokenMarker != null && !predictable) return
         if (ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(context)
         if (mTokenMarker == null && predictedAt < 0) {
@@ -326,6 +333,7 @@ class Document private constructor() : Serializable {
             // nazwa pliku (+ pierwsza linia: shebang, <?xml); konkretny tryb po nazwie = bez zgadywania
             val first = text.subSequence(0, minOf(text.length, 256)).toString().substringBefore('\n')
             val byName = ModeProvider.instance.getModeForFile(getName(), first)
+            autoGenPlus1 = ModeProvider.instance.generation + 1
             if (byName != null && byName.getName() != PLAIN_MODE) {
                 predictable = false
                 setMode(byName, context)

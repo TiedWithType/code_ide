@@ -1780,7 +1780,15 @@ fun customModesSyn2() {
         val m = com.code.ide.syntax.Mode("demo"); m.setProperty("label", "Demo"); m.setProperty("filenameGlob", "*.demo"); m.init(); MP.addMode(m)
         eq("SYN2: tryb własny po nazwie pliku", MP.getModeForFile("example.demo", "# komentarz")?.getName(), "demo")
         eq("SYN2: tryb własny po ścieżce", MP.getModeForFile("/storage/x/example.demo", "example.demo", null)?.getName(), "demo")
+        val g0 = MP.generation
         MP.removeMode("demo")
+        check("SYN2c: usunięcie trybu zmienia generację katalogu", MP.generation != g0)
+        val g1 = MP.generation; MP.removeMode("demo")
+        eq("SYN2c: usunięcie nieistniejącego bez zmiany", MP.generation, g1)
+        MP.addMode(com.code.ide.syntax.Mode("demo2").apply { setProperty("filenameGlob", "*.pcss"); init() })
+        check("SYN2c: dodanie trybu zmienia generację", MP.generation != g1)
+        eq("SYN2c: *.pcss po imporcie", MP.getModeForFile("a.pcss", "")?.getName(), "demo2")
+        MP.removeMode("demo2")
     }
     eq("SYN2: zły regex", C.validate("<MODE><RULES><SEQ_REGEXP TYPE=\"DIGIT\">(</SEQ_REGEXP></RULES></MODE>".toByteArray()).errors.size, 1)
     eq("SYN2: zły regex w BEGIN", C.validate("<MODE><RULES><SPAN_REGEXP><BEGIN>[a</BEGIN><END>x</END></SPAN_REGEXP></RULES></MODE>".toByteArray()).ok, false)
