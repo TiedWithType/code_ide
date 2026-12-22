@@ -10,12 +10,12 @@ import org.w3c.dom.Element
 
 /** Przypadki tests/cases.xml (EXPECT: 1. wystąpienie tekstu w linii ma typ) i globy nazw plików. Kompilacja z narzędziami z tools (JEditModes). */
 val GLOB_TESTS = arrayOf(
-    "a.r" to "r", "b.R" to "r", "q.sql" to "sql", "p.pls" to "plsql", "m.ml" to "ocaml", "s.sml" to "ml", "x.vue" to "vue",
+    "a.r" to "r", "b.R" to "r", "q.sql" to "sql", "m.ml" to "ocaml", "s.sml" to "ml", "x.vue" to "vue",
     "y.scss" to "scss", "nginx.conf" to "nginx", "main.zig" to "zig", "k.cu" to "cuda", "a.ex" to "elixir", "a.xml" to "xml",
     "a.svg" to "xml", "catalog" to "xml", "a.vh" to "verilog", "a.vhdl" to "vhdl", "a.hxx" to "c++", "a.hlsl" to "hlsl",
     "Makefile" to "makefile", "test.mk" to "makefile", "test.mak" to "makefile", "a.f" to "fortran", "a.fth" to "forth",
-    "a.mm" to "objectivec", "a.vbs" to "vbscript", "a.bas" to "visualbasic", "a.cfc" to "coldfusion", "a.cfs" to "cfscript",
-    "a.p" to "progress", "a.ssi" to "shtml", "a.ssc" to "s+", "a.d.ts" to "typescript", "a.d.mts" to "typescript",
+    "a.mm" to "objectivec", "a.vbs" to "vbscript", "a.bas" to "visualbasic",
+    "a.ssi" to "shtml", "a.ssc" to "s+", "a.d.ts" to "typescript", "a.d.mts" to "typescript",
     "a.d.cts" to "typescript", "x.mjs" to "javascript", "x.cts" to "typescript", "jsconfig.app.json" to "jsonc", "a.xslt" to "xsl",
     "test.ts" to "typescript", "x.tsx" to "tsx", "x.jsx" to "jsx", "x.mts" to "typescript", "x.cjs" to "javascript", "x.rs" to "rust",
     "build.gradle.kts" to "kotlin", "Package.swift" to "swift", "Cargo.toml" to "toml", "query.graphql" to "graphql",

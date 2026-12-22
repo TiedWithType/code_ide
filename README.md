@@ -17,7 +17,7 @@
 
 ## English
 
-**Code IDE** is a code and text editor for Android: tabs, syntax highlighting for 220 languages, Emmet, your own snippets and code blocks, regex search and replace, themes with a colour for every syntax token, and any storage through the system folder picker. It started as a modified build of DroidEdit (André Restivo); since 2.0.0 it is an app of its own, written in Kotlin (`com.code.ide`).
+**Code IDE** is a code and text editor for Android: tabs, syntax highlighting for 200 languages, Emmet, your own snippets and code blocks, regex search and replace, themes with a colour for every syntax token, and any storage through the system folder picker. It started as a modified build of DroidEdit (André Restivo); since 2.0.0 it is an app of its own, written in Kotlin (`com.code.ide`).
 
 ### 3.1.0 “Typecase”
 - **Previews** – Markdown rewritten, JSON as a foldable tree, CSV as a table.
@@ -40,7 +40,7 @@ minSdk 31, targetSdk 34, same signing key as 1.0.0. **Data saved by 1.x (tabs, r
 - **Files** – UTF-8 only (other encodings open read-only), coloured file list, clearer storage chooser.
 
 ### What it can do
-Edit UTF-8 text and code with tabs, undo/redo, line actions (move, duplicate, sort, case, comment), regex search and replace, highlighting for 220 languages, Emmet 2.4.11 in HTML/CSS/JSX, your own Emmet snippets and code blocks with fields, mirrors and variables, configurable keyboard shortcuts, files in device storage, app storage and folders of other apps (SD card, USB, cloud, Termux), sharing, preview of HTML, Markdown and SVG, home-screen shortcuts, session recovery.
+Edit UTF-8 text and code with tabs, undo/redo, line actions (move, duplicate, sort, case, comment), regex search and replace, highlighting for 200 languages, Emmet 2.4.11 in HTML/CSS/JSX, your own Emmet snippets and code blocks with fields, mirrors and variables, configurable keyboard shortcuts, files in device storage, app storage and folders of other apps (SD card, USB, cloud, Termux), sharing, preview of HTML, Markdown and SVG, home-screen shortcuts, session recovery.
 
 ### What it cannot do (yet)
 No code completion, linting, building or running code; no Git (pair it with a Git app), terminal or search across files; no editing of non-UTF-8 files or files over 1 MB; no split view, multiple cursors or code folding. Planned for 2.x: select next occurrence, jump to matching bracket, JSON formatting, symbol navigation.
@@ -49,6 +49,7 @@ No code completion, linting, building or running code; no Git (pair it with a Gi
 Themes, fonts, syntax modes, Emmet snippets and code blocks are added as one ZIP: **Settings → Plugins → Import plugin (ZIP)**. Your own can be saved there with **Export as plugin**. Ready-made plugins, instructions and the file format: [docs/README.md](docs/README.md).
 
 - [Starter pack](docs/plugins/starter-pack.zip) – 5 themes, 4 syntax modes, 69 Emmet snippets, 135 code blocks
+- [Rare languages](docs/plugins/rare-languages.zip) – 19 less common languages (from 3.2.0; earlier versions have them built in)
 - [Preset](docs/plugins/preset.zip) – 137 snippets and blocks for 12 languages
 - [Visual Impressions](docs/plugins/visual-impressions.zip) – 8 dark themes
 - [Example plugin](docs/plugins/example.zip) – a template with one item of every kind; its shortcuts:
@@ -75,7 +76,7 @@ Sources of one release: `android/<version>/` (`build.sh`, `patches/apply.py`, Ko
 
 ## Polski
 
-**Code IDE** to edytor kodu i tekstu na Androida: karty, kolorowanie składni 220 języków, Emmet, własne snippety i bloki kodu, szukanie i zamiana z wyrażeniami regularnymi, motywy z kolorem dla każdego tokenu składni i dowolna pamięć przez systemowy wybór folderu. Powstał jako zmodyfikowany DroidEdit (André Restivo); od 2.0.0 to osobna aplikacja napisana w Kotlinie (`com.code.ide`).
+**Code IDE** to edytor kodu i tekstu na Androida: karty, kolorowanie składni 200 języków, Emmet, własne snippety i bloki kodu, szukanie i zamiana z wyrażeniami regularnymi, motywy z kolorem dla każdego tokenu składni i dowolna pamięć przez systemowy wybór folderu. Powstał jako zmodyfikowany DroidEdit (André Restivo); od 2.0.0 to osobna aplikacja napisana w Kotlinie (`com.code.ide`).
 
 ### 3.1.0 „Typecase”
 - **Podglądy** – Markdown napisany od nowa, JSON jako zwijane drzewo, CSV jako tabela.
@@ -98,7 +99,7 @@ minSdk 31, targetSdk 34, ten sam klucz podpisu co 1.0.0. **Dane zapisane przez 1
 - **Pliki** – tylko UTF-8 (inne kodowania tylko do odczytu), kolorowa lista plików, czytelniejszy wybór pamięci.
 
 ### Co potrafi
-Edycja tekstu i kodu UTF-8 w kartach, cofanie/ponawianie, akcje na liniach (przenieś, duplikuj, sortuj, wielkość liter, komentarz), szukanie i zamiana z regex, kolorowanie 220 języków, Emmet 2.4.11 w HTML/CSS/JSX, własne snippety Emmet i bloki kodu z polami, lustrami i zmiennymi, własne skróty klawiszowe, pliki w pamięci urządzenia, pamięci aplikacji i folderach innych aplikacji (karta SD, USB, chmura, Termux), udostępnianie, podgląd HTML, Markdown i SVG, skróty na ekranie głównym, odzyskiwanie sesji.
+Edycja tekstu i kodu UTF-8 w kartach, cofanie/ponawianie, akcje na liniach (przenieś, duplikuj, sortuj, wielkość liter, komentarz), szukanie i zamiana z regex, kolorowanie 200 języków, Emmet 2.4.11 w HTML/CSS/JSX, własne snippety Emmet i bloki kodu z polami, lustrami i zmiennymi, własne skróty klawiszowe, pliki w pamięci urządzenia, pamięci aplikacji i folderach innych aplikacji (karta SD, USB, chmura, Termux), udostępnianie, podgląd HTML, Markdown i SVG, skróty na ekranie głównym, odzyskiwanie sesji.
 
 ### Czego (jeszcze) nie potrafi
 Bez podpowiadania kodu, lintowania, budowania i uruchamiania; bez Gita (używaj z aplikacją Git), terminala i szukania w wielu plikach; bez edycji plików spoza UTF-8 i plików ponad 1 MB; bez podziału ekranu, wielu kursorów i zwijania kodu. W planie 2.x: zaznacz następne wystąpienie, skok do pary nawiasu, formatowanie JSON, nawigacja po symbolach.
@@ -107,6 +108,7 @@ Bez podpowiadania kodu, lintowania, budowania i uruchamiania; bez Gita (używaj 
 Motywy, czcionki, składnie, snippety Emmet i bloki kodu dodaje się jednym plikiem ZIP: **Ustawienia → Pluginy → Importuj plugin (ZIP)**. Własne zapiszesz tam przez **Eksportuj jako plugin**. Gotowe pluginy, instrukcja i format plików: [docs/README.md](docs/README.md#polski).
 
 - [Pakiet startowy](docs/plugins/starter-pack.zip) – 5 motywów, 4 składnie, 69 snippetów Emmet, 135 bloków kodu
+- [Rzadkie języki](docs/plugins/rare-languages.zip) – 19 rzadszych języków (od 3.2.0; wcześniejsze wersje mają je wbudowane)
 - [Preset](docs/plugins/preset.zip) – 137 snippetów i bloków dla 12 języków
 - [Visual Impressions](docs/plugins/visual-impressions.zip) – 8 ciemnych motywów
 - [Plugin przykładowy](docs/plugins/example.zip) – wzór z jednym elementem każdego rodzaju; jego skróty:

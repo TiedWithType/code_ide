@@ -43,5 +43,17 @@
   "done": false,
   "source": "owner 2026-12-22",
   "release": "3.2.0"
+ },
+ "step_7": {
+  "desc": "GFONT2 (3.2.0): czcionki Google z manifestu pluginu pobierane i sprawdzane przy instalacji (pasek postępu x/y, anulowanie, lista błędów z powodem, ponów / zainstaluj mimo to); gdy Usługi Google Play nie znają czcionki (np. Geom) albo ich nie ma – prosto z fonts.googleapis.com; komunikat z konkretnym powodem",
+  "done": false,
+  "source": "owner 2026-12-22",
+  "release": "3.2.0"
+ },
+ "step_8": {
+  "desc": "CMT1 (3.2.0): „Komentarz” (Ctrl+/) nie działał w większości języków od 2.0.0 (6 z 207), a w składniach z pluginów wcale; poprawione, test hosta CommentModes",
+  "done": false,
+  "source": "session 2026-12-22",
+  "release": "3.2.0"
  }
 }

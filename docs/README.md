@@ -7,6 +7,7 @@
 | [`starter-pack.zip`](plugins/starter-pack.zip) | 5 themes (3 with Google Fonts), 4 syntax modes, 69 Emmet snippets, 135 code blocks / 5 motywów (3 z czcionkami Google), 4 składnie, 69 snippetów Emmet, 135 bloków kodu |
 | [`preset.zip`](plugins/preset.zip) | only snippets: 137 entries for 12 languages; all its shortcuts are also in the starter pack / same snippety: 137 wpisów dla 12 języków; wszystkie te skróty są też w pakiecie startowym |
 | [`visual-impressions.zip`](plugins/visual-impressions.zip) | 8 dark themes / 8 ciemnych motywów |
+| [`rare-languages.zip`](plugins/rare-languages.zip) | 19 less common languages that were built in up to 3.1.0 (needs 3.2.0) / 19 rzadszych języków, do 3.1.0 wbudowanych (wymaga 3.2.0) |
 | [`example.zip`](plugins/example.zip) | one item of every kind – a template for your own plugin / po jednym elemencie każdego rodzaju – wzór własnego pluginu |
 
 Sources / źródła: [`plugins/`](plugins/). Files to open in the editor / pliki do otwarcia w edytorze: [`examples/`](examples/) (`demo.min.js`, `emmet.min.js` – very long lines / bardzo długie linie; Emmet: MIT).
@@ -49,7 +50,7 @@ blocks/    *.json   (code blocks)
 ```
 
 - Required: `name`, `author`, `version` and at least one file field. Names are shown in the app; values are file names. Files not listed are ignored.
-- **`fonts`**: a file, or `google:<Family>[:<weight 100–900>[:italic]]`, downloaded on first use (needs Google Play services).
+- **`fonts`**: a file, or `google:<Family>[:<weight 100–900>[:italic]]`, downloaded and checked when the plugin is installed (needs internet; before 3.2.0 on first use and only with Google Play services). If one cannot be downloaded, the app gives the reason and lets you try again or install without it.
 - **Theme**: `background` and `colors` (`#RRGGBB`). `colors.NULL` (plain text) is required; the other 18 tokens fall back to their group (`COMMENT3` → `COMMENT1`), then to `NULL`. `fonts` lists names from the manifest or built-in fonts; the first available one is used. `"readonly": true`: the theme can be selected, but not edited or copied.
 - **Snippets and blocks**: `snippets` → language → shortcut → `{ "body", "group" }`; `groups` lists the groups. `*` means all languages. `"readonly": true` in an entry or at the top of the file makes entries view-only.
 - **Syntax**: a jEdit mode. The file name is the mode name; file patterns come from the `filenameGlob` / `firstlineGlob` properties. `DELEGATE="css::MAIN"` uses another mode; if that mode is missing, the plugin stays turned off until you add it.
@@ -62,6 +63,9 @@ Limits: ZIP 32 MB (64 MB unpacked, 500 files), 32 themes, 32 syntax modes, 10 fo
 - **Snippets**: HTML building blocks that compose – `landing:<title>` → `hero:Witaj` + `cards:3`, `form-login`, `tbl:<cols>x<rows>` – CSS, SCSS, JSX and XML shorthands; blocks for JS, TS, Kotlin, Java, Python, shell, SQL, Markdown, CSS, smali and all languages.
 
 Variables in `<…>` take what you type; if you stop early (`cls:`), they become fields you fill with Tab.
+
+### Rare languages
+APDL, CFScript, CLIPS, ColdFusion, Great Cow BASIC, Inform, Informix 4GL, LilyPond, Logtalk, Maple, OmniMark, PL/I, PL/SQL, POV-Ray, Progress 4GL, PV-WAVE, REBOL, Stata, Visual FoxPro. From 3.2.0 these files open without colors until you install the plugin; versions up to 3.1.0 refuse it, because they have these languages built in. The modes come from jEdit (GPL), as do the built-in ones.
 
 ### Visual Impressions
 Ember Forge, Deep Lagoon, Midnight Ink, Moss & Stone, Neon Arcade, Arctic Dusk, Espresso, Sakura Ink. In both theme sets the contrast against the background is text ≥ 7:1, code ≥ 4.5:1, comments ≥ 3:1.
@@ -81,7 +85,7 @@ Plugin instaluje się w całości albo wcale; błąd podaje plik i powód. Impor
 Najprościej: utwórz motywy, snippety i bloki w aplikacji, potem **Pluginy → Eksportuj jako plugin**. Ręcznie: ZIP z `manifest.json` w folderze głównym (albo w jedynym folderze) i plikami w stałych folderach – układ i przykład manifestu są w części angielskiej.
 
 - Wymagane: `name`, `author`, `version` i co najmniej jedno pole z plikami. Nazwy widać w aplikacji, wartości to nazwy plików. Pliki spoza manifestu są pomijane.
-- **`fonts`**: plik albo `google:<Rodzina>[:<grubość 100–900>[:italic]]`, pobierana przy pierwszym użyciu (wymaga usług Google Play).
+- **`fonts`**: plik albo `google:<Rodzina>[:<grubość 100–900>[:italic]]`, pobierana i sprawdzana przy instalacji pluginu (wymaga internetu; przed 3.2.0 przy pierwszym użyciu i tylko z Usługami Google Play). Gdy którejś nie da się pobrać, aplikacja podaje powód i pozwala ponowić albo zainstalować plugin bez niej.
 - **Motyw**: `background` i `colors` (`#RRGGBB`). `colors.NULL` (zwykły tekst) jest wymagany; brak innego z 18 tokenów = kolor grupy (`COMMENT3` → `COMMENT1`), potem `NULL`. `fonts` to nazwy z manifestu lub czcionki wbudowane; działa pierwsza dostępna. `"readonly": true`: motyw można wybrać, ale nie edytować ani kopiować.
 - **Snippety i bloki**: `snippets` → język → skrót → `{ "body", "group" }`; `groups` wymienia grupy. `*` to wszystkie języki. `"readonly": true` we wpisie albo na początku pliku = tylko podgląd.
 - **Składnia**: tryb jEdit. Nazwa pliku to nazwa trybu; wzorce plików są we właściwościach `filenameGlob` / `firstlineGlob`. `DELEGATE="css::MAIN"` używa innego trybu; gdy go brakuje, plugin pozostaje wyłączony, dopóki go nie dodasz.
@@ -94,6 +98,9 @@ Limity: ZIP 32 MB (64 MB po rozpakowaniu, 500 plików), 32 motywy, 32 składnie,
 - **Snippety**: klocki HTML składane w większe całości – `landing:<title>` → `hero:Witaj` + `cards:3`, `form-login`, `tbl:<cols>x<rows>` – skróty CSS, SCSS, JSX i XML; bloki dla JS, TS, Kotlina, Javy, Pythona, powłoki, SQL, Markdown, CSS, smali i wszystkich języków.
 
 Zmienne `<…>` przyjmują wpisany tekst; jeśli skończysz wcześniej (`cls:`), stają się polami do uzupełnienia Tabem.
+
+### Rzadkie języki
+APDL, CFScript, CLIPS, ColdFusion, Great Cow BASIC, Inform, Informix 4GL, LilyPond, Logtalk, Maple, OmniMark, PL/I, PL/SQL, POV-Ray, Progress 4GL, PV-WAVE, REBOL, Stata, Visual FoxPro. Od 3.2.0 takie pliki otwierają się bez kolorów, dopóki nie zainstalujesz pluginu; wersje do 3.1.0 go odrzucają, bo mają te języki wbudowane. Tryby pochodzą z jEdita (GPL), tak jak wbudowane.
 
 ### Visual Impressions
 Ember Forge, Deep Lagoon, Midnight Ink, Moss & Stone, Neon Arcade, Arctic Dusk, Espresso, Sakura Ink. W obu zestawach motywów kontrast względem tła: tekst ≥ 7:1, kod ≥ 4,5:1, komentarze ≥ 3:1.
