@@ -1,23 +1,41 @@
 {
- "last_commit": "671dae5",
- "current_commit": "",
+ "last_commit": "a5ea3d5",
+ "current_commit": "4268669",
  "progress": 100,
  "step_1": {
-  "desc": "EMM-TS (2.7.0): Emmet bez zawieszania – adapter w TypeScript (android/emmet/src), liniowy skaner kontekstu, ograniczone dopasowanie nazw, limit czasu i restart silnika, onRenderProcessGone we wszystkich WebView, target chrome100 z kontrolą wersji; kod, testy hosta i porównanie z 2.6.0 gotowe",
+  "desc": "SW1 (3.0.0): przełączniki w wyglądzie i kolorach systemu – AppUi.switch we wszystkich miejscach; BTN2: ten sam kolor w tle głównych przycisków i ramkach pól; BTN3: także ikony (bez paska edytora), teksty przycisków i nagłówki sekcji; ICON1: wyrównana grubość 5 ikon ic_sheet_*; kod, check_apk i build testowy e9e58520 gotowe",
   "done": true,
-  "source": "owner 2026-12-21 („tak, zakres 1-5, target chrome100+ o ile to możliwe”)",
-  "release": "2.7.0"
+  "source": "owner 2026-12-21 (zrzuty Ustawień; „apka ma stare przełączniki…”, „ikona aktualizacji odstaje od reszty”)",
+  "release": "3.0.0"
  },
  "step_2": {
-  "desc": "EMM-TS: build testowy 2.7.0 i test na telefonie: DEVICE_TESTS 26–28 ok (punkt o starym WebView usunięty na życzenie właściciela)",
+  "desc": "3.0.0: test na telefonie APK 1–6 – DEVICE_TESTS 32–78 potwierdzone",
   "done": true,
-  "source": "owner 2026-12-21 („tak, zakres 1-5, target chrome100+ o ile to możliwe”)",
-  "release": "2.7.0"
+  "source": "owner 2026-12-21 (zrzuty Ustawień; „apka ma stare przełączniki…”, „ikona aktualizacji odstaje od reszty”)",
+  "release": "3.0.0"
  },
  "step_3": {
-  "desc": "DLG1: odstępy w oknach z polami (Przejdź do wiersza, import trybu składni, zmiana nazwy, owijanie Emmet) – AppUi.fieldBox i buttonBar; HELP-VER: numer wersji w nagłówku Pomocy z apply.py; telefon: DEVICE_TESTS 29–31 ok",
+  "desc": "PREVIEW1 + GROUP-DEL: „Podgląd” (HTML w przeglądarce, Markdown i SVG w aplikacji), usuwanie grupy z wpisami po potwierdzeniu, testy hosta, APK 1",
   "done": true,
-  "source": "owner 2026-12-21 (zrzut „Przejdź do wiersza”)",
-  "release": "2.7.0"
+  "source": "owner 2026-12-22 (projekt 3.0.0 “Typecase” zaakceptowany)",
+  "release": "3.0.0"
+ },
+ "step_4": {
+  "desc": "PLUG-CORE: manifest, ZIP, walidacja, zależności, magazyn, warstwy snippetów, pluginy zintegrowane – z testami hosta",
+  "done": true,
+  "source": "owner 2026-12-22 (projekt 3.0.0 “Typecase” zaakceptowany)",
+  "release": "3.0.0"
+ },
+ "step_5": {
+  "desc": "PLUG-UI: ekran Pluginy, podpięcie list, „Eksportuj jako plugin”, przejęcie danych 2.x, usunięcie ręcznego importu, APK 2",
+  "done": true,
+  "source": "owner 2026-12-22 (projekt 3.0.0 “Typecase” zaakceptowany)",
+  "release": "3.0.0"
+ },
+ "step_6": {
+  "desc": "PLUG-DOCS: pomoc, README, pakiet startowy, preset i motywy z docs jako pluginy, audyt przed wydaniem (13 zgłoszeń: 12 poprawionych, 1 odrzucone), APK 3",
+  "done": true,
+  "source": "owner 2026-12-22 (projekt 3.0.0 “Typecase” zaakceptowany)",
+  "release": "3.0.0"
  }
 }
