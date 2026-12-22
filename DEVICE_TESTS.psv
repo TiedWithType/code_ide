@@ -34,3 +34,4 @@
 33|ok|3.3.0|pluginy|Lista Pluginy i przeglądarka: nazwy bez wersji; wersja jest po dotknięciu pluginu
 34|ok|3.3.0|pluginy|Aktualizacja Snippet Library 1.0 → 1.1: po wejściu do przeglądarki plugin jest w grupie Aktualizacje, na liście Pluginy ma „Dostępna aktualizacja”; po pobraniu bloków jest 136 (nowy debounce:<name> w JavaScript), własne zmiany zostają, informacja o aktualizacji znika
 35|ok|3.3.0|pluginy|Przeglądarka pluginów: po obrocie ekranu zostaje wpisany tekst wyszukiwania, a lista dociąga się także przy obrocie w trakcie odświeżania
+36|n|3.3.0|motywy|Wygląd → Motywy: „Wybierz motyw” i „Edytuj motyw” mają opisy, nie nazwy theme_pick_summary / theme_edit_summary

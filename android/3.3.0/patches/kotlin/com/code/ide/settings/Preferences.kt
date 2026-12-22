@@ -161,9 +161,12 @@ class Preferences : Activity() {
 
     private fun appearance() {
         header("plugins_themes")
-        for ((icon, name, mode) in listOf(Triple("ic_set_theme", "theme_pick", ThemePreferences.PICK), Triple("ic_menu_add_snippet", "theme_create", ThemePreferences.CREATE),
-                Triple("ic_menu_edit", "theme_edit", ThemePreferences.EDIT)))
-            link(icon, name, name + "_summary") { startActivity(Intent(this, ThemePreferences::class.java).putExtra(ThemePreferences.EXTRA_MODE, mode)) }
+        // pełne nazwy napisów (nie sklejane) – apply.py sprawdza, czy każdy "…_summary" istnieje
+        fun theme(icon: String, name: String, summary: String, mode: String) =
+            link(icon, name, summary) { startActivity(Intent(this, ThemePreferences::class.java).putExtra(ThemePreferences.EXTRA_MODE, mode)) }
+        theme("ic_set_theme", "theme_pick", "theme_pick_summary", ThemePreferences.PICK)
+        theme("ic_menu_add_snippet", "theme_create", "theme_create_summary", ThemePreferences.CREATE)
+        theme("ic_menu_edit", "theme_edit", "theme_edit_summary", ThemePreferences.EDIT)
         header("pref_font_face")
         // Czcionka edytora
         FontUtils.selected(this)   // nazwa z 2.x („DM Mono”) → czcionka z pluginu

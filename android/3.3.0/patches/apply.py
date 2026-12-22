@@ -281,6 +281,10 @@ def texts_pack(R, P):
     code = '\n'.join(rd(f) for f in KOTLIN_SRC.rglob('*.kt'))
     named = set(re.findall(r'(?:AppUi\.text|Texts\.(?:get|format))\((?:[^,()"]|\([^()]*\))+, "(\w+)"[,)]', code))
     assert len(named) > 60 and named <= set(texts), sorted(named - set(texts))
+    # nazwy podawane przez pomocnicze funkcje (link, row): brak pokazałby na ekranie sam klucz; sklejanie ukryłoby go przed kontrolą
+    summaries = set(re.findall(r'"(\w+_summary)"', code))
+    assert len(summaries) > 15 and summaries <= set(texts), sorted(summaries - set(texts))
+    assert not re.search(r'\+ "_summary"|\}_summary"', code), 'sklejana nazwa napisu'
     refs = {n for f in [R/'AndroidManifest.xml', *R.glob('res/**/*.xml')] for n in re.findall(r'@string/(\w+)', rd(f))}
     keep = {k: texts[k] for k in sorted(refs)} | {'texts_language': ['en', 'pl']}
     public = R/'res/values/public.xml'; s = rd(public)
