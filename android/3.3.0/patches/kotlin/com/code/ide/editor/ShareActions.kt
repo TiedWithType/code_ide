@@ -9,7 +9,6 @@ import android.content.Intent
 import android.webkit.MimeTypeMap
 import android.widget.Toast
 import com.code.ide.document.Document
-import com.code.ide.R
 import com.code.ide.ui.AppUi
 import com.code.ide.storage.StorageAccess
 import java.io.File
@@ -25,7 +24,7 @@ fun send(activity: CodeActivity, doc: Document?) {
     val path = if (doc.isLocal()) doc.getPath() else fsFile.localPath
     val file = path?.let { File(it) }?.takeIf { it.isFile }
     if (file == null) {
-        Toast.makeText(activity.applicationContext, activity.getText(R.string.external_save_file_first), Toast.LENGTH_SHORT).show()
+        Toast.makeText(activity.applicationContext, com.code.ide.ui.AppUi.text(activity, "external_save_file_first"), Toast.LENGTH_SHORT).show()
         return
     }
     try {

@@ -12,3 +12,4 @@
 11|n|3.3.0|pluginy|Nowe pluginy (Snippet Library, Theme Collection, Google Fonts Pack, Extra Syntax, Rare languages) instalują się i działają: snippet, motyw z czcionką, krój, składnia .env
 12|n|3.3.0|pomoc|Pomoc → Ustawienia: opis przeglądarki, repozytoriów i budowy manifestu; strona główna pokazuje 3.3.0
 13|n|3.3.0|ogólne|Po aktualizacji z 3.2.0: otwarte karty, motyw, czcionka i pluginy zostają; menu, okna plików, pasek i Ustawienia działają (numery zasobów są teraz wpisane w kod)
+14|n|3.3.0|teksty|Napisy czytane z nowego pliku: menu, okna, Ustawienia, Pluginy i komunikaty (np. zapis pliku, plik istnieje) bez surowych nazw typu generic_cancel; po zmianie języka systemu na angielski i z powrotem wszystko jest w jednym języku

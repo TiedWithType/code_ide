@@ -19,10 +19,6 @@ import kotlin.math.pow
 
 /** Toast with a title (layout toast_layout: android:id/title + android:id/message). */
 object Alert {
-    @JvmStatic fun show(context: Context, title: Int, message: Int) = show(context, context.getString(title), context.getString(message))
-    @JvmStatic fun show(context: Context, title: Int, message: String?) = show(context, context.getString(title), message)
-    @JvmStatic fun show(context: Context, title: String?, message: Int) = show(context, title, context.getString(message))
-
     @JvmStatic
     fun show(context: Context, title: String?, message: String?) {
         try {

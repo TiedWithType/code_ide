@@ -1,12 +1,13 @@
-# Code IDE 3.2.0
+# Code IDE 3.3.0
 
-Baza: Release v3.1.0. Zakres: `progress/current.json`. Build testowy: 759 808 B (3.1.0: 855 519 B, −11%), SHA-256 `75c5686af6b47f6aff3af3fb76a5e83a42652fc888dc4f863fb2dcaff0be231e`; na telefonie sprawdzony (testy 1–13 ok, 2026-12-22). Po tym teście doszła jedna poprawka: `CustomFonts.recover` tylko raz na proces (czcionka wczytywana w innym wątku nie jest brana za ślad awarii) – sprawdzona kompilacją i `check_apk.sh`, nie na telefonie (build `92046864…`). Release v3.2.0 (CI, commit `4aabcc6`): 759 808 B, SHA-256 `f80ddf6282cfcde2912623d42bb6b36a245b7f8c1cbe84459aa1ca593039d8a6`, `verify_release.sh` OK.
+Baza: Release v3.2.0. Zakres: `progress/current.json`. Build testowy: 719 758 B (3.2.0: 759 808 B, −5%), SHA-256 `6ff892e6170f20af23858f0a3220ff5ef7e85bb88a16bc3bc6474d19174a42d9`; na telefonie niesprawdzony (punkty w `DEVICE_TESTS.psv`).
 
-- **GFONT2** – czcionki `google:` z pluginu pobierane i sprawdzane przy instalacji: okno z paskiem i x/y, anulowanie, przy błędach lista z powodami (Ponów / Zainstaluj mimo to / Anuluj). Najpierw Usługi Google Play; gdy ich nie ma albo nie znają czcionki – `fonts.googleapis.com` (tylko pliki TTF/OTF z `fonts.gstatic.com`, bez przekierowań, limit 5 MB). Powód: spis Usług Google Play jest osobny i niepełny (brakuje np. Geom z grudnia 2025). Komunikat błędu podaje konkretny powód.
-- **CMT1** – Ctrl+/ działał od 2.0.0 tylko w 6 z 207 trybów i wcale w składniach z pluginów; teraz znaki komentarza z `ModeProvider`.
-- **SYN-EXT** – 19 rzadkich składni przeniesionych do `docs/plugins/rare-languages.zip`; bez pluginu te pliki nie mają kolorów.
-- Lista języków nowego bloku kodu zawiera składnie z pluginów.
-- **SIZE-PATHS**, **SIZE-ICONS** – krótkie ścieżki zasobów (`aapt2 optimize --shorten-resource-paths`), współrzędne ikon zaokrąglone do liczb całkowitych (`round_icons`).
-- **AUD4** – FileShare tylko do odczytu; pobieranie aktualizacji i API: każdy adres sprawdzany, tylko trzy hosty GitHuba; awaria przy wczytaniu czcionki Google usuwa plik; `*.part` sprzątane; tytuł okna usuwania motywu; długa linia nie jest analizowana od nowa przy każdym przewinięciu.
-- **AUD5** – limit czasu Emmeta liczony od początku wykonania; Pomoc bez pętli po awarii WebView; wspólny budżet kroków dopasowania nazw; równe marginesy okien Znajdź i Symbole.
-- **AUD6** – nieaktualny identyfikator pliku SAF wyszukiwany po nazwie; anulowane listowanie kończy odświeżanie; bramka wydania sprawdza wersję kroków; brak bun/node = błąd `check_apk.sh`.
+- **PLUG-ORG** – pluginy w `plugins/<grupa>/<nazwa>/`, ZIP obok katalogu, spis `plugins/config.json`; budowanie i kontrola `tools/pack_plugins.py`. Snippety i bloki, motywy z czcionkami oraz paczki czcionek scalone. `docs/plugins/rare-languages.zip` zostaje pod starym adresem (link w Pomocy i opisie 3.2.0).
+- **PLUG-BROWSE**, **PLUG-REPOS** – `PluginCatalogActivity` (wyszukiwanie, filtr, instalacja, aktualizacje, repozytoria), `PluginCatalog` (adresy i spis), `PluginRepos` (pamięć podręczna, pobieranie), `Https` (wspólne z `Updater`).
+- **PLUG-DOC** – format manifestu i własnego repozytorium w `plugins/README.md` i w Pomocy, `plugins/template/`.
+- **THEME-MENU**, **THEME-NEW** – grupa Motywy; jeden ekran z trybem wyboru, tworzenia i edycji; nowy motyw to szkic do chwili zapisu; „Na podstawie” zamiast „Kopiuj motyw…”.
+- **FONT-PICK** – `AppUi.pick`: wspólne okno wyboru czcionki (Wygląd, edytor motywu) i podstawy motywu.
+- **SET-CARDS** – grupy i ikony w Wyglądzie i Edytorze.
+- **SIZE-R** – jeden `classes.dex`: numery zasobów z `public.xml` wpisuje kompilator (`build_kotlin.sh`), klas `R` w APK nie ma. Baza następnego wydania ma tylko `smali/`, które `build.sh` usuwa w całości.
+- **SIZE-STR** – napisy w `patches/texts.json` (nazwa: [EN, PL]) → `assets/texts/{names,en,pl}`, czytane przez `ui/Texts.kt`. W `resources.arsc` zostają napisy z manifestu i układów, liczba mnoga i `texts_language` (język wybiera Android).
+- **CI-HARD** – suma Buna przypięta w `build.yml` (zapas: oficjalna paczka npm z sumą SHA-512); `emulator-smoke` podpisuje nowy i poprzedni APK kluczem jednorazowym, bez sekretów.

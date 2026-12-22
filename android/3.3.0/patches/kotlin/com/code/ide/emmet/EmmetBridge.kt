@@ -298,10 +298,7 @@ object EmmetBridge {
         text(context, key)?.let { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
     }
 
-    private fun text(context: Context, key: String): String? {
-        val id = context.resources.getIdentifier("emmet_$key", "string", context.packageName)
-        return if (id != 0) context.getString(id) else null
-    }
+    private fun text(context: Context, key: String): String? = com.code.ide.ui.Texts.get(context, "emmet_$key")
 
     /** Działający silnik aktywności albo null (WebView niedostępny, za stary lub uszkodzony). */
     private fun usable(activity: Activity): Engine? {

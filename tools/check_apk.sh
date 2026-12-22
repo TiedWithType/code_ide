@@ -40,7 +40,19 @@ mkdir "$W/dex" "$W/d8" && (cd "$W/dex" && unzip -q "$APK" 'classes*.dex') && N=$
 CN=$(sed -n "s/^CODENAME = '\([^']*\)'.*/\1/p" "$REL/patches/apply.py")   # pomoc: numer i nazwa kodowa wydania (3.0.0 pokazywało “Quill”)
 H=$(grep -rhoE '[Vv]ersion [0-9.]+ “[^”]*”|Help for version [0-9.]+' "$W/d/assets/help" | sort | tr '\n' ';')
 [ "$H" = "Help for version ${VER#* };Version ${VER#* } “$CN”;version ${VER#* } “$CN”;" ] && ok "pomoc: ${VER#* } “$CN”" || bad "pomoc: $H (oczekiwano ${VER#* } “$CN”)"
-grep -rl "$(printf '\342\200\213')" "$W/d/res"/values*/strings.xml >/dev/null 2>&1 && bad "U+200B w napisach" || ok "brak U+200B"
+grep -rl "$(printf '\342\200\213')" "$W/d/res"/values*/strings.xml $(ls -d "$W/d/assets/texts" 2>/dev/null) >/dev/null 2>&1 && bad "U+200B w napisach" || ok "brak U+200B"
+if [ -f "$REL/patches/texts.json" ]; then   # SIZE-STR (3.3.0): assets/texts = patches/texts.json, język w zasobach EN i PL
+  T=$(python3 -I - "$W/d" "$REL/patches/texts.json" 2>&1 <<'PY'
+import json, pathlib, re, sys
+d = pathlib.Path(sys.argv[1]); want = json.load(open(sys.argv[2], encoding='utf-8'))
+n, en, pl = ((d/'assets/texts'/f).read_text(encoding='utf-8').split('\0') for f in ('names', 'en', 'pl'))
+assert {k: [a, b] for k, a, b in zip(n, en, pl, strict=True)} == want, 'treść inna niż texts.json'
+for f, lang in (('values', 'en'), ('values-pl', 'pl')):
+    assert f'name="texts_language">{lang}<' in (d/'res'/f/'strings.xml').read_text(encoding='utf-8'), f
+print(f'{len(want)} napisów EN i PL')
+PY
+) && ok "assets/texts: $T" || bad "assets/texts: $(echo "$T" | tail -1)"
+fi
 
 if grep -q -- "--self-test" "$REL/patches/apply.py"; then   # CR11: łatki smali (drop_dead_blocks; do 2.0.0, AUD2-7 usunął)
   T=$(python3 -I "$REL/patches/apply.py" --self-test 2>&1 | tail -1)

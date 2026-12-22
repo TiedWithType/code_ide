@@ -40,7 +40,7 @@ dump() {  # APK WYJŚCIE [APK_TRYBÓW] – tryby z innego APK (--diff: oba silni
   done
   CP=$(ls "$W"/jar/*.jar | tr '\n' ':')
   # silnik aplikacji: com.code.ide.syntax (od 2.0.0; starszych APK z pakietem com.aor.droidedit już nie obsługujemy)
-  unzip -l "$W/jar/classes3.jar" 2>/dev/null | grep -q 'com/code/ide/syntax/TokenMarker.class' || { echo "brak com.code.ide.syntax (APK sprzed 2.0.0)" >&2; exit 1; }
+  for j in "$W"/jar/*.jar; do unzip -l "$j"; done 2>/dev/null | grep -q 'com/code/ide/syntax/TokenMarker.class' || { echo "brak com.code.ide.syntax (APK sprzed 2.0.0)" >&2; exit 1; }
   mkdir -p "$W/src"; cp -r "$ROOT/tools/engine/." "$W/src/"
   # kompilacja z pełną biblioteką Kotlin (okrojona przez R8 w APK myli kotlinc); AppDump nie woła kotlin.* w czasie działania
   "$KOTLINC" -nowarn -Xskip-metadata-version-check -Xno-param-assertions -Xno-call-assertions -Xno-receiver-assertions \

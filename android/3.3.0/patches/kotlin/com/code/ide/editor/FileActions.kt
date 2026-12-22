@@ -11,7 +11,6 @@ import com.code.ide.syntax.Mode
 import com.code.ide.syntax.ModeProvider
 import com.code.ide.document.Encoding
 import com.code.ide.files.FileDialog
-import com.code.ide.R
 import com.code.ide.fs.exception.FSException
 import com.code.ide.fs.implementation.FSFile
 import com.code.ide.fs.implementation.FileSystem
@@ -52,7 +51,7 @@ object FileActions {
         val list = docs(a)
         list.add(Document(a.applicationContext))
         EditorDocs.change(a, list.size - 1, true)
-        Toast.makeText(a.applicationContext, a.getString(R.string.file_management_new_file), Toast.LENGTH_SHORT).show()
+        Toast.makeText(a.applicationContext, AppUi.text(a, "file_management_new_file"), Toast.LENGTH_SHORT).show()
         EditorToolbar.tabs(a)
     }
 
@@ -62,9 +61,9 @@ object FileActions {
         val d = docs(a).getOrNull(i) ?: return
         if (!d.changed()) return closeNow(a, i)
         val b = CloseFileDialogUi.setMessage(CloseFileDialogUi.setTitle(AlertDialog.Builder(a)), d)
-            .setNeutralButton(R.string.close_without_saving) { _, _ -> closeNow(a, i) }
-            .setPositiveButton(R.string.save_and_close) { _, _ -> saveAndClose(a, i) }
-            .setNegativeButton(R.string.generic_cancel, null)
+            .setNeutralButton(AppUi.text(a, "close_without_saving")) { _, _ -> closeNow(a, i) }
+            .setPositiveButton(AppUi.text(a, "save_and_close")) { _, _ -> saveAndClose(a, i) }
+            .setNegativeButton(AppUi.text(a, "generic_cancel"), null)
         AppUi.show(b)
     }
 
@@ -188,7 +187,7 @@ object FileActions {
         InitializationTask(a, fs, true, object : InitializationListener {
             override fun initializationResult(result: FileSystem.INIT) {
                 when (result) {
-                    FileSystem.INIT.FAILED -> Toast.makeText(a, a.getString(R.string.error_connecting), Toast.LENGTH_SHORT).show()
+                    FileSystem.INIT.FAILED -> Toast.makeText(a, AppUi.text(a, "error_connecting"), Toast.LENGTH_SHORT).show()
                     FileSystem.INIT.SUCCESS -> action.execute()
                     FileSystem.INIT.WAIT -> a.setCompatAction(action)
                     else -> {}
@@ -197,8 +196,8 @@ object FileActions {
         }).execute()
     }
 
-    private fun failed(a: CodeActivity, title: Int, e: FSException?, message: Int) =
-        Alert.show(a, title, if (e?.reason == FSException.REASON.PERMISSION) R.string.error_permission_denied_msg else message)
+    private fun failed(a: CodeActivity, title: String, e: FSException?, message: String) =
+        Alert.show(a, title, if (e?.reason == FSException.REASON.PERMISSION) AppUi.text(a, "error_permission_denied_msg") else message)
 
     class Open(private val a: CodeActivity, private var fs: FileSystem?, private var file: FSFile?, private val reload: Boolean = false) : CodeActivity.Action {
         override fun execute() {
@@ -208,7 +207,7 @@ object FileActions {
                 .apply { setOnFileSelectedListener { this@Open.file = it; execute() } }.show()
             if (!file.isDownloaded) return DownloadFileTask(a, fs, file, object : DownloadListener {
                 override fun downloadFailed(e: FSException?) {
-                    EditorDrawer.progress(a, false, 0, 0); failed(a, R.string.error_open_failed, e, R.string.error_open_failed_msg)
+                    EditorDrawer.progress(a, false, 0, 0); failed(a, AppUi.text(a, "error_open_failed"), e, AppUi.text(a, "error_open_failed_msg"))
                 }
                 override fun downloadSuccessful() { EditorDrawer.progress(a, false, 0, 0); execute() }
                 override fun progress(done: Long, total: Long) = EditorDrawer.progress(a, true, done.toInt(), total.toInt())
@@ -222,7 +221,7 @@ object FileActions {
                 load(file)
             } catch (e: Exception) {
                 AppLog.e("CodeIDE", "", e)
-                LargeFileGuard.report(a.applicationContext, e, R.string.error_opening)
+                LargeFileGuard.report(a.applicationContext, e, AppUi.text(a, "error_opening"))
             }
         }
 
@@ -274,10 +273,10 @@ object FileActions {
             val changedPath = d.getFile()?.getPath() != file.getPath()
             if (!overwrite && changedPath) return FileExistsTask(a, fs, file, object : FileExistsListener {
                 override fun fileExists() {
-                    AppUi.show(AppUi.destructiveTitle(AlertDialog.Builder(a), a.getString(R.string.file_management_file_exists))
-                        .setMessage(a.getString(R.string.file_management_file_exists_msg))
-                        .setPositiveButton(R.string.file_management_overwrite) { _, _ -> overwrite = true; execute() }
-                        .setNegativeButton(R.string.generic_cancel, null))
+                    AppUi.show(AppUi.destructiveTitle(AlertDialog.Builder(a), AppUi.text(a, "file_management_file_exists"))
+                        .setMessage(AppUi.text(a, "file_management_file_exists_msg"))
+                        .setPositiveButton(AppUi.text(a, "file_management_overwrite")) { _, _ -> overwrite = true; execute() }
+                        .setNegativeButton(AppUi.text(a, "generic_cancel"), null))
                 }
                 override fun noSuchFile() { overwrite = true; execute() }
             }).execute()
@@ -290,7 +289,7 @@ object FileActions {
                 UploadFileTask(a, fs, file, object : UploadListener {
                     override fun progress(done: Long, total: Long) = EditorDrawer.progress(a, true, done.toInt(), total.toInt())
                     override fun uploadFailed(e: FSException?) {
-                        EditorDrawer.progress(a, false, 0, 0); failed(a, R.string.error_save_failed, e, R.string.error_save_failed_msg)
+                        EditorDrawer.progress(a, false, 0, 0); failed(a, AppUi.text(a, "error_save_failed"), e, AppUi.text(a, "error_save_failed_msg"))
                     }
                     override fun uploadSuccessful() {
                         d.setChanged(d.textVersion() != saved)   // zmiany wpisane w trakcie wysyłania zostają niezapisane
@@ -304,13 +303,13 @@ object FileActions {
                             removeOtherCopies(a, d)
                             EditorDocs.change(a, docs(a).indexOf(d), true)
                         }
-                        Alert.show(a, R.string.generic_saved, file.getDisplayPath())
+                        Alert.show(a, AppUi.text(a, "generic_saved"), file.getDisplayPath())
                         if (closeAfter) closeSaved(a, d)
                     }
                 }).execute()
             } catch (e: Exception) {
                 AppLog.e("CodeIDE", "", e)
-                Alert.show(a, R.string.error_save_failed, R.string.error_save_failed_msg)
+                Alert.show(a, AppUi.text(a, "error_save_failed"), AppUi.text(a, "error_save_failed_msg"))
             }
         }
     }
@@ -324,12 +323,12 @@ object FileActions {
         ModifiedTask(a, fs, file, object : ModifiedListener {
             override fun fileModified(time: Long) {
                 if (time == -1L || time <= file.lastModified || a.isFinishing) return
-                val message = a.getText(R.string.file_management_file_changed_on_disk).toString()
+                val message = AppUi.text(a, "file_management_file_changed_on_disk")
                     .replace("\$file\$", file.getPath())
-                AppUi.show(AppUi.title(AlertDialog.Builder(a), R.string.file_management_file_changed)
+                AppUi.show(AppUi.title(AlertDialog.Builder(a), AppUi.text(a, "file_management_file_changed"))
                     .setMessage(message)
-                    .setPositiveButton(R.string.generic_reload) { _, _ -> file.isDownloaded = false; Open(a, fs, file, true).execute() }
-                    .setNegativeButton(a.getString(R.string.generic_ignore)) { _, _ -> file.lastModified = time })
+                    .setPositiveButton(AppUi.text(a, "generic_reload")) { _, _ -> file.isDownloaded = false; Open(a, fs, file, true).execute() }
+                    .setNegativeButton(AppUi.text(a, "generic_ignore")) { _, _ -> file.lastModified = time })
             }
         }).execute()
     }

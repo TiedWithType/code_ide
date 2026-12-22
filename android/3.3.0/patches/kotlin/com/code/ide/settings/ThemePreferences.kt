@@ -40,10 +40,7 @@ open class ThemePreferences : Activity() {
     private var themeEditor: EditTheme? = null
     private val mode: String by lazy { intent?.getStringExtra(EXTRA_MODE) ?: PICK }
 
-    private fun str(name: String, fallback: String): String {
-        val id = resources.getIdentifier(name, "string", packageName)
-        return if (id != 0) getString(id) else fallback
-    }
+    private fun str(name: String, fallback: String): String = com.code.ide.ui.Texts.get(this, name) ?: fallback
 
     private fun dp(v: Float) = Ui.dp(this, v)
 

@@ -58,10 +58,7 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
     /** Treść edytora (do ScrollView ekranu). */
     val view: View by lazy { build() }
 
-    private fun str(name: String, fallback: String): String {
-        val id = context.resources.getIdentifier(name, "string", context.packageName)
-        return if (id != 0) context.getString(id) else fallback
-    }
+    private fun str(name: String, fallback: String): String = com.code.ide.ui.Texts.get(context, name) ?: fallback
 
     private fun dp(v: Float) = Ui.dp(context, v)
 

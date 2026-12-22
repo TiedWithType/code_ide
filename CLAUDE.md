@@ -13,7 +13,7 @@ record untested device checks explicitly.
   repo-only changes get no version. Only stable releases are published; there is no release cooldown.
 - History before 1.0.0 (dated “Expressive You” releases): branch `expressive-you` — do not read unless asked.
 - `android/<version>/` — one release: `build.sh`, `patches/apply.py` (smali/resource patches), `patches/kotlin/` (own code →
-  `classes3.dex`), `patches/stubs/` (Java stubs for compilation), `test/`. Latest = highest version; it is built from the
+  `classes.dex`, the only dex since 3.3.0), `patches/texts.json` (all UI texts, EN+PL; read by `ui/Texts.kt`), `patches/stubs/` (used `R` fields), `test/`. Latest = highest version; it is built from the
   **published APK of the previous release** (Release asset `Code.IDE.apk`; `gh api repos/TiedWithType/code_ide/releases`).
 - `syntax/modes/` — syntax modes (jEdit xmode), **source of truth**; the release patch compiles them (from 2.0.0: SAX events, `CompiledXml`) into `assets/syntax/modes`.
   `catalog` names have no hyphens, sorted A–Z; `LABEL` = real name shown in the syntax picker (no LABEL = helper mode, hidden).

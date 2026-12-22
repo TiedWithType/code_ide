@@ -37,18 +37,12 @@ object AppUi {
     fun id(context: Context, name: String, type: String): Int =
         context.resources.getIdentifier(name, type, context.packageName)
 
-    /** Napis z zasobów po nazwie; brak zasobu = sama nazwa (zamiast wyjątku). */
+    /** Napis po nazwie ([Texts]); nieznana nazwa = sama nazwa (zamiast wyjątku). */
     @JvmStatic
-    fun text(context: Context, name: String): String {
-        val id = id(context, name, "string")
-        return if (id == 0) name else context.getString(id)
-    }
+    fun text(context: Context, name: String): String = Texts.get(context, name) ?: name
 
     @JvmStatic
-    fun text(context: Context, name: String, vararg args: Any?): String {
-        val id = id(context, name, "string")
-        return if (id == 0) name else context.getString(id, *args)
-    }
+    fun text(context: Context, name: String, vararg args: Any?): String = Texts.format(context, name, args) ?: name
 
     @JvmStatic
     fun font(context: Context): Typeface? {
@@ -112,10 +106,6 @@ object AppUi {
     }
 
     /** Tytuł ostrzeżenia i przycisk „tak” jako destrukcyjny (wyjście bez zapisu, nadpisanie pliku). */
-    @JvmStatic
-    fun destructiveTitle(builder: AlertDialog.Builder, res: Int): AlertDialog.Builder =
-        destructive(title(builder, res), DialogInterface.BUTTON_POSITIVE)
-
     @JvmStatic
     fun destructiveTitle(builder: AlertDialog.Builder, text: CharSequence?): AlertDialog.Builder =
         destructive(title(builder, text), DialogInterface.BUTTON_POSITIVE)
@@ -517,10 +507,6 @@ object AppUi {
 
     private fun color(context: Context, name: String): Int =
         id(context, name, "color").takeIf { it != 0 } ?: android.R.color.white
-
-    @JvmStatic
-    fun title(builder: AlertDialog.Builder, res: Int): AlertDialog.Builder =
-        title(builder, builder.context.getText(res))
 
     /** Tytuł ostrzeżenia: zwykły tytuł okna, bez ikony (jak w pozostałych oknach). */
     @JvmStatic

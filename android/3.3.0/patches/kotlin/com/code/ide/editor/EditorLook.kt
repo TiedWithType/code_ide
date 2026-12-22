@@ -90,7 +90,7 @@ object EditorLook {
     /** Wybór składni bieżącej karty; dla pliku z rozszerzeniem pytanie, czy zapamiętać ją dla tego rozszerzenia. */
     @JvmStatic fun changeSyntax(a: CodeActivity) {
         val doc = a.compatDocument() as? Document ?: return
-        fun s(name: String) = AppUi.id(a, name, "string")
+        fun s(name: String) = AppUi.text(a, name)
         SyntaxPicker.show(a, doc.getSyntaxName(a)) { type, label ->
             val d = a.compatDocument() as? Document ?: return@show
             val apply = {
@@ -100,7 +100,7 @@ object EditorLook {
                 a.syntaxHighlight(0, d.textLength(), true)
             }
             val ext = d.getExtension() ?: return@show apply()
-            val msg = a.getText(s("syntax_always_open")).toString()
+            val msg = s("syntax_always_open")
                 .replace("\$extension\$", ext).replace("\$language\$", label)
             AppUi.show(AlertDialog.Builder(a).setTitle(s("syntax_save")).setMessage(msg)
                 .setPositiveButton(s("generic_yes")) { _, _ ->

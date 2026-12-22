@@ -18,7 +18,6 @@ import com.code.ide.fs.tasks.listeners.FileListingListener
 import com.code.ide.fs.tasks.listeners.InitializationListener
 import com.code.ide.fs.tasks.listeners.ModifiedListener
 import com.code.ide.fs.tasks.listeners.UploadListener
-import com.code.ide.R
 import com.code.ide.ui.AppUi
 import com.code.ide.fs.tasks.RetryListing
 import com.code.ide.storage.StorageAccess
@@ -193,10 +192,10 @@ class InitializationTask(
     override fun onPreExecute() {
         mDialog = AppUi.show(
             AlertDialog.Builder(mContext)
-                .setTitle(R.string.remote_connecting)
-                .setMessage(R.string.remote_establishing_connection)
+                .setTitle(AppUi.text(mContext, "remote_connecting"))
+                .setMessage(AppUi.text(mContext, "remote_establishing_connection"))
                 .setOnCancelListener { mFileSystem.cancelInitialization() }
-                .setNegativeButton(R.string.generic_cancel) { _, _ -> mFileSystem.cancelInitialization() })
+                .setNegativeButton(AppUi.text(mContext, "generic_cancel")) { _, _ -> mFileSystem.cancelInitialization() })
     }
 
     override fun doInBackground(): FileSystem.INIT = try {

@@ -101,7 +101,7 @@ object LargeFileGuard {
     internal fun mb(bytes: Long): String = String.format(Locale.US, "%.1f MB", bytes / 1048576.0)
 
     @JvmStatic
-    fun report(context: Context, e: Exception, fallback: Int) {
+    fun report(context: Context, e: Exception, fallback: String) {
         if (e is TooBigException) Toast.makeText(context, e.message, Toast.LENGTH_LONG).show()
         else Toast.makeText(context, fallback, Toast.LENGTH_SHORT).show()
     }

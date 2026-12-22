@@ -2,14 +2,14 @@
  "last_commit": "4aabcc6",
  "current_commit": "",
  "step_0": {
-  "desc": "SIZE-STR (3.3.0): teksty z resources.arsc do skompresowanego zasobu, szacunek −55–65 KB w APK (duża przebudowa; z AUD6)",
-  "done": false,
+  "desc": "SIZE-STR (3.3.0): teksty z resources.arsc do skompresowanego zasobu, szacunek −55–65 KB w APK (duża przebudowa; z AUD6) – napisy w patches/texts.json i assets/texts, z SIZE-R razem −65 KB",
+  "done": true,
   "source": "owner 2026-12-22 („2 przenieś do 3.3.0”)",
   "release": "3.3.0"
  },
  "step_1": {
-  "desc": "SIZE-R (3.3.0): classes.dex i classes2.dex (klasy R), szacunek −4–5 KB (z AUD6)",
-  "done": false,
+  "desc": "SIZE-R (3.3.0): classes.dex i classes2.dex (klasy R), szacunek −4–5 KB (z AUD6) – jeden classes.dex, numery zasobów wpisane przy kompilacji",
+  "done": true,
   "source": "owner 2026-12-22 („2 przenieś do 3.3.0”)",
   "release": "3.3.0"
  },
@@ -67,5 +67,5 @@
   "source": "owner 2026-12-22 (zrzut ekranu Wyglądu)",
   "release": "3.3.0"
  },
- "progress": 72
+ "progress": 90
 }

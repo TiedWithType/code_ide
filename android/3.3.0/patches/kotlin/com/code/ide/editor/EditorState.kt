@@ -73,10 +73,10 @@ object EditorState {
     @JvmStatic fun exit(a: CodeActivity) {
         val changed = a.openDocuments.any { (it as Document).changed() }
         if (!changed) return close(a)
-        AppUi.show(AppUi.destructiveTitle(AlertDialog.Builder(a), AppUi.id(a, "exit_really", "string"))
-            .setMessage(AppUi.id(a, "exit_really_msg", "string"))
-            .setPositiveButton(AppUi.id(a, "exit", "string")) { _, _ -> close(a) }
-            .setNegativeButton(AppUi.id(a, "generic_cancel", "string"), null))
+        AppUi.show(AppUi.destructiveTitle(AlertDialog.Builder(a), AppUi.text(a, "exit_really"))
+            .setMessage(AppUi.text(a, "exit_really_msg"))
+            .setPositiveButton(AppUi.text(a, "exit")) { _, _ -> close(a) }
+            .setNegativeButton(AppUi.text(a, "generic_cancel"), null))
     }
 
     private fun close(a: CodeActivity) {
