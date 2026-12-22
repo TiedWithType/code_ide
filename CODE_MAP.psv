@@ -74,9 +74,10 @@ K/ui/ExtraRow.kt|akcje za symbolami w jednym wierszu dodatkowych klawiszy (pref 
 K/textops/LineComments.kt|zakomentuj Ctrl+/ (znaki z trybu przez ModeProvider, także z pluginów – 3.2.0 CMT1; kontekst script/style/php)
 K/textops/TagPairs.kt|para tagów HTML/XML i zmiana nazwy (TagRename)
 K/textops/LongLines.kt|linie > 10 000 znaków bez kolorowania
-K/document/LargeFileGuard.kt|odczyt z kontrolą pamięci (BUF3: limit 16 MiB, FACTOR 6, blokami 8 Ki), CR/CRLF → LF
+K/document/LargeFileGuard.kt|odczyt z kontrolą pamięci (BUF3: limit 16 MiB, FACTOR 6, blokami 8 Ki), CR/CRLF → LF; liczy końce linii do LineBreaks
 K/compat/PieceTableFactory.kt|bufor PieceTable dla ≥ 256 Ki znaków (rdzeń bufora w smali)
 K/document/DocumentStreamWriter.kt|zapis strumieniowy z końcami linii
+K/document/LineBreaks.kt|EOL1 (3.3.0): końce linii pliku – licznik z odczytu, dominant, resolve(pref lineBreak: auto/lf/windows/mac; dawne linux = auto); Document.lineBreak zapisywane z kartą
 K/ui/SideDrawer.kt|szuflada (M4a, zamiast support DrawerLayout): dziecko z layout_gravity=start; krawędź 24 dp, przyciemnienie, Wstecz; closeDrawers()
 K/ui/RefreshListView.kt|lista plików szuflady z „pociągnij, aby odświeżyć” (zamiast PullToRefreshListView, bez wiersza nagłówka)
 K/settings/ThemePreferences.kt|Motywy (M4d): lista motywów własnych + edytor w tym samym ekranie (theme/EditTheme: widok, panel koloru HSV/hex pod tokenem); ColorPickerDialog zostaje dla edytora

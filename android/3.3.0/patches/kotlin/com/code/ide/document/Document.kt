@@ -53,6 +53,8 @@ class Document private constructor() : Serializable {
     @Transient private var mTokenMarker: TokenMarker? = null
     /** SYN2b: tryb wybrany ręcznie (z listy) – zapisywany z kartą (pole dodane; stare strumienie dają null), by po restarcie nie wracało zgadywanie. */
     private var forcedMode: String? = null
+    /** EOL1: końce linii pliku ([LineBreaks]); null = karta sprzed 3.3.0, wtedy z pliku przy zapisie. Pole dodane, jak forcedMode. */
+    private var lineBreak: String? = null
     private var redo: Vector<Change> = Vector()
     private var scrollPositionX = 0
     private var scrollPositionY = 0
@@ -65,6 +67,7 @@ class Document private constructor() : Serializable {
         val e = Encoding.getDefaultEncoding(context)
         encodingJavaName = e.getJavaName()
         encodingHumanName = e.getHumanName()
+        lineBreak = LineBreaks.LINUX   // nowy plik
     }
 
     constructor(file: FSFile?, encoding: Encoding) : this() {
@@ -135,11 +138,12 @@ class Document private constructor() : Serializable {
         val n = FileInputStream(file).use { it.read(head) }
         bom = DocumentIo.detectBom(head, n)
         val skip = DocumentIo.bomBytes(bom).size
+        val breaks = LineBreaks()
         fun read(names: Array<String>, strict: Boolean) {
             val input = FileInputStream(file)
             if (skip > 0) input.read(ByteArray(skip))
             text = PieceTable.of(LargeFileGuard.readSequence(context, input, file.length() - skip,
-                DocumentIo.charsetName(names[0]), strict))
+                DocumentIo.charsetName(names[0]), strict, breaks))
             encodingJavaName = names[0]
             encodingHumanName = names[1]
         }
@@ -148,6 +152,7 @@ class Document private constructor() : Serializable {
         } catch (e: java.nio.charset.CharacterCodingException) {
             read(DocumentIo.legacyEncoding(java.util.Locale.getDefault().language), false)
         }
+        lineBreak = breaks.dominant()
         lineIndex = null
         indexedText = null
         undo.clear()   // pozycje zmian dotyczą poprzedniej treści
@@ -161,13 +166,18 @@ class Document private constructor() : Serializable {
     @Throws(Exception::class)
     fun save(context: Context, unused: Boolean) {
         val target = File(mFile!!.localPath!!)
+        val charset = DocumentIo.charsetName(encodingJavaName!!)
+        @Suppress("DEPRECATION")
+        val pref = android.preference.PreferenceManager.getDefaultSharedPreferences(context).getString(LineBreaks.PREF, null)
+        val breaks = LineBreaks.resolve(pref) { lineBreak ?: LineBreaks.of(target, charset) }
         // 2.0.0: written to a temp file next to the target and renamed (a failed save keeps the old file)
         DocumentIo.writeAtomically(target) { out ->
             out.write(DocumentIo.bomBytes(bom))
-            val writer = BufferedWriter(OutputStreamWriter(out, DocumentIo.charsetName(encodingJavaName!!)))
-            DocumentStreamWriter.write(text, writer, context)
+            val writer = BufferedWriter(OutputStreamWriter(out, charset))
+            DocumentStreamWriter.write(text, writer, breaks)
             writer.flush()
         }
+        lineBreak = breaks   // takie ma teraz plik
     }
 
     // --- text, selection, undo --------------------------------------------------------------------------------

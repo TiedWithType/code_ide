@@ -58,8 +58,8 @@ class PluginsActivity : PluginInstallActivity() {
 
     private fun overview() {
         val updates = PluginRepos.updates(this)
-        row("ic_plugin", t("catalog_title"), if (updates.isEmpty()) t("catalog_summary") else t("catalog_updates", updates.size)) { PluginCatalogActivity.open(this) }
-        row("ic_fs_saf_add", t("plugins_import"), t(if (busy) "plugins_checking" else "plugins_import_summary")) {
+        row("ic_set_search", t("catalog_title"), if (updates.isEmpty()) t("catalog_summary") else t("catalog_updates", updates.size)) { PluginCatalogActivity.open(this) }
+        row("ic_set_download", t("plugins_import"), t(if (busy) "plugins_checking" else "plugins_import_summary")) {
             if (!busy && !pickFile(REQ_IMPORT, ZIP_TYPES)) toast(t("plugin_err_read"))
         }
         row("ic_plugin_export", t("plugin_export_title"), t("plugin_export_summary")) { startActivity(Intent(this, PluginExportActivity::class.java)) }

@@ -67,5 +67,23 @@
   "source": "owner 2026-12-22 (zrzut ekranu Wyglądu)",
   "release": "3.3.0"
  },
+ "step_11": {
+  "desc": "OPT-TEXT (3.3.0): jednolite nazwy i opisy opcji w Ustawieniach, skrótach i arkuszu Więcej (EN i PL), Pomoc",
+  "done": true,
+  "source": "owner 2026-12-22 (raport opcji i makieta zaakceptowane)",
+  "release": "3.3.0"
+ },
+ "step_12": {
+  "desc": "OPT-ICON (3.3.0): ikony według znaczenia – Wygląd, Aktualizacje, skróty specjalne, przeglądarka pluginów (rodzaj zawartości), Struktura pliku",
+  "done": true,
+  "source": "owner 2026-12-22 (raport opcji i makieta zaakceptowane)",
+  "release": "3.3.0"
+ },
+ "step_13": {
+  "desc": "EOL1 (3.3.0): końce linii Jak w pliku jako domyślne – zapis nie zmienia CR+LF i CR na LF; testy hosta",
+  "done": true,
+  "source": "owner 2026-12-22 (raport opcji i makieta zaakceptowane)",
+  "release": "3.3.0"
+ },
  "progress": 100
 }

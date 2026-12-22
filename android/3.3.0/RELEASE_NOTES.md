@@ -18,7 +18,9 @@ The ready-made plugins were merged and renamed. If you use **Starter pack**, **P
 - **Choosing a font** opens a window that shows each font in its own typeface, in Appearance and in the theme editor.
 - **Appearance** and **Editor** settings are grouped into cards with icons.
 - **Keep screen on** in **Appearance → Screen** replaces No Distraction Mode, which only covered the top bar on current Android.
-- **Smaller app:** the APK went down from 0.76 MB to 0.72 MB.
+- **Line endings stay as they are:** a file with CR+LF or CR keeps them when you save it. Until now the default setting silently changed them to LF. To force one kind for every file, use **Editor → Line endings**. If it was set to Linux, it becomes *As in file*; choose LF to force it.
+- **Clearer options:** the same names in Settings and in the More sheet, short descriptions of the current state, and icons that match the content.
+- **Smaller app:** the APK went down from 0.76 MB to 0.73 MB.
 
 Existing files, tabs, settings, themes, snippets, plugins and your own syntax modes are preserved when updating from 3.2.0. Minimum Android version: 12 (API 31); target SDK: 34.
 
@@ -38,6 +40,8 @@ Gotowe pluginy zostały scalone i mają nowe nazwy. Jeśli używasz **Starter pa
 - **Wybór czcionki** otwiera okno, w którym każda nazwa jest pokazana własnym krojem – w Wyglądzie i w edytorze motywu.
 - **Wygląd** i **Edytor** w ustawieniach są podzielone na karty z ikonami.
 - **Nie wygaszaj ekranu** w **Wygląd → Ekran** zastępuje tryb „Nie Zasłaniaj”, który w obecnym Androidzie tylko zasłaniał górny pasek.
-- **Mniejsza aplikacja:** APK zmalał z 0,76 MB do 0,72 MB.
+- **Końce linii bez zmian:** plik z CR+LF albo CR zachowuje je przy zapisie. Dotąd domyślne ustawienie po cichu zmieniało je na LF. Jeden rodzaj dla wszystkich plików wymusisz w **Edytor → Końce linii**. Dawny wybór Linux zmienia się na *Jak w pliku*; aby wymusić LF, wybierz LF.
+- **Czytelniejsze opcje:** te same nazwy w Ustawieniach i w arkuszu Więcej, krótkie opisy obecnego stanu i ikony zgodne z zawartością.
+- **Mniejsza aplikacja:** APK zmalał z 0,76 MB do 0,73 MB.
 
 Istniejące pliki, karty, ustawienia, motywy, snippety, pluginy i własne składnie zostają po aktualizacji z 3.2.0. Minimalna wersja Androida: 12 (API 31); target SDK: 34.

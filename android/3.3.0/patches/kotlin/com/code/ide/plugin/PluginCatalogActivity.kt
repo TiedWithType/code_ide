@@ -132,7 +132,7 @@ class PluginCatalogActivity : PluginInstallActivity() {
 
     private fun entries() {
         val addresses = PluginRepos.all(this)
-        row("ic_plugin", t("catalog_repos"), when {
+        row("ic_set_cloud", t("catalog_repos"), when {
             refreshing -> t("catalog_refreshing")
             errors.isNotEmpty() -> t("catalog_failed", errors.size, addresses.size)
             else -> addresses.joinToString(" · ") { PluginRepos.cached(this, it)?.name ?: PluginCatalog.label(it) }
@@ -147,7 +147,7 @@ class PluginCatalogActivity : PluginInstallActivity() {
             if (items.isEmpty()) continue
             left -= items.size
             header(key)
-            for ((r, e) in items) row("ic_plugin", listOf(e.name, e.version).filter { it.isNotEmpty() }.joinToString("  "), summary(r, e, installed[e.id])) { details(r, e) }
+            for ((r, e) in items) row(icon(e), listOf(e.name, e.version).filter { it.isNotEmpty() }.joinToString("  "), summary(r, e, installed[e.id])) { details(r, e) }
         }
         if (shown.size > MAX_SHOWN) { list.addView(ListRows.gap(this)); note(t("catalog_more", MAX_SHOWN, shown.size)) }
         else if (shown.isEmpty()) {
@@ -165,6 +165,16 @@ class PluginCatalogActivity : PluginInstallActivity() {
     }
 
     private fun types(e: PluginCatalog.Entry) = PluginCatalog.TYPES.filter { it in e.types }.map { t("plugins_$it") }
+
+    /** Ikona zawartości; kilka różnych rodzajów – plugin (snippety Emmet i bloki kodu to jeden rodzaj). */
+    private fun icon(e: PluginCatalog.Entry): String = when (e.types.toSet()) {
+        setOf("themes") -> "ic_set_theme"
+        setOf("fonts") -> "ic_set_font"
+        setOf("syntax") -> "ic_set_syntax"
+        setOf("snippets"), setOf("snippets", "blocks") -> "ic_assist_emmet"
+        setOf("blocks") -> "ic_assist_snippet"
+        else -> "ic_plugin"
+    }
 
     private fun details(r: PluginCatalog, e: PluginCatalog.Entry) {
         val installed = Plugins.store(this).find(e.id)?.manifest?.version
@@ -200,7 +210,7 @@ class PluginCatalogActivity : PluginInstallActivity() {
     // --- repozytoria ------------------------------------------------------------------------------------------
 
     private fun repositories() {
-        row("ic_fs_saf_add", t("catalog_repo_add"), t("catalog_repo_add_summary")) { add() }
+        row("ic_menu_add_snippet", t("catalog_repo_add"), t("catalog_repo_add_summary")) { add() }
         row("ic_help", t("catalog_repo_help"), t("catalog_repo_help_summary")) {
             try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DOCS)).addCategory(Intent.CATEGORY_BROWSABLE)) }
             catch (e: android.content.ActivityNotFoundException) { toast(DOCS) }
@@ -210,7 +220,7 @@ class PluginCatalogActivity : PluginInstallActivity() {
             val c = PluginRepos.cached(this, address)
             val sub = listOfNotNull(PluginCatalog.label(address), if (c == null) t("catalog_not_loaded") else t("catalog_count", c.entries.size),
                 c?.skipped?.takeIf { it > 0 }?.let { t("catalog_skipped", it) }).joinToString(" · ")
-            row("ic_plugin", c?.name ?: PluginCatalog.label(address), sub, if (address == PluginCatalog.DEFAULT) null else removeButton(address, c?.name ?: PluginCatalog.label(address)))
+            row("ic_set_cloud", c?.name ?: PluginCatalog.label(address), sub, if (address == PluginCatalog.DEFAULT) null else removeButton(address, c?.name ?: PluginCatalog.label(address)))
         }
         list.addView(ListRows.gap(this))
         note(t("catalog_foreign"))

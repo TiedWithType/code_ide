@@ -1,22 +1,12 @@
 package com.code.ide.document
 
-import android.content.Context
-import android.preference.PreferenceManager
 import java.io.IOException
 import java.io.Writer
-import com.code.ide.compat.PieceTable
 import com.code.ide.compat.TextChars
 
 /** Zapis dokumentu strumieniowo (bez budowania całego Stringa) z wybranymi końcami linii. */
 object DocumentStreamWriter {
     private const val CHUNK = 8192
-
-    @JvmStatic
-    @Throws(IOException::class)
-    fun write(text: PieceTable, writer: Writer, context: Context) {
-        @Suppress("DEPRECATION")
-        write(text, writer, PreferenceManager.getDefaultSharedPreferences(context).getString("lineBreak", "linux"))
-    }
 
     /**
      * 2026.12.13: „mac” zapisuje CR. Wcześniej zapisywane było LF+CR (odziedziczone po oryginale),

@@ -406,6 +406,8 @@ def modes_pack(R, repo):
 def add_screens(R, P):
     """3.3.0: ikony wierszy ustawień i aktywność przeglądarki pluginów."""
     for f in sorted((P/'res/drawable').glob('*.xml')): (R/'res/drawable'/f.name).write_bytes(f.read_bytes())
+    (R/'res/drawable/ic_menu_view.xml').unlink(missing_ok=True)   # nieużywana od 3.3.0
+    public = R/'res/values/public.xml'; wr(public, re.sub(r'[ \t]*<public type="drawable" name="ic_menu_view"[^>]*/>\n', '', rd(public)))
     m = R/'AndroidManifest.xml'; s = rd(m)
     if 'PluginCatalogActivity' in s: return
     last = re.search(r'[ \t]*<activity [^>]*android:name="com\.code\.ide\.plugin\.PluginsActivity"/>\n', s)

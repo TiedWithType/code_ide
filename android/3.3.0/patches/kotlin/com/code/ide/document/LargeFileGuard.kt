@@ -35,10 +35,11 @@ object LargeFileGuard {
             .onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
             .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT))
 
-    /** [strict]: błędna sekwencja bajtów → MalformedInputException (wykrywanie UTF-8 w jednym czytaniu, CR2). */
+    /** [strict]: błędna sekwencja bajtów → MalformedInputException (wykrywanie UTF-8 w jednym czytaniu, CR2); [breaks] liczy końce linii (EOL1). */
     @JvmStatic
     @Throws(IOException::class)
-    fun readSequence(context: Context?, input: InputStream, length: Long, charset: String, strict: Boolean): ChunkedCharSequence {
+    fun readSequence(context: Context?, input: InputStream, length: Long, charset: String, strict: Boolean,
+                     breaks: LineBreaks? = null): ChunkedCharSequence {
         var reader: InputStreamReader? = null
         try {
             check(context, length)
@@ -47,6 +48,7 @@ object LargeFileGuard {
             val buf = CharArray(8192)
             val tmp = CharArray(8193)   // +1: zaległy LF po CR z poprzedniego bloku
             var cr = false
+            var lfs = 0; var crlfs = 0; var crs = 0
             while (true) {
                 val n = reader.read(buf)
                 if (n == -1) break
@@ -57,13 +59,15 @@ object LargeFileGuard {
                     if (cr) {
                         tmp[k++] = '\n'
                         cr = false
-                        if (c == '\n') continue
+                        if (c == '\n') { crlfs++; continue }
+                        crs++
                     }
-                    if (c == '\r') cr = true else tmp[k++] = c
+                    if (c == '\r') cr = true else { if (c == '\n') lfs++; tmp[k++] = c }
                 }
                 out.append(tmp, 0, k)
             }
-            if (cr) out.append('\n')
+            if (cr) { out.append('\n'); crs++ }
+            breaks?.run { lf = lfs; crlf = crlfs; this.cr = crs }
             return out.build()
         } catch (e: OutOfMemoryError) {
             throw tooBig(context, length)

@@ -1,5 +1,7 @@
 package com.code.ide.settings
 
+import com.code.ide.document.LineBreaks
+import com.code.ide.textops.Indents
 import com.code.ide.update.Updater
 import com.code.ide.ui.Ui
 import android.app.Activity
@@ -104,7 +106,7 @@ class Preferences : Activity() {
     // --- strony ----------------------------------------------------------------------------------------------
 
     private fun root() {
-        link("ic_menu_view", "pref_cat_appearance", "pref_cat_appearance_summary") { open(APPEARANCE) }
+        link("ic_set_theme", "pref_cat_appearance", "pref_cat_appearance_summary") { open(APPEARANCE) }
         link("ic_menu_edit", "pref_cat_editor", "pref_cat_editor_summary") { open(EDITOR) }
         link("ic_plugin", "plugins_title", "plugins_summary") { startActivity(Intent(this, PluginsActivity::class.java)) }
         gap()
@@ -124,10 +126,10 @@ class Preferences : Activity() {
     /** Aktualizacje: wersja stable, tryb (pytaj/automatycznie), sprawdzanie przy starcie, „Sprawdź teraz”. */
     private fun updates() {
         val code = Updater.currentCode(this)
-        row(null, t("update_installed"), Updater.currentName(this)) {}
+        row("ic_set_info", t("update_installed"), Updater.currentName(this)) {}
         // REL1: w wierszu skrót opisu (bez znaczników), dotknięcie – podgląd Markdown
         var notes: String? = null
-        val notesRow = row(null, t("update_release_notes"), t("update_checking")) {
+        val notesRow = row("ic_set_notes", t("update_release_notes"), t("update_checking")) {
             notes?.let { com.code.ide.preview.PreviewActivity.notes(this, t("update_release_notes"), it,
                 com.code.ide.preview.PreviewActivity.Button(getString(android.R.string.ok))) }
         }
@@ -140,8 +142,8 @@ class Preferences : Activity() {
         }
         gap()
         choice(Updater.KEY_MODE, Updater.MODE_ASK, "update_mode",
-            arrayOf(t("update_mode_ask"), t("update_mode_auto")), arrayOf(Updater.MODE_ASK, Updater.MODE_AUTO))
-        switch(null, Updater.KEY_ON_START, true, "update_on_start", "update_on_start_on", "update_on_start_off")
+            arrayOf(t("update_mode_ask"), t("update_mode_auto")), arrayOf(Updater.MODE_ASK, Updater.MODE_AUTO), icon = "ic_set_download")
+        switch("ic_set_schedule", Updater.KEY_ON_START, true, "update_on_start", "update_on_start_on", "update_on_start_off")
         gap()
         val last = Updater.lastCheck(this)
         lateinit var status: Row
@@ -173,20 +175,22 @@ class Preferences : Activity() {
         val values = listOf(FontTypes.DroidSans) + FontUtils.builtinNames(this) + plugin.map { it.value } + custom.map { CustomFonts.PREFIX + it }
         fun current() = values.indexOf(prefs.getString("fontFace", FontTypes.DroidSans)).coerceAtLeast(0)
         fun named(i: Int) = AppUi.inFace(labels[i], FontUtils.getTypeface(this, values[i]))
+        // motyw z własną czcionką ma pierwszeństwo przed tym wyborem
+        fun sub(i: Int) = android.text.TextUtils.concat(named(i), " · ", t("pref_font_note"))
         lateinit var row: Row
         var pending = -1   // ostatnio wybrana pozycja (czeka na pobranie czcionki)
         row = row("ic_set_font", t("pref_font_family"), labels[current()]) {
             AppUi.pick(this, t("pref_select_font_face"), labels.indices.map { named(it) }, current()) { i ->
                 pending = i
-                fun apply() { prefs.edit().putString("fontFace", values[i]).apply(); row.sub.text = named(i) }
+                fun apply() { prefs.edit().putString("fontFace", values[i]).apply(); row.sub.text = sub(i) }
                 // FONT2: czcionka do pobrania – zapis po pobraniu, o ile w tym czasie nie wybrano innej (AUD2.3-1)
                 if (!com.code.ide.util.GoogleFonts.gate(this, values[i]) { ok -> if (ok && pending == i) apply() }) apply()
             }
         }
-        row.sub.text = named(current())
-        number(FontUtils.SIZE_KEY, FontUtils.SIZE_DEFAULT, "pref_font_size", "pref_select_font_size", icon = "ic_set_font_size")
+        row.sub.text = sub(current())
+        number(FontUtils.SIZE_KEY, FontUtils.SIZE_DEFAULT, "pref_font_size", "pref_select_font_size", icon = "ic_set_font_size", note = "4–72 sp")
         header("pref_group_screen")
-        switch("ic_set_info", "infoPanel", false, "pref_info_panel", "pref_info_panel_active", "pref_info_panel_inactive")
+        switch("ic_set_count", "infoPanel", false, "pref_info_panel", "pref_info_panel_active", "pref_info_panel_inactive")
         switch("ic_set_awake", "keepScreenOn", false, "pref_keep_screen", "pref_keep_screen_active", "pref_keep_screen_inactive")
     }
 
@@ -201,7 +205,7 @@ class Preferences : Activity() {
         switch("ic_sheet_spell", "spellCheck", false, "pref_spell_check", "pref_spell_check_active", "pref_spell_check_inactive")
         header("pref_group_keys")
         switch("ic_sheet_keys", "extraKeys", false, "pref_extra_keys", "pref_extra_keys_active", "pref_extra_keys_inactive")
-        switch("ic_set_bar", ExtraRow.PREF, true, "pref_action_keys", "pref_action_keys_active", "pref_action_keys_inactive")
+        switch("ic_set_bar", ExtraRow.PREF, true, "pref_action_keys", "pref_action_keys_active", "pref_action_keys_inactive", dependsOn = "extraKeys")
         header("pref_group_assist")
         val emmetPrefs = getSharedPreferences(EmmetSnippets.PREFS, 0)
         switch("ic_assist_emmet", "suggestions", true, "pref_emmet_suggestions", "pref_emmet_suggestions_active", "pref_emmet_suggestions_inactive",
@@ -211,20 +215,21 @@ class Preferences : Activity() {
         header("pref_group_indent")
         switch("ic_set_space", "spaceTab", false, "pref_space_tab", "pref_space_tab_active", "pref_space_tab_inactive")
         number("spaceTabSize", "2", "pref_space_tab_size", "pref_space_tab_size",
-            dependsOn = "spaceTab", digits = 1, icon = "ic_set_indent")
-        choice("lineBreak", "linux", "pref_line_break",
-            arrayOf("Linux (\\n)", "Windows (\\r\\n)", "Mac OS (\\r)"), arrayOf("linux", "windows", "mac"), icon = "ic_set_line_break")
+            dependsOn = "spaceTab", digits = 1, icon = "ic_set_indent", note = "${Indents.MIN}–${Indents.MAX}")
+        choice(LineBreaks.PREF, LineBreaks.AUTO, "pref_line_break",
+            arrayOf(t("pref_line_break_auto"), "LF (Linux, Android)", "CR+LF (Windows)", t("pref_line_break_cr")),
+            arrayOf(LineBreaks.AUTO, LineBreaks.LF, LineBreaks.WINDOWS, LineBreaks.MAC), icon = "ic_set_line_break")
         header("pref_group_limits")
-        number("undoLevel", "100", "pref_undo_level", "pref_undo_level", icon = "undo")
-        number("highlightSize", "50", "pref_highlight_size", "pref_highlight_size", icon = "ic_set_speed")
+        number("undoLevel", "100", "pref_undo_level", "pref_undo_level", icon = "undo", note = t("pref_undo_level_summary"))
+        number("highlightSize", "50", "pref_highlight_size", "pref_highlight_size", icon = "ic_set_speed", note = t("pref_highlight_size_summary"))
     }
 
     private fun shortcuts() {
         header("shortcut_special_keys")
-        switch(null, "volumeUpAsCtrl", false, "pref_volume_up_as_ctrl", "pref_volume_up_as_ctrl_active", "pref_volume_up_as_ctrl_inactive")
-        switch(null, "volumeDownAsTab", false, "pref_volume_down_as_tab", "pref_volume_down_as_tab_active",
+        switch("ic_set_volume_up", "volumeUpAsCtrl", false, "pref_volume_up_as_ctrl", "pref_volume_up_as_ctrl_active", "pref_volume_up_as_ctrl_inactive")
+        switch("ic_set_volume_down", "volumeDownAsTab", false, "pref_volume_down_as_tab", "pref_volume_down_as_tab_active",
             "pref_volume_down_as_tab_inactive")
-        switch(null, "rawKeys", false, "pref_raw_keys", "pref_raw_keys_active", "pref_raw_keys_inactive")
+        switch("ic_set_keyboard", "rawKeys", false, "pref_raw_keys", "pref_raw_keys_active", "pref_raw_keys_inactive")
         for ((category, items) in SHORTCUT_GROUPS) {
             header(category)
             for (s in items) shortcut(s)
@@ -274,8 +279,9 @@ class Preferences : Activity() {
         row(icon, t(title), null, spinner) { spinner.performClick() }
     }
 
-    /** Liczba edytowana w polu obok tytułu (bez opisu); zapis przy każdej zmianie, puste pole wraca do zapisanej wartości. */
-    private fun number(key: String, def: String, title: String, dialogTitle: String, dependsOn: String? = null, digits: Int = 5, icon: String? = null) {
+    /** Liczba edytowana w polu obok tytułu, [note] = zakres albo jednostka; zapis przy każdej zmianie, puste pole wraca do zapisanej wartości. */
+    private fun number(key: String, def: String, title: String, dialogTitle: String, dependsOn: String? = null, digits: Int = 5, icon: String? = null,
+                       note: String? = null) {
         val input = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_NUMBER
             imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI
@@ -303,7 +309,7 @@ class Preferences : Activity() {
                 true
             }
         }
-        val row = row(icon, t(title), null, input) {
+        val row = row(icon, t(title), note, input) {
             input.requestFocus()
             (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(input, 0)
         }
