@@ -13,6 +13,11 @@ on:
         required: false
         type: boolean
         default: false
+    secrets:
+      SIGNING_KEY_PK8_B64:
+        required: false
+      SIGNING_CERT_PEM_B64:
+        required: false
 permissions:
   contents: read
 jobs:

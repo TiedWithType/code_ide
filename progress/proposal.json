@@ -18,5 +18,17 @@
  "step_18": {
   "desc": "TEST-AUTO1: automatyczne testy APK bez ręcznych (badanie 2.3.0): kontener nie ma /dev/kvm ani adb, więc emulator tylko w CI (GitHub Actions ubuntu-latest + reactivecircus/android-emulator-runner, api 34 x86_64, obraz default). Nowy workflow emulator-smoke.yml (workflow_call build.yml + download artefaktu apk + gh release download poprzedniego APK) i tools/emulator_smoke.sh: adb install poprzedniego, install -r nowego, am start -W bez FATAL/ANR w logcat, versionName SemVer, otwarcie pliku tekstowego, odrzucenie PDF (test 13), długa linia/duży plik (5, 14), obrót (3), screencap + logcat jako artefakty. Pokrywa ok. 4–6 z 16 punktów DEVICE_TESTS; SAF, import trybu, czcionki Google (Play), Markdown wymagają ręcznych testów albo Maestro. Robolectric nie pasuje (APK łatany smali). Wyniki emulatora nie zmieniają statusu w DEVICE_TESTS.psv (tylko test na telefonie). Akcje przypiąć po SHA.",
   "done": false
+ },
+ "step_19": {
+  "desc": "SIGN-SERIAL (audyt 3.3.0): rosnący numer w files.json (sign.py) i odrzucanie spisu starszego niż zapamiętany – ochrona przed przywróceniem starego, poprawnie podpisanego spisu",
+  "done": false
+ },
+ "step_20": {
+  "desc": "CI-SIGN (audyt 3.3.0): podpis APK w osobnym jobie, który pobiera niepodpisany APK i świeże, sprawdzone sumą narzędzia – kroki z Bun/npm bez wspólnego runnera z kluczem",
+  "done": false
+ },
+ "step_21": {
+  "desc": "TIDY2 (audyt 3.3.0): nieużywane funkcje (Document: isDropbox, getEncoding, usesBOM…; Token.tokenToString, SideDrawer.openDrawer, Theme.getStyles…) oraz odczyt i zapis spisów pluginów poza wątkiem interfejsu",
+  "done": false
  }
 }

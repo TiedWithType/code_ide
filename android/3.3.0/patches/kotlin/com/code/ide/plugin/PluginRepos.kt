@@ -66,11 +66,15 @@ object PluginRepos {
         loaded.remove(address); file(c, address).delete()
     }
 
-    private fun file(c: Context, address: String) = File(File(c.cacheDir, "catalogs"), PluginManifest.idOf("", address) + ".json")
+    /** Pełny skrót adresu w nazwie: przy skróconym obce repozytorium mogłoby dobrać adres tak, by nadpisać spis oficjalnego. */
+    private fun file(c: Context, address: String) = File(File(c.cacheDir, "catalogs"), PluginCert.sha256(address.toByteArray()) + ".json")
 
     /** Ostatnio pobrany spis (wątek interfejsu). */
-    fun cached(c: Context, address: String): PluginCatalog? = if (trusted(c, address) == null) null else loaded.getOrPut(address) {
-        try { file(c, address).takeIf { it.isFile }?.let { PluginCatalog.parse(it.readText(), address) } } catch (e: IOException) { null }
+    fun cached(c: Context, address: String): PluginCatalog? {
+        if (trusted(c, address) == null) return null
+        if (address !in loaded) loaded[address] =   // także null: brak albo zły plik nie jest czytany ponownie
+            try { file(c, address).takeIf { it.isFile }?.let { PluginCatalog.parse(it.readText(), address) } } catch (e: IOException) { null }
+        return loaded[address]
     }
 
     private fun store(c: Context, catalog: PluginCatalog, text: String) {
@@ -91,7 +95,7 @@ object PluginRepos {
         addresses.mapNotNull { cached(c, it) }.flatMap { r -> r.entries.map { r to it } }.distinctBy { it.second.id }
 
     /** Treść pliku (wątek w tle); null = nie ma go pod tym adresem. Połączenie zostaje otwarte dla kolejnych plików z tego samego hosta. */
-    private fun get(address: String, max: Long, cancelled: () -> Boolean = { false }): ByteArray? {
+    private fun get(address: String, max: Long, cancelled: () -> Boolean): ByteArray? {
         val conn = Https.open(address, 20000) { !it.isNullOrEmpty() } ?: throw IOException("address")
         try {
             if (conn.responseCode != 200) { conn.disconnect(); if (conn.responseCode == 404) return null; throw IOException("HTTP ${conn.responseCode}") }
@@ -101,20 +105,26 @@ object PluginRepos {
         } catch (e: IOException) { conn.disconnect(); throw e }
     }
 
+    /** Certyfikat i spis to małe pliki – serwer wysyłający po bajcie nie może zatrzymać odświeżania pozostałych repozytoriów. */
+    private fun small(address: String, max: Long): ByteArray? {
+        val start = System.nanoTime()
+        return get(address, max) { System.nanoTime() - start > 45_000_000_000L }
+    }
+
     private fun attempt(tooLarge: String, work: () -> Any): Any = try { work() } catch (e: Https.TooLarge) { tooLarge } catch (e: Exception) {
         AppLog.w("CodeIDE", "spis pluginów", e); "catalog_err_offline"
     }
 
     /** Krok 1 (wątek w tle): [PluginCert] repozytorium albo klucz napisu z powodem; spis nie jest jeszcze pobierany. */
     fun certificate(address: String): Any = attempt("catalog_err_cert_bad") {
-        get(PluginCatalog.certificate(address), PluginCert.MAX_SIZE)?.let { PluginCert.parse(it) } ?: "catalog_err_cert_missing"
+        small(PluginCatalog.certificate(address), PluginCert.MAX_SIZE)?.let { PluginCert.parse(it) } ?: "catalog_err_cert_missing"
     }
 
     /** Krok 2, po akceptacji [cert]: spis i jego treść albo klucz napisu z powodem; treść jest czytana dopiero po sprawdzeniu podpisu. */
     fun catalog(address: String, cert: PluginCert): Any = attempt("catalog_err_bad") {
         val list = PluginCatalog.list(address)
-        val data = get(list, PluginCatalog.MAX_SIZE)
-        val signature = try { get("$list.sig", PluginCert.MAX_SIGNATURE) } catch (e: Https.TooLarge) { null }
+        val data = small(list, PluginCatalog.MAX_SIZE)
+        val signature = try { small("$list.sig", PluginCert.MAX_SIGNATURE) } catch (e: Https.TooLarge) { null }
         if (data == null) "catalog_err_missing"
         else if (signature == null || !cert.signed(data, signature)) "catalog_err_signature"
         else { val text = String(data, Charsets.UTF_8); PluginCatalog.parse(text, address)?.let { it to text } ?: "catalog_err_bad" }
@@ -126,8 +136,15 @@ object PluginRepos {
         return if (cert !is PluginCert) cert else if (cert.fingerprint != trusted) "catalog_err_changed" else catalog(address, cert)
     }
 
-    /** Odświeża spisy; [done] na wątku interfejsu: adres → klucz błędu. */
+    /** Trwające odświeżanie (wątek interfejsu); wynik dostaje ostatni ekran, który o niego poprosił – także po obrocie. */
+    private var waiting: ((Map<String, String>) -> Unit)? = null
+    val refreshing get() = waiting != null
+
+    /** Odświeża spisy; [done] na wątku interfejsu: adres → klucz błędu. Drugie wywołanie w trakcie tylko podmienia [done]. */
     fun refresh(c: Context, addresses: List<String>, done: (Map<String, String>) -> Unit) {
+        val running = refreshing
+        waiting = done
+        if (running) return
         val app = c.applicationContext
         val pins = addresses.map { it to trusted(app, it) }
         Thread({
@@ -135,13 +152,14 @@ object PluginRepos {
             Ui.main.post {
                 val errors = LinkedHashMap<String, String>()
                 for ((address, r) in results) {
+                    if (trusted(app, address) != pins.first { it.first == address }.second) continue   // w trakcie zmieniono zgodę albo usunięto repozytorium
                     if (r is String) {
                         errors[address] = r
                         // oficjalne zostaje przy spisie sprawdzonym wcześniej; w obcym nowy certyfikat wymaga nowej zgody
                         if (r == "catalog_err_changed" && address != PluginCatalog.DEFAULT) block(app, address)
                     } else if (address in all(app)) { val (catalog, text) = r as Pair<*, *>; store(app, catalog as PluginCatalog, text as String) }
                 }
-                done(errors)
+                waiting?.let { waiting = null; it(errors) }
             }
         }, "PluginCatalogs").start()
     }
@@ -149,10 +167,14 @@ object PluginRepos {
     /** Pliki pluginu zgodne z podpisanym spisem, złożone w ZIP [out] (wątek w tle); rzuca [PluginError]. */
     fun download(e: PluginCatalog.Entry, out: File, cancelled: () -> Boolean) {
         try {
-            out.outputStream().use { o -> e.zip(o) { address, max -> get(address, max, cancelled) ?: throw IOException("404") } }
-        } catch (x: Https.TooLarge) { throw PluginError("limit", detail = "zip") } catch (x: IOException) {
-            AppLog.w("CodeIDE", "pobieranie pluginu", x)
-            throw PluginError("download")
-        }
+            out.outputStream().use { o -> e.zip(o) { address, max ->
+                try { get(address, max, cancelled) ?: throw IOException("404") }
+                catch (x: Https.TooLarge) { throw PluginError("limit", detail = "zip") } catch (x: IOException) {
+                    AppLog.w("CodeIDE", "pobieranie pluginu", x)
+                    throw PluginError("download")
+                }
+            } }
+        } catch (x: PluginError) { throw x }   // suma, limit, sieć – z własnym powodem; reszta to zapis pliku
+        catch (x: IOException) { AppLog.w("CodeIDE", "pobieranie pluginu", x); throw PluginError("save") }
     }
 }

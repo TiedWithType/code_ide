@@ -65,6 +65,8 @@ class PluginCatalog(val address: String, val name: String, val entries: List<Ent
         val TYPES = listOf("themes", "fonts", "syntax", "snippets", "blocks")
         private const val FILE = "plugins/config.json"
         private val SHA256 = Regex("[0-9a-f]{64}")
+        /** Segment `.` albo `..`, także zapisany jako `%2e`: klient HTTP może go zwinąć i pobrać coś spod innego adresu niż pokazany. */
+        private val DOTS = Regex("(?:^|/)(?:\\.|%2e)+(?:/|$)", RegexOption.IGNORE_CASE)
         private val REPO = Regex("[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}")
 
         /**
@@ -78,6 +80,7 @@ class PluginCatalog(val address: String, val name: String, val entries: List<Ent
             val u = try { URI(s) } catch (e: URISyntaxException) { return null }
             if (!u.scheme.equals("https", true) || u.host.isNullOrEmpty() || u.rawUserInfo != null || u.rawQuery != null || u.rawFragment != null) return null
             val path = u.rawPath.orEmpty()
+            if (DOTS.containsMatchIn(path)) return null
             if (u.host.removePrefix("www.").equals("github.com", true)) {
                 val parts = path.trim('/').split('/', limit = 4)
                 val repo = parts.take(2).joinToString("/")

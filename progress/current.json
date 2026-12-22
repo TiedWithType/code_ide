@@ -103,5 +103,11 @@
   "source": "owner 2026-12-22",
   "release": "3.3.0"
  },
+ "step_17": {
+  "desc": "AUD7 (3.3.0): poprawki z audytu – nazwa pliku spisu z pełnego skrótu adresu, `..`/%2e w adresie odrzucane, wyścig odświeżania ze zgodą, obrót przeglądarki pluginów, limit czasu spisu, prawdziwy powód błędu pobierania, sekrety CI jawnie, sign.py szuka klucza w całym repo",
+  "done": true,
+  "source": "audyt 2026-12-22",
+  "release": "3.3.0"
+ },
  "progress": 100
 }

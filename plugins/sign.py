@@ -58,7 +58,8 @@ if LIST.is_file() and LIST.read_bytes() == data and SIG.is_file() and signed(dat
 if '--check' in sys.argv: sys.exit('files.json or its signature is out of date')
 if '--key' not in sys.argv[:-1]: sys.exit(__doc__)
 key = pathlib.Path(sys.argv[sys.argv.index('--key') + 1]).resolve()
-if ROOT in key.parents: sys.exit('move the private key out of the repository')
+repo = next((p for p in (ROOT, *ROOT.parents) if (p / '.git').exists()), ROOT)
+if repo in key.parents: sys.exit('move the private key out of the repository')
 with tempfile.TemporaryDirectory() as t:
     f = pathlib.Path(t) / 'data'; f.write_bytes(data)
     sig = openssl('dgst', '-sha256', '-sign', key, f).stdout

@@ -48,7 +48,7 @@ class PluginCatalogActivity : PluginInstallActivity() {
         scroll = ScrollView(this).apply { addView(list) }
         setContentView(if (repos) scroll else browser(state))
         AppUi.applyNavigationBar(this, AppUi.screenBackground(this))
-        if (!repos && state == null) refresh()
+        if (!repos && (state == null || PluginRepos.refreshing)) refresh()
     }
 
     private fun browser(state: Bundle?): View {
@@ -58,7 +58,7 @@ class PluginCatalogActivity : PluginInstallActivity() {
             setSingleLine()
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
             imeOptions = EditorInfo.IME_ACTION_SEARCH or EditorInfo.IME_FLAG_NO_EXTRACT_UI
-            if (state == null) setText(intent.getStringExtra(EXTRA_QUERY))
+            setText(if (state == null) intent.getStringExtra(EXTRA_QUERY) else state.getString(STATE_QUERY))
         }
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(16), 0, dp(8), 0) }
         for (k in listOf(null) + PluginCatalog.TYPES) chips[k] = TextView(this).apply {
@@ -98,6 +98,7 @@ class PluginCatalogActivity : PluginInstallActivity() {
     override fun onSaveInstanceState(out: Bundle) {
         super.onSaveInstanceState(out)
         out.putString(STATE_TYPE, type)
+        if (!repos) out.putString(STATE_QUERY, search.text.toString())
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -336,6 +337,7 @@ class PluginCatalogActivity : PluginInstallActivity() {
         private const val EXTRA_REPOS = "com.code.ide.plugin.repos"
         private const val EXTRA_QUERY = "com.code.ide.plugin.query"
         private const val STATE_TYPE = "type"
+        private const val STATE_QUERY = "query"
         private const val DOCS = "https://github.com/TiedWithType/code_ide/blob/main/plugins/README.md"
         private const val M_REFRESH = 1
         private const val MAX_SHOWN = 100

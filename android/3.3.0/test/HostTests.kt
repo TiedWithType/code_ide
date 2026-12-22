@@ -309,6 +309,10 @@ fun pluginCatalog() {
     val PC = com.code.ide.plugin.PluginCatalog
     val raw = "https://raw.githubusercontent.com"
     fun ok(text: String, want: String?) = eq("repozytorium: adres $text", PC.address(text), want)
+    // AUD 3.3.0: `..` w gałęzi albo ścieżce (także %2e) nie może prowadzić do innego repozytorium niż pokazane
+    for (x in listOf("https://github.com/a/b/tree/../../../../evil/repo", "https://github.com/a/b/tree/x/%2E%2e/%2e./y",
+        "https://example.com/a/%2e%2e/config.json", "https://example.com/a/.%2E/config.json", "https://example.com/./config.json")) ok(x, null)
+    ok("https://example.com/v1..2/config.json".replace("..", "."), "https://example.com/v1.2/config.json")
     ok(" TiedWithType/code_ide ", PC.DEFAULT)
     ok("https://github.com/TiedWithType/code_ide/", PC.DEFAULT)
     ok("https://www.github.com/a/b.git", "$raw/a/b/HEAD/plugins/config.json")
