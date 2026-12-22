@@ -1,14 +1,1 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na telefonie|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone ok=potwierdzone b=błąd (opis dopisz w polu)|ok wyłącznie po teście na urządzeniu|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
-1|ok|3.2.0|aktualizacje|(gdy jest nowsza wersja albo ten sam numer z innym SHA-256) ekran „Dostępna wersja …” z przyciskiem Aktualizuj; wstecz = przy starcie ta wersja już nie wraca, „Sprawdź teraz” pokazuje ją nadal
-2|ok|3.2.0|czcionki Google|zaimportuj plugin z czcionkami google: (np. „Google Fonts Pack” z Geom) → Zainstaluj: okno „Pobieranie czcionek” z paskiem i x/y; potem wszystkie czcionki działają od razu w Wygląd → czcionka, także Geom
-3|ok|3.2.0|czcionki Google|ten sam import bez internetu: lista czcionek z powodem „Brak połączenia…”; Ponów po włączeniu internetu pobiera brakujące; „Zainstaluj mimo to” instaluje; Anuluj = pluginu nie ma
-4|ok|3.2.0|czcionki Google|obrót ekranu podczas pobierania nie przerywa pobierania ani nie gubi okna; Anuluj w trakcie zatrzymuje i nic nie instaluje
-5|ok|3.2.0|edytor|Ctrl+/ albo Komentarz w menu: komentuje i odkomentowuje linie w JS, Kotlinie, Pythonie, HTML i CSS oraz w składni z pluginu (dotenv z pakietu startowego)
-6|ok|3.2.0|składnie|plugin rare-languages.zip instaluje się (19 składni); plik .pls albo .do ma potem kolory; bez pluginu otwiera się jako zwykły tekst
-7|ok|3.2.0|bloki kodu|przy nowym bloku lista języków zawiera też składnie z pluginów
-8|ok|3.2.0|wygląd|ikony na paskach, w menu i na liście plików wyglądają jak w 3.1.0 (zaokrąglone współrzędne)
-9|ok|3.2.0|edytor|długa linia (docs/examples/emmet.min.js): przewijanie w bok i w dół płynne, kolory się nie gubią; po edycji kolory aktualne
-10|ok|3.2.0|motywy|edytor motywu na wąskim ekranie albo z dużą czcionką: pasek przycisków na dole mieści się i nie ucina tekstów (B5)
-11|ok|3.2.0|edytor|„Przejdź do wiersza” przy otwartej klawiaturze i bez zawijania: widok nie przesuwa się w bok (AUD5-7)
-12|ok|3.2.0|pliki|plik z folderu Androida (SAF) usunięty i utworzony od nowa w innej aplikacji: zapis w Code IDE działa
-13|ok|3.2.0|aktualizacje|Sprawdź teraz i lista zmian działają (nowa obsługa przekierowań)
