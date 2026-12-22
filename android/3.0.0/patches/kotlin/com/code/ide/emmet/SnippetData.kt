@@ -9,7 +9,7 @@ import java.util.TreeMap
 import java.util.TreeSet
 
 /**
- * Własne snippety: język -> (skrót -> wpis{treść, grupa, rodzaj}). Czysta logika (org.json), testowalna na JVM.
+ * Snippety: język -> (skrót -> wpis{treść, grupa, rodzaj, readonly}). Czysta logika (org.json), testowalna na JVM.
  *
  * Rodzaje:
  *  - emmet – treść to skrót Emmet (alias), tylko w trybach Emmet ([MODES]);
@@ -18,12 +18,12 @@ import java.util.TreeSet
  * Formaty JSON przy imporcie:
  *  v1     {"html":{"card":"article.card"}}
  *  emmet  {"html":{"snippets":{"card":"article.card"}}}            (konfiguracja Emmet)
- *  v2     {"format":"code-ide-emmet-snippets","version":2,"groups":{…},"snippets":{"html":{"card":{"body":…,"group":…}}}}
- *  v3     jak v2, "version":3, dowolne języki i "*", pole "kind":"text" dla bloków kodu.
- * Eksport zawsze v3.
+ *  pełny  {"groups":{…},"snippets":{"html":{"card":{"body":…,"group":…,"kind":"text","readonly":true}}}}
+ *         dowolne języki i "*"; "readonly" także na górze (wszystkie wpisy). Pola "format"/"version" z 2.x są ignorowane.
+ * Zapis zawsze w formacie pełnym.
  */
 class SnippetData {
-    class Entry(@JvmField val body: String, group: String?, @JvmField val kind: String = KIND_EMMET) {
+    class Entry(@JvmField val body: String, group: String?, @JvmField val kind: String = KIND_EMMET, @JvmField val readonly: Boolean = false) {
         @JvmField val group: String = group ?: ""
         val isText: Boolean get() = kind == KIND_TEXT
     }
@@ -76,8 +76,8 @@ class SnippetData {
 
     // ---------------------------------------------------------------- zmiany
 
-    fun put(mode: String, shortcut: String, body: String, group: String?, kind: String = defaultKind(mode)) {
-        snippets.getOrPut(mode) { TreeMap() }[shortcut] = Entry(body, group, kind)
+    fun put(mode: String, shortcut: String, body: String, group: String?, kind: String = defaultKind(mode), readonly: Boolean = false) {
+        snippets.getOrPut(mode) { TreeMap() }[shortcut] = Entry(body, group, kind, readonly)
     }
 
     fun remove(mode: String, shortcut: String): Boolean {
@@ -94,20 +94,31 @@ class SnippetData {
     /** Zmiana nazwy grupy; z [kind] – tylko we wpisach tego rodzaju (lista Emmet nie rusza bloków i odwrotnie). */
     fun renameGroup(mode: String, oldName: String, newName: String, kind: String? = null) {
         snippets[mode]?.let { m ->
-            for ((k, e) in ArrayList(m.entries)) if (e.group == oldName && (kind == null || e.kind == kind)) m[k] = Entry(e.body, newName, e.kind)
+            for ((k, e) in ArrayList(m.entries)) if (e.group == oldName && (kind == null || e.kind == kind)) m[k] = Entry(e.body, newName, e.kind, e.readonly)
         }
         groups[mode]?.let { if (!stillUsed(mode, oldName) && it.remove(oldName)) it.add(newName) }
     }
 
-    /** Usunięcie grupy (wpisy do „bez grupy” albo usunięte); z [kind] – tylko wpisy tego rodzaju. */
-    fun deleteGroup(mode: String, name: String, deleteSnippets: Boolean, kind: String? = null) {
+    /**
+     * Usunięcie grupy (wpisy do „bez grupy” albo usunięte); z [kind] – tylko wpisy tego rodzaju. Wpisy readonly zostają
+     * razem z grupą. Zwraca liczbę usuniętych wpisów.
+     */
+    fun deleteGroup(mode: String, name: String, deleteSnippets: Boolean, kind: String? = null): Int {
+        var removed = 0
         snippets[mode]?.let { m ->
-            for ((k, e) in ArrayList(m.entries)) if (e.group == name && (kind == null || e.kind == kind)) {
-                if (deleteSnippets) m.remove(k) else m[k] = Entry(e.body, "", e.kind)
+            for ((k, e) in ArrayList(m.entries)) if (e.group == name && !e.readonly && (kind == null || e.kind == kind)) {
+                if (deleteSnippets) { m.remove(k); removed++ } else m[k] = Entry(e.body, "", e.kind)
             }
             if (m.isEmpty()) snippets.remove(mode)
         }
         if (!stillUsed(mode, name)) groups[mode]?.remove(name)
+        return removed
+    }
+
+    /** [wszystkie, readonly] wpisy grupy – do pytania przed usunięciem. */
+    fun countGroup(mode: String, name: String, kind: String?): IntArray {
+        val m = snippets[mode]?.values?.filter { it.group == name && (kind == null || it.kind == kind) }.orEmpty()
+        return intArrayOf(m.size, m.count { it.readonly })
     }
 
     private fun stillUsed(mode: String, group: String) = snippets[mode]?.values?.any { it.group == group } == true
@@ -155,9 +166,9 @@ class SnippetData {
             if (kind != null && e.kind != kind) continue
             val have = get(mode, k)
             when {
-                have == null -> { put(mode, k, e.body, e.group, e.kind); added++ }
+                have == null -> { put(mode, k, e.body, e.group, e.kind, e.readonly); added++ }
                 kind != null && have.kind != kind -> skipped++
-                how == MERGE_OVERWRITE -> { put(mode, k, e.body, e.group, e.kind); updated++ }
+                how == MERGE_OVERWRITE -> { put(mode, k, e.body, e.group, e.kind, e.readonly); updated++ }
                 else -> skipped++
             }
         }
@@ -189,11 +200,10 @@ class SnippetData {
         return out
     }
 
-    /** Eksport v3: czytelny, posortowany, bez ucieczki „\/”. */
+    /** Zapis i eksport: czytelny, posortowany, bez ucieczki „\/”. */
     fun toJson(only: String? = null): String {
         val sb = StringBuilder()
-        val fmt = when (only) { KIND_EMMET -> FORMAT_EMMET; KIND_TEXT -> FORMAT_BLOCKS; else -> FORMAT }
-        sb.append("{\n  \"format\": ").append(q(fmt)).append(",\n  \"version\": 3,\n  \"groups\": {")
+        sb.append("{\n  \"groups\": {")
         var first = true
         for (mode in orderedLanguages(groups.keys + snippets.keys)) {
             val names = if (only == null) groupNames(mode) else groupNames(mode, only)
@@ -216,6 +226,7 @@ class SnippetData {
                 sb.append("      ").append(q(k)).append(": {\"body\": ").append(q(e.body))
                 if (e.kind != KIND_EMMET) sb.append(", \"kind\": ").append(q(e.kind))
                 if (e.group.isNotEmpty()) sb.append(", \"group\": ").append(q(e.group))
+                if (e.readonly) sb.append(", \"readonly\": true")
                 sb.append("}")
             }
             sb.append("\n    }")
@@ -238,8 +249,7 @@ class SnippetData {
         const val MAX_GROUP_INPUT = 10
         const val MAX_TOTAL_CHARS = 262144
         const val MAX_FILE_BYTES = 1048576
-        const val FORMAT = "code-ide-emmet-snippets"
-        const val FORMAT_EMMET = "emmet-snippets"
+        /** Dawny nagłówek eksportu bloków: wpisy bez pola kind to bloki. */
         const val FORMAT_BLOCKS = "code-blocks"
         const val MERGE_KEEP = 0
         const val MERGE_OVERWRITE = 1
@@ -330,16 +340,18 @@ class SnippetData {
             return sb.append('"').toString()
         }
 
-        /** Zapisane dane (format v2/v3); brak lub niepoprawne = puste. */
+        /** Zapisane dane (format pełny, także z nagłówkiem z 2.x); brak lub niepoprawne = puste. */
         @JvmStatic
         fun fromStored(current: String?): SnippetData {
             if (!current.isNullOrEmpty()) try { return parse(current).data } catch (ignored: FormatException) {}
             return SnippetData()
         }
 
+        /** [kind] – rodzaj wszystkich wpisów (w pluginie decyduje folder); null – z pola wpisu albo domyślny dla języka. */
         @JvmStatic
+        @JvmOverloads
         @Throws(FormatException::class)
-        fun parse(input: String?): Parsed {
+        fun parse(input: String?, kind: String? = null): Parsed {
             var text = input ?: throw FormatException("import_fail_json")
             if (text.isNotEmpty() && text[0] == '﻿') text = text.substring(1)
             text = text.trim()
@@ -350,11 +362,11 @@ class SnippetData {
                 throw FormatException("import_fail_json")
             }
             val out = Parsed()
-            val structured = root.optJSONObject("snippets") != null && (root.has("version") || root.has("format"))
-            val anyLanguage = structured && root.optInt("version", 2) >= 3
+            val structured = root.optJSONObject("snippets") != null
+            val readonly = root.opt("readonly") == true
             val body = if (structured) root.optJSONObject("snippets") ?: root else root
             for (mode in body.keys()) {
-                val accepted = if (anyLanguage) isLanguage(mode) else isMode(mode)
+                val accepted = if (structured) isLanguage(mode) else isMode(mode)
                 if (!accepted) {
                     if (!structured && isMetaKey(mode)) continue
                     out.skipped++
@@ -368,31 +380,34 @@ class SnippetData {
                     val v = mo.opt(key)
                     var b: String? = null
                     var g = ""
-                    var kind = if (root.optString("format") == FORMAT_BLOCKS) KIND_TEXT else defaultKind(mode)
+                    var k = if (root.optString("format") == FORMAT_BLOCKS) KIND_TEXT else defaultKind(mode)
+                    var ro = readonly
                     if (v is String) b = v
                     else if (v is JSONObject) {
                         b = if (v.has("body") && !v.isNull("body")) v.optString("body") else null
                         g = cleanGroup(v.optString("group", ""))
-                        kind = v.optString("kind", kind)
+                        k = v.optString("kind", k)
+                        ro = ro || v.opt("readonly") == true
                     }
+                    if (kind != null) k = kind
                     var err = validateShortcut(key)
-                    if (err == null && (kind != KIND_EMMET && kind != KIND_TEXT || kind == KIND_EMMET && !isMode(mode))) err = "kind"
+                    if (err == null && (k != KIND_EMMET && k != KIND_TEXT || k == KIND_EMMET && !isMode(mode))) err = "kind"
                     if (err == null) {
                         if (b != null) {
                             b = b.replace("\r\n", "\n").replace('\r', '\n')
-                            err = validateBody(b, kind)
+                            err = validateBody(b, k)
                         } else err = "err_body_empty"
                     }
                     if (err == null) err = validateGroup(g)
                     if (err != null || b == null) { out.skipped++; addProblem(out, "problem_entry", "$mode · $key"); continue }
-                    out.data.put(mode, key, b, g, kind)
+                    out.data.put(mode, key, b, g, k, ro)
                     if (out.data.count() > MAX_SNIPPETS) throw FormatException("import_fail_many")
                 }
             }
             val gr = if (structured) root.optJSONObject("groups") else null
             if (gr != null) for (mode in gr.keys()) {
                 val arr: JSONArray = gr.optJSONArray(mode) ?: continue
-                if (!(if (anyLanguage) isLanguage(mode) else isMode(mode))) continue
+                if (!isLanguage(mode)) continue
                 for (i in 0 until arr.length()) {
                     val name = cleanGroup(arr.optString(i, ""))
                     if (name.isNotEmpty() && validateGroup(name) == null) out.data.addGroup(mode, name)
@@ -404,7 +419,7 @@ class SnippetData {
             return out
         }
 
-        private fun isMetaKey(k: String) = k == "format" || k == "version" || k == "groups" || k == "\$schema"
+        private fun isMetaKey(k: String) = k == "format" || k == "version" || k == "groups" || k == "readonly" || k == "\$schema"
 
         private fun addProblem(p: Parsed, key: String, arg: String) {
             if (p.problems.size < 5) p.problems.add("$key|$arg")

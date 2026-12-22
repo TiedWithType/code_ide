@@ -67,17 +67,17 @@ fun snippetMergeKinds() {
     d = base(); d.merge(inText, D.REPLACE_ALL, D.KIND_TEXT)
     check("SNIP-MERGE: zastąp bloki zostawia Emmet", d["html", "card"] != null && d["html", "tpl"] == null && d["kotlin", "main"] == null)
     eq("SNIP-MERGE: diff z rodzajem", base().diff(inEmmet, D.KIND_EMMET).toList(), listOf(1, 1))   // nav nowy, card koliduje
-    // FMT2: eksport per rodzaj ma własną nazwę formatu i nie miesza rodzajów; stary format nadal się importuje
+    // FMT2: eksport per rodzaj nie miesza rodzajów; nagłówków nie ma (stare są ignorowane przy imporcie)
     val mixed = base()
     val je = mixed.toJson(D.KIND_EMMET); val jb = mixed.toJson(D.KIND_TEXT)
-    check("FMT2: format emmet-snippets", je.contains("\"format\": \"emmet-snippets\"") && je.contains("\"card\"") && !je.contains("\"tpl\"") && !je.contains("main"))
-    check("FMT2: format code-blocks", jb.contains("\"format\": \"code-blocks\"") && jb.contains("\"tpl\"") && jb.contains("main") && !jb.contains("\"card\""))
+    check("FMT2: eksport emmet", je.contains("\"card\"") && !je.contains("\"tpl\"") && !je.contains("main"))
+    check("FMT2: eksport bloków", jb.contains("\"tpl\"") && jb.contains("main") && !jb.contains("\"card\""))
     val pb = com.code.ide.emmet.SnippetData.parse(jb).data
     check("FMT2: import code-blocks", pb["html", "tpl"]?.kind == D.KIND_TEXT && pb["kotlin", "main"] != null && pb["html", "card"] == null)
     val pe = com.code.ide.emmet.SnippetData.parse(je).data
     check("FMT2: import emmet-snippets", pe["html", "card"]?.kind == D.KIND_EMMET && pe["html", "tpl"] == null)
     val legacy = com.code.ide.emmet.SnippetData.parse(mixed.toJson()).data
-    check("FMT2: pełny eksport (stary format)", legacy["html", "card"] != null && legacy["html", "tpl"] != null && mixed.toJson().contains("code-ide-emmet-snippets"))
+    check("FMT2: pełny eksport", legacy["html", "card"] != null && legacy["html", "tpl"] != null)
     check("FMT2: lint samej zmiennej", com.code.ide.emmet.BlockSyntax.lint("<tag-name>{x}", "<tag-name>", D.KIND_EMMET, "html").any { it.key == "lint_key_only_var" } &&
         com.code.ide.emmet.BlockSyntax.lint("<tag-name>{x}", "wc:<tag-name>", D.KIND_EMMET, "html").none { it.key == "lint_key_only_var" })
 }
@@ -88,11 +88,11 @@ fun snippetData() {
     eq("v1 html", v1.data["html", "card"]?.body, "div.card")
     eq("v1 java odrzucone", v1.data["java", "x"], null)
     eq("v1 pominięte", v1.skipped, 1)
-    // v2: grupy, tylko tryby Emmet
+    // v2: grupy; języki jak w v3 (nagłówek nie ma znaczenia)
     val v2 = SnippetData.parse("""{"format":"code-ide-emmet-snippets","version":2,"groups":{"css":["Moje"]},
         "snippets":{"css":{"bx":{"body":"box-sizing: border-box;","group":"Moje"}},"kotlin":{"f":{"body":"fun"}}}}""")
     eq("v2 css", v2.data["css", "bx"]?.group, "Moje")
-    eq("v2 kotlin odrzucony", v2.data["kotlin", "f"], null)
+    eq("v2 kotlin jako blok", v2.data["kotlin", "f"]?.kind, SnippetData.KIND_TEXT)
     eq("v2 grupy", v2.data.groupNames("css").contains("Moje"), true)
     // v3: dowolne języki, rodzaj, „*”
     val v3 = SnippetData.parse("""{"format":"code-ide-emmet-snippets","version":3,"snippets":{
@@ -118,7 +118,7 @@ fun snippetData() {
     eq("round-trip liczba", again.count(), v3.data.count())
     eq("round-trip treść", again["java", "psvm"]?.body, v3.data["java", "psvm"]?.body)
     eq("round-trip rodzaj", again["html", "hdr"]?.kind, SnippetData.KIND_TEXT)
-    check("toJson wersja 3", JSONObject(v3.data.toJson()).optInt("version") == 3)
+    check("toJson bez nagłówka", JSONObject(v3.data.toJson()).keys().asSequence().toSet() == setOf("groups", "snippets"))
     // BOM, CRLF
     val bom = SnippetData.parse("\uFEFF{\"html\":{\"a\":\"b\\r\\nc\"}}")
     eq("BOM+CRLF", bom.data["html", "a"]?.body, "b\nc")
@@ -1326,19 +1326,15 @@ fun themeJson() {
     val file = J.toJson(d)
     check("JSON: plik motywu zminifikowany, bez nagłówka", !file.contains('\n') && !file.contains(": ") && !file.contains("format")) { file }
     val exported = J.toJson(d, export = true)
-    check("JSON: eksport z nagłówkiem", exported.contains("\"format\": \"code-ide-theme\"") && exported.contains("\"version\": 1")) { exported }
+    check("JSON: eksport czytelny, bez nagłówka", exported.contains("\n") && !exported.contains("\"format\"") && !exported.contains("\"version\"")) { exported }
     eq("JSON: eksport czytelny ponownie", J.parse(exported)?.name, "Mój motyw")
-    eq("JSON: wersja nowsza niż obsługiwana", J.parse(exported.replace("\"version\": 1", "\"version\": 99")), null)
-    J.configure("""{"format":"code-ide-theme","version":2}""")
-    eq("JSON: wersja z config.json", J.version, 2)
-    J.configure("""{"format":"code-ide-theme","version":1}""")
     // wbudowany jak z apply.py (m5t3_themes) – brakujący token: grupa z poprzednich wersji, potem NULL
     val partial = J.parse("""{"name":"X","background":"#1A1B26",
         "colors":{"NULL":"#C0CAF5","KEYWORD1":"#BB9AF7","reserved":"#112233"}}""")!!
     eq("JSON: token podany", J.hex(partial.colors[8]), "#BB9AF7")
     eq("JSON: token z grupy (KEYWORD2 → reserved)", J.hex(partial.colors[9]), "#112233")
     eq("JSON: token bez klucza → NULL", J.hex(partial.colors[1]), "#C0CAF5")
-    eq("JSON: inny format", J.parse("""{"format":"x","background":"#000000","colors":{"NULL":"#ffffff"}}"""), null)
+    check("JSON: pole format ignorowane", J.parse("""{"format":"x","version":99,"background":"#000000","colors":{"NULL":"#ffffff"}}""") != null)
     eq("JSON: bez NULL", J.parse("""{"format":"code-ide-theme","background":"#000000","colors":{}}"""), null)
     eq("JSON: nie JSON", J.parse("theme.1.background=#000"), null)
     eq("kolor #RRGGBB", J.color("#a0b0c0"), 0xFFA0B0C0.toInt())

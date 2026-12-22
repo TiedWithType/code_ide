@@ -6,25 +6,17 @@ import java.util.Locale
 
 /**
  * Format pliku motywu (wbudowane: assets/themes/NN.json, własne: filesDir/themes/<id>.json – zminifikowane, bez nagłówka):
- * {"name":…,"base":…,"background":"#RRGGBB","colors":{"NULL":…,"KEYWORD1":…}}. Format i wersja są wspólne dla wszystkich
- * motywów w assets/themes/config.json ([configure]); plik eksportu (do udostępnienia) ma je w sobie: {"format":…,"version":…,…}.
+ * {"name":…,"base":…,"background":"#RRGGBB","colors":{"NULL":…,"KEYWORD1":…},"readonly":true}. Pola "format"/"version"
+ * z 2.x są ignorowane i nie są zapisywane.
  * Bez zależności od Androida (testy hosta).
  */
 object ThemeJson {
     const val SLOTS = 19 // NULL + 18 tokenów, slot == id tokenu
-    const val FORMAT = "code-ide-theme"
     const val CONFIG = "config.json"
     const val MAX_FONTS = 8
 
-    /** Nagłówek wspólny dla motywów (z assets/themes/config.json); domyślnie wartości z tej wersji aplikacji. */
-    var format = FORMAT; private set
-    var version = 1; private set
-
-    fun configure(text: String) {
-        val json = try { JSONObject(text) } catch (e: Exception) { return }
-        format = json.optString("format", format).ifBlank { format }
-        version = json.optInt("version", version)
-    }
+    /** Nic nie robi: nagłówka z config.json już nie ma, zostaje dla wywołania w Theme. */
+    fun configure(@Suppress("UNUSED_PARAMETER") text: String) {}
 
     /** Klucz grupy tokenu: kolor zapasowy, gdy plik motywu nie podaje koloru samego tokenu. */
     val GROUP = arrayOf(
@@ -41,6 +33,8 @@ object ThemeJson {
         val author: String? = null,
         /** Czcionki motywu w kolejności preferencji (pole `fonts`; dawne `font` = lista jednoelementowa). */
         val fonts: List<String> = emptyList(),
+        /** Motyw z pluginu: bez kopiowania, edycji, eksportu i usuwania. */
+        val readonly: Boolean = false,
     ) {
         /** Pierwsza czcionka z listy (zgodność: edytor motywu, eksport starszego pola). */
         val font: String? get() = fonts.firstOrNull()
@@ -58,28 +52,23 @@ object ThemeJson {
         return if (v.length == 6) (n or 0xFF000000).toInt() else n.toInt()
     }
 
-    /** Zapis: zminifikowany bez nagłówka (pliki motywów), z nagłówkiem i wcięciami dla eksportu ([export]). */
+    /** Zapis: zminifikowany (pliki motywów), z wcięciami dla eksportu ([export]). */
     fun toJson(d: Data, export: Boolean = false): String {
         val colors = JSONObject()
         for (slot in 0 until SLOTS) colors.put(tokenName(slot), hex(d.colors[slot]))
         val json = JSONObject()
-        if (export) json.put("format", format).put("version", version)
         d.name?.let { json.put("name", it) }
         d.author?.let { json.put("author", it) }
         if (d.fonts.isNotEmpty()) json.put("fonts", org.json.JSONArray(d.fonts))
         if (d.base >= 0) json.put("base", d.base)
         json.put("background", hex(d.background)).put("colors", colors)
+        if (d.readonly) json.put("readonly", true)
         return if (export) json.toString(2) else json.toString()
     }
 
-    /**
-     * Odczyt pliku motywu; brakujący kolor tokenu = kolor grupy ([GROUP]), potem NULL. Nagłówek opcjonalny
-     * (pliki motywów go nie mają); jeśli jest, format musi się zgadzać, a wersja nie może być nowsza od obsługiwanej.
-     */
+    /** Odczyt pliku motywu; brakujący kolor tokenu = kolor grupy ([GROUP]), potem NULL. */
     fun parse(text: String): Data? {
         val json = try { JSONObject(text) } catch (e: Exception) { return null }
-        if (json.has("format") && json.optString("format") != format) return null
-        if (json.optInt("version", 0) > version) return null
         val c = json.optJSONObject("colors") ?: return null
         val background = color(json.optString("background")) ?: return null
         val normal = color(c.optString("NULL")) ?: return null
@@ -88,7 +77,7 @@ object ThemeJson {
         }
         val name = json.optString("name").takeIf { it.isNotBlank() }?.trim()?.take(80)
         val author = json.optString("author").takeIf { it.isNotBlank() }?.trim()?.take(80)
-        return Data(name, json.optInt("base", -1), background, colors, author, fonts(json))
+        return Data(name, json.optInt("base", -1), background, colors, author, fonts(json), json.opt("readonly") == true)
     }
 
     /** Pole `fonts` (tablica nazw: wbudowana, `custom:<plik>` albo nazwa pliku z paczki) albo dawne `font`; do [MAX_FONTS], bez powtórzeń. */
