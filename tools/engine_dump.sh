@@ -8,7 +8,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 APPLY=$(ls -d "$ROOT"/android/*.*.* | sort -V | tail -n 1)/patches/apply.py   # najnowsze wydanie zna bieżący format trybów
 corpus() {  # przykłady trybów + pliki tekstowe repozytorium (bez obrazów i plików > 256 KB)
   find "$ROOT/assets/syntax/examples" -type f | sort
-  (cd "$ROOT" && git ls-files | grep -vE '\.(jpg|png|jar|apk|ttf|otf|zip|bin)$' | while read -r f; do
+  (cd "$ROOT" && git ls-files | grep -vE '\.(jpg|png|jar|apk|ttf|otf|zip|bin|sig)$' | while read -r f; do
     [ -f "$f" ] && [ "$(wc -c < "$f")" -le 262144 ] && echo "$ROOT/$f"; done)
 }
 # Jedno uruchomienie silnika, wynik dopisany do $OUT. Bez ramek stosu JVM pada losowo (GenerateOopMap przy GC, ten sam plik raz przechodzi,
