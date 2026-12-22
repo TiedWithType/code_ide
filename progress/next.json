@@ -19,5 +19,29 @@
   "source": "audyt 3.1.0, reszta kroku AUD6 z 3.2.0",
   "release": "3.3.0"
  },
+ "step_3": {
+  "desc": "PLUG-ORG (3.3.0): pluginy na repo we własnym katalogu z podkatalogami; scalone: snippety i bloki w jeden plugin, własne motywy z czcionkami w jeden, paczki czcionek niezwiązanych z motywami w jeden; autor Code IDE; działający stary adres docs/plugins/rare-languages.zip (linkuje do niego pomoc i opis 3.2.0)",
+  "done": false,
+  "source": "owner 2026-12-22 (organizacja pluginów i motywów, „do 3.3.0”)",
+  "release": "3.3.0"
+ },
+ "step_4": {
+  "desc": "THEME-NEW (3.3.0): Stwórz motyw otwiera od razu okno tworzenia, Anuluj nie zostawia motywu (dziś motyw powstaje w pliku przed edycją)",
+  "done": false,
+  "source": "owner 2026-12-22 (organizacja pluginów i motywów, „do 3.3.0”)",
+  "release": "3.3.0"
+ },
+ "step_5": {
+  "desc": "THEME-MENU (3.3.0): nagłówek Motywy z opcjami Wybierz motyw, Stwórz motyw, Edytuj motyw; wybór i edycja to jedno okno z grupami i flagą trybu",
+  "done": false,
+  "source": "owner 2026-12-22 (organizacja pluginów i motywów, „do 3.3.0”)",
+  "release": "3.3.0"
+ },
+ "step_6": {
+  "desc": "SET-CARDS (3.3.0): Wygląd i Edytor z nagłówkami grup i ikonami, jednolicie z resztą ustawień",
+  "done": false,
+  "source": "owner 2026-12-22 (organizacja pluginów i motywów, „do 3.3.0”)",
+  "release": "3.3.0"
+ },
  "progress": 0
 }
