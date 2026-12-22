@@ -144,16 +144,13 @@ object EditCommands {
     fun insertColor(a: CodeActivity) {
         val e = editor(a)
         val range = colorAt(e.text, e.selectionStart, e.selectionEnd)
-        val dialog = ColorPickerDialog(a)
-        dialog.setShowOldColor(false)
-        if (range[0] < range[1]) dialog.setText(e.text.subSequence(range[0], range[1]).toString())
-        dialog.setOnTextListener { css ->
+        val given = if (range[0] < range[1]) e.text.subSequence(range[0], range[1]).toString() else null
+        ColorPickerDialog.show(a, given) { css ->
             val t = e.text
             val s = range[0].coerceIn(0, t.length); val f = range[1].coerceIn(s, t.length)
             t.replace(s, f, css)
             e.setSelection(s + css.length)
         }
-        dialog.show()
     }
 
     private val COLOR = Regex("#(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3,4})(?![0-9A-Za-z_-])|(?<![\\w-])(?:rgba?|hsla?)\\([^()\\n]{0,60}\\)", RegexOption.IGNORE_CASE)

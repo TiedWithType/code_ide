@@ -4,7 +4,7 @@ czcionki edytora z repo assets/fonts (odchudzane), motyw i pluginy wbudowane z r
 CLEAN1 (DTD, martwe klasy R), „Czcionka” zamiast „Krój czcionki”, pomoc z numerem wersji.
 
 Schemat wydania SemVer: zmiany poprzedniego wydania są już w bazowym APK; tu tylko nowe kroki plus mechanizmy stałe
-(pomoc, tryby składni, Emmet, okno koloru, czcionki, motywy). Kod Kotlin (`patches/kotlin`) budowany w całości do classes.dex (jedyny dex, SIZE-R).
+(pomoc, tryby składni, Emmet, czcionki, motywy). Kod Kotlin (`patches/kotlin`) budowany w całości do classes.dex (jedyny dex, SIZE-R).
 Wersję w `apktool.yml` ustawia `build.sh`. Kroki 3.0.0 (ikony, zaokrąglone okna, nowe ekrany, usunięte napisy) są już w bazie: android/3.0.0.
 
 Użycie: apply.py <projekt apktool> <katalog łatki>
@@ -418,17 +418,37 @@ def help_version(R):
         wr(f, text)
 
 
+def drop_old_views(R):
+    """UI-FILES, CP1 (3.4.0): okno plików, wiersz pliku i wybór koloru są w Kotlinie – ich układy, tła i strona WebView znikają z APK."""
+    gone = {('layout', n) for n in ('file_dialog', 'file_row')} | {('drawable', n) for n in ('home_up', 'file_name_underline', 'file_dialog_create_button')} | {
+        ('id', n) for n in ('home_up', 'current_path', 'add_folder', 'getfilesprogress', 'new_file_layout', 'new_file_name', 'new_file_button', 'name_mode_label',
+                            'file_image', 'file_row_layout', 'file_name', 'file_data', 'file_date', 'file_size')}
+    for kind, n in sorted(gone):
+        if kind != 'id': (R/f'res/{kind}/{n}.xml').unlink()
+    for f in (R/'res/values/public.xml', R/'res/values/ids.xml'):
+        s = rd(f)
+        for kind, n in gone: s = re.sub(rf'[ \t]*<(?:public|item) type="{kind}" name="{n}"[^>]*/>\n', '', s)
+        wr(f, s)
+    left = {(k, n) for f in [R/'AndroidManifest.xml', *R.glob('res/**/*.xml')] for k, n in re.findall(r'@(layout|drawable|id)/(\w+)', rd(f))} & gone
+    code = '\n'.join(rd(f) for f in KOTLIN_SRC.rglob('*.kt'))
+    left |= {(k, n) for k, n in gone if k != 'id' and re.search(rf'"{n}"|R\.{k}\.{n}\b', code)}
+    left |= {(k, n) for k, n in gone if re.search(rf'"{n}", "{k}"|v(?:<\w+>)?\("{n}"\)|R\.id\.{n}\b' if k == 'id' else r'(?!)', code)}
+    assert not left, f'usuwany zasób jest używany: {sorted(left)}'
+    shutil.rmtree(R/'assets/colorpicker')
+    print(f'  usunięte zasoby dawnych okien: {len(gone)} i assets/colorpicker')
+
+
 def main(root, patch):
     R, P = pathlib.Path(root), pathlib.Path(patch)
     repo = P.resolve().parents[2]
     print(f'Code IDE {VERSION} (kod {version_code(VERSION)}) z {PREV}')
+    drop_old_views(R)
     texts_pack(R, P)
     fonts_pack(R, repo)
     modes_pack(R, repo)
     round_icons(R)
     plugins_pack(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
-    (R/'assets/colorpicker/index.html').write_bytes((P/'assets/colorpicker/index.html').read_bytes())
     for f in sorted((P/'assets/help').rglob('*.html')):   # pomoc (strony z repo zastępują strony bazy)
         (R/'assets/help'/f.relative_to(P/'assets/help')).write_bytes(f.read_bytes())
     help_version(R)

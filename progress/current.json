@@ -20,22 +20,34 @@
   "release": "3.4.0"
  },
  "step_3": {
-  "desc": "CP1 (3.4.0): natywny wybór koloru zgodny z resztą aplikacji zamiast WebView – najpierw porównanie kosztu rozmiaru (dex kontra assets/colorpicker), potem widok w Kotlinie || CP1 (do decyzji): natywny wybór koloru zamiast WebView (assets/colorpicker/index.html 14 KB): okno Kotlin (pole SV + suwak odcienia/przezroczystości, pole tekstowe #RRGGBB/rgb()/hsl(), kontrast WCAG), bez uruchamiania WebView – start okna z ~200–600 ms (pierwsze WebView w procesie) do kilkunastu ms, mniej pamięci; koszt ~400–600 linii Kotlin + testy hosta konwersji formatów; pomiar czasu otwarcia na telefonie przed decyzją (DEVICE_TESTS). Czy ANR z 2.3.0 dotyczy wyboru koloru – nieustalone (raport ANR bez czytelnego stosu).",
-  "done": false,
+  "desc": "CP1 (3.4.0): natywny wybór koloru zgodny z resztą aplikacji zamiast WebView – najpierw porównanie kosztu rozmiaru (dex kontra assets/colorpicker), potem widok w Kotlinie || CP1 (do decyzji): natywny wybór koloru zamiast WebView (assets/colorpicker/index.html 14 KB): okno Kotlin (pole SV + suwak odcienia/przezroczystości, pole tekstowe #RRGGBB/rgb()/hsl(), kontrast WCAG), bez uruchamiania WebView – start okna z ~200–600 ms (pierwsze WebView w procesie) do kilkunastu ms, mniej pamięci; koszt ~400–600 linii Kotlin + testy hosta konwersji formatów; pomiar czasu otwarcia na telefonie przed decyzją (DEVICE_TESTS). Czy ANR z 2.3.0 dotyczy wyboru koloru – nieustalone (raport ANR bez czytelnego stosu). || pomiar na kopii (dex po kompresji): samo okno +6,2 KB, okno i edytor motywu na wspólnym panelu +5,3 KB, minus 5,4 KB strony WebView → drugi wariant ≈ 0; właściciel 2026-12-22: wybór koloru odstaje od UI, poprawić → wariant wspólny (UI-FILES, step_6) || zrobione: util/ColorPanel, CssColor, ColorPickerDialog, wspólny panel w edytorze motywu, strona WebView usunięta; test hosta CssColor",
+  "done": true,
   "source": "owner 2026-12-22 (wybór kroków 3.4.0)",
   "release": "3.4.0"
  },
  "step_4": {
-  "desc": "SIGN-SERIAL (3.4.0, audyt 3.3.0): rosnący numer w files.json (sign.py) i odrzucanie spisu starszego niż zapamiętany – ochrona przed przywróceniem starego, poprawnie podpisanego spisu",
-  "done": false,
+  "desc": "SIGN-SERIAL (3.4.0, audyt 3.3.0): rosnący numer w files.json (sign.py) i odrzucanie spisu starszego niż zapamiętany – ochrona przed przywróceniem starego, poprawnie podpisanego spisu || zrobione: serial w files.json i sign.py, PluginRepos odrzuca niższy niż zapamiętany (catalog_err_old); testy hosta SIGN-SERIAL; spis podpisany na nowo",
+  "done": true,
   "source": "owner 2026-12-22 (wybór kroków 3.4.0)",
   "release": "3.4.0"
  },
  "step_5": {
-  "desc": "CI-SIGN (3.4.0, audyt 3.3.0): podpis APK w osobnym jobie, który pobiera niepodpisany APK i świeże, sprawdzone sumą narzędzia – kroki z Bun/npm bez wspólnego runnera z kluczem",
-  "done": false,
+  "desc": "CI-SIGN (3.4.0, audyt 3.3.0): podpis APK w osobnym jobie, który pobiera niepodpisany APK i świeże, sprawdzone sumą narzędzia – kroki z Bun/npm bez wspólnego runnera z kluczem || zrobione: build.yml = build (bez sekretów) → sign (bez checkoutu, narzędzia z sumą) → check; actionlint i próba lokalna OK, prawdziwy przebieg CI jeszcze niewykonany",
+  "done": true,
   "source": "owner 2026-12-22 (wybór kroków 3.4.0)",
   "release": "3.4.0"
  },
- "progress": 50
+ "step_6": {
+  "desc": "UI-FILES (3.4.0): wybór systemu plików, lista plików i folderów oraz wybór koloru w stylu reszty aplikacji (karty, nagłówki, przyciski, pasek ekranu); wybór koloru = CP1 (step_3) || zrobione: FileActivity na Screen, karty w liście plików, szufladzie i wyborze systemu plików; 2 układy, 3 tła i 14 id usunięte z zasobów (apply.py drop_old_views); na telefonie niesprawdzone",
+  "done": true,
+  "source": "owner 2026-12-22 (rozszerzenie 3.4.0)",
+  "release": "3.4.0"
+ },
+ "step_7": {
+  "desc": "PLUG-UI (3.4.0): audyt i raport – pluginy zmieniające wygląd całej aplikacji (czcionka, ikony, kolory, ikona aplikacji); obecny wygląd jako wbudowany plugin bez możliwości wyłączenia (persist: true); propozycje rozwiązań i szacunek kosztu rozmiaru APK; wdrożenie po wyborze właściciela",
+  "done": false,
+  "source": "owner 2026-12-22 (rozszerzenie 3.4.0)",
+  "release": "3.4.0"
+ },
+ "progress": 88
 }

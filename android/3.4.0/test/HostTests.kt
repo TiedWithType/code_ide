@@ -271,6 +271,8 @@ fun repoPlugins() {
     check("plugins: bez klucza prywatnego", root.walk().none { it.isFile && it.length() < 100000 && "PRIVATE KEY-----" in it.readText(Charsets.ISO_8859_1) })
     val catalog = PC.parse(config.toString(Charsets.UTF_8), PC.DEFAULT)!!
     eq("plugins: files.json bez pominiętych", catalog.skipped, 0)
+    check("SIGN-SERIAL: numer w files.json", catalog.serial > 1_700_000_000)
+    eq("SIGN-SERIAL: brak albo zły numer = 0", listOf("", "\"serial\": \"9\", ", "\"serial\": 7, ").map { PC.parse("{$it\"plugins\": []}", PC.DEFAULT)!!.serial }, listOf(0L, 0L, 7L))
     val hand = org.json.JSONObject(java.io.File(root, "config.json").readText())
     eq("plugins: files.json = config.json", listOf(catalog.name, catalog.description, catalog.signature), listOf("name", "description", "signature").map { hand.getString(it) })
     check("plugins: bez ZIP-ów", root.walk().none { it.extension == "zip" })
@@ -1407,11 +1409,24 @@ fun editorKeyFeatures() {
 fun main() {
     contentPreview(); dataPreview(); markdownPreview(); pluginCore(); pluginStore(); integratedPlugins(); pluginData(); pluginExport()   // osobne pliki: PreviewTests, MarkdownTests, PluginTests, PluginDataTests, PluginExportTests
     for ((name, t) in listOf("SnippetData" to ::snippetData, "SnippetMerge" to ::snippetMergeKinds, "ThemeFonts" to ::themeFonts, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "AppSpace" to ::appSpaceClear, "FileRefuse" to ::fileRefuse, "GoogleFonts" to ::googleFonts, "Markdown" to ::markdown, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "TagUndo" to ::tagUndo, "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE, "Audit310" to ::audit310, "RepoPlugins" to ::repoPlugins, "PluginCatalog" to ::pluginCatalog, "PluginCert" to ::pluginCert, "Texts" to ::texts, "RareLanguages" to ::rareLanguages, "CommentModes" to ::commentModes)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "AppSpace" to ::appSpaceClear, "FileRefuse" to ::fileRefuse, "GoogleFonts" to ::googleFonts, "Markdown" to ::markdown, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "CssColor" to ::cssColor, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "TagUndo" to ::tagUndo, "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE, "Audit310" to ::audit310, "RepoPlugins" to ::repoPlugins, "PluginCatalog" to ::pluginCatalog, "PluginCert" to ::pluginCert, "Texts" to ::texts, "RareLanguages" to ::rareLanguages, "CommentModes" to ::commentModes)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
     if (failures != 0) kotlin.system.exitProcess(1)
+}
+
+/** CP1: zapisy koloru w oknie „Kolor”. */
+fun cssColor() {
+    val C = com.code.ide.util.CssColor
+    fun hex(s: String) = C.parse(s)?.let { (c, f) -> "%08X/%d".format(c, f) }
+    eq("CP1: odczyt", listOf("#fff", "7A6AC2", "#12345678", "#1238", "rgb(255, 0, 128)", "rgba(255 0 128 / 50%)", "hsl(0, 100%, 50%)", "HSLA(480deg, 100%, 50%, .5)", " rgb(300,-5,0) ").map(::hex),
+        listOf("FFFFFFFF/0", "FF7A6AC2/0", "78123456/0", "88112233/0", "FFFF0080/1", "80FF0080/1", "FFFF0000/2", "8000FF00/2", "FFFF0000/1"))
+    eq("CP1: to nie kolor", listOf("", "#12", "#12345", "red", "rgb(1,2)", "rgb(1,2,3,4,5)", "hsl(a,b,c)", "#ggg", "rgb(1 2 x)").mapNotNull(::hex), emptyList<String>())
+    eq("CP1: zapis", (0..2).map { C.format(0x80FF0080.toInt(), it) } + (0..2).map { C.format(0xFF000000.toInt(), it) },
+        listOf("#FF008080", "rgba(255, 0, 128, 0.5)", "hsla(330, 100%, 50%, 0.5)", "#000000", "rgb(0, 0, 0)", "hsl(0, 0%, 0%)"))
+    check("CP1: HEX i RGB bez strat, każde krycie", (0..255).all { a -> val c = (a shl 24) or (a * 7919 and 0xFFFFFF); (0..1).all { C.parse(C.format(c, it)) == c to it } })
+    eq("CP1: kontrast", listOf(C.contrast(0xFF000000.toInt(), -1), C.contrast(-1, -1), C.contrast(0xFF767676.toInt(), -1)).map { "%.2f".format(java.util.Locale.ROOT, it) }, listOf("21.00", "1.00", "4.54"))
 }
 
 fun fileKinds() {

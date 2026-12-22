@@ -12,12 +12,13 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 /**
- * Spis pluginów repozytorium: `plugins/files.json` = `{"name", "description", "signature", "plugins": [{"name", "author", "version", "description",
+ * Spis pluginów repozytorium: `plugins/files.json` = `{"name", "description", "signature", "serial", "plugins": [{"name", "author", "version", "description",
  * "types", "path", "files": {ścieżka: SHA-256}}]}`. Tworzy go i podpisuje plugins/sign.py z ręcznie pisanego config.json i manifestów podfolderów
  * (opis: plugins/README.md). [parse] nic nie pobiera i pomija błędne wpisy, żeby jeden nie ukrył reszty. [address] to adres config.json.
  */
 class PluginCatalog(val address: String, val name: String, val entries: List<Entry>, /** błędne albo powtórzone wpisy */ val skipped: Int,
-                    val description: String = "", /** tekst autora, tylko do pokazania – niczego nie dowodzi */ val signature: String = "") {
+                    val description: String = "", /** tekst autora, tylko do pokazania – niczego nie dowodzi */ val signature: String = "",
+                    /** Rośnie z każdym podpisem (sign.py); 0 = spis go nie ma. */ val serial: Long = 0) {
     /** [version] pusta = repozytorium jej nie podaje (bez śledzenia aktualizacji); [author] także z config.json, gdy manifest go nie ma. */
     class Entry(val name: String, val author: String, val version: String, val description: String, val types: Set<String>,
                 /** Pełny adres folderu pluginu. */ val url: String, /** Ścieżka w folderze → SHA-256 (małe litery). */ val files: Map<String, String>) {
@@ -129,7 +130,8 @@ class PluginCatalog(val address: String, val name: String, val entries: List<Ent
                 if (e.id !in entries) entries[e.id] = e
             }
             return PluginCatalog(address, field(o, "name", PluginManifest.MAX_NAME) ?: label(address), entries.values.toList(), list.length() - entries.size,
-                field(o, "description", PluginManifest.MAX_DESCRIPTION).orEmpty(), field(o, "signature", PluginManifest.MAX_DESCRIPTION).orEmpty())
+                field(o, "description", PluginManifest.MAX_DESCRIPTION).orEmpty(), field(o, "signature", PluginManifest.MAX_DESCRIPTION).orEmpty(),
+                (o.opt("serial") as? Number)?.toLong() ?: 0)
         }
 
         private fun entry(o: JSONObject, address: String): Entry? {

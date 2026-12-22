@@ -4,18 +4,20 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
 import android.os.Bundle
+import android.text.InputType
+import android.text.TextUtils
+import android.view.Gravity
+import android.view.Menu
+import android.view.MenuItem
 import android.view.View
-import android.view.Window
-import android.view.WindowManager
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
-import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
-import android.widget.Toast
 import com.code.ide.files.FileDialog.DialogType
-import com.code.ide.files.FileAdapter
-import com.code.ide.files.FileSelectedListener
 import com.code.ide.fs.implementation.FSElement
 import com.code.ide.fs.implementation.FSFile
 import com.code.ide.fs.implementation.FSFolder
@@ -23,16 +25,18 @@ import com.code.ide.fs.implementation.FileSystem
 import com.code.ide.fs.implementation.recent.RecentFileSystem
 import com.code.ide.fs.tasks.CreateFolderTask
 import com.code.ide.fs.tasks.listeners.CreateFolderListener
-import com.code.ide.util.Buttonizer
 import com.code.ide.ui.AppText
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.ListRows
+import com.code.ide.ui.Screen
+import com.code.ide.ui.Ui
 
 /**
  * Okno Otwórz / Zapisz jako (M4b): osobna aktywność zamiast pełnoekranowego Dialogu.
- * Układ `file_dialog` i zachowanie jak w 1.0.0. Odbiorca wyniku żyje w pamięci procesu
+ * Pasek ekranu (folder domowy, nowy folder), ścieżka, karty plików, przy zapisie pole nazwy na dole. Odbiorca wyniku żyje w pamięci procesu
  * ([register]); po śmierci procesu lub zamknięciu wywołującego okno po prostu się zamyka.
  */
-class FileActivity : Activity() {
+class FileActivity : Screen() {
     class Request(
         val owner: Context, val type: DialogType, val fileSystem: FileSystem, val folder: FSFolder,
         val suggestedName: String?, val listener: FileSelectedListener?,
@@ -41,8 +45,8 @@ class FileActivity : Activity() {
     private var request: Request? = null
     private lateinit var fs: FileSystem
     private lateinit var folder: FSFolder
-    private lateinit var list: ListView
-    private lateinit var progress: ImageView
+    private lateinit var path: TextView
+    private val files by lazy { ListView(this) }
     private val lister = FolderLister(this) { !isFinishing }
     private var finished = false
 
@@ -53,49 +57,74 @@ class FileActivity : Activity() {
         request = req
         fs = req.fileSystem
         folder = state?.getSerializable(STATE_FOLDER) as? FSFolder ?: req.folder
-        requestWindowFeature(Window.FEATURE_NO_TITLE)
-        setContentView(AppUi.id(this, "file_dialog", "layout"))
-        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        title = AppUi.text(this, if (req.type == DialogType.OPEN) "file_management_open_file" else "file_management_save_file")
-        list = v("file_list")
-        progress = v("getfilesprogress")
-        val create = v<Button>("new_file_button")
-        val name = v<EditText>("new_file_name")
-        name.background = AppUi.fieldFrame(this)
-        create.backgroundTintList = android.content.res.ColorStateList.valueOf(AppUi.fill(this))
-        create.setTextColor(android.graphics.Color.WHITE)
-        val addFolder = v<ImageView>("add_folder")
-        val home = v<ImageView>("home_folder")
-        val up = v<ImageView>("home_up")
-        for (b in listOf(addFolder, home, up)) { b.imageTintList = AppUi.tint(this); b.setOnTouchListener(Buttonizer()) }
-
-        if (req.type == DialogType.OPEN) {
-            v<View>("new_file_layout").visibility = View.GONE
-            addFolder.visibility = View.GONE
-        } else if (state == null) {
-            val n = req.suggestedName ?: AppText.untitled() + ".txt"
-            name.setText(n)
-            // po pokazaniu okna (fokus zaznacza wtedy cały tekst): tylko część przed rozszerzeniem
-            name.post { name.requestFocus(); n.lastIndexOf('.').let { dot -> if (dot > 0) name.setSelection(0, dot) } }
+        val open = req.type == DialogType.OPEN
+        title = t(if (open) "file_management_open_file" else "file_management_save_file")
+        path = ListRows.note(this, "").apply {
+            setPadding(dp(32), 0, dp(32), dp(12))
+            isSingleLine = true
+            ellipsize = TextUtils.TruncateAt.START
         }
-
-        list.setOnItemClickListener { _, _, position, _ -> open(list.adapter.getItem(position) as FSElement) }
-        if (fs.hasDefaultFolder()) home.setOnClickListener { changeFolder(fs.getDefaultFolder()) }
-        else home.visibility = View.GONE
-        if (fs.canCreateFolders() && req.type == DialogType.SAVE) {
-            if (state?.getBoolean(STATE_FOLDER_MODE) == true) toggleFolderMode(addFolder, name, clear = false)
-            addFolder.setOnClickListener { toggleFolderMode(addFolder, name, clear = true) }
-        } else addFolder.visibility = View.GONE
-        create.setOnClickListener { create(name) }
-        up.setOnClickListener { finish() }
+        ListRows.cardList(files)
+        files.setOnItemClickListener { _, _, position, _ -> open(files.adapter.getItem(position) as FSElement) }
+        val page = page(files, path)
+        if (!open) page.addView(nameBar(state == null, req.suggestedName ?: AppText.untitled() + ".txt"))
+        AppUi.applyFont(page)
+        setContentView(page)
         changeFolder(folder)
+    }
+
+    /** Pole nazwy i „Utwórz” pod listą; [fill] – nazwa startowa z zaznaczoną częścią przed rozszerzeniem. */
+    private fun nameBar(fill: Boolean, start: String): View {
+        val name = EditText(this).apply {
+            id = android.R.id.edit   // stały identyfikator: tekst wraca po odtworzeniu ekranu
+            hint = t("file_name_label")
+            setSingleLine()
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI or EditorInfo.IME_FLAG_NO_FULLSCREEN
+            setOnEditorActionListener { _, _, event -> if (event == null || event.action == android.view.KeyEvent.ACTION_UP) create(text.toString()); true }
+        }
+        if (fill) {
+            name.setText(start)
+            // po pokazaniu okna (fokus zaznacza wtedy cały tekst): tylko część przed rozszerzeniem
+            name.post { name.requestFocus(); start.lastIndexOf('.').let { dot -> if (dot > 0) name.setSelection(0, dot) } }
+        }
+        val button = Button(this).apply {
+            text = t("generic_create")
+            AppUi.styleButton(this, AppUi.BTN_PRIMARY)
+            setOnClickListener { create(name.text.toString()) }
+        }
+        return LinearLayout(this).apply {
+            gravity = Gravity.BOTTOM
+            isBaselineAligned = false
+            setPadding(dp(16), dp(8), dp(16), dp(12))
+            addView(AppUi.labeled(name, background = AppUi.screenBackground(this@FileActivity)), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            addView(button, LinearLayout.LayoutParams(WRAP_CONTENT, dp(40)).apply { marginStart = dp(12); bottomMargin = dp(4) })
+        }
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        val req = request ?: return false
+        fun add(id: Int, label: String, icon: String) = menu.add(0, id, 0, t(label)).setIcon(Ui.drawable(this, icon))
+            .setIconTintList(AppUi.tint(this)).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        if (fs.hasDefaultFolder()) add(M_HOME, "file_home", "home")
+        if (fs.canCreateFolders() && req.type == DialogType.SAVE) add(M_FOLDER, "file_new_folder", "add_folder")
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        when (item.itemId) {
+            M_HOME -> changeFolder(fs.getDefaultFolder())
+            M_FOLDER -> newFolder()
+            android.R.id.home -> finish()   // strzałka zamyka okno, folder wyżej to gest wstecz albo wiersz „..”
+            else -> return super.onOptionsItemSelected(item)
+        }
+        return true
     }
 
     override fun onSaveInstanceState(out: Bundle) {
         super.onSaveInstanceState(out)
         if (request == null) return
         try { out.putSerializable(STATE_FOLDER, folder) } catch (e: RuntimeException) { }
-        out.putBoolean(STATE_FOLDER_MODE, v<EditText>("new_file_name").tag == true)
     }
 
     override fun onDestroy() {
@@ -105,12 +134,10 @@ class FileActivity : Activity() {
 
     @Deprecated("Back: najpierw folder wyżej (wiersz „..”), potem zamknięcie")
     override fun onBackPressed() {
-        val first = if (list.count > 0) list.getItemAtPosition(0) else null
+        val first = if (files.count > 0) files.getItemAtPosition(0) else null
         if (first is FSFolder && first.getName() == "..") changeFolder(first)
         else @Suppress("DEPRECATION") super.onBackPressed()
     }
-
-    private fun <T : View> v(name: String): T = findViewById(AppUi.id(this, name, "id"))
 
     private fun open(item: FSElement) {
         if (item is FSFolder) { changeFolder(item); return }
@@ -120,22 +147,21 @@ class FileActivity : Activity() {
         deliver(file)
     }
 
-    private fun create(name: EditText) {
-        val text = name.text.toString()
-        if (name.tag == true) {
-            CreateFolderTask(this, fs, folder, text, object : CreateFolderListener {
-                override fun failed() {
-                    if (!isFinishing) Toast.makeText(this@FileActivity, AppUi.text(this@FileActivity, "error_failed_add_folder"), Toast.LENGTH_SHORT).show()
-                }
+    private fun newFolder() {
+        val field = EditText(this).apply { hint = t("folder_name_label"); setSingleLine() }
+        AppUi.input(this, t("file_new_folder"), field, t("generic_create")) { dialog ->
+            val name = field.text.toString().trim()
+            if (name.isEmpty()) return@input
+            dialog.dismiss()
+            CreateFolderTask(this, fs, folder, name, object : CreateFolderListener {
+                override fun failed() { if (!isFinishing) toast(t("error_failed_add_folder")) }
                 override fun folderCreated(folder: FSFolder) { if (!isFinishing) changeFolder(folder) }
             }).execute()
-            return
         }
-        val file = fs.createFile(folder, text)
-        if (file == null) {
-            Toast.makeText(this, AppUi.text(this, "error_save_failed"), Toast.LENGTH_SHORT).show()
-            return
-        }
+    }
+
+    private fun create(name: String) {
+        val file = fs.createFile(folder, name) ?: return toast(t("error_save_failed"))
         fs.updateLocalPath(this, file)
         deliver(file)
     }
@@ -150,43 +176,27 @@ class FileActivity : Activity() {
         if (req?.listener != null && !(owner is Activity && (owner.isFinishing || owner.isDestroyed))) req.listener.fileSelected(file)
     }
 
-    private fun toggleFolderMode(button: ImageView, name: EditText, clear: Boolean) {
-        val label = v<TextView>("name_mode_label")
-        if (clear) name.setText("")
-        if (name.tag == true) {
-            name.tag = null
-            label.text = AppUi.text(this, "file_name_label")
-            button.setImageResource(AppUi.id(this, "add_folder", "drawable"))
-        } else {
-            name.tag = true
-            label.text = AppUi.text(this, "folder_name_label")
-            button.setImageResource(AppUi.id(this, "new_file", "drawable"))
-        }
-        name.requestFocus()
-    }
-
     private val back = com.code.ide.ui.BackHook(this) { @Suppress("DEPRECATION") onBackPressed() }
 
     private fun changeFolder(target: FSFolder) {
         folder = target
-        progress.visibility = View.VISIBLE
-        lister.list(fs, target, { files ->
-            list.adapter = FileAdapter(this, files)
-            back.set((files.firstOrNull() as? FSFolder)?.getName() == "..")   // wstecz = folder wyżej
-            progress.visibility = View.INVISIBLE
-            v<TextView>("current_path").text = target.getDisplayPath()
+        lister.list(fs, target, { found ->
+            files.adapter = FileAdapter(this, found)
+            back.set((found.firstOrNull() as? FSFolder)?.getName() == "..")   // wstecz = folder wyżej
+            path.text = target.getDisplayPath()
         }, {
             AppUi.show(AlertDialog.Builder(this)
-                .setTitle(AppUi.text(this, "error_failed_getting_files"))
-                .setPositiveButton(AppUi.text(this, "generic_retry")) { _, _ -> changeFolder(target) }
-                .setNegativeButton(AppUi.text(this, "generic_cancel")) { _, _ -> progress.visibility = View.GONE })
+                .setTitle(t("error_failed_getting_files"))
+                .setPositiveButton(t("generic_retry")) { _, _ -> changeFolder(target) }
+                .setNegativeButton(t("generic_cancel"), null))
         })
     }
 
     companion object {
         const val EXTRA = "com.code.ide.files.request"
         private const val STATE_FOLDER = "folder"
-        private const val STATE_FOLDER_MODE = "folder_mode"
+        private const val M_HOME = 1
+        private const val M_FOLDER = 2
         private val pending = HashMap<Int, Request>()
         private var next = 0
 

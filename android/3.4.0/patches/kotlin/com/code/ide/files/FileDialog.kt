@@ -2,8 +2,8 @@ package com.code.ide.files
 
 import android.content.Context
 import android.content.Intent
+import android.text.TextUtils
 import android.text.format.DateFormat
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
@@ -15,8 +15,8 @@ import com.code.ide.fs.implementation.FSFolder
 import com.code.ide.fs.implementation.FileSystem
 import com.code.ide.util.StringFormatter
 import com.code.ide.ui.AppUi
-import com.code.ide.files.FileActivity
-import com.code.ide.files.FileKinds
+import com.code.ide.ui.ListRows
+import com.code.ide.ui.Ui
 
 fun interface FileSelectedListener {
     fun fileSelected(file: FSFile)
@@ -47,43 +47,42 @@ class FileDialog(
     }
 }
 
-/** Wiersz listy plików (okno plików i szuflada). */
-class FileAdapter(private val mContext: Context, private val mFiles: List<FSElement>) : BaseAdapter() {
-    private val inflater = LayoutInflater.from(mContext)
-    private val ui = com.code.ide.ui.Ui.main
-    private val refresh = Runnable { ui.post { notifyDataSetChanged() } }
+/** Lista plików (okno plików i szuflada): karty [ListRows], lista przez [ListRows.cardList]. */
+class FileAdapter(private val c: Context, private val files: List<FSElement>) : BaseAdapter() {
+    private class Holder(val row: ListRows.Row, val size: TextView, val card: View)
+    private val refresh = Runnable { Ui.main.post { notifyDataSetChanged() } }
 
-    private fun color(name: String): Int {
-        val id = AppUi.id(mContext, name, "color")
-        return if (id != 0) mContext.getColor(id) else android.graphics.Color.GRAY
+    override fun getCount(): Int = files.size
+    override fun getItem(position: Int): Any = files[position]
+    override fun getItemId(position: Int): Long = position.toLong()
+
+    /** Kształt karty zależy od miejsca w liście, więc widok wraca tylko na takie samo miejsce: bit 1 = pierwszy, bit 2 = ostatni. */
+    override fun getViewTypeCount(): Int = 4
+    override fun getItemViewType(position: Int): Int = (if (position == 0) 1 else 0) + (if (position == files.lastIndex) 2 else 0)
+
+    private fun create(type: Int): Holder {
+        val size = TextView(c).apply { textSize = 13f; setTextColor(ListRows.color(c, "text_secondary", android.R.attr.textColorSecondary)); maxLines = 1 }
+        val row = ListRows.row(c, "folder", "", null, size)
+        for (v in listOf(row.title, row.sub)) { v.maxLines = 1; v.ellipsize = TextUtils.TruncateAt.MIDDLE }
+        val card = ListRows.cardItem(row.view, first = type and 1 != 0, last = type and 2 != 0, top = type and 1 != 0)
+        AppUi.applyFont(card)
+        return Holder(row, size, card).also { card.tag = it }
     }
 
-    override fun getCount(): Int = mFiles.size
-    override fun getItem(position: Int): Any = mFiles[position]
-    override fun getItemId(position: Int): Long = position.toLong()
-    fun getItemName(position: Int): String = mFiles[position].getName()
-
     override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
-        val view = convertView ?: inflater.inflate(AppUi.id(mContext, "file_row", "layout"), parent, false)
-        val item = mFiles[position]
-        fun <T : View> v(name: String): T = view.findViewById(AppUi.id(mContext, name, "id"))
+        val h = convertView?.tag as? Holder ?: create(getItemViewType(position))
+        val item = files[position]
         // nazwa w kolorze tekstu; wyszarzone tylko pliki, które nie są tekstem (FileKinds)
         val dim = item is FSFile && FileKinds.isBinary(item.getName(),
             item.localPath ?: item.getPath().takeIf { it.startsWith("/") }, item.lastModified, refresh)
-        v<TextView>("file_name").apply {
-            text = getItemName(position)
-            setTextColor(color(if (dim) "text_secondary" else "text_primary"))
-        }
-        v<ImageView>("file_image").apply { setImageResource(item.getIcon()); imageTintList = AppUi.tint(mContext); imageAlpha = if (dim) 110 else 255 }
-        val data = v<View>("file_data")
-        val size = item.getSize()
-        if (size.isEmpty() && item.getLastModified(DateFormat.getDateFormat(mContext)).isEmpty()) {
-            data.visibility = View.GONE
-        } else {
-            data.visibility = View.VISIBLE
-            v<TextView>("file_date").text = StringFormatter.getTimeAgo(item.lastModified)
-            v<TextView>("file_size").text = size
-        }
-        return view
+        h.row.title.text = item.getName()
+        h.row.title.setTextColor(ListRows.color(c, if (dim) "text_secondary" else "text_primary", android.R.attr.textColorPrimary))
+        (h.row.view.getChildAt(0) as ImageView).apply { setImageResource(item.getIcon()); imageAlpha = if (dim) 110 else 255 }
+        h.size.text = item.getSize()
+        h.size.visibility = if (item.getSize().isEmpty()) View.GONE else View.VISIBLE
+        val date = item.getLastModified(DateFormat.getDateFormat(c)).isNotEmpty() || item.getSize().isNotEmpty()
+        h.row.sub.text = if (date) StringFormatter.getTimeAgo(item.lastModified) else ""
+        h.row.sub.visibility = if (date) View.VISIBLE else View.GONE
+        return h.card
     }
 }

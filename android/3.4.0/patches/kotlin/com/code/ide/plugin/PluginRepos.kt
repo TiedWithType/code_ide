@@ -16,12 +16,15 @@ import java.util.concurrent.Executors
  * Repozytoria pluginów: [PluginCatalog.DEFAULT] i dodane przez użytkownika. Ostatnio pobrany spis każdego jest w pamięci podręcznej,
  * więc lista i aktualizacje są widoczne także bez internetu; sieć tylko w [refresh], [certificate], [catalog] i [download].
  * Pliki spisów czyta, zapisuje i usuwa jeden wątek ([disk]), w kolejności zleceń z wątku interfejsu; ekrany czekają na nie w [load].
+ * SIGN-SERIAL: spis o numerze mniejszym niż już widziany jest odrzucany – stary, poprawnie podpisany spis nie przywróci starych pluginów.
  * PLUG-SIGN: kolejność jest stała – certyfikat, zgoda (odcisk zapisany przy adresie, oficjalny wbudowany), podpis, dopiero potem treść spisu.
  */
 object PluginRepos {
     private const val KEY = "pluginRepositories"
     /** Adres → odcisk zaakceptowanego certyfikatu; z [BLOCKED] na początku = repozytorium ma teraz inny i czeka na nową zgodę. */
     private const val KEY_CERTS = "pluginRepositoryCerts"
+    /** Adres → najwyższy przyjęty numer spisu ([PluginCatalog.serial]). */
+    private const val KEY_SERIALS = "pluginRepositorySerials"
     private const val BLOCKED = "!"
     const val MAX = 20
     /** Tylko wątek interfejsu; null = spisu nie ma albo jest zły. */
@@ -40,10 +43,11 @@ object PluginRepos {
 
     private fun save(c: Context, list: List<String>) = prefs(c).edit().putString(KEY, JSONArray(list).toString()).apply()
 
-    private fun certs(c: Context): JSONObject = try { JSONObject(prefs(c).getString(KEY_CERTS, "{}")!!) } catch (e: JSONException) { JSONObject() }
+    private fun map(c: Context, key: String): JSONObject = try { JSONObject(prefs(c).getString(key, "{}")!!) } catch (e: JSONException) { JSONObject() }
+    private fun put(c: Context, key: String, address: String, value: Any?) = prefs(c).edit().putString(key, map(c, key).put(address, value).toString()).apply()   // null usuwa wpis
 
-    private fun pin(c: Context, address: String, value: String?) =
-        prefs(c).edit().putString(KEY_CERTS, certs(c).put(address, value).toString()).apply()   // null usuwa wpis
+    private fun certs(c: Context) = map(c, KEY_CERTS)
+    private fun pin(c: Context, address: String, value: String?) = put(c, KEY_CERTS, address, value)
 
     /** Odcisk zaakceptowanego certyfikatu; null = repozytorium zablokowane do zgody użytkownika. */
     fun trusted(c: Context, address: String): String? =
@@ -67,6 +71,7 @@ object PluginRepos {
     fun remove(c: Context, address: String) {
         save(c, custom(c) - address)
         pin(c, address, null)
+        put(c, KEY_SERIALS, address, null)
         forget(c, address)
     }
 
@@ -101,6 +106,7 @@ object PluginRepos {
 
     private fun store(c: Context, catalog: PluginCatalog, text: String) {
         loaded[catalog.address] = catalog
+        put(c, KEY_SERIALS, catalog.address, catalog.serial)
         val f = file(c, catalog.address)
         disk.execute {
             try { f.parentFile?.mkdirs(); f.writeText(text) } catch (e: IOException) { AppLog.w("CodeIDE", "spis pluginów", e) }
@@ -174,7 +180,8 @@ object PluginRepos {
             val results = pins.map { (address, pin) -> address to fetch(address, pin) }
             Ui.main.post {
                 val errors = LinkedHashMap<String, String>()
-                for ((address, r) in results) {
+                for ((address, result) in results) {
+                    val r = if (result is Pair<*, *> && (result.first as PluginCatalog).serial < map(app, KEY_SERIALS).optLong(address)) "catalog_err_old" else result
                     if (trusted(app, address) != pins.first { it.first == address }.second) continue   // w trakcie zmieniono zgodę albo usunięto repozytorium
                     if (r is String) {
                         errors[address] = r

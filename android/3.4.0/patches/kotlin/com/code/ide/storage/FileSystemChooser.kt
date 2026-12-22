@@ -21,8 +21,7 @@ object FileSystemChooser {
     @JvmStatic
     fun show(context: Context, then: (FileSystem) -> Unit) {
         val all = FileSystems.list(context)
-        // 8 dp + margines wiersza 16 dp = równo z tytułem okna
-        val body = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(context, 8), 0, dp(context, 8), dp(context, 8)) }
+        val body = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         val builder = AlertDialog.Builder(context)
             .setTitle(AppUi.text(context, "file_management_choose_filesystem"))
             .setView(ScrollView(context).apply { addView(body) })
@@ -36,31 +35,32 @@ object FileSystemChooser {
         val app = all.filter { it is AppStorageFileSystem }
         val recent = all.filter { it is RecentFileSystem }
 
-        if (shared.isNotEmpty()) { header(body, "storage_shared"); shared.forEach { row(body, it, 0) { pick(it) } } }
-        header(body, "storage_saf")
-        if (folders.size <= 1) folders.forEach { row(body, it, 0) { pick(it) } }
-        else {
-            val children = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
-            folders.forEach { row(children, it, 1) { pick(it) } }
-            val names = folders.joinToString(", ") { FileSystems.label(context, it) }
-            val chevron = ImageView(context).apply {
-                setImageResource(Ui.drawable(context, "ic_fs_expand"))
-                imageTintList = AppUi.tint(context)
+        var open = false   // rozwinięta lista folderów; karty liczone od nowa, bo zmienia się ostatnia w grupie
+        fun build() {
+            body.removeAllViews()
+            if (shared.isNotEmpty()) { header(body, "storage_shared"); shared.forEach { row(body, it, 0) { pick(it) } } }
+            header(body, "storage_saf")
+            if (folders.size <= 1) folders.forEach { row(body, it, 0) { pick(it) } }
+            else {
+                val names = folders.joinToString(", ") { FileSystems.label(context, it) }
+                val chevron = ImageView(context).apply {
+                    setImageResource(Ui.drawable(context, "ic_fs_expand"))
+                    imageTintList = AppUi.tint(context)
+                    if (open) rotation = 180f
+                }
+                line(body, "ic_fs_saf", AppUi.text(context, "fs_chooser_folders", folders.size), names, 0, chevron) { open = !open; build() }
+                    .sub.apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+                if (open) folders.forEach { row(body, it, 1) { pick(it) } }
             }
-            line(body, "ic_fs_saf", AppUi.text(context, "fs_chooser_folders", folders.size), names, 0, chevron) {
-                val open = children.visibility != View.VISIBLE
-                children.visibility = if (open) View.VISIBLE else View.GONE
-                chevron.rotation = if (open) 180f else 0f
-            }.sub.apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
-            body.addView(children)
+            add.forEach { row(body, it, 0) { pick(it) } }
+            if (app.isNotEmpty()) { header(body, "storage_app"); app.forEach { row(body, it, 0) { pick(it) } } }
+            if (recent.isNotEmpty()) { header(body, "file_system_recent"); recent.forEach { row(body, it, 0) { pick(it) } } }
+            ListRows.cards(body)
+            AppUi.applyFont(body)
         }
-        add.forEach { row(body, it, 0) { pick(it) } }
-        if (app.isNotEmpty()) { header(body, "storage_app"); app.forEach { row(body, it, 0) { pick(it) } } }
-        if (recent.isNotEmpty()) { header(body, "file_system_recent"); recent.forEach { row(body, it, 0) { pick(it) } } }
+        build()
         dialog = AppUi.show(builder)
     }
-
-    private fun dp(c: Context, v: Int) = Ui.dp(c, v)
 
     private fun header(parent: LinearLayout, key: String) = parent.addView(ListRows.header(parent.context, AppUi.text(parent.context, key)))
 
@@ -69,11 +69,10 @@ object FileSystemChooser {
         line(parent, c.resources.getResourceEntryName(fs.getIcon()), FileSystems.label(c, fs), null, level, null, click)
     }
 
-    /** Wiersz ustawień bez karty (w oknie), wcięty o [level]. */
+    /** Karta jak w ustawieniach, wcięta o [level]. */
     private fun line(parent: LinearLayout, icon: String, title: String, sub: String?, level: Int, widget: View?, click: () -> Unit) =
         ListRows.row(parent.context, icon, title, sub, widget, click = click).also {
             it.view.setPaddingRelative(it.view.paddingStart * (1 + level), it.view.paddingTop, it.view.paddingEnd, it.view.paddingBottom)
-            it.view.background = ListRows.ripple(parent.context, false)
             parent.addView(it.view)
         }
 }

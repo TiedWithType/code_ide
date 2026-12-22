@@ -394,7 +394,7 @@ object AppUi {
     fun outlinedField(input: TextView) {
         val c = input.context
         val d = c.resources.displayMetrics.density
-        input.background = fieldFrame(c)   // wymiary jak pole „Nazwa pliku” w oknie plików (układ file_dialog)
+        input.background = fieldFrame(c)
         input.setPadding((12 * d).toInt(), (8 * d).toInt(), (12 * d).toInt(), (4 * d).toInt())
         input.minimumHeight = (48 * d).toInt()
         input.gravity = android.view.Gravity.CENTER_VERTICAL

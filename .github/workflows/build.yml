@@ -1,6 +1,6 @@
 # Build APK stable (wywoływany z release.yml): ta sama kolejność kroków, te same
 # przypięte akcje, narzędzia z sumami SHA-256 (setup_toolchain.sh), zopfli z przypiętym kołem, cache archiwów narzędzi.
-# Klucz wydań tylko w kroku podpisu (sam apksigner; trap usuwa go zawsze), build bez sekretów; przed artefaktem check_apk.sh.
+# Trzy maszyny: build (bez sekretów) → sign (tylko klucz i apksigner) → check (check_apk.sh, opis, artefakt „apk”).
 # Zapis do repozytorium dopiero w jobach publikacji wywołujących.
 # Sekrety (Settings → Secrets and variables → Actions): SIGNING_KEY_PK8_B64, SIGNING_CERT_PEM_B64 (base64 .pk8 i .pem).
 # Artefakt „apk”: Code.IDE.apk, notes.md (opis wydania), name.txt (wersja), title.txt (tytuł wydania).
@@ -20,10 +20,16 @@ on:
         required: false
 permissions:
   contents: read
+env:
+  BT_URL: https://dl.google.com/android/repository/build-tools_r35.0.1_linux.zip
+  BT_SHA256: 5993499f3229a021b89f87088c57242aeefaa62316bf3d69da7de40bfd5350f1
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    outputs:
+      rel: ${{ steps.v.outputs.rel }}
+      sha: ${{ steps.apk.outputs.sha }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
         with:
@@ -59,7 +65,7 @@ jobs:
           gh release download "v$PREV" -R "$GITHUB_REPOSITORY" -p Code.IDE.apk -O "$RUNNER_TEMP/base.apk"
           echo "rel=$REL" >> "$GITHUB_OUTPUT"
       # BUILD2: narzędzia budujące (apktool, kotlinc, R8, skrypty łatek) bez sekretów – APK bez podpisu; build.sh sprawdza
-      # SHA-256 bazy (PREV_SHA256 w apply.py). Podpis osobno: w kroku z kluczem działa tylko apksigner.
+      # SHA-256 bazy (PREV_SHA256 w apply.py). Podpis osobno, w jobie sign.
       # AUD3-D4: Bun zamiast Node/npm z obrazu runnera – binarka z własnego repo (bun-tc39-decorators). CI-HARD: suma SHA-256
       # przypięta tutaj (BUN_SHA256), nie brana z wydania; bez niej albo przy niezgodności – oficjalny bun 1.5.0 (1.5.1 nie ma w npm) z rejestru
       # npm z przypiętą sumą SHA-512 (bez npm install i skryptów). Wynik i tak weryfikuje cmp emmet.js poniżej.
@@ -95,12 +101,44 @@ jobs:
             && for t in test suggestions.test limits.test; do timeout 120 bun $t.cjs "$RUNNER_TEMP/emmet/emmet.js" || exit 1; done)
           cmp "$RUNNER_TEMP/emmet/emmet.js" "$REL/patches/assets/emmet/emmet.js" || { echo "::error::emmet.js w łatkach ≠ build z android/emmet/src"; exit 1; }
       - name: Build APK (bez sekretów)
+        id: apk
         env:
           REL: ${{ steps.v.outputs.rel }}
         run: |
           . "$RUNNER_TEMP/tc/env.sh"
-          mkdir -p "$RUNNER_TEMP/out" "$RUNNER_TEMP/unsigned"
+          mkdir -p "$RUNNER_TEMP/unsigned"
+          grep -q "^bt.zip $BT_SHA256\$" tools/setup_toolchain.sh || { echo "::error::suma build-tools w build.yml ≠ setup_toolchain.sh"; exit 1; }
           sh "$REL/build.sh" "$RUNNER_TEMP/base.apk" - - "$RUNNER_TEMP/unsigned/Code.IDE.apk"
+          echo "sha=$(sha256sum "$RUNNER_TEMP/unsigned/Code.IDE.apk" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          mv "$RUNNER_TEMP/base.apk" "$RUNNER_TEMP/unsigned/base.apk"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        with:
+          name: unsigned
+          path: ${{ runner.temp }}/unsigned/
+          retention-days: 1
+  # CI-SIGN: klucz wydań tylko na osobnej, czystej maszynie – bez repozytorium, cache i narzędzi budujących; działa na niej wyłącznie
+  # apksigner z archiwum Google o sumie przypiętej tutaj (ta sama co w tools/setup_toolchain.sh, pilnuje tego job build).
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    outputs:
+      cert: ${{ steps.test.outputs.cert }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4.3.0
+        with:
+          name: unsigned
+          path: ${{ runner.temp }}/unsigned
+      - name: apksigner (suma SHA-256) i niepodpisany APK z joba build
+        env:
+          SHA: ${{ needs.build.outputs.sha }}
+        run: |
+          cd "$RUNNER_TEMP"; mkdir out
+          curl -fsSL --retry 3 -o bt.zip "$BT_URL"
+          echo "$BT_SHA256  bt.zip" | sha256sum -c -
+          unzip -q -j bt.zip '*/lib/apksigner.jar' -d .
+          echo "$SHA  unsigned/Code.IDE.apk" | sha256sum -c -
       - name: Podpis APK (tylko apksigner)
         if: inputs.release
         env:
@@ -110,36 +148,73 @@ jobs:
           [ -n "$KEY_B64" ] && [ -n "$CERT_B64" ] || { echo "::error::brak sekretów podpisu"; exit 1; }
           K="$RUNNER_TEMP/key.pk8"; C="$RUNNER_TEMP/cert.pem"
           trap 'rm -f "$K" "$C"' EXIT
-          . "$RUNNER_TEMP/tc/env.sh"
           umask 077; printf '%s' "$KEY_B64" | base64 -d > "$K"; printf '%s' "$CERT_B64" | base64 -d > "$C"
-          java -jar "$BT/lib/apksigner.jar" sign --key "$K" --cert "$C" \
+          unset KEY_B64 CERT_B64
+          java -jar "$RUNNER_TEMP/apksigner.jar" sign --key "$K" --cert "$C" \
             --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled true \
             --out "$RUNNER_TEMP/out/Code.IDE.apk" "$RUNNER_TEMP/unsigned/Code.IDE.apk"
           rm -f "$K" "$C"
-          java -jar "$BT/lib/apksigner.jar" verify "$RUNNER_TEMP/out/Code.IDE.apk"
+          java -jar "$RUNNER_TEMP/apksigner.jar" verify "$RUNNER_TEMP/out/Code.IDE.apk"
       # CI-HARD: build testowy (emulator-smoke, dowolna gałąź) nie dostaje klucza wydań – jednorazowy klucz podpisuje nowy APK
       # i kopię poprzedniego wydania, żeby aktualizacja (install -r) na emulatorze dalej była sprawdzana.
       - name: Podpis APK kluczem jednorazowym
+        id: test
         if: ${{ !inputs.release }}
         run: |
-          . "$RUNNER_TEMP/tc/env.sh"
           D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
           openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=Code IDE smoke test" -keyout "$D/key.pem" -out "$D/cert.pem" 2>/dev/null
           openssl pkcs8 -topk8 -nocrypt -outform DER -in "$D/key.pem" -out "$D/key.pk8"
-          for p in "unsigned/Code.IDE.apk out/Code.IDE.apk" "base.apk out/prev.apk"; do
-            java -jar "$BT/lib/apksigner.jar" sign --key "$D/key.pk8" --cert "$D/cert.pem" --v1-signing-enabled false \
-              --v4-signing-enabled false --out "$RUNNER_TEMP/${p#* }" "$RUNNER_TEMP/${p%% *}"
+          for p in "Code.IDE.apk Code.IDE.apk" "base.apk prev.apk"; do
+            java -jar "$RUNNER_TEMP/apksigner.jar" sign --key "$D/key.pk8" --cert "$D/cert.pem" --v1-signing-enabled false \
+              --v4-signing-enabled false --out "$RUNNER_TEMP/out/${p#* }" "$RUNNER_TEMP/unsigned/${p%% *}"
           done
-          echo "CERT_OK=$(openssl x509 -in "$D/cert.pem" -outform DER | sha256sum | cut -d' ' -f1)" >> "$GITHUB_ENV"
+          echo "cert=$(openssl x509 -in "$D/cert.pem" -outform DER | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
+        with:
+          name: signed
+          path: ${{ runner.temp }}/out/
+          retention-days: 1
+  # Podpisany APK sprawdzany bez klucza; dopiero po check_apk.sh powstaje artefakt „apk” dla publikacji.
+  check:
+    needs: [build, sign]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      REL: ${{ needs.build.outputs.rel }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3   # v4.9.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      # Pobrane narzędzia (apktool, build-tools, kotlinc, platforma, jEdit, R8…) w pamięci podręcznej: tylko katalog dl/ z
+      # archiwami – setup_toolchain.sh sprawdza ich sumy SHA-256 przy każdym uruchomieniu, a rozpakowuje je od nowa.
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830   # v4.3.0
+        with:
+          path: ${{ runner.temp }}/tc/dl
+          key: tc-dl-${{ runner.os }}-${{ hashFiles('tools/setup_toolchain.sh') }}
+      - name: Narzędzia (sumy SHA-256, zopfli z przypiętym kołem)
+        run: sh tools/setup_toolchain.sh "$RUNNER_TEMP/tc"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4.3.0
+        with:
+          name: unsigned
+          path: ${{ runner.temp }}/unsigned
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4.3.0
+        with:
+          name: signed
+          path: ${{ runner.temp }}/out
       - name: Kontrola APK (check_apk.sh)
         env:
-          REL: ${{ steps.v.outputs.rel }}
+          TEST_CERT: ${{ needs.sign.outputs.cert }}
         run: |
           . "$RUNNER_TEMP/tc/env.sh"
-          sh tools/check_apk.sh "$RUNNER_TEMP/out/Code.IDE.apk" "$REL" "$RUNNER_TEMP/base.apk"
+          [ -z "$TEST_CERT" ] || export CERT_OK="$TEST_CERT"
+          sh tools/check_apk.sh "$RUNNER_TEMP/out/Code.IDE.apk" "$REL" "$RUNNER_TEMP/unsigned/base.apk"
       - name: Opis wydania
         env:
-          REL: ${{ steps.v.outputs.rel }}
           RELEASE: ${{ inputs.release }}
         run: |
           . "$RUNNER_TEMP/tc/env.sh"

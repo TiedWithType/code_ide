@@ -24,6 +24,7 @@ class LeftDrawerManager(private val context: Context, private val list: RefreshL
     init {
         homeUp.imageTintList = com.code.ide.ui.AppUi.tint(context)
         homeUp.setOnTouchListener(Buttonizer())
+        com.code.ide.ui.ListRows.cardList(list)
         list.setOnItemClickListener { _, _, position, _ ->
             when (val item = list.adapter.getItem(position) as FSElement?) {
                 is FSFolder -> changeFolder(item)

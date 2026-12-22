@@ -2,6 +2,7 @@
  "name": "Code IDE",
  "description": "Plugins made for Code IDE",
  "signature": "TiedWithType · github.com/TiedWithType/code_ide",
+ "serial": 1797975851,
  "plugins": [
   {
    "name": "Extra Syntax",

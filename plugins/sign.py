@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Finds the plugins next to this script (every folder with manifest.json, except template/), writes files.json – the list of
 plugins with the SHA-256 of each file – and signs it (files.json.sig) with the private key of code_ide.crt. Needs openssl.
+Each signed list has a higher "serial" (time of signing): the app refuses a list older than the one it has already seen.
 
   python3 sign.py --key PATH/code_ide.key    after every change; keep the key outside the repository
   python3 sign.py --check                    only check that files.json and its signature are up to date
 """
-import hashlib, json, pathlib, subprocess, sys, tempfile
+import hashlib, json, pathlib, subprocess, sys, tempfile, time
 
 ROOT = pathlib.Path(__file__).resolve().parent
 KINDS = ['themes', 'fonts', 'syntax', 'snippets', 'blocks']
@@ -52,14 +53,19 @@ for manifest in ROOT.rglob('manifest.json'):
     plugins.append(e)
 plugins.sort(key=lambda e: e['name'].lower())
 out = {k: config[k] for k in ('name', 'description', 'signature') if config.get(k)}
-data = (json.dumps({**out, 'plugins': plugins}, ensure_ascii=False, indent=1) + '\n').encode()
+def content(serial): return (json.dumps({**out, 'serial': serial, 'plugins': plugins}, ensure_ascii=False, indent=1) + '\n').encode()
 
-if LIST.is_file() and LIST.read_bytes() == data and SIG.is_file() and signed(data, SIG.read_bytes()): sys.exit(print('up to date'))
+try: old = int(json.loads(LIST.read_bytes())['serial'])
+except (OSError, ValueError, KeyError, TypeError): old = 0   # no list yet, one from before 3.4.0 or a damaged one
+data = content(old)
+
+if old and LIST.read_bytes() == data and SIG.is_file() and signed(data, SIG.read_bytes()): sys.exit(print('up to date'))
 if '--check' in sys.argv: sys.exit('files.json or its signature is out of date')
 if '--key' not in sys.argv[:-1]: sys.exit(__doc__)
 key = pathlib.Path(sys.argv[sys.argv.index('--key') + 1]).resolve()
 repo = next((p for p in (ROOT, *ROOT.parents) if (p / '.git').exists()), ROOT)
 if repo in key.parents: sys.exit('move the private key out of the repository')
+data = content(max(old + 1, int(time.time())))
 with tempfile.TemporaryDirectory() as t:
     f = pathlib.Path(t) / 'data'; f.write_bytes(data)
     sig = openssl('dgst', '-sha256', '-sign', key, f).stdout

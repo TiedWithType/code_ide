@@ -19,7 +19,6 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.SeekBar
 import android.widget.TextView
 import java.util.Locale
 
@@ -51,7 +50,6 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
     private val rows = HashMap<Int, LinearLayout>()
     private lateinit var preview: ThemeCard
     private var open: Pair<Int, View>? = null
-    private var updating = false
 
     /** Treść edytora (do ScrollView ekranu). */
     val view: View by lazy { build() }
@@ -149,61 +147,8 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
     }
 
     private fun picker(slot: Int): View {
-        val hsv = FloatArray(3)
-        Color.colorToHSV(color(slot), hsv)
-        val opacity = Color.alpha(color(slot)).let { if (it == 0) 0xFF else it }
-        val panel = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(8f), dp(4f), dp(8f), dp(12f))
-        }
-        val hexEdit = EditText(context).apply {
-            typeface = Typeface.MONOSPACE
-            setSingleLine()
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
-            filters = arrayOf(InputFilter.LengthFilter(7))
-            setText(ThemeIO.hex(color(slot)))
-        }
-        val bars = ArrayList<SeekBar>()
-        fun apply() {
-            val c = Color.HSVToColor(opacity, hsv)
-            setColor(slot, c)
-            updating = true
-            hexEdit.setText(ThemeIO.hex(c))
-            updating = false
-        }
-        for ((i, spec) in listOf(Pair("theme_hue", 360), Pair("theme_saturation", 100),
-            Pair("theme_brightness", 100)).withIndex()) {
-            panel.addView(TextView(context).apply {
-                text = str(spec.first); setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); alpha = 0.7f
-            })
-            val bar = SeekBar(context).apply {
-                max = spec.second
-                progress = if (i == 0) hsv[0].toInt() else (hsv[i] * 100).toInt()
-                setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                    override fun onProgressChanged(b: SeekBar, p: Int, fromUser: Boolean) {
-                        if (!fromUser) return
-                        hsv[i] = if (i == 0) p.toFloat() else p / 100f
-                        apply()
-                    }
-                    override fun onStartTrackingTouch(b: SeekBar) {}
-                    override fun onStopTrackingTouch(b: SeekBar) {}
-                })
-            }
-            bars.add(bar)
-            panel.addView(bar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        }
-        Ui.onText(hexEdit) {
-            val s = it.toString().removePrefix("#")
-            val c = if (updating || s.length != 6) null else ThemeIO.parse("#$s")
-            if (c != null) {
-                Color.colorToHSV(c, hsv)
-                bars[0].progress = hsv[0].toInt(); bars[1].progress = (hsv[1] * 100).toInt(); bars[2].progress = (hsv[2] * 100).toInt()
-                setColor(slot, (c and 0xFFFFFF) or (opacity shl 24))
-            }
-        }
-        hexEdit.hint = "HEX"
-        panel.addView(AppUi.labeled(hexEdit), LinearLayout.LayoutParams(dp(140f), WRAP_CONTENT))
-        return panel
+        val c = color(slot).let { if (Color.alpha(it) == 0) it or (0xFF shl 24) else it }
+        return com.code.ide.util.ColorPanel(context, c, false) { setColor(slot, it) }.apply { setPadding(dp(8f), dp(4f), dp(8f), dp(12f)) }
     }
 
     private fun restore(base: ThemeJson.Data) {

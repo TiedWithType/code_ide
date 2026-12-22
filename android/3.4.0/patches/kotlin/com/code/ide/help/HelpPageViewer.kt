@@ -33,7 +33,7 @@ class HelpPageViewer : Activity() {
         val loader = AssetPages.loader(this, DIR)
         web = WebView(this).apply {
             setBackgroundColor(BACKGROUND)
-            AssetPages.lockDown(settings, javaScript = false).apply {
+            AssetPages.lockDown(settings).apply {
                 setSupportZoom(true)
                 builtInZoomControls = true
                 displayZoomControls = false

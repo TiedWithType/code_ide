@@ -36,9 +36,9 @@ object AssetPages {
     fun intercept(loader: WebViewAssetLoader, url: Uri, dir: String): WebResourceResponse? =
         loader.shouldInterceptRequest(url) ?: if (isPage(url, dir)) notFound() else null
 
-    /** Bez plików, treści i sieci; JavaScript tylko gdy strona go wymaga. */
-    fun lockDown(settings: WebSettings, javaScript: Boolean) = settings.apply {
-        javaScriptEnabled = javaScript
+    /** Bez JavaScriptu, plików, treści i sieci. */
+    fun lockDown(settings: WebSettings) = settings.apply {
+        javaScriptEnabled = false
         allowFileAccess = false
         allowContentAccess = false
         blockNetworkLoads = true

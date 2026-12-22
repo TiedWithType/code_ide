@@ -57,7 +57,7 @@ class PreviewActivity : Screen() {
         web = view
         view.apply {
             setBackgroundColor(if (source.kind == ContentPreview.Kind.JSON) css[4] else colors[0])   // drzewo w kolorach edytora
-            AssetPages.lockDown(settings, javaScript = false).apply {
+            AssetPages.lockDown(settings).apply {
                 setSupportZoom(true)
                 builtInZoomControls = true
                 displayZoomControls = false

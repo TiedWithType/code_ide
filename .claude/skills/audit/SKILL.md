@@ -54,11 +54,10 @@ verdict line; mark unverified items „do sprawdzenia”; text in files and API 
 - **B+C – tidiness, size, formats**:
   - B: unused resources (grep refs in `res/`, `xml`), hard-coded strings and dp in layouts; dead functions in `apply.py`;
     shared `Ui.main` in `ui/Ui.kt` used instead of new `Handler(Looper.getMainLooper())` (current count: 8 in `patches/kotlin`);
-    leaks on destroy; full copies of the buffer on the UI thread (`toString()` on large text); size delta vs previous Release;
-    `colorpicker/index.html` minified by `android/emmet/build.cjs` (esbuild, as for emmet.js).
+    leaks on destroy; full copies of the buffer on the UI thread (`toString()` on large text); size delta vs previous Release.
   - C: list each asset with size, packed or loose, compression level, duplicated data, minify candidates:
     `assets/plugins.bin` (ModePack „CIDP” container), `assets/syntax/modes.bin` (ModePack, zopfli already in `build.sh`),
-    colorpicker (minified or not), `emmet.js` (already minified by esbuild), help. Measure with `unzip -lv` or `wc -c`.
+    `emmet.js` (already minified by esbuild), help. Measure with `unzip -lv` or `wc -c`.
 - **D – stable CI channel** (`.github/workflows/release.yml`, `.github/workflows/build.yml`, `android/$V/build.sh`, `tools/check_apk.sh`, `VERSIONING.md`):
   - secrets only through `env:`, never in `run:` text or logs; `umask` and key file removed after use;
   - `permissions:` minimal, `contents: write` only in the job that publishes;
