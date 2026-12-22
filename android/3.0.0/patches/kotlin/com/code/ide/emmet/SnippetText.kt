@@ -21,7 +21,14 @@ internal object SnippetText {
         return if (id == 0) n.toString() else c.resources.getQuantityString(id, n, n)
     }
 
-    /** Problem importu „klucz|argument” -> tekst. */
+    /** Komunikat po usunięciu wpisu; mówi też, co teraz działa pod tym skrótem (odsłonięty wpis własny albo z innego pluginu). */
+    fun deleted(c: Context, mode: String, key: String): String {
+        val now = EmmetSnippets.layers(c)
+        if (now.effective[mode, key] == null) return t(c, "deleted")
+        return now.origin(mode, key)?.let { f(c, "deleted_plugin", it.name) } ?: t(c, "deleted_own")
+    }
+
+    /** Błąd wpisu z walidacji pluginu „klucz|argument” -> tekst. */
     fun problem(c: Context, p: String): String {
         val i = p.indexOf('|')
         return if (i < 0) p else t(c, p.substring(0, i)) + p.substring(i + 1)

@@ -13,6 +13,9 @@ class SnippetLayers(val own: SnippetData, val plugins: List<Layer>) {
     /** [plugins] – tylko zmienione warstwy (po id); [rejected] – cofnięte zmiany wpisów readonly. */
     class Split(val own: SnippetData, val plugins: Map<String, SnippetData>, val rejected: Set<String>)
 
+    /** Zmiana skrótu albo języka jednego wpisu. Bez tej wskazówki przeniesienie z jednoczesną zmianą treści wygląda jak usunięcie i nowy wpis. */
+    class Move(val fromMode: String, val fromKey: String, val toMode: String, val toKey: String)
+
     private val origins = HashMap<String, Layer>()
 
     /** Scal: wygrywa własny, a między pluginami wcześniejszy; Zastąp: plugin (przy kilku – ostatni). Bez limitu na sumie. */
@@ -39,22 +42,29 @@ class SnippetLayers(val own: SnippetData, val plugins: List<Layer>) {
         return out
     }
 
+    /** Dotychczasowa zawartość tego, co zmienia [s] – zapisana z powrotem cofa zmianę dokładnie tam, gdzie zaszła. */
+    fun before(s: Split): Split = Split(own, plugins.filter { it.id in s.plugins }.associate { it.id to it.data }, emptySet())
+
     /** Rozdziela zapis edytowanej kopii [effective] na własne i warstwy; wpisy przesłonięte zostają bez zmian. */
-    fun split(edited: SnippetData): Split {
+    fun split(edited: SnippetData, moved: Move? = null): Split {
         val newOwn = own.copy()
         val changed = LinkedHashMap<String, SnippetData>()
         val rejected = LinkedHashSet<String>()
         val renamed = HashMap<String, Layer>()   // nowy skrót wpisu z pluginu -> jego warstwa
         fun target(p: Layer?): SnippetData = if (p == null) newOwn else changed.getOrPut(p.id) { p.data.copy() }
 
+        // wpis przeniesiony w formularzu zostaje w swojej warstwie
+        val move = moved?.takeIf { effective[it.fromMode, it.fromKey] != null && edited[it.fromMode, it.fromKey] == null &&
+            effective[it.toMode, it.toKey] == null && edited[it.toMode, it.toKey] != null }
+
         // zmiana skrótu = jedyne usunięcie i jedyne dodanie o tej samej treści w języku
         val removed = HashMap<List<String>, MutableList<String>>()
         val added = HashMap<List<String>, MutableList<String>>()
         fun signature(mode: String, e: SnippetData.Entry) = listOf(mode, e.body, e.group, e.kind)
         for ((mode, m) in effective.snippets) for ((k, e) in m)
-            if (edited[mode, k] == null) removed.getOrPut(signature(mode, e)) { ArrayList() }.add(k)
+            if (edited[mode, k] == null && !(move != null && mode == move.fromMode && k == move.fromKey)) removed.getOrPut(signature(mode, e)) { ArrayList() }.add(k)
         for ((mode, m) in edited.snippets) for ((k, e) in m)
-            if (effective[mode, k] == null) added.getOrPut(signature(mode, e)) { ArrayList() }.add(k)
+            if (effective[mode, k] == null && !(move != null && mode == move.toMode && k == move.toKey)) added.getOrPut(signature(mode, e)) { ArrayList() }.add(k)
 
         for ((mode, m) in effective.snippets) for ((k, was) in m) {
             val now = edited[mode, k]
@@ -72,6 +82,14 @@ class SnippetLayers(val own: SnippetData, val plugins: List<Layer>) {
             if (layer != null) renamed[id(mode, keys[0])] = layer
             val to = target(layer)
             for (k in keys) edited[mode, k]!!.let { to.put(mode, k, it.body, it.group, it.kind, it.readonly) }
+        }
+        if (move != null) {
+            val to = id(move.toMode, move.toKey)
+            if (effective[move.fromMode, move.fromKey]!!.readonly) rejected.add(to) else {
+                val layer = origin(move.fromMode, move.fromKey)
+                if (layer != null) renamed[to] = layer
+                edited[move.toMode, move.toKey]!!.let { target(layer).put(move.toMode, move.toKey, it.body, it.group, it.kind, it.readonly) }
+            }
         }
         splitGroups(edited, newOwn, rejected, renamed, ::target)
         return Split(newOwn, changed, rejected)
@@ -92,7 +110,8 @@ class SnippetLayers(val own: SnippetData, val plugins: List<Layer>) {
             val keys = edited.snippets[mode]?.filterValues { it.group == name }?.keys.orEmpty()
             val kept = keys.filter { id(mode, it) !in rejected }
             if (keys.isNotEmpty() && kept.isEmpty()) continue
-            val owners = kept.mapTo(LinkedHashSet()) { renamed[id(mode, it)] ?: origin(mode, it) }
+            // wpisy, które były w tej grupie już wcześniej, nie są powodem do zmiany ich warstwy
+            val owners = kept.filter { effective[mode, it]?.group != name }.mapTo(LinkedHashSet()) { renamed[id(mode, it)] ?: origin(mode, it) }
             if (owners.isEmpty()) newOwn.addGroup(mode, name) else owners.forEach { target(it).addGroup(mode, name) }
         }
     }

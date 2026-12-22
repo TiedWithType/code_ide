@@ -52,19 +52,10 @@ fun snippetMergeKinds() {
     val D = com.code.ide.emmet.SnippetData
     fun SD() = com.code.ide.emmet.SnippetData()
     fun base() = SD().apply { put("html", "card", "article", "g1", D.KIND_EMMET); put("html", "tpl", "<x>", "g2", D.KIND_TEXT); put("kotlin", "main", "fun main()", "", D.KIND_TEXT); addGroup("html", "g2") }
-    val inEmmet = SD().apply { put("html", "nav", "nav>ul", "n", D.KIND_EMMET); put("html", "tpl", "NOWY", "", D.KIND_TEXT); put("kotlin", "zz", "z", "", D.KIND_TEXT) }
-    var d = base(); var r = d.merge(inEmmet, D.REPLACE_ALL, D.KIND_EMMET)
-    check("SNIP-MERGE: zastąp Emmet zostawia bloki", d["html", "tpl"]?.body == "<x>" && d["kotlin", "main"] != null && d["html", "card"] == null && d["html", "nav"] != null && d["kotlin", "zz"] == null)
-    eq("SNIP-MERGE: licznik", r.toList(), listOf(1, 0, 0))
-    d = base(); r = d.merge(inEmmet.also { it.put("html", "card", "X", "", D.KIND_EMMET) }, D.MERGE_OVERWRITE, D.KIND_EMMET)
-    check("SNIP-MERGE: nadpisanie tylko tego rodzaju", d["html", "card"]?.body == "X" && d["html", "tpl"]?.body == "<x>")
-    val inText = SD().apply { put("html", "card", "BLOK", "", D.KIND_TEXT); put("css", "a", "b", "", D.KIND_TEXT) }
-    d = base(); r = d.merge(inText, D.MERGE_OVERWRITE, D.KIND_TEXT)
-    check("SNIP-MERGE: skrót innego rodzaju nie jest nadpisany", d["html", "card"]?.kind == D.KIND_EMMET && d["css", "a"] != null)
-    eq("SNIP-MERGE: pominięty", r.toList(), listOf(1, 0, 1))
-    d = base(); d.merge(inText, D.REPLACE_ALL, D.KIND_TEXT)
-    check("SNIP-MERGE: zastąp bloki zostawia Emmet", d["html", "card"] != null && d["html", "tpl"] == null && d["kotlin", "main"] == null)
-    eq("SNIP-MERGE: diff z rodzajem", base().diff(inEmmet, D.KIND_EMMET).toList(), listOf(1, 1))   // nav nowy, card koliduje
+    fun other() = SD().apply { put("html", "card", "X", "", D.KIND_TEXT); put("css", "a", "b", "", D.KIND_TEXT); addGroup("css", "p") }
+    val keep = base().also { it.merge(other(), D.MERGE_KEEP) }
+    eq("SNIP-MERGE: zajęty skrót zostaje", listOf(keep["html", "card"]?.body, keep["css", "a"]?.body, keep.groupNames("css"), keep.count()), listOf("article", "b", listOf("p"), 4))
+    eq("SNIP-MERGE: nadpisanie", base().also { it.merge(other(), D.MERGE_OVERWRITE) }["html", "card"]?.let { it.body + it.kind }, "Xtext")
     // FMT2: eksport per rodzaj nie miesza rodzajów; nagłówków nie ma (stare są ignorowane przy imporcie)
     val mixed = base()
     val je = mixed.toJson(D.KIND_EMMET); val jb = mixed.toJson(D.KIND_TEXT)

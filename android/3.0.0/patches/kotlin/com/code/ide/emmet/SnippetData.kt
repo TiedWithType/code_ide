@@ -91,10 +91,10 @@ class SnippetData {
         groups.getOrPut(mode) { TreeSet() }.add(name)
     }
 
-    /** Zmiana nazwy grupy; z [kind] – tylko we wpisach tego rodzaju (lista Emmet nie rusza bloków i odwrotnie). */
+    /** Zmiana nazwy grupy; z [kind] – tylko we wpisach tego rodzaju (lista Emmet nie rusza bloków i odwrotnie). Wpisy readonly zostają w starej. */
     fun renameGroup(mode: String, oldName: String, newName: String, kind: String? = null) {
         snippets[mode]?.let { m ->
-            for ((k, e) in ArrayList(m.entries)) if (e.group == oldName && (kind == null || e.kind == kind)) m[k] = Entry(e.body, newName, e.kind, e.readonly)
+            for ((k, e) in ArrayList(m.entries)) if (e.group == oldName && !e.readonly && (kind == null || e.kind == kind)) m[k] = Entry(e.body, newName, e.kind)
         }
         groups[mode]?.let { if (!stillUsed(mode, oldName) && it.remove(oldName)) it.add(newName) }
     }
@@ -130,51 +130,21 @@ class SnippetData {
         return d
     }
 
-    /** Liczba wpisów danego rodzaju. */
-    fun countKind(kind: String): Int = snippets.values.sumOf { m -> m.values.count { it.kind == kind } }
-
-    /** [0]=nowe, [1]=kolidujące po stronie other względem this; z [kind] – tylko wpisy tego rodzaju (import Emmet nie dotyka bloków). */
-    fun diff(other: SnippetData, kind: String? = null): IntArray {
-        var added = 0
-        var existing = 0
-        for ((mode, m) in other.snippets) for ((k, e) in m) {
-            if (kind != null && e.kind != kind) continue
-            if (get(mode, k) == null) added++ else existing++
-        }
-        return intArrayOf(added, existing)
-    }
-
-    /**
-     * Scala other do this; zwraca [dodane, zaktualizowane, pominięte]. Z [kind] import dotyczy tylko wpisów tego rodzaju:
-     * „zastąp wszystko” usuwa tylko wpisy tego rodzaju (bloki przeżywają import skrótów Emmet i odwrotnie), a wpis o tym
-     * samym skrócie, ale innego rodzaju, nie jest nadpisywany (skrót jest kluczem w języku) – liczy się jako pominięty.
-     */
-    fun merge(other: SnippetData, how: Int, kind: String? = null): IntArray {
-        var added = 0
-        var updated = 0
-        var skipped = 0
-        if (how == REPLACE_ALL) {
-            if (kind == null) { snippets.clear(); groups.clear() }
-            else for (mode in ArrayList(snippets.keys)) {
-                val m = snippets[mode] ?: continue
-                m.entries.removeAll { it.value.kind == kind }
-                if (m.isEmpty()) snippets.remove(mode)
-                groups[mode]?.removeAll { !stillUsed(mode, it) }
-            }
-        }
-        for ((mode, m) in other.snippets) for ((k, e) in m) {
-            if (kind != null && e.kind != kind) continue
-            val have = get(mode, k)
-            when {
-                have == null -> { put(mode, k, e.body, e.group, e.kind, e.readonly); added++ }
-                kind != null && have.kind != kind -> skipped++
-                how == MERGE_OVERWRITE -> { put(mode, k, e.body, e.group, e.kind, e.readonly); updated++ }
-                else -> skipped++
-            }
-        }
+    /** Dołącza wpisy i grupy [other]; wpis o zajętym skrócie zostaje ([MERGE_KEEP]) albo jest nadpisany ([MERGE_OVERWRITE]). */
+    fun merge(other: SnippetData, how: Int) {
+        for ((mode, m) in other.snippets) for ((k, e) in m)
+            if (how == MERGE_OVERWRITE || get(mode, k) == null) put(mode, k, e.body, e.group, e.kind, e.readonly)
         for ((mode, names) in other.groups) names.forEach { addGroup(mode, it) }
-        return intArrayOf(added, updated, skipped)
     }
+
+    /** Powód, dla którego tych danych nie da się zapisać (klucz napisu) – dane ponad limit [parse] odrzuciłby w całości przy odczycie. */
+    fun limitError(): String? = when {
+        count() > MAX_SNIPPETS -> "err_limit"
+        tooBig() -> "err_total"
+        else -> null
+    }
+
+    private fun tooBig() = totalChars() > MAX_TOTAL_CHARS || toEngine().toString().length > MAX_TOTAL_CHARS
 
     /** Mapa dla silnika Emmet: {tryb:{skrót:treść}} – tylko skróty Emmet w trybach Emmet. */
     fun toEngine(): JSONObject {
@@ -253,7 +223,6 @@ class SnippetData {
         const val FORMAT_BLOCKS = "code-blocks"
         const val MERGE_KEEP = 0
         const val MERGE_OVERWRITE = 1
-        const val REPLACE_ALL = 2
         private val LANGUAGE = Regex("[a-z0-9+#/_.\\-]{1,40}")
 
         /** Tryb silnika Emmet. */
@@ -413,9 +382,7 @@ class SnippetData {
                     if (name.isNotEmpty() && validateGroup(name) == null) out.data.addGroup(mode, name)
                 }
             }
-            if (out.data.toEngine().toString().length > MAX_TOTAL_CHARS || out.data.totalChars() > MAX_TOTAL_CHARS) {
-                throw FormatException("import_fail_big")
-            }
+            if (out.data.tooBig()) throw FormatException("import_fail_big")
             return out
         }
 

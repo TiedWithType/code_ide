@@ -443,10 +443,6 @@ FEATURE_STRINGS = {
         'snip_delete_group_empty': 'The group is empty.',
         'snip_delete_group_readonly': 'Will be deleted: %1$s. Read-only entries stay with the group: %2$s.',
         'emmet_webview': 'Emmet needs Android System WebView 100 or newer – update it in Google Play',  # EMM-TS
-        # SNIP-MERGE: import bloków kodu ma własne napisy (nie „snippety”)
-        'snip_merge_keep_blocks': 'Merge code blocks, keep mine on conflict', 'snip_merge_overwrite_blocks': 'Merge code blocks, overwrite mine on conflict',
-        'snip_replace_all_blocks': 'Replace all my code blocks (Emmet shortcuts stay)',
-        'snip_import_summary_blocks': 'In file: %1$d code blocks (%2$d new, %3$d already exist)',
         # EMM-HELP: dokładniejsza pomoc wyrażeń; lint zmiennej bez przedrostka
         'custom_font_add_summary': 'TTF, OTF or TTC file up to %1$d MB', 'custom_font_empty': 'No custom fonts yet', 'custom_font_installed': 'Installed fonts',  # FONTS1
         'theme_export_error': 'Could not save the theme file',  # IMPORT1
@@ -464,6 +460,13 @@ FEATURE_STRINGS = {
         'custom_modes_invalid': 'Invalid mode', 'custom_modes_name': 'Name (id)', 'custom_modes_label': 'Label in the syntax list',
         'custom_modes_glob': 'File name glob, e.g. *.{foo,bar}', 'custom_modes_first_line': 'First line glob (optional), e.g. #!*foo*',
         'custom_modes_valid': 'Valid mode: %1$d rule sets, %2$d rules', 'custom_modes_save': 'Save', 'custom_modes_added': 'Mode %1$s added',
+        # 3.0.0 snippety z pluginów
+        'snip_readonly': 'Read-only', 'snip_readonly_kept': 'Read-only entries were left unchanged',
+        'snip_from_plugin': 'From the plugin %1$s',
+        'snip_from_plugin_edit': 'From the plugin %1$s. Your changes stay with the plugin and are removed together with it.',
+        'snip_err_dup_plugin': 'This shortcut already comes from the plugin %1$s.',
+        'snip_deleted_plugin': 'Deleted. The entry from the plugin %1$s is used now.', 'snip_deleted_own': 'Deleted. Your own entry is used now.',
+        'snip_undo_stale': 'Cannot undo – the list has changed since then',
     },
     'values-pl': {
         # 3.0.0 ekran Pluginy i komunikaty importu
@@ -507,9 +510,6 @@ FEATURE_STRINGS = {
         'snip_delete_group_empty': 'Grupa jest pusta.',
         'snip_delete_group_readonly': 'Do usunięcia: %1$s. Wpisy tylko do odczytu zostają razem z grupą: %2$s.',
         'emmet_webview': 'Emmet wymaga Android System WebView 100 lub nowszego – zaktualizuj w Google Play',
-        'snip_merge_keep_blocks': 'Scal bloki kodu, zachowaj moje przy konflikcie', 'snip_merge_overwrite_blocks': 'Scal bloki kodu, nadpisz moje przy konflikcie',
-        'snip_replace_all_blocks': 'Zastąp wszystkie moje bloki kodu (skróty Emmet zostają)',
-        'snip_import_summary_blocks': 'W pliku: %1$d bloków kodu (%2$d nowych, %3$d już istnieje)',
         'custom_font_add_summary': 'Plik TTF, OTF lub TTC do %1$d MB', 'custom_font_empty': 'Brak własnych czcionek', 'custom_font_installed': 'Zainstalowane czcionki',
         'theme_export_error': 'Nie udało się zapisać pliku motywu',
         'uri_read_only_copy': 'Brak zgody na zapis w źródle: edytujesz kopię, zapis może nie zmienić oryginału',
@@ -526,6 +526,13 @@ FEATURE_STRINGS = {
         'custom_modes_invalid': 'Niepoprawny tryb', 'custom_modes_name': 'Nazwa (id)', 'custom_modes_label': 'Etykieta na liście składni',
         'custom_modes_glob': 'Wzorzec nazwy pliku, np. *.{foo,bar}', 'custom_modes_first_line': 'Wzorzec 1. linii (opcjonalnie), np. #!*foo*',
         'custom_modes_valid': 'Poprawny tryb: %1$d zestawów reguł, %2$d reguł', 'custom_modes_save': 'Zapisz', 'custom_modes_added': 'Dodano tryb %1$s',
+        # 3.0.0 snippety z pluginów
+        'snip_readonly': 'Tylko do odczytu', 'snip_readonly_kept': 'Wpisy tylko do odczytu zostały bez zmian',
+        'snip_from_plugin': 'Z pluginu %1$s',
+        'snip_from_plugin_edit': 'Z pluginu %1$s. Twoje zmiany zostają przy pluginie i znikną razem z nim.',
+        'snip_err_dup_plugin': 'Ten skrót jest już w pluginie %1$s.',
+        'snip_deleted_plugin': 'Usunięto. Teraz działa wpis z pluginu %1$s.', 'snip_deleted_own': 'Usunięto. Teraz działa Twój własny wpis.',
+        'snip_undo_stale': 'Nie można cofnąć – lista zmieniła się od tego czasu',
     },
 }
 
@@ -575,9 +582,6 @@ RENAME = {'values': {
                      'snip_howto_style': "Body = CSS properties. ${1:x} = a field to fill in (Tab jumps to the next), ${0} = final cursor, e.g. color: ${1:#000}; Variables from the shortcut are written <name> in both places, e.g. shortcut m:<n>, body margin: <n>px;",
                      'snip_howto_block': "The code is inserted exactly as written. Variables from the shortcut are written <name> in both places: shortcut for:<n>, body for i in 0..<n>. ${1:x} = a field (Tab jumps to the next), ${0} = final cursor, \\\\$ = a literal $.",
                      'custom_font_manage': 'Custom fonts', 'theme_font_default': 'Restore default (editor font)',
-                     'snip_merge_keep': 'Merge Emmet shortcuts, keep mine on conflict', 'snip_merge_overwrite': 'Merge Emmet shortcuts, overwrite mine on conflict',
-                     'snip_replace_all': 'Replace all my Emmet shortcuts (code blocks stay)',  # SNIP-MERGE
-                     'snip_import_summary': 'In file: %1$d Emmet shortcuts (%2$d new, %3$d already exist)',
                      'pref_font_face': 'Font',
                      # 3.0.0: czcionki i tryby przychodzą z pluginów, te ekrany są tylko podglądem
                      'custom_font_manage_summary': 'Fonts from plugins – view', 'custom_font_empty': 'No fonts from plugins yet',
@@ -594,9 +598,6 @@ RENAME = {'values': {
                         'snip_howto_style': "Treść = właściwości CSS. ${1:x} = pole do wpisania (Tab przechodzi do następnego), ${0} = końcowy kursor, np. color: ${1:#000}; Zmienne ze skrótu zapisuj jako <nazwa> w obu miejscach, np. skrót m:<n>, treść margin: <n>px;",
                         'snip_howto_block': "Kod jest wstawiany dokładnie tak, jak go wpiszesz. Zmienne ze skrótu zapisuj jako <nazwa> w obu miejscach: skrót for:<n>, treść for i in 0..<n>. ${1:x} = pole (Tab przechodzi do następnego), ${0} = końcowy kursor, \\\\$ = znak $.",
                         'custom_font_manage': 'Własne czcionki', 'theme_font_default': 'Przywróć domyślną (czcionka edytora)',
-                        'snip_merge_keep': 'Scal skróty Emmet, zachowaj moje przy konflikcie', 'snip_merge_overwrite': 'Scal skróty Emmet, nadpisz moje przy konflikcie',
-                        'snip_replace_all': 'Zastąp wszystkie moje skróty Emmet (bloki kodu zostają)',
-                        'snip_import_summary': 'W pliku: %1$d skrótów Emmet (%2$d nowych, %3$d już istnieje)',
                         'pref_font_face': 'Czcionka',
                         'custom_font_manage_summary': 'Czcionki z pluginów – podgląd', 'custom_font_empty': 'Brak czcionek z pluginów',
                         'custom_modes_summary': 'Tryby składni z pluginów – podgląd', 'custom_modes_empty': 'Brak trybów składni z pluginów',

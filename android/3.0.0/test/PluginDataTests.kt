@@ -15,6 +15,9 @@ fun pluginData() {
     snippetReadonly()
     layersView()
     layersSplit()
+    layersMove()
+    layersUndo()
+    snippetLimits()
     layersRandom()
 }
 
@@ -72,7 +75,9 @@ private fun snippetReadonly() {
     eq("PLG-RO: copy", d.copy()["java", "a"]?.readonly, true)
     eq("PLG-RO: merge", SnippetData().also { it.merge(d, SnippetData.MERGE_KEEP) }["java", "a"]?.readonly, true)
     val r = d.copy().also { it.renameGroup("java", "G", "H") }
-    eq("PLG-RO: rename", listOf(r["java", "a"]?.group, r["java", "a"]?.readonly), listOf("H", true))
+    eq("PLG-RO: rename pomija readonly", listOf(r["java", "a"]?.group, r["java", "a"]?.readonly, r["java", "b"]?.group), listOf("G", true, "H"))
+    val named = d.copy().also { it.addGroup("java", "G"); it.renameGroup("java", "G", "H") }
+    eq("PLG-RO: rename – stara grupa zostaje przy readonly", named.groupNames("java"), listOf("G", "H"))
 
     eq("PLG-DEL: licznik", d.countGroup("java", "G", T).toList(), listOf(2, 1))
     eq("PLG-DEL: licznik innego rodzaju", d.countGroup("java", "G", EM).toList(), listOf(0, 0))
@@ -142,8 +147,59 @@ private fun layersSplit() {
     r = split { it.renameGroup("java", "G", "H") }
     eq("PLG-SP: zmiana nazwy grupy z wpisami", listOf(r.plugins["1"]?.get("java", "a")?.group, r.plugins["1"]?.get("java", "o")?.group, r.own.groupNames("java")), listOf("H", "G", emptyList<String>()))
     val ro = SnippetLayers(SnippetData(), listOf(layer("1", data("a" to "A", ro = true, group = "G").apply { addGroup("java", "G") })))
-    r = ro.split(ro.effective.copy().also { it.renameGroup("java", "G", "H") })
+    r = ro.split(ro.effective.copy().also { it.renameGroup("java", "G", "H"); it.deleteGroup("java", "G", true) })
+    eq("PLG-SP: operacje zbiorcze pomijają readonly", listOf(r.plugins.keys, r.own.count(), r.rejected), listOf(emptySet<String>(), 0, emptySet<String>()))
+    r = ro.split(ro.effective.copy().also { it.put("java", "a", "A", "H", T, true); it.groups["java"] = java.util.TreeSet(listOf("H")) })
     eq("PLG-SP: grupa readonly bez pustej kopii", listOf(r.plugins.keys, r.own.groupNames("java"), r.rejected), listOf(emptySet<String>(), emptyList<String>(), setOf("java\na")))
+}
+
+/** Formularz: przeniesiony wpis zostaje w swojej warstwie także przy jednoczesnej zmianie treści, grupy i języka. */
+private fun layersMove() {
+    val s = SnippetLayers(data("o" to "own"), listOf(layer("1", data("a" to "A", "o" to "hidden", group = "G")), layer("2", data("ro" to "RO", ro = true))))
+    fun move(from: String, mode: String, to: String, body: String, group: String = "") = s.split(
+        s.effective.copy().also { it.remove("java", from); it.put(mode, to, body, group, T) }, SnippetLayers.Move("java", from, mode, to))
+    var r = move("a", "java", "a2", "inne", "H")
+    eq("PLG-MV: skrót, treść i grupa", listOf(r.plugins.keys, r.plugins["1"]?.body("a"), r.plugins["1"]?.body("a2"), r.plugins["1"]?.get("java", "a2")?.group, r.own.count()),
+        listOf(setOf("1"), null, "inne", "H", 1))
+    r = move("a", "css", "a", "inne")
+    eq("PLG-MV: język", listOf(r.plugins["1"]?.body("a"), r.plugins["1"]?.get("css", "a")?.body, r.own.count()), listOf(null, "inne", 1))
+    r = move("o", "java", "o2", "own2")
+    eq("PLG-MV: własny zostaje własny", listOf(r.plugins.keys, r.own.body("o"), r.own.body("o2")), listOf(emptySet<String>(), null, "own2"))
+    r = move("ro", "java", "ro2", "x")
+    eq("PLG-MV: readonly", listOf(r.plugins.keys, r.own.count(), r.rejected), listOf(emptySet<String>(), 1, setOf("java\nro", "java\nro2")))
+    // plugin zniknął, gdy formularz był otwarty: praca użytkownika trafia do własnych, reszta pluginu nie
+    r = move("znikniety", "java", "nowy", "x")
+    eq("PLG-MV: wpis bez pluginu do własnych", listOf(r.plugins.keys, r.own.body("nowy"), r.own.count()), listOf(emptySet<String>(), "x", 2))
+    // własny wpis w grupie znanej z pluginu nie zmienia pluginu
+    r = s.split(s.effective.copy().also { it.put("java", "n", "N", "G", T); it.addGroup("java", "G") })
+    eq("PLG-MV: wspólna nazwa grupy", listOf(r.plugins.keys, r.own.groupNames("java")), listOf(emptySet<String>(), listOf("G")))
+}
+
+/** „Cofnij”: zapis poprzedniej zawartości zmienionych warstw, a nie widoku złożonego (ten przeniósłby wpis pluginu do własnych). */
+private fun layersUndo() {
+    val s = SnippetLayers(data("x" to "own", "o" to "own"), listOf(layer("1", data("a" to "A", "x" to "P", group = "G").apply { addGroup("java", "G") }, "x"), layer("2", data("a" to "A2", "o" to "O2"))))
+    fun apply(at: SnippetLayers, r: SnippetLayers.Split) = SnippetLayers(r.own, at.plugins.map { SnippetLayers.Layer(it.id, it.name, r.plugins[it.id] ?: it.data, it.replaces) })
+    fun dump(l: SnippetLayers) = listOf(l.own.toJson()) + l.plugins.map { it.data.toJson() }
+    fun check(name: String, edit: (SnippetData) -> Unit, seen: (SnippetLayers) -> List<Any?>, want: List<Any?>) {
+        val r = s.split(s.effective.copy().also(edit))
+        val after = apply(s, r)
+        eq("PLG-UN: $name", seen(after), want)
+        eq("PLG-UN: $name – cofnięte", dump(apply(after, s.before(r))), dump(s))
+    }
+    check("usunięty wpis pluginu odsłania następny", { it.remove("java", "a") }, { listOf(it.effective.body("a"), it.origin("java", "a")?.id) }, listOf("A2", "2"))
+    check("usunięty wpis pluginu odsłania własny", { it.remove("java", "x") }, { listOf(it.effective.body("x"), it.origin("java", "x")?.id) }, listOf("own", null))
+    check("usunięty własny odsłania plugin", { it.remove("java", "o") }, { listOf(it.effective.body("o"), it.origin("java", "o")?.id) }, listOf("O2", "2"))
+    check("grupa pluginu", { it.deleteGroup("java", "G", true, T) }, { listOf(it.plugins[0].data.count(), it.own.count()) }, listOf(0, 2))
+}
+
+private fun snippetLimits() {
+    fun many(n: Int) = SnippetData().apply { for (i in 0 until n) put("java", "k$i", "x", "", T) }
+    eq("PLG-LIM: liczba", listOf(many(300).limitError(), many(301).limitError()), listOf(null, "err_limit"))
+    fun big(n: Int, c: String) = SnippetData().apply { for (i in 0 until n) put("html", "k$i", c.repeat(4096), "", EM) }
+    eq("PLG-LIM: rozmiar", listOf(big(60, "x").limitError(), big(64, "x").limitError()), listOf(null, "err_total"))
+    // zapis, którego odczyt by nie przyjął (ucieczki w JSON silnika), jest odrzucany od razu
+    val quotes = big(40, "\"")
+    eq("PLG-LIM: zgodne z odczytem", listOf(quotes.limitError(), SnippetData.fromStored(quotes.toJson()).count()), listOf("err_total", 0))
 }
 
 /** Losowo: po rozdzieleniu widok złożony = edytowany (poza cofniętymi i odsłoniętymi), przesłonięte wpisy bez zmian. */

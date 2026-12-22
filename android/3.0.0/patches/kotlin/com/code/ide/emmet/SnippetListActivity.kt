@@ -4,8 +4,11 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.drawable.GradientDrawable
-import android.net.Uri
 import android.os.Bundle
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
 import android.view.Gravity
 import android.view.Menu
 import android.view.MenuItem
@@ -17,25 +20,21 @@ import android.widget.LinearLayout
 import android.widget.ImageView
 import android.widget.ListView
 import android.widget.PopupMenu
-import android.widget.RadioButton
 import android.widget.TextView
 import android.widget.Toast
-import java.io.ByteArrayOutputStream
 import java.io.IOException
-import com.code.ide.editor.EditorAssist
-import com.code.ide.storage.UriBridge
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.ListRows
 import com.code.ide.ui.Ui
 
 /**
- * Lista własnych wpisów jednego rodzaju ([EmmetSnippetsActivity] – skróty Emmet, [CodeBlocksActivity] – bloki kodu).
+ * Lista wpisów jednego rodzaju, własnych i z włączonych pluginów ([EmmetSnippetsActivity] – skróty Emmet, [CodeBlocksActivity] – bloki kodu).
  * Jeden przewijany ekran w stylu akordeonu: języki z wpisami → grupy → wpisy, każdy poziom rozwijany dotknięciem.
  * Na start pusto: języki i grupy pojawiają się z pierwszym wpisem; jedyny język (i jego jedyna grupa) jest otwarty,
- * nowo powstały język lub grupa (po dodaniu wpisu) otwiera się sama. Opcje grupy (nazwa, usunięcie) pod „⋮”. Import/eksport obejmuje cały plik snippetów (oba rodzaje), import
- * ma ekran podglądu (scalanie / zastępowanie).
+ * nowo powstały język lub grupa (po dodaniu wpisu) otwiera się sama. Opcje grupy (nazwa, usunięcie) pod „⋮”. Wpis z pluginu ma przy skrócie nazwę
+ * pluginu, a tylko do odczytu otwiera podgląd i nie daje się zmienić.
  */
-abstract class SnippetListActivity : com.code.ide.storage.FileTransferActivity() {
+abstract class SnippetListActivity : Activity() {
     /** Rodzaj wpisów na liście ([SnippetData.KIND_EMMET] / [SnippetData.KIND_TEXT]). */
     protected abstract val kind: String
     /** Formularz wpisu tego rodzaju. */
@@ -46,8 +45,7 @@ abstract class SnippetListActivity : com.code.ide.storage.FileTransferActivity()
     /** Język nowego wpisu dodawanego z poziomu języków. */
     protected abstract val defaultMode: String
 
-    private class Row(val type: Int, val title: String, val sub: String?) {
-        var checked = false
+    private class Row(val type: Int, val title: CharSequence, val sub: String?) {
         var level = 0
         /** Wiersz rozwijany: null – zwykły, true/false – otwarty/zamknięty (strzałka). */
         var open: Boolean? = null
@@ -64,59 +62,40 @@ abstract class SnippetListActivity : com.code.ide.storage.FileTransferActivity()
     /** Język i grupa ostatnio otwarte – kontekst „Dodaj”. */
     private var focusMode: String? = null
     private var focusGroup = ""
-    private var data = SnippetData()
+    /** Widok złożony z ostatniego [rebuild]; tylko do odczytu – zmiany przez [EmmetSnippets.edit]. */
+    private lateinit var layers: SnippetLayers
+    private val data get() = layers.effective
     private val rows = ArrayList<Row>()
     private lateinit var adapter: Adapter
-    private lateinit var previewBar: LinearLayout
     private lateinit var undoBar: LinearLayout
     private lateinit var undoText: TextView
-    private var undoSnapshot: SnippetData? = null
-    private var preview = false
-    private var mergeHow = SnippetData.MERGE_KEEP
+    private var undo: EmmetSnippets.Edit? = null
     private val ui = com.code.ide.ui.Ui.main
-    private val hideUndo = Runnable { undoBar.visibility = View.GONE; undoSnapshot = null }
+    private val hideUndo = Runnable { undoBar.visibility = View.GONE; undo = null }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        // wstecz zawsze przez onBackPressed (panel/podgląd/niezapisane zmiany) – też przy przewidywanym geście
-        com.code.ide.ui.BackHook(this) { @Suppress("DEPRECATION") onBackPressed() }.set(true)
         state?.getStringArrayList("openLangs")?.let { openLangs.addAll(it) }
         state?.getStringArrayList("openGroups")?.let { openGroups.addAll(it) }
         buildLayout()
         AppUi.homeBar(this)
-        live = this
-        if (state == null) { pending = null; importReady = false }   // CR9: podgląd importu przeżywa odtworzenie
-        else { preview = state.getBoolean("preview") && pending != null; mergeHow = state.getInt("mergeHow", mergeHow) }
-        takeImport()
-        if (state == null) {
-            val auto = intent.getIntExtra("auto", 0)
-            intent.removeExtra("auto")
-            if (auto == 1) startImport() else if (auto == 2) startExport()
-        }
+        title = t(titleKey)
     }
 
+    /** Także po powrocie z ekranu Pluginy albo z formularza; „Cofnij” znika, gdy od zmiany zapisano coś innego. */
     override fun onResume() {
         super.onResume()
+        if (undo?.let { EmmetSnippets.canUndo(this, it) } == false) { ui.removeCallbacks(hideUndo); hideUndo.run() }
         rebuild()
     }
 
     override fun onSaveInstanceState(out: Bundle) {
         super.onSaveInstanceState(out)
-        out.putBoolean("preview", preview)
-        out.putInt("mergeHow", mergeHow)
         out.putStringArrayList("openLangs", ArrayList(openLangs))
         out.putStringArrayList("openGroups", ArrayList(openGroups))
     }
 
-    /** Wynik wątku importu trafia do bieżącej instancji (także po obrocie ekranu w trakcie czytania). */
-    private fun takeImport() {
-        if (!importReady) return
-        importReady = false
-        preview = pending != null; mergeHow = SnippetData.MERGE_KEEP; rebuild()
-    }
-
     override fun onDestroy() {
-        if (live === this) live = null
         ui.removeCallbacks(hideUndo)
         super.onDestroy()
     }
@@ -139,16 +118,6 @@ abstract class SnippetListActivity : com.code.ide.storage.FileTransferActivity()
             r(); true
         }
         root.addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-
-        previewBar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(p, p / 2, p, p / 2)
-            visibility = View.GONE
-            isBaselineAligned = false
-        }
-        previewBar.addView(Ui.button(this, t("cancel"), AppUi.BTN_OUTLINED) { endPreview() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(6) })
-        previewBar.addView(Ui.button(this, t("apply"), AppUi.BTN_PRIMARY) { applyImport() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(6) })
-        root.addView(previewBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         undoBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -174,16 +143,13 @@ abstract class SnippetListActivity : com.code.ide.storage.FileTransferActivity()
     // ---------------------------------------------------------------- wiersze
 
     private fun rebuild() {
-        data = EmmetSnippets.load(this).copy()
+        layers = EmmetSnippets.layers(this)
         rows.clear()
-        if (preview && pending != null) buildPreviewRows() else buildTree()
-        title = if (preview) t("import_preview") else t(titleKey)
-        previewBar.visibility = if (preview) View.VISIBLE else View.GONE
+        buildTree()
         adapter.notifyDataSetChanged()
-        invalidateOptionsMenu()
     }
 
-    private fun row(type: Int, title: String, sub: String? = null) = Row(type, title, sub).also { rows.add(it) }
+    private fun row(type: Int, title: CharSequence, sub: String? = null) = Row(type, title, sub).also { rows.add(it) }
 
     private fun groupId(m: String, g: String) = m + "\u0001" + g
 
@@ -232,7 +198,8 @@ abstract class SnippetListActivity : com.code.ide.storage.FileTransferActivity()
             level = 1
             open = groupOpen
             click = { if (!openGroups.remove(id)) { openGroups.add(id); focusMode = m; focusGroup = g }; rebuild() }
-            if (g.isNotEmpty()) more = { anchor -> groupMenu(anchor, m, g) }
+            // grupa samych wpisów readonly nie ma czego zmienić ani usunąć
+            if (g.isNotEmpty() && data.countGroup(m, g, kind).let { it[0] > it[1] }) more = { anchor -> groupMenu(anchor, m, g) }
         }
         if (!groupOpen) return
         for (k in data.shortcuts(m, kind, g)) {
@@ -240,12 +207,27 @@ abstract class SnippetListActivity : com.code.ide.storage.FileTransferActivity()
             val nl = e.body.indexOf('\n')
             var line = if (nl >= 0) e.body.substring(0, nl) + " …" else e.body
             if (line.length > 90) line = line.substring(0, 90) + "…"
-            row(R_ITEM, CodeBlocks.label(k), line).apply {
+            row(R_ITEM, entryTitle(m, k, e), line).apply {
                 level = 2
                 click = { openEditor(m, k, g) }
-                longClick = { mutate("deleted") { data.remove(m, k) } }
+                longClick = {
+                    if (e.readonly) toast(t("readonly_kept"))
+                    else mutate({ SnippetText.deleted(this@SnippetListActivity, m, k) }) { it.remove(m, k) }
+                }
             }
         }
+    }
+
+    /** Skrót, a po nim mniejszym, drugorzędnym tekstem nazwa pluginu i „tylko do odczytu”. */
+    private fun entryTitle(m: String, k: String, e: SnippetData.Entry): CharSequence {
+        val note = listOfNotNull(layers.origin(m, k)?.name, if (e.readonly) t("readonly") else null)
+        if (note.isEmpty()) return CodeBlocks.label(k)
+        val out = SpannableStringBuilder(CodeBlocks.label(k))
+        val from = out.length
+        out.append("  ").append(note.joinToString(" · "))
+        out.setSpan(RelativeSizeSpan(13f / 16f), from, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        out.setSpan(ForegroundColorSpan(ListRows.color(this, "text_secondary", android.R.attr.textColorSecondary)), from, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        return out
     }
 
     private fun groupMenu(anchor: View, m: String, g: String) {
@@ -271,45 +253,25 @@ abstract class SnippetListActivity : com.code.ide.storage.FileTransferActivity()
         AppUi.show(AppUi.destructive(AlertDialog.Builder(this), android.content.DialogInterface.BUTTON_POSITIVE)
             .setTitle(SnippetText.f(this, "delete_group_title", g))
             .setMessage(message)
-            .setPositiveButton(t("delete_group")) { _, _ -> mutate("group_deleted") { data.deleteGroup(m, g, true, kind) } }
+            .setPositiveButton(t("delete_group")) { _, _ -> mutate({ t("group_deleted") }) { it.deleteGroup(m, g, true, kind) } }
             .setNegativeButton(android.R.string.cancel, null))
     }
 
     private fun renameGroup(m: String, g: String) = showInput(g) { name ->
         when {
             name.isEmpty() -> "err_required"
+            name == g -> null
             name.length > SnippetData.MAX_GROUP_INPUT -> "err_group_long"
             !name.equals(g, true) && data.groupNames(m, kind).any { it.equals(name, true) } -> "err_group_exists"
-            else -> {
-                data.renameGroup(m, g, name, kind)
-                if (openGroups.remove(groupId(m, g))) openGroups.add(groupId(m, name))
+            else -> try {
+                val readonly = data.countGroup(m, g, kind)[1]
+                EmmetSnippets.edit(this) { it.renameGroup(m, g, name, kind) }
+                if (groupId(m, g) in openGroups) openGroups.add(groupId(m, name))
+                if (readonly == 0) openGroups.remove(groupId(m, g)) else toast(t("readonly_kept"))
                 known?.add(groupId(m, name))
                 if (focusMode == m && focusGroup == g) focusGroup = name
-                if (saveData()) null else "err_save"
-            }
-        }
-    }
-
-    /** SNIP-MERGE: napisy importu ekranu bloków kodu mówią o blokach, nie o snippetach. */
-    private fun kindKey(key: String) = if (kind == SnippetData.KIND_TEXT) key + "_blocks" else key
-
-    private fun buildPreviewRows() {
-        val p = pending ?: return
-        val d = data.diff(p.data, kind)
-        row(R_NOTE, SnippetText.f(this, kindKey("import_summary"), p.data.countKind(kind), d[0], d[1]))
-        if (p.skipped > 0) {
-            row(R_NOTE, SnippetText.f(this, "import_skipped", p.skipped))
-            for (pr in p.problems) row(R_NOTE, "• " + SnippetText.problem(this, pr))
-        }
-        addRadio(SnippetData.MERGE_KEEP, t(kindKey("merge_keep")))
-        addRadio(SnippetData.MERGE_OVERWRITE, t(kindKey("merge_overwrite")))
-        addRadio(SnippetData.REPLACE_ALL, t(kindKey("replace_all")))
-    }
-
-    private fun addRadio(how: Int, label: String) {
-        row(R_RADIO, label).apply {
-            checked = mergeHow == how
-            click = { mergeHow = how; rebuild() }
+                null
+            } catch (e: IOException) { e.message ?: "err_save" }
         }
     }
 
@@ -321,22 +283,17 @@ abstract class SnippetListActivity : com.code.ide.storage.FileTransferActivity()
         startActivity(i)
     }
 
-    private fun saveData(): Boolean = try {
-        EmmetSnippets.save(this, data); true
-    } catch (e: IOException) {
-        toast(t(e.message ?: "err_save")); false
-    }
-
-    /** Zmiana z możliwością cofnięcia (zamiast okien potwierdzenia). */
-    private fun mutate(messageKey: String, change: () -> Unit) {
-        val before = data.copy()
-        change()
-        if (saveData()) showUndo(t(messageKey), before)
+    /** Zmiana z możliwością cofnięcia (zamiast okien potwierdzenia); [message] liczony po zapisie. */
+    private fun mutate(message: () -> String, change: (SnippetData) -> Unit) {
+        try {
+            val e = EmmetSnippets.edit(this, change = change)
+            if (e.rejected.isNotEmpty()) toast(t("readonly_kept")) else showUndo(message(), e)
+        } catch (e: IOException) { toast(t(e.message ?: "err_save")) }
         rebuild()
     }
 
-    private fun showUndo(message: String, before: SnippetData) {
-        undoSnapshot = before
+    private fun showUndo(message: String, e: EmmetSnippets.Edit) {
+        undo = e
         undoText.text = message
         undoBar.visibility = View.VISIBLE
         ui.removeCallbacks(hideUndo)
@@ -344,7 +301,9 @@ abstract class SnippetListActivity : com.code.ide.storage.FileTransferActivity()
     }
 
     private fun doUndo() {
-        undoSnapshot?.let { data = it; saveData() }
+        try {
+            if (undo?.let { EmmetSnippets.undo(this, it) } == false) toast(t("undo_stale"))
+        } catch (e: IOException) { toast(t(e.message ?: "err_save")) }
         ui.removeCallbacks(hideUndo)
         hideUndo.run()
         rebuild()
@@ -376,93 +335,21 @@ abstract class SnippetListActivity : com.code.ide.storage.FileTransferActivity()
         }
     }
 
-    // ---------------------------------------------------------------- import / eksport
-
-    private fun startImport() { if (!pickFile(REQ_IMPORT)) toast(t("import_fail_read")) }
-
-    private fun startExport() {
-        if (!createFile(REQ_EXPORT, if (kind == SnippetData.KIND_TEXT) "code-blocks.json" else "emmet-snippets.json")) toast(t("export_fail"))
-    }
-
-    override fun onPicked(request: Int, uri: Uri) { if (request == REQ_IMPORT) readImport(uri) }
-
-    override fun onCreated(request: Int, uri: Uri) {
-        if (request == REQ_EXPORT) writeExport(uri, EmmetSnippets.load(this).toJson(kind))
-    }
-
-    private fun readImport(uri: Uri) {
-        // odczyt z limitem i parsowanie w tle; wynik także po zamknięciu ekranu (komunikat błędu / gotowy podgląd)
-        readThen(uri, SnippetData.MAX_FILE_BYTES, true, { r ->
-            var error: String? = null
-            var parsed: SnippetData.Parsed? = null
-            try {
-                if (r.tooBig) throw SnippetData.FormatException("import_fail_big")
-                parsed = SnippetData.parse(String(r.bytes ?: throw IOException(), Charsets.UTF_8))
-            } catch (e: SnippetData.FormatException) {
-                error = e.message
-            } catch (t: Throwable) {
-                error = "import_fail_read"
-            }
-            error to parsed
-        }) { (error, parsed) ->
-            if (error != null) Toast.makeText(applicationContext, SnippetText.t(applicationContext, error), Toast.LENGTH_LONG).show()
-            else { pending = parsed; importReady = true; live?.takeImport() }
-        }
-    }
-
-    private fun writeExport(uri: Uri, json: String) {
-        writeAsync(uri, json.toByteArray(Charsets.UTF_8)) { ok ->
-            Toast.makeText(applicationContext, SnippetText.t(applicationContext, if (ok) "exported" else "export_fail"), Toast.LENGTH_LONG).show()
-        }
-    }
-
-    private fun applyImport() {
-        val p = pending ?: return endPreview()
-        val next = data.copy()
-        val r = next.merge(p.data, mergeHow, kind)
-        try {
-            EmmetSnippets.save(this, next)
-        } catch (e: IOException) {
-            toast(t(e.message ?: "err_save")); return
-        }
-        toast(SnippetText.f(this, "imported", r[0], r[1], r[2]))
-        endPreview()
-    }
-
-    private fun endPreview() {
-        preview = false
-        pending = null
-        rebuild()
-    }
-
-    @Deprecated("Activity API")
-    override fun onBackPressed() {
-        when {
-            preview -> endPreview()
-            else -> @Suppress("DEPRECATION") super.onBackPressed()
-        }
-    }
-
     // ---------------------------------------------------------------- menu
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        if (preview) return true
         val add = Ui.drawable(this, "ic_menu_add_snippet").takeIf { it != 0 } ?: android.R.drawable.ic_menu_add
         menu.add(0, M_ADD, 0, t(addKey)).setIcon(add).setIconTintList(AppUi.tint(this)).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
-        menu.add(0, M_IMPORT, 2, t("import_all")).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
-        menu.add(0, M_EXPORT, 3, t("export_all")).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
         return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            android.R.id.home -> { @Suppress("DEPRECATION") onBackPressed(); return true }
+            android.R.id.home -> finish()
             M_ADD -> {   // w języku i grupie ostatnio otwartych (jeśli nadal są otwarte)
                 val m = focusMode?.takeIf { it in openLangs && data.languages(kind).contains(it) }
                 openEditor(m ?: defaultMode, null, if (m != null && groupId(m, focusGroup) in openGroups) focusGroup else "")
             }
-            M_IMPORT -> startImport()
-            M_EXPORT -> startExport()
             else -> return super.onOptionsItemSelected(item)
         }
         return true
@@ -480,22 +367,7 @@ abstract class SnippetListActivity : com.code.ide.storage.FileTransferActivity()
 
         override fun getView(i: Int, convert: View?, parent: ViewGroup?): View {
             val r = rows[i]
-            val c = this@SnippetListActivity
-            val view: View = when (r.type) {
-                R_NOTE -> ListRows.note(c, r.title)
-                R_RADIO -> LinearLayout(c).apply {
-                    setPadding(dp(16), dp(4), dp(16), dp(4))
-                    addView(RadioButton(c).apply {
-                        text = r.title
-                        isChecked = r.checked
-                        isClickable = false
-                        isFocusable = false
-                        textSize = 16f
-                        setTextColor(primary)
-                    })
-                }
-                else -> rowView(r)
-            }
+            val view = if (r.type == R_NOTE) ListRows.note(this@SnippetListActivity, r.title) else rowView(r)
             AppUi.applyFont(view)
             return view
         }
@@ -532,18 +404,10 @@ abstract class SnippetListActivity : com.code.ide.storage.FileTransferActivity()
     }
 
     companion object {
-        private const val REQ_IMPORT = 1
-        private const val REQ_EXPORT = 2
         private const val R_ITEM = 1
-        private const val R_RADIO = 3
         private const val R_NOTE = 4
         private const val M_ADD = 1
-        private const val M_IMPORT = 2
-        private const val M_EXPORT = 3
         private const val M_RENAME = 6
         private const val M_DELETE_GROUP = 7
-        private var pending: SnippetData.Parsed? = null
-        private var importReady = false
-        private var live: SnippetListActivity? = null
     }
 }

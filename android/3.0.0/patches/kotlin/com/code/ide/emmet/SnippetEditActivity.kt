@@ -36,6 +36,7 @@ import com.code.ide.ui.Ui
  * Wspólny formularz snippetu: język, grupa, skrót, treść, podgląd w karcie motywu, przyciski na dole, zapis/usuwanie,
  * ostrzeżenia i kolorowanie treści. Rodzaj wybiera się na liście snippetów, a każdy ma własną aktywność:
  * [EmmetSnippetEditActivity] (skrót Emmet, podgląd z silnika) i [CodeBlockEditActivity] (blok kodu, podgląd z szablonu).
+ * Wpis z pluginu ma na górze jego nazwę i zapisuje się w stanie pluginu; tylko do odczytu – ten sam układ bez zapisu i usuwania.
  * Extras: mode, shortcut (null = nowy), group.
  */
 abstract class SnippetEditActivity : Activity() {
@@ -78,6 +79,7 @@ abstract class SnippetEditActivity : Activity() {
     protected lateinit var previewScroll: View
     private var deleteButton: Button? = null
     private lateinit var saveButton: Button
+    private var readonly = false
     protected lateinit var theme: Theme
     protected val handler = com.code.ide.ui.Ui.main
     private val highlightRun = Runnable { highlightNow() }
@@ -94,13 +96,15 @@ abstract class SnippetEditActivity : Activity() {
         super.onCreate(state)
         // wstecz zawsze przez onBackPressed (panel/podgląd/niezapisane zmiany) – też przy przewidywanym geście
         com.code.ide.ui.BackHook(this) { @Suppress("DEPRECATION") onBackPressed() }.set(true)
-        data = EmmetSnippets.load(this).copy()
+        val layers = EmmetSnippets.layers(this)
+        data = layers.effective   // tylko do odczytu; zapis na świeżych danych (EmmetSnippets.edit)
         val m = intent.getStringExtra("mode")
         origMode = if (SnippetData.isLanguage(m) && (isBlock || SnippetData.isMode(m))) m!! else if (isBlock) SnippetData.ALL else "html"
         origKey = intent.getStringExtra("shortcut")
         val existing = origKey?.let { data[origMode, it] }
         if (existing == null) origKey = null
-        title = t(if (existing != null) editTitleKey else addTitleKey)
+        readonly = existing?.readonly == true
+        title = t(if (readonly) "readonly" else if (existing != null) editTitleKey else addTitleKey)
         AppUi.homeBar(this)
 
         val secondary = Ui.appColor(this, "text_secondary", Ui.secondary(this))
@@ -112,6 +116,9 @@ abstract class SnippetEditActivity : Activity() {
         EmmetBridge.warm(this)   // silnik Emmet startuje od razu – podgląd skrótu nie czeka na pierwsze użycie
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(p, p, p, p) }
         fun add(v: View, top: Int = gap) = box.addView(v, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = top })
+
+        val plugin = origKey?.let { layers.origin(origMode, it) }
+        if (plugin != null) add(Ui.text(this, SnippetText.f(this, if (readonly) "from_plugin" else "from_plugin_edit", plugin.name), 13f, false, secondary), 0)
 
         languages = languageList(origMode)
         spinner = Spinner(this)
@@ -136,7 +143,7 @@ abstract class SnippetEditActivity : Activity() {
         groupEdit.setText(existing?.group ?: intent.getStringExtra("group") ?: "")
         top.addView(AppUi.labeled(groupEdit, background = screenBg).also { groupEdit.setTextSize(TypedValue.COMPLEX_UNIT_SP, editorSize) },
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(10) })
-        add(top, 0)
+        add(top, if (plugin != null) gap else 0)
 
         keyEdit = EditText(this).apply {
             setSingleLine()
@@ -190,10 +197,20 @@ abstract class SnippetEditActivity : Activity() {
         saveButton = Ui.button(this, t("save"), AppUi.BTN_PRIMARY) { save() }
         bar.addView(saveButton, weight())
 
+        if (readonly) {
+            spinner.isEnabled = false
+            for (v in listOf(groupEdit, keyEdit, bodyEdit)) {
+                v.keyListener = null
+                v.setOnClickListener(null)
+                v.setTextIsSelectable(true)   // kopiowanie działa, klawiatura się nie otwiera
+            }
+        }
+
         val scroll = ScrollView(this).apply { isFillViewport = true; addView(box) }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            if (readonly) return@apply   // podgląd bez paska przycisków
             addView(View(this@SnippetEditActivity).apply { setBackgroundColor(AppUi.DIVIDER) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1))
             addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))   // przyciski na dole ekranu
         }
@@ -220,6 +237,12 @@ abstract class SnippetEditActivity : Activity() {
         bodyEdit.addTextChangedListener(watcher)
     }
 
+    /** Podgląd wpisu, którego już nie ma (plugin wyłączony albo usunięty), się zamyka; zaczęta edycja zostaje i zapisze się jako własna. */
+    override fun onResume() {
+        super.onResume()
+        if (readonly && EmmetSnippets.layers(this).effective[origMode, origKey ?: ""]?.readonly != true) finish()
+    }
+
     protected fun selectedMode(): String = languages[spinner.selectedItemPosition.coerceIn(0, languages.size - 1)]
 
     protected fun selectedKind(): String = if (isBlock) SnippetData.KIND_TEXT else SnippetData.KIND_EMMET
@@ -237,6 +260,7 @@ abstract class SnippetEditActivity : Activity() {
         for ((label, value) in inserts(mode)) chips.addView(Ui.button(this, label) { insert(value) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         chips.visibility = if (chips.childCount == 0) View.GONE else View.VISIBLE
         howto.text = t(howtoKey(mode))
+        howto.visibility = if (readonly) View.GONE else View.VISIBLE
         bodyEdit.hint = t(if (isBlock) "body_block" else "body")
         updateIssues()
         scheduleHighlight()
@@ -245,7 +269,7 @@ abstract class SnippetEditActivity : Activity() {
 
     /** Ostrzeżenia z [BlockSyntax.lint] (i z podglądu silnika Emmet) pod polem treści. */
     protected fun updateIssues() {
-        issues = BlockSyntax.lint(bodyEdit.text.toString(), keyEdit.text.toString(), selectedKind(), selectedMode()) +
+        issues = if (readonly) emptyList() else BlockSyntax.lint(bodyEdit.text.toString(), keyEdit.text.toString(), selectedKind(), selectedMode()) +
             (if (engineFailed) listOf(BlockSyntax.Issue("lint_emmet_fail")) else emptyList())
         warnText.text = issues.joinToString("\n") { message(it) }
         warnText.visibility = if (issues.isEmpty()) View.GONE else View.VISIBLE
@@ -336,13 +360,18 @@ abstract class SnippetEditActivity : Activity() {
             return
         }
         val sameSlot = origKey != null && mode == origMode && key == origKey
-        if (data[mode, key] != null && !sameSlot) { keyEdit.error = t("err_dup"); keyEdit.requestFocus(); return }
-        val next = data.copy()
-        origKey?.let { next.remove(origMode, it) }
-        next.put(mode, key, body, group, kind)
-        if (group.isNotEmpty()) next.addGroup(mode, group)
+        val now = EmmetSnippets.layers(this)
+        if (now.effective[mode, key] != null && !sameSlot) {
+            keyEdit.error = now.origin(mode, key)?.let { SnippetText.f(this, "err_dup_plugin", it.name) } ?: t("err_dup")
+            keyEdit.requestFocus(); return
+        }
+        val old = origKey
         try {
-            EmmetSnippets.save(this, next)
+            val e = EmmetSnippets.edit(this, if (old == null || sameSlot) null else SnippetLayers.Move(origMode, old, mode, key)) {
+                if (old != null) it.remove(origMode, old)
+                it.put(mode, key, body, group, kind)
+            }
+            if (e.rejected.isNotEmpty()) { bodyEdit.error = t("readonly_kept"); return }
         } catch (e: IOException) {
             bodyEdit.error = t(e.message ?: "err_save"); return
         }
@@ -358,14 +387,14 @@ abstract class SnippetEditActivity : Activity() {
             deleteButton?.text = t("delete_again")
             return
         }
-        val next = data.copy()
-        next.remove(origMode, key)
         try {
-            EmmetSnippets.save(this, next)
+            if (EmmetSnippets.edit(this) { it.remove(origMode, key) }.rejected.isNotEmpty()) {
+                Toast.makeText(this, t("readonly_kept"), Toast.LENGTH_LONG).show(); return
+            }
         } catch (e: IOException) {
             Toast.makeText(this, t(e.message ?: "err_save"), Toast.LENGTH_LONG).show(); return
         }
-        Toast.makeText(this, t("deleted"), Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, SnippetText.deleted(this, origMode, key), Toast.LENGTH_SHORT).show()
         finish()
     }
 
