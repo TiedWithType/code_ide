@@ -16,10 +16,12 @@ echo "  SHA-256 $(sha256sum "$APK" | cut -d' ' -f1)"
 [ -f "$APK.idsig" ] && echo "  .idsig  $(sha256sum "$APK.idsig" | cut -d' ' -f1)"
 VER=$("$BT/aapt2" dump badging "$APK" 2>/dev/null | sed -n "1s/.*versionCode='\([0-9]*\)' versionName='\([^']*\)'.*/\1 \2/p")
 echo "  wersja  $VER"
+REVISION=$(printf '%s' "$VER" | sed -n 's/.*_revision-\([0-9a-f]\{8\}\)$/\1/p')   # build testowy od 3.3.0; „-dirty” i wydanie w CI z dopiskiem = błąd
+[ -z "$REVISION" ] || [ -n "${GITHUB_ACTIONS:-}" ] || VER=${VER%_revision-*}
 case "$(basename "$REL")" in
   [0-9]*.[0-9]*.[0-9]*)   # SemVer: versionName = katalog, versionCode z wzoru (VERSIONING.md)
     WANT="$(python3 -I "$REL/patches/apply.py" --version-code) $(basename "$REL")"
-    [ "$VER" = "$WANT" ] && ok "wersja zgodna z SemVer ($WANT)" || bad "wersja $VER ≠ $WANT";;
+    [ "$VER" = "$WANT" ] && ok "wersja zgodna z SemVer ($WANT${REVISION:+, build testowy z commita $REVISION})" || bad "wersja $VER ≠ $WANT";;
 esac
 "$BT/zipalign" -c -P 16 4 "$APK" >/dev/null 2>&1 && ok "zipalign -P 16" || bad "zipalign"
 # 2.1.0+: edytor singleTask – ponowne otwarcie tego samego pliku przy aplikacji w tle (przy standard intencja przepadała)

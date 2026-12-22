@@ -55,7 +55,7 @@ Fixes: change + test (host / `test.cjs` / `cases.xml`), **no APK build**; commit
 
 Build — only on request (or when collected fixes are ready for a phone test):
 `build.sh` + `check_apk.sh`; hashes and notes in `android/<version>/README.md`, `README.md`; points in
-`DEVICE_TESTS.psv`; send the APK to the user (SendUserFile) under a descriptive name `Code.IDE-<version>-<sha8>[-<topic>].apk`; test builds never use the bare release number. Stable release notes live in `android/<version>/RELEASE_NOTES.md` (the Release body).
+`DEVICE_TESTS.psv`; send the APK to the user (SendUserFile) under a descriptive name `Code.IDE-<version>-<sha8>[-<topic>].apk`; commit first: `build.sh` puts the commit in the version name (`X.Y.Z_revision-<commit>`; `-dirty` fails `check_apk.sh`), CI releases stay bare `X.Y.Z`. Stable release notes live in `android/<version>/RELEASE_NOTES.md` (the Release body).
 
 Release (stable): `main`; the build, tag and Release are made by `.github/workflows/release.yml` (cloud sessions get 403 on the Release API). Check that all release goals and device tests are complete, `android/X.Y.Z/RELEASE_NOTES.md` exists, then use `tools/verify_release.sh` and the read-only `release-auditor`.
 

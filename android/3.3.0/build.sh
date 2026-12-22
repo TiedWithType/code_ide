@@ -14,12 +14,17 @@ if [ "$(sha256sum "$BASE" | cut -d' ' -f1)" != "$PREV_SHA" ]; then
   echo "baza $BASE: SHA-256 inna niż PREV_SHA256 w apply.py (oczekiwany APK z Release poprzedniego wydania)" >&2; exit 1
 fi
 V=$(sed -n "s/^VERSION = '\(.*\)'/\1/p" "$P/apply.py"); CODE=$(python3 -I "$P/apply.py" --version-code)
+NAME=$V   # wydanie (CI, KEY = „-”): samo X.Y.Z; build testowy: X.Y.Z_revision-<commit>, z niezapisanymi zmianami także „-dirty”
+if [ "$KEY" != - ]; then
+  REV=$(git -C "$P" rev-parse --short=8 HEAD); [ -z "$(git -C "$P" status --porcelain)" ] || REV=$REV-dirty
+  NAME=${V}_revision-$REV
+fi
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 apktool d -q -f "$BASE" -o "$W/proj"
 rm -rf "$W"/proj/smali*          # cały kod to Kotlin budowany od nowa (classes.dex); klasy R zbędne – numery jako stałe (SIZE-R)
 python3 -I "$P/apply.py" "$W/proj" "$P"
-sed -i "s/^\(  versionCode:\).*/\1 $CODE/; s/^\(  versionName:\).*/\1 $V/" "$W/proj/apktool.yml"
-grep -q "versionCode: $CODE" "$W/proj/apktool.yml" && grep -q "versionName: $V\$" "$W/proj/apktool.yml"
+sed -i "s/^\(  versionCode:\).*/\1 $CODE/; s/^\(  versionName:\).*/\1 $NAME/" "$W/proj/apktool.yml"
+grep -q "versionCode: $CODE" "$W/proj/apktool.yml" && grep -q "versionName: $NAME\$" "$W/proj/apktool.yml"
 apktool b -q "$W/proj" -o "$W/long.apk"
 # SIZE-PATHS: krótkie ścieżki zasobów (res/ab.xml); nazwy zasobów w resources.arsc bez zmian, więc getIdentifier i apktool
 # (baza następnego wydania) działają jak dotąd
@@ -62,7 +67,7 @@ else
     --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled true \
     --out "$OUT" "$W/aligned.apk"
   java -jar "$BT/lib/apksigner.jar" verify "$OUT"
-  echo "zbudowano $V ($CODE): $OUT"
+  echo "zbudowano $NAME ($CODE): $OUT"
 fi
 mv "$W/classes.dex.map" "$OUT.map"   # mapa R8 do odczytu śladów stosu (build_kotlin.sh)
 rm -rf "$W"

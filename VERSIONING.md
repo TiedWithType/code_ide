@@ -20,7 +20,7 @@ The highest applicable number wins; MINOR resets PATCH, MAJOR resets both.
 
 ## When not to bump
 - The version changes once per release, when work on it starts — not per build.
-- Test builds use the target stable version; only the published Release gets the bare `X.Y.Z`.
+- Test builds use the target stable version; only the published Release gets the bare `X.Y.Z`. Since 3.3.0 their version name ends with the commit they were built from: `3.3.0_revision-06bee989` (same `versionCode`, so the Release installs over them).
 - Fixes found while testing an unreleased version go into it without a new number.
 - No release for docs, help or a single cosmetic fix; PATCH alone only for a critical bug that prevents normal use (crash, data loss, broken `Ctrl+C/X/V`, install/update failure).
 - Release = all device tests confirmed on a phone + owner's consent.
