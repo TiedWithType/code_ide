@@ -9,7 +9,19 @@
   "release": "3.2.0"
  },
  "step_1": {
-  "desc": "UPD-SCREEN (3.2.0): test na telefonie ekranu „Dostępna wersja …” z przyciskiem Aktualizuj (DEVICE_TESTS 1, przeniesiony z 3.1.0 – widoczny dopiero, gdy jest wersja nowsza od zainstalowanej)",
+  "desc": "UPD-SCREEN (3.2.0): test na telefonie ekranu „Dostępna wersja …” z przyciskiem Aktualizuj (DEVICE_TESTS 1, przeniesiony z 3.1.0; widoczny przy nowszej wersji albo przy tym samym numerze i innym SHA-256; 2026-12-22 aktualizacja się pokazała, do potwierdzenia przycisk i wstecz)",
+  "done": false,
+  "source": "owner 2026-12-22",
+  "release": "3.2.0"
+ },
+ "step_2": {
+  "desc": "SIZE-ICONS (3.2.0): ikony wektorowe w jednym zasobie, szacunek −15–25 KB w APK (średnia praca; z AUD6)",
+  "done": false,
+  "source": "owner 2026-12-22",
+  "release": "3.2.0"
+ },
+ "step_3": {
+  "desc": "SIZE-PATHS (3.2.0): aapt2 optimize --shorten-resource-paths, szacunek −4–6 KB w APK (łatwe; z AUD6)",
   "done": false,
   "source": "owner 2026-12-22",
   "release": "3.2.0"

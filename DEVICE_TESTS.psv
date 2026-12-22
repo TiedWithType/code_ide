@@ -1,2 +1,2 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na telefonie|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone ok=potwierdzone b=błąd (opis dopisz w polu)|ok wyłącznie po teście na urządzeniu|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
-1|n|3.2.0|aktualizacje|(gdy jest nowsza wersja) ekran „Dostępna wersja …” z przyciskiem Aktualizuj; wstecz = przy starcie ta wersja już nie wraca, „Sprawdź teraz” pokazuje ją nadal
+1|n|3.2.0|aktualizacje|(gdy jest nowsza wersja albo ten sam numer z innym SHA-256) ekran „Dostępna wersja …” z przyciskiem Aktualizuj; wstecz = przy starcie ta wersja już nie wraca, „Sprawdź teraz” pokazuje ją nadal
