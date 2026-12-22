@@ -8,7 +8,7 @@
   "release": "3.4.0"
  },
  "step_1": {
-  "desc": "AUD8 (3.4.0): audyt kodu pod kątem wspólnych widoków sterowanych flagami (listy, ekrany edycji, okna wyboru, wiersze) – raport z szacunkiem rozmiaru i kolejnością; wdrożenie po wyborze właściciela",
+  "desc": "AUD8 (3.4.0): audyt kodu pod kątem wspólnych widoków sterowanych flagami (listy, ekrany edycji, okna wyboru, wiersze) – raport z szacunkiem rozmiaru i kolejnością; wdrożenie po wyborze właściciela || raport gotowy (Audyt-widokow-3.4.0-raport.md, wysłany właścicielowi): etapy 1–5 zmierzone na kopiach razem 733920 → 728848 B dex (−2,4 KB po kompresji), etap 6 = pole wyszukiwania + okno jednego pola + pasek przycisków (razem ze SNIP-SEARCH), etap 7 = CP1; app_name nie ma w texts.json (nazwa wprost); czeka na wybór etapów",
   "done": false,
   "source": "owner 2026-12-22 (wybór kroków 3.4.0)",
   "release": "3.4.0"
