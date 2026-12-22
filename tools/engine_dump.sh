@@ -11,6 +11,18 @@ corpus() {  # przykłady trybów + pliki tekstowe repozytorium (bez obrazów i p
   (cd "$ROOT" && git ls-files | grep -vE '\.(jpg|png|jar|apk|ttf|otf|zip|bin)$' | while read -r f; do
     [ -f "$f" ] && [ "$(wc -c < "$f")" -le 262144 ] && echo "$ROOT/$f"; done)
 }
+# Jedno uruchomienie silnika, wynik dopisany do $OUT. Bez ramek stosu JVM pada losowo (GenerateOopMap przy GC, ten sam plik raz przechodzi,
+# raz nie) – duża młoda generacja = prawie bez GC; po awarii samej JVM (kod 134/139) ponawiane do 6 razy; urwany zrzut nigdy nie jest porównywany.
+engine() {
+  for try in 1 2 3 4 5 6; do
+    rc=0; (cd "$W/dtd" && java -XX:+UseSerialGC -Xms2g -Xmx2g -Xmn1500m -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -XX:CompileCommand=quiet \
+      -XX:CompileCommand=exclude,com.code.ide.syntax.XModeHandler::endElement -cp "$W/cls:$CP" AppDumpKt "$W/a/assets" "$@") > "$W/run.txt" 2>&1 || rc=$?
+    case $rc in 134|139) continue;; esac
+    break
+  done
+  [ $rc -eq 0 ] || echo "Exception in thread: silnik przerwany, kod $rc" >> "$W/run.txt"
+  grep -v 'Picked up' "$W/run.txt" >> "$OUT" || true
+}
 dump() {  # APK WYJŚCIE [APK_TRYBÓW] – tryby z innego APK (--diff: oba silniki na trybach nowego APK)
   W=$(mktemp -d); mkdir -p "$W/jar" "$W/cls" "$W/a" "$W/dtd"; : > "$W/dtd/catalog.dtd"; : > "$W/dtd/xmode.dtd"
   (cd "$W" && unzip -q -o "$1" 'classes*.dex' 'assets/syntax/*' -d a)
@@ -35,11 +47,9 @@ dump() {  # APK WYJŚCIE [APK_TRYBÓW] – tryby z innego APK (--diff: oba silni
     -d "$W/cls" -cp "$KOTLIN_STDLIB:$CP" $(find "$W/src" -name '*.kt') 2>&1 | grep -v 'Picked up' || true
   # dex2jar nie zapisuje ramek StackMapTable – weryfikacja bajtkodu wyłączona (kod pochodzi z naszego APK);
   # XModeHandler::endElement bez JIT: C2 pada (SIGSEGV) na tej metodzie po dex2jar; całe C1 jest za wolne na budżet 100 ms długiej linii
-  (cd "$W/dtd" && java -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -XX:CompileCommand=quiet -XX:CompileCommand=exclude,com.code.ide.syntax.XModeHandler::endElement -cp "$W/cls:$CP" AppDumpKt "$W/a/assets" \
-     $(corpus) 2>&1 | grep -v 'Picked up') > "$2"
+  OUT=$2; : > "$2"; engine $(corpus)
   # każdy tryb katalogu na wspólnym korpusie: przykłady + wejścia testów jEdit
-  (cd "$W/dtd" && java -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -XX:CompileCommand=quiet -XX:CompileCommand=exclude,com.code.ide.syntax.XModeHandler::endElement -cp "$W/cls:$CP" AppDumpKt "$W/a/assets" \
-     --all-modes $(find "$ROOT/assets/syntax/examples" -type f | sort) "$ROOT/assets/syntax/tests/cases.xml" 2>&1 | grep -v 'Picked up') >> "$2"
+  engine --all-modes $(find "$ROOT/assets/syntax/examples" -type f | sort) "$ROOT/assets/syntax/tests/cases.xml"
   rm -rf "$W"
 }
 if [ "$1" = --diff ]; then
