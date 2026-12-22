@@ -17,7 +17,8 @@ record untested device checks explicitly.
   **published APK of the previous release** (Release asset `Code.IDE.apk`; `gh api repos/TiedWithType/code_ide/releases`).
 - `syntax/modes/` — syntax modes (jEdit xmode), **source of truth**; the release patch compiles them (from 2.0.0: SAX events, `CompiledXml`) into `assets/syntax/modes`.
   `catalog` names have no hyphens, sorted A–Z; `LABEL` = real name shown in the syntax picker (no LABEL = helper mode, hidden).
-- `docs/` — screenshots and the example snippets file `code-ide-snippets.json` (described in README).
+- `docs/` — screenshots, `plugins/<name>/` (plugin sources; next to them `<name>.zip` with the same content, rebuilt after each change:
+  `cd docs/plugins/<name> && rm -f ../<name>.zip && zip -qrX ../<name>.zip manifest.json */`; host test `DocsPlugins` compares both) and `examples/`.
 
 ## Tools (once per session, ~20 s)
 

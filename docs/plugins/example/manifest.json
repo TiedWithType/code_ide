@@ -1,0 +1,21 @@
+{
+ "name": "Example plugin",
+ "author": "Your Name",
+ "version": "0.1",
+ "description": "One item of every kind",
+ "themes": {
+  "Example Night": "example-night.json"
+ },
+ "fonts": {
+  "Fira Code": "google:Fira Code:400"
+ },
+ "syntax": {
+  "Note": "note.xml"
+ },
+ "snippets": [
+  "emmet.json"
+ ],
+ "blocks": [
+  "code-blocks.json"
+ ]
+}

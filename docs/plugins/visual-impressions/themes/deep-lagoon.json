@@ -1,0 +1,26 @@
+{
+ "name": "Deep Lagoon",
+ "author": "Code IDE · Visual Impressions",
+ "background": "#0F1C22",
+ "colors": {
+  "NULL": "#CFE7EE",
+  "COMMENT1": "#5E7F8A",
+  "COMMENT2": "#6A8D98",
+  "COMMENT3": "#7FA3AD",
+  "COMMENT4": "#93B7C0",
+  "DIGIT": "#7FE0C8",
+  "FUNCTION": "#6CC4FF",
+  "INVALID": "#FF6B7A",
+  "KEYWORD1": "#4FD1C5",
+  "KEYWORD2": "#A0C4FF",
+  "KEYWORD3": "#5CC8E0",
+  "KEYWORD4": "#B9A6FF",
+  "LABEL": "#E6D37A",
+  "LITERAL1": "#9BE38A",
+  "LITERAL2": "#FF9F80",
+  "LITERAL3": "#7EE7F2",
+  "LITERAL4": "#D4F5E9",
+  "MARKUP": "#5FB8F5",
+  "OPERATOR": "#86D7E8"
+ }
+}

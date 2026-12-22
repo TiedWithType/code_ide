@@ -1,66 +1,99 @@
-# Code IDE — extras / dodatki
+# Code IDE — plugins / pluginy
 
 [English](#english) · [Polski](#polski)
 
-| File | What |
+| Plugin | What / Co |
 |---|---|
-| [`code-ide-preset.json`](code-ide-preset.json) | preset: 137 Emmet snippets and code blocks for writing code |
-| [`code-ide-snippets.json`](code-ide-snippets.json) | small example of the snippet file format (v3) |
-| [`code-ide-starter-pack.zip`](code-ide-starter-pack.zip) | starter pack: 4 themes (2 with Google fonts), Emmet and code-block presets, 4 custom syntax modes with examples, minified JS test files ([`starter-pack/`](starter-pack/README.md)) |
-| [`themes/visual-impressions.zip`](themes/visual-impressions.zip) | “Visual Impressions” — 8 custom themes ([`themes/visual-impressions/`](themes/visual-impressions/)) |
+| [`starter-pack.zip`](plugins/starter-pack.zip) | 5 themes (3 with Google Fonts), 4 syntax modes, 69 Emmet snippets, 135 code blocks / 5 motywów (3 z czcionkami Google), 4 składnie, 69 snippetów Emmet, 135 bloków kodu |
+| [`preset.zip`](plugins/preset.zip) | only snippets: 137 entries for 12 languages; all its shortcuts are also in the starter pack / same snippety: 137 wpisów dla 12 języków; wszystkie te skróty są też w pakiecie startowym |
+| [`visual-impressions.zip`](plugins/visual-impressions.zip) | 8 dark themes / 8 ciemnych motywów |
+| [`example.zip`](plugins/example.zip) | one item of every kind – a template for your own plugin / po jednym elemencie każdego rodzaju – wzór własnego pluginu |
+
+Sources / źródła: [`plugins/`](plugins/). Files to open in the editor / pliki do otwarcia w edytorze: [`examples/`](examples/) (`demo.min.js`, `emmet.min.js` – very long lines / bardzo długie linie; Emmet: MIT).
 
 ## English
 
-### Snippet and code block preset
-`code-ide-preset.json` has 137 entries in 12 languages and 18 groups, from simple to composed:
+Requires Code IDE **3.0.0** or newer. Earlier versions import single JSON and XML files: take them from the [`v2.7.0`](https://github.com/TiedWithType/code_ide/tree/v2.7.0/docs) tag.
 
-- **HTML (Emmet)** — page skeleton, head meta, building blocks that use each other: `landing:<title>` → `hero:<title>` + `cards:<n>` → `card` → `btn-ok`; tables `tbl:<cols>x<rows>`.
-- **CSS (Emmet)** — shorthands such as `gap:<v>` → `gap: vpx;`, grid and flex helpers.
-- **Code blocks** — JS/TS (functions, classes, imports, `log<msg>`), Kotlin, Java (`imp:java.util.List`), Python, shell, SQL, Markdown, smali, and `*` blocks for all languages.
+### Install
+1. Download the `.zip` to the phone (on GitHub: open the file → *Download raw file*). Do not extract it.
+2. Code IDE → **Settings → Appearance → Plugins → Import plugin (ZIP)**.
+3. Check the summary and tap **Install**. If you already have some of the shortcuts, choose **Merge** (yours stay) or **Replace** (the plugin's are used; yours return when you remove it).
 
-**How to use**
-1. Download `code-ide-preset.json` to the phone (on GitHub: open the file → *Download raw file*).
-2. Code IDE → **Settings → Emmet snippets** (or **Code blocks**) → **Import all (JSON)** in the screen menu → pick the file. One import adds both kinds.
-3. The summary shows what is new and what conflicts with your entries; choose to keep yours, overwrite, or replace everything.
-4. In the editor type a shortcut and press `Ctrl+Space` (or the `Em` key in the editing row, or tap the suggestion): `tbl:3x2`, `landing:Hello`, `cls:Main`. Variables in `<…>` take what you type; if you stop early (`cls:`), they become fields you fill with Tab.
+A plugin is installed whole or not at all; an error names the file and the reason. Importing a plugin with the same name and author updates it. In **Plugins** you can turn it off, see what is in it and remove it with everything it added. Install the starter pack or the preset, not both – they share shortcuts.
 
-Change or delete entries freely in the lists (languages → groups → entries); **Export all (JSON)** saves your version.
+### Your own plugin
+Easiest: make themes, snippets and code blocks in the app, then **Plugins → ⋮ → Export as plugin**. By hand: a ZIP with `manifest.json` in the main folder (or in its only folder) and files in fixed folders:
 
-### “Visual Impressions” themes
-Eight dark themes with a colour for every token, checked for contrast (text ≥ 7:1, code ≥ 4.5:1, comments ≥ 3:1 against the background): **Ember Forge**, **Deep Lagoon**, **Midnight Ink**, **Moss & Stone**, **Neon Arcade**, **Arctic Dusk**, **Espresso**, **Sakura Ink**.
+```
+manifest.json
+themes/    *.json
+fonts/     *.ttf *.otf *.ttc
+syntax/    *.xml
+snippets/  *.json   (Emmet snippets)
+blocks/    *.json   (code blocks)
+```
 
-**How to install**
-1. Download `themes/visual-impressions.zip` and extract it (the Files app on Android can extract ZIP: tap the file → *Extract*). You get a folder with one `.json` file per theme. You can also download single files from `themes/visual-impressions/`.
-2. Code IDE → **Settings → Appearance → Theme Creator → Import theme…** → pick a `.json` file. Repeat for each theme you want.
-3. **Settings → Appearance → Theme**: swipe the carousel to the new theme and choose it.
-4. To adjust a theme, open it in **Theme Creator**: change the name, author or the colour of any token; **Export** saves it as a file to share.
+```json
+{
+ "name": "Example plugin",
+ "author": "Your Name",
+ "version": "0.1",
+ "description": "One item of every kind",
+ "themes": { "Example Night": "example-night.json" },
+ "fonts": { "Fira Code": "google:Fira Code:400", "My Mono": "my-mono.ttf" },
+ "syntax": { "Note": "note.xml" },
+ "snippets": [ "emmet.json" ],
+ "blocks": [ "code-blocks.json" ]
+}
+```
 
-Requires Code IDE 2.0.0 or newer (theme file format `code-ide-theme` v1).
+- Required: `name`, `author`, `version` and at least one file field. Names are shown in the app; values are file names. Files not listed are ignored.
+- **`fonts`**: a file, or `google:<Family>[:<weight 100–900>[:italic]]`, downloaded on first use (needs Google Play services).
+- **Theme**: `background` and `colors` (`#RRGGBB`). `colors.NULL` (plain text) is required; the other 18 tokens fall back to their group (`COMMENT3` → `COMMENT1`), then to `NULL`. `fonts` lists names from the manifest or built-in fonts; the first available one is used. `"readonly": true` allows only a font change.
+- **Snippets and blocks**: `snippets` → language → shortcut → `{ "body", "group" }`; `groups` lists the groups. `*` means all languages. `"readonly": true` in an entry or at the top of the file makes entries view-only.
+- **Syntax**: a jEdit mode. The file name is the mode name; file patterns come from the `filenameGlob` / `firstlineGlob` properties. `DELEGATE="css::MAIN"` uses another mode; if that mode is missing, the plugin stays turned off until you add it.
+
+Limits: ZIP 32 MB (64 MB unpacked, 500 files), 32 themes, 32 syntax modes, 10 font files of 5 MB, 300 snippets and blocks (256 Ki characters) in total.
+
+### Starter pack
+- **Themes**: Graphite Amber, Nordlicht (editor font), Moss Terminal (JetBrains Mono), Plex Dusk (IBM Plex Mono), Fira Night (Fira Code).
+- **Syntax**: `css-plus` (`*.pcss`, `*.postcss`; built-in CSS plus `//`, `$var`, `@apply`), `dotenv` (`.env`, `.env.*`, `*.env`), `http-rest` (`*.http`, `*.rest`), `todo-list` (`*.todo`, `TODO`). Try them on the files in [`examples/`](examples/).
+- **Snippets**: HTML building blocks that compose – `landing:<title>` → `hero:Witaj` + `cards:3`, `form-login`, `tbl:<cols>x<rows>` – CSS, SCSS, JSX and XML shorthands; blocks for JS, TS, Kotlin, Java, Python, shell, SQL, Markdown, CSS, smali and all languages.
+
+Variables in `<…>` take what you type; if you stop early (`cls:`), they become fields you fill with Tab.
+
+### Visual Impressions
+Ember Forge, Deep Lagoon, Midnight Ink, Moss & Stone, Neon Arcade, Arctic Dusk, Espresso, Sakura Ink. In both theme sets the contrast against the background is text ≥ 7:1, code ≥ 4.5:1, comments ≥ 3:1.
 
 ## Polski
 
-### Preset snippetów i bloków kodu
-`code-ide-preset.json` ma 137 wpisów w 12 językach i 18 grupach, od prostych po złożone:
+Wymaga Code IDE **3.0.0** lub nowszego. Starsze wersje importują pojedyncze pliki JSON i XML: weź je z tagu [`v2.7.0`](https://github.com/TiedWithType/code_ide/tree/v2.7.0/docs).
 
-- **HTML (Emmet)** — szkielet strony, meta w head, klocki korzystające z siebie nawzajem: `landing:<title>` → `hero:<title>` + `cards:<n>` → `card` → `btn-ok`; tabele `tbl:<cols>x<rows>`.
-- **CSS (Emmet)** — skróty typu `gap:<v>` → `gap: vpx;`, pomocniki grid i flex.
-- **Bloki kodu** — JS/TS (funkcje, klasy, importy, `log<msg>`), Kotlin, Java (`imp:java.util.List`), Python, shell, SQL, Markdown, smali i bloki `*` dla wszystkich języków.
+### Instalacja
+1. Pobierz `.zip` na telefon (na GitHubie: otwórz plik → *Download raw file*). Nie rozpakowuj go.
+2. Code IDE → **Ustawienia → Wygląd → Pluginy → Importuj plugin (ZIP)**.
+3. Sprawdź podsumowanie i dotknij **Zainstaluj**. Jeśli masz już część skrótów, wybierz **Scal** (Twoje zostają) albo **Zastąp** (działają te z pluginu, Twoje wrócą po jego usunięciu).
 
-**Jak użyć**
-1. Pobierz `code-ide-preset.json` na telefon (na GitHubie: otwórz plik → *Download raw file*).
-2. Code IDE → **Ustawienia → Snippety Emmet** (albo **Bloki kodu**) → **Importuj wszystkie (JSON)** w menu ekranu → wybierz plik. Jeden import dodaje oba rodzaje.
-3. Podsumowanie pokazuje nowe wpisy i konflikty z Twoimi; wybierz: zostaw swoje, nadpisz albo zastąp wszystko.
-4. W edytorze wpisz skrót i naciśnij `Ctrl+Space` (albo klawisz `Em` w wierszu akcji, albo dotknij podpowiedzi): `tbl:3x2`, `landing:Witaj`, `cls:Main`. Zmienne `<…>` przyjmują wpisany tekst; jeśli skończysz wcześniej (`cls:`), stają się polami do uzupełnienia Tabem.
+Plugin instaluje się w całości albo wcale; błąd podaje plik i powód. Import pluginu o tej samej nazwie i autorze go aktualizuje. W **Pluginach** możesz go wyłączyć, obejrzeć zawartość i usunąć razem ze wszystkim, co dodał. Zainstaluj pakiet startowy albo preset, nie oba – mają wspólne skróty.
 
-Wpisy możesz dowolnie zmieniać i usuwać na listach (języki → grupy → wpisy); **Eksportuj wszystkie (JSON)** zapisuje Twoją wersję.
+### Własny plugin
+Najprościej: utwórz motywy, snippety i bloki w aplikacji, potem **Pluginy → ⋮ → Eksportuj jako plugin**. Ręcznie: ZIP z `manifest.json` w folderze głównym (albo w jedynym folderze) i plikami w stałych folderach – układ i przykład manifestu są w części angielskiej.
 
-### Motywy „Wrażenia wizualne”
-Osiem ciemnych motywów z kolorem dla każdego tokenu, sprawdzonych pod kątem kontrastu (tekst ≥ 7:1, kod ≥ 4,5:1, komentarze ≥ 3:1 względem tła): **Ember Forge**, **Deep Lagoon**, **Midnight Ink**, **Moss & Stone**, **Neon Arcade**, **Arctic Dusk**, **Espresso**, **Sakura Ink**.
+- Wymagane: `name`, `author`, `version` i co najmniej jedno pole z plikami. Nazwy widać w aplikacji, wartości to nazwy plików. Pliki spoza manifestu są pomijane.
+- **`fonts`**: plik albo `google:<Rodzina>[:<grubość 100–900>[:italic]]`, pobierana przy pierwszym użyciu (wymaga usług Google Play).
+- **Motyw**: `background` i `colors` (`#RRGGBB`). `colors.NULL` (zwykły tekst) jest wymagany; brak innego z 18 tokenów = kolor grupy (`COMMENT3` → `COMMENT1`), potem `NULL`. `fonts` to nazwy z manifestu lub czcionki wbudowane; działa pierwsza dostępna. `"readonly": true` pozwala zmienić tylko czcionkę.
+- **Snippety i bloki**: `snippets` → język → skrót → `{ "body", "group" }`; `groups` wymienia grupy. `*` to wszystkie języki. `"readonly": true` we wpisie albo na początku pliku = tylko podgląd.
+- **Składnia**: tryb jEdit. Nazwa pliku to nazwa trybu; wzorce plików są we właściwościach `filenameGlob` / `firstlineGlob`. `DELEGATE="css::MAIN"` używa innego trybu; gdy go brakuje, plugin pozostaje wyłączony, dopóki go nie dodasz.
 
-**Jak zainstalować**
-1. Pobierz `themes/visual-impressions.zip` i rozpakuj (aplikacja Pliki na Androidzie rozpakowuje ZIP: dotknij pliku → *Wyodrębnij*). Powstanie folder z jednym plikiem `.json` na motyw. Pojedyncze pliki są też w `themes/visual-impressions/`.
-2. Code IDE → **Ustawienia → Wygląd → Kreator motywów → Importuj motyw…** → wybierz plik `.json`. Powtórz dla każdego motywu.
-3. **Ustawienia → Wygląd → Motyw**: przesuń karuzelę do nowego motywu i wybierz go.
-4. Żeby dopasować motyw, otwórz go w **Kreator motywów**: zmień nazwę, autora albo kolor dowolnego tokenu; **Eksportuj** zapisuje go do pliku.
+Limity: ZIP 32 MB (64 MB po rozpakowaniu, 500 plików), 32 motywy, 32 składnie, 10 plików czcionek po 5 MB, łącznie 300 snippetów i bloków (256 Ki znaków).
 
-Wymaga Code IDE 2.0.0 lub nowszego (format pliku motywu `code-ide-theme` v1).
+### Pakiet startowy
+- **Motywy**: Graphite Amber, Nordlicht (czcionka edytora), Moss Terminal (JetBrains Mono), Plex Dusk (IBM Plex Mono), Fira Night (Fira Code).
+- **Składnie**: `css-plus` (`*.pcss`, `*.postcss`; wbudowany CSS oraz `//`, `$var`, `@apply`), `dotenv` (`.env`, `.env.*`, `*.env`), `http-rest` (`*.http`, `*.rest`), `todo-list` (`*.todo`, `TODO`). Wypróbuj je na plikach z [`examples/`](examples/).
+- **Snippety**: klocki HTML składane w większe całości – `landing:<title>` → `hero:Witaj` + `cards:3`, `form-login`, `tbl:<cols>x<rows>` – skróty CSS, SCSS, JSX i XML; bloki dla JS, TS, Kotlina, Javy, Pythona, powłoki, SQL, Markdown, CSS, smali i wszystkich języków.
+
+Zmienne `<…>` przyjmują wpisany tekst; jeśli skończysz wcześniej (`cls:`), stają się polami do uzupełnienia Tabem.
+
+### Visual Impressions
+Ember Forge, Deep Lagoon, Midnight Ink, Moss & Stone, Neon Arcade, Arctic Dusk, Espresso, Sakura Ink. W obu zestawach motywów kontrast względem tła: tekst ≥ 7:1, kod ≥ 4,5:1, komentarze ≥ 3:1.

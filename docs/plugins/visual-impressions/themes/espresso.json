@@ -1,0 +1,26 @@
+{
+ "name": "Espresso",
+ "author": "Code IDE · Visual Impressions",
+ "background": "#1E1915",
+ "colors": {
+  "NULL": "#E8DCCB",
+  "COMMENT1": "#857463",
+  "COMMENT2": "#927F6C",
+  "COMMENT3": "#A6907A",
+  "COMMENT4": "#BBA389",
+  "DIGIT": "#E0B97A",
+  "FUNCTION": "#E8C28C",
+  "INVALID": "#E26D5A",
+  "KEYWORD1": "#D9A066",
+  "KEYWORD2": "#C8B08A",
+  "KEYWORD3": "#B5CDA3",
+  "KEYWORD4": "#D6A2AD",
+  "LABEL": "#F0D9A8",
+  "LITERAL1": "#B7C990",
+  "LITERAL2": "#E7A97E",
+  "LITERAL3": "#9CC7B5",
+  "LITERAL4": "#F2E5C9",
+  "MARKUP": "#D98C5F",
+  "OPERATOR": "#CDB49A"
+ }
+}

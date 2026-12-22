@@ -23,6 +23,7 @@ sh tools/size_report.sh OUT.apk BAZA_2.7.0.apk
 - **PLUG-UI (ekran Pluginy)**: Ustawienia → Wygląd → Pluginy – import ZIP z podsumowaniem, Scal/Zastąp, aktualizacja z zachowaniem zmian, włączanie, szczegóły, usuwanie, czcionki i tryby z 2.x w „Zaimportowane wcześniej”.
 - **Snippety i bloki**: lista łączy wpisy własne i z pluginów (nazwa pluginu przy skrócie), wpisy `readonly` tylko do podglądu; zmiany wpisów z pluginu zostają przy pluginie.
 - **Eksportuj jako plugin**: zamiast eksportu JSON motywów i snippetów; import JSON usunięty, a z zasobów także jego napisy (`drop_strings`).
+- **PLUG-DOCS**: `docs/plugins/` – pakiet startowy, preset, Visual Impressions i plugin przykładowy (źródła + ZIP, test `DocsPlugins`), `docs/README.md` z instrukcją i formatem, pomoc i `RELEASE_NOTES.md`. Zmiany po APK 2, jeszcze nie w APK: strony pomocy.
 
 ## Testy
 APK 2: `Code.IDE-3.0.0-570e7953-pluginy.apk` (1 068 281 B, SHA-256 `570e7953165609a3634806222646f3e354edca0ff78bcd25683c9f5f106e04d8`, baza Release v2.7.0): `check_apk.sh` wszystko OK (host 1885, Emmet 107 + 19 + 101). Robolectric (klasy z repo, zasoby z APK): import, konflikt, aktualizacja, starsza wersja, brakująca składnia, wyłączenie, usunięcie i ekran eksportu przechodzą. Urządzenie: niesprawdzone – `DEVICE_TESTS.psv` 44–61.

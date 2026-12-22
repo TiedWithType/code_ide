@@ -1,0 +1,26 @@
+{
+ "name": "Neon Arcade",
+ "author": "Code IDE · Visual Impressions",
+ "background": "#0D0B1A",
+ "colors": {
+  "NULL": "#E6E3FF",
+  "COMMENT1": "#6B6491",
+  "COMMENT2": "#776FA0",
+  "COMMENT3": "#8B83B5",
+  "COMMENT4": "#A39BD1",
+  "DIGIT": "#FFE066",
+  "FUNCTION": "#4DF2FF",
+  "INVALID": "#FF3D6E",
+  "KEYWORD1": "#FF4DD8",
+  "KEYWORD2": "#7AFF8A",
+  "KEYWORD3": "#B78CFF",
+  "KEYWORD4": "#FF9F45",
+  "LABEL": "#FFF27A",
+  "LITERAL1": "#7DFFB2",
+  "LITERAL2": "#FF8A8A",
+  "LITERAL3": "#5EE7FF",
+  "LITERAL4": "#E3B5FF",
+  "MARKUP": "#FF6BCB",
+  "OPERATOR": "#9AF0FF"
+ }
+}

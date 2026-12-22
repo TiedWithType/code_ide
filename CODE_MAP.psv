@@ -8,7 +8,7 @@ progress/previous.json|ostatnio ukończone zadanie
 progress/next.json|kolejka niedokończonych zadań
 progress/proposal.json|odłożone propozycje
 DEVICE_TESTS.psv|points to check on a phone
-README.md|release description (EN+PL, GitHub), screenshots of 2.0.0 docs/screenshots/, docs/code-ide-snippets.json
+README.md|release description (EN+PL, GitHub), screenshots of 2.0.0 docs/screenshots/, docs/README.md = pluginy z docs/plugins i format pliku
 tools/setup_toolchain.sh|apktool, build-tools 35, android-34, R8, kotlinc, jEdit 5.5 → env.sh
 tools/check_apk.sh|wszystkie kontrole zbudowanego APK (wersja, podpis, zipalign, verify_links, D8, tryby, regresja, Emmet, host)
 tools/verify_release.sh|published Release check (tag=main, asset, version, cert; optional notes file)

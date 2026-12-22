@@ -233,41 +233,40 @@ fun blockVariants() {
     eq(v + "podpowiedź niepełna", sg("module:foo"), "module:<name>.<ts>=foo|?")
     eq(v + "podpowiedź pełna", sg("module:foo.ts"), "module:<name>.<ts>=foo|ts")
     eq(v + "podpowiedź początku", sg("mod"), "module:<name>.<ts>=?")
-    presetFile()
 }
 
-/** docs/starter-pack: tryby przechodzą walidację importu (w tym próbę ReDoS), snippety bez odrzuceń, motywy z poprawnymi czcionkami. */
-fun starterPack() {
-    val root = listOf("../../docs/starter-pack", "docs/starter-pack").map { java.io.File(it) }.firstOrNull { it.isDirectory }
-        ?: return println("starter-pack: pominięty (brak katalogu)")
-    val modes = java.io.File(root, "syntax").listFiles { f -> f.name.endsWith(".xml") }!!.sortedBy { it.name }
-    for (m in modes) eq("starter-pack: tryb ${m.name}", com.code.ide.syntax.CustomModes.validate(m.readBytes()).errors, emptyList<String>())
-    val snippets = java.io.File(root, "snippets").listFiles { f -> f.name.endsWith(".json") }!!.sortedBy { it.name }
-    for (f in snippets) {
-        val p = SnippetData.parse(f.readText())
-        eq("starter-pack: ${f.name} bez odrzuceń", p.skipped.toString() + p.problems, "0[]")
-        check("starter-pack: ${f.name} niepusty", p.data.snippets.values.sumOf { it.size } > 0)
+/** docs/plugins: każdy katalog przechodzi walidację importu, ZIP obok ma tę samą treść, bloki rozwijają się bez pozostałych `${1…`. */
+fun docsPlugins() {
+    val docs = listOf("../../docs/plugins", "docs/plugins").map { java.io.File(it) }.firstOrNull { it.isDirectory }
+        ?: return println("docs/plugins: pominięte (brak katalogu)")
+    val builtin = java.io.File(docs, "../../assets/syntax/modes").list()!!.filter { it.endsWith(".xml") }.map { it.removeSuffix(".xml") }.toSet()
+    val env = com.code.ide.plugin.PluginEnv(builtin, { emptyMap() }, setOf("Fantasque Sans Mono"), emptySet(), { true }, { null })
+    val dirs = docs.listFiles { f -> f.isDirectory }!!.sorted()
+    eq("docs/plugins: komplet", dirs.map { it.name }, listOf("example", "preset", "starter-pack", "visual-impressions"))
+    for (dir in dirs) {
+        val n = "docs/plugins/${dir.name}"
+        val out = kotlin.io.path.createTempDirectory("docs").toFile()
+        try {
+            val c = java.io.File(docs, dir.name + ".zip").inputStream().use { com.code.ide.plugin.PluginArchive.unpack(it, java.io.File(out, "p"), env) }
+            check("$n: bez brakujących składni", c.requires.isEmpty()) { c.requires.toString() }
+            fun tree(f: java.io.File) = f.walk().filter { it.isFile }.associate { it.relativeTo(f).invariantSeparatorsPath to it.readText() }
+            check("$n: ZIP = katalog, każdy plik w manifeście", tree(java.io.File(out, "p")) == tree(dir))
+        } catch (e: com.code.ide.plugin.PluginError) {
+            check("$n: import", false) { "${e.key} ${e.file} ${e.detail}" }
+        } finally { out.deleteRecursively() }
+        for (f in java.io.File(dir, "blocks").listFiles().orEmpty()) blockBodies("$n/${f.name}", SnippetData.parse(f.readText(), SnippetData.KIND_TEXT).data)
+        for (f in java.io.File(dir, "themes").listFiles().orEmpty()) {
+            val t = f.readText(); val J = com.code.ide.theme.ThemeJson; val m = J.parse(t)
+            check("$n/${f.name}: nazwa, autor, wszystkie tokeny", m?.name != null && m.author != null && (0 until J.SLOTS).all { t.contains("\"" + J.tokenName(it) + "\"") })
+        }
     }
-    val themes = java.io.File(root, "themes").listFiles { f -> f.name.endsWith(".json") }!!.sortedBy { it.name }
-    for (f in themes) {
-        val d = com.code.ide.theme.ThemeJson.parse(f.readText())
-        check("starter-pack: motyw ${f.name}", d != null)
-        val bad = d?.fonts.orEmpty().filter { it.startsWith("google:") && com.code.ide.util.GoogleFonts.parse(it) == null }
-        eq("starter-pack: ${f.name} czcionki google:", bad, emptyList<String>())
-    }
-    check("starter-pack: komplet (tryby ${modes.size}, snippety ${snippets.size}, motywy ${themes.size})", modes.size >= 4 && snippets.size >= 2 && themes.size >= 5)
 }
 
-/** docs/code-ide-preset.json: import bez odrzuceń, każdy blok rozwija się pełny i niepełny (bez pozostałych `${`). */
-fun presetFile() {
-    val f = listOf("../../docs/code-ide-preset.json", "docs/code-ide-preset.json").map { java.io.File(it) }.firstOrNull { it.exists() }
-        ?: return println("preset: pominięty (brak pliku)")
-    val p = SnippetData.parse(f.readText())
-    eq("preset: odrzucone", p.skipped.toString() + p.problems, "0[]")
-    var bad = ArrayList<String>()
+/** Każdy blok rozwija się pełny i niepełny. */
+private fun blockBodies(name: String, data: SnippetData) {
+    val bad = ArrayList<String>()
     var n = 0
-    for ((mode, map) in p.data.snippets) for ((key, e) in map) {
-        if (e.kind != SnippetData.KIND_TEXT) continue
+    for ((mode, map) in data.snippets) for ((key, e) in map) {
         val pat = CodeBlocks.pattern(key)
         val variants = if (pat == null) listOf<List<String?>?>(emptyList()) else listOf(pat.names.map { "x" + it.length }, null,
             pat.names.mapIndexed { i, s -> if (i == 0) "v" else null })
@@ -275,10 +274,10 @@ fun presetFile() {
             n++
             val body = if (pat == null) e.body else CodeBlocks.bind(e.body, pat.names, vals)
             val r = CodeBlocks.render(body, "", "\t")
-            if ("\${" in r.text || r.fields.any { it[0] < 0 || it[1] > r.text.length || it[0] > it[1] }) bad.add("$mode $key $vals: ${r.text}")
+            if (Regex("\\$\\{\\d").containsMatchIn(r.text) || r.fields.any { it[0] < 0 || it[1] > r.text.length || it[0] > it[1] }) bad.add("$mode $key $vals: ${r.text}")
         }
     }
-    eq("preset: bloki bez błędów ($n rozwinięć)", bad, emptyList<String>())
+    eq("$name: bloki bez błędów ($n rozwinięć)", bad, emptyList<String>())
 }
 
 fun pairRules() {
@@ -1164,7 +1163,7 @@ fun editorKeyFeatures() {
 fun main() {
     contentPreview(); markdownPreview(); pluginCore(); pluginStore(); integratedPlugins(); pluginData(); pluginExport()   // osobne pliki: PreviewTests, MarkdownTests, PluginTests, PluginDataTests, PluginExportTests
     for ((name, t) in listOf("SnippetData" to ::snippetData, "SnippetMerge" to ::snippetMergeKinds, "ThemeFonts" to ::themeFonts, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "AppSpace" to ::appSpaceClear, "FileRefuse" to ::fileRefuse, "GoogleFonts" to ::googleFonts, "Markdown" to ::markdown, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "TagUndo" to ::tagUndo, "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE, "StarterPack" to ::starterPack)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "AppSpace" to ::appSpaceClear, "FileRefuse" to ::fileRefuse, "GoogleFonts" to ::googleFonts, "Markdown" to ::markdown, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "TagUndo" to ::tagUndo, "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE, "DocsPlugins" to ::docsPlugins)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
@@ -1270,17 +1269,6 @@ fun fontSize() {
 
 fun themeJson() {
     val J = com.code.ide.theme.ThemeJson
-    // pakiet docs/themes/visual-impressions: każdy plik czytelny, nazwa i autor, kolor dla każdego z 19 tokenów
-    val pack = listOf("../../docs/themes/visual-impressions", "docs/themes/visual-impressions").map { java.io.File(it) }.firstOrNull { it.isDirectory }
-    if (pack == null) println("motywy z docs: pominięte (brak katalogu)") else {
-        val files = pack.listFiles { f -> f.name.endsWith(".json") }!!.sorted()
-        check("motywy z docs: są pliki", files.size >= 8) { files.size.toString() }
-        for (f in files) {
-            val t = f.readText(); val m = J.parse(t)
-            check("motyw ${f.name}: odczyt, nazwa, autor", m != null && m.name != null && m.author != null)
-            check("motyw ${f.name}: wszystkie tokeny", (0 until J.SLOTS).all { t.contains("\"" + J.tokenName(it) + "\"") })
-        }
-    }
     // wybór z 2.x (indeks: 18 wbudowanych, potem własne; id własnych jako tekst) → stałe odwołanie
     val R = com.code.ide.theme.ThemeRef; val sys = (2..18).map { "plugin:themes/$it" }; val own = listOf("2", "10")
     eq("wybór z 2.x: pierwszy → motyw aplikacji", R.fromIndex(0, sys, own), R.APP)

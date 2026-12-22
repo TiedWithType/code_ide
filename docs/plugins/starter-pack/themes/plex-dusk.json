@@ -1,0 +1,30 @@
+{
+ "name": "Plex Dusk",
+ "author": "Code IDE · Starter pack",
+ "fonts": [
+  "IBM Plex Mono",
+  "Fantasque Sans Mono"
+ ],
+ "background": "#1A1523",
+ "colors": {
+  "NULL": "#D1C8DA",
+  "COMMENT1": "#736284",
+  "COMMENT2": "#765E87",
+  "COMMENT3": "#7E5B8F",
+  "COMMENT4": "#865496",
+  "DIGIT": "#F09942",
+  "FUNCTION": "#4799EB",
+  "INVALID": "#F04242",
+  "KEYWORD1": "#D94CE6",
+  "KEYWORD2": "#EBB447",
+  "KEYWORD3": "#52C9E0",
+  "KEYWORD4": "#DB5799",
+  "LABEL": "#86D161",
+  "LITERAL1": "#66CC66",
+  "LITERAL2": "#E06952",
+  "LITERAL3": "#66CCBB",
+  "LITERAL4": "#DBD057",
+  "MARKUP": "#E64C7F",
+  "OPERATOR": "#8575D7"
+ }
+}

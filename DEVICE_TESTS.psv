@@ -59,3 +59,5 @@
 59|n|3.0.0|motywy|Edycja motywu własnego → Eksportuj: przy niezapisanych zmianach pytanie o zapis, potem ekran eksportu z zaznaczonym tylko tym motywem i jego nazwą; motyw z pluginu bez przycisku Eksportuj; ekran Motywy bez importu
 60|n|3.0.0|pluginy|Tryb zaimportowany w 2.x (wzorzec wpisany ręcznie) → eksport → usunięcie trybu → import pluginu: plik z tym rozszerzeniem nadal dostaje tę składnię
 61|n|3.0.0|pluginy|Eksport z nazwą i autorem pluginu wbudowanego, z pustą nazwą i z ponad 10 czcionkami: zrozumiały komunikat, okno „Utwórz plik” się nie otwiera
+62|n|3.0.0|pluginy|Pluginy z docs/plugins (starter-pack, preset, visual-impressions, example) instalują się bez błędu; w example działa składnia *.note, a blok „class:<name>:<T>” jest tylko do odczytu
+63|n|3.0.0|pomoc|Pomoc: „New in 3.0.0”, Settings → Plugins i link do repozytorium otwierają się i odpowiadają temu, co widać w aplikacji

@@ -1,0 +1,26 @@
+{
+ "name": "Arctic Dusk",
+ "author": "Code IDE · Visual Impressions",
+ "background": "#1B2130",
+ "colors": {
+  "NULL": "#DCE4F2",
+  "COMMENT1": "#6F7C96",
+  "COMMENT2": "#7B88A2",
+  "COMMENT3": "#909DB7",
+  "COMMENT4": "#A6B2CB",
+  "DIGIT": "#F0C38E",
+  "FUNCTION": "#8FBCF0",
+  "INVALID": "#F07F8E",
+  "KEYWORD1": "#B9A2F5",
+  "KEYWORD2": "#7DD3D8",
+  "KEYWORD3": "#F5A3C7",
+  "KEYWORD4": "#A5D6A7",
+  "LABEL": "#FFE3A3",
+  "LITERAL1": "#A8E6CF",
+  "LITERAL2": "#F7B08A",
+  "LITERAL3": "#8EE0E8",
+  "LITERAL4": "#D0DCFF",
+  "MARKUP": "#F59DB0",
+  "OPERATOR": "#9CC9F5"
+ }
+}
