@@ -1,6 +1,6 @@
 # Code IDE 3.3.0
 
-Baza: Release v3.2.0. Zakres: `progress/current.json`. Build testowy 7 (`3.3.0_revision-c71acf86`): 732 607 B (3.2.0: 759 808 B, −4%), SHA-256 `7080f104d47dafca0d7b7e7f62a4517e771698891021969b9bad2de782545e30`; punkty 1–32 potwierdzone na telefonie (25–32 z buildem 7), 33–34 niesprawdzone (w `DEVICE_TESTS.psv`).
+Baza: Release v3.2.0. Zakres: `progress/current.json`. Build testowy 8 (`3.3.0_revision-563fb583`): 732 607 B (3.2.0: 759 808 B, −4%), SHA-256 `8146d1a9aaec0bda2dfa2bb635d8491f824c6f15a410e52232aeef4d6b9013e7`; punkty 1–32 potwierdzone na telefonie (25–32 z buildem 7), 33–34 niesprawdzone (w `DEVICE_TESTS.psv`).
 
 - **PLUG-ORG** – pluginy w `plugins/<grupa>/<nazwa>/`, bez ZIP-ów; ręczny `config.json` (nazwa, opis, podpis autora, zapasowy autor), a `plugins/sign.py` znajduje manifesty i tworzy podpisany `files.json`. Snippety i bloki, motywy z czcionkami oraz paczki czcionek scalone. `docs/plugins/rare-languages.zip` zostaje pod starym adresem (link w Pomocy i opisie 3.2.0).
 - **PLUG-BROWSE**, **PLUG-REPOS** – `PluginCatalogActivity` (wyszukiwanie, filtr, instalacja, aktualizacje, repozytoria), `PluginCatalog` (adresy i spis), `PluginRepos` (pamięć podręczna, pobieranie), `Https` (wspólne z `Updater`).
