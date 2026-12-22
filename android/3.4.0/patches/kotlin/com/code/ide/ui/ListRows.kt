@@ -118,15 +118,16 @@ object ListRows {
         list.setSelector(android.R.color.transparent)
     }
 
-    /** Tło karty: zaokrąglenie zależne od miejsca w grupie; zaznaczona (isSelected) jest jaśniejsza. */
-    fun card(v: View, first: Boolean, last: Boolean) {
+    /** Tło karty: zaokrąglenie zależne od miejsca w grupie (także w rzędzie kart: [left], [right]); zaznaczona (isSelected) jest jaśniejsza. */
+    fun card(v: View, first: Boolean, last: Boolean, left: Boolean = true, right: Boolean = true) {
         val c = v.context
-        val top = dp(c, if (first) 20 else 4).toFloat(); val bottom = dp(c, if (last) 20 else 4).toFloat()
+        fun corner(outer: Boolean) = dp(c, if (outer) 20 else 4).toFloat()
+        val tl = corner(first && left); val tr = corner(first && right); val br = corner(last && right); val bl = corner(last && left)
         val touch = c.obtainStyledAttributes(intArrayOf(android.R.attr.colorControlHighlight)).run {
             try { getColorStateList(0) } finally { recycle() }
         } ?: ColorStateList.valueOf(0x33FFFFFF)
         val shape = GradientDrawable().apply {
-            cornerRadii = floatArrayOf(top, top, top, top, bottom, bottom, bottom, bottom)
+            cornerRadii = floatArrayOf(tl, tl, tr, tr, br, br, bl, bl)
             color = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_selected), intArrayOf()),
                 intArrayOf(c.getColor(android.R.color.system_neutral1_700), c.getColor(android.R.color.system_neutral1_800)))
         }

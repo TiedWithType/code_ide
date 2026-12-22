@@ -2081,6 +2081,9 @@ fun perf1() {
         }
         return out
     }
+    val sample = com.code.ide.theme.ThemeSample.spans(marker("typescript"))
+    eq("podgląd motywu: każdy token widoczny", (1 until com.code.ide.theme.ThemeJson.SLOTS).filter { id -> sample.none { it[0] == id } }, emptyList<Int>())
+    check("podgląd motywu: linie mieszczą się na telefonie", com.code.ide.theme.ThemeSample.TEXT.lines().all { it.length <= 36 })
     val R = com.code.ide.syntax.LineRegex
     val ext = mapOf("md" to "markdown", "php" to "php", "tsx" to "tsx")
     var files = 0; var bad = 0
