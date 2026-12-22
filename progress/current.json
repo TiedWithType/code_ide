@@ -1,7 +1,7 @@
 {
  "last_commit": "a5ea3d5",
  "current_commit": "",
- "progress": 83,
+ "progress": 100,
  "step_1": {
   "desc": "SW1 (3.0.0): przełączniki w wyglądzie i kolorach systemu – AppUi.switch we wszystkich miejscach; BTN2: ten sam kolor w tle głównych przycisków i ramkach pól; BTN3: także ikony (bez paska edytora), teksty przycisków i nagłówki sekcji; ICON1: wyrównana grubość 5 ikon ic_sheet_*; kod, check_apk i build testowy e9e58520 gotowe",
   "done": true,
@@ -9,8 +9,8 @@
   "release": "3.0.0"
  },
  "step_2": {
-  "desc": "3.0.0: test na telefonie APK 6 – DEVICE_TESTS 75–78 (32–74 potwierdzone)",
-  "done": false,
+  "desc": "3.0.0: test na telefonie APK 1–6 – DEVICE_TESTS 32–78 potwierdzone",
+  "done": true,
   "source": "owner 2026-12-21 (zrzuty Ustawień; „apka ma stare przełączniki…”, „ikona aktualizacji odstaje od reszty”)",
   "release": "3.0.0"
  },

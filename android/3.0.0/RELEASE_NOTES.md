@@ -13,7 +13,7 @@ Code IDE 3.0.0 adds plugins: themes, fonts, syntax modes, Emmet snippets and cod
 - **Ready-made plugins:** a starter pack, a snippet preset and the “Visual Impressions” themes are in the [repository](https://github.com/TiedWithType/code_ide/blob/main/docs/README.md), with a description of the format.
 - **Preview:** Markdown and SVG open inside the app, also with unsaved changes. HTML still opens in the browser.
 - **Deleting a group** of snippets or code blocks deletes its entries too, after a question, and can be undone.
-- **Look:** switches, main buttons, text field frames and icons use the system colour.
+- **Look:** switches, main buttons, text field frames and icons use the system colour; drop-down lists and menus have rounded corners.
 - **Settings:** options are grouped into cards, and Plugins has its own place under Editor.
 
 ### What changes for you
@@ -34,7 +34,7 @@ Code IDE 3.0.0 wprowadza pluginy: motywy, czcionki, składnie, snippety Emmet i 
 - **Gotowe pluginy:** pakiet startowy, preset snippetów i motywy „Visual Impressions” są w [repozytorium](https://github.com/TiedWithType/code_ide/blob/main/docs/README.md#polski) razem z opisem formatu.
 - **Podgląd:** Markdown i SVG otwierają się w aplikacji, także z niezapisanymi zmianami. HTML nadal otwiera się w przeglądarce.
 - **Usuwanie grupy** snippetów albo bloków kodu usuwa też jej wpisy, po pytaniu, i można je cofnąć.
-- **Wygląd:** przełączniki, główne przyciski, ramki pól tekstowych i ikony mają kolor systemu.
+- **Wygląd:** przełączniki, główne przyciski, ramki pól tekstowych i ikony mają kolor systemu, a listy rozwijane i menu – zaokrąglone rogi.
 - **Ustawienia:** opcje są pogrupowane w karty, a Pluginy mają własne miejsce pod Edytorem.
 
 ### Co się zmienia

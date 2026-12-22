@@ -72,7 +72,7 @@
 72|ok|3.0.0|ustawienia|Edytor: opcje w nowej kolejności; po wyłączeniu „Użyj spacji zamiast tabulatorów” „Ilość spacji” jest wyszarzona, ale jej karta zostaje
 73|ok|3.0.0|snippety|Snippety Emmet i Bloki kodu: rozwinięty język ma własną grupę kart; rozwijanie, edycja, menu grupy, usuwanie przytrzymaniem i „Cofnij” działają; długa lista przewija się płynnie
 74|ok|3.0.0|pluginy|„Eksportuj jako plugin” jest pod „Importuj plugin (ZIP)” i otwiera ekran eksportu; na górnym pasku nie ma już „⋮”
-75|n|3.0.0|okna|Okna podręczne mają rogi jak karty (20 dp): wybór czcionki, „Tryb” aktualizacji, „Znak końca wiersza”, menu grupy „…” w snippetach, język i podpowiedzi grupy w edycji snippetu, pasek podpowiedzi Emmet w edytorze; podświetlenie dotkniętej pozycji nie wystaje poza rogi
-76|n|3.0.0|pamięć|Pamięć i foldery: bez kart z podpowiedziami (pusta lista, zmiana nazwy, folder prywatny); w oknie „Nazwa folderu” etykieta pola to „Nazwa” (EN „Name”), a puste pole nadal przywraca nazwę dostawcy
-77|n|3.0.0|wygląd|Czcionka: „Czcionka systemowa” (EN „System font”) zamiast „System Default”; wcześniejszy wybór zostaje, a edytor używa tej samej czcionki
-78|n|3.0.0|aktualizacje|Aktualizacje: „Tryb” z wartościami „Manualny” i „Automatyczny” (EN Mode: Manual/Automatic); tytuł nie łamie się w środku słowa, wcześniejszy wybór zostaje
+75|ok|3.0.0|okna|Okna podręczne mają rogi jak karty (20 dp): wybór czcionki, „Tryb” aktualizacji, „Znak końca wiersza”, menu grupy „…” w snippetach, język i podpowiedzi grupy w edycji snippetu, pasek podpowiedzi Emmet w edytorze; podświetlenie dotkniętej pozycji nie wystaje poza rogi
+76|ok|3.0.0|pamięć|Pamięć i foldery: bez kart z podpowiedziami (pusta lista, zmiana nazwy, folder prywatny); w oknie „Nazwa folderu” etykieta pola to „Nazwa” (EN „Name”), a puste pole nadal przywraca nazwę dostawcy
+77|ok|3.0.0|wygląd|Czcionka: „Czcionka systemowa” (EN „System font”) zamiast „System Default”; wcześniejszy wybór zostaje, a edytor używa tej samej czcionki
+78|ok|3.0.0|aktualizacje|Aktualizacje: „Tryb” z wartościami „Manualny” i „Automatyczny” (EN Mode: Manual/Automatic); tytuł nie łamie się w środku słowa, wcześniejszy wybór zostaje

@@ -32,7 +32,7 @@ sh tools/size_report.sh OUT.apk BAZA_2.7.0.apk
 - **Napisy**: „Czcionka systemowa” zamiast „System Default”, „Tryb: Manualny/Automatyczny” w Aktualizacjach, etykieta „Nazwa” w oknie nazwy folderu; Pamięć i foldery bez podpowiedzi.
 
 ## Testy
-APK 6: `Code.IDE-3.0.0-389f9498-okna.apk` (1 072 607 B, SHA-256 `389f949873cc6ad2118f8c6f680dfa5e13de61693c29aeab4b178c5c2723b812`, baza Release v2.7.0): `check_apk.sh` wszystko OK (host 1912). Robolectric (zasoby z APK 6): Wygląd, Pamięć, Aktualizacje, listy „Czcionka” i „Tryb”, menu grupy, okno nazwy folderu. Urządzenie: niesprawdzone (`DEVICE_TESTS` 75–78).
+APK 6: `Code.IDE-3.0.0-389f9498-okna.apk` (1 072 607 B, SHA-256 `389f949873cc6ad2118f8c6f680dfa5e13de61693c29aeab4b178c5c2723b812`, baza Release v2.7.0): `check_apk.sh` wszystko OK (host 1912). Robolectric (zasoby z APK 6): Wygląd, Pamięć, Aktualizacje, listy „Czcionka” i „Tryb”, menu grupy, okno nazwy folderu. Urządzenie: potwierdzone (`DEVICE_TESTS` 75–78). Zmiany po audycie (5c44104) przejrzane przed wydaniem: bez zgłoszeń blokujących.
 
 APK 5: `Code.IDE-3.0.0-88697ee5-karty.apk` (1 072 528 B, SHA-256 `88697ee5d1833d964ebf844892425c95b76b68c7b148b011b8b9b5d1eb3b01b5`, baza Release v2.7.0): `check_apk.sh` wszystko OK (host 1912). Robolectric (klasy z repo, zasoby z APK 5): 13 ekranów Ustawień i podstron w kartach, przełącznik działa po dotknięciu wiersza, rozwijanie języka i grupy w listach. Urządzenie: potwierdzone (`DEVICE_TESTS` 32–74).
 
