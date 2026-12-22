@@ -147,7 +147,7 @@ class PluginCatalogActivity : PluginInstallActivity() {
             if (items.isEmpty()) continue
             left -= items.size
             header(key)
-            for ((r, e) in items) row(icon(e), listOf(e.name, e.version).filter { it.isNotEmpty() }.joinToString("  "), summary(r, e, installed[e.id])) { details(r, e) }
+            for ((r, e) in items) row(icon(e), e.name, summary(r, e)) { details(r, e) }
         }
         if (shown.size > MAX_SHOWN) { list.addView(ListRows.gap(this)); note(t("catalog_more", MAX_SHOWN, shown.size)) }
         else if (shown.isEmpty()) {
@@ -156,10 +156,10 @@ class PluginCatalogActivity : PluginInstallActivity() {
         }
     }
 
-    private fun summary(r: PluginCatalog, e: PluginCatalog.Entry, installed: String?): String {
+    private fun summary(r: PluginCatalog, e: PluginCatalog.Entry): String {
         // repozytorium tylko obce; nazwa równa autorowi nic nie mówi (i mogłaby udawać Code IDE) – wtedy adres
         val from = if (r.address == PluginCatalog.DEFAULT) null else if (r.name.equals(e.author, true)) PluginCatalog.label(r.address) else r.name
-        val facts = listOfNotNull(e.author, from, installed?.takeIf { e.updates(it) }?.let { t("plugins_installed_version", it) }) + types(e)
+        val facts = listOfNotNull(e.author, from) + types(e)
         val about = if (e.description.length > MAX_ABOUT) e.description.take(MAX_ABOUT).trimEnd() + "…" else e.description
         return listOf(facts.joinToString(" · "), about).filter { it.isNotEmpty() }.joinToString("\n")
     }

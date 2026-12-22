@@ -89,6 +89,7 @@
  "catalog_skipped": ["invalid entries: %1$d", "błędne wpisy: %1$d"],
  "catalog_summary": ["Search plugins in repositories and see updates", "Szukaj pluginów w repozytoriach i sprawdzaj aktualizacje"],
  "catalog_title": ["Browse plugins", "Przeglądaj pluginy"],
+ "catalog_update": ["Update available", "Dostępna aktualizacja"],
  "catalog_update_open": ["Show it in the plugin browser", "Pokaż w przeglądarce pluginów"],
  "catalog_update_to": ["Update available: %1$s", "Dostępna aktualizacja: %1$s"],
  "catalog_updates": ["Updates available: %1$d", "Dostępne aktualizacje: %1$d"],

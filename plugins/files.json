@@ -68,7 +68,7 @@
   {
    "name": "Snippet Library",
    "author": "Code IDE",
-   "version": "1.0",
+   "version": "1.1",
    "description": "Emmet snippets and code blocks for web, Kotlin, Java, Python, shell and more",
    "types": [
     "snippets",
@@ -76,8 +76,8 @@
    ],
    "path": "snippets/snippet-library",
    "files": {
-    "manifest.json": "dd106dd1002ccc5c4b9b21a3d9d970b276a7027a7e2dcc7240b06a4066cfe024",
-    "blocks/code-blocks.json": "e5aa6d080608989b96abdb7073f4ef22bcf0b898359b7a4e6f81935c8af0e698",
+    "manifest.json": "fcfca3f04b9d4bade70420893fed19005cac590e47b88ee3b3dce96e8c19babc",
+    "blocks/code-blocks.json": "f6d44a956107bbf20e20f38a3c16a5afafaa48889de0c0544541c7eb97649463",
     "snippets/emmet.json": "bf8de869e078f81e58c1b0af9a399e121fcbd19186402ba00dd4452c3299fe79"
    }
   },

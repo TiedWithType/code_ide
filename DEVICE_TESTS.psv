@@ -31,3 +31,5 @@
 30|ok|3.3.0|pluginy|Przeglądarka: Rare languages (20 plików) i Theme Collection pobierają się i instalują bez ZIP-a w repozytorium
 31|ok|3.3.0|pluginy|Importuj plugin (ZIP): okno instalacji ostrzega o własnym ryzyku; przy pluginie z przeglądarki ostrzeżenia nie ma
 32|ok|3.3.0|wersja|Ustawienia → Aktualizacje: zainstalowana wersja ma dopisek z commitem (3.3.0_revision-…) i mieści się w wierszu
+33|n|3.3.0|pluginy|Lista Pluginy i przeglądarka: nazwy bez wersji; wersja jest po dotknięciu pluginu
+34|n|3.3.0|pluginy|Aktualizacja Snippet Library 1.0 → 1.1: po wejściu do przeglądarki plugin jest w grupie Aktualizacje, na liście Pluginy ma „Dostępna aktualizacja”; po pobraniu bloków jest 136 (nowy debounce:<name> w JavaScript), własne zmiany zostają, informacja o aktualizacji znika

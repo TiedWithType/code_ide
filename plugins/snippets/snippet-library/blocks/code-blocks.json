@@ -229,6 +229,10 @@
    "log<msg>": {
     "body": "console.log(\"<msg>\", ${1});$0",
     "group": "testy"
+   },
+   "debounce:<name>": {
+    "body": "let ${1:timer};\nconst <name> = (...args) => {\n\tclearTimeout(${1:timer});\n\t${1:timer} = setTimeout(() => {\n\t\t$0\n\t}, ${2:300});\n};",
+    "group": "funkcje"
    }
   },
   "typescript": {

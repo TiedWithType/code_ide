@@ -66,9 +66,8 @@ class PluginsActivity : PluginInstallActivity() {
         header("plugins_installed")
         for (p in Plugins.store(this).list()) {
             val m = p.manifest
-            val name = if (m.integrated) m.name else m.name + "  " + m.version
-            val info = (if (m.integrated) listOf(t("plugins_integrated")) else listOf(m.author)) + listOfNotNull(updates[p.id]?.let { t("catalog_update_to", it.version) }) + counts(p.content.counts)
-            toggleRow(p, name, info.joinToString(" · ")) {
+            val info = (if (m.integrated) listOf(t("plugins_integrated")) else listOf(m.author)) + listOfNotNull(updates[p.id]?.let { t("catalog_update") }) + counts(p.content.counts)
+            toggleRow(p, m.name, info.joinToString(" · ")) {
                 startActivity(Intent(this, PluginsActivity::class.java).putExtra(EXTRA_ID, p.id))
             }
         }
