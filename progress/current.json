@@ -1,5 +1,23 @@
 {
  "last_commit": "4268669",
  "current_commit": "",
- "progress": 0
+ "progress": 33,
+ "step_0": {
+  "desc": "MD-VIEW (3.1.0): ulepszone wyświetlanie Markdown – jeden wspólny ekran/okno dla podglądu plików .md i opisu zmian w aktualizacjach (dziś osobno: preview/PreviewActivity.kt i okno update/ReleaseNotes.kt, wspólny tylko konwerter update/Markdown.kt)",
+  "done": false,
+  "source": "owner 2026-12-22",
+  "release": "3.1.0"
+ },
+ "step_1": {
+  "desc": "PREVIEW2: podgląd kolejnych typów w ContentPreview (po 3.0.0: HTML, Markdown, SVG) – JSON jako drzewo, CSV jako tabela",
+  "done": false,
+  "source": "owner 2026-12-21 („narazie A, reszta trafia jako next”)",
+  "release": "3.1.0"
+ },
+ "step_2": {
+  "desc": "HELP-VER (3.1.0): numer i nazwa kodowa w całej pomocy z VERSION/CODENAME (apply.py help_version), kontrola w check_apk.sh – 3.0.0 pokazywało “Quill”",
+  "done": true,
+  "source": "owner 2026-12-22 (zrzut strony głównej pomocy)",
+  "release": "3.1.0"
+ }
 }

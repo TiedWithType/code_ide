@@ -1,1 +1,2 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na telefonie|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone ok=potwierdzone b=błąd (opis dopisz w polu)|ok wyłącznie po teście na urządzeniu|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
+1|n|3.1.0|pomoc|Pomoc → strona główna: nagłówek „Documentation · version 3.1.0 “Typecase””, stopka i „O aplikacji” też 3.1.0

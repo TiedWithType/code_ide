@@ -36,6 +36,9 @@ case "$L" in *" 0 problemów"*) ok "verify_links: $L";; *) bad "verify_links: $L
 mkdir "$W/dex" "$W/d8" && (cd "$W/dex" && unzip -q "$APK" 'classes*.dex') && N=$(ls "$W/dex" | wc -l) &&
   java -cp "$R8_JAR" com.android.tools.r8.D8 --min-api 31 --output "$W/d8" --lib "$ANDROID_JAR" "$W/dex"/classes*.dex >/dev/null 2>&1 \
   && ok "D8 ($N dex)" || bad "D8"
+CN=$(sed -n "s/^CODENAME = '\([^']*\)'.*/\1/p" "$REL/patches/apply.py")   # pomoc: numer i nazwa kodowa wydania (3.0.0 pokazywało “Quill”)
+H=$(grep -rhoE '[Vv]ersion [0-9.]+ “[^”]*”|Help for version [0-9.]+' "$W/d/assets/help" | sort | tr '\n' ';')
+[ "$H" = "Help for version ${VER#* };Version ${VER#* } “$CN”;version ${VER#* } “$CN”;" ] && ok "pomoc: ${VER#* } “$CN”" || bad "pomoc: $H (oczekiwano ${VER#* } “$CN”)"
 grep -rl "$(printf '\342\200\213')" "$W/d/res"/values*/strings.xml >/dev/null 2>&1 && bad "U+200B w napisach" || ok "brak U+200B"
 
 if grep -q -- "--self-test" "$REL/patches/apply.py"; then   # CR11: łatki smali (drop_dead_blocks; do 2.0.0, AUD2-7 usunął)

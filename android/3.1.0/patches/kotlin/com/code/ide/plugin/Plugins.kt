@@ -1,0 +1,136 @@
+package com.code.ide.plugin
+
+import android.content.Context
+import com.code.ide.syntax.CustomModes
+import com.code.ide.syntax.ModePack
+import com.code.ide.syntax.ModeProvider
+import com.code.ide.theme.Theme
+import com.code.ide.theme.ThemeFonts
+import com.code.ide.theme.ThemeJson
+import com.code.ide.ui.AppUi
+import com.code.ide.util.CustomFonts
+import com.code.ide.util.FontUtils
+import com.code.ide.util.GoogleFonts
+import java.io.File
+import java.io.FileNotFoundException
+
+/**
+ * Pluginy w aplikacji: jeden [PluginStore] na proces, pluginy wbudowane z `assets/plugins.bin` i odświeżanie list po zmianie.
+ * Element pluginu zapisany w ustawieniach (motyw, czcionka) ma postać [ref]; brakujący element = wartość domyślna aplikacji,
+ * a po powrocie pluginu wybór znów działa.
+ */
+object Plugins {
+    private const val PACK = "plugins.bin"
+    private const val APP_THEME = "theme.json"
+    private const val MANIFEST = "manifest.json"
+    const val PREFIX = "plugin:"
+
+    /** Czcionka z pluginu do wyboru: [value] do ustawień, [label] z manifestu, [plugin] – nazwa pluginu. */
+    class Font(val value: String, val label: String, val plugin: String)
+
+    private var store: PluginStore? = null
+    private var packed: Map<String, ByteArray>? = null
+
+    /** `plugin:<id>/<klucz z manifestu>`; id nie zawiera ukośnika, klucz może. */
+    fun ref(id: String, key: String) = "$PREFIX$id/$key"
+
+    /** (id pluginu, klucz) albo null. */
+    fun parseRef(ref: String?): Pair<String, String>? {
+        val s = ref?.takeIf { it.startsWith(PREFIX) }?.removePrefix(PREFIX) ?: return null
+        val i = s.indexOf('/')
+        return if (i <= 0 || i == s.length - 1) null else s.substring(0, i) to s.substring(i + 1)
+    }
+
+    @Synchronized
+    private fun pack(c: Context): Map<String, ByteArray> = packed ?: c.assets.open(PACK).use { ModePack.readAll(it) }.also { packed = it }
+
+    /** Motyw aplikacji (dawny pierwszy wbudowany) – jedyny poza pluginami. */
+    fun appTheme(c: Context): ThemeJson.Data =
+        ThemeJson.parse(String(pack(c).getValue(APP_THEME), Charsets.UTF_8)) ?: throw FileNotFoundException(APP_THEME)
+
+    /** Pluginy wbudowane z paczki: `<katalog>/manifest.json` i pliki obok; treść sprawdzają testy hosta. */
+    fun integrated(files: Map<String, ByteArray>): List<PluginStore.Integrated> =
+        files.keys.filter { it.endsWith("/$MANIFEST") }.map { path ->
+            val dir = path.removeSuffix(MANIFEST)
+            val m = PluginManifest.parse(String(files.getValue(path), Charsets.UTF_8), trusted = true)
+            val themes = m.themes.mapValues { (_, f) ->
+                ThemeJson.parse(String(files["${dir}themes/$f"] ?: throw FileNotFoundException(f), Charsets.UTF_8)) ?: throw PluginError("theme_bad", f)
+            }
+            val counts = mapOf("themes" to m.themes.size, "fonts" to m.fonts.size)
+            PluginStore.Integrated(PluginContent(m, themes, emptyMap(), emptySet(), counts)) { p -> (files[dir + p] ?: throw FileNotFoundException(p)).inputStream() }
+        }
+
+    fun store(context: Context): PluginStore {
+        val c = context.applicationContext ?: context
+        return synchronized(this) {
+            store ?: run {
+                if (ModeProvider.instance.names(false).isEmpty()) Theme.loadCatalog(c)
+                val own = integrated(pack(c))
+                val env = PluginEnv(ModeProvider.instance.names(false), { emptyMap() },
+                    FontUtils.builtinNames(c).toSet() + own.flatMap { it.content.manifest.fonts.keys }, own.mapTo(HashSet()) { it.content.manifest.id },
+                    { CustomFonts.valid(c, it) }, { CustomModes.trialLoad(c, it) },
+                    { val owner = AppUi.text(c, "plugin_legacy"); CustomModes.list(c).associate { it.name to owner } })
+                PluginStore(File(c.filesDir, "plugins"), own, env).also { store = it; CustomModes.register(c) }
+            }
+        }
+    }
+
+    fun active(c: Context): List<PluginStore.Plugin> = store(c).list().filter { it.active }
+
+    /** Po każdej zmianie pluginów albo trybów z 2.x: tryby na nowo (karty same dobierają składnię); motywy i snippety śledzą generację magazynu. */
+    fun changed(c: Context) {
+        store(c).invalidate()
+        ModeProvider.instance.names(true).forEach { ModeProvider.instance.removeMode(it) }
+        CustomModes.register(c)
+    }
+
+    fun commit(c: Context, staged: PluginStore.Staged, replace: Boolean, keepEdits: Boolean) {
+        val before = google(staged.previous)
+        store(c).commit(staged, replace, keepEdits)
+        changed(c)
+        ThemeFonts.deleteUnused(c, before)
+    }
+
+    fun setEnabled(c: Context, id: String, on: Boolean) { store(c).setEnabled(id, on); changed(c) }
+
+    fun remove(c: Context, id: String): Boolean {
+        val before = google(store(c).find(id))
+        if (!store(c).remove(id)) return false
+        changed(c)
+        ThemeFonts.deleteUnused(c, before)
+        return true
+    }
+
+    private fun google(p: PluginStore.Plugin?) = p?.manifest?.fonts?.values?.mapNotNull { GoogleFonts.parse(it) }.orEmpty()
+
+    // --- czcionki -----------------------------------------------------------------------------------------------
+
+    /** Czcionki do wyboru wszędzie: z działających pluginów, bez tych, których używają ich własne motywy (te widać tylko w motywie). */
+    fun fonts(c: Context): List<Font> = active(c).flatMap { p ->
+        publicFonts(p.content).map { Font(ref(p.id, it), it, p.manifest.name) }
+    }
+
+    fun publicFonts(content: PluginContent): List<String> {
+        val used = content.themes.values.flatMapTo(HashSet()) { it.fonts }
+        return content.manifest.fonts.keys.filter { it !in used }
+    }
+
+    /** Wpis `fonts` motywu z pluginu: nazwa z manifestu → `google:…` albo [ref]; inne (wbudowane, już zamienione) bez zmian. */
+    fun themeFont(p: PluginStore.Plugin, entry: String): String {
+        val source = p.manifest.fonts[entry] ?: return entry
+        return if (GoogleFonts.parse(source) != null) source else ref(p.id, entry)
+    }
+
+    /** [ref] czcionki → `google:…`, plik na dysku albo null (brak pluginu, wyłączony). */
+    fun fontSource(c: Context, ref: String): Any? {
+        val (id, key) = parseRef(ref) ?: return null
+        val p = store(c).find(id)?.takeIf { it.active } ?: return null
+        val source = p.manifest.fonts[key] ?: return null
+        return if (GoogleFonts.parse(source) != null) source else p.dir?.let { File(it, "fonts/$source") }
+    }
+
+    /** Czcionka po samej nazwie („DM Mono” z ustawień 2.x i z pola `fonts` własnych motywów) → [ref]. */
+    fun fontNamed(c: Context, name: String): String? = active(c).firstNotNullOfOrNull { p ->
+        p.manifest.fonts.keys.firstOrNull { it.equals(name, ignoreCase = true) }?.let { ref(p.id, it) }
+    }
+}
