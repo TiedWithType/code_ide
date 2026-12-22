@@ -2100,11 +2100,12 @@ fun perf1() {
         check("PERF1: $mode – długa linia bez StackOverflowError", ok)
     }
     // regexy kwadratowe same w sobie (coffeescript, less): linia > okna ma budżet czasu, potem reszta bez reguł regex
+    // less na szybkiej maszynie mieści się w budżecie (0 pominięć) – to, że budżet działa, sprawdza coffeescript (prawie wszystkie próby pominięte)
     for ((mode, unit) in listOf("coffeescript" to "a", "less" to "{a")) {
         val line = unit.repeat(10000 / unit.length); val mk = marker(mode)
         val t0 = System.nanoTime(); tokens(mk, line); val ms = (System.nanoTime() - t0) / 1_000_000
         println("  PERF1 $mode 10k patologiczna: $ms ms, pominięte próby ${mk.regex.skipped}")
-        check("PERF1: $mode 10k – budżet czasu linii", ms < 1000 && mk.regex.skipped > 0) { "$ms ms" }
+        check("PERF1: $mode 10k – budżet czasu linii", ms < 1000 && (mk.regex.skipped > 0 || mode == "less")) { "$ms ms, pominięte ${mk.regex.skipped}" }
     }
     for (n in added) MP.removeMode(n)
 }

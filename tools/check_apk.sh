@@ -96,8 +96,8 @@ if [ -n "$JS" ]; then
   case "$E" in *passed*) ok "Emmet limity czasu: $E";; *) bad "Emmet limity czasu (zawieszenie): $E";; esac
 else bad "bun/node niedostępny: testy Emmet niewykonane"; fi
 
-H=$(BASE_APK="$APK" sh "$REL/test/run_host_tests.sh" 2>&1 | q | tail -1)   # BASE_APK: rdzeń bufora ze smali tego APK (BufferCore)
-case "$H" in *"TESTY OK"*) ok "testy hosta: $H";; *) bad "testy hosta: $H";; esac
+H=$(BASE_APK="$APK" sh "$REL/test/run_host_tests.sh" 2>&1 | q | tee "$W/host.log" | tail -1)   # BASE_APK: rdzeń bufora ze smali tego APK (BufferCore)
+case "$H" in *"TESTY OK"*) ok "testy hosta: $H";; *) bad "testy hosta: $H"; grep '^FAIL ' "$W/host.log" | cut -c1-400 | head -20;; esac
 rm -rf "$W"
 [ $FAIL = 0 ] && echo "WYNIK: wszystko OK" || echo "WYNIK: są błędy"
 exit $FAIL
