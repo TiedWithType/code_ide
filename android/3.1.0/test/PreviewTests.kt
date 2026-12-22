@@ -13,7 +13,9 @@ fun dataPreview() {
     val colors = com.code.ide.preview.JsonTree.Colors(1, 2, 3, 4, 5, 6, 7)
     fun body(page: String) = page.substringAfter("<body>").substringBefore("</body>")
     fun json(s: String) = body(com.code.ide.preview.JsonTree.page(s, colors, TEXTS))
-    fun csv(s: String, tabs: Boolean = false) = body(com.code.ide.preview.CsvTable.page(s, tabs, intArrayOf(1, 2, 3), TEXTS))
+    check("CSV: tabela przewija się we własnym obszarze", com.code.ide.preview.CsvTable.page("a;b", false, intArrayOf(1, 2, 3), TEXTS)
+        .let { ".view{position:fixed;inset:0;overflow:auto" in it && "<body><div class=\"view\">" in it })
+    fun csv(s: String, tabs: Boolean = false) = body(com.code.ide.preview.CsvTable.page(s, tabs, intArrayOf(1, 2, 3), TEXTS)).removePrefix("<div class=\"view\">").removeSuffix("</div>")
     fun rows(s: String, tabs: Boolean = false) = com.code.ide.preview.CsvTable.parse(s, tabs).rows
     fun kind(mode: String?, ext: String?, forced: Boolean = false) = ContentPreview.kind(mode, forced, ext) { "" }
     for (e in listOf("json", "jsonc", "json5")) eq("podgląd: $e", kind(null, e), Kind.JSON)

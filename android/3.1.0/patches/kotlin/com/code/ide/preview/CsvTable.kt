@@ -90,7 +90,7 @@ object CsvTable {
     fun page(source: String, tabs: Boolean, colors: IntArray, texts: PreviewTexts): String {
         val table = parse(source, tabs)
         val (bg, fg, dim) = colors.map(::css)
-        val out = StringBuilder()
+        val out = StringBuilder("<div class=\"view\">")
         if (table.rows.isEmpty()) out.append("<p class=\"note\">").append(escape(texts.empty)).append("</p>")
         else {
             val body = table.rows.drop(1)
@@ -112,9 +112,11 @@ object CsvTable {
             out.append("</tbody></table>\n")
             if (table.rows.size < table.total) out.append("<p class=\"note\">").append(escape(texts.part(body.size, table.total - 1))).append("</p>\n")
         }
+        out.append("</div>")
+        // .view: przewija się tabela, nie strona – szersza strona powiększa w WebView obszar układu i nagłówek odjeżdża z ekranu
         val line = "1px solid rgba(127,127,127,.4)"
         // obramowania osobno (nie collapse): inaczej przyklejony nagłówek gubi linie
-        return PreviewTexts.page("body{background:$bg;color:$fg;font:14px/1.5 sans-serif;margin:0 0 32px}.note{color:$dim;margin:16px 24px;position:sticky;left:24px;width:max-content}" +
+        return PreviewTexts.page("body{background:$bg;color:$fg;font:14px/1.5 sans-serif;margin:0}.view{position:fixed;inset:0;overflow:auto;box-sizing:border-box;padding-bottom:32px}.note{color:$dim;margin:16px 24px;position:sticky;left:24px;width:max-content}" +
             "table{border-spacing:0;width:max-content}td,th{border-right:$line;border-bottom:$line;padding:6px 10px;text-align:left;vertical-align:top;white-space:pre-wrap;" +
             "min-width:3em;max-width:18em;overflow-wrap:break-word}thead th{position:sticky;top:0;background:$bg;box-shadow:inset 0 0 0 99px rgba(127,127,127,.15)}" +
             "tr>.x{color:$dim;font-weight:normal;text-align:right;min-width:0}tr>.n{text-align:right}", out)
