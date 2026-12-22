@@ -38,11 +38,22 @@ private fun r(a: IntArray) = "${a[0]}..${a[1]}"
 fun themeFonts() {
     val F = com.code.ide.theme.ThemeFonts
     val list = listOf("google:IBM Plex Mono:500", "custom:Fira.ttf", "DM Mono")
-    eq("TFONT1: wybór przestawia na początek", F.choose(list, "custom:Fira.ttf"), listOf("custom:Fira.ttf", "google:IBM Plex Mono:500", "DM Mono"))
-    val def = F.choose(list, null)
+    eq("TFONT1: wybór przestawia na początek", F.choose(list, "custom:Fira.ttf") { false }, listOf("custom:Fira.ttf", "google:IBM Plex Mono:500", "DM Mono"))
+    val def = F.choose(list, null) { false }
     check("TFONT1: domyślna zachowuje czcionki motywu", F.usesEditorFont(def) && F.entries(def) == list)
-    eq("TFONT1: powrót z domyślnej", F.choose(def, "DM Mono"), listOf("DM Mono", "google:IBM Plex Mono:500", "custom:Fira.ttf"))
-    eq("TFONT1: czcionka spoza listy na początek", F.choose(listOf("DM Mono"), "custom:My.otf"), listOf("custom:My.otf", "DM Mono"))
+    eq("TFONT1: powrót z domyślnej", F.choose(def, "DM Mono") { false }, listOf("DM Mono", "google:IBM Plex Mono:500", "custom:Fira.ttf"))
+    eq("TFONT1: czcionka spoza listy na początek", F.choose(listOf("DM Mono"), "custom:My.otf") { false }, listOf("custom:My.otf", "DM Mono"))
+    // czcionka ogólnodostępna: wybór nie dopisuje jej do czcionek motywu
+    val pub = listOf("custom:My Font.otf", "plugin:f/DM Mono", "plugin:f/Space Mono")
+    fun shared(e: String) = F.shared(e, pub) { n -> listOf("DM Mono", "Space Mono", "Priv").firstOrNull { it.equals(n, ignoreCase = true) }?.let { "plugin:f/$it" } }
+    eq("TFONT2: ogólnodostępne po odwołaniu, nazwie i pliku", listOf("plugin:f/DM Mono", "dm mono", "My Font", "my font.otf", "custom:My Font.otf").map(::shared),
+        listOf("plugin:f/DM Mono", "plugin:f/DM Mono", "custom:My Font.otf", "custom:My Font.otf", "custom:My Font.otf"))
+    eq("TFONT2: czcionki motywu", listOf("google:DM Mono", "Priv", "custom:Fira.ttf", "plugin:p/DM Mono", "Fira").map(::shared), listOf(null, null, null, null, null))
+    fun pick(f: List<String>, e: String?) = F.choose(f, e) { shared(it) != null }
+    val dm = pick(emptyList(), "plugin:f/DM Mono")
+    eq("TFONT2: kolejny wybór zastępuje poprzedni", pick(dm, "plugin:f/Space Mono"), listOf("plugin:f/Space Mono"))
+    eq("TFONT2: domyślna bez czcionek motywu = pusta lista", pick(dm, null), emptyList<String>())
+    eq("TFONT2: czcionki motywu zostają", pick(pick(listOf("google:Lora"), "plugin:f/DM Mono"), null), listOf(F.EDITOR, "google:Lora"))
     eq("TFONT1: etykiety", list.map { F.label(it) }, listOf("IBM Plex Mono 500", "Fira", "DM Mono"))
     val j = org.json.JSONObject().put("fonts", org.json.JSONArray(listOf(F.EDITOR) + (1..8).map { "f$it" }))
     eq("TFONT1: JSON ze znacznikiem + 8 czcionek", com.code.ide.theme.ThemeJson.fonts(j).size, 9)

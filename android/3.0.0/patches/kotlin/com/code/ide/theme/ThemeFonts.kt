@@ -9,6 +9,7 @@ import com.code.ide.util.GoogleFonts
 /**
  * TFONT1: czcionki motywu.
  *  - Lista `fonts` motywu to czcionki z jego JSON (i paczki ZIP); wybór w edytorze motywu tylko przestawia kolejność.
+ *  - Czcionka ogólnodostępna ([shared]: z pluginu albo „Własnych czcionek”) jest na liście tylko, dopóki jest wybrana.
  *  - [EDITOR] na początku listy = „Przywróć domyślną”: motyw używa czcionki edytora, a jego czcionki zostają na liście
  *    (starsze wersje traktują wpis jak nieznaną czcionkę i biorą następną).
  *  - Czcionki dodane z paczką motywu należą do motywu ([owned]); usunięcie motywu usuwa jego czcionki, jeśli nie używa ich
@@ -24,11 +25,27 @@ object ThemeFonts {
 
     @JvmStatic fun usesEditorFont(fonts: List<String>): Boolean = fonts.firstOrNull() == EDITOR
 
-    /** Wybór czcionki: [entry] na początek (null = czcionka edytora); kolejność pozostałych bez zmian. */
-    @JvmStatic
-    fun choose(fonts: List<String>, entry: String?): List<String> {
-        val rest = entries(fonts).filter { it != entry }
+    /**
+     * Wybór czcionki: [entry] na początek (null = czcionka edytora); kolejność czcionek motywu bez zmian, a poprzednio wybrana
+     * ogólnodostępna ([isShared]) znika z listy, żeby nie stała się czcionką motywu. Motyw bez czcionek = pusta lista.
+     */
+    fun choose(fonts: List<String>, entry: String?, isShared: (String) -> Boolean): List<String> {
+        val rest = entries(fonts).filter { it != entry && !isShared(it) }
+        if (entry == null && rest.isEmpty()) return emptyList()
         return (listOf(entry ?: EDITOR) + rest).take(ThemeJson.MAX_FONTS + 1)
+    }
+
+    /**
+     * Czcionka ogólnodostępna z listy [values], którą wskazuje [entry] (wprost, nazwą z pluginu – [named] – albo nazwą pliku
+     * czcionki użytkownika), albo null: czcionka należy do motywu.
+     */
+    fun shared(entry: String, values: List<String>, named: (String) -> String?): String? {
+        if (entry in values) return entry
+        if (':' in entry) return null
+        named(entry)?.let { return it.takeIf { ref -> ref in values } }
+        val files = values.filter { it.startsWith(CustomFonts.PREFIX) }
+        return files.firstOrNull { it.removePrefix(CustomFonts.PREFIX).equals(entry, ignoreCase = true) }
+            ?: files.firstOrNull { label(it).equals(entry.substringBeforeLast('.'), ignoreCase = true) }
     }
 
     /** Etykieta wpisu: `google:IBM Plex Mono:500` → „IBM Plex Mono 500”, `custom:Fira.ttf` → „Fira”. */

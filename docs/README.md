@@ -50,7 +50,7 @@ blocks/    *.json   (code blocks)
 
 - Required: `name`, `author`, `version` and at least one file field. Names are shown in the app; values are file names. Files not listed are ignored.
 - **`fonts`**: a file, or `google:<Family>[:<weight 100–900>[:italic]]`, downloaded on first use (needs Google Play services).
-- **Theme**: `background` and `colors` (`#RRGGBB`). `colors.NULL` (plain text) is required; the other 18 tokens fall back to their group (`COMMENT3` → `COMMENT1`), then to `NULL`. `fonts` lists names from the manifest or built-in fonts; the first available one is used. `"readonly": true` allows only a font change.
+- **Theme**: `background` and `colors` (`#RRGGBB`). `colors.NULL` (plain text) is required; the other 18 tokens fall back to their group (`COMMENT3` → `COMMENT1`), then to `NULL`. `fonts` lists names from the manifest or built-in fonts; the first available one is used. `"readonly": true`: the theme can be selected, but not edited or copied.
 - **Snippets and blocks**: `snippets` → language → shortcut → `{ "body", "group" }`; `groups` lists the groups. `*` means all languages. `"readonly": true` in an entry or at the top of the file makes entries view-only.
 - **Syntax**: a jEdit mode. The file name is the mode name; file patterns come from the `filenameGlob` / `firstlineGlob` properties. `DELEGATE="css::MAIN"` uses another mode; if that mode is missing, the plugin stays turned off until you add it.
 
@@ -82,7 +82,7 @@ Najprościej: utwórz motywy, snippety i bloki w aplikacji, potem **Pluginy → 
 
 - Wymagane: `name`, `author`, `version` i co najmniej jedno pole z plikami. Nazwy widać w aplikacji, wartości to nazwy plików. Pliki spoza manifestu są pomijane.
 - **`fonts`**: plik albo `google:<Rodzina>[:<grubość 100–900>[:italic]]`, pobierana przy pierwszym użyciu (wymaga usług Google Play).
-- **Motyw**: `background` i `colors` (`#RRGGBB`). `colors.NULL` (zwykły tekst) jest wymagany; brak innego z 18 tokenów = kolor grupy (`COMMENT3` → `COMMENT1`), potem `NULL`. `fonts` to nazwy z manifestu lub czcionki wbudowane; działa pierwsza dostępna. `"readonly": true` pozwala zmienić tylko czcionkę.
+- **Motyw**: `background` i `colors` (`#RRGGBB`). `colors.NULL` (zwykły tekst) jest wymagany; brak innego z 18 tokenów = kolor grupy (`COMMENT3` → `COMMENT1`), potem `NULL`. `fonts` to nazwy z manifestu lub czcionki wbudowane; działa pierwsza dostępna. `"readonly": true`: motyw można wybrać, ale nie edytować ani kopiować.
 - **Snippety i bloki**: `snippets` → język → skrót → `{ "body", "group" }`; `groups` wymienia grupy. `*` to wszystkie języki. `"readonly": true` we wpisie albo na początku pliku = tylko podgląd.
 - **Składnia**: tryb jEdit. Nazwa pliku to nazwa trybu; wzorce plików są we właściwościach `filenameGlob` / `firstlineGlob`. `DELEGATE="css::MAIN"` używa innego trybu; gdy go brakuje, plugin pozostaje wyłączony, dopóki go nie dodasz.
 

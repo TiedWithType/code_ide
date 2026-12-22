@@ -36,7 +36,7 @@ object ThemeIO {
         return if (store { Theme.write(file(context, id), own) }) ThemeRef.own(id) else null
     }
 
-    /** Zapis kolorów, czcionki, nazwy i autora; w motywie readonly liczy się tylko czcionka. */
+    /** Zapis kolorów, czcionki, nazwy i autora (motywu readonly nie da się edytować). */
     fun save(context: Context, theme: Theme, name: String?, author: String?): Boolean = store {
         val d = theme.data(clean(name), clean(author))
         val own = ThemeRef.ownId(theme.ref)
@@ -63,7 +63,7 @@ object ThemeIO {
 
     /** Kolory do „Przywróć kolory”: motywu, z którego skopiowano własny (indeks z 2.x), albo oryginału z pluginu; null = brak. */
     fun origin(context: Context, theme: Theme): ThemeJson.Data? {
-        Plugins.parseRef(theme.ref)?.let { (id, key) -> return if (theme.readonly) null else Plugins.store(context).find(id)?.content?.themes?.get(key) }
+        Plugins.parseRef(theme.ref)?.let { (id, key) -> return Plugins.store(context).find(id)?.content?.themes?.get(key) }
         if (theme.base < 0) return null
         return Theme.find(context, ThemeRef.fromIndex(theme.base, ThemeRef.system(context), emptyList()))?.data(null, null)
     }

@@ -18,7 +18,7 @@ Code IDE 3.0.0 adds plugins: themes, fonts, syntax modes, Emmet snippets and cod
 ### What changes for you
 
 - Single theme, snippet, font and syntax files can no longer be imported; use a plugin instead.
-- System themes, DM Mono and Space Mono are now built-in plugins. All system themes except the first are read-only: you can change their font, but not copy them or edit their colours. Copies you made earlier stay.
+- System themes, DM Mono and Space Mono are now built-in plugins. All system themes except the first are read-only: you can select them, but not edit or copy them. Copies you made earlier stay.
 
 Existing files, tabs, settings, themes, snippets, fonts and syntax modes are preserved when updating from 2.7.0. Minimum Android version: 12 (API 31); target SDK: 34.
 
@@ -38,6 +38,6 @@ Code IDE 3.0.0 wprowadza pluginy: motywy, czcionki, składnie, snippety Emmet i 
 ### Co się zmienia
 
 - Pojedynczych plików motywów, snippetów, czcionek i składni nie można już importować; służą do tego pluginy.
-- Motywy systemowe oraz DM Mono i Space Mono są teraz pluginami wbudowanymi. Wszystkie motywy systemowe oprócz pierwszego są tylko do odczytu: możesz zmienić ich czcionkę, ale nie skopiujesz ich ani nie zmienisz kolorów. Kopie zrobione wcześniej zostają.
+- Motywy systemowe oraz DM Mono i Space Mono są teraz pluginami wbudowanymi. Wszystkie motywy systemowe oprócz pierwszego są tylko do odczytu: możesz je wybrać, ale nie edytować ani kopiować. Kopie zrobione wcześniej zostają.
 
 Istniejące pliki, karty, ustawienia, motywy, snippety, czcionki i składnie zostają po aktualizacji z 2.7.0. Minimalna wersja Androida: 12 (API 31); target SDK: 34.

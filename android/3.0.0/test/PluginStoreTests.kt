@@ -169,7 +169,7 @@ fun pluginStore() {
         store = open()
         check("uszkodzony plugin: pominięty, reszta działa, wpis w logu", store.find(pb) == null && logged == listOf("plugin: odczyt") && store.find(pa) != null && File(root, pb).isDirectory) { "nie" }
 
-        // zintegrowany: nieusuwalny, wyłączalny, readonly – działa tylko czcionka
+        // zintegrowany: nieusuwalny, wyłączalny, readonly – bez zmian
         val m = PluginManifest("Code IDE Themes", "Code IDE", "3.0", "", true, mapOf("Sys" to "s.json"), emptyMap(), emptyMap(), emptyList(), emptyList())
         val sys = PluginStore.Integrated(PluginContent(m, mapOf("Sys" to ThemeJson.parse(theme(readonly = true))!!), emptyMap(), emptySet(), mapOf("themes" to 1))) { throw IOException(it) }
         store = open(listOf(sys))
@@ -177,7 +177,7 @@ fun pluginStore() {
         eq("zintegrowany: nie do usunięcia", store.remove(m.id), false)
         store.setTheme(m.id, "Sys", ThemeJson.parse("""{"background":"#ff0000","colors":{"NULL":"#ffffff"},"fonts":["DM Mono"]}"""))
         store.find(m.id)!!.themes().getValue("Sys").let { t ->
-            check("readonly: kolory bez zmian, czcionka wybrana", t.background == 0xFF101010.toInt() && t.fonts == listOf("DM Mono") && t.readonly) { "$t" }
+            check("readonly: kolory i czcionka bez zmian", t.background == 0xFF101010.toInt() && t.fonts.isEmpty() && t.readonly && store.find(m.id)!!.changes() == 0) { "$t" }
         }
         store.setTheme(m.id, "Sys", null)
         eq("readonly: motywu nie da się usunąć osobno", store.find(m.id)?.themes()?.size, 1)

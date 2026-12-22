@@ -42,14 +42,13 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
         /** Liczba elementów, które zmienił, dodał albo usunął użytkownik. */
         fun changes(): Int = state.themes.size + differences(snippets, current)
 
-        /** Motywy po zmianach użytkownika; w motywie readonly działa tylko wybór czcionki. */
+        /** Motywy po zmianach użytkownika; motyw readonly zawsze jak w pluginie. */
         fun themes(): Map<String, ThemeJson.Data> {
             val out = LinkedHashMap<String, ThemeJson.Data>()
             for ((key, d) in content.themes) {
                 val user = state.themes[key]
                 when {
-                    key !in state.themes -> out[key] = d
-                    d.readonly -> out[key] = if (user == null) d else ThemeJson.Data(d.name, d.base, d.background, d.colors, d.author, user.fonts, true)
+                    d.readonly || key !in state.themes -> out[key] = d
                     user != null -> out[key] = user
                 }
             }
@@ -174,7 +173,7 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
         if (old != null && keepEdits) {
             val now = snippets(staged.content.manifest) { File(File(staged.dir, CONTENT), it).inputStream() }
             state = state.copy(snippets = old.snippets?.let { rebase(previous.snippets, it, now) },
-                themes = old.themes.filterKeys { it in staged.content.themes })
+                themes = old.themes.filterKeys { staged.content.themes[it]?.readonly == false })
         }
         val home = File(root, id)
         val aside = File(root, OLD + id)
@@ -218,19 +217,20 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
 
     fun setEnabled(id: String, on: Boolean) = update(id) { it.copy(enabled = on) }
 
-    /** Zmieniony ([data]) albo usunięty (null) motyw pluginu; równy oryginałowi to brak zmian użytkownika. */
+    /** Zmieniony ([data]) albo usunięty (null) motyw pluginu; równy oryginałowi to brak zmian użytkownika. Motyw readonly bez zmian. */
     fun setTheme(id: String, key: String, data: ThemeJson.Data?) {
         val p = find(id) ?: return
         val original = p.content.themes[key]
+        if (original?.readonly == true) return
         val same = data != null && original != null && sameTheme(p, original, data)
         update(id) { it.copy(themes = if (same) it.themes - key else it.themes + (key to data)) }
     }
 
-    /** Edytor zapisuje czcionki już zamienione na `google:…`/`plugin:…`; w motywie readonly liczy się tylko czcionka. */
+    /** Edytor zapisuje czcionki już zamienione na `google:…`/`plugin:…`. */
     private fun sameTheme(p: Plugin, a: ThemeJson.Data, b: ThemeJson.Data): Boolean {
         fun fonts(d: ThemeJson.Data) = d.fonts.map { Plugins.themeFont(p, it) }
-        return fonts(a) == fonts(b) && (a.readonly || a.background == b.background && a.colors.contentEquals(b.colors) &&
-            a.name?.trim().orEmpty() == b.name.orEmpty() && a.author?.trim().orEmpty() == b.author.orEmpty())
+        return fonts(a) == fonts(b) && a.background == b.background && a.colors.contentEquals(b.colors) &&
+            a.name?.trim().orEmpty() == b.name.orEmpty() && a.author?.trim().orEmpty() == b.author.orEmpty()
     }
 
     /** Zapis danych warstwy po [SnippetLayers.split]; dane równe oryginałowi („Cofnij”) to brak zmian użytkownika. */

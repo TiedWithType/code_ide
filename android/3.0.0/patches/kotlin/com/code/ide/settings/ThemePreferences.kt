@@ -129,7 +129,7 @@ open class ThemePreferences : Activity() {
         val id = AppUi.id(this, "theme_your_n", "plurals")
         list.addView(header(if (id != 0) resources.getQuantityString(id, own.size, own.size) else "Your themes · " + own.size))
         for (t in own) list.addView(themeRow(t) { openTheme(t.ref) })
-        for ((plugin, themes) in Theme.plugins(this).groupBy { it.plugin.orEmpty() }) {
+        for ((plugin, themes) in Theme.plugins(this).filterNot { it.readonly }.groupBy { it.plugin.orEmpty() }) {
             list.addView(header(plugin))
             for (t in themes) list.addView(themeRow(t) { openTheme(t.ref) })
         }
@@ -192,8 +192,8 @@ open class ThemePreferences : Activity() {
 
     // --- edytor ----------------------------------------------------------------------------------------------
 
-    /** Otwiera edytor motywu [ref] własnego albo z pluginu (brak motywu = lista). */
-    private fun openTheme(ref: String) { Theme.find(this, ref)?.let { edit(it) } ?: showList() }
+    /** Otwiera edytor motywu [ref] własnego albo z pluginu (brak motywu albo tylko do odczytu = lista). */
+    private fun openTheme(ref: String) { Theme.find(this, ref)?.takeUnless { it.readonly }?.let { edit(it) } ?: showList() }
 
     private fun edit(t: Theme) {
         editing = t.ref; theme = t; dirty = false
@@ -221,7 +221,7 @@ open class ThemePreferences : Activity() {
         fun button(label: String, kind: Int, action: () -> Unit) = Ui.button(this, label, kind, action).apply { setPadding(dp(16f), 0, dp(16f), 0) }
         fun lp() = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(8f) }
         buttons.addView(button(str("theme_font", "Font"), AppUi.BTN_OUTLINED) { chooseFont(t) }, lp())
-        if (!t.readonly) buttons.addView(button(str("generic_delete", "Delete"), AppUi.BTN_DESTRUCTIVE) { confirmDelete(t) }, lp())
+        buttons.addView(button(str("generic_delete", "Delete"), AppUi.BTN_DESTRUCTIVE) { confirmDelete(t) }, lp())
         buttons.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         buttons.addView(button(str("generic_cancel", "Cancel"), AppUi.BTN_OUTLINED) { discard() }, lp())
         buttons.addView(button(str("generic_save", "Save"), AppUi.BTN_PRIMARY) { save(t, editor.name(), editor.author()) },
@@ -244,31 +244,32 @@ open class ThemePreferences : Activity() {
     }
 
     /**
-     * TFONT1: wybór czcionki motywu wg hierarchii – czcionki motywu „(motyw)”, czcionki z „Własnych czcionek”,
-     * „Przywróć domyślną” (czcionka edytora). Pliki czcionek dodaje tylko plugin.
+     * TFONT1: wybór czcionki motywu – czcionki motywu „(motyw)”, ogólnodostępne (pluginy, „Własne czcionki”; wybór nie dopisuje ich
+     * do czcionek motywu), „Przywróć domyślną” (czcionka edytora). Pliki czcionek dodaje tylko plugin.
      */
     private fun chooseFont(theme: Theme) {
         val fonts = theme.getFonts()
         val declared = ThemeFonts.entries(fonts)
-        // na liście tylko czcionki, których można użyć: niepobrane (Google) i nieistniejące wpisy są ukryte
-        val own = declared.filter { entry ->
+        val owned = ThemeFonts.allOwned(this)
+        val public = CustomFonts.list(this).filter { it !in owned }.map { CustomFonts.PREFIX + it } + Plugins.fonts(this).map { it.value }
+        fun shared(entry: String) = ThemeFonts.shared(entry, public) { Plugins.fontNamed(this, it) }
+        // na liście tylko czcionki motywu, których można użyć: niepobrane (Google) i nieistniejące wpisy są ukryte
+        val own = declared.filter { shared(it) == null }.filter { entry ->
             com.code.ide.util.FontUtils.spec(this, entry)?.let { com.code.ide.util.GoogleFonts.typeface(this, it) != null }
                 ?: (com.code.ide.util.FontUtils.themeTypeface(this, listOf(entry)) != null)
         }
-        val owned = ThemeFonts.allOwned(this)
-        val user = CustomFonts.list(this).filter { it !in owned }.map { CustomFonts.PREFIX + it }.plus(Plugins.fonts(this).map { it.value }).filter { it !in own && it !in declared }
         val suffix = str("theme_font_theme_suffix", "(theme)")
         prefetch(declared)   // dociągnięcie brakujących (pojawią się po ponownym otwarciu okna)
         // stała kolejność w oknie (wybór przesuwa wpis na początek listy motywu, ale nie w oknie): wg etykiety
         val ownSorted = own.sortedBy { ThemeFonts.label(it).lowercase() }
-        val userSorted = user.sortedBy { ThemeFonts.label(it).lowercase() }
-        val labels = ownSorted.map { ThemeFonts.label(it) + " " + suffix } + userSorted.map { ThemeFonts.label(it) } + str("theme_font_default", "Restore default (editor font)")
-        val values: List<String?> = ownSorted + userSorted + listOf(null)
-        val checked = if (ThemeFonts.usesEditorFont(fonts) || own.isEmpty()) values.size - 1 else values.indexOf(own.first()).coerceAtLeast(0)
+        val publicSorted = public.sortedBy { ThemeFonts.label(it).lowercase() }
+        val labels = ownSorted.map { ThemeFonts.label(it) + " " + suffix } + publicSorted.map { ThemeFonts.label(it) } + str("theme_font_default", "Restore default (editor font)")
+        val values: List<String?> = ownSorted + publicSorted + listOf(null)
+        val used = if (ThemeFonts.usesEditorFont(fonts)) null else declared.firstNotNullOfOrNull { shared(it) ?: it.takeIf { e -> e in own } }
         AppUi.show(AlertDialog.Builder(this)
             .setTitle(str("theme_font", "Font"))
-            .setSingleChoiceItems(labels.toTypedArray<CharSequence>(), checked) { d, which ->
-                theme.setFonts(if (values[which] == null && declared.isEmpty()) emptyList() else ThemeFonts.choose(fonts, values[which]))
+            .setSingleChoiceItems(labels.toTypedArray<CharSequence>(), values.indexOf(used)) { d, which ->
+                theme.setFonts(ThemeFonts.choose(fonts, values[which]) { shared(it) != null })
                 dirty = true
                 themeEditor?.refresh()
                 d.dismiss()

@@ -15,6 +15,7 @@ import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.ScrollView
+import android.widget.Switch
 import android.widget.Toast
 import com.code.ide.emmet.EmmetSnippets
 import com.code.ide.emmet.SnippetData
@@ -38,6 +39,11 @@ import java.io.IOException
 class PluginsActivity : FileTransferActivity() {
     private lateinit var list: LinearLayout
     private var dialog: AlertDialog? = null
+
+    /** Wiersz z przełącznikiem pluginu: po zmianie odświeżany w miejscu (przebudowa listy ucinała animację przełącznika). */
+    private class Toggle(val row: ListRows.Row, val switch: Switch, val info: String)
+    private val toggles = HashMap<String, Toggle>()
+
     private val id: String? by lazy { intent.getStringExtra(EXTRA_ID) }
     private val legacy: Boolean by lazy { intent.getBooleanExtra(EXTRA_LEGACY, false) }
     private val main get() = id == null && !legacy
@@ -91,7 +97,7 @@ class PluginsActivity : FileTransferActivity() {
     }
 
     private fun rebuild() {
-        list.removeAllViews()
+        list.removeAllViews(); toggles.clear()
         when {
             legacy -> legacy()
             id != null -> Plugins.store(this).find(id!!)?.let(::details) ?: run { finish(); return }
@@ -111,7 +117,7 @@ class PluginsActivity : FileTransferActivity() {
             val m = p.manifest
             val name = if (m.integrated) m.name else m.name + "  " + m.version
             val info = (if (m.integrated) listOf(t("plugins_integrated")) else listOf(m.author)) + counts(p.content.counts)
-            row(null, name, reason(p) ?: info.joinToString(" · "), toggle(p)) {
+            toggleRow(p, name, info.joinToString(" · ")) {
                 startActivity(Intent(this, PluginsActivity::class.java).putExtra(EXTRA_ID, p.id))
             }
         }
@@ -127,27 +133,44 @@ class PluginsActivity : FileTransferActivity() {
     /** Dlaczego włączony plugin nie działa; null – działa albo wyłączony ręcznie. */
     private fun reason(p: PluginStore.Plugin): String? = p.missing.takeIf { it.isNotEmpty() }?.let { t("plugins_missing", it.sorted().joinToString()) }
 
-    private fun toggle(p: PluginStore.Plugin): View = AppUi.switch(this).apply {
+    private fun toggleRow(p: PluginStore.Plugin, title: String, info: String, click: (() -> Unit)? = null) {
+        val switch = toggle(p)
+        val row = ListRows.row(this, null, title, reason(p) ?: info, switch, click = click)
+        toggles[p.id] = Toggle(row, switch, info)
+        list.addView(row.view)
+    }
+
+    /** Stan przełączników i opisy według magazynu, bez wymiany widoków. */
+    private fun refreshToggles() {
+        for (p in Plugins.store(this).list()) toggles[p.id]?.let { r ->
+            val sub = reason(p) ?: r.info
+            r.row.sub.text = sub
+            r.row.sub.visibility = if (sub.isEmpty()) View.GONE else View.VISIBLE
+            r.switch.isChecked = p.state.enabled
+        }
+    }
+
+    private fun toggle(p: PluginStore.Plugin): Switch = AppUi.switch(this).apply {
         isChecked = p.state.enabled
         contentDescription = p.manifest.name
         setOnCheckedChangeListener { _, on ->
             val lost = if (on) emptyList() else Plugins.store(context).dependents(p.id)
-            if (on == p.state.enabled) return@setOnCheckedChangeListener
+            if (on == Plugins.store(context).find(p.id)?.state?.enabled) return@setOnCheckedChangeListener
             if (lost.isEmpty()) setEnabled(p, on)
             else ask(AppUi.title(AlertDialog.Builder(this@PluginsActivity), t("plugins_disable_title", p.manifest.name))
                 .setMessage(alsoOff(lost))
                 .setPositiveButton(t("plugins_disable")) { _, _ -> setEnabled(p, false) }
                 .setNegativeButton(android.R.string.cancel) { d, _ -> d.cancel() }
-                .setOnCancelListener { rebuild() })
+                .setOnCancelListener { refreshToggles() })
         }
     }
 
-    private fun setEnabled(p: PluginStore.Plugin, on: Boolean) = change { Plugins.setEnabled(this, p.id, on) }
+    private fun setEnabled(p: PluginStore.Plugin, on: Boolean) = change(::refreshToggles) { Plugins.setEnabled(this, p.id, on) }
 
-    /** Zmiana zapisywana na dysku; potem lista od nowa (także po błędzie – przełącznik wraca). */
-    private fun change(work: () -> Unit) {
+    /** Zmiana zapisywana na dysku; potem [show] – domyślnie lista od nowa (także po błędzie – przełącznik wraca). */
+    private fun change(show: () -> Unit = ::rebuild, work: () -> Unit) {
         try { work() } catch (e: IOException) { AppLog.e("CodeIDE", "pluginy", e); toast(t("plugins_save_failed")) }
-        list.post { if (!isFinishing && !isDestroyed) rebuild() }
+        list.post { if (!isFinishing && !isDestroyed) show() }
     }
 
     private fun alsoOff(lost: List<PluginStore.Plugin>) = t("plugins_also_off", lost.joinToString { it.manifest.name })
@@ -158,7 +181,7 @@ class PluginsActivity : FileTransferActivity() {
         val m = p.manifest
         row(null, t("plugins_version", m.version), m.author + if (m.integrated) " · " + t("plugins_integrated") else "")
         if (m.description.isNotEmpty()) list.addView(ListRows.note(this, m.description))
-        row(null, t("plugins_enabled"), reason(p) ?: t("plugins_enabled_summary"), toggle(p))
+        toggleRow(p, t("plugins_enabled"), t("plugins_enabled_summary"))
         section("plugins_themes", p.themes().map { (name, d) -> name to if (d.readonly) t("plugins_readonly") else null })
         val public = Plugins.publicFonts(p.content)
         section("plugins_fonts", m.fonts.map { (name, source) ->
@@ -227,7 +250,7 @@ class PluginsActivity : FileTransferActivity() {
         setOnClickListener {
             ask(AppUi.destructiveTitle(AlertDialog.Builder(context), t("plugins_item_remove_title", name))
                 .apply { if (lost.isNotEmpty()) setMessage(alsoOff(lost)) }
-                .setPositiveButton(t("plugins_remove_yes")) { _, _ -> change(remove) }
+                .setPositiveButton(t("plugins_remove_yes")) { _, _ -> change(work = remove) }
                 .setNegativeButton(android.R.string.cancel, null))
         }
     }

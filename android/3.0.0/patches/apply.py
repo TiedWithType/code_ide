@@ -433,7 +433,7 @@ FEATURE_STRINGS = {
         'plugin_err_snippets_bad': 'Invalid snippets file. %1$s', 'plugin_limit_zip': 'ZIP file up to 32 MB', 'plugin_limit_unpacked': 'up to 64 MB after unpacking',
         'plugin_limit_entries': 'up to 500 files', 'plugin_limit_themes': '32 themes', 'plugin_limit_syntax': '32 syntax modes', 'plugin_limit_fonts': '10 font files',
         'plugin_limit_font_size': '5 MB per font', 'plugin_limit_snippets': '300 snippets and code blocks', 'plugin_limit_snippets_total': '256 Ki characters of snippets and code blocks', 'plugin_limit_size': 'the file is too large',
-        'plugin_legacy': 'Imported earlier', 'theme_readonly': 'Read-only theme – only its font can be changed.',
+        'plugin_legacy': 'Imported earlier',
         'preview_title': 'Preview', 'preview_failed': 'Preview is unavailable – check Android System WebView',
         'preview_unsupported': 'Preview works for HTML, Markdown and SVG', 'preview_too_big': 'The document is too large to preview',
         'preview_svg_bad': 'This SVG cannot be displayed – check the code, also the xmlns attribute',
@@ -513,7 +513,7 @@ FEATURE_STRINGS = {
         'plugin_err_snippets_bad': 'Niepoprawny plik snippetów. %1$s', 'plugin_limit_zip': 'plik ZIP do 32 MB', 'plugin_limit_unpacked': 'po rozpakowaniu do 64 MB',
         'plugin_limit_entries': 'do 500 plików', 'plugin_limit_themes': '32 motywy', 'plugin_limit_syntax': '32 składnie', 'plugin_limit_fonts': '10 plików czcionek',
         'plugin_limit_font_size': '5 MB na czcionkę', 'plugin_limit_snippets': '300 snippetów i bloków kodu', 'plugin_limit_snippets_total': '256 Ki znaków snippetów i bloków kodu', 'plugin_limit_size': 'za duży plik',
-        'plugin_legacy': 'Zaimportowane wcześniej', 'theme_readonly': 'Motyw tylko do odczytu – możesz zmienić tylko czcionkę.',
+        'plugin_legacy': 'Zaimportowane wcześniej',
         'preview_title': 'Podgląd', 'preview_failed': 'Podgląd niedostępny – sprawdź Android System WebView',
         'preview_unsupported': 'Podgląd działa dla HTML, Markdown i SVG', 'preview_too_big': 'Dokument jest za duży na podgląd',
         'preview_svg_bad': 'Nie można wyświetlić tego SVG – sprawdź kod, także atrybut xmlns',
@@ -612,7 +612,7 @@ RENAME = {'values': {
                      'custom_font_manage_summary': 'Fonts from plugins – view', 'custom_font_empty': 'No fonts from plugins yet',
                      'custom_modes_summary': 'Syntax modes from plugins – view', 'custom_modes_empty': 'No syntax modes from plugins yet',
                      'theme_copy_builtin': 'Copy theme…', 'theme_copy_builtin_summary': 'Start from one of the existing themes',
-                     'pref_theme_summary': 'Choose a color theme, create or edit your own',
+                     'pref_theme_summary': 'Choose a color theme',
                      'update_no_release': 'No release published yet',  # CLEAN2: bez „kanału”
                      'storage_summary': 'All-files access, folders from other apps, app storage and cache',  # STOR3
                      'storage_app_note': 'The app’s private files folder; internal files (open tabs, fonts, temporary copies) are hidden. '
@@ -627,7 +627,7 @@ RENAME = {'values': {
                         'custom_font_manage_summary': 'Czcionki z pluginów – podgląd', 'custom_font_empty': 'Brak czcionek z pluginów',
                         'custom_modes_summary': 'Tryby składni z pluginów – podgląd', 'custom_modes_empty': 'Brak trybów składni z pluginów',
                         'theme_copy_builtin': 'Kopiuj motyw…', 'theme_copy_builtin_summary': 'Zacznij od jednego z istniejących motywów',
-                        'pref_theme_summary': 'Wybierz motyw kolorystyczny, utwórz lub edytuj własny',
+                        'pref_theme_summary': 'Wybierz motyw kolorystyczny',
                         'update_no_release': 'Brak opublikowanego wydania',
                         'storage_summary': 'Dostęp do plików, foldery z innych aplikacji, pamięć aplikacji i podręczna',
                         'storage_app_note': 'Prywatny folder plików Code IDE; pliki wewnętrzne (otwarte karty, czcionki, kopie robocze) są '

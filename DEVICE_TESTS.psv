@@ -64,3 +64,6 @@
 64|n|3.0.0|pluginy|Edytor z czcionką Google z pluginu: po usunięciu pluginu czcionka domyślna, po ponownym imporcie pobiera się sama i wraca
 65|n|3.0.0|pluginy|„Zapisz” bez zmian w motywie z pluginu: przy usuwaniu pluginu nie ma informacji o Twoich zmianach
 66|n|3.0.0|pluginy|Aktualizacja pluginu do wersji bez składni, z której korzysta inny plugin, wymienia w oknie plugin, który się wyłączy
+67|n|3.0.0|motywy|Wygląd → Motyw ma opis „Wybierz motyw kolorystyczny”; Kreator motywów pokazuje tylko motywy własne i edytowalne z pluginów (bez systemowych), a wybór motywu nadal pokazuje wszystkie
+68|n|3.0.0|motywy|Kreator motywów → motyw własny → Czcionka: po wyborze DM Mono, potem Space Mono żadna nie dostaje dopisku „(motyw)”; zaznaczona jest ostatnio wybrana, „Przywróć domyślną” działa
+69|n|3.0.0|pluginy|Przełącznik pluginu na liście i w szczegółach przesuwa się płynnie jak w Ustawieniach; „Anuluj” w pytaniu o wyłączenie płynnie go cofa

@@ -13,7 +13,7 @@ import java.util.Locale
 
 /**
  * Motyw edytora: motyw aplikacji, własne (filesDir/themes/<id>.json, format [ThemeJson]) i z działających pluginów. [ref] – patrz [ThemeRef].
- * [readonly] – motyw z pluginu: działa tylko wybór czcionki; [plugin] – nazwa pluginu (null = aplikacja albo własny).
+ * [readonly] – motyw z pluginu: nie do edycji ani kopiowania; [plugin] – nazwa pluginu (null = aplikacja albo własny).
  */
 class Theme private constructor(val ref: String, val name: String, val author: String?, private val source: ThemeJson.Data, val plugin: String?) {
     private var background = source.background
@@ -86,7 +86,7 @@ class Theme private constructor(val ref: String, val name: String, val author: S
                 plugins = store.list().filter { it.active }.flatMap { p ->
                     p.themes().map { (key, d) ->
                         val fonts = d.fonts.map { Plugins.themeFont(p, it) }
-                        val name = if (p.state.themes[key] != null && !d.readonly) d.name ?: key else key   // nazwa zmieniona w edytorze motywu
+                        val name = if (!d.readonly && p.state.themes[key] != null) d.name ?: key else key   // nazwa zmieniona w edytorze motywu
                         Theme(Plugins.ref(p.id, key), name, d.author ?: p.manifest.author,
                             ThemeJson.Data(d.name, -1, d.background, d.colors, d.author, fonts, d.readonly), p.manifest.name)
                     }

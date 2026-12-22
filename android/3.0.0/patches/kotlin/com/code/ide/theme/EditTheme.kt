@@ -44,8 +44,8 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
     private lateinit var authorEdit: EditText
 
     /** Nazwa i autor z pól edytora (puste = brak). */
-    fun name(): String? = if (theme.readonly) theme.name else ThemeIO.clean(nameEdit.text)
-    fun author(): String? = if (theme.readonly) theme.author else ThemeIO.clean(authorEdit.text)
+    fun name(): String? = ThemeIO.clean(nameEdit.text)
+    fun author(): String? = ThemeIO.clean(authorEdit.text)
 
     private val swatches = HashMap<Int, View>()   // -1 = tło
     private val hexes = HashMap<Int, TextView>()
@@ -70,16 +70,6 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
             setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
         }
         preview = ThemeCard(context)
-        if (theme.readonly) {   // motyw z pluginu tylko do odczytu: podgląd i wybór czcionki na pasku ekranu
-            body.addView(preview, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8f) })
-            body.addView(TextView(context).apply {
-                text = AppUi.text(context, "theme_readonly")
-                setTextColor(Ui.secondary(context))
-                setPadding(0, dp(12f), 0, 0)
-            })
-            refresh()
-            return body
-        }
         fun field(hint: String, value: CharSequence?) = EditText(context).apply {
             this.hint = hint
             setSingleLine()
