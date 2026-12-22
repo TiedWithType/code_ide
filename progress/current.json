@@ -1,35 +1,17 @@
 {
- "last_commit": "4268669",
+ "last_commit": "",
  "current_commit": "",
- "progress": 100,
+ "progress": 0,
  "step_0": {
-  "desc": "MD-VIEW (3.1.0): jeden pełny ekran PreviewActivity dla podglądu .md i opisu zmian (przycisk OK/Aktualizuj), konwerter Markdown napisany od nowa, kod w kolorach motywu edytora",
-  "done": true,
+  "desc": "SYN-EXT (3.2.0): 19 rzadkich trybów składni poza APK jako plugin do pobrania w docs/plugins (progress, lilypond, osql, stata, apdl, foxpro, pvwave, maple, cfscript, coldfusion, gcbasic, povray, i4gl, pl1, rebol, omnimark, clips, logtalk, inform): ok. −91 KB w APK (pomiar 2026-12-22), pozostałe tryby z nich nie korzystają; opis w pomocy i w notatkach wydania, że bez pluginu te pliki nie mają kolorów",
+  "done": false,
   "source": "owner 2026-12-22",
-  "release": "3.1.0"
+  "release": "3.2.0"
  },
  "step_1": {
-  "desc": "PREVIEW2 (3.1.0): podgląd JSON jako drzewo i CSV jako tabela",
-  "done": true,
-  "source": "owner 2026-12-21 („narazie A, reszta trafia jako next”)",
-  "release": "3.1.0"
- },
- "step_2": {
-  "desc": "HELP-VER (3.1.0): numer i nazwa kodowa w całej pomocy z VERSION/CODENAME (apply.py help_version), kontrola w check_apk.sh – 3.0.0 pokazywało “Quill”",
-  "done": true,
-  "source": "owner 2026-12-22 (zrzut strony głównej pomocy)",
-  "release": "3.1.0"
- },
- "step_3": {
-  "desc": "INDENT1 (3.1.0): wcięcie tab/spacje (1–9) z ustawień w całym edytorze – Tab, Emmet, bloki, wklejanie, formatowanie JSON",
-  "done": true,
+  "desc": "UPD-SCREEN (3.2.0): test na telefonie ekranu „Dostępna wersja …” z przyciskiem Aktualizuj (DEVICE_TESTS 1, przeniesiony z 3.1.0 – widoczny dopiero, gdy jest wersja nowsza od zainstalowanej)",
+  "done": false,
   "source": "owner 2026-12-22",
-  "release": "3.1.0"
- },
- "step_4": {
-  "desc": "AUDYT 3.1.0: poprawki poprawności (zapis content://, karty, cofanie, zamiana, wcięcia bloków, limity podglądów) i rozmiar APK −22% (tryby v3, reguły R8)",
-  "done": true,
-  "source": "owner 2026-12-22 („dokładny audyt całego kodu z propozycjami poprawek w celu zmniejszenia apk”)",
-  "release": "3.1.0"
+  "release": "3.2.0"
  }
 }
