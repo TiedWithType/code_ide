@@ -1,7 +1,7 @@
 # Smoke test APK na emulatorze (TEST-AUTO1, progress/proposal.json step_18): build.yml → artefakt „apk” → emulator Android 34 x86_64
 # (KVM na ubuntu-latest): instalacja poprzedniego Release APK, install -r nowego, start, plik tekstowy, fałszywy PDF, obrót.
 # Wyniki (zrzuty, logcat) jako artefakt „emulator-smoke”. Nie zmienia statusu w DEVICE_TESTS.psv (tylko test na telefonie).
-# Uwaga: build.yml podpisuje APK sekretami – w PR z forka sekretów brak, build się nie powiedzie (oczekiwane).
+# Bez klucza wydań: build.yml podpisuje nowy i poprzedni APK tym samym kluczem jednorazowym (CI-HARD).
 name: emulator-smoke
 on:
   workflow_dispatch:
@@ -13,7 +13,6 @@ concurrency:
 jobs:
   build:
     uses: ./.github/workflows/build.yml
-    secrets: inherit
     permissions:
       contents: read
   smoke:
@@ -35,15 +34,10 @@ jobs:
         with:
           name: apk
           path: ${{ runner.temp }}/apk
-      - name: Poprzedni Release APK
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Poprzednie i nowe APK
         run: |
-          REL=$(ls -d android/[0-9]*.[0-9]*.[0-9]* | sort -V | tail -1)
-          PREV=$(sed -n "s/^PREV = '\\([^']*\\)'.*/\\1/p" "$REL/patches/apply.py")
-          [ -n "$PREV" ] || { echo "::error::brak PREV w $REL/patches/apply.py"; exit 1; }
-          gh release download "v$PREV" -R "$GITHUB_REPOSITORY" -p Code.IDE.apk -O "$RUNNER_TEMP/prev.apk"
-          cp "$RUNNER_TEMP/apk/Code.IDE.apk" "$RUNNER_TEMP/new.apk"
+          mv "$RUNNER_TEMP/apk/prev.apk" "$RUNNER_TEMP/prev.apk"
+          mv "$RUNNER_TEMP/apk/Code.IDE.apk" "$RUNNER_TEMP/new.apk"
           mkdir -p shots
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d   # v2.38.0
         with:

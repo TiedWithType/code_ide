@@ -8,7 +8,7 @@ progress/previous.json|ostatnio ukończone zadanie
 progress/next.json|kolejka niedokończonych zadań
 progress/proposal.json|odłożone propozycje
 DEVICE_TESTS.psv|points to check on a phone
-README.md|release description (EN+PL, GitHub), screenshots of 2.0.0 docs/screenshots/, docs/README.md = pluginy z docs/plugins i format pliku
+README.md|release description (EN+PL, GitHub), screenshots of 2.0.0 docs/screenshots/, plugins/README.md = pluginy repozytorium, format pliku, config.json i własne repozytorium
 tools/setup_toolchain.sh|apktool, build-tools 35, android-34, R8, kotlinc, jEdit 5.5 → env.sh
 tools/check_apk.sh|wszystkie kontrole zbudowanego APK (wersja, podpis, zipalign, verify_links, D8, tryby, regresja, Emmet, host)
 tools/verify_release.sh|published Release check (tag=main, asset, version, cert; optional notes file)
@@ -181,6 +181,14 @@ android/3.1.0/patches/apply.py help_version|HELP-VER: numer i nazwa kodowa w ass
 K/textops/Indents.kt|INDENT1: jednostka wcięcia z ustawień (unit, 1–9), zamiana wcięć (convert) przy wklejaniu (ObservableEditText.onReceiveContent, commitText → EditorAssist.pasted) i w blokach (CodeBlocks.tabs); Emmet: reindent w android/emmet/src/snippets.ts
 android/3.1.0/patches/build_kotlin.sh|reguły R8: zachowane tylko klasy z manifestu i układów, serializowane (compat, document, fs, storage) i użyte przez tools/engine; bez zaciemniania; numery linii śladów w OUT.apk.map (Retrace)
 K/util/GoogleFonts.kt|3.2.0 GFONT2: pobranie do files/gfonts – Usługi Google Play, potem fonts.googleapis.com (spis Play jest niepełny); kody błędów → google_font_err_*; download() blokuje (wątek roboczy)
-K/plugin/PluginsActivity.kt Fetch|3.2.0 GFONT2: czcionki google: pobierane przed instalacją pluginu (x/y, ponów, zainstaluj mimo to); stan w companion przeżywa obrót
+K/plugin/PluginInstallActivity.kt Fetch|3.2.0 GFONT2: czcionki google: pobierane przed instalacją pluginu (x/y, ponów, zainstaluj mimo to); stan w companion przeżywa obrót
 K/util/CustomFonts.kt recover|znacznik awarii wczytania czcionki sprawdzany raz na proces (później to wczytywanie w innym wątku)
 android/3.2.0/patches/apply.py round_icons|SIZE-ICONS: ścieżki ikon w liczbach całkowitych siatki 960
+K/plugin/PluginInstallActivity.kt|3.3.0: wspólna baza ekranów Pluginy i Przeglądaj pluginy – praca w tle (stage → Staged), okno podsumowania, czcionki, message(); stan w companion przeżywa obrót
+K/plugin/PluginCatalogActivity.kt|3.3.0 PLUG-BROWSE: przeglądarka (szukanie, filtr rodzaju, aktualizacje/niezainstalowane/zainstalowane, szczegóły) i ekran Repozytoria (EXTRA_REPOS)
+K/plugin/PluginCatalog.kt|3.3.0: config.json repozytorium bez Androida (address, label, resolve ścieżki ZIP, parse z pomijaniem błędnych, updates, matches); test PluginCatalog
+K/plugin/PluginRepos.kt|3.3.0 PLUG-REPOS: lista repozytoriów użytkownika, pamięć podręczna spisów, aktualizacje, pobieranie ZIP-a
+K/util/Https.kt|3.3.0: wspólne pobieranie (tylko https, do 5 przekierowań, każdy host sprawdzany, limit rozmiaru) dla Updater i PluginRepos
+plugins/|3.3.0 PLUG-ORG: źródła i ZIP-y pluginów, template/, config.json; budowanie i kontrola: tools/pack_plugins.py
+android/3.3.0/patches/apply.py add_screens|ikony res/drawable/ic_set_*.xml i PluginCatalogActivity w manifeście
+K/settings/ThemePreferences.kt|3.3.0 THEME-MENU: EXTRA_MODE PICK/CREATE/EDIT, lista z grupami; nowy motyw to szkic (ThemeIO.draft), plik dopiero po Zapisz

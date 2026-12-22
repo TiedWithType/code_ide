@@ -22,7 +22,7 @@
 ### 3.2.0 “Typecase”
 - **Google fonts in plugins** are downloaded and checked during installation, with progress and a clear reason when one fails; fonts missing from Google Play services (e.g. Geom) work too.
 - **Comment (Ctrl+/)** works again in every language that has comments, also in syntax modes from plugins.
-- **11% smaller APK** – 19 rare languages moved to the [Rare languages](docs/plugins/rare-languages.zip) plugin; without it these files have no colours.
+- **11% smaller APK** – 19 rare languages moved to the [Rare languages](plugins/syntax/rare-languages.zip) plugin; without it these files have no colours.
 
 ### 3.1.0 “Typecase”
 - **Previews** – Markdown rewritten, JSON as a foldable tree, CSV as a table.
@@ -51,24 +51,7 @@ Edit UTF-8 text and code with tabs, undo/redo, line actions (move, duplicate, so
 No code completion, linting, building or running code; no Git (pair it with a Git app), terminal or search across files; no editing of non-UTF-8 files or files over 1 MB; no split view, multiple cursors or code folding. Planned for 2.x: select next occurrence, jump to matching bracket, JSON formatting, symbol navigation.
 
 ### Plugins
-Themes, fonts, syntax modes, Emmet snippets and code blocks are added as one ZIP: **Settings → Plugins → Import plugin (ZIP)**. Your own can be saved there with **Export as plugin**. Ready-made plugins, instructions and the file format: [docs/README.md](docs/README.md).
-
-- [Starter pack](docs/plugins/starter-pack.zip) – 5 themes, 4 syntax modes, 69 Emmet snippets, 135 code blocks
-- [Rare languages](docs/plugins/rare-languages.zip) – 19 less common languages (from 3.2.0; earlier versions have them built in)
-- [Preset](docs/plugins/preset.zip) – 137 snippets and blocks for 12 languages
-- [Visual Impressions](docs/plugins/visual-impressions.zip) – 8 dark themes
-- [Example plugin](docs/plugins/example.zip) – a template with one item of every kind; its shortcuts:
-
-| Language | Shortcut | Kind | Expands to |
-|---|---|---|---|
-| html | `css` | Emmet | `<link rel="stylesheet" href="…">` |
-| html | `load:<as>` | Emmet | `<link rel="preload" as="…" href="…">`; `load:script` → `as="script"` |
-| html | `module` | Emmet | `<script type="module" src="…"></script>` |
-| css | `d<x>` | text | `display: …`; `dflex` → `display: flex` |
-| typescript | `@<decorator>-<name>` | code block | a header comment, then `@decorator() class name { }` (`@component-card` → `@component() class card`) |
-| typescript | `class:<name>:<T>` | code block | `export class name extends <T> { }` |
-
-`<x>`/`<name>` in a shortcut are variables: whatever you type there is inserted into the body (the older `${name}` form still works; a literal `<T>` around a variable is written `<<T>>`). `${0}` is the final caret position; `${1:text}` is a Tab-able field.
+Themes, fonts, syntax modes, Emmet snippets and code blocks come as plugins. From 3.3.0 you can search, install and update them in **Settings → Plugins → Browse plugins**, also from repositories by other authors; a ZIP file can be imported there too. Your own can be saved with **Export as plugin**. Ready-made plugins, a template, the file format and how to publish your own repository: [plugins/README.md](plugins/README.md).
 
 ### Updates
 Only stable [Releases](../../releases) `vX.Y.Z`, tested on a phone before publishing. The app checks for a new release in Settings → Updates (also in the menu) and can ask before updating or update in the background. See [VERSIONING.md](VERSIONING.md).
@@ -86,7 +69,7 @@ Sources of one release: `android/<version>/` (`build.sh`, `patches/apply.py`, Ko
 ### 3.2.0 „Typecase”
 - **Czcionki Google w pluginach** pobierają się i są sprawdzane przy instalacji, z postępem i konkretnym powodem błędu; działają też te, których nie mają Usługi Google Play (np. Geom).
 - **Komentarz (Ctrl+/)** znów działa w każdym języku, który ma komentarze, także w składniach z pluginów.
-- **APK mniejszy o 11%** – 19 rzadkich języków jest w pluginie [Rare languages](docs/plugins/rare-languages.zip); bez niego takie pliki nie mają kolorów.
+- **APK mniejszy o 11%** – 19 rzadkich języków jest w pluginie [Rare languages](plugins/syntax/rare-languages.zip); bez niego takie pliki nie mają kolorów.
 
 ### 3.1.0 „Typecase”
 - **Podglądy** – Markdown napisany od nowa, JSON jako zwijane drzewo, CSV jako tabela.
@@ -115,24 +98,7 @@ Edycja tekstu i kodu UTF-8 w kartach, cofanie/ponawianie, akcje na liniach (prze
 Bez podpowiadania kodu, lintowania, budowania i uruchamiania; bez Gita (używaj z aplikacją Git), terminala i szukania w wielu plikach; bez edycji plików spoza UTF-8 i plików ponad 1 MB; bez podziału ekranu, wielu kursorów i zwijania kodu. W planie 2.x: zaznacz następne wystąpienie, skok do pary nawiasu, formatowanie JSON, nawigacja po symbolach.
 
 ### Pluginy
-Motywy, czcionki, składnie, snippety Emmet i bloki kodu dodaje się jednym plikiem ZIP: **Ustawienia → Pluginy → Importuj plugin (ZIP)**. Własne zapiszesz tam przez **Eksportuj jako plugin**. Gotowe pluginy, instrukcja i format plików: [docs/README.md](docs/README.md#polski).
-
-- [Pakiet startowy](docs/plugins/starter-pack.zip) – 5 motywów, 4 składnie, 69 snippetów Emmet, 135 bloków kodu
-- [Rzadkie języki](docs/plugins/rare-languages.zip) – 19 rzadszych języków (od 3.2.0; wcześniejsze wersje mają je wbudowane)
-- [Preset](docs/plugins/preset.zip) – 137 snippetów i bloków dla 12 języków
-- [Visual Impressions](docs/plugins/visual-impressions.zip) – 8 ciemnych motywów
-- [Plugin przykładowy](docs/plugins/example.zip) – wzór z jednym elementem każdego rodzaju; jego skróty:
-
-| Język | Skrót | Rodzaj | Rozwija się do |
-|---|---|---|---|
-| html | `css` | Emmet | `<link rel="stylesheet" href="…">` |
-| html | `load:<as>` | Emmet | `<link rel="preload" as="…" href="…">`; `load:script` → `as="script"` |
-| html | `module` | Emmet | `<script type="module" src="…"></script>` |
-| css | `d<x>` | tekst | `display: …`; `dflex` → `display: flex` |
-| typescript | `@<decorator>-<name>` | blok kodu | komentarz nagłówkowy, potem `@decorator() class name { }` (`@component-card` → `@component() class card`) |
-| typescript | `class:<name>:<T>` | blok kodu | `export class name extends <T> { }` |
-
-`<x>`/`<name>` w skrócie to zmienne: wpisany tekst trafia do treści (starsza forma `${name}` nadal działa; dosłowne `<T>` wokół zmiennej zapisuje się `<<T>>`). `${0}` to końcowa pozycja kursora, `${1:tekst}` — pole przełączane Tabem.
+Motywy, czcionki, składnie, snippety Emmet i bloki kodu dodaje się jako pluginy. Od 3.3.0 można je wyszukać, zainstalować i zaktualizować w **Ustawienia → Pluginy → Przeglądaj pluginy**, także z repozytoriów innych autorów; działa też import pliku ZIP. Własne zapiszesz przez **Eksportuj jako plugin**. Gotowe pluginy, szablon, format plików i opis własnego repozytorium: [plugins/README.md](plugins/README.md#polski).
 
 ### Aktualizacje
 Tylko stabilne [Releases](../../releases) `vX.Y.Z`, sprawdzone na telefonie przed publikacją. Aplikacja sprawdza nowe wydanie w Ustawieniach → Aktualizacje (także w menu) i może pytać przed aktualizacją albo aktualizować się w tle. Zob. [VERSIONING.md](VERSIONING.md).

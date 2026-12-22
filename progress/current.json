@@ -21,27 +21,51 @@
  },
  "step_3": {
   "desc": "PLUG-ORG (3.3.0): pluginy na repo we własnym katalogu z podkatalogami; scalone: snippety i bloki w jeden plugin, własne motywy z czcionkami w jeden, paczki czcionek niezwiązanych z motywami w jeden; autor Code IDE; działający stary adres docs/plugins/rare-languages.zip (linkuje do niego pomoc i opis 3.2.0)",
-  "done": false,
+  "done": true,
   "source": "owner 2026-12-22 (organizacja pluginów i motywów, „do 3.3.0”)",
   "release": "3.3.0"
  },
  "step_4": {
   "desc": "THEME-NEW (3.3.0): Stwórz motyw otwiera od razu okno tworzenia, Anuluj nie zostawia motywu (dziś motyw powstaje w pliku przed edycją)",
-  "done": false,
+  "done": true,
   "source": "owner 2026-12-22 (organizacja pluginów i motywów, „do 3.3.0”)",
   "release": "3.3.0"
  },
  "step_5": {
   "desc": "THEME-MENU (3.3.0): nagłówek Motywy z opcjami Wybierz motyw, Stwórz motyw, Edytuj motyw; wybór i edycja to jedno okno z grupami i flagą trybu",
-  "done": false,
+  "done": true,
   "source": "owner 2026-12-22 (organizacja pluginów i motywów, „do 3.3.0”)",
   "release": "3.3.0"
  },
  "step_6": {
   "desc": "SET-CARDS (3.3.0): Wygląd i Edytor z nagłówkami grup i ikonami, jednolicie z resztą ustawień",
-  "done": false,
+  "done": true,
   "source": "owner 2026-12-22 (organizacja pluginów i motywów, „do 3.3.0”)",
   "release": "3.3.0"
  },
- "progress": 0
+ "step_7": {
+  "desc": "PLUG-BROWSE (3.3.0): przeglądarka pluginów – wyszukiwanie, filtr rodzaju, instalacja i aktualizacje z plugins/config.json",
+  "done": true,
+  "source": "owner 2026-12-22 (odpowiedzi do planu 3.3.0)",
+  "release": "3.3.0"
+ },
+ "step_8": {
+  "desc": "PLUG-REPOS (3.3.0): repozytoria innych autorów na osobnym ekranie, ten sam układ i config.json (nazwa, autor, ścieżka do ZIP)",
+  "done": true,
+  "source": "owner 2026-12-22 (odpowiedzi do planu 3.3.0)",
+  "release": "3.3.0"
+ },
+ "step_9": {
+  "desc": "PLUG-DOC (3.3.0): opis manifestu i własnego repozytorium w plugins/README.md i Pomocy (bez pola pluginów wbudowanych), szablon z wpisami zastępczymi zamiast example",
+  "done": true,
+  "source": "owner 2026-12-22 (odpowiedzi do planu 3.3.0)",
+  "release": "3.3.0"
+ },
+ "step_10": {
+  "desc": "FONT-PICK (3.3.0): wybór czcionki w osobnym oknie zamiast długiej listy rozwijanej, wspólnym dla Wyglądu i edytora motywu (nazwy własnym krojem); to samo okno dla Na podstawie",
+  "done": true,
+  "source": "owner 2026-12-22 (zrzut ekranu Wyglądu)",
+  "release": "3.3.0"
+ },
+ "progress": 72
 }

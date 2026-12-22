@@ -1,0 +1,29 @@
+{
+ "groups": {
+  "*": [
+   "placeholder"
+  ],
+  "javascript": [
+   "placeholder"
+  ]
+ },
+ "snippets": {
+  "*": {
+   "dummy": {
+    "body": "placeholder ${1:text}${0}",
+    "group": "placeholder"
+   }
+  },
+  "javascript": {
+   "dummy:<name>": {
+    "body": "function <name>(${1:args}) {\n\t${0}\n}",
+    "group": "placeholder"
+   },
+   "dummy-locked": {
+    "body": "// placeholder ${0}",
+    "group": "placeholder",
+    "readonly": true
+   }
+  }
+ }
+}

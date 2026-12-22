@@ -1,0 +1,28 @@
+{
+ "name": "Theme Collection",
+ "author": "Code IDE",
+ "version": "1.0",
+ "description": "13 dark themes, some with their own Google fonts",
+ "themes": {
+  "Arctic Dusk": "arctic-dusk.json",
+  "Deep Lagoon": "deep-lagoon.json",
+  "Ember Forge": "ember-forge.json",
+  "Espresso": "espresso.json",
+  "Fira Night": "fira-night.json",
+  "Graphite Amber": "graphite-amber.json",
+  "Midnight Ink": "midnight-ink.json",
+  "Moss & Stone": "moss-and-stone.json",
+  "Moss Terminal": "moss-terminal.json",
+  "Neon Arcade": "neon-arcade.json",
+  "Nordlicht": "nordlicht.json",
+  "Plex Dusk": "plex-dusk.json",
+  "Sakura Ink": "sakura-ink.json"
+ },
+ "fonts": {
+  "Fira Code 500": "google:Fira Code:500",
+  "Source Code Pro": "google:Source Code Pro",
+  "JetBrains Mono Italic": "google:JetBrains Mono:400:italic",
+  "JetBrains Mono 500": "google:JetBrains Mono:500",
+  "IBM Plex Mono": "google:IBM Plex Mono:400"
+ }
+}

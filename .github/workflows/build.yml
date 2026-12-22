@@ -9,7 +9,7 @@ on:
   workflow_call:
     inputs:
       release:
-        description: Build artifacts for a stable GitHub Release
+        description: Build artifacts for a stable GitHub Release (false = throw-away test key, no secrets)
         required: false
         type: boolean
         default: false
@@ -55,24 +55,30 @@ jobs:
           echo "rel=$REL" >> "$GITHUB_OUTPUT"
       # BUILD2: narzędzia budujące (apktool, kotlinc, R8, skrypty łatek) bez sekretów – APK bez podpisu; build.sh sprawdza
       # SHA-256 bazy (PREV_SHA256 w apply.py). Podpis osobno: w kroku z kluczem działa tylko apksigner.
-      # AUD3-D4: Bun zamiast Node/npm z obrazu runnera – binarka z własnego repo (bun-tc39-decorators), suma z pliku .sha256
-      # tego samego wydania; bez wydania awaryjnie bun 1.5.0 z npm (wynik i tak weryfikuje cmp emmet.js poniżej)
+      # AUD3-D4: Bun zamiast Node/npm z obrazu runnera – binarka z własnego repo (bun-tc39-decorators). CI-HARD: suma SHA-256
+      # przypięta tutaj (BUN_SHA256), nie brana z wydania; bez niej albo przy niezgodności – oficjalny bun 1.5.0 z rejestru
+      # npm z przypiętą sumą SHA-512 (bez npm install i skryptów). Wynik i tak weryfikuje cmp emmet.js poniżej.
       - name: Bun (TiedWithType/bun-tc39-decorators)
         env:
           GH_TOKEN: ${{ github.token }}
           BUN_TAG: bun-1.5.0_x64_linux
+          BUN_FILE: bun-1.5.0-linux-x64
+          BUN_SHA256: ''
+          NPM_TGZ: https://registry.npmjs.org/@oven/bun-linux-x64/-/bun-linux-x64-1.5.0.tgz
+          NPM_SHA512: 0f8d9d2902aa10918627b102487905f0157633f9d33fa6493ebd69d698772c7a3bf51e163e270b4437b077d3bbc8b467131131366af4df761e6d613c20d1c03e
         run: |
           mkdir -p "$RUNNER_TEMP/bun-dl" "$RUNNER_TEMP/bin"
-          if ( set -e; gh release download "$BUN_TAG" -R TiedWithType/bun-tc39-decorators -D "$RUNNER_TEMP/bun-dl" --pattern 'bun-1.5.0-*'
-               cd "$RUNNER_TEMP/bun-dl"; f=$(ls | grep -v '\.sha256$' | head -n1); test -n "$f"
-               printf '%s  %s\n' "$(awk '{print $1}' "$f.sha256")" "$f" | sha256sum -c -
-               install -m 755 "$f" "$RUNNER_TEMP/bin/bun" ) && "$RUNNER_TEMP/bin/bun" --version; then
+          cd "$RUNNER_TEMP/bun-dl"
+          if [ -n "$BUN_SHA256" ] && gh release download "$BUN_TAG" -R TiedWithType/bun-tc39-decorators --pattern "$BUN_FILE" \
+               && echo "$BUN_SHA256  $BUN_FILE" | sha256sum -c -; then
+            install -m 755 "$BUN_FILE" "$RUNNER_TEMP/bin/bun"
             echo "Bun z wydania $BUN_TAG"
           else
-            echo "::warning::brak lub błędne wydanie $BUN_TAG – awaryjnie bun 1.5.0 z npm"
-            rm -f "$RUNNER_TEMP/bin/bun"
-            npm install --prefix "$RUNNER_TEMP/bunnpm" --no-audit --no-fund bun@1.5.0
-            ln -s "$RUNNER_TEMP/bunnpm/node_modules/.bin/bun" "$RUNNER_TEMP/bin/bun"
+            echo "::warning::brak lub niezgodna suma wydania $BUN_TAG – oficjalny bun 1.5.0 z npm"
+            curl -fsSL --retry 3 -o bun.tgz "$NPM_TGZ"
+            echo "$NPM_SHA512  bun.tgz" | sha512sum -c -
+            tar -xzf bun.tgz package/bin/bun
+            install -m 755 package/bin/bun "$RUNNER_TEMP/bin/bun"
           fi
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/bin/bun" --version
@@ -91,6 +97,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/out" "$RUNNER_TEMP/unsigned"
           sh "$REL/build.sh" "$RUNNER_TEMP/base.apk" - - "$RUNNER_TEMP/unsigned/Code.IDE.apk"
       - name: Podpis APK (tylko apksigner)
+        if: inputs.release
         env:
           KEY_B64: ${{ secrets.SIGNING_KEY_PK8_B64 }}
           CERT_B64: ${{ secrets.SIGNING_CERT_PEM_B64 }}
@@ -105,6 +112,20 @@ jobs:
             --out "$RUNNER_TEMP/out/Code.IDE.apk" "$RUNNER_TEMP/unsigned/Code.IDE.apk"
           rm -f "$K" "$C"
           java -jar "$BT/lib/apksigner.jar" verify "$RUNNER_TEMP/out/Code.IDE.apk"
+      # CI-HARD: build testowy (emulator-smoke, dowolna gałąź) nie dostaje klucza wydań – jednorazowy klucz podpisuje nowy APK
+      # i kopię poprzedniego wydania, żeby aktualizacja (install -r) na emulatorze dalej była sprawdzana.
+      - name: Podpis APK kluczem jednorazowym
+        if: ${{ !inputs.release }}
+        run: |
+          . "$RUNNER_TEMP/tc/env.sh"
+          D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=Code IDE smoke test" -keyout "$D/key.pem" -out "$D/cert.pem" 2>/dev/null
+          openssl pkcs8 -topk8 -nocrypt -outform DER -in "$D/key.pem" -out "$D/key.pk8"
+          for p in "unsigned/Code.IDE.apk out/Code.IDE.apk" "base.apk out/prev.apk"; do
+            java -jar "$BT/lib/apksigner.jar" sign --key "$D/key.pk8" --cert "$D/cert.pem" --v1-signing-enabled false \
+              --v4-signing-enabled false --out "$RUNNER_TEMP/${p#* }" "$RUNNER_TEMP/${p%% *}"
+          done
+          echo "CERT_OK=$(openssl x509 -in "$D/cert.pem" -outform DER | sha256sum | cut -d' ' -f1)" >> "$GITHUB_ENV"
       - name: Kontrola APK (check_apk.sh)
         env:
           REL: ${{ steps.v.outputs.rel }}

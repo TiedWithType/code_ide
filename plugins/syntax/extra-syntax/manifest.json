@@ -1,0 +1,12 @@
+{
+ "name": "Extra Syntax",
+ "author": "Code IDE",
+ "version": "1.0",
+ "description": "CSS+ (PostCSS), dotenv, HTTP requests and todo lists",
+ "syntax": {
+  "CSS+": "css-plus.xml",
+  "dotenv": "dotenv.xml",
+  "HTTP requests": "http-rest.xml",
+  "Todo list": "todo-list.xml"
+ }
+}

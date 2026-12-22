@@ -1,0 +1,57 @@
+{
+ "name": "Code IDE",
+ "plugins": [
+  {
+   "name": "Extra Syntax",
+   "author": "Code IDE",
+   "version": "1.0",
+   "description": "CSS+ (PostCSS), dotenv, HTTP requests and todo lists",
+   "types": [
+    "syntax"
+   ],
+   "path": "syntax/extra-syntax.zip"
+  },
+  {
+   "name": "Google Fonts Pack",
+   "author": "Code IDE",
+   "version": "1.0",
+   "description": "Editor fonts from Google Fonts: Google Sans, Roboto, Gruppo, Ubuntu, Inconsolata and Geom",
+   "types": [
+    "fonts"
+   ],
+   "path": "fonts/google-fonts-pack.zip"
+  },
+  {
+   "name": "Rare languages",
+   "author": "Code IDE",
+   "version": "1.0",
+   "description": "19 syntax modes that were built in up to Code IDE 3.1.0",
+   "types": [
+    "syntax"
+   ],
+   "path": "syntax/rare-languages.zip"
+  },
+  {
+   "name": "Snippet Library",
+   "author": "Code IDE",
+   "version": "1.0",
+   "description": "Emmet snippets and code blocks for web, Kotlin, Java, Python, shell and more",
+   "types": [
+    "snippets",
+    "blocks"
+   ],
+   "path": "snippets/snippet-library.zip"
+  },
+  {
+   "name": "Theme Collection",
+   "author": "Code IDE",
+   "version": "1.0",
+   "description": "13 dark themes, some with their own Google fonts",
+   "types": [
+    "themes",
+    "fonts"
+   ],
+   "path": "themes/theme-collection.zip"
+  }
+ ]
+}

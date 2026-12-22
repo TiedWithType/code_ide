@@ -1,1 +1,14 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na telefonie|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone ok=potwierdzone b=błąd (opis dopisz w polu)|ok wyłącznie po teście na urządzeniu|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
+1|n|3.3.0|wygląd|Ustawienia → Wygląd: grupy Motywy, Czcionka, Ekran z nagłówkami i ikonami; Edytor: Widok, Pisanie, Klawisze, Podpowiedzi, Wcięcia i końce linii, Limity; oba ekrany wyglądają jak reszta Ustawień
+2|n|3.3.0|czcionka|Wygląd → Krój pisma: osobne przewijane okno, każda nazwa własnym krojem; wybór zamyka okno i zmienia nazwę pod tytułem, Anuluj nic nie zmienia; niepobrana czcionka Google pobiera się z postępem, a przerwane pobranie zostawia poprzednią
+3|n|3.3.0|motyw|Wygląd → Stwórz motyw: od razu okno tworzenia; Anuluj (też Wstecz) nie zostawia motywu na liście, Zapisz dodaje go i ustawia
+4|n|3.3.0|motyw|Stwórz motyw → Na podstawie: osobne okno z listą motywów; wybór podmienia kolory i proponowaną nazwę, własna nazwa zostaje; po zmianie kolorów najpierw pytanie o zastąpienie
+5|n|3.3.0|motyw|Edytor motywu → Czcionka: to samo okno co w Wyglądzie, nazwy własnym krojem; wybór i powrót do czcionki edytora działają, zapis je zachowuje
+6|n|3.3.0|motyw|Wybierz motyw: lista w grupach, dotknięcie ustawia motyw; Edytuj motyw: ta sama lista otwiera edycję; motywy tylko do odczytu nie dają się edytować
+7|n|3.3.0|pluginy|Pluginy → Przeglądaj: spis z repozytorium, wyszukiwanie po nazwie, autorze i opisie, filtr rodzaju, odświeżanie; bez sieci zrozumiały komunikat
+8|n|3.3.0|pluginy|Przeglądarka: instalacja (opis, zawartość, postęp czcionek), potem stan Zainstalowany; usunięty plugin znów można zainstalować
+9|n|3.3.0|pluginy|Aktualizacja: plugin zainstalowany w starszej wersji ma w przeglądarce oznaczenie i przycisk aktualizacji; po niej nowa wersja bez duplikatu
+10|n|3.3.0|pluginy|Repozytoria: dodanie adresu GitHub, zły adres daje błąd, pluginy z nazwą repozytorium są na liście; usunięcie repozytorium zostawia zainstalowane pluginy
+11|n|3.3.0|pluginy|Nowe pluginy (Snippet Library, Theme Collection, Google Fonts Pack, Extra Syntax, Rare languages) instalują się i działają: snippet, motyw z czcionką, krój, składnia .env
+12|n|3.3.0|pomoc|Pomoc → Ustawienia: opis przeglądarki, repozytoriów i budowy manifestu; strona główna pokazuje 3.3.0
+13|n|3.3.0|ogólne|Po aktualizacji z 3.2.0: otwarte karty, motyw, czcionka i pluginy zostają; menu, okna plików, pasek i Ustawienia działają (numery zasobów są teraz wpisane w kod)

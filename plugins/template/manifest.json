@@ -1,0 +1,21 @@
+{
+ "name": "Plugin Name",
+ "author": "Author Name",
+ "version": "0.1",
+ "description": "Placeholder description: what the plugin adds",
+ "themes": {
+  "Placeholder Theme": "placeholder.json"
+ },
+ "fonts": {
+  "Placeholder Font": "google:Fira Code:400"
+ },
+ "syntax": {
+  "Placeholder Language": "placeholder.xml"
+ },
+ "snippets": [
+  "emmet.json"
+ ],
+ "blocks": [
+  "code-blocks.json"
+ ]
+}

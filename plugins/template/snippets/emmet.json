@@ -1,0 +1,24 @@
+{
+ "groups": {
+  "html": [
+   "placeholder"
+  ]
+ },
+ "snippets": {
+  "html": {
+   "dummy": {
+    "body": "div.dummy>p{${1:placeholder}}",
+    "group": "placeholder"
+   },
+   "dummy:<name>": {
+    "body": "div.<name>>p{${0}}",
+    "group": "placeholder"
+   },
+   "dummy-locked": {
+    "body": "p.dummy{${0}}",
+    "group": "placeholder",
+    "readonly": true
+   }
+  }
+ }
+}
