@@ -76,7 +76,7 @@ open class ThemePreferences : Screen() {
         back.set(false)
         val pick = mode == PICK
         title = t(if (pick) "theme_pick" else "theme_edit")
-        while (root.childCount > 1) root.removeViewAt(1)
+        onlyList()
         val current = Theme.current(this)
         list.removeAllViews()
         var selected: View? = null
@@ -170,9 +170,10 @@ open class ThemePreferences : Screen() {
         }, top)
         themeEditor = editor
         scroll.removeAllViews()
-        scroll.addView(editor.view)
+        scroll.addView(editor.list)
         scroll.scrollTo(0, 0)
-        while (root.childCount > 1) root.removeViewAt(1)
+        onlyList()
+        root.addView(editor.head, 0)
         // TFONT1: po lewej czcionka i usunięcie (kolor błędu), po prawej Anuluj i wypełnione Zapisz
         root.addView(AppUi.bottomBar(this, *listOfNotNull(
             Ui.button(this, t("theme_font"), AppUi.BTN_OUTLINED) { chooseFont(t) },
@@ -181,6 +182,9 @@ open class ThemePreferences : Screen() {
             Ui.button(this, t("generic_save"), AppUi.BTN_PRIMARY) { save(t, editor.name(), editor.author()) }))
         AppUi.applyFont(root)
     }
+
+    /** Zdejmuje pola i przyciski edytora, zostaje sama lista. */
+    private fun onlyList() { root.removeAllViews(); root.addView(scroll) }
 
     private fun discard() {
         Theme.reload()   // zmiany w obiekcie motywu nie trafiają do pliku

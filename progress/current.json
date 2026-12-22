@@ -38,13 +38,13 @@
   "release": "3.4.0"
  },
  "step_6": {
-  "desc": "UI-FILES (3.4.0): wybór systemu plików, lista plików i folderów oraz wybór koloru w stylu reszty aplikacji (karty, nagłówki, przyciski, pasek ekranu); wybór koloru = CP1 (step_3) || zrobione: FileActivity na Screen, karty w liście plików, szufladzie i wyborze systemu plików; 2 układy, 3 tła i 14 id usunięte z zasobów (apply.py drop_old_views); na telefonie niesprawdzone",
+  "desc": "UI-FILES (3.4.0): wybór systemu plików, lista plików i folderów oraz wybór koloru w stylu reszty aplikacji (karty, nagłówki, przyciski, pasek ekranu); wybór koloru = CP1 (step_3) || zrobione: FileActivity na Screen, karty w liście plików, szufladzie i wyborze systemu plików; 2 układy, 3 tła i 14 id usunięte z zasobów (apply.py drop_old_views) || uwagi z telefonu 2026-12-22 wprowadzone: Otwórz bez linii ze ścieżką (ścieżka pod „..”), edytor motywu: nazwa i autor obok siebie, pola i podgląd stałe, kolory w grupach kart bez HEX, wybór koloru pod grupą; ponowny test na telefonie niewykonany",
   "done": true,
   "source": "owner 2026-12-22 (rozszerzenie 3.4.0)",
   "release": "3.4.0"
  },
  "step_7": {
-  "desc": "PLUG-UI (3.4.0): audyt i raport – pluginy zmieniające wygląd całej aplikacji (czcionka, ikony, kolory, ikona aplikacji); obecny wygląd jako wbudowany plugin bez możliwości wyłączenia (persist: true); propozycje rozwiązań i szacunek kosztu rozmiaru APK; wdrożenie po wyborze właściciela",
+  "desc": "PLUG-UI (3.4.0): audyt i raport – pluginy zmieniające wygląd całej aplikacji (czcionka, ikony, kolory, ikona aplikacji); obecny wygląd jako wbudowany plugin bez możliwości wyłączenia (persist: true); propozycje rozwiązań i szacunek kosztu rozmiaru APK; wdrożenie po wyborze właściciela || raport wysłany 2026-12-22 (Audyt-pluginy-wygladu-3.4.0-raport.md): polecany wariant B (ResourcesLoader, ok. +6 KB APK), ikona aplikacji pominięta; czeka na decyzję",
   "done": false,
   "source": "owner 2026-12-22 (rozszerzenie 3.4.0)",
   "release": "3.4.0"

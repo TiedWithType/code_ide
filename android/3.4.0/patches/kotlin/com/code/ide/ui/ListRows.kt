@@ -118,7 +118,8 @@ object ListRows {
         list.setSelector(android.R.color.transparent)
     }
 
-    private fun card(v: View, first: Boolean, last: Boolean) {
+    /** Tło karty: zaokrąglenie zależne od miejsca w grupie; zaznaczona (isSelected) jest jaśniejsza. */
+    fun card(v: View, first: Boolean, last: Boolean) {
         val c = v.context
         val top = dp(c, if (first) 20 else 4).toFloat(); val bottom = dp(c, if (last) 20 else 4).toFloat()
         val touch = c.obtainStyledAttributes(intArrayOf(android.R.attr.colorControlHighlight)).run {

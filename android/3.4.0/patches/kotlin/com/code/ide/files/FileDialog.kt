@@ -48,7 +48,8 @@ class FileDialog(
 }
 
 /** Lista plików (okno plików i szuflada): karty [ListRows], lista przez [ListRows.cardList]. */
-class FileAdapter(private val c: Context, private val files: List<FSElement>) : BaseAdapter() {
+/** [path] – ścieżka pokazywanego folderu, opis wiersza „..”. */
+class FileAdapter(private val c: Context, private val files: List<FSElement>, private val path: String = "") : BaseAdapter() {
     private class Holder(val row: ListRows.Row, val size: TextView, val card: View)
     private val refresh = Runnable { Ui.main.post { notifyDataSetChanged() } }
 
@@ -81,8 +82,10 @@ class FileAdapter(private val c: Context, private val files: List<FSElement>) : 
         h.size.text = item.getSize()
         h.size.visibility = if (item.getSize().isEmpty()) View.GONE else View.VISIBLE
         val date = item.getLastModified(DateFormat.getDateFormat(c)).isNotEmpty() || item.getSize().isNotEmpty()
-        h.row.sub.text = if (date) StringFormatter.getTimeAgo(item.lastModified) else ""
-        h.row.sub.visibility = if (date) View.VISIBLE else View.GONE
+        val up = item.getName() == ".."
+        h.row.sub.ellipsize = if (up) TextUtils.TruncateAt.START else TextUtils.TruncateAt.MIDDLE
+        h.row.sub.text = if (up) path else if (date) StringFormatter.getTimeAgo(item.lastModified) else ""
+        h.row.sub.visibility = if (h.row.sub.text.isEmpty()) View.GONE else View.VISIBLE
         return h.card
     }
 }

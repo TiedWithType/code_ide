@@ -9,9 +9,9 @@
 8|n|3.4.0|ekrany|Strzałka wstecz i gest wstecz na każdym ekranie (Ustawienia, Pluginy, repozytoria, Pamięć, Motywy, Snippety, Bloki, Podgląd); pasek nawigacji w kolorze tła; wyszukiwanie w Przeglądaj pluginy, Zmień składnię i Symbole działa jak dotąd
 9|n|3.4.0|pluginy|Przeglądaj pluginy → Odśwież: oficjalne repozytorium wczytuje się po nowym podpisie (spis z numerem), instalacja i aktualizacja działają jak dotąd
 10|n|3.4.0|pliki|Wybierz system plików: karty jak w Ustawieniach; przy kilku folderach SAF wiersz „Foldery” rozwija i zwija karty; wybór każdej pozycji działa
-11|n|3.4.0|pliki|Otwórz i Zapisz jako: pasek ze strzałką, folder domowy, ścieżka pod paskiem (początek skracany), karty plików z rozmiarem po prawej; długie nazwy skracane w środku; przewijanie dużego folderu płynne; gest wstecz = folder wyżej, strzałka zamyka
+11|n|3.4.0|pliki|Otwórz i Zapisz jako: pasek ze strzałką, folder domowy, bez linii ze ścieżką: pełna ścieżka jest pod wierszem „..” (początek skracany), w folderze głównym jej nie ma, karty plików z rozmiarem po prawej; długie nazwy skracane w środku; przewijanie dużego folderu płynne; gest wstecz = folder wyżej, strzałka zamyka
 12|n|3.4.0|pliki|Zapisz jako: nazwa zaznaczona bez rozszerzenia, Enter i „Utwórz” zapisują, pole i przycisk nad klawiaturą; ikona „Nowy folder” otwiera okno nazwy, po utworzeniu przechodzi do folderu
 13|n|3.4.0|pliki|Szuflada plików: te same karty, przeciągnięcie w dół odświeża, folder domowy działa
 14|n|3.4.0|kolor|Wstaw kolor: okno otwiera się od razu; przeciąganie po polu, odcieniu i kryciu, wpisany HEX/rgb()/hsl(), zmiana zapisu, ostatnie kolory; kolor pod kursorem zostaje zastąpiony; obrót i klawiatura nie ucinają okna
-15|n|3.4.0|motywy|Edytor motywu: kolor wybierany tym samym panelem co Wstaw kolor, podgląd na żywo
+15|n|3.4.0|motywy|Edytor motywu: nazwa i autor obok siebie (do 32 znaków) i podgląd stoją w miejscu, przewijają się tylko kolory; kolory w grupach kart bez zapisu HEX; dotknięcie podświetla wiersz i rozwija wybór koloru pod grupą, drugie zwija; podgląd zmienia się na żywo; przy klawiaturze i w poziomie podgląd znika; nowy motyw i Przywróć kolory działają
 16|n|3.4.0|pliki|Więcej → skrót pliku na ekran główny: skrót ma ikonę aplikacji (dotąd pustą) i otwiera plik

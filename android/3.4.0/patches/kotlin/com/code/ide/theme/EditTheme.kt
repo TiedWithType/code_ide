@@ -5,14 +5,12 @@ import com.code.ide.ui.AppUi
 import com.code.ide.ui.ListRows
 import android.content.Context
 import android.graphics.Color
-import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.InputFilter
 import android.text.InputType
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -23,9 +21,9 @@ import android.widget.TextView
 import java.util.Locale
 
 /**
- * Edytor motywu (M4d): część ekranu Motywy, nie osobne okno. Podgląd kodu na żywo, tokeny w grupach,
- * kolor wybierany w panelu rozwijanym pod tokenem (odcień, nasycenie, jasność, hex) – bez osobnego okna
- * ColorPickerDialog. [top] – widok nad polami. Zmienia przekazany obiekt [Theme]; każdą zmianę zgłasza przez [Actions.changed].
+ * Edytor motywu (M4d): część ekranu Motywy, nie osobne okno. Nad listą stoją pola i podgląd kodu na żywo ([head]), pod nimi przewijają się
+ * kolory w grupach kart ([list]); kolor wybiera się w panelu rozwijanym pod grupą. [top] – widok nad polami.
+ * Zmienia przekazany obiekt [Theme]; każdą zmianę zgłasza przez [Actions.changed].
  */
 class EditTheme(private val context: Context, private val theme: Theme, private val actions: Actions,
                 private val top: View? = null) {
@@ -45,86 +43,81 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
     fun name(): String? = ThemeIO.clean(nameEdit.text)
     fun author(): String? = ThemeIO.clean(authorEdit.text)
 
-    private val swatches = HashMap<Int, View>()   // -1 = tło
-    private val hexes = HashMap<Int, TextView>()
-    private val rows = HashMap<Int, LinearLayout>()
-    private lateinit var preview: ThemeCard
+    private val rows = HashMap<Int, View>()   // -1 = tło
+    private val swatches = HashMap<Int, View>()
+    private val preview = ThemeCard(context)
     private var open: Pair<Int, View>? = null
 
-    /** Treść edytora (do ScrollView ekranu). */
-    val view: View by lazy { build() }
+    /** Część nieprzewijana: [top], nazwa i autor obok siebie, podgląd. */
+    val head: View = Head()
+    /** Kolory w grupach kart (do ScrollView ekranu). */
+    val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
 
     private fun str(name: String): String = AppUi.text(context, name)
 
-    private fun dp(v: Float) = Ui.dp(context, v)
+    private fun dp(v: Int) = Ui.dp(context, v)
 
-    private fun build(): View {
-        val body = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
-        }
-        preview = ThemeCard(context)
-        fun field(hint: String, value: CharSequence?) = EditText(context).apply {
-            this.hint = hint
-            setSingleLine()
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-            filters = arrayOf(InputFilter.LengthFilter(80))
-            setText(value ?: "")
-        }
-        top?.let { body.addView(it, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = dp(8f) }) }
-        nameEdit = field(str("theme_name"), theme.name)
-        body.addView(AppUi.labeled(nameEdit), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        authorEdit = field(str("theme_author"), theme.author)
-        body.addView(AppUi.labeled(authorEdit), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8f) })
-        body.addView(header(str("theme_preview") + " · " + SAMPLE_SYNTAX))
-        body.addView(preview, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        for (v in listOf(nameEdit, authorEdit)) Ui.onText(v) { refresh(); actions.renamed(name() ?: ""); actions.changed() }
-
+    init {
         for ((title, slots) in GROUPS) {
-            body.addView(header(str(title)))
-            for (slot in slots) {
-                val row = row(slot)
-                rows[slot] = row
-                body.addView(row)
-            }
+            list.addView(ListRows.header(context, str(title)))
+            for (slot in slots) list.addView(row(slot))
         }
-
         val tools = LinearLayout(context).apply { gravity = Gravity.END }
         fun tool(key: String, click: () -> Unit) = tools.addView(Ui.button(context, str(key), AppUi.BTN_OUTLINED, click),
-            LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(8f); topMargin = dp(12f) })
+            LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(8); topMargin = dp(12) })
         if (theme.isOwn) tool("theme_export") { actions.export() }
         ThemeIO.origin(context, theme)?.let { base -> tool("theme_restore") { restore(base) } }
-        body.addView(tools, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        list.addView(tools, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        ListRows.cards(list)
         refresh()
-        return body
+        for (v in listOf(nameEdit, authorEdit)) Ui.onText(v) { refresh(); actions.renamed(name() ?: ""); actions.changed() }
     }
 
-    private fun header(text: String) = ListRows.header(context, text).apply { setPadding(0, dp(14f), 0, dp(6f)) }
+    private inner class Head : LinearLayout(context) {
+        init {
+            orientation = VERTICAL
+            setPadding(dp(16), dp(4), dp(16), dp(8))
+            this@EditTheme.top?.let { addView(it, LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = dp(8) }) }
+            nameEdit = field("theme_name", theme.name)
+            authorEdit = field("theme_author", theme.author)
+            addView(LinearLayout(context).apply {
+                isBaselineAligned = false
+                addView(AppUi.labeled(nameEdit), LayoutParams(0, WRAP_CONTENT, 1f))
+                addView(AppUi.labeled(authorEdit), LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = dp(12) })
+            })
+            addView(preview, LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(12) })
+        }
+
+        /** Podgląd zajmuje najwyżej 40% ekranu, a przy klawiaturze i w poziomie znika, żeby kolory miały miejsce. */
+        override fun measureChildWithMargins(child: View, widthSpec: Int, widthUsed: Int, heightSpec: Int, heightUsed: Int) {
+            if (child !== preview) return super.measureChildWithMargins(child, widthSpec, widthUsed, heightSpec, heightUsed)
+            val room = MeasureSpec.getSize(heightSpec)
+            child.measure(MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthSpec) - paddingLeft - paddingRight, MeasureSpec.EXACTLY),
+                if (room < dp(480)) MeasureSpec.makeMeasureSpec(0, MeasureSpec.EXACTLY) else MeasureSpec.makeMeasureSpec(room * 2 / 5, MeasureSpec.AT_MOST))
+        }
+    }
+
+    /** Dłuższa nazwa z pliku motywu zostaje w całości, ale nie da się jej wydłużyć. */
+    private fun field(hint: String, value: String?) = EditText(context).apply {
+        this.hint = str(hint)
+        setSingleLine()
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        filters = arrayOf(InputFilter.LengthFilter(maxOf(MAX_NAME, value?.length ?: 0)))
+        setText(value ?: "")
+    }
 
     private fun label(slot: Int): String =
         if (slot < 0) str("token_background")
         else str("token_" + ThemeIO.tokenName(slot).lowercase(Locale.ROOT))
 
-    private fun row(slot: Int): LinearLayout {
-        val box = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        val row = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(6f), 0, dp(6f))
-            isClickable = true
-            background = ListRows.ripple(context, false)
-        }
+    private fun row(slot: Int): View {
         val swatch = View(context)
         swatches[slot] = swatch
-        row.addView(swatch, LinearLayout.LayoutParams(dp(28f), dp(28f)).apply { marginEnd = dp(12f) })
-        row.addView(TextView(context).apply { text = label(slot); setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f) },
-            LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-        val hex = TextView(context).apply { typeface = Typeface.MONOSPACE; setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); alpha = 0.7f }
-        hexes[slot] = hex
-        row.addView(hex)
-        row.setOnClickListener { toggle(slot) }
-        box.addView(row)
-        return box
+        val row = ListRows.row(context, null, label(slot), null) { toggle(slot) }.view
+        rows[slot] = row
+        row.minimumHeight = dp(52)
+        row.addView(swatch, 0, LinearLayout.LayoutParams(dp(28), dp(28)).apply { marginEnd = dp(16) })
+        return row
     }
 
     private fun color(slot: Int) = if (slot < 0) theme.getBackground() else theme.getColor(slot)
@@ -135,45 +128,48 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
         actions.changed()
     }
 
-    /** Panel koloru pod tokenem: otwarty jest najwyżej jeden. */
+    /** Wybór koloru pod grupą, edytowany wiersz podświetlony; otwarty jest najwyżej jeden. */
     private fun toggle(slot: Int) {
-        val was = open
-        was?.let { (s, panel) -> rows[s]?.removeView(panel) }
-        open = null
-        if (was?.first == slot) return
-        val panel = picker(slot)
-        rows[slot]?.addView(panel)
+        val was = open?.first
+        close()
+        if (was == slot) return
+        val c = color(slot).let { if (Color.alpha(it) == 0) it or (0xFF shl 24) else it }
+        val panel = com.code.ide.util.ColorPanel(context, c, false) { setColor(slot, it) }.apply { setPadding(dp(16), dp(16), dp(16), dp(16)) }
+        ListRows.card(panel, first = true, last = true)
+        AppUi.applyFont(panel)
+        val end = GROUPS.first { slot in it.second }.second.last()
+        list.addView(panel, list.indexOfChild(rows.getValue(end)) + 1,
+            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) })
+        rows.getValue(slot).isSelected = true
         open = slot to panel
+        panel.post { panel.requestRectangleOnScreen(android.graphics.Rect(0, 0, panel.width, panel.height)) }
     }
 
-    private fun picker(slot: Int): View {
-        val c = color(slot).let { if (Color.alpha(it) == 0) it or (0xFF shl 24) else it }
-        return com.code.ide.util.ColorPanel(context, c, false) { setColor(slot, it) }.apply { setPadding(dp(8f), dp(4f), dp(8f), dp(12f)) }
+    private fun close() {
+        open?.let { (slot, panel) -> list.removeView(panel); rows.getValue(slot).isSelected = false }
+        open = null
     }
 
     private fun restore(base: ThemeJson.Data) {
         theme.setBackground(base.background)
         for (slot in 0 until ThemeIO.SLOTS) theme.setColor(slot, base.colors[slot])
-        open?.let { (s, panel) -> rows[s]?.removeView(panel) }
-        open = null
+        close()
         refresh()
         actions.changed()
     }
 
-    /** Podgląd i pola po zmianie motywu (także z zewnątrz: wybór czcionki motywu). */
+    /** Podgląd i próbki po zmianie motywu (także z zewnątrz: wybór czcionki motywu). */
     fun refresh() {
-        for ((slot, v) in swatches) {
-            v.background = GradientDrawable().apply {
-                cornerRadius = dp(6f).toFloat()
-                setColor(color(slot))
-                setStroke(dp(1f), Color.argb(90, 128, 128, 128))
-            }
-            hexes[slot]?.text = ThemeIO.hex(color(slot))
+        for ((slot, v) in swatches) v.background = GradientDrawable().apply {
+            cornerRadius = dp(6).toFloat()
+            setColor(color(slot))
+            setStroke(dp(1), Color.argb(90, 128, 128, 128))
         }
-        preview.bind(theme, name() ?: theme.name, author = author())
+        preview.bind(theme, name() ?: theme.name, showTitle = false, author = author())
     }
 
     companion object {
+        private const val MAX_NAME = 32
         // id tokenów jEdit: 0 NULL, 1–4 COMMENT1–4, 5 DIGIT, 6 FUNCTION, 7 INVALID, 8–11 KEYWORD1–4,
         // 12 LABEL, 13–16 LITERAL1–4, 17 MARKUP, 18 OPERATOR
         private val GROUPS = listOf(
@@ -208,7 +204,6 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
             "  return Math.max(42, 3.5) + `Hi \${name}\\n`; // done\n" +
             "} /* block */"
         private const val CODE_SHORT = "export function greet(name: string) {\n  return `Hi \${name}`; // 42\n}"
-        const val SAMPLE_SYNTAX = "TypeScript"
         private var marker: com.code.ide.syntax.TokenMarker? = null
         private var markerTried = false
 

@@ -5,7 +5,6 @@ import android.app.AlertDialog
 import android.content.Context
 import android.os.Bundle
 import android.text.InputType
-import android.text.TextUtils
 import android.view.Gravity
 import android.view.Menu
 import android.view.MenuItem
@@ -16,7 +15,6 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ListView
-import android.widget.TextView
 import com.code.ide.files.FileDialog.DialogType
 import com.code.ide.fs.implementation.FSElement
 import com.code.ide.fs.implementation.FSFile
@@ -33,7 +31,7 @@ import com.code.ide.ui.Ui
 
 /**
  * Okno Otwórz / Zapisz jako (M4b): osobna aktywność zamiast pełnoekranowego Dialogu.
- * Pasek ekranu (folder domowy, nowy folder), ścieżka, karty plików, przy zapisie pole nazwy na dole. Odbiorca wyniku żyje w pamięci procesu
+ * Pasek ekranu (folder domowy, nowy folder), karty plików (ścieżka folderu pod „..”), przy zapisie pole nazwy na dole. Odbiorca wyniku żyje w pamięci procesu
  * ([register]); po śmierci procesu lub zamknięciu wywołującego okno po prostu się zamyka.
  */
 class FileActivity : Screen() {
@@ -45,7 +43,6 @@ class FileActivity : Screen() {
     private var request: Request? = null
     private lateinit var fs: FileSystem
     private lateinit var folder: FSFolder
-    private lateinit var path: TextView
     private val files by lazy { ListView(this) }
     private val lister = FolderLister(this) { !isFinishing }
     private var finished = false
@@ -59,14 +56,9 @@ class FileActivity : Screen() {
         folder = state?.getSerializable(STATE_FOLDER) as? FSFolder ?: req.folder
         val open = req.type == DialogType.OPEN
         title = t(if (open) "file_management_open_file" else "file_management_save_file")
-        path = ListRows.note(this, "").apply {
-            setPadding(dp(32), 0, dp(32), dp(12))
-            isSingleLine = true
-            ellipsize = TextUtils.TruncateAt.START
-        }
         ListRows.cardList(files)
         files.setOnItemClickListener { _, _, position, _ -> open(files.adapter.getItem(position) as FSElement) }
-        val page = page(files, path)
+        val page = page(files)
         if (!open) page.addView(nameBar(state == null, req.suggestedName ?: AppText.untitled() + ".txt"))
         AppUi.applyFont(page)
         setContentView(page)
@@ -181,9 +173,8 @@ class FileActivity : Screen() {
     private fun changeFolder(target: FSFolder) {
         folder = target
         lister.list(fs, target, { found ->
-            files.adapter = FileAdapter(this, found)
+            files.adapter = FileAdapter(this, found, target.getDisplayPath())
             back.set((found.firstOrNull() as? FSFolder)?.getName() == "..")   // wstecz = folder wyżej
-            path.text = target.getDisplayPath()
         }, {
             AppUi.show(AlertDialog.Builder(this)
                 .setTitle(t("error_failed_getting_files"))
