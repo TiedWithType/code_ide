@@ -162,6 +162,8 @@ K/compat/Chars.kt|BUF3: blokowe getChars dla String/StringBuilder/ChunkedCharSeq
 android/3.0.0/patches/apply.py icon_weight|ICON1: obrys 30 w 5 ikonach ic_sheet_* (cieńsze niż reszta, 60/960 wobec 90/960)
 K/preview/ContentPreview.kt|3.0.0 PREVIEW1: rodzaj podglądu (wymuszona składnia → rozszerzenie → treść), svgRoot, obraz z folderu dokumentu (bez wyjścia poza folder), strona SVG jako <img>
 K/preview/PreviewActivity.kt|3.0.0 PREVIEW1: WebView bez JS/sieci; strona i obrazy przez shouldInterceptRequest pod /preview/; treść w pamięci (pending), nie w Intent. HTML: EditCommands.openInBrowser (FileShare ?html → text/html); 3.1.0 MD-VIEW: ten sam ekran dla opisu zmian (notes + Button: OK/Aktualizuj; left = wyjście bez przycisku → updateSkipped)
+K/preview/JsonTree.kt|3.1.0 PREVIEW2: JSON/JSONC/JSON5 → drzewo <details> bez JS; parser w pętli, limit 20 tys. wartości i 100 poziomów, błąd = wiersz:kolumna + część przed błędem
+K/preview/CsvTable.kt|3.1.0 PREVIEW2: CSV/TSV → tabela; wykrycie separatora (, ; tab |, sep=), limit 1000 wierszy / 20 tys. pól; PreviewTexts.kt = komunikaty i wspólna strona
 K/preview/CodeColors.kt|3.1.0 MD-VIEW: kolory bloków ``` w podglądzie Markdown – tryb po nazwie/rozszerzeniu, SyntaxPreview.spans, motyw edytora; limit 50 tys. znaków na blok, 200 tys. na dokument
 K/update/Markdown.kt|3.1.0 MD-VIEW: rekurencyjny konwerter Markdown → HTML (blocks/list/definitions/inline, limit głębokości 20, czas liniowy); Emoji.kt = nazwy :emoji:
 K/plugin/PluginManifest.kt|3.0.0 PLUG-CORE: manifest.json (parse z listą błędów PluginError, id = slug autor-nazwa + skrót SHA-256, files, toJson, compareVersions)
@@ -176,3 +178,4 @@ K/emmet/SnippetLayers.kt|3.0.0: własne snippety + warstwy pluginów (effective,
 android/3.0.0/patches/apply.py add_activities|ekrany dopisywane do AndroidManifest.xml bazy (ACTIVITIES)
 android/3.0.0/test/|3.0.0: testy w osobnych plikach (PreviewTests, MarkdownTests, PluginTests, PluginStoreTests, PluginDataTests, PluginExportTests), wołane z HostTests.main
 android/3.1.0/patches/apply.py help_version|HELP-VER: numer i nazwa kodowa w assets/help (index.html, pages/about.html) z VERSION/CODENAME; kontrola w tools/check_apk.sh
+K/textops/Indents.kt|INDENT1: jednostka wcięcia z ustawień (unit, 1–9), zamiana wcięć (convert) przy wklejaniu (ObservableEditText.onReceiveContent, commitText → EditorAssist.pasted) i w blokach (CodeBlocks.tabs); Emmet: reindent w android/emmet/src/snippets.ts

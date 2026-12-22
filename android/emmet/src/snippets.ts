@@ -94,15 +94,39 @@ function nest(out: Snippets, resolve: (word: string) => string | null): void {
     }
 }
 
+/** Indentation levels of a multi-line body -> `indent` (same rules as Indents.kt: a tab is one level, spaces by the most common step). */
+export function reindent(body: string, indent: string): string {
+    const lines = body.split('\n');
+    if (lines.length < 2) return body;
+    const count = new Map<number, number>();
+    let before = -1;
+    for (const line of lines) {
+        const width = /^ */.exec(line)![0].length;
+        if (width === line.length || '\t\r*'.includes(line[width]!)) continue;
+        const diff = before < 0 ? 0 : Math.abs(width - before);
+        if (diff > 0 && diff <= 9) count.set(diff, (count.get(diff) ?? 0) + 1);
+        before = width;
+    }
+    let step = 0;
+    for (let n = 1; n <= 9; n++) if ((count.get(n) ?? 0) > (count.get(step) ?? 0)) step = n;
+    return lines.map(line => {
+        const [lead, tabs, spaces] = /^(\t*)( *)/.exec(line)! as unknown as [string, string, string];
+        const levels = tabs ? tabs.length : step ? Math.floor(spaces.length / step) : 0;
+        const rest = tabs || !step ? spaces.length : spaces.length % step;
+        return indent.repeat(levels) + ' '.repeat(rest) + line.slice(lead.length);
+    }).join('\n');
+}
+
 /**
  * A markup snippet written as raw HTML (`<${1:div}>${2}</$1>`) is not an abbreviation: Emmet would read it as a tag
  * name. It is inserted as a text node with its fields kept; a bare `$1` becomes `${1}` (in Emmet text a bare `$` is a
  * repeat counter) and any other `$` is escaped.
+ * Its line indentation follows the editor setting ({@link reindent}).
  */
-export function rawMarkup(snippets: Snippets): void {
+export function rawMarkup(snippets: Snippets, indent: string): void {
     for (const [key, body] of Object.entries(snippets)) {
         if (!/^\s*</.test(body)) continue;
-        const text = body.replace(/\\[^]|\$\{[^}]*\}|\$(\d*)/g, (all, digits: string | undefined) =>
+        const text = reindent(body, indent).replace(/\\[^]|\$\{[^}]*\}|\$(\d*)/g, (all, digits: string | undefined) =>
             digits === undefined ? all : digits ? '${' + digits + '}' : '\\$');
         snippets[key] = '{' + text + '}';
     }

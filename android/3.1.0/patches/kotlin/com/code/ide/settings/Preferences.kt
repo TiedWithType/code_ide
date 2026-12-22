@@ -203,7 +203,7 @@ class Preferences : Activity() {
         gap()
         switch("spaceTab", false, "pref_space_tab", "pref_space_tab_active", "pref_space_tab_inactive")
         number("spaceTabSize", "2", "pref_space_tab_size", "pref_space_tab_size",
-            dependsOn = "spaceTab")
+            dependsOn = "spaceTab", digits = 1)
         choice("lineBreak", "linux", "pref_line_break", "pref_line_break",
             arrayOf("Linux (\\n)", "Windows (\\r\\n)", "Mac OS (\\r)"), arrayOf("linux", "windows", "mac"))
         gap()
@@ -304,11 +304,11 @@ class Preferences : Activity() {
     }
 
     /** Liczba edytowana w polu obok tytułu (bez opisu); zapis przy każdej zmianie, puste pole wraca do zapisanej wartości. */
-    private fun number(key: String, def: String, title: String, dialogTitle: String, dependsOn: String? = null) {
+    private fun number(key: String, def: String, title: String, dialogTitle: String, dependsOn: String? = null, digits: Int = 5) {
         val input = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_NUMBER
             imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI
-            filters = arrayOf(InputFilter.LengthFilter(5))
+            filters = arrayOf(InputFilter.LengthFilter(digits))
             setSingleLine()
             gravity = Gravity.CENTER
             minEms = 3

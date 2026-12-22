@@ -7,6 +7,56 @@ import com.code.ide.preview.ContentPreview.Kind
 import java.io.File
 import java.nio.file.Files
 
+private val TEXTS = com.code.ide.preview.PreviewTexts({ a, b -> "<$a z $b" }, { l, c -> "błąd $l:$c" }, "pusto")
+
+fun dataPreview() {
+    val colors = com.code.ide.preview.JsonTree.Colors(1, 2, 3, 4, 5, 6, 7)
+    fun body(page: String) = page.substringAfter("<body>").substringBefore("</body>")
+    fun json(s: String) = body(com.code.ide.preview.JsonTree.page(s, colors, TEXTS))
+    fun csv(s: String, tabs: Boolean = false) = body(com.code.ide.preview.CsvTable.page(s, tabs, intArrayOf(1, 2, 3), TEXTS))
+    fun rows(s: String, tabs: Boolean = false) = com.code.ide.preview.CsvTable.parse(s, tabs).rows
+    fun kind(mode: String?, ext: String?, forced: Boolean = false) = ContentPreview.kind(mode, forced, ext) { "" }
+    for (e in listOf("json", "jsonc", "json5")) eq("podgląd: $e", kind(null, e), Kind.JSON)
+    for (e in listOf("csv", "TSV")) eq("podgląd: $e", kind(null, e), Kind.CSV)
+    eq("podgląd: tryb JSON5 bez rozszerzenia", kind("JSON5", null), Kind.JSON)
+    eq("podgląd: wymuszony tekst dla .json", kind("text", "json", forced = true), null)
+
+    eq("json: drzewo", json("{\"a<\": [1.50, \"x\\n\\u0105&\", null], \"b\": {}, \"b\": true}"),
+        "<details open><summary><i>{3}</i></summary><div class=\"c\">\n<details open><summary><b>a&lt;</b>: <i>[3]</i></summary><div class=\"c\">\n" +
+            "<div class=\"v\"><span class=\"x\">0</span>: <span class=\"n\">1.50</span></div>\n" +
+            "<div class=\"v\"><span class=\"x\">1</span>: <span class=\"s\">\"x\ną&amp;\"</span></div>\n" +
+            "<div class=\"v\"><span class=\"x\">2</span>: <span class=\"k\">null</span></div>\n</div></details>\n" +
+            "<div class=\"v\"><b>b</b>: <i>{0}</i></div>\n<div class=\"v\"><b>b</b>: <span class=\"k\">true</span></div>\n</div></details>\n")
+    check("json: JSON5 i komentarze", "error" !in json("\uFEFF// a\n{a: 'b', /* c */ \$d: +.5, e: 0xFF, f: [1,],}")) { "błąd" }
+    for ((s, at) in listOf("{\n \"a\": 1\n \"b\": 2}" to "3:2", "[1" to "1:3", "{\"a\" 1}" to "1:6", "[1] 2" to "1:5", "[,]" to "1:2", "[nul]" to "1:2",
+        "[\"a\n\"]" to "1:4", "\"a" to "1:1", "[\"\\u12\"]" to "1:4", "[1}" to "1:3", "/*" to "1:1", "{:1}" to "1:2", "x" to "1:1"))
+        check("json: błąd w $s", "błąd $at<" in json(s)) { json(s).take(200) }
+    check("json: część przed błędem widoczna", "<b>a</b>" in json("{\"a\": 1, b}")) { "brak" }
+    eq("json: pusty", json(" \n"), "<p class=\"note\">pusto</p>")
+    check("json: limit wartości", "&lt;19999 z 300000" in json("[" + "0,".repeat(300_000) + "]")) { "brak" }
+
+    eq("csv: cudzysłowy", rows("a,b\r\n\"x,\"\"y\"\"\nz\",2\r\n\r\n,\n"), listOf(listOf("a", "b"), listOf("x,\"y\"\nz", "2"), listOf("", "")))
+    eq("csv: średnik mimo przecinków", rows("a;b\n1,5;2\n1,5;2,5"), listOf(listOf("a", "b"), listOf("1,5", "2"), listOf("1,5", "2,5")))
+    eq("csv: tabulator, kreska", rows("a\tb") + rows("a|b\n1|2"), listOf(listOf("a", "b"), listOf("a", "b"), listOf("1", "2")))
+    eq("csv: sep=", rows("sep=;\na,a;b"), listOf(listOf("a,a", "b")))
+    eq("csv: tsv z przecinkami", rows("a, b\tc, d", tabs = true), listOf(listOf("a, b", "c, d")))
+    eq("csv: niezamknięty cudzysłów", rows("a,\"b\nc"), listOf(listOf("a", "b\nc")))
+    eq("csv: tabela", csv("n<,v\na,1 000\nb,-2.5%,x"), "<table><thead>\n<tr><th class=\"x\"></th><th>n&lt;</th><th class=\"n\">v</th><th></th></tr>\n</thead><tbody>\n" +
+        "<tr><th class=\"x\">1</th><td>a</td><td class=\"n\">1 000</td><td></td></tr>\n<tr><th class=\"x\">2</th><td>b</td><td class=\"n\">-2.5%</td><td>x</td></tr>\n</tbody></table>\n")
+    eq("csv: pusty", csv("\n\n"), "<p class=\"note\">pusto</p>")
+    check("csv: limit wierszy", "&lt;1000 z 5000<" in csv("a,b\n" + "1,2\n".repeat(5000))) { "brak" }
+
+    val n = 2_000_000
+    for ((name, run) in listOf<Pair<String, () -> Any>>("[" to { json("[".repeat(n)) }, "{a:" to { json("{a:".repeat(n / 3)) }, "[[]]" to { json("[".repeat(n / 2) + "]".repeat(n / 2)) },
+        "napis" to { json("\"" + "a".repeat(n)) }, "komentarze" to { json("/**/".repeat(n / 4)) }, "cudzysłowy" to { csv("\"".repeat(n)) }, "przecinki" to { csv(",".repeat(n)) },
+        "krótkie wiersze" to { csv("a,b\n".repeat(n / 4)) }, "szerokie wiersze" to { csv((",".repeat(500) + "\n").repeat(n / 501)) })) {
+        val t = System.nanoTime()
+        val size = run().toString().length
+        val ms = (System.nanoTime() - t) / 1_000_000
+        check("dane odporność „$name”", ms < 3000 && size < 6_000_000) { "$ms ms, $size znaków" }
+    }
+}
+
 fun contentPreview() {
     fun kind(mode: String?, ext: String?, forced: Boolean = false, text: String = "") = ContentPreview.kind(mode, forced, ext) { text }
     eq("podgląd: html po rozszerzeniu", kind(null, "HTML"), Kind.HTML)

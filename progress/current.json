@@ -1,7 +1,7 @@
 {
  "last_commit": "4268669",
  "current_commit": "",
- "progress": 66,
+ "progress": 100,
  "step_0": {
   "desc": "MD-VIEW (3.1.0): jeden pełny ekran PreviewActivity dla podglądu .md i opisu zmian (przycisk OK/Aktualizuj), konwerter Markdown napisany od nowa, kod w kolorach motywu edytora",
   "done": true,
@@ -9,8 +9,8 @@
   "release": "3.1.0"
  },
  "step_1": {
-  "desc": "PREVIEW2: podgląd kolejnych typów w ContentPreview (po 3.0.0: HTML, Markdown, SVG) – JSON jako drzewo, CSV jako tabela",
-  "done": false,
+  "desc": "PREVIEW2 (3.1.0): podgląd JSON jako drzewo i CSV jako tabela",
+  "done": true,
   "source": "owner 2026-12-21 („narazie A, reszta trafia jako next”)",
   "release": "3.1.0"
  },
@@ -18,6 +18,12 @@
   "desc": "HELP-VER (3.1.0): numer i nazwa kodowa w całej pomocy z VERSION/CODENAME (apply.py help_version), kontrola w check_apk.sh – 3.0.0 pokazywało “Quill”",
   "done": true,
   "source": "owner 2026-12-22 (zrzut strony głównej pomocy)",
+  "release": "3.1.0"
+ },
+ "step_3": {
+  "desc": "INDENT1 (3.1.0): wcięcie tab/spacje (1–9) z ustawień w całym edytorze – Tab, Emmet, bloki, wklejanie, formatowanie JSON",
+  "done": true,
+  "source": "owner 2026-12-22",
   "release": "3.1.0"
  }
 }

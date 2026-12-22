@@ -85,7 +85,7 @@ object EmmetBridge {
     fun expand(activity: Activity, editor: EditText, syntax: String?, indent: String?) {
         if (!LineActions.writable(editor)) return
         val blocks = EmmetSnippets.blocks(activity, syntax)
-        CodeBlocks.expand(editor.text, editor.selectionStart, editor.selectionEnd, blocks, indent ?: "    ")?.let {
+        CodeBlocks.expand(editor.text, editor.selectionStart, editor.selectionEnd, blocks, indent ?: "    ", syntax)?.let {
             cancel(activity)
             insert(activity, editor, it.start, it.end, it.text, it.fields, it.select, it.mirrors)
             return

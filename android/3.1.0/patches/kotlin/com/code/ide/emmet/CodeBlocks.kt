@@ -1,6 +1,7 @@
 package com.code.ide.emmet
 
 import java.util.Locale
+import com.code.ide.textops.Indents
 import com.code.ide.textops.LineText
 
 /**
@@ -231,6 +232,11 @@ object CodeBlocks {
         return token.substring(i)
     }
 
+    /** Treść bloku zapisana ze spacjami → tabulatory, które [render] zamienia na wcięcie z ustawień. */
+    @JvmStatic
+    fun tabs(body: String, syntax: String?, indentUnit: String): String =
+        if (Indents.converts(syntax, indentUnit)) Indents.convert(body, "\t", true) else body
+
     @JvmStatic
     fun render(body: String, baseIndent: String, indentUnit: String): Rendered {
         val out = StringBuilder()
@@ -274,7 +280,11 @@ object CodeBlocks {
                         val text = StringBuilder()
                         while (k < body.length && body[k] != '}') {
                             if (body[k] == '\\' && k + 1 < body.length && (body[k + 1] == '}' || body[k + 1] == '$')) { text.append(body[k + 1]); k += 2; continue }
-                            if (body[k] == '\n') { text.append('\n').append(baseIndent); k++; continue }
+                            if (body[k] == '\n') {
+                                text.append('\n').append(baseIndent); k++
+                                while (k < body.length && body[k] == '\t') { text.append(indentUnit); k++ }
+                                continue
+                            }
                             text.append(body[k]); k++
                         }
                         if (k >= body.length) { out.append(body, i, body.length); i = body.length } // brak „}” – dosłownie
@@ -297,12 +307,13 @@ object CodeBlocks {
 
     /** Pełne rozwinięcie w tekście: wyszukanie skrótu i wyrenderowanie treści. */
     @JvmStatic
-    fun expand(text: CharSequence, selStart: Int, selEnd: Int, blocks: Map<String, SnippetData.Entry>, indentUnit: String): Expansion? {
+    fun expand(text: CharSequence, selStart: Int, selEnd: Int, blocks: Map<String, SnippetData.Entry>, indentUnit: String,
+        syntax: String? = null): Expansion? {
         val m = match(text, selStart, selEnd, blocks.keys) ?: return null
         val start = m.start
         val entry = blocks[m.key] ?: return null
         val body = pattern(m.key)?.let { bind(entry.body, it.names, m.values) } ?: entry.body
-        val r = render(body, LineText.indentPrefix(text, start), indentUnit)
+        val r = render(tabs(body, syntax, indentUnit), LineText.indentPrefix(text, start), indentUnit)
         val end = maxOf(selStart, selEnd)
         return Expansion(start, end, r.text, r.fields, r.select, r.mirrors)
     }

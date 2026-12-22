@@ -39,7 +39,7 @@ object EditorMenu {
     @Suppress("DEPRECATION")
     private fun prefs(a: CodeActivity) = PreferenceManager.getDefaultSharedPreferences(a.baseContext)
 
-    /** Podgląd: Markdown i SVG zawsze (ekran w aplikacji), HTML po zapisaniu (przeglądarka czyta plik). */
+    /** Podgląd: Markdown, SVG, JSON i CSV zawsze (ekran w aplikacji), HTML po zapisaniu (przeglądarka czyta plik). */
     fun canPreview(a: CodeActivity, d: Document): Boolean = when (d.previewKind(a)) {
         null -> false
         ContentPreview.Kind.HTML -> d.getPath() != null && !d.changed()

@@ -12,6 +12,7 @@ import android.webkit.WebView
 import android.widget.LinearLayout
 import android.widget.Toast
 import com.code.ide.help.AssetPages
+import com.code.ide.syntax.Token
 import com.code.ide.theme.Theme
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Ui
@@ -21,7 +22,7 @@ import java.io.File
 import java.io.InputStream
 
 /**
- * Podgląd Markdown i SVG w aplikacji (także niezapisanych zmian) oraz opis zmian wydania – ten sam ekran z przyciskiem na dole
+ * Podgląd Markdown, SVG, JSON (drzewo) i CSV (tabela) w aplikacji (także niezapisanych zmian) oraz opis zmian wydania – ten sam ekran z przyciskiem na dole
  * ([Button]). WebView bez JavaScriptu, plików i sieci. Strona i obrazy z folderu dokumentu są podawane z [WebResourceResponse] pod adresem [BASE]; linki http(s) otwiera przeglądarka.
  */
 class PreviewActivity : Activity() {
@@ -51,14 +52,14 @@ class PreviewActivity : Activity() {
 
     private fun open() {
         val colors = AppUi.dialogColors(this)
-        val theme = if (source.kind == ContentPreview.Kind.MARKDOWN) Theme.current(applicationContext) else null
+        val theme = if (source.kind == ContentPreview.Kind.MARKDOWN || source.kind == ContentPreview.Kind.JSON) Theme.current(applicationContext) else null
         val css = intArrayOf(colors[0], colors[1], colors[3], colors[4]) +
             if (theme == null) IntArray(0) else intArrayOf(theme.getBackground(), theme.getDefaultStyle().getForeground())
         val alt = AppUi.text(this, "preview_svg_bad")
         val view = WebView(this)
         web = view
         view.apply {
-            setBackgroundColor(colors[0])
+            setBackgroundColor(if (source.kind == ContentPreview.Kind.JSON) css[4] else colors[0])   // drzewo w kolorach edytora
             AssetPages.lockDown(settings, javaScript = false).apply {
                 setSupportZoom(true)
                 builtInZoomControls = true
@@ -121,9 +122,25 @@ class PreviewActivity : Activity() {
             return try { response(ContentPreview.imageType(file.name)!!, file.inputStream()) } catch (e: java.io.IOException) { AssetPages.notFound() }
         }
 
-        private fun page() = if (source.kind == ContentPreview.Kind.SVG) ContentPreview.svgPage(SVG, alt)
-            else Markdown.page(source.text.toString(), css, images = source.dir != null,
+        private fun page() = when (source.kind) {
+            ContentPreview.Kind.SVG -> ContentPreview.svgPage(SVG, alt)
+            ContentPreview.Kind.JSON -> JsonTree.page(source.text.toString(), json(), texts())
+            ContentPreview.Kind.CSV -> CsvTable.page(source.text.toString(), source.title.endsWith(".tsv", ignoreCase = true), css, texts())
+            else -> Markdown.page(source.text.toString(), css, images = source.dir != null,
                 highlight = theme?.let { CodeColors(applicationContext, it)::html })
+        }
+
+        /** Te same kolory, które ma JSON w edytorze. */
+        private fun json(): JsonTree.Colors {
+            fun of(slot: Byte) = theme!!.getColor(slot.toInt())
+            return JsonTree.Colors(css[4], css[5], of(Token.COMMENT1), of(Token.KEYWORD2), of(Token.LITERAL1), of(Token.DIGIT), of(Token.LITERAL2))
+        }
+
+        private fun texts(): PreviewTexts {
+            val a = this@PreviewActivity
+            return PreviewTexts({ shown, all -> AppUi.text(a, "preview_part", shown, all) },
+                { line, column -> AppUi.text(a, "preview_json_bad", line, column) }, AppUi.text(a, "preview_empty"))
+        }
 
         private fun response(type: String, body: InputStream) =
             WebResourceResponse(type, if (type.startsWith("text/") || type.endsWith("xml")) "UTF-8" else null, body)

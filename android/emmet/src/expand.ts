@@ -94,7 +94,7 @@ export function expandOrThrow(req: Request, contextOf: ContextOf = htmlContext):
     if (custom && typeof custom === 'object') {
         const resolved = resolveSnippets(custom, abbr, css);
         abbr = resolved.abbr;
-        if (css) glueUnits(resolved.snippets); else rawMarkup(resolved.snippets);
+        if (css) glueUnits(resolved.snippets); else rawMarkup(resolved.snippets, typeof req.indent === 'string' ? req.indent : '    ');
         marks = markFields(resolved.snippets);
         config.snippets = resolved.snippets;
     }

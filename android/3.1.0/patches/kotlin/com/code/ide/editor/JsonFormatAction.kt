@@ -53,8 +53,9 @@ object JsonFormatAction {
         dialog.setCancelable(true)
         dialog.setCanceledOnTouchOutside(false)
 
+        val unit = a.tabCharacter
         val worker = Thread({
-            val formatted = try { EditorKeyFeatures.formatJson(source) } catch (_: Exception) { null }
+            val formatted = try { EditorKeyFeatures.formatJson(source, unit) } catch (_: Exception) { null }
             if (cancelled.get() || Thread.currentThread().isInterrupted) return@Thread
             a.runOnUiThread {
                 if (cancelled.get() || a.isFinishing) return@runOnUiThread

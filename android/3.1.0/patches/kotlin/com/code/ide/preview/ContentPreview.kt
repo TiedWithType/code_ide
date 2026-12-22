@@ -5,7 +5,7 @@ package com.code.ide.preview
  * (tryb zgadnięty przez PredictContext). Inny rodzaj = brak podglądu.
  */
 object ContentPreview {
-    enum class Kind { HTML, MARKDOWN, SVG }
+    enum class Kind { HTML, MARKDOWN, SVG, JSON, CSV }
 
     /** Strona podglądu nie rośnie bez końca: większy dokument dostaje komunikat zamiast zawieszonego WebView. */
     const val MAX_CHARS = 2 * 1024 * 1024
@@ -13,7 +13,8 @@ object ContentPreview {
     private const val HEAD = 4096
 
     private val EXT = mapOf("html" to Kind.HTML, "htm" to Kind.HTML, "xhtml" to Kind.HTML, "hta" to Kind.HTML,
-        "md" to Kind.MARKDOWN, "markdown" to Kind.MARKDOWN, "mdown" to Kind.MARKDOWN, "mkd" to Kind.MARKDOWN, "svg" to Kind.SVG)
+        "md" to Kind.MARKDOWN, "markdown" to Kind.MARKDOWN, "mdown" to Kind.MARKDOWN, "mkd" to Kind.MARKDOWN, "svg" to Kind.SVG,
+        "json" to Kind.JSON, "jsonc" to Kind.JSON, "json5" to Kind.JSON, "csv" to Kind.CSV, "tsv" to Kind.CSV)
 
     private val IMAGES = mapOf("png" to "image/png", "jpg" to "image/jpeg", "jpeg" to "image/jpeg", "gif" to "image/gif", "webp" to "image/webp",
         "bmp" to "image/bmp", "ico" to "image/x-icon", "avif" to "image/avif", "svg" to "image/svg+xml")
@@ -24,6 +25,8 @@ object ContentPreview {
         return when (mode?.lowercase()) {
             "html" -> Kind.HTML
             "markdown" -> Kind.MARKDOWN
+            "json", "jsonc", "json5" -> Kind.JSON
+            "csv" -> Kind.CSV
             "xml" -> if (svgRoot(text())) Kind.SVG else null
             else -> null
         }

@@ -113,7 +113,7 @@ object EditorKeyFeatures {
     private fun isBracket(c: Char) = c == '(' || c == ')' || c == '[' || c == ']' || c == '{' || c == '}'
     private fun closes(c: Char) = when (c) { '(' -> ')'; '[' -> ']'; '{' -> '}'; else -> '\u0000' }
 
-    private class JsonFormatter(private val source: String) {
+    private class JsonFormatter(private val source: String, private val unit: String) {
         private var index = 0
 
         fun format(): String {
@@ -255,18 +255,18 @@ object EditorKeyFeatures {
             if (Thread.currentThread().isInterrupted) throw InterruptedException("JSON formatting cancelled")
         }
 
-        private fun indent(depth: Int) = "  ".repeat(depth)
+        private fun indent(depth: Int) = unit.repeat(depth)
         private fun digit(c: Char) = c in '0'..'9'
         private fun Char.isHexDigit() = this in '0'..'9' || this in 'a'..'f' || this in 'A'..'F'
         private fun invalid(): Nothing = throw IllegalArgumentException("Invalid JSON at offset $index")
     }
 
-    /** Formatuje ścisły JSON bez przebudowy wartości; zachowuje BOM i zakończenie linii pliku. */
+    /** Formatuje ścisły JSON bez przebudowy wartości; zachowuje BOM i zakończenie linii pliku; [unit] = jedno wcięcie. */
     @JvmStatic
-    fun formatJson(source: String): String {
+    fun formatJson(source: String, unit: String = "  "): String {
         val bom = source.startsWith("\uFEFF")
         val input = if (bom) source.substring(1) else source
-        val pretty = JsonFormatter(input).format()
+        val pretty = JsonFormatter(input, unit).format()
         val lineEnding = when {
             source.contains("\r\n") -> "\r\n"
             source.contains('\r') && !source.contains('\n') -> "\r"

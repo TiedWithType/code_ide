@@ -1,10 +1,12 @@
 package com.code.ide.editor
 
+import android.content.ClipData
 import android.content.Context
 import android.preference.PreferenceManager
 import android.text.Spanned
 import android.text.style.BackgroundColorSpan
 import android.util.AttributeSet
+import android.view.ContentInfo
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.BaseInputConnection
@@ -135,6 +137,14 @@ open class ObservableEditText : EditText {
     override fun setWidth(pixels: Int) { if (pixels != 0) super.setWidth(pixels) }
 
     override fun onCheckIsTextEditor() = editable
+
+    /** Wklejanie i upuszczanie tekstu: wcięcia według ustawień ([EditorAssist.pasted]). */
+    override fun onReceiveContent(payload: ContentInfo): ContentInfo? {
+        val text = payload.clip.takeIf { it.itemCount == 1 }?.getItemAt(0)?.text ?: return super.onReceiveContent(payload)
+        val changed = EditorAssist.pasted(this, text)
+        if (changed === text) return super.onReceiveContent(payload)
+        return super.onReceiveContent(ContentInfo.Builder(payload).setClip(ClipData.newPlainText(null, changed)).build())
+    }
 
     @Suppress("DEPRECATION")
     override fun onCreateInputConnection(info: EditorInfo): InputConnection? {

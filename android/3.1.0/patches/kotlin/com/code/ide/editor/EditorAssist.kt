@@ -36,6 +36,7 @@ import com.code.ide.emmet.CodeBlocks
 import com.code.ide.emmet.EmmetBridge
 import com.code.ide.emmet.EmmetFields
 import com.code.ide.emmet.EmmetSnippets
+import com.code.ide.textops.Indents
 import com.code.ide.textops.LineText
 import com.code.ide.textops.PairRules
 import com.code.ide.textops.TagRename
@@ -154,7 +155,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
         if (!stillValid(gen, cursor)) return   // lista zaraz się odświeży dla nowej pozycji
         hide()
         val composing = endComposing()
-        val r = CodeBlocks.render(body, LineText.indentPrefix(editor.text, start), indent)
+        val r = CodeBlocks.render(CodeBlocks.tabs(body, syntax(editor), indent), LineText.indentPrefix(editor.text, start), indent)
         busy = true
         try {
             EmmetBridge.cancel(activity)
@@ -451,13 +452,25 @@ class EditorAssist private constructor(private val activity: Activity, private v
             return PairRules.typeInEditor(editor, text[0], syntax(editor))
         }
 
+        /** Wklejany tekst z wcięciami według ustawień; jedna linia i składnie z wcięciem jako treścią bez zmian. */
+        @JvmStatic
+        fun pasted(editor: EditText, text: CharSequence): CharSequence {
+            if (text.indexOf('\n') < 0) return text
+            val unit = indent(editor)
+            if (!Indents.converts(syntax(editor), unit)) return text
+            val plain = text.toString()
+            val changed = Indents.convert(plain, unit)
+            return if (changed == plain) text else changed
+        }
+
         @JvmStatic
         fun wrap(editor: EditText, target: InputConnection?): InputConnection? {
             if (target == null) return null
             return object : InputConnectionWrapper(target, false) {
                 override fun commitText(text: CharSequence?, cursor: Int): Boolean {
                     if (cursor == 1 && BaseInputConnection.getComposingSpanStart(editor.text) < 0 && type(editor, text)) return true
-                    return super.commitText(text, cursor)
+                    // schowek klawiatury ekranowej wkleja przez commitText, nie przez onReceiveContent
+                    return super.commitText(if (text == null || text.length < 2) text else pasted(editor, text), cursor)
                 }
 
                 override fun finishComposingText(): Boolean {

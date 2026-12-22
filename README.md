@@ -21,7 +21,7 @@
 
 ### 3.0.0 “Typecase”
 - **Plugins** – themes, fonts, syntax modes, snippets and code blocks in one ZIP; export your own. Single JSON, XML and font files are no longer imported; everything added in 2.x stays.
-- **Preview** of Markdown and SVG inside the app; HTML opens in the browser.
+- **Preview** of Markdown, SVG, JSON (tree) and CSV (table) inside the app; HTML opens in the browser.
 - **Look** – switches, buttons and frames in the system colour.
 
 ### 2.0.0 “Quill”
@@ -74,7 +74,7 @@ Sources of one release: `android/<version>/` (`build.sh`, `patches/apply.py`, Ko
 
 ### 3.0.0 „Typecase”
 - **Pluginy** – motywy, czcionki, składnie, snippety i bloki kodu w jednym ZIP-ie; własne można wyeksportować. Pojedynczych plików JSON, XML i czcionek już się nie importuje; wszystko dodane w 2.x zostaje.
-- **Podgląd** Markdown i SVG w aplikacji; HTML otwiera się w przeglądarce.
+- **Podgląd** Markdown, SVG, JSON (drzewo) i CSV (tabela) w aplikacji; HTML otwiera się w przeglądarce.
 - **Wygląd** – przełączniki, przyciski i ramki w kolorze systemu.
 
 ### 2.0.0 „Quill”

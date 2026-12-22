@@ -5,3 +5,7 @@
 4|n|3.1.0|podgląd Markdown|dotknięcie skrótu HTML (podkreślony kropkami) pokazuje rozwinięcie obok
 5|n|3.1.0|aktualizacje|Ustawienia → Aktualizacje → opis zmian: pełny ekran, na dole OK, które zamyka ekran
 6|n|3.1.0|aktualizacje|(gdy jest nowsza wersja) ekran „Dostępna wersja …” z przyciskiem Aktualizuj; wstecz = przy starcie ta wersja już nie wraca, „Sprawdź teraz” pokazuje ją nadal
+7|n|3.1.0|podgląd JSON|plik .json → Podgląd: drzewo w kolorach motywu edytora, dotknięcie wiersza zwija i rozwija; usuń przecinek w środku → komunikat z wierszem i kolumną
+8|n|3.1.0|podgląd CSV|plik .csv (też ze średnikami) → Podgląd: tabela, nagłówek zostaje na górze przy przewijaniu, szeroka tabela przewija się w bok
+9|n|3.1.0|wcięcia|Ustawienia → Edytor → spacje jako tab, Ilość spacji 1: klawisz Tab, rozwinięcie Emmet (ul>li>a), blok kodu i formatowanie JSON dają 1 spację na poziom; po wyłączeniu przełącznika – tabulator
+10|n|3.1.0|wklejanie|przy Ilości spacji 1 wklej w pliku .js kod wcięty czterema spacjami (z menu i ze schowka klawiatury): poziomy po 1 spacji, jedno cofnięcie usuwa całość; w .md wcięcia bez zmian

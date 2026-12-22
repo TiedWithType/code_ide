@@ -412,7 +412,8 @@ FEATURE_STRINGS = {
         'plugin_limit_font_size': '5 MB per font', 'plugin_limit_snippets': '300 snippets and code blocks', 'plugin_limit_snippets_total': '256 Ki characters of snippets and code blocks', 'plugin_limit_size': 'the file is too large',
         'plugin_legacy': 'Imported earlier',
         'preview_title': 'Preview', 'preview_failed': 'Preview is unavailable – check Android System WebView',
-        'preview_unsupported': 'Preview works for HTML, Markdown and SVG', 'preview_too_big': 'The document is too large to preview',
+        'preview_unsupported': 'Preview works for HTML, Markdown, SVG, JSON and CSV', 'preview_too_big': 'The document is too large to preview',
+        'preview_part': 'Showing %1$d of %2$d', 'preview_json_bad': 'Error in line %1$d, column %2$d', 'preview_empty': 'The document is empty',
         'preview_svg_bad': 'This SVG cannot be displayed – check the code, also the xmlns attribute',
         'snip_delete_group_title': 'Delete the group “%1$s”?', 'snip_delete_group_message': 'Everything in it is deleted too: %1$s.',
         'snip_delete_group_empty': 'The group is empty.',
@@ -490,7 +491,8 @@ FEATURE_STRINGS = {
         'plugin_limit_font_size': '5 MB na czcionkę', 'plugin_limit_snippets': '300 snippetów i bloków kodu', 'plugin_limit_snippets_total': '256 Ki znaków snippetów i bloków kodu', 'plugin_limit_size': 'za duży plik',
         'plugin_legacy': 'Zaimportowane wcześniej',
         'preview_title': 'Podgląd', 'preview_failed': 'Podgląd niedostępny – sprawdź Android System WebView',
-        'preview_unsupported': 'Podgląd działa dla HTML, Markdown i SVG', 'preview_too_big': 'Dokument jest za duży na podgląd',
+        'preview_unsupported': 'Podgląd działa dla HTML, Markdown, SVG, JSON i CSV', 'preview_too_big': 'Dokument jest za duży na podgląd',
+        'preview_part': 'Pokazano %1$d z %2$d', 'preview_json_bad': 'Błąd w wierszu %1$d, kolumna %2$d', 'preview_empty': 'Dokument jest pusty',
         'preview_svg_bad': 'Nie można wyświetlić tego SVG – sprawdź kod, także atrybut xmlns',
         'snip_delete_group_title': 'Usunąć grupę „%1$s”?', 'snip_delete_group_message': 'Cała jej zawartość też zostanie usunięta: %1$s.',
         'snip_delete_group_empty': 'Grupa jest pusta.',
@@ -575,6 +577,7 @@ STORAGE_STRINGS = {
 # Napisy, których kod 2.2.0 potrzebuje: brakujące w bazie są dodawane (EN/PL), istniejące zostają; RENAME – nowa treść.
 STRINGS = {d: {**UPDATE_STRINGS[d], **SHORTCUT_STRINGS[d], **FEATURE_STRINGS[d], **STORAGE_STRINGS[d]} for d in ('values', 'values-pl')}
 RENAME = {'values': {
+                     'preview_unsupported': 'Preview works for HTML, Markdown, SVG, JSON and CSV',
                      'external_preview_broser': 'Preview',  # 3.0.0: nie tylko przeglądarka
                      'snip_howto_markup': "Body = an Emmet abbreviation, not ready HTML: h1>span, ul>li*3, a[href=${1:#}]. Variables from the shortcut are written <name> in both places: shortcut wc:<tag-name>, body <tag-name>{${0}}. A shortcut cannot be only a variable. Fields ${1:x} go inside {text} or [attr]; ${0} = final cursor; \\\\$ = a literal $.",
                      'snip_howto_style': "Body = CSS properties. ${1:x} = a field to fill in (Tab jumps to the next), ${0} = final cursor, e.g. color: ${1:#000}; Variables from the shortcut are written <name> in both places, e.g. shortcut m:<n>, body margin: <n>px;",
@@ -587,6 +590,7 @@ RENAME = {'values': {
                      'update_no_release': 'No release published yet',  # CLEAN2: bez „kanału”
                      'storage_summary': 'All-files access, folders from other apps, app storage and cache'},  # STOR3
           'values-pl': {
+                        'preview_unsupported': 'Podgląd działa dla HTML, Markdown, SVG, JSON i CSV',
                         'external_preview_broser': 'Podgląd',
                         'snip_howto_markup': "Treść = skrót Emmet, a nie gotowy HTML: h1>span, ul>li*3, a[href=${1:#}]. Zmienne ze skrótu zapisuj jako <nazwa> w obu miejscach: skrót wc:<tag-name>, treść <tag-name>{${0}}. Skrót nie może być samą zmienną. Pola ${1:x} wstawiaj w {tekst} lub [atrybut]; ${0} = końcowy kursor; \\\\$ = znak $.",
                         'snip_howto_style': "Treść = właściwości CSS. ${1:x} = pole do wpisania (Tab przechodzi do następnego), ${0} = końcowy kursor, np. color: ${1:#000}; Zmienne ze skrótu zapisuj jako <nazwa> w obu miejscach, np. skrót m:<n>, treść margin: <n>px;",

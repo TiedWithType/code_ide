@@ -1172,7 +1172,7 @@ fun editorKeyFeatures() {
 }
 
 fun main() {
-    contentPreview(); markdownPreview(); pluginCore(); pluginStore(); integratedPlugins(); pluginData(); pluginExport()   // osobne pliki: PreviewTests, MarkdownTests, PluginTests, PluginDataTests, PluginExportTests
+    contentPreview(); dataPreview(); markdownPreview(); pluginCore(); pluginStore(); integratedPlugins(); pluginData(); pluginExport()   // osobne pliki: PreviewTests, MarkdownTests, PluginTests, PluginDataTests, PluginExportTests
     for ((name, t) in listOf("SnippetData" to ::snippetData, "SnippetMerge" to ::snippetMergeKinds, "ThemeFonts" to ::themeFonts, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
                              "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "AppSpace" to ::appSpaceClear, "FileRefuse" to ::fileRefuse, "GoogleFonts" to ::googleFonts, "Markdown" to ::markdown, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "TagUndo" to ::tagUndo, "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE, "DocsPlugins" to ::docsPlugins)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
@@ -1243,6 +1243,28 @@ fun editCommands() {
     eq("wcięcie bloku", L.indentBlock("a\nb", "\t"), "\ta\n\tb")
     eq("wcięcie bez pustej linii po końcowym \\n", L.indentBlock("a\nb\n", "  "), "  a\n  b\n")
     eq("cofnięcie wcięcia", L.unindentBlock("\ta\n\tb\nc", "\t"), "a\nb\nc")
+    val I = com.code.ide.textops.Indents
+    eq("wcięcie z ustawień: 1 spacja", I.unit(true, 1), " ")
+    eq("wcięcie z ustawień: 4 spacje", I.unit(true, 4), "    ")
+    eq("wcięcie z ustawień: 0 → 1", I.unit(true, 0), " ")
+    eq("wcięcie z ustawień: tab", I.unit(false, 4), "\t")
+    val code = "a {\n    b {\n        c\n    }\n}\n"
+    eq("wklejanie: 4 → 1", I.convert(code, " "), "a {\n b {\n  c\n }\n}\n")
+    eq("wklejanie: 4 → tab", I.convert(code, "\t"), "a {\n\tb {\n\t\tc\n\t}\n}\n")
+    eq("wklejanie: tab → 1", I.convert("a {\n\tb\n}", " "), "a {\n b\n}")
+    eq("wklejanie: 1 → 1 bez zmian", I.convert("a {\n b {\n  c\n }\n}", " "), "a {\n b {\n  c\n }\n}")
+    eq("wklejanie: linia skopiowana od środka", I.convert("b {\n        c\n    }", "  "), "b {\n    c\n  }")
+    eq("wklejanie: od środka, szerokość nieznana", I.convert("b {\n  c", " "), "b {\n  c")
+    eq("wklejanie: komentarz blokowy", I.convert("a {\n    /**\n     * x\n     */\n    b\n}", "\t"), "a {\n\t/**\n\t * x\n\t */\n\tb\n}")
+    eq("wklejanie: jedna linia bez zmian", I.convert("    a", " "), "    a")
+    eq("wklejanie: CRLF i puste linie", I.convert("a\r\n  b\r\n\r\n    c\r\n  d\r\n", " "), "a\r\n b\r\n\r\n  c\r\n d\r\n")
+    eq("wklejanie: Markdown i Makefile bez zamiany", listOf("markdown", "MAKEFILE", "text").any { I.converts(it, " ") }, false)
+    eq("wklejanie: YAML bez tabulatorów", I.converts("yaml", "\t") to I.converts("yaml", " "), false to true)
+    for ((n, u) in listOf("spacje" to "  ", "4 spacje" to "    ", "tab" to "\t")) for (unit in listOf(" ", "\t"))
+        eq("blok ($n) → ${if (unit == " ") "1 spacja" else "tab"}", com.code.ide.emmet.CodeBlocks.render(
+            com.code.ide.emmet.CodeBlocks.tabs("if (\${1:x}) {\n$u\$0\n}", "java", unit), "", unit).text, "if (x) {\n$unit\n}")
+    eq("blok: wcięcie w polu", com.code.ide.emmet.CodeBlocks.render("\${1:a\n\tb}", "", " ").text, "a\n b")
+    check("JSON: wcięcie z ustawień", com.code.ide.editor.EditorKeyFeatures.formatJson("{\"a\":[1]}", " ") == "{\n \"a\": [\n  1\n ]\n}")
     eq("cofnięcie wcięcia: tylko jeden poziom", L.unindentBlock("\t\ta", "\t"), "\ta")
     eq("początek linii", L.lineStart("ab\ncd", 4), 3)
     eq("początek linii: pierwsza", L.lineStart("ab\ncd", 1), 0)

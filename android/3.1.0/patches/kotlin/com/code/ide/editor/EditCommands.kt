@@ -190,7 +190,7 @@ object EditCommands {
 
     // --- podgląd ------------------------------------------------------------------------------------------------
 
-    /** „Podgląd”: Markdown i SVG w aplikacji (z niezapisanymi zmianami), zapisany HTML w przeglądarce. */
+    /** „Podgląd”: Markdown, SVG, JSON i CSV w aplikacji (z niezapisanymi zmianami), zapisany HTML w przeglądarce. */
     @JvmStatic
     fun preview(a: CodeActivity) {
         val doc = a.compatDocument() as? Document ?: return

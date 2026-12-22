@@ -110,8 +110,7 @@ object EditorController {
             a.textEditor.invalidate()
         }
         Document.setUndoLevel(int(p.getString("undoLevel", null), 100))
-        a.tabCharacter = if (p.getBoolean("spaceTab", false))
-            " ".repeat(int(p.getString("spaceTabSize", null), 2).coerceIn(2, 8)) else "\t"
+        a.tabCharacter = com.code.ide.textops.Indents.unit(p.getBoolean("spaceTab", false), int(p.getString("spaceTabSize", null), 2))
         a.actionBar?.apply {
             setDisplayShowHomeEnabled(false)
             setDisplayShowTitleEnabled(false)
