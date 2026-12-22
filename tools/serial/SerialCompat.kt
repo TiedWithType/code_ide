@@ -35,6 +35,8 @@ val CLASSES = arrayOf(
     "com.code.ide.storage.SafFileSystem", "com.code.ide.storage.SafFile", "com.code.ide.storage.SafFolder",
     "com.code.ide.storage.AppStorageFileSystem",
 )
+/** Pola usunięte świadomie: typ prosty, bez znaczenia dla stanu – brakujące = domyślne, nadmiarowe Java pomija (próba zapisu i odczytu niżej). */
+val REMOVED = mapOf("com.code.ide.fs.implementation.FileSystem" to setOf("mInitializationCanceled:Z"))   // 3.4.0 TIDY2
 var checks = 0
 var errors = 0
 
@@ -164,7 +166,7 @@ fun main(a: Array<String>) {
         val n = shape(newL, c)
         if (o == "brak klasy") continue   // class new in this release
         val of = o.split(' '); val nf = n.split(' ')
-        check(of[0] == nf[0] && nf.containsAll(of), "$c\n  stara: $o\n  nowa:  $n")
+        check(of[0] == nf[0] && nf.containsAll(of - REMOVED[c].orEmpty()), "$c\n  stara: $o\n  nowa:  $n")
         if (o != n) println("dodane pola $c:" + (nf - of.toSet()).joinToString(" ", " "))
     }
     println("filtr klas stanu: " + if (allowedOf(newL) != null) "AtomicStore.allowed z nowego APK" else "brak")
