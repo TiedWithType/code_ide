@@ -180,6 +180,7 @@ object PluginArchive {
         val requires = syntax(dir, m, env, modes, globs)
 
         var total = 0
+        val all = SnippetData()   // razem, jak je zapisze edycja: suma plików też musi się zmieścić
         fun snippets(folder: String, list: List<String>, kind: String): Int {
             var count = 0
             for (file in list) {
@@ -198,6 +199,8 @@ object PluginArchive {
                 count += parsed.data.count()
                 total += parsed.data.count()
                 limit(total <= SnippetData.MAX_SNIPPETS, "snippets", path)
+                all.merge(parsed.data, SnippetData.MERGE_KEEP)
+                limit(all.limitError() == null, "snippets_total", path)
             }
             return count
         }

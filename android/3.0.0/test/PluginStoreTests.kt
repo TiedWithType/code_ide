@@ -84,6 +84,15 @@ fun pluginStore() {
         eq("aktualizacja z zachowaniem: motyw użytkownika", store.find(a)?.themes()?.get("Nocny")?.background, 0xFF222222.toInt())
         store.stage(a1.inputStream(), own).let { s -> check("aktualizacja: starsza wersja", s.downgrade) { "nie" }; store.commit(s, replace = false, keepEdits = false) }
         eq("aktualizacja bez zachowania: czysty stan", store.find(a)?.state?.edited, false)
+        store.find(a)!!.let { q ->
+            store.setSnippets(a, q.snippets.copy().apply { remove("html", "nowy") })
+            eq("magazyn: usunięty wpis to zmiana", store.find(a)?.state?.edited, true)
+            store.setSnippets(a, q.snippets.copy())
+            eq("magazyn: cofnięcie do oryginału to brak zmian", store.find(a)?.state?.edited, false)
+        }
+        val part = { n: Int -> "{\"snippets\":{\"text\":{" + (1..12).joinToString { "\"k${n}_$it\":\"" + "x".repeat(16000) + "\"" } + "}}}" }
+        val big = try { store.stage(plugin("Duży", files = arrayOf("blocks/a.json" to part(1), "blocks/b.json" to part(2)), fields = """"blocks":["a.json","b.json"]""").inputStream(), own); null } catch (e: PluginError) { e }
+        eq("limit: suma plików z blokami", listOf(big?.key, big?.detail, big?.file), listOf("limit", "snippets_total", "blocks/b.json"))
         eq("aktualizacja: jeden plugin", store.list().size, 1)
         store.setTheme(a, "Nocny", null)
         eq("motyw pluginu usunięty z listy", open().find(a)?.themes()?.size, 0)

@@ -8,7 +8,7 @@ import java.io.InputStream
 
 /**
  * IMPORT1: jedno miejsce na wybór pliku (SAF), odczyt z limitem i zapis eksportu. Aktywność bez widoków; pochodne
- * (Preferences, ThemePreferences, SnippetListActivity) wołają [pickFile] / [createFile] i dostają wynik w [onPicked] /
+ * (np. PluginsActivity) wołają [pickFile] / [createFile] i dostają wynik w [onPicked] /
  * [onCreated]; logika formatów zostaje w klasach domenowych. Odczyt i zapis idą w tle (wątek nie trzyma aktywności,
  * tylko applicationContext), wynik wraca na wątek interfejsu.
  */

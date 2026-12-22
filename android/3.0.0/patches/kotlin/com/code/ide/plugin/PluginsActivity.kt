@@ -344,6 +344,6 @@ class PluginsActivity : FileTransferActivity() {
             return if (e.file.isEmpty()) text else e.file + "\n\n" + text
         }
 
-        private val LIMITS = setOf("zip", "unpacked", "entries", "themes", "syntax", "fonts", "font_size", "snippets")
+        private val LIMITS = setOf("zip", "unpacked", "entries", "themes", "syntax", "fonts", "font_size", "snippets", "snippets_total")
     }
 }

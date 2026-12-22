@@ -40,15 +40,7 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
         val current get() = state.snippets ?: snippets
 
         /** Liczba elementów, które zmienił, dodał albo usunął użytkownik. */
-        fun changes(): Int {
-            val now = current
-            val keys = LinkedHashSet<Pair<String, String>>()
-            for (d in listOf(snippets, now)) for ((mode, m) in d.snippets) m.keys.forEach { keys.add(mode to it) }
-            return state.themes.size + keys.count { (mode, k) ->
-                val a = snippets[mode, k]; val b = now[mode, k]
-                a == null || b == null || !same(a, b)
-            }
-        }
+        fun changes(): Int = state.themes.size + differences(snippets, current)
 
         /** Motywy po zmianach użytkownika; w motywie readonly działa tylko wybór czcionki. */
         fun themes(): Map<String, ThemeJson.Data> {
@@ -219,8 +211,12 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
     /** Zmieniony ([data]) albo usunięty (null) motyw pluginu. */
     fun setTheme(id: String, key: String, data: ThemeJson.Data?) = update(id) { it.copy(themes = it.themes + (key to data)) }
 
-    /** Zapis danych warstwy po [SnippetLayers.split]. */
-    fun setSnippets(id: String, data: SnippetData) = update(id) { it.copy(snippets = data) }
+    /** Zapis danych warstwy po [SnippetLayers.split]; dane równe oryginałowi („Cofnij”) to brak zmian użytkownika. */
+    fun setSnippets(id: String, data: SnippetData) {
+        val original = find(id)?.snippets ?: return
+        val edited = differences(original, data) > 0 || original.groups.filterValues { it.isNotEmpty() } != data.groups.filterValues { it.isNotEmpty() }
+        update(id) { it.copy(snippets = if (edited) data else null) }
+    }
 
     @Synchronized
     private fun update(id: String, change: (State) -> State) {
@@ -283,6 +279,13 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
 
     companion object {
         private fun same(a: SnippetData.Entry, b: SnippetData.Entry) = a.body == b.body && a.group == b.group && a.kind == b.kind && a.readonly == b.readonly
+
+        /** Liczba wpisów innych w [b] niż w [a] (zmienionych, dodanych, usuniętych). */
+        private fun differences(a: SnippetData, b: SnippetData): Int {
+            val keys = LinkedHashSet<Pair<String, String>>()
+            for (d in listOf(a, b)) for ((mode, m) in d.snippets) m.keys.forEach { keys.add(mode to it) }
+            return keys.count { (mode, k) -> val x = a[mode, k]; val y = b[mode, k]; x == null || y == null || !same(x, y) }
+        }
 
         private const val CONTENT = "content"
         private const val STATE = "state.json"
