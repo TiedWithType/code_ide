@@ -218,9 +218,11 @@ class PluginCatalogActivity : PluginInstallActivity() {
         header("catalog_repos")
         for (address in PluginRepos.all(this)) {
             val c = PluginRepos.cached(this, address)
-            val sub = listOfNotNull(PluginCatalog.label(address), if (c == null) t("catalog_not_loaded") else t("catalog_count", c.entries.size),
+            val locked = PluginRepos.trusted(this, address) == null
+            val sub = listOfNotNull(PluginCatalog.label(address), if (locked) t(if (PluginRepos.changed(this, address)) "catalog_cert_changed" else "catalog_cert_needed") else if (c == null) t("catalog_not_loaded") else t("catalog_count", c.entries.size),
                 c?.skipped?.takeIf { it > 0 }?.let { t("catalog_skipped", it) }).joinToString(" · ")
-            row("ic_set_cloud", c?.name ?: PluginCatalog.label(address), sub, if (address == PluginCatalog.DEFAULT) null else removeButton(address, c?.name ?: PluginCatalog.label(address)))
+            row("ic_set_cloud", c?.name ?: PluginCatalog.label(address), sub, if (address == PluginCatalog.DEFAULT) null else removeButton(address, c?.name ?: PluginCatalog.label(address)),
+                click = if (locked) ({ review(address) }) else null)
         }
         list.addView(ListRows.gap(this))
         note(t("catalog_foreign"))
@@ -239,7 +241,49 @@ class PluginCatalogActivity : PluginInstallActivity() {
         }
     }
 
-    /** Repozytorium jest zapisywane dopiero po pobraniu poprawnego spisu; do tego czasu okno zostaje otwarte. */
+    /** Praca w tle, wynik na wątku interfejsu, o ile okno [d] jest nadal otwarte (zamknięte = anulowane). */
+    private fun check(d: AlertDialog, work: () -> Any, done: (Any) -> Unit) = Thread({
+        val r = work()
+        Ui.main.post { if (d.isShowing) done(r) }
+    }, "PluginCatalogs").start()
+
+    private fun problem(key: String) =
+        ask(AppUi.title(AlertDialog.Builder(this), t("catalog_err_title")).setMessage(t(key)).setPositiveButton(android.R.string.ok, null))
+
+    /** Repozytorium bez zgody albo z innym certyfikatem niż zaakceptowany. */
+    private fun review(address: String) {
+        ask(AppUi.title(AlertDialog.Builder(this), PluginCatalog.label(address)).setMessage(t("catalog_checking")).setNegativeButton(android.R.string.cancel, null))
+        val d = dialog ?: return
+        check(d, { PluginRepos.certificate(address) }) { r -> d.dismiss(); if (r is PluginCert) accept(address, r) else problem(r as String) }
+    }
+
+    /** Zgoda na certyfikat; dopiero po niej pobierany jest config.json, a repozytorium zapisywane po sprawdzeniu podpisu. */
+    private fun accept(address: String, cert: PluginCert) {
+        val print = cert.display()
+        val until = android.text.format.DateFormat.getMediumDateFormat(this).format(cert.expires)
+        val text = android.text.SpannableStringBuilder(PluginCatalog.label(address)).append("\n\n")
+        if (PluginRepos.changed(this, address)) text.append(t("catalog_cert_changed_note")).append("\n\n")
+        text.append(t("catalog_cert_print")).append("\n")
+        val from = text.length
+        text.append(print).setSpan(android.text.style.TypefaceSpan("monospace"), from, from + print.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        text.append("\n\n").append(t("catalog_cert_until", until)).append("\n\n").append(t("catalog_cert_note"))
+        ask(AppUi.title(AlertDialog.Builder(this), t("catalog_cert_title")).setMessage(text)
+            .setPositiveButton(t("catalog_cert_accept"), null).setNegativeButton(android.R.string.cancel, null))
+        val d = dialog ?: return
+        val ok = d.getButton(AlertDialog.BUTTON_POSITIVE)
+        ok.setOnClickListener {
+            ok.isEnabled = false; ok.text = t("catalog_checking")
+            check(d, { PluginRepos.catalog(address, cert) }) { r ->
+                d.dismiss()
+                if (r is String) return@check problem(r)
+                val (catalog, body) = r as Pair<*, *>
+                PluginRepos.add(this, cert, catalog as PluginCatalog, body as String)
+                rebuild()
+            }
+        }
+    }
+
+    /** Adres → certyfikat ([accept]); przy błędzie okno zostaje otwarte. */
     private fun add() {
         val input = EditText(this).apply {
             hint = t("catalog_repo_address")
@@ -266,16 +310,10 @@ class PluginCatalogActivity : PluginInstallActivity() {
             }
             if (problem != null) { input.error = t(problem, PluginRepos.MAX); return }
             ok.isEnabled = false; ok.text = t("catalog_checking")
-            Thread({
-                val r = PluginRepos.fetch(address!!)
-                Ui.main.post {
-                    if (!d.isShowing) return@post   // anulowane
-                    if (r is String) { ok.isEnabled = true; ok.text = t("catalog_repo_add_yes"); input.error = t(r); return@post }
-                    val (catalog, text) = r as Pair<*, *>
-                    PluginRepos.add(this, catalog as PluginCatalog, text as String)
-                    d.dismiss(); rebuild()
-                }
-            }, "PluginCatalogs").start()
+            check(d, { PluginRepos.certificate(address!!) }) { r ->
+                if (r is PluginCert) { d.dismiss(); accept(address!!, r) }
+                else { ok.isEnabled = true; ok.text = t("catalog_repo_add_yes"); input.error = t(r as String) }
+            }
         }
         ok.setOnClickListener { go() }
         input.setOnEditorActionListener { _, _, event -> if (event == null || event.action == android.view.KeyEvent.ACTION_UP) go(); true }

@@ -255,7 +255,13 @@ fun repoPlugins() {
     val env = com.code.ide.plugin.PluginEnv(builtin, { emptyMap() }, setOf("Fantasque Sans Mono"), emptySet(), { true }, { null })
     val PC = com.code.ide.plugin.PluginCatalog
     val base = PC.DEFAULT.substringBeforeLast('/')
-    val catalog = PC.parse(java.io.File(root, "config.json").readText(), PC.DEFAULT)!!
+    val cert = com.code.ide.plugin.PluginCert.parse(java.io.File(root, "code_ide.crt").readBytes()) as com.code.ide.plugin.PluginCert
+    eq("plugins: certyfikat = wbudowany odcisk", cert.fingerprint, com.code.ide.plugin.PluginCert.OFFICIAL)
+    val config = java.io.File(root, "config.json").readBytes(); val signature = java.io.File(root, "config.json.sig").readBytes()
+    check("plugins: podpis config.json", cert.signed(config, signature))
+    check("plugins: podpis zmienionego config.json", !cert.signed(config + 10, signature) && !cert.signed(config, signature.copyOf(383)) && !cert.signed(config, ByteArray(384)))
+    check("plugins: bez klucza prywatnego", root.walk().none { it.isFile && it.length() < 100000 && "PRIVATE KEY-----" in it.readText(Charsets.ISO_8859_1) })
+    val catalog = PC.parse(config.toString(Charsets.UTF_8), PC.DEFAULT)!!
     eq("plugins: config.json bez pominiętych", catalog.skipped, 0)
     val listed = catalog.entries.associateBy { it.url.removePrefix("$base/") }
     val dirs = root.walk().filter { java.io.File(it, "manifest.json").isFile }.sorted().toList()
@@ -269,6 +275,7 @@ fun repoPlugins() {
             fun tree(f: java.io.File) = f.walk().filter { it.isFile }.associate { it.relativeTo(f).invariantSeparatorsPath to it.readText() }
             check("$n: ZIP = katalog, każdy plik w manifeście", tree(java.io.File(out, "p")) == tree(dir))
             listed["$path.zip"]?.let { e ->
+                eq("$n: SHA-256", e.sha256, com.code.ide.plugin.PluginCert.hex(java.security.MessageDigest.getInstance("SHA-256").digest(java.io.File("$dir.zip").readBytes())))
                 eq("$n: config.json = manifest", listOf(e.id, e.version, e.description), c.manifest.run { listOf(id, version, description) })
                 eq("$n: rodzaje", e.types, c.counts.filterValues { it > 0 }.keys)
             }
@@ -312,10 +319,14 @@ fun pluginCatalog() {
     eq("repozytorium: ścieżka", listOf("a/Mój plugin.zip", "x.ZIP", "../x.zip", "/x.zip", "a//x.zip", "https://z.pl/x.zip", "x.zip?y", "x.tar", "a\\x.zip", "a/%2e%2e/x.zip", "a/\u202Ex.zip").map { PC.resolve(at, it) },
         listOf("https://e.pl/plugins/a/M%C3%B3j%20plugin.zip", "https://e.pl/plugins/x.ZIP") + List(7) { null } + listOf("https://e.pl/plugins/a/%252e%252e/x.zip", null))
     for (t in listOf("", "[]", "{}", "{\"plugins\":{}}", "x", "[".repeat(100000))) check("repozytorium: nie spis ${t.take(12)}", PC.parse(t, at) == null)
+    eq("repozytorium: adres certyfikatu", PC.certificate(PC.DEFAULT), "$raw/TiedWithType/code_ide/HEAD/plugins/code_ide.crt")
+    val sha = "\"sha256\":\"" + "0a".repeat(32) + "\""
+    for (bad in listOf("", ",\"sha256\":\"\"", ",\"sha256\":7", ",\"sha256\":\"" + "0A".repeat(32) + "\"", ",\"sha256\":\"" + "0a".repeat(31) + "\""))
+        eq("repozytorium: wpis bez poprawnego SHA-256 $bad", PC.parse("{\"plugins\":[{\"name\":\"A\",\"author\":\"B\",\"path\":\"a.zip\"$bad}]}", at)!!.run { entries.size to skipped }, 0 to 1)
     val c = PC.parse("""{"name":"Test","plugins":[
-        {"name":"Alfa","author":"Ola","path":"a.zip","version":1.2,"description":"Motywy ciemne","types":["themes","fonts","xyz"]},
-        {"name":"alfa","author":"OLA","path":"b.zip"},{"name":"Beta","path":"b.zip"},{"name":"Gamma","author":"Ola","path":"../g.zip"},7,null,
-        {"name":"Delta","author":"Ola","path":"d.zip","types":"themes"}]}""", at)!!
+        {"name":"Alfa","author":"Ola","path":"a.zip","version":1.2,"description":"Motywy ciemne","types":["themes","fonts","xyz"],$sha},
+        {"name":"alfa","author":"OLA","path":"b.zip",$sha},{"name":"Beta","path":"b.zip",$sha},{"name":"Gamma","author":"Ola","path":"../g.zip",$sha},7,null,
+        {"name":"Delta","author":"Ola","path":"d.zip","types":"themes",$sha}]}""", at)!!
     eq("repozytorium: wpisy", c.entries.map { it.name }, listOf("Alfa", "Delta"))
     eq("repozytorium: pominięte", c.skipped, 5)
     val (a, d) = c.entries
@@ -323,6 +334,48 @@ fun pluginCatalog() {
     eq("repozytorium: aktualizacja", listOf(null, "1.1", "1.2", "1.10").map { a.updates(it) } + d.updates("0.1"), listOf(false, true, false, false, false))
     eq("repozytorium: szukanie", listOf("", "ola", "CIEMNE alfa", "test", "beta").map { a.matches(it, c.name) }, listOf(true, true, true, true, false))
     eq("repozytorium: nazwa z adresu", PC.parse("{\"plugins\":[]}", at)!!.name, "e.pl/plugins/config.json")
+}
+
+/** PLUG-SIGN: code_ide.crt – jeden wzorcowy certyfikat (z repo) i wszystkie odstępstwa od reguł; złe certyfikaty robi openssl. */
+fun pluginCert() {
+    val PC = com.code.ide.plugin.PluginCert
+    val file = listOf("../../plugins", "plugins").map { java.io.File(it, "code_ide.crt") }.firstOrNull { it.isFile } ?: return println("certyfikat: pominięte (brak pliku)")
+    val good = file.readText(); val bad = "catalog_err_cert_bad"
+    fun parse(text: String, year: Int = 2030) = PC.parse(text.toByteArray(Charsets.ISO_8859_1), java.util.GregorianCalendar(year, 0, 1).time)
+    fun refused(name: String, text: String, year: Int = 2030, why: String = bad) = parse(text, year).let { r -> check("certyfikat: $name", r == why) { "$r" } }
+    val c = parse(good) as? com.code.ide.plugin.PluginCert
+    check("certyfikat: poprawny", c != null)
+    check("certyfikat: CRLF i bez końcowego znaku nowej linii", parse(good.replace("\n", "\r\n")) !is String && parse(good.trimEnd()) !is String)
+    eq("certyfikat: odcisk do porównania", c!!.display().replace("\n", ":").replace(":", "").lowercase(), c.fingerprint)
+    refused("po terminie", good, 2052, "catalog_err_cert_date"); refused("przed terminem", good, 2026, "catalog_err_cert_date")
+    val lines = good.trimEnd().lines()
+    refused("pusty", ""); refused("tekst przed", "x\n$good"); refused("tekst po", good + "x"); refused("dwa certyfikaty", good + good)
+    refused("BOM", "\u00EF\u00BB\u00BF$good"); refused("ucięty", (lines.dropLast(3) + lines.last()).joinToString("\n"))
+    refused("spacja w linii", good.replaceFirst("\nMII", "\n MII")); refused("za duży", good + "\n".repeat(9000))
+    refused("inny typ PEM", good.replace("CERTIFICATE", "PUBLIC KEY")); refused("json", "{\"plugins\":[]}")
+    val der = java.util.Base64.getDecoder().decode(lines.drop(1).dropLast(1).joinToString(""))
+    fun pem(b: ByteArray) = "-----BEGIN CERTIFICATE-----\n" + java.util.Base64.getMimeEncoder(64, "\n".toByteArray()).encodeToString(b) + "\n-----END CERTIFICATE-----\n"
+    check("certyfikat: pem() testu = plik", pem(der) == good)
+    refused("bajty za certyfikatem", pem(der + 0)); refused("zmieniony podpis", pem(der.clone().also { it[it.size - 1] = (it.last() + 1).toByte() }))
+    refused("zmieniona treść", pem(der.clone().also { it[60] = (it[60] + 1).toByte() }))
+    val dir = kotlin.io.path.createTempDirectory("cert").toFile()
+    try {
+        fun make(cn: String, vararg key: String, hash: String = "-sha256"): String? = try {
+            val p = ProcessBuilder(listOf("openssl", "req", "-x509") + key + listOf(hash, "-days", "9000", "-nodes", "-subj", cn, "-keyout", java.io.File(dir, "k").path)).redirectError(java.io.File(dir, "e")).start()
+            p.inputStream.bufferedReader().readText().takeIf { p.waitFor() == 0 }
+        } catch (e: java.io.IOException) { null }
+        val rsa = arrayOf("-newkey", "rsa:3072"); val name = "/CN=Code IDE plugins"
+        val own = make(name, *rsa) ?: return println("certyfikat: złe certyfikaty pominięte (brak openssl)")
+        val other = parse(own) as? com.code.ide.plugin.PluginCert
+        check("certyfikat: inny autor, inny odcisk", other != null && other.fingerprint != c.fingerprint) { "${parse(own)}" }
+        val root = file.parentFile
+        check("certyfikat: podpis cudzym kluczem", !other!!.signed(java.io.File(root, "config.json").readBytes(), java.io.File(root, "config.json.sig").readBytes()))
+        for ((n, text) in listOf("inne CN" to make("/CN=Code IDE", *rsa), "wielkość liter CN" to make("/CN=code ide plugins", *rsa), "dodatkowe pole" to make("/O=X$name", *rsa),
+            "drugie CN" to make("$name/CN=X", *rsa), "RSA 2048" to make(name, "-newkey", "rsa:2048"), "klucz EC" to make(name, "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256"),
+            "SHA-512" to make(name, *rsa, hash = "-sha512"))) {
+            check("certyfikat: openssl $n", text != null); refused(n, text ?: "")
+        }
+    } finally { dir.deleteRecursively() }
 }
 
 /** SYN-EXT: tryby przeniesione z APK do pluginu mają zostać trybami spoza APK, z wzorcami plików i komentarzem linii. */
@@ -1327,7 +1380,7 @@ fun editorKeyFeatures() {
 fun main() {
     contentPreview(); dataPreview(); markdownPreview(); pluginCore(); pluginStore(); integratedPlugins(); pluginData(); pluginExport()   // osobne pliki: PreviewTests, MarkdownTests, PluginTests, PluginDataTests, PluginExportTests
     for ((name, t) in listOf("SnippetData" to ::snippetData, "SnippetMerge" to ::snippetMergeKinds, "ThemeFonts" to ::themeFonts, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "AppSpace" to ::appSpaceClear, "FileRefuse" to ::fileRefuse, "GoogleFonts" to ::googleFonts, "Markdown" to ::markdown, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "TagUndo" to ::tagUndo, "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE, "Audit310" to ::audit310, "RepoPlugins" to ::repoPlugins, "PluginCatalog" to ::pluginCatalog, "Texts" to ::texts, "RareLanguages" to ::rareLanguages, "CommentModes" to ::commentModes)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "AppSpace" to ::appSpaceClear, "FileRefuse" to ::fileRefuse, "GoogleFonts" to ::googleFonts, "Markdown" to ::markdown, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "TagUndo" to ::tagUndo, "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE, "Audit310" to ::audit310, "RepoPlugins" to ::repoPlugins, "PluginCatalog" to ::pluginCatalog, "PluginCert" to ::pluginCert, "Texts" to ::texts, "RareLanguages" to ::rareLanguages, "CommentModes" to ::commentModes)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")

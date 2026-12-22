@@ -115,6 +115,7 @@ Anyone can publish plugins for the browser. Users add the repository in **Browse
    "name": "Plugin Name",
    "author": "Author Name",
    "path": "themes/my-plugin.zip",
+   "sha256": "64 lowercase hex digits: SHA-256 of the ZIP",
    "version": "0.1",
    "description": "What the plugin adds",
    "types": [ "themes", "fonts" ]
@@ -123,20 +124,36 @@ Anyone can publish plugins for the browser. Users add the repository in **Browse
 }
 ```
 
-- Required: `name`, `author` and `path` (relative to `config.json`, without `..`). `name`, `author` and `version` must be the same as in the plugin's `manifest.json`; otherwise the app does not install it.
+3. Sign the list. The app needs `code_ide.crt` and `config.json.sig` next to `config.json`:
+
+```sh
+# once: your key and certificate
+openssl req -x509 -newkey rsa:3072 -sha256 -days 9125 -nodes -subj "/CN=Code IDE plugins" -keyout code_ide.key -out plugins/code_ide.crt
+# after every change of a ZIP: put its SHA-256 in config.json, then sign config.json
+sha256sum plugins/themes/my-plugin.zip
+openssl dgst -sha256 -sign code_ide.key -out plugins/config.json.sig plugins/config.json
+# the fingerprint to publish, so that users can compare it
+openssl x509 -in plugins/code_ide.crt -noout -fingerprint -sha256
+```
+
+**Keep `code_ide.key` private and out of the repository**, and keep a copy: with a new key every user has to accept your repository again.
+
+How the app checks a repository: it downloads `code_ide.crt` first and refuses it unless it is a single PEM certificate, X.509 v3, self-signed, with subject and issuer exactly `CN=Code IDE plugins`, RSA 3072–4096 bits with SHA-256, within its validity period. The user then sees the fingerprint and accepts it. Only after that is `config.json` downloaded, and it is read only if the signature matches. A ZIP with a different SHA-256 is not installed. If the certificate changes, the repository is blocked until the user accepts the new one.
+
+- Required: `name`, `author`, `sha256` and `path` (relative to `config.json`, without `..`). `name`, `author` and `version` must be the same as in the plugin's `manifest.json`; otherwise the app does not install it.
 - `version` is needed to show updates. `types` (`themes`, `fonts`, `syntax`, `snippets`, `blocks`) is used by the filters.
-- For an update, replace the ZIP and raise `version` in both files.
+- For an update, replace the ZIP, raise `version` in both files, change `sha256` and sign `config.json` again.
 - Invalid entries are skipped; the repository screen shows how many. Limits: `config.json` 512 KB, 1000 plugins.
 - A branch works too (`https://github.com/author/repository/tree/branch`), and so does any `https://…/config.json` outside GitHub, with ZIPs on the same server.
 
-Code IDE does not check other people's plugins. A plugin holds only colors, fonts, syntax rules and text – no code that runs in the app.
+The certificate shows who signed the plugins; Code IDE does not check what is in other people's plugins. A plugin holds only colors, fonts, syntax rules and text – no code that runs in the app.
 
 ### About these plugins
 - **Theme Collection**: Arctic Dusk, Deep Lagoon, Ember Forge, Espresso, Fira Night, Graphite Amber, Midnight Ink, Moss & Stone, Moss Terminal, Neon Arcade, Nordlicht, Plex Dusk, Sakura Ink. Contrast against the background: text ≥ 7:1, code ≥ 4.5:1, comments ≥ 3:1.
 - **Extra Syntax**: `css-plus` (`*.pcss`, `*.postcss`), `dotenv` (`.env`, `.env.*`, `*.env`), `http-rest` (`*.http`, `*.rest`), `todo-list` (`*.todo`, `TODO`). Files to try: [`docs/examples/`](../docs/examples/).
 - **Rare languages**: APDL, CFScript, CLIPS, ColdFusion, Great Cow BASIC, Inform, Informix 4GL, LilyPond, Logtalk, Maple, OmniMark, PL/I, PL/SQL, POV-Ray, Progress 4GL, PV-WAVE, REBOL, Stata, Visual FoxPro. Needs 3.2.0; the modes come from jEdit (GPL), as do the built-in ones.
 
-Sources are in the folders next to the ZIPs; after a change run `python3 -I tools/pack_plugins.py`, which rebuilds the ZIPs and `config.json`.
+Sources are in the folders next to the ZIPs; after a change run `python3 -I tools/pack_plugins.py --key PATH`, which rebuilds the ZIPs and `config.json` and signs it.
 
 ## Polski
 
@@ -176,10 +193,26 @@ Każdy może publikować pluginy dla przeglądarki. Użytkownik dodaje repozytor
 1. Umieść ZIP-y w folderze `plugins/` publicznego repozytorium na GitHubie; podfoldery są dowolne.
 2. Dodaj `plugins/config.json` z ich spisem – przykład jest w [części angielskiej](#your-own-repository).
 
-- Wymagane: `name`, `author` i `path` (względem `config.json`, bez `..`). `name`, `author` i `version` muszą być takie same jak w `manifest.json` pluginu; inaczej aplikacja go nie zainstaluje.
+3. Podpisz spis. Aplikacja wymaga plików `code_ide.crt` i `config.json.sig` obok `config.json`:
+
+```sh
+# raz: klucz i certyfikat
+openssl req -x509 -newkey rsa:3072 -sha256 -days 9125 -nodes -subj "/CN=Code IDE plugins" -keyout code_ide.key -out plugins/code_ide.crt
+# po każdej zmianie ZIP-a: wpisz jego SHA-256 do config.json, potem podpisz config.json
+sha256sum plugins/themes/my-plugin.zip
+openssl dgst -sha256 -sign code_ide.key -out plugins/config.json.sig plugins/config.json
+# odcisk do opublikowania, żeby użytkownicy mogli go porównać
+openssl x509 -in plugins/code_ide.crt -noout -fingerprint -sha256
+```
+
+**`code_ide.key` trzymaj w tajemnicy i poza repozytorium**, zrób też kopię: po zmianie klucza każdy użytkownik musi zaakceptować repozytorium od nowa.
+
+Jak aplikacja sprawdza repozytorium: najpierw pobiera `code_ide.crt` i odrzuca go, jeśli nie jest pojedynczym certyfikatem PEM, X.509 v3, podpisanym własnym kluczem, z podmiotem i wystawcą dokładnie `CN=Code IDE plugins`, RSA 3072–4096 bitów z SHA-256, w okresie ważności. Potem użytkownik widzi odcisk i go akceptuje. Dopiero wtedy aplikacja pobiera `config.json` i czyta go tylko przy zgodnym podpisie. ZIP z innym SHA-256 się nie zainstaluje. Zmiana certyfikatu blokuje repozytorium do ponownej akceptacji.
+
+- Wymagane: `name`, `author`, `sha256` i `path` (względem `config.json`, bez `..`). `name`, `author` i `version` muszą być takie same jak w `manifest.json` pluginu; inaczej aplikacja go nie zainstaluje.
 - `version` jest potrzebna do pokazywania aktualizacji. `types` (`themes`, `fonts`, `syntax`, `snippets`, `blocks`) służy filtrom.
-- Aktualizacja: podmień ZIP i podnieś `version` w obu plikach.
+- Aktualizacja: podmień ZIP, podnieś `version` w obu plikach, zmień `sha256` i ponownie podpisz `config.json`.
 - Błędne wpisy są pomijane; ekran repozytoriów pokazuje ich liczbę. Limity: `config.json` 512 KB, 1000 pluginów.
 - Działa też gałąź (`https://github.com/autor/repozytorium/tree/gałąź`) i dowolny adres `https://…/config.json` poza GitHubem, z ZIP-ami na tym samym serwerze.
 
-Code IDE nie sprawdza cudzych pluginów. Plugin zawiera tylko kolory, czcionki, reguły składni i tekst – żadnego kodu uruchamianego w aplikacji.
+Certyfikat pokazuje, kto podpisał pluginy; zawartości cudzych pluginów Code IDE nie sprawdza. Plugin zawiera tylko kolory, czcionki, reguły składni i tekst – żadnego kodu uruchamianego w aplikacji.

@@ -91,5 +91,11 @@
   "source": "owner 2026-12-22 (zrzuty Aktualizacji i Edytora)",
   "release": "3.3.0"
  },
+ "step_15": {
+  "desc": "PLUG-SIGN (3.3.0): certyfikat code_ide.crt, zgoda na odcisk, podpis config.json i SHA-256 ZIP-ów przed odczytem repozytorium",
+  "done": true,
+  "source": "owner 2026-12-22 (wariant B)",
+  "release": "3.3.0"
+ },
  "progress": 100
 }

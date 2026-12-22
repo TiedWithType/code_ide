@@ -9,12 +9,13 @@ import java.net.URISyntaxException
 import java.util.Locale
 
 /**
- * Spis pluginów repozytorium: `plugins/config.json` = `{"name", "plugins": [{"name", "author", "path", "version", "description", "types"}]}`
+ * Spis pluginów repozytorium: `plugins/config.json` = `{"name", "plugins": [{"name", "author", "path", "sha256", "version", "description", "types"}]}`
  * (opis: plugins/README.md). [parse] nic nie pobiera i pomija błędne wpisy, żeby jeden nie ukrył reszty.
  */
 class PluginCatalog(val address: String, val name: String, val entries: List<Entry>, /** błędne albo powtórzone wpisy */ val skipped: Int) {
     /** [version] pusta = repozytorium jej nie podaje (bez śledzenia aktualizacji); [url] – pełny adres ZIP-a. */
-    class Entry(val name: String, val author: String, val version: String, val description: String, val types: Set<String>, val url: String) {
+    class Entry(val name: String, val author: String, val version: String, val description: String, val types: Set<String>, val url: String,
+                /** SHA-256 ZIP-a, małe litery */ val sha256: String) {
         val id: String = PluginManifest.idOf(author, name)
 
         fun updates(installed: String?) = installed != null && version.isNotEmpty() && PluginManifest.compareVersions(version, installed) > 0
@@ -33,6 +34,7 @@ class PluginCatalog(val address: String, val name: String, val entries: List<Ent
         private const val MAX_ADDRESS = 500
         val TYPES = listOf("themes", "fonts", "syntax", "snippets", "blocks")
         private const val FILE = "plugins/config.json"
+        private val SHA256 = Regex("[0-9a-f]{64}")
         private val REPO = Regex("[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}")
 
         /**
@@ -72,6 +74,9 @@ class PluginCatalog(val address: String, val name: String, val entries: List<Ent
                 (if (p[2] == "HEAD") "" else " · " + p.drop(2).joinToString("/").removePrefix("refs/heads/").removeSuffix("/$FILE")) else s
         }
 
+        /** Certyfikat obok spisu ([PluginCert]); podpis to adres spisu + `.sig`. */
+        fun certificate(address: String): String = address.substringBeforeLast('/') + "/" + PluginCert.FILE
+
         /** Ścieżka ZIP-a względem katalogu config.json; bez wyjścia w górę i innego hosta. Null = błędna. */
         internal fun resolve(address: String, path: String): String? {
             if (path.length > MAX_ADDRESS || !path.endsWith(".zip", true) || PluginManifest.HIDDEN.containsMatchIn(path)) return null
@@ -96,9 +101,10 @@ class PluginCatalog(val address: String, val name: String, val entries: List<Ent
             val name = field(o, "name", PluginManifest.MAX_NAME) ?: return null
             val author = field(o, "author", PluginManifest.MAX_NAME) ?: return null
             val url = (o.opt("path") as? String)?.let { resolve(address, it) } ?: return null
+            val sha = (o.opt("sha256") as? String)?.takeIf { SHA256.matches(it) } ?: return null
             val types = o.opt("types") as? JSONArray
             return Entry(name, author, field(o, "version", PluginManifest.MAX_VERSION).orEmpty(), field(o, "description", PluginManifest.MAX_DESCRIPTION).orEmpty(),
-                if (types == null) emptySet() else (0 until minOf(types.length(), 20)).mapNotNull { types.opt(it) as? String }.filter { it in TYPES }.toSet(), url)
+                if (types == null) emptySet() else (0 until minOf(types.length(), 20)).mapNotNull { types.opt(it) as? String }.filter { it in TYPES }.toSet(), url, sha)
         }
 
         /** Tekst jak w manifeście (jedna linia bez niewidocznych znaków); null = brak, pusty albo za długi. */

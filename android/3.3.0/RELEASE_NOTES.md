@@ -14,6 +14,7 @@ The ready-made plugins were merged and renamed. If you use **Starter pack**, **P
 
 - **Browse plugins:** search by name, author or description, filter by kind, download, check the contents and install, and see which plugins have an update.
 - **Repositories:** add the address of another author's repository on a separate screen. The format is described in [plugins/README.md](https://github.com/TiedWithType/code_ide/blob/main/plugins/README.md), with a template to start from.
+- **Signed repositories:** a repository must have a valid certificate. You see its fingerprint and accept it before the plugin list is downloaded; the list must be signed with the same key, and a ZIP that differs from the signed one is not installed.
 - **Themes** have their own group in **Appearance**: choose, create, edit. A new theme is saved only when you tap Save; Cancel leaves nothing behind.
 - **Choosing a font** opens a window that shows each font in its own typeface, in Appearance and in the theme editor.
 - **Appearance** and **Editor** settings are grouped into cards with icons.
@@ -36,6 +37,7 @@ Gotowe pluginy zostały scalone i mają nowe nazwy. Jeśli używasz **Starter pa
 
 - **Przeglądaj pluginy:** wyszukiwanie po nazwie, autorze i opisie, filtr rodzaju, pobranie, podgląd zawartości i instalacja oraz oznaczenie pluginów z aktualizacją.
 - **Repozytoria:** adres repozytorium innego autora dodasz na osobnym ekranie. Format opisuje [plugins/README.md](https://github.com/TiedWithType/code_ide/blob/main/plugins/README.md#polski), jest tam też szablon na początek.
+- **Podpisane repozytoria:** repozytorium musi mieć poprawny certyfikat. Widzisz jego odcisk i akceptujesz go, zanim aplikacja pobierze spis pluginów; spis musi być podpisany tym samym kluczem, a ZIP inny niż podpisany się nie zainstaluje.
 - **Motywy** mają własną grupę w **Wyglądzie**: wybierz, stwórz, edytuj. Nowy motyw powstaje dopiero po Zapisz, a Anuluj niczego nie zostawia.
 - **Wybór czcionki** otwiera okno, w którym każda nazwa jest pokazana własnym krojem – w Wyglądzie i w edytorze motywu.
 - **Wygląd** i **Edytor** w ustawieniach są podzielone na karty z ikonami.

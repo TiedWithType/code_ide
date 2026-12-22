@@ -9,7 +9,8 @@
    "types": [
     "syntax"
    ],
-   "path": "syntax/extra-syntax.zip"
+   "path": "syntax/extra-syntax.zip",
+   "sha256": "b9d8c3ff846086a067fb5250d9b6e941977cb62f08934ceabb02624940fc8839"
   },
   {
    "name": "Google Fonts Pack",
@@ -19,7 +20,8 @@
    "types": [
     "fonts"
    ],
-   "path": "fonts/google-fonts-pack.zip"
+   "path": "fonts/google-fonts-pack.zip",
+   "sha256": "5602d33e95367ae435b0fa14d082d8f1aae8c871fff8b9621486a1fa9732e1e3"
   },
   {
    "name": "Rare languages",
@@ -29,7 +31,8 @@
    "types": [
     "syntax"
    ],
-   "path": "syntax/rare-languages.zip"
+   "path": "syntax/rare-languages.zip",
+   "sha256": "1797880d3fcac09ab18fa3b4c06e428b9836abf11074d6d2c25f6d778c9d35f8"
   },
   {
    "name": "Snippet Library",
@@ -40,7 +43,8 @@
     "snippets",
     "blocks"
    ],
-   "path": "snippets/snippet-library.zip"
+   "path": "snippets/snippet-library.zip",
+   "sha256": "ba1590bdb1101d03d3a5c7bfc47318887b97be18b2a3fc2d8a8eb7dfdef0e5f1"
   },
   {
    "name": "Theme Collection",
@@ -51,7 +55,8 @@
     "themes",
     "fonts"
    ],
-   "path": "themes/theme-collection.zip"
+   "path": "themes/theme-collection.zip",
+   "sha256": "896b8e554a3cdd1e56a05a2e28ae449844fd4c138a5c52ee6c66cc909ab5fc92"
   }
  ]
 }

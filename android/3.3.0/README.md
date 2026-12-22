@@ -5,6 +5,7 @@ Baza: Release v3.2.0. Zakres: `progress/current.json`. Build testowy 4: 728 511 
 - **PLUG-ORG** – pluginy w `plugins/<grupa>/<nazwa>/`, ZIP obok katalogu, spis `plugins/config.json`; budowanie i kontrola `tools/pack_plugins.py`. Snippety i bloki, motywy z czcionkami oraz paczki czcionek scalone. `docs/plugins/rare-languages.zip` zostaje pod starym adresem (link w Pomocy i opisie 3.2.0).
 - **PLUG-BROWSE**, **PLUG-REPOS** – `PluginCatalogActivity` (wyszukiwanie, filtr, instalacja, aktualizacje, repozytoria), `PluginCatalog` (adresy i spis), `PluginRepos` (pamięć podręczna, pobieranie), `Https` (wspólne z `Updater`).
 - **PLUG-DOC** – format manifestu i własnego repozytorium w `plugins/README.md` i w Pomocy, `plugins/template/`.
+- **PLUG-SIGN** – `PluginCert`: `code_ide.crt` (ścisłe reguły) → zgoda na odcisk → `config.json` + `config.json.sig` → SHA-256 każdego ZIP-a. Odcisk oficjalnego repozytorium wbudowany; nowy certyfikat obcego blokuje je do ponownej zgody. Nie chroni przed nieuczciwym autorem ani przed podaniem starszego, poprawnie podpisanego spisu.
 - **THEME-MENU**, **THEME-NEW** – grupa Motywy; jeden ekran z trybem wyboru, tworzenia i edycji; nowy motyw to szkic do chwili zapisu; „Na podstawie” zamiast „Kopiuj motyw…”.
 - **FONT-PICK** – `AppUi.pick`: wspólne okno wyboru czcionki (Wygląd, edytor motywu) i podstawy motywu.
 - **SET-CARDS** – grupy i ikony w Wyglądzie i Edytorze.
