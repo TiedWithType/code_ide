@@ -1,5 +1,23 @@
 {
  "last_commit": "70f779e",
  "current_commit": "",
+ "step_0": {
+  "desc": "SIZE-STR (3.3.0): teksty z resources.arsc do skompresowanego zasobu, szacunek −55–65 KB w APK (duża przebudowa; z AUD6)",
+  "done": false,
+  "source": "owner 2026-12-22 („2 przenieś do 3.3.0”)",
+  "release": "3.3.0"
+ },
+ "step_1": {
+  "desc": "SIZE-R (3.3.0): classes.dex i classes2.dex (klasy R), szacunek −4–5 KB (z AUD6)",
+  "done": false,
+  "source": "owner 2026-12-22 („2 przenieś do 3.3.0”)",
+  "release": "3.3.0"
+ },
+ "step_2": {
+  "desc": "CI-HARD (3.3.0, z AUD6, niskie): build.yml – suma SHA-256 Buna przypięta w workflow i bun z npm z integralnością; emulator-smoke.yml – podpis kluczem wydania z dowolnej gałęzi (workflow_dispatch, tylko osoby z prawem zapisu)",
+  "done": false,
+  "source": "audyt 3.1.0, reszta kroku AUD6 z 3.2.0",
+  "release": "3.3.0"
+ },
  "progress": 0
 }

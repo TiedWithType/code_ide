@@ -19,6 +19,11 @@
 
 **Code IDE** is a code and text editor for Android: tabs, syntax highlighting for 200 languages, Emmet, your own snippets and code blocks, regex search and replace, themes with a colour for every syntax token, and any storage through the system folder picker. It started as a modified build of DroidEdit (André Restivo); since 2.0.0 it is an app of its own, written in Kotlin (`com.code.ide`).
 
+### 3.2.0 “Typecase”
+- **Google fonts in plugins** are downloaded and checked during installation, with progress and a clear reason when one fails; fonts missing from Google Play services (e.g. Geom) work too.
+- **Comment (Ctrl+/)** works again in every language that has comments, also in syntax modes from plugins.
+- **11% smaller APK** – 19 rare languages moved to the [Rare languages](docs/plugins/rare-languages.zip) plugin; without it these files have no colours.
+
 ### 3.1.0 “Typecase”
 - **Previews** – Markdown rewritten, JSON as a foldable tree, CSV as a table.
 - **Indentation** from Settings (tab or 1–9 spaces) applies everywhere, also to pasted code.
@@ -77,6 +82,11 @@ Sources of one release: `android/<version>/` (`build.sh`, `patches/apply.py`, Ko
 ## Polski
 
 **Code IDE** to edytor kodu i tekstu na Androida: karty, kolorowanie składni 200 języków, Emmet, własne snippety i bloki kodu, szukanie i zamiana z wyrażeniami regularnymi, motywy z kolorem dla każdego tokenu składni i dowolna pamięć przez systemowy wybór folderu. Powstał jako zmodyfikowany DroidEdit (André Restivo); od 2.0.0 to osobna aplikacja napisana w Kotlinie (`com.code.ide`).
+
+### 3.2.0 „Typecase”
+- **Czcionki Google w pluginach** pobierają się i są sprawdzane przy instalacji, z postępem i konkretnym powodem błędu; działają też te, których nie mają Usługi Google Play (np. Geom).
+- **Komentarz (Ctrl+/)** znów działa w każdym języku, który ma komentarze, także w składniach z pluginów.
+- **APK mniejszy o 11%** – 19 rzadkich języków jest w pluginie [Rare languages](docs/plugins/rare-languages.zip); bez niego takie pliki nie mają kolorów.
 
 ### 3.1.0 „Typecase”
 - **Podglądy** – Markdown napisany od nowa, JSON jako zwijane drzewo, CSV jako tabela.

@@ -94,13 +94,11 @@ object CustomFonts {
     }
 
     /** Czcionka Google: jak [load], z obsługą poprzedniej awarii. */
-    internal fun guarded(context: Context, f: File, name: String): Typeface? {
-        recover(context)
-        return load(context, f, name)
-    }
+    internal fun guarded(context: Context, f: File, name: String): Typeface? = load(context, f, name)
 
     /** Czcionka wczytana przez system albo null (z znacznikiem na czas wczytania; niepoprawny plik daje Typeface.DEFAULT). */
     private fun load(context: Context, f: File, name: String): Typeface? {
+        recover(context)   // przed własnym znacznikiem
         val prefs = context.getSharedPreferences(GUARD, 0)
         prefs.edit().putString("loading", name).commit()
         val face = try { Typeface.createFromFile(f) } catch (e: Exception) { null }
@@ -109,9 +107,15 @@ object CustomFonts {
     }
 
     private val guardLock = Any()
+    private var recovered = false
 
-    /** Poprzednie wczytanie czcionki nie skończyło się (awaria): plik trafia do usunięcia, wybór wraca do domyślnej. */
+    /**
+     * Poprzednie wczytanie czcionki nie skończyło się (awaria): plik trafia do usunięcia, wybór wraca do domyślnej.
+     * Raz na proces, przed pierwszym wczytaniem: późniejszy znacznik to czcionka wczytywana właśnie w innym wątku (pobieranie), a nie awaria.
+     */
     private fun recover(context: Context) = synchronized(guardLock) {
+        if (recovered) return@synchronized
+        recovered = true
         val prefs = context.getSharedPreferences(GUARD, 0)
         val name = prefs.getString("loading", null) ?: return@synchronized
         prefs.edit().remove("loading").commit()
