@@ -33,7 +33,7 @@
   "release": "3.2.0"
  },
  "step_5": {
-  "desc": "AUD5 (odroczone z audytu 2.7.0, 2026-12-21; wszystkie niskie): 1) EmmetBridge.Engine.eval – limit podpowiedzi liczony od zlecenia, więc zlecenie czekające za długim expand (> 3 s) restartuje silnik; liczyć od startu w JS; 2) HelpPageViewer.onGone – najwyżej jedno recreate() z rzędu; 3) PreviewActivity (od 3.1.0 zamiast okna ReleaseNotes) – sprawdzić, czy po końcu procesu WebView ekran nie zostaje pusty; 4) pattern.ts – wspólny budżet kroków na całe wywołanie, nie tylko przy powtórzonej zmiennej; 5) nowy silnik zaraz po terminate() może trafić na kończący się proces (do sprawdzenia); 6) FindDialog/SymbolsDialog – boki 20 dp wobec 24 dp w fieldBox; 7) „Przejdź do wiersza” bez przewijania w poziomie z klawiaturą (test urządzenia)",
+  "desc": "AUD5 (odroczone z audytu 2.7.0, 2026-12-21; wszystkie niskie): 1) EmmetBridge.Engine.eval – limit podpowiedzi liczony od zlecenia, więc zlecenie czekające za długim expand (> 3 s) restartuje silnik; liczyć od startu w JS; 2) HelpPageViewer.onGone – najwyżej jedno recreate() z rzędu; 3) załatwione w 3.1.0 (PreviewActivity.onGone); 4) pattern.ts – wspólny budżet kroków na całe wywołanie, nie tylko przy powtórzonej zmiennej; 5) nowy silnik zaraz po terminate() może trafić na kończący się proces (do sprawdzenia); 6) FindDialog/SymbolsDialog – boki 20 dp wobec 24 dp w fieldBox; 7) „Przejdź do wiersza” bez przewijania w poziomie z klawiaturą (test urządzenia)",
   "done": false,
   "source": "owner 2026-12-22",
   "release": "3.2.0"
