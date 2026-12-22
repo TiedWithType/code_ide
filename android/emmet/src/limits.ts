@@ -10,5 +10,5 @@ export const MAX_NAME = 64;
 export const MAX_SUGGEST_ABBR = 128;
 export const MAX_SUGGEST_OUTPUT = 8192;
 export const MAX_SUGGESTIONS = 4;
-/** Steps of one snippet-name match; reached only by hostile names with a repeated variable. */
-export const MAX_MATCH_STEPS = 100_000;
+/** Steps of all snippet-name matches in one call; reached only by hostile names. */
+export const MAX_MATCH_STEPS = 1_000_000;

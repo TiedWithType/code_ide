@@ -6,6 +6,7 @@
 set -u
 APK=$(readlink -f "$1"); REL=$(readlink -f "$2"); PREV_APK=${3:+$(readlink -f "$3")}; ROOT=$(cd "$(dirname "$0")/.." && pwd)
 W=$(mktemp -d); FAIL=0
+trap 'rm -rf "$W"' EXIT
 ok()  { printf '  OK    %s\n' "$*"; }
 bad() { printf '  BŁĄD  %s\n' "$*"; FAIL=1; }
 q()   { grep -v 'Picked up\|^warning\|WARNING' || true; }
@@ -79,7 +80,7 @@ if [ -n "$JS" ]; then
   case "$E" in *passed*) ok "podpowiedzi: $E";; *) bad "podpowiedzi: $E";; esac
   E=$(timeout 60 "$JS" "$ROOT/android/emmet/limits.test.cjs" "$W/d/assets/emmet/emmet.js" 2>&1 | tail -1)
   case "$E" in *passed*) ok "Emmet limity czasu: $E";; *) bad "Emmet limity czasu (zawieszenie): $E";; esac
-else echo "  —     bun/node niedostępny: testy Emmet pominięte"; fi
+else bad "bun/node niedostępny: testy Emmet niewykonane"; fi
 
 H=$(BASE_APK="$APK" sh "$REL/test/run_host_tests.sh" 2>&1 | q | tail -1)   # BASE_APK: rdzeń bufora ze smali tego APK (BufferCore)
 case "$H" in *"TESTY OK"*) ok "testy hosta: $H";; *) bad "testy hosta: $H";; esac

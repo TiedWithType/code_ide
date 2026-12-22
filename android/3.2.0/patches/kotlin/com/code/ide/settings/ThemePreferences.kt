@@ -257,7 +257,8 @@ open class ThemePreferences : Activity() {
     // usunięcie motywu wymaga potwierdzenia
     private fun confirmDelete(t: Theme) {
         AppUi.show(AppUi.destructive(AlertDialog.Builder(this), DialogInterface.BUTTON_POSITIVE)
-            .setMessage(str("theme_delete_confirm", "Delete this theme?"))
+            .setTitle(str("theme_delete_confirm", "Delete this theme?"))
+            .setMessage(t.name)
             .setNegativeButton(str("generic_cancel", "Cancel"), null)
             .setPositiveButton(str("generic_delete", "Delete")) { _, _ ->
                 ThemeIO.remove(this, t)

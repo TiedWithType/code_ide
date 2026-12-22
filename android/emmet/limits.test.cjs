@@ -60,6 +60,10 @@ for (const [name, key] of Object.entries(names)) for (const syntax of ['html', '
         for (const fn of ['expand', 'suggest'])
             timed(name, fn, {text, start: text.length, end: text.length, syntax, snippets: {[syntax]: {[key]: syntax === 'css' ? 'color: <a>' : 'p{<a>}'}}});
 
+// many hostile names in one call share the step budget
+const many = Object.fromEntries(Array.from({length: 300}, (_, i) => ['k:<a><b><a><b><c><a>=' + i, 'p{<a>}']));
+for (const fn of ['expand', 'suggest']) timed('300 repeated names', fn, {text: 'k:' + 'a'.repeat(100), start: 102, end: 102, syntax: 'html', snippets: {html: many}});
+
 // the bounded matcher still finds ordinary names
 const r = timed('match', 'expand', {text: 'k:1-2-1', start: 7, end: 7, syntax: 'html', snippets: {html: {'k:<a>-<b>-<a>': 'p{<a>/<b>}'}}});
 assert.equal(r.text, '<p>1/2</p>');

@@ -14,7 +14,7 @@ if [ "$(sha256sum "$BASE" | cut -d' ' -f1)" != "$PREV_SHA" ]; then
   echo "baza $BASE: SHA-256 inna niż PREV_SHA256 w apply.py (oczekiwany APK z Release poprzedniego wydania)" >&2; exit 1
 fi
 V=$(sed -n "s/^VERSION = '\(.*\)'/\1/p" "$P/apply.py"); CODE=$(python3 -I "$P/apply.py" --version-code)
-W=$(mktemp -d)
+W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 apktool d -q -f "$BASE" -o "$W/proj"
 rm -rf "$W/proj/smali_classes3"          # kod Kotlin budowany od nowa (classes3.dex)
 python3 -I "$P/apply.py" "$W/proj" "$P"

@@ -51,6 +51,7 @@ class LeftDrawerManager(private val context: Context, private val list: RefreshL
 
     fun clearFiles() {
         lister.cancel()
+        list.onRefreshComplete()   // AUD6: anulowane listowanie nie zgłosi końca
         list.adapter = FileAdapter(context, ArrayList())
     }
 

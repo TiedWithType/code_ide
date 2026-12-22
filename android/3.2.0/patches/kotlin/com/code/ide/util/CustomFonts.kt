@@ -93,6 +93,12 @@ object CustomFonts {
         return load(context, f, ref)?.also { synchronized(cache) { cache[key] = it } }
     }
 
+    /** Czcionka Google: jak [load], z obsługą poprzedniej awarii. */
+    internal fun guarded(context: Context, f: File, name: String): Typeface? {
+        recover(context)
+        return load(context, f, name)
+    }
+
     /** Czcionka wczytana przez system albo null (z znacznikiem na czas wczytania; niepoprawny plik daje Typeface.DEFAULT). */
     private fun load(context: Context, f: File, name: String): Typeface? {
         val prefs = context.getSharedPreferences(GUARD, 0)
@@ -114,6 +120,7 @@ object CustomFonts {
             plugin != null -> try {   // plik jest częścią pluginu: wyłączamy cały
                 com.code.ide.plugin.Plugins.setEnabled(context, plugin.first, false)
             } catch (e: java.io.IOException) { AppLog.e("CodeIDE", "czcionka pluginu", e) }
+            name.startsWith(GoogleFonts.DIR + "/") && ".." !in name -> File(context.filesDir, name).delete()
             name == TMP -> File(dir(context), TMP).delete()
             else -> remove(context, name)
         }

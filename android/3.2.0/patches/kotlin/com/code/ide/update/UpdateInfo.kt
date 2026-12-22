@@ -71,7 +71,7 @@ object UpdateInfo {
     /** Dozwolone hosty pobierania po przekierowaniach (github.com → objects/release-assets.githubusercontent.com). */
     fun allowedHost(host: String?): Boolean {
         val h = host?.lowercase() ?: return false
-        return h == "github.com" || h.endsWith(".githubusercontent.com")
+        return h == "github.com" || h == "objects.githubusercontent.com" || h == "release-assets.githubusercontent.com"
     }
 
     /** Opis wydania bez wierszy technicznych i komentarzy HTML, skrócony. */

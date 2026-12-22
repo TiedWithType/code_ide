@@ -62,7 +62,7 @@ object FindDialog {
         val regex = switch(a, AppUi.text(a, "find_switch_regex"), p.getBoolean(REGEX, true))
         val icase = switch(a, AppUi.text(a, "find_switch_case"), p.getBoolean(CASE, false))
         val all = switch(a, AppUi.text(a, "find_switch_all"), p.getBoolean(ALL, false))
-        val pad = Ui.dp(a, 20)
+        val pad = Ui.dp(a, 24)
         val gap = Ui.dp(a, 6)
         val box = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL

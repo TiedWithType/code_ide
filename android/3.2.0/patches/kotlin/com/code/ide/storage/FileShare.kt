@@ -47,8 +47,11 @@ class FileShare : ContentProvider() {
         return MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: DEFAULT_TYPE
     }
 
-    override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor =
-        ParcelFileDescriptor.open(file(uri), ParcelFileDescriptor.parseMode(mode))
+    /** AUD4-A6: tylko odczyt – aplikacja udziela wyłącznie zgód na odczyt. */
+    override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
+        if (mode != "r") throw SecurityException("read only")
+        return ParcelFileDescriptor.open(file(uri), ParcelFileDescriptor.MODE_READ_ONLY)
+    }
 
     override fun insert(uri: Uri, values: ContentValues?): Uri? = throw UnsupportedOperationException("No external inserts")
     override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<String>?): Int =

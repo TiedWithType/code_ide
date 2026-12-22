@@ -34,7 +34,7 @@ object GoogleFonts {
         val label: String get() = family + (if (weight != 400) " $weight" else "") + (if (italic) " italic" else "")
     }
 
-    private const val DIR = "gfonts"
+    internal const val DIR = "gfonts"
     private const val TAG = "GoogleFonts"
     private const val MAX_FILES = 40
     private const val PART = ".part"
@@ -79,8 +79,7 @@ object GoogleFonts {
     fun typeface(c: Context, s: Spec): Typeface? = synchronized(cache) {
         cache[s.fileName]?.let { return it }
         val f = file(c, s).takeIf { it.isFile } ?: return null
-        val face = try { Typeface.createFromFile(f) } catch (e: RuntimeException) { null }?.takeIf { it !== Typeface.DEFAULT }
-        face?.also { cache[s.fileName] = it }
+        CustomFonts.guarded(c, f, DIR + "/" + f.name)?.also { cache[s.fileName] = it }
     }
 
     /**
@@ -171,23 +170,25 @@ object GoogleFonts {
     private fun fetchInto(c: Context, s: Spec, target: File): String? {
         val dir = target.parentFile ?: return "save"
         if (!dir.isDirectory && !dir.mkdirs()) return "save"
+        val old = System.currentTimeMillis() - 3_600_000L   // pozostałości po przerwanych pobraniach
+        dir.listFiles()?.forEach { if (it.name.endsWith(PART) && it.lastModified() < old) it.delete() }
         if (!target.exists() && dir.list().orEmpty().count { !it.endsWith(PART) } >= MAX_FILES) return "limit"
         val tmp = File.createTempFile("font", PART, dir)
         try {
-            val provided = try { provider(c, s, tmp) && valid(tmp) } catch (e: Exception) { AppLog.w(TAG, "dostawca czcionek", e); false }
+            val provided = try { provider(c, s, tmp) && valid(c, tmp) } catch (e: Exception) { AppLog.w(TAG, "dostawca czcionek", e); false }
             if (!provided) {
                 web(s) { tmp.writeBytes(it) }?.let { return it }
-                if (!valid(tmp)) return "bad"
+                if (!valid(c, tmp)) return "bad"
             }
             synchronized(cache) { cache.remove(s.fileName) }
             return if (tmp.renameTo(target)) null else "save"
         } finally { tmp.delete() }
     }
 
-    private fun valid(f: File): Boolean {
+    private fun valid(c: Context, f: File): Boolean {
         val head = ByteArray(4)
         return f.length() in 12..CustomFonts.MAX_BYTES && f.inputStream().use { it.read(head) } == 4 && CustomFonts.kind(head) != null &&
-            (try { Typeface.createFromFile(f) } catch (e: RuntimeException) { null }).let { it != null && it !== Typeface.DEFAULT }
+            CustomFonts.guarded(c, f, DIR + "/" + f.name) != null
     }
 
     /** Usługi Google Play; false, gdy ich nie ma, nie mają sieci albo nie znają czcionki (nie mówią, co z tego). */

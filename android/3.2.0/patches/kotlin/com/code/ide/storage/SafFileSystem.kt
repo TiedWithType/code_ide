@@ -92,7 +92,7 @@ class SafFileSystem(var tree: String?) : FileSystem() {
 
     override fun download(context: Context, file: FSFile, listener: DownloadListener?) {
         val f = file as SafFile
-        val id = resolve(context, f) ?: throw FSException(FSException.REASON.NOTFOUND)
+        val id = current(context, f) ?: throw FSException(FSException.REASON.NOTFOUND)
         val local = File(f.localPath ?: throw FSException(FSException.REASON.UNKNOWN))
         val tmp = File(local.path + ".part")
         try {
@@ -118,7 +118,7 @@ class SafFileSystem(var tree: String?) : FileSystem() {
     override fun upload(context: Context, file: FSFile, listener: UploadListener?) {
         val f = file as SafFile
         try {
-            val existing = resolve(context, f)
+            val existing = current(context, f)
             if (existing == null || !replaceViaTemp(context, f, existing)) {
                 val id = existing ?: create(context, f) ?: throw FSException(FSException.REASON.PERMISSION)
                 write(context, DocumentsContract.buildDocumentUriUsingTree(treeUri(), id), f.localPath)
@@ -184,6 +184,24 @@ class SafFileSystem(var tree: String?) : FileSystem() {
             if (!c.isNull(3)) time = c.getLong(3)
         }
         return time
+    }
+
+    /**
+     * AUD6: identyfikator sprawdzony przed odczytem i zapisem. Nieaktualny (inna aplikacja przeniosła albo zapisała plik od nowa) –
+     * wyszukanie po nazwie w folderze; null = pliku już nie ma (zapis utworzy go od nowa).
+     */
+    private fun current(context: Context, file: SafFile): String? {
+        val id = file.documentId ?: return resolve(context, file)
+        val parent = file.parent ?: return id
+        var valid = false
+        query(context.contentResolver, DocumentsContract.buildDocumentUriUsingTree(treeUri(), id)) { valid = true }
+        if (valid) return id
+        var found: String? = null
+        query(context.contentResolver, DocumentsContract.buildChildDocumentsUriUsingTree(treeUri(), parent.documentId)) { c ->
+            if (found == null && file.getName() == c.getString(1) && c.getString(2) != Document.MIME_TYPE_DIR) found = c.getString(0)
+        } ?: return id   // folder niedostępny: błąd z właściwym powodem zgłosi odczyt albo zapis
+        file.documentId = found
+        return found
     }
 
     /** Identyfikator dokumentu; dla pliku utworzonego w oknie zapisu – wyszukanie po nazwie w folderze. */

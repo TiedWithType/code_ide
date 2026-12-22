@@ -433,6 +433,26 @@ fun longLines() {
     check("LONG2: kolory tylko w oknie", inLong.isNotEmpty() && inLong.all { it[0] >= 18_000 - LongLines.MARGIN && it[1] <= 18_500 + LongLines.MARGIN })
     check("LONG2: limit spanów", inLong.size <= LongLines.MAX_SPANS)
     check("LONG2: następna linia nadal kolorowana", spans.any { it[0] > min.length })
+    // C3: samo przewijanie nie przechodzi długiej linii od nowa; edycja i wyczyszczenie pamięci kontekstów – tak
+    var reads = 0
+    val counted = object : CharSequence by text {
+        override fun get(index: Int): Char { if (index < min.length) reads++; return text[index] }
+        override fun subSequence(startIndex: Int, endIndex: Int): CharSequence { if (startIndex < min.length) reads++; return text.subSequence(startIndex, endIndex) }
+    }
+    val kept = com.code.ide.syntax.LineContextCache()
+    fun scroll(f: Int, change: Boolean = false): List<List<Int>> { spans.clear(); reads = 0; H.focusFrom = f; H.focusTo = f + 500
+        try { H.run(mk, counted, lines, kept, sink, { id -> if (id == 0) null else id }, if (change) 0 else -1, if (change) 1 else -1, 0, 1, change, 0, 1) }
+        finally { H.focusFrom = -1; H.focusTo = -1 }
+        return spans.map { it.toList() } }
+    scroll(1_000); val full = reads
+    val moved = scroll(18_000); val again = reads
+    pass(18_000, 18_500)
+    eq("C3: kolory po przewinięciu jak przy pełnym przejściu", moved, spans.map { it.toList() })
+    check("C3: przewinięcie bez ponownego czytania linii ($again z $full)", again < full / 10 || full == 0)
+    scroll(18_000, change = true)
+    check("C3: edycja przechodzi linię od nowa", reads >= full)
+    scroll(18_000); kept.clear(); scroll(18_000)
+    check("C3: po wyczyszczeniu kontekstów od nowa", reads >= full)
 }
 
 fun largeFiles() {
@@ -1618,7 +1638,8 @@ fun updateInfo() {
     eq("tag bez wersji i bez versionCode", U.parse(rel("nightly", "", digest = "sha256:$sha")), null)
     eq("AUD3-9: bez SHA-256 brak wydania", U.parse(rel("v2.1.0", "")), null)
     check("hosty pobierania", U.allowedHost("github.com") && U.allowedHost("objects.githubusercontent.com") &&
-        U.allowedHost("release-assets.githubusercontent.com") && !U.allowedHost("githubusercontent.com.evil.io") && !U.allowedHost("evilgithub.com") && !U.allowedHost(null))
+        U.allowedHost("release-assets.githubusercontent.com") && !U.allowedHost("githubusercontent.com.evil.io") && !U.allowedHost("evilgithub.com") &&
+        !U.allowedHost("raw.githubusercontent.com") && !U.allowedHost(null))
     check("newer", U.newer(st, 102000000L) && !U.newer(st, 102001000L))
     // UPD2: ta sama wersja, inny plik (build testowy → wydanie) jest ofertą; ten sam plik, nieczytelny plik i starsze wydanie – nie
     check("UPD2: ten sam kod, inny SHA → oferta", U.offer(st, 102001000L, "cd".repeat(32)))

@@ -354,7 +354,9 @@ object EmmetBridge {
         private val waiting = ArrayList<() -> Unit>()
         private val pending = ArrayList<Call>()
 
-        private inner class Call(val done: (String?) -> Unit) : Runnable {
+        private inner class Call(val limit: Long, val done: (String?) -> Unit) : Runnable {
+            var timed = false
+
             /** Limit czasu: JS nie da się przerwać, a wszystkie WebView aplikacji dzielą ten proces – trzeba go zamknąć. */
             override fun run() {
                 timedOut = true
@@ -366,8 +368,17 @@ object EmmetBridge {
             fun finish(result: String?) {
                 if (!pending.remove(this)) return
                 Ui.main.removeCallbacks(this)
+                startTimer()
                 done(result)
             }
+        }
+
+        /** AUD5: JS wykonuje zlecenia po kolei, więc limit biegnie tylko dla pierwszego; następne nie płaci za czekanie. */
+        private fun startTimer() {
+            val next = pending.firstOrNull() ?: return
+            if (broken || next.timed) return
+            next.timed = true
+            Ui.main.postDelayed(next, next.limit)
         }
 
         init {
@@ -408,13 +419,13 @@ object EmmetBridge {
             }
         }
 
-        /** Woła CodeIDEEmmet.[function] z [request]; limit liczony od wywołania (z zapasem na wczytanie strony). */
+        /** Woła CodeIDEEmmet.[function] z [request]; limit liczony od początku wykonania (z zapasem na wczytanie strony). */
         fun eval(function: String, request: JSONObject, limit: Long, done: (String?) -> Unit) {
             if (broken) { done(null); return }
             val json = request.toString().replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
-            val call = Call(done)
+            val call = Call(if (ready) limit else limit + LOAD_LIMIT, done)
             pending.add(call)
-            Ui.main.postDelayed(call, if (ready) limit else limit + LOAD_LIMIT)
+            startTimer()
             val action = {
                 try {
                     view.evaluateJavascript("CodeIDEEmmet.$function($json)") { hangs = 0; call.finish(it ?: "null") }

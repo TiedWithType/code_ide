@@ -49,7 +49,7 @@ object SymbolsDialog {
                     gravity = android.view.Gravity.CENTER_VERTICAL
                 }
                 val i = shown[p]; val s = all[i]
-                tv.setPadding(px(20 + 14 * depth[i]), 0, px(20), 0)
+                tv.setPadding(px(24 + 14 * depth[i]), 0, px(24), 0)
                 val b = SpannableStringBuilder()
                 b.append(s.kind, ForegroundColorSpan(secondary), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 b.append("  ")
@@ -69,7 +69,7 @@ object SymbolsDialog {
         val box = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, px(8), 0, 0)
-            addView(AppUi.labeled(filter).apply { setPadding(px(20), 0, px(20), 0) })
+            addView(AppUi.labeled(filter).apply { setPadding(px(24), 0, px(24), 0) })
             addView(status)
             addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(420)))
         }

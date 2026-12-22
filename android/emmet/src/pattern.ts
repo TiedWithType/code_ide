@@ -57,16 +57,19 @@ function parse(key: string, dots: boolean): Pattern | null {
     return {key, names, head: typeof parts[0] === 'string' ? parts[0] : '', parts, dots, repeated};
 }
 
+let steps = MAX_MATCH_STEPS;
+/** A new call of expand or suggest: full step budget. */
+export function resetSteps(): void { steps = MAX_MATCH_STEPS; }
+
 /**
  * Values of the variables in `text`, shortest first, or null. With `open` the text may stop anywhere in the name.
  * Failed (part, position) pairs are remembered, so the work is bounded by parts x length^2; with a repeated variable
- * the outcome also depends on its value, there a step budget is the bound.
+ * the outcome also depends on its value. The step budget of the whole call bounds many hostile names together.
  */
 function walk(p: Pattern, text: string, open: boolean): Values | null {
     const values: Values = p.names.map(() => null);
     const failed = new Set<number>();
     const isValue = p.dots ? /[\w:.-]/ : /[\w:-]/;
-    let steps = 0;
     const visit = (k: number, pos: number): boolean => {
         if (pos === text.length) return open || k === p.parts.length;
         const part = p.parts[k];
@@ -76,7 +79,7 @@ function walk(p: Pattern, text: string, open: boolean): Values | null {
         const id = k * (text.length + 1) + pos;
         if (!p.repeated && failed.has(id)) return false;
         for (let end = pos + 1; end <= text.length && isValue.test(text.charAt(end - 1)); end++) {
-            if (p.repeated && ++steps > MAX_MATCH_STEPS) break;
+            if (--steps < 0) break;
             values[part as number] = text.slice(pos, end);
             if (visit(k + 1, end)) return true;
         }

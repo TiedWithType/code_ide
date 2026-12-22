@@ -103,11 +103,7 @@ object Updater {
 
     /** JSON wydania; null przy 404 (kanał bez wydania). */
     private fun fetch(url: String): String? {
-        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 15000; readTimeout = 15000
-            setRequestProperty("Accept", "application/vnd.github+json")
-            setRequestProperty("User-Agent", "CodeIDE-updater")
-        }
+        val conn = open(url, 15000, "application/vnd.github+json") { it.equals("api.github.com", true) } ?: throw IOException("host")
         try {
             if (conn.responseCode == 404) return null
             if (conn.responseCode != 200) throw IOException("HTTP ${conn.responseCode}")
@@ -190,27 +186,33 @@ object Updater {
 
     private class UpdateError(message: String) : Exception(message)
 
-    private fun download(c: Context, r: Release): File {
-        val dir = File(c.cacheDir, "update").apply { deleteRecursively(); mkdirs() }
-        val out = File(dir, UpdateInfo.ASSET)
-        // AUD4: przekierowania obsługiwane ręcznie – każdy adres (https, dozwolony host) sprawdzany przed połączeniem
-        var url = URL(r.url)
-        var conn: HttpURLConnection
-        var hops = 0
-        while (true) {
-            if (url.protocol != "https" || !UpdateInfo.allowedHost(url.host)) throw UpdateError(t(c, "update_verify_failed"))
-            conn = (url.openConnection() as HttpURLConnection).apply {
-                connectTimeout = 15000; readTimeout = 30000
+    /**
+     * AUD4: połączenie z ręczną obsługą przekierowań (najwyżej 5) – każdy adres (https, host dozwolony przez [host]) sprawdzany
+     * przed połączeniem. Null = adres niedozwolony.
+     */
+    private fun open(address: String, timeout: Int, accept: String? = null, host: (String?) -> Boolean): HttpURLConnection? {
+        var url = URL(address)
+        for (hop in 0..5) {
+            if (url.protocol != "https" || !host(url.host)) return null
+            val conn = (url.openConnection() as HttpURLConnection).apply {
+                connectTimeout = 15000; readTimeout = timeout
+                accept?.let { setRequestProperty("Accept", it) }
                 setRequestProperty("User-Agent", "CodeIDE-updater")
                 instanceFollowRedirects = false
             }
-            val code = try { conn.responseCode } catch (e: java.io.IOException) { conn.disconnect(); throw e }
-            if (code !in 300..399) break
-            val loc = conn.getHeaderField("Location")
+            val code = try { conn.responseCode } catch (e: IOException) { conn.disconnect(); throw e }
+            if (code !in 300..399) return conn
+            val next = conn.getHeaderField("Location")
             conn.disconnect()
-            if (loc == null || ++hops > 5) throw UpdateError(t(c, "update_network_error"))
-            url = URL(url, loc)
+            url = URL(url, next ?: throw IOException("HTTP $code"))
         }
+        throw IOException("too many redirects")
+    }
+
+    private fun download(c: Context, r: Release): File {
+        val dir = File(c.cacheDir, "update").apply { deleteRecursively(); mkdirs() }
+        val out = File(dir, UpdateInfo.ASSET)
+        val conn = open(r.url, 30000) { UpdateInfo.allowedHost(it) } ?: throw UpdateError(t(c, "update_verify_failed"))
         try {
             if (conn.responseCode != 200) throw UpdateError(t(c, "update_network_error"))
             var total = 0L

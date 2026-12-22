@@ -63,6 +63,15 @@ fun pluginStore() {
         store = open(); eq("magazyn: wyłączenie przetrwało restart", store.find(a)?.active, false)
         store.setEnabled(a, true)
 
+        // uszkodzony state.json: plugin działa ze stanem domyślnym, plik zostaje jako .bad
+        val stateFile = File(File(root, a), "state.json"); val saved = stateFile.readText()
+        stateFile.writeText("{ucięty")
+        store = open()
+        eq("magazyn: uszkodzony stan – plugin nadal włączony", store.find(a)?.active, true)
+        eq("magazyn: uszkodzony stan zachowany jako .bad", File(stateFile.path + ".bad").takeIf { it.isFile }?.readText(), "{ucięty")
+        check("magazyn: uszkodzony stan zgłoszony", logged.any { it.startsWith("plugin: stan") }) { logged.joinToString() }
+        logged.clear(); File(stateFile.path + ".bad").delete(); stateFile.writeText(saved); store = open()
+
         // zmiany użytkownika i aktualizacja
         val p = store.find(a)!!
         eq("magazyn: bez zmian użytkownika", p.changes(), 0)

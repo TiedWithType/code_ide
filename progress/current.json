@@ -3,7 +3,7 @@
  "current_commit": "",
  "progress": 0,
  "step_0": {
-  "desc": "SYN-EXT (3.2.0): 19 rzadkich trybów składni poza APK jako plugin do pobrania w docs/plugins (progress, lilypond, osql, stata, apdl, foxpro, pvwave, maple, cfscript, coldfusion, gcbasic, povray, i4gl, pl1, rebol, omnimark, clips, logtalk, inform): ok. −91 KB w APK (pomiar 2026-12-22), pozostałe tryby z nich nie korzystają; opis w pomocy i w notatkach wydania, że bez pluginu te pliki nie mają kolorów",
+  "desc": "SYN-EXT (3.2.0): 19 rzadkich trybów składni poza APK jako plugin do pobrania w docs/plugins (progress, lilypond, osql, stata, apdl, foxpro, pvwave, maple, cfscript, coldfusion, gcbasic, povray, i4gl, pl1, rebol, omnimark, clips, logtalk, inform): ok. −91 KB w APK (pomiar 2026-12-22), pozostałe tryby z nich nie korzystają; opis w pomocy i w notatkach wydania, że bez pluginu te pliki nie mają kolorów || Stan 2026-12-22: zrobione, −86 KB w APK; czeka na test na telefonie",
   "done": false,
   "source": "owner 2026-12-22",
   "release": "3.2.0"
@@ -15,31 +15,31 @@
   "release": "3.2.0"
  },
  "step_2": {
-  "desc": "SIZE-ICONS (3.2.0): ikony wektorowe w jednym zasobie, szacunek −15–25 KB w APK (średnia praca; z AUD6)",
+  "desc": "SIZE-ICONS (3.2.0): ikony wektorowe w jednym zasobie, szacunek −15–25 KB w APK (średnia praca; z AUD6) || Stan 2026-12-22: zrobione, inny wariant: współrzędne zaokrąglone, −8,5 KB; jeden wspólny plik oszczędziłby do 17 KB więcej, ale wczytuje wszystkie ikony naraz i zmienia każde użycie; czeka na test na telefonie",
   "done": false,
   "source": "owner 2026-12-22",
   "release": "3.2.0"
  },
  "step_3": {
-  "desc": "SIZE-PATHS (3.2.0): aapt2 optimize --shorten-resource-paths, szacunek −4–6 KB w APK (łatwe; z AUD6)",
+  "desc": "SIZE-PATHS (3.2.0): aapt2 optimize --shorten-resource-paths, szacunek −4–6 KB w APK (łatwe; z AUD6) || Stan 2026-12-22: zrobione, włączone w build.sh; czeka na test na telefonie",
   "done": false,
   "source": "owner 2026-12-22",
   "release": "3.2.0"
  },
  "step_4": {
-  "desc": "AUD4 (odroczone z audytu 2.4.0, 2026-12-21; bez krytycznych/wysokich): A1 IntentOpen file:// edytowany bezpośrednio bez grantu (zmiana zachowania – do decyzji); A3/A4 Updater.fetch bez ręcznych przekierowań i szerokie *.githubusercontent.com (obrona warstwowa); A5 PendingIntent MUTABLE + sprawdzenie exported=false odbiornika w manifeście APK; A6 FileShare: tryby zapisu i root = całe filesDir; manifest (allowBackup, exported, cleartext) do sprawdzenia na zdekompilowanym APK; B5 pasek edytora motywu na wąskim ekranie (test urządzenia); B8 jedno źródło „Anuluj”; B9 tytuły okien potwierdzeń usunięcia; B10/B11 stałe odstępów i kolorów w AppUi; C3 LONG2: cała linia do 2 M znaków przez marker przy każdym przesunięciu okna (cache tokenów lub MAX_TOKENIZE); C8 GoogleFonts: znacznik awarii przy createFromFile i sprzątanie *.part; build.sh/check_apk.sh: trap na katalog tymczasowy, brak node jako błąd",
+  "desc": "AUD4 (odroczone z audytu 2.4.0, 2026-12-21; bez krytycznych/wysokich): A1 IntentOpen file:// edytowany bezpośrednio bez grantu (zmiana zachowania – do decyzji); A3/A4 Updater.fetch bez ręcznych przekierowań i szerokie *.githubusercontent.com (obrona warstwowa); A5 PendingIntent MUTABLE + sprawdzenie exported=false odbiornika w manifeście APK; A6 FileShare: tryby zapisu i root = całe filesDir; manifest (allowBackup, exported, cleartext) do sprawdzenia na zdekompilowanym APK; B5 pasek edytora motywu na wąskim ekranie (test urządzenia); B8 jedno źródło „Anuluj”; B9 tytuły okien potwierdzeń usunięcia; B10/B11 stałe odstępów i kolorów w AppUi; C3 LONG2: cała linia do 2 M znaków przez marker przy każdym przesunięciu okna (cache tokenów lub MAX_TOKENIZE); C8 GoogleFonts: znacznik awarii przy createFromFile i sprzątanie *.part; build.sh/check_apk.sh: trap na katalog tymczasowy, brak node jako błąd || Stan 2026-12-22: zrobione A3, A4, A6 (tryb; root bez zmian – zgody są na pojedyncze adresy), A5 i manifest sprawdzone na APK (exported=false, allowBackup=false, bez cleartext), B9, C3, C8, build.sh/check_apk.sh; B8 i B10/B11 zamknięte bez zmian (bez różnicy dla użytkownika). Zostaje: A1 (decyzja właściciela), B5 (test na telefonie)",
   "done": false,
   "source": "owner 2026-12-22",
   "release": "3.2.0"
  },
  "step_5": {
-  "desc": "AUD5 (odroczone z audytu 2.7.0, 2026-12-21; wszystkie niskie): 1) EmmetBridge.Engine.eval – limit podpowiedzi liczony od zlecenia, więc zlecenie czekające za długim expand (> 3 s) restartuje silnik; liczyć od startu w JS; 2) HelpPageViewer.onGone – najwyżej jedno recreate() z rzędu; 3) załatwione w 3.1.0 (PreviewActivity.onGone); 4) pattern.ts – wspólny budżet kroków na całe wywołanie, nie tylko przy powtórzonej zmiennej; 5) nowy silnik zaraz po terminate() może trafić na kończący się proces (do sprawdzenia); 6) FindDialog/SymbolsDialog – boki 20 dp wobec 24 dp w fieldBox; 7) „Przejdź do wiersza” bez przewijania w poziomie z klawiaturą (test urządzenia)",
+  "desc": "AUD5 (odroczone z audytu 2.7.0, 2026-12-21; wszystkie niskie): 1) EmmetBridge.Engine.eval – limit podpowiedzi liczony od zlecenia, więc zlecenie czekające za długim expand (> 3 s) restartuje silnik; liczyć od startu w JS; 2) HelpPageViewer.onGone – najwyżej jedno recreate() z rzędu; 3) załatwione w 3.1.0 (PreviewActivity.onGone); 4) pattern.ts – wspólny budżet kroków na całe wywołanie, nie tylko przy powtórzonej zmiennej; 5) nowy silnik zaraz po terminate() może trafić na kończący się proces (do sprawdzenia); 6) FindDialog/SymbolsDialog – boki 20 dp wobec 24 dp w fieldBox; 7) „Przejdź do wiersza” bez przewijania w poziomie z klawiaturą (test urządzenia) || Stan 2026-12-22: zrobione 1, 2, 4, 6; 5 sprawdzone w kodzie (nowy silnik na kończącym się procesie kończy się czysto, następne użycie tworzy nowy). Zostaje 7 (test na telefonie)",
   "done": false,
   "source": "owner 2026-12-22",
   "release": "3.2.0"
  },
  "step_6": {
-  "desc": "AUD6 (odroczone z audytu 3.1.0, 2026-12-22). Rozmiar: teksty z resources.arsc do skompresowanego zasobu ok. 55–65 KB (duża przebudowa); classes.dex i classes2.dex (klasy R) 4–5 KB. Inne, niskie: build.yml – suma SHA-256 Buna przypięta w workflow i bun z npm z integralnością; emulator-smoke.yml – podpis kluczem wydania z dowolnej gałęzi; progress.py gate – czy kroki dotyczą wydawanej wersji; SafFileSystem.resolve przy nieaktualnym documentId; LeftDrawerManager.clearFiles – anulowanie listowania bez onRefreshComplete; test hosta PluginStore state.json.bad",
+  "desc": "AUD6 (odroczone z audytu 3.1.0, 2026-12-22). Rozmiar: teksty z resources.arsc do skompresowanego zasobu ok. 55–65 KB (duża przebudowa); classes.dex i classes2.dex (klasy R) 4–5 KB. Inne, niskie: build.yml – suma SHA-256 Buna przypięta w workflow i bun z npm z integralnością; emulator-smoke.yml – podpis kluczem wydania z dowolnej gałęzi; progress.py gate – czy kroki dotyczą wydawanej wersji; SafFileSystem.resolve przy nieaktualnym documentId; LeftDrawerManager.clearFiles – anulowanie listowania bez onRefreshComplete; test hosta PluginStore state.json.bad || Stan 2026-12-22: zrobione progress.py gate, SafFileSystem, LeftDrawerManager, test .bad. Zostaje: teksty z resources.arsc i klasy R (duże), suma Buna w build.yml, emulator-smoke.yml",
   "done": false,
   "source": "owner 2026-12-22",
   "release": "3.2.0"

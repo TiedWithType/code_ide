@@ -7,3 +7,8 @@
 6|n|3.2.0|składnie|plugin rare-languages.zip instaluje się (19 składni); plik .pls albo .do ma potem kolory; bez pluginu otwiera się jako zwykły tekst
 7|n|3.2.0|bloki kodu|przy nowym bloku lista języków zawiera też składnie z pluginów
 8|n|3.2.0|wygląd|ikony na paskach, w menu i na liście plików wyglądają jak w 3.1.0 (zaokrąglone współrzędne)
+9|n|3.2.0|edytor|długa linia (docs/examples/emmet.min.js): przewijanie w bok i w dół płynne, kolory się nie gubią; po edycji kolory aktualne
+10|n|3.2.0|motywy|edytor motywu na wąskim ekranie albo z dużą czcionką: pasek przycisków na dole mieści się i nie ucina tekstów (B5)
+11|n|3.2.0|edytor|„Przejdź do wiersza” przy otwartej klawiaturze i bez zawijania: widok nie przesuwa się w bok (AUD5-7)
+12|n|3.2.0|pliki|plik z folderu Androida (SAF) usunięty i utworzony od nowa w innej aplikacji: zapis w Code IDE działa
+13|n|3.2.0|aktualizacje|Sprawdź teraz i lista zmian działają (nowa obsługa przekierowań)

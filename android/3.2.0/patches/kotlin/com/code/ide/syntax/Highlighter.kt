@@ -33,7 +33,11 @@ class LineContextCache {
         list[line] = context
     }
 
-    fun clear() = list.clear()
+    /** Zmienia się po [clear]: zapamiętane tokeny długiej linii są wtedy nieaktualne. */
+    var edition = 0
+        private set
+
+    fun clear() { list.clear(); edition++ }
     fun size(): Int = list.size
 }
 
@@ -50,6 +54,11 @@ object Highlighter {
     /** LONG2: widoczny zakres znaków (z układu edytora) dla długich linii; -1 = nieznany (długie linie bez koloru). */
     @JvmField var focusFrom = -1
     @JvmField var focusTo = -1
+
+    /** C3: tokeny ostatniej długiej linii – samo przewijanie nie przechodzi jej od nowa; każda edycja je unieważnia. */
+    private class LongTokens(val cache: LineContextCache, val edition: Int, val marker: TokenMarker, val context: TokenMarker.LineContext?,
+                             val line: Int, val offset: Int, val length: Int, val first: Token?)
+    @Volatile private var recent: java.lang.ref.SoftReference<LongTokens>? = null
 
     @JvmStatic
     fun run(
@@ -70,6 +79,7 @@ object Highlighter {
         colors: TokenColors, start: Int, end: Int, lstart: Int, lend: Int, change: Boolean, lastStart: Int, lastEnd: Int,
         from: Int,
     ) {
+        if (change) recent = null
         var stopAfter = lend
         if (change && end >= 0) stopAfter = maxOf(lend, lines.lineForOffset(end))
         val count = lines.count()
@@ -95,8 +105,16 @@ object Highlighter {
                     if (window != null) {
                         // LONG2: cała linia przez marker (budżet czasu regexów), spany tylko w oknie; kontekst bez zmian jak dotąd,
                         // by wynik dla następnych linii nie zależał od przewinięcia
-                        marker.markTokens(context, handler, segment)
-                        var token = handler.getTokens()
+                        val known = recent?.get()?.takeIf {
+                            it.cache === cache && it.edition == cache.edition && it.marker === marker && it.context === context &&
+                                it.line == line && it.offset == offset && it.length == length
+                        }
+                        var token = if (known != null) known.first else {
+                            marker.markTokens(context, handler, segment)
+                            handler.getTokens().also {
+                                recent = java.lang.ref.SoftReference(LongTokens(cache, cache.edition, marker, context, line, offset, length, it))
+                            }
+                        }
                         var spans = 0
                         while (token != null && spans < LongLines.MAX_SPANS) {
                             val spanFrom = maxOf(offset + token.offset, window.first)

@@ -84,7 +84,12 @@ class HelpPageViewer : Activity() {
 
     private inner class Client(private val loader: WebViewAssetLoader) : AssetPages.Client() {
         /** Proces WebView zakończony (brak pamięci, zawieszony skrypt): strona wczytana od nowa. */
-        override fun onGone(view: WebView) = recreate()
+        override fun onGone(view: WebView) {   // AUD5: drugi raz z rzędu = zamknięcie zamiast pętli
+            val now = android.os.SystemClock.elapsedRealtime()
+            val again = lastGone != 0L && now - lastGone < 15_000
+            lastGone = now
+            if (again) finish() else recreate()
+        }
 
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
             back.set(view.canGoBack())   // wstecz = poprzednia strona Pomocy, na pierwszej – zamknięcie
@@ -106,6 +111,7 @@ class HelpPageViewer : Activity() {
     }
 
     private companion object {
+        private var lastGone = 0L
         const val DIR = "help"
         val BACKGROUND = Color.rgb(0x14, 0x12, 0x18)
     }
