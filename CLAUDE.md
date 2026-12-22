@@ -17,9 +17,9 @@ record untested device checks explicitly.
   **published APK of the previous release** (Release asset `Code.IDE.apk`; `gh api repos/TiedWithType/code_ide/releases`).
 - `syntax/modes/` — syntax modes (jEdit xmode), **source of truth**; the release patch compiles them (from 2.0.0: SAX events, `CompiledXml`) into `assets/syntax/modes`.
   `catalog` names have no hyphens, sorted A–Z; `LABEL` = real name shown in the syntax picker (no LABEL = helper mode, hidden).
-- `plugins/<group>/<name>/` — plugin sources, `<name>.zip` next to them, `plugins/template/` (placeholders) and `plugins/config.json` (read by the
-  in-app browser from `main`); after each change `python3 -I tools/pack_plugins.py --key PATH` (signs `config.json`; private key of `plugins/code_ide.crt`, never in the repo; raise `version` in the manifest), host test `RepoPlugins`
-  compares them. Never document the manifest field that makes a plugin built-in. `docs/` — screenshots, `examples/`, one old ZIP address.
+- `plugins/<group>/<name>/` — plugins as plain folders, `plugins/template/` (placeholders), hand-written `plugins/config.json`; the in-app browser reads the signed
+  `plugins/files.json` from `main`; after each change (raise `version` in the manifest) `python3 -I plugins/sign.py --key PATH` (private key of `plugins/code_ide.crt`, never in
+  the repo), host test `RepoPlugins` compares them. Never document the manifest field that makes a plugin built-in. `docs/` — screenshots, `examples/`, one old ZIP address.
 
 ## Tools (once per session, ~20 s)
 

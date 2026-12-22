@@ -2,10 +2,10 @@
 
 Baza: Release v3.2.0. Zakres: `progress/current.json`. Build testowy 5: 732 607 B (3.2.0: 759 808 B, −4%), SHA-256 `06bee9890634e11df48dd05a6b38b13a30b470528da149f4696b6064e1abc1e4`; punkty 1–24 potwierdzone na telefonie z buildami 1–3, 25–28 niesprawdzone (w `DEVICE_TESTS.psv`).
 
-- **PLUG-ORG** – pluginy w `plugins/<grupa>/<nazwa>/`, ZIP obok katalogu, spis `plugins/config.json`; budowanie i kontrola `tools/pack_plugins.py`. Snippety i bloki, motywy z czcionkami oraz paczki czcionek scalone. `docs/plugins/rare-languages.zip` zostaje pod starym adresem (link w Pomocy i opisie 3.2.0).
+- **PLUG-ORG** – pluginy w `plugins/<grupa>/<nazwa>/`, bez ZIP-ów; ręczny `config.json` (nazwa, opis, podpis autora, zapasowy autor), a `plugins/sign.py` znajduje manifesty i tworzy podpisany `files.json`. Snippety i bloki, motywy z czcionkami oraz paczki czcionek scalone. `docs/plugins/rare-languages.zip` zostaje pod starym adresem (link w Pomocy i opisie 3.2.0).
 - **PLUG-BROWSE**, **PLUG-REPOS** – `PluginCatalogActivity` (wyszukiwanie, filtr, instalacja, aktualizacje, repozytoria), `PluginCatalog` (adresy i spis), `PluginRepos` (pamięć podręczna, pobieranie), `Https` (wspólne z `Updater`).
 - **PLUG-DOC** – format manifestu i własnego repozytorium w `plugins/README.md` i w Pomocy, `plugins/template/`.
-- **PLUG-SIGN** – `PluginCert`: `code_ide.crt` (ścisłe reguły) → zgoda na odcisk → `config.json` + `config.json.sig` → SHA-256 każdego ZIP-a. Odcisk oficjalnego repozytorium wbudowany; nowy certyfikat obcego blokuje je do ponownej zgody. Nie chroni przed nieuczciwym autorem ani przed podaniem starszego, poprawnie podpisanego spisu.
+- **PLUG-SIGN** – `PluginCert`: `code_ide.crt` (ścisłe reguły) → zgoda na odcisk → `files.json` + `files.json.sig` → SHA-256 każdego pliku pluginu. Odcisk oficjalnego repozytorium wbudowany; nowy certyfikat obcego blokuje je do ponownej zgody. Nie chroni przed nieuczciwym autorem ani przed podaniem starszego, poprawnie podpisanego spisu.
 - **THEME-MENU**, **THEME-NEW** – grupa Motywy; jeden ekran z trybem wyboru, tworzenia i edycji; nowy motyw to szkic do chwili zapisu; „Na podstawie” zamiast „Kopiuj motyw…”.
 - **FONT-PICK** – `AppUi.pick`: wspólne okno wyboru czcionki (Wygląd, edytor motywu) i podstawy motywu.
 - **SET-CARDS** – grupy i ikony w Wyglądzie i Edytorze.

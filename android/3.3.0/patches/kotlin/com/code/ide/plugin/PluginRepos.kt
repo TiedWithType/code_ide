@@ -90,31 +90,31 @@ object PluginRepos {
     fun entries(c: Context, addresses: List<String>): List<Pair<PluginCatalog, PluginCatalog.Entry>> =
         addresses.mapNotNull { cached(c, it) }.flatMap { r -> r.entries.map { r to it } }.distinctBy { it.second.id }
 
-    /** Treść pliku (wątek w tle); null = nie ma go pod tym adresem. */
-    private fun get(address: String, max: Long): ByteArray? {
+    /** Treść pliku (wątek w tle); null = nie ma go pod tym adresem. Połączenie zostaje otwarte dla kolejnych plików z tego samego hosta. */
+    private fun get(address: String, max: Long, cancelled: () -> Boolean = { false }): ByteArray? {
         val conn = Https.open(address, 20000) { !it.isNullOrEmpty() } ?: throw IOException("address")
         try {
-            if (conn.responseCode == 404) return null
-            if (conn.responseCode != 200) throw IOException("HTTP ${conn.responseCode}")
+            if (conn.responseCode != 200) { conn.disconnect(); if (conn.responseCode == 404) return null; throw IOException("HTTP ${conn.responseCode}") }
             val b = java.io.ByteArrayOutputStream()
-            conn.inputStream.use { Https.copy(it, b, max) }
+            conn.inputStream.use { Https.copy(it, b, max, cancelled) }
             return b.toByteArray()
-        } finally { conn.disconnect() }
+        } catch (e: IOException) { conn.disconnect(); throw e }
     }
 
     private fun attempt(tooLarge: String, work: () -> Any): Any = try { work() } catch (e: Https.TooLarge) { tooLarge } catch (e: Exception) {
         AppLog.w("CodeIDE", "spis pluginów", e); "catalog_err_offline"
     }
 
-    /** Krok 1 (wątek w tle): [PluginCert] repozytorium albo klucz napisu z powodem; config.json nie jest jeszcze pobierany. */
+    /** Krok 1 (wątek w tle): [PluginCert] repozytorium albo klucz napisu z powodem; spis nie jest jeszcze pobierany. */
     fun certificate(address: String): Any = attempt("catalog_err_cert_bad") {
         get(PluginCatalog.certificate(address), PluginCert.MAX_SIZE)?.let { PluginCert.parse(it) } ?: "catalog_err_cert_missing"
     }
 
     /** Krok 2, po akceptacji [cert]: spis i jego treść albo klucz napisu z powodem; treść jest czytana dopiero po sprawdzeniu podpisu. */
     fun catalog(address: String, cert: PluginCert): Any = attempt("catalog_err_bad") {
-        val data = get(address, PluginCatalog.MAX_SIZE)
-        val signature = try { get("$address.sig", PluginCert.MAX_SIGNATURE) } catch (e: Https.TooLarge) { null }
+        val list = PluginCatalog.list(address)
+        val data = get(list, PluginCatalog.MAX_SIZE)
+        val signature = try { get("$list.sig", PluginCert.MAX_SIGNATURE) } catch (e: Https.TooLarge) { null }
         if (data == null) "catalog_err_missing"
         else if (signature == null || !cert.signed(data, signature)) "catalog_err_signature"
         else { val text = String(data, Charsets.UTF_8); PluginCatalog.parse(text, address)?.let { it to text } ?: "catalog_err_bad" }
@@ -146,17 +146,11 @@ object PluginRepos {
         }, "PluginCatalogs").start()
     }
 
-    /** ZIP pluginu do pliku (wątek w tle), zgodny z SHA-256 z podpisanego spisu; rzuca [PluginError]. */
+    /** Pliki pluginu zgodne z podpisanym spisem, złożone w ZIP [out] (wątek w tle); rzuca [PluginError]. */
     fun download(e: PluginCatalog.Entry, out: File, cancelled: () -> Boolean) {
         try {
-            val conn = Https.open(e.url, 30000) { !it.isNullOrEmpty() } ?: throw IOException("address")
-            try {
-                if (conn.responseCode != 200) throw IOException("HTTP ${conn.responseCode}")
-                val md = java.security.MessageDigest.getInstance("SHA-256")
-                conn.inputStream.use { i -> java.security.DigestOutputStream(out.outputStream(), md).use { Https.copy(i, it, PluginArchive.MAX_ZIP, cancelled) } }
-                if (PluginCert.hex(md.digest()) != e.sha256) throw PluginError("checksum")
-            } finally { conn.disconnect() }
-        } catch (x: Https.TooLarge) { throw PluginError("limit", detail = "zip") } catch (x: PluginError) { throw x } catch (x: IOException) {
+            out.outputStream().use { o -> e.zip(o) { address, max -> get(address, max, cancelled) ?: throw IOException("404") } }
+        } catch (x: Https.TooLarge) { throw PluginError("limit", detail = "zip") } catch (x: IOException) {
             AppLog.w("CodeIDE", "pobieranie pluginu", x)
             throw PluginError("download")
         }

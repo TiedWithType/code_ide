@@ -1,0 +1,112 @@
+{
+ "name": "Code IDE",
+ "description": "Plugins made for Code IDE",
+ "signature": "TiedWithType · github.com/TiedWithType/code_ide",
+ "plugins": [
+  {
+   "name": "Extra Syntax",
+   "author": "Code IDE",
+   "version": "1.0",
+   "description": "CSS+ (PostCSS), dotenv, HTTP requests and todo lists",
+   "types": [
+    "syntax"
+   ],
+   "path": "syntax/extra-syntax",
+   "files": {
+    "manifest.json": "debaa06c41c2df54b88ab2647f4057f6f92d5ee473b7fb14bb467946105e00b2",
+    "syntax/css-plus.xml": "e87258bce12766fa3f89360135c8f64f1d40216aa1517ff4e545d30a8dffcd78",
+    "syntax/dotenv.xml": "be69834363e8980d7994a09204d483c3474c29796749d0e3eecfbe50072cc854",
+    "syntax/http-rest.xml": "d2b6b862a5bcd8a3a5a36c6ac434235c945bcff7d0bf746c70e33443cf3c8143",
+    "syntax/todo-list.xml": "babb161174608f315042a8efea2bd772aeda1a402c55d777a11c7838a1253f44"
+   }
+  },
+  {
+   "name": "Google Fonts Pack",
+   "author": "Code IDE",
+   "version": "1.0",
+   "description": "Editor fonts from Google Fonts: Google Sans, Roboto, Gruppo, Ubuntu, Inconsolata and Geom",
+   "types": [
+    "fonts"
+   ],
+   "path": "fonts/google-fonts-pack",
+   "files": {
+    "manifest.json": "39c9b5f0bbf1fac89b6c3b029075283f6070b712a6e4450a295cdf7886b36f9f"
+   }
+  },
+  {
+   "name": "Rare languages",
+   "author": "Code IDE",
+   "version": "1.0",
+   "description": "19 syntax modes that were built in up to Code IDE 3.1.0",
+   "types": [
+    "syntax"
+   ],
+   "path": "syntax/rare-languages",
+   "files": {
+    "manifest.json": "9cd9189ab25a2bf9e4e5512214dc64358bc8715fcd7ffd2710932aca48e49fb3",
+    "syntax/apdl.xml": "44c77c9605f8d68e67eaf5da1464ea0ff74de15dcc07a0ca91e06329cd98782b",
+    "syntax/cfscript.xml": "f7b6f0844ae9c666eb47321e91fe51fd671b32e7e325feb06321c1ef379427d1",
+    "syntax/clips.xml": "8b151b081a7ecfd54ee9081506d5101ecccab44cc782049cb407d0d49e5aa16f",
+    "syntax/coldfusion.xml": "3ef0ab42ff2ec0c30b5da518c03caa59571683c382a3c232d40a381b7e321a3c",
+    "syntax/foxpro.xml": "5532c5be48d287a0e8344f17786171257ae5a538bda3bf415fdc33b4b1ac3831",
+    "syntax/gcbasic.xml": "5283015e744ffb3cccb0018789e851a3db06d8be746658c708f4c637b42afebc",
+    "syntax/i4gl.xml": "2e0e45e2ad7e30b1d59b9aa88a6b4462dfab05148a90ab2f8f81de0a8a2f3854",
+    "syntax/inform.xml": "b827fa7e0b61ffc8029be7e08a000e75390062aa6a5f72e695a38e01e02a1acb",
+    "syntax/lilypond.xml": "4411a1f19876c47a3ad8aeddb3544c29bae83a7ce99a6f31555e1fdaa8406d5b",
+    "syntax/logtalk.xml": "06b9bdd9e4342e57be1f99f935729f76757a0cb1633196be2a0f1206c81e4a7f",
+    "syntax/maple.xml": "f6aa75ac4839072af07a06a0bd6fb4b3eb682f6c2c628244c3ec1f993d42b070",
+    "syntax/omnimark.xml": "7df5b91af4fddc7cbf5c139f73f9a1dbacdf4fea554403edd0b8798248875fcf",
+    "syntax/pl1.xml": "dc8fb6127e910e7b1adde2e09b8f4ee4dbbce1e86696c7d1331699b601aa0752",
+    "syntax/plsql.xml": "4ce84bcce7be0f3a6e54f527643f923c107760b344e41630c811b96c141ccdb1",
+    "syntax/povray.xml": "d074a3812c9225dfc205dea77761ecec2c27b427792308a2b51226afc29e671c",
+    "syntax/progress.xml": "cdefb9353f1bc432ef61df51e4630932a4d950492293a7974f655c1a04bfb2d6",
+    "syntax/pvwave.xml": "878f46fd4a4e32dbe22ae8dcc117017ccce4203a8aa6c8fc2f57c110e66b8c08",
+    "syntax/rebol.xml": "79a574f1f72f34a8482b13a7c630af5a9d137e4e4835a138edec09a8dde20417",
+    "syntax/stata.xml": "e258eeb5d4ac5004d317de6f4b67e7452d776524d04c977f89316b2a32b179ed"
+   }
+  },
+  {
+   "name": "Snippet Library",
+   "author": "Code IDE",
+   "version": "1.0",
+   "description": "Emmet snippets and code blocks for web, Kotlin, Java, Python, shell and more",
+   "types": [
+    "snippets",
+    "blocks"
+   ],
+   "path": "snippets/snippet-library",
+   "files": {
+    "manifest.json": "dd106dd1002ccc5c4b9b21a3d9d970b276a7027a7e2dcc7240b06a4066cfe024",
+    "blocks/code-blocks.json": "e5aa6d080608989b96abdb7073f4ef22bcf0b898359b7a4e6f81935c8af0e698",
+    "snippets/emmet.json": "bf8de869e078f81e58c1b0af9a399e121fcbd19186402ba00dd4452c3299fe79"
+   }
+  },
+  {
+   "name": "Theme Collection",
+   "author": "Code IDE",
+   "version": "1.0",
+   "description": "13 dark themes, some with their own Google fonts",
+   "types": [
+    "themes",
+    "fonts"
+   ],
+   "path": "themes/theme-collection",
+   "files": {
+    "manifest.json": "d41d0504548f3a0d95564136b4556240735b164eda9b9265d6c11e5eeee169b6",
+    "themes/arctic-dusk.json": "7b3aed2eac1e366bca607fe33364b2c0e29e6de15ddabbc002e480e7ea9ce282",
+    "themes/deep-lagoon.json": "748b135ae81a1c8e698578c03c0792d5918f54bc43a9d071c2ecfd0aeb6a080c",
+    "themes/ember-forge.json": "06c0c5ad3668a03a90b5c85951a6e05d36431c675eab397d7dc392f3334407f0",
+    "themes/espresso.json": "7301f4ffea940bc5ed82562709a34941f5971e300d135e6b63445aa84322550d",
+    "themes/fira-night.json": "aeb7808273f5059fad0adb446f727b0849b35c28bfd8c36b4a2ee4a24512fa8b",
+    "themes/graphite-amber.json": "1319ce1d8849feb1324c64d17a699ab481df2d4025e541c0a9514c25ee711fb7",
+    "themes/midnight-ink.json": "2a1fac873ad1564701087085723994e5d67b08268d3404ddca412b391224f1c3",
+    "themes/moss-and-stone.json": "0003277b31fc9656c7ae618b2d1dad7bb8b50d23795037b53be0803a480c91e6",
+    "themes/moss-terminal.json": "2b0129c96afd63cf8353ceff84acaab48aacd18dd6ea0330d5053aaa51f38081",
+    "themes/neon-arcade.json": "942c910db8b6ae5ccff323d9b21adead2d8d3f45beaa2fa7b5ab6331ba427c9f",
+    "themes/nordlicht.json": "e6a4420070ec957b13415add920aacb49fdba7ce01c7a247712ae29bfaf241b2",
+    "themes/plex-dusk.json": "84d3d3e74bbc99daed17452442d8d6e3f321bfc1e65e6dacf75fc55abe426a80",
+    "themes/sakura-ink.json": "f13dd33d39240679e06d4a53f5a0d38697423fdbf9bf47c2cdc0b8dbdb46ae24"
+   }
+  }
+ ]
+}

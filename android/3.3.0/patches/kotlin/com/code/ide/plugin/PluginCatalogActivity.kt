@@ -220,12 +220,26 @@ class PluginCatalogActivity : PluginInstallActivity() {
             val c = PluginRepos.cached(this, address)
             val locked = PluginRepos.trusted(this, address) == null
             val sub = listOfNotNull(PluginCatalog.label(address), if (locked) t(if (PluginRepos.changed(this, address)) "catalog_cert_changed" else "catalog_cert_needed") else if (c == null) t("catalog_not_loaded") else t("catalog_count", c.entries.size),
-                c?.skipped?.takeIf { it > 0 }?.let { t("catalog_skipped", it) }).joinToString(" · ")
+                c?.skipped?.takeIf { it > 0 }?.let { t("catalog_skipped", it) }).joinToString(" · ") + c?.description?.takeIf { it.isNotEmpty() }?.let { "\n" + it }.orEmpty()
             row("ic_set_cloud", c?.name ?: PluginCatalog.label(address), sub, if (address == PluginCatalog.DEFAULT) null else removeButton(address, c?.name ?: PluginCatalog.label(address)),
-                click = if (locked) ({ review(address) }) else null)
+                click = { if (locked) review(address) else about(address, c) })
         }
         list.addView(ListRows.gap(this))
         note(t("catalog_foreign"))
+    }
+
+    /** Opis i podpis od autora, a pod nimi to, co da się sprawdzić: adres i odcisk zaakceptowanego certyfikatu. */
+    private fun about(address: String, c: PluginCatalog?) {
+        val text = android.text.SpannableStringBuilder(listOfNotNull(c?.description?.ifEmpty { null }, c?.signature?.ifEmpty { null }?.let { t("catalog_signature", it) },
+            PluginCatalog.label(address)).joinToString("\n\n")).append("\n\n")
+        fingerprint(text, PluginCert.display(PluginRepos.trusted(this, address) ?: return))
+        ask(AppUi.title(AlertDialog.Builder(this), c?.name ?: PluginCatalog.label(address)).setMessage(text).setPositiveButton(android.R.string.ok, null))
+    }
+
+    private fun fingerprint(text: android.text.SpannableStringBuilder, print: String) {
+        text.append(t("catalog_cert_print")).append("\n")
+        val from = text.length
+        text.append(print).setSpan(android.text.style.TypefaceSpan("monospace"), from, from + print.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 
     private fun removeButton(address: String, name: String) = ImageButton(this).apply {
@@ -257,15 +271,12 @@ class PluginCatalogActivity : PluginInstallActivity() {
         check(d, { PluginRepos.certificate(address) }) { r -> d.dismiss(); if (r is PluginCert) accept(address, r) else problem(r as String) }
     }
 
-    /** Zgoda na certyfikat; dopiero po niej pobierany jest config.json, a repozytorium zapisywane po sprawdzeniu podpisu. */
+    /** Zgoda na certyfikat; dopiero po niej pobierany jest spis, a repozytorium zapisywane po sprawdzeniu podpisu. */
     private fun accept(address: String, cert: PluginCert) {
-        val print = cert.display()
         val until = android.text.format.DateFormat.getMediumDateFormat(this).format(cert.expires)
         val text = android.text.SpannableStringBuilder(PluginCatalog.label(address)).append("\n\n")
         if (PluginRepos.changed(this, address)) text.append(t("catalog_cert_changed_note")).append("\n\n")
-        text.append(t("catalog_cert_print")).append("\n")
-        val from = text.length
-        text.append(print).setSpan(android.text.style.TypefaceSpan("monospace"), from, from + print.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        fingerprint(text, cert.display())
         text.append("\n\n").append(t("catalog_cert_until", until)).append("\n\n").append(t("catalog_cert_note"))
         ask(AppUi.title(AlertDialog.Builder(this), t("catalog_cert_title")).setMessage(text)
             .setPositiveButton(t("catalog_cert_accept"), null).setNegativeButton(android.R.string.cancel, null))

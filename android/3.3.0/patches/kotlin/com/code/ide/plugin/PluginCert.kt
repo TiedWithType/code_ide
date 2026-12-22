@@ -12,15 +12,14 @@ import javax.security.auth.x500.X500Principal
 
 /**
  * PLUG-SIGN: certyfikat repozytorium pluginów – `code_ide.crt` obok config.json. Sam jest jawny i niczego nie dowodzi; dowodem jest podpis
- * config.json (`config.json.sig`, RSA PKCS#1 v1.5 z SHA-256) sprawdzony jego kluczem, a config.json podaje SHA-256 każdego ZIP-a.
+ * spisu (`files.json.sig`, RSA PKCS#1 v1.5 z SHA-256) sprawdzony jego kluczem, a spis podaje SHA-256 każdego pliku pluginów.
  */
 class PluginCert private constructor(private val cert: X509Certificate) {
     /** SHA-256 certyfikatu (małe litery) – to zapamiętuje aplikacja po akceptacji. */
-    val fingerprint: String = hex(MessageDigest.getInstance("SHA-256").digest(cert.encoded))
+    val fingerprint: String = sha256(cert.encoded)
     val expires: Date get() = cert.notAfter
 
-    /** Jak `openssl x509 -fingerprint -sha256`, po 8 bajtów w linii. */
-    fun display(): String = fingerprint.uppercase().chunked(16).joinToString("\n") { it.chunked(2).joinToString(":") }
+    fun display(): String = display(fingerprint)
 
     fun signed(data: ByteArray, signature: ByteArray): Boolean = try {
         val key = cert.publicKey as RSAPublicKey
@@ -38,7 +37,10 @@ class PluginCert private constructor(private val cert: X509Certificate) {
         private const val SHA256_RSA = "1.2.840.113549.1.1.11"
         private val PEM = Regex("-----BEGIN CERTIFICATE-----\r?\n((?:[A-Za-z0-9+/]{64}\r?\n)*[A-Za-z0-9+/]{1,64}={0,2}\r?\n)-----END CERTIFICATE-----(?:\r?\n)?")
 
-        fun hex(b: ByteArray): String = b.joinToString("") { "%02x".format(java.util.Locale.ROOT, it) }
+        fun sha256(b: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(java.util.Locale.ROOT, it) }
+
+        /** Jak `openssl x509 -fingerprint -sha256`, po 8 bajtów w linii. */
+        fun display(fingerprint: String): String = fingerprint.uppercase().chunked(16).joinToString("\n") { it.chunked(2).joinToString(":") }
 
         /**
          * Tylko jeden certyfikat PEM bez żadnych dodatków: X.509 v3, podmiot i wystawca dokładnie [NAME], podpisany własnym kluczem,

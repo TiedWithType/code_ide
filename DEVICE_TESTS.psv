@@ -27,3 +27,6 @@
 26|n|3.3.0|pluginy|Repozytorium dodane w poprzednim buildzie ma „certyfikat bez akceptacji”; dotknięcie pokazuje odcisk 14:BC:85:D6…B2:3C:46 i ważność do 2051; Akceptuj → pluginy wracają, Pobierz i Zainstaluj działają
 27|n|3.3.0|pluginy|Dodaj repozytorium (https://github.com/TiedWithType/code_ide/tree/claude/jolly-brahmagupta-0c2a51-v2, po usunięciu wcześniejszego): najpierw okno certyfikatu; Anuluj niczego nie dodaje, Akceptuj dodaje
 28|n|3.3.0|pluginy|Dodaj repozytorium bez certyfikatu (np. torvalds/linux): komunikat o braku plugins/code_ide.crt, nic nie zostaje dodane
+29|n|3.3.0|pluginy|Repozytoria: pod nazwą jest opis; dotknięcie repozytorium pokazuje opis, podpis autora, adres i odcisk certyfikatu
+30|n|3.3.0|pluginy|Przeglądarka: Rare languages (20 plików) i Theme Collection pobierają się i instalują bez ZIP-a w repozytorium
+31|n|3.3.0|pluginy|Importuj plugin (ZIP): okno instalacji ostrzega o własnym ryzyku; przy pluginie z przeglądarki ostrzeżenia nie ma

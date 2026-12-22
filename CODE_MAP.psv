@@ -186,11 +186,11 @@ K/util/CustomFonts.kt recover|znacznik awarii wczytania czcionki sprawdzany raz 
 android/3.2.0/patches/apply.py round_icons|SIZE-ICONS: ścieżki ikon w liczbach całkowitych siatki 960
 K/plugin/PluginInstallActivity.kt|3.3.0: wspólna baza ekranów Pluginy i Przeglądaj pluginy – praca w tle (stage → Staged), okno podsumowania, czcionki, message(); stan w companion przeżywa obrót
 K/plugin/PluginCatalogActivity.kt|3.3.0 PLUG-BROWSE: przeglądarka (szukanie, filtr rodzaju, aktualizacje/niezainstalowane/zainstalowane, szczegóły) i ekran Repozytoria (EXTRA_REPOS)
-K/plugin/PluginCatalog.kt|3.3.0: config.json repozytorium bez Androida (address, label, resolve ścieżki ZIP, parse z pomijaniem błędnych, updates, matches); test PluginCatalog
-K/plugin/PluginCert.kt|3.3.0 PLUG-SIGN: ścisłe reguły code_ide.crt, odcisk (OFFICIAL = wbudowany), podpis config.json.sig; test PluginCert
+K/plugin/PluginCatalog.kt|3.3.0: files.json repozytorium bez Androida (address, label, resolve ścieżki, parse z pomijaniem błędnych, Entry.zip = składanie pluginu z plików z SHA-256 i autorem zapasowym, updates, matches); test PluginCatalog
+K/plugin/PluginCert.kt|3.3.0 PLUG-SIGN: ścisłe reguły code_ide.crt, odcisk (OFFICIAL = wbudowany), podpis files.json.sig; test PluginCert
 K/plugin/PluginRepos.kt|3.3.0 PLUG-REPOS: lista repozytoriów użytkownika, pamięć podręczna spisów, aktualizacje, pobieranie ZIP-a
 K/util/Https.kt|3.3.0: wspólne pobieranie (tylko https, do 5 przekierowań, każdy host sprawdzany, limit rozmiaru) dla Updater i PluginRepos
-plugins/|3.3.0 PLUG-ORG: źródła i ZIP-y pluginów, template/, config.json; budowanie i kontrola: tools/pack_plugins.py (--key = podpis config.json.sig, klucz poza repo)
+plugins/|3.3.0 PLUG-ORG/PLUG-SIGN: pluginy jako foldery, template/, ręczny config.json; sign.py znajduje manifesty → podpisany files.json (klucz poza repo, --check = kontrola)
 android/3.3.0/patches/apply.py add_screens|ikony res/drawable/ic_set_*.xml i PluginCatalogActivity w manifeście
 K/settings/ThemePreferences.kt|3.3.0 THEME-MENU: EXTRA_MODE PICK/CREATE/EDIT, lista z grupami; nowy motyw to szkic (ThemeIO.draft), plik dopiero po Zapisz
 K/ui/Texts.kt|3.3.0 SIZE-STR: napisy z assets/texts po nazwie (AppUi.text); źródło patches/texts.json, język = zasób texts_language; nowy napis = wpis w texts.json

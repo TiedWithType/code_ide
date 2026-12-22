@@ -22,7 +22,7 @@
 ### 3.2.0 “Typecase”
 - **Google fonts in plugins** are downloaded and checked during installation, with progress and a clear reason when one fails; fonts missing from Google Play services (e.g. Geom) work too.
 - **Comment (Ctrl+/)** works again in every language that has comments, also in syntax modes from plugins.
-- **11% smaller APK** – 19 rare languages moved to the [Rare languages](plugins/syntax/rare-languages.zip) plugin; without it these files have no colours.
+- **11% smaller APK** – 19 rare languages moved to the [Rare languages](docs/plugins/rare-languages.zip) plugin; without it these files have no colours.
 
 ### 3.1.0 “Typecase”
 - **Previews** – Markdown rewritten, JSON as a foldable tree, CSV as a table.
@@ -69,7 +69,7 @@ Sources of one release: `android/<version>/` (`build.sh`, `patches/apply.py`, Ko
 ### 3.2.0 „Typecase”
 - **Czcionki Google w pluginach** pobierają się i są sprawdzane przy instalacji, z postępem i konkretnym powodem błędu; działają też te, których nie mają Usługi Google Play (np. Geom).
 - **Komentarz (Ctrl+/)** znów działa w każdym języku, który ma komentarze, także w składniach z pluginów.
-- **APK mniejszy o 11%** – 19 rzadkich języków jest w pluginie [Rare languages](plugins/syntax/rare-languages.zip); bez niego takie pliki nie mają kolorów.
+- **APK mniejszy o 11%** – 19 rzadkich języków jest w pluginie [Rare languages](docs/plugins/rare-languages.zip); bez niego takie pliki nie mają kolorów.
 
 ### 3.1.0 „Typecase”
 - **Podglądy** – Markdown napisany od nowa, JSON jako zwijane drzewo, CSV jako tabela.

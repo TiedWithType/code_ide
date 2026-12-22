@@ -4,19 +4,19 @@
 
 | Plugin | What / Co |
 |---|---|
-| [Snippet Library](snippets/snippet-library.zip) | Emmet snippets and code blocks for web, Kotlin, Java, Python, shell and more / snippety Emmet i bloki kodu dla weba, Kotlina, Javy, Pythona, powłoki i innych |
-| [Theme Collection](themes/theme-collection.zip) | 13 dark themes, some with their own Google fonts / 13 ciemnych motywów, część z własnymi czcionkami Google |
-| [Google Fonts Pack](fonts/google-fonts-pack.zip) | editor fonts: Google Sans, Roboto, Gruppo, Ubuntu, Inconsolata, Geom / czcionki edytora |
-| [Extra Syntax](syntax/extra-syntax.zip) | CSS+ (PostCSS), dotenv, HTTP requests, todo lists / CSS+ (PostCSS), dotenv, zapytania HTTP, listy zadań |
-| [Rare languages](syntax/rare-languages.zip) | 19 languages that were built in up to 3.1.0 / 19 języków wbudowanych do 3.1.0 |
-| [Template](template.zip) | placeholders of every kind – copy it to make your own plugin (not in the browser) / wzór z wpisami zastępczymi (poza przeglądarką) |
+| [Snippet Library](snippets/snippet-library/) | Emmet snippets and code blocks for web, Kotlin, Java, Python, shell and more / snippety Emmet i bloki kodu dla weba, Kotlina, Javy, Pythona, powłoki i innych |
+| [Theme Collection](themes/theme-collection/) | 13 dark themes, some with their own Google fonts / 13 ciemnych motywów, część z własnymi czcionkami Google |
+| [Google Fonts Pack](fonts/google-fonts-pack/) | editor fonts: Google Sans, Roboto, Gruppo, Ubuntu, Inconsolata, Geom / czcionki edytora |
+| [Extra Syntax](syntax/extra-syntax/) | CSS+ (PostCSS), dotenv, HTTP requests, todo lists / CSS+ (PostCSS), dotenv, zapytania HTTP, listy zadań |
+| [Rare languages](syntax/rare-languages/) | 19 languages that were built in up to 3.1.0 / 19 języków wbudowanych do 3.1.0 |
+| [Template](template/) | placeholders of every kind – copy it to make your own plugin (not in the browser) / wzór z wpisami zastępczymi (poza przeglądarką) |
 
 ## English
 
 ### Install
 From Code IDE **3.3.0**: **Settings → Plugins → Browse plugins**. Search by name, author or description, filter by type, tap a plugin, **Download** it, check what it contains and **Install**. The browser also shows updates of installed plugins.
 
-From a file (3.0.0 or newer): download the `.zip` without extracting it, then **Settings → Plugins → Import plugin (ZIP)**. If you already have some of its shortcuts, **Merge** keeps yours and **Replace** uses the plugin's until you remove it.
+From a file (3.0.0 or newer): **Settings → Plugins → Import plugin (ZIP)**. A ZIP from outside a repository has no signature, so you install it at your own risk. To get a ZIP of a plugin from this page, download its folder and pack its contents. If you already have some of its shortcuts, **Merge** keeps yours and **Replace** uses the plugin's until you remove it.
 
 A plugin is installed whole or not at all; an error names the file and the reason. A plugin with the same name and author is an update.
 
@@ -104,47 +104,54 @@ ZIP 32 MB (64 MB unpacked, 500 files); 32 themes, 32 syntax modes, 10 font files
 ### Your own repository
 Anyone can publish plugins for the browser. Users add the repository in **Browse plugins → Repositories → Add repository** by typing `author/repository`.
 
-1. Put the ZIPs in the folder `plugins/` of a public GitHub repository; subfolders are up to you.
-2. Add `plugins/config.json`, which lists them:
+You write a short `config.json` and the usual `manifest.json` of each plugin. No ZIPs and no list of paths: the script [`sign.py`](sign.py) finds the plugins itself.
+
+```
+plugins/
+  config.json            you write it
+  code_ide.crt           your certificate
+  sign.py                copy it from this folder
+  files.json             made by sign.py
+  files.json.sig         made by sign.py
+  themes/my-plugin/      any folders; each plugin has its own
+    manifest.json        you write it
+    themes/my-theme.json
+```
+
+1. Put the plugins, unpacked, in subfolders of `plugins/` in a public GitHub repository. A folder with `manifest.json` is a plugin; the folder `template` is skipped.
+2. Add `plugins/config.json`:
 
 ```json
 {
  "name": "Repository name",
- "plugins": [
-  {
-   "name": "Plugin Name",
-   "author": "Author Name",
-   "path": "themes/my-plugin.zip",
-   "sha256": "64 lowercase hex digits: SHA-256 of the ZIP",
-   "version": "0.1",
-   "description": "What the plugin adds",
-   "types": [ "themes", "fonts" ]
-  }
- ]
+ "description": "What is in it",
+ "signature": "Author Name · github.com/author",
+ "author": "Author Name"
 }
 ```
 
-3. Sign the list. The app needs `code_ide.crt` and `config.json.sig` next to `config.json`:
+   - `name` and `description` are shown in the list of repositories.
+   - `signature` is any text about you. It is only displayed; what proves the author is the certificate fingerprint shown below it.
+   - `author` is optional: it is used for plugins whose manifest has no `author`.
+3. Sign the repository (Python 3 and openssl; in the folder that contains `plugins/`):
 
 ```sh
 # once: your key and certificate
-openssl req -x509 -newkey rsa:3072 -sha256 -days 9125 -nodes -subj "/CN=Code IDE plugins" -keyout code_ide.key -out plugins/code_ide.crt
-# after every change of a ZIP: put its SHA-256 in config.json, then sign config.json
-sha256sum plugins/themes/my-plugin.zip
-openssl dgst -sha256 -sign code_ide.key -out plugins/config.json.sig plugins/config.json
+openssl req -x509 -newkey rsa:3072 -sha256 -days 9125 -nodes -subj "/CN=Code IDE plugins" -keyout ../code_ide.key -out plugins/code_ide.crt
+# after every change: finds the plugins, writes files.json with the SHA-256 of each file and signs it
+python3 plugins/sign.py --key ../code_ide.key
 # the fingerprint to publish, so that users can compare it
 openssl x509 -in plugins/code_ide.crt -noout -fingerprint -sha256
 ```
 
-**Keep `code_ide.key` private and out of the repository**, and keep a copy: with a new key every user has to accept your repository again.
+4. Commit all of it except the key. For an update change the files, raise `version` in the manifest and run `sign.py` again.
 
-How the app checks a repository: it downloads `code_ide.crt` first and refuses it unless it is a single PEM certificate, X.509 v3, self-signed, with subject and issuer exactly `CN=Code IDE plugins`, RSA 3072–4096 bits with SHA-256, within its validity period. The user then sees the fingerprint and accepts it. Only after that is `config.json` downloaded, and it is read only if the signature matches. A ZIP with a different SHA-256 is not installed. If the certificate changes, the repository is blocked until the user accepts the new one.
+**Keep `code_ide.key` private and out of the repository**, and keep a copy: with a new key every user has to accept your repository again. On Windows turn off line-ending conversion (`git config core.autocrlf false`), because it changes the files after signing.
 
-- Required: `name`, `author`, `sha256` and `path` (relative to `config.json`, without `..`). `name`, `author` and `version` must be the same as in the plugin's `manifest.json`; otherwise the app does not install it.
-- `version` is needed to show updates. `types` (`themes`, `fonts`, `syntax`, `snippets`, `blocks`) is used by the filters.
-- For an update, replace the ZIP, raise `version` in both files, change `sha256` and sign `config.json` again.
-- Invalid entries are skipped; the repository screen shows how many. Limits: `config.json` 512 KB, 1000 plugins.
-- A branch works too (`https://github.com/author/repository/tree/branch`), and so does any `https://…/config.json` outside GitHub, with ZIPs on the same server.
+How the app checks a repository: it downloads `code_ide.crt` first and refuses it unless it is a single PEM certificate, X.509 v3, self-signed, with subject and issuer exactly `CN=Code IDE plugins`, RSA 3072–4096 bits with SHA-256, within its validity period. The user then sees the fingerprint and accepts it. Only after that is `files.json` downloaded, and it is read only if the signature matches. The plugin is downloaded file by file; if any of them has a different SHA-256, it is not installed. If the certificate changes, the repository is blocked until the user accepts the new one.
+
+- Limits: `files.json` 2 MB, 1000 plugins, 5 MB per file, 32 MB per plugin.
+- A branch works too (`https://github.com/author/repository/tree/branch`), and so does any `https://…/config.json` outside GitHub.
 
 The certificate shows who signed the plugins; Code IDE does not check what is in other people's plugins. A plugin holds only colors, fonts, syntax rules and text – no code that runs in the app.
 
@@ -153,14 +160,14 @@ The certificate shows who signed the plugins; Code IDE does not check what is in
 - **Extra Syntax**: `css-plus` (`*.pcss`, `*.postcss`), `dotenv` (`.env`, `.env.*`, `*.env`), `http-rest` (`*.http`, `*.rest`), `todo-list` (`*.todo`, `TODO`). Files to try: [`docs/examples/`](../docs/examples/).
 - **Rare languages**: APDL, CFScript, CLIPS, ColdFusion, Great Cow BASIC, Inform, Informix 4GL, LilyPond, Logtalk, Maple, OmniMark, PL/I, PL/SQL, POV-Ray, Progress 4GL, PV-WAVE, REBOL, Stata, Visual FoxPro. Needs 3.2.0; the modes come from jEdit (GPL), as do the built-in ones.
 
-Sources are in the folders next to the ZIPs; after a change run `python3 -I tools/pack_plugins.py --key PATH`, which rebuilds the ZIPs and `config.json` and signs it.
+After a change run `python3 -I plugins/sign.py --key PATH`.
 
 ## Polski
 
 ### Instalacja
 Od Code IDE **3.3.0**: **Ustawienia → Pluginy → Przeglądaj pluginy**. Szukaj po nazwie, autorze lub opisie, filtruj po rodzaju, dotknij pluginu, wybierz **Pobierz**, sprawdź zawartość i **Zainstaluj**. Przeglądarka pokazuje też aktualizacje zainstalowanych pluginów.
 
-Z pliku (3.0.0 lub nowsza): pobierz `.zip` bez rozpakowywania, potem **Ustawienia → Pluginy → Importuj plugin (ZIP)**. Jeśli masz już część skrótów, **Scal** zostawia Twoje, a **Zastąp** używa tych z pluginu, dopóki go nie usuniesz.
+Z pliku (3.0.0 lub nowsza): **Ustawienia → Pluginy → Importuj plugin (ZIP)**. ZIP spoza repozytorium nie ma podpisu, więc instalujesz go na własne ryzyko. Aby zrobić ZIP pluginu z tej strony, pobierz jego folder i spakuj zawartość. Jeśli masz już część skrótów, **Scal** zostawia Twoje, a **Zastąp** używa tych z pluginu, dopóki go nie usuniesz.
 
 Plugin instaluje się w całości albo wcale; błąd podaje plik i powód. Plugin o tej samej nazwie i autorze jest aktualizacją.
 
@@ -190,29 +197,31 @@ Pliki spoza manifestu są pomijane. Czcionki Google pobierają się i są sprawd
 ### Własne repozytorium
 Każdy może publikować pluginy dla przeglądarki. Użytkownik dodaje repozytorium w **Przeglądaj pluginy → Repozytoria → Dodaj repozytorium**, wpisując `autor/repozytorium`.
 
-1. Umieść ZIP-y w folderze `plugins/` publicznego repozytorium na GitHubie; podfoldery są dowolne.
-2. Dodaj `plugins/config.json` z ich spisem – przykład jest w [części angielskiej](#your-own-repository).
+Piszesz krótki `config.json` i zwykły `manifest.json` każdego pluginu. Bez ZIP-ów i bez spisu ścieżek: pluginy znajduje skrypt [`sign.py`](sign.py). Układ plików i przykład `config.json` są w [części angielskiej](#your-own-repository).
 
-3. Podpisz spis. Aplikacja wymaga plików `code_ide.crt` i `config.json.sig` obok `config.json`:
+1. Umieść rozpakowane pluginy w podfolderach `plugins/` publicznego repozytorium na GitHubie. Folder z `manifest.json` to plugin; folder `template` jest pomijany.
+2. Dodaj `plugins/config.json`:
+   - `name` i `description` są widoczne na liście repozytoriów;
+   - `signature` to dowolny tekst o Tobie. Jest tylko wyświetlany; autora potwierdza odcisk certyfikatu pokazany pod nim;
+   - `author` jest opcjonalny: dotyczy pluginów, których manifest nie ma pola `author`.
+3. Skopiuj `sign.py` do `plugins/` i podpisz repozytorium (Python 3 i openssl; w folderze, w którym leży `plugins/`):
 
 ```sh
 # raz: klucz i certyfikat
-openssl req -x509 -newkey rsa:3072 -sha256 -days 9125 -nodes -subj "/CN=Code IDE plugins" -keyout code_ide.key -out plugins/code_ide.crt
-# po każdej zmianie ZIP-a: wpisz jego SHA-256 do config.json, potem podpisz config.json
-sha256sum plugins/themes/my-plugin.zip
-openssl dgst -sha256 -sign code_ide.key -out plugins/config.json.sig plugins/config.json
+openssl req -x509 -newkey rsa:3072 -sha256 -days 9125 -nodes -subj "/CN=Code IDE plugins" -keyout ../code_ide.key -out plugins/code_ide.crt
+# po każdej zmianie: znajduje pluginy, zapisuje files.json z SHA-256 każdego pliku i podpisuje go
+python3 plugins/sign.py --key ../code_ide.key
 # odcisk do opublikowania, żeby użytkownicy mogli go porównać
 openssl x509 -in plugins/code_ide.crt -noout -fingerprint -sha256
 ```
 
-**`code_ide.key` trzymaj w tajemnicy i poza repozytorium**, zrób też kopię: po zmianie klucza każdy użytkownik musi zaakceptować repozytorium od nowa.
+4. Dodaj do repozytorium wszystko oprócz klucza. Aktualizacja: zmień pliki, podnieś `version` w manifeście i ponownie uruchom `sign.py`.
 
-Jak aplikacja sprawdza repozytorium: najpierw pobiera `code_ide.crt` i odrzuca go, jeśli nie jest pojedynczym certyfikatem PEM, X.509 v3, podpisanym własnym kluczem, z podmiotem i wystawcą dokładnie `CN=Code IDE plugins`, RSA 3072–4096 bitów z SHA-256, w okresie ważności. Potem użytkownik widzi odcisk i go akceptuje. Dopiero wtedy aplikacja pobiera `config.json` i czyta go tylko przy zgodnym podpisie. ZIP z innym SHA-256 się nie zainstaluje. Zmiana certyfikatu blokuje repozytorium do ponownej akceptacji.
+**`code_ide.key` trzymaj w tajemnicy i poza repozytorium**, zrób też kopię: po zmianie klucza każdy użytkownik musi zaakceptować repozytorium od nowa. W Windows wyłącz zamianę końców linii (`git config core.autocrlf false`), bo zmienia pliki po podpisaniu.
 
-- Wymagane: `name`, `author`, `sha256` i `path` (względem `config.json`, bez `..`). `name`, `author` i `version` muszą być takie same jak w `manifest.json` pluginu; inaczej aplikacja go nie zainstaluje.
-- `version` jest potrzebna do pokazywania aktualizacji. `types` (`themes`, `fonts`, `syntax`, `snippets`, `blocks`) służy filtrom.
-- Aktualizacja: podmień ZIP, podnieś `version` w obu plikach, zmień `sha256` i ponownie podpisz `config.json`.
-- Błędne wpisy są pomijane; ekran repozytoriów pokazuje ich liczbę. Limity: `config.json` 512 KB, 1000 pluginów.
-- Działa też gałąź (`https://github.com/autor/repozytorium/tree/gałąź`) i dowolny adres `https://…/config.json` poza GitHubem, z ZIP-ami na tym samym serwerze.
+Jak aplikacja sprawdza repozytorium: najpierw pobiera `code_ide.crt` i odrzuca go, jeśli nie jest pojedynczym certyfikatem PEM, X.509 v3, podpisanym własnym kluczem, z podmiotem i wystawcą dokładnie `CN=Code IDE plugins`, RSA 3072–4096 bitów z SHA-256, w okresie ważności. Potem użytkownik widzi odcisk i go akceptuje. Dopiero wtedy aplikacja pobiera `files.json` i czyta go tylko przy zgodnym podpisie. Plugin pobierany jest plik po pliku; jeśli któryś ma inny SHA-256, plugin się nie zainstaluje. Zmiana certyfikatu blokuje repozytorium do ponownej akceptacji.
+
+- Limity: `files.json` 2 MB, 1000 pluginów, plik 5 MB, plugin 32 MB.
+- Działa też gałąź (`https://github.com/autor/repozytorium/tree/gałąź`) i dowolny adres `https://…/config.json` poza GitHubem.
 
 Certyfikat pokazuje, kto podpisał pluginy; zawartości cudzych pluginów Code IDE nie sprawdza. Plugin zawiera tylko kolory, czcionki, reguły składni i tekst – żadnego kodu uruchamianego w aplikacji.

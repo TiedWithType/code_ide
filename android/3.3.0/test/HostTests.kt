@@ -246,7 +246,7 @@ fun blockVariants() {
     eq(v + "podpowiedź początku", sg("mod"), "module:<name>.<ts>=?")
 }
 
-/** plugins/: każdy plugin i szablon przechodzi walidację importu, ZIP obok ma tę samą treść, config.json zgadza się z manifestami. */
+/** plugins/: każdy plugin i szablon przechodzi walidację importu po złożeniu z plików jak w aplikacji, podpisany files.json zgadza się z config.json i manifestami. */
 fun repoPlugins() {
     val root = listOf("../../plugins", "plugins").map { java.io.File(it) }.firstOrNull { it.isDirectory }
         ?: return println("plugins: pominięte (brak katalogu)")
@@ -257,26 +257,31 @@ fun repoPlugins() {
     val base = PC.DEFAULT.substringBeforeLast('/')
     val cert = com.code.ide.plugin.PluginCert.parse(java.io.File(root, "code_ide.crt").readBytes()) as com.code.ide.plugin.PluginCert
     eq("plugins: certyfikat = wbudowany odcisk", cert.fingerprint, com.code.ide.plugin.PluginCert.OFFICIAL)
-    val config = java.io.File(root, "config.json").readBytes(); val signature = java.io.File(root, "config.json.sig").readBytes()
-    check("plugins: podpis config.json", cert.signed(config, signature))
-    check("plugins: podpis zmienionego config.json", !cert.signed(config + 10, signature) && !cert.signed(config, signature.copyOf(383)) && !cert.signed(config, ByteArray(384)))
+    val config = java.io.File(root, "files.json").readBytes(); val signature = java.io.File(root, "files.json.sig").readBytes()
+    check("plugins: podpis files.json", cert.signed(config, signature))
+    check("plugins: podpis zmienionego files.json", !cert.signed(config + 10, signature) && !cert.signed(config, signature.copyOf(383)) && !cert.signed(config, ByteArray(384)))
     check("plugins: bez klucza prywatnego", root.walk().none { it.isFile && it.length() < 100000 && "PRIVATE KEY-----" in it.readText(Charsets.ISO_8859_1) })
     val catalog = PC.parse(config.toString(Charsets.UTF_8), PC.DEFAULT)!!
-    eq("plugins: config.json bez pominiętych", catalog.skipped, 0)
+    eq("plugins: files.json bez pominiętych", catalog.skipped, 0)
+    val hand = org.json.JSONObject(java.io.File(root, "config.json").readText())
+    eq("plugins: files.json = config.json", listOf(catalog.name, catalog.description, catalog.signature), listOf("name", "description", "signature").map { hand.getString(it) })
+    check("plugins: bez ZIP-ów", root.walk().none { it.extension == "zip" })
     val listed = catalog.entries.associateBy { it.url.removePrefix("$base/") }
     val dirs = root.walk().filter { java.io.File(it, "manifest.json").isFile }.sorted().toList()
-    eq("plugins: config.json = katalogi (bez szablonu)", listed.keys, dirs.map { it.relativeTo(root).invariantSeparatorsPath }.filter { it != "template" }.map { "$it.zip" }.toSet())
+    eq("plugins: files.json = katalogi (bez szablonu)", listed.keys, dirs.map { it.relativeTo(root).invariantSeparatorsPath }.filter { it != "template" }.toSet())
     for (dir in dirs) {
         val path = dir.relativeTo(root).invariantSeparatorsPath; val n = "plugins/$path"
         val out = kotlin.io.path.createTempDirectory("plugins").toFile()
         try {
-            val c = java.io.File("$dir.zip").inputStream().use { com.code.ide.plugin.PluginArchive.unpack(it, java.io.File(out, "p"), env) }
+            val zip = java.io.ByteArrayOutputStream()
+            listed[path]?.zip(zip) { url, _ -> java.io.File(root, java.net.URI(url).path.substringAfter("/plugins/")).readBytes() }
+                ?: com.code.ide.plugin.PluginArchive.write(zip, com.code.ide.plugin.PluginManifest.parse(java.io.File(dir, "manifest.json").readText())) { java.io.File(dir, it).inputStream() }
+            val c = com.code.ide.plugin.PluginArchive.unpack(zip.toByteArray().inputStream(), java.io.File(out, "p"), env)
             check("$n: bez brakujących składni", c.requires.isEmpty()) { c.requires.toString() }
             fun tree(f: java.io.File) = f.walk().filter { it.isFile }.associate { it.relativeTo(f).invariantSeparatorsPath to it.readText() }
-            check("$n: ZIP = katalog, każdy plik w manifeście", tree(java.io.File(out, "p")) == tree(dir))
-            listed["$path.zip"]?.let { e ->
-                eq("$n: SHA-256", e.sha256, com.code.ide.plugin.PluginCert.hex(java.security.MessageDigest.getInstance("SHA-256").digest(java.io.File("$dir.zip").readBytes())))
-                eq("$n: config.json = manifest", listOf(e.id, e.version, e.description), c.manifest.run { listOf(id, version, description) })
+            check("$n: każdy plik w manifeście", tree(java.io.File(out, "p")).filterKeys { it != "manifest.json" } == tree(dir).filterKeys { it != "manifest.json" })
+            listed[path]?.let { e ->
+                eq("$n: files.json = manifest", listOf(e.id, e.version, e.description), c.manifest.run { listOf(id, version, description) })
                 eq("$n: rodzaje", e.types, c.counts.filterValues { it > 0 }.keys)
             }
         } catch (e: com.code.ide.plugin.PluginError) {
@@ -316,21 +321,41 @@ fun pluginCatalog() {
     eq("repozytorium: etykieta", listOf(PC.DEFAULT, "$raw/a/b/refs/heads/x/y/plugins/config.json", "https://e.pl/c.json").map { PC.label(it) },
         listOf("TiedWithType/code_ide", "a/b · x/y", "e.pl/c.json"))
     val at = "https://e.pl/plugins/config.json"
-    eq("repozytorium: ścieżka", listOf("a/Mój plugin.zip", "x.ZIP", "../x.zip", "/x.zip", "a//x.zip", "https://z.pl/x.zip", "x.zip?y", "x.tar", "a\\x.zip", "a/%2e%2e/x.zip", "a/\u202Ex.zip").map { PC.resolve(at, it) },
+    eq("repozytorium: ścieżka", listOf("a/Mój plugin.zip", "x.ZIP", "../x.zip", "/x.zip", "a//x.zip", "https://z.pl/x.zip", "x.zip?y", "a/.", "a\\x.zip", "a/%2e%2e/x.zip", "a/\u202Ex.zip").map { PC.resolve(at, it) },
         listOf("https://e.pl/plugins/a/M%C3%B3j%20plugin.zip", "https://e.pl/plugins/x.ZIP") + List(7) { null } + listOf("https://e.pl/plugins/a/%252e%252e/x.zip", null))
     for (t in listOf("", "[]", "{}", "{\"plugins\":{}}", "x", "[".repeat(100000))) check("repozytorium: nie spis ${t.take(12)}", PC.parse(t, at) == null)
     eq("repozytorium: adres certyfikatu", PC.certificate(PC.DEFAULT), "$raw/TiedWithType/code_ide/HEAD/plugins/code_ide.crt")
-    val sha = "\"sha256\":\"" + "0a".repeat(32) + "\""
-    for (bad in listOf("", ",\"sha256\":\"\"", ",\"sha256\":7", ",\"sha256\":\"" + "0A".repeat(32) + "\"", ",\"sha256\":\"" + "0a".repeat(31) + "\""))
-        eq("repozytorium: wpis bez poprawnego SHA-256 $bad", PC.parse("{\"plugins\":[{\"name\":\"A\",\"author\":\"B\",\"path\":\"a.zip\"$bad}]}", at)!!.run { entries.size to skipped }, 0 to 1)
-    val c = PC.parse("""{"name":"Test","plugins":[
-        {"name":"Alfa","author":"Ola","path":"a.zip","version":1.2,"description":"Motywy ciemne","types":["themes","fonts","xyz"],$sha},
-        {"name":"alfa","author":"OLA","path":"b.zip",$sha},{"name":"Beta","path":"b.zip",$sha},{"name":"Gamma","author":"Ola","path":"../g.zip",$sha},7,null,
-        {"name":"Delta","author":"Ola","path":"d.zip","types":"themes",$sha}]}""", at)!!
+    eq("repozytorium: adres spisu", PC.list("https://e.pl/x/config.json"), "https://e.pl/x/files.json")
+    val h = "0a".repeat(32); val sha = "\"files\":{\"manifest.json\":\"$h\"}"
+    for (bad in listOf("", ",\"files\":[]", ",\"files\":{}", ",\"files\":{\"themes/a.json\":\"$h\"}", ",\"files\":{\"manifest.json\":7}", ",\"files\":{\"manifest.json\":\"${h.uppercase()}\"}",
+        ",\"files\":{\"manifest.json\":\"${h.drop(2)}\"}", ",\"files\":{\"manifest.json\":\"$h\",\"../a.json\":\"$h\"}", ",\"files\":{\"manifest.json\":\"$h\",\"https://z.pl/a\":\"$h\"}"))
+        eq("repozytorium: wpis z błędną listą plików $bad", PC.parse("{\"plugins\":[{\"name\":\"A\",\"author\":\"B\",\"path\":\"a\"$bad}]}", at)!!.run { entries.size to skipped }, 0 to 1)
+    // składanie pluginu: autor ze spisu, podmieniony plik, limit
+    val manifest = "{\"name\":\"A\",\"version\":\"1\",\"snippets\":[\"é 1.json\"]}".toByteArray(); val body = "{}".toByteArray()
+    fun sum(b: ByteArray) = com.code.ide.plugin.PluginCert.sha256(b)
+    fun entry(m: ByteArray) = PC.parse(org.json.JSONObject().put("plugins", org.json.JSONArray().put(org.json.JSONObject().put("name", "A").put("author", "Ola").put("path", "g/a b")
+        .put("files", org.json.JSONObject().put("manifest.json", sum(m)).put("snippets/é 1.json", sum(body))))).toString(), at)!!.entries.single()
+    fun built(m: ByteArray, other: ByteArray = body): Pair<List<String>, Map<String, String>> {
+        val urls = ArrayList<String>(); val out = java.io.ByteArrayOutputStream()
+        entry(m).zip(out) { url, max -> urls.add(url); check("repozytorium: limit pliku", max in 1..com.code.ide.plugin.PluginArchive.MAX_FONT_BYTES); if (url.endsWith("/manifest.json")) m else other }
+        val z = java.util.zip.ZipInputStream(out.toByteArray().inputStream())
+        return urls to generateSequence { z.nextEntry }.associate { it.name to z.readBytes().toString(Charsets.UTF_8) }
+    }
+    val (urls, files) = built(manifest)
+    eq("repozytorium: adresy plików", urls.toSet(), setOf("https://e.pl/plugins/g/a%20b/manifest.json", "https://e.pl/plugins/g/a%20b/snippets/%C3%A9%201.json"))
+    eq("repozytorium: autor ze spisu", com.code.ide.plugin.PluginManifest.parse(files.getValue("manifest.json")).run { author to id }, "Ola" to com.code.ide.plugin.PluginManifest.idOf("Ola", "A"))
+    val own = manifest.toString(Charsets.UTF_8).replace("{\"name\"", "{\"author\":\"Ela\",\"name\"")
+    eq("repozytorium: autor z manifestu bez zmian", built(own.toByteArray()).second["manifest.json"], own)
+    eq("repozytorium: podmieniony plik", try { built(manifest, "{ }".toByteArray()); "" } catch (e: com.code.ide.plugin.PluginError) { e.key + " " + e.file }, "checksum snippets/é 1.json")
+    val c = PC.parse("""{"name":"Test","description":" Opis ","signature":"Ola\u202E","plugins":[
+        {"name":"Alfa","author":"Ola","path":"a","version":1.2,"description":"Motywy ciemne","types":["themes","fonts","xyz"],$sha},
+        {"name":"alfa","author":"OLA","path":"b",$sha},{"name":"Beta","path":"b",$sha},{"name":"Gamma","author":"Ola","path":"../g",$sha},7,null,
+        {"name":"Delta","author":"Ola","path":"d","types":"themes",$sha}]}""", at)!!
     eq("repozytorium: wpisy", c.entries.map { it.name }, listOf("Alfa", "Delta"))
     eq("repozytorium: pominięte", c.skipped, 5)
+    eq("repozytorium: opis i podpis", listOf(c.description, c.signature), listOf("Opis", "Ola"))
     val (a, d) = c.entries
-    eq("repozytorium: pola", listOf(a.version, a.types, a.url, d.version, d.types), listOf("1.2", setOf("themes", "fonts"), "https://e.pl/plugins/a.zip", "", emptySet<String>()))
+    eq("repozytorium: pola", listOf(a.version, a.types, a.url, d.version, d.types), listOf("1.2", setOf("themes", "fonts"), "https://e.pl/plugins/a", "", emptySet<String>()))
     eq("repozytorium: aktualizacja", listOf(null, "1.1", "1.2", "1.10").map { a.updates(it) } + d.updates("0.1"), listOf(false, true, false, false, false))
     eq("repozytorium: szukanie", listOf("", "ola", "CIEMNE alfa", "test", "beta").map { a.matches(it, c.name) }, listOf(true, true, true, true, false))
     eq("repozytorium: nazwa z adresu", PC.parse("{\"plugins\":[]}", at)!!.name, "e.pl/plugins/config.json")
@@ -369,7 +394,7 @@ fun pluginCert() {
         val other = parse(own) as? com.code.ide.plugin.PluginCert
         check("certyfikat: inny autor, inny odcisk", other != null && other.fingerprint != c.fingerprint) { "${parse(own)}" }
         val root = file.parentFile
-        check("certyfikat: podpis cudzym kluczem", !other!!.signed(java.io.File(root, "config.json").readBytes(), java.io.File(root, "config.json.sig").readBytes()))
+        check("certyfikat: podpis cudzym kluczem", !other!!.signed(java.io.File(root, "files.json").readBytes(), java.io.File(root, "files.json.sig").readBytes()))
         for ((n, text) in listOf("inne CN" to make("/CN=Code IDE", *rsa), "wielkość liter CN" to make("/CN=code ide plugins", *rsa), "dodatkowe pole" to make("/O=X$name", *rsa),
             "drugie CN" to make("$name/CN=X", *rsa), "RSA 2048" to make(name, "-newkey", "rsa:2048"), "klucz EC" to make(name, "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256"),
             "SHA-512" to make(name, *rsa, hash = "-sha512"))) {
