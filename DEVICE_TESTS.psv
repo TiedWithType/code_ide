@@ -14,3 +14,4 @@
 13|n|3.4.0|pliki|Szuflada plików: te same karty, przeciągnięcie w dół odświeża, folder domowy działa
 14|n|3.4.0|kolor|Wstaw kolor: okno otwiera się od razu; przeciąganie po polu, odcieniu i kryciu, wpisany HEX/rgb()/hsl(), zmiana zapisu, ostatnie kolory; kolor pod kursorem zostaje zastąpiony; obrót i klawiatura nie ucinają okna
 15|n|3.4.0|motywy|Edytor motywu: kolor wybierany tym samym panelem co Wstaw kolor, podgląd na żywo
+16|n|3.4.0|pliki|Więcej → skrót pliku na ekran główny: skrót ma ikonę aplikacji (dotąd pustą) i otwiera plik

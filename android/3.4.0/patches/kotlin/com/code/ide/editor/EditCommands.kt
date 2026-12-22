@@ -248,7 +248,7 @@ object EditCommands {
             if (sm == null || !sm.isRequestPinShortcutSupported) throw IllegalStateException("pin shortcuts unsupported")
             val info = ShortcutInfo.Builder(a, "file:" + (doc.getPath() ?: doc.getName()))
                 .setShortLabel(doc.getName())
-                .setIcon(Icon.createWithResource(a, AppUi.id(a, "ic_file", "drawable")))
+                .setIcon(Icon.createWithResource(a, AppUi.id(a, "ic_launcher", "mipmap")))
                 .setIntent(intent)
                 .build()
             sm.requestPinShortcut(info, null)
