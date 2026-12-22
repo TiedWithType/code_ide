@@ -1,5 +1,8 @@
 package com.code.ide.editor
 
+import com.code.ide.preview.ContentPreview
+import com.code.ide.preview.PreviewActivity
+import com.code.ide.storage.FileShare
 import com.code.ide.util.AppLog
 import com.code.ide.CodeActivity
 
@@ -185,14 +188,30 @@ object EditCommands {
     @JvmStatic
     fun inverseColor(color: Int): Int = (0x80 shl 24) or (color.inv() and 0xFFFFFF)
 
-    // --- podgląd w przeglądarce ---------------------------------------------------------------------------------
+    // --- podgląd ------------------------------------------------------------------------------------------------
+
+    /** „Podgląd”: Markdown i SVG w aplikacji (z niezapisanymi zmianami), zapisany HTML w przeglądarce. */
+    @JvmStatic
+    fun preview(a: CodeActivity) {
+        val doc = a.compatDocument() as? Document ?: return
+        val kind = doc.previewKind(a)
+        val error = when {
+            kind == null -> "preview_unsupported"
+            kind == ContentPreview.Kind.HTML -> if (doc.getPath() == null || doc.changed()) "external_save_file_first" else return openInBrowser(a)
+            doc.textLength() > ContentPreview.MAX_CHARS -> "preview_too_big"
+            else -> null
+        }
+        if (error != null) return Toast.makeText(a.applicationContext, AppUi.text(a, error), Toast.LENGTH_SHORT).show()
+        val dir = doc.getPath()?.let { File(it).parentFile }?.takeIf { it.isDirectory }
+        PreviewActivity.show(a, PreviewActivity.Source(kind!!, doc.getName(), doc.getTextSequence(), dir))
+    }
 
     /** Zapisany plik HTML w przeglądarce: jedna przeglądarka → od razu, kilka → lista do wyboru. */
     @JvmStatic
     fun openInBrowser(a: CodeActivity) {
         try {
             val doc = a.compatDocument() as Document
-            val uri = StorageAccess.shareUri(a, File(doc.getPath()!!))
+            val uri = StorageAccess.shareUri(a, File(doc.getPath()!!)).buildUpon().encodedQuery(FileShare.AS_HTML).build()
             val view = Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).setDataAndType(uri, "text/html")
             val browsers = Browsers(a, view)
             if (browsers.count == 1) {

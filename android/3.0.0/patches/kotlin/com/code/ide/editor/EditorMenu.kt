@@ -15,6 +15,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.code.ide.document.Document
+import com.code.ide.preview.ContentPreview
 import com.code.ide.ui.AppUi
 import com.code.ide.editor.ReadOnlyGuard
 import com.code.ide.ui.Ui
@@ -38,10 +39,11 @@ object EditorMenu {
     @Suppress("DEPRECATION")
     private fun prefs(a: CodeActivity) = PreferenceManager.getDefaultSharedPreferences(a.baseContext)
 
-    /** Podgląd w przeglądarce: zapisany plik HTML. */
-    fun canPreview(d: Document): Boolean {
-        val ext = d.getExtension()
-        return d.getPath() != null && !d.changed() && !d.isDropbox() && (ext == "html" || ext == "htm")
+    /** Podgląd: Markdown i SVG zawsze (ekran w aplikacji), HTML po zapisaniu (przeglądarka czyta plik). */
+    fun canPreview(a: CodeActivity, d: Document): Boolean = when (d.previewKind(a)) {
+        null -> false
+        ContentPreview.Kind.HTML -> d.getPath() != null && !d.changed()
+        else -> true
     }
 
     /** Udostępnienie: zapisany plik lokalny. */

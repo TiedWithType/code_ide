@@ -399,6 +399,13 @@ SHORTCUT_STRINGS = {
 # NAV1 (symbole), SYN2 (własne tryby składni)
 FEATURE_STRINGS = {
     'values': {
+        # 3.0.0: podgląd Markdown/SVG w aplikacji, usuwanie grupy z wpisami
+        'preview_title': 'Preview', 'preview_failed': 'Preview is unavailable – check Android System WebView',
+        'preview_unsupported': 'Preview works for HTML, Markdown and SVG', 'preview_too_big': 'The document is too large to preview',
+        'preview_svg_bad': 'This SVG cannot be displayed – check the code, also the xmlns attribute',
+        'snip_delete_group_title': 'Delete the group “%1$s”?', 'snip_delete_group_message': 'Everything in it is deleted too: %1$s.',
+        'snip_delete_group_empty': 'The group is empty.',
+        'snip_delete_group_readonly': 'Will be deleted: %1$s. Read-only entries stay with the group: %2$s.',
         'emmet_webview': 'Emmet needs Android System WebView 100 or newer – update it in Google Play',  # EMM-TS
         # SNIP-MERGE: import bloków kodu ma własne napisy (nie „snippety”)
         'snip_merge_keep_blocks': 'Merge code blocks, keep mine on conflict', 'snip_merge_overwrite_blocks': 'Merge code blocks, overwrite mine on conflict',
@@ -423,6 +430,12 @@ FEATURE_STRINGS = {
         'custom_modes_valid': 'Valid mode: %1$d rule sets, %2$d rules', 'custom_modes_save': 'Save', 'custom_modes_added': 'Mode %1$s added',
     },
     'values-pl': {
+        'preview_title': 'Podgląd', 'preview_failed': 'Podgląd niedostępny – sprawdź Android System WebView',
+        'preview_unsupported': 'Podgląd działa dla HTML, Markdown i SVG', 'preview_too_big': 'Dokument jest za duży na podgląd',
+        'preview_svg_bad': 'Nie można wyświetlić tego SVG – sprawdź kod, także atrybut xmlns',
+        'snip_delete_group_title': 'Usunąć grupę „%1$s”?', 'snip_delete_group_message': 'Cała jej zawartość też zostanie usunięta: %1$s.',
+        'snip_delete_group_empty': 'Grupa jest pusta.',
+        'snip_delete_group_readonly': 'Do usunięcia: %1$s. Wpisy tylko do odczytu zostają razem z grupą: %2$s.',
         'emmet_webview': 'Emmet wymaga Android System WebView 100 lub nowszego – zaktualizuj w Google Play',
         'snip_merge_keep_blocks': 'Scal bloki kodu, zachowaj moje przy konflikcie', 'snip_merge_overwrite_blocks': 'Scal bloki kodu, nadpisz moje przy konflikcie',
         'snip_replace_all_blocks': 'Zastąp wszystkie moje bloki kodu (skróty Emmet zostają)',
@@ -487,6 +500,7 @@ STORAGE_STRINGS = {
 # Napisy, których kod 2.2.0 potrzebuje: brakujące w bazie są dodawane (EN/PL), istniejące zostają; RENAME – nowa treść.
 STRINGS = {d: {**UPDATE_STRINGS[d], **SHORTCUT_STRINGS[d], **FEATURE_STRINGS[d], **STORAGE_STRINGS[d]} for d in ('values', 'values-pl')}
 RENAME = {'values': {
+                     'external_preview_broser': 'Preview',  # 3.0.0: nie tylko przeglądarka
                      'snip_howto_markup': "Body = an Emmet abbreviation, not ready HTML: h1>span, ul>li*3, a[href=${1:#}]. Variables from the shortcut are written <name> in both places: shortcut wc:<tag-name>, body <tag-name>{${0}}. A shortcut cannot be only a variable. Fields ${1:x} go inside {text} or [attr]; ${0} = final cursor; \\\\$ = a literal $.",
                      'snip_howto_style': "Body = CSS properties. ${1:x} = a field to fill in (Tab jumps to the next), ${0} = final cursor, e.g. color: ${1:#000}; Variables from the shortcut are written <name> in both places, e.g. shortcut m:<n>, body margin: <n>px;",
                      'snip_howto_block': "The code is inserted exactly as written. Variables from the shortcut are written <name> in both places: shortcut for:<n>, body for i in 0..<n>. ${1:x} = a field (Tab jumps to the next), ${0} = final cursor, \\\\$ = a literal $.",
@@ -500,6 +514,7 @@ RENAME = {'values': {
                      'storage_app_note': 'The app’s private files folder; internal files (open tabs, fonts, temporary copies) are hidden. '
                                          'Removed when the app is uninstalled or its data is cleared.'},  # STOR2
           'values-pl': {
+                        'external_preview_broser': 'Podgląd',
                         'snip_howto_markup': "Treść = skrót Emmet, a nie gotowy HTML: h1>span, ul>li*3, a[href=${1:#}]. Zmienne ze skrótu zapisuj jako <nazwa> w obu miejscach: skrót wc:<tag-name>, treść <tag-name>{${0}}. Skrót nie może być samą zmienną. Pola ${1:x} wstawiaj w {tekst} lub [atrybut]; ${0} = końcowy kursor; \\\\$ = znak $.",
                         'snip_howto_style': "Treść = właściwości CSS. ${1:x} = pole do wpisania (Tab przechodzi do następnego), ${0} = końcowy kursor, np. color: ${1:#000}; Zmienne ze skrótu zapisuj jako <nazwa> w obu miejscach, np. skrót m:<n>, treść margin: <n>px;",
                         'snip_howto_block': "Kod jest wstawiany dokładnie tak, jak go wpiszesz. Zmienne ze skrótu zapisuj jako <nazwa> w obu miejscach: skrót for:<n>, treść for i in 0..<n>. ${1:x} = pole (Tab przechodzi do następnego), ${0} = końcowy kursor, \\\\$ = znak $.",
@@ -530,6 +545,19 @@ def ensure_strings(R):
             assert esc_res(v) in s2, k; renamed += s2 != s; s = s2
         wr(p, s)
     print(f'  napisy: +{added} (F4–F6, Ctrl+C/X/V/A, formatowanie JSON, NAV1, SYN2), zmienione {renamed} (Czcionka, opis importu motywu, brak wydania)')
+
+
+ACTIVITIES = (('com.code.ide.preview.PreviewActivity', '@string/preview_title'),)
+
+def add_activities(R):
+    """Nowe ekrany w manifeście: nieeksportowane, z tymi samymi configChanges co pozostałe."""
+    p = R/'AndroidManifest.xml'; s = rd(p)
+    for name, label in ACTIVITIES:
+        if f'"{name}"' in s: continue
+        s = s.replace('    </application>', '        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize" '
+                      f'android:exported="false" android:label="{label}" android:name="{name}"/>\n    </application>', 1)
+        assert f'"{name}"' in s, name
+    wr(p, s)
 
 
 BUF1_CLASSES = ('PieceTable', 'PieceTableEditable', 'Grow', 'ChunkedCharSequence', 'LineIndex')
@@ -577,6 +605,7 @@ def main(root, patch):
     repo = P.resolve().parents[2]
     print(f'Code IDE {VERSION} (kod {version_code(VERSION)}) z {PREV}')
     ensure_strings(R)
+    add_activities(R)
     fonts_pack(R, repo)
     modes_pack(R, repo)
     clean1_dead(R)

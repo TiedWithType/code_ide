@@ -41,6 +41,7 @@ class FileShare : ContentProvider() {
     }
 
     override fun getType(uri: Uri): String {
+        if (uri.encodedQuery == AS_HTML) return "text/html"   // podgląd HTML z pliku o innym rozszerzeniu
         val f = fileFor(context!!, uri) ?: return DEFAULT_TYPE
         val ext = f.name.substringAfterLast('.', "").lowercase(Locale.ROOT)
         return MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: DEFAULT_TYPE
@@ -55,6 +56,7 @@ class FileShare : ContentProvider() {
     override fun delete(uri: Uri, selection: String?, selectionArgs: Array<String>?): Int = 0
 
     companion object {
+        const val AS_HTML = "html"
         private const val DEFAULT_TYPE = "application/octet-stream"
 
         private fun roots(context: Context): List<Pair<String, File>> = listOf(

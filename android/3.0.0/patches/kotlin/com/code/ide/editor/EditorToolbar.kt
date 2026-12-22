@@ -115,8 +115,14 @@ object EditorToolbar {
         state(head, "action_save", d.changed())
         state(head, "action_undo", d.canUndo())
         state(head, "action_redo", d.canRedo())
-        state(head, "action_preview", EditorMenu.canPreview(d))
+        preview(a, d)
         state(head, "action_create_shortcut", d.getPath() != null)
+    }
+
+    /** Sam przycisk podglądu: tryb zgadnięty z treści zmienia się dopiero przy kolorowaniu, po [update]. */
+    @JvmStatic
+    fun preview(a: CodeActivity, d: Document) {
+        state(install(a) ?: return, "action_preview", EditorMenu.canPreview(a, d))
     }
 
     private fun state(head: View, id: String, on: Boolean) {

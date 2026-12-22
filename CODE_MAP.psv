@@ -161,3 +161,7 @@ android/2.2.0/patches/kotlin/com/code/ide/textops/Symbols.kt|NAV1: symbole z reg
 android/2.2.0/patches/kotlin/com/code/ide/syntax/CustomModes.kt|SYN2: własne xmode w filesDir/syntax-custom (catalog.json + <nazwa>.xml), rejestracja po katalogu wbudowanym (Theme.loadModeCatalog), Mode.file = ścieżka bezwzględna (ModeProvider.loadMode czyta plik); walidacja validate() + trialLoad(); UI: Preferences strona syntax
 K/compat/Chars.kt|BUF3: blokowe getChars dla String/StringBuilder/ChunkedCharSequence/PieceTable/PieceTableEditable (LineIndex.build, ChunkedCharSequence.copyOf, PieceTableEditable(text))
 android/3.0.0/patches/apply.py icon_weight|ICON1: obrys 30 w 5 ikonach ic_sheet_* (cieńsze niż reszta, 60/960 wobec 90/960)
+K/preview/ContentPreview.kt|3.0.0 PREVIEW1: rodzaj podglądu (wymuszona składnia → rozszerzenie → treść), svgRoot, obraz z folderu dokumentu (bez wyjścia poza folder), strona SVG jako <img>
+K/preview/PreviewActivity.kt|3.0.0 PREVIEW1: WebView bez JS/sieci; strona i obrazy przez shouldInterceptRequest pod /preview/; treść w pamięci (pending), nie w Intent. HTML: EditCommands.openInBrowser (FileShare ?html → text/html)
+android/3.0.0/patches/apply.py add_activities|ekrany dopisywane do AndroidManifest.xml bazy (ACTIVITIES)
+android/3.0.0/test/|3.0.0: testy w osobnych plikach (PreviewTests, MarkdownTests, PluginTests, PluginDataTests), wołane z HostTests.main

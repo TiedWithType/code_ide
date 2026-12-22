@@ -2,6 +2,7 @@
 // serialVersionUID must stay stable between 2.x releases (tools/serial_compat.sh).
 package com.code.ide.document
 
+import com.code.ide.preview.ContentPreview
 import com.code.ide.util.AppLog
 import com.code.ide.CodeActivity
 
@@ -287,6 +288,15 @@ class Document private constructor() : Serializable {
     // --- syntax -----------------------------------------------------------------------------------------------
 
     fun getSyntaxName(context: Context?): String? = mMode?.getName()
+
+    /** Rodzaj podglądu bieżącej treści (wymuszona składnia → rozszerzenie → treść) albo null. */
+    fun previewKind(context: Context): ContentPreview.Kind? {
+        val ext = getExtension()
+        @Suppress("DEPRECATION")
+        val forced = forcedMode != null ||
+            ext != null && mMode != null && PreferenceManager.getDefaultSharedPreferences(context).getString("syntax.$ext", null) == mMode?.getName()
+        return ContentPreview.kind(getSyntaxName(context), forced, ext) { getTextSequence() }
+    }
 
     fun setTokenMarker(modeName: String?, context: Context) {
         if (ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(context)

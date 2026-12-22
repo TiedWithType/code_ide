@@ -1,6 +1,7 @@
 package com.code.ide.emmet
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
@@ -253,10 +254,25 @@ abstract class SnippetListActivity : com.code.ide.storage.FileTransferActivity()
             menu.add(0, M_DELETE_GROUP, 1, t("delete_group"))
             setOnMenuItemClickListener { item ->
                 if (item.itemId == M_RENAME) renameGroup(m, g)
-                else mutate("group_deleted") { data.deleteGroup(m, g, false, kind) }
+                else confirmDeleteGroup(m, g)
                 true
             }
         }.show()
+    }
+
+    /** Grupa znika razem z wpisami tego ekranu (snippety albo bloki); „Cofnij” przywraca całość. */
+    private fun confirmDeleteGroup(m: String, g: String) {
+        val (n, readonly) = data.countGroup(m, g, kind)
+        val message = when {
+            n == 0 -> t("delete_group_empty")
+            readonly == 0 -> SnippetText.f(this, "delete_group_message", SnippetText.snippets(this, n))
+            else -> SnippetText.f(this, "delete_group_readonly", SnippetText.snippets(this, n - readonly), SnippetText.snippets(this, readonly))
+        }
+        AppUi.show(AppUi.destructive(AlertDialog.Builder(this), android.content.DialogInterface.BUTTON_POSITIVE)
+            .setTitle(SnippetText.f(this, "delete_group_title", g))
+            .setMessage(message)
+            .setPositiveButton(t("delete_group")) { _, _ -> mutate("group_deleted") { data.deleteGroup(m, g, true, kind) } }
+            .setNegativeButton(android.R.string.cancel, null))
     }
 
     private fun renameGroup(m: String, g: String) = showInput(g) { name ->

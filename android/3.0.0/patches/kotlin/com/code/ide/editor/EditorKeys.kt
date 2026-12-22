@@ -238,10 +238,7 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
                 saved { act("action_share") }
             },
             k("shortcut_preview_browser", EXTERNAL, "external_preview_broser", "0,0,0,-1") {
-                saved { d ->
-                    val ext = d.getExtension()
-                    if (d.isLocal() && (ext == "html" || ext == "htm")) act("action_preview")
-                }
+                act("action_preview")
             },
         )
     }

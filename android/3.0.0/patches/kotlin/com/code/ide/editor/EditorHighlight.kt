@@ -45,6 +45,7 @@ class EditorHighlight private constructor(private val a: CodeActivity) : Runnabl
                 }
             })
         }
+        EditorToolbar.preview(a, d)
         start = -1
         end = -1
         change = false
