@@ -3,7 +3,7 @@ package com.code.ide.syntax
 import org.xml.sax.helpers.AttributesImpl
 import org.xml.sax.helpers.DefaultHandler
 import java.io.BufferedInputStream
-import java.io.DataInputStream
+import java.io.EOFException
 import java.io.IOException
 import java.io.InputStream
 
@@ -12,13 +12,21 @@ import java.io.InputStream
  * the SAX events of the minified XML in binary form, replayed into the same handlers (XModeHandler,
  * ModeCatalogHandler), so the rules built are those of the XML. No XML parsing on the device.
  *
- * Format (big-endian): "CIDM" u8 version (2), u8 name count, tag/attribute names (DataOutput.writeUTF), then
- * events: 1 start u8 name u8 n (u8 attr, UTF value)×n · 2 end of the open element · 3 UTF text · 0 end of document.
- * Values stay inline so the APK's deflate compresses them like XML.
+ * Format: "CIDM" u8 version (3), then events: 1 start u8 name u8 n (u8 attr, value)×n · 2 end of the open element ·
+ * 3 u8 name, texts of consecutive `<X>text</X>` elements separated by \n (keywords) · 4 text · 0 end of document.
+ * Strings are UTF-8 ending with a 0 byte; names are positions in [NAMES]. Values stay inline so the APK's deflate compresses them well.
  */
 object CompiledXml {
     private val MAGIC = byteArrayOf('C'.code.toByte(), 'I'.code.toByte(), 'D'.code.toByte(), 'M'.code.toByte())
-    const val VERSION = 2
+    const val VERSION = 3
+
+    /** Tag and attribute names of the modes = XML_NAMES in apply.py (new names only at the end). */
+    private val NAMES = ("AT_CHAR AT_LINE_START AT_WHITESPACE_END AT_WORD_START BEGIN COMMENT1 COMMENT2 COMMENT4 DEFAULT DELEGATE " +
+        "DIGIT_RE END EOL_SPAN EOL_SPAN_REGEXP ESCAPE FILE FILE_NAME_GLOB FIRST_LINE_GLOB FUNCTION HASH_CHAR HASH_CHARS " +
+        "HIGHLIGHT_DIGITS IGNORE_CASE IMPORT INVALID KEYWORD1 KEYWORD2 KEYWORD3 KEYWORD4 KEYWORDS LABEL LITERAL1 " +
+        "LITERAL2 LITERAL3 LITERAL4 MARKUP MARK_FOLLOWING MARK_PREVIOUS MATCH_TYPE MODE MODES NAME NO_LINE_BREAK " +
+        "NO_WORD_BREAK NO_WORD_SEP NULL OPERATOR PROPERTY PROPS REGEXP RULES SEQ SEQ_REGEXP SET SPAN SPAN_REGEXP " +
+        "TERMINATE TYPE VALUE").split(' ')
 
     /** True when [input] starts with the compiled header (the stream is left at its start). */
     @JvmStatic
@@ -41,32 +49,54 @@ object CompiledXml {
         fun text(text: String)
     }
 
+    /** Buffered reader of strings ending with a 0 byte. */
+    private class Source(input: InputStream) {
+        private val input = input as? BufferedInputStream ?: BufferedInputStream(input)
+        private var buf = ByteArray(1024)
+
+        fun u8(): Int = input.read().also { if (it < 0) throw EOFException() }
+
+        fun string(): String {
+            var n = 0
+            while (true) {
+                val b = u8()
+                if (b == 0) return String(buf, 0, n, Charsets.UTF_8)
+                if (n == buf.size) buf = buf.copyOf(2 * n)
+                buf[n++] = b.toByte()
+            }
+        }
+
+        fun name(): String = u8().let { NAMES.getOrNull(it) ?: throw IOException("compiled mode: name $it") }
+    }
+
     @Throws(IOException::class)
     private fun read(input: InputStream, events: Events) {
-        val data = DataInputStream(input)
-        val head = ByteArray(MAGIC.size)
-        data.readFully(head)
-        if (!head.contentEquals(MAGIC)) throw IOException("not a compiled mode")
-        val version = data.readUnsignedByte()
+        val data = Source(input)
+        for (b in MAGIC) if (data.u8() != b.toInt()) throw IOException("not a compiled mode")
+        val version = data.u8()
         if (version != VERSION) throw IOException("compiled mode version $version")
-        val names = Array(data.readUnsignedByte()) { data.readUTF() }
         val attrs = AttributesImpl()
         val open = ArrayList<String>()
         while (true) {
-            when (val op = data.readUnsignedByte()) {
+            when (val op = data.u8()) {
                 0 -> return
                 1 -> {
-                    val name = names[data.readUnsignedByte()]
+                    val name = data.name()
                     attrs.clear()
-                    repeat(data.readUnsignedByte()) {
-                        val a = names[data.readUnsignedByte()]
-                        attrs.addAttribute("", a, a, "CDATA", data.readUTF())
+                    repeat(data.u8()) {
+                        val a = data.name()
+                        attrs.addAttribute("", a, a, "CDATA", data.string())
                     }
                     open.add(name)
                     events.start(name, attrs)
                 }
                 2 -> events.end(open.removeAt(open.size - 1))
-                3 -> events.text(data.readUTF())
+                3 -> {
+                    val name = data.name()
+                    attrs.clear()
+                    for (word in data.string().split('\n')) { events.start(name, attrs); events.text(word); events.end(name) }
+                }
+                4 -> events.text(data.string())
                 else -> throw IOException("compiled mode: event $op")
             }
         }

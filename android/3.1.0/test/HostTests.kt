@@ -1125,7 +1125,9 @@ fun searchReplace() {
     eq("Zamień jedno: zaznaczenie jest trafieniem", SR.replaceTarget("ab ab", 3, 5, "ab", false, true)?.toList(), listOf(3, 5))
     eq("Zamień jedno: następne od końca zaznaczenia", SR.replaceTarget("ab ab", 0, 1, "ab", false, true)?.toList(), listOf(3, 5))
     eq("Zamień jedno: zawijanie", SR.replaceTarget("ab cd", 4, 5, "ab", false, true)?.toList(), listOf(0, 2))
-    eq("Zamień jedno: grupa w zaznaczeniu", SR.replacementFor("ab12", "([a-z]+)(\\d+)", "$2$1", false, true), "12ab")
+    eq("Zamień jedno: grupa w zaznaczeniu", SR.replacementFor("x ab12", 2, 6, "([a-z]+)(\\d+)", "$2$1", false, true), "12ab")
+    eq("Zamień jedno: wzorzec widzi otoczenie trafienia", SR.replacementFor("foo(bar", 0, 3, "(\\w+)(?=\\()", "$1X", false, true), "fooX")
+    eq("Szukaj dalej: ^ tylko na początku linii", SR.locate("ab ab\nab", "^ab", 2, false, true, false, false)?.toList(), listOf(6, 8))
     eq("Zmiana: najmniejszy fragment", SR.diffRange("abcXdef", "abcYYdef").toList(), listOf(3, 4, 5))
 }
 
@@ -1174,7 +1176,7 @@ fun editorKeyFeatures() {
 fun main() {
     contentPreview(); dataPreview(); markdownPreview(); pluginCore(); pluginStore(); integratedPlugins(); pluginData(); pluginExport()   // osobne pliki: PreviewTests, MarkdownTests, PluginTests, PluginDataTests, PluginExportTests
     for ((name, t) in listOf("SnippetData" to ::snippetData, "SnippetMerge" to ::snippetMergeKinds, "ThemeFonts" to ::themeFonts, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "AppSpace" to ::appSpaceClear, "FileRefuse" to ::fileRefuse, "GoogleFonts" to ::googleFonts, "Markdown" to ::markdown, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "TagUndo" to ::tagUndo, "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE, "DocsPlugins" to ::docsPlugins)) {
+                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "AppSpace" to ::appSpaceClear, "FileRefuse" to ::fileRefuse, "GoogleFonts" to ::googleFonts, "Markdown" to ::markdown, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "TagUndo" to ::tagUndo, "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE, "Audit310" to ::audit310, "DocsPlugins" to ::docsPlugins)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
     println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
@@ -1537,15 +1539,8 @@ fun modePack() {
     check("ModePack: brak trybu → null", com.code.ide.syntax.ModePack.open({ if (it == com.code.ide.syntax.ModePack.PACK) pack.inputStream() else null }, "modes/nie-ma.xml") == null)
     val f = bin.listFiles()!!.first { it.name != "catalog" }
     val all = pack.inputStream().use { com.code.ide.syntax.ModePack.readAll(it) }   // tym samym czytnikiem co plugins.bin
-    check("ModePack.readAll: wszystkie wpisy = pliki, katalog pierwszy", all.keys.first() == "catalog" && all.keys.elementAt(1) == "extmap" && all.size == n + 1 &&
+    check("ModePack.readAll: wszystkie wpisy = pliki, katalog pierwszy", all.keys.first() == "catalog" && all.size == n &&
         bin.listFiles()!!.all { all[it.name]?.contentEquals(it.readBytes()) == true })
-    val ext = com.code.ide.syntax.ExtensionMap.load { if (it == com.code.ide.syntax.ModePack.PACK) pack.inputStream() else null }   // SYN3
-    check("ExtensionMap: ${ext.size} rozszerzeń z modes.bin", ext.size > 200) { ext.size.toString() }
-    eq("ExtensionMap: html", ext["html"], "html"); eq("ExtensionMap: json", ext["json"], "json"); eq("ExtensionMap: kt", ext["kt"], "kotlin")
-    eq("ExtensionMap: rozszerzenie dwuznaczne (.pl) pominięte", ext["pl"], null)
-    eq("ExtensionMap: bez modes.bin → pusta", com.code.ide.syntax.ExtensionMap.load { null }.size, 0)
-    val catalogText = String(all.getValue("catalog"), Charsets.ISO_8859_1)
-    check("ExtensionMap: każdy tryb z mapy jest w katalogu", ext.values.toSet().all { catalogText.contains(it, ignoreCase = true) })
     check("ModePack: bez modes.bin → assets/syntax/modes/…", com.code.ide.syntax.ModePack.open({ if (it == "syntax/modes/${f.name}") f.inputStream() else null }, "modes/${f.name}")?.use { it.readBytes() }?.contentEquals(f.readBytes()) == true)
 }
 
@@ -1957,3 +1952,42 @@ fun audE() {
     eq("Symbols: anulowane przed pierwszą regułą", com.code.ide.textops.Symbols.find("java", "class A {}\nclass B {}") { true }.size, 0)
 }
 
+/** Audyt 3.1.0: poprawki bez zależności od Androida. */
+fun audit310() {
+    val I = com.code.ide.textops.Indents
+    eq("wcięcie bloku: Makefile zawsze tabulator", I.unitFor("Makefile", "  "), "\t")
+    eq("wcięcie bloku: YAML bez tabulatora", listOf(I.unitFor("yaml", "\t"), I.unitFor("yaml", " "), I.unitFor("java", "\t")), listOf("  ", " ", "\t"))
+    eq("wklejanie: wyrównanie co 7 spacji to nie poziomy", I.convert("SELECT a,\n       b,\n       c\nFROM t", " "), "SELECT a,\n       b,\n       c\nFROM t")
+
+    fun add(at: Int, s: String, g: Long = 0) = com.code.ide.document.Change(at, "", s).apply { setGroup(g) }
+    check("cofanie: kolejne litery razem", add(0, "a").compatible(add(1, "b")))
+    check("cofanie: różne grupy osobno", !add(0, "a", 1).compatible(add(1, "b", 2)))
+    fun del(at: Int, s: String, g: Long) = com.code.ide.document.Change(at, s, "").apply { setGroup(g) }
+    check("cofanie: usuwanie z różnych grup osobno", !del(1, "b", 1).compatible(del(0, "a", 2)))
+
+    val C = com.code.ide.syntax.CustomModes
+    fun span(end: String) = C.validate("<MODE><RULES><SPAN_REGEXP TYPE=\"LITERAL1\"><BEGIN>&lt;&lt;(\\w+)</BEGIN><END REGEXP=\"TRUE\">$end</END></SPAN_REGEXP></RULES></MODE>".toByteArray())
+    check("END REGEXP: zły regex odrzucony", !span("(").ok)
+    check("END REGEXP: (a+)+b odrzucone", span("(a+)+b").errors.any { "slow" in it })
+    check("END REGEXP: odwołanie \$1 przyjęte", span("\\s*\$1").ok)
+
+    val M = com.code.ide.update.Markdown
+    val t0 = System.nanoTime()
+    val wide = M.toHtml("|" + "a|".repeat(64) + "\n|" + "-|".repeat(64) + "\n" + "|x|\n".repeat(50_000))
+    check("Markdown: 50 tys. krótkich wierszy tabeli bez milionów pustych komórek", wide.length < 20_000_000) { wide.length.toString() }
+    M.toHtml("<!--a-->".repeat(50_000) + "x"); M.toHtml("[^a".repeat(50_000))
+    check("Markdown: ciąg komentarzy i [^ liniowo", System.nanoTime() - t0 < 5_000_000_000)
+
+    // tekst karty z pliku wymiany, którego już nie ma
+    val dir = java.nio.file.Files.createTempDirectory("spill").toFile(); val old = PieceTable.spillDir
+    PieceTable.spillDir = dir
+    try {
+        fun bytes(p: PieceTable) = java.io.ByteArrayOutputStream().also { java.io.ObjectOutputStream(it).use { o -> o.writeObject(p) } }.toByteArray()
+        fun back(b: ByteArray) = java.io.ObjectInputStream(b.inputStream()).use { it.readObject() as PieceTable }
+        val saved = bytes(PieceTable.of("x".repeat(3_000_000)))
+        check("stan: treść z pliku wymiany", back(saved).let { !it.lost && it.length == 3_000_000 })
+        dir.listFiles()!!.forEach { it.delete() }
+        check("stan: brak pliku wymiany = treść utracona", back(saved).lost)
+        check("stan: pusta karta nie jest utracona", !back(bytes(PieceTable())).lost)
+    } finally { PieceTable.spillDir = old; dir.deleteRecursively() }
+}

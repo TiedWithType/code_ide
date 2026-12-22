@@ -217,8 +217,8 @@ open class ThemePreferences : Activity() {
         com.code.ide.util.GoogleFonts.prefetchSpecs(this, fonts.mapNotNull { com.code.ide.util.FontUtils.spec(this, it) })
 
     private fun save(t: Theme, name: String?, author: String?) {
-        ThemeIO.save(this, t, name, author)
-        showList()
+        if (ThemeIO.save(this, t, name, author)) showList()
+        else toast(str("theme_export_error", "Could not save the theme file"))   // edytor zostaje, zmiany nie przepadają
     }
 
     /**

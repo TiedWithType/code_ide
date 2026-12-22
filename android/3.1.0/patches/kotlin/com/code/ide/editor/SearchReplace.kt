@@ -31,6 +31,7 @@ object SearchReplace {
     fun next(text: CharSequence, query: String, from: Int, ignoreCase: Boolean, regex: Boolean, word: Boolean = false): IntArray? = try {
         if (query.isEmpty() || from !in 0..text.length) null else {
             val m = pattern(query, ignoreCase, regex, word).matcher(text).region(from, text.length)
+                .useAnchoringBounds(false).useTransparentBounds(true)   // `^` i (?<=…) widzą tekst przed [from]
             var hit: IntArray? = null
             while (hit == null && m.find()) if (m.end() > m.start()) hit = intArrayOf(m.start(), m.end())   // puste trafienia pomijane
             hit
@@ -74,13 +75,13 @@ object SearchReplace {
         if (query.isEmpty()) 0 else { val m = pattern(query, ignoreCase, regex, word).matcher(text); var n = 0; while (m.find()) if (m.end() > m.start()) n++; n }
     } catch (e: Exception) { 0 }
 
-    /** Tekst wstawiany za trafienie [selected]: w trybie regex z odwołaniami do grup ($1), inaczej dosłownie. */
+    /** Tekst wstawiany za trafienie [s, t): w trybie regex z odwołaniami do grup ($1; wzorzec widzi otoczenie trafienia), inaczej dosłownie. */
     @JvmStatic
-    fun replacementFor(selected: CharSequence, query: String, replacement: String, ignoreCase: Boolean, regex: Boolean, word: Boolean = false): String {
+    fun replacementFor(text: CharSequence, s: Int, t: Int, query: String, replacement: String, ignoreCase: Boolean, regex: Boolean, word: Boolean = false): String {
         if (!regex) return replacement
         return try {
-            val m = pattern(query, ignoreCase, true, word).matcher(selected)
-            if (m.matches()) m.replaceFirst(replacement) else replacement
+            val m = pattern(query, ignoreCase, true, word).matcher(text).region(s, t).useTransparentBounds(true).useAnchoringBounds(false)
+            if (m.matches()) StringBuffer().also { m.appendReplacement(it, replacement) }.substring(s) else replacement
         } catch (e: Exception) { replacement }
     }
 

@@ -221,12 +221,13 @@ class PluginExportActivity : FileTransferActivity() {
         val app = applicationContext
         val source = zip
         Thread({
+            var opened = false
             val ok = try {
-                source.inputStream().use { from -> UriBridge.openForWrite(app.contentResolver, uri)?.use { from.copyTo(it) } } != null
+                source.inputStream().use { from -> UriBridge.openForWrite(app.contentResolver, uri)?.use { opened = true; from.copyTo(it) } } != null
             } catch (e: Exception) { AppLog.e("CodeIDE", "zapis pluginu", e); false }   // też RuntimeException obcego dostawcy plików
             source.delete()
             // urwany plik wyglądałby jak gotowy plugin
-            if (!ok) try { DocumentsContract.deleteDocument(app.contentResolver, uri) } catch (e: Exception) { AppLog.w("CodeIDE", "usunięcie pliku", e) }
+            if (!ok && opened) try { DocumentsContract.deleteDocument(app.contentResolver, uri) } catch (e: Exception) { AppLog.w("CodeIDE", "usunięcie pliku", e) }
             runOnUiThread {
                 when {
                     !ok -> toast(t("err_save"))

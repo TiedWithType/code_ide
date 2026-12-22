@@ -313,7 +313,8 @@ object CodeBlocks {
         val start = m.start
         val entry = blocks[m.key] ?: return null
         val body = pattern(m.key)?.let { bind(entry.body, it.names, m.values) } ?: entry.body
-        val r = render(tabs(body, syntax, indentUnit), LineText.indentPrefix(text, start), indentUnit)
+        val unit = Indents.unitFor(syntax, indentUnit)
+        val r = render(tabs(body, syntax, unit), LineText.indentPrefix(text, start), unit)
         val end = maxOf(selStart, selEnd)
         return Expansion(start, end, r.text, r.fields, r.select, r.mirrors)
     }

@@ -19,7 +19,6 @@ import com.code.ide.document.DocumentStreamWriter
 import com.code.ide.document.LargeFileGuard
 import com.code.ide.compat.LineIndex
 import com.code.ide.compat.PieceTable
-import com.code.ide.storage.UriBridge
 import com.code.ide.textops.WordCount
 import com.code.ide.syntax.HighlightLines
 import com.code.ide.syntax.HighlightSink
@@ -144,17 +143,20 @@ class Document private constructor() : Serializable {
             encodingJavaName = names[0]
             encodingHumanName = names[1]
         }
-        val forced = DocumentIo.encodingFor(bom)
-        if (forced != null) read(forced, false)
-        else try {
-            read(arrayOf("UTF8", "UTF-8"), true)   // jedno czytanie: ścisły UTF-8 (CR2)
+        try {   // także z BOM: błędne bajty zamienione na U+FFFD zniszczyłby zapis, więc taki plik jest tylko do odczytu
+            read(DocumentIo.encodingFor(bom) ?: arrayOf("UTF8", "UTF-8"), true)   // jedno czytanie: ścisły UTF-8 (CR2)
         } catch (e: java.nio.charset.CharacterCodingException) {
             read(DocumentIo.legacyEncoding(java.util.Locale.getDefault().language), false)
         }
         lineIndex = null
         indexedText = null
+        undo.clear()   // pozycje zmian dotyczą poprzedniej treści
+        redo.clear()
         changed = false
     }
+
+    /** Treść karty nie przetrwała zapisu stanu (zob. [PieceTable.lost]). */
+    internal fun textLost(): Boolean = text.lost
 
     @Throws(Exception::class)
     fun save(context: Context, unused: Boolean) {
@@ -166,7 +168,6 @@ class Document private constructor() : Serializable {
             DocumentStreamWriter.write(text, writer, context)
             writer.flush()
         }
-        UriBridge.afterSave(context, target)
     }
 
     // --- text, selection, undo --------------------------------------------------------------------------------
@@ -272,12 +273,12 @@ class Document private constructor() : Serializable {
             val change = Change(start, edit[0], edit[1]).also { it.setGroup(UndoGroups.current) }
             if (undo.size > 0 && undo.lastElement().compatible(change)) undo.lastElement().add(change)
             else undo.addElement(change)
+            redo.clear()   // przed budżetem: ponowienia i tak znikają, nie mogą wypychać historii
             while (true) {
                 UndoBudget.trim(undo, redo, UNDO_BUDGET)
                 if (undoLevel == 0 || undo.size <= undoLevel) break
                 undo.removeAt(0)
             }
-            redo.clear()
             changed = true
         } catch (e: Exception) {
             lineIndex = null

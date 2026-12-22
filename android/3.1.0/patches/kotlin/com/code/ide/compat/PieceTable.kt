@@ -401,6 +401,10 @@ class PieceTable : CharSequence, Serializable {
     @Transient private var spillPath: String? = null
     @Transient private var spillVersion = -1L
 
+    /** Odczyt stanu nie znalazł całej treści (brak pliku wymiany, inna długość): tekst jest pusty, choć nie powinien. */
+    @Transient internal var lost = false
+        private set
+
     /** Plik wymiany ostatniego zapisu stanu (null – tekst w strumieniu). */
     internal fun spillFile(): String? = spillPath
 
@@ -413,13 +417,14 @@ class PieceTable : CharSequence, Serializable {
             try {
                 val prev = spillPath
                 val path = if (prev != null && spillVersion == mutationVersion && File(prev).length() > 0) {
-                    File(prev).setLastModified(System.currentTimeMillis())   // sprzątanie usuwa pliki starsze niż 7 dni
+                    File(prev).setLastModified(System.currentTimeMillis())   // pruneSpills zostawia świeże pliki
                     prev
                 } else {
                     dir.mkdirs()
                     val f = File(dir, "spill_" + System.nanoTime() + "_" + System.identityHashCode(this) + ".txt")
                     // BUF3: strumieniowo z kawałków (bez toString() całości i bez tablicy bajtów)
-                    java.io.BufferedWriter(java.io.OutputStreamWriter(FileOutputStream(f), Charsets.UTF_8), 65536).use { w ->
+                    val file = FileOutputStream(f)
+                    java.io.BufferedWriter(java.io.OutputStreamWriter(file, Charsets.UTF_8), 65536).use { w ->
                         val buf = CharArray(8192)
                         var pos = 0
                         while (pos < total) {
@@ -428,6 +433,8 @@ class PieceTable : CharSequence, Serializable {
                             w.write(buf, 0, end - pos)
                             pos = end
                         }
+                        w.flush()
+                        file.fd.sync()   // stan wskazuje ten plik: ma być na dysku przed nim
                     }
                     spillPath = f.absolutePath
                     spillVersion = mutationVersion
@@ -457,7 +464,7 @@ class PieceTable : CharSequence, Serializable {
         val text: CharSequence = if (inp.readBoolean()) {
             val path = inp.readObject() as String
             val expected = inp.readInt()
-            readSpill(path, expected).also { if (it.length > 0) spilled = path }
+            readSpill(path, expected).also { if (it.length > 0) spilled = path; lost = it.length != expected }
         } else {
             inp.readObject() as String
         }

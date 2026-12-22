@@ -155,7 +155,8 @@ class EditorAssist private constructor(private val activity: Activity, private v
         if (!stillValid(gen, cursor)) return   // lista zaraz się odświeży dla nowej pozycji
         hide()
         val composing = endComposing()
-        val r = CodeBlocks.render(CodeBlocks.tabs(body, syntax(editor), indent), LineText.indentPrefix(editor.text, start), indent)
+        val unit = Indents.unitFor(syntax(editor), indent)
+        val r = CodeBlocks.render(CodeBlocks.tabs(body, syntax(editor), unit), LineText.indentPrefix(editor.text, start), unit)
         busy = true
         try {
             EmmetBridge.cancel(activity)

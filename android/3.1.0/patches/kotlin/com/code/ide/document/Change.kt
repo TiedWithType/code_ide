@@ -36,11 +36,11 @@ class Change(private var start: Int, private var oldText: String, private var ne
     }
 
     /** True when [next] continues this change: one non-whitespace character typed after it, or deleted before it. */
-    fun compatible(next: Change): Boolean = group == next.group &&
+    fun compatible(next: Change): Boolean = group == next.group && (
         (type == ChangeType.ADD && next.type == ChangeType.ADD && next.newText.length == 1 &&
             !Character.isWhitespace(next.newText[0]) && start + newText.length == next.start) ||
             (type == ChangeType.REMOVE && next.type == ChangeType.REMOVE && next.oldText.length == 1 &&
-                !Character.isWhitespace(next.oldText[0]) && next.start + next.oldText.length == start)
+                !Character.isWhitespace(next.oldText[0]) && next.start + next.oldText.length == start))
 
     // Order matters for nothing persistent (enums serialize by name) but matches the old ordinals.
     enum class ChangeType { NONE, ADD, REMOVE, REPLACE }

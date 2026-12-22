@@ -14,6 +14,7 @@ import com.code.ide.R
 import com.code.ide.util.StringFormatter
 import com.code.ide.ui.AppUi
 import com.code.ide.storage.StorageAccess
+import com.code.ide.storage.UriBridge
 import java.io.File
 import java.io.IOException
 import java.text.DateFormat
@@ -106,7 +107,10 @@ open class LocalFileSystem : FileSystem() {
 
     /** Copies the working copy back to the file. */
     override fun upload(context: Context, file: FSFile, listener: UploadListener?) {
-        copy(File(file.localPath ?: throw FSException(FSException.REASON.UNKNOWN)), File(file.getPath()))
+        val target = File(file.getPath())
+        copy(File(file.localPath ?: throw FSException(FSException.REASON.UNKNOWN)), target)
+        // kopia pliku content://: zapisany jest dopiero, gdy treść wróci do źródła (inaczej karta zostaje niezapisana)
+        if (!UriBridge.writeBack(context, target)) throw FSException(FSException.REASON.UNKNOWN)
         file.lastModified = File(file.getPath()).lastModified()
     }
 

@@ -17,6 +17,11 @@ fun dataPreview() {
         .let { ".view{position:fixed;inset:0;overflow:auto" in it && "<body><div class=\"view\">" in it })
     fun csv(s: String, tabs: Boolean = false) = body(com.code.ide.preview.CsvTable.page(s, tabs, intArrayOf(1, 2, 3), TEXTS)).removePrefix("<div class=\"view\">").removeSuffix("</div>")
     fun rows(s: String, tabs: Boolean = false) = com.code.ide.preview.CsvTable.parse(s, tabs).rows
+    run {   // audyt 3.1.0: jeden bardzo szeroki wiersz nie dopełnia tysiąca krótkich
+        val page = csv("a;b\n" + "x;y\n".repeat(900) + "1;".repeat(2000) + "2")
+        check("CSV: dopełnianie krótkich wierszy ograniczone", Regex("<td").findAll(page).count() <= 22_000) { Regex("<td").findAll(page).count().toString() }
+    }
+    check("JSON5: godzina bez cudzysłowu nie blokuje podglądu", json("[" + "1".repeat(20_000) + "x]").length > 0)
     fun kind(mode: String?, ext: String?, forced: Boolean = false) = ContentPreview.kind(mode, forced, ext) { "" }
     for (e in listOf("json", "jsonc", "json5")) eq("podgląd: $e", kind(null, e), Kind.JSON)
     for (e in listOf("csv", "TSV")) eq("podgląd: $e", kind(null, e), Kind.CSV)

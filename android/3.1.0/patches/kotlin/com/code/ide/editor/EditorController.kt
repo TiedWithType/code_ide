@@ -55,7 +55,8 @@ object EditorController {
         if (state != null && state.containsKey("openDocuments")) {
             a.currentDocument = state.getInt("currentDocument")
             @Suppress("UNCHECKED_CAST", "DEPRECATION")
-            a.openDocuments = state.getSerializable("openDocuments") as? ArrayList<Document> ?: arrayListOf(Document(a.applicationContext))
+            a.openDocuments = (state.getSerializable("openDocuments") as? ArrayList<Document>)?.also { EditorState.recover(a, it) }
+                ?.takeIf { it.isNotEmpty() } ?: arrayListOf(Document(a.applicationContext))
         } else EditorState.load(a)
         a.textEditor.setTextSelectionListener { start, end ->
             if (a.mTextInfo) (a.compatDocument() as? Document)?.let { a.textInfo.text = it.getNumberWords(start, end) }

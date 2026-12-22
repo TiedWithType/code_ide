@@ -1,6 +1,5 @@
 package com.code.ide.compat
 
-import com.code.ide.util.AppLog
 import android.content.Context
 import android.text.Editable
 import android.widget.TextView
@@ -29,21 +28,12 @@ class PieceTableFactory private constructor() : Editable.Factory() {
         }
 
         /**
-         * Katalog plików wymiany bufora; pliki starsze niż 7 dni są usuwane. ANR1: listowanie i kasowanie w tle, nie na
-         * wątku głównym (wywołanie z widoku edytora).
+         * Katalog plików wymiany bufora. Zbędne pliki usuwa [PieceTable.pruneSpills] po zapisie stanu; sprzątanie według wieku
+         * przy starcie kasowało (audyt 3.1.0) treść kart nieotwieranych od tygodnia, zanim stan został wczytany.
          */
         private fun prepareStateDir(context: Context) {
             if (PieceTable.spillDir != null) return
-            val dir = File(context.applicationContext.filesDir, "state")
-            PieceTable.spillDir = dir
-            Thread({
-                try {
-                    val old = System.currentTimeMillis() - 7L * 24 * 3600 * 1000
-                    dir.listFiles()?.forEach { if (it.name.startsWith("spill_") && it.lastModified() < old) it.delete() }
-                } catch (t: Throwable) {
-                    AppLog.w("CodeIDE", "PieceTable: spill dir cleanup failed", t)
-                }
-            }, "spill-cleanup").start()
+            PieceTable.spillDir = File(context.applicationContext.filesDir, "state")
         }
     }
 }

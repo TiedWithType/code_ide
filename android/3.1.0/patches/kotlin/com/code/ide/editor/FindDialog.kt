@@ -11,6 +11,7 @@ import android.view.WindowManager
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Toast
+import com.code.ide.textops.LineActions
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
@@ -98,6 +99,7 @@ object FindDialog {
         }
         fun replace() {
             val q = accepted() ?: return
+            if (!LineActions.writable(e)) { query.error = AppUi.text(a, "format_json_read_only"); return }
             val r = with.text.toString()
             if (all.isChecked) {
                 // AUD3-13: liczenie, zamiana i różnica w tle (duże pliki); okno modalne – tekst się w tym czasie nie zmienia
@@ -136,7 +138,7 @@ object FindDialog {
             } else {
                 val hit = SearchReplace.replaceTarget(e.text, e.selectionStart, e.selectionEnd, q, icase.isChecked, regex.isChecked)
                 if (hit == null) { query.error = AppUi.text(a, "generic_not_found"); return }
-                val text = SearchReplace.replacementFor(e.text.subSequence(hit[0], hit[1]), q, r, icase.isChecked, regex.isChecked)
+                val text = SearchReplace.replacementFor(e.text, hit[0], hit[1], q, r, icase.isChecked, regex.isChecked)
                 e.editableText.replace(hit[0], hit[1], text)
                 e.setSelection(hit[0] + text.length)
                 finish(a, dialog)

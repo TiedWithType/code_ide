@@ -93,8 +93,8 @@ object CsvTable {
         val out = StringBuilder("<div class=\"view\">")
         if (table.rows.isEmpty()) out.append("<p class=\"note\">").append(escape(texts.empty)).append("</p>")
         else {
-            val body = table.rows.drop(1)
             val width = table.rows.maxOf { it.size }
+            val body = table.rows.drop(1).take(maxOf(1, CELLS / width))   // krótkie wiersze są dopełniane do szerokości najdłuższego
             val numbers = BooleanArray(width) { k ->
                 val filled = body.mapNotNull { r -> r.getOrNull(k)?.trim()?.ifEmpty { null } }
                 filled.isNotEmpty() && filled.all(NUMBER::matches)
@@ -110,7 +110,7 @@ object CsvTable {
             out.append("</thead><tbody>\n")
             for ((k, r) in body.withIndex()) row("td", (k + 1).toString(), r)
             out.append("</tbody></table>\n")
-            if (table.rows.size < table.total) out.append("<p class=\"note\">").append(escape(texts.part(body.size, table.total - 1))).append("</p>\n")
+            if (body.size < table.total - 1) out.append("<p class=\"note\">").append(escape(texts.part(body.size, table.total - 1))).append("</p>\n")
         }
         out.append("</div>")
         // .view: przewija się tabela, nie strona – szersza strona powiększa w WebView obszar układu i nagłówek odjeżdża z ekranu

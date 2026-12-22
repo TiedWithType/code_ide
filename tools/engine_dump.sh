@@ -5,6 +5,7 @@
 # Wymaga: . env.sh (D2J, KOTLINC, KOTLIN_STDLIB). Zewnętrzne DTD nie są wczytywane (puste pliki), jak parser SAX na Androidzie.
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+APPLY=$(ls -d "$ROOT"/android/*.*.* | sort -V | tail -n 1)/patches/apply.py   # najnowsze wydanie zna bieżący format trybów
 corpus() {  # przykłady trybów + pliki tekstowe repozytorium (bez obrazów i plików > 256 KB)
   find "$ROOT/assets/syntax/examples" -type f | sort
   (cd "$ROOT" && git ls-files | grep -vE '\.(jpg|png|jar|apk|ttf|otf|zip|bin)$' | while read -r f; do
@@ -13,14 +14,14 @@ corpus() {  # przykłady trybów + pliki tekstowe repozytorium (bez obrazów i p
 dump() {  # APK WYJŚCIE [APK_TRYBÓW] – tryby z innego APK (--diff: oba silniki na trybach nowego APK)
   W=$(mktemp -d); mkdir -p "$W/jar" "$W/cls" "$W/a" "$W/dtd"; : > "$W/dtd/catalog.dtd"; : > "$W/dtd/xmode.dtd"
   (cd "$W" && unzip -q -o "$1" 'classes*.dex' 'assets/syntax/*' -d a)
-  python3 -I "$ROOT/android/2.2.0/patches/apply.py" --unpack-modes "$W/a/assets/syntax"   # modes.bin (2.1.0+) → modes/ dla starszych silników
+  python3 -I "$APPLY" --unpack-modes "$W/a/assets/syntax"   # modes.bin (2.1.0+) → modes/ dla starszych silników
   if [ -n "${3:-}" ]; then
-    OLDFMT=$(head -c 4 "$W/a/assets/syntax/modes/catalog")
+    OLDFMT=$(head -c 5 "$W/a/assets/syntax/modes/catalog" | od -An -tx1)
     rm -rf "$W/a/assets/syntax" && (cd "$W" && unzip -q -o "$3" 'assets/syntax/*' -d a)
-    python3 -I "$ROOT/android/2.2.0/patches/apply.py" --unpack-modes "$W/a/assets/syntax"
-    # silnik sprzed 2.0.0 czyta tylko XML: tryby skompilowane (CIDM) → XML
-    [ "$OLDFMT" != CIDM ] && head -c 4 "$W/a/assets/syntax/modes/catalog" | grep -q CIDM && \
-      python3 -I "$ROOT/android/2.2.0/patches/apply.py" --decompile-modes "$W/a/assets/syntax/modes" >/dev/null
+    python3 -I "$APPLY" --unpack-modes "$W/a/assets/syntax"
+    # silnik czytający inną wersję formatu (CIDM + numer) albo tylko XML dostaje tryby jako XML
+    [ "$OLDFMT" != "$(head -c 5 "$W/a/assets/syntax/modes/catalog" | od -An -tx1)" ] && \
+      python3 -I "$APPLY" --decompile-modes "$W/a/assets/syntax/modes" >/dev/null && rm -f "$W/a/assets/syntax/modes.bin"   # ModePack woli paczkę
   fi
   for d in "$W"/a/classes*.dex; do
     java -cp "$D2J/*" com.googlecode.dex2jar.tools.Dex2jarCmd -f -o "$W/jar/$(basename "$d" .dex).jar" "$d" >/dev/null 2>&1
@@ -32,16 +33,20 @@ dump() {  # APK WYJŚCIE [APK_TRYBÓW] – tryby z innego APK (--diff: oba silni
   # kompilacja z pełną biblioteką Kotlin (okrojona przez R8 w APK myli kotlinc); AppDump nie woła kotlin.* w czasie działania
   "$KOTLINC" -nowarn -Xskip-metadata-version-check -Xno-param-assertions -Xno-call-assertions -Xno-receiver-assertions \
     -d "$W/cls" -cp "$KOTLIN_STDLIB:$CP" $(find "$W/src" -name '*.kt') 2>&1 | grep -v 'Picked up' || true
-  # dex2jar nie zapisuje ramek StackMapTable – weryfikacja bajtkodu wyłączona (kod pochodzi z naszego APK)
-  (cd "$W/dtd" && java -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -cp "$W/cls:$CP" AppDumpKt "$W/a/assets" \
+  # dex2jar nie zapisuje ramek StackMapTable – weryfikacja bajtkodu wyłączona (kod pochodzi z naszego APK);
+  # XModeHandler::endElement bez JIT: C2 pada (SIGSEGV) na tej metodzie po dex2jar; całe C1 jest za wolne na budżet 100 ms długiej linii
+  (cd "$W/dtd" && java -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -XX:CompileCommand=quiet -XX:CompileCommand=exclude,com.code.ide.syntax.XModeHandler::endElement -cp "$W/cls:$CP" AppDumpKt "$W/a/assets" \
      $(corpus) 2>&1 | grep -v 'Picked up') > "$2"
   # każdy tryb katalogu na wspólnym korpusie: przykłady + wejścia testów jEdit
-  (cd "$W/dtd" && java -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -cp "$W/cls:$CP" AppDumpKt "$W/a/assets" \
+  (cd "$W/dtd" && java -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -XX:CompileCommand=quiet -XX:CompileCommand=exclude,com.code.ide.syntax.XModeHandler::endElement -cp "$W/cls:$CP" AppDumpKt "$W/a/assets" \
      --all-modes $(find "$ROOT/assets/syntax/examples" -type f | sort) "$ROOT/assets/syntax/tests/cases.xml" 2>&1 | grep -v 'Picked up') >> "$2"
   rm -rf "$W"
 }
 if [ "$1" = --diff ]; then
-  T=$(mktemp -d); dump "$(readlink -f "$2")" "$T/old.txt" "$(readlink -f "$3")"; dump "$(readlink -f "$3")" "$T/new.txt"
+  T=$(mktemp -d); dump "$(readlink -f "$2")" "$T/old.txt" "$(readlink -f "$3")" & P=$!
+  dump "$(readlink -f "$3")" "$T/new.txt"; wait $P
+  # przerwany silnik nie może przejść jako „identyczne”
+  for f in old new; do grep -q '^== \* (' "$T/$f.txt" && ! grep -q '^Exception in thread' "$T/$f.txt" || { echo "zrzut $f przerwany:"; tail -4 "$T/$f.txt"; exit 1; }; done
   L=$(grep -c . "$T/old.txt"); F=$(grep -c '^== ' "$T/old.txt")
   if diff -u "$T/old.txt" "$T/new.txt" > "$T/d"; then echo "tokeny identyczne: $F plików, $L linii"; rm -rf "$T"
   else head -40 "$T/d"; echo "RÓŻNICE: $(grep -c '^[-+][^-+]' "$T/d") linii"; rm -rf "$T"; exit 1; fi

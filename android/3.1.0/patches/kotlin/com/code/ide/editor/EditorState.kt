@@ -6,6 +6,7 @@ import android.app.AlertDialog
 import android.os.Bundle
 import com.code.ide.document.Document
 import com.code.ide.ui.AppUi
+import com.code.ide.util.AppLog
 import com.code.ide.editor.EditorAssist
 import com.code.ide.emmet.EmmetBridge
 import com.code.ide.document.RecoveryTicker
@@ -28,7 +29,16 @@ object EditorState {
                 a.currentDocument = m["currentDocument"] as? Int ?: 0
             }
         } catch (_: Exception) {}
-        a.openDocuments = docs ?: arrayListOf(Document(a.applicationContext))
+        docs?.let { recover(a, it) }
+        a.openDocuments = docs?.takeIf { it.isNotEmpty() } ?: arrayListOf(Document(a.applicationContext))
+    }
+
+    /** Karty bez treści (brak pliku wymiany): ostatnia zapisana wersja z dysku; bez niej karta znika – pusta nadpisałaby plik. */
+    @JvmStatic fun recover(a: CodeActivity, docs: ArrayList<Document>) {
+        docs.removeAll { d ->
+            d.textLost() && try { d.load(a, false); false } catch (e: Exception) { AppLog.w("CodeIDE", "karta bez treści", e); true }
+        }
+        a.currentDocument = a.currentDocument.coerceIn(0, maxOf(0, docs.size - 1))
     }
 
     /** Obrót/zabicie procesu: zaznaczenie i przewinięcie bieżącej karty, potem lista kart do Bundle. */

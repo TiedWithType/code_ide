@@ -289,7 +289,11 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
             }
             State(o.optBoolean("enabled", true), o.optInt("order"), (0 until r.length()).mapTo(LinkedHashSet()) { r.getString(it) },
                 o.optJSONObject("snippets")?.let { SnippetData.fromStored(it.toString()) }, themes)
-        } catch (e: Exception) { log("plugin: stan", e); State() }
+        } catch (e: Exception) {
+            log("plugin: stan", e)
+            f.renameTo(File(f.path + ".bad"))   // następny zapis nie nadpisze zmian użytkownika
+            State()
+        }
     }
 
     private fun json(s: State): String = JSONObject().put("enabled", s.enabled).put("order", s.order).put("replaces", JSONArray(s.replaces.toList())).apply {

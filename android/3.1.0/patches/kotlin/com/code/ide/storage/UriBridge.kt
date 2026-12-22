@@ -22,6 +22,7 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.security.MessageDigest
 import com.code.ide.ui.AppUi
+import com.code.ide.util.AppLog
 import com.code.ide.util.PathGuard
 
 /**
@@ -49,24 +50,15 @@ object UriBridge {
             Intent.FLAG_GRANT_WRITE_URI_PERMISSION) == android.content.pm.PackageManager.PERMISSION_GRANTED
     } catch (t: Throwable) { false }
 
-    /**
-     * 2026.12.13: sukces dopiero po close() strumienia – wielu dostawców zatwierdza zapis przy
-     * zamknięciu, a błąd zamknięcia był wcześniej przemilczany.
-     */
+    /** Po zapisie kopii [file]: treść z powrotem do jej URI. false = nie udało się; plik bez powiązania = true. */
     @JvmStatic
-    fun afterSave(context: Context?, file: File?) {
-        if (context == null || file == null) return
-        val target = prefs(context).getString(file.absolutePath, null) ?: return
-        var ok = false
-        try {
-            val out = openForWrite(context.contentResolver, Uri.parse(target))
-            if (out != null) {
-                out.use { o -> FileInputStream(file).use { pump(it, o) } }
-                ok = true
-            }
-        } catch (t: Throwable) {
-        }
+    fun writeBack(context: Context, file: File): Boolean {
+        val target = prefs(context).getString(file.absolutePath, null) ?: return true
+        val ok = try {
+            openForWrite(context.contentResolver, Uri.parse(target))?.use { o -> FileInputStream(file).use { pump(it, o) } } != null
+        } catch (e: Exception) { AppLog.e("CodeIDE", "zapis do URI", e); false }   // też RuntimeException obcego dostawcy
         if (!ok) toast(context, AppUi.text(context, "uri_write_back_failed"))
+        return ok
     }
 
     /** „wt” (z obcięciem); dostawcy bez tego trybu dostają „rwt”. */

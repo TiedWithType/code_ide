@@ -1,11 +1,17 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na telefonie|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone ok=potwierdzone b=błąd (opis dopisz w polu)|ok wyłącznie po teście na urządzeniu|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
-1|n|3.1.0|pomoc|Pomoc → strona główna: nagłówek „Documentation · version 3.1.0 “Typecase””, stopka i „O aplikacji” też 3.1.0
-2|n|3.1.0|podgląd Markdown|otwórz bez_nazwy.md → Podgląd: kursywa _x_, cytaty w cytacie, listy (57. foo), przypisy z powrotem ↩, listy definicji, ramka Warning, indeksy, emoji, odnośnik „Alt text”
-3|n|3.1.0|podgląd Markdown|blok ```js ma kolory i tło motywu edytora; po zmianie motywu podgląd też się zmienia; długa linia przewija się w bloku
-4|n|3.1.0|podgląd Markdown|dotknięcie skrótu HTML (podkreślony kropkami) pokazuje rozwinięcie obok
-5|n|3.1.0|aktualizacje|Ustawienia → Aktualizacje → opis zmian: pełny ekran, na dole OK, które zamyka ekran
+1|ok|3.1.0|pomoc|Pomoc → strona główna: nagłówek „Documentation · version 3.1.0 “Typecase””, stopka i „O aplikacji” też 3.1.0
+2|ok|3.1.0|podgląd Markdown|otwórz bez_nazwy.md → Podgląd: kursywa _x_, cytaty w cytacie, listy (57. foo), przypisy z powrotem ↩, listy definicji, ramka Warning, indeksy, emoji, odnośnik „Alt text”
+3|ok|3.1.0|podgląd Markdown|blok ```js ma kolory i tło motywu edytora; po zmianie motywu podgląd też się zmienia; długa linia przewija się w bloku
+4|ok|3.1.0|podgląd Markdown|dotknięcie skrótu HTML (podkreślony kropkami) pokazuje rozwinięcie obok
+5|ok|3.1.0|aktualizacje|Ustawienia → Aktualizacje → opis zmian: pełny ekran, na dole OK, które zamyka ekran
 6|n|3.1.0|aktualizacje|(gdy jest nowsza wersja) ekran „Dostępna wersja …” z przyciskiem Aktualizuj; wstecz = przy starcie ta wersja już nie wraca, „Sprawdź teraz” pokazuje ją nadal
-7|n|3.1.0|podgląd JSON|plik .json → Podgląd: drzewo w kolorach motywu edytora, dotknięcie wiersza zwija i rozwija; usuń przecinek w środku → komunikat z wierszem i kolumną
-8|n|3.1.0|podgląd CSV|plik .csv (też ze średnikami) → Podgląd: tabela, nagłówek zostaje na górze przy przewijaniu, szeroka tabela przewija się w bok
-9|n|3.1.0|wcięcia|Ustawienia → Edytor → spacje jako tab, Ilość spacji 1: klawisz Tab, rozwinięcie Emmet (ul>li>a), blok kodu i formatowanie JSON dają 1 spację na poziom; po wyłączeniu przełącznika – tabulator
-10|n|3.1.0|wklejanie|przy Ilości spacji 1 wklej w pliku .js kod wcięty czterema spacjami (z menu i ze schowka klawiatury): poziomy po 1 spacji, jedno cofnięcie usuwa całość; w .md wcięcia bez zmian
+7|ok|3.1.0|podgląd JSON|plik .json → Podgląd: drzewo w kolorach motywu edytora, dotknięcie wiersza zwija i rozwija; usuń przecinek w środku → komunikat z wierszem i kolumną
+8|ok|3.1.0|podgląd CSV|plik .csv (też ze średnikami) → Podgląd: tabela, nagłówek zostaje na górze przy przewijaniu, szeroka tabela przewija się w bok
+9|ok|3.1.0|wcięcia|Ustawienia → Edytor → spacje jako tab, Ilość spacji 1: klawisz Tab, rozwinięcie Emmet (ul>li>a), blok kodu i formatowanie JSON dają 1 spację na poziom; po wyłączeniu przełącznika – tabulator
+10|ok|3.1.0|wklejanie|przy Ilości spacji 1 wklej w pliku .js kod wcięty czterema spacjami (z menu i ze schowka klawiatury): poziomy po 1 spacji, jedno cofnięcie usuwa całość; w .md wcięcia bez zmian
+11|n|3.1.0|aktualizacja|po instalacji nad poprzednim APK 3.1.0 (bez odinstalowania): karty, własne snippety, motywy, pluginy i skróty na ekranie głównym zostają; każdy ekran ustawień, Pomoc i import pliku się otwierają (kod odchudzony przez R8)
+12|n|3.1.0|składnia|kolorowanie w kilku językach (.js .php .css .py .html), wybór składni ręcznie i własny tryb z pluginu – jak dotąd (nowy zapis trybów)
+13|n|3.1.0|pliki z innych aplikacji|„Otwórz w” Code IDE plik z innej aplikacji (np. Dysk, menedżer plików), zmień, zapisz, otwórz go ponownie w tamtej aplikacji: zmiana jest w oryginale; gdy dostawca nie pozwala na zapis – komunikat, a karta zostaje niezapisana (*)
+14|n|3.1.0|karty|w otwartej karcie z niezapisaną zmianą otwórz ten sam plik z okna plików: zmiana zostaje; „przeładuj” po zmianie pliku na dysku nadal wczytuje nową treść, a Cofnij jest potem nieaktywne
+15|n|3.1.0|zamiana|regex ^ab → X, zamiana po jednym trafieniu w „ab ab”: zmienia się tylko początek linii; w pliku tylko do odczytu „Zamień” pokazuje komunikat
+16|n|3.1.0|bloki|rozwinięcie bloku kodu w Makefile daje tabulator, w YAML spacje, niezależnie od ustawienia wcięć

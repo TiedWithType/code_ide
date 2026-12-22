@@ -3,6 +3,8 @@
 # Wymaga zmiennych: ANDROID_JAR, R8_JAR, KOTLINC, KOTLIN_STDLIB; opcjonalnie DEPS_DIR (pamięć podręczna
 # bibliotek z deps.txt, domyślnie ~/.cache/code-ide-deps). Biblioteki AndroidX (androidx.webkit) trafiają
 # do classes3.dex po odchudzeniu przez R8 – zostaje tylko to, czego używa kod aplikacji.
+# Obok wyjścia powstaje WYJŚCIE.dex.map: numery linii śladów stosu są w mapie, nie w dex (−45 KB); odczyt śladu:
+# java -cp "$R8_JAR" com.android.tools.r8.retrace.Retrace MAPA ŚLAD.txt (mapę wydania odtwarza budowanie z jego taga).
 # Użycie: build_kotlin.sh KATALOG_ŁATKI WYJŚCIE.dex
 set -eu
 P=$1; OUT=$2; W=$(mktemp -d)
@@ -27,7 +29,30 @@ cat > "$W/rules.pro" <<'R'
 -dontobfuscate
 -dontwarn org.jetbrains.annotations.**
 -keepattributes SourceFile,LineNumberTable,InnerClasses,EnclosingMethod,Signature
--keep class com.code.ide.** { *; }
+# wejścia z manifestu i układów XML; resztę R8 może scalać i usuwać (nazwy zostają: -dontobfuscate)
+-keep class com.code.ide.** extends android.app.Activity
+-keep class com.code.ide.** extends android.content.BroadcastReceiver
+-keep class com.code.ide.** extends android.content.ContentProvider
+-keep class com.code.ide.** extends android.view.View { <init>(android.content.Context, android.util.AttributeSet); }
+# serializacja Javy (tabs.dat, skróty na ekranie głównym): nazwy klas i pola w zapisanych danych; tylko te pakiety,
+# bo lambdy Kotlina też są Serializable (ok. 3 KB)
+-keepclassmembers enum com.code.ide.** { *; }
+-keep class com.code.ide.compat.** implements java.io.Serializable { *; }
+-keep class com.code.ide.document.** implements java.io.Serializable { *; }
+-keep class com.code.ide.fs.** implements java.io.Serializable { *; }
+-keep class com.code.ide.storage.** implements java.io.Serializable { *; }
+-keep class com.code.ide.document.AtomicStore { public static boolean allowed(java.lang.String); }
+# tools/engine_dump.sh porównuje tokeny silnikiem z gotowego APK (tools/engine/AppDump.kt)
+-keep class com.code.ide.syntax.ModeProvider { public static *; public <init>(); public *** getModes(); public *** getModeForFile(...); }
+-keep class com.code.ide.syntax.Mode { public *** getName(); public *** getTokenMarker(android.content.Context); }
+-keep class com.code.ide.syntax.TokenMarker { public *** markTokens(...); }
+-keep class com.code.ide.syntax.TokenMarker$LineContext
+-keep class com.code.ide.syntax.TokenHandler
+-keep class com.code.ide.syntax.DefaultTokenHandler { public <init>(); public *** init(); public *** getTokens(); }
+-keep class com.code.ide.syntax.Token { public *; }
+-keep class com.code.ide.syntax.Segment { public *; }
+-keep class com.code.ide.syntax.ModeCatalogHandler { public <init>(...); }
+-keep class com.code.ide.syntax.XMLUtilities { public *** parseXML(...); }
 -dontwarn androidx.annotation.**
 -keepclassmembers class * implements java.io.Serializable {
     static final long serialVersionUID;
@@ -36,6 +61,6 @@ cat > "$W/rules.pro" <<'R'
 }
 R
 java -cp "$R8_JAR" com.android.tools.r8.R8 --release --min-api 31 --output "$W/dex" \
-  --lib "$ANDROID_JAR" --classpath "$W/stubs.jar" --classpath "$ANN" --pg-conf "$W/rules.pro" "$W/kt.jar" "$KOTLIN_STDLIB" $PROG
+  --lib "$ANDROID_JAR" --classpath "$W/stubs.jar" --classpath "$ANN" --pg-conf "$W/rules.pro" --pg-map-output "$OUT.map" "$W/kt.jar" "$KOTLIN_STDLIB" $PROG
 cp "$W/dex/classes.dex" "$OUT"
 rm -rf "$W"

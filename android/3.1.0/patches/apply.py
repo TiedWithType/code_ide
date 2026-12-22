@@ -66,58 +66,60 @@ def minified_modes(repo_modes):
     return out
 
 
-def _jutf(t):
-    """DataOutput.writeUTF: u16 długość + zmodyfikowane UTF-8 (jednostki UTF-16, NUL jako C0 80)."""
-    u = t.encode('utf-16-be', 'surrogatepass'); out = bytearray()
-    for i in range(0, len(u), 2):
-        c = u[i] << 8 | u[i + 1]
-        if 1 <= c <= 0x7f: out.append(c)
-        elif c <= 0x7ff: out += bytes((0xc0 | c >> 6, 0x80 | c & 0x3f))
-        else: out += bytes((0xe0 | c >> 12, 0x80 | c >> 6 & 0x3f, 0x80 | c & 0x3f))
-    assert len(out) <= 0xffff, 'napis > 64 KiB'
-    return struct.pack('>H', len(out)) + bytes(out)
-
-
-def _junutf(b, i):
-    n = struct.unpack_from('>H', b, i)[0]; i += 2; end = i + n; units = []
-    while i < end:
-        c = b[i]
-        if c < 0x80: units.append(c); i += 1
-        elif c >> 5 == 6: units.append((c & 0x1f) << 6 | b[i + 1] & 0x3f); i += 2
-        else: units.append((c & 0x0f) << 12 | (b[i + 1] & 0x3f) << 6 | b[i + 2] & 0x3f); i += 3
-    return b''.join(struct.pack('>H', u) for u in units).decode('utf-16-be', 'surrogatepass'), end
+# Nazwy znaczników i atrybutów trybów: numer = pozycja; ta sama lista w CompiledXml.kt (NAMES). Nowe nazwy dopisywać na końcu.
+XML_NAMES = ('AT_CHAR AT_LINE_START AT_WHITESPACE_END AT_WORD_START BEGIN COMMENT1 COMMENT2 COMMENT4 DEFAULT DELEGATE '
+             'DIGIT_RE END EOL_SPAN EOL_SPAN_REGEXP ESCAPE FILE FILE_NAME_GLOB FIRST_LINE_GLOB FUNCTION HASH_CHAR HASH_CHARS '
+             'HIGHLIGHT_DIGITS IGNORE_CASE IMPORT INVALID KEYWORD1 KEYWORD2 KEYWORD3 KEYWORD4 KEYWORDS LABEL LITERAL1 '
+             'LITERAL2 LITERAL3 LITERAL4 MARKUP MARK_FOLLOWING MARK_PREVIOUS MATCH_TYPE MODE MODES NAME NO_LINE_BREAK '
+             'NO_WORD_BREAK NO_WORD_SEP NULL OPERATOR PROPERTY PROPS REGEXP RULES SEQ SEQ_REGEXP SET SPAN SPAN_REGEXP '
+             'TERMINATE TYPE VALUE ').split()
 
 
 def compile_xml(data):
-    """XML → zdarzenia SAX (expat, jak parser Androida) → format CompiledXml v2 (Kotlin, com.code.ide.syntax):
-    "CIDM" 2, u8 liczba nazw, nazwy (writeUTF); zdarzenia: 1 u8 nazwa u8 n (u8 atrybut, UTF wartość)×n ·
-    2 koniec elementu · 3 UTF tekst · 0 koniec dokumentu. Wartości w miejscu użycia – deflate w APK kompresuje je
-    jak XML (tablica napisów z indeksami kompresowała się gorzej niż XML)."""
+    """XML → zdarzenia SAX (expat, jak parser Androida) → format CompiledXml v3 (Kotlin, com.code.ide.syntax):
+    "CIDM" 3; zdarzenia: 1 u8 nazwa u8 n (u8 atrybut, wartość)×n · 2 koniec elementu · 3 u8 nazwa, teksty kolejnych elementów
+    `<X>tekst</X>` rozdzielone \\n (słowa kluczowe) · 4 tekst · 0 koniec dokumentu. Napisy: UTF-8 zakończone bajtem 0; nazwy: XML_NAMES.
+    Kolejność zdarzeń jak w XML. Wartości w miejscu użycia – deflate w APK kompresuje je lepiej niż tablicę napisów z indeksami."""
     import xml.parsers.expat
-    names, index, ev, text = [], {}, bytearray(), []
+    ev, text = [], []
     def nid(t):
-        if t not in index: index[t] = len(names); names.append(t)
-        return index[t]
+        assert t in XML_NAMES, f'nowa nazwa {t}: dopisz na końcu XML_NAMES (apply.py) i NAMES (CompiledXml.kt)'
+        return XML_NAMES.index(t)
     def flush():
-        if text: ev.extend(b'\x03' + _jutf(''.join(text))); text.clear()
-    def start(name, attrs):
-        flush(); assert len(attrs) // 2 < 256
-        ev.extend(bytes((1, nid(name), len(attrs) // 2)))
-        for k in range(0, len(attrs), 2): ev.extend(bytes((nid(attrs[k]),)) + _jutf(attrs[k + 1]))
-    def end(name): flush(); ev.append(2)
+        if text: ev.append((4, ''.join(text))); text.clear()
+    def start(name, attrs): flush(); ev.append((1, nid(name), [(nid(attrs[k]), attrs[k + 1]) for k in range(0, len(attrs), 2)]))
+    def end(name): flush(); ev.append((2,))
     p = xml.parsers.expat.ParserCreate()
     p.ordered_attributes = True; p.buffer_text = True
     p.StartElementHandler, p.EndElementHandler, p.CharacterDataHandler = start, end, text.append
-    p.Parse(data, True); flush(); ev.append(0)
-    assert len(names) < 256, 'za dużo nazw znaczników/atrybutów'
-    return b'CIDM\x02' + bytes((len(names),)) + b''.join(_jutf(t) for t in names) + bytes(ev)
+    p.Parse(data, True); flush()
+    assert len(XML_NAMES) < 256, 'za dużo nazw znaczników/atrybutów'
+    out = bytearray(b'CIDM\x03'); i = 0
+    word = lambda k, name: (k + 2 < len(ev) and ev[k] == (1, name, []) and ev[k + 1][0] == 4 and ev[k + 2][0] == 2 and '\n' not in ev[k + 1][1])
+    while i < len(ev):
+        e = ev[i]
+        if e[0] == 1 and word(i, e[1]):
+            words = []
+            while word(i, e[1]): words.append(ev[i + 1][1]); i += 3
+            out += bytes((3, e[1])) + '\n'.join(words).encode() + b'\0'
+            continue
+        if e[0] == 1:
+            out += bytes((1, e[1], len(e[2])))
+            for a, v in e[2]: out += bytes((a,)) + v.encode() + b'\0'
+        elif e[0] == 2: out.append(2)
+        else: out += b'\4' + e[1].encode() + b'\0'
+        i += 1
+    return bytes(out + b'\0')
 
 
 def decompile_xml(b):
     """Format CompiledXml → równoważny XML (= CompiledXml.text w Kotlinie; dla narzędzi jEdit w check_apk)."""
-    assert b[:5] == b'CIDM\x02', 'nie skompilowany tryb'
-    i = 6; names = []
-    for _ in range(b[5]): t, i = _junutf(b, i); names.append(t)
+    assert b[:5] == b'CIDM\x03', 'nie skompilowany tryb'
+    i = 5
+    def utf():
+        nonlocal i
+        e = b.index(0, i); t = b[i:e].decode(); i = e + 1
+        return t
     def esc(t, attr):
         t = t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('\r', '&#13;')
         return t.replace('"', '&quot;').replace('\n', '&#10;').replace('\t', '&#9;') if attr else t
@@ -126,15 +128,17 @@ def decompile_xml(b):
         op = b[i]; i += 1
         if op == 0: break
         if op == 1:
-            name, k = b[i], b[i + 1]; i += 2; a = []
+            name, k = XML_NAMES[b[i]], b[i + 1]; i += 2; a = []
             for _ in range(k):
-                x = b[i]; v, i = _junutf(b, i + 1)
-                a.append(f' {names[x]}="{esc(v, True)}"')
-            out.append(('>' if pending else '') + f'<{names[name]}{"".join(a)}'); pending = True; stack.append(names[name])
+                x = XML_NAMES[b[i]]; i += 1; a.append(f' {x}="{esc(utf(), True)}"')
+            out.append(('>' if pending else '') + f'<{name}{"".join(a)}'); pending = True; stack.append(name)
         elif op == 2:
             n = stack.pop(); out.append('/>' if pending else f'</{n}>'); pending = False
         elif op == 3:
-            v, i = _junutf(b, i); out.append(('>' if pending else '') + esc(v, False)); pending = False
+            n = XML_NAMES[b[i]]; i += 1
+            out.append(('>' if pending else '') + ''.join(f'<{n}>{esc(w, False)}</{n}>' for w in utf().split('\n'))); pending = False
+        elif op == 4:
+            out.append(('>' if pending else '') + esc(utf(), False)); pending = False
         else: raise ValueError(op)
     return ''.join(out).encode('utf-8')
 
@@ -152,7 +156,6 @@ def compiled_modes(repo_modes):
 def check_modes(apk_modes, repo_modes):
     """apk_modes: katalog assets/syntax/modes albo plik modes.bin (od 2.1.0)."""
     a = pathlib.Path(apk_modes); want = compiled_modes(pathlib.Path(repo_modes))
-    if 'catalog' in want and (a.is_file() or (a/'modes.bin').exists()): want['extmap'] = ext_map(decompile_xml(want['catalog']).decode('utf-8'))
     if a.is_dir() and (a/'modes.bin').exists(): a = a/'modes.bin'
     have = unpack_modes(a.read_bytes()) if a.is_file() else {f.name: f.read_bytes() for f in a.iterdir()}
     bad = sorted(n for n in set(want) | set(have) if want.get(n) != have.get(n))
@@ -225,51 +228,16 @@ def clean1_dead(R):
     print(f'  CLEAN1: usunięte pliki: {n} (DTD składni, klasy R bez odwołań)')
 
 
-def _glob_alts(glob):
-    """Alternatywy glob z klamrami: "*.{ada,adb}" → ["*.ada", "*.adb"]."""
-    o = glob.find('{')
-    if o < 0: return [glob]
-    depth = 0; cuts = [o]
-    for i in range(o, len(glob)):
-        if glob[i] == '{': depth += 1
-        elif glob[i] == '}':
-            depth -= 1
-            if depth == 0: c = i; break
-        elif glob[i] == ',' and depth == 1: cuts.append(i)
-    else: return [glob]
-    cuts.append(c)
-    return [a for k in range(len(cuts) - 1) for a in _glob_alts(glob[:o] + glob[cuts[k] + 1:cuts[k + 1]] + glob[c + 1:])]
-
-
-def ext_map(catalog_xml):
-    """SYN3: mapa rozszerzeń „ext|NAZWA” z FILE_NAME_GLOB katalogu: tylko proste wzorce `*.ext` i tylko rozszerzenia jednoznaczne
-    (jedyny tryb z takim wzorcem i żaden inny wzorzec nie pasuje do `x.ext`). Podpowiedź (nowy plik, narzędzia) – wybór trybu dla
-    pliku nadal robi ModeProvider.getModeForFile (kolejność reguł)."""
-    import fnmatch
-    modes = re.findall(r'<MODE\b([^>]*)>', catalog_xml)
-    pairs = []
-    for attrs in modes:
-        n = re.search(r'\bNAME="([^"]*)"', attrs); g = re.search(r'\bFILE_NAME_GLOB="([^"]*)"', attrs)
-        if n and g: pairs.append((n.group(1), _glob_alts(g.group(1).replace('&amp;', '&'))))
-    owners = {}
-    for name, alts in pairs:
-        for a in alts:
-            m = re.fullmatch(r'\*\.([A-Za-z0-9+_-]+)', a)
-            if m: owners.setdefault(m.group(1).lower(), set()).add(name)
-    out = []
-    for ext, names in sorted(owners.items()):
-        if len(names) != 1: continue
-        probe = 'x.' + ext
-        hit = {n for n, alts in pairs if any(fnmatch.fnmatchcase(probe.lower(), a.lower()) for a in alts if not re.search(r'[{}]', a))}
-        if hit == names: out.append(f'{ext}|{next(iter(names))}\n')
-    return ''.join(out).encode()
-
-
 def pack_modes(modes):
-    """AUD1-9: tryby (skompilowane) w jednym pliku modes.bin – format w syntax/ModePack.kt; katalog pierwszy, potem `extmap` (SYN3)."""
-    files = dict(modes)
-    if 'catalog' in modes: files['extmap'] = ext_map(decompile_xml(modes['catalog']).decode('utf-8'))
-    return pack_files(files, first=('catalog', 'extmap'))
+    """AUD1-9: tryby (skompilowane) w jednym pliku modes.bin – format w syntax/ModePack.kt. Katalog pierwszy, dalej zawsze tryb najbardziej
+    podobny do poprzedniego (wspólne słowa): deflate widzi tylko 32 KB wstecz, więc podobne tryby obok siebie to ok. 16 KB mniej niż A–Z."""
+    words = {n: set(re.findall(rb'[A-Za-z_]{4,}', d)) for n, d in modes.items()}
+    order = ['catalog']; left = sorted(set(modes) - {'catalog'})
+    while left:
+        last = words[order[-1]]
+        n = max(left, key=lambda k: len(words[k] & last) / (1 + len(words[k] | last)))   # remis → pierwszy A–Z
+        order.append(n); left.remove(n)
+    return pack_files(modes, first=order)
 
 
 def pack_files(files, first=()):
@@ -665,10 +633,10 @@ def buf1_remove_smali(R):
 
 
 def modes_pack(R, repo):
-    """Tryby z repo assets/syntax/modes (skompilowane) + extmap → assets/syntax/modes.bin (zastępuje plik bazy)."""
+    """Tryby z repo assets/syntax/modes (skompilowane) → assets/syntax/modes.bin (zastępuje plik bazy)."""
     d = R/'assets/syntax/modes.bin'; assert d.exists(), 'baza bez modes.bin'
     before = d.stat().st_size; modes = compiled_modes(repo/'assets/syntax/modes'); d.write_bytes(pack_modes(modes))
-    print(f'  składnia: {len(modes)} trybów + extmap → modes.bin ({before} → {d.stat().st_size} B)')
+    print(f'  składnia: {len(modes)} trybów → modes.bin ({before} → {d.stat().st_size} B)')
 
 
 def help_version(R):
@@ -721,8 +689,7 @@ if __name__ == '__main__':
         s = pathlib.Path(sys.argv[2]); b = s/'modes.bin'
         if b.exists():
             (s/'modes').mkdir(exist_ok=True)
-            for n, d in unpack_modes(b.read_bytes()).items():
-                if n != 'extmap': (s/'modes'/n).write_bytes(d)   # extmap: mapa rozszerzeń, nie tryb
+            for n, d in unpack_modes(b.read_bytes()).items(): (s/'modes'/n).write_bytes(d)
         sys.exit()
     if sys.argv[1:2] == ['--check-modes']: sys.exit(0 if check_modes(sys.argv[2], sys.argv[3]) else 1)
     main(sys.argv[1], sys.argv[2])

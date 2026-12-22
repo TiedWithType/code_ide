@@ -51,7 +51,18 @@ object Indents {
         return out.toString()
     }
 
-    /** Szerokość poziomu wcięcia ze spacji: najczęstsza różnica między kolejnymi liniami (remis → mniejsza), 0 = nieznana. */
+    /** Jednostka dla bloku w tej składni: Makefile wymaga tabulatora, YAML go nie dopuszcza. */
+    @JvmStatic
+    fun unitFor(syntax: String?, unit: String): String = when (syntax?.lowercase(java.util.Locale.ROOT)) {
+        "makefile" -> "\t"
+        "yaml" -> if (unit == "\t") "  " else unit
+        else -> unit
+    }
+
+    /**
+     * Szerokość poziomu wcięcia ze spacji: najczęstsza różnica między kolejnymi liniami (remis → mniejsza), 0 = nieznana.
+     * Inna niż 1–4 i 8 to wyrównanie do tekstu (np. SQL pod SELECT), nie poziomy.
+     */
     private fun step(text: String, whole: Boolean): Int {
         val count = IntArray(MAX + 1)
         var first = true
@@ -75,6 +86,6 @@ object Indents {
         }
         var best = 0
         for (n in 1..MAX) if (count[n] > count[best]) best = n
-        return best
+        return if (best <= 4 || best == 8) best else 0
     }
 }

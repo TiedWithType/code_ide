@@ -88,7 +88,7 @@ K/syntax/|silnik składni (M3a, dawne highlighting/*): TokenMarker, ParserRule(S
 K/syntax/Highlighter.kt|pętla kolorowania (dawne Document.syntaxHighlight): start od pierwszej potrzebnej linii, LineContextCache; test hosta różnicowy z przebiegiem od linii 0
 K/syntax/CompiledXml.kt|tryby i katalog skompilowane (apply.py compile_xml, expat): replay zdarzeń SAX do tych samych handlerów; text()/assetText() – równoważny XML dla LineComments i edytora snippetów
 K/document/RecoveryTicker.kt, StateIo.kt|punkt kontrolny sesji co 15 s, odzyskiwanie
-K/storage/UriBridge.kt|otwieranie content:// z zapisem do oryginału
+K/storage/UriBridge.kt|otwieranie content:// (kopia cache/uri_docs, mapowanie kopia → URI w prefs uri_bridge); writeBack woła LocalFileSystem.upload po zapisie kopii, błąd = zapis nieudany, karta zostaje niezapisana (3.1.0)
 K/storage/StorageAccess.kt|uprawnienia (wszystkie pliki), wybór folderu SAF, wynik onActivityResult
 K/ui/CloseFileDialogUi.kt|okno „Zapisać zmiany?” przy zamykaniu
 K/ui/MenuTransitions.kt, K/fs/tasks/RetryListing.kt, K/util/PathGuard.kt, K/textops/WordCount.kt|animacje menu; ponowne listowanie; ścieżki FileProvider; statystyka linii/słów
@@ -151,8 +151,8 @@ assets/themes/01.json, assets/plugins/|3.0.0: motyw aplikacji i pluginy wbudowan
 assets/BUILD_MAP.md|mapa: który katalog assets/ jak trafia do APK (syntax, themes, fonts)
 assets/syntax/SOURCES.md|pochodzenie trybów jEdit; examples/ – próbki do regresji
 K/syntax/PredictContext.kt|PredictContext: tryb z treści (pierwsze 4 KB, punktowane wyrażenia, ~45 języków, min. 3 pkt, remis = brak; nadzbiory: TS⊃JS, vue/scss/less/gradle usuwają składowe); Document.predict() tylko bez wymuszonej składni i bez trafienia po nazwie/pierwszej linii; ponownie po zmianie długości ≥ 64
-K/syntax/ModePack.kt ExtensionMap|SYN3: wpis `extmap` w modes.bin (apply.py ext_map: „ext|NAZWA” z FILE_NAME_GLOB, tylko `*.ext` jednoznaczne); etykieta, glob i first-line są w katalogu (wpis `catalog`, pierwszy)
-apply.py compile_xml (SYN4)|pomiar 2026-12-19: wspólna tablica 42 589 wartości dla 223 trybów = modes.bin 1 116 878 B, ale zlib-9 418 784 B wobec 368 732 B obecnie (+13,6%) i bez leniwego odczytu jednego trybu – decyzja: format CIDM v2 bez zmian
+K/syntax/ModePack.kt extmap|SYN3: mapa rozszerzeń usunięta w 3.1.0 (aplikacja jej nie czytała); etykieta, glob i first-line są w katalogu (wpis `catalog`, pierwszy)
+apply.py compile_xml (SYN4)|pomiar 2026-12-19: wspólna tablica 42 589 wartości dla 223 trybów = modes.bin 1 116 878 B, ale zlib-9 418 784 B wobec 368 732 B obecnie (+13,6%) i bez leniwego odczytu jednego trybu – decyzja: format CIDM v2 bez zmian (do 3.0.0; w 3.1.0 format v3: stała tablica nazw XML_NAMES = CompiledXml.NAMES, słowa kluczowe grupami, tryby w paczce ułożone według podobieństwa: 1 285 856 → 891 024 B, w APK ok. −110 KB)
 apply.py clean1_dead|CLEAN1: usuwa assets/syntax/*.dtd (findEntity czyta DTD z katalogu roboczego) i klasy R$id/R$menu/R$style/R$xml (stałe wkompilowane; dex używa tylko R$drawable/R$layout/R$string); assert braku odwołań w smali
 docs/BUF2-raport.md|BUF2: kopie tekstu, pamięć i wąskie gardła otwierania 1/10/50 MB (analiza kodu, bez pomiaru na urządzeniu) – wejście dla BUF3
 android/2.2.0/patches/kotlin/com/code/ide/compat/|BUF1: rdzeń bufora w Kotlinie (PieceTable: serialVersionUID 1, writeObject/readObject jak smali 2.1.0, spill > 65536 znaków; PieceTableEditable = fork SpannableStringBuilder na PieceTable); smali usuwa apply.py buf1_remove_smali
@@ -179,3 +179,4 @@ android/3.0.0/patches/apply.py add_activities|ekrany dopisywane do AndroidManife
 android/3.0.0/test/|3.0.0: testy w osobnych plikach (PreviewTests, MarkdownTests, PluginTests, PluginStoreTests, PluginDataTests, PluginExportTests), wołane z HostTests.main
 android/3.1.0/patches/apply.py help_version|HELP-VER: numer i nazwa kodowa w assets/help (index.html, pages/about.html) z VERSION/CODENAME; kontrola w tools/check_apk.sh
 K/textops/Indents.kt|INDENT1: jednostka wcięcia z ustawień (unit, 1–9), zamiana wcięć (convert) przy wklejaniu (ObservableEditText.onReceiveContent, commitText → EditorAssist.pasted) i w blokach (CodeBlocks.tabs); Emmet: reindent w android/emmet/src/snippets.ts
+android/3.1.0/patches/build_kotlin.sh|reguły R8: zachowane tylko klasy z manifestu i układów, serializowane (compat, document, fs, storage) i użyte przez tools/engine; bez zaciemniania; numery linii śladów w OUT.apk.map (Retrace)

@@ -61,4 +61,5 @@ else
   java -jar "$BT/lib/apksigner.jar" verify "$OUT"
   echo "zbudowano $V ($CODE): $OUT"
 fi
+mv "$W/classes3.dex.map" "$OUT.map"   # mapa R8 do odczytu śladów stosu (build_kotlin.sh)
 rm -rf "$W"

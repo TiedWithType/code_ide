@@ -5,6 +5,7 @@ on:
     paths:
       - "android/[0-9]*/patches/**"
       - "android/[0-9]*/test/**"
+      - "android/emmet/**"
       - "assets/**"
       - "tools/setup_toolchain.sh"
   workflow_dispatch:

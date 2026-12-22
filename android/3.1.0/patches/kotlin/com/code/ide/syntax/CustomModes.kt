@@ -91,6 +91,7 @@ object CustomModes {
                 }
                 if (qName == "SEQ_REGEXP" || qName == "EOL_SPAN_REGEXP") regexTag = qName
                 if (qName == "BEGIN" && regexParent) regexTag = "SPAN_REGEXP"
+                if (qName == "END" && attrs.getValue("REGEXP") == "TRUE") regexTag = "END"
                 if (qName == "SPAN_REGEXP") regexParent = true
                 attrs.getValue("DIGIT_RE")?.let { checkRegex("DIGIT_RE", it) }
                 text.setLength(0)
@@ -98,7 +99,7 @@ object CustomModes {
             var regexParent = false
             override fun characters(ch: CharArray, start: Int, length: Int) { text.append(ch, start, length) }
             override fun endElement(uri: String?, localName: String?, qName: String) {
-                if (regexTag != null && (qName == "SEQ_REGEXP" || qName == "EOL_SPAN_REGEXP" || qName == "BEGIN")) {
+                if (regexTag != null && (qName == "SEQ_REGEXP" || qName == "EOL_SPAN_REGEXP" || qName == "BEGIN" || qName == "END")) {
                     checkRegex(regexTag!!, text.toString()); regexTag = null
                 }
                 if (qName == "SPAN_REGEXP") regexParent = false

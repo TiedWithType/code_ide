@@ -33,6 +33,8 @@ object Markdown {
         val abbr = HashMap<String, String>()
         val used = ArrayList<List<String>>()
         val numbers = HashMap<String, Int>()
+        /** Ile jeszcze pustych komórek wolno dopisać do niepełnych wierszy (tysiące krótkich wierszy szerokiej tabeli = setki MB). */
+        var padding = 100_000
         val abbrs: Regex? by lazy {
             if (abbr.isEmpty()) null else Regex("(?<![\\p{L}\\p{N}_&\u0000])(?:" +
                 abbr.keys.sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) } + ")(?![\\p{L}\\p{N}_\u0000])")
@@ -255,6 +257,7 @@ object Markdown {
     private fun row(out: StringBuilder, tag: String, values: List<String>, align: List<String>, doc: Doc) {
         out.append("<tr>")
         for ((k, a) in align.withIndex()) {
+            if (k >= values.size && --doc.padding < 0) break
             out.append('<').append(tag)
             if (a.isNotEmpty()) out.append(" style=\"text-align:").append(a).append('"')
             out.append('>').append(inline(values.getOrElse(k) { "" }, doc.images, doc)).append("</").append(tag).append('>')
@@ -298,7 +301,9 @@ object Markdown {
                     var end = lines[row].indexOf("-->", chars + 4)
                     while (end < 0 && ++row < lines.size) end = lines[row].indexOf("-->")
                     if (end >= 0) {
-                        val rest = lines[row].substring(end + 3).trimStart()
+                        val l = lines[row]
+                        while (l.startsWith("<!--", end + 3)) end = l.indexOf("-->", end + 7).takeIf { it >= 0 } ?: break   // ciąg komentarzy bez kopiowania reszty linii
+                        val rest = l.substring(end + 3).trimStart()
                         i = if (rest.isEmpty()) row + 1 else { lines[row] = rest; row }
                         continue
                     }
@@ -642,12 +647,18 @@ object Markdown {
         return -1
     }
 
+    /** Pierwszy `]` od [from], najwyżej [URL_MAX] znaków dalej; -1 = brak. */
+    private fun bracket(s: String, from: Int): Int {
+        for (k in from until minOf(s.length, from + URL_MAX)) if (s[k] == ']') return k
+        return -1
+    }
+
     private fun note(n: Int, first: Boolean) =
         Kept("<sup><a href=\"#fn-$n\"" + (if (first) " id=\"fnref-$n\"" else "") + ">$n</a></sup>", "")
 
     /** Przypis `[^id]` (tylko zdefiniowany) albo `^[treść]` od pozycji [i]: zapis i pozycja za nim. */
     private fun footnote(raw: String, i: Int, doc: Doc): Pair<Kept, Int>? {
-        val end = if (raw[i] == '[') raw.indexOf(']', i + 2) else closing(raw, i + 2)
+        val end = if (raw[i] == '[') bracket(raw, i + 2) else closing(raw, i + 2)
         if (end <= i + 2 || end - i > URL_MAX) return null
         val name = raw.substring(i + 2, end)
         if (raw[i] == '^') { doc.used.add(listOf(name)); return note(doc.used.size, true) to end + 1 }

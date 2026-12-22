@@ -25,5 +25,11 @@
   "done": true,
   "source": "owner 2026-12-22",
   "release": "3.1.0"
+ },
+ "step_4": {
+  "desc": "AUDYT 3.1.0: poprawki poprawności (zapis content://, karty, cofanie, zamiana, wcięcia bloków, limity podglądów) i rozmiar APK −22% (tryby v3, reguły R8)",
+  "done": true,
+  "source": "owner 2026-12-22 („dokładny audyt całego kodu z propozycjami poprawek w celu zmniejszenia apk”)",
+  "release": "3.1.0"
  }
 }

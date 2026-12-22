@@ -94,8 +94,11 @@ class CodeActivity : Activity() {
         if (!ready || !state.containsKey("openDocuments")) return
         val docs = (state.getSerializable("openDocuments") as? ArrayList<*>)?.filterIsInstance<Document>()
         if (docs.isNullOrEmpty()) return   // AUD-C: bez ślepego rzutowania; uszkodzony stan → karty z create()
-        currentDocument = state.getInt("currentDocument").coerceIn(0, docs.size - 1)
-        openDocuments = ArrayList(docs)
+        currentDocument = state.getInt("currentDocument")
+        val list = ArrayList(docs)
+        EditorState.recover(this, list)
+        if (list.isEmpty()) return
+        openDocuments = list
         EditorController.update(this, true)
     }
 

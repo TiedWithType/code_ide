@@ -62,3 +62,18 @@
 2026-12-21|76609d7b|abc19d57|web-fetch|claude-haiku-5-5|Cennik Opus 5.6|1|23950|3971|1970|0.0040|0.1599|odczyt cennika
 2026-12-21|76609d7b|a4925b83|code-auditor|claude-sonnet-5-6|Audyt A: bezpieczeństwo 2.7.0|15|72740|372721|15002|0.3691|0.7383|sonnet zamiast opus; limit 25 kroków
 2026-12-21|76609d7b|ac7412f2|code-auditor|claude-sonnet-5-6|Audyt B+C: porządek i formaty 2.7.0|17|64440|385253|9671|0.2963|0.5927|sonnet zamiast opus; limit 25 kroków
+2026-12-21|76609d7b|ab231219|claude-code-guide|claude-haiku-5-5|Ustawienie progu auto-compact|2|59604|38184|2546|0.0091|0.3566|-
+2026-12-21|76609d7b|af9b4773|model-supervisor|claude-haiku-5-5|Model i podział pracy 3.0.0|1|29543|25424|5203|0.0065|0.2569|-
+2026-12-22|76609d7b|a936d3cf|general-purpose|claude-sonnet-5-6|Markdown: tabele, zadania, obrazy|8|175855|784710|32617|0.8443|1.6885|sonnet zamiast opus
+2026-12-22|76609d7b|a9f16054|general-purpose|claude-sonnet-5-6|Rdzeń pluginów: manifest, ZIP, zależności|10|102297|829800|31134|0.6501|1.3001|sonnet zamiast opus
+2026-12-22|76609d7b|ac7c890a|general-purpose|claude-sonnet-5-6|Snippety/motywy: readonly, warstwy|8|168852|497140|25736|0.7292|1.4584|sonnet zamiast opus
+2026-12-22|76609d7b|ab7f2ed1|general-purpose|claude-opus-5-6|Snippety z warstwami pluginów|25|249990|2205005|36447|2.4199|2.4199|-
+2026-12-22|76609d7b|a087ed32|general-purpose|claude-opus-5-6|Eksport jako plugin|27|277560|1572818|46370|2.6297|2.6297|-
+2026-12-22|76609d7b|aef7d413|code-auditor|claude-sonnet-5-6|Audyt A: bezpieczeństwo 3.0.0|24|120545|487683|15807|0.5082|1.0164|sonnet zamiast opus
+2026-12-22|76609d7b|afe7030c|code-auditor|claude-sonnet-5-6|Audyt B+C: poprawność i porządek 3.0.0|26|135368|675830|15675|0.5627|1.1255|sonnet zamiast opus
+2026-12-22|76609d7b|a5fa8b73|release-auditor|claude-sonnet-5-6|Audyt wydania 3.0.0|8|31330|112147|6006|0.1496|0.2992|sonnet zamiast opus
+2026-12-22|76609d7b|ae271c12|code-auditor|claude-sonnet-5-6|Audyt A: bezpieczeństwo i poprawność|19|95273|545549|14415|0.4369|0.8738|sonnet zamiast opus
+2026-12-22|76609d7b|ad0c45d9|code-auditor|claude-sonnet-5-6|Audyt B+C: martwy kod i rozmiar|18|57469|428042|13551|0.3220|0.6440|sonnet zamiast opus
+2026-12-22|76609d7b|a62d5306|code-auditor|claude-sonnet-5-6|Audyt D: CI wydania|14|47372|264647|6877|0.2137|0.4273|sonnet zamiast opus
+2026-12-22|76609d7b|a4133be9|code-auditor|claude-sonnet-5-6|Audyt A2: pluginy, motywy, pliki|25|165264|649847|13673|0.6149|1.2297|sonnet zamiast opus
+2026-12-22|76609d7b|a4b06f5d|code-auditor|claude-sonnet-5-6|Audyt A3: edytor, dokument, składnia|24|137255|627137|14441|0.5503|1.1005|sonnet zamiast opus

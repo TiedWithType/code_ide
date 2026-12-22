@@ -112,13 +112,14 @@ object FileActions {
         }
     }
 
-    /** Usuwa inne karty z tym samym plikiem co [d] (po „zapisz jako” na istniejącą ścieżkę). */
+    /** Zamyka inne karty z tym samym plikiem co [d] (po „zapisz jako” na istniejącą ścieżkę); niezapisana zostaje jako karta bez pliku. */
     @JvmStatic
     fun removeOtherCopies(a: CodeActivity, d: Document) {
         val path = d.getPath() ?: return
         val target = try { File(path).canonicalFile } catch (e: Exception) { return }
         docs(a).removeAll { o ->
-            o !== d && o.getPath()?.let { p -> try { File(p).canonicalFile == target } catch (e: Exception) { false } } == true
+            val same = o !== d && o.getPath()?.let { p -> try { File(p).canonicalFile == target } catch (e: Exception) { false } } == true
+            if (same && o.changed()) { o.setFile(null); false } else same
         }
     }
 
@@ -199,7 +200,7 @@ object FileActions {
     private fun failed(a: CodeActivity, title: Int, e: FSException?, message: Int) =
         Alert.show(a, title, if (e?.reason == FSException.REASON.PERMISSION) R.string.error_permission_denied_msg else message)
 
-    class Open(private val a: CodeActivity, private var fs: FileSystem?, private var file: FSFile?) : CodeActivity.Action {
+    class Open(private val a: CodeActivity, private var fs: FileSystem?, private var file: FSFile?, private val reload: Boolean = false) : CodeActivity.Action {
         override fun execute() {
             val fs = fs ?: return chooseFileSystem(a) { this.fs = it; execute() }
             if (!fs.isInitialized(a)) return initialize(a, fs, this)
@@ -229,8 +230,8 @@ object FileActions {
             RecentFileSystem.addToRecentFiles(file, a)
             val list = docs(a)
             val open = indexOfFile(a, file)
-            if (open != -1) {   // już otwarty: wczytaj ponownie (np. „przeładuj” po zmianie na dysku)
-                list[open].load(a, false)
+            if (open != -1) {   // już otwarty: niezapisane zmiany porzuca tylko „przeładuj” po zmianie na dysku
+                if (reload || !list[open].changed()) list[open].load(a, false)
                 EditorDocs.change(a, open, true)
                 return
             }
@@ -327,7 +328,7 @@ object FileActions {
                     .replace("\$file\$", file.getPath())
                 AppUi.show(AppUi.title(AlertDialog.Builder(a), R.string.file_management_file_changed)
                     .setMessage(message)
-                    .setPositiveButton(R.string.generic_reload) { _, _ -> file.isDownloaded = false; open(a, file) }
+                    .setPositiveButton(R.string.generic_reload) { _, _ -> file.isDownloaded = false; Open(a, fs, file, true).execute() }
                     .setNegativeButton(a.getString(R.string.generic_ignore)) { _, _ -> file.lastModified = time })
             }
         }).execute()

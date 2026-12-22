@@ -26,8 +26,11 @@ fun main(args: Array<String>) {
     if (args.size > 1 && args[1] == "--all-modes") {   // każdy tryb na tym samym korpusie (pliki args[2..])
         val text = StringBuilder()
         for (i in 2 until args.size) text.append(String(Files.readAllBytes(File(args[i]).toPath()), StandardCharsets.UTF_8)).append('\n')
-        val lines = java.util.Arrays.asList(*(text.toString() as java.lang.String).split("\n", -1))
-        for (mode in ModeProvider.instance.getModes()) {
+        val lines = java.util.regex.Pattern.compile("\n").split(text, -1).let { a -> val l = ArrayList<String>(a.size); var i = 0; while (i < a.size) l.add(a[i++]); l }
+        val all = ModeProvider.instance.getModes()
+        var k = 0
+        while (k < all.size) {   // bez iteratora tablicy: klasy kotlin.* w APK są okrojone przez R8
+            val mode = all[k++]
             out.append("== * (").append(mode.getName()).append(")\n")
             try {
                 mark(out, mode.getTokenMarker(ctx), lines)
@@ -55,8 +58,9 @@ fun mark(out: StringBuilder, marker: TokenMarker, lines: List<String>) {
     val h = DefaultTokenHandler()
     val seg = Segment()
     for (line in lines) {
+        // długa linia ma w silniku budżet 100 ms: przy 120 tys. znaków (emmet.js) wynik zależałby od obciążenia komputera
         h.init()
-        seg.set(line, 0, line.length)
+        seg.set(line, 0, if (line.length > 32768) 32768 else line.length)
         lc = marker.markTokens(lc, h, seg)
         var t: Token? = h.getTokens()
         while (t != null && t.id != Token.END) {

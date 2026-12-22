@@ -15,7 +15,7 @@ object JsonTree {
     private const val DEPTH = 100
     private const val TEXT = 2000
     private const val OPEN = 50
-    private val NUMBER = Regex("[-+]?(?:0[xX][0-9a-fA-F]+|(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[eE][-+]?[0-9]+)?|Infinity|NaN)")
+    private val NUMBER = Regex("[-+]?(?:0[xX][0-9a-fA-F]+|(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][-+]?[0-9]+)?|Infinity|NaN)")
 
     /** Wartość; [type] = `{`, `[`, `s` (napis), `n` (liczba), `c` (stała); [total] – liczba elementów razem z niezapamiętanymi. */
     private class Node(val key: String?, val type: Char, val text: String) {
