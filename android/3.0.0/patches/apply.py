@@ -350,9 +350,8 @@ UPDATE_STRINGS = {
         'find_out_of_memory': 'Not enough memory to replace in this file',
         'custom_font_manage': 'Custom fonts',
         'theme_font': 'Font',
-        'theme_font_add': 'Attach font file…',
         'theme_font_default': 'Restore default (editor font)',
-        'theme_font_theme_suffix': '(theme)', 'theme_font_none': 'No fonts in this theme or in Custom fonts',
+        'theme_font_theme_suffix': '(theme)',
         'shortcut_select_next_occurrence': 'Select next occurrence',
         'shortcut_match_bracket': 'Go to matching bracket',
         'shortcut_copy': 'Copy', 'shortcut_cut': 'Cut', 'shortcut_paste': 'Paste', 'shortcut_select_all': 'Select all',
@@ -381,9 +380,8 @@ UPDATE_STRINGS = {
         'find_out_of_memory': 'Za mało pamięci, aby zamienić w tym pliku',
         'custom_font_manage': 'Własne czcionki',
         'theme_font': 'Czcionka',
-        'theme_font_add': 'Dołącz plik czcionki…',
         'theme_font_default': 'Przywróć domyślną (czcionka edytora)',
-        'theme_font_theme_suffix': '(motyw)', 'theme_font_none': 'Brak czcionek w motywie i we Własnych czcionkach',
+        'theme_font_theme_suffix': '(motyw)',
         'shortcut_select_next_occurrence': 'Zaznacz następne wystąpienie',
         'shortcut_match_bracket': 'Przejdź do pasującego nawiasu',
         'shortcut_copy': 'Kopiuj', 'shortcut_cut': 'Wytnij', 'shortcut_paste': 'Wklej', 'shortcut_select_all': 'Zaznacz wszystko',
@@ -409,7 +407,7 @@ FEATURE_STRINGS = {
         'plugins_checking': 'Checking the plugin…', 'plugins_installed': 'Installed', 'plugins_integrated': 'built-in',
         'plugins_missing': 'Turned off – missing syntax mode: %1$s', 'plugins_enabled': 'Turned on',
         'plugins_enabled_summary': 'Off: its elements disappear from the lists but stay installed', 'plugins_themes': 'Themes', 'plugins_fonts': 'Fonts',
-        'plugins_syntax': 'Syntax modes', 'plugins_snippets': 'Emmet shortcuts', 'plugins_blocks': 'Code blocks', 'plugins_readonly': 'read-only',
+        'plugins_syntax': 'Syntax modes', 'plugins_snippets': 'Emmet snippets', 'plugins_blocks': 'Code blocks', 'plugins_readonly': 'read-only',
         'plugins_readonly_list': 'Read-only: %1$s', 'plugins_font_theme': 'used by a theme of this plugin', 'plugins_version': 'Version %1$s',
         'plugins_remove': 'Remove plugin', 'plugins_remove_yes': 'Remove', 'plugins_remove_title': 'Remove the plugin “%1$s”?',
         'plugins_remove_message': 'Everything it added is removed.', 'plugins_remove_changes': 'Your changes to its elements are removed too: %1$d.',
@@ -444,22 +442,15 @@ FEATURE_STRINGS = {
         'snip_delete_group_readonly': 'Will be deleted: %1$s. Read-only entries stay with the group: %2$s.',
         'emmet_webview': 'Emmet needs Android System WebView 100 or newer – update it in Google Play',  # EMM-TS
         # EMM-HELP: dokładniejsza pomoc wyrażeń; lint zmiennej bez przedrostka
-        'custom_font_add_summary': 'TTF, OTF or TTC file up to %1$d MB', 'custom_font_empty': 'No custom fonts yet', 'custom_font_installed': 'Installed fonts',  # FONTS1
+        'custom_font_empty': 'No custom fonts yet', 'custom_font_installed': 'Installed fonts',  # FONTS1
         'theme_export_error': 'Could not save the theme file',  # IMPORT1
         'uri_read_only_copy': 'No write permission for the source: you are editing a copy, saving may not change the original',  # AUD-A2
         'snip_lint_key_only_var': 'A shortcut made only of a <variable> never matches in Emmet – add a fixed prefix, e.g. wc:<name>.',
         'symbols_title': 'Symbols', 'symbols_filter': 'Filter', 'symbols_working': 'Searching…', 'symbols_none': 'No symbols found',
         'custom_modes_title': 'Custom syntax modes', 'custom_modes_summary': 'Import jEdit mode files (XML)',
-        'custom_modes_import': 'Import mode (XML)', 'custom_modes_import_summary': 'jEdit xmode file up to %1$d KB, checked before saving',
         'custom_modes_empty': 'No custom modes yet', 'custom_modes_installed': 'Installed modes',
-        'custom_modes_remove': 'Remove', 'custom_modes_remove_confirm': 'Remove the mode %1$s?',
-        'custom_modes_err_read': 'Could not read the file', 'custom_modes_err_too_big': 'The file is larger than %1$d KB',
         'custom_modes_err_root': 'Not a jEdit mode: the root element must be MODE',
-        'custom_modes_err_no_rules': 'The mode has no RULES', 'custom_modes_err_name': 'Name: lowercase letters, digits and _ + . - (up to 40)',
-        'custom_modes_err_name_taken': 'A built-in mode has this name', 'custom_modes_err_limit': 'Up to %1$d custom modes',
-        'custom_modes_invalid': 'Invalid mode', 'custom_modes_name': 'Name (id)', 'custom_modes_label': 'Label in the syntax list',
-        'custom_modes_glob': 'File name glob, e.g. *.{foo,bar}', 'custom_modes_first_line': 'First line glob (optional), e.g. #!*foo*',
-        'custom_modes_valid': 'Valid mode: %1$d rule sets, %2$d rules', 'custom_modes_save': 'Save', 'custom_modes_added': 'Mode %1$s added',
+        'custom_modes_err_no_rules': 'The mode has no RULES',
         # 3.0.0 snippety z pluginów
         'snip_readonly': 'Read-only', 'snip_readonly_kept': 'Read-only entries were left unchanged',
         'snip_from_plugin': 'From the plugin %1$s',
@@ -467,6 +458,26 @@ FEATURE_STRINGS = {
         'snip_err_dup_plugin': 'This shortcut already comes from the plugin %1$s.',
         'snip_deleted_plugin': 'Deleted. The entry from the plugin %1$s is used now.', 'snip_deleted_own': 'Deleted. Your own entry is used now.',
         'snip_undo_stale': 'Cannot undo – the list has changed since then',
+        # 3.0.0 eksport jako plugin
+        'plugin_export_title': 'Export as plugin', 'plugin_export_action': 'Export', 'plugin_export_name': 'Name', 'plugin_export_author': 'Author',
+        'plugin_export_version': 'Version', 'plugin_export_description': 'Description (optional)', 'plugin_export_themes': 'Themes',
+        'plugin_export_snippets': 'Snippets', 'plugin_export_font': 'Font', 'plugin_export_syntax': 'Syntax',
+        'plugin_export_empty': 'Nothing to export yet. Create your own theme, snippet or code block first.',
+        'plugin_export_none': 'Select at least one item', 'plugin_export_done': 'Plugin saved',
+        'plugin_export_missing': 'Fonts not found and left out: %1$s', 'plugin_export_save_first': 'Save the changes to the theme before exporting?',
+        'plugin_export_err_field': 'Enter a value within the length limit',
+        'plugin_export_err_reserved': 'A built-in plugin has this name and author. Change the name or the author.',
+        'plugin_export_err_save': 'Could not save the plugin file',
+        'plugin_export_err_font': 'The font %1$s is damaged. Clear its selection or change the font in the theme.',
+        'plugin_export_err_mode': 'The syntax %1$s cannot be exported: %2$s', 'plugin_export_err_mode_name': 'unsupported file name',
+        'plugin_export_err_mode_builtin': 'The app already has a built-in syntax named %1$s. Clear its selection.',
+        'plugin_export_err_other': 'Could not prepare the plugin: %1$s', 'plugin_export_limit_themes': 'A plugin can have up to %1$d themes',
+        'plugin_export_limit_fonts': 'A plugin can have up to %1$d font files, including fonts used by themes',
+        'plugin_export_limit_font_size': 'The font %1$s is larger than %2$d MB',
+        'plugin_export_limit_syntax': 'A plugin can have up to %1$d syntaxes',
+        'plugin_export_limit_syntax_size': 'The syntax %1$s is larger than %2$d KB',
+        'plugin_export_limit_snippets': 'Too many snippets and code blocks (up to %1$d together) or they are too long',
+        'plugin_export_limit_size': 'The plugin is too large (ZIP up to %1$d MB)',
     },
     'values-pl': {
         # 3.0.0 ekran Pluginy i komunikaty importu
@@ -475,7 +486,7 @@ FEATURE_STRINGS = {
         'plugins_checking': 'Sprawdzanie pluginu…', 'plugins_installed': 'Zainstalowane', 'plugins_integrated': 'wbudowany',
         'plugins_missing': 'Wyłączony – brakuje składni: %1$s', 'plugins_enabled': 'Włączony',
         'plugins_enabled_summary': 'Po wyłączeniu jego elementy znikają z list, ale plugin zostaje zainstalowany', 'plugins_themes': 'Motywy',
-        'plugins_fonts': 'Czcionki', 'plugins_syntax': 'Składnie', 'plugins_snippets': 'Skróty Emmet', 'plugins_blocks': 'Bloki kodu',
+        'plugins_fonts': 'Czcionki', 'plugins_syntax': 'Składnie', 'plugins_snippets': 'Snippety Emmet', 'plugins_blocks': 'Bloki kodu',
         'plugins_readonly': 'tylko do odczytu', 'plugins_readonly_list': 'Tylko do odczytu: %1$s', 'plugins_font_theme': 'używana przez motyw z tego pluginu',
         'plugins_version': 'Wersja %1$s', 'plugins_remove': 'Usuń plugin', 'plugins_remove_yes': 'Usuń', 'plugins_remove_title': 'Usunąć plugin „%1$s”?',
         'plugins_remove_message': 'Zniknie wszystko, co dodał.', 'plugins_remove_changes': 'Znikną też Twoje zmiany w jego elementach: %1$d.',
@@ -510,22 +521,15 @@ FEATURE_STRINGS = {
         'snip_delete_group_empty': 'Grupa jest pusta.',
         'snip_delete_group_readonly': 'Do usunięcia: %1$s. Wpisy tylko do odczytu zostają razem z grupą: %2$s.',
         'emmet_webview': 'Emmet wymaga Android System WebView 100 lub nowszego – zaktualizuj w Google Play',
-        'custom_font_add_summary': 'Plik TTF, OTF lub TTC do %1$d MB', 'custom_font_empty': 'Brak własnych czcionek', 'custom_font_installed': 'Zainstalowane czcionki',
+        'custom_font_empty': 'Brak własnych czcionek', 'custom_font_installed': 'Zainstalowane czcionki',
         'theme_export_error': 'Nie udało się zapisać pliku motywu',
         'uri_read_only_copy': 'Brak zgody na zapis w źródle: edytujesz kopię, zapis może nie zmienić oryginału',
         'snip_lint_key_only_var': 'Skrót złożony tylko ze zmiennej <nazwa> nigdy nie zadziała w Emmet – dodaj stały przedrostek, np. wc:<nazwa>.',
         'symbols_title': 'Symbole', 'symbols_filter': 'Filtr', 'symbols_working': 'Szukanie…', 'symbols_none': 'Nie znaleziono symboli',
         'custom_modes_title': 'Własne tryby składni', 'custom_modes_summary': 'Import plików trybów jEdit (XML)',
-        'custom_modes_import': 'Importuj tryb (XML)', 'custom_modes_import_summary': 'Plik xmode jEdit do %1$d KB, sprawdzany przed zapisem',
         'custom_modes_empty': 'Brak własnych trybów', 'custom_modes_installed': 'Zainstalowane tryby',
-        'custom_modes_remove': 'Usuń', 'custom_modes_remove_confirm': 'Usunąć tryb %1$s?',
-        'custom_modes_err_read': 'Nie udało się odczytać pliku', 'custom_modes_err_too_big': 'Plik jest większy niż %1$d KB',
         'custom_modes_err_root': 'To nie jest tryb jEdit: elementem głównym musi być MODE',
-        'custom_modes_err_no_rules': 'Tryb nie ma sekcji RULES', 'custom_modes_err_name': 'Nazwa: małe litery, cyfry oraz _ + . - (do 40)',
-        'custom_modes_err_name_taken': 'Tę nazwę ma tryb wbudowany', 'custom_modes_err_limit': 'Najwyżej %1$d własnych trybów',
-        'custom_modes_invalid': 'Niepoprawny tryb', 'custom_modes_name': 'Nazwa (id)', 'custom_modes_label': 'Etykieta na liście składni',
-        'custom_modes_glob': 'Wzorzec nazwy pliku, np. *.{foo,bar}', 'custom_modes_first_line': 'Wzorzec 1. linii (opcjonalnie), np. #!*foo*',
-        'custom_modes_valid': 'Poprawny tryb: %1$d zestawów reguł, %2$d reguł', 'custom_modes_save': 'Zapisz', 'custom_modes_added': 'Dodano tryb %1$s',
+        'custom_modes_err_no_rules': 'Tryb nie ma sekcji RULES',
         # 3.0.0 snippety z pluginów
         'snip_readonly': 'Tylko do odczytu', 'snip_readonly_kept': 'Wpisy tylko do odczytu zostały bez zmian',
         'snip_from_plugin': 'Z pluginu %1$s',
@@ -533,6 +537,27 @@ FEATURE_STRINGS = {
         'snip_err_dup_plugin': 'Ten skrót jest już w pluginie %1$s.',
         'snip_deleted_plugin': 'Usunięto. Teraz działa wpis z pluginu %1$s.', 'snip_deleted_own': 'Usunięto. Teraz działa Twój własny wpis.',
         'snip_undo_stale': 'Nie można cofnąć – lista zmieniła się od tego czasu',
+        # 3.0.0 eksport jako plugin
+        'plugin_export_title': 'Eksportuj jako plugin', 'plugin_export_action': 'Eksportuj', 'plugin_export_name': 'Nazwa',
+        'plugin_export_author': 'Autor', 'plugin_export_version': 'Wersja', 'plugin_export_description': 'Opis (opcjonalnie)',
+        'plugin_export_themes': 'Motywy', 'plugin_export_snippets': 'Snippety', 'plugin_export_font': 'Czcionka', 'plugin_export_syntax': 'Składnia',
+        'plugin_export_empty': 'Nie ma jeszcze nic do eksportu. Najpierw utwórz własny motyw, snippet albo blok kodu.',
+        'plugin_export_none': 'Zaznacz co najmniej jeden element', 'plugin_export_done': 'Zapisano plugin',
+        'plugin_export_missing': 'Pominięte czcionki, których nie znaleziono: %1$s',
+        'plugin_export_save_first': 'Zapisać zmiany w motywie przed eksportem?',
+        'plugin_export_err_field': 'Wpisz wartość mieszczącą się w limicie długości',
+        'plugin_export_err_reserved': 'Tę nazwę i autora ma plugin wbudowany. Zmień nazwę albo autora.',
+        'plugin_export_err_save': 'Nie udało się zapisać pliku pluginu',
+        'plugin_export_err_font': 'Czcionka %1$s jest uszkodzona. Odznacz ją albo zmień czcionkę w motywie.',
+        'plugin_export_err_mode': 'Nie można wyeksportować składni %1$s: %2$s', 'plugin_export_err_mode_name': 'nieobsługiwana nazwa pliku',
+        'plugin_export_err_mode_builtin': 'Aplikacja ma już wbudowaną składnię o nazwie %1$s. Odznacz ją.',
+        'plugin_export_err_other': 'Nie udało się przygotować pluginu: %1$s', 'plugin_export_limit_themes': 'Plugin może mieć najwyżej %1$d motywów',
+        'plugin_export_limit_fonts': 'Plugin może mieć najwyżej %1$d plików czcionek, razem z czcionkami motywów',
+        'plugin_export_limit_font_size': 'Czcionka %1$s jest większa niż %2$d MB',
+        'plugin_export_limit_syntax': 'Plugin może mieć najwyżej %1$d składni',
+        'plugin_export_limit_syntax_size': 'Składnia %1$s jest większa niż %2$d KB',
+        'plugin_export_limit_snippets': 'Za dużo snippetów i bloków (najwyżej %1$d łącznie) albo są za długie',
+        'plugin_export_limit_size': 'Plugin jest za duży (ZIP najwyżej %1$d MB)',
     },
 }
 
@@ -613,6 +638,29 @@ def esc_res(v):
     return v.replace('&', '&amp;').replace('<', '&lt;').replace("'", "\\'")
 
 
+# 3.0.0: napisy po imporcie i eksporcie poza pluginami (JSON motywu i snippetów, osobne czcionki i tryby).
+DROP_STRINGS = """theme_exported theme_import theme_import_error theme_import_summary theme_imported theme_font_add theme_font_none
+custom_font_add custom_font_add_summary custom_font_added custom_font_err_format custom_font_err_limit custom_font_err_read custom_font_err_too_big
+custom_font_err_woff custom_font_remove custom_font_remove_confirm custom_font_remove_title custom_font_removed
+custom_modes_added custom_modes_err_limit custom_modes_err_name custom_modes_err_name_taken custom_modes_err_read custom_modes_err_too_big
+custom_modes_first_line custom_modes_glob custom_modes_import custom_modes_import_summary custom_modes_invalid custom_modes_label custom_modes_name
+custom_modes_remove custom_modes_remove_confirm custom_modes_save custom_modes_valid
+snip_chip_tab snip_apply snip_export_all snip_export_fail snip_exported snip_import_all snip_import_fail_read snip_import_preview snip_import_skipped
+snip_import_summary snip_import_summary_blocks snip_imported snip_merge_keep snip_merge_keep_blocks snip_merge_overwrite snip_merge_overwrite_blocks
+snip_replace_all snip_replace_all_blocks""".split()
+
+
+def drop_strings(R):
+    """Usuwa napisy, do których nic już nie sięga; użycie w Kotlinie (`t("x")` = `snip_x`) przerywa budowanie, w bazowym dex – verify_links."""
+    code = '\n'.join(rd(f) for f in KOTLIN_SRC.rglob('*.kt'))
+    used = [k for k in DROP_STRINGS if f'"{k}"' in code or k.startswith('snip_') and f'"{k[5:]}"' in code]
+    assert not used, used
+    names = '|'.join(DROP_STRINGS); n = 0
+    for f in [R/'res/values/public.xml', *R.glob('res/values*/strings.xml')]:
+        s, k = re.subn(r'[ \t]*<(?:public type="string"|string) name="(?:%s)"(?:[^>]*/>|[^>]*>[^<]*</string>)\n' % names, '', rd(f)); wr(f, s); n += k
+    print(f'  napisy: usunięte wpisy po starym imporcie {n}')
+
+
 def check_plugin_errors():
     """Każdy klucz PluginError z Kotlina ma komunikat w obu językach (AppUi.text pokazałoby samą nazwę klucza)."""
     keys = set()
@@ -626,6 +674,7 @@ def check_plugin_errors():
 
 def ensure_strings(R):
     check_plugin_errors()
+    drop_strings(R)
     added = renamed = 0
     for d in ('values', 'values-pl'):
         p = R/'res'/d/'strings.xml'; s = rd(p)
@@ -641,7 +690,8 @@ def ensure_strings(R):
 
 KOTLIN_SRC = pathlib.Path(__file__).resolve().parent/'kotlin'
 ACTIVITIES = (('com.code.ide.preview.PreviewActivity', '@string/preview_title'),
-              ('com.code.ide.plugin.PluginsActivity', '@string/plugins_title'))
+              ('com.code.ide.plugin.PluginsActivity', '@string/plugins_title'),
+              ('com.code.ide.plugin.PluginExportActivity', '@string/plugin_export_title'))
 
 def add_activities(R):
     """Nowe ekrany w manifeście: nieeksportowane, z tymi samymi configChanges co pozostałe."""

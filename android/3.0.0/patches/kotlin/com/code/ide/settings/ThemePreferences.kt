@@ -16,6 +16,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import com.code.ide.plugin.PluginExportActivity
 import com.code.ide.plugin.Plugins
 import com.code.ide.theme.EditTheme
 import com.code.ide.theme.Theme
@@ -32,7 +33,7 @@ import com.code.ide.ui.AppUi
  * oknie (podgląd, tokeny, kolor w panelu pod tokenem, eksport, przywracanie, Usuń / Anuluj / Zapisz). W motywie z pluginu tylko
  * do odczytu działa wybór czcionki. Wstecz w edytorze wraca do listy (pyta o niezapisane zmiany).
  */
-open class ThemePreferences : com.code.ide.storage.FileTransferActivity() {
+open class ThemePreferences : Activity() {
     private lateinit var scroll: ScrollView
     private lateinit var root: LinearLayout
     private var editing: String? = null
@@ -41,7 +42,6 @@ open class ThemePreferences : com.code.ide.storage.FileTransferActivity() {
     /** Otwarty edytor motywu: podgląd odświeżany od razu po zmianie czcionki. */
     private var themeEditor: EditTheme? = null
     private var copying = false
-    private var pendingExport: String? = null
 
     private fun str(name: String, fallback: String): String {
         val id = resources.getIdentifier(name, "string", packageName)
@@ -52,7 +52,6 @@ open class ThemePreferences : com.code.ide.storage.FileTransferActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        pendingExport = savedInstanceState?.getString(STATE_EXPORT)
         AppUi.homeBar(this)
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         scroll = ScrollView(this)
@@ -91,10 +90,9 @@ open class ThemePreferences : com.code.ide.storage.FileTransferActivity() {
         scroll.post { scroll.scrollTo(0, ((selected?.top ?: 0) - dp(8f)).coerceAtLeast(0)) }
     }
 
-    // JSON czekający na wybór pliku eksportu i otwarty motyw przetrwają odtworzenie aktywności
+    // otwarty motyw przetrwa odtworzenie aktywności
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        pendingExport?.let { outState.putString(STATE_EXPORT, it) }
         editing?.let { outState.putString(STATE_EDIT, it) }
     }
 
@@ -205,7 +203,7 @@ open class ThemePreferences : com.code.ide.storage.FileTransferActivity() {
         lateinit var editor: EditTheme
         editor = EditTheme(this, t, object : EditTheme.Actions {
             override fun changed() { dirty = true }
-            override fun exportTheme(theme: Theme) = export(theme, editor.name(), editor.author())
+            override fun export() = export(t, editor)
             override fun renamed(name: CharSequence) { title = name.ifEmpty { str("theme_edit", "Edit Theme") } }
         })
         themeEditor = editor
@@ -288,22 +286,17 @@ open class ThemePreferences : com.code.ide.storage.FileTransferActivity() {
             })
     }
 
-    /** Eksport z nazwą i autorem z pól edytora; nazwa pliku = nazwa motywu. */
-    private fun export(t: Theme, themeName: String?, author: String?) {
-        pendingExport = ThemeJson.toJson(t.data(themeName, author))
-        val name = (themeName ?: "theme")
-            .replace(Regex("[^\\p{L}\\p{N} ._-]"), "").trim().ifEmpty { "theme" }
-        createFile(REQUEST_EXPORT, "$name.json")
-    }
-
-    override fun onTransferCancelled(request: Int) { pendingExport = null }
-
-    override fun onCreated(request: Int, uri: android.net.Uri) {
-        val json = pendingExport ?: return
-        pendingExport = null
-        writeAsync(uri, json.toByteArray(Charsets.UTF_8)) { ok ->
-            toast(if (ok) str("theme_exported", "Theme exported") else str("theme_export_error", "Could not save the theme file"))
-        }
+    /** „Eksportuj jako plugin” czyta zapisany motyw, więc niezapisane zmiany wymagają najpierw zapisu. */
+    private fun export(t: Theme, editor: EditTheme) {
+        fun open() = startActivity(Intent(this, PluginExportActivity::class.java).putExtra(PluginExportActivity.EXTRA_ONLY, t.ref))
+        if (!dirty) { open(); return }
+        AppUi.show(AlertDialog.Builder(this)
+            .setMessage(str("plugin_export_save_first", "Save the changes to the theme before exporting?"))
+            .setNegativeButton(str("generic_cancel", "Cancel"), null)
+            .setPositiveButton(str("generic_save", "Save")) { _, _ ->
+                if (ThemeIO.save(this, t, editor.name(), editor.author())) { dirty = false; open() }
+                else toast(str("theme_export_error", "Could not save the theme file"))
+            })
     }
 
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
@@ -311,8 +304,6 @@ open class ThemePreferences : com.code.ide.storage.FileTransferActivity() {
     companion object {
         /** Intencja do wyboru motywu (lista kart bez edycji): [Preferences] → Motyw. */
         const val EXTRA_PICK = "pick_theme"
-        private const val REQUEST_EXPORT = 0x7e01
-        private const val STATE_EXPORT = "pending_export"
         private const val STATE_EDIT = "editing_theme"
     }
 }

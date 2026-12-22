@@ -167,6 +167,9 @@ K/plugin/PluginArchive.kt|3.0.0 PLUG-CORE: ZIP → katalog (unpack: limity w loc
 K/plugin/PluginGraph.kt|3.0.0 PLUG-CORE: zależności składni między pluginami (największy punkt stały, cykle działają), dependents
 K/plugin/PluginStore.kt|3.0.0 PLUG-CORE: magazyn <id>/content + state.json + index.json; stage/commit/remove/setEnabled, zmiany użytkownika i ich przeniesienie przy aktualizacji, layers dla snippetów, pluginy zintegrowane
 K/plugin/Plugins.kt|3.0.0: jeden PluginStore na proces, pluginy wbudowane z plugins.bin, odwołania plugin:<id>/<klucz>, czcionki pluginów (fonts, themeFont, fontSource), changed() po każdej zmianie (tryby na nowo)
+K/plugin/PluginsActivity.kt|3.0.0 PLUG-UI: ekran Pluginy (import ZIP w tle → `staged` → okno podsumowania, lista, szczegóły z EXTRA_ID, „Zaimportowane wcześniej” z EXTRA_LEGACY); message() = opis PluginError (kompletność napisów sprawdza check_plugin_errors w apply.py)
+K/plugin/PluginExport.kt|3.0.0 PLUG-UI: „Eksportuj jako plugin” bez Androida – manifest i pliki z własnych motywów, snippetów, bloków oraz czcionek i trybów z 2.x
+K/plugin/PluginExportActivity.kt|3.0.0 PLUG-UI: ekran eksportu (EXTRA_ONLY = jeden motyw); ZIP w cache sprawdzany przez PluginArchive.unpack przed zapisem
 K/emmet/SnippetLayers.kt|3.0.0: własne snippety + warstwy pluginów (effective, origin, conflicts, split zapisu na warstwy)
 android/3.0.0/patches/apply.py add_activities|ekrany dopisywane do AndroidManifest.xml bazy (ACTIVITIES)
-android/3.0.0/test/|3.0.0: testy w osobnych plikach (PreviewTests, MarkdownTests, PluginTests, PluginStoreTests, PluginDataTests), wołane z HostTests.main
+android/3.0.0/test/|3.0.0: testy w osobnych plikach (PreviewTests, MarkdownTests, PluginTests, PluginStoreTests, PluginDataTests, PluginExportTests), wołane z HostTests.main

@@ -54,3 +54,8 @@
 54|n|3.0.0|snippety|Przytrzymanie wpisu z pluginu usuwa go, „Cofnij” przywraca go z nazwą pluginu; usunięcie wpisu, pod którym jest inny o tym samym skrócie, mówi, co teraz działa, i wpis zostaje na liście
 55|n|3.0.0|snippety|Grupa z wpisami zwykłymi i tylko do odczytu: zmiana nazwy przenosi tylko zwykłe (z komunikatem), usunięcie zostawia tylko do odczytu; grupa samych wpisów tylko do odczytu nie ma „⋮”
 56|n|3.0.0|snippety|Nowy wpis ze skrótem zajętym przez plugin: błąd z nazwą pluginu; w menu list nie ma importu ani eksportu JSON; obrót ekranu w formularzu nie gubi wpisanego tekstu
+57|n|3.0.0|pluginy|Pluginy → ⋮ → „Eksportuj jako plugin”: motyw z czcionką własną i Google, snippety i bloki → „Utwórz plik” → ZIP; po imporcie na drugim telefonie (lub po usunięciu oryginałów) motyw ma te same kolory i czcionki, a wpisy swoje grupy
+58|n|3.0.0|pluginy|Ekran eksportu: obrót nie gubi pól ani zaznaczeń; puste sekcje ukryte; bez własnych elementów komunikat; autor podpowiadany przy następnym eksporcie; anulowanie „Utwórz plik” nic nie zostawia
+59|n|3.0.0|motywy|Edycja motywu własnego → Eksportuj: przy niezapisanych zmianach pytanie o zapis, potem ekran eksportu z zaznaczonym tylko tym motywem i jego nazwą; motyw z pluginu bez przycisku Eksportuj; ekran Motywy bez importu
+60|n|3.0.0|pluginy|Tryb zaimportowany w 2.x (wzorzec wpisany ręcznie) → eksport → usunięcie trybu → import pluginu: plik z tym rozszerzeniem nadal dostaje tę składnię
+61|n|3.0.0|pluginy|Eksport z nazwą i autorem pluginu wbudowanego, z pustą nazwą i z ponad 10 czcionkami: zrozumiały komunikat, okno „Utwórz plik” się nie otwiera

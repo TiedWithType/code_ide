@@ -34,7 +34,8 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
 
     interface Actions {
         fun changed()
-        fun exportTheme(theme: Theme)
+        /** „Eksportuj” (tylko motyw własny). */
+        fun export()
         /** Zmiana nazwy w polu edytora (tytuł ekranu). */
         fun renamed(name: CharSequence) {}
     }
@@ -114,10 +115,10 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
         }
 
         val tools = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.END }
-        tools.addView(Button(context, null, android.R.attr.borderlessButtonStyle).apply {
+        if (theme.isOwn) tools.addView(Button(context, null, android.R.attr.borderlessButtonStyle).apply {
             text = str("theme_export", "Export")
             setTextColor(AppUi.fill(context))
-            setOnClickListener { actions.exportTheme(theme) }
+            setOnClickListener { actions.export() }
         })
         val base = ThemeIO.origin(context, theme)
         if (base != null) tools.addView(Button(context, null, android.R.attr.borderlessButtonStyle).apply {

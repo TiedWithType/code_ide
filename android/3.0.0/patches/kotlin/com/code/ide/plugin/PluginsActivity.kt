@@ -5,6 +5,7 @@ import android.content.DialogInterface
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
@@ -78,7 +79,13 @@ class PluginsActivity : FileTransferActivity() {
         super.onDestroy()
     }
 
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        if (main) menu.add(0, M_EXPORT, 0, t("plugin_export_title")).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+        return true
+    }
+
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == M_EXPORT) { startActivity(Intent(this, PluginExportActivity::class.java)); return true }
         if (item.itemId == android.R.id.home) { finish(); return true }
         return super.onOptionsItemSelected(item)
     }
@@ -316,6 +323,7 @@ class PluginsActivity : FileTransferActivity() {
         private const val EXTRA_ID = "com.code.ide.plugin.id"
         private const val EXTRA_LEGACY = "com.code.ide.plugin.legacy"
         private const val REQ_IMPORT = 1
+        private const val M_EXPORT = 1
         private val ZIP_TYPES = arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")
         private val KINDS = listOf("themes", "fonts", "syntax", "snippets", "blocks")
 

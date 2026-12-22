@@ -43,6 +43,7 @@ class SnippetData {
     // ---------------------------------------------------------------- zapytania
 
     fun count(): Int = snippets.values.sumOf { it.size }
+    fun countKind(kind: String): Int = snippets.values.sumOf { m -> m.values.count { it.kind == kind } }
     fun count(mode: String): Int = snippets[mode]?.size ?: 0
     fun count(mode: String, group: String): Int = snippets[mode]?.values?.count { it.group == group } ?: 0
     fun count(mode: String, kind: String?, group: String?): Int =

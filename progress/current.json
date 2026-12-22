@@ -1,7 +1,7 @@
 {
  "last_commit": "a5ea3d5",
  "current_commit": "",
- "progress": 50,
+ "progress": 66,
  "step_1": {
   "desc": "SW1 (3.0.0): przełączniki w wyglądzie i kolorach systemu – AppUi.switch we wszystkich miejscach; BTN2: ten sam kolor w tle głównych przycisków i ramkach pól; BTN3: także ikony (bez paska edytora), teksty przycisków i nagłówki sekcji; ICON1: wyrównana grubość 5 ikon ic_sheet_*; kod, check_apk i build testowy e9e58520 gotowe",
   "done": true,
@@ -9,7 +9,7 @@
   "release": "3.0.0"
  },
  "step_2": {
-  "desc": "3.0.0 etap 1: test na telefonie APK 1 – DEVICE_TESTS 32–43",
+  "desc": "3.0.0: test na telefonie APK 1 i APK 2 – DEVICE_TESTS 32–61",
   "done": false,
   "source": "owner 2026-12-21 (zrzuty Ustawień; „apka ma stare przełączniki…”, „ikona aktualizacji odstaje od reszty”)",
   "release": "3.0.0"
@@ -28,7 +28,7 @@
  },
  "step_5": {
   "desc": "PLUG-UI: ekran Pluginy, podpięcie list, „Eksportuj jako plugin”, przejęcie danych 2.x, usunięcie ręcznego importu, APK 2",
-  "done": false,
+  "done": true,
   "source": "owner 2026-12-22 (projekt 3.0.0 “Typecase” zaakceptowany)",
   "release": "3.0.0"
  },
