@@ -88,7 +88,8 @@ class PluginExportActivity : FileTransferActivity() {
 
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(ScrollView(this).apply { addView(content) }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
-        if (all.isEmpty()) content.addView(ListRows.note(this, t("empty")))
+        ListRows.cards(sections)
+        if (all.isEmpty()) { content.addView(ListRows.note(this, t("empty"))); ListRows.cards(content) }
         else {
             val theme = themes.firstOrNull { it.ref == only }
             fun value(key: String, initial: String?) = state?.getString(key) ?: initial.orEmpty()

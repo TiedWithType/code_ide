@@ -41,7 +41,7 @@ Edit UTF-8 text and code with tabs, undo/redo, line actions (move, duplicate, so
 No code completion, linting, building or running code; no Git (pair it with a Git app), terminal or search across files; no editing of non-UTF-8 files or files over 1 MB; no split view, multiple cursors or code folding. Planned for 2.x: select next occurrence, jump to matching bracket, JSON formatting, symbol navigation.
 
 ### Plugins
-Themes, fonts, syntax modes, Emmet snippets and code blocks are added as one ZIP: **Settings → Plugins → Import plugin (ZIP)**. Your own can be saved there with **⋮ → Export as plugin**. Ready-made plugins, instructions and the file format: [docs/README.md](docs/README.md).
+Themes, fonts, syntax modes, Emmet snippets and code blocks are added as one ZIP: **Settings → Plugins → Import plugin (ZIP)**. Your own can be saved there with **Export as plugin**. Ready-made plugins, instructions and the file format: [docs/README.md](docs/README.md).
 
 - [Starter pack](docs/plugins/starter-pack.zip) – 5 themes, 4 syntax modes, 69 Emmet snippets, 135 code blocks
 - [Preset](docs/plugins/preset.zip) – 137 snippets and blocks for 12 languages
@@ -94,7 +94,7 @@ Edycja tekstu i kodu UTF-8 w kartach, cofanie/ponawianie, akcje na liniach (prze
 Bez podpowiadania kodu, lintowania, budowania i uruchamiania; bez Gita (używaj z aplikacją Git), terminala i szukania w wielu plikach; bez edycji plików spoza UTF-8 i plików ponad 1 MB; bez podziału ekranu, wielu kursorów i zwijania kodu. W planie 2.x: zaznacz następne wystąpienie, skok do pary nawiasu, formatowanie JSON, nawigacja po symbolach.
 
 ### Pluginy
-Motywy, czcionki, składnie, snippety Emmet i bloki kodu dodaje się jednym plikiem ZIP: **Ustawienia → Pluginy → Importuj plugin (ZIP)**. Własne zapiszesz tam przez **⋮ → Eksportuj jako plugin**. Gotowe pluginy, instrukcja i format plików: [docs/README.md](docs/README.md#polski).
+Motywy, czcionki, składnie, snippety Emmet i bloki kodu dodaje się jednym plikiem ZIP: **Ustawienia → Pluginy → Importuj plugin (ZIP)**. Własne zapiszesz tam przez **Eksportuj jako plugin**. Gotowe pluginy, instrukcja i format plików: [docs/README.md](docs/README.md#polski).
 
 - [Pakiet startowy](docs/plugins/starter-pack.zip) – 5 motywów, 4 składnie, 69 snippetów Emmet, 135 bloków kodu
 - [Preset](docs/plugins/preset.zip) – 137 snippetów i bloków dla 12 języków

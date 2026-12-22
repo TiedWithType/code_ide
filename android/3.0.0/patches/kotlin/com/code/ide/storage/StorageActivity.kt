@@ -84,6 +84,7 @@ class StorageActivity : Activity() {
                 all.sub.text = AppUi.text(this, "storage_clear_all_summary", SafTrees.size(d))
             }
         }, "app-space").start()
+        ListRows.cards(list)
         AppUi.applyFont(list)
     }
 

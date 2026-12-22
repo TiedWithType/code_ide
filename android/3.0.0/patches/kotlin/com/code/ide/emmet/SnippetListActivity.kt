@@ -110,6 +110,7 @@ abstract class SnippetListActivity : Activity() {
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val p = dp(12)
         val list = ListView(this)
+        ListRows.cardList(list)
         adapter = Adapter()
         list.adapter = adapter
         list.setOnItemClickListener { _, _, position, _ -> rows[position].click?.invoke() }
@@ -369,9 +370,13 @@ abstract class SnippetListActivity : Activity() {
             val r = rows[i]
             val view = if (r.type == R_NOTE) ListRows.note(this@SnippetListActivity, r.title) else rowView(r)
             AppUi.applyFont(view)
-            return view
+            return ListRows.cardItem(view, first = starts(i), last = i == rows.lastIndex || starts(i + 1), top = i == 0)
         }
     }
+
+    /** Początek grupy kart: rozwinięty język ma własną grupę, zwinięte obok siebie są w jednej. */
+    private fun starts(i: Int): Boolean =
+        i == 0 || rows[i].level == 0 && (rows[i].open == true || rows[i - 1].level > 0 || rows[i - 1].open == true)
 
     /** Wiersz drzewa: jak wiersze Ustawień (16/13 sp, 64 dp), wcięty o poziom, ze strzałką albo „⋮”. */
     private fun rowView(r: Row): View {

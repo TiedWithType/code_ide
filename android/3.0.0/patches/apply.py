@@ -454,7 +454,7 @@ FEATURE_STRINGS = {
         'snip_deleted_plugin': 'Deleted. The entry from the plugin %1$s is used now.', 'snip_deleted_own': 'Deleted. Your own entry is used now.',
         'snip_undo_stale': 'Cannot undo – the list has changed since then',
         # 3.0.0 eksport jako plugin
-        'plugin_export_title': 'Export as plugin', 'plugin_export_action': 'Export', 'plugin_export_name': 'Name', 'plugin_export_author': 'Author',
+        'plugin_export_title': 'Export as plugin', 'plugin_export_summary': 'Your themes, snippets and code blocks in one ZIP', 'plugin_export_action': 'Export', 'plugin_export_name': 'Name', 'plugin_export_author': 'Author',
         'plugin_export_version': 'Version', 'plugin_export_description': 'Description (optional)', 'plugin_export_themes': 'Themes',
         'plugin_export_snippets': 'Snippets', 'plugin_export_font': 'Font', 'plugin_export_syntax': 'Syntax',
         'plugin_export_empty': 'Nothing to export yet. Create your own theme, snippet or code block first.',
@@ -530,7 +530,7 @@ FEATURE_STRINGS = {
         'snip_deleted_plugin': 'Usunięto. Teraz działa wpis z pluginu %1$s.', 'snip_deleted_own': 'Usunięto. Teraz działa Twój własny wpis.',
         'snip_undo_stale': 'Nie można cofnąć – lista zmieniła się od tego czasu',
         # 3.0.0 eksport jako plugin
-        'plugin_export_title': 'Eksportuj jako plugin', 'plugin_export_action': 'Eksportuj', 'plugin_export_name': 'Nazwa',
+        'plugin_export_title': 'Eksportuj jako plugin', 'plugin_export_summary': 'Twoje motywy, snippety i bloki kodu w jednym pliku ZIP', 'plugin_export_action': 'Eksportuj', 'plugin_export_name': 'Nazwa',
         'plugin_export_author': 'Autor', 'plugin_export_version': 'Wersja', 'plugin_export_description': 'Opis (opcjonalnie)',
         'plugin_export_themes': 'Motywy', 'plugin_export_snippets': 'Snippety', 'plugin_export_font': 'Czcionka', 'plugin_export_syntax': 'Składnia',
         'plugin_export_empty': 'Nie ma jeszcze nic do eksportu. Najpierw utwórz własny motyw, snippet albo blok kodu.',
@@ -732,11 +732,15 @@ def icon_weight(R):
     print(f'  ikony: grubość kresek w {len(SHEET_ICONS)} ikonach')
 
 
-PLUGIN_ICON = """<?xml version="1.0" encoding="utf-8"?>
+ICON = """<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24.0dip" android:height="24.0dip" android:viewportWidth="24.0" android:viewportHeight="24.0">
-    <path android:fillColor="@color/icon_normal" android:pathData="M10.5,4.5c0.28,0 0.5,0.22 0.5,0.5v2h6v6h2c0.28,0 0.5,0.22 0.5,0.5s-0.22,0.5 -0.5,0.5h-2v6h-2.12c-0.68,-1.75 -2.39,-3 -4.38,-3s-3.7,1.25 -4.38,3H4v-2.12c1.75,-0.68 3,-2.39 3,-4.38 0,-1.99 -1.24,-3.7 -2.99,-4.38L4,7h6V5c0,-0.28 0.22,-0.5 0.5,-0.5m0,-2C9.12,2.5 8,3.62 8,5H4c-1.1,0 -1.99,0.9 -1.99,2v3.8h0.29c1.49,0 2.7,1.21 2.7,2.7s-1.21,2.7 -2.7,2.7H2V20c0,1.1 0.9,2 2,2h3.8v-0.3c0,-1.49 1.21,-2.7 2.7,-2.7s2.7,1.21 2.7,2.7v0.3H17c1.1,0 2,-0.9 2,-2v-4c1.38,0 2.5,-1.12 2.5,-2.5S20.38,11 19,11V7c0,-1.1 -0.9,-2 -2,-2h-4c0,-1.38 -1.12,-2.5 -2.5,-2.5z"/>
+    <path android:fillColor="@color/icon_normal" android:pathData="%s"/>
 </vector>
 """
+NEW_ICONS = {   # Material „extension” (Ustawienia → Pluginy) i „upload” (Pluginy → Eksportuj)
+    'ic_plugin': 'M10.5,4.5c0.28,0 0.5,0.22 0.5,0.5v2h6v6h2c0.28,0 0.5,0.22 0.5,0.5s-0.22,0.5 -0.5,0.5h-2v6h-2.12c-0.68,-1.75 -2.39,-3 -4.38,-3s-3.7,1.25 -4.38,3H4v-2.12c1.75,-0.68 3,-2.39 3,-4.38 0,-1.99 -1.24,-3.7 -2.99,-4.38L4,7h6V5c0,-0.28 0.22,-0.5 0.5,-0.5m0,-2C9.12,2.5 8,3.62 8,5H4c-1.1,0 -1.99,0.9 -1.99,2v3.8h0.29c1.49,0 2.7,1.21 2.7,2.7s-1.21,2.7 -2.7,2.7H2V20c0,1.1 0.9,2 2,2h3.8v-0.3c0,-1.49 1.21,-2.7 2.7,-2.7s2.7,1.21 2.7,2.7v0.3H17c1.1,0 2,-0.9 2,-2v-4c1.38,0 2.5,-1.12 2.5,-2.5S20.38,11 19,11V7c0,-1.1 -0.9,-2 -2,-2h-4c0,-1.38 -1.12,-2.5 -2.5,-2.5z',
+    'ic_plugin_export': 'M18,15v3H6v-3H4v3c0,1.1 0.9,2 2,2h12c1.1,0 2,-0.9 2,-2v-3h-2zM7,9l1.41,1.41L11,7.83V16h2V7.83l2.59,2.58L17,9l-5,-5 -5,5z',
+}
 
 
 def main(root, patch):
@@ -751,7 +755,7 @@ def main(root, patch):
     buf1_remove_smali(R)
     plugins_pack(R, repo)
     icon_weight(R)
-    (R/'res/drawable/ic_plugin.xml').write_text(PLUGIN_ICON, encoding='utf-8')   # Ustawienia → Pluginy (Material „extension”)
+    for n, d in NEW_ICONS.items(): (R/f'res/drawable/{n}.xml').write_text(ICON % d, encoding='utf-8')
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     (R/'assets/colorpicker/index.html').write_bytes((P/'assets/colorpicker/index.html').read_bytes())
     for f in sorted((P/'assets/help').rglob('*.html')):   # pomoc (strony z repo zastępują strony bazy)

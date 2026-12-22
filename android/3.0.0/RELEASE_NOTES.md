@@ -14,6 +14,7 @@ Code IDE 3.0.0 adds plugins: themes, fonts, syntax modes, Emmet snippets and cod
 - **Preview:** Markdown and SVG open inside the app, also with unsaved changes. HTML still opens in the browser.
 - **Deleting a group** of snippets or code blocks deletes its entries too, after a question, and can be undone.
 - **Look:** switches, main buttons, text field frames and icons use the system colour.
+- **Settings:** options are grouped into cards, and Plugins has its own place under Editor.
 
 ### What changes for you
 
@@ -34,6 +35,7 @@ Code IDE 3.0.0 wprowadza pluginy: motywy, czcionki, składnie, snippety Emmet i 
 - **Podgląd:** Markdown i SVG otwierają się w aplikacji, także z niezapisanymi zmianami. HTML nadal otwiera się w przeglądarce.
 - **Usuwanie grupy** snippetów albo bloków kodu usuwa też jej wpisy, po pytaniu, i można je cofnąć.
 - **Wygląd:** przełączniki, główne przyciski, ramki pól tekstowych i ikony mają kolor systemu.
+- **Ustawienia:** opcje są pogrupowane w karty, a Pluginy mają własne miejsce pod Edytorem.
 
 ### Co się zmienia
 

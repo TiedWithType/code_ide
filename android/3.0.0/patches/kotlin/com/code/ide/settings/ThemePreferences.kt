@@ -6,8 +6,6 @@ import android.app.AlertDialog
 import android.content.DialogInterface
 import android.content.Intent
 import android.os.Bundle
-import android.util.TypedValue
-import android.view.Gravity
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
@@ -27,6 +25,7 @@ import com.code.ide.theme.ThemeFonts
 import com.code.ide.theme.ThemeRef
 import com.code.ide.util.CustomFonts
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.ListRows
 
 /**
  * Motywy (M4d): lista własnych i z pluginów z podglądem i akcjami (nowy, kopia), a po wybraniu motywu jego edytor w tym samym
@@ -73,7 +72,7 @@ open class ThemePreferences : Activity() {
         title = if (copy) str("theme_copy_builtin", "Copy theme…") else str("pref_theme", "Theme")
         while (root.childCount > 1) root.removeViewAt(1)
         val current = Theme.current(this)
-        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(8f), 0, dp(8f)) }
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16f), dp(8f), dp(16f), dp(8f)) }
         var selected: View? = null
         for (t in Theme.all(this)) {
             if (copy && t.readonly) continue
@@ -122,7 +121,7 @@ open class ThemePreferences : Activity() {
         back.set(false)
         title = str("pref_custom_theme", "Custom themes")
         while (root.childCount > 1) root.removeViewAt(1)
-        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(4f), 0, dp(8f)) }
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         list.addView(action(str("theme_create", "Create Theme"), null) { create() })
         list.addView(action(str("theme_copy_builtin", "Copy theme…"), str("theme_copy_builtin_summary", "")) { showThemes(true) })
         val own = Theme.own(this)
@@ -133,6 +132,7 @@ open class ThemePreferences : Activity() {
             list.addView(header(plugin))
             for (t in themes) list.addView(themeRow(t) { openTheme(t.ref) })
         }
+        ListRows.cards(list)
         scroll.removeAllViews()
         scroll.addView(list)
         scroll.scrollTo(0, 0)
@@ -150,35 +150,13 @@ open class ThemePreferences : Activity() {
     private fun primary() = color("text_primary", android.R.attr.textColorPrimary)
     private fun secondary() = color("text_secondary", android.R.attr.textColorSecondary)
 
-    private fun selectable(v: View) {
-        val a = obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
-        v.background = a.getDrawable(0); a.recycle()
-        v.isClickable = true
-    }
+    private fun action(title: String, summary: String?, run: () -> Unit) = ListRows.row(this, null, title, summary, click = run).view
 
-    private fun action(title: String, summary: String?, run: () -> Unit) = LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL
-        minimumHeight = dp(56f)
-        gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
-        selectable(this)
-        setOnClickListener { run() }
-        addView(TextView(context).apply { text = title; setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); setTextColor(primary()) })
-        if (!summary.isNullOrEmpty()) addView(TextView(context).apply {
-            text = summary; setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f); setTextColor(secondary())
-        })
-    }
-
-    private fun header(label: String) = TextView(this).apply {
-        text = label
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-        setTextColor(AppUi.fill(context))   // jak nagłówki w Ustawieniach
-        setPadding(dp(16f), dp(20f), dp(16f), dp(6f))
-    }
+    private fun header(label: String) = ListRows.header(this, label)
 
     /** Wiersz listy: ta sama karta w wyborze motywu, na liście i w edytorze. */
     private fun themeRow(t: Theme, selected: Boolean = false, click: () -> Unit) = LinearLayout(this).apply {
-        setPadding(dp(16f), dp(6f), dp(16f), dp(6f))
+        setPadding(0, dp(6f), 0, dp(6f))
         addView(ThemeCard(context).bind(t, t.name, selected, author = t.author).apply {
             setOnClickListener { click() }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))

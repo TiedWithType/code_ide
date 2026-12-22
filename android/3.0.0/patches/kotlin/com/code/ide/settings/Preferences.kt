@@ -96,6 +96,7 @@ class Preferences : Activity() {
             else -> root()
         }
         updateDependents()
+        ListRows.cards(list)
         AppUi.applyFont(list)
         list.requestFocus()
     }
@@ -106,6 +107,7 @@ class Preferences : Activity() {
         link("ic_menu_view", "pref_cat_appearance", "pref_cat_appearance_summary") { open(APPEARANCE) }
         link("ic_menu_edit", "pref_cat_editor", "pref_cat_editor_summary") { open(EDITOR) }
         link("ic_plugin", "plugins_title", "plugins_summary") { startActivity(Intent(this, PluginsActivity::class.java)) }
+        gap()
         link("ic_menu_sort_alphabetically", "pref_cat_shortcuts", "pref_cat_shortcuts_summary") { open(SHORTCUTS) }
         link("ic_assist_emmet", "snip_section_emmet", "pref_emmet_list_summary") {
             startActivity(Intent(this, EmmetSnippetsActivity::class.java))
@@ -113,6 +115,7 @@ class Preferences : Activity() {
         link("ic_assist_snippet", "snip_section_blocks", "pref_blocks_list_summary") {
             startActivity(Intent(this, CodeBlocksActivity::class.java))
         }
+        gap()
         link("ic_fs_app", "storage_title", "storage_summary") { startActivity(Intent(this, StorageActivity::class.java)) }
         link("ic_sheet_update", "update_title", "update_summary") { open(UPDATES) }
         link("ic_help", "pref_help", "pref_help_summary") { startActivity(Intent(this, HelpPageViewer::class.java)) }
@@ -134,9 +137,11 @@ class Preferences : Activity() {
             notes = text
             notesRow.sub.text = com.code.ide.update.Markdown.plain(text)
         }
+        gap()
         choice(Updater.KEY_MODE, Updater.MODE_ASK, "update_mode", "update_mode",
             arrayOf(t("update_mode_ask"), t("update_mode_auto")), arrayOf(Updater.MODE_ASK, Updater.MODE_AUTO))
         switch(Updater.KEY_ON_START, true, "update_on_start", "update_on_start_on", "update_on_start_off")
+        gap()
         val last = Updater.lastCheck(this)
         lateinit var status: Row
         status = row("ic_sheet_update", t("update_check_now"),
@@ -160,6 +165,7 @@ class Preferences : Activity() {
         link(null, "pref_custom_theme", "pref_custom_theme_summary") {
             startActivity(Intent(this, ThemePreferences::class.java))
         }
+        gap()
         // Czcionka edytora
         FontUtils.selected(this)   // nazwa z 2.x („DM Mono”) → czcionka z pluginu
         val custom = CustomFonts.list(this)
@@ -170,6 +176,7 @@ class Preferences : Activity() {
             face = { FontUtils.getTypeface(this, values[it]) },
             gate = { v, done -> com.code.ide.util.GoogleFonts.gate(this, v, done) }) { }
         number(FontUtils.SIZE_KEY, FontUtils.SIZE_DEFAULT, "pref_font_size", "pref_select_font_size")
+        gap()
         switch("infoPanel", false, "pref_info_panel", "pref_info_panel_active", "pref_info_panel_inactive")
         switch("lowProfile", false, "pref_low_profile", "pref_low_profile_active", "pref_low_profile_inactive")
     }
@@ -179,22 +186,26 @@ class Preferences : Activity() {
         switch("syntaxHighlight", true, "pref_syntax_highlighting", "pref_syntax_highlighting_active",
             "pref_syntax_highlighting_inactive")
         switch("lineWrap", true, "pref_line_wrap", "pref_line_wrap_active", "pref_line_wrap_inactive")
-        switch("extraKeys", false, "pref_extra_keys", "pref_extra_keys_active", "pref_extra_keys_inactive")
-        switch(ExtraRow.PREF, true, "pref_action_keys", "pref_action_keys_active", "pref_action_keys_inactive")
+        gap()
         switch("readOnly", false, "pref_read_only", "pref_read_only_active", "pref_read_only_inactive")
         switch("spellCheck", false, "pref_spell_check", "pref_spell_check_active", "pref_spell_check_inactive")
-        switch("spaceTab", false, "pref_space_tab", "pref_space_tab_active", "pref_space_tab_inactive")
+        gap()
+        switch("extraKeys", false, "pref_extra_keys", "pref_extra_keys_active", "pref_extra_keys_inactive")
+        switch(ExtraRow.PREF, true, "pref_action_keys", "pref_action_keys_active", "pref_action_keys_inactive")
+        gap()
         // asystent Emmet / bloków (dawniej na ekranie snippetów)
         val emmetPrefs = getSharedPreferences(EmmetSnippets.PREFS, 0)
         switch("suggestions", true, "pref_emmet_suggestions", "pref_emmet_suggestions_active", "pref_emmet_suggestions_inactive",
             store = emmetPrefs) { EditorAssist.dismiss(this) }
         switch("pairs", true, "pref_emmet_pairs", "pref_emmet_pairs_active", "pref_emmet_pairs_inactive",
             store = emmetPrefs) { EditorAssist.dismiss(this) }
-        // przełączniki → znak końca wiersza → liczby
-        choice("lineBreak", "linux", "pref_line_break", "pref_line_break",
-            arrayOf("Linux (\\n)", "Windows (\\r\\n)", "Mac OS (\\r)"), arrayOf("linux", "windows", "mac"))
+        gap()
+        switch("spaceTab", false, "pref_space_tab", "pref_space_tab_active", "pref_space_tab_inactive")
         number("spaceTabSize", "2", "pref_space_tab_size", "pref_space_tab_size",
             dependsOn = "spaceTab")
+        choice("lineBreak", "linux", "pref_line_break", "pref_line_break",
+            arrayOf("Linux (\\n)", "Windows (\\r\\n)", "Mac OS (\\r)"), arrayOf("linux", "windows", "mac"))
+        gap()
         number("undoLevel", "100", "pref_undo_level", "pref_undo_level")
         number("highlightSize", "50", "pref_highlight_size", "pref_highlight_size")
     }
@@ -328,8 +339,7 @@ class Preferences : Activity() {
     }
 
     private fun link(icon: String?, title: String, summary: String, click: () -> Unit) {
-        val v = row(icon, t(title), t(summary), null, click = click).view
-        if (page == null) v.setPadding(v.paddingLeft, dp(16), v.paddingRight, dp(16))   // menu główne: większe odstępy
+        row(icon, t(title), t(summary), null, click = click)
     }
 
     private fun shortcut(s: ShortcutItem) {
@@ -346,7 +356,7 @@ class Preferences : Activity() {
         for ((key, view) in dependents) {
             val on = prefs.getBoolean(key, false)
             enable(view, on)
-            view.alpha = if (on) 1f else 0.4f
+            ListRows.dim(view, on)
         }
     }
 
@@ -368,6 +378,9 @@ class Preferences : Activity() {
     // --- widoki ----------------------------------------------------------------------------------------------
 
     private fun dp(v: Int) = Ui.dp(this, v)
+
+    /** Koniec grupy kart na stronie bez nagłówków. */
+    private fun gap() = list.addView(ListRows.gap(this))
 
     private fun header(key: String) {
         list.addView(ListRows.header(this, t(key)))

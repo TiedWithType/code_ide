@@ -5,7 +5,6 @@ import android.content.DialogInterface
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
@@ -85,13 +84,7 @@ class PluginsActivity : FileTransferActivity() {
         super.onDestroy()
     }
 
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        if (main) menu.add(0, M_EXPORT, 0, t("plugin_export_title")).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
-        return true
-    }
-
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == M_EXPORT) { startActivity(Intent(this, PluginExportActivity::class.java)); return true }
         if (item.itemId == android.R.id.home) { finish(); return true }
         return super.onOptionsItemSelected(item)
     }
@@ -103,6 +96,7 @@ class PluginsActivity : FileTransferActivity() {
             id != null -> Plugins.store(this).find(id!!)?.let(::details) ?: run { finish(); return }
             else -> overview()
         }
+        ListRows.cards(list)
         AppUi.applyFont(list)
     }
 
@@ -112,6 +106,7 @@ class PluginsActivity : FileTransferActivity() {
         row("ic_fs_saf_add", t("plugins_import"), t(if (busy) "plugins_checking" else "plugins_import_summary")) {
             if (!busy && !pickFile(REQ_IMPORT, ZIP_TYPES)) toast(t("plugin_err_read"))
         }
+        row("ic_plugin_export", t("plugin_export_title"), t("plugin_export_summary")) { startActivity(Intent(this, PluginExportActivity::class.java)) }
         header("plugins_installed")
         for (p in Plugins.store(this).list()) {
             val m = p.manifest
@@ -195,7 +190,7 @@ class PluginsActivity : FileTransferActivity() {
         snippets("plugins_snippets", p.current, SnippetData.KIND_EMMET)
         snippets("plugins_blocks", p.current, SnippetData.KIND_TEXT)
         if (!m.integrated) list.addView(Ui.button(this, t("plugins_remove"), AppUi.BTN_DESTRUCTIVE) { confirmRemove(p) },
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(dp(16), dp(24), dp(16), dp(24)) })
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, dp(24), 0, dp(8)) })
     }
 
     private fun section(title: String, items: List<Pair<String, String?>>) {
@@ -347,7 +342,6 @@ class PluginsActivity : FileTransferActivity() {
         private const val EXTRA_ID = "com.code.ide.plugin.id"
         private const val EXTRA_LEGACY = "com.code.ide.plugin.legacy"
         private const val REQ_IMPORT = 1
-        private const val M_EXPORT = 1
         private val ZIP_TYPES = arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")
         private val KINDS = listOf("themes", "fonts", "syntax", "snippets", "blocks")
 

@@ -23,7 +23,7 @@ Requires Code IDE **3.0.0** or newer. Earlier versions import single JSON and XM
 A plugin is installed whole or not at all; an error names the file and the reason. Importing a plugin with the same name and author updates it. In **Plugins** you can turn it off, see what is in it and remove it with everything it added. Install the starter pack or the preset, not both – they share shortcuts.
 
 ### Your own plugin
-Easiest: make themes, snippets and code blocks in the app, then **Plugins → ⋮ → Export as plugin**. By hand: a ZIP with `manifest.json` in the main folder (or in its only folder) and files in fixed folders:
+Easiest: make themes, snippets and code blocks in the app, then **Plugins → Export as plugin**. By hand: a ZIP with `manifest.json` in the main folder (or in its only folder) and files in fixed folders:
 
 ```
 manifest.json
@@ -78,7 +78,7 @@ Wymaga Code IDE **3.0.0** lub nowszego. Starsze wersje importują pojedyncze pli
 Plugin instaluje się w całości albo wcale; błąd podaje plik i powód. Import pluginu o tej samej nazwie i autorze go aktualizuje. W **Pluginach** możesz go wyłączyć, obejrzeć zawartość i usunąć razem ze wszystkim, co dodał. Zainstaluj pakiet startowy albo preset, nie oba – mają wspólne skróty.
 
 ### Własny plugin
-Najprościej: utwórz motywy, snippety i bloki w aplikacji, potem **Pluginy → ⋮ → Eksportuj jako plugin**. Ręcznie: ZIP z `manifest.json` w folderze głównym (albo w jedynym folderze) i plikami w stałych folderach – układ i przykład manifestu są w części angielskiej.
+Najprościej: utwórz motywy, snippety i bloki w aplikacji, potem **Pluginy → Eksportuj jako plugin**. Ręcznie: ZIP z `manifest.json` w folderze głównym (albo w jedynym folderze) i plikami w stałych folderach – układ i przykład manifestu są w części angielskiej.
 
 - Wymagane: `name`, `author`, `version` i co najmniej jedno pole z plikami. Nazwy widać w aplikacji, wartości to nazwy plików. Pliki spoza manifestu są pomijane.
 - **`fonts`**: plik albo `google:<Rodzina>[:<grubość 100–900>[:italic]]`, pobierana przy pierwszym użyciu (wymaga usług Google Play).

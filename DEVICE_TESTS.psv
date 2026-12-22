@@ -54,7 +54,7 @@
 54|n|3.0.0|snippety|Przytrzymanie wpisu z pluginu usuwa go, „Cofnij” przywraca go z nazwą pluginu; usunięcie wpisu, pod którym jest inny o tym samym skrócie, mówi, co teraz działa, i wpis zostaje na liście
 55|n|3.0.0|snippety|Grupa z wpisami zwykłymi i tylko do odczytu: zmiana nazwy przenosi tylko zwykłe (z komunikatem), usunięcie zostawia tylko do odczytu; grupa samych wpisów tylko do odczytu nie ma „⋮”
 56|n|3.0.0|snippety|Nowy wpis ze skrótem zajętym przez plugin: błąd z nazwą pluginu; w menu list nie ma importu ani eksportu JSON; obrót ekranu w formularzu nie gubi wpisanego tekstu
-57|n|3.0.0|pluginy|Pluginy → ⋮ → „Eksportuj jako plugin”: motyw z czcionką własną i Google, snippety i bloki → „Utwórz plik” → ZIP; po imporcie na drugim telefonie (lub po usunięciu oryginałów) motyw ma te same kolory i czcionki, a wpisy swoje grupy
+57|n|3.0.0|pluginy|Pluginy → „Eksportuj jako plugin”: motyw z czcionką własną i Google, snippety i bloki → „Utwórz plik” → ZIP; po imporcie na drugim telefonie (lub po usunięciu oryginałów) motyw ma te same kolory i czcionki, a wpisy swoje grupy
 58|n|3.0.0|pluginy|Ekran eksportu: obrót nie gubi pól ani zaznaczeń; puste sekcje ukryte; bez własnych elementów komunikat; autor podpowiadany przy następnym eksporcie; anulowanie „Utwórz plik” nic nie zostawia
 59|n|3.0.0|motywy|Edycja motywu własnego → Eksportuj: przy niezapisanych zmianach pytanie o zapis, potem ekran eksportu z zaznaczonym tylko tym motywem i jego nazwą; motyw z pluginu bez przycisku Eksportuj; ekran Motywy bez importu
 60|n|3.0.0|pluginy|Tryb zaimportowany w 2.x (wzorzec wpisany ręcznie) → eksport → usunięcie trybu → import pluginu: plik z tym rozszerzeniem nadal dostaje tę składnię
@@ -68,3 +68,7 @@
 68|n|3.0.0|motywy|Kreator motywów → motyw własny → Czcionka: po wyborze DM Mono, potem Space Mono żadna nie dostaje dopisku „(motyw)”; zaznaczona jest ostatnio wybrana, „Przywróć domyślną” działa
 69|n|3.0.0|pluginy|Przełącznik pluginu na liście i w szczegółach przesuwa się płynnie jak w Ustawieniach; „Anuluj” w pytaniu o wyłączenie płynnie go cofa
 70|n|3.0.0|ustawienia|„Pluginy” są w głównych Ustawieniach pod „Edytor” (ikona puzzla w kolorze pozostałych); w „Wygląd” nie ma już Pluginów, „Własne czcionki” ani „Własne tryby składni”, a czcionki i składnie z pluginów widać w szczegółach pluginu
+71|n|3.0.0|ustawienia|Ustawienia i podstrony (Wygląd, Edytor, Skróty, Aktualizacje, Pamięć, Pluginy, szczegóły pluginu, eksport, Kreator motywów): opcje i opisy są kartami w grupach, dotyk podświetla tylko kartę z zaokrąglonymi rogami, a przełączniki, listy i pola liczb działają jak wcześniej
+72|n|3.0.0|ustawienia|Edytor: opcje w nowej kolejności; po wyłączeniu „Użyj spacji zamiast tabulatorów” „Ilość spacji” jest wyszarzona, ale jej karta zostaje
+73|n|3.0.0|snippety|Snippety Emmet i Bloki kodu: rozwinięty język ma własną grupę kart; rozwijanie, edycja, menu grupy, usuwanie przytrzymaniem i „Cofnij” działają; długa lista przewija się płynnie
+74|n|3.0.0|pluginy|„Eksportuj jako plugin” jest pod „Importuj plugin (ZIP)” i otwiera ekran eksportu; na górnym pasku nie ma już „⋮”
