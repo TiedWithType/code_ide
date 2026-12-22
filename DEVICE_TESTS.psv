@@ -1,2 +1,7 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na telefonie|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone ok=potwierdzone b=błąd (opis dopisz w polu)|ok wyłącznie po teście na urządzeniu|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
 1|n|3.1.0|pomoc|Pomoc → strona główna: nagłówek „Documentation · version 3.1.0 “Typecase””, stopka i „O aplikacji” też 3.1.0
+2|n|3.1.0|podgląd Markdown|otwórz bez_nazwy.md → Podgląd: kursywa _x_, cytaty w cytacie, listy (57. foo), przypisy z powrotem ↩, listy definicji, ramka Warning, indeksy, emoji, odnośnik „Alt text”
+3|n|3.1.0|podgląd Markdown|blok ```js ma kolory i tło motywu edytora; po zmianie motywu podgląd też się zmienia; długa linia przewija się w bloku
+4|n|3.1.0|podgląd Markdown|dotknięcie skrótu HTML (podkreślony kropkami) pokazuje rozwinięcie obok
+5|n|3.1.0|aktualizacje|Ustawienia → Aktualizacje → opis zmian: pełny ekran, na dole OK, które zamyka ekran
+6|n|3.1.0|aktualizacje|(gdy jest nowsza wersja) ekran „Dostępna wersja …” z przyciskiem Aktualizuj; wstecz = przy starcie ta wersja już nie wraca, „Sprawdź teraz” pokazuje ją nadal

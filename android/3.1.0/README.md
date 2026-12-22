@@ -3,3 +3,5 @@
 Baza: Release v3.0.0. Zakres: `progress/current.json`. APK jeszcze niezbudowany.
 
 - **HELP-VER** – numer i nazwa kodowa w pomocy zawsze z `VERSION` i `CODENAME` (`help_version` w `apply.py`); 3.0.0 pokazywało na stronie głównej “Quill”. `check_apk.sh` porównuje oba w gotowym APK.
+- **MD-VIEW** – jeden pełny ekran (`PreviewActivity`) dla podglądu `.md` i opisu zmian; opis zmian ma na dole „OK” (zainstalowana wersja) albo „Aktualizuj” (nowa). Wyjście bez aktualizacji zastępuje dawne „Odrzuć”. Okno `ReleaseNotes.kt` usunięte.
+- Konwerter Markdown napisany od nowa blokowo: cytaty i listy dowolnie zagnieżdżone, numer startowy, `_kursywa_`, `++wstawienie++`, `==wyróżnienie==`, indeksy, odnośniki `[id]`, przypisy, listy definicji, skróty, ramki `> [!NOTE]` i `:::`, `:emoji:`, kod w kolorach motywu edytora. Bez zmian zostają `(c)`, `--`, cudzysłowy i `:-)`; obrazy z sieci to linki (podgląd nie łączy się z siecią).

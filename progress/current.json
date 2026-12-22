@@ -1,10 +1,10 @@
 {
  "last_commit": "4268669",
  "current_commit": "",
- "progress": 33,
+ "progress": 66,
  "step_0": {
-  "desc": "MD-VIEW (3.1.0): ulepszone wyświetlanie Markdown – jeden wspólny ekran/okno dla podglądu plików .md i opisu zmian w aktualizacjach (dziś osobno: preview/PreviewActivity.kt i okno update/ReleaseNotes.kt, wspólny tylko konwerter update/Markdown.kt)",
-  "done": false,
+  "desc": "MD-VIEW (3.1.0): jeden pełny ekran PreviewActivity dla podglądu .md i opisu zmian (przycisk OK/Aktualizuj), konwerter Markdown napisany od nowa, kod w kolorach motywu edytora",
+  "done": true,
   "source": "owner 2026-12-22",
   "release": "3.1.0"
  },

@@ -128,7 +128,8 @@ class Preferences : Activity() {
         // REL1: w wierszu skrót opisu (bez znaczników), dotknięcie – podgląd Markdown
         var notes: String? = null
         val notesRow = row(null, t("update_release_notes"), t("update_checking")) {
-            notes?.let { com.code.ide.update.ReleaseNotes.show(this, t("update_release_notes"), it) }
+            notes?.let { com.code.ide.preview.PreviewActivity.notes(this, t("update_release_notes"), it,
+                com.code.ide.preview.PreviewActivity.Button(getString(android.R.string.ok))) }
         }
         notesRow.sub.maxLines = 3
         notesRow.sub.ellipsize = android.text.TextUtils.TruncateAt.END

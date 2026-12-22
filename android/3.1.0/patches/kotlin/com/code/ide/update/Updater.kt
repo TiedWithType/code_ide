@@ -12,6 +12,7 @@ import android.os.Build
 import android.preference.PreferenceManager
 import android.provider.Settings
 import android.widget.Toast
+import com.code.ide.preview.PreviewActivity
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
@@ -23,7 +24,7 @@ import java.security.MessageDigest
 
 /**
  * Aktualizacje z GitHub Releases (ekran Ustawienia → Aktualizacje, arkusz „Więcej”, sprawdzenie przy starcie raz na dobę).
- * Kanał stable, tryb „pytaj” (okno ze zmianami: Aktualizuj / Odrzuć) albo „automatycznie” (pobranie i instalacja
+ * Kanał stable, tryb „pytaj” (ekran ze zmianami i przyciskiem „Aktualizuj”) albo „automatycznie” (pobranie i instalacja
  * w tle bez pytania – Android 12+ pozwala aplikacji aktualizować samą siebie po jednorazowej zgodzie na instalowanie
  * aplikacji z tego źródła). Przed instalacją: rozmiar, SHA-256 (wymagany), pakiet, versionCode i certyfikat podpisu
  * pobranego APK = zainstalowanej aplikacji. Po aktualizacji system zamyka aplikację; [UpdateReceiver] pokazuje
@@ -141,13 +142,17 @@ object Updater {
         }
     }
 
-    /** Okno „Dostępna wersja”: zmiany z opisu wydania, Aktualizuj / Odrzuć (odrzucona wersja nie wraca przy starcie). */
+    /**
+     * MD-VIEW: ekran „Dostępna wersja” ze zmianami z opisu wydania i przyciskiem „Aktualizuj”. Wyjście bez aktualizacji = odrzucenie
+     * (ta wersja nie wraca przy starcie, „Sprawdź teraz” pokazuje ją nadal). Bez zgody na instalowanie ekran zostaje pod oknem z prośbą.
+     */
     fun offer(a: Activity, r: Release) {
-        val b = AlertDialog.Builder(a)
-            .setView(ReleaseNotes.view(a, r.notes.ifEmpty { t(a, "update_no_notes") }))   // REL1: Markdown
-            .setPositiveButton(t(a, "update_install")) { _, _ -> install(a, r, auto = false) }
-            .setNegativeButton(t(a, "update_dismiss")) { _, _ -> prefs(a).edit().putLong(KEY_SKIPPED, r.code).apply() }
-        AppUi.show(AppUi.title(b, t(a, "update_available", r.name)))
+        val app = a.applicationContext
+        PreviewActivity.notes(a, t(a, "update_available", r.name), r.notes.ifEmpty { t(a, "update_no_notes") },
+            PreviewActivity.Button(t(a, "update_install"), left = { prefs(app).edit().putLong(KEY_SKIPPED, r.code).apply() }) { screen ->
+                install(screen, r, auto = false)
+                screen.packageManager.canRequestPackageInstalls()
+            })
     }
 
     /** Pobranie, weryfikacja i instalacja; bez zgody na instalowanie – ekran systemowy z przełącznikiem. */

@@ -688,7 +688,7 @@ fun markdown() {
     eq("kod bez formatowania", M.inline("`<b>**x**</b>`"), "<code>&lt;b&gt;**x**&lt;/b&gt;</code>")
     eq("kursywa, nie snake_case", M.inline("*a* b_c_d 2*3"), "<em>a</em> b_c_d 2*3")
     eq("blok kodu", M.toHtml("```\n<a>\n  b\n```\npo"), "<pre><code>&lt;a&gt;\n  b</code></pre>\n<p>po</p>\n")
-    eq("cytat i linia", M.toHtml("> a\n> b\n\n---"), "<blockquote>a b</blockquote>\n<hr>\n")
+    eq("cytat i linia", M.toHtml("> a\n> b\n\n---"), "<blockquote><p>a b</p>\n</blockquote>\n<hr>\n")
     eq("plain", M.plain("# T\n\n- **a** [l](#x)\n```\n"), "T\n• a l")
     val notes = java.io.File(System.getProperty("syntax.examples") ?: "", "../../../android/2.2.0/RELEASE_NOTES.md")
     val html = M.toHtml(notes.readText())

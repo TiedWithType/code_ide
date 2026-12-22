@@ -161,7 +161,9 @@ android/2.2.0/patches/kotlin/com/code/ide/syntax/CustomModes.kt|SYN2: własne xm
 K/compat/Chars.kt|BUF3: blokowe getChars dla String/StringBuilder/ChunkedCharSequence/PieceTable/PieceTableEditable (LineIndex.build, ChunkedCharSequence.copyOf, PieceTableEditable(text))
 android/3.0.0/patches/apply.py icon_weight|ICON1: obrys 30 w 5 ikonach ic_sheet_* (cieńsze niż reszta, 60/960 wobec 90/960)
 K/preview/ContentPreview.kt|3.0.0 PREVIEW1: rodzaj podglądu (wymuszona składnia → rozszerzenie → treść), svgRoot, obraz z folderu dokumentu (bez wyjścia poza folder), strona SVG jako <img>
-K/preview/PreviewActivity.kt|3.0.0 PREVIEW1: WebView bez JS/sieci; strona i obrazy przez shouldInterceptRequest pod /preview/; treść w pamięci (pending), nie w Intent. HTML: EditCommands.openInBrowser (FileShare ?html → text/html)
+K/preview/PreviewActivity.kt|3.0.0 PREVIEW1: WebView bez JS/sieci; strona i obrazy przez shouldInterceptRequest pod /preview/; treść w pamięci (pending), nie w Intent. HTML: EditCommands.openInBrowser (FileShare ?html → text/html); 3.1.0 MD-VIEW: ten sam ekran dla opisu zmian (notes + Button: OK/Aktualizuj; left = wyjście bez przycisku → updateSkipped)
+K/preview/CodeColors.kt|3.1.0 MD-VIEW: kolory bloków ``` w podglądzie Markdown – tryb po nazwie/rozszerzeniu, SyntaxPreview.spans, motyw edytora; limit 50 tys. znaków na blok, 200 tys. na dokument
+K/update/Markdown.kt|3.1.0 MD-VIEW: rekurencyjny konwerter Markdown → HTML (blocks/list/definitions/inline, limit głębokości 20, czas liniowy); Emoji.kt = nazwy :emoji:
 K/plugin/PluginManifest.kt|3.0.0 PLUG-CORE: manifest.json (parse z listą błędów PluginError, id = slug autor-nazwa + skrót SHA-256, files, toJson, compareVersions)
 K/plugin/PluginArchive.kt|3.0.0 PLUG-CORE: ZIP → katalog (unpack: limity w locie, nazwy z ZIP-a nigdy nie są ścieżką), check (walidacja całości), write (eksport); PluginEnv = zajęte nazwy i sprawdzenia z urządzenia
 K/plugin/PluginGraph.kt|3.0.0 PLUG-CORE: zależności składni między pluginami (największy punkt stały, cykle działają), dependents

@@ -317,7 +317,7 @@ UPDATE_STRINGS = {
         'update_on_start': 'Check at startup', 'update_on_start_on': 'Once a day when the editor opens', 'update_on_start_off': 'Only on request',
         'update_check_now': 'Check now', 'update_never': 'Not checked yet', 'update_last': 'Last checked: %1$s',
         'update_checking': 'Checking…', 'update_up_to_date': 'Up to date (%1$s)', 'update_available': 'Version %1$s is available',
-        'update_no_notes': 'No release notes.', 'update_install': 'Update', 'update_dismiss': 'Dismiss',
+        'update_no_notes': 'No release notes.', 'update_install': 'Update',
         'update_no_release': 'No release published yet', 'update_bad_release': 'Release without an installable file',
         'update_network_error': 'Could not reach GitHub', 'update_verify_failed': 'Downloaded file failed verification – not installed',
         'update_downloading': 'Downloading %1$s…', 'update_failed': 'Update failed',
@@ -346,7 +346,7 @@ UPDATE_STRINGS = {
         'update_on_start': 'Sprawdzaj przy starcie', 'update_on_start_on': 'Raz dziennie przy otwarciu edytora', 'update_on_start_off': 'Tylko na żądanie',
         'update_check_now': 'Sprawdź teraz', 'update_never': 'Jeszcze nie sprawdzano', 'update_last': 'Ostatnio: %1$s',
         'update_checking': 'Sprawdzanie…', 'update_up_to_date': 'Aktualna (%1$s)', 'update_available': 'Dostępna wersja %1$s',
-        'update_no_notes': 'Brak opisu zmian.', 'update_install': 'Aktualizuj', 'update_dismiss': 'Odrzuć',
+        'update_no_notes': 'Brak opisu zmian.', 'update_install': 'Aktualizuj',
         'update_no_release': 'Brak opublikowanego wydania', 'update_bad_release': 'Wydanie bez pliku do instalacji',
         'update_network_error': 'Brak połączenia z GitHub', 'update_verify_failed': 'Pobrany plik nie przeszedł weryfikacji – nie zainstalowano',
         'update_downloading': 'Pobieranie %1$s…', 'update_failed': 'Aktualizacja nie powiodła się',
@@ -615,6 +615,15 @@ def check_plugin_errors():
         assert not missing, (d, missing)
 
 
+def drop_strings(R):
+    """Usuwa napisy, do których nic już nie sięga (MD-VIEW: „Odrzuć” z dawnego okna aktualizacji)."""
+    code = '\n'.join(rd(f) for f in KOTLIN_SRC.rglob('*.kt'))
+    for name in ('update_dismiss',):
+        assert f'"{name}"' not in code, name
+        for f in [R/'res/values/public.xml', *R.glob('res/values*/strings.xml')]:
+            wr(f, re.sub(r'[ \t]*<(?:public type="string"|string) name="%s"(?:[^>]*/>|[^>]*>[^<]*</string>)\n' % name, '', rd(f)))
+
+
 def ensure_strings(R):
     check_plugin_errors()
     added = renamed = 0
@@ -674,6 +683,7 @@ def main(root, patch):
     repo = P.resolve().parents[2]
     print(f'Code IDE {VERSION} (kod {version_code(VERSION)}) z {PREV}')
     ensure_strings(R)
+    drop_strings(R)
     fonts_pack(R, repo)
     modes_pack(R, repo)
     clean1_dead(R)

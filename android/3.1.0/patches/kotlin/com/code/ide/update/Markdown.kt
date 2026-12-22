@@ -1,10 +1,12 @@
 package com.code.ide.update
 
 /**
- * REL1: mały konwerter Markdown → HTML dla opisu wydania i podglądu plików .md (podzbiór GitHub: nagłówki z kotwicami
- * i Setext, akapity, listy zagnieżdżone i zadań, cytaty, tabele, linie poziome, bloki kodu, front matter, `kod`,
- * **pogrubienie**, *kursywa*, ~~przekreślenie~~, [linki](https://…), autolinki, obrazy). Cały tekst jest escapowany;
- * HTML ze źródła nie przechodzi. Linki tylko https:, http: i #kotwica; obrazy tylko ze ścieżek względnych.
+ * REL1/MD-VIEW: konwerter Markdown → HTML dla opisu wydania i podglądu plików .md. Bloki czytane rekurencyjnie ([blocks]):
+ * nagłówki z kotwicami i Setext, akapity, listy (zagnieżdżone, zadań, z numerem startowym), cytaty i ramki `[!NOTE]` / `:::`,
+ * tabele, linie, kod (ogrodzony kolorowany przez wywołującego), front matter, listy definicji, przypisy. W tekście: `kod`,
+ * pogrubienie, kursywa, przekreślenie, ++wstawienie++, ==wyróżnienie==, ~indeksy~, ^górne^, linki (też `[id]`), obrazy,
+ * skróty, :emoji:. Cały tekst jest escapowany; HTML ze źródła nie przechodzi. Linki tylko https:, http: i #kotwica;
+ * obrazy tylko ze ścieżek względnych. Zwykły tekst się nie zmienia (bez zamiany `(c)`, cudzysłowów ani `:-)`).
  */
 object Markdown {
     private val HEADING = Regex("^(#{1,6})\\s+(.*?)\\s*#*\\s*$")
@@ -21,9 +23,21 @@ object Markdown {
     private const val COLUMNS = 64
     private const val URL_MAX = 2000
 
-    /** Znacznik listy: [indent] w kolumnach (tabulator do wielokrotności 4), [chars] – liczba białych znaków przed nim. */
-    private class Item(val indent: Int, val chars: Int, val kind: String, val text: String)
-    private class Level(val indent: Int, val kind: String)
+    /** Element listy: [indent] i [content] w kolumnach (tabulator do wielokrotności 4), [mark] – znak listy albo „.”/„)” po numerze. */
+    private class Item(val indent: Int, val content: Int, val mark: Char, val number: Int, val text: String)
+
+    /** Dane całego dokumentu zebrane przed konwersją (odnośniki, przypisy, skróty) i przypisy użyte w tekście. */
+    private class Doc(val images: Boolean, val highlight: ((String, String) -> String?)?) {
+        val refs = HashMap<String, String>()
+        val notes = HashMap<String, List<String>>()
+        val abbr = HashMap<String, String>()
+        val used = ArrayList<List<String>>()
+        val numbers = HashMap<String, Int>()
+        val abbrs: Regex? by lazy {
+            if (abbr.isEmpty()) null else Regex("(?<![\\p{L}\\p{N}_&\u0000])(?:" +
+                abbr.keys.sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) } + ")(?![\\p{L}\\p{N}_\u0000])")
+        }
+    }
 
     private fun isWs(c: Char) = c == ' ' || c == '\t' || c == '\u000B' || c == '\u000C'
 
@@ -39,20 +53,109 @@ object Markdown {
         return col
     }
 
+    private fun indent(line: String) = columns(line, leading(line))
+
+    /** Linia bez pierwszych [n] kolumn wcięcia (rozcięty tabulator zostaje jako spacje). */
+    private fun strip(line: String, n: Int): String {
+        var k = 0
+        var col = 0
+        while (k < line.length && col < n && isWs(line[k])) { col = if (line[k] == '\t') col + 4 - col % 4 else col + 1; k++ }
+        if (k < line.length && line[k] == '\t' && col % 4 != 0) return " ".repeat(col - n + 4 - col % 4) + line.substring(k + 1)
+        return if (col > n) " ".repeat(col - n) + line.substring(k) else line.substring(k)
+    }
+
     private fun item(line: String): Item? {
         val start = leading(line)
         var p = start
         if (p >= line.length) return null
-        val kind: String
-        if (line[p] == '-' || line[p] == '*' || line[p] == '+') { kind = "ul"; p++ }
+        var number = -1
+        if (line[p] == '-' || line[p] == '*' || line[p] == '+') p++
         else {
             while (p < line.length && p - start < 9 && line[p] in '0'..'9') p++
             if (p == start || p >= line.length || (line[p] != '.' && line[p] != ')')) return null
-            kind = "ol"; p++
+            number = line.substring(start, p).toInt(); p++
         }
+        val mark = line[p - 1]
         if (p >= line.length || !isWs(line[p])) return null
-        while (p < line.length && isWs(line[p])) p++
-        return Item(columns(line, start), start, kind, line.substring(p))
+        val at = columns(line, start) + p - start
+        val text = p + leading(line.substring(p))
+        // dalej niż 4 spacje od znacznika zaczyna się kod wewnątrz elementu
+        val content = columns(line.substring(p), text - p) + at
+        return if (content - at > 4) Item(columns(line, start), at + 1, mark, number, strip(line.substring(p), 1))
+        else Item(columns(line, start), content, mark, number, line.substring(text))
+    }
+
+    /** Otwarcie bloku ``` lub ~~~: znak, długość i język. */
+    private class Fence(val mark: Char, val size: Int, val lang: String) {
+        fun closes(line: String): Boolean = line.trim().let { t -> t.length >= size && t.all { it == mark } }
+    }
+
+    private fun fence(line: String): Fence? {
+        val p = leading(line)
+        if (p >= line.length || line[p] != '`' && line[p] != '~') return null
+        var k = p
+        while (k < line.length && line[k] == line[p]) k++
+        if (k - p < 3 || line[p] == '`' && line.indexOf('`', k) >= 0) return null
+        return Fence(line[p], k - p, line.substring(k).trim().substringBefore(' ').trim('{', '}', '.').take(40))
+    }
+
+    /** Definicja z listy definicji: `:   opis` albo `~ opis`. */
+    private fun definition(line: String?): Item? {
+        if (line == null) return null
+        val p = leading(line)
+        if (p > 3 || p + 2 >= line.length || line[p] != ':' && line[p] != '~' || !isWs(line[p + 1]) || line.substring(p + 1).isBlank()) return null
+        val text = p + 1 + leading(line.substring(p + 1))
+        return Item(p, minOf(text, p + 4), line[p], -1, line.substring(text))
+    }
+
+    private fun definitionAt(lines: List<String>, i: Int): Int =
+        if (definition(lines.getOrNull(i)) != null) i
+        else if (lines.getOrNull(i)?.isBlank() == true && definition(lines.getOrNull(i + 1)) != null) i + 1 else -1
+
+    private fun colons(line: String): Int {
+        val p = leading(line)
+        var k = p
+        while (k < line.length && line[k] == ':') k++
+        return if (p <= 3 && k - p >= 3) k - p else 0
+    }
+
+    /** Linia, która zaczyna nowy blok, więc nie przedłuża akapitu elementu powyżej. */
+    private fun starts(line: String): Boolean = indent(line) <= 3 && (heading(line.trimStart()) != null || isRule(line) || fence(line) != null ||
+        quoteOf(line) != null || item(line) != null || definition(line) != null || colons(line) > 0)
+
+    /** Czy kolejna linia bez wcięcia może przedłużyć akapit na końcu zebranego bloku. */
+    private class Tail {
+        private var fence: Fence? = null
+        var open = false
+            private set
+        fun add(line: String) {
+            val f = fence
+            if (f != null) { if (f.closes(line)) fence = null; open = false; return }
+            fence = fence(line)
+            open = fence == null && line.isNotBlank() && heading(line.trimStart()) == null && !isRule(line)
+        }
+    }
+
+    private class Taken(val lines: List<String>, val next: Int)
+
+    /** Treść elementu od linii [from]: wcięta co najmniej o [min] kolumn (bez [content] kolumn) i dalszy ciąg akapitu bez wcięcia. */
+    private fun take(lines: List<String>, from: Int, first: String, min: Int, content: Int): Taken {
+        val out = arrayListOf(first)
+        val tail = Tail().apply { add(first) }
+        var i = from
+        while (i < lines.size) {
+            val line = lines[i]
+            if (line.isBlank()) {
+                var j = i
+                while (j < lines.size && lines[j].isBlank()) j++
+                if (j == lines.size || indent(lines[j]) < min) break
+                while (i < j) { out.add(""); tail.add(""); i++ }
+                continue
+            }
+            val text = if (indent(line) >= min) strip(line, content) else if (tail.open && !starts(line)) line.trimStart() else break
+            out.add(text); tail.add(text); i++
+        }
+        return Taken(out, i)
     }
 
     // nagłówek, linia i cytat ręcznie: regexy z zagnieżdżonymi powtórzeniami przepełniają stos na długich liniach
@@ -149,224 +252,312 @@ object Markdown {
         }
     }
 
-    private fun row(out: StringBuilder, tag: String, values: List<String>, align: List<String>, images: Boolean) {
+    private fun row(out: StringBuilder, tag: String, values: List<String>, align: List<String>, doc: Doc) {
         out.append("<tr>")
         for ((k, a) in align.withIndex()) {
             out.append('<').append(tag)
             if (a.isNotEmpty()) out.append(" style=\"text-align:").append(a).append('"')
-            out.append('>').append(inline(values.getOrElse(k) { "" }, images)).append("</").append(tag).append('>')
+            out.append('>').append(inline(values.getOrElse(k) { "" }, doc.images, doc)).append("</").append(tag).append('>')
         }
         out.append("</tr>\n")
     }
 
-    /** Treść elementu listy, z polem wyboru dla zadania `[ ]` / `[x]`. */
-    private fun entry(text: String, images: Boolean): String {
-        val task = text.length >= 3 && text[0] == '[' && text[2] == ']' && text[1] in " xX" && (text.length == 3 || isWs(text[3]))
-        if (!task) return inline(unbroken(text), images)
-        return "<input type=\"checkbox\" disabled" + (if (text[1] == ' ') "" else " checked") + "> " + inline(unbroken(text.substring(3)), images)
+    private const val NAME = "[^\\[\\]]{1,200}"
+    private val REF = Regex("^\\s*\\[($NAME)\\]:\\s*<?(\\S+?)>?(?:\\s+(?:\"[^\"]*\"|'[^']*'|\\([^()]*\\)))?\\s*$")
+    private val NOTE = Regex("^\\s*\\[\\^($NAME)\\]:\\s*(.*)$")
+    private val ABBR = Regex("^\\s*\\*\\[($NAME)\\]:\\s*(.*)$")
+    private val META = Regex("^[\\w][\\w .-]*:(\\s.*)?$")
+    private val ALERT = Regex("^\\s*\\[!(\\w{1,20})\\]\\s*$")
+    private val WHITE = Regex("\\s+")
+    private val TAG = Regex("<[^>]*>")
+    private const val ABBRS = 200
+    private const val INDENT = 200
+
+    /** Klucz odnośnika z tekstu już escapowanego. */
+    private fun key(escaped: String) = escaped.trim().replace(WHITE, " ").lowercase()
+    private fun rawKey(s: String) = key(escape(unslash(s).replace("`", "")))
+
+    /** Usuwa komentarze HTML z początku linii (także wielowierszowe) i zbiera definicje do [doc]; zwraca pozostałe linie. */
+    private fun prepare(source: List<String>, doc: Doc): List<String> {
+        val lines = source.toMutableList()
+        val out = ArrayList<String>(lines.size)
+        var fence: Fence? = null
+        var free = true          // definicja nie przerywa akapitu
+        var noCommentEnd = false
+        var i = 0
+        while (i < lines.size) {
+            val line = lines[i]
+            val inside = fence
+            if (inside != null) { if (inside.closes(line)) fence = null; out.add(line); i++; continue }
+            if (line.isBlank()) { free = true; out.add(line); i++; continue }
+            fence = fence(line)
+            val chars = leading(line)
+            if (fence == null && columns(line, chars) < 4) {
+                if (!noCommentEnd && line.startsWith("<!--", chars)) {
+                    var row = i
+                    var end = lines[row].indexOf("-->", chars + 4)
+                    while (end < 0 && ++row < lines.size) end = lines[row].indexOf("-->")
+                    if (end >= 0) {
+                        val rest = lines[row].substring(end + 3).trimStart()
+                        i = if (rest.isEmpty()) row + 1 else { lines[row] = rest; row }
+                        continue
+                    }
+                    noCommentEnd = true
+                }
+                if (free && line.length <= 2 * URL_MAX && (line[chars] == '[' || line[chars] == '*')) {
+                    val note = NOTE.find(line)
+                    if (note != null) {
+                        val t = take(lines, i + 1, note.groupValues[2], 2, 4)
+                        doc.notes.putIfAbsent(rawKey(note.groupValues[1]), t.lines)
+                        i = t.next; continue
+                    }
+                    val abbr = ABBR.find(line)
+                    if (abbr != null) {
+                        if (doc.abbr.size < ABBRS) doc.abbr.putIfAbsent(escape(abbr.groupValues[1].trim()), abbr.groupValues[2].trim())
+                        i++; continue
+                    }
+                    val ref = REF.find(line)
+                    if (ref != null) { doc.refs.putIfAbsent(rawKey(ref.groupValues[1]), unslash(ref.groupValues[2])); i++; continue }
+                }
+            }
+            free = false
+            out.add(line); i++
+        }
+        doc.abbr.remove("")
+        return out
     }
 
     @JvmStatic
     @JvmOverloads
-    fun toHtml(markdown: String, images: Boolean = false): String {
-        val lines = markdown.replace("\r", "").replace("\u0000", "").split('\n').toMutableList()
+    fun toHtml(markdown: String, images: Boolean = false, highlight: ((String, String) -> String?)? = null): String {
+        val doc = Doc(images, highlight)
+        var lines = markdown.replace("\r", "").replace("\u0000", "").removePrefix("\uFEFF").split('\n')
+            .map { l -> leading(l).let { if (it > INDENT) l.substring(it - INDENT) else l } }   // każdy poziom list czyta wcięcie od nowa
         val out = StringBuilder()
-        val para = ArrayList<String>()
-        val lists = ArrayList<Level>()
-        var quote = 0
-        var blank = true          // poprzednia linia pusta (lub początek) – tylko wtedy wcięcie 4 spacji to kod
-        var broke = false         // poprzednia linia cytatu/elementu kończyła się twardym łamaniem
-        var noCommentEnd = false
-        fun joint() = if (broke) "<br>\n" else " "
-        fun flush() {
-            if (para.isEmpty()) return
-            val text = StringBuilder()
-            for ((k, l) in para.withIndex()) {
-                if (k == para.lastIndex) text.append(l.trim())
-                else if (hardBreak(l)) text.append(unbroken(l)).append('\n')
-                else text.append(l.trim()).append(' ')
-            }
-            out.append("<p>").append(inline(text.toString(), images)).append("</p>\n")
-            para.clear()
-        }
-        fun pop() { out.append("</li></").append(lists.removeAt(lists.lastIndex).kind).append(">\n") }
-        fun close() {
-            while (lists.isNotEmpty()) pop()
-            repeat(quote) { out.append("</blockquote>\n") }
-            quote = 0
-        }
-        fun code(text: String) { out.append("<pre><code>").append(escape(text.trimEnd('\n'))).append("</code></pre>\n") }
-
-        var i = 0
-        // front matter YAML
-        if (lines[0].trimEnd() == "---" && lines.size > 1 && lines[1].isNotBlank()) {
+        // front matter YAML: pierwsza linia to „klucz:” – samo „---” na początku to zwykła linia pozioma
+        if (lines[0].trimEnd() == "---" && lines.size > 1 && META.matches(lines[1].trimEnd())) {
             var end = 1
             while (end < lines.size && lines[end].trimEnd() != "---") end++
-            if (end < lines.size) { code(lines.subList(1, end).joinToString("\n")); i = end + 1 }
-        }
-        while (i < lines.size) {
-            val line = lines[i++]
-            if (line.isBlank()) {
-                flush()
-                while (i < lines.size && lines[i].isBlank()) i++
-                // lista trwa, gdy dalej jest jej kolejny element albo ciąg dalszy wcięty pod element
-                val next = lines.getOrNull(i)
-                if (quote > 0 || lists.isNotEmpty() && (next == null || columns(next, leading(next)) < lists.last().indent + 2 && (item(next) == null || isRule(next)))) close()
-                blank = true; broke = false
-                continue
+            if (end < lines.size) {
+                out.append(code(lines.subList(1, end), "yaml", doc))
+                lines = lines.subList(end + 1, lines.size)
             }
-            val afterBlank = blank
-            blank = false
+        }
+        out.append(blocks(prepare(lines, doc), 0, false, doc))
+        if (doc.used.isNotEmpty()) {
+            out.append("<ol class=\"notes\">\n")
+            var n = 0
+            while (n < doc.used.size) {   // przypis może wskazać kolejny
+                val text = blocks(doc.used[n], 1, true, doc).trimEnd('\n')
+                n++
+                val back = " <a href=\"#fnref-$n\">↩</a>"
+                out.append("<li id=\"fn-").append(n).append("\">")
+                if (text.endsWith("</p>")) out.append(text, 0, text.length - 4).append(back).append("</p>") else out.append(text).append(back)
+                out.append("</li>\n")
+            }
+            out.append("</ol>\n")
+        }
+        return out.toString()
+    }
+
+    private fun code(lines: List<String>, lang: String, doc: Doc): String {
+        val text = lines.joinToString("\n").trimEnd('\n')
+        val html = if (lang.isEmpty()) null else doc.highlight?.invoke(lang, text)
+        return "<pre><code>" + (html ?: escape(text)) + "</code></pre>\n"
+    }
+
+    private fun box(name: String, title: String, body: String): String {
+        val kind = when (name.lowercase()) {
+            "note", "info" -> "note"; "tip", "success", "hint" -> "tip"; "important" -> "important"
+            "warning" -> "warning"; "caution", "danger", "error" -> "caution"; else -> "plain"
+        }
+        return "<div class=\"box $kind\"><b>" + title.ifEmpty { escape(name.lowercase().replaceFirstChar { it.uppercase() }) } + "</b>\n" + body + "</div>\n"
+    }
+
+    /** Bloki z [lines]; [lead] – wnętrze elementu listy, definicji lub przypisu: pierwszy akapit bez `<p>`. */
+    private fun blocks(lines: List<String>, depth: Int, lead: Boolean, doc: Doc): String {
+        val out = StringBuilder()
+        val para = ArrayList<String>()
+        var bare = lead
+        var noBoxEnd = false
+        fun gap() { if (out.isNotEmpty() && out.last() != '\n') out.append('\n') }
+        fun text(s: String) = inline(s, doc.images, doc)
+        fun flush() {
+            if (para.isEmpty()) return
+            val joined = StringBuilder()
+            for ((k, l) in para.withIndex()) {
+                if (k == para.lastIndex) joined.append(l.trim())
+                else if (hardBreak(l)) joined.append(unbroken(l)).append('\n')
+                else joined.append(l.trim()).append(' ')
+            }
+            para.clear()
+            if (bare) out.append(text(joined.toString())) else { gap(); out.append("<p>").append(text(joined.toString())).append("</p>\n") }
+            bare = false
+        }
+        fun begin() { flush(); gap(); bare = false }
+        fun title(n: Int, s: String) {
+            out.append("<h").append(n).append(" id=\"").append(slug(s)).append("\">").append(text(s)).append("</h").append(n).append(">\n")
+        }
+
+        var i = 0
+        while (i < lines.size) {
+            val line = lines[i]
+            if (line.isBlank()) { flush(); i++; continue }
             val chars = leading(line)
             val indent = columns(line, chars)
 
-            if (afterBlank && indent >= 4 && lists.isEmpty() && quote == 0 && para.isEmpty()) {
-                val text = StringBuilder()
-                i--
-                while (i < lines.size) {
-                    val l = lines[i]
-                    val n = leading(l)
-                    if (l.isNotBlank() && columns(l, n) < 4) break
-                    var cut = 0
-                    while (cut < n && columns(l, cut) < 4) cut++
-                    text.append(l, cut, l.length).append('\n')
-                    i++
-                }
-                code(text.toString())
-                blank = lines[i - 1].isBlank()
+            if (indent >= 4 && para.isEmpty()) {
+                begin()
+                val body = ArrayList<String>()
+                while (i < lines.size && (lines[i].isBlank() || indent(lines[i]) >= 4)) body.add(strip(lines[i++], 4))
+                while (body.last().isBlank()) body.removeAt(body.lastIndex)
+                out.append(code(body, "", doc))
                 continue
             }
-
-            // komentarze HTML na początku linii (także wielowierszowe) są pomijane
-            if (!noCommentEnd && indent < 4 && line.startsWith("<!--", chars)) {
-                var row = i - 1
-                var from = chars
-                while (line.startsWith("<!--", chars) && lines[row].startsWith("<!--", from)) {
-                    var r = row
-                    var end = lines[r].indexOf("-->", from + 4)
-                    while (end < 0 && ++r < lines.size) end = lines[r].indexOf("-->")
-                    if (end < 0) { noCommentEnd = true; break }
-                    row = r; from = end + 3
-                    while (from < lines[row].length && isWs(lines[row][from])) from++
-                }
-                if (row != i - 1 || from != chars) {
-                    val rest = lines[row].substring(from)
-                    if (rest.isBlank()) { i = row + 1; blank = afterBlank } else { lines[row] = rest; i = row; blank = afterBlank }
-                    continue
-                }
+            val near = indent <= 3
+            val fence = if (near || lead) fence(line) else null
+            if (fence != null) {
+                begin()
+                val body = ArrayList<String>()
+                i++
+                while (i < lines.size && !fence.closes(lines[i])) body.add(strip(lines[i++], indent))
+                i++
+                out.append(code(body, fence.lang, doc))
+                continue
             }
-
-            val inItem = lists.isNotEmpty() && indent >= lists.last().indent + 2
-            if (line.startsWith("```", chars) || line.startsWith("~~~", chars)) {
-                if (chars <= 3 || lists.isNotEmpty()) {
-                    flush()
-                    var cut = 0
-                    if (lists.isNotEmpty() && indent >= lists[0].indent + 2) {
-                        while (indent < lists.last().indent + 2) pop()
-                        out.append('\n'); cut = chars
-                    } else close()
-                    val mark = line.substring(chars, chars + 3)
-                    val text = StringBuilder()
-                    while (i < lines.size && !lines[i].trimStart().startsWith(mark)) {
-                        val l = lines[i++]
-                        text.append(l, minOf(cut, leading(l)), l.length).append('\n')
-                    }
-                    i++
-                    code(text.toString())
-                    continue
-                }
-            }
-
-            if (para.isNotEmpty() && lists.isEmpty() && quote == 0) {
-                val level = setext(line)
+            if (near) {
+                val level = if (para.isEmpty()) 0 else setext(line)
                 if (level > 0) {
-                    val text = para.joinToString(" ") { unbroken(it) }
-                    para.clear()
-                    out.append("<h").append(level).append(" id=\"").append(slug(text)).append("\">").append(inline(text, images))
-                        .append("</h").append(level).append(">\n")
+                    val s = para.joinToString(" ") { unbroken(it) }
+                    para.clear(); begin(); title(level, s); i++
                     continue
                 }
-            }
-            val heading = heading(line)
-            if (heading != null) {
-                flush(); close()
-                val (n, text) = heading
-                out.append("<h").append(n).append(" id=\"").append(slug(text)).append("\">").append(inline(text, images))
-                    .append("</h").append(n).append(">\n")
-                continue
-            }
-            if (isRule(line)) { flush(); close(); out.append("<hr>\n"); continue }
+                val heading = heading(line.substring(chars))
+                if (heading != null) { begin(); title(heading.first, heading.second); i++; continue }
+                if (isRule(line)) { begin(); out.append("<hr>\n"); i++; continue }
 
-            val quoted = quoteOf(line)
-            if (quoted == null && chars <= 3 && '|' in line && i < lines.size) {
-                val align = alignments(lines[i])
-                val head = if (align != null) cells(line) else null
-                if (align != null && head != null && head.size == align.size) {
-                    flush(); close()
-                    i++
-                    out.append("<div class=\"t\"><table>\n<thead>\n")
-                    row(out, "th", head, align, images)
-                    out.append("</thead>\n")
-                    var body = false
-                    while (i < lines.size && '|' in lines[i] && heading(lines[i]) == null && quoteOf(lines[i]) == null &&
-                        !FENCE.containsMatchIn(lines[i])) {
-                        if (!body) { out.append("<tbody>\n"); body = true }
-                        row(out, "td", cells(lines[i++]), align, images)
+                val colons = colons(line)
+                if (colons > 0 && depth < DEPTH && !noBoxEnd) {
+                    val info = line.substring(chars + colons).trim().trimEnd(':').trim()
+                    if (info.isNotEmpty()) {
+                        var end = i + 1
+                        while (end < lines.size && !(colons(lines[end]) >= colons && lines[end].trim().all { it == ':' })) end++
+                        if (end < lines.size) {
+                            begin()
+                            val name = info.substringBefore(' ')
+                            out.append(box(name, text(info.substring(name.length).trim()), blocks(lines.subList(i + 1, end), depth + 1, false, doc)))
+                            i = end + 1
+                            continue
+                        }
+                        noBoxEnd = true
                     }
-                    if (body) out.append("</tbody>\n")
-                    out.append("</table></div>\n")
+                }
+
+                val quoted = quoteOf(line)
+                if (quoted != null) {
+                    if (depth >= DEPTH) { para.add(quoted.second); i++; continue }
+                    begin()
+                    val body = ArrayList<String>()
+                    val tail = Tail()
+                    while (i < lines.size) {
+                        val l = lines[i]
+                        val p = leading(l)
+                        val s = if (p <= 3 && p < l.length && l[p] == '>') l.substring(if (p + 1 < l.length && isWs(l[p + 1])) p + 2 else p + 1)
+                            else if (tail.open && l.isNotBlank() && !starts(l)) l.trimStart() else break
+                        body.add(s); tail.add(s); i++
+                    }
+                    val alert = ALERT.find(body[0])
+                    if (alert != null) out.append(box(alert.groupValues[1], "", blocks(body.subList(1, body.size), depth + 1, false, doc)))
+                    else out.append("<blockquote>").append(blocks(body, depth + 1, false, doc)).append("</blockquote>\n")
                     continue
+                }
+
+                if ('|' in line && i + 1 < lines.size) {
+                    val align = alignments(lines[i + 1])
+                    val head = if (align != null) cells(line) else null
+                    if (align != null && head != null && head.size == align.size) {
+                        begin()
+                        i += 2
+                        out.append("<div class=\"t\"><table>\n<thead>\n")
+                        row(out, "th", head, align, doc)
+                        out.append("</thead>\n")
+                        var body = false
+                        while (i < lines.size && '|' in lines[i] && heading(lines[i]) == null && quoteOf(lines[i]) == null && fence(lines[i]) == null) {
+                            if (!body) { out.append("<tbody>\n"); body = true }
+                            row(out, "td", cells(lines[i++]), align, doc)
+                        }
+                        if (body) out.append("</tbody>\n")
+                        out.append("</table></div>\n")
+                        continue
+                    }
                 }
             }
 
-            val item = item(line)
-            if (item != null && (lists.isNotEmpty() || item.chars <= 3)) {
-                flush()
-                if (quote > 0) close()
-                while (lists.size > 1 && item.indent < lists.last().indent) pop()
-                val top = lists.lastOrNull()
-                if (top == null || item.indent >= top.indent + 2 && lists.size < DEPTH) {
-                    if (top != null) out.append('\n')
-                    out.append('<').append(item.kind).append(">\n<li>")
-                    lists.add(Level(item.indent, item.kind))
-                } else if (top.kind != item.kind) {
-                    pop()
-                    out.append('<').append(item.kind).append(">\n<li>")
-                    lists.add(Level(item.indent, item.kind))
-                } else out.append("</li>\n<li>")
-                out.append(entry(item.text, images))
-                broke = hardBreak(item.text)
+            // numer inny niż 1 w środku akapitu to zwykły tekst („… w roku\n2024. Potem”)
+            val item = if ((near || lead) && depth < DEPTH) item(line) else null
+            if (item != null && (para.isEmpty() || item.text.isNotBlank() && item.number <= 1)) {
+                begin()
+                i = list(lines, i, item, depth, doc, out)
                 continue
             }
-            if (quoted != null) {
-                flush()
-                if (lists.isNotEmpty()) close()
-                val depth = minOf(quoted.first, DEPTH)
-                val same = depth == quote
-                while (quote > depth) { out.append("</blockquote>\n"); quote-- }
-                while (quote < depth) { out.append("<blockquote>"); quote++ }
-                if (same) out.append(joint()) else if (out.endsWith("</blockquote>\n")) broke = false
-                out.append(inline(unbroken(quoted.second), images))
-                broke = hardBreak(quoted.second)
+            if (near && para.isEmpty() && depth < DEPTH && definition(line) == null && definitionAt(lines, i + 1) >= 0) {
+                begin()
+                i = definitions(lines, i, depth, doc, out)
                 continue
             }
-            if (lists.isNotEmpty()) {
-                if (afterBlank && inItem) {
-                    while (lists.size > 1 && indent < lists.last().indent + 2) pop()
-                    out.append('\n'); para.add(line); continue
-                }
-                if (chars > 0) {
-                    if (para.isNotEmpty()) para.add(line)
-                    else { out.append(joint()).append(inline(unbroken(line), images)); broke = hardBreak(line) }
-                    continue
-                }
-                flush()
-            }
-            if (lists.isNotEmpty() || quote > 0) close()
-            para.add(line)
+            para.add(line); i++
         }
-        flush(); close()
+        flush()
         return out.toString()
+    }
+
+    /** Lista od [from]: kolejne elementy z tym samym znakiem; zwraca numer pierwszej linii za listą. */
+    private fun list(lines: List<String>, from: Int, first: Item, depth: Int, doc: Doc, out: StringBuilder): Int {
+        val kind = if (first.number < 0) "ul" else "ol"
+        out.append('<').append(kind)
+        if (first.number >= 0 && first.number != 1) out.append(" start=\"").append(first.number).append('"')
+        out.append(">\n")
+        var i = from
+        var it: Item = first
+        while (true) {
+            val t = take(lines, i + 1, it.text, it.indent + 2, it.content)
+            i = t.next
+            val s = it.text
+            val task = s.length >= 3 && s[0] == '[' && s[2] == ']' && s[1] in " xX" && (s.length == 3 || isWs(s[3]))
+            out.append("<li>")
+            if (task) out.append("<input type=\"checkbox\" disabled").append(if (s[1] == ' ') "" else " checked").append("> ")
+            out.append(blocks(if (task) listOf(s.substring(3).trimStart()) + t.lines.drop(1) else t.lines, depth + 1, true, doc)).append("</li>")
+            var j = i
+            while (j < lines.size && lines[j].isBlank()) j++
+            val next = if (j < lines.size && !isRule(lines[j]) && indent(lines[j]) < first.indent + 4) item(lines[j]) else null
+            if (next == null || next.mark != first.mark || next.number < 0 != first.number < 0) break
+            out.append('\n')
+            it = next; i = j
+        }
+        out.append("</").append(kind).append(">\n")
+        return i
+    }
+
+    private fun definitions(lines: List<String>, from: Int, depth: Int, doc: Doc, out: StringBuilder): Int {
+        out.append("<dl>\n")
+        var i = from
+        while (true) {
+            out.append("<dt>").append(inline(lines[i].trim(), doc.images, doc)).append("</dt>\n")
+            var at = definitionAt(lines, i + 1)
+            while (at >= 0) {
+                val d = definition(lines[at])!!
+                val t = take(lines, at + 1, d.text, d.indent + 2, d.content)
+                i = t.next
+                out.append("<dd>").append(blocks(t.lines, depth + 1, true, doc)).append("</dd>\n")
+                at = definitionAt(lines, i)
+            }
+            var next = i
+            while (next < lines.size && lines[next].isBlank()) next++
+            if (next >= lines.size || starts(lines[next]) || indent(lines[next]) > 3 || definitionAt(lines, next + 1) < 0) break
+            i = next
+        }
+        out.append("</dl>\n")
+        return i
     }
 
     /** Najbliższe wystąpienie [c] od rosnącej pozycji; łącznie liniowo (bez ponownego przeszukiwania). */
@@ -433,16 +624,49 @@ object Markdown {
         val text = escape(alt)
         if (WEB_URL.matches(src)) {
             val label = text.ifEmpty { escape(src) }
-            return Kept("<a href=\"" + escape(src) + "\">" + label + "</a>", label)
+            return Kept("<a class=\"image\" href=\"" + escape(src) + "\">" + label + "</a>", label)
         }
         return Kept(if (images && safePath(src)) "<img src=\"" + escape(src) + "\" alt=\"" + text + "\">" else text)
     }
 
     /**
      * Tekst w linii: najpierw to, czego dalej nie wolno ruszać (\x, `kod`, komentarze, <adres>, obrazy), potem
-     * escapowanie, linki, gołe adresy, pogrubienie, kursywa, przekreślenie. „\n” w wejściu to twarde łamanie.
+     * escapowanie, linki, gołe adresy, skróty, formatowanie. „\n” w wejściu to twarde łamanie.
      */
-    internal fun inline(s: String, images: Boolean = false): String {
+    internal fun inline(s: String, images: Boolean = false) = inline(s, images, null)
+
+    /** Koniec `]` od [from] z uwzględnieniem par nawiasów, najwyżej [URL_MAX] znaków dalej; -1 = brak. */
+    private fun closing(s: String, from: Int): Int {
+        var open = 0
+        for (k in from until minOf(s.length, from + URL_MAX)) if (s[k] == '[') open++ else if (s[k] == ']' && open-- == 0) return k
+        return -1
+    }
+
+    private fun note(n: Int, first: Boolean) =
+        Kept("<sup><a href=\"#fn-$n\"" + (if (first) " id=\"fnref-$n\"" else "") + ">$n</a></sup>", "")
+
+    /** Przypis `[^id]` (tylko zdefiniowany) albo `^[treść]` od pozycji [i]: zapis i pozycja za nim. */
+    private fun footnote(raw: String, i: Int, doc: Doc): Pair<Kept, Int>? {
+        val end = if (raw[i] == '[') raw.indexOf(']', i + 2) else closing(raw, i + 2)
+        if (end <= i + 2 || end - i > URL_MAX) return null
+        val name = raw.substring(i + 2, end)
+        if (raw[i] == '^') { doc.used.add(listOf(name)); return note(doc.used.size, true) to end + 1 }
+        val id = rawKey(name)
+        val text = doc.notes[id] ?: return null
+        val old = doc.numbers[id]
+        if (old == null) { doc.used.add(text); doc.numbers[id] = doc.used.size }
+        return note(old ?: doc.used.size, old == null) to end + 1
+    }
+
+    /** Odnośnik `[tekst][id]`, `[id][]` lub `[id]`, gdy tekst kończy się na [end]: adres i pozycja za nim. */
+    private fun reference(s: String, end: Int, doc: Doc?, label: () -> String, keyOf: (String) -> String): Ref? {
+        if (doc == null || doc.refs.isEmpty()) return null
+        val close = if (end + 1 < s.length && s[end + 1] == '[') s.indexOf(']', end + 2).takeIf { it - end <= 202 } ?: -1 else -1
+        val id = if (close > end + 2) s.substring(end + 2, close) else label()
+        return doc.refs[keyOf(id)]?.let { Ref(it, if (close > 0) close + 1 else end + 1) }
+    }
+
+    private fun inline(s: String, images: Boolean, doc: Doc?): String {
         val kept = ArrayList<Kept>()
         fun keep(k: Kept): String { kept.add(k); return "\u0000" + (kept.size - 1) + "\u0000" }
         val raw = if ('\u0000' in s) s.replace("\u0000", "") else s
@@ -476,9 +700,19 @@ object Markdown {
                     }
                 }
             }
+            if (doc != null && i + 2 < raw.length && (c == '[' && raw[i + 1] == '^' && doc.notes.isNotEmpty() || c == '^' && raw[i + 1] == '[')) {
+                val found = footnote(raw, i, doc)
+                if (found != null) { pre.append(keep(found.first)); i = found.second; continue }
+            }
+            if (c == ':') {
+                val end = raw.indexOf(':', i + 1).takeIf { it in i + 2..i + 32 }
+                val sign = if (end == null) null else Emoji[raw.substring(i + 1, end)]
+                if (sign != null) { pre.append(sign); i = end!! + 1; continue }
+            }
             if (c == '!' && i + 1 < raw.length && raw[i + 1] == '[') {
                 val end = bracket.from(i + 2)
-                val ref = if (end >= 0) target(raw, end + 1, arrayOf("\"", "'")) else null
+                val ref = if (end < 0) null else target(raw, end + 1, arrayOf("\"", "'"))
+                    ?: if (end - i > 202) null else reference(raw, end, doc, { raw.substring(i + 2, end) }, ::rawKey)
                 if (ref != null) {
                     pre.append(keep(image(unslash(raw.substring(i + 2, end)), unslash(ref.url), images))); i = ref.end; continue
                 }
@@ -486,10 +720,18 @@ object Markdown {
             pre.append(c); i++
         }
 
-        var t = links(escape(pre.toString()), kept, ::keep)
-        t = emphasis(t, arrayOf("**", "__"), "strong")
-        t = emphasis(t, arrayOf("*"), "em", single = true)
-        t = emphasis(t, arrayOf("~~"), "del")
+        var t = links(escape(pre.toString()), kept, doc, ::keep)
+        val abbrs = doc?.abbrs
+        if (abbrs != null) t = abbrs.replace(t) { m ->
+            keep(Kept("<abbr tabindex=\"0\" title=\"" + escape(doc.abbr[m.value] ?: "") + "\">" + m.value + "</abbr>", m.value))
+        }
+        t = emphasis(t, "strong", "**", "__")
+        t = emphasis(t, "em", "*")
+        t = emphasis(t, "em", "_")
+        t = emphasis(t, "del", "~~")
+        t = emphasis(t, "ins", "++")
+        t = emphasis(t, "mark", "==")
+        t = script(script(t, '~', "sub"), '^', "sup")
         t = t.replace("\n", "<br>\n")
         return restore(t, kept, false)
     }
@@ -509,7 +751,7 @@ object Markdown {
         return out.toString()
     }
 
-    private fun links(t: String, kept: List<Kept>, keep: (Kept) -> String): String {
+    private fun links(t: String, kept: List<Kept>, doc: Doc?, keep: (Kept) -> String): String {
         val out = StringBuilder(t.length)
         val bracket = Next(t, "]")
         var from = 0      // początek tekstu poza linkami, jeszcze bez autolinków
@@ -517,7 +759,9 @@ object Markdown {
         while (i < t.length) {
             if (t[i] == '[') {
                 val end = bracket.from(i + 1)
-                val ref = if (end > i + 1) target(t, end + 1, arrayOf("&quot;", "&#39;")) else null
+                val ref = if (end <= i + 1) null else target(t, end + 1, arrayOf("&quot;", "&#39;"))
+                    ?: if (end - i > 500) null else reference(t, end, doc, { t.substring(i + 1, end) }) { key(TAG.replace(restore(it, kept, false), "")) }
+                        ?.let { Ref(escape(it.url), it.end) }
                 if (ref != null) {
                     autolink(t.substring(from, i), out, keep)
                     val label = t.substring(i + 1, end)
@@ -574,18 +818,19 @@ object Markdown {
     }
 
     /**
-     * `**x**`, `*x*`, `~~x~~` jednym przebiegiem (regex z leniwym „.*?” jest tu kwadratowy). Treść nie zaczyna się ani nie
-     * kończy spacją; [single] – pojedyncza gwiazdka nie może stykać się z literą, cyfrą ani drugą gwiazdką.
+     * Znaczniki parzyste jednym przebiegiem (regex z leniwym „.*?” jest tu kwadratowy). Treść nie zaczyna się ani nie kończy
+     * spacją; poza `**` i `~~` znacznik nie może od zewnątrz stykać się z literą, cyfrą, „*” ani „_” (snake_case, C++).
      */
-    private fun emphasis(t: String, marks: Array<String>, tag: String, single: Boolean = false): String {
+    private fun emphasis(t: String, tag: String, vararg marks: String): String {
         if (marks.none { it in t }) return t
         fun word(k: Int) = k >= 0 && k < t.length && (t[k] == '*' || t[k] == '_' || t[k].isLetterOrDigit())
+        fun strict(m: String) = m != "**" && m != "~~"
         val d = marks[0].length
         val closers = marks.map { m ->
             val list = ArrayList<Int>()
             var k = t.indexOf(m, 1)
             while (k >= 0) {
-                if (!t[k - 1].isWhitespace() && !(single && word(k + d))) list.add(k)
+                if (!t[k - 1].isWhitespace() && !(strict(m) && word(k + d))) list.add(k)
                 k = t.indexOf(m, k + 1)
             }
             list
@@ -596,18 +841,35 @@ object Markdown {
         while (i < t.length) {
             var end = -1
             for ((n, m) in marks.withIndex()) {
-                if (!t.startsWith(m, i) || i + d >= t.length || t[i + d].isWhitespace() || single && word(i - 1)) continue
+                if (!t.startsWith(m, i) || i + d >= t.length || t[i + d].isWhitespace() || strict(m) && word(i - 1)) continue
                 val list = closers[n]
                 var k = next[n]
-                while (k < list.size && list[k] < i + d + 2) k++
+                while (k < list.size && list[k] <= i + d) k++
+                // `***x***`: zamyka ostatnia para z ciągu, żeby wewnętrzny znacznik został w środku
+                while (k + 1 < list.size && list[k + 1] == list[k] + 1) k++
                 next[n] = k
-                // najbliższe zamknięcie z treścią ≥ 2 znaków, w razie braku – jednoznakowa
-                end = if (k < list.size) list[k]
-                else if (t.startsWith(m, i + d + 1) && !(single && word(i + 2 * d + 1))) i + d + 1 else -1
+                end = if (k < list.size) list[k] else -1
             }
             if (end < 0) { out.append(t[i++]); continue }
             out.append('<').append(tag).append('>').append(t, i + d, end).append("</").append(tag).append('>')
             i = end + d
+        }
+        return out.toString()
+    }
+
+    /** `H~2~O`, `19^th^`: treść bez spacji i innych znaczników. */
+    private fun script(t: String, mark: Char, tag: String): String {
+        if (mark !in t) return t
+        val out = StringBuilder(t.length)
+        var i = 0
+        while (i < t.length) {
+            if (t[i] != mark) { out.append(t[i++]); continue }
+            var k = i + 1
+            while (k < t.length && t[k] != mark && t[k] != '<' && !t[k].isWhitespace()) k++
+            if (k > i + 1 && k < t.length && t[k] == mark && t.getOrNull(k + 1) != mark && t.getOrNull(i - 1) != mark) {
+                out.append('<').append(tag).append('>').append(t, i + 1, k).append("</").append(tag).append('>')
+                i = k + 1
+            } else { out.append(t, i, k); i = k }
         }
         return out.toString()
     }
@@ -633,23 +895,41 @@ object Markdown {
         .map { LINK.replace(it, "$1").replace("**", "").replace("`", "") }
         .joinToString("\n")
 
-    /** Cała strona: kolory okna aplikacji ([colors]: tło, tekst, tekst drugorzędny, akcent), bez skryptów (CSP). */
+    /**
+     * Cała strona, bez skryptów (CSP). [colors]: tło, tekst, tekst drugorzędny, akcent, opcjonalnie tło i tekst bloków kodu
+     * (motyw edytora). [highlight] – (język, kod) → gotowy HTML z [escape] albo null.
+     */
     @JvmStatic
     @JvmOverloads
-    fun page(markdown: String, colors: IntArray, images: Boolean = false): String {
-        fun css(c: Int) = String.format("#%06x", c and 0xffffff)
-        val (bg, fg, dim, accent) = colors.toList()
+    fun page(markdown: String, colors: IntArray, images: Boolean = false, highlight: ((String, String) -> String?)? = null): String {
+        val (bg, fg, dim, accent) = colors.map(::css)
+        val pre = if (colors.size > 5) "background:${css(colors[4])};color:${css(colors[5])};border:1px solid $LINE" else "background:rgba(127,127,127,.12)"
         return "<!DOCTYPE html><html><head><meta charset=\"utf-8\">" +
             "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; " + (if (images) "img-src 'self'; " else "") + "style-src 'unsafe-inline'\">" +
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><style>" +
-            "body{background:${css(bg)};color:${css(fg)};font:15px/1.5 sans-serif;margin:8px 24px 16px;overflow-wrap:anywhere}" +
-            "a{color:${css(accent)}}h1{font-size:1.3em}h2{font-size:1.15em}h3,h4,h5,h6{font-size:1em}h1,h2,h3{margin:.9em 0 .4em}" +
-            "code{font-family:monospace;font-size:.92em;background:rgba(127,127,127,.18);padding:0 .25em;border-radius:4px}" +
-            "pre{background:rgba(127,127,127,.12);padding:8px;border-radius:8px;overflow:auto}pre code{background:none;padding:0}" +
-            "blockquote{margin:0;padding-left:12px;border-left:3px solid ${css(dim)};color:${css(dim)}}" +
-            "hr{border:0;border-top:1px solid ${css(dim)}}ul,ol{padding-left:1.4em}li{margin:.2em 0}" +
-            "li>input{margin:0 .3em 0 0}img{max-width:100%}.t{overflow-x:auto}table{border-collapse:collapse;overflow-wrap:normal}" +
-            "th,td{border:1px solid ${css(dim)};padding:3px 8px}" +
-            "</style></head><body>" + toHtml(markdown, images) + "</body></html>"
+            "body{background:$bg;color:$fg;font:15px/1.6 sans-serif;margin:16px 24px 32px;overflow-wrap:anywhere}" +
+            "body>:first-child,blockquote>:first-child,.box>b+*{margin-top:0}blockquote>:last-child,.box>:last-child{margin-bottom:0}" +
+            "a{color:$accent}p,ul,ol,dl,pre,blockquote,.t,.box{margin:0 0 1em}" +
+            "h1,h2,h3,h4,h5,h6{line-height:1.3;margin:1.5rem 0 .75rem}h1{font-size:1.6em}h2{font-size:1.35em}h1,h2{padding-bottom:.25em;border-bottom:1px solid $LINE}" +
+            "h3{font-size:1.17em}h4{font-size:1em}h5{font-size:.9em}h6{font-size:.85em;color:$dim}" +
+            "code{font-family:monospace;font-size:.9em;background:rgba(127,127,127,.18);padding:.1em .3em;border-radius:4px}" +
+            "pre{$pre;padding:12px;border-radius:8px;overflow:auto;line-height:1.45}pre code{background:none;padding:0;overflow-wrap:normal}" +
+            "blockquote{padding-left:12px;border-left:3px solid $dim;color:$dim}" +
+            "hr{border:0;border-top:1px solid $dim;margin:1.5rem 0}ul,ol{padding-left:1.7em}li{margin:.25em 0}li>ul,li>ol,li>dl{margin:0}" +
+            "li>p,li>pre,li>.t,li>blockquote{margin:.5em 0}li>input{margin:0 .3em 0 0}li:has(>input){list-style:none;margin-left:-1.4em}" +
+            "img{max-width:100%}.image::before{content:'🖼 '}.t{overflow-x:auto}table{border-collapse:collapse;overflow-wrap:normal}" +
+            "th,td{border:1px solid $LINE;padding:6px 10px;text-align:left;vertical-align:top}th{background:rgba(127,127,127,.15)}" +
+            "dt{font-weight:bold}dd{margin:.25em 0 .75em 1.5em}dd>p,dd>pre{margin:.5em 0}" +
+            "mark{background:$accent;color:$bg;padding:0 .2em;border-radius:3px}sub,sup{line-height:0}" +
+            "abbr{text-decoration:underline dotted;outline:0}abbr:focus::after{content:' (' attr(title) ')';color:$dim}" +
+            ".box{padding:10px 14px;border-left:4px solid var(--c);border-radius:8px;background:rgba(127,127,127,.12)}.box>b{display:block;color:var(--c);margin-bottom:.25em}" +
+            ".plain{--c:$dim}.note{--c:#4493f8}.tip{--c:#3fb950}.important{--c:#ab7df8}.warning{--c:#d29922}.caution{--c:#f85149}" +
+            ".notes{border-top:1px solid $LINE;padding-top:1em;margin-top:2rem;font-size:.9em}li:target{background:rgba(127,127,127,.18)}" +
+            "</style></head><body>" + toHtml(markdown, images, highlight) + "</body></html>"
     }
+
+    private const val LINE = "rgba(127,127,127,.4)"
+
+    @JvmStatic
+    fun css(color: Int): String = String.format("#%06x", color and 0xffffff)
 }
