@@ -25,5 +25,23 @@
   "done": false,
   "source": "owner 2026-12-22",
   "release": "3.2.0"
+ },
+ "step_4": {
+  "desc": "AUD4 (odroczone z audytu 2.4.0, 2026-12-21; bez krytycznych/wysokich): A1 IntentOpen file:// edytowany bezpośrednio bez grantu (zmiana zachowania – do decyzji); A3/A4 Updater.fetch bez ręcznych przekierowań i szerokie *.githubusercontent.com (obrona warstwowa); A5 PendingIntent MUTABLE + sprawdzenie exported=false odbiornika w manifeście APK; A6 FileShare: tryby zapisu i root = całe filesDir; manifest (allowBackup, exported, cleartext) do sprawdzenia na zdekompilowanym APK; B5 pasek edytora motywu na wąskim ekranie (test urządzenia); B8 jedno źródło „Anuluj”; B9 tytuły okien potwierdzeń usunięcia; B10/B11 stałe odstępów i kolorów w AppUi; C3 LONG2: cała linia do 2 M znaków przez marker przy każdym przesunięciu okna (cache tokenów lub MAX_TOKENIZE); C8 GoogleFonts: znacznik awarii przy createFromFile i sprzątanie *.part; build.sh/check_apk.sh: trap na katalog tymczasowy, brak node jako błąd",
+  "done": false,
+  "source": "owner 2026-12-22",
+  "release": "3.2.0"
+ },
+ "step_5": {
+  "desc": "AUD5 (odroczone z audytu 2.7.0, 2026-12-21; wszystkie niskie): 1) EmmetBridge.Engine.eval – limit podpowiedzi liczony od zlecenia, więc zlecenie czekające za długim expand (> 3 s) restartuje silnik; liczyć od startu w JS; 2) HelpPageViewer.onGone – najwyżej jedno recreate() z rzędu; 3) PreviewActivity (od 3.1.0 zamiast okna ReleaseNotes) – sprawdzić, czy po końcu procesu WebView ekran nie zostaje pusty; 4) pattern.ts – wspólny budżet kroków na całe wywołanie, nie tylko przy powtórzonej zmiennej; 5) nowy silnik zaraz po terminate() może trafić na kończący się proces (do sprawdzenia); 6) FindDialog/SymbolsDialog – boki 20 dp wobec 24 dp w fieldBox; 7) „Przejdź do wiersza” bez przewijania w poziomie z klawiaturą (test urządzenia)",
+  "done": false,
+  "source": "owner 2026-12-22",
+  "release": "3.2.0"
+ },
+ "step_6": {
+  "desc": "AUD6 (odroczone z audytu 3.1.0, 2026-12-22). Rozmiar: teksty z resources.arsc do skompresowanego zasobu ok. 55–65 KB (duża przebudowa); classes.dex i classes2.dex (klasy R) 4–5 KB. Inne, niskie: build.yml – suma SHA-256 Buna przypięta w workflow i bun z npm z integralnością; emulator-smoke.yml – podpis kluczem wydania z dowolnej gałęzi; progress.py gate – czy kroki dotyczą wydawanej wersji; SafFileSystem.resolve przy nieaktualnym documentId; LeftDrawerManager.clearFiles – anulowanie listowania bez onRefreshComplete; test hosta PluginStore state.json.bad",
+  "done": false,
+  "source": "owner 2026-12-22",
+  "release": "3.2.0"
  }
 }
