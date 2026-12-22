@@ -209,9 +209,9 @@ object Markdown {
             if (line.isBlank()) {
                 flush()
                 while (i < lines.size && lines[i].isBlank()) i++
-                // lista trwa, gdy dalszy ciąg jest wcięty pod element
+                // lista trwa, gdy dalej jest jej kolejny element albo ciąg dalszy wcięty pod element
                 val next = lines.getOrNull(i)
-                if (quote > 0 || lists.isNotEmpty() && (next == null || columns(next, leading(next)) < lists.last().indent + 2)) close()
+                if (quote > 0 || lists.isNotEmpty() && (next == null || columns(next, leading(next)) < lists.last().indent + 2 && (item(next) == null || isRule(next)))) close()
                 blank = true; broke = false
                 continue
             }

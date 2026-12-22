@@ -56,9 +56,9 @@ fun contentPreview() {
     d.put("html", "z", "ul", "", SnippetData.KIND_EMMET)
     val before = d.copy()
     d.deleteGroup("html", "Karty", true, SnippetData.KIND_EMMET)
-    eq("usunięcie grupy: snippety znikają, blok i reszta zostają", d["html"]!!.keys.toList(), listOf("c", "z"))
+    eq("usunięcie grupy: snippety znikają, blok i reszta zostają", d.snippets["html"]!!.keys.toList(), listOf("c", "z"))
     check("usunięcie grupy: grupa zostaje dla bloków", "Karty" in d.groupNames("html", SnippetData.KIND_TEXT)) { "brak" }
-    eq("usunięcie grupy: kopia do „Cofnij” nietknięta", before["html"]!!.size, 4)
+    eq("usunięcie grupy: kopia do „Cofnij” nietknięta", before.snippets["html"]!!.size, 4)
     d.deleteGroup("html", "Karty", true, SnippetData.KIND_TEXT)
     check("usunięcie grupy: ostatni rodzaj usuwa grupę", "Karty" !in d.groupNames("html", SnippetData.KIND_TEXT)) { "została" }
 }

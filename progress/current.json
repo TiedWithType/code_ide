@@ -1,7 +1,7 @@
 {
  "last_commit": "a5ea3d5",
  "current_commit": "",
- "progress": 16,
+ "progress": 33,
  "step_1": {
   "desc": "SW1 (3.0.0): przełączniki w wyglądzie i kolorach systemu – AppUi.switch we wszystkich miejscach; BTN2: ten sam kolor w tle głównych przycisków i ramkach pól; BTN3: także ikony (bez paska edytora), teksty przycisków i nagłówki sekcji; ICON1: wyrównana grubość 5 ikon ic_sheet_*; kod, check_apk i build testowy e9e58520 gotowe",
   "done": true,
@@ -16,7 +16,7 @@
  },
  "step_3": {
   "desc": "PREVIEW1 + GROUP-DEL: „Podgląd” (HTML w przeglądarce, Markdown i SVG w aplikacji), usuwanie grupy z wpisami po potwierdzeniu, testy hosta, APK 1",
-  "done": false,
+  "done": true,
   "source": "owner 2026-12-22 (projekt 3.0.0 “Typecase” zaakceptowany)",
   "release": "3.0.0"
  },

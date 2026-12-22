@@ -1,0 +1,131 @@
+// Magazyn pluginów: instalacja, konflikty, aktualizacja, zależności, stan, pluginy zintegrowane. Uruchamianie: run_host_tests.sh (wołane z HostTests.main).
+package com.code.ide.compat
+
+import com.code.ide.emmet.SnippetData
+import com.code.ide.emmet.SnippetLayers
+import com.code.ide.plugin.PluginContent
+import com.code.ide.plugin.PluginEnv
+import com.code.ide.plugin.PluginError
+import com.code.ide.plugin.PluginManifest
+import com.code.ide.plugin.PluginStore
+import com.code.ide.theme.ThemeJson
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+
+private fun zip(vararg files: Pair<String, String>): ByteArray = ByteArrayOutputStream().also { out ->
+    ZipOutputStream(out).use { z -> for ((n, t) in files) { z.putNextEntry(ZipEntry(n)); z.write(t.toByteArray()); z.closeEntry() } }
+}.toByteArray()
+
+private fun theme(readonly: Boolean = false, bg: String = "#101010") =
+    """{"name":"x","background":"$bg","colors":{"NULL":"#ffffff"}${if (readonly) ",\"readonly\":true" else ""}}"""
+
+private fun mode(delegate: String? = null) = "<?xml version=\"1.0\"?>\n<MODE><PROPS/><RULES>" +
+    (if (delegate == null) "" else "<SPAN TYPE=\"MARKUP\" DELEGATE=\"$delegate\"><BEGIN>[</BEGIN><END>]</END></SPAN>") +
+    "<EOL_SPAN TYPE=\"COMMENT1\">#</EOL_SPAN></RULES></MODE>"
+
+fun pluginStore() {
+    val root = Files.createTempDirectory("pluginy").toFile()
+    try {
+        val env = PluginEnv(setOf("html", "css"), { emptyMap() }, setOf("DM Mono"), setOf("zastrzezone"), { true }, { null })
+        val logged = ArrayList<String>()
+        fun open(integrated: List<PluginStore.Integrated> = emptyList()) = PluginStore(root, integrated, env) { what, _ -> logged.add(what) }
+        var store = open()
+        val own = SnippetData().apply { put("html", "card", "div.moja", "", SnippetData.KIND_EMMET) }
+        fun plugin(name: String, version: String = "1.0", vararg files: Pair<String, String>, fields: String) =
+            zip("manifest.json" to """{"name":"$name","author":"Ja","version":"$version",$fields}""", *files)
+        fun install(bytes: ByteArray, replace: Boolean = false, keep: Boolean = false) = store.stage(bytes.inputStream(), own).also { store.commit(it, replace, keep) }.content.manifest.id
+        fun clean(what: String) = check("$what: brak pozostałości na dysku", root.list().orEmpty().none { it.startsWith(".") }) { root.list().orEmpty().joinToString() }
+
+        // konflikt: Scal / Zastąp, własny wpis wraca po wyłączeniu i usunięciu
+            val a1 = plugin("A", files = arrayOf("snippets/s.json" to "{\"snippets\":{\"html\":{\"card\":\"article.card\",\"nowy\":\"p\"}}}", "themes/t.json" to theme()),
+            fields = """"snippets":["s.json"],"themes":{"Nocny":"t.json"}""")
+        val staged = store.stage(a1.inputStream(), own)
+        eq("magazyn: konflikt wykryty", staged.conflicts, setOf("html\ncard"))
+        check("magazyn: przed potwierdzeniem nic nie zainstalowano", store.list().isEmpty()) { "jest" }
+        store.cancel(staged); clean("magazyn: anulowanie")
+        fun card() = SnippetLayers(own, store.layers()).effective["html", "card"]?.body
+        val a = install(a1)
+        eq("magazyn: Scal – własny wygrywa", card(), "div.moja")
+        eq("magazyn: Scal – nowy wpis widoczny", SnippetLayers(own, store.layers()).effective["html", "nowy"]?.body, "p")
+        check("magazyn: usunięcie", store.remove(a)) { "nie" }; clean("magazyn: usunięcie")
+        eq("magazyn: po usunięciu pusto", store.layers().size, 0)
+        install(a1, replace = true)
+        eq("magazyn: Zastąp – plugin wygrywa", card(), "article.card")
+        store = open()
+        eq("magazyn: Zastąp przetrwało restart", card(), "article.card")
+        store.setEnabled(a, false)
+        eq("magazyn: wyłączony – własny wraca", card(), "div.moja")
+        store = open(); eq("magazyn: wyłączenie przetrwało restart", store.find(a)?.active, false)
+        store.setEnabled(a, true)
+
+        // zmiany użytkownika i aktualizacja
+        val p = store.find(a)!!
+        store.setSnippets(a, p.snippets.copy().apply { put("html", "nowy", "p.moj", "", SnippetData.KIND_EMMET) })
+        store.setTheme(a, "Nocny", ThemeJson.parse(theme(bg = "#222222")))
+        store = open()
+        eq("magazyn: zmiana wpisu zapisana", store.find(a)?.state?.snippets?.get("html", "nowy")?.body, "p.moj")
+        eq("magazyn: zmiana motywu zapisana", store.find(a)?.themes()?.get("Nocny")?.background, 0xFF222222.toInt())
+        val a2 = plugin("A", "1.1", "snippets/s.json" to "{\"snippets\":{\"html\":{\"card\":\"article.v2\",\"nowy\":\"p.v2\",\"extra\":\"b\"}}}", "themes/t.json" to theme(),
+            fields = """"snippets":["s.json"],"themes":{"Nocny":"t.json"}""")
+        store.stage(a2.inputStream(), own).let { s ->
+            check("aktualizacja: rozpoznana, zmieniona przez użytkownika, nie starsza", s.previous?.id == a && s.edited && !s.downgrade) { "$s" }
+            eq("aktualizacja: własna warstwa nie jest konfliktem", s.conflicts, setOf("html\ncard"))
+            store.commit(s, replace = true, keepEdits = true)
+        }
+        val merged = SnippetLayers(own, store.layers()).effective
+        eq("aktualizacja z zachowaniem: zmieniony wpis zostaje, reszta nowa", listOf("card", "nowy", "extra").map { merged["html", it]?.body }, listOf("article.v2", "p.moj", "b"))
+        eq("aktualizacja z zachowaniem: motyw użytkownika", store.find(a)?.themes()?.get("Nocny")?.background, 0xFF222222.toInt())
+        store.stage(a1.inputStream(), own).let { s -> check("aktualizacja: starsza wersja", s.downgrade) { "nie" }; store.commit(s, replace = false, keepEdits = false) }
+        eq("aktualizacja bez zachowania: czysty stan", store.find(a)?.state?.edited, false)
+        eq("aktualizacja: jeden plugin", store.list().size, 1)
+        store.setTheme(a, "Nocny", null)
+        eq("motyw pluginu usunięty z listy", open().find(a)?.themes()?.size, 0)
+        clean("aktualizacje")
+
+        // zależności: B wymaga trybu z A, C wymaga B
+        val pa = install(plugin("ModA", files = arrayOf("syntax/moda.xml" to mode()), fields = """"syntax":{"Mod A":"moda.xml"}"""))
+        val pb = install(plugin("ModB", files = arrayOf("syntax/modb.xml" to mode("moda::MAIN")), fields = """"syntax":{"Mod B":"modb.xml"}"""))
+        val pc = install(plugin("ModC", files = arrayOf("syntax/modc.xml" to mode("modb::MAIN")), fields = """"syntax":{"Mod C":"modc.xml"}"""))
+        eq("zależności: wszystkie działają", listOf(pa, pb, pc).map { store.find(it)?.active }, listOf(true, true, true))
+        eq("zależności: kto się wyłączy", store.dependents(pa).map { it.id }.toSet(), setOf(pb, pc))
+        store.remove(pa)
+        eq("zależności: łańcuch wyłączony", listOf(pb, pc).map { store.find(it)?.active }, listOf(false, false))
+        eq("zależności: powód", store.find(pb)?.missing, setOf("moda"))
+        store.setEnabled(pc, false)
+        install(plugin("ModA", "2", "syntax/moda.xml" to mode(), fields = """"syntax":{"Mod A":"moda.xml"}"""))
+        eq("zależności: powrót włącza tylko te, których nie wyłączono ręcznie", listOf(pb, pc).map { store.find(it)?.active }, listOf(true, false))
+        install(plugin("ModA", "3", "syntax/moda.xml" to mode(), fields = """"syntax":{"Mod A":"moda.xml"}"""))
+        check("składnia: aktualizacja nie koliduje sama ze sobą", store.find(pa)?.manifest?.version == "3") { "wersja" }
+        val taken = try { store.stage(plugin("Inny", files = arrayOf("syntax/moda.xml" to mode()), fields = """"syntax":{"X":"moda.xml"}""").inputStream(), own); null } catch (e: PluginError) { e }
+        eq("składnia: nazwa zajęta przez inny plugin", taken?.key to taken?.detail, "mode_taken" to "ModA")
+        clean("odrzucony plugin")
+
+        // przerwana aktualizacja: poprzednia wersja wraca; niedokończona instalacja znika
+        File(root, pa).renameTo(File(root, ".old-$pa")); File(root, ".tmp-x/content").mkdirs()
+        store = open()
+        check("przerwana aktualizacja: poprzednia wersja przywrócona", store.find(pa)?.active == true) { "brak" }
+        clean("przerwana aktualizacja")
+        File(File(root, pb), "content/manifest.json").writeText("{")
+        store = open()
+        check("uszkodzony plugin: pominięty, reszta działa, wpis w logu", store.find(pb) == null && logged == listOf("plugin $pb") && store.find(pa) != null && File(root, pb).isDirectory) { "nie" }
+
+        // zintegrowany: nieusuwalny, wyłączalny, readonly – działa tylko czcionka
+        val m = PluginManifest("Code IDE Themes", "Code IDE", "3.0", "", true, mapOf("Sys" to "s.json"), emptyMap(), emptyMap(), emptyList(), emptyList())
+        val sys = PluginStore.Integrated(PluginContent(m, mapOf("Sys" to ThemeJson.parse(theme(readonly = true))!!), emptyMap(), emptySet(), mapOf("themes" to 1))) { throw IOException(it) }
+        store = open(listOf(sys))
+        eq("zintegrowany: pierwszy na liście", store.list().first().id, m.id)
+        eq("zintegrowany: nie do usunięcia", store.remove(m.id), false)
+        store.setTheme(m.id, "Sys", ThemeJson.parse("""{"background":"#ff0000","colors":{"NULL":"#ffffff"},"fonts":["DM Mono"]}"""))
+        store.find(m.id)!!.themes().getValue("Sys").let { t ->
+            check("readonly: kolory bez zmian, czcionka wybrana", t.background == 0xFF101010.toInt() && t.fonts == listOf("DM Mono") && t.readonly) { "$t" }
+        }
+        store.setTheme(m.id, "Sys", null)
+        eq("readonly: motywu nie da się usunąć osobno", store.find(m.id)?.themes()?.size, 1)
+        store.setEnabled(m.id, false)
+        eq("zintegrowany: wyłączenie przetrwało restart", open(listOf(sys)).find(m.id)?.active, false)
+    } finally { root.deleteRecursively() }
+}

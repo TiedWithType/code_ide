@@ -33,7 +33,9 @@ private fun markdownBlocks() {
 
     eq("MD: cytat po głębszym", h(">> a\n> b\n> c"), "<blockquote><blockquote>a</blockquote>\nb c</blockquote>\n")
     eq("MD: jak dawniej", h("- a\n\n- b\n  c\nd\n\n  1. e\n```\n  x\n```"),
-        "<ul>\n<li>a</li></ul>\n<ul>\n<li>b c</li></ul>\n<p>d</p>\n<ol>\n<li>e</li></ol>\n<pre><code>  x</code></pre>\n")
+        "<ul>\n<li>a</li>\n<li>b c</li></ul>\n<p>d</p>\n<ol>\n<li>e</li></ol>\n<pre><code>  x</code></pre>\n")
+    eq("MD: pusta linia między elementami", h("1. a\n\n2. b\n   - c\n\n3. d\n\n- e\n\n* * *"),
+        "<ol>\n<li>a</li>\n<li>b\n<ul>\n<li>c</li></ul>\n</li>\n<li>d</li></ol>\n<ul>\n<li>e</li></ul>\n<hr>\n")
     eq("MD: komentarz z dalszym ciągiem", h("<!-- a\n--> <!-- b --> c\nd"), "<p>c d</p>\n")
     eq("MD: przekreślenie", h("~~a b~~ ~c~"), "<p><del>a b</del> ~c~</p>\n")
     eq("MD: setext", h("Ty\ntuł\n===\nDwa\n---\n\n---"), "<h1 id=\"ty-tuł\">Ty tuł</h1>\n<h2 id=\"dwa\">Dwa</h2>\n<hr>\n")

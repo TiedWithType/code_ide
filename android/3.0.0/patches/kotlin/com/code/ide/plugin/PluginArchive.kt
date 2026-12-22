@@ -21,14 +21,16 @@ import javax.xml.parsers.SAXParserFactory
 /** Otoczenie, w którym plugin ma działać: zajęte nazwy i sprawdzenia wymagające urządzenia. */
 class PluginEnv(
     val builtinModes: Set<String>,
-    /** tryb → nazwa pluginu, który go ma */
-    val otherModes: Map<String, String>,
+    /** id sprawdzanego pluginu → tryby pozostałych pluginów (tryb → nazwa pluginu); bez własnych, żeby aktualizacja nie kolidowała sama ze sobą */
+    val otherModes: (String) -> Map<String, String>,
     val builtinFonts: Set<String>,
     val reservedIds: Set<String>,
     val fontOk: (File) -> Boolean,
     /** null = ok, inaczej opis błędu; tryby z tego samego pluginu leżą obok pliku */
     val modeOk: (File) -> String?,
-)
+) {
+    fun copy(otherModes: (String) -> Map<String, String>) = PluginEnv(builtinModes, otherModes, builtinFonts, reservedIds, fontOk, modeOk)
+}
 
 class PluginContent(
     val manifest: PluginManifest,
@@ -173,13 +175,13 @@ object PluginArchive {
         val requires = syntax(dir, m, env, modes)
 
         var total = 0
-        fun snippets(folder: String, list: List<String>): Int {
+        fun snippets(folder: String, list: List<String>, kind: String): Int {
             var count = 0
             for (file in list) {
                 val path = "$folder/$file"
                 val json = text(File(dir, path), MAX_SNIPPET_BYTES, "snippets_size", path)
                 val parsed = try {
-                    SnippetData.parse(json)
+                    SnippetData.parse(json, kind)
                 } catch (e: SnippetData.FormatException) {
                     val big = e.message == "import_fail_many" || e.message == "import_fail_big"
                     throw PluginError(if (big) "limit" else "snippets_bad", path, if (big) "snippets" else e.message ?: "")
@@ -195,19 +197,20 @@ object PluginArchive {
             return count
         }
         val counts = linkedMapOf("themes" to m.themes.size, "fonts" to m.fonts.size, "syntax" to m.syntax.size,
-            "snippets" to snippets("snippets", m.snippets), "blocks" to snippets("blocks", m.blocks))
+            "snippets" to snippets("snippets", m.snippets, SnippetData.KIND_EMMET), "blocks" to snippets("blocks", m.blocks, SnippetData.KIND_TEXT))
         return PluginContent(m, themes, modes, requires, counts)
     }
 
     /** Wypełnia [modes] i zwraca tryby wymagane spoza pluginu i aplikacji. */
     private fun syntax(dir: File, m: PluginManifest, env: PluginEnv, modes: LinkedHashMap<String, String>): Set<String> {
+        val otherModes = env.otherModes(m.id)
         val files = LinkedHashMap<String, File>()
         val delegates = HashMap<String, Set<String>>()
         for ((label, file) in m.syntax) {
             val path = "syntax/$file"
             val name = CustomModes.nameFrom(file) ?: throw PluginError("name_bad", path)
             if (name in env.builtinModes) throw PluginError("mode_builtin", path, name)
-            env.otherModes[name]?.let { throw PluginError("mode_taken", path, it) }
+            otherModes[name]?.let { throw PluginError("mode_taken", path, it) }
             if (name in modes) throw PluginError("mode_duplicate", path, name)
             val f = File(dir, path)
             limit(f.length() <= CustomModes.MAX_BYTES, "syntax_size", path)
@@ -220,7 +223,7 @@ object PluginArchive {
         }
         fun external(name: String) = delegates.getValue(name).filter { it !in modes && it !in env.builtinModes }
         // silnik nie wczyta trybu bez zależności (także pośredniej, przez sąsiada z pluginu) – to nie błąd pluginu
-        val unmet = modes.keys.filterTo(HashSet()) { n -> external(n).any { it !in env.otherModes } }
+        val unmet = modes.keys.filterTo(HashSet()) { n -> external(n).any { it !in otherModes } }
         while (modes.keys.filter { n -> n !in unmet && delegates.getValue(n).any { it in unmet } }.also { unmet.addAll(it) }.isNotEmpty()) {}
         for ((name, f) in files) if (name !in unmet) env.modeOk(f)?.let { throw PluginError("mode_bad", "syntax/${f.name}", it) }
         return modes.keys.flatMapTo(LinkedHashSet()) { external(it) }

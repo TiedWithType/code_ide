@@ -163,5 +163,10 @@ K/compat/Chars.kt|BUF3: blokowe getChars dla String/StringBuilder/ChunkedCharSeq
 android/3.0.0/patches/apply.py icon_weight|ICON1: obrys 30 w 5 ikonach ic_sheet_* (cieńsze niż reszta, 60/960 wobec 90/960)
 K/preview/ContentPreview.kt|3.0.0 PREVIEW1: rodzaj podglądu (wymuszona składnia → rozszerzenie → treść), svgRoot, obraz z folderu dokumentu (bez wyjścia poza folder), strona SVG jako <img>
 K/preview/PreviewActivity.kt|3.0.0 PREVIEW1: WebView bez JS/sieci; strona i obrazy przez shouldInterceptRequest pod /preview/; treść w pamięci (pending), nie w Intent. HTML: EditCommands.openInBrowser (FileShare ?html → text/html)
+K/plugin/PluginManifest.kt|3.0.0 PLUG-CORE: manifest.json (parse z listą błędów PluginError, id = slug autor-nazwa + skrót SHA-256, files, toJson, compareVersions)
+K/plugin/PluginArchive.kt|3.0.0 PLUG-CORE: ZIP → katalog (unpack: limity w locie, nazwy z ZIP-a nigdy nie są ścieżką), check (walidacja całości), write (eksport); PluginEnv = zajęte nazwy i sprawdzenia z urządzenia
+K/plugin/PluginGraph.kt|3.0.0 PLUG-CORE: zależności składni między pluginami (największy punkt stały, cykle działają), dependents
+K/plugin/PluginStore.kt|3.0.0 PLUG-CORE: magazyn <id>/content + state.json + index.json; stage/commit/remove/setEnabled, zmiany użytkownika i ich przeniesienie przy aktualizacji, layers dla snippetów, pluginy zintegrowane
+K/emmet/SnippetLayers.kt|3.0.0: własne snippety + warstwy pluginów (effective, origin, conflicts, split zapisu na warstwy)
 android/3.0.0/patches/apply.py add_activities|ekrany dopisywane do AndroidManifest.xml bazy (ACTIVITIES)
-android/3.0.0/test/|3.0.0: testy w osobnych plikach (PreviewTests, MarkdownTests, PluginTests, PluginDataTests), wołane z HostTests.main
+android/3.0.0/test/|3.0.0: testy w osobnych plikach (PreviewTests, MarkdownTests, PluginTests, PluginStoreTests, PluginDataTests), wołane z HostTests.main

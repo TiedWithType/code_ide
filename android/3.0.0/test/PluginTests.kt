@@ -42,7 +42,7 @@ private fun zipBytes(entries: List<Pair<String, ByteArray>>): ByteArray {
 private fun zip(files: Map<String, String>) = zipBytes(files.map { it.key to it.value.toByteArray() })
 
 private fun env(others: Map<String, String> = emptyMap(), reserved: Set<String> = emptySet(), modeOk: (File) -> String? = { null }) =
-    PluginEnv(setOf("html", "css", "xml"), others, setOf("Mono"), reserved, { it.readText().startsWith("FONT") }, modeOk)
+    PluginEnv(setOf("html", "css", "xml"), { others }, setOf("Mono"), reserved, { it.readText().startsWith("FONT") }, modeOk)
 
 /** Katalog roboczy z jednym podkatalogiem docelowym; [work] pozwala sprawdzić, że obok nic nie powstało. */
 private class Box {
@@ -229,8 +229,9 @@ private fun contentTests() {
     fails("PLUG: złe snippety", "snippets_bad", demo("snippets/custom_snippets.json" to "nie json"), file = "snippets/custom_snippets.json")
     fails("PLUG: błędny wpis bloków", "snippets_bad", demo("blocks/custom_blocks.json" to BLOCKS.replace("\"main\"", "\"ma in\"")), file = "blocks/custom_blocks.json")
 
-    fun many(n: Int) = """{"format":"code-blocks","version":3,"snippets":{"kotlin":{${(1..n).joinToString(",") { "\"s$it\":\"x\"" }}}}}"""
+    fun many(n: Int) = """{"snippets":{"html":{${(1..n).joinToString(",") { "\"s$it\":\"x\"" }}}}}"""
     val both = """"snippets":["a.json"],"blocks":["b.json"]"""
+    fails("PLUG: snippet w języku bez Emmeta", "snippets_bad", only(both, "snippets/a.json" to """{"snippets":{"kotlin":{"a":"x"}}}""", "blocks/b.json" to many(1)), file = "snippets/a.json")
     ok("PLUG: 300 razem", only(both, "snippets/a.json" to many(150), "blocks/b.json" to many(150)))
     fails("PLUG: ponad 300 razem", "limit", only(both, "snippets/a.json" to many(150), "blocks/b.json" to many(151)), detail = "snippets")
     fails("PLUG: ponad 300 w pliku", "limit", only(both, "snippets/a.json" to many(301), "blocks/b.json" to many(1)), detail = "snippets")
