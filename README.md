@@ -19,6 +19,12 @@
 
 **Code IDE** is a code and text editor for Android: tabs, syntax highlighting for 200 languages, Emmet, your own snippets and code blocks, regex search and replace, themes with a colour for every syntax token, and any storage through the system folder picker. It started as a modified build of DroidEdit (André Restivo); since 2.0.0 it is an app of its own, written in Kotlin (`com.code.ide`).
 
+### 3.3.0 “Typecase”
+- **Browse plugins** – search, install and update plugins from Code IDE and from repositories by other authors; every repository is signed and you accept its certificate first.
+- **Themes and settings** – choosing, creating and editing themes in one group, each font shown in its own typeface, settings in cards.
+- **Line endings** of a file are kept on save; **Keep screen on** replaces No Distraction Mode.
+- **4% smaller APK.** Starter pack, Preset and Visual Impressions were replaced by new plugins – remove them first.
+
 ### 3.2.0 “Typecase”
 - **Google fonts in plugins** are downloaded and checked during installation, with progress and a clear reason when one fails; fonts missing from Google Play services (e.g. Geom) work too.
 - **Comment (Ctrl+/)** works again in every language that has comments, also in syntax modes from plugins.
@@ -65,6 +71,12 @@ Sources of one release: `android/<version>/` (`build.sh`, `patches/apply.py`, Ko
 ## Polski
 
 **Code IDE** to edytor kodu i tekstu na Androida: karty, kolorowanie składni 200 języków, Emmet, własne snippety i bloki kodu, szukanie i zamiana z wyrażeniami regularnymi, motywy z kolorem dla każdego tokenu składni i dowolna pamięć przez systemowy wybór folderu. Powstał jako zmodyfikowany DroidEdit (André Restivo); od 2.0.0 to osobna aplikacja napisana w Kotlinie (`com.code.ide`).
+
+### 3.3.0 „Typecase”
+- **Przeglądaj pluginy** – wyszukiwanie, instalacja i aktualizacja pluginów Code IDE oraz z repozytoriów innych autorów; każde repozytorium jest podpisane, a jego certyfikat najpierw akceptujesz.
+- **Motywy i ustawienia** – wybór, tworzenie i edycja motywów w jednej grupie, każda czcionka pokazana własnym krojem, ustawienia w kartach.
+- **Końce linii** pliku zostają przy zapisie; **Nie wygaszaj ekranu** zastępuje tryb „Nie Zasłaniaj”.
+- **APK mniejszy o 4%.** Starter pack, Preset i Visual Impressions zastąpiły nowe pluginy – stare najpierw usuń.
 
 ### 3.2.0 „Typecase”
 - **Czcionki Google w pluginach** pobierają się i są sprawdzane przy instalacji, z postępem i konkretnym powodem błędu; działają też te, których nie mają Usługi Google Play (np. Geom).
