@@ -29,7 +29,7 @@ import android.widget.TextView
 import com.code.ide.editor.EditorKeys
 import com.code.ide.help.HelpPageViewer
 import com.code.ide.plugin.Plugins
-import com.code.ide.theme.ThemeFonts
+import com.code.ide.plugin.PluginsActivity
 import com.code.ide.util.CustomFonts
 import com.code.ide.util.FontTypes
 import com.code.ide.util.FontUtils
@@ -60,7 +60,7 @@ class Preferences : Activity() {
         page = intent.getStringExtra(EXTRA_PAGE)
         when (page) {
             APPEARANCE -> "pref_cat_appearance"; EDITOR -> "pref_cat_editor"; SHORTCUTS -> "pref_cat_shortcuts"; UPDATES -> "update_title"
-            SYNTAX -> "custom_modes_title"; FONTS -> "custom_font_manage"; else -> null
+            else -> null
         }?.let { title = AppUi.text(this, it) }
         AppUi.homeBar(this)
         list = LinearLayout(this).apply {
@@ -93,8 +93,6 @@ class Preferences : Activity() {
             EDITOR -> editor()
             SHORTCUTS -> shortcuts()
             UPDATES -> updates()
-            SYNTAX -> customModes()
-            FONTS -> customFonts()
             else -> root()
         }
         updateDependents()
@@ -107,6 +105,7 @@ class Preferences : Activity() {
     private fun root() {
         link("ic_menu_view", "pref_cat_appearance", "pref_cat_appearance_summary") { open(APPEARANCE) }
         link("ic_menu_edit", "pref_cat_editor", "pref_cat_editor_summary") { open(EDITOR) }
+        link("ic_plugin", "plugins_title", "plugins_summary") { startActivity(Intent(this, PluginsActivity::class.java)) }
         link("ic_menu_sort_alphabetically", "pref_cat_shortcuts", "pref_cat_shortcuts_summary") { open(SHORTCUTS) }
         link("ic_assist_emmet", "snip_section_emmet", "pref_emmet_list_summary") {
             startActivity(Intent(this, EmmetSnippetsActivity::class.java))
@@ -173,9 +172,6 @@ class Preferences : Activity() {
         number(FontUtils.SIZE_KEY, FontUtils.SIZE_DEFAULT, "pref_font_size", "pref_select_font_size")
         switch("infoPanel", false, "pref_info_panel", "pref_info_panel_active", "pref_info_panel_inactive")
         switch("lowProfile", false, "pref_low_profile", "pref_low_profile_active", "pref_low_profile_inactive")
-        link(null, "plugins_title", "plugins_summary") { startActivity(Intent(this, com.code.ide.plugin.PluginsActivity::class.java)) }
-        link(null, "custom_font_manage", "custom_font_manage_summary") { open(FONTS) }   // FONTS1: osobny ekran jak własne tryby
-        link(null, "custom_modes_title", "custom_modes_summary") { open(SYNTAX) }   // SYN2
     }
 
     private fun editor() {
@@ -216,28 +212,6 @@ class Preferences : Activity() {
     }
 
     private fun open(target: String) = startActivity(Intent(this, Preferences::class.java).putExtra(EXTRA_PAGE, target))
-
-    // --- czcionki i składnie spoza aplikacji (tylko lista; dodaje i usuwa ekran Pluginy) -----------------------
-
-    private fun customFonts() {
-        val owned = ThemeFonts.allOwned(this)
-        val fonts = Plugins.fonts(this).map { it.label to it.plugin } +
-            CustomFonts.list(this).filter { it !in owned }.map { CustomFonts.label(it) to t("plugin_legacy") }
-        if (fonts.isEmpty()) { row(null, t("custom_font_empty"), null) {}; return }
-        header("custom_font_installed")
-        for ((label, plugin) in fonts) row(null, label, plugin) {}
-    }
-
-    private fun customModes() {
-        val modes = Plugins.active(this).flatMap { p -> p.content.modes.map { (name, label) -> Triple(label, name, p.manifest.name to p.content.globs[name]) } } +
-            com.code.ide.syntax.CustomModes.list(this).map { Triple(it.label, it.name, t("plugin_legacy") to (it.glob to it.firstLine)) }
-        if (modes.isEmpty()) { row(null, t("custom_modes_empty"), null) {}; return }
-        header("custom_modes_installed")
-        for ((label, name, source) in modes) {
-            val (plugin, globs) = source
-            row(null, label, listOf(plugin, name, globs?.first.orEmpty(), globs?.second.orEmpty()).filter { it.isNotEmpty() }.joinToString(" · ")) {}
-        }
-    }
 
     // --- wiersze ---------------------------------------------------------------------------------------------
 
@@ -416,8 +390,6 @@ class Preferences : Activity() {
         private const val EDITOR = "editor"
         private const val SHORTCUTS = "shortcuts"
         const val UPDATES = "updates"
-        private const val SYNTAX = "syntax"
-        private const val FONTS = "fonts"
         /** Kategorie i skróty z rejestru [EditorKeys.ACTIONS] (klucz, napis, domyślny CSV ctrl,shift,alt,kod). */
         @JvmField
         val SHORTCUT_GROUPS: List<Pair<String, List<ShortcutItem>>> = EditorKeys.GROUPS.map { g ->

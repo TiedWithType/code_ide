@@ -33,7 +33,7 @@ import com.code.ide.util.GoogleFonts
 import java.io.IOException
 
 /**
- * Ustawienia → Wygląd → Pluginy: import ZIP-a, lista z przełącznikami; z [EXTRA_ID] – szczegóły jednego pluginu, z [EXTRA_LEGACY] –
+ * Ustawienia → Pluginy: import ZIP-a, lista z przełącznikami; z [EXTRA_ID] – szczegóły jednego pluginu, z [EXTRA_LEGACY] –
  * czcionki i tryby zaimportowane w 2.x (usuwane pojedynczo). Sprawdzony plugin czeka na decyzję w [staged], więc obrót ekranu go nie gubi.
  */
 class PluginsActivity : FileTransferActivity() {

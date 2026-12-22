@@ -17,7 +17,7 @@ Requires Code IDE **3.0.0** or newer. Earlier versions import single JSON and XM
 
 ### Install
 1. Download the `.zip` to the phone (on GitHub: open the file → *Download raw file*). Do not extract it.
-2. Code IDE → **Settings → Appearance → Plugins → Import plugin (ZIP)**.
+2. Code IDE → **Settings → Plugins → Import plugin (ZIP)**.
 3. Check the summary and tap **Install**. If you already have some of the shortcuts, choose **Merge** (yours stay) or **Replace** (the plugin's are used; yours return when you remove it).
 
 A plugin is installed whole or not at all; an error names the file and the reason. Importing a plugin with the same name and author updates it. In **Plugins** you can turn it off, see what is in it and remove it with everything it added. Install the starter pack or the preset, not both – they share shortcuts.
@@ -72,7 +72,7 @@ Wymaga Code IDE **3.0.0** lub nowszego. Starsze wersje importują pojedyncze pli
 
 ### Instalacja
 1. Pobierz `.zip` na telefon (na GitHubie: otwórz plik → *Download raw file*). Nie rozpakowuj go.
-2. Code IDE → **Ustawienia → Wygląd → Pluginy → Importuj plugin (ZIP)**.
+2. Code IDE → **Ustawienia → Pluginy → Importuj plugin (ZIP)**.
 3. Sprawdź podsumowanie i dotknij **Zainstaluj**. Jeśli masz już część skrótów, wybierz **Scal** (Twoje zostają) albo **Zastąp** (działają te z pluginu, Twoje wrócą po jego usunięciu).
 
 Plugin instaluje się w całości albo wcale; błąd podaje plik i powód. Import pluginu o tej samej nazwie i autorze go aktualizuje. W **Pluginach** możesz go wyłączyć, obejrzeć zawartość i usunąć razem ze wszystkim, co dodał. Zainstaluj pakiet startowy albo preset, nie oba – mają wspólne skróty.

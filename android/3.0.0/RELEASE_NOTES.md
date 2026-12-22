@@ -8,7 +8,7 @@ Code IDE 3.0.0 adds plugins: themes, fonts, syntax modes, Emmet snippets and cod
 
 ### Highlights
 
-- **Plugins:** Settings → Appearance → Plugins installs a ZIP after showing what is in it. A plugin can be updated, turned off and removed with everything it added. If it has shortcuts you already use, you choose whose stay active.
+- **Plugins:** Settings → Plugins installs a ZIP after showing what is in it. A plugin can be updated, turned off and removed with everything it added. If it has shortcuts you already use, you choose whose stay active.
 - **Export as plugin:** save your own themes, snippets and code blocks as one file to share or move to another phone.
 - **Ready-made plugins:** a starter pack, a snippet preset and the “Visual Impressions” themes are in the [repository](https://github.com/TiedWithType/code_ide/blob/main/docs/README.md), with a description of the format.
 - **Preview:** Markdown and SVG open inside the app, also with unsaved changes. HTML still opens in the browser.
@@ -28,7 +28,7 @@ Code IDE 3.0.0 wprowadza pluginy: motywy, czcionki, składnie, snippety Emmet i 
 
 ### Najważniejsze zmiany
 
-- **Pluginy:** Ustawienia → Wygląd → Pluginy instaluje ZIP po pokazaniu jego zawartości. Plugin można zaktualizować, wyłączyć i usunąć razem ze wszystkim, co dodał. Jeśli ma skróty, których już używasz, wybierasz, które działają.
+- **Pluginy:** Ustawienia → Pluginy instaluje ZIP po pokazaniu jego zawartości. Plugin można zaktualizować, wyłączyć i usunąć razem ze wszystkim, co dodał. Jeśli ma skróty, których już używasz, wybierasz, które działają.
 - **Eksportuj jako plugin:** własne motywy, snippety i bloki kodu zapiszesz w jednym pliku, żeby je udostępnić albo przenieść na inny telefon.
 - **Gotowe pluginy:** pakiet startowy, preset snippetów i motywy „Visual Impressions” są w [repozytorium](https://github.com/TiedWithType/code_ide/blob/main/docs/README.md#polski) razem z opisem formatu.
 - **Podgląd:** Markdown i SVG otwierają się w aplikacji, także z niezapisanymi zmianami. HTML nadal otwiera się w przeglądarce.

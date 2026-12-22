@@ -19,8 +19,8 @@ sh tools/size_report.sh OUT.apk BAZA_2.7.0.apk
 - **GROUP-DEL**: „Usuń grupę” pyta i usuwa grupę razem z wpisami danego ekranu; „Cofnij” przywraca całość.
 - **PLUG-CORE**: `plugin/` – manifest, ZIP z limitami, walidacja „wszystko albo nic”, zależności składni, magazyn ze zmianami użytkownika i aktualizacją; `emmet/SnippetLayers.kt`.
 - **Pluginy wbudowane**: 17 motywów systemowych („Code IDE Themes”, tylko do odczytu) i DM Mono + Space Mono („Code IDE Fonts”) z `assets/plugins` w jednym `plugins.bin`; motyw 01 zostaje w aplikacji. Wybrany motyw zapisany jako stałe odwołanie (indeks z 2.x przenoszony po nazwach plików 02–18). Czcionka pobierana dopiero przy wyborze.
-- **Własne czcionki / składnie** są podglądem z nazwą pluginu; ręczny import czcionek, trybów i motywów usunięty.
-- **PLUG-UI (ekran Pluginy)**: Ustawienia → Wygląd → Pluginy – import ZIP z podsumowaniem, Scal/Zastąp, aktualizacja z zachowaniem zmian, włączanie, szczegóły, usuwanie, czcionki i tryby z 2.x w „Zaimportowane wcześniej”.
+- **Czcionki i składnie** z pluginów widać w ekranie Pluginy (osobne podglądy usunięte); ręczny import czcionek, trybów i motywów usunięty.
+- **PLUG-UI (ekran Pluginy)**: Ustawienia → Pluginy – import ZIP z podsumowaniem, Scal/Zastąp, aktualizacja z zachowaniem zmian, włączanie, szczegóły, usuwanie, czcionki i tryby z 2.x w „Zaimportowane wcześniej”.
 - **Snippety i bloki**: lista łączy wpisy własne i z pluginów (nazwa pluginu przy skrócie), wpisy `readonly` tylko do podglądu; zmiany wpisów z pluginu zostają przy pluginie.
 - **Eksportuj jako plugin**: zamiast eksportu JSON motywów i snippetów; import JSON usunięty, a z zasobów także jego napisy (`drop_strings`).
 - **PLUG-DOCS**: `docs/plugins/` – pakiet startowy, preset, Visual Impressions i plugin przykładowy (źródła + ZIP, test `DocsPlugins`), `docs/README.md` z instrukcją i formatem, pomoc i `RELEASE_NOTES.md`.

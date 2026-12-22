@@ -348,7 +348,6 @@ UPDATE_STRINGS = {
         'update_in_progress': 'An update is already being installed',
         'update_confirm': 'Confirm the Code IDE update', 'update_tap_to_confirm': 'Tap to finish installing',
         'find_out_of_memory': 'Not enough memory to replace in this file',
-        'custom_font_manage': 'Custom fonts',
         'theme_font': 'Font',
         'theme_font_default': 'Restore default (editor font)',
         'theme_font_theme_suffix': '(theme)',
@@ -378,7 +377,6 @@ UPDATE_STRINGS = {
         'update_in_progress': 'Aktualizacja jest już instalowana',
         'update_confirm': 'Potwierdź aktualizację Code IDE', 'update_tap_to_confirm': 'Stuknij, aby dokończyć instalację',
         'find_out_of_memory': 'Za mało pamięci, aby zamienić w tym pliku',
-        'custom_font_manage': 'Własne czcionki',
         'theme_font': 'Czcionka',
         'theme_font_default': 'Przywróć domyślną (czcionka edytora)',
         'theme_font_theme_suffix': '(motyw)',
@@ -442,13 +440,10 @@ FEATURE_STRINGS = {
         'snip_delete_group_readonly': 'Will be deleted: %1$s. Read-only entries stay with the group: %2$s.',
         'emmet_webview': 'Emmet needs Android System WebView 100 or newer – update it in Google Play',  # EMM-TS
         # EMM-HELP: dokładniejsza pomoc wyrażeń; lint zmiennej bez przedrostka
-        'custom_font_empty': 'No custom fonts yet', 'custom_font_installed': 'Installed fonts',  # FONTS1
         'theme_export_error': 'Could not save the theme file',  # IMPORT1
         'uri_read_only_copy': 'No write permission for the source: you are editing a copy, saving may not change the original',  # AUD-A2
         'snip_lint_key_only_var': 'A shortcut made only of a <variable> never matches in Emmet – add a fixed prefix, e.g. wc:<name>.',
         'symbols_title': 'Symbols', 'symbols_filter': 'Filter', 'symbols_working': 'Searching…', 'symbols_none': 'No symbols found',
-        'custom_modes_title': 'Custom syntax modes', 'custom_modes_summary': 'Import jEdit mode files (XML)',
-        'custom_modes_empty': 'No custom modes yet', 'custom_modes_installed': 'Installed modes',
         'custom_modes_err_root': 'Not a jEdit mode: the root element must be MODE',
         'custom_modes_err_no_rules': 'The mode has no RULES',
         # 3.0.0 snippety z pluginów
@@ -521,13 +516,10 @@ FEATURE_STRINGS = {
         'snip_delete_group_empty': 'Grupa jest pusta.',
         'snip_delete_group_readonly': 'Do usunięcia: %1$s. Wpisy tylko do odczytu zostają razem z grupą: %2$s.',
         'emmet_webview': 'Emmet wymaga Android System WebView 100 lub nowszego – zaktualizuj w Google Play',
-        'custom_font_empty': 'Brak własnych czcionek', 'custom_font_installed': 'Zainstalowane czcionki',
         'theme_export_error': 'Nie udało się zapisać pliku motywu',
         'uri_read_only_copy': 'Brak zgody na zapis w źródle: edytujesz kopię, zapis może nie zmienić oryginału',
         'snip_lint_key_only_var': 'Skrót złożony tylko ze zmiennej <nazwa> nigdy nie zadziała w Emmet – dodaj stały przedrostek, np. wc:<nazwa>.',
         'symbols_title': 'Symbole', 'symbols_filter': 'Filtr', 'symbols_working': 'Szukanie…', 'symbols_none': 'Nie znaleziono symboli',
-        'custom_modes_title': 'Własne tryby składni', 'custom_modes_summary': 'Import plików trybów jEdit (XML)',
-        'custom_modes_empty': 'Brak własnych trybów', 'custom_modes_installed': 'Zainstalowane tryby',
         'custom_modes_err_root': 'To nie jest tryb jEdit: elementem głównym musi być MODE',
         'custom_modes_err_no_rules': 'Tryb nie ma sekcji RULES',
         # 3.0.0 snippety z pluginów
@@ -606,11 +598,8 @@ RENAME = {'values': {
                      'snip_howto_markup': "Body = an Emmet abbreviation, not ready HTML: h1>span, ul>li*3, a[href=${1:#}]. Variables from the shortcut are written <name> in both places: shortcut wc:<tag-name>, body <tag-name>{${0}}. A shortcut cannot be only a variable. Fields ${1:x} go inside {text} or [attr]; ${0} = final cursor; \\\\$ = a literal $.",
                      'snip_howto_style': "Body = CSS properties. ${1:x} = a field to fill in (Tab jumps to the next), ${0} = final cursor, e.g. color: ${1:#000}; Variables from the shortcut are written <name> in both places, e.g. shortcut m:<n>, body margin: <n>px;",
                      'snip_howto_block': "The code is inserted exactly as written. Variables from the shortcut are written <name> in both places: shortcut for:<n>, body for i in 0..<n>. ${1:x} = a field (Tab jumps to the next), ${0} = final cursor, \\\\$ = a literal $.",
-                     'custom_font_manage': 'Custom fonts', 'theme_font_default': 'Restore default (editor font)',
+                     'theme_font_default': 'Restore default (editor font)',
                      'pref_font_face': 'Font',
-                     # 3.0.0: czcionki i tryby przychodzą z pluginów, te ekrany są tylko podglądem
-                     'custom_font_manage_summary': 'Fonts from plugins – view', 'custom_font_empty': 'No fonts from plugins yet',
-                     'custom_modes_summary': 'Syntax modes from plugins – view', 'custom_modes_empty': 'No syntax modes from plugins yet',
                      'theme_copy_builtin': 'Copy theme…', 'theme_copy_builtin_summary': 'Start from one of the existing themes',
                      'pref_theme_summary': 'Choose a color theme',
                      'update_no_release': 'No release published yet',  # CLEAN2: bez „kanału”
@@ -622,10 +611,8 @@ RENAME = {'values': {
                         'snip_howto_markup': "Treść = skrót Emmet, a nie gotowy HTML: h1>span, ul>li*3, a[href=${1:#}]. Zmienne ze skrótu zapisuj jako <nazwa> w obu miejscach: skrót wc:<tag-name>, treść <tag-name>{${0}}. Skrót nie może być samą zmienną. Pola ${1:x} wstawiaj w {tekst} lub [atrybut]; ${0} = końcowy kursor; \\\\$ = znak $.",
                         'snip_howto_style': "Treść = właściwości CSS. ${1:x} = pole do wpisania (Tab przechodzi do następnego), ${0} = końcowy kursor, np. color: ${1:#000}; Zmienne ze skrótu zapisuj jako <nazwa> w obu miejscach, np. skrót m:<n>, treść margin: <n>px;",
                         'snip_howto_block': "Kod jest wstawiany dokładnie tak, jak go wpiszesz. Zmienne ze skrótu zapisuj jako <nazwa> w obu miejscach: skrót for:<n>, treść for i in 0..<n>. ${1:x} = pole (Tab przechodzi do następnego), ${0} = końcowy kursor, \\\\$ = znak $.",
-                        'custom_font_manage': 'Własne czcionki', 'theme_font_default': 'Przywróć domyślną (czcionka edytora)',
+                        'theme_font_default': 'Przywróć domyślną (czcionka edytora)',
                         'pref_font_face': 'Czcionka',
-                        'custom_font_manage_summary': 'Czcionki z pluginów – podgląd', 'custom_font_empty': 'Brak czcionek z pluginów',
-                        'custom_modes_summary': 'Tryby składni z pluginów – podgląd', 'custom_modes_empty': 'Brak trybów składni z pluginów',
                         'theme_copy_builtin': 'Kopiuj motyw…', 'theme_copy_builtin_summary': 'Zacznij od jednego z istniejących motywów',
                         'pref_theme_summary': 'Wybierz motyw kolorystyczny',
                         'update_no_release': 'Brak opublikowanego wydania',
@@ -645,6 +632,7 @@ custom_font_err_woff custom_font_remove custom_font_remove_confirm custom_font_r
 custom_modes_added custom_modes_err_limit custom_modes_err_name custom_modes_err_name_taken custom_modes_err_read custom_modes_err_too_big
 custom_modes_first_line custom_modes_glob custom_modes_import custom_modes_import_summary custom_modes_invalid custom_modes_label custom_modes_name
 custom_modes_remove custom_modes_remove_confirm custom_modes_save custom_modes_valid
+custom_font_manage custom_font_manage_summary custom_font_empty custom_font_installed custom_modes_title custom_modes_summary custom_modes_empty custom_modes_installed
 snip_chip_tab snip_apply snip_export_all snip_export_fail snip_exported snip_import_all snip_import_fail_read snip_import_preview snip_import_skipped
 snip_import_summary snip_import_summary_blocks snip_imported snip_merge_keep snip_merge_keep_blocks snip_merge_overwrite snip_merge_overwrite_blocks
 snip_replace_all snip_replace_all_blocks""".split()
@@ -744,6 +732,13 @@ def icon_weight(R):
     print(f'  ikony: grubość kresek w {len(SHEET_ICONS)} ikonach')
 
 
+PLUGIN_ICON = """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24.0dip" android:height="24.0dip" android:viewportWidth="24.0" android:viewportHeight="24.0">
+    <path android:fillColor="@color/icon_normal" android:pathData="M10.5,4.5c0.28,0 0.5,0.22 0.5,0.5v2h6v6h2c0.28,0 0.5,0.22 0.5,0.5s-0.22,0.5 -0.5,0.5h-2v6h-2.12c-0.68,-1.75 -2.39,-3 -4.38,-3s-3.7,1.25 -4.38,3H4v-2.12c1.75,-0.68 3,-2.39 3,-4.38 0,-1.99 -1.24,-3.7 -2.99,-4.38L4,7h6V5c0,-0.28 0.22,-0.5 0.5,-0.5m0,-2C9.12,2.5 8,3.62 8,5H4c-1.1,0 -1.99,0.9 -1.99,2v3.8h0.29c1.49,0 2.7,1.21 2.7,2.7s-1.21,2.7 -2.7,2.7H2V20c0,1.1 0.9,2 2,2h3.8v-0.3c0,-1.49 1.21,-2.7 2.7,-2.7s2.7,1.21 2.7,2.7v0.3H17c1.1,0 2,-0.9 2,-2v-4c1.38,0 2.5,-1.12 2.5,-2.5S20.38,11 19,11V7c0,-1.1 -0.9,-2 -2,-2h-4c0,-1.38 -1.12,-2.5 -2.5,-2.5z"/>
+</vector>
+"""
+
+
 def main(root, patch):
     R, P = pathlib.Path(root), pathlib.Path(patch)
     repo = P.resolve().parents[2]
@@ -756,6 +751,7 @@ def main(root, patch):
     buf1_remove_smali(R)
     plugins_pack(R, repo)
     icon_weight(R)
+    (R/'res/drawable/ic_plugin.xml').write_text(PLUGIN_ICON, encoding='utf-8')   # Ustawienia → Pluginy (Material „extension”)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     (R/'assets/colorpicker/index.html').write_bytes((P/'assets/colorpicker/index.html').read_bytes())
     for f in sorted((P/'assets/help').rglob('*.html')):   # pomoc (strony z repo zastępują strony bazy)
