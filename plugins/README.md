@@ -56,10 +56,10 @@ blocks/    *.json   (code blocks)
 | `version` | yes | e.g. `1.0`, `1.2.3`; a higher number is an update |
 | `description` | no | one sentence |
 | `themes`, `syntax` | at least one of these five | name shown in the app → file name in the folder |
-| `fonts` | | name → file name or `google:<Family>[:<weight 100–900>[:italic]]` |
+| `fonts` | | name → file name or a font to download: `google:<Family>[:<weight 100–900>[:italic]]` from Google Fonts, `nerdfonts:<Family>[:<weight>[:italic]]` from [Nerd Fonts](https://www.nerdfonts.com) (from Code IDE 3.4.0) |
 | `snippets`, `blocks` | | list of file names |
 
-Files not listed in the manifest are ignored. Google fonts are downloaded and checked when the plugin is installed (internet needed); if one fails, the app gives the reason and lets you try again or install without it.
+Files not listed in the manifest are ignored. Fonts from Google Fonts and Nerd Fonts are downloaded and checked when the plugin is installed (internet needed); if one fails, the app gives the reason and lets you try again or install without it. Nerd Fonts always come in the Mono version (icons as wide as a character) and are 1–3 MB each, Iosevka 13 MB; both names work, e.g. `Source Code Pro` and `SauceCodePro`.
 
 #### Theme – `themes/*.json`
 
@@ -184,10 +184,10 @@ Najprościej: utwórz motywy, snippety i bloki w aplikacji, potem **Pluginy → 
 | `version` | tak | np. `1.0`, `1.2.3`; wyższy numer to aktualizacja |
 | `description` | nie | jedno zdanie |
 | `themes`, `syntax` | co najmniej jedno z tych pięciu | nazwa widoczna w aplikacji → nazwa pliku w folderze |
-| `fonts` | | nazwa → plik albo `google:<Rodzina>[:<grubość 100–900>[:italic]]` |
+| `fonts` | | nazwa → plik albo czcionka do pobrania: `google:<Rodzina>[:<grubość 100–900>[:italic]]` z Google Fonts, `nerdfonts:<Rodzina>[:<grubość>[:italic]]` z [Nerd Fonts](https://www.nerdfonts.com) (od Code IDE 3.4.0) |
 | `snippets`, `blocks` | | lista nazw plików |
 
-Pliki spoza manifestu są pomijane. Czcionki Google pobierają się i są sprawdzane przy instalacji (wymaga internetu); gdy którejś nie da się pobrać, aplikacja podaje powód i pozwala ponowić albo zainstalować plugin bez niej.
+Pliki spoza manifestu są pomijane. Czcionki z Google Fonts i Nerd Fonts pobierają się i są sprawdzane przy instalacji (wymaga internetu); gdy którejś nie da się pobrać, aplikacja podaje powód i pozwala ponowić albo zainstalować plugin bez niej. Czcionki Nerd Fonts są zawsze w odmianie Mono (ikony na szerokość znaku) i mają po 1–3 MB, Iosevka 13 MB; działają obie nazwy, np. `Source Code Pro` i `SauceCodePro`.
 
 - **Motyw**: wymagane `background` i `colors.NULL` (zwykły tekst) jako `#RRGGBB`. Pozostałe tokeny: `COMMENT1`–`4`, `KEYWORD1`–`4`, `LITERAL1`–`4`, `DIGIT`, `FUNCTION`, `INVALID`, `LABEL`, `MARKUP`, `OPERATOR`; brakujący bierze kolor grupy (`COMMENT3` → `COMMENT1`), potem `NULL`. `fonts` to nazwy z manifestu lub czcionki wbudowane; działa pierwsza dostępna. `"readonly": true`: motyw można wybrać, ale nie edytować ani użyć jako podstawy innego.
 - **Snippety i bloki**: `snippets` → język → skrót → `body` i `group`; `groups` wymienia grupy języka. W blokach `*` to wszystkie języki. Treść snippetu Emmet to skrót Emmet (albo HTML), bloku – zwykły tekst. `${1:tekst}` to pole wypełniane Tabem, `${0}` końcowa pozycja kursora, `$1` powtarza pole 1. `<nazwa>` w skrócie to zmienna: wpisany tekst zastępuje `<nazwa>` w treści; `<<T>>` zostawia nawiasy ostre. `"readonly": true` we wpisie albo na początku pliku = tylko podgląd.

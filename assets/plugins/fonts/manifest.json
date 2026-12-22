@@ -1,7 +1,7 @@
 {
   "name": "Code IDE Fonts",
   "author": "Code IDE",
-  "version": "3.0.0",
+  "version": "@VERSION@",
   "description": "Fonts downloaded from Google Fonts on first use",
   "integrated": true,
   "fonts": {

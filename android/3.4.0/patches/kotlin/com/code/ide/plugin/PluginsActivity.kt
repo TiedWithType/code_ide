@@ -129,7 +129,7 @@ class PluginsActivity : PluginInstallActivity() {
         section("plugins_themes", p.themes().map { (name, d) -> name to if (d.readonly) t("plugins_readonly") else null })
         val public = Plugins.publicFonts(p.content)
         section("plugins_fonts", m.fonts.map { (name, source) ->
-            name to listOfNotNull(GoogleFonts.parse(source)?.let { "Google Fonts: " + it.label } ?: source,
+            name to listOfNotNull(GoogleFonts.parse(source)?.let { it.source + ": " + it.label } ?: source,
                 if (name in public) null else t("plugins_font_theme")).joinToString(" · ")
         })
         section("plugins_syntax", p.content.modes.map { (name, label) ->

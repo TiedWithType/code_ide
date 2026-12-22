@@ -875,6 +875,24 @@ fun googleFonts() {
     eq("GFONT2: podszyty serwer", G.cssFont(face("https://fonts.gstatic.com.example.com/a.ttf")), null)
     eq("GFONT2: http", G.cssFont(face("http://fonts.gstatic.com/a.ttf")), null)
     eq("GFONT2: woff2 pominięte", G.cssFont(face("https://fonts.gstatic.com/a.woff2", "woff2")), null)
+    // NERD-FONTS
+    val N = com.code.ide.util.NerdFonts
+    val all = N.families.flatMap { f -> (100..900 step 100).flatMap { w -> listOf(false, true).mapNotNull { f.path(w, it) } } }.sorted()
+    eq("NERD: adresy zgodne z listą plików wydania v3.4.0", all.size to java.security.MessageDigest.getInstance("SHA-256").digest(all.joinToString("\n").toByteArray())
+        .joinToString("") { "%02x".format(it) }, 325 to "de03b528b80ca0483755b8f15b2f2e436614574f1878a1192d75d6b40a9767c7")
+    val nerd = G.parse("NerdFonts: JetBrains Mono :500:italic")!!
+    check("NERD: wpis", nerd.nerd && nerd.family == "JetBrains Mono" && nerd.weight == 500 && nerd.italic && !b.nerd)
+    eq("NERD: wpis z powrotem", listOf(nerd, a, b).map { it.entry }, listOf("nerdfonts:JetBrains Mono:500:italic", "google:IBM Plex Mono:500:italic", "google:JetBrains Mono"))
+    eq("NERD: podpis i źródło", listOf(nerd.label, nerd.source, a.source), listOf("JetBrains Mono Nerd Font 500 italic", "Nerd Fonts", "Google Fonts"))
+    fun file(e: String) = G.parse("nerdfonts:$e")!!.fileName
+    eq("NERD: plik wspólny dla nazw rodziny", listOf("Source Code Pro", "SauceCodePro", "sourcecodepro nerd font").map(::file).toSet(), setOf("nerd.saucecodepro.ttf"))
+    eq("NERD: nieznana rodzina", file("Nie Ma"), "nerd.nie-ma.ttf")
+    eq("NERD: nazwy", listOf("Meslo", "MesloLGS", "Cascadia Code", "Noto Sans Mono", "Overpass Mono", "Hack Nerd Font Mono", "M+1Code", "JetBrains Mono NL", "Nie Ma", "Mono", "Nerd Font").map { N.find(it)?.file },
+        listOf("MesloLGM", "MesloLGS", "CaskaydiaCove", "NotoSansM", "OverpassM", "Hack", "M+1Code", "JetBrainsMonoNL", null, null, null))
+    eq("NERD: adres", N.url(N.find("M+1Code")!!.path(700, false)!!), "https://raw.githubusercontent.com/ryanoasis/nerd-fonts/v3.4.0/patched-fonts/MPlus/M_Plus_1_code/M%2B1CodeNerdFontMono-Bold.ttf")
+    eq("NERD: brak odmiany", listOf(N.find("Hack")!!.path(500, false), N.find("Fira Code")!!.path(400, true)), listOf(null, null))
+    check("NERD: zły wpis", listOf("nerdfonts:", "nerdfonts:../x", "nerdfonts:a/b", "nerdfonts:Hack:450", "nerdfonts:Hack:400:bold", "nerdfont:Hack").all { G.parse(it) == null } && G.parse("google:M+1Code") == null)
+    check("NERD: rozpoznanie wpisu", G.remote("nerdfonts:?") && G.remote("GOOGLE:X") && !G.remote("custom:a.ttf") && !G.remote("nerdfonts"))
 }
 
 /** FILE1: pliki nie-tekstowe nie otwierają się w edytorze (rozszerzenie i zawartość nieznanych typów). */

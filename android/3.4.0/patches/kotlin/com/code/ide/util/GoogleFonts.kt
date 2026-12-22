@@ -16,22 +16,32 @@ import java.io.File
  *  - czcionki pluginów `google:<Rodzina>[:<grubość>[:italic]]` (grubość 100–900, domyślnie 400), pobierane przy instalacji
  *    pluginu ([download]) albo – gdy wtedy się nie udało – przy wyborze;
  *  - takie same wpisy w polu `fonts` motywu ([FontUtils.themeTypeface]).
+ * Tak samo działają wpisy `nerdfonts:…` ([NerdFonts], [Spec.nerd]).
  * Gdy pobranie się nie uda, wybór czcionki edytora się nie zapisuje (komunikat z powodem: `google_font_err_…`), a motyw używa
  * następnej czcionki z listy.
  */
 object GoogleFonts {
     const val PREFIX = "google:"
 
-    /** Czcionka Google: rodzina, grubość 100–900 i kursywa. */
-    class Spec(val family: String, val weight: Int = 400, val italic: Boolean = false) {
-        /** Nazwa pliku w `files/gfonts`; zwykła waga 400 jak dotąd (`dm-mono.ttf`), inne `<rodzina>-<waga>[i].ttf`. */
-        val fileName: String get() {
-            val slug = family.lowercase().map { c -> if (c in 'a'..'z' || c in '0'..'9') c else '-' }.joinToString("")
-            return if (weight == 400 && !italic) "$slug.ttf" else "$slug-$weight${if (italic) "i" else ""}.ttf"
+    /** Czcionka do pobrania: rodzina, grubość 100–900 i kursywa; [nerd] – z Nerd Fonts zamiast Google Fonts. */
+    class Spec(val family: String, val weight: Int = 400, val italic: Boolean = false, val nerd: Boolean = false) {
+        /**
+         * Nazwa pliku w `files/gfonts`; zwykła waga 400 jak dotąd (`dm-mono.ttf`), inne `<rodzina>-<waga>[i].ttf`; Nerd Fonts
+         * z `nerd.` na początku (kropka nie wystąpi w nazwie z Google), jedna dla wszystkich nazw tej samej rodziny.
+         */
+        val fileName: String by lazy {
+            val name = if (nerd) NerdFonts.find(family)?.file ?: family else family
+            val slug = (if (nerd) "nerd." else "") + name.lowercase().map { c -> if (c in 'a'..'z' || c in '0'..'9') c else '-' }.joinToString("")
+            if (weight == 400 && !italic) "$slug.ttf" else "$slug-$weight${if (italic) "i" else ""}.ttf"
         }
 
         /** Napis do komunikatów: „IBM Plex Mono 500 italic”. */
-        val label: String get() = family + (if (weight != 400) " $weight" else "") + (if (italic) " italic" else "")
+        val label: String get() = family + (if (nerd) " Nerd Font" else "") + (if (weight != 400) " $weight" else "") + (if (italic) " italic" else "")
+
+        val source: String get() = if (nerd) "Nerd Fonts" else "Google Fonts"
+
+        /** Wpis motywu i manifestu ([parse]). */
+        val entry: String get() = (if (nerd) NerdFonts.PREFIX else PREFIX) + family + (if (weight != 400) ":$weight" else "") + (if (italic) ":italic" else "")
     }
 
     internal const val DIR = "gfonts"
@@ -39,18 +49,23 @@ object GoogleFonts {
     private const val MAX_FILES = 40
     private const val PART = ".part"
     private val FAMILY = Regex("[A-Za-z0-9][A-Za-z0-9 -]{0,38}[A-Za-z0-9]")
+    private val NERD_FAMILY = Regex("[A-Za-z0-9][A-Za-z0-9 +-]{0,38}[A-Za-z0-9]")
     private val cache = HashMap<String, Typeface>()
     /** Trwające pobierania: plik → wywołania czekających na wynik (pusta lista = tylko w tle, bez komunikatów). */
     private val waiting = HashMap<String, MutableList<(Boolean) -> Unit>>()
     /** Czcionki, których pobranie w tym procesie się nie udało – bez ponawiania przy każdym zastosowaniu motywu. */
     private val failed = HashSet<String>()
-    /** Wpis motywu `google:<Rodzina>[:<grubość>[:italic]]` → [Spec] albo null (inny wpis albo błędny). */
+    /** Czy to wpis czcionki do pobrania (`google:…`, `nerdfonts:…`), także błędny. */
+    fun remote(entry: String): Boolean = entry.startsWith(PREFIX, ignoreCase = true) || entry.startsWith(NerdFonts.PREFIX, ignoreCase = true)
+
+    /** Wpis motywu `google:<Rodzina>[:<grubość>[:italic]]` (tak samo `nerdfonts:`) → [Spec] albo null (inny wpis albo błędny). */
     @JvmStatic
     fun parse(entry: String): Spec? {
-        if (!entry.startsWith(PREFIX, ignoreCase = true)) return null
-        val parts = entry.substring(PREFIX.length).split(':').map { it.trim() }
+        if (!remote(entry)) return null
+        val nerd = entry.startsWith(NerdFonts.PREFIX, ignoreCase = true)
+        val parts = entry.substringAfter(':').split(':').map { it.trim() }
         if (parts.size > 3) return null
-        val family = parts[0].replace(Regex("\\s+"), " ").takeIf { FAMILY.matches(it) } ?: return null
+        val family = parts[0].replace(Regex("\\s+"), " ").takeIf { (if (nerd) NERD_FAMILY else FAMILY).matches(it) } ?: return null
         var weight = 400
         var italic = false
         for (p in parts.drop(1)) when {
@@ -59,7 +74,7 @@ object GoogleFonts {
             p.length == 3 && p.all { it in '0'..'9' } -> weight = p.toInt().takeIf { it in 100..900 && it % 100 == 0 } ?: return null
             else -> return null
         }
-        return Spec(family, weight, italic)
+        return Spec(family, weight, italic, nerd)
     }
 
     /** Usuwa pobrany plik czcionki (usunięcie motywu). */
@@ -120,7 +135,7 @@ object GoogleFonts {
             val list = waiting[s.fileName]
             if (list != null) { list.add(done); false } else { waiting[s.fileName] = mutableListOf(done); true }
         }
-        if (start || retry) Toast.makeText(app, AppUi.text(app, "google_font_downloading", s.label), Toast.LENGTH_LONG).show()
+        if (start || retry) Toast.makeText(app, AppUi.text(app, "google_font_downloading", s.label, s.source), Toast.LENGTH_LONG).show()
         if (start) startFetch(app, s)
         return true
     }
@@ -147,7 +162,7 @@ object GoogleFonts {
             Ui.main.post {
                 if (callbacks.isNotEmpty()) {
                     val text = if (error == null) AppUi.text(app, "google_font_ready", s.label)
-                        else AppUi.text(app, "google_font_failed", s.label, reason(app, error))
+                        else AppUi.text(app, "google_font_failed", s.label, reason(app, s, error))
                     Toast.makeText(app, text, Toast.LENGTH_LONG).show()
                 }
                 callbacks.forEach { it(ok) }
@@ -158,7 +173,9 @@ object GoogleFonts {
     /** Pobranie jednej czcionki z oczekiwaniem (wątek roboczy, instalacja pluginu): null = jest i działa, inaczej powód do [reason]. */
     fun download(c: Context, s: Spec): String? = if (typeface(c, s) != null) null else fetch(c.applicationContext, s, file(c, s))
 
-    fun reason(c: Context, error: String): String = AppUi.text(c, "google_font_err_$error")
+    fun reason(c: Context, s: Spec, error: String): String = AppUi.text(c, "google_font_err_$error", s.source, maxBytes(s) / (1024 * 1024))
+
+    private fun maxBytes(s: Spec): Int = if (s.nerd) NerdFonts.MAX_BYTES else CustomFonts.MAX_BYTES.toInt()
 
     /** Pobranie i sprawdzenie (nagłówek sfnt, wczytanie) – wątek roboczy, blokuje. Null albo powód błędu. */
     private fun fetch(c: Context, s: Spec, target: File): String? {
@@ -175,19 +192,19 @@ object GoogleFonts {
         if (!target.exists() && dir.list().orEmpty().count { !it.endsWith(PART) } >= MAX_FILES) return "limit"
         val tmp = File.createTempFile("font", PART, dir)
         try {
-            val provided = try { provider(c, s, tmp) && valid(c, tmp) } catch (e: Exception) { AppLog.w(TAG, "dostawca czcionek", e); false }
+            val provided = try { !s.nerd && provider(c, s, tmp) && valid(c, tmp, maxBytes(s)) } catch (e: Exception) { AppLog.w(TAG, "dostawca czcionek", e); false }
             if (!provided) {
-                web(s) { tmp.writeBytes(it) }?.let { return it }
-                if (!valid(c, tmp)) return "bad"
+                (if (s.nerd) nerd(s, tmp) else web(s, tmp))?.let { return it }
+                if (!valid(c, tmp, maxBytes(s))) return "bad"
             }
             synchronized(cache) { cache.remove(s.fileName) }
             return if (tmp.renameTo(target)) null else "save"
         } finally { tmp.delete() }
     }
 
-    private fun valid(c: Context, f: File): Boolean {
+    private fun valid(c: Context, f: File, max: Int): Boolean {
         val head = ByteArray(4)
-        return f.length() in 12..CustomFonts.MAX_BYTES && f.inputStream().use { it.read(head) } == 4 && CustomFonts.kind(head) != null &&
+        return f.length() in 12..max && f.inputStream().use { it.read(head) } == 4 && CustomFonts.kind(head) != null &&
             CustomFonts.guarded(c, f, DIR + "/" + f.name) != null
     }
 
@@ -213,44 +230,50 @@ object GoogleFonts {
     /** Adres pliku TTF/OTF z arkusza – tylko z serwera czcionek Google; null, gdy go nie ma. */
     internal fun cssFont(css: String): String? = CSS_FONT.find(css)?.groupValues?.get(1)
 
-    /** Pobranie z serwera Google Fonts: null = zapisane przez [save], inaczej powód błędu. */
-    private fun web(s: Spec, save: (ByteArray) -> Unit): String? {
-        val font = try {
-            val (code, css) = get(cssUrl(s), 256 * 1024)
-            if (code == 400 || code == 404) return when (get(cssUrl(s, exact = false), 256 * 1024).first) {
+    /** Pobranie z serwera Google Fonts do [out]: null = zapisane, inaczej powód błędu. */
+    private fun web(s: Spec, out: File): String? = try {
+        fun css(exact: Boolean) = java.io.ByteArrayOutputStream().let { get(cssUrl(s, exact), 256 * 1024, it) to it.toString("UTF-8") }
+        val (code, css) = css(true)
+        val url = if (code == 200) cssFont(css) else null
+        when {
+            url != null -> save(url, out, maxBytes(s))
+            code == 400 || code == 404 -> when (css(false).first) {
                 200 -> "variant"
                 400, 404 -> "missing"
                 else -> "server"
             }
-            val url = (if (code == 200) cssFont(String(css, Charsets.UTF_8)) else null) ?: return "server"
-            get(url, CustomFonts.MAX_BYTES.toInt()).also { if (it.first != 200) return "server" }.second
-        } catch (e: java.io.IOException) {
-            AppLog.w(TAG, "Google Fonts", e)
-            return "offline"
+            else -> "server"
         }
-        if (font.isEmpty()) return "size"
-        save(font)
-        return null
+    } catch (e: java.io.IOException) { AppLog.w(TAG, "Google Fonts", e); "offline" }
+
+    /** Jak [web], z repozytorium Nerd Fonts; brak rodziny albo odmiany wiadomy bez sieci. */
+    private fun nerd(s: Spec, out: File): String? {
+        val path = (NerdFonts.find(s.family) ?: return "missing").path(s.weight, s.italic) ?: return "variant"
+        return try { save(NerdFonts.url(path), out, maxBytes(s)) } catch (e: java.io.IOException) { AppLog.w(TAG, "Nerd Fonts", e); "offline" }
     }
 
-    /** Kod odpowiedzi i treść (tylko dla 200; pusta, gdy większa niż [max]). Bez przekierowań. Prosty User-Agent = CSS z plikami TTF. */
-    private fun get(url: String, max: Int): Pair<Int, ByteArray> {
+    private fun save(url: String, out: File, max: Int): String? {
+        val code = out.outputStream().use { get(url, max, it) }
+        return if (code != 200) "server" else if (out.length() == 0L) "bad" else if (out.length() > max) "size" else null
+    }
+
+    /**
+     * Kod odpowiedzi; treść (tylko dla 200) do [out], przerwana zaraz po przekroczeniu [max]. Bez przekierowań. Prosty User-Agent = CSS
+     * z plikami TTF.
+     */
+    private fun get(url: String, max: Int, out: java.io.OutputStream): Int {
         val conn = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
             connectTimeout = 15000; readTimeout = 20000; instanceFollowRedirects = false
             setRequestProperty("User-Agent", "CodeIDE")
         }
         try {
             val code = conn.responseCode
-            if (code != 200) return code to ByteArray(0)
-            val out = java.io.ByteArrayOutputStream(); val buf = ByteArray(16 * 1024)
-            conn.inputStream.use { st ->
-                while (true) {
-                    val n = st.read(buf); if (n < 0) break
-                    out.write(buf, 0, n)
-                    if (out.size() > max) return code to ByteArray(0)
-                }
+            if (code == 200) conn.inputStream.use { st ->
+                val buf = ByteArray(16 * 1024)
+                var sum = 0
+                while (sum <= max) { val n = st.read(buf); if (n < 0) break; out.write(buf, 0, n); sum += n }
             }
-            return code to out.toByteArray()
+            return code
         } finally { conn.disconnect() }
     }
 }

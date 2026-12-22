@@ -42,7 +42,7 @@ object PluginExport {
      */
     fun fontSource(entry: String, builtin: Collection<String>, user: List<File>, plugin: (String) -> Any?): Any? {
         if (entry.startsWith(CustomFonts.PREFIX)) return user.firstOrNull { it.name == entry.removePrefix(CustomFonts.PREFIX) }
-        if (entry.startsWith(GoogleFonts.PREFIX, ignoreCase = true)) return GoogleFonts.parse(entry)
+        if (GoogleFonts.remote(entry)) return GoogleFonts.parse(entry)
         if (entry in builtin) return entry
         when (val s = plugin(entry)) {
             is String -> return GoogleFonts.parse(s)
@@ -64,7 +64,7 @@ object PluginExport {
         val fontNames = Unique(builtin + ThemeFonts.EDITOR)
         val fontFiles = Unique()
         fun addFont(source: Any, label: String): String {
-            val id = if (source is GoogleFonts.Spec) google(source) else (source as File).canonicalPath
+            val id = if (source is GoogleFonts.Spec) source.entry else (source as File).canonicalPath
             return fontKeys.getOrPut(id) {
                 fontNames.add(label(label, "font"), MAX_LABEL) { " ($it)" }.also { key ->
                     fonts[key] = if (source !is File) id else {
@@ -163,9 +163,6 @@ object PluginExport {
     private fun slug(s: String, fallback: String): String =
         Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").lowercase(Locale.ROOT)
             .replace(Regex("[^a-z0-9]+"), "-").trim('-').take(MAX_SLUG).trimEnd('-').ifEmpty { fallback }
-
-    private fun google(s: GoogleFonts.Spec) =
-        GoogleFonts.PREFIX + s.family + (if (s.weight != 400) ":${s.weight}" else "") + (if (s.italic) ":italic" else "")
 
     // --- wzorce plików w trybie składni -------------------------------------------------------------------------
 

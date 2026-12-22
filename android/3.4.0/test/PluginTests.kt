@@ -125,6 +125,8 @@ private fun manifestTests() {
         eq("PLUG: zła nazwa '$bad'", manifestError(manifest(""""themes":{"T":"$bad"}""")), "name_bad:")
     for (extra in listOf(""""themes":{"T":"a.xml"}""", """"fonts":{"F":"a.woff"}""", """"syntax":{"S":"a.json"}""", """"snippets":["a.txt"]""", """"blocks":["a"]"""))
         eq("PLUG: zły typ pliku $extra", manifestError(manifest(extra)), "file_type:")
+    eq("PLUG: czcionka nerdfonts", PluginManifest.parse(manifest(""""fonts":{"F":"nerdfonts:Hack:700"}""")).fonts["F"], "nerdfonts:Hack:700")
+    eq("PLUG: zła czcionka nerdfonts", manifestError(manifest(""""fonts":{"F":"nerdfonts:a/b"}""")), "font_google:nerdfonts:a/b")
     eq("PLUG: zła czcionka google", manifestError(manifest(""""fonts":{"F":"google:X:450"}""")), "font_google:google:X:450")
 
     check("PLUG: integrated z obcego ZIP ignorowane", !PluginManifest.parse(manifest("""$s,"integrated":true""")).integrated)

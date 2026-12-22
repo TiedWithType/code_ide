@@ -223,7 +223,7 @@ abstract class PluginInstallActivity : FileTransferActivity() {
     /** Część czcionek się nie pobrała: powód przy każdej i decyzja – ponowić, zainstalować bez nich albo zrezygnować. */
     private fun confirmMissing(f: Fetch) {
         ask(AppUi.title(AlertDialog.Builder(this), t("plugins_fonts_failed", f.failed.size, f.all.size))
-            .setMessage(f.failed.joinToString("\n\n") { (s, e) -> s.label + "\n" + GoogleFonts.reason(this, e) } + "\n\n" + t("plugins_fonts_failed_note"))
+            .setMessage(f.failed.joinToString("\n\n") { (s, e) -> s.label + "\n" + GoogleFonts.reason(this, s, e) } + "\n\n" + t("plugins_fonts_failed_note"))
             .setPositiveButton(t("generic_retry")) { _, _ -> fetchFonts(f.staged, f.all, f.failed.map { it.first }) }
             .setNeutralButton(t("plugins_fonts_anyway")) { _, _ -> finishInstall(f.staged) }
             .setNegativeButton(android.R.string.cancel) { d, _ -> d.cancel() }

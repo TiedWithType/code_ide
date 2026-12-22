@@ -85,7 +85,7 @@ object FontUtils {
 
     /**
      * Czcionka motywu (GFONT1): pierwsza dostępna z listy `fonts` w kolejności listy (wybór w edytorze motywu przesuwa wpis
-     * na początek). Wpis `google:<Rodzina>[:<grubość>[:italic]]` – po pobraniu (niepobrane przed pierwszą dostępną są pobierane
+     * na początek). Wpis `google:<Rodzina>[:<grubość>[:italic]]` (albo `nerdfonts:`) – po pobraniu (niepobrane przed pierwszą dostępną są pobierane
      * w tle, a [onReady] wywoła się po pobraniu, by zastosować motyw ponownie); wpis lokalny – `custom:<plik>`, nazwa wbudowana
      * albo nazwa pliku/etykieta czcionki użytkownika („DM Mono.ttf”, „DM Mono”). Żadna niedostępna → null (czcionka edytora).
      */
@@ -135,7 +135,7 @@ object FontUtils {
     @JvmStatic
     fun spec(context: Context, name: String?): GoogleFonts.Spec? {
         if (name == null) return null
-        if (name.startsWith(GoogleFonts.PREFIX, ignoreCase = true)) return GoogleFonts.parse(name)
+        if (GoogleFonts.remote(name)) return GoogleFonts.parse(name)
         return (pluginSource(context, name) as? String)?.let { GoogleFonts.parse(it) }
     }
 

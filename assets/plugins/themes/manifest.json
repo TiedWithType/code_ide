@@ -1,7 +1,7 @@
 {
   "name": "Code IDE Themes",
   "author": "Code IDE",
-  "version": "3.0.0",
+  "version": "@VERSION@",
   "description": "System themes",
   "integrated": true,
   "themes": {

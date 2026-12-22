@@ -245,11 +245,12 @@ def plugins_pack(R, repo):
     files = {'theme.json': (repo/'assets/themes/01.json').read_bytes()}
     for d in sorted((repo/'assets/plugins').iterdir()):
         m = json.loads((d/'manifest.json').read_text(encoding='utf-8'))
-        assert m['integrated'] is True and m['author'] == 'Code IDE', f'{d.name}: manifest'
+        assert m['integrated'] is True and m['author'] == 'Code IDE' and m['version'] == '@VERSION@', f'{d.name}: manifest'
         listed = {f'themes/{f}' for f in m.get('themes', {}).values()}
         assert listed == {str(f.relative_to(d)) for f in d.rglob('*') if f.is_file()} - {'manifest.json'}, f'{d.name}: pliki spoza manifestu albo brak pliku'
         for f in ['manifest.json', *sorted(listed)]:
             files[f'{d.name}/{f}'] = json.dumps(json.loads((d/f).read_text(encoding='utf-8')), ensure_ascii=False, separators=(',', ':')).encode()
+        files[f'{d.name}/manifest.json'] = files[f'{d.name}/manifest.json'].replace(b'@VERSION@', VERSION.encode())   # PLUG-VER
     shutil.rmtree(R/'assets/themes', ignore_errors=True)
     out = R/'assets/plugins.bin'; out.write_bytes(pack_files(files, first=('theme.json',)))
     assert unpack_modes(out.read_bytes()) == files

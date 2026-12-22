@@ -11,7 +11,7 @@ import java.util.Locale
 /** Powód odrzucenia pluginu: [key] tekstu, [file] którego dotyczy, [detail] (pole, limit, nazwa). */
 class PluginError(val key: String, val file: String = "", val detail: String = "") : java.io.IOException(key)
 
-/** manifest.json pluginu; w mapach etykieta → goła nazwa pliku (bez folderu) albo wpis `google:`. */
+/** manifest.json pluginu; w mapach etykieta → goła nazwa pliku (bez folderu) albo wpis `google:`/`nerdfonts:`. */
 class PluginManifest(
     val name: String,
     val author: String,
@@ -26,7 +26,7 @@ class PluginManifest(
 ) {
     val id: String get() = idOf(author, name)
 
-    fun files(): List<String> = (themes.values.map { "themes/$it" } + fonts.values.filterNot(::isGoogle).map { "fonts/$it" } +
+    fun files(): List<String> = (themes.values.map { "themes/$it" } + fonts.values.filterNot(GoogleFonts::remote).map { "fonts/$it" } +
         syntax.values.map { "syntax/$it" } + snippets.map { "snippets/$it" } + blocks.map { "blocks/$it" }).distinct()
 
     fun toJson(): String {
@@ -62,8 +62,6 @@ class PluginManifest(
 
         /** Jedna linia bez niewidocznych znaków i podwójnych spacji. */
         internal fun visible(s: String) = s.replace(SPACES, " ").replace(HIDDEN, "").replace(SPACES, " ").trim()
-
-        private fun isGoogle(entry: String) = entry.startsWith(GoogleFonts.PREFIX, ignoreCase = true)
 
         private fun clean(value: Any?, field: String, max: Int, required: Boolean = true): String {
             if (value !is String) throw PluginError("manifest_bad", detail = field)
@@ -120,7 +118,7 @@ class PluginManifest(
                 name, author, version, description, integrated,
                 map(o, "themes") { fileName(it, "themes", "json") },
                 map(o, "fonts") {
-                    if (!isGoogle(it.trim())) fileName(it, "fonts", "ttf", "otf", "ttc")
+                    if (!GoogleFonts.remote(it.trim())) fileName(it, "fonts", "ttf", "otf", "ttc")
                     else it.trim().also { g -> if (GoogleFonts.parse(g) == null) throw PluginError("font_google", detail = g.take(MAX_LABEL)) }
                 },
                 map(o, "syntax") { fileName(it, "syntax", "xml") },

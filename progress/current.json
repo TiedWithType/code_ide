@@ -51,13 +51,13 @@
  },
  "step_8": {
   "desc": "NERD-FONTS (3.4.0): ładowanie czcionek Nerd Fonts w pluginach i motywach wpisem z prefiksem nerdfonts: (tak jak google:) – pobranie z postępem przy instalacji pluginu, sprawdzenie pliku, usuwanie nieużywanych",
-  "done": false,
+  "done": true,
   "source": "owner 2026-12-22 (rozszerzenie 3.4.0, punkty 3-5)",
   "release": "3.4.0"
  },
  "step_9": {
   "desc": "PLUG-VER (3.4.0): wersja wbudowanych pluginów zawsze równa wersji aplikacji (wpisywana przy budowaniu przez apply.py, nie ręcznie w manifeście)",
-  "done": false,
+  "done": true,
   "source": "owner 2026-12-22 (rozszerzenie 3.4.0, punkty 3-5)",
   "release": "3.4.0"
  },
@@ -67,5 +67,5 @@
   "source": "owner 2026-12-22 (rozszerzenie 3.4.0, punkty 3-5)",
   "release": "3.4.0"
  },
- "progress": 64
+ "progress": 82
 }

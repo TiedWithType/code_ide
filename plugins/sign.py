@@ -17,11 +17,11 @@ def read(f):
     except (OSError, ValueError) as e: sys.exit(f'{f}: {e}')
 
 def files(m):
-    """Files used by the manifest; Google fonts have none."""
+    """Files used by the manifest; fonts to download have none."""
     for k in KINDS:
         v = m.get(k) or []
         for name in v.values() if isinstance(v, dict) else v:
-            if not (k == 'fonts' and name.startswith('google:')): yield f'{k}/{name}'
+            if not (k == 'fonts' and name.lower().startswith(('google:', 'nerdfonts:'))): yield f'{k}/{name}'
 
 def openssl(*args): return subprocess.run(['openssl', *map(str, args)], capture_output=True)
 
