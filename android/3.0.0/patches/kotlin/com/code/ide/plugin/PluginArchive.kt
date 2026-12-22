@@ -55,6 +55,7 @@ object PluginArchive {
     const val MAX_THEMES = 32
     const val MAX_THEME_BYTES = 64 * 1024
     const val MAX_SNIPPET_BYTES = SnippetData.MAX_FILE_BYTES
+    const val MAX_SNIPPETS_BYTES = 4L shl 20
     private const val MANIFEST = "manifest.json"
     private const val STAGING = ".staging"
     private val FOLDERS = setOf("themes", "fonts", "syntax", "snippets", "blocks")
@@ -179,6 +180,8 @@ object PluginArchive {
         val globs = LinkedHashMap<String, Pair<String, String>>()
         val requires = syntax(dir, m, env, modes, globs)
 
+        // wszystkie pliki snippetów czyta każdy start aplikacji
+        limit((m.snippets.map { "snippets/$it" } + m.blocks.map { "blocks/$it" }).sumOf { File(dir, it).length() } <= MAX_SNIPPETS_BYTES, "snippets_total")
         var total = 0
         val all = SnippetData()   // razem, jak je zapisze edycja: suma plików też musi się zmieścić
         fun snippets(folder: String, list: List<String>, kind: String): Int {

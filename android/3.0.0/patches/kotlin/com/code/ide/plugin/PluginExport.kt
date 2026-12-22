@@ -155,10 +155,9 @@ object PluginExport {
     private fun utf8(s: String) = String(s.toByteArray(), Charsets.UTF_8)
 
     /** Te same znaki usuwa z kluczy [PluginManifest.parse]. */
-    private val HIDDEN = Regex("[\\u0000-\\u001F\\u007F-\\u009F\\u061C\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]")
 
     private fun label(s: String, fallback: String): String =
-        cut(utf8(s).replace(Regex("[\\r\\n\\t]+"), " ").replace(HIDDEN, "").trim(), MAX_LABEL).ifEmpty { fallback }
+        cut(PluginManifest.visible(utf8(s)), MAX_LABEL).ifEmpty { fallback }
 
     /** Nazwa pliku tylko z ASCII: przepakowanie ZIP-a w innym systemie nie zmieni jej kodowania. */
     private fun slug(s: String, fallback: String): String =

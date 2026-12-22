@@ -102,7 +102,7 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
                 if (c.manifest.id != dir.name || integrated.any { it.content.manifest.id == dir.name }) continue
                 val open = { path: String -> File(content, path).inputStream() }
                 own.add(Raw(c, state(dir.name), snippets(c.manifest, open), open, content))
-            } catch (e: IOException) { log("plugin ${dir.name}", e) }
+            } catch (e: IOException) { log("plugin: odczyt", e) }
         }
         raws += own.sortedWith(compareBy({ it.state.order }, { it.content.manifest.id }))
         val missing = PluginGraph.missing(raws.map { node(it.content, it.state.enabled) }, provided())
@@ -137,6 +137,15 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
         return PluginGraph.missing(list().filter { it.id != id }.map { node(it.content, it.state.enabled) } + node(staged.content, true), provided())[id].orEmpty()
     }
 
+    /** Działające pluginy, które wyłączy aktualizacja (nowa wersja nie ma już trybu, z którego korzystają). */
+    fun dependents(staged: Staged): List<Plugin> {
+        val id = staged.content.manifest.id
+        val nodes = list().map { node(it.content, it.state.enabled) }
+        val after = nodes.map { if (it.id == id) node(staged.content, it.enabled) else it }
+        val ids = PluginGraph.missing(after, provided()).keys - PluginGraph.missing(nodes, provided()).keys - id
+        return list().filter { it.id in ids }
+    }
+
     private fun node(c: PluginContent, enabled: Boolean) = PluginGraph.Node(c.manifest.id, enabled, c.modes.keys, c.requires)
 
     // --- instalacja ---------------------------------------------------------------------------------------------
@@ -159,11 +168,12 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
     @Synchronized
     fun commit(staged: Staged, replace: Boolean, keepEdits: Boolean) {
         val id = staged.content.manifest.id
-        val old = staged.previous?.state
+        val previous = find(id)   // nie staged.previous: między sprawdzeniem a zgodą można go było wyłączyć albo zmienić
+        val old = previous?.state
         var state = State(old?.enabled ?: true, old?.order ?: ((list().maxOfOrNull { it.state.order } ?: 0) + 1), if (replace) staged.conflicts else emptySet())
         if (old != null && keepEdits) {
             val now = snippets(staged.content.manifest) { File(File(staged.dir, CONTENT), it).inputStream() }
-            state = state.copy(snippets = old.snippets?.let { rebase(staged.previous.snippets, it, now) },
+            state = state.copy(snippets = old.snippets?.let { rebase(previous.snippets, it, now) },
                 themes = old.themes.filterKeys { it in staged.content.themes })
         }
         val home = File(root, id)
@@ -208,8 +218,20 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
 
     fun setEnabled(id: String, on: Boolean) = update(id) { it.copy(enabled = on) }
 
-    /** Zmieniony ([data]) albo usunięty (null) motyw pluginu. */
-    fun setTheme(id: String, key: String, data: ThemeJson.Data?) = update(id) { it.copy(themes = it.themes + (key to data)) }
+    /** Zmieniony ([data]) albo usunięty (null) motyw pluginu; równy oryginałowi to brak zmian użytkownika. */
+    fun setTheme(id: String, key: String, data: ThemeJson.Data?) {
+        val p = find(id) ?: return
+        val original = p.content.themes[key]
+        val same = data != null && original != null && sameTheme(p, original, data)
+        update(id) { it.copy(themes = if (same) it.themes - key else it.themes + (key to data)) }
+    }
+
+    /** Edytor zapisuje czcionki już zamienione na `google:…`/`plugin:…`; w motywie readonly liczy się tylko czcionka. */
+    private fun sameTheme(p: Plugin, a: ThemeJson.Data, b: ThemeJson.Data): Boolean {
+        fun fonts(d: ThemeJson.Data) = d.fonts.map { Plugins.themeFont(p, it) }
+        return fonts(a) == fonts(b) && (a.readonly || a.background == b.background && a.colors.contentEquals(b.colors) &&
+            a.name?.trim().orEmpty() == b.name.orEmpty() && a.author?.trim().orEmpty() == b.author.orEmpty())
+    }
 
     /** Zapis danych warstwy po [SnippetLayers.split]; dane równe oryginałowi („Cofnij”) to brak zmian użytkownika. */
     fun setSnippets(id: String, data: SnippetData) {
@@ -236,7 +258,7 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
         for ((dir, files, kind) in listOf(Triple("snippets", m.snippets, SnippetData.KIND_EMMET), Triple("blocks", m.blocks, SnippetData.KIND_TEXT)))
             for (f in files) try {
                 out.merge(SnippetData.parse(open("$dir/$f").use { it.readBytes() }.toString(Charsets.UTF_8), kind).data, SnippetData.MERGE_KEEP)
-            } catch (e: SnippetData.FormatException) { log("$dir/$f", e) }
+            } catch (e: SnippetData.FormatException) { log("plugin: snippety", e) }
         return out
     }
 
@@ -267,7 +289,7 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
             }
             State(o.optBoolean("enabled", true), o.optInt("order"), (0 until r.length()).mapTo(LinkedHashSet()) { r.getString(it) },
                 o.optJSONObject("snippets")?.let { SnippetData.fromStored(it.toString()) }, themes)
-        } catch (e: Exception) { log("$id/$STATE", e); State() }
+        } catch (e: Exception) { log("plugin: stan", e); State() }
     }
 
     private fun json(s: State): String = JSONObject().put("enabled", s.enabled).put("order", s.order).put("replaces", JSONArray(s.replaces.toList())).apply {

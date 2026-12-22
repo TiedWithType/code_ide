@@ -392,7 +392,8 @@ object Markdown {
         if (p == at + 1 || p >= s.length) return null
         val url = s.substring(at + 1, p)
         if (s[p] == ')') return Ref(url, p + 1)
-        while (p < s.length && s[p].isWhitespace()) p++
+        fun spaces() { val end = minOf(s.length, p + URL_MAX); while (p < end && s[p].isWhitespace()) p++ }   // limit: tysiące `[a](b` przed długą przerwą
+        spaces()
         val quote = quotes.firstOrNull { s.startsWith(it, p) }
         if (quote != null) {
             var k = p + quote.length
@@ -400,7 +401,7 @@ object Markdown {
             while (k < stop && !s.startsWith(quote, k)) k++
             if (k >= stop) return null
             p = k + quote.length
-            while (p < s.length && s[p].isWhitespace()) p++
+            spaces()
         }
         return if (p < s.length && s[p] == ')') Ref(url, p + 1) else null
     }

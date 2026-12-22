@@ -12,6 +12,7 @@ import com.code.ide.document.Document
 import com.code.ide.theme.Theme
 import com.code.ide.util.FontTypes
 import com.code.ide.util.FontUtils
+import com.code.ide.util.GoogleFonts
 import com.code.ide.ui.AppUi
 
 /**
@@ -72,9 +73,14 @@ object EditorLook {
     @JvmStatic fun spellAndFont(a: CodeActivity) {
         val p = PreferenceManager.getDefaultSharedPreferences(a.baseContext)
         a.textEditor.inputType = if (p.getBoolean("spellCheck", false)) SPELL else PLAIN
-        val editorFont = FontUtils.getTypeface(a.applicationContext, FontUtils.selected(a.applicationContext))
+        val app = a.applicationContext
+        val again = { if (!a.isFinishing && !a.isDestroyed) spellAndFont(a) }
+        val selected = FontUtils.selected(app)
+        val editorFont = FontUtils.getTypeface(app, selected)
         // czcionka motywu: pierwsza dostępna z listy fonts; brak – czcionka edytora
-        val tf = (a.currentTheme as? Theme)?.let { FontUtils.themeTypeface(a.applicationContext, it.getFonts()) { if (!a.isFinishing && !a.isDestroyed) spellAndFont(a) } } ?: editorFont
+        val tf = (a.currentTheme as? Theme)?.let { FontUtils.themeTypeface(app, it.getFonts()) { again() } }
+            // wybrana czcionka Google bez pliku (plugin wrócił po usunięciu, wcześniej brak sieci): pobranie, raz na proces
+            ?: editorFont.also { FontUtils.spec(app, selected)?.let { s -> GoogleFonts.requestAny(app, listOf(s)) { again() } } }
         if (tf != a.textEditor.typeface) {
             FontUtils.setFont(a.textEditor, tf)
             FontUtils.setFont(a.lineNumbers, tf)

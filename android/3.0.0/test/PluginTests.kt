@@ -181,6 +181,11 @@ private fun archiveTests() {
     val twice = String(zip(demoFiles() + ("dup1" to "a") + ("dup2" to "b")), Charsets.ISO_8859_1).replace("dup2", "dup1")
     fails("PLUG: dwa wpisy o tej samej nazwie", "zip_duplicate", twice.toByteArray(Charsets.ISO_8859_1))
     fails("PLUG: za dużo wpisów", "limit", zip(demoFiles() + (1..PluginArchive.MAX_ENTRIES).associate { "x$it" to "" }), detail = "entries")
+    val manyGroups = "{\"snippets\":{},\"groups\":{\"html\":[" + (1..40_000).joinToString { "\"grupa$it\"" } + "]}}"
+    fails("PLUG: tysiące grup", "limit", zip(mapOf("manifest.json" to """{"name":"G","author":"Ja","version":"1","snippets":["a.json"]}""", "snippets/a.json" to manyGroups)), detail = "snippets")
+    val padded = "{\"snippets\":{\"html\":{\"a\":\"p\"}}}" + " ".repeat(1_000_000)
+    fails("PLUG: pliki snippetów razem ponad limit", "limit", zip(mapOf("manifest.json" to """{"name":"G","author":"Ja","version":"1","snippets":[${(1..5).joinToString { "\"$it.json\"" }}]}""") +
+        (1..5).associate { "snippets/$it.json" to padded }), detail = "snippets_total")
     // bomba: mały ZIP, ogromna treść w pliku spoza manifestu
     val bomb = ByteArrayOutputStream()
     ZipOutputStream(bomb).use { z ->
@@ -203,6 +208,11 @@ private fun archiveTests() {
 
     val id = PluginManifest.parse(SAMPLE).id
     fails("PLUG: nazwa i autor wbudowanego", "reserved", demo(), env(reserved = setOf(id)))
+    for ((what, c) in listOf("U+200B" to "\u200B", "U+FEFF" to "\uFEFF", "U+00AD" to "\u00AD", "U+2060" to "\u2060", "podwójna spacja" to "  ", "U+00A0" to "\u00A0", "U+2028" to "\u2028")) {
+        fun m(name: String) = PluginManifest.parse("""{"name":"$name","author":"Ja","version":"1","snippets":["a.json"]}""")
+        val sep = if (c.isBlank() || c == "\u2028") c else " $c"
+        eq("PLUG: $what w nazwie nie tworzy innego pluginu", m("Moje${sep}motywy").let { it.name to it.id }, m("Moje motywy").let { it.name to it.id })
+    }
     val trustedBox = Box()
     trustedBox.unpack(demo())
     check("PLUG: wbudowany (zaufany) nie jest odrzucany", PluginArchive.check(trustedBox.dir, env(reserved = setOf(id)), trusted = true).manifest.id == id)

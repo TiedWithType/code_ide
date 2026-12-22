@@ -124,7 +124,18 @@ object CustomModes {
         }
         if (errors.isEmpty() && root != "MODE") errors.add("root")
         if (errors.isEmpty() && ruleSets == 0) errors.add("no_rules")
+        if (errors.isEmpty()) for (key in listOf("filenameGlob", "firstlineGlob")) props[key]?.let { checkGlob(key, it)?.let(errors::add) }
         return Check(errors, rules, ruleSets, props)
+    }
+
+    /** Audyt 3.0.0: glob trybu (też `(re)…`) dopasowuje się przy otwieraniu każdego pliku, na wątku UI – te same próby co dla reguł. */
+    private fun checkGlob(key: String, glob: String): String? {
+        if (glob.length > MAX_GLOB) return "$key: > $MAX_GLOB"
+        val re = globToRE(glob)
+        val p = try { java.util.regex.Pattern.compile(re, java.util.regex.Pattern.CASE_INSENSITIVE) } catch (e: java.util.regex.PatternSyntaxException) {
+            return "regex $key: ${e.description} :: ${glob.take(80)}"
+        }
+        return if (slowRegex(p, re)) "regex $key: slow :: ${glob.take(80)}" else null
     }
 
     /**
@@ -138,11 +149,12 @@ object CustomModes {
         for (c in re) if (c.isLetterOrDigit() || c in " \t_-.,:;/\\\"'<>=#@$%&*+!?()[]{}") chars.add(c)
         chars.addAll(listOf('a', '1', ' ', '_'))
         val probes = chars.take(24)
+        val pairs = re.zipWithNext().filter { (x, y) -> x.isLetterOrDigit() && y.isLetterOrDigit() }.distinct().take(12).map { (x, y) -> "$x$y" }   // (ab|ab)+c
         fun ms(s: String): Long { val t = System.nanoTime(); p.matcher(s).find(); return (System.nanoTime() - t) / 1_000_000 }
         var n = 8
         while (n <= 24) {
-            for (c in probes) {
-                val s = c.toString().repeat(n) + "\u0001"
+            for (c in probes.map { it.toString() } + pairs) {
+                val s = c.repeat(n) + "\u0001"
                 if (ms(s) > SLOW_MS && ms(s) > SLOW_MS) return true
             }
             n += 4
@@ -170,6 +182,7 @@ object CustomModes {
     }
 
     const val SLOW_MS = 50L
+    private const val MAX_GLOB = 1000
     private const val POLY_MIN_MS = 4L
     private const val EARLY_MS = 20L
     private const val POLY_RATIO = 12L

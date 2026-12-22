@@ -43,7 +43,8 @@ class Mode(private val name: String) {
         return marker
     }
 
-    fun loadIfNecessary(context: Context) {
+    /** Pod wspólną blokadą: [marker] jest ustawiany przed parsowaniem (tryby odwołują się do siebie w kółko), a import pluginu wczytuje w tle. */
+    fun loadIfNecessary(context: Context) = synchronized(ModeProvider.LOAD) {
         if (marker == null) {
             ModeProvider.instance.loadMode(this, context)
             if (marker == null) Log.e(TAG, "mode $name not loaded")
@@ -80,13 +81,16 @@ class Mode(private val name: String) {
 
     fun acceptFirstLine(firstLine: String?): Boolean {
         val m = firstlineMatcher ?: return false
-        return firstLine != null && m.reset(firstLine).matches()
+        // tryb dodany przez użytkownika: koszt dopasowania rośnie z długością linii (plik zminifikowany = jedna linia)
+        val line = if (firstLine != null && getProperty("custom") != null) firstLine.take(MAX_FIRST_LINE) else firstLine
+        return line != null && m.reset(line).matches()
     }
 
     /** Proposed name of a new file in this mode (Save as): see [suggestedName]. */
     fun suggestedName(base: String): String = suggestedName(getProperty("filenameGlob") as String?, base)
 
     companion object {
+        private const val MAX_FIRST_LINE = 512
         private val EXT = Regex("""\*\.([\w+-]+)""")
 
         /** base + the first "*.ext" of the glob ("*.{adoc,asciidoc}" → adoc); no such alternative → the first literal
@@ -183,7 +187,7 @@ class ModeProvider {
             // SYN2: własny tryb ma ścieżkę bezwzględną (filesDir/syntax-custom), wbudowane – modes.bin / assets
             BufferedInputStream(if (file != null && file.startsWith("/")) FileInputStream(file) else ModePack.open(context.assets, file ?: ""))
         } catch (e: Exception) {
-            AppLog.e(TAG, "mode $file", e)
+            AppLog.e(TAG, "mode file", e)
             return
         }
         try {
@@ -206,6 +210,8 @@ class ModeProvider {
     }
 
     companion object {
+        internal val LOAD = Any()
+
         @JvmField
         var instance = ModeProvider()
     }

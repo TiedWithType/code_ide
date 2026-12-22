@@ -273,7 +273,8 @@ class PluginsActivity : FileTransferActivity() {
         val m = s.content.manifest; val old = s.previous
         val text = listOfNotNull(m.name + "  " + m.version + "\n" + m.author, m.description.ifEmpty { null }, counts(s.content.counts).joinToString("\n"),
             old?.let { t("plugins_installed_version", it.manifest.version) },
-            Plugins.store(this).missing(s).takeIf { it.isNotEmpty() }?.let { t("plugins_will_miss", it.sorted().joinToString()) })
+            Plugins.store(this).missing(s).takeIf { it.isNotEmpty() }?.let { t("plugins_will_miss", it.sorted().joinToString()) },
+            Plugins.store(this).dependents(s).takeIf { it.isNotEmpty() }?.let(::alsoOff))
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8), 0, dp(8), 0) }
         if (s.conflicts.isNotEmpty()) {
             if (replace == null) replace = old?.state?.replaces?.isNotEmpty() == true   // aktualizacja: jak poprzednio

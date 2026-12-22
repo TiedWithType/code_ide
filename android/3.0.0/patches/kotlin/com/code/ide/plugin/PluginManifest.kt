@@ -54,22 +54,25 @@ class PluginManifest(
         private const val MAX_LABEL = 80
         private const val MAX_FILE_NAME = 100
 
-        /** Sterujące i kierunkowe: pozwalałyby podszyć się pod inną nazwę na liście. */
-        private fun hidden(c: Char) = Character.isISOControl(c) || c == '\u061C' || c == '\u200E' || c == '\u200F' ||
-            c in '\u202A'..'\u202E' || c in '\u2066'..'\u2069'
+        /** Sterujące, niewidoczne (też kierunkowe, zerowej szerokości) i podziały linii: pozwalałyby podszyć się pod inną nazwę na liście. */
+        internal val HIDDEN = Regex("[\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}]")
+        private val SPACES = Regex("[\\s\\p{Z}]+")
+
+        /** Jedna linia bez niewidocznych znaków i podwójnych spacji. */
+        internal fun visible(s: String) = s.replace(SPACES, " ").replace(HIDDEN, "").replace(SPACES, " ").trim()
 
         private fun isGoogle(entry: String) = entry.startsWith(GoogleFonts.PREFIX, ignoreCase = true)
 
         private fun clean(value: Any?, field: String, max: Int, required: Boolean = true): String {
             if (value !is String) throw PluginError("manifest_bad", detail = field)
-            val s = value.replace(Regex("[\\r\\n\\t]+"), " ").filterNot(::hidden).trim()
+            val s = visible(value)
             if (s.length > max || required && s.isEmpty()) throw PluginError("manifest_bad", detail = field)
             return s
         }
 
         private fun fileName(value: String, folder: String, vararg extensions: String): String {
             val n = value.removePrefix("$folder/")
-            if (n.isEmpty() || n.length > MAX_FILE_NAME || n.startsWith(".") || ".." in n || n.any { it == '/' || it == '\\' || hidden(it) })
+            if (n.isEmpty() || n.length > MAX_FILE_NAME || n.startsWith(".") || ".." in n || n.any { it == '/' || it == '\\' } || HIDDEN.containsMatchIn(n))
                 throw PluginError("name_bad", value)
             if (n.substringAfterLast('.', "").lowercase(Locale.ROOT) !in extensions) throw PluginError("file_type", "$folder/$n")
             return n

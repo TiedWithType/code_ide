@@ -94,6 +94,15 @@ fun pluginStore() {
         val big = try { store.stage(plugin("Duży", files = arrayOf("blocks/a.json" to part(1), "blocks/b.json" to part(2)), fields = """"blocks":["a.json","b.json"]""").inputStream(), own); null } catch (e: PluginError) { e }
         eq("limit: suma plików z blokami", listOf(big?.key, big?.detail, big?.file), listOf("limit", "snippets_total", "blocks/b.json"))
         eq("aktualizacja: jeden plugin", store.list().size, 1)
+        val night = store.find(a)!!.content.themes.getValue("Nocny")
+        store.setTheme(a, "Nocny", ThemeJson.parse(theme(bg = "#222222")))
+        eq("motyw pluginu: zmiana zapisana", store.find(a)?.changes(), 1)
+        store.setTheme(a, "Nocny", ThemeJson.Data(night.name, night.base, night.background, night.colors.copyOf(), night.author, night.fonts))
+        eq("motyw pluginu: zapis bez różnic to brak zmian", store.find(a)?.state?.edited, false)
+        store.stage(a2.inputStream(), own).let { s ->
+            store.setEnabled(a, false); store.commit(s, replace = false, keepEdits = true)
+            eq("aktualizacja: wyłączony w trakcie zostaje wyłączony", store.find(a)?.state?.enabled, false); store.setEnabled(a, true)
+        }
         store.setTheme(a, "Nocny", null)
         eq("motyw pluginu usunięty z listy", open().find(a)?.themes()?.size, 0)
         clean("aktualizacje")
@@ -104,6 +113,12 @@ fun pluginStore() {
         val pc = install(plugin("ModC", files = arrayOf("syntax/modc.xml" to mode("modb::MAIN")), fields = """"syntax":{"Mod C":"modc.xml"}"""))
         eq("zależności: wszystkie działają", listOf(pa, pb, pc).map { store.find(it)?.active }, listOf(true, true, true))
         eq("zależności: kto się wyłączy", store.dependents(pa).map { it.id }.toSet(), setOf(pb, pc))
+        store.stage(plugin("ModA", "1.5", "snippets/s.json" to "{\"snippets\":{\"html\":{\"q\":\"p\"}}}", fields = """"snippets":["s.json"]""").inputStream(), own).let { d ->
+            eq("zależności: aktualizacja bez trybu wyłączy inne", store.dependents(d).map { it.id }.toSet(), setOf(pb, pc)); store.cancel(d)
+        }
+        store.stage(plugin("ModA", "1.5", "syntax/moda.xml" to mode(), fields = """"syntax":{"Mod A":"moda.xml"}""").inputStream(), own).let { d ->
+            eq("zależności: aktualizacja z trybem nikogo nie wyłącza", store.dependents(d).size, 0); store.cancel(d)
+        }
         store.remove(pa)
         eq("zależności: łańcuch wyłączony", listOf(pb, pc).map { store.find(it)?.active }, listOf(false, false))
         eq("zależności: powód", store.find(pb)?.missing, setOf("moda"))
@@ -152,7 +167,7 @@ fun pluginStore() {
         clean("przerwana aktualizacja")
         File(File(root, pb), "content/manifest.json").writeText("{")
         store = open()
-        check("uszkodzony plugin: pominięty, reszta działa, wpis w logu", store.find(pb) == null && logged == listOf("plugin $pb") && store.find(pa) != null && File(root, pb).isDirectory) { "nie" }
+        check("uszkodzony plugin: pominięty, reszta działa, wpis w logu", store.find(pb) == null && logged == listOf("plugin: odczyt") && store.find(pa) != null && File(root, pb).isDirectory) { "nie" }
 
         // zintegrowany: nieusuwalny, wyłączalny, readonly – działa tylko czcionka
         val m = PluginManifest("Code IDE Themes", "Code IDE", "3.0", "", true, mapOf("Sys" to "s.json"), emptyMap(), emptyMap(), emptyList(), emptyList())

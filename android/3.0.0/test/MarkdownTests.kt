@@ -94,6 +94,7 @@ private fun markdownRobust() {
         "[a](", "![a](", "[a](b \"", "<https://a", "https://a.pl)", "<!--", "<!---->", "a|`", "- [ ] ")) {
         timed("linia „$s”", rep(s)); timed("w akapicie „$s”", "x " + rep(s) + " y")
     }
+    timed("odnośniki przed długą przerwą", "[a](b".repeat(1) + "[".repeat(n) + "](x" + " ".repeat(n * 5) + "y")
     timed("nagłówek ze spacjami", "# " + rep(" #") + "x")
     timed("wiele <!--", "<!--\n".repeat(20_000))
     timed("puste linie w liście", "- a\n" + "\n".repeat(n) + "  b")
