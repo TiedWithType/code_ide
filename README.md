@@ -1,46 +1,255 @@
 # Code IDE
 
-[English](#english) · [Polski](#polski)
+A code and text editor for Android · Edytor kodu i tekstu na Androida
 
-<p>
-<img src="docs/screenshots/find-replace.jpg" alt="Find and replace" width="190" /> <img src="docs/screenshots/color-picker.jpg" alt="Color picker" width="190" /> <img src="docs/screenshots/change-syntax.jpg" alt="Syntax picker" width="190" /> <img src="docs/screenshots/more-sheet.jpg" alt="More sheet" width="190" />
-</p>
-<p>
-<img src="docs/screenshots/theme-picker.jpg" alt="Theme carousel" width="190" /> <img src="docs/screenshots/custom-themes.jpg" alt="Custom themes" width="190" /> <img src="docs/screenshots/theme-editor.jpg" alt="Theme editor" width="190" /> <img src="docs/screenshots/settings-editor.jpg" alt="Editor settings" width="190" />
-</p>
-<p>
-<img src="docs/screenshots/code-blocks.jpg" alt="Code blocks" width="190" /> <img src="docs/screenshots/edit-block.jpg" alt="Edit code block" width="190" /> <img src="docs/screenshots/edit-snippet.jpg" alt="Edit Emmet snippet" width="190" /> <img src="docs/screenshots/wrap-emmet.jpg" alt="Wrap with abbreviation" width="190" />
-</p>
-<p>
-<img src="docs/screenshots/storage-folders.jpg" alt="Storage and folders" width="190" /> <img src="docs/screenshots/folder-name.jpg" alt="Folder name" width="190" /> <img src="docs/screenshots/file-chooser.jpg" alt="File chooser" width="190" /> <img src="docs/screenshots/settings.jpg" alt="Settings" width="190" />
-</p>
+[English](#english) · [Polski](#polski) · [Download / Pobierz](../../releases/latest)
 
 ## English
 
-**Code IDE** is a code and text editor for Android: tabs, syntax highlighting for 200 languages, Emmet, your own snippets and code blocks, regex search and replace, themes with a colour for every syntax token, and any storage through the system folder picker. It started as a modified build of DroidEdit (André Restivo); since 2.0.0 it is an app of its own, written in Kotlin (`com.code.ide`).
+**Code IDE** is a code and text editor for Android phones and tablets. It opens files from any place the system can reach, colours over 200 languages, expands Emmet abbreviations and your own snippets, and can be extended with plugins: themes, fonts, syntax modes, snippets and code blocks. It works offline; the internet is used only for updates, plugins and Google fonts. The interface is in English and Polish.
 
-### 3.3.0 “Typecase”
+It needs **Android 12** or newer. The download is about 0.7 MB.
+
+<p>
+<img src="docs/screenshots/find-replace.jpg" alt="Find and replace" width="190" /> <img src="docs/screenshots/change-syntax.jpg" alt="Syntax picker" width="190" /> <img src="docs/screenshots/color-picker.jpg" alt="Color picker" width="190" /> <img src="docs/screenshots/more-sheet.jpg" alt="More sheet" width="190" />
+</p>
+<p>
+<img src="docs/screenshots/theme-picker.jpg" alt="Theme picker" width="190" /> <img src="docs/screenshots/snippets.jpg" alt="Emmet snippets" width="190" /> <img src="docs/screenshots/plugins.jpg" alt="Plugins" width="190" /> <img src="docs/screenshots/settings.jpg" alt="Settings" width="190" />
+</p>
+<p>
+<img src="docs/screenshots/appearance.jpg" alt="Appearance" width="190" /> <img src="docs/screenshots/settings-editor.jpg" alt="Editor settings" width="190" /> <img src="docs/screenshots/storage-folders.jpg" alt="Storage and folders" width="190" /> <img src="docs/screenshots/theme-collection.jpg" alt="Theme Collection plugin" width="190" />
+</p>
+
+**Contents:** [Install](#install) · [Features](#what-it-can-do) · [Guides](#guides) · [What's new](#whats-new) · [For developers](#for-developers)
+
+### Install
+Download `Code.IDE.apk` from [Releases](../../releases/latest), open it and allow the installation. Later updates come from the app: **Settings → Updates** checks for a new release and asks before installing, or updates in the background. Only stable versions `vX.Y.Z`, tested on a phone, are published.
+
+### What it can do
+- **Editing** – tabs, undo and redo, line actions (move, duplicate, sort, change case, comment), extra keys above the keyboard, configurable keyboard shortcuts, session recovery.
+- **Search** – find and replace with regular expressions, `$1` groups and one-step undo.
+- **Code** – highlighting for over 200 languages, Emmet 2.4.11 in HTML, CSS and JSX, snippets and code blocks with fields and variables, JSON formatting, file outline, colour picker.
+- **Previews** – Markdown, SVG, JSON as a tree and CSV as a table in the app; HTML in the browser.
+- **Files** – device storage, app storage and folders of other apps (SD card, USB, cloud, Termux), sharing, home-screen shortcuts.
+- **Look** – themes with a colour for every syntax token, a theme editor, Google fonts.
+
+**What it cannot do:** code completion, linting, building or running code, Git (pair it with a Git app), a terminal, search across files, split view, multiple cursors and code folding. Files that are not UTF-8 open read-only, and files over 1 MB do not open.
+
+### Guides
+[Emmet snippets](#emmet-snippets) · [Code blocks](#code-blocks) · [Themes](#themes) · [Installing plugins](#installing-plugins) · [Your own plugin (ZIP)](#your-own-plugin-zip) · [Your own plugin repository](#your-own-plugin-repository)
+
+#### Emmet snippets
+A snippet is your own shortcut for an Emmet abbreviation. It works in HTML, XML, JSX and CSS files.
+
+1. Open **Settings → Emmet snippets** and tap **+**.
+2. Choose the language, e.g. HTML, and type a group name if you want one.
+3. Enter the shortcut `card` and the body `article.card>h2{${1:Title}}+p{${0}}`. The preview shows the result.
+4. Tap **Save**.
+
+In an HTML file type `card` and press **Ctrl+Space**, the **Em** key above the keyboard, or tap the suggestion:
+
+```html
+<article class="card">
+  <h2>Title</h2>
+  <p></p>
+</article>
+```
+
+- `${1:Title}` is a field: its text is selected and **Tab** goes to the next field. `${0}` is where the caret ends.
+- `<name>` in a shortcut is a variable. With the shortcut `btn:<label>` and the body `button.btn{<label>}`, typing `btn:Send` gives `<button class="btn">Send</button>`.
+- A body can use your other snippets: `page` = `hdr+main>card+ftr`.
+
+#### Code blocks
+A code block inserts plain text exactly as you wrote it, in any language.
+
+1. Open **Settings → Code blocks** and tap **+**.
+2. Choose the language, or **All languages**.
+3. Enter the shortcut `fn:<name>` and the code:
+
+```
+fun <name>(${1:args}) {
+	${0}
+}
+```
+
+4. Tap **Save**. In a Kotlin file `fn:load` now expands to a function called `load`.
+
+A tab at the start of a line means one indentation level, so the block follows your indentation settings. Use `\$` for a literal `$`. To change or delete an entry, tap it or long-press it in the list; **⋯** next to a group renames or deletes the whole group.
+
+#### Themes
+1. Open **Settings → Appearance → Create theme**.
+2. In **Based on** pick an empty theme or the colours of another one, then type the name and author.
+3. Tap a colour to change it; the preview updates at once and the colour window shows the contrast.
+4. **Font** sets a typeface for this theme only. Tap **Save**.
+
+**Choose theme** switches the theme, **Edit theme** changes yours later.
+
+<p>
+<img src="docs/screenshots/theme-create.jpg" alt="Create theme" width="190" /> <img src="docs/screenshots/theme-font.jpg" alt="Font of a theme" width="190" />
+</p>
+
+#### Installing plugins
+**From a repository:** open **Settings → Plugins → Browse plugins**, search or filter by type, tap a plugin, then **Download** and **Install**. Updates appear in the same place.
+
+**From a ZIP file:** **Settings → Plugins → Import plugin (ZIP)**. Such a file has no signature, so you install it at your own risk.
+
+If a plugin has the same shortcuts as you, **Merge** keeps yours and **Replace** uses the plugin's until you remove it. Tap an installed plugin to see its contents or remove it; the switch only turns it off.
+
+<p>
+<img src="docs/screenshots/plugin-download.jpg" alt="Plugin in the browser" width="190" /> <img src="docs/screenshots/plugin-install.jpg" alt="Install a plugin" width="190" /> <img src="docs/screenshots/plugin-details.jpg" alt="Installed plugin" width="190" />
+</p>
+
+Plugins made for Code IDE: [Snippet Library, Theme Collection, Google Fonts Pack, Extra Syntax, Rare languages](plugins/README.md).
+
+#### Your own plugin (ZIP)
+**In the app, without writing files:** make your themes, snippets and code blocks, open **Settings → Plugins → Export as plugin**, enter the name, author and version, select what to include and tap **Export**. You get a ZIP that anyone can import.
+
+**By hand:** make a folder like this.
+
+```
+my-pack/
+  manifest.json
+  themes/my-night.json
+  snippets/emmet.json
+  blocks/kotlin.json
+```
+
+`manifest.json` – what the plugin is and which files it uses:
+
+```json
+{
+ "name": "My Pack",
+ "author": "Jane",
+ "version": "1.0",
+ "description": "My buttons, functions and a theme",
+ "themes": { "My Night": "my-night.json" },
+ "snippets": [ "emmet.json" ],
+ "blocks": [ "kotlin.json" ]
+}
+```
+
+`themes/my-night.json`:
+
+```json
+{
+ "name": "My Night",
+ "author": "Jane",
+ "background": "#101218",
+ "colors": { "NULL": "#D6DAE5", "COMMENT1": "#7C8496", "KEYWORD1": "#C678DD", "LITERAL1": "#98C379", "DIGIT": "#D19A66" }
+}
+```
+
+`snippets/emmet.json`:
+
+```json
+{
+ "groups": { "html": [ "buttons" ] },
+ "snippets": {
+  "html": {
+   "btn:<label>": { "body": "button.btn[type=button]{<label>}", "group": "buttons" }
+  }
+ }
+}
+```
+
+`blocks/kotlin.json`:
+
+```json
+{
+ "groups": { "kotlin": [ "functions" ] },
+ "snippets": {
+  "kotlin": {
+   "fn:<name>": { "body": "fun <name>(${1:args}) {\n\t${0}\n}", "group": "functions" }
+  }
+ }
+}
+```
+
+Pack the **contents** of the folder, so that `manifest.json` is at the top of the ZIP, and import it in the app:
+
+```sh
+cd my-pack && zip -r ../my-pack.zip .
+```
+
+- To publish an update, raise `version` and keep `name` and `author` unchanged.
+- Leave out the folders you do not need; one kind of content is enough.
+- Fonts and syntax modes, all colour names and the limits: [file format](plugins/README.md#your-own-plugin). To start from ready files, copy the [template](plugins/template/).
+
+#### Your own plugin repository
+In a repository users find and update your plugins in the app. You need a public GitHub repository, Python 3 and openssl. Plugins stay unpacked: no ZIP files.
+
+1. Create the folder `plugins/` and put each plugin in its own subfolder. Copy [`sign.py`](plugins/sign.py) there too.
+
+```
+your-repository/
+  plugins/
+    config.json        you write it
+    sign.py            copy it from here
+    code_ide.crt       made by the commands below
+    files.json         made by the commands below
+    files.json.sig     made by the commands below
+    my-pack/           manifest.json, themes/, snippets/, blocks/
+```
+
+2. Write `plugins/config.json`. `signature` is any text about you; `author` is used for plugins without their own author.
+
+```json
+{
+ "name": "Jane's plugins",
+ "description": "Snippets and themes",
+ "signature": "Jane · github.com/jane",
+ "author": "Jane"
+}
+```
+
+3. In the main folder of the repository run:
+
+```sh
+# once: your private key and certificate
+openssl req -x509 -newkey rsa:3072 -sha256 -days 9125 -nodes -subj "/CN=Code IDE plugins" -keyout ../code_ide.key -out plugins/code_ide.crt
+# after every change: finds the plugins, lists their files and signs the list
+python3 plugins/sign.py --key ../code_ide.key
+# the fingerprint to publish, so that users can compare it
+openssl x509 -in plugins/code_ide.crt -noout -fingerprint -sha256
+```
+
+4. Commit and push everything in `plugins/`. **Never publish `code_ide.key`**: the command saves it outside the repository. Keep a copy, because after a change of the key every user has to accept your repository again.
+5. Users add it in **Browse plugins → Repositories → Add repository** by typing `author/repository`. They see your fingerprint and accept it.
+
+For an update change the files, raise `version` in the manifest, run `sign.py` again and push.
+
+<p>
+<img src="docs/screenshots/repositories.jpg" alt="Repositories" width="190" /> <img src="docs/screenshots/repository-certificate.jpg" alt="Signature and fingerprint" width="190" />
+</p>
+
+How the app checks a repository, branches and other addresses, limits: [plugins/README.md](plugins/README.md#your-own-repository).
+
+### What's new
+#### 3.3.0 “Typecase”
 - **Browse plugins** – search, install and update plugins from Code IDE and from repositories by other authors; every repository is signed and you accept its certificate first.
 - **Themes and settings** – choosing, creating and editing themes in one group, each font shown in its own typeface, settings in cards.
 - **Line endings** of a file are kept on save; **Keep screen on** replaces No Distraction Mode.
 - **4% smaller APK.** Starter pack, Preset and Visual Impressions were replaced by new plugins – remove them first.
 
-### 3.2.0 “Typecase”
+<details>
+<summary>Older versions: 3.2.0 – 2.0.0</summary>
+
+#### 3.2.0 “Typecase”
 - **Google fonts in plugins** are downloaded and checked during installation, with progress and a clear reason when one fails; fonts missing from Google Play services (e.g. Geom) work too.
 - **Comment (Ctrl+/)** works again in every language that has comments, also in syntax modes from plugins.
 - **11% smaller APK** – 19 rare languages moved to the [Rare languages](docs/plugins/rare-languages.zip) plugin; without it these files have no colours.
 
-### 3.1.0 “Typecase”
+#### 3.1.0 “Typecase”
 - **Previews** – Markdown rewritten, JSON as a foldable tree, CSV as a table.
 - **Indentation** from Settings (tab or 1–9 spaces) applies everywhere, also to pasted code.
 - **22% smaller APK** with the same languages; fixes for saving files opened from other apps, reopened tabs and undo.
 
-### 3.0.0 “Typecase”
+#### 3.0.0 “Typecase”
 - **Plugins** – themes, fonts, syntax modes, snippets and code blocks in one ZIP; export your own. Single JSON, XML and font files are no longer imported; everything added in 2.x stays.
 - **Preview** of Markdown and SVG inside the app; HTML opens in the browser.
 - **Look** – switches, buttons and frames in the system colour.
 
-### 2.0.0 “Quill”
+#### 2.0.0 “Quill”
 minSdk 31, targetSdk 34, same signing key as 1.0.0. **Data saved by 1.x (tabs, recent files, folders, themes, snippets, settings) cannot be read** – export your snippets and themes in 1.0.0 before updating; files on the device are not affected. Notes: Release page.
 
 - **Rewritten in Kotlin** – no DroidEdit code left; smaller APK, atomic saving, faster highlighting (modes compiled at build time).
@@ -50,50 +259,261 @@ minSdk 31, targetSdk 34, same signing key as 1.0.0. **Data saved by 1.x (tabs, r
 - **Languages** – picker with real names and search; 28 new modes (R, SQL, SCSS, Vue, Svelte, Zig, Nix…), updated keywords.
 - **Files** – UTF-8 only (other encodings open read-only), coloured file list, clearer storage chooser.
 
-### What it can do
-Edit UTF-8 text and code with tabs, undo/redo, line actions (move, duplicate, sort, case, comment), regex search and replace, highlighting for 200 languages, Emmet 2.4.11 in HTML/CSS/JSX, your own Emmet snippets and code blocks with fields, mirrors and variables, configurable keyboard shortcuts, files in device storage, app storage and folders of other apps (SD card, USB, cloud, Termux), sharing, preview of HTML, Markdown and SVG, home-screen shortcuts, session recovery.
+</details>
 
-### What it cannot do (yet)
-No code completion, linting, building or running code; no Git (pair it with a Git app), terminal or search across files; no editing of non-UTF-8 files or files over 1 MB; no split view, multiple cursors or code folding. Planned for 2.x: select next occurrence, jump to matching bracket, JSON formatting, symbol navigation.
+1.x “Inkwell” and the releases before 1.0.0 (“Expressive You”) are on the [Releases](../../releases) page; the history of the latter is on the branch [`expressive-you`](../../tree/expressive-you).
 
-### Plugins
-Themes, fonts, syntax modes, Emmet snippets and code blocks come as plugins. From 3.3.0 you can search, install and update them in **Settings → Plugins → Browse plugins**, also from repositories by other authors; a ZIP file can be imported there too. Your own can be saved with **Export as plugin**. Ready-made plugins, a template, the file format and how to publish your own repository: [plugins/README.md](plugins/README.md).
+### For developers
+Code IDE started as a modified build of DroidEdit (André Restivo); since 2.0.0 it is an app of its own, written in Kotlin (`com.code.ide`).
 
-### Updates
-Only stable [Releases](../../releases) `vX.Y.Z`, tested on a phone before publishing. The app checks for a new release in Settings → Updates (also in the menu) and can ask before updating or update in the background. See [VERSIONING.md](VERSIONING.md).
-
-### Build
 Sources of one release: `android/<version>/` (`build.sh`, `patches/apply.py`, Kotlin in `patches/kotlin`, host tests in `test/`). It is built from the **published APK of the previous release**; `tools/check_apk.sh` verifies the result. Syntax modes: `syntax/`, Emmet: `android/emmet/`. See [CLAUDE.md](CLAUDE.md), [VERSIONING.md](VERSIONING.md), [RULES.md](RULES.md).
-
-### History
-1.x “Inkwell” (1.0.0) is on the [Releases](../../releases) page. Releases before 1.0.0 (dated, “Expressive You”) are kept with their full history on the branch [`expressive-you`](../../tree/expressive-you); their APKs are in [Releases](../../releases).
 
 ## Polski
 
-**Code IDE** to edytor kodu i tekstu na Androida: karty, kolorowanie składni 200 języków, Emmet, własne snippety i bloki kodu, szukanie i zamiana z wyrażeniami regularnymi, motywy z kolorem dla każdego tokenu składni i dowolna pamięć przez systemowy wybór folderu. Powstał jako zmodyfikowany DroidEdit (André Restivo); od 2.0.0 to osobna aplikacja napisana w Kotlinie (`com.code.ide`).
+**Code IDE** to edytor kodu i tekstu na telefony i tablety z Androidem. Otwiera pliki z każdego miejsca dostępnego w systemie, koloruje ponad 200 języków, rozwija skróty Emmet i Twoje własne snippety, a pluginy dodają do niego motywy, czcionki, składnie, snippety i bloki kodu. Działa bez internetu; sieć jest potrzebna tylko do aktualizacji, pluginów i czcionek Google. Interfejs jest po polsku i angielsku.
 
-### 3.3.0 „Typecase”
+Wymaga **Androida 12** lub nowszego. Plik do pobrania ma około 0,7 MB.
+
+<p>
+<img src="docs/screenshots/find-replace.jpg" alt="Find and replace" width="190" /> <img src="docs/screenshots/change-syntax.jpg" alt="Syntax picker" width="190" /> <img src="docs/screenshots/color-picker.jpg" alt="Color picker" width="190" /> <img src="docs/screenshots/more-sheet.jpg" alt="More sheet" width="190" />
+</p>
+<p>
+<img src="docs/screenshots/theme-picker.jpg" alt="Theme picker" width="190" /> <img src="docs/screenshots/snippets.jpg" alt="Emmet snippets" width="190" /> <img src="docs/screenshots/plugins.jpg" alt="Plugins" width="190" /> <img src="docs/screenshots/settings.jpg" alt="Settings" width="190" />
+</p>
+<p>
+<img src="docs/screenshots/appearance.jpg" alt="Appearance" width="190" /> <img src="docs/screenshots/settings-editor.jpg" alt="Editor settings" width="190" /> <img src="docs/screenshots/storage-folders.jpg" alt="Storage and folders" width="190" /> <img src="docs/screenshots/theme-collection.jpg" alt="Theme Collection plugin" width="190" />
+</p>
+
+**Spis treści:** [Instalacja](#instalacja) · [Możliwości](#co-potrafi) · [Poradniki](#poradniki) · [Co nowego](#co-nowego) · [Dla programistów](#dla-programistów)
+
+### Instalacja
+Pobierz `Code.IDE.apk` z [Releases](../../releases/latest), otwórz i zezwól na instalację. Kolejne wersje podaje sama aplikacja: **Ustawienia → Aktualizacje** sprawdza nowe wydanie i pyta przed instalacją albo aktualizuje w tle. Publikowane są tylko stabilne wersje `vX.Y.Z`, sprawdzone na telefonie.
+
+### Co potrafi
+- **Edycja** – karty, cofanie i ponawianie, akcje na liniach (przenieś, duplikuj, sortuj, wielkość liter, komentarz), dodatkowe klawisze nad klawiaturą, własne skróty klawiszowe, odzyskiwanie sesji.
+- **Szukanie** – szukanie i zamiana z wyrażeniami regularnymi, grupami `$1` i cofaniem jednym krokiem.
+- **Kod** – kolorowanie ponad 200 języków, Emmet 2.4.11 w HTML, CSS i JSX, snippety i bloki kodu z polami i zmiennymi, formatowanie JSON, struktura pliku, wybór koloru.
+- **Podglądy** – Markdown, SVG, JSON jako drzewo i CSV jako tabela w aplikacji; HTML w przeglądarce.
+- **Pliki** – pamięć urządzenia, pamięć aplikacji i foldery innych aplikacji (karta SD, USB, chmura, Termux), udostępnianie, skróty na ekranie głównym.
+- **Wygląd** – motywy z kolorem dla każdego tokenu składni, edytor motywów, czcionki Google.
+
+**Czego nie potrafi:** podpowiadanie kodu, lintowanie, budowanie i uruchamianie, Git (używaj z aplikacją Git), terminal, szukanie w wielu plikach, podział ekranu, wiele kursorów i zwijanie kodu. Pliki spoza UTF-8 otwierają się tylko do odczytu, a pliki ponad 1 MB się nie otwierają.
+
+### Poradniki
+[Snippety Emmet](#snippety-emmet) · [Bloki kodu](#bloki-kodu) · [Motywy](#motywy) · [Instalowanie pluginów](#instalowanie-pluginów) · [Własny plugin (ZIP)](#własny-plugin-zip) · [Własne repozytorium pluginów](#własne-repozytorium-pluginów)
+
+#### Snippety Emmet
+Snippet to Twój własny skrót dla skrótu Emmet. Działa w plikach HTML, XML, JSX i CSS.
+
+1. Otwórz **Ustawienia → Snippety Emmet** i dotknij **+**.
+2. Wybierz język, np. HTML, i jeśli chcesz, wpisz nazwę grupy.
+3. Wpisz skrót `card` i treść `article.card>h2{${1:Tytuł}}+p{${0}}`. Podgląd pokazuje wynik.
+4. Dotknij **Zapisz**.
+
+W pliku HTML wpisz `card` i naciśnij **Ctrl+Spacja**, klawisz **Em** nad klawiaturą albo dotknij podpowiedzi:
+
+```html
+<article class="card">
+  <h2>Tytuł</h2>
+  <p></p>
+</article>
+```
+
+- `${1:Tytuł}` to pole: jego tekst jest zaznaczony, a **Tab** przechodzi do następnego. `${0}` to miejsce, w którym kończy kursor.
+- `<nazwa>` w skrócie to zmienna. Przy skrócie `btn:<label>` i treści `button.btn{<label>}` wpisanie `btn:Zapisz` daje `<button class="btn">Zapisz</button>`.
+- W treści możesz użyć innych swoich snippetów: `page` = `hdr+main>card+ftr`.
+
+#### Bloki kodu
+Blok kodu wstawia zwykły tekst dokładnie tak, jak go wpiszesz, w dowolnym języku.
+
+1. Otwórz **Ustawienia → Bloki kodu** i dotknij **+**.
+2. Wybierz język albo **Wszystkie języki**.
+3. Wpisz skrót `fn:<name>` i kod:
+
+```
+fun <name>(${1:args}) {
+	${0}
+}
+```
+
+4. Dotknij **Zapisz**. W pliku Kotlin `fn:load` rozwinie się teraz w funkcję o nazwie `load`.
+
+Tabulator na początku linii oznacza jeden poziom wcięcia, więc blok stosuje Twoje ustawienia wcięć. Zwykły znak `$` zapisz jako `\$`. Aby zmienić wpis, dotknij go na liście, a żeby go usunąć – przytrzymaj; **⋯** przy grupie zmienia jej nazwę albo usuwa całą grupę.
+
+#### Motywy
+1. Otwórz **Ustawienia → Wygląd → Stwórz motyw**.
+2. W **Na podstawie** wybierz pusty motyw albo kolory innego, potem wpisz nazwę i autora.
+3. Dotknij koloru, aby go zmienić; podgląd odświeża się od razu, a okno koloru pokazuje kontrast.
+4. **Czcionka** ustawia krój tylko dla tego motywu. Dotknij **Zapisz**.
+
+**Wybierz motyw** przełącza motyw, a **Edytuj motyw** pozwala później zmienić własny.
+
+<p>
+<img src="docs/screenshots/theme-create.jpg" alt="Create theme" width="190" /> <img src="docs/screenshots/theme-font.jpg" alt="Font of a theme" width="190" />
+</p>
+
+#### Instalowanie pluginów
+**Z repozytorium:** otwórz **Ustawienia → Pluginy → Przeglądaj pluginy**, wyszukaj albo przefiltruj po rodzaju, dotknij pluginu, potem **Pobierz** i **Zainstaluj**. Aktualizacje pojawiają się w tym samym miejscu.
+
+**Z pliku ZIP:** **Ustawienia → Pluginy → Importuj plugin (ZIP)**. Taki plik nie ma podpisu, więc instalujesz go na własne ryzyko.
+
+Gdy plugin ma takie same skróty jak Ty, **Scal** zostawia Twoje, a **Zastąp** używa tych z pluginu, dopóki go nie usuniesz. Dotknij zainstalowanego pluginu, aby zobaczyć zawartość albo go usunąć; przełącznik tylko go wyłącza.
+
+<p>
+<img src="docs/screenshots/plugin-download.jpg" alt="Plugin in the browser" width="190" /> <img src="docs/screenshots/plugin-install.jpg" alt="Install a plugin" width="190" /> <img src="docs/screenshots/plugin-details.jpg" alt="Installed plugin" width="190" />
+</p>
+
+Pluginy przygotowane dla Code IDE: [Snippet Library, Theme Collection, Google Fonts Pack, Extra Syntax, Rare languages](plugins/README.md#polski).
+
+#### Własny plugin (ZIP)
+**W aplikacji, bez pisania plików:** utwórz motywy, snippety i bloki kodu, otwórz **Ustawienia → Pluginy → Eksportuj jako plugin**, wpisz nazwę, autora i wersję, zaznacz zawartość i dotknij **Eksportuj**. Powstanie ZIP, który każdy może zaimportować.
+
+**Ręcznie:** przygotuj taki folder.
+
+```
+my-pack/
+  manifest.json
+  themes/my-night.json
+  snippets/emmet.json
+  blocks/kotlin.json
+```
+
+`manifest.json` – czym jest plugin i jakich plików używa:
+
+```json
+{
+ "name": "My Pack",
+ "author": "Jane",
+ "version": "1.0",
+ "description": "My buttons, functions and a theme",
+ "themes": { "My Night": "my-night.json" },
+ "snippets": [ "emmet.json" ],
+ "blocks": [ "kotlin.json" ]
+}
+```
+
+`themes/my-night.json`:
+
+```json
+{
+ "name": "My Night",
+ "author": "Jane",
+ "background": "#101218",
+ "colors": { "NULL": "#D6DAE5", "COMMENT1": "#7C8496", "KEYWORD1": "#C678DD", "LITERAL1": "#98C379", "DIGIT": "#D19A66" }
+}
+```
+
+`snippets/emmet.json`:
+
+```json
+{
+ "groups": { "html": [ "buttons" ] },
+ "snippets": {
+  "html": {
+   "btn:<label>": { "body": "button.btn[type=button]{<label>}", "group": "buttons" }
+  }
+ }
+}
+```
+
+`blocks/kotlin.json`:
+
+```json
+{
+ "groups": { "kotlin": [ "functions" ] },
+ "snippets": {
+  "kotlin": {
+   "fn:<name>": { "body": "fun <name>(${1:args}) {\n\t${0}\n}", "group": "functions" }
+  }
+ }
+}
+```
+
+Spakuj **zawartość** folderu, tak aby `manifest.json` był na samej górze ZIP-a, i zaimportuj go w aplikacji:
+
+```sh
+cd my-pack && zip -r ../my-pack.zip .
+```
+
+- Aktualizacja: podnieś `version`, a `name` i `author` zostaw bez zmian.
+- Pomiń foldery, których nie potrzebujesz; wystarczy jeden rodzaj zawartości.
+- Czcionki i składnie, wszystkie nazwy kolorów i limity: [format plików](plugins/README.md#własny-plugin). Aby zacząć od gotowych plików, skopiuj [szablon](plugins/template/).
+
+#### Własne repozytorium pluginów
+Z repozytorium użytkownicy znajdują i aktualizują Twoje pluginy w aplikacji. Potrzebujesz publicznego repozytorium na GitHubie, Pythona 3 i openssl. Pluginy leżą rozpakowane, bez ZIP-ów.
+
+1. Utwórz folder `plugins/` i umieść każdy plugin w osobnym podfolderze. Skopiuj tam też [`sign.py`](plugins/sign.py).
+
+```
+your-repository/
+  plugins/
+    config.json        piszesz samodzielnie
+    sign.py            skopiuj stąd
+    code_ide.crt       tworzą poniższe polecenia
+    files.json         tworzą poniższe polecenia
+    files.json.sig     tworzą poniższe polecenia
+    my-pack/           manifest.json, themes/, snippets/, blocks/
+```
+
+2. Napisz `plugins/config.json`. `signature` to dowolny tekst o Tobie; `author` dotyczy pluginów bez własnego autora.
+
+```json
+{
+ "name": "Jane's plugins",
+ "description": "Snippets and themes",
+ "signature": "Jane · github.com/jane",
+ "author": "Jane"
+}
+```
+
+3. W głównym folderze repozytorium uruchom:
+
+```sh
+# raz: klucz prywatny i certyfikat
+openssl req -x509 -newkey rsa:3072 -sha256 -days 9125 -nodes -subj "/CN=Code IDE plugins" -keyout ../code_ide.key -out plugins/code_ide.crt
+# po każdej zmianie: znajduje pluginy, spisuje ich pliki i podpisuje spis
+python3 plugins/sign.py --key ../code_ide.key
+# odcisk do opublikowania, żeby użytkownicy mogli go porównać
+openssl x509 -in plugins/code_ide.crt -noout -fingerprint -sha256
+```
+
+4. Dodaj do repozytorium i wypchnij wszystko z `plugins/`. **Nigdy nie publikuj `code_ide.key`**: polecenie zapisuje go poza repozytorium. Zrób kopię, bo po zmianie klucza każdy użytkownik musi zaakceptować repozytorium od nowa.
+5. Użytkownicy dodają je w **Przeglądaj pluginy → Repozytoria → Dodaj repozytorium**, wpisując `autor/repozytorium`. Widzą Twój odcisk i go akceptują.
+
+Aktualizacja: zmień pliki, podnieś `version` w manifeście, ponownie uruchom `sign.py` i wypchnij zmiany.
+
+<p>
+<img src="docs/screenshots/repositories.jpg" alt="Repositories" width="190" /> <img src="docs/screenshots/repository-certificate.jpg" alt="Signature and fingerprint" width="190" />
+</p>
+
+Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [plugins/README.md](plugins/README.md#własne-repozytorium).
+
+### Co nowego
+#### 3.3.0 „Typecase”
 - **Przeglądaj pluginy** – wyszukiwanie, instalacja i aktualizacja pluginów Code IDE oraz z repozytoriów innych autorów; każde repozytorium jest podpisane, a jego certyfikat najpierw akceptujesz.
 - **Motywy i ustawienia** – wybór, tworzenie i edycja motywów w jednej grupie, każda czcionka pokazana własnym krojem, ustawienia w kartach.
 - **Końce linii** pliku zostają przy zapisie; **Nie wygaszaj ekranu** zastępuje tryb „Nie Zasłaniaj”.
 - **APK mniejszy o 4%.** Starter pack, Preset i Visual Impressions zastąpiły nowe pluginy – stare najpierw usuń.
 
-### 3.2.0 „Typecase”
+<details>
+<summary>Starsze wersje: 3.2.0 – 2.0.0</summary>
+
+#### 3.2.0 „Typecase”
 - **Czcionki Google w pluginach** pobierają się i są sprawdzane przy instalacji, z postępem i konkretnym powodem błędu; działają też te, których nie mają Usługi Google Play (np. Geom).
 - **Komentarz (Ctrl+/)** znów działa w każdym języku, który ma komentarze, także w składniach z pluginów.
 - **APK mniejszy o 11%** – 19 rzadkich języków jest w pluginie [Rare languages](docs/plugins/rare-languages.zip); bez niego takie pliki nie mają kolorów.
 
-### 3.1.0 „Typecase”
+#### 3.1.0 „Typecase”
 - **Podglądy** – Markdown napisany od nowa, JSON jako zwijane drzewo, CSV jako tabela.
 - **Wcięcia** z Ustawień (tabulator albo 1–9 spacji) działają wszędzie, także przy wklejaniu kodu.
 - **APK mniejszy o 22%** z tymi samymi językami; poprawki zapisu plików otwartych z innych aplikacji, ponownie otwieranych kart i cofania.
 
-### 3.0.0 „Typecase”
+#### 3.0.0 „Typecase”
 - **Pluginy** – motywy, czcionki, składnie, snippety i bloki kodu w jednym ZIP-ie; własne można wyeksportować. Pojedynczych plików JSON, XML i czcionek już się nie importuje; wszystko dodane w 2.x zostaje.
 - **Podgląd** Markdown i SVG w aplikacji; HTML otwiera się w przeglądarce.
 - **Wygląd** – przełączniki, przyciski i ramki w kolorze systemu.
 
-### 2.0.0 „Quill”
+#### 2.0.0 „Quill”
 minSdk 31, targetSdk 34, ten sam klucz podpisu co 1.0.0. **Dane zapisane przez 1.x (karty, ostatnie pliki, foldery, motywy, snippety, ustawienia) nie są odczytywane** – przed aktualizacją wyeksportuj w 1.0.0 snippety i motywy; pliki na urządzeniu zostają. Opis: strona Release.
 
 - **Przepisany w Kotlinie** – bez kodu DroidEdit; mniejszy APK, zapis atomowy, szybsze kolorowanie (tryby kompilowane przy budowaniu).
@@ -103,20 +523,11 @@ minSdk 31, targetSdk 34, ten sam klucz podpisu co 1.0.0. **Dane zapisane przez 1
 - **Języki** – wybór z prawdziwymi nazwami i wyszukiwaniem; 28 nowych trybów (R, SQL, SCSS, Vue, Svelte, Zig, Nix…), nowsze słowa kluczowe.
 - **Pliki** – tylko UTF-8 (inne kodowania tylko do odczytu), kolorowa lista plików, czytelniejszy wybór pamięci.
 
-### Co potrafi
-Edycja tekstu i kodu UTF-8 w kartach, cofanie/ponawianie, akcje na liniach (przenieś, duplikuj, sortuj, wielkość liter, komentarz), szukanie i zamiana z regex, kolorowanie 200 języków, Emmet 2.4.11 w HTML/CSS/JSX, własne snippety Emmet i bloki kodu z polami, lustrami i zmiennymi, własne skróty klawiszowe, pliki w pamięci urządzenia, pamięci aplikacji i folderach innych aplikacji (karta SD, USB, chmura, Termux), udostępnianie, podgląd HTML, Markdown i SVG, skróty na ekranie głównym, odzyskiwanie sesji.
+</details>
 
-### Czego (jeszcze) nie potrafi
-Bez podpowiadania kodu, lintowania, budowania i uruchamiania; bez Gita (używaj z aplikacją Git), terminala i szukania w wielu plikach; bez edycji plików spoza UTF-8 i plików ponad 1 MB; bez podziału ekranu, wielu kursorów i zwijania kodu. W planie 2.x: zaznacz następne wystąpienie, skok do pary nawiasu, formatowanie JSON, nawigacja po symbolach.
+1.x „Inkwell” i wydania przed 1.0.0 („Expressive You”) są na stronie [Releases](../../releases); historia tych drugich jest na gałęzi [`expressive-you`](../../tree/expressive-you).
 
-### Pluginy
-Motywy, czcionki, składnie, snippety Emmet i bloki kodu dodaje się jako pluginy. Od 3.3.0 można je wyszukać, zainstalować i zaktualizować w **Ustawienia → Pluginy → Przeglądaj pluginy**, także z repozytoriów innych autorów; działa też import pliku ZIP. Własne zapiszesz przez **Eksportuj jako plugin**. Gotowe pluginy, szablon, format plików i opis własnego repozytorium: [plugins/README.md](plugins/README.md#polski).
+### Dla programistów
+Code IDE powstał jako zmodyfikowany DroidEdit (André Restivo); od 2.0.0 to osobna aplikacja napisana w Kotlinie (`com.code.ide`).
 
-### Aktualizacje
-Tylko stabilne [Releases](../../releases) `vX.Y.Z`, sprawdzone na telefonie przed publikacją. Aplikacja sprawdza nowe wydanie w Ustawieniach → Aktualizacje (także w menu) i może pytać przed aktualizacją albo aktualizować się w tle. Zob. [VERSIONING.md](VERSIONING.md).
-
-### Budowanie
 Źródła jednego wydania: `android/<wersja>/` (`build.sh`, `patches/apply.py`, Kotlin w `patches/kotlin`, testy hosta w `test/`). Buduje się z **opublikowanego APK poprzedniego wydania**; wynik sprawdza `tools/check_apk.sh`. Tryby składni: `syntax/`, Emmet: `android/emmet/`. Zob. [CLAUDE.md](CLAUDE.md), [VERSIONING.md](VERSIONING.md), [RULES.md](RULES.md).
-
-### Historia
-1.x „Inkwell” (1.0.0) – na stronie [Releases](../../releases). Wydania przed 1.0.0 (datowane, „Expressive You”) są z pełną historią na gałęzi [`expressive-you`](../../tree/expressive-you); ich APK — w [Releases](../../releases).
