@@ -25,6 +25,8 @@ sh tools/size_report.sh OUT.apk BAZA_2.7.0.apk
 - **Eksportuj jako plugin**: zamiast eksportu JSON motywów i snippetów; import JSON usunięty, a z zasobów także jego napisy (`drop_strings`).
 
 ## Testy
+APK 2: `Code.IDE-3.0.0-570e7953-pluginy.apk` (1 068 281 B, SHA-256 `570e7953165609a3634806222646f3e354edca0ff78bcd25683c9f5f106e04d8`, baza Release v2.7.0): `check_apk.sh` wszystko OK (host 1885, Emmet 107 + 19 + 101). Robolectric (klasy z repo, zasoby z APK): import, konflikt, aktualizacja, starsza wersja, brakująca składnia, wyłączenie, usunięcie i ekran eksportu przechodzą. Urządzenie: niesprawdzone – `DEVICE_TESTS.psv` 44–61.
+
 APK 1: `Code.IDE-3.0.0-6cd88213-podglad.apk` (1 039 615 B, SHA-256 `6cd882137757e4d2ff36648fc1e00a46c37e4a42dd6bfabfbd2cc39f1c14aa5a`, baza Release v2.7.0): `check_apk.sh` wszystko OK (host 1818, Emmet 107 + 19 + 101). Urządzenie: niesprawdzone – `DEVICE_TESTS.psv` 32–43.
 
 Build testowy `Code.IDE-2.8.0-e9e58520-pasek.apk` (1 006 847 B, SHA-256 `e9e585203e981065ee95cc7a2a9ceab17f1fce140f718b9a36e8b5d1e39392c0`, baza Release v2.7.0): `check_apk.sh` wszystko OK (host 1312, Emmet 107 + 19 + 101); względem 2.7.0 różnią się tylko `classes3.dex`, 5 ikon, okno koloru, manifest, `resources.arsc`, numer w Pomocy i znacznik czasu w `fantasque-mono.ttf`. Przełącznik narysowany w Robolectric (4 stany, z napisem): wymiary zgodne ze zrzutem. Poprzedni build f5db5825 (tor `system_accent1_500`): kolor za szary według właściciela. Urządzenie: niesprawdzone – `DEVICE_TESTS.psv` 32–38.
