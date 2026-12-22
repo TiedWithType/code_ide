@@ -25,7 +25,22 @@ object ListRows {
     private const val GROUP_GAP = 14
 
     /** Widoki, które [cards] zamienia na karty; pozostałe (nagłówki, przyciski, podglądy motywów) kończą grupę. */
-    private class Line(c: Context) : LinearLayout(c)
+    private class Line(c: Context) : LinearLayout(c) {
+        var name: TextView? = null
+        /** Tekst wartości z prawej: dostaje tylko miejsce, które zostaje po nazwie w jednej linii (co najmniej 72 dp). */
+        var value: View? = null
+
+        override fun measureChildWithMargins(child: View, widthSpec: Int, widthUsed: Int, heightSpec: Int, heightUsed: Int) {
+            var used = widthUsed
+            val n = name
+            if (child === value && n != null) {
+                val icon = if (getChildAt(0) is ImageView) dp(context, 48) else 0
+                val free = MeasureSpec.getSize(widthSpec) - paddingLeft - paddingRight - dp(context, 16 + 72)
+                used = (icon + Math.ceil(android.text.Layout.getDesiredWidth(n.text, n.paint).toDouble()).toInt() + 1).coerceIn(0, maxOf(0, free))
+            }
+            super.measureChildWithMargins(child, widthSpec, used, heightSpec, heightUsed)
+        }
+    }
     private class Note(c: Context) : TextView(c)
     private class Header(c: Context) : TextView(c)
 
@@ -123,7 +138,7 @@ object ListRows {
 
     /**
      * Wiersz: ikona (nazwa drawable, opcjonalna), tytuł, opis (ukryty, gdy pusty), widżet z prawej (przełącznik,
-     * lista, przycisk). Tło (karta z falą dotyku) nadaje [cards] albo [cardItem].
+     * przycisk) albo tekst wartości, który ustępuje nazwie. Tło (karta z falą dotyku) nadaje [cards] albo [cardItem].
      */
     @JvmStatic
     fun row(c: Context, icon: String?, title: CharSequence, sub: CharSequence?, widget: View? = null,
@@ -147,6 +162,8 @@ object ListRows {
             setTextColor(color(c, "text_primary", android.R.attr.textColorPrimary))
         }
         texts.addView(titleView)
+        line.name = titleView
+        if (widget is TextView && widget !is android.widget.EditText && widget !is android.widget.Button) line.value = widget
         val subView = TextView(c).apply {
             text = sub; textSize = 13f
             setTextColor(secondary)

@@ -13,13 +13,14 @@
 12|ok|3.3.0|pomoc|Pomoc → Ustawienia: opis przeglądarki, repozytoriów i budowy manifestu; strona główna pokazuje 3.3.0
 13|ok|3.3.0|ogólne|Po aktualizacji z 3.2.0: otwarte karty, motyw, czcionka i pluginy zostają; menu, okna plików, pasek i Ustawienia działają (numery zasobów są teraz wpisane w kod)
 14|ok|3.3.0|teksty|Napisy czytane z nowego pliku: menu, okna, Ustawienia, Pluginy i komunikaty (np. zapis pliku, plik istnieje) bez surowych nazw typu generic_cancel; po zmianie języka systemu na angielski i z powrotem wszystko jest w jednym języku
-15|n|3.3.0|ustawienia|Wygląd → Ekran → Nie wygaszaj ekranu: włączone – ekran nie gaśnie przy otwartym edytorze; wyłączone (domyślnie) – gaśnie jak w systemie; dawnego trybu Nie Zasłaniaj nie ma, górny pasek zawsze widoczny
-16|n|3.3.0|pluginy|Przeglądaj pluginy: wyraźny odstęp między filtrami rodzaju a kartą Repozytoria
-17|n|3.3.0|pluginy|Instalacja z przeglądarki: pierwsze okno (opis) ma Pobierz albo Pobierz aktualizację, drugie (wersja, zawartość, konflikty) Zainstaluj albo Zaktualizuj i nie powtarza autora ani opisu; Anuluj w drugim nic nie instaluje
-18|n|3.3.0|pluginy|Lista i okno pluginu: autor i nazwa podane raz (bez Code IDE · Code IDE); przy pluginie z innego repozytorium widać, skąd pochodzi; import pliku ZIP nadal pokazuje autora i opis
-19|n|3.3.0|ustawienia|Nazwy, opisy i ikony jak na makiecie: Ustawienia, Wygląd, Edytor, Skróty klawiszowe, Aktualizacje, Pluginy; opis zmienia się po przełączeniu; po angielsku także
-20|n|3.3.0|ustawienia|Edytor → Polecenia za symbolami jest szare i nie reaguje, gdy Dodatkowe klawisze są wyłączone; po ich włączeniu działa od razu
-21|n|3.3.0|edytor|Końce linii = Jak w pliku (domyślnie, także po aktualizacji z ustawionym Linux): plik z CR+LF po zmianie jednej linii i zapisie nadal ma CR+LF w każdej linii; plik z LF zostaje z LF; nowy plik ma LF
-22|n|3.3.0|edytor|Końce linii = CR+LF (Windows) albo LF: zapis zmienia cały plik na wybrane; wybór Windows albo Mac sprzed aktualizacji zostaje
-23|n|3.3.0|edytor|Arkusz Więcej: te same nazwy co w Ustawieniach (Tylko do odczytu, Dodatkowe klawisze, Pisownia i podpowiedzi), Formatuj JSON i Struktura pliku mają własne ikony i działają
-24|n|3.3.0|pluginy|Przeglądaj pluginy: wpis ma ikonę zawartości (motywy, czcionki, składnie, snippety), plugin mieszany puzzel; Repozytoria mają chmurę
+15|ok|3.3.0|ustawienia|Wygląd → Ekran → Nie wygaszaj ekranu: włączone – ekran nie gaśnie przy otwartym edytorze; wyłączone (domyślnie) – gaśnie jak w systemie; dawnego trybu Nie Zasłaniaj nie ma, górny pasek zawsze widoczny
+16|ok|3.3.0|pluginy|Przeglądaj pluginy: wyraźny odstęp między filtrami rodzaju a kartą Repozytoria
+17|ok|3.3.0|pluginy|Instalacja z przeglądarki: pierwsze okno (opis) ma Pobierz albo Pobierz aktualizację, drugie (wersja, zawartość, konflikty) Zainstaluj albo Zaktualizuj i nie powtarza autora ani opisu; Anuluj w drugim nic nie instaluje
+18|ok|3.3.0|pluginy|Lista i okno pluginu: autor i nazwa podane raz (bez Code IDE · Code IDE); przy pluginie z innego repozytorium widać, skąd pochodzi; import pliku ZIP nadal pokazuje autora i opis
+19|ok|3.3.0|ustawienia|Nazwy, opisy i ikony jak na makiecie: Ustawienia, Wygląd, Edytor, Skróty klawiszowe, Aktualizacje, Pluginy; opis zmienia się po przełączeniu; po angielsku także
+20|ok|3.3.0|ustawienia|Edytor → Polecenia za symbolami jest szare i nie reaguje, gdy Dodatkowe klawisze są wyłączone; po ich włączeniu działa od razu
+21|ok|3.3.0|edytor|Końce linii = Jak w pliku (domyślnie, także po aktualizacji z ustawionym Linux): plik z CR+LF po zmianie jednej linii i zapisie nadal ma CR+LF w każdej linii; plik z LF zostaje z LF; nowy plik ma LF
+22|ok|3.3.0|edytor|Końce linii = CR+LF (Windows) albo LF: zapis zmienia cały plik na wybrane; wybór Windows albo Mac sprzed aktualizacji zostaje
+23|ok|3.3.0|edytor|Arkusz Więcej: te same nazwy co w Ustawieniach (Tylko do odczytu, Dodatkowe klawisze, Pisownia i podpowiedzi), Formatuj JSON i Struktura pliku mają własne ikony i działają
+24|ok|3.3.0|pluginy|Przeglądaj pluginy: wpis ma ikonę zawartości (motywy, czcionki, składnie, snippety), plugin mieszany puzzel; Repozytoria mają chmurę
+25|n|3.3.0|ustawienia|Edytor, Wygląd i Aktualizacje: liczby, wartości i strzałki kończą się równo z przełącznikami, nazwy opcji są w jednej linii; za długa wartość kończy się …; dotknięcie Końce linii i Instalowanie otwiera menu przy prawej krawędzi, wybór od razu widać

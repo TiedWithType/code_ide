@@ -1,6 +1,6 @@
 # Code IDE 3.3.0
 
-Baza: Release v3.2.0. Zakres: `progress/current.json`. Build testowy 3: 728 455 B (3.2.0: 759 808 B, −4%), SHA-256 `2f3322367345374a387b0f469a0771f295d2111e834d115ba773e4e7d4526a83`; punkty 1–14 potwierdzone na telefonie z pierwszym buildem, 15–24 niesprawdzone (w `DEVICE_TESTS.psv`).
+Baza: Release v3.2.0. Zakres: `progress/current.json`. Build testowy 4: 728 511 B (3.2.0: 759 808 B, −4%), SHA-256 `3c1f79c2a6bac5eee2746c94f7efaaafd3ff9cbb521038aae9259848071611d6`; punkty 1–24 potwierdzone na telefonie z buildami 1–3, 25 niesprawdzony (w `DEVICE_TESTS.psv`).
 
 - **PLUG-ORG** – pluginy w `plugins/<grupa>/<nazwa>/`, ZIP obok katalogu, spis `plugins/config.json`; budowanie i kontrola `tools/pack_plugins.py`. Snippety i bloki, motywy z czcionkami oraz paczki czcionek scalone. `docs/plugins/rare-languages.zip` zostaje pod starym adresem (link w Pomocy i opisie 3.2.0).
 - **PLUG-BROWSE**, **PLUG-REPOS** – `PluginCatalogActivity` (wyszukiwanie, filtr, instalacja, aktualizacje, repozytoria), `PluginCatalog` (adresy i spis), `PluginRepos` (pamięć podręczna, pobieranie), `Https` (wspólne z `Updater`).
@@ -9,6 +9,7 @@ Baza: Release v3.2.0. Zakres: `progress/current.json`. Build testowy 3: 728 455 
 - **FONT-PICK** – `AppUi.pick`: wspólne okno wyboru czcionki (Wygląd, edytor motywu) i podstawy motywu.
 - **SET-CARDS** – grupy i ikony w Wyglądzie i Edytorze.
 - **OPT-TEXT**, **OPT-ICON** – jedna nazwa na opcję (Ustawienia i arkusz „Więcej”), opis = obecny stan, zakresy pól liczbowych; 10 ikon Material Symbols (`ic_set_*`), `ic_menu_view` usunięta.
+- **SET-ALIGN** – wartość z listy to tekst ze strzałką i `PopupMenu` zamiast `Spinner` (rezerwował szerokość najdłuższej pozycji); `ListRows.Line` mierzy najpierw nazwę, potem wartość.
 - **EOL1** – `document/LineBreaks.kt`: preferencja `lineBreak` domyślnie `auto` (jak w pliku), dawne `linux` też tak działa, wymuszenie LF to `lf`; końce linii zapisywane z kartą, dla starych kart czytane z pliku przy zapisie.
 - **SIZE-R** – jeden `classes.dex`: numery zasobów z `public.xml` wpisuje kompilator (`build_kotlin.sh`), klas `R` w APK nie ma. Baza następnego wydania ma tylko `smali/`, które `build.sh` usuwa w całości.
 - **SIZE-STR** – napisy w `patches/texts.json` (nazwa: [EN, PL]) → `assets/texts/{names,en,pl}`, czytane przez `ui/Texts.kt`. W `resources.arsc` zostają napisy z manifestu i układów, liczba mnoga i `texts_language` (język wybiera Android).

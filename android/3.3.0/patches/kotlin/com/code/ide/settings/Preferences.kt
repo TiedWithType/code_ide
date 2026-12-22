@@ -21,12 +21,10 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.PopupMenu
 import android.widget.ScrollView
-import android.widget.Spinner
 import android.widget.TextView
 import com.code.ide.editor.EditorKeys
 import com.code.ide.help.HelpPageViewer
@@ -257,26 +255,33 @@ class Preferences : Activity() {
         if (dependsOn != null) dependents.add(dependsOn to row.view)
     }
 
-    /** Krótka lista rozwijana obok tytułu (koniec linii); bez opisu – tytuł wystarcza. */
+    /** Wartość z listy przy prawej krawędzi, strzałka na końcu; za długa kończy się „…”, nazwa opcji ma pierwszeństwo ([ListRows.row]). */
     private fun choice(key: String, def: String, title: String, labels: Array<String>, values: Array<String>, icon: String? = null) {
-        val spinner = Spinner(this, Spinner.MODE_DROPDOWN).apply {
-            adapter = object : ArrayAdapter<String>(this@Preferences, android.R.layout.simple_spinner_item, labels) {
-                // wybrana wartość wyrównana do prawej (spinner ma szerokość najdłuższej pozycji)
-                override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
-                    super.getView(position, convertView, parent).also {
-                        (it as? TextView)?.run { gravity = Gravity.END or Gravity.CENTER_VERTICAL; textAlignment = View.TEXT_ALIGNMENT_VIEW_END }
-                    }
-            }.apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-            setSelection(values.indexOf(prefs.getString(key, def)).coerceAtLeast(0), false)
-            onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                    if (prefs.getString(key, def) != values[position]) prefs.edit().putString(key, values[position]).apply()
-                    view?.let { AppUi.applyFont(it) }
+        fun index() = values.indexOf(prefs.getString(key, def)).coerceAtLeast(0)
+        val arrow = getDrawable(AppUi.id(this, "ic_set_dropdown", "drawable"))
+        val value = TextView(this).apply {
+            text = labels[index()]
+            textSize = 14f
+            setTextColor(ListRows.color(context, "text_primary", android.R.attr.textColorPrimary))
+            setSingleLine()
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, arrow, null)
+            compoundDrawablePadding = dp(8)
+            compoundDrawableTintList = android.content.res.ColorStateList.valueOf(
+                ListRows.color(context, "text_secondary", android.R.attr.textColorSecondary))
+        }
+        row(icon, t(title), null, value) {
+            PopupMenu(this, value, Gravity.END).apply {
+                labels.forEachIndexed { i, label -> menu.add(1, i, i, label).isChecked = i == index() }
+                menu.setGroupCheckable(1, true, true)
+                setOnMenuItemClickListener {
+                    prefs.edit().putString(key, values[it.itemId]).apply()
+                    value.text = labels[it.itemId]
+                    true
                 }
-                override fun onNothingSelected(parent: AdapterView<*>?) {}
+                show()
             }
         }
-        row(icon, t(title), null, spinner) { spinner.performClick() }
     }
 
     /** Liczba edytowana w polu obok tytułu, [note] = zakres albo jednostka; zapis przy każdej zmianie, puste pole wraca do zapisanej wartości. */
@@ -287,8 +292,11 @@ class Preferences : Activity() {
             imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI
             filters = arrayOf(InputFilter.LengthFilter(digits))
             setSingleLine()
-            gravity = Gravity.CENTER
-            minEms = 3
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
+            minEms = 2
+            // tło pola ma 4 dp pustego brzegu: podkreślenie i liczba kończą się równo z przełącznikami
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                .apply { marginStart = dp(12); marginEnd = -dp(4) }
             contentDescription = t(dialogTitle)
             setText(prefs.getString(key, def))
             addTextChangedListener(object : TextWatcher {
