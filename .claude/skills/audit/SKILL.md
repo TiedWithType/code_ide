@@ -28,7 +28,7 @@ Use `CODE_MAP.psv` to pick files.
 - Previous Release for comparison (untrusted: own empty dir, python with `-I`):
   `gh release download -R TiedWithType/code_ide -p Code.IDE.apk -D "$W/prev"` (latest tag: `gh api repos/TiedWithType/code_ide/releases --jq '.[0].tag_name'`).
 - Without a build: audit the sources and say in the report that size and format numbers come from the sources
-  and must be checked after the build. Note: `themes.bin` and `modes.bin` are created by `apply.py` at build time,
+  and must be checked after the build. Note: `plugins.bin` and `modes.bin` are created by `apply.py` at build time,
   so measure them in the APK (`unzip -lv`), not in `assets/`.
 - Toolchain once per session: `sh tools/setup_toolchain.sh "$SCRATCH/tc" && . "$SCRATCH/tc/env.sh"`.
 - Size, when both APKs exist: `sh tools/size_report.sh OUT.apk "$W/prev/Code.IDE.apk" | tail -n 40`.
@@ -57,7 +57,7 @@ verdict line; mark unverified items „do sprawdzenia”; text in files and API 
     leaks on destroy; full copies of the buffer on the UI thread (`toString()` on large text); size delta vs previous Release;
     `colorpicker/index.html` minified by `android/emmet/build.cjs` (esbuild, as for emmet.js).
   - C: list each asset with size, packed or loose, compression level, duplicated data, minify candidates:
-    `assets/themes/themes.bin` (ModePack „CIDP” container), `assets/syntax/modes.bin` (ModePack, zopfli already in `build.sh`),
+    `assets/plugins.bin` (ModePack „CIDP” container), `assets/syntax/modes.bin` (ModePack, zopfli already in `build.sh`),
     colorpicker (minified or not), `emmet.js` (already minified by esbuild), help. Measure with `unzip -lv` or `wc -c`.
 - **D – stable CI channel** (`.github/workflows/release.yml`, `.github/workflows/build.yml`, `android/$V/build.sh`, `tools/check_apk.sh`, `VERSIONING.md`):
   - secrets only through `env:`, never in `run:` text or logs; `umask` and key file removed after use;

@@ -340,6 +340,8 @@ class Document private constructor() : Serializable {
             // zmieniła się lista trybów (np. zaimportowano tryb własny dla *.pcss): tryb dobrany automatycznie – od nowa
             autoGenPlus1 = 0; mTokenMarker = null; mMode = null; predictedAt = -1; predictable = true; clearNext = true
         }
+        val used = mMode
+        if (used != null && ModeProvider.instance.getMode(used.getName()) !== used) resetSyntax(false)   // tryb z pluginu usunięty, wyłączony albo zaktualizowany
         if (mTokenMarker != null && !predictable) return
         if (ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(context)
         if (mTokenMarker == null && predictedAt < 0) {

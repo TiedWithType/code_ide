@@ -1,7 +1,9 @@
 package com.code.ide.theme
 
 import android.content.Context
+import com.code.ide.plugin.Plugins
 import com.code.ide.util.CustomFonts
+import com.code.ide.util.FontUtils
 import com.code.ide.util.GoogleFonts
 
 /**
@@ -10,7 +12,7 @@ import com.code.ide.util.GoogleFonts
  *  - [EDITOR] na początku listy = „Przywróć domyślną”: motyw używa czcionki edytora, a jego czcionki zostają na liście
  *    (starsze wersje traktują wpis jak nieznaną czcionkę i biorą następną).
  *  - Czcionki dodane z paczką motywu należą do motywu ([owned]); usunięcie motywu usuwa jego czcionki, jeśli nie używa ich
- *    inny motyw ani edytor. Pobrane czcionki Google motywu – tak samo, poza DM Mono i Space Mono z listy edytora.
+ *    inny motyw ani edytor. Pobrane czcionki Google motywu – tak samo.
  */
 object ThemeFonts {
     const val EDITOR = "@editor"
@@ -32,6 +34,7 @@ object ThemeFonts {
     /** Etykieta wpisu: `google:IBM Plex Mono:500` → „IBM Plex Mono 500”, `custom:Fira.ttf` → „Fira”. */
     @JvmStatic
     fun label(entry: String): String = GoogleFonts.parse(entry)?.label
+        ?: Plugins.parseRef(entry)?.second
         ?: if (entry.startsWith(CustomFonts.PREFIX)) CustomFonts.label(entry.removePrefix(CustomFonts.PREFIX)) else entry.substringBeforeLast('.')
 
     private fun prefs(c: Context) = @Suppress("DEPRECATION") android.preference.PreferenceManager.getDefaultSharedPreferences(c)
@@ -51,28 +54,27 @@ object ThemeFonts {
     fun allOwned(c: Context): Set<String> = prefs(c).all.filterKeys { it.startsWith(PREF) }.values
         .flatMap { (it as? String)?.split('\n').orEmpty() }.filter { it.isNotEmpty() }.toSet()
 
-    /**
-     * Po usunięciu motywu [id] (z listą [fonts]): usuwa jego czcionki z paczki i pobrane czcionki Google, których nie używa
-     * inny motyw ani ustawienie czcionki edytora. Zwraca liczbę usuniętych plików.
-     */
+    /** Po usunięciu motywu własnego [id] (z listą [fonts]): kasuje jego czcionki z paczki i pobrane Google, których nic innego nie używa. */
     @JvmStatic
-    fun cleanup(c: Context, id: String, fonts: List<String>): Int {
-        val others = Theme.customIds(c).filter { it != id }.flatMap { Theme.custom(c, it)?.fonts.orEmpty() }.toSet()
+    fun cleanup(c: Context, id: String, fonts: List<String>) {
+        val others = Theme.own(c).flatMap { it.getFonts() }.toSet()
         val otherOwned = prefs(c).all.filterKeys { it.startsWith(PREF) && it != PREF + id }.values
             .flatMap { (it as? String)?.split('\n').orEmpty() }.toSet()
         val editor = prefs(c).getString(FONT_PREF, null)
-        var removed = 0
         for (file in owned(c, id)) {
             val entry = CustomFonts.PREFIX + file
-            if (entry in others || file in otherOwned || entry == editor) continue
-            if (CustomFonts.remove(c, file)) removed++
+            if (entry !in others && file !in otherOwned && entry != editor) CustomFonts.remove(c, file)
         }
         setOwned(c, id, emptyList())
-        val otherSpecs = others.mapNotNull { GoogleFonts.parse(it)?.fileName }.toSet()
-        for (spec in entries(fonts).mapNotNull { GoogleFonts.parse(it) }) {
-            if (spec.fileName in otherSpecs || GoogleFonts.isEditorFont(spec)) continue
-            if (GoogleFonts.delete(c, spec)) removed++
-        }
-        return removed
+        deleteUnused(c, entries(fonts).mapNotNull { GoogleFonts.parse(it) })
+    }
+
+    /** Kasuje pobrane pliki [specs], których nie używa żaden zainstalowany plugin, motyw ani edytor. */
+    fun deleteUnused(c: Context, specs: List<GoogleFonts.Spec>) {
+        if (specs.isEmpty()) return
+        val editor = prefs(c).getString(FONT_PREF, null)
+        val used = Plugins.store(c).list().flatMap { it.manifest.fonts.values } + Theme.all(c).flatMap { it.getFonts() }
+        val files = (used.mapNotNull { GoogleFonts.parse(it) } + listOfNotNull(FontUtils.spec(c, editor))).mapTo(HashSet()) { it.fileName }
+        for (s in specs) if (s.fileName !in files) GoogleFonts.delete(c, s)
     }
 }

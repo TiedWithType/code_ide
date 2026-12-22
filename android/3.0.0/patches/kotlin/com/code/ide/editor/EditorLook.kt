@@ -49,9 +49,9 @@ object EditorLook {
         )
     }
 
-    /** Motyw o numerze z preferencji na tło, tekst, numery linii i kolor nawiasów; zwraca go do pola currentTheme. */
-    @JvmStatic fun theme(a: CodeActivity, id: String?): Theme {
-        val t = Theme.getTheme(id?.trim()?.toIntOrNull() ?: 0, a.applicationContext)
+    /** Wybrany motyw na tło, tekst, numery linii i kolor nawiasów; zwraca go do pola currentTheme. */
+    @JvmStatic fun theme(a: CodeActivity): Theme {
+        val t = Theme.current(a.applicationContext)
         val bg = t.getBackground()
         val fg = t.getDefaultStyle().getForeground()
         a.editorInnerLayout.setBackgroundColor(bg)
@@ -72,7 +72,7 @@ object EditorLook {
     @JvmStatic fun spellAndFont(a: CodeActivity) {
         val p = PreferenceManager.getDefaultSharedPreferences(a.baseContext)
         a.textEditor.inputType = if (p.getBoolean("spellCheck", false)) SPELL else PLAIN
-        val editorFont = FontUtils.getTypeface(a.applicationContext, p.getString("fontFace", FontTypes.DroidSans))
+        val editorFont = FontUtils.getTypeface(a.applicationContext, FontUtils.selected(a.applicationContext))
         // czcionka motywu: pierwsza dostępna z listy fonts; brak – czcionka edytora
         val tf = (a.currentTheme as? Theme)?.let { FontUtils.themeTypeface(a.applicationContext, it.getFonts()) { if (!a.isFinishing && !a.isDestroyed) spellAndFont(a) } } ?: editorFont
         if (tf != a.textEditor.typeface) {

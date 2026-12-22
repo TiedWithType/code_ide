@@ -17,7 +17,9 @@ sh tools/size_report.sh OUT.apk BAZA_2.7.0.apk
 - **ICON1 (grubość ikon)**: `ic_sheet_update`, `exit`, `keys`, `read_only` i `spell` miały linie cieńsze (ok. 60/960) niż pozostałe ikony Ustawień i panelu (ok. 90/960); `icon_weight` w `apply.py` dodaje obrys 30.
 - **PREVIEW1 (podgląd)**: „Podgląd” zamiast „Otwórz w przeglądarce”. HTML – przeglądarka (`content://`, zapisany plik); Markdown i SVG – `PreviewActivity` (WebView bez JS i sieci, CSP, treść także niezapisana, obrazy tylko z folderu dokumentu). Rodzaj: wymuszona składnia → rozszerzenie → treść. `update/Markdown.kt` obsługuje tabele, listy zadań i zagnieżdżone, obrazy, `~~`, front matter, kod z wcięciem; skanery liniowe.
 - **GROUP-DEL**: „Usuń grupę” pyta i usuwa grupę razem z wpisami danego ekranu; „Cofnij” przywraca całość.
-- **PLUG-CORE (jeszcze bez ekranu)**: `plugin/` – manifest, ZIP z limitami, walidacja „wszystko albo nic”, zależności składni, magazyn ze zmianami użytkownika i aktualizacją; `emmet/SnippetLayers.kt`.
+- **PLUG-CORE (jeszcze bez ekranu Pluginy)**: `plugin/` – manifest, ZIP z limitami, walidacja „wszystko albo nic”, zależności składni, magazyn ze zmianami użytkownika i aktualizacją; `emmet/SnippetLayers.kt`.
+- **Pluginy wbudowane**: 17 motywów systemowych („Code IDE Themes”, tylko do odczytu) i DM Mono + Space Mono („Code IDE Fonts”) z `assets/plugins` w jednym `plugins.bin`; motyw 01 zostaje w aplikacji. Wybrany motyw zapisany jako stałe odwołanie (indeks z 2.x przenoszony po nazwach plików 02–18). Czcionka pobierana dopiero przy wyborze.
+- **Własne czcionki / składnie** są podglądem z nazwą pluginu; ręczny import czcionek, trybów i motywów usunięty.
 
 ## Testy
 APK 1: `Code.IDE-3.0.0-6cd88213-podglad.apk` (1 039 615 B, SHA-256 `6cd882137757e4d2ff36648fc1e00a46c37e4a42dd6bfabfbd2cc39f1c14aa5a`, baza Release v2.7.0): `check_apk.sh` wszystko OK (host 1818, Emmet 107 + 19 + 101). Urządzenie: niesprawdzone – `DEVICE_TESTS.psv` 32–43.

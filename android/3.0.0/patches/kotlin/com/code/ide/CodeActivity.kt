@@ -69,7 +69,6 @@ class CodeActivity : Activity() {
         super.onCreate(savedInstanceState)
         HomeShortcuts.migrate(this)
         if (!LegacyData.check(this)) return
-        com.code.ide.util.GoogleFonts.prefetch(this)   // FONT3: DM Mono/Space Mono w tle przy starcie
         ready = true
         EditorController.create(this, savedInstanceState)
         com.code.ide.update.Updater.startup(this)   // po aktualizacji: informacja; sprawdzenie raz na dobę

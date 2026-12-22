@@ -50,7 +50,7 @@ object ModePack {
         }
     }
 
-    /** Cała paczka w tym samym formacie (np. assets/themes/themes.bin, AUD2-9): nazwa → dane, w kolejności wpisów. */
+    /** Cała paczka w tym samym formacie (np. assets/plugins.bin): nazwa → dane, w kolejności wpisów. */
     @JvmStatic
     @Throws(IOException::class)
     fun readAll(stream: InputStream): LinkedHashMap<String, ByteArray> = DataInputStream(stream.buffered()).use { input ->

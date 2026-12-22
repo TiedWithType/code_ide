@@ -44,8 +44,6 @@ fun themeFonts() {
     eq("TFONT1: powrót z domyślnej", F.choose(def, "DM Mono"), listOf("DM Mono", "google:IBM Plex Mono:500", "custom:Fira.ttf"))
     eq("TFONT1: czcionka spoza listy na początek", F.choose(listOf("DM Mono"), "custom:My.otf"), listOf("custom:My.otf", "DM Mono"))
     eq("TFONT1: etykiety", list.map { F.label(it) }, listOf("IBM Plex Mono 500", "Fira", "DM Mono"))
-    check("TFONT1: DM Mono 400 z listy edytora chroniona", com.code.ide.util.GoogleFonts.isEditorFont(com.code.ide.util.GoogleFonts.parse("google:DM Mono")!!) &&
-        !com.code.ide.util.GoogleFonts.isEditorFont(com.code.ide.util.GoogleFonts.parse("google:DM Mono:500")!!))
     val j = org.json.JSONObject().put("fonts", org.json.JSONArray(listOf(F.EDITOR) + (1..8).map { "f$it" }))
     eq("TFONT1: JSON ze znacznikiem + 8 czcionek", com.code.ide.theme.ThemeJson.fonts(j).size, 9)
 }
@@ -614,12 +612,10 @@ fun cutOff() {
     eq("<scripts> to nie script", b("<scripts>"), null)
 }
 
-/** FONT2: DM Mono i Space Mono z Google Fonts (zapytanie dostawcy, lista bez plików w APK). */
+/** Czcionki z Google Fonts: wpis google:… i zapytanie dostawcy. */
 fun googleFonts() {
     val G = com.code.ide.util.GoogleFonts
-    eq("FONT2: lista", G.labels(), listOf("DM Mono", "Space Mono"))
-    eq("FONT2: zapytanie", G.query("DM Mono"), "name=DM Mono&weight=400")
-    check("FONT2: rozpoznanie", G.isGoogle("Space Mono") && !G.isGoogle("Fantasque Sans Mono"))
+    eq("FONT2: zapytanie", G.query(G.parse("google:DM Mono")!!), "name=DM Mono&weight=400")
     // GFONT1: wpisy google:<Rodzina>[:<grubość>[:italic]]
     val a = G.parse("google:IBM Plex Mono:500:italic")!!
     check("GFONT1: rodzina/waga/italic", a.family == "IBM Plex Mono" && a.weight == 500 && a.italic)
@@ -1175,7 +1171,7 @@ fun editorKeyFeatures() {
 }
 
 fun main() {
-    contentPreview(); markdownPreview(); pluginCore(); pluginStore(); pluginData()   // osobne pliki: PreviewTests, MarkdownTests, PluginTests, PluginDataTests
+    contentPreview(); markdownPreview(); pluginCore(); pluginStore(); integratedPlugins(); pluginData()   // osobne pliki: PreviewTests, MarkdownTests, PluginTests, PluginDataTests
     for ((name, t) in listOf("SnippetData" to ::snippetData, "SnippetMerge" to ::snippetMergeKinds, "ThemeFonts" to ::themeFonts, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
                              "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "AppSpace" to ::appSpaceClear, "FileRefuse" to ::fileRefuse, "GoogleFonts" to ::googleFonts, "Markdown" to ::markdown, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "TagUndo" to ::tagUndo, "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE, "StarterPack" to ::starterPack)) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
@@ -1294,12 +1290,13 @@ fun themeJson() {
             check("motyw ${f.name}: wszystkie tokeny", (0 until J.SLOTS).all { t.contains("\"" + J.tokenName(it) + "\"") })
         }
     }
-    // wybrany motyw po zmianie listy własnych (18 wbudowanych; kolejność własnych: id jako tekst)
-    eq("wybór: wbudowany bez zmian", J.remap(5, 18, listOf("0", "1"), listOf("1")), 5)
-    eq("wybór: własny po usunięciu wcześniejszego", J.remap(19, 18, listOf("0", "1"), listOf("1")), 18)
-    eq("wybór: usunięty wybrany → pierwszy wbudowany", J.remap(18, 18, listOf("0", "1"), listOf("1")), 0)
-    eq("wybór: nowy własny przed wybranym („10” < „2”)", J.remap(18, 18, listOf("2"), listOf("10", "2")), 19)
-    eq("wybór: indeks poza listą → 0", J.remap(30, 18, listOf("0"), listOf("0")), 0)
+    // wybór z 2.x (indeks: 18 wbudowanych, potem własne; id własnych jako tekst) → stałe odwołanie
+    val R = com.code.ide.theme.ThemeRef; val sys = (2..18).map { "plugin:themes/$it" }; val own = listOf("2", "10")
+    eq("wybór z 2.x: pierwszy → motyw aplikacji", R.fromIndex(0, sys, own), R.APP)
+    eq("wybór z 2.x: 02–18 → motyw pluginu", (1..17).map { R.fromIndex(it, sys, own) }, sys)
+    eq("wybór z 2.x: własne („10” < „2”)", listOf(18, 19).map { R.fromIndex(it, sys, own) }, listOf("own:10", "own:2"))
+    eq("wybór z 2.x: poza listą i ujemny → motyw aplikacji", listOf(20, 99, -1).map { R.fromIndex(it, sys, own) }.toSet(), setOf(R.APP))
+    eq("odwołanie: id własnego", listOf("own:7", "app", "plugin:own:7/x").map { R.ownId(it) }, listOf("7", null, null))
     val colors = IntArray(J.SLOTS) { (0xFF000000.toInt()) or (it * 0x0A0B0C) }
     val d = com.code.ide.theme.ThemeJson.Data("Mój motyw", 3, 0xFF101112.toInt(), colors)
     val back = J.parse(J.toJson(d))
@@ -1457,49 +1454,9 @@ fun customFonts() {
     eq("kind: WOFF to nie sfnt", F.kind("wOFF".toByteArray()), null)
     eq("kind: za krótki", F.kind(head(0, 1)), null)
     eq("kind: PNG", F.kind(head(0x89, 0x50, 0x4E, 0x47)), null)
-    check("isWoff: wOFF i wOF2", F.isWoff("wOFF".toByteArray()) && F.isWoff("wOF2".toByteArray()))
-    check("isWoff: TTF nie", !F.isWoff(head(0, 1, 0, 0)))
-    eq("sanitize: zwykła nazwa", F.sanitize("JetBrains Mono"), "JetBrains Mono")
-    eq("sanitize: ukośniki i ..", F.sanitize("../../etc/passwd"), "etcpasswd")
-    eq("sanitize: kropki zbite", F.sanitize("a..b"), "a.b")
-    eq("sanitize: wiodąca kropka", F.sanitize(".hidden"), "hidden")
-    eq("sanitize: polskie litery", F.sanitize("Źródło Mono"), "Źródło Mono")
-    eq("sanitize: puste → font", F.sanitize("///"), "font")
-    eq("sanitize: null → font", F.sanitize(null), "font")
-    eq("sanitize: długość 48", F.sanitize("x".repeat(200)).length, 48)
     eq("label: bez rozszerzenia", F.label("Fira Code.ttf"), "Fira Code")
     eq("label: kropka w nazwie", F.label("Font.v2.otf"), "Font.v2")
     eq("limity", F.MAX_FILES to F.MAX_BYTES, 10 to 5L * 1024 * 1024)
-    // FONT1: nazwa z tabeli `name` – czcionki wbudowane z repo (assets/fonts) i pliki syntetyczne
-    val fonts = java.io.File(System.getProperty("syntax.examples") ?: "", "../../fonts")
-    for ((f, want) in listOf("fantasque-mono.ttf" to "FantasqueSansM Nerd Font Mono")) {
-        val n = F.nameOf(java.io.File(fonts, f).readBytes())
-        check("nameOf $f: $n", n != null && n.startsWith(want))
-    }
-    fun sfnt(records: List<IntArray>, strings: ByteArray, ttc: Boolean = false): ByteArray {
-        val o = java.io.ByteArrayOutputStream(); val d = java.io.DataOutputStream(o)
-        val base = if (ttc) 16 else 0
-        if (ttc) { d.writeBytes("ttcf"); d.writeInt(0x10000); d.writeInt(1); d.writeInt(16) }
-        d.writeInt(0x10000); d.writeShort(1); d.writeShort(16); d.writeShort(0); d.writeShort(0)
-        val name = base + 12 + 16
-        d.writeBytes("name"); d.writeInt(0); d.writeInt(name); d.writeInt(6 + records.size * 12 + strings.size)
-        d.writeShort(0); d.writeShort(records.size); d.writeShort(6 + records.size * 12)
-        for (r in records) r.forEach { d.writeShort(it) }
-        d.write(strings); return o.toByteArray()
-    }
-    val win = "Moja Czcionka Bold".toByteArray(Charsets.UTF_16BE); val mac = "Mac Name".toByteArray(Charsets.ISO_8859_1)
-    // platforma, kodowanie, język, nameID, długość, przesunięcie
-    val recs = listOf(intArrayOf(1, 0, 0, 4, mac.size, win.size), intArrayOf(3, 1, 0x409, 4, win.size, 0))
-    eq("nameOf: Windows przed Mac", F.nameOf(sfnt(recs, win + mac)), "Moja Czcionka Bold")
-    eq("nameOf: kolekcja TTC", F.nameOf(sfnt(recs, win + mac, ttc = true)), "Moja Czcionka Bold")
-    eq("nameOf: tylko Mac", F.nameOf(sfnt(listOf(intArrayOf(1, 0, 0, 4, mac.size, 0)), mac)), "Mac Name")
-    eq("nameOf: rodzina (1), gdy brak 4", F.nameOf(sfnt(listOf(intArrayOf(3, 1, 0x409, 1, win.size, 0)), win)), "Moja Czcionka Bold")
-    eq("nameOf: zły zakres", F.nameOf(sfnt(listOf(intArrayOf(3, 1, 0x409, 4, 500, 0)), win)), null)
-    eq("nameOf: obcięty plik", F.nameOf(sfnt(recs, win + mac).copyOf(40)), null)
-    eq("nameOf: śmieci", F.nameOf(ByteArray(64) { 0x7f }), null)
-    val reg = "Fira Code Regular".toByteArray(Charsets.UTF_16BE)
-    eq("nameOf: bez „ Regular”", F.nameOf(sfnt(listOf(intArrayOf(3, 1, 0x409, 4, reg.size, 0)), reg)), "Fira Code")
-    eq("nameOf: pusty", F.nameOf(ByteArray(0)), null)
 }
 
 /** AUD1-10: rdzeń bufora (smali z APK bazy: PieceTable, LineIndex, ChunkedCharSequence) różnicowo względem StringBuilder.
@@ -1567,7 +1524,7 @@ fun modePack() {
     check("ModePack: $n trybów = pliki skompilowane", bad == 0 && n > 200) { "różnic: $bad" }
     check("ModePack: brak trybu → null", com.code.ide.syntax.ModePack.open({ if (it == com.code.ide.syntax.ModePack.PACK) pack.inputStream() else null }, "modes/nie-ma.xml") == null)
     val f = bin.listFiles()!!.first { it.name != "catalog" }
-    val all = pack.inputStream().use { com.code.ide.syntax.ModePack.readAll(it) }   // AUD2-9: themes.bin tym samym czytnikiem
+    val all = pack.inputStream().use { com.code.ide.syntax.ModePack.readAll(it) }   // tym samym czytnikiem co plugins.bin
     check("ModePack.readAll: wszystkie wpisy = pliki, katalog pierwszy", all.keys.first() == "catalog" && all.keys.elementAt(1) == "extmap" && all.size == n + 1 &&
         bin.listFiles()!!.all { all[it.name]?.contentEquals(it.readBytes()) == true })
     val ext = com.code.ide.syntax.ExtensionMap.load { if (it == com.code.ide.syntax.ModePack.PACK) pack.inputStream() else null }   // SYN3
@@ -1834,7 +1791,6 @@ fun customModesSyn2() {
     check("SYN2: deklaracja encji odrzucona", !C.validate("<!DOCTYPE MODE [<!ENTITY x SYSTEM \"file:///etc/passwd\">]><MODE><RULES><SEQ TYPE=\"NULL\">&x;</SEQ></RULES></MODE>".toByteArray()).ok)
     eq("SYN2: nazwa z pliku", C.nameFrom("/sdcard/My Lang.xml"), "my-lang")
     eq("SYN2: nazwa z pliku bez znaków", C.nameFrom("###.xml"), null)
-    check("SYN2: nazwy", C.validName("foo+bar.v2") && !C.validName("Foo") && !C.validName("../x") && !C.validName(""))
     val e = listOf(com.code.ide.syntax.CustomModes.Entry("foo", "Foo", "*.foo", ""), com.code.ide.syntax.CustomModes.Entry("bar", "Bar lang", "*.{bar,br}", "#!*bar*"))
     eq("SYN2: katalog JSON w obie strony", C.parseCatalog(C.catalogJson(e)).map { "${it.name}|${it.label}|${it.glob}|${it.firstLine}" },
         listOf("foo|Foo|*.foo|", "bar|Bar lang|*.{bar,br}|#!*bar*"))

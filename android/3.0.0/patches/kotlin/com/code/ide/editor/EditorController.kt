@@ -81,7 +81,7 @@ object EditorController {
     @Suppress("DEPRECATION")
     @JvmStatic fun start(a: CodeActivity) {
         val p = PreferenceManager.getDefaultSharedPreferences(a.baseContext)
-        a.currentTheme = EditorLook.theme(a, p.getString("themePrefId", "0"))
+        a.currentTheme = EditorLook.theme(a)
         val size = FontUtils.textSizeSp(a)
         a.textEditor.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
         a.lineNumbers.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)

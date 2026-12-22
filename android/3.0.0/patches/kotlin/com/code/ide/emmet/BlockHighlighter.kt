@@ -59,11 +59,13 @@ object BlockHighlighter {
     }
 
     private val markers = HashMap<String, TokenMarker?>()
+    private var markersAt = -1
 
     /** Znacznik składni dla języka snippetu (małe litery jak w menu; „*” i nieznany → null). */
     @Synchronized
     fun marker(context: Context, language: String?): TokenMarker? {
         if (language.isNullOrEmpty() || language == SnippetData.ALL) return null
+        if (markersAt != ModeProvider.instance.generation) { markers.clear(); markersAt = ModeProvider.instance.generation }
         return markers.getOrPut(language) {
             try {
                 if (ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(context)

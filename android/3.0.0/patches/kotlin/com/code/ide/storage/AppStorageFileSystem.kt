@@ -91,7 +91,7 @@ class AppStorageFileSystem(root: File) : LocalFileSystem() {
         private const val serialVersionUID = 20261213L
 
         /** Katalogi i pliki wewnętrzne w `files` (pierwszy człon ścieżki). */
-        private val INTERNAL = setOf("tabs.dat", "state", "fonts", "gfonts")
+        private val INTERNAL = setOf("tabs.dat", "state", "fonts", "gfonts", "plugins")
         private val INTERNAL_SUFFIX = listOf(".tmp", ".remote", ".new", ".bak")
 
         /** Czy ścieżka względem `files` jest wewnętrzna: ukryty człon, [INTERNAL] albo kopia robocza/zapasowa w katalogu głównym. */

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Code IDE 3.0.0 (baza: opublikowany APK 2.7.0, apktool d) – łatki przyrostowe po v2.1.0: F4–F6 i Ctrl+C/X/V/A (napisy),
-czcionki edytora z repo assets/fonts (odchudzane), motywy z repo assets/themes, tryby z repo assets/syntax + mapa rozszerzeń (SYN3),
+czcionki edytora z repo assets/fonts (odchudzane), motyw i pluginy wbudowane z repo assets/themes i assets/plugins, tryby z repo assets/syntax + mapa rozszerzeń (SYN3),
 CLEAN1 (DTD, martwe klasy R), „Czcionka” zamiast „Krój czcionki”, pomoc z numerem wersji.
 
 Schemat wydania SemVer: zmiany poprzedniego wydania są już w bazowym APK; tu tylko nowe kroki plus mechanizmy stałe
@@ -311,17 +311,22 @@ def unpack_modes(b):
 
 
 
-def aud2_themes_pack(R, repo):
-    """AUD2-9 + katalog repo: motywy wbudowane są w repo assets/themes/*.json (config.json = ustawienia domyślne, NN.json = motywy);
-    przy buildzie zastępują assets/themes bazy i trafiają razem do assets/themes/themes.bin (Theme.builtinFiles).
-    Nowy motyw = nowy plik NN.json w katalogu (format: theme/ThemeJson.kt)."""
-    src = repo/'assets/themes'; files = {f.name: f.read_bytes() for f in src.iterdir() if f.suffix == '.json'}
-    assert 'config.json' in files and len(files) > 1, 'assets/themes: brak config.json lub motywów'
-    d = R/'assets/themes'; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True)
-    (d/'themes.bin').write_bytes(pack_files(files, first=('config.json',)))
-    assert unpack_modes((d/'themes.bin').read_bytes()) == files
-    print(f'  motywy: {len(files)} plików z repo → themes.bin ({(d/"themes.bin").stat().st_size} B)')
-
+def plugins_pack(R, repo):
+    """3.0.0: motyw aplikacji (assets/themes/01.json) i pluginy wbudowane (assets/plugins/<nazwa>/: manifest.json + pliki jak w ZIP-ie)
+    w jednym pliku assets/plugins.bin (plugin/Plugins.kt). Nazwy i pliki 02–18 motywów są stałe: po nich przenosi się wybór z 2.x."""
+    import json
+    files = {'theme.json': (repo/'assets/themes/01.json').read_bytes()}
+    for d in sorted((repo/'assets/plugins').iterdir()):
+        m = json.loads((d/'manifest.json').read_text(encoding='utf-8'))
+        assert m['integrated'] is True and m['author'] == 'Code IDE', f'{d.name}: manifest'
+        listed = {f'themes/{f}' for f in m.get('themes', {}).values()}
+        assert listed == {str(f.relative_to(d)) for f in d.rglob('*') if f.is_file()} - {'manifest.json'}, f'{d.name}: pliki spoza manifestu albo brak pliku'
+        for f in ['manifest.json', *sorted(listed)]:
+            files[f'{d.name}/{f}'] = json.dumps(json.loads((d/f).read_text(encoding='utf-8')), ensure_ascii=False, separators=(',', ':')).encode()
+    shutil.rmtree(R/'assets/themes', ignore_errors=True)
+    out = R/'assets/plugins.bin'; out.write_bytes(pack_files(files, first=('theme.json',)))
+    assert unpack_modes(out.read_bytes()) == files
+    print(f'  pluginy wbudowane: {len(files)} plików → plugins.bin ({out.stat().st_size} B)')
 
 
 UPDATE_STRINGS = {
@@ -344,7 +349,6 @@ UPDATE_STRINGS = {
         'update_confirm': 'Confirm the Code IDE update', 'update_tap_to_confirm': 'Tap to finish installing',
         'find_out_of_memory': 'Not enough memory to replace in this file',
         'custom_font_manage': 'Custom fonts',
-        'custom_font_manage_summary': 'Add or remove TTF, OTF and TTC files',
         'theme_font': 'Font',
         'theme_font_add': 'Attach font file…',
         'theme_font_default': 'Restore default (editor font)',
@@ -376,7 +380,6 @@ UPDATE_STRINGS = {
         'update_confirm': 'Potwierdź aktualizację Code IDE', 'update_tap_to_confirm': 'Stuknij, aby dokończyć instalację',
         'find_out_of_memory': 'Za mało pamięci, aby zamienić w tym pliku',
         'custom_font_manage': 'Własne czcionki',
-        'custom_font_manage_summary': 'Dodaj lub usuń pliki TTF, OTF i TTC',
         'theme_font': 'Czcionka',
         'theme_font_add': 'Dołącz plik czcionki…',
         'theme_font_default': 'Przywróć domyślną (czcionka edytora)',
@@ -400,6 +403,7 @@ SHORTCUT_STRINGS = {
 FEATURE_STRINGS = {
     'values': {
         # 3.0.0: podgląd Markdown/SVG w aplikacji, usuwanie grupy z wpisami
+        'plugin_legacy': 'Imported earlier', 'theme_readonly': 'Read-only theme – only its font can be changed.',
         'preview_title': 'Preview', 'preview_failed': 'Preview is unavailable – check Android System WebView',
         'preview_unsupported': 'Preview works for HTML, Markdown and SVG', 'preview_too_big': 'The document is too large to preview',
         'preview_svg_bad': 'This SVG cannot be displayed – check the code, also the xmlns attribute',
@@ -430,6 +434,7 @@ FEATURE_STRINGS = {
         'custom_modes_valid': 'Valid mode: %1$d rule sets, %2$d rules', 'custom_modes_save': 'Save', 'custom_modes_added': 'Mode %1$s added',
     },
     'values-pl': {
+        'plugin_legacy': 'Zaimportowane wcześniej', 'theme_readonly': 'Motyw tylko do odczytu – możesz zmienić tylko czcionkę.',
         'preview_title': 'Podgląd', 'preview_failed': 'Podgląd niedostępny – sprawdź Android System WebView',
         'preview_unsupported': 'Podgląd działa dla HTML, Markdown i SVG', 'preview_too_big': 'Dokument jest za duży na podgląd',
         'preview_svg_bad': 'Nie można wyświetlić tego SVG – sprawdź kod, także atrybut xmlns',
@@ -508,7 +513,12 @@ RENAME = {'values': {
                      'snip_merge_keep': 'Merge Emmet shortcuts, keep mine on conflict', 'snip_merge_overwrite': 'Merge Emmet shortcuts, overwrite mine on conflict',
                      'snip_replace_all': 'Replace all my Emmet shortcuts (code blocks stay)',  # SNIP-MERGE
                      'snip_import_summary': 'In file: %1$d Emmet shortcuts (%2$d new, %3$d already exist)',
-                     'pref_font_face': 'Font', 'theme_import_summary': 'A .json file or a .zip archive with the theme JSON and its fonts',
+                     'pref_font_face': 'Font',
+                     # 3.0.0: czcionki i tryby przychodzą z pluginów, te ekrany są tylko podglądem
+                     'custom_font_manage_summary': 'Fonts from plugins – view', 'custom_font_empty': 'No fonts from plugins yet',
+                     'custom_modes_summary': 'Syntax modes from plugins – view', 'custom_modes_empty': 'No syntax modes from plugins yet',
+                     'theme_copy_builtin': 'Copy theme…', 'theme_copy_builtin_summary': 'Start from one of the existing themes',
+                     'pref_theme_summary': 'Choose a color theme, create or edit your own',
                      'update_no_release': 'No release published yet',  # CLEAN2: bez „kanału”
                      'storage_summary': 'All-files access, folders from other apps, app storage and cache',  # STOR3
                      'storage_app_note': 'The app’s private files folder; internal files (open tabs, fonts, temporary copies) are hidden. '
@@ -522,7 +532,11 @@ RENAME = {'values': {
                         'snip_merge_keep': 'Scal skróty Emmet, zachowaj moje przy konflikcie', 'snip_merge_overwrite': 'Scal skróty Emmet, nadpisz moje przy konflikcie',
                         'snip_replace_all': 'Zastąp wszystkie moje skróty Emmet (bloki kodu zostają)',
                         'snip_import_summary': 'W pliku: %1$d skrótów Emmet (%2$d nowych, %3$d już istnieje)',
-                        'pref_font_face': 'Czcionka', 'theme_import_summary': 'Plik .json lub archiwum .zip z plikiem JSON motywu i czcionkami',
+                        'pref_font_face': 'Czcionka',
+                        'custom_font_manage_summary': 'Czcionki z pluginów – podgląd', 'custom_font_empty': 'Brak czcionek z pluginów',
+                        'custom_modes_summary': 'Tryby składni z pluginów – podgląd', 'custom_modes_empty': 'Brak trybów składni z pluginów',
+                        'theme_copy_builtin': 'Kopiuj motyw…', 'theme_copy_builtin_summary': 'Zacznij od jednego z istniejących motywów',
+                        'pref_theme_summary': 'Wybierz motyw kolorystyczny, utwórz lub edytuj własny',
                         'update_no_release': 'Brak opublikowanego wydania',
                         'storage_summary': 'Dostęp do plików, foldery z innych aplikacji, pamięć aplikacji i podręczna',
                         'storage_app_note': 'Prywatny folder plików Code IDE; pliki wewnętrzne (otwarte karty, czcionki, kopie robocze) są '
@@ -544,7 +558,7 @@ def ensure_strings(R):
             s2 = re.sub(r'(<string name="%s">)[^<]*(</string>)' % k, lambda m: m.group(1) + esc_res(v) + m.group(2), s, count=1)
             assert esc_res(v) in s2, k; renamed += s2 != s; s = s2
         wr(p, s)
-    print(f'  napisy: +{added} (F4–F6, Ctrl+C/X/V/A, formatowanie JSON, NAV1, SYN2), zmienione {renamed} (Czcionka, opis importu motywu, brak wydania)')
+    print(f'  napisy: +{added} (F4–F6, Ctrl+C/X/V/A, formatowanie JSON, NAV1, SYN2), zmienione {renamed} (m.in. opisy ekranów, które od 3.0.0 są podglądem)')
 
 
 ACTIVITIES = (('com.code.ide.preview.PreviewActivity', '@string/preview_title'),)
@@ -610,7 +624,7 @@ def main(root, patch):
     modes_pack(R, repo)
     clean1_dead(R)
     buf1_remove_smali(R)
-    aud2_themes_pack(R, repo)
+    plugins_pack(R, repo)
     icon_weight(R)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     (R/'assets/colorpicker/index.html').write_bytes((P/'assets/colorpicker/index.html').read_bytes())

@@ -1,6 +1,7 @@
 package com.code.ide.syntax
 
 import android.content.Context
+import com.code.ide.plugin.Plugins
 import com.code.ide.util.AppLog
 import org.json.JSONArray
 import org.json.JSONObject
@@ -15,8 +16,8 @@ import java.util.Locale
 import javax.xml.parsers.SAXParserFactory
 
 /**
- * SYN2: własne tryby składni (jEdit xmode XML) importowane na urządzeniu.
- * Pliki w filesDir/syntax-custom/<nazwa>.xml, opis w catalog.json (nazwa, etykieta, glob nazwy, glob 1. linii).
+ * SYN2: tryby składni (jEdit xmode XML) spoza aplikacji: z pluginów i zaimportowane w 2.x (filesDir/syntax-custom/<nazwa>.xml,
+ * opis w catalog.json: nazwa, etykieta, glob nazwy, glob 1. linii – nowych tam nie przybywa).
  * Tryby trafiają do [ModeProvider] po katalogu wbudowanym; plik jest czytany przy pierwszym użyciu jak tryby z APK.
  */
 object CustomModes {
@@ -59,8 +60,6 @@ object CustomModes {
             .replace(Regex("[^a-z0-9_+.-]+"), "-").trim('-', '.')
         return base.take(40).takeIf { NAME.matches(it) }
     }
-
-    fun validName(name: String) = NAME.matches(name)
 
     /**
      * Walidacja bez kontekstu (testy hosta i urządzenie): rozmiar, poprawny XML bez zewnętrznych encji,
@@ -246,57 +245,54 @@ object CustomModes {
         if (!t.renameTo(f)) { t.delete(); throw java.io.IOException("rename ${f.name}") }
     }
 
-    /** Dodaje własne tryby do [ModeProvider.instance] (po katalogu wbudowanym; nazwa wbudowana nie jest nadpisywana). */
+    /** Dodaje tryby zaimportowane w 2.x i z działających pluginów (po katalogu wbudowanym; nazwa wbudowana nie jest nadpisywana). */
     @JvmStatic
     fun register(context: Context) {
         val d = dir(context)
-        for (e in list(context)) {
-            val f = File(d, "${e.name}.xml")
-            if (!f.isFile) continue
-            val old = ModeProvider.instance.getMode(e.name)
-            if (old != null && old.getProperty("custom") == null) continue
-            val m = Mode(e.name)
-            m.setProperty("label", e.label)
-            m.setProperty("file", f.absolutePath)
-            m.setProperty("custom", "1")
-            if (e.glob.isNotEmpty()) m.setProperty("filenameGlob", e.glob)
-            if (e.firstLine.isNotEmpty()) m.setProperty("firstlineGlob", e.firstLine)
-            m.init()
-            ModeProvider.instance.addMode(m)
+        for (e in list(context)) add(e, File(d, "${e.name}.xml"))
+        for (p in Plugins.active(context)) for (label in p.manifest.syntax.keys) {
+            val file = p.manifest.syntax.getValue(label)
+            val name = nameFrom(file) ?: continue
+            val globs = p.content.globs[name]
+            add(Entry(name, label, globs?.first.orEmpty(), globs?.second.orEmpty()), File(p.dir ?: continue, "syntax/$file"))
         }
     }
 
-    /** Błędy wczytania trybu silnikiem aplikacji (XModeHandler), np. nieznany typ tokenu lub brakujący DELEGATE. */
-    fun trialLoad(context: Context, name: String, file: File): List<String> {
-        val errors = ArrayList<String>()
-        val m = Mode(name).apply { setProperty("file", file.absolutePath) }
-        ModeProvider.instance.loadMode(context, m, object : XModeHandler(name, context) {
-            override fun error(what: String, subst: Any?) { if (errors.size < 10) errors.add("$what ${subst ?: ""}".trim()) }
-            override fun getTokenMarker(modeName: String): TokenMarker? = ModeProvider.instance.getMode(modeName)?.getTokenMarker(context)
-        })
-        return errors
+    private fun add(e: Entry, f: File) {
+        if (!f.isFile) return
+        val old = ModeProvider.instance.getMode(e.name)
+        if (old != null && old.getProperty("custom") == null) return
+        val m = Mode(e.name)
+        m.setProperty("label", e.label)
+        m.setProperty("file", f.absolutePath)
+        m.setProperty("custom", "1")
+        if (e.glob.isNotEmpty()) m.setProperty("filenameGlob", e.glob)
+        if (e.firstLine.isNotEmpty()) m.setProperty("firstlineGlob", e.firstLine)
+        m.init()
+        ModeProvider.instance.addMode(m)
     }
 
-    /** Zapisuje tryb (po walidacji); null = OK, inaczej klucz błędu / opis. Nazwa trybu wbudowanego jest zajęta. */
-    @Synchronized
-    fun save(context: Context, bytes: ByteArray, entry: Entry): String? {
-        if (!validName(entry.name)) return "name"
-        val existing = ModeProvider.instance.getMode(entry.name)
-        if (existing != null && existing.getProperty("custom") == null) return "name_taken"
-        val check = validate(bytes)
-        if (!check.ok) return check.errors.joinToString("\n")
-        val all = list(context).filter { it.name != entry.name }
-        if (all.size >= MAX_MODES) return "limit"
-        val d = dir(context).apply { mkdirs() }
-        val tmp = File(d, "${entry.name}.xml.tmp")
-        tmp.writeBytes(bytes)
-        val trial = try { trialLoad(context, entry.name, tmp) } catch (e: Exception) { listOf(e.toString()) }
-        if (trial.isNotEmpty()) { tmp.delete(); return trial.joinToString("\n") }
-        val f = File(d, "${entry.name}.xml")
-        if (!tmp.renameTo(f)) { f.delete(); if (!tmp.renameTo(f)) { tmp.delete(); return "io" } }
-        try { writeAtomic(File(d, CATALOG), catalogJson(all + entry)) } catch (e: Exception) { return "io" }
-        register(context)
-        return null
+    /**
+     * Próbne wczytanie trybu silnikiem aplikacji (nieznany typ tokenu, brakujący zestaw w DELEGATE); tryby z tego samego
+     * pluginu leżą obok [file] i mają pierwszeństwo przed zainstalowanymi. Null = poprawny, inaczej opis pierwszego błędu.
+     */
+    fun trialLoad(context: Context, file: File): String? {
+        val siblings = file.parentFile?.listFiles().orEmpty().associateBy { nameFrom(it.name) }
+        val loaded = HashMap<String, Mode>()
+        var error: String? = null
+        fun load(name: String, f: File, report: Boolean): TokenMarker? {
+            val m = Mode(name).apply { setProperty("file", f.absolutePath) }
+            loaded[name] = m   // przed wczytaniem: tryby mogą wskazywać na siebie nawzajem
+            ModeProvider.instance.loadMode(context, m, object : XModeHandler(name, context) {
+                override fun error(what: String, subst: Any?) { if (report && error == null) error = "$what ${subst ?: ""}".trim() }
+                override fun getTokenMarker(modeName: String): TokenMarker? =
+                    loaded[modeName]?.getTokenMarker(context) ?: siblings[modeName]?.let { load(modeName, it, false) }
+                        ?: ModeProvider.instance.getMode(modeName)?.getTokenMarker(context)
+            })
+            return m.getTokenMarker(context)
+        }
+        load(nameFrom(file.name) ?: return "name", file, true)
+        return error
     }
 
     @Synchronized
@@ -304,8 +300,6 @@ object CustomModes {
         val d = dir(context)
         File(d, "$name.xml").delete()
         try { writeAtomic(File(d, CATALOG), catalogJson(list(context).filter { it.name != name })) } catch (e: Exception) { AppLog.e("CodeIDE", "catalog", e) }
-        val m = ModeProvider.instance.getMode(name)
-        if (m?.getProperty("custom") != null) ModeProvider.instance.removeMode(name)
-        try { com.code.ide.theme.Theme.loadModeCatalog(context) } catch (e: Exception) { AppLog.e("CodeIDE", "catalog", e) }
+        Plugins.changed(context)
     }
 }

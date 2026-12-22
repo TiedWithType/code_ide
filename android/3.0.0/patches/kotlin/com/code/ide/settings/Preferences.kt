@@ -1,10 +1,8 @@
 package com.code.ide.settings
 
-import com.code.ide.update.UpdateInfo
 import com.code.ide.update.Updater
 import com.code.ide.ui.Ui
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -16,25 +14,22 @@ import android.text.InputType
 import android.text.TextWatcher
 import android.view.inputmethod.EditorInfo
 import android.view.Gravity
-import android.view.KeyEvent
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
-import android.widget.Button
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.EditText
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
-import android.widget.Toast
 import com.code.ide.editor.EditorKeys
 import com.code.ide.help.HelpPageViewer
-import com.code.ide.theme.Theme
+import com.code.ide.plugin.Plugins
+import com.code.ide.theme.ThemeFonts
 import com.code.ide.util.CustomFonts
 import com.code.ide.util.FontTypes
 import com.code.ide.util.FontUtils
@@ -53,7 +48,7 @@ import com.code.ide.storage.StorageActivity
  * Te same klucze i typy w domyślnych SharedPreferences co w 1.0.0 (przełączniki boolean, listy i liczby jako
  * String, skróty jako CSV), więc edytor czyta je bez zmian. Podstrony to ta sama aktywność z [EXTRA_PAGE].
  */
-class Preferences : com.code.ide.storage.FileTransferActivity() {
+class Preferences : Activity() {
     private lateinit var list: LinearLayout
     private lateinit var prefs: SharedPreferences
     private var page: String? = null
@@ -167,10 +162,11 @@ class Preferences : com.code.ide.storage.FileTransferActivity() {
             startActivity(Intent(this, ThemePreferences::class.java))
         }
         // Czcionka edytora
-        val builtin = arrayOf(FontTypes.DroidSans) + FontUtils.builtinNames(this)
+        FontUtils.selected(this)   // nazwa z 2.x („DM Mono”) → czcionka z pluginu
         val custom = CustomFonts.list(this)
-        val labels = builtin.toList() + custom.map { CustomFonts.label(it) }
-        val values = builtin.toList() + custom.map { CustomFonts.PREFIX + it }
+        val plugin = Plugins.fonts(this)
+        val labels = listOf(FontTypes.DroidSans) + FontUtils.builtinNames(this) + plugin.map { it.label } + custom.map { CustomFonts.label(it) }
+        val values = listOf(FontTypes.DroidSans) + FontUtils.builtinNames(this) + plugin.map { it.value } + custom.map { CustomFonts.PREFIX + it }
         choice("fontFace", FontTypes.DroidSans, "pref_font_face", "pref_select_font_face", labels.toTypedArray(), values.toTypedArray(),
             face = { FontUtils.getTypeface(this, values[it]) },
             gate = { v, done -> com.code.ide.util.GoogleFonts.gate(this, v, done) }) { }
@@ -220,139 +216,25 @@ class Preferences : com.code.ide.storage.FileTransferActivity() {
 
     private fun open(target: String) = startActivity(Intent(this, Preferences::class.java).putExtra(EXTRA_PAGE, target))
 
-    // --- własne czcionki ----------------------------------------------------------------------------------------
+    // --- czcionki i składnie spoza aplikacji (tylko lista; dodaje i usuwa ekran Pluginy) -----------------------
 
-
-    /** FONTS1: ekran „Własne czcionki” na wzór „Własnych trybów składni”: dodawanie u góry, lista, dotknięcie = usunięcie. */
     private fun customFonts() {
-        val files = CustomFonts.list(this)
-        row("ic_menu_add_snippet", t("custom_font_add"), t("custom_font_add_summary", (CustomFonts.MAX_BYTES / (1024 * 1024)).toInt())) { pickFont() }
-        if (files.isEmpty()) { row(null, t("custom_font_empty"), null) {}; return }
+        val owned = ThemeFonts.allOwned(this)
+        val fonts = Plugins.fonts(this).map { it.label to it.plugin } +
+            CustomFonts.list(this).filter { it !in owned }.map { CustomFonts.label(it) to t("plugin_legacy") }
+        if (fonts.isEmpty()) { row(null, t("custom_font_empty"), null) {}; return }
         header("custom_font_installed")
-        for (file in files) row(null, CustomFonts.label(file), file) { removeFont(file) }
+        for ((label, plugin) in fonts) row(null, label, plugin) {}
     }
-
-    private fun pickFont() {
-        if (importingFont) return
-        pickFile(REQUEST_FONT, arrayOf("font/ttf", "font/otf", "font/sfnt", "font/collection", "application/x-font-ttf",
-            "application/x-font-otf", "application/vnd.ms-opentype", "application/octet-stream"))
-    }
-
-    override fun onPicked(request: Int, uri: android.net.Uri) {
-        if (request == REQUEST_MODE) { readMode(uri); return }
-        if (request != REQUEST_FONT || importingFont) return
-        importingFont = true
-        val app = applicationContext
-        Thread {   // odczyt z SAF i wczytanie fontu poza wątkiem interfejsu
-            val r = CustomFonts.import(app, uri)
-            if (r.file != null) PreferenceManager.getDefaultSharedPreferences(app).edit().putString("fontFace", CustomFonts.PREFIX + r.file).apply()
-            runOnUiThread {
-                importingFont = false
-                if (isFinishing || isDestroyed) {   // ekran już zamknięty: wynik nadal zapisany, użytkownik dostaje komunikat
-                    Toast.makeText(app, if (r.file != null) AppUi.text(app, "custom_font_added", CustomFonts.label(r.file)) else fontError(app, r.error), Toast.LENGTH_LONG).show()
-                    return@runOnUiThread
-                }
-                if (r.file != null) {
-                    prefs.edit().putString("fontFace", CustomFonts.PREFIX + r.file).apply()
-                    Toast.makeText(this, AppUi.text(this, "custom_font_added", CustomFonts.label(r.file)), Toast.LENGTH_SHORT).show()
-                    rebuild()
-                } else {
-                    Toast.makeText(this, fontError(this, r.error), Toast.LENGTH_LONG).show()
-                }
-            }
-        }.start()
-    }
-
-    private fun removeFont(file: String) {
-        AppUi.show(AppUi.destructive(AlertDialog.Builder(this), android.content.DialogInterface.BUTTON_POSITIVE)
-            .setMessage(AppUi.text(this, "custom_font_remove_confirm", CustomFonts.label(file)))
-            .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(t("custom_modes_remove")) { _, _ ->
-                CustomFonts.remove(this, file)
-                Toast.makeText(this, t("custom_font_removed"), Toast.LENGTH_SHORT).show()
-                rebuild()
-            })
-    }
-
-    // --- SYN2: własne tryby składni ---------------------------------------------------------------------------
 
     private fun customModes() {
-        val entries = com.code.ide.syntax.CustomModes.list(this)
-        row("ic_menu_add_snippet", t("custom_modes_import"), t("custom_modes_import_summary", com.code.ide.syntax.CustomModes.MAX_BYTES / 1024)) {
-            pickFile(REQUEST_MODE, arrayOf("text/xml", "application/xml", "text/plain", "application/octet-stream"))
-        }
-        if (entries.isEmpty()) { row(null, t("custom_modes_empty"), null) {}; return }
+        val modes = Plugins.active(this).flatMap { p -> p.content.modes.map { (name, label) -> Triple(label, name, p.manifest.name to p.content.globs[name]) } } +
+            com.code.ide.syntax.CustomModes.list(this).map { Triple(it.label, it.name, t("plugin_legacy") to (it.glob to it.firstLine)) }
+        if (modes.isEmpty()) { row(null, t("custom_modes_empty"), null) {}; return }
         header("custom_modes_installed")
-        for (e in entries) {
-            row(null, e.label, listOf(e.name, e.glob, e.firstLine).filter { it.isNotEmpty() }.joinToString(" · ")) {
-                AppUi.show(AppUi.destructive(AlertDialog.Builder(this), android.content.DialogInterface.BUTTON_POSITIVE)
-                    .setMessage(AppUi.text(this, "custom_modes_remove_confirm", e.label))
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .setPositiveButton(t("custom_modes_remove")) { _, _ ->
-                        com.code.ide.syntax.CustomModes.remove(this, e.name); rebuild()
-                    })
-            }
-        }
-    }
-
-    /** Plik z SAF → walidacja w tle → okno nazwy/etykiety/globów → zapis (próbne wczytanie silnikiem). */
-    private fun readMode(uri: android.net.Uri) {
-        val fileName = try {
-            contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
-                if (c.moveToFirst()) c.getString(0) else null } } catch (e: Exception) { null } ?: "mode.xml"
-        readThen(uri, com.code.ide.syntax.CustomModes.MAX_BYTES, false, { r ->   // walidacja (próba ReDoS) w tle
-            r to (if (r.bytes != null) com.code.ide.syntax.CustomModes.validate(r.bytes) else null)
-        }) { (r, check) ->
-            when {
-                r.tooBig -> modeError(errText("too_big"))
-                r.bytes == null || check == null -> Toast.makeText(this, t("custom_modes_err_read"), Toast.LENGTH_LONG).show()
-                !check.ok -> modeError(check.errors.joinToString("\n") { errText(it) })
-                else -> modeForm(r.bytes, fileName, check)
-            }
-        }
-    }
-
-    private fun errText(e: String) = when (e) {
-        "too_big" -> AppUi.text(this, "custom_modes_err_too_big", com.code.ide.syntax.CustomModes.MAX_BYTES / 1024)
-        "empty", "root" -> t("custom_modes_err_root"); "no_rules" -> t("custom_modes_err_no_rules")
-        "name" -> t("custom_modes_err_name"); "name_taken" -> t("custom_modes_err_name_taken")
-        "limit" -> AppUi.text(this, "custom_modes_err_limit", com.code.ide.syntax.CustomModes.MAX_MODES)
-        "io" -> t("custom_modes_err_read"); else -> e
-    }
-
-    private fun modeError(msg: String) {
-        AppUi.show(AlertDialog.Builder(this).setTitle(t("custom_modes_invalid")).setMessage(msg).setPositiveButton(android.R.string.ok, null))
-    }
-
-    private fun modeForm(bytes: ByteArray, fileName: String, check: com.code.ide.syntax.CustomModes.Check) {
-        val CM = com.code.ide.syntax.CustomModes
-        val base = CM.nameFrom(fileName) ?: "custom"
-        fun field(hint: String, value: String) = EditText(this).apply { setSingleLine(); this.hint = hint; setText(value) }
-        val name = field(t("custom_modes_name"), base)
-        val label = field(t("custom_modes_label"), base.replaceFirstChar { it.uppercase() })
-        val glob = field(t("custom_modes_glob"), check.props["filenameGlob"] ?: "*.$base")
-        val first = field(t("custom_modes_first_line"), check.props["firstlineGlob"] ?: "")
-        val box = AppUi.fieldBox(this, listOf(name, label, glob, first),
-            TextView(this).apply { text = AppUi.text(this@Preferences, "custom_modes_valid", check.ruleSets, check.rules) })
-        AppUi.applyFont(box)
-        val dialog = AppUi.show(AlertDialog.Builder(this).setTitle(t("custom_modes_import")).setView(ScrollView(this).apply { addView(box) })
-            .setNegativeButton(android.R.string.cancel, null).setPositiveButton(t("custom_modes_save"), null))
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener {
-            val n = name.text.toString().trim().lowercase()
-            if (!CM.validName(n)) { name.error = t("custom_modes_err_name"); return@setOnClickListener }
-            val entry = com.code.ide.syntax.CustomModes.Entry(n, label.text.toString().trim().ifEmpty { n }, glob.text.toString().trim(), first.text.toString().trim())
-            val app = applicationContext
-            Thread {
-                val err = try { CM.save(app, bytes, entry) } catch (e: Exception) { e.toString() }
-                runOnUiThread {
-                    if (isFinishing || isDestroyed) return@runOnUiThread
-                    if (err == null) {
-                        dialog.dismiss()
-                        Toast.makeText(this, AppUi.text(this, "custom_modes_added", entry.label), Toast.LENGTH_SHORT).show()
-                        rebuild()
-                    } else modeError(err.split('\n').joinToString("\n") { errText(it) })
-                }
-            }.start()
+        for ((label, name, source) in modes) {
+            val (plugin, globs) = source
+            row(null, label, listOf(plugin, name, globs?.first.orEmpty(), globs?.second.orEmpty()).filter { it.isNotEmpty() }.joinToString(" · ")) {}
         }
     }
 
@@ -535,19 +417,6 @@ class Preferences : com.code.ide.storage.FileTransferActivity() {
         const val UPDATES = "updates"
         private const val SYNTAX = "syntax"
         private const val FONTS = "fonts"
-        /** Komunikat błędu importu czcionki – jedno mapowanie dla ekranu otwartego i już zamkniętego. */
-        private fun fontError(c: android.content.Context, error: CustomFonts.Error?): String = when (error) {
-            CustomFonts.Error.TOO_BIG -> AppUi.text(c, "custom_font_err_too_big", (CustomFonts.MAX_BYTES / (1024 * 1024)).toInt())
-            CustomFonts.Error.LIMIT -> AppUi.text(c, "custom_font_err_limit", CustomFonts.MAX_FILES)
-            CustomFonts.Error.WOFF -> AppUi.text(c, "custom_font_err_woff")
-            CustomFonts.Error.FORMAT -> AppUi.text(c, "custom_font_err_format")
-            else -> AppUi.text(c, "custom_font_err_read")
-        }
-
-        @Volatile private var importingFont = false   // przeżywa odtworzenie aktywności (obrót)
-        private const val REQUEST_FONT = 0x7e03
-        private const val REQUEST_MODE = 0x7e04
-
         /** Kategorie i skróty z rejestru [EditorKeys.ACTIONS] (klucz, napis, domyślny CSV ctrl,shift,alt,kod). */
         @JvmField
         val SHORTCUT_GROUPS: List<Pair<String, List<ShortcutItem>>> = EditorKeys.GROUPS.map { g ->

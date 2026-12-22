@@ -69,7 +69,6 @@ object FontTypes {
 object FontUtils {
     /** Wbudowane czcionki: assets/fonts/fonts.psv (plik|nazwa), budowane z katalogu repo assets/fonts (apply.py fonts_pack). */
     private var builtin: Map<String, String>? = null
-    private const val GOOGLE = "google:"
     /** Typeface.createFromAsset reads the file each time; cache per asset. */
     private val cache = HashMap<String, Typeface>()
 
@@ -85,8 +84,7 @@ object FontUtils {
             }
         } catch (e: java.io.IOException) {
             LinkedHashMap()
-        }).also { m -> GoogleFonts.labels().forEach { m.putIfAbsent(it, GOOGLE + it) } }   // FONT2: Google Fonts na końcu
-            .also { builtin = it }
+        }).also { builtin = it }
     }
 
     /**
@@ -110,7 +108,7 @@ object FontUtils {
         // pierwszą dostępną są pobierane w tle i po pobraniu [onReady] stosuje motyw ponownie
         val pending = ArrayList<GoogleFonts.Spec>()
         for (f in fonts) {
-            val spec = GoogleFonts.parse(f)
+            val spec = spec(context, f)
             if (spec != null) { GoogleFonts.typeface(context, spec)?.let { return it }; pending.add(spec); continue }
             local(f)?.let { face ->
                 if (onReady != null && pending.isNotEmpty()) GoogleFonts.requestAny(context, pending, onReady)
@@ -121,22 +119,44 @@ object FontUtils {
         return null
     }
 
-    /** Czcionka o tej nazwie (wbudowana albo `custom:<plik>`) albo null, gdy nie istnieje – bez czcionki zastępczej. */
+    /** Wartość ustawienia `fontFace`; sama nazwa czcionki z pluginu („DM Mono” z 2.x) zamieniana raz na odwołanie do pluginu. */
     @JvmStatic
-    fun resolve(context: Context, name: String?): Typeface? = when {
-        name == null -> null
-        name.startsWith(CustomFonts.PREFIX) -> CustomFonts.typeface(context, name.removePrefix(CustomFonts.PREFIX))
-        index(context).containsKey(name) -> if (GoogleFonts.isGoogle(name)) GoogleFonts.typeface(context, name) else getTypeface(context, name)
-        else -> null
+    fun selected(context: Context): String {
+        val p = android.preference.PreferenceManager.getDefaultSharedPreferences(context)
+        val name = p.getString("fontFace", FontTypes.DroidSans) ?: FontTypes.DroidSans
+        if (name == FontTypes.DroidSans || ':' in name || name in index(context)) return name
+        return com.code.ide.plugin.Plugins.fontNamed(context, name)?.also { p.edit().putString("fontFace", it).apply() } ?: name
+    }
+
+    /** Plik czcionki pluginu, wpis `google:…` albo null (inna czcionka). */
+    private fun pluginSource(context: Context, name: String): Any? = when {
+        name == FontTypes.DroidSans || name.startsWith(CustomFonts.PREFIX) || name in index(context) -> null
+        name.startsWith(com.code.ide.plugin.Plugins.PREFIX) -> com.code.ide.plugin.Plugins.fontSource(context, name)
+        else -> com.code.ide.plugin.Plugins.fontNamed(context, name)?.let { com.code.ide.plugin.Plugins.fontSource(context, it) }
+    }
+
+    /** Czcionka Google do pobrania dla nazwy z ustawień albo wpisu motywu; null, gdy to zwykła czcionka. */
+    @JvmStatic
+    fun spec(context: Context, name: String?): GoogleFonts.Spec? {
+        if (name == null) return null
+        if (name.startsWith(GoogleFonts.PREFIX, ignoreCase = true)) return GoogleFonts.parse(name)
+        return (pluginSource(context, name) as? String)?.let { GoogleFonts.parse(it) }
+    }
+
+    /** Czcionka o tej nazwie (wbudowana, `custom:<plik>`, z pluginu) albo null, gdy nie istnieje lub jest niepobrana. */
+    @JvmStatic
+    fun resolve(context: Context, name: String?): Typeface? {
+        if (name == null) return null
+        if (name.startsWith(CustomFonts.PREFIX)) return CustomFonts.typeface(context, name.removePrefix(CustomFonts.PREFIX))
+        index(context)[name]?.let { return asset(context, it) }
+        spec(context, name)?.let { return GoogleFonts.typeface(context, it) }
+        return (pluginSource(context, name) as? java.io.File)?.let { CustomFonts.typeface(context, it, name) }
     }
 
     @JvmStatic
-    fun getTypeface(context: Context, name: String?): Typeface {
-        if (name != null && name.startsWith(CustomFonts.PREFIX)) {
-            return CustomFonts.typeface(context, name.removePrefix(CustomFonts.PREFIX)) ?: Typeface.MONOSPACE
-        }
-        val asset = index(context)[name] ?: return Typeface.MONOSPACE
-        if (asset.startsWith(GOOGLE)) return GoogleFonts.typeface(context, asset.removePrefix(GOOGLE)) ?: Typeface.MONOSPACE   // FONT2: do pobrania
+    fun getTypeface(context: Context, name: String?): Typeface = resolve(context, name) ?: Typeface.MONOSPACE
+
+    private fun asset(context: Context, asset: String): Typeface {
         synchronized(cache) {
             cache[asset]?.let { return it }
             val face = try {

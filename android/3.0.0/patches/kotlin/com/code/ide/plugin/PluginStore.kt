@@ -30,7 +30,8 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
     }
 
     /** [missing] – tryby składni, których brakuje (plugin włączony, ale nieczynny); [snippets] – oryginał z pluginu. */
-    class Plugin(val content: PluginContent, val state: State, val missing: Set<String>, val snippets: SnippetData, val open: (String) -> InputStream) {
+    class Plugin(val content: PluginContent, val state: State, val missing: Set<String>, val snippets: SnippetData, val open: (String) -> InputStream,
+                 /** katalog z plikami; null – plugin z APK */ val dir: File? = null) {
         val manifest get() = content.manifest
         val id get() = manifest.id
         val active get() = state.enabled && missing.isEmpty()
@@ -58,6 +59,14 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
 
     private var cache: List<Plugin>? = null
 
+    /** Rośnie przy każdej zmianie; po niej listy złożone z pluginów (motywy, snippety) są nieaktualne. */
+    @Volatile var generation = 0
+        private set
+
+    /** Zmiana poza magazynem (usunięty tryb z 2.x) albo w nim. */
+    @Synchronized
+    fun invalidate() { cache = null; generation++ }
+
     init { recover() }
 
     /** Przerwana instalacja (zabity proces): niedokończona znika, a odsunięta poprzednia wersja wraca. */
@@ -75,9 +84,9 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
     @Synchronized
     fun list(): List<Plugin> {
         cache?.let { return it }
-        class Raw(val content: PluginContent, val state: State, val data: SnippetData, val open: (String) -> InputStream)
+        class Raw(val content: PluginContent, val state: State, val data: SnippetData, val open: (String) -> InputStream, val dir: File?)
         val raws = ArrayList<Raw>()
-        for (p in integrated) raws.add(Raw(p.content, state(p.content.manifest.id), snippets(p.content.manifest, p.open), p.open))
+        for (p in integrated) raws.add(Raw(p.content, state(p.content.manifest.id), snippets(p.content.manifest, p.open), p.open, null))
         val own = ArrayList<Raw>()
         for (dir in root.listFiles { f -> f.isDirectory && !f.name.startsWith(".") }.orEmpty()) {
             val content = File(dir, CONTENT)
@@ -86,23 +95,26 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
                 val c = readIndex(File(dir, INDEX), content)
                 if (c.manifest.id != dir.name || integrated.any { it.content.manifest.id == dir.name }) continue
                 val open = { path: String -> File(content, path).inputStream() }
-                own.add(Raw(c, state(dir.name), snippets(c.manifest, open), open))
+                own.add(Raw(c, state(dir.name), snippets(c.manifest, open), open, content))
             } catch (e: IOException) { log("plugin ${dir.name}", e) }
         }
         raws += own.sortedWith(compareBy({ it.state.order }, { it.content.manifest.id }))
-        val missing = PluginGraph.missing(raws.map { node(it.content, it.state.enabled) }, env.builtinModes)
-        return raws.map { Plugin(it.content, it.state, missing[it.content.manifest.id].orEmpty(), it.data, it.open) }.also { cache = it }
+        val missing = PluginGraph.missing(raws.map { node(it.content, it.state.enabled) }, provided())
+        return raws.map { Plugin(it.content, it.state, missing[it.content.manifest.id].orEmpty(), it.data, it.open, it.dir) }.also { cache = it }
     }
 
     fun find(id: String): Plugin? = list().firstOrNull { it.id == id }
 
     /** Tryby składni zajęte przez zainstalowane pluginy (także wyłączone) → nazwa pluginu; bez [except] (aktualizacja). */
     fun takenModes(except: String): Map<String, String> =
-        list().filter { it.id != except }.flatMap { p -> p.content.modes.keys.map { it to p.manifest.name } }.toMap()
+        env.legacyModes() + list().filter { it.id != except }.flatMap { p -> p.content.modes.keys.map { it to p.manifest.name } }
+
+    /** Tryby dostępne bez pluginów. */
+    private fun provided() = env.builtinModes + env.legacyModes().keys
 
     /** Działające pluginy, które wyłączy usunięcie albo wyłączenie [id]. */
     fun dependents(id: String): List<Plugin> {
-        val ids = PluginGraph.dependents(list().map { node(it.content, it.state.enabled) }, env.builtinModes, id)
+        val ids = PluginGraph.dependents(list().map { node(it.content, it.state.enabled) }, provided(), id)
         return list().filter { it.id in ids }
     }
 
@@ -110,8 +122,7 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
 
     // --- instalacja ---------------------------------------------------------------------------------------------
 
-    /** Rozpakowuje i sprawdza ZIP obok zainstalowanych; [own] – własne snippety (do wykrycia konfliktów). Rzuca [PluginError]. */
-    @Synchronized
+    /** Rozpakowuje i sprawdza ZIP obok zainstalowanych; [own] – własne snippety (do wykrycia konfliktów). Rzuca [PluginError]. Bez blokady: trwa długo (wątek w tle). */
     fun stage(zip: InputStream, own: SnippetData): Staged {
         root.mkdirs()
         val dir = File(root, TMP + java.lang.Long.toString(System.nanoTime(), 36))
@@ -145,7 +156,7 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
             if (home.exists() && !home.renameTo(aside)) throw IOException("rename $id")
             if (!staged.dir.renameTo(home)) { aside.renameTo(home); throw IOException("rename $id") }
             aside.deleteRecursively()
-        } finally { staged.dir.deleteRecursively(); cache = null }
+        } finally { staged.dir.deleteRecursively(); invalidate() }
     }
 
     /** Zmiany użytkownika ([edited] względem [base]) przeniesione na nową wersję [now]; wpisy readonly nowej wersji wygrywają. */
@@ -172,7 +183,7 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
         val dir = File(root, id)
         if (!dir.renameTo(gone)) return false
         gone.deleteRecursively()
-        cache = null
+        invalidate()
         return true
     }
 
@@ -193,7 +204,7 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
         val tmp = File(dir, "$STATE.tmp")
         tmp.writeText(json(change(p.state)))
         if (!tmp.renameTo(File(dir, STATE))) { tmp.delete(); throw IOException("rename $STATE") }
-        cache = null
+        invalidate()
     }
 
     /** Warstwy snippetów działających pluginów, w kolejności [list]. */
@@ -210,7 +221,8 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
 
     /** Wynik walidacji zapisany przy instalacji: start aplikacji nie parsuje składni ani czcionek od nowa. */
     private fun index(c: PluginContent): String = JSONObject().put("modes", JSONObject(c.modes)).put("requires", JSONArray(c.requires.toList()))
-        .put("counts", JSONObject(c.counts)).toString()
+        .put("counts", JSONObject(c.counts))
+        .put("globs", JSONObject().apply { c.globs.forEach { (k, v) -> put(k, JSONArray(listOf(v.first, v.second))) } }).toString()
 
     private fun readIndex(f: File, content: File): PluginContent = try {
         val m = PluginManifest.parse(File(content, "manifest.json").readText().removePrefix("\uFEFF"))
@@ -218,7 +230,8 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
         val modes = o.getJSONObject("modes"); val requires = o.getJSONArray("requires"); val counts = o.getJSONObject("counts")
         PluginContent(m, m.themes.mapValues { (_, file) -> ThemeJson.parse(File(content, "themes/$file").readText()) ?: throw IOException(file) },
             m.syntax.values.mapNotNull { file -> CustomModes.nameFrom(file)?.let { it to modes.getString(it) } }.toMap(),
-            (0 until requires.length()).mapTo(LinkedHashSet()) { requires.getString(it) }, counts.keys().asSequence().associateWith { counts.getInt(it) })
+            (0 until requires.length()).mapTo(LinkedHashSet()) { requires.getString(it) }, counts.keys().asSequence().associateWith { counts.getInt(it) },
+            o.getJSONObject("globs").let { g -> g.keys().asSequence().associateWith { k -> g.getJSONArray(k).let { it.getString(0) to it.getString(1) } } })
     } catch (e: org.json.JSONException) { throw IOException(e) }
 
     private fun state(id: String): State {

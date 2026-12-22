@@ -1,7 +1,7 @@
 {
  "last_commit": "a5ea3d5",
  "current_commit": "",
- "progress": 33,
+ "progress": 50,
  "step_1": {
   "desc": "SW1 (3.0.0): przełączniki w wyglądzie i kolorach systemu – AppUi.switch we wszystkich miejscach; BTN2: ten sam kolor w tle głównych przycisków i ramkach pól; BTN3: także ikony (bez paska edytora), teksty przycisków i nagłówki sekcji; ICON1: wyrównana grubość 5 ikon ic_sheet_*; kod, check_apk i build testowy e9e58520 gotowe",
   "done": true,
@@ -22,7 +22,7 @@
  },
  "step_4": {
   "desc": "PLUG-CORE: manifest, ZIP, walidacja, zależności, magazyn, warstwy snippetów, pluginy zintegrowane – z testami hosta",
-  "done": false,
+  "done": true,
   "source": "owner 2026-12-22 (projekt 3.0.0 “Typecase” zaakceptowany)",
   "release": "3.0.0"
  },

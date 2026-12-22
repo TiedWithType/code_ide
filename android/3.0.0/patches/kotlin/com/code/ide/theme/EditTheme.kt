@@ -35,9 +35,6 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
     interface Actions {
         fun changed()
         fun exportTheme(theme: Theme)
-        fun builtinBase(): Int
-        fun name(): CharSequence = ""
-        fun author(): CharSequence? = null
         /** Zmiana nazwy w polu edytora (tytuł ekranu). */
         fun renamed(name: CharSequence) {}
     }
@@ -46,8 +43,8 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
     private lateinit var authorEdit: EditText
 
     /** Nazwa i autor z pól edytora (puste = brak). */
-    fun name(): String? = ThemeIO.clean(nameEdit.text)
-    fun author(): String? = ThemeIO.clean(authorEdit.text)
+    fun name(): String? = if (theme.readonly) theme.name else ThemeIO.clean(nameEdit.text)
+    fun author(): String? = if (theme.readonly) theme.author else ThemeIO.clean(authorEdit.text)
 
     private val swatches = HashMap<Int, View>()   // -1 = tło
     private val hexes = HashMap<Int, TextView>()
@@ -71,6 +68,17 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
         }
+        preview = ThemeCard(context)
+        if (theme.readonly) {   // motyw z pluginu tylko do odczytu: podgląd i wybór czcionki na pasku ekranu
+            body.addView(preview, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8f) })
+            body.addView(TextView(context).apply {
+                text = AppUi.text(context, "theme_readonly")
+                setTextColor(Ui.secondary(context))
+                setPadding(0, dp(12f), 0, 0)
+            })
+            refresh()
+            return body
+        }
         fun field(hint: String, value: CharSequence?) = EditText(context).apply {
             this.hint = hint
             setSingleLine()
@@ -78,9 +86,9 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
             filters = arrayOf(InputFilter.LengthFilter(80))
             setText(value ?: "")
         }
-        nameEdit = field(str("theme_name", "Name"), actions.name())
+        nameEdit = field(str("theme_name", "Name"), theme.name)
         body.addView(AppUi.labeled(nameEdit), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        authorEdit = field(str("theme_author", "Author"), actions.author())
+        authorEdit = field(str("theme_author", "Author"), theme.author)
         body.addView(AppUi.labeled(authorEdit), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8f) })
         val watcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -92,7 +100,6 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
             }
         }
         body.addView(header(str("theme_preview", "Preview") + " · " + SAMPLE_SYNTAX))
-        preview = ThemeCard(context)
         body.addView(preview, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         nameEdit.addTextChangedListener(watcher)
         authorEdit.addTextChangedListener(watcher)
@@ -112,8 +119,8 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
             setTextColor(AppUi.fill(context))
             setOnClickListener { actions.exportTheme(theme) }
         })
-        val base = actions.builtinBase()
-        if (base >= 0) tools.addView(Button(context, null, android.R.attr.borderlessButtonStyle).apply {
+        val base = ThemeIO.origin(context, theme)
+        if (base != null) tools.addView(Button(context, null, android.R.attr.borderlessButtonStyle).apply {
             text = str("theme_restore", "Restore colors")
             setTextColor(AppUi.fill(context))
             setOnClickListener { restore(base) }
@@ -238,10 +245,9 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
         return panel
     }
 
-    private fun restore(base: Int) {
-        val source = Theme.getTheme(base, context)
-        theme.setBackground(source.getBackground())
-        for (slot in 0 until ThemeIO.SLOTS) theme.setColor(slot, source.getColor(slot))
+    private fun restore(base: ThemeJson.Data) {
+        theme.setBackground(base.background)
+        for (slot in 0 until ThemeIO.SLOTS) theme.setColor(slot, base.colors[slot])
         open?.let { (s, panel) -> rows[s]?.removeView(panel) }
         open = null
         refresh()
@@ -258,7 +264,7 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
             }
             hexes[slot]?.text = ThemeIO.hex(color(slot))
         }
-        preview.bind(theme, name() ?: actions.name(), author = author())
+        preview.bind(theme, name() ?: theme.name, author = author())
     }
 
     companion object {

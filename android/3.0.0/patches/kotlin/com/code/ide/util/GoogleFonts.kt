@@ -12,9 +12,8 @@ import java.io.File
 /**
  * FONT2/GFONT1: czcionki z Google Fonts (dostawca Usług Google Play, jak w [GmsFonts]). Nie są w APK: pobierane do `files/gfonts`
  * (ukryte w Pamięci aplikacji) i wczytywane jak wbudowane. Dwa zastosowania:
- *  - lista czcionek edytora: DM Mono i Space Mono (waga 400, jak dotąd);
- *  - wpisy `google:<Rodzina>[:<grubość>[:italic]]` w polu `fonts` motywu (grubość 100–900, domyślnie 400). Kolejność użycia
- *    motywu ([FontUtils.themeTypeface]): czcionki Google z listy → czcionka lokalna → czcionka z ustawień edytora.
+ *  - czcionki pluginów `google:<Rodzina>[:<grubość>[:italic]]` (grubość 100–900, domyślnie 400), pobierane przy wyborze;
+ *  - takie same wpisy w polu `fonts` motywu ([FontUtils.themeTypeface]).
  * Bez Usług Google Play albo sieci pobranie się nie udaje: wybór czcionki edytora się nie zapisuje (komunikat), a motyw używa
  * następnej czcionki z listy.
  */
@@ -33,8 +32,6 @@ object GoogleFonts {
         val label: String get() = family + (if (weight != 400) " $weight" else "") + (if (italic) " italic" else "")
     }
 
-    /** Nazwy na liście czcionek edytora (ta sama wartość ustawienia, co dotąd). */
-    private val LABELS = listOf("DM Mono", "Space Mono")
     private const val DIR = "gfonts"
     private const val TAG = "GoogleFonts"
     private const val MAX_FILES = 40
@@ -44,12 +41,6 @@ object GoogleFonts {
     private val waiting = HashMap<String, MutableList<(Boolean) -> Unit>>()
     /** Czcionki, których pobranie w tym procesie się nie udało – bez ponawiania przy każdym zastosowaniu motywu. */
     private val failed = HashSet<String>()
-    private var prefetchStarted = false
-
-    @JvmStatic fun labels(): List<String> = LABELS
-
-    @JvmStatic fun isGoogle(label: String): Boolean = label in LABELS
-
     /** Wpis motywu `google:<Rodzina>[:<grubość>[:italic]]` → [Spec] albo null (inny wpis albo błędny). */
     @JvmStatic
     fun parse(entry: String): Spec? {
@@ -68,9 +59,6 @@ object GoogleFonts {
         return Spec(family, weight, italic)
     }
 
-    /** TFONT1: DM Mono / Space Mono z listy czcionek edytora (waga 400) – nie usuwane razem z motywem. */
-    @JvmStatic fun isEditorFont(s: Spec): Boolean = s.weight == 400 && !s.italic && LABELS.any { Spec(it).fileName == s.fileName }
-
     /** Usuwa pobrany plik czcionki (usunięcie motywu). */
     @JvmStatic
     fun delete(c: Context, s: Spec): Boolean {
@@ -78,16 +66,10 @@ object GoogleFonts {
         return file(c, s).delete()
     }
 
-    /** Zapytanie dostawcy dla rodziny (np. „name=DM Mono&weight=400”). */
-    @JvmStatic fun query(label: String): String = query(Spec(label))
-
+    /** Zapytanie dostawcy (np. „name=DM Mono&weight=400”). */
     @JvmStatic fun query(s: Spec): String = "name=${s.family}&weight=${s.weight}" + (if (s.italic) "&italic=1" else "")
 
     private fun file(c: Context, s: Spec): File = File(File(c.filesDir, DIR), s.fileName)
-
-    /** Czcionka z listy edytora pobrana wcześniej albo null. */
-    @JvmStatic
-    fun typeface(c: Context, label: String): Typeface? = typeface(c, Spec(label))
 
     /** Czcionka pobrana wcześniej albo null (jeszcze nie pobrana, błąd wczytania). */
     @JvmStatic
@@ -96,21 +78,6 @@ object GoogleFonts {
         val f = file(c, s).takeIf { it.isFile } ?: return null
         val face = try { Typeface.createFromFile(f) } catch (e: RuntimeException) { null }?.takeIf { it !== Typeface.DEFAULT }
         face?.also { cache[s.fileName] = it }
-    }
-
-    /**
-     * Pierwsze uruchomienie procesu: pobranie wszystkich brakujących rodzin z listy edytora w tle, bez komunikatów. Nieudane
-     * pobranie nie blokuje niczego – przy wyborze czcionki pobieranie zostanie ponowione z komunikatem.
-     */
-    @JvmStatic
-    fun prefetch(c: Context) {
-        val app = c.applicationContext
-        val missing = synchronized(waiting) {
-            if (prefetchStarted) return
-            prefetchStarted = true
-            LABELS.map { Spec(it) }.filter { typeface(app, it) == null && it.fileName !in waiting }.onEach { waiting[it.fileName] = mutableListOf() }
-        }
-        for (s in missing) startFetch(app, s)
     }
 
     /**
@@ -134,8 +101,8 @@ object GoogleFonts {
      */
     @JvmStatic
     fun gate(c: Context, label: String, done: (Boolean) -> Unit): Boolean {
-        if (!isGoogle(label)) return false
-        return request(c, Spec(label), done, retry = true)
+        val spec = FontUtils.spec(c, label) ?: return false
+        return request(c, spec, done, retry = true)
     }
 
     /**

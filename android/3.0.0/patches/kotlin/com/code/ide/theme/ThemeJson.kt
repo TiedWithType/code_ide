@@ -5,18 +5,15 @@ import org.json.JSONObject
 import java.util.Locale
 
 /**
- * Format pliku motywu (wbudowane: assets/themes/NN.json, własne: filesDir/themes/<id>.json – zminifikowane, bez nagłówka):
+ * Format pliku motywu (aplikacji: assets/themes/01.json, własne: filesDir/themes/<id>.json, z pluginu: folder themes):
  * {"name":…,"base":…,"background":"#RRGGBB","colors":{"NULL":…,"KEYWORD1":…},"readonly":true}. Pola "format"/"version"
  * z 2.x są ignorowane i nie są zapisywane.
  * Bez zależności od Androida (testy hosta).
  */
 object ThemeJson {
     const val SLOTS = 19 // NULL + 18 tokenów, slot == id tokenu
-    const val CONFIG = "config.json"
     const val MAX_FONTS = 8
-
-    /** Nic nie robi: nagłówka z config.json już nie ma, zostaje dla wywołania w Theme. */
-    fun configure(@Suppress("UNUSED_PARAMETER") text: String) {}
+    private const val MAX_FONT_NAME = 160   // `plugin:<id>/<nazwa do 80 znaków>`
 
     /** Klucz grupy tokenu: kolor zapasowy, gdy plik motywu nie podaje koloru samego tokenu. */
     val GROUP = arrayOf(
@@ -83,24 +80,13 @@ object ThemeJson {
     /** Pole `fonts` (tablica nazw: wbudowana, `custom:<plik>` albo nazwa pliku z paczki) albo dawne `font`; do [MAX_FONTS], bez powtórzeń. */
     fun fonts(json: JSONObject): List<String> {
         val out = LinkedHashSet<String>()
-        json.optJSONArray("fonts")?.let { a -> for (i in 0 until a.length()) a.optString(i).trim().take(80).takeIf { it.isNotEmpty() }?.let(out::add) }
-        if (out.isEmpty()) json.optString("font").trim().take(80).takeIf { it.isNotEmpty() }?.let(out::add)
+        json.optJSONArray("fonts")?.let { a -> for (i in 0 until a.length()) a.optString(i).trim().take(MAX_FONT_NAME).takeIf { it.isNotEmpty() }?.let(out::add) }
+        if (out.isEmpty()) json.optString("font").trim().take(MAX_FONT_NAME).takeIf { it.isNotEmpty() }?.let(out::add)
         return out.take(MAX_FONTS + 1)   // + znacznik ThemeFonts.EDITOR
     }
 
-    /** Kolejność motywów własnych: id jako tekst (stała, więc zapisany indeks motywu nie przeskakuje). */
+    /** Kolejność motywów własnych: id jako tekst (jak w 2.x, gdzie wybór był indeksem na tej liście). */
     fun order(ids: Collection<String>): List<String> = ids.sorted()
-
-    /**
-     * Wybrany motyw (indeks: wbudowane, potem własne w kolejności [order]) po zmianie listy motywów własnych:
-     * ten sam motyw własny pod nowym indeksem; usunięty → 0 (pierwszy wbudowany); wbudowany bez zmian.
-     */
-    fun remap(index: Int, builtinCount: Int, before: List<String>, after: List<String>): Int {
-        if (index < builtinCount) return index
-        val id = before.getOrNull(index - builtinCount) ?: return 0
-        val pos = after.indexOf(id)
-        return if (pos >= 0) builtinCount + pos else 0
-    }
 
     /** Najmniejsze wolne id liczbowe. */
     fun nextId(ids: Collection<String>): String {

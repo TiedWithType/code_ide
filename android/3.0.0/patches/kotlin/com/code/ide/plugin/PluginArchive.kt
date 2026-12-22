@@ -28,8 +28,10 @@ class PluginEnv(
     val fontOk: (File) -> Boolean,
     /** null = ok, inaczej opis błędu; tryby z tego samego pluginu leżą obok pliku */
     val modeOk: (File) -> String?,
+    /** tryby zaimportowane w 2.x (tryb → nazwa do komunikatu): zajmują nazwy i spełniają zależności */
+    val legacyModes: () -> Map<String, String> = { emptyMap() },
 ) {
-    fun copy(otherModes: (String) -> Map<String, String>) = PluginEnv(builtinModes, otherModes, builtinFonts, reservedIds, fontOk, modeOk)
+    fun copy(otherModes: (String) -> Map<String, String>) = PluginEnv(builtinModes, otherModes, builtinFonts, reservedIds, fontOk, modeOk, legacyModes)
 }
 
 class PluginContent(
@@ -39,6 +41,8 @@ class PluginContent(
     val modes: Map<String, String>,
     val requires: Set<String>,
     val counts: Map<String, Int>,
+    /** nazwa trybu → (glob nazwy pliku, glob pierwszej linii) z PROPS */
+    val globs: Map<String, Pair<String, String>> = emptyMap(),
 )
 
 object PluginArchive {
@@ -172,7 +176,8 @@ object PluginArchive {
             if (!env.fontOk(f)) throw PluginError("font_bad", path)
         }
         val modes = LinkedHashMap<String, String>()
-        val requires = syntax(dir, m, env, modes)
+        val globs = LinkedHashMap<String, Pair<String, String>>()
+        val requires = syntax(dir, m, env, modes, globs)
 
         var total = 0
         fun snippets(folder: String, list: List<String>, kind: String): Int {
@@ -198,11 +203,12 @@ object PluginArchive {
         }
         val counts = linkedMapOf("themes" to m.themes.size, "fonts" to m.fonts.size, "syntax" to m.syntax.size,
             "snippets" to snippets("snippets", m.snippets, SnippetData.KIND_EMMET), "blocks" to snippets("blocks", m.blocks, SnippetData.KIND_TEXT))
-        return PluginContent(m, themes, modes, requires, counts)
+        return PluginContent(m, themes, modes, requires, counts, globs)
     }
 
     /** Wypełnia [modes] i zwraca tryby wymagane spoza pluginu i aplikacji. */
-    private fun syntax(dir: File, m: PluginManifest, env: PluginEnv, modes: LinkedHashMap<String, String>): Set<String> {
+    private fun syntax(dir: File, m: PluginManifest, env: PluginEnv, modes: LinkedHashMap<String, String>,
+                       globs: MutableMap<String, Pair<String, String>>): Set<String> {
         val otherModes = env.otherModes(m.id)
         val files = LinkedHashMap<String, File>()
         val delegates = HashMap<String, Set<String>>()
@@ -219,6 +225,7 @@ object PluginArchive {
             if (!result.ok) throw PluginError("mode_bad", path, result.errors.first())
             modes[name] = label
             files[name] = f
+            globs[name] = result.props["filenameGlob"].orEmpty() to result.props["firstlineGlob"].orEmpty()
             delegates[name] = delegated(bytes)
         }
         fun external(name: String) = delegates.getValue(name).filter { it !in modes && it !in env.builtinModes }

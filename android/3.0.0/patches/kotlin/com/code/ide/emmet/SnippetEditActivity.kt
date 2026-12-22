@@ -104,8 +104,7 @@ abstract class SnippetEditActivity : Activity() {
         AppUi.homeBar(this)
 
         val secondary = Ui.appColor(this, "text_secondary", Ui.secondary(this))
-        theme = Theme.getTheme(android.preference.PreferenceManager.getDefaultSharedPreferences(this)
-            .getString("themePrefId", "0")?.toIntOrNull() ?: 0, this)
+        theme = Theme.current(this)
         val p = dp(16)
         val gap = dp(14)
         val screenBg = AppUi.screenBackground(this)

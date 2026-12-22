@@ -8,6 +8,7 @@ import com.code.ide.plugin.PluginEnv
 import com.code.ide.plugin.PluginError
 import com.code.ide.plugin.PluginManifest
 import com.code.ide.plugin.PluginStore
+import com.code.ide.plugin.Plugins
 import com.code.ide.theme.ThemeJson
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -104,6 +105,30 @@ fun pluginStore() {
         eq("składnia: nazwa zajęta przez inny plugin", taken?.key to taken?.detail, "mode_taken" to "ModA")
         clean("odrzucony plugin")
 
+        // tryby zaimportowane w 2.x: zajmują nazwę i spełniają zależność; po ich usunięciu plugin się wyłącza
+        val legacy = mutableMapOf("stary" to "Zaimportowane wcześniej")
+        val lroot = File(root, "legacy"); val lenv = PluginEnv(setOf("html"), { emptyMap() }, emptySet(), emptySet(), { true }, { null }, { legacy })
+        PluginStore(lroot, emptyList(), lenv) { what, _ -> logged.add(what) }.let { l ->
+            fun add(b: ByteArray) = l.stage(b.inputStream(), own).also { l.commit(it, false, false) }.content.manifest.id
+            val p = add(plugin("Zależny", files = arrayOf("syntax/nowy.xml" to mode("stary::MAIN")), fields = """"syntax":{"Nowy":"nowy.xml"}"""))
+            eq("2.x: zależność od starego trybu spełniona", l.find(p)?.active, true)
+            val e = try { add(plugin("Kolizja", files = arrayOf("syntax/stary.xml" to mode()), fields = """"syntax":{"S":"stary.xml"}""")); null } catch (e: PluginError) { e }
+            eq("2.x: nazwa starego trybu zajęta", e?.key to e?.detail, "mode_taken" to "Zaimportowane wcześniej")
+            val g = l.generation; legacy.clear(); l.invalidate()
+            eq("2.x: tryb usunięty → plugin wyłączony z powodem", l.find(p)?.let { it.active to it.missing }, false to setOf("stary"))
+            check("generacja rośnie po unieważnieniu", l.generation > g) { "$g" }
+        }
+        lroot.deleteRecursively()
+
+        // globy z PROPS: po instalacji i po restarcie te same
+        val globMode = mode().replace("<PROPS/>", "<PROPS><PROPERTY NAME=\"filenameGlob\" VALUE=\"*.{gg,hh}\"/></PROPS>")
+        val pg = install(plugin("Globy", files = arrayOf("syntax/gg.xml" to globMode, "syntax/bez.xml" to mode()), fields = """"syntax":{"GG":"gg.xml","Bez":"bez.xml"}"""))
+        for (what in listOf("instalacja", "restart")) {
+            eq("globy: $what", store.find(pg)?.content?.globs, mapOf("gg" to ("*.{gg,hh}" to ""), "bez" to ("" to "")))
+            store = open()
+        }
+        store.remove(pg)
+
         // przerwana aktualizacja: poprzednia wersja wraca; niedokończona instalacja znika
         File(root, pa).renameTo(File(root, ".old-$pa")); File(root, ".tmp-x/content").mkdirs()
         store = open()
@@ -127,5 +152,40 @@ fun pluginStore() {
         eq("readonly: motywu nie da się usunąć osobno", store.find(m.id)?.themes()?.size, 1)
         store.setEnabled(m.id, false)
         eq("zintegrowany: wyłączenie przetrwało restart", open(listOf(sys)).find(m.id)?.active, false)
+    } finally { root.deleteRecursively() }
+}
+
+/** Pluginy wbudowane z repo (assets/plugins), odwołania i wybór czcionek. */
+fun integratedPlugins() {
+    val dir = File(System.getProperty("syntax.examples") ?: return, "../../plugins")
+    val files = dir.walkTopDown().filter { it.isFile }.associate { it.relativeTo(dir).invariantSeparatorsPath to it.readBytes() }
+    val all = Plugins.integrated(files).associateBy { it.content.manifest.name }
+    eq("wbudowane: dwa pluginy", all.keys, setOf("Code IDE Themes", "Code IDE Fonts"))
+    val themes = all.getValue("Code IDE Themes").content
+    check("wbudowane: autor i znacznik", all.values.all { it.content.manifest.author == "Code IDE" && it.content.manifest.integrated })
+    // nazwy są częścią zapisanego odwołania, a kolejność plików – kluczem migracji z 2.x: nie mogą się zmienić
+    eq("wbudowane: motywy w kolejności z 2.x", com.code.ide.theme.ThemeRef.system(themes.manifest), listOf("Material You", "Monokai Dark", "Candy One", "Material Deep Purple",
+        "Material Design", "Catppuccin Mocha", "One Dark", "Nord", "Gruvbox Dark", "Synthwave 84", "Everforest Dark", "Pastel Dream", "Sakura Night", "Blueberry Milk",
+        "Matcha Latte", "Cotton Candy", "Aurora Bloom"))
+    check("wbudowane: wszystkie motywy tylko do odczytu", themes.themes.size == 17 && themes.themes.values.all { it.readonly })
+    val app = ThemeJson.parse(File(dir, "../themes/01.json").readText())
+    check("motyw aplikacji: czytelny i do kopiowania", app != null && !app.readonly)
+    val fonts = all.getValue("Code IDE Fonts").content
+    eq("wbudowane: czcionki Google", fonts.manifest.fonts, mapOf("DM Mono" to "google:DM Mono", "Space Mono" to "google:Space Mono"))
+    eq("wbudowane: czcionki widoczne wszędzie", Plugins.publicFonts(fonts).toSet(), setOf("DM Mono", "Space Mono"))
+    check("wbudowane: brak pliku = błąd", try { Plugins.integrated(files - "themes/themes/05.json"); false } catch (e: java.io.FileNotFoundException) { true })
+
+    val ref = Plugins.ref("jan-moje", "A/B mono")
+    eq("odwołanie: tam i z powrotem", Plugins.parseRef(ref), "jan-moje" to "A/B mono")
+    eq("odwołanie: niepoprawne", listOf(null, "", "plugin:", "plugin:x", "plugin:/k", "plugin:x/", "custom:x/y").map { Plugins.parseRef(it) }.toSet(), setOf(null))
+
+    val m = PluginManifest("P", "Ja", "1", "", false, mapOf("T" to "t.json"), mapOf("Plik" to "a.ttf", "Zdalna" to "google:Fira Code:500", "Wolna" to "b.ttf"), emptyMap(), emptyList(), emptyList())
+    val t = ThemeJson.parse("""{"background":"#000000","colors":{"NULL":"#ffffff"},"fonts":["Plik","Zdalna"]}""")!!
+    val c = PluginContent(m, mapOf("T" to t), emptyMap(), emptySet(), emptyMap())
+    eq("czcionki: używane przez motyw pluginu tylko w nim", Plugins.publicFonts(c), listOf("Wolna"))
+    val root = Files.createTempDirectory("wbud").toFile()
+    try {
+        val p = PluginStore(root, listOf(PluginStore.Integrated(c) { throw IOException(it) }), PluginEnv(emptySet(), { emptyMap() }, emptySet(), emptySet(), { true }, { null })).list().single()
+        eq("czcionki motywu: plik, Google, wbudowana", listOf("Plik", "Zdalna", "Fantasque").map { Plugins.themeFont(p, it) }, listOf(Plugins.ref(p.id, "Plik"), "google:Fira Code:500", "Fantasque"))
     } finally { root.deleteRecursively() }
 }

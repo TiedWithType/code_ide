@@ -143,6 +143,9 @@ class ModeProvider {
     /** Modes for the user (without "common-*" helper modes). */
     fun getModes(): Array<Mode> = modes.values.filter { !it.getName().startsWith("common-") }.toTypedArray()
 
+    /** Nazwy trybów wbudowanych (także pomocniczych) albo dodanych ([custom]). */
+    fun names(custom: Boolean): Set<String> = modes.values.filter { (it.getProperty("custom") != null) == custom }.mapTo(LinkedHashSet()) { it.getName() }
+
     fun removeAll() = modes.clear()
 
     fun removeMode(name: String) { if (modes.remove(name) != null) generation++ }

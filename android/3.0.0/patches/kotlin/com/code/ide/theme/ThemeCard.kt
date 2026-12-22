@@ -119,8 +119,7 @@ class ThemeCard(context: Context) : LinearLayout(context) {
          */
         @JvmStatic
         fun editorFont(context: Context): Pair<Typeface, Float> {
-            val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-            val face = FontUtils.getTypeface(context, prefs.getString("fontFace", FontTypes.DroidSans))
+            val face = FontUtils.getTypeface(context, FontUtils.selected(context))
             return face to FontUtils.textSizeSp(context)
         }
     }

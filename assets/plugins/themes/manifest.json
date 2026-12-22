@@ -1,0 +1,26 @@
+{
+  "name": "Code IDE Themes",
+  "author": "Code IDE",
+  "version": "3.0.0",
+  "description": "System themes",
+  "integrated": true,
+  "themes": {
+    "Material You": "02.json",
+    "Monokai Dark": "03.json",
+    "Candy One": "04.json",
+    "Material Deep Purple": "05.json",
+    "Material Design": "06.json",
+    "Catppuccin Mocha": "07.json",
+    "One Dark": "08.json",
+    "Nord": "09.json",
+    "Gruvbox Dark": "10.json",
+    "Synthwave 84": "11.json",
+    "Everforest Dark": "12.json",
+    "Pastel Dream": "13.json",
+    "Sakura Night": "14.json",
+    "Blueberry Milk": "15.json",
+    "Matcha Latte": "16.json",
+    "Cotton Candy": "17.json",
+    "Aurora Bloom": "18.json"
+  }
+}
