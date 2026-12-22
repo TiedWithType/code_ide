@@ -187,7 +187,7 @@ class Preferences : Activity() {
         number(FontUtils.SIZE_KEY, FontUtils.SIZE_DEFAULT, "pref_font_size", "pref_select_font_size", icon = "ic_set_font_size")
         header("pref_group_screen")
         switch("ic_set_info", "infoPanel", false, "pref_info_panel", "pref_info_panel_active", "pref_info_panel_inactive")
-        switch("ic_set_dim", "lowProfile", false, "pref_low_profile", "pref_low_profile_active", "pref_low_profile_inactive")
+        switch("ic_set_awake", "keepScreenOn", false, "pref_keep_screen", "pref_keep_screen_active", "pref_keep_screen_inactive")
     }
 
     private fun editor() {

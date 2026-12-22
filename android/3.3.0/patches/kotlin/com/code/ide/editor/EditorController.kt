@@ -119,16 +119,8 @@ object EditorController {
             hide()
         }
         EditorToolbar.tabs(a)
-        @Suppress("DEPRECATION")
-        run {
-            // Zmieniaj wyłącznie LOW_PROFILE; nie kasuj flag wyglądu pasków ustawionych przez WindowInsetsController.
-            val decor = a.window.decorView
-            val visibility = decor.systemUiVisibility
-            decor.systemUiVisibility = if (p.getBoolean("lowProfile", false))
-                visibility or View.SYSTEM_UI_FLAG_LOW_PROFILE
-            else
-                visibility and View.SYSTEM_UI_FLAG_LOW_PROFILE.inv()
-        }
+        val awake = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        a.window.setFlags(if (p.getBoolean("keepScreenOn", false)) awake else 0, awake)
         EditorLook.spellAndFont(a)
         EditorLoad.start(a)
         Ui.main.postDelayed({ EditorLayout.menus(a) }, 500)

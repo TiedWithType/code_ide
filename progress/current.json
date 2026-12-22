@@ -14,8 +14,8 @@
   "release": "3.3.0"
  },
  "step_2": {
-  "desc": "CI-HARD (3.3.0, z AUD6, niskie): build.yml – suma SHA-256 Buna przypięta w workflow i bun z npm z integralnością; emulator-smoke.yml – podpis kluczem wydania z dowolnej gałęzi (workflow_dispatch, tylko osoby z prawem zapisu)",
-  "done": false,
+  "desc": "CI-HARD (3.3.0, z AUD6, niskie): build.yml – suma SHA-256 Buna przypięta w workflow i bun z npm z integralnością; emulator-smoke.yml – podpis kluczem wydania z dowolnej gałęzi (workflow_dispatch, tylko osoby z prawem zapisu); Bun 1.5.1 (544e197e…, z repo właściciela) przypięty",
+  "done": true,
   "source": "audyt 3.1.0, reszta kroku AUD6 z 3.2.0",
   "release": "3.3.0"
  },
@@ -67,5 +67,5 @@
   "source": "owner 2026-12-22 (zrzut ekranu Wyglądu)",
   "release": "3.3.0"
  },
- "progress": 90
+ "progress": 100
 }

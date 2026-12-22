@@ -26,7 +26,7 @@ message instead of an expansion.
 
 ## Build and test
 
-Requires Bun (the CI uses the build from `TiedWithType/bun-tc39-decorators`; upstream Bun 1.5.0 gives a byte-identical bundle) or Node.js. From this directory:
+Requires Bun (the CI uses the build from `TiedWithType/bun-tc39-decorators`; 1.5.1 since 3.3.0; upstream Bun 1.5.0, the fallback, gives a byte-identical bundle) or Node.js. From this directory:
 
 ```sh
 bun install --frozen-lockfile --ignore-scripts   # bun.lock; with Node: npm install --ignore-scripts

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- słońce w stylu Material (light_mode), własny rysunek -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:height="24.0dip" android:width="24.0dip" android:viewportWidth="960.0" android:viewportHeight="960.0">
+    <path android:fillColor="@color/icon_normal" android:pathData="M480 280c110 0 200 90 200 200s-90 200-200 200-200-90-200-200 90-200 200-200zM480 360c-66 0-120 54-120 120s54 120 120 120 120-54 120-120-54-120-120-120zM440 40h80v160h-80zM440 760h80v160h-80zM40 440h160v80h-160zM760 440h160v80h-160zM140 196l56-56 112 112-56 56zM652 708l56-56 112 112-56 56zM764 140l56 56-112 112-56-56zM252 652l56 56-112 112-56-56z"/>
+</vector>

@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Material Symbols Rounded: bedtime (Apache 2.0) -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:height="24.0dip" android:width="24.0dip" android:viewportWidth="960.0" android:viewportHeight="960.0">
-    <path android:fillColor="@color/icon_normal" android:pathData="m484 880q-84 0-158-32-73-32-128-86-54-55-86-128-32-74-32-158 0-128 72-232T345 98q22-8 41 6 19 13 18 36-3 85 27 162t90 137 137 90 162 27q26-1 38 18 13 18 5 41-44 120-147 193-104 72-232 72zm0-80q88 0 163-44t118-121q-86-8-163-43-77-36-138-97t-97-138-43-163q-77 43-120 118-44 76-44 164 0 135 94 230 95 94 230 94zm-20-305z"/>
-</vector>

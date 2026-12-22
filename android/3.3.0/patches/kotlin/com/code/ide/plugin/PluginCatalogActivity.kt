@@ -75,7 +75,8 @@ class PluginCatalogActivity : PluginInstallActivity() {
             isFocusableInTouchMode = true
             addView(AppUi.labeled(search, background = AppUi.screenBackground(context)),
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(dp(16), dp(4), dp(16), dp(12)) })
-            addView(HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false; addView(row) })
+            addView(HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false; addView(row) },
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(12) })
             addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
             AppUi.applyFont(this)
             requestFocus()
@@ -146,7 +147,7 @@ class PluginCatalogActivity : PluginInstallActivity() {
             if (items.isEmpty()) continue
             left -= items.size
             header(key)
-            for ((r, e) in items) row("ic_plugin", listOf(e.name, e.version).filter { it.isNotEmpty() }.joinToString("  "), summary(r, e, installed[e.id], addresses.size > 1)) { details(r, e) }
+            for ((r, e) in items) row("ic_plugin", listOf(e.name, e.version).filter { it.isNotEmpty() }.joinToString("  "), summary(r, e, installed[e.id])) { details(r, e) }
         }
         if (shown.size > MAX_SHOWN) { list.addView(ListRows.gap(this)); note(t("catalog_more", MAX_SHOWN, shown.size)) }
         else if (shown.isEmpty()) {
@@ -155,8 +156,10 @@ class PluginCatalogActivity : PluginInstallActivity() {
         }
     }
 
-    private fun summary(r: PluginCatalog, e: PluginCatalog.Entry, installed: String?, many: Boolean): String {
-        val facts = listOfNotNull(e.author, r.name.takeIf { many }, installed?.takeIf { e.updates(it) }?.let { t("plugins_installed_version", it) }) + types(e)
+    private fun summary(r: PluginCatalog, e: PluginCatalog.Entry, installed: String?): String {
+        // repozytorium tylko obce; nazwa równa autorowi nic nie mówi (i mogłaby udawać Code IDE) – wtedy adres
+        val from = if (r.address == PluginCatalog.DEFAULT) null else if (r.name.equals(e.author, true)) PluginCatalog.label(r.address) else r.name
+        val facts = listOfNotNull(e.author, from, installed?.takeIf { e.updates(it) }?.let { t("plugins_installed_version", it) }) + types(e)
         val about = if (e.description.length > MAX_ABOUT) e.description.take(MAX_ABOUT).trimEnd() + "…" else e.description
         return listOf(facts.joinToString(" · "), about).filter { it.isNotEmpty() }.joinToString("\n")
     }
@@ -165,13 +168,14 @@ class PluginCatalogActivity : PluginInstallActivity() {
 
     private fun details(r: PluginCatalog, e: PluginCatalog.Entry) {
         val installed = Plugins.store(this).find(e.id)?.manifest?.version
-        val text = listOfNotNull(listOf(e.name, e.version).filter { it.isNotEmpty() }.joinToString("  ") + "\n" + e.author, e.description.ifEmpty { null },
+        // nazwa jest w tytule; liczby elementów, konflikty i sama instalacja – w oknie po pobraniu
+        val text = listOfNotNull(listOfNotNull(e.version.ifEmpty { null }?.let { t("plugins_version", it) }, e.author).joinToString(" · "), e.description.ifEmpty { null },
             types(e).joinToString(" · ").ifEmpty { null }, installed?.let { t("plugins_installed_version", it) },
             t("catalog_from", r.name, PluginCatalog.label(r.address)), t("catalog_foreign").takeIf { r.address != PluginCatalog.DEFAULT })
         val b = AppUi.title(AlertDialog.Builder(this), e.name).setMessage(text.joinToString("\n\n")).setNegativeButton(t("generic_cancel"), null)
         // bez wersji w spisie nie wiadomo, czy jest nowsza – można pobrać ponownie
         if (installed == null || e.version.isEmpty() || e.updates(installed))
-            b.setPositiveButton(t(if (e.updates(installed)) "plugins_update" else "plugins_install")) { _, _ -> download(e) }
+            b.setPositiveButton(t(if (e.updates(installed)) "catalog_download_update" else "catalog_download")) { _, _ -> download(e) }
         ask(b)
     }
 

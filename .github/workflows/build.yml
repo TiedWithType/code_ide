@@ -56,14 +56,14 @@ jobs:
       # BUILD2: narzędzia budujące (apktool, kotlinc, R8, skrypty łatek) bez sekretów – APK bez podpisu; build.sh sprawdza
       # SHA-256 bazy (PREV_SHA256 w apply.py). Podpis osobno: w kroku z kluczem działa tylko apksigner.
       # AUD3-D4: Bun zamiast Node/npm z obrazu runnera – binarka z własnego repo (bun-tc39-decorators). CI-HARD: suma SHA-256
-      # przypięta tutaj (BUN_SHA256), nie brana z wydania; bez niej albo przy niezgodności – oficjalny bun 1.5.0 z rejestru
+      # przypięta tutaj (BUN_SHA256), nie brana z wydania; bez niej albo przy niezgodności – oficjalny bun 1.5.0 (1.5.1 nie ma w npm) z rejestru
       # npm z przypiętą sumą SHA-512 (bez npm install i skryptów). Wynik i tak weryfikuje cmp emmet.js poniżej.
       - name: Bun (TiedWithType/bun-tc39-decorators)
         env:
           GH_TOKEN: ${{ github.token }}
-          BUN_TAG: bun-1.5.0_x64_linux
-          BUN_FILE: bun-1.5.0-linux-x64
-          BUN_SHA256: ''
+          BUN_TAG: bun-1.5.1_x64_linux
+          BUN_FILE: bun-1.5.1-linux-x64
+          BUN_SHA256: 544e197e7772e7948365bbfdd9b028e4e7f78e6265e83c5d2931cf061419e8ee
           NPM_TGZ: https://registry.npmjs.org/@oven/bun-linux-x64/-/bun-linux-x64-1.5.0.tgz
           NPM_SHA512: 0f8d9d2902aa10918627b102487905f0157633f9d33fa6493ebd69d698772c7a3bf51e163e270b4437b077d3bbc8b467131131366af4df761e6d613c20d1c03e
         run: |

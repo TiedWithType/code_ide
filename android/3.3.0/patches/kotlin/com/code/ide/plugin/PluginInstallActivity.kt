@@ -85,7 +85,7 @@ abstract class PluginInstallActivity : FileTransferActivity() {
     /** [work] w tle sprawdza plugin; [label] = nazwa w oknie z „Anuluj” (null = bez okna, ekran pokazuje [busy]). */
     protected fun stage(label: String?, work: (Context, Job) -> PluginStore.Staged) {
         val app = applicationContext
-        drop(app); error = null; replace = null; keepEdits = true
+        drop(app); error = null; replace = null; keepEdits = true; described = label != null
         val j = Job(label)
         job = j
         Thread({
@@ -139,7 +139,8 @@ abstract class PluginInstallActivity : FileTransferActivity() {
 
     private fun confirmInstall(s: PluginStore.Staged) {
         val m = s.content.manifest; val old = s.previous
-        val text = listOfNotNull(m.name + "  " + m.version + "\n" + m.author, m.description.ifEmpty { null }, counts(s.content.counts).joinToString("\n"),
+        // z przeglądarki: autor i opis były w oknie przed pobraniem
+        val text = listOfNotNull(m.name + "  " + m.version + if (described) "" else "\n" + m.author, m.description.takeIf { it.isNotEmpty() && !described }, counts(s.content.counts).joinToString("\n"),
             old?.let { t("plugins_installed_version", it.manifest.version) },
             Plugins.store(this).missing(s).takeIf { it.isNotEmpty() }?.let { t("plugins_will_miss", it.sorted().joinToString()) },
             Plugins.store(this).dependents(s).takeIf { it.isNotEmpty() }?.let(::alsoOff))
@@ -261,6 +262,8 @@ abstract class PluginInstallActivity : FileTransferActivity() {
         private var job: Job? = null
         private var staged: PluginStore.Staged? = null
         private var error: String? = null
+        /** [staged] pochodzi z przeglądarki, która pokazała już jego opis. */
+        private var described = false
         private var fetching: Fetch? = null
 
         /** Sprawdzanie pluginu w tle. */

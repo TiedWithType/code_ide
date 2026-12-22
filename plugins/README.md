@@ -14,7 +14,7 @@
 ## English
 
 ### Install
-From Code IDE **3.3.0**: **Settings → Plugins → Browse plugins**. Search by name, author or description, filter by type, tap a plugin and **Install**. The browser also shows updates of installed plugins.
+From Code IDE **3.3.0**: **Settings → Plugins → Browse plugins**. Search by name, author or description, filter by type, tap a plugin, **Download** it, check what it contains and **Install**. The browser also shows updates of installed plugins.
 
 From a file (3.0.0 or newer): download the `.zip` without extracting it, then **Settings → Plugins → Import plugin (ZIP)**. If you already have some of its shortcuts, **Merge** keeps yours and **Replace** uses the plugin's until you remove it.
 
@@ -141,7 +141,7 @@ Sources are in the folders next to the ZIPs; after a change run `python3 -I tool
 ## Polski
 
 ### Instalacja
-Od Code IDE **3.3.0**: **Ustawienia → Pluginy → Przeglądaj pluginy**. Szukaj po nazwie, autorze lub opisie, filtruj po rodzaju, dotknij pluginu i **Zainstaluj**. Przeglądarka pokazuje też aktualizacje zainstalowanych pluginów.
+Od Code IDE **3.3.0**: **Ustawienia → Pluginy → Przeglądaj pluginy**. Szukaj po nazwie, autorze lub opisie, filtruj po rodzaju, dotknij pluginu, wybierz **Pobierz**, sprawdź zawartość i **Zainstaluj**. Przeglądarka pokazuje też aktualizacje zainstalowanych pluginów.
 
 Z pliku (3.0.0 lub nowsza): pobierz `.zip` bez rozpakowywania, potem **Ustawienia → Pluginy → Importuj plugin (ZIP)**. Jeśli masz już część skrótów, **Scal** zostawia Twoje, a **Zastąp** używa tych z pluginu, dopóki go nie usuniesz.
 
