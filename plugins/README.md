@@ -1,29 +1,29 @@
-# Code IDE — plugins / pluginy
+# Code IDE — extensions / rozszerzenia
 
 [English](#english) · [Polski](#polski)
 
-| Plugin | What / Co |
+| Extension | What / Co |
 |---|---|
 | [Snippet Library](snippets/snippet-library/) | Emmet snippets and code blocks for web, Kotlin, Java, Python, shell and more / snippety Emmet i bloki kodu dla weba, Kotlina, Javy, Pythona, powłoki i innych |
 | [Theme Collection](themes/theme-collection/) | 13 dark themes, some with their own Google fonts / 13 ciemnych motywów, część z własnymi czcionkami Google |
 | [Google Fonts Pack](fonts/google-fonts-pack/) | editor fonts: Google Sans, Roboto, Gruppo, Ubuntu, Inconsolata, Geom / czcionki edytora |
 | [Extra Syntax](syntax/extra-syntax/) | CSS+ (PostCSS), dotenv, HTTP requests, todo lists / CSS+ (PostCSS), dotenv, zapytania HTTP, listy zadań |
 | [Rare languages](syntax/rare-languages/) | 19 languages that were built in up to 3.1.0 / 19 języków wbudowanych do 3.1.0 |
-| [Template](template/) | placeholders of every kind – copy it to make your own plugin (not in the browser) / wzór z wpisami zastępczymi (poza przeglądarką) |
+| [Template](template/) | placeholders of every kind – copy it to make your own extension (not in the browser) / wzór z wpisami zastępczymi (poza przeglądarką) |
 
 ## English
 
 ### Install
-From Code IDE **3.3.0**: **Settings → Plugins → Browse plugins**. Search by name, author or description, filter by type, tap a plugin, **Download** it, check what it contains and **Install**. The browser also shows updates of installed plugins.
+From Code IDE **3.3.0**: **Settings → Extensions → Browse extensions**. Search by name, author or description, filter by type, tap an extension, **Download** it, check what it contains and **Install**. The browser also shows updates of installed extensions.
 
-From a file (3.0.0 or newer): **Settings → Plugins → Import plugin (ZIP)**. A ZIP from outside a repository has no signature, so you install it at your own risk. To get a ZIP of a plugin from this page, download its folder and pack its contents. If you already have some of its shortcuts, **Merge** keeps yours and **Replace** uses the plugin's until you remove it.
+From a file (3.0.0 or newer): **Settings → Extensions → Import extension (ZIP)**. A ZIP from outside a repository has no signature, so you install it at your own risk. To get a ZIP of an extension from this page, download its folder and pack its contents. If you already have some of its shortcuts, **Merge** keeps yours and **Replace** uses the extension's until you remove it.
 
-A plugin is installed whole or not at all; an error names the file and the reason. A plugin with the same name and author is an update.
+An extension is installed whole or not at all; an error names the file and the reason. An extension with the same name and author is an update.
 
-**Before 3.3.0 these plugins had other names.** Remove *Starter pack*, *Preset*, *Visual Impressions* and the old *Rare languages* (author TiedWithType) before installing the new ones: the app treats them as different plugins, and two plugins cannot add the same syntax mode.
+**Before 3.3.0 these extensions had other names.** Remove *Starter pack*, *Preset*, *Visual Impressions* and the old *Rare languages* (author TiedWithType) before installing the new ones: the app treats them as different extensions, and two extensions cannot add the same syntax mode.
 
-### Your own plugin
-Easiest: make themes, snippets and code blocks in the app, then **Plugins → Export as plugin**. By hand: change the names in the [template](template/) and pack its contents into a ZIP. `manifest.json` must be in the main folder of the ZIP (or in its only folder):
+### Your own extension
+Easiest: make themes, snippets and code blocks in the app, then **Extensions → Export as extension**. By hand: change the names in the [template](template/) and pack its contents into a ZIP. `manifest.json` must be in the main folder of the ZIP (or in its only folder):
 
 ```
 manifest.json
@@ -38,10 +38,10 @@ blocks/    *.json   (code blocks)
 
 ```json
 {
- "name": "Plugin Name",
+ "name": "Extension Name",
  "author": "Author Name",
  "version": "0.1",
- "description": "What the plugin adds",
+ "description": "What the extension adds",
  "themes": { "Placeholder Theme": "placeholder.json" },
  "fonts": { "Placeholder Font": "google:Fira Code:400", "My Mono": "my-mono.ttf" },
  "syntax": { "Placeholder Language": "placeholder.xml" },
@@ -52,14 +52,14 @@ blocks/    *.json   (code blocks)
 
 | Field | Required | Value |
 |---|---|---|
-| `name`, `author` | yes | text; together they identify the plugin, so keep them unchanged in updates |
+| `name`, `author` | yes | text; together they identify the extension, so keep them unchanged in updates |
 | `version` | yes | e.g. `1.0`, `1.2.3`; a higher number is an update |
 | `description` | no | one sentence |
 | `themes`, `syntax` | at least one of these five | name shown in the app → file name in the folder |
 | `fonts` | | name → file name or a font to download: `google:<Family>[:<weight 100–900>[:italic]]` from Google Fonts, `nerdfonts:<Family>[:<weight>[:italic]]` from [Nerd Fonts](https://www.nerdfonts.com) (from Code IDE 3.4.0) |
 | `snippets`, `blocks` | | list of file names |
 
-Files not listed in the manifest are ignored. Fonts from Google Fonts and Nerd Fonts are downloaded and checked when the plugin is installed (internet needed); if one fails, the app gives the reason and lets you try again or install without it. Nerd Fonts always come in the Mono version (icons as wide as a character) and are 1–3 MB each, Iosevka 13 MB; both names work, e.g. `Source Code Pro` and `SauceCodePro`.
+Files not listed in the manifest are ignored. Fonts from Google Fonts and Nerd Fonts are downloaded and checked when the extension is installed (internet needed); if one fails, the app gives the reason and lets you try again or install without it. Nerd Fonts always come in the Mono version (icons as wide as a character) and are 1–3 MB each, Iosevka 13 MB; both names work, e.g. `Source Code Pro` and `SauceCodePro`.
 
 #### Theme – `themes/*.json`
 
@@ -96,15 +96,15 @@ Files not listed in the manifest are ignored. Fonts from Google Fonts and Nerd F
 - `"readonly": true` in an entry, or at the top of the file for all of them: view only.
 
 #### Syntax – `syntax/*.xml`
-A jEdit mode. The file name is the mode name; `filenameGlob` and `firstlineGlob` choose the files, `lineComment` or `commentStart` + `commentEnd` are used by Ctrl+/. `DELEGATE="css::MAIN"` uses another mode; if that mode is missing, the plugin stays turned off until you add it.
+A jEdit mode. The file name is the mode name; `filenameGlob` and `firstlineGlob` choose the files, `lineComment` or `commentStart` + `commentEnd` are used by Ctrl+/. `DELEGATE="css::MAIN"` uses another mode; if that mode is missing, the extension stays turned off until you add it.
 
 #### Limits
 ZIP 32 MB (64 MB unpacked, 500 files); 32 themes, 32 syntax modes, 10 font files of 5 MB; 300 snippets and blocks (256 Ki characters) in total.
 
 ### Your own repository
-Anyone can publish plugins for the browser. Users add the repository in **Browse plugins → Repositories → Add repository** by typing `author/repository`.
+Anyone can publish extensions for the browser. Users add the repository in **Browse extensions → Repositories → Add repository** by typing `author/repository`.
 
-You write a short `config.json` and the usual `manifest.json` of each plugin. No ZIPs and no list of paths: the script [`sign.py`](sign.py) finds the plugins itself.
+You write a short `config.json` and the usual `manifest.json` of each extension. No ZIPs and no list of paths: the script [`sign.py`](sign.py) finds the extensions itself.
 
 ```
 plugins/
@@ -118,7 +118,7 @@ plugins/
     themes/my-theme.json
 ```
 
-1. Put the plugins, unpacked, in subfolders of `plugins/` in a public GitHub repository. A folder with `manifest.json` is a plugin; the folder `template` is skipped.
+1. Put the extensions, unpacked, in subfolders of `plugins/` in a public GitHub repository. A folder with `manifest.json` is an extension; the folder `template` is skipped.
 2. Add `plugins/config.json`:
 
 ```json
@@ -132,13 +132,13 @@ plugins/
 
    - `name` and `description` are shown in the list of repositories.
    - `signature` is any text about you. It is only displayed; what proves the author is the certificate fingerprint shown below it.
-   - `author` is optional: it is used for plugins whose manifest has no `author`.
+   - `author` is optional: it is used for extensions whose manifest has no `author`.
 3. Sign the repository (Python 3 and openssl; in the folder that contains `plugins/`):
 
 ```sh
 # once: your key and certificate
 openssl req -x509 -newkey rsa:3072 -sha256 -days 9125 -nodes -subj "/CN=Code IDE plugins" -keyout ../code_ide.key -out plugins/code_ide.crt
-# after every change: finds the plugins, writes files.json with the SHA-256 of each file and signs it
+# after every change: finds the extensions, writes files.json with the SHA-256 of each file and signs it
 python3 plugins/sign.py --key ../code_ide.key
 # the fingerprint to publish, so that users can compare it
 openssl x509 -in plugins/code_ide.crt -noout -fingerprint -sha256
@@ -148,14 +148,14 @@ openssl x509 -in plugins/code_ide.crt -noout -fingerprint -sha256
 
 **Keep `code_ide.key` private and out of the repository**, and keep a copy: with a new key every user has to accept your repository again. On Windows turn off line-ending conversion (`git config core.autocrlf false`), because it changes the files after signing.
 
-How the app checks a repository: it downloads `code_ide.crt` first and refuses it unless it is a single PEM certificate, X.509 v3, self-signed, with subject and issuer exactly `CN=Code IDE plugins`, RSA 3072–4096 bits with SHA-256, within its validity period. The user then sees the fingerprint and accepts it. Only after that is `files.json` downloaded, and it is read only if the signature matches. The plugin is downloaded file by file; if any of them has a different SHA-256, it is not installed. If the certificate changes, the repository is blocked until the user accepts the new one. Each signed list has a higher `serial` (set by `sign.py`); from Code IDE 3.4.0 the app refuses a list with a lower one than it has already seen, so an old list cannot be served again. To go back to earlier files, restore them and run `sign.py` again.
+How the app checks a repository: it downloads `code_ide.crt` first and refuses it unless it is a single PEM certificate, X.509 v3, self-signed, with subject and issuer exactly `CN=Code IDE plugins`, RSA 3072–4096 bits with SHA-256, within its validity period. The user then sees the fingerprint and accepts it. Only after that is `files.json` downloaded, and it is read only if the signature matches. The extension is downloaded file by file; if any of them has a different SHA-256, it is not installed. If the certificate changes, the repository is blocked until the user accepts the new one. Each signed list has a higher `serial` (set by `sign.py`); from Code IDE 3.4.0 the app refuses a list with a lower one than it has already seen, so an old list cannot be served again. To go back to earlier files, restore them and run `sign.py` again.
 
-- Limits: `files.json` 2 MB, 1000 plugins, 5 MB per file, 32 MB per plugin.
+- Limits: `files.json` 2 MB, 1000 extensions, 5 MB per file, 32 MB per extension.
 - A branch works too (`https://github.com/author/repository/tree/branch`), and so does any `https://…/config.json` outside GitHub.
 
-The certificate shows who signed the plugins; Code IDE does not check what is in other people's plugins. A plugin holds only colors, fonts, syntax rules and text – no code that runs in the app.
+The certificate shows who signed the extensions; Code IDE does not check what is in other people's extensions. An extension holds only colors, fonts, syntax rules and text – no code that runs in the app.
 
-### About these plugins
+### About these extensions
 - **Theme Collection**: Arctic Dusk, Deep Lagoon, Ember Forge, Espresso, Fira Night, Graphite Amber, Midnight Ink, Moss & Stone, Moss Terminal, Neon Arcade, Nordlicht, Plex Dusk, Sakura Ink. Contrast against the background: text ≥ 7:1, code ≥ 4.5:1, comments ≥ 3:1.
 - **Extra Syntax**: `css-plus` (`*.pcss`, `*.postcss`), `dotenv` (`.env`, `.env.*`, `*.env`), `http-rest` (`*.http`, `*.rest`), `todo-list` (`*.todo`, `TODO`). Files to try: [`docs/examples/`](../docs/examples/).
 - **Rare languages**: APDL, CFScript, CLIPS, ColdFusion, Great Cow BASIC, Inform, Informix 4GL, LilyPond, Logtalk, Maple, OmniMark, PL/I, PL/SQL, POV-Ray, Progress 4GL, PV-WAVE, REBOL, Stata, Visual FoxPro. Needs 3.2.0; the modes come from jEdit (GPL), as do the built-in ones.
@@ -165,51 +165,51 @@ After a change run `python3 -I plugins/sign.py --key PATH`.
 ## Polski
 
 ### Instalacja
-Od Code IDE **3.3.0**: **Ustawienia → Pluginy → Przeglądaj pluginy**. Szukaj po nazwie, autorze lub opisie, filtruj po rodzaju, dotknij pluginu, wybierz **Pobierz**, sprawdź zawartość i **Zainstaluj**. Przeglądarka pokazuje też aktualizacje zainstalowanych pluginów.
+Od Code IDE **3.3.0**: **Ustawienia → Rozszerzenia → Przeglądaj rozszerzenia**. Szukaj po nazwie, autorze lub opisie, filtruj po rodzaju, dotknij rozszerzenia, wybierz **Pobierz**, sprawdź zawartość i **Zainstaluj**. Przeglądarka pokazuje też aktualizacje zainstalowanych rozszerzeń.
 
-Z pliku (3.0.0 lub nowsza): **Ustawienia → Pluginy → Importuj plugin (ZIP)**. ZIP spoza repozytorium nie ma podpisu, więc instalujesz go na własne ryzyko. Aby zrobić ZIP pluginu z tej strony, pobierz jego folder i spakuj zawartość. Jeśli masz już część skrótów, **Scal** zostawia Twoje, a **Zastąp** używa tych z pluginu, dopóki go nie usuniesz.
+Z pliku (3.0.0 lub nowsza): **Ustawienia → Rozszerzenia → Importuj rozszerzenie (ZIP)**. ZIP spoza repozytorium nie ma podpisu, więc instalujesz go na własne ryzyko. Aby zrobić ZIP rozszerzenia z tej strony, pobierz jego folder i spakuj zawartość. Jeśli masz już część skrótów, **Scal** zostawia Twoje, a **Zastąp** używa tych z rozszerzenia, dopóki go nie usuniesz.
 
-Plugin instaluje się w całości albo wcale; błąd podaje plik i powód. Plugin o tej samej nazwie i autorze jest aktualizacją.
+Rozszerzenie instaluje się w całości albo wcale; błąd podaje plik i powód. Rozszerzenie o tej samej nazwie i autorze jest aktualizacją.
 
-**Przed 3.3.0 te pluginy nazywały się inaczej.** Przed instalacją nowych usuń *Starter pack*, *Preset*, *Visual Impressions* i stare *Rare languages* (autor TiedWithType): dla aplikacji to inne pluginy, a dwa pluginy nie mogą dodać tej samej składni.
+**Przed 3.3.0 te rozszerzenia nazywały się inaczej.** Przed instalacją nowych usuń *Starter pack*, *Preset*, *Visual Impressions* i stare *Rare languages* (autor TiedWithType): dla aplikacji to inne rozszerzenia, a dwa rozszerzenia nie mogą dodać tej samej składni.
 
-### Własny plugin
-Najprościej: utwórz motywy, snippety i bloki w aplikacji, potem **Pluginy → Eksportuj jako plugin**. Ręcznie: zmień nazwy w [szablonie](template/) i spakuj jego zawartość do ZIP-a. `manifest.json` musi być w folderze głównym ZIP-a (albo w jedynym folderze). Układ folderów i przykłady plików są w [części angielskiej](#your-own-plugin).
+### Własne rozszerzenie
+Najprościej: utwórz motywy, snippety i bloki w aplikacji, potem **Rozszerzenia → Eksportuj jako rozszerzenie**. Ręcznie: zmień nazwy w [szablonie](template/) i spakuj jego zawartość do ZIP-a. `manifest.json` musi być w folderze głównym ZIP-a (albo w jedynym folderze). Układ folderów i przykłady plików są w [części angielskiej](#your-own-extension).
 
 **Manifest**
 
 | Pole | Wymagane | Wartość |
 |---|---|---|
-| `name`, `author` | tak | tekst; razem identyfikują plugin, więc nie zmieniaj ich w aktualizacjach |
+| `name`, `author` | tak | tekst; razem identyfikują rozszerzenie, więc nie zmieniaj ich w aktualizacjach |
 | `version` | tak | np. `1.0`, `1.2.3`; wyższy numer to aktualizacja |
 | `description` | nie | jedno zdanie |
 | `themes`, `syntax` | co najmniej jedno z tych pięciu | nazwa widoczna w aplikacji → nazwa pliku w folderze |
 | `fonts` | | nazwa → plik albo czcionka do pobrania: `google:<Rodzina>[:<grubość 100–900>[:italic]]` z Google Fonts, `nerdfonts:<Rodzina>[:<grubość>[:italic]]` z [Nerd Fonts](https://www.nerdfonts.com) (od Code IDE 3.4.0) |
 | `snippets`, `blocks` | | lista nazw plików |
 
-Pliki spoza manifestu są pomijane. Czcionki z Google Fonts i Nerd Fonts pobierają się i są sprawdzane przy instalacji (wymaga internetu); gdy którejś nie da się pobrać, aplikacja podaje powód i pozwala ponowić albo zainstalować plugin bez niej. Czcionki Nerd Fonts są zawsze w odmianie Mono (ikony na szerokość znaku) i mają po 1–3 MB, Iosevka 13 MB; działają obie nazwy, np. `Source Code Pro` i `SauceCodePro`.
+Pliki spoza manifestu są pomijane. Czcionki z Google Fonts i Nerd Fonts pobierają się i są sprawdzane przy instalacji (wymaga internetu); gdy którejś nie da się pobrać, aplikacja podaje powód i pozwala ponowić albo zainstalować rozszerzenie bez niej. Czcionki Nerd Fonts są zawsze w odmianie Mono (ikony na szerokość znaku) i mają po 1–3 MB, Iosevka 13 MB; działają obie nazwy, np. `Source Code Pro` i `SauceCodePro`.
 
 - **Motyw**: wymagane `background` i `colors.NULL` (zwykły tekst) jako `#RRGGBB`. Pozostałe tokeny: `COMMENT1`–`4`, `KEYWORD1`–`4`, `LITERAL1`–`4`, `DIGIT`, `FUNCTION`, `INVALID`, `LABEL`, `MARKUP`, `OPERATOR`; brakujący bierze kolor grupy (`COMMENT3` → `COMMENT1`), potem `NULL`. `fonts` to nazwy z manifestu lub czcionki wbudowane; działa pierwsza dostępna. `"readonly": true`: motyw można wybrać, ale nie edytować ani użyć jako podstawy innego.
 - **Snippety i bloki**: `snippets` → język → skrót → `body` i `group`; `groups` wymienia grupy języka. W blokach `*` to wszystkie języki. Treść snippetu Emmet to skrót Emmet (albo HTML), bloku – zwykły tekst. `${1:tekst}` to pole wypełniane Tabem, `${0}` końcowa pozycja kursora, `$1` powtarza pole 1. `<nazwa>` w skrócie to zmienna: wpisany tekst zastępuje `<nazwa>` w treści; `<<T>>` zostawia nawiasy ostre. `"readonly": true` we wpisie albo na początku pliku = tylko podgląd.
-- **Składnia**: tryb jEdit. Nazwa pliku to nazwa trybu; `filenameGlob` i `firstlineGlob` wybierają pliki, `lineComment` albo `commentStart` i `commentEnd` służą Ctrl+/. `DELEGATE="css::MAIN"` używa innego trybu; gdy go brakuje, plugin pozostaje wyłączony, dopóki go nie dodasz.
+- **Składnia**: tryb jEdit. Nazwa pliku to nazwa trybu; `filenameGlob` i `firstlineGlob` wybierają pliki, `lineComment` albo `commentStart` i `commentEnd` służą Ctrl+/. `DELEGATE="css::MAIN"` używa innego trybu; gdy go brakuje, rozszerzenie pozostaje wyłączone, dopóki go nie dodasz.
 - **Limity**: ZIP 32 MB (64 MB po rozpakowaniu, 500 plików); 32 motywy, 32 składnie, 10 plików czcionek po 5 MB; łącznie 300 snippetów i bloków (256 Ki znaków).
 
 ### Własne repozytorium
-Każdy może publikować pluginy dla przeglądarki. Użytkownik dodaje repozytorium w **Przeglądaj pluginy → Repozytoria → Dodaj repozytorium**, wpisując `autor/repozytorium`.
+Każdy może publikować rozszerzenia dla przeglądarki. Użytkownik dodaje repozytorium w **Przeglądaj rozszerzenia → Repozytoria → Dodaj repozytorium**, wpisując `autor/repozytorium`.
 
-Piszesz krótki `config.json` i zwykły `manifest.json` każdego pluginu. Bez ZIP-ów i bez spisu ścieżek: pluginy znajduje skrypt [`sign.py`](sign.py). Układ plików i przykład `config.json` są w [części angielskiej](#your-own-repository).
+Piszesz krótki `config.json` i zwykły `manifest.json` każdego rozszerzenia. Bez ZIP-ów i bez spisu ścieżek: rozszerzenia znajduje skrypt [`sign.py`](sign.py). Układ plików i przykład `config.json` są w [części angielskiej](#your-own-repository).
 
-1. Umieść rozpakowane pluginy w podfolderach `plugins/` publicznego repozytorium na GitHubie. Folder z `manifest.json` to plugin; folder `template` jest pomijany.
+1. Umieść rozpakowane rozszerzenia w podfolderach `plugins/` publicznego repozytorium na GitHubie. Folder z `manifest.json` to rozszerzenie; folder `template` jest pomijany.
 2. Dodaj `plugins/config.json`:
    - `name` i `description` są widoczne na liście repozytoriów;
    - `signature` to dowolny tekst o Tobie. Jest tylko wyświetlany; autora potwierdza odcisk certyfikatu pokazany pod nim;
-   - `author` jest opcjonalny: dotyczy pluginów, których manifest nie ma pola `author`.
+   - `author` jest opcjonalny: dotyczy rozszerzeń, których manifest nie ma pola `author`.
 3. Skopiuj `sign.py` do `plugins/` i podpisz repozytorium (Python 3 i openssl; w folderze, w którym leży `plugins/`):
 
 ```sh
 # raz: klucz i certyfikat
 openssl req -x509 -newkey rsa:3072 -sha256 -days 9125 -nodes -subj "/CN=Code IDE plugins" -keyout ../code_ide.key -out plugins/code_ide.crt
-# po każdej zmianie: znajduje pluginy, zapisuje files.json z SHA-256 każdego pliku i podpisuje go
+# po każdej zmianie: znajduje rozszerzenia, zapisuje files.json z SHA-256 każdego pliku i podpisuje go
 python3 plugins/sign.py --key ../code_ide.key
 # odcisk do opublikowania, żeby użytkownicy mogli go porównać
 openssl x509 -in plugins/code_ide.crt -noout -fingerprint -sha256
@@ -219,9 +219,9 @@ openssl x509 -in plugins/code_ide.crt -noout -fingerprint -sha256
 
 **`code_ide.key` trzymaj w tajemnicy i poza repozytorium**, zrób też kopię: po zmianie klucza każdy użytkownik musi zaakceptować repozytorium od nowa. W Windows wyłącz zamianę końców linii (`git config core.autocrlf false`), bo zmienia pliki po podpisaniu.
 
-Jak aplikacja sprawdza repozytorium: najpierw pobiera `code_ide.crt` i odrzuca go, jeśli nie jest pojedynczym certyfikatem PEM, X.509 v3, podpisanym własnym kluczem, z podmiotem i wystawcą dokładnie `CN=Code IDE plugins`, RSA 3072–4096 bitów z SHA-256, w okresie ważności. Potem użytkownik widzi odcisk i go akceptuje. Dopiero wtedy aplikacja pobiera `files.json` i czyta go tylko przy zgodnym podpisie. Plugin pobierany jest plik po pliku; jeśli któryś ma inny SHA-256, plugin się nie zainstaluje. Zmiana certyfikatu blokuje repozytorium do ponownej akceptacji. Każdy podpisany spis ma większy numer `serial` (nadaje go `sign.py`); od Code IDE 3.4.0 aplikacja odrzuca spis o numerze mniejszym niż już widziany, więc nie da się podsunąć starego spisu. Powrót do wcześniejszych plików: przywróć je i ponownie uruchom `sign.py`.
+Jak aplikacja sprawdza repozytorium: najpierw pobiera `code_ide.crt` i odrzuca go, jeśli nie jest pojedynczym certyfikatem PEM, X.509 v3, podpisanym własnym kluczem, z podmiotem i wystawcą dokładnie `CN=Code IDE plugins`, RSA 3072–4096 bitów z SHA-256, w okresie ważności. Potem użytkownik widzi odcisk i go akceptuje. Dopiero wtedy aplikacja pobiera `files.json` i czyta go tylko przy zgodnym podpisie. Rozszerzenie pobierane jest plik po pliku; jeśli któryś ma inny SHA-256, rozszerzenie się nie zainstaluje. Zmiana certyfikatu blokuje repozytorium do ponownej akceptacji. Każdy podpisany spis ma większy numer `serial` (nadaje go `sign.py`); od Code IDE 3.4.0 aplikacja odrzuca spis o numerze mniejszym niż już widziany, więc nie da się podsunąć starego spisu. Powrót do wcześniejszych plików: przywróć je i ponownie uruchom `sign.py`.
 
-- Limity: `files.json` 2 MB, 1000 pluginów, plik 5 MB, plugin 32 MB.
+- Limity: `files.json` 2 MB, 1000 rozszerzeń, plik 5 MB, rozszerzenie 32 MB.
 - Działa też gałąź (`https://github.com/autor/repozytorium/tree/gałąź`) i dowolny adres `https://…/config.json` poza GitHubem.
 
-Certyfikat pokazuje, kto podpisał pluginy; zawartości cudzych pluginów Code IDE nie sprawdza. Plugin zawiera tylko kolory, czcionki, reguły składni i tekst – żadnego kodu uruchamianego w aplikacji.
+Certyfikat pokazuje, kto podpisał rozszerzenia; zawartości cudzych rozszerzeń Code IDE nie sprawdza. Rozszerzenie zawiera tylko kolory, czcionki, reguły składni i tekst – żadnego kodu uruchamianego w aplikacji.

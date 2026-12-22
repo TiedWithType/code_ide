@@ -17,3 +17,4 @@
 16|ok|3.4.0|pliki|Więcej → skrót pliku na ekran główny: skrót ma ikonę aplikacji (dotąd pustą) i otwiera plik
 17|n|3.4.0|pluginy|Czcionki Nerd Fonts: instalacja pluginu testowego pobiera je z postępem i nazwą „… Nerd Font”; w Ustawieniach → Czcionka i w motywie działają, ikony w pliku testowym się wyświetlają; wpis z nieistniejącą rodziną albo grubością podaje powód i pozwala zainstalować bez niej; usunięcie pluginu usuwa pobrane pliki
 18|n|3.4.0|pluginy|Wbudowane Code IDE Themes i Code IDE Fonts pokazują wersję 3.4.0; ich włączenie/wyłączenie i wybrany motyw zostają po aktualizacji
+19|n|3.4.0|rozszerzenia|Nazwa Rozszerzenia (EN Extensions) zamiast Pluginy: Ustawienia, tytuł ekranu, Przeglądaj rozszerzenia, Importuj rozszerzenie (ZIP), Eksportuj jako rozszerzenie, okna instalacji, usuwania i wyłączania, pomoc; odmiana poprawna, nic nie jest ucięte

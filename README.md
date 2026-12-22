@@ -6,7 +6,7 @@ A code and text editor for Android · Edytor kodu i tekstu na Androida
 
 ## English
 
-**Code IDE** is a code and text editor for Android phones and tablets. It opens files from any place the system can reach, colours over 200 languages, expands Emmet abbreviations and your own snippets, and can be extended with plugins: themes, fonts, syntax modes, snippets and code blocks. It works offline; the internet is used only for updates, plugins and Google fonts. The interface is in English and Polish.
+**Code IDE** is a code and text editor for Android phones and tablets. It opens files from any place the system can reach, colours over 200 languages, expands Emmet abbreviations and your own snippets, and grows with extensions: themes, fonts, syntax modes, snippets and code blocks. It works offline; the internet is used only for updates, extensions and their fonts. The interface is in English and Polish.
 
 It needs **Android 12** or newer. The download is about 0.7 MB.
 
@@ -36,7 +36,7 @@ Download `Code.IDE.apk` from [Releases](../../releases/latest), open it and allo
 **What it cannot do:** code completion, linting, building or running code, Git (pair it with a Git app), a terminal, search across files, split view, multiple cursors and code folding. Files that are not UTF-8 open read-only, and files over 1 MB do not open.
 
 ### Guides
-[Emmet snippets](#emmet-snippets) · [Code blocks](#code-blocks) · [Themes](#themes) · [Installing plugins](#installing-plugins) · [Your own plugin (ZIP)](#your-own-plugin-zip) · [Your own plugin repository](#your-own-plugin-repository)
+[Emmet snippets](#emmet-snippets) · [Code blocks](#code-blocks) · [Themes](#themes) · [Installing extensions](#installing-extensions) · [Your own extension (ZIP)](#your-own-extension-zip) · [Your own extension repository](#your-own-extension-repository)
 
 #### Emmet snippets
 A snippet is your own shortcut for an Emmet abbreviation. It works in HTML, XML, JSX and CSS files.
@@ -96,21 +96,21 @@ A tab at the start of a line means one indentation level, so the block follows y
 <img src="docs/screenshots/theme-create.jpg" alt="Create theme" width="190" /> <img src="docs/screenshots/theme-font.jpg" alt="Font of a theme" width="190" /> <img src="docs/screenshots/theme-collection.jpg" alt="Theme Collection plugin" width="190" />
 </p>
 
-#### Installing plugins
-**From a repository:** open **Settings → Plugins → Browse plugins**, search or filter by type, tap a plugin, then **Download** and **Install**. Updates appear in the same place.
+#### Installing extensions
+**From a repository:** open **Settings → Extensions → Browse extensions**, search or filter by type, tap an extension, then **Download** and **Install**. Updates appear in the same place.
 
-**From a ZIP file:** **Settings → Plugins → Import plugin (ZIP)**. Such a file has no signature, so you install it at your own risk.
+**From a ZIP file:** **Settings → Extensions → Import extension (ZIP)**. Such a file has no signature, so you install it at your own risk.
 
-If a plugin has the same shortcuts as you, **Merge** keeps yours and **Replace** uses the plugin's until you remove it. Tap an installed plugin to see its contents or remove it; the switch only turns it off.
+If an extension has the same shortcuts as you, **Merge** keeps yours and **Replace** uses the extension's until you remove it. Tap an installed extension to see its contents or remove it; the switch only turns it off.
 
 <p>
 <img src="docs/screenshots/plugin-download.jpg" alt="Plugin in the browser" width="190" /> <img src="docs/screenshots/plugin-install.jpg" alt="Install a plugin" width="190" /> <img src="docs/screenshots/plugin-details.jpg" alt="Installed plugin" width="190" />
 </p>
 
-Plugins made for Code IDE: [Snippet Library, Theme Collection, Google Fonts Pack, Extra Syntax, Rare languages](plugins/README.md).
+Extensions made for Code IDE: [Snippet Library, Theme Collection, Google Fonts Pack, Extra Syntax, Rare languages](plugins/README.md).
 
-#### Your own plugin (ZIP)
-**In the app, without writing files:** make your themes, snippets and code blocks, open **Settings → Plugins → Export as plugin**, enter the name, author and version, select what to include and tap **Export**. You get a ZIP that anyone can import.
+#### Your own extension (ZIP)
+**In the app, without writing files:** make your themes, snippets and code blocks, open **Settings → Extensions → Export as extension**, enter the name, author and version, select what to include and tap **Export**. You get a ZIP that anyone can import.
 
 **By hand:** make a folder like this.
 
@@ -122,7 +122,7 @@ my-pack/
   blocks/kotlin.json
 ```
 
-`manifest.json` – what the plugin is and which files it uses:
+`manifest.json` – what the extension is and which files it uses:
 
 ```json
 {
@@ -181,12 +181,12 @@ cd my-pack && zip -r ../my-pack.zip .
 
 - To publish an update, raise `version` and keep `name` and `author` unchanged.
 - Leave out the folders you do not need; one kind of content is enough.
-- Fonts and syntax modes, all colour names and the limits: [file format](plugins/README.md#your-own-plugin). To start from ready files, copy the [template](plugins/template/).
+- Fonts and syntax modes, all colour names and the limits: [file format](plugins/README.md#your-own-extension). To start from ready files, copy the [template](plugins/template/).
 
-#### Your own plugin repository
-In a repository users find and update your plugins in the app. You need a public GitHub repository, Python 3 and openssl. Plugins stay unpacked: no ZIP files.
+#### Your own extension repository
+In a repository users find and update your extensions in the app. You need a public GitHub repository, Python 3 and openssl. Extensions stay unpacked: no ZIP files.
 
-1. Create the folder `plugins/` and put each plugin in its own subfolder. Copy [`sign.py`](plugins/sign.py) there too.
+1. Create the folder `plugins/` and put each extension in its own subfolder. Copy [`sign.py`](plugins/sign.py) there too.
 
 ```
 your-repository/
@@ -199,11 +199,11 @@ your-repository/
     my-pack/           manifest.json, themes/, snippets/, blocks/
 ```
 
-2. Write `plugins/config.json`. `signature` is any text about you; `author` is used for plugins without their own author.
+2. Write `plugins/config.json`. `signature` is any text about you; `author` is used for extensions without their own author.
 
 ```json
 {
- "name": "Jane's plugins",
+ "name": "Jane's extensions",
  "description": "Snippets and themes",
  "signature": "Jane · github.com/jane",
  "author": "Jane"
@@ -215,14 +215,14 @@ your-repository/
 ```sh
 # once: your private key and certificate
 openssl req -x509 -newkey rsa:3072 -sha256 -days 9125 -nodes -subj "/CN=Code IDE plugins" -keyout ../code_ide.key -out plugins/code_ide.crt
-# after every change: finds the plugins, lists their files and signs the list
+# after every change: finds the extensions, lists their files and signs the list
 python3 plugins/sign.py --key ../code_ide.key
 # the fingerprint to publish, so that users can compare it
 openssl x509 -in plugins/code_ide.crt -noout -fingerprint -sha256
 ```
 
 4. Commit and push everything in `plugins/`. **Never publish `code_ide.key`**: the command saves it outside the repository. Keep a copy, because after a change of the key every user has to accept your repository again.
-5. Users add it in **Browse plugins → Repositories → Add repository** by typing `author/repository`. They see your fingerprint and accept it.
+5. Users add it in **Browse extensions → Repositories → Add repository** by typing `author/repository`. They see your fingerprint and accept it.
 
 For an update change the files, raise `version` in the manifest, run `sign.py` again and push.
 
@@ -234,18 +234,18 @@ How the app checks a repository, branches and other addresses, limits: [plugins/
 
 ### What's new
 #### 3.3.0 “Typecase”
-- **Browse plugins** – search, install and update plugins from Code IDE and from repositories by other authors; every repository is signed and you accept its certificate first.
+- **Browse extensions** – search, install and update extensions from Code IDE and from repositories by other authors; every repository is signed and you accept its certificate first.
 - **Themes and settings** – choosing, creating and editing themes in one group, each font shown in its own typeface, settings in cards.
 - **Line endings** of a file are kept on save; **Keep screen on** replaces No Distraction Mode.
-- **4% smaller APK.** Starter pack, Preset and Visual Impressions were replaced by new plugins – remove them first.
+- **4% smaller APK.** Starter pack, Preset and Visual Impressions were replaced by new extensions – remove them first.
 
 <details>
 <summary>Older versions: 3.2.0 – 2.0.0</summary>
 
 #### 3.2.0 “Typecase”
-- **Google fonts in plugins** are downloaded and checked during installation, with progress and a clear reason when one fails; fonts missing from Google Play services (e.g. Geom) work too.
-- **Comment (Ctrl+/)** works again in every language that has comments, also in syntax modes from plugins.
-- **11% smaller APK** – 19 rare languages moved to the [Rare languages](docs/plugins/rare-languages.zip) plugin; without it these files have no colours.
+- **Google fonts in extensions** are downloaded and checked during installation, with progress and a clear reason when one fails; fonts missing from Google Play services (e.g. Geom) work too.
+- **Comment (Ctrl+/)** works again in every language that has comments, also in syntax modes from extensions.
+- **11% smaller APK** – 19 rare languages moved to the [Rare languages](docs/plugins/rare-languages.zip) extension; without it these files have no colours.
 
 #### 3.1.0 “Typecase”
 - **Previews** – Markdown rewritten, JSON as a foldable tree, CSV as a table.
@@ -253,7 +253,7 @@ How the app checks a repository, branches and other addresses, limits: [plugins/
 - **22% smaller APK** with the same languages; fixes for saving files opened from other apps, reopened tabs and undo.
 
 #### 3.0.0 “Typecase”
-- **Plugins** – themes, fonts, syntax modes, snippets and code blocks in one ZIP; export your own. Single JSON, XML and font files are no longer imported; everything added in 2.x stays.
+- **Extensions** – themes, fonts, syntax modes, snippets and code blocks in one ZIP; export your own. Single JSON, XML and font files are no longer imported; everything added in 2.x stays.
 - **Preview** of Markdown and SVG inside the app; HTML opens in the browser.
 - **Look** – switches, buttons and frames in the system colour.
 
@@ -278,7 +278,7 @@ Sources of one release: `android/<version>/` (`build.sh`, `patches/apply.py`, Ko
 
 ## Polski
 
-**Code IDE** to edytor kodu i tekstu na telefony i tablety z Androidem. Otwiera pliki z każdego miejsca dostępnego w systemie, koloruje ponad 200 języków, rozwija skróty Emmet i Twoje własne snippety, a pluginy dodają do niego motywy, czcionki, składnie, snippety i bloki kodu. Działa bez internetu; sieć jest potrzebna tylko do aktualizacji, pluginów i czcionek Google. Interfejs jest po polsku i angielsku.
+**Code IDE** to edytor kodu i tekstu na telefony i tablety z Androidem. Otwiera pliki z każdego miejsca dostępnego w systemie, koloruje ponad 200 języków, rozwija skróty Emmet i Twoje własne snippety, a rozszerzenia dodają do niego motywy, czcionki, składnie, snippety i bloki kodu. Działa bez internetu; sieć jest potrzebna tylko do aktualizacji, rozszerzeń i ich czcionek. Interfejs jest po polsku i angielsku.
 
 Wymaga **Androida 12** lub nowszego. Plik do pobrania ma około 0,7 MB.
 
@@ -308,7 +308,7 @@ Pobierz `Code.IDE.apk` z [Releases](../../releases/latest), otwórz i zezwól na
 **Czego nie potrafi:** podpowiadanie kodu, lintowanie, budowanie i uruchamianie, Git (używaj z aplikacją Git), terminal, szukanie w wielu plikach, podział ekranu, wiele kursorów i zwijanie kodu. Pliki spoza UTF-8 otwierają się tylko do odczytu, a pliki ponad 1 MB się nie otwierają.
 
 ### Poradniki
-[Snippety Emmet](#snippety-emmet) · [Bloki kodu](#bloki-kodu) · [Motywy](#motywy) · [Instalowanie pluginów](#instalowanie-pluginów) · [Własny plugin (ZIP)](#własny-plugin-zip) · [Własne repozytorium pluginów](#własne-repozytorium-pluginów)
+[Snippety Emmet](#snippety-emmet) · [Bloki kodu](#bloki-kodu) · [Motywy](#motywy) · [Instalowanie rozszerzeń](#instalowanie-rozszerzeń) · [Własne rozszerzenie (ZIP)](#własne-rozszerzenie-zip) · [Własne repozytorium rozszerzeń](#własne-repozytorium-rozszerzeń)
 
 #### Snippety Emmet
 Snippet to Twój własny skrót dla skrótu Emmet. Działa w plikach HTML, XML, JSX i CSS.
@@ -368,21 +368,21 @@ Tabulator na początku linii oznacza jeden poziom wcięcia, więc blok stosuje T
 <img src="docs/screenshots/theme-create.jpg" alt="Create theme" width="190" /> <img src="docs/screenshots/theme-font.jpg" alt="Font of a theme" width="190" /> <img src="docs/screenshots/theme-collection.jpg" alt="Theme Collection plugin" width="190" />
 </p>
 
-#### Instalowanie pluginów
-**Z repozytorium:** otwórz **Ustawienia → Pluginy → Przeglądaj pluginy**, wyszukaj albo przefiltruj po rodzaju, dotknij pluginu, potem **Pobierz** i **Zainstaluj**. Aktualizacje pojawiają się w tym samym miejscu.
+#### Instalowanie rozszerzeń
+**Z repozytorium:** otwórz **Ustawienia → Rozszerzenia → Przeglądaj rozszerzenia**, wyszukaj albo przefiltruj po rodzaju, dotknij rozszerzenia, potem **Pobierz** i **Zainstaluj**. Aktualizacje pojawiają się w tym samym miejscu.
 
-**Z pliku ZIP:** **Ustawienia → Pluginy → Importuj plugin (ZIP)**. Taki plik nie ma podpisu, więc instalujesz go na własne ryzyko.
+**Z pliku ZIP:** **Ustawienia → Rozszerzenia → Importuj rozszerzenie (ZIP)**. Taki plik nie ma podpisu, więc instalujesz go na własne ryzyko.
 
-Gdy plugin ma takie same skróty jak Ty, **Scal** zostawia Twoje, a **Zastąp** używa tych z pluginu, dopóki go nie usuniesz. Dotknij zainstalowanego pluginu, aby zobaczyć zawartość albo go usunąć; przełącznik tylko go wyłącza.
+Gdy rozszerzenie ma takie same skróty jak Ty, **Scal** zostawia Twoje, a **Zastąp** używa tych z rozszerzenia, dopóki go nie usuniesz. Dotknij zainstalowanego rozszerzenia, aby zobaczyć zawartość albo go usunąć; przełącznik tylko go wyłącza.
 
 <p>
 <img src="docs/screenshots/plugin-download.jpg" alt="Plugin in the browser" width="190" /> <img src="docs/screenshots/plugin-install.jpg" alt="Install a plugin" width="190" /> <img src="docs/screenshots/plugin-details.jpg" alt="Installed plugin" width="190" />
 </p>
 
-Pluginy przygotowane dla Code IDE: [Snippet Library, Theme Collection, Google Fonts Pack, Extra Syntax, Rare languages](plugins/README.md#polski).
+Rozszerzenia przygotowane dla Code IDE: [Snippet Library, Theme Collection, Google Fonts Pack, Extra Syntax, Rare languages](plugins/README.md#polski).
 
-#### Własny plugin (ZIP)
-**W aplikacji, bez pisania plików:** utwórz motywy, snippety i bloki kodu, otwórz **Ustawienia → Pluginy → Eksportuj jako plugin**, wpisz nazwę, autora i wersję, zaznacz zawartość i dotknij **Eksportuj**. Powstanie ZIP, który każdy może zaimportować.
+#### Własne rozszerzenie (ZIP)
+**W aplikacji, bez pisania plików:** utwórz motywy, snippety i bloki kodu, otwórz **Ustawienia → Rozszerzenia → Eksportuj jako rozszerzenie**, wpisz nazwę, autora i wersję, zaznacz zawartość i dotknij **Eksportuj**. Powstanie ZIP, który każdy może zaimportować.
 
 **Ręcznie:** przygotuj taki folder.
 
@@ -394,7 +394,7 @@ my-pack/
   blocks/kotlin.json
 ```
 
-`manifest.json` – czym jest plugin i jakich plików używa:
+`manifest.json` – czym jest rozszerzenie i jakich plików używa:
 
 ```json
 {
@@ -453,12 +453,12 @@ cd my-pack && zip -r ../my-pack.zip .
 
 - Aktualizacja: podnieś `version`, a `name` i `author` zostaw bez zmian.
 - Pomiń foldery, których nie potrzebujesz; wystarczy jeden rodzaj zawartości.
-- Czcionki i składnie, wszystkie nazwy kolorów i limity: [format plików](plugins/README.md#własny-plugin). Aby zacząć od gotowych plików, skopiuj [szablon](plugins/template/).
+- Czcionki i składnie, wszystkie nazwy kolorów i limity: [format plików](plugins/README.md#własne-rozszerzenie). Aby zacząć od gotowych plików, skopiuj [szablon](plugins/template/).
 
-#### Własne repozytorium pluginów
-Z repozytorium użytkownicy znajdują i aktualizują Twoje pluginy w aplikacji. Potrzebujesz publicznego repozytorium na GitHubie, Pythona 3 i openssl. Pluginy leżą rozpakowane, bez ZIP-ów.
+#### Własne repozytorium rozszerzeń
+Z repozytorium użytkownicy znajdują i aktualizują Twoje rozszerzenia w aplikacji. Potrzebujesz publicznego repozytorium na GitHubie, Pythona 3 i openssl. Rozszerzenia leżą rozpakowane, bez ZIP-ów.
 
-1. Utwórz folder `plugins/` i umieść każdy plugin w osobnym podfolderze. Skopiuj tam też [`sign.py`](plugins/sign.py).
+1. Utwórz folder `plugins/` i umieść każde rozszerzenie w osobnym podfolderze. Skopiuj tam też [`sign.py`](plugins/sign.py).
 
 ```
 your-repository/
@@ -471,11 +471,11 @@ your-repository/
     my-pack/           manifest.json, themes/, snippets/, blocks/
 ```
 
-2. Napisz `plugins/config.json`. `signature` to dowolny tekst o Tobie; `author` dotyczy pluginów bez własnego autora.
+2. Napisz `plugins/config.json`. `signature` to dowolny tekst o Tobie; `author` dotyczy rozszerzeń bez własnego autora.
 
 ```json
 {
- "name": "Jane's plugins",
+ "name": "Jane's extensions",
  "description": "Snippets and themes",
  "signature": "Jane · github.com/jane",
  "author": "Jane"
@@ -487,14 +487,14 @@ your-repository/
 ```sh
 # raz: klucz prywatny i certyfikat
 openssl req -x509 -newkey rsa:3072 -sha256 -days 9125 -nodes -subj "/CN=Code IDE plugins" -keyout ../code_ide.key -out plugins/code_ide.crt
-# po każdej zmianie: znajduje pluginy, spisuje ich pliki i podpisuje spis
+# po każdej zmianie: znajduje rozszerzenia, spisuje ich pliki i podpisuje spis
 python3 plugins/sign.py --key ../code_ide.key
 # odcisk do opublikowania, żeby użytkownicy mogli go porównać
 openssl x509 -in plugins/code_ide.crt -noout -fingerprint -sha256
 ```
 
 4. Dodaj do repozytorium i wypchnij wszystko z `plugins/`. **Nigdy nie publikuj `code_ide.key`**: polecenie zapisuje go poza repozytorium. Zrób kopię, bo po zmianie klucza każdy użytkownik musi zaakceptować repozytorium od nowa.
-5. Użytkownicy dodają je w **Przeglądaj pluginy → Repozytoria → Dodaj repozytorium**, wpisując `autor/repozytorium`. Widzą Twój odcisk i go akceptują.
+5. Użytkownicy dodają je w **Przeglądaj rozszerzenia → Repozytoria → Dodaj repozytorium**, wpisując `autor/repozytorium`. Widzą Twój odcisk i go akceptują.
 
 Aktualizacja: zmień pliki, podnieś `version` w manifeście, ponownie uruchom `sign.py` i wypchnij zmiany.
 
@@ -506,18 +506,18 @@ Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [plugins/R
 
 ### Co nowego
 #### 3.3.0 „Typecase”
-- **Przeglądaj pluginy** – wyszukiwanie, instalacja i aktualizacja pluginów Code IDE oraz z repozytoriów innych autorów; każde repozytorium jest podpisane, a jego certyfikat najpierw akceptujesz.
+- **Przeglądaj rozszerzenia** – wyszukiwanie, instalacja i aktualizacja rozszerzeń Code IDE oraz z repozytoriów innych autorów; każde repozytorium jest podpisane, a jego certyfikat najpierw akceptujesz.
 - **Motywy i ustawienia** – wybór, tworzenie i edycja motywów w jednej grupie, każda czcionka pokazana własnym krojem, ustawienia w kartach.
 - **Końce linii** pliku zostają przy zapisie; **Nie wygaszaj ekranu** zastępuje tryb „Nie Zasłaniaj”.
-- **APK mniejszy o 4%.** Starter pack, Preset i Visual Impressions zastąpiły nowe pluginy – stare najpierw usuń.
+- **APK mniejszy o 4%.** Starter pack, Preset i Visual Impressions zastąpiły nowe rozszerzenia – stare najpierw usuń.
 
 <details>
 <summary>Starsze wersje: 3.2.0 – 2.0.0</summary>
 
 #### 3.2.0 „Typecase”
-- **Czcionki Google w pluginach** pobierają się i są sprawdzane przy instalacji, z postępem i konkretnym powodem błędu; działają też te, których nie mają Usługi Google Play (np. Geom).
-- **Komentarz (Ctrl+/)** znów działa w każdym języku, który ma komentarze, także w składniach z pluginów.
-- **APK mniejszy o 11%** – 19 rzadkich języków jest w pluginie [Rare languages](docs/plugins/rare-languages.zip); bez niego takie pliki nie mają kolorów.
+- **Czcionki Google w rozszerzeniach** pobierają się i są sprawdzane przy instalacji, z postępem i konkretnym powodem błędu; działają też te, których nie mają Usługi Google Play (np. Geom).
+- **Komentarz (Ctrl+/)** znów działa w każdym języku, który ma komentarze, także w składniach z rozszerzeń.
+- **APK mniejszy o 11%** – 19 rzadkich języków jest w rozszerzeniu [Rare languages](docs/plugins/rare-languages.zip); bez niego takie pliki nie mają kolorów.
 
 #### 3.1.0 „Typecase”
 - **Podglądy** – Markdown napisany od nowa, JSON jako zwijane drzewo, CSV jako tabela.
@@ -525,7 +525,7 @@ Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [plugins/R
 - **APK mniejszy o 22%** z tymi samymi językami; poprawki zapisu plików otwartych z innych aplikacji, ponownie otwieranych kart i cofania.
 
 #### 3.0.0 „Typecase”
-- **Pluginy** – motywy, czcionki, składnie, snippety i bloki kodu w jednym ZIP-ie; własne można wyeksportować. Pojedynczych plików JSON, XML i czcionek już się nie importuje; wszystko dodane w 2.x zostaje.
+- **Rozszerzenia** – motywy, czcionki, składnie, snippety i bloki kodu w jednym ZIP-ie; własne można wyeksportować. Pojedynczych plików JSON, XML i czcionek już się nie importuje; wszystko dodane w 2.x zostaje.
 - **Podgląd** Markdown i SVG w aplikacji; HTML otwiera się w przeglądarce.
 - **Wygląd** – przełączniki, przyciski i ramki w kolorze systemu.
 
