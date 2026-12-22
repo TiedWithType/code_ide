@@ -19,9 +19,14 @@
 
 **Code IDE** is a code and text editor for Android: tabs, syntax highlighting for 220 languages, Emmet, your own snippets and code blocks, regex search and replace, themes with a colour for every syntax token, and any storage through the system folder picker. It started as a modified build of DroidEdit (André Restivo); since 2.0.0 it is an app of its own, written in Kotlin (`com.code.ide`).
 
+### 3.1.0 “Typecase”
+- **Previews** – Markdown rewritten, JSON as a foldable tree, CSV as a table.
+- **Indentation** from Settings (tab or 1–9 spaces) applies everywhere, also to pasted code.
+- **22% smaller APK** with the same languages; fixes for saving files opened from other apps, reopened tabs and undo.
+
 ### 3.0.0 “Typecase”
 - **Plugins** – themes, fonts, syntax modes, snippets and code blocks in one ZIP; export your own. Single JSON, XML and font files are no longer imported; everything added in 2.x stays.
-- **Preview** of Markdown, SVG, JSON (tree) and CSV (table) inside the app; HTML opens in the browser.
+- **Preview** of Markdown and SVG inside the app; HTML opens in the browser.
 - **Look** – switches, buttons and frames in the system colour.
 
 ### 2.0.0 “Quill”
@@ -72,9 +77,14 @@ Sources of one release: `android/<version>/` (`build.sh`, `patches/apply.py`, Ko
 
 **Code IDE** to edytor kodu i tekstu na Androida: karty, kolorowanie składni 220 języków, Emmet, własne snippety i bloki kodu, szukanie i zamiana z wyrażeniami regularnymi, motywy z kolorem dla każdego tokenu składni i dowolna pamięć przez systemowy wybór folderu. Powstał jako zmodyfikowany DroidEdit (André Restivo); od 2.0.0 to osobna aplikacja napisana w Kotlinie (`com.code.ide`).
 
+### 3.1.0 „Typecase”
+- **Podglądy** – Markdown napisany od nowa, JSON jako zwijane drzewo, CSV jako tabela.
+- **Wcięcia** z Ustawień (tabulator albo 1–9 spacji) działają wszędzie, także przy wklejaniu kodu.
+- **APK mniejszy o 22%** z tymi samymi językami; poprawki zapisu plików otwartych z innych aplikacji, ponownie otwieranych kart i cofania.
+
 ### 3.0.0 „Typecase”
 - **Pluginy** – motywy, czcionki, składnie, snippety i bloki kodu w jednym ZIP-ie; własne można wyeksportować. Pojedynczych plików JSON, XML i czcionek już się nie importuje; wszystko dodane w 2.x zostaje.
-- **Podgląd** Markdown, SVG, JSON (drzewo) i CSV (tabela) w aplikacji; HTML otwiera się w przeglądarce.
+- **Podgląd** Markdown i SVG w aplikacji; HTML otwiera się w przeglądarce.
 - **Wygląd** – przełączniki, przyciski i ramki w kolorze systemu.
 
 ### 2.0.0 „Quill”

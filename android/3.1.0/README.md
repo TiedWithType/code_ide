@@ -1,6 +1,6 @@
 # Code IDE 3.1.0 “Typecase”
 
-Baza: Release v3.0.0. Zakres: `progress/current.json`. Build testowy po audycie: SHA-256 `166619b65428a4d7b7f3f80c6864c4318fed8d0b12cfb264ca32bca2b4bc306c` (`check_apk.sh` OK; `DEVICE_TESTS.psv` 1–5 i 7–10 potwierdzone na poprzednim buildzie `f4eb7fe9…`, 11–16 na urządzeniu niesprawdzone).
+Baza: Release v3.0.0. Zakres: `progress/current.json`. Build testowy po audycie: SHA-256 `166619b65428a4d7b7f3f80c6864c4318fed8d0b12cfb264ca32bca2b4bc306c` (`check_apk.sh` OK; `DEVICE_TESTS.psv` 1–5 i 7–10 potwierdzone na buildzie `f4eb7fe9…`, 11–16 na tym; punkt 6, ekran nowej wersji, niesprawdzony – przeniesiony do 3.2.0).
 
 - **HELP-VER** – numer i nazwa kodowa w pomocy zawsze z `VERSION` i `CODENAME` (`help_version` w `apply.py`); 3.0.0 pokazywało na stronie głównej “Quill”. `check_apk.sh` porównuje oba w gotowym APK.
 - **MD-VIEW** – jeden pełny ekran (`PreviewActivity`) dla podglądu `.md` i opisu zmian; opis zmian ma na dole „OK” (zainstalowana wersja) albo „Aktualizuj” (nowa). Wyjście bez aktualizacji zastępuje dawne „Odrzuć”. Okno `ReleaseNotes.kt` usunięte.

@@ -28,7 +28,7 @@
   "done": false
  },
  "step_22": {
-  "desc": "AUD6 (odroczone z audytu 3.1.0, 2026-12-22). Rozmiar: teksty z resources.arsc do skompresowanego zasobu ok. 55–65 KB (duża przebudowa); ikony wektorowe w jednym zasobie 15–25 KB; aapt2 --shorten-resource-paths 4–6 KB; classes.dex i classes2.dex (klasy R) 4–5 KB; rzadkie tryby składni poza APK jako plugin do pobrania (do decyzji). Inne, niskie: build.yml – suma SHA-256 Buna przypięta w workflow i bun z npm z integralnością; emulator-smoke.yml – podpis kluczem wydania z dowolnej gałęzi; progress.py gate – czy kroki dotyczą wydawanej wersji; SafFileSystem.resolve przy nieaktualnym documentId; LeftDrawerManager.clearFiles – anulowanie listowania bez onRefreshComplete; test hosta PluginStore state.json.bad",
+  "desc": "AUD6 (odroczone z audytu 3.1.0, 2026-12-22). Rozmiar: teksty z resources.arsc do skompresowanego zasobu ok. 55–65 KB (duża przebudowa); ikony wektorowe w jednym zasobie 15–25 KB; aapt2 --shorten-resource-paths 4–6 KB; classes.dex i classes2.dex (klasy R) 4–5 KB. Inne, niskie: build.yml – suma SHA-256 Buna przypięta w workflow i bun z npm z integralnością; emulator-smoke.yml – podpis kluczem wydania z dowolnej gałęzi; progress.py gate – czy kroki dotyczą wydawanej wersji; SafFileSystem.resolve przy nieaktualnym documentId; LeftDrawerManager.clearFiles – anulowanie listowania bez onRefreshComplete; test hosta PluginStore state.json.bad",
   "done": false
  }
 }
