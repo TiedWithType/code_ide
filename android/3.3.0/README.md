@@ -2,6 +2,8 @@
 
 Baza: Release v3.2.0. Zakres: `progress/current.json`. Build testowy 10 (`3.3.0_revision-743381f1`): 732 607 B (3.2.0: 759 808 B, −4%), SHA-256 `8eac4dd2c2d0f82c9df86b23dccb8ddb05c667e522df1759aeacea18a6465e63`; punkty 1–36 potwierdzone na telefonie (`DEVICE_TESTS.psv`).
 
+Wydany APK (CI, tag `v3.3.0` = `b0ea96f`): 732 607 B, SHA-256 `5c3457ae6bef022471d0bc8c1b96ceced6b199b98ca493ce22d4550aacf14740`.
+
 - **PLUG-ORG** – pluginy w `plugins/<grupa>/<nazwa>/`, bez ZIP-ów; ręczny `config.json` (nazwa, opis, podpis autora, zapasowy autor), a `plugins/sign.py` znajduje manifesty i tworzy podpisany `files.json`. Snippety i bloki, motywy z czcionkami oraz paczki czcionek scalone. `docs/plugins/rare-languages.zip` zostaje pod starym adresem (link w Pomocy i opisie 3.2.0).
 - **PLUG-BROWSE**, **PLUG-REPOS** – `PluginCatalogActivity` (wyszukiwanie, filtr, instalacja, aktualizacje, repozytoria), `PluginCatalog` (adresy i spis), `PluginRepos` (pamięć podręczna, pobieranie), `Https` (wspólne z `Updater`).
 - **PLUG-DOC** – format manifestu i własnego repozytorium w `plugins/README.md` i w Pomocy, `plugins/template/`.
