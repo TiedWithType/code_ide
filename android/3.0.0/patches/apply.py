@@ -334,7 +334,7 @@ UPDATE_STRINGS = {
         'update_title': 'Updates', 'update_summary': 'Automatic updates, release notes, check now',
         'update_installed': 'Installed version',
         'update_release_notes': 'Release notes',
-        'update_mode': 'When an update is found', 'update_mode_ask': 'Ask (show changes)', 'update_mode_auto': 'Install automatically',
+        'update_mode': 'Mode', 'update_mode_ask': 'Manual', 'update_mode_auto': 'Automatic',
         'update_on_start': 'Check at startup', 'update_on_start_on': 'Once a day when the editor opens', 'update_on_start_off': 'Only on request',
         'update_check_now': 'Check now', 'update_never': 'Not checked yet', 'update_last': 'Last checked: %1$s',
         'update_checking': 'Checking…', 'update_up_to_date': 'Up to date (%1$s)', 'update_available': 'Version %1$s is available',
@@ -363,7 +363,7 @@ UPDATE_STRINGS = {
         'update_title': 'Aktualizacje', 'update_summary': 'Automatyczne aktualizacje, opis wydania, sprawdź teraz',
         'update_installed': 'Zainstalowana wersja',
         'update_release_notes': 'Opis wydania',
-        'update_mode': 'Gdy jest aktualizacja', 'update_mode_ask': 'Pytaj (pokaż zmiany)', 'update_mode_auto': 'Instaluj automatycznie',
+        'update_mode': 'Tryb', 'update_mode_ask': 'Manualny', 'update_mode_auto': 'Automatyczny',
         'update_on_start': 'Sprawdzaj przy starcie', 'update_on_start_on': 'Raz dziennie przy otwarciu edytora', 'update_on_start_off': 'Tylko na żądanie',
         'update_check_now': 'Sprawdź teraz', 'update_never': 'Jeszcze nie sprawdzano', 'update_last': 'Ostatnio: %1$s',
         'update_checking': 'Sprawdzanie…', 'update_up_to_date': 'Aktualna (%1$s)', 'update_available': 'Dostępna wersja %1$s',
@@ -454,6 +454,7 @@ FEATURE_STRINGS = {
         'snip_deleted_plugin': 'Deleted. The entry from the plugin %1$s is used now.', 'snip_deleted_own': 'Deleted. Your own entry is used now.',
         'snip_undo_stale': 'Cannot undo – the list has changed since then',
         # 3.0.0 eksport jako plugin
+        'font_system': 'System font',
         'plugin_export_title': 'Export as plugin', 'plugin_export_summary': 'Your themes, snippets and code blocks in one ZIP', 'plugin_export_action': 'Export', 'plugin_export_name': 'Name', 'plugin_export_author': 'Author',
         'plugin_export_version': 'Version', 'plugin_export_description': 'Description (optional)', 'plugin_export_themes': 'Themes',
         'plugin_export_snippets': 'Snippets', 'plugin_export_font': 'Font', 'plugin_export_syntax': 'Syntax',
@@ -530,6 +531,7 @@ FEATURE_STRINGS = {
         'snip_deleted_plugin': 'Usunięto. Teraz działa wpis z pluginu %1$s.', 'snip_deleted_own': 'Usunięto. Teraz działa Twój własny wpis.',
         'snip_undo_stale': 'Nie można cofnąć – lista zmieniła się od tego czasu',
         # 3.0.0 eksport jako plugin
+        'font_system': 'Czcionka systemowa',
         'plugin_export_title': 'Eksportuj jako plugin', 'plugin_export_summary': 'Twoje motywy, snippety i bloki kodu w jednym pliku ZIP', 'plugin_export_action': 'Eksportuj', 'plugin_export_name': 'Nazwa',
         'plugin_export_author': 'Autor', 'plugin_export_version': 'Wersja', 'plugin_export_description': 'Opis (opcjonalnie)',
         'plugin_export_themes': 'Motywy', 'plugin_export_snippets': 'Snippety', 'plugin_export_font': 'Czcionka', 'plugin_export_syntax': 'Składnia',
@@ -602,10 +604,9 @@ RENAME = {'values': {
                      'pref_font_face': 'Font',
                      'theme_copy_builtin': 'Copy theme…', 'theme_copy_builtin_summary': 'Start from one of the existing themes',
                      'pref_theme_summary': 'Choose a color theme',
+                     'update_mode': 'Mode', 'update_mode_ask': 'Manual', 'update_mode_auto': 'Automatic',
                      'update_no_release': 'No release published yet',  # CLEAN2: bez „kanału”
-                     'storage_summary': 'All-files access, folders from other apps, app storage and cache',  # STOR3
-                     'storage_app_note': 'The app’s private files folder; internal files (open tabs, fonts, temporary copies) are hidden. '
-                                         'Removed when the app is uninstalled or its data is cleared.'},  # STOR2
+                     'storage_summary': 'All-files access, folders from other apps, app storage and cache'},  # STOR3
           'values-pl': {
                         'external_preview_broser': 'Podgląd',
                         'snip_howto_markup': "Treść = skrót Emmet, a nie gotowy HTML: h1>span, ul>li*3, a[href=${1:#}]. Zmienne ze skrótu zapisuj jako <nazwa> w obu miejscach: skrót wc:<tag-name>, treść <tag-name>{${0}}. Skrót nie może być samą zmienną. Pola ${1:x} wstawiaj w {tekst} lub [atrybut]; ${0} = końcowy kursor; \\\\$ = znak $.",
@@ -615,10 +616,9 @@ RENAME = {'values': {
                         'pref_font_face': 'Czcionka',
                         'theme_copy_builtin': 'Kopiuj motyw…', 'theme_copy_builtin_summary': 'Zacznij od jednego z istniejących motywów',
                         'pref_theme_summary': 'Wybierz motyw kolorystyczny',
+                        'update_mode': 'Tryb', 'update_mode_ask': 'Manualny', 'update_mode_auto': 'Automatyczny',
                         'update_no_release': 'Brak opublikowanego wydania',
-                        'storage_summary': 'Dostęp do plików, foldery z innych aplikacji, pamięć aplikacji i podręczna',
-                        'storage_app_note': 'Prywatny folder plików Code IDE; pliki wewnętrzne (otwarte karty, czcionki, kopie robocze) są '
-                                            'ukryte. Usuwany przy odinstalowaniu aplikacji lub czyszczeniu jej danych.'}}
+                        'storage_summary': 'Dostęp do plików, foldery z innych aplikacji, pamięć aplikacji i podręczna'}}
 
 
 def esc_res(v):
@@ -635,7 +635,8 @@ custom_modes_remove custom_modes_remove_confirm custom_modes_save custom_modes_v
 custom_font_manage custom_font_manage_summary custom_font_empty custom_font_installed custom_modes_title custom_modes_summary custom_modes_empty custom_modes_installed
 snip_chip_tab snip_apply snip_export_all snip_export_fail snip_exported snip_import_all snip_import_fail_read snip_import_preview snip_import_skipped
 snip_import_summary snip_import_summary_blocks snip_imported snip_merge_keep snip_merge_keep_blocks snip_merge_overwrite snip_merge_overwrite_blocks
-snip_replace_all snip_replace_all_blocks""".split()
+snip_replace_all snip_replace_all_blocks
+storage_saf_empty storage_saf_rename_note storage_app_note""".split()
 
 
 def drop_strings(R):
@@ -743,6 +744,38 @@ NEW_ICONS = {   # Material „extension” (Ustawienia → Pluginy) i „upload�
 }
 
 
+POPUP_STYLES = {   # atrybut motywu → styl systemowy, z którego dziedziczy
+    'popupMenuStyle': 'Widget.DeviceDefault.PopupMenu', 'contextPopupMenuStyle': 'Widget.DeviceDefault.PopupMenu',
+    'actionOverflowMenuStyle': 'Widget.Material.PopupMenu.Overflow', 'listPopupWindowStyle': 'Widget.DeviceDefault.ListPopupWindow',
+    'spinnerStyle': 'Widget.DeviceDefault.Spinner', 'dropDownSpinnerStyle': 'Widget.DeviceDefault.Spinner',
+    'autoCompleteTextViewStyle': 'Widget.DeviceDefault.AutoCompleteTextView',
+}
+# odstęp 4×8 dp: róg podświetlonej pozycji leży dokładnie na łuku 20 dp, więc nie wystaje poza okno
+POPUP_BG = """<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="?android:colorBackgroundFloating"/>
+    <corners android:radius="20.0dip"/>
+    <padding android:left="4.0dip" android:top="8.0dip" android:right="4.0dip" android:bottom="8.0dip"/>
+</shape>
+"""
+
+
+def round_popups(R):
+    """POP1: listy rozwijane i menu podręczne z rogami jak karty na listach (20 dp)."""
+    (R/'res/drawable/popup_background.xml').write_text(POPUP_BG, encoding='utf-8')
+    p = R/'res/values/styles.xml'; s = rd(p)
+    items = styles = ''
+    for attr, parent in POPUP_STYLES.items():
+        name = 'App' + attr[0].upper() + attr[1:-5]
+        assert f'"{name}"' not in s and f'android:{attr}"' not in s, attr
+        items += f'        <item name="android:{attr}">@style/{name}</item>\n'
+        styles += (f'    <style name="{name}" parent="@android:style/{parent}">\n'
+                   '        <item name="android:popupBackground">@drawable/popup_background</item>\n    </style>\n')
+    s, n = re.subn(r'(<style name="AppTheme" [^>]*>\n)', lambda m: m.group(1) + items, s); assert n == 1
+    wr(p, s.replace('</resources>', styles + '</resources>'))
+    print(f'  okna podręczne: zaokrąglone tło w {len(POPUP_STYLES)} stylach')
+
+
 def main(root, patch):
     R, P = pathlib.Path(root), pathlib.Path(patch)
     repo = P.resolve().parents[2]
@@ -755,6 +788,7 @@ def main(root, patch):
     buf1_remove_smali(R)
     plugins_pack(R, repo)
     icon_weight(R)
+    round_popups(R)
     for n, d in NEW_ICONS.items(): (R/f'res/drawable/{n}.xml').write_text(ICON % d, encoding='utf-8')
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     (R/'assets/colorpicker/index.html').write_bytes((P/'assets/colorpicker/index.html').read_bytes())

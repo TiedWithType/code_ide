@@ -264,10 +264,17 @@ class EditorAssist private constructor(private val activity: Activity, private v
             }
         }
         popup?.dismiss()
-        val holder = FrameLayout(activity).apply { addView(card) }
+        val corner = dp(20).toFloat()   // jak karty na listach i menu podręczne
+        val holder = FrameLayout(activity).apply {
+            addView(card)
+            outlineProvider = object : android.view.ViewOutlineProvider() {
+                override fun getOutline(v: View, o: android.graphics.Outline) = o.setRoundRect(0, 0, v.width, v.height, corner)
+            }
+            clipToOutline = true
+        }
         val window = PopupWindow(holder, width, card.measuredHeight, false).apply {
             setBackgroundDrawable(GradientDrawable().apply {
-                cornerRadius = AppUi.radius(activity)
+                cornerRadius = corner
                 setColor(surface)
                 setStroke(dp(1), (secondary and 0x00FFFFFF) or 0x33000000)
             })

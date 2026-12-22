@@ -170,7 +170,7 @@ class Preferences : Activity() {
         FontUtils.selected(this)   // nazwa z 2.x („DM Mono”) → czcionka z pluginu
         val custom = CustomFonts.list(this)
         val plugin = Plugins.fonts(this)
-        val labels = listOf(FontTypes.DroidSans) + FontUtils.builtinNames(this) + plugin.map { it.label } + custom.map { CustomFonts.label(it) }
+        val labels = listOf(t("font_system")) + FontUtils.builtinNames(this) + plugin.map { it.label } + custom.map { CustomFonts.label(it) }
         val values = listOf(FontTypes.DroidSans) + FontUtils.builtinNames(this) + plugin.map { it.value } + custom.map { CustomFonts.PREFIX + it }
         choice("fontFace", FontTypes.DroidSans, "pref_font_face", "pref_select_font_face", labels.toTypedArray(), values.toTypedArray(),
             face = { FontUtils.getTypeface(this, values[it]) },

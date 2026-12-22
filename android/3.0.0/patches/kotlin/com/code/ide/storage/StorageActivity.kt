@@ -58,19 +58,16 @@ class StorageActivity : Activity() {
 
         header("storage_saf")
         val trees = SafTrees.list(this)
-        if (trees.isEmpty()) note(AppUi.text(this, "storage_saf_empty"))
         for (tree in trees) {
             row("ic_fs_saf", SafTrees.label(this, tree), SafTrees.describe(tree), action = "ic_assist_close",
                 onAction = { confirmRemove(tree) }) { rename(tree) }
         }
-        if (trees.isNotEmpty()) note(AppUi.text(this, "storage_saf_rename_note"))
         row("ic_fs_saf_add", AppUi.text(this, "file_system_saf_add"), AppUi.text(this, "storage_saf_add_summary")) {
             StorageAccess.pickTree(this, null)
         }
 
         header("storage_app")
         row("ic_fs_app", AppUi.text(this, "file_system_app"), filesDir.absolutePath, click = null)
-        note(AppUi.text(this, "storage_app_note"))
         // STOR3: zajętość liczona w tle, czyszczenie z potwierdzeniem
         val counting = AppUi.text(this, "storage_counting")
         val cache = row(null, AppUi.text(this, "storage_cache"), counting) { confirmClearCache() }
@@ -129,7 +126,7 @@ class StorageActivity : Activity() {
         val input = EditText(this).apply {
             setSingleLine()
             filters = arrayOf(android.text.InputFilter.LengthFilter(SafTrees.MAX_NAME))
-            hint = SafTrees.providerLabel(this@StorageActivity, tree)
+            hint = AppUi.text(this@StorageActivity, "theme_name")
             setText(SafTrees.label(this@StorageActivity, tree))
             selectAll()
         }
@@ -171,10 +168,6 @@ class StorageActivity : Activity() {
 
     private fun header(key: String) {
         list.addView(ListRows.header(this, AppUi.text(this, key)))
-    }
-
-    private fun note(text: String) {
-        list.addView(ListRows.note(this, text))
     }
 
     private fun row(icon: String?, title: String, sub: String?, action: String? = null, onAction: (() -> Unit)? = null,

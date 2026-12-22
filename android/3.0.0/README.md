@@ -28,9 +28,13 @@ sh tools/size_report.sh OUT.apk BAZA_2.7.0.apk
 - **Poprawki po APK 3 (telefon)**: motywy tylko do odczytu nie są w Kreatorze motywów (bez zmiany czcionki); wybór czcionki ogólnodostępnej nie dopisuje jej do czcionek motywu (`ThemeFonts.shared`); krótszy opis „Motyw”; przełączniki pluginów odświeżane w miejscu, więc animują się.
 - **CARD1 (karty w Ustawieniach)**: `ListRows.cards`/`cardItem` – wiersze i opisy między nagłówkami (albo `gap`) to grupa kart (`system_neutral1_800`, rogi 20/4 dp, fala przycięta do karty) w Ustawieniach i podstronach, Pluginach, Pamięci, eksporcie, Kreatorze i listach snippetów; w Edytorze opcje ułożone tematycznie; nieaktywny wiersz wygasza tylko zawartość.
 - **Pluginy w głównych Ustawieniach** pod Edytorem (`ic_plugin`); „Eksportuj jako plugin” jest wierszem pod importem (`ic_plugin_export`), bez menu „⋮”; podglądy „Własne czcionki” i „Własne tryby składni” usunięte.
+- **POP1 (okna podręczne)**: listy rozwijane, menu i podpowiedzi z rogami 20 dp jak karty (`round_popups` w `apply.py`, `EditorAssist`).
+- **Napisy**: „Czcionka systemowa” zamiast „System Default”, „Tryb: Manualny/Automatyczny” w Aktualizacjach, etykieta „Nazwa” w oknie nazwy folderu; Pamięć i foldery bez podpowiedzi.
 
 ## Testy
-APK 5: `Code.IDE-3.0.0-88697ee5-karty.apk` (1 072 528 B, SHA-256 `88697ee5d1833d964ebf844892425c95b76b68c7b148b011b8b9b5d1eb3b01b5`, baza Release v2.7.0): `check_apk.sh` wszystko OK (host 1912). Robolectric (klasy z repo, zasoby z APK 5): 13 ekranów Ustawień i podstron w kartach, przełącznik działa po dotknięciu wiersza, rozwijanie języka i grupy w listach. Urządzenie: niesprawdzone (`DEVICE_TESTS` 32–74).
+APK 6: `Code.IDE-3.0.0-389f9498-okna.apk` (1 072 607 B, SHA-256 `389f949873cc6ad2118f8c6f680dfa5e13de61693c29aeab4b178c5c2723b812`, baza Release v2.7.0): `check_apk.sh` wszystko OK (host 1912). Robolectric (zasoby z APK 6): Wygląd, Pamięć, Aktualizacje, listy „Czcionka” i „Tryb”, menu grupy, okno nazwy folderu. Urządzenie: niesprawdzone (`DEVICE_TESTS` 75–78).
+
+APK 5: `Code.IDE-3.0.0-88697ee5-karty.apk` (1 072 528 B, SHA-256 `88697ee5d1833d964ebf844892425c95b76b68c7b148b011b8b9b5d1eb3b01b5`, baza Release v2.7.0): `check_apk.sh` wszystko OK (host 1912). Robolectric (klasy z repo, zasoby z APK 5): 13 ekranów Ustawień i podstron w kartach, przełącznik działa po dotknięciu wiersza, rozwijanie języka i grupy w listach. Urządzenie: potwierdzone (`DEVICE_TESTS` 32–74).
 
 APK 4: `Code.IDE-3.0.0-db62e3c9-motywy.apk` (1 072 377 B, SHA-256 `db62e3c95a41baf62e82298bd512b679399d98dbffdedf36b5fe53e0a892b4c7`, baza Release v2.7.0): `check_apk.sh` wszystko OK (host 1912). Robolectric (klasy z repo, zasoby z APK 3): przełącznik zostaje tym samym widokiem, Kreator bez motywów readonly, wybór czcionki bez „(motyw)”. Urządzenie: niesprawdzone (`DEVICE_TESTS` 32–69).
 
