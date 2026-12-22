@@ -403,6 +403,38 @@ SHORTCUT_STRINGS = {
 FEATURE_STRINGS = {
     'values': {
         # 3.0.0: podgląd Markdown/SVG w aplikacji, usuwanie grupy z wpisami
+        # 3.0.0 ekran Pluginy i komunikaty importu
+        'plugins_title': 'Plugins', 'plugins_summary': 'Install, turn off and remove themes, fonts, syntax modes, snippets and code blocks',
+        'plugins_import': 'Import plugin (ZIP)', 'plugins_import_summary': 'One file with themes, fonts, syntax modes, snippets and code blocks',
+        'plugins_checking': 'Checking the plugin…', 'plugins_installed': 'Installed', 'plugins_integrated': 'built-in',
+        'plugins_missing': 'Turned off – missing syntax mode: %1$s', 'plugins_enabled': 'Turned on',
+        'plugins_enabled_summary': 'Off: its elements disappear from the lists but stay installed', 'plugins_themes': 'Themes', 'plugins_fonts': 'Fonts',
+        'plugins_syntax': 'Syntax modes', 'plugins_snippets': 'Emmet shortcuts', 'plugins_blocks': 'Code blocks', 'plugins_readonly': 'read-only',
+        'plugins_readonly_list': 'Read-only: %1$s', 'plugins_font_theme': 'used by a theme of this plugin', 'plugins_version': 'Version %1$s',
+        'plugins_remove': 'Remove plugin', 'plugins_remove_yes': 'Remove', 'plugins_remove_title': 'Remove the plugin “%1$s”?',
+        'plugins_remove_message': 'Everything it added is removed.', 'plugins_remove_changes': 'Your changes to its elements are removed too: %1$d.',
+        'plugins_also_off': 'These plugins will turn off: %1$s.', 'plugins_disable_title': 'Turn off the plugin “%1$s”?', 'plugins_disable': 'Turn off',
+        'plugins_item_remove_title': 'Remove “%1$s”?', 'plugins_removed': 'Removed: %1$s', 'plugins_save_failed': 'Could not save the change',
+        'plugins_install_title': 'Install the plugin?', 'plugins_update_title': 'Update the plugin?', 'plugins_older_title': 'Install an older version?',
+        'plugins_installed_version': 'Installed version: %1$s', 'plugins_will_miss': 'It will stay turned off until you add the syntax mode: %1$s.',
+        'plugins_conflicts': 'Shortcuts you already have: %1$d', 'plugins_merge': 'Merge – my entries stay, new ones are added',
+        'plugins_replace': 'Replace – entries from the plugin are used, mine return after it is removed', 'plugins_keep_edits': 'Keep my changes to the plugin',
+        'plugins_install': 'Install', 'plugins_update': 'Update', 'plugins_done': 'Plugin installed: %1$s', 'plugin_err_title': 'The plugin cannot be installed',
+        'plugin_err_read': 'Could not read the file.', 'plugin_err_save': 'Could not save the plugin. Check free space.',
+        'plugin_err_manifest_missing': 'There is no manifest.json in the ZIP (main folder or the only folder).',
+        'plugin_err_manifest_bad': 'manifest.json is invalid: %1$s',
+        'plugin_err_manifest_empty': 'manifest.json lists no themes, fonts, syntax modes, snippets or code blocks.',
+        'plugin_err_zip_bad': 'This is not a valid ZIP file.', 'plugin_err_zip_path': 'File name not allowed in the ZIP.',
+        'plugin_err_zip_duplicate': 'The same file is in the ZIP twice.', 'plugin_err_limit': 'Limit exceeded: %1$s',
+        'plugin_err_file_missing': 'The file from manifest.json is not in the ZIP.', 'plugin_err_file_type': 'Wrong file type in this folder.',
+        'plugin_err_name_bad': 'File name not allowed.', 'plugin_err_reserved': 'This name and author belong to a built-in plugin.',
+        'plugin_err_theme_bad': 'Invalid theme file.', 'plugin_err_font_unknown': 'The theme uses the font “%1$s”, which is not in manifest.json or in the app.',
+        'plugin_err_font_bad': 'The font cannot be loaded.', 'plugin_err_font_google': 'Invalid Google font entry: %1$s',
+        'plugin_err_mode_builtin': 'The app already has the syntax mode “%1$s”.', 'plugin_err_mode_taken': 'This syntax mode is already in: %1$s',
+        'plugin_err_mode_duplicate': 'Two files have the same syntax mode name: %1$s', 'plugin_err_mode_bad': 'Invalid syntax mode: %1$s',
+        'plugin_err_snippets_bad': 'Invalid snippets file. %1$s', 'plugin_limit_zip': 'ZIP file up to 32 MB', 'plugin_limit_unpacked': 'up to 64 MB after unpacking',
+        'plugin_limit_entries': 'up to 500 files', 'plugin_limit_themes': '32 themes', 'plugin_limit_syntax': '32 syntax modes', 'plugin_limit_fonts': '10 font files',
+        'plugin_limit_font_size': '5 MB per font', 'plugin_limit_snippets': '300 snippets and code blocks', 'plugin_limit_size': 'the file is too large',
         'plugin_legacy': 'Imported earlier', 'theme_readonly': 'Read-only theme – only its font can be changed.',
         'preview_title': 'Preview', 'preview_failed': 'Preview is unavailable – check Android System WebView',
         'preview_unsupported': 'Preview works for HTML, Markdown and SVG', 'preview_too_big': 'The document is too large to preview',
@@ -434,6 +466,39 @@ FEATURE_STRINGS = {
         'custom_modes_valid': 'Valid mode: %1$d rule sets, %2$d rules', 'custom_modes_save': 'Save', 'custom_modes_added': 'Mode %1$s added',
     },
     'values-pl': {
+        # 3.0.0 ekran Pluginy i komunikaty importu
+        'plugins_title': 'Pluginy', 'plugins_summary': 'Instaluj, wyłączaj i usuwaj motywy, czcionki, składnie, snippety i bloki kodu',
+        'plugins_import': 'Importuj plugin (ZIP)', 'plugins_import_summary': 'Jeden plik z motywami, czcionkami, składniami, snippetami i blokami kodu',
+        'plugins_checking': 'Sprawdzanie pluginu…', 'plugins_installed': 'Zainstalowane', 'plugins_integrated': 'wbudowany',
+        'plugins_missing': 'Wyłączony – brakuje składni: %1$s', 'plugins_enabled': 'Włączony',
+        'plugins_enabled_summary': 'Po wyłączeniu jego elementy znikają z list, ale plugin zostaje zainstalowany', 'plugins_themes': 'Motywy',
+        'plugins_fonts': 'Czcionki', 'plugins_syntax': 'Składnie', 'plugins_snippets': 'Skróty Emmet', 'plugins_blocks': 'Bloki kodu',
+        'plugins_readonly': 'tylko do odczytu', 'plugins_readonly_list': 'Tylko do odczytu: %1$s', 'plugins_font_theme': 'używana przez motyw z tego pluginu',
+        'plugins_version': 'Wersja %1$s', 'plugins_remove': 'Usuń plugin', 'plugins_remove_yes': 'Usuń', 'plugins_remove_title': 'Usunąć plugin „%1$s”?',
+        'plugins_remove_message': 'Zniknie wszystko, co dodał.', 'plugins_remove_changes': 'Znikną też Twoje zmiany w jego elementach: %1$d.',
+        'plugins_also_off': 'Wyłączą się pluginy: %1$s.', 'plugins_disable_title': 'Wyłączyć plugin „%1$s”?', 'plugins_disable': 'Wyłącz',
+        'plugins_item_remove_title': 'Usunąć „%1$s”?', 'plugins_removed': 'Usunięto: %1$s', 'plugins_save_failed': 'Nie udało się zapisać zmiany',
+        'plugins_install_title': 'Zainstalować plugin?', 'plugins_update_title': 'Zaktualizować plugin?', 'plugins_older_title': 'Zainstalować starszą wersję?',
+        'plugins_installed_version': 'Zainstalowana wersja: %1$s', 'plugins_will_miss': 'Pozostanie wyłączony, dopóki nie dodasz składni: %1$s.',
+        'plugins_conflicts': 'Skróty, które już masz: %1$d', 'plugins_merge': 'Scal – moje wpisy zostają, dochodzą nowe',
+        'plugins_replace': 'Zastąp – działają wpisy z pluginu, moje wrócą po jego usunięciu', 'plugins_keep_edits': 'Zachowaj moje zmiany w pluginie',
+        'plugins_install': 'Zainstaluj', 'plugins_update': 'Zaktualizuj', 'plugins_done': 'Zainstalowano plugin: %1$s',
+        'plugin_err_title': 'Nie można zainstalować pluginu', 'plugin_err_read': 'Nie udało się odczytać pliku.',
+        'plugin_err_save': 'Nie udało się zapisać pluginu. Sprawdź wolne miejsce.',
+        'plugin_err_manifest_missing': 'W pliku ZIP nie ma manifest.json (w folderze głównym albo w jedynym folderze).',
+        'plugin_err_manifest_bad': 'manifest.json jest niepoprawny: %1$s',
+        'plugin_err_manifest_empty': 'manifest.json nie wymienia żadnego motywu, czcionki, składni, snippetu ani bloku kodu.',
+        'plugin_err_zip_bad': 'To nie jest poprawny plik ZIP.', 'plugin_err_zip_path': 'Niedozwolona nazwa pliku w ZIP-ie.',
+        'plugin_err_zip_duplicate': 'Ten sam plik jest w ZIP-ie dwa razy.', 'plugin_err_limit': 'Przekroczony limit: %1$s',
+        'plugin_err_file_missing': 'Pliku z manifest.json nie ma w ZIP-ie.', 'plugin_err_file_type': 'Niewłaściwy typ pliku w tym folderze.',
+        'plugin_err_name_bad': 'Niedozwolona nazwa pliku.', 'plugin_err_reserved': 'Ta nazwa i autor należą do pluginu wbudowanego.',
+        'plugin_err_theme_bad': 'Niepoprawny plik motywu.', 'plugin_err_font_unknown': 'Motyw używa czcionki „%1$s”, której nie ma w manifest.json ani w aplikacji.',
+        'plugin_err_font_bad': 'Nie da się wczytać tej czcionki.', 'plugin_err_font_google': 'Niepoprawny wpis czcionki Google: %1$s',
+        'plugin_err_mode_builtin': 'Aplikacja ma już składnię „%1$s”.', 'plugin_err_mode_taken': 'Ta składnia jest już w: %1$s',
+        'plugin_err_mode_duplicate': 'Dwa pliki mają tę samą nazwę składni: %1$s', 'plugin_err_mode_bad': 'Niepoprawna składnia: %1$s',
+        'plugin_err_snippets_bad': 'Niepoprawny plik snippetów. %1$s', 'plugin_limit_zip': 'plik ZIP do 32 MB', 'plugin_limit_unpacked': 'po rozpakowaniu do 64 MB',
+        'plugin_limit_entries': 'do 500 plików', 'plugin_limit_themes': '32 motywy', 'plugin_limit_syntax': '32 składnie', 'plugin_limit_fonts': '10 plików czcionek',
+        'plugin_limit_font_size': '5 MB na czcionkę', 'plugin_limit_snippets': '300 snippetów i bloków kodu', 'plugin_limit_size': 'za duży plik',
         'plugin_legacy': 'Zaimportowane wcześniej', 'theme_readonly': 'Motyw tylko do odczytu – możesz zmienić tylko czcionkę.',
         'preview_title': 'Podgląd', 'preview_failed': 'Podgląd niedostępny – sprawdź Android System WebView',
         'preview_unsupported': 'Podgląd działa dla HTML, Markdown i SVG', 'preview_too_big': 'Dokument jest za duży na podgląd',
@@ -547,7 +612,19 @@ def esc_res(v):
     return v.replace('&', '&amp;').replace('<', '&lt;').replace("'", "\\'")
 
 
+def check_plugin_errors():
+    """Każdy klucz PluginError z Kotlina ma komunikat w obu językach (AppUi.text pokazałoby samą nazwę klucza)."""
+    keys = set()
+    for f in KOTLIN_SRC.glob('com/code/ide/plugin/*.kt'):
+        for call in re.findall(r'PluginError\((if \([^)]*\) "\w+" else "\w+"|"\w+")', rd(f)): keys.update(re.findall(r'"(\w+)"', call))
+    assert len(keys) > 15, keys
+    for d in ('values', 'values-pl'):
+        missing = sorted(k for k in keys if f'plugin_err_{k}' not in STRINGS[d])
+        assert not missing, (d, missing)
+
+
 def ensure_strings(R):
+    check_plugin_errors()
     added = renamed = 0
     for d in ('values', 'values-pl'):
         p = R/'res'/d/'strings.xml'; s = rd(p)
@@ -561,7 +638,9 @@ def ensure_strings(R):
     print(f'  napisy: +{added} (F4–F6, Ctrl+C/X/V/A, formatowanie JSON, NAV1, SYN2), zmienione {renamed} (m.in. opisy ekranów, które od 3.0.0 są podglądem)')
 
 
-ACTIVITIES = (('com.code.ide.preview.PreviewActivity', '@string/preview_title'),)
+KOTLIN_SRC = pathlib.Path(__file__).resolve().parent/'kotlin'
+ACTIVITIES = (('com.code.ide.preview.PreviewActivity', '@string/preview_title'),
+              ('com.code.ide.plugin.PluginsActivity', '@string/plugins_title'))
 
 def add_activities(R):
     """Nowe ekrany w manifeście: nieeksportowane, z tymi samymi configChanges co pozostałe."""

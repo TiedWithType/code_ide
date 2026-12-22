@@ -173,6 +173,7 @@ class Preferences : Activity() {
         number(FontUtils.SIZE_KEY, FontUtils.SIZE_DEFAULT, "pref_font_size", "pref_select_font_size")
         switch("infoPanel", false, "pref_info_panel", "pref_info_panel_active", "pref_info_panel_inactive")
         switch("lowProfile", false, "pref_low_profile", "pref_low_profile_active", "pref_low_profile_inactive")
+        link(null, "plugins_title", "plugins_summary") { startActivity(Intent(this, com.code.ide.plugin.PluginsActivity::class.java)) }
         link(null, "custom_font_manage", "custom_font_manage_summary") { open(FONTS) }   // FONTS1: osobny ekran jak własne tryby
         link(null, "custom_modes_title", "custom_modes_summary") { open(SYNTAX) }   // SYN2
     }

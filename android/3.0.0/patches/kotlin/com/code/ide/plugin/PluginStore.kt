@@ -36,6 +36,20 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
         val id get() = manifest.id
         val active get() = state.enabled && missing.isEmpty()
 
+        /** Snippety i bloki po zmianach użytkownika. */
+        val current get() = state.snippets ?: snippets
+
+        /** Liczba elementów, które zmienił, dodał albo usunął użytkownik. */
+        fun changes(): Int {
+            val now = current
+            val keys = LinkedHashSet<Pair<String, String>>()
+            for (d in listOf(snippets, now)) for ((mode, m) in d.snippets) m.keys.forEach { keys.add(mode to it) }
+            return state.themes.size + keys.count { (mode, k) ->
+                val a = snippets[mode, k]; val b = now[mode, k]
+                a == null || b == null || !same(a, b)
+            }
+        }
+
         /** Motywy po zmianach użytkownika; w motywie readonly działa tylko wybór czcionki. */
         fun themes(): Map<String, ThemeJson.Data> {
             val out = LinkedHashMap<String, ThemeJson.Data>()
@@ -118,6 +132,19 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
         return list().filter { it.id in ids }
     }
 
+    /** Działające pluginy, które wyłączy usunięcie trybu [mode] zaimportowanego w 2.x. */
+    fun dependentsOnLegacy(mode: String): List<Plugin> {
+        val nodes = list().map { node(it.content, it.state.enabled) }
+        val ids = PluginGraph.missing(nodes, provided() - mode).keys - PluginGraph.missing(nodes, provided()).keys
+        return list().filter { it.id in ids }
+    }
+
+    /** Tryby, których będzie brakować instalowanemu pluginowi (zainstaluje się, ale nieczynny). */
+    fun missing(staged: Staged): Set<String> {
+        val id = staged.content.manifest.id
+        return PluginGraph.missing(list().filter { it.id != id }.map { node(it.content, it.state.enabled) } + node(staged.content, true), provided())[id].orEmpty()
+    }
+
     private fun node(c: PluginContent, enabled: Boolean) = PluginGraph.Node(c.manifest.id, enabled, c.modes.keys, c.requires)
 
     // --- instalacja ---------------------------------------------------------------------------------------------
@@ -172,8 +199,6 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
         for ((mode, names) in edited.groups) for (g in names) if (base.groups[mode]?.contains(g) != true) out.addGroup(mode, g)
         return out
     }
-
-    private fun same(a: SnippetData.Entry, b: SnippetData.Entry) = a.body == b.body && a.group == b.group && a.kind == b.kind && a.readonly == b.readonly
 
     /** Usuwa plugin ze wszystkim, także ze zmianami użytkownika; zintegrowanego nie można usunąć. */
     @Synchronized
@@ -257,6 +282,8 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
     }.toString()
 
     companion object {
+        private fun same(a: SnippetData.Entry, b: SnippetData.Entry) = a.body == b.body && a.group == b.group && a.kind == b.kind && a.readonly == b.readonly
+
         private const val CONTENT = "content"
         private const val STATE = "state.json"
         private const val INDEX = "index.json"

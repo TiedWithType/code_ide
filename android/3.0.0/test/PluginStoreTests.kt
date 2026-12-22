@@ -65,8 +65,10 @@ fun pluginStore() {
 
         // zmiany użytkownika i aktualizacja
         val p = store.find(a)!!
+        eq("magazyn: bez zmian użytkownika", p.changes(), 0)
         store.setSnippets(a, p.snippets.copy().apply { put("html", "nowy", "p.moj", "", SnippetData.KIND_EMMET) })
         store.setTheme(a, "Nocny", ThemeJson.parse(theme(bg = "#222222")))
+        eq("magazyn: liczba zmian (wpis i motyw)", store.find(a)?.changes(), 2)
         store = open()
         eq("magazyn: zmiana wpisu zapisana", store.find(a)?.state?.snippets?.get("html", "nowy")?.body, "p.moj")
         eq("magazyn: zmiana motywu zapisana", store.find(a)?.themes()?.get("Nocny")?.background, 0xFF222222.toInt())
@@ -96,6 +98,9 @@ fun pluginStore() {
         store.remove(pa)
         eq("zależności: łańcuch wyłączony", listOf(pb, pc).map { store.find(it)?.active }, listOf(false, false))
         eq("zależności: powód", store.find(pb)?.missing, setOf("moda"))
+        store.stage(plugin("ModD", files = arrayOf("syntax/modd.xml" to mode("moda::MAIN")), fields = """"syntax":{"Mod D":"modd.xml"}""").inputStream(), own).let { d ->
+            eq("zależności: ostrzeżenie przed instalacją", store.missing(d), setOf("moda")); store.cancel(d)
+        }
         store.setEnabled(pc, false)
         install(plugin("ModA", "2", "syntax/moda.xml" to mode(), fields = """"syntax":{"Mod A":"moda.xml"}"""))
         eq("zależności: powrót włącza tylko te, których nie wyłączono ręcznie", listOf(pb, pc).map { store.find(it)?.active }, listOf(true, false))
@@ -112,6 +117,8 @@ fun pluginStore() {
             fun add(b: ByteArray) = l.stage(b.inputStream(), own).also { l.commit(it, false, false) }.content.manifest.id
             val p = add(plugin("Zależny", files = arrayOf("syntax/nowy.xml" to mode("stary::MAIN")), fields = """"syntax":{"Nowy":"nowy.xml"}"""))
             eq("2.x: zależność od starego trybu spełniona", l.find(p)?.active, true)
+            eq("2.x: usunięcie trybu wyłączy plugin", l.dependentsOnLegacy("stary").map { it.id }, listOf(p))
+            eq("2.x: usunięcie innego trybu nikogo nie wyłącza", l.dependentsOnLegacy("inny").size, 0)
             val e = try { add(plugin("Kolizja", files = arrayOf("syntax/stary.xml" to mode()), fields = """"syntax":{"S":"stary.xml"}""")); null } catch (e: PluginError) { e }
             eq("2.x: nazwa starego trybu zajęta", e?.key to e?.detail, "mode_taken" to "Zaimportowane wcześniej")
             val g = l.generation; legacy.clear(); l.invalidate()
