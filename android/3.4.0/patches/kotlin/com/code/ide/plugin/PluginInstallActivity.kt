@@ -3,7 +3,6 @@ package com.code.ide.plugin
 import android.app.AlertDialog
 import android.content.Context
 import android.os.Bundle
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
@@ -12,7 +11,6 @@ import android.widget.ProgressBar
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
-import android.widget.Toast
 import com.code.ide.emmet.SnippetText
 import com.code.ide.storage.FileTransferActivity
 import com.code.ide.theme.ThemeFonts
@@ -28,7 +26,6 @@ import java.io.IOException
  * zapis. Stan jest wspólny dla obu ekranów i czeka na decyzję w [staged], więc nie gubi go ani obrót, ani powrót do poprzedniego ekranu.
  */
 abstract class PluginInstallActivity : FileTransferActivity() {
-    protected lateinit var list: LinearLayout
     protected var dialog: AlertDialog? = null
     private var fetchViews: Pair<TextView, ProgressBar>? = null
 
@@ -46,8 +43,6 @@ abstract class PluginInstallActivity : FileTransferActivity() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        AppUi.homeBar(this)
-        list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         if (state != null && state.containsKey("replace")) replace = state.getBoolean("replace")
         keepEdits = state?.getBoolean("keepEdits", true) ?: true
         if (installs) live = this
@@ -72,11 +67,6 @@ abstract class PluginInstallActivity : FileTransferActivity() {
             if (isFinishing) drop(applicationContext)
         }
         super.onDestroy()
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == android.R.id.home) { finish(); return true }
-        return super.onOptionsItemSelected(item)
     }
 
     protected fun counts(c: Map<String, Int>): List<String> = PluginCatalog.TYPES.mapNotNull { k -> c[k]?.takeIf { it > 0 }?.let { t("plugins_$k") + ": " + it } }
@@ -252,13 +242,6 @@ abstract class PluginInstallActivity : FileTransferActivity() {
     // --- pomocnicze -------------------------------------------------------------------------------------------
 
     protected fun ask(b: AlertDialog.Builder) { dialog = AppUi.show(b) }
-    protected fun t(name: String) = AppUi.text(this, name)
-    protected fun t(name: String, vararg args: Any?) = AppUi.text(this, name, *args)
-    protected fun dp(v: Int) = Ui.dp(this, v)
-    protected fun toast(s: String) = Toast.makeText(applicationContext, s, Toast.LENGTH_LONG).show()
-    protected fun header(key: String) = list.addView(ListRows.header(this, t(key)))
-    protected fun row(icon: String?, title: String, sub: String?, widget: View? = null, click: (() -> Unit)? = null) =
-        list.addView(ListRows.row(this, icon, title, sub, widget, click = click).view)
 
     companion object {
         // import trwa dłużej niż ekran (obrót); wszystko poza wątkiem importu tylko na wątku interfejsu

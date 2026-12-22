@@ -6,8 +6,6 @@ import android.os.Bundle
 import android.provider.DocumentsContract
 import android.text.InputFilter
 import android.text.InputType
-import android.view.Gravity
-import android.view.MenuItem
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.Button
@@ -15,7 +13,6 @@ import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.Toast
 import com.code.ide.emmet.EmmetSnippets
 import com.code.ide.emmet.SnippetData
 import com.code.ide.storage.FileTransferActivity
@@ -52,14 +49,11 @@ class PluginExportActivity : FileTransferActivity() {
     private lateinit var fonts: List<File>
     private lateinit var modes: List<Pair<CustomModes.Entry, File>>
 
-    private fun t(key: String, vararg args: Any?) = AppUi.text(this, "plugin_export_$key", *args)
-    private fun dp(v: Int) = Ui.dp(this, v)
+    override val prefix = "plugin_export_"
     private val zip get() = File(cacheDir, "plugin-export.zip")
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        AppUi.homeBar(this)
-        AppUi.applyNavigationBar(this, AppUi.screenBackground(this))
         themes = Theme.own(this)
         snippets = EmmetSnippets.load(this)
         val owned = ThemeFonts.allOwned(this)   // czcionki z paczek motywów idą razem z motywem
@@ -86,8 +80,7 @@ class PluginExportActivity : FileTransferActivity() {
             modes.map { (e, _) -> Triple(MODE + e.name, e.label, listOf(t("syntax"), e.glob, e.firstLine).filter { it.isNotEmpty() }.joinToString(" · ")) })
         checked.retainAll(all)   // element mógł zniknąć przed odtworzeniem ekranu
 
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(ScrollView(this).apply { addView(content) }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+        val root = page(ScrollView(this).apply { addView(content) })
         ListRows.cards(sections)
         if (all.isEmpty()) { content.addView(ListRows.note(this, t("empty"))); ListRows.cards(content) }
         else {
@@ -99,9 +92,7 @@ class PluginExportActivity : FileTransferActivity() {
             description = field(content, "description", PluginExport.MAX_DESCRIPTION, value(STATE_DESCRIPTION, null), lines = 4)
             content.addView(sections)
             missing = state?.getStringArrayList(STATE_MISSING) ?: missing
-            val bar = LinearLayout(this).apply { gravity = Gravity.END; setPadding(dp(12), dp(8), dp(12), dp(12)) }
-            button = Ui.button(this, t("action"), AppUi.BTN_PRIMARY) { export() }.also { bar.addView(it, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT)) }
-            root.addView(bar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            button = Ui.button(this, t("action"), AppUi.BTN_PRIMARY) { export() }.also { root.addView(AppUi.bottomBar(this, it)) }
         }
         setContentView(root)
         AppUi.applyFont(root)
@@ -146,12 +137,6 @@ class PluginExportActivity : FileTransferActivity() {
             out.putString(key, edit.text.toString())
         out.putStringArrayList(STATE_CHECKED, ArrayList(checked))
         out.putStringArrayList(STATE_MISSING, missing)
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId != android.R.id.home) return super.onOptionsItemSelected(item)
-        finish()
-        return true
     }
 
     // --- eksport ------------------------------------------------------------------------------------------------
@@ -261,7 +246,6 @@ class PluginExportActivity : FileTransferActivity() {
         AppUi.show(AlertDialog.Builder(this).setMessage(text).setPositiveButton(android.R.string.ok, null))
     }
 
-    private fun toast(text: String) = Toast.makeText(applicationContext, text, Toast.LENGTH_LONG).show()
 
     companion object {
         /** Odwołanie do motywu własnego (`own:<id>`): tylko on jest zaznaczony. */

@@ -1,5 +1,6 @@
 package com.code.ide.emmet
 
+import com.code.ide.ui.Screen
 import android.app.Activity
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -7,11 +8,8 @@ import android.text.SpannableStringBuilder
 import android.util.TypedValue
 import com.code.ide.theme.Theme
 import com.code.ide.theme.ThemeCard
-import android.text.Editable
 import android.text.InputType
-import android.text.TextWatcher
 import android.view.Gravity
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
@@ -23,9 +21,10 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
-import android.widget.Toast
 import java.io.IOException
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.BackHook
+import com.code.ide.ui.MaxHeightScroll
 import com.code.ide.ui.Ui
 
 /**
@@ -35,7 +34,7 @@ import com.code.ide.ui.Ui
  * Wpis z pluginu ma na górze jego nazwę i zapisuje się w stanie pluginu; tylko do odczytu – ten sam układ bez zapisu i usuwania.
  * Extras: mode, shortcut (null = nowy), group.
  */
-abstract class SnippetEditActivity : Activity() {
+abstract class SnippetEditActivity : Screen() {
     /** true = blok kodu, false = skrót Emmet. */
     protected abstract val isBlock: Boolean
 
@@ -45,8 +44,6 @@ abstract class SnippetEditActivity : Activity() {
     /** Podgląd i ostrzeżenia zależne od rodzaju; wywoływane po każdej zmianie treści/języka. */
     protected abstract fun refreshPreview(mode: String)
 
-    /** Przyciski wstawiania pól: (napis, wstawiany tekst). */
-    protected abstract fun inserts(mode: String): List<Pair<String, String>>
     /** Krótki opis „co i jak” pod polem treści (klucz napisu snip_*). */
     protected abstract fun howtoKey(mode: String): String
 
@@ -67,7 +64,6 @@ abstract class SnippetEditActivity : Activity() {
     private lateinit var groupAdapter: ArrayAdapter<String>
     protected lateinit var keyEdit: EditText
     protected lateinit var bodyEdit: EditText
-    private lateinit var chips: LinearLayout
     private lateinit var howto: TextView
     private lateinit var warnText: TextView
     protected lateinit var previewLabel: TextView
@@ -77,7 +73,7 @@ abstract class SnippetEditActivity : Activity() {
     private lateinit var saveButton: Button
     private var readonly = false
     protected lateinit var theme: Theme
-    protected val handler = com.code.ide.ui.Ui.main
+    protected val handler = Ui.main
     private val highlightRun = Runnable { highlightNow() }
     private var issues: List<BlockSyntax.Issue> = emptyList()
     private var confirmedLint = false
@@ -85,13 +81,12 @@ abstract class SnippetEditActivity : Activity() {
     private var warnedDiscard = false
     private var armedDelete = false
 
-    protected fun t(key: String) = SnippetText.t(this, key)
-    protected fun dp(v: Int) = Ui.dp(this, v)
+    override val prefix = "snip_"
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         // wstecz zawsze przez onBackPressed (panel/podgląd/niezapisane zmiany) – też przy przewidywanym geście
-        com.code.ide.ui.BackHook(this) { @Suppress("DEPRECATION") onBackPressed() }.set(true)
+        BackHook(this) { @Suppress("DEPRECATION") onBackPressed() }.set(true)
         val layers = EmmetSnippets.layers(this)
         data = layers.effective   // tylko do odczytu; zapis na świeżych danych (EmmetSnippets.edit)
         val m = intent.getStringExtra("mode")
@@ -101,7 +96,6 @@ abstract class SnippetEditActivity : Activity() {
         if (existing == null) origKey = null
         readonly = existing?.readonly == true
         title = t(if (readonly) "readonly" else if (existing != null) editTitleKey else addTitleKey)
-        AppUi.homeBar(this)
 
         val secondary = Ui.appColor(this, "text_secondary", Ui.secondary(this))
         theme = Theme.current(this)
@@ -114,7 +108,7 @@ abstract class SnippetEditActivity : Activity() {
         fun add(v: View, top: Int = gap) = box.addView(v, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = top })
 
         val plugin = origKey?.let { layers.origin(origMode, it) }
-        if (plugin != null) add(Ui.text(this, SnippetText.f(this, if (readonly) "from_plugin" else "from_plugin_edit", plugin.name), 13f, false, secondary), 0)
+        if (plugin != null) add(Ui.text(this, t(if (readonly) "from_plugin" else "from_plugin_edit", plugin.name), 13f, false, secondary), 0)
 
         languages = languageList(origMode)
         spinner = Spinner(this)
@@ -165,33 +159,18 @@ abstract class SnippetEditActivity : Activity() {
 
         warnText = Ui.text(this, t("warn_fields"), 13f, false, Ui.appColor(this, "warning", -0x3da200)).apply { visibility = View.GONE }
         add(warnText, dp(10))
-        chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        add(chips, dp(10))
         howto = Ui.text(this, "", 13f, false, secondary)
         add(howto, dp(6))
         previewLabel = Ui.text(this, t("preview"), 13f, true, secondary)
         add(previewLabel, gap + dp(6))
         // podgląd w tej samej karcie co podgląd motywu; wysokość ograniczona, dłuższy wynik przewijany
         previewCard = ThemeCard(this)
-        previewScroll = com.code.ide.ui.MaxHeightScroll(this, 220).apply { addView(previewCard) }
+        previewScroll = MaxHeightScroll(this, 220).apply { addView(previewCard) }
         add(previewScroll, dp(6))
 
-        val bar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(p, dp(6), p, dp(6))
-            setBackgroundColor(screenBg)
-            isBaselineAligned = false   // BTN1d: przyciski w jednej linii (wyrównanie do linii bazowej przesuwało „Usuń”)
-            gravity = android.view.Gravity.CENTER_VERTICAL
-        }
-        val weight = { LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(6); marginEnd = dp(6) } }
         // BTN1e: kolejność jak w oknach i edytorze motywu – Anuluj, (Usuń), główny po prawej
-        bar.addView(Ui.button(this, t("cancel"), AppUi.BTN_OUTLINED) { finish() }, weight())
-        if (existing != null) {
-            deleteButton = Ui.button(this, t(deleteKey), AppUi.BTN_DESTRUCTIVE) { delete() }
-            bar.addView(deleteButton, weight())
-        }
+        if (existing != null) deleteButton = Ui.button(this, t(deleteKey), AppUi.BTN_DESTRUCTIVE) { delete() }
         saveButton = Ui.button(this, t("save"), AppUi.BTN_PRIMARY) { save() }
-        bar.addView(saveButton, weight())
 
         if (readonly) {
             spinner.isEnabled = false
@@ -203,13 +182,8 @@ abstract class SnippetEditActivity : Activity() {
         }
 
         val scroll = ScrollView(this).apply { isFillViewport = true; addView(box) }
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-            if (readonly) return@apply   // podgląd bez paska przycisków
-            addView(View(this@SnippetEditActivity).apply { setBackgroundColor(AppUi.DIVIDER) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1))
-            addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))   // przyciski na dole ekranu
-        }
+        val root = page(scroll)
+        if (!readonly) root.addView(AppUi.bottomBar(this, *listOfNotNull(Ui.button(this, t("cancel"), AppUi.BTN_OUTLINED) { finish() }, deleteButton, saveButton).toTypedArray()))
         setContentView(root)
         AppUi.applyFont(root)
 
@@ -220,17 +194,7 @@ abstract class SnippetEditActivity : Activity() {
         refreshGroups()
         refresh()
         initialSignature = signature()
-        val watcher = object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun afterTextChanged(s: Editable?) {
-                warnedDiscard = false
-                resetConfirm()
-                refresh()
-            }
-        }
-        keyEdit.addTextChangedListener(watcher)
-        bodyEdit.addTextChangedListener(watcher)
+        for (v in listOf(keyEdit, bodyEdit)) Ui.onText(v) { warnedDiscard = false; resetConfirm(); refresh() }
     }
 
     /** Podgląd wpisu, którego już nie ma (plugin wyłączony albo usunięty), się zamyka; zaczęta edycja zostaje i zapisze się jako własna. */
@@ -252,9 +216,6 @@ abstract class SnippetEditActivity : Activity() {
     /** Przyciski wstawiania, podpowiedzi, ostrzeżenia i podgląd zależne od języka i treści. */
     protected fun refresh() {
         val mode = selectedMode()
-        chips.removeAllViews()
-        for ((label, value) in inserts(mode)) chips.addView(Ui.button(this, label) { insert(value) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        chips.visibility = if (chips.childCount == 0) View.GONE else View.VISIBLE
         howto.text = t(howtoKey(mode))
         howto.visibility = if (readonly) View.GONE else View.VISIBLE
         bodyEdit.hint = t(if (isBlock) "body_block" else "body")
@@ -286,7 +247,7 @@ abstract class SnippetEditActivity : Activity() {
         }
     }
 
-    private fun message(i: BlockSyntax.Issue): String = i.arg?.let { SnippetText.f(this, i.key, it) } ?: t(i.key)
+    private fun message(i: BlockSyntax.Issue): String = i.arg?.let { t(i.key, it) } ?: t(i.key)
 
     protected fun vars(): List<String> = CodeBlocks.pattern(keyEdit.text.toString().trim())?.names ?: emptyList()
 
@@ -329,13 +290,6 @@ abstract class SnippetEditActivity : Activity() {
         saveButton.text = t("save")
     }
 
-    private fun insert(value: String) {
-        val a = maxOf(0, bodyEdit.selectionStart)
-        val b = maxOf(0, bodyEdit.selectionEnd)
-        bodyEdit.text.replace(minOf(a, b), maxOf(a, b), value)
-        bodyEdit.requestFocus()
-    }
-
     private fun signature() = selectedMode() + "\u0000" + selectedKind() + "\u0000" + SnippetData.cleanGroup(groupEdit.text.toString()) +
         "\u0000" + keyEdit.text.toString().trim() + "\u0000" + bodyEdit.text.toString()
 
@@ -352,13 +306,13 @@ abstract class SnippetEditActivity : Activity() {
         if (issues.isNotEmpty() && !confirmedLint) {
             confirmedLint = true
             saveButton.text = t("save_anyway")
-            Toast.makeText(this, t("lint_review"), Toast.LENGTH_LONG).show()
+            toast(t("lint_review"))
             return
         }
         val sameSlot = origKey != null && mode == origMode && key == origKey
         val now = EmmetSnippets.layers(this)
         if (now.effective[mode, key] != null && !sameSlot) {
-            keyEdit.error = now.origin(mode, key)?.let { SnippetText.f(this, "err_dup_plugin", it.name) } ?: t("err_dup")
+            keyEdit.error = now.origin(mode, key)?.let { t("err_dup_plugin", it.name) } ?: t("err_dup")
             keyEdit.requestFocus(); return
         }
         val old = origKey
@@ -371,7 +325,7 @@ abstract class SnippetEditActivity : Activity() {
         } catch (e: IOException) {
             bodyEdit.error = t(e.message ?: "err_save"); return
         }
-        Toast.makeText(this, t("saved"), Toast.LENGTH_SHORT).show()
+        toast(t("saved"))
         finish()
     }
 
@@ -385,12 +339,12 @@ abstract class SnippetEditActivity : Activity() {
         }
         try {
             if (EmmetSnippets.edit(this) { it.remove(origMode, key) }.rejected.isNotEmpty()) {
-                Toast.makeText(this, t("readonly_kept"), Toast.LENGTH_LONG).show(); return
+                toast(t("readonly_kept")); return
             }
         } catch (e: IOException) {
-            Toast.makeText(this, t(e.message ?: "err_save"), Toast.LENGTH_LONG).show(); return
+            toast(t(e.message ?: "err_save")); return
         }
-        Toast.makeText(this, SnippetText.deleted(this, origMode, key), Toast.LENGTH_SHORT).show()
+        toast(SnippetText.deleted(this, origMode, key))
         finish()
     }
 
@@ -408,17 +362,9 @@ abstract class SnippetEditActivity : Activity() {
     override fun onBackPressed() {
         if (signature() != initialSignature && !warnedDiscard) {
             warnedDiscard = true
-            Toast.makeText(this, t("discard_hint"), Toast.LENGTH_SHORT).show()
+            toast(t("discard_hint"))
             return
         }
         @Suppress("DEPRECATION") super.onBackPressed()
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            android.R.id.home -> @Suppress("DEPRECATION") onBackPressed()
-            else -> return super.onOptionsItemSelected(item)
-        }
-        return true
     }
 }

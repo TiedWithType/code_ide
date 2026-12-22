@@ -273,10 +273,7 @@ object FileActions {
             val changedPath = d.getFile()?.getPath() != file.getPath()
             if (!overwrite && changedPath) return FileExistsTask(a, fs, file, object : FileExistsListener {
                 override fun fileExists() {
-                    AppUi.show(AppUi.destructiveTitle(AlertDialog.Builder(a), AppUi.text(a, "file_management_file_exists"))
-                        .setMessage(AppUi.text(a, "file_management_file_exists_msg"))
-                        .setPositiveButton(AppUi.text(a, "file_management_overwrite")) { _, _ -> overwrite = true; execute() }
-                        .setNegativeButton(AppUi.text(a, "generic_cancel"), null))
+                    AppUi.confirm(a, AppUi.text(a, "file_management_file_exists"), AppUi.text(a, "file_management_file_exists_msg"), AppUi.text(a, "file_management_overwrite")) { overwrite = true; execute() }
                 }
                 override fun noSuchFile() { overwrite = true; execute() }
             }).execute()

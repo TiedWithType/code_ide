@@ -1,16 +1,14 @@
 package com.code.ide.preview
 
+import com.code.ide.ui.Screen
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
-import android.view.MenuItem
 import android.view.ViewGroup
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
-import android.widget.LinearLayout
-import android.widget.Toast
 import com.code.ide.help.AssetPages
 import com.code.ide.syntax.Token
 import com.code.ide.theme.Theme
@@ -25,7 +23,7 @@ import java.io.InputStream
  * Podgląd Markdown, SVG, JSON (drzewo) i CSV (tabela) w aplikacji (także niezapisanych zmian) oraz opis zmian wydania – ten sam ekran z przyciskiem na dole
  * ([Button]). WebView bez JavaScriptu, plików i sieci. Strona i obrazy z folderu dokumentu są podawane z [WebResourceResponse] pod adresem [BASE]; linki http(s) otwiera przeglądarka.
  */
-class PreviewActivity : Activity() {
+class PreviewActivity : Screen() {
     /** Treść przekazywana w pamięci: Intent nie mieści dużych dokumentów. Po zabiciu procesu ekran się zamyka. */
     class Source(val kind: ContentPreview.Kind, val title: String, val text: CharSequence, val dir: File?, val button: Button? = null)
 
@@ -41,11 +39,10 @@ class PreviewActivity : Activity() {
         used = state?.getBoolean(USED) == true
         source = pending ?: return finish()
         title = source.title
-        AppUi.homeBar(this)
         try {
             open()
         } catch (e: RuntimeException) {   // brak albo aktualizacja Android System WebView
-            Toast.makeText(applicationContext, AppUi.text(this, "preview_failed"), Toast.LENGTH_LONG).show()
+            toast(t("preview_failed"))
             finish()
         }
     }
@@ -69,14 +66,9 @@ class PreviewActivity : Activity() {
             loadUrl(BASE)
         }
         val button = source.button ?: return setContentView(view)
-        setContentView(LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+        setContentView(page(view).apply {
             setBackgroundColor(colors[0])
-            addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-            val side = Ui.dp(context, 24)
-            val gap = Ui.dp(context, 12)
-            addView(Ui.button(context, button.label, AppUi.BTN_PRIMARY) { used = true; if (button.click(this@PreviewActivity)) finish() },
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(side, gap, side, gap) })
+            addView(AppUi.bottomBar(context, Ui.button(context, button.label, AppUi.BTN_PRIMARY) { used = true; if (button.click(this@PreviewActivity)) finish() }))
             AppUi.applyFont(this)
         })
     }
@@ -84,12 +76,6 @@ class PreviewActivity : Activity() {
     override fun onSaveInstanceState(state: Bundle) {
         super.onSaveInstanceState(state)
         state.putBoolean(USED, used)
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId != android.R.id.home) return super.onOptionsItemSelected(item)
-        finish()
-        return true
     }
 
     override fun onDestroy() {

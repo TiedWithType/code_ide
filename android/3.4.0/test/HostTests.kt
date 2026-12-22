@@ -93,6 +93,14 @@ fun snippetData() {
         "snippets":{"css":{"bx":{"body":"box-sizing: border-box;","group":"Moje"}},"kotlin":{"f":{"body":"fun"}}}}""")
     eq("v2 css", v2.data["css", "bx"]?.group, "Moje")
     eq("v2 kotlin jako blok", v2.data["kotlin", "f"]?.kind, SnippetData.KIND_TEXT)
+    val find = SnippetData().apply {
+        put("html", "card", "<article>\n\t\$0", "Układ", SnippetData.KIND_EMMET, true); put("css", "pad", "padding: 1px", "", SnippetData.KIND_EMMET)
+        put("html", "card-block", "<div>", "Układ", SnippetData.KIND_TEXT)
+    }
+    fun found(kind: String, q: String) = find.matching(kind, q).snippets.flatMap { (m, e) -> e.keys.map { "$m:$it" } }.sorted()
+    eq("SNIP-SEARCH: skrót, tylko własny rodzaj", listOf(found(SnippetData.KIND_EMMET, "CARD"), found(SnippetData.KIND_TEXT, "card")), listOf(listOf("html:card"), listOf("html:card-block")))
+    eq("SNIP-SEARCH: treść, grupa, język, wszystkie słowa", listOf("article", "ukŁad", "css 1px", " html  układ ", "css układ").map { found(SnippetData.KIND_EMMET, it).size }, listOf(1, 1, 1, 1, 0))
+    eq("SNIP-SEARCH: wynik zachowuje wpis", find.matching(SnippetData.KIND_EMMET, "card")["html", "card"]?.let { listOf(it.body, it.group, it.readonly) }, listOf("<article>\n\t\$0", "Układ", true))
     eq("v2 grupy", v2.data.groupNames("css").contains("Moje"), true)
     // v3: dowolne języki, rodzaj, „*”
     val v3 = SnippetData.parse("""{"format":"code-ide-emmet-snippets","version":3,"snippets":{

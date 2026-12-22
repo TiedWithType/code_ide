@@ -105,17 +105,66 @@ object AppUi {
         return builder
     }
 
-    /** Tytuł ostrzeżenia i przycisk „tak” jako destrukcyjny (wyjście bez zapisu, nadpisanie pliku). */
-    @JvmStatic
-    fun destructiveTitle(builder: AlertDialog.Builder, text: CharSequence?): AlertDialog.Builder =
-        destructive(title(builder, text), DialogInterface.BUTTON_POSITIVE)
-
     @JvmStatic
     fun show(builder: AlertDialog.Builder): AlertDialog {
         val which = destructive.remove(builder)
         val dialog = builder.show()
         style(dialog, which)
         return dialog
+    }
+
+    /** Pytanie „tak / Anuluj”; [danger] – przycisk „tak” jako destrukcyjny. */
+    fun confirm(c: Context, title: CharSequence?, message: CharSequence?, yes: CharSequence, danger: Boolean = true, click: () -> Unit): AlertDialog {
+        val b = AlertDialog.Builder(c).setTitle(title).setMessage(message)
+            .setPositiveButton(yes) { _, _ -> click() }.setNegativeButton(text(c, "generic_cancel"), null)
+        return show(if (danger) destructive(b, DialogInterface.BUTTON_POSITIVE) else b)
+    }
+
+    /**
+     * Okno „wpisz jedną wartość”: pole [field] w ramce, klawiatura od razu, Enter i [yes] wołają [go]. Okno zamyka [go]
+     * (przy błędzie zostaje otwarte, komunikat w polu). [message] – opis okna, [note] – widok nad polem.
+     */
+    fun input(c: Context, title: CharSequence, field: android.widget.EditText, yes: CharSequence = c.getText(android.R.string.ok), message: CharSequence? = null,
+              note: View? = null, go: (AlertDialog) -> Unit): AlertDialog {
+        val dialog = show(AlertDialog.Builder(c).setTitle(title).setMessage(message).setView(fieldBox(c, listOf(field), note))
+            .setPositiveButton(yes, null).setNegativeButton(text(c, "generic_cancel"), null))
+        fun run() { if (dialog.isShowing) go(dialog) }
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener { run() }
+        // Enter z klawiatury fizycznej przychodzi dwa razy (KEY_DOWN i KEY_UP) – liczy się puszczenie
+        field.setOnEditorActionListener { _, _, event -> if (event == null || event.action == android.view.KeyEvent.ACTION_UP) run(); true }
+        showKeyboard(dialog, field)
+        return dialog
+    }
+
+    /** Pole wyszukiwania (bez ramki – [labeled]); [done] dostaje tekst po każdej zmianie. */
+    fun search(c: Context, hint: CharSequence, text: CharSequence? = null, done: (String) -> Unit) = android.widget.EditText(c).apply {
+        this.hint = hint
+        setSingleLine()
+        inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH or android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
+        setText(text)
+        Ui.onText(this) { done(it.toString()) }
+    }
+
+    /** Pasek przycisków na dole ekranu, oddzielony kreską: przyciski dzielą szerokość po równo, a z null (przerwa) zajmują tyle, ile potrzebują. */
+    fun bottomBar(c: Context, vararg buttons: View?): View {
+        val gap = Ui.dp(c, 4)
+        val row = android.widget.LinearLayout(c).apply {
+            isBaselineAligned = false   // wyrównanie do linii bazowej przesuwało jeden z przycisków
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(2 * gap, 2 * gap, 2 * gap, 3 * gap)
+        }
+        val even = null !in buttons
+        for (b in buttons) row.addView(b ?: View(c), when {
+            b == null -> android.widget.LinearLayout.LayoutParams(0, 1, 1f)
+            even -> android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            else -> android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }.apply { if (b != null) { marginStart = gap; marginEnd = gap } })
+        return android.widget.LinearLayout(c).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            addView(View(c).apply { setBackgroundColor(DIVIDER) }, android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1))
+            addView(row)
+        }
     }
 
     /** Napis w kroju [face] (null = bez zmian); [applyFont] go nie nadpisuje. */
@@ -127,7 +176,7 @@ object AppUi {
     fun pick(context: Context, title: CharSequence, labels: List<CharSequence>, checked: Int, done: (Int) -> Unit) {
         show(AlertDialog.Builder(context).setTitle(title)
             .setSingleChoiceItems(labels.toTypedArray(), checked) { d, which -> d.dismiss(); if (which != checked) done(which) }
-            .setNegativeButton(android.R.string.cancel, null))
+            .setNegativeButton(text(context, "generic_cancel"), null))
     }
 
     /**
@@ -377,28 +426,9 @@ object AppUi {
     @JvmOverloads
     fun labeled(input: android.widget.EditText, label: CharSequence = input.hint ?: "", background: Int? = null): android.widget.FrameLayout {
         val c = input.context
-        val d = c.resources.displayMetrics.density
         input.hint = null
         outlinedField(input)
-        val bg = background ?: TypedValue().let { tv ->
-            if (c.theme.resolveAttribute(android.R.attr.colorBackgroundFloating, tv, true) && tv.type >= TypedValue.TYPE_FIRST_COLOR_INT && tv.type <= TypedValue.TYPE_LAST_COLOR_INT) tv.data
-            else c.getColor(color(c, "app_background"))
-        }
-        val tag = TextView(c).apply {
-            text = label
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            setTextColor(c.getColor(color(c, "accent_primary")))
-            setBackgroundColor(bg)
-            setPadding((5 * d).toInt(), 0, (5 * d).toInt(), 0)
-            includeFontPadding = false
-            isClickable = false
-        }
-        matchBackground(tag)
-        return android.widget.FrameLayout(c).apply {
-            clipChildren = false
-            addView(input, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = (8 * d).toInt() })
-            addView(tag, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP or android.view.Gravity.START).apply { marginStart = (16 * d).toInt() })
-        }
+        return tagged(input, label, background ?: dialogColors(c)[0])
     }
 
     /**
@@ -437,6 +467,13 @@ object AppUi {
             }
             addView(child, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.CENTER_VERTICAL))
         }
+        return tagged(frame, label, bg)
+    }
+
+    /** [child] z etykietą [label] na górnej krawędzi ramki. */
+    private fun tagged(child: View, label: CharSequence, bg: Int): android.widget.FrameLayout {
+        val c = child.context
+        val d = c.resources.displayMetrics.density
         val tag = TextView(c).apply {
             text = label
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
@@ -448,7 +485,7 @@ object AppUi {
         matchBackground(tag)
         return android.widget.FrameLayout(c).apply {
             clipChildren = false
-            addView(frame, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = (8 * d).toInt() })
+            addView(child, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = (8 * d).toInt() })
             addView(tag, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP or android.view.Gravity.START).apply { marginStart = (16 * d).toInt() })
         }
     }

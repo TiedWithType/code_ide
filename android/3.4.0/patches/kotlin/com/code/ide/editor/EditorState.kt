@@ -2,7 +2,6 @@ package com.code.ide.editor
 
 import com.code.ide.CodeActivity
 
-import android.app.AlertDialog
 import android.os.Bundle
 import com.code.ide.document.Document
 import com.code.ide.ui.AppUi
@@ -73,10 +72,7 @@ object EditorState {
     @JvmStatic fun exit(a: CodeActivity) {
         val changed = a.openDocuments.any { (it as Document).changed() }
         if (!changed) return close(a)
-        AppUi.show(AppUi.destructiveTitle(AlertDialog.Builder(a), AppUi.text(a, "exit_really"))
-            .setMessage(AppUi.text(a, "exit_really_msg"))
-            .setPositiveButton(AppUi.text(a, "exit")) { _, _ -> close(a) }
-            .setNegativeButton(AppUi.text(a, "generic_cancel"), null))
+        AppUi.confirm(a, AppUi.text(a, "exit_really"), AppUi.text(a, "exit_really_msg"), AppUi.text(a, "exit")) { close(a) }
     }
 
     private fun close(a: CodeActivity) {

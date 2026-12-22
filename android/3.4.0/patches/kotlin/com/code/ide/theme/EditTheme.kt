@@ -2,23 +2,21 @@ package com.code.ide.theme
 
 import com.code.ide.ui.Ui
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.ListRows
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.text.Editable
 import android.text.InputFilter
 import android.text.InputType
 import android.text.SpannableStringBuilder
 import android.text.Spanned
-import android.text.TextWatcher
 import android.text.style.ForegroundColorSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.SeekBar
@@ -58,7 +56,7 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
     /** Treść edytora (do ScrollView ekranu). */
     val view: View by lazy { build() }
 
-    private fun str(name: String, fallback: String): String = com.code.ide.ui.Texts.get(context, name) ?: fallback
+    private fun str(name: String): String = AppUi.text(context, name)
 
     private fun dp(v: Float) = Ui.dp(context, v)
 
@@ -76,26 +74,16 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
             setText(value ?: "")
         }
         top?.let { body.addView(it, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = dp(8f) }) }
-        nameEdit = field(str("theme_name", "Name"), theme.name)
+        nameEdit = field(str("theme_name"), theme.name)
         body.addView(AppUi.labeled(nameEdit), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        authorEdit = field(str("theme_author", "Author"), theme.author)
+        authorEdit = field(str("theme_author"), theme.author)
         body.addView(AppUi.labeled(authorEdit), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8f) })
-        val watcher = object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable?) {
-                refresh()
-                actions.renamed(name() ?: "")
-                actions.changed()
-            }
-        }
-        body.addView(header(str("theme_preview", "Preview") + " · " + SAMPLE_SYNTAX))
+        body.addView(header(str("theme_preview") + " · " + SAMPLE_SYNTAX))
         body.addView(preview, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        nameEdit.addTextChangedListener(watcher)
-        authorEdit.addTextChangedListener(watcher)
+        for (v in listOf(nameEdit, authorEdit)) Ui.onText(v) { refresh(); actions.renamed(name() ?: ""); actions.changed() }
 
         for ((title, slots) in GROUPS) {
-            body.addView(header(str(title.first, title.second)))
+            body.addView(header(str(title)))
             for (slot in slots) {
                 val row = row(slot)
                 rows[slot] = row
@@ -103,34 +91,21 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
             }
         }
 
-        val tools = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.END }
-        if (theme.isOwn) tools.addView(Button(context, null, android.R.attr.borderlessButtonStyle).apply {
-            text = str("theme_export", "Export")
-            setTextColor(AppUi.fill(context))
-            setOnClickListener { actions.export() }
-        })
-        val base = ThemeIO.origin(context, theme)
-        if (base != null) tools.addView(Button(context, null, android.R.attr.borderlessButtonStyle).apply {
-            text = str("theme_restore", "Restore colors")
-            setTextColor(AppUi.fill(context))
-            setOnClickListener { restore(base) }
-        })
+        val tools = LinearLayout(context).apply { gravity = Gravity.END }
+        fun tool(key: String, click: () -> Unit) = tools.addView(Ui.button(context, str(key), AppUi.BTN_OUTLINED, click),
+            LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(8f); topMargin = dp(12f) })
+        if (theme.isOwn) tool("theme_export") { actions.export() }
+        ThemeIO.origin(context, theme)?.let { base -> tool("theme_restore") { restore(base) } }
         body.addView(tools, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         refresh()
         return body
     }
 
-    private fun header(text: String) = TextView(context).apply {
-        this.text = text
-        setTextColor(AppUi.fill(context))
-        setTypeface(typeface, Typeface.BOLD)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-        setPadding(0, dp(14f), 0, dp(6f))
-    }
+    private fun header(text: String) = ListRows.header(context, text).apply { setPadding(0, dp(14f), 0, dp(6f)) }
 
     private fun label(slot: Int): String =
-        if (slot < 0) str("token_background", "Background")
-        else str("token_" + ThemeIO.tokenName(slot).lowercase(Locale.ROOT), ThemeIO.tokenName(slot))
+        if (slot < 0) str("token_background")
+        else str("token_" + ThemeIO.tokenName(slot).lowercase(Locale.ROOT))
 
     private fun row(slot: Int): LinearLayout {
         val box = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -139,8 +114,7 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(6f), 0, dp(6f))
             isClickable = true
-            val a = context.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
-            background = a.getDrawable(0); a.recycle()
+            background = ListRows.ripple(context, false)
         }
         val swatch = View(context)
         swatches[slot] = swatch
@@ -197,13 +171,13 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
             hexEdit.setText(ThemeIO.hex(c))
             updating = false
         }
-        for ((i, spec) in listOf(Triple("theme_hue", "Hue", 360), Triple("theme_saturation", "Saturation", 100),
-            Triple("theme_brightness", "Brightness", 100)).withIndex()) {
+        for ((i, spec) in listOf(Pair("theme_hue", 360), Pair("theme_saturation", 100),
+            Pair("theme_brightness", 100)).withIndex()) {
             panel.addView(TextView(context).apply {
-                text = str(spec.first, spec.second); setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); alpha = 0.7f
+                text = str(spec.first); setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); alpha = 0.7f
             })
             val bar = SeekBar(context).apply {
-                max = spec.third
+                max = spec.second
                 progress = if (i == 0) hsv[0].toInt() else (hsv[i] * 100).toInt()
                 setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                     override fun onProgressChanged(b: SeekBar, p: Int, fromUser: Boolean) {
@@ -218,18 +192,15 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
             bars.add(bar)
             panel.addView(bar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         }
-        hexEdit.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun afterTextChanged(s: Editable?) {
-                if (updating) return
-                val c = ThemeIO.parse(s?.toString()?.let { if (it.startsWith("#")) it else "#$it" }) ?: return
-                if (s.toString().trimStart('#').length != 6) return
+        Ui.onText(hexEdit) {
+            val s = it.toString().removePrefix("#")
+            val c = if (updating || s.length != 6) null else ThemeIO.parse("#$s")
+            if (c != null) {
                 Color.colorToHSV(c, hsv)
                 bars[0].progress = hsv[0].toInt(); bars[1].progress = (hsv[1] * 100).toInt(); bars[2].progress = (hsv[2] * 100).toInt()
                 setColor(slot, (c and 0xFFFFFF) or (opacity shl 24))
             }
-        })
+        }
         hexEdit.hint = "HEX"
         panel.addView(AppUi.labeled(hexEdit), LinearLayout.LayoutParams(dp(140f), WRAP_CONTENT))
         return panel
@@ -261,11 +232,11 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
         // id tokenów jEdit: 0 NULL, 1–4 COMMENT1–4, 5 DIGIT, 6 FUNCTION, 7 INVALID, 8–11 KEYWORD1–4,
         // 12 LABEL, 13–16 LITERAL1–4, 17 MARKUP, 18 OPERATOR
         private val GROUPS = listOf(
-            ("theme_group_base" to "Background & text") to listOf(-1, 0),
-            ("theme_group_keywords" to "Keywords") to listOf(8, 9, 10, 11),
-            ("theme_group_literals" to "Literals & numbers") to listOf(13, 14, 15, 16, 5),
-            ("theme_group_comments" to "Comments") to listOf(1, 2, 3, 4),
-            ("theme_group_other" to "Other") to listOf(6, 18, 12, 17, 7),
+            "theme_group_base" to listOf(-1, 0),
+            "theme_group_keywords" to listOf(8, 9, 10, 11),
+            "theme_group_literals" to listOf(13, 14, 15, 16, 5),
+            "theme_group_comments" to listOf(1, 2, 3, 4),
+            "theme_group_other" to listOf(6, 18, 12, 17, 7),
         )
         private val SAMPLE = listOf(
             "/** " to 3, "@param" to 4, " name */\n" to 3,

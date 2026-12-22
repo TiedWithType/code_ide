@@ -27,8 +27,6 @@ class CodeBlockEditActivity : SnippetEditActivity() {
         return out
     }
 
-    override fun inserts(mode: String): List<Pair<String, String>> = emptyList()
-
     override fun howtoKey(mode: String) = "howto_block"
 
     override fun refreshPreview(mode: String) {

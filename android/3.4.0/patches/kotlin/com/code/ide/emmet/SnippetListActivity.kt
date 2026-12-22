@@ -1,7 +1,7 @@
 package com.code.ide.emmet
 
+import com.code.ide.ui.Screen
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -21,7 +21,6 @@ import android.widget.ImageView
 import android.widget.ListView
 import android.widget.PopupMenu
 import android.widget.TextView
-import android.widget.Toast
 import java.io.IOException
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.ListRows
@@ -34,7 +33,7 @@ import com.code.ide.ui.Ui
  * nowo powstały język lub grupa (po dodaniu wpisu) otwiera się sama. Opcje grupy (nazwa, usunięcie) pod „⋮”. Wpis z pluginu ma przy skrócie nazwę
  * pluginu, a tylko do odczytu otwiera podgląd i nie daje się zmienić.
  */
-abstract class SnippetListActivity : Activity() {
+abstract class SnippetListActivity : Screen() {
     /** Rodzaj wpisów na liście ([SnippetData.KIND_EMMET] / [SnippetData.KIND_TEXT]). */
     protected abstract val kind: String
     /** Formularz wpisu tego rodzaju. */
@@ -65,20 +64,26 @@ abstract class SnippetListActivity : Activity() {
     /** Widok złożony z ostatniego [rebuild]; tylko do odczytu – zmiany przez [EmmetSnippets.edit]. */
     private lateinit var layers: SnippetLayers
     private val data get() = layers.effective
+    /** Wpisy na liście: wszystkie albo pasujące do [query]. */
+    private lateinit var shown: SnippetData
+    private var query = ""
+    /** Języki i grupy zwinięte w wynikach szukania (na start wszystko rozwinięte); nowe zapytanie rozwija je znowu. */
+    private val folded = HashSet<String>()
+    private lateinit var search: View
     private val rows = ArrayList<Row>()
     private lateinit var adapter: Adapter
     private lateinit var undoBar: LinearLayout
     private lateinit var undoText: TextView
     private var undo: EmmetSnippets.Edit? = null
-    private val ui = com.code.ide.ui.Ui.main
+    private val ui = Ui.main
     private val hideUndo = Runnable { undoBar.visibility = View.GONE; undo = null }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         state?.getStringArrayList("openLangs")?.let { openLangs.addAll(it) }
         state?.getStringArrayList("openGroups")?.let { openGroups.addAll(it) }
+        query = state?.getString("query").orEmpty()
         buildLayout()
-        AppUi.homeBar(this)
         title = t(titleKey)
     }
 
@@ -93,6 +98,7 @@ abstract class SnippetListActivity : Activity() {
         super.onSaveInstanceState(out)
         out.putStringArrayList("openLangs", ArrayList(openLangs))
         out.putStringArrayList("openGroups", ArrayList(openGroups))
+        out.putString("query", query)
     }
 
     override fun onDestroy() {
@@ -100,14 +106,12 @@ abstract class SnippetListActivity : Activity() {
         super.onDestroy()
     }
 
-    private fun t(key: String) = SnippetText.t(this, key)
-    private fun dp(v: Int) = Ui.dp(this, v)
+    override val prefix = "snip_"
     private val primary get() = Ui.appColor(this, "text_primary", Ui.primary(this))
 
     // ---------------------------------------------------------------- układ
 
     private fun buildLayout() {
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val p = dp(12)
         val list = ListView(this)
         ListRows.cardList(list)
@@ -118,7 +122,12 @@ abstract class SnippetListActivity : Activity() {
             val r = rows[position].longClick ?: return@setOnItemLongClickListener false
             r(); true
         }
-        root.addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        search = searchBar(AppUi.search(this, AppUi.text(this, "catalog_search"), query) {
+            query = it; folded.clear()
+            show()
+            list.setSelection(0)
+        })
+        val root = page(list, search)
 
         undoBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -145,6 +154,11 @@ abstract class SnippetListActivity : Activity() {
 
     private fun rebuild() {
         layers = EmmetSnippets.layers(this)
+        show()
+    }
+
+    private fun show() {
+        shown = if (query.isBlank()) data else data.matching(kind, query)
         rows.clear()
         buildTree()
         adapter.notifyDataSetChanged()
@@ -155,14 +169,19 @@ abstract class SnippetListActivity : Activity() {
     private fun groupId(m: String, g: String) = m + "\u0001" + g
 
     private fun summary(m: String) =
-        SnippetText.snippets(this, data.count(m, kind, null)) + " · " + SnippetText.groups(this, data.groupNames(m, kind).size)
+        SnippetText.snippets(this, shown.count(m, kind, null)) + " · " + SnippetText.groups(this, shown.groupNames(m, kind).size)
 
     /** Grupy języka w kolejności wyświetlania („bez grupy” na początku, gdy ma wpisy). */
-    private fun sections(m: String): List<String> =
-        (if (data.count(m, kind, "") > 0) listOf("") else emptyList()) + data.groupNames(m, kind)
+    private fun sections(m: String, d: SnippetData = data): List<String> =
+        (if (d.count(m, kind, "") > 0) listOf("") else emptyList()) + d.groupNames(m, kind)
+
+    /** Szukanie: rozwinięte, dopóki nie zwinięte dotknięciem; bez zapytania – zapamiętany stan [opened]. */
+    private fun isOpen(id: String, opened: Set<String>) = if (query.isBlank()) id in opened else id !in folded
+    private fun fold(id: String) { if (!folded.remove(id)) folded.add(id) }
 
     private fun buildTree() {
         val langs = data.languages(kind)
+        search.visibility = if (langs.isEmpty() && query.isEmpty()) View.GONE else View.VISIBLE
         if (langs.isEmpty()) { row(R_NOTE, t("empty")); return }
         // otwieranie: jedyny język i jego jedyna grupa; nowe sekcje po dodaniu wpisu
         val seen = HashSet<String>()
@@ -175,14 +194,19 @@ abstract class SnippetListActivity : Activity() {
             if (cut < 0) openLangs.add(id) else { openLangs.add(id.substring(0, cut)); openGroups.add(id) }
         }
         known = seen
-        for (m in langs) {
-            val langOpen = m in openLangs
+        val found = shown.languages(kind)
+        if (found.isEmpty()) row(R_NOTE, t("nothing"))
+        for (m in found) {
+            val langOpen = isOpen(m, openLangs)
             row(R_ITEM, SnippetText.language(this, m), summary(m)).apply {
                 open = langOpen
-                click = { if (!openLangs.remove(m)) { openLang(m); focusMode = m; focusGroup = "" }; rebuild() }
+                click = {
+                    if (query.isNotBlank()) fold(m) else if (!openLangs.remove(m)) { openLang(m); focusMode = m; focusGroup = "" }
+                    show()
+                }
             }
             if (!langOpen) continue
-            for (g in sections(m)) addGroup(m, g)
+            for (g in sections(m, shown)) addGroup(m, g)
         }
     }
 
@@ -194,16 +218,19 @@ abstract class SnippetListActivity : Activity() {
 
     private fun addGroup(m: String, g: String) {
         val id = groupId(m, g)
-        val groupOpen = id in openGroups
-        row(R_ITEM, if (g.isEmpty()) t("ungrouped") else g, SnippetText.snippets(this, data.count(m, kind, g))).apply {
+        val groupOpen = isOpen(id, openGroups)
+        row(R_ITEM, if (g.isEmpty()) t("ungrouped") else g, SnippetText.snippets(this, shown.count(m, kind, g))).apply {
             level = 1
             open = groupOpen
-            click = { if (!openGroups.remove(id)) { openGroups.add(id); focusMode = m; focusGroup = g }; rebuild() }
-            // grupa samych wpisów readonly nie ma czego zmienić ani usunąć
-            if (g.isNotEmpty() && data.countGroup(m, g, kind).let { it[0] > it[1] }) more = { anchor -> groupMenu(anchor, m, g) }
+            click = {
+                if (query.isNotBlank()) fold(id) else if (!openGroups.remove(id)) { openGroups.add(id); focusMode = m; focusGroup = g }
+                show()
+            }
+            // grupa samych wpisów readonly nie ma czego zmienić ani usunąć; w wynikach szukania widać tylko część grupy
+            if (query.isBlank() && g.isNotEmpty() && data.countGroup(m, g, kind).let { it[0] > it[1] }) more = { anchor -> groupMenu(anchor, m, g) }
         }
         if (!groupOpen) return
-        for (k in data.shortcuts(m, kind, g)) {
+        for (k in shown.shortcuts(m, kind, g)) {
             val e = data[m, k] ?: continue
             val nl = e.body.indexOf('\n')
             var line = if (nl >= 0) e.body.substring(0, nl) + " …" else e.body
@@ -248,32 +275,41 @@ abstract class SnippetListActivity : Activity() {
         val (n, readonly) = data.countGroup(m, g, kind)
         val message = when {
             n == 0 -> t("delete_group_empty")
-            readonly == 0 -> SnippetText.f(this, "delete_group_message", SnippetText.snippets(this, n))
-            else -> SnippetText.f(this, "delete_group_readonly", SnippetText.snippets(this, n - readonly), SnippetText.snippets(this, readonly))
+            readonly == 0 -> t("delete_group_message", SnippetText.snippets(this, n))
+            else -> t("delete_group_readonly", SnippetText.snippets(this, n - readonly), SnippetText.snippets(this, readonly))
         }
-        AppUi.show(AppUi.destructive(AlertDialog.Builder(this), android.content.DialogInterface.BUTTON_POSITIVE)
-            .setTitle(SnippetText.f(this, "delete_group_title", g))
-            .setMessage(message)
-            .setPositiveButton(t("delete_group")) { _, _ -> mutate({ t("group_deleted") }) { it.deleteGroup(m, g, true, kind) } }
-            .setNegativeButton(android.R.string.cancel, null))
+        AppUi.confirm(this, t("delete_group_title", g), message, t("delete_group")) { mutate({ t("group_deleted") }) { it.deleteGroup(m, g, true, kind) } }
     }
 
-    private fun renameGroup(m: String, g: String) = showInput(g) { name ->
-        when {
-            name.isEmpty() -> "err_required"
-            name == g -> null
-            name.length > SnippetData.MAX_GROUP_INPUT -> "err_group_long"
-            !name.equals(g, true) && data.groupNames(m, kind).any { it.equals(name, true) } -> "err_group_exists"
-            else -> try {
-                val readonly = data.countGroup(m, g, kind)[1]
-                EmmetSnippets.edit(this) { it.renameGroup(m, g, name, kind) }
-                if (groupId(m, g) in openGroups) openGroups.add(groupId(m, name))
-                if (readonly == 0) openGroups.remove(groupId(m, g)) else toast(t("readonly_kept"))
-                known?.add(groupId(m, name))
-                if (focusMode == m && focusGroup == g) focusGroup = name
-                null
-            } catch (e: IOException) { e.message ?: "err_save" }
+    private fun renameGroup(m: String, g: String) {
+        val input = EditText(this).apply {
+            setSingleLine()
+            filters = arrayOf(android.text.InputFilter.LengthFilter(SnippetData.MAX_GROUP_INPUT))
+            hint = t("group_name")
+            setText(g)
+            setSelection(text.length)
         }
+        AppUi.input(this, t("rename_group"), input) { dialog ->
+            val error = rename(m, g, SnippetData.cleanGroup(input.text.toString()))
+            if (error != null) input.error = t(error) else { dialog.dismiss(); rebuild() }
+        }
+    }
+
+    /** Klucz błędu albo null. */
+    private fun rename(m: String, g: String, name: String): String? = when {
+        name.isEmpty() -> "err_required"
+        name == g -> null
+        name.length > SnippetData.MAX_GROUP_INPUT -> "err_group_long"
+        !name.equals(g, true) && data.groupNames(m, kind).any { it.equals(name, true) } -> "err_group_exists"
+        else -> try {
+            val readonly = data.countGroup(m, g, kind)[1]
+            EmmetSnippets.edit(this) { it.renameGroup(m, g, name, kind) }
+            if (groupId(m, g) in openGroups) openGroups.add(groupId(m, name))
+            if (readonly == 0) openGroups.remove(groupId(m, g)) else toast(t("readonly_kept"))
+            known?.add(groupId(m, name))
+            if (focusMode == m && focusGroup == g) focusGroup = name
+            null
+        } catch (e: IOException) { e.message ?: "err_save" }
     }
 
     // ---------------------------------------------------------------- nawigacja i akcje
@@ -310,32 +346,6 @@ abstract class SnippetListActivity : Activity() {
         rebuild()
     }
 
-    /**
-     * Nazwa grupy w oknie z polem w ramce (jak „Nazwa folderu SAF”); [handler] zwraca klucz błędu albo null.
-     * Przy błędzie okno zostaje otwarte z komunikatem w polu.
-     */
-    private fun showInput(initial: String, handler: (String) -> String?) {
-        val input = EditText(this).apply {
-            setSingleLine()
-            filters = arrayOf(android.text.InputFilter.LengthFilter(SnippetData.MAX_GROUP_INPUT))
-            hint = t("group_name")
-            setText(initial)
-            setSelection(text.length)
-        }
-        val box = AppUi.fieldBox(this, listOf(input))
-        val dialog = AppUi.show(android.app.AlertDialog.Builder(this)
-            .setTitle(t("rename_group"))
-            .setView(box)
-            .setPositiveButton(android.R.string.ok, null)
-            .setNegativeButton(android.R.string.cancel, null))
-        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
-        input.requestFocus()
-        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
-            val err = handler(SnippetData.cleanGroup(input.text.toString()))
-            if (err != null) input.error = t(err) else { dialog.dismiss(); rebuild() }
-        }
-    }
-
     // ---------------------------------------------------------------- menu
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -346,7 +356,6 @@ abstract class SnippetListActivity : Activity() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            android.R.id.home -> finish()
             M_ADD -> {   // w języku i grupie ostatnio otwartych (jeśli nadal są otwarte)
                 val m = focusMode?.takeIf { it in openLangs && data.languages(kind).contains(it) }
                 openEditor(m ?: defaultMode, null, if (m != null && groupId(m, focusGroup) in openGroups) focusGroup else "")
@@ -355,8 +364,6 @@ abstract class SnippetListActivity : Activity() {
         }
         return true
     }
-
-    private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
 
     // ---------------------------------------------------------------- adapter
 
@@ -383,16 +390,7 @@ abstract class SnippetListActivity : Activity() {
         val c = this
         val widgets = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         r.more?.let { action ->
-            widgets.addView(ImageView(c).apply {
-                setImageResource(AppUi.id(c, "ic_more", "drawable"))
-                imageTintList = AppUi.tint(c)
-                contentDescription = t("group_options")
-                isFocusable = false
-                val a = c.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackgroundBorderless))
-                background = a.getDrawable(0); a.recycle()
-                setPadding(dp(8), dp(8), dp(8), dp(8))
-                setOnClickListener { action(it) }
-            }, LinearLayout.LayoutParams(dp(40), dp(40)))
+            widgets.addView(ListRows.iconButton(c, "ic_more", t("group_options"), action).apply { isFocusable = false })
         }
         r.open?.let { open ->
             widgets.addView(ImageView(c).apply {

@@ -3,13 +3,10 @@ package com.code.ide.editor
 import com.code.ide.ui.Ui
 import android.app.AlertDialog
 import android.content.Context
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
@@ -102,15 +99,7 @@ object SyntaxPicker {
                 dialog?.dismiss(); pick(it.name, it.label)
             }
         }
-        val search = EditText(context).apply {
-            hint = AppUi.text(context, "syntax_search")
-            isSingleLine = true
-            addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun afterTextChanged(s: Editable?) { rebuild(s?.toString() ?: ""); adapter.notifyDataSetChanged(); list.setSelection(0) }
-            })
-        }
+        val search = AppUi.search(context, AppUi.text(context, "syntax_search")) { rebuild(it); adapter.notifyDataSetChanged(); list.setSelection(0) }
         val body = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             addView(AppUi.labeled(search), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)

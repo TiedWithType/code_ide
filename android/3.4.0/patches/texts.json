@@ -491,6 +491,7 @@
  "snip_lint_review": ["Review the warnings, or tap again to save anyway.", "Sprawdź ostrzeżenia albo dotknij ponownie, aby zapisać mimo to."],
  "snip_lint_unclosed": ["Field ${n:…} has no closing } – it will be inserted as plain text.", "Pole ${n:…} nie ma zamykającego } – zostanie wstawione jako zwykły tekst."],
  "snip_lint_unused_var": ["Variable <%1$s> from the shortcut is not used in the content.", "Zmienna <%1$s> ze skrótu nie jest użyta w treści."],
+ "snip_nothing": ["Nothing matches the search.", "Nic nie pasuje do wyszukiwania."],
  "snip_ok": ["OK", "OK"],
  "snip_preview": ["Preview", "Podgląd"],
  "snip_problem_entry": ["invalid entry:", "błędny wpis:"],

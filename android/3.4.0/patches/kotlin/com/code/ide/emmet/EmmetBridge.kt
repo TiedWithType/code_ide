@@ -119,14 +119,11 @@ object EmmetBridge {
             setText(prefs.getString("last", ""))
             selectAll()
         }
-        val box = AppUi.fieldBox(activity, listOf(input))
-        var dialog: android.app.AlertDialog? = null
         var busy = false
-        fun go() {
-            // Enter z klawiatury fizycznej woła onEditorAction dwa razy (KEY_DOWN i KEY_UP) – jedno żądanie naraz.
-            if (busy) return
+        AppUi.input(activity, AppUi.text(activity, "emmet_wrap_title"), input) { dialog ->
+            if (busy) return@input
             val abbr = input.text.toString().trim()
-            if (abbr.isEmpty() || activity.isFinishing) { dialog?.dismiss(); return }
+            if (abbr.isEmpty() || activity.isFinishing) { dialog.dismiss(); return@input }
             busy = true
             input.error = null
             prefs.edit().putString("last", abbr).apply()
@@ -135,25 +132,12 @@ object EmmetBridge {
             // błędny skrót: okno zostaje otwarte z komunikatem przy polu, poprawny – okno zamknięte
             val request = Request(activity, editor, syntax ?: "", indent ?: "    ", abbr) { error ->
                 busy = false
-                if (error == null || dialog?.isShowing != true) { dialog?.dismiss(); editor.requestFocus() }
+                if (error == null || !dialog.isShowing) { dialog.dismiss(); editor.requestFocus() }
                 else { input.error = text(activity, error); input.requestFocus() }
             }
             active[activity] = request
             request.start()
         }
-        input.setOnEditorActionListener { _, _, event ->
-            if (event == null || event.action == android.view.KeyEvent.ACTION_UP) go()
-            true
-        }
-        val builder = android.app.AlertDialog.Builder(activity)
-            .setTitle(AppUi.text(activity, "emmet_wrap_title"))
-            .setView(box)
-            .setPositiveButton(android.R.string.ok, null)
-            .setNegativeButton(android.R.string.cancel, null)
-        dialog = AppUi.show(builder)
-        dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE)?.setOnClickListener { go() }
-        input.requestFocus()
-        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
     }
 
     private const val WRAP_PREFS = "emmet_wrap"

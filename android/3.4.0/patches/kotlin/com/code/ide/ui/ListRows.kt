@@ -2,12 +2,14 @@ package com.code.ide.ui
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
@@ -175,5 +177,21 @@ object ListRows {
             ?: LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 .apply { marginStart = dp(c, 16) })
         return Row(line, titleView, subView)
+    }
+
+    /** Przycisk z samą ikoną (48 dp) na końcu wiersza. */
+    fun iconButton(c: Context, icon: String, label: CharSequence, click: (View) -> Unit) = ImageButton(c).apply {
+        setImageResource(Ui.drawable(c, icon))
+        imageTintList = AppUi.tint(c)
+        background = ripple(c, true)
+        contentDescription = label
+        layoutParams = LinearLayout.LayoutParams(dp(c, 48), dp(c, 48))
+        setOnClickListener(click)
+    }
+
+    /** Fala dotyku bez tła; [round] – okrągła, dla ikon. */
+    fun ripple(c: Context, round: Boolean): Drawable? {
+        val a = c.obtainStyledAttributes(intArrayOf(if (round) android.R.attr.selectableItemBackgroundBorderless else android.R.attr.selectableItemBackground))
+        return a.getDrawable(0).also { a.recycle() }
     }
 }

@@ -1,7 +1,6 @@
 package com.code.ide.update
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -148,12 +147,9 @@ object Updater {
     /** Pobranie, weryfikacja i instalacja; bez zgody na instalowanie – ekran systemowy z przełącznikiem. */
     fun install(a: Activity, r: Release, auto: Boolean) {
         if (!a.packageManager.canRequestPackageInstalls()) {
-            AppUi.show(AppUi.title(AlertDialog.Builder(a), t(a, "update_permission_title"))
-                .setMessage(t(a, "update_permission"))
-                .setPositiveButton(t(a, "update_open_settings")) { _, _ ->
-                    a.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.packageName)))
-                }
-                .setNegativeButton(android.R.string.cancel, null))
+            AppUi.confirm(a, t(a, "update_permission_title"), t(a, "update_permission"), t(a, "update_open_settings"), danger = false) {
+                a.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.packageName)))
+            }
             return
         }
         val app = a.applicationContext

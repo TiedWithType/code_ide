@@ -6,9 +6,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageButton
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.Switch
 import com.code.ide.emmet.EmmetSnippets
 import com.code.ide.emmet.SnippetData
@@ -39,8 +37,7 @@ class PluginsActivity : PluginInstallActivity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         title = when { legacy -> t("plugin_legacy"); id != null -> Plugins.store(this).find(id!!)?.manifest?.name; else -> t("plugins_title") }
-        setContentView(ScrollView(this).apply { addView(list) })
-        AppUi.applyNavigationBar(this, AppUi.screenBackground(this))
+        showList()
     }
 
     override fun rebuild() {
@@ -51,8 +48,7 @@ class PluginsActivity : PluginInstallActivity() {
             id != null -> Plugins.store(this).find(id!!)?.let(::details) ?: run { finish(); return }
             else -> overview()
         }
-        ListRows.cards(list)
-        AppUi.applyFont(list)
+        styleList()
     }
 
     // --- lista ------------------------------------------------------------------------------------------------
@@ -166,12 +162,9 @@ class PluginsActivity : PluginInstallActivity() {
         val lines = listOfNotNull(t("plugins_remove_message"), counts(p.content.counts).joinToString(" · "),
             p.changes().takeIf { it > 0 }?.let { t("plugins_remove_changes", it) },
             store.dependents(p.id).takeIf { it.isNotEmpty() }?.let(::alsoOff))
-        ask(AppUi.destructiveTitle(AlertDialog.Builder(this), t("plugins_remove_title", p.manifest.name))
-            .setMessage(lines.joinToString("\n\n"))
-            .setPositiveButton(t("plugins_remove_yes")) { _, _ ->
-                if (Plugins.remove(this, p.id)) { toast(t("plugins_removed", p.manifest.name)); finish() } else toast(t("plugins_save_failed"))
-            }
-            .setNegativeButton(android.R.string.cancel, null))
+        dialog = AppUi.confirm(this, t("plugins_remove_title", p.manifest.name), lines.joinToString("\n\n"), t("plugins_remove_yes")) {
+            if (Plugins.remove(this, p.id)) { toast(t("plugins_removed", p.manifest.name)); finish() } else toast(t("plugins_save_failed"))
+        }
     }
 
     // --- zaimportowane w 2.x ----------------------------------------------------------------------------------
@@ -189,19 +182,10 @@ class PluginsActivity : PluginInstallActivity() {
             removeButton(e.label, Plugins.store(this).dependentsOnLegacy(e.name)) { CustomModes.remove(this, e.name) })
     }
 
-    private fun removeButton(name: String, lost: List<PluginStore.Plugin>, remove: () -> Unit) = ImageButton(this).apply {
-        setImageResource(Ui.drawable(context, "ic_assist_close"))
-        imageTintList = AppUi.tint(context)
-        background = context.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackgroundBorderless)).run { getDrawable(0).also { recycle() } }
-        contentDescription = t("plugins_item_remove_title", name)
-        layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
-        setOnClickListener {
-            ask(AppUi.destructiveTitle(AlertDialog.Builder(context), t("plugins_item_remove_title", name))
-                .apply { if (lost.isNotEmpty()) setMessage(alsoOff(lost)) }
-                .setPositiveButton(t("plugins_remove_yes")) { _, _ -> change(work = remove) }
-                .setNegativeButton(android.R.string.cancel, null))
+    private fun removeButton(name: String, lost: List<PluginStore.Plugin>, remove: () -> Unit) =
+        ListRows.iconButton(this, "ic_assist_close", t("plugins_item_remove_title", name)) {
+            dialog = AppUi.confirm(this, t("plugins_item_remove_title", name), if (lost.isEmpty()) null else alsoOff(lost), t("plugins_remove_yes")) { change(work = remove) }
         }
-    }
 
     override fun onPicked(request: Int, uri: Uri) {
         if (request != REQ_IMPORT || busy) return

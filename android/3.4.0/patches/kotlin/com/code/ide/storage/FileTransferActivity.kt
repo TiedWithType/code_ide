@@ -1,5 +1,6 @@
 package com.code.ide.storage
 
+import com.code.ide.ui.Screen
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
@@ -9,7 +10,7 @@ import android.net.Uri
  * (PluginsActivity, PluginExportActivity) wołają [pickFile] / [createFile] i dostają wynik w [onPicked] /
  * [onCreated]; logika formatów zostaje w klasach domenowych.
  */
-abstract class FileTransferActivity : Activity() {
+abstract class FileTransferActivity : Screen() {
 
     /** Wybrano plik do importu (żądanie z [pickFile]). */
     protected open fun onPicked(request: Int, uri: Uri) {}

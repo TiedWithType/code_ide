@@ -196,3 +196,6 @@ K/settings/ThemePreferences.kt|3.3.0 THEME-MENU: EXTRA_MODE PICK/CREATE/EDIT, li
 K/ui/Texts.kt|3.3.0 SIZE-STR: napisy z assets/texts po nazwie (AppUi.text); źródło patches/texts.json, język = zasób texts_language; nowy napis = wpis w texts.json
 android/3.3.0/patches/apply.py texts_pack|texts.json → assets/texts; w zasobach tylko napisy z manifestu i układów XML; sprawdza formaty %s/%d i nazwy użyte w Kotlinie
 K/ui/AppUi.kt pick|3.3.0 FONT-PICK: przewijane okno wyboru jednej pozycji (czcionka, podstawa motywu); inFace = napis własnym krojem
+K/ui/Screen.kt|3.4.0 AUD8: baza ekranów poza edytorem (wstecz, pasek nawigacji, t() z prefix, page, searchBar, lista wierszy)
+K/ui/AppUi.kt confirm, input, search, bottomBar|3.4.0 AUD8: pytanie tak/Anuluj, okno jednego pola (Enter = przycisk), pole wyszukiwania, dolny pasek przycisków
+K/emmet/SnippetData.kt matching|3.4.0 SNIP-SEARCH: wpisy jednego rodzaju pasujące do zapytania; lista w SnippetListActivity.show()

@@ -18,8 +18,6 @@ class EmmetSnippetEditActivity : SnippetEditActivity() {
 
     override fun languageList(current: String): List<String> = SnippetData.MODES.toList()
 
-    override fun inserts(mode: String): List<Pair<String, String>> = emptyList()
-
     override fun howtoKey(mode: String) = if (SnippetData.isMarkup(mode)) "howto_markup" else "howto_style"
 
     override fun refreshPreview(mode: String) {

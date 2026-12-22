@@ -1,22 +1,19 @@
 package com.code.ide.settings
 
+import com.code.ide.ui.Screen
 import com.code.ide.document.LineBreaks
 import com.code.ide.textops.Indents
 import com.code.ide.update.Updater
 import com.code.ide.ui.Ui
-import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.preference.PreferenceManager
-import android.text.Editable
 import android.text.InputFilter
 import android.text.InputType
-import android.text.TextWatcher
 import android.view.inputmethod.EditorInfo
 import android.view.Gravity
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -24,7 +21,6 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.PopupMenu
-import android.widget.ScrollView
 import android.widget.TextView
 import com.code.ide.editor.EditorKeys
 import com.code.ide.help.HelpPageViewer
@@ -40,7 +36,6 @@ import com.code.ide.emmet.CodeBlocksActivity
 import com.code.ide.emmet.EmmetSnippetsActivity
 import com.code.ide.editor.EditorAssist
 import com.code.ide.ui.ExtraRow
-import com.code.ide.settings.ShortcutEditor
 import com.code.ide.storage.StorageActivity
 
 /**
@@ -48,8 +43,7 @@ import com.code.ide.storage.StorageActivity
  * Te same klucze i typy w domyślnych SharedPreferences co w 1.0.0 (przełączniki boolean, listy i liczby jako
  * String, skróty jako CSV), więc edytor czyta je bez zmian. Podstrony to ta sama aktywność z [EXTRA_PAGE].
  */
-class Preferences : Activity() {
-    private lateinit var list: LinearLayout
+class Preferences : Screen() {
     private lateinit var prefs: SharedPreferences
     private var page: String? = null
     private val dependents = ArrayList<Pair<String, View>>()
@@ -62,15 +56,12 @@ class Preferences : Activity() {
             APPEARANCE -> "pref_cat_appearance"; EDITOR -> "pref_cat_editor"; SHORTCUTS -> "pref_cat_shortcuts"; UPDATES -> "update_title"
             else -> null
         }?.let { title = AppUi.text(this, it) }
-        AppUi.homeBar(this)
-        list = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+        list.apply {
             // pola liczb w wierszach nie łapią fokusu (ani klawiatury) przy otwarciu ekranu
             isFocusableInTouchMode = true
             descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
         }
-        setContentView(ScrollView(this).apply { addView(list) })
-        AppUi.applyNavigationBar(this, AppUi.screenBackground(this))
+        showList()
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
             WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
     }
@@ -78,11 +69,6 @@ class Preferences : Activity() {
     override fun onResume() {
         super.onResume()
         rebuild()   // po powrocie z Motywów / Emmet / Pamięci – jak dawne onResume
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == android.R.id.home) { finish(); return true }
-        return super.onOptionsItemSelected(item)
     }
 
     private fun rebuild() {
@@ -96,8 +82,7 @@ class Preferences : Activity() {
             else -> root()
         }
         updateDependents()
-        ListRows.cards(list)
-        AppUi.applyFont(list)
+        styleList()
         list.requestFocus()
     }
 
@@ -144,7 +129,7 @@ class Preferences : Activity() {
         switch("ic_set_schedule", Updater.KEY_ON_START, true, "update_on_start", "update_on_start_on", "update_on_start_off")
         gap()
         val last = Updater.lastCheck(this)
-        lateinit var status: Row
+        lateinit var status: ListRows.Row
         status = row("ic_sheet_update", t("update_check_now"),
             if (last == 0L) t("update_never") else t("update_last", android.text.format.DateUtils.getRelativeTimeSpanString(last))) {
             status.sub.text = t("update_checking")
@@ -178,7 +163,7 @@ class Preferences : Activity() {
         fun named(i: Int) = AppUi.inFace(labels[i], FontUtils.getTypeface(this, values[i]))
         // motyw z własną czcionką ma pierwszeństwo przed tym wyborem
         fun sub(i: Int) = android.text.TextUtils.concat(named(i), " · ", t("pref_font_note"))
-        lateinit var row: Row
+        lateinit var row: ListRows.Row
         var pending = -1   // ostatnio wybrana pozycja (czeka na pobranie czcionki)
         row = row("ic_set_font", t("pref_font_family"), labels[current()]) {
             AppUi.pick(this, t("pref_select_font_face"), labels.indices.map { named(it) }, current()) { i ->
@@ -241,13 +226,10 @@ class Preferences : Activity() {
 
     // --- wiersze ---------------------------------------------------------------------------------------------
 
-    private fun t(name: String) = AppUi.text(this, name)
-    private fun t(name: String, vararg args: Any) = String.format(AppUi.text(this, name), *args)
-
     private fun switch(icon: String?, key: String, def: Boolean, title: String, on: String, off: String, dependsOn: String? = null,
                        store: android.content.SharedPreferences = prefs, after: (() -> Unit)? = null) {
         val sw = AppUi.switch(this).apply { isChecked = store.getBoolean(key, def); isClickable = false; isFocusable = false }
-        lateinit var row: Row
+        lateinit var row: ListRows.Row
         row = row(icon, t(title), t(if (sw.isChecked) on else off), sw) {
             sw.isChecked = !sw.isChecked
             store.edit().putBoolean(key, sw.isChecked).apply()
@@ -302,14 +284,10 @@ class Preferences : Activity() {
                 .apply { marginStart = dp(12); marginEnd = -dp(4) }
             contentDescription = t(dialogTitle)
             setText(prefs.getString(key, def))
-            addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun afterTextChanged(e: Editable?) {
-                    val v = e?.toString().orEmpty()
-                    if (v.isNotEmpty() && v != prefs.getString(key, def)) prefs.edit().putString(key, v).apply()
-                }
-            })
+            Ui.onText(this) {
+                val v = it.toString()
+                if (v.isNotEmpty() && v != prefs.getString(key, def)) prefs.edit().putString(key, v).apply()
+            }
             setOnFocusChangeListener { _, focus ->
                 if (focus) selectAll() else if (text.isEmpty()) setText(prefs.getString(key, def))
             }
@@ -333,7 +311,7 @@ class Preferences : Activity() {
 
     private fun shortcut(s: ShortcutItem) {
         val def = Shortcut(s.default)
-        lateinit var row: Row
+        lateinit var row: ListRows.Row
         row = row(null, t(s.title), ShortcutEditor.label(this, current(s.key, def))) {
             editShortcut(s, def) { row.sub.text = ShortcutEditor.label(this, current(s.key, def)) }
         }
@@ -366,23 +344,8 @@ class Preferences : Activity() {
 
     // --- widoki ----------------------------------------------------------------------------------------------
 
-    private fun dp(v: Int) = Ui.dp(this, v)
-
     /** Koniec grupy kart na stronie bez nagłówków. */
     private fun gap() = list.addView(ListRows.gap(this))
-
-    private fun header(key: String) {
-        list.addView(ListRows.header(this, t(key)))
-    }
-
-    private fun row(icon: String?, title: String, sub: String?, widget: View? = null,
-                    click: () -> Unit): Row {
-        val r = ListRows.row(this, icon, title, sub, widget, click = click)
-        list.addView(r.view)
-        return Row(r.view, r.sub)
-    }
-
-    private class Row(val view: View, val sub: TextView)
 
     class ShortcutItem(val key: String, val title: String, val default: String)
 

@@ -74,6 +74,17 @@ class SnippetData {
     fun shortcuts(mode: String, group: String): List<String> =
         (snippets[mode]?.filterValues { it.group == group }?.keys ?: emptySet()).sortedWith(String.CASE_INSENSITIVE_ORDER)
 
+    /** Wpisy rodzaju [kind], w których skrócie, treści, grupie albo nazwie języka są wszystkie słowa [query]. */
+    fun matching(kind: String, query: String): SnippetData {
+        val words = query.lowercase().split(' ').filter { it.isNotEmpty() }
+        val out = SnippetData()
+        for ((mode, m) in snippets) for ((k, e) in m) if (e.kind == kind) {
+            val text = "$k\n${CodeBlocks.label(k)}\n${e.body}\n${e.group}\n$mode".lowercase()
+            if (words.all { it in text }) out.put(mode, k, e.body, e.group, e.kind, e.readonly)
+        }
+        return out
+    }
+
     // ---------------------------------------------------------------- zmiany
 
     fun put(mode: String, shortcut: String, body: String, group: String?, kind: String = defaultKind(mode), readonly: Boolean = false) {

@@ -2,7 +2,6 @@ package com.code.ide.ui
 
 import android.content.Context
 import android.content.res.ColorStateList
-import com.code.ide.ui.AppUi
 
 /** Drobne pomocniki widoków tworzonych w kodzie. */
 internal object Ui {
@@ -46,4 +45,11 @@ internal object Ui {
             isAllCaps = false
             setOnClickListener { click() }
         }
+
+    /** Zmiana tekstu pola [v] (po każdej edycji). */
+    fun onText(v: android.widget.TextView, done: (android.text.Editable) -> Unit) = v.addTextChangedListener(object : android.text.TextWatcher {
+        override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        override fun afterTextChanged(s: android.text.Editable) = done(s)
+    })
 }

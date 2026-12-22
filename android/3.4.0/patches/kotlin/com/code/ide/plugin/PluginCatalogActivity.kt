@@ -5,9 +5,7 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.text.Editable
 import android.text.InputType
-import android.text.TextWatcher
 import android.view.Gravity
 import android.view.Menu
 import android.view.MenuItem
@@ -16,7 +14,6 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.HorizontalScrollView
-import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -47,19 +44,12 @@ class PluginCatalogActivity : PluginInstallActivity() {
         title = t(if (repos) "catalog_repos" else "catalog_title")
         scroll = ScrollView(this).apply { addView(list) }
         setContentView(if (repos) scroll else browser(state))
-        AppUi.applyNavigationBar(this, AppUi.screenBackground(this))
         if (!repos && (state == null || PluginRepos.refreshing)) refresh()
     }
 
     private fun browser(state: Bundle?): View {
         type = state?.getString(STATE_TYPE)
-        search = EditText(this).apply {
-            hint = t("catalog_search")
-            setSingleLine()
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-            imeOptions = EditorInfo.IME_ACTION_SEARCH or EditorInfo.IME_FLAG_NO_EXTRACT_UI
-            setText(if (state == null) intent.getStringExtra(EXTRA_QUERY) else state.getString(STATE_QUERY))
-        }
+        search = AppUi.search(this, t("catalog_search"), if (state == null) intent.getStringExtra(EXTRA_QUERY) else state.getString(STATE_QUERY)) { rebuild(); scroll.scrollTo(0, 0) }
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(16), 0, dp(8), 0) }
         for (k in listOf(null) + PluginCatalog.TYPES) chips[k] = TextView(this).apply {
             text = t(if (k == null) "catalog_all" else "plugins_$k")
@@ -69,23 +59,11 @@ class PluginCatalogActivity : PluginInstallActivity() {
             row.addView(this, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(8) })
         }
         paintChips()
-        return LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            // pole wyszukiwania nie otwiera klawiatury przy wejściu na ekran
-            isFocusableInTouchMode = true
-            addView(AppUi.labeled(search, background = AppUi.screenBackground(context)),
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(dp(16), dp(4), dp(16), dp(12)) })
-            addView(HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false; addView(row) },
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(12) })
-            addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-            AppUi.applyFont(this)
-            requestFocus()
-            search.addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun afterTextChanged(e: Editable?) { rebuild(); scroll.scrollTo(0, 0) }
-            })
+        val filters = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false; addView(row)
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(12) }
         }
+        return page(scroll, searchBar(search), filters).also { AppUi.applyFont(it) }
     }
 
     private fun paintChips() {
@@ -126,8 +104,7 @@ class PluginCatalogActivity : PluginInstallActivity() {
         if (!catalogsReady()) return
         list.removeAllViews()
         if (repos) repositories() else entries()
-        ListRows.cards(list)
-        AppUi.applyFont(list)
+        styleList()
     }
 
     // --- przeglądarka -----------------------------------------------------------------------------------------
@@ -244,18 +221,10 @@ class PluginCatalogActivity : PluginInstallActivity() {
         text.append(print).setSpan(android.text.style.TypefaceSpan("monospace"), from, from + print.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 
-    private fun removeButton(address: String, name: String) = ImageButton(this).apply {
-        setImageResource(Ui.drawable(context, "ic_assist_close"))
-        imageTintList = AppUi.tint(context)
-        background = context.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackgroundBorderless)).run { getDrawable(0).also { recycle() } }
-        contentDescription = t("plugins_item_remove_title", name)
-        layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
-        setOnClickListener {
-            ask(AppUi.destructiveTitle(AlertDialog.Builder(context), t("plugins_item_remove_title", name)).setMessage(t("catalog_repo_remove"))
-                .setPositiveButton(t("plugins_remove_yes")) { _, _ -> PluginRepos.remove(this@PluginCatalogActivity, address); rebuild() }
-                .setNegativeButton(android.R.string.cancel, null))
+    private fun removeButton(address: String, name: String) =
+        ListRows.iconButton(this, "ic_assist_close", t("plugins_item_remove_title", name)) {
+            dialog = AppUi.confirm(this, t("plugins_item_remove_title", name), t("catalog_repo_remove"), t("plugins_remove_yes")) { PluginRepos.remove(this, address); rebuild() }
         }
-    }
 
     /** Praca w tle, wynik na wątku interfejsu, o ile okno [d] jest nadal otwarte (zamknięte = anulowane). */
     private fun check(d: AlertDialog, work: () -> Any, done: (Any) -> Unit) = Thread({
@@ -305,14 +274,9 @@ class PluginCatalogActivity : PluginInstallActivity() {
             imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI
         }
         val hint = TextView(this).apply { text = t("catalog_repo_hint"); textSize = 13f; setPadding(0, 0, 0, dp(12)) }
-        val box = AppUi.fieldBox(this, listOf(input), hint)
-        AppUi.applyFont(box)
-        ask(AppUi.title(AlertDialog.Builder(this), t("catalog_repo_add")).setView(box)
-            .setPositiveButton(t("catalog_repo_add_yes"), null).setNegativeButton(android.R.string.cancel, null))
-        val d = dialog ?: return
-        val ok = d.getButton(AlertDialog.BUTTON_POSITIVE)
-        fun go() {
-            if (!ok.isEnabled) return
+        dialog = AppUi.input(this, t("catalog_repo_add"), input, t("catalog_repo_add_yes"), note = hint) { d ->
+            val ok = d.getButton(AlertDialog.BUTTON_POSITIVE)
+            if (!ok.isEnabled) return@input
             val address = PluginCatalog.address(input.text.toString())
             val known = PluginRepos.all(this)
             val problem = when {
@@ -321,15 +285,13 @@ class PluginCatalogActivity : PluginInstallActivity() {
                 known.size > PluginRepos.MAX -> "catalog_err_many"
                 else -> null
             }
-            if (problem != null) { input.error = t(problem, PluginRepos.MAX); return }
+            if (problem != null) { input.error = t(problem, PluginRepos.MAX); return@input }
             ok.isEnabled = false; ok.text = t("catalog_checking")
             check(d, { PluginRepos.certificate(address!!) }) { r ->
                 if (r is PluginCert) { d.dismiss(); accept(address!!, r) }
                 else { ok.isEnabled = true; ok.text = t("catalog_repo_add_yes"); input.error = t(r as String) }
             }
         }
-        ok.setOnClickListener { go() }
-        input.setOnEditorActionListener { _, _, event -> if (event == null || event.action == android.view.KeyEvent.ACTION_UP) go(); true }
     }
 
     private fun note(text: String) = list.addView(ListRows.note(this, text))
