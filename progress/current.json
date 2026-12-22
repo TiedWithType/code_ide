@@ -1,5 +1,41 @@
 {
  "last_commit": "b0ea96f",
  "current_commit": "",
+ "step_0": {
+  "desc": "TIDY2 (3.4.0, audyt 3.3.0): nieużywane funkcje (Document: isDropbox, getEncoding, usesBOM…; Token.tokenToString, SideDrawer.openDrawer, Theme.getStyles…) oraz odczyt i zapis spisów pluginów poza wątkiem interfejsu || zrobione: usunięte ~25 funkcji/klas, tabela dawnych kodowań, puste okno „Wczytywanie”, 23 importy; spisy czyta i zapisuje wątek PluginCatalogFiles (PluginRepos.load); dex 735144 → 733920 B, testy hosta OK (2278)",
+  "done": true,
+  "source": "owner 2026-12-22 (wybór kroków 3.4.0)",
+  "release": "3.4.0"
+ },
+ "step_1": {
+  "desc": "AUD8 (3.4.0): audyt kodu pod kątem wspólnych widoków sterowanych flagami (listy, ekrany edycji, okna wyboru, wiersze) – raport z szacunkiem rozmiaru i kolejnością; wdrożenie po wyborze właściciela",
+  "done": false,
+  "source": "owner 2026-12-22 (wybór kroków 3.4.0)",
+  "release": "3.4.0"
+ },
+ "step_2": {
+  "desc": "SNIP-SEARCH (3.4.0): wyszukiwarka w Snippetach Emmet i w Blokach kodu, każdy ekran szuka tylko u siebie; jeden wspólny widok z flagami",
+  "done": false,
+  "source": "owner 2026-12-22 (wybór kroków 3.4.0)",
+  "release": "3.4.0"
+ },
+ "step_3": {
+  "desc": "CP1 (3.4.0): natywny wybór koloru zgodny z resztą aplikacji zamiast WebView – najpierw porównanie kosztu rozmiaru (dex kontra assets/colorpicker), potem widok w Kotlinie || CP1 (do decyzji): natywny wybór koloru zamiast WebView (assets/colorpicker/index.html 14 KB): okno Kotlin (pole SV + suwak odcienia/przezroczystości, pole tekstowe #RRGGBB/rgb()/hsl(), kontrast WCAG), bez uruchamiania WebView – start okna z ~200–600 ms (pierwsze WebView w procesie) do kilkunastu ms, mniej pamięci; koszt ~400–600 linii Kotlin + testy hosta konwersji formatów; pomiar czasu otwarcia na telefonie przed decyzją (DEVICE_TESTS). Czy ANR z 2.3.0 dotyczy wyboru koloru – nieustalone (raport ANR bez czytelnego stosu).",
+  "done": false,
+  "source": "owner 2026-12-22 (wybór kroków 3.4.0)",
+  "release": "3.4.0"
+ },
+ "step_4": {
+  "desc": "SIGN-SERIAL (3.4.0, audyt 3.3.0): rosnący numer w files.json (sign.py) i odrzucanie spisu starszego niż zapamiętany – ochrona przed przywróceniem starego, poprawnie podpisanego spisu",
+  "done": false,
+  "source": "owner 2026-12-22 (wybór kroków 3.4.0)",
+  "release": "3.4.0"
+ },
+ "step_5": {
+  "desc": "CI-SIGN (3.4.0, audyt 3.3.0): podpis APK w osobnym jobie, który pobiera niepodpisany APK i świeże, sprawdzone sumą narzędzia – kroki z Bun/npm bez wspólnego runnera z kluczem",
+  "done": false,
+  "source": "owner 2026-12-22 (wybór kroków 3.4.0)",
+  "release": "3.4.0"
+ },
  "progress": 0
 }
