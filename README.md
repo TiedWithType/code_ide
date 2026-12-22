@@ -11,13 +11,13 @@ A code and text editor for Android · Edytor kodu i tekstu na Androida
 It needs **Android 12** or newer. The download is about 0.7 MB.
 
 <p>
-<img src="docs/screenshots/find-replace.jpg" alt="Find and replace" width="190" /> <img src="docs/screenshots/change-syntax.jpg" alt="Syntax picker" width="190" /> <img src="docs/screenshots/color-picker.jpg" alt="Color picker" width="190" /> <img src="docs/screenshots/more-sheet.jpg" alt="More sheet" width="190" />
+<img src="docs/screenshots/editor.jpg" alt="Editor with Emmet suggestions" width="190" /> <img src="docs/screenshots/find-replace.jpg" alt="Find and replace" width="190" /> <img src="docs/screenshots/change-syntax.jpg" alt="Syntax picker" width="190" /> <img src="docs/screenshots/color-picker.jpg" alt="Color picker" width="190" />
 </p>
 <p>
-<img src="docs/screenshots/theme-picker.jpg" alt="Theme picker" width="190" /> <img src="docs/screenshots/snippets.jpg" alt="Emmet snippets" width="190" /> <img src="docs/screenshots/plugins.jpg" alt="Plugins" width="190" /> <img src="docs/screenshots/settings.jpg" alt="Settings" width="190" />
+<img src="docs/screenshots/more-sheet.jpg" alt="More sheet" width="190" /> <img src="docs/screenshots/theme-picker.jpg" alt="Theme picker" width="190" /> <img src="docs/screenshots/snippets.jpg" alt="Emmet snippets" width="190" /> <img src="docs/screenshots/plugins.jpg" alt="Plugins" width="190" />
 </p>
 <p>
-<img src="docs/screenshots/appearance.jpg" alt="Appearance" width="190" /> <img src="docs/screenshots/settings-editor.jpg" alt="Editor settings" width="190" /> <img src="docs/screenshots/storage-folders.jpg" alt="Storage and folders" width="190" /> <img src="docs/screenshots/theme-collection.jpg" alt="Theme Collection plugin" width="190" />
+<img src="docs/screenshots/settings.jpg" alt="Settings" width="190" /> <img src="docs/screenshots/appearance.jpg" alt="Appearance" width="190" /> <img src="docs/screenshots/settings-editor.jpg" alt="Editor settings" width="190" /> <img src="docs/screenshots/storage-folders.jpg" alt="Storage and folders" width="190" />
 </p>
 
 **Contents:** [Install](#install) · [Features](#what-it-can-do) · [Guides](#guides) · [What's new](#whats-new) · [For developers](#for-developers)
@@ -59,6 +59,10 @@ In an HTML file type `card` and press **Ctrl+Space**, the **Em** key above the k
 - `<name>` in a shortcut is a variable. With the shortcut `btn:<label>` and the body `button.btn{<label>}`, typing `btn:Send` gives `<button class="btn">Send</button>`.
 - A body can use your other snippets: `page` = `hdr+main>card+ftr`.
 
+<p>
+<img src="docs/screenshots/edit-snippet.jpg" alt="Edit a snippet" width="190" />
+</p>
+
 #### Code blocks
 A code block inserts plain text exactly as you wrote it, in any language.
 
@@ -76,6 +80,10 @@ fun <name>(${1:args}) {
 
 A tab at the start of a line means one indentation level, so the block follows your indentation settings. Use `\$` for a literal `$`. To change or delete an entry, tap it or long-press it in the list; **⋯** next to a group renames or deletes the whole group.
 
+<p>
+<img src="docs/screenshots/edit-block.jpg" alt="Edit a code block" width="190" />
+</p>
+
 #### Themes
 1. Open **Settings → Appearance → Create theme**.
 2. In **Based on** pick an empty theme or the colours of another one, then type the name and author.
@@ -85,7 +93,7 @@ A tab at the start of a line means one indentation level, so the block follows y
 **Choose theme** switches the theme, **Edit theme** changes yours later.
 
 <p>
-<img src="docs/screenshots/theme-create.jpg" alt="Create theme" width="190" /> <img src="docs/screenshots/theme-font.jpg" alt="Font of a theme" width="190" />
+<img src="docs/screenshots/theme-create.jpg" alt="Create theme" width="190" /> <img src="docs/screenshots/theme-font.jpg" alt="Font of a theme" width="190" /> <img src="docs/screenshots/theme-collection.jpg" alt="Theme Collection plugin" width="190" />
 </p>
 
 #### Installing plugins
@@ -275,13 +283,13 @@ Sources of one release: `android/<version>/` (`build.sh`, `patches/apply.py`, Ko
 Wymaga **Androida 12** lub nowszego. Plik do pobrania ma około 0,7 MB.
 
 <p>
-<img src="docs/screenshots/find-replace.jpg" alt="Find and replace" width="190" /> <img src="docs/screenshots/change-syntax.jpg" alt="Syntax picker" width="190" /> <img src="docs/screenshots/color-picker.jpg" alt="Color picker" width="190" /> <img src="docs/screenshots/more-sheet.jpg" alt="More sheet" width="190" />
+<img src="docs/screenshots/editor.jpg" alt="Editor with Emmet suggestions" width="190" /> <img src="docs/screenshots/find-replace.jpg" alt="Find and replace" width="190" /> <img src="docs/screenshots/change-syntax.jpg" alt="Syntax picker" width="190" /> <img src="docs/screenshots/color-picker.jpg" alt="Color picker" width="190" />
 </p>
 <p>
-<img src="docs/screenshots/theme-picker.jpg" alt="Theme picker" width="190" /> <img src="docs/screenshots/snippets.jpg" alt="Emmet snippets" width="190" /> <img src="docs/screenshots/plugins.jpg" alt="Plugins" width="190" /> <img src="docs/screenshots/settings.jpg" alt="Settings" width="190" />
+<img src="docs/screenshots/more-sheet.jpg" alt="More sheet" width="190" /> <img src="docs/screenshots/theme-picker.jpg" alt="Theme picker" width="190" /> <img src="docs/screenshots/snippets.jpg" alt="Emmet snippets" width="190" /> <img src="docs/screenshots/plugins.jpg" alt="Plugins" width="190" />
 </p>
 <p>
-<img src="docs/screenshots/appearance.jpg" alt="Appearance" width="190" /> <img src="docs/screenshots/settings-editor.jpg" alt="Editor settings" width="190" /> <img src="docs/screenshots/storage-folders.jpg" alt="Storage and folders" width="190" /> <img src="docs/screenshots/theme-collection.jpg" alt="Theme Collection plugin" width="190" />
+<img src="docs/screenshots/settings.jpg" alt="Settings" width="190" /> <img src="docs/screenshots/appearance.jpg" alt="Appearance" width="190" /> <img src="docs/screenshots/settings-editor.jpg" alt="Editor settings" width="190" /> <img src="docs/screenshots/storage-folders.jpg" alt="Storage and folders" width="190" />
 </p>
 
 **Spis treści:** [Instalacja](#instalacja) · [Możliwości](#co-potrafi) · [Poradniki](#poradniki) · [Co nowego](#co-nowego) · [Dla programistów](#dla-programistów)
@@ -323,6 +331,10 @@ W pliku HTML wpisz `card` i naciśnij **Ctrl+Spacja**, klawisz **Em** nad klawia
 - `<nazwa>` w skrócie to zmienna. Przy skrócie `btn:<label>` i treści `button.btn{<label>}` wpisanie `btn:Zapisz` daje `<button class="btn">Zapisz</button>`.
 - W treści możesz użyć innych swoich snippetów: `page` = `hdr+main>card+ftr`.
 
+<p>
+<img src="docs/screenshots/edit-snippet.jpg" alt="Edit a snippet" width="190" />
+</p>
+
 #### Bloki kodu
 Blok kodu wstawia zwykły tekst dokładnie tak, jak go wpiszesz, w dowolnym języku.
 
@@ -340,6 +352,10 @@ fun <name>(${1:args}) {
 
 Tabulator na początku linii oznacza jeden poziom wcięcia, więc blok stosuje Twoje ustawienia wcięć. Zwykły znak `$` zapisz jako `\$`. Aby zmienić wpis, dotknij go na liście, a żeby go usunąć – przytrzymaj; **⋯** przy grupie zmienia jej nazwę albo usuwa całą grupę.
 
+<p>
+<img src="docs/screenshots/edit-block.jpg" alt="Edit a code block" width="190" />
+</p>
+
 #### Motywy
 1. Otwórz **Ustawienia → Wygląd → Stwórz motyw**.
 2. W **Na podstawie** wybierz pusty motyw albo kolory innego, potem wpisz nazwę i autora.
@@ -349,7 +365,7 @@ Tabulator na początku linii oznacza jeden poziom wcięcia, więc blok stosuje T
 **Wybierz motyw** przełącza motyw, a **Edytuj motyw** pozwala później zmienić własny.
 
 <p>
-<img src="docs/screenshots/theme-create.jpg" alt="Create theme" width="190" /> <img src="docs/screenshots/theme-font.jpg" alt="Font of a theme" width="190" />
+<img src="docs/screenshots/theme-create.jpg" alt="Create theme" width="190" /> <img src="docs/screenshots/theme-font.jpg" alt="Font of a theme" width="190" /> <img src="docs/screenshots/theme-collection.jpg" alt="Theme Collection plugin" width="190" />
 </p>
 
 #### Instalowanie pluginów
