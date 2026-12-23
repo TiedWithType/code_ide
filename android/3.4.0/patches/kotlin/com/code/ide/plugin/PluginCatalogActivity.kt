@@ -6,14 +6,12 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.text.InputType
-import android.view.Gravity
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
-import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -33,7 +31,6 @@ class PluginCatalogActivity : PluginInstallActivity() {
 
     private lateinit var search: EditText
     private lateinit var scroll: ScrollView
-    private val chips = LinkedHashMap<String?, TextView>()
     private var type: String? = null
     private var refreshing = false
     /** Adres → klucz napisu z powodem ostatniego nieudanego pobrania. */
@@ -50,27 +47,7 @@ class PluginCatalogActivity : PluginInstallActivity() {
     private fun browser(state: Bundle?): View {
         type = state?.getString(STATE_TYPE)
         search = AppUi.search(this, t("catalog_search"), if (state == null) intent.getStringExtra(EXTRA_QUERY) else state.getString(STATE_QUERY)) { rebuild(); scroll.scrollTo(0, 0) }
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(16), 0, dp(8), 0) }
-        for (k in listOf(null) + PluginCatalog.TYPES) chips[k] = TextView(this).apply {
-            text = t(if (k == null) "catalog_all" else "plugins_$k")
-            textSize = 14f; gravity = Gravity.CENTER; minHeight = dp(40); maxLines = 1
-            setPadding(dp(14), 0, dp(14), 0)
-            setOnClickListener { type = k; paintChips(); rebuild(); scroll.scrollTo(0, 0) }
-            row.addView(this, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(8) })
-        }
-        paintChips()
-        val filters = HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false; addView(row)
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(12) }
-        }
-        return page(scroll, searchBar(search), filters).also { AppUi.applyFont(it) }
-    }
-
-    private fun paintChips() {
-        for ((k, v) in chips) {
-            AppUi.styleChip(v, k == type)
-            v.isSelected = k == type
-        }
+        return page(scroll, searchBar(search)).also { AppUi.applyFont(it) }
     }
 
     override fun onSaveInstanceState(out: Bundle) {
@@ -112,12 +89,21 @@ class PluginCatalogActivity : PluginInstallActivity() {
     private fun entries() {
         val addresses = PluginRepos.enabled(this)   // wyłączone można było przed chwilą, na ekranie repozytoriów
         val errors = errors.filterKeys { it in addresses }
+        header("catalog_scope")
         row("ic_set_cloud", t("catalog_repos"), when {
             refreshing -> t("catalog_refreshing")
             addresses.isEmpty() -> t("catalog_all_off")
             errors.isNotEmpty() -> t("catalog_failed", errors.size, addresses.size)
-            else -> addresses.joinToString(" · ") { PluginRepos.cached(this, it)?.name ?: PluginCatalog.label(it) }
+            else -> t("catalog_added", PluginRepos.all(this).size)
         }) { startActivity(Intent(this, PluginCatalogActivity::class.java).putExtra(EXTRA_REPOS, true)) }
+        fun name(k: String?) = t(if (k == null) "catalog_all" else "plugins_$k")
+        val arrow = android.widget.ImageView(this).apply { setImageResource(Ui.drawable(context, "ic_fs_expand")); imageTintList = AppUi.tint(context) }
+        lateinit var filter: View
+        filter = row("ic_set_outline", t("catalog_show", name(type)), null, arrow) {
+            AppUi.dropdown(filter, (listOf(null) + PluginCatalog.TYPES).map { k ->
+                AppUi.Choice(name(k), chosen = k == type) { type = k; rebuild(); scroll.scrollTo(0, 0) }
+            })
+        }.view
         val all = PluginRepos.entries(this, addresses)
         val installed = Plugins.store(this).list().associate { it.id to it.manifest.version }
         val shown = all.filter { (r, e) -> (type == null || type in e.types) && e.matches(search.text.toString(), r.name) }.sortedBy { it.second.name.lowercase() }

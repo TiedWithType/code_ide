@@ -148,8 +148,8 @@ object AppUi {
         Ui.onText(this) { done(it.toString()) }
     }
 
-    /** Akcja obok głównego przycisku ([bottomBar], [more]); [danger] = na czerwono i zawsze na początku listy. */
-    class Choice(val text: CharSequence, val danger: Boolean = false, val enabled: Boolean = true, val click: () -> Unit)
+    /** Akcja obok głównego przycisku ([bottomBar], [more]); [danger] = na czerwono i zawsze na początku listy, [chosen] = bieżąca. */
+    class Choice(val text: CharSequence, val danger: Boolean = false, val enabled: Boolean = true, val chosen: Boolean = false, val click: () -> Unit)
 
     /** Dodatkowe akcje okna (poza trzema przyciskami systemowymi) – w liście pod strzałką; wybór zamyka okno. */
     fun more(builder: AlertDialog.Builder, vararg choices: Choice): AlertDialog.Builder {
@@ -173,8 +173,11 @@ object AppUi {
         when (others.size) {
             0 -> row.addView(main, android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             1 -> {
-                part(Ui.button(c, others[0].text, others[0].click).also { styleButton(it, BTN_TONAL, right = false) })
+                val other = Ui.button(c, others[0].text, others[0].click)
+                part(other); styleButton(other, BTN_TONAL, right = false)
                 part(main); styleButton(main, BTN_PRIMARY, left = false)
+                applyFont(row)
+                even(other, main)
             }
             else -> {
                 part(main); styleButton(main, BTN_PRIMARY, right = false)
@@ -186,6 +189,13 @@ object AppUi {
             addView(View(c).apply { setBackgroundColor(DIVIDER) }, android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1))
             addView(row)
         }
+    }
+
+    /** Obie części równej szerokości – krótszy napis nie robi mniejszego przycisku; najwyżej 130 dp, żeby długie mieściły się obok siebie. */
+    private fun even(a: TextView, b: TextView) {
+        val any = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        val width = minOf(listOf(a, b).maxOf { it.measure(any, any); it.measuredWidth }, Ui.dp(a.context, 130))
+        for (v in listOf(a, b)) { v.minWidth = width; v.minimumWidth = width }
     }
 
     /** Prawa część przycisku dzielonego: strzałka, która rozwija listę pozostałych akcji. */
@@ -202,11 +212,15 @@ object AppUi {
         setPadding(0, 0, 0, 0)
         contentDescription = text(c, "toolbar_more")
         layoutParams = android.widget.LinearLayout.LayoutParams(size, size).apply { marginStart = Ui.dp(c, 2) }
-        setOnClickListener { icon.level = 10000; drop(this, choices().sortedByDescending { it.danger }) { icon.level = 0 } }
+        fun turn(to: Int) = android.animation.ValueAnimator.ofInt(icon.level, to).apply {
+            duration = 150
+            addUpdateListener { icon.level = it.animatedValue as Int }
+        }.start()
+        setOnClickListener { turn(10000); dropdown(this, choices().sortedByDescending { it.danger }) { turn(0) } }
     }
 
-    /** Lista akcji przy [anchor] (nad nim, gdy pod spodem brakuje miejsca). Klawiatura zostaje na ekranie. */
-    private fun drop(anchor: View, choices: List<Choice>, closed: () -> Unit) {
+    /** Lista przy prawej krawędzi [anchor], a gdy pod nim brakuje miejsca – nad nim. Klawiatura zostaje na ekranie. */
+    fun dropdown(anchor: View, choices: List<Choice>, closed: () -> Unit = {}) {
         val c = anchor.context
         fun dp(v: Int) = Ui.dp(c, v)
         val box = android.widget.LinearLayout(c).apply {
@@ -216,11 +230,12 @@ object AppUi {
         }
         val popup = android.widget.PopupWindow(box, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true)
         val ripple = TypedValue().also { c.theme.resolveAttribute(android.R.attr.selectableItemBackground, it, true) }.resourceId
-        for (choice in choices) box.addView(Ui.text(c, choice.text, 15f, false, if (choice.danger) ERROR else c.getColor(color(c, "text_primary"))).apply {
+        for (choice in choices) box.addView(Ui.text(c, choice.text, 15f, false, if (choice.danger) ERROR else if (choice.chosen) c.getColor(android.R.color.system_accent1_200) else c.getColor(color(c, "text_primary"))).apply {
             gravity = android.view.Gravity.CENTER_VERTICAL
             minHeight = dp(48)
             setPadding(dp(18), 0, dp(18), 0)
             isEnabled = choice.enabled
+            isSelected = choice.chosen
             alpha = if (choice.enabled) 1f else 0.38f
             setBackgroundResource(ripple)
             setOnClickListener { popup.dismiss(); choice.click() }
@@ -233,7 +248,14 @@ object AppUi {
         popup.elevation = dp(8).toFloat()
         popup.inputMethodMode = android.widget.PopupWindow.INPUT_METHOD_NOT_NEEDED
         popup.setOnDismissListener { closed() }
-        popup.showAsDropDown(anchor, 0, dp(6), android.view.Gravity.END)
+        // stały rozmiar: przy WRAP_CONTENT system nie zna wymiarów przed pokazaniem i lista przy dolnej krawędzi wychodziła poza ekran
+        val screen = android.graphics.Rect().also { anchor.getWindowVisibleDisplayFrame(it) }
+        box.measure(View.MeasureSpec.makeMeasureSpec(screen.width(), View.MeasureSpec.AT_MOST), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        popup.width = box.measuredWidth
+        popup.height = box.measuredHeight
+        val at = IntArray(2).also { anchor.getLocationOnScreen(it) }
+        val fits = at[1] + anchor.height + dp(6) + popup.height <= screen.bottom
+        popup.showAsDropDown(anchor, 0, if (fits) dp(6) else -(anchor.height + popup.height + dp(6)), android.view.Gravity.END)
     }
 
     /** Napis w kroju [face] (null = bez zmian); [applyFont] go nie nadpisuje. */
@@ -299,6 +321,7 @@ object AppUi {
                 val (which, other) = shown[1]
                 styleButton(other, kind(which), right = false); margins(other, 6, 0)
                 styleButton(main, kind(first), left = false); margins(main, 2, 6)
+                even(other, main)
             }
             else -> {
                 styleButton(main, kind(first), right = false); margins(main, 6, 0)
@@ -458,17 +481,21 @@ object AppUi {
         b.maxLines = 1
     }
 
-    /** Tło przycisku; część przycisku dzielonego ma od strony sąsiada narożniki 4 dp. */
-    private fun buttonShape(c: Context, kind: Int, left: Boolean, right: Boolean) = android.graphics.drawable.GradientDrawable().apply {
+    /** Tło przycisku z falą dotyku; część przycisku dzielonego ma od strony sąsiada narożniki 4 dp. */
+    private fun buttonShape(c: Context, kind: Int, left: Boolean, right: Boolean): android.graphics.drawable.Drawable {
         val l = Ui.dp(c, if (left) 20 else 4).toFloat()
         val r = Ui.dp(c, if (right) 20 else 4).toFloat()
-        cornerRadii = floatArrayOf(l, l, r, r, r, r, l, l)
-        when (kind) {
-            BTN_PRIMARY -> setColor(fill(c))
-            BTN_DESTRUCTIVE -> setColor(ERROR)
-            BTN_TONAL -> setColor(c.getColor(android.R.color.system_neutral2_800))
-            else -> setStroke(Ui.dp(c, 1).coerceAtLeast(1), dialogColors(c)[3])
+        fun shape() = android.graphics.drawable.GradientDrawable().apply { cornerRadii = floatArrayOf(l, l, r, r, r, r, l, l) }
+        val back = shape().apply {
+            when (kind) {
+                BTN_PRIMARY -> setColor(fill(c))
+                BTN_DESTRUCTIVE -> setColor(ERROR)
+                BTN_TONAL -> setColor(c.getColor(android.R.color.system_neutral2_800))
+                else -> setStroke(Ui.dp(c, 1).coerceAtLeast(1), dialogColors(c)[3])
+            }
         }
+        val wave = if (kind == BTN_DESTRUCTIVE) (ON_ERROR and 0xFFFFFF) or 0x40000000 else 0x40FFFFFF
+        return android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(wave), back, shape().apply { setColor(Color.WHITE) })
     }
 
     /** Pole wyboru w ramce ([labeledBox]) ze strzałką; dotknięcie otwiera okno wyboru. */

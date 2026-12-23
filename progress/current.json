@@ -110,28 +110,28 @@
   "release": "3.4.0"
  },
  "step_18": {
-  "desc": "EXT-BIN (3.4.0): paczki repozytorium jako pack.bin (zlib z CIDP, skompilowane składnie; 252 KB zamiast 426 KB), format wspólny w plugins/sign.py; gałąź extensions-test || kod gotowy, czeka na test na telefonie (34)",
-  "done": false,
+  "desc": "EXT-BIN (3.4.0): paczki repozytorium jako pack.bin (zlib z CIDP, skompilowane składnie; 252 KB zamiast 426 KB), format wspólny w plugins/sign.py; gałąź extensions-test || potwierdzone na telefonie 2026-12-23 (34)",
+  "done": true,
   "source": "owner 2026-12-23",
   "release": "3.4.0"
  },
  "step_19": {
-  "desc": "REPO-SWITCH (3.4.0): przełącznik przy repozytorium, usuwanie w jego oknie; większy odstęp nad przyciskami we wszystkich oknach || kod gotowy, czeka na test na telefonie (33, 35)",
-  "done": false,
+  "desc": "REPO-SWITCH (3.4.0): przełącznik przy repozytorium, usuwanie w jego oknie; większy odstęp nad przyciskami we wszystkich oknach || potwierdzone na telefonie 2026-12-23 (33, 35)",
+  "done": true,
   "source": "owner 2026-12-23",
   "release": "3.4.0"
  },
  "step_20": {
-  "desc": "WIN-CARDS (3.4.0): karty we wszystkich oknach z listą: Zmień składnię, Struktura pliku, wybór czcionki, podstawy motywu, klawisza i przeglądarki (wspólny ListRows.DialogAdapter) || kod gotowy, czeka na test na telefonie (36)",
-  "done": false,
+  "desc": "WIN-CARDS (3.4.0): karty we wszystkich oknach z listą: Zmień składnię, Struktura pliku, wybór czcionki, podstawy motywu, klawisza i przeglądarki (wspólny ListRows.DialogAdapter) || potwierdzone na telefonie 2026-12-23 (36)",
+  "done": true,
   "source": "owner 2026-12-23",
   "release": "3.4.0"
  },
  "step_21": {
-  "desc": "SPLIT-BTN (3.4.0): przyciski dzielone we wszystkich oknach i na dolnych paskach (AppUi.splitButtons, bottomBar, more), Usuń skrót i Przywróć domyślny na liście, Szukaj w oknie Zmień składnię, czcionka motywu jako pole wyboru || kod gotowy, czeka na test na telefonie (37–41)",
+  "desc": "SPLIT-BTN (3.4.0): przyciski dzielone we wszystkich oknach i na dolnych paskach (AppUi.splitButtons, bottomBar, more), Usuń skrót i Przywróć domyślny na liście, Szukaj w oknie Zmień składnię, czcionka motywu jako pole wyboru || kod gotowy, 37–41 potwierdzone 2026-12-23, poprawki (lista nad paskiem, fala, równe części, skrót, filtr przeglądarki) czekają na test (42–45)",
   "done": false,
   "source": "owner 2026-12-23",
   "release": "3.4.0"
  },
- "progress": 81
+ "progress": 95
 }

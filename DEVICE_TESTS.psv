@@ -31,12 +31,16 @@
 30|ok|3.4.0|składnia|Okno „Składnie w rozszerzeniu” raz po uruchomieniu bez Base Syntax; „Pokaż rozszerzenie” otwiera przeglądarkę z Base Syntax; po ponownym uruchomieniu go nie ma, po wyczyszczeniu pamięci podręcznej albo danych jest znowu; otwieranie plików o nic nie pyta
 31|ok|3.4.0|składnia|Extra Syntax 2.0 zainstalowane przy Rare languages i Extra Syntax 1.0: 24 składnie, Rare languages znika z listy, ColdFusion i Transact-SQL mają kolory; Base Syntax działa obok
 32|ok|3.4.0|motywy|Theme Collection 1.1: 17 motywów, jedyna własna czcionka to Fira Code w Fira Night; Moss Terminal i Plex Dusk z czcionką edytora
-33|n|3.4.0|repozytoria|Przełącznik przy każdym repozytorium (także oficjalnym): wyłączone znika z przeglądarki i aktualizacji, a po włączeniu wraca bez ponownej akceptacji certyfikatu; przy wszystkich wyłączonych napis „Wszystkie repozytoria są wyłączone.”; usuwanie w oknie po dotknięciu repozytorium
-34|n|3.4.0|repozytoria|Paczki bin: z repozytorium testowego (gałąź extensions-test, oficjalne wyłączone) instalują się Base Syntax, Extra Syntax, Theme Collection i Snippet Library, a kolory, motywy i snippety działają; w Google Fonts Pack pobierają się czcionki; import i eksport ZIP bez zmian
-35|n|3.4.0|okna|Większy odstęp nad przyciskami w oknach: komunikat, okno z polem tekstowym, okno z kartami (np. szczegóły repozytorium), okno z trzema przyciskami
-36|n|3.4.0|okna|Karty w oknach z listą: Zmień składnię (grupy A–Z, szukanie, przewijanie uchwytem, bieżąca w akcencie), Struktura pliku (wcięcia), wybór czcionki, podstawa motywu, wybór klawisza skrótu, wybór przeglądarki
-37|n|3.4.0|okna|Przyciski dzielone w oknach: przy dwóch akcjach połączone (lewy na ciemnym tle, prawy fioletowy albo czerwony), przy trzech główny ze strzałką i listą (zamykanie niezapisanego pliku, Szukaj i zamień), groźne akcje na górze listy na czerwono; każda akcja z listy działa; lista nie wychodzi poza ekran i nie chowa klawiatury
-38|n|3.4.0|okna|Okno skrótu: OK, a pod strzałką Usuń skrót (czerwone), Przywróć domyślny i Anuluj; okno repozytorium: OK | Usuń
-39|n|3.4.0|okna|Zmień składnię: pole i klawiatura dopiero po dotknięciu „Szukaj”, filtrowanie i wybór działają
-40|n|3.4.0|edytory|Snippet i blok: nowy – Anuluj | Zapisz, edycja – Zapisz ze strzałką (Usuń pyta o potwierdzenie), „Zapisz mimo to” przy ostrzeżeniu
-41|n|3.4.0|motywy|Tworzenie motywu: pole Czcionka obok „Na podstawie”, edycja: na całą szerokość; wybór zmienia pole i podgląd, długa nazwa skrócona „…”; Usuń pod strzałką przy edycji
+33|ok|3.4.0|repozytoria|Przełącznik przy każdym repozytorium (także oficjalnym): wyłączone znika z przeglądarki i aktualizacji, a po włączeniu wraca bez ponownej akceptacji certyfikatu; przy wszystkich wyłączonych napis „Wszystkie repozytoria są wyłączone.”; usuwanie w oknie po dotknięciu repozytorium
+34|ok|3.4.0|repozytoria|Paczki bin: z repozytorium testowego (gałąź extensions-test, oficjalne wyłączone) instalują się Base Syntax, Extra Syntax, Theme Collection i Snippet Library, a kolory, motywy i snippety działają; w Google Fonts Pack pobierają się czcionki; import i eksport ZIP bez zmian
+35|ok|3.4.0|okna|Większy odstęp nad przyciskami w oknach: komunikat, okno z polem tekstowym, okno z kartami (np. szczegóły repozytorium), okno z trzema przyciskami
+36|ok|3.4.0|okna|Karty w oknach z listą: Zmień składnię (grupy A–Z, szukanie, przewijanie uchwytem, bieżąca w akcencie), Struktura pliku (wcięcia), wybór czcionki, podstawa motywu, wybór klawisza skrótu, wybór przeglądarki
+37|ok|3.4.0|okna|Przyciski dzielone w oknach: przy dwóch akcjach połączone (lewy na ciemnym tle, prawy fioletowy albo czerwony), przy trzech główny ze strzałką i listą (zamykanie niezapisanego pliku, Szukaj i zamień), groźne akcje na górze listy na czerwono; każda akcja z listy działa; lista nie wychodzi poza ekran i nie chowa klawiatury
+38|ok|3.4.0|okna|Okno skrótu: OK, a pod strzałką Usuń skrót (czerwone), Przywróć domyślny i Anuluj; okno repozytorium: OK | Usuń
+39|ok|3.4.0|okna|Zmień składnię: pole i klawiatura dopiero po dotknięciu „Szukaj”, filtrowanie i wybór działają
+40|ok|3.4.0|edytory|Snippet i blok: nowy – Anuluj | Zapisz, edycja – Zapisz ze strzałką (Usuń pyta o potwierdzenie), „Zapisz mimo to” przy ostrzeżeniu
+41|ok|3.4.0|motywy|Tworzenie motywu: pole Czcionka obok „Na podstawie”, edycja: na całą szerokość; wybór zmienia pole i podgląd, długa nazwa skrócona „…”; Usuń pod strzałką przy edycji
+42|n|3.4.0|okna|Lista pod strzałką w całości na ekranie także z dolnego paska (edycja motywu, snippetu i bloku) – otwiera się nad przyciskiem
+43|n|3.4.0|okna|Przyciski: fala po dotknięciu na każdej części, strzałka obraca się płynnie; przy dwóch akcjach obie części równej szerokości
+44|n|3.4.0|okna|Okno skrótu: Ctrl, Alt, Shift i klawisz jako jeden połączony przycisk, włączone fioletowe, napisy się mieszczą
+45|n|3.4.0|repozytoria|Przeglądaj rozszerzenia: grupa „Zakres” z kartą Repozytoria („Dodane: N”) i kartą „Pokaż: Wszystkie” z listą rodzajów zamiast rzędu filtrów; wybór filtruje i zostaje po obrocie

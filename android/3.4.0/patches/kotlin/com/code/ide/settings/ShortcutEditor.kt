@@ -3,7 +3,6 @@ package com.code.ide.settings
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
-import android.graphics.drawable.GradientDrawable
 import android.text.InputType
 import android.view.Gravity
 import android.view.KeyEvent
@@ -67,7 +66,7 @@ object ShortcutEditor {
 
     /**
      * Okno skrótu (Ustawienia → Skróty), budowane w kodzie jak pozostałe okna (FileSystemChooser, M3 przez AppUi.show):
-     * tytuł = akcja, opis, podgląd kombinacji, kafelki Ctrl / Alt / Shift (przełączane dotykiem) i klawisz (lista),
+     * tytuł = akcja, opis, podgląd kombinacji, połączone Ctrl / Alt / Shift (przełączane dotykiem) i klawisz (lista),
      * OK, a pod strzałką „Usuń skrót”, „Przywróć domyślny” i Anuluj. Klawiatura fizyczna: niewidoczne pole z fokusem;
      * [rawKeys] = klawiatura ekranowa jako źródło klawiszy; przycisk Głośniej działa jak Ctrl.
      * [store]: nowy skrót, null = domyślny.
@@ -77,8 +76,7 @@ object ShortcutEditor {
         val ctx: Context = activity
         var combo = Combo(initial.isCtrlPressed, initial.isShiftPressed, initial.isAltPressed, initial.keyCode)
         fun shortcut() = Shortcut(combo.ctrl, combo.shift, combo.alt, combo.key)
-        val accent = color(ctx, "accent_primary"); val primary = color(ctx, "text_primary")
-        val secondary = color(ctx, "text_secondary"); val fill = AppUi.fill(ctx)
+        val accent = color(ctx, "accent_primary")
 
         val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(ctx, 24), dp(ctx, 4), dp(ctx, 24), 0) }
         val preview = TextView(ctx).apply { textSize = 26f; setTextColor(accent); setPadding(0, dp(ctx, 4), 0, dp(ctx, 12)) }
@@ -86,11 +84,17 @@ object ShortcutEditor {
         val chips = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
         body.addView(chips)
         fun chip(text: String, click: () -> Unit) = TextView(ctx).apply {
-            this.text = text; textSize = 15f; gravity = Gravity.CENTER; minHeight = dp(ctx, 40)
-            setPadding(dp(ctx, 12), 0, dp(ctx, 12), 0); maxLines = 1
+            this.text = text; gravity = Gravity.CENTER
+            ellipsize = android.text.TextUtils.TruncateAt.END
             setOnClickListener { click() }
-        }.also { chips.addView(it, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(ctx, 8) }) }
-        fun paint(v: TextView, on: Boolean) = AppUi.styleChip(v, on)
+        }.also { chips.addView(it, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(ctx, 2) }) }
+        // jeden przycisk z czterech części: włączone w akcencie, klawisz zawsze na ciemnym tle
+        fun paint(v: TextView, on: Boolean) {
+            val i = chips.indexOfChild(v)
+            AppUi.styleButton(v, if (on) AppUi.BTN_PRIMARY else AppUi.BTN_TONAL, left = i == 0, right = i == chips.childCount - 1)
+            v.setPadding(dp(ctx, 6), 0, dp(ctx, 6), 0)   // cztery części obok siebie w wąskim oknie
+            v.isSelected = on
+        }
         lateinit var refresh: () -> Unit
         val ctrl = chip("Ctrl") { combo = change(combo, 'c'); refresh() }
         val alt = chip("Alt") { combo = change(combo, 'a'); refresh() }
@@ -99,10 +103,8 @@ object ShortcutEditor {
         (key.layoutParams as LinearLayout.LayoutParams).apply { weight = 1.4f; marginEnd = 0 }
         refresh = {
             preview.text = label(ctx, shortcut())
-            paint(ctrl, combo.ctrl); paint(alt, combo.alt); paint(shift, combo.shift)
+            paint(ctrl, combo.ctrl); paint(alt, combo.alt); paint(shift, combo.shift); paint(key, false)
             key.text = shortcut().displayLabel.ifEmpty { AppUi.text(ctx, "shortcut_pick_key") }
-            key.background = GradientDrawable().apply { cornerRadius = dp(ctx, 8).toFloat(); setStroke(dp(ctx, 1), fill) }
-            key.setTextColor(if (combo.key >= 0) primary else secondary)
         }
 
         // klawiatura fizyczna (i ekranowa przy rawKeys): pole bez wysokości z fokusem
