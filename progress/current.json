@@ -7,7 +7,7 @@
   "source": "owner 2026-12-23"
  },
  "step_1": {
-  "desc": "EXT-SIGN: podpis i weryfikacja rozszerzeń w GitHub Actions na sekretach CODE_IDE_CERT i CODE_IDE_KEY (dodane przez właściciela; z sesji nie da się ich odczytać ani sprawdzić). Skrypt pakujący bierze klucz i certyfikat z sekretów, nigdy w logach ani w repo; job tylko na main, z minimalnymi uprawnieniami. Ustalone z właścicielem: sekrety w base64, ten sam certyfikat i klucz co plugins/code_ide.crt (odcisk PluginCert.OFFICIAL bez zmian). Do rozwiązania: jak podpisane pliki wracają na main",
+  "desc": "EXT-SIGN: podpis i weryfikacja rozszerzeń w GitHub Actions na sekretach CODE_IDE_CERT i CODE_IDE_KEY (dodane przez właściciela; z sesji nie da się ich odczytać ani sprawdzić). Skrypt pakujący bierze klucz i certyfikat z sekretów, nigdy w logach ani w repo; job tylko na main, z minimalnymi uprawnieniami. Ustalone z właścicielem: sekrety w base64, ten sam certyfikat i klucz co plugins/code_ide.crt (odcisk PluginCert.OFFICIAL bez zmian). Do rozwiązania: jak podpisane pliki wracają na main || stan: workflow extensions przeszedł na main (51468258805): certyfikat z sekretu = wbudowany w aplikację, podpis zgodny. Bez zmian w rozszerzeniach nie było czego podpisać, więc CODE_IDE_KEY i commit z Actions sprawdzi dopiero pierwsza zmiana w extensions/ na main",
   "done": false,
   "source": "owner 2026-12-23"
  },
