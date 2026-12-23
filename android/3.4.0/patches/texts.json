@@ -338,6 +338,7 @@
  "plugins_update_title": ["Update the extension?", "Zaktualizować rozszerzenie?"],
  "plugins_version": ["Version %1$s", "Wersja %1$s"],
  "plugins_will_miss": ["It will stay turned off until you add the syntax mode: %1$s.", "Pozostanie wyłączone, dopóki nie dodasz składni: %1$s."],
+ "plugins_will_replace": ["It replaces %1$s, which will be removed.", "Zastąpi rozszerzenie %1$s, które zostanie usunięte."],
  "pref_action_keys": ["Commands after the symbols", "Polecenia za symbolami"],
  "pref_action_keys_active": ["Swipe the row sideways: lines, comment, Emmet…", "Przesuń rząd w bok: linie, komentarz, Emmet…"],
  "pref_action_keys_inactive": ["Symbols only", "Tylko symbole"],

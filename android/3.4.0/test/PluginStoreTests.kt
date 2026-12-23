@@ -159,7 +159,9 @@ fun pluginStore() {
         eq("składnia: nazwa zajęta przez inny plugin", taken?.key to taken?.detail, "mode_taken" to "ModA")
         fun ide(name: String, vararg modes: String) = zip("manifest.json" to """{"name":"$name","author":"Code IDE","version":"1","syntax":{${modes.joinToString { "\"$it\":\"$it.xml\"" }}}}""",
             *modes.map { "syntax/$it.xml" to mode() }.toTypedArray())
-        val rare = install(ide("Rare languages", "rzadki")); val extra = install(ide("Extra Syntax", "rzadki", "nowy"))
+        val rare = install(ide("Rare languages", "rzadki"))
+        store.stage(ide("Extra Syntax", "rzadki").inputStream(), own).let { eq("Extra Syntax: okno wymienia zastępowane", store.replacedBy(it)?.id, rare); store.cancel(it) }
+        val extra = install(ide("Extra Syntax", "rzadki", "nowy"))
         eq("Extra Syntax zastępuje Rare languages", listOf(rare, extra).map { store.find(it)?.content?.modes?.size }, listOf(null, 2)); clean("Extra Syntax"); store.remove(extra)
         clean("odrzucony plugin")
 

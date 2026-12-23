@@ -18,6 +18,10 @@ on:
         required: false
       SIGNING_CERT_PEM_B64:
         required: false
+    outputs:
+      sha:
+        description: SHA-256 of the APK signed in job sign (publication checks it)
+        value: ${{ jobs.sign.outputs.sha }}
 permissions:
   contents: read
 env:
@@ -125,6 +129,7 @@ jobs:
     permissions: {}
     outputs:
       cert: ${{ steps.test.outputs.cert }}
+      sha: ${{ steps.sum.outputs.sha }}
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4.3.0
         with:
@@ -169,6 +174,9 @@ jobs:
               --v4-signing-enabled false --out "$RUNNER_TEMP/out/${p#* }" "$RUNNER_TEMP/unsigned/${p%% *}"
           done
           echo "cert=$(openssl x509 -in "$D/cert.pem" -outform DER | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: SHA-256 podpisanego APK
+        id: sum
+        run: echo "sha=$(sha256sum "$RUNNER_TEMP/out/Code.IDE.apk" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
         with:
           name: signed

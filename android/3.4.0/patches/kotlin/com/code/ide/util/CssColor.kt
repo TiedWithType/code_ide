@@ -22,7 +22,7 @@ object CssColor {
         }
         val m = CALL.matchEntire(s) ?: return null
         val parts = m.groupValues[2].split(' ', ',', '/', '\t').filter { it.isNotEmpty() }.map { NUMBER.matchEntire(it) ?: return null }
-        if (parts.size !in 3..4) return null
+        if (parts.size !in 3..4 || parts.any { !it.groupValues[1].toDouble().isFinite() }) return null
         fun v(i: Int, whole: Double) = parts[i].groupValues[1].toDouble().let { if (parts[i].groupValues[2] == "%") it * whole / 100 else it }
         val a = if (parts.size == 4) v(3, 1.0) else 1.0
         if (m.groupValues[1] == "rgb") return argb(a, v(0, 255.0) / 255, v(1, 255.0) / 255, v(2, 255.0) / 255) to 1

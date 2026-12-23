@@ -37,6 +37,7 @@ jobs:
           UNCONFIRMED=$(awk -F'|' -v v="$VER" 'NR > 1 && $3 == v && $2 != "ok" {n++} END {print n+0}' DEVICE_TESTS.psv)
           [ "$UNCONFIRMED" -eq 0 ] || no "$UNCONFIRMED niepotwierdzonych testów urządzeniowych dla $VER"
           [ -s "$REL/RELEASE_NOTES.md" ] || no "brak $REL/RELEASE_NOTES.md"
+          head -n 1 "$REL/RELEASE_NOTES.md" | grep -qF "# Code IDE $VER " || no "$REL/RELEASE_NOTES.md nie zaczyna się od „# Code IDE $VER”"
           grep -q 'do uzupełnienia' "$REL/RELEASE_NOTES.md" && no "$REL/RELEASE_NOTES.md to jeszcze szablon"
           echo "Wydanie $VER zatwierdzone – start builda"; echo "go=true" >> "$GITHUB_OUTPUT"
   build:
@@ -65,7 +66,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          SHA: ${{ needs.build.outputs.sha }}
         run: |
+          echo "$SHA  out/Code.IDE.apk" | sha256sum -c -   # dokładnie ten plik, który wyszedł z joba sign
           TAG="v$(cat out/name.txt)"
           gh release create "$TAG" out/Code.IDE.apk --target "$GITHUB_SHA" --latest \
             --title "$(cat out/title.txt)" --notes-file out/notes.md

@@ -125,6 +125,9 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
     fun takenModes(except: String): Map<String, String> =
         env.legacyModes() + list().filter { it.id != except && it.id != REPLACES[except] }.flatMap { p -> p.content.modes.keys.map { it to p.manifest.name } }
 
+    /** Zainstalowany plugin, który [staged] zastąpi i usunie. */
+    fun replacedBy(staged: Staged): Plugin? = REPLACES[staged.content.manifest.id]?.let(::find)
+
     /** Tryby dostępne bez pluginów. */
     private fun provided() = env.builtinModes + env.legacyModes().keys
 

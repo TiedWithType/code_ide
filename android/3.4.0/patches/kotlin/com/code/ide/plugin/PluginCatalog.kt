@@ -30,6 +30,8 @@ class PluginCatalog(val address: String, val name: String, val entries: List<Ent
                 /** Pełny adres folderu pluginu. */ val url: String, /** Ścieżka w folderze → SHA-256 (małe litery); puste przy [pack]. */ val files: Map<String, String>,
                 /** SHA-256 pack.bin z folderu pluginu; pusty = repozytorium go nie ma, pliki pobierane osobno. */ val pack: String = "") {
         val id: String = PluginManifest.idOf(author, name)
+        /** Podpisane jako Code IDE (porównanie jak w id). */
+        val official: Boolean get() = author.trim().equals(Plugins.AUTHOR, ignoreCase = true)
 
         fun updates(installed: String?) = installed != null && version.isNotEmpty() && PluginManifest.compareVersions(version, installed) > 0
 

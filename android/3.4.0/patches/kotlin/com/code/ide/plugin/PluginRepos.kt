@@ -126,9 +126,12 @@ object PluginRepos {
         return entries(c, enabled(c)).map { it.second }.filter { it.updates(installed[it.id]) }.associateBy { it.id }
     }
 
-    /** Pluginy z podanych repozytoriów bez powtórzeń – przy tym samym autorze i nazwie wygrywa wcześniejsze repozytorium. */
+    /**
+     * Pluginy z podanych repozytoriów bez powtórzeń – przy tym samym autorze i nazwie wygrywa wcześniejsze repozytorium. Autora „Code IDE” może
+     * podać tylko repozytorium z oficjalnym certyfikatem, inaczej obce podsunęłoby własną „aktualizację” rozszerzeń Code IDE.
+     */
     fun entries(c: Context, addresses: List<String>): List<Pair<PluginCatalog, PluginCatalog.Entry>> =
-        addresses.mapNotNull { cached(c, it) }.flatMap { r -> r.entries.map { r to it } }.distinctBy { it.second.id }
+        addresses.mapNotNull { cached(c, it) }.flatMap { r -> r.entries.filter { !it.official || trusted(c, r.address) == PluginCert.OFFICIAL }.map { r to it } }.distinctBy { it.second.id }
 
     /** Treść pliku (wątek w tle); null = nie ma go pod tym adresem. Połączenie zostaje otwarte dla kolejnych plików z tego samego hosta. */
     private fun get(address: String, max: Long, cancelled: () -> Boolean): ByteArray? {

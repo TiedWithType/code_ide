@@ -75,8 +75,8 @@ class SafFileSystem(var tree: String?) : FileSystem() {
         return out
     }
 
-    override fun createFile(folder: FSFolder, name: String): FSFile =
-        SafFile(tree!!, null, name.trim(), folder as SafFolder, -1L, -1L)
+    override fun createFile(folder: FSFolder, name: String): FSFile? =
+        name.trim().ifEmpty { null }?.let { SafFile(tree!!, null, it, folder as SafFolder, -1L, -1L) }
 
     override fun createFolder(context: Context, folder: FSFolder, name: String): FSFolder? {
         val parent = folder as SafFolder

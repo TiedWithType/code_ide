@@ -6,7 +6,7 @@ A code and text editor for Android · Edytor kodu i tekstu na Androida
 
 ## English
 
-**Code IDE** is a code and text editor for Android phones and tablets. It opens files from any place the system can reach, colours over 200 languages, expands Emmet abbreviations and your own snippets, and grows with extensions: themes, fonts, syntax modes, snippets and code blocks. It works offline; the internet is used only for updates, extensions and their fonts. The interface is in English and Polish.
+**Code IDE** is a code and text editor for Android phones and tablets. It opens files from any place the system can reach, colours over 200 languages (most of them with free extensions), expands Emmet abbreviations and your own snippets, and grows with extensions: themes, fonts, syntax modes, snippets and code blocks. It works offline; the internet is used only for updates, extensions and their fonts. The interface is in English and Polish.
 
 It needs **Android 12** or newer. The download is about 0.7 MB.
 
@@ -233,14 +233,20 @@ For an update change the files, raise `version` in the manifest, run `sign.py` a
 How the app checks a repository, branches and other addresses, limits: [plugins/README.md](plugins/README.md#your-own-repository).
 
 ### What's new
+#### 3.4.0 “Typecase”
+- **Most languages are now in the Base Syntax extension** (Kotlin, Java, C, PHP, Go, SQL, Markdown…); the app keeps HTML, CSS, JavaScript, TypeScript, JSON and related ones. A window after the update takes you to it.
+- **One look** – cards in every window and list, further actions under an arrow, a native colour picker, new file windows and theme editor.
+- **Snippets and code blocks** – search and group buttons. **Extensions** can use Nerd Fonts; repositories can be switched off.
+- **18% smaller APK.**
+
+<details>
+<summary>Older versions: 3.3.0 – 2.0.0</summary>
+
 #### 3.3.0 “Typecase”
 - **Browse extensions** – search, install and update extensions from Code IDE and from repositories by other authors; every repository is signed and you accept its certificate first.
 - **Themes and settings** – choosing, creating and editing themes in one group, each font shown in its own typeface, settings in cards.
 - **Line endings** of a file are kept on save; **Keep screen on** replaces No Distraction Mode.
 - **4% smaller APK.** Starter pack, Preset and Visual Impressions were replaced by new extensions – remove them first.
-
-<details>
-<summary>Older versions: 3.2.0 – 2.0.0</summary>
 
 #### 3.2.0 “Typecase”
 - **Google fonts in extensions** are downloaded and checked during installation, with progress and a clear reason when one fails; fonts missing from Google Play services (e.g. Geom) work too.
@@ -278,7 +284,7 @@ Sources of one release: `android/<version>/` (`build.sh`, `patches/apply.py`, Ko
 
 ## Polski
 
-**Code IDE** to edytor kodu i tekstu na telefony i tablety z Androidem. Otwiera pliki z każdego miejsca dostępnego w systemie, koloruje ponad 200 języków, rozwija skróty Emmet i Twoje własne snippety, a rozszerzenia dodają do niego motywy, czcionki, składnie, snippety i bloki kodu. Działa bez internetu; sieć jest potrzebna tylko do aktualizacji, rozszerzeń i ich czcionek. Interfejs jest po polsku i angielsku.
+**Code IDE** to edytor kodu i tekstu na telefony i tablety z Androidem. Otwiera pliki z każdego miejsca dostępnego w systemie, koloruje ponad 200 języków (większość dzięki bezpłatnym rozszerzeniom), rozwija skróty Emmet i Twoje własne snippety, a rozszerzenia dodają do niego motywy, czcionki, składnie, snippety i bloki kodu. Działa bez internetu; sieć jest potrzebna tylko do aktualizacji, rozszerzeń i ich czcionek. Interfejs jest po polsku i angielsku.
 
 Wymaga **Androida 12** lub nowszego. Plik do pobrania ma około 0,7 MB.
 
@@ -505,14 +511,20 @@ Aktualizacja: zmień pliki, podnieś `version` w manifeście, ponownie uruchom `
 Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [plugins/README.md](plugins/README.md#własne-repozytorium).
 
 ### Co nowego
+#### 3.4.0 „Typecase”
+- **Większość języków jest teraz w rozszerzeniu Base Syntax** (Kotlin, Java, C, PHP, Go, SQL, Markdown…); w aplikacji zostają HTML, CSS, JavaScript, TypeScript, JSON i powiązane. Okno po aktualizacji prowadzi prosto do niego.
+- **Jeden wygląd** – karty we wszystkich oknach i listach, dalsze akcje pod strzałką, natywny wybór koloru, nowe okna plików i edytor motywu.
+- **Snippety i bloki kodu** – wyszukiwarka i przyciski grup. **Rozszerzenia** mogą używać Nerd Fonts, a repozytoria można wyłączać.
+- **APK mniejszy o 18%.**
+
+<details>
+<summary>Starsze wersje: 3.3.0 – 2.0.0</summary>
+
 #### 3.3.0 „Typecase”
 - **Przeglądaj rozszerzenia** – wyszukiwanie, instalacja i aktualizacja rozszerzeń Code IDE oraz z repozytoriów innych autorów; każde repozytorium jest podpisane, a jego certyfikat najpierw akceptujesz.
 - **Motywy i ustawienia** – wybór, tworzenie i edycja motywów w jednej grupie, każda czcionka pokazana własnym krojem, ustawienia w kartach.
 - **Końce linii** pliku zostają przy zapisie; **Nie wygaszaj ekranu** zastępuje tryb „Nie Zasłaniaj”.
 - **APK mniejszy o 4%.** Starter pack, Preset i Visual Impressions zastąpiły nowe rozszerzenia – stare najpierw usuń.
-
-<details>
-<summary>Starsze wersje: 3.2.0 – 2.0.0</summary>
 
 #### 3.2.0 „Typecase”
 - **Czcionki Google w rozszerzeniach** pobierają się i są sprawdzane przy instalacji, z postępem i konkretnym powodem błędu; działają też te, których nie mają Usługi Google Play (np. Geom).

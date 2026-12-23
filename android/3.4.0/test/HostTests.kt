@@ -297,6 +297,8 @@ fun repoPlugins() {
     check("plugins: bez klucza prywatnego", root.walk().none { it.isFile && it.length() < 100000 && "PRIVATE KEY-----" in it.readText(Charsets.ISO_8859_1) })
     val catalog = PC.parse(config.toString(Charsets.UTF_8), PC.DEFAULT)!!
     eq("plugins: files.json bez pominiętych", catalog.skipped, 0)
+    fun by(author: String) = com.code.ide.plugin.PluginCatalog.Entry("X", author, "", "", emptySet(), "", emptyMap()).official
+    check("plugins: autor Code IDE rozpoznany mimo wielkości liter", catalog.entries.all { it.official } && by(" code IDE") && !by("Jan"))
     check("SIGN-SERIAL: numer w files.json", catalog.serial > 1_700_000_000)
     eq("SIGN-SERIAL: brak albo zły numer = 0", listOf("", "\"serial\": \"9\", ", "\"serial\": 7, ").map { PC.parse("{$it\"plugins\": []}", PC.DEFAULT)!!.serial }, listOf(0L, 0L, 7L))
     val hand = org.json.JSONObject(java.io.File(root, "config.json").readText())
@@ -1516,6 +1518,7 @@ fun main(args: Array<String>) {
 /** CP1: zapisy koloru w oknie „Kolor”. */
 fun cssColor() {
     val C = com.code.ide.util.CssColor
+    eq("kolor: liczba poza zakresem = nie kolor", C.parse("hsl(${"9".repeat(400)} 50% 50%)"), null)
     fun hex(s: String) = C.parse(s)?.let { (c, f) -> "%08X/%d".format(c, f) }
     eq("CP1: odczyt", listOf("#fff", "7A6AC2", "#12345678", "#1238", "rgb(255, 0, 128)", "rgba(255 0 128 / 50%)", "hsl(0, 100%, 50%)", "HSLA(480deg, 100%, 50%, .5)", " rgb(300,-5,0) ").map(::hex),
         listOf("FFFFFFFF/0", "FF7A6AC2/0", "78123456/0", "88112233/0", "FFFF0080/1", "80FF0080/1", "FFFF0000/2", "8000FF00/2", "FFFF0000/1"))
