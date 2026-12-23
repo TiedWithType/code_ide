@@ -18,7 +18,7 @@ record untested device checks explicitly.
 - `syntax/modes/` — built-in syntax modes (web family; jEdit xmode), all others since 3.4.0 in `plugins/syntax/base-syntax/` and `extra-syntax/` (extensions); both **source of truth**; the release patch compiles them (from 2.0.0: SAX events, `CompiledXml`) into `assets/syntax/modes`.
   `catalog` names have no hyphens, sorted A–Z; `LABEL` = real name shown in the syntax picker (no LABEL = helper mode, hidden).
 - `plugins/<group>/<name>/` — plugins as plain folders, `plugins/template/` (placeholders), hand-written `plugins/config.json`; the in-app browser reads the signed
-  `plugins/files.json` from `main`; after each change (raise `version` in the manifest; it also rebuilds `pack.zip`) `python3 -I plugins/sign.py --key PATH` (private key of `plugins/code_ide.crt`, never in
+  `plugins/files.json` from `main`; after each change (raise `version` in the manifest; it also rebuilds `pack.bin`) `python3 -I plugins/sign.py --key PATH` (private key of `plugins/code_ide.crt`, never in
   the repo), host test `RepoPlugins` compares them. Never document the manifest field that makes a plugin built-in. `docs/` — screenshots, `examples/`, one old ZIP address.
 
 ## Tools (once per session, ~20 s)

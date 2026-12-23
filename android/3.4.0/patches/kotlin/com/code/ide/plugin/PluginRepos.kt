@@ -25,6 +25,8 @@ object PluginRepos {
     private const val KEY_CERTS = "pluginRepositoryCerts"
     /** Adres → najwyższy przyjęty numer spisu ([PluginCatalog.serial]). */
     private const val KEY_SERIALS = "pluginRepositorySerials"
+    /** Adresy wyłączone przełącznikiem: bez pobierania, wpisów i aktualizacji; certyfikat i spis zostają. */
+    private const val KEY_OFF = "pluginRepositoriesOff"
     private const val BLOCKED = "!"
     const val MAX = 20
     /** Tylko wątek interfejsu; null = spisu nie ma albo jest zły. */
@@ -40,6 +42,10 @@ object PluginRepos {
     } catch (e: JSONException) { emptyList() }
 
     fun all(c: Context): List<String> = listOf(PluginCatalog.DEFAULT) + custom(c)
+
+    fun isEnabled(c: Context, address: String) = !map(c, KEY_OFF).has(address)
+    fun setEnabled(c: Context, address: String, on: Boolean) = put(c, KEY_OFF, address, if (on) null else true)
+    fun enabled(c: Context): List<String> = map(c, KEY_OFF).let { off -> all(c).filterNot { off.has(it) } }
 
     private fun save(c: Context, list: List<String>) = prefs(c).edit().putString(KEY, JSONArray(list).toString()).apply()
 
@@ -72,6 +78,7 @@ object PluginRepos {
         save(c, custom(c) - address)
         pin(c, address, null)
         put(c, KEY_SERIALS, address, null)
+        put(c, KEY_OFF, address, null)
         forget(c, address)
     }
 
@@ -116,7 +123,7 @@ object PluginRepos {
     /** Nowsze wersje zainstalowanych pluginów według ostatnio pobranych spisów (pierwsze repozytorium z danym pluginem). */
     fun updates(c: Context): Map<String, PluginCatalog.Entry> {
         val installed = Plugins.store(c).list().filterNot { it.builtin }.associate { it.id to it.manifest.version }
-        return entries(c, all(c)).map { it.second }.filter { it.updates(installed[it.id]) }.associateBy { it.id }
+        return entries(c, enabled(c)).map { it.second }.filter { it.updates(installed[it.id]) }.associateBy { it.id }
     }
 
     /** Pluginy z podanych repozytoriów bez powtórzeń – przy tym samym autorze i nazwie wygrywa wcześniejsze repozytorium. */

@@ -104,7 +104,7 @@ ZIP 32 MB (64 MB unpacked, 500 files); 32 themes, 256 syntax modes (32 before 3.
 ### Your own repository
 Anyone can publish extensions for the browser. Users add the repository in **Browse extensions → Repositories → Add repository** by typing `author/repository`.
 
-You write a short `config.json` and the usual `manifest.json` of each extension. No list of paths and no packing: the script [`sign.py`](sign.py) finds the extensions, makes `pack.zip` of each one (JSON and XML without comments and indentation) and signs the list. Code IDE 3.4.0 downloads that one file; 3.3.0 downloads the files one by one, and extensions with more than 32 syntax modes are not offered to it.
+You write a short `config.json` and the usual `manifest.json` of each extension. No list of paths and no packing: the script [`sign.py`](sign.py) finds the extensions, makes `pack.bin` of each one (all its files compressed together, syntax modes in compiled form – up to half the size of a ZIP) and signs the list. Code IDE 3.4.0 downloads that one file; 3.3.0 downloads the files one by one, and extensions with more than 32 syntax modes are not offered to it.
 
 ```
 plugins/
@@ -115,7 +115,7 @@ plugins/
   files.json.sig         made by sign.py
   themes/my-plugin/      any folders; each plugin has its own
     manifest.json        you write it
-    pack.zip             made by sign.py
+    pack.bin             made by sign.py
     themes/my-theme.json
 ```
 
@@ -150,10 +150,12 @@ openssl x509 -in plugins/code_ide.crt -noout -fingerprint -sha256
 
 **Keep `code_ide.key` private and out of the repository**, and keep a copy: with a new key every user has to accept your repository again. On Windows turn off line-ending conversion (`git config core.autocrlf false`), because it changes the files after signing.
 
-How the app checks a repository: it downloads `code_ide.crt` first and refuses it unless it is a single PEM certificate, X.509 v3, self-signed, with subject and issuer exactly `CN=Code IDE plugins`, RSA 3072–4096 bits with SHA-256, within its validity period. The user then sees the fingerprint and accepts it. Only after that is `files.json` downloaded, and it is read only if the signature matches. The extension is downloaded as one `pack.zip` (by 3.3.0 file by file); if its SHA-256 is different, it is not installed. If the certificate changes, the repository is blocked until the user accepts the new one. Each signed list has a higher `serial` (set by `sign.py`); from Code IDE 3.4.0 the app refuses a list with a lower one than it has already seen, so an old list cannot be served again. To go back to earlier files, restore them and run `sign.py` again.
+How the app checks a repository: it downloads `code_ide.crt` first and refuses it unless it is a single PEM certificate, X.509 v3, self-signed, with subject and issuer exactly `CN=Code IDE plugins`, RSA 3072–4096 bits with SHA-256, within its validity period. The user then sees the fingerprint and accepts it. Only after that is `files.json` downloaded, and it is read only if the signature matches. The extension is downloaded as one `pack.bin` (by 3.3.0 file by file); if its SHA-256 is different, it is not installed. If the certificate changes, the repository is blocked until the user accepts the new one. Each signed list has a higher `serial` (set by `sign.py`); from Code IDE 3.4.0 the app refuses a list with a lower one than it has already seen, so an old list cannot be served again. To go back to earlier files, restore them and run `sign.py` again.
 
 - Limits: `files.json` 2 MB, 1000 extensions, 5 MB per file, 32 MB per extension.
 - A branch works too (`https://github.com/author/repository/tree/branch`), and so does any `https://…/config.json` outside GitHub.
+- `pack.bin` is only for the browser. To give someone a file to import, use **Export extension** in the app or make a ZIP of the folder.
+- If two repositories have an extension with the same name and author, the one higher on the list is offered. Turn a repository off with its switch to see the other one.
 
 The certificate shows who signed the extensions; Code IDE does not check what is in other people's extensions. An extension holds only colors, fonts, syntax rules and text – no code that runs in the app.
 
@@ -199,7 +201,7 @@ Pliki spoza manifestu są pomijane. Czcionki Google pobierają się przycięte d
 ### Własne repozytorium
 Każdy może publikować rozszerzenia dla przeglądarki. Użytkownik dodaje repozytorium w **Przeglądaj rozszerzenia → Repozytoria → Dodaj repozytorium**, wpisując `autor/repozytorium`.
 
-Piszesz krótki `config.json` i zwykły `manifest.json` każdego rozszerzenia. Bez spisu ścieżek i bez pakowania: skrypt [`sign.py`](sign.py) znajduje rozszerzenia, robi z każdego `pack.zip` (JSON i XML bez komentarzy i wcięć) i podpisuje spis. Code IDE 3.4.0 pobiera ten jeden plik; 3.3.0 pobiera pliki osobno, a rozszerzeń z ponad 32 składniami nie widzi. Układ plików i przykład `config.json` są w [części angielskiej](#your-own-repository).
+Piszesz krótki `config.json` i zwykły `manifest.json` każdego rozszerzenia. Bez spisu ścieżek i bez pakowania: skrypt [`sign.py`](sign.py) znajduje rozszerzenia, robi z każdego `pack.bin` (wszystkie pliki skompresowane razem, składnie skompilowane – nawet o połowę mniejszy niż ZIP) i podpisuje spis. Code IDE 3.4.0 pobiera ten jeden plik; 3.3.0 pobiera pliki osobno, a rozszerzeń z ponad 32 składniami nie widzi. Układ plików i przykład `config.json` są w [części angielskiej](#your-own-repository).
 
 1. Umieść rozpakowane rozszerzenia w podfolderach `plugins/` publicznego repozytorium na GitHubie. Folder z `manifest.json` to rozszerzenie; folder `template` jest pomijany.
 2. Dodaj `plugins/config.json`:
@@ -222,9 +224,11 @@ openssl x509 -in plugins/code_ide.crt -noout -fingerprint -sha256
 
 **`code_ide.key` trzymaj w tajemnicy i poza repozytorium**, zrób też kopię: po zmianie klucza każdy użytkownik musi zaakceptować repozytorium od nowa. W Windows wyłącz zamianę końców linii (`git config core.autocrlf false`), bo zmienia pliki po podpisaniu.
 
-Jak aplikacja sprawdza repozytorium: najpierw pobiera `code_ide.crt` i odrzuca go, jeśli nie jest pojedynczym certyfikatem PEM, X.509 v3, podpisanym własnym kluczem, z podmiotem i wystawcą dokładnie `CN=Code IDE plugins`, RSA 3072–4096 bitów z SHA-256, w okresie ważności. Potem użytkownik widzi odcisk i go akceptuje. Dopiero wtedy aplikacja pobiera `files.json` i czyta go tylko przy zgodnym podpisie. Rozszerzenie pobierane jest plik po pliku; jeśli któryś ma inny SHA-256, rozszerzenie się nie zainstaluje. Zmiana certyfikatu blokuje repozytorium do ponownej akceptacji. Każdy podpisany spis ma większy numer `serial` (nadaje go `sign.py`); od Code IDE 3.4.0 aplikacja odrzuca spis o numerze mniejszym niż już widziany, więc nie da się podsunąć starego spisu. Powrót do wcześniejszych plików: przywróć je i ponownie uruchom `sign.py`.
+Jak aplikacja sprawdza repozytorium: najpierw pobiera `code_ide.crt` i odrzuca go, jeśli nie jest pojedynczym certyfikatem PEM, X.509 v3, podpisanym własnym kluczem, z podmiotem i wystawcą dokładnie `CN=Code IDE plugins`, RSA 3072–4096 bitów z SHA-256, w okresie ważności. Potem użytkownik widzi odcisk i go akceptuje. Dopiero wtedy aplikacja pobiera `files.json` i czyta go tylko przy zgodnym podpisie. Rozszerzenie pobierane jest jako jeden `pack.bin` (przez 3.3.0 plik po pliku); jeśli ma inny SHA-256, nie zainstaluje się. Zmiana certyfikatu blokuje repozytorium do ponownej akceptacji. Każdy podpisany spis ma większy numer `serial` (nadaje go `sign.py`); od Code IDE 3.4.0 aplikacja odrzuca spis o numerze mniejszym niż już widziany, więc nie da się podsunąć starego spisu. Powrót do wcześniejszych plików: przywróć je i ponownie uruchom `sign.py`.
 
 - Limity: `files.json` 2 MB, 1000 rozszerzeń, plik 5 MB, rozszerzenie 32 MB.
 - Działa też gałąź (`https://github.com/autor/repozytorium/tree/gałąź`) i dowolny adres `https://…/config.json` poza GitHubem.
+- `pack.bin` służy tylko przeglądarce. Plik do ręcznego importu zrobisz przez **Eksportuj rozszerzenie** w aplikacji albo pakując folder do ZIP-a.
+- Gdy dwa repozytoria mają rozszerzenie o tej samej nazwie i autorze, widać to z repozytorium wyżej na liście. Przełącznikiem przy repozytorium można je wyłączyć i zobaczyć drugie.
 
 Certyfikat pokazuje, kto podpisał rozszerzenia; zawartości cudzych rozszerzeń Code IDE nie sprawdza. Rozszerzenie zawiera tylko kolory, czcionki, reguły składni i tekst – żadnego kodu uruchamianego w aplikacji.

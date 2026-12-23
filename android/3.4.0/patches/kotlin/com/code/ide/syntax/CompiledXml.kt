@@ -8,7 +8,7 @@ import java.io.IOException
 import java.io.InputStream
 
 /**
- * Syntax modes and the catalog compiled at build time (apply.py compile_xml, expat – the parser Android uses):
+ * Syntax modes and the catalog compiled at build time (plugins/sign.py compile_xml, expat – the parser Android uses):
  * the SAX events of the minified XML in binary form, replayed into the same handlers (XModeHandler,
  * ModeCatalogHandler), so the rules built are those of the XML. No XML parsing on the device.
  *
@@ -20,7 +20,7 @@ object CompiledXml {
     private val MAGIC = byteArrayOf('C'.code.toByte(), 'I'.code.toByte(), 'D'.code.toByte(), 'M'.code.toByte())
     const val VERSION = 3
 
-    /** Tag and attribute names of the modes = XML_NAMES in apply.py (new names only at the end). */
+    /** Tag and attribute names of the modes = XML_NAMES in plugins/sign.py (new names only at the end). */
     private val NAMES = ("AT_CHAR AT_LINE_START AT_WHITESPACE_END AT_WORD_START BEGIN COMMENT1 COMMENT2 COMMENT4 DEFAULT DELEGATE " +
         "DIGIT_RE END EOL_SPAN EOL_SPAN_REGEXP ESCAPE FILE FILE_NAME_GLOB FIRST_LINE_GLOB FUNCTION HASH_CHAR HASH_CHARS " +
         "HIGHLIGHT_DIGITS IGNORE_CASE IMPORT INVALID KEYWORD1 KEYWORD2 KEYWORD3 KEYWORD4 KEYWORDS LABEL LITERAL1 " +
@@ -117,11 +117,13 @@ object CompiledXml {
 
     /**
      * Equivalent XML text (same as apply.py decompile_xml): attributes in document order, empty elements as
-     * <X …/>; for code that reads mode properties with regular expressions (LineComments, snippet editor).
+     * <X …/>; for code that reads mode properties with regular expressions (LineComments, snippet editor) and for
+     * modes of downloaded extensions. Longer than [max] characters = [IOException] (a short list of keywords can stand for a lot of XML).
      */
     @JvmStatic
     @Throws(IOException::class)
-    fun text(input: InputStream): String {
+    @JvmOverloads
+    fun text(input: InputStream, max: Int = Int.MAX_VALUE): String {
         val out = StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
         var open = false   // "<X …" written, ">" pending
         fun esc(t: String, attr: Boolean) {
@@ -138,6 +140,7 @@ object CompiledXml {
         }
         read(input, object : Events {
             override fun start(name: String, attrs: AttributesImpl) {
+                if (out.length > max) throw IOException("compiled mode: too long")
                 if (open) out.append('>')
                 out.append('<').append(name)
                 for (i in 0 until attrs.length) {

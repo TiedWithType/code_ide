@@ -10,7 +10,7 @@ Wersję w `apktool.yml` ustawia `build.sh`. Kroki 3.0.0 (ikony, zaokrąglone okn
 Użycie: apply.py <projekt apktool> <katalog łatki>
         apply.py --version-code
         apply.py --check-modes <tryby z APK> <assets/syntax/modes>    (kontrola w tools/check_apk.sh)"""
-import json, pathlib, re, shutil, struct, sys
+import importlib.util, json, pathlib, re, shutil, sys
 import xml.etree.ElementTree as ET
 
 VERSION = '3.4.0'
@@ -66,50 +66,11 @@ def minified_modes(repo_modes):
     return out
 
 
-# Nazwy znaczników i atrybutów trybów: numer = pozycja; ta sama lista w CompiledXml.kt (NAMES). Nowe nazwy dopisywać na końcu.
-XML_NAMES = ('AT_CHAR AT_LINE_START AT_WHITESPACE_END AT_WORD_START BEGIN COMMENT1 COMMENT2 COMMENT4 DEFAULT DELEGATE '
-             'DIGIT_RE END EOL_SPAN EOL_SPAN_REGEXP ESCAPE FILE FILE_NAME_GLOB FIRST_LINE_GLOB FUNCTION HASH_CHAR HASH_CHARS '
-             'HIGHLIGHT_DIGITS IGNORE_CASE IMPORT INVALID KEYWORD1 KEYWORD2 KEYWORD3 KEYWORD4 KEYWORDS LABEL LITERAL1 '
-             'LITERAL2 LITERAL3 LITERAL4 MARKUP MARK_FOLLOWING MARK_PREVIOUS MATCH_TYPE MODE MODES NAME NO_LINE_BREAK '
-             'NO_WORD_BREAK NO_WORD_SEP NULL OPERATOR PROPERTY PROPS REGEXP RULES SEQ SEQ_REGEXP SET SPAN SPAN_REGEXP '
-             'TERMINATE TYPE VALUE ').split()
-
-
-def compile_xml(data):
-    """XML → zdarzenia SAX (expat, jak parser Androida) → format CompiledXml v3 (Kotlin, com.code.ide.syntax):
-    "CIDM" 3; zdarzenia: 1 u8 nazwa u8 n (u8 atrybut, wartość)×n · 2 koniec elementu · 3 u8 nazwa, teksty kolejnych elementów
-    `<X>tekst</X>` rozdzielone \\n (słowa kluczowe) · 4 tekst · 0 koniec dokumentu. Napisy: UTF-8 zakończone bajtem 0; nazwy: XML_NAMES.
-    Kolejność zdarzeń jak w XML. Wartości w miejscu użycia – deflate w APK kompresuje je lepiej niż tablicę napisów z indeksami."""
-    import xml.parsers.expat
-    ev, text = [], []
-    def nid(t):
-        assert t in XML_NAMES, f'nowa nazwa {t}: dopisz na końcu XML_NAMES (apply.py) i NAMES (CompiledXml.kt)'
-        return XML_NAMES.index(t)
-    def flush():
-        if text: ev.append((4, ''.join(text))); text.clear()
-    def start(name, attrs): flush(); ev.append((1, nid(name), [(nid(attrs[k]), attrs[k + 1]) for k in range(0, len(attrs), 2)]))
-    def end(name): flush(); ev.append((2,))
-    p = xml.parsers.expat.ParserCreate()
-    p.ordered_attributes = True; p.buffer_text = True
-    p.StartElementHandler, p.EndElementHandler, p.CharacterDataHandler = start, end, text.append
-    p.Parse(data, True); flush()
-    assert len(XML_NAMES) < 256, 'za dużo nazw znaczników/atrybutów'
-    out = bytearray(b'CIDM\x03'); i = 0
-    word = lambda k, name: (k + 2 < len(ev) and ev[k] == (1, name, []) and ev[k + 1][0] == 4 and ev[k + 2][0] == 2 and '\n' not in ev[k + 1][1])
-    while i < len(ev):
-        e = ev[i]
-        if e[0] == 1 and word(i, e[1]):
-            words = []
-            while word(i, e[1]): words.append(ev[i + 1][1]); i += 3
-            out += bytes((3, e[1])) + '\n'.join(words).encode() + b'\0'
-            continue
-        if e[0] == 1:
-            out += bytes((1, e[1], len(e[2])))
-            for a, v in e[2]: out += bytes((a,)) + v.encode() + b'\0'
-        elif e[0] == 2: out.append(2)
-        else: out += b'\4' + e[1].encode() + b'\0'
-        i += 1
-    return bytes(out + b'\0')
+# Format paczek i skompilowanych trybów jest w plugins/sign.py (te same pliki robi dla repozytorium rozszerzeń).
+sys.dont_write_bytecode = True
+_spec = importlib.util.spec_from_file_location('sign', pathlib.Path(__file__).resolve().parents[3]/'plugins/sign.py')
+sign = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(sign)
+XML_NAMES, compile_xml, pack_files, unpack_modes = sign.XML_NAMES, sign.compile_xml, sign.pack_files, sign.unpack_files
 
 
 def decompile_xml(b):
@@ -224,33 +185,9 @@ def fonts_pack(R, repo):
 
 
 def pack_modes(modes):
-    """AUD1-9: tryby (skompilowane) w jednym pliku modes.bin – format w syntax/ModePack.kt. Katalog pierwszy, dalej zawsze tryb najbardziej
-    podobny do poprzedniego (wspólne słowa): deflate widzi tylko 32 KB wstecz, więc podobne tryby obok siebie to ok. 16 KB mniej niż A–Z."""
-    words = {n: set(re.findall(rb'[A-Za-z_]{4,}', d)) for n, d in modes.items()}
-    order = ['catalog']; left = sorted(set(modes) - {'catalog'})
-    while left:
-        last = words[order[-1]]
-        n = max(left, key=lambda k: len(words[k] & last) / (1 + len(words[k] | last)))   # remis → pierwszy A–Z
-        order.append(n); left.remove(n)
-    return pack_files(modes, first=order)
-
-
-def pack_files(files, first=()):
-    """Paczka w formacie ModePack ("CIDP", u8 1, u16 n, wpisy, dane); nazwy z [first] na początku, reszta A–Z."""
-    names = [n for n in first if n in files] + sorted(n for n in files if n not in first)
-    head = b'CIDP' + bytes([1]) + struct.pack('>H', len(names)); data = b''; idx = b''
-    for n in names:
-        e = n.encode(); idx += struct.pack('>H', len(e)) + e + struct.pack('>II', len(data), len(files[n])); data += files[n]
-    return head + idx + data
-
-
-def unpack_modes(b):
-    assert b[:5] == b'CIDP\x01', 'modes.bin: zły format'
-    (count,) = struct.unpack('>H', b[5:7]); i = 7; ents = []
-    for _ in range(count):
-        (k,) = struct.unpack('>H', b[i:i + 2]); name = b[i + 2:i + 2 + k].decode(); off, ln = struct.unpack('>II', b[i + 2 + k:i + 10 + k])
-        ents.append((name, off, ln)); i += 10 + k
-    return {n: b[i + o:i + o + l] for n, o, l in ents}
+    """AUD1-9: tryby (skompilowane) w jednym pliku modes.bin – format w syntax/ModePack.kt. Katalog pierwszy, dalej podobne tryby obok siebie
+    (ok. 16 KB mniej niż A–Z)."""
+    return pack_files(modes, first=sign.alike(modes, ['catalog']))
 
 
 def plugins_pack(R, repo):

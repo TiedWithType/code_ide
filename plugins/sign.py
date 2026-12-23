@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Finds the plugins next to this script (every folder with manifest.json, except template/), packs each into its pack.zip (the file
-the app downloads: JSON and XML without comments and indentation), writes files.json – the list of plugins with the SHA-256 of each
+"""Finds the plugins next to this script (every folder with manifest.json, except template/), packs each into its pack.bin (the file
+the app downloads: all files together, JSON without indentation, syntax modes compiled), writes files.json – the list of plugins with the SHA-256 of each
 pack and file – and signs it (files.json.sig) with the private key of code_ide.crt. Needs openssl.
 Each signed list has a higher "serial" (time of signing): the app refuses a list older than the one it has already seen.
 
@@ -9,7 +9,7 @@ Each signed list has a higher "serial" (time of signing): the app refuses a list
                                              Powerline icons (pip install fonttools); the font files next to the manifest stay as they are
   python3 sign.py --check                    only check that the packs, files.json and its signature are up to date
 """
-import hashlib, io, json, pathlib, re, subprocess, sys, tempfile, time, zipfile
+import hashlib, io, json, pathlib, re, struct, subprocess, sys, tempfile, time, xml.parsers.expat, zlib
 
 ROOT = pathlib.Path(__file__).resolve().parent
 KINDS = ['themes', 'fonts', 'syntax', 'snippets', 'blocks']
@@ -18,6 +18,7 @@ OLD_BUILTIN = 'transactsql.xml'   # … and so are those with a mode that 3.3.0 
 GLYPHS = ((0x0D, 0x0D), (0x20, 0x7E), (0xA0, 0x24F), (0x250, 0x36F), (0x370, 0x3FF), (0x400, 0x4FF), (0x1E00, 0x1EFF), (0x2000, 0x209F), (0x20A0, 0x20CF),
           (0x2100, 0x214F), (0x2190, 0x243F), (0x2500, 0x25FF), (0x2600, 0x27BF), (0xFB00, 0xFB06), (0xE0A0, 0xE0D7))
 XML = re.compile(r'(<!\[CDATA\[.*?\]\]>)|(<!--.*?-->)|(>\s*\n\s*(?=<))', re.S)
+SLIMMED = 'fonts.sha256'   # entry of a pack with slimmed fonts, ignored by the app
 LIST, SIG, CERT = ROOT / 'files.json', ROOT / 'files.json.sig', ROOT / 'code_ide.crt'
 
 def read(f):
@@ -47,24 +48,94 @@ def slim(data):
     s.populate(unicodes=[c for a, b in GLYPHS for c in range(a, b + 1)]); s.subset(f); f.save(out)
     return min(out.getvalue(), data, key=len)
 
+# --- pack.bin: zlib of the container "CIDP", also used inside the app; the build script of the app imports this part ---
+
+# Names of tags and attributes in syntax modes; a compiled mode holds their positions. Same list as NAMES in CompiledXml.kt; new ones only at the end.
+XML_NAMES = ('AT_CHAR AT_LINE_START AT_WHITESPACE_END AT_WORD_START BEGIN COMMENT1 COMMENT2 COMMENT4 DEFAULT DELEGATE '
+             'DIGIT_RE END EOL_SPAN EOL_SPAN_REGEXP ESCAPE FILE FILE_NAME_GLOB FIRST_LINE_GLOB FUNCTION HASH_CHAR HASH_CHARS '
+             'HIGHLIGHT_DIGITS IGNORE_CASE IMPORT INVALID KEYWORD1 KEYWORD2 KEYWORD3 KEYWORD4 KEYWORDS LABEL LITERAL1 '
+             'LITERAL2 LITERAL3 LITERAL4 MARKUP MARK_FOLLOWING MARK_PREVIOUS MATCH_TYPE MODE MODES NAME NO_LINE_BREAK '
+             'NO_WORD_BREAK NO_WORD_SEP NULL OPERATOR PROPERTY PROPS REGEXP RULES SEQ SEQ_REGEXP SET SPAN SPAN_REGEXP '
+             'TERMINATE TYPE VALUE ').split()
+
+
+def compile_xml(data):
+    """XML → events of the parser (expat, as on Android) → "CIDM" 3 and events: 1 u8 name u8 n (u8 attribute, value)×n · 2 end of element ·
+    3 u8 name, texts of consecutive `<X>text</X>` separated by \\n (keywords) · 4 text · 0 end. Strings: UTF-8 ending with a 0 byte.
+    Values stay where they are used: deflate packs them better than a table of strings. ValueError = a name that is not in XML_NAMES."""
+    ev, text = [], []
+    nid = XML_NAMES.index
+    def flush():
+        if text: ev.append((4, ''.join(text))); text.clear()
+    def start(name, attrs): flush(); ev.append((1, nid(name), [(nid(attrs[k]), attrs[k + 1]) for k in range(0, len(attrs), 2)]))
+    def end(name): flush(); ev.append((2,))
+    p = xml.parsers.expat.ParserCreate()
+    p.ordered_attributes = True; p.buffer_text = True
+    p.StartElementHandler, p.EndElementHandler, p.CharacterDataHandler = start, end, text.append
+    p.Parse(data, True); flush()
+    out = bytearray(b'CIDM\x03'); i = 0
+    word = lambda k, name: (k + 2 < len(ev) and ev[k] == (1, name, []) and ev[k + 1][0] == 4 and ev[k + 2][0] == 2 and '\n' not in ev[k + 1][1])
+    while i < len(ev):
+        e = ev[i]
+        if e[0] == 1 and word(i, e[1]):
+            words = []
+            while word(i, e[1]): words.append(ev[i + 1][1]); i += 3
+            out += bytes((3, e[1])) + '\n'.join(words).encode() + b'\0'
+            continue
+        if e[0] == 1:
+            out += bytes((1, e[1], len(e[2])))
+            for a, v in e[2]: out += bytes((a,)) + v.encode() + b'\0'
+        elif e[0] == 2: out.append(2)
+        else: out += b'\4' + e[1].encode() + b'\0'
+        i += 1
+    return bytes(out + b'\0')
+
+def alike(files, order=()):
+    """Names of [files]: [order], then always the one most similar to the previous (shared words) – deflate sees only 32 KB back."""
+    words = {n: set(re.findall(rb'[A-Za-z_]{4,}', d)) for n, d in files.items()}
+    left = sorted(set(files) - set(order)); order = list(order) or [left.pop(0)] if files else []
+    while left:
+        last = words[order[-1]]
+        n = max(left, key=lambda k: len(words[k] & last) / (1 + len(words[k] | last)))   # a tie → the first A–Z
+        order.append(n); left.remove(n)
+    return order
+
+def pack_files(files, first=()):
+    """"CIDP", u8 1, u16 count, entries (u16 length, name, u32 offset, u32 size), data; names from [first] at the start, the rest A–Z."""
+    names = [n for n in first if n in files] + sorted(n for n in files if n not in first)
+    head = b'CIDP\1' + struct.pack('>H', len(names)); data = b''; idx = b''
+    for n in names:
+        e = n.encode(); idx += struct.pack('>H', len(e)) + e + struct.pack('>II', len(data), len(files[n])); data += files[n]
+    return head + idx + data
+
+def unpack_files(b):
+    if b[:5] != b'CIDP\1': raise ValueError('not a pack')
+    (count,) = struct.unpack('>H', b[5:7]); i = 7; ents = []
+    for _ in range(count):
+        (k,) = struct.unpack('>H', b[i:i + 2]); ents.append((b[i + 2:i + 2 + k].decode(), *struct.unpack('>II', b[i + 2 + k:i + 10 + k]))); i += 10 + k
+    return {n: b[i + o:i + o + l] for n, o, l in ents}
+
 def pack(d, names, m, author):
-    """pack.zip of plugin [d]: the one already there if it holds the same files (a slimmed font keeps the SHA-256 of its source as comment)."""
+    """pack.bin of plugin [d]: the one already there if it holds the same files (for slimmed fonts SLIMMED keeps the SHA-256 of their sources)."""
     want = {n: small(d / n, m, author) for n in names}
-    out, slimmed = d / 'pack.zip', '--slim-fonts' in sys.argv
-    source = lambda n: hashlib.sha256(want[n]).hexdigest().encode()
+    for n in names:
+        if n.startswith('syntax/') and b'<!ENTITY' not in want[n]:
+            try: want[n] = compile_xml(want[n])
+            except xml.parsers.expat.ExpatError as e: sys.exit(f'{d / n}: {e}')
+            except ValueError: pass   # an unknown name: the mode stays XML and the app reports it
+    out, slimming = d / 'pack.bin', '--slim-fonts' in sys.argv
+    sources = {n: hashlib.sha256(want[n]).hexdigest() for n in names if n.startswith('fonts/')}
     try:
-        with zipfile.ZipFile(out) as z:
-            if z.namelist() == list(want) and all(z.read(i) == want[i.filename] and not (slimmed and i.filename.startswith('fonts/'))
-                                                  or i.comment == source(i.filename) for i in z.infolist()): return out.read_bytes()
-    except (OSError, zipfile.BadZipFile): pass
+        have = unpack_files(zlib.decompress(out.read_bytes())); slimmed = json.loads(have.pop(SLIMMED, b'{}'))
+        if set(have) == set(want) and all(slimmed.get(n) == sources[n] if n in slimmed or slimming and n in sources else have[n] == want[n] for n in want): return out.read_bytes()
+    except (OSError, ValueError, zlib.error, struct.error): pass
     if '--check' in sys.argv: sys.exit(f'{out} is out of date')
-    data = io.BytesIO()
-    with zipfile.ZipFile(data, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        for n, b in want.items():
-            i = zipfile.ZipInfo(n); i.compress_type = zipfile.ZIP_DEFLATED   # fixed date: the same files give the same pack
-            if slimmed and n.startswith('fonts/'): i.comment = source(n); b = slim(b)
-            z.writestr(i, b)
-    out.write_bytes(data.getvalue()); return data.getvalue()
+    if slimming and sources:
+        for n in sources: want[n] = slim(want[n])
+        want[SLIMMED] = json.dumps(sources).encode()
+    modes = alike({n: b for n, b in want.items() if n.startswith('syntax/')})
+    data = zlib.compress(pack_files(want, first=['manifest.json', *modes]), 9)
+    out.write_bytes(data); return data
 
 def openssl(*args): return subprocess.run(['openssl', *map(str, args)], capture_output=True)
 
@@ -76,44 +147,47 @@ def signed(data, sig):
         (t / 'sig').write_bytes(sig); (t / 'data').write_bytes(data)
         return openssl('dgst', '-sha256', '-verify', t / 'pub', '-signature', t / 'sig', t / 'data').returncode == 0
 
-config, plugins, seen = read(ROOT / 'config.json'), [], {}
-for manifest in ROOT.rglob('manifest.json'):
-    d = manifest.parent
-    path = d.relative_to(ROOT).as_posix()
-    if path.split('/')[0] in ('template', '.'): continue
-    m = read(manifest)
-    e = {'name': m.get('name'), 'author': m.get('author') or config.get('author'), 'version': m.get('version')}
-    for k, v in e.items():
-        if not v: sys.exit(f'{path}/manifest.json: no "{k}"')
-    key = (e['author'].lower(), e['name'].lower())
-    if key in seen: sys.exit(f'{path}: same name and author as {seen[key]}')
-    seen[key] = path
-    if m.get('description'): e['description'] = m['description']
-    e.update(types=[k for k in KINDS if m.get(k)], path=path)
-    names = ['manifest.json', *sorted(set(files(m)))]
-    for f in names:
-        if not (d / f).is_file(): sys.exit(f'{path}: no file {f}')
-    e['pack'] = hashlib.sha256(pack(d, names, m, e['author'])).hexdigest()
-    if len(modes := (m.get('syntax') or {}).values()) <= OLD_MODES and OLD_BUILTIN not in modes: e['files'] = {f: hashlib.sha256((d / f).read_bytes()).hexdigest() for f in names}
-    plugins.append(e)
-plugins.sort(key=lambda e: e['name'].lower())
-out = {k: config[k] for k in ('name', 'description', 'signature') if config.get(k)}
-def content(serial): return (json.dumps({**out, 'serial': serial, 'plugins': plugins}, ensure_ascii=False, indent=1) + '\n').encode()
+def main():
+    config, plugins, seen = read(ROOT / 'config.json'), [], {}
+    for manifest in ROOT.rglob('manifest.json'):
+        d = manifest.parent
+        path = d.relative_to(ROOT).as_posix()
+        if path.split('/')[0] in ('template', '.'): continue
+        m = read(manifest)
+        e = {'name': m.get('name'), 'author': m.get('author') or config.get('author'), 'version': m.get('version')}
+        for k, v in e.items():
+            if not v: sys.exit(f'{path}/manifest.json: no "{k}"')
+        key = (e['author'].lower(), e['name'].lower())
+        if key in seen: sys.exit(f'{path}: same name and author as {seen[key]}')
+        seen[key] = path
+        if m.get('description'): e['description'] = m['description']
+        e.update(types=[k for k in KINDS if m.get(k)], path=path)
+        names = ['manifest.json', *sorted(set(files(m)))]
+        for f in names:
+            if not (d / f).is_file(): sys.exit(f'{path}: no file {f}')
+        e['pack'] = hashlib.sha256(pack(d, names, m, e['author'])).hexdigest()
+        if len(modes := (m.get('syntax') or {}).values()) <= OLD_MODES and OLD_BUILTIN not in modes: e['files'] = {f: hashlib.sha256((d / f).read_bytes()).hexdigest() for f in names}
+        plugins.append(e)
+    plugins.sort(key=lambda e: e['name'].lower())
+    out = {k: config[k] for k in ('name', 'description', 'signature') if config.get(k)}
+    def content(serial): return (json.dumps({**out, 'serial': serial, 'plugins': plugins}, ensure_ascii=False, indent=1) + '\n').encode()
 
-try: old = int(json.loads(LIST.read_bytes())['serial'])
-except (OSError, ValueError, KeyError, TypeError): old = 0   # no list yet, one from before 3.4.0 or a damaged one
-data = content(old)
+    try: old = int(json.loads(LIST.read_bytes())['serial'])
+    except (OSError, ValueError, KeyError, TypeError): old = 0   # no list yet, one from before 3.4.0 or a damaged one
+    data = content(old)
 
-if old and LIST.read_bytes() == data and SIG.is_file() and signed(data, SIG.read_bytes()): sys.exit(print('up to date'))
-if '--check' in sys.argv: sys.exit('files.json or its signature is out of date')
-if '--key' not in sys.argv[:-1]: sys.exit(__doc__)
-key = pathlib.Path(sys.argv[sys.argv.index('--key') + 1]).resolve()
-repo = next((p for p in (ROOT, *ROOT.parents) if (p / '.git').exists()), ROOT)
-if repo in key.parents: sys.exit('move the private key out of the repository')
-data = content(max(old + 1, int(time.time())))
-with tempfile.TemporaryDirectory() as t:
-    f = pathlib.Path(t) / 'data'; f.write_bytes(data)
-    sig = openssl('dgst', '-sha256', '-sign', key, f).stdout
-if not signed(data, sig): sys.exit('the key does not match code_ide.crt')
-LIST.write_bytes(data); SIG.write_bytes(sig)
-print(f'signed: {len(plugins)} plugins')
+    if old and LIST.read_bytes() == data and SIG.is_file() and signed(data, SIG.read_bytes()): sys.exit(print('up to date'))
+    if '--check' in sys.argv: sys.exit('files.json or its signature is out of date')
+    if '--key' not in sys.argv[:-1]: sys.exit(__doc__)
+    key = pathlib.Path(sys.argv[sys.argv.index('--key') + 1]).resolve()
+    repo = next((p for p in (ROOT, *ROOT.parents) if (p / '.git').exists()), ROOT)
+    if repo in key.parents: sys.exit('move the private key out of the repository')
+    data = content(max(old + 1, int(time.time())))
+    with tempfile.TemporaryDirectory() as t:
+        f = pathlib.Path(t) / 'data'; f.write_bytes(data)
+        sig = openssl('dgst', '-sha256', '-sign', key, f).stdout
+    if not signed(data, sig): sys.exit('the key does not match code_ide.crt')
+    LIST.write_bytes(data); SIG.write_bytes(sig)
+    print(f'signed: {len(plugins)} plugins')
+
+if __name__ == '__main__': main()

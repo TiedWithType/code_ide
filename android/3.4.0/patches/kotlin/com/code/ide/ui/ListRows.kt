@@ -106,6 +106,7 @@ object ListRows {
         val near = c.getColor(android.R.color.system_neutral1_800)
         val same = intArrayOf(0, 8, 16).sumOf { Math.abs((back shr it and 0xFF) - (near shr it and 0xFF)) } < 24
         cards(list, if (same) c.getColor(android.R.color.system_neutral1_700) else near)
+        list.setPadding(list.paddingLeft, list.paddingTop, list.paddingRight, dp(c, 8))   // resztę odstępu daje pasek przycisków
         return ScrollView(c).apply { addView(list) }
     }
 

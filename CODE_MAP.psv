@@ -188,7 +188,7 @@ android/3.2.0/patches/apply.py round_icons|SIZE-ICONS: ścieżki ikon w liczbach
 K/plugin/PluginInstallActivity.kt|3.3.0: wspólna baza ekranów Pluginy i Przeglądaj pluginy – praca w tle (stage → Staged), okno podsumowania, czcionki, message(); stan w companion przeżywa obrót
 K/plugin/PluginCatalogActivity.kt|3.3.0 PLUG-BROWSE: przeglądarka (szukanie, filtr rodzaju, aktualizacje/niezainstalowane/zainstalowane, szczegóły) i ekran Repozytoria (EXTRA_REPOS)
 K/plugin/BaseSyntax.kt|3.4.0: jednorazowe okno o wydzieleniu składni do Base Syntax; znacznik cacheDir/base-syntax-info, pomijane przy zainstalowanym Base Syntax
-K/plugin/PluginCatalog.kt|3.4.0: wpis z "pack" = jeden pack.zip z SHA-256 (robi go sign.py), bez "pack" pliki osobno; 3.3.0: files.json repozytorium bez Androida (address, label, resolve ścieżki, parse z pomijaniem błędnych, Entry.zip = składanie pluginu z plików z SHA-256 i autorem zapasowym, updates, matches); test PluginCatalog
+K/plugin/PluginCatalog.kt|3.4.0: wpis z "pack" = jeden pack.bin z SHA-256: zlib(CIDP), składnie CIDM → XML przy pobieraniu (robi go sign.py; format wspólny z apply.py), bez "pack" pliki osobno; 3.3.0: files.json repozytorium bez Androida (address, label, resolve ścieżki, parse z pomijaniem błędnych, Entry.zip = składanie pluginu z plików z SHA-256 i autorem zapasowym, updates, matches); test PluginCatalog
 K/plugin/PluginCert.kt|3.3.0 PLUG-SIGN: ścisłe reguły code_ide.crt, odcisk (OFFICIAL = wbudowany), podpis files.json.sig; test PluginCert
 K/plugin/PluginRepos.kt|3.3.0 PLUG-REPOS: lista repozytoriów użytkownika, pamięć podręczna spisów, aktualizacje, pobieranie ZIP-a
 K/util/Https.kt|3.3.0: wspólne pobieranie (tylko https, do 5 przekierowań, każdy host sprawdzany, limit rozmiaru) dla Updater i PluginRepos

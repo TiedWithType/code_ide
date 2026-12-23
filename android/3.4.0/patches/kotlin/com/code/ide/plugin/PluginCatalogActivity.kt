@@ -94,7 +94,7 @@ class PluginCatalogActivity : PluginInstallActivity() {
         if (refreshing) return
         refreshing = true; errors = emptyMap()
         rebuild()
-        PluginRepos.refresh(this, PluginRepos.all(this)) {
+        PluginRepos.refresh(this, PluginRepos.enabled(this)) {
             refreshing = false; errors = it
             if (!isFinishing && !isDestroyed) rebuild()
         }
@@ -110,9 +110,11 @@ class PluginCatalogActivity : PluginInstallActivity() {
     // --- przeglądarka -----------------------------------------------------------------------------------------
 
     private fun entries() {
-        val addresses = PluginRepos.all(this)
+        val addresses = PluginRepos.enabled(this)   // wyłączone można było przed chwilą, na ekranie repozytoriów
+        val errors = errors.filterKeys { it in addresses }
         row("ic_set_cloud", t("catalog_repos"), when {
             refreshing -> t("catalog_refreshing")
+            addresses.isEmpty() -> t("catalog_all_off")
             errors.isNotEmpty() -> t("catalog_failed", errors.size, addresses.size)
             else -> addresses.joinToString(" · ") { PluginRepos.cached(this, it)?.name ?: PluginCatalog.label(it) }
         }) { startActivity(Intent(this, PluginCatalogActivity::class.java).putExtra(EXTRA_REPOS, true)) }
@@ -131,7 +133,7 @@ class PluginCatalogActivity : PluginInstallActivity() {
         if (shown.size > MAX_SHOWN) { list.addView(ListRows.gap(this)); note(t("catalog_more", MAX_SHOWN, shown.size)) }
         else if (shown.isEmpty()) {
             list.addView(ListRows.gap(this))
-            note(t(if (all.isNotEmpty()) "catalog_nothing" else if (refreshing) "catalog_refreshing" else errors.values.firstOrNull() ?: "catalog_empty"))
+            note(t(if (all.isNotEmpty()) "catalog_nothing" else if (refreshing) "catalog_refreshing" else if (addresses.isEmpty()) "catalog_all_off" else errors.values.firstOrNull() ?: "catalog_empty"))
         }
     }
 
@@ -197,7 +199,7 @@ class PluginCatalogActivity : PluginInstallActivity() {
             val locked = PluginRepos.trusted(this, address) == null
             val sub = listOfNotNull(PluginCatalog.label(address), if (locked) t(if (PluginRepos.changed(this, address)) "catalog_cert_changed" else "catalog_cert_needed") else if (c == null) t("catalog_not_loaded") else t("catalog_count", c.entries.size),
                 c?.skipped?.takeIf { it > 0 }?.let { t("catalog_skipped", it) }).joinToString(" · ") + c?.description?.takeIf { it.isNotEmpty() }?.let { "\n" + it }.orEmpty()
-            row("ic_set_cloud", c?.name ?: PluginCatalog.label(address), sub, if (address == PluginCatalog.DEFAULT) null else removeButton(address, c?.name ?: PluginCatalog.label(address)),
+            row("ic_set_cloud", c?.name ?: PluginCatalog.label(address), sub, if (locked) removeButton(address) else toggle(address, c?.name ?: PluginCatalog.label(address)),
                 click = { if (locked) review(address) else about(address, c) })
         }
         list.addView(ListRows.gap(this))
@@ -207,20 +209,36 @@ class PluginCatalogActivity : PluginInstallActivity() {
     /** Opis i podpis od autora, a pod nimi to, co da się sprawdzić: adres i odcisk zaakceptowanego certyfikatu. */
     private fun about(address: String, c: PluginCatalog?) {
         val print = PluginCert.display(PluginRepos.trusted(this, address) ?: return)
-        ask(AppUi.title(AlertDialog.Builder(this), c?.name ?: PluginCatalog.label(address)).setView(ListRows.dialog(this) {
+        val b = AppUi.title(AlertDialog.Builder(this), c?.name ?: PluginCatalog.label(address)).setView(ListRows.dialog(this) {
             c?.description?.ifEmpty { null }?.let { addView(ListRows.note(context, it)) }
             addView(ListRows.row(context, "ic_set_cloud", PluginCatalog.label(address), c?.signature?.ifEmpty { null }?.let { t("catalog_signature", it) }).view)
             addView(fingerprint(print))
-        }).setPositiveButton(android.R.string.ok, null))
+        }).setPositiveButton(android.R.string.ok, null)
+        if (address != PluginCatalog.DEFAULT) AppUi.destructive(b.setNegativeButton(t("plugins_remove_yes")) { _, _ -> confirmRemove(address) }, AlertDialog.BUTTON_NEGATIVE)
+        ask(b)
     }
 
     private fun fingerprint(print: String) =
         ListRows.row(this, "ic_set_info", t("catalog_cert_print"), print).apply { sub.typeface = android.graphics.Typeface.MONOSPACE; sub.tag = AppUi.KEEP_FONT }.view
 
-    private fun removeButton(address: String, name: String) =
-        ListRows.iconButton(this, "ic_assist_close", t("plugins_item_remove_title", name)) {
-            dialog = AppUi.confirm(this, t("plugins_item_remove_title", name), t("catalog_repo_remove"), t("plugins_remove_yes")) { PluginRepos.remove(this, address); rebuild() }
+    /** Repozytorium bez zgody na certyfikat i tak nic nie daje – zamiast przełącznika ma usuwanie. */
+    private fun removeButton(address: String) =
+        ListRows.iconButton(this, "ic_assist_close", t("plugins_item_remove_title", PluginCatalog.label(address))) { confirmRemove(address) }
+
+    private fun confirmRemove(address: String) {
+        dialog = AppUi.confirm(this, t("plugins_item_remove_title", PluginRepos.cached(this, address)?.name ?: PluginCatalog.label(address)), t("catalog_repo_remove"), t("plugins_remove_yes")) {
+            PluginRepos.remove(this, address); rebuild()
         }
+    }
+
+    private fun toggle(address: String, name: String) = AppUi.switch(this).apply {
+        isChecked = PluginRepos.isEnabled(context, address)
+        contentDescription = name
+        setOnCheckedChangeListener { _, on ->
+            PluginRepos.setEnabled(context, address, on)
+            if (on && PluginRepos.cached(context, address) == null) post { if (!isFinishing && !isDestroyed) refresh() }
+        }
+    }
 
     /** Praca w tle, wynik na wątku interfejsu, o ile okno [d] jest nadal otwarte (zamknięte = anulowane). */
     private fun check(d: AlertDialog, work: () -> Any, done: (Any) -> Unit) = Thread({

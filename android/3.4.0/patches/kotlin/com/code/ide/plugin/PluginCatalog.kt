@@ -1,19 +1,25 @@
 package com.code.ide.plugin
 
+import com.code.ide.syntax.CompiledXml
+import com.code.ide.syntax.CustomModes
+import com.code.ide.syntax.ModePack
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import org.json.JSONTokener
+import java.io.DataInputStream
 import java.io.OutputStream
 import java.net.URI
 import java.net.URISyntaxException
 import java.util.Locale
+import java.util.zip.Deflater
+import java.util.zip.InflaterInputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 /**
  * Spis pluginów repozytorium: `plugins/files.json` = `{"name", "description", "signature", "serial", "plugins": [{"name", "author", "version", "description",
- * "types", "path", "pack": SHA-256 pack.zip, "files": {ścieżka: SHA-256}}]}` (`pack` od 3.4.0, wtedy `files` zbędne). Tworzy go i podpisuje plugins/sign.py z ręcznie pisanego config.json i manifestów podfolderów
+ * "types", "path", "pack": SHA-256 pack.bin, "files": {ścieżka: SHA-256}}]}` (`pack` od 3.4.0, wtedy `files` zbędne). Tworzy go i podpisuje plugins/sign.py z ręcznie pisanego config.json i manifestów podfolderów
  * (opis: plugins/README.md). [parse] nic nie pobiera i pomija błędne wpisy, żeby jeden nie ukrył reszty. [address] to adres config.json.
  */
 class PluginCatalog(val address: String, val name: String, val entries: List<Entry>, /** błędne albo powtórzone wpisy */ val skipped: Int,
@@ -22,7 +28,7 @@ class PluginCatalog(val address: String, val name: String, val entries: List<Ent
     /** [version] pusta = repozytorium jej nie podaje (bez śledzenia aktualizacji); [author] także z config.json, gdy manifest go nie ma. */
     class Entry(val name: String, val author: String, val version: String, val description: String, val types: Set<String>,
                 /** Pełny adres folderu pluginu. */ val url: String, /** Ścieżka w folderze → SHA-256 (małe litery); puste przy [pack]. */ val files: Map<String, String>,
-                /** SHA-256 gotowego, zminifikowanego ZIP-a z folderu pluginu; pusty = repozytorium go nie ma, pliki pobierane osobno. */ val pack: String = "") {
+                /** SHA-256 pack.bin z folderu pluginu; pusty = repozytorium go nie ma, pliki pobierane osobno. */ val pack: String = "") {
         val id: String = PluginManifest.idOf(author, name)
 
         fun updates(installed: String?) = installed != null && version.isNotEmpty() && PluginManifest.compareVersions(version, installed) > 0
@@ -35,13 +41,13 @@ class PluginCatalog(val address: String, val name: String, val entries: List<Ent
 
         /**
          * Składa ZIP dla [PluginArchive] z plików podanych przez [read] (adres, limit bajtów); każdy musi mieć SHA-256 ze spisu.
-         * Manifest bez autora dostaje autora ze spisu. Gdy jest [pack] – jeden gotowy ZIP.
+         * Manifest bez autora dostaje autora ze spisu. Gdy jest [pack] – z jednego pack.bin.
          */
         fun zip(out: OutputStream, read: (String, Long) -> ByteArray) {
             if (pack.isNotEmpty()) {
                 val data = read("$url/$PACK", PluginArchive.MAX_ZIP)
                 if (PluginCert.sha256(data) != pack) throw PluginError("checksum", PACK)
-                return out.write(data)
+                return unpack(data, out)
             }
             val zip = ZipOutputStream(out)
             var left = PluginArchive.MAX_ZIP
@@ -51,6 +57,29 @@ class PluginCatalog(val address: String, val name: String, val entries: List<Ent
                 if (PluginCert.sha256(data) != sha) throw PluginError("checksum", path)
                 if (path == MANIFEST) data = withAuthor(data)
                 zip.putNextEntry(ZipEntry(path)); zip.write(data); zip.closeEntry()
+            }
+            zip.finish()
+        }
+
+        /**
+         * pack.bin (sign.py): paczka [ModePack] skompresowana zlib w całości, składnie skompilowane ([CompiledXml]) – tu wracają do XML,
+         * więc [PluginArchive] sprawdza je tak samo jak z ZIP-a. Podpis nie znaczy, że dane są poprawne: autorem może być każdy.
+         */
+        private fun unpack(data: ByteArray, out: OutputStream) {
+            fun <T> valid(read: () -> T): T = try { read() } catch (e: PluginError) { throw e } catch (e: Exception) { throw PluginError("pack_bad", PACK, e.message ?: "") }
+            val input = DataInputStream(PluginArchive.Limited(InflaterInputStream(data.inputStream()), PluginArchive.MAX_UNPACKED, "unpacked").buffered())
+            val entries = valid { ModePack.header(input, PluginArchive.MAX_ENTRIES) }
+            entries.groupBy { it.first }.values.firstOrNull { it.size > 1 }?.let { throw PluginError("zip_duplicate", it[0].first) }
+            val zip = ZipOutputStream(out)
+            zip.setLevel(Deflater.BEST_SPEED)   // plik tymczasowy
+            for ((name, length) in entries) {
+                val mode = name.startsWith("syntax/")
+                if (length > if (mode) CustomModes.MAX_BYTES else PluginArchive.MAX_FONT_BYTES) throw PluginError("limit", name, if (mode) "syntax_size" else "unpacked")
+                val b = valid {
+                    val raw = ByteArray(length).also { input.readFully(it) }
+                    if (mode && CompiledXml.isCompiled(raw.inputStream().buffered())) CompiledXml.text(raw.inputStream(), CustomModes.MAX_BYTES).toByteArray() else raw
+                }
+                zip.putNextEntry(ZipEntry(name)); zip.write(b); zip.closeEntry()
             }
             zip.finish()
         }
@@ -67,7 +96,7 @@ class PluginCatalog(val address: String, val name: String, val entries: List<Ent
         const val MAX_SIZE = 2L shl 20
         private const val MANIFEST = "manifest.json"
         private const val LIST = "files.json"
-        const val PACK = "pack.zip"
+        const val PACK = "pack.bin"
         private const val MAX_ENTRIES = 1000
         private const val MAX_ADDRESS = 500
         val TYPES = listOf("themes", "fonts", "syntax", "snippets", "blocks")

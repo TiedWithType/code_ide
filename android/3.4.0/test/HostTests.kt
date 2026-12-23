@@ -255,6 +255,21 @@ fun blockVariants() {
 }
 
 /** Treść pliku pluginu bez różnic, które usuwa paczka sign.py: JSON w jednej postaci, XML bez komentarzy i wcięć (CDATA bez zmian). */
+/** Zdarzenia parsera XML w kolejności – tryb po kompilacji i powrocie do XML ma mieć te same (odstępy między znacznikami się nie liczą). */
+private fun events(f: java.io.File): String {
+    val out = StringBuilder(); val text = StringBuilder()
+    fun flush() { if (text.isNotBlank()) out.append("T").append(text).append('\u0001'); text.setLength(0) }
+    javax.xml.parsers.SAXParserFactory.newInstance().newSAXParser().parse(f, object : org.xml.sax.helpers.DefaultHandler() {
+        override fun startElement(u: String?, l: String?, q: String, a: org.xml.sax.Attributes) {
+            flush(); out.append("<").append(q); for (i in 0 until a.length) out.append('\u0002').append(a.getQName(i)).append('=').append(a.getValue(i)); out.append('\u0001')
+        }
+        override fun endElement(u: String?, l: String?, q: String) { flush(); out.append(">") }
+        override fun characters(c: CharArray, s: Int, n: Int) { text.append(c, s, n) }
+        override fun resolveEntity(p: String?, s: String?) = org.xml.sax.InputSource(java.io.StringReader(""))
+    })
+    return out.toString()
+}
+
 private fun small(f: java.io.File): String {
     val t = f.readText()
     if (f.extension == "json") return org.json.JSONTokener(t).nextValue().toString()
@@ -298,7 +313,7 @@ fun repoPlugins() {
             val c = com.code.ide.plugin.PluginArchive.unpack(zip.toByteArray().inputStream(), java.io.File(out, "p"), env)
             check("$n: bez błędnych elementów", c.problems.isEmpty()) { c.problems.mapValues { it.value.key }.toString() }
             eq("$n: brakujące składnie", c.requires, emptySet<String>())
-            fun tree(f: java.io.File) = f.walk().filter { it.isFile && it.name != "pack.zip" }.associate { it.relativeTo(f).invariantSeparatorsPath to small(it) }
+            fun tree(f: java.io.File) = f.walk().filter { it.isFile && it.name != "pack.bin" }.associate { it.relativeTo(f).invariantSeparatorsPath to if (it.extension == "xml") events(it) else small(it) }
             check("$n: każdy plik w manifeście", tree(java.io.File(out, "p")).filterKeys { it != "manifest.json" } == tree(dir).filterKeys { it != "manifest.json" })
             listed[path]?.let { e ->
                 eq("$n: files.json = manifest", listOf(e.id, e.version, e.description), c.manifest.run { listOf(id, version, description) })
@@ -383,13 +398,30 @@ fun pluginCatalog() {
     eq("repozytorium: aktualizacja", listOf(null, "1.1", "1.2", "1.10").map { a.updates(it) } + d.updates("0.1"), listOf(false, true, false, false, false))
     eq("repozytorium: szukanie", listOf("", "ola", "CIEMNE alfa", "test", "beta").map { a.matches(it, c.name) }, listOf(true, true, true, true, false))
     // PLUG-MIN: gotowa paczka zamiast listy plików
-    fun packed(sum: String, data: ByteArray): String {
+    fun packed(sum: String, data: ByteArray): Any {
         val e = PC.parse("{\"plugins\":[{\"name\":\"A\",\"author\":\"Ola\",\"path\":\"g/a\",\"pack\":\"$sum\"}]}", at)!!.entries.singleOrNull() ?: return "pominięty"
         val got = java.io.ByteArrayOutputStream()
-        return try { e.zip(got) { url, _ -> check("paczka: adres", url == "https://e.pl/plugins/g/a/pack.zip"); data }; got.toString("UTF-8") } catch (x: com.code.ide.plugin.PluginError) { x.key }
+        return try { e.zip(got) { url, _ -> check("paczka: adres", url == "https://e.pl/plugins/g/a/pack.bin"); data }; val z = java.util.zip.ZipInputStream(got.toByteArray().inputStream()); generateSequence { z.nextEntry }.map { it.name to z.readBytes().toString(Charsets.UTF_8) }.toList() } catch (x: com.code.ide.plugin.PluginError) { x.key }
     }
-    val sum = com.code.ide.plugin.PluginCert.sha256("zip".toByteArray())
-    eq("paczka: zgodna, podmieniona, zła suma", listOf(packed(sum, "zip".toByteArray()), packed(sum, "zap".toByteArray()), packed("x", ByteArray(0))), listOf("zip", "checksum", "pominięty"))
+    fun deflated(b: ByteArray) = java.io.ByteArrayOutputStream().also { o -> java.util.zip.DeflaterOutputStream(o).use { it.write(b) } }.toByteArray()
+    /** Paczka jak z sign.py; [skew] psuje przesunięcia, [length] – podana długość zamiast prawdziwej. */
+    fun bin(vararg files: Pair<String, ByteArray>, skew: Int = 0, length: Int? = null) = java.io.ByteArrayOutputStream().also { o ->
+        val d = java.io.DataOutputStream(o); d.writeBytes("CIDP"); d.writeByte(1); d.writeShort(files.size); var at = skew
+        for ((n, b) in files) { val e = n.toByteArray(); d.writeShort(e.size); d.write(e); d.writeInt(at); d.writeInt(length ?: b.size); at += b.size }
+        for ((_, b) in files) d.write(b)
+    }.toByteArray()
+    fun trip(b: ByteArray) = deflated(b).let { packed(sum(it), it) }
+    val good = deflated(bin("manifest.json" to manifest))
+    eq("paczka: zgodna, podmieniona, zła suma", listOf(packed(sum(good), good), packed(sum(good), good + 1), packed("x", good)), listOf(listOf("manifest.json" to String(manifest)), "checksum", "pominięty"))
+    val n = 41; val word = byteArrayOf(3, n.toByte())   // 3 = `<X>…</X>` dla każdego słowa
+    fun mode(vararg parts: ByteArray) = "CIDM\u0003".toByteArray() + parts.fold(ByteArray(0)) { a, b -> a + b }
+    eq("paczka: skompilowana składnia wraca do XML, zwykła bez zmian", trip(bin("syntax/a.xml" to mode(word, "a<\nb".toByteArray(), ByteArray(2)), "syntax/b.xml" to "<MODE/>".toByteArray())),
+        listOf("syntax/a.xml" to "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<NAME>a&lt;</NAME><NAME>b</NAME>", "syntax/b.xml" to "<MODE/>"))
+    val big = com.code.ide.syntax.CustomModes.MAX_BYTES
+    eq("paczka: uszkodzona albo złośliwa", listOf(bin("a" to body, skew = 1), bin("a" to body, length = -1), bin("a" to body, length = 1000), bin("a" to body, length = Int.MAX_VALUE), bin("a" to body, "a" to body), bin("n".repeat(2000) to body),
+        bin(*Array(501) { "f$it" to body }), bin("a" to body).copyOf(9), "PK".toByteArray(), bin("syntax/a.xml" to mode(byteArrayOf(2, 0))), bin("syntax/a.xml" to mode(byteArrayOf(1, 99))),
+        bin("syntax/a.xml" to mode(word, ByteArray(big / 2) { 10 }, ByteArray(2))), bin("syntax/a.xml" to ByteArray(big + 1))).map(::trip) + packed(sum(manifest), manifest),
+        listOf("pack_bad", "pack_bad", "pack_bad", "limit", "zip_duplicate", "pack_bad", "pack_bad", "pack_bad", "pack_bad", "pack_bad", "pack_bad", "pack_bad", "limit", "pack_bad"))
     eq("repozytorium: nazwa z adresu", PC.parse("{\"plugins\":[]}", at)!!.name, "e.pl/plugins/config.json")
 }
 

@@ -109,5 +109,17 @@
   "source": "owner 2026-12-23",
   "release": "3.4.0"
  },
- "progress": 100
+ "step_18": {
+  "desc": "EXT-BIN (3.4.0): paczki repozytorium jako pack.bin (zlib z CIDP, skompilowane składnie; 252 KB zamiast 426 KB), format wspólny w plugins/sign.py; gałąź extensions-test || kod gotowy, czeka na test na telefonie (34)",
+  "done": false,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "step_19": {
+  "desc": "REPO-SWITCH (3.4.0): przełącznik przy repozytorium, usuwanie w jego oknie; większy odstęp nad przyciskami we wszystkich oknach || kod gotowy, czeka na test na telefonie (33, 35)",
+  "done": false,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "progress": 90
 }

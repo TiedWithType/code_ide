@@ -88,7 +88,7 @@ object PluginArchive {
     }
 
     /** Liczy bajty w locie, żeby przerwać bombę zanim trafi na dysk. */
-    private class Limited(input: InputStream, private val max: Long, private val what: String) : FilterInputStream(input) {
+    internal class Limited(input: InputStream, private val max: Long, private val what: String) : FilterInputStream(input) {
         private var total = 0L
         private fun count(n: Long) { total += n; if (total > max) throw PluginError("limit", detail = what) }
         override fun read(): Int = super.read().also { if (it >= 0) count(1) }

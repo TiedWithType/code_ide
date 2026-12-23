@@ -16,6 +16,7 @@ import java.io.InputStream
 object ModePack {
     const val PACK = "syntax/modes.bin"
     private const val MAGIC = 0x43494450   // "CIDP"
+    private const val MAX_NAME = 1000
 
     /** [path] względem `syntax/`, np. `modes/catalog`, `modes/java.xml`. */
     @JvmStatic
@@ -50,23 +51,32 @@ object ModePack {
         }
     }
 
-    /** Cała paczka w tym samym formacie (np. assets/plugins.bin): nazwa → dane, w kolejności wpisów. */
+    /**
+     * Nagłówek paczki: nazwy i długości wpisów; dalej w [input] są ich dane, po kolei i bez przerw. Paczka może pochodzić z internetu
+     * (pack.bin rozszerzenia), więc każda liczba jest sprawdzana, zanim posłuży jako rozmiar.
+     */
+    @Throws(IOException::class)
+    fun header(input: DataInputStream, maxEntries: Int = 0xFFFF): List<Pair<String, Int>> {
+        if (input.readInt() != MAGIC || input.readUnsignedByte() != 1) throw IOException("pack: zły format")
+        val count = input.readUnsignedShort()
+        if (count > maxEntries) throw IOException("pack: $count")
+        var end = 0L
+        return List(count) {
+            val n = input.readUnsignedShort()
+            if (n > MAX_NAME) throw IOException("pack: nazwa $n")
+            val name = String(ByteArray(n).also { input.readFully(it) }, Charsets.UTF_8)
+            val offset = input.readInt(); val length = input.readInt()
+            if (length < 0 || offset.toLong() != end) throw IOException("pack: $name")
+            end += length
+            name to length
+        }
+    }
+
+    /** Cała paczka (np. assets/plugins.bin): nazwa → dane, w kolejności wpisów. */
     @JvmStatic
     @Throws(IOException::class)
     fun readAll(stream: InputStream): LinkedHashMap<String, ByteArray> = DataInputStream(stream.buffered()).use { input ->
-        if (input.readInt() != MAGIC || input.readUnsignedByte() != 1) throw IOException("pack: zły format")
-        val entries = List(input.readUnsignedShort()) {
-            val n = ByteArray(input.readUnsignedShort()).also { input.readFully(it) }
-            Triple(String(n, Charsets.UTF_8), input.readInt().toLong() and 0xffffffffL, input.readInt())
-        }
-        val out = LinkedHashMap<String, ByteArray>()
-        var pos = 0L
-        for ((name, offset, length) in entries.sortedBy { it.second }) {
-            skipFully(input, offset - pos)
-            out[name] = ByteArray(length).also { input.readFully(it) }
-            pos = offset + length
-        }
-        entries.associateTo(LinkedHashMap()) { it.first to out.getValue(it.first) }
+        header(input).associateTo(LinkedHashMap()) { (name, length) -> name to ByteArray(length).also { input.readFully(it) } }
     }
 
     private fun skipFully(input: InputStream, n: Long) {

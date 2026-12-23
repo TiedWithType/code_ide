@@ -2,7 +2,7 @@
  "name": "Code IDE",
  "description": "Extensions made for Code IDE",
  "signature": "TiedWithType · github.com/TiedWithType/code_ide",
- "serial": 1798018672,
+ "serial": 1798020417,
  "plugins": [
   {
    "name": "Base Syntax",
@@ -13,7 +13,7 @@
     "syntax"
    ],
    "path": "syntax/base-syntax",
-   "pack": "b6795e7ebb5fc0519e32feff86b2150ccaf3ba9187007056c3ca4fa8ad77bfeb"
+   "pack": "6c0496af76308760e5c34477a5368454ff76cbd89e754facf322beddee54ebb9"
   },
   {
    "name": "Extra Syntax",
@@ -24,7 +24,7 @@
     "syntax"
    ],
    "path": "syntax/extra-syntax",
-   "pack": "df8cf0defde1286ac87afb10b8672172c25bf98d314e7f08facc72fb366c6cb9"
+   "pack": "e7464f972872f113341594c9f93ca35abc337d2a3bd52a82c8ead914982fba91"
   },
   {
    "name": "Google Fonts Pack",
@@ -35,7 +35,7 @@
     "fonts"
    ],
    "path": "fonts/google-fonts-pack",
-   "pack": "f4157359da31084f46f22f0c498ce07b755b7f14afbfc224c76204b1e0a3ee7d",
+   "pack": "d62f0410a25778033ff1eff62932e4da73a4ebf9132b0ea5b408605eec5952ff",
    "files": {
     "manifest.json": "39c9b5f0bbf1fac89b6c3b029075283f6070b712a6e4450a295cdf7886b36f9f"
    }
@@ -50,7 +50,7 @@
     "blocks"
    ],
    "path": "snippets/snippet-library",
-   "pack": "ec777954bef80a375462ff82a3f975b641b6e475476e0c1b8bc509ea55f039aa",
+   "pack": "9bf00f3710e16124729b5f6668627ff27866e7d74597e3f71a7e8623852818f4",
    "files": {
     "manifest.json": "fcfca3f04b9d4bade70420893fed19005cac590e47b88ee3b3dce96e8c19babc",
     "blocks/code-blocks.json": "f6d44a956107bbf20e20f38a3c16a5afafaa48889de0c0544541c7eb97649463",
@@ -67,7 +67,7 @@
     "fonts"
    ],
    "path": "themes/theme-collection",
-   "pack": "c90af340f71166443aa3e33f3c905108185f3e9f3e6c051c35751a3f6ab00142",
+   "pack": "675694c0873dced951171c88761db2948eb617051445c459d1fb339355edd181",
    "files": {
     "manifest.json": "abb7807e8fa999719c9ff28152c42d85ddb90f167bb0afcfd371a24e379b5bcb",
     "themes/arctic-dusk.json": "7b3aed2eac1e366bca607fe33364b2c0e29e6de15ddabbc002e480e7ea9ce282",
