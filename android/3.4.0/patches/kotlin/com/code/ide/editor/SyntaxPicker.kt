@@ -12,7 +12,7 @@ import com.code.ide.theme.Theme
 import java.util.Locale
 
 /**
- * Wybór składni: pole szukania (etykieta albo nazwa trybu), na górze „domyślne” (wg rozszerzenia pliku),
+ * Wybór składni pliku, a także języka snippetu i bloku: pole szukania (etykieta albo nazwa trybu), na górze [show] `top` (domyślnie „domyślne” – wg rozszerzenia pliku),
  * dalej tryby z etykietami z katalogu, w sekcjach wg pierwszej litery; bieżący tryb w kolorze akcentu.
  * [pick] dostaje nazwę trybu (null = domyślne) i etykietę.
  */
@@ -44,16 +44,15 @@ object SyntaxPicker {
         return out
     }
 
-    @JvmStatic
-    fun show(context: Context, current: String?, pick: (String?, String) -> Unit) {
-        val choices = Theme.syntaxChoices(context)
-        val defaultLabel = AppUi.text(context, "syntax_default")
+    fun show(context: Context, current: String?, title: String = AppUi.text(context, "syntax_change"),
+             choices: List<Pair<String, String>> = Theme.syntaxChoices(context),
+             top: Pair<String?, String>? = null to AppUi.text(context, "syntax_default"), pick: (String?, String) -> Unit) {
         fun dp(v: Int) = Ui.dp(context, v)
 
         var items: List<Item> = emptyList()
         fun rebuild(q: String) {
             val list = ArrayList<Item>()
-            if (q.isBlank()) list.add(Item.Mode(null, defaultLabel))
+            if (q.isBlank() && top != null) list.add(Item.Mode(top.first, top.second))
             for ((name, label) in filter(choices, q)) list.add(if (name == null) Item.Header(label) else Item.Mode(name, label))
             items = list
         }
@@ -84,7 +83,7 @@ object SyntaxPicker {
             addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         }
         dialog = AppUi.show(AlertDialog.Builder(context)
-            .setTitle(AppUi.text(context, "syntax_change"))
+            .setTitle(title)
             .setView(body)
             .setPositiveButton(AppUi.text(context, "find_do_find"), null)
             .setNegativeButton(AppUi.text(context, "generic_cancel"), null))

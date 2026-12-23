@@ -12,16 +12,15 @@ import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.Spinner
 import android.widget.TextView
 import java.io.IOException
+import com.code.ide.editor.SyntaxPicker
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.BackHook
 import com.code.ide.ui.MaxHeightScroll
@@ -38,7 +37,7 @@ abstract class SnippetEditActivity : Screen() {
     /** true = blok kodu, false = skrót Emmet. */
     protected abstract val isBlock: Boolean
 
-    /** Języki do wyboru (pierwszy element listy = „*” tylko dla bloków). */
+    /** Tryby do wyboru w oknie języka, bez „*” (dla bloków jest osobno na górze). */
     protected abstract fun languageList(current: String): List<String>
 
     /** Podgląd i ostrzeżenia zależne od rodzaju; wywoływane po każdej zmianie treści/języka. */
@@ -58,8 +57,8 @@ abstract class SnippetEditActivity : Screen() {
     protected lateinit var data: SnippetData
     protected lateinit var origMode: String
     protected var origKey: String? = null
-    private lateinit var languages: List<String>
-    private lateinit var spinner: Spinner
+    private lateinit var language: TextView
+    private lateinit var mode: String
     protected lateinit var groupEdit: AutoCompleteTextView
     private lateinit var groupAdapter: ArrayAdapter<String>
     protected lateinit var keyEdit: EditText
@@ -100,7 +99,7 @@ abstract class SnippetEditActivity : Screen() {
         val p = dp(16)
         val gap = dp(14)
         val screenBg = AppUi.screenBackground(this)
-        val (editorFace, editorSize) = ThemeCard.editorFont(this)
+        val (editorFace, _) = ThemeCard.editorFont(this)
         EmmetBridge.warm(this)   // silnik Emmet startuje od razu – podgląd skrótu nie czeka na pierwsze użycie
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(p, p, p, p) }
         fun add(v: View, top: Int = gap) = box.addView(v, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = top })
@@ -108,16 +107,12 @@ abstract class SnippetEditActivity : Screen() {
         val plugin = origKey?.let { layers.origin(origMode, it) }
         if (plugin != null) add(Ui.text(this, t(if (readonly) "from_plugin" else "from_plugin_edit", plugin.name), 13f, false, secondary), 0)
 
-        languages = languageList(origMode)
-        spinner = Spinner(this)
-        spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, languages.map { SnippetText.language(this, it) })
-            .apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-        spinner.setSelection(languages.indexOf(origMode).coerceAtLeast(0))
-        spinner.background = null   // bez własnej kreski i wcięcia – ramka z etykietą jak w polach
-        spinner.setPadding(dp(4), 0, 0, 0)
+        mode = origMode
+        val (languageBox, languageText) = AppUi.select(this, t("language"), SnippetText.language(this, mode)) { pickLanguage() }
+        language = languageText
         // język i grupa obok siebie
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        top.addView(AppUi.labeledBox(spinner, t("language"), screenBg), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        top.addView(languageBox, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
         groupEdit = AutoCompleteTextView(this).apply {
             setSingleLine()
@@ -129,7 +124,7 @@ abstract class SnippetEditActivity : Screen() {
         groupAdapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, ArrayList())
         groupEdit.setAdapter(groupAdapter)
         groupEdit.setText(existing?.group ?: intent.getStringExtra("group") ?: "")
-        top.addView(AppUi.labeled(groupEdit, background = screenBg).also { groupEdit.setTextSize(TypedValue.COMPLEX_UNIT_SP, editorSize) },
+        top.addView(AppUi.labeled(groupEdit, background = screenBg),
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(10) })
         add(top, if (plugin != null) gap else 0)
 
@@ -140,7 +135,7 @@ abstract class SnippetEditActivity : Screen() {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
         }
         add(AppUi.labeled(keyEdit, background = screenBg).also {
-            keyEdit.tag = AppUi.KEEP_FONT; keyEdit.typeface = editorFace; keyEdit.setTextSize(TypedValue.COMPLEX_UNIT_SP, editorSize)
+            keyEdit.tag = AppUi.KEEP_FONT; keyEdit.typeface = editorFace
         })
 
         bodyEdit = EditText(this).apply {
@@ -169,7 +164,8 @@ abstract class SnippetEditActivity : Screen() {
         saveButton = Ui.button(this, t("save"), AppUi.BTN_PRIMARY) { save() }
 
         if (readonly) {
-            spinner.isEnabled = false
+            language.setOnClickListener(null); language.isClickable = false
+            language.setCompoundDrawablesRelative(null, null, null, null)
             for (v in listOf(groupEdit, keyEdit, bodyEdit)) {
                 v.keyListener = null
                 v.setOnClickListener(null)
@@ -180,15 +176,11 @@ abstract class SnippetEditActivity : Screen() {
         val scroll = ScrollView(this).apply { isFillViewport = true; addView(box) }
         val root = page(scroll)
         if (!readonly) root.addView(AppUi.bottomBar(this, saveButton, *listOfNotNull(
-            if (existing != null) AppUi.Choice(t(deleteKey), danger = true) { AppUi.confirm(this, t(deleteKey), origKey, AppUi.text(this, "generic_delete")) { delete() } } else null,
+            if (existing != null) AppUi.Choice(t(deleteKey), danger = true) { AppUi.confirmDelete(this, t(deleteKey), origKey.orEmpty()) { delete() } } else null,
             AppUi.Choice(t("cancel")) { finish() }).toTypedArray()))
         setContentView(root)
         AppUi.applyFont(root)
 
-        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, v: View?, position: Int, id: Long) { resetConfirm(); refreshGroups(); refresh() }
-            override fun onNothingSelected(parent: AdapterView<*>?) {}
-        }
         refreshGroups()
         refresh()
         initialSignature = signature()
@@ -201,9 +193,18 @@ abstract class SnippetEditActivity : Screen() {
         if (readonly && EmmetSnippets.layers(this).effective[origMode, origKey ?: ""]?.readonly != true) finish()
     }
 
-    protected fun selectedMode(): String = languages[spinner.selectedItemPosition.coerceIn(0, languages.size - 1)]
+    protected fun selectedMode(): String = mode
 
     protected fun selectedKind(): String = if (isBlock) SnippetData.KIND_TEXT else SnippetData.KIND_EMMET
+
+    /** To samo okno co „Zmień składnię”; bloki mają na górze „Wszystkie języki”. */
+    private fun pickLanguage() = SyntaxPicker.show(this, mode, t("language"), SnippetText.languages(this, languageList(origMode)),
+        if (isBlock) SnippetData.ALL to t("all_languages") else null) { name, label ->
+        mode = name ?: return@show
+        language.text = label
+        warnedDiscard = false
+        resetConfirm(); refreshGroups(); refresh()
+    }
 
     private fun refreshGroups() {
         groupAdapter.clear()

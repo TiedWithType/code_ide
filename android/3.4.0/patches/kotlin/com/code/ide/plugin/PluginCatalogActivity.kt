@@ -213,7 +213,7 @@ class PluginCatalogActivity : PluginInstallActivity() {
         ListRows.iconButton(this, "ic_assist_close", t("plugins_item_remove_title", PluginCatalog.label(address))) { confirmRemove(address) }
 
     private fun confirmRemove(address: String) {
-        dialog = AppUi.confirm(this, t("plugins_item_remove_title", PluginRepos.cached(this, address)?.name ?: PluginCatalog.label(address)), t("catalog_repo_remove"), t("plugins_remove_yes")) {
+        dialog = AppUi.confirmDelete(this, t("catalog_repo_remove_title"), PluginRepos.cached(this, address)?.name ?: PluginCatalog.label(address), t("catalog_repo_remove")) {
             PluginRepos.remove(this, address); rebuild()
         }
     }

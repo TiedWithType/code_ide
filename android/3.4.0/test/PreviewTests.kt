@@ -118,4 +118,8 @@ fun contentPreview() {
     eq("usunięcie grupy: kopia do „Cofnij” nietknięta", before.snippets["html"]!!.size, 4)
     d.deleteGroup("html", "Karty", true, SnippetData.KIND_TEXT)
     check("usunięcie grupy: ostatni rodzaj usuwa grupę", "Karty" !in d.groupNames("html", SnippetData.KIND_TEXT)) { "została" }
+    before.remove("html", "a"); before.remove("html", "b")
+    check("ostatni wpis: grupa zostaje, póki ma wpisy", before.groups["html"]?.contains("Karty") == true) { "brak" }
+    before.remove("html", "c")
+    check("ostatni wpis: pusta grupa znika", before.groups["html"] == null) { "została" }
 }

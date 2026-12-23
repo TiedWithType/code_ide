@@ -1,6 +1,8 @@
 package com.code.ide.emmet
 
 import android.content.Context
+import com.code.ide.syntax.ModeProvider
+import com.code.ide.theme.Theme
 import com.code.ide.ui.AppUi
 
 /**
@@ -15,6 +17,10 @@ internal object SnippetText {
 
     fun snippets(c: Context, n: Int): String = plural(c, "snip_n_snippets", n)
     fun groups(c: Context, n: Int): String = plural(c, "snip_n_groups", n)
+
+    /** „12 wzorców i 2 grupy”; bez grup – same wzorce. */
+    fun summary(c: Context, n: Int, groups: Int): String =
+        if (groups == 0) snippets(c, n) else f(c, "summary", snippets(c, n), groups(c, groups))
 
     private fun plural(c: Context, name: String, n: Int): String {
         val id = AppUi.id(c, name, "plurals")
@@ -34,7 +40,16 @@ internal object SnippetText {
         return if (i < 0) p else t(c, p.substring(0, i)) + p.substring(i + 1)
     }
 
-    /** Czytelna nazwa języka: „*” -> „Wszystkie języki”, inaczej WIELKIE LITERY jak w menu składni. */
+    /** Czytelna nazwa języka: „*” -> „Wszystkie języki”, inaczej etykieta z okna składni; język bez zainstalowanej składni – nazwa trybu. */
     fun language(c: Context, mode: String): String =
-        if (mode == SnippetData.ALL) t(c, "all_languages") else mode.uppercase()
+        if (mode == SnippetData.ALL) t(c, "all_languages") else {
+            if (ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(c)
+            ModeProvider.instance.getMode(mode)?.getProperty("label") as? String ?: NAMES[mode] ?: mode.replaceFirstChar { it.uppercase() }
+        }
+
+    /** Nazwy trybów z etykietami, w kolejności okna składni; „*” osobno, na początku. */
+    fun languages(c: Context, modes: Collection<String>): List<Pair<String, String>> =
+        modes.distinct().map { it to language(c, it) }.sortedWith(compareBy<Pair<String, String>> { it.first != SnippetData.ALL }.then(Theme.BY_LABEL))
+
+    private val NAMES = mapOf("xhtml" to "XHTML", "sql" to "SQL", "php" to "PHP")
 }

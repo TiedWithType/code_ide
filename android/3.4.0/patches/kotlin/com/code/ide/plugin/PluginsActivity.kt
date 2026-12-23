@@ -10,8 +10,8 @@ import android.widget.LinearLayout
 import android.widget.Switch
 import com.code.ide.emmet.EmmetSnippets
 import com.code.ide.emmet.SnippetData
+import com.code.ide.emmet.SnippetText
 import com.code.ide.syntax.CustomModes
-import com.code.ide.syntax.ModeProvider
 import com.code.ide.theme.ThemeFonts
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.ListRows
@@ -145,19 +145,17 @@ class PluginsActivity : PluginInstallActivity() {
     }
 
     /** Jeden wiersz na język z liczbą wpisów. */
-    private fun snippets(type: String, d: SnippetData, kind: String) = section(type, d.snippets.mapNotNull { (mode, entries) ->
-        val n = entries.values.count { it.kind == kind }.takeIf { it > 0 } ?: return@mapNotNull null
-        (ModeProvider.instance.getMode(mode)?.getProperty("label") as? String ?: mode) to n.toString()
-    })
+    private fun snippets(type: String, d: SnippetData, kind: String) = section(type,
+        SnippetText.languages(this, d.languages(kind)).map { (mode, label) -> label to SnippetText.summary(this, d.count(mode, kind, null), d.groupNames(mode, kind).size) })
 
     private fun confirmRemove(p: PluginStore.Plugin) {
         val store = Plugins.store(this)
         val view = ListRows.dialog(this) {
-            addView(ListRows.note(context, listOfNotNull(t("plugins_remove_message"), p.changes().takeIf { it > 0 }?.let { t("plugins_remove_changes", it) }).joinToString("\n")))
+            addView(ListRows.note(context, AppUi.deleteQuestion(context, p.manifest.name, listOfNotNull(t("plugins_remove_message"), p.changes().takeIf { it > 0 }?.let { t("plugins_remove_changes", it) }).joinToString("\n"))))
             countRows(p.content.counts)
             store.dependents(p.id).takeIf { it.isNotEmpty() }?.let { addView(ListRows.note(context, alsoOff(it))) }
         }
-        dialog = AppUi.confirm(this, t("plugins_remove_title", p.manifest.name), null, t("plugins_remove_yes"), view = view) {
+        dialog = AppUi.confirm(this, t("plugins_remove"), null, t("generic_yes"), view = view, no = t("generic_no")) {
             if (Plugins.remove(this, p.id)) { toast(t("plugins_removed", p.manifest.name)); finish() } else toast(t("plugins_save_failed"))
         }
     }
@@ -179,7 +177,7 @@ class PluginsActivity : PluginInstallActivity() {
 
     private fun removeButton(name: String, lost: List<PluginStore.Plugin>, remove: () -> Unit) =
         ListRows.iconButton(this, "ic_assist_close", t("plugins_item_remove_title", name)) {
-            dialog = AppUi.confirm(this, t("plugins_item_remove_title", name), if (lost.isEmpty()) null else alsoOff(lost), t("plugins_remove_yes")) { change(work = remove) }
+            dialog = AppUi.confirmDelete(this, t("plugins_remove_yes"), name, if (lost.isEmpty()) null else alsoOff(lost)) { change(work = remove) }
         }
 
     override fun onPicked(request: Int, uri: Uri) {

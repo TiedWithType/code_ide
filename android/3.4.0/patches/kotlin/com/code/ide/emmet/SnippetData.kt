@@ -74,14 +74,14 @@ class SnippetData {
     fun shortcuts(mode: String, group: String): List<String> =
         (snippets[mode]?.filterValues { it.group == group }?.keys ?: emptySet()).sortedWith(String.CASE_INSENSITIVE_ORDER)
 
-    /** Wpisy rodzaju [kind], w których skrócie, treści, grupie albo nazwie języka są wszystkie słowa [query]. */
-    fun matching(kind: String, query: String): SnippetData {
+    /** Wpisy rodzaju [kind], w których skrócie, treści, grupie albo nazwie języka (trybu albo [label]) są wszystkie słowa [query]. */
+    fun matching(kind: String, query: String, label: (String) -> String = { it }): SnippetData {
         val words = query.lowercase().split(' ').filter { it.isNotEmpty() }
         val out = SnippetData()
-        for ((mode, m) in snippets) for ((k, e) in m) if (e.kind == kind) {
-            val text = "$k\n${CodeBlocks.label(k)}\n${e.body}\n${e.group}\n$mode".lowercase()
+        for ((mode, m) in snippets) { val name = label(mode); for ((k, e) in m) if (e.kind == kind) {
+            val text = "$k\n${CodeBlocks.label(k)}\n${e.body}\n${e.group}\n$mode\n$name".lowercase()
             if (words.all { it in text }) out.put(mode, k, e.body, e.group, e.kind, e.readonly)
-        }
+        } }
         return out
     }
 
@@ -91,11 +91,13 @@ class SnippetData {
         snippets.getOrPut(mode) { TreeMap() }[shortcut] = Entry(body, group, kind, readonly)
     }
 
+    /** Usuwa wpis; grupa, której był ostatnim wpisem, znika razem z nim. */
     fun remove(mode: String, shortcut: String): Boolean {
         val m = snippets[mode] ?: return false
-        val removed = m.remove(shortcut) != null
+        val removed = m.remove(shortcut) ?: return false
         if (m.isEmpty()) snippets.remove(mode)
-        return removed
+        if (!stillUsed(mode, removed.group)) groups[mode]?.let { it.remove(removed.group); if (it.isEmpty()) groups.remove(mode) }
+        return true
     }
 
     fun addGroup(mode: String, name: String) {

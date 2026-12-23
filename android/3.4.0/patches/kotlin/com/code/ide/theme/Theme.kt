@@ -141,8 +141,10 @@ class Theme private constructor(val ref: String, val name: String, val author: S
         @JvmStatic
         fun syntaxChoices(context: Context): List<Pair<String, String>> {
             if (ModeProvider.instance.getModes().isEmpty()) loadModeCatalog(context)
-            return ModeProvider.instance.getModes().mapNotNull { m -> (m.getProperty("label") as? String)?.let { m.getName() to it } }
-                .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.second.trimStart('.') })
+            return ModeProvider.instance.getModes().mapNotNull { m -> (m.getProperty("label") as? String)?.let { m.getName() to it } }.sortedWith(BY_LABEL)
         }
+
+        /** Kolejność list języków: wg etykiety, bez wielkości liter i wiodącej kropki. */
+        @JvmField val BY_LABEL: Comparator<Pair<String, String>> = compareBy(String.CASE_INSENSITIVE_ORDER) { it.second.trimStart('.') }
     }
 }

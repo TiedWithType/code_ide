@@ -44,3 +44,9 @@
 43|n|3.4.0|okna|Przyciski: fala po dotknięciu na każdej części, strzałka obraca się płynnie; przy dwóch akcjach obie części równej szerokości
 44|n|3.4.0|okna|Okno skrótu: Ctrl, Alt, Shift i klawisz jako jeden połączony przycisk, włączone fioletowe, napisy się mieszczą
 45|n|3.4.0|repozytoria|Przeglądaj rozszerzenia: grupa „Zakres” z kartą Repozytoria („Dodane: N”) i kartą „Pokaż: Wszystkie” z listą rodzajów zamiast rzędu filtrów; wybór filtruje i zostaje po obrocie
+46|n|3.4.0|okna|Pola wyboru (Język, Na podstawie, Czcionka) i listy w oknach mają ten sam rozmiar, kolor i wcięcie tekstu co pola Grupa, Nazwa, Autor
+47|n|3.4.0|edytory|Język snippetu i bloku wybiera się w oknie jak „Zmień składnię”: nazwy jak w składni, A–Z, szukanie; bloki mają na górze „Wszystkie języki”, Emmet tylko swoje języki; zmiana języka odświeża podgląd i zapisuje się
+48|n|3.4.0|edytory|Listy snippetów i bloków: języki A–Z z nazwami składni, opis „1 wzorzec”, „12 wzorców i 2 grupy”; to samo w szczegółach rozszerzenia
+49|n|3.4.0|edytory|Otwarta grupa ma przyciski ołówek | kosz zamiast ⋮ (nazwa, usuwanie z „Cofnij”), dotknięcie wiersza nadal zwija; usunięcie ostatniego wpisu usuwa grupę
+50|n|3.4.0|ustawienia|Wygląd: Krój z samą nazwą czcionki i Rozmiar
+51|n|3.4.0|okna|Każde usuwanie (snippet, blok, grupa, motyw, rozszerzenie, repozytorium, folder) pyta „Czy na pewno usunąć „…”?” z przyciskami Nie | Tak (czerwony)

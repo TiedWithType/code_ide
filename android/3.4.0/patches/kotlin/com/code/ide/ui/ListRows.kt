@@ -134,7 +134,7 @@ object ListRows {
         /** Pozycja z samym tekstem; [chosen] – bieżący wybór, w kolorze akcentu. */
         protected fun text(label: CharSequence, chosen: Boolean) = TextView(c).apply {
             text = label
-            textSize = 16f
+            textSize = 14f
             setTextColor(if (chosen) color(c, "accent_primary", android.R.attr.colorAccent) else color(c, "text_primary", android.R.attr.textColorPrimary))
             if (chosen) setTypeface(null, android.graphics.Typeface.BOLD)
             isSelected = chosen

@@ -243,7 +243,7 @@ open class ThemePreferences : Screen() {
 
     // usunięcie motywu wymaga potwierdzenia
     private fun confirmDelete(t: Theme) {
-        AppUi.confirm(this, t("theme_delete_confirm"), t.name, t("generic_delete")) {
+        AppUi.confirmDelete(this, t("theme_delete_title"), t.name, t("theme_delete_confirm")) {
             ThemeIO.remove(this, t)
             showThemes()
         }

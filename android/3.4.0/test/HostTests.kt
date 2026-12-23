@@ -100,6 +100,7 @@ fun snippetData() {
     fun found(kind: String, q: String) = find.matching(kind, q).snippets.flatMap { (m, e) -> e.keys.map { "$m:$it" } }.sorted()
     eq("SNIP-SEARCH: skrót, tylko własny rodzaj", listOf(found(SnippetData.KIND_EMMET, "CARD"), found(SnippetData.KIND_TEXT, "card")), listOf(listOf("html:card"), listOf("html:card-block")))
     eq("SNIP-SEARCH: treść, grupa, język, wszystkie słowa", listOf("article", "ukŁad", "css 1px", " html  układ ", "css układ").map { found(SnippetData.KIND_EMMET, it).size }, listOf(1, 1, 1, 1, 0))
+    eq("SNIP-SEARCH: nazwa języka z okna składni", find.matching(SnippetData.KIND_EMMET, "arkusz") { if (it == "css") "Arkusz CSS" else it }.count(), 1)
     eq("SNIP-SEARCH: wynik zachowuje wpis", find.matching(SnippetData.KIND_EMMET, "card")["html", "card"]?.let { listOf(it.body, it.group, it.readonly) }, listOf("<article>\n\t\$0", "Układ", true))
     eq("v2 grupy", v2.data.groupNames("css").contains("Moje"), true)
     // v3: dowolne języki, rodzaj, „*”

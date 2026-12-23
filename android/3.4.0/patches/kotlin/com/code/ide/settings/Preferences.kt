@@ -161,19 +161,17 @@ class Preferences : Screen() {
         val values = listOf(FontTypes.DroidSans) + FontUtils.builtinNames(this) + plugin.map { it.value } + custom.map { CustomFonts.PREFIX + it }
         fun current() = values.indexOf(prefs.getString("fontFace", FontTypes.DroidSans)).coerceAtLeast(0)
         fun named(i: Int) = AppUi.inFace(labels[i], FontUtils.getTypeface(this, values[i]))
-        // motyw z własną czcionką ma pierwszeństwo przed tym wyborem
-        fun sub(i: Int) = android.text.TextUtils.concat(named(i), " · ", t("pref_font_note"))
         lateinit var row: ListRows.Row
         var pending = -1   // ostatnio wybrana pozycja (czeka na pobranie czcionki)
         row = row("ic_set_font", t("pref_font_family"), labels[current()]) {
             AppUi.pick(this, t("pref_select_font_face"), labels.indices.map { named(it) }, current()) { i ->
                 pending = i
-                fun apply() { prefs.edit().putString("fontFace", values[i]).apply(); row.sub.text = sub(i) }
+                fun apply() { prefs.edit().putString("fontFace", values[i]).apply(); row.sub.text = named(i) }
                 // FONT2: czcionka do pobrania – zapis po pobraniu, o ile w tym czasie nie wybrano innej (AUD2.3-1)
                 if (!com.code.ide.util.GoogleFonts.gate(this, values[i]) { ok -> if (ok && pending == i) apply() }) apply()
             }
         }
-        row.sub.text = sub(current())
+        row.sub.text = named(current())
         number(FontUtils.SIZE_KEY, FontUtils.SIZE_DEFAULT, "pref_font_size", "pref_select_font_size", icon = "ic_set_font_size", note = "4–72 sp")
         header("pref_group_screen")
         switch("ic_set_count", "infoPanel", false, "pref_info_panel", "pref_info_panel_active", "pref_info_panel_inactive")

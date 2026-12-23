@@ -133,5 +133,11 @@
   "source": "owner 2026-12-23",
   "release": "3.4.0"
  },
- "progress": 95
+ "step_22": {
+  "desc": "SNIP-UI (3.4.0): jednolite pola wyboru, wspólne okno języka ze składnią, wzorce i grupy w opisach, przyciski grupy, pusta grupa znika, Krój i Rozmiar, usuwanie z pytaniem Nie/Tak || kod gotowy, czeka na test na telefonie (46–51)",
+  "done": false,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "progress": 91
 }

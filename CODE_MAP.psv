@@ -42,7 +42,7 @@ K/help/AssetPages.kt|WebViewAssetLoader dla assets/<katalog> (Pomoc, wybór kolo
 K/util/B64.kt|Base64 zgodne z dawnym iharder util.Base64 (encodeBytes bez łamania, decode z GZIP) – wywołania z FileSystem, RecentFileSystem, CodeActivity
 K/ui/AppUi.kt|okna Material 3 (show/style/destructive), czcionka, napisy po nazwie zasobu (text), fieldBox (okna z polami, odstępy), splitButtons (przyciski okna: 2 połączone, 3+ ze strzałką i listą; more = dodatkowe akcje), switch (SW1 2.8.0: wszystkie przełączniki aplikacji, wygląd systemowy; nie używać Switch() wprost), vivid (kolor z odcienia akcentu, CAM16), fill (przełączniki, tło głównych przycisków, ramki pól – fieldFrame, ikony – tint, strzałka i „⋮” – homeBar, nagłówki sekcji)
 K/ui/AppText.kt|napisy zależne od czasu, nazwa nowego pliku
-K/emmet/SnippetText.kt|napisy ekranów snippetów (zasoby snip_*)
+K/emmet/SnippetText.kt|napisy ekranów snippetów (zasoby snip_*); language/languages = nazwy i kolejność języków jak w oknie składni (SyntaxPicker wspólny)
 K/editor/EditorAssist.kt|domykanie par, Backspace pary, pasek podpowiedzi, InputConnection
 K/textops/PairRules.kt|profile języków par/komentarzy (C, HASH, NONE), domykanie HTML/XML
 K/emmet/EmmetBridge.kt|Emmet w WebView: expand, wrap (okno zostaje przy błędzie), before (stan HTML przed oknem 64 Ki), Engine.eval (limit 10 s/3 s, restart silnika), MIN_WEBVIEW = target z build.cjs
@@ -199,5 +199,5 @@ K/ui/Texts.kt|3.3.0 SIZE-STR: napisy z assets/texts po nazwie (AppUi.text); źr�
 android/3.3.0/patches/apply.py texts_pack|texts.json → assets/texts; w zasobach tylko napisy z manifestu i układów XML; sprawdza formaty %s/%d i nazwy użyte w Kotlinie
 K/ui/AppUi.kt pick|3.3.0 FONT-PICK: przewijane okno wyboru jednej pozycji (czcionka, podstawa motywu); inFace = napis własnym krojem
 K/ui/Screen.kt|3.4.0 AUD8: baza ekranów poza edytorem (wstecz, pasek nawigacji, t() z prefix, page, searchBar, lista wierszy)
-K/ui/AppUi.kt confirm, input, search, bottomBar|3.4.0 AUD8: pytanie tak/Anuluj, okno jednego pola (Enter = przycisk), pole wyszukiwania, dolny pasek (główny przycisk + Choice), select = pole wyboru w ramce
+K/ui/AppUi.kt confirm, confirmDelete, input, search, bottomBar, iconPair|3.4.0 AUD8: pytanie tak/Anuluj, każde usuwanie = confirmDelete (Nie/Tak), iconPair = dwie akcje wiersza, okno jednego pola (Enter = przycisk), pole wyszukiwania, dolny pasek (główny przycisk + Choice), select = pole wyboru w ramce
 K/emmet/SnippetData.kt matching|3.4.0 SNIP-SEARCH: wpisy jednego rodzaju pasujące do zapytania; lista w SnippetListActivity.show()

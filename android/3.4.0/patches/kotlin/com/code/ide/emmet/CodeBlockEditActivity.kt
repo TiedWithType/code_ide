@@ -1,6 +1,6 @@
 package com.code.ide.emmet
 
-import com.code.ide.syntax.ModeProvider
+import com.code.ide.theme.Theme
 
 /**
  * Edycja bloku kodu: języki to „*”, tryby Emmet i dowolny tryb składni edytora (także z pluginu); podgląd to treść z polami
@@ -12,20 +12,9 @@ class CodeBlockEditActivity : SnippetEditActivity() {
     override val editTitleKey = "edit_block"
     override val deleteKey = "delete_block"
 
-    /** „*”, tryby Emmet, potem tryby składni edytora, także z pluginów. */
-    override fun languageList(current: String): List<String> {
-        val out = ArrayList<String>()
-        out.add(SnippetData.ALL)
-        out.addAll(SnippetData.MODES)
-        val others = sortedSetOf<String>()
-        val modes = ModeProvider.instance   // wbudowane i z pluginów
-        for (name in modes.names(false) + modes.names(true))
-            if (!name.startsWith("common") && SnippetData.isLanguage(name) && !SnippetData.isMode(name)) others.add(name)
-        others.addAll(data.snippets.keys.filter { it != SnippetData.ALL && !SnippetData.isMode(it) })
-        if (current != SnippetData.ALL && !SnippetData.isMode(current)) others.add(current)
-        out.addAll(others)
-        return out
-    }
+    /** Tryby z okna składni (także z rozszerzeń) i języki, które mają już wpisy. */
+    override fun languageList(current: String): List<String> =
+        (Theme.syntaxChoices(this).map { it.first }.filter { SnippetData.isLanguage(it) } + SnippetData.MODES + data.snippets.keys + current) - SnippetData.ALL
 
     override fun howtoKey(mode: String) = "howto_block"
 

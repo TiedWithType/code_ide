@@ -19,7 +19,6 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ImageView
 import android.widget.ListView
-import android.widget.PopupMenu
 import android.widget.TextView
 import java.io.IOException
 import com.code.ide.ui.AppUi
@@ -30,7 +29,7 @@ import com.code.ide.ui.Ui
  * Lista wpisów jednego rodzaju, własnych i z włączonych pluginów ([EmmetSnippetsActivity] – skróty Emmet, [CodeBlocksActivity] – bloki kodu).
  * Jeden przewijany ekran w stylu akordeonu: języki z wpisami → grupy → wpisy, każdy poziom rozwijany dotknięciem.
  * Na start pusto: języki i grupy pojawiają się z pierwszym wpisem; jedyny język (i jego jedyna grupa) jest otwarty,
- * nowo powstały język lub grupa (po dodaniu wpisu) otwiera się sama. Opcje grupy (nazwa, usunięcie) pod „⋮”. Wpis z pluginu ma przy skrócie nazwę
+ * nowo powstały język lub grupa (po dodaniu wpisu) otwiera się sama. Otwarta grupa ma przyciski: nazwa | usuń. Wpis z pluginu ma przy skrócie nazwę
  * pluginu, a tylko do odczytu otwiera podgląd i nie daje się zmienić.
  */
 abstract class SnippetListActivity : Screen() {
@@ -48,8 +47,9 @@ abstract class SnippetListActivity : Screen() {
         var level = 0
         /** Wiersz rozwijany: null – zwykły, true/false – otwarty/zamknięty (strzałka). */
         var open: Boolean? = null
-        /** Opcje wiersza (ikona „⋮”). */
-        var more: ((View) -> Unit)? = null
+        /** Przyciski wiersza: zmiana nazwy | usunięcie. */
+        var rename: (() -> Unit)? = null
+        var delete: () -> Unit = {}
         var click: (() -> Unit)? = null
         var longClick: (() -> Unit)? = null
     }
@@ -158,7 +158,7 @@ abstract class SnippetListActivity : Screen() {
     }
 
     private fun show() {
-        shown = if (query.isBlank()) data else data.matching(kind, query)
+        shown = if (query.isBlank()) data else data.matching(kind, query) { SnippetText.language(this, it) }
         rows.clear()
         buildTree()
         adapter.notifyDataSetChanged()
@@ -169,7 +169,7 @@ abstract class SnippetListActivity : Screen() {
     private fun groupId(m: String, g: String) = m + "\u0001" + g
 
     private fun summary(m: String) =
-        SnippetText.snippets(this, shown.count(m, kind, null)) + " · " + SnippetText.groups(this, shown.groupNames(m, kind).size)
+        SnippetText.summary(this, shown.count(m, kind, null), shown.groupNames(m, kind).size)
 
     /** Grupy języka w kolejności wyświetlania („bez grupy” na początku, gdy ma wpisy). */
     private fun sections(m: String, d: SnippetData = data): List<String> =
@@ -196,9 +196,9 @@ abstract class SnippetListActivity : Screen() {
         known = seen
         val found = shown.languages(kind)
         if (found.isEmpty()) row(R_NOTE, t("nothing"))
-        for (m in found) {
+        for ((m, label) in SnippetText.languages(this, found)) {
             val langOpen = isOpen(m, openLangs)
-            row(R_ITEM, SnippetText.language(this, m), summary(m)).apply {
+            row(R_ITEM, label, summary(m)).apply {
                 open = langOpen
                 click = {
                     if (query.isNotBlank()) fold(m) else if (!openLangs.remove(m)) { openLang(m); focusMode = m; focusGroup = "" }
@@ -227,7 +227,10 @@ abstract class SnippetListActivity : Screen() {
                 show()
             }
             // grupa samych wpisów readonly nie ma czego zmienić ani usunąć; w wynikach szukania widać tylko część grupy
-            if (query.isBlank() && g.isNotEmpty() && data.countGroup(m, g, kind).let { it[0] > it[1] }) more = { anchor -> groupMenu(anchor, m, g) }
+            if (groupOpen && query.isBlank() && g.isNotEmpty() && data.countGroup(m, g, kind).let { it[0] > it[1] }) {
+                rename = { renameGroup(m, g) }
+                delete = { confirmDeleteGroup(m, g) }
+            }
         }
         if (!groupOpen) return
         for (k in shown.shortcuts(m, kind, g)) {
@@ -258,18 +261,6 @@ abstract class SnippetListActivity : Screen() {
         return out
     }
 
-    private fun groupMenu(anchor: View, m: String, g: String) {
-        PopupMenu(this, anchor).apply {
-            menu.add(0, M_RENAME, 0, t("rename_group"))
-            menu.add(0, M_DELETE_GROUP, 1, t("delete_group"))
-            setOnMenuItemClickListener { item ->
-                if (item.itemId == M_RENAME) renameGroup(m, g)
-                else confirmDeleteGroup(m, g)
-                true
-            }
-        }.show()
-    }
-
     /** Grupa znika razem z wpisami tego ekranu (snippety albo bloki); „Cofnij” przywraca całość. */
     private fun confirmDeleteGroup(m: String, g: String) {
         val (n, readonly) = data.countGroup(m, g, kind)
@@ -278,7 +269,7 @@ abstract class SnippetListActivity : Screen() {
             readonly == 0 -> t("delete_group_message", SnippetText.snippets(this, n))
             else -> t("delete_group_readonly", SnippetText.snippets(this, n - readonly), SnippetText.snippets(this, readonly))
         }
-        AppUi.confirm(this, t("delete_group_title", g), message, t("delete_group")) { mutate({ t("group_deleted") }) { it.deleteGroup(m, g, true, kind) } }
+        AppUi.confirmDelete(this, t("delete_group"), g, message) { mutate({ t("group_deleted") }) { it.deleteGroup(m, g, true, kind) } }
     }
 
     private fun renameGroup(m: String, g: String) {
@@ -385,13 +376,11 @@ abstract class SnippetListActivity : Screen() {
     private fun starts(i: Int): Boolean =
         i == 0 || rows[i].level == 0 && (rows[i].open == true || rows[i - 1].level > 0 || rows[i - 1].open == true)
 
-    /** Wiersz drzewa: jak wiersze Ustawień (16/13 sp, 64 dp), wcięty o poziom, ze strzałką albo „⋮”. */
+    /** Wiersz drzewa: jak wiersze Ustawień (16/13 sp, 64 dp), wcięty o poziom, ze strzałką i przyciskami grupy. */
     private fun rowView(r: Row): View {
         val c = this
         val widgets = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        r.more?.let { action ->
-            widgets.addView(ListRows.iconButton(c, "ic_more", t("group_options"), action).apply { isFocusable = false })
-        }
+        r.rename?.let { widgets.addView(AppUi.iconPair(c, Triple("ic_menu_edit", t("rename_group"), it), Triple("ic_delete", t("delete_group"), r.delete))) }
         r.open?.let { open ->
             widgets.addView(ImageView(c).apply {
                 setImageResource(AppUi.id(c, "ic_fs_expand", "drawable"))
@@ -410,7 +399,5 @@ abstract class SnippetListActivity : Screen() {
         private const val R_ITEM = 1
         private const val R_NOTE = 4
         private const val M_ADD = 1
-        private const val M_RENAME = 6
-        private const val M_DELETE_GROUP = 7
     }
 }

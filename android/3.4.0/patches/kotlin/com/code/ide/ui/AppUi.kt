@@ -116,11 +116,19 @@ object AppUi {
     }
 
     /** Pytanie „tak / Anuluj”; [view] – treść w kartach ([ListRows.dialog]) zamiast [message]; [danger] – przycisk „tak” jako destrukcyjny. */
-    fun confirm(c: Context, title: CharSequence?, message: CharSequence?, yes: CharSequence, danger: Boolean = true, view: View? = null, click: () -> Unit): AlertDialog {
+    fun confirm(c: Context, title: CharSequence?, message: CharSequence?, yes: CharSequence, danger: Boolean = true, view: View? = null,
+                no: CharSequence = text(c, "generic_cancel"), click: () -> Unit): AlertDialog {
         val b = AlertDialog.Builder(c).setTitle(title).setMessage(message).setView(view)
-            .setPositiveButton(yes) { _, _ -> click() }.setNegativeButton(text(c, "generic_cancel"), null)
+            .setPositiveButton(yes) { _, _ -> click() }.setNegativeButton(no, null)
         return show(if (danger) destructive(b, DialogInterface.BUTTON_POSITIVE) else b)
     }
+
+    /** „Czy na pewno usunąć „[name]”?” z przyciskami Nie | Tak – jedno okno dla każdego usuwania; [note] = skutki, pod pytaniem. */
+    fun confirmDelete(c: Context, title: CharSequence, name: CharSequence, note: CharSequence? = null, click: () -> Unit): AlertDialog =
+        confirm(c, title, deleteQuestion(c, name, note), text(c, "generic_yes"), no = text(c, "generic_no"), click = click)
+
+    fun deleteQuestion(c: Context, name: CharSequence, note: CharSequence? = null): String =
+        text(c, "generic_delete_ask", name) + if (note.isNullOrEmpty()) "" else "\n\n" + note
 
     /**
      * Okno „wpisz jedną wartość”: pole [field] w ramce, klawiatura od razu, Enter i [yes] wołają [go]. Okno zamyka [go]
@@ -217,6 +225,22 @@ object AppUi {
             addUpdateListener { icon.level = it.animatedValue as Int }
         }.start()
         setOnClickListener { turn(10000); dropdown(this, choices().sortedByDescending { it.danger }) { turn(0) } }
+    }
+
+    /** Dwie akcje wiersza jako mały przycisk dzielony z ikonami: [left] zwykła, [right] na czerwono (ikona, opis, akcja). */
+    fun iconPair(c: Context, left: Triple<String, String, () -> Unit>, right: Triple<String, String, () -> Unit>) = android.widget.LinearLayout(c).apply {
+        fun part(p: Triple<String, String, () -> Unit>, kind: Int, first: Boolean) = addView(android.widget.ImageButton(c).apply {
+            background = buttonShape(c, kind, left = first, right = !first)
+            setImageResource(id(c, p.first, "drawable"))
+            imageTintList = android.content.res.ColorStateList.valueOf(if (kind == BTN_DESTRUCTIVE) ON_ERROR else c.getColor(android.R.color.system_accent1_200))
+            scaleType = android.widget.ImageView.ScaleType.CENTER
+            setPadding(0, 0, 0, 0)
+            contentDescription = p.second
+            isFocusable = false   // w ListView przycisk z fokusem blokuje dotknięcie wiersza
+            setOnClickListener { p.third() }
+        }, android.widget.LinearLayout.LayoutParams(Ui.dp(c, 44), Ui.dp(c, 40)).apply { if (!first) marginStart = Ui.dp(c, 2) })
+        part(left, BTN_TONAL, true)
+        part(right, BTN_DESTRUCTIVE, false)
     }
 
     /** Lista przy prawej krawędzi [anchor], a gdy pod nim brakuje miejsca – nad nim. Klawiatura zostaje na ekranie. */
@@ -500,12 +524,12 @@ object AppUi {
 
     /** Pole wyboru w ramce ([labeledBox]) ze strzałką; dotknięcie otwiera okno wyboru. */
     fun select(c: Context, label: CharSequence, value: CharSequence?, click: () -> Unit): Pair<View, TextView> {
-        val v = Ui.text(c, value ?: "", 16f, false, c.getColor(color(c, "text_primary"))).apply {
+        val v = Ui.text(c, value ?: "", 14f, false, c.getColor(color(c, "accent_primary"))).apply {   // tekst jak w polach [outlinedField]
             isSingleLine = true
             ellipsize = android.text.TextUtils.TruncateAt.END
             gravity = android.view.Gravity.CENTER_VERTICAL
             minHeight = Ui.dp(c, 42)
-            setPadding(Ui.dp(c, 8), 0, 0, 0)
+            setPadding(Ui.dp(c, 4), 0, 0, 0)
             val arrow = c.getDrawable(id(c, "ic_fs_expand", "drawable"))?.mutate()?.apply { setTint(c.getColor(color(c, "text_secondary"))) }
             setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, arrow, null)
             setOnClickListener { click() }
