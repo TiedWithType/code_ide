@@ -81,6 +81,15 @@ export BT="$T/bt35" ANDROID_JAR="$T/android-34/android.jar" R8_JAR="$T/dl/r8.jar
 export KOTLINC="$T/kotlinc/bin/kotlinc" KOTLIN_STDLIB="$T/kotlinc/lib/kotlin-stdlib.jar"
 export JSON_JAR="$T/dl/json.jar" JEDIT_JAR="$T/jedit/jedit.jar" DEPS_DIR="$T/deps" D2J="$T/d2j"
 EOF
+# lokalnie kotlinc i R8 w rozgrzanej JVM (tools/warm): kompilacja aplikacji ok. 17 s zamiast 77 s; CI zawsze w świeżej JVM
+if [ -z "${GITHUB_ACTIONS:-}" ]; then
+  WARM=$(cd "$(dirname "$0")/warm" && pwd); K="$T/kotlinc/lib"; SUM=$(cat "$WARM/Server.kt" "$0" | sha256sum | cut -c1-16)
+  [ -f "$T/warm-$SUM.jar" ] || { rm -f "$T"/warm-*.jar; "$T/kotlinc/bin/kotlinc" -nowarn -cp "$K/kotlin-compiler.jar:$T/dl/r8.jar" -d "$T/warm-$SUM.jar" "$WARM/Server.kt"; }
+  for t in kotlinc r8; do printf '#!/bin/sh\nexec python3 -I "%s" %s "$@"\n' "$WARM/warm.py" $t > "$T/bin/warm-$t"; chmod +x "$T/bin/warm-$t"; done
+  cat >> "$T/env.sh" <<EOF
+export KOTLIN_HOME="$T/kotlinc" WARM_JAR="$T/warm-$SUM.jar" KOTLINC="$T/bin/warm-kotlinc" R8="$T/bin/warm-r8"
+EOF
+fi
 [ -x "$T/venv/bin/python3" ] && printf 'export PATH="%s/venv/bin:$PATH"\n' "$T" >> "$T/env.sh"
 for f in "$T/bt35/zipalign" "$T/android-34/android.jar" "$T/kotlinc/bin/kotlinc" "$T/jedit/jedit.jar"; do
   [ -e "$f" ] || { echo "BRAK: $f" >&2; exit 1; }

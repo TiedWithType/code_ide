@@ -35,6 +35,7 @@ python3 - "$W/unsigned.apk" "$W/classes.dex" "$W/repacked.apk" <<'PY'
 # ostrzega wtedy „header mismatch”); sposób kompresji każdego wpisu bez zmian (resources.arsc zostaje STORED)
 import sys, zipfile, zlib
 apk, dex, out = sys.argv[1:]
+import concurrent.futures, hashlib, os, pathlib
 try:   # AUD1-9: zopfli (pip install zopfli, tools/setup_toolchain.sh) – ok. 5 % mniejszy deflate, ten sam format
     import zopfli.zlib
     class Zop:   # writestr podaje całe dane jednym compress(); zopfli.zlib → surowy deflate (bez 2 B nagłówka i 4 B Adler-32)
@@ -42,13 +43,25 @@ try:   # AUD1-9: zopfli (pip install zopfli, tools/setup_toolchain.sh) – ok. 5
         def compress(self, d):
             if not d: return b''
             assert not self.used, 'zopfli: dane w kilku częściach'
-            self.used = True; return zopfli.zlib.compress(d, numiterations=8)[2:-4]
+            self.used = True; return packed[hashlib.sha256(d).digest()]
         def flush(self): return b'' if self.used else b'\x03\x00'   # pusty plik: pusty blok deflate
     _orig = zipfile._get_compressor
     zipfile._get_compressor = lambda t, l=None: Zop() if t == zipfile.ZIP_DEFLATED else _orig(t, l)
     print('repack: zopfli')
 except ImportError:
     print('repack: zlib 9 (brak modułu zopfli)')
+CACHE = pathlib.Path(os.environ.get('XDG_CACHE_HOME') or pathlib.Path.home() / '.cache') / 'code-ide-zopfli8'
+def pack(d):   # wynik zależy tylko od treści: niezmienione pliki z poprzedniego budowania bez ponownej kompresji
+    f = CACHE / hashlib.sha256(d).hexdigest()
+    if f.is_file(): return f.read_bytes()
+    r = zopfli.zlib.compress(d, numiterations=8)[2:-4]; t = f.with_suffix(f'.{os.getpid()}'); t.write_bytes(r); t.replace(f); return r
+packed = {}
+if 'zopfli' in sys.modules:
+    CACHE.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(apk) as z: todo = {z.read(i) for i in z.infolist() if i.compress_type == zipfile.ZIP_DEFLATED}
+    todo = sorted(todo | {open(dex, 'rb').read()}, key=len, reverse=True)
+    with concurrent.futures.ProcessPoolExecutor(mp_context=__import__('multiprocessing').get_context('fork')) as e:
+        packed = {hashlib.sha256(d).digest(): r for d, r in zip(todo, e.map(pack, todo))}
 with zipfile.ZipFile(apk) as z, zipfile.ZipFile(out, 'w') as o:
     names = z.namelist()
     assert not [n for n in names if n.endswith('.dex')], names

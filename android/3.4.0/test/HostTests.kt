@@ -1425,13 +1425,38 @@ fun editorKeyFeatures() {
     }
 }
 
-fun main() {
-    contentPreview(); dataPreview(); markdownPreview(); pluginCore(); pluginStore(); integratedPlugins(); pluginData(); pluginExport()   // osobne pliki: PreviewTests, MarkdownTests, PluginTests, PluginDataTests, PluginExportTests
-    for ((name, t) in listOf("SnippetData" to ::snippetData, "SnippetMerge" to ::snippetMergeKinds, "ThemeFonts" to ::themeFonts, "CodeBlocks" to ::codeBlocks, "PairRules" to ::pairRules,
-                             "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines, "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff, "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount, "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "AppSpace" to ::appSpaceClear, "FileRefuse" to ::fileRefuse, "GoogleFonts" to ::googleFonts, "Markdown" to ::markdown, "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo, "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes, "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures, "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "CssColor" to ::cssColor, "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark, "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize, "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen, "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName, "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext, "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "TagUndo" to ::tagUndo, "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE, "Audit310" to ::audit310, "RepoPlugins" to ::repoPlugins, "PluginCatalog" to ::pluginCatalog, "PluginCert" to ::pluginCert, "Texts" to ::texts, "RareLanguages" to ::rareLanguages, "CommentModes" to ::commentModes)) {
+/** Bez argumentu wszystkie; z argumentem tylko wymienione (tools/changed.py: zmienione w tej wersji). */
+fun main(args: Array<String>) {
+    val all = listOf(
+        "ContentPreview" to ::contentPreview, "DataPreview" to ::dataPreview, "MarkdownPreview" to ::markdownPreview,
+        "PluginCore" to ::pluginCore, "PluginStore" to ::pluginStore, "IntegratedPlugins" to ::integratedPlugins,
+        "PluginData" to ::pluginData, "PluginExport" to ::pluginExport, "SnippetData" to ::snippetData,
+        "SnippetMerge" to ::snippetMergeKinds, "ThemeFonts" to ::themeFonts, "CodeBlocks" to ::codeBlocks,
+        "PairRules" to ::pairRules, "FieldRanges" to ::fieldRanges, "LongLines" to ::longLines,
+        "LargeFiles" to ::largeFiles, "LineComments" to ::lineComments, "TagPairs" to ::tagPairs, "CutOff" to ::cutOff,
+        "LineActions" to ::lineActions, "FarContext" to ::farContext, "WordCount" to ::wordCount,
+        "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "AppSpace" to ::appSpaceClear,
+        "FileRefuse" to ::fileRefuse, "GoogleFonts" to ::googleFonts, "Markdown" to ::markdown,
+        "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo,
+        "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes,
+        "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures,
+        "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "CssColor" to ::cssColor,
+        "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark,
+        "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize,
+        "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen,
+        "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName,
+        "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore,
+        "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext,
+        "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "TagUndo" to ::tagUndo,
+        "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE, "Audit310" to ::audit310,
+        "RepoPlugins" to ::repoPlugins, "PluginCatalog" to ::pluginCatalog, "PluginCert" to ::pluginCert,
+        "Texts" to ::texts, "RareLanguages" to ::rareLanguages, "CommentModes" to ::commentModes)
+    val only = args.firstOrNull()?.split(',')
+    val run = all.filter { only == null || it.first in only }
+    for ((name, t) in run) {
         try { t() } catch (e: Throwable) { failures++; println("BŁĄD $name: $e"); e.printStackTrace() }
     }
-    println(if (failures == 0) "WSZYSTKIE TESTY OK ($checks sprawdzeń)" else "FAIL: $failures z $checks")
+    println(if (failures == 0) "TESTY OK: ${run.size} z ${all.size} (reszta bez zmian w tej wersji)" else "FAIL: $failures sprawdzeń w ${run.size} testach")
     if (failures != 0) kotlin.system.exitProcess(1)
 }
 

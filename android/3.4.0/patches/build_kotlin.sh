@@ -41,6 +41,11 @@ open(out, 'w', encoding='utf-8').writelines(lines)
 PY
 "$KOTLINC" -jvm-target 11 -nowarn -cp "$ANDROID_JAR:$W/stubs" -d "$W/stubs" "$W/r/R.kt" 2>&1 | grep -v '^warning' || true
 "$KOTLINC" -jvm-target 11 -no-reflect -Xno-param-assertions -Xno-call-assertions -Xno-receiver-assertions -cp "$ANDROID_JAR:$W/stubs$CP" -d "$W/kt" $(find "$P/kotlin" -name '*.kt') 2>&1 | grep -v '^warning: unable to find' || true
+# te same klasy dla testów hosta (run_host_tests.sh): bez drugiej kompilacji tych samych źródeł
+if [ -s "$W/kt/com/code/ide/CodeActivity.class" ]; then
+  C="${XDG_CACHE_HOME:-$HOME/.cache}/code-ide-kt/$(find "$P/kotlin" "$P/stubs" -name '*.kt' | sort | xargs cat | sha256sum | cut -c1-32)"
+  rm -rf "$(dirname "$C")"; mkdir -p "$C"; cp -r "$W/kt" "$W/stubs" "$C/"
+fi
 (cd "$W/kt" && jar cf ../kt.jar .) && (cd "$W/stubs" && jar cf ../stubs.jar .)
 cat > "$W/rules.pro" <<'R'
 -dontobfuscate
@@ -77,7 +82,7 @@ cat > "$W/rules.pro" <<'R'
     private void readObject(java.io.ObjectInputStream);
 }
 R
-java -cp "$R8_JAR" com.android.tools.r8.R8 --release --min-api 31 --output "$W/dex" \
+${R8:-java -cp "$R8_JAR" com.android.tools.r8.R8} --release --min-api 31 --output "$W/dex" \
   --lib "$ANDROID_JAR" --classpath "$W/stubs.jar" --classpath "$ANN" --pg-conf "$W/rules.pro" --pg-map-output "$OUT.map" "$W/kt.jar" "$KOTLIN_STDLIB" $PROG
 cp "$W/dex/classes.dex" "$OUT"
 rm -rf "$W"
