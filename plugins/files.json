@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798020417,
+ "serial": 1798066216,
  "plugins": [
   {
    "name": "Base Syntax",

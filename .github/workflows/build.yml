@@ -160,8 +160,8 @@ jobs:
             --out "$RUNNER_TEMP/out/Code.IDE.apk" "$RUNNER_TEMP/unsigned/Code.IDE.apk"
           rm -f "$K" "$C"
           java -jar "$RUNNER_TEMP/apksigner.jar" verify "$RUNNER_TEMP/out/Code.IDE.apk"
-      # CI-HARD: build testowy (emulator-smoke, dowolna gałąź) nie dostaje klucza wydań – jednorazowy klucz podpisuje nowy APK
-      # i kopię poprzedniego wydania, żeby aktualizacja (install -r) na emulatorze dalej była sprawdzana.
+      # CI-HARD: build testowy (release = false) nie dostaje klucza wydań – jednorazowy klucz podpisuje nowy APK
+      # i kopię poprzedniego wydania, żeby aktualizacja (install -r) dała się sprawdzić.
       - name: Podpis APK kluczem jednorazowym
         id: test
         if: ${{ !inputs.release }}

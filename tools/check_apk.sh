@@ -30,7 +30,7 @@ case "$(basename "$REL")" in 1.*|2.0.*) ;; *)
   [ "$LM" = 2 ] && ok "CodeActivity launchMode=singleTask" || bad "CodeActivity launchMode=${LM:-brak} (oczekiwano singleTask)";;
 esac
 C=$(java -jar "$BT/lib/apksigner.jar" verify --print-certs "$APK" 2>&1 | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
-CERT_OK=${CERT_OK:-1cb5322e4d92a990d1a2fa996e68f058da3fd04fc6d526556b1ad10e18fbef57}   # (inny tylko w emulator-smoke) klucz wydań (aktualizacje bez reinstalacji)
+CERT_OK=${CERT_OK:-1cb5322e4d92a990d1a2fa996e68f058da3fd04fc6d526556b1ad10e18fbef57}   # (inny tylko w buildzie testowym CI) klucz wydań (aktualizacje bez reinstalacji)
 [ "$C" = "$CERT_OK" ] && ok "podpis, certyfikat $C" || bad "certyfikat ${C:-brak} ≠ klucz wydań"
 
 apktool d -q -f "$APK" -o "$W/d" 2>&1 | q
