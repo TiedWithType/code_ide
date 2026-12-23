@@ -263,13 +263,7 @@ abstract class SnippetListActivity : Screen() {
 
     /** Grupa znika razem z wpisami tego ekranu (snippety albo bloki); „Cofnij” przywraca całość. */
     private fun confirmDeleteGroup(m: String, g: String) {
-        val (n, readonly) = data.countGroup(m, g, kind)
-        val message = when {
-            n == 0 -> t("delete_group_empty")
-            readonly == 0 -> t("delete_group_message", SnippetText.snippets(this, n))
-            else -> t("delete_group_readonly", SnippetText.snippets(this, n - readonly), SnippetText.snippets(this, readonly))
-        }
-        AppUi.confirmDelete(this, t("delete_group"), g, message) { mutate({ t("group_deleted") }) { it.deleteGroup(m, g, true, kind) } }
+        AppUi.confirmDelete(this, t("delete_group"), undo = true) { mutate({ t("group_deleted") }) { it.deleteGroup(m, g, true, kind) } }
     }
 
     private fun renameGroup(m: String, g: String) {

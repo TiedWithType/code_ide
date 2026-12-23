@@ -123,12 +123,13 @@ object AppUi {
         return show(if (danger) destructive(b, DialogInterface.BUTTON_POSITIVE) else b)
     }
 
-    /** „Czy na pewno usunąć „[name]”?” z przyciskami Nie | Tak – jedno okno dla każdego usuwania; [note] = skutki, pod pytaniem. */
-    fun confirmDelete(c: Context, title: CharSequence, name: CharSequence, note: CharSequence? = null, click: () -> Unit): AlertDialog =
-        confirm(c, title, deleteQuestion(c, name, note), text(c, "generic_yes"), no = text(c, "generic_no"), click = click)
-
-    fun deleteQuestion(c: Context, name: CharSequence, note: CharSequence? = null): String =
-        text(c, "generic_delete_ask", name) + if (note.isNullOrEmpty()) "" else "\n\n" + note
+    /**
+     * Jedno okno dla każdego usuwania: „Czy na pewno usunąć?”, w następnym wierszu „Tej operacji nie można cofnąć.” (albo o „Cofnij”,
+     * gdy lista je ma – [undo]), przyciski Nie | Tak. [notes] – tylko skutki poza samym elementem, po jednym w wierszu.
+     */
+    fun confirmDelete(c: Context, title: CharSequence, vararg notes: String?, undo: Boolean = false, click: () -> Unit): AlertDialog =
+        confirm(c, title, (listOf(text(c, "generic_delete_ask"), text(c, if (undo) "generic_delete_undo" else "generic_delete_final")) + notes.filterNotNull())
+            .joinToString("\n"), text(c, "generic_yes"), no = text(c, "generic_no"), click = click)
 
     /**
      * Okno „wpisz jedną wartość”: pole [field] w ramce, klawiatura od razu, Enter i [yes] wołają [go]. Okno zamyka [go]

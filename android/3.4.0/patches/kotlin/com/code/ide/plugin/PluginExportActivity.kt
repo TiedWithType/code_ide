@@ -217,7 +217,7 @@ class PluginExportActivity : FileTransferActivity() {
                 when {
                     !ok -> toast(t("err_save"))
                     missing.isEmpty() || isFinishing || isDestroyed -> toast(t("done"))
-                    else -> show(t("done") + "\n\n" + t("missing", missing.joinToString(", ")))
+                    else -> show(t("done") + "\n" + t("missing", missing.joinToString(", ")))
                 }
             }
         }, "PluginExportWrite").start()

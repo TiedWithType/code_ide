@@ -176,7 +176,7 @@ abstract class SnippetEditActivity : Screen() {
         val scroll = ScrollView(this).apply { isFillViewport = true; addView(box) }
         val root = page(scroll)
         if (!readonly) root.addView(AppUi.bottomBar(this, saveButton, *listOfNotNull(
-            if (existing != null) AppUi.Choice(t(deleteKey), danger = true) { AppUi.confirmDelete(this, t(deleteKey), origKey.orEmpty()) { delete() } } else null,
+            if (existing != null) AppUi.Choice(t(deleteKey), danger = true) { AppUi.confirmDelete(this, t(deleteKey)) { delete() } } else null,
             AppUi.Choice(t("cancel")) { finish() }).toTypedArray()))
         setContentView(root)
         AppUi.applyFont(root)

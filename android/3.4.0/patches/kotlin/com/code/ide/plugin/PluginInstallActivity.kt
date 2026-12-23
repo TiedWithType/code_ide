@@ -325,7 +325,7 @@ abstract class PluginInstallActivity : FileTransferActivity() {
         }
 
         /** Powód odrzucenia: plik (gdy znany) i opis. */
-        fun message(c: android.content.Context, e: PluginError): String = reason(c, e).let { if (e.file.isEmpty()) it else e.file + "\n\n" + it }
+        fun message(c: android.content.Context, e: PluginError): String = reason(c, e).let { if (e.file.isEmpty()) it else e.file + "\n" + it }
 
         private fun reason(c: android.content.Context, e: PluginError): String {
             val d = e.detail

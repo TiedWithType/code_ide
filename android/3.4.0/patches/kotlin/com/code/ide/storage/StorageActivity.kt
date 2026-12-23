@@ -92,7 +92,7 @@ class StorageActivity : Screen() {
     }
 
     private fun confirmRemove(tree: Uri) {
-        AppUi.confirmDelete(this, t("storage_saf_remove_title"), SafTrees.label(this, tree), t("storage_saf_remove_message")) {
+        AppUi.confirmDelete(this, t("storage_saf_remove_title")) {
             SafTrees.remove(this, tree)
             rebuild()
         }
