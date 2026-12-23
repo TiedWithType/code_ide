@@ -4,7 +4,6 @@ package com.code.ide.document
 
 import com.code.ide.preview.ContentPreview
 import com.code.ide.util.AppLog
-import com.code.ide.CodeActivity
 
 import android.content.Context
 import android.preference.PreferenceManager

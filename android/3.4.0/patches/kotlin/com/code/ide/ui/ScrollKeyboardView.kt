@@ -1,6 +1,5 @@
 package com.code.ide.ui
 
-import com.code.ide.CodeActivity
 
 import android.content.Context
 import android.inputmethodservice.KeyboardView

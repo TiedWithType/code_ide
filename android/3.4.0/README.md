@@ -4,7 +4,7 @@ Baza: Release v3.3.0. Zakres: `progress/current.json`. Build testowy: @BUILD@
 
 - **SYNTAX-BUNDLE, EXT-NAMES** – w APK zostaje rodzina web (`assets/syntax/modes`); 179 składni w `plugins/syntax/base-syntax`, reszta w `extra-syntax` 2.0 (zastępuje Rare languages, `PluginStore.REPLACES`). `BaseSyntax` pokazuje jednorazowe okno. Zapisane odwołania do dawnych nazw przenosi `Plugins.renamed`.
 - **THEME-APP** – Tokyo Night z `assets/themes/01.json` jest w Embedded Themes (`assets/plugins/themes`), nadal domyślny (`ThemeRef.APP`); dawne odwołanie `app` przenosi `Plugins.renamed`.
-- **EXT-BIN** – paczka rozszerzenia w repozytorium to `pack.bin` (zlib z CIDP, skompilowane składnie), tworzy ją `plugins/sign.py`; aplikacja sprawdza jej SHA-256 ze spisu. Code IDE 3.3.0 nie czyta takiego spisu.
+- **EXT-BIN** – paczka rozszerzenia w repozytorium to `pack.bin` (zlib z CIDP, skompilowane składnie), tworzy ją `plugins/sign.py`; aplikacja sprawdza jej SHA-256 ze spisu. Code IDE 3.3.0 pobiera pliki osobno (pole `files`), a Base Syntax i Extra Syntax 2.0 nie widzi.
 - **SIGN-SERIAL** – rosnący numer spisu; niższy niż zapamiętany jest odrzucany.
 - **EXT-FLAGS, REPO-SWITCH, EXT-UI** – flagi tylko dla rozszerzeń z APK, wyłączanie repozytorium, szczegóły w kartach, pomijanie błędnych elementów z powodem.
 - **NERD-FONTS** – `util/NerdFonts.kt`, prefiks `nerdfonts:`; pobieranie wspólne z `GoogleFonts`.

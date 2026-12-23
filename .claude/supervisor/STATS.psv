@@ -77,3 +77,6 @@
 2026-12-22|76609d7b|a62d5306|code-auditor|claude-sonnet-5-6|Audyt D: CI wydania|14|47372|264647|6877|0.2137|0.4273|sonnet zamiast opus
 2026-12-22|76609d7b|a4133be9|code-auditor|claude-sonnet-5-6|Audyt A2: pluginy, motywy, pliki|25|165264|649847|13673|0.6149|1.2297|sonnet zamiast opus
 2026-12-22|76609d7b|a4b06f5d|code-auditor|claude-sonnet-5-6|Audyt A3: edytor, dokument, składnia|24|137255|627137|14441|0.5503|1.1005|sonnet zamiast opus
+2026-12-23|76609d7b|a832fefd|code-auditor|claude-sonnet-5-6|Audyt A: bezpieczeństwo 3.4.0|26|153348|1118575|18925|0.6845|1.3689|sonnet zamiast opus
+2026-12-23|76609d7b|ae7d4fec|code-auditor|claude-sonnet-5-6|Audyt B+C: porządek i rozmiar|8|41630|234702|7385|0.2014|0.4028|sonnet zamiast opus
+2026-12-23|76609d7b|a5ab4c90|code-auditor|claude-sonnet-5-6|Audyt D: CI i wydanie|10|60884|182440|9290|0.2633|0.5267|sonnet zamiast opus

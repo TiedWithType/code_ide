@@ -1,6 +1,5 @@
 package com.code.ide.textops
 
-import com.code.ide.CodeActivity
 
 import android.app.Activity
 import android.widget.EditText
