@@ -55,7 +55,7 @@ dump() {  # APK WYJŚCIE [APK_TRYBÓW] – tryby z innego APK (--diff: oba silni
 }
 if [ "$1" = --diff ]; then
   T=$(mktemp -d); dump "$(readlink -f "$2")" "$T/old.txt" "$(readlink -f "$3")" & P=$!
-  dump "$(readlink -f "$3")" "$T/new.txt"; wait $P
+  dump "$(readlink -f "$3")" "$T/new.txt" "$(readlink -f "$3")"; wait $P
   # przerwany silnik nie może przejść jako „identyczne”
   for f in old new; do grep -q '^== \* (' "$T/$f.txt" && ! grep -q '^Exception in thread' "$T/$f.txt" || { echo "zrzut $f przerwany:"; tail -4 "$T/$f.txt"; exit 1; }; done
   L=$(grep -c . "$T/old.txt"); F=$(grep -c '^== ' "$T/old.txt")
