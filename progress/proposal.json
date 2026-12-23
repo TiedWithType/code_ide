@@ -1,18 +1,10 @@
 {
- "step_9": {
-  "desc": "C1: migracja UI do Jetpack Compose i Material 3 etapami, zaczynając od Ustawień, Motywów i plików; zmierzyć wpływ na APK",
-  "done": false
- },
  "step_10": {
   "desc": "PLAN-SAT: migracja targetSdk 35+ z tabelą przesunięć widoków; wariant light theme; analiza pamięci (app 1,7 / dane 4,3 / cache 1,4 MB); sprzątanie repo i workflow",
   "done": false
  },
  "step_11": {
   "desc": "BUF4: pliki > 1 MiB – wczytanie i układ TextView poza wątkiem UI (DynamicLayout dla 10 MB/328 tys. linii blokuje UI, test 2026-12-19), potem podnieść LargeFileGuard.HARD_CAP; rdzeń BUF3 (bez kopii, przyrostowy LineIndex, spill) gotowy — przeniesione do propozycji 2026-12-20 (nadzorca: wysokie ryzyko, wymaga testu urządzenia, nie jest konieczne dla 2.3.0)",
-  "done": false
- },
- "step_18": {
-  "desc": "TEST-AUTO1: automatyczne testy APK bez ręcznych (badanie 2.3.0): kontener nie ma /dev/kvm ani adb, więc emulator tylko w CI (GitHub Actions ubuntu-latest + reactivecircus/android-emulator-runner, api 34 x86_64, obraz default). Nowy workflow emulator-smoke.yml (workflow_call build.yml + download artefaktu apk + gh release download poprzedniego APK) i tools/emulator_smoke.sh: adb install poprzedniego, install -r nowego, am start -W bez FATAL/ANR w logcat, versionName SemVer, otwarcie pliku tekstowego, odrzucenie PDF (test 13), długa linia/duży plik (5, 14), obrót (3), screencap + logcat jako artefakty. Pokrywa ok. 4–6 z 16 punktów DEVICE_TESTS; SAF, import trybu, czcionki Google (Play), Markdown wymagają ręcznych testów albo Maestro. Robolectric nie pasuje (APK łatany smali). Wyniki emulatora nie zmieniają statusu w DEVICE_TESTS.psv (tylko test na telefonie). Akcje przypiąć po SHA.",
   "done": false
  }
 }
