@@ -68,7 +68,7 @@ case "$M" in *"różnice: 0"*) ok "$M (= assets/syntax/modes)";; *) bad "$M";; e
 # Dalej tylko to, co zmieniła ta wersja i czego jeszcze nie sprawdzono w tej postaci (tools/changed.py; CODE_IDE_ALL=1 – wszystko).
 # Każda część działa równolegle w podpowłoce i pisze wynik do pliku; po sukcesie zapisuje, że ten stan jest sprawdzony.
 RELP=${REL#"$ROOT/"}; REPO="python3 -I $ROOT/tools/changed.py need $RELP"; SAME="bez zmian w tej wersji – pominięte"
-SYNTAX="assets/syntax/modes plugins/syntax/base-syntax/syntax plugins/syntax/extra-syntax/syntax assets/syntax/tests assets/syntax/tools $RELP/patches/kotlin/com/code/ide/syntax"
+SYNTAX="assets/syntax/modes extensions/syntax/base-syntax/syntax extensions/syntax/extra-syntax/syntax assets/syntax/tests assets/syntax/tools $RELP/patches/kotlin/com/code/ide/syntax"
 STATE="tools/serial $RELP/patches/kotlin/com/code/ide/fs $RELP/patches/kotlin/com/code/ide/document $RELP/patches/kotlin/com/code/ide/compat"
 modes() {   # tryby składni: wyrażenia regularne i przypadki jEdit
   $REPO modes $SYNTAX || { ok "składnia: $SAME"; return; }

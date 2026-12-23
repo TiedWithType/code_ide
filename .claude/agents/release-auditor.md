@@ -33,8 +33,8 @@ optionally the expected APK SHA-256 and the path of the release-notes file.
    b. `CODENAME` in `android/X.Y.Z/patches/apply.py` = codename in `VERSIONING.md` = codename in the Release title.
    c. `DEVICE_TESTS.psv` at the release tag (`git show vX.Y.Z:DEVICE_TESTS.psv`), rows of version X.Y.Z: every status `ok` → OK; any `n` = UWAGA (untested, list numbers); any `b` = BŁĄD.
       Never mark a point OK yourself.
-   d. Counts in `README.md` match the repo: languages = number of `LABEL` in `assets/syntax/modes/catalog` plus `syntax` entries in `plugins/syntax/base-syntax/manifest.json` and `extra-syntax/manifest.json`; if it names plugins or
-      theme counts, compare with `plugins/files.json` and the manifests under `plugins/<group>/<name>/`.
+   d. Counts in `README.md` match the repo: languages = number of `LABEL` in `assets/syntax/modes/catalog` plus `syntax` entries in `extensions/syntax/base-syntax/manifest.json` and `extra-syntax/manifest.json`; if it names plugins or
+      theme counts, compare with `extensions/files.json` and the manifests under `extensions/<group>/<name>/`.
    e. Help: the published APK's `assets/help/index.html` (via `unzip -p` on the APK downloaded by step 1 if kept, otherwise
       `android/X.Y.Z/patches/assets/help/index.html`) names version X.Y.Z and the codename.
    f. `main` tip on GitHub (`gh api repos/TiedWithType/code_ide/git/ref/heads/main`) = tag commit; its tree equals the working

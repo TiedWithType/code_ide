@@ -1,0 +1,28 @@
+{
+ "name": "Theme Collection",
+ "author": "Code IDE",
+ "version": "1.1",
+ "description": "17 dark themes, one with its own font (Fira Code)",
+ "themes": {
+  "Arctic Dusk": "arctic-dusk.json",
+  "Aurora Bloom": "aurora-bloom.json",
+  "Blueberry Milk": "blueberry-milk.json",
+  "Cotton Candy": "cotton-candy.json",
+  "Deep Lagoon": "deep-lagoon.json",
+  "Ember Forge": "ember-forge.json",
+  "Espresso": "espresso.json",
+  "Fira Night": "fira-night.json",
+  "Graphite Amber": "graphite-amber.json",
+  "Material Deep Purple": "material-deep-purple.json",
+  "Midnight Ink": "midnight-ink.json",
+  "Moss & Stone": "moss-and-stone.json",
+  "Moss Terminal": "moss-terminal.json",
+  "Neon Arcade": "neon-arcade.json",
+  "Nordlicht": "nordlicht.json",
+  "Plex Dusk": "plex-dusk.json",
+  "Sakura Ink": "sakura-ink.json"
+ },
+ "fonts": {
+  "Fira Code 500": "google:Fira Code:500"
+ }
+}

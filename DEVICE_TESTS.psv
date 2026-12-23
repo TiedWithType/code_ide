@@ -1,1 +1,7 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na telefonie|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone ok=potwierdzone b=błąd (opis dopisz w polu)|ok wyłącznie po teście na urządzeniu|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
+1|n|3.5.0|EXT-PATH|Zainstaluj 3.5.0 na 3.4.0: Rozszerzenia → Przeglądaj rozszerzenia pobiera listę (adres extensions/), zainstalowane rozszerzenia zostają
+2|n|3.5.0|EXT-PATH|Repozytoria: dodane wcześniej repozytoria i ich przełączniki są bez zmian po aktualizacji
+3|n|3.5.0|EXT-LIST|Repozytoria: na liście tylko nazwa i opis („Code IDE Extensions”), po dotknięciu adres, podpis autora, liczba rozszerzeń i odcisk
+4|n|3.5.0|EXT-CARD|Przeglądaj rozszerzenia i lista zainstalowanych: na kartach tylko nazwa i opis
+5|n|3.5.0|EXT-SIZE|Podgląd rozszerzenia: autor, wersja i w osobnej linii rozmiar (np. Base Syntax ok. 143 kB)
+6|n|3.5.0|EXT-COUNT|Odmiana liczb: „1 repozytorium”, „5 rozszerzeń”; Szukaj i zamień → „Zamieniono 2 wystąpienia” / „5 wystąpień”

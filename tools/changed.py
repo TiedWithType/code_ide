@@ -13,8 +13,8 @@ import hashlib, os, pathlib, re, subprocess, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DONE = pathlib.Path(os.environ.get('XDG_CACHE_HOME') or pathlib.Path.home() / '.cache') / 'code-ide-tested'
 DATA = {   # wzorzec w treści testu → dane, od których zależy (REL = katalog wydania)
-    r'"modes\.\w+"|assets/syntax/modes': ['assets/syntax/modes', 'plugins/syntax/base-syntax/syntax', 'plugins/syntax/extra-syntax/syntax'], r'"syntax\.examples"': ['assets/syntax/examples'],
-    r'"emmet\.build"': ['android/emmet/build.cjs'], r'plugins"|"plugins/|/plugins/': ['plugins'],
+    r'"modes\.\w+"|assets/syntax/modes': ['assets/syntax/modes', 'extensions/syntax/base-syntax/syntax', 'extensions/syntax/extra-syntax/syntax'], r'"syntax\.examples"': ['assets/syntax/examples'],
+    r'"emmet\.build"': ['android/emmet/build.cjs'], r'extensions"|"extensions/|/extensions/': ['extensions', 'plugins'],
     r'texts\.json|\bTexts\b': ['REL/patches/texts.json'],
 }
 TOP = re.compile(r'^(?:(?:internal|private|public|data|enum|sealed|open|abstract|const|inline|fun(?= interface)) )*'
@@ -35,6 +35,8 @@ def tree(path, rel, prev, base):
     if not base or path.startswith(prev + '/'):
         return {str(f.relative_to(ROOT)).replace(prev if base else rel, 'REL', 1): blob(f.read_bytes()) for f in files(path)}
     out = subprocess.run(['git', '-C', ROOT, 'ls-tree', '-r', '-z', 'v' + prev.split('/')[1], '--', path], capture_output=True, text=True)
+    if path.startswith('extensions') and not out.stdout:   # v3.4.0: ta sama treść w folderze plugins/ (do usunięcia po 3.5.0)
+        return {'extensions' + k[7:]: v for k, v in (tree(path.replace('extensions', 'plugins', 1), rel, prev, base) or {}).items()}
     return None if out.returncode else {l.split('\t')[1]: l.split()[2] for l in out.stdout.split('\0') if l}
 
 

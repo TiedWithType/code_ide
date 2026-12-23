@@ -1,4 +1,4 @@
-#CODE_MAP v1|1 wiersz=1 ścieżka albo fakt|pola: ścieżka|opis|K=android/3.4.0/patches/kotlin/com/code/ide (bieżące wydanie = katalog android/ o najwyższej wersji; przy nowym wydaniu skopiuj katalog, zmień VERSION/PREV w apply.py i K tutaj)|archiwum: historia/, android/<data>/, android/improvements, overlay, assist, editor-2026-11– nie czytać bez potrzeby
+#CODE_MAP v1|1 wiersz=1 ścieżka albo fakt|pola: ścieżka|opis|K=android/3.5.0/patches/kotlin/com/code/ide (bieżące wydanie = katalog android/ o najwyższej wersji; przy nowym wydaniu skopiuj katalog, zmień VERSION/PREV w apply.py i K tutaj)|archiwum: historia/, android/<data>/, android/improvements, overlay, assist, editor-2026-11– nie czytać bez potrzeby
 CLAUDE.md|instrukcje asystenta: polecenia, checklista, oszczędna praca
 RULES.md|repo rules (consent, keys, device tests, no decompilation in repo)
 VERSIONING.md|SemVer, minimum scope/spacing of releases, decisions
@@ -8,7 +8,7 @@ progress/previous.json|ostatnio ukończone zadanie
 progress/next.json|kolejka niedokończonych zadań
 progress/proposal.json|odłożone propozycje
 DEVICE_TESTS.psv|points to check on a phone
-README.md|release description (EN+PL, GitHub), screenshots of 3.3.0 docs/screenshots/, plugins/README.md = pluginy repozytorium, format pliku, config.json i własne repozytorium
+README.md|release description (EN+PL, GitHub), screenshots of 3.3.0 docs/screenshots/, extensions/README.md = rozszerzenia repozytorium, format pliku, config.json i własne repozytorium
 tools/setup_toolchain.sh|apktool, build-tools 35, android-34, R8, kotlinc, jEdit 5.5 → env.sh
 tools/check_apk.sh|wszystkie kontrole zbudowanego APK (wersja, podpis, zipalign, verify_links, D8, tryby, regresja, Emmet, host)
 tools/changed.py|które testy hosta i części check_apk uruchomić: tylko zmienione względem poprzedniego wydania i jeszcze nie zaliczone (~/.cache/code-ide-tested); CODE_IDE_ALL=1 = wszystko
@@ -18,7 +18,7 @@ tools/agent_log.py|podgląd działań subagentów (nadzorca model-supervisor i j
 tools/size_report.sh|rozmiar APK według sekcji (ZIP), z drugim APK – różnice
 tools/serial_compat.sh, tools/serial/|zgodność serializacji Java kart (tabs.dat) między dwoma APK 2.x: SUID i pola + przenoszenie obiektów w obie strony (dex2jar, 2 classloadery; SerialCompat.kt); APK sprzed 2.0.0 pominięty; check_apk z 3. argumentem
 tools/engine_dump.sh, tools/engine/|silnik składni aplikacji z APK na JVM (dex2jar, zaślepki Context/AssetManager/Log, AppDump; Kotlin); --diff STARY NOWY = test różnicowy tokenów (check_apk z 3. argumentem)
-assets/syntax/modes/|tryby jEdit xmode w APK (rodzina web) – źródło prawdy; reszta od 3.4.0: plugins/syntax/base-syntax i extra-syntax (apply.py --all-modes łączy wszystkie do testów); catalog: nazwy WIELKIE bez łączników, A–Z
+assets/syntax/modes/|tryby jEdit xmode w APK (rodzina web) – źródło prawdy; reszta od 3.4.0: extensions/syntax/base-syntax i extra-syntax (apply.py --all-modes łączy wszystkie do testów); catalog: nazwy WIELKIE bez łączników, A–Z
 assets/syntax/tests/|cases.xml (przypadki EXPECT: 1. wystąpienie tekstu ma typ), EngineRegression.kt (GLOB_TESTS), EngineProbe.kt, RegexCheck.kt (Java + reguła ICU: klamra poza klasą tylko jako kwantyfikator; w check_apk)
 assets/syntax/tools/|JEditModes.kt (wspólny katalog trybów, tokeny), Dump, CommentProbe, NumProbe (Kotlin, @file:JvmName), audit.py (audyt statyczny)
 assets/syntax/TEST_RESULTS.txt|1. wiersz = wynik EngineRegression (aktualizuj przy nowym przypadku)
@@ -192,7 +192,8 @@ K/plugin/PluginCatalog.kt|3.4.0: wpis z "pack" = jeden pack.bin z SHA-256: zlib(
 K/plugin/PluginCert.kt|3.3.0 PLUG-SIGN: ścisłe reguły code_ide.crt, odcisk (OFFICIAL = wbudowany), podpis files.json.sig; test PluginCert
 K/plugin/PluginRepos.kt|3.3.0 PLUG-REPOS: lista repozytoriów użytkownika, pamięć podręczna spisów, aktualizacje, pobieranie ZIP-a
 K/util/Https.kt|3.3.0: wspólne pobieranie (tylko https, do 5 przekierowań, każdy host sprawdzany, limit rozmiaru) dla Updater i PluginRepos
-plugins/|3.3.0 PLUG-ORG/PLUG-SIGN: pluginy jako foldery, template/, ręczny config.json; sign.py znajduje manifesty → podpisany files.json (klucz poza repo, --check = kontrola)
+extensions/|3.5.0 EXT-PATH (do 3.4.0 plugins/): rozszerzenia jako foldery, template/, ręczny config.json; sign.py znajduje manifesty → pack.bin i podpisany files.json (--key albo CODE_IDE_KEY/CODE_IDE_CERT w base64, --check = kontrola); .github/workflows/extensions.yml podpisuje na main sekretami
+plugins/|podpisana kopia dla 3.3.0 i 3.4.0 (adres na stałe w aplikacji), bez zmian; usunąć po wydaniu 3.5.0 razem z wyjątkiem w tools/changed.py i sprawdzeniem w HostTests.repoPlugins
 android/3.3.0/patches/apply.py add_screens|ikony res/drawable/ic_set_*.xml i PluginCatalogActivity w manifeście
 K/settings/ThemePreferences.kt|3.3.0 THEME-MENU: EXTRA_MODE PICK/CREATE/EDIT, lista z grupami; nowy motyw to szkic (ThemeIO.draft), plik dopiero po Zapisz
 K/ui/Texts.kt|3.3.0 SIZE-STR: napisy z assets/texts po nazwie (AppUi.text); źródło patches/texts.json, język = zasób texts_language; nowy napis = wpis w texts.json
@@ -201,3 +202,5 @@ K/ui/AppUi.kt pick|3.3.0 FONT-PICK: przewijane okno wyboru jednej pozycji (czcio
 K/ui/Screen.kt|3.4.0 AUD8: baza ekranów poza edytorem (wstecz, pasek nawigacji, t() z prefix, page, searchBar, lista wierszy)
 K/ui/AppUi.kt confirm, confirmDelete, input, search, bottomBar, iconSplit|3.4.0 AUD8: pytanie tak/Anuluj, każde usuwanie = confirmDelete (Nie/Tak), iconSplit = przycisk dzielony w wierszu listy, okno jednego pola (Enter = przycisk), pole wyszukiwania, dolny pasek (główny przycisk + Choice), select = pole wyboru w ramce
 K/emmet/SnippetData.kt matching|3.4.0 SNIP-SEARCH: wpisy jednego rodzaju pasujące do zapytania; lista w SnippetListActivity.show()
+K/ui/Texts.kt plurals|3.5.0 EXT-COUNT: „%1$d {rozszerzenie|rozszerzenia|rozszerzeń}” w texts.json – forma dla ostatniej liczby przed nawiasem (EN 2 formy, PL 3), sprawdza apply.py
+K/plugin/PluginRepos.kt move|3.5.0 EXT-PATH: jednorazowe przeniesienie zapisanych adresów, certyfikatów, numerów i spisów z plugins/ do extensions/

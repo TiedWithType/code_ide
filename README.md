@@ -107,7 +107,7 @@ If an extension has the same shortcuts as you, **Merge** keeps yours and **Repla
 <img src="docs/screenshots/plugin-download.jpg" alt="Plugin in the browser" width="190" /> <img src="docs/screenshots/plugin-install.jpg" alt="Install a plugin" width="190" /> <img src="docs/screenshots/plugin-details.jpg" alt="Installed plugin" width="190" />
 </p>
 
-Extensions made for Code IDE: [Snippet Library, Theme Collection, Google Fonts Pack, Base Syntax, Extra Syntax](plugins/README.md).
+Extensions made for Code IDE: [Snippet Library, Theme Collection, Google Fonts Pack, Base Syntax, Extra Syntax](extensions/README.md).
 
 #### Your own extension (ZIP)
 **In the app, without writing files:** make your themes, snippets and code blocks, open **Settings → Extensions → Export as extension**, enter the name, author and version, select what to include and tap **Export**. You get a ZIP that anyone can import.
@@ -181,16 +181,16 @@ cd my-pack && zip -r ../my-pack.zip .
 
 - To publish an update, raise `version` and keep `name` and `author` unchanged.
 - Leave out the folders you do not need; one kind of content is enough.
-- Fonts and syntax modes, all colour names and the limits: [file format](plugins/README.md#your-own-extension). To start from ready files, copy the [template](plugins/template/).
+- Fonts and syntax modes, all colour names and the limits: [file format](extensions/README.md#your-own-extension). To start from ready files, copy the [template](extensions/template/).
 
 #### Your own extension repository
 In a repository users find and update your extensions in the app. You need a public GitHub repository, Python 3 and openssl. Extensions stay unpacked: no ZIP files.
 
-1. Create the folder `plugins/` and put each extension in its own subfolder. Copy [`sign.py`](plugins/sign.py) there too.
+1. Create the folder `extensions/` and put each extension in its own subfolder. Copy [`sign.py`](extensions/sign.py) there too.
 
 ```
 your-repository/
-  plugins/
+  extensions/
     config.json        you write it
     sign.py            copy it from here
     code_ide.crt       made by the commands below
@@ -199,7 +199,7 @@ your-repository/
     my-pack/           manifest.json, themes/, snippets/, blocks/
 ```
 
-2. Write `plugins/config.json`. `signature` is any text about you; `author` is used for extensions without their own author.
+2. Write `extensions/config.json`. `signature` is any text about you; `author` is used for extensions without their own author.
 
 ```json
 {
@@ -214,14 +214,14 @@ your-repository/
 
 ```sh
 # once: your private key and certificate
-openssl req -x509 -newkey rsa:3072 -sha256 -days 9125 -nodes -subj "/CN=Code IDE plugins" -keyout ../code_ide.key -out plugins/code_ide.crt
+openssl req -x509 -newkey rsa:3072 -sha256 -days 9125 -nodes -subj "/CN=Your Name" -keyout ../code_ide.key -out extensions/code_ide.crt
 # after every change: finds the extensions, lists their files and signs the list
-python3 plugins/sign.py --key ../code_ide.key
+python3 extensions/sign.py --key ../code_ide.key
 # the fingerprint to publish, so that users can compare it
-openssl x509 -in plugins/code_ide.crt -noout -fingerprint -sha256
+openssl x509 -in extensions/code_ide.crt -noout -fingerprint -sha256
 ```
 
-4. Commit and push everything in `plugins/`. **Never publish `code_ide.key`**: the command saves it outside the repository. Keep a copy, because after a change of the key every user has to accept your repository again.
+4. Commit and push everything in `extensions/`. **Never publish `code_ide.key`**: the command saves it outside the repository. Keep a copy, because after a change of the key every user has to accept your repository again.
 5. Users add it in **Browse extensions → Repositories → Add repository** by typing `author/repository`. They see your fingerprint and accept it.
 
 For an update change the files, raise `version` in the manifest, run `sign.py` again and push.
@@ -230,7 +230,7 @@ For an update change the files, raise `version` in the manifest, run `sign.py` a
 <img src="docs/screenshots/repositories.jpg" alt="Repositories" width="190" /> <img src="docs/screenshots/repository-certificate.jpg" alt="Signature and fingerprint" width="190" />
 </p>
 
-How the app checks a repository, branches and other addresses, limits: [plugins/README.md](plugins/README.md#your-own-repository).
+How the app checks a repository, branches and other addresses, limits: [extensions/README.md](extensions/README.md#your-own-repository).
 
 ### What's new
 #### 3.4.0 “Typecase”
@@ -385,7 +385,7 @@ Gdy rozszerzenie ma takie same skróty jak Ty, **Scal** zostawia Twoje, a **Zast
 <img src="docs/screenshots/plugin-download.jpg" alt="Plugin in the browser" width="190" /> <img src="docs/screenshots/plugin-install.jpg" alt="Install a plugin" width="190" /> <img src="docs/screenshots/plugin-details.jpg" alt="Installed plugin" width="190" />
 </p>
 
-Rozszerzenia przygotowane dla Code IDE: [Snippet Library, Theme Collection, Google Fonts Pack, Base Syntax, Extra Syntax](plugins/README.md#polski).
+Rozszerzenia przygotowane dla Code IDE: [Snippet Library, Theme Collection, Google Fonts Pack, Base Syntax, Extra Syntax](extensions/README.md#polski).
 
 #### Własne rozszerzenie (ZIP)
 **W aplikacji, bez pisania plików:** utwórz motywy, snippety i bloki kodu, otwórz **Ustawienia → Rozszerzenia → Eksportuj jako rozszerzenie**, wpisz nazwę, autora i wersję, zaznacz zawartość i dotknij **Eksportuj**. Powstanie ZIP, który każdy może zaimportować.
@@ -459,16 +459,16 @@ cd my-pack && zip -r ../my-pack.zip .
 
 - Aktualizacja: podnieś `version`, a `name` i `author` zostaw bez zmian.
 - Pomiń foldery, których nie potrzebujesz; wystarczy jeden rodzaj zawartości.
-- Czcionki i składnie, wszystkie nazwy kolorów i limity: [format plików](plugins/README.md#własne-rozszerzenie). Aby zacząć od gotowych plików, skopiuj [szablon](plugins/template/).
+- Czcionki i składnie, wszystkie nazwy kolorów i limity: [format plików](extensions/README.md#własne-rozszerzenie). Aby zacząć od gotowych plików, skopiuj [szablon](extensions/template/).
 
 #### Własne repozytorium rozszerzeń
 Z repozytorium użytkownicy znajdują i aktualizują Twoje rozszerzenia w aplikacji. Potrzebujesz publicznego repozytorium na GitHubie, Pythona 3 i openssl. Rozszerzenia leżą rozpakowane, bez ZIP-ów.
 
-1. Utwórz folder `plugins/` i umieść każde rozszerzenie w osobnym podfolderze. Skopiuj tam też [`sign.py`](plugins/sign.py).
+1. Utwórz folder `extensions/` i umieść każde rozszerzenie w osobnym podfolderze. Skopiuj tam też [`sign.py`](extensions/sign.py).
 
 ```
 your-repository/
-  plugins/
+  extensions/
     config.json        piszesz samodzielnie
     sign.py            skopiuj stąd
     code_ide.crt       tworzą poniższe polecenia
@@ -477,7 +477,7 @@ your-repository/
     my-pack/           manifest.json, themes/, snippets/, blocks/
 ```
 
-2. Napisz `plugins/config.json`. `signature` to dowolny tekst o Tobie; `author` dotyczy rozszerzeń bez własnego autora.
+2. Napisz `extensions/config.json`. `signature` to dowolny tekst o Tobie; `author` dotyczy rozszerzeń bez własnego autora.
 
 ```json
 {
@@ -492,14 +492,14 @@ your-repository/
 
 ```sh
 # raz: klucz prywatny i certyfikat
-openssl req -x509 -newkey rsa:3072 -sha256 -days 9125 -nodes -subj "/CN=Code IDE plugins" -keyout ../code_ide.key -out plugins/code_ide.crt
+openssl req -x509 -newkey rsa:3072 -sha256 -days 9125 -nodes -subj "/CN=Your Name" -keyout ../code_ide.key -out extensions/code_ide.crt
 # po każdej zmianie: znajduje rozszerzenia, spisuje ich pliki i podpisuje spis
-python3 plugins/sign.py --key ../code_ide.key
+python3 extensions/sign.py --key ../code_ide.key
 # odcisk do opublikowania, żeby użytkownicy mogli go porównać
-openssl x509 -in plugins/code_ide.crt -noout -fingerprint -sha256
+openssl x509 -in extensions/code_ide.crt -noout -fingerprint -sha256
 ```
 
-4. Dodaj do repozytorium i wypchnij wszystko z `plugins/`. **Nigdy nie publikuj `code_ide.key`**: polecenie zapisuje go poza repozytorium. Zrób kopię, bo po zmianie klucza każdy użytkownik musi zaakceptować repozytorium od nowa.
+4. Dodaj do repozytorium i wypchnij wszystko z `extensions/`. **Nigdy nie publikuj `code_ide.key`**: polecenie zapisuje go poza repozytorium. Zrób kopię, bo po zmianie klucza każdy użytkownik musi zaakceptować repozytorium od nowa.
 5. Użytkownicy dodają je w **Przeglądaj rozszerzenia → Repozytoria → Dodaj repozytorium**, wpisując `autor/repozytorium`. Widzą Twój odcisk i go akceptują.
 
 Aktualizacja: zmień pliki, podnieś `version` w manifeście, ponownie uruchom `sign.py` i wypchnij zmiany.
@@ -508,7 +508,7 @@ Aktualizacja: zmień pliki, podnieś `version` w manifeście, ponownie uruchom `
 <img src="docs/screenshots/repositories.jpg" alt="Repositories" width="190" /> <img src="docs/screenshots/repository-certificate.jpg" alt="Signature and fingerprint" width="190" />
 </p>
 
-Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [plugins/README.md](plugins/README.md#własne-repozytorium).
+Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extensions/README.md](extensions/README.md#własne-repozytorium).
 
 ### Co nowego
 #### 3.4.0 „Typecase”

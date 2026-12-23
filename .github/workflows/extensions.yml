@@ -1,0 +1,53 @@
+# Podpis rozszerzeń: zmiana w extensions/ na `main` → sign.py pakuje, zapisuje files.json i podpisuje kluczem z sekretów
+# CODE_IDE_KEY i CODE_IDE_CERT (base64), a wynik wraca na `main`. Commit z GITHUB_TOKEN nie uruchamia workflow, więc nie ma pętli.
+# Testy wydania porównują podpis z plikami: przed wypchnięciem wydania rozszerzenia muszą być już podpisane.
+name: extensions
+on:
+  push:
+    branches: [main]
+    paths: ['extensions/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: extensions
+  cancel-in-progress: false
+jobs:
+  sign:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write   # commit z podpisem
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Podpis
+        env:
+          CODE_IDE_KEY: ${{ secrets.CODE_IDE_KEY }}
+          CODE_IDE_CERT: ${{ secrets.CODE_IDE_CERT }}
+        run: |
+          [ -n "$CODE_IDE_KEY" ] && [ -n "$CODE_IDE_CERT" ] || { echo "::error::brak sekretów CODE_IDE_KEY albo CODE_IDE_CERT"; exit 1; }
+          python3 -I extensions/sign.py
+      - name: Kontrola (certyfikat wbudowany w aplikację, podpis)
+        run: |
+          REL=$(ls -d android/[0-9]*.[0-9]*.[0-9]* | sort -V | tail -1)
+          PRINT=$(openssl x509 -in extensions/code_ide.crt -noout -fingerprint -sha256 | cut -d= -f2 | tr -d ':' | tr 'A-F' 'a-f')
+          grep -qF "OFFICIAL = \"$PRINT\"" "$REL/patches/kotlin/com/code/ide/plugin/PluginCert.kt" || { echo "::error::certyfikat z sekretu nie jest tym, który zna aplikacja"; exit 1; }
+          python3 -I extensions/sign.py --check
+      - name: Commit na main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add extensions
+          git diff --cached --quiet && { echo "Podpis aktualny"; exit 0; }
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Podpis rozszerzeń"
+          URL="https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
+          for i in 1 2 3; do
+            git push -q "$URL" HEAD:main && exit 0
+            git pull -q --rebase "$URL" main || { echo "::error::main zmienił te same pliki; podpisze je następne uruchomienie"; exit 1; }
+          done
+          exit 1
