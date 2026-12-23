@@ -22,6 +22,12 @@ internal object SnippetText {
     fun summary(c: Context, n: Int, groups: Int): String =
         if (groups == 0) snippets(c, n) else f(c, "summary", snippets(c, n), groups(c, groups))
 
+    /** Wpis bez grupy należy do domyślnej grupy „Ogólne” – w danych pusta nazwa, więc nie zależy od języka aplikacji. */
+    fun groupLabel(c: Context, group: String): String = group.ifEmpty { t(c, "ungrouped") }
+
+    /** Nazwa z pola tekstowego do danych; puste pole i „Ogólne” to ta sama grupa. */
+    fun groupValue(c: Context, typed: String): String = SnippetData.cleanGroup(typed).let { if (it.equals(t(c, "ungrouped"), true)) "" else it }
+
     private fun plural(c: Context, name: String, n: Int): String {
         val id = AppUi.id(c, name, "plurals")
         return if (id == 0) n.toString() else c.resources.getQuantityString(id, n, n)

@@ -140,7 +140,13 @@
   "release": "3.4.0"
  },
  "step_23": {
-  "desc": "DEL-WIN (3.4.0): jedno okno usuwania, dwa krótkie zdania bez pustych linii i kart || kod gotowy, czeka na test na telefonie (52)",
+  "desc": "DEL-WIN (3.4.0): jedno okno usuwania, dwa krótkie zdania bez pustych linii i kart || potwierdzone na telefonie 2026-12-23 (52)",
+  "done": true,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "step_24": {
+  "desc": "GRP-SPLIT (3.4.0): przycisk dzielony w otwartej grupie zamiast strzałki, grupa domyślna Ogólne, animowana strzałka || kod gotowy, czeka na test na telefonie (53–55)",
   "done": false,
   "source": "owner 2026-12-23",
   "release": "3.4.0"

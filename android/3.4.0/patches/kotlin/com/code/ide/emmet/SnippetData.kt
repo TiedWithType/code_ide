@@ -64,6 +64,10 @@ class SnippetData {
         return ArrayList(all)
     }
 
+    /** Grupy widoczne na liście: domyślna („”, na ekranie „Ogólne”), gdy ma wpisy, potem nazwane. */
+    fun sections(mode: String, kind: String): List<String> =
+        (if (count(mode, kind, "") > 0) listOf("") else emptyList()) + groupNames(mode, kind)
+
     /** Języki z co najmniej jednym wpisem danego rodzaju: „*”, tryby Emmet, potem pozostałe A–Z. */
     fun languages(kind: String): List<String> = snippets.keys.filter { m -> snippets[m]?.values?.any { it.kind == kind } == true }
         .sortedWith(compareBy({ it != ALL }, { !isMode(it) }, { if (isMode(it)) MODES.indexOf(it).toString().padStart(2, '0') else it }))
@@ -109,7 +113,7 @@ class SnippetData {
         snippets[mode]?.let { m ->
             for ((k, e) in ArrayList(m.entries)) if (e.group == oldName && !e.readonly && (kind == null || e.kind == kind)) m[k] = Entry(e.body, newName, e.kind)
         }
-        groups[mode]?.let { if (!stillUsed(mode, oldName) && it.remove(oldName)) it.add(newName) }
+        groups[mode]?.let { if (!stillUsed(mode, oldName) && it.remove(oldName) && newName.isNotEmpty()) it.add(newName) }
     }
 
     /**

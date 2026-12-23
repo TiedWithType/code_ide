@@ -50,4 +50,7 @@
 49|ok|3.4.0|edytory|Otwarta grupa ma przyciski ołówek | kosz zamiast ⋮ (nazwa, usuwanie z „Cofnij”), dotknięcie wiersza nadal zwija; usunięcie ostatniego wpisu usuwa grupę
 50|ok|3.4.0|ustawienia|Wygląd: Krój z samą nazwą czcionki i Rozmiar
 51|ok|3.4.0|okna|Każde usuwanie (snippet, blok, grupa, motyw, rozszerzenie, repozytorium, folder) pyta „Czy na pewno usunąć „…”?” z przyciskami Nie | Tak (czerwony)
-52|n|3.4.0|okna|Każde usuwanie ma to samo okno: „Czy na pewno usunąć?” i w następnym wierszu „Tej operacji nie można cofnąć.” (grupa: „Możesz to cofnąć zaraz po usunięciu.”), bez pustych linii i kart; rozszerzenie dopisuje tylko utratę zmian i wyłączane rozszerzenia
+52|ok|3.4.0|okna|Każde usuwanie ma to samo okno: „Czy na pewno usunąć?” i w następnym wierszu „Tej operacji nie można cofnąć.” (grupa: „Możesz to cofnąć zaraz po usunięciu.”), bez pustych linii i kart; rozszerzenie dopisuje tylko utratę zmian i wyłączane rozszerzenia
+53|n|3.4.0|edytory|Snippety i bloki: otwarta grupa ma zamiast strzałki przycisk dzielony kosz | strzałka z listą: Usuń grupę (czerwone), Zmień nazwę grupy, Dodaj blok kodu / skrót Emmet (formularz z tym językiem i grupą); dotknięcie wiersza zwija
+54|n|3.4.0|edytory|Wpis zapisany bez grupy trafia do „Ogólne”; tę grupę można usunąć i nazwać inaczej, a wpisane „Ogólne” nie tworzy drugiej
+55|n|3.4.0|edytory|Strzałka języka i grupy obraca się przy rozwijaniu i zwijaniu, przycisk dzielony pojawia się płynnie

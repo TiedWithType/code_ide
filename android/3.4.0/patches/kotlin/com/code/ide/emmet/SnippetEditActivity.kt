@@ -123,7 +123,7 @@ abstract class SnippetEditActivity : Screen() {
         }
         groupAdapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, ArrayList())
         groupEdit.setAdapter(groupAdapter)
-        groupEdit.setText(existing?.group ?: intent.getStringExtra("group") ?: "")
+        groupEdit.setText(existing?.let { SnippetText.groupLabel(this, it.group) } ?: intent.getStringExtra("group") ?: "")
         top.addView(AppUi.labeled(groupEdit, background = screenBg),
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(10) })
         add(top, if (plugin != null) gap else 0)
@@ -208,7 +208,7 @@ abstract class SnippetEditActivity : Screen() {
 
     private fun refreshGroups() {
         groupAdapter.clear()
-        groupAdapter.addAll(data.groupNames(selectedMode(), selectedKind()))
+        groupAdapter.addAll(data.sections(selectedMode(), selectedKind()).map { SnippetText.groupLabel(this, it) })
         groupAdapter.notifyDataSetChanged()
     }
 
@@ -289,7 +289,9 @@ abstract class SnippetEditActivity : Screen() {
         saveButton.text = t("save")
     }
 
-    private fun signature() = selectedMode() + "\u0000" + selectedKind() + "\u0000" + SnippetData.cleanGroup(groupEdit.text.toString()) +
+    protected fun groupValue() = SnippetText.groupValue(this, groupEdit.text.toString())
+
+    private fun signature() = selectedMode() + "\u0000" + selectedKind() + "\u0000" + groupValue() +
         "\u0000" + keyEdit.text.toString().trim() + "\u0000" + bodyEdit.text.toString()
 
     private fun save() {
@@ -297,7 +299,7 @@ abstract class SnippetEditActivity : Screen() {
         val kind = selectedKind()
         val key = keyEdit.text.toString().trim()
         val body = bodyEdit.text.toString().replace("\r\n", "\n").replace('\r', '\n')
-        val group = SnippetData.cleanGroup(groupEdit.text.toString())
+        val group = groupValue()
         SnippetData.validateShortcut(key)?.let { keyEdit.error = t(it); keyEdit.requestFocus(); return }
         SnippetData.validateBody(body, kind)?.let { bodyEdit.error = t(it); bodyEdit.requestFocus(); return }
         SnippetData.validateGroup(group)?.let { groupEdit.error = t(it); groupEdit.requestFocus(); return }

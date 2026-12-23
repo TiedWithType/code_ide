@@ -522,7 +522,7 @@
  "snip_title": ["Emmet snippets & code blocks", "Snippety Emmet i bloki kodu"],
  "snip_undo": ["Undo", "Cofnij"],
  "snip_undo_stale": ["Cannot undo – the list has changed since then", "Nie można cofnąć – lista zmieniła się od tego czasu"],
- "snip_ungrouped": ["Ungrouped", "Bez grupy"],
+ "snip_ungrouped": ["General", "Ogólne"],
  "snip_warn_fields": ["Outside {…} or […] this field becomes a wrong tag (e.g. <1>). Write h1{${1:field}${0}} instead of h1>${1:field}${0}.", "Poza {…} lub […] to pole stanie się błędnym znacznikiem (np. <1>). Zapisz h1{${1:pole}${0}} zamiast h1>${1:pole}${0}."],
  "storage_all_files": ["Access to all files", "Dostęp do wszystkich plików"],
  "storage_all_files_off": ["Not allowed – tap to allow in system settings", "Brak – dotknij, by przyznać w ustawieniach systemu"],

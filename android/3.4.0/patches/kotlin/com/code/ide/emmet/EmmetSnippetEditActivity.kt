@@ -43,7 +43,7 @@ class EmmetSnippetEditActivity : SnippetEditActivity() {
         val seq = ++previewSeq
         val next = data.copy()
         origKey?.let { next.remove(origMode, it) }
-        next.put(mode, key, body, SnippetData.cleanGroup(groupEdit.text.toString()), SnippetData.KIND_EMMET)
+        next.put(mode, key, body, groupValue(), SnippetData.KIND_EMMET)
         // Skrót ze zmiennymi: podgląd rozwija treść z oznaczonymi zmiennymi pod osobną nazwą, nie przez dopasowanie
         // skrótu (znacznik zawiera litery, które mogą być separatorem w skrócie, np. „x” w `tbl:<cols>x<rows>`).
         // Liczba powtórzeń (`*<n>`) dostaje 2.

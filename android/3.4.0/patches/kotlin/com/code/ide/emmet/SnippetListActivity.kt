@@ -29,7 +29,7 @@ import com.code.ide.ui.Ui
  * Lista wpisów jednego rodzaju, własnych i z włączonych pluginów ([EmmetSnippetsActivity] – skróty Emmet, [CodeBlocksActivity] – bloki kodu).
  * Jeden przewijany ekran w stylu akordeonu: języki z wpisami → grupy → wpisy, każdy poziom rozwijany dotknięciem.
  * Na start pusto: języki i grupy pojawiają się z pierwszym wpisem; jedyny język (i jego jedyna grupa) jest otwarty,
- * nowo powstały język lub grupa (po dodaniu wpisu) otwiera się sama. Otwarta grupa ma przyciski: nazwa | usuń. Wpis z pluginu ma przy skrócie nazwę
+ * nowo powstały język lub grupa (po dodaniu wpisu) otwiera się sama. Otwarta grupa ma zamiast strzałki przycisk dzielony: usuń | lista akcji. Wpis z pluginu ma przy skrócie nazwę
  * pluginu, a tylko do odczytu otwiera podgląd i nie daje się zmienić.
  */
 abstract class SnippetListActivity : Screen() {
@@ -47,9 +47,11 @@ abstract class SnippetListActivity : Screen() {
         var level = 0
         /** Wiersz rozwijany: null – zwykły, true/false – otwarty/zamknięty (strzałka). */
         var open: Boolean? = null
-        /** Przyciski wiersza: zmiana nazwy | usunięcie. */
-        var rename: (() -> Unit)? = null
-        var delete: () -> Unit = {}
+        /** Klucz wiersza rozwijanego – po nim animuje się strzałka. */
+        var id = ""
+        /** Otwarta grupa: usunięcie i pozostałe akcje (przycisk dzielony zamiast strzałki). */
+        var delete: (() -> Unit)? = null
+        var actions: List<AppUi.Choice> = emptyList()
         var click: (() -> Unit)? = null
         var longClick: (() -> Unit)? = null
     }
@@ -70,6 +72,9 @@ abstract class SnippetListActivity : Screen() {
     /** Języki i grupy zwinięte w wynikach szukania (na start wszystko rozwinięte); nowe zapytanie rozwija je znowu. */
     private val folded = HashSet<String>()
     private lateinit var search: View
+    /** Właśnie dotknięty wiersz: jego strzałka obraca się przy najbliższym rysowaniu (lista tworzy widoki od nowa). */
+    private var flipped = ""
+    private var flippedAt = 0L
     private val rows = ArrayList<Row>()
     private lateinit var adapter: Adapter
     private lateinit var undoBar: LinearLayout
@@ -169,11 +174,11 @@ abstract class SnippetListActivity : Screen() {
     private fun groupId(m: String, g: String) = m + "\u0001" + g
 
     private fun summary(m: String) =
-        SnippetText.summary(this, shown.count(m, kind, null), shown.groupNames(m, kind).size)
+        SnippetText.summary(this, shown.count(m, kind, null), shown.sections(m, kind).size)
 
-    /** Grupy języka w kolejności wyświetlania („bez grupy” na początku, gdy ma wpisy). */
-    private fun sections(m: String, d: SnippetData = data): List<String> =
-        (if (d.count(m, kind, "") > 0) listOf("") else emptyList()) + d.groupNames(m, kind)
+    private fun sections(m: String, d: SnippetData = data): List<String> = d.sections(m, kind)
+
+    private fun toggled(id: String) { flipped = id; flippedAt = android.os.SystemClock.uptimeMillis(); show() }
 
     /** Szukanie: rozwinięte, dopóki nie zwinięte dotknięciem; bez zapytania – zapamiętany stan [opened]. */
     private fun isOpen(id: String, opened: Set<String>) = if (query.isBlank()) id in opened else id !in folded
@@ -200,9 +205,10 @@ abstract class SnippetListActivity : Screen() {
             val langOpen = isOpen(m, openLangs)
             row(R_ITEM, label, summary(m)).apply {
                 open = langOpen
+                id = m
                 click = {
                     if (query.isNotBlank()) fold(m) else if (!openLangs.remove(m)) { openLang(m); focusMode = m; focusGroup = "" }
-                    show()
+                    toggled(m)
                 }
             }
             if (!langOpen) continue
@@ -219,17 +225,21 @@ abstract class SnippetListActivity : Screen() {
     private fun addGroup(m: String, g: String) {
         val id = groupId(m, g)
         val groupOpen = isOpen(id, openGroups)
-        row(R_ITEM, if (g.isEmpty()) t("ungrouped") else g, SnippetText.snippets(this, shown.count(m, kind, g))).apply {
+        row(R_ITEM, SnippetText.groupLabel(this, g), SnippetText.snippets(this, shown.count(m, kind, g))).apply {
             level = 1
             open = groupOpen
+            this.id = id
             click = {
                 if (query.isNotBlank()) fold(id) else if (!openGroups.remove(id)) { openGroups.add(id); focusMode = m; focusGroup = g }
-                show()
+                toggled(id)
             }
             // grupa samych wpisów readonly nie ma czego zmienić ani usunąć; w wynikach szukania widać tylko część grupy
-            if (groupOpen && query.isBlank() && g.isNotEmpty() && data.countGroup(m, g, kind).let { it[0] > it[1] }) {
-                rename = { renameGroup(m, g) }
-                delete = { confirmDeleteGroup(m, g) }
+            if (groupOpen && query.isBlank() && data.countGroup(m, g, kind).let { it[0] > it[1] }) {
+                val remove = { confirmDeleteGroup(m, g) }
+                delete = remove
+                actions = listOf(AppUi.Choice(t("delete_group"), danger = true, click = remove),
+                    AppUi.Choice(t("rename_group")) { renameGroup(m, g) },
+                    AppUi.Choice(t(addKey)) { openEditor(m, null, g) })
             }
         }
         if (!groupOpen) return
@@ -271,21 +281,23 @@ abstract class SnippetListActivity : Screen() {
             setSingleLine()
             filters = arrayOf(android.text.InputFilter.LengthFilter(SnippetData.MAX_GROUP_INPUT))
             hint = t("group_name")
-            setText(g)
+            setText(SnippetText.groupLabel(this@SnippetListActivity, g))
             setSelection(text.length)
         }
         AppUi.input(this, t("rename_group"), input) { dialog ->
-            val error = rename(m, g, SnippetData.cleanGroup(input.text.toString()))
+            val error = rename(m, g, input.text.toString())
             if (error != null) input.error = t(error) else { dialog.dismiss(); rebuild() }
         }
     }
 
     /** Klucz błędu albo null. */
-    private fun rename(m: String, g: String, name: String): String? = when {
-        name.isEmpty() -> "err_required"
+    private fun rename(m: String, g: String, typed: String): String? = rename(m, g, typed, SnippetText.groupValue(this, typed))
+
+    private fun rename(m: String, g: String, typed: String, name: String): String? = when {
+        typed.isBlank() -> "err_required"
         name == g -> null
         name.length > SnippetData.MAX_GROUP_INPUT -> "err_group_long"
-        !name.equals(g, true) && data.groupNames(m, kind).any { it.equals(name, true) } -> "err_group_exists"
+        !name.equals(g, true) && sections(m).any { it.equals(name, true) } -> "err_group_exists"
         else -> try {
             val readonly = data.countGroup(m, g, kind)[1]
             EmmetSnippets.edit(this) { it.renameGroup(m, g, name, kind) }
@@ -370,16 +382,21 @@ abstract class SnippetListActivity : Screen() {
     private fun starts(i: Int): Boolean =
         i == 0 || rows[i].level == 0 && (rows[i].open == true || rows[i - 1].level > 0 || rows[i - 1].open == true)
 
-    /** Wiersz drzewa: jak wiersze Ustawień (16/13 sp, 64 dp), wcięty o poziom, ze strzałką i przyciskami grupy. */
+    /** Wiersz drzewa: jak wiersze Ustawień (16/13 sp, 64 dp), wcięty o poziom, ze strzałką; otwarta grupa ma zamiast niej przycisk dzielony. */
     private fun rowView(r: Row): View {
         val c = this
         val widgets = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        r.rename?.let { widgets.addView(AppUi.iconPair(c, Triple("ic_menu_edit", t("rename_group"), it), Triple("ic_delete", t("delete_group"), r.delete))) }
-        r.open?.let { open ->
+        val animate = r.id == flipped && r.open != null && android.os.SystemClock.uptimeMillis() - flippedAt < 400
+        val delete = r.delete
+        if (delete != null) widgets.addView(AppUi.iconSplit(c, "ic_delete", t("delete_group"), delete) { r.actions }.apply {
+            if (animate) { alpha = 0f; scaleX = 0.8f; scaleY = 0.8f; post { animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(200).start() } }
+        }) else r.open?.let { open ->
+            val to = if (open) 180f else 0f
             widgets.addView(ImageView(c).apply {
                 setImageResource(AppUi.id(c, "ic_fs_expand", "drawable"))
                 imageTintList = AppUi.tint(c)
-                rotation = if (open) 180f else 0f
+                rotation = if (animate) 180f - to else to
+                if (animate) post { animate().rotation(to).setDuration(200).start() }   // post: dopiero po dołączeniu do listy
             }, LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginStart = dp(8) })
         }
         val row = ListRows.row(c, null, r.title, r.sub, widgets.takeIf { it.childCount > 0 })

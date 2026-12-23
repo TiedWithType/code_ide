@@ -146,7 +146,7 @@ class PluginsActivity : PluginInstallActivity() {
 
     /** Jeden wiersz na język z liczbą wpisów. */
     private fun snippets(type: String, d: SnippetData, kind: String) = section(type,
-        SnippetText.languages(this, d.languages(kind)).map { (mode, label) -> label to SnippetText.summary(this, d.count(mode, kind, null), d.groupNames(mode, kind).size) })
+        SnippetText.languages(this, d.languages(kind)).map { (mode, label) -> label to SnippetText.summary(this, d.count(mode, kind, null), d.sections(mode, kind).size) })
 
     private fun confirmRemove(p: PluginStore.Plugin) {
         dialog = AppUi.confirmDelete(this, t("plugins_remove"),

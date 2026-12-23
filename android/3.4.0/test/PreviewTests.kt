@@ -112,6 +112,9 @@ fun contentPreview() {
     d.put("html", "c", "<p>", "Karty", SnippetData.KIND_TEXT)
     d.put("html", "z", "ul", "", SnippetData.KIND_EMMET)
     val before = d.copy()
+    eq("grupa domyślna: wpis bez grupy na początku listy", d.sections("html", SnippetData.KIND_EMMET), listOf("", "Karty"))
+    val general = d.copy().also { it.renameGroup("html", "", "Listy", SnippetData.KIND_EMMET); it.renameGroup("html", "Karty", "") }
+    eq("grupa domyślna: zmiana nazwy w obie strony", listOf(general["html", "z"]?.group, general["html", "a"]?.group, general.groups["html"]?.contains("")), listOf("Listy", "", false))
     d.deleteGroup("html", "Karty", true, SnippetData.KIND_EMMET)
     eq("usunięcie grupy: snippety znikają, blok i reszta zostają", d.snippets["html"]!!.keys.toList(), listOf("c", "z"))
     check("usunięcie grupy: grupa zostaje dla bloków", "Karty" in d.groupNames("html", SnippetData.KIND_TEXT)) { "brak" }

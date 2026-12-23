@@ -199,5 +199,5 @@ K/ui/Texts.kt|3.3.0 SIZE-STR: napisy z assets/texts po nazwie (AppUi.text); źr�
 android/3.3.0/patches/apply.py texts_pack|texts.json → assets/texts; w zasobach tylko napisy z manifestu i układów XML; sprawdza formaty %s/%d i nazwy użyte w Kotlinie
 K/ui/AppUi.kt pick|3.3.0 FONT-PICK: przewijane okno wyboru jednej pozycji (czcionka, podstawa motywu); inFace = napis własnym krojem
 K/ui/Screen.kt|3.4.0 AUD8: baza ekranów poza edytorem (wstecz, pasek nawigacji, t() z prefix, page, searchBar, lista wierszy)
-K/ui/AppUi.kt confirm, confirmDelete, input, search, bottomBar, iconPair|3.4.0 AUD8: pytanie tak/Anuluj, każde usuwanie = confirmDelete (Nie/Tak), iconPair = dwie akcje wiersza, okno jednego pola (Enter = przycisk), pole wyszukiwania, dolny pasek (główny przycisk + Choice), select = pole wyboru w ramce
+K/ui/AppUi.kt confirm, confirmDelete, input, search, bottomBar, iconSplit|3.4.0 AUD8: pytanie tak/Anuluj, każde usuwanie = confirmDelete (Nie/Tak), iconSplit = przycisk dzielony w wierszu listy, okno jednego pola (Enter = przycisk), pole wyszukiwania, dolny pasek (główny przycisk + Choice), select = pole wyboru w ramce
 K/emmet/SnippetData.kt matching|3.4.0 SNIP-SEARCH: wpisy jednego rodzaju pasujące do zapytania; lista w SnippetListActivity.show()
