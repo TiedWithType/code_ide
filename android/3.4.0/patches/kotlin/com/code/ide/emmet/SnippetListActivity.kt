@@ -29,7 +29,7 @@ import com.code.ide.ui.Ui
  * Lista wpisów jednego rodzaju, własnych i z włączonych pluginów ([EmmetSnippetsActivity] – skróty Emmet, [CodeBlocksActivity] – bloki kodu).
  * Jeden przewijany ekran w stylu akordeonu: języki z wpisami → grupy → wpisy, każdy poziom rozwijany dotknięciem.
  * Na start pusto: języki i grupy pojawiają się z pierwszym wpisem; jedyny język (i jego jedyna grupa) jest otwarty,
- * nowo powstały język lub grupa (po dodaniu wpisu) otwiera się sama. Otwarta grupa ma zamiast strzałki przycisk dzielony: usuń | lista akcji. Wpis z pluginu ma przy skrócie nazwę
+ * nowo powstały język lub grupa (po dodaniu wpisu) otwiera się sama. Otwarta grupa ma zamiast strzałki przycisk dzielony: dodaj | usuń, zmień nazwę. Wpis z pluginu ma przy skrócie nazwę
  * pluginu, a tylko do odczytu otwiera podgląd i nie daje się zmienić.
  */
 abstract class SnippetListActivity : Screen() {
@@ -49,8 +49,8 @@ abstract class SnippetListActivity : Screen() {
         var open: Boolean? = null
         /** Klucz wiersza rozwijanego – po nim animuje się strzałka. */
         var id = ""
-        /** Otwarta grupa: usunięcie i pozostałe akcje (przycisk dzielony zamiast strzałki). */
-        var delete: (() -> Unit)? = null
+        /** Otwarta grupa: nowy wpis w niej i pozostałe akcje (przycisk dzielony zamiast strzałki). */
+        var add: (() -> Unit)? = null
         var actions: List<AppUi.Choice> = emptyList()
         var click: (() -> Unit)? = null
         var longClick: (() -> Unit)? = null
@@ -235,11 +235,9 @@ abstract class SnippetListActivity : Screen() {
             }
             // grupa samych wpisów readonly nie ma czego zmienić ani usunąć; w wynikach szukania widać tylko część grupy
             if (groupOpen && query.isBlank() && data.countGroup(m, g, kind).let { it[0] > it[1] }) {
-                val remove = { confirmDeleteGroup(m, g) }
-                delete = remove
-                actions = listOf(AppUi.Choice(t("delete_group"), danger = true, click = remove),
-                    AppUi.Choice(t("rename_group")) { renameGroup(m, g) },
-                    AppUi.Choice(t(addKey)) { openEditor(m, null, g) })
+                add = { openEditor(m, null, g) }
+                actions = listOf(AppUi.Choice(t("delete_group"), danger = true) { confirmDeleteGroup(m, g) },
+                    AppUi.Choice(t("rename_group")) { renameGroup(m, g) })
             }
         }
         if (!groupOpen) return
@@ -387,8 +385,8 @@ abstract class SnippetListActivity : Screen() {
         val c = this
         val widgets = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val animate = r.id == flipped && r.open != null && android.os.SystemClock.uptimeMillis() - flippedAt < 400
-        val delete = r.delete
-        if (delete != null) widgets.addView(AppUi.iconSplit(c, "ic_delete", t("delete_group"), delete) { r.actions }.apply {
+        val add = r.add
+        if (add != null) widgets.addView(AppUi.iconSplit(c, "ic_menu_add_snippet", t(addKey), add) { r.actions }.apply {
             if (animate) { alpha = 0f; scaleX = 0.8f; scaleY = 0.8f; post { animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(200).start() } }
         }) else r.open?.let { open ->
             val to = if (open) 180f else 0f

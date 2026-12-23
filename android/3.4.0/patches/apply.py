@@ -392,7 +392,7 @@ def drop_old_views(R):
 
 
 def snippet_views(R):
-    """SNIP-UI (3.4.0): „1 wzorzec, 2 wzorce, 12 wzorców” zamiast snippetów (wspólne dla list Emmet i bloków) i ikona kosza."""
+    """SNIP-UI (3.4.0): „1 wzorzec, 2 wzorce, 12 wzorców” zamiast snippetów (wspólne dla list Emmet i bloków)."""
     for d, words in (('values', {'snippets': 'patterns', 'snippet': 'pattern'}),
                      ('values-pl', {'snippetów': 'wzorców', 'snippety': 'wzorce', 'snippetu': 'wzorca', 'snippet': 'wzorzec'})):
         f = R/'res'/d/'plurals.xml'; s = rd(f)
@@ -400,9 +400,6 @@ def snippet_views(R):
         part, n = re.subn(r'%d (\w+)', lambda m: '%d ' + words[m.group(1)], s[a:b])
         assert n == len(words), f'{d}: snip_n_snippets {n}'
         wr(f, s[:a] + part + s[b:])
-    wr(R/'res/drawable/ic_delete.xml', '<?xml version="1.0" encoding="utf-8"?>\n<vector xmlns:android="http://schemas.android.com/apk/res/android" '
-       'android:width="22dp" android:height="22dp" android:viewportWidth="24" android:viewportHeight="24">\n    <path android:fillColor="#ff000000" '
-       'android:pathData="M6,19c0,1.1 0.9,2 2,2h8c1.1,0 2,-0.9 2,-2V7H6v12zM19,4h-3.5l-1,-1h-5l-1,1H5v2h14V4z"/>\n</vector>\n')   # Material Icons „delete”
 
 
 def main(root, patch):

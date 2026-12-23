@@ -228,18 +228,18 @@ object AppUi {
         setOnClickListener { turn(10000); dropdown(this, choices().sortedByDescending { it.danger }) { turn(0) } }
     }
 
-    /** Przycisk dzielony w wierszu listy: ikona [icon] = usunięcie (na czerwono), strzałka rozwija [choices]. */
+    /** Przycisk dzielony w wierszu listy: ikona [icon] = główna akcja, strzałka rozwija [choices]. */
     fun iconSplit(c: Context, icon: String, label: String, click: () -> Unit, choices: () -> List<Choice>) = android.widget.LinearLayout(c).apply {
         addView(android.widget.ImageButton(c).apply {
-            background = buttonShape(c, BTN_DESTRUCTIVE, left = true, right = false)
+            background = buttonShape(c, BTN_PRIMARY, left = true, right = false)
             setImageResource(id(c, icon, "drawable"))
-            imageTintList = android.content.res.ColorStateList.valueOf(ON_ERROR)
+            imageTintList = android.content.res.ColorStateList.valueOf(Color.WHITE)
             scaleType = android.widget.ImageView.ScaleType.CENTER
             setPadding(0, 0, 0, 0)
             contentDescription = label
             setOnClickListener { click() }
         }, android.widget.LinearLayout.LayoutParams(Ui.dp(c, 44), Ui.dp(c, 40)))
-        addView(chevron(c, BTN_DESTRUCTIVE, choices))
+        addView(chevron(c, BTN_PRIMARY, choices))
         for (i in 0 until childCount) getChildAt(i).isFocusable = false   // w ListView przycisk z fokusem blokuje dotknięcie wiersza
     }
 
