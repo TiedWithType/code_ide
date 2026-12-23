@@ -1,113 +1,167 @@
 {
- "last_commit": "4aabcc6",
- "current_commit": "b0ea96f",
+ "last_commit": "b0ea96f",
+ "current_commit": "",
  "step_0": {
-  "desc": "SIZE-STR (3.3.0): teksty z resources.arsc do skompresowanego zasobu, szacunek −55–65 KB w APK (duża przebudowa; z AUD6) – napisy w patches/texts.json i assets/texts, z SIZE-R razem −65 KB",
+  "desc": "TIDY2 (3.4.0, audyt 3.3.0): nieużywane funkcje (Document: isDropbox, getEncoding, usesBOM…; Token.tokenToString, SideDrawer.openDrawer, Theme.getStyles…) oraz odczyt i zapis spisów pluginów poza wątkiem interfejsu || zrobione: usunięte ~25 funkcji/klas, tabela dawnych kodowań, puste okno „Wczytywanie”, 23 importy; spisy czyta i zapisuje wątek PluginCatalogFiles (PluginRepos.load); dex 735144 → 733920 B, testy hosta OK (2278)",
   "done": true,
-  "source": "owner 2026-12-22 („2 przenieś do 3.3.0”)",
-  "release": "3.3.0"
+  "source": "owner 2026-12-22 (wybór kroków 3.4.0)",
+  "release": "3.4.0"
  },
  "step_1": {
-  "desc": "SIZE-R (3.3.0): classes.dex i classes2.dex (klasy R), szacunek −4–5 KB (z AUD6) – jeden classes.dex, numery zasobów wpisane przy kompilacji",
+  "desc": "AUD8 (3.4.0): audyt kodu pod kątem wspólnych widoków sterowanych flagami (listy, ekrany edycji, okna wyboru, wiersze) – raport z szacunkiem rozmiaru i kolejnością; wdrożenie po wyborze właściciela || raport gotowy (Audyt-widokow-3.4.0-raport.md, wysłany właścicielowi): etapy 1–5 zmierzone na kopiach razem 733920 → 728848 B dex (−2,4 KB po kompresji), etap 6 = pole wyszukiwania + okno jednego pola + pasek przycisków (razem ze SNIP-SEARCH), etap 7 = CP1; app_name nie ma w texts.json (nazwa wprost); właściciel wybrał etapy 1–6 – wdrożone: ui/Screen.kt (baza ekranów), AppUi.confirm/input/search/bottomBar, Ui.onText, ListRows.iconButton; testy hosta OK (2281), na telefonie niesprawdzone",
   "done": true,
-  "source": "owner 2026-12-22 („2 przenieś do 3.3.0”)",
-  "release": "3.3.0"
+  "source": "owner 2026-12-22 (wybór kroków 3.4.0)",
+  "release": "3.4.0"
  },
  "step_2": {
-  "desc": "CI-HARD (3.3.0, z AUD6, niskie): build.yml – suma SHA-256 Buna przypięta w workflow i bun z npm z integralnością; emulator-smoke.yml – podpis kluczem wydania z dowolnej gałęzi (workflow_dispatch, tylko osoby z prawem zapisu); Bun 1.5.1 (544e197e…, z repo właściciela) przypięty",
+  "desc": "SNIP-SEARCH (3.4.0): wyszukiwarka w Snippetach Emmet i w Blokach kodu, każdy ekran szuka tylko u siebie; jeden wspólny widok z flagami || zrobione: SnippetData.matching + pole w SnippetListActivity (wspólna baza obu ekranów); test hosta SNIP-SEARCH, DEVICE_TESTS 3 niesprawdzone",
   "done": true,
-  "source": "audyt 3.1.0, reszta kroku AUD6 z 3.2.0",
-  "release": "3.3.0"
+  "source": "owner 2026-12-22 (wybór kroków 3.4.0)",
+  "release": "3.4.0"
  },
  "step_3": {
-  "desc": "PLUG-ORG (3.3.0): pluginy na repo we własnym katalogu z podkatalogami; scalone: snippety i bloki w jeden plugin, własne motywy z czcionkami w jeden, paczki czcionek niezwiązanych z motywami w jeden; autor Code IDE; działający stary adres docs/plugins/rare-languages.zip (linkuje do niego pomoc i opis 3.2.0)",
+  "desc": "CP1 (3.4.0): natywny wybór koloru zgodny z resztą aplikacji zamiast WebView – najpierw porównanie kosztu rozmiaru (dex kontra assets/colorpicker), potem widok w Kotlinie || CP1 (do decyzji): natywny wybór koloru zamiast WebView (assets/colorpicker/index.html 14 KB): okno Kotlin (pole SV + suwak odcienia/przezroczystości, pole tekstowe #RRGGBB/rgb()/hsl(), kontrast WCAG), bez uruchamiania WebView – start okna z ~200–600 ms (pierwsze WebView w procesie) do kilkunastu ms, mniej pamięci; koszt ~400–600 linii Kotlin + testy hosta konwersji formatów; pomiar czasu otwarcia na telefonie przed decyzją (DEVICE_TESTS). Czy ANR z 2.3.0 dotyczy wyboru koloru – nieustalone (raport ANR bez czytelnego stosu). || pomiar na kopii (dex po kompresji): samo okno +6,2 KB, okno i edytor motywu na wspólnym panelu +5,3 KB, minus 5,4 KB strony WebView → drugi wariant ≈ 0; właściciel 2026-12-22: wybór koloru odstaje od UI, poprawić → wariant wspólny (UI-FILES, step_6) || zrobione: util/ColorPanel, CssColor, ColorPickerDialog, wspólny panel w edytorze motywu, strona WebView usunięta; test hosta CssColor",
   "done": true,
-  "source": "owner 2026-12-22 (organizacja pluginów i motywów, „do 3.3.0”)",
-  "release": "3.3.0"
+  "source": "owner 2026-12-22 (wybór kroków 3.4.0)",
+  "release": "3.4.0"
  },
  "step_4": {
-  "desc": "THEME-NEW (3.3.0): Stwórz motyw otwiera od razu okno tworzenia, Anuluj nie zostawia motywu (dziś motyw powstaje w pliku przed edycją)",
+  "desc": "SIGN-SERIAL (3.4.0, audyt 3.3.0): rosnący numer w files.json (sign.py) i odrzucanie spisu starszego niż zapamiętany – ochrona przed przywróceniem starego, poprawnie podpisanego spisu || zrobione: serial w files.json i sign.py, PluginRepos odrzuca niższy niż zapamiętany (catalog_err_old); testy hosta SIGN-SERIAL; spis podpisany na nowo",
   "done": true,
-  "source": "owner 2026-12-22 (organizacja pluginów i motywów, „do 3.3.0”)",
-  "release": "3.3.0"
+  "source": "owner 2026-12-22 (wybór kroków 3.4.0)",
+  "release": "3.4.0"
  },
  "step_5": {
-  "desc": "THEME-MENU (3.3.0): nagłówek Motywy z opcjami Wybierz motyw, Stwórz motyw, Edytuj motyw; wybór i edycja to jedno okno z grupami i flagą trybu",
+  "desc": "CI-SIGN (3.4.0, audyt 3.3.0): podpis APK w osobnym jobie, który pobiera niepodpisany APK i świeże, sprawdzone sumą narzędzia – kroki z Bun/npm bez wspólnego runnera z kluczem || zrobione: build.yml = build (bez sekretów) → sign (bez checkoutu, narzędzia z sumą) → check; actionlint i próba lokalna OK, prawdziwy przebieg CI jeszcze niewykonany",
   "done": true,
-  "source": "owner 2026-12-22 (organizacja pluginów i motywów, „do 3.3.0”)",
-  "release": "3.3.0"
+  "source": "owner 2026-12-22 (wybór kroków 3.4.0)",
+  "release": "3.4.0"
  },
  "step_6": {
-  "desc": "SET-CARDS (3.3.0): Wygląd i Edytor z nagłówkami grup i ikonami, jednolicie z resztą ustawień",
+  "desc": "UI-FILES (3.4.0): wybór systemu plików, lista plików i folderów oraz wybór koloru w stylu reszty aplikacji (karty, nagłówki, przyciski, pasek ekranu); wybór koloru = CP1 (step_3) || zrobione: FileActivity na Screen, karty w liście plików, szufladzie i wyborze systemu plików; 2 układy, 3 tła i 14 id usunięte z zasobów (apply.py drop_old_views) || uwagi z telefonu 2026-12-22 wprowadzone: Otwórz bez linii ze ścieżką (ścieżka pod „..”), edytor motywu: nazwa i autor obok siebie, pola i podgląd stałe, kolory w grupach kart bez HEX, wybór koloru pod grupą; ponowny test na telefonie niewykonany",
   "done": true,
-  "source": "owner 2026-12-22 (organizacja pluginów i motywów, „do 3.3.0”)",
-  "release": "3.3.0"
+  "source": "owner 2026-12-22 (rozszerzenie 3.4.0)",
+  "release": "3.4.0"
  },
  "step_7": {
-  "desc": "PLUG-BROWSE (3.3.0): przeglądarka pluginów – wyszukiwanie, filtr rodzaju, instalacja i aktualizacje z plugins/config.json",
+  "desc": "PLUG-UI (3.4.0): audyt i raport – pluginy zmieniające wygląd całej aplikacji (czcionka, ikony, kolory, ikona aplikacji); obecny wygląd jako wbudowany plugin bez możliwości wyłączenia (persist: true); propozycje rozwiązań i szacunek kosztu rozmiaru APK; wdrożenie po wyborze właściciela || raport wysłany 2026-12-22 (Audyt-pluginy-wygladu-3.4.0-raport.md): polecany wariant B (ResourcesLoader, ok. +6 KB APK), ikona aplikacji pominięta; właściciel 2026-12-23: rezygnujemy z podmiany zasobów, bez wdrożenia",
   "done": true,
-  "source": "owner 2026-12-22 (odpowiedzi do planu 3.3.0)",
-  "release": "3.3.0"
+  "source": "owner 2026-12-22 (rozszerzenie 3.4.0)",
+  "release": "3.4.0"
  },
  "step_8": {
-  "desc": "PLUG-REPOS (3.3.0): repozytoria innych autorów na osobnym ekranie, ten sam układ i config.json (nazwa, autor, ścieżka do ZIP)",
+  "desc": "NERD-FONTS (3.4.0): ładowanie czcionek Nerd Fonts w pluginach i motywach wpisem z prefiksem nerdfonts: (tak jak google:) – pobranie z postępem przy instalacji pluginu, sprawdzenie pliku, usuwanie nieużywanych",
   "done": true,
-  "source": "owner 2026-12-22 (odpowiedzi do planu 3.3.0)",
-  "release": "3.3.0"
+  "source": "owner 2026-12-22 (rozszerzenie 3.4.0, punkty 3-5)",
+  "release": "3.4.0"
  },
  "step_9": {
-  "desc": "PLUG-DOC (3.3.0): opis manifestu i własnego repozytorium w plugins/README.md i Pomocy (bez pola pluginów wbudowanych), szablon z wpisami zastępczymi zamiast example",
+  "desc": "PLUG-VER (3.4.0): wersja wbudowanych pluginów zawsze równa wersji aplikacji (wpisywana przy budowaniu przez apply.py, nie ręcznie w manifeście)",
   "done": true,
-  "source": "owner 2026-12-22 (odpowiedzi do planu 3.3.0)",
-  "release": "3.3.0"
+  "source": "owner 2026-12-22 (rozszerzenie 3.4.0, punkty 3-5)",
+  "release": "3.4.0"
  },
  "step_10": {
-  "desc": "FONT-PICK (3.3.0): wybór czcionki w osobnym oknie zamiast długiej listy rozwijanej, wspólnym dla Wyglądu i edytora motywu (nazwy własnym krojem); to samo okno dla Na podstawie",
+  "desc": "PLUG-MIN (3.4.0): zasoby ładowane przez pluginy minifikowane (JSON, XML), czcionki odchudzane – parametrami API, jeśli pozwala, albo po stronie repozytorium skryptem w Pythonie (razem z sign.py) || zrobione: sign.py robi pack.zip (JSON/XML bez komentarzy i wcięć, --slim-fonts dla plików czcionek), aplikacja pobiera jeden plik z SHA-256; czcionki Google z parametrem text= (tylko potrzebne znaki); potwierdzone na telefonie 2026-12-23 (27)",
   "done": true,
-  "source": "owner 2026-12-22 (zrzut ekranu Wyglądu)",
-  "release": "3.3.0"
+  "source": "owner 2026-12-22 (rozszerzenie 3.4.0, punkty 3-5)",
+  "release": "3.4.0"
  },
  "step_11": {
-  "desc": "OPT-TEXT (3.3.0): jednolite nazwy i opisy opcji w Ustawieniach, skrótach i arkuszu Więcej (EN i PL), Pomoc",
-  "done": true,
-  "source": "owner 2026-12-22 (raport opcji i makieta zaakceptowane)",
-  "release": "3.3.0"
- },
- "step_12": {
-  "desc": "OPT-ICON (3.3.0): ikony według znaczenia – Wygląd, Aktualizacje, skróty specjalne, przeglądarka pluginów (rodzaj zawartości), Struktura pliku",
-  "done": true,
-  "source": "owner 2026-12-22 (raport opcji i makieta zaakceptowane)",
-  "release": "3.3.0"
- },
- "step_13": {
-  "desc": "EOL1 (3.3.0): końce linii Jak w pliku jako domyślne – zapis nie zmienia CR+LF i CR na LF; testy hosta",
-  "done": true,
-  "source": "owner 2026-12-22 (raport opcji i makieta zaakceptowane)",
-  "release": "3.3.0"
- },
- "step_14": {
-  "desc": "SET-ALIGN (3.3.0): liczby, wartości i strzałki w Ustawieniach przy prawej krawędzi, nazwa opcji ma pierwszeństwo, za długa wartość kończy się …",
-  "done": true,
-  "source": "owner 2026-12-22 (zrzuty Aktualizacji i Edytora)",
-  "release": "3.3.0"
- },
- "step_15": {
-  "desc": "PLUG-SIGN (3.3.0): certyfikat code_ide.crt, zgoda na odcisk, podpis config.json i SHA-256 ZIP-ów przed odczytem repozytorium",
-  "done": true,
-  "source": "owner 2026-12-22 (wariant B)",
-  "release": "3.3.0"
- },
- "step_16": {
-  "desc": "PLUG-SIMPLE (3.3.0): repozytorium bez ZIP-ów i ścieżek – config.json z nazwą, opisem, podpisem i zapasowym autorem, manifesty w podfolderach, files.json ze skryptu sign.py; import ZIP z ostrzeżeniem o ryzyku",
+  "desc": "EXT-NAME (3.4.0): nazwa Pluginy → Rozszerzenia (EN Extensions) w interfejsie, pomocy i README; kod, foldery plugins/ i format bez zmian",
   "done": true,
   "source": "owner 2026-12-22",
-  "release": "3.3.0"
+  "release": "3.4.0"
+ },
+ "step_12": {
+  "desc": "SYNTAX-BUNDLE (3.4.0): składnie spoza rodziny web wyjęte z APK do rozszerzenia Syntax Bundle (plugins/syntax/syntax-bundle, 179 trybów, do pobrania z repozytorium); aplikacja proponuje instalację przy otwarciu takiego pliku; Transact-SQL zostaje w APK dla ColdFusion z Rare languages || potwierdzone na telefonie 2026-12-23 (21–23)",
+  "done": true,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "step_13": {
+  "desc": "EXT-UI (3.4.0): jeden przełącznik (lista główna), szczegóły rozszerzenia w kartach z ikonami i usuwaniem przed zawartością, okna w formie kart (wspólny widok), ikony edytowalny/tylko do odczytu przy motywach || potwierdzone na telefonie 2026-12-23 (24–25)",
+  "done": true,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "step_14": {
+  "desc": "EXT-FLAGS (3.4.0): canDelete i canDisable zamiast dotychczasowej flagi wbudowanych rozszerzeń; obie false dla Code IDE Themes i Fonts; z obcych ZIP-ów ignorowane || potwierdzone na telefonie 2026-12-23 (26)",
+  "done": true,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "step_15": {
+  "desc": "EMMET-EXT (3.4.0): ocena przeniesienia emmet.js do wbudowanego rozszerzenia || ocena: nie przenosić – zysk w APK 0 B (plik i tak w APK, 30 KB po kompresji), a rozszerzenia celowo nie zawierają kodu, więc trzeba by dodać rodzaj „skrypt” tylko dla zaufanych; decyzja właściciela otwarta",
+  "done": true,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "step_16": {
+  "desc": "EXT-NAMES (3.4.0): Embedded Themes (13 motywów) i Embedded Fonts, 4 podobne motywy do Theme Collection 1.1 (z czcionek tylko Fira Code), Syntax Bundle → Base Syntax, Rare languages + Transact-SQL → Extra Syntax 2.0, przeniesienie zapisanych odwołań || potwierdzone na telefonie 2026-12-23 (28, 31, 32)",
+  "done": true,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
  },
  "step_17": {
-  "desc": "AUD7 (3.3.0): poprawki z audytu – nazwa pliku spisu z pełnego skrótu adresu, `..`/%2e w adresie odrzucane, wyścig odświeżania ze zgodą, obrót przeglądarki pluginów, limit czasu spisu, prawdziwy powód błędu pobierania, sekrety CI jawnie, sign.py szuka klucza w całym repo",
+  "desc": "EXT-UI2 (3.4.0): szczegóły rozszerzenia bez ikon motywów i opisów czcionek, snippety i bloki z samą liczbą; jednorazowe okno o Base Syntax zamiast propozycji przy pliku || potwierdzone na telefonie 2026-12-23 (29, 30)",
   "done": true,
-  "source": "audyt 2026-12-22",
-  "release": "3.3.0"
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "step_18": {
+  "desc": "EXT-BIN (3.4.0): paczki repozytorium jako pack.bin (zlib z CIDP, skompilowane składnie; 252 KB zamiast 426 KB), format wspólny w plugins/sign.py; gałąź extensions-test || potwierdzone na telefonie 2026-12-23 (34)",
+  "done": true,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "step_19": {
+  "desc": "REPO-SWITCH (3.4.0): przełącznik przy repozytorium, usuwanie w jego oknie; większy odstęp nad przyciskami we wszystkich oknach || potwierdzone na telefonie 2026-12-23 (33, 35)",
+  "done": true,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "step_20": {
+  "desc": "WIN-CARDS (3.4.0): karty we wszystkich oknach z listą: Zmień składnię, Struktura pliku, wybór czcionki, podstawy motywu, klawisza i przeglądarki (wspólny ListRows.DialogAdapter) || potwierdzone na telefonie 2026-12-23 (36)",
+  "done": true,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "step_21": {
+  "desc": "SPLIT-BTN (3.4.0): przyciski dzielone we wszystkich oknach i na dolnych paskach (AppUi.splitButtons, bottomBar, more), Usuń skrót i Przywróć domyślny na liście, Szukaj w oknie Zmień składnię, czcionka motywu jako pole wyboru || potwierdzone na telefonie 2026-12-23 (37–45)",
+  "done": true,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "step_22": {
+  "desc": "SNIP-UI (3.4.0): jednolite pola wyboru, wspólne okno języka ze składnią, wzorce i grupy w opisach, przyciski grupy, pusta grupa znika, Krój i Rozmiar, usuwanie z pytaniem Nie/Tak || potwierdzone na telefonie 2026-12-23 (46–51)",
+  "done": true,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "step_23": {
+  "desc": "DEL-WIN (3.4.0): jedno okno usuwania, dwa krótkie zdania bez pustych linii i kart || potwierdzone na telefonie 2026-12-23 (52)",
+  "done": true,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "step_24": {
+  "desc": "GRP-SPLIT (3.4.0): przycisk dzielony w otwartej grupie zamiast strzałki, grupa domyślna Ogólne, animowana strzałka || potwierdzone na telefonie 2026-12-23 (53–55)",
+  "done": true,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "step_25": {
+  "desc": "THEME-APP (3.4.0): dotychczasowy osobny motyw aplikacji Tokyo Night jako jeden z Embedded Themes (14 motywów), zapisany wybór przeniesiony || kod gotowy, czeka na test na telefonie (56)",
+  "done": true,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "step_26": {
+  "desc": "AUD9 (3.4.0): opis wydania, audyt przed wydaniem i porównanie rozmiaru z 3.3.0 – audyt A, B+C, D: 0 błędów krytycznych w kodzie; naprawione: autor Code IDE tylko z oficjalnym certyfikatem, uwaga o zastępowanym rozszerzeniu, liczby w kolorze, pusta nazwa pliku, bramka wersji opisu, suma podpisanego APK, 3 martwe napisy i 7 importów; APK 732 607 → ok. 597 000 B; testy 56 i 57 ok",
+  "done": true,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
  },
  "progress": 100
 }
