@@ -137,7 +137,7 @@ abstract class PluginInstallActivity : FileTransferActivity() {
             old?.let { t("plugins_installed_version", it.manifest.version) },
             Plugins.store(this).missing(s).takeIf { it.isNotEmpty() }?.let { t("plugins_will_miss", it.sorted().joinToString()) },
             Plugins.store(this).dependents(s).takeIf { it.isNotEmpty() }?.let(::alsoOff),
-            t("plugins_import_risk").takeIf { !described })
+            skipped(m = s.content), t("plugins_import_risk").takeIf { !described })
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8), 0, dp(8), 0) }
         if (s.conflicts.isNotEmpty()) {
             if (replace == null) replace = old?.state?.replaces?.isNotEmpty() == true   // aktualizacja: jak poprzednio
@@ -164,6 +164,13 @@ abstract class PluginInstallActivity : FileTransferActivity() {
             .setOnCancelListener { drop(applicationContext) })
     }
 
+    /** Pominięte błędne elementy z powodami (pierwsze [MAX_REASONS]) albo null. */
+    private fun skipped(m: PluginContent): String? {
+        if (m.problems.isEmpty()) return null
+        val lines = m.problems.entries.take(MAX_REASONS).map { (key, e) -> "• " + key.substringAfter('/').removeSuffix("#") + ": " + reason(this, e) }
+        return t("plugins_skipped", m.problems.size) + "\n" + lines.joinToString("\n") + if (m.problems.size > MAX_REASONS) "\n…" else ""
+    }
+
     /** Czcionki Google pobierane i sprawdzane przed instalacją, żeby po niej od razu działały; bez nich – instalacja od razu. */
     private fun install(s: PluginStore.Staged) {
         val missing = Plugins.googleFonts(s.content).filter { GoogleFonts.typeface(this, it) == null }
@@ -187,12 +194,27 @@ abstract class PluginInstallActivity : FileTransferActivity() {
             }
             Ui.main.post {
                 f.finished = true
+                val empty = fetching === f && !skipBroken(f)
                 when {
-                    fetching === f -> live?.run { dialog?.dismiss(); dialog = null; takeResult() } ?: drop(app)
+                    fetching === f || empty -> live?.run { dialog?.dismiss(); dialog = null; takeResult() } ?: run { drop(app); error = null }
                     fetching == null -> ThemeFonts.deleteUnused(app, all)   // anulowane w trakcie: bez pobranych już czcionek
                 }
             }
         }, "PluginFonts").start()
+    }
+
+    /** Czcionki, których na pewno nie ma, są pomijane bez pytania; w [Fetch.failed] zostają te do ponowienia. False = nic by nie zostało. */
+    private fun skipBroken(f: Fetch): Boolean {
+        val broken = f.failed.filter { GoogleFonts.permanent(it.second) }.associate { (s, e) -> s.fileName to e }
+        if (broken.isEmpty()) return true
+        f.failed.removeAll { it.first.fileName in broken }
+        val bad = f.staged.content.manifest.fonts.mapNotNull { (label, entry) ->
+            broken[GoogleFonts.parse(entry)?.fileName]?.let { label to PluginArchive.fontError(entry, it) }
+        }.toMap()
+        if (f.staged.skipFonts(bad)) return true
+        drop(applicationContext)
+        error = message(applicationContext, bad.values.first())
+        return false
     }
 
     private fun showFetch(f: Fetch) {
@@ -234,7 +256,10 @@ abstract class PluginInstallActivity : FileTransferActivity() {
         staged = null; fetching = null
         try {
             Plugins.commit(this, s, replace == true, keepEdits)
-            toast(t("plugins_done", s.content.manifest.name))
+            val done = t("plugins_done", s.content.manifest.name)
+            // wcześniej wymienione w oknie przed instalacją; tu dochodzą te, których nie ma na serwerze
+            val bad = s.content.problems.keys.map { it.substringAfter('/').removeSuffix("#") }
+            toast(if (bad.isEmpty()) done else done + "\n" + t("plugins_skipped", bad.size) + " " + bad.take(MAX_REASONS).joinToString() + if (bad.size > MAX_REASONS) "…" else "")
         } catch (e: IOException) { AppLog.e("CodeIDE", "pluginy", e); toast(t("plugins_save_failed")) }
         rebuild()
     }
@@ -249,6 +274,7 @@ abstract class PluginInstallActivity : FileTransferActivity() {
         private var job: Job? = null
         private var staged: PluginStore.Staged? = null
         private var error: String? = null
+        private const val MAX_REASONS = 5
         /** [staged] pochodzi z przeglądarki, która pokazała już jego opis. */
         private var described = false
         private var fetching: Fetch? = null
@@ -275,7 +301,9 @@ abstract class PluginInstallActivity : FileTransferActivity() {
         }
 
         /** Powód odrzucenia: plik (gdy znany) i opis. */
-        fun message(c: android.content.Context, e: PluginError): String {
+        fun message(c: android.content.Context, e: PluginError): String = reason(c, e).let { if (e.file.isEmpty()) it else e.file + "\n\n" + it }
+
+        private fun reason(c: android.content.Context, e: PluginError): String {
             val d = e.detail
             val detail = when {
                 e.key == "limit" -> AppUi.text(c, "plugin_limit_" + if (d in LIMITS) d else "size")
@@ -284,8 +312,8 @@ abstract class PluginInstallActivity : FileTransferActivity() {
                 e.key == "snippets_bad" && '|' in d -> SnippetText.problem(c, d)
                 else -> d
             }
-            val text = AppUi.text(c, "plugin_err_" + e.key, detail).trim()
-            return if (e.file.isEmpty()) text else e.file + "\n\n" + text
+            val font = e.key.removePrefix("font_").takeIf { e.file.isEmpty() && it != "google" && it != e.key }?.let { r -> GoogleFonts.parse(d)?.let { GoogleFonts.reason(c, it, r) } }
+            return font ?: AppUi.text(c, "plugin_err_" + e.key, detail).trim()
         }
 
         private val LIMITS = setOf("zip", "unpacked", "entries", "themes", "syntax", "fonts", "font_size", "snippets", "snippets_total")

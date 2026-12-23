@@ -41,6 +41,22 @@ fun pluginStore() {
         fun install(bytes: ByteArray, replace: Boolean = false, keep: Boolean = false) = store.stage(bytes.inputStream(), own).also { store.commit(it, replace, keep) }.content.manifest.id
         fun clean(what: String) = check("$what: brak pozostałości na dysku", root.list().orEmpty().none { it.startsWith(".") }) { root.list().orEmpty().joinToString() }
 
+        // czcionki bez pliku na serwerze: pominięte także po restarcie i na liście motywu
+        val f1 = plugin("F", files = arrayOf("themes/t.json" to theme().replaceFirst("{", "{\"fonts\":[\"Zła\",\"Dobra\"],")),
+            fields = """"fonts":{"Dobra":"google:DM Mono","Zła":"google:Nie Ma","Hack 500":"nerdfonts:Hack:500"},"themes":{"T":"t.json"}""")
+        val f = store.stage(f1.inputStream(), own).also { st ->
+            eq("czcionki: błąd znany bez sieci", st.content.problems.keys, setOf("fonts/Hack 500"))
+            check("czcionki: zostaje coś do instalacji", st.skipFonts(mapOf("Zła" to PluginError("font_missing", detail = "google:Nie Ma"))))
+            store.commit(st, false, false)
+        }.content.manifest.id
+        store = open()
+        store.find(f)!!.content.let { eq("czcionki: po restarcie", Triple(it.manifest.fonts.keys.toList(), it.themes.values.single().fonts, it.counts["fonts"]), Triple(listOf("Dobra"), listOf("Dobra"), 1)) }
+        File(root, "$f/index.json").let { i -> i.writeText(org.json.JSONObject(i.readText()).apply { remove("skip") }.toString()) }
+        store = open()
+        eq("czcionki: instalacja bez zapisu pominiętych", store.find(f)!!.content.manifest.fonts.keys, setOf("Dobra", "Zła"))
+        store.remove(f)
+        store.stage(plugin("G", fields = """"fonts":{"Z":"google:Nie Ma"}""").inputStream(), own).let { check("czcionki: nic nie zostaje", !it.skipFonts(mapOf("Z" to PluginError("font_missing")))); store.cancel(it) }
+
         // konflikt: Scal / Zastąp, własny wpis wraca po wyłączeniu i usunięciu
             val a1 = plugin("A", files = arrayOf("snippets/s.json" to "{\"snippets\":{\"html\":{\"card\":\"article.card\",\"nowy\":\"p\"}}}", "themes/t.json" to theme()),
             fields = """"snippets":["s.json"],"themes":{"Nocny":"t.json"}""")

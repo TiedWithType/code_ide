@@ -29,6 +29,16 @@ class PluginManifest(
     fun files(): List<String> = (themes.values.map { "themes/$it" } + fonts.values.filterNot(GoogleFonts::remote).map { "fonts/$it" } +
         syntax.values.map { "syntax/$it" } + snippets.map { "snippets/$it" } + blocks.map { "blocks/$it" }).distinct()
 
+    val empty: Boolean get() = themes.isEmpty() && fonts.isEmpty() && syntax.isEmpty() && snippets.isEmpty() && blocks.isEmpty()
+
+    /** Bez elementów [skip]: `<pole>/<etykieta albo nazwa pliku>`. */
+    fun without(skip: Set<String>): PluginManifest {
+        if (skip.isEmpty()) return this
+        fun map(field: String, m: Map<String, String>) = m.filterKeys { "$field/$it" !in skip }
+        return PluginManifest(name, author, version, description, integrated, map("themes", themes), map("fonts", fonts), map("syntax", syntax),
+            snippets.filter { "snippets/$it" !in skip }, blocks.filter { "blocks/$it" !in skip })
+    }
+
     fun toJson(): String {
         val o = JSONObject().put("name", name).put("author", author).put("version", version)
         if (description.isNotEmpty()) o.put("description", description)
@@ -118,14 +128,12 @@ class PluginManifest(
                 name, author, version, description, integrated,
                 map(o, "themes") { fileName(it, "themes", "json") },
                 map(o, "fonts") {
-                    if (!GoogleFonts.remote(it.trim())) fileName(it, "fonts", "ttf", "otf", "ttc")
-                    else it.trim().also { g -> if (GoogleFonts.parse(g) == null) throw PluginError("font_google", detail = g.take(MAX_LABEL)) }
+                    if (GoogleFonts.remote(it.trim())) it.trim() else fileName(it, "fonts", "ttf", "otf", "ttc")   // wpis sprawdza PluginArchive.check
                 },
                 map(o, "syntax") { fileName(it, "syntax", "xml") },
                 list(o, "snippets"), list(o, "blocks"),
             )
-            if (m.themes.isEmpty() && m.fonts.isEmpty() && m.syntax.isEmpty() && m.snippets.isEmpty() && m.blocks.isEmpty())
-                throw PluginError("manifest_empty")
+            if (m.empty) throw PluginError("manifest_empty")
             return m
         }
 

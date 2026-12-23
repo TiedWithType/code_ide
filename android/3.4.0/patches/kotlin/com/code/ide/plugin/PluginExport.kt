@@ -124,7 +124,7 @@ object PluginExport {
         try {
             zip.outputStream().buffered().use { out -> PluginArchive.write(out, built.manifest) { built.files.getValue(it)() } }
             probe.deleteRecursively()
-            zip.inputStream().buffered().use { PluginArchive.unpack(it, probe, env) }
+            zip.inputStream().buffered().use { PluginArchive.unpack(it, probe, env).problems.values.firstOrNull()?.let { e -> throw e } }
             done = true
         } finally {
             probe.deleteRecursively()

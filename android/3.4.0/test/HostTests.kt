@@ -287,6 +287,7 @@ fun repoPlugins() {
             listed[path]?.zip(zip) { url, _ -> java.io.File(root, java.net.URI(url).path.substringAfter("/plugins/")).readBytes() }
                 ?: com.code.ide.plugin.PluginArchive.write(zip, com.code.ide.plugin.PluginManifest.parse(java.io.File(dir, "manifest.json").readText())) { java.io.File(dir, it).inputStream() }
             val c = com.code.ide.plugin.PluginArchive.unpack(zip.toByteArray().inputStream(), java.io.File(out, "p"), env)
+            check("$n: bez błędnych elementów", c.problems.isEmpty()) { c.problems.mapValues { it.value.key }.toString() }
             check("$n: bez brakujących składni", c.requires.isEmpty()) { c.requires.toString() }
             fun tree(f: java.io.File) = f.walk().filter { it.isFile }.associate { it.relativeTo(f).invariantSeparatorsPath to it.readText() }
             check("$n: każdy plik w manifeście", tree(java.io.File(out, "p")).filterKeys { it != "manifest.json" } == tree(dir).filterKeys { it != "manifest.json" })

@@ -35,6 +35,8 @@ object ThemeJson {
     ) {
         /** Pierwsza czcionka z listy (zgodność: edytor motywu, eksport starszego pola). */
         val font: String? get() = fonts.firstOrNull()
+
+        fun withFonts(fonts: List<String>) = if (fonts == this.fonts) this else Data(name, base, background, colors, author, fonts, readonly)
     }
 
     fun tokenName(slot: Int): String = Token.TOKEN_TYPES[slot]

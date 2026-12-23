@@ -77,6 +77,20 @@ object GoogleFonts {
         return Spec(family, weight, italic, nerd)
     }
 
+    /** Błąd wpisu [remote] znany bez sieci: „entry” (zapis), „missing”, „variant” (Nerd Fonts); null = trzeba spróbować pobrać. */
+    fun problem(entry: String): String? {
+        val s = parse(entry) ?: return "entry"
+        return if (s.nerd) nerdPath(s).second else null
+    }
+
+    /** Powód z [download], którego ponowienie nie zmieni: czcionki nie ma albo jej plik się nie nadaje. */
+    fun permanent(error: String): Boolean = error == "missing" || error == "variant" || error == "bad" || error == "size"
+
+    private fun nerdPath(s: Spec): Pair<String, String?> {
+        val family = NerdFonts.find(s.family) ?: return "" to "missing"
+        return family.path(s.weight, s.italic)?.let { it to null } ?: ("" to "variant")
+    }
+
     /** Usuwa pobrany plik czcionki (usunięcie motywu). */
     @JvmStatic
     fun delete(c: Context, s: Spec): Boolean {
@@ -248,7 +262,8 @@ object GoogleFonts {
 
     /** Jak [web], z repozytorium Nerd Fonts; brak rodziny albo odmiany wiadomy bez sieci. */
     private fun nerd(s: Spec, out: File): String? {
-        val path = (NerdFonts.find(s.family) ?: return "missing").path(s.weight, s.italic) ?: return "variant"
+        val (path, problem) = nerdPath(s)
+        if (problem != null) return problem
         return try { save(NerdFonts.url(path), out, maxBytes(s)) } catch (e: java.io.IOException) { AppLog.w(TAG, "Nerd Fonts", e); "offline" }
     }
 

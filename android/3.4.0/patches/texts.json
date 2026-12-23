@@ -323,6 +323,7 @@
  "plugins_removed": ["Removed: %1$s", "Usunięto: %1$s"],
  "plugins_replace": ["Replace – entries from the extension are used, mine return after it is removed", "Zastąp – działają wpisy z rozszerzenia, moje wrócą po jego usunięciu"],
  "plugins_save_failed": ["Could not save the change", "Nie udało się zapisać zmiany"],
+ "plugins_skipped": ["Invalid items skipped (%1$d):", "Pominięte błędne elementy (%1$d):"],
  "plugins_snippets": ["Emmet snippets", "Snippety Emmet"],
  "plugins_summary": ["Themes, fonts, syntax modes, snippets and code blocks", "Motywy, czcionki, składnie, snippety i bloki kodu"],
  "plugins_syntax": ["Syntax modes", "Składnie"],

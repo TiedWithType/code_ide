@@ -57,7 +57,16 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
     }
 
     /** Sprawdzony, jeszcze niezainstalowany plugin: pytania o konflikt, starszą wersję i zmiany użytkownika przed [commit]. */
-    class Staged(internal val dir: File, val content: PluginContent, val previous: Plugin?, val conflicts: Set<String>) {
+    class Staged(internal val dir: File, content: PluginContent, val previous: Plugin?, val conflicts: Set<String>) {
+        var content = content
+            private set
+
+        /** Pomija czcionki, których nie da się pobrać; false – nic by nie zostało. */
+        fun skipFonts(bad: Map<String, PluginError>): Boolean {
+            content = content.withoutFonts(bad)
+            return content.counts.values.sum() > 0
+        }
+
         val downgrade: Boolean get() = previous != null && PluginManifest.compareVersions(content.manifest.version, previous.manifest.version) < 0
         val edited: Boolean get() = previous?.state?.edited == true
     }
@@ -264,17 +273,19 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
 
     /** Wynik walidacji zapisany przy instalacji: start aplikacji nie parsuje składni ani czcionek od nowa. */
     private fun index(c: PluginContent): String = JSONObject().put("modes", JSONObject(c.modes)).put("requires", JSONArray(c.requires.toList()))
-        .put("counts", JSONObject(c.counts))
+        .put("counts", JSONObject(c.counts)).put("skip", JSONArray(c.problems.keys.toList()))
         .put("globs", JSONObject().apply { c.globs.forEach { (k, v) -> put(k, JSONArray(listOf(v.first, v.second))) } }).toString()
 
     private fun readIndex(f: File, content: File): PluginContent = try {
-        val m = PluginManifest.parse(File(content, "manifest.json").readText().removePrefix("\uFEFF"))
         val o = JSONObject(f.readText())
+        val skip = o.optJSONArray("skip") ?: JSONArray()   // brak: instalacja sprzed 3.4.0
+        val m = PluginManifest.parse(File(content, "manifest.json").readText().removePrefix("\uFEFF")).without((0 until skip.length()).mapTo(HashSet()) { skip.getString(it) })
         val modes = o.getJSONObject("modes"); val requires = o.getJSONArray("requires"); val counts = o.getJSONObject("counts")
-        PluginContent(m, m.themes.mapValues { (_, file) -> ThemeJson.parse(File(content, "themes/$file").readText()) ?: throw IOException(file) },
+        PluginContent(m, m.themes.mapValues { (_, file) -> ThemeJson.parse(File(content, "themes/$file").readText())?.let { PluginArchive.knownFonts(it, m, env) } ?: throw IOException(file) },
             m.syntax.values.mapNotNull { file -> CustomModes.nameFrom(file)?.let { it to modes.getString(it) } }.toMap(),
             (0 until requires.length()).mapTo(LinkedHashSet()) { requires.getString(it) }, counts.keys().asSequence().associateWith { counts.getInt(it) },
             o.getJSONObject("globs").let { g -> g.keys().asSequence().associateWith { k -> g.getJSONArray(k).let { it.getString(0) to it.getString(1) } } })
+            .let { it.withoutFonts(PluginArchive.badFonts(m)) }
     } catch (e: org.json.JSONException) { throw IOException(e) }
 
     private fun state(id: String): State {

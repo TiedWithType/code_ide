@@ -72,6 +72,10 @@ private fun fails(name: String, key: String, bytes: ByteArray, e: PluginEnv = en
     box.work.deleteRecursively()
 }
 
+/** Instaluje się bez błędnych elementów: klucz → powód. */
+private fun skips(name: String, bytes: ByteArray, vararg bad: Pair<String, String>, e: PluginEnv = env(), then: (PluginContent) -> Unit = {}) =
+    ok(name, bytes, e) { c, _ -> eq("$name: pominięte", c.problems.mapValues { it.value.key }, bad.toMap()); then(c) }
+
 /** Zmiana jednego pliku przykładu (null = usunięcie). */
 private fun demo(vararg change: Pair<String, String?>): ByteArray {
     val f = demoFiles()
@@ -126,8 +130,8 @@ private fun manifestTests() {
     for (extra in listOf(""""themes":{"T":"a.xml"}""", """"fonts":{"F":"a.woff"}""", """"syntax":{"S":"a.json"}""", """"snippets":["a.txt"]""", """"blocks":["a"]"""))
         eq("PLUG: zły typ pliku $extra", manifestError(manifest(extra)), "file_type:")
     eq("PLUG: czcionka nerdfonts", PluginManifest.parse(manifest(""""fonts":{"F":"nerdfonts:Hack:700"}""")).fonts["F"], "nerdfonts:Hack:700")
-    eq("PLUG: zła czcionka nerdfonts", manifestError(manifest(""""fonts":{"F":"nerdfonts:a/b"}""")), "font_google:nerdfonts:a/b")
-    eq("PLUG: zła czcionka google", manifestError(manifest(""""fonts":{"F":"google:X:450"}""")), "font_google:google:X:450")
+    eq("PLUG: błędne wpisy czcionek", PluginArchive.badFonts(PluginManifest.parse(manifest(""""fonts":{"A":"nerdfonts:a/b","B":"google:X:450","C":"nerdfonts:Nie Ma","D":"nerdfonts:Hack:500","E":"nerdfonts:Hack:700","F":"google:Nie Ma","G":"a.ttf"}"""))).mapValues { it.value.key },
+        mapOf("A" to "font_google", "B" to "font_google", "C" to "font_missing", "D" to "font_variant"))
 
     check("PLUG: integrated z obcego ZIP ignorowane", !PluginManifest.parse(manifest("""$s,"integrated":true""")).integrated)
     check("PLUG: integrated zaufany", PluginManifest.parse(manifest("""$s,"integrated":true"""), true).integrated)
@@ -151,7 +155,7 @@ private fun archiveTests() {
         eq("PLUG: na dysku tylko pliki pluginu", box.tree(), demoFiles().keys.toSortedSet())
         eq("PLUG: check katalogu", PluginArchive.check(box.dir, env()).manifest.name, "Demo plugin")
         File(box.dir, "fonts/fira code.ttf").delete()
-        eq("PLUG: check bez pliku", try { PluginArchive.check(box.dir, env()); null } catch (x: PluginError) { x.key }, "file_missing")
+        eq("PLUG: check bez pliku", PluginArchive.check(box.dir, env()).problems.mapValues { it.value.key }, mapOf("fonts/Fira Code" to "file_missing"))
         check("PLUG: check nie kasuje katalogu", box.dir.isDirectory)
     }
     // manifest na końcu, folder nadrzędny, śmieci macOS, pliki spoza manifestu, inna wielkość liter
@@ -172,8 +176,9 @@ private fun archiveTests() {
     fails("PLUG: zła nazwa w manifeście", "name_bad", only(""""snippets":["../a.json"]"""))
     fails("PLUG: zły typ pliku", "file_type", only(""""snippets":["a.exe"]"""))
     fails("PLUG: zła czcionka google", "font_google", only(""""fonts":{"F":"google:"}"""))
-    fails("PLUG: brak pliku", "file_missing", demo("syntax/manifest.xml" to null), file = "syntax/manifest.xml")
-    fails("PLUG: plik w złym folderze", "file_missing", demo("fonts/fira code.ttf" to null, "themes/fira code.ttf" to "FONT"))
+    skips("PLUG: brak pliku", demo("syntax/manifest.xml" to null), "syntax/Manifest" to "file_missing")
+    skips("PLUG: plik w złym folderze", demo("fonts/fira code.ttf" to null, "themes/fira code.ttf" to "FONT"), "fonts/Fira Code" to "file_missing")
+    fails("PLUG: jedyny plik nie istnieje", "file_missing", only(""""snippets":["a.json"]"""), file = "snippets/a.json")
     fails("PLUG: nie ZIP", "zip_bad", "to nie jest zip".toByteArray())
     fails("PLUG: pusty strumień", "zip_bad", ByteArray(0))
     fails("PLUG: ucięty ZIP", "zip_bad", demo().copyOf(120))
@@ -223,13 +228,21 @@ private fun archiveTests() {
 
 private fun contentTests() {
     val theme = "themes/demo_theme.json"
-    fails("PLUG: zły motyw", "theme_bad", demo(theme to "{}"), file = theme)
-    fails("PLUG: czcionka motywu spoza listy", "font_unknown", demo(theme to THEME.replace("\"Mono\"", "\"Obca\"")), file = theme, detail = "Obca")
-    fails("PLUG: czcionka motywu – dokładna nazwa", "font_unknown", demo(theme to THEME.replace("Fira Code", "fira code")), detail = "fira code")
-    fails("PLUG: zła czcionka", "font_bad", demo("fonts/fira code.ttf" to "nie czcionka"), file = "fonts/fira code.ttf")
-    fails("PLUG: zła składnia", "mode_bad", demo("syntax/manifest.xml" to "<MODE>"), file = "syntax/manifest.xml")
-    fails("PLUG: encje", "mode_bad", demo("syntax/manifest.xml" to "<!DOCTYPE MODE [<!ENTITY a \"b\">]><MODE><RULES/></MODE>"))
-    fails("PLUG: silnik odrzuca składnię", "mode_bad", demo(), env(modeOk = { "token-invalid" }), detail = "token-invalid")
+    skips("PLUG: zły motyw", demo(theme to "{}"), "themes/Demo Theme" to "theme_bad")
+    fails("PLUG: jedyny motyw zły", "theme_bad", only(""""themes":{"T":"t.json"}""", "themes/t.json" to "{}"), file = "themes/t.json")
+    skips("PLUG: czcionka motywu spoza listy", demo(theme to THEME.replace("\"Mono\"", "\"Obca\"")), "fonts/Obca" to "font_unknown") { check("PLUG: motyw bez obcej czcionki", it.themes.values.single().fonts.let { f -> f.isNotEmpty() && "Obca" !in f }) }
+    skips("PLUG: czcionka motywu – dokładna nazwa", demo(theme to THEME.replace("Fira Code", "fira code")), "fonts/fira code" to "font_unknown")
+    skips("PLUG: zła czcionka", demo("fonts/fira code.ttf" to "nie czcionka"), "fonts/Fira Code" to "font_bad") {
+        eq("PLUG: zła czcionka – licznik i lista", it.counts["fonts"] to it.manifest.fonts.keys.toList(), 1 to listOf("DM Mono"))
+        check("PLUG: motyw bez złej czcionki", "Fira Code" !in it.themes.values.single().fonts)
+    }
+    skips("PLUG: zła składnia", demo("syntax/manifest.xml" to "<MODE>"), "syntax/Manifest" to "mode_bad") { eq("PLUG: zła składnia – bez trybu", it.modes, emptyMap<String, String>()) }
+    skips("PLUG: encje", demo("syntax/manifest.xml" to "<!DOCTYPE MODE [<!ENTITY a \"b\">]><MODE><RULES/></MODE>"), "syntax/Manifest" to "mode_bad")
+    skips("PLUG: silnik odrzuca składnię", demo(), "syntax/Manifest" to "mode_bad", e = env(modeOk = { "token-invalid" }))
+    fails("PLUG: jedyna składnia odrzucona", "mode_bad", only(""""syntax":{"A":"a.xml"}""", "syntax/a.xml" to MODE), env(modeOk = { "token-invalid" }), detail = "token-invalid")
+    skips("PLUG: składnia zależna od błędnej", only(""""syntax":{"A":"a.xml","B":"b.xml","C":"c.xml"}""", "syntax/a.xml" to "<MODE>", "syntax/b.xml" to delegating("a::MAIN"), "syntax/c.xml" to MODE), "syntax/A" to "mode_bad", "syntax/B" to "mode_bad") {
+        eq("PLUG: zostaje niezależna, bez braków", it.modes.keys.toList() to it.requires, listOf("c") to emptySet<String>())
+    }
     val syn = "syntax/manifest.xml"
     fun mode(vararg names: String) = only(""""syntax":{${names.joinToString(",") { "\"L $it\":\"$it\"" }}}""",
         *names.map { "syntax/$it" to MODE }.toTypedArray())
@@ -238,12 +251,12 @@ private fun contentTests() {
     fails("PLUG: nazwa powtórzona", "mode_duplicate", mode("a b.xml", "a-b.xml"))
     fails("PLUG: ten sam plik dwa razy", "mode_duplicate", only(""""syntax":{"A":"a.xml","B":"a.xml"}""", "syntax/a.xml" to MODE))
     fails("PLUG: nazwa trybu z samych znaków", "name_bad", mode("ążź.xml"))
-    fails("PLUG: złe snippety", "snippets_bad", demo("snippets/custom_snippets.json" to "nie json"), file = "snippets/custom_snippets.json")
-    fails("PLUG: błędny wpis bloków", "snippets_bad", demo("blocks/custom_blocks.json" to BLOCKS.replace("\"main\"", "\"ma in\"")), file = "blocks/custom_blocks.json")
+    skips("PLUG: złe snippety", demo("snippets/custom_snippets.json" to "nie json"), "snippets/custom_snippets.json" to "snippets_bad")
+    skips("PLUG: błędny wpis bloków", demo("blocks/custom_blocks.json" to BLOCKS.replace("\"main\"", "\"ma in\"")), "blocks/custom_blocks.json#" to "snippets_bad")
 
     fun many(n: Int) = """{"snippets":{"html":{${(1..n).joinToString(",") { "\"s$it\":\"x\"" }}}}}"""
     val both = """"snippets":["a.json"],"blocks":["b.json"]"""
-    fails("PLUG: snippet w języku bez Emmeta", "snippets_bad", only(both, "snippets/a.json" to """{"snippets":{"kotlin":{"a":"x"}}}""", "blocks/b.json" to many(1)), file = "snippets/a.json")
+    skips("PLUG: snippet w języku bez Emmeta", only(both, "snippets/a.json" to """{"snippets":{"kotlin":{"a":"x"}}}""", "blocks/b.json" to many(1)), "snippets/a.json#" to "snippets_bad")
     ok("PLUG: 300 razem", only(both, "snippets/a.json" to many(150), "blocks/b.json" to many(150)))
     fails("PLUG: ponad 300 razem", "limit", only(both, "snippets/a.json" to many(150), "blocks/b.json" to many(151)), detail = "snippets")
     fails("PLUG: ponad 300 w pliku", "limit", only(both, "snippets/a.json" to many(301), "blocks/b.json" to many(1)), detail = "snippets")
