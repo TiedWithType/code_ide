@@ -1,6 +1,6 @@
 {
  "last_commit": "b0ea96f",
- "current_commit": "",
+ "current_commit": "c40f41c",
  "step_0": {
   "desc": "TIDY2 (3.4.0, audyt 3.3.0): nieużywane funkcje (Document: isDropbox, getEncoding, usesBOM…; Token.tokenToString, SideDrawer.openDrawer, Theme.getStyles…) oraz odczyt i zapis spisów pluginów poza wątkiem interfejsu || zrobione: usunięte ~25 funkcji/klas, tabela dawnych kodowań, puste okno „Wczytywanie”, 23 importy; spisy czyta i zapisuje wątek PluginCatalogFiles (PluginRepos.load); dex 735144 → 733920 B, testy hosta OK (2278)",
   "done": true,
