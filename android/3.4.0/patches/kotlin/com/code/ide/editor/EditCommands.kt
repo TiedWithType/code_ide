@@ -19,18 +19,16 @@ import android.text.InputFilter
 import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
-import android.widget.BaseAdapter
 import android.widget.EditText
 import android.widget.ImageView
-import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
 import com.code.ide.document.Document
 import com.code.ide.settings.Preferences
 import com.code.ide.util.ColorPickerDialog
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.ListRows
 import com.code.ide.textops.LineText
 import com.code.ide.storage.StorageAccess
 import java.io.File
@@ -199,8 +197,7 @@ object EditCommands {
                 a.startActivity(browsers.intent(0))
                 return
             }
-            val list = ListView(a.applicationContext)
-            list.adapter = browsers
+            val list = ListRows.dialogList(a, browsers)
             val dialog = AppUi.show(AlertDialog.Builder(a).setTitle(AppUi.text(a, "external_preview_broser")).setView(list))
             list.setOnItemClickListener { _, _, position, _ ->
                 a.startActivity(browsers.intent(position))
@@ -213,7 +210,7 @@ object EditCommands {
     }
 
     /** Przeglądarki (aktywności otwierające http://) z intencją [view] skierowaną do każdej z nich. */
-    private class Browsers(private val context: Context, view: Intent) : BaseAdapter() {
+    private class Browsers(private val context: Context, view: Intent) : ListRows.DialogAdapter(context) {
         private val items: List<Pair<ResolveInfo, Intent>> =
             context.packageManager.queryIntentActivities(Intent(Intent.ACTION_VIEW, Uri.parse("http://example.com")), 0).map {
                 it to Intent(view).setComponent(ComponentName(it.activityInfo.packageName, it.activityInfo.name))
@@ -221,12 +218,10 @@ object EditCommands {
 
         fun intent(position: Int) = items[position].second
         override fun getCount() = items.size
-        override fun getItem(position: Int): Any = items[position]
-        override fun getItemId(position: Int) = 0L
 
-        override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
-            val v = convertView ?: LayoutInflater.from(context).inflate(AppUi.id(context, "activity_chooser", "layout"), parent, false)
-            val info = items[position].first
+        override fun item(i: Int): View {
+            val v = LayoutInflater.from(context).inflate(AppUi.id(context, "activity_chooser", "layout"), null)
+            val info = items[i].first
             val pm = context.packageManager
             v.findViewById<ImageView>(AppUi.id(context, "icon", "id")).setImageDrawable(info.loadIcon(pm))
             v.findViewById<TextView>(AppUi.id(context, "title", "id")).text = info.loadLabel(pm)

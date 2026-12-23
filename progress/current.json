@@ -121,5 +121,11 @@
   "source": "owner 2026-12-23",
   "release": "3.4.0"
  },
- "progress": 90
+ "step_20": {
+  "desc": "WIN-CARDS (3.4.0): karty we wszystkich oknach z listą: Zmień składnię, Struktura pliku, wybór czcionki, podstawy motywu, klawisza i przeglądarki (wspólny ListRows.DialogAdapter) || kod gotowy, czeka na test na telefonie (36)",
+  "done": false,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "progress": 85
 }

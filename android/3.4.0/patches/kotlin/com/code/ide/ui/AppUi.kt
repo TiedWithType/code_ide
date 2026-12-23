@@ -172,11 +172,15 @@ object AppUi {
         setSpan(android.text.style.TypefaceSpan(face), 0, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 
-    /** FONT3: wybór jednej pozycji w przewijanym oknie (czcionki, podstawa motywu) – lista rozwijana nie mieści wielu pozycji. */
+    /** FONT3: wybór jednej pozycji w przewijanym oknie z kartami (czcionki, podstawa motywu, klawisz) – lista rozwijana nie mieści wielu pozycji. [checked] = bieżąca (−1: brak). */
     fun pick(context: Context, title: CharSequence, labels: List<CharSequence>, checked: Int, done: (Int) -> Unit) {
-        show(AlertDialog.Builder(context).setTitle(title)
-            .setSingleChoiceItems(labels.toTypedArray(), checked) { d, which -> d.dismiss(); if (which != checked) done(which) }
-            .setNegativeButton(text(context, "generic_cancel"), null))
+        val list = ListRows.dialogList(context, object : ListRows.DialogAdapter(context) {
+            override fun getCount() = labels.size
+            override fun item(i: Int) = text(labels[i], i == checked).also { applyFont(it) }
+        })
+        val dialog = show(AlertDialog.Builder(context).setTitle(title).setView(list).setNegativeButton(text(context, "generic_cancel"), null))
+        list.setOnItemClickListener { _, _, which, _ -> dialog.dismiss(); if (which != checked) done(which) }
+        if (checked > 2) list.setSelection(checked - 2)
     }
 
     /**

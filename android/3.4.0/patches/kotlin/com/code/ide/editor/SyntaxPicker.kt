@@ -3,14 +3,11 @@ package com.code.ide.editor
 import com.code.ide.ui.Ui
 import android.app.AlertDialog
 import android.content.Context
-import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.BaseAdapter
 import android.widget.LinearLayout
-import android.widget.ListView
-import android.widget.TextView
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.ListRows
 import com.code.ide.theme.Theme
 import java.util.Locale
 
@@ -52,8 +49,6 @@ object SyntaxPicker {
         val choices = Theme.syntaxChoices(context)
         val defaultLabel = AppUi.text(context, "syntax_default")
         fun dp(v: Int) = Ui.dp(context, v)
-        fun color(name: String) = AppUi.id(context, name, "color").let { if (it != 0) context.getColor(it) else android.graphics.Color.GRAY }
-        val primary = color("text_primary"); val accent = color("accent_primary")
 
         var items: List<Item> = emptyList()
         fun rebuild(q: String) {
@@ -64,35 +59,15 @@ object SyntaxPicker {
         }
         rebuild("")
         var dialog: AlertDialog? = null
-        val adapter = object : BaseAdapter() {
+        val adapter = object : ListRows.DialogAdapter(context) {
             override fun getCount() = items.size
-            override fun getItem(i: Int) = items[i]
-            override fun getItemId(i: Int) = i.toLong()
-            override fun getViewTypeCount() = 2
-            override fun getItemViewType(i: Int) = if (items[i] is Item.Header) 0 else 1
-            override fun isEnabled(i: Int) = items[i] is Item.Mode
-            override fun getView(i: Int, convert: View?, parent: ViewGroup): View {
-                val tv = convert as? TextView ?: TextView(context)
-                when (val it = items[i]) {
-                    is Item.Header -> tv.apply {
-                        text = it.letter; textSize = 13f; setTextColor(AppUi.fill(context))
-                        setPadding(dp(24), dp(14), dp(24), dp(4)); minHeight = 0
-                    }
-                    is Item.Mode -> tv.apply {
-                        text = it.label; textSize = 16f
-                        val sel = it.name == current
-                        setTextColor(if (sel) accent else primary)
-                        setTypeface(null, if (sel) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
-                        gravity = Gravity.CENTER_VERTICAL; minHeight = dp(48)
-                        setPadding(dp(24), dp(4), dp(24), dp(4))
-                    }
-                }
-                return tv
-            }
+            override fun isHeader(i: Int) = items[i] is Item.Header
+            override fun item(i: Int): View = when (val it = items[i]) {
+                is Item.Header -> ListRows.header(c, it.letter)
+                is Item.Mode -> text(it.label, it.name == current)
+            }.also { v -> AppUi.applyFont(v) }
         }
-        val list = ListView(context).apply {
-            this.adapter = adapter
-            divider = null
+        val list = ListRows.dialogList(context, adapter).apply {
             isFastScrollEnabled = true
             setOnItemClickListener { _, _, i, _ ->
                 val it = items[i] as? Item.Mode ?: return@setOnItemClickListener

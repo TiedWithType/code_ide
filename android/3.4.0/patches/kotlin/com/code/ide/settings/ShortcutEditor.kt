@@ -160,9 +160,6 @@ object ShortcutEditor {
 
     private fun pick(ctx: Context, done: (Int) -> Unit) {
         val keys = KEYS
-        AppUi.show(AlertDialog.Builder(ctx)
-            .setTitle(AppUi.text(ctx, "shortcut_pick_key"))
-            .setItems(keys.map { it.second }.toTypedArray()) { _, i -> done(keys[i].first) }
-            .setNegativeButton(android.R.string.cancel, null))
+        AppUi.pick(ctx, AppUi.text(ctx, "shortcut_pick_key"), keys.map { it.second }, -1) { i -> done(keys[i].first) }
     }
 }

@@ -8,6 +8,7 @@ import android.graphics.drawable.RippleDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.BaseAdapter
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
@@ -101,19 +102,60 @@ object ListRows {
     /** Treść okna (setView) w kartach jak na ekranach ustawień: [build] dodaje wiersze, notatki i nagłówki. */
     fun dialog(c: Context, build: LinearLayout.() -> Unit): View {
         val list = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; build() }
-        // tło okna zależy od producenta: karta ma się od niego odróżniać
-        val back = AppUi.dialogColors(c)[0]
-        val near = c.getColor(android.R.color.system_neutral1_800)
-        val same = intArrayOf(0, 8, 16).sumOf { Math.abs((back shr it and 0xFF) - (near shr it and 0xFF)) } < 24
-        cards(list, if (same) c.getColor(android.R.color.system_neutral1_700) else near)
+        cards(list, dialogFill(c))
         list.setPadding(list.paddingLeft, list.paddingTop, list.paddingRight, dp(c, 8))   // resztę odstępu daje pasek przycisków
         return ScrollView(c).apply { addView(list) }
     }
 
+    /** Kolor kart w oknie: tło okna zależy od producenta, a karta ma się od niego odróżniać. */
+    private fun dialogFill(c: Context): Int {
+        val back = AppUi.dialogColors(c)[0]
+        val near = c.getColor(android.R.color.system_neutral1_800)
+        val same = intArrayOf(0, 8, 16).sumOf { Math.abs((back shr it and 0xFF) - (near shr it and 0xFF)) } < 24
+        return if (same) c.getColor(android.R.color.system_neutral1_700) else near
+    }
+
+    /** Pozycje listy w oknie jako karty: grupy rozdzielają nagłówki ([isHeader]), widok pozycji daje [item]. */
+    abstract class DialogAdapter(protected val c: Context) : BaseAdapter() {
+        private val fill = dialogFill(c)
+
+        protected abstract fun item(i: Int): View
+        protected open fun isHeader(i: Int) = false
+        override fun getItem(i: Int): Any = i
+        override fun getItemId(i: Int) = i.toLong()
+        override fun areAllItemsEnabled() = false
+        override fun isEnabled(i: Int) = !isHeader(i)
+        override fun getView(i: Int, convert: View?, parent: ViewGroup?): View {
+            if (isHeader(i)) return item(i)
+            val first = i == 0 || isHeader(i - 1)
+            return cardItem(item(i), first, i == count - 1 || isHeader(i + 1), top = first, fill = fill)
+        }
+
+        /** Pozycja z samym tekstem; [chosen] – bieżący wybór, w kolorze akcentu. */
+        protected fun text(label: CharSequence, chosen: Boolean) = TextView(c).apply {
+            text = label
+            textSize = 16f
+            setTextColor(if (chosen) color(c, "accent_primary", android.R.attr.colorAccent) else color(c, "text_primary", android.R.attr.textColorPrimary))
+            if (chosen) setTypeface(null, android.graphics.Typeface.BOLD)
+            isSelected = chosen
+            gravity = Gravity.CENTER_VERTICAL
+            minHeight = dp(c, 48)
+            setPadding(dp(c, 16), dp(c, 8), dp(c, 16), dp(c, 8))
+        }
+    }
+
+    /** Lista okna z [DialogAdapter]. */
+    fun dialogList(c: Context, adapter: DialogAdapter) = ListView(c).apply {
+        cardList(this)
+        setPadding(paddingLeft, paddingTop, paddingRight, dp(c, 8))
+        this.adapter = adapter
+    }
+
     /** Karta elementu ListView: odstęp nad kartą jest w opakowaniu, bo elementy listy nie mają marginesów. */
     @JvmStatic
-    fun cardItem(v: View, first: Boolean, last: Boolean, top: Boolean): View {
-        card(v, first, last)
+    @JvmOverloads
+    fun cardItem(v: View, first: Boolean, last: Boolean, top: Boolean, fill: Int? = null): View {
+        card(v, first, last, fill = fill)
         return FrameLayout(v.context).apply {
             setPadding(0, if (top) 0 else dp(context, if (first) GROUP_GAP else INNER_GAP), 0, 0)
             addView(v)
@@ -143,7 +185,7 @@ object ListRows {
         val shape = GradientDrawable().apply {
             cornerRadii = floatArrayOf(tl, tl, tr, tr, br, br, bl, bl)
             color = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_selected), intArrayOf()),
-                intArrayOf(c.getColor(android.R.color.system_neutral1_700), fill ?: c.getColor(android.R.color.system_neutral1_800)))
+                intArrayOf(if (fill == null) c.getColor(android.R.color.system_neutral1_700) else c.getColor(android.R.color.system_neutral1_600), fill ?: c.getColor(android.R.color.system_neutral1_800)))
         }
         v.background = RippleDrawable(touch, shape, null)
     }

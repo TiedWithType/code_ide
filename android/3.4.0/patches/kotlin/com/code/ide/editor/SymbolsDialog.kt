@@ -8,14 +8,13 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
 import android.view.View
 import android.view.ViewGroup
-import android.widget.BaseAdapter
 import android.widget.LinearLayout
-import android.widget.ListView
 import android.widget.TextView
 import com.code.ide.CodeActivity
 import com.code.ide.document.Document
 import com.code.ide.textops.Symbols
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.ListRows
 import com.code.ide.ui.Ui
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -36,25 +35,21 @@ object SymbolsDialog {
         var depth = IntArray(0)
         var shown: List<Int> = emptyList()
         val secondary = Ui.appColor(a, "text_secondary", -0x555556)
-        val adapter = object : BaseAdapter() {
+        val adapter = object : ListRows.DialogAdapter(a) {
             override fun getCount() = shown.size
-            override fun getItem(p: Int) = all[shown[p]]
-            override fun getItemId(p: Int) = p.toLong()
-            override fun getView(p: Int, convert: View?, parent: ViewGroup?): View {
-                val tv = (convert as? TextView) ?: TextView(a).apply {
-                    textSize = 15f; minHeight = px(40); setSingleLine(); ellipsize = android.text.TextUtils.TruncateAt.END
-                    gravity = android.view.Gravity.CENTER_VERTICAL
-                }
+            override fun item(p: Int): View {
                 val i = shown[p]; val s = all[i]
-                tv.setPadding(px(24 + 14 * depth[i]), 0, px(24), 0)
                 val b = SpannableStringBuilder()
                 b.append(s.kind, ForegroundColorSpan(secondary), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 b.append("  ")
                 b.append(s.name, StyleSpan(Typeface.BOLD), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 b.append("  ")
                 b.append(":${s.line + 1}", ForegroundColorSpan(secondary), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                tv.text = b
-                return tv
+                return text(b, false).apply {
+                    textSize = 15f; setSingleLine(); ellipsize = android.text.TextUtils.TruncateAt.END
+                    setPadding(px(16 + 14 * depth[i]), 0, px(16), 0)
+                    AppUi.applyFont(this)
+                }
             }
         }
         fun refilter(q: String) {
@@ -63,7 +58,7 @@ object SymbolsDialog {
         }
         val filter = AppUi.search(a, AppUi.text(a, "symbols_filter")) { refilter(it) }
         val status = TextView(a).apply { text = AppUi.text(a, "symbols_working"); setPadding(px(24), px(8), px(24), px(8)) }
-        val list = ListView(a).apply { this.adapter = adapter; divider = null }
+        val list = ListRows.dialogList(a, adapter)
         val box = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, px(8), 0, 0)
