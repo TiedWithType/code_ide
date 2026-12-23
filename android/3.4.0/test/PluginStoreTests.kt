@@ -229,12 +229,11 @@ fun integratedPlugins() {
     val system = com.code.ide.theme.ThemeRef.system
     check("wbudowane: 17 motywów z 2.x w kolejności, każdy istnieje", system.size == 17 && system.all { it in known } && system[0].endsWith("/Material You") && system[16].endsWith("/Aurora Bloom")) { "${system - known}" }
     val old = { name: String, key: String -> Plugins.ref(PluginManifest.idOf("Code IDE", name), key) }
-    eq("3.4.0: stare odwołania do wbudowanych", listOf(old("Code IDE Themes", "Nord"), old("Code IDE Themes", "Cotton Candy"), old("Code IDE Fonts", "DM Mono"), "google:Roboto", "plugin:x/y/z").map(Plugins::renamed),
-        listOf(old("Embedded Themes", "Nord"), old("Theme Collection", "Cotton Candy"), old("Embedded Fonts", "DM Mono"), "google:Roboto", "plugin:x/y/z"))
+    eq("3.4.0: stare odwołania do wbudowanych", listOf("app", old("Code IDE Themes", "Nord"), old("Code IDE Themes", "Cotton Candy"), old("Code IDE Fonts", "DM Mono"), "google:Roboto", "plugin:x/y/z").map(Plugins::renamed),
+        listOf(old("Embedded Themes", "Tokyo Night"), old("Embedded Themes", "Nord"), old("Theme Collection", "Cotton Candy"), old("Embedded Fonts", "DM Mono"), "google:Roboto", "plugin:x/y/z"))
     eq("3.4.0: czcionka własnego motywu", ThemeJson.parse("""{"background":"#000000","colors":{"NULL":"#ffffff"},"fonts":["${old("Code IDE Fonts", "Space Mono")}"]}""")!!.fonts, listOf(old("Embedded Fonts", "Space Mono")))
-    check("wbudowane: wszystkie motywy tylko do odczytu", themes.themes.size == 13 && themes.themes.values.all { it.readonly })
-    val app = ThemeJson.parse(File(dir, "../themes/01.json").readText())
-    check("motyw aplikacji: czytelny i do kopiowania", app != null && !app.readonly)
+    check("wbudowane: wszystkie motywy tylko do odczytu", themes.themes.size == 14 && themes.themes.values.all { it.readonly })
+    check("motyw domyślny: jeden z wbudowanych", Plugins.parseRef(com.code.ide.theme.ThemeRef.APP)?.let { (id, key) -> id == themes.manifest.id && key in themes.themes } == true)
     val fonts = all.getValue("Embedded Fonts").content
     eq("wbudowane: czcionki Google", fonts.manifest.fonts, mapOf("DM Mono" to "google:DM Mono", "Space Mono" to "google:Space Mono"))
     eq("wbudowane: czcionki widoczne wszędzie", Plugins.publicFonts(fonts).toSet(), setOf("DM Mono", "Space Mono"))

@@ -146,10 +146,22 @@
   "release": "3.4.0"
  },
  "step_24": {
-  "desc": "GRP-SPLIT (3.4.0): przycisk dzielony w otwartej grupie zamiast strzałki, grupa domyślna Ogólne, animowana strzałka || kod gotowy, czeka na test na telefonie (53–55)",
+  "desc": "GRP-SPLIT (3.4.0): przycisk dzielony w otwartej grupie zamiast strzałki, grupa domyślna Ogólne, animowana strzałka || potwierdzone na telefonie 2026-12-23 (53–55)",
+  "done": true,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "step_25": {
+  "desc": "THEME-APP (3.4.0): dotychczasowy osobny motyw aplikacji Tokyo Night jako jeden z Embedded Themes (14 motywów), zapisany wybór przeniesiony || kod gotowy, czeka na test na telefonie (56)",
   "done": false,
   "source": "owner 2026-12-23",
   "release": "3.4.0"
  },
- "progress": 96
+ "step_26": {
+  "desc": "AUD9 (3.4.0): opis wydania, audyt przed wydaniem i porównanie rozmiaru z 3.3.0",
+  "done": false,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "progress": 93
 }

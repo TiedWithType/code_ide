@@ -90,7 +90,6 @@ open class ThemePreferences : Screen() {
         val own = Theme.own(this)
         val id = AppUi.id(this, "theme_your_n", "plurals")
         group(if (id != 0) resources.getQuantityString(id, own.size, own.size) else "Your themes · " + own.size, own)
-        if (pick) group("Code IDE", listOf(Theme.app(this)))
         for ((plugin, themes) in Theme.plugins(this).filter { pick || !it.readonly }.groupBy { it.plugin.orEmpty() }) group(plugin, themes)
         if (list.childCount == 0) {
             list.addView(ListRows.note(this, t("theme_edit_none")))
@@ -121,7 +120,8 @@ open class ThemePreferences : Screen() {
         val named = name != null && name != t("theme_new") && name != suggested
         if (!named) suggested = copied ?: t("theme_new")
         val draft = ThemeIO.draft(from, if (named) name else suggested, author)
-        val bases = listOf<Theme?>(null) + Theme.all(this).filterNot { it.readonly }
+        // podstawą nie są motywy tylko do odczytu poza domyślnym
+        val bases = listOf<Theme?>(null) + Theme.all(this).filter { !it.readonly || it.ref == ThemeRef.APP }
         val before = draft.data(null, null)
         val at = bases.indexOfFirst { it?.ref == from?.ref }
         val labels = bases.map { it?.name ?: t("theme_base_empty") }

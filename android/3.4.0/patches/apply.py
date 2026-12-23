@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Code IDE 3.4.0 (baza: opublikowany APK 3.3.0, apktool d): napisy EN/PL,
-czcionki edytora z repo assets/fonts (odchudzane), motyw i pluginy wbudowane z repo assets/themes i assets/plugins, tryby z repo assets/syntax + mapa rozszerzeń (SYN3),
+czcionki edytora z repo assets/fonts (odchudzane), motywy i pluginy wbudowane z repo assets/plugins, tryby z repo assets/syntax + mapa rozszerzeń (SYN3),
 CLEAN1 (DTD, martwe klasy R), „Czcionka” zamiast „Krój czcionki”, pomoc z numerem wersji.
 
 Schemat wydania SemVer: zmiany poprzedniego wydania są już w bazowym APK; tu tylko nowe kroki plus mechanizmy stałe
@@ -191,10 +191,10 @@ def pack_modes(modes):
 
 
 def plugins_pack(R, repo):
-    """3.0.0: motyw aplikacji (assets/themes/01.json) i pluginy wbudowane (assets/plugins/<nazwa>/: manifest.json + pliki jak w ZIP-ie)
+    """3.0.0: pluginy wbudowane (assets/plugins/<nazwa>/: manifest.json + pliki jak w ZIP-ie)
     w jednym pliku assets/plugins.bin (plugin/Plugins.kt). Nazwy są częścią zapisanych odwołań (Plugins.renamed)."""
     import json
-    files = {'theme.json': (repo/'assets/themes/01.json').read_bytes()}
+    files = {}
     for d in sorted((repo/'assets/plugins').iterdir()):
         m = json.loads((d/'manifest.json').read_text(encoding='utf-8'))
         assert m['canDelete'] is False and m['canDisable'] is False and m['author'] == 'Code IDE' and m['version'] == '@VERSION@', f'{d.name}: manifest'
@@ -204,7 +204,7 @@ def plugins_pack(R, repo):
             files[f'{d.name}/{f}'] = json.dumps(json.loads((d/f).read_text(encoding='utf-8')), ensure_ascii=False, separators=(',', ':')).encode()
         files[f'{d.name}/manifest.json'] = files[f'{d.name}/manifest.json'].replace(b'@VERSION@', VERSION.encode()).replace(b'@THEMES@', str(len(listed)).encode())
     shutil.rmtree(R/'assets/themes', ignore_errors=True)
-    out = R/'assets/plugins.bin'; out.write_bytes(pack_files(files, first=('theme.json',)))
+    out = R/'assets/plugins.bin'; out.write_bytes(pack_files(files))
     assert unpack_modes(out.read_bytes()) == files
     print(f'  pluginy wbudowane: {len(files)} plików → plugins.bin ({out.stat().st_size} B)')
 

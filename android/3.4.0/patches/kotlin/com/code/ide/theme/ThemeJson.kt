@@ -5,7 +5,7 @@ import org.json.JSONObject
 import java.util.Locale
 
 /**
- * Format pliku motywu (aplikacji: assets/themes/01.json, własne: filesDir/themes/<id>.json, z pluginu: folder themes):
+ * Format pliku motywu (wbudowane: assets/plugins/themes/themes, własne: filesDir/themes/<id>.json, z pluginu: folder themes):
  * {"name":…,"base":…,"background":"#RRGGBB","colors":{"NULL":…,"KEYWORD1":…},"readonly":true}. Pola "format"/"version"
  * z 2.x są ignorowane i nie są zapisywane.
  * Bez zależności od Androida (testy hosta).

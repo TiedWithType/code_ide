@@ -5,11 +5,11 @@ import android.content.SharedPreferences
 import com.code.ide.plugin.Plugins
 
 /**
- * Wybrany motyw jako stałe odwołanie: [APP] (motyw aplikacji), `own:<id>` (własny) albo `plugin:<id>/<nazwa>`. Do 2.x był to
+ * Wybrany motyw jako stałe odwołanie: `own:<id>` (własny) albo `plugin:<id>/<nazwa>`; [APP] = domyślny. Do 2.x był to
  * indeks na liście („themePrefId”: 18 wbudowanych, potem własne); przenosi go [fromIndex] przy pierwszym odczycie.
  */
 object ThemeRef {
-    const val APP = "app"
+    val APP: String = Plugins.appTheme
     private const val OWN = "own:"
     private const val PREF = "themeRef"
     private const val OLD_PREF = "themePrefId"

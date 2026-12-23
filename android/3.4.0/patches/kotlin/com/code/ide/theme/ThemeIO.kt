@@ -44,9 +44,9 @@ object ThemeIO {
         else Plugins.parseRef(theme.ref)?.let { (id, key) -> Plugins.store(context).setTheme(id, key, d) }
     }
 
-    /** Usuwa motyw własny (z jego czcionkami) albo motyw z pluginu; aplikacji i readonly nie można. */
+    /** Usuwa motyw własny (z jego czcionkami) albo motyw z pluginu; readonly nie można. */
     fun remove(context: Context, theme: Theme): Boolean {
-        if (theme.readonly || theme.ref == ThemeRef.APP) return false
+        if (theme.readonly) return false
         val own = ThemeRef.ownId(theme.ref)
         return store {
             if (own != null) file(context, own).delete()
@@ -61,7 +61,7 @@ object ThemeIO {
     private fun empty() = ThemeJson.Data(null, -1, 0xFF000000.toInt(), IntArray(SLOTS) { if (it == INVALID) 0xFFFF0000.toInt() else 0xFFFFFFFF.toInt() })
     private const val INVALID = 7
 
-    /** Nowy motyw na podstawie [from] (null = pusty); „Przywróć kolory” zostaje tylko dla motywu aplikacji (indeks 0). */
+    /** Nowy motyw na podstawie [from] (null = pusty); „Przywróć kolory” zostaje tylko dla motywu domyślnego (indeks 0). */
     fun draft(from: Theme?, name: String?, author: String?): Theme {
         val d = from?.data(null, null, if (from.ref == ThemeRef.APP) 0 else -1) ?: empty()
         return Theme.draft(ThemeJson.Data(name, d.base, d.background, d.colors, author, d.fonts))

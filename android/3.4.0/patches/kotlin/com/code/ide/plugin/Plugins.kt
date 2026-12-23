@@ -21,7 +21,9 @@ import java.io.FileNotFoundException
  */
 object Plugins {
     private const val PACK = "plugins.bin"
-    private const val APP_THEME = "theme.json"
+    /** Motyw domyślny; do 3.3.0 osobny plik z odwołaniem [OLD_APP], od 3.4.0 jeden z wbudowanych. */
+    private const val APP_THEME = "Tokyo Night"
+    private const val OLD_APP = "app"
     private const val MANIFEST = "manifest.json"
     const val PREFIX = "plugin:"
     const val AUTHOR = "Code IDE"
@@ -45,8 +47,12 @@ object Plugins {
     /** Odwołanie do motywu wbudowanego do 3.3.0, także przeniesionego do Theme Collection. */
     fun systemTheme(name: String) = ref(if (name in MOVED) COLLECTION else THEMES, name)
 
+    /** Odwołanie do motywu domyślnego. */
+    val appTheme: String get() = ref(THEMES, APP_THEME)
+
     /** Odwołanie zapisane przed 3.4.0 → obecne; inne wartości bez zmian. */
     fun renamed(ref: String): String {
+        if (ref == OLD_APP) return appTheme
         val id = RENAMED[ref.substringBefore('/').removePrefix(PREFIX)] ?: return ref
         val key = ref.substringAfter('/')
         return if (id == THEMES) systemTheme(key) else ref(id, key)
@@ -61,10 +67,6 @@ object Plugins {
 
     @Synchronized
     private fun pack(c: Context): Map<String, ByteArray> = packed ?: c.assets.open(PACK).use { ModePack.readAll(it) }.also { packed = it }
-
-    /** Motyw aplikacji (dawny pierwszy wbudowany) – jedyny poza pluginami. */
-    fun appTheme(c: Context): ThemeJson.Data =
-        ThemeJson.parse(String(pack(c).getValue(APP_THEME), Charsets.UTF_8)) ?: throw FileNotFoundException(APP_THEME)
 
     /** Pluginy wbudowane z paczki: `<katalog>/manifest.json` i pliki obok; treść sprawdzają testy hosta. */
     fun integrated(files: Map<String, ByteArray>): List<PluginStore.Integrated> =
