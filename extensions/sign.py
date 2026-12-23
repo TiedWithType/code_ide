@@ -139,14 +139,18 @@ def pack(d, names, m, author):
 
 def openssl(*args): return subprocess.run(['openssl', *map(str, args)], capture_output=True, stdin=subprocess.DEVNULL)
 
-def secret(name):
-    """PEM file kept as base64 in an environment variable, None if it is not set. Its content never goes to the output."""
+def secret(name, label):
+    """PEM file from an environment variable, None if it is not set: base64 of the PEM file or of DER (= the text between the
+    BEGIN and END lines), or the PEM itself. Its content never goes to the output."""
     text = os.environ.get(name, '').strip()
     if not text: return None
+    if text.startswith('-----BEGIN '): return text.encode() + b'\n'
     try: data = base64.b64decode(''.join(text.split()), validate=True)
-    except (binascii.Error, ValueError): data = b''
-    if not data.startswith(b'-----BEGIN '): sys.exit(f'{name}: not the base64 of a PEM file')
-    return data
+    except (binascii.Error, ValueError): sys.exit(f'{name}: not base64')
+    if data.lstrip().startswith(b'-----BEGIN '): return data
+    if data[:1] != b'\x30': sys.exit(f'{name}: base64, but not of a PEM or DER file')
+    text = base64.b64encode(data).decode()
+    return '\n'.join([f'-----BEGIN {label}-----', *(text[i:i + 64] for i in range(0, len(text), 64)), f'-----END {label}-----', '']).encode()
 
 def signed(data, sig):
     """Is [sig] a signature of [data] made with the key of code_ide.crt."""
@@ -157,7 +161,7 @@ def signed(data, sig):
         return openssl('dgst', '-sha256', '-verify', t / 'pub', '-signature', t / 'sig', t / 'data').returncode == 0
 
 def main():
-    if cert := secret('CODE_IDE_CERT'):
+    if cert := secret('CODE_IDE_CERT', 'CERTIFICATE'):
         if '--check' not in sys.argv: CERT.write_bytes(cert)
         elif cert != CERT.read_bytes(): sys.exit('code_ide.crt is different from CODE_IDE_CERT')
     config, plugins, seen = read(ROOT / 'config.json'), [], {}
@@ -194,7 +198,7 @@ def main():
         key, pem = pathlib.Path(sys.argv[sys.argv.index('--key') + 1]).resolve(), None
         repo = next((p for p in (ROOT, *ROOT.parents) if (p / '.git').exists()), ROOT)
         if repo in key.parents: sys.exit('move the private key out of the repository')
-    elif not (pem := secret('CODE_IDE_KEY')): sys.exit(__doc__)
+    elif not (pem := secret('CODE_IDE_KEY', 'PRIVATE KEY')): sys.exit(__doc__)
     data = content(max(old + 1, int(time.time())))
     with tempfile.TemporaryDirectory() as t:
         f = pathlib.Path(t) / 'data'; f.write_bytes(data)
