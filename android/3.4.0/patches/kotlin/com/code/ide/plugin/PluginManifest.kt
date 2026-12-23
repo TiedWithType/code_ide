@@ -17,7 +17,9 @@ class PluginManifest(
     val author: String,
     val version: String,
     val description: String,
-    val integrated: Boolean,
+    /** false tylko w pluginach z APK: bez przycisku usuwania / bez przełącznika (zawsze włączony) */
+    val canDelete: Boolean,
+    val canDisable: Boolean,
     val themes: Map<String, String>,
     val fonts: Map<String, String>,
     val syntax: Map<String, String>,
@@ -35,14 +37,15 @@ class PluginManifest(
     fun without(skip: Set<String>): PluginManifest {
         if (skip.isEmpty()) return this
         fun map(field: String, m: Map<String, String>) = m.filterKeys { "$field/$it" !in skip }
-        return PluginManifest(name, author, version, description, integrated, map("themes", themes), map("fonts", fonts), map("syntax", syntax),
+        return PluginManifest(name, author, version, description, canDelete, canDisable, map("themes", themes), map("fonts", fonts), map("syntax", syntax),
             snippets.filter { "snippets/$it" !in skip }, blocks.filter { "blocks/$it" !in skip })
     }
 
     fun toJson(): String {
         val o = JSONObject().put("name", name).put("author", author).put("version", version)
         if (description.isNotEmpty()) o.put("description", description)
-        if (integrated) o.put("integrated", true)
+        if (!canDelete) o.put("canDelete", false)
+        if (!canDisable) o.put("canDisable", false)
         for ((key, map) in listOf("themes" to themes, "fonts" to fonts, "syntax" to syntax))
             if (map.isNotEmpty()) o.put(key, JSONObject().apply { map.forEach { put(it.key, it.value) } })
         for ((key, list) in listOf("snippets" to snippets, "blocks" to blocks))
@@ -108,7 +111,7 @@ class PluginManifest(
             return out
         }
 
-        /** [trusted] = plugin z APK; tylko on może być `integrated` (obcy nie może zablokować swojego usunięcia). */
+        /** [trusted] = plugin z APK; tylko jego `canDelete` i `canDisable` są czytane (obcy nie może zablokować swojego usunięcia ani wyłączenia). */
         fun parse(text: String, trusted: Boolean = false): PluginManifest {
             val o = try {
                 JSONTokener(text.removePrefix("\uFEFF")).nextValue() as? JSONObject
@@ -122,10 +125,9 @@ class PluginManifest(
             val v = o.opt("version")
             val version = clean(if (v is Number) v.toString() else v, "version", MAX_VERSION)
             val description = if (o.isNull("description")) "" else clean(o.opt("description"), "description", MAX_DESCRIPTION, required = false)
-            var integrated = false
-            if (trusted && !o.isNull("integrated")) integrated = o.opt("integrated") as? Boolean ?: throw PluginError("manifest_bad", detail = "integrated")
+            fun allowed(field: String) = !trusted || o.isNull(field) || o.opt(field) as? Boolean ?: throw PluginError("manifest_bad", detail = field)
             val m = PluginManifest(
-                name, author, version, description, integrated,
+                name, author, version, description, allowed("canDelete"), allowed("canDisable"),
                 map(o, "themes") { fileName(it, "themes", "json") },
                 map(o, "fonts") {
                     if (GoogleFonts.remote(it.trim())) it.trim() else fileName(it, "fonts", "ttf", "otf", "ttc")   // wpis sprawdza PluginArchive.check

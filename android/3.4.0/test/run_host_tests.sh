@@ -20,9 +20,10 @@ done
 # tryby skompilowane jak w apply.py (CompiledXml) + ich dekompilacja Pythonem, dla testu compiledModes – równolegle z kotlinc
 (
 set -e
-python3 -I "$P/apply.py" --compile-modes "$HERE/../../../assets/syntax/modes" "$W/modes-bin" "$W/modes-min"
+python3 -I "$P/apply.py" --all-modes "$W/modes-all"
+python3 -I "$P/apply.py" --compile-modes "$W/modes-all" "$W/modes-bin" "$W/modes-min"
 cp -r "$W/modes-bin" "$W/modes-py" && python3 -I "$P/apply.py" --decompile-modes "$W/modes-py"
-python3 -I "$P/apply.py" --pack-modes "$HERE/../../../assets/syntax/modes" "$W/modes.pack"
+python3 -I "$P/apply.py" --pack-modes "$W/modes-all" "$W/modes.pack"
 ) & MODES=$!
 # klasy aplikacji: z ostatniego budowania albo testu tych samych źródeł (build_kotlin.sh zapisuje je tu samo)
 C="${XDG_CACHE_HOME:-$HOME/.cache}/code-ide-kt/$(find "$P/kotlin" "$P/stubs" -name '*.kt' | sort | xargs cat | sha256sum | cut -c1-32)"

@@ -22,10 +22,10 @@ import javax.xml.parsers.SAXParserFactory
  */
 object CustomModes {
     const val MAX_BYTES = 256 * 1024
-    const val MAX_MODES = 32
+    const val MAX_MODES = 256
     private const val DIR = "syntax-custom"
     private const val CATALOG = "catalog.json"
-    private val NAME = Regex("[a-z0-9][a-z0-9_+.-]{0,39}")
+    private val NAME = Regex("[a-z0-9][a-z0-9_+.#-]{0,39}")
 
     class Entry(val name: String, val label: String, val glob: String, val firstLine: String) {
         fun toJson(): JSONObject = JSONObject().put("name", name).put("label", label).put("glob", glob).put("firstLine", firstLine)
@@ -57,7 +57,7 @@ object CustomModes {
     /** Nazwa trybu z nazwy pliku: małe litery, dozwolone znaki, bez rozszerzenia (null, gdy nic nie zostaje). */
     fun nameFrom(fileName: String): String? {
         val base = fileName.substringAfterLast('/').substringBeforeLast('.').lowercase(Locale.ROOT)
-            .replace(Regex("[^a-z0-9_+.-]+"), "-").trim('-', '.')
+            .replace(Regex("[^a-z0-9_+.#-]+"), "-").trim('-', '.')
         return base.take(40).takeIf { NAME.matches(it) }
     }
 
@@ -287,26 +287,30 @@ object CustomModes {
     }
 
     /**
-     * Próbne wczytanie trybu silnikiem aplikacji (nieznany typ tokenu, brakujący zestaw w DELEGATE); tryby z tego samego
-     * pluginu leżą obok [file] i mają pierwszeństwo przed zainstalowanymi. Null = poprawny, inaczej opis pierwszego błędu.
+     * Próbne wczytanie trybów jednego pluginu silnikiem aplikacji (nieznany typ tokenu, brakujący zestaw w DELEGATE); leżą obok siebie i mają
+     * pierwszeństwo przed zainstalowanymi. Każdy jest wczytywany raz, także gdy korzystają z niego inne. Null = poprawny, inaczej pierwszy błąd.
      */
-    fun trialLoad(context: Context, file: File): String? {
-        val siblings = file.parentFile?.listFiles().orEmpty().associateBy { nameFrom(it.name) }
+    fun trial(context: Context): (File) -> String? {
+        var siblings: Map<String?, File>? = null
         val loaded = HashMap<String, Mode>()
-        var error: String? = null
-        fun load(name: String, f: File, report: Boolean): TokenMarker? {
+        val errors = HashMap<String, String>()
+        fun load(name: String, f: File): TokenMarker? {
             val m = Mode(name).apply { setProperty("file", f.absolutePath) }
             loaded[name] = m   // przed wczytaniem: tryby mogą wskazywać na siebie nawzajem
             ModeProvider.instance.loadMode(context, m, object : XModeHandler(name, context) {
-                override fun error(what: String, subst: Any?) { if (report && error == null) error = "$what ${subst ?: ""}".trim() }
+                override fun error(what: String, subst: Any?) { errors.putIfAbsent(name, "$what ${subst ?: ""}".trim()) }
                 override fun getTokenMarker(modeName: String): TokenMarker? =
-                    loaded[modeName]?.getTokenMarker(context) ?: siblings[modeName]?.let { load(modeName, it, false) }
+                    loaded[modeName]?.getTokenMarker(context) ?: siblings?.get(modeName)?.let { load(modeName, it) }
                         ?: ModeProvider.instance.getMode(modeName)?.getTokenMarker(context)
             })
             return m.getTokenMarker(context)
         }
-        load(nameFrom(file.name) ?: return "name", file, true)
-        return error
+        return check@{ file ->
+            val name = nameFrom(file.name) ?: return@check "name"
+            if (siblings == null) siblings = file.parentFile?.listFiles().orEmpty().associateBy { nameFrom(it.name) }
+            if (name !in loaded) load(name, file)
+            errors[name]
+        }
     }
 
     @Synchronized

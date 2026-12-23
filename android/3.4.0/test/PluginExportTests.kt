@@ -18,7 +18,7 @@ private const val EXPORT_RULES = "<RULES><EOL_SPAN TYPE=\"COMMENT1\">#</EOL_SPAN
 fun pluginExport() {
     val root = Files.createTempDirectory("eksport").toFile()
     try {
-        val env = PluginEnv(setOf("html", "css"), { emptyMap() }, setOf("DM Mono", "Roboto"), setOf("zastrzezone"), { it.readText().startsWith("FONT") }, { null })
+        val env = PluginEnv(setOf("html", "css"), { emptyMap() }, setOf("DM Mono", "Roboto"), setOf("zastrzezone"), { it.readText().startsWith("FONT") }, { { null } })
         val colors = ThemeJson.parse("""{"name":"x","background":"#101010","colors":{"NULL":"#ffffff"}}""")!!.colors
         fun theme(name: String, vararg fonts: String, author: String? = null, bg: Int = 0xFF101010.toInt(), readonly: Boolean = false) =
             ThemeJson.Data(name, 7, bg, colors, author, fonts.toList(), readonly)

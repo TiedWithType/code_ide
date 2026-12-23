@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
-"""Finds the plugins next to this script (every folder with manifest.json, except template/), writes files.json – the list of
-plugins with the SHA-256 of each file – and signs it (files.json.sig) with the private key of code_ide.crt. Needs openssl.
+"""Finds the plugins next to this script (every folder with manifest.json, except template/), packs each into its pack.zip (the file
+the app downloads: JSON and XML without comments and indentation), writes files.json – the list of plugins with the SHA-256 of each
+pack and file – and signs it (files.json.sig) with the private key of code_ide.crt. Needs openssl.
 Each signed list has a higher "serial" (time of signing): the app refuses a list older than the one it has already seen.
 
   python3 sign.py --key PATH/code_ide.key    after every change; keep the key outside the repository
-  python3 sign.py --check                    only check that files.json and its signature are up to date
+  python3 sign.py --key … --slim-fonts       also cut the fonts in the packs down to Latin, Greek, Cyrillic, symbols and
+                                             Powerline icons (pip install fonttools); the font files next to the manifest stay as they are
+  python3 sign.py --check                    only check that the packs, files.json and its signature are up to date
 """
-import hashlib, json, pathlib, subprocess, sys, tempfile, time
+import hashlib, io, json, pathlib, re, subprocess, sys, tempfile, time, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent
 KINDS = ['themes', 'fonts', 'syntax', 'snippets', 'blocks']
+OLD_MODES = 32   # Code IDE 3.3.0 takes no more and does not know packs: larger extensions are left out of its list
+GLYPHS = ((0x0D, 0x0D), (0x20, 0x7E), (0xA0, 0x24F), (0x250, 0x36F), (0x370, 0x3FF), (0x400, 0x4FF), (0x1E00, 0x1EFF), (0x2000, 0x209F), (0x20A0, 0x20CF),
+          (0x2100, 0x214F), (0x2190, 0x243F), (0x2500, 0x25FF), (0x2600, 0x27BF), (0xFB00, 0xFB06), (0xE0A0, 0xE0D7))
+XML = re.compile(r'(<!\[CDATA\[.*?\]\]>)|(<!--.*?-->)|(>\s*\n\s*(?=<))', re.S)
 LIST, SIG, CERT = ROOT / 'files.json', ROOT / 'files.json.sig', ROOT / 'code_ide.crt'
 
 def read(f):
@@ -22,6 +29,41 @@ def files(m):
         v = m.get(k) or []
         for name in v.values() if isinstance(v, dict) else v:
             if not (k == 'fonts' and name.lower().startswith(('google:', 'nerdfonts:'))): yield f'{k}/{name}'
+
+def small(f, m, author):
+    """The file as it goes into the pack; the manifest always names the author."""
+    if f.name == 'manifest.json' and f.parent.name not in KINDS: return json.dumps({**m, 'author': author}, ensure_ascii=False, separators=(',', ':')).encode()
+    if f.suffix.lower() == '.json': return json.dumps(read(f), ensure_ascii=False, separators=(',', ':')).encode()
+    if f.suffix.lower() != '.xml': return f.read_bytes()
+    text = XML.sub(lambda x: x[1] or ('' if x[2] else x[0]), f.read_text('utf-8-sig'))
+    return XML.sub(lambda x: x[1] or ('>' if x[3] else x[0]), text).strip().encode()
+
+def slim(data):
+    from fontTools import subset
+    from fontTools.ttLib import TTFont
+    o = subset.Options(); o.hinting = False; o.layout_features = ['kern', 'liga', 'calt', 'ccmp', 'locl', 'mark', 'mkmk']; o.notdef_outline = True
+    f, s, out = TTFont(io.BytesIO(data)), subset.Subsetter(o), io.BytesIO()
+    s.populate(unicodes=[c for a, b in GLYPHS for c in range(a, b + 1)]); s.subset(f); f.save(out)
+    return min(out.getvalue(), data, key=len)
+
+def pack(d, names, m, author):
+    """pack.zip of plugin [d]: the one already there if it holds the same files (a slimmed font keeps the SHA-256 of its source as comment)."""
+    want = {n: small(d / n, m, author) for n in names}
+    out, slimmed = d / 'pack.zip', '--slim-fonts' in sys.argv
+    source = lambda n: hashlib.sha256(want[n]).hexdigest().encode()
+    try:
+        with zipfile.ZipFile(out) as z:
+            if z.namelist() == list(want) and all(z.read(i) == want[i.filename] and not (slimmed and i.filename.startswith('fonts/'))
+                                                  or i.comment == source(i.filename) for i in z.infolist()): return out.read_bytes()
+    except (OSError, zipfile.BadZipFile): pass
+    if '--check' in sys.argv: sys.exit(f'{out} is out of date')
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for n, b in want.items():
+            i = zipfile.ZipInfo(n); i.compress_type = zipfile.ZIP_DEFLATED   # fixed date: the same files give the same pack
+            if slimmed and n.startswith('fonts/'): i.comment = source(n); b = slim(b)
+            z.writestr(i, b)
+    out.write_bytes(data.getvalue()); return data.getvalue()
 
 def openssl(*args): return subprocess.run(['openssl', *map(str, args)], capture_output=True)
 
@@ -46,10 +88,12 @@ for manifest in ROOT.rglob('manifest.json'):
     if key in seen: sys.exit(f'{path}: same name and author as {seen[key]}')
     seen[key] = path
     if m.get('description'): e['description'] = m['description']
-    e.update(types=[k for k in KINDS if m.get(k)], path=path, files={})
-    for f in ['manifest.json', *sorted(set(files(m)))]:
+    e.update(types=[k for k in KINDS if m.get(k)], path=path)
+    names = ['manifest.json', *sorted(set(files(m)))]
+    for f in names:
         if not (d / f).is_file(): sys.exit(f'{path}: no file {f}')
-        e['files'][f] = hashlib.sha256((d / f).read_bytes()).hexdigest()
+    e['pack'] = hashlib.sha256(pack(d, names, m, e['author'])).hexdigest()
+    if len(m.get('syntax') or []) <= OLD_MODES: e['files'] = {f: hashlib.sha256((d / f).read_bytes()).hexdigest() for f in names}
     plugins.append(e)
 plugins.sort(key=lambda e: e['name'].lower())
 out = {k: config[k] for k in ('name', 'description', 'signature') if config.get(k)}
@@ -71,4 +115,4 @@ with tempfile.TemporaryDirectory() as t:
     sig = openssl('dgst', '-sha256', '-sign', key, f).stdout
 if not signed(data, sig): sys.exit('the key does not match code_ide.crt')
 LIST.write_bytes(data); SIG.write_bytes(sig)
-print(f'signed: {len(plugins)} plugins, {sum(len(e["files"]) for e in plugins)} files')
+print(f'signed: {len(plugins)} plugins')

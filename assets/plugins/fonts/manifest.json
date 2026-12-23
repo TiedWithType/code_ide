@@ -3,7 +3,8 @@
   "author": "Code IDE",
   "version": "@VERSION@",
   "description": "Fonts downloaded from Google Fonts on first use",
-  "integrated": true,
+  "canDelete": false,
+  "canDisable": false,
   "fonts": {
     "DM Mono": "google:DM Mono",
     "Space Mono": "google:Space Mono"

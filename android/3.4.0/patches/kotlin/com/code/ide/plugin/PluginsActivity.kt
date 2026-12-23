@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Switch
 import com.code.ide.emmet.EmmetSnippets
@@ -63,8 +64,8 @@ class PluginsActivity : PluginInstallActivity() {
         header("plugins_installed")
         for (p in Plugins.store(this).list()) {
             val m = p.manifest
-            val info = (if (m.integrated) listOf(t("plugins_integrated")) else listOf(m.author)) + listOfNotNull(updates[p.id]?.let { t("catalog_update") }) + counts(p.content.counts)
-            toggleRow(p, m.name, info.joinToString(" · ")) {
+            val info = listOf(if (p.builtin) t("plugins_integrated") else m.author) + listOfNotNull(updates[p.id]?.let { t("catalog_update") }) + counts(p.content.counts)
+            pluginRow(p, info.joinToString(" · ")) {
                 startActivity(Intent(this, PluginsActivity::class.java).putExtra(EXTRA_ID, p.id))
             }
         }
@@ -78,10 +79,11 @@ class PluginsActivity : PluginInstallActivity() {
     /** Dlaczego włączony plugin nie działa; null – działa albo wyłączony ręcznie. */
     private fun reason(p: PluginStore.Plugin): String? = p.missing.takeIf { it.isNotEmpty() }?.let { t("plugins_missing", it.sorted().joinToString()) }
 
-    private fun toggleRow(p: PluginStore.Plugin, title: String, info: String, click: (() -> Unit)? = null) {
-        val switch = toggle(p)
-        val row = ListRows.row(this, null, title, reason(p) ?: info, switch, click = click)
-        toggles[p.id] = Toggle(row, switch, info)
+    /** Jedyne miejsce z przełącznikiem; plugin, którego nie da się wyłączyć, ma sam opis. */
+    private fun pluginRow(p: PluginStore.Plugin, info: String, click: () -> Unit) {
+        val switch = if (p.manifest.canDisable) toggle(p) else null
+        val row = ListRows.row(this, icon(p.content.counts.filterValues { it > 0 }.keys), p.manifest.name, reason(p) ?: info, switch, click = click)
+        if (switch != null) toggles[p.id] = Toggle(row, switch, info)
         list.addView(row.view)
     }
 
@@ -122,34 +124,44 @@ class PluginsActivity : PluginInstallActivity() {
 
     private fun details(p: PluginStore.Plugin) {
         val m = p.manifest
-        row(null, t("plugins_version", m.version), m.author + if (m.integrated) " · " + t("plugins_integrated") else "")
+        row(icon(p.content.counts.filterValues { it > 0 }.keys), t("plugins_version", m.version), m.author + if (p.builtin) " · " + t("plugins_integrated") else "")
         PluginRepos.updates(this)[p.id]?.let { row("ic_sheet_update", t("catalog_update_to", it.version), t("catalog_update_open")) { PluginCatalogActivity.open(this, m.name) } }
         if (m.description.isNotEmpty()) list.addView(ListRows.note(this, m.description))
-        toggleRow(p, t("plugins_enabled"), t("plugins_enabled_summary"))
-        section("plugins_themes", p.themes().map { (name, d) -> name to if (d.readonly) t("plugins_readonly") else null })
+        reason(p)?.let { list.addView(ListRows.note(this, it)) }
+        if (m.canDelete && !p.builtin) list.addView(Ui.button(this, t("plugins_remove"), AppUi.BTN_DESTRUCTIVE) { confirmRemove(p) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, dp(14), 0, 0) })
+        val themes = p.themes()
+        if (themes.isNotEmpty()) header("plugins_themes")
+        for ((name, d) in themes) row(typeIcon("themes"), name, null, access(d.readonly))
         val public = Plugins.publicFonts(p.content)
-        section("plugins_fonts", m.fonts.map { (name, source) ->
+        section("fonts", m.fonts.map { (name, source) ->
             name to listOfNotNull(GoogleFonts.parse(source)?.let { it.source + ": " + it.label } ?: source,
                 if (name in public) null else t("plugins_font_theme")).joinToString(" · ")
         })
-        section("plugins_syntax", p.content.modes.map { (name, label) ->
+        section("syntax", p.content.modes.map { (name, label) ->
             val g = p.content.globs[name]
             label to listOf(name, g?.first.orEmpty(), g?.second.orEmpty()).filter { it.isNotEmpty() }.joinToString(" · ")
         })
-        snippets("plugins_snippets", p.current, SnippetData.KIND_EMMET)
-        snippets("plugins_blocks", p.current, SnippetData.KIND_TEXT)
-        if (!m.integrated) list.addView(Ui.button(this, t("plugins_remove"), AppUi.BTN_DESTRUCTIVE) { confirmRemove(p) },
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, dp(24), 0, dp(8)) })
+        snippets("snippets", p.current, SnippetData.KIND_EMMET)
+        snippets("blocks", p.current, SnippetData.KIND_TEXT)
     }
 
-    private fun section(title: String, items: List<Pair<String, String?>>) {
+    /** Ikona na końcu wiersza motywu: do edycji albo tylko do odczytu. */
+    private fun access(readonly: Boolean) = ImageView(this).apply {
+        setImageResource(Ui.drawable(context, if (readonly) "ic_sheet_read_only" else "ic_menu_edit"))
+        imageTintList = AppUi.tint(context)
+        contentDescription = t(if (readonly) "plugins_readonly" else "plugins_editable")
+        layoutParams = LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginStart = dp(16) }
+    }
+
+    private fun section(type: String, items: List<Pair<String, String?>>) {
         if (items.isEmpty()) return
-        header(title)
-        for ((name, sub) in items) row(null, name, sub)
+        header("plugins_$type")
+        for ((name, sub) in items) row(typeIcon(type), name, sub)
     }
 
     /** Jeden wiersz na język: skróty po przecinku, osobno te tylko do odczytu. */
-    private fun snippets(title: String, d: SnippetData, kind: String) = section(title, d.snippets.mapNotNull { (mode, entries) ->
+    private fun snippets(type: String, d: SnippetData, kind: String) = section(type, d.snippets.mapNotNull { (mode, entries) ->
         val own = entries.filterValues { it.kind == kind }.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
         val (locked, free) = own.entries.partition { it.value.readonly }
         val lines = listOfNotNull(free.takeIf { it.isNotEmpty() }?.joinToString { it.key },
@@ -159,10 +171,12 @@ class PluginsActivity : PluginInstallActivity() {
 
     private fun confirmRemove(p: PluginStore.Plugin) {
         val store = Plugins.store(this)
-        val lines = listOfNotNull(t("plugins_remove_message"), counts(p.content.counts).joinToString(" · "),
-            p.changes().takeIf { it > 0 }?.let { t("plugins_remove_changes", it) },
-            store.dependents(p.id).takeIf { it.isNotEmpty() }?.let(::alsoOff))
-        dialog = AppUi.confirm(this, t("plugins_remove_title", p.manifest.name), lines.joinToString("\n\n"), t("plugins_remove_yes")) {
+        val view = ListRows.dialog(this) {
+            addView(ListRows.note(context, listOfNotNull(t("plugins_remove_message"), p.changes().takeIf { it > 0 }?.let { t("plugins_remove_changes", it) }).joinToString("\n")))
+            countRows(p.content.counts)
+            store.dependents(p.id).takeIf { it.isNotEmpty() }?.let { addView(ListRows.note(context, alsoOff(it))) }
+        }
+        dialog = AppUi.confirm(this, t("plugins_remove_title", p.manifest.name), null, t("plugins_remove_yes"), view = view) {
             if (Plugins.remove(this, p.id)) { toast(t("plugins_removed", p.manifest.name)); finish() } else toast(t("plugins_save_failed"))
         }
     }

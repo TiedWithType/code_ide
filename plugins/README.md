@@ -8,6 +8,7 @@
 | [Theme Collection](themes/theme-collection/) | 13 dark themes, some with their own Google fonts / 13 ciemnych motywów, część z własnymi czcionkami Google |
 | [Google Fonts Pack](fonts/google-fonts-pack/) | editor fonts: Google Sans, Roboto, Gruppo, Ubuntu, Inconsolata, Geom / czcionki edytora |
 | [Extra Syntax](syntax/extra-syntax/) | CSS+ (PostCSS), dotenv, HTTP requests, todo lists / CSS+ (PostCSS), dotenv, zapytania HTTP, listy zadań |
+| [Syntax Bundle](syntax/syntax-bundle/) | 179 languages that were built in up to 3.3.0: Kotlin, Java, C, C++, C#, PHP, Go, Rust, SQL, Markdown, YAML… (needs 3.4.0) / 179 języków wbudowanych do 3.3.0 (wymaga 3.4.0) |
 | [Rare languages](syntax/rare-languages/) | 19 languages that were built in up to 3.1.0 / 19 języków wbudowanych do 3.1.0 |
 | [Template](template/) | placeholders of every kind – copy it to make your own extension (not in the browser) / wzór z wpisami zastępczymi (poza przeglądarką) |
 
@@ -59,7 +60,7 @@ blocks/    *.json   (code blocks)
 | `fonts` | | name → file name or a font to download: `google:<Family>[:<weight 100–900>[:italic]]` from Google Fonts, `nerdfonts:<Family>[:<weight>[:italic]]` from [Nerd Fonts](https://www.nerdfonts.com) (from Code IDE 3.4.0) |
 | `snippets`, `blocks` | | list of file names |
 
-Files not listed in the manifest are ignored. Fonts from Google Fonts and Nerd Fonts are downloaded and checked when the extension is installed (internet needed); without a connection you can try again or install and download the font later. Invalid items (a font that does not exist, a damaged or missing file, a bad snippet) are skipped: the app lists them with the reason and never shows them later. If nothing valid is left, a limit is exceeded or a syntax mode name is taken, the extension is not installed. Nerd Fonts always come in the Mono version (icons as wide as a character) and are 1–3 MB each, Iosevka 13 MB; both names work, e.g. `Source Code Pro` and `SauceCodePro`.
+Files not listed in the manifest are ignored. Google fonts are downloaded cut to the characters used in code (Latin, Greek, Cyrillic, symbols, box drawing). Fonts from Google Fonts and Nerd Fonts are downloaded and checked when the extension is installed (internet needed); without a connection you can try again or install and download the font later. Invalid items (a font that does not exist, a damaged or missing file, a bad snippet) are skipped: the app lists them with the reason and never shows them later. If nothing valid is left, a limit is exceeded or a syntax mode name is taken, the extension is not installed. Nerd Fonts always come in the Mono version (icons as wide as a character) and are 1–3 MB each, Iosevka 13 MB; both names work, e.g. `Source Code Pro` and `SauceCodePro`.
 
 #### Theme – `themes/*.json`
 
@@ -99,12 +100,12 @@ Files not listed in the manifest are ignored. Fonts from Google Fonts and Nerd F
 A jEdit mode. The file name is the mode name; `filenameGlob` and `firstlineGlob` choose the files, `lineComment` or `commentStart` + `commentEnd` are used by Ctrl+/. `DELEGATE="css::MAIN"` uses another mode; if that mode is missing, the extension stays turned off until you add it.
 
 #### Limits
-ZIP 32 MB (64 MB unpacked, 500 files); 32 themes, 32 syntax modes, 10 font files of 5 MB; 300 snippets and blocks (256 Ki characters) in total.
+ZIP 32 MB (64 MB unpacked, 500 files); 32 themes, 256 syntax modes (32 before 3.4.0), 10 font files of 5 MB; 300 snippets and blocks (256 Ki characters) in total.
 
 ### Your own repository
 Anyone can publish extensions for the browser. Users add the repository in **Browse extensions → Repositories → Add repository** by typing `author/repository`.
 
-You write a short `config.json` and the usual `manifest.json` of each extension. No ZIPs and no list of paths: the script [`sign.py`](sign.py) finds the extensions itself.
+You write a short `config.json` and the usual `manifest.json` of each extension. No list of paths and no packing: the script [`sign.py`](sign.py) finds the extensions, makes `pack.zip` of each one (JSON and XML without comments and indentation) and signs the list. Code IDE 3.4.0 downloads that one file; 3.3.0 downloads the files one by one, and extensions with more than 32 syntax modes are not offered to it.
 
 ```
 plugins/
@@ -115,6 +116,7 @@ plugins/
   files.json.sig         made by sign.py
   themes/my-plugin/      any folders; each plugin has its own
     manifest.json        you write it
+    pack.zip             made by sign.py
     themes/my-theme.json
 ```
 
@@ -138,7 +140,8 @@ plugins/
 ```sh
 # once: your key and certificate
 openssl req -x509 -newkey rsa:3072 -sha256 -days 9125 -nodes -subj "/CN=Code IDE plugins" -keyout ../code_ide.key -out plugins/code_ide.crt
-# after every change: finds the extensions, writes files.json with the SHA-256 of each file and signs it
+# after every change: finds the extensions, packs them, writes files.json with the SHA-256 sums and signs it
+# (--slim-fonts also cuts font files to Latin, Greek, Cyrillic, symbols and ligatures; needs: pip install fonttools)
 python3 plugins/sign.py --key ../code_ide.key
 # the fingerprint to publish, so that users can compare it
 openssl x509 -in plugins/code_ide.crt -noout -fingerprint -sha256
@@ -158,6 +161,7 @@ The certificate shows who signed the extensions; Code IDE does not check what is
 ### About these extensions
 - **Theme Collection**: Arctic Dusk, Deep Lagoon, Ember Forge, Espresso, Fira Night, Graphite Amber, Midnight Ink, Moss & Stone, Moss Terminal, Neon Arcade, Nordlicht, Plex Dusk, Sakura Ink. Contrast against the background: text ≥ 7:1, code ≥ 4.5:1, comments ≥ 3:1.
 - **Extra Syntax**: `css-plus` (`*.pcss`, `*.postcss`), `dotenv` (`.env`, `.env.*`, `*.env`), `http-rest` (`*.http`, `*.rest`), `todo-list` (`*.todo`, `TODO`). Files to try: [`docs/examples/`](../docs/examples/).
+- **Syntax Bundle**: every language not needed by the web family, which stays in the app (HTML, XML, CSS, SCSS, Sass, Less, JavaScript, JSX, TypeScript, TSX, JSON, Vue, Svelte). When you open a file it can colour, the app offers to install it.
 - **Rare languages**: APDL, CFScript, CLIPS, ColdFusion, Great Cow BASIC, Inform, Informix 4GL, LilyPond, Logtalk, Maple, OmniMark, PL/I, PL/SQL, POV-Ray, Progress 4GL, PV-WAVE, REBOL, Stata, Visual FoxPro. Needs 3.2.0; the modes come from jEdit (GPL), as do the built-in ones.
 
 After a change run `python3 -I plugins/sign.py --key PATH`.
@@ -187,17 +191,17 @@ Najprościej: utwórz motywy, snippety i bloki w aplikacji, potem **Rozszerzenia
 | `fonts` | | nazwa → plik albo czcionka do pobrania: `google:<Rodzina>[:<grubość 100–900>[:italic]]` z Google Fonts, `nerdfonts:<Rodzina>[:<grubość>[:italic]]` z [Nerd Fonts](https://www.nerdfonts.com) (od Code IDE 3.4.0) |
 | `snippets`, `blocks` | | lista nazw plików |
 
-Pliki spoza manifestu są pomijane. Czcionki z Google Fonts i Nerd Fonts pobierają się i są sprawdzane przy instalacji (wymaga internetu); bez połączenia można ponowić albo zainstalować rozszerzenie i pobrać czcionkę później. Błędne elementy (nieistniejąca czcionka, uszkodzony albo brakujący plik, zły snippet) są pomijane: aplikacja wymienia je z powodem i nigdzie później nie pokazuje. Gdy nie zostaje nic poprawnego, przekroczony jest limit albo nazwa składni jest zajęta, rozszerzenie się nie instaluje. Czcionki Nerd Fonts są zawsze w odmianie Mono (ikony na szerokość znaku) i mają po 1–3 MB, Iosevka 13 MB; działają obie nazwy, np. `Source Code Pro` i `SauceCodePro`.
+Pliki spoza manifestu są pomijane. Czcionki Google pobierają się przycięte do znaków używanych w kodzie (łacina, greka, cyrylica, symbole, ramki). Czcionki z Google Fonts i Nerd Fonts pobierają się i są sprawdzane przy instalacji (wymaga internetu); bez połączenia można ponowić albo zainstalować rozszerzenie i pobrać czcionkę później. Błędne elementy (nieistniejąca czcionka, uszkodzony albo brakujący plik, zły snippet) są pomijane: aplikacja wymienia je z powodem i nigdzie później nie pokazuje. Gdy nie zostaje nic poprawnego, przekroczony jest limit albo nazwa składni jest zajęta, rozszerzenie się nie instaluje. Czcionki Nerd Fonts są zawsze w odmianie Mono (ikony na szerokość znaku) i mają po 1–3 MB, Iosevka 13 MB; działają obie nazwy, np. `Source Code Pro` i `SauceCodePro`.
 
 - **Motyw**: wymagane `background` i `colors.NULL` (zwykły tekst) jako `#RRGGBB`. Pozostałe tokeny: `COMMENT1`–`4`, `KEYWORD1`–`4`, `LITERAL1`–`4`, `DIGIT`, `FUNCTION`, `INVALID`, `LABEL`, `MARKUP`, `OPERATOR`; brakujący bierze kolor grupy (`COMMENT3` → `COMMENT1`), potem `NULL`. `fonts` to nazwy z manifestu lub czcionki wbudowane; działa pierwsza dostępna. `"readonly": true`: motyw można wybrać, ale nie edytować ani użyć jako podstawy innego.
 - **Snippety i bloki**: `snippets` → język → skrót → `body` i `group`; `groups` wymienia grupy języka. W blokach `*` to wszystkie języki. Treść snippetu Emmet to skrót Emmet (albo HTML), bloku – zwykły tekst. `${1:tekst}` to pole wypełniane Tabem, `${0}` końcowa pozycja kursora, `$1` powtarza pole 1. `<nazwa>` w skrócie to zmienna: wpisany tekst zastępuje `<nazwa>` w treści; `<<T>>` zostawia nawiasy ostre. `"readonly": true` we wpisie albo na początku pliku = tylko podgląd.
 - **Składnia**: tryb jEdit. Nazwa pliku to nazwa trybu; `filenameGlob` i `firstlineGlob` wybierają pliki, `lineComment` albo `commentStart` i `commentEnd` służą Ctrl+/. `DELEGATE="css::MAIN"` używa innego trybu; gdy go brakuje, rozszerzenie pozostaje wyłączone, dopóki go nie dodasz.
-- **Limity**: ZIP 32 MB (64 MB po rozpakowaniu, 500 plików); 32 motywy, 32 składnie, 10 plików czcionek po 5 MB; łącznie 300 snippetów i bloków (256 Ki znaków).
+- **Limity**: ZIP 32 MB (64 MB po rozpakowaniu, 500 plików); 32 motywy, 256 składni (32 przed 3.4.0), 10 plików czcionek po 5 MB; łącznie 300 snippetów i bloków (256 Ki znaków).
 
 ### Własne repozytorium
 Każdy może publikować rozszerzenia dla przeglądarki. Użytkownik dodaje repozytorium w **Przeglądaj rozszerzenia → Repozytoria → Dodaj repozytorium**, wpisując `autor/repozytorium`.
 
-Piszesz krótki `config.json` i zwykły `manifest.json` każdego rozszerzenia. Bez ZIP-ów i bez spisu ścieżek: rozszerzenia znajduje skrypt [`sign.py`](sign.py). Układ plików i przykład `config.json` są w [części angielskiej](#your-own-repository).
+Piszesz krótki `config.json` i zwykły `manifest.json` każdego rozszerzenia. Bez spisu ścieżek i bez pakowania: skrypt [`sign.py`](sign.py) znajduje rozszerzenia, robi z każdego `pack.zip` (JSON i XML bez komentarzy i wcięć) i podpisuje spis. Code IDE 3.4.0 pobiera ten jeden plik; 3.3.0 pobiera pliki osobno, a rozszerzeń z ponad 32 składniami nie widzi. Układ plików i przykład `config.json` są w [części angielskiej](#your-own-repository).
 
 1. Umieść rozpakowane rozszerzenia w podfolderach `plugins/` publicznego repozytorium na GitHubie. Folder z `manifest.json` to rozszerzenie; folder `template` jest pomijany.
 2. Dodaj `plugins/config.json`:
@@ -209,7 +213,8 @@ Piszesz krótki `config.json` i zwykły `manifest.json` każdego rozszerzenia. B
 ```sh
 # raz: klucz i certyfikat
 openssl req -x509 -newkey rsa:3072 -sha256 -days 9125 -nodes -subj "/CN=Code IDE plugins" -keyout ../code_ide.key -out plugins/code_ide.crt
-# po każdej zmianie: znajduje rozszerzenia, zapisuje files.json z SHA-256 każdego pliku i podpisuje go
+# po każdej zmianie: znajduje i pakuje rozszerzenia, zapisuje files.json z sumami SHA-256 i podpisuje go
+# (--slim-fonts przycina też pliki czcionek do łaciny, greki, cyrylicy, symboli i ligatur; wymaga: pip install fonttools)
 python3 plugins/sign.py --key ../code_ide.key
 # odcisk do opublikowania, żeby użytkownicy mogli go porównać
 openssl x509 -in plugins/code_ide.crt -noout -fingerprint -sha256

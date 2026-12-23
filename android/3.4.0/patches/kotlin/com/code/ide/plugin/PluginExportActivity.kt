@@ -172,8 +172,8 @@ class PluginExportActivity : FileTransferActivity() {
                     }
                 }
                 PluginExport.write(built, target, PluginEnv(ModeProvider.instance.names(false), { emptyMap() }, builtin.toSet(),
-                    Plugins.store(app).list().filter { it.manifest.integrated }.mapTo(HashSet()) { it.id },
-                    { CustomFonts.valid(app, it) }, { CustomModes.trialLoad(app, it) }))
+                    Plugins.store(app).list().filter { it.builtin }.mapTo(HashSet()) { it.id },
+                    { CustomFonts.valid(app, it) }, { CustomModes.trial(app) }))
                 built
             } catch (e: PluginError) {
                 e

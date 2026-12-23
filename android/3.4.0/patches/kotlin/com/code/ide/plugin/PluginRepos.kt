@@ -115,7 +115,7 @@ object PluginRepos {
 
     /** Nowsze wersje zainstalowanych pluginów według ostatnio pobranych spisów (pierwsze repozytorium z danym pluginem). */
     fun updates(c: Context): Map<String, PluginCatalog.Entry> {
-        val installed = Plugins.store(c).list().filterNot { it.manifest.integrated }.associate { it.id to it.manifest.version }
+        val installed = Plugins.store(c).list().filterNot { it.builtin }.associate { it.id to it.manifest.version }
         return entries(c, all(c)).map { it.second }.filter { it.updates(installed[it.id]) }.associateBy { it.id }
     }
 

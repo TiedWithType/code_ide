@@ -1,211 +1,32 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <!DOCTYPE MODES SYSTEM "../catalog.dtd">
 <MODES>
-  <MODE NAME="ACTIONSCRIPT" LABEL="ActionScript" FILE="actionscript.xml" FILE_NAME_GLOB="*.as"/>
-  <MODE NAME="ADA" LABEL="Ada" FILE="ada.xml" FILE_NAME_GLOB="*.{ada,adb,ads}"/>
-  <MODE NAME="ANT" LABEL="Apache Ant" FILE="ant.xml" FILE_NAME_GLOB="*build.xml" FIRST_LINE_GLOB="*project*"/>
-  <MODE NAME="ANTLR" LABEL="ANTLR" FILE="antlr.xml" FILE_NAME_GLOB="*.g"/>
-  <MODE NAME="APACHECONF" LABEL="Apache config" FILE="apacheconf.xml" FILE_NAME_GLOB="{/etc/apache2/{*.conf,{conf.d,{mods,sites}-{available,enabled}}/*},*httpd*.conf}"/>
-  <MODE NAME="APPLESCRIPT" LABEL="AppleScript" FILE="applescript.xml" FILE_NAME_GLOB="*.applescript"/>
-  <MODE NAME="ASCIIDOC" LABEL="AsciiDoc" FILE="asciidoc.xml" FILE_NAME_GLOB="*.{adoc,asciidoc}"/>
-  <MODE NAME="ASP" LABEL="ASP" FILE="asp.xml" FILE_NAME_GLOB="*.{asp,asa}"/>
-  <MODE NAME="ASPECTJ" LABEL="AspectJ" FILE="aspect-j.xml" FILE_NAME_GLOB="*.aj"/>
-  <MODE NAME="ASSEMBLYX86" LABEL="Assembly (x86)" FILE="assembly-x86.xml" FILE_NAME_GLOB="*.asm"/>
-  <MODE NAME="AVRO" LABEL="Avro IDL" FILE="avro.xml" FILE_NAME_GLOB="*.avdl"/>
-  <MODE NAME="AWK" LABEL="AWK" FILE="awk.xml" FILE_NAME_GLOB="*.awk" FIRST_LINE_GLOB="#!*awk*"/>
-  <MODE NAME="BATCH" LABEL="Batch (Windows)" FILE="batch.xml" FILE_NAME_GLOB="*.{bat,cmd}"/>
-  <MODE NAME="BCEL" LABEL="BCEL" FILE="bcel.xml"/>
-  <MODE NAME="BEANSHELL" LABEL="BeanShell" FILE="java.xml" FILE_NAME_GLOB="*.bsh"/>
-  <MODE NAME="BIBTEX" LABEL="BibTeX" FILE="bibtex.xml" FILE_NAME_GLOB="*.bib"/>
-  <MODE NAME="C" LABEL="C" FILE="c.xml" FILE_NAME_GLOB="*.c"/>
-  <MODE NAME="C#" LABEL="C#" FILE="csharp.xml" FILE_NAME_GLOB="*.cs"/>
-  <MODE NAME="C++" LABEL="C++" FILE="cplusplus.xml" FILE_NAME_GLOB="*.{cc,cpp,h,hh,hpp,hxx,cxx,cppm,ixx}"/>
-  <MODE NAME="CIL" LABEL="CIL (.NET IL)" FILE="cil.xml" FILE_NAME_GLOB="*.il"/>
-  <MODE NAME="CLOJURE" LABEL="Clojure" FILE="clojure.xml" FILE_NAME_GLOB="*.{clj,cljs,cljc,edn}"/>
-  <MODE NAME="CMAKE" LABEL="CMake" FILE="cmake.xml" FILE_NAME_GLOB="{CMakeLists.txt,*.cmake}"/>
-  <MODE NAME="COBOL" LABEL="COBOL" FILE="cobol.xml" FILE_NAME_GLOB="*.{cbl,cob}"/>
   <MODE NAME="COFFEESCRIPT" LABEL="CoffeeScript" FILE="coffeescript.xml" FILE_NAME_GLOB="*.coffee"/>
   <MODE NAME="COMMONECMASCRIPT" FILE="common-ecmascript.xml"/>
   <MODE NAME="COMMONENTITIES" FILE="common-entities.xml"/>
   <MODE NAME="COMMONJSKEYWORDS" FILE="common-js-keywords.xml"/>
   <MODE NAME="COMMONTSTYPES" FILE="common-ts-types.xml"/>
   <MODE NAME="COMMONWEBPLATFORM" FILE="common-web-platform.xml"/>
-  <MODE NAME="CPLEXLP" LABEL="CPLEX LP" FILE="cplexlp.xml" FILE_NAME_GLOB="*.lp"/>
   <MODE NAME="CSS" LABEL="CSS" FILE="css.xml" FILE_NAME_GLOB="*.css"/>
-  <MODE NAME="CSV" LABEL="CSV" FILE="csv.xml" FILE_NAME_GLOB="*.csv"/>
-  <MODE NAME="CUDA" LABEL="CUDA" FILE="cuda.xml" FILE_NAME_GLOB="*.{cu,cuh}"/>
-  <MODE NAME="D" LABEL="D" FILE="d.xml" FILE_NAME_GLOB="*.d"/>
-  <MODE NAME="DART" LABEL="Dart" FILE="dart.xml" FILE_NAME_GLOB="*.dart"/>
-  <MODE NAME="DJANGO" LABEL="Django template" FILE="django.xml"/>
-  <MODE NAME="DOCKERFILE" LABEL="Dockerfile" FILE="dockerfile.xml" FILE_NAME_GLOB="{Dockerfile,Dockerfile.*,*.Dockerfile,Containerfile,Containerfile.*}"/>
-  <MODE NAME="DOT" LABEL="Graphviz DOT" FILE="dot.xml" FILE_NAME_GLOB="*.dot"/>
-  <MODE NAME="DOXYGEN" LABEL="Doxygen" FILE="doxygen.xml" FILE_NAME_GLOB="doxyfile*"/>
-  <MODE NAME="DSSSL" LABEL="DSSSL" FILE="dsssl.xml" FILE_NAME_GLOB="*.dsl"/>
-  <MODE NAME="EIFFEL" LABEL="Eiffel" FILE="eiffel.xml" FILE_NAME_GLOB="*.e"/>
-  <MODE NAME="ELIXIR" LABEL="Elixir" FILE="elixir.xml" FILE_NAME_GLOB="*.{ex,exs}" FIRST_LINE_GLOB="#!*elixir*"/>
-  <MODE NAME="ELM" LABEL="Elm" FILE="elm.xml" FILE_NAME_GLOB="*.elm"/>
-  <MODE NAME="EMBPERL" LABEL="Embperl" FILE="embperl.xml" FILE_NAME_GLOB="*.epl"/>
-  <MODE NAME="ERLANG" LABEL="Erlang" FILE="erlang.xml" FILE_NAME_GLOB="*.{erl,hrl}"/>
-  <MODE NAME="FACTOR" LABEL="Factor" FILE="factor.xml" FILE_NAME_GLOB="*.factor"/>
-  <MODE NAME="FISH" LABEL="fish" FILE="fish.xml" FILE_NAME_GLOB="*.fish" FIRST_LINE_GLOB="#!*fish*"/>
-  <MODE NAME="FORTH" LABEL="Forth" FILE="forth.xml" FILE_NAME_GLOB="*.{forth,fth,4th}"/>
-  <MODE NAME="FORTRAN" LABEL="Fortran 77" FILE="fortran.xml" FILE_NAME_GLOB="*.{f,for,fort,f77}"/>
-  <MODE NAME="FORTRAN90" LABEL="Fortran 90" FILE="fortran90.xml" FILE_NAME_GLOB="*.{f90,f95,f03,f08,f18}"/>
-  <MODE NAME="FREEMARKER" LABEL="FreeMarker" FILE="freemarker.xml" FILE_NAME_GLOB="*.ftl" FIRST_LINE_GLOB="\#ftl*"/>
-  <MODE NAME="FSHARP" LABEL="F#" FILE="fsharp.xml" FILE_NAME_GLOB="*.{fs,fsi,fsx}"/>
-  <MODE NAME="GETTEXT" LABEL="gettext (PO)" FILE="gettext.xml" FILE_NAME_GLOB="*.{po,pot}"/>
-  <MODE NAME="GLSL" LABEL="GLSL" FILE="glsl.xml" FILE_NAME_GLOB="*.{glsl,vert,frag,geom,comp,tesc,tese}"/>
-  <MODE NAME="GNUPLOT" LABEL="gnuplot" FILE="gnuplot.xml" FILE_NAME_GLOB="*.{dem,plt}"/>
-  <MODE NAME="GO" LABEL="Go" FILE="go.xml" FILE_NAME_GLOB="*.go"/>
-  <MODE NAME="GRADLE" LABEL="Gradle" FILE="gradle.xml" FILE_NAME_GLOB="*.gradle"/>
-  <MODE NAME="GRAPHQL" LABEL="GraphQL" FILE="graphql.xml" FILE_NAME_GLOB="*.{graphql,gql,graphqls}"/>
-  <MODE NAME="GROOVY" LABEL="Groovy" FILE="groovy.xml" FILE_NAME_GLOB="*.{gant,groovy,grv}"/>
-  <MODE NAME="GSP" LABEL="Groovy Server Pages" FILE="jsp.xml" FILE_NAME_GLOB="*.gsp"/>
-  <MODE NAME="HANDLEBARS" LABEL="Handlebars / Mustache" FILE="handlebars.xml" FILE_NAME_GLOB="*.{hbs,handlebars,mustache}"/>
-  <MODE NAME="HASKELL" LABEL="Haskell" FILE="haskell.xml" FILE_NAME_GLOB="*.hs"/>
-  <MODE NAME="HAXE" LABEL="Haxe" FILE="haxe.xml" FILE_NAME_GLOB="*.hx"/>
-  <MODE NAME="HCL" LABEL="HCL (Terraform)" FILE="hcl.xml" FILE_NAME_GLOB="*.{hcl,tf,tfvars}"/>
-  <MODE NAME="HEX" LABEL="Hex dump" FILE="hex.xml"/>
-  <MODE NAME="HLSL" LABEL="HLSL" FILE="hlsl.xml" FILE_NAME_GLOB="*.{hlsl,hlsli}"/>
-  <MODE NAME="HTACCESS" LABEL=".htaccess" FILE="htaccess.xml" FILE_NAME_GLOB=".htaccess"/>
   <MODE NAME="HTML" LABEL="HTML" FILE="html.xml" FILE_NAME_GLOB="*.{html,htm,hta}"/>
-  <MODE NAME="HXML" LABEL="Haxe HXML" FILE="hxml.xml" FILE_NAME_GLOB="*.hxml"/>
-  <MODE NAME="ICALENDAR" LABEL="iCalendar" FILE="ical.xml" FILE_NAME_GLOB="*.ics"/>
-  <MODE NAME="ICON" LABEL="Icon" FILE="icon.xml" FILE_NAME_GLOB="*.icn"/>
-  <MODE NAME="IDL" LABEL="IDL" FILE="idl.xml" FILE_NAME_GLOB="*.idl"/>
-  <MODE NAME="INI" LABEL="INI" FILE="ini.xml" FILE_NAME_GLOB="*.{ini,reg}"/>
-  <MODE NAME="INNOSETUP" LABEL="Inno Setup" FILE="inno-setup.xml" FILE_NAME_GLOB="*.iss"/>
-  <MODE NAME="INTERLIS" LABEL="INTERLIS" FILE="interlis.xml" FILE_NAME_GLOB="*.ili"/>
-  <MODE NAME="JAVA" LABEL="Java" FILE="java.xml" FILE_NAME_GLOB="*.java"/>
-  <MODE NAME="JAVACC" LABEL="JavaCC" FILE="javacc.xml" FILE_NAME_GLOB="*.{jj,jjt}"/>
   <MODE NAME="JAVASCRIPT" LABEL="JavaScript" FILE="javascript.xml" FILE_NAME_GLOB="*.{js,mjs,cjs,jsonp}"/>
-  <MODE NAME="JCL" LABEL="JCL" FILE="jcl.xml" FILE_NAME_GLOB="*.jcl"/>
-  <MODE NAME="JFLEX" LABEL="JFlex" FILE="jflex.xml" FILE_NAME_GLOB="*.flex"/>
-  <MODE NAME="JINJA" LABEL="Jinja / Nunjucks" FILE="jinja.xml" FILE_NAME_GLOB="*.{j2,jinja,jinja2,njk}"/>
   <MODE NAME="JSON" LABEL="JSON" FILE="json.xml" FILE_NAME_GLOB="*.json"/>
   <MODE NAME="JSON5" LABEL="JSON5" FILE="json5.xml" FILE_NAME_GLOB="*.json5"/>
   <MODE NAME="JSONC" LABEL="JSON with Comments" FILE="jsonc.xml" FILE_NAME_GLOB="{*.jsonc,tsconfig.json,tsconfig.*.json,jsconfig.json,jsconfig.*.json}"/>
-  <MODE NAME="JSP" LABEL="JSP" FILE="jsp.xml" FILE_NAME_GLOB="*.{jsp,jsf,jspf,tag}"/>
   <MODE NAME="JSX" LABEL="JSX" FILE="jsx.xml" FILE_NAME_GLOB="*.jsx"/>
-  <MODE NAME="JULIA" LABEL="Julia" FILE="julia.xml" FILE_NAME_GLOB="*.jl" FIRST_LINE_GLOB="#!*julia*"/>
-  <MODE NAME="KOTLIN" LABEL="Kotlin" FILE="kotlin.xml" FILE_NAME_GLOB="*.{kt,kts}"/>
-  <MODE NAME="LATEX" LABEL="LaTeX" FILE="latex.xml" FILE_NAME_GLOB="*.{tex,sty,ltx}"/>
   <MODE NAME="LESS" LABEL="Less" FILE="less.xml" FILE_NAME_GLOB="*.less"/>
-  <MODE NAME="LEX" LABEL="Lex" FILE="lex.xml" FILE_NAME_GLOB="*.l"/>
-  <MODE NAME="LIQUID" LABEL="Liquid" FILE="liquid.xml" FILE_NAME_GLOB="*.liquid"/>
-  <MODE NAME="LISP" LABEL="Lisp" FILE="lisp.xml" FILE_NAME_GLOB="*.{lisp,lsp,el}"/>
-  <MODE NAME="LITERATEHASKELL" LABEL="Literate Haskell" FILE="literate-haskell.xml" FILE_NAME_GLOB="*.lhs"/>
-  <MODE NAME="LOGS" LABEL="Log" FILE="logs.xml" FILE_NAME_GLOB="*.log"/>
-  <MODE NAME="LOTOS" LABEL="LOTOS" FILE="lotos.xml" FILE_NAME_GLOB="*.{lot,lotos}"/>
-  <MODE NAME="LUA" LABEL="Lua" FILE="lua.xml" FILE_NAME_GLOB="*.lua"/>
-  <MODE NAME="MAIL" LABEL="E-mail" FILE="mail.xml"/>
-  <MODE NAME="MAKEFILE" LABEL="Makefile" FILE="makefile.xml" FILE_NAME_GLOB="{Makefile,makefile,GNUmakefile,*.mk,*.mak}"/>
-  <MODE NAME="MARKDOWN" LABEL="Markdown" FILE="markdown.xml" FILE_NAME_GLOB="*.{md,markdown,mdown,mkd}"/>
-  <MODE NAME="MAVEN" LABEL="Maven POM" FILE="maven.xml" FILE_NAME_GLOB="pom.xml"/>
-  <MODE NAME="MERMAID" LABEL="Mermaid" FILE="mermaid.xml" FILE_NAME_GLOB="*.{mmd,mermaid}"/>
-  <MODE NAME="METAPOST" LABEL="MetaPost" FILE="mpost.xml" FILE_NAME_GLOB="*.mp"/>
-  <MODE NAME="ML" LABEL="Standard ML" FILE="ml.xml" FILE_NAME_GLOB="*.{sml,sig,fun}"/>
-  <MODE NAME="MODULA3" LABEL="Modula-3" FILE="modula3.xml" FILE_NAME_GLOB="*.[im]3"/>
-  <MODE NAME="MOIN" LABEL="MoinMoin" FILE="moin.xml" FILE_NAME_GLOB="*.moin"/>
-  <MODE NAME="MQSC" LABEL="MQSC" FILE="mqsc.xml" FILE_NAME_GLOB="*.mqsc"/>
-  <MODE NAME="MXML" LABEL="MXML" FILE="mxml.xml" FILE_NAME_GLOB="*.mxml"/>
-  <MODE NAME="MYSQL" LABEL="MySQL" FILE="mysql.xml"/>
-  <MODE NAME="N3" LABEL="Notation3" FILE="n3.xml" FILE_NAME_GLOB="*.n3"/>
-  <MODE NAME="NETREXX" LABEL="NetRexx" FILE="netrexx.xml" FILE_NAME_GLOB="*.nrx"/>
-  <MODE NAME="NGINX" LABEL="nginx" FILE="nginx.xml" FILE_NAME_GLOB="{nginx*.conf,*.nginx}"/>
-  <MODE NAME="NIM" LABEL="Nim" FILE="nim.xml" FILE_NAME_GLOB="*.{nim,nims,nimble}"/>
-  <MODE NAME="NIX" LABEL="Nix" FILE="nix.xml" FILE_NAME_GLOB="*.nix"/>
-  <MODE NAME="NSIS2" LABEL="NSIS" FILE="nsis2.xml" FILE_NAME_GLOB="*.{nsi,nsh}"/>
-  <MODE NAME="NUSHELL" LABEL="Nushell" FILE="nushell.xml" FILE_NAME_GLOB="*.nu" FIRST_LINE_GLOB="{#!*/nu,#!*env nu}"/>
-  <MODE NAME="OBJECTIVEC" LABEL="Objective-C" FILE="objective-c.xml" FILE_NAME_GLOB="*.{objc,m,mm}"/>
-  <MODE NAME="OBJECTREXX" LABEL="Object REXX" FILE="objectrexx.xml" FILE_NAME_GLOB="*.{rex,orx}"/>
-  <MODE NAME="OCAML" LABEL="OCaml" FILE="ocaml.xml" FILE_NAME_GLOB="*.{ml,mli}"/>
-  <MODE NAME="OUTLINE" LABEL="Outline" FILE="outline.xml" FILE_NAME_GLOB="*.{outline}"/>
-  <MODE NAME="PASCAL" LABEL="Pascal" FILE="pascal.xml" FILE_NAME_GLOB="*.{pas,dpr,dpk}"/>
-  <MODE NAME="PATCH" LABEL="Diff / patch" FILE="patch.xml" FILE_NAME_GLOB="*.{diff,patch}" FIRST_LINE_GLOB="{# HG changeset patch,diff --git *}"/>
-  <MODE NAME="PERL" LABEL="Perl" FILE="perl.xml" FILE_NAME_GLOB="*.p{[lmh],od}" FIRST_LINE_GLOB="#!/*perl*"/>
-  <MODE NAME="PHP" LABEL="PHP" FILE="php.xml" FILE_NAME_GLOB="*.{php,php3,php4,php5,php7,php8,phtml,inc}" FIRST_LINE_GLOB="{*&lt;?php*,#!/*php*}"/>
-  <MODE NAME="PIKE" LABEL="Pike" FILE="pike.xml" FILE_NAME_GLOB="*.{pike,pmod}"/>
-  <MODE NAME="PLAINTEX" LABEL="Plain TeX" FILE="plaintex.xml"/>
-  <MODE NAME="PLSQL9" FILE="pl-sql.xml"/>
-  <MODE NAME="POSTGRESQL" LABEL="PostgreSQL" FILE="pg-sql.xml" FILE_NAME_GLOB="*.{pg_sql,pg-sql}"/>
-  <MODE NAME="POSTSCRIPT" LABEL="PostScript" FILE="postscript.xml" FILE_NAME_GLOB="*.{ps,eps}"/>
-  <MODE NAME="POWERSHELL" LABEL="PowerShell" FILE="powershell.xml" FILE_NAME_GLOB="*.{ps1,psm1,psd1}"/>
-  <MODE NAME="PROLOG" LABEL="Prolog" FILE="prolog.xml" FILE_NAME_GLOB="*.pro"/>
-  <MODE NAME="PROPERTIES" LABEL="Properties" FILE="props.xml" FILE_NAME_GLOB="*.{properties,props}"/>
-  <MODE NAME="PROTOBUF" LABEL="Protocol Buffers" FILE="protobuf.xml" FILE_NAME_GLOB="*.proto"/>
-  <MODE NAME="PSP" LABEL="Python Server Pages" FILE="psp.xml" FILE_NAME_GLOB="*.psp"/>
-  <MODE NAME="PURE" LABEL="Pure" FILE="pure.xml" FILE_NAME_GLOB="*.pure" FIRST_LINE_GLOB="#!*/*pure"/>
   <MODE NAME="PYTHON" LABEL="Python" FILE="python.xml" FILE_NAME_GLOB="*.{py,pyw,pyi}" FIRST_LINE_GLOB="#!*/*python*"/>
-  <MODE NAME="R" LABEL="R" FILE="r.xml" FILE_NAME_GLOB="{*.r,.Rprofile}" FIRST_LINE_GLOB="#!*Rscript*"/>
   <MODE NAME="RAKEFILE" LABEL="Rakefile" FILE="ruby.xml" FILE_NAME_GLOB="*Rakefile"/>
-  <MODE NAME="RD" LABEL="Rd (R)" FILE="rd.xml" FILE_NAME_GLOB="*.rd"/>
-  <MODE NAME="REGEX" LABEL="Regex" FILE="regex.xml"/>
-  <MODE NAME="RELAXNGCOMPACT" LABEL="RELAX NG Compact" FILE="relax-ng-compact.xml" FILE_NAME_GLOB="*.rnc"/>
-  <MODE NAME="RENDERMANRIB" LABEL="RenderMan RIB" FILE="rib.xml" FILE_NAME_GLOB="*.rib"/>
-  <MODE NAME="REST" LABEL="reStructuredText" FILE="rest.xml" FILE_NAME_GLOB="*.{rst,rest}" FIRST_LINE_GLOB="{===,~~~}*"/>
-  <MODE NAME="RFC" LABEL="RFC" FILE="rfc.xml" FILE_NAME_GLOB="rfc*.txt"/>
-  <MODE NAME="RHTML" LABEL="ERB (Ruby HTML)" FILE="rhtml.xml" FILE_NAME_GLOB="*.{rhtml,html.erb}"/>
-  <MODE NAME="ROFF" LABEL="roff" FILE="roff.xml" FILE_NAME_GLOB="*.{1,2,3,4,5,6,7,8,9,me,ms,mom,tmac}"/>
-  <MODE NAME="RPMSPEC" LABEL="RPM spec" FILE="rpmspec.xml" FILE_NAME_GLOB="*.spec"/>
-  <MODE NAME="RTF" LABEL="RTF" FILE="rtf.xml" FILE_NAME_GLOB="*.rtf"/>
   <MODE NAME="RUBY" LABEL="Ruby" FILE="ruby.xml" FILE_NAME_GLOB="*.{rb,rbw}" FIRST_LINE_GLOB="#!*/*ruby*"/>
-  <MODE NAME="RUST" LABEL="Rust" FILE="rust.xml" FILE_NAME_GLOB="*.rs"/>
-  <MODE NAME="S+" LABEL="S-PLUS" FILE="splus.xml" FILE_NAME_GLOB="*.{ssc,splus}"/>
-  <MODE NAME="SAS" LABEL="SAS" FILE="sas.xml" FILE_NAME_GLOB="*.sas"/>
   <MODE NAME="SASS" LABEL="Sass" FILE="sass.xml" FILE_NAME_GLOB="*.sass"/>
-  <MODE NAME="SBT" LABEL="sbt" FILE="scala.xml" FILE_NAME_GLOB="*.sbt"/>
-  <MODE NAME="SCALA" LABEL="Scala" FILE="scala.xml" FILE_NAME_GLOB="*.scala"/>
-  <MODE NAME="SCHEME" LABEL="Scheme" FILE="scheme.xml" FILE_NAME_GLOB="*.scm"/>
   <MODE NAME="SCSS" LABEL="SCSS" FILE="scss.xml" FILE_NAME_GLOB="*.scss"/>
-  <MODE NAME="SDL/PR" LABEL="SDL/PR" FILE="sdl_pr.xml" FILE_NAME_GLOB="*.pr"/>
-  <MODE NAME="SGML" LABEL="SGML" FILE="sgml.xml" FILE_NAME_GLOB="*.{sgml,sgm,dtd}"/>
-  <MODE NAME="SHELLSCRIPT" LABEL="Shell script" FILE="shellscript.xml" FILE_NAME_GLOB="{*.{sh,bash,zsh,ksh},.bashrc,.bash_profile,.zshrc,.profile,*.env,.env.*,.envrc}" FIRST_LINE_GLOB="#!/*sh*"/>
-  <MODE NAME="SHTML" LABEL="SHTML (SSI)" FILE="shtml.xml" FILE_NAME_GLOB="*.{shtml,shtm,ssi}"/>
-  <MODE NAME="SIP" LABEL="SIP" FILE="sip.xml"/>
-  <MODE NAME="SLAX" LABEL="SLAX" FILE="slax.xml" FILE_NAME_GLOB="*.slax"/>
-  <MODE NAME="SMALI" LABEL="Smali" FILE="smali.xml" FILE_NAME_GLOB="*.smali"/>
-  <MODE NAME="SMALLTALK" LABEL="Smalltalk" FILE="smalltalk.xml" FILE_NAME_GLOB="*.{st,sources,changes}"/>
-  <MODE NAME="SMARTY" LABEL="Smarty" FILE="smarty.xml" FILE_NAME_GLOB="*.tpl"/>
-  <MODE NAME="SMIMIB" LABEL="SMI MIB" FILE="smi-mib.xml" FILE_NAME_GLOB="*{.mib,-MIB.txt}"/>
-  <MODE NAME="SOLIDITY" LABEL="Solidity" FILE="solidity.xml" FILE_NAME_GLOB="*.sol"/>
-  <MODE NAME="SQL" LABEL="SQL" FILE="sql.xml" FILE_NAME_GLOB="*.sql"/>
-  <MODE NAME="SQLLOADER" LABEL="SQL*Loader" FILE="sql-loader.xml" FILE_NAME_GLOB="*.ctl"/>
-  <MODE NAME="SQR" LABEL="SQR" FILE="sqr.xml" FILE_NAME_GLOB="*.{sqr,sqc}"/>
-  <MODE NAME="SQUIDCONF" LABEL="Squid config" FILE="squidconf.xml" FILE_NAME_GLOB="squid.conf"/>
   <MODE NAME="SVELTE" LABEL="Svelte" FILE="svelte.xml" FILE_NAME_GLOB="*.svelte"/>
-  <MODE NAME="SVNCOMMIT" LABEL="SVN commit" FILE="svn-commit.xml" FILE_NAME_GLOB="svn-commit*.tmp"/>
-  <MODE NAME="SWIFT" LABEL="Swift" FILE="swift.xml" FILE_NAME_GLOB="*.swift"/>
-  <MODE NAME="SWIG" LABEL="SWIG" FILE="swig.xml" FILE_NAME_GLOB="*.{i,swg}"/>
-  <MODE NAME="TCL" LABEL="Tcl" FILE="tcl.xml" FILE_NAME_GLOB="*.{tcl,tsh,tk}"/>
-  <MODE NAME="TEMPLATETOOLKIT" LABEL="Template Toolkit" FILE="tthtml.xml" FILE_NAME_GLOB="*.tt{html,css,js}"/>
-  <MODE NAME="TEX" LABEL="TeX" FILE="tex.xml"/>
-  <MODE NAME="TEXINFO" LABEL="Texinfo" FILE="texinfo.xml" FILE_NAME_GLOB="*.texi"/>
   <MODE NAME="TEXT" LABEL="Text" FILE="text.xml" FILE_NAME_GLOB="*.txt"/>
-  <MODE NAME="TLD" LABEL="JSP TLD" FILE="tld.xml" FILE_NAME_GLOB="*.tld"/>
-  <MODE NAME="TOML" LABEL="TOML" FILE="toml.xml" FILE_NAME_GLOB="*.toml"/>
-  <MODE NAME="TPL" LABEL="TPL" FILE="tpl.xml"/>
   <MODE NAME="TRANSACTSQL" LABEL="Transact-SQL" FILE="tsql.xml"/>
   <MODE NAME="TSX" LABEL="TSX" FILE="tsx.xml" FILE_NAME_GLOB="*.tsx"/>
-  <MODE NAME="TWIG" LABEL="Twig" FILE="twig.xml" FILE_NAME_GLOB="*.twig"/>
-  <MODE NAME="TWIKI" LABEL="TWiki" FILE="twiki.xml" FILE_NAME_GLOB="*.twiki"/>
   <MODE NAME="TYPESCRIPT" LABEL="TypeScript" FILE="typescript.xml" FILE_NAME_GLOB="*.{ts,mts,cts}"/>
-  <MODE NAME="TYPOSCRIPT" LABEL="TypoScript" FILE="typoscript.xml" FILE_NAME_GLOB="*.typo"/>
-  <MODE NAME="URL" LABEL="URL shortcut" FILE="url.xml" FILE_NAME_GLOB="*.url"/>
-  <MODE NAME="USCRIPT" LABEL="UnrealScript" FILE="uscript.xml" FILE_NAME_GLOB="*.uc"/>
-  <MODE NAME="VALA" LABEL="Vala" FILE="vala.xml" FILE_NAME_GLOB="*.vala"/>
   <MODE NAME="VBSCRIPT" LABEL="VBScript" FILE="vbscript.xml" FILE_NAME_GLOB="*.{vbs,vbe}"/>
-  <MODE NAME="VELOCITY" LABEL="Velocity" FILE="velocity_pure.xml" FILE_NAME_GLOB="*.vm"/>
-  <MODE NAME="VERILOG" LABEL="Verilog" FILE="verilog.xml" FILE_NAME_GLOB="*.{ver,v,vh,sv,svh}"/>
-  <MODE NAME="VHDL" LABEL="VHDL" FILE="vhdl.xml" FILE_NAME_GLOB="*.{vhd,vhdl}"/>
-  <MODE NAME="VISUALBASIC" LABEL="Visual Basic" FILE="visualbasic.xml" FILE_NAME_GLOB="*.{vb,bas,cls,frm}"/>
-  <MODE NAME="VRML2" LABEL="VRML 2" FILE="vrml2.xml" FILE_NAME_GLOB="*.{wrl,wrz}"/>
   <MODE NAME="VUE" LABEL="Vue" FILE="vue.xml" FILE_NAME_GLOB="*.vue"/>
-  <MODE NAME="WGSL" LABEL="WGSL" FILE="wgsl.xml" FILE_NAME_GLOB="*.wgsl"/>
   <MODE NAME="XML" LABEL="XML" FILE="xml.xml" FILE_NAME_GLOB="{*.{xml,xhtml,xsd,qrc,ui,docbook,svg,wsdl,resx},catalog}" FIRST_LINE_GLOB="*?xml*"/>
   <MODE NAME="XQ" LABEL="XQuery" FILE="xq.xml" FILE_NAME_GLOB="*.x{q,qm,ql}"/>
-  <MODE NAME="XSL" LABEL="XSLT" FILE="xsl.xml" FILE_NAME_GLOB="*.{xsl,xslt}"/>
-  <MODE NAME="YAML" LABEL="YAML" FILE="yaml.xml" FILE_NAME_GLOB="*.{yaml,yml}"/>
-  <MODE NAME="ZIG" LABEL="Zig" FILE="zig.xml" FILE_NAME_GLOB="*.{zig,zon}"/>
-  <MODE NAME="ZPT" LABEL="Zope Page Templates" FILE="zpt.xml" FILE_NAME_GLOB="*.{pt,zpt}"/>
 </MODES>

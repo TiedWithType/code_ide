@@ -40,7 +40,7 @@ object ThemeRef {
 
     /** Motywy systemowe 02–18 w kolejności z 2.x: po nazwach plików, bo kolejność kluczy JSON nie jest gwarantowana. */
     fun system(c: Context): List<String> {
-        val p = Plugins.store(c).list().firstOrNull { it.manifest.integrated && it.content.themes.isNotEmpty() } ?: return emptyList()
+        val p = Plugins.store(c).list().firstOrNull { it.builtin && it.content.themes.isNotEmpty() } ?: return emptyList()
         return system(p.manifest).map { Plugins.ref(p.id, it) }
     }
 

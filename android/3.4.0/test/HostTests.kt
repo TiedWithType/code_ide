@@ -254,13 +254,23 @@ fun blockVariants() {
     eq(v + "podpowiedź początku", sg("mod"), "module:<name>.<ts>=?")
 }
 
+/** Treść pliku pluginu bez różnic, które usuwa paczka sign.py: JSON w jednej postaci, XML bez komentarzy i wcięć (CDATA bez zmian). */
+private fun small(f: java.io.File): String {
+    val t = f.readText()
+    if (f.extension == "json") return org.json.JSONTokener(t).nextValue().toString()
+    if (f.extension != "xml") return t
+    val x = Regex("""(<!\[CDATA\[.*?]]>)|(<!--.*?-->)|(>\s*\n\s*(?=<))""", RegexOption.DOT_MATCHES_ALL)
+    fun MatchResult.part(i: Int) = groups[i] != null
+    return x.replace(x.replace(t) { if (it.part(2)) "" else it.value }) { if (it.part(3)) ">" else it.value }.trim()
+}
+
 /** plugins/: każdy plugin i szablon przechodzi walidację importu po złożeniu z plików jak w aplikacji, podpisany files.json zgadza się z config.json i manifestami. */
 fun repoPlugins() {
     val root = listOf("../../plugins", "plugins").map { java.io.File(it) }.firstOrNull { it.isDirectory }
         ?: return println("plugins: pominięte (brak katalogu)")
     val builtin = Regex("<MODE NAME=\"([^\"]+)\"").findAll(java.io.File(root, "../assets/syntax/modes/catalog").readText())
         .map { it.groupValues[1].lowercase() }.toSet()   // nazwy jak w ModeProvider, nie nazwy plików
-    val env = com.code.ide.plugin.PluginEnv(builtin, { emptyMap() }, setOf("Fantasque Sans Mono"), emptySet(), { true }, { null })
+    val env = com.code.ide.plugin.PluginEnv(builtin, { emptyMap() }, setOf("Fantasque Sans Mono"), emptySet(), { true }, { { null } })
     val PC = com.code.ide.plugin.PluginCatalog
     val base = PC.DEFAULT.substringBeforeLast('/')
     val cert = com.code.ide.plugin.PluginCert.parse(java.io.File(root, "code_ide.crt").readBytes()) as com.code.ide.plugin.PluginCert
@@ -275,7 +285,6 @@ fun repoPlugins() {
     eq("SIGN-SERIAL: brak albo zły numer = 0", listOf("", "\"serial\": \"9\", ", "\"serial\": 7, ").map { PC.parse("{$it\"plugins\": []}", PC.DEFAULT)!!.serial }, listOf(0L, 0L, 7L))
     val hand = org.json.JSONObject(java.io.File(root, "config.json").readText())
     eq("plugins: files.json = config.json", listOf(catalog.name, catalog.description, catalog.signature), listOf("name", "description", "signature").map { hand.getString(it) })
-    check("plugins: bez ZIP-ów", root.walk().none { it.extension == "zip" })
     val listed = catalog.entries.associateBy { it.url.removePrefix("$base/") }
     val dirs = root.walk().filter { java.io.File(it, "manifest.json").isFile }.sorted().toList()
     eq("plugins: files.json = katalogi (bez szablonu)", listed.keys, dirs.map { it.relativeTo(root).invariantSeparatorsPath }.filter { it != "template" }.toSet())
@@ -288,8 +297,8 @@ fun repoPlugins() {
                 ?: com.code.ide.plugin.PluginArchive.write(zip, com.code.ide.plugin.PluginManifest.parse(java.io.File(dir, "manifest.json").readText())) { java.io.File(dir, it).inputStream() }
             val c = com.code.ide.plugin.PluginArchive.unpack(zip.toByteArray().inputStream(), java.io.File(out, "p"), env)
             check("$n: bez błędnych elementów", c.problems.isEmpty()) { c.problems.mapValues { it.value.key }.toString() }
-            check("$n: bez brakujących składni", c.requires.isEmpty()) { c.requires.toString() }
-            fun tree(f: java.io.File) = f.walk().filter { it.isFile }.associate { it.relativeTo(f).invariantSeparatorsPath to it.readText() }
+            eq("$n: brakujące składnie", c.requires, emptySet<String>())   // Transact-SQL jest w APK dla ColdFusion z rare-languages
+            fun tree(f: java.io.File) = f.walk().filter { it.isFile && it.name != "pack.zip" }.associate { it.relativeTo(f).invariantSeparatorsPath to small(it) }
             check("$n: każdy plik w manifeście", tree(java.io.File(out, "p")).filterKeys { it != "manifest.json" } == tree(dir).filterKeys { it != "manifest.json" })
             listed[path]?.let { e ->
                 eq("$n: files.json = manifest", listOf(e.id, e.version, e.description), c.manifest.run { listOf(id, version, description) })
@@ -305,7 +314,7 @@ fun repoPlugins() {
         }
     }
     // pole tylko dla pluginów z APK: ani dokumentacja, ani pluginy repozytorium go nie podają
-    for (f in root.walk().filter { it.isFile && it.extension in setOf("md", "json") }) check("plugins/${f.name}: bez pól wewnętrznych", !f.readText().contains("integrated"))
+    for (f in root.walk().filter { it.isFile && it.extension in setOf("md", "json") }) check("plugins/${f.name}: bez pól wewnętrznych", !f.readText().let { t -> listOf("integrated", "canDelete", "canDisable").any { it in t } })
 }
 
 /** SIZE-STR: assets/texts – nazwy i napisy w tej samej kolejności, puste i wielowierszowe bez zmian, różna liczba = błąd. */
@@ -373,6 +382,14 @@ fun pluginCatalog() {
     eq("repozytorium: pola", listOf(a.version, a.types, a.url, d.version, d.types), listOf("1.2", setOf("themes", "fonts"), "https://e.pl/plugins/a", "", emptySet<String>()))
     eq("repozytorium: aktualizacja", listOf(null, "1.1", "1.2", "1.10").map { a.updates(it) } + d.updates("0.1"), listOf(false, true, false, false, false))
     eq("repozytorium: szukanie", listOf("", "ola", "CIEMNE alfa", "test", "beta").map { a.matches(it, c.name) }, listOf(true, true, true, true, false))
+    // PLUG-MIN: gotowa paczka zamiast listy plików
+    fun packed(sum: String, data: ByteArray): String {
+        val e = PC.parse("{\"plugins\":[{\"name\":\"A\",\"author\":\"Ola\",\"path\":\"g/a\",\"pack\":\"$sum\"}]}", at)!!.entries.singleOrNull() ?: return "pominięty"
+        val got = java.io.ByteArrayOutputStream()
+        return try { e.zip(got) { url, _ -> check("paczka: adres", url == "https://e.pl/plugins/g/a/pack.zip"); data }; got.toString("UTF-8") } catch (x: com.code.ide.plugin.PluginError) { x.key }
+    }
+    val sum = com.code.ide.plugin.PluginCert.sha256("zip".toByteArray())
+    eq("paczka: zgodna, podmieniona, zła suma", listOf(packed(sum, "zip".toByteArray()), packed(sum, "zap".toByteArray()), packed("x", ByteArray(0))), listOf("zip", "checksum", "pominięty"))
     eq("repozytorium: nazwa z adresu", PC.parse("{\"plugins\":[]}", at)!!.name, "e.pl/plugins/config.json")
 }
 
@@ -430,6 +447,16 @@ fun rareLanguages() {
         val c = com.code.ide.syntax.CustomModes.validate(f.readBytes())
         check("rare-languages/$name: wzorzec plików", name == "clips" || !c.props["filenameGlob"].isNullOrEmpty())   // CLIPS nigdy go nie miał
     }
+    // SYNTAX-BUNDLE: składnie wyjęte z APK w 3.4.0
+    val bundle = java.io.File(root, "../../syntax-bundle/syntax").listFiles()!!.sortedBy { it.name }
+    eq("Syntax Bundle: 179 trybów", bundle.size, 179)
+    val names = bundle.map { com.code.ide.syntax.CustomModes.nameFrom(it.name)!! + ".xml" }
+    eq("Syntax Bundle: nazwa trybu = nazwa pliku (także c#)", names, bundle.map { it.name })
+    val taken = Regex("NAME=\"([^\"]+)\"").findAll(catalog).map { it.groupValues[1].lowercase() + ".xml" }.toSet() + files.map { it.name }
+    eq("Syntax Bundle: bez powtórek z APK i rare-languages", names.filter { it in taken }, emptyList<String>())
+    val globs = bundle.mapNotNull { f -> Regex("NAME=\"filenameGlob\"\\s+VALUE=\"([^\"]*)\"").find(f.readText())?.groupValues?.get(1) }
+    val p = com.code.ide.plugin.SyntaxBundle.pattern(globs.joinToString("\n") + "\n")
+    eq("Syntax Bundle: propozycja instalacji", listOf("Main.KT", "README.md", "Makefile", ".bashrc", "x.c", "a.cs", "index.html", "notatki.txt", "x.json").map { p.matcher(it).matches() }, List(6) { true } + List(3) { false })
     fun line(name: String) = LineComments.parseMode(java.io.File(root, "$name.xml").readText()).first.let { listOf(it.line, it.start) }
     eq("rare-languages/plsql: komentarze", line("plsql"), listOf("--", "/*"))
     eq("rare-languages/inform: komentarz linii !, bez /* */", line("inform"), listOf("!", null))   // /* */ jest tylko w komentarzu XML
@@ -438,21 +465,21 @@ fun rareLanguages() {
 /** 3.2.0: Ctrl+/ bierze plik trybu z ModeProvider (od 2.0.0 wzorzec na katalog nie pasował do trybów z LABEL). */
 fun commentModes() {
     val MP = com.code.ide.syntax.ModeProvider.instance
-    val root = listOf("../../", "").map { java.io.File(it + "assets/syntax/modes") }.firstOrNull { it.isDirectory } ?: return
+    val root = java.io.File(System.getProperty("modes.xml") ?: return)
     val before = MP.names(false) + MP.names(true)
     javax.xml.parsers.SAXParserFactory.newInstance().newSAXParser()
         .parse(org.xml.sax.InputSource(java.io.StringReader(java.io.File(root, "catalog").readText().replace(Regex("<!DOCTYPE[^>]*>"), ""))),
             com.code.ide.syntax.ModeCatalogHandler("modes"))
-    fun tokens(n: String) = LineComments.modeTokens(n) { java.io.File(root.parentFile, it).inputStream() }?.second?.let { listOf(it.line, it.start) }
+    fun tokens(n: String) = LineComments.modeTokens(n) { java.io.File(root, it.removePrefix("modes/")).inputStream() }?.second?.let { listOf(it.line, it.start) }
     eq("Ctrl+/: Kotlin", tokens("kotlin"), listOf("//", null))
     eq("Ctrl+/: Python", tokens("PYTHON"), listOf("#", null))
     eq("Ctrl+/: HTML", tokens("html"), listOf(null, "<!--"))
     eq("Ctrl+/: CSS", tokens("css"), listOf(null, "/*"))
     val all = MP.names(false) - before
-    val usable = all.count { n -> LineComments.modeTokens(n) { java.io.File(root.parentFile, it).inputStream() }?.first?.usable == true }
+    val usable = all.count { n -> LineComments.modeTokens(n) { java.io.File(root, it.removePrefix("modes/")).inputStream() }?.first?.usable == true }
     println("  Ctrl+/: $usable z ${all.size} trybów ma znaki komentarza")
     check("Ctrl+/: większość trybów ma znaki komentarza", usable > 130) { "$usable" }
-    val plugin = java.io.File(root, "../../../plugins/syntax/extra-syntax/syntax/dotenv.xml").canonicalFile
+    val plugin = java.io.File(System.getProperty("syntax.examples"), "../../../plugins/syntax/extra-syntax/syntax/dotenv.xml").canonicalFile
     MP.addMode(com.code.ide.syntax.Mode("dotenv").apply { setProperty("custom", "1"); setProperty("file", plugin.path) })
     eq("Ctrl+/: tryb z pluginu", tokens("dotenv"), listOf("#", null))
     for (n in MP.names(false) + MP.names(true) - before) MP.removeMode(n)
@@ -866,8 +893,11 @@ fun googleFonts() {
         G.parse("google:A&weight=1") == null && G.parse("google:Mono:450") == null && G.parse("google:Mono:1000") == null &&
         G.parse("google:Mono:400:bold") == null && G.parse("google:Mono:400:italic:x") == null && G.parse("google:x") == null)
     // 3.2.0: czcionki spoza spisu Usług Google Play (np. Geom) prosto z fonts.googleapis.com
-    eq("GFONT2: CSS", G.cssUrl(G.parse("google:DM Mono")!!), "https://fonts.googleapis.com/css2?family=DM+Mono:wght@400")
-    eq("GFONT2: CSS waga+italic", G.cssUrl(a), "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@1,500")
+    val text = "&text=" + G.cssUrl(b).substringAfter("&text=")   // PLUG-MIN: tylko potrzebne znaki
+    val chars = java.net.URLDecoder.decode(text.drop(6), "UTF-8")
+    check("PLUG-MIN: znaki czcionki", "aZ09 ąĘżЯω…→≥─█€".all { it in chars } && chars.length == chars.toSet().size && G.cssUrl(b).length < 6000) { "${chars.length}" }
+    eq("GFONT2: CSS", G.cssUrl(G.parse("google:DM Mono")!!), "https://fonts.googleapis.com/css2?family=DM+Mono:wght@400$text")
+    eq("GFONT2: CSS waga+italic", G.cssUrl(a), "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@1,500$text")
     eq("GFONT2: CSS sama rodzina", G.cssUrl(a, exact = false), "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono")
     fun face(u: String, f: String = "truetype") = "@font-face {\n  font-family: 'Geom';\n  src: url($u) format('$f');\n}"
     val ttf = "https://fonts.gstatic.com/s/geom/v1/X7n_4bw6Cf6j2N-_7PYnX8v0Ggg5rF5z.ttf"
@@ -2133,7 +2163,7 @@ fun perf1() {
     var files = 0; var bad = 0
     try {
         for (f in ex.listFiles()!!.sortedBy { it.name }) {
-            val mode = (if (f.name.contains('-')) f.name.substringBefore('-') else ext[f.extension] ?: continue).let { byFile[if (it == "cpp") "cplusplus" else it] ?: it }
+            val mode = (if (f.name.contains('-')) f.name.substringBefore('-') else ext[f.extension] ?: continue).let { byFile[mapOf("cpp" to "c++", "csharp" to "c#")[it] ?: it] ?: it }
             val text = f.readText(); val mk = marker(mode)
             R.CHUNK = Int.MAX_VALUE; val exact = tokens(mk, text)
             R.CHUNK = 64; R.WINDOW = 32; R.BUDGET_MS = 60_000; val windowed = tokens(mk, text)

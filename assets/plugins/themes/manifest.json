@@ -3,7 +3,8 @@
   "author": "Code IDE",
   "version": "@VERSION@",
   "description": "System themes",
-  "integrated": true,
+  "canDelete": false,
+  "canDisable": false,
   "themes": {
     "Material You": "02.json",
     "Monokai Dark": "03.json",

@@ -62,7 +62,7 @@
   "release": "3.4.0"
  },
  "step_10": {
-  "desc": "PLUG-MIN (3.4.0): zasoby ładowane przez pluginy minifikowane (JSON, XML), czcionki odchudzane – parametrami API, jeśli pozwala, albo po stronie repozytorium skryptem w Pythonie (razem z sign.py)",
+  "desc": "PLUG-MIN (3.4.0): zasoby ładowane przez pluginy minifikowane (JSON, XML), czcionki odchudzane – parametrami API, jeśli pozwala, albo po stronie repozytorium skryptem w Pythonie (razem z sign.py) || zrobione: sign.py robi pack.zip (JSON/XML bez komentarzy i wcięć, --slim-fonts dla plików czcionek), aplikacja pobiera jeden plik z SHA-256; czcionki Google z parametrem text= (tylko potrzebne znaki); czeka na test na telefonie (27)",
   "done": false,
   "source": "owner 2026-12-22 (rozszerzenie 3.4.0, punkty 3-5)",
   "release": "3.4.0"
@@ -73,5 +73,29 @@
   "source": "owner 2026-12-22",
   "release": "3.4.0"
  },
- "progress": 92
+ "step_12": {
+  "desc": "SYNTAX-BUNDLE (3.4.0): składnie spoza rodziny web wyjęte z APK do rozszerzenia Syntax Bundle (plugins/syntax/syntax-bundle, 179 trybów, do pobrania z repozytorium); aplikacja proponuje instalację przy otwarciu takiego pliku; Transact-SQL zostaje w APK dla ColdFusion z Rare languages || kod gotowy, czeka na test na telefonie (21-23)",
+  "done": false,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "step_13": {
+  "desc": "EXT-UI (3.4.0): jeden przełącznik (lista główna), szczegóły rozszerzenia w kartach z ikonami i usuwaniem przed zawartością, okna w formie kart (wspólny widok), ikony edytowalny/tylko do odczytu przy motywach || kod gotowy, czeka na test na telefonie (24-25)",
+  "done": false,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "step_14": {
+  "desc": "EXT-FLAGS (3.4.0): canDelete i canDisable zamiast dotychczasowej flagi wbudowanych rozszerzeń; obie false dla Code IDE Themes i Fonts; z obcych ZIP-ów ignorowane || kod gotowy, czeka na test na telefonie (26)",
+  "done": false,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "step_15": {
+  "desc": "EMMET-EXT (3.4.0): ocena przeniesienia emmet.js do wbudowanego rozszerzenia || ocena: nie przenosić – zysk w APK 0 B (plik i tak w APK, 30 KB po kompresji), a rozszerzenia celowo nie zawierają kodu, więc trzeba by dodać rodzaj „skrypt” tylko dla zaufanych; decyzja właściciela otwarta",
+  "done": true,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "progress": 75
 }

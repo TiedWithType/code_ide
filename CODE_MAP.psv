@@ -18,7 +18,7 @@ tools/agent_log.py|podgląd działań subagentów (nadzorca model-supervisor i j
 tools/size_report.sh|rozmiar APK według sekcji (ZIP), z drugim APK – różnice
 tools/serial_compat.sh, tools/serial/|zgodność serializacji Java kart (tabs.dat) między dwoma APK 2.x: SUID i pola + przenoszenie obiektów w obie strony (dex2jar, 2 classloadery; SerialCompat.kt); APK sprzed 2.0.0 pominięty; check_apk z 3. argumentem
 tools/engine_dump.sh, tools/engine/|silnik składni aplikacji z APK na JVM (dex2jar, zaślepki Context/AssetManager/Log, AppDump; Kotlin); --diff STARY NOWY = test różnicowy tokenów (check_apk z 3. argumentem)
-assets/syntax/modes/|tryby jEdit xmode – źródło prawdy; catalog: nazwy WIELKIE bez łączników, A–Z
+assets/syntax/modes/|tryby jEdit xmode w APK (rodzina web) – źródło prawdy; reszta od 3.4.0: plugins/syntax/syntax-bundle/syntax (apply.py --all-modes łączy oba do testów); catalog: nazwy WIELKIE bez łączników, A–Z
 assets/syntax/tests/|cases.xml (przypadki EXPECT: 1. wystąpienie tekstu ma typ), EngineRegression.kt (GLOB_TESTS), EngineProbe.kt, RegexCheck.kt (Java + reguła ICU: klamra poza klasą tylko jako kwantyfikator; w check_apk)
 assets/syntax/tools/|JEditModes.kt (wspólny katalog trybów, tokeny), Dump, CommentProbe, NumProbe (Kotlin, @file:JvmName), audit.py (audyt statyczny)
 assets/syntax/TEST_RESULTS.txt|1. wiersz = wynik EngineRegression (aktualizuj przy nowym przypadku)
@@ -187,7 +187,8 @@ K/util/CustomFonts.kt recover|znacznik awarii wczytania czcionki sprawdzany raz 
 android/3.2.0/patches/apply.py round_icons|SIZE-ICONS: ścieżki ikon w liczbach całkowitych siatki 960
 K/plugin/PluginInstallActivity.kt|3.3.0: wspólna baza ekranów Pluginy i Przeglądaj pluginy – praca w tle (stage → Staged), okno podsumowania, czcionki, message(); stan w companion przeżywa obrót
 K/plugin/PluginCatalogActivity.kt|3.3.0 PLUG-BROWSE: przeglądarka (szukanie, filtr rodzaju, aktualizacje/niezainstalowane/zainstalowane, szczegóły) i ekran Repozytoria (EXTRA_REPOS)
-K/plugin/PluginCatalog.kt|3.3.0: files.json repozytorium bez Androida (address, label, resolve ścieżki, parse z pomijaniem błędnych, Entry.zip = składanie pluginu z plików z SHA-256 i autorem zapasowym, updates, matches); test PluginCatalog
+K/plugin/SyntaxBundle.kt|3.4.0: propozycja instalacji Syntax Bundle przy pliku bez składni; wzorce nazw z assets/syntax/bundle.txt (apply.py bundle_globs), pref syntax_bundle_declined
+K/plugin/PluginCatalog.kt|3.4.0: wpis z "pack" = jeden pack.zip z SHA-256 (robi go sign.py), bez "pack" pliki osobno; 3.3.0: files.json repozytorium bez Androida (address, label, resolve ścieżki, parse z pomijaniem błędnych, Entry.zip = składanie pluginu z plików z SHA-256 i autorem zapasowym, updates, matches); test PluginCatalog
 K/plugin/PluginCert.kt|3.3.0 PLUG-SIGN: ścisłe reguły code_ide.crt, odcisk (OFFICIAL = wbudowany), podpis files.json.sig; test PluginCert
 K/plugin/PluginRepos.kt|3.3.0 PLUG-REPOS: lista repozytoriów użytkownika, pamięć podręczna spisów, aktualizacje, pobieranie ZIP-a
 K/util/Https.kt|3.3.0: wspólne pobieranie (tylko https, do 5 przekierowań, każdy host sprawdzany, limit rozmiaru) dla Updater i PluginRepos

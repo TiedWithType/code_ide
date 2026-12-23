@@ -13,6 +13,7 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
+import android.widget.ScrollView
 import android.widget.Space
 import android.widget.TextView
 
@@ -78,22 +79,34 @@ object ListRows {
     @JvmStatic
     fun gap(c: Context): View = Space(c)
 
-    /** Karty na całej liście: skrajne rogi grupy zaokrąglone mocno, wewnętrzne lekko. */
+    /** Karty na całej liście: skrajne rogi grupy zaokrąglone mocno, wewnętrzne lekko; [fill] – inny kolor kart ([dialog]). */
     @JvmStatic
-    fun cards(list: LinearLayout) {
+    @JvmOverloads
+    fun cards(list: LinearLayout, fill: Int? = null) {
         val c = list.context
         list.setPadding(dp(c, INSET), dp(c, 4), dp(c, INSET), dp(c, 16))
         fun card(i: Int) = list.getChildAt(i).let { it is Line || it is Note }
         for (i in 0 until list.childCount) if (card(i)) {
             val v = list.getChildAt(i)
             val first = !card(i - 1)
-            card(v, first, !card(i + 1))
+            card(v, first, !card(i + 1), fill = fill)
             (v.layoutParams as ViewGroup.MarginLayoutParams).topMargin = when {
                 !first -> dp(c, INNER_GAP)
                 i == 0 || list.getChildAt(i - 1) is Header -> 0
                 else -> dp(c, GROUP_GAP)
             }
         }
+    }
+
+    /** Treść okna (setView) w kartach jak na ekranach ustawień: [build] dodaje wiersze, notatki i nagłówki. */
+    fun dialog(c: Context, build: LinearLayout.() -> Unit): View {
+        val list = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; build() }
+        // tło okna zależy od producenta: karta ma się od niego odróżniać
+        val back = AppUi.dialogColors(c)[0]
+        val near = c.getColor(android.R.color.system_neutral1_800)
+        val same = intArrayOf(0, 8, 16).sumOf { Math.abs((back shr it and 0xFF) - (near shr it and 0xFF)) } < 24
+        cards(list, if (same) c.getColor(android.R.color.system_neutral1_700) else near)
+        return ScrollView(c).apply { addView(list) }
     }
 
     /** Karta elementu ListView: odstęp nad kartą jest w opakowaniu, bo elementy listy nie mają marginesów. */
@@ -119,7 +132,7 @@ object ListRows {
     }
 
     /** Tło karty: zaokrąglenie zależne od miejsca w grupie (także w rzędzie kart: [left], [right]); zaznaczona (isSelected) jest jaśniejsza. */
-    fun card(v: View, first: Boolean, last: Boolean, left: Boolean = true, right: Boolean = true) {
+    fun card(v: View, first: Boolean, last: Boolean, left: Boolean = true, right: Boolean = true, fill: Int? = null) {
         val c = v.context
         fun corner(outer: Boolean) = dp(c, if (outer) 20 else 4).toFloat()
         val tl = corner(first && left); val tr = corner(first && right); val br = corner(last && right); val bl = corner(last && left)
@@ -129,7 +142,7 @@ object ListRows {
         val shape = GradientDrawable().apply {
             cornerRadii = floatArrayOf(tl, tl, tr, tr, br, br, bl, bl)
             color = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_selected), intArrayOf()),
-                intArrayOf(c.getColor(android.R.color.system_neutral1_700), c.getColor(android.R.color.system_neutral1_800)))
+                intArrayOf(c.getColor(android.R.color.system_neutral1_700), fill ?: c.getColor(android.R.color.system_neutral1_800)))
         }
         v.background = RippleDrawable(touch, shape, null)
     }

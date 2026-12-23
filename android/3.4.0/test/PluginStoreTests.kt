@@ -31,7 +31,7 @@ private fun mode(delegate: String? = null) = "<?xml version=\"1.0\"?>\n<MODE><PR
 fun pluginStore() {
     val root = Files.createTempDirectory("pluginy").toFile()
     try {
-        val env = PluginEnv(setOf("html", "css"), { emptyMap() }, setOf("DM Mono"), setOf("zastrzezone"), { true }, { null })
+        val env = PluginEnv(setOf("html", "css"), { emptyMap() }, setOf("DM Mono"), setOf("zastrzezone"), { true }, { { null } })
         val logged = ArrayList<String>()
         fun open(integrated: List<PluginStore.Integrated> = emptyList()) = PluginStore(root, integrated, env) { what, _ -> logged.add(what) }
         var store = open()
@@ -161,7 +161,7 @@ fun pluginStore() {
 
         // tryby zaimportowane w 2.x: zajmują nazwę i spełniają zależność; po ich usunięciu plugin się wyłącza
         val legacy = mutableMapOf("stary" to "Zaimportowane wcześniej")
-        val lroot = File(root, "legacy"); val lenv = PluginEnv(setOf("html"), { emptyMap() }, emptySet(), emptySet(), { true }, { null }, { legacy })
+        val lroot = File(root, "legacy"); val lenv = PluginEnv(setOf("html"), { emptyMap() }, emptySet(), emptySet(), { true }, { { null } }, { legacy })
         PluginStore(lroot, emptyList(), lenv) { what, _ -> logged.add(what) }.let { l ->
             fun add(b: ByteArray) = l.stage(b.inputStream(), own).also { l.commit(it, false, false) }.content.manifest.id
             val p = add(plugin("Zależny", files = arrayOf("syntax/nowy.xml" to mode("stary::MAIN")), fields = """"syntax":{"Nowy":"nowy.xml"}"""))
@@ -195,7 +195,7 @@ fun pluginStore() {
         check("uszkodzony plugin: pominięty, reszta działa, wpis w logu", store.find(pb) == null && logged == listOf("plugin: odczyt") && store.find(pa) != null && File(root, pb).isDirectory) { "nie" }
 
         // zintegrowany: nieusuwalny, wyłączalny, readonly – bez zmian
-        val m = PluginManifest("Code IDE Themes", "Code IDE", "3.0", "", true, mapOf("Sys" to "s.json"), emptyMap(), emptyMap(), emptyList(), emptyList())
+        val m = PluginManifest("Code IDE Themes", "Code IDE", "3.0", "", false, false, mapOf("Sys" to "s.json"), emptyMap(), emptyMap(), emptyList(), emptyList())
         val sys = PluginStore.Integrated(PluginContent(m, mapOf("Sys" to ThemeJson.parse(theme(readonly = true))!!), emptyMap(), emptySet(), mapOf("themes" to 1))) { throw IOException(it) }
         store = open(listOf(sys))
         eq("zintegrowany: pierwszy na liście", store.list().first().id, m.id)
@@ -207,7 +207,7 @@ fun pluginStore() {
         store.setTheme(m.id, "Sys", null)
         eq("readonly: motywu nie da się usunąć osobno", store.find(m.id)?.themes()?.size, 1)
         store.setEnabled(m.id, false)
-        eq("zintegrowany: wyłączenie przetrwało restart", open(listOf(sys)).find(m.id)?.active, false)
+        eq("wbudowany z canDisable = false: zostaje włączony", listOf(store, open(listOf(sys))).map { it.find(m.id)?.active }, listOf(true, true))
     } finally { root.deleteRecursively() }
 }
 
@@ -218,7 +218,7 @@ fun integratedPlugins() {
     val all = Plugins.integrated(files).associateBy { it.content.manifest.name }
     eq("wbudowane: dwa pluginy", all.keys, setOf("Code IDE Themes", "Code IDE Fonts"))
     val themes = all.getValue("Code IDE Themes").content
-    check("wbudowane: autor i znacznik", all.values.all { it.content.manifest.author == "Code IDE" && it.content.manifest.integrated })
+    check("wbudowane: autor i znacznik", all.values.all { it.content.manifest.author == "Code IDE" && !it.content.manifest.canDelete && !it.content.manifest.canDisable })
     // nazwy są częścią zapisanego odwołania, a kolejność plików – kluczem migracji z 2.x: nie mogą się zmienić
     eq("wbudowane: motywy w kolejności z 2.x", com.code.ide.theme.ThemeRef.system(themes.manifest), listOf("Material You", "Monokai Dark", "Candy One", "Material Deep Purple",
         "Material Design", "Catppuccin Mocha", "One Dark", "Nord", "Gruvbox Dark", "Synthwave 84", "Everforest Dark", "Pastel Dream", "Sakura Night", "Blueberry Milk",
@@ -235,13 +235,13 @@ fun integratedPlugins() {
     eq("odwołanie: tam i z powrotem", Plugins.parseRef(ref), "jan-moje" to "A/B mono")
     eq("odwołanie: niepoprawne", listOf(null, "", "plugin:", "plugin:x", "plugin:/k", "plugin:x/", "custom:x/y").map { Plugins.parseRef(it) }.toSet(), setOf(null))
 
-    val m = PluginManifest("P", "Ja", "1", "", false, mapOf("T" to "t.json"), mapOf("Plik" to "a.ttf", "Zdalna" to "google:Fira Code:500", "Wolna" to "b.ttf"), emptyMap(), emptyList(), emptyList())
+    val m = PluginManifest("P", "Ja", "1", "", true, true, mapOf("T" to "t.json"), mapOf("Plik" to "a.ttf", "Zdalna" to "google:Fira Code:500", "Wolna" to "b.ttf"), emptyMap(), emptyList(), emptyList())
     val t = ThemeJson.parse("""{"background":"#000000","colors":{"NULL":"#ffffff"},"fonts":["Plik","Zdalna"]}""")!!
     val c = PluginContent(m, mapOf("T" to t), emptyMap(), emptySet(), emptyMap())
     eq("czcionki: używane przez motyw pluginu tylko w nim", Plugins.publicFonts(c), listOf("Wolna"))
     val root = Files.createTempDirectory("wbud").toFile()
     try {
-        val p = PluginStore(root, listOf(PluginStore.Integrated(c) { throw IOException(it) }), PluginEnv(emptySet(), { emptyMap() }, emptySet(), emptySet(), { true }, { null })).list().single()
+        val p = PluginStore(root, listOf(PluginStore.Integrated(c) { throw IOException(it) }), PluginEnv(emptySet(), { emptyMap() }, emptySet(), emptySet(), { true }, { { null } })).list().single()
         eq("czcionki motywu: plik, Google, wbudowana", listOf("Plik", "Zdalna", "Fantasque").map { Plugins.themeFont(p, it) }, listOf(Plugins.ref(p.id, "Plik"), "google:Fira Code:500", "Fantasque"))
     } finally { root.deleteRecursively() }
 }

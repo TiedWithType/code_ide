@@ -15,10 +15,10 @@ record untested device checks explicitly.
 - `android/<version>/` — one release: `build.sh`, `patches/apply.py` (smali/resource patches), `patches/kotlin/` (own code →
   `classes.dex`, the only dex since 3.3.0), `patches/texts.json` (all UI texts, EN+PL; read by `ui/Texts.kt`), `patches/stubs/` (used `R` fields), `test/`. Latest = highest version; it is built from the
   **published APK of the previous release** (Release asset `Code.IDE.apk`; `gh api repos/TiedWithType/code_ide/releases`).
-- `syntax/modes/` — syntax modes (jEdit xmode), **source of truth**; the release patch compiles them (from 2.0.0: SAX events, `CompiledXml`) into `assets/syntax/modes`.
+- `syntax/modes/` — built-in syntax modes (web family; jEdit xmode), all others since 3.4.0 in `plugins/syntax/syntax-bundle/` (extension); both **source of truth**; the release patch compiles them (from 2.0.0: SAX events, `CompiledXml`) into `assets/syntax/modes`.
   `catalog` names have no hyphens, sorted A–Z; `LABEL` = real name shown in the syntax picker (no LABEL = helper mode, hidden).
 - `plugins/<group>/<name>/` — plugins as plain folders, `plugins/template/` (placeholders), hand-written `plugins/config.json`; the in-app browser reads the signed
-  `plugins/files.json` from `main`; after each change (raise `version` in the manifest) `python3 -I plugins/sign.py --key PATH` (private key of `plugins/code_ide.crt`, never in
+  `plugins/files.json` from `main`; after each change (raise `version` in the manifest; it also rebuilds `pack.zip`) `python3 -I plugins/sign.py --key PATH` (private key of `plugins/code_ide.crt`, never in
   the repo), host test `RepoPlugins` compares them. Never document the manifest field that makes a plugin built-in. `docs/` — screenshots, `examples/`, one old ZIP address.
 
 ## Tools (once per session, ~20 s)

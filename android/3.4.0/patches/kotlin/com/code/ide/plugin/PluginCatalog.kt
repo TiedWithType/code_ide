@@ -13,7 +13,7 @@ import java.util.zip.ZipOutputStream
 
 /**
  * Spis pluginów repozytorium: `plugins/files.json` = `{"name", "description", "signature", "serial", "plugins": [{"name", "author", "version", "description",
- * "types", "path", "files": {ścieżka: SHA-256}}]}`. Tworzy go i podpisuje plugins/sign.py z ręcznie pisanego config.json i manifestów podfolderów
+ * "types", "path", "pack": SHA-256 pack.zip, "files": {ścieżka: SHA-256}}]}` (`pack` od 3.4.0, wtedy `files` zbędne). Tworzy go i podpisuje plugins/sign.py z ręcznie pisanego config.json i manifestów podfolderów
  * (opis: plugins/README.md). [parse] nic nie pobiera i pomija błędne wpisy, żeby jeden nie ukrył reszty. [address] to adres config.json.
  */
 class PluginCatalog(val address: String, val name: String, val entries: List<Entry>, /** błędne albo powtórzone wpisy */ val skipped: Int,
@@ -21,7 +21,8 @@ class PluginCatalog(val address: String, val name: String, val entries: List<Ent
                     /** Rośnie z każdym podpisem (sign.py); 0 = spis go nie ma. */ val serial: Long = 0) {
     /** [version] pusta = repozytorium jej nie podaje (bez śledzenia aktualizacji); [author] także z config.json, gdy manifest go nie ma. */
     class Entry(val name: String, val author: String, val version: String, val description: String, val types: Set<String>,
-                /** Pełny adres folderu pluginu. */ val url: String, /** Ścieżka w folderze → SHA-256 (małe litery). */ val files: Map<String, String>) {
+                /** Pełny adres folderu pluginu. */ val url: String, /** Ścieżka w folderze → SHA-256 (małe litery); puste przy [pack]. */ val files: Map<String, String>,
+                /** SHA-256 gotowego, zminifikowanego ZIP-a z folderu pluginu; pusty = repozytorium go nie ma, pliki pobierane osobno. */ val pack: String = "") {
         val id: String = PluginManifest.idOf(author, name)
 
         fun updates(installed: String?) = installed != null && version.isNotEmpty() && PluginManifest.compareVersions(version, installed) > 0
@@ -34,9 +35,14 @@ class PluginCatalog(val address: String, val name: String, val entries: List<Ent
 
         /**
          * Składa ZIP dla [PluginArchive] z plików podanych przez [read] (adres, limit bajtów); każdy musi mieć SHA-256 ze spisu.
-         * Manifest bez autora dostaje autora ze spisu.
+         * Manifest bez autora dostaje autora ze spisu. Gdy jest [pack] – jeden gotowy ZIP.
          */
         fun zip(out: OutputStream, read: (String, Long) -> ByteArray) {
+            if (pack.isNotEmpty()) {
+                val data = read("$url/$PACK", PluginArchive.MAX_ZIP)
+                if (PluginCert.sha256(data) != pack) throw PluginError("checksum", PACK)
+                return out.write(data)
+            }
             val zip = ZipOutputStream(out)
             var left = PluginArchive.MAX_ZIP
             for ((path, sha) in files) {
@@ -61,6 +67,7 @@ class PluginCatalog(val address: String, val name: String, val entries: List<Ent
         const val MAX_SIZE = 2L shl 20
         private const val MANIFEST = "manifest.json"
         private const val LIST = "files.json"
+        const val PACK = "pack.zip"
         private const val MAX_ENTRIES = 1000
         private const val MAX_ADDRESS = 500
         val TYPES = listOf("themes", "fonts", "syntax", "snippets", "blocks")
@@ -138,8 +145,9 @@ class PluginCatalog(val address: String, val name: String, val entries: List<Ent
             val name = field(o, "name", PluginManifest.MAX_NAME) ?: return null
             val author = field(o, "author", PluginManifest.MAX_NAME) ?: return null
             val url = (o.opt("path") as? String)?.let { resolve(address, it) } ?: return null
-            val list = o.opt("files") as? JSONObject ?: return null
-            if (list.length() > PluginArchive.MAX_ENTRIES || !list.has(MANIFEST)) return null
+            val pack = o.opt("pack")?.let { p -> (p as? String)?.takeIf { SHA256.matches(it) } ?: return null }.orEmpty()
+            val list = if (pack.isEmpty()) o.opt("files") as? JSONObject ?: return null else JSONObject()
+            if (pack.isEmpty() && (list.length() > PluginArchive.MAX_ENTRIES || !list.has(MANIFEST))) return null
             val files = LinkedHashMap<String, String>()
             for (path in list.keys()) {
                 if (resolve(address, path) == null) return null
@@ -147,7 +155,7 @@ class PluginCatalog(val address: String, val name: String, val entries: List<Ent
             }
             val types = o.opt("types") as? JSONArray
             return Entry(name, author, field(o, "version", PluginManifest.MAX_VERSION).orEmpty(), field(o, "description", PluginManifest.MAX_DESCRIPTION).orEmpty(),
-                if (types == null) emptySet() else (0 until minOf(types.length(), 20)).mapNotNull { types.opt(it) as? String }.filter { it in TYPES }.toSet(), url, files)
+                if (types == null) emptySet() else (0 until minOf(types.length(), 20)).mapNotNull { types.opt(it) as? String }.filter { it in TYPES }.toSet(), url, files, pack)
         }
 
         /** Tekst jak w manifeście (jedna linia bez niewidocznych znaków); null = brak, pusty albo za długi. */

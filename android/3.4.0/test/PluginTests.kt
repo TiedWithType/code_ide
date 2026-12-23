@@ -42,7 +42,7 @@ private fun zipBytes(entries: List<Pair<String, ByteArray>>): ByteArray {
 private fun zip(files: Map<String, String>) = zipBytes(files.map { it.key to it.value.toByteArray() })
 
 private fun env(others: Map<String, String> = emptyMap(), reserved: Set<String> = emptySet(), modeOk: (File) -> String? = { null }) =
-    PluginEnv(setOf("html", "css", "xml"), { others }, setOf("Mono"), reserved, { it.readText().startsWith("FONT") }, modeOk)
+    PluginEnv(setOf("html", "css", "xml"), { others }, setOf("Mono"), reserved, { it.readText().startsWith("FONT") }, { modeOk })
 
 /** Katalog roboczy z jednym podkatalogiem docelowym; [work] pozwala sprawdzić, że obok nic nie powstało. */
 private class Box {
@@ -106,7 +106,7 @@ private fun manifestTests() {
     eq("PLUG: toJson round-trip", listOf(round.id, round.version, round.themes, round.fonts, round.syntax, round.snippets, round.blocks),
         listOf(m.id, m.version, m.themes, m.fonts, m.syntax, m.snippets, m.blocks))
     val min = PluginManifest.parse(manifest(""""snippets":["a.json"],"nieznane":{"x":1}""")).toJson()
-    check("PLUG: toJson bez pustych pól", listOf("themes", "fonts", "syntax", "blocks", "description", "integrated", "nieznane").none { "\"$it\"" in min } && "\n" in min) { min }
+    check("PLUG: toJson bez pustych pól", listOf("themes", "fonts", "syntax", "blocks", "description", "canDelete", "canDisable", "nieznane").none { "\"$it\"" in min } && "\n" in min) { min }
     eq("PLUG: wersja liczbowa", PluginManifest.parse(manifest(""""snippets":["a.json"]""", """"name":"n","author":"a","version":0.5""")).version, "0.5")
     eq("PLUG: właściwy folder w nazwie usuwany", PluginManifest.parse(manifest(""""themes":{"T":"themes/x.json"}""")).themes["T"], "x.json")
     val dirty = PluginManifest.parse("""{"name":" a\u202Eb\u0007 ","author":"\u2066x\u2069","version":"1","description":"l1\nl2","snippets":["a.json"]}""")
@@ -133,10 +133,12 @@ private fun manifestTests() {
     eq("PLUG: błędne wpisy czcionek", PluginArchive.badFonts(PluginManifest.parse(manifest(""""fonts":{"A":"nerdfonts:a/b","B":"google:X:450","C":"nerdfonts:Nie Ma","D":"nerdfonts:Hack:500","E":"nerdfonts:Hack:700","F":"google:Nie Ma","G":"a.ttf"}"""))).mapValues { it.value.key },
         mapOf("A" to "font_google", "B" to "font_google", "C" to "font_missing", "D" to "font_variant"))
 
-    check("PLUG: integrated z obcego ZIP ignorowane", !PluginManifest.parse(manifest("""$s,"integrated":true""")).integrated)
-    check("PLUG: integrated zaufany", PluginManifest.parse(manifest("""$s,"integrated":true"""), true).integrated)
-    eq("PLUG: integrated zły typ zaufany", manifestError(manifest("""$s,"integrated":"tak""""), true), "manifest_bad:integrated")
-    check("PLUG: integrated zły typ obcy", manifestError(manifest("""$s,"integrated":"tak"""")) == null)
+    fun flags(json: String, trusted: Boolean) = PluginManifest.parse(manifest("$s$json"), trusted).run { canDelete to canDisable }
+    val off = ""","canDelete":false,"canDisable":false"""
+    eq("PLUG: canDelete/canDisable z obcego ZIP ignorowane", flags(off, false), true to true)
+    eq("PLUG: canDelete/canDisable zaufane", listOf(flags(off, true), flags(""","canDisable":false""", true), flags("", true)), listOf(false to false, true to false, true to true))
+    eq("PLUG: canDelete zły typ zaufany", manifestError(manifest("""$s,"canDelete":"nie""""), true), "manifest_bad:canDelete")
+    check("PLUG: canDelete zły typ obcy", manifestError(manifest("""$s,"canDelete":"nie"""")) == null)
 
     val v = PluginManifest.Companion::compareVersions
     for ((a, b) in listOf("0.10" to "0.9", "1.0" to "1.0-beta", "1.0-beta" to "0.9", "1.0-beta10" to "1.0-beta9", "1.0-rc" to "1.0-beta",
@@ -268,7 +270,7 @@ private fun contentTests() {
         """"$field":{${(1..n).joinToString(",") { "\"e$it\":\"e$it.$ext\"" }}}""", *(1..n).map { "$folder/e$it.$ext" to body }.toTypedArray())
     val plain = """{"background":"#000000","colors":{"NULL":"#FFFFFF"}}"""
     fails("PLUG: 33 motywy", "limit", numbered("themes", "themes", "json", 33, plain), detail = "themes")
-    fails("PLUG: 33 składnie", "limit", numbered("syntax", "syntax", "xml", 33, MODE), detail = "syntax")
+    fails("PLUG: 257 składni", "limit", numbered("syntax", "syntax", "xml", 257, MODE), detail = "syntax")
     fails("PLUG: 11 czcionek", "limit", numbered("fonts", "fonts", "ttf", 11, "FONT"), detail = "fonts")
     ok("PLUG: 10 czcionek", numbered("fonts", "fonts", "ttf", 10, "FONT"))
 

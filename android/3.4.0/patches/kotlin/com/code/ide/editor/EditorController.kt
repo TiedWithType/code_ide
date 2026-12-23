@@ -140,6 +140,7 @@ object EditorController {
         EditorDocs.save(a)
         EditorToolbar.tabs(a)
         ReadOnlyGuard.apply(a)
+        com.code.ide.plugin.SyntaxBundle.offer(a, d)
     }
 
     private fun int(s: String?, default: Int): Int = s?.trim()?.toIntOrNull() ?: default

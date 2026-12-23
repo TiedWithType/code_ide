@@ -34,6 +34,8 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
                  /** katalog z plikami; null – plugin z APK */ val dir: File? = null) {
         val manifest get() = content.manifest
         val id get() = manifest.id
+        /** z APK: wersja jak w aplikacji, aktualizowany razem z nią */
+        val builtin get() = dir == null
         val active get() = state.enabled && missing.isEmpty()
 
         /** Snippety i bloki po zmianach użytkownika. */
@@ -100,7 +102,7 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
         cache?.let { return it }
         class Raw(val content: PluginContent, val state: State, val data: SnippetData, val open: (String) -> InputStream, val dir: File?)
         val raws = ArrayList<Raw>()
-        for (p in integrated) raws.add(Raw(p.content, state(p.content.manifest.id), snippets(p.content.manifest, p.open), p.open, null))
+        for (p in integrated) raws.add(Raw(p.content, state(p.content.manifest.id).let { if (p.content.manifest.canDisable) it else it.copy(enabled = true) }, snippets(p.content.manifest, p.open), p.open, null))
         val own = ArrayList<Raw>()
         for (dir in root.listFiles { f -> f.isDirectory && !f.name.startsWith(".") }.orEmpty()) {
             val content = File(dir, CONTENT)
@@ -213,7 +215,8 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
     /** Usuwa plugin ze wszystkim, także ze zmianami użytkownika; zintegrowanego nie można usunąć. */
     @Synchronized
     fun remove(id: String): Boolean {
-        if (find(id)?.manifest?.integrated != false) return false
+        val p = find(id) ?: return false
+        if (p.builtin || !p.manifest.canDelete) return false
         val gone = File(root, TMP + id)   // najpierw zmiana nazwy: przerwane kasowanie nie zostawia połowy pluginu
         val dir = File(root, id)
         if (!dir.renameTo(gone)) return false
@@ -224,7 +227,7 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
 
     // --- stan i widoki --------------------------------------------------------------------------------------------
 
-    fun setEnabled(id: String, on: Boolean) = update(id) { it.copy(enabled = on) }
+    fun setEnabled(id: String, on: Boolean) { if (on || find(id)?.manifest?.canDisable == true) update(id) { it.copy(enabled = on) } }
 
     /** Zmieniony ([data]) albo usunięty (null) motyw pluginu; równy oryginałowi to brak zmian użytkownika. Motyw readonly bez zmian. */
     fun setTheme(id: String, key: String, data: ThemeJson.Data?) {

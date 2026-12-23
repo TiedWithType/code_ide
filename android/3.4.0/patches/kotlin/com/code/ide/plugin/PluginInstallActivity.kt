@@ -5,11 +5,9 @@ import android.content.Context
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
-import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.RadioButton
-import android.widget.RadioGroup
 import android.widget.TextView
 import com.code.ide.emmet.SnippetText
 import com.code.ide.storage.FileTransferActivity
@@ -70,6 +68,23 @@ abstract class PluginInstallActivity : FileTransferActivity() {
     }
 
     protected fun counts(c: Map<String, Int>): List<String> = PluginCatalog.TYPES.mapNotNull { k -> c[k]?.takeIf { it > 0 }?.let { t("plugins_$k") + ": " + it } }
+
+    /** Liczba elementów każdego rodzaju, wiersz na rodzaj. */
+    protected fun LinearLayout.countRows(c: Map<String, Int>) {
+        for (k in PluginCatalog.TYPES) c[k]?.takeIf { it > 0 }?.let { addView(ListRows.row(context, typeIcon(k), t("plugins_$k"), null, Ui.text(context, it.toString(), 16f, false, Ui.secondary(context))).view) }
+    }
+
+    protected fun typeIcon(type: String): String = when (type) {
+        "themes" -> "ic_set_theme"
+        "fonts" -> "ic_set_font"
+        "syntax" -> "ic_set_syntax"
+        "snippets" -> "ic_assist_emmet"
+        "blocks" -> "ic_assist_snippet"
+        else -> "ic_plugin"
+    }
+
+    /** Ikona zawartości; kilka różnych rodzajów – plugin (snippety Emmet i bloki kodu to jeden rodzaj). */
+    protected fun icon(types: Collection<String>): String = typeIcon((types.toSet() - "blocks").ifEmpty { types.toSet() }.singleOrNull() ?: "")
 
     protected fun alsoOff(lost: List<PluginStore.Plugin>) = t("plugins_also_off", lost.joinToString { it.manifest.name })
 
@@ -132,37 +147,42 @@ abstract class PluginInstallActivity : FileTransferActivity() {
 
     private fun confirmInstall(s: PluginStore.Staged) {
         val m = s.content.manifest; val old = s.previous
-        // z przeglądarki: autor i opis były w oknie przed pobraniem
-        val text = listOfNotNull(m.name + "  " + m.version + if (described) "" else "\n" + m.author, m.description.takeIf { it.isNotEmpty() && !described }, counts(s.content.counts).joinToString("\n"),
-            old?.let { t("plugins_installed_version", it.manifest.version) },
-            Plugins.store(this).missing(s).takeIf { it.isNotEmpty() }?.let { t("plugins_will_miss", it.sorted().joinToString()) },
-            Plugins.store(this).dependents(s).takeIf { it.isNotEmpty() }?.let(::alsoOff),
-            skipped(m = s.content), t("plugins_import_risk").takeIf { !described })
-        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8), 0, dp(8), 0) }
-        if (s.conflicts.isNotEmpty()) {
-            if (replace == null) replace = old?.state?.replaces?.isNotEmpty() == true   // aktualizacja: jak poprzednio
-            box.addView(ListRows.header(this, t("plugins_conflicts", s.conflicts.size)))
-            box.addView(RadioGroup(this).apply {
-                val pad = dp(12)
-                for ((value, label) in listOf(false to "plugins_merge", true to "plugins_replace")) addView(RadioButton(context).apply {
-                    id = View.generateViewId(); this.text = t(label); setPadding(dp(8), pad, 0, pad)
-                    isChecked = replace == value
-                    setOnClickListener { replace = value }
-                })
-            })
+        val store = Plugins.store(this)
+        if (replace == null && s.conflicts.isNotEmpty()) replace = old?.state?.replaces?.isNotEmpty() == true   // aktualizacja: jak poprzednio
+        val view = ListRows.dialog(this) {
+            fun note(text: String) = addView(ListRows.note(context, text))
+            // z przeglądarki: autor i opis były w oknie przed pobraniem
+            addView(ListRows.row(context, icon(s.content.counts.filterValues { it > 0 }.keys), m.name, listOfNotNull(t("plugins_version", m.version), m.author.takeIf { !described }).joinToString(" · ")).view)
+            if (m.description.isNotEmpty() && !described) note(m.description)
+            old?.let { addView(ListRows.row(context, "ic_set_info", t("plugins_installed_version", it.manifest.version), null).view) }
+            if (!described) note(t("plugins_import_risk"))
+            addView(ListRows.header(context, t("plugins_contents")))
+            countRows(s.content.counts)
+            listOfNotNull(store.missing(s).takeIf { it.isNotEmpty() }?.let { t("plugins_will_miss", it.sorted().joinToString()) },
+                store.dependents(s).takeIf { it.isNotEmpty() }?.let(::alsoOff), skipped(s.content)).forEach(::note)
+            if (s.conflicts.isNotEmpty()) {
+                addView(ListRows.header(context, t("plugins_conflicts", s.conflicts.size)))
+                val choices = listOf(false to "plugins_merge", true to "plugins_replace").map { (value, label) -> Triple(value, t(label), dot()) }
+                fun show() = choices.forEach { (value, _, dot) -> dot.isChecked = replace == value }
+                for ((value, label, dot) in choices) addView(ListRows.row(context, null, label, null, dot) { replace = value; show() }.view)
+                show()
+            }
+            if (s.edited) {
+                addView(ListRows.gap(context))
+                val keep = AppUi.switch(context).apply { isChecked = keepEdits; setOnCheckedChangeListener { _, on -> keepEdits = on } }
+                addView(ListRows.row(context, null, t("plugins_keep_edits"), null, keep) { keep.toggle() }.view)
+            }
         }
-        if (s.edited) box.addView(CheckBox(this).apply {
-            this.text = t("plugins_keep_edits"); isChecked = keepEdits; setPadding(dp(8), dp(12), 0, dp(12))
-            setOnCheckedChangeListener { _, on -> keepEdits = on }
-        })
         val b = AlertDialog.Builder(this)
         AppUi.title(b, t(if (old == null) "plugins_install_title" else if (s.downgrade) "plugins_older_title" else "plugins_update_title"))
-        if (box.childCount > 0) b.setView(box)
-        ask(b.setMessage(text.joinToString("\n\n"))
+        ask(b.setView(view)
             .setPositiveButton(t(if (old == null || s.downgrade) "plugins_install" else "plugins_update")) { _, _ -> install(s) }
             .setNegativeButton(android.R.string.cancel) { d, _ -> d.cancel() }
             .setOnCancelListener { drop(applicationContext) })
     }
+
+    /** Kółko wyboru na końcu wiersza; klika się cały wiersz. */
+    private fun dot() = RadioButton(this).apply { isClickable = false; isFocusable = false; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
 
     /** Pominięte błędne elementy z powodami (pierwsze [MAX_REASONS]) albo null. */
     private fun skipped(m: PluginContent): String? {
@@ -245,7 +265,11 @@ abstract class PluginInstallActivity : FileTransferActivity() {
     /** Część czcionek się nie pobrała: powód przy każdej i decyzja – ponowić, zainstalować bez nich albo zrezygnować. */
     private fun confirmMissing(f: Fetch) {
         ask(AppUi.title(AlertDialog.Builder(this), t("plugins_fonts_failed", f.failed.size, f.all.size))
-            .setMessage(f.failed.joinToString("\n\n") { (s, e) -> s.label + "\n" + GoogleFonts.reason(this, s, e) } + "\n\n" + t("plugins_fonts_failed_note"))
+            .setView(ListRows.dialog(this) {
+                for ((s, e) in f.failed) addView(ListRows.row(context, typeIcon("fonts"), s.label, GoogleFonts.reason(context, s, e)).view)
+                addView(ListRows.gap(context))
+                addView(ListRows.note(context, t("plugins_fonts_failed_note")))
+            })
             .setPositiveButton(t("generic_retry")) { _, _ -> fetchFonts(f.staged, f.all, f.failed.map { it.first }) }
             .setNeutralButton(t("plugins_fonts_anyway")) { _, _ -> finishInstall(f.staged) }
             .setNegativeButton(android.R.string.cancel) { d, _ -> d.cancel() }

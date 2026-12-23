@@ -153,6 +153,20 @@ def compiled_modes(repo_modes):
     return out
 
 
+def all_modes(repo, out):
+    """Tryby z APK i z rozszerzenia Syntax Bundle w jednym katalogu ze wspólnym `catalog` (testy: tryby korzystają z siebie nawzajem)."""
+    from xml.sax.saxutils import quoteattr
+    import json
+    shutil.copytree(repo/'assets/syntax/modes', out); d = repo/'plugins/syntax/syntax-bundle'; rows = ''
+    for label, f in json.loads((d/'manifest.json').read_text(encoding='utf-8'))['syntax'].items():
+        assert not (out/f).exists(), f
+        shutil.copy(d/'syntax'/f, out/f)
+        p = {x.get('NAME'): x.get('VALUE') for x in ET.parse(out/f).findall('PROPS/PROPERTY')}
+        rows += f'  <MODE NAME={quoteattr(f[:-4].upper())} LABEL={quoteattr(label)} FILE="{f}"' + ''.join(
+            f' {a}={quoteattr(p[k])}' for a, k in (('FILE_NAME_GLOB', 'filenameGlob'), ('FIRST_LINE_GLOB', 'firstlineGlob')) if p.get(k)) + '/>\n'
+    c = out/'catalog'; c.write_text(c.read_text(encoding='utf-8').replace('</MODES>', rows + '</MODES>'), encoding='utf-8')
+
+
 def check_modes(apk_modes, repo_modes):
     """apk_modes: katalog assets/syntax/modes albo plik modes.bin (od 2.1.0)."""
     a = pathlib.Path(apk_modes); want = compiled_modes(pathlib.Path(repo_modes))
@@ -245,7 +259,7 @@ def plugins_pack(R, repo):
     files = {'theme.json': (repo/'assets/themes/01.json').read_bytes()}
     for d in sorted((repo/'assets/plugins').iterdir()):
         m = json.loads((d/'manifest.json').read_text(encoding='utf-8'))
-        assert m['integrated'] is True and m['author'] == 'Code IDE' and m['version'] == '@VERSION@', f'{d.name}: manifest'
+        assert m['canDelete'] is False and m['canDisable'] is False and m['author'] == 'Code IDE' and m['version'] == '@VERSION@', f'{d.name}: manifest'
         listed = {f'themes/{f}' for f in m.get('themes', {}).values()}
         assert listed == {str(f.relative_to(d)) for f in d.rglob('*') if f.is_file()} - {'manifest.json'}, f'{d.name}: pliki spoza manifestu albo brak pliku'
         for f in ['manifest.json', *sorted(listed)]:
@@ -406,6 +420,15 @@ def modes_pack(R, repo):
     d = R/'assets/syntax/modes.bin'; assert d.exists(), 'baza bez modes.bin'
     before = d.stat().st_size; modes = compiled_modes(repo/'assets/syntax/modes'); d.write_bytes(pack_modes(modes))
     print(f'  składnia: {len(modes)} trybów → modes.bin ({before} → {d.stat().st_size} B)')
+    (R/'assets/syntax/bundle.txt').write_text(bundle_globs(repo), encoding='utf-8')
+
+
+def bundle_globs(repo):
+    """Nazwy plików, które koloruje rozszerzenie Syntax Bundle (glob trybu w linii): przy ich otwarciu aplikacja proponuje instalację (SyntaxBundle.kt)."""
+    d = repo/'plugins/syntax/syntax-bundle/syntax'
+    globs = [p.get('VALUE') for f in sorted(d.glob('*.xml')) for p in ET.fromstring(f.read_bytes()).findall('PROPS/PROPERTY') if p.get('NAME') == 'filenameGlob']
+    assert len(globs) > 150 and not any(g.startswith('(re)') or '\n' in g for g in globs), 'Syntax Bundle: globy'
+    return '\n'.join(globs) + '\n'
 
 
 def help_version(R):
@@ -458,6 +481,7 @@ def main(root, patch):
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['--version-code']: print(version_code(VERSION)); sys.exit()
+    if sys.argv[1:2] == ['--all-modes']: sys.exit(all_modes(pathlib.Path(__file__).resolve().parents[3], pathlib.Path(sys.argv[2])))
     if sys.argv[1:2] == ['--compile-modes']:   # assets/syntax/modes → katalog (testy hosta)
         out = pathlib.Path(sys.argv[3]); out.mkdir(parents=True, exist_ok=True)
         for n, b in compiled_modes(pathlib.Path(sys.argv[2])).items(): (out/n).write_bytes(b)

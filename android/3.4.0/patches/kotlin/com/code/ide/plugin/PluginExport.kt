@@ -34,7 +34,7 @@ object PluginExport {
 
     /** Oczyszczone pola; niepoprawne = [PluginError] `manifest_bad` z nazwą pola w `detail`. */
     fun header(name: String, author: String, version: String, description: String): PluginManifest = PluginManifest.parse(
-        PluginManifest(utf8(name), utf8(author), utf8(version), utf8(description), false, emptyMap(), emptyMap(), emptyMap(), listOf("x.json"), emptyList()).toJson())
+        PluginManifest(utf8(name), utf8(author), utf8(version), utf8(description), true, true, emptyMap(), emptyMap(), emptyMap(), listOf("x.json"), emptyList()).toJson())
 
     /**
      * Źródło czcionki z pola `fonts` motywu, w kolejności szukania jak w `FontUtils`: nazwa wbudowana (String), [GoogleFonts.Spec],
@@ -112,7 +112,7 @@ object PluginExport {
             bytes("$folder/$folder.json", data.toJson(kind).toByteArray())
             return listOf("$folder.json")
         }
-        val m = PluginManifest(head.name, head.author, head.version, head.description, false, themes, fonts, syntax,
+        val m = PluginManifest(head.name, head.author, head.version, head.description, true, true, themes, fonts, syntax,
             snippets(items.snippets, SnippetData.KIND_EMMET, "snippets"), snippets(items.blocks, SnippetData.KIND_TEXT, "blocks"))
         return Built(PluginManifest.parse(m.toJson()), files, missing)
     }

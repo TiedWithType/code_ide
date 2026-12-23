@@ -126,7 +126,7 @@ class PluginCatalogActivity : PluginInstallActivity() {
             if (items.isEmpty()) continue
             left -= items.size
             header(key)
-            for ((r, e) in items) row(icon(e), e.name, summary(r, e)) { details(r, e) }
+            for ((r, e) in items) row(icon(e.types), e.name, summary(r, e)) { details(r, e) }
         }
         if (shown.size > MAX_SHOWN) { list.addView(ListRows.gap(this)); note(t("catalog_more", MAX_SHOWN, shown.size)) }
         else if (shown.isEmpty()) {
@@ -145,23 +145,20 @@ class PluginCatalogActivity : PluginInstallActivity() {
 
     private fun types(e: PluginCatalog.Entry) = PluginCatalog.TYPES.filter { it in e.types }.map { t("plugins_$it") }
 
-    /** Ikona zawartości; kilka różnych rodzajów – plugin (snippety Emmet i bloki kodu to jeden rodzaj). */
-    private fun icon(e: PluginCatalog.Entry): String = when (e.types.toSet()) {
-        setOf("themes") -> "ic_set_theme"
-        setOf("fonts") -> "ic_set_font"
-        setOf("syntax") -> "ic_set_syntax"
-        setOf("snippets"), setOf("snippets", "blocks") -> "ic_assist_emmet"
-        setOf("blocks") -> "ic_assist_snippet"
-        else -> "ic_plugin"
-    }
-
     private fun details(r: PluginCatalog, e: PluginCatalog.Entry) {
         val installed = Plugins.store(this).find(e.id)?.manifest?.version
         // nazwa jest w tytule; liczby elementów, konflikty i sama instalacja – w oknie po pobraniu
-        val text = listOfNotNull(listOfNotNull(e.version.ifEmpty { null }?.let { t("plugins_version", it) }, e.author).joinToString(" · "), e.description.ifEmpty { null },
-            types(e).joinToString(" · ").ifEmpty { null }, installed?.let { t("plugins_installed_version", it) },
-            t("catalog_from", r.name, PluginCatalog.label(r.address)), t("catalog_foreign").takeIf { r.address != PluginCatalog.DEFAULT })
-        val b = AppUi.title(AlertDialog.Builder(this), e.name).setMessage(text.joinToString("\n\n")).setNegativeButton(t("generic_cancel"), null)
+        val view = ListRows.dialog(this) {
+            addView(ListRows.row(context, icon(e.types), e.version.ifEmpty { null }?.let { t("plugins_version", it) } ?: e.author,
+                listOfNotNull(e.author.takeIf { e.version.isNotEmpty() }, installed?.let { t("plugins_installed_version", it) }).joinToString("\n")).view)
+            if (e.description.isNotEmpty()) addView(ListRows.note(context, e.description))
+            if (e.types.isNotEmpty()) addView(ListRows.header(context, t("plugins_contents")))
+            for (k in PluginCatalog.TYPES) if (k in e.types) addView(ListRows.row(context, typeIcon(k), t("plugins_$k"), null).view)
+            addView(ListRows.header(context, t("catalog_from")))
+            addView(ListRows.row(context, "ic_set_cloud", r.name, PluginCatalog.label(r.address)).view)
+            if (r.address != PluginCatalog.DEFAULT) addView(ListRows.note(context, t("catalog_foreign")))
+        }
+        val b = AppUi.title(AlertDialog.Builder(this), e.name).setView(view).setNegativeButton(t("generic_cancel"), null)
         // bez wersji w spisie nie wiadomo, czy jest nowsza – można pobrać ponownie
         if (installed == null || e.version.isEmpty() || e.updates(installed))
             b.setPositiveButton(t(if (e.updates(installed)) "catalog_download_update" else "catalog_download")) { _, _ -> download(e) }
@@ -209,17 +206,16 @@ class PluginCatalogActivity : PluginInstallActivity() {
 
     /** Opis i podpis od autora, a pod nimi to, co da się sprawdzić: adres i odcisk zaakceptowanego certyfikatu. */
     private fun about(address: String, c: PluginCatalog?) {
-        val text = android.text.SpannableStringBuilder(listOfNotNull(c?.description?.ifEmpty { null }, c?.signature?.ifEmpty { null }?.let { t("catalog_signature", it) },
-            PluginCatalog.label(address)).joinToString("\n\n")).append("\n\n")
-        fingerprint(text, PluginCert.display(PluginRepos.trusted(this, address) ?: return))
-        ask(AppUi.title(AlertDialog.Builder(this), c?.name ?: PluginCatalog.label(address)).setMessage(text).setPositiveButton(android.R.string.ok, null))
+        val print = PluginCert.display(PluginRepos.trusted(this, address) ?: return)
+        ask(AppUi.title(AlertDialog.Builder(this), c?.name ?: PluginCatalog.label(address)).setView(ListRows.dialog(this) {
+            c?.description?.ifEmpty { null }?.let { addView(ListRows.note(context, it)) }
+            addView(ListRows.row(context, "ic_set_cloud", PluginCatalog.label(address), c?.signature?.ifEmpty { null }?.let { t("catalog_signature", it) }).view)
+            addView(fingerprint(print))
+        }).setPositiveButton(android.R.string.ok, null))
     }
 
-    private fun fingerprint(text: android.text.SpannableStringBuilder, print: String) {
-        text.append(t("catalog_cert_print")).append("\n")
-        val from = text.length
-        text.append(print).setSpan(android.text.style.TypefaceSpan("monospace"), from, from + print.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-    }
+    private fun fingerprint(print: String) =
+        ListRows.row(this, "ic_set_info", t("catalog_cert_print"), print).apply { sub.typeface = android.graphics.Typeface.MONOSPACE; sub.tag = AppUi.KEEP_FONT }.view
 
     private fun removeButton(address: String, name: String) =
         ListRows.iconButton(this, "ic_assist_close", t("plugins_item_remove_title", name)) {
@@ -245,11 +241,12 @@ class PluginCatalogActivity : PluginInstallActivity() {
     /** Zgoda na certyfikat; dopiero po niej pobierany jest spis, a repozytorium zapisywane po sprawdzeniu podpisu. */
     private fun accept(address: String, cert: PluginCert) {
         val until = android.text.format.DateFormat.getMediumDateFormat(this).format(cert.expires)
-        val text = android.text.SpannableStringBuilder(PluginCatalog.label(address)).append("\n\n")
-        if (PluginRepos.changed(this, address)) text.append(t("catalog_cert_changed_note")).append("\n\n")
-        fingerprint(text, cert.display())
-        text.append("\n\n").append(t("catalog_cert_until", until)).append("\n\n").append(t("catalog_cert_note"))
-        ask(AppUi.title(AlertDialog.Builder(this), t("catalog_cert_title")).setMessage(text)
+        ask(AppUi.title(AlertDialog.Builder(this), t("catalog_cert_title")).setView(ListRows.dialog(this) {
+            addView(ListRows.row(context, "ic_set_cloud", PluginCatalog.label(address), t("catalog_cert_until", until)).view)
+            addView(fingerprint(cert.display()))
+            if (PluginRepos.changed(context, address)) addView(ListRows.note(context, t("catalog_cert_changed_note")))
+            addView(ListRows.note(context, t("catalog_cert_note")))
+        })
             .setPositiveButton(t("catalog_cert_accept"), null).setNegativeButton(android.R.string.cancel, null))
         val d = dialog ?: return
         val ok = d.getButton(AlertDialog.BUTTON_POSITIVE)

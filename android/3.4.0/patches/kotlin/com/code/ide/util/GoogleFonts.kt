@@ -10,8 +10,8 @@ import com.code.ide.ui.Ui
 import java.io.File
 
 /**
- * FONT2/GFONT1: czcionki z Google Fonts. Najpierw dostawca Usług Google Play (jak w [GmsFonts]), potem fonts.googleapis.com:
- * spis dostawcy jest osobny i rzadko odświeżany (3.2.0: brakowało w nim ok. 1/5 rodzin, np. Geom z grudnia 2025). Nie są w APK:
+ * FONT2/GFONT1: czcionki z Google Fonts. Najpierw fonts.googleapis.com, bo tylko serwer umie wyciąć same potrzebne znaki ([SUBSET], plik
+ * mniejszy o 20–85%); gdy się nie uda – dostawca Usług Google Play (jak w [GmsFonts]). Nie są w APK:
  * pobierane do `files/gfonts` (ukryte w Pamięci aplikacji) i wczytywane jak wbudowane. Dwa zastosowania:
  *  - czcionki pluginów `google:<Rodzina>[:<grubość>[:italic]]` (grubość 100–900, domyślnie 400), pobierane przy instalacji
  *    pluginu ([download]) albo – gdy wtedy się nie udało – przy wyborze;
@@ -206,10 +206,10 @@ object GoogleFonts {
         if (!target.exists() && dir.list().orEmpty().count { !it.endsWith(PART) } >= MAX_FILES) return "limit"
         val tmp = File.createTempFile("font", PART, dir)
         try {
-            val provided = try { !s.nerd && provider(c, s, tmp) && valid(c, tmp, maxBytes(s)) } catch (e: Exception) { AppLog.w(TAG, "dostawca czcionek", e); false }
-            if (!provided) {
-                (if (s.nerd) nerd(s, tmp) else web(s, tmp))?.let { return it }
-                if (!valid(c, tmp, maxBytes(s))) return "bad"
+            val error = (if (s.nerd) nerd(s, tmp) else web(s, tmp)) ?: if (valid(c, tmp, maxBytes(s))) null else "bad"
+            if (error != null) {
+                val provided = try { !s.nerd && provider(c, s, tmp) && valid(c, tmp, maxBytes(s)) } catch (e: Exception) { AppLog.w(TAG, "dostawca czcionek", e); false }
+                if (!provided) return error
             }
             synchronized(cache) { cache.remove(s.fileName) }
             return if (tmp.renameTo(target)) null else "save"
@@ -235,9 +235,14 @@ object GoogleFonts {
 
     // --- fonts.googleapis.com ---------------------------------------------------------------------------------
 
+    /** Znaki w pobranej czcionce: łacina, greka, cyrylica, interpunkcja, strzałki, matematyka i ramki; inne rysuje czcionka systemowa. Ligatury zostają. */
+    private val SUBSET = listOf(0x20..0x7e, 0xa0..0x17f, 0x218..0x21b, 0x384..0x3ce, 0x401..0x45f, 0x490..0x491, 0x2010..0x2026, 0x2030..0x2030,
+        0x2039..0x203a, 0x20ac..0x20ac, 0x2116..0x2116, 0x2122..0x2122, 0x2190..0x2195, 0x2200..0x2265, 0x2500..0x257f, 0x2580..0x259f)
+    private val subset: String by lazy { java.net.URLEncoder.encode(SUBSET.flatMap { r -> r.map { it.toChar() } }.joinToString(""), "UTF-8") }
+
     /** Arkusz CSS czcionki; [exact] = false – sama rodzina, do sprawdzenia, czy w ogóle istnieje. */
     internal fun cssUrl(s: Spec, exact: Boolean = true): String = "https://fonts.googleapis.com/css2?family=" + s.family.replace(' ', '+') +
-        (if (!exact) "" else if (s.italic) ":ital,wght@1,${s.weight}" else ":wght@${s.weight}")
+        (if (!exact) "" else (if (s.italic) ":ital,wght@1,${s.weight}" else ":wght@${s.weight}") + "&text=" + subset)
 
     private val CSS_FONT = Regex("""url\((https://fonts\.gstatic\.com/[A-Za-z0-9_./?=&%-]+)\)\s*format\('(?:truetype|opentype)'\)""")
 

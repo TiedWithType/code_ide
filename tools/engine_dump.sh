@@ -23,17 +23,18 @@ engine() {
   [ $rc -eq 0 ] || echo "Exception in thread: silnik przerwany, kod $rc" >> "$W/run.txt"
   grep -v 'Picked up' "$W/run.txt" >> "$OUT" || true
 }
-dump() {  # APK WYJŚCIE [APK_TRYBÓW] – tryby z innego APK (--diff: oba silniki na trybach nowego APK)
+dump() {  # APK WYJŚCIE [APK_TRYBÓW] – tryby z innego APK (--diff: oba silniki na trybach z repo)
   W=$(mktemp -d); mkdir -p "$W/jar" "$W/cls" "$W/a" "$W/dtd"; : > "$W/dtd/catalog.dtd"; : > "$W/dtd/xmode.dtd"
   (cd "$W" && unzip -q -o "$1" 'classes*.dex' 'assets/syntax/*' -d a)
   python3 -I "$APPLY" --unpack-modes "$W/a/assets/syntax"   # modes.bin (2.1.0+) → modes/ dla starszych silników
   if [ -n "${3:-}" ]; then
     OLDFMT=$(head -c 5 "$W/a/assets/syntax/modes/catalog" | od -An -tx1)
     rm -rf "$W/a/assets/syntax" && (cd "$W" && unzip -q -o "$3" 'assets/syntax/*' -d a)
-    python3 -I "$APPLY" --unpack-modes "$W/a/assets/syntax"
+    python3 -I "$APPLY" --all-modes "$W/all"; rm -f "$W/a/assets/syntax/modes.bin"   # od 3.4.0 z trybami rozszerzenia Syntax Bundle
+    python3 -I "$APPLY" --compile-modes "$W/all" "$W/a/assets/syntax/modes"
     # silnik czytający inną wersję formatu (CIDM + numer) albo tylko XML dostaje tryby jako XML
     [ "$OLDFMT" != "$(head -c 5 "$W/a/assets/syntax/modes/catalog" | od -An -tx1)" ] && \
-      python3 -I "$APPLY" --decompile-modes "$W/a/assets/syntax/modes" >/dev/null && rm -f "$W/a/assets/syntax/modes.bin"   # ModePack woli paczkę
+      python3 -I "$APPLY" --decompile-modes "$W/a/assets/syntax/modes" >/dev/null
   fi
   for d in "$W"/a/classes*.dex; do
     java -cp "$D2J/*" com.googlecode.dex2jar.tools.Dex2jarCmd -f -o "$W/jar/$(basename "$d" .dex).jar" "$d" >/dev/null 2>&1

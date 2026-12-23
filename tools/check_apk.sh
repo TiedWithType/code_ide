@@ -68,20 +68,18 @@ case "$M" in *"różnice: 0"*) ok "$M (= assets/syntax/modes)";; *) bad "$M";; e
 # Dalej tylko to, co zmieniła ta wersja i czego jeszcze nie sprawdzono w tej postaci (tools/changed.py; CODE_IDE_ALL=1 – wszystko).
 # Każda część działa równolegle w podpowłoce i pisze wynik do pliku; po sukcesie zapisuje, że ten stan jest sprawdzony.
 RELP=${REL#"$ROOT/"}; REPO="python3 -I $ROOT/tools/changed.py need $RELP"; SAME="bez zmian w tej wersji – pominięte"
-SYNTAX="assets/syntax/modes assets/syntax/tests assets/syntax/tools $RELP/patches/kotlin/com/code/ide/syntax"
+SYNTAX="assets/syntax/modes plugins/syntax/syntax-bundle/syntax assets/syntax/tests assets/syntax/tools $RELP/patches/kotlin/com/code/ide/syntax"
 STATE="tools/serial $RELP/patches/kotlin/com/code/ide/fs $RELP/patches/kotlin/com/code/ide/document $RELP/patches/kotlin/com/code/ide/compat"
 modes() {   # tryby składni: wyrażenia regularne i przypadki jEdit
   $REPO modes $SYNTAX || { ok "składnia: $SAME"; return; }
   mkdir "$W/cls" "$W/syn" && cp -r "$ROOT/assets/syntax/tests" "$ROOT/assets/syntax/examples" "$W/syn/"
-  cp -r "$W/d/assets/syntax/modes" "$W/syn/modes"
-  # 2.0.0: tryby w APK skompilowane (CompiledXml) → XML dla narzędzi jEdit; starsze APK mają XML
-  head -c 4 "$W/syn/modes/catalog" | grep -q CIDM && python3 -I "$REL/patches/apply.py" --decompile-modes "$W/syn/modes"
+  python3 -I "$REL/patches/apply.py" --all-modes "$W/syn/modes"   # tryby z APK (sprawdzone wyżej) i Syntax Bundle
   "$KOTLINC" -nowarn -d "$W/cls" -cp "$JEDIT_JAR" "$ROOT"/assets/syntax/tools/*.kt "$ROOT/assets/syntax/tests/EngineRegression.kt" "$ROOT/assets/syntax/tests/RegexCheck.kt" 2>&1 | q
   R=$(java -cp "$W/cls:$KOTLIN_STDLIB" RegexCheck "$W/syn" 2>&1 | grep -v '^Picked up')
   case "$R" in *"errors: 0"*) ok "regex (Java + klamry ICU): $(printf '%s\n' "$R" | tail -1)";; *) printf '%s\n' "$R" >&2; bad "regex: $(printf '%s\n' "$R" | tail -1)";; esac
   S=$(cd "$W/syn" && java -Djava.awt.headless=true -cp "$JEDIT_JAR:$W/cls:$KOTLIN_STDLIB" EngineRegression . 2>&1 | q)
   case "$S" in
-    *"errors: 0"*) ok "składnia (tryby z APK): $(printf '%s\n' "$S" | tail -1)";;
+    *"errors: 0"*) ok "składnia (tryby z APK i Syntax Bundle): $(printf '%s\n' "$S" | tail -1)";;
     *) printf '%s\n' "$S" | grep -E '^(FAIL|LOAD_ERROR) ' >&2 || true
        bad "składnia: $(printf '%s\n' "$S" | tail -1)";;
   esac

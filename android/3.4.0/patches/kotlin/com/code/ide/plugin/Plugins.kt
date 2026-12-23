@@ -68,7 +68,7 @@ object Plugins {
                 val own = integrated(pack(c))
                 val env = PluginEnv(ModeProvider.instance.names(false), { emptyMap() },
                     FontUtils.builtinNames(c).toSet() + own.flatMap { it.content.manifest.fonts.keys }, own.mapTo(HashSet()) { it.content.manifest.id },
-                    { CustomFonts.valid(c, it) }, { CustomModes.trialLoad(c, it) },
+                    { CustomFonts.valid(c, it) }, { CustomModes.trial(c) },
                     { val owner = AppUi.text(c, "plugin_legacy"); CustomModes.list(c).associate { it.name to owner } })
                 PluginStore(File(c.filesDir, "plugins"), own, env).also { store = it; CustomModes.register(c) }
             }

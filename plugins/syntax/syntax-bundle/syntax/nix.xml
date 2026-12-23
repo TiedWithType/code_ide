@@ -1,0 +1,90 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE MODE SYSTEM "xmode.dtd">
+<!-- Nix. Code IDE 2.0.0 (2026-12), na podstawie dokumentacji języka: https://nix.dev/manual/nix/stable/language/ -->
+<MODE>
+  <PROPS>
+		<PROPERTY NAME="filenameGlob" VALUE="*.nix"/>
+    <PROPERTY NAME="lineComment" VALUE="#"/>
+    <PROPERTY NAME="commentStart" VALUE="/*"/>
+    <PROPERTY NAME="commentEnd" VALUE="*/"/>
+  </PROPS>
+  <RULES IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE" NO_WORD_SEP="_-'">
+    <EOL_SPAN TYPE="COMMENT2">#</EOL_SPAN>
+    <SPAN TYPE="COMMENT1">
+      <BEGIN>/*</BEGIN>
+      <END>*/</END>
+    </SPAN>
+    <SPAN TYPE="LITERAL1" DELEGATE="STR">
+      <BEGIN>''</BEGIN>
+      <END>''</END>
+    </SPAN>
+    <SPAN TYPE="LITERAL1" ESCAPE="\" DELEGATE="STR">
+      <BEGIN>&quot;</BEGIN>
+      <END>&quot;</END>
+    </SPAN>
+    <SEQ_REGEXP TYPE="LITERAL3" HASH_CHARS="./~&lt;">(?:\.{0,2}|~)(?:/[\w.+-]+)+/?|&lt;[\w.+/-]+&gt;</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LITERAL3" AT_WORD_START="TRUE">[a-zA-Z][\w+.-]*://\S+</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="DIGIT" HASH_CHARS="0123456789" AT_WORD_START="TRUE">[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?(?![\w.])</SEQ_REGEXP>
+    <SEQ TYPE="OPERATOR">||</SEQ>
+    <SEQ TYPE="OPERATOR">//</SEQ>
+    <SEQ TYPE="OPERATOR">-&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">&gt;=</SEQ>
+    <SEQ TYPE="OPERATOR">==</SEQ>
+    <SEQ TYPE="OPERATOR">&amp;&amp;</SEQ>
+    <SEQ TYPE="OPERATOR">++</SEQ>
+    <SEQ TYPE="OPERATOR">!=</SEQ>
+    <SEQ TYPE="OPERATOR">&lt;=</SEQ>
+    <SEQ TYPE="OPERATOR">+</SEQ>
+    <SEQ TYPE="OPERATOR">]</SEQ>
+    <SEQ TYPE="OPERATOR">!</SEQ>
+    <SEQ TYPE="OPERATOR">*</SEQ>
+    <SEQ TYPE="OPERATOR">[</SEQ>
+    <SEQ TYPE="OPERATOR">;</SEQ>
+    <SEQ TYPE="OPERATOR">:</SEQ>
+    <SEQ TYPE="OPERATOR">(</SEQ>
+    <SEQ TYPE="OPERATOR">)</SEQ>
+    <SEQ TYPE="OPERATOR">&gt;</SEQ>
+    <SEQ TYPE="OPERATOR">?</SEQ>
+    <SEQ TYPE="OPERATOR">-</SEQ>
+    <SEQ TYPE="OPERATOR">}</SEQ>
+    <SEQ TYPE="OPERATOR">.</SEQ>
+    <SEQ TYPE="OPERATOR">,</SEQ>
+    <SEQ TYPE="OPERATOR">{</SEQ>
+    <SEQ TYPE="OPERATOR">/</SEQ>
+    <SEQ TYPE="OPERATOR">=</SEQ>
+    <SEQ TYPE="OPERATOR">&lt;</SEQ>
+    <SEQ TYPE="OPERATOR">@</SEQ>
+    <KEYWORDS>
+      <KEYWORD1>let</KEYWORD1>
+      <KEYWORD1>in</KEYWORD1>
+      <KEYWORD1>with</KEYWORD1>
+      <KEYWORD1>rec</KEYWORD1>
+      <KEYWORD1>inherit</KEYWORD1>
+      <KEYWORD1>if</KEYWORD1>
+      <KEYWORD1>then</KEYWORD1>
+      <KEYWORD1>else</KEYWORD1>
+      <KEYWORD1>assert</KEYWORD1>
+      <KEYWORD1>or</KEYWORD1>
+      <KEYWORD4>import</KEYWORD4>
+      <KEYWORD4>builtins</KEYWORD4>
+      <KEYWORD4>derivation</KEYWORD4>
+      <KEYWORD4>abort</KEYWORD4>
+      <KEYWORD4>throw</KEYWORD4>
+      <KEYWORD4>map</KEYWORD4>
+      <KEYWORD4>toString</KEYWORD4>
+      <KEYWORD4>fetchTarball</KEYWORD4>
+      <KEYWORD4>fetchGit</KEYWORD4>
+      <KEYWORD4>mkDerivation</KEYWORD4>
+      <KEYWORD4>callPackage</KEYWORD4>
+      <LITERAL2>true</LITERAL2>
+      <LITERAL2>false</LITERAL2>
+      <LITERAL2>null</LITERAL2>
+    </KEYWORDS>
+  </RULES>
+  <RULES SET="STR" IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE" DEFAULT="LITERAL1">
+    <SPAN TYPE="OPERATOR" DELEGATE="MAIN">
+      <BEGIN>${</BEGIN>
+      <END>}</END>
+    </SPAN>
+  </RULES>
+</MODE>

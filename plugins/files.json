@@ -2,7 +2,7 @@
  "name": "Code IDE",
  "description": "Extensions made for Code IDE",
  "signature": "TiedWithType · github.com/TiedWithType/code_ide",
- "serial": 1797983363,
+ "serial": 1798010470,
  "plugins": [
   {
    "name": "Extra Syntax",
@@ -13,6 +13,7 @@
     "syntax"
    ],
    "path": "syntax/extra-syntax",
+   "pack": "e1e85c84ed86df7273399b639922f7ed1f6fb69f608b459222edfa056e4cf9ba",
    "files": {
     "manifest.json": "debaa06c41c2df54b88ab2647f4057f6f92d5ee473b7fb14bb467946105e00b2",
     "syntax/css-plus.xml": "e87258bce12766fa3f89360135c8f64f1d40216aa1517ff4e545d30a8dffcd78",
@@ -30,6 +31,7 @@
     "fonts"
    ],
    "path": "fonts/google-fonts-pack",
+   "pack": "f4157359da31084f46f22f0c498ce07b755b7f14afbfc224c76204b1e0a3ee7d",
    "files": {
     "manifest.json": "39c9b5f0bbf1fac89b6c3b029075283f6070b712a6e4450a295cdf7886b36f9f"
    }
@@ -43,6 +45,7 @@
     "syntax"
    ],
    "path": "syntax/rare-languages",
+   "pack": "d85a2a9e63c562e8b66bd4ae54d704c3567d21d8492972d959ec5de1523d3572",
    "files": {
     "manifest.json": "9cd9189ab25a2bf9e4e5512214dc64358bc8715fcd7ffd2710932aca48e49fb3",
     "syntax/apdl.xml": "44c77c9605f8d68e67eaf5da1464ea0ff74de15dcc07a0ca91e06329cd98782b",
@@ -76,11 +79,23 @@
     "blocks"
    ],
    "path": "snippets/snippet-library",
+   "pack": "ec777954bef80a375462ff82a3f975b641b6e475476e0c1b8bc509ea55f039aa",
    "files": {
     "manifest.json": "fcfca3f04b9d4bade70420893fed19005cac590e47b88ee3b3dce96e8c19babc",
     "blocks/code-blocks.json": "f6d44a956107bbf20e20f38a3c16a5afafaa48889de0c0544541c7eb97649463",
     "snippets/emmet.json": "bf8de869e078f81e58c1b0af9a399e121fcbd19186402ba00dd4452c3299fe79"
    }
+  },
+  {
+   "name": "Syntax Bundle",
+   "author": "Code IDE",
+   "version": "1.0",
+   "description": "179 languages that were built in up to Code IDE 3.3.0: Kotlin, Java, C, C++, C#, PHP, Go, Rust, Swift, SQL, Markdown, YAML, TOML, Shell and more",
+   "types": [
+    "syntax"
+   ],
+   "path": "syntax/syntax-bundle",
+   "pack": "31122f5a0bdf30bd3836d853d736df829573e0f067af748be71727f1105228d2"
   },
   {
    "name": "Theme Collection",
@@ -92,6 +107,7 @@
     "fonts"
    ],
    "path": "themes/theme-collection",
+   "pack": "d3ec122c2b307125a98fee9ded7f3a55204ec011d0d7acd010812d8e474be564",
    "files": {
     "manifest.json": "d41d0504548f3a0d95564136b4556240735b164eda9b9265d6c11e5eeee169b6",
     "themes/arctic-dusk.json": "7b3aed2eac1e366bca607fe33364b2c0e29e6de15ddabbc002e480e7ea9ce282",

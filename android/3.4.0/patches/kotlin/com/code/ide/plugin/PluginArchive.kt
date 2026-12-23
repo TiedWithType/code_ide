@@ -27,8 +27,8 @@ class PluginEnv(
     val builtinFonts: Set<String>,
     val reservedIds: Set<String>,
     val fontOk: (File) -> Boolean,
-    /** null = ok, inaczej opis błędu; tryby z tego samego pluginu leżą obok pliku */
-    val modeOk: (File) -> String?,
+    /** sprawdzenie trybów jednego pluginu (leżą obok siebie): plik → null = ok, inaczej opis błędu */
+    val modeOk: () -> (File) -> String?,
     /** tryby zaimportowane w 2.x (tryb → nazwa do komunikatu): zajmują nazwy i spełniają zależności */
     val legacyModes: () -> Map<String, String> = { emptyMap() },
 ) {
@@ -175,7 +175,7 @@ object PluginArchive {
         d.withFonts(d.fonts.filter { it == ThemeFonts.EDITOR || it in m.fonts || it in env.builtinFonts })
 
     /**
-     * Walidacja rozpakowanego katalogu; [trusted] = plugin z APK (może mieć zastrzeżone id i `integrated`). Błędny element jest pomijany
+     * Walidacja rozpakowanego katalogu; [trusted] = plugin z APK (może mieć zastrzeżone id, `canDelete` i `canDisable`). Błędny element jest pomijany
      * ([PluginContent.problems]); gdy nie zostaje żaden – błąd pierwszego. Limity, niedozwolone nazwy i zajęte składnie odrzucają całość.
      */
     fun check(dir: File, env: PluginEnv, trusted: Boolean = false): PluginContent {
@@ -212,9 +212,10 @@ object PluginArchive {
         val globs = LinkedHashMap<String, Pair<String, String>>()
         val badModes = HashSet<String>()
         var requires: Set<String>
+        val checked = HashMap<String, CustomModes.Check>()
         while (true) {   // tryb korzystający z pominiętego też nie zadziała, więc po każdym błędzie od nowa
             modes.clear(); globs.clear()
-            try { requires = syntax(dir, m, env, modes, globs, badModes); break } catch (e: PluginError) {
+            try { requires = syntax(dir, m, env, modes, globs, badModes, checked); break } catch (e: PluginError) {
                 if (e.key != "mode_bad") throw e
                 m.syntax.filterValues { "syntax/$it" == e.file }.keys.forEach { skip("syntax/$it", e) }
                 CustomModes.nameFrom(e.file.substringAfter('/'))?.let(badModes::add)
@@ -259,7 +260,7 @@ object PluginArchive {
 
     /** Wypełnia [modes] i zwraca tryby wymagane spoza pluginu i aplikacji. */
     private fun syntax(dir: File, m: PluginManifest, env: PluginEnv, modes: LinkedHashMap<String, String>,
-                       globs: MutableMap<String, Pair<String, String>>, bad: Set<String>): Set<String> {
+                       globs: MutableMap<String, Pair<String, String>>, bad: Set<String>, checked: MutableMap<String, CustomModes.Check>): Set<String> {
         val otherModes = env.otherModes(m.id)
         val files = LinkedHashMap<String, File>()
         val delegates = HashMap<String, Set<String>>()
@@ -272,7 +273,7 @@ object PluginArchive {
             val f = File(dir, path)
             limit(f.length() <= CustomModes.MAX_BYTES, "syntax_size", path)
             val bytes = f.readBytes()
-            val result = CustomModes.validate(bytes)
+            val result = checked.getOrPut(file) { CustomModes.validate(bytes) }
             if (!result.ok) throw PluginError("mode_bad", path, result.errors.first())
             modes[name] = label
             files[name] = f
@@ -284,7 +285,8 @@ object PluginArchive {
         // silnik nie wczyta trybu bez zależności (także pośredniej, przez sąsiada z pluginu) – to nie błąd pluginu
         val unmet = modes.keys.filterTo(HashSet()) { n -> external(n).any { it !in otherModes } }
         while (modes.keys.filter { n -> n !in unmet && delegates.getValue(n).any { it in unmet } }.also { unmet.addAll(it) }.isNotEmpty()) {}
-        for ((name, f) in files) if (name !in unmet) env.modeOk(f)?.let { throw PluginError("mode_bad", "syntax/${f.name}", it) }
+        val modeOk = env.modeOk()
+        for ((name, f) in files) if (name !in unmet) modeOk(f)?.let { throw PluginError("mode_bad", "syntax/${f.name}", it) }
         return modes.keys.flatMapTo(LinkedHashSet()) { external(it) }
     }
 
