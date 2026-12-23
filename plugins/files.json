@@ -1,7 +1,7 @@
 {
- "name": "Code IDE",
- "description": "Extensions made for Code IDE",
- "signature": "TiedWithType · github.com/TiedWithType/code_ide",
+ "name": "Code IDE Extensions",
+ "description": "Official Code IDE extensions",
+ "signature": "TiedWithType",
  "serial": 1798020417,
  "plugins": [
   {
