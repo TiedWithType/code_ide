@@ -153,15 +153,15 @@
  },
  "step_25": {
   "desc": "THEME-APP (3.4.0): dotychczasowy osobny motyw aplikacji Tokyo Night jako jeden z Embedded Themes (14 motywów), zapisany wybór przeniesiony || kod gotowy, czeka na test na telefonie (56)",
-  "done": false,
+  "done": true,
   "source": "owner 2026-12-23",
   "release": "3.4.0"
  },
  "step_26": {
-  "desc": "AUD9 (3.4.0): opis wydania, audyt przed wydaniem i porównanie rozmiaru z 3.3.0 – audyt A, B+C, D: 0 błędów krytycznych w kodzie; naprawione: autor Code IDE tylko z oficjalnym certyfikatem, uwaga o zastępowanym rozszerzeniu, liczby w kolorze, pusta nazwa pliku, bramka wersji opisu, suma podpisanego APK, 3 martwe napisy i 7 importów; APK 732 607 → ok. 597 000 B; czeka na testy 56 i 57",
-  "done": false,
+  "desc": "AUD9 (3.4.0): opis wydania, audyt przed wydaniem i porównanie rozmiaru z 3.3.0 – audyt A, B+C, D: 0 błędów krytycznych w kodzie; naprawione: autor Code IDE tylko z oficjalnym certyfikatem, uwaga o zastępowanym rozszerzeniu, liczby w kolorze, pusta nazwa pliku, bramka wersji opisu, suma podpisanego APK, 3 martwe napisy i 7 importów; APK 732 607 → ok. 597 000 B; testy 56 i 57 ok",
+  "done": true,
   "source": "owner 2026-12-23",
   "release": "3.4.0"
  },
- "progress": 92
+ "progress": 100
 }

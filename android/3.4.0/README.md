@@ -1,6 +1,6 @@
 # Code IDE 3.4.0
 
-Baza: Release v3.3.0. Zakres: `progress/current.json`. Build testowy: `3.4.0_revision-b064086c`, 597084 B, SHA-256 `5aba45949a483b688bf33ba8e6272ed143c0d5edec7b5d75d5c473740852aad3`; testy 56 i 57 na telefonie niewykonane.
+Baza: Release v3.3.0. Zakres: `progress/current.json`. Build testowy: `3.4.0_revision-b064086c`, 597084 B, SHA-256 `5aba45949a483b688bf33ba8e6272ed143c0d5edec7b5d75d5c473740852aad3`; testy na telefonie 1–57 ok.
 
 - **SYNTAX-BUNDLE, EXT-NAMES** – w APK zostaje rodzina web (`assets/syntax/modes`); 179 składni w `plugins/syntax/base-syntax`, reszta w `extra-syntax` 2.0 (zastępuje Rare languages, `PluginStore.REPLACES`). `BaseSyntax` pokazuje jednorazowe okno. Zapisane odwołania do dawnych nazw przenosi `Plugins.renamed`.
 - **THEME-APP** – Tokyo Night z `assets/themes/01.json` jest w Embedded Themes (`assets/plugins/themes`), nadal domyślny (`ThemeRef.APP`); dawne odwołanie `app` przenosi `Plugins.renamed`.
