@@ -57,16 +57,25 @@ fun mark(out: StringBuilder, marker: TokenMarker, lines: List<String>) {
     var lc: TokenMarker.LineContext? = null
     val h = DefaultTokenHandler()
     val seg = Segment()
-    for (line in lines) {
-        // długa linia ma w silniku budżet 100 ms: przy 120 tys. znaków (emmet.js) wynik zależałby od obciążenia komputera
-        h.init()
-        seg.set(line, 0, if (line.length > 32768) 32768 else line.length)
-        lc = marker.markTokens(lc, h, seg)
-        var t: Token? = h.getTokens()
-        while (t != null && t.id != Token.END) {
-            out.append('[').append(Token.tokenToString(t.id)).append('|').append(line, t.offset, t.offset + t.length).append(']')
-            t = t.next
-        }
-        out.append('\n')
+    for (source in lines) {
+        // Linia dłuższa niż okno silnika (TokenMarker.CHUNK, 2048) ma budżet 100 ms i wynik zależałby od obciążenia komputera (CI): idzie w częściach
+        // do 2048 znaków, każda jak osobna linia. Sam budżet sprawdzają testy hosta.
+        var from = 0
+        do {
+            val to = if (source.length - from > PART) from + PART else source.length
+            val line = StringBuilder(); line.append(source, from, to)   // bez substring: kotlinc dodałby wywołanie kotlin.*
+            h.init()
+            seg.set(line, 0, line.length)
+            lc = marker.markTokens(lc, h, seg)
+            var t: Token? = h.getTokens()
+            while (t != null && t.id != Token.END) {
+                out.append('[').append(Token.tokenToString(t.id)).append('|').append(line, t.offset, t.offset + t.length).append(']')
+                t = t.next
+            }
+            out.append('\n')
+            from = to
+        } while (from < source.length)
     }
 }
+
+private const val PART = 2048
