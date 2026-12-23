@@ -26,7 +26,7 @@ import java.util.Locale
  * Zmienia przekazany obiekt [Theme]; każdą zmianę zgłasza przez [Actions.changed].
  */
 class EditTheme(private val context: Context, private val theme: Theme, private val actions: Actions,
-                private val top: View? = null) {
+                private val under: View? = null) {
 
     interface Actions {
         fun changed()
@@ -49,7 +49,7 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
     private val preview = ThemeCard(context)
     private var open: Pair<Int, View>? = null
 
-    /** Część nieprzewijana: [top], nazwa i autor obok siebie, podgląd. */
+    /** Część nieprzewijana: nazwa i autor obok siebie, [under], podgląd. */
     val head: View = Head()
     /** Kolory w grupach kart (do ScrollView ekranu). */
     val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -84,7 +84,6 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
         init {
             orientation = VERTICAL
             setPadding(dp(16), dp(4), dp(16), dp(8))
-            this@EditTheme.top?.let { addView(it, LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = dp(8) }) }
             nameEdit = field("theme_name", theme.name)
             authorEdit = field("theme_author", theme.author)
             addView(LinearLayout(context).apply {
@@ -92,6 +91,7 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
                 addView(AppUi.labeled(nameEdit), LayoutParams(0, WRAP_CONTENT, 1f))
                 addView(AppUi.labeled(authorEdit), LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = dp(12) })
             })
+            this@EditTheme.under?.let { addView(it, LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) }) }
             addView(preview, LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(12) })
         }
 

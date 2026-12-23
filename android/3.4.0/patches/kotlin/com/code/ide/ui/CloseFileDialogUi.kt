@@ -6,7 +6,7 @@ import com.code.ide.document.Document
 
 /**
  * Okno „Zapisać zmiany?” przy zamykaniu pliku: tytuł bez ikony,
- * nazwa pliku w treści, „Nie zapisuj” (przycisk neutralny, po lewej) w kolorze błędu.
+ * nazwa pliku w treści, „Nie zapisuj” (przycisk neutralny) na liście pod strzałką, w kolorze błędu.
  */
 object CloseFileDialogUi {
     @JvmStatic

@@ -127,5 +127,11 @@
   "source": "owner 2026-12-23",
   "release": "3.4.0"
  },
- "progress": 85
+ "step_21": {
+  "desc": "SPLIT-BTN (3.4.0): przyciski dzielone we wszystkich oknach i na dolnych paskach (AppUi.splitButtons, bottomBar, more), Usuń skrót i Przywróć domyślny na liście, Szukaj w oknie Zmień składnię, czcionka motywu jako pole wyboru || kod gotowy, czeka na test na telefonie (37–41)",
+  "done": false,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "progress": 81
 }

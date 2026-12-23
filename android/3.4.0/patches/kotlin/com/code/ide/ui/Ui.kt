@@ -35,7 +35,7 @@ internal object Ui {
             if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
         }
 
-    /** BTN1: przycisk w jednym ze stylów [AppUi.BTN_PRIMARY] / [AppUi.BTN_DESTRUCTIVE] / [AppUi.BTN_OUTLINED]. */
+    /** BTN1: przycisk w jednym ze stylów [AppUi.BTN_PRIMARY] / [AppUi.BTN_DESTRUCTIVE] / [AppUi.BTN_OUTLINED] / [AppUi.BTN_TONAL]. */
     fun button(context: Context, text: CharSequence, kind: Int, click: () -> Unit) =
         button(context, text, click).also { AppUi.styleButton(it, kind) }
 

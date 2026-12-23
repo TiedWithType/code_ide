@@ -75,17 +75,22 @@ object SyntaxPicker {
             }
         }
         val search = AppUi.search(context, AppUi.text(context, "syntax_search")) { rebuild(it); adapter.notifyDataSetChanged(); list.setSelection(0) }
+        // pole dopiero po „Szukaj”: od razu widać więcej języków, a klawiatura nie zasłania listy
+        val field = AppUi.labeled(search).apply { visibility = View.GONE }
         val body = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            addView(AppUi.labeled(search), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            addView(field, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 .apply { setMargins(dp(24), dp(4), dp(24), dp(8)) })
             addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         }
         dialog = AppUi.show(AlertDialog.Builder(context)
             .setTitle(AppUi.text(context, "syntax_change"))
             .setView(body)
+            .setPositiveButton(AppUi.text(context, "find_do_find"), null)
             .setNegativeButton(AppUi.text(context, "generic_cancel"), null))
-        // stała wysokość okna: przy filtrowaniu lista się nie zwija, przycisk Anuluj zostaje w miejscu
+        val shown = dialog
+        shown.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener { field.visibility = View.VISIBLE; AppUi.showKeyboard(shown, search) }
+        // stała wysokość okna: przy filtrowaniu lista się nie zwija, przyciski zostają w miejscu
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, (context.resources.displayMetrics.heightPixels * 0.8f).toInt())
         val at = items.indexOfFirst { it is Item.Mode && it.name == current }
         if (at > 2) list.setSelection(at - 2)

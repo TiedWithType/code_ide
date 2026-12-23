@@ -69,7 +69,6 @@ abstract class SnippetEditActivity : Screen() {
     protected lateinit var previewLabel: TextView
     protected lateinit var previewCard: ThemeCard
     protected lateinit var previewScroll: View
-    private var deleteButton: Button? = null
     private lateinit var saveButton: Button
     private var readonly = false
     protected lateinit var theme: Theme
@@ -79,7 +78,6 @@ abstract class SnippetEditActivity : Screen() {
     private var confirmedLint = false
     private var initialSignature = ""
     private var warnedDiscard = false
-    private var armedDelete = false
 
     override val prefix = "snip_"
 
@@ -168,8 +166,6 @@ abstract class SnippetEditActivity : Screen() {
         previewScroll = MaxHeightScroll(this, 220).apply { addView(previewCard) }
         add(previewScroll, dp(6))
 
-        // BTN1e: kolejność jak w oknach i edytorze motywu – Anuluj, (Usuń), główny po prawej
-        if (existing != null) deleteButton = Ui.button(this, t(deleteKey), AppUi.BTN_DESTRUCTIVE) { delete() }
         saveButton = Ui.button(this, t("save"), AppUi.BTN_PRIMARY) { save() }
 
         if (readonly) {
@@ -183,7 +179,9 @@ abstract class SnippetEditActivity : Screen() {
 
         val scroll = ScrollView(this).apply { isFillViewport = true; addView(box) }
         val root = page(scroll)
-        if (!readonly) root.addView(AppUi.bottomBar(this, *listOfNotNull(Ui.button(this, t("cancel"), AppUi.BTN_OUTLINED) { finish() }, deleteButton, saveButton).toTypedArray()))
+        if (!readonly) root.addView(AppUi.bottomBar(this, saveButton, *listOfNotNull(
+            if (existing != null) AppUi.Choice(t(deleteKey), danger = true) { AppUi.confirm(this, t(deleteKey), origKey, AppUi.text(this, "generic_delete")) { delete() } } else null,
+            AppUi.Choice(t("cancel")) { finish() }).toTypedArray()))
         setContentView(root)
         AppUi.applyFont(root)
 
@@ -329,14 +327,8 @@ abstract class SnippetEditActivity : Screen() {
         finish()
     }
 
-    /** Dwa dotknięcia zamiast okna potwierdzenia. */
     private fun delete() {
         val key = origKey ?: return
-        if (!armedDelete) {
-            armedDelete = true
-            deleteButton?.text = t("delete_again")
-            return
-        }
         try {
             if (EmmetSnippets.edit(this) { it.remove(origMode, key) }.rejected.isNotEmpty()) {
                 toast(t("readonly_kept")); return

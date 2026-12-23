@@ -125,21 +125,12 @@ open class ThemePreferences : Screen() {
         val before = draft.data(null, null)
         val at = bases.indexOfFirst { it?.ref == from?.ref }
         val labels = bases.map { it?.name ?: t("theme_base_empty") }
-        val base = TextView(this).apply {
-            text = labels.getOrNull(at)
-            textSize = 16f
-            isSingleLine = true
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            gravity = android.view.Gravity.CENTER_VERTICAL
-            minHeight = dp(42f)
-            setPadding(dp(8f), 0, dp(8f), 0)
-        }
-        val label = t("theme_base")
-        edit(draft, AppUi.labeledBox(base, label))
+        val (box, base) = AppUi.select(this, t("theme_base"), labels.getOrNull(at)) {}
+        edit(draft, box)
         val editor = themeEditor ?: return
         dirty = named || author != null
         base.setOnClickListener {
-            AppUi.pick(this, label, labels, at) { i ->
+            AppUi.pick(this, t("theme_base"), labels, at) { i ->
                 fun change() = create(bases[i], editor.name(), editor.author())
                 val now = draft.data(null, null)
                 if (now.background == before.background && now.colors.contentEquals(before.colors) && now.fonts == before.fonts) change()
@@ -156,12 +147,21 @@ open class ThemePreferences : Screen() {
     /** Otwiera edytor motywu [ref] własnego albo z pluginu (brak motywu albo tylko do odczytu = lista). */
     private fun openTheme(ref: String) { Theme.find(this, ref)?.takeUnless { it.readonly }?.let { edit(it) } ?: showThemes() }
 
-    private fun edit(t: Theme, top: View? = null) {
+    /** [base] = pole „Na podstawie” nowego motywu, obok niego czcionka; przy edycji sama czcionka. */
+    private fun edit(t: Theme, base: View? = null) {
         val new = mode == CREATE
         theme = t; dirty = false
         prefetch(t.getFonts())   // lista czcionek w oknie wyboru: tylko pobrane
         back.set(true)
         title = if (new) t("theme_create") else t.name
+        lateinit var font: TextView
+        val (fontBox, fontText) = AppUi.select(this, t("theme_font"), fontChoices(t).shown()) { chooseFont(t) { font.text = it } }
+        font = fontText
+        val top = LinearLayout(this).apply {
+            isBaselineAligned = false
+            base?.let { addView(it, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(12f) }) }
+            addView(fontBox, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
         lateinit var editor: EditTheme
         editor = EditTheme(this, t, object : EditTheme.Actions {
             override fun changed() { dirty = true }
@@ -174,12 +174,9 @@ open class ThemePreferences : Screen() {
         scroll.scrollTo(0, 0)
         onlyList()
         root.addView(editor.head, 0)
-        // TFONT1: po lewej czcionka i usunięcie (kolor błędu), po prawej Anuluj i wypełnione Zapisz
-        root.addView(AppUi.bottomBar(this, *listOfNotNull(
-            Ui.button(this, t("theme_font"), AppUi.BTN_OUTLINED) { chooseFont(t) },
-            if (new) null else Ui.button(this, t("generic_delete"), AppUi.BTN_DESTRUCTIVE) { confirmDelete(t) }).toTypedArray(), null,
-            Ui.button(this, t("generic_cancel"), AppUi.BTN_OUTLINED) { discard() },
-            Ui.button(this, t("generic_save"), AppUi.BTN_PRIMARY) { save(t, editor.name(), editor.author()) }))
+        root.addView(AppUi.bottomBar(this, Ui.button(this, t("generic_save"), AppUi.BTN_PRIMARY) { save(t, editor.name(), editor.author()) }, *listOfNotNull(
+            if (new) null else AppUi.Choice(t("generic_delete"), danger = true) { confirmDelete(t) },
+            AppUi.Choice(t("generic_cancel")) { discard() }).toTypedArray()))
         AppUi.applyFont(root)
     }
 
@@ -204,7 +201,24 @@ open class ThemePreferences : Screen() {
      * TFONT1: wybór czcionki motywu – czcionki motywu „(motyw)”, ogólnodostępne (pluginy, „Własne czcionki”; wybór nie dopisuje ich
      * do czcionek motywu), „Przywróć domyślną” (czcionka edytora). Pliki czcionek dodaje tylko plugin.
      */
-    private fun chooseFont(theme: Theme) {
+    private fun chooseFont(theme: Theme, done: (CharSequence) -> Unit) {
+        prefetch(theme.getFonts())   // dociągnięcie brakujących (pojawią się po ponownym otwarciu okna)
+        val c = fontChoices(theme)
+        AppUi.pick(this, t("theme_font"), c.labels, c.used) { which ->
+            theme.setFonts(c.choose(which))
+            dirty = true
+            themeEditor?.refresh()
+            done(fontChoices(theme).shown())
+        }
+    }
+
+    /** Pozycje okna wyboru czcionki; [used] = bieżąca (−1, gdy czcionki motywu nie da się użyć). */
+    private inner class FontChoices(val labels: List<CharSequence>, val used: Int, val choose: (Int) -> List<String>) {
+        /** Tekst pola; ostatnia pozycja to czcionka edytora. */
+        fun shown(): CharSequence = labels.getOrNull(used)?.takeIf { used < labels.size - 1 } ?: t("theme_font_editor")
+    }
+
+    private fun fontChoices(theme: Theme): FontChoices {
         val fonts = theme.getFonts()
         val declared = ThemeFonts.entries(fonts)
         val owned = ThemeFonts.allOwned(this)
@@ -216,7 +230,6 @@ open class ThemePreferences : Screen() {
                 ?: (FontUtils.themeTypeface(this, listOf(entry)) != null)
         }
         val suffix = t("theme_font_theme_suffix")
-        prefetch(declared)   // dociągnięcie brakujących (pojawią się po ponownym otwarciu okna)
         // stała kolejność w oknie (wybór przesuwa wpis na początek listy motywu, ale nie w oknie): wg etykiety
         val ownSorted = own.sortedBy { ThemeFonts.label(it).lowercase() }
         val publicSorted = public.sortedBy { ThemeFonts.label(it).lowercase() }
@@ -225,11 +238,7 @@ open class ThemePreferences : Screen() {
             t("theme_font_default")
         val values: List<String?> = ownSorted + publicSorted + listOf(null)
         val used = if (ThemeFonts.usesEditorFont(fonts)) null else declared.firstNotNullOfOrNull { shared(it) ?: it.takeIf { e -> e in own } }
-        AppUi.pick(this, t("theme_font"), labels, values.indexOf(used)) { which ->
-            theme.setFonts(ThemeFonts.choose(fonts, values[which]) { shared(it) != null })
-            dirty = true
-            themeEditor?.refresh()
-        }
+        return FontChoices(labels, values.indexOf(used)) { which -> ThemeFonts.choose(fonts, values[which]) { shared(it) != null } }
     }
 
     // usunięcie motywu wymaga potwierdzenia

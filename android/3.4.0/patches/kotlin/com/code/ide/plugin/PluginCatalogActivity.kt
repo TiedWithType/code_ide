@@ -213,8 +213,9 @@ class PluginCatalogActivity : PluginInstallActivity() {
             c?.description?.ifEmpty { null }?.let { addView(ListRows.note(context, it)) }
             addView(ListRows.row(context, "ic_set_cloud", PluginCatalog.label(address), c?.signature?.ifEmpty { null }?.let { t("catalog_signature", it) }).view)
             addView(fingerprint(print))
-        }).setPositiveButton(android.R.string.ok, null)
-        if (address != PluginCatalog.DEFAULT) AppUi.destructive(b.setNegativeButton(t("plugins_remove_yes")) { _, _ -> confirmRemove(address) }, AlertDialog.BUTTON_NEGATIVE)
+        })
+        if (address == PluginCatalog.DEFAULT) b.setPositiveButton(android.R.string.ok, null)
+        else AppUi.destructive(b.setNegativeButton(android.R.string.ok, null).setPositiveButton(t("plugins_remove_yes")) { _, _ -> confirmRemove(address) }, AlertDialog.BUTTON_POSITIVE)
         ask(b)
     }
 

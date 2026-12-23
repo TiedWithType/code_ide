@@ -35,3 +35,8 @@
 34|n|3.4.0|repozytoria|Paczki bin: z repozytorium testowego (gałąź extensions-test, oficjalne wyłączone) instalują się Base Syntax, Extra Syntax, Theme Collection i Snippet Library, a kolory, motywy i snippety działają; w Google Fonts Pack pobierają się czcionki; import i eksport ZIP bez zmian
 35|n|3.4.0|okna|Większy odstęp nad przyciskami w oknach: komunikat, okno z polem tekstowym, okno z kartami (np. szczegóły repozytorium), okno z trzema przyciskami
 36|n|3.4.0|okna|Karty w oknach z listą: Zmień składnię (grupy A–Z, szukanie, przewijanie uchwytem, bieżąca w akcencie), Struktura pliku (wcięcia), wybór czcionki, podstawa motywu, wybór klawisza skrótu, wybór przeglądarki
+37|n|3.4.0|okna|Przyciski dzielone w oknach: przy dwóch akcjach połączone (lewy na ciemnym tle, prawy fioletowy albo czerwony), przy trzech główny ze strzałką i listą (zamykanie niezapisanego pliku, Szukaj i zamień), groźne akcje na górze listy na czerwono; każda akcja z listy działa; lista nie wychodzi poza ekran i nie chowa klawiatury
+38|n|3.4.0|okna|Okno skrótu: OK, a pod strzałką Usuń skrót (czerwone), Przywróć domyślny i Anuluj; okno repozytorium: OK | Usuń
+39|n|3.4.0|okna|Zmień składnię: pole i klawiatura dopiero po dotknięciu „Szukaj”, filtrowanie i wybór działają
+40|n|3.4.0|edytory|Snippet i blok: nowy – Anuluj | Zapisz, edycja – Zapisz ze strzałką (Usuń pyta o potwierdzenie), „Zapisz mimo to” przy ostrzeżeniu
+41|n|3.4.0|motywy|Tworzenie motywu: pole Czcionka obok „Na podstawie”, edycja: na całą szerokość; wybór zmienia pole i podgląd, długa nazwa skrócona „…”; Usuń pod strzałką przy edycji

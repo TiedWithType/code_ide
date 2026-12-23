@@ -18,6 +18,7 @@ object AppUi {
 
     /** Przycisk z nieodwracalnym skutkiem (usuń, nadpisz, odrzuć zmiany) danego buildera – czytany w [show]. */
     private val destructive = java.util.WeakHashMap<AlertDialog.Builder, Int>()
+    private val extra = java.util.WeakHashMap<AlertDialog.Builder, List<Choice>>()
 
     /** Kolor przycisku destrukcyjnego: Material 3, rola „error” w ciemnym schemacie. */
     const val ERROR = 0xFFF2B8B5.toInt()
@@ -108,8 +109,9 @@ object AppUi {
     @JvmStatic
     fun show(builder: AlertDialog.Builder): AlertDialog {
         val which = destructive.remove(builder)
+        val more = extra.remove(builder).orEmpty()
         val dialog = builder.show()
-        style(dialog, which)
+        style(dialog, which, more)
         return dialog
     }
 
@@ -146,25 +148,92 @@ object AppUi {
         Ui.onText(this) { done(it.toString()) }
     }
 
-    /** Pasek przycisków na dole ekranu, oddzielony kreską: przyciski dzielą szerokość po równo, a z null (przerwa) zajmują tyle, ile potrzebują. */
-    fun bottomBar(c: Context, vararg buttons: View?): View {
+    /** Akcja obok głównego przycisku ([bottomBar], [more]); [danger] = na czerwono i zawsze na początku listy. */
+    class Choice(val text: CharSequence, val danger: Boolean = false, val enabled: Boolean = true, val click: () -> Unit)
+
+    /** Dodatkowe akcje okna (poza trzema przyciskami systemowymi) – w liście pod strzałką; wybór zamyka okno. */
+    fun more(builder: AlertDialog.Builder, vararg choices: Choice): AlertDialog.Builder {
+        extra[builder] = choices.toList()
+        return builder
+    }
+
+    /**
+     * Pasek na dole ekranu, oddzielony kreską: sam [main] na całą szerokość; z jedną akcją oba przyciski połączone, [main] po prawej;
+     * z większą liczbą – [main] ze strzałką i listą. [main] wypełniony akcentem.
+     */
+    fun bottomBar(c: Context, main: TextView, vararg others: Choice): View {
         val gap = Ui.dp(c, 4)
         val row = android.widget.LinearLayout(c).apply {
             isBaselineAligned = false   // wyrównanie do linii bazowej przesuwało jeden z przycisków
-            gravity = android.view.Gravity.CENTER_VERTICAL
-            setPadding(2 * gap, 2 * gap, 2 * gap, 3 * gap)
+            gravity = android.view.Gravity.CENTER_VERTICAL or android.view.Gravity.END
+            setPadding(3 * gap, 2 * gap, 3 * gap, 3 * gap)
         }
-        val even = null !in buttons
-        for (b in buttons) row.addView(b ?: View(c), when {
-            b == null -> android.widget.LinearLayout.LayoutParams(0, 1, 1f)
-            even -> android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-            else -> android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        }.apply { if (b != null) { marginStart = gap; marginEnd = gap } })
+        fun part(v: View) = row.addView(v, android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            .apply { if (row.childCount > 0) marginStart = Ui.dp(c, 2) })
+        when (others.size) {
+            0 -> row.addView(main, android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            1 -> {
+                part(Ui.button(c, others[0].text, others[0].click).also { styleButton(it, BTN_TONAL, right = false) })
+                part(main); styleButton(main, BTN_PRIMARY, left = false)
+            }
+            else -> {
+                part(main); styleButton(main, BTN_PRIMARY, right = false)
+                row.addView(chevron(c, BTN_PRIMARY) { others.toList() })
+            }
+        }
         return android.widget.LinearLayout(c).apply {
             orientation = android.widget.LinearLayout.VERTICAL
             addView(View(c).apply { setBackgroundColor(DIVIDER) }, android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1))
             addView(row)
         }
+    }
+
+    /** Prawa część przycisku dzielonego: strzałka, która rozwija listę pozostałych akcji. */
+    private fun chevron(c: Context, kind: Int, choices: () -> List<Choice>) = android.widget.ImageButton(c).apply {
+        val size = Ui.dp(c, 40)
+        background = buttonShape(c, kind, left = false, right = true)
+        val icon = android.graphics.drawable.RotateDrawable().apply {   // obraca się sama strzałka, nie tło z różnymi narożnikami
+            drawable = c.getDrawable(id(c, "ic_fs_expand", "drawable"))?.mutate()
+            fromDegrees = 0f; toDegrees = 180f
+        }
+        setImageDrawable(icon)
+        imageTintList = android.content.res.ColorStateList.valueOf(if (kind == BTN_DESTRUCTIVE) ON_ERROR else Color.WHITE)
+        scaleType = android.widget.ImageView.ScaleType.CENTER
+        setPadding(0, 0, 0, 0)
+        contentDescription = text(c, "toolbar_more")
+        layoutParams = android.widget.LinearLayout.LayoutParams(size, size).apply { marginStart = Ui.dp(c, 2) }
+        setOnClickListener { icon.level = 10000; drop(this, choices().sortedByDescending { it.danger }) { icon.level = 0 } }
+    }
+
+    /** Lista akcji przy [anchor] (nad nim, gdy pod spodem brakuje miejsca). Klawiatura zostaje na ekranie. */
+    private fun drop(anchor: View, choices: List<Choice>, closed: () -> Unit) {
+        val c = anchor.context
+        fun dp(v: Int) = Ui.dp(c, v)
+        val box = android.widget.LinearLayout(c).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            minimumWidth = dp(190)
+            setPadding(0, dp(8), 0, dp(8))
+        }
+        val popup = android.widget.PopupWindow(box, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true)
+        val ripple = TypedValue().also { c.theme.resolveAttribute(android.R.attr.selectableItemBackground, it, true) }.resourceId
+        for (choice in choices) box.addView(Ui.text(c, choice.text, 15f, false, if (choice.danger) ERROR else c.getColor(color(c, "text_primary"))).apply {
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            minHeight = dp(48)
+            setPadding(dp(18), 0, dp(18), 0)
+            isEnabled = choice.enabled
+            alpha = if (choice.enabled) 1f else 0.38f
+            setBackgroundResource(ripple)
+            setOnClickListener { popup.dismiss(); choice.click() }
+        }, android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        applyFont(box)
+        popup.setBackgroundDrawable(android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(16).toFloat()
+            setColor(c.getColor(android.R.color.system_neutral1_800))
+        })
+        popup.elevation = dp(8).toFloat()
+        popup.inputMethodMode = android.widget.PopupWindow.INPUT_METHOD_NOT_NEEDED
+        popup.setOnDismissListener { closed() }
+        popup.showAsDropDown(anchor, 0, dp(6), android.view.Gravity.END)
     }
 
     /** Napis w kroju [face] (null = bez zmian); [applyFont] go nie nadpisuje. */
@@ -185,12 +254,9 @@ object AppUi {
 
     /**
      * Wygląd okien jak w Material 3: tytuł (22 sp) wyraźnie większy od treści (15 sp, kolor drugorzędny),
-     * przyciski (BTN1): główny (pozytywny) wypełniony akcentem, wskazany [destructive] na czerwonym tle, pozostałe
-     * („Anuluj”, „Nie”) z ramką – jedna reguła dla wszystkich okien.
-     * Krótkie etykiety mieszczą się w jednym wierszu; dłuższe system nadal układa w kolumnie.
+     * przyciski – [splitButtons], jedna reguła dla wszystkich okien.
      */
-    @JvmStatic
-    fun style(dialog: AlertDialog, destructiveButton: Int?) {
+    private fun style(dialog: AlertDialog, destructiveButton: Int?, more: List<Choice>) {
         applyFont(dialog)
         val context = dialog.context
         val sp = TypedValue.COMPLEX_UNIT_SP
@@ -204,33 +270,52 @@ object AppUi {
             setLineSpacing(0f, 1.2f)
             setTextColor(context.getColor(android.R.color.system_neutral2_200))
         }
-        // BTN1: jedna reguła – destrukcyjny na czerwonym tle, główny (Zapisz/Utwórz/OK) wypełniony akcentem, reszta (Anuluj…) z ramką
-        for (which in intArrayOf(DialogInterface.BUTTON_POSITIVE, DialogInterface.BUTTON_NEGATIVE, DialogInterface.BUTTON_NEUTRAL)) {
-            dialog.getButton(which)?.let {
-                styleButton(it, when {
-                    which == destructiveButton -> BTN_DESTRUCTIVE
-                    which == DialogInterface.BUTTON_POSITIVE -> BTN_PRIMARY
-                    else -> BTN_OUTLINED
-                })
-                val d = context.resources.displayMetrics.density
-                (it.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
-                    lp.marginStart = (6 * d).toInt(); lp.marginEnd = (6 * d).toInt()
-                    it.layoutParams = lp
-                }
-            }
-        }
-        buttonBar(dialog)
+        splitButtons(dialog, destructiveButton, more)
     }
 
-    /** Odstęp przycisków: 16 dp od treści (listy i pola dodają 8 dp), 20 dp od dołu okna, a przy 1–2 przyciskach także równo z prawą krawędzią pól (24 dp). */
-    private fun buttonBar(dialog: AlertDialog) {
-        val buttons = listOf(DialogInterface.BUTTON_POSITIVE, DialogInterface.BUTTON_NEGATIVE, DialogInterface.BUTTON_NEUTRAL)
-            .mapNotNull { dialog.getButton(it) }.filter { it.visibility == View.VISIBLE }
-        val bar = buttons.firstOrNull()?.parent as? ViewGroup ?: return
-        val d = dialog.context.resources.displayMetrics.density
-        // trzy przyciski potrzebują całej szerokości – węższy pasek układałby je w kolumnie
-        val end = if (buttons.size <= 2) maxOf(bar.paddingEnd, (18 * d).toInt()) else bar.paddingEnd
-        bar.setPaddingRelative(bar.paddingStart, maxOf(bar.paddingTop, (16 * d).toInt()), end, maxOf(bar.paddingBottom, (20 * d).toInt()))
+    /**
+     * Przyciski okna: jeden – zwykły; dwa – połączone, lewy ([DialogInterface.BUTTON_NEGATIVE]) na ciemnym tle, prawy w akcencie albo czerwony
+     * ([destructiveButton]); trzy i więcej – główny ze strzałką, reszta na liście. Przyciski systemowe zostają w oknie (tekst, stan i słuchacze
+     * z `getButton` działają), te z listy są tylko ukryte. Odstęp: 16 dp od treści, 20 dp od dołu, po prawej równo z krawędzią pól (24 dp).
+     */
+    private fun splitButtons(dialog: AlertDialog, destructiveButton: Int?, more: List<Choice>) {
+        val c = dialog.context
+        fun dp(v: Int) = Ui.dp(c, v)
+        fun kind(which: Int) = when (which) {
+            destructiveButton -> BTN_DESTRUCTIVE
+            DialogInterface.BUTTON_POSITIVE -> BTN_PRIMARY
+            else -> BTN_TONAL
+        }
+        val shown = listOf(DialogInterface.BUTTON_POSITIVE, DialogInterface.BUTTON_NEUTRAL, DialogInterface.BUTTON_NEGATIVE)
+            .mapNotNull { which -> dialog.getButton(which)?.takeIf { it.visibility == View.VISIBLE }?.let { which to it } }
+        val (first, main) = shown.firstOrNull() ?: return
+        val bar = main.parent as? ViewGroup ?: return
+        fun margins(v: View, start: Int, end: Int) {
+            (v.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.marginStart = dp(start); it.marginEnd = dp(end); v.layoutParams = it }
+        }
+        when {
+            shown.size == 1 && more.isEmpty() -> { styleButton(main, kind(first)); margins(main, 6, 6) }
+            shown.size == 2 && more.isEmpty() -> {
+                val (which, other) = shown[1]
+                styleButton(other, kind(which), right = false); margins(other, 6, 0)
+                styleButton(main, kind(first), left = false); margins(main, 2, 6)
+            }
+            else -> {
+                styleButton(main, kind(first), right = false); margins(main, 6, 0)
+                val rest = shown.drop(1)
+                for ((_, b) in rest) b.visibility = View.GONE
+                val arrow = chevron(c, kind(first)) {
+                    // Anuluj na końcu, przed nim pozostałe akcje okna
+                    val own = rest.map { (which, b) -> which to Choice(b.text, which == destructiveButton, b.isEnabled) { b.performClick() } }
+                    own.filter { it.first != DialogInterface.BUTTON_NEGATIVE }.map { it.second } +
+                        more.map { m -> Choice(m.text, m.danger, m.enabled) { m.click(); dialog.dismiss() } } +
+                        own.filter { it.first == DialogInterface.BUTTON_NEGATIVE }.map { it.second }
+                }
+                bar.addView(arrow, bar.indexOfChild(main) + 1)
+                margins(arrow, 2, 6)
+            }
+        }
+        bar.setPaddingRelative(bar.paddingStart, maxOf(bar.paddingTop, dp(16)), maxOf(bar.paddingEnd, dp(18)), maxOf(bar.paddingBottom, dp(20)))
     }
 
     /**
@@ -351,32 +436,54 @@ object AppUi {
     const val BTN_PRIMARY = 0
     const val BTN_DESTRUCTIVE = 1
     const val BTN_OUTLINED = 2
+    const val BTN_TONAL = 3
 
     /**
      * BTN1: wspólny wygląd przycisków okien i ekranów edycji: [BTN_PRIMARY] – tło [fill] i biały tekst (jak „Utwórz” w oknie plików),
-     * [BTN_DESTRUCTIVE] – tło w kolorze błędu („Usuń”, „Nie zapisuj”), [BTN_OUTLINED] – ramka 1 dp, tekst w kolorze akcentu.
+     * [BTN_DESTRUCTIVE] – tło w kolorze błędu („Usuń”, „Nie zapisuj”), [BTN_OUTLINED] – ramka 1 dp, tekst w kolorze akcentu,
+     * [BTN_TONAL] – ciemne tło („Anuluj”, lewa strona przycisku dzielonego). [left]/[right] = false: bok przylega do sąsiedniej części.
      */
     @JvmStatic
-    fun styleButton(b: TextView, kind: Int) {
+    @JvmOverloads
+    fun styleButton(b: TextView, kind: Int, left: Boolean = true, right: Boolean = true) {
         val c = b.context
         val d = c.resources.displayMetrics.density
-        val colors = dialogColors(c)
-        val shape = android.graphics.drawable.GradientDrawable().apply {
-            cornerRadius = 20 * d
-            when (kind) {
-                BTN_PRIMARY -> setColor(fill(c))
-                BTN_DESTRUCTIVE -> setColor(ERROR)
-                else -> { setColor(0); setStroke((1 * d).toInt().coerceAtLeast(1), colors[3]) }
-            }
-        }
-        b.background = shape
+        b.background = buttonShape(c, kind, left, right)
         b.isAllCaps = false
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-        b.setTextColor(when (kind) { BTN_OUTLINED -> fill(c); BTN_DESTRUCTIVE -> ON_ERROR; else -> Color.WHITE })
+        b.setTextColor(when (kind) { BTN_OUTLINED -> fill(c); BTN_TONAL -> c.getColor(android.R.color.system_accent1_200); BTN_DESTRUCTIVE -> ON_ERROR; else -> Color.WHITE })
         b.minWidth = 0; b.minimumWidth = 0
         b.minHeight = (40 * d).toInt(); b.minimumHeight = (40 * d).toInt()
         b.setPadding((16 * d).toInt(), 0, (16 * d).toInt(), 0)
         b.maxLines = 1
+    }
+
+    /** Tło przycisku; część przycisku dzielonego ma od strony sąsiada narożniki 4 dp. */
+    private fun buttonShape(c: Context, kind: Int, left: Boolean, right: Boolean) = android.graphics.drawable.GradientDrawable().apply {
+        val l = Ui.dp(c, if (left) 20 else 4).toFloat()
+        val r = Ui.dp(c, if (right) 20 else 4).toFloat()
+        cornerRadii = floatArrayOf(l, l, r, r, r, r, l, l)
+        when (kind) {
+            BTN_PRIMARY -> setColor(fill(c))
+            BTN_DESTRUCTIVE -> setColor(ERROR)
+            BTN_TONAL -> setColor(c.getColor(android.R.color.system_neutral2_800))
+            else -> setStroke(Ui.dp(c, 1).coerceAtLeast(1), dialogColors(c)[3])
+        }
+    }
+
+    /** Pole wyboru w ramce ([labeledBox]) ze strzałką; dotknięcie otwiera okno wyboru. */
+    fun select(c: Context, label: CharSequence, value: CharSequence?, click: () -> Unit): Pair<View, TextView> {
+        val v = Ui.text(c, value ?: "", 16f, false, c.getColor(color(c, "text_primary"))).apply {
+            isSingleLine = true
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            minHeight = Ui.dp(c, 42)
+            setPadding(Ui.dp(c, 8), 0, 0, 0)
+            val arrow = c.getDrawable(id(c, "ic_fs_expand", "drawable"))?.mutate()?.apply { setTint(c.getColor(color(c, "text_secondary"))) }
+            setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, arrow, null)
+            setOnClickListener { click() }
+        }
+        return labeledBox(v, label) to v
     }
 
     /** Przycisk filtra: wybrany wypełniony kolorem [fill], pozostałe z ramką. */

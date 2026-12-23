@@ -68,7 +68,7 @@ object ShortcutEditor {
     /**
      * Okno skrótu (Ustawienia → Skróty), budowane w kodzie jak pozostałe okna (FileSystemChooser, M3 przez AppUi.show):
      * tytuł = akcja, opis, podgląd kombinacji, kafelki Ctrl / Alt / Shift (przełączane dotykiem) i klawisz (lista),
-     * pod nimi „Usuń skrót” i „Przywróć domyślny”; Anuluj / OK. Klawiatura fizyczna: niewidoczne pole z fokusem;
+     * OK, a pod strzałką „Usuń skrót”, „Przywróć domyślny” i Anuluj. Klawiatura fizyczna: niewidoczne pole z fokusem;
      * [rawKeys] = klawiatura ekranowa jako źródło klawiszy; przycisk Głośniej działa jak Ctrl.
      * [store]: nowy skrót, null = domyślny.
      */
@@ -105,17 +105,6 @@ object ShortcutEditor {
             key.setTextColor(if (combo.key >= 0) primary else secondary)
         }
 
-        var dialog: AlertDialog? = null
-        val actions = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(ctx, 12), 0, 0) }
-        fun action(textKey: String, value: () -> Shortcut?) = TextView(ctx).apply {
-            text = AppUi.text(ctx, textKey); textSize = 14f; setTextColor(fill); minHeight = dp(ctx, 40)
-            gravity = Gravity.CENTER_VERTICAL; setPadding(0, 0, dp(ctx, 24), 0)
-            setOnClickListener { store(value()); dialog?.dismiss() }
-        }.also { actions.addView(it) }
-        action("shortcut_remove") { Shortcut(false, false, false, -1) }
-        action("shortcut_default") { null }
-        body.addView(actions)
-
         // klawiatura fizyczna (i ekranowa przy rawKeys): pole bez wysokości z fokusem
         val sink = SoftEditText(ctx).apply { isFocusableInTouchMode = true; if (!rawKeys) inputType = InputType.TYPE_NULL }
         body.addView(sink, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0))
@@ -140,12 +129,14 @@ object ShortcutEditor {
             }
         }
         refresh()
-        dialog = AppUi.show(AlertDialog.Builder(ctx)
+        AppUi.show(AppUi.more(AlertDialog.Builder(ctx)
             .setTitle(title)
             .setMessage(AppUi.text(ctx, "shortcut_message"))
             .setView(body)
             .setPositiveButton(android.R.string.ok) { _, _ -> store(shortcut()) }
-            .setNegativeButton(android.R.string.cancel, null))
+            .setNegativeButton(android.R.string.cancel, null),
+            AppUi.Choice(AppUi.text(ctx, "shortcut_remove"), danger = true) { store(Shortcut(false, false, false, -1)) },
+            AppUi.Choice(AppUi.text(ctx, "shortcut_default")) { store(null) }))
         sink.requestFocus()
         if (rawKeys) sink.postDelayed({
             (ctx.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(sink, InputMethodManager.SHOW_FORCED)
