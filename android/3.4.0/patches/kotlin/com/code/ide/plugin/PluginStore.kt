@@ -121,9 +121,9 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
 
     fun find(id: String): Plugin? = list().firstOrNull { it.id == id }
 
-    /** Tryby składni zajęte przez zainstalowane pluginy (także wyłączone) → nazwa pluginu; bez [except] (aktualizacja). */
+    /** Tryby składni zajęte przez zainstalowane pluginy (także wyłączone) → nazwa pluginu; bez [except] (aktualizacja) i tego, który [except] zastępuje. */
     fun takenModes(except: String): Map<String, String> =
-        env.legacyModes() + list().filter { it.id != except }.flatMap { p -> p.content.modes.keys.map { it to p.manifest.name } }
+        env.legacyModes() + list().filter { it.id != except && it.id != REPLACES[except] }.flatMap { p -> p.content.modes.keys.map { it to p.manifest.name } }
 
     /** Tryby dostępne bez pluginów. */
     private fun provided() = env.builtinModes + env.legacyModes().keys
@@ -196,6 +196,7 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
             if (!staged.dir.renameTo(home)) { aside.renameTo(home); throw IOException("rename $id") }
             aside.deleteRecursively()
         } finally { staged.dir.deleteRecursively(); invalidate() }
+        REPLACES[id]?.let(::remove)
     }
 
     /** Zmiany użytkownika ([edited] względem [base]) przeniesione na nową wersję [now]; wpisy readonly nowej wersji wygrywają. */
@@ -326,6 +327,9 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
             for (d in listOf(a, b)) for ((mode, m) in d.snippets) m.keys.forEach { keys.add(mode to it) }
             return keys.count { (mode, k) -> val x = a[mode, k]; val y = b[mode, k]; x == null || y == null || !same(x, y) }
         }
+
+        /** 3.4.0: Extra Syntax ma wszystkie składnie dawnego rozszerzenia Rare languages, więc przy instalacji je zastępuje. */
+        private val REPLACES = mapOf(PluginManifest.idOf("Code IDE", "Extra Syntax") to PluginManifest.idOf("Code IDE", "Rare languages"))
 
         private const val CONTENT = "content"
         private const val STATE = "state.json"

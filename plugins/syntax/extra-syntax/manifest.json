@@ -1,12 +1,32 @@
 {
  "name": "Extra Syntax",
  "author": "Code IDE",
- "version": "1.0",
- "description": "CSS+ (PostCSS), dotenv, HTTP requests and todo lists",
+ "version": "2.0",
+ "description": "Additional and less common languages and file formats",
  "syntax": {
+  "APDL": "apdl.xml",
+  "CFScript": "cfscript.xml",
+  "CLIPS": "clips.xml",
+  "ColdFusion": "coldfusion.xml",
   "CSS+": "css-plus.xml",
   "dotenv": "dotenv.xml",
+  "Great Cow BASIC": "gcbasic.xml",
   "HTTP requests": "http-rest.xml",
-  "Todo list": "todo-list.xml"
+  "Inform": "inform.xml",
+  "Informix 4GL": "i4gl.xml",
+  "LilyPond": "lilypond.xml",
+  "Logtalk": "logtalk.xml",
+  "Maple": "maple.xml",
+  "OmniMark": "omnimark.xml",
+  "PL/I": "pl1.xml",
+  "PL/SQL": "plsql.xml",
+  "POV-Ray": "povray.xml",
+  "Progress 4GL": "progress.xml",
+  "PV-WAVE": "pvwave.xml",
+  "REBOL": "rebol.xml",
+  "Stata": "stata.xml",
+  "Todo list": "todo-list.xml",
+  "Transact-SQL": "transactsql.xml",
+  "Visual FoxPro": "foxpro.xml"
  }
 }

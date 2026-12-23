@@ -119,7 +119,7 @@ object FontUtils {
     @JvmStatic
     fun selected(context: Context): String {
         val p = android.preference.PreferenceManager.getDefaultSharedPreferences(context)
-        val name = p.getString("fontFace", FontTypes.DroidSans) ?: FontTypes.DroidSans
+        val name = com.code.ide.plugin.Plugins.renamed(p.getString("fontFace", FontTypes.DroidSans) ?: FontTypes.DroidSans)
         if (name == FontTypes.DroidSans || ':' in name || name in index(context)) return name
         return com.code.ide.plugin.Plugins.fontNamed(context, name)?.also { p.edit().putString("fontFace", it).apply() } ?: name
     }

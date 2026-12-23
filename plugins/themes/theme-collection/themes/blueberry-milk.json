@@ -1,0 +1,26 @@
+{
+ "name": "Blueberry Milk",
+ "author": "Code IDE",
+ "background": "#20243A",
+ "colors": {
+  "NULL": "#EDF2FF",
+  "COMMENT1": "#7C88A6",
+  "COMMENT2": "#8E9ABB",
+  "COMMENT3": "#A7ACCD",
+  "COMMENT4": "#B8C0FF",
+  "DIGIT": "#F8AD24",
+  "FUNCTION": "#FFD6FF",
+  "INVALID": "#FF758F",
+  "KEYWORD1": "#B8C0FF",
+  "KEYWORD2": "#FCCBDA",
+  "KEYWORD3": "#84BDFF",
+  "KEYWORD4": "#D2B4FF",
+  "LABEL": "#FDFFB6",
+  "LITERAL1": "#A0E8AF",
+  "LITERAL2": "#FFB4A2",
+  "LITERAL3": "#90DBF4",
+  "LITERAL4": "#FFAFCC",
+  "MARKUP": "#FFAFCC",
+  "OPERATOR": "#90DBF4"
+ }
+}

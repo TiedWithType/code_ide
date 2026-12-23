@@ -18,7 +18,7 @@ tools/agent_log.py|podgląd działań subagentów (nadzorca model-supervisor i j
 tools/size_report.sh|rozmiar APK według sekcji (ZIP), z drugim APK – różnice
 tools/serial_compat.sh, tools/serial/|zgodność serializacji Java kart (tabs.dat) między dwoma APK 2.x: SUID i pola + przenoszenie obiektów w obie strony (dex2jar, 2 classloadery; SerialCompat.kt); APK sprzed 2.0.0 pominięty; check_apk z 3. argumentem
 tools/engine_dump.sh, tools/engine/|silnik składni aplikacji z APK na JVM (dex2jar, zaślepki Context/AssetManager/Log, AppDump; Kotlin); --diff STARY NOWY = test różnicowy tokenów (check_apk z 3. argumentem)
-assets/syntax/modes/|tryby jEdit xmode w APK (rodzina web) – źródło prawdy; reszta od 3.4.0: plugins/syntax/syntax-bundle/syntax (apply.py --all-modes łączy oba do testów); catalog: nazwy WIELKIE bez łączników, A–Z
+assets/syntax/modes/|tryby jEdit xmode w APK (rodzina web) – źródło prawdy; reszta od 3.4.0: plugins/syntax/base-syntax i extra-syntax (apply.py --all-modes łączy wszystkie do testów); catalog: nazwy WIELKIE bez łączników, A–Z
 assets/syntax/tests/|cases.xml (przypadki EXPECT: 1. wystąpienie tekstu ma typ), EngineRegression.kt (GLOB_TESTS), EngineProbe.kt, RegexCheck.kt (Java + reguła ICU: klamra poza klasą tylko jako kwantyfikator; w check_apk)
 assets/syntax/tools/|JEditModes.kt (wspólny katalog trybów, tokeny), Dump, CommentProbe, NumProbe (Kotlin, @file:JvmName), audit.py (audyt statyczny)
 assets/syntax/TEST_RESULTS.txt|1. wiersz = wynik EngineRegression (aktualizuj przy nowym przypadku)
@@ -149,7 +149,7 @@ K/settings/Preferences.kt|strona UPDATES (EXTRA_PAGE) – ekran Aktualizacje; li
 .github/workflows/release.yml|stable: push na main/ręcznie → job gate (tag v<ver> nie istnieje i istnieje RELEASE_NOTES.md) → build.yml → publish (contents: write; gh release create v<ver> --target SHA --latest); bez limitów czasu i kanału prerelease
 tools/setup_toolchain.sh|narzędzia z przypiętymi sumami SHA-256 (pinned() + get(), także dla pamięci podręcznej; AUD3-5); zopfli 0.4.3 jako koło z sumą (tools/zopfli-requirements.txt, pip --require-hashes) w venv $T/venv dodawanym do PATH w env.sh – to samo w CI i lokalnie; nowe narzędzie = nowa suma
 assets/fonts/|czcionki edytora w repo (*.ttf/*.otf + fonts.psv plik|nazwa); apply.py fonts_pack odchudza fonttools (bez hintingu, FONT_RANGES) i zapisuje fonts.psv w APK; FontUtils.builtinNames czyta listę
-assets/themes/01.json, assets/plugins/|3.0.0: motyw aplikacji i pluginy wbudowane (themes = 17 motywów readonly, fonts = DM Mono i Space Mono z Google Fonts); apply.py plugins_pack → assets/plugins.bin (CIDP); nazwy i pliki 02–18 stałe (migracja z 2.x)
+assets/themes/01.json, assets/plugins/|motyw aplikacji i rozszerzenia wbudowane (Embedded Themes = 13 motywów readonly, Embedded Fonts = DM Mono i Space Mono z Google Fonts); apply.py plugins_pack → assets/plugins.bin (CIDP), @VERSION@ i @THEMES@ przy buildzie; nazwy są częścią odwołań: zmiana nazwy albo przeniesienie motywu = wpis w Plugins.kt (RENAMED, MOVED); kolejność z 2.x: ThemeRef.system
 assets/BUILD_MAP.md|mapa: który katalog assets/ jak trafia do APK (syntax, themes, fonts)
 assets/syntax/SOURCES.md|pochodzenie trybów jEdit; examples/ – próbki do regresji
 K/syntax/PredictContext.kt|PredictContext: tryb z treści (pierwsze 4 KB, punktowane wyrażenia, ~45 języków, min. 3 pkt, remis = brak; nadzbiory: TS⊃JS, vue/scss/less/gradle usuwają składowe); Document.predict() tylko bez wymuszonej składni i bez trafienia po nazwie/pierwszej linii; ponownie po zmianie długości ≥ 64
@@ -187,7 +187,7 @@ K/util/CustomFonts.kt recover|znacznik awarii wczytania czcionki sprawdzany raz 
 android/3.2.0/patches/apply.py round_icons|SIZE-ICONS: ścieżki ikon w liczbach całkowitych siatki 960
 K/plugin/PluginInstallActivity.kt|3.3.0: wspólna baza ekranów Pluginy i Przeglądaj pluginy – praca w tle (stage → Staged), okno podsumowania, czcionki, message(); stan w companion przeżywa obrót
 K/plugin/PluginCatalogActivity.kt|3.3.0 PLUG-BROWSE: przeglądarka (szukanie, filtr rodzaju, aktualizacje/niezainstalowane/zainstalowane, szczegóły) i ekran Repozytoria (EXTRA_REPOS)
-K/plugin/SyntaxBundle.kt|3.4.0: propozycja instalacji Syntax Bundle przy pliku bez składni; wzorce nazw z assets/syntax/bundle.txt (apply.py bundle_globs), pref syntax_bundle_declined
+K/plugin/BaseSyntax.kt|3.4.0: jednorazowe okno o wydzieleniu składni do Base Syntax; znacznik cacheDir/base-syntax-info, pomijane przy zainstalowanym Base Syntax
 K/plugin/PluginCatalog.kt|3.4.0: wpis z "pack" = jeden pack.zip z SHA-256 (robi go sign.py), bez "pack" pliki osobno; 3.3.0: files.json repozytorium bez Androida (address, label, resolve ścieżki, parse z pomijaniem błędnych, Entry.zip = składanie pluginu z plików z SHA-256 i autorem zapasowym, updates, matches); test PluginCatalog
 K/plugin/PluginCert.kt|3.3.0 PLUG-SIGN: ścisłe reguły code_ide.crt, odcisk (OFFICIAL = wbudowany), podpis files.json.sig; test PluginCert
 K/plugin/PluginRepos.kt|3.3.0 PLUG-REPOS: lista repozytoriów użytkownika, pamięć podręczna spisów, aktualizacje, pobieranie ZIP-a

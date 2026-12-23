@@ -30,7 +30,7 @@ dump() {  # APK WYJŚCIE [APK_TRYBÓW] – tryby z innego APK (--diff: oba silni
   if [ -n "${3:-}" ]; then
     OLDFMT=$(head -c 5 "$W/a/assets/syntax/modes/catalog" | od -An -tx1)
     rm -rf "$W/a/assets/syntax" && (cd "$W" && unzip -q -o "$3" 'assets/syntax/*' -d a)
-    python3 -I "$APPLY" --all-modes "$W/all"; rm -f "$W/a/assets/syntax/modes.bin"   # od 3.4.0 z trybami rozszerzenia Syntax Bundle
+    python3 -I "$APPLY" --all-modes "$W/all"; rm -f "$W/a/assets/syntax/modes.bin"   # od 3.4.0 z trybami rozszerzeń Base Syntax i Extra Syntax
     python3 -I "$APPLY" --compile-modes "$W/all" "$W/a/assets/syntax/modes"
     # silnik czytający inną wersję formatu (CIDM + numer) albo tylko XML dostaje tryby jako XML
     [ "$OLDFMT" != "$(head -c 5 "$W/a/assets/syntax/modes/catalog" | od -An -tx1)" ] && \

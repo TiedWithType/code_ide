@@ -2,10 +2,7 @@
  "name": "Fira Night",
  "author": "Code IDE",
  "fonts": [
-  "Fira Code 500",
-  "Source Code Pro",
-  "JetBrains Mono Italic",
-  "Fantasque Sans Mono"
+  "Fira Code 500"
  ],
  "background": "#14181F",
  "colors": {

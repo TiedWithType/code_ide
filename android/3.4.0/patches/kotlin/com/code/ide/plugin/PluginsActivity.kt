@@ -6,7 +6,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Switch
 import com.code.ide.emmet.EmmetSnippets
@@ -19,7 +18,6 @@ import com.code.ide.ui.ListRows
 import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
 import com.code.ide.util.CustomFonts
-import com.code.ide.util.GoogleFonts
 import java.io.IOException
 
 /**
@@ -130,14 +128,8 @@ class PluginsActivity : PluginInstallActivity() {
         reason(p)?.let { list.addView(ListRows.note(this, it)) }
         if (m.canDelete && !p.builtin) list.addView(Ui.button(this, t("plugins_remove"), AppUi.BTN_DESTRUCTIVE) { confirmRemove(p) },
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, dp(14), 0, 0) })
-        val themes = p.themes()
-        if (themes.isNotEmpty()) header("plugins_themes")
-        for ((name, d) in themes) row(typeIcon("themes"), name, null, access(d.readonly))
-        val public = Plugins.publicFonts(p.content)
-        section("fonts", m.fonts.map { (name, source) ->
-            name to listOfNotNull(GoogleFonts.parse(source)?.let { it.source + ": " + it.label } ?: source,
-                if (name in public) null else t("plugins_font_theme")).joinToString(" · ")
-        })
+        section("themes", p.themes().keys.map { it to null })
+        section("fonts", m.fonts.keys.map { it to null })   // skąd są, mówi opis rozszerzenia
         section("syntax", p.content.modes.map { (name, label) ->
             val g = p.content.globs[name]
             label to listOf(name, g?.first.orEmpty(), g?.second.orEmpty()).filter { it.isNotEmpty() }.joinToString(" · ")
@@ -146,27 +138,16 @@ class PluginsActivity : PluginInstallActivity() {
         snippets("blocks", p.current, SnippetData.KIND_TEXT)
     }
 
-    /** Ikona na końcu wiersza motywu: do edycji albo tylko do odczytu. */
-    private fun access(readonly: Boolean) = ImageView(this).apply {
-        setImageResource(Ui.drawable(context, if (readonly) "ic_sheet_read_only" else "ic_menu_edit"))
-        imageTintList = AppUi.tint(context)
-        contentDescription = t(if (readonly) "plugins_readonly" else "plugins_editable")
-        layoutParams = LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginStart = dp(16) }
-    }
-
     private fun section(type: String, items: List<Pair<String, String?>>) {
         if (items.isEmpty()) return
         header("plugins_$type")
         for ((name, sub) in items) row(typeIcon(type), name, sub)
     }
 
-    /** Jeden wiersz na język: skróty po przecinku, osobno te tylko do odczytu. */
+    /** Jeden wiersz na język z liczbą wpisów. */
     private fun snippets(type: String, d: SnippetData, kind: String) = section(type, d.snippets.mapNotNull { (mode, entries) ->
-        val own = entries.filterValues { it.kind == kind }.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
-        val (locked, free) = own.entries.partition { it.value.readonly }
-        val lines = listOfNotNull(free.takeIf { it.isNotEmpty() }?.joinToString { it.key },
-            locked.takeIf { it.isNotEmpty() }?.let { l -> t("plugins_readonly_list", l.joinToString { it.key }) })
-        (ModeProvider.instance.getMode(mode)?.getProperty("label") as? String ?: mode) + ": " + own.size to lines.joinToString("\n")
+        val n = entries.values.count { it.kind == kind }.takeIf { it > 0 } ?: return@mapNotNull null
+        (ModeProvider.instance.getMode(mode)?.getProperty("label") as? String ?: mode) to n.toString()
     })
 
     private fun confirmRemove(p: PluginStore.Plugin) {

@@ -2,7 +2,6 @@ package com.code.ide.theme
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.code.ide.plugin.PluginManifest
 import com.code.ide.plugin.Plugins
 
 /**
@@ -31,18 +30,16 @@ object ThemeRef {
 
     fun selected(c: Context): String {
         val p = prefs(c)
-        p.getString(PREF, null)?.let { return it }
+        p.getString(PREF, null)?.let { return Plugins.renamed(it) }
         val old = p.getString(OLD_PREF, null)?.trim()?.toIntOrNull() ?: return APP
-        return fromIndex(old, system(c), Theme.ownIds(c)).also { select(c, it) }
+        return fromIndex(old, system, Theme.ownIds(c)).also { select(c, it) }
     }
 
     fun select(c: Context, ref: String) { prefs(c).edit().putString(PREF, ref).remove(OLD_PREF).apply() }
 
-    /** Motywy systemowe 02–18 w kolejności z 2.x: po nazwach plików, bo kolejność kluczy JSON nie jest gwarantowana. */
-    fun system(c: Context): List<String> {
-        val p = Plugins.store(c).list().firstOrNull { it.builtin && it.content.themes.isNotEmpty() } ?: return emptyList()
-        return system(p.manifest).map { Plugins.ref(p.id, it) }
+    /** Motywy wbudowane w 2.x (02–18) w tamtej kolejności: po niej przenosi się wybór zapisany jako indeks. */
+    val system: List<String> by lazy {
+        listOf("Material You", "Monokai Dark", "Candy One", "Material Deep Purple", "Material Design", "Catppuccin Mocha", "One Dark", "Nord", "Gruvbox Dark",
+            "Synthwave 84", "Everforest Dark", "Pastel Dream", "Sakura Night", "Blueberry Milk", "Matcha Latte", "Cotton Candy", "Aurora Bloom").map(Plugins::systemTheme)
     }
-
-    fun system(m: PluginManifest): List<String> = m.themes.entries.sortedBy { it.value }.map { it.key }
 }

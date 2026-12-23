@@ -157,6 +157,10 @@ fun pluginStore() {
         check("składnia: aktualizacja nie koliduje sama ze sobą", store.find(pa)?.manifest?.version == "3") { "wersja" }
         val taken = try { store.stage(plugin("Inny", files = arrayOf("syntax/moda.xml" to mode()), fields = """"syntax":{"X":"moda.xml"}""").inputStream(), own); null } catch (e: PluginError) { e }
         eq("składnia: nazwa zajęta przez inny plugin", taken?.key to taken?.detail, "mode_taken" to "ModA")
+        fun ide(name: String, vararg modes: String) = zip("manifest.json" to """{"name":"$name","author":"Code IDE","version":"1","syntax":{${modes.joinToString { "\"$it\":\"$it.xml\"" }}}}""",
+            *modes.map { "syntax/$it.xml" to mode() }.toTypedArray())
+        val rare = install(ide("Rare languages", "rzadki")); val extra = install(ide("Extra Syntax", "rzadki", "nowy"))
+        eq("Extra Syntax zastępuje Rare languages", listOf(rare, extra).map { store.find(it)?.content?.modes?.size }, listOf(null, 2)); clean("Extra Syntax"); store.remove(extra)
         clean("odrzucony plugin")
 
         // tryby zaimportowane w 2.x: zajmują nazwę i spełniają zależność; po ich usunięciu plugin się wyłącza
@@ -216,20 +220,25 @@ fun integratedPlugins() {
     val dir = File(System.getProperty("syntax.examples") ?: return, "../../plugins")
     val files = dir.walkTopDown().filter { it.isFile }.associate { it.relativeTo(dir).invariantSeparatorsPath to it.readBytes() }
     val all = Plugins.integrated(files).associateBy { it.content.manifest.name }
-    eq("wbudowane: dwa pluginy", all.keys, setOf("Code IDE Themes", "Code IDE Fonts"))
-    val themes = all.getValue("Code IDE Themes").content
+    eq("wbudowane: dwa pluginy", all.keys, setOf("Embedded Themes", "Embedded Fonts"))
+    val themes = all.getValue("Embedded Themes").content
     check("wbudowane: autor i znacznik", all.values.all { it.content.manifest.author == "Code IDE" && !it.content.manifest.canDelete && !it.content.manifest.canDisable })
-    // nazwy są częścią zapisanego odwołania, a kolejność plików – kluczem migracji z 2.x: nie mogą się zmienić
-    eq("wbudowane: motywy w kolejności z 2.x", com.code.ide.theme.ThemeRef.system(themes.manifest), listOf("Material You", "Monokai Dark", "Candy One", "Material Deep Purple",
-        "Material Design", "Catppuccin Mocha", "One Dark", "Nord", "Gruvbox Dark", "Synthwave 84", "Everforest Dark", "Pastel Dream", "Sakura Night", "Blueberry Milk",
-        "Matcha Latte", "Cotton Candy", "Aurora Bloom"))
-    check("wbudowane: wszystkie motywy tylko do odczytu", themes.themes.size == 17 && themes.themes.values.all { it.readonly })
+    // nazwy są częścią zapisanego odwołania; motyw wbudowany do 3.3.0 jest nadal wbudowany albo w Theme Collection
+    val collection = PluginManifest.parse(File(dir, "../../plugins/themes/theme-collection/manifest.json").readText())
+    val known = listOf(themes.manifest, collection).flatMap { m -> m.themes.keys.map { Plugins.ref(m.id, it) } }.toSet()
+    val system = com.code.ide.theme.ThemeRef.system
+    check("wbudowane: 17 motywów z 2.x w kolejności, każdy istnieje", system.size == 17 && system.all { it in known } && system[0].endsWith("/Material You") && system[16].endsWith("/Aurora Bloom")) { "${system - known}" }
+    val old = { name: String, key: String -> Plugins.ref(PluginManifest.idOf("Code IDE", name), key) }
+    eq("3.4.0: stare odwołania do wbudowanych", listOf(old("Code IDE Themes", "Nord"), old("Code IDE Themes", "Cotton Candy"), old("Code IDE Fonts", "DM Mono"), "google:Roboto", "plugin:x/y/z").map(Plugins::renamed),
+        listOf(old("Embedded Themes", "Nord"), old("Theme Collection", "Cotton Candy"), old("Embedded Fonts", "DM Mono"), "google:Roboto", "plugin:x/y/z"))
+    eq("3.4.0: czcionka własnego motywu", ThemeJson.parse("""{"background":"#000000","colors":{"NULL":"#ffffff"},"fonts":["${old("Code IDE Fonts", "Space Mono")}"]}""")!!.fonts, listOf(old("Embedded Fonts", "Space Mono")))
+    check("wbudowane: wszystkie motywy tylko do odczytu", themes.themes.size == 13 && themes.themes.values.all { it.readonly })
     val app = ThemeJson.parse(File(dir, "../themes/01.json").readText())
     check("motyw aplikacji: czytelny i do kopiowania", app != null && !app.readonly)
-    val fonts = all.getValue("Code IDE Fonts").content
+    val fonts = all.getValue("Embedded Fonts").content
     eq("wbudowane: czcionki Google", fonts.manifest.fonts, mapOf("DM Mono" to "google:DM Mono", "Space Mono" to "google:Space Mono"))
     eq("wbudowane: czcionki widoczne wszędzie", Plugins.publicFonts(fonts).toSet(), setOf("DM Mono", "Space Mono"))
-    check("wbudowane: brak pliku = błąd", try { Plugins.integrated(files - "themes/themes/05.json"); false } catch (e: java.io.FileNotFoundException) { true })
+    check("wbudowane: brak pliku = błąd", try { Plugins.integrated(files - "themes/themes/06.json"); false } catch (e: java.io.FileNotFoundException) { true })
 
     val ref = Plugins.ref("jan-moje", "A/B mono")
     eq("odwołanie: tam i z powrotem", Plugins.parseRef(ref), "jan-moje" to "A/B mono")

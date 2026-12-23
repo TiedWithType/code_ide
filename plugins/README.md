@@ -5,11 +5,10 @@
 | Extension | What / Co |
 |---|---|
 | [Snippet Library](snippets/snippet-library/) | Emmet snippets and code blocks for web, Kotlin, Java, Python, shell and more / snippety Emmet i bloki kodu dla weba, Kotlina, Javy, Pythona, powłoki i innych |
-| [Theme Collection](themes/theme-collection/) | 13 dark themes, some with their own Google fonts / 13 ciemnych motywów, część z własnymi czcionkami Google |
+| [Theme Collection](themes/theme-collection/) | 17 dark themes, one with its own font (Fira Code) / 17 ciemnych motywów, jeden z własną czcionką (Fira Code) |
 | [Google Fonts Pack](fonts/google-fonts-pack/) | editor fonts: Google Sans, Roboto, Gruppo, Ubuntu, Inconsolata, Geom / czcionki edytora |
-| [Extra Syntax](syntax/extra-syntax/) | CSS+ (PostCSS), dotenv, HTTP requests, todo lists / CSS+ (PostCSS), dotenv, zapytania HTTP, listy zadań |
-| [Syntax Bundle](syntax/syntax-bundle/) | 179 languages that were built in up to 3.3.0: Kotlin, Java, C, C++, C#, PHP, Go, Rust, SQL, Markdown, YAML… (needs 3.4.0) / 179 języków wbudowanych do 3.3.0 (wymaga 3.4.0) |
-| [Rare languages](syntax/rare-languages/) | 19 languages that were built in up to 3.1.0 / 19 języków wbudowanych do 3.1.0 |
+| [Extra Syntax](syntax/extra-syntax/) | 24 additional and less common languages and file formats (needs 3.4.0) / 24 dodatkowe i rzadsze języki oraz formaty plików (od 3.4.0) |
+| [Base Syntax](syntax/base-syntax/) | 179 languages that were built in up to 3.3.0: Kotlin, Java, C, C++, C#, PHP, Go, Rust, SQL, Markdown, YAML… (needs 3.4.0) / 179 języków wbudowanych do 3.3.0 (od 3.4.0) |
 | [Template](template/) | placeholders of every kind – copy it to make your own extension (not in the browser) / wzór z wpisami zastępczymi (poza przeglądarką) |
 
 ## English
@@ -151,7 +150,7 @@ openssl x509 -in plugins/code_ide.crt -noout -fingerprint -sha256
 
 **Keep `code_ide.key` private and out of the repository**, and keep a copy: with a new key every user has to accept your repository again. On Windows turn off line-ending conversion (`git config core.autocrlf false`), because it changes the files after signing.
 
-How the app checks a repository: it downloads `code_ide.crt` first and refuses it unless it is a single PEM certificate, X.509 v3, self-signed, with subject and issuer exactly `CN=Code IDE plugins`, RSA 3072–4096 bits with SHA-256, within its validity period. The user then sees the fingerprint and accepts it. Only after that is `files.json` downloaded, and it is read only if the signature matches. The extension is downloaded file by file; if any of them has a different SHA-256, it is not installed. If the certificate changes, the repository is blocked until the user accepts the new one. Each signed list has a higher `serial` (set by `sign.py`); from Code IDE 3.4.0 the app refuses a list with a lower one than it has already seen, so an old list cannot be served again. To go back to earlier files, restore them and run `sign.py` again.
+How the app checks a repository: it downloads `code_ide.crt` first and refuses it unless it is a single PEM certificate, X.509 v3, self-signed, with subject and issuer exactly `CN=Code IDE plugins`, RSA 3072–4096 bits with SHA-256, within its validity period. The user then sees the fingerprint and accepts it. Only after that is `files.json` downloaded, and it is read only if the signature matches. The extension is downloaded as one `pack.zip` (by 3.3.0 file by file); if its SHA-256 is different, it is not installed. If the certificate changes, the repository is blocked until the user accepts the new one. Each signed list has a higher `serial` (set by `sign.py`); from Code IDE 3.4.0 the app refuses a list with a lower one than it has already seen, so an old list cannot be served again. To go back to earlier files, restore them and run `sign.py` again.
 
 - Limits: `files.json` 2 MB, 1000 extensions, 5 MB per file, 32 MB per extension.
 - A branch works too (`https://github.com/author/repository/tree/branch`), and so does any `https://…/config.json` outside GitHub.
@@ -159,10 +158,9 @@ How the app checks a repository: it downloads `code_ide.crt` first and refuses i
 The certificate shows who signed the extensions; Code IDE does not check what is in other people's extensions. An extension holds only colors, fonts, syntax rules and text – no code that runs in the app.
 
 ### About these extensions
-- **Theme Collection**: Arctic Dusk, Deep Lagoon, Ember Forge, Espresso, Fira Night, Graphite Amber, Midnight Ink, Moss & Stone, Moss Terminal, Neon Arcade, Nordlicht, Plex Dusk, Sakura Ink. Contrast against the background: text ≥ 7:1, code ≥ 4.5:1, comments ≥ 3:1.
-- **Extra Syntax**: `css-plus` (`*.pcss`, `*.postcss`), `dotenv` (`.env`, `.env.*`, `*.env`), `http-rest` (`*.http`, `*.rest`), `todo-list` (`*.todo`, `TODO`). Files to try: [`docs/examples/`](../docs/examples/).
-- **Syntax Bundle**: every language not needed by the web family, which stays in the app (HTML, XML, CSS, SCSS, Sass, Less, JavaScript, JSX, TypeScript, TSX, JSON, Vue, Svelte). When you open a file it can colour, the app offers to install it.
-- **Rare languages**: APDL, CFScript, CLIPS, ColdFusion, Great Cow BASIC, Inform, Informix 4GL, LilyPond, Logtalk, Maple, OmniMark, PL/I, PL/SQL, POV-Ray, Progress 4GL, PV-WAVE, REBOL, Stata, Visual FoxPro. Needs 3.2.0; the modes come from jEdit (GPL), as do the built-in ones.
+- **Theme Collection**: Arctic Dusk, Aurora Bloom, Blueberry Milk, Cotton Candy, Deep Lagoon, Ember Forge, Espresso, Fira Night, Graphite Amber, Material Deep Purple, Midnight Ink, Moss & Stone, Moss Terminal, Neon Arcade, Nordlicht, Plex Dusk, Sakura Ink. Aurora Bloom, Blueberry Milk, Cotton Candy and Material Deep Purple were built in up to 3.3.0; if you used one of them, it is selected again once the extension is installed.
+- **Extra Syntax**: `css-plus` (`*.pcss`, `*.postcss`), `dotenv` (`.env`, `.env.*`, `*.env`), `http-rest` (`*.http`, `*.rest`), `todo-list` (`*.todo`, `TODO`) – files to try: [`docs/examples/`](../docs/examples/) – and languages that used to be built in: APDL, CFScript, CLIPS, ColdFusion, Great Cow BASIC, Inform, Informix 4GL, LilyPond, Logtalk, Maple, OmniMark, PL/I, PL/SQL, POV-Ray, Progress 4GL, PV-WAVE, REBOL, Stata, Transact-SQL, Visual FoxPro. It replaces the *Rare languages* extension and removes it during installation.
+- **Base Syntax**: every language not needed by the web family, which stays in the app (HTML, XML, CSS, SCSS, Sass, Less, JavaScript, JSX, TypeScript, TSX, JSON, Vue, Svelte). The modes come from jEdit (GPL), as do the built-in ones.
 
 After a change run `python3 -I plugins/sign.py --key PATH`.
 

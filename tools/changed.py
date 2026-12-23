@@ -13,7 +13,7 @@ import hashlib, os, pathlib, re, subprocess, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DONE = pathlib.Path(os.environ.get('XDG_CACHE_HOME') or pathlib.Path.home() / '.cache') / 'code-ide-tested'
 DATA = {   # wzorzec w treści testu → dane, od których zależy (REL = katalog wydania)
-    r'"modes\.\w+"|assets/syntax/modes': ['assets/syntax/modes', 'plugins/syntax/syntax-bundle/syntax'], r'"syntax\.examples"': ['assets/syntax/examples'],
+    r'"modes\.\w+"|assets/syntax/modes': ['assets/syntax/modes', 'plugins/syntax/base-syntax/syntax', 'plugins/syntax/extra-syntax/syntax'], r'"syntax\.examples"': ['assets/syntax/examples'],
     r'"emmet\.build"': ['android/emmet/build.cjs'], r'plugins"|"plugins/|/plugins/': ['plugins'], r'"\.\./themes/': ['assets/themes'],
     r'texts\.json|\bTexts\b': ['REL/patches/texts.json'],
 }

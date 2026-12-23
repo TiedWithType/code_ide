@@ -71,6 +71,6 @@ object ThemeIO {
     fun origin(context: Context, theme: Theme): ThemeJson.Data? {
         Plugins.parseRef(theme.ref)?.let { (id, key) -> return Plugins.store(context).find(id)?.content?.themes?.get(key) }
         if (theme.base < 0) return null
-        return Theme.find(context, ThemeRef.fromIndex(theme.base, ThemeRef.system(context), emptyList()))?.data(null, null)
+        return Theme.find(context, ThemeRef.fromIndex(theme.base, ThemeRef.system, emptyList()))?.data(null, null)
     }
 }

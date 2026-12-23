@@ -1,8 +1,8 @@
 {
-  "name": "Code IDE Fonts",
+  "name": "Embedded Fonts",
   "author": "Code IDE",
   "version": "@VERSION@",
-  "description": "Fonts downloaded from Google Fonts on first use",
+  "description": "embedded google fonts",
   "canDelete": false,
   "canDisable": false,
   "fonts": {

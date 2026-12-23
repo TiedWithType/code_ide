@@ -14,6 +14,7 @@ import hashlib, io, json, pathlib, re, subprocess, sys, tempfile, time, zipfile
 ROOT = pathlib.Path(__file__).resolve().parent
 KINDS = ['themes', 'fonts', 'syntax', 'snippets', 'blocks']
 OLD_MODES = 32   # Code IDE 3.3.0 takes no more and does not know packs: larger extensions are left out of its list
+OLD_BUILTIN = 'transactsql.xml'   # … and so are those with a mode that 3.3.0 has built in
 GLYPHS = ((0x0D, 0x0D), (0x20, 0x7E), (0xA0, 0x24F), (0x250, 0x36F), (0x370, 0x3FF), (0x400, 0x4FF), (0x1E00, 0x1EFF), (0x2000, 0x209F), (0x20A0, 0x20CF),
           (0x2100, 0x214F), (0x2190, 0x243F), (0x2500, 0x25FF), (0x2600, 0x27BF), (0xFB00, 0xFB06), (0xE0A0, 0xE0D7))
 XML = re.compile(r'(<!\[CDATA\[.*?\]\]>)|(<!--.*?-->)|(>\s*\n\s*(?=<))', re.S)
@@ -93,7 +94,7 @@ for manifest in ROOT.rglob('manifest.json'):
     for f in names:
         if not (d / f).is_file(): sys.exit(f'{path}: no file {f}')
     e['pack'] = hashlib.sha256(pack(d, names, m, e['author'])).hexdigest()
-    if len(m.get('syntax') or []) <= OLD_MODES: e['files'] = {f: hashlib.sha256((d / f).read_bytes()).hexdigest() for f in names}
+    if len(modes := (m.get('syntax') or {}).values()) <= OLD_MODES and OLD_BUILTIN not in modes: e['files'] = {f: hashlib.sha256((d / f).read_bytes()).hexdigest() for f in names}
     plugins.append(e)
 plugins.sort(key=lambda e: e['name'].lower())
 out = {k: config[k] for k in ('name', 'description', 'signature') if config.get(k)}

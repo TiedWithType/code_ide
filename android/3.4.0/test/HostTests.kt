@@ -297,7 +297,7 @@ fun repoPlugins() {
                 ?: com.code.ide.plugin.PluginArchive.write(zip, com.code.ide.plugin.PluginManifest.parse(java.io.File(dir, "manifest.json").readText())) { java.io.File(dir, it).inputStream() }
             val c = com.code.ide.plugin.PluginArchive.unpack(zip.toByteArray().inputStream(), java.io.File(out, "p"), env)
             check("$n: bez błędnych elementów", c.problems.isEmpty()) { c.problems.mapValues { it.value.key }.toString() }
-            eq("$n: brakujące składnie", c.requires, emptySet<String>())   // Transact-SQL jest w APK dla ColdFusion z rare-languages
+            eq("$n: brakujące składnie", c.requires, emptySet<String>())
             fun tree(f: java.io.File) = f.walk().filter { it.isFile && it.name != "pack.zip" }.associate { it.relativeTo(f).invariantSeparatorsPath to small(it) }
             check("$n: każdy plik w manifeście", tree(java.io.File(out, "p")).filterKeys { it != "manifest.json" } == tree(dir).filterKeys { it != "manifest.json" })
             listed[path]?.let { e ->
@@ -435,31 +435,21 @@ fun pluginCert() {
     } finally { dir.deleteRecursively() }
 }
 
-/** SYN-EXT: tryby przeniesione z APK do pluginu mają zostać trybami spoza APK, z wzorcami plików i komentarzem linii. */
-fun rareLanguages() {
-    val root = listOf("../../", "").map { java.io.File(it + "plugins/syntax/rare-languages/syntax") }.firstOrNull { it.isDirectory } ?: return
-    val files = root.listFiles()!!.sortedBy { it.name }
-    val catalog = java.io.File(root, "../../../../assets/syntax/modes/catalog").readText()
-    eq("rare-languages: 19 trybów", files.size, 19)
-    for (f in files) {
-        val name = f.name.removeSuffix(".xml")
-        check("rare-languages/$name: nie ma go w katalogu APK", !catalog.contains("NAME=\"$name\"", ignoreCase = true) && !catalog.contains("\"${f.name}\""))
-        val c = com.code.ide.syntax.CustomModes.validate(f.readBytes())
-        check("rare-languages/$name: wzorzec plików", name == "clips" || !c.props["filenameGlob"].isNullOrEmpty())   // CLIPS nigdy go nie miał
+/** Składnie wyjęte z APK (3.2.0, 3.4.0): każda w jednym miejscu, z nazwą pliku = nazwą trybu i wzorcem plików. */
+fun syntaxExtensions() {
+    val root = listOf("../../", "").map { java.io.File(it + "plugins/syntax") }.firstOrNull { it.isDirectory } ?: return
+    val catalog = java.io.File(root, "../../assets/syntax/modes/catalog").readText()
+    val taken = Regex("NAME=\"([^\"]+)\"").findAll(catalog).map { it.groupValues[1].lowercase() }.toHashSet()
+    for ((dir, count) in listOf("base-syntax" to 179, "extra-syntax" to 24)) {
+        val files = java.io.File(root, "$dir/syntax").listFiles()!!.sortedBy { it.name }
+        eq("$dir: liczba trybów", files.size, count)
+        eq("$dir: nazwa trybu = nazwa pliku (także c#)", files.map { com.code.ide.syntax.CustomModes.nameFrom(it.name) + ".xml" }, files.map { it.name })
+        eq("$dir: bez powtórek z APK i drugiego rozszerzenia", files.map { it.name.removeSuffix(".xml") }.filterNot(taken::add), emptyList<String>())
+        if (dir == "extra-syntax") eq("$dir: bez wzorca plików", files.filter { com.code.ide.syntax.CustomModes.validate(it.readBytes()).props["filenameGlob"].isNullOrEmpty() }.map { it.name }, listOf("clips.xml", "transactsql.xml"))
     }
-    // SYNTAX-BUNDLE: składnie wyjęte z APK w 3.4.0
-    val bundle = java.io.File(root, "../../syntax-bundle/syntax").listFiles()!!.sortedBy { it.name }
-    eq("Syntax Bundle: 179 trybów", bundle.size, 179)
-    val names = bundle.map { com.code.ide.syntax.CustomModes.nameFrom(it.name)!! + ".xml" }
-    eq("Syntax Bundle: nazwa trybu = nazwa pliku (także c#)", names, bundle.map { it.name })
-    val taken = Regex("NAME=\"([^\"]+)\"").findAll(catalog).map { it.groupValues[1].lowercase() + ".xml" }.toSet() + files.map { it.name }
-    eq("Syntax Bundle: bez powtórek z APK i rare-languages", names.filter { it in taken }, emptyList<String>())
-    val globs = bundle.mapNotNull { f -> Regex("NAME=\"filenameGlob\"\\s+VALUE=\"([^\"]*)\"").find(f.readText())?.groupValues?.get(1) }
-    val p = com.code.ide.plugin.SyntaxBundle.pattern(globs.joinToString("\n") + "\n")
-    eq("Syntax Bundle: propozycja instalacji", listOf("Main.KT", "README.md", "Makefile", ".bashrc", "x.c", "a.cs", "index.html", "notatki.txt", "x.json").map { p.matcher(it).matches() }, List(6) { true } + List(3) { false })
-    fun line(name: String) = LineComments.parseMode(java.io.File(root, "$name.xml").readText()).first.let { listOf(it.line, it.start) }
-    eq("rare-languages/plsql: komentarze", line("plsql"), listOf("--", "/*"))
-    eq("rare-languages/inform: komentarz linii !, bez /* */", line("inform"), listOf("!", null))   // /* */ jest tylko w komentarzu XML
+    fun line(name: String) = LineComments.parseMode(java.io.File(root, "extra-syntax/syntax/$name.xml").readText()).first.let { listOf(it.line, it.start) }
+    eq("extra-syntax/plsql: komentarze", line("plsql"), listOf("--", "/*"))
+    eq("extra-syntax/inform: komentarz linii !, bez /* */", line("inform"), listOf("!", null))   // /* */ jest tylko w komentarzu XML
 }
 
 /** 3.2.0: Ctrl+/ bierze plik trybu z ModeProvider (od 2.0.0 wzorzec na katalog nie pasował do trybów z LABEL). */
@@ -1480,7 +1470,7 @@ fun main(args: Array<String>) {
         "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "TagUndo" to ::tagUndo,
         "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE, "Audit310" to ::audit310,
         "RepoPlugins" to ::repoPlugins, "PluginCatalog" to ::pluginCatalog, "PluginCert" to ::pluginCert,
-        "Texts" to ::texts, "RareLanguages" to ::rareLanguages, "CommentModes" to ::commentModes)
+        "Texts" to ::texts, "SyntaxExtensions" to ::syntaxExtensions, "CommentModes" to ::commentModes)
     val only = args.firstOrNull()?.split(',')
     val run = all.filter { only == null || it.first in only }
     for ((name, t) in run) {

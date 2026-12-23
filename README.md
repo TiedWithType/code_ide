@@ -107,7 +107,7 @@ If an extension has the same shortcuts as you, **Merge** keeps yours and **Repla
 <img src="docs/screenshots/plugin-download.jpg" alt="Plugin in the browser" width="190" /> <img src="docs/screenshots/plugin-install.jpg" alt="Install a plugin" width="190" /> <img src="docs/screenshots/plugin-details.jpg" alt="Installed plugin" width="190" />
 </p>
 
-Extensions made for Code IDE: [Snippet Library, Theme Collection, Google Fonts Pack, Extra Syntax, Rare languages](plugins/README.md).
+Extensions made for Code IDE: [Snippet Library, Theme Collection, Google Fonts Pack, Base Syntax, Extra Syntax](plugins/README.md).
 
 #### Your own extension (ZIP)
 **In the app, without writing files:** make your themes, snippets and code blocks, open **Settings → Extensions → Export as extension**, enter the name, author and version, select what to include and tap **Export**. You get a ZIP that anyone can import.
@@ -379,7 +379,7 @@ Gdy rozszerzenie ma takie same skróty jak Ty, **Scal** zostawia Twoje, a **Zast
 <img src="docs/screenshots/plugin-download.jpg" alt="Plugin in the browser" width="190" /> <img src="docs/screenshots/plugin-install.jpg" alt="Install a plugin" width="190" /> <img src="docs/screenshots/plugin-details.jpg" alt="Installed plugin" width="190" />
 </p>
 
-Rozszerzenia przygotowane dla Code IDE: [Snippet Library, Theme Collection, Google Fonts Pack, Extra Syntax, Rare languages](plugins/README.md#polski).
+Rozszerzenia przygotowane dla Code IDE: [Snippet Library, Theme Collection, Google Fonts Pack, Base Syntax, Extra Syntax](plugins/README.md#polski).
 
 #### Własne rozszerzenie (ZIP)
 **W aplikacji, bez pisania plików:** utwórz motywy, snippety i bloki kodu, otwórz **Ustawienia → Rozszerzenia → Eksportuj jako rozszerzenie**, wpisz nazwę, autora i wersję, zaznacz zawartość i dotknij **Eksportuj**. Powstanie ZIP, który każdy może zaimportować.

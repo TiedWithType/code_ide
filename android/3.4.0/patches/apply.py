@@ -154,11 +154,12 @@ def compiled_modes(repo_modes):
 
 
 def all_modes(repo, out):
-    """Tryby z APK i z rozszerzenia Syntax Bundle w jednym katalogu ze wspólnym `catalog` (testy: tryby korzystają z siebie nawzajem)."""
+    """Tryby z APK i z rozszerzeń Base Syntax i Extra Syntax w jednym katalogu ze wspólnym `catalog` (testy: tryby korzystają z siebie nawzajem)."""
     from xml.sax.saxutils import quoteattr
     import json
-    shutil.copytree(repo/'assets/syntax/modes', out); d = repo/'plugins/syntax/syntax-bundle'; rows = ''
-    for label, f in json.loads((d/'manifest.json').read_text(encoding='utf-8'))['syntax'].items():
+    shutil.copytree(repo/'assets/syntax/modes', out); rows = ''
+    for d, label, f in [(d, *i) for d in (repo/'plugins/syntax/base-syntax', repo/'plugins/syntax/extra-syntax')
+                        for i in json.loads((d/'manifest.json').read_text(encoding='utf-8'))['syntax'].items()]:
         assert not (out/f).exists(), f
         shutil.copy(d/'syntax'/f, out/f)
         p = {x.get('NAME'): x.get('VALUE') for x in ET.parse(out/f).findall('PROPS/PROPERTY')}
@@ -254,7 +255,7 @@ def unpack_modes(b):
 
 def plugins_pack(R, repo):
     """3.0.0: motyw aplikacji (assets/themes/01.json) i pluginy wbudowane (assets/plugins/<nazwa>/: manifest.json + pliki jak w ZIP-ie)
-    w jednym pliku assets/plugins.bin (plugin/Plugins.kt). Nazwy i pliki 02–18 motywów są stałe: po nich przenosi się wybór z 2.x."""
+    w jednym pliku assets/plugins.bin (plugin/Plugins.kt). Nazwy są częścią zapisanych odwołań (Plugins.renamed)."""
     import json
     files = {'theme.json': (repo/'assets/themes/01.json').read_bytes()}
     for d in sorted((repo/'assets/plugins').iterdir()):
@@ -264,7 +265,7 @@ def plugins_pack(R, repo):
         assert listed == {str(f.relative_to(d)) for f in d.rglob('*') if f.is_file()} - {'manifest.json'}, f'{d.name}: pliki spoza manifestu albo brak pliku'
         for f in ['manifest.json', *sorted(listed)]:
             files[f'{d.name}/{f}'] = json.dumps(json.loads((d/f).read_text(encoding='utf-8')), ensure_ascii=False, separators=(',', ':')).encode()
-        files[f'{d.name}/manifest.json'] = files[f'{d.name}/manifest.json'].replace(b'@VERSION@', VERSION.encode())   # PLUG-VER
+        files[f'{d.name}/manifest.json'] = files[f'{d.name}/manifest.json'].replace(b'@VERSION@', VERSION.encode()).replace(b'@THEMES@', str(len(listed)).encode())
     shutil.rmtree(R/'assets/themes', ignore_errors=True)
     out = R/'assets/plugins.bin'; out.write_bytes(pack_files(files, first=('theme.json',)))
     assert unpack_modes(out.read_bytes()) == files
@@ -420,15 +421,6 @@ def modes_pack(R, repo):
     d = R/'assets/syntax/modes.bin'; assert d.exists(), 'baza bez modes.bin'
     before = d.stat().st_size; modes = compiled_modes(repo/'assets/syntax/modes'); d.write_bytes(pack_modes(modes))
     print(f'  składnia: {len(modes)} trybów → modes.bin ({before} → {d.stat().st_size} B)')
-    (R/'assets/syntax/bundle.txt').write_text(bundle_globs(repo), encoding='utf-8')
-
-
-def bundle_globs(repo):
-    """Nazwy plików, które koloruje rozszerzenie Syntax Bundle (glob trybu w linii): przy ich otwarciu aplikacja proponuje instalację (SyntaxBundle.kt)."""
-    d = repo/'plugins/syntax/syntax-bundle/syntax'
-    globs = [p.get('VALUE') for f in sorted(d.glob('*.xml')) for p in ET.fromstring(f.read_bytes()).findall('PROPS/PROPERTY') if p.get('NAME') == 'filenameGlob']
-    assert len(globs) > 150 and not any(g.startswith('(re)') or '\n' in g for g in globs), 'Syntax Bundle: globy'
-    return '\n'.join(globs) + '\n'
 
 
 def help_version(R):

@@ -22,7 +22,6 @@
   <MODE NAME="SCSS" LABEL="SCSS" FILE="scss.xml" FILE_NAME_GLOB="*.scss"/>
   <MODE NAME="SVELTE" LABEL="Svelte" FILE="svelte.xml" FILE_NAME_GLOB="*.svelte"/>
   <MODE NAME="TEXT" LABEL="Text" FILE="text.xml" FILE_NAME_GLOB="*.txt"/>
-  <MODE NAME="TRANSACTSQL" LABEL="Transact-SQL" FILE="tsql.xml"/>
   <MODE NAME="TSX" LABEL="TSX" FILE="tsx.xml" FILE_NAME_GLOB="*.tsx"/>
   <MODE NAME="TYPESCRIPT" LABEL="TypeScript" FILE="typescript.xml" FILE_NAME_GLOB="*.{ts,mts,cts}"/>
   <MODE NAME="VBSCRIPT" LABEL="VBScript" FILE="vbscript.xml" FILE_NAME_GLOB="*.{vbs,vbe}"/>

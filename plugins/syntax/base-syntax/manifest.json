@@ -1,5 +1,5 @@
 {
- "name": "Syntax Bundle",
+ "name": "Base Syntax",
  "author": "Code IDE",
  "version": "1.0",
  "description": "179 languages that were built in up to Code IDE 3.3.0: Kotlin, Java, C, C++, C#, PHP, Go, Rust, Swift, SQL, Markdown, YAML, TOML, Shell and more",

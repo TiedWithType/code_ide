@@ -1,10 +1,6 @@
 {
  "name": "Plex Dusk",
  "author": "Code IDE",
- "fonts": [
-  "IBM Plex Mono",
-  "Fantasque Sans Mono"
- ],
  "background": "#1A1523",
  "colors": {
   "NULL": "#D1C8DA",

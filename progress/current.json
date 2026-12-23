@@ -62,8 +62,8 @@
   "release": "3.4.0"
  },
  "step_10": {
-  "desc": "PLUG-MIN (3.4.0): zasoby ładowane przez pluginy minifikowane (JSON, XML), czcionki odchudzane – parametrami API, jeśli pozwala, albo po stronie repozytorium skryptem w Pythonie (razem z sign.py) || zrobione: sign.py robi pack.zip (JSON/XML bez komentarzy i wcięć, --slim-fonts dla plików czcionek), aplikacja pobiera jeden plik z SHA-256; czcionki Google z parametrem text= (tylko potrzebne znaki); czeka na test na telefonie (27)",
-  "done": false,
+  "desc": "PLUG-MIN (3.4.0): zasoby ładowane przez pluginy minifikowane (JSON, XML), czcionki odchudzane – parametrami API, jeśli pozwala, albo po stronie repozytorium skryptem w Pythonie (razem z sign.py) || zrobione: sign.py robi pack.zip (JSON/XML bez komentarzy i wcięć, --slim-fonts dla plików czcionek), aplikacja pobiera jeden plik z SHA-256; czcionki Google z parametrem text= (tylko potrzebne znaki); potwierdzone na telefonie 2026-12-23 (27)",
+  "done": true,
   "source": "owner 2026-12-22 (rozszerzenie 3.4.0, punkty 3-5)",
   "release": "3.4.0"
  },
@@ -74,20 +74,20 @@
   "release": "3.4.0"
  },
  "step_12": {
-  "desc": "SYNTAX-BUNDLE (3.4.0): składnie spoza rodziny web wyjęte z APK do rozszerzenia Syntax Bundle (plugins/syntax/syntax-bundle, 179 trybów, do pobrania z repozytorium); aplikacja proponuje instalację przy otwarciu takiego pliku; Transact-SQL zostaje w APK dla ColdFusion z Rare languages || kod gotowy, czeka na test na telefonie (21-23)",
-  "done": false,
+  "desc": "SYNTAX-BUNDLE (3.4.0): składnie spoza rodziny web wyjęte z APK do rozszerzenia Syntax Bundle (plugins/syntax/syntax-bundle, 179 trybów, do pobrania z repozytorium); aplikacja proponuje instalację przy otwarciu takiego pliku; Transact-SQL zostaje w APK dla ColdFusion z Rare languages || potwierdzone na telefonie 2026-12-23 (21–23)",
+  "done": true,
   "source": "owner 2026-12-23",
   "release": "3.4.0"
  },
  "step_13": {
-  "desc": "EXT-UI (3.4.0): jeden przełącznik (lista główna), szczegóły rozszerzenia w kartach z ikonami i usuwaniem przed zawartością, okna w formie kart (wspólny widok), ikony edytowalny/tylko do odczytu przy motywach || kod gotowy, czeka na test na telefonie (24-25)",
-  "done": false,
+  "desc": "EXT-UI (3.4.0): jeden przełącznik (lista główna), szczegóły rozszerzenia w kartach z ikonami i usuwaniem przed zawartością, okna w formie kart (wspólny widok), ikony edytowalny/tylko do odczytu przy motywach || potwierdzone na telefonie 2026-12-23 (24–25)",
+  "done": true,
   "source": "owner 2026-12-23",
   "release": "3.4.0"
  },
  "step_14": {
-  "desc": "EXT-FLAGS (3.4.0): canDelete i canDisable zamiast dotychczasowej flagi wbudowanych rozszerzeń; obie false dla Code IDE Themes i Fonts; z obcych ZIP-ów ignorowane || kod gotowy, czeka na test na telefonie (26)",
-  "done": false,
+  "desc": "EXT-FLAGS (3.4.0): canDelete i canDisable zamiast dotychczasowej flagi wbudowanych rozszerzeń; obie false dla Code IDE Themes i Fonts; z obcych ZIP-ów ignorowane || potwierdzone na telefonie 2026-12-23 (26)",
+  "done": true,
   "source": "owner 2026-12-23",
   "release": "3.4.0"
  },
@@ -97,5 +97,17 @@
   "source": "owner 2026-12-23",
   "release": "3.4.0"
  },
- "progress": 75
+ "step_16": {
+  "desc": "EXT-NAMES (3.4.0): Embedded Themes (13 motywów) i Embedded Fonts, 4 podobne motywy do Theme Collection 1.1 (z czcionek tylko Fira Code), Syntax Bundle → Base Syntax, Rare languages + Transact-SQL → Extra Syntax 2.0, przeniesienie zapisanych odwołań || kod gotowy, czeka na test na telefonie (28, 31, 32)",
+  "done": false,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "step_17": {
+  "desc": "EXT-UI2 (3.4.0): szczegóły rozszerzenia bez ikon motywów i opisów czcionek, snippety i bloki z samą liczbą; jednorazowe okno o Base Syntax zamiast propozycji przy pliku || kod gotowy, czeka na test na telefonie (29, 30)",
+  "done": false,
+  "source": "owner 2026-12-23",
+  "release": "3.4.0"
+ },
+ "progress": 89
 }
