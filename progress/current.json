@@ -98,16 +98,16 @@
   "release": "3.4.0"
  },
  "step_16": {
-  "desc": "EXT-NAMES (3.4.0): Embedded Themes (13 motywów) i Embedded Fonts, 4 podobne motywy do Theme Collection 1.1 (z czcionek tylko Fira Code), Syntax Bundle → Base Syntax, Rare languages + Transact-SQL → Extra Syntax 2.0, przeniesienie zapisanych odwołań || kod gotowy, czeka na test na telefonie (28, 31, 32)",
-  "done": false,
+  "desc": "EXT-NAMES (3.4.0): Embedded Themes (13 motywów) i Embedded Fonts, 4 podobne motywy do Theme Collection 1.1 (z czcionek tylko Fira Code), Syntax Bundle → Base Syntax, Rare languages + Transact-SQL → Extra Syntax 2.0, przeniesienie zapisanych odwołań || potwierdzone na telefonie 2026-12-23 (28, 31, 32)",
+  "done": true,
   "source": "owner 2026-12-23",
   "release": "3.4.0"
  },
  "step_17": {
-  "desc": "EXT-UI2 (3.4.0): szczegóły rozszerzenia bez ikon motywów i opisów czcionek, snippety i bloki z samą liczbą; jednorazowe okno o Base Syntax zamiast propozycji przy pliku || kod gotowy, czeka na test na telefonie (29, 30)",
-  "done": false,
+  "desc": "EXT-UI2 (3.4.0): szczegóły rozszerzenia bez ikon motywów i opisów czcionek, snippety i bloki z samą liczbą; jednorazowe okno o Base Syntax zamiast propozycji przy pliku || potwierdzone na telefonie 2026-12-23 (29, 30)",
+  "done": true,
   "source": "owner 2026-12-23",
   "release": "3.4.0"
  },
- "progress": 89
+ "progress": 100
 }
