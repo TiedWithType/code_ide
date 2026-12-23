@@ -44,8 +44,8 @@
   "release": "3.4.0"
  },
  "step_7": {
-  "desc": "PLUG-UI (3.4.0): audyt i raport – pluginy zmieniające wygląd całej aplikacji (czcionka, ikony, kolory, ikona aplikacji); obecny wygląd jako wbudowany plugin bez możliwości wyłączenia (persist: true); propozycje rozwiązań i szacunek kosztu rozmiaru APK; wdrożenie po wyborze właściciela || raport wysłany 2026-12-22 (Audyt-pluginy-wygladu-3.4.0-raport.md): polecany wariant B (ResourcesLoader, ok. +6 KB APK), ikona aplikacji pominięta; czeka na decyzję",
-  "done": false,
+  "desc": "PLUG-UI (3.4.0): audyt i raport – pluginy zmieniające wygląd całej aplikacji (czcionka, ikony, kolory, ikona aplikacji); obecny wygląd jako wbudowany plugin bez możliwości wyłączenia (persist: true); propozycje rozwiązań i szacunek kosztu rozmiaru APK; wdrożenie po wyborze właściciela || raport wysłany 2026-12-22 (Audyt-pluginy-wygladu-3.4.0-raport.md): polecany wariant B (ResourcesLoader, ok. +6 KB APK), ikona aplikacji pominięta; właściciel 2026-12-23: rezygnujemy z podmiany zasobów, bez wdrożenia",
+  "done": true,
   "source": "owner 2026-12-22 (rozszerzenie 3.4.0)",
   "release": "3.4.0"
  },
@@ -73,5 +73,5 @@
   "source": "owner 2026-12-22",
   "release": "3.4.0"
  },
- "progress": 83
+ "progress": 92
 }
