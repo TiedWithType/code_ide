@@ -55,3 +55,4 @@
 54|ok|3.4.0|edytory|Wpis zapisany bez grupy trafia do „Ogólne”; tę grupę można usunąć i nazwać inaczej, a wpisane „Ogólne” nie tworzy drugiej
 55|ok|3.4.0|edytory|Strzałka języka i grupy obraca się przy rozwijaniu i zwijaniu, przycisk dzielony pojawia się płynnie
 56|n|3.4.0|motywy|Wybierz motyw: Tokyo Night jest pierwszy w Embedded Themes (bez osobnej grupy Code IDE), z ikoną tylko do odczytu; po aktualizacji z 3.3.0 wybrany wcześniej motyw zostaje; Stwórz motyw nadal pozwala wziąć Tokyo Night jako podstawę
+57|n|3.4.0|rozszerzenia|Tylko jeśli masz Rare languages: Przeglądaj rozszerzenia (repozytorium testowe włączone, Code IDE wyłączone) → Extra Syntax 2.0 → Pobierz; okno instalacji pisze, że zastąpi Rare languages, a po instalacji Rare languages znika z listy
