@@ -1,5 +1,5 @@
 # Podpis rozszerzeń: zmiana w extensions/ na `main` → sign.py pakuje, zapisuje files.json i podpisuje kluczem z sekretów
-# CODE_IDE_KEY i CODE_IDE_CERT (base64), a wynik wraca na `main`. Commit z GITHUB_TOKEN nie uruchamia workflow, więc nie ma pętli.
+# CODE_IDE_KEY i CODE_IDE_CERT (treść PEM albo base64), a wynik wraca na `main`. Commit z GITHUB_TOKEN nie uruchamia workflow, więc nie ma pętli.
 # Testy wydania porównują podpis z plikami: przed wypchnięciem wydania rozszerzenia muszą być już podpisane.
 name: extensions
 on:

@@ -7,7 +7,7 @@ Each signed list has a higher "serial" (time of signing): the app refuses a list
   python3 sign.py --key PATH/code_ide.key    after every change; keep the key outside the repository
   python3 sign.py --key … --slim-fonts       also cut the fonts in the packs down to Latin, Greek, Cyrillic, symbols and
                                              Powerline icons (pip install fonttools); the font files next to the manifest stay as they are
-  CODE_IDE_KEY, CODE_IDE_CERT (environment)  base64 of the key and of code_ide.crt, instead of --key – for GitHub Actions secrets;
+  CODE_IDE_KEY, CODE_IDE_CERT (environment)  text (or its base64) of the key and of code_ide.crt, instead of --key – for GitHub Actions secrets;
                                              the certificate is written to code_ide.crt
   python3 sign.py --check                    only check that the packs, files.json and its signature are up to date
 """
@@ -144,8 +144,8 @@ def secret(name, label):
     BEGIN and END lines), or the PEM itself. Its content never goes to the output."""
     text = os.environ.get(name, '').strip()
     if not text: return None
-    if text.startswith('-----BEGIN '): return text.encode() + b'\n'
-    try: data = base64.b64decode(''.join(text.split()), validate=True)
+    body = re.sub(r'-----[A-Z ]+-----', '', text)   # line breaks may be lost when the text is pasted
+    try: data = base64.b64decode(''.join(body.split()), validate=True)
     except (binascii.Error, ValueError): sys.exit(f'{name}: not base64')
     if data.lstrip().startswith(b'-----BEGIN '): return data
     if data[:1] != b'\x30': sys.exit(f'{name}: base64, but not of a PEM or DER file')

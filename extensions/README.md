@@ -148,7 +148,7 @@ openssl x509 -in extensions/code_ide.crt -noout -fingerprint -sha256
 
 4. Commit all of it except the key. For an update change the files, raise `version` in the manifest and run `sign.py` again.
 
-**Signing in GitHub Actions:** save the base64 of the key and of the certificate (`base64 -w0 FILE`) as the repository secrets `CODE_IDE_KEY` and `CODE_IDE_CERT`, pass them to a step as environment variables and run `python3 extensions/sign.py` without `--key`. Example: [`extensions.yml`](../.github/workflows/extensions.yml).
+**Signing in GitHub Actions:** save the text of the key and of the certificate (whole files, or their base64) as the repository secrets `CODE_IDE_KEY` and `CODE_IDE_CERT`, pass them to a step as environment variables and run `python3 extensions/sign.py` without `--key`. Example: [`extensions.yml`](../.github/workflows/extensions.yml).
 
 **Up to Code IDE 3.4.0 the folder was called `plugins/`** and the certificate had to be named `CN=Code IDE plugins`. From 3.5.0 the app looks in `extensions/`: rename the folder and sign again. For users of older versions keep a signed copy in `plugins/` for some time.
 
@@ -226,7 +226,7 @@ openssl x509 -in extensions/code_ide.crt -noout -fingerprint -sha256
 
 4. Dodaj do repozytorium wszystko oprócz klucza. Aktualizacja: zmień pliki, podnieś `version` w manifeście i ponownie uruchom `sign.py`.
 
-**Podpis w GitHub Actions:** zapisz klucz i certyfikat w base64 (`base64 -w0 PLIK`) jako sekrety repozytorium `CODE_IDE_KEY` i `CODE_IDE_CERT`, przekaż je do kroku jako zmienne środowiskowe i uruchom `python3 extensions/sign.py` bez `--key`. Przykład: [`extensions.yml`](../.github/workflows/extensions.yml).
+**Podpis w GitHub Actions:** zapisz treść klucza i certyfikatu (całe pliki albo ich base64) jako sekrety repozytorium `CODE_IDE_KEY` i `CODE_IDE_CERT`, przekaż je do kroku jako zmienne środowiskowe i uruchom `python3 extensions/sign.py` bez `--key`. Przykład: [`extensions.yml`](../.github/workflows/extensions.yml).
 
 **Do Code IDE 3.4.0 folder nazywał się `plugins/`**, a certyfikat musiał mieć nazwę `CN=Code IDE plugins`. Od 3.5.0 aplikacja szuka w `extensions/`: zmień nazwę folderu i podpisz ponownie. Dla użytkowników starszych wersji zostaw na jakiś czas podpisaną kopię w `plugins/`.
 

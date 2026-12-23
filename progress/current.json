@@ -12,34 +12,34 @@
   "source": "owner 2026-12-23"
  },
  "step_2": {
-  "desc": "EXT-PATH: rozszerzenia w folderze `extensions` zamiast `plugins` (repo, skrypt, testy, dokumentacja, adresy w aplikacji: PluginCatalog.DEFAULT, FILE, address). CN certyfikatu bez ograniczeń (PluginCert.NAME); pozostałe kontrole certyfikatu i podpisu zostają. Uwaga: 3.3.0 i 3.4.0 mają na stałe adres plugins/config.json na main, CN „Code IDE plugins” i odcisk oficjalnego certyfikatu – podpisana kopia w plugins/ zostaje na jedno wydanie (decyzja właściciela), potem do usunięcia; zapisane w aplikacji adresy repozytoriów trzeba przenieść",
-  "done": false,
+  "desc": "EXT-PATH: rozszerzenia w folderze `extensions` zamiast `plugins` (repo, skrypt, testy, dokumentacja, adresy w aplikacji: PluginCatalog.DEFAULT, FILE, address). CN certyfikatu bez ograniczeń (PluginCert.NAME); pozostałe kontrole certyfikatu i podpisu zostają. Uwaga: 3.3.0 i 3.4.0 mają na stałe adres plugins/config.json na main, CN „Code IDE plugins” i odcisk oficjalnego certyfikatu – podpisana kopia w plugins/ zostaje na jedno wydanie (decyzja właściciela), potem do usunięcia; zapisane w aplikacji adresy repozytoriów trzeba przenieść || zrobione: APK 3.5.0_revision-9c552839, na telefonie sprawdzone przez właściciela",
+  "done": true,
   "source": "owner 2026-12-23"
  },
  "step_3": {
-  "desc": "EXT-SIZE: rozmiar pack.bin (tyle pobiera aplikacja) w files.json i w podglądzie rozszerzenia, w osobnej linii (nie na liście, patrz EXT-CARD)",
-  "done": false,
+  "desc": "EXT-SIZE: rozmiar pack.bin (tyle pobiera aplikacja) w files.json i w podglądzie rozszerzenia, w osobnej linii (nie na liście, patrz EXT-CARD) || zrobione: APK 3.5.0_revision-9c552839, na telefonie sprawdzone przez właściciela",
+  "done": true,
   "source": "owner 2026-12-23"
  },
  "step_4": {
-  "desc": "EXT-META: config.json i files.json: name „Code IDE Extensions”, description „Official Code IDE extensions”, signature „TiedWithType” (decyzja właściciela; na main już wpisane i podpisane, zostaje przenieść do extensions/)",
-  "done": false,
+  "desc": "EXT-META: config.json i files.json: name „Code IDE Extensions”, description „Official Code IDE extensions”, signature „TiedWithType” (decyzja właściciela; na main już wpisane i podpisane, zostaje przenieść do extensions/) || zrobione: APK 3.5.0_revision-9c552839, na telefonie sprawdzone przez właściciela",
+  "done": true,
   "source": "owner 2026-12-23"
  },
  "step_5": {
-  "desc": "EXT-COUNT: liczba przed nazwą, z odmianą: 1 rozszerzenie, 2 rozszerzenia, 5 rozszerzeń (EN: 1 extension, 5 extensions); tak samo pozostałe liczniki w tym stylu (np. błędne wpisy)",
-  "done": false,
+  "desc": "EXT-COUNT: liczba przed nazwą, z odmianą: 1 rozszerzenie, 2 rozszerzenia, 5 rozszerzeń (EN: 1 extension, 5 extensions); tak samo pozostałe liczniki w tym stylu (np. błędne wpisy) || zrobione: APK 3.5.0_revision-9c552839, na telefonie sprawdzone przez właściciela",
+  "done": true,
   "source": "owner 2026-12-23"
  },
  "step_6": {
-  "desc": "EXT-LIST: ekran Repozytoria – na liście tylko nazwa i opis; podpis autora i liczba rozszerzeń w podglądzie repozytorium",
-  "done": false,
+  "desc": "EXT-LIST: ekran Repozytoria – na liście tylko nazwa i opis; podpis autora i liczba rozszerzeń w podglądzie repozytorium || zrobione: APK 3.5.0_revision-9c552839, na telefonie sprawdzone przez właściciela",
+  "done": true,
   "source": "owner 2026-12-23"
  },
  "step_7": {
-  "desc": "EXT-CARD: karta rozszerzenia na liście – tylko nazwa i opis; pozostałe dane w podglądzie, dodatkowo rozmiar pack.bin danego rozszerzenia (EXT-SIZE)",
-  "done": false,
+  "desc": "EXT-CARD: karta rozszerzenia na liście – tylko nazwa i opis; pozostałe dane w podglądzie, dodatkowo rozmiar pack.bin danego rozszerzenia (EXT-SIZE) || zrobione: APK 3.5.0_revision-9c552839, na telefonie sprawdzone przez właściciela",
+  "done": true,
   "source": "owner 2026-12-23"
  },
- "progress": 0
+ "progress": 75
 }
