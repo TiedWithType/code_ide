@@ -153,8 +153,7 @@ class Document private constructor() : Serializable {
     fun save(context: Context, unused: Boolean) {
         val target = File(mFile!!.localPath!!)
         val charset = DocumentIo.charsetName(encodingJavaName!!)
-        val pref = Prefs.of(context).getString(LineBreaks.PREF, null)
-        val breaks = LineBreaks.resolve(pref) { lineBreak ?: LineBreaks.of(target, charset) }
+        val breaks = lineBreak ?: LineBreaks.of(target, charset) ?: LineBreaks.LINUX
         // 2.0.0: written to a temp file next to the target and renamed (a failed save keeps the old file)
         DocumentIo.writeAtomically(target) { out ->
             out.write(DocumentIo.bomBytes(bom))
@@ -162,7 +161,7 @@ class Document private constructor() : Serializable {
             DocumentStreamWriter.write(text, writer, breaks)
             writer.flush()
         }
-        lineBreak = breaks   // takie ma teraz plik
+        lineBreak = breaks
     }
 
     // --- text, selection, undo --------------------------------------------------------------------------------

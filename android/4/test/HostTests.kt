@@ -687,7 +687,7 @@ fun largeFiles() {
     buf3()
 }
 
-/** EOL1: „jak w pliku” – odczyt i zapis bez zmian oddaje te same bajty; wymuszenie i karta bez zapamiętanych końców linii. */
+/** EOL1: odczyt i zapis bez zmian oddaje te same bajty i karta bez zapamiętanych końców linii. */
 private fun lineBreaks() {
     val B = com.code.ide.document.LineBreaks
     fun read(t: String, cs: String = "UTF-8"): Pair<String, String> {
@@ -700,20 +700,17 @@ private fun lineBreaks() {
     for (cs in listOf("UTF-8", "UTF-16LE")) for (eol in listOf("\n", "\r\n", "\r"))
         for (t in listOf("a${eol}b", "a$eol$eol", eol, "$long${eol}b$eol", "$long$long$eol", "ż$eol")) {
             val (text, own) = read(t, cs)
-            eq("EOL1: zapis = plik ($cs, ${eol.length}, ${t.length})", write(text, B.resolve(null) { own }), t)
+            eq("EOL1: zapis = plik ($cs, ${eol.length}, ${t.length})", write(text, own), t)
         }
     eq("EOL1: bez końców linii → LF", listOf(read("abc").second, read("").second), listOf(B.LINUX, B.LINUX))
     eq("EOL1: przeważające", listOf(read("a\r\nb\r\nc\n").second, read("a\r\nb\nc\n").second, read("a\r\nb\n").second, read("a\rb\rc\n").second),
         listOf(B.WINDOWS, B.LINUX, B.LINUX, B.MAC))
-    eq("EOL1: ustawienie", listOf(null, "auto", "linux", "lf", "windows", "mac").map { p -> B.resolve(p) { B.WINDOWS } },
-        listOf(B.WINDOWS, B.WINDOWS, B.WINDOWS, B.LINUX, B.WINDOWS, B.MAC))
-    eq("EOL1: wymuszenie nie czyta pliku", B.resolve("mac") { error("odczyt") }, B.MAC)
     val f = java.io.File.createTempFile("eol", ".txt")
     try {
-        f.writeText("a\r\nb\r\n"); eq("EOL1: stara karta – z pliku", B.resolve(null) { B.of(f, "UTF-8") }, B.WINDOWS)
+        f.writeText("a\r\nb\r\n"); eq("EOL1: stara karta – z pliku", B.of(f, "UTF-8"), B.WINDOWS)
         f.writeText(""); eq("EOL1: stara karta – pusty plik", B.of(f, "UTF-8"), B.LINUX)
     } finally { f.delete() }
-    eq("EOL1: stara karta – brak pliku", B.resolve(null) { B.of(f, "UTF-8") }, B.LINUX)
+    eq("EOL1: stara karta – brak pliku", B.of(f, "UTF-8"), null)
 }
 
 /** BUF3: blokowy odczyt, współdzielenie tekstu Document ↔ PieceTableEditable, LineIndex blokami, plik wymiany. */

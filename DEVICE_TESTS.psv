@@ -34,3 +34,4 @@
 33|n|4|Dodatkowe klawisze|Bez akcji edycji (Ustawienia) dziesięć symboli mieści się w całości; po obrocie ekranu szerokość klawiszy się dopasowuje
 34|n|4|Edytor|Ikona × zamykania pliku w górnym pasku (zniknęła w buildzie ac7168a5) jest widoczna i działa
 35|n|4|Emmet|Lista podpowiedzi jak reszta aplikacji: pozycje w kartach na ciemnym tle, tytuł w kolorze wiodącym, fala dotyku ikon w kole; zamknięcie klawiatury chowa listę (dotąd zostawała na środku ekranu)
+36|n|4|Ustawienia|Edytor → Wcięcia: bez „Końce linii”; plik z CR+LF po edycji i zapisie nadal ma CR+LF, nowy plik ma LF

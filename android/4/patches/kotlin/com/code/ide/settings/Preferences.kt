@@ -1,7 +1,6 @@
 package com.code.ide.settings
 
 import com.code.ide.ui.Screen
-import com.code.ide.document.LineBreaks
 import com.code.ide.textops.Indents
 import com.code.ide.update.Updater
 import com.code.ide.ui.Ui
@@ -192,9 +191,6 @@ class Preferences : Screen() {
         switch("ic_set_space", "spaceTab", false, "pref_space_tab", "pref_space_tab_active", "pref_space_tab_inactive")
         number("spaceTabSize", "2", "pref_space_tab_size", "pref_space_tab_size",
             dependsOn = "spaceTab", digits = 1, icon = "ic_set_indent", note = "${Indents.MIN}–${Indents.MAX}")
-        choice(LineBreaks.PREF, LineBreaks.AUTO, "pref_line_break",
-            arrayOf(t("pref_line_break_auto"), "LF (Linux, Android)", "CR+LF (Windows)", t("pref_line_break_cr")),
-            arrayOf(LineBreaks.AUTO, LineBreaks.LF, LineBreaks.WINDOWS, LineBreaks.MAC), icon = "ic_set_line_break")
         header("pref_group_limits")
         number("undoLevel", "100", "pref_undo_level", "pref_undo_level", icon = "undo", note = t("pref_undo_level_summary"))
         number("highlightSize", "50", "pref_highlight_size", "pref_highlight_size", icon = "ic_set_speed", note = t("pref_highlight_size_summary"))
