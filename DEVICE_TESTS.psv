@@ -19,3 +19,8 @@
 18|n|3.5.0|KEYS|Dodatkowe klawisze: zaokrąglenie, odstępy u góry, u dołu i po prawej, ta sama wysokość po obrocie ekranu, przewijanie do ostatniego klawisza; działają też z wyłączonym wierszem akcji
 19|n|3.5.0|KEYS|Przytrzymanie klawisza z wariantami (np. #): karta z zaokrągleniem, wybór wstawia znak, zamyka ją krzyżyk albo dotknięcie wiersza
 20|n|3.5.0|COMPAT|Po aktualizacji: motyw, czcionka, foldery, snippety, rozszerzenia i skróty na ekranie głównym zostają; w Kroju czcionki domyślna nazywa się „Systemowa”
+21|n|3.5.0|NOTICE|Powiadomienie ma szerokość tekstu (krótki – wąska karta na środku, długi – do marginesów, przycisk się mieści), wysuwa się z dołu i tam się chowa; z klawiaturą i dodatkowymi klawiszami wysuwa się znad nich
+22|n|3.5.0|CLOSE|Zamknięcie karty: „Zamknięto plik …” z nazwą zamkniętego pliku; „Zapisz” w pytaniu o zmiany: „Zapisano i zamknięto plik …”
+23|n|3.5.0|CLOSE|Tylko pusta karta bez pliku: przycisk zamykania wyszarzony (Ctrl+W nic nie robi); aktywny po wpisaniu tekstu, otwarciu pliku albo drugiej karcie, znów nieaktywny po skasowaniu całego tekstu
+24|n|3.5.0|COLORS|Kolory dodatkowych klawiszy (neutralne tło, wciśnięty w kolorze wiodącym, warianty odróżniają się od karty) i jaśniejszy tekst drugorzędny (opisy, nieaktywne karty)
+25|n|3.5.0|COMPAT|Rozszerzenia i eksport bez sekcji „Zaimportowane wcześniej”; eksport motywu z czcionką z rozszerzenia działa

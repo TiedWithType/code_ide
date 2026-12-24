@@ -20,7 +20,6 @@ import com.code.ide.storage.UriBridge
 import com.code.ide.syntax.CustomModes
 import com.code.ide.syntax.ModeProvider
 import com.code.ide.theme.Theme
-import com.code.ide.theme.ThemeFonts
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.ListRows
 import com.code.ide.ui.Ui
@@ -46,8 +45,6 @@ class PluginExportActivity : FileTransferActivity() {
 
     private lateinit var themes: List<Theme>
     private lateinit var snippets: SnippetData
-    private lateinit var fonts: List<File>
-    private lateinit var modes: List<Pair<CustomModes.Entry, File>>
 
     override val prefix = "plugin_export_"
     private val zip get() = File(cacheDir, "plugin-export.zip")
@@ -56,9 +53,6 @@ class PluginExportActivity : FileTransferActivity() {
         super.onCreate(state)
         themes = Theme.own(this)
         snippets = EmmetSnippets.load(this)
-        val owned = ThemeFonts.allOwned(this)   // czcionki z paczek motywów idą razem z motywem
-        fonts = CustomFonts.list(this).filter { it !in owned }.map { File(CustomFonts.dir(this), it) }
-        modes = CustomModes.list(this).distinctBy { it.name }.map { it to File(CustomModes.dir(this), "${it.name}.xml") }.filter { it.second.isFile }
 
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(8), 0, dp(8)) }
         val sections = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -76,8 +70,6 @@ class PluginExportActivity : FileTransferActivity() {
         everything = preset == null
         section(t("themes"), themes.map { Triple(THEME + it.ref, it.name, it.author) })
         section(t("snippets"), listOfNotNull(count(SNIPPETS, "snip_section_emmet", SnippetData.KIND_EMMET), count(BLOCKS, "snip_section_blocks", SnippetData.KIND_TEXT)))
-        section(AppUi.text(this, "plugin_legacy"), fonts.map { Triple(FONT + it.name, CustomFonts.label(it.name), t("font")) } +
-            modes.map { (e, _) -> Triple(MODE + e.name, e.label, listOf(t("syntax"), e.glob, e.firstLine).filter { it.isNotEmpty() }.joinToString(" · ")) })
         checked.retainAll(all)   // element mógł zniknąć przed odtworzeniem ekranu
 
         val root = page(ScrollView(this).apply { addView(content) })
@@ -157,17 +149,15 @@ class PluginExportActivity : FileTransferActivity() {
         prefs().edit().putString(PREF_AUTHOR, head.author).apply()
         val items = PluginExport.Items(
             themes.filter { THEME + it.ref in checked }.map { it.data(it.name, it.author) },
-            snippets.takeIf { SNIPPETS in checked }, snippets.takeIf { BLOCKS in checked },
-            fonts.filter { FONT + it.name in checked }, modes.filter { MODE + it.first.name in checked })
+            snippets.takeIf { SNIPPETS in checked }, snippets.takeIf { BLOCKS in checked })
         busy(true)
         val app = applicationContext
         val target = zip
         Thread({
             val result: Any = try {
                 val builtin = FontUtils.builtinNames(app)
-                val user = CustomFonts.dir(app).listFiles { f -> f.isFile && !f.name.startsWith(".") }.orEmpty().sortedBy { it.name.lowercase() }
                 val built = PluginExport.build(head, items, builtin) { entry ->
-                    PluginExport.fontSource(entry, builtin, user) { n ->
+                    PluginExport.fontSource(entry, builtin) { n ->
                         (if (n.startsWith(Plugins.PREFIX)) n else Plugins.fontNamed(app, n))?.let { Plugins.fontSource(app, it) }
                     }
                 }
@@ -230,14 +220,10 @@ class PluginExportActivity : FileTransferActivity() {
             "themes" -> t("limit_themes", PluginArchive.MAX_THEMES)
             "fonts" -> t("limit_fonts", PluginArchive.MAX_FONTS)
             "font_size" -> t("limit_font_size", e.file.substringAfter('/'), PluginArchive.MAX_FONT_BYTES shr 20)
-            "syntax" -> t("limit_syntax", CustomModes.MAX_MODES)
-            "syntax_size" -> t("limit_syntax_size", e.file.substringAfter('/'), CustomModes.MAX_BYTES / 1024)
             "snippets", "snippets_size", "snippets_total" -> t("limit_snippets", SnippetData.MAX_SNIPPETS)
             else -> t("limit_size", PluginArchive.MAX_ZIP shr 20)
         }
         "font_bad" -> t("err_font", e.file.substringAfter('/'))
-        "mode_builtin" -> t("err_mode_builtin", e.detail)
-        "mode_bad", "name_bad" -> t("err_mode", e.file.substringAfter('/'), e.detail.ifEmpty { t("err_mode_name") })
         "manifest_empty" -> t("none")
         else -> t("err_other", listOf(e.key, e.file, e.detail).filter { it.isNotEmpty() }.joinToString(" · "))
     }
@@ -255,8 +241,6 @@ class PluginExportActivity : FileTransferActivity() {
         private const val THEME = "theme:"
         private const val SNIPPETS = "snippets"
         private const val BLOCKS = "blocks"
-        private const val FONT = "font:"
-        private const val MODE = "mode:"
         private const val STATE_NAME = "name"
         private const val STATE_AUTHOR = "author"
         private const val STATE_VERSION = "version"

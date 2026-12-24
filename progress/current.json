@@ -63,7 +63,7 @@
  },
  "progress": 69,
  "step_12": {
-  "desc": "NOTICE: jedno powiadomienie (ui/Notice.kt) zamiast toastów systemu, własnego toastu i paska „got it”: kolor kart, przycisk w kolorze wiodącym || kod gotowy, czeka na sprawdzenie na telefonie (DEVICE_TESTS 15–17)",
+  "desc": "NOTICE: jedno powiadomienie (ui/Notice.kt) zamiast toastów systemu, własnego toastu i paska „got it”: kolor kart, przycisk w kolorze wiodącym || kod gotowy, czeka na sprawdzenie na telefonie (DEVICE_TESTS 15–17, 21–23: szerokość treści, wysuwanie z dołu, „Zamknięto plik”, zamykanie nieaktywne w pustym edytorze)",
   "done": false,
   "source": "owner 2026-12-24"
  },
@@ -73,12 +73,12 @@
   "source": "owner 2026-12-24"
  },
  "step_14": {
-  "desc": "COMPAT: usunięcie zgodności ze starymi formatami (dane i skróty 1.x, indeks motywu i nazwy czcionek z 2.x, odwołania sprzed 3.4.0, nagłówki snippetów, adresy plugins/) || kod gotowy, czeka na sprawdzenie na telefonie (DEVICE_TESTS 20); zostaje dawny zapis map w manifeście do czasu dołączenia nowych rozszerzeń do main",
+  "desc": "COMPAT: usunięcie zgodności ze starymi formatami (dane i skróty 1.x, indeks motywu i nazwy czcionek z 2.x, odwołania sprzed 3.4.0, nagłówki snippetów, adresy plugins/) || kod gotowy, czeka na sprawdzenie na telefonie (DEVICE_TESTS 20, 25), także czcionki i składnie zaimportowane w 2.x; zostaje dawny zapis map w manifeście do czasu dołączenia nowych rozszerzeń do main",
   "done": false,
   "source": "owner 2026-12-24"
  },
  "step_15": {
-  "desc": "COLORS: zmiany w colors.xml (kolory dodatkowych klawiszy, text_secondary) – propozycja, wymaga decyzji właściciela",
+  "desc": "COLORS: zmiany w colors.xml (kolory dodatkowych klawiszy, text_secondary) – wariant A wybrany przez właściciela || kod gotowy, czeka na sprawdzenie na telefonie (DEVICE_TESTS 24)",
   "done": false,
   "source": "owner 2026-12-24"
  }

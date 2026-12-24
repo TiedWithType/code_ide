@@ -111,12 +111,18 @@ object EditorToolbar {
     @JvmStatic
     fun update(a: CodeActivity) {
         val head = install(a) ?: return
+        closable(a)
         val d = a.compatDocument() as? Document ?: return
         state(head, "action_save", d.changed())
         state(head, "action_undo", d.canUndo())
         state(head, "action_redo", d.canRedo())
         preview(a, d)
         state(head, "action_create_shortcut", d.getPath() != null)
+    }
+
+    /** Zamknij: nieaktywne, gdy edytor jest pusty; także po każdej zmianie tekstu. */
+    fun closable(a: CodeActivity) {
+        state(install(a) ?: return, "action_close", !FileActions.empty(a))
     }
 
     /** Sam przycisk podglądu: tryb zgadnięty z treści zmienia się dopiero przy kolorowaniu, po [update]. */
@@ -127,6 +133,7 @@ object EditorToolbar {
 
     private fun state(head: View, id: String, on: Boolean) {
         val b = head.findViewWithTag<ImageButton>(id) ?: return
+        if (b.isEnabled == on && b.imageAlpha == (if (on) 255 else 96)) return
         b.isEnabled = on
         b.imageAlpha = if (on) 255 else 96
     }

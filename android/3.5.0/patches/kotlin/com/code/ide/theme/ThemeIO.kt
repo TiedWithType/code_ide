@@ -51,7 +51,7 @@ object ThemeIO {
         return store {
             if (own != null) file(context, own).delete()
             else Plugins.parseRef(theme.ref)?.let { (id, key) -> Plugins.store(context).setTheme(id, key, null) }
-        }.also { if (own != null) ThemeFonts.cleanup(context, own, theme.getFonts()) }   // TFONT1: czcionki z paczki i pobrane Google tego motywu
+        }.also { if (own != null) ThemeFonts.deleteUnused(context, theme.getFonts().mapNotNull(com.code.ide.util.GoogleFonts::parse)) }
     }
 
     /** Zapis nowego motywu ([Theme.draft]) jako własnego. */

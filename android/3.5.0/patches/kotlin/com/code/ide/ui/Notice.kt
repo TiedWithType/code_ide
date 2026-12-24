@@ -1,5 +1,8 @@
 package com.code.ide.ui
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.app.Application
 import android.content.Context
@@ -10,22 +13,54 @@ import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.ViewTreeObserver
+import android.view.animation.AccelerateInterpolator
+import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.Toast
 
 /**
- * Wspólne powiadomienie: karta u dołu widocznego ekranu (nad klawiaturą i dodatkowymi klawiszami), opcjonalnie z przyciskiem.
+ * Wspólne powiadomienie: karta szerokości treści u dołu widocznego ekranu (nad klawiaturą i dodatkowymi klawiszami), opcjonalnie z przyciskiem;
+ * wysuwa się zza dolnej krawędzi i tam się chowa.
  * Wysłane tuż przed zamknięciem ekranu albo przed jego pokazaniem czeka na następny; toast systemu tylko, gdy aplikacja nie jest na wierzchu.
  */
 object Notice {
     private class Message(val context: Context, val text: CharSequence, val title: CharSequence?, val action: CharSequence?, val ms: Long, val click: () -> Unit)
-    private class Shown(val message: Message, val root: ViewGroup, val view: View, val place: ViewTreeObserver.OnGlobalLayoutListener)
+    /** Karta na ekranie: [out] = 1 schowana za krawędzią, 0 wysunięta. */
+    private class Shown(val message: Message, val root: ViewGroup, val view: View, val keys: View?, val margin: Int) : ViewTreeObserver.OnGlobalLayoutListener {
+        private var out = 1f
+        private var lift = 0f
+        private var slide: ValueAnimator? = null
+
+        override fun onGlobalLayout() {
+            lift = lift(root, keys)
+            if (slide == null && view.height > 0) { view.alpha = 1f; slide(0f) } else place()
+        }
+
+        /** Część poniżej krawędzi (klawiatury, dodatkowych klawiszy) jest obcięta, żeby karta ich nie zasłaniała. */
+        private fun place() {
+            val shift = out * (view.height + margin)
+            view.translationY = lift + shift
+            view.clipBounds = if (out == 0f) null else Rect(-margin, -margin, view.width + margin, (view.height + margin - shift).toInt())
+        }
+
+        fun slide(to: Float, end: () -> Unit = {}) {
+            slide?.cancel()
+            slide = ValueAnimator.ofFloat(out, to).apply {
+                duration = SLIDE
+                interpolator = if (to == 0f) DecelerateInterpolator() else AccelerateInterpolator()
+                addUpdateListener { out = it.animatedValue as Float; place() }
+                addListener(object : AnimatorListenerAdapter() { override fun onAnimationEnd(a: Animator) = end() })
+                start()
+            }
+        }
+        fun remove() { slide?.cancel(); root.viewTreeObserver.removeOnGlobalLayoutListener(this); root.removeView(view) }
+    }
 
     private const val WAIT = 1000L
+    private const val SLIDE = 220L
     private var watching = false
     private var front: Activity? = null
     private var waiting: Message? = null
@@ -88,7 +123,7 @@ object Notice {
         }
         val view = LinearLayout(a).apply {
             gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(56)
+            minimumHeight = dp(48)
             setPadding(dp(16), dp(8), dp(if (m.action == null) 16 else 8), dp(8))
             background = GradientDrawable().apply {
                 cornerRadius = dp(20).toFloat()
@@ -98,20 +133,15 @@ object Notice {
             elevation = dp(6).toFloat()
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             setOnClickListener { hide() }
-            addView(texts, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            addView(texts, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))   // długi tekst zostawia miejsce na przycisk
             m.action?.let { label ->
                 addView(Ui.button(a, label, AppUi.BTN_PRIMARY) { hide(); m.click() }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(12) })
             }
         }
         AppUi.applyFont(view)
-        root.addView(view, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM).apply { setMargins(dp(16), dp(8), dp(16), dp(8)) })
-        val keys = a.findViewById<View>(AppUi.id(a, "keyboard", "id"))
-        val place = ViewTreeObserver.OnGlobalLayoutListener { view.translationY = lift(root, keys) }
-        place.onGlobalLayout()
-        root.viewTreeObserver.addOnGlobalLayoutListener(place)
-        view.alpha = 0f
-        view.animate().alpha(1f).setDuration(150)
-        shown = Shown(m, root, view, place)
+        root.addView(view, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { setMargins(dp(16), dp(8), dp(16), dp(8)) })
+        view.alpha = 0f   // do pierwszego układu, od niego wysuwanie
+        shown = Shown(m, root, view, a.findViewById(AppUi.id(a, "keyboard", "id")), dp(8)).also(root.viewTreeObserver::addOnGlobalLayoutListener)
         Ui.main.postDelayed(timeout, m.ms)
     }
 
@@ -130,7 +160,6 @@ object Notice {
         val s = shown ?: return
         shown = null
         Ui.main.removeCallbacks(timeout)
-        s.root.viewTreeObserver.removeOnGlobalLayoutListener(s.place)
-        if (animate) s.view.animate().alpha(0f).setDuration(150).withEndAction { s.root.removeView(s.view) } else s.root.removeView(s.view)
+        if (animate) s.slide(1f, s::remove) else s.remove()
     }
 }

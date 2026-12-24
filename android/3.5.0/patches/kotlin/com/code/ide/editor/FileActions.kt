@@ -58,6 +58,7 @@ object FileActions {
     @JvmStatic
     fun close(a: CodeActivity, i: Int) {
         val d = docs(a).getOrNull(i) ?: return
+        if (empty(a)) return
         if (!d.changed()) return closeNow(a, i)
         val b = CloseFileDialogUi.setMessage(CloseFileDialogUi.setTitle(AlertDialog.Builder(a)), d)
             .setNeutralButton(AppUi.text(a, "close_without_saving")) { _, _ -> closeNow(a, i) }
@@ -66,11 +67,15 @@ object FileActions {
         AppUi.show(b)
     }
 
+    /** Tylko pusta karta bez pliku: nie ma czego zamykać. */
+    fun empty(a: CodeActivity): Boolean = docs(a).singleOrNull()?.let { it.getPath() == null && it.textLength() == 0 } == true
+
     /** Zamyka kartę bez pytania; ostatnia zamknięta zostawia pusty dokument. */
     @JvmStatic
-    fun closeNow(a: CodeActivity, i: Int) {
+    fun closeNow(a: CodeActivity, i: Int, message: String = "file_closed") {
         val list = docs(a)
-        if (i in list.indices) list.removeAt(i)
+        val name = list.getOrNull(i)?.getName() ?: return
+        list.removeAt(i)
         if (list.isEmpty()) {
             list.add(Document(a.applicationContext))
             a.currentDocument = 0
@@ -79,7 +84,7 @@ object FileActions {
         }
         a.currentDocument = a.currentDocument.coerceIn(0, list.size - 1)
         EditorDocs.change(a, a.currentDocument, false)
-        Notice.show(a.applicationContext, list[a.currentDocument].getName())
+        Notice.show(a.applicationContext, AppUi.text(a, message, name))
         EditorToolbar.tabs(a)
     }
 
@@ -89,7 +94,7 @@ object FileActions {
         if (d.changed()) return
         val i = docs(a).indexOf(d)
         if (i < 0) return
-        closeNow(a, i)
+        closeNow(a, i, "file_saved_closed")
         saveState(a)
     }
 

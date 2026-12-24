@@ -37,18 +37,17 @@ private fun r(a: IntArray) = "${a[0]}..${a[1]}"
 /** TFONT1: wybór czcionki motywu (kolejność, „Przywróć domyślną”), etykiety. */
 fun themeFonts() {
     val F = com.code.ide.theme.ThemeFonts
-    val list = listOf("google:IBM Plex Mono:500", "custom:Fira.ttf", "DM Mono")
-    eq("TFONT1: wybór przestawia na początek", F.choose(list, "custom:Fira.ttf") { false }, listOf("custom:Fira.ttf", "google:IBM Plex Mono:500", "DM Mono"))
+    val list = listOf("google:IBM Plex Mono:500", "Fira.ttf", "DM Mono")
+    eq("TFONT1: wybór przestawia na początek", F.choose(list, "Fira.ttf") { false }, listOf("Fira.ttf", "google:IBM Plex Mono:500", "DM Mono"))
     val def = F.choose(list, null) { false }
     check("TFONT1: domyślna zachowuje czcionki motywu", F.usesEditorFont(def) && F.entries(def) == list)
-    eq("TFONT1: powrót z domyślnej", F.choose(def, "DM Mono") { false }, listOf("DM Mono", "google:IBM Plex Mono:500", "custom:Fira.ttf"))
-    eq("TFONT1: czcionka spoza listy na początek", F.choose(listOf("DM Mono"), "custom:My.otf") { false }, listOf("custom:My.otf", "DM Mono"))
+    eq("TFONT1: powrót z domyślnej", F.choose(def, "DM Mono") { false }, listOf("DM Mono", "google:IBM Plex Mono:500", "Fira.ttf"))
+    eq("TFONT1: czcionka spoza listy na początek", F.choose(listOf("DM Mono"), "plugin:p/My") { false }, listOf("plugin:p/My", "DM Mono"))
     // czcionka ogólnodostępna: wybór nie dopisuje jej do czcionek motywu
-    val pub = listOf("custom:My Font.otf", "plugin:f/DM Mono", "plugin:f/Space Mono")
+    val pub = listOf("plugin:f/DM Mono", "plugin:f/Space Mono")
     fun shared(e: String) = F.shared(e, pub) { n -> listOf("DM Mono", "Space Mono", "Priv").firstOrNull { it.equals(n, ignoreCase = true) }?.let { "plugin:f/$it" } }
-    eq("TFONT2: ogólnodostępne po odwołaniu, nazwie i pliku", listOf("plugin:f/DM Mono", "dm mono", "My Font", "my font.otf", "custom:My Font.otf").map(::shared),
-        listOf("plugin:f/DM Mono", "plugin:f/DM Mono", "custom:My Font.otf", "custom:My Font.otf", "custom:My Font.otf"))
-    eq("TFONT2: czcionki motywu", listOf("google:DM Mono", "Priv", "custom:Fira.ttf", "plugin:p/DM Mono", "Fira").map(::shared), listOf(null, null, null, null, null))
+    eq("TFONT2: ogólnodostępne po odwołaniu i nazwie", listOf("plugin:f/DM Mono", "dm mono").map(::shared), listOf("plugin:f/DM Mono", "plugin:f/DM Mono"))
+    eq("TFONT2: czcionki motywu", listOf("google:DM Mono", "Priv", "Fira.ttf", "plugin:p/DM Mono", "Fira").map(::shared), listOf(null, null, null, null, null))
     fun pick(f: List<String>, e: String?) = F.choose(f, e) { shared(it) != null }
     val dm = pick(emptyList(), "plugin:f/DM Mono")
     eq("TFONT2: kolejny wybór zastępuje poprzedni", pick(dm, "plugin:f/Space Mono"), listOf("plugin:f/Space Mono"))
@@ -1779,9 +1778,6 @@ fun customFonts() {
     eq("kind: WOFF to nie sfnt", F.kind("wOFF".toByteArray()), null)
     eq("kind: za krótki", F.kind(head(0, 1)), null)
     eq("kind: PNG", F.kind(head(0x89, 0x50, 0x4E, 0x47)), null)
-    eq("label: bez rozszerzenia", F.label("Fira Code.ttf"), "Fira Code")
-    eq("label: kropka w nazwie", F.label("Font.v2.otf"), "Font.v2")
-    eq("limity", F.MAX_FILES to F.MAX_BYTES, 10 to 5L * 1024 * 1024)
 }
 
 /** AUD1-10: rdzeń bufora (smali z APK bazy: PieceTable, LineIndex, ChunkedCharSequence) różnicowo względem StringBuilder.
@@ -2110,11 +2106,6 @@ fun customModesSyn2() {
     check("SYN2: deklaracja encji odrzucona", !C.validate("<!DOCTYPE MODE [<!ENTITY x SYSTEM \"file:///etc/passwd\">]><MODE><RULES><SEQ TYPE=\"NULL\">&x;</SEQ></RULES></MODE>".toByteArray()).ok)
     eq("SYN2: nazwa z pliku", C.nameFrom("/sdcard/My Lang.xml"), "my-lang")
     eq("SYN2: nazwa z pliku bez znaków", C.nameFrom("###.xml"), null)
-    val e = listOf(com.code.ide.syntax.CustomModes.Entry("foo", "Foo", "*.foo", ""), com.code.ide.syntax.CustomModes.Entry("bar", "Bar lang", "*.{bar,br}", "#!*bar*"))
-    eq("SYN2: katalog JSON w obie strony", C.parseCatalog(C.catalogJson(e)).map { "${it.name}|${it.label}|${it.glob}|${it.firstLine}" },
-        listOf("foo|Foo|*.foo|", "bar|Bar lang|*.{bar,br}|#!*bar*"))
-    eq("SYN2: uszkodzony katalog", C.parseCatalog("[{").size, 0)
-    eq("SYN2: wpis z niepoprawną nazwą pominięty", C.parseCatalog("[{\"name\":\"../x\"},{\"name\":\"ok\"}]").map { it.name }, listOf("ok"))
 }
 
 /** SYN5: PathGuard po normalizacji – „..” nie wychodzi poza katalog. */

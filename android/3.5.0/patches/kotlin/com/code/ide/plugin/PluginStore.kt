@@ -87,7 +87,6 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
     @Volatile var generation = 0
         private set
 
-    /** Zmiana poza magazynem (usunięty tryb z 2.x) albo w nim. */
     @Synchronized
     fun invalidate() { cache = null; generation++; onChange() }
 
@@ -123,7 +122,7 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
             } catch (e: IOException) { log("plugin: odczyt", e) }
         }
         raws += own.sortedWith(compareBy({ it.state.order }, { it.content.manifest.id }))
-        val missing = PluginGraph.missing(raws.map { node(it.content, it.state.enabled) }, provided())
+        val missing = PluginGraph.missing(raws.map { node(it.content, it.state.enabled) }, env.builtinModes)
         return raws.map { Plugin(it.content, it.state, missing[it.content.manifest.id].orEmpty(), it.data, it.open, it.dir) }.also { cache = it }
     }
 
@@ -131,28 +130,18 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
 
     /** Tryby składni zajęte przez zainstalowane pluginy (także wyłączone) → nazwa pluginu; bez [except] (aktualizacja). */
     fun takenModes(except: String): Map<String, String> =
-        env.legacyModes() + list().filter { it.id != except }.flatMap { p -> p.content.modes.keys.map { it to p.manifest.name } }
-
-    /** Tryby dostępne bez pluginów. */
-    private fun provided() = env.builtinModes + env.legacyModes().keys
+        list().filter { it.id != except }.flatMap { p -> p.content.modes.keys.map { it to p.manifest.name } }.toMap()
 
     /** Działające pluginy, które wyłączy usunięcie albo wyłączenie [id]. */
     fun dependents(id: String): List<Plugin> {
-        val ids = PluginGraph.dependents(list().map { node(it.content, it.state.enabled) }, provided(), id)
-        return list().filter { it.id in ids }
-    }
-
-    /** Działające pluginy, które wyłączy usunięcie trybu [mode] zaimportowanego w 2.x. */
-    fun dependentsOnLegacy(mode: String): List<Plugin> {
-        val nodes = list().map { node(it.content, it.state.enabled) }
-        val ids = PluginGraph.missing(nodes, provided() - mode).keys - PluginGraph.missing(nodes, provided()).keys
+        val ids = PluginGraph.dependents(list().map { node(it.content, it.state.enabled) }, env.builtinModes, id)
         return list().filter { it.id in ids }
     }
 
     /** Tryby, których będzie brakować instalowanemu pluginowi (zainstaluje się, ale nieczynny). */
     fun missing(staged: Staged): Set<String> {
         val id = staged.content.manifest.id
-        return PluginGraph.missing(list().filter { it.id != id }.map { node(it.content, it.state.enabled) } + node(staged.content, true), provided())[id].orEmpty()
+        return PluginGraph.missing(list().filter { it.id != id }.map { node(it.content, it.state.enabled) } + node(staged.content, true), env.builtinModes)[id].orEmpty()
     }
 
     /** Działające pluginy, które wyłączy aktualizacja (nowa wersja nie ma już trybu, z którego korzystają). */
@@ -160,7 +149,7 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
         val id = staged.content.manifest.id
         val nodes = list().map { node(it.content, it.state.enabled) }
         val after = nodes.map { if (it.id == id) node(staged.content, it.enabled) else it }
-        val ids = PluginGraph.missing(after, provided()).keys - PluginGraph.missing(nodes, provided()).keys - id
+        val ids = PluginGraph.missing(after, env.builtinModes).keys - PluginGraph.missing(nodes, env.builtinModes).keys - id
         return list().filter { it.id in ids }
     }
 

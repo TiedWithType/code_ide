@@ -11,8 +11,10 @@ Baza: Release v3.4.0. Zakres: `progress/current.json`.
 - **EXT-MANIFEST2** – manifest rozszerzenia: listy `{ "name", "source" }`, czcionki `@google/…` i `@nerdfonts/…`, własna czcionka motywu `font` (poza listami czcionek); dawny zapis nadal czytany.
 - **EXT-FLAGS** – flagi rozszerzenia w jednym miejscu (`PluginStore.Flags`), otwarte ekrany odświeżane po każdej zmianie (`Plugins.watch`).
 - **FONT-PICK** – wspólne okno wyboru czcionki, nazwy alfabetycznie (`settings/FontPicker.kt`).
-- **NOTICE** – jedno powiadomienie `ui/Notice.kt` w kolorze kart zamiast toastów, własnego toastu i paska „got it”.
+- **NOTICE** – jedno powiadomienie `ui/Notice.kt` w kolorze kart zamiast toastów, własnego toastu i paska „got it”; szerokość treści, wysuwane z dołu.
+- **CLOSE** – „Zamknięto plik …” po zamknięciu karty; przycisk zamykania nieaktywny, gdy edytor jest pusty.
+- **COLORS** – `colors.xml`: klawisze neutral2_800 / accent1_700, `text_secondary` accent2_200, warianty klawiszy neutral1_700.
 - **KEYS** – dodatkowe klawisze: rogi 8 dp, wysokość 40 dp niezależna od obrotu, odstępy, warianty w karcie (`apply.py extra_keys`).
-- **COMPAT** – bez odczytu danych 1.x, indeksu motywu i nazw czcionek z 2.x oraz odwołań sprzed 3.4.0.
+- **COMPAT** – bez odczytu danych 1.x, indeksu motywu i nazw czcionek z 2.x oraz odwołań sprzed 3.4.0; bez czcionek i składni zaimportowanych w 2.x.
 
 Build testowy `3.5.0_revision-547f662d`: 596 916 B, SHA-256 `d849442ff8c72f3353a047ccf86d482bada49ffdf1240111686fb63e617f2863`; `check_apk.sh` OK, na telefonie: 1–14 ok (poprzednie buildy), 15–20 niesprawdzone.

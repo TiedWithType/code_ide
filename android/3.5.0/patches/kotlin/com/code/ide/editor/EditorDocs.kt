@@ -40,6 +40,7 @@ object EditorDocs {
         if (u != a.lastUndoState) { a.lastUndoState = u; EditorToolbar.update(a) }
         val r = d.canRedo()
         if (r != a.lastRedoState) { a.lastRedoState = r; EditorToolbar.update(a) }
+        EditorToolbar.closable(a)
     }
 
     @JvmStatic fun save(a: CodeActivity) = synchronized(a) {

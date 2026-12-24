@@ -221,7 +221,7 @@ open class ThemePreferences : Screen() {
     private fun fontChoices(theme: Theme): FontChoices {
         val fonts = theme.getFonts()
         val declared = ThemeFonts.entries(fonts)
-        val public = FontPicker.shared(this, except = ThemeFonts.allOwned(this))
+        val public = FontPicker.shared(this)
         val values = public.mapNotNull { it.value }
         fun shared(entry: String) = ThemeFonts.shared(entry, values) { Plugins.fontNamed(this, it) }
         // na liście tylko czcionki motywu, których można użyć: niepobrane (Google) i nieistniejące wpisy są ukryte

@@ -409,6 +409,9 @@ def extra_keys(R):
             assert s.count(a) == 1, (p, a)
             s = s.replace(a, b)
         wr(f, s)
+    sub('res/values/colors.xml', ('keyboard_key_background">@android:color/system_accent3_800<', 'keyboard_key_background">@android:color/system_neutral2_800<'),
+        ('keyboard_key_pressed">@android:color/system_accent3_700<', 'keyboard_key_pressed">@android:color/system_accent1_700<'),
+        ('text_secondary">@android:color/system_accent2_400<', 'text_secondary">@android:color/system_accent2_200<'))
     sub('res/values/dimens.xml', ('name="r_key">4.0dip<', 'name="r_key">8.0dip<'))
     files = sorted(R.glob('res/xml/keyboard*.xml')); assert len(files) == 8, files
     for f in files: sub(f.relative_to(R), ('android:keyHeight="5.5000067%p"', 'android:keyHeight="40.0dip"'))
@@ -416,13 +419,15 @@ def extra_keys(R):
     for n in ('editor_view', 'editor_view_wrapped'):
         sub(f'res/layout/{n}.xml', ('android:keyTextSize="22.0sp"', KEY_TEXT + ' android:paddingTop="4.0dip" android:paddingBottom="4.0dip" android:layout_marginRight="4.0dip"'))
     ns = 'xmlns:android="http://schemas.android.com/apk/res/android"'; head = '<?xml version="1.0" encoding="utf-8"?>\n'
-    wr(R/'res/drawable/key_selector.xml', f'{head}<selector {ns}>\n    <item android:state_pressed="true" android:drawable="@drawable/key_background_pressed" />\n'
-       '    <item android:drawable="@drawable/key_background_default" />\n</selector>\n')
+    for name, normal in (('key_selector', '@drawable/key_background_default'), ('key_popup_selector', '@drawable/key_popup_key')):
+        wr(R/f'res/drawable/{name}.xml', f'{head}<selector {ns}>\n    <item android:state_pressed="true" android:drawable="@drawable/key_background_pressed" />\n'
+           f'    <item android:drawable="{normal}" />\n</selector>\n')
+    wr(R/'res/drawable/key_popup_key.xml', rd(R/'res/drawable/key_background_default.xml').replace('@color/keyboard_key_background', '@android:color/system_neutral1_700'))
     wr(R/'res/drawable/key_popup.xml', f'{head}<shape {ns}>\n    <solid android:color="@android:color/system_neutral1_800" />\n'
        '    <stroke android:width="1.0dip" android:color="#33ffffff" />\n    <corners android:radius="12.0dip" />\n</shape>\n')
     sub('res/layout/keyboard_popup_layout.xml',
         ('<LinearLayout android:orientation="horizontal"', '<LinearLayout android:background="@drawable/key_popup" android:paddingTop="4.0dip" android:paddingBottom="4.0dip" android:orientation="horizontal"'),
-        ('android:keyBackground="@drawable/key_selector"', 'android:keyBackground="@drawable/key_selector" ' + KEY_TEXT),
+        ('android:keyBackground="@drawable/key_selector"', 'android:keyBackground="@drawable/key_popup_selector" ' + KEY_TEXT),
         ('android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="8.0dip"', 'android:layout_width="40.0dip" android:layout_height="40.0dip"'))
 
 

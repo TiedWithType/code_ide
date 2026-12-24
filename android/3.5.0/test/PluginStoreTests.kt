@@ -159,22 +159,8 @@ fun pluginStore() {
         eq("składnia: nazwa zajęta przez inny plugin", taken?.key to taken?.detail, "mode_taken" to "ModA")
         clean("odrzucony plugin")
 
-        // tryby zaimportowane w 2.x: zajmują nazwę i spełniają zależność; po ich usunięciu plugin się wyłącza
-        val legacy = mutableMapOf("stary" to "Zaimportowane wcześniej")
-        val lroot = File(root, "legacy"); val lenv = PluginEnv(setOf("html"), { emptyMap() }, emptySet(), emptySet(), { true }, { { null } }, { legacy })
-        PluginStore(lroot, emptyList(), lenv) { what, _ -> logged.add(what) }.let { l ->
-            fun add(b: ByteArray) = l.stage(b.inputStream(), own).also { l.commit(it, false, false) }.content.manifest.id
-            val p = add(plugin("Zależny", files = arrayOf("syntax/nowy.xml" to mode("stary::MAIN")), fields = """"syntax":{"Nowy":"nowy.xml"}"""))
-            eq("2.x: zależność od starego trybu spełniona", l.find(p)?.active, true)
-            eq("2.x: usunięcie trybu wyłączy plugin", l.dependentsOnLegacy("stary").map { it.id }, listOf(p))
-            eq("2.x: usunięcie innego trybu nikogo nie wyłącza", l.dependentsOnLegacy("inny").size, 0)
-            val e = try { add(plugin("Kolizja", files = arrayOf("syntax/stary.xml" to mode()), fields = """"syntax":{"S":"stary.xml"}""")); null } catch (e: PluginError) { e }
-            eq("2.x: nazwa starego trybu zajęta", e?.key to e?.detail, "mode_taken" to "Zaimportowane wcześniej")
-            val g = l.generation; legacy.clear(); l.invalidate()
-            eq("2.x: tryb usunięty → plugin wyłączony z powodem", l.find(p)?.let { it.active to it.flags.missing }, false to setOf("stary"))
-            check("generacja rośnie po unieważnieniu", l.generation > g) { "$g" }
-        }
-        lroot.deleteRecursively()
+        val g = store.generation; store.invalidate()
+        check("generacja rośnie po unieważnieniu", store.generation > g) { "$g" }
 
         // globy z PROPS: po instalacji i po restarcie te same
         val globMode = mode().replace("<PROPS/>", "<PROPS><PROPERTY NAME=\"filenameGlob\" VALUE=\"*.{gg,hh}\"/></PROPS>")

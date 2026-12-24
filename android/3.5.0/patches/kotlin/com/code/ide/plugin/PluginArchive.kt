@@ -29,10 +29,8 @@ class PluginEnv(
     val fontOk: (File) -> Boolean,
     /** sprawdzenie trybów jednego pluginu (leżą obok siebie): plik → null = ok, inaczej opis błędu */
     val modeOk: () -> (File) -> String?,
-    /** tryby zaimportowane w 2.x (tryb → nazwa do komunikatu): zajmują nazwy i spełniają zależności */
-    val legacyModes: () -> Map<String, String> = { emptyMap() },
 ) {
-    fun copy(otherModes: (String) -> Map<String, String>) = PluginEnv(builtinModes, otherModes, builtinFonts, reservedIds, fontOk, modeOk, legacyModes)
+    fun copy(otherModes: (String) -> Map<String, String>) = PluginEnv(builtinModes, otherModes, builtinFonts, reservedIds, fontOk, modeOk)
 }
 
 class PluginContent(

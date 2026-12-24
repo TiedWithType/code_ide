@@ -3,7 +3,6 @@ package com.code.ide.settings
 import android.app.Activity
 import com.code.ide.plugin.Plugins
 import com.code.ide.ui.AppUi
-import com.code.ide.util.CustomFonts
 import com.code.ide.util.FontUtils
 import com.code.ide.util.GoogleFonts
 import java.text.Collator
@@ -37,8 +36,8 @@ internal class FontPicker(private val a: Activity, private val title: String, pr
 
         fun sorted(fonts: List<Item>): List<Item> = Collator.getInstance().let { c -> fonts.sortedWith { x, y -> c.compare(x.label, y.label) } }
 
-        /** Czcionki do wyboru wszędzie: z aplikacji, z rozszerzeń i dodane w 2.x (bez [except]). */
-        fun shared(a: Activity, except: Set<String> = emptySet()): List<Item> = FontUtils.builtinNames(a).map { Item(it, it) } +
-            Plugins.fonts(a).map { Item(it.value, it.label) } + CustomFonts.list(a).filter { it !in except }.map { Item(CustomFonts.PREFIX + it, CustomFonts.label(it)) }
+        /** Czcionki do wyboru wszędzie: z aplikacji i z rozszerzeń. */
+        fun shared(a: Activity): List<Item> = FontUtils.builtinNames(a).map { Item(it, it) } +
+            Plugins.fonts(a).map { Item(it.value, it.label) }
     }
 }

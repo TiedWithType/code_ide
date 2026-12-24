@@ -11,18 +11,15 @@ import android.widget.Switch
 import com.code.ide.emmet.EmmetSnippets
 import com.code.ide.emmet.SnippetData
 import com.code.ide.emmet.SnippetText
-import com.code.ide.syntax.CustomModes
-import com.code.ide.theme.ThemeFonts
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.ListRows
 import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
-import com.code.ide.util.CustomFonts
 import java.io.IOException
 
 /**
- * Ustawienia → Pluginy: import ZIP-a, lista z przełącznikami; z [EXTRA_ID] – szczegóły jednego pluginu, z [EXTRA_LEGACY] –
- * czcionki i tryby zaimportowane w 2.x (usuwane pojedynczo). Instalacja: [PluginInstallActivity].
+ * Ustawienia → Pluginy: import ZIP-a, lista z przełącznikami; z [EXTRA_ID] – szczegóły jednego pluginu.
+ * Instalacja: [PluginInstallActivity].
  */
 class PluginsActivity : PluginInstallActivity() {
     /** Wiersz z przełącznikiem pluginu: po zmianie odświeżany w miejscu (przebudowa listy ucinała animację przełącznika). */
@@ -30,28 +27,24 @@ class PluginsActivity : PluginInstallActivity() {
     private val toggles = HashMap<String, Toggle>()
 
     private val id: String? by lazy { intent.getStringExtra(EXTRA_ID) }
-    private val legacy: Boolean by lazy { intent.getBooleanExtra(EXTRA_LEGACY, false) }
-    override val installs get() = id == null && !legacy
+    override val installs get() = id == null
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        title = when { legacy -> t("plugin_legacy"); id != null -> Plugins.store(this).find(id!!)?.manifest?.name; else -> t("plugins_title") }
+        title = if (id != null) Plugins.store(this).find(id!!)?.manifest?.name else t("plugins_title")
         showList()
         // ta sama lista: tylko przełączniki i opisy (przebudowa ucięłaby animację)
-        Plugins.watch(this) { if (id == null && !legacy && toggled() == toggles.keys) refreshToggles() else rebuild() }
+        Plugins.watch(this) { if (id == null && toggled() == toggles.keys) refreshToggles() else rebuild() }
     }
 
     /** Rozszerzenia z przełącznikiem. */
     private fun toggled() = Plugins.store(this).list().filter { it.flags.canDisable }.mapTo(HashSet()) { it.id }
 
     override fun rebuild() {
-        if (!legacy) catalogsReady()   // lista nie czeka: aktualizacje dochodzą po odczycie spisów
+        catalogsReady()   // lista nie czeka: aktualizacje dochodzą po odczycie spisów
         list.removeAllViews(); toggles.clear()
-        when {
-            legacy -> legacy()
-            id != null -> Plugins.store(this).find(id!!)?.let(::details) ?: run { finish(); return }
-            else -> overview()
-        }
+        if (id != null) Plugins.store(this).find(id!!)?.let(::details) ?: run { finish(); return }
+        else overview()
         styleList()
     }
 
@@ -70,11 +63,6 @@ class PluginsActivity : PluginInstallActivity() {
                 startActivity(Intent(this, PluginsActivity::class.java).putExtra(EXTRA_ID, p.id))
             }
         }
-        val fonts = legacyFonts(); val modes = CustomModes.list(this)
-        if (fonts.isNotEmpty() || modes.isNotEmpty())
-            row(null, t("plugin_legacy"), listOf("plugin_legacy_fonts" to fonts.size, "plugin_legacy_syntax" to modes.size).filter { it.second > 0 }.joinToString(" · ") { (k, n) -> t(k, n) }) {
-                startActivity(Intent(this, PluginsActivity::class.java).putExtra(EXTRA_LEGACY, true))
-            }
     }
 
     /** Dlaczego włączony plugin nie działa; null – działa albo wyłączony ręcznie. */
@@ -160,26 +148,6 @@ class PluginsActivity : PluginInstallActivity() {
         }
     }
 
-    // --- zaimportowane w 2.x ----------------------------------------------------------------------------------
-
-    /** Czcionki należące do motywu znikają razem z nim, więc tu ich nie ma. */
-    private fun legacyFonts(): List<String> { val owned = ThemeFonts.allOwned(this); return CustomFonts.list(this).filter { it !in owned } }
-
-    private fun legacy() {
-        val fonts = legacyFonts(); val modes = CustomModes.list(this)
-        if (fonts.isEmpty() && modes.isEmpty()) { finish(); return }
-        if (fonts.isNotEmpty()) header("plugins_fonts")
-        for (f in fonts) row(null, CustomFonts.label(f), f, removeButton(CustomFonts.label(f), emptyList()) { CustomFonts.remove(this, f) })
-        if (modes.isNotEmpty()) header("plugins_syntax")
-        for (e in modes) row(null, e.label, listOf(e.name, e.glob, e.firstLine).filter { it.isNotEmpty() }.joinToString(" · "),
-            removeButton(e.label, Plugins.store(this).dependentsOnLegacy(e.name)) { CustomModes.remove(this, e.name) })
-    }
-
-    private fun removeButton(name: String, lost: List<PluginStore.Plugin>, remove: () -> Unit) =
-        ListRows.iconButton(this, "ic_assist_close", t("plugins_item_remove_title", name)) {
-            dialog = AppUi.confirmDelete(this, t("plugins_remove_yes"), if (lost.isEmpty()) null else alsoOff(lost)) { change({ rebuild() }, remove) }
-        }
-
     override fun onPicked(request: Int, uri: Uri) {
         if (request != REQ_IMPORT || busy) return
         stage(null) { app, _ ->
@@ -190,7 +158,6 @@ class PluginsActivity : PluginInstallActivity() {
 
     companion object {
         private const val EXTRA_ID = "com.code.ide.plugin.id"
-        private const val EXTRA_LEGACY = "com.code.ide.plugin.legacy"
         private const val REQ_IMPORT = 1
         private val ZIP_TYPES = arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")
     }

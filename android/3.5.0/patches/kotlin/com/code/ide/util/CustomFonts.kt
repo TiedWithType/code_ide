@@ -2,43 +2,20 @@ package com.code.ide.util
 
 import android.content.Context
 import android.graphics.Typeface
-import android.preference.PreferenceManager
 import java.io.File
 
 /**
- * Pliki czcionek spoza APK: z pluginów i zaimportowane w 2.x (`files/fonts`; nowych tam nie przybywa), wartość ustawienia `fontFace`
- * to [PREFIX] + nazwa pliku. Czcionka jest przyjmowana po sprawdzeniu nagłówka i faktycznym wczytaniu przez
+ * Pliki czcionek spoza APK (z pluginów i pobrane). Czcionka jest przyjmowana po sprawdzeniu nagłówka i faktycznym wczytaniu przez
  * [Typeface.createFromFile] – przy niepoprawnym pliku zwraca ono [Typeface.DEFAULT]. Wczytanie to parsowanie natywne, więc przed
  * nim zapisywany jest znacznik: jeśli proces padł w trakcie, następne uruchomienie usuwa winowajcę (plugin wyłącza) i wraca do
  * czcionki domyślnej zamiast się zapętlić.
  */
 object CustomFonts {
-    const val PREFIX = "custom:"
-    const val MAX_FILES = 10
     const val MAX_BYTES = 5L * 1024 * 1024
-    private const val DIR = "fonts"
     private const val TMP = ".import.tmp"
     private const val GUARD = "custom_fonts_guard"
-    private const val FONT_PREF = "fontFace"
 
     private val cache = HashMap<String, Typeface>()
-
-    fun dir(context: Context) = File(context.filesDir, DIR)
-
-    /** Nazwy plików własnych czcionek (alfabetycznie, bez rozróżniania wielkości liter). */
-    fun list(context: Context): List<String> {
-        recover(context)
-        return dir(context).listFiles { f -> f.isFile && extension(f.name) in EXTENSIONS }
-            ?.map { it.name }?.sortedBy { it.lowercase() }?.take(MAX_FILES).orEmpty()
-    }
-
-    private val EXTENSIONS = setOf("ttf", "otf", "ttc")
-
-    private fun extension(name: String) = name.substringAfterLast('.', "").lowercase()
-
-    /** Nazwa do wyświetlenia: plik bez rozszerzenia. */
-    @JvmStatic
-    fun label(file: String): String = file.substringBeforeLast('.')
 
     /** Rozszerzenie wg nagłówka pliku (`ttf`, `otf`, `ttc`) albo null, gdy to nie font sfnt. */
     @JvmStatic
@@ -52,30 +29,6 @@ object CustomFonts {
             tag == "ttcf" -> "ttc"
             else -> null
         }
-    }
-
-    fun remove(context: Context, file: String): Boolean {
-        if (!safeName(file)) return false
-        synchronized(cache) { cache.clear() }
-        val ok = File(dir(context), file).delete()
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        if (prefs.getString(FONT_PREF, null) == PREFIX + file) prefs.edit().putString(FONT_PREF, FontTypes.DroidSans).apply()
-        return ok
-    }
-
-    private fun safeName(file: String) = file.isNotEmpty() && '/' !in file && '\\' !in file && !file.startsWith(".")
-
-    /** Czcionka z pliku albo null (brak, za duży, uszkodzony). Wynik w pamięci podręcznej do zmiany pliku. */
-    fun typeface(context: Context, file: String): Typeface? {
-        recover(context)
-        if (!safeName(file)) return null
-        val f = File(dir(context), file)
-        if (!f.isFile || f.length() > MAX_BYTES || extension(file) !in EXTENSIONS) return null
-        val key = file + ":" + f.lastModified()
-        synchronized(cache) { cache[key]?.let { return it } }
-        val face = load(context, f, file) ?: return null
-        synchronized(cache) { cache[key] = face }
-        return face
     }
 
     /** Plik czcionki instalowanego pluginu: nagłówek i próbne wczytanie. */
@@ -125,8 +78,6 @@ object CustomFonts {
                 com.code.ide.plugin.Plugins.setEnabled(context, plugin.first, false)
             } catch (e: java.io.IOException) { AppLog.e("CodeIDE", "czcionka pluginu", e) }
             name.startsWith(GoogleFonts.DIR + "/") && ".." !in name -> File(context.filesDir, name).delete()
-            name == TMP -> File(dir(context), TMP).delete()
-            else -> remove(context, name)
         }
     }
 }

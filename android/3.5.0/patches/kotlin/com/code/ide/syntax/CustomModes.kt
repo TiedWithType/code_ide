@@ -2,9 +2,6 @@ package com.code.ide.syntax
 
 import android.content.Context
 import com.code.ide.plugin.Plugins
-import com.code.ide.util.AppLog
-import org.json.JSONArray
-import org.json.JSONObject
 import org.xml.sax.Attributes
 import org.xml.sax.InputSource
 import org.xml.sax.SAXParseException
@@ -16,43 +13,20 @@ import java.util.Locale
 import javax.xml.parsers.SAXParserFactory
 
 /**
- * SYN2: tryby składni (jEdit xmode XML) spoza aplikacji: z pluginów i zaimportowane w 2.x (filesDir/syntax-custom/<nazwa>.xml,
- * opis w catalog.json: nazwa, etykieta, glob nazwy, glob 1. linii – nowych tam nie przybywa).
+ * SYN2: tryby składni (jEdit xmode XML) z pluginów: walidacja i rejestracja.
  * Tryby trafiają do [ModeProvider] po katalogu wbudowanym; plik jest czytany przy pierwszym użyciu jak tryby z APK.
  */
 object CustomModes {
     const val MAX_BYTES = 256 * 1024
     const val MAX_MODES = 256
-    private const val DIR = "syntax-custom"
-    private const val CATALOG = "catalog.json"
     private val NAME = Regex("[a-z0-9][a-z0-9_+.#-]{0,39}")
 
-    class Entry(val name: String, val label: String, val glob: String, val firstLine: String) {
-        fun toJson(): JSONObject = JSONObject().put("name", name).put("label", label).put("glob", glob).put("firstLine", firstLine)
-    }
+    class Entry(val name: String, val label: String, val glob: String, val firstLine: String)
 
     /** Wynik walidacji: błędy (puste = poprawny) i liczba reguł / zestawów reguł. */
     class Check(val errors: List<String>, val rules: Int, val ruleSets: Int, val props: Map<String, String>) {
         val ok get() = errors.isEmpty()
     }
-
-    fun dir(context: Context): File = File(context.filesDir, DIR)
-
-    /** Wpisy z catalog.json (uszkodzony plik = brak własnych trybów). */
-    fun list(context: Context): List<Entry> = parseCatalog(File(dir(context), CATALOG).takeIf { it.isFile }?.readText() ?: "")
-
-    fun parseCatalog(text: String): List<Entry> = try {
-        val a = if (text.isBlank()) JSONArray() else JSONArray(text)
-        (0 until a.length()).mapNotNull { i ->
-            val o = a.optJSONObject(i) ?: return@mapNotNull null
-            val n = o.optString("name")
-            if (!NAME.matches(n)) null else Entry(n, o.optString("label", n), o.optString("glob"), o.optString("firstLine"))
-        }
-    } catch (e: Exception) {
-        emptyList()
-    }
-
-    fun catalogJson(entries: List<Entry>): String = JSONArray().apply { entries.forEach { put(it.toJson()) } }.toString(1)
 
     /** Nazwa trybu z nazwy pliku: małe litery, dozwolone znaki, bez rozszerzenia (null, gdy nic nie zostaje). */
     fun nameFrom(fileName: String): String? {
@@ -252,18 +226,9 @@ object CustomModes {
         return false
     }
 
-    /** AUD-E: zapis przez plik tymczasowy i rename – przerwany zapis nie zostawia uciętego catalog.json. */
-    private fun writeAtomic(f: File, text: String) {
-        val t = File(f.parentFile, f.name + ".tmp")
-        t.writeText(text)
-        if (!t.renameTo(f)) { t.delete(); throw java.io.IOException("rename ${f.name}") }
-    }
-
-    /** Dodaje tryby zaimportowane w 2.x i z działających pluginów (po katalogu wbudowanym; nazwa wbudowana nie jest nadpisywana). */
+    /** Dodaje tryby z działających pluginów (po katalogu wbudowanym; nazwa wbudowana nie jest nadpisywana). */
     @JvmStatic
     fun register(context: Context) {
-        val d = dir(context)
-        for (e in list(context)) add(e, File(d, "${e.name}.xml"))
         for (p in Plugins.active(context)) for (label in p.manifest.syntax.keys) {
             val file = p.manifest.syntax.getValue(label)
             val name = nameFrom(file) ?: continue
@@ -311,13 +276,5 @@ object CustomModes {
             if (name !in loaded) load(name, file)
             errors[name]
         }
-    }
-
-    @Synchronized
-    fun remove(context: Context, name: String) {
-        val d = dir(context)
-        File(d, "$name.xml").delete()
-        try { writeAtomic(File(d, CATALOG), catalogJson(list(context).filter { it.name != name })) } catch (e: Exception) { AppLog.e("CodeIDE", "catalog", e) }
-        Plugins.changed(context)
     }
 }

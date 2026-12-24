@@ -62,18 +62,15 @@ object FontUtils {
     /**
      * Czcionka motywu (GFONT1): pierwsza dostępna z listy `fonts` w kolejności listy (wybór w edytorze motywu przesuwa wpis
      * na początek). Wpis `google:<Rodzina>[:<grubość>[:italic]]` (albo `nerdfonts:`) – po pobraniu (niepobrane przed pierwszą dostępną są pobierane
-     * w tle, a [onReady] wywoła się po pobraniu, by zastosować motyw ponownie); wpis lokalny – `custom:<plik>`, nazwa wbudowana
-     * albo nazwa pliku/etykieta czcionki użytkownika („DM Mono.ttf”, „DM Mono”). Żadna niedostępna → null (czcionka edytora).
+     * w tle, a [onReady] wywoła się po pobraniu, by zastosować motyw ponownie); wpis lokalny – nazwa wbudowana
+     * („DM Mono”, także „DM Mono.ttf”) albo z rozszerzenia. Żadna niedostępna → null (czcionka edytora).
      */
     @JvmStatic
     fun themeTypeface(context: Context, fonts: List<String>, onReady: (() -> Unit)? = null): Typeface? {
         if (fonts.isEmpty() || com.code.ide.theme.ThemeFonts.usesEditorFont(fonts)) return null   // TFONT1: „Przywróć domyślną”
-        val user by lazy { CustomFonts.list(context) }
         fun local(f: String): Typeface? {
             resolve(context, f)?.let { return it }
             val base = f.substringBeforeLast('.')
-            val file = user.firstOrNull { it.equals(f, ignoreCase = true) } ?: user.firstOrNull { CustomFonts.label(it).equals(base, ignoreCase = true) }
-            file?.let { CustomFonts.typeface(context, it) }?.let { return it }
             return index(context).keys.firstOrNull { it.equals(base, ignoreCase = true) }?.let { resolve(context, it) }
         }
         // kolejność listy decyduje (wybór w edytorze motywu przesuwa wpis na początek); niepobrane czcionki Google przed
@@ -98,7 +95,7 @@ object FontUtils {
 
     /** Plik czcionki pluginu, wpis `google:…` albo null (inna czcionka). */
     private fun pluginSource(context: Context, name: String): Any? = when {
-        name == FontTypes.DroidSans || name.startsWith(CustomFonts.PREFIX) || name in index(context) -> null
+        name == FontTypes.DroidSans || name in index(context) -> null
         name.startsWith(com.code.ide.plugin.Plugins.PREFIX) -> com.code.ide.plugin.Plugins.fontSource(context, name)
         else -> com.code.ide.plugin.Plugins.fontNamed(context, name)?.let { com.code.ide.plugin.Plugins.fontSource(context, it) }
     }
@@ -111,11 +108,10 @@ object FontUtils {
         return (pluginSource(context, name) as? String)?.let { GoogleFonts.parse(it) }
     }
 
-    /** Czcionka o tej nazwie (wbudowana, `custom:<plik>`, z pluginu) albo null, gdy nie istnieje lub jest niepobrana. */
+    /** Czcionka o tej nazwie (wbudowana albo z pluginu) albo null, gdy nie istnieje lub jest niepobrana. */
     @JvmStatic
     fun resolve(context: Context, name: String?): Typeface? {
         if (name == null) return null
-        if (name.startsWith(CustomFonts.PREFIX)) return CustomFonts.typeface(context, name.removePrefix(CustomFonts.PREFIX))
         index(context)[name]?.let { return asset(context, it) }
         spec(context, name)?.let { return GoogleFonts.typeface(context, it) }
         return (pluginSource(context, name) as? java.io.File)?.let { CustomFonts.typeface(context, it, name) }

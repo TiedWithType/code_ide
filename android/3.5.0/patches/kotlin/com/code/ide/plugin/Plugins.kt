@@ -8,7 +8,6 @@ import com.code.ide.syntax.ModeProvider
 import com.code.ide.theme.Theme
 import com.code.ide.theme.ThemeFonts
 import com.code.ide.theme.ThemeJson
-import com.code.ide.ui.AppUi
 import com.code.ide.ui.Ui
 import com.code.ide.util.CustomFonts
 import com.code.ide.util.FontUtils
@@ -73,8 +72,7 @@ object Plugins {
                 val own = integrated(pack(c))
                 val env = PluginEnv(ModeProvider.instance.names(false), { emptyMap() },
                     FontUtils.builtinNames(c).toSet() + own.flatMap { it.content.manifest.publicFonts.keys }, own.mapTo(HashSet()) { it.content.manifest.id },
-                    { CustomFonts.valid(c, it) }, { CustomModes.trial(c) },
-                    { val owner = AppUi.text(c, "plugin_legacy"); CustomModes.list(c).associate { it.name to owner } })
+                    { CustomFonts.valid(c, it) }, { CustomModes.trial(c) })
                 PluginStore(File(c.filesDir, "plugins"), own, env, ::announce).also { store = it; CustomModes.register(c) }
             }
         }
@@ -99,7 +97,7 @@ object Plugins {
 
     fun active(c: Context): List<PluginStore.Plugin> = store(c).list().filter { it.active }
 
-    /** Po każdej zmianie pluginów albo trybów z 2.x: tryby na nowo (karty same dobierają składnię); motywy i snippety śledzą generację magazynu. */
+    /** Po każdej zmianie pluginów: tryby na nowo (karty same dobierają składnię); motywy i snippety śledzą generację magazynu. */
     fun changed(c: Context) {
         store(c).invalidate()
         ModeProvider.instance.names(true).forEach { ModeProvider.instance.removeMode(it) }
