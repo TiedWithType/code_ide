@@ -40,7 +40,7 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
 
     /** Wiersz z listą rozwijaną: wybrana pozycja jest w tytule ([title] z %1$s). */
     protected fun <T> choiceRow(icon: String, title: String, options: List<T>, current: T, name: (T) -> String, pick: (T) -> Unit) {
-        val arrow = ImageView(this).apply { setImageDrawable(Icons.get(context, "ic_fs_expand")); imageTintList = AppUi.tint(context) }
+        val arrow = ImageView(this).apply { setImageDrawable(Icons.get(context, "expand")); imageTintList = AppUi.tint(context) }
         lateinit var anchor: View
         anchor = row(icon, t(title, name(current)), null, arrow) {
             AppUi.dropdown(anchor, options.map { o -> AppUi.Choice(name(o), chosen = o == current) { pick(o) } })
@@ -50,7 +50,7 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
     /** EXT-SORT: kolejność listy, zapisana pod [pref]. */
     protected fun sortRow(pref: String, options: List<ExtensionSort>, changed: () -> Unit): ExtensionSort {
         val sort = ExtensionSort.of(Prefs.of(this).getString(pref, null), options)
-        choiceRow("ic_menu_sort_alphabetically", "extensions_sort", options, sort, { t("extensions_sort_" + it.key) }) {
+        choiceRow("sort", "extensions_sort", options, sort, { t("extensions_sort_" + it.key) }) {
             Prefs.of(this).edit().putString(pref, it.key).apply(); changed()
         }
         return sort
@@ -94,12 +94,12 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
     }
 
     protected fun typeIcon(type: String): String = when (type) {
-        "themes" -> "ic_set_theme"
-        "fonts" -> "ic_set_font"
-        "syntax" -> "ic_set_syntax"
-        "snippets" -> "ic_assist_emmet"
-        "blocks" -> "ic_assist_snippet"
-        else -> "ic_extension"
+        "themes" -> "theme"
+        "fonts" -> "font"
+        "syntax" -> "syntax"
+        "snippets" -> "emmet"
+        "blocks" -> "snippet"
+        else -> "extension"
     }
 
     /** Ikona zawartości; kilka różnych rodzajów – rozszerzenie (snippety Emmet i bloki kodu to jeden rodzaj). */
@@ -173,7 +173,7 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
             // z przeglądarki: autor i opis były w oknie przed pobraniem
             addView(ListRows.row(context, icon(s.content.types), m.name, listOfNotNull(t("extensions_version", m.version), m.author.takeIf { !described }).joinToString(" · ")).view)
             if (m.description.isNotEmpty() && !described) note(m.description)
-            old?.let { addView(ListRows.row(context, "ic_set_info", t("extensions_installed_version", it.manifest.version), null).view) }
+            old?.let { addView(ListRows.row(context, "info", t("extensions_installed_version", it.manifest.version), null).view) }
             if (!described) note(t("extensions_import_risk"))
             addView(ListRows.header(context, t("extensions_contents")))
             countRows(s.content.counts)

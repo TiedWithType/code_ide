@@ -38,7 +38,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
     private lateinit var scroll: ScrollView
     private var type: String? = null
     private var refreshing = false
-    private val sync by lazy { RotateDrawable().apply { drawable = Icons.get(this@ExtensionCatalogActivity, "ic_set_refresh") } }
+    private val sync by lazy { RotateDrawable().apply { drawable = Icons.get(this@ExtensionCatalogActivity, "refresh") } }
     /** Obrót ikony odświeżania; po pobraniu kończy bieżący obrót, więc ikona nie przeskakuje. */
     private val spin by lazy {
         ObjectAnimator.ofInt(sync, "level", 0, 10000).apply {
@@ -112,7 +112,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         val addresses = ExtensionRepos.enabled(this)   // wyłączone można było przed chwilą, na ekranie repozytoriów
         val errors = errors.filterKeys { it in addresses }
         header("catalog_scope")
-        row("ic_set_cloud", t("catalog_repos"), when {
+        row("cloud", t("catalog_repos"), when {
             refreshing -> t("catalog_refreshing")
             addresses.isEmpty() -> t("catalog_all_off")
             errors.isNotEmpty() -> t("catalog_failed", errors.size, addresses.size)
@@ -120,7 +120,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         }) { startActivity(Intent(this, ExtensionCatalogActivity::class.java).putExtra(EXTRA_REPOS, true)) }
         fun name(k: String?) = t(if (k == null) "catalog_all" else "extensions_$k")
         fun again() { rebuild(); scroll.scrollTo(0, 0) }
-        choiceRow("ic_set_outline", "catalog_show", listOf(null) + ExtensionCatalog.TYPES, type, ::name) { type = it; again() }
+        choiceRow("outline", "catalog_show", listOf(null) + ExtensionCatalog.TYPES, type, ::name) { type = it; again() }
         val sort = sortRow("catalogSort", ExtensionSort.CATALOG, ::again)
         val all = ExtensionRepos.entries(this, addresses)
         val installed = Extensions.store(this).list().associate { it.id to it.manifest.version }
@@ -157,7 +157,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
             if (e.types.isNotEmpty()) addView(ListRows.header(context, t("extensions_contents")))
             for (k in ExtensionCatalog.TYPES) if (k in e.types) addView(ListRows.row(context, typeIcon(k), t("extensions_$k"), null).view)
             addView(ListRows.header(context, t("catalog_from")))
-            addView(ListRows.row(context, "ic_set_cloud", r.title(r.address == ExtensionCatalog.DEFAULT), ExtensionCatalog.label(r.address)).view)
+            addView(ListRows.row(context, "cloud", r.title(r.address == ExtensionCatalog.DEFAULT), ExtensionCatalog.label(r.address)).view)
             if (r.address != ExtensionCatalog.DEFAULT) addView(ListRows.note(context, t("catalog_foreign")))
         }
         val b = AppUi.title(AlertDialog.Builder(this), e.name).setView(view).setNegativeButton(t("generic_cancel"), null)
@@ -188,8 +188,8 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
     // --- repozytoria ------------------------------------------------------------------------------------------
 
     private fun repositories() {
-        row("ic_menu_add_snippet", t("catalog_repo_add"), t("catalog_repo_add_summary")) { add() }
-        row("ic_help", t("catalog_repo_help"), t("catalog_repo_help_summary")) {
+        row("add", t("catalog_repo_add"), t("catalog_repo_add_summary")) { add() }
+        row("help", t("catalog_repo_help"), t("catalog_repo_help_summary")) {
             try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DOCS)).addCategory(Intent.CATEGORY_BROWSABLE)) }
             catch (e: android.content.ActivityNotFoundException) { toast(DOCS) }
         }
@@ -203,7 +203,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
                 c == null -> t("catalog_not_loaded")
                 else -> c.description.ifEmpty { null }
             }
-            row("ic_set_cloud", name, sub, if (locked) removeButton(address) else toggle(address, name),
+            row("cloud", name, sub, if (locked) removeButton(address) else toggle(address, name),
                 click = { if (locked) review(address) else about(address, c) })
         }
         list.addView(ListRows.gap(this))
@@ -215,8 +215,8 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         val print = ExtensionCert.display(ExtensionRepos.trusted(this, address) ?: return)
         val b = AppUi.title(AlertDialog.Builder(this), c?.title(address == ExtensionCatalog.DEFAULT) ?: ExtensionCatalog.label(address)).setView(ListRows.dialog(this) {
             c?.description?.ifEmpty { null }?.let { addView(ListRows.note(context, it)) }
-            addView(ListRows.row(context, "ic_set_cloud", ExtensionCatalog.label(address), c?.signature?.ifEmpty { null }?.let { t("catalog_signature", it) }).view)
-            if (c != null) addView(ListRows.row(context, "ic_extension", t("catalog_count", c.entries.size), c.skipped.takeIf { it > 0 }?.let { t("catalog_skipped", it) }).view)
+            addView(ListRows.row(context, "cloud", ExtensionCatalog.label(address), c?.signature?.ifEmpty { null }?.let { t("catalog_signature", it) }).view)
+            if (c != null) addView(ListRows.row(context, "extension", t("catalog_count", c.entries.size), c.skipped.takeIf { it > 0 }?.let { t("catalog_skipped", it) }).view)
             addView(fingerprint(print))
         })
         if (address == ExtensionCatalog.DEFAULT) b.setPositiveButton(android.R.string.ok, null)
@@ -225,11 +225,11 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
     }
 
     private fun fingerprint(print: String) =
-        ListRows.row(this, "ic_set_info", t("catalog_cert_print"), print).apply { sub.typeface = android.graphics.Typeface.MONOSPACE; sub.tag = AppUi.KEEP_FONT }.view
+        ListRows.row(this, "info", t("catalog_cert_print"), print).apply { sub.typeface = android.graphics.Typeface.MONOSPACE; sub.tag = AppUi.KEEP_FONT }.view
 
     /** Repozytorium bez zgody na certyfikat i tak nic nie daje – zamiast przełącznika ma usuwanie. */
     private fun removeButton(address: String) =
-        ListRows.iconButton(this, "ic_assist_close", t("extensions_item_remove_title", ExtensionCatalog.label(address))) { confirmRemove(address) }
+        ListRows.iconButton(this, "close", t("extensions_item_remove_title", ExtensionCatalog.label(address))) { confirmRemove(address) }
 
     private fun confirmRemove(address: String) {
         dialog = AppUi.confirmDelete(this, t("catalog_repo_remove_title")) {
@@ -266,7 +266,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
     private fun accept(address: String, cert: ExtensionCert) {
         val until = android.text.format.DateFormat.getMediumDateFormat(this).format(cert.expires)
         ask(AppUi.title(AlertDialog.Builder(this), t("catalog_cert_title")).setView(ListRows.dialog(this) {
-            addView(ListRows.row(context, "ic_set_cloud", ExtensionCatalog.label(address), t("catalog_cert_until", until)).view)
+            addView(ListRows.row(context, "cloud", ExtensionCatalog.label(address), t("catalog_cert_until", until)).view)
             addView(fingerprint(cert.display()))
             if (ExtensionRepos.changed(context, address)) addView(ListRows.note(context, t("catalog_cert_changed_note")))
             addView(ListRows.note(context, t("catalog_cert_note")))

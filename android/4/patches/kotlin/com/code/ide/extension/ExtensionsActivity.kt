@@ -52,11 +52,11 @@ class ExtensionsActivity : ExtensionInstallActivity() {
 
     private fun overview() {
         val updates = ExtensionRepos.updates(this)
-        row("ic_set_search", t("catalog_title"), if (updates.isEmpty()) t("catalog_summary") else t("catalog_updates", updates.size)) { ExtensionCatalogActivity.open(this) }
-        row("ic_set_download", t("extensions_import"), t(if (busy) "extensions_checking" else "extensions_import_summary")) {
+        row("search", t("catalog_title"), if (updates.isEmpty()) t("catalog_summary") else t("catalog_updates", updates.size)) { ExtensionCatalogActivity.open(this) }
+        row("download", t("extensions_import"), t(if (busy) "extensions_checking" else "extensions_import_summary")) {
             if (!busy && !pickFile(REQ_IMPORT, ZIP_TYPES)) toast(t("extension_err_read"))
         }
-        row("ic_extension_export", t("extension_export_title"), t("extension_export_summary")) { startActivity(Intent(this, ExtensionExportActivity::class.java)) }
+        row("extension_export", t("extension_export_title"), t("extension_export_summary")) { startActivity(Intent(this, ExtensionExportActivity::class.java)) }
         val sort = sortRow("extensionSort", ExtensionSort.INSTALLED, ::rebuild)
         header("extensions_installed")
         for (p in sort.sort(Extensions.store(this).list()) { ExtensionSort.Fields(it.manifest.name, it.manifest.author, it.flags.types, it.state.order) }) {
@@ -115,7 +115,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
     private fun details(p: ExtensionStore.Extension) {
         val m = p.manifest
         row(icon(p.flags.types), t("extensions_version", m.version), m.author)
-        ExtensionRepos.updates(this)[p.id]?.let { row("ic_sheet_update", t("catalog_update_to", it.version), t("catalog_update_open")) { ExtensionCatalogActivity.open(this, m.name) } }
+        ExtensionRepos.updates(this)[p.id]?.let { row("update", t("catalog_update_to", it.version), t("catalog_update_open")) { ExtensionCatalogActivity.open(this, m.name) } }
         if (m.description.isNotEmpty()) list.addView(ListRows.note(this, m.description))
         reason(p)?.let { list.addView(ListRows.note(this, it)) }
         if (p.flags.canRemove) list.addView(Ui.button(this, t("extensions_remove"), AppUi.BTN_DESTRUCTIVE) { confirmRemove(p) },

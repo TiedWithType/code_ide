@@ -229,7 +229,7 @@ object AppUi {
         val size = Ui.dp(c, 40)
         background = buttonShape(c, kind, left = false, right = true)
         val icon = android.graphics.drawable.RotateDrawable().apply {   // obraca się sama strzałka, nie tło z różnymi narożnikami
-            drawable = Icons.get(c, "ic_fs_expand")
+            drawable = Icons.get(c, "expand")
             fromDegrees = 0f; toDegrees = 180f
         }
         setImageDrawable(icon)
@@ -560,7 +560,7 @@ object AppUi {
             gravity = android.view.Gravity.CENTER_VERTICAL
             minHeight = Ui.dp(c, 42)
             setPadding(Ui.dp(c, 4), 0, 0, 0)
-            val arrow = Icons.get(c, "ic_fs_expand")?.apply { setTint(c.getColor(color(c, "text_secondary"))) }
+            val arrow = Icons.get(c, "expand")?.apply { setTint(c.getColor(color(c, "text_secondary"))) }
             setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, arrow, null)
             setOnClickListener { click() }
         }

@@ -313,7 +313,7 @@ abstract class SnippetListActivity : Screen() {
     // ---------------------------------------------------------------- menu
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menu.add(0, M_ADD, 0, t(addKey)).setIcon(com.code.ide.ui.Icons.get(this, "ic_menu_add_snippet")).setIconTintList(AppUi.tint(this)).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+        menu.add(0, M_ADD, 0, t(addKey)).setIcon(com.code.ide.ui.Icons.get(this, "add")).setIconTintList(AppUi.tint(this)).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
         return true
     }
 
@@ -354,12 +354,12 @@ abstract class SnippetListActivity : Screen() {
         val widgets = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val animate = r.id == flipped && r.open != null && android.os.SystemClock.uptimeMillis() - flippedAt < 400
         val add = r.add
-        if (add != null) widgets.addView(AppUi.iconSplit(c, "ic_menu_add_snippet", t(addKey), add) { r.actions }.apply {
+        if (add != null) widgets.addView(AppUi.iconSplit(c, "add", t(addKey), add) { r.actions }.apply {
             if (animate) { alpha = 0f; scaleX = 0.8f; scaleY = 0.8f; post { animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(200).start() } }
         }) else r.open?.let { open ->
             val to = if (open) 180f else 0f
             widgets.addView(ImageView(c).apply {
-                setImageDrawable(com.code.ide.ui.Icons.get(c, "ic_fs_expand"))
+                setImageDrawable(com.code.ide.ui.Icons.get(c, "expand"))
                 imageTintList = AppUi.tint(c)
                 rotation = if (animate) 180f - to else to
                 if (animate) post { animate().rotation(to).setDuration(200).start() }   // post: dopiero po dołączeniu do listy

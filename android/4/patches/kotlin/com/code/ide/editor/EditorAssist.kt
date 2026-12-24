@@ -237,8 +237,8 @@ class EditorAssist private constructor(private val activity: Activity, private v
             textSize = 13f
             setTextColor(AppUi.fill(activity))
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        header.addView(iconButton("ic_assist_hide", "assist_hide") { hideForSession() })
-        header.addView(iconButton("ic_assist_close", "assist_close") { dismissedAt = wordStart; generation++; hide() })
+        header.addView(iconButton("snooze", "assist_hide") { hideForSession() })
+        header.addView(iconButton("close", "assist_close") { dismissedAt = wordStart; generation++; hide() })
         card.addView(header, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44)))
 
         for ((i, s) in list.withIndex()) card.addView(row(s, primary, secondary).also { ListRows.card(it, i == 0, i == list.lastIndex) },
@@ -338,7 +338,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
             setOnClickListener { s.apply() }
         }
         line.addView(ImageView(activity).apply {
-            setImageDrawable(Icons.get(activity, if (s.block) "ic_assist_snippet" else "ic_assist_emmet"))
+            setImageDrawable(Icons.get(activity, if (s.block) "snippet" else "emmet"))
             imageTintList = AppUi.tint(activity)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }, LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginEnd = dp(12) })

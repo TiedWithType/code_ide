@@ -39,16 +39,16 @@ object EditorToolbar {
         Triple("action_close", "close", "action_bar_close"),
         Triple("action_undo", "undo", "action_bar_undo"),
         Triple("action_redo", "redo", "action_bar_redo"),
-        Triple(MORE, "ic_more", "toolbar_more"),
+        Triple(MORE, "more", "toolbar_more"),
     )
     val EDIT_ROW = listOf(
         Triple("action_insert_color", "color", "action_bar_insert_color"),
         Triple("action_syntax", "force", "action_bar_force_syntax"),
         Triple("action_find", "find", "action_bar_find_replace"),
-        Triple("action_goto", "ic_bar_goto", "action_bar_goto_line"),
+        Triple("action_goto", "goto_line", "action_bar_goto_line"),
         Triple("action_preview", "preview", "external_preview_broser"),
         Triple("action_create_shortcut", "shortcut", "action_bar_create_shortcut"),
-        Triple("action_settings", "ic_bar_settings", "action_bar_settings"),
+        Triple("action_settings", "settings", "action_bar_settings"),
     )
 
     private fun dp(a: CodeActivity, v: Int) = Ui.dp(a, v)
@@ -87,7 +87,7 @@ object EditorToolbar {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             setTextColor(AppUi.fill(a))
             compoundDrawableTintList = AppUi.tint(a)
-            setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, Icons.get(a, "ic_fs_expand"), null)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, Icons.get(a, "expand"), null)
             val ta2 = a.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
             background = ta2.getDrawable(0); ta2.recycle()
         }

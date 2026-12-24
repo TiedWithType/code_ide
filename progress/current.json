@@ -106,5 +106,10 @@
   "done": true,
   "source": "owner 2026-12-25"
  },
+ "step_21": {
+  "desc": "ICON-NAMES: nazwy ikon bez przedrostka ic_ (poza ic_launcher), jeden × (close), „Ukryj” w podpowiedziach z ikoną snooze",
+  "done": true,
+  "source": "owner 2026-12-25"
+ },
  "progress": 100
 }

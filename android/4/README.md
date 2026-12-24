@@ -15,7 +15,7 @@ Baza: Release v3.5.0. Zakres: `progress/current.json`.
   Dane z 3.5.0 przenosi raz `Extensions.migrate` (start `FileShare`, przed resztą aplikacji); odwołania w plikach motywów czyta `Extensions.current`.
   `files.json` ma tę samą listę jako `extensions` i `plugins`: 3.5.0 zna tylko drugą. Drugą można usunąć, gdy 3.5.0 przestanie być wspierana.
 - **CONFIG** – `patches/config.json`: adres repozytorium, nazwy plików i folderów. `apply.py --config` zapisuje z niego `util/Config.kt`; budowanie i testy sprawdzają zgodność (także z `extensions/sign.py`).
-- **RES-SLIM** – 67 ikon w `icons.bin` (`assets/icons.psv`, `ui/Icons.kt`), pomoc w `help.bin` (`help/AssetPages.kt`, bez `androidx.webkit`), kod bez klasy `R` i bibliotek, jeden układ okna edytora,
+- **RES-SLIM** – 66 ikon w `icons.bin` (`assets/icons.psv`, `ui/Icons.kt`), pomoc w `help.bin` (`help/AssetPages.kt`, bez `androidx.webkit`), kod bez klasy `R` i bibliotek, jeden układ okna edytora,
   bez nieużywanych układów, stylów i napisów, ikona launchera z dwóch linii, motyw `AppTheme`, manifest bez uprawnień i wpisów dla Androida < 12.
 - **SDK** – minSdk 33, targetSdk 37 (`build.sh`), kompilacja z `android-37`; bez gałęzi dla Androida 12. Ze zmian Androida 17 dla targetSdk 37 (nowa kolejka komunikatów bez refleksji,
   niezmienne pola `static final`, jawność certyfikatów TLS, sieć lokalna) żadna nie wymagała zmiany w kodzie.
@@ -25,6 +25,7 @@ Baza: Release v3.5.0. Zakres: `progress/current.json`.
 - **ASSIST-UI** – podpowiedzi Emmet w kartach jak reszta aplikacji, chowane razem z klawiaturą.
 - **EOL-OPT** – bez ustawienia „Końce linii”; plik zachowuje swoje, nowy dostaje LF.
 - **SAVE-TIDY** – „Porządkuj przy zapisie” (`textops/SaveTidy.kt`): bez białych znaków na końcach linii, nowa linia na końcu pliku; jeden krok cofania.
+- **ICON-NAMES** – ikony bez przedrostka `ic_` (poza `ic_launcher`, od którego zależą przypięte skróty), jeden × (`close`), „Ukryj” w podpowiedziach z ikoną `snooze`.
 - **API-AUDIT** – uprawnienie `UPDATE_PACKAGES_WITHOUT_USER_ACTION` (bez niego tryb „Automatycznie” i tak pyta), ustawienia przez `Prefs.of` zamiast `android.preference`,
   podgląd motywu i odświeżanie list bez `scaledDensity` (od Androida 14 skala czcionki nie jest liniowa).
 - **THEME-MOVE** – 9 motywów wbudowanych w Theme Collection 1.3, w aplikacji 5; wybór wraca po instalacji (`Extensions.movedTheme`).

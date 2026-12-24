@@ -29,7 +29,7 @@ class AppStorageFileSystem(root: File) : LocalFileSystem() {
 
     override fun getUID(): String = "APP"
 
-    override fun getIcon(): String = "ic_fs_app"
+    override fun getIcon(): String = "app_storage"
 
     override fun toString(): String = "App storage"
 

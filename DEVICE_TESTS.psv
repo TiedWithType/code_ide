@@ -38,3 +38,4 @@
 37|n|4|Ustawienia|Edytor → Wcięcia i zapis → „Porządkuj przy zapisie” (domyślnie wyłączone): Zapisz usuwa spacje na końcach linii i dodaje nową linię na końcu; kursor zostaje na miejscu, Cofnij przywraca tekst; w .md spacje zostają
 38|n|4|Emmet|Lista podpowiedzi otwiera się bez zaznaczonej ikony „Ukryj”
 39|n|4|Edytor|Ikona × w pasku ma proste końce i wielkość jak „+” i „Cofnij”
+40|n|4|Edytor|Podpowiedzi Emmet: „Ukryj” ma ikonę budzika z „z” (drzemka), „Zamknij” ten sam × co pasek; ten sam × w Ustawieniach → Pamięć i przy repozytoriach rozszerzeń; pozostałe ikony bez zmian

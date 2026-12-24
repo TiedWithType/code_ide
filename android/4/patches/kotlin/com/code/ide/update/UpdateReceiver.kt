@@ -55,7 +55,7 @@ class UpdateReceiver : BroadcastReceiver() {
         val nm = c.getSystemService(NotificationManager::class.java) ?: return
         nm.createNotificationChannel(NotificationChannel(CHANNEL, AppUi.text(c, "update_title"), NotificationManager.IMPORTANCE_DEFAULT))
         nm.notify(NOTIFICATION, Notification.Builder(c, CHANNEL)
-            .setSmallIcon(Ui.drawable(c, "ic_sheet_update"))
+            .setSmallIcon(Ui.drawable(c, "update"))
             .setContentTitle(title)
             .setContentText(text)
             .setContentIntent(pi)

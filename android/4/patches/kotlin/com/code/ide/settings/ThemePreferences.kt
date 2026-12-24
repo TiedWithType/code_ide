@@ -95,7 +95,7 @@ open class ThemePreferences : Screen() {
         for ((extension, themes) in Theme.extensions(this).usable().groupBy { it.extension.orEmpty() }) group(extension, themes)
         if (list.childCount == 0) {
             list.addView(ListRows.note(this, t("theme_edit_none")))
-            row("ic_menu_add_snippet", t("theme_create"), t("theme_create_summary")) {
+            row("add", t("theme_create"), t("theme_create_summary")) {
                 startActivity(Intent(this, ThemePreferences::class.java).putExtra(EXTRA_MODE, CREATE)); finish()
             }
         }

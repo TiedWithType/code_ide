@@ -32,9 +32,9 @@ object EditorMenu {
     private class Toggle(val icon: String, val label: String, val key: String, val apply: (CodeActivity, Boolean) -> Unit)
 
     private val TOGGLES = listOf(
-        Toggle("ic_sheet_read_only", "action_bar_read_only", "readOnly") { a, _ -> ReadOnlyGuard.apply(a) },
-        Toggle("ic_sheet_keys", "action_bar_extra_keys", "extraKeys") { a, on -> a.extraKeys = on; ExtraKeys.update(a) },
-        Toggle("ic_sheet_spell", "action_bar_writer_mode", "spellCheck") { a, _ -> EditorLook.spellAndFont(a) },
+        Toggle("read_only", "action_bar_read_only", "readOnly") { a, _ -> ReadOnlyGuard.apply(a) },
+        Toggle("keys", "action_bar_extra_keys", "extraKeys") { a, on -> a.extraKeys = on; ExtraKeys.update(a) },
+        Toggle("spell", "action_bar_writer_mode", "spellCheck") { a, _ -> EditorLook.spellAndFont(a) },
     )
 
     private fun prefs(a: CodeActivity) = Prefs.of(a.baseContext)
@@ -108,8 +108,8 @@ object EditorMenu {
         val d = a.compatDocument() as? Document
         row("save_as", "action_bar_save_as", d != null) { action("action_save_as") }
         row("share_action", "external_send_file", canShare(d)) { action("action_share") }
-        row("ic_set_pairs", "format_json_title") { action("action_format_json") }
-        row("ic_set_outline", "symbols_title") { action("action_symbols") }   // NAV1
+        row("pairs", "format_json_title") { action("action_format_json") }
+        row("outline", "symbols_title") { action("action_symbols") }   // NAV1
         divider()
         val p = prefs(a)
         for (t in TOGGLES) {
@@ -121,12 +121,12 @@ object EditorMenu {
             }
         }
         divider()
-        row("ic_sheet_update", "update_title") {   // ekran Aktualizacje (kanał, tryb, sprawdź teraz)
+        row("update", "update_title") {   // ekran Aktualizacje (kanał, tryb, sprawdź teraz)
             dialog.dismiss()
             a.startActivity(android.content.Intent(a, com.code.ide.settings.Preferences::class.java)
                 .putExtra(com.code.ide.settings.Preferences.EXTRA_PAGE, com.code.ide.settings.Preferences.UPDATES))
         }
-        row("ic_sheet_exit", "action_bar_exit") { action("action_exit") }
+        row("exit", "action_bar_exit") { action("action_exit") }
 
         dialog.setContentView(sheet)
         dialog.window?.apply {

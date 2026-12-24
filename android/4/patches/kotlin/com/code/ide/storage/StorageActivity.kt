@@ -35,7 +35,7 @@ class StorageActivity : Screen() {
         list.removeAllViews()
         header("storage_shared")
         val granted = StorageAccess.hasStorage(this)
-        row("ic_fs_local", t("storage_all_files"),
+        row("sd_card", t("storage_all_files"),
             t(if (granted) "storage_all_files_on" else "storage_all_files_off")) {
             try {
                 startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION)
@@ -50,15 +50,15 @@ class StorageActivity : Screen() {
         val many = trees.size > 1
         if (many) FileSystemChooser.group(list, trees.size, trees.joinToString(", ") { SafTrees.label(this, it) }, open) { open = !open; rebuild() }
         if (open || !many) for (tree in trees) {
-            row("ic_fs_saf", SafTrees.label(this, tree), SafTrees.describe(tree), action = "ic_assist_close",
+            row("saf_folder", SafTrees.label(this, tree), SafTrees.describe(tree), action = "close",
                 onAction = { confirmRemove(tree) }) { rename(tree) }.also { if (many) FileSystemChooser.indent(it.view, 1) }
         }
-        row("ic_fs_saf_add", t("file_system_saf_add"), t("storage_saf_add_summary")) {
+        row("saf_folder_add", t("file_system_saf_add"), t("storage_saf_add_summary")) {
             StorageAccess.pickTree(this, null)
         }
 
         header("storage_app")
-        row("ic_fs_app", t("file_system_app"), filesDir.absolutePath, click = null)
+        row("app_storage", t("file_system_app"), filesDir.absolutePath, click = null)
         // STOR3: zajętość liczona w tle, czyszczenie z potwierdzeniem
         val counting = t("storage_counting")
         val cache = row(null, t("storage_cache"), counting) { confirmClearCache() }

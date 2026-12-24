@@ -337,9 +337,14 @@ def icons_pack(R, repo):
     """RES-SLIM: ikony rysowane w Kotlinie w jednym pliku zamiast wektorów XML (każdy to osobny wpis ZIP i nagłówek binarnego XML)."""
     rows = icon_rows(repo); names = {r[0] for r in rows}
     code = '\n'.join(rd(f) for f in KOTLIN_SRC.rglob('*.kt'))
-    used = set(re.findall(r'"(ic_\w+)"', code)) - {'ic_launcher'}
-    assert used - {'ic_sheet_update'} <= names, f'ikony spoza icons.psv: {sorted(used - names)}'
-    old = {n.replace('extension', 'plugin') for n in names} | {'preferences', 'replace_all', 'ic_set_line_break'}   # nazwy w bazie; trzy ostatnie nieużywane
+    unused = sorted(n for n in names if f'"{n}"' not in code)
+    assert not unused, f'nieużywane ikony w icons.psv: {unused}'
+    used = set(re.findall(r'(?:Icons\.get\([^()"]+, |\bicon = |\biconButton\((?:\w+, )?|\biconSplit\(\w+, |\b(?:row|link|switch|theme|choiceRow|Toggle)\((?:\w+, )?|\bTriple\((?:MORE|"action_\w+"), )"(\w+)"', code))
+    used -= {'update', 'td', 'th'}   # update: zasób niżej; td/th: wiersze tabeli w podglądzie Markdown
+    assert used <= names, f'ikony spoza icons.psv: {sorted(used - names)}'
+    (R/'res/drawable/ic_sheet_update.xml').rename(R/'res/drawable/update.xml')   # jedyna ikona, którą rysuje system (powiadomienie)
+    # nazwy w bazie; `ic_launcher` zostaje: po niej system odnajduje ikonę skrótów już przypiętych do ekranu głównego
+    old = names | {'preferences', 'replace_all'} | {f.stem for f in (R/'res/drawable').glob('ic_*.xml') if not f.stem.startswith('ic_launcher')}
     before = [f for f in (R/'res/drawable').glob('*.xml') if f.stem in old]
     size = sum(f.stat().st_size for f in before)
     for f in before: f.unlink()

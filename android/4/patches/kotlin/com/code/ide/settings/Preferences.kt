@@ -90,30 +90,30 @@ class Preferences : Screen() {
     // --- strony ----------------------------------------------------------------------------------------------
 
     private fun root() {
-        link("ic_set_theme", "pref_cat_appearance", "pref_cat_appearance_summary") { open(APPEARANCE) }
-        link("ic_menu_edit", "pref_cat_editor", "pref_cat_editor_summary") { open(EDITOR) }
-        link("ic_extension", "extensions_title", "extensions_summary") { startActivity(Intent(this, ExtensionsActivity::class.java)) }
+        link("theme", "pref_cat_appearance", "pref_cat_appearance_summary") { open(APPEARANCE) }
+        link("edit", "pref_cat_editor", "pref_cat_editor_summary") { open(EDITOR) }
+        link("extension", "extensions_title", "extensions_summary") { startActivity(Intent(this, ExtensionsActivity::class.java)) }
         gap()
-        link("ic_menu_sort_alphabetically", "pref_cat_shortcuts", "pref_cat_shortcuts_summary") { open(SHORTCUTS) }
-        link("ic_assist_emmet", "snip_section_emmet", "pref_emmet_list_summary") {
+        link("sort", "pref_cat_shortcuts", "pref_cat_shortcuts_summary") { open(SHORTCUTS) }
+        link("emmet", "snip_section_emmet", "pref_emmet_list_summary") {
             startActivity(Intent(this, EmmetSnippetsActivity::class.java))
         }
-        link("ic_assist_snippet", "snip_section_blocks", "pref_blocks_list_summary") {
+        link("snippet", "snip_section_blocks", "pref_blocks_list_summary") {
             startActivity(Intent(this, CodeBlocksActivity::class.java))
         }
         gap()
-        link("ic_fs_app", "storage_title", "storage_summary") { startActivity(Intent(this, StorageActivity::class.java)) }
-        link("ic_sheet_update", "update_title", "update_summary") { open(UPDATES) }
-        link("ic_help", "pref_help", "pref_help_summary") { startActivity(Intent(this, HelpPageViewer::class.java)) }
+        link("app_storage", "storage_title", "storage_summary") { startActivity(Intent(this, StorageActivity::class.java)) }
+        link("update", "update_title", "update_summary") { open(UPDATES) }
+        link("help", "pref_help", "pref_help_summary") { startActivity(Intent(this, HelpPageViewer::class.java)) }
     }
 
     /** Aktualizacje: wersja stable, tryb (pytaj/automatycznie), sprawdzanie przy starcie, „Sprawdź teraz”. */
     private fun updates() {
         val code = Updater.currentCode(this)
-        row("ic_set_info", t("update_installed"), Updater.currentName(this)) {}
+        row("info", t("update_installed"), Updater.currentName(this)) {}
         // REL1: w wierszu skrót opisu (bez znaczników), dotknięcie – podgląd Markdown
         var notes: String? = null
-        val notesRow = row("ic_set_notes", t("update_release_notes"), t("update_checking")) {
+        val notesRow = row("notes", t("update_release_notes"), t("update_checking")) {
             notes?.let { com.code.ide.preview.PreviewActivity.notes(this, t("update_release_notes"), it,
                 com.code.ide.preview.PreviewActivity.Button(getString(android.R.string.ok))) }
         }
@@ -126,12 +126,12 @@ class Preferences : Screen() {
         }
         gap()
         choice(Updater.KEY_MODE, Updater.MODE_ASK, "update_mode",
-            arrayOf(t("update_mode_ask"), t("update_mode_auto")), arrayOf(Updater.MODE_ASK, Updater.MODE_AUTO), icon = "ic_set_download")
-        switch("ic_set_schedule", Updater.KEY_ON_START, true, "update_on_start", "update_on_start_on", "update_on_start_off")
+            arrayOf(t("update_mode_ask"), t("update_mode_auto")), arrayOf(Updater.MODE_ASK, Updater.MODE_AUTO), icon = "download")
+        switch("schedule", Updater.KEY_ON_START, true, "update_on_start", "update_on_start_on", "update_on_start_off")
         gap()
         val last = Updater.lastCheck(this)
         lateinit var status: ListRows.Row
-        status = row("ic_sheet_update", t("update_check_now"),
+        status = row("update", t("update_check_now"),
             if (last == 0L) t("update_never") else t("update_last", android.text.format.DateUtils.getRelativeTimeSpanString(last))) {
             status.sub.text = t("update_checking")
             Updater.check(this) { r ->
@@ -150,60 +150,60 @@ class Preferences : Screen() {
         // pełne nazwy napisów (nie sklejane) – apply.py sprawdza, czy każdy "…_summary" istnieje
         fun theme(icon: String, name: String, summary: String, mode: String) =
             link(icon, name, summary) { startActivity(Intent(this, ThemePreferences::class.java).putExtra(ThemePreferences.EXTRA_MODE, mode)) }
-        theme("ic_set_theme", "theme_pick", "theme_pick_summary", ThemePreferences.PICK)
-        theme("ic_menu_add_snippet", "theme_create", "theme_create_summary", ThemePreferences.CREATE)
-        theme("ic_menu_edit", "theme_edit", "theme_edit_summary", ThemePreferences.EDIT)
+        theme("theme", "theme_pick", "theme_pick_summary", ThemePreferences.PICK)
+        theme("add", "theme_create", "theme_create_summary", ThemePreferences.CREATE)
+        theme("edit", "theme_edit", "theme_edit_summary", ThemePreferences.EDIT)
         header("pref_font_face")
         // Czcionka edytora
         val fonts = FontPicker(this, t("pref_select_font_face"), FontPicker.Item(FontTypes.DroidSans, t("font_system")), FontPicker.shared(this))
         fun current() = prefs.getString("fontFace", FontTypes.DroidSans)
         lateinit var row: ListRows.Row
-        row = row("ic_set_font", t("pref_font_family"), "") {
+        row = row("font", t("pref_font_family"), "") {
             fonts.show(current()) { prefs.edit().putString("fontFace", it).apply(); row.sub.text = fonts.shown(it) }
         }
         row.sub.text = fonts.shown(current())
         row.sub.visibility = View.VISIBLE
-        number(FontUtils.SIZE_KEY, FontUtils.SIZE_DEFAULT, "pref_font_size", "pref_select_font_size", icon = "ic_set_font_size", note = "4–72 sp")
+        number(FontUtils.SIZE_KEY, FontUtils.SIZE_DEFAULT, "pref_font_size", "pref_select_font_size", icon = "font_size", note = "4–72 sp")
         header("pref_group_screen")
-        switch("ic_set_count", "infoPanel", false, "pref_info_panel", "pref_info_panel_active", "pref_info_panel_inactive")
-        switch("ic_set_awake", "keepScreenOn", false, "pref_keep_screen", "pref_keep_screen_active", "pref_keep_screen_inactive")
+        switch("count", "infoPanel", false, "pref_info_panel", "pref_info_panel_active", "pref_info_panel_inactive")
+        switch("awake", "keepScreenOn", false, "pref_keep_screen", "pref_keep_screen_active", "pref_keep_screen_inactive")
     }
 
     private fun editor() {
         header("pref_group_view")
-        switch("ic_set_lines", "lineNumbers", true, "pref_line_numbers", "pref_show_line_numbers", "pref_hide_line_numbers")
-        switch("ic_set_syntax", "syntaxHighlight", true, "pref_syntax_highlighting", "pref_syntax_highlighting_active",
+        switch("lines", "lineNumbers", true, "pref_line_numbers", "pref_show_line_numbers", "pref_hide_line_numbers")
+        switch("syntax", "syntaxHighlight", true, "pref_syntax_highlighting", "pref_syntax_highlighting_active",
             "pref_syntax_highlighting_inactive")
-        switch("ic_set_wrap", "lineWrap", true, "pref_line_wrap", "pref_line_wrap_active", "pref_line_wrap_inactive")
-        number(EditorToolbar.SHOWN, EditorToolbar.SHOWN_DEFAULT, "pref_tabs", "pref_tabs", digits = 2, icon = "ic_set_outline", note = t("pref_tabs_summary"))
+        switch("wrap", "lineWrap", true, "pref_line_wrap", "pref_line_wrap_active", "pref_line_wrap_inactive")
+        number(EditorToolbar.SHOWN, EditorToolbar.SHOWN_DEFAULT, "pref_tabs", "pref_tabs", digits = 2, icon = "outline", note = t("pref_tabs_summary"))
         header("pref_group_writing")
-        switch("ic_sheet_read_only", "readOnly", false, "pref_read_only", "pref_read_only_active", "pref_read_only_inactive")
-        switch("ic_sheet_spell", "spellCheck", false, "pref_spell_check", "pref_spell_check_active", "pref_spell_check_inactive")
+        switch("read_only", "readOnly", false, "pref_read_only", "pref_read_only_active", "pref_read_only_inactive")
+        switch("spell", "spellCheck", false, "pref_spell_check", "pref_spell_check_active", "pref_spell_check_inactive")
         header("pref_group_keys")
-        switch("ic_sheet_keys", "extraKeys", false, "pref_extra_keys", "pref_extra_keys_active", "pref_extra_keys_inactive")
-        switch("ic_set_bar", ExtraKeys.PREF, true, "pref_action_keys", "pref_action_keys_active", "pref_action_keys_inactive", dependsOn = "extraKeys")
+        switch("keys", "extraKeys", false, "pref_extra_keys", "pref_extra_keys_active", "pref_extra_keys_inactive")
+        switch("bar", ExtraKeys.PREF, true, "pref_action_keys", "pref_action_keys_active", "pref_action_keys_inactive", dependsOn = "extraKeys")
         header("pref_group_assist")
         val emmetPrefs = getSharedPreferences(EmmetSnippets.PREFS, 0)
-        switch("ic_assist_emmet", "suggestions", true, "pref_emmet_suggestions", "pref_emmet_suggestions_active", "pref_emmet_suggestions_inactive",
+        switch("emmet", "suggestions", true, "pref_emmet_suggestions", "pref_emmet_suggestions_active", "pref_emmet_suggestions_inactive",
             store = emmetPrefs) { EditorAssist.dismiss(this) }
-        switch("ic_set_pairs", "pairs", true, "pref_emmet_pairs", "pref_emmet_pairs_active", "pref_emmet_pairs_inactive",
+        switch("pairs", "pairs", true, "pref_emmet_pairs", "pref_emmet_pairs_active", "pref_emmet_pairs_inactive",
             store = emmetPrefs) { EditorAssist.dismiss(this) }
         header("pref_group_indent")
-        switch("ic_set_space", "spaceTab", false, "pref_space_tab", "pref_space_tab_active", "pref_space_tab_inactive")
+        switch("space", "spaceTab", false, "pref_space_tab", "pref_space_tab_active", "pref_space_tab_inactive")
         number("spaceTabSize", "2", "pref_space_tab_size", "pref_space_tab_size",
-            dependsOn = "spaceTab", digits = 1, icon = "ic_set_indent", note = "${Indents.MIN}–${Indents.MAX}")
+            dependsOn = "spaceTab", digits = 1, icon = "indent", note = "${Indents.MIN}–${Indents.MAX}")
         switch("save", SaveTidy.PREF, false, "pref_save_tidy", "pref_save_tidy_note", "pref_save_tidy_note")
         header("pref_group_limits")
         number("undoLevel", "100", "pref_undo_level", "pref_undo_level", icon = "undo", note = t("pref_undo_level_summary"))
-        number("highlightSize", "50", "pref_highlight_size", "pref_highlight_size", icon = "ic_set_speed", note = t("pref_highlight_size_summary"))
+        number("highlightSize", "50", "pref_highlight_size", "pref_highlight_size", icon = "speed", note = t("pref_highlight_size_summary"))
     }
 
     private fun shortcuts() {
         header("shortcut_special_keys")
-        switch("ic_set_volume_up", "volumeUpAsCtrl", false, "pref_volume_up_as_ctrl", "pref_volume_up_as_ctrl_active", "pref_volume_up_as_ctrl_inactive")
-        switch("ic_set_volume_down", "volumeDownAsTab", false, "pref_volume_down_as_tab", "pref_volume_down_as_tab_active",
+        switch("volume_up", "volumeUpAsCtrl", false, "pref_volume_up_as_ctrl", "pref_volume_up_as_ctrl_active", "pref_volume_up_as_ctrl_inactive")
+        switch("volume_down", "volumeDownAsTab", false, "pref_volume_down_as_tab", "pref_volume_down_as_tab_active",
             "pref_volume_down_as_tab_inactive")
-        switch("ic_set_keyboard", "rawKeys", false, "pref_raw_keys", "pref_raw_keys_active", "pref_raw_keys_inactive")
+        switch("keyboard", "rawKeys", false, "pref_raw_keys", "pref_raw_keys_active", "pref_raw_keys_inactive")
         for ((category, items) in SHORTCUT_GROUPS) {
             header(category)
             for (s in items) shortcut(s)
@@ -231,7 +231,7 @@ class Preferences : Screen() {
     /** Wartość z listy przy prawej krawędzi, strzałka na końcu; za długa kończy się „…”, nazwa opcji ma pierwszeństwo ([ListRows.row]). */
     private fun choice(key: String, def: String, title: String, labels: Array<String>, values: Array<String>, icon: String? = null) {
         fun index() = values.indexOf(prefs.getString(key, def)).coerceAtLeast(0)
-        val arrow = com.code.ide.ui.Icons.get(this, "ic_set_dropdown")
+        val arrow = com.code.ide.ui.Icons.get(this, "dropdown")
         val value = TextView(this).apply {
             text = labels[index()]
             textSize = 14f

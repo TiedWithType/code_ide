@@ -35,7 +35,7 @@ object EditorDrawer {
         source.compoundDrawableTintList = AppUi.tint(a)
         fun show(fs: FileSystem) {
             source.text = FileSystems.label(a, fs)
-            source.setCompoundDrawablesRelativeWithIntrinsicBounds(Icons.get(a, fs.getIcon()), null, Icons.get(a, "ic_fs_expand"), null)
+            source.setCompoundDrawablesRelativeWithIntrinsicBounds(Icons.get(a, fs.getIcon()), null, Icons.get(a, "expand"), null)
         }
         val local = LocalFileSystem()
         manager.setFileSystem(local)
