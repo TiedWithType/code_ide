@@ -389,7 +389,7 @@ def edit(p, *changes):
 
 
 KEYBOARD_RES = [('xml', 'keyboard' + n) for n in ('', '_actions', '_comp', '_punct', '_quote', '_slash', '_symbol', '_tab', '_web')] + [('layout', 'keyboard_popup_layout')] + \
-    [('drawable', n) for n in ('close', 'key_background_default', 'key_background_pressed', 'key_popup', 'key_popup_key', 'key_popup_selector', 'key_selector')]
+    [('drawable', n) for n in ('key_background_default', 'key_background_pressed', 'key_popup', 'key_popup_key', 'key_popup_selector', 'key_selector')]
 UNUSED_STYLES = ('MyCustomTheme', 'Code\\.Theme', 'TabText', 'AppTextAppearanceDialogWindowTitle', 'AppPreferenceCategory', 'AppTextAppearanceCategory')
 
 

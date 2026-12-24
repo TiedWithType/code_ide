@@ -32,3 +32,4 @@
 31|n|4|Dodatkowe klawisze|Własny widok: wygląd, wielkość i odstępy jak dotąd; wszystkie symbole i akcje działają, kursor staje między nawiasami; przewijanie w bok nie wciska klawisza, dotknięcie zatrzymuje rozpędzony wiersz
 32|n|4|Dodatkowe klawisze|Dymek ze znakiem nad palcem; przytrzymanie otwiera kartę wariantów (także Shift+Tab), dotknięcie wiersza albo × zamyka ją bez wstawiania znaku; karta znika razem z klawiaturą
 33|n|4|Dodatkowe klawisze|Bez akcji edycji (Ustawienia) dziesięć symboli mieści się w całości; po obrocie ekranu szerokość klawiszy się dopasowuje
+34|n|4|Edytor|Ikona × zamykania pliku w górnym pasku (zniknęła w buildzie ac7168a5) jest widoczna i działa

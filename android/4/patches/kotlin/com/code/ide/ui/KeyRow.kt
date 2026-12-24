@@ -79,7 +79,7 @@ class KeyRow(context: Context, attrs: AttributeSet?) : HorizontalScrollView(cont
     private fun place(anchor: View, w: Int, h: Int, center: Boolean): IntArray {
         val at = IntArray(2).also(anchor::getLocationInWindow)
         val x = at[0] + (anchor.width - w) / if (center) 2 else 1
-        return intArrayOf(x.coerceIn(0, maxOf(0, rootView.width - w)), at[1] - h)
+        return intArrayOf(x.coerceIn(dp(GAP), maxOf(dp(GAP), rootView.width - w - dp(GAP))), at[1] - h)
     }
 
     private fun openCard(anchor: View, key: Key) {
@@ -91,7 +91,7 @@ class KeyRow(context: Context, attrs: AttributeSet?) : HorizontalScrollView(cont
             setPadding(0, dp(4), 0, dp(4))
             for (k in key.variants) addView(KeyView(k, VARIANT, zoom = false), keyParams(width))
             addView(ImageView(context).apply {
-                setImageDrawable(Icons.get(context, "ic_assist_close"))
+                setImageDrawable(Icons.get(context, "close"))
                 scaleType = ImageView.ScaleType.CENTER
                 contentDescription = AppUi.text(context, "action_bar_close")
                 setOnClickListener { closeCard() }
