@@ -34,7 +34,7 @@ object TabWidth {
         val text = view.text as? Editable ?: return
         if (text.getSpans(0, text.length, Stop::class.java).isNotEmpty() || !apply(text, view.paint, size)) return
         reflow(view)
-        if (view.selectionEnd >= 0) view.bringPointIntoView(view.selectionEnd)   // linia zrobiła się dłuższa; działa po nowym układzie
+        view.post { if (view.selectionEnd >= 0) view.bringPointIntoView(view.selectionEnd) }   // linia jest dłuższa; po ułożeniu widoku
     }
 
     /** Wymusza ponowne ułożenie tekstu (zmiana flag farby w tę i z powrotem). */
