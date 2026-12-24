@@ -1,167 +1,105 @@
 {
- "last_commit": "b0ea96f",
- "current_commit": "c40f41c",
+ "last_commit": "c40f41c",
+ "current_commit": "a7431c4",
  "step_0": {
-  "desc": "TIDY2 (3.4.0, audyt 3.3.0): nieużywane funkcje (Document: isDropbox, getEncoding, usesBOM…; Token.tokenToString, SideDrawer.openDrawer, Theme.getStyles…) oraz odczyt i zapis spisów pluginów poza wątkiem interfejsu || zrobione: usunięte ~25 funkcji/klas, tabela dawnych kodowań, puste okno „Wczytywanie”, 23 importy; spisy czyta i zapisuje wątek PluginCatalogFiles (PluginRepos.load); dex 735144 → 733920 B, testy hosta OK (2278)",
+  "desc": "PLAN-SAT: migracja targetSdk 35+ z tabelą przesunięć widoków; analiza pamięci (app 1,7 / dane 4,3 / cache 1,4 MB – zmierzyć od nowa); sprzątanie repo i workflow (m.in. gałąź release=false w build.yml, używana tylko przez usunięty emulator-smoke). Bez jasnego motywu (decyzja właściciela) || targetSdk 36 sprawdzony na telefonie (DEVICE_TESTS 35–38), workflow i repo (android/2.0.0–3.3.0) posprzątane || pamięć (zrzuty 04f85a28): po wyczyszczeniu danych aplikacja 1,3 / dane 0 / cache 0; po 2 minutach używania dane 3,5 MB, cache 328 kB (wcześniej 1,7 / 4,3 / 1,4). Prawdopodobnie głównie profil WebView (Emmet, Pomoc, podgląd), podziału nie zmierzono; WebView startuje dopiero przy użyciu, DOM storage w silniku Emmet wyłączone – bez zmian w kodzie",
   "done": true,
-  "source": "owner 2026-12-22 (wybór kroków 3.4.0)",
-  "release": "3.4.0"
+  "source": "owner 2026-12-23"
  },
  "step_1": {
-  "desc": "AUD8 (3.4.0): audyt kodu pod kątem wspólnych widoków sterowanych flagami (listy, ekrany edycji, okna wyboru, wiersze) – raport z szacunkiem rozmiaru i kolejnością; wdrożenie po wyborze właściciela || raport gotowy (Audyt-widokow-3.4.0-raport.md, wysłany właścicielowi): etapy 1–5 zmierzone na kopiach razem 733920 → 728848 B dex (−2,4 KB po kompresji), etap 6 = pole wyszukiwania + okno jednego pola + pasek przycisków (razem ze SNIP-SEARCH), etap 7 = CP1; app_name nie ma w texts.json (nazwa wprost); właściciel wybrał etapy 1–6 – wdrożone: ui/Screen.kt (baza ekranów), AppUi.confirm/input/search/bottomBar, Ui.onText, ListRows.iconButton; testy hosta OK (2281), na telefonie niesprawdzone",
+  "desc": "EXT-SIGN: podpis i weryfikacja rozszerzeń w GitHub Actions na sekretach CODE_IDE_CERT i CODE_IDE_KEY (dodane przez właściciela; z sesji nie da się ich odczytać ani sprawdzić). Skrypt pakujący bierze klucz i certyfikat z sekretów, nigdy w logach ani w repo; job tylko na main, z minimalnymi uprawnieniami. Ustalone z właścicielem: sekrety w base64, ten sam certyfikat i klucz co plugins/code_ide.crt (odcisk PluginCert.OFFICIAL bez zmian). Do rozwiązania: jak podpisane pliki wracają na main || zrobione: workflow extensions podpisał na main kluczem z sekretu Google Fonts Pack 1.1 (51471260499, commit ceee17e), sign.py --check zgodny",
   "done": true,
-  "source": "owner 2026-12-22 (wybór kroków 3.4.0)",
-  "release": "3.4.0"
+  "source": "owner 2026-12-23"
  },
  "step_2": {
-  "desc": "SNIP-SEARCH (3.4.0): wyszukiwarka w Snippetach Emmet i w Blokach kodu, każdy ekran szuka tylko u siebie; jeden wspólny widok z flagami || zrobione: SnippetData.matching + pole w SnippetListActivity (wspólna baza obu ekranów); test hosta SNIP-SEARCH, DEVICE_TESTS 3 niesprawdzone",
+  "desc": "EXT-PATH: rozszerzenia w folderze `extensions` zamiast `plugins` (repo, skrypt, testy, dokumentacja, adresy w aplikacji: PluginCatalog.DEFAULT, FILE, address). CN certyfikatu bez ograniczeń (PluginCert.NAME); pozostałe kontrole certyfikatu i podpisu zostają. Uwaga: 3.3.0 i 3.4.0 mają na stałe adres plugins/config.json na main, CN „Code IDE plugins” i odcisk oficjalnego certyfikatu – podpisana kopia w plugins/ zostaje na jedno wydanie (decyzja właściciela), potem do usunięcia; zapisane w aplikacji adresy repozytoriów trzeba przenieść || zrobione: APK 3.5.0_revision-9c552839, na telefonie sprawdzone przez właściciela",
   "done": true,
-  "source": "owner 2026-12-22 (wybór kroków 3.4.0)",
-  "release": "3.4.0"
+  "source": "owner 2026-12-23"
  },
  "step_3": {
-  "desc": "CP1 (3.4.0): natywny wybór koloru zgodny z resztą aplikacji zamiast WebView – najpierw porównanie kosztu rozmiaru (dex kontra assets/colorpicker), potem widok w Kotlinie || CP1 (do decyzji): natywny wybór koloru zamiast WebView (assets/colorpicker/index.html 14 KB): okno Kotlin (pole SV + suwak odcienia/przezroczystości, pole tekstowe #RRGGBB/rgb()/hsl(), kontrast WCAG), bez uruchamiania WebView – start okna z ~200–600 ms (pierwsze WebView w procesie) do kilkunastu ms, mniej pamięci; koszt ~400–600 linii Kotlin + testy hosta konwersji formatów; pomiar czasu otwarcia na telefonie przed decyzją (DEVICE_TESTS). Czy ANR z 2.3.0 dotyczy wyboru koloru – nieustalone (raport ANR bez czytelnego stosu). || pomiar na kopii (dex po kompresji): samo okno +6,2 KB, okno i edytor motywu na wspólnym panelu +5,3 KB, minus 5,4 KB strony WebView → drugi wariant ≈ 0; właściciel 2026-12-22: wybór koloru odstaje od UI, poprawić → wariant wspólny (UI-FILES, step_6) || zrobione: util/ColorPanel, CssColor, ColorPickerDialog, wspólny panel w edytorze motywu, strona WebView usunięta; test hosta CssColor",
+  "desc": "EXT-SIZE: rozmiar pack.bin (tyle pobiera aplikacja) w files.json i w podglądzie rozszerzenia, w osobnej linii (nie na liście, patrz EXT-CARD) || zrobione: APK 3.5.0_revision-9c552839, na telefonie sprawdzone przez właściciela",
   "done": true,
-  "source": "owner 2026-12-22 (wybór kroków 3.4.0)",
-  "release": "3.4.0"
+  "source": "owner 2026-12-23"
  },
  "step_4": {
-  "desc": "SIGN-SERIAL (3.4.0, audyt 3.3.0): rosnący numer w files.json (sign.py) i odrzucanie spisu starszego niż zapamiętany – ochrona przed przywróceniem starego, poprawnie podpisanego spisu || zrobione: serial w files.json i sign.py, PluginRepos odrzuca niższy niż zapamiętany (catalog_err_old); testy hosta SIGN-SERIAL; spis podpisany na nowo",
+  "desc": "EXT-META: config.json i files.json: name „Code IDE Extensions”, description „Official Code IDE extensions”, signature „TiedWithType” (decyzja właściciela; na main już wpisane i podpisane, zostaje przenieść do extensions/) || zrobione: APK 3.5.0_revision-9c552839, na telefonie sprawdzone przez właściciela",
   "done": true,
-  "source": "owner 2026-12-22 (wybór kroków 3.4.0)",
-  "release": "3.4.0"
+  "source": "owner 2026-12-23"
  },
  "step_5": {
-  "desc": "CI-SIGN (3.4.0, audyt 3.3.0): podpis APK w osobnym jobie, który pobiera niepodpisany APK i świeże, sprawdzone sumą narzędzia – kroki z Bun/npm bez wspólnego runnera z kluczem || zrobione: build.yml = build (bez sekretów) → sign (bez checkoutu, narzędzia z sumą) → check; actionlint i próba lokalna OK, prawdziwy przebieg CI jeszcze niewykonany",
+  "desc": "EXT-COUNT: liczba przed nazwą, z odmianą: 1 rozszerzenie, 2 rozszerzenia, 5 rozszerzeń (EN: 1 extension, 5 extensions); tak samo pozostałe liczniki w tym stylu (np. błędne wpisy) || zrobione: APK 3.5.0_revision-9c552839, na telefonie sprawdzone przez właściciela",
   "done": true,
-  "source": "owner 2026-12-22 (wybór kroków 3.4.0)",
-  "release": "3.4.0"
+  "source": "owner 2026-12-23"
  },
  "step_6": {
-  "desc": "UI-FILES (3.4.0): wybór systemu plików, lista plików i folderów oraz wybór koloru w stylu reszty aplikacji (karty, nagłówki, przyciski, pasek ekranu); wybór koloru = CP1 (step_3) || zrobione: FileActivity na Screen, karty w liście plików, szufladzie i wyborze systemu plików; 2 układy, 3 tła i 14 id usunięte z zasobów (apply.py drop_old_views) || uwagi z telefonu 2026-12-22 wprowadzone: Otwórz bez linii ze ścieżką (ścieżka pod „..”), edytor motywu: nazwa i autor obok siebie, pola i podgląd stałe, kolory w grupach kart bez HEX, wybór koloru pod grupą; ponowny test na telefonie niewykonany",
+  "desc": "EXT-LIST: ekran Repozytoria – na liście tylko nazwa i opis; podpis autora i liczba rozszerzeń w podglądzie repozytorium || zrobione: APK 3.5.0_revision-9c552839, na telefonie sprawdzone przez właściciela",
   "done": true,
-  "source": "owner 2026-12-22 (rozszerzenie 3.4.0)",
-  "release": "3.4.0"
+  "source": "owner 2026-12-23"
  },
  "step_7": {
-  "desc": "PLUG-UI (3.4.0): audyt i raport – pluginy zmieniające wygląd całej aplikacji (czcionka, ikony, kolory, ikona aplikacji); obecny wygląd jako wbudowany plugin bez możliwości wyłączenia (persist: true); propozycje rozwiązań i szacunek kosztu rozmiaru APK; wdrożenie po wyborze właściciela || raport wysłany 2026-12-22 (Audyt-pluginy-wygladu-3.4.0-raport.md): polecany wariant B (ResourcesLoader, ok. +6 KB APK), ikona aplikacji pominięta; właściciel 2026-12-23: rezygnujemy z podmiany zasobów, bez wdrożenia",
+  "desc": "EXT-CARD: karta rozszerzenia na liście – tylko nazwa i opis; pozostałe dane w podglądzie, dodatkowo rozmiar pack.bin danego rozszerzenia (EXT-SIZE) || zrobione: APK 3.5.0_revision-9c552839, na telefonie sprawdzone przez właściciela",
   "done": true,
-  "source": "owner 2026-12-22 (rozszerzenie 3.4.0)",
-  "release": "3.4.0"
+  "source": "owner 2026-12-23"
  },
  "step_8": {
-  "desc": "NERD-FONTS (3.4.0): ładowanie czcionek Nerd Fonts w pluginach i motywach wpisem z prefiksem nerdfonts: (tak jak google:) – pobranie z postępem przy instalacji pluginu, sprawdzenie pliku, usuwanie nieużywanych",
+  "desc": "EXT-FONT: czcionka używana przez motyw z tego samego rozszerzenia (Fira Code 500 z Theme Collection) ma być na listach czcionek; || zrobione: APK 3.5.0_revision-d178cbed, na telefonie sprawdzone przez właściciela (DEVICE_TESTS 7–8)",
   "done": true,
-  "source": "owner 2026-12-22 (rozszerzenie 3.4.0, punkty 3-5)",
-  "release": "3.4.0"
+  "source": "owner 2026-12-24"
  },
  "step_9": {
-  "desc": "PLUG-VER (3.4.0): wersja wbudowanych pluginów zawsze równa wersji aplikacji (wpisywana przy budowaniu przez apply.py, nie ręcznie w manifeście)",
+  "desc": "FONT-PICK: jedno wspólne okno wyboru czcionki dla Ustawień (Preferences) i edytora motywu (ThemePreferences.chooseFont), nazwy posortowane alfabetycznie; różnić się może tylko pozycja domyślna (czcionka systemowa / czcionka edytora) i dopisek „(motyw)” || zrobione: APK 3.5.0_revision-ff2341d5, na telefonie sprawdzone przez właściciela (DEVICE_TESTS 9–14)",
   "done": true,
-  "source": "owner 2026-12-22 (rozszerzenie 3.4.0, punkty 3-5)",
-  "release": "3.4.0"
+  "source": "owner 2026-12-24"
  },
  "step_10": {
-  "desc": "PLUG-MIN (3.4.0): zasoby ładowane przez pluginy minifikowane (JSON, XML), czcionki odchudzane – parametrami API, jeśli pozwala, albo po stronie repozytorium skryptem w Pythonie (razem z sign.py) || zrobione: sign.py robi pack.zip (JSON/XML bez komentarzy i wcięć, --slim-fonts dla plików czcionek), aplikacja pobiera jeden plik z SHA-256; czcionki Google z parametrem text= (tylko potrzebne znaki); potwierdzone na telefonie 2026-12-23 (27)",
+  "desc": "EXT-FLAGS: jedno miejsce, które z manifestu i stanu rozszerzenia wylicza flagi dla widoków (lista, szczegóły, przeglądarka, wybór motywu i czcionki), a po zmianie stanu powiadamia otwarte ekrany; dziś warunki są rozrzucone (PluginsActivity, PluginStore, ThemePreferences). Flagi manifestu wbudowanych: canDisable, canRemove (dziś canDelete). Bez zmian: flagi działają tylko w rozszerzeniach z APK (trusted), nie ma ich w dokumentacji || zrobione: APK 3.5.0_revision-ff2341d5, na telefonie sprawdzone przez właściciela (DEVICE_TESTS 9–14)",
   "done": true,
-  "source": "owner 2026-12-22 (rozszerzenie 3.4.0, punkty 3-5)",
-  "release": "3.4.0"
+  "source": "owner 2026-12-24"
  },
  "step_11": {
-  "desc": "EXT-NAME (3.4.0): nazwa Pluginy → Rozszerzenia (EN Extensions) w interfejsie, pomocy i README; kod, foldery plugins/ i format bez zmian",
+  "desc": "EXT-MANIFEST2: nowy format manifestu – listy obiektów zamiast map. Ustalone przez właściciela: fonts [{name, source: \"@google/Qicksand\" albo plik}], themes [{name, source: \"theme_a.json\", font (opcjonalnie): \"@google/Fira Code\" = prywatna czcionka motywu, ukryta na listach}]. Do dostosowania: syntax, snippets, blocks (propozycja: [{name, source}]). Propozycja: grubość i kursywa jak dziś po dwukropku („@google/Fira Code:500:italic”), Nerd Fonts „@nerdfonts/…”; stary format dalej czytany (zainstalowane rozszerzenia, cudze repozytoria), eksport i sign.py zapisują nowy. Zakres: PluginManifest, PluginArchive, PluginExport, apply.py, sign.py, wszystkie manifesty i template, extensions/README, pomoc, testy. Kopia plugins/ zostaje w starym formacie || zrobione: APK 3.5.0_revision-ff2341d5, na telefonie sprawdzone przez właściciela (DEVICE_TESTS 9–14)",
   "done": true,
-  "source": "owner 2026-12-22",
-  "release": "3.4.0"
+  "source": "owner 2026-12-24"
  },
  "step_12": {
-  "desc": "SYNTAX-BUNDLE (3.4.0): składnie spoza rodziny web wyjęte z APK do rozszerzenia Syntax Bundle (plugins/syntax/syntax-bundle, 179 trybów, do pobrania z repozytorium); aplikacja proponuje instalację przy otwarciu takiego pliku; Transact-SQL zostaje w APK dla ColdFusion z Rare languages || potwierdzone na telefonie 2026-12-23 (21–23)",
+  "desc": "NOTICE: jedno powiadomienie (ui/Notice.kt) zamiast toastów systemu, własnego toastu i paska „got it”: kolor kart, przycisk w kolorze wiodącym || 15–17 i 21–23 ok; doszedł komunikat klawisza 1×, sprawdzone na telefonie (DEVICE_TESTS 29)",
   "done": true,
-  "source": "owner 2026-12-23",
-  "release": "3.4.0"
+  "source": "owner 2026-12-24"
  },
  "step_13": {
-  "desc": "EXT-UI (3.4.0): jeden przełącznik (lista główna), szczegóły rozszerzenia w kartach z ikonami i usuwaniem przed zawartością, okna w formie kart (wspólny widok), ikony edytowalny/tylko do odczytu przy motywach || potwierdzone na telefonie 2026-12-23 (24–25)",
+  "desc": "KEYS: audyt i poprawa dodatkowych klawiszy (rogi, odstępy, stała wysokość, karta wariantów) || 18–19, 28 i 30 ok; Ctrl/Shift z Tab wpisanym jako tekst, wariant Shift+Tab",
   "done": true,
-  "source": "owner 2026-12-23",
-  "release": "3.4.0"
+  "source": "owner 2026-12-24"
  },
  "step_14": {
-  "desc": "EXT-FLAGS (3.4.0): canDelete i canDisable zamiast dotychczasowej flagi wbudowanych rozszerzeń; obie false dla Code IDE Themes i Fonts; z obcych ZIP-ów ignorowane || potwierdzone na telefonie 2026-12-23 (26)",
+  "desc": "COMPAT: usunięcie zgodności ze starymi formatami (dane i skróty 1.x, indeks motywu i nazwy czcionek z 2.x, odwołania sprzed 3.4.0, nagłówki snippetów, adresy plugins/) || sprawdzone na telefonie (DEVICE_TESTS 20, 25), także czcionki i składnie zaimportowane w 2.x; dawny zapis map w manifeście zostaje na 3.5.0, bo mają go rozszerzenia zainstalowane w 3.4.0 (EXT-OLD w next)",
   "done": true,
-  "source": "owner 2026-12-23",
-  "release": "3.4.0"
+  "source": "owner 2026-12-24"
  },
  "step_15": {
-  "desc": "EMMET-EXT (3.4.0): ocena przeniesienia emmet.js do wbudowanego rozszerzenia || ocena: nie przenosić – zysk w APK 0 B (plik i tak w APK, 30 KB po kompresji), a rozszerzenia celowo nie zawierają kodu, więc trzeba by dodać rodzaj „skrypt” tylko dla zaufanych; decyzja właściciela otwarta",
+  "desc": "COLORS: zmiany w colors.xml (kolory dodatkowych klawiszy, text_secondary) – wariant A wybrany przez właściciela || sprawdzone na telefonie (DEVICE_TESTS 24)",
   "done": true,
-  "source": "owner 2026-12-23",
-  "release": "3.4.0"
+  "source": "owner 2026-12-24"
  },
  "step_16": {
-  "desc": "EXT-NAMES (3.4.0): Embedded Themes (13 motywów) i Embedded Fonts, 4 podobne motywy do Theme Collection 1.1 (z czcionek tylko Fira Code), Syntax Bundle → Base Syntax, Rare languages + Transact-SQL → Extra Syntax 2.0, przeniesienie zapisanych odwołań || potwierdzone na telefonie 2026-12-23 (28, 31, 32)",
+  "desc": "HELP: odstępy i wysokość linii w Pomocy (style.css w patches/assets/help), przegląd treści wszystkich stron || sprawdzone na telefonie (DEVICE_TESTS 26–27)",
   "done": true,
-  "source": "owner 2026-12-23",
-  "release": "3.4.0"
+  "source": "owner 2026-12-24"
  },
  "step_17": {
-  "desc": "EXT-UI2 (3.4.0): szczegóły rozszerzenia bez ikon motywów i opisów czcionek, snippety i bloki z samą liczbą; jednorazowe okno o Base Syntax zamiast propozycji przy pliku || potwierdzone na telefonie 2026-12-23 (29, 30)",
+  "desc": "TABS: podkreślenie karty w kolorze wiodącym; najwyżej 5 kart na pasku, reszta na rozwijanej liście, wybrana z listy zajmuje piąte miejsce || sprawdzone na telefonie (DEVICE_TESTS 31–33)",
   "done": true,
-  "source": "owner 2026-12-23",
-  "release": "3.4.0"
+  "source": "owner 2026-12-24"
  },
  "step_18": {
-  "desc": "EXT-BIN (3.4.0): paczki repozytorium jako pack.bin (zlib z CIDP, skompilowane składnie; 252 KB zamiast 426 KB), format wspólny w plugins/sign.py; gałąź extensions-test || potwierdzone na telefonie 2026-12-23 (34)",
+  "desc": "FOLDERS: foldery z innych aplikacji w „Pamięć i foldery” zwijane jak w „Wybierz system plików” || sprawdzone na telefonie (DEVICE_TESTS 34)",
   "done": true,
-  "source": "owner 2026-12-23",
-  "release": "3.4.0"
+  "source": "owner 2026-12-24"
  },
  "step_19": {
-  "desc": "REPO-SWITCH (3.4.0): przełącznik przy repozytorium, usuwanie w jego oknie; większy odstęp nad przyciskami we wszystkich oknach || potwierdzone na telefonie 2026-12-23 (33, 35)",
+  "desc": "TABS-N: ustawienie „Kompaktowa lista plików” (Edytor → Widok) – liczba kart na pasku, domyślnie 4, 0 = wszystkie (DEVICE_TESTS 39–40); lista +n i pozostałe rozwijane w kartach, z ograniczoną wysokością; okno Base Syntax: OK/Pokaż (DEVICE_TESTS 42–45) || sprawdzone na telefonie (DEVICE_TESTS 39–45); audyt przed wydaniem 2026-12-24: bez znalezisk blokujących, drobne poprawki opisów",
   "done": true,
-  "source": "owner 2026-12-23",
-  "release": "3.4.0"
- },
- "step_20": {
-  "desc": "WIN-CARDS (3.4.0): karty we wszystkich oknach z listą: Zmień składnię, Struktura pliku, wybór czcionki, podstawy motywu, klawisza i przeglądarki (wspólny ListRows.DialogAdapter) || potwierdzone na telefonie 2026-12-23 (36)",
-  "done": true,
-  "source": "owner 2026-12-23",
-  "release": "3.4.0"
- },
- "step_21": {
-  "desc": "SPLIT-BTN (3.4.0): przyciski dzielone we wszystkich oknach i na dolnych paskach (AppUi.splitButtons, bottomBar, more), Usuń skrót i Przywróć domyślny na liście, Szukaj w oknie Zmień składnię, czcionka motywu jako pole wyboru || potwierdzone na telefonie 2026-12-23 (37–45)",
-  "done": true,
-  "source": "owner 2026-12-23",
-  "release": "3.4.0"
- },
- "step_22": {
-  "desc": "SNIP-UI (3.4.0): jednolite pola wyboru, wspólne okno języka ze składnią, wzorce i grupy w opisach, przyciski grupy, pusta grupa znika, Krój i Rozmiar, usuwanie z pytaniem Nie/Tak || potwierdzone na telefonie 2026-12-23 (46–51)",
-  "done": true,
-  "source": "owner 2026-12-23",
-  "release": "3.4.0"
- },
- "step_23": {
-  "desc": "DEL-WIN (3.4.0): jedno okno usuwania, dwa krótkie zdania bez pustych linii i kart || potwierdzone na telefonie 2026-12-23 (52)",
-  "done": true,
-  "source": "owner 2026-12-23",
-  "release": "3.4.0"
- },
- "step_24": {
-  "desc": "GRP-SPLIT (3.4.0): przycisk dzielony w otwartej grupie zamiast strzałki, grupa domyślna Ogólne, animowana strzałka || potwierdzone na telefonie 2026-12-23 (53–55)",
-  "done": true,
-  "source": "owner 2026-12-23",
-  "release": "3.4.0"
- },
- "step_25": {
-  "desc": "THEME-APP (3.4.0): dotychczasowy osobny motyw aplikacji Tokyo Night jako jeden z Embedded Themes (14 motywów), zapisany wybór przeniesiony || kod gotowy, czeka na test na telefonie (56)",
-  "done": true,
-  "source": "owner 2026-12-23",
-  "release": "3.4.0"
- },
- "step_26": {
-  "desc": "AUD9 (3.4.0): opis wydania, audyt przed wydaniem i porównanie rozmiaru z 3.3.0 – audyt A, B+C, D: 0 błędów krytycznych w kodzie; naprawione: autor Code IDE tylko z oficjalnym certyfikatem, uwaga o zastępowanym rozszerzeniu, liczby w kolorze, pusta nazwa pliku, bramka wersji opisu, suma podpisanego APK, 3 martwe napisy i 7 importów; APK 732 607 → ok. 597 000 B; testy 56 i 57 ok",
-  "done": true,
-  "source": "owner 2026-12-23",
-  "release": "3.4.0"
+  "source": "owner 2026-12-24"
  },
  "progress": 100
 }
