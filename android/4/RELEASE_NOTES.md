@@ -19,6 +19,8 @@ Code IDE 4 improves notifications and gives theme authors control over what can 
 - **Create theme:** every theme can be the base of a new one, also a built-in theme or one from an extension.
 - **Theme editor:** **Restore colors** is under the arrow next to **Save**.
 - **Repository details** show the author’s name simply as **Author**.
+- **Tidy on save** (Settings → Editor, off by default) removes spaces at line ends and adds a new line at the end of the file.
+- **Line endings** always stay as they were in the file; the setting that forced one kind is gone.
 - **Smaller app:** icons and Help are stored more compactly.
 
 ### For extension authors
@@ -46,6 +48,8 @@ Code IDE 4 poprawia powiadomienia i pozwala autorom motywów decydować, co moż
 - **Stwórz motyw:** podstawą nowego może być każdy motyw, także wbudowany i z rozszerzenia.
 - **Edytor motywu:** **Przywróć kolory** jest pod strzałką obok **Zapisz**.
 - **Szczegóły repozytorium** pokazują nazwę autora po prostu jako **Autor**.
+- **Porządkuj przy zapisie** (Ustawienia → Edytor, domyślnie wyłączone) usuwa spacje na końcach linii i dodaje nową linię na końcu pliku.
+- **Końce linii** zawsze zostają takie, jakie były w pliku; nie ma już ustawienia, które wymuszało jeden rodzaj.
 - **Mniejsza aplikacja:** ikony i pomoc są zapisane oszczędniej.
 
 ### Dla autorów rozszerzeń

@@ -266,6 +266,8 @@ class EditorAssist private constructor(private val activity: Activity, private v
         val corner = dp(20 + INSET).toFloat()   // współśrodkowo z rogami skrajnych kart
         val holder = FrameLayout(activity).apply {
             addView(card)
+            // okno nie przyjmuje klawiszy, ale po naciśnięciu klawisza system i tak zaznaczałby w nim pierwszy przycisk („Ukryj”)
+            descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
             outlineProvider = object : android.view.ViewOutlineProvider() {
                 override fun getOutline(v: View, o: android.graphics.Outline) = o.setRoundRect(0, 0, v.width, v.height, corner)
             }

@@ -101,5 +101,10 @@
   "done": true,
   "source": "owner 2026-12-25"
  },
+ "step_20": {
+  "desc": "SAVE-TIDY: „Porządkuj przy zapisie” (textops/SaveTidy.kt), domyślnie wyłączone; lista podpowiedzi bez zaznaczonego „Ukryj”; ikona × w stylu paska",
+  "done": true,
+  "source": "owner 2026-12-25"
+ },
  "progress": 100
 }

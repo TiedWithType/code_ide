@@ -898,6 +898,17 @@ fun lineActions() {
     eq("zaznaczenie – tylko jego linie", ap("z\nb\na\ny", LineActions.sort("z\nb\na\ny", 2, 5)), "z\na\nb\ny")
     eq("usuń duplikaty", ap("a\nb\na\nc\nb", LineActions.removeDuplicates("a\nb\na\nc\nb", 0, 0)), "a\nb\nc")
     eq("bez duplikatów – brak", LineActions.removeDuplicates("a\nb", 0, 0), null)
+    val T = com.code.ide.textops.SaveTidy
+    fun tidy(s: String, trim: Boolean = true) = T.edit(s, 0, 0, trim)?.let { ap(s, it) }
+    eq("porządki: końce linii i nowa linia", tidy("a  \n\t\nb \tc\t"), "a\n\nb \tc\n")
+    eq("porządki: czysty, pusty, same nowe linie – bez zmian", listOf("a\n b\n", "", "\n\n").map { tidy(it) }, listOf(null, null, null))
+    eq("porządki: same spacje", listOf(tidy("  "), tidy("a\n  ")), listOf("", "a\n"))
+    eq("porządki: Markdown – tylko nowa linia", listOf(tidy("a  \nb  ", false), tidy("a  \n", false)), listOf("a  \nb  \n", null))
+    eq("porządki: kursor", T.edit("a  \nbc  \nd", 2, 9, true)?.let { listOf(it.selStart, it.selEnd) }, listOf(1, 5))
+    val wide = "x".repeat(8190) + "    \n" + "y".repeat(8190) + " \n"
+    eq("porządki: granica bloku", tidy(wide), wide.replace(" ", ""))
+    eq("porządki: gdzie spacje są treścią", listOf("markdown" to null, "text" to "MD", "patch" to null, "text" to "tsv", "kotlin" to "kt", null to null).map { T.trims(it.first, it.second) },
+        listOf(false, false, false, false, true, true))
     check("tytuł: start po cyfrze nie", LineActions.title("x1y z") == "X1y Z")
 }
 

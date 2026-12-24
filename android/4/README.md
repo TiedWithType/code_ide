@@ -24,6 +24,7 @@ Baza: Release v3.5.0. Zakres: `progress/current.json`.
 - **KEY-ROW** – dodatkowe klawisze we własnym widoku (`ui/KeyRow.kt`) zamiast przestarzałego `KeyboardView`; bez 17 plików zasobów i bez kart wariantów po przytrzymaniu.
 - **ASSIST-UI** – podpowiedzi Emmet w kartach jak reszta aplikacji, chowane razem z klawiaturą.
 - **EOL-OPT** – bez ustawienia „Końce linii”; plik zachowuje swoje, nowy dostaje LF.
+- **SAVE-TIDY** – „Porządkuj przy zapisie” (`textops/SaveTidy.kt`): bez białych znaków na końcach linii, nowa linia na końcu pliku; jeden krok cofania.
 - **API-AUDIT** – uprawnienie `UPDATE_PACKAGES_WITHOUT_USER_ACTION` (bez niego tryb „Automatycznie” i tak pyta), ustawienia przez `Prefs.of` zamiast `android.preference`,
   podgląd motywu i odświeżanie list bez `scaledDensity` (od Androida 14 skala czcionki nie jest liniowa).
 - **THEME-MOVE** – 9 motywów wbudowanych w Theme Collection 1.3, w aplikacji 5; wybór wraca po instalacji (`Extensions.movedTheme`).

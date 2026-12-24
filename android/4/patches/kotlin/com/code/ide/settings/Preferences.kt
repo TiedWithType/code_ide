@@ -2,6 +2,7 @@ package com.code.ide.settings
 
 import com.code.ide.ui.Screen
 import com.code.ide.textops.Indents
+import com.code.ide.textops.SaveTidy
 import com.code.ide.update.Updater
 import com.code.ide.ui.Ui
 import android.content.Context
@@ -191,6 +192,7 @@ class Preferences : Screen() {
         switch("ic_set_space", "spaceTab", false, "pref_space_tab", "pref_space_tab_active", "pref_space_tab_inactive")
         number("spaceTabSize", "2", "pref_space_tab_size", "pref_space_tab_size",
             dependsOn = "spaceTab", digits = 1, icon = "ic_set_indent", note = "${Indents.MIN}–${Indents.MAX}")
+        switch("save", SaveTidy.PREF, false, "pref_save_tidy", "pref_save_tidy_note", "pref_save_tidy_note")
         header("pref_group_limits")
         number("undoLevel", "100", "pref_undo_level", "pref_undo_level", icon = "undo", note = t("pref_undo_level_summary"))
         number("highlightSize", "50", "pref_highlight_size", "pref_highlight_size", icon = "ic_set_speed", note = t("pref_highlight_size_summary"))

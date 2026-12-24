@@ -1,5 +1,7 @@
 package com.code.ide.editor
 
+import com.code.ide.textops.LineActions
+import com.code.ide.textops.SaveTidy
 import com.code.ide.ui.Notice
 import com.code.ide.util.AppLog
 import com.code.ide.CodeActivity
@@ -162,6 +164,18 @@ object FileActions {
         return list[a.currentDocument]
     }
 
+    /** „Porządkuj przy zapisie”: bieżąca karta przez edytor (cofanie jak każda edycja), inna (zapis przy zamykaniu) w dokumencie. */
+    private fun tidy(a: CodeActivity, d: Document) {
+        val e = a.textEditor
+        if (!SaveTidy.enabled(a) || d.isLocked() || !LineActions.writable(e)) return
+        val trim = SaveTidy.trims(d.getSyntaxName(a), d.getExtension())
+        if (current(a) === d) SaveTidy.edit(e.text, e.selectionStart, e.selectionEnd, trim)?.let { LineActions.apply(e, it) }
+        else SaveTidy.edit(d.getTextSequence(), d.getSelectionStart(), d.getSelectionEnd(), trim)?.let {
+            d.replace(it.start, it.end, it.text)
+            d.setSelection(it.selStart, it.selEnd)
+        }
+    }
+
     /** Indeks karty z tym samym plikiem lokalnym albo -1. */
     @JvmStatic
     fun indexOfFile(a: CodeActivity, file: FSFile): Int =
@@ -285,6 +299,7 @@ object FileActions {
                 file.fileSystem = fs
                 remember(a, fs)
                 d.setFile(file)
+                tidy(a, d)
                 val saved = d.textVersion()
                 d.save(a, false)
                 UploadFileTask(a, fs, file, object : UploadListener {

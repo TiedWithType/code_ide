@@ -29,9 +29,12 @@
 28|ok|4|Rozszerzenia|Sortuj na liście zainstalowanych (nazwa, rodzaj, autor, ostatnio dodane) i w przeglądarce (nazwa, rodzaj, autor, rozmiar); wybór zostaje po ponownym otwarciu
 29|ok|4|Emmet|Skróty, podpowiedzi, owijanie i własne snippety działają jak dotąd (emmet.js budowany Bunem)
 30|ok|4|System|Ustawienia, motyw, czcionka i skróty z poprzedniego buildu zostają (nowy odczyt ustawień); okno zmiany skrótu nie otwiera klawiatury – zostaje tak (właściciel 2026-12-24)
-31|n|4|Dodatkowe klawisze|Własny widok: wygląd, wielkość i odstępy jak dotąd; wszystkie symbole i akcje działają, kursor staje między nawiasami; przewijanie w bok nie wciska klawisza, dotknięcie zatrzymuje rozpędzony wiersz
-32|n|4|Dodatkowe klawisze|Dymek ze znakiem nad palcem, znika po puszczeniu i razem z klawiaturą; przytrzymanie klawisza nie otwiera już karty wariantów
-33|n|4|Dodatkowe klawisze|Bez akcji edycji (Ustawienia) dziesięć symboli mieści się w całości; po obrocie ekranu szerokość klawiszy się dopasowuje
-34|n|4|Edytor|Ikona × zamykania pliku w górnym pasku (zniknęła w buildzie ac7168a5) jest widoczna i działa
-35|n|4|Emmet|Lista podpowiedzi jak reszta aplikacji: pozycje w kartach na ciemnym tle, tytuł w kolorze wiodącym, fala dotyku ikon w kole; zamknięcie klawiatury chowa listę (dotąd zostawała na środku ekranu)
-36|n|4|Ustawienia|Edytor → Wcięcia: bez „Końce linii”; plik z CR+LF po edycji i zapisie nadal ma CR+LF, nowy plik ma LF
+31|ok|4|Dodatkowe klawisze|Własny widok: wygląd, wielkość i odstępy jak dotąd; wszystkie symbole i akcje działają, kursor staje między nawiasami; przewijanie w bok nie wciska klawisza, dotknięcie zatrzymuje rozpędzony wiersz
+32|ok|4|Dodatkowe klawisze|Dymek ze znakiem nad palcem, znika po puszczeniu i razem z klawiaturą; przytrzymanie klawisza nie otwiera już karty wariantów
+33|ok|4|Dodatkowe klawisze|Bez akcji edycji (Ustawienia) dziesięć symboli mieści się w całości; po obrocie ekranu szerokość klawiszy się dopasowuje
+34|ok|4|Edytor|Ikona × zamykania pliku w górnym pasku (zniknęła w buildzie ac7168a5) jest widoczna i działa
+35|ok|4|Emmet|Lista podpowiedzi jak reszta aplikacji: pozycje w kartach na ciemnym tle, tytuł w kolorze wiodącym, fala dotyku ikon w kole; zamknięcie klawiatury chowa listę (dotąd zostawała na środku ekranu)
+36|ok|4|Ustawienia|Edytor → Wcięcia: bez „Końce linii”; plik z CR+LF po edycji i zapisie nadal ma CR+LF, nowy plik ma LF
+37|n|4|Ustawienia|Edytor → Wcięcia i zapis → „Porządkuj przy zapisie” (domyślnie wyłączone): Zapisz usuwa spacje na końcach linii i dodaje nową linię na końcu; kursor zostaje na miejscu, Cofnij przywraca tekst; w .md spacje zostają
+38|n|4|Emmet|Lista podpowiedzi otwiera się bez zaznaczonej ikony „Ukryj”
+39|n|4|Edytor|Ikona × w pasku ma proste końce i wielkość jak „+” i „Cofnij”

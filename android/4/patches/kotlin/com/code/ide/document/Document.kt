@@ -252,6 +252,17 @@ class Document private constructor() : Serializable {
         return done
     }
 
+    /** Zmiana treści karty, której nie ma w edytorze (jeden krok cofania). */
+    fun replace(start: Int, end: Int, value: String) {
+        val change = Change(start, text.subSequence(start, end).toString(), value).also { it.setGroup(UndoGroups.current) }
+        text.replace(start, end - start, value)
+        undo.addElement(change)
+        redo.clear()
+        lineIndex = null
+        indexedText = null
+        changed = true
+    }
+
     /** Editor text changed at [start]: [before] chars replaced by [count] chars of [s]. */
     fun textChanged(s: CharSequence, start: Int, before: Int, count: Int) {
         try {
