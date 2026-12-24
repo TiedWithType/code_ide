@@ -54,9 +54,10 @@ fun main(args: Array<String>) {
 
 /** Linie przez TokenMarker jak w aplikacji: Segment nad CharSequence (Segment.set), kontekst z linii do linii. */
 fun mark(out: StringBuilder, marker: TokenMarker, lines: List<String>) {
-    var lc: TokenMarker.LineContext? = null
     val h = DefaultTokenHandler()
     val seg = Segment()
+    // typ z wnioskowania: od 3.6.0 APK nie ma atrybutu InnerClasses, więc kotlinc nie zna nazwy TokenMarker.LineContext
+    var lc = if (lines.isEmpty()) return else none(marker.markTokens(null, h, seg))
     for (source in lines) {
         // Linia dłuższa niż okno silnika (TokenMarker.CHUNK, 2048) ma budżet 100 ms i wynik zależałby od obciążenia komputera (CI): idzie w częściach
         // do 2048 znaków, każda jak osobna linia. Sam budżet sprawdzają testy hosta.
@@ -69,7 +70,7 @@ fun mark(out: StringBuilder, marker: TokenMarker, lines: List<String>) {
             lc = marker.markTokens(lc, h, seg)
             var t: Token? = h.getTokens()
             while (t != null && t.id != Token.END) {
-                out.append('[').append(Token.tokenToString(t.id)).append('|').append(line, t.offset, t.offset + t.length).append(']')
+                out.append('[').append(Token.TOKEN_TYPES[t.id.toInt()]).append('|').append(line, t.offset, t.offset + t.length).append(']')
                 t = t.next
             }
             out.append('\n')
@@ -77,5 +78,7 @@ fun mark(out: StringBuilder, marker: TokenMarker, lines: List<String>) {
         } while (from < source.length)
     }
 }
+
+private fun <T> none(x: T): T? = null
 
 private const val PART = 2048

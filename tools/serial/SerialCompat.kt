@@ -110,10 +110,11 @@ fun samples(cl: ClassLoader): List<Any> {
     return out
 }
 
+/** Kodowanie dokumentu: getHumanEncoding (getJavaEncoding i usesBOM usunięte w 3.6.0; te pola sprawdza próbka Encoding). */
 val GETTERS = arrayOf("getPath", "getName", "getLocalPath", "isDownloaded", "getLastModified", "getFileSystem",
     "getStart", "getOldText", "getNewText", "getType", "getHumanName", "getJavaName", "getBom", "getReason", "getMessage", "getSize",
-    "getText", "getSelectionStart", "getSelectionEnd", "getScrollPositionX", "getScrollPositionY", "changed", "getJavaEncoding",
-    "getHumanEncoding", "usesBOM", "canUndo", "getExtension", "getChangedMark")
+    "getText", "getSelectionStart", "getSelectionEnd", "getScrollPositionX", "getScrollPositionY", "changed",
+    "getHumanEncoding", "canUndo", "getExtension", "getChangedMark")
 
 fun view(o: Any): String = buildString {
     append(o.javaClass.name)
