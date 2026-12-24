@@ -443,7 +443,7 @@ def main(root, patch):
     round_icons(R)
     plugins_pack(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
-    for f in sorted((P/'assets/help').rglob('*.html')):   # pomoc (strony z repo zastępują strony bazy)
+    for f in sorted(x for x in (P/'assets/help').rglob('*') if x.is_file()):   # pomoc (strony i styl z repo zastępują pliki bazy)
         (R/'assets/help'/f.relative_to(P/'assets/help')).write_bytes(f.read_bytes())
     help_version(R)
     print('zastosowano')

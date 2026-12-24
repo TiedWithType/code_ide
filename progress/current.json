@@ -61,7 +61,7 @@
   "done": true,
   "source": "owner 2026-12-24"
  },
- "progress": 69,
+ "progress": 65,
  "step_12": {
   "desc": "NOTICE: jedno powiadomienie (ui/Notice.kt) zamiast toastów systemu, własnego toastu i paska „got it”: kolor kart, przycisk w kolorze wiodącym || kod gotowy, czeka na sprawdzenie na telefonie (DEVICE_TESTS 15–17, 21–23: szerokość treści, wysuwanie z dołu, „Zamknięto plik”, zamykanie nieaktywne w pustym edytorze)",
   "done": false,
@@ -79,6 +79,11 @@
  },
  "step_15": {
   "desc": "COLORS: zmiany w colors.xml (kolory dodatkowych klawiszy, text_secondary) – wariant A wybrany przez właściciela || kod gotowy, czeka na sprawdzenie na telefonie (DEVICE_TESTS 24)",
+  "done": false,
+  "source": "owner 2026-12-24"
+ },
+ "step_16": {
+  "desc": "HELP: odstępy i wysokość linii w Pomocy (style.css w patches/assets/help), przegląd treści wszystkich stron || kod gotowy, czeka na sprawdzenie na telefonie (DEVICE_TESTS 26–27)",
   "done": false,
   "source": "owner 2026-12-24"
  }

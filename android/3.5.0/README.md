@@ -13,6 +13,7 @@ Baza: Release v3.4.0. Zakres: `progress/current.json`.
 - **FONT-PICK** – wspólne okno wyboru czcionki, nazwy alfabetycznie (`settings/FontPicker.kt`).
 - **NOTICE** – jedno powiadomienie `ui/Notice.kt` w kolorze kart zamiast toastów, własnego toastu i paska „got it”; szerokość treści, wysuwane z dołu.
 - **CLOSE** – „Zamknięto plik …” po zamknięciu karty; przycisk zamykania nieaktywny, gdy edytor jest pusty.
+- **HELP** – własny `style.css` pomocy (odstępy, skróty jako lista), treść zgodna z aplikacją, nawigacja także w Licenses.
 - **COLORS** – `colors.xml`: klawisze neutral2_800 / accent1_700, `text_secondary` accent2_200, warianty klawiszy neutral1_700.
 - **KEYS** – dodatkowe klawisze: rogi 8 dp, wysokość 40 dp niezależna od obrotu, odstępy, warianty w karcie (`apply.py extra_keys`).
 - **COMPAT** – bez odczytu danych 1.x, indeksu motywu i nazw czcionek z 2.x oraz odwołań sprzed 3.4.0; bez czcionek i składni zaimportowanych w 2.x.

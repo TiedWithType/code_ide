@@ -24,3 +24,5 @@
 23|n|3.5.0|CLOSE|Tylko pusta karta bez pliku: przycisk zamykania wyszarzony (Ctrl+W nic nie robi); aktywny po wpisaniu tekstu, otwarciu pliku albo drugiej karcie, znów nieaktywny po skasowaniu całego tekstu
 24|n|3.5.0|COLORS|Kolory dodatkowych klawiszy (neutralne tło, wciśnięty w kolorze wiodącym, warianty odróżniają się od karty) i jaśniejszy tekst drugorzędny (opisy, nieaktywne karty)
 25|n|3.5.0|COMPAT|Rozszerzenia i eksport bez sekcji „Zaimportowane wcześniej”; eksport motywu z czcionką z rozszerzenia działa
+26|n|3.5.0|HELP|Pomoc: skróty jako lista z jednym znakiem na cały skrót, klawisze nie stykają się między wierszami; odstępy nagłówków i list; tekst przewija się tylko w pionie
+27|n|3.5.0|HELP|Pomoc: dolny pasek ma ikony na każdej stronie, także w Licenses; „New in 3.5.0”, wersja 3.5.0 w nagłówku; odnośnik Preview na stronie Editor
