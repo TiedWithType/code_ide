@@ -2,7 +2,7 @@
  "last_commit": "c40f41c",
  "current_commit": "",
  "step_0": {
-  "desc": "PLAN-SAT: migracja targetSdk 35+ z tabelą przesunięć widoków; analiza pamięci (app 1,7 / dane 4,3 / cache 1,4 MB – zmierzyć od nowa); sprzątanie repo i workflow (m.in. gałąź release=false w build.yml, używana tylko przez usunięty emulator-smoke). Bez jasnego motywu (decyzja właściciela) || targetSdk 36 sprawdzony na telefonie (DEVICE_TESTS 35–38), workflow i repo (android/2.0.0–3.3.0) posprzątane; zostaje analiza pamięci: potrzebny zrzut „Pamięć” z informacji o aplikacji",
+  "desc": "PLAN-SAT: migracja targetSdk 35+ z tabelą przesunięć widoków; analiza pamięci (app 1,7 / dane 4,3 / cache 1,4 MB – zmierzyć od nowa); sprzątanie repo i workflow (m.in. gałąź release=false w build.yml, używana tylko przez usunięty emulator-smoke). Bez jasnego motywu (decyzja właściciela) || targetSdk 36 sprawdzony na telefonie (DEVICE_TESTS 35–38), workflow i repo (android/2.0.0–3.3.0) posprzątane; zostaje analiza pamięci: potrzebny zrzut „Pamięć” z informacji o aplikacji || zrzut 2026-12-24 (04f85a28): aplikacja 1,3 / dane 3,5 / cache 0,33 MB; brakuje drugiego zrzutu (przed/po)",
   "done": false,
   "source": "owner 2026-12-23"
  },
@@ -97,7 +97,7 @@
   "source": "owner 2026-12-24"
  },
  "step_19": {
-  "desc": "TABS-N: ustawienie „Kompaktowa lista plików” (Edytor → Widok) – liczba kart na pasku, domyślnie 4, 0 = wszystkie (DEVICE_TESTS 39–40)",
+  "desc": "TABS-N: ustawienie „Kompaktowa lista plików” (Edytor → Widok) – liczba kart na pasku, domyślnie 4, 0 = wszystkie (DEVICE_TESTS 39–40); lista +n i pozostałe rozwijane w kartach, z ograniczoną wysokością; okno Base Syntax: OK/Pokaż (DEVICE_TESTS 42–45)",
   "done": false,
   "source": "owner 2026-12-24"
  },

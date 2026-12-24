@@ -216,10 +216,11 @@ object AppUi {
         }
     }
 
-    /** Obie części równej szerokości – krótszy napis nie robi mniejszego przycisku; najwyżej 130 dp, żeby długie mieściły się obok siebie. */
+    /** Obie części równej szerokości – krótszy napis nie robi mniejszego przycisku. Razem najwyżej 260 dp: przy napisie szerszym niż 130 dp drugi przycisk jest węższy, bo w za ciasnym rzędzie system ustawia przyciski jeden pod drugim. */
     private fun even(a: TextView, b: TextView) {
         val any = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        val width = minOf(listOf(a, b).maxOf { it.measure(any, any); it.measuredWidth }, Ui.dp(a.context, 130))
+        val widest = listOf(a, b).maxOf { it.measure(any, any); it.measuredWidth }
+        val width = minOf(widest, Ui.dp(a.context, 260) - widest).coerceAtLeast(0)
         for (v in listOf(a, b)) { v.minWidth = width; v.minimumWidth = width }
     }
 
@@ -259,33 +260,40 @@ object AppUi {
         for (i in 0 until childCount) getChildAt(i).isFocusable = false   // w ListView przycisk z fokusem blokuje dotknięcie wiersza
     }
 
-    /** Lista przy prawej krawędzi [anchor], a gdy pod nim brakuje miejsca – nad nim. Klawiatura zostaje na ekranie. */
+    /**
+     * Lista w kartach ([ListRows.card]) przy prawej krawędzi [anchor], a gdy pod nim brakuje miejsca – nad nim. Do sześciu pozycji widać całą,
+     * dłuższa ma wysokość pięciu i pół pozycji i się przewija. Klawiatura zostaje na ekranie.
+     */
     fun dropdown(anchor: View, choices: List<Choice>, closed: () -> Unit = {}) {
         val c = anchor.context
         fun dp(v: Int) = Ui.dp(c, v)
         val box = android.widget.LinearLayout(c).apply {
             orientation = android.widget.LinearLayout.VERTICAL
             minimumWidth = dp(190)
-            setPadding(0, dp(8), 0, dp(8))
         }
-        val popup = android.widget.PopupWindow(android.widget.ScrollView(c).apply { addView(box) }, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true)
-        val ripple = TypedValue().also { c.theme.resolveAttribute(android.R.attr.selectableItemBackground, it, true) }.resourceId
-        for (choice in choices) box.addView(Ui.text(c, choice.text, 15f, false, if (choice.danger) ERROR else if (choice.chosen) c.getColor(android.R.color.system_accent1_200) else c.getColor(color(c, "text_primary"))).apply {
+        fun shape() = android.graphics.drawable.GradientDrawable().apply {   // ciemniejsze tło widać w odstępach między kartami
+            cornerRadius = dp(20).toFloat()
+            setColor(c.getColor(android.R.color.system_neutral1_900))
+        }
+        val popup = android.widget.PopupWindow(android.widget.ScrollView(c).apply {
+            addView(box)
+            background = shape(); clipToOutline = true   // karty przycięte do rogów także w trakcie przewijania
+            isScrollbarFadingEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+        }, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true)
+        for ((i, choice) in choices.withIndex()) box.addView(Ui.text(c, choice.text, 15f, false, if (choice.danger) ERROR else if (choice.chosen) c.getColor(android.R.color.system_accent1_200) else c.getColor(color(c, "text_primary"))).apply {
             gravity = android.view.Gravity.CENTER_VERTICAL
             minHeight = dp(48)
             setPadding(dp(18), 0, dp(18), 0)
             maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
             isEnabled = choice.enabled
             isSelected = choice.chosen
-            alpha = if (choice.enabled) 1f else 0.38f
-            setBackgroundResource(ripple)
+            if (!choice.enabled) setTextColor(currentTextColor and 0x00FFFFFF or 0x61000000)
+            ListRows.card(this, i == 0, i == choices.size - 1, fill = c.getColor(android.R.color.system_neutral1_800))
             setOnClickListener { popup.dismiss(); choice.click() }
-        }, android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }, android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { if (i > 0) topMargin = dp(2) })
         applyFont(box)
-        popup.setBackgroundDrawable(android.graphics.drawable.GradientDrawable().apply {
-            cornerRadius = dp(16).toFloat()
-            setColor(c.getColor(android.R.color.system_neutral1_800))
-        })
+        popup.setBackgroundDrawable(shape())
         popup.elevation = dp(8).toFloat()
         popup.inputMethodMode = android.widget.PopupWindow.INPUT_METHOD_NOT_NEEDED
         popup.setOnDismissListener { closed() }
@@ -296,9 +304,11 @@ object AppUi {
         val at = IntArray(2).also { anchor.getLocationOnScreen(it) }
         val below = screen.bottom - at[1] - anchor.height - dp(6)
         val above = at[1] - screen.top - dp(6)
-        popup.height = minOf(box.measuredHeight, maxOf(below, above))   // dłuższa lista się przewija
+        val rows = if (choices.size > 6) box.getChildAt(5).run { top + measuredHeight / 2 } else box.measuredHeight
+        popup.height = minOf(rows, maxOf(below, above))
         val fits = popup.height <= below
-        popup.showAsDropDown(anchor, 0, if (fits) dp(6) else -(anchor.height + popup.height + dp(6)), android.view.Gravity.END)
+        val edge = minOf(0, screen.right - dp(8) - at[0] - anchor.width)   // przycisk przy brzegu ekranu: lista 8 dp od brzegu
+        popup.showAsDropDown(anchor, edge, if (fits) dp(6) else -(anchor.height + popup.height + dp(6)), android.view.Gravity.END)
     }
 
     /** Napis w kroju [face] (null = bez zmian); [applyFont] go nie nadpisuje. */

@@ -6,7 +6,7 @@ A code and text editor for Android · Edytor kodu i tekstu na Androida
 
 ## English
 
-**Code IDE** is a code and text editor for Android phones and tablets. It opens files from any place the system can reach, colours over 200 languages (most of them with free extensions), expands Emmet abbreviations and your own snippets, and grows with extensions: themes, fonts, syntax modes, snippets and code blocks. It works offline; the internet is used only for updates, extensions and their fonts. The interface is in English and Polish.
+**Code IDE** is a code and text editor for Android phones and tablets. It opens files from any place the system can reach, colours over 200 languages (most of them with extensions), expands Emmet abbreviations and your own snippets, and grows with extensions: themes, fonts, syntax modes, snippets and code blocks. It works offline; the internet is used only for updates, extensions and their fonts. The interface is in English and Polish.
 
 It needs **Android 12** or newer. The download is about 0.6 MB.
 
@@ -284,7 +284,7 @@ Sources of one release: `android/<version>/` (`build.sh`, `patches/apply.py`, Ko
 
 ## Polski
 
-**Code IDE** to edytor kodu i tekstu na telefony i tablety z Androidem. Otwiera pliki z każdego miejsca dostępnego w systemie, koloruje ponad 200 języków (większość dzięki bezpłatnym rozszerzeniom), rozwija skróty Emmet i Twoje własne snippety, a rozszerzenia dodają do niego motywy, czcionki, składnie, snippety i bloki kodu. Działa bez internetu; sieć jest potrzebna tylko do aktualizacji, rozszerzeń i ich czcionek. Interfejs jest po polsku i angielsku.
+**Code IDE** to edytor kodu i tekstu na telefony i tablety z Androidem. Otwiera pliki z każdego miejsca dostępnego w systemie, koloruje ponad 200 języków (większość dzięki rozszerzeniom), rozwija skróty Emmet i Twoje własne snippety, a rozszerzenia dodają do niego motywy, czcionki, składnie, snippety i bloki kodu. Działa bez internetu; sieć jest potrzebna tylko do aktualizacji, rozszerzeń i ich czcionek. Interfejs jest po polsku i angielsku.
 
 Wymaga **Androida 12** lub nowszego. Plik do pobrania ma około 0,6 MB.
 
