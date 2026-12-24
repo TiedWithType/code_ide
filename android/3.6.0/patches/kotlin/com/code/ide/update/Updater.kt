@@ -23,7 +23,7 @@ import java.security.MessageDigest
 /**
  * Aktualizacje z GitHub Releases (ekran Ustawienia → Aktualizacje, arkusz „Więcej”, sprawdzenie przy starcie raz na dobę).
  * Kanał stable, tryb „pytaj” (ekran ze zmianami i przyciskiem „Aktualizuj”) albo „automatycznie” (pobranie i instalacja
- * w tle bez pytania – Android 12+ pozwala aplikacji aktualizować samą siebie po jednorazowej zgodzie na instalowanie
+ * w tle bez pytania – Android pozwala aplikacji aktualizować samą siebie po jednorazowej zgodzie na instalowanie
  * aplikacji z tego źródła). Przed instalacją: rozmiar, SHA-256 (wymagany), pakiet, versionCode i certyfikat podpisu
  * pobranego APK = zainstalowanej aplikacji. Po aktualizacji system zamyka aplikację; [UpdateReceiver] pokazuje
  * powiadomienie „Zaktualizowano – otwórz” (Android nie pozwala uruchomić aktywności z tła).

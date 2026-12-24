@@ -41,6 +41,7 @@ Only stable releases are published. Stable builds run on `main` through
 and publish `Code.IDE.apk`. Prerelease/daily releases are not supported.
 
 ## Decisions
+- minSdk 33 and targetSdk 37 since 3.6.0 (31 and 36 before), set in `build.sh`; compiled against android-37.
 - targetSdk 36 since 3.5.0 (34 before): edge-to-edge handled in one place (`ui/AppUi.kt` `fitBars`), table of view positions in `android/3.5.0/README.md`.
 - File tasks (`AsyncTask`, smali) stay; simplify only for a concrete problem (SAF performance, write errors) or when raising targetSdk.
 - 2.0.1 was built and phone-tested but not published: its fixes ship in 2.1.0 (built from Release 2.0.0). A PATCH that waits for the next MINOR may be skipped this way.

@@ -8,7 +8,6 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import android.os.Environment
 import android.provider.DocumentsContract
 import android.provider.Settings
@@ -173,7 +172,6 @@ object StorageAccess {
 
     @JvmStatic
     fun requestNotifications(context: Context) {
-        if (Build.VERSION.SDK_INT < 33) return
         if (context.checkSelfPermission("android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED) return
         activity(context)?.requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), REQ_NOTIFICATIONS)
     }

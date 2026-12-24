@@ -56,5 +56,10 @@
   "done": true,
   "source": "owner 2026-12-24"
  },
+ "step_11": {
+  "desc": "SDK: minSdk 33, targetSdk 37, kompilacja z android-37, bez gałęzi dla Androida 12",
+  "done": true,
+  "source": "owner 2026-12-24"
+ },
  "progress": 100
 }

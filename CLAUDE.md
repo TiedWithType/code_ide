@@ -24,7 +24,7 @@ record untested device checks explicitly.
 ## Tools (once per session, ~20 s)
 
 ```sh
-sh tools/setup_toolchain.sh "$SCRATCH/tc" && . "$SCRATCH/tc/env.sh"   # apktool, build-tools 35, android-34, R8, kotlinc, jEdit 5.5
+sh tools/setup_toolchain.sh "$SCRATCH/tc" && . "$SCRATCH/tc/env.sh"   # apktool, build-tools 35, android-37, R8, kotlinc, jEdit 5.5
 ```
 
 ## Commands

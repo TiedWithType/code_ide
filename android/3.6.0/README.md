@@ -14,4 +14,6 @@ Baza: Release v3.5.0. Zakres: `progress/current.json`.
 - **CONFIG** – `patches/config.json`: adres repozytorium, nazwy plików i folderów. `apply.py --config` zapisuje z niego `util/Config.kt`; budowanie i testy sprawdzają zgodność (także z `extensions/sign.py`).
 - **RES-SLIM** – 67 ikon w `icons.bin` (`assets/icons.psv`, `ui/Icons.kt`), pomoc w `help.bin` (`help/AssetPages.kt`, bez `androidx.webkit`), kod bez klasy `R` i bibliotek, jeden układ okna edytora,
   bez nieużywanych układów, stylów i napisów, ikona launchera z dwóch linii, motyw `AppTheme`, manifest bez uprawnień i wpisów dla Androida < 12.
+- **SDK** – minSdk 33, targetSdk 37 (`build.sh`), kompilacja z `android-37`; bez gałęzi dla Androida 12. Ze zmian Androida 17 dla targetSdk 37 (nowa kolejka komunikatów bez refleksji,
+  niezmienne pola `static final`, jawność certyfikatów TLS, sieć lokalna) żadna nie wymagała zmiany w kodzie.
 - **THEME-MOVE** – 9 motywów wbudowanych w Theme Collection 1.3, w aplikacji 5; wybór wraca po instalacji (`Extensions.movedTheme`).

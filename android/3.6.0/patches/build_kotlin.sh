@@ -48,7 +48,7 @@ cat > "$W/rules.pro" <<'R'
     private void readObject(java.io.ObjectInputStream);
 }
 R
-${R8:-java -cp "$R8_JAR" com.android.tools.r8.R8} --release --min-api 31 --output "$W/dex" \
+${R8:-java -cp "$R8_JAR" com.android.tools.r8.R8} --release --min-api 33 --output "$W/dex" \
   --lib "$ANDROID_JAR" --pg-conf "$W/rules.pro" --pg-map-output "$OUT.map" "$W/kt.jar" "$KOTLIN_STDLIB"
 cp "$W/dex/classes.dex" "$OUT"
 rm -rf "$W"

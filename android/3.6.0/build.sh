@@ -23,7 +23,8 @@ W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 apktool d -q -f "$BASE" -o "$W/proj"
 rm -rf "$W"/proj/smali*          # cały kod to Kotlin budowany od nowa (classes.dex); klasy R zbędne – zasoby po nazwie
 python3 -I "$P/apply.py" "$W/proj" "$P"
-sed -i "s/^\(  versionCode:\).*/\1 $CODE/; s/^\(  versionName:\).*/\1 $NAME/" "$W/proj/apktool.yml"
+sed -i "s/^\(  versionCode:\).*/\1 $CODE/; s/^\(  versionName:\).*/\1 $NAME/; s/^\(  minSdkVersion:\).*/\1 33/; s/^\(  targetSdkVersion:\).*/\1 37/" "$W/proj/apktool.yml"
+grep -q "minSdkVersion: 33" "$W/proj/apktool.yml" && grep -q "targetSdkVersion: 37" "$W/proj/apktool.yml"
 grep -q "versionCode: $CODE" "$W/proj/apktool.yml" && grep -q "versionName: $NAME\$" "$W/proj/apktool.yml"
 apktool b -q "$W/proj" -o "$W/long.apk"
 # SIZE-PATHS: krótkie ścieżki zasobów (res/ab.xml); nazwy zasobów w resources.arsc bez zmian, więc getIdentifier i apktool

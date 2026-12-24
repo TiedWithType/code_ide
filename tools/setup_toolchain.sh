@@ -25,7 +25,7 @@ d2j-dex-translator.jar f5a09e3aae94747d11175c07bed3d499ea1c3e23646c753e67ce29f68
 jedit-install.jar 1965fa06a58d6ad4b6aa587d5d1407beca1f31693c0c0acaa38db39c8e3a55df
 json.jar 3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed
 kotlinc.zip 1ba08a8b45da99339a0601134cc037b54cf85e9bc0edbe76dcbd27c2d684a977
-platform.zip 16fdb74c55e59ae3ef52def135aec713508467bd56d7dabcd8c9be31fa8b20f3
+platform-37.zip 840b23e827f96e64aea4c89a1194aac3dc5f6bad37edb231c5c795d890330e8d
 r8.jar 1067d4bb884a065f7a73119e8adbfecfe260d5c53018a4cb4f2592061cbf62a2
 SUMS
 }
@@ -37,7 +37,7 @@ get() {
 
 get https://github.com/iBotPeaches/Apktool/releases/download/v2.12.1/apktool_2.12.1.jar apktool.jar
 get https://dl.google.com/android/repository/build-tools_r35.0.1_linux.zip bt.zip
-get https://dl.google.com/android/repository/platform-34-ext7_r03.zip platform.zip
+get https://dl.google.com/android/repository/platform-37.0_r02.zip platform-37.zip
 get https://dl.google.com/android/maven2/com/android/tools/r8/9.6.1/r8-9.6.1.jar r8.jar
 get https://github.com/JetBrains/kotlin/releases/download/v2.1.21/kotlin-compiler-2.1.21.zip kotlinc.zip
 get https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar json.jar
@@ -54,7 +54,7 @@ done
 # rozpakowanie do katalogu z jednym podkatalogiem → przeniesienie pod stałą nazwę
 unpack() { [ -d "$T/$2" ] && return 0; rm -rf "$T/x"; mkdir "$T/x"; unzip -q "$T/dl/$1" -d "$T/x"; mv "$T/x"/* "$T/$2"; rmdir "$T/x"; }
 unpack bt.zip bt35
-unpack platform.zip android-34
+unpack platform-37.zip android-37
 unpack kotlinc.zip kotlinc
 if [ ! -f "$T/jedit/jedit.jar" ]; then
   rm -rf "$T/x" "$T/jedit"; mkdir -p "$T/x" "$T/jedit"
@@ -77,7 +77,7 @@ fi
 printf '#!/bin/sh\nexec java -jar "%s" "$@"\n' "$T/dl/apktool.jar" > "$T/bin/apktool"; chmod +x "$T/bin/apktool"
 cat > "$T/env.sh" <<EOF
 export PATH="$T/bin:\$PATH"
-export BT="$T/bt35" ANDROID_JAR="$T/android-34/android.jar" R8_JAR="$T/dl/r8.jar"
+export BT="$T/bt35" ANDROID_JAR="$T/android-37/android.jar" R8_JAR="$T/dl/r8.jar"
 export KOTLINC="$T/kotlinc/bin/kotlinc" KOTLIN_STDLIB="$T/kotlinc/lib/kotlin-stdlib.jar"
 export JSON_JAR="$T/dl/json.jar" JEDIT_JAR="$T/jedit/jedit.jar" D2J="$T/d2j"
 EOF
@@ -91,7 +91,7 @@ export KOTLIN_HOME="$T/kotlinc" WARM_JAR="$T/warm-$SUM.jar" KOTLINC="$T/bin/warm
 EOF
 fi
 [ -x "$T/venv/bin/python3" ] && printf 'export PATH="%s/venv/bin:$PATH"\n' "$T" >> "$T/env.sh"
-for f in "$T/bt35/zipalign" "$T/android-34/android.jar" "$T/kotlinc/bin/kotlinc" "$T/jedit/jedit.jar"; do
+for f in "$T/bt35/zipalign" "$T/android-37/android.jar" "$T/kotlinc/bin/kotlinc" "$T/jedit/jedit.jar"; do
   [ -e "$f" ] || { echo "BRAK: $f" >&2; exit 1; }
 done
 echo "OK: . $T/env.sh"

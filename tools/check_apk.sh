@@ -37,7 +37,7 @@ apktool d -q -f "$APK" -o "$W/d" 2>&1 | q
 L=$(python3 -I "$REL/patches/verify_links.py" "$W/d" 2>&1 | tail -1)
 case "$L" in *" 0 problemów"*) ok "verify_links: $L";; *) bad "verify_links: $L";; esac
 mkdir "$W/dex" "$W/d8" && (cd "$W/dex" && unzip -q "$APK" 'classes*.dex') && N=$(ls "$W/dex" | wc -l) &&
-  java -cp "$R8_JAR" com.android.tools.r8.D8 --min-api 31 --output "$W/d8" --lib "$ANDROID_JAR" "$W/dex"/classes*.dex >/dev/null 2>&1 \
+  java -cp "$R8_JAR" com.android.tools.r8.D8 --min-api 33 --output "$W/d8" --lib "$ANDROID_JAR" "$W/dex"/classes*.dex >/dev/null 2>&1 \
   && ok "D8 ($N dex)" || bad "D8"
 CN=$(sed -n "s/^CODENAME = '\([^']*\)'.*/\1/p" "$REL/patches/apply.py")   # pomoc: numer i nazwa kodowa wydania (3.0.0 pokazywało “Quill”)
 [ ! -f "$W/d/assets/help.bin" ] || mv "$W/d/assets/help.bin" "$W/d/assets/help"   # od 3.6.0 jeden plik (dane bez kompresji)

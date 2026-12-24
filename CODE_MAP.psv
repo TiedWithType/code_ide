@@ -9,7 +9,7 @@ progress/next.json|kolejka niedokończonych zadań
 progress/proposal.json|odłożone propozycje
 DEVICE_TESTS.psv|points to check on a phone
 README.md|release description (EN+PL, GitHub), screenshots of 3.3.0 docs/screenshots/, extensions/README.md = rozszerzenia repozytorium, format pliku, config.json i własne repozytorium
-tools/setup_toolchain.sh|apktool, build-tools 35, android-34, R8, kotlinc, jEdit 5.5 → env.sh
+tools/setup_toolchain.sh|apktool, build-tools 35, android-37, R8, kotlinc, jEdit 5.5 → env.sh
 tools/check_apk.sh|wszystkie kontrole zbudowanego APK (wersja, podpis, zipalign, verify_links, D8, tryby, regresja, Emmet, host)
 tools/changed.py|które testy hosta i części check_apk uruchomić: tylko zmienione względem poprzedniego wydania i jeszcze nie zaliczone (~/.cache/code-ide-tested); CODE_IDE_ALL=1 = wszystko
 tools/warm/|kotlinc i R8 w rozgrzanej JVM (gniazdo Unix, koniec po godzinie bezczynności); poza CI, ustawia setup_toolchain.sh

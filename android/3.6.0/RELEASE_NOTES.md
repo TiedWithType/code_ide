@@ -8,6 +8,7 @@ Code IDE 3.6.0 improves notifications and gives theme authors control over what 
 
 ### Good to know before updating
 
+- **Android 13 or newer is now required.** On Android 12 stay on 3.5.0: it keeps working, but this update cannot be installed there.
 - **9 built-in themes are now in the Theme Collection extension:** Candy One, Everforest Dark, Gruvbox Dark, Matcha Latte, Monokai Dark, Nord, Pastel Dream, Sakura Night and Synthwave 84. If you use one of them, the app shows Tokyo Night until you install **Theme Collection** in **Settings → Extensions → Browse extensions**; then your theme is back. If you already have Theme Collection, update it. Tokyo Night, Material You, Material Design, Catppuccin Mocha and One Dark stay in the app.
 - **Themes from extensions can no longer be changed directly**, unless their author allows it. Colors you have already changed are kept as your own theme, and it stays selected.
 
@@ -25,7 +26,7 @@ Code IDE 3.6.0 improves notifications and gives theme authors control over what 
 - The manifest format from before 3.5.0 is no longer accepted, and this project no longer keeps the `plugins/` folder used by versions 3.3.0 and 3.4.0. Extensions already installed keep working.
 - If you have your own repository, copy the new `sign.py`: the list in `files.json` is now called `extensions`. Repositories signed with the old one still work.
 
-Existing files, tabs, settings, own themes, snippets and extensions are preserved when updating from 3.5.0. Minimum Android version: 12 (API 31); target SDK: 36.
+Existing files, tabs, settings, own themes, snippets and extensions are preserved when updating from 3.5.0. Minimum Android version: 13 (API 33); target SDK: 37 (Android 17).
 
 ## Polski
 
@@ -33,6 +34,7 @@ Code IDE 3.6.0 poprawia powiadomienia i pozwala autorom motywów decydować, co 
 
 ### Co warto wiedzieć przed aktualizacją
 
+- **Wymagany jest teraz Android 13 lub nowszy.** Na Androidzie 12 zostań przy 3.5.0: działa dalej, ale tej aktualizacji nie da się tam zainstalować.
 - **9 motywów wbudowanych jest teraz w rozszerzeniu Theme Collection:** Candy One, Everforest Dark, Gruvbox Dark, Matcha Latte, Monokai Dark, Nord, Pastel Dream, Sakura Night i Synthwave 84. Jeśli używasz jednego z nich, aplikacja pokaże Tokyo Night, dopóki nie zainstalujesz **Theme Collection** w **Ustawienia → Rozszerzenia → Przeglądaj rozszerzenia**; potem Twój motyw wróci. Jeśli masz już Theme Collection, zaktualizuj je. W aplikacji zostają Tokyo Night, Material You, Material Design, Catppuccin Mocha i One Dark.
 - **Motywów z rozszerzeń nie można już zmieniać bezpośrednio**, chyba że pozwala na to ich autor. Kolory zmienione wcześniej zostają jako Twój własny motyw, nadal wybrany.
 
@@ -50,4 +52,4 @@ Code IDE 3.6.0 poprawia powiadomienia i pozwala autorom motywów decydować, co 
 - Zapis manifestu sprzed 3.5.0 nie jest już przyjmowany, a projekt nie ma już folderu `plugins/`, z którego korzystały wersje 3.3.0 i 3.4.0. Rozszerzenia już zainstalowane działają dalej.
 - Jeśli masz własne repozytorium, skopiuj nowy `sign.py`: lista w `files.json` nazywa się teraz `extensions`. Repozytoria podpisane starym nadal działają.
 
-Istniejące pliki, karty, ustawienia, własne motywy, snippety i rozszerzenia zostają po aktualizacji z 3.5.0. Minimalna wersja Androida: 12 (API 31); target SDK: 36.
+Istniejące pliki, karty, ustawienia, własne motywy, snippety i rozszerzenia zostają po aktualizacji z 3.5.0. Minimalna wersja Androida: 13 (API 33); target SDK: 37 (Android 17).

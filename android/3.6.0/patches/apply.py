@@ -417,8 +417,8 @@ def launcher_icon(R):
 
 
 def slim_manifest(R):
-    """3.6.0: pakiet `plugin` i klasy Plugin* → `extension`, Extension*; motyw aplikacji pod własną nazwą; bez wpisów, których Android ≥ 12
-    (minSdk 31) nie czyta: uprawnienia do pamięci do Androida 10, wielookienność Samsunga sprzed 7.0, stare uprawnienie skrótów."""
+    """3.6.0: pakiet `plugin` i klasy Plugin* → `extension`, Extension*; motyw aplikacji pod własną nazwą; bez wpisów, których Android ≥ 13
+    (minSdk 33) nie czyta: uprawnienia do pamięci do Androida 10, wielookienność Samsunga sprzed 7.0, stare uprawnienie skrótów."""
     edit(R/'AndroidManifest.xml', (r'com\.code\.ide\.plugin\.Plugin(\w+)', r'com.code.ide.extension.Extension\1', 3),
          (r'@string/plugins_title', '@string/extensions_title', 1), (r'@string/plugin_export_title', '@string/extension_export_title', 1),
          (r'@style/MyCustomTheme', '@style/AppTheme', 1),

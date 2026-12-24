@@ -12,11 +12,14 @@
 11|ok|3.6.0|Pomoc|Strona główna „New in 3.6.0” i opis canEdit/canCopy w Settings → Your own extension
 12|ok|3.6.0|Motywy|Własny motyw z ręcznie wpisanym "canEdit": false i "canCopy": false: od razu po zapisaniu pliku nie ma go w Edytuj motyw ani na liście Na podstawie; można go wybrać i wyeksportować (Rozszerzenia → Eksportuj jako rozszerzenie)
 13|ok|3.6.0|Motywy|Plik własnego motywu z błędem JSON (np. bez przecinka): Wybierz motyw i Edytuj motyw pokazują nazwę pliku i linię
-14|n|3.6.0|Rozszerzenia|Aktualizacja z 3.5.0 albo wcześniejszego buildu 3.6.0: zainstalowane rozszerzenia (także wyłączone), wybrany motyw i czcionka, zmienione snippety z rozszerzeń oraz własne repozytoria zostają; drugi start aplikacji też
-15|n|3.6.0|Rozszerzenia|Rozszerzenia, Przeglądaj (lista, instalacja, aktualizacja), Repozytoria i Eksportuj jako rozszerzenie otwierają się i działają
-16|n|3.6.0|Wygląd|Ikony wszędzie widoczne, w dobrym kolorze i rozmiarze: pasek edytora, menu Więcej, szuflada plików, Ustawienia, listy, okna, pasek podpowiedzi; także wyszarzone Cofnij/Ponów i po zmianie motywu
-17|n|3.6.0|Wygląd|Ikona aplikacji na ekranie głównym, także ikona z motywem (Material You), i ekran startowy
-18|n|3.6.0|Edytor|Zawijanie wierszy włączone i wyłączone: przewijanie w bok, zmiana ustawienia przy otwartym pliku, obrót ekranu
-19|n|3.6.0|Pomoc|Pomoc: strona główna, podstrony, linki do rozdziałów, wstecz, czcionka i ikony w tekście
-20|n|3.6.0|Napisy|Odmiana liczb: Emmet snippety (1 snippet, 3 snippety, 5 snippetów) i czas pliku (1 minutę, 2 minuty, 5 minut temu)
-21|n|3.6.0|Edytor|Pasek dodatkowych klawiszy: klawisze i dymki, okno plików i okna dialogowe wyglądają jak dotąd
+14|ok|3.6.0|Rozszerzenia|Aktualizacja z 3.5.0 albo wcześniejszego buildu 3.6.0: zainstalowane rozszerzenia (także wyłączone), wybrany motyw i czcionka, zmienione snippety z rozszerzeń oraz własne repozytoria zostają; drugi start aplikacji też
+15|ok|3.6.0|Rozszerzenia|Rozszerzenia, Przeglądaj (lista, instalacja, aktualizacja), Repozytoria i Eksportuj jako rozszerzenie otwierają się i działają
+16|ok|3.6.0|Wygląd|Ikony wszędzie widoczne, w dobrym kolorze i rozmiarze: pasek edytora, menu Więcej, szuflada plików, Ustawienia, listy, okna, pasek podpowiedzi; także wyszarzone Cofnij/Ponów i po zmianie motywu
+17|ok|3.6.0|Wygląd|Ikona aplikacji na ekranie głównym, także ikona z motywem (Material You), i ekran startowy
+18|ok|3.6.0|Edytor|Zawijanie wierszy włączone i wyłączone: przewijanie w bok, zmiana ustawienia przy otwartym pliku, obrót ekranu
+19|ok|3.6.0|Pomoc|Pomoc: strona główna, podstrony, linki do rozdziałów, wstecz, czcionka i ikony w tekście
+20|ok|3.6.0|Napisy|Odmiana liczb: Emmet snippety (1 snippet, 3 snippety, 5 snippetów) i czas pliku (1 minutę, 2 minuty, 5 minut temu)
+21|ok|3.6.0|Edytor|Pasek dodatkowych klawiszy: klawisze i dymki, okno plików i okna dialogowe wyglądają jak dotąd
+22|n|3.6.0|System|minSdk 33 i targetSdk 37: aktualizacja z poprzedniego buildu, start, otwieranie i zapis plików, obrót, klawiatura i paski systemowe we wszystkich ekranach
+23|n|3.6.0|System|Wstecz (gest i przycisk): szuflada, okno plików (folder wyżej), edycja motywu i snippetu, Pomoc (poprzednia strona)
+24|n|3.6.0|Sieć|Przeglądaj rozszerzenia, pobranie czcionki z Google Fonts i sprawdzenie aktualizacji łączą się jak dotąd
