@@ -37,10 +37,10 @@
 36|ok|3.5.0|TARGET36|Edytor: odstępy linii, numery linii i zawijanie jak przed aktualizacją; duży plik przewija się równie płynnie
 37|ok|3.5.0|TARGET36|Ustawienia i ich ekrany, wybór pliku, podgląd, Pomoc: nic nie jest zasłonięte u góry ani u dołu, koniec listy da się przewinąć nad pasek nawigacji; pole tekstowe nad klawiaturą
 38|ok|3.5.0|TARGET36|Okna, menu Więcej, wysuwany panel plików i powiadomienia (z klawiaturą i bez) na swoim miejscu
-39|n|3.5.0|TABS|Ustawienia → Edytor → Widok: „Kompaktowa lista plików” z opisem i liczbą 4; na pasku są 4 karty, reszta pod +n, wybrana z listy zajmuje ostatnie miejsce
-40|n|3.5.0|TABS|Po zmianie liczby (np. 2, 6) i powrocie do edytora pasek ma tyle kart; 0 = wszystkie karty na pasku, przewijane, bez +n; liczba zostaje po ponownym uruchomieniu
-41|n|3.5.0|EXT-FLAGS|Rozszerzenia → Embedded Fonts (i inne wbudowane): pod wersją tylko autor „Code IDE”, bez „· wbudowane”
-42|n|3.5.0|TABS|Lista pod +n w kartach z odstępami, 8 dp od brzegu ekranu; do 6 plików widać całą, przy większej liczbie ma stałą wysokość, widoczny pasek i się przewija, także z klawiaturą
-43|n|3.5.0|TABS|Pozostałe listy rozwijane (Typ w przeglądarce rozszerzeń, strzałki przy przyciskach, usuwanie na czerwono) też w kartach, bieżący wybór wyróżniony
-44|n|3.5.0|BTN|Po wyczyszczeniu pamięci podręcznej, bez Base Syntax: okno „Składnie w rozszerzeniu” bez słowa „bezpłatne”, przyciski OK i Pokaż obok siebie, równej szerokości
-45|n|3.5.0|BTN|Okna z dłuższym napisem przycisku (np. „Zainstaluj mimo to”, „Otwórz ustawienia”): przyciski obok siebie, nie jeden pod drugim
+39|ok|3.5.0|TABS|Ustawienia → Edytor → Widok: „Kompaktowa lista plików” z opisem i liczbą 4; na pasku są 4 karty, reszta pod +n, wybrana z listy zajmuje ostatnie miejsce
+40|ok|3.5.0|TABS|Po zmianie liczby (np. 2, 6) i powrocie do edytora pasek ma tyle kart; 0 = wszystkie karty na pasku, przewijane, bez +n; liczba zostaje po ponownym uruchomieniu
+41|ok|3.5.0|EXT-FLAGS|Rozszerzenia → Embedded Fonts (i inne wbudowane): pod wersją tylko autor „Code IDE”, bez „· wbudowane”
+42|n|3.5.0|TABS|Lista pod +n w kartach z odstępami, 8 dp od brzegu ekranu; do 6 plików widać całą, przy większej liczbie ma stałą wysokość, widoczny pasek i się przewija, także z klawiaturą; poprawka: od 7 plików widać pięć i pół karty (było pół), do 6 potwierdzone
+43|ok|3.5.0|TABS|Pozostałe listy rozwijane (Typ w przeglądarce rozszerzeń, strzałki przy przyciskach, usuwanie na czerwono) też w kartach, bieżący wybór wyróżniony
+44|ok|3.5.0|BTN|Po wyczyszczeniu pamięci podręcznej, bez Base Syntax: okno „Składnie w rozszerzeniu” bez słowa „bezpłatne”, przyciski OK i Pokaż obok siebie, równej szerokości
+45|ok|3.5.0|BTN|Okna z dłuższym napisem przycisku (np. „Zainstaluj mimo to”, „Otwórz ustawienia”): przyciski obok siebie, nie jeden pod drugim

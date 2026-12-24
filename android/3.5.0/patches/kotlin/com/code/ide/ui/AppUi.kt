@@ -304,7 +304,8 @@ object AppUi {
         val at = IntArray(2).also { anchor.getLocationOnScreen(it) }
         val below = screen.bottom - at[1] - anchor.height - dp(6)
         val above = at[1] - screen.top - dp(6)
-        val rows = if (choices.size > 6) box.getChildAt(5).run { top + measuredHeight / 2 } else box.measuredHeight
+        val row = box.getChildAt(0)?.measuredHeight ?: 0   // `top` kart jest zerem do pierwszego ułożenia, a karty są równe
+        val rows = if (choices.size > 6) 5 * (row + dp(2)) + row / 2 else box.measuredHeight
         popup.height = minOf(rows, maxOf(below, above))
         val fits = popup.height <= below
         val edge = minOf(0, screen.right - dp(8) - at[0] - anchor.width)   // przycisk przy brzegu ekranu: lista 8 dp od brzegu
