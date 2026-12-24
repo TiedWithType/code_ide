@@ -257,7 +257,7 @@ private fun contentTests() {
     skips("PLUG: czcionka motywu spoza listy", demo(theme to THEME.replace("\"Mono\"", "\"Obca\"")), "fonts/Obca" to "font_unknown") { check("PLUG: motyw bez obcej czcionki", it.themes.values.single().fonts.let { f -> f.isNotEmpty() && "Obca" !in f }) }
     fun own(font: String) = demo("manifest.json" to SAMPLE.replace("\"demo_theme.json\"", "\"demo_theme.json\", \"font\": \"$font\""))
     skips("EXT-MANIFEST2: własna czcionka motywu pierwsza, poza licznikiem", own("@google/Lora")) { eq("EXT-MANIFEST2: motyw i licznik", listOf(it.themes.values.single().fonts.first(), it.counts["fonts"], it.manifest.hidden), listOf("Lora", 2, setOf("Lora"))) }
-    skips("EXT-MANIFEST2: brak czcionki motywu", own("@nerdfonts/Nie Ma"), "fonts/Nie Ma" to "font_missing") { check("EXT-MANIFEST2: motyw zostaje bez niej", "Nie Ma" !in it.themes.values.single().fonts && it.manifest.hidden.isEmpty()) }
+    skips("EXT-MANIFEST2: brak czcionki motywu", own("@nerdfonts/Nie Ma"), "fonts/Nie Ma Nerd Font" to "font_missing") { check("EXT-MANIFEST2: motyw zostaje bez niej", "Nie Ma Nerd Font" !in it.themes.values.single().fonts && it.manifest.hidden.isEmpty()) }
     skips("PLUG: czcionka motywu – dokładna nazwa", demo(theme to THEME.replace("Fira Code", "fira code")), "fonts/fira code" to "font_unknown")
     skips("PLUG: zła czcionka", demo("fonts/fira code.ttf" to "nie czcionka"), "fonts/Fira Code" to "font_bad") {
         eq("PLUG: zła czcionka – licznik i lista", it.counts["fonts"] to it.manifest.fonts.keys.toList(), 1 to listOf("DM Mono"))

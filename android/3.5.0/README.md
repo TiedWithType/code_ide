@@ -12,4 +12,4 @@ Baza: Release v3.4.0. Zakres: `progress/current.json`.
 - **EXT-FLAGS** – flagi rozszerzenia w jednym miejscu (`PluginStore.Flags`), otwarte ekrany odświeżane po każdej zmianie (`Plugins.watch`).
 - **FONT-PICK** – wspólne okno wyboru czcionki, nazwy alfabetycznie (`settings/FontPicker.kt`).
 
-Build testowy `3.5.0_revision-d178cbed`: 601 180 B, SHA-256 `e4f9b992e52d20d8502743afe9f78853ed92e455a4e291d9261decbee51247ee`; `check_apk.sh` OK, testy na telefonie 1–8 ok.
+Build testowy `3.5.0_revision-ff2341d5`: 601 180 B, SHA-256 `02554063f701057433d2de37d559b98e6eceaebd58289fc8dd6078057c8c2566`; `check_apk.sh` OK, na telefonie: 1–8 ok (poprzedni build), 9–14 niesprawdzone.
