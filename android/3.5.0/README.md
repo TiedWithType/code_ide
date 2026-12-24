@@ -35,4 +35,4 @@ Od targetSdk 35 Android 15+ rysuje okno pod paskami systemu i pomija ich kolory.
 | Powiadomienie | – | nad paskiem, klawiaturą i dodatkowymi klawiszami | brak przesunięć |
 | Okna, menu „Więcej”, listy rozwijane | bez zmian | bez zmian | brak |
 
-Build testowy `3.5.0_revision-4041a485`: 592988 B, SHA-256 `e9783f504729981b69e58701886820b8c7c6211a975d23991f31f8a0a9ed453f`; `check_apk.sh` OK, na telefonie: 1–30 ok (poprzedni build), 31–38 niesprawdzone.
+Build testowy: numer z commita, wyniki w `DEVICE_TESTS.psv`; `check_apk.sh` OK, na telefonie: 1–38 ok (poprzednie buildy), 39–41 niesprawdzone.

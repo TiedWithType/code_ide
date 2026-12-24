@@ -113,7 +113,7 @@ class PluginsActivity : PluginInstallActivity() {
 
     private fun details(p: PluginStore.Plugin) {
         val m = p.manifest
-        row(icon(p.flags.types), t("plugins_version", m.version), m.author + if (p.flags.builtin) " · " + t("plugins_integrated") else "")
+        row(icon(p.flags.types), t("plugins_version", m.version), m.author)
         PluginRepos.updates(this)[p.id]?.let { row("ic_sheet_update", t("catalog_update_to", it.version), t("catalog_update_open")) { PluginCatalogActivity.open(this, m.name) } }
         if (m.description.isNotEmpty()) list.addView(ListRows.note(this, m.description))
         reason(p)?.let { list.addView(ListRows.note(this, it)) }

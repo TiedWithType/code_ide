@@ -307,7 +307,6 @@
  "plugins_install_title": ["Install the extension?", "Zainstalować rozszerzenie?"],
  "plugins_installed": ["Installed", "Zainstalowane"],
  "plugins_installed_version": ["Installed version: %1$s", "Zainstalowana wersja: %1$s"],
- "plugins_integrated": ["built-in", "wbudowane"],
  "plugins_item_remove_title": ["Remove “%1$s”?", "Usunąć „%1$s”?"],
  "plugins_keep_edits": ["Keep my changes to the extension", "Zachowaj moje zmiany w rozszerzeniu"],
  "plugins_merge": ["Merge – my entries stay, new ones are added", "Scal – moje wpisy zostają, dochodzą nowe"],

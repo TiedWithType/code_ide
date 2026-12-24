@@ -39,3 +39,4 @@
 38|ok|3.5.0|TARGET36|Okna, menu Więcej, wysuwany panel plików i powiadomienia (z klawiaturą i bez) na swoim miejscu
 39|n|3.5.0|TABS|Ustawienia → Edytor → Widok: „Kompaktowa lista plików” z opisem i liczbą 4; na pasku są 4 karty, reszta pod +n, wybrana z listy zajmuje ostatnie miejsce
 40|n|3.5.0|TABS|Po zmianie liczby (np. 2, 6) i powrocie do edytora pasek ma tyle kart; 0 = wszystkie karty na pasku, przewijane, bez +n; liczba zostaje po ponownym uruchomieniu
+41|n|3.5.0|EXT-FLAGS|Rozszerzenia → Embedded Fonts (i inne wbudowane): pod wersją tylko autor „Code IDE”, bez „· wbudowane”
