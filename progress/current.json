@@ -116,5 +116,10 @@
   "done": true,
   "source": "owner 2026-12-25"
  },
+ "step_23": {
+  "desc": "AUDYT końcowy 4 (bezpieczeństwo, porządek, formaty, CI): bez błędów w aplikacji; uzupełniony opis wydania i README",
+  "done": true,
+  "source": "owner 2026-12-26"
+ },
  "progress": 100
 }

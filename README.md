@@ -238,6 +238,9 @@ How the app checks a repository, branches and other addresses, limits: [extensio
 - **Extensions** can be sorted by name, type, author, date added or size.
 - **Themes from extensions** and built-in themes can be the base of your own; only themes whose author allows it (`canEdit`) can be changed directly.
 - **Theme Collection** takes over 9 built-in themes (Nord, Gruvbox Dark, Monokai Dark…); your choice returns once the extension is installed.
+- **Tidy on save** removes spaces at line ends; line endings always stay as they were in the file.
+- **One icon set**, Emmet suggestions and extra keys in the style of the app, an APK about 10% smaller.
+- **Android 13** or newer is required; on Android 12 stay on 3.5.0.
 
 <details>
 <summary>Older versions: 3.5.0 – 2.0.0</summary>
@@ -528,6 +531,9 @@ Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extension
 - **Rozszerzenia** można sortować po nazwie, rodzaju, autorze, kolejności dodania albo rozmiarze.
 - **Motywy z rozszerzeń** i wbudowane mogą być podstawą własnego; bezpośrednio zmienisz tylko te, których autor na to pozwala (`canEdit`).
 - **Theme Collection** przejmuje 9 motywów wbudowanych (Nord, Gruvbox Dark, Monokai Dark…); wybrany motyw wróci po instalacji rozszerzenia.
+- **Porządkuj przy zapisie** usuwa spacje na końcach linii; same końce linii zawsze zostają takie, jakie były w pliku.
+- **Jeden zestaw ikon**, podpowiedzi Emmet i dodatkowe klawisze w stylu aplikacji, APK mniejszy o około 10%.
+- **Wymagany Android 13** lub nowszy; na Androidzie 12 zostań przy 3.5.0.
 
 <details>
 <summary>Starsze wersje: 3.5.0 – 2.0.0</summary>

@@ -21,7 +21,10 @@ Code IDE 4 improves notifications and gives theme authors control over what can 
 - **Repository details** show the author’s name simply as **Author**.
 - **Tidy on save** (Settings → Editor, off by default) removes spaces at line ends and adds a new line at the end of the file.
 - **Line endings** always stay as they were in the file; the setting that forced one kind is gone.
-- **Smaller app:** icons and Help are stored more compactly.
+- **Icons** now come from one set, with the same size and line weight everywhere.
+- **Emmet suggestions** look like the other lists in the app and close together with the keyboard.
+- **Extra keys** were redrawn; holding a key no longer opens a card with variants.
+- **Smaller app:** about 10% less to download than 3.5.0.
 
 ### For extension authors
 
@@ -50,7 +53,10 @@ Code IDE 4 poprawia powiadomienia i pozwala autorom motywów decydować, co moż
 - **Szczegóły repozytorium** pokazują nazwę autora po prostu jako **Autor**.
 - **Porządkuj przy zapisie** (Ustawienia → Edytor, domyślnie wyłączone) usuwa spacje na końcach linii i dodaje nową linię na końcu pliku.
 - **Końce linii** zawsze zostają takie, jakie były w pliku; nie ma już ustawienia, które wymuszało jeden rodzaj.
-- **Mniejsza aplikacja:** ikony i pomoc są zapisane oszczędniej.
+- **Ikony** pochodzą teraz z jednego zestawu i wszędzie mają ten sam rozmiar i grubość kreski.
+- **Podpowiedzi Emmet** wyglądają jak pozostałe listy w aplikacji i chowają się razem z klawiaturą.
+- **Dodatkowe klawisze** są narysowane od nowa; przytrzymanie klawisza nie otwiera już karty z wariantami.
+- **Mniejsza aplikacja:** do pobrania jest o około 10% mniej niż w 3.5.0.
 
 ### Dla autorów rozszerzeń
 
