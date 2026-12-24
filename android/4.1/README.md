@@ -18,3 +18,7 @@ Baza: Release v4.0.0. Zakres: `progress/current.json`.
   Gdy pasuje kilka skrótów, wygrywa ten z dłuższym stałym tekstem. Dopasowanie w Kotlinie bez regexów, z limitem kroków.
 - **SNIP-PREVIEW** – pole przykładu w edytorze snippetu i bloku: podgląd pokazuje prawdziwe rozwinięcie i wartości zmiennych; wcięcia z ustawień edytora.
 - **Łatka** – `apply.py` bez jednorazowych kroków wydania 4 (są w bazie); zostaje kontrola nieużywanych zasobów (`check_resources`).
+
+## APK testowy
+
+`4.1_revision-96eef8a2`: 533 899 B, SHA-256 `b69fe670c1b0b83cd181b836804ddd6a5fdb8da3884f7d9849c26ba305b2fcdd`; `check_apk.sh` bez błędów, punkty 1–6 z `DEVICE_TESTS.psv` sprawdzone w chmurze.

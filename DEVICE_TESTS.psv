@@ -1,9 +1,9 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
-1|n|4.1|bloki|Dodaj blok kodu → Język: „Wszystkie języki” raz, w sekcji „*” na górze; pod W tylko języki na W; szukanie „wsz” znajduje ten wpis
-2|n|4.1|snippety|HTML, skrót a:<x>.<y>, treść script[src=<x>.<y>], przykład a:main.js → podgląd <script src="main.js">, opis x = main, y = js
-3|n|4.1|snippety|HTML, skrót a:<x.>, przykład a:main.js → x = main.js; ze skrótem a:<x> ten sam przykład daje x = main i klasę js; przykład b:1 → „przykład nie pasuje”
-4|n|4.1|bloki|Blok a:<x=main.js> z treścią w dwóch liniach: bez przykładu podgląd z main.js, wcięcie jak w ustawieniach edytora
-5|n|4.1|edytor|W pliku HTML zapisany snippet a:<x.> rozwija a:main.js w całości; blok a:<x.=main.js> po wpisaniu a: wstawia pole main.js
-6|n|4.1|rozszerzenia|Nerd Fonts Pack z przeglądarki rozszerzeń: instalacja, cztery czcionki na liście czcionek, jedna wybrana działa w edytorze
+1|cl|4.1|bloki|Dodaj blok kodu → Język: „Wszystkie języki” raz, w sekcji „*” na górze; pod W tylko języki na W; szukanie „wsz” znajduje ten wpis
+2|cl|4.1|snippety|HTML, skrót a:<x>.<y>, treść script[src=<x>.<y>], przykład a:main.js → podgląd <script src="main.js">, opis x = main, y = js
+3|cl|4.1|snippety|HTML, skrót a:<x.>, przykład a:main.js → x = main.js; ze skrótem a:<x> ten sam przykład daje x = main i klasę js; przykład b:1 → „przykład nie pasuje”
+4|cl|4.1|bloki|Blok a:<x.=main.js> z treścią w trzech liniach: bez przykładu podgląd z main.js, wcięcie jak w ustawieniach edytora (tabulator jako 4 spacje); lista pokazuje pełny zapis skrótu
+5|cl|4.1|edytor|W pliku HTML zapisany snippet a:<x.> rozwija a:main.js w całości; blok a:<x.=main.js> po wpisaniu a: ma w podpowiedzi main.js (bez ${1:…}) i wstawia pole main.js
+6|cl|4.1|rozszerzenia|Nerd Fonts Pack z przeglądarki rozszerzeń: instalacja, cztery czcionki na liście czcionek, jedna wybrana działa w edytorze razem z ikonami (sprawdzone z repozytorium na gałęzi roboczej; w oficjalnym po wejściu na main)
 7|n|4.1|aktualizacja|TEL: aktualizacja z 4 z zachowaniem danych (snippety, motyw, otwarte karty)
 8|n|4.1|aktualizacja|TEL: po wydaniu 4.1 tryb „Automatycznie” aktualizuje z 4 bez okna systemu (UPD-AUTO)

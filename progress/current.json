@@ -1,7 +1,7 @@
 {
  "last_commit": "fb7a5da",
  "current_commit": "",
- "progress": 0,
+ "progress": 80,
  "step_1": {
   "desc": "UPD-AUTO: sprawdzić na telefonie, że w trybie „Automatycznie” aktualizacja z 4 do 4.1 instaluje się bez okna systemu (UPDATE_PACKAGES_WITHOUT_USER_ACTION jest od 4)",
   "done": false,
@@ -9,22 +9,26 @@
  },
  "step_2": {
   "desc": "LANG-ALL: „Wszystkie języki” w oknie języka bloku raz, w sekcji „*” (dotąd drugi raz pod W)",
-  "done": false,
-  "source": "owner 2026-12-24"
+  "done": true,
+  "source": "owner 2026-12-24",
+  "evidence": "Revyl, punkt 1 (2026-12-24)"
  },
  "step_3": {
   "desc": "FONTS-NERD: rozszerzenie Nerd Fonts Pack (JetBrains Mono, Cascadia Code, Hack, Victor Mono)",
-  "done": false,
-  "source": "owner 2026-12-24"
+  "done": true,
+  "source": "owner 2026-12-24",
+  "evidence": "podpis CI 10ffa69; Revyl, punkt 6 (2026-12-24)"
  },
  "step_4": {
   "desc": "SNIP-VARS: zmienne w skrótach – <x.> (nazwa pliku z kropkami), <x=wartość> (domyślna), pierwszeństwo bardziej szczegółowego skrótu; jedno dopasowanie bez regexów w Kotlinie, te same zasady w silniku Emmet",
-  "done": false,
-  "source": "owner 2026-12-24"
+  "done": true,
+  "source": "owner 2026-12-24",
+  "evidence": "testy hosta i Emmet; Revyl, punkty 2–5 (2026-12-24)"
  },
  "step_5": {
   "desc": "SNIP-PREVIEW: pole przykładu użycia (a:main.js) z prawdziwym dopasowaniem i wartościami zmiennych, wcięcia podglądu z ustawień edytora",
-  "done": false,
-  "source": "owner 2026-12-24"
+  "done": true,
+  "source": "owner 2026-12-24",
+  "evidence": "Revyl, punkty 2–4 (2026-12-24)"
  }
 }
