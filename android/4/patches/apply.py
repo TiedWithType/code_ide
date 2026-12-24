@@ -339,7 +339,7 @@ def icons_pack(R, repo):
     code = '\n'.join(rd(f) for f in KOTLIN_SRC.rglob('*.kt'))
     used = set(re.findall(r'"(ic_\w+)"', code)) - {'ic_launcher'}
     assert used - {'ic_sheet_update'} <= names, f'ikony spoza icons.psv: {sorted(used - names)}'
-    old = {n.replace('extension', 'plugin') for n in names} | {'preferences', 'replace_all'}   # nazwy w bazie; dwie ostatnie nieużywane
+    old = {n.replace('extension', 'plugin') for n in names} | {'preferences', 'replace_all', 'ic_set_line_break'}   # nazwy w bazie; trzy ostatnie nieużywane
     before = [f for f in (R/'res/drawable').glob('*.xml') if f.stem in old]
     size = sum(f.stat().st_size for f in before)
     for f in before: f.unlink()
