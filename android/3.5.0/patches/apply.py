@@ -416,6 +416,11 @@ def extra_keys(R):
     files = sorted(R.glob('res/xml/keyboard*.xml')); assert len(files) == 8, files
     for f in files: sub(f.relative_to(R), ('android:keyHeight="5.5000067%p"', 'android:keyHeight="40.0dip"'))
     sub('res/xml/keyboard_actions.xml', ('android:keyWidth="8.599997%p"', 'android:keyWidth="10.0%p"'))
+    # długie naciśnięcie tab: Shift+Tab (kod -109 w editor/ExtraKeys.kt)
+    for n in ('keyboard', 'keyboard_actions'):
+        sub(f'res/xml/{n}.xml', ('<Key android:keyEdgeFlags="left" android:keyOutputText="\\u0009"', '<Key android:popupKeyboard="@xml/keyboard_tab" android:keyEdgeFlags="left" android:keyOutputText="\\u0009"'))
+    wr(R/'res/xml/keyboard_tab.xml', '<?xml version="1.0" encoding="utf-8"?>\n<Keyboard android:keyWidth="25.0%p" android:keyHeight="40.0dip" android:horizontalGap="4.0dip" xmlns:android="http://schemas.android.com/apk/res/android">\n'
+       '    <Row android:rowEdgeFlags="top|bottom">\n        <Key android:codes="-109" android:keyEdgeFlags="left|right" android:keyLabel="Shift+Tab" />\n    </Row>\n</Keyboard>\n')
     for n in ('editor_view', 'editor_view_wrapped'):
         sub(f'res/layout/{n}.xml', ('android:keyTextSize="22.0sp"', KEY_TEXT + ' android:paddingTop="4.0dip" android:paddingBottom="4.0dip" android:layout_marginRight="4.0dip"'))
     ns = 'xmlns:android="http://schemas.android.com/apk/res/android"'; head = '<?xml version="1.0" encoding="utf-8"?>\n'

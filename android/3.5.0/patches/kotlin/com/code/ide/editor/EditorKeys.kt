@@ -4,6 +4,7 @@ import com.code.ide.ui.Notice
 import com.code.ide.CodeActivity
 
 import android.content.SharedPreferences
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.View
 import android.widget.EditText
@@ -24,8 +25,6 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
     class KeyAction(val key: String, val group: String, val title: String, val default: String,
                     val run: (EditorKeys, KeyEvent) -> Boolean)
 
-    private var volumeCtrl = false
-
     private val editor get() = a.textEditor
     private val document get() = a.compatDocument() as? Document
 
@@ -34,6 +33,7 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
     override fun onKey(v: View, keyCode: Int, e: KeyEvent): Boolean {
         val field = v as? EditText ?: return false
         if (field !== editor) return false
+        if (keyCode == KeyEvent.KEYCODE_SHIFT_LEFT || keyCode == KeyEvent.KEYCODE_SHIFT_RIGHT) shiftHeld = e.action == KeyEvent.ACTION_DOWN
         if (EditorAssist.key(field, e)) return true
         if (EmmetFields.key(field, keyCode, e)) return true
         if (prefs.getBoolean("volumeUpAsCtrl", false) && keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
@@ -183,6 +183,29 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
     }
 
     companion object {
+        private var volumeCtrl = false   // trzymane „Głośniej” jako Ctrl
+        private var shiftHeld = false
+
+        /** Modyfikatory dla Tab wpisanego jako tekst; 0 = zwykły Tab. */
+        @JvmStatic
+        fun tabMeta(ctrl: Boolean, shift: Boolean): Int =
+            (if (ctrl) KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON else 0) or
+                (if (shift) KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON else 0)
+
+        /**
+         * Tab z wiersza dodatkowych klawiszy albo z klawiatury ekranowej przychodzi jako tekst, bez Ctrl i Shift.
+         * Z trzymanym modyfikatorem (albo [shift] – wariant klawisza) idzie jako zdarzenie klawisza, czyli zwykły skrót.
+         */
+        @JvmStatic
+        fun tabText(editor: EditText, shift: Boolean = false): Boolean {
+            val meta = tabMeta(volumeCtrl, shift || shiftHeld)
+            if (meta == 0) return false
+            val now = SystemClock.uptimeMillis()
+            for (action in intArrayOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP))
+                editor.dispatchKeyEvent(KeyEvent(now, now, action, KeyEvent.KEYCODE_TAB, 0, meta))
+            return true
+        }
+
         private const val GENERAL = "shortcut_title_general"
         private const val FILES = "shortcut_title_filemanagement"
         private const val EDIT = "shortcut_title_editor"

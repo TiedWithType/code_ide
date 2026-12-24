@@ -17,11 +17,13 @@ import com.code.ide.emmet.EmmetFields
 class ExtraKeys(private val a: CodeActivity) : KeyboardView.OnKeyboardActionListener, ViewTreeObserver.OnGlobalLayoutListener {
 
     override fun onKey(primaryCode: Int, keyCodes: IntArray?) {
+        if (primaryCode == SHIFT_TAB) { EditorKeys.tabText(a.textEditor, shift = true); return }
         ACTIONS[primaryCode]?.let { EditorActions.run(a, it) }
     }
 
     override fun onText(text: CharSequence) {
         val e = a.textEditor
+        if (text == "\t" && EditorKeys.tabText(e)) return   // z Ctrl/Shift: skrót zamiast wcięcia
         if (EditorAssist.type(e, text) || EmmetFields.text(e, text)) return
         if (text == "\t") {
             EditCommands.indent(a, a.tabCharacter, false)
@@ -47,6 +49,9 @@ class ExtraKeys(private val a: CodeActivity) : KeyboardView.OnKeyboardActionList
     override fun swipeUp() {}
 
     companion object {
+        /** Wariant klawisza tab (długie naciśnięcie, res/xml/keyboard_tab.xml). */
+        private const val SHIFT_TAB = -109
+
         /** Kody klawiszy akcji z res/xml/keyboard_actions.xml → identyfikatory w [EditorActions]. */
         private val ACTIONS = mapOf(
             -101 to "action_move_up",

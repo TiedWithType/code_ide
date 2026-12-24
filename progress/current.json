@@ -61,14 +61,14 @@
   "done": true,
   "source": "owner 2026-12-24"
  },
- "progress": 82,
+ "progress": 88,
  "step_12": {
-  "desc": "NOTICE: jedno powiadomienie (ui/Notice.kt) zamiast toastów systemu, własnego toastu i paska „got it”: kolor kart, przycisk w kolorze wiodącym || 15–17 i 21–23 ok; doszedł komunikat klawisza 1×, czeka na sprawdzenie (DEVICE_TESTS 29)",
-  "done": false,
+  "desc": "NOTICE: jedno powiadomienie (ui/Notice.kt) zamiast toastów systemu, własnego toastu i paska „got it”: kolor kart, przycisk w kolorze wiodącym || 15–17 i 21–23 ok; doszedł komunikat klawisza 1×, sprawdzone na telefonie (DEVICE_TESTS 29)",
+  "done": true,
   "source": "owner 2026-12-24"
  },
  "step_13": {
-  "desc": "KEYS: audyt i poprawa dodatkowych klawiszy (rogi, odstępy, stała wysokość, karta wariantów) || 18–19 ok; doszło: przewijanie nie wciska klawiszy, Ctrl+Tab = następna karta, czeka na sprawdzenie (DEVICE_TESTS 28, 30)",
+  "desc": "KEYS: audyt i poprawa dodatkowych klawiszy (rogi, odstępy, stała wysokość, karta wariantów) || 18–19 i 30 ok; Ctrl/Shift z Tab wpisanym jako tekst (pasek, klawiatura ekranowa) i wariant Shift+Tab czekają na sprawdzenie (DEVICE_TESTS 28)",
   "done": false,
   "source": "owner 2026-12-24"
  },

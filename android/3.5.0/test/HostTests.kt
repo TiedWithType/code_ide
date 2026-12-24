@@ -1345,6 +1345,9 @@ fun editorKeys() {
     val d = acts.associate { it.key to it.default }
     eq("EditorKeys: domyślne jak 1.0.0", listOf(d["shortcut_save_file"], d["shortcut_prev_tab"], d["shortcut_exit"]),
         listOf("1,0,0,47", "1,1,0,61", "1,1,0,45"))
+    eq("EditorKeys: Tab jako tekst bez modyfikatorów to wcięcie", com.code.ide.editor.EditorKeys.tabMeta(false, false), 0)
+    val m = com.code.ide.editor.EditorKeys.tabMeta(true, true)
+    eq("EditorKeys: Tab jako tekst z Ctrl i Shift", m and 0x1001, 0x1001)
     check("EditorKeys: bez listy dokumentów (M5d)", "shortcut_document_list" !in d)
     eq("Ustawienia: grupy z rejestru", com.code.ide.settings.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 34)
 }

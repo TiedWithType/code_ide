@@ -469,6 +469,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
             if (target == null) return null
             return object : InputConnectionWrapper(target, false) {
                 override fun commitText(text: CharSequence?, cursor: Int): Boolean {
+                    if ("\t".contentEquals(text ?: "") && EditorKeys.tabText(editor)) return true
                     if (cursor == 1 && BaseInputConnection.getComposingSpanStart(editor.text) < 0 && type(editor, text)) return true
                     // schowek klawiatury ekranowej wkleja przez commitText, nie przez onReceiveContent
                     return super.commitText(if (text == null || text.length < 2) text else pasted(editor, text), cursor)
