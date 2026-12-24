@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798151031,
+ "serial": 1798154332,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -55,15 +55,15 @@
   {
    "name": "Snippet Library",
    "author": "Code IDE",
-   "version": "1.2",
+   "version": "1.3",
    "description": "Emmet snippets and code blocks for web, Kotlin, Java, Python, shell and more",
    "types": [
     "snippets",
     "blocks"
    ],
    "path": "snippets/snippet-library",
-   "pack": "e5a0dd35e521b5c0559ee78d22ad6fb1e29b98c8595ab84887d40690e1f825c0",
-   "size": 6640
+   "pack": "be9baa6f21d07259ce08bf2d1634e14591d40a355287d56be744a62636020da0",
+   "size": 7055
   },
   {
    "name": "Theme Collection",
@@ -131,15 +131,15 @@
   {
    "name": "Snippet Library",
    "author": "Code IDE",
-   "version": "1.2",
+   "version": "1.3",
    "description": "Emmet snippets and code blocks for web, Kotlin, Java, Python, shell and more",
    "types": [
     "snippets",
     "blocks"
    ],
    "path": "snippets/snippet-library",
-   "pack": "e5a0dd35e521b5c0559ee78d22ad6fb1e29b98c8595ab84887d40690e1f825c0",
-   "size": 6640
+   "pack": "be9baa6f21d07259ce08bf2d1634e14591d40a355287d56be744a62636020da0",
+   "size": 7055
   },
   {
    "name": "Theme Collection",
