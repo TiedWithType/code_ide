@@ -7,5 +7,5 @@ Baza: Release v3.5.0. Zakres: `progress/current.json`.
 - **CATALOG-AUTHOR** – w szczegółach repozytorium „Autor” zamiast „Podpis autora”.
 - **THEME-RESTORE** – „Przywróć kolory” na liście obok „Zapisz”.
 - **THEME-COUNT** – grupa „Twoje motywy” bez liczby.
-- **THEME-FLAGS** – `canEdit` i `canCopy` w pliku motywu (`ThemeJson.Data`, `Theme.canEdit/canCopy`); motyw z rozszerzenia i wbudowany domyślnie tylko do kopiowania. Kolory zmienione wcześniej przechodzą do motywów własnych (`ThemeIO.keepEdits`). Dawne `readonly` w motywie = obie flagi `false`.
+- **THEME-FLAGS** – `canEdit` i `canCopy` w pliku motywu (`ThemeJson.Data`, `Theme.canEdit/canCopy`); motyw z rozszerzenia i wbudowany domyślnie tylko do kopiowania. Kolory zmienione wcześniej przechodzą do motywów własnych (`ThemeIO.keepEdits`). Dawne `readonly` w motywie = obie flagi `false`. Pliki motywów zmienione ręcznie są czytane od razu (`ThemeJson.stamp`), a plik z błędem JSON jest pokazany z numerem linii (`ThemeJson.read`).
 - **THEME-MOVE** – 9 motywów wbudowanych w Theme Collection 1.3, w aplikacji 5; wybór wraca po instalacji (`Plugins.movedTheme`).

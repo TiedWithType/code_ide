@@ -1652,6 +1652,17 @@ fun themeJson() {
     val R = com.code.ide.theme.ThemeRef
     eq("odwołanie: id własnego", listOf("own:7", "app", "plugin:own:7/x").map { R.ownId(it) }, listOf("7", null, null))
     val colors = IntArray(J.SLOTS) { (0xFF000000.toInt()) or (it * 0x0A0B0C) }
+    // THEME-FLAGS: plik zmieniony ręcznie jest widziany od razu, a błąd JSON (brak przecinka) wskazany, nie pominięty po cichu
+    val dir = java.nio.file.Files.createTempDirectory("motywy").toFile()
+    try {
+        val f = java.io.File(dir, "0.json"); val rest = "\"background\":\"#000000\",\n\"colors\":{\"NULL\":\"#FFFFFF\"}}"
+        f.writeText("{$rest"); val before = J.stamp(dir)
+        f.writeText("{\n\"canEdit\": false,\n\"canCopy\": false,\n\"canDelete\": false,\n$rest")
+        check("pliki motywów: zmiana widoczna", J.stamp(dir) != before)
+        eq("pliki motywów: flagi", J.read(dir).run { themes["0"]?.let { it.canEdit to it.canCopy } to bad }, (false to false) to emptyMap<String, Int>())
+        f.writeText("{\n\"canEdit\": false,\n\"canCopy\": false,\n\"canDelete\": false\n$rest"); java.io.File(dir, "1.json").writeText("{}")
+        eq("pliki motywów: błędne", J.read(dir).run { themes.size to bad }, 0 to mapOf("0.json" to 5, "1.json" to 0))
+    } finally { dir.deleteRecursively() }
     val d = com.code.ide.theme.ThemeJson.Data("Mój motyw", 3, 0xFF101112.toInt(), colors)
     val back = J.parse(J.toJson(d))
     check("JSON: odczyt zapisu", back != null)

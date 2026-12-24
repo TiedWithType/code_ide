@@ -56,7 +56,7 @@
 <li><code>name</code>, <code>author</code>, <code>version</code> and at least one of the last five fields are required.</li>
 <li><code>source</code> is a file in the folder of that name. A font can also be one to download: <code>@google/Family:weight</code> (Google Fonts) or <code>@nerdfonts/Family:weight</code> (Nerd Fonts).</li>
 <li><code>font</code> of a theme is optional: only that theme uses it and it is not on the font lists.</li>
-<li>In a theme file <code>"canEdit": true</code> lets users change the theme and <code>"canCopy": false</code> forbids creating a new theme based on it. Without these fields a theme from an extension can only be copied; your own can be changed and copied.</li>
+<li>In a theme file <code>"canEdit": true</code> lets users change the theme and <code>"canCopy": false</code> forbids creating a new theme based on it. Without these fields a theme from an extension can only be copied; your own can be changed and copied. A locked theme of your own can still be exported from <strong>Extensions</strong>, and the exported file keeps the fields. If a theme file has an error, <strong>Choose theme</strong> and <strong>Edit theme</strong> show its name and line.</li>
 <li>ZIP files in the format from before 3.5.0 are not accepted; extensions already installed keep working. Invalid items, such as a font that does not exist, are skipped.</li>
 <li>An extension with the same name and author is an update.</li></ul>
 <p>A template with placeholder files, the format of each file and how to make your own repository: <a href="https://github.com/TiedWithType/code_ide/blob/main/extensions/README.md">extensions/README.md</a> in the project repository.</p>

@@ -83,6 +83,30 @@ object ThemeJson {
         return Data(name, json.optInt("base", -1), background, colors, author, fonts(json), json.opt("canEdit") as? Boolean ?: old, json.opt("canCopy") as? Boolean ?: old)
     }
 
+    /** Pliki motywów własnych: [themes] id → motyw, [bad] nazwa pliku → numer linii z błędem JSON (0 = nieznany albo to nie motyw). */
+    class Files(val themes: Map<String, Data>, val bad: Map<String, Int>)
+
+    private fun files(dir: java.io.File) = dir.listFiles { f -> f.name.endsWith(".json") }.orEmpty().sortedBy { it.name }
+
+    /** Zmienia się po każdym zapisie pliku motywu, także w edytorze tej aplikacji. */
+    fun stamp(dir: java.io.File): String = files(dir).joinToString("\n") { "${it.name} ${it.length()} ${it.lastModified()}" }
+
+    fun read(dir: java.io.File): Files {
+        val themes = HashMap<String, Data>(); val bad = LinkedHashMap<String, Int>()
+        for (f in files(dir)) {
+            val text = try { f.readText() } catch (e: java.io.IOException) { bad[f.name] = 0; continue }
+            parse(text)?.let { themes[f.name.removeSuffix(".json")] = it } ?: bad.put(f.name, errorLine(text))
+        }
+        return Files(themes, bad)
+    }
+
+    private val AT = Regex("line (\\d+)]|at character (\\d+) of ")   // org.json na JVM i w Androidzie
+
+    private fun errorLine(text: String): Int {
+        val m = try { JSONObject(text); null } catch (e: Exception) { AT.find(e.message.orEmpty()) } ?: return 0
+        return m.groupValues[1].toIntOrNull() ?: (1 + text.take(m.groupValues[2].toInt()).count { it == '\n' })
+    }
+
     /** Pole `fonts` (tablica nazw: wbudowana, `custom:<plik>` albo nazwa pliku z paczki), do [MAX_FONTS], bez powtórzeń. */
     fun fonts(json: JSONObject): List<String> {
         val out = LinkedHashSet<String>()

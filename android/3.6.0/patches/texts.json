@@ -559,6 +559,8 @@
  "syntax_search": ["Search languages", "Szukaj języka"],
  "tabs_rest": ["More tabs: %1$d", "Pozostałe karty: %1$d"],
  "theme_author": ["Author", "Autor"],
+ "theme_bad": ["The file “themes/%1$s” is not a valid theme and was skipped.", "Plik „themes/%1$s” nie jest poprawnym motywem i został pominięty."],
+ "theme_bad_line": ["The file “themes/%1$s” has a JSON error near line %2$d and was skipped.", "Plik „themes/%1$s” ma błąd JSON w pobliżu linii %2$d i został pominięty."],
  "theme_base": ["Based on", "Na podstawie"],
  "theme_base_empty": ["Empty", "Pusty"],
  "theme_base_replace": ["Replace the colors and font you changed?", "Zastąpić zmienione kolory i czcionkę?"],

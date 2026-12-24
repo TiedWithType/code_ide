@@ -89,6 +89,9 @@ open class ThemePreferences : Screen() {
         }
         fun List<Theme>.usable() = filter { pick || it.canEdit }
         group(t("theme_your"), Theme.own(this).usable())
+        val bad = Theme.bad(this)
+        if (bad.isNotEmpty() && list.childCount == 0) list.addView(ListRows.header(this, t("theme_your")))
+        for ((file, line) in bad) list.addView(ListRows.note(this, if (line > 0) AppUi.text(this, "theme_bad_line", file, line) else AppUi.text(this, "theme_bad", file)))
         for ((plugin, themes) in Theme.plugins(this).usable().groupBy { it.plugin.orEmpty() }) group(plugin, themes)
         if (list.childCount == 0) {
             list.addView(ListRows.note(this, t("theme_edit_none")))

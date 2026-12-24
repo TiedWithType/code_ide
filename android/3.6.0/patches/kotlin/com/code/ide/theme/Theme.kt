@@ -43,17 +43,20 @@ class Theme private constructor(val ref: String, val name: String, val author: S
         private var plugins: List<Theme> = emptyList()
         private var pluginsAt = -1
         private var own: List<Theme>? = null
+        private var ownAt = ""
+        private var bad: Map<String, Int> = emptyMap()
 
         @JvmStatic
         fun customDir(context: Context): File = File(context.applicationContext.filesDir, DIR)
 
-        private fun loadOwn(context: Context): List<Theme> {
-            val byId = HashMap<String, ThemeJson.Data>()
-            customDir(context).listFiles { f -> f.name.endsWith(".json") }?.forEach { f ->
-                try { ThemeJson.parse(f.readText())?.let { byId[f.name.removeSuffix(".json")] = it } }
-                catch (e: IOException) { AppLog.w("Theme", "pominięty motyw użytkownika", e) }
-            }
-            return ThemeJson.order(byId.keys).map { id -> byId.getValue(id).let { Theme(ThemeRef.own(id), it.name ?: id, it.author, it, null) } }
+        /** Pliki motywów zmienione poza ekranem motywów (np. w edytorze) czytane są od nowa. */
+        private fun load(context: Context) {
+            val stamp = ThemeJson.stamp(customDir(context))
+            if (own != null && stamp == ownAt) return
+            val files = ThemeJson.read(customDir(context))
+            own = ThemeJson.order(files.themes.keys).map { id -> files.themes.getValue(id).let { Theme(ThemeRef.own(id), it.name ?: id, it.author, it, null) } }
+            bad = files.bad
+            ownAt = stamp
         }
 
         internal fun write(f: File, d: ThemeJson.Data) {
@@ -73,7 +76,11 @@ class Theme private constructor(val ref: String, val name: String, val author: S
 
         @JvmStatic
         @Synchronized
-        fun own(context: Context): List<Theme> = own ?: loadOwn(context).also { own = it }
+        fun own(context: Context): List<Theme> { load(context); return own.orEmpty() }
+
+        /** Pliki motywów z błędem ([ThemeJson.Files.bad]). */
+        @Synchronized
+        fun bad(context: Context): Map<String, Int> { load(context); return bad }
 
         /** Motywy działających pluginów, w kolejności pluginów i ich manifestów. */
         @JvmStatic

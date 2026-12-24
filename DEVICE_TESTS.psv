@@ -1,12 +1,14 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na telefonie|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone ok=potwierdzone b=błąd (opis dopisz w polu)|ok wyłącznie po teście na urządzeniu|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
-1|n|3.6.0|Powiadomienia|Szybko utwórz kilka nowych plików i zamknij je: jedno powiadomienie z liczbą („3 nowe pliki”, „Zamknięto 3 pliki”), różne po kolei, bez migania
-2|n|3.6.0|Powiadomienia|Usuń kilka snippetów po kolei: „Cofnij” działa na ostatni i pozostaje cały swój czas; po cofnięciu powiadomienie znika
-3|n|3.6.0|Repozytorium|Szczegóły repozytorium: „Autor: …” zamiast „Podpis autora: …”
-4|n|3.6.0|Motywy|Edytor motywu: „Przywróć kolory” na liście pod strzałką obok „Zapisz” (własny motyw na podstawie Tokyo Night), działa; „Eksportuj” na końcu kolorów bez zmian
-5|n|3.6.0|Motywy|Wybierz motyw i Edytuj motyw: nagłówek „Twoje motywy” bez liczby
+1|ok|3.6.0|Powiadomienia|Szybko utwórz kilka nowych plików i zamknij je: jedno powiadomienie z liczbą („3 nowe pliki”, „Zamknięto 3 pliki”), różne po kolei, bez migania
+2|ok|3.6.0|Powiadomienia|Usuń kilka snippetów po kolei: „Cofnij” działa na ostatni i pozostaje cały swój czas; po cofnięciu powiadomienie znika
+3|ok|3.6.0|Repozytorium|Szczegóły repozytorium: „Autor: …” zamiast „Podpis autora: …”
+4|ok|3.6.0|Motywy|Edytor motywu: „Przywróć kolory” na liście pod strzałką obok „Zapisz” (własny motyw na podstawie Tokyo Night), działa; „Eksportuj” na końcu kolorów bez zmian
+5|ok|3.6.0|Motywy|Wybierz motyw i Edytuj motyw: nagłówek „Twoje motywy” bez liczby
 6|n|3.6.0|Motywy|Edytuj motyw: tylko własne motywy (z rozszerzeń żaden, jeśli autor nie dał canEdit: true)
-7|n|3.6.0|Motywy|Stwórz motyw → Na podstawie: na liście także motywy wbudowane i z rozszerzeń (np. Arctic Dusk)
-8|n|3.6.0|Motywy|Aktualizacja z 3.5.0 ze zmienionym motywem z rozszerzenia: zmiany są teraz własnym motywem, nadal wybranym, a oryginał ma swoje kolory
-9|n|3.6.0|Motywy|Wbudowanych jest 5 motywów; po wybraniu w 3.5.0 np. Nord aplikacja pokazuje Tokyo Night (Theme Collection 1.3 będzie w przeglądarce po dołączeniu do main, do tego czasu import ZIP), po instalacji wraca Nord
-10|n|3.6.0|Rozszerzenia|Rozszerzenia zainstalowane w 3.5.0 lub wcześniej działają dalej po aktualizacji
-11|n|3.6.0|Pomoc|Strona główna „New in 3.6.0” i opis canEdit/canCopy w Settings → Your own extension
+7|ok|3.6.0|Motywy|Stwórz motyw → Na podstawie: na liście także motywy wbudowane i z rozszerzeń (np. Arctic Dusk)
+8|ok|3.6.0|Motywy|Aktualizacja z 3.5.0 ze zmienionym motywem z rozszerzenia: zmiany są teraz własnym motywem, nadal wybranym, a oryginał ma swoje kolory
+9|ok|3.6.0|Motywy|Wbudowanych jest 5 motywów; po wybraniu w 3.5.0 np. Nord aplikacja pokazuje Tokyo Night (Theme Collection 1.3 będzie w przeglądarce po dołączeniu do main, do tego czasu import ZIP), po instalacji wraca Nord
+10|ok|3.6.0|Rozszerzenia|Rozszerzenia zainstalowane w 3.5.0 lub wcześniej działają dalej po aktualizacji
+11|ok|3.6.0|Pomoc|Strona główna „New in 3.6.0” i opis canEdit/canCopy w Settings → Your own extension
+12|n|3.6.0|Motywy|Własny motyw z ręcznie wpisanym "canEdit": false i "canCopy": false: od razu po zapisaniu pliku nie ma go w Edytuj motyw ani na liście Na podstawie; można go wybrać i wyeksportować (Rozszerzenia → Eksportuj jako rozszerzenie)
+13|n|3.6.0|Motywy|Plik własnego motywu z błędem JSON (np. bez przecinka): Wybierz motyw i Edytuj motyw pokazują nazwę pliku i linię
