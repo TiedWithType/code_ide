@@ -1,6 +1,6 @@
 # Code IDE 4
 
-Baza: Release v3.5.0. Zakres: `progress/current.json`.
+Baza: Release v3.5.0. Zakres: `progress/previous.json`.
 
 - **EXT-OLD** – bez `plugins/` i bez dawnego zapisu manifestu (mapy, listy plików); manifest rozszerzenia już zainstalowanego jest raz przepisywany (`ExtensionStore.modern`).
 - **NOTICE-QUEUE** – `ui/NoticeQueue.kt`: podobne komunikaty łączą się w jeden z licznikiem, różne czekają (najwyżej 4); widoczny ustępuje po 1,5 s, z przyciskiem po 6 s.
@@ -30,3 +30,5 @@ Baza: Release v3.5.0. Zakres: `progress/current.json`.
 - **API-AUDIT** – uprawnienie `UPDATE_PACKAGES_WITHOUT_USER_ACTION` (bez niego tryb „Automatycznie” i tak pyta), ustawienia przez `Prefs.of` zamiast `android.preference`,
   podgląd motywu i odświeżanie list bez `scaledDensity` (od Androida 14 skala czcionki nie jest liniowa).
 - **THEME-MOVE** – 9 motywów wbudowanych w Theme Collection 1.3, w aplikacji 5; wybór wraca po instalacji (`Extensions.movedTheme`).
+
+Release v4.0.0 (commit fb7a5da): `Code.IDE.apk` 529 803 B (3.5.0: 592 988 B), SHA-256 `cee607472cd72a22002e5d298dd4d476deb10c17fa5551f520dc01f6f5b34f06`; `check_apk.sh` i `verify_release.sh` OK, na telefonie 1–42 ok (buildy testowe). Niesprawdzone: UPD-AUTO (dopiero z 4 na następną wersję).
