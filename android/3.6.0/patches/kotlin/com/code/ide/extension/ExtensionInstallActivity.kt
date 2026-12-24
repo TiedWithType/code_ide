@@ -1,4 +1,4 @@
-package com.code.ide.plugin
+package com.code.ide.extension
 
 import android.app.AlertDialog
 import android.content.Context
@@ -20,10 +20,10 @@ import com.code.ide.util.GoogleFonts
 import java.io.IOException
 
 /**
- * Instalacja pluginu z pliku ([PluginsActivity]) albo z repozytorium ([PluginCatalogActivity]): sprawdzenie w tle, pytania, czcionki Google,
+ * Instalacja pluginu z pliku ([ExtensionsActivity]) albo z repozytorium ([ExtensionCatalogActivity]): sprawdzenie w tle, pytania, czcionki Google,
  * zapis. Stan jest wspólny dla obu ekranów i czeka na decyzję w [staged], więc nie gubi go ani obrót, ani powrót do poprzedniego ekranu.
  */
-abstract class PluginInstallActivity : FileTransferActivity() {
+abstract class ExtensionInstallActivity : FileTransferActivity() {
     protected var dialog: AlertDialog? = null
     private var fetchViews: Pair<TextView, ProgressBar>? = null
 
@@ -33,7 +33,7 @@ abstract class PluginInstallActivity : FileTransferActivity() {
     protected abstract fun rebuild()
 
     /** Spisy repozytoriów są w pamięci; false = są czytane w tle, a ekran odświeży się sam. */
-    protected fun catalogsReady() = PluginRepos.load(this) { if (!isFinishing && !isDestroyed) rebuild() }
+    protected fun catalogsReady() = ExtensionRepos.load(this) { if (!isFinishing && !isDestroyed) rebuild() }
 
     /** Wybory w otwartym oknie importu – przeżywają obrót ekranu. */
     private var replace: Boolean? = null
@@ -69,7 +69,7 @@ abstract class PluginInstallActivity : FileTransferActivity() {
 
     /** Liczba elementów każdego rodzaju, wiersz na rodzaj. */
     protected fun LinearLayout.countRows(c: Map<String, Int>) {
-        for (k in PluginCatalog.TYPES) c[k]?.takeIf { it > 0 }?.let { addView(ListRows.row(context, typeIcon(k), t("plugins_$k"), null, Ui.text(context, it.toString(), 16f, false, Ui.secondary(context))).view) }
+        for (k in ExtensionCatalog.TYPES) c[k]?.takeIf { it > 0 }?.let { addView(ListRows.row(context, typeIcon(k), t("plugins_$k"), null, Ui.text(context, it.toString(), 16f, false, Ui.secondary(context))).view) }
     }
 
     protected fun typeIcon(type: String): String = when (type) {
@@ -84,20 +84,20 @@ abstract class PluginInstallActivity : FileTransferActivity() {
     /** Ikona zawartości; kilka różnych rodzajów – plugin (snippety Emmet i bloki kodu to jeden rodzaj). */
     protected fun icon(types: Collection<String>): String = typeIcon((types.toSet() - "blocks").ifEmpty { types.toSet() }.singleOrNull() ?: "")
 
-    protected fun alsoOff(lost: List<PluginStore.Plugin>) = t("plugins_also_off", lost.joinToString { it.manifest.name })
+    protected fun alsoOff(lost: List<ExtensionStore.Extension>) = t("plugins_also_off", lost.joinToString { it.manifest.name })
 
     protected val busy get() = job != null
 
     /** [work] w tle sprawdza plugin; [label] = nazwa w oknie z „Anuluj” (null = bez okna, ekran pokazuje [busy]). */
-    protected fun stage(label: String?, work: (Context, Job) -> PluginStore.Staged) {
+    protected fun stage(label: String?, work: (Context, Job) -> ExtensionStore.Staged) {
         val app = applicationContext
         drop(app); error = null; replace = null; keepEdits = true; described = label != null
         val j = Job(label)
         job = j
         Thread({
-            var result: PluginStore.Staged? = null
+            var result: ExtensionStore.Staged? = null
             var problem: String? = null
-            try { result = work(app, j) } catch (e: PluginError) { problem = message(app, e) } catch (e: Throwable) {   // brak miejsca, błąd odczytu, brak pamięci
+            try { result = work(app, j) } catch (e: ExtensionError) { problem = message(app, e) } catch (e: Throwable) {   // brak miejsca, błąd odczytu, brak pamięci
                 AppLog.e("CodeIDE", "import pluginu", e)
                 problem = AppUi.text(app, if (e is IOException) "plugin_err_save" else "plugin_err_read")
             }
@@ -108,7 +108,7 @@ abstract class PluginInstallActivity : FileTransferActivity() {
                 if (live == null) { drop(app); error = null }
                 else live?.run { if (label != null) { dialog?.dismiss(); dialog = null }; rebuild(); takeResult() }
             }
-        }, "PluginImport").start()
+        }, "ExtensionImport").start()
         if (label != null) showJob(j)
     }
 
@@ -143,9 +143,9 @@ abstract class PluginInstallActivity : FileTransferActivity() {
         }
     }
 
-    private fun confirmInstall(s: PluginStore.Staged) {
+    private fun confirmInstall(s: ExtensionStore.Staged) {
         val m = s.content.manifest; val old = s.previous
-        val store = Plugins.store(this)
+        val store = Extensions.store(this)
         if (replace == null && s.conflicts.isNotEmpty()) replace = old?.state?.replaces?.isNotEmpty() == true   // aktualizacja: jak poprzednio
         val view = ListRows.dialog(this) {
             fun note(text: String) = addView(ListRows.note(context, text))
@@ -183,19 +183,19 @@ abstract class PluginInstallActivity : FileTransferActivity() {
     private fun dot() = RadioButton(this).apply { isClickable = false; isFocusable = false; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
 
     /** Pominięte błędne elementy z powodami (pierwsze [MAX_REASONS]) albo null. */
-    private fun skipped(m: PluginContent): String? {
+    private fun skipped(m: ExtensionContent): String? {
         if (m.problems.isEmpty()) return null
         val lines = m.problems.entries.take(MAX_REASONS).map { (key, e) -> "• " + key.substringAfter('/').removeSuffix("#") + ": " + reason(this, e) }
         return t("plugins_skipped", m.problems.size) + "\n" + lines.joinToString("\n") + if (m.problems.size > MAX_REASONS) "\n…" else ""
     }
 
     /** Czcionki Google pobierane i sprawdzane przed instalacją, żeby po niej od razu działały; bez nich – instalacja od razu. */
-    private fun install(s: PluginStore.Staged) {
-        val missing = Plugins.googleFonts(s.content).filter { GoogleFonts.typeface(this, it) == null }
+    private fun install(s: ExtensionStore.Staged) {
+        val missing = Extensions.googleFonts(s.content).filter { GoogleFonts.typeface(this, it) == null }
         if (missing.isEmpty()) finishInstall(s) else fetchFonts(s, missing, missing)
     }
 
-    private fun fetchFonts(s: PluginStore.Staged, all: List<GoogleFonts.Spec>, todo: List<GoogleFonts.Spec>) {
+    private fun fetchFonts(s: ExtensionStore.Staged, all: List<GoogleFonts.Spec>, todo: List<GoogleFonts.Spec>) {
         val app = applicationContext
         val f = Fetch(s, all, todo)
         fetching = f
@@ -218,7 +218,7 @@ abstract class PluginInstallActivity : FileTransferActivity() {
                     fetching == null -> ThemeFonts.deleteUnused(app, all)   // anulowane w trakcie: bez pobranych już czcionek
                 }
             }
-        }, "PluginFonts").start()
+        }, "ExtensionFonts").start()
     }
 
     /** Czcionki, których na pewno nie ma, są pomijane bez pytania; w [Fetch.failed] zostają te do ponowienia. False = nic by nie zostało. */
@@ -227,7 +227,7 @@ abstract class PluginInstallActivity : FileTransferActivity() {
         if (broken.isEmpty()) return true
         f.failed.removeAll { it.first.fileName in broken }
         val bad = f.staged.content.manifest.fonts.mapNotNull { (label, entry) ->
-            broken[GoogleFonts.parse(entry)?.fileName]?.let { label to PluginArchive.fontError(entry, it) }
+            broken[GoogleFonts.parse(entry)?.fileName]?.let { label to ExtensionArchive.fontError(entry, it) }
         }.toMap()
         if (f.staged.skipFonts(bad)) return true
         drop(applicationContext)
@@ -274,10 +274,10 @@ abstract class PluginInstallActivity : FileTransferActivity() {
             .setOnCancelListener { drop(applicationContext) })
     }
 
-    private fun finishInstall(s: PluginStore.Staged) {
+    private fun finishInstall(s: ExtensionStore.Staged) {
         staged = null; fetching = null
         try {
-            Plugins.commit(this, s, replace == true, keepEdits)
+            Extensions.commit(this, s, replace == true, keepEdits)
             val done = t("plugins_done", s.content.manifest.name)
             // wcześniej wymienione w oknie przed instalacją; tu dochodzą te, których nie ma na serwerze
             val bad = s.content.problems.keys.map { it.substringAfter('/').removeSuffix("#") }
@@ -292,9 +292,9 @@ abstract class PluginInstallActivity : FileTransferActivity() {
 
     companion object {
         // import trwa dłużej niż ekran (obrót); wszystko poza wątkiem importu tylko na wątku interfejsu
-        private var live: PluginInstallActivity? = null
+        private var live: ExtensionInstallActivity? = null
         private var job: Job? = null
-        private var staged: PluginStore.Staged? = null
+        private var staged: ExtensionStore.Staged? = null
         private var error: String? = null
         private const val MAX_REASONS = 5
         /** [staged] pochodzi z przeglądarki, która pokazała już jego opis. */
@@ -305,7 +305,7 @@ abstract class PluginInstallActivity : FileTransferActivity() {
         class Job(val label: String?) { @Volatile var cancelled = false }
 
         /** Pobieranie czcionek Google przed instalacją: [all] – brakujące na początku, [todo] – w tym podejściu (ponowienie: tylko nieudane). */
-        private class Fetch(val staged: PluginStore.Staged, val all: List<GoogleFonts.Spec>, val todo: List<GoogleFonts.Spec>) {
+        private class Fetch(val staged: ExtensionStore.Staged, val all: List<GoogleFonts.Spec>, val todo: List<GoogleFonts.Spec>) {
             var done = 0
             var finished = false
             val failed = ArrayList<Pair<GoogleFonts.Spec, String>>()
@@ -323,9 +323,9 @@ abstract class PluginInstallActivity : FileTransferActivity() {
         }
 
         /** Powód odrzucenia: plik (gdy znany) i opis. */
-        fun message(c: android.content.Context, e: PluginError): String = reason(c, e).let { if (e.file.isEmpty()) it else e.file + "\n" + it }
+        fun message(c: android.content.Context, e: ExtensionError): String = reason(c, e).let { if (e.file.isEmpty()) it else e.file + "\n" + it }
 
-        private fun reason(c: android.content.Context, e: PluginError): String {
+        private fun reason(c: android.content.Context, e: ExtensionError): String {
             val d = e.detail
             val detail = when {
                 e.key == "limit" -> AppUi.text(c, "plugin_limit_" + if (d in LIMITS) d else "size")

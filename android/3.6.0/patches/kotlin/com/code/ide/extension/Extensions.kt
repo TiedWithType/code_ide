@@ -1,4 +1,4 @@
-package com.code.ide.plugin
+package com.code.ide.extension
 
 import android.app.Activity
 import android.content.Context
@@ -17,24 +17,24 @@ import java.io.File
 import java.io.FileNotFoundException
 
 /**
- * Pluginy w aplikacji: jeden [PluginStore] na proces, pluginy wbudowane z `assets/plugins.bin` i odświeżanie list po zmianie.
+ * Pluginy w aplikacji: jeden [ExtensionStore] na proces, pluginy wbudowane z `assets/plugins.bin` i odświeżanie list po zmianie.
  * Element pluginu zapisany w ustawieniach (motyw, czcionka) ma postać [ref]; brakujący element = wartość domyślna aplikacji,
  * a po powrocie pluginu wybór znów działa.
  */
-object Plugins {
+object Extensions {
     private const val PACK = "plugins.bin"
     /** Motyw domyślny: jeden z wbudowanych. */
     private const val APP_THEME = "Tokyo Night"
     private const val MANIFEST = "manifest.json"
     const val PREFIX = "plugin:"
     const val AUTHOR = "Code IDE"
-    private fun id(name: String) = PluginManifest.idOf(AUTHOR, name)
+    private fun id(name: String) = ExtensionManifest.idOf(AUTHOR, name)
     private val THEMES = id("Embedded Themes")
 
     /** Czcionka z pluginu do wyboru: [value] do ustawień, [label] z manifestu, [plugin] – nazwa pluginu. */
     class Font(val value: String, val label: String, val plugin: String)
 
-    private var store: PluginStore? = null
+    private var store: ExtensionStore? = null
     private var packed: Map<String, ByteArray>? = null
 
     /** `plugin:<id>/<klucz z manifestu>`; id nie zawiera ukośnika, klucz może. */
@@ -57,27 +57,27 @@ object Plugins {
     private fun pack(c: Context): Map<String, ByteArray> = packed ?: c.assets.open(PACK).use { ModePack.readAll(it) }.also { packed = it }
 
     /** Pluginy wbudowane z paczki: `<katalog>/manifest.json` i pliki obok; treść sprawdzają testy hosta. */
-    fun integrated(files: Map<String, ByteArray>): List<PluginStore.Integrated> =
+    fun integrated(files: Map<String, ByteArray>): List<ExtensionStore.Integrated> =
         files.keys.filter { it.endsWith("/$MANIFEST") }.map { path ->
             val dir = path.removeSuffix(MANIFEST)
-            val m = PluginManifest.parse(String(files.getValue(path), Charsets.UTF_8), trusted = true)
+            val m = ExtensionManifest.parse(String(files.getValue(path), Charsets.UTF_8), trusted = true)
             val themes = m.themes.mapValues { (_, f) ->
-                ThemeJson.parse(String(files["${dir}themes/$f"] ?: throw FileNotFoundException(f), Charsets.UTF_8)) ?: throw PluginError("theme_bad", f)
+                ThemeJson.parse(String(files["${dir}themes/$f"] ?: throw FileNotFoundException(f), Charsets.UTF_8)) ?: throw ExtensionError("theme_bad", f)
             }
             val counts = mapOf("themes" to m.themes.size, "fonts" to m.publicFonts.size)
-            PluginStore.Integrated(PluginContent(m, themes, emptyMap(), emptySet(), counts)) { p -> (files[dir + p] ?: throw FileNotFoundException(p)).inputStream() }
+            ExtensionStore.Integrated(ExtensionContent(m, themes, emptyMap(), emptySet(), counts)) { p -> (files[dir + p] ?: throw FileNotFoundException(p)).inputStream() }
         }
 
-    fun store(context: Context): PluginStore {
+    fun store(context: Context): ExtensionStore {
         val c = context.applicationContext ?: context
         return synchronized(this) {
             store ?: run {
                 if (ModeProvider.instance.names(false).isEmpty()) Theme.loadCatalog(c)
                 val own = integrated(pack(c))
-                val env = PluginEnv(ModeProvider.instance.names(false), { emptyMap() },
+                val env = ExtensionEnv(ModeProvider.instance.names(false), { emptyMap() },
                     FontUtils.builtinNames(c).toSet() + own.flatMap { it.content.manifest.publicFonts.keys }, own.mapTo(HashSet()) { it.content.manifest.id },
                     { CustomFonts.valid(c, it) }, { CustomModes.trial(c) })
-                PluginStore(File(c.filesDir, "plugins"), own, env, ::announce).also { store = it; CustomModes.register(c) }
+                ExtensionStore(File(c.filesDir, "plugins"), own, env, ::announce).also { store = it; CustomModes.register(c) }
             }
         }
     }
@@ -99,7 +99,7 @@ object Plugins {
         }
     }
 
-    fun active(c: Context): List<PluginStore.Plugin> = store(c).list().filter { it.active }
+    fun active(c: Context): List<ExtensionStore.Extension> = store(c).list().filter { it.active }
 
     /** Po każdej zmianie pluginów: tryby na nowo (karty same dobierają składnię); motywy i snippety śledzą generację magazynu. */
     fun changed(c: Context) {
@@ -108,7 +108,7 @@ object Plugins {
         CustomModes.register(c)
     }
 
-    fun commit(c: Context, staged: PluginStore.Staged, replace: Boolean, keepEdits: Boolean) {
+    fun commit(c: Context, staged: ExtensionStore.Staged, replace: Boolean, keepEdits: Boolean) {
         val before = google(staged.previous)
         store(c).commit(staged, replace, keepEdits)
         ThemeIO.keepEdits(c)
@@ -126,10 +126,10 @@ object Plugins {
         return true
     }
 
-    private fun google(p: PluginStore.Plugin?) = p?.manifest?.fonts?.values?.mapNotNull { GoogleFonts.parse(it) }.orEmpty()
+    private fun google(p: ExtensionStore.Extension?) = p?.manifest?.fonts?.values?.mapNotNull { GoogleFonts.parse(it) }.orEmpty()
 
     /** Czcionki Google z manifestu i z motywów pluginu, każda raz. */
-    fun googleFonts(content: PluginContent): List<GoogleFonts.Spec> =
+    fun googleFonts(content: ExtensionContent): List<GoogleFonts.Spec> =
         (content.manifest.fonts.values + content.themes.values.flatMap { it.fonts }).mapNotNull { GoogleFonts.parse(it) }.distinctBy { it.fileName }
 
     // --- czcionki -----------------------------------------------------------------------------------------------
@@ -140,7 +140,7 @@ object Plugins {
     }
 
     /** Wpis `fonts` motywu z pluginu: nazwa z manifestu → `google:…` albo [ref]; inne (wbudowane, już zamienione) bez zmian. */
-    fun themeFont(p: PluginStore.Plugin, entry: String): String {
+    fun themeFont(p: ExtensionStore.Extension, entry: String): String {
         val source = p.manifest.fonts[entry] ?: return entry
         return if (GoogleFonts.parse(source) != null) source else ref(p.id, entry)
     }

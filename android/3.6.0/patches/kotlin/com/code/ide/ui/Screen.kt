@@ -27,7 +27,7 @@ abstract class Screen : Activity() {
         AppUi.fitBars(this)
     }
 
-    override fun onDestroy() { com.code.ide.plugin.Plugins.unwatch(this); super.onDestroy() }
+    override fun onDestroy() { com.code.ide.extension.Extensions.unwatch(this); super.onDestroy() }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (item.itemId != android.R.id.home) return super.onOptionsItemSelected(item)

@@ -2,42 +2,42 @@
 package com.code.ide.compat
 
 import com.code.ide.emmet.SnippetData
-import com.code.ide.plugin.PluginArchive
-import com.code.ide.plugin.PluginContent
-import com.code.ide.plugin.PluginEnv
-import com.code.ide.plugin.PluginError
-import com.code.ide.plugin.PluginExport
-import com.code.ide.plugin.PluginStore
+import com.code.ide.extension.ExtensionArchive
+import com.code.ide.extension.ExtensionContent
+import com.code.ide.extension.ExtensionEnv
+import com.code.ide.extension.ExtensionError
+import com.code.ide.extension.ExtensionExport
+import com.code.ide.extension.ExtensionStore
 import com.code.ide.theme.ThemeJson
 import java.io.File
 import java.nio.file.Files
 
 
-fun pluginExport() {
+fun extensionExport() {
     val root = Files.createTempDirectory("eksport").toFile()
     try {
-        val env = PluginEnv(setOf("html", "css"), { emptyMap() }, setOf("DM Mono", "Roboto"), setOf("zastrzezone"), { it.readText().startsWith("FONT") }, { { null } })
+        val env = ExtensionEnv(setOf("html", "css"), { emptyMap() }, setOf("DM Mono", "Roboto"), setOf("zastrzezone"), { it.readText().startsWith("FONT") }, { { null } })
         val colors = ThemeJson.parse("""{"name":"x","background":"#101010","colors":{"NULL":"#ffffff"}}""")!!.colors
         fun theme(name: String, vararg fonts: String, author: String? = null, bg: Int = 0xFF101010.toInt(), canCopy: Boolean? = null) =
             ThemeJson.Data(name, 7, bg, colors, author, fonts.toList(), canCopy = canCopy)
         fun file(path: String, text: String) = File(root, path).apply { parentFile!!.mkdirs(); writeText(text) }
         val fira = file("p/Fira Code.ttf", "FONT fira"); val emoji = file("p/zażółć 🎉.OTF", "FONT emoji")
         val pluginFont = file("p/x.ttf", "FONT plugin")
-        fun source(e: String) = PluginExport.fontSource(e, env.builtinFonts) {
+        fun source(e: String) = ExtensionExport.fontSource(e, env.builtinFonts) {
             if (it.startsWith("plugin:many/")) File(root, it.substringAfter(':'))
             else when (it) { "plugin:p/Fira Code", "Fira Code" -> fira; "plugin:p/zażółć 🎉" -> emoji; "plugin:p/Plik" -> pluginFont; "plugin:p/dm mono" -> file("n/dm mono.ttf", "FONT n"); "plugin:p/Sieć" -> "google:Lora:700"; "Z pluginu" -> pluginFont; else -> null }
         }
-        val head = PluginExport.header(" Mój\nplugin ", "Ja", "1.0", "")
-        fun build(items: PluginExport.Items) = PluginExport.build(head, items, env.builtinFonts, ::source)
+        val head = ExtensionExport.header(" Mój\nplugin ", "Ja", "1.0", "")
+        fun build(items: ExtensionExport.Items) = ExtensionExport.build(head, items, env.builtinFonts, ::source)
         val zip = File(root, "out.zip")
         val dir = File(root, "in")
-        fun roundTrip(built: PluginExport.Built): PluginContent {
-            PluginExport.write(built, zip, env)
+        fun roundTrip(built: ExtensionExport.Built): ExtensionContent {
+            ExtensionExport.write(built, zip, env)
             dir.deleteRecursively()
-            return zip.inputStream().use { PluginArchive.unpack(it, dir, env) }
+            return zip.inputStream().use { ExtensionArchive.unpack(it, dir, env) }
         }
-        fun error(run: () -> Unit): String = try { run(); "brak" } catch (e: PluginError) { listOf(e.key, e.detail).filter { it.isNotEmpty() }.joinToString(":") }
-        fun themeIn(c: PluginContent, key: String) = ThemeJson.parse(File(dir, "themes/" + c.manifest.themes[key]).readText())!!
+        fun error(run: () -> Unit): String = try { run(); "brak" } catch (e: ExtensionError) { listOf(e.key, e.detail).filter { it.isNotEmpty() }.joinToString(":") }
+        fun themeIn(c: ExtensionContent, key: String) = ThemeJson.parse(File(dir, "themes/" + c.manifest.themes[key]).readText())!!
 
         // źródła czcionek
         eq("eksport: czcionka po ścieżce poza folderem", source("custom:../p/x.ttf"), null)
@@ -48,7 +48,7 @@ fun pluginExport() {
             put("html", "card", "div.card", "Układ", SnippetData.KIND_EMMET)
             put("*", "main", "a \${1:x}\n\"ą\" 🎉", "Moje", SnippetData.KIND_TEXT)
         }
-        val built = build(PluginExport.Items(
+        val built = build(ExtensionExport.Items(
             listOf(theme("Nocny", "plugin:p/Fira Code", "google:Lora:700", "DM Mono", "plugin:p/Plik", "plugin:p/Sieć", "Brak.ttf", "@editor", author = "Ktoś", canCopy = false),
                 theme("Nocny", "Fira Code", "plugin:gdzie/Brak", bg = 0xFF222222.toInt()), theme("🎉 <a/b>\u202E\n..", "plugin:p/zażółć 🎉"), theme("")),
             data, data))
@@ -71,7 +71,7 @@ fun pluginExport() {
         }
 
         // instalacja przez magazyn
-        val store = PluginStore(File(root, "store").apply { mkdirs() }, emptyList(), env) { _, _ -> }
+        val store = ExtensionStore(File(root, "store").apply { mkdirs() }, emptyList(), env) { _, _ -> }
         zip.inputStream().use { store.commit(store.stage(it, SnippetData()), false, false) }
         val p = store.list().single()
         eq("eksport → instalacja: blok z grupą", p.snippets["*", "main"]?.let { listOf(it.body, it.group, it.kind) }, listOf("a \${1:x}\n\"ą\" 🎉", "Moje", SnippetData.KIND_TEXT))
@@ -79,32 +79,32 @@ fun pluginExport() {
         eq("eksport → instalacja: motywy", p.themes().size, 4)
 
         // błędy i limity – przed zapisem, bez pozostałości
-        fun failing(what: String, want: String, items: PluginExport.Items) {
-            eq("limit: $what", error { PluginExport.write(build(items), zip, env) }, want)
+        fun failing(what: String, want: String, items: ExtensionExport.Items) {
+            eq("limit: $what", error { ExtensionExport.write(build(items), zip, env) }, want)
             check("limit: $what – brak plików", !zip.exists() && !File(zip.path + ".check").exists()) { "są" }
         }
         fun font(name: String, text: String) = "plugin:" + file("many/$name", text).toRelativeString(root)
-        fun fonts(n: Int) = PluginExport.Items((1..n).map { theme("t$it", font("f$it.ttf", "FONT $it")) })
-        failing("za dużo czcionek", "limit:fonts", fonts(PluginArchive.MAX_FONTS + 1))
-        eq("limit: najwięcej czcionek", roundTrip(build(fonts(PluginArchive.MAX_FONTS))).manifest.fonts.size, PluginArchive.MAX_FONTS)
-        failing("za duża czcionka", "limit:font_size", PluginExport.Items(listOf(theme("t", font("big.ttf", "FONT" + "x".repeat(PluginArchive.MAX_FONT_BYTES.toInt()))))))
-        failing("za dużo motywów", "limit:themes", PluginExport.Items((0..PluginArchive.MAX_THEMES).map { theme("t") }))
-        failing("za dużo snippetów", "limit:snippets", PluginExport.Items(snippets = SnippetData().apply { for (i in 0..SnippetData.MAX_SNIPPETS) put("html", "s$i", "p", "", SnippetData.KIND_EMMET) }))
-        failing("nic do eksportu", "manifest_empty", PluginExport.Items(snippets = SnippetData(), blocks = SnippetData()))
-        failing("uszkodzona czcionka", "font_bad", PluginExport.Items(listOf(theme("t", font("bad.ttf", "nie")))))
+        fun fonts(n: Int) = ExtensionExport.Items((1..n).map { theme("t$it", font("f$it.ttf", "FONT $it")) })
+        failing("za dużo czcionek", "limit:fonts", fonts(ExtensionArchive.MAX_FONTS + 1))
+        eq("limit: najwięcej czcionek", roundTrip(build(fonts(ExtensionArchive.MAX_FONTS))).manifest.fonts.size, ExtensionArchive.MAX_FONTS)
+        failing("za duża czcionka", "limit:font_size", ExtensionExport.Items(listOf(theme("t", font("big.ttf", "FONT" + "x".repeat(ExtensionArchive.MAX_FONT_BYTES.toInt()))))))
+        failing("za dużo motywów", "limit:themes", ExtensionExport.Items((0..ExtensionArchive.MAX_THEMES).map { theme("t") }))
+        failing("za dużo snippetów", "limit:snippets", ExtensionExport.Items(snippets = SnippetData().apply { for (i in 0..SnippetData.MAX_SNIPPETS) put("html", "s$i", "p", "", SnippetData.KIND_EMMET) }))
+        failing("nic do eksportu", "manifest_empty", ExtensionExport.Items(snippets = SnippetData(), blocks = SnippetData()))
+        failing("uszkodzona czcionka", "font_bad", ExtensionExport.Items(listOf(theme("t", font("bad.ttf", "nie")))))
 
         // pola: te same limity co w manifeście
-        fun fields(n: Int = 1, a: Int = 1, v: Int = 1, d: Int = 0) = error { PluginExport.header("n".repeat(n), "a".repeat(a), "1".repeat(v), "d".repeat(d)) }
-        eq("pola: najdłuższe", fields(PluginExport.MAX_NAME, PluginExport.MAX_NAME, PluginExport.MAX_VERSION, PluginExport.MAX_DESCRIPTION), "brak")
-        eq("pola: za długie i puste", listOf(fields(n = PluginExport.MAX_NAME + 1), fields(a = PluginExport.MAX_NAME + 1), fields(v = PluginExport.MAX_VERSION + 1),
-            fields(d = PluginExport.MAX_DESCRIPTION + 1), fields(n = 0), fields(a = 0), fields(v = 0)),
+        fun fields(n: Int = 1, a: Int = 1, v: Int = 1, d: Int = 0) = error { ExtensionExport.header("n".repeat(n), "a".repeat(a), "1".repeat(v), "d".repeat(d)) }
+        eq("pola: najdłuższe", fields(ExtensionExport.MAX_NAME, ExtensionExport.MAX_NAME, ExtensionExport.MAX_VERSION, ExtensionExport.MAX_DESCRIPTION), "brak")
+        eq("pola: za długie i puste", listOf(fields(n = ExtensionExport.MAX_NAME + 1), fields(a = ExtensionExport.MAX_NAME + 1), fields(v = ExtensionExport.MAX_VERSION + 1),
+            fields(d = ExtensionExport.MAX_DESCRIPTION + 1), fields(n = 0), fields(a = 0), fields(v = 0)),
             listOf("name", "author", "version", "description", "name", "author", "version").map { "manifest_bad:$it" })
 
         // długie nazwy z emoji na granicy i osierocona połówka pary
         val long = "a".repeat(79) + "🎉"
-        val labels = roundTrip(build(PluginExport.Items(listOf(theme(long), theme(long), theme("x\uD83C"), theme("font", "plugin:p/Fira Code"))))).manifest.themes.keys
+        val labels = roundTrip(build(ExtensionExport.Items(listOf(theme(long), theme(long), theme("x\uD83C"), theme("font", "plugin:p/Fira Code"))))).manifest.themes.keys
         eq("nazwy: skrócone bez połówki emoji", labels, setOf("a".repeat(79), "a".repeat(76) + " (2)", "x?", "font"))
         // plik nazwany jak czcionka wbudowana nie zasłania jej w manifeście
-        eq("czcionka o nazwie wbudowanej", roundTrip(build(PluginExport.Items(listOf(theme("t", "plugin:p/dm mono"))))).manifest.fonts.keys.toList(), listOf("dm mono (2)"))
+        eq("czcionka o nazwie wbudowanej", roundTrip(build(ExtensionExport.Items(listOf(theme("t", "plugin:p/dm mono"))))).manifest.fonts.keys.toList(), listOf("dm mono (2)"))
     } finally { root.deleteRecursively() }
 }

@@ -156,32 +156,32 @@ K/preview/JsonTree.kt|3.1.0 PREVIEW2: JSON/JSONC/JSON5 → drzewo <details> bez 
 K/preview/CsvTable.kt|3.1.0 PREVIEW2: CSV/TSV → tabela; wykrycie separatora (, ; tab |, sep=), limit 1000 wierszy / 20 tys. pól; PreviewTexts.kt = komunikaty i wspólna strona
 K/preview/CodeColors.kt|3.1.0 MD-VIEW: kolory bloków ``` w podglądzie Markdown – tryb po nazwie/rozszerzeniu, SyntaxPreview.spans, motyw edytora; limit 50 tys. znaków na blok, 200 tys. na dokument
 K/update/Markdown.kt|3.1.0 MD-VIEW: rekurencyjny konwerter Markdown → HTML (blocks/list/definitions/inline, limit głębokości 20, czas liniowy); Emoji.kt = nazwy :emoji:
-K/plugin/PluginManifest.kt|3.5.0 EXT-MANIFEST2: pola jako listy {name, source}, własna czcionka motywu `font` (themeFonts, hidden), od 3.6.0 bez dawnego zapisu (PluginStore.modern przepisuje manifesty już zainstalowanych); 3.0.0 PLUG-CORE: manifest.json (parse z listą błędów PluginError, id = slug autor-nazwa + skrót SHA-256, files, toJson, compareVersions)
-K/plugin/PluginArchive.kt|3.0.0 PLUG-CORE: ZIP → katalog (unpack: limity w locie, nazwy z ZIP-a nigdy nie są ścieżką), check (walidacja całości), write (eksport); PluginEnv = zajęte nazwy i sprawdzenia z urządzenia
-K/plugin/PluginGraph.kt|3.0.0 PLUG-CORE: zależności składni między pluginami (największy punkt stały, cykle działają), dependents
-K/plugin/PluginStore.kt|3.0.0 PLUG-CORE: magazyn <id>/content + state.json + index.json; stage/commit/remove/setEnabled, zmiany użytkownika i ich przeniesienie przy aktualizacji, layers dla snippetów, pluginy zintegrowane
-K/plugin/Plugins.kt|3.0.0: jeden PluginStore na proces, pluginy wbudowane z plugins.bin, odwołania plugin:<id>/<klucz>, czcionki pluginów (fonts, themeFont, fontSource), changed() po każdej zmianie (tryby na nowo)
-K/plugin/PluginsActivity.kt|3.0.0 PLUG-UI: ekran Pluginy (import ZIP w tle → `staged` → okno podsumowania, lista, szczegóły z EXTRA_ID); message() = opis PluginError (kompletność napisów sprawdza check_plugin_errors w apply.py)
+K/extension/ExtensionManifest.kt|3.5.0 EXT-MANIFEST2: pola jako listy {name, source}, własna czcionka motywu `font` (themeFonts, hidden), od 3.6.0 bez dawnego zapisu (ExtensionStore.modern przepisuje manifesty już zainstalowanych); 3.0.0 PLUG-CORE: manifest.json (parse z listą błędów ExtensionError, id = slug autor-nazwa + skrót SHA-256, files, toJson, compareVersions)
+K/extension/ExtensionArchive.kt|3.0.0 PLUG-CORE: ZIP → katalog (unpack: limity w locie, nazwy z ZIP-a nigdy nie są ścieżką), check (walidacja całości), write (eksport); ExtensionEnv = zajęte nazwy i sprawdzenia z urządzenia
+K/extension/ExtensionGraph.kt|3.0.0 PLUG-CORE: zależności składni między pluginami (największy punkt stały, cykle działają), dependents
+K/extension/ExtensionStore.kt|3.0.0 PLUG-CORE: magazyn <id>/content + state.json + index.json; stage/commit/remove/setEnabled, zmiany użytkownika i ich przeniesienie przy aktualizacji, layers dla snippetów, pluginy zintegrowane
+K/extension/Extensions.kt|3.0.0: jeden ExtensionStore na proces, pluginy wbudowane z plugins.bin, odwołania plugin:<id>/<klucz>, czcionki pluginów (fonts, themeFont, fontSource), changed() po każdej zmianie (tryby na nowo)
+K/extension/ExtensionsActivity.kt|3.0.0 PLUG-UI: ekran Pluginy (import ZIP w tle → `staged` → okno podsumowania, lista, szczegóły z EXTRA_ID); message() = opis ExtensionError (kompletność napisów sprawdza check_plugin_errors w apply.py)
 K/settings/FontPicker.kt|3.5.0 FONT-PICK: wspólne okno wyboru czcionki (Preferences, ThemePreferences)
-K/plugin/Plugins.kt watch|3.5.0 EXT-FLAGS: ekrany odświeżane po zmianie rozszerzeń (PluginStore.invalidate → announce); PluginStore.Flags = przełącznik, usuwanie, ikona, powód
-K/plugin/PluginExport.kt|„Eksportuj jako rozszerzenie” bez Androida – manifest i pliki z własnych motywów (z ich czcionkami), snippetów i bloków
-K/plugin/PluginExportActivity.kt|3.0.0 PLUG-UI: ekran eksportu (EXTRA_ONLY = jeden motyw); ZIP w cache sprawdzany przez PluginArchive.unpack przed zapisem
+K/extension/Extensions.kt watch|3.5.0 EXT-FLAGS: ekrany odświeżane po zmianie rozszerzeń (ExtensionStore.invalidate → announce); ExtensionStore.Flags = przełącznik, usuwanie, ikona, powód
+K/extension/ExtensionExport.kt|„Eksportuj jako rozszerzenie” bez Androida – manifest i pliki z własnych motywów (z ich czcionkami), snippetów i bloków
+K/extension/ExtensionExportActivity.kt|3.0.0 PLUG-UI: ekran eksportu (EXTRA_ONLY = jeden motyw); ZIP w cache sprawdzany przez ExtensionArchive.unpack przed zapisem
 K/emmet/SnippetLayers.kt|3.0.0: własne snippety + warstwy pluginów (effective, origin, conflicts, split zapisu na warstwy)
-android/3.6.0/test/|3.0.0: testy w osobnych plikach (PreviewTests, MarkdownTests, PluginTests, PluginStoreTests, PluginDataTests, PluginExportTests), wołane z HostTests.main
+android/3.6.0/test/|3.0.0: testy w osobnych plikach (PreviewTests, MarkdownTests, ExtensionTests, ExtensionStoreTests, ExtensionDataTests, ExtensionExportTests), wołane z HostTests.main
 android/3.6.0/patches/apply.py help_version|HELP-VER: numer i nazwa kodowa w assets/help (index.html, pages/about.html) z VERSION/CODENAME; kontrola w tools/check_apk.sh
 K/textops/Indents.kt|INDENT1: jednostka wcięcia z ustawień (unit, 1–9), zamiana wcięć (convert) przy wklejaniu (ObservableEditText.onReceiveContent, commitText → EditorAssist.pasted) i w blokach (CodeBlocks.tabs); Emmet: reindent w android/emmet/src/snippets.ts
 android/3.6.0/patches/build_kotlin.sh|reguły R8: zachowane tylko klasy z manifestu i układów, serializowane (compat, document, fs, storage) i użyte przez tools/engine; bez zaciemniania; numery linii śladów w OUT.apk.map (Retrace)
 K/util/GoogleFonts.kt|3.4.0: wpisy nerdfonts: (NerdFonts.kt: spis rodzin i ścieżek wydania v3.4.0, odmiana Mono, do 16 MB) wspólnym kodem; 3.2.0 GFONT2: pobranie do files/gfonts – Usługi Google Play, potem fonts.googleapis.com (spis Play jest niepełny); kody błędów → google_font_err_*; download() blokuje (wątek roboczy)
-K/plugin/PluginInstallActivity.kt Fetch|3.2.0 GFONT2: czcionki google: pobierane przed instalacją pluginu (x/y, ponów, zainstaluj mimo to); stan w companion przeżywa obrót
+K/extension/ExtensionInstallActivity.kt Fetch|3.2.0 GFONT2: czcionki google: pobierane przed instalacją pluginu (x/y, ponów, zainstaluj mimo to); stan w companion przeżywa obrót
 K/util/CustomFonts.kt recover|znacznik awarii wczytania czcionki sprawdzany raz na proces (później to wczytywanie w innym wątku)
 android/3.6.0/patches/apply.py round_icons|SIZE-ICONS: ścieżki ikon w liczbach całkowitych siatki 960
-K/plugin/PluginInstallActivity.kt|3.3.0: wspólna baza ekranów Pluginy i Przeglądaj pluginy – praca w tle (stage → Staged), okno podsumowania, czcionki, message(); stan w companion przeżywa obrót
-K/plugin/PluginCatalogActivity.kt|3.3.0 PLUG-BROWSE: przeglądarka (szukanie, filtr rodzaju, aktualizacje/niezainstalowane/zainstalowane, szczegóły) i ekran Repozytoria (EXTRA_REPOS)
-K/plugin/BaseSyntax.kt|3.4.0: jednorazowe okno o wydzieleniu składni do Base Syntax; znacznik cacheDir/base-syntax-info, pomijane przy zainstalowanym Base Syntax
-K/plugin/PluginCatalog.kt|3.4.0: wpis z "pack" = jeden pack.bin z SHA-256: zlib(CIDP), składnie CIDM → XML przy pobieraniu (robi go sign.py; format wspólny z apply.py), bez "pack" pliki osobno; 3.3.0: files.json repozytorium bez Androida (address, label, resolve ścieżki, parse z pomijaniem błędnych, Entry.zip = składanie pluginu z plików z SHA-256 i autorem zapasowym, updates, matches); test PluginCatalog
-K/plugin/PluginCert.kt|3.3.0 PLUG-SIGN: ścisłe reguły code_ide.crt, odcisk (OFFICIAL = wbudowany), podpis files.json.sig; test PluginCert
-K/plugin/PluginRepos.kt|3.3.0 PLUG-REPOS: lista repozytoriów użytkownika, pamięć podręczna spisów, aktualizacje, pobieranie ZIP-a
-K/util/Https.kt|3.3.0: wspólne pobieranie (tylko https, do 5 przekierowań, każdy host sprawdzany, limit rozmiaru) dla Updater i PluginRepos
+K/extension/ExtensionInstallActivity.kt|3.3.0: wspólna baza ekranów Pluginy i Przeglądaj pluginy – praca w tle (stage → Staged), okno podsumowania, czcionki, message(); stan w companion przeżywa obrót
+K/extension/ExtensionCatalogActivity.kt|3.3.0 PLUG-BROWSE: przeglądarka (szukanie, filtr rodzaju, aktualizacje/niezainstalowane/zainstalowane, szczegóły) i ekran Repozytoria (EXTRA_REPOS)
+K/extension/BaseSyntax.kt|3.4.0: jednorazowe okno o wydzieleniu składni do Base Syntax; znacznik cacheDir/base-syntax-info, pomijane przy zainstalowanym Base Syntax
+K/extension/ExtensionCatalog.kt|3.4.0: wpis z "pack" = jeden pack.bin z SHA-256: zlib(CIDP), składnie CIDM → XML przy pobieraniu (robi go sign.py; format wspólny z apply.py), bez "pack" pliki osobno; 3.3.0: files.json repozytorium bez Androida (address, label, resolve ścieżki, parse z pomijaniem błędnych, Entry.zip = składanie pluginu z plików z SHA-256 i autorem zapasowym, updates, matches); test ExtensionCatalog
+K/extension/ExtensionCert.kt|3.3.0 PLUG-SIGN: ścisłe reguły code_ide.crt, odcisk (OFFICIAL = wbudowany), podpis files.json.sig; test ExtensionCert
+K/extension/ExtensionRepos.kt|3.3.0 PLUG-REPOS: lista repozytoriów użytkownika, pamięć podręczna spisów, aktualizacje, pobieranie ZIP-a
+K/util/Https.kt|3.3.0: wspólne pobieranie (tylko https, do 5 przekierowań, każdy host sprawdzany, limit rozmiaru) dla Updater i ExtensionRepos
 extensions/|3.5.0 EXT-PATH (do 3.4.0 plugins/): rozszerzenia jako foldery, template/, ręczny config.json; sign.py znajduje manifesty → pack.bin i podpisany files.json (--key albo CODE_IDE_KEY/CODE_IDE_CERT w base64, --check = kontrola); .github/workflows/extensions.yml podpisuje na main sekretami
 K/settings/ThemePreferences.kt|3.3.0 THEME-MENU: EXTRA_MODE PICK/CREATE/EDIT, lista z grupami; nowy motyw to szkic (ThemeIO.draft), plik dopiero po Zapisz
 K/ui/Texts.kt|3.3.0 SIZE-STR: napisy z assets/texts po nazwie (AppUi.text); źródło patches/texts.json, język = zasób texts_language; nowy napis = wpis w texts.json

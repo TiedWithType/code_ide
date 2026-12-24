@@ -192,7 +192,7 @@ def pack_modes(modes):
 
 def plugins_pack(R, repo):
     """3.0.0: pluginy wbudowane (assets/plugins/<nazwa>/: manifest.json + pliki jak w ZIP-ie)
-    w jednym pliku assets/plugins.bin (plugin/Plugins.kt). Nazwy są częścią zapisanych odwołań (Plugins.renamed)."""
+    w jednym pliku assets/plugins.bin (extension/Extensions.kt). Nazwy są częścią zapisanych odwołań (Extensions.renamed)."""
     import json
     files = {}
     for d in sorted((repo/'assets/plugins').iterdir()):
@@ -215,10 +215,10 @@ def esc_res(v):
 
 
 def check_plugin_errors(texts):
-    """Każdy klucz PluginError z Kotlina ma komunikat w obu językach (AppUi.text pokazałoby samą nazwę klucza)."""
+    """Każdy klucz ExtensionError z Kotlina ma komunikat w obu językach (AppUi.text pokazałoby samą nazwę klucza)."""
     keys = set()
-    for f in KOTLIN_SRC.glob('com/code/ide/plugin/*.kt'):
-        for call in re.findall(r'PluginError\((if \([^)]*\) "\w+" else "\w+"|"\w+")', rd(f)): keys.update(re.findall(r'"(\w+)"', call))
+    for f in KOTLIN_SRC.glob('com/code/ide/extension/*.kt'):
+        for call in re.findall(r'ExtensionError\((if \([^)]*\) "\w+" else "\w+"|"\w+")', rd(f)): keys.update(re.findall(r'"(\w+)"', call))
     assert len(keys) > 15, keys
     missing = sorted(k for k in keys if f'plugin_err_{k}' not in texts)
     assert not missing, missing
@@ -382,6 +382,14 @@ def drop_theme_count(R):
         wr(p, s)
 
 
+def extension_activities(R):
+    """3.6.0: pakiet `plugin` i klasy Plugin* → `extension`, Extension*; manifest bazy ma jeszcze dawne nazwy ekranów."""
+    p = R/'AndroidManifest.xml'
+    s, n = re.subn(r'com\.code\.ide\.plugin\.Plugin(\w+)', r'com.code.ide.extension.Extension\1', rd(p))
+    assert n == 3 and 'ide.plugin' not in s, f'AndroidManifest.xml: {n} ekranów rozszerzeń'
+    p.write_text(s, encoding='utf-8')
+
+
 def main(root, patch):
     R, P = pathlib.Path(root), pathlib.Path(patch)
     repo = P.resolve().parents[2]
@@ -391,6 +399,7 @@ def main(root, patch):
     modes_pack(R, repo)
     round_icons(R)
     drop_theme_count(R)
+    extension_activities(R)
     plugins_pack(R, repo)
     (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     for f in sorted(x for x in (P/'assets/help').rglob('*') if x.is_file()):   # pomoc (strony i styl z repo zastępują pliki bazy)

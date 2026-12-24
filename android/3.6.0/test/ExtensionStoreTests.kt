@@ -3,12 +3,12 @@ package com.code.ide.compat
 
 import com.code.ide.emmet.SnippetData
 import com.code.ide.emmet.SnippetLayers
-import com.code.ide.plugin.PluginContent
-import com.code.ide.plugin.PluginEnv
-import com.code.ide.plugin.PluginError
-import com.code.ide.plugin.PluginManifest
-import com.code.ide.plugin.PluginStore
-import com.code.ide.plugin.Plugins
+import com.code.ide.extension.ExtensionContent
+import com.code.ide.extension.ExtensionEnv
+import com.code.ide.extension.ExtensionError
+import com.code.ide.extension.ExtensionManifest
+import com.code.ide.extension.ExtensionStore
+import com.code.ide.extension.Extensions
 import com.code.ide.theme.ThemeJson
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -28,12 +28,12 @@ private fun mode(delegate: String? = null) = "<?xml version=\"1.0\"?>\n<MODE><PR
     (if (delegate == null) "" else "<SPAN TYPE=\"MARKUP\" DELEGATE=\"$delegate\"><BEGIN>[</BEGIN><END>]</END></SPAN>") +
     "<EOL_SPAN TYPE=\"COMMENT1\">#</EOL_SPAN></RULES></MODE>"
 
-fun pluginStore() {
+fun extensionStore() {
     val root = Files.createTempDirectory("pluginy").toFile()
     try {
-        val env = PluginEnv(setOf("html", "css"), { emptyMap() }, setOf("DM Mono"), setOf("zastrzezone"), { true }, { { null } })
+        val env = ExtensionEnv(setOf("html", "css"), { emptyMap() }, setOf("DM Mono"), setOf("zastrzezone"), { true }, { { null } })
         val logged = ArrayList<String>()
-        fun open(integrated: List<PluginStore.Integrated> = emptyList()) = PluginStore(root, integrated, env) { what, _ -> logged.add(what) }
+        fun open(integrated: List<ExtensionStore.Integrated> = emptyList()) = ExtensionStore(root, integrated, env) { what, _ -> logged.add(what) }
         var store = open()
         val own = SnippetData().apply { put("html", "card", "div.moja", "", SnippetData.KIND_EMMET) }
         fun plugin(name: String, version: String = "1.0", vararg files: Pair<String, String>, fields: String) =
@@ -46,7 +46,7 @@ fun pluginStore() {
             fields = """"fonts":[{"name":"Dobra","source":"google:DM Mono"},{"name":"Zła","source":"google:Nie Ma"},{"name":"Hack 500","source":"nerdfonts:Hack:500"}],"themes":[{"name":"T","source":"t.json"}]""")
         val f = store.stage(f1.inputStream(), own).also { st ->
             eq("czcionki: błąd znany bez sieci", st.content.problems.keys, setOf("fonts/Hack 500"))
-            check("czcionki: zostaje coś do instalacji", st.skipFonts(mapOf("Zła" to PluginError("font_missing", detail = "google:Nie Ma"))))
+            check("czcionki: zostaje coś do instalacji", st.skipFonts(mapOf("Zła" to ExtensionError("font_missing", detail = "google:Nie Ma"))))
             store.commit(st, false, false)
         }.content.manifest.id
         store = open()
@@ -55,7 +55,7 @@ fun pluginStore() {
         store = open()
         eq("czcionki: instalacja bez zapisu pominiętych", store.find(f)!!.content.manifest.fonts.keys, setOf("Dobra", "Zła"))
         store.remove(f)
-        store.stage(plugin("G", fields = """"fonts":[{"name":"Z","source":"google:Nie Ma"}]""").inputStream(), own).let { check("czcionki: nic nie zostaje", !it.skipFonts(mapOf("Z" to PluginError("font_missing")))); store.cancel(it) }
+        store.stage(plugin("G", fields = """"fonts":[{"name":"Z","source":"google:Nie Ma"}]""").inputStream(), own).let { check("czcionki: nic nie zostaje", !it.skipFonts(mapOf("Z" to ExtensionError("font_missing")))); store.cancel(it) }
 
         // konflikt: Scal / Zastąp, własny wpis wraca po wyłączeniu i usunięciu
             val a1 = plugin("A", files = arrayOf("snippets/s.json" to "{\"snippets\":{\"html\":{\"card\":\"article.card\",\"nowy\":\"p\"}}}", "themes/t.json" to theme(edit = true)),
@@ -116,7 +116,7 @@ fun pluginStore() {
             eq("magazyn: cofnięcie do oryginału to brak zmian", store.find(a)?.state?.edited, false)
         }
         val part = { n: Int -> "{\"snippets\":{\"text\":{" + (1..12).joinToString { "\"k${n}_$it\":\"" + "x".repeat(16000) + "\"" } + "}}}" }
-        val big = try { store.stage(plugin("Duży", files = arrayOf("blocks/a.json" to part(1), "blocks/b.json" to part(2)), fields = """"blocks":[{"source":"a.json"},{"source":"b.json"}]""").inputStream(), own); null } catch (e: PluginError) { e }
+        val big = try { store.stage(plugin("Duży", files = arrayOf("blocks/a.json" to part(1), "blocks/b.json" to part(2)), fields = """"blocks":[{"source":"a.json"},{"source":"b.json"}]""").inputStream(), own); null } catch (e: ExtensionError) { e }
         eq("limit: suma plików z blokami", listOf(big?.key, big?.detail, big?.file), listOf("limit", "snippets_total", "blocks/b.json"))
         eq("aktualizacja: jeden plugin", store.list().size, 1)
         val night = store.find(a)!!.content.themes.getValue("Nocny")
@@ -173,7 +173,7 @@ fun pluginStore() {
         eq("zależności: powrót włącza tylko te, których nie wyłączono ręcznie", listOf(pb, pc).map { store.find(it)?.active }, listOf(true, false))
         install(plugin("ModA", "3", "syntax/moda.xml" to mode(), fields = """"syntax":[{"name":"Mod A","source":"moda.xml"}]"""))
         check("składnia: aktualizacja nie koliduje sama ze sobą", store.find(pa)?.manifest?.version == "3") { "wersja" }
-        val taken = try { store.stage(plugin("Inny", files = arrayOf("syntax/moda.xml" to mode()), fields = """"syntax":[{"name":"X","source":"moda.xml"}]""").inputStream(), own); null } catch (e: PluginError) { e }
+        val taken = try { store.stage(plugin("Inny", files = arrayOf("syntax/moda.xml" to mode()), fields = """"syntax":[{"name":"X","source":"moda.xml"}]""").inputStream(), own); null } catch (e: ExtensionError) { e }
         eq("składnia: nazwa zajęta przez inny plugin", taken?.key to taken?.detail, "mode_taken" to "ModA")
         clean("odrzucony plugin")
 
@@ -199,8 +199,8 @@ fun pluginStore() {
         check("uszkodzony plugin: pominięty, reszta działa, wpis w logu", store.find(pb) == null && logged == listOf("plugin: odczyt") && store.find(pa) != null && File(root, pb).isDirectory) { "nie" }
 
         // zintegrowany: nieusuwalny, wyłączalny, motywy bez canEdit – bez zmian
-        val m = PluginManifest("Code IDE Themes", "Code IDE", "3.0", "", false, false, mapOf("Sys" to "s.json"), emptyMap(), emptyMap(), emptyMap(), emptyMap())
-        val sys = PluginStore.Integrated(PluginContent(m, mapOf("Sys" to ThemeJson.parse(theme())!!), emptyMap(), emptySet(), mapOf("themes" to 1))) { throw IOException(it) }
+        val m = ExtensionManifest("Code IDE Themes", "Code IDE", "3.0", "", false, false, mapOf("Sys" to "s.json"), emptyMap(), emptyMap(), emptyMap(), emptyMap())
+        val sys = ExtensionStore.Integrated(ExtensionContent(m, mapOf("Sys" to ThemeJson.parse(theme())!!), emptyMap(), emptySet(), mapOf("themes" to 1))) { throw IOException(it) }
         store = open(listOf(sys))
         eq("zintegrowany: pierwszy na liście", store.list().first().id, m.id)
         eq("zintegrowany: nie do usunięcia", store.remove(m.id), false)
@@ -217,32 +217,32 @@ fun pluginStore() {
 }
 
 /** Pluginy wbudowane z repo (assets/plugins), odwołania i wybór czcionek. */
-fun integratedPlugins() {
+fun integratedExtensions() {
     val dir = File(System.getProperty("syntax.examples") ?: return, "../../plugins")
     val files = dir.walkTopDown().filter { it.isFile }.associate { it.relativeTo(dir).invariantSeparatorsPath to it.readBytes() }
-    val all = Plugins.integrated(files).associateBy { it.content.manifest.name }
+    val all = Extensions.integrated(files).associateBy { it.content.manifest.name }
     eq("wbudowane: dwa pluginy", all.keys, setOf("Embedded Themes", "Embedded Fonts"))
     val themes = all.getValue("Embedded Themes").content
     check("wbudowane: autor i znacznik", all.values.all { it.content.manifest.author == "Code IDE" && !it.content.manifest.canRemove && !it.content.manifest.canDisable })
     check("wbudowane: motywy bez edycji, do kopiowania", themes.themes.size == 5 && themes.themes.values.all { it.canEdit == null && it.canCopy == null })
-    check("motyw domyślny: jeden z wbudowanych", Plugins.parseRef(com.code.ide.theme.ThemeRef.APP)?.let { (id, key) -> id == themes.manifest.id && key in themes.themes } == true)
+    check("motyw domyślny: jeden z wbudowanych", Extensions.parseRef(com.code.ide.theme.ThemeRef.APP)?.let { (id, key) -> id == themes.manifest.id && key in themes.themes } == true)
     val fonts = all.getValue("Embedded Fonts").content
     eq("wbudowane: czcionki Google", fonts.manifest.fonts, mapOf("DM Mono" to "google:DM Mono", "Space Mono" to "google:Space Mono"))
-    check("wbudowane: brak pliku = błąd", try { Plugins.integrated(files - "themes/themes/06.json"); false } catch (e: java.io.FileNotFoundException) { true })
+    check("wbudowane: brak pliku = błąd", try { Extensions.integrated(files - "themes/themes/06.json"); false } catch (e: java.io.FileNotFoundException) { true })
 
-    val ref = Plugins.ref("jan-moje", "A/B mono")
-    eq("odwołanie: tam i z powrotem", Plugins.parseRef(ref), "jan-moje" to "A/B mono")
+    val ref = Extensions.ref("jan-moje", "A/B mono")
+    eq("odwołanie: tam i z powrotem", Extensions.parseRef(ref), "jan-moje" to "A/B mono")
     eq("EXT-MANIFEST2: wpis w pliku i w aplikacji", listOf("@google/Lora:700", "@NerdFonts/Hack", "google:Lora", "lora.ttf").map { com.code.ide.util.GoogleFonts.entry(it)?.let { e -> e to com.code.ide.util.GoogleFonts.source(e) } },
         listOf("google:Lora:700" to "@google/Lora:700", "nerdfonts:Hack" to "@nerdfonts/Hack", "google:Lora" to "@google/Lora", null))
-    eq("odwołanie: niepoprawne", listOf(null, "", "plugin:", "plugin:x", "plugin:/k", "plugin:x/", "custom:x/y").map { Plugins.parseRef(it) }.toSet(), setOf(null))
+    eq("odwołanie: niepoprawne", listOf(null, "", "plugin:", "plugin:x", "plugin:/k", "plugin:x/", "custom:x/y").map { Extensions.parseRef(it) }.toSet(), setOf(null))
 
-    val m = PluginManifest("P", "Ja", "1", "", true, true, mapOf("T" to "t.json"), mapOf("Plik" to "a.ttf", "Zdalna" to "google:Fira Code:500", "Wolna" to "b.ttf"), emptyMap(), emptyMap(), emptyMap())
+    val m = ExtensionManifest("P", "Ja", "1", "", true, true, mapOf("T" to "t.json"), mapOf("Plik" to "a.ttf", "Zdalna" to "google:Fira Code:500", "Wolna" to "b.ttf"), emptyMap(), emptyMap(), emptyMap())
     val t = ThemeJson.parse("""{"background":"#000000","colors":{"NULL":"#ffffff"},"fonts":["Plik","Zdalna"]}""")!!
-    val c = PluginContent(m, mapOf("T" to t), emptyMap(), emptySet(), emptyMap())
-    eq("EXT-FONT: nazwa i wpis czcionki → klucz", listOf("wolna", "google:Fira Code:500", "google:Fira Code", "b.ttf").map { Plugins.fontKey(m.fonts, it) }, listOf("Wolna", "Zdalna", null, null))
+    val c = ExtensionContent(m, mapOf("T" to t), emptyMap(), emptySet(), emptyMap())
+    eq("EXT-FONT: nazwa i wpis czcionki → klucz", listOf("wolna", "google:Fira Code:500", "google:Fira Code", "b.ttf").map { Extensions.fontKey(m.fonts, it) }, listOf("Wolna", "Zdalna", null, null))
     val root = Files.createTempDirectory("wbud").toFile()
     try {
-        val p = PluginStore(root, listOf(PluginStore.Integrated(c) { throw IOException(it) }), PluginEnv(emptySet(), { emptyMap() }, emptySet(), emptySet(), { true }, { { null } })).list().single()
-        eq("czcionki motywu: plik, Google, wbudowana", listOf("Plik", "Zdalna", "Fantasque").map { Plugins.themeFont(p, it) }, listOf(Plugins.ref(p.id, "Plik"), "google:Fira Code:500", "Fantasque"))
+        val p = ExtensionStore(root, listOf(ExtensionStore.Integrated(c) { throw IOException(it) }), ExtensionEnv(emptySet(), { emptyMap() }, emptySet(), emptySet(), { true }, { { null } })).list().single()
+        eq("czcionki motywu: plik, Google, wbudowana", listOf("Plik", "Zdalna", "Fantasque").map { Extensions.themeFont(p, it) }, listOf(Extensions.ref(p.id, "Plik"), "google:Fira Code:500", "Fantasque"))
     } finally { root.deleteRecursively() }
 }

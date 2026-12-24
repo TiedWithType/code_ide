@@ -1,7 +1,7 @@
 package com.code.ide.settings
 
 import android.app.Activity
-import com.code.ide.plugin.Plugins
+import com.code.ide.extension.Extensions
 import com.code.ide.ui.AppUi
 import com.code.ide.util.FontUtils
 import com.code.ide.util.GoogleFonts
@@ -38,6 +38,6 @@ internal class FontPicker(private val a: Activity, private val title: String, pr
 
         /** Czcionki do wyboru wszędzie: z aplikacji i z rozszerzeń. */
         fun shared(a: Activity): List<Item> = FontUtils.builtinNames(a).map { Item(it, it) } +
-            Plugins.fonts(a).map { Item(it.value, it.label) }
+            Extensions.fonts(a).map { Item(it.value, it.label) }
     }
 }

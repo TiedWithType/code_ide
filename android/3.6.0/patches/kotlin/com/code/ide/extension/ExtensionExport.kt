@@ -1,4 +1,4 @@
-package com.code.ide.plugin
+package com.code.ide.extension
 
 import com.code.ide.emmet.SnippetData
 import com.code.ide.theme.ThemeFonts
@@ -10,8 +10,8 @@ import java.text.Normalizer
 import java.util.Locale
 
 /** Eksport własnych elementów jako plugin: manifest z nazwami plików i ich treść. Bez `Context` (testy hosta). */
-object PluginExport {
-    /** Limity pól jak w [PluginManifest] (zgodność sprawdza test hosta). */
+object ExtensionExport {
+    /** Limity pól jak w [ExtensionManifest] (zgodność sprawdza test hosta). */
     const val MAX_NAME = 80
     const val MAX_VERSION = 20
     const val MAX_DESCRIPTION = 500
@@ -26,11 +26,11 @@ object PluginExport {
     )
 
     /** [missing] – etykiety czcionek motywów, których nie ma skąd wziąć (pominięte). */
-    class Built(val manifest: PluginManifest, val files: Map<String, () -> InputStream>, val missing: Set<String>)
+    class Built(val manifest: ExtensionManifest, val files: Map<String, () -> InputStream>, val missing: Set<String>)
 
-    /** Oczyszczone pola; niepoprawne = [PluginError] `manifest_bad` z nazwą pola w `detail`. */
-    fun header(name: String, author: String, version: String, description: String): PluginManifest = PluginManifest.parse(
-        PluginManifest(utf8(name), utf8(author), utf8(version), utf8(description), true, true, emptyMap(), emptyMap(), emptyMap(), mapOf("x.json" to "x.json"), emptyMap()).toJson())
+    /** Oczyszczone pola; niepoprawne = [ExtensionError] `manifest_bad` z nazwą pola w `detail`. */
+    fun header(name: String, author: String, version: String, description: String): ExtensionManifest = ExtensionManifest.parse(
+        ExtensionManifest(utf8(name), utf8(author), utf8(version), utf8(description), true, true, emptyMap(), emptyMap(), emptyMap(), mapOf("x.json" to "x.json"), emptyMap()).toJson())
 
     /**
      * Źródło czcionki z pola `fonts` motywu, w kolejności szukania jak w `FontUtils`: nazwa wbudowana (String), [GoogleFonts.Spec],
@@ -48,7 +48,7 @@ object PluginExport {
     }
 
     /** Manifest i pliki pluginu; [font] – [fontSource] dla wpisu motywu, [builtin] – nazwy czcionek z APK (klucz manifestu ich nie zasłania). */
-    fun build(head: PluginManifest, items: Items, builtin: Collection<String>, font: (String) -> Any?): Built {
+    fun build(head: ExtensionManifest, items: Items, builtin: Collection<String>, font: (String) -> Any?): Built {
         val files = LinkedHashMap<String, () -> InputStream>()
         val missing = LinkedHashSet<String>()
         fun bytes(path: String, b: ByteArray) { files[path] = { b.inputStream() } }
@@ -94,19 +94,19 @@ object PluginExport {
             bytes("$folder/$folder.json", data.toJson(kind).toByteArray())
             return mapOf("$folder.json" to "$folder.json")
         }
-        val m = PluginManifest(head.name, head.author, head.version, head.description, true, true, themes, fonts, emptyMap(),
+        val m = ExtensionManifest(head.name, head.author, head.version, head.description, true, true, themes, fonts, emptyMap(),
             snippets(items.snippets, SnippetData.KIND_EMMET, "snippets"), snippets(items.blocks, SnippetData.KIND_TEXT, "blocks"))
-        return Built(PluginManifest.parse(m.toJson()), files, missing)
+        return Built(ExtensionManifest.parse(m.toJson()), files, missing)
     }
 
-    /** Zapisuje [zip] i sprawdza go tak jak import ([PluginArchive.unpack]); po błędzie nie zostawia pliku. */
-    fun write(built: Built, zip: File, env: PluginEnv) {
+    /** Zapisuje [zip] i sprawdza go tak jak import ([ExtensionArchive.unpack]); po błędzie nie zostawia pliku. */
+    fun write(built: Built, zip: File, env: ExtensionEnv) {
         val probe = File(zip.path + ".check")
         var done = false
         try {
-            zip.outputStream().buffered().use { out -> PluginArchive.write(out, built.manifest) { built.files.getValue(it)() } }
+            zip.outputStream().buffered().use { out -> ExtensionArchive.write(out, built.manifest) { built.files.getValue(it)() } }
             probe.deleteRecursively()
-            zip.inputStream().buffered().use { PluginArchive.unpack(it, probe, env).problems.values.firstOrNull()?.let { e -> throw e } }
+            zip.inputStream().buffered().use { ExtensionArchive.unpack(it, probe, env).problems.values.firstOrNull()?.let { e -> throw e } }
             done = true
         } finally {
             probe.deleteRecursively()
@@ -136,9 +136,9 @@ object PluginExport {
     /** Osierocona połówka pary zastępcza → „?”, jak przy zapisie do pliku (inaczej klucz w manifeście różniłby się od odczytanego). */
     private fun utf8(s: String) = String(s.toByteArray(), Charsets.UTF_8)
 
-    /** Te same znaki usuwa z kluczy [PluginManifest.parse]. */
+    /** Te same znaki usuwa z kluczy [ExtensionManifest.parse]. */
     private fun label(s: String, fallback: String): String =
-        cut(PluginManifest.visible(utf8(s)), MAX_LABEL).ifEmpty { fallback }
+        cut(ExtensionManifest.visible(utf8(s)), MAX_LABEL).ifEmpty { fallback }
 
     /** Nazwa pliku tylko z ASCII: przepakowanie ZIP-a w innym systemie nie zmieni jej kodowania. */
     private fun slug(s: String, fallback: String): String =

@@ -1,4 +1,4 @@
-package com.code.ide.plugin
+package com.code.ide.extension
 
 import com.code.ide.emmet.SnippetData
 import com.code.ide.syntax.CustomModes
@@ -20,7 +20,7 @@ import java.util.zip.ZipOutputStream
 import javax.xml.parsers.SAXParserFactory
 
 /** Otoczenie, w którym plugin ma działać: zajęte nazwy i sprawdzenia wymagające urządzenia. */
-class PluginEnv(
+class ExtensionEnv(
     val builtinModes: Set<String>,
     /** id sprawdzanego pluginu → tryby pozostałych pluginów (tryb → nazwa pluginu); bez własnych, żeby aktualizacja nie kolidowała sama ze sobą */
     val otherModes: (String) -> Map<String, String>,
@@ -30,11 +30,11 @@ class PluginEnv(
     /** sprawdzenie trybów jednego pluginu (leżą obok siebie): plik → null = ok, inaczej opis błędu */
     val modeOk: () -> (File) -> String?,
 ) {
-    fun copy(otherModes: (String) -> Map<String, String>) = PluginEnv(builtinModes, otherModes, builtinFonts, reservedIds, fontOk, modeOk)
+    fun copy(otherModes: (String) -> Map<String, String>) = ExtensionEnv(builtinModes, otherModes, builtinFonts, reservedIds, fontOk, modeOk)
 }
 
-class PluginContent(
-    val manifest: PluginManifest,
+class ExtensionContent(
+    val manifest: ExtensionManifest,
     val themes: Map<String, ThemeJson.Data>,
     /** nazwa trybu → etykieta z manifestu */
     val modes: Map<String, String>,
@@ -42,22 +42,22 @@ class PluginContent(
     val counts: Map<String, Int>,
     /** nazwa trybu → (glob nazwy pliku, glob pierwszej linii) z PROPS */
     val globs: Map<String, Pair<String, String>> = emptyMap(),
-    /** Pominięte błędne elementy (nie ma ich w [manifest] i reszcie pól): klucz jak w [PluginManifest.without] → powód. */
-    val problems: Map<String, PluginError> = emptyMap(),
+    /** Pominięte błędne elementy (nie ma ich w [manifest] i reszcie pól): klucz jak w [ExtensionManifest.without] → powód. */
+    val problems: Map<String, ExtensionError> = emptyMap(),
 ) {
     /** Rodzaje elementów, które rozszerzenie ma. */
     val types: Set<String> get() = counts.filterValues { it > 0 }.keys
 
     /** Bez czcionek [bad] (klucz manifestu → powód), także na listach motywów. */
-    fun withoutFonts(bad: Map<String, PluginError>): PluginContent {
+    fun withoutFonts(bad: Map<String, ExtensionError>): ExtensionContent {
         if (bad.isEmpty()) return this
         val m = manifest.without(bad.keys.mapTo(HashSet()) { "fonts/$it" })
-        return PluginContent(m, themes.mapValues { (_, d) -> d.withFonts(d.fonts.filter { it !in bad }) }, modes, requires,
+        return ExtensionContent(m, themes.mapValues { (_, d) -> d.withFonts(d.fonts.filter { it !in bad }) }, modes, requires,
             counts + ("fonts" to m.publicFonts.size), globs, problems + bad.mapKeys { "fonts/" + it.key })
     }
 }
 
-object PluginArchive {
+object ExtensionArchive {
     const val MAX_ZIP = 32L shl 20
     const val MAX_UNPACKED = 64L shl 20
     const val MAX_ENTRIES = 500
@@ -73,16 +73,16 @@ object PluginArchive {
     private val FOLDERS = setOf("themes", "fonts", "syntax", "snippets", "blocks")
 
     /** Rozpakowuje do pustego [dir] tylko pliki z manifestu i waliduje całość; po błędzie [dir] nie istnieje. */
-    fun unpack(zip: InputStream, dir: File, env: PluginEnv): PluginContent {
+    fun unpack(zip: InputStream, dir: File, env: ExtensionEnv): ExtensionContent {
         require(dir.list().isNullOrEmpty()) { "dir: $dir" }   // po błędzie kasujemy całość, więc nie może tam być nic cudzego
         var done = false
         try {
             extract(zip, dir)
             return check(dir, env).also { done = true }
-        } catch (e: PluginError) {
+        } catch (e: ExtensionError) {
             throw e
         } catch (e: Exception) {
-            throw PluginError("zip_bad", detail = e.message ?: "")
+            throw ExtensionError("zip_bad", detail = e.message ?: "")
         } finally {
             if (!done) dir.deleteRecursively()
         }
@@ -91,7 +91,7 @@ object PluginArchive {
     /** Liczy bajty w locie, żeby przerwać bombę zanim trafi na dysk. */
     internal class Limited(input: InputStream, private val max: Long, private val what: String) : FilterInputStream(input) {
         private var total = 0L
-        private fun count(n: Long) { total += n; if (total > max) throw PluginError("limit", detail = what) }
+        private fun count(n: Long) { total += n; if (total > max) throw ExtensionError("limit", detail = what) }
         override fun read(): Int = super.read().also { if (it >= 0) count(1) }
         override fun read(b: ByteArray, off: Int, len: Int): Int = super.read(b, off, len).also { if (it > 0) count(it.toLong()) }
         override fun skip(n: Long): Long = super.skip(n).also { count(it) }
@@ -103,7 +103,7 @@ object PluginArchive {
      */
     private fun extract(zip: InputStream, dir: File) {
         val staging = File(dir, STAGING)
-        if (!staging.mkdirs()) throw PluginError("zip_bad", detail = "mkdir")
+        if (!staging.mkdirs()) throw ExtensionError("zip_bad", detail = "mkdir")
         val candidates = LinkedHashMap<String, File>()
         val names = HashSet<String>()
         val top = HashSet<String>()
@@ -114,10 +114,10 @@ object PluginArchive {
         while (true) {
             val entry = input.nextEntry ?: break
             val name = entry.name
-            if (names.size >= MAX_ENTRIES) throw PluginError("limit", detail = "entries")
+            if (names.size >= MAX_ENTRIES) throw ExtensionError("limit", detail = "entries")
             val parts = name.split('/')
-            if (name.startsWith("/") || '\\' in name || ".." in parts) throw PluginError("zip_path", name)
-            if (!names.add(name.lowercase(Locale.ROOT))) throw PluginError("zip_duplicate", name)
+            if (name.startsWith("/") || '\\' in name || ".." in parts) throw ExtensionError("zip_path", name)
+            if (!names.add(name.lowercase(Locale.ROOT))) throw ExtensionError("zip_duplicate", name)
             val junk = parts[0] == "__MACOSX" || parts.last() == ".DS_Store"
             if (!junk) top.add(parts[0])
             val keep = !junk && !entry.isDirectory && parts.size <= 3 &&
@@ -130,22 +130,22 @@ object PluginArchive {
                     val n = input.read(buffer)
                     if (n < 0) break
                     unpacked += n
-                    if (unpacked > MAX_UNPACKED) throw PluginError("limit", detail = "unpacked")
+                    if (unpacked > MAX_UNPACKED) throw ExtensionError("limit", detail = "unpacked")
                     out?.write(buffer, 0, n)
                 }
             }
         }
-        if (names.isEmpty()) throw PluginError("zip_bad")
+        if (names.isEmpty()) throw ExtensionError("zip_bad")
         while (source.read(buffer) >= 0) {}   // katalog centralny też liczy się do rozmiaru ZIP-a
 
         fun find(path: String): File? = candidates[path] ?: candidates.entries.singleOrNull { it.key.equals(path, ignoreCase = true) }?.value
         var root = ""
         var manifest = find(MANIFEST)
         if (manifest == null) {
-            root = (top.singleOrNull() ?: throw PluginError("manifest_missing")) + "/"
-            manifest = find(root + MANIFEST) ?: throw PluginError("manifest_missing")
+            root = (top.singleOrNull() ?: throw ExtensionError("manifest_missing")) + "/"
+            manifest = find(root + MANIFEST) ?: throw ExtensionError("manifest_missing")
         }
-        val files = PluginManifest.parse(text(manifest, MAX_MANIFEST, "manifest", MANIFEST)).files()
+        val files = ExtensionManifest.parse(text(manifest, MAX_MANIFEST, "manifest", MANIFEST)).files()
         manifest.copyTo(File(dir, MANIFEST))
         for (path in files) {
             val from = find(root + path) ?: continue   // brak zgłosi [check]
@@ -155,7 +155,7 @@ object PluginArchive {
     }
 
     private fun limit(ok: Boolean, what: String, file: String = "") {
-        if (!ok) throw PluginError("limit", file, what)
+        if (!ok) throw ExtensionError("limit", file, what)
     }
 
     private fun text(f: File, max: Int, what: String, path: String): String {
@@ -164,50 +164,50 @@ object PluginArchive {
     }
 
     /** Błędy wpisów czcionek do pobrania znane bez sieci: klucz manifestu → powód. */
-    fun badFonts(m: PluginManifest): Map<String, PluginError> = m.fonts.filterValues(GoogleFonts::remote).mapNotNull { (label, entry) ->
+    fun badFonts(m: ExtensionManifest): Map<String, ExtensionError> = m.fonts.filterValues(GoogleFonts::remote).mapNotNull { (label, entry) ->
         GoogleFonts.problem(entry)?.let { label to fontError(entry, it) }
     }.toMap()
 
     /** [reason] z [GoogleFonts.problem] albo [GoogleFonts.download]. */
-    fun fontError(entry: String, reason: String) = PluginError(if (reason == "entry") "font_google" else "font_$reason", detail = entry)
+    fun fontError(entry: String, reason: String) = ExtensionError(if (reason == "entry") "font_google" else "font_$reason", detail = entry)
 
     /** Czcionki motywu [label]: najpierw jego własna z manifestu; te, których nie ma ani w pluginie, ani w aplikacji, znikają z listy. */
-    fun knownFonts(label: String, d: ThemeJson.Data, m: PluginManifest, env: PluginEnv): ThemeJson.Data = m.themeFonts[label].let { own ->
+    fun knownFonts(label: String, d: ThemeJson.Data, m: ExtensionManifest, env: ExtensionEnv): ThemeJson.Data = m.themeFonts[label].let { own ->
         d.withFonts((listOfNotNull(own) + d.fonts.filter { it != own && (it == ThemeFonts.EDITOR || it in m.fonts || it in env.builtinFonts) }).take(ThemeJson.MAX_FONTS + 1))
     }
 
     /**
      * Walidacja rozpakowanego katalogu; [trusted] = plugin z APK (może mieć zastrzeżone id, `canRemove` i `canDisable`). Błędny element jest pomijany
-     * ([PluginContent.problems]); gdy nie zostaje żaden – błąd pierwszego. Limity, niedozwolone nazwy i zajęte składnie odrzucają całość.
+     * ([ExtensionContent.problems]); gdy nie zostaje żaden – błąd pierwszego. Limity, niedozwolone nazwy i zajęte składnie odrzucają całość.
      */
-    fun check(dir: File, env: PluginEnv, trusted: Boolean = false): PluginContent {
+    fun check(dir: File, env: ExtensionEnv, trusted: Boolean = false): ExtensionContent {
         val mf = File(dir, MANIFEST)
-        if (!mf.isFile) throw PluginError("manifest_missing")
-        var m = PluginManifest.parse(text(mf, MAX_MANIFEST, "manifest", MANIFEST), trusted)
-        if (!trusted && m.id in env.reservedIds) throw PluginError("reserved")
+        if (!mf.isFile) throw ExtensionError("manifest_missing")
+        var m = ExtensionManifest.parse(text(mf, MAX_MANIFEST, "manifest", MANIFEST), trusted)
+        if (!trusted && m.id in env.reservedIds) throw ExtensionError("reserved")
         limit(m.themes.size <= MAX_THEMES, "themes")
         limit(m.syntax.size <= CustomModes.MAX_MODES, "syntax")
         val files = m.files()
         limit(files.count { it.startsWith("fonts/") } <= MAX_FONTS, "fonts")
-        val problems = LinkedHashMap<String, PluginError>()
-        fun skip(key: String, e: PluginError) { problems[key] = e; m = m.without(setOf(key)) }
+        val problems = LinkedHashMap<String, ExtensionError>()
+        fun skip(key: String, e: ExtensionError) { problems[key] = e; m = m.without(setOf(key)) }
         for ((field, items) in listOf("themes" to m.themes, "fonts" to m.fonts.filterValues { !GoogleFonts.remote(it) }, "syntax" to m.syntax,
             "snippets" to m.snippets, "blocks" to m.blocks))
-            for ((label, file) in items) if (!File(dir, "$field/$file").isFile) skip("$field/$label", PluginError("file_missing", "$field/$file"))
+            for ((label, file) in items) if (!File(dir, "$field/$file").isFile) skip("$field/$label", ExtensionError("file_missing", "$field/$file"))
         for ((label, e) in badFonts(m)) skip("fonts/$label", e)
         for ((label, file) in m.fonts) if (!GoogleFonts.remote(file)) {
             val path = "fonts/$file"
             limit(File(dir, path).length() <= MAX_FONT_BYTES, "font_size", path)
-            if (!env.fontOk(File(dir, path))) skip("fonts/$label", PluginError("font_bad", path))
+            if (!env.fontOk(File(dir, path))) skip("fonts/$label", ExtensionError("font_bad", path))
         }
 
         val themes = LinkedHashMap<String, ThemeJson.Data>()
         for ((label, file) in m.themes) {
             val path = "themes/$file"
             val data = ThemeJson.parse(text(File(dir, path), MAX_THEME_BYTES, "theme_size", path))
-            if (data == null) { skip("themes/$label", PluginError("theme_bad", path)); continue }
+            if (data == null) { skip("themes/$label", ExtensionError("theme_bad", path)); continue }
             val known = knownFonts(label, data, m, env)
-            for (f in data.fonts - known.fonts.toSet()) if ("fonts/$f" !in problems) problems["fonts/$f"] = PluginError("font_unknown", path, f)
+            for (f in data.fonts - known.fonts.toSet()) if ("fonts/$f" !in problems) problems["fonts/$f"] = ExtensionError("font_unknown", path, f)
             themes[label] = known
         }
         val modes = LinkedHashMap<String, String>()
@@ -217,7 +217,7 @@ object PluginArchive {
         val checked = HashMap<String, CustomModes.Check>()
         while (true) {   // tryb korzystający z pominiętego też nie zadziała, więc po każdym błędzie od nowa
             modes.clear(); globs.clear()
-            try { requires = syntax(dir, m, env, modes, globs, badModes, checked); break } catch (e: PluginError) {
+            try { requires = syntax(dir, m, env, modes, globs, badModes, checked); break } catch (e: ExtensionError) {
                 if (e.key != "mode_bad") throw e
                 m.syntax.filterValues { "syntax/$it" == e.file }.keys.forEach { skip("syntax/$it", e) }
                 CustomModes.nameFrom(e.file.substringAfter('/'))?.let(badModes::add)
@@ -237,15 +237,15 @@ object PluginArchive {
                     SnippetData.parse(json, kind)
                 } catch (e: SnippetData.FormatException) {
                     val big = e.message == "import_fail_many" || e.message == "import_fail_big"
-                    if (big) throw PluginError("limit", path, "snippets")
-                    skip("$folder/$label", PluginError("snippets_bad", path, e.message ?: ""))
+                    if (big) throw ExtensionError("limit", path, "snippets")
+                    skip("$folder/$label", ExtensionError("snippets_bad", path, e.message ?: ""))
                     continue
                 } catch (e: StackOverflowError) {
-                    skip("$folder/$label", PluginError("snippets_bad", path))
+                    skip("$folder/$label", ExtensionError("snippets_bad", path))
                     continue
                 }
-                // błędne wpisy pomija też [PluginStore]; reszta pliku działa, więc klucz nie może go wskazywać
-                if (parsed.skipped > 0) problems["$path#"] = PluginError("snippets_bad", path, parsed.problems.firstOrNull() ?: "")
+                // błędne wpisy pomija też [ExtensionStore]; reszta pliku działa, więc klucz nie może go wskazywać
+                if (parsed.skipped > 0) problems["$path#"] = ExtensionError("snippets_bad", path, parsed.problems.firstOrNull() ?: "")
                 count += parsed.data.count()
                 total += parsed.data.count()
                 limit(total <= SnippetData.MAX_SNIPPETS, "snippets", path)
@@ -257,38 +257,38 @@ object PluginArchive {
         val counts = linkedMapOf("themes" to m.themes.size, "fonts" to m.publicFonts.size, "syntax" to m.syntax.size,
             "snippets" to snippets("snippets", m.snippets, SnippetData.KIND_EMMET), "blocks" to snippets("blocks", m.blocks, SnippetData.KIND_TEXT))
         if (problems.isNotEmpty() && counts.values.sum() == 0) throw problems.values.first()
-        return PluginContent(m, themes, modes, requires, counts, globs, problems)
+        return ExtensionContent(m, themes, modes, requires, counts, globs, problems)
     }
 
     /** Wypełnia [modes] i zwraca tryby wymagane spoza pluginu i aplikacji. */
-    private fun syntax(dir: File, m: PluginManifest, env: PluginEnv, modes: LinkedHashMap<String, String>,
+    private fun syntax(dir: File, m: ExtensionManifest, env: ExtensionEnv, modes: LinkedHashMap<String, String>,
                        globs: MutableMap<String, Pair<String, String>>, bad: Set<String>, checked: MutableMap<String, CustomModes.Check>): Set<String> {
         val otherModes = env.otherModes(m.id)
         val files = LinkedHashMap<String, File>()
         val delegates = HashMap<String, Set<String>>()
         for ((label, file) in m.syntax) {
             val path = "syntax/$file"
-            val name = CustomModes.nameFrom(file) ?: throw PluginError("name_bad", path)
-            if (name in env.builtinModes) throw PluginError("mode_builtin", path, name)
-            otherModes[name]?.let { throw PluginError("mode_taken", path, it) }
-            if (name in modes) throw PluginError("mode_duplicate", path, name)
+            val name = CustomModes.nameFrom(file) ?: throw ExtensionError("name_bad", path)
+            if (name in env.builtinModes) throw ExtensionError("mode_builtin", path, name)
+            otherModes[name]?.let { throw ExtensionError("mode_taken", path, it) }
+            if (name in modes) throw ExtensionError("mode_duplicate", path, name)
             val f = File(dir, path)
             limit(f.length() <= CustomModes.MAX_BYTES, "syntax_size", path)
             val bytes = f.readBytes()
             val result = checked.getOrPut(file) { CustomModes.validate(bytes) }
-            if (!result.ok) throw PluginError("mode_bad", path, result.errors.first())
+            if (!result.ok) throw ExtensionError("mode_bad", path, result.errors.first())
             modes[name] = label
             files[name] = f
             globs[name] = result.props["filenameGlob"].orEmpty() to result.props["firstlineGlob"].orEmpty()
             delegates[name] = delegated(bytes)
-            delegates.getValue(name).firstOrNull { it in bad }?.let { throw PluginError("mode_bad", path, "→ $it") }
+            delegates.getValue(name).firstOrNull { it in bad }?.let { throw ExtensionError("mode_bad", path, "→ $it") }
         }
         fun external(name: String) = delegates.getValue(name).filter { it !in modes && it !in env.builtinModes }
         // silnik nie wczyta trybu bez zależności (także pośredniej, przez sąsiada z pluginu) – to nie błąd pluginu
         val unmet = modes.keys.filterTo(HashSet()) { n -> external(n).any { it !in otherModes } }
         while (modes.keys.filter { n -> n !in unmet && delegates.getValue(n).any { it in unmet } }.also { unmet.addAll(it) }.isNotEmpty()) {}
         val modeOk = env.modeOk()
-        for ((name, f) in files) if (name !in unmet) modeOk(f)?.let { throw PluginError("mode_bad", "syntax/${f.name}", it) }
+        for ((name, f) in files) if (name !in unmet) modeOk(f)?.let { throw ExtensionError("mode_bad", "syntax/${f.name}", it) }
         return modes.keys.flatMapTo(LinkedHashSet()) { external(it) }
     }
 
@@ -311,8 +311,8 @@ object PluginArchive {
         return out
     }
 
-    /** Eksport: manifest.json i pliki z [PluginManifest.files]; [out] zamyka wywołujący. */
-    fun write(out: OutputStream, manifest: PluginManifest, open: (String) -> InputStream) {
+    /** Eksport: manifest.json i pliki z [ExtensionManifest.files]; [out] zamyka wywołujący. */
+    fun write(out: OutputStream, manifest: ExtensionManifest, open: (String) -> InputStream) {
         val zip = ZipOutputStream(out)
         zip.putNextEntry(ZipEntry(MANIFEST))
         zip.write(manifest.toJson().toByteArray())

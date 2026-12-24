@@ -1,6 +1,6 @@
 package com.code.ide.theme
 
-import com.code.ide.plugin.Plugins
+import com.code.ide.extension.Extensions
 import com.code.ide.util.AppLog
 import android.content.Context
 import java.io.File
@@ -41,7 +41,7 @@ object ThemeIO {
         val d = theme.data(clean(name), clean(author))
         val own = ThemeRef.ownId(theme.ref)
         if (own != null) Theme.write(file(context, own), d)
-        else Plugins.parseRef(theme.ref)?.let { (id, key) -> Plugins.store(context).setTheme(id, key, d) }
+        else Extensions.parseRef(theme.ref)?.let { (id, key) -> Extensions.store(context).setTheme(id, key, d) }
     }
 
     /** Usuwa motyw własny (z jego czcionkami) albo motyw z pluginu; tylko [Theme.canEdit]. */
@@ -50,7 +50,7 @@ object ThemeIO {
         val own = ThemeRef.ownId(theme.ref)
         return store {
             if (own != null) file(context, own).delete()
-            else Plugins.parseRef(theme.ref)?.let { (id, key) -> Plugins.store(context).setTheme(id, key, null) }
+            else Extensions.parseRef(theme.ref)?.let { (id, key) -> Extensions.store(context).setTheme(id, key, null) }
         }.also { if (own != null) ThemeFonts.deleteUnused(context, theme.getFonts().mapNotNull(com.code.ide.util.GoogleFonts::parse)) }
     }
 
@@ -58,9 +58,9 @@ object ThemeIO {
      * Motywy z rozszerzeń są od 3.6.0 tylko do kopiowania ([ThemeJson.Data.canEdit]): kolory zmienione wcześniej (albo przed aktualizacją, która
      * wyłączyła edycję) stają się motywem własnym, wybranym, gdy wybrany był tamten.
      */
-    fun keepEdits(context: Context) = try { Plugins.store(context).moveEdits { id, key, d ->
+    fun keepEdits(context: Context) = try { Extensions.store(context).moveEdits { id, key, d ->
         val ref = create(context, if (d.name == null) ThemeJson.Data(key, -1, d.background, d.colors, d.author, d.fonts) else d)
-        if (ref != null && ThemeRef.selected(context) == Plugins.ref(id, key)) ThemeRef.select(context, ref)
+        if (ref != null && ThemeRef.selected(context) == Extensions.ref(id, key)) ThemeRef.select(context, ref)
         ref != null
     } } catch (e: IOException) { AppLog.e("ThemeIO", "zmienione motywy", e) }
 
@@ -79,7 +79,7 @@ object ThemeIO {
 
     /** Kolory do „Przywróć kolory”: motywu domyślnego, gdy własny z niego powstał ([Theme.base] 0), albo oryginału z pluginu; null = brak. */
     fun origin(context: Context, theme: Theme): ThemeJson.Data? {
-        Plugins.parseRef(theme.ref)?.let { (id, key) -> return Plugins.store(context).find(id)?.content?.themes?.get(key) }
+        Extensions.parseRef(theme.ref)?.let { (id, key) -> return Extensions.store(context).find(id)?.content?.themes?.get(key) }
         return if (theme.base == 0) Theme.app(context).data(null, null) else null
     }
 }

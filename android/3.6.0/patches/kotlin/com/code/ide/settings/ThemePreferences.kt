@@ -10,8 +10,8 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import com.code.ide.plugin.PluginExportActivity
-import com.code.ide.plugin.Plugins
+import com.code.ide.extension.ExtensionExportActivity
+import com.code.ide.extension.Extensions
 import com.code.ide.theme.EditTheme
 import com.code.ide.theme.Theme
 import com.code.ide.theme.ThemeCard
@@ -50,7 +50,7 @@ open class ThemePreferences : Screen() {
             mode == EDIT && ref != null -> openTheme(ref)
             else -> showThemes()
         }
-        if (mode != CREATE) Plugins.watch(this) { if (theme == null) showThemes() }   // otwarty edytor zostaje
+        if (mode != CREATE) Extensions.watch(this) { if (theme == null) showThemes() }   // otwarty edytor zostaje
     }
 
     // otwarty motyw przetrwa odtworzenie aktywności
@@ -225,7 +225,7 @@ open class ThemePreferences : Screen() {
         val declared = ThemeFonts.entries(fonts)
         val public = FontPicker.shared(this)
         val values = public.mapNotNull { it.value }
-        fun shared(entry: String) = ThemeFonts.shared(entry, values) { Plugins.fontNamed(this, it) }
+        fun shared(entry: String) = ThemeFonts.shared(entry, values) { Extensions.fontNamed(this, it) }
         // na liście tylko czcionki motywu, których można użyć: niepobrane (Google) i nieistniejące wpisy są ukryte
         val own = declared.filter { shared(it) == null }.filter { entry ->
             FontUtils.spec(this, entry)?.let { com.code.ide.util.GoogleFonts.typeface(this, it) != null }
@@ -246,7 +246,7 @@ open class ThemePreferences : Screen() {
 
     /** „Eksportuj jako plugin” czyta zapisany motyw, więc niezapisane zmiany wymagają najpierw zapisu. */
     private fun export(t: Theme, editor: EditTheme) {
-        fun open() = startActivity(Intent(this, PluginExportActivity::class.java).putExtra(PluginExportActivity.EXTRA_ONLY, t.ref))
+        fun open() = startActivity(Intent(this, ExtensionExportActivity::class.java).putExtra(ExtensionExportActivity.EXTRA_ONLY, t.ref))
         if (!dirty) { open(); return }
         AppUi.confirm(this, null, t("plugin_export_save_first"), t("generic_save"), danger = false) {
             if (ThemeIO.save(this, t, editor.name(), editor.author())) { dirty = false; open() }

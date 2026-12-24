@@ -139,7 +139,7 @@ object EditorController {
         EditorDocs.save(a)
         EditorToolbar.tabs(a)
         ReadOnlyGuard.apply(a)
-        com.code.ide.plugin.BaseSyntax.notice(a)
+        com.code.ide.extension.BaseSyntax.notice(a)
     }
 
     private fun int(s: String?, default: Int): Int = s?.trim()?.toIntOrNull() ?: default

@@ -96,8 +96,8 @@ object FontUtils {
     /** Plik czcionki pluginu, wpis `google:…` albo null (inna czcionka). */
     private fun pluginSource(context: Context, name: String): Any? = when {
         name == FontTypes.DroidSans || name in index(context) -> null
-        name.startsWith(com.code.ide.plugin.Plugins.PREFIX) -> com.code.ide.plugin.Plugins.fontSource(context, name)
-        else -> com.code.ide.plugin.Plugins.fontNamed(context, name)?.let { com.code.ide.plugin.Plugins.fontSource(context, it) }
+        name.startsWith(com.code.ide.extension.Extensions.PREFIX) -> com.code.ide.extension.Extensions.fontSource(context, name)
+        else -> com.code.ide.extension.Extensions.fontNamed(context, name)?.let { com.code.ide.extension.Extensions.fontSource(context, it) }
     }
 
     /** Czcionka Google do pobrania dla nazwy z ustawień albo wpisu motywu; null, gdy to zwykła czcionka. */

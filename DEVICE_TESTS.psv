@@ -12,3 +12,4 @@
 11|ok|3.6.0|Pomoc|Strona główna „New in 3.6.0” i opis canEdit/canCopy w Settings → Your own extension
 12|ok|3.6.0|Motywy|Własny motyw z ręcznie wpisanym "canEdit": false i "canCopy": false: od razu po zapisaniu pliku nie ma go w Edytuj motyw ani na liście Na podstawie; można go wybrać i wyeksportować (Rozszerzenia → Eksportuj jako rozszerzenie)
 13|ok|3.6.0|Motywy|Plik własnego motywu z błędem JSON (np. bez przecinka): Wybierz motyw i Edytuj motyw pokazują nazwę pliku i linię
+14|n|3.6.0|Rozszerzenia|Po aktualizacji ze starszej wersji: zainstalowane rozszerzenia, wybrany motyw i czcionka oraz repozytoria zostają; Rozszerzenia, Przeglądaj, Repozytoria i Eksportuj jako rozszerzenie otwierają się

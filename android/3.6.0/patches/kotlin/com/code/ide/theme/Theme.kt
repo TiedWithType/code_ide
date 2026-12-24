@@ -3,7 +3,7 @@ package com.code.ide.theme
 
 import com.code.ide.util.AppLog
 import android.content.Context
-import com.code.ide.plugin.Plugins
+import com.code.ide.extension.Extensions
 import com.code.ide.syntax.ModeCatalogHandler
 import com.code.ide.syntax.ModeProvider
 import com.code.ide.syntax.XMLUtilities
@@ -86,14 +86,14 @@ class Theme private constructor(val ref: String, val name: String, val author: S
         @JvmStatic
         @Synchronized
         fun plugins(context: Context): List<Theme> {
-            val store = Plugins.store(context)
+            val store = Extensions.store(context)
             val generation = store.generation
             if (pluginsAt != generation) {
                 plugins = store.list().filter { it.active }.flatMap { p ->
                     p.themes().map { (key, d) ->
-                        val fonts = d.fonts.map { Plugins.themeFont(p, it) }
+                        val fonts = d.fonts.map { Extensions.themeFont(p, it) }
                         val name = if (d.canEdit == true && p.state.themes[key] != null) d.name ?: key else key   // nazwa zmieniona w edytorze motywu
-                        Theme(Plugins.ref(p.id, key), name, d.author ?: p.manifest.author,
+                        Theme(Extensions.ref(p.id, key), name, d.author ?: p.manifest.author,
                             ThemeJson.Data(d.name, -1, d.background, d.colors, d.author, fonts, d.canEdit, d.canCopy), p.manifest.name)
                     }
                 }
@@ -114,7 +114,7 @@ class Theme private constructor(val ref: String, val name: String, val author: S
 
         /** Wybrany motyw edytora; gdy go nie ma (usunięty, wyłączony plugin) – domyślny. */
         @JvmStatic
-        fun current(context: Context): Theme = ThemeRef.selected(context).let { find(context, it) ?: Plugins.movedTheme(it)?.let { ref -> find(context, ref) } } ?: app(context)
+        fun current(context: Context): Theme = ThemeRef.selected(context).let { find(context, it) ?: Extensions.movedTheme(it)?.let { ref -> find(context, ref) } } ?: app(context)
 
         @JvmStatic
         fun ownIds(context: Context): List<String> = own(context).mapNotNull { ThemeRef.ownId(it.ref) }

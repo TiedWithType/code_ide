@@ -6,7 +6,7 @@ import android.net.Uri
 
 /**
  * IMPORT1: jedno miejsce na wybór pliku (SAF) i miejsca eksportu. Aktywność bez widoków; pochodne
- * (PluginsActivity, PluginExportActivity) wołają [pickFile] / [createFile] i dostają wynik w [onPicked] /
+ * (ExtensionsActivity, ExtensionExportActivity) wołają [pickFile] / [createFile] i dostają wynik w [onPicked] /
  * [onCreated]; logika formatów zostaje w klasach domenowych.
  */
 abstract class FileTransferActivity : Screen() {

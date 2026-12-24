@@ -19,7 +19,7 @@ record untested device checks explicitly.
   `catalog` names have no hyphens, sorted A–Z; `LABEL` = real name shown in the syntax picker (no LABEL = helper mode, hidden).
 - `extensions/<group>/<name>/` — extensions as plain folders, `extensions/template/` (placeholders), hand-written `extensions/config.json`; the in-app browser reads the signed
   `extensions/files.json` from `main`; on `main` `.github/workflows/extensions.yml` signs with the secrets `CODE_IDE_KEY`/`CODE_IDE_CERT`, locally after each change (raise `version` in the manifest; it also rebuilds `pack.bin`) `python3 -I extensions/sign.py --key PATH` (private key of `extensions/code_ide.crt`, never in
-  the repo), host test `RepoPlugins` compares them (sign before a release push). Never document the manifest field that makes a plugin built-in. `docs/` — screenshots, `examples/`, one old ZIP address.
+  the repo), host test `RepoExtensions` compares them (sign before a release push). Never document the manifest field that makes a plugin built-in. `docs/` — screenshots, `examples/`, one old ZIP address.
 
 ## Tools (once per session, ~20 s)
 

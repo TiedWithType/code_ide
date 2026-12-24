@@ -1,4 +1,4 @@
-package com.code.ide.plugin
+package com.code.ide.extension
 
 import com.code.ide.util.GoogleFonts
 import org.json.JSONArray
@@ -9,17 +9,17 @@ import java.security.MessageDigest
 import java.util.Locale
 
 /** Powód odrzucenia pluginu: [key] tekstu, [file] którego dotyczy, [detail] (pole, limit, nazwa). */
-class PluginError(val key: String, val file: String = "", val detail: String = "") : java.io.IOException(key)
+class ExtensionError(val key: String, val file: String = "", val detail: String = "") : java.io.IOException(key)
 
 /**
  * manifest.json rozszerzenia: każde pole elementów to lista `{ "name", "source" }`, a motyw może mieć własną czcionkę `font`. W mapach: nazwa → goła nazwa pliku (bez folderu) albo wpis `google:`/`nerdfonts:`.
  */
-class PluginManifest(
+class ExtensionManifest(
     val name: String,
     val author: String,
     val version: String,
     val description: String,
-    /** false tylko w pluginach z APK; widoki i magazyn czytają [PluginStore.Flags] */
+    /** false tylko w pluginach z APK; widoki i magazyn czytają [ExtensionStore.Flags] */
     val canRemove: Boolean,
     val canDisable: Boolean,
     val themes: Map<String, String>,
@@ -44,13 +44,13 @@ class PluginManifest(
     val empty: Boolean get() = themes.isEmpty() && fonts.isEmpty() && syntax.isEmpty() && snippets.isEmpty() && blocks.isEmpty()
 
     /** Bez elementów [skip]: `<pole>/<nazwa>`; czcionka motywu znika razem z ostatnim motywem, który jej używa. */
-    fun without(skip: Set<String>): PluginManifest {
+    fun without(skip: Set<String>): ExtensionManifest {
         if (skip.isEmpty()) return this
         fun map(field: String, m: Map<String, String>) = m.filterKeys { "$field/$it" !in skip }
         val themes = map("themes", themes)
         val own = themeFonts.filter { (theme, font) -> theme in themes && "fonts/$font" !in skip }
         val fonts = map("fonts", fonts).filterKeys { it !in hidden || it in own.values }
-        return PluginManifest(name, author, version, description, canRemove, canDisable, themes, fonts, map("syntax", syntax),
+        return ExtensionManifest(name, author, version, description, canRemove, canDisable, themes, fonts, map("syntax", syntax),
             map("snippets", snippets), map("blocks", blocks), own, hidden intersect fonts.keys)
     }
 
@@ -95,21 +95,21 @@ class PluginManifest(
         internal fun visible(s: String) = s.replace(SPACES, " ").replace(HIDDEN, "").replace(SPACES, " ").trim()
 
         private fun clean(value: Any?, field: String, max: Int, required: Boolean = true): String {
-            if (value !is String) throw PluginError("manifest_bad", detail = field)
+            if (value !is String) throw ExtensionError("manifest_bad", detail = field)
             val s = visible(value)
-            if (s.length > max || required && s.isEmpty()) throw PluginError("manifest_bad", detail = field)
+            if (s.length > max || required && s.isEmpty()) throw ExtensionError("manifest_bad", detail = field)
             return s
         }
 
         private fun fileName(value: String, folder: String, vararg extensions: String): String {
             val n = value.removePrefix("$folder/")
             if (n.isEmpty() || n.length > MAX_FILE_NAME || n.startsWith(".") || ".." in n || n.any { it == '/' || it == '\\' } || HIDDEN.containsMatchIn(n))
-                throw PluginError("name_bad", value)
-            if (n.substringAfterLast('.', "").lowercase(Locale.ROOT) !in extensions) throw PluginError("file_type", "$folder/$n")
+                throw ExtensionError("name_bad", value)
+            if (n.substringAfterLast('.', "").lowercase(Locale.ROOT) !in extensions) throw ExtensionError("file_type", "$folder/$n")
             return n
         }
 
-        private fun bad(field: String): Nothing = throw PluginError("manifest_bad", detail = field)
+        private fun bad(field: String): Nothing = throw ExtensionError("manifest_bad", detail = field)
 
         /** Pole [field]: nazwa → plik; [each] dostaje cały wpis. Brak `name` – tylko, gdy [unnamed]. */
         private fun items(o: JSONObject, field: String, unnamed: Boolean = false, each: (String, JSONObject) -> Unit = { _, _ -> }, file: (String) -> String): Map<String, String> {
@@ -132,7 +132,7 @@ class PluginManifest(
             return out
         }
 
-        /** Wpis czcionki sprawdza [PluginArchive.check]. */
+        /** Wpis czcionki sprawdza [ExtensionArchive.check]. */
         private fun font(value: String) = GoogleFonts.entry(value.trim()) ?: fileName(value, "fonts", "ttf", "otf", "ttc")
 
         /** Nazwa czcionki podanej tylko przez motyw. */
@@ -142,14 +142,14 @@ class PluginManifest(
         }
 
         /** [trusted] = plugin z APK; tylko jego `canRemove` i `canDisable` są czytane (obcy nie może zablokować swojego usunięcia ani wyłączenia). */
-        fun parse(text: String, trusted: Boolean = false): PluginManifest {
+        fun parse(text: String, trusted: Boolean = false): ExtensionManifest {
             val o = try {
                 JSONTokener(text.removePrefix("\uFEFF")).nextValue() as? JSONObject
             } catch (e: JSONException) {
                 null
             } catch (e: StackOverflowError) {
                 null
-            } ?: throw PluginError("manifest_bad", detail = "json")
+            } ?: throw ExtensionError("manifest_bad", detail = "json")
             val name = clean(o.opt("name"), "name", MAX_NAME)
             val author = clean(o.opt("author"), "author", MAX_NAME)
             val v = o.opt("version")
@@ -166,13 +166,13 @@ class PluginManifest(
                         ?: fontLabel(source, fonts.keys).also { fonts[it] = source; hidden.add(it) }
                 }
             }) { fileName(it, "themes", "json") }
-            val m = PluginManifest(
+            val m = ExtensionManifest(
                 name, author, version, description, allowed("canRemove"), allowed("canDisable"), themes, fonts,
                 items(o, "syntax") { fileName(it, "syntax", "xml") },
                 items(o, "snippets", unnamed = true) { fileName(it, "snippets", "json") }, items(o, "blocks", unnamed = true) { fileName(it, "blocks", "json") },
                 themeFonts, hidden,
             )
-            if (m.empty) throw PluginError("manifest_empty")
+            if (m.empty) throw ExtensionError("manifest_empty")
             return m
         }
 

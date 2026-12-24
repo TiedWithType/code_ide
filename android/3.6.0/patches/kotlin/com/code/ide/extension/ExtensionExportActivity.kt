@@ -1,4 +1,4 @@
-package com.code.ide.plugin
+package com.code.ide.extension
 
 import android.app.AlertDialog
 import android.net.Uri
@@ -33,7 +33,7 @@ import java.io.IOException
  * „Eksportuj jako plugin”: dane pluginu i wybór własnych elementów. ZIP powstaje i jest sprawdzany w pamięci podręcznej, dopiero potem
  * system pyta o miejsce zapisu – odrzucony eksport nie zostawia pustego pliku. Extra [EXTRA_ONLY] = zaznaczony tylko ten motyw.
  */
-class PluginExportActivity : FileTransferActivity() {
+class ExtensionExportActivity : FileTransferActivity() {
     private lateinit var name: EditText
     private lateinit var author: EditText
     private lateinit var version: EditText
@@ -78,10 +78,10 @@ class PluginExportActivity : FileTransferActivity() {
         else {
             val theme = themes.firstOrNull { it.ref == only }
             fun value(key: String, initial: String?) = state?.getString(key) ?: initial.orEmpty()
-            name = field(content, "name", PluginExport.MAX_NAME, value(STATE_NAME, theme?.name))
-            author = field(content, "author", PluginExport.MAX_NAME, value(STATE_AUTHOR, prefs().getString(PREF_AUTHOR, null) ?: theme?.author))
-            version = field(content, "version", PluginExport.MAX_VERSION, value(STATE_VERSION, "1.0"))
-            description = field(content, "description", PluginExport.MAX_DESCRIPTION, value(STATE_DESCRIPTION, null), lines = 4)
+            name = field(content, "name", ExtensionExport.MAX_NAME, value(STATE_NAME, theme?.name))
+            author = field(content, "author", ExtensionExport.MAX_NAME, value(STATE_AUTHOR, prefs().getString(PREF_AUTHOR, null) ?: theme?.author))
+            version = field(content, "version", ExtensionExport.MAX_VERSION, value(STATE_VERSION, "1.0"))
+            description = field(content, "description", ExtensionExport.MAX_DESCRIPTION, value(STATE_DESCRIPTION, null), lines = 4)
             content.addView(sections)
             missing = state?.getStringArrayList(STATE_MISSING) ?: missing
             button = Ui.button(this, t("action"), AppUi.BTN_PRIMARY) { export() }.also { root.addView(AppUi.bottomBar(this, it)) }
@@ -138,8 +138,8 @@ class PluginExportActivity : FileTransferActivity() {
     private fun export() {
         val fields = mapOf("name" to name, "author" to author, "version" to version, "description" to description)
         val head = try {
-            PluginExport.header(name.text.toString(), author.text.toString(), version.text.toString(), description.text.toString())
-        } catch (e: PluginError) {
+            ExtensionExport.header(name.text.toString(), author.text.toString(), version.text.toString(), description.text.toString())
+        } catch (e: ExtensionError) {
             val edit = fields[e.detail] ?: return show(message(e))
             edit.error = t("err_field")
             edit.requestFocus()
@@ -147,7 +147,7 @@ class PluginExportActivity : FileTransferActivity() {
         }
         if (checked.isEmpty()) { toast(t("none")); return }
         prefs().edit().putString(PREF_AUTHOR, head.author).apply()
-        val items = PluginExport.Items(
+        val items = ExtensionExport.Items(
             themes.filter { THEME + it.ref in checked }.map { it.data(it.name, it.author) },
             snippets.takeIf { SNIPPETS in checked }, snippets.takeIf { BLOCKS in checked })
         busy(true)
@@ -156,16 +156,16 @@ class PluginExportActivity : FileTransferActivity() {
         Thread({
             val result: Any = try {
                 val builtin = FontUtils.builtinNames(app)
-                val built = PluginExport.build(head, items, builtin) { entry ->
-                    PluginExport.fontSource(entry, builtin) { n ->
-                        (if (n.startsWith(Plugins.PREFIX)) n else Plugins.fontNamed(app, n))?.let { Plugins.fontSource(app, it) }
+                val built = ExtensionExport.build(head, items, builtin) { entry ->
+                    ExtensionExport.fontSource(entry, builtin) { n ->
+                        (if (n.startsWith(Extensions.PREFIX)) n else Extensions.fontNamed(app, n))?.let { Extensions.fontSource(app, it) }
                     }
                 }
-                PluginExport.write(built, target, PluginEnv(ModeProvider.instance.names(false), { emptyMap() }, builtin.toSet(),
-                    Plugins.store(app).list().filter { it.flags.builtin }.mapTo(HashSet()) { it.id },
+                ExtensionExport.write(built, target, ExtensionEnv(ModeProvider.instance.names(false), { emptyMap() }, builtin.toSet(),
+                    Extensions.store(app).list().filter { it.flags.builtin }.mapTo(HashSet()) { it.id },
                     { CustomFonts.valid(app, it) }, { CustomModes.trial(app) }))
                 built
-            } catch (e: PluginError) {
+            } catch (e: ExtensionError) {
                 e
             } catch (e: IOException) {
                 AppLog.e("CodeIDE", "eksport pluginu", e)
@@ -175,15 +175,15 @@ class PluginExportActivity : FileTransferActivity() {
                 if (isFinishing || isDestroyed) { target.delete(); return@runOnUiThread }
                 busy(false)
                 when (result) {
-                    is PluginExport.Built -> {
+                    is ExtensionExport.Built -> {
                         missing = ArrayList(result.missing)
                         if (!createFile(REQUEST, fileName(head.name), "application/zip")) { target.delete(); show(t("err_save")) }
                     }
-                    is PluginError -> show(message(result))
+                    is ExtensionError -> show(message(result))
                     else -> show(t("err_save"))
                 }
             }
-        }, "PluginExport").start()
+        }, "ExtensionExport").start()
     }
 
     private fun busy(on: Boolean) { button?.let { it.isEnabled = !on; it.alpha = if (on) 0.5f else 1f } }
@@ -210,18 +210,18 @@ class PluginExportActivity : FileTransferActivity() {
                     else -> show(t("done") + "\n" + t("missing", missing.joinToString(", ")))
                 }
             }
-        }, "PluginExportWrite").start()
+        }, "ExtensionExportWrite").start()
     }
 
     /** Powód odrzucenia po ludzku; nieprzewidziany – klucz z plikiem i szczegółem. */
-    private fun message(e: PluginError): String = when (e.key) {
+    private fun message(e: ExtensionError): String = when (e.key) {
         "reserved" -> t("err_reserved")
         "limit" -> when (e.detail) {
-            "themes" -> t("limit_themes", PluginArchive.MAX_THEMES)
-            "fonts" -> t("limit_fonts", PluginArchive.MAX_FONTS)
-            "font_size" -> t("limit_font_size", e.file.substringAfter('/'), PluginArchive.MAX_FONT_BYTES shr 20)
+            "themes" -> t("limit_themes", ExtensionArchive.MAX_THEMES)
+            "fonts" -> t("limit_fonts", ExtensionArchive.MAX_FONTS)
+            "font_size" -> t("limit_font_size", e.file.substringAfter('/'), ExtensionArchive.MAX_FONT_BYTES shr 20)
             "snippets", "snippets_size", "snippets_total" -> t("limit_snippets", SnippetData.MAX_SNIPPETS)
-            else -> t("limit_size", PluginArchive.MAX_ZIP shr 20)
+            else -> t("limit_size", ExtensionArchive.MAX_ZIP shr 20)
         }
         "font_bad" -> t("err_font", e.file.substringAfter('/'))
         "manifest_empty" -> t("none")

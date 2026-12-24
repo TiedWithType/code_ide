@@ -1,7 +1,7 @@
-package com.code.ide.plugin
+package com.code.ide.extension
 
 /** Zależności między pluginami: kto dostarcza i czego wymaga (nazwy trybów składni). */
-object PluginGraph {
+object ExtensionGraph {
     class Node(val id: String, val enabled: Boolean, val provides: Set<String>, val requires: Set<String>)
 
     /**

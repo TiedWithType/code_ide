@@ -1,4 +1,4 @@
-package com.code.ide.plugin
+package com.code.ide.extension
 
 import android.app.Activity
 import android.app.AlertDialog
@@ -20,10 +20,10 @@ object BaseSyntax {
         if (checked || a.isFinishing) return
         checked = true
         val mark = File(a.cacheDir, MARK)
-        if (mark.exists() || Plugins.store(a).find(PluginManifest.idOf(Plugins.AUTHOR, NAME)) != null) return
+        if (mark.exists() || Extensions.store(a).find(ExtensionManifest.idOf(Extensions.AUTHOR, NAME)) != null) return
         try { mark.createNewFile() } catch (e: IOException) { AppLog.w("CodeIDE", MARK, e) }
         AppUi.show(AlertDialog.Builder(a).setTitle(AppUi.text(a, "base_syntax_title")).setMessage(AppUi.text(a, "base_syntax_message"))
-            .setPositiveButton(AppUi.text(a, "base_syntax_show")) { _, _ -> PluginCatalogActivity.open(a, NAME) }
+            .setPositiveButton(AppUi.text(a, "base_syntax_show")) { _, _ -> ExtensionCatalogActivity.open(a, NAME) }
             .setNegativeButton(android.R.string.ok, null))
     }
 }

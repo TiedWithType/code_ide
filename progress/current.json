@@ -36,5 +36,10 @@
   "done": true,
   "source": "owner 2026-12-24"
  },
+ "step_7": {
+  "desc": "EXT-NAMES: klasy Plugin* i pakiet plugin → Extension*, extension; zapisane nazwy bez zmian",
+  "done": true,
+  "source": "owner 2026-12-24"
+ },
  "progress": 100
 }

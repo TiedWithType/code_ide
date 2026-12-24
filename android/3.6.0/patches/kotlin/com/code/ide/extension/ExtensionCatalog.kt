@@ -1,4 +1,4 @@
-package com.code.ide.plugin
+package com.code.ide.extension
 
 import com.code.ide.syntax.CompiledXml
 import com.code.ide.syntax.CustomModes
@@ -22,23 +22,23 @@ import java.util.zip.ZipOutputStream
  * "types", "path", "pack": SHA-256 pack.bin, "size": jego rozmiar, "files": {ścieżka: SHA-256}}]}` (`pack` od 3.4.0, wtedy `files` zbędne). Tworzy go i podpisuje extensions/sign.py z ręcznie pisanego config.json i manifestów podfolderów
  * (opis: extensions/README.md). [parse] nic nie pobiera i pomija błędne wpisy, żeby jeden nie ukrył reszty. [address] to adres config.json.
  */
-class PluginCatalog(val address: String, val name: String, val entries: List<Entry>, /** błędne albo powtórzone wpisy */ val skipped: Int,
+class ExtensionCatalog(val address: String, val name: String, val entries: List<Entry>, /** błędne albo powtórzone wpisy */ val skipped: Int,
                     val description: String = "", /** tekst autora, tylko do pokazania – niczego nie dowodzi */ val signature: String = "",
                     /** Rośnie z każdym podpisem (sign.py); 0 = spis go nie ma. */ val serial: Long = 0) {
     /** Nazwa do pokazania na liście: obce repozytorium, które w nazwie podaje się za Code IDE, widać pod adresem. */
     fun title(official: Boolean): String =
-        if (!official && name.filter { it.isLetterOrDigit() }.contains(Plugins.AUTHOR.filter { it.isLetterOrDigit() }, true)) label(address) else name
+        if (!official && name.filter { it.isLetterOrDigit() }.contains(Extensions.AUTHOR.filter { it.isLetterOrDigit() }, true)) label(address) else name
 
     /** [version] pusta = repozytorium jej nie podaje (bez śledzenia aktualizacji); [author] także z config.json, gdy manifest go nie ma. */
     class Entry(val name: String, val author: String, val version: String, val description: String, val types: Set<String>,
                 /** Pełny adres folderu pluginu. */ val url: String, /** Ścieżka w folderze → SHA-256 (małe litery); puste przy [pack]. */ val files: Map<String, String>,
                 /** SHA-256 pack.bin z folderu pluginu; pusty = repozytorium go nie ma, pliki pobierane osobno. */ val pack: String = "",
                 /** Rozmiar pack.bin podany w spisie, tylko do pokazania; 0 = brak. */ val size: Long = 0) {
-        val id: String = PluginManifest.idOf(author, name)
+        val id: String = ExtensionManifest.idOf(author, name)
         /** Podpisane jako Code IDE (porównanie jak w id). */
-        val official: Boolean get() = author.trim().equals(Plugins.AUTHOR, ignoreCase = true)
+        val official: Boolean get() = author.trim().equals(Extensions.AUTHOR, ignoreCase = true)
 
-        fun updates(installed: String?) = installed != null && version.isNotEmpty() && PluginManifest.compareVersions(version, installed) > 0
+        fun updates(installed: String?) = installed != null && version.isNotEmpty() && ExtensionManifest.compareVersions(version, installed) > 0
 
         /** Wszystkie słowa [query] w nazwie, autorze, opisie albo nazwie repozytorium. */
         fun matches(query: String, repository: String): Boolean {
@@ -47,21 +47,21 @@ class PluginCatalog(val address: String, val name: String, val entries: List<Ent
         }
 
         /**
-         * Składa ZIP dla [PluginArchive] z plików podanych przez [read] (adres, limit bajtów); każdy musi mieć SHA-256 ze spisu.
+         * Składa ZIP dla [ExtensionArchive] z plików podanych przez [read] (adres, limit bajtów); każdy musi mieć SHA-256 ze spisu.
          * Manifest bez autora dostaje autora ze spisu. Gdy jest [pack] – z jednego pack.bin.
          */
         fun zip(out: OutputStream, read: (String, Long) -> ByteArray) {
             if (pack.isNotEmpty()) {
-                val data = read("$url/$PACK", PluginArchive.MAX_ZIP)
-                if (PluginCert.sha256(data) != pack) throw PluginError("checksum", PACK)
+                val data = read("$url/$PACK", ExtensionArchive.MAX_ZIP)
+                if (ExtensionCert.sha256(data) != pack) throw ExtensionError("checksum", PACK)
                 return unpack(data, out)
             }
             val zip = ZipOutputStream(out)
-            var left = PluginArchive.MAX_ZIP
+            var left = ExtensionArchive.MAX_ZIP
             for ((path, sha) in files) {
-                var data = read(resolve("$url/", path)!!, minOf(left, PluginArchive.MAX_FONT_BYTES.toLong()))
+                var data = read(resolve("$url/", path)!!, minOf(left, ExtensionArchive.MAX_FONT_BYTES.toLong()))
                 left -= data.size
-                if (PluginCert.sha256(data) != sha) throw PluginError("checksum", path)
+                if (ExtensionCert.sha256(data) != sha) throw ExtensionError("checksum", path)
                 if (path == MANIFEST) data = withAuthor(data)
                 zip.putNextEntry(ZipEntry(path)); zip.write(data); zip.closeEntry()
             }
@@ -70,18 +70,18 @@ class PluginCatalog(val address: String, val name: String, val entries: List<Ent
 
         /**
          * pack.bin (sign.py): paczka [ModePack] skompresowana zlib w całości, składnie skompilowane ([CompiledXml]) – tu wracają do XML,
-         * więc [PluginArchive] sprawdza je tak samo jak z ZIP-a. Podpis nie znaczy, że dane są poprawne: autorem może być każdy.
+         * więc [ExtensionArchive] sprawdza je tak samo jak z ZIP-a. Podpis nie znaczy, że dane są poprawne: autorem może być każdy.
          */
         private fun unpack(data: ByteArray, out: OutputStream) {
-            fun <T> valid(read: () -> T): T = try { read() } catch (e: PluginError) { throw e } catch (e: Exception) { throw PluginError("pack_bad", PACK, e.message ?: "") }
-            val input = DataInputStream(PluginArchive.Limited(InflaterInputStream(data.inputStream()), PluginArchive.MAX_UNPACKED, "unpacked").buffered())
-            val entries = valid { ModePack.header(input, PluginArchive.MAX_ENTRIES) }
-            entries.groupBy { it.first }.values.firstOrNull { it.size > 1 }?.let { throw PluginError("zip_duplicate", it[0].first) }
+            fun <T> valid(read: () -> T): T = try { read() } catch (e: ExtensionError) { throw e } catch (e: Exception) { throw ExtensionError("pack_bad", PACK, e.message ?: "") }
+            val input = DataInputStream(ExtensionArchive.Limited(InflaterInputStream(data.inputStream()), ExtensionArchive.MAX_UNPACKED, "unpacked").buffered())
+            val entries = valid { ModePack.header(input, ExtensionArchive.MAX_ENTRIES) }
+            entries.groupBy { it.first }.values.firstOrNull { it.size > 1 }?.let { throw ExtensionError("zip_duplicate", it[0].first) }
             val zip = ZipOutputStream(out)
             zip.setLevel(Deflater.BEST_SPEED)   // plik tymczasowy
             for ((name, length) in entries) {
                 val mode = name.startsWith("syntax/")
-                if (length > if (mode) CustomModes.MAX_BYTES else PluginArchive.MAX_FONT_BYTES) throw PluginError("limit", name, if (mode) "syntax_size" else "unpacked")
+                if (length > if (mode) CustomModes.MAX_BYTES else ExtensionArchive.MAX_FONT_BYTES) throw ExtensionError("limit", name, if (mode) "syntax_size" else "unpacked")
                 val b = valid {
                     val raw = ByteArray(length).also { input.readFully(it) }
                     if (mode && CompiledXml.isCompiled(raw.inputStream().buffered())) CompiledXml.text(raw.inputStream(), CustomModes.MAX_BYTES).toByteArray() else raw
@@ -93,7 +93,7 @@ class PluginCatalog(val address: String, val name: String, val entries: List<Ent
 
         private fun withAuthor(manifest: ByteArray): ByteArray {
             val o = try { JSONTokener(String(manifest, Charsets.UTF_8).removePrefix("\uFEFF")).nextValue() as? JSONObject }
-                catch (e: JSONException) { null } catch (e: StackOverflowError) { null } ?: return manifest   // błąd pokaże PluginManifest.parse
+                catch (e: JSONException) { null } catch (e: StackOverflowError) { null } ?: return manifest   // błąd pokaże ExtensionManifest.parse
             return if (field(o, "author", Int.MAX_VALUE) != null) manifest else o.put("author", author).toString().toByteArray()
         }
     }
@@ -151,19 +151,19 @@ class PluginCatalog(val address: String, val name: String, val entries: List<Ent
                 (if (p[2] == "HEAD") "" else " · " + p.drop(2).joinToString("/").removePrefix("refs/heads/").removeSuffix("/$FILE")) else s
         }
 
-        /** Certyfikat ([PluginCert]) i spis leżą obok config.json; podpis to adres spisu + `.sig`. */
-        fun certificate(address: String): String = address.substringBeforeLast('/') + "/" + PluginCert.FILE
+        /** Certyfikat ([ExtensionCert]) i spis leżą obok config.json; podpis to adres spisu + `.sig`. */
+        fun certificate(address: String): String = address.substringBeforeLast('/') + "/" + ExtensionCert.FILE
         fun list(address: String): String = address.substringBeforeLast('/') + "/" + LIST
 
         /** Ścieżka względem katalogu pliku [address]; bez wyjścia w górę i innego hosta. Null = błędna. */
         internal fun resolve(address: String, path: String): String? {
-            if (path.length > MAX_ADDRESS || PluginManifest.HIDDEN.containsMatchIn(path)) return null
+            if (path.length > MAX_ADDRESS || ExtensionManifest.HIDDEN.containsMatchIn(path)) return null
             if (path.any { it in "\\:?#" } || path.split('/').any { it.isBlank() || it == "." || it == ".." }) return null
             return address.substringBeforeLast('/') + "/" + URI(null, null, "/$path", null).toASCIIString().drop(1)
         }
 
         /** Spis z treści files.json repozytorium [address]; null = to nie jest spis pluginów. */
-        fun parse(text: String, address: String): PluginCatalog? {
+        fun parse(text: String, address: String): ExtensionCatalog? {
             val o = try { JSONTokener(text.removePrefix("\uFEFF")).nextValue() as? JSONObject }
                 catch (e: JSONException) { null } catch (e: StackOverflowError) { null } ?: return null
             val list = o.opt("plugins") as? JSONArray ?: return null
@@ -172,33 +172,33 @@ class PluginCatalog(val address: String, val name: String, val entries: List<Ent
                 val e = (list.opt(i) as? JSONObject)?.let { entry(it, address) } ?: continue
                 if (e.id !in entries) entries[e.id] = e
             }
-            return PluginCatalog(address, field(o, "name", PluginManifest.MAX_NAME) ?: label(address), entries.values.toList(), list.length() - entries.size,
-                field(o, "description", PluginManifest.MAX_DESCRIPTION).orEmpty(), field(o, "signature", PluginManifest.MAX_DESCRIPTION).orEmpty(),
+            return ExtensionCatalog(address, field(o, "name", ExtensionManifest.MAX_NAME) ?: label(address), entries.values.toList(), list.length() - entries.size,
+                field(o, "description", ExtensionManifest.MAX_DESCRIPTION).orEmpty(), field(o, "signature", ExtensionManifest.MAX_DESCRIPTION).orEmpty(),
                 (o.opt("serial") as? Number)?.toLong() ?: 0)
         }
 
         private fun entry(o: JSONObject, address: String): Entry? {
-            val name = field(o, "name", PluginManifest.MAX_NAME) ?: return null
-            val author = field(o, "author", PluginManifest.MAX_NAME) ?: return null
+            val name = field(o, "name", ExtensionManifest.MAX_NAME) ?: return null
+            val author = field(o, "author", ExtensionManifest.MAX_NAME) ?: return null
             val url = (o.opt("path") as? String)?.let { resolve(address, it) } ?: return null
             val pack = o.opt("pack")?.let { p -> (p as? String)?.takeIf { SHA256.matches(it) } ?: return null }.orEmpty()
             val list = if (pack.isEmpty()) o.opt("files") as? JSONObject ?: return null else JSONObject()
-            if (pack.isEmpty() && (list.length() > PluginArchive.MAX_ENTRIES || !list.has(MANIFEST))) return null
+            if (pack.isEmpty() && (list.length() > ExtensionArchive.MAX_ENTRIES || !list.has(MANIFEST))) return null
             val files = LinkedHashMap<String, String>()
             for (path in list.keys()) {
                 if (resolve(address, path) == null) return null
                 files[path] = (list.opt(path) as? String)?.takeIf { SHA256.matches(it) } ?: return null
             }
             val types = o.opt("types") as? JSONArray
-            return Entry(name, author, field(o, "version", PluginManifest.MAX_VERSION).orEmpty(), field(o, "description", PluginManifest.MAX_DESCRIPTION).orEmpty(),
+            return Entry(name, author, field(o, "version", ExtensionManifest.MAX_VERSION).orEmpty(), field(o, "description", ExtensionManifest.MAX_DESCRIPTION).orEmpty(),
                 if (types == null) emptySet() else (0 until minOf(types.length(), 20)).mapNotNull { types.opt(it) as? String }.filter { it in TYPES }.toSet(), url, files, pack,
-                (o.opt("size") as? Number)?.toLong()?.takeIf { pack.isNotEmpty() && it in 1..PluginArchive.MAX_ZIP } ?: 0)
+                (o.opt("size") as? Number)?.toLong()?.takeIf { pack.isNotEmpty() && it in 1..ExtensionArchive.MAX_ZIP } ?: 0)
         }
 
         /** Tekst jak w manifeście (jedna linia bez niewidocznych znaków); null = brak, pusty albo za długi. */
         private fun field(o: JSONObject, key: String, max: Int): String? {
             val v = o.opt(key)
-            return PluginManifest.visible(if (v is Number) v.toString() else v as? String ?: return null).takeIf { it.isNotEmpty() && it.length <= max }
+            return ExtensionManifest.visible(if (v is Number) v.toString() else v as? String ?: return null).takeIf { it.isNotEmpty() && it.length <= max }
         }
     }
 }

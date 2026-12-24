@@ -1,4 +1,4 @@
-package com.code.ide.plugin
+package com.code.ide.extension
 
 import android.app.Activity
 import android.app.AlertDialog
@@ -21,10 +21,10 @@ import com.code.ide.ui.Ui
 import java.io.File
 
 /**
- * Pluginy → Przeglądaj: pluginy ze wszystkich repozytoriów ([PluginRepos]) z wyszukiwaniem i filtrem rodzaju, w grupach aktualizacje /
+ * Pluginy → Przeglądaj: pluginy ze wszystkich repozytoriów ([ExtensionRepos]) z wyszukiwaniem i filtrem rodzaju, w grupach aktualizacje /
  * do zainstalowania / zainstalowane. Z [EXTRA_REPOS] – lista repozytoriów. Spisy są pobierane przy otwarciu przeglądarki i na żądanie.
  */
-class PluginCatalogActivity : PluginInstallActivity() {
+class ExtensionCatalogActivity : ExtensionInstallActivity() {
     private val repos: Boolean by lazy { intent.getBooleanExtra(EXTRA_REPOS, false) }
     override val installs get() = !repos
 
@@ -40,8 +40,8 @@ class PluginCatalogActivity : PluginInstallActivity() {
         title = t(if (repos) "catalog_repos" else "catalog_title")
         scroll = ScrollView(this).apply { addView(list) }
         setContentView(if (repos) scroll else browser(state))
-        if (!repos) Plugins.watch(this, ::rebuild)
-        if (!repos && (state == null || PluginRepos.refreshing)) refresh()
+        if (!repos) Extensions.watch(this, ::rebuild)
+        if (!repos && (state == null || ExtensionRepos.refreshing)) refresh()
     }
 
     private fun browser(state: Bundle?): View {
@@ -71,7 +71,7 @@ class PluginCatalogActivity : PluginInstallActivity() {
         if (refreshing) return
         refreshing = true; errors = emptyMap()
         rebuild()
-        PluginRepos.refresh(this, PluginRepos.enabled(this)) {
+        ExtensionRepos.refresh(this, ExtensionRepos.enabled(this)) {
             refreshing = false; errors = it
             if (!isFinishing && !isDestroyed) rebuild()
         }
@@ -87,25 +87,25 @@ class PluginCatalogActivity : PluginInstallActivity() {
     // --- przeglądarka -----------------------------------------------------------------------------------------
 
     private fun entries() {
-        val addresses = PluginRepos.enabled(this)   // wyłączone można było przed chwilą, na ekranie repozytoriów
+        val addresses = ExtensionRepos.enabled(this)   // wyłączone można było przed chwilą, na ekranie repozytoriów
         val errors = errors.filterKeys { it in addresses }
         header("catalog_scope")
         row("ic_set_cloud", t("catalog_repos"), when {
             refreshing -> t("catalog_refreshing")
             addresses.isEmpty() -> t("catalog_all_off")
             errors.isNotEmpty() -> t("catalog_failed", errors.size, addresses.size)
-            else -> t("catalog_added", PluginRepos.all(this).size)
-        }) { startActivity(Intent(this, PluginCatalogActivity::class.java).putExtra(EXTRA_REPOS, true)) }
+            else -> t("catalog_added", ExtensionRepos.all(this).size)
+        }) { startActivity(Intent(this, ExtensionCatalogActivity::class.java).putExtra(EXTRA_REPOS, true)) }
         fun name(k: String?) = t(if (k == null) "catalog_all" else "plugins_$k")
         val arrow = android.widget.ImageView(this).apply { setImageResource(Ui.drawable(context, "ic_fs_expand")); imageTintList = AppUi.tint(context) }
         lateinit var filter: View
         filter = row("ic_set_outline", t("catalog_show", name(type)), null, arrow) {
-            AppUi.dropdown(filter, (listOf(null) + PluginCatalog.TYPES).map { k ->
+            AppUi.dropdown(filter, (listOf(null) + ExtensionCatalog.TYPES).map { k ->
                 AppUi.Choice(name(k), chosen = k == type) { type = k; rebuild(); scroll.scrollTo(0, 0) }
             })
         }.view
-        val all = PluginRepos.entries(this, addresses)
-        val installed = Plugins.store(this).list().associate { it.id to it.manifest.version }
+        val all = ExtensionRepos.entries(this, addresses)
+        val installed = Extensions.store(this).list().associate { it.id to it.manifest.version }
         val shown = all.filter { (r, e) -> (type == null || type in e.types) && e.matches(search.text.toString(), r.name) }.sortedBy { it.second.name.lowercase() }
         val groups = shown.groupBy { (_, e) -> when { e.updates(installed[e.id]) -> 0; e.id !in installed -> 1; else -> 2 } }
         var left = MAX_SHOWN
@@ -124,11 +124,11 @@ class PluginCatalogActivity : PluginInstallActivity() {
     }
 
     /** Karta to nazwa i opis; autor, wersja, rozmiar, rodzaje i repozytorium – w [details]. */
-    private fun summary(e: PluginCatalog.Entry): String? =
+    private fun summary(e: ExtensionCatalog.Entry): String? =
         (if (e.description.length > MAX_ABOUT) e.description.take(MAX_ABOUT).trimEnd() + "…" else e.description).ifEmpty { null }
 
-    private fun details(r: PluginCatalog, e: PluginCatalog.Entry) {
-        val installed = Plugins.store(this).find(e.id)?.manifest?.version
+    private fun details(r: ExtensionCatalog, e: ExtensionCatalog.Entry) {
+        val installed = Extensions.store(this).find(e.id)?.manifest?.version
         // nazwa jest w tytule; liczby elementów, konflikty i sama instalacja – w oknie po pobraniu
         val view = ListRows.dialog(this) {
             addView(ListRows.row(context, icon(e.types), e.version.ifEmpty { null }?.let { t("plugins_version", it) } ?: e.author,
@@ -136,10 +136,10 @@ class PluginCatalogActivity : PluginInstallActivity() {
                     e.size.takeIf { it > 0 }?.let { t("catalog_size", Formatter.formatShortFileSize(context, it)) }).joinToString("\n")).view)
             if (e.description.isNotEmpty()) addView(ListRows.note(context, e.description))
             if (e.types.isNotEmpty()) addView(ListRows.header(context, t("plugins_contents")))
-            for (k in PluginCatalog.TYPES) if (k in e.types) addView(ListRows.row(context, typeIcon(k), t("plugins_$k"), null).view)
+            for (k in ExtensionCatalog.TYPES) if (k in e.types) addView(ListRows.row(context, typeIcon(k), t("plugins_$k"), null).view)
             addView(ListRows.header(context, t("catalog_from")))
-            addView(ListRows.row(context, "ic_set_cloud", r.title(r.address == PluginCatalog.DEFAULT), PluginCatalog.label(r.address)).view)
-            if (r.address != PluginCatalog.DEFAULT) addView(ListRows.note(context, t("catalog_foreign")))
+            addView(ListRows.row(context, "ic_set_cloud", r.title(r.address == ExtensionCatalog.DEFAULT), ExtensionCatalog.label(r.address)).view)
+            if (r.address != ExtensionCatalog.DEFAULT) addView(ListRows.note(context, t("catalog_foreign")))
         }
         val b = AppUi.title(AlertDialog.Builder(this), e.name).setView(view).setNegativeButton(t("generic_cancel"), null)
         // bez wersji w spisie nie wiadomo, czy jest nowsza – można pobrać ponownie
@@ -148,18 +148,18 @@ class PluginCatalogActivity : PluginInstallActivity() {
         ask(b)
     }
 
-    private fun download(e: PluginCatalog.Entry) {
+    private fun download(e: ExtensionCatalog.Entry) {
         if (busy) return
         stage(e.name) { app, job ->
             val zip = File.createTempFile("plugin", ".zip", app.cacheDir)
             try {
-                PluginRepos.download(e, zip) { job.cancelled }
-                val s = zip.inputStream().use { Plugins.store(app).stage(it, EmmetSnippets.load(app)) }
+                ExtensionRepos.download(e, zip) { job.cancelled }
+                val s = zip.inputStream().use { Extensions.store(app).stage(it, EmmetSnippets.load(app)) }
                 val m = s.content.manifest
                 // plik musi być tym pluginem i tą wersją, które pokazała lista
-                if (m.id != e.id || e.version.isNotEmpty() && PluginManifest.compareVersions(m.version, e.version) != 0) {
+                if (m.id != e.id || e.version.isNotEmpty() && ExtensionManifest.compareVersions(m.version, e.version) != 0) {
                     s.dir.deleteRecursively()
-                    throw PluginError("mismatch", detail = m.name + "  " + m.version + " · " + m.author)
+                    throw ExtensionError("mismatch", detail = m.name + "  " + m.version + " · " + m.author)
                 }
                 s
             } finally { zip.delete() }
@@ -175,12 +175,12 @@ class PluginCatalogActivity : PluginInstallActivity() {
             catch (e: android.content.ActivityNotFoundException) { toast(DOCS) }
         }
         header("catalog_repos")
-        for (address in PluginRepos.all(this)) {
-            val c = PluginRepos.cached(this, address)
-            val locked = PluginRepos.trusted(this, address) == null
-            val name = c?.title(address == PluginCatalog.DEFAULT) ?: PluginCatalog.label(address)
+        for (address in ExtensionRepos.all(this)) {
+            val c = ExtensionRepos.cached(this, address)
+            val locked = ExtensionRepos.trusted(this, address) == null
+            val name = c?.title(address == ExtensionCatalog.DEFAULT) ?: ExtensionCatalog.label(address)
             val sub = when {
-                locked -> t(if (PluginRepos.changed(this, address)) "catalog_cert_changed" else "catalog_cert_needed")
+                locked -> t(if (ExtensionRepos.changed(this, address)) "catalog_cert_changed" else "catalog_cert_needed")
                 c == null -> t("catalog_not_loaded")
                 else -> c.description.ifEmpty { null }
             }
@@ -192,15 +192,15 @@ class PluginCatalogActivity : PluginInstallActivity() {
     }
 
     /** Opis i podpis od autora, liczba rozszerzeń, a przy nich to, co da się sprawdzić: adres i odcisk zaakceptowanego certyfikatu. */
-    private fun about(address: String, c: PluginCatalog?) {
-        val print = PluginCert.display(PluginRepos.trusted(this, address) ?: return)
-        val b = AppUi.title(AlertDialog.Builder(this), c?.title(address == PluginCatalog.DEFAULT) ?: PluginCatalog.label(address)).setView(ListRows.dialog(this) {
+    private fun about(address: String, c: ExtensionCatalog?) {
+        val print = ExtensionCert.display(ExtensionRepos.trusted(this, address) ?: return)
+        val b = AppUi.title(AlertDialog.Builder(this), c?.title(address == ExtensionCatalog.DEFAULT) ?: ExtensionCatalog.label(address)).setView(ListRows.dialog(this) {
             c?.description?.ifEmpty { null }?.let { addView(ListRows.note(context, it)) }
-            addView(ListRows.row(context, "ic_set_cloud", PluginCatalog.label(address), c?.signature?.ifEmpty { null }?.let { t("catalog_signature", it) }).view)
+            addView(ListRows.row(context, "ic_set_cloud", ExtensionCatalog.label(address), c?.signature?.ifEmpty { null }?.let { t("catalog_signature", it) }).view)
             if (c != null) addView(ListRows.row(context, "ic_plugin", t("catalog_count", c.entries.size), c.skipped.takeIf { it > 0 }?.let { t("catalog_skipped", it) }).view)
             addView(fingerprint(print))
         })
-        if (address == PluginCatalog.DEFAULT) b.setPositiveButton(android.R.string.ok, null)
+        if (address == ExtensionCatalog.DEFAULT) b.setPositiveButton(android.R.string.ok, null)
         else AppUi.destructive(b.setNegativeButton(android.R.string.ok, null).setPositiveButton(t("plugins_remove_yes")) { _, _ -> confirmRemove(address) }, AlertDialog.BUTTON_POSITIVE)
         ask(b)
     }
@@ -210,20 +210,20 @@ class PluginCatalogActivity : PluginInstallActivity() {
 
     /** Repozytorium bez zgody na certyfikat i tak nic nie daje – zamiast przełącznika ma usuwanie. */
     private fun removeButton(address: String) =
-        ListRows.iconButton(this, "ic_assist_close", t("plugins_item_remove_title", PluginCatalog.label(address))) { confirmRemove(address) }
+        ListRows.iconButton(this, "ic_assist_close", t("plugins_item_remove_title", ExtensionCatalog.label(address))) { confirmRemove(address) }
 
     private fun confirmRemove(address: String) {
         dialog = AppUi.confirmDelete(this, t("catalog_repo_remove_title")) {
-            PluginRepos.remove(this, address); rebuild()
+            ExtensionRepos.remove(this, address); rebuild()
         }
     }
 
     private fun toggle(address: String, name: String) = AppUi.switch(this).apply {
-        isChecked = PluginRepos.isEnabled(context, address)
+        isChecked = ExtensionRepos.isEnabled(context, address)
         contentDescription = name
         setOnCheckedChangeListener { _, on ->
-            PluginRepos.setEnabled(context, address, on)
-            if (on && PluginRepos.cached(context, address) == null) post { if (!isFinishing && !isDestroyed) refresh() }
+            ExtensionRepos.setEnabled(context, address, on)
+            if (on && ExtensionRepos.cached(context, address) == null) post { if (!isFinishing && !isDestroyed) refresh() }
         }
     }
 
@@ -231,25 +231,25 @@ class PluginCatalogActivity : PluginInstallActivity() {
     private fun check(d: AlertDialog, work: () -> Any, done: (Any) -> Unit) = Thread({
         val r = work()
         Ui.main.post { if (d.isShowing) done(r) }
-    }, "PluginCatalogs").start()
+    }, "ExtensionCatalogs").start()
 
     private fun problem(key: String) =
         ask(AppUi.title(AlertDialog.Builder(this), t("catalog_err_title")).setMessage(t(key)).setPositiveButton(android.R.string.ok, null))
 
     /** Repozytorium bez zgody albo z innym certyfikatem niż zaakceptowany. */
     private fun review(address: String) {
-        ask(AppUi.title(AlertDialog.Builder(this), PluginCatalog.label(address)).setMessage(t("catalog_checking")).setNegativeButton(android.R.string.cancel, null))
+        ask(AppUi.title(AlertDialog.Builder(this), ExtensionCatalog.label(address)).setMessage(t("catalog_checking")).setNegativeButton(android.R.string.cancel, null))
         val d = dialog ?: return
-        check(d, { PluginRepos.certificate(address) }) { r -> d.dismiss(); if (r is PluginCert) accept(address, r) else problem(r as String) }
+        check(d, { ExtensionRepos.certificate(address) }) { r -> d.dismiss(); if (r is ExtensionCert) accept(address, r) else problem(r as String) }
     }
 
     /** Zgoda na certyfikat; dopiero po niej pobierany jest spis, a repozytorium zapisywane po sprawdzeniu podpisu. */
-    private fun accept(address: String, cert: PluginCert) {
+    private fun accept(address: String, cert: ExtensionCert) {
         val until = android.text.format.DateFormat.getMediumDateFormat(this).format(cert.expires)
         ask(AppUi.title(AlertDialog.Builder(this), t("catalog_cert_title")).setView(ListRows.dialog(this) {
-            addView(ListRows.row(context, "ic_set_cloud", PluginCatalog.label(address), t("catalog_cert_until", until)).view)
+            addView(ListRows.row(context, "ic_set_cloud", ExtensionCatalog.label(address), t("catalog_cert_until", until)).view)
             addView(fingerprint(cert.display()))
-            if (PluginRepos.changed(context, address)) addView(ListRows.note(context, t("catalog_cert_changed_note")))
+            if (ExtensionRepos.changed(context, address)) addView(ListRows.note(context, t("catalog_cert_changed_note")))
             addView(ListRows.note(context, t("catalog_cert_note")))
         })
             .setPositiveButton(t("catalog_cert_accept"), null).setNegativeButton(android.R.string.cancel, null))
@@ -257,11 +257,11 @@ class PluginCatalogActivity : PluginInstallActivity() {
         val ok = d.getButton(AlertDialog.BUTTON_POSITIVE)
         ok.setOnClickListener {
             ok.isEnabled = false; ok.text = t("catalog_checking")
-            check(d, { PluginRepos.catalog(address, cert) }) { r ->
+            check(d, { ExtensionRepos.catalog(address, cert) }) { r ->
                 d.dismiss()
                 if (r is String) return@check problem(r)
                 val (catalog, body) = r as Pair<*, *>
-                PluginRepos.add(this, cert, catalog as PluginCatalog, body as String)
+                ExtensionRepos.add(this, cert, catalog as ExtensionCatalog, body as String)
                 rebuild()
             }
         }
@@ -279,18 +279,18 @@ class PluginCatalogActivity : PluginInstallActivity() {
         dialog = AppUi.input(this, t("catalog_repo_add"), input, t("catalog_repo_add_yes"), note = hint) { d ->
             val ok = d.getButton(AlertDialog.BUTTON_POSITIVE)
             if (!ok.isEnabled) return@input
-            val address = PluginCatalog.address(input.text.toString())
-            val known = PluginRepos.all(this)
+            val address = ExtensionCatalog.address(input.text.toString())
+            val known = ExtensionRepos.all(this)
             val problem = when {
                 address == null -> "catalog_err_address"
                 known.any { it.equals(address, true) } -> "catalog_err_known"
-                known.size > PluginRepos.MAX -> "catalog_err_many"
+                known.size > ExtensionRepos.MAX -> "catalog_err_many"
                 else -> null
             }
-            if (problem != null) { input.error = t(problem, PluginRepos.MAX); return@input }
+            if (problem != null) { input.error = t(problem, ExtensionRepos.MAX); return@input }
             ok.isEnabled = false; ok.text = t("catalog_checking")
-            check(d, { PluginRepos.certificate(address!!) }) { r ->
-                if (r is PluginCert) { d.dismiss(); accept(address!!, r) }
+            check(d, { ExtensionRepos.certificate(address!!) }) { r ->
+                if (r is ExtensionCert) { d.dismiss(); accept(address!!, r) }
                 else { ok.isEnabled = true; ok.text = t("catalog_repo_add_yes"); input.error = t(r as String) }
             }
         }
@@ -299,8 +299,8 @@ class PluginCatalogActivity : PluginInstallActivity() {
     private fun note(text: String) = list.addView(ListRows.note(this, text))
 
     companion object {
-        private const val EXTRA_REPOS = "com.code.ide.plugin.repos"
-        private const val EXTRA_QUERY = "com.code.ide.plugin.query"
+        private const val EXTRA_REPOS = "com.code.ide.extension.repos"
+        private const val EXTRA_QUERY = "com.code.ide.extension.query"
         private const val STATE_TYPE = "type"
         private const val STATE_QUERY = "query"
         private const val DOCS = "https://github.com/TiedWithType/code_ide/blob/main/extensions/README.md"
@@ -308,6 +308,6 @@ class PluginCatalogActivity : PluginInstallActivity() {
         private const val MAX_SHOWN = 100
         private const val MAX_ABOUT = 120
 
-        fun open(a: Activity, query: String? = null) = a.startActivity(Intent(a, PluginCatalogActivity::class.java).putExtra(EXTRA_QUERY, query))
+        fun open(a: Activity, query: String? = null) = a.startActivity(Intent(a, ExtensionCatalogActivity::class.java).putExtra(EXTRA_QUERY, query))
     }
 }

@@ -1,7 +1,7 @@
 package com.code.ide.syntax
 
 import android.content.Context
-import com.code.ide.plugin.Plugins
+import com.code.ide.extension.Extensions
 import org.xml.sax.Attributes
 import org.xml.sax.InputSource
 import org.xml.sax.SAXParseException
@@ -229,7 +229,7 @@ object CustomModes {
     /** Dodaje tryby z działających pluginów (po katalogu wbudowanym; nazwa wbudowana nie jest nadpisywana). */
     @JvmStatic
     fun register(context: Context) {
-        for (p in Plugins.active(context)) for (label in p.manifest.syntax.keys) {
+        for (p in Extensions.active(context)) for (label in p.manifest.syntax.keys) {
             val file = p.manifest.syntax.getValue(label)
             val name = nameFrom(file) ?: continue
             val globs = p.content.globs[name]

@@ -1,4 +1,4 @@
-package com.code.ide.plugin
+package com.code.ide.extension
 
 import java.io.ByteArrayInputStream
 import java.security.MessageDigest
@@ -13,7 +13,7 @@ import java.util.Date
  * PLUG-SIGN: certyfikat repozytorium pluginów – `code_ide.crt` obok config.json. Sam jest jawny i niczego nie dowodzi; dowodem jest podpis
  * spisu (`files.json.sig`, RSA PKCS#1 v1.5 z SHA-256) sprawdzony jego kluczem, a spis podaje SHA-256 każdego pliku pluginów.
  */
-class PluginCert private constructor(private val cert: X509Certificate) {
+class ExtensionCert private constructor(private val cert: X509Certificate) {
     /** SHA-256 certyfikatu (małe litery) – to zapamiętuje aplikacja po akceptacji. */
     val fingerprint: String = sha256(cert.encoded)
     val expires: Date get() = cert.notAfter
@@ -42,7 +42,7 @@ class PluginCert private constructor(private val cert: X509Certificate) {
 
         /**
          * Tylko jeden certyfikat PEM bez żadnych dodatków: X.509 v3, podpisany własnym kluczem (podmiot = wystawca, nazwa dowolna),
-         * RSA 3072–4096 z SHA-256, w okresie ważności. Zwraca [PluginCert] albo klucz napisu z powodem.
+         * RSA 3072–4096 z SHA-256, w okresie ważności. Zwraca [ExtensionCert] albo klucz napisu z powodem.
          */
         fun parse(data: ByteArray, now: Date = Date()): Any {
             val bad = "catalog_err_cert_bad"
@@ -56,7 +56,7 @@ class PluginCert private constructor(private val cert: X509Certificate) {
                 if (c.subjectX500Principal != c.issuerX500Principal) return bad
                 if (key.modulus.bitLength() !in 3072..4096 || key.publicExponent.toInt() != 65537 || key.publicExponent.bitLength() > 31) return bad
                 c.verify(key)
-                if (now.before(c.notBefore) || now.after(c.notAfter)) "catalog_err_cert_date" else PluginCert(c)
+                if (now.before(c.notBefore) || now.after(c.notAfter)) "catalog_err_cert_date" else ExtensionCert(c)
             } catch (e: Exception) { bad }   // wyjątki parserów: IllegalArgument, Certificate, Signature, Runtime
         }
     }

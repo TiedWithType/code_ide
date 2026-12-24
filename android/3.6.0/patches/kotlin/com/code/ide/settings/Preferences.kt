@@ -25,8 +25,8 @@ import android.widget.TextView
 import com.code.ide.editor.EditorKeys
 import com.code.ide.editor.EditorToolbar
 import com.code.ide.help.HelpPageViewer
-import com.code.ide.plugin.Plugins
-import com.code.ide.plugin.PluginsActivity
+import com.code.ide.extension.Extensions
+import com.code.ide.extension.ExtensionsActivity
 import com.code.ide.util.FontTypes
 import com.code.ide.util.FontUtils
 import com.code.ide.ui.AppUi
@@ -62,7 +62,7 @@ class Preferences : Screen() {
             descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
         }
         showList()
-        if (page == APPEARANCE) com.code.ide.plugin.Plugins.watch(this, ::rebuild)   // lista czcionek
+        if (page == APPEARANCE) com.code.ide.extension.Extensions.watch(this, ::rebuild)   // lista czcionek
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
             WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
     }
@@ -92,7 +92,7 @@ class Preferences : Screen() {
     private fun root() {
         link("ic_set_theme", "pref_cat_appearance", "pref_cat_appearance_summary") { open(APPEARANCE) }
         link("ic_menu_edit", "pref_cat_editor", "pref_cat_editor_summary") { open(EDITOR) }
-        link("ic_plugin", "plugins_title", "plugins_summary") { startActivity(Intent(this, PluginsActivity::class.java)) }
+        link("ic_plugin", "plugins_title", "plugins_summary") { startActivity(Intent(this, ExtensionsActivity::class.java)) }
         gap()
         link("ic_menu_sort_alphabetically", "pref_cat_shortcuts", "pref_cat_shortcuts_summary") { open(SHORTCUTS) }
         link("ic_assist_emmet", "snip_section_emmet", "pref_emmet_list_summary") {

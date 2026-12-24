@@ -9,7 +9,7 @@ import java.util.Random
 private const val T = SnippetData.KIND_TEXT
 private const val EM = SnippetData.KIND_EMMET
 
-fun pluginData() {
+fun extensionData() {
     themeFormat()
     snippetFormat()
     snippetReadonly()
@@ -93,7 +93,7 @@ private fun snippetReadonly() {
 private fun data(vararg e: Pair<String, String>, ro: Boolean = false, group: String = "") =
     SnippetData().apply { for ((k, b) in e) put("java", k, b, group, T, ro) }
 
-private fun layer(id: String, d: SnippetData, vararg replaces: String) = SnippetLayers.Layer(id, "Plugin $id", d, replaces.map { "java\n$it" }.toSet())
+private fun layer(id: String, d: SnippetData, vararg replaces: String) = SnippetLayers.Layer(id, "Extension $id", d, replaces.map { "java\n$it" }.toSet())
 
 private fun SnippetData.body(k: String) = this["java", k]?.body
 

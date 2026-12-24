@@ -35,7 +35,7 @@ jobs:
         run: |
           REL=$(ls -d android/[0-9]*.[0-9]*.[0-9]* | sort -V | tail -1)
           PRINT=$(openssl x509 -in extensions/code_ide.crt -noout -fingerprint -sha256 | cut -d= -f2 | tr -d ':' | tr 'A-F' 'a-f')
-          grep -qF "OFFICIAL = \"$PRINT\"" "$REL/patches/kotlin/com/code/ide/plugin/PluginCert.kt" || { echo "::error::certyfikat z sekretu nie jest tym, który zna aplikacja"; exit 1; }
+          grep -qF "OFFICIAL = \"$PRINT\"" "$REL/patches/kotlin/com/code/ide/extension/ExtensionCert.kt" || { echo "::error::certyfikat z sekretu nie jest tym, który zna aplikacja"; exit 1; }
           python3 -I extensions/sign.py --check
       - name: Commit na main
         env:
