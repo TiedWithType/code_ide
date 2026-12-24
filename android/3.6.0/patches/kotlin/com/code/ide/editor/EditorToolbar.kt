@@ -20,6 +20,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.code.ide.document.Document
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Icons
 
 /**
  * Nagłówek edytora (M5d/M5e) zamiast systemowego paska akcji: rząd 1 – nowy, otwórz, zapisz, zamknij, cofnij,
@@ -86,7 +87,7 @@ object EditorToolbar {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             setTextColor(AppUi.fill(a))
             compoundDrawableTintList = AppUi.tint(a)
-            setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, AppUi.id(a, "ic_fs_expand", "drawable"), 0)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, Icons.get(a, "ic_fs_expand"), null)
             val ta2 = a.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
             background = ta2.getDrawable(0); ta2.recycle()
         }
@@ -115,7 +116,7 @@ object EditorToolbar {
         for ((id, icon, label) in items) {
             val b = ImageButton(a).apply {
                 tag = id
-                setImageResource(AppUi.id(a, icon, "drawable"))
+                setImageDrawable(Icons.get(a, icon))
                 background = bg.getDrawable(0)
                 contentDescription = AppUi.text(a, label)
                 tooltipText = contentDescription

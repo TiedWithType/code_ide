@@ -211,9 +211,8 @@ object ListRows {
             if (click != null) setOnClickListener { if (isEnabled) click() }
         }
         val secondary = color(c, "text_secondary", android.R.attr.textColorSecondary)
-        val res = icon?.let { AppUi.id(c, it, "drawable") } ?: 0
-        if (res != 0) line.addView(ImageView(c).apply {
-            setImageResource(res)
+        if (icon != null) line.addView(ImageView(c).apply {
+            setImageDrawable(Icons.get(c, icon))
             imageTintList = AppUi.tint(c)
         }, LinearLayout.LayoutParams(dp(c, 24), dp(c, 24)).apply { marginEnd = dp(c, 24) })
         val texts = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
@@ -239,7 +238,7 @@ object ListRows {
 
     /** Przycisk z samą ikoną (48 dp) na końcu wiersza. */
     fun iconButton(c: Context, icon: String, label: CharSequence, click: (View) -> Unit) = ImageButton(c).apply {
-        setImageResource(Ui.drawable(c, icon))
+        setImageDrawable(Icons.get(c, icon))
         imageTintList = AppUi.tint(c)
         background = ripple(c, true)
         contentDescription = label

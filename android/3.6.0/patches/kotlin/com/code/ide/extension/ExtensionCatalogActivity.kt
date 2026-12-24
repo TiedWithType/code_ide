@@ -18,10 +18,11 @@ import com.code.ide.emmet.EmmetSnippets
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.ListRows
 import com.code.ide.ui.Ui
+import com.code.ide.util.Config
 import java.io.File
 
 /**
- * Pluginy → Przeglądaj: pluginy ze wszystkich repozytoriów ([ExtensionRepos]) z wyszukiwaniem i filtrem rodzaju, w grupach aktualizacje /
+ * Rozszerzenia → Przeglądaj: rozszerzenia ze wszystkich repozytoriów ([ExtensionRepos]) z wyszukiwaniem i filtrem rodzaju, w grupach aktualizacje /
  * do zainstalowania / zainstalowane. Z [EXTRA_REPOS] – lista repozytoriów. Spisy są pobierane przy otwarciu przeglądarki i na żądanie.
  */
 class ExtensionCatalogActivity : ExtensionInstallActivity() {
@@ -57,7 +58,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menu.add(0, M_REFRESH, 0, t("catalog_refresh")).setIcon(Ui.drawable(this, "ic_set_refresh")).setIconTintList(AppUi.tint(this))
+        menu.add(0, M_REFRESH, 0, t("catalog_refresh")).setIcon(com.code.ide.ui.Icons.get(this, "ic_set_refresh")).setIconTintList(AppUi.tint(this))
             .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
         return true
     }
@@ -96,8 +97,8 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
             errors.isNotEmpty() -> t("catalog_failed", errors.size, addresses.size)
             else -> t("catalog_added", ExtensionRepos.all(this).size)
         }) { startActivity(Intent(this, ExtensionCatalogActivity::class.java).putExtra(EXTRA_REPOS, true)) }
-        fun name(k: String?) = t(if (k == null) "catalog_all" else "plugins_$k")
-        val arrow = android.widget.ImageView(this).apply { setImageResource(Ui.drawable(context, "ic_fs_expand")); imageTintList = AppUi.tint(context) }
+        fun name(k: String?) = t(if (k == null) "catalog_all" else "extensions_$k")
+        val arrow = android.widget.ImageView(this).apply { setImageDrawable(com.code.ide.ui.Icons.get(context, "ic_fs_expand")); imageTintList = AppUi.tint(context) }
         lateinit var filter: View
         filter = row("ic_set_outline", t("catalog_show", name(type)), null, arrow) {
             AppUi.dropdown(filter, (listOf(null) + ExtensionCatalog.TYPES).map { k ->
@@ -109,7 +110,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         val shown = all.filter { (r, e) -> (type == null || type in e.types) && e.matches(search.text.toString(), r.name) }.sortedBy { it.second.name.lowercase() }
         val groups = shown.groupBy { (_, e) -> when { e.updates(installed[e.id]) -> 0; e.id !in installed -> 1; else -> 2 } }
         var left = MAX_SHOWN
-        for ((i, key) in listOf("catalog_group_updates", "catalog_group_available", "plugins_installed").withIndex()) {
+        for ((i, key) in listOf("catalog_group_updates", "catalog_group_available", "extensions_installed").withIndex()) {
             val items = groups[i].orEmpty().take(left)
             if (items.isEmpty()) continue
             left -= items.size
@@ -131,12 +132,12 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         val installed = Extensions.store(this).find(e.id)?.manifest?.version
         // nazwa jest w tytule; liczby elementów, konflikty i sama instalacja – w oknie po pobraniu
         val view = ListRows.dialog(this) {
-            addView(ListRows.row(context, icon(e.types), e.version.ifEmpty { null }?.let { t("plugins_version", it) } ?: e.author,
-                listOfNotNull(e.author.takeIf { e.version.isNotEmpty() }, installed?.let { t("plugins_installed_version", it) },
+            addView(ListRows.row(context, icon(e.types), e.version.ifEmpty { null }?.let { t("extensions_version", it) } ?: e.author,
+                listOfNotNull(e.author.takeIf { e.version.isNotEmpty() }, installed?.let { t("extensions_installed_version", it) },
                     e.size.takeIf { it > 0 }?.let { t("catalog_size", Formatter.formatShortFileSize(context, it)) }).joinToString("\n")).view)
             if (e.description.isNotEmpty()) addView(ListRows.note(context, e.description))
-            if (e.types.isNotEmpty()) addView(ListRows.header(context, t("plugins_contents")))
-            for (k in ExtensionCatalog.TYPES) if (k in e.types) addView(ListRows.row(context, typeIcon(k), t("plugins_$k"), null).view)
+            if (e.types.isNotEmpty()) addView(ListRows.header(context, t("extensions_contents")))
+            for (k in ExtensionCatalog.TYPES) if (k in e.types) addView(ListRows.row(context, typeIcon(k), t("extensions_$k"), null).view)
             addView(ListRows.header(context, t("catalog_from")))
             addView(ListRows.row(context, "ic_set_cloud", r.title(r.address == ExtensionCatalog.DEFAULT), ExtensionCatalog.label(r.address)).view)
             if (r.address != ExtensionCatalog.DEFAULT) addView(ListRows.note(context, t("catalog_foreign")))
@@ -151,12 +152,12 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
     private fun download(e: ExtensionCatalog.Entry) {
         if (busy) return
         stage(e.name) { app, job ->
-            val zip = File.createTempFile("plugin", ".zip", app.cacheDir)
+            val zip = File.createTempFile("extension", ".zip", app.cacheDir)
             try {
                 ExtensionRepos.download(e, zip) { job.cancelled }
                 val s = zip.inputStream().use { Extensions.store(app).stage(it, EmmetSnippets.load(app)) }
                 val m = s.content.manifest
-                // plik musi być tym pluginem i tą wersją, które pokazała lista
+                // plik musi być tym rozszerzeniem i tą wersją, które pokazała lista
                 if (m.id != e.id || e.version.isNotEmpty() && ExtensionManifest.compareVersions(m.version, e.version) != 0) {
                     s.dir.deleteRecursively()
                     throw ExtensionError("mismatch", detail = m.name + "  " + m.version + " · " + m.author)
@@ -197,11 +198,11 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         val b = AppUi.title(AlertDialog.Builder(this), c?.title(address == ExtensionCatalog.DEFAULT) ?: ExtensionCatalog.label(address)).setView(ListRows.dialog(this) {
             c?.description?.ifEmpty { null }?.let { addView(ListRows.note(context, it)) }
             addView(ListRows.row(context, "ic_set_cloud", ExtensionCatalog.label(address), c?.signature?.ifEmpty { null }?.let { t("catalog_signature", it) }).view)
-            if (c != null) addView(ListRows.row(context, "ic_plugin", t("catalog_count", c.entries.size), c.skipped.takeIf { it > 0 }?.let { t("catalog_skipped", it) }).view)
+            if (c != null) addView(ListRows.row(context, "ic_extension", t("catalog_count", c.entries.size), c.skipped.takeIf { it > 0 }?.let { t("catalog_skipped", it) }).view)
             addView(fingerprint(print))
         })
         if (address == ExtensionCatalog.DEFAULT) b.setPositiveButton(android.R.string.ok, null)
-        else AppUi.destructive(b.setNegativeButton(android.R.string.ok, null).setPositiveButton(t("plugins_remove_yes")) { _, _ -> confirmRemove(address) }, AlertDialog.BUTTON_POSITIVE)
+        else AppUi.destructive(b.setNegativeButton(android.R.string.ok, null).setPositiveButton(t("extensions_remove_yes")) { _, _ -> confirmRemove(address) }, AlertDialog.BUTTON_POSITIVE)
         ask(b)
     }
 
@@ -210,7 +211,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
 
     /** Repozytorium bez zgody na certyfikat i tak nic nie daje – zamiast przełącznika ma usuwanie. */
     private fun removeButton(address: String) =
-        ListRows.iconButton(this, "ic_assist_close", t("plugins_item_remove_title", ExtensionCatalog.label(address))) { confirmRemove(address) }
+        ListRows.iconButton(this, "ic_assist_close", t("extensions_item_remove_title", ExtensionCatalog.label(address))) { confirmRemove(address) }
 
     private fun confirmRemove(address: String) {
         dialog = AppUi.confirmDelete(this, t("catalog_repo_remove_title")) {
@@ -303,7 +304,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         private const val EXTRA_QUERY = "com.code.ide.extension.query"
         private const val STATE_TYPE = "type"
         private const val STATE_QUERY = "query"
-        private const val DOCS = "https://github.com/TiedWithType/code_ide/blob/main/extensions/README.md"
+        private const val DOCS = "https://github.com/${Config.REPOSITORY}/blob/HEAD/${Config.Extensions.FOLDER}/${Config.Extensions.GUIDE}"
         private const val M_REFRESH = 1
         private const val MAX_SHOWN = 100
         private const val MAX_ABOUT = 120

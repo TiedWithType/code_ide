@@ -14,7 +14,7 @@ It needs **Android 12** or newer. The download is about 0.6 MB.
 <img src="docs/screenshots/editor.jpg" alt="Editor with Emmet suggestions" width="190" /> <img src="docs/screenshots/find-replace.jpg" alt="Find and replace" width="190" /> <img src="docs/screenshots/change-syntax.jpg" alt="Syntax picker" width="190" /> <img src="docs/screenshots/color-picker.jpg" alt="Color picker" width="190" />
 </p>
 <p>
-<img src="docs/screenshots/more-sheet.jpg" alt="More sheet" width="190" /> <img src="docs/screenshots/theme-picker.jpg" alt="Theme picker" width="190" /> <img src="docs/screenshots/snippets.jpg" alt="Emmet snippets" width="190" /> <img src="docs/screenshots/plugins.jpg" alt="Plugins" width="190" />
+<img src="docs/screenshots/more-sheet.jpg" alt="More sheet" width="190" /> <img src="docs/screenshots/theme-picker.jpg" alt="Theme picker" width="190" /> <img src="docs/screenshots/snippets.jpg" alt="Emmet snippets" width="190" /> <img src="docs/screenshots/extensions.jpg" alt="Extensions" width="190" />
 </p>
 <p>
 <img src="docs/screenshots/settings.jpg" alt="Settings" width="190" /> <img src="docs/screenshots/appearance.jpg" alt="Appearance" width="190" /> <img src="docs/screenshots/settings-editor.jpg" alt="Editor settings" width="190" /> <img src="docs/screenshots/storage-folders.jpg" alt="Storage and folders" width="190" />
@@ -93,7 +93,7 @@ A tab at the start of a line means one indentation level, so the block follows y
 **Choose theme** switches the theme, **Edit theme** changes yours later.
 
 <p>
-<img src="docs/screenshots/theme-create.jpg" alt="Create theme" width="190" /> <img src="docs/screenshots/theme-font.jpg" alt="Font of a theme" width="190" /> <img src="docs/screenshots/theme-collection.jpg" alt="Theme Collection plugin" width="190" />
+<img src="docs/screenshots/theme-create.jpg" alt="Create theme" width="190" /> <img src="docs/screenshots/theme-font.jpg" alt="Font of a theme" width="190" /> <img src="docs/screenshots/theme-collection.jpg" alt="Theme Collection extension" width="190" />
 </p>
 
 #### Installing extensions
@@ -104,7 +104,7 @@ A tab at the start of a line means one indentation level, so the block follows y
 If an extension has the same shortcuts as you, **Merge** keeps yours and **Replace** uses the extension's until you remove it. Tap an installed extension to see its contents or remove it; the switch only turns it off.
 
 <p>
-<img src="docs/screenshots/plugin-download.jpg" alt="Plugin in the browser" width="190" /> <img src="docs/screenshots/plugin-install.jpg" alt="Install a plugin" width="190" /> <img src="docs/screenshots/plugin-details.jpg" alt="Installed plugin" width="190" />
+<img src="docs/screenshots/extension-download.jpg" alt="Extension in the browser" width="190" /> <img src="docs/screenshots/extension-install.jpg" alt="Install an extension" width="190" /> <img src="docs/screenshots/extension-details.jpg" alt="Installed extension" width="190" />
 </p>
 
 Extensions made for Code IDE: [Snippet Library, Theme Collection, Google Fonts Pack, Base Syntax, Extra Syntax](extensions/README.md).
@@ -303,7 +303,7 @@ Wymaga **Androida 12** lub nowszego. Plik do pobrania ma około 0,6 MB.
 <img src="docs/screenshots/editor.jpg" alt="Editor with Emmet suggestions" width="190" /> <img src="docs/screenshots/find-replace.jpg" alt="Find and replace" width="190" /> <img src="docs/screenshots/change-syntax.jpg" alt="Syntax picker" width="190" /> <img src="docs/screenshots/color-picker.jpg" alt="Color picker" width="190" />
 </p>
 <p>
-<img src="docs/screenshots/more-sheet.jpg" alt="More sheet" width="190" /> <img src="docs/screenshots/theme-picker.jpg" alt="Theme picker" width="190" /> <img src="docs/screenshots/snippets.jpg" alt="Emmet snippets" width="190" /> <img src="docs/screenshots/plugins.jpg" alt="Plugins" width="190" />
+<img src="docs/screenshots/more-sheet.jpg" alt="More sheet" width="190" /> <img src="docs/screenshots/theme-picker.jpg" alt="Theme picker" width="190" /> <img src="docs/screenshots/snippets.jpg" alt="Emmet snippets" width="190" /> <img src="docs/screenshots/extensions.jpg" alt="Extensions" width="190" />
 </p>
 <p>
 <img src="docs/screenshots/settings.jpg" alt="Settings" width="190" /> <img src="docs/screenshots/appearance.jpg" alt="Appearance" width="190" /> <img src="docs/screenshots/settings-editor.jpg" alt="Editor settings" width="190" /> <img src="docs/screenshots/storage-folders.jpg" alt="Storage and folders" width="190" />
@@ -382,7 +382,7 @@ Tabulator na początku linii oznacza jeden poziom wcięcia, więc blok stosuje T
 **Wybierz motyw** przełącza motyw, a **Edytuj motyw** pozwala później zmienić własny.
 
 <p>
-<img src="docs/screenshots/theme-create.jpg" alt="Create theme" width="190" /> <img src="docs/screenshots/theme-font.jpg" alt="Font of a theme" width="190" /> <img src="docs/screenshots/theme-collection.jpg" alt="Theme Collection plugin" width="190" />
+<img src="docs/screenshots/theme-create.jpg" alt="Create theme" width="190" /> <img src="docs/screenshots/theme-font.jpg" alt="Font of a theme" width="190" /> <img src="docs/screenshots/theme-collection.jpg" alt="Theme Collection extension" width="190" />
 </p>
 
 #### Instalowanie rozszerzeń
@@ -393,7 +393,7 @@ Tabulator na początku linii oznacza jeden poziom wcięcia, więc blok stosuje T
 Gdy rozszerzenie ma takie same skróty jak Ty, **Scal** zostawia Twoje, a **Zastąp** używa tych z rozszerzenia, dopóki go nie usuniesz. Dotknij zainstalowanego rozszerzenia, aby zobaczyć zawartość albo go usunąć; przełącznik tylko go wyłącza.
 
 <p>
-<img src="docs/screenshots/plugin-download.jpg" alt="Plugin in the browser" width="190" /> <img src="docs/screenshots/plugin-install.jpg" alt="Install a plugin" width="190" /> <img src="docs/screenshots/plugin-details.jpg" alt="Installed plugin" width="190" />
+<img src="docs/screenshots/extension-download.jpg" alt="Extension in the browser" width="190" /> <img src="docs/screenshots/extension-install.jpg" alt="Install an extension" width="190" /> <img src="docs/screenshots/extension-details.jpg" alt="Installed extension" width="190" />
 </p>
 
 Rozszerzenia przygotowane dla Code IDE: [Snippet Library, Theme Collection, Google Fonts Pack, Base Syntax, Extra Syntax](extensions/README.md#polski).

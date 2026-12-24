@@ -11,10 +11,10 @@ import java.io.File
 import java.io.IOException
 
 /**
- * Motyw edytora: własne (filesDir/themes/<id>.json, format [ThemeJson]) i z działających pluginów. [ref] – patrz [ThemeRef].
- * [canEdit] – motyw z rozszerzenia tylko z `"canEdit": true`, własny zawsze poza `false`; [canCopy] – może być podstawą nowego; [plugin] – nazwa pluginu (null = własny).
+ * Motyw edytora: własne (filesDir/themes/<id>.json, format [ThemeJson]) i z działających rozszerzeń. [ref] – patrz [ThemeRef].
+ * [canEdit] – motyw z rozszerzenia tylko z `"canEdit": true`, własny zawsze poza `false`; [canCopy] – może być podstawą nowego; [extension] – nazwa rozszerzenia (null = własny).
  */
-class Theme private constructor(val ref: String, val name: String, val author: String?, private val source: ThemeJson.Data, val plugin: String?) {
+class Theme private constructor(val ref: String, val name: String, val author: String?, private val source: ThemeJson.Data, val extension: String?) {
     private var background = source.background
     private var fonts: List<String> = source.fonts
     private val styles = source.colors.mapTo(ArrayList()) { Style(it) }
@@ -40,8 +40,8 @@ class Theme private constructor(val ref: String, val name: String, val author: S
 
     companion object {
         private const val DIR = "themes"
-        private var plugins: List<Theme> = emptyList()
-        private var pluginsAt = -1
+        private var extensions: List<Theme> = emptyList()
+        private var extensionsAt = -1
         private var own: List<Theme>? = null
         private var ownAt = ""
         private var bad: Map<String, Int> = emptyMap()
@@ -72,7 +72,7 @@ class Theme private constructor(val ref: String, val name: String, val author: S
 
         /** Motyw domyślny: jeden z wbudowanych, więc nie da się go wyłączyć ani usunąć. */
         @JvmStatic
-        fun app(context: Context): Theme = plugins(context).first { it.ref == ThemeRef.APP }
+        fun app(context: Context): Theme = extensions(context).first { it.ref == ThemeRef.APP }
 
         @JvmStatic
         @Synchronized
@@ -82,14 +82,14 @@ class Theme private constructor(val ref: String, val name: String, val author: S
         @Synchronized
         fun bad(context: Context): Map<String, Int> { load(context); return bad }
 
-        /** Motywy działających pluginów, w kolejności pluginów i ich manifestów. */
+        /** Motywy działających rozszerzeń, w kolejności rozszerzeń i ich manifestów. */
         @JvmStatic
         @Synchronized
-        fun plugins(context: Context): List<Theme> {
+        fun extensions(context: Context): List<Theme> {
             val store = Extensions.store(context)
             val generation = store.generation
-            if (pluginsAt != generation) {
-                plugins = store.list().filter { it.active }.flatMap { p ->
+            if (extensionsAt != generation) {
+                extensions = store.list().filter { it.active }.flatMap { p ->
                     p.themes().map { (key, d) ->
                         val fonts = d.fonts.map { Extensions.themeFont(p, it) }
                         val name = if (d.canEdit == true && p.state.themes[key] != null) d.name ?: key else key   // nazwa zmieniona w edytorze motywu
@@ -97,22 +97,22 @@ class Theme private constructor(val ref: String, val name: String, val author: S
                             ThemeJson.Data(d.name, -1, d.background, d.colors, d.author, fonts, d.canEdit, d.canCopy), p.manifest.name)
                     }
                 }
-                pluginsAt = generation
+                extensionsAt = generation
             }
-            return plugins
+            return extensions
         }
 
-        /** Wszystkie do wyboru: z pluginów i własne. */
+        /** Wszystkie do wyboru: z rozszerzeń i własne. */
         @JvmStatic
-        fun all(context: Context): List<Theme> = plugins(context) + own(context)
+        fun all(context: Context): List<Theme> = extensions(context) + own(context)
 
         @JvmStatic
         fun find(context: Context, ref: String): Theme? = when {
             ThemeRef.ownId(ref) != null -> own(context).firstOrNull { it.ref == ref }
-            else -> plugins(context).firstOrNull { it.ref == ref }
+            else -> extensions(context).firstOrNull { it.ref == ref }
         }
 
-        /** Wybrany motyw edytora; gdy go nie ma (usunięty, wyłączony plugin) – domyślny. */
+        /** Wybrany motyw edytora; gdy go nie ma (usunięte, wyłączone rozszerzenie) – domyślny. */
         @JvmStatic
         fun current(context: Context): Theme = ThemeRef.selected(context).let { find(context, it) ?: Extensions.movedTheme(it)?.let { ref -> find(context, ref) } } ?: app(context)
 
@@ -122,11 +122,11 @@ class Theme private constructor(val ref: String, val name: String, val author: S
         /** Porzuca zmiany w obiektach motywów i czyta je od nowa. */
         @JvmStatic
         @Synchronized
-        fun reload() { own = null; pluginsAt = -1 }
+        fun reload() { own = null; extensionsAt = -1 }
 
         // --- katalog trybów składni ------------------------------------------------------------------------
 
-        /** Katalog wbudowany i tryby z pluginów. */
+        /** Katalog wbudowany i tryby z rozszerzeń. */
         @JvmStatic
         fun loadModeCatalog(context: Context) {
             loadCatalog(context)

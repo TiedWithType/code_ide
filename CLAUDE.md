@@ -13,13 +13,13 @@ record untested device checks explicitly.
   repo-only changes get no version. Only stable releases are published; there is no release cooldown.
 - History before 1.0.0 (dated “Expressive You” releases): branch `expressive-you` — do not read unless asked.
 - `android/<version>/` — one release (only the current and the previous one stay; older: tags `vX.Y.Z`): `build.sh`, `patches/apply.py` (smali/resource patches), `patches/kotlin/` (own code →
-  `classes.dex`, the only dex since 3.3.0), `patches/texts.json` (all UI texts, EN+PL; read by `ui/Texts.kt`), `patches/stubs/` (used `R` fields), `test/`. Latest = highest version; it is built from the
+  `classes.dex`, the only dex since 3.3.0), `patches/texts.json` (all UI texts, EN+PL; read by `ui/Texts.kt`), `patches/config.json` (paths, addresses, folders → `util/Config.kt` by `apply.py --config`), `test/`. Latest = highest version; it is built from the
   **published APK of the previous release** (Release asset `Code.IDE.apk`; `gh api repos/TiedWithType/code_ide/releases`).
 - `syntax/modes/` — built-in syntax modes (web family; jEdit xmode), all others since 3.4.0 in `extensions/syntax/base-syntax/` and `extra-syntax/` (extensions); both **source of truth**; the release patch compiles them (from 2.0.0: SAX events, `CompiledXml`) into `assets/syntax/modes`.
   `catalog` names have no hyphens, sorted A–Z; `LABEL` = real name shown in the syntax picker (no LABEL = helper mode, hidden).
 - `extensions/<group>/<name>/` — extensions as plain folders, `extensions/template/` (placeholders), hand-written `extensions/config.json`; the in-app browser reads the signed
   `extensions/files.json` from `main`; on `main` `.github/workflows/extensions.yml` signs with the secrets `CODE_IDE_KEY`/`CODE_IDE_CERT`, locally after each change (raise `version` in the manifest; it also rebuilds `pack.bin`) `python3 -I extensions/sign.py --key PATH` (private key of `extensions/code_ide.crt`, never in
-  the repo), host test `RepoExtensions` compares them (sign before a release push). Never document the manifest field that makes a plugin built-in. `docs/` — screenshots, `examples/`, one old ZIP address.
+  the repo), host test `RepoExtensions` compares them (sign before a release push). Never document the manifest field that makes a extension built-in. `docs/` — screenshots, `examples/`, one old ZIP address.
 
 ## Tools (once per session, ~20 s)
 

@@ -50,7 +50,7 @@ object EditorLook {
         val editorFont = FontUtils.getTypeface(app, selected)
         // czcionka motywu: pierwsza dostępna z listy fonts; brak – czcionka edytora
         val tf = (a.currentTheme as? Theme)?.let { FontUtils.themeTypeface(app, it.getFonts()) { again() } }
-            // wybrana czcionka Google bez pliku (plugin wrócił po usunięciu, wcześniej brak sieci): pobranie, raz na proces
+            // wybrana czcionka Google bez pliku (rozszerzenie wróciło po usunięciu, wcześniej brak sieci): pobranie, raz na proces
             ?: editorFont.also { FontUtils.spec(app, selected)?.let { s -> GoogleFonts.requestAny(app, listOf(s)) { again() } } }
         if (tf != a.textEditor.typeface) {
             FontUtils.setFont(a.textEditor, tf)

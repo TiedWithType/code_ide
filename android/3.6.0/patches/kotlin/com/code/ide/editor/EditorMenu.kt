@@ -17,6 +17,7 @@ import android.widget.TextView
 import com.code.ide.document.Document
 import com.code.ide.preview.ContentPreview
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Icons
 import com.code.ide.editor.ReadOnlyGuard
 import com.code.ide.ui.Ui
 
@@ -90,7 +91,7 @@ object EditorMenu {
                 setOnClickListener { if (isEnabled) click() }
             }
             line.addView(ImageView(a).apply {
-                setImageResource(AppUi.id(a, icon, "drawable"))
+                setImageDrawable(Icons.get(a, icon))
                 imageTintList = AppUi.tint(a)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }, LinearLayout.LayoutParams(px(24), px(24)).apply { marginEnd = px(16) })

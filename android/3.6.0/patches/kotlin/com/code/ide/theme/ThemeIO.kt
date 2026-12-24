@@ -6,7 +6,7 @@ import android.content.Context
 import java.io.File
 import java.io.IOException
 
-/** Zapis motywów: własne w filesDir/themes/<id>.json ([ThemeJson]), zmiany w motywie pluginu w stanie pluginu. Po zmianie [Theme.reload]. */
+/** Zapis motywów: własne w filesDir/themes/<id>.json ([ThemeJson]), zmiany w motywie rozszerzenia w stanie rozszerzenia. Po zmianie [Theme.reload]. */
 object ThemeIO {
     const val SLOTS = ThemeJson.SLOTS
 
@@ -44,7 +44,7 @@ object ThemeIO {
         else Extensions.parseRef(theme.ref)?.let { (id, key) -> Extensions.store(context).setTheme(id, key, d) }
     }
 
-    /** Usuwa motyw własny (z jego czcionkami) albo motyw z pluginu; tylko [Theme.canEdit]. */
+    /** Usuwa motyw własny (z jego czcionkami) albo motyw z rozszerzenia; tylko [Theme.canEdit]. */
     fun remove(context: Context, theme: Theme): Boolean {
         if (!theme.canEdit) return false
         val own = ThemeRef.ownId(theme.ref)
@@ -77,7 +77,7 @@ object ThemeIO {
         return Theme.draft(ThemeJson.Data(name, d.base, d.background, d.colors, author, d.fonts))
     }
 
-    /** Kolory do „Przywróć kolory”: motywu domyślnego, gdy własny z niego powstał ([Theme.base] 0), albo oryginału z pluginu; null = brak. */
+    /** Kolory do „Przywróć kolory”: motywu domyślnego, gdy własny z niego powstał ([Theme.base] 0), albo oryginału z rozszerzenia; null = brak. */
     fun origin(context: Context, theme: Theme): ThemeJson.Data? {
         Extensions.parseRef(theme.ref)?.let { (id, key) -> return Extensions.store(context).find(id)?.content?.themes?.get(key) }
         return if (theme.base == 0) Theme.app(context).data(null, null) else null

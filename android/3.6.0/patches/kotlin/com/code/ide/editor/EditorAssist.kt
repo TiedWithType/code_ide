@@ -41,6 +41,7 @@ import com.code.ide.textops.LineText
 import com.code.ide.textops.PairRules
 import com.code.ide.textops.TagRename
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Icons
 import com.code.ide.ui.Ui
 
 /**
@@ -304,8 +305,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
     }
 
     private fun iconButton(icon: String, label: String, tint: Int, click: () -> Unit) = ImageButton(activity).apply {
-        val res = Ui.drawable(activity, icon)
-        if (res != 0) setImageResource(res)
+        setImageDrawable(Icons.get(activity, icon))
         imageTintList = ColorStateList.valueOf(tint)
         background = selectable(true)
         scaleType = ImageView.ScaleType.CENTER
@@ -326,9 +326,8 @@ class EditorAssist private constructor(private val activity: Activity, private v
             contentDescription = AppUi.text(activity, if (s.block) "assist_snippet" else "assist_emmet") + ": " + s.name
             setOnClickListener { s.apply() }
         }
-        val res = Ui.drawable(activity, if (s.block) "ic_assist_snippet" else "ic_assist_emmet")
-        if (res != 0) line.addView(ImageView(activity).apply {
-            setImageResource(res)
+        line.addView(ImageView(activity).apply {
+            setImageDrawable(Icons.get(activity, if (s.block) "ic_assist_snippet" else "ic_assist_emmet"))
             imageTintList = ColorStateList.valueOf(accent)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }, LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginEnd = dp(12) })

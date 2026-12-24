@@ -92,7 +92,7 @@ class Preferences : Screen() {
     private fun root() {
         link("ic_set_theme", "pref_cat_appearance", "pref_cat_appearance_summary") { open(APPEARANCE) }
         link("ic_menu_edit", "pref_cat_editor", "pref_cat_editor_summary") { open(EDITOR) }
-        link("ic_plugin", "plugins_title", "plugins_summary") { startActivity(Intent(this, ExtensionsActivity::class.java)) }
+        link("ic_extension", "extensions_title", "extensions_summary") { startActivity(Intent(this, ExtensionsActivity::class.java)) }
         gap()
         link("ic_menu_sort_alphabetically", "pref_cat_shortcuts", "pref_cat_shortcuts_summary") { open(SHORTCUTS) }
         link("ic_assist_emmet", "snip_section_emmet", "pref_emmet_list_summary") {
@@ -146,7 +146,7 @@ class Preferences : Screen() {
     }
 
     private fun appearance() {
-        header("plugins_themes")
+        header("extensions_themes")
         // pełne nazwy napisów (nie sklejane) – apply.py sprawdza, czy każdy "…_summary" istnieje
         fun theme(icon: String, name: String, summary: String, mode: String) =
             link(icon, name, summary) { startActivity(Intent(this, ThemePreferences::class.java).putExtra(ThemePreferences.EXTRA_MODE, mode)) }
@@ -233,7 +233,7 @@ class Preferences : Screen() {
     /** Wartość z listy przy prawej krawędzi, strzałka na końcu; za długa kończy się „…”, nazwa opcji ma pierwszeństwo ([ListRows.row]). */
     private fun choice(key: String, def: String, title: String, labels: Array<String>, values: Array<String>, icon: String? = null) {
         fun index() = values.indexOf(prefs.getString(key, def)).coerceAtLeast(0)
-        val arrow = getDrawable(AppUi.id(this, "ic_set_dropdown", "drawable"))
+        val arrow = com.code.ide.ui.Icons.get(this, "ic_set_dropdown")
         val value = TextView(this).apply {
             text = labels[index()]
             textSize = 14f

@@ -229,7 +229,7 @@ object AppUi {
         val size = Ui.dp(c, 40)
         background = buttonShape(c, kind, left = false, right = true)
         val icon = android.graphics.drawable.RotateDrawable().apply {   // obraca się sama strzałka, nie tło z różnymi narożnikami
-            drawable = c.getDrawable(id(c, "ic_fs_expand", "drawable"))?.mutate()
+            drawable = Icons.get(c, "ic_fs_expand")
             fromDegrees = 0f; toDegrees = 180f
         }
         setImageDrawable(icon)
@@ -249,7 +249,7 @@ object AppUi {
     fun iconSplit(c: Context, icon: String, label: String, click: () -> Unit, choices: () -> List<Choice>) = android.widget.LinearLayout(c).apply {
         addView(android.widget.ImageButton(c).apply {
             background = buttonShape(c, BTN_PRIMARY, left = true, right = false)
-            setImageResource(id(c, icon, "drawable"))
+            setImageDrawable(Icons.get(c, icon))
             imageTintList = android.content.res.ColorStateList.valueOf(Color.WHITE)
             scaleType = android.widget.ImageView.ScaleType.CENTER
             setPadding(0, 0, 0, 0)
@@ -560,7 +560,7 @@ object AppUi {
             gravity = android.view.Gravity.CENTER_VERTICAL
             minHeight = Ui.dp(c, 42)
             setPadding(Ui.dp(c, 4), 0, 0, 0)
-            val arrow = c.getDrawable(id(c, "ic_fs_expand", "drawable"))?.mutate()?.apply { setTint(c.getColor(color(c, "text_secondary"))) }
+            val arrow = Icons.get(c, "ic_fs_expand")?.apply { setTint(c.getColor(color(c, "text_secondary"))) }
             setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, arrow, null)
             setOnClickListener { click() }
         }
@@ -734,7 +734,7 @@ object AppUi {
         }
     }
 
-    private fun color(context: Context, name: String): Int =
+    internal fun color(context: Context, name: String): Int =
         id(context, name, "color").takeIf { it != 0 } ?: android.R.color.white
 
     /** Tytuł ostrzeżenia: zwykły tytuł okna, bez ikony (jak w pozostałych oknach). */

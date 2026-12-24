@@ -30,7 +30,7 @@ import com.code.ide.ui.Ui
  * Wspólny formularz snippetu: język, grupa, skrót, treść, podgląd w karcie motywu, przyciski na dole, zapis/usuwanie,
  * ostrzeżenia i kolorowanie treści. Rodzaj wybiera się na liście snippetów, a każdy ma własną aktywność:
  * [EmmetSnippetEditActivity] (skrót Emmet, podgląd z silnika) i [CodeBlockEditActivity] (blok kodu, podgląd z szablonu).
- * Wpis z pluginu ma na górze jego nazwę i zapisuje się w stanie pluginu; tylko do odczytu – ten sam układ bez zapisu i usuwania.
+ * Wpis z rozszerzenia ma na górze jego nazwę i zapisuje się w stanie rozszerzenia; tylko do odczytu – ten sam układ bez zapisu i usuwania.
  * Extras: mode, shortcut (null = nowy), group.
  */
 abstract class SnippetEditActivity : Screen() {
@@ -104,8 +104,8 @@ abstract class SnippetEditActivity : Screen() {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(p, p, p, p) }
         fun add(v: View, top: Int = gap) = box.addView(v, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = top })
 
-        val plugin = origKey?.let { layers.origin(origMode, it) }
-        if (plugin != null) add(Ui.text(this, t(if (readonly) "from_plugin" else "from_plugin_edit", plugin.name), 13f, false, secondary), 0)
+        val extension = origKey?.let { layers.origin(origMode, it) }
+        if (extension != null) add(Ui.text(this, t(if (readonly) "from_extension" else "from_extension_edit", extension.name), 13f, false, secondary), 0)
 
         mode = origMode
         val (languageBox, languageText) = AppUi.select(this, t("language"), SnippetText.language(this, mode)) { pickLanguage() }
@@ -126,7 +126,7 @@ abstract class SnippetEditActivity : Screen() {
         groupEdit.setText(existing?.let { SnippetText.groupLabel(this, it.group) } ?: intent.getStringExtra("group") ?: "")
         top.addView(AppUi.labeled(groupEdit, background = screenBg),
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(10) })
-        add(top, if (plugin != null) gap else 0)
+        add(top, if (extension != null) gap else 0)
 
         keyEdit = EditText(this).apply {
             setSingleLine()
@@ -187,7 +187,7 @@ abstract class SnippetEditActivity : Screen() {
         for (v in listOf(keyEdit, bodyEdit)) Ui.onText(v) { warnedDiscard = false; resetConfirm(); refresh() }
     }
 
-    /** Podgląd wpisu, którego już nie ma (plugin wyłączony albo usunięty), się zamyka; zaczęta edycja zostaje i zapisze się jako własna. */
+    /** Podgląd wpisu, którego już nie ma (rozszerzenie wyłączone albo usunięte), się zamyka; zaczęta edycja zostaje i zapisze się jako własna. */
     override fun onResume() {
         super.onResume()
         if (readonly && EmmetSnippets.layers(this).effective[origMode, origKey ?: ""]?.readonly != true) finish()
@@ -313,7 +313,7 @@ abstract class SnippetEditActivity : Screen() {
         val sameSlot = origKey != null && mode == origMode && key == origKey
         val now = EmmetSnippets.layers(this)
         if (now.effective[mode, key] != null && !sameSlot) {
-            keyEdit.error = now.origin(mode, key)?.let { t("err_dup_plugin", it.name) } ?: t("err_dup")
+            keyEdit.error = now.origin(mode, key)?.let { t("err_dup_extension", it.name) } ?: t("err_dup")
             keyEdit.requestFocus(); return
         }
         val old = origKey

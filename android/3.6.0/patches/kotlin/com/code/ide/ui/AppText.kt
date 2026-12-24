@@ -35,7 +35,7 @@ object AppText {
     }
 
     private fun quantity(c: Context, name: String, n: Int): String =
-        c.resources.getQuantityString(AppUi.id(c, name, "plurals"), n, n)
+        AppUi.text(c, name, n)
 
     private const val MINUTE = 60_000L
     private const val HOUR = 3_600_000L

@@ -28,19 +28,16 @@ internal object SnippetText {
     /** Nazwa z pola tekstowego do danych; puste pole i „Ogólne” to ta sama grupa. */
     fun groupValue(c: Context, typed: String): String = SnippetData.cleanGroup(typed).let { if (it.equals(t(c, "ungrouped"), true)) "" else it }
 
-    private fun plural(c: Context, name: String, n: Int): String {
-        val id = AppUi.id(c, name, "plurals")
-        return if (id == 0) n.toString() else c.resources.getQuantityString(id, n, n)
-    }
+    private fun plural(c: Context, name: String, n: Int): String = AppUi.text(c, name, n)
 
-    /** Komunikat po usunięciu wpisu; mówi też, co teraz działa pod tym skrótem (odsłonięty wpis własny albo z innego pluginu). */
+    /** Komunikat po usunięciu wpisu; mówi też, co teraz działa pod tym skrótem (odsłonięty wpis własny albo z innego rozszerzenia). */
     fun deleted(c: Context, mode: String, key: String): String {
         val now = EmmetSnippets.layers(c)
         if (now.effective[mode, key] == null) return t(c, "deleted")
-        return now.origin(mode, key)?.let { f(c, "deleted_plugin", it.name) } ?: t(c, "deleted_own")
+        return now.origin(mode, key)?.let { f(c, "deleted_extension", it.name) } ?: t(c, "deleted_own")
     }
 
-    /** Błąd wpisu z walidacji pluginu „klucz|argument” -> tekst. */
+    /** Błąd wpisu z walidacji rozszerzenia „klucz|argument” -> tekst. */
     fun problem(c: Context, p: String): String {
         val i = p.indexOf('|')
         return if (i < 0) p else t(c, p.substring(0, i)) + p.substring(i + 1)

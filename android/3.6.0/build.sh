@@ -21,7 +21,7 @@ if [ "$KEY" != - ]; then
 fi
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 apktool d -q -f "$BASE" -o "$W/proj"
-rm -rf "$W"/proj/smali*          # cały kod to Kotlin budowany od nowa (classes.dex); klasy R zbędne – numery jako stałe (SIZE-R)
+rm -rf "$W"/proj/smali*          # cały kod to Kotlin budowany od nowa (classes.dex); klasy R zbędne – zasoby po nazwie
 python3 -I "$P/apply.py" "$W/proj" "$P"
 sed -i "s/^\(  versionCode:\).*/\1 $CODE/; s/^\(  versionName:\).*/\1 $NAME/" "$W/proj/apktool.yml"
 grep -q "versionCode: $CODE" "$W/proj/apktool.yml" && grep -q "versionName: $NAME\$" "$W/proj/apktool.yml"
@@ -29,7 +29,7 @@ apktool b -q "$W/proj" -o "$W/long.apk"
 # SIZE-PATHS: krótkie ścieżki zasobów (res/ab.xml); nazwy zasobów w resources.arsc bez zmian, więc getIdentifier i apktool
 # (baza następnego wydania) działają jak dotąd
 "$BT/aapt2" optimize --shorten-resource-paths -o "$W/unsigned.apk" "$W/long.apk"
-"$P/build_kotlin.sh" "$P" "$W/classes.dex" "$W/proj/res/values/public.xml"
+"$P/build_kotlin.sh" "$P" "$W/classes.dex"
 python3 - "$W/unsigned.apk" "$W/classes.dex" "$W/repacked.apk" <<'PY'
 # classes.dex dokładany do APK; archiwum przepisane od nowa (apktool zapisuje deskryptory danych, zipalign
 # ostrzega wtedy „header mismatch”); sposób kompresji każdego wpisu bez zmian (resources.arsc zostaje STORED)

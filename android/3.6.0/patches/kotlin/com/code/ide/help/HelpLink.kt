@@ -4,7 +4,7 @@ import android.content.Intent
 
 /** Adres strony pomocy: tylko lokalne assety aplikacji. */
 object HelpLink {
-    private const val BASE = "https://appassets.androidplatform.net/assets/help/"
+    private const val BASE = "https://${AssetPages.HOST}${AssetPages.HELP}"
     private const val INDEX = BASE + "index.html"
 
     @JvmStatic

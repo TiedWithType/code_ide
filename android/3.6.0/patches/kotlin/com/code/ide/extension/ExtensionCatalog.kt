@@ -3,6 +3,7 @@ package com.code.ide.extension
 import com.code.ide.syntax.CompiledXml
 import com.code.ide.syntax.CustomModes
 import com.code.ide.syntax.ModePack
+import com.code.ide.util.Config
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -18,7 +19,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 /**
- * Spis pluginów repozytorium: `extensions/files.json` = `{"name", "description", "signature", "serial", "plugins": [{"name", "author", "version", "description",
+ * Spis rozszerzeń repozytorium: `extensions/files.json` = `{"name", "description", "signature", "serial", "extensions": [{"name", "author", "version", "description",
  * "types", "path", "pack": SHA-256 pack.bin, "size": jego rozmiar, "files": {ścieżka: SHA-256}}]}` (`pack` od 3.4.0, wtedy `files` zbędne). Tworzy go i podpisuje extensions/sign.py z ręcznie pisanego config.json i manifestów podfolderów
  * (opis: extensions/README.md). [parse] nic nie pobiera i pomija błędne wpisy, żeby jeden nie ukrył reszty. [address] to adres config.json.
  */
@@ -31,8 +32,8 @@ class ExtensionCatalog(val address: String, val name: String, val entries: List<
 
     /** [version] pusta = repozytorium jej nie podaje (bez śledzenia aktualizacji); [author] także z config.json, gdy manifest go nie ma. */
     class Entry(val name: String, val author: String, val version: String, val description: String, val types: Set<String>,
-                /** Pełny adres folderu pluginu. */ val url: String, /** Ścieżka w folderze → SHA-256 (małe litery); puste przy [pack]. */ val files: Map<String, String>,
-                /** SHA-256 pack.bin z folderu pluginu; pusty = repozytorium go nie ma, pliki pobierane osobno. */ val pack: String = "",
+                /** Pełny adres folderu rozszerzenia. */ val url: String, /** Ścieżka w folderze → SHA-256 (małe litery); puste przy [pack]. */ val files: Map<String, String>,
+                /** SHA-256 pack.bin z folderu rozszerzenia; pusty = repozytorium go nie ma, pliki pobierane osobno. */ val pack: String = "",
                 /** Rozmiar pack.bin podany w spisie, tylko do pokazania; 0 = brak. */ val size: Long = 0) {
         val id: String = ExtensionManifest.idOf(author, name)
         /** Podpisane jako Code IDE (porównanie jak w id). */
@@ -99,15 +100,15 @@ class ExtensionCatalog(val address: String, val name: String, val entries: List<
     }
 
     companion object {
-        const val DEFAULT = "https://raw.githubusercontent.com/TiedWithType/code_ide/HEAD/extensions/config.json"
+        const val DEFAULT = "https://raw.githubusercontent.com/${Config.REPOSITORY}/HEAD/${Config.Extensions.FOLDER}/${Config.Extensions.CONFIG}"
         const val MAX_SIZE = 2L shl 20
-        private const val MANIFEST = "manifest.json"
-        private const val LIST = "files.json"
-        const val PACK = "pack.bin"
+        private const val MANIFEST = Config.Extensions.MANIFEST
+        private const val LIST = Config.Extensions.LIST
+        const val PACK = Config.Extensions.PACK
         private const val MAX_ENTRIES = 1000
         private const val MAX_ADDRESS = 500
         val TYPES = listOf("themes", "fonts", "syntax", "snippets", "blocks")
-        private const val FILE = "extensions/config.json"
+        private const val FILE = "${Config.Extensions.FOLDER}/${Config.Extensions.CONFIG}"
         private val SHA256 = Regex("[0-9a-f]{64}")
         /** Segment `.` albo `..`, także zapisany jako `%2e`: klient HTTP może go zwinąć i pobrać coś spod innego adresu niż pokazany. */
         private val DOTS = Regex("(?:^|/)(?:\\.|%2e)+(?:/|$)", RegexOption.IGNORE_CASE)
@@ -131,7 +132,7 @@ class ExtensionCatalog(val address: String, val name: String, val entries: List<
                 if (!REPO.matches(repo)) return null
                 return when {
                     parts.size == 2 -> github(repo, "HEAD")
-                    parts.size == 4 && parts[2] == "tree" -> github(repo, "refs/heads/" + parts[3].removeSuffix("/extensions"))
+                    parts.size == 4 && parts[2] == "tree" -> github(repo, "refs/heads/" + parts[3].removeSuffix("/" + Config.Extensions.FOLDER))
                     else -> null
                 }
             }
@@ -162,11 +163,11 @@ class ExtensionCatalog(val address: String, val name: String, val entries: List<
             return address.substringBeforeLast('/') + "/" + URI(null, null, "/$path", null).toASCIIString().drop(1)
         }
 
-        /** Spis z treści files.json repozytorium [address]; null = to nie jest spis pluginów. */
+        /** Spis z treści files.json repozytorium [address]; null = to nie jest spis rozszerzeń. */
         fun parse(text: String, address: String): ExtensionCatalog? {
             val o = try { JSONTokener(text.removePrefix("\uFEFF")).nextValue() as? JSONObject }
                 catch (e: JSONException) { null } catch (e: StackOverflowError) { null } ?: return null
-            val list = o.opt("plugins") as? JSONArray ?: return null
+            val list = o.opt("extensions") as? JSONArray ?: o.opt("plugins") as? JSONArray ?: return null   // drugi: spis podpisany starszym sign.py
             val entries = LinkedHashMap<String, Entry>()
             for (i in 0 until minOf(list.length(), MAX_ENTRIES)) {
                 val e = (list.opt(i) as? JSONObject)?.let { entry(it, address) } ?: continue

@@ -8,33 +8,37 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.webkit.WebViewAssetLoader
+import com.code.ide.syntax.ModePack
+import com.code.ide.util.Config
 import com.code.ide.util.GmsFonts
 
 /**
- * Strony z assets/<katalog>/ w WebView przez [WebViewAssetLoader] (https://appassets.androidplatform.net/assets/…)
- * zamiast file:///android_asset – poprawne typy MIME, 404 dla braków, bez dostępu do plików i sieci.
+ * Strony Pomocy z jednego pliku assets/help.bin (format [ModePack]) pod adresami https://appassets.androidplatform.net/assets/help/…:
+ * poprawne typy MIME, 404 dla braków, bez dostępu do plików i sieci.
  */
 object AssetPages {
-    const val HOST = "appassets.androidplatform.net"
+    const val HOST = "appassets.androidplatform.net"   // domena zarezerwowana przez Google dla stron z aplikacji
+    const val HELP = "/assets/help/"
+    @Volatile private var pages: Map<String, ByteArray>? = null
 
-    fun url(dir: String, page: String = "index.html") = "https://$HOST/assets/$dir/$page"
+    fun isHelp(url: Uri): Boolean = url.scheme == "https" && url.host == HOST && (url.path ?: "").startsWith(HELP)
 
-    fun loader(context: Context, dir: String): WebViewAssetLoader {
-        val assets = WebViewAssetLoader.AssetsPathHandler(context)
-        return WebViewAssetLoader.Builder()
-            .setDomain(HOST)
-            .addPathHandler("/assets/$dir/") { path -> assets.handle("$dir/$path") }
-            .addPathHandler(GmsFonts.PREFIX) { path -> GmsFonts.response(context.applicationContext, path) }
-            .build()
+    /** Strona Pomocy, czcionka Google albo 404; null = obsługa domyślna (inne adresy). Wywoływane poza wątkiem UI. */
+    fun response(context: Context, url: Uri): WebResourceResponse? {
+        if (url.scheme != "https" || url.host != HOST) return null
+        val path = url.path ?: ""
+        if (path.startsWith(GmsFonts.PREFIX)) return GmsFonts.response(context.applicationContext, path.removePrefix(GmsFonts.PREFIX)) ?: notFound()
+        if (!path.startsWith(HELP)) return null
+        val all = pages ?: context.assets.open(Config.Assets.HELP).use { ModePack.readAll(it) }.also { pages = it }
+        val name = path.removePrefix(HELP)
+        val data = all[name] ?: return notFound()
+        val type = mime(name)
+        return WebResourceResponse(type, if (type.startsWith("text/")) "UTF-8" else null, data.inputStream())
     }
 
-    fun isPage(url: Uri, dir: String): Boolean =
-        url.scheme == "https" && url.host == HOST && (url.path ?: "").startsWith("/assets/$dir/")
-
-    /** Odpowiedź loadera albo 404 dla adresów z katalogu; null = obsługa domyślna (inne adresy). */
-    fun intercept(loader: WebViewAssetLoader, url: Uri, dir: String): WebResourceResponse? =
-        loader.shouldInterceptRequest(url) ?: if (isPage(url, dir)) notFound() else null
+    internal fun mime(name: String) = when (name.substringAfterLast('.')) {
+        "html" -> "text/html"; "css" -> "text/css"; "woff2" -> "font/woff2"; else -> "application/octet-stream"
+    }
 
     /** Bez JavaScriptu, plików, treści i sieci. */
     fun lockDown(settings: WebSettings) = settings.apply {

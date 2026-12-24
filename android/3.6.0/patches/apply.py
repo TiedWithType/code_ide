@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Code IDE 3.6.0 (baza: opublikowany APK 3.5.0, apktool d): napisy EN/PL,
-czcionki edytora z repo assets/fonts (odchudzane), motywy i pluginy wbudowane z repo assets/plugins, tryby z repo assets/syntax + mapa rozszerzeń (SYN3),
+czcionki edytora z repo assets/fonts (odchudzane), motywy i rozszerzenia wbudowane z repo assets/extensions, ikony z assets/icons.psv, tryby z repo assets/syntax + mapa rozszerzeń (SYN3),
 CLEAN1 (DTD, martwe klasy R), „Czcionka” zamiast „Krój czcionki”, pomoc z numerem wersji.
 
 Schemat wydania SemVer: zmiany poprzedniego wydania są już w bazowym APK; tu tylko nowe kroki plus mechanizmy stałe
 (pomoc, tryby składni, Emmet, czcionki, motywy). Kod Kotlin (`patches/kotlin`) budowany w całości do classes.dex (jedyny dex, SIZE-R).
 Wersję w `apktool.yml` ustawia `build.sh`. Kroki 3.0.0 (ikony, zaokrąglone okna, nowe ekrany, usunięte napisy) są już w bazie (tag v3.0.0).
 
+Nazwy plików, folderów i adresy: `config.json` obok; z niego powstaje też `util/Config.kt` (po zmianie: apply.py --config).
+
 Użycie: apply.py <projekt apktool> <katalog łatki>
         apply.py --version-code
+        apply.py --config
         apply.py --check-modes <tryby z APK> <assets/syntax/modes>    (kontrola w tools/check_apk.sh)"""
 import importlib.util, json, pathlib, re, shutil, sys
 import xml.etree.ElementTree as ET
@@ -18,10 +21,36 @@ CODENAME = 'Typecase'   # nazwa serii MAJOR 3.x (VERSIONING.md)
 PREV = '3.5.0'       # poprzednie wydanie (baza APK)
 PREV_SHA256 = '87decd5dfb66e49694a28ff123467fd88246be8069ebfcb365eb529f7392f3ac'   # BUILD2: SHA-256 Code.IDE.apk z Release vPREV (build.sh)
 
+KOTLIN_SRC = pathlib.Path(__file__).resolve().parent/'kotlin'
+CONFIG = json.loads((pathlib.Path(__file__).resolve().parent/'config.json').read_text(encoding='utf-8'))
+ASSETS, SOURCES = CONFIG['assets'], CONFIG['sources']
+
+
 def rd(p): return p.read_text(encoding='utf-8')
 
 
 def wr(p, s): p.write_text(s, encoding='utf-8')
+
+
+def config_kt():
+    """util/Config.kt z config.json: napisy jako stałe, grupy jako obiekty (`sources` to tylko repozytorium)."""
+    def body(items, pad):
+        for k, v in items.items():
+            if isinstance(v, str): yield f'{pad}const val {k.upper()} = {json.dumps(v)}\n'
+        for k, v in items.items():
+            if isinstance(v, dict) and k != 'sources': yield f'\n{pad}object {k.capitalize()} {{\n' + ''.join(body(v, pad + '    ')) + f'{pad}}}\n'
+    return ('package com.code.ide.util\n\n/** Adresy, pliki i foldery aplikacji. Plik z apply.py --config; zmiany tylko w patches/config.json. */\n'
+            'object Config {\n' + ''.join(body(CONFIG, '    ')) + '}\n')
+
+
+CONFIG_KT = KOTLIN_SRC/'com/code/ide/util/Config.kt'
+
+
+def check_config():
+    assert rd(CONFIG_KT) == config_kt(), 'util/Config.kt różni się od config.json: apply.py --config'
+    e = CONFIG['extensions']   # sign.py działa też w repozytoriach innych osób, więc ma własne nazwy
+    have = {'config': sign.CONFIG, 'list': sign.LIST.name, 'manifest': sign.MANIFEST, 'pack': sign.PACK, 'certificate': sign.CERT.name}
+    assert have == {k: e[k] for k in have}, f'sign.py i config.json: {have}'
 
 
 def version_code(v):
@@ -117,8 +146,7 @@ def compiled_modes(repo_modes):
 def all_modes(repo, out):
     """Tryby z APK i z rozszerzeń Base Syntax i Extra Syntax w jednym katalogu ze wspólnym `catalog` (testy: tryby korzystają z siebie nawzajem)."""
     from xml.sax.saxutils import quoteattr
-    import json
-    shutil.copytree(repo/'assets/syntax/modes', out); rows = ''
+    shutil.copytree(repo/SOURCES['modes'], out); rows = ''
     for d, label, f in [(d, i['name'], i['source']) for d in (repo/'extensions/syntax/base-syntax', repo/'extensions/syntax/extra-syntax')
                         for i in json.loads((d/'manifest.json').read_text(encoding='utf-8'))['syntax']]:
         assert not (out/f).exists(), f
@@ -162,7 +190,7 @@ def fonts_pack(R, repo):
     """Czcionki edytora z katalogu repo assets/fonts (*.ttf, *.otf) zastępują assets/fonts bazy; każda odchudzona przy buildzie
     (slim_font). Lista w assets/fonts/fonts.psv (plik|nazwa pokazywana i zapisywana w ustawieniach): kolejność z repo
     assets/fonts/fonts.psv, czcionki bez wiersza – po nich, A–Z, nazwa z tabeli name. Bez fonttools – kopia bez odchudzania."""
-    src = repo/'assets/fonts'; dst = R/'assets/fonts'; shutil.rmtree(dst, ignore_errors=True); dst.mkdir(parents=True)
+    src = repo/SOURCES['fonts']; dst = R/'assets'/ASSETS['fonts']; shutil.rmtree(dst, ignore_errors=True); dst.mkdir(parents=True)
     files = sorted(f for f in src.iterdir() if f.suffix.lower() in ('.ttf', '.otf'))
     assert files, 'assets/fonts: brak czcionek'
     names = {}
@@ -190,12 +218,11 @@ def pack_modes(modes):
     return pack_files(modes, first=sign.alike(modes, ['catalog']))
 
 
-def plugins_pack(R, repo):
-    """3.0.0: pluginy wbudowane (assets/plugins/<nazwa>/: manifest.json + pliki jak w ZIP-ie)
-    w jednym pliku assets/plugins.bin (extension/Extensions.kt). Nazwy są częścią zapisanych odwołań (Extensions.renamed)."""
-    import json
+def extensions_pack(R, repo):
+    """3.0.0: rozszerzenia wbudowane (assets/extensions/<nazwa>/: manifest.json + pliki jak w ZIP-ie)
+    w jednym pliku assets/extensions.bin (extension/Extensions.kt). Nazwy są częścią zapisanych odwołań (Extensions.renamed)."""
     files = {}
-    for d in sorted((repo/'assets/plugins').iterdir()):
+    for d in sorted((repo/SOURCES['extensions']).iterdir()):
         m = json.loads((d/'manifest.json').read_text(encoding='utf-8'))
         assert m['canRemove'] is False and m['canDisable'] is False and m['author'] == 'Code IDE' and m['version'] == '@VERSION@', f'{d.name}: manifest'
         listed = {f'themes/{f}' for f in (t['source'] for t in m.get('themes', []))}
@@ -203,10 +230,10 @@ def plugins_pack(R, repo):
         for f in ['manifest.json', *sorted(listed)]:
             files[f'{d.name}/{f}'] = json.dumps(json.loads((d/f).read_text(encoding='utf-8')), ensure_ascii=False, separators=(',', ':')).encode()
         files[f'{d.name}/manifest.json'] = files[f'{d.name}/manifest.json'].replace(b'@VERSION@', VERSION.encode()).replace(b'@THEMES@', str(len(listed)).encode())
-    shutil.rmtree(R/'assets/themes', ignore_errors=True)
-    out = R/'assets/plugins.bin'; out.write_bytes(pack_files(files))
+    (R/'assets/plugins.bin').unlink()   # nazwa do 3.5.0
+    out = R/'assets'/ASSETS['extensions']; out.write_bytes(pack_files(files))
     assert unpack_modes(out.read_bytes()) == files
-    print(f'  pluginy wbudowane: {len(files)} plików → plugins.bin ({out.stat().st_size} B)')
+    print(f'  rozszerzenia wbudowane: {len(files)} plików → {out.name} ({out.stat().st_size} B)')
 
 
 def esc_res(v):
@@ -214,20 +241,20 @@ def esc_res(v):
     return v.replace('&', '&amp;').replace('<', '&lt;').replace("'", "\\'")
 
 
-def check_plugin_errors(texts):
+def check_extension_errors(texts):
     """Każdy klucz ExtensionError z Kotlina ma komunikat w obu językach (AppUi.text pokazałoby samą nazwę klucza)."""
     keys = set()
     for f in KOTLIN_SRC.glob('com/code/ide/extension/*.kt'):
         for call in re.findall(r'ExtensionError\((if \([^)]*\) "\w+" else "\w+"|"\w+")', rd(f)): keys.update(re.findall(r'"(\w+)"', call))
     assert len(keys) > 15, keys
-    missing = sorted(k for k in keys if f'plugin_err_{k}' not in texts)
+    missing = sorted(k for k in keys if f'extension_err_{k}' not in texts)
     assert not missing, missing
 
 
 def texts_pack(R, P):
     """SIZE-STR: napisy z patches/texts.json (nazwa: [EN, PL]) → assets/texts/{names,en,pl}; w zasobach zostają tylko te, do których
     odwołują się manifest i układy XML, oraz `texts_language` (język wybiera Android)."""
-    texts = json.loads(rd(P/'texts.json')); check_plugin_errors(texts)
+    texts = json.loads(rd(P/'texts.json')); check_extension_errors(texts)
     for k, pair in texts.items():
         fmt = [sorted(re.findall(r'%(?:\d+\$)?[ds]', v)) for v in pair]
         assert len(pair) == 2 and all(pair) and fmt[0] == fmt[1] and '\0' not in ''.join(pair), f'napis {k}: {pair}'
@@ -242,174 +269,190 @@ def texts_pack(R, P):
     assert not re.search(r'\+ "_summary"|\}_summary"', code), 'sklejana nazwa napisu'
     refs = {n for f in [R/'AndroidManifest.xml', *R.glob('res/**/*.xml')] for n in re.findall(r'@string/(\w+)', rd(f))}
     keep = {k: texts[k] for k in sorted(refs)} | {'texts_language': ['en', 'pl']}
-    public = R/'res/values/public.xml'; s = rd(public)
-    wr(public, re.sub(r'[ \t]*<public type="string" name="(\w+)"[^>]*/>\n', lambda m: m[0] if m[1] in keep else '', s))
     for i, d in enumerate(('values', 'values-pl')):
         wr(R/'res'/d/'strings.xml', '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
            + ''.join(f'    <string name="{k}">{esc_res(v[i])}</string>\n' for k, v in keep.items()) + '</resources>\n')
-    d = R/'assets/texts'; d.mkdir(exist_ok=True)
+    d = R/'assets'/ASSETS['texts']; d.mkdir(exist_ok=True)
     for name, items in (('names', texts), ('en', [v[0] for v in texts.values()]), ('pl', [v[1] for v in texts.values()])):
         (d/name).write_bytes('\0'.join(items).encode())
     print(f'  napisy: {len(texts)} w assets/texts, w zasobach {len(keep)}')
-
-
-KOTLIN_SRC = pathlib.Path(__file__).resolve().parent/'kotlin'
 
 
 ANDROID = '{http://schemas.android.com/apk/res/android}'
 _PATH_ARGS = {'M': 2, 'L': 2, 'H': 1, 'V': 1, 'C': 6, 'S': 4, 'Q': 4, 'T': 2, 'Z': 0}
 
 
-def _path_segments(d):
-    """pathData → polecenia bezwzględne M/L/C/Q/Z (H, V, S, T rozwinięte)."""
+def _path_commands(d):
+    """pathData → [(polecenie, liczby)], powtórzenia rozwinięte."""
     toks = re.findall(r'([MLHVCSQTZmlhvcsqtz])|(-?(?:\d+\.\d*|\.\d+|\d+)(?:e-?\d+)?)', d)
     if ''.join(a + b for a, b in toks) != re.sub(r'[\s,]', '', d): sys.exit(f'ikony: nieobsługiwana ścieżka {d[:60]}')
-    out, i, cmd, prev, ctl = [], 0, None, '', None
-    x = y = sx = sy = 0.0
+    out, i, cmd = [], 0, None
     while i < len(toks):
         if toks[i][0]: cmd = toks[i][0]; i += 1
-        c = cmd.upper(); n = _PATH_ARGS[c]; rel = cmd != c
-        a = [float(t[1]) for t in toks[i:i + n]]; i += n
-        if c == 'Z':
-            out.append(('Z', [])); x, y, prev = sx, sy, 'Z'; continue
-        if c == 'H': p, c = [a[0] + (x if rel else 0), y], 'L'
-        elif c == 'V': p, c = [x, a[0] + (y if rel else 0)], 'L'
-        else: p = [v + ((x, y)[j % 2] if rel else 0) for j, v in enumerate(a)]
-        if c in 'ST':
-            c = {'S': 'C', 'T': 'Q'}[c]
-            px, py = ctl if prev == c else (x, y)
-            p = [2*x - px, 2*y - py] + p
-        if c in 'CQ': ctl = p[-4:-2]
-        prev = c; x, y = p[-2:]
-        if c == 'M': sx, sy = x, y; cmd = 'l' if rel else 'L'
-        out.append((c, p))
+        n = _PATH_ARGS[cmd.upper()]
+        out.append((cmd, [float(t[1]) for t in toks[i:i + n]])); i += n
+        cmd = {'m': 'l', 'M': 'L'}.get(cmd, cmd)
     return out
 
 
-def _path_short(segments, k, tx, ty):
-    """Najkrótszy zapis w liczbach całkowitych po x·k + t; S/T, gdy odbity punkt sterujący odbiega o ≤ 0,75 jednostki."""
-    def join(a):
-        s = ''
-        for v in a: s += str(v) if not s or v < 0 else f' {v}'
-        return s
-    out, last, prev, ctl = '', '', '', None
-    x = y = sx = sy = 0
-    for c, p in segments:
-        if c == 'Z':
-            out += 'z'; last = prev = 'z'; x, y = sx, sy; continue
-        exact = [v*k + (tx, ty)[j % 2] for j, v in enumerate(p)]
-        q = [round(v) for v in exact]
-        nx, ny = q[-2:]
-        if c == 'L' and (nx, ny) == (x, y): continue
-        rel = lambda a: [v - (x, y)[j % 2] for j, v in enumerate(a)]
-        if c == 'L' and ny == y: forms = [('H', [nx]), ('h', [nx - x])]
-        elif c == 'L' and nx == x: forms = [('V', [ny]), ('v', [ny - y])]
-        else:
-            forms = [(c, q), (c.lower(), rel(q))]
-            if c in 'CQ':
-                e = [2*x - ctl[0], 2*y - ctl[1]] if prev == c else [x, y]
-                if max(abs(e[0] - exact[0]), abs(e[1] - exact[1])) <= .75:
-                    q[:2] = e; s = {'C': 'S', 'Q': 'T'}[c]
-                    forms = [(s, q[2:]), (s.lower(), rel(q)[2:])]
-        prev = c
-        if c in 'CQ': ctl = q[-4:-2]
-        texts = [((f if f != last else '' if join(a)[0] == '-' else ' ') + join(a), f) for f, a in forms]
-        best = min(reversed(texts), key=lambda t: len(t[0]))
-        out += best[0]; last = best[1]
-        if c == 'M': sx, sy = nx, ny; last = 'l' if last == 'm' else 'L'
-        x, y = nx, ny
-    return out
+ICON_OPS = 'zmlhvcsqt'   # numery w ui/Icons.kt od 1; 0 = koniec ikony
 
 
-def round_icons(R):
-    """SIZE-ICONS (3.2.0): ścieżki ikon w liczbach całkowitych siatki 960×960, grupy (skala, przesunięcie) wliczone w ścieżkę;
-    różnica to mniej niż 0,1 px przy 96 px. Ikona już całkowita (baza ≥ 3.2.0) zostaje bez zmian; ikona programu (108) też."""
-    done = 0
-    for f in sorted((R/'res/drawable').glob('*.xml')):
-        t = rd(f)
-        if '<vector' not in t: continue
-        root = ET.fromstring(t); size = float(root.get(ANDROID + 'viewportWidth'))
-        if size not in (24, 960) or root.get(ANDROID + 'viewportHeight') != root.get(ANDROID + 'viewportWidth'): continue
-        if size == 960 and '<group' not in t and not re.search(r'pathData="[^"]*\.', t): continue
-        paths = []
-        def walk(e, k, tx, ty):
-            for c in e:
-                if c.tag == 'path': paths.append((dict(c.attrib), k, tx, ty)); continue
-                g = lambda n, d=0: float(c.get(ANDROID + n, d))
-                if c.tag != 'group' or g('rotation') or g('scaleX', 1) != g('scaleY', 1): sys.exit(f'ikony: {f.name}: {c.tag}')
-                s = g('scaleX', 1)
-                walk(c, k*s, tx + k*(g('translateX') + g('pivotX')*(1 - s)), ty + k*(g('translateY') + g('pivotY')*(1 - s)))
-        z = 960/size
-        walk(root, z, 0, 0)
-        head = {k: v for k, v in root.attrib.items()}
-        head[ANDROID + 'viewportWidth'] = head[ANDROID + 'viewportHeight'] = '960'
-        attrs = lambda m: ' '.join(f'android:{k[len(ANDROID):]}="{v}"' for k, v in m.items())
-        body = ''
-        for a, k, tx, ty in paths:
-            a[ANDROID + 'pathData'] = _path_short(_path_segments(a[ANDROID + 'pathData']), k, tx, ty)
-            if ANDROID + 'strokeWidth' in a: a[ANDROID + 'strokeWidth'] = f"{round(float(a[ANDROID + 'strokeWidth'])*k, 1):g}"
-            body += f'    <path {attrs(a)}/>\n'
-        wr(f, '<?xml version="1.0" encoding="utf-8"?>\n<vector xmlns:android="http://schemas.android.com/apk/res/android" '
-              f'{attrs(head)}>\n{body}</vector>\n')
-        done += 1
-    print(f'  SIZE-ICONS: zaokrąglono {done} ikon')
+def pack_icons(rows):
+    """assets/icons.psv → icons.bin: u16 długość nazw, nazwy rozdzielone \\0, po 3 bajty na ikonę (szerokość i wysokość w 1/3 dp, obrys),
+    u16 liczba poleceń, polecenia wszystkich ikon, potem współrzędne: różnice od poprzedniego punktu (także między punktami sterującymi)
+    w bajcie ze znakiem, dalsze jako -128 i s16. Osobne strumienie kompresują się o kilka procent lepiej niż przeplatane."""
+    names, sizes, ops, points = [], b'', b'', b''
+    for name, dp, stroke, d in rows:
+        w, h = (round(float(v)*3) for v in (dp.split('x')*2)[:2])
+        names.append(name); sizes += bytes([w, h, int(stroke)])
+        x = y = sx = sy = 0
+        for c, p in _path_commands(d):
+            C = c.upper(); ops += bytes([ICON_OPS.index(c.lower()) + 1])
+            if C == 'Z': x, y = sx, sy; continue
+            ax = {'H': [0], 'V': [1]}.get(C) or [j % 2 for j in range(len(p))]
+            q = [int(v) + ((x, y)[a] if c != C else 0) for v, a in zip(p, ax)]
+            assert all(v == int(v) for v in p), f'{name}: ułamki w ścieżce'
+            for v, a in zip(q, ax):
+                n = v - (x, y)[a]
+                points += bytes([n & 255]) if -128 < n < 128 else b'\x80' + n.to_bytes(2, 'big', signed=True)
+                if a: y = v
+                else: x = v
+            if C == 'M': sx, sy = x, y
+        ops += b'\0'
+    assert names == sorted(set(names)) and len(ops) < 65536, 'icons.psv: kolejność A–Z, bez powtórzeń'
+    n = '\0'.join(names).encode()
+    return len(n).to_bytes(2, 'big') + n + sizes + len(ops).to_bytes(2, 'big') + ops + points
+
+
+def icon_rows(repo): return [l.split('|') for l in rd(repo/SOURCES['icons']).splitlines() if l and l[0] != '#']
+
+
+def icons_pack(R, repo):
+    """RES-SLIM: ikony rysowane w Kotlinie w jednym pliku zamiast wektorów XML (każdy to osobny wpis ZIP i nagłówek binarnego XML)."""
+    rows = icon_rows(repo); names = {r[0] for r in rows}
+    code = '\n'.join(rd(f) for f in KOTLIN_SRC.rglob('*.kt'))
+    used = set(re.findall(r'"(ic_\w+)"', code)) - {'ic_launcher'}
+    assert used - {'ic_sheet_update'} <= names, f'ikony spoza icons.psv: {sorted(used - names)}'
+    old = {n.replace('extension', 'plugin') for n in names} | {'preferences', 'replace_all'}   # nazwy w bazie; dwie ostatnie nieużywane
+    before = [f for f in (R/'res/drawable').glob('*.xml') if f.stem in old]
+    size = sum(f.stat().st_size for f in before)
+    for f in before: f.unlink()
+    out = R/'assets'/ASSETS['icons']; out.write_bytes(pack_icons(rows))
+    print(f'  ikony: {len(before)} plików XML ({size} B) → {out.name}: {len(rows)} ikon, {out.stat().st_size} B')
 
 
 def modes_pack(R, repo):
     """Tryby z repo assets/syntax/modes (skompilowane) → assets/syntax/modes.bin (zastępuje plik bazy)."""
-    d = R/'assets/syntax/modes.bin'; assert d.exists(), 'baza bez modes.bin'
-    before = d.stat().st_size; modes = compiled_modes(repo/'assets/syntax/modes'); d.write_bytes(pack_modes(modes))
+    d = R/'assets'/ASSETS['modes']; assert d.exists(), 'baza bez modes.bin'
+    before = d.stat().st_size; modes = compiled_modes(repo/SOURCES['modes']); d.write_bytes(pack_modes(modes))
     print(f'  składnia: {len(modes)} trybów → modes.bin ({before} → {d.stat().st_size} B)')
 
 
-def help_version(R):
-    """Numer i nazwa kodowa w pomocy zawsze z VERSION i CODENAME: nagłówek i stopka strony głównej oraz „O aplikacji”
-    (w 3.0.0 nagłówek miał nadal “Quill”, bo podmieniany był tylko numer)."""
-    for page, named, footer in (('index.html', 1, 1), ('pages/about.html', 1, 0)):   # zdania o dawnych wersjach bez nazwy zostają
-        f = R/'assets/help'/page
-        text, n = re.subn(r'\b([Vv]ersion) \d+\.\d+\.\d+ “[^”]*”', rf'\1 {VERSION} “{CODENAME}”', rd(f))
+def help_pack(R, P):
+    """Strony pomocy, styl i czcionka ikon w jednym pliku help.bin (help/AssetPages.kt). Numer i nazwa kodowa zawsze z VERSION i CODENAME:
+    nagłówek i stopka strony głównej oraz „O aplikacji”; zdania o dawnych wersjach (bez nazwy) zostają."""
+    src = P/'assets/help'
+    files = {f.relative_to(src).as_posix(): f.read_bytes() for f in sorted(src.rglob('*')) if f.is_file()}
+    for page, named, footer in (('index.html', 1, 1), ('pages/about.html', 1, 0)):
+        text, n = re.subn(r'\b([Vv]ersion) \d+\.\d+\.\d+ “[^”]*”', rf'\1 {VERSION} “{CODENAME}”', files[page].decode())
         text, k = re.subn(r'Help for version \d+\.\d+\.\d+', f'Help for version {VERSION}', text)
         assert (n, k) == (named, footer), f'wersja w pomocy, {page}: {n} × numer z nazwą, {k} × stopka'
-        wr(f, text)
+        files[page] = text.encode()
+    shutil.rmtree(R/'assets/help')
+    out = R/'assets'/ASSETS['help']; out.write_bytes(pack_files(files))
+    print(f'  pomoc: {len(files)} plików → {out.name} ({out.stat().st_size} B)')
 
 
-def drop_theme_count(R):
-    """THEME-COUNT: „Twoje motywy · n” bez liczby (texts.json `theme_your`)."""
-    for name, pattern in (('values/public', r'[ \t]*<public type="plurals" name="theme_your_n"[^>]*/>\n'),
-                          ('values/plurals', r'[ \t]*<plurals name="theme_your_n">.*?</plurals>\n'), ('values-pl/plurals', r'[ \t]*<plurals name="theme_your_n">.*?</plurals>\n')):
-        p = R/f'res/{name}.xml'; s, n = re.subn(pattern, '', rd(p), flags=re.S)
-        assert n == 1, name
-        wr(p, s)
+def licenses(R):
+    """LICENSES bez biblioteki AndroidX (nieużywana od 3.6.0); licencja Emmet jest w tym pliku, więc bez drugiej kopii obok emmet.js."""
+    f = R/'unknown/LICENSES'; parts = rd(f).split('-'*80 + '\n')
+    kept = [p for p in parts if not p.lstrip().startswith('AndroidX Webkit')]
+    assert len(kept) == len(parts) - 1
+    emmet = R/'assets/emmet/LICENSE'
+    assert emmet.read_text(encoding='utf-8').strip() in rd(f)
+    emmet.unlink(); wr(f, ('-'*80 + '\n').join(kept))
 
 
-def extension_activities(R):
-    """3.6.0: pakiet `plugin` i klasy Plugin* → `extension`, Extension*; manifest bazy ma jeszcze dawne nazwy ekranów."""
-    p = R/'AndroidManifest.xml'
-    s, n = re.subn(r'com\.code\.ide\.plugin\.Plugin(\w+)', r'com.code.ide.extension.Extension\1', rd(p))
-    assert n == 3 and 'ide.plugin' not in s, f'AndroidManifest.xml: {n} ekranów rozszerzeń'
-    p.write_text(s, encoding='utf-8')
+def edit(p, *changes):
+    """Zamiany w pliku bazy: (wzorzec, zamiennik, oczekiwana liczba)."""
+    s = rd(p)
+    for pattern, new, count in changes:
+        s, n = re.subn(pattern, new, s, flags=re.S)
+        assert n == count, f'{p.name}: {n} × {pattern[:60]}'
+    wr(p, s)
+
+
+UNUSED_STYLES = ('MyCustomTheme', 'Code\\.Theme', 'TabText', 'AppTextAppearanceDialogWindowTitle', 'AppPreferenceCategory', 'AppTextAppearanceCategory')
+
+
+def slim_resources(R):
+    """RES-SLIM: jeden układ okna edytora (zawijanie wierszy ustawia EditorController), bez zasobów, których nikt nie używa, i bez public.xml –
+    kod szuka zasobów po nazwie, więc numery nadaje aapt2 od nowa, bez dziur po usuniętych. `Code.Theme` nigdy nie działał: kod pytał o `Code_Theme`."""
+    layout = R/'res/layout'
+    def inline(name):
+        t = re.sub(r'^<\?xml[^>]*>\s*', '', rd(layout/f'{name}.xml'))
+        return re.sub(r'<include layout="@layout/(\w+)" ?/>', lambda m: re.sub(r'\s+xmlns:android="[^"]*"', '', inline(m[1])).strip(), t)
+    main = inline('main_window')
+    assert main.count('xmlns:') == 1 and '<include' not in main
+    wr(layout/'main_window.xml', '<?xml version="1.0" encoding="utf-8"?>\n' + main)
+    for n in ('main_window_wrapped', 'editor_view', 'editor_view_wrapped', 'progress_bar', 'info_panel', 'left_drawer', 'preference_category_custom'): (layout/f'{n}.xml').unlink()
+    edit(layout/'main_window.xml', (r' android:src="@drawable/home"', '', 1))
+    for f in ('values/plurals', 'values-pl/plurals', 'values/public'): (R/f'res/{f}.xml').unlink()   # odmiana: texts.json
+    edit(R/'res/values/ids.xml', (r'[ \t]*<item type="id" name="text1" ?/>\n', '', 1))
+    edit(R/'res/values/styles.xml', *((rf'[ \t]*<style name="{n}"[^>]*?(?:/>|(?<!/)>.*?</style>)\n', '', 1) for n in UNUSED_STYLES),
+         (r'[ \t]*<item name="android:preferenceCategoryStyle">[^<]*</item>\n', '', 1))
+    used = '\n'.join(rd(f) for f in [R/'AndroidManifest.xml', *R.glob('res/**/*.xml')])
+    code = '\n'.join(rd(f) for f in KOTLIN_SRC.rglob('*.kt'))
+    for f in [f for d in ('drawable', 'layout', 'xml') for f in (R/'res'/d).glob('*.xml')]:
+        assert re.search(rf'@{f.parent.name}/{f.stem}\b', used) or f'"{f.stem}"' in code, f'nieużywany zasób {f.parent.name}/{f.stem}'
+    for n in re.findall(r'<style name="([^"]+)"', used): assert re.search(rf'@style/{n}\b', used), f'nieużywany styl {n}'
+
+
+def launcher_icon(R):
+    """Ikona programu: te same szewrony jako dwie łamane z obrysem zamiast konturów, dokładnie na środku siatki 108×108."""
+    edit(R/'res/drawable/ic_launcher_foreground.xml', (r'<path [^>]*/>',
+         '<path android:strokeColor="@color/launcher_foreground" android:strokeWidth="4.6" '
+         'android:pathData="M43.5,37.5l-16.5,16.5 16.5,16.5M64.5,37.5l16.5,16.5 -16.5,16.5" />', 1))
+
+
+def slim_manifest(R):
+    """3.6.0: pakiet `plugin` i klasy Plugin* → `extension`, Extension*; motyw aplikacji pod własną nazwą; bez wpisów, których Android ≥ 12
+    (minSdk 31) nie czyta: uprawnienia do pamięci do Androida 10, wielookienność Samsunga sprzed 7.0, stare uprawnienie skrótów."""
+    edit(R/'AndroidManifest.xml', (r'com\.code\.ide\.plugin\.Plugin(\w+)', r'com.code.ide.extension.Extension\1', 3),
+         (r'@string/plugins_title', '@string/extensions_title', 1), (r'@string/plugin_export_title', '@string/extension_export_title', 1),
+         (r'@style/MyCustomTheme', '@style/AppTheme', 1),
+         (r'[ \t]*<uses-permission android:maxSdkVersion="29"[^>]*/>\n', '', 2),
+         (r'[ \t]*<uses-permission android:name="com\.android\.launcher\.permission\.INSTALL_SHORTCUT"/>\n', '', 1),
+         (r'[ \t]*<uses-library android:name="com\.sec\.[^>]*/>\n', '', 1), (r'[ \t]*<meta-data android:name="com\.sec\.[^>]*/>\n', '', 3),
+         (r'[ \t]*<category android:name="android\.intent\.category\.MULTIWINDOW_LAUNCHER"/>\n', '', 1))
+    assert 'plugin' not in rd(R/'AndroidManifest.xml')
 
 
 def main(root, patch):
     R, P = pathlib.Path(root), pathlib.Path(patch)
     repo = P.resolve().parents[2]
     print(f'Code IDE {VERSION} (kod {version_code(VERSION)}) z {PREV}')
+    check_config()
+    slim_manifest(R)
+    icons_pack(R, repo)
+    launcher_icon(R)
+    slim_resources(R)
     texts_pack(R, P)
     fonts_pack(R, repo)
     modes_pack(R, repo)
-    round_icons(R)
-    drop_theme_count(R)
-    extension_activities(R)
-    plugins_pack(R, repo)
-    (R/'assets/emmet/emmet.js').write_bytes((P/'assets/emmet/emmet.js').read_bytes())
-    for f in sorted(x for x in (P/'assets/help').rglob('*') if x.is_file()):   # pomoc (strony i styl z repo zastępują pliki bazy)
-        (R/'assets/help'/f.relative_to(P/'assets/help')).write_bytes(f.read_bytes())
-    help_version(R)
+    extensions_pack(R, repo)
+    (R/'assets'/ASSETS['emmet']).write_bytes((P/'assets/emmet/emmet.js').read_bytes())
+    help_pack(R, P)
+    licenses(R)
     print('zastosowano')
 
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['--version-code']: print(version_code(VERSION)); sys.exit()
+    if sys.argv[1:] == ['--config']: wr(CONFIG_KT, config_kt()); sys.exit()
+    if sys.argv[1:] == ['--check-config']: check_config(); sys.exit()
+    if sys.argv[1:2] == ['--pack-icons']: pathlib.Path(sys.argv[2]).write_bytes(pack_icons(icon_rows(pathlib.Path(__file__).resolve().parents[3]))); sys.exit()
     if sys.argv[1:2] == ['--all-modes']: sys.exit(all_modes(pathlib.Path(__file__).resolve().parents[3], pathlib.Path(sys.argv[2])))
     if sys.argv[1:2] == ['--compile-modes']:   # assets/syntax/modes → katalog (testy hosta)
         out = pathlib.Path(sys.argv[3]); out.mkdir(parents=True, exist_ok=True)

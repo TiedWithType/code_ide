@@ -13,7 +13,7 @@ import java.util.Locale
 import javax.xml.parsers.SAXParserFactory
 
 /**
- * SYN2: tryby składni (jEdit xmode XML) z pluginów: walidacja i rejestracja.
+ * SYN2: tryby składni (jEdit xmode XML) z rozszerzeń: walidacja i rejestracja.
  * Tryby trafiają do [ModeProvider] po katalogu wbudowanym; plik jest czytany przy pierwszym użyciu jak tryby z APK.
  */
 object CustomModes {
@@ -226,7 +226,7 @@ object CustomModes {
         return false
     }
 
-    /** Dodaje tryby z działających pluginów (po katalogu wbudowanym; nazwa wbudowana nie jest nadpisywana). */
+    /** Dodaje tryby z działających rozszerzeń (po katalogu wbudowanym; nazwa wbudowana nie jest nadpisywana). */
     @JvmStatic
     fun register(context: Context) {
         for (p in Extensions.active(context)) for (label in p.manifest.syntax.keys) {
@@ -252,7 +252,7 @@ object CustomModes {
     }
 
     /**
-     * Próbne wczytanie trybów jednego pluginu silnikiem aplikacji (nieznany typ tokenu, brakujący zestaw w DELEGATE); leżą obok siebie i mają
+     * Próbne wczytanie trybów jednego rozszerzenia silnikiem aplikacji (nieznany typ tokenu, brakujący zestaw w DELEGATE); leżą obok siebie i mają
      * pierwszeństwo przed zainstalowanymi. Każdy jest wczytywany raz, także gdy korzystają z niego inne. Null = poprawny, inaczej pierwszy błąd.
      */
     fun trial(context: Context): (File) -> String? {

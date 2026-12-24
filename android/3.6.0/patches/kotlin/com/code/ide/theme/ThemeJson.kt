@@ -5,7 +5,7 @@ import org.json.JSONObject
 import java.util.Locale
 
 /**
- * Format pliku motywu (wbudowane: assets/plugins/themes/themes, własne: filesDir/themes/<id>.json, z pluginu: folder themes):
+ * Format pliku motywu (wbudowane: assets/extensions/themes/themes, własne: filesDir/themes/<id>.json, z rozszerzenia: folder themes):
  * {"name":…,"base":…,"background":"#RRGGBB","colors":{"NULL":…,"KEYWORD1":…},"canEdit":true,"canCopy":false}. Pola "format"/"version"
  * z 2.x są ignorowane i nie są zapisywane.
  * Bez zależności od Androida (testy hosta).
@@ -13,7 +13,7 @@ import java.util.Locale
 object ThemeJson {
     const val SLOTS = 19 // NULL + 18 tokenów, slot == id tokenu
     const val MAX_FONTS = 8
-    private const val MAX_FONT_NAME = 160   // `plugin:<id>/<nazwa do 80 znaków>`
+    private const val MAX_FONT_NAME = 160   // `extension:<id>/<nazwa do 80 znaków>`
 
     /** Klucz grupy tokenu: kolor zapasowy, gdy plik motywu nie podaje koloru samego tokenu. */
     val GROUP = arrayOf(
@@ -111,7 +111,7 @@ object ThemeJson {
     fun fonts(json: JSONObject): List<String> {
         val out = LinkedHashSet<String>()
         json.optJSONArray("fonts")?.let { a -> for (i in 0 until a.length()) a.optString(i).trim().take(MAX_FONT_NAME).takeIf { it.isNotEmpty() }?.let(out::add) }
-        return out.take(MAX_FONTS + 1).map { com.code.ide.util.GoogleFonts.entry(it) ?: it }   // + znacznik ThemeFonts.EDITOR
+        return out.take(MAX_FONTS + 1).map { com.code.ide.util.GoogleFonts.entry(it) ?: com.code.ide.extension.Extensions.current(it) }   // + znacznik ThemeFonts.EDITOR
     }
 
     /** Kolejność motywów własnych: id jako tekst (jak w 2.x, gdzie wybór był indeksem na tej liście). */

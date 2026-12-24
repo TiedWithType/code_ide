@@ -25,11 +25,11 @@ import com.code.ide.ui.ListRows
 import com.code.ide.ui.Ui
 
 /**
- * Lista wpisów jednego rodzaju, własnych i z włączonych pluginów ([EmmetSnippetsActivity] – skróty Emmet, [CodeBlocksActivity] – bloki kodu).
+ * Lista wpisów jednego rodzaju, własnych i z włączonych rozszerzeń ([EmmetSnippetsActivity] – skróty Emmet, [CodeBlocksActivity] – bloki kodu).
  * Jeden przewijany ekran w stylu akordeonu: języki z wpisami → grupy → wpisy, każdy poziom rozwijany dotknięciem.
  * Na start pusto: języki i grupy pojawiają się z pierwszym wpisem; jedyny język (i jego jedyna grupa) jest otwarty,
- * nowo powstały język lub grupa (po dodaniu wpisu) otwiera się sama. Otwarta grupa ma zamiast strzałki przycisk dzielony: dodaj | usuń, zmień nazwę. Wpis z pluginu ma przy skrócie nazwę
- * pluginu, a tylko do odczytu otwiera podgląd i nie daje się zmienić.
+ * nowo powstały język lub grupa (po dodaniu wpisu) otwiera się sama. Otwarta grupa ma zamiast strzałki przycisk dzielony: dodaj | usuń, zmień nazwę. Wpis z rozszerzenia ma przy skrócie nazwę
+ * rozszerzenia, a tylko do odczytu otwiera podgląd i nie daje się zmienić.
  */
 abstract class SnippetListActivity : Screen() {
     /** Rodzaj wpisów na liście ([SnippetData.KIND_EMMET] / [SnippetData.KIND_TEXT]). */
@@ -87,7 +87,7 @@ abstract class SnippetListActivity : Screen() {
         title = t(titleKey)
     }
 
-    /** Także po powrocie z ekranu Pluginy albo z formularza; „Cofnij” znika, gdy od zmiany zapisano coś innego. */
+    /** Także po powrocie z ekranu Rozszerzenia albo z formularza; „Cofnij” znika, gdy od zmiany zapisano coś innego. */
     override fun onResume() {
         super.onResume()
         if (undo?.let { EmmetSnippets.canUndo(this, it) } == false) { undo = null; Notice.drop(UNDO) }
@@ -230,7 +230,7 @@ abstract class SnippetListActivity : Screen() {
         }
     }
 
-    /** Skrót, a po nim mniejszym, drugorzędnym tekstem nazwa pluginu i „tylko do odczytu”. */
+    /** Skrót, a po nim mniejszym, drugorzędnym tekstem nazwa rozszerzenia i „tylko do odczytu”. */
     private fun entryTitle(m: String, k: String, e: SnippetData.Entry): CharSequence {
         val note = listOfNotNull(layers.origin(m, k)?.name, if (e.readonly) t("readonly") else null)
         if (note.isEmpty()) return CodeBlocks.label(k)
@@ -313,8 +313,7 @@ abstract class SnippetListActivity : Screen() {
     // ---------------------------------------------------------------- menu
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        val add = Ui.drawable(this, "ic_menu_add_snippet").takeIf { it != 0 } ?: android.R.drawable.ic_menu_add
-        menu.add(0, M_ADD, 0, t(addKey)).setIcon(add).setIconTintList(AppUi.tint(this)).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+        menu.add(0, M_ADD, 0, t(addKey)).setIcon(com.code.ide.ui.Icons.get(this, "ic_menu_add_snippet")).setIconTintList(AppUi.tint(this)).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
         return true
     }
 
@@ -360,7 +359,7 @@ abstract class SnippetListActivity : Screen() {
         }) else r.open?.let { open ->
             val to = if (open) 180f else 0f
             widgets.addView(ImageView(c).apply {
-                setImageResource(AppUi.id(c, "ic_fs_expand", "drawable"))
+                setImageDrawable(com.code.ide.ui.Icons.get(c, "ic_fs_expand"))
                 imageTintList = AppUi.tint(c)
                 rotation = if (animate) 180f - to else to
                 if (animate) post { animate().rotation(to).setDuration(200).start() }   // post: dopiero po dołączeniu do listy

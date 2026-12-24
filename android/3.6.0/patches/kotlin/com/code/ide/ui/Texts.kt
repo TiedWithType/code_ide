@@ -2,6 +2,7 @@ package com.code.ide.ui
 
 import android.content.Context
 import android.os.LocaleList
+import com.code.ide.util.Config
 import java.util.Locale
 
 /**
@@ -38,7 +39,7 @@ object Texts {
     }
 
     private fun load(c: Context, locales: LocaleList): Table {
-        fun read(file: String) = c.assets.open("texts/$file").use { it.readBytes() }
+        fun read(file: String) = c.assets.open(Config.Assets.TEXTS + "/$file").use { it.readBytes() }
         return Table(locales, parse(read("names"), read(c.getString(AppUi.id(c, "texts_language", "string")))))
     }
 

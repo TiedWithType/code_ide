@@ -8,7 +8,7 @@ import com.code.ide.util.GoogleFonts
 /**
  * TFONT1: czcionki motywu.
  *  - Lista `fonts` motywu to czcionki z jego JSON (i paczki ZIP); wybór w edytorze motywu tylko przestawia kolejność.
- *  - Czcionka ogólnodostępna ([shared]: z aplikacji albo z pluginu) jest na liście tylko, dopóki jest wybrana.
+ *  - Czcionka ogólnodostępna ([shared]: z aplikacji albo z rozszerzenia) jest na liście tylko, dopóki jest wybrana.
  *  - [EDITOR] na początku listy = „Przywróć domyślną”: motyw używa czcionki edytora, a jego czcionki zostają na liście
  *    (starsze wersje traktują wpis jak nieznaną czcionkę i biorą następną).
  *  - Usunięcie motywu własnego usuwa jego pobrane czcionki Google, jeśli nie używa ich nic innego ([deleteUnused]).
@@ -33,7 +33,7 @@ object ThemeFonts {
     }
 
     /**
-     * Czcionka ogólnodostępna z listy [values], którą wskazuje [entry] (wprost, nazwą albo wpisem `google:…` z pluginu – [named]),
+     * Czcionka ogólnodostępna z listy [values], którą wskazuje [entry] (wprost, nazwą albo wpisem `google:…` z rozszerzenia – [named]),
      * albo null: czcionka należy do motywu.
      */
     fun shared(entry: String, values: List<String>, named: (String) -> String?): String? =
@@ -47,7 +47,7 @@ object ThemeFonts {
 
     private fun prefs(c: Context) = @Suppress("DEPRECATION") android.preference.PreferenceManager.getDefaultSharedPreferences(c)
 
-    /** Kasuje pobrane pliki [specs], których nie używa żaden zainstalowany plugin, motyw ani edytor. */
+    /** Kasuje pobrane pliki [specs], których nie używa żadne zainstalowane rozszerzenie, motyw ani edytor. */
     fun deleteUnused(c: Context, specs: List<GoogleFonts.Spec>) {
         if (specs.isEmpty()) return
         val editor = prefs(c).getString(FONT_PREF, null)

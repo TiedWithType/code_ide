@@ -3,7 +3,7 @@ package com.code.ide.emmet
 import com.code.ide.theme.Theme
 
 /**
- * Edycja bloku kodu: języki to „*”, tryby Emmet i dowolny tryb składni edytora (także z pluginu); podgląd to treść z polami
+ * Edycja bloku kodu: języki to „*”, tryby Emmet i dowolny tryb składni edytora (także z rozszerzenia); podgląd to treść z polami
  * wyrenderowana jak w edytorze i pokolorowana językiem snippetu. Formularz, zapis i kolorowanie: [SnippetEditActivity].
  */
 class CodeBlockEditActivity : SnippetEditActivity() {

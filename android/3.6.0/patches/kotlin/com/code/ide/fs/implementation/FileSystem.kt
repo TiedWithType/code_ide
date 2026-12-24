@@ -7,7 +7,6 @@ import android.content.Context
 import com.code.ide.document.DocumentIo
 import com.code.ide.fs.tasks.listeners.DownloadListener
 import com.code.ide.fs.tasks.listeners.UploadListener
-import com.code.ide.R
 import com.code.ide.util.B64
 import com.code.ide.storage.FileSystems
 import java.io.File
@@ -31,7 +30,8 @@ abstract class FSElement(private var mLastModified: Long) : Serializable {
     open fun getLastModified(format: DateFormat): String =
         if (mLastModified == -1L) "" else format.format(Date(mLastModified))
 
-    abstract fun getIcon(): Int
+    /** Nazwa ikony ([com.code.ide.ui.Icons]). */
+    abstract fun getIcon(): String
     abstract fun getName(): String
     abstract fun getPath(): String
     abstract fun getSize(): String
@@ -54,7 +54,7 @@ abstract class FSFile(lastModified: Long) : FSElement(lastModified) {
         set(value) { mLocalPath = value }
 
     open fun getDisplayPath(): String = getPath()
-    override fun getIcon(): Int = R.drawable.file
+    override fun getIcon(): String = "file"
 
     companion object {
         private const val serialVersionUID = -2473518798268553934L
@@ -63,7 +63,7 @@ abstract class FSFile(lastModified: Long) : FSElement(lastModified) {
 
 abstract class FSFolder(lastModified: Long) : FSElement(lastModified) {
     open fun getDisplayPath(): String = getPath()
-    override fun getIcon(): Int = R.drawable.folder
+    override fun getIcon(): String = "folder"
     override fun getSize(): String = ""
 
     companion object {
@@ -75,7 +75,8 @@ abstract class FileSystem : Serializable {
     enum class INIT { FAILED, SUCCESS, WAIT }
 
     abstract fun getUID(): String
-    abstract fun getIcon(): Int
+    /** Nazwa ikony ([com.code.ide.ui.Icons]). */
+    abstract fun getIcon(): String
     abstract fun getDefaultFolder(): FSFolder
     abstract fun getFiles(context: Context, folder: FSFolder): List<FSElement>
     abstract fun createFile(folder: FSFolder, name: String): FSFile?

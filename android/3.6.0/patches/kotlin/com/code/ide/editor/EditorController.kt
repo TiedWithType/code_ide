@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.preference.PreferenceManager
 import android.util.TypedValue
 import android.view.View
+import android.view.ViewGroup
 import com.code.ide.fs.implementation.local.LocalFileSystem
 import com.code.ide.document.Document
 import com.code.ide.util.FontUtils
@@ -27,16 +28,24 @@ import com.code.ide.ui.Gutter
  */
 object EditorController {
 
+    /** Zawijanie wierszy: edytor bezpośrednio w układzie, w miejscu przewijania w poziomie. */
+    private fun unscrolled(scroll: ViewGroup, editor: View) {
+        val row = scroll.parent as ViewGroup
+        scroll.removeView(editor)
+        row.removeView(scroll)
+        row.addView(editor, android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    }
+
     @Suppress("DEPRECATION", "UNCHECKED_CAST")
     @JvmStatic fun create(a: CodeActivity, state: Bundle?) {
         AppText.init(a)
         val p = PreferenceManager.getDefaultSharedPreferences(a.baseContext)
-        a.setTheme(AppUi.id(a, "Code_Theme", "style"))
         com.code.ide.theme.ThemeIO.keepEdits(a)
         val wrap = p.getBoolean("lineWrap", true)
-        a.setContentView(AppUi.id(a, if (wrap) "main_window_wrapped" else "main_window", "layout"))
+        a.setContentView(AppUi.id(a, "main_window", "layout"))
         fun <T : View> v(name: String): T = a.findViewById(AppUi.id(a, name, "id"))
         a.textEditor = v("textEditor")
+        if (wrap) unscrolled(v("editorHorizontalLayout"), a.textEditor)
         a.textEditor.setWrapped(wrap)
         a.lineNumbers = v("lineNumbers")
         a.lineNumbers.setOnLongClickListener(null)

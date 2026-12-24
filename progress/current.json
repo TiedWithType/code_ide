@@ -41,5 +41,20 @@
   "done": true,
   "source": "owner 2026-12-24"
  },
+ "step_8": {
+  "desc": "EXT-PATHS: folder, klucze ustawień, odwołania, napisy, assets i dokumentacja plugin → extension; dane z 3.5.0 przenoszone raz przy pierwszym starcie (Extensions.migrate), files.json ma listę pod obiema nazwami, dopóki działa 3.5.0",
+  "done": true,
+  "source": "owner 2026-12-24"
+ },
+ "step_9": {
+  "desc": "CONFIG: adresy, nazwy plików i folderów w patches/config.json → util/Config.kt, wspólne dla Kotlina i apply.py",
+  "done": true,
+  "source": "owner 2026-12-24"
+ },
+ "step_10": {
+  "desc": "RES-SLIM: ikony w icons.bin, pomoc w help.bin bez androidx.webkit, bez klasy R, nieużywanych układów, stylów i zasobów, ikona launchera z dwóch linii, motyw AppTheme, manifest bez wpisów dla starego Androida",
+  "done": true,
+  "source": "owner 2026-12-24"
+ },
  "progress": 100
 }

@@ -6,7 +6,7 @@ import com.code.ide.util.AppLog
 import org.json.JSONObject
 import java.io.IOException
 
-/** Snippety: własne (prefs „emmet”) złożone z warstwami pluginów ([layers]). */
+/** Snippety: własne (prefs „emmet”) złożone z warstwami rozszerzeń ([layers]). */
 object EmmetSnippets {
     const val PREFS = "emmet"
     private const val KEY_DATA = "snippets_v2" // nazwa historyczna; zawartość w formacie v3
@@ -18,7 +18,7 @@ object EmmetSnippets {
     private var viewAt = -1
     private var engine: JSONObject? = null
 
-    /** Własne + działające pluginy; złożone na nowo po zmianie którejkolwiek warstwy. Nie modyfikować. */
+    /** Własne + działające rozszerzenia; złożone na nowo po zmianie którejkolwiek warstwy. Nie modyfikować. */
     @Synchronized
     fun layers(context: Context): SnippetLayers {
         val own = load(context)
@@ -40,8 +40,8 @@ object EmmetSnippets {
     class Edit internal constructor(val rejected: Set<String>, internal val before: SnippetLayers.Split, internal val after: SnippetLayers)
 
     /**
-     * Zmiana na świeżej kopii [SnippetLayers.effective] (ekran mógł być otwarty, gdy plugin włączono, wyłączono albo usunięto) i zapis:
-     * własne osobno, zmiany w pluginach w ich stanie. Komunikat wyjątku to klucz napisu; po błędzie nic nie jest zmienione.
+     * Zmiana na świeżej kopii [SnippetLayers.effective] (ekran mógł być otwarty, gdy rozszerzenie włączono, wyłączono albo usunięto) i zapis:
+     * własne osobno, zmiany w rozszerzeniach w ich stanie. Komunikat wyjątku to klucz napisu; po błędzie nic nie jest zmienione.
      */
     @Synchronized
     @Throws(IOException::class)
@@ -53,7 +53,7 @@ object EmmetSnippets {
         return Edit(s.rejected, before, layers(context))
     }
 
-    /** Cofnąć można tylko ostatnią zmianę: późniejszy zapis albo zmiana pluginów zostałyby nadpisane. */
+    /** Cofnąć można tylko ostatnią zmianę: późniejszy zapis albo zmiana rozszerzeń zostałyby nadpisane. */
     fun canUndo(context: Context, e: Edit): Boolean = layers(context) === e.after
 
     @Synchronized
@@ -65,17 +65,17 @@ object EmmetSnippets {
     }
 
     private fun write(context: Context, s: SnippetLayers.Split, before: SnippetLayers.Split) {
-        s.plugins.values.forEach { d -> d.limitError()?.let { throw IOException(it) } }
+        s.extensions.values.forEach { d -> d.limitError()?.let { throw IOException(it) } }
         val was = load(context)
         val own = s.own.toJson() != was.toJson()
         val store = Extensions.store(context)
         if (own) save(context, s.own)
         try {
-            for ((id, data) in s.plugins) store.setSnippets(id, data)
+            for ((id, data) in s.extensions) store.setSnippets(id, data)
         } catch (e: IOException) {
             AppLog.e("CodeIDE", "snippets", e)
             // zapis w połowie: z powrotem do stanu sprzed zmiany
-            for ((id, data) in before.plugins) try { store.setSnippets(id, data) } catch (ignored: IOException) {}
+            for ((id, data) in before.extensions) try { store.setSnippets(id, data) } catch (ignored: IOException) {}
             if (own) save(context, was)
             throw IOException("err_save")
         }

@@ -5,7 +5,7 @@ import android.content.SharedPreferences
 import com.code.ide.extension.Extensions
 
 /**
- * Wybrany motyw jako stałe odwołanie: `own:<id>` (własny) albo `plugin:<id>/<nazwa>`; [APP] = domyślny.
+ * Wybrany motyw jako stałe odwołanie: `own:<id>` (własny) albo `extension:<id>/<nazwa>`; [APP] = domyślny.
  */
 object ThemeRef {
     val APP: String = Extensions.appTheme

@@ -4,6 +4,7 @@ import com.code.ide.emmet.SnippetData
 import com.code.ide.syntax.CustomModes
 import com.code.ide.theme.ThemeFonts
 import com.code.ide.theme.ThemeJson
+import com.code.ide.util.Config
 import com.code.ide.util.GoogleFonts
 import org.xml.sax.Attributes
 import org.xml.sax.InputSource
@@ -19,15 +20,15 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 import javax.xml.parsers.SAXParserFactory
 
-/** Otoczenie, w którym plugin ma działać: zajęte nazwy i sprawdzenia wymagające urządzenia. */
+/** Otoczenie, w którym rozszerzenie ma działać: zajęte nazwy i sprawdzenia wymagające urządzenia. */
 class ExtensionEnv(
     val builtinModes: Set<String>,
-    /** id sprawdzanego pluginu → tryby pozostałych pluginów (tryb → nazwa pluginu); bez własnych, żeby aktualizacja nie kolidowała sama ze sobą */
+    /** id sprawdzanego rozszerzenia → tryby pozostałych rozszerzeń (tryb → nazwa rozszerzenia); bez własnych, żeby aktualizacja nie kolidowała sama ze sobą */
     val otherModes: (String) -> Map<String, String>,
     val builtinFonts: Set<String>,
     val reservedIds: Set<String>,
     val fontOk: (File) -> Boolean,
-    /** sprawdzenie trybów jednego pluginu (leżą obok siebie): plik → null = ok, inaczej opis błędu */
+    /** sprawdzenie trybów jednego rozszerzenia (leżą obok siebie): plik → null = ok, inaczej opis błędu */
     val modeOk: () -> (File) -> String?,
 ) {
     fun copy(otherModes: (String) -> Map<String, String>) = ExtensionEnv(builtinModes, otherModes, builtinFonts, reservedIds, fontOk, modeOk)
@@ -68,7 +69,7 @@ object ExtensionArchive {
     const val MAX_THEME_BYTES = 64 * 1024
     const val MAX_SNIPPET_BYTES = SnippetData.MAX_FILE_BYTES
     const val MAX_SNIPPETS_BYTES = 4L shl 20
-    private const val MANIFEST = "manifest.json"
+    private const val MANIFEST = Config.Extensions.MANIFEST
     private const val STAGING = ".staging"
     private val FOLDERS = setOf("themes", "fonts", "syntax", "snippets", "blocks")
 
@@ -171,13 +172,13 @@ object ExtensionArchive {
     /** [reason] z [GoogleFonts.problem] albo [GoogleFonts.download]. */
     fun fontError(entry: String, reason: String) = ExtensionError(if (reason == "entry") "font_google" else "font_$reason", detail = entry)
 
-    /** Czcionki motywu [label]: najpierw jego własna z manifestu; te, których nie ma ani w pluginie, ani w aplikacji, znikają z listy. */
+    /** Czcionki motywu [label]: najpierw jego własna z manifestu; te, których nie ma ani w rozszerzeniu, ani w aplikacji, znikają z listy. */
     fun knownFonts(label: String, d: ThemeJson.Data, m: ExtensionManifest, env: ExtensionEnv): ThemeJson.Data = m.themeFonts[label].let { own ->
         d.withFonts((listOfNotNull(own) + d.fonts.filter { it != own && (it == ThemeFonts.EDITOR || it in m.fonts || it in env.builtinFonts) }).take(ThemeJson.MAX_FONTS + 1))
     }
 
     /**
-     * Walidacja rozpakowanego katalogu; [trusted] = plugin z APK (może mieć zastrzeżone id, `canRemove` i `canDisable`). Błędny element jest pomijany
+     * Walidacja rozpakowanego katalogu; [trusted] = rozszerzenie z APK (może mieć zastrzeżone id, `canRemove` i `canDisable`). Błędny element jest pomijany
      * ([ExtensionContent.problems]); gdy nie zostaje żaden – błąd pierwszego. Limity, niedozwolone nazwy i zajęte składnie odrzucają całość.
      */
     fun check(dir: File, env: ExtensionEnv, trusted: Boolean = false): ExtensionContent {
@@ -260,7 +261,7 @@ object ExtensionArchive {
         return ExtensionContent(m, themes, modes, requires, counts, globs, problems)
     }
 
-    /** Wypełnia [modes] i zwraca tryby wymagane spoza pluginu i aplikacji. */
+    /** Wypełnia [modes] i zwraca tryby wymagane spoza rozszerzenia i aplikacji. */
     private fun syntax(dir: File, m: ExtensionManifest, env: ExtensionEnv, modes: LinkedHashMap<String, String>,
                        globs: MutableMap<String, Pair<String, String>>, bad: Set<String>, checked: MutableMap<String, CustomModes.Check>): Set<String> {
         val otherModes = env.otherModes(m.id)
@@ -284,7 +285,7 @@ object ExtensionArchive {
             delegates.getValue(name).firstOrNull { it in bad }?.let { throw ExtensionError("mode_bad", path, "→ $it") }
         }
         fun external(name: String) = delegates.getValue(name).filter { it !in modes && it !in env.builtinModes }
-        // silnik nie wczyta trybu bez zależności (także pośredniej, przez sąsiada z pluginu) – to nie błąd pluginu
+        // silnik nie wczyta trybu bez zależności (także pośredniej, przez sąsiada z rozszerzenia) – to nie błąd rozszerzenia
         val unmet = modes.keys.filterTo(HashSet()) { n -> external(n).any { it !in otherModes } }
         while (modes.keys.filter { n -> n !in unmet && delegates.getValue(n).any { it in unmet } }.also { unmet.addAll(it) }.isNotEmpty()) {}
         val modeOk = env.modeOk()

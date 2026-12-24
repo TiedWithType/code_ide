@@ -78,7 +78,7 @@ class FileAdapter(private val c: Context, private val files: List<FSElement>, pr
             item.localPath ?: item.getPath().takeIf { it.startsWith("/") }, item.lastModified, refresh)
         h.row.title.text = item.getName()
         h.row.title.setTextColor(ListRows.color(c, if (dim) "text_secondary" else "text_primary", android.R.attr.textColorPrimary))
-        (h.row.view.getChildAt(0) as ImageView).apply { setImageResource(item.getIcon()); imageAlpha = if (dim) 110 else 255 }
+        (h.row.view.getChildAt(0) as ImageView).apply { setImageDrawable(com.code.ide.ui.Icons.get(context, item.getIcon())); imageAlpha = if (dim) 110 else 255 }
         h.size.text = item.getSize()
         h.size.visibility = if (item.getSize().isEmpty()) View.GONE else View.VISIBLE
         val date = item.getLastModified(DateFormat.getDateFormat(c)).isNotEmpty() || item.getSize().isNotEmpty()

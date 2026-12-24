@@ -6,7 +6,7 @@ python3 -I - "$@" <<'PY'
 import sys, zipfile, os
 def section(n):
     if n.startswith('classes') and n.endswith('.dex'): return n
-    for p, s in (('assets/syntax/', 'assets/syntax'), ('assets/fonts/', 'assets/fonts'), ('assets/help/', 'assets/help'),
+    for p, s in (('assets/syntax/', 'assets/syntax'), ('assets/fonts/', 'assets/fonts'), ('assets/help', 'assets/help'), ('assets/icons', 'res'),
                  ('assets/emmet/', 'assets/emmet'), ('assets/', 'assets (inne)'), ('res/', 'res'), ('META-INF/', 'META-INF (podpis)')):
         if n.startswith(p): return s
     return n if n in ('resources.arsc', 'AndroidManifest.xml') else 'inne'

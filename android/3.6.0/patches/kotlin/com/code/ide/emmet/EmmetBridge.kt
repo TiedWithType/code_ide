@@ -19,6 +19,7 @@ import java.util.WeakHashMap
 import com.code.ide.editor.EditorAssist
 import com.code.ide.textops.LineActions
 import com.code.ide.ui.AppUi
+import com.code.ide.util.Config
 
 /**
  * Emmet offline (oficjalny silnik w WebView, bez interfejsu JS, plików i sieci).
@@ -197,7 +198,7 @@ object EmmetBridge {
     @Synchronized
     fun page(context: Context): String {
         page?.let { return it }
-        val script = context.assets.open("emmet/emmet.js").use { it.readBytes() }
+        val script = context.assets.open(Config.Assets.EMMET).use { it.readBytes() }
             .toString(Charsets.UTF_8).replace("</script", "<\\/script")
         val html = "<!doctype html><html><head><meta charset=\"utf-8\">" +
             "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; connect-src 'none'\">" +

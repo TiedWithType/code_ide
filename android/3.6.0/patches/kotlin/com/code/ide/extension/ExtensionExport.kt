@@ -9,7 +9,7 @@ import java.io.InputStream
 import java.text.Normalizer
 import java.util.Locale
 
-/** Eksport własnych elementów jako plugin: manifest z nazwami plików i ich treść. Bez `Context` (testy hosta). */
+/** Eksport własnych elementów jako rozszerzenie: manifest z nazwami plików i ich treść. Bez `Context` (testy hosta). */
 object ExtensionExport {
     /** Limity pól jak w [ExtensionManifest] (zgodność sprawdza test hosta). */
     const val MAX_NAME = 80
@@ -34,12 +34,12 @@ object ExtensionExport {
 
     /**
      * Źródło czcionki z pola `fonts` motywu, w kolejności szukania jak w `FontUtils`: nazwa wbudowana (String), [GoogleFonts.Spec],
-     * plik albo null. [plugin] – `plugin:<id>/<klucz>` albo sama nazwa → `google:…`, plik lub null.
+     * plik albo null. [extension] – `extension:<id>/<klucz>` albo sama nazwa → `google:…`, plik lub null.
      */
-    fun fontSource(entry: String, builtin: Collection<String>, plugin: (String) -> Any?): Any? {
+    fun fontSource(entry: String, builtin: Collection<String>, extension: (String) -> Any?): Any? {
         if (GoogleFonts.remote(entry)) return GoogleFonts.parse(entry)
         if (entry in builtin) return entry
-        when (val s = plugin(entry)) {
+        when (val s = extension(entry)) {
             is String -> return GoogleFonts.parse(s)
             is File -> return s.takeIf { it.isFile }
         }
@@ -47,14 +47,14 @@ object ExtensionExport {
         return builtin.firstOrNull { it.equals(base, ignoreCase = true) }
     }
 
-    /** Manifest i pliki pluginu; [font] – [fontSource] dla wpisu motywu, [builtin] – nazwy czcionek z APK (klucz manifestu ich nie zasłania). */
+    /** Manifest i pliki rozszerzenia; [font] – [fontSource] dla wpisu motywu, [builtin] – nazwy czcionek z APK (klucz manifestu ich nie zasłania). */
     fun build(head: ExtensionManifest, items: Items, builtin: Collection<String>, font: (String) -> Any?): Built {
         val files = LinkedHashMap<String, () -> InputStream>()
         val missing = LinkedHashSet<String>()
         fun bytes(path: String, b: ByteArray) { files[path] = { b.inputStream() } }
 
         val fonts = LinkedHashMap<String, String>()
-        val fontKeys = HashMap<String, String>()   // źródło → klucz: ta sama czcionka w kilku motywach trafia do pluginu raz
+        val fontKeys = HashMap<String, String>()   // źródło → klucz: ta sama czcionka w kilku motywach trafia do rozszerzenia raz
         val fontNames = Unique(builtin + ThemeFonts.EDITOR)
         val fontFiles = Unique()
         fun addFont(source: Any, label: String): String {
@@ -84,7 +84,7 @@ object ExtensionExport {
             }.distinct()
             val key = themeNames.add(label(d.name.orEmpty(), "theme"), MAX_LABEL) { " ($it)" }
             val file = themeFiles.add(slug(key, "theme"), MAX_SLUG) { "-$it" } + ".json"
-            // `base` to numer motywu na liście tej aplikacji – w pluginie nic nie znaczy
+            // `base` to numer motywu na liście tej aplikacji – w rozszerzeniu nic nie znaczy
             bytes("themes/$file", ThemeJson.toJson(ThemeJson.Data(d.name, -1, d.background, d.colors, d.author, used, d.canEdit, d.canCopy), export = true).toByteArray())
             themes[key] = file
         }

@@ -14,20 +14,20 @@ import java.io.IOException
 import java.util.concurrent.Executors
 
 /**
- * Repozytoria pluginów: [ExtensionCatalog.DEFAULT] i dodane przez użytkownika. Ostatnio pobrany spis każdego jest w pamięci podręcznej,
+ * Repozytoria rozszerzeń: [ExtensionCatalog.DEFAULT] i dodane przez użytkownika. Ostatnio pobrany spis każdego jest w pamięci podręcznej,
  * więc lista i aktualizacje są widoczne także bez internetu; sieć tylko w [refresh], [certificate], [catalog] i [download].
  * Pliki spisów czyta, zapisuje i usuwa jeden wątek ([disk]), w kolejności zleceń z wątku interfejsu; ekrany czekają na nie w [load].
- * SIGN-SERIAL: spis o numerze mniejszym niż już widziany jest odrzucany – stary, poprawnie podpisany spis nie przywróci starych pluginów.
+ * SIGN-SERIAL: spis o numerze mniejszym niż już widziany jest odrzucany – stary, poprawnie podpisany spis nie przywróci starych rozszerzeń.
  * PLUG-SIGN: kolejność jest stała – certyfikat, zgoda (odcisk zapisany przy adresie, oficjalny wbudowany), podpis, dopiero potem treść spisu.
  */
 object ExtensionRepos {
-    private const val KEY = "pluginRepositories"
+    private const val KEY = "extensionRepositories"
     /** Adres → odcisk zaakceptowanego certyfikatu; z [BLOCKED] na początku = repozytorium ma teraz inny i czeka na nową zgodę. */
-    private const val KEY_CERTS = "pluginRepositoryCerts"
+    private const val KEY_CERTS = "extensionRepositoryCerts"
     /** Adres → najwyższy przyjęty numer spisu ([ExtensionCatalog.serial]). */
-    private const val KEY_SERIALS = "pluginRepositorySerials"
+    private const val KEY_SERIALS = "extensionRepositorySerials"
     /** Adresy wyłączone przełącznikiem: bez pobierania, wpisów i aktualizacji; certyfikat i spis zostają. */
-    private const val KEY_OFF = "pluginRepositoriesOff"
+    private const val KEY_OFF = "extensionRepositoriesOff"
     private const val BLOCKED = "!"
     const val MAX = 20
     /** Tylko wątek interfejsu; null = spisu nie ma albo jest zły. */
@@ -117,18 +117,18 @@ object ExtensionRepos {
         put(c, KEY_SERIALS, catalog.address, catalog.serial)
         val f = file(c, catalog.address)
         disk.execute {
-            try { f.parentFile?.mkdirs(); f.writeText(text) } catch (e: IOException) { AppLog.w("CodeIDE", "spis pluginów", e) }
+            try { f.parentFile?.mkdirs(); f.writeText(text) } catch (e: IOException) { AppLog.w("CodeIDE", "spis rozszerzeń", e) }
         }
     }
 
-    /** Nowsze wersje zainstalowanych pluginów według ostatnio pobranych spisów (pierwsze repozytorium z danym pluginem). */
+    /** Nowsze wersje zainstalowanych rozszerzeń według ostatnio pobranych spisów (pierwsze repozytorium z danym rozszerzeniem). */
     fun updates(c: Context): Map<String, ExtensionCatalog.Entry> {
         val installed = Extensions.store(c).list().filterNot { it.flags.builtin }.associate { it.id to it.manifest.version }
         return entries(c, enabled(c)).map { it.second }.filter { it.updates(installed[it.id]) }.associateBy { it.id }
     }
 
     /**
-     * Pluginy z podanych repozytoriów bez powtórzeń – przy tym samym autorze i nazwie wygrywa wcześniejsze repozytorium. Autora „Code IDE” może
+     * Rozszerzenia z podanych repozytoriów bez powtórzeń – przy tym samym autorze i nazwie wygrywa wcześniejsze repozytorium. Autora „Code IDE” może
      * podać tylko repozytorium z oficjalnym certyfikatem, inaczej obce podsunęłoby własną „aktualizację” rozszerzeń Code IDE.
      */
     fun entries(c: Context, addresses: List<String>): List<Pair<ExtensionCatalog, ExtensionCatalog.Entry>> =
@@ -152,7 +152,7 @@ object ExtensionRepos {
     }
 
     private fun attempt(tooLarge: String, work: () -> Any): Any = try { work() } catch (e: Https.TooLarge) { tooLarge } catch (e: Exception) {
-        AppLog.w("CodeIDE", "spis pluginów", e); "catalog_err_offline"
+        AppLog.w("CodeIDE", "spis rozszerzeń", e); "catalog_err_offline"
     }
 
     /** Krok 1 (wątek w tle): [ExtensionCert] repozytorium albo klucz napisu z powodem; spis nie jest jeszcze pobierany. */
@@ -205,17 +205,17 @@ object ExtensionRepos {
         }, "ExtensionCatalogs").start()
     }
 
-    /** Pliki pluginu zgodne z podpisanym spisem, złożone w ZIP [out] (wątek w tle); rzuca [ExtensionError]. */
+    /** Pliki rozszerzenia zgodne z podpisanym spisem, złożone w ZIP [out] (wątek w tle); rzuca [ExtensionError]. */
     fun download(e: ExtensionCatalog.Entry, out: File, cancelled: () -> Boolean) {
         try {
             out.outputStream().use { o -> e.zip(o) { address, max ->
                 try { get(address, max, cancelled) ?: throw IOException("404") }
                 catch (x: Https.TooLarge) { throw ExtensionError("limit", detail = "zip") } catch (x: IOException) {
-                    AppLog.w("CodeIDE", "pobieranie pluginu", x)
+                    AppLog.w("CodeIDE", "pobieranie rozszerzenia", x)
                     throw ExtensionError("download")
                 }
             } }
         } catch (x: ExtensionError) { throw x }   // suma, limit, sieć – z własnym powodem; reszta to zapis pliku
-        catch (x: IOException) { AppLog.w("CodeIDE", "pobieranie pluginu", x); throw ExtensionError("save") }
+        catch (x: IOException) { AppLog.w("CodeIDE", "pobieranie rozszerzenia", x); throw ExtensionError("save") }
     }
 }

@@ -5,6 +5,7 @@ import com.code.ide.emmet.SnippetLayers
 import com.code.ide.syntax.CustomModes
 import com.code.ide.theme.ThemeJson
 import com.code.ide.util.AppLog
+import com.code.ide.util.Config
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -12,9 +13,9 @@ import java.io.IOException
 import java.io.InputStream
 
 /**
- * Magazyn pluginów: `<root>/<id>/content/` (rozpakowany ZIP, nigdy niezmieniany) i `<root>/<id>/state.json` (włączenie, konflikty,
- * zmiany użytkownika). Pluginy zintegrowane ([integrated], z APK) mają na dysku tylko stan. Listy aplikacji są składane z włączonych
- * pluginów na bieżąco, więc usunięcie albo wyłączenie niczego nie musi cofać. Bez `Context` (testy hosta).
+ * Magazyn rozszerzeń: `<root>/<id>/content/` (rozpakowany ZIP, nigdy niezmieniany) i `<root>/<id>/state.json` (włączenie, konflikty,
+ * zmiany użytkownika). Rozszerzenia zintegrowane ([integrated], z APK) mają na dysku tylko stan. Listy aplikacji są składane z włączonych
+ * rozszerzeń na bieżąco, więc usunięcie albo wyłączenie niczego nie musi cofać. Bez `Context` (testy hosta).
  */
 class ExtensionStore(private val root: File, private val integrated: List<Integrated>, private val env: ExtensionEnv,
                   private val onChange: () -> Unit = {}, private val log: (String, Throwable) -> Unit = { what, e -> AppLog.e("CodeIDE", what, e) }) {
@@ -31,18 +32,18 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
 
     /**
      * EXT-FLAGS: wszystko, od czego zależą widoki rozszerzenia, w jednym miejscu: przełącznik ([canDisable], [enabled]), „Usuń” ([canRemove]), powód
-     * nieczynnego ([missing]), ikona ([types]). Zmianę ogłasza [Extensions.watch]. [canRemove] i [canDisable] = false może mieć tylko plugin z APK.
+     * nieczynnego ([missing]), ikona ([types]). Zmianę ogłasza [Extensions.watch]. [canRemove] i [canDisable] = false może mieć tylko rozszerzenie z APK.
      */
     class Flags(val builtin: Boolean, val enabled: Boolean, val missing: Set<String>, val canDisable: Boolean, val canRemove: Boolean, val types: Set<String>) {
         val active: Boolean get() = enabled && missing.isEmpty()
     }
 
-    /** [missing] – tryby składni, których brakuje (plugin włączony, ale nieczynny); [snippets] – oryginał z pluginu. */
+    /** [missing] – tryby składni, których brakuje (rozszerzenie włączone, ale nieczynne); [snippets] – oryginał z rozszerzenia. */
     class Extension(val content: ExtensionContent, val state: State, missing: Set<String>, val snippets: SnippetData, val open: (String) -> InputStream,
-                 /** katalog z plikami; null – plugin z APK */ val dir: File? = null) {
+                 /** katalog z plikami; null – rozszerzenie z APK */ val dir: File? = null) {
         val manifest get() = content.manifest
         val id get() = manifest.id
-        /** plugin z APK: wersja jak w aplikacji, aktualizowany razem z nią */
+        /** rozszerzenie z APK: wersja jak w aplikacji, aktualizowany razem z nią */
         val flags = Flags(dir == null, state.enabled, missing, content.manifest.canDisable, dir != null && content.manifest.canRemove, content.types)
         val active get() = flags.active
 
@@ -66,7 +67,7 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
         }
     }
 
-    /** Sprawdzony, jeszcze niezainstalowany plugin: pytania o konflikt, starszą wersję i zmiany użytkownika przed [commit]. */
+    /** Sprawdzone, jeszcze niezainstalowane rozszerzenie: pytania o konflikt, starszą wersję i zmiany użytkownika przed [commit]. */
     class Staged(internal val dir: File, content: ExtensionContent, val previous: Extension?, val conflicts: Set<String>) {
         var content = content
             private set
@@ -83,7 +84,7 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
 
     private var cache: List<Extension>? = null
 
-    /** Rośnie przy każdej zmianie; po niej listy złożone z pluginów (motywy, snippety) są nieaktualne. */
+    /** Rośnie przy każdej zmianie; po niej listy złożone z rozszerzeń (motywy, snippety) są nieaktualne. */
     @Volatile var generation = 0
         private set
 
@@ -103,7 +104,7 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
         }
     }
 
-    /** Wszystkie pluginy: zintegrowane, potem w kolejności instalacji. Uszkodzony katalog jest pomijany, nie kasowany. */
+    /** Wszystkie rozszerzenia: zintegrowane, potem w kolejności instalacji. Uszkodzony katalog jest pomijany, nie kasowany. */
     @Synchronized
     fun list(): List<Extension> {
         cache?.let { return it }
@@ -119,7 +120,7 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
                 if (c.manifest.id != dir.name || integrated.any { it.content.manifest.id == dir.name }) continue
                 val open = { path: String -> File(content, path).inputStream() }
                 own.add(Raw(c, state(dir.name), snippets(c.manifest, open), open, content))
-            } catch (e: IOException) { log("plugin: odczyt", e) }
+            } catch (e: IOException) { log("rozszerzenie: odczyt", e) }
         }
         raws += own.sortedWith(compareBy({ it.state.order }, { it.content.manifest.id }))
         val missing = ExtensionGraph.missing(raws.map { node(it.content, it.state.enabled) }, env.builtinModes)
@@ -128,23 +129,23 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
 
     fun find(id: String): Extension? = list().firstOrNull { it.id == id }
 
-    /** Tryby składni zajęte przez zainstalowane pluginy (także wyłączone) → nazwa pluginu; bez [except] (aktualizacja). */
+    /** Tryby składni zajęte przez zainstalowane rozszerzenia (także wyłączone) → nazwa rozszerzenia; bez [except] (aktualizacja). */
     fun takenModes(except: String): Map<String, String> =
         list().filter { it.id != except }.flatMap { p -> p.content.modes.keys.map { it to p.manifest.name } }.toMap()
 
-    /** Działające pluginy, które wyłączy usunięcie albo wyłączenie [id]. */
+    /** Działające rozszerzenia, które wyłączy usunięcie albo wyłączenie [id]. */
     fun dependents(id: String): List<Extension> {
         val ids = ExtensionGraph.dependents(list().map { node(it.content, it.state.enabled) }, env.builtinModes, id)
         return list().filter { it.id in ids }
     }
 
-    /** Tryby, których będzie brakować instalowanemu pluginowi (zainstaluje się, ale nieczynny). */
+    /** Tryby, których będzie brakować instalowanemu rozszerzeniu (zainstaluje się, ale nieczynny). */
     fun missing(staged: Staged): Set<String> {
         val id = staged.content.manifest.id
         return ExtensionGraph.missing(list().filter { it.id != id }.map { node(it.content, it.state.enabled) } + node(staged.content, true), env.builtinModes)[id].orEmpty()
     }
 
-    /** Działające pluginy, które wyłączy aktualizacja (nowa wersja nie ma już trybu, z którego korzystają). */
+    /** Działające rozszerzenia, które wyłączy aktualizacja (nowa wersja nie ma już trybu, z którego korzystają). */
     fun dependents(staged: Staged): List<Extension> {
         val id = staged.content.manifest.id
         val nodes = list().map { node(it.content, it.state.enabled) }
@@ -209,12 +210,12 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
         return out
     }
 
-    /** Usuwa plugin ze wszystkim, także ze zmianami użytkownika; zintegrowanego nie można usunąć. */
+    /** Usuwa rozszerzenie ze wszystkim, także ze zmianami użytkownika; zintegrowanego nie można usunąć. */
     @Synchronized
     fun remove(id: String): Boolean {
         val p = find(id) ?: return false
         if (!p.flags.canRemove) return false
-        val gone = File(root, TMP + id)   // najpierw zmiana nazwy: przerwane kasowanie nie zostawia połowy pluginu
+        val gone = File(root, TMP + id)   // najpierw zmiana nazwy: przerwane kasowanie nie zostawia połowy rozszerzenia
         val dir = File(root, id)
         if (!dir.renameTo(gone)) return false
         gone.deleteRecursively()
@@ -226,7 +227,7 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
 
     fun setEnabled(id: String, on: Boolean) { if (on || find(id)?.flags?.canDisable == true) update(id) { it.copy(enabled = on) } }
 
-    /** Zmieniony ([data]) albo usunięty (null) motyw pluginu; równy oryginałowi to brak zmian użytkownika. Bez `canEdit` – bez zmian. */
+    /** Zmieniony ([data]) albo usunięty (null) motyw rozszerzenia; równy oryginałowi to brak zmian użytkownika. Bez `canEdit` – bez zmian. */
     fun setTheme(id: String, key: String, data: ThemeJson.Data?) {
         val p = find(id) ?: return
         val original = p.content.themes[key]
@@ -243,7 +244,7 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
         }
     }
 
-    /** Edytor zapisuje czcionki już zamienione na `google:…`/`plugin:…`. */
+    /** Edytor zapisuje czcionki już zamienione na `google:…`/`extension:…`. */
     private fun sameTheme(p: Extension, a: ThemeJson.Data, b: ThemeJson.Data): Boolean {
         fun fonts(d: ThemeJson.Data) = d.fonts.map { Extensions.themeFont(p, it) }
         return fonts(a) == fonts(b) && a.background == b.background && a.colors.contentEquals(b.colors) &&
@@ -267,7 +268,7 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
         invalidate()
     }
 
-    /** Warstwy snippetów działających pluginów, w kolejności [list]. */
+    /** Warstwy snippetów działających rozszerzeń, w kolejności [list]. */
     fun layers(): List<SnippetLayers.Layer> = list().filter { it.active }.map { SnippetLayers.Layer(it.id, it.manifest.name, it.state.snippets ?: it.snippets, it.state.replaces) }
 
     private fun snippets(m: ExtensionManifest, open: (String) -> InputStream): SnippetData {
@@ -275,7 +276,7 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
         for ((dir, files, kind) in listOf(Triple("snippets", m.snippets, SnippetData.KIND_EMMET), Triple("blocks", m.blocks, SnippetData.KIND_TEXT)))
             for (f in files.values) try {
                 out.merge(SnippetData.parse(open("$dir/$f").use { it.readBytes() }.toString(Charsets.UTF_8), kind).data, SnippetData.MERGE_KEEP)
-            } catch (e: SnippetData.FormatException) { log("plugin: snippety", e) }
+            } catch (e: SnippetData.FormatException) { log("rozszerzenie: snippety", e) }
         return out
     }
 
@@ -287,7 +288,7 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
     private fun readIndex(f: File, content: File): ExtensionContent = try {
         val o = JSONObject(f.readText())
         val skip = o.optJSONArray("skip") ?: JSONArray()   // brak: instalacja sprzed 3.4.0
-        val m = ExtensionManifest.parse(modern(File(content, "manifest.json"))).without((0 until skip.length()).mapTo(HashSet()) { skip.getString(it) })
+        val m = ExtensionManifest.parse(modern(File(content, Config.Extensions.MANIFEST))).without((0 until skip.length()).mapTo(HashSet()) { skip.getString(it) })
         val modes = o.getJSONObject("modes"); val requires = o.getJSONArray("requires"); val counts = o.getJSONObject("counts")
         ExtensionContent(m, m.themes.mapValues { (label, file) -> ThemeJson.parse(File(content, "themes/$file").readText())?.let { ExtensionArchive.knownFonts(label, it, m, env) } ?: throw IOException(file) },
             m.syntax.values.mapNotNull { file -> CustomModes.nameFrom(file)?.let { it to modes.getString(it) } }.toMap(),
@@ -327,7 +328,7 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
             State(o.optBoolean("enabled", true), o.optInt("order"), (0 until r.length()).mapTo(LinkedHashSet()) { r.getString(it) },
                 o.optJSONObject("snippets")?.let { SnippetData.fromStored(it.toString()) }, themes)
         } catch (e: Exception) {
-            log("plugin: stan", e)
+            log("rozszerzenie: stan", e)
             f.renameTo(File(f.path + ".bad"))   // następny zapis nie nadpisze zmian użytkownika
             State()
         }

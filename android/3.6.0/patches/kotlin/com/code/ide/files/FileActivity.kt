@@ -96,7 +96,7 @@ class FileActivity : Screen() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         val req = request ?: return false
-        fun add(id: Int, label: String, icon: String) = menu.add(0, id, 0, t(label)).setIcon(Ui.drawable(this, icon))
+        fun add(id: Int, label: String, icon: String) = menu.add(0, id, 0, t(label)).setIcon(com.code.ide.ui.Icons.get(this, icon))
             .setIconTintList(AppUi.tint(this)).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
         if (fs.hasDefaultFolder()) add(M_HOME, "file_home", "home")
         if (fs.canCreateFolders() && req.type == DialogType.SAVE) add(M_FOLDER, "file_new_folder", "add_folder")

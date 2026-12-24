@@ -10,7 +10,6 @@ import com.code.ide.fs.implementation.FSFolder
 import com.code.ide.fs.implementation.FileSystem
 import com.code.ide.fs.tasks.listeners.DownloadListener
 import com.code.ide.fs.tasks.listeners.UploadListener
-import com.code.ide.R
 import com.code.ide.util.StringFormatter
 import com.code.ide.ui.AppUi
 import com.code.ide.storage.StorageAccess
@@ -49,7 +48,7 @@ open class LocalFolder(private val mFile: File, private val mName: String?) : FS
 /** Shared storage (all-files access). The working copy lives in the app's files dir (see FileSystem.updateLocalPath). */
 open class LocalFileSystem : FileSystem() {
     override fun getUID(): String = "LOCAL"
-    override fun getIcon(): Int = R.drawable.local
+    override fun getIcon(): String = "local"
     override fun toString(): String = "Local"
 
     override fun initialize(context: Context, start: Boolean): INIT = when {

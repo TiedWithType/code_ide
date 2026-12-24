@@ -10,7 +10,6 @@ import com.code.ide.fs.implementation.FileSystem
 import com.code.ide.fs.implementation.FsJson
 import com.code.ide.fs.tasks.listeners.DownloadListener
 import com.code.ide.fs.tasks.listeners.UploadListener
-import com.code.ide.R
 
 class RecentFolder(lastModified: Long) : FSFolder(lastModified) {
     override fun getName(): String = "Recent"
@@ -27,7 +26,7 @@ class RecentFolder(lastModified: Long) : FSFolder(lastModified) {
  */
 class RecentFileSystem : FileSystem() {
     override fun getUID(): String = "RECENT"
-    override fun getIcon(): Int = R.drawable.recent
+    override fun getIcon(): String = "recent"
     override fun toString(): String = "Recent"
     override fun canCreateFolders(): Boolean = false
     override fun hasDefaultFolder(): Boolean = false

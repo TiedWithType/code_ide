@@ -79,7 +79,7 @@ cat > "$T/env.sh" <<EOF
 export PATH="$T/bin:\$PATH"
 export BT="$T/bt35" ANDROID_JAR="$T/android-34/android.jar" R8_JAR="$T/dl/r8.jar"
 export KOTLINC="$T/kotlinc/bin/kotlinc" KOTLIN_STDLIB="$T/kotlinc/lib/kotlin-stdlib.jar"
-export JSON_JAR="$T/dl/json.jar" JEDIT_JAR="$T/jedit/jedit.jar" DEPS_DIR="$T/deps" D2J="$T/d2j"
+export JSON_JAR="$T/dl/json.jar" JEDIT_JAR="$T/jedit/jedit.jar" D2J="$T/d2j"
 EOF
 # lokalnie kotlinc i R8 w rozgrzanej JVM (tools/warm): kompilacja aplikacji ok. 17 s zamiast 77 s; CI zawsze w świeżej JVM
 if [ -z "${GITHUB_ACTIONS:-}" ]; then

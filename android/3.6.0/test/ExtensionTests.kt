@@ -1,4 +1,4 @@
-// Pluginy: manifest, archiwum ZIP, walidacja, zależności. Uruchamianie: run_host_tests.sh (wołane z HostTests.main).
+// Rozszerzenia: manifest, archiwum ZIP, walidacja, zależności. Uruchamianie: run_host_tests.sh (wołane z HostTests.main).
 package com.code.ide.compat
 
 import com.code.ide.extension.ExtensionArchive
@@ -21,7 +21,7 @@ private val SNIPPETS = """{"format":"code-ide-emmet-snippets","version":3,"snipp
 private val BLOCKS = """{"format":"code-blocks","version":3,"snippets":{"kotlin":{"main":{"body":"fun main() {}","kind":"text"}}}}"""
 
 private val SAMPLE = """{
- "author": "TiedWithType", "version": "0.1", "name": "Demo plugin", "description": "example plugin for tests",
+ "author": "TiedWithType", "version": "0.1", "name": "Demo extension", "description": "example extension for tests",
  "themes": [ { "name": "Demo Theme", "source": "demo_theme.json" } ],
  "fonts": [ { "name": "Fira Code", "source": "fira code.ttf" }, { "name": "DM Mono", "source": "@google/ DM Mono :400" } ],
  "syntax": [ { "name": "Manifest", "source": "manifest.xml" } ],
@@ -46,7 +46,7 @@ private fun env(others: Map<String, String> = emptyMap(), reserved: Set<String> 
 
 /** Katalog roboczy z jednym podkatalogiem docelowym; [work] pozwala sprawdzić, że obok nic nie powstało. */
 private class Box {
-    val work: File = kotlin.io.path.createTempDirectory("plugin").toFile()
+    val work: File = kotlin.io.path.createTempDirectory("extension").toFile()
     val dir = File(work, "p")
     fun unpack(bytes: ByteArray, e: ExtensionEnv = env()): ExtensionContent = ExtensionArchive.unpack(ByteArrayInputStream(bytes), dir, e)
     fun tree() = dir.walkTopDown().filter { it.isFile }.map { it.relativeTo(dir).invariantSeparatorsPath }.toSortedSet()
@@ -91,14 +91,14 @@ private fun manifestError(json: String, trusted: Boolean = false): String? =
 
 private fun manifestTests() {
     val m = ExtensionManifest.parse(SAMPLE)
-    eq("PLUG: przykład – nagłówek", listOf(m.name, m.author, m.version, m.description), listOf("Demo plugin", "TiedWithType", "0.1", "example plugin for tests"))
+    eq("PLUG: przykład – nagłówek", listOf(m.name, m.author, m.version, m.description), listOf("Demo extension", "TiedWithType", "0.1", "example extension for tests"))
     eq("PLUG: przykład – czcionka google jako wpis", m.fonts["DM Mono"], "google: DM Mono :400")
     eq("PLUG: przykład – pliki", m.files().toSet(), setOf("themes/demo_theme.json", "fonts/fira code.ttf", "syntax/manifest.xml",
         "snippets/custom_snippets.json", "blocks/custom_blocks.json"))
     check("PLUG: id bezpieczne", Regex("[a-z0-9][a-z0-9-]*-[0-9a-f]{8}").matches(m.id)) { m.id }
     fun id(a: String, n: String) = ExtensionManifest.parse("""{"name":"$n","author":"$a","version":1,"snippets":[{"source":"a.json"}]}""").id
-    eq("PLUG: id bez wielkości liter i spacji", id(" tiedwithtype ", "DEMO PLUGIN"), m.id)
-    check("PLUG: id zależy od autora", id("x", "Demo plugin") != m.id)
+    eq("PLUG: id bez wielkości liter i spacji", id(" tiedwithtype ", "DEMO EXTENSION"), m.id)
+    check("PLUG: id zależy od autora", id("x", "Demo extension") != m.id)
     check("PLUG: id – granica autor/nazwa", id("a b", "c") != id("a", "b c"))
     check("PLUG: id dla nazwy bez łacinki", Regex("[a-z0-9-]+").matches(id("żź", "../..")) && id("ą", "ę") != id("ć", "ł"))
 
@@ -165,8 +165,8 @@ private fun archiveTests() {
         eq("PLUG: tryby", c.modes, mapOf("manifest" to "Manifest"))
         eq("PLUG: liczniki", c.counts, mapOf("themes" to 1, "fonts" to 2, "syntax" to 1, "snippets" to 2, "blocks" to 1))
         eq("PLUG: bez zależności", c.requires, emptySet<String>())
-        eq("PLUG: na dysku tylko pliki pluginu", box.tree(), demoFiles().keys.toSortedSet())
-        eq("PLUG: check katalogu", ExtensionArchive.check(box.dir, env()).manifest.name, "Demo plugin")
+        eq("PLUG: na dysku tylko pliki rozszerzenia", box.tree(), demoFiles().keys.toSortedSet())
+        eq("PLUG: check katalogu", ExtensionArchive.check(box.dir, env()).manifest.name, "Demo extension")
         File(box.dir, "fonts/fira code.ttf").delete()
         eq("PLUG: check bez pliku", ExtensionArchive.check(box.dir, env()).problems.mapValues { it.value.key }, mapOf("fonts/Fira Code" to "file_missing"))
         check("PLUG: check nie kasuje katalogu", box.dir.isDirectory)
@@ -231,7 +231,7 @@ private fun archiveTests() {
     for ((what, c) in listOf("U+200B" to "\u200B", "U+FEFF" to "\uFEFF", "U+00AD" to "\u00AD", "U+2060" to "\u2060", "podwójna spacja" to "  ", "U+00A0" to "\u00A0", "U+2028" to "\u2028")) {
         fun m(name: String) = ExtensionManifest.parse("""{"name":"$name","author":"Ja","version":"1","snippets":[{"source":"a.json"}]}""")
         val sep = if (c.isBlank() || c == "\u2028") c else " $c"
-        eq("PLUG: $what w nazwie nie tworzy innego pluginu", m("Moje${sep}motywy").let { it.name to it.id }, m("Moje motywy").let { it.name to it.id })
+        eq("PLUG: $what w nazwie nie tworzy innego rozszerzenia", m("Moje${sep}motywy").let { it.name to it.id }, m("Moje motywy").let { it.name to it.id })
     }
     val trustedBox = Box()
     trustedBox.unpack(demo())
@@ -288,7 +288,7 @@ private fun contentTests() {
     fails("PLUG: 11 czcionek", "limit", numbered("fonts", "fonts", "ttf", 11, "FONT"), detail = "fonts")
     ok("PLUG: 10 czcionek", numbered("fonts", "fonts", "ttf", 10, "FONT"))
 
-    // zależności: DELEGATE do trybu spoza pluginu i aplikacji
+    // zależności: DELEGATE do trybu spoza rozszerzenia i aplikacji
     val two = """"syntax":[{"name":"A","source":"a.xml"},{"name":"B","source":"b.xml"}]"""
     fun pair(a: String, b: String = MODE) = only(two, "syntax/a.xml" to a, "syntax/b.xml" to b)
     val tried = ArrayList<String>()
@@ -296,7 +296,7 @@ private fun contentTests() {
     ok("PLUG: zależności lokalne i wbudowane", pair(delegating("MAIN", "a::X", "b::MAIN", "html::MAIN")), spy) { c, _ -> eq("PLUG: brak wymagań", c.requires, emptySet<String>()) }
     eq("PLUG: modeOk dla obu", tried.sorted(), listOf("a.xml", "b.xml"))
     tried.clear()
-    ok("PLUG: zależność spełniona przez inny plugin", pair(delegating("obcy::MAIN")), spy) { c, _ -> eq("PLUG: requires", c.requires, setOf("obcy")) }
+    ok("PLUG: zależność spełniona przez inne rozszerzenie", pair(delegating("obcy::MAIN")), spy) { c, _ -> eq("PLUG: requires", c.requires, setOf("obcy")) }
     eq("PLUG: modeOk przy spełnionej", tried.sorted(), listOf("a.xml", "b.xml"))
     tried.clear()
     ok("PLUG: brak zależności to nie błąd", pair(delegating("b::MAIN"), delegating("css-plus::MAIN") + "<!-- DELEGATE=\"komentarz::X\" -->"),

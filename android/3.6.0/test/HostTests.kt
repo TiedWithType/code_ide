@@ -42,17 +42,17 @@ fun themeFonts() {
     val def = F.choose(list, null) { false }
     check("TFONT1: domyślna zachowuje czcionki motywu", F.usesEditorFont(def) && F.entries(def) == list)
     eq("TFONT1: powrót z domyślnej", F.choose(def, "DM Mono") { false }, listOf("DM Mono", "google:IBM Plex Mono:500", "Fira.ttf"))
-    eq("TFONT1: czcionka spoza listy na początek", F.choose(listOf("DM Mono"), "plugin:p/My") { false }, listOf("plugin:p/My", "DM Mono"))
+    eq("TFONT1: czcionka spoza listy na początek", F.choose(listOf("DM Mono"), "extension:p/My") { false }, listOf("extension:p/My", "DM Mono"))
     // czcionka ogólnodostępna: wybór nie dopisuje jej do czcionek motywu
-    val pub = listOf("plugin:f/DM Mono", "plugin:f/Space Mono")
-    fun shared(e: String) = F.shared(e, pub) { n -> listOf("DM Mono", "Space Mono", "Priv").firstOrNull { it.equals(n, ignoreCase = true) }?.let { "plugin:f/$it" } }
-    eq("TFONT2: ogólnodostępne po odwołaniu i nazwie", listOf("plugin:f/DM Mono", "dm mono").map(::shared), listOf("plugin:f/DM Mono", "plugin:f/DM Mono"))
-    eq("TFONT2: czcionki motywu", listOf("google:DM Mono", "Priv", "Fira.ttf", "plugin:p/DM Mono", "Fira").map(::shared), listOf(null, null, null, null, null))
+    val pub = listOf("extension:f/DM Mono", "extension:f/Space Mono")
+    fun shared(e: String) = F.shared(e, pub) { n -> listOf("DM Mono", "Space Mono", "Priv").firstOrNull { it.equals(n, ignoreCase = true) }?.let { "extension:f/$it" } }
+    eq("TFONT2: ogólnodostępne po odwołaniu i nazwie", listOf("extension:f/DM Mono", "dm mono").map(::shared), listOf("extension:f/DM Mono", "extension:f/DM Mono"))
+    eq("TFONT2: czcionki motywu", listOf("google:DM Mono", "Priv", "Fira.ttf", "extension:p/DM Mono", "Fira").map(::shared), listOf(null, null, null, null, null))
     fun pick(f: List<String>, e: String?) = F.choose(f, e) { shared(it) != null }
-    val dm = pick(emptyList(), "plugin:f/DM Mono")
-    eq("TFONT2: kolejny wybór zastępuje poprzedni", pick(dm, "plugin:f/Space Mono"), listOf("plugin:f/Space Mono"))
+    val dm = pick(emptyList(), "extension:f/DM Mono")
+    eq("TFONT2: kolejny wybór zastępuje poprzedni", pick(dm, "extension:f/Space Mono"), listOf("extension:f/Space Mono"))
     eq("TFONT2: domyślna bez czcionek motywu = pusta lista", pick(dm, null), emptyList<String>())
-    eq("TFONT2: czcionki motywu zostają", pick(pick(listOf("google:Lora"), "plugin:f/DM Mono"), null), listOf(F.EDITOR, "google:Lora"))
+    eq("TFONT2: czcionki motywu zostają", pick(pick(listOf("google:Lora"), "extension:f/DM Mono"), null), listOf(F.EDITOR, "google:Lora"))
     eq("TFONT1: etykiety", list.map { F.label(it) }, listOf("IBM Plex Mono 500", "Fira", "DM Mono"))
     val j = org.json.JSONObject().put("fonts", org.json.JSONArray(listOf(F.EDITOR) + (1..8).map { "f$it" }))
     eq("TFONT1: JSON ze znacznikiem + 8 czcionek", com.code.ide.theme.ThemeJson.fonts(j).size, 9)
@@ -254,7 +254,7 @@ fun blockVariants() {
     eq(v + "podpowiedź początku", sg("mod"), "module:<name>.<ts>=?")
 }
 
-/** Treść pliku pluginu bez różnic, które usuwa paczka sign.py: JSON w jednej postaci, XML bez komentarzy i wcięć (CDATA bez zmian). */
+/** Treść pliku rozszerzenia bez różnic, które usuwa paczka sign.py: JSON w jednej postaci, XML bez komentarzy i wcięć (CDATA bez zmian). */
 /** Zdarzenia parsera XML w kolejności – tryb po kompilacji i powrocie do XML ma mieć te same (odstępy między znacznikami się nie liczą). */
 private fun events(f: java.io.File): String {
     val out = StringBuilder(); val text = StringBuilder()
@@ -279,36 +279,37 @@ private fun small(f: java.io.File): String {
     return x.replace(x.replace(t) { if (it.part(2)) "" else it.value }) { if (it.part(3)) ">" else it.value }.trim()
 }
 
-/** extensions/: każdy plugin i szablon przechodzi walidację importu po złożeniu z plików jak w aplikacji, podpisany files.json zgadza się z config.json i manifestami. */
+/** extensions/: każde rozszerzenie i szablon przechodzi walidację importu po złożeniu z plików jak w aplikacji, podpisany files.json zgadza się z config.json i manifestami. */
 fun repoExtensions() {
     val root = listOf("../../extensions", "extensions").map { java.io.File(it) }.firstOrNull { it.isDirectory }
-        ?: return println("plugins: pominięte (brak katalogu)")
+        ?: return println("extensions: pominięte (brak katalogu)")
     val builtin = Regex("<MODE NAME=\"([^\"]+)\"").findAll(java.io.File(root, "../assets/syntax/modes/catalog").readText())
         .map { it.groupValues[1].lowercase() }.toSet()   // nazwy jak w ModeProvider, nie nazwy plików
     val env = com.code.ide.extension.ExtensionEnv(builtin, { emptyMap() }, setOf("Fantasque Sans Mono"), emptySet(), { true }, { { null } })
     val PC = com.code.ide.extension.ExtensionCatalog
     val base = PC.DEFAULT.substringBeforeLast('/')
     val cert = com.code.ide.extension.ExtensionCert.parse(java.io.File(root, "code_ide.crt").readBytes()) as com.code.ide.extension.ExtensionCert
-    eq("plugins: certyfikat = wbudowany odcisk", cert.fingerprint, com.code.ide.extension.ExtensionCert.OFFICIAL)
+    eq("extensions: certyfikat = wbudowany odcisk", cert.fingerprint, com.code.ide.extension.ExtensionCert.OFFICIAL)
     val config = java.io.File(root, "files.json").readBytes(); val signature = java.io.File(root, "files.json.sig").readBytes()
-    check("plugins: podpis files.json", cert.signed(config, signature))
-    check("plugins: podpis zmienionego files.json", !cert.signed(config + 10, signature) && !cert.signed(config, signature.copyOf(383)) && !cert.signed(config, ByteArray(384)))
-    check("plugins: bez klucza prywatnego", root.walk().none { it.isFile && it.length() < 100000 && "PRIVATE KEY-----" in it.readText(Charsets.ISO_8859_1) })
+    check("extensions: podpis files.json", cert.signed(config, signature))
+    check("extensions: podpis zmienionego files.json", !cert.signed(config + 10, signature) && !cert.signed(config, signature.copyOf(383)) && !cert.signed(config, ByteArray(384)))
+    check("extensions: bez klucza prywatnego", root.walk().none { it.isFile && it.length() < 100000 && "PRIVATE KEY-----" in it.readText(Charsets.ISO_8859_1) })
     val catalog = PC.parse(config.toString(Charsets.UTF_8), PC.DEFAULT)!!
-    eq("plugins: files.json bez pominiętych", catalog.skipped, 0)
+    eq("extensions: files.json bez pominiętych", catalog.skipped, 0)
     fun by(author: String) = com.code.ide.extension.ExtensionCatalog.Entry("X", author, "", "", emptySet(), "", emptyMap()).official
-    check("plugins: autor Code IDE rozpoznany mimo wielkości liter", catalog.entries.all { it.official } && by(" code IDE") && !by("Jan"))
+    check("extensions: autor Code IDE rozpoznany mimo wielkości liter", catalog.entries.all { it.official } && by(" code IDE") && !by("Jan"))
     check("SIGN-SERIAL: numer w files.json", catalog.serial > 1_700_000_000)
-    eq("SIGN-SERIAL: brak albo zły numer = 0", listOf("", "\"serial\": \"9\", ", "\"serial\": 7, ").map { PC.parse("{$it\"plugins\": []}", PC.DEFAULT)!!.serial }, listOf(0L, 0L, 7L))
+    eq("SIGN-SERIAL: brak albo zły numer = 0", listOf("", "\"serial\": \"9\", ", "\"serial\": 7, ").map { PC.parse("{$it\"extensions\": []}", PC.DEFAULT)!!.serial }, listOf(0L, 0L, 7L))
     eq("EXT-SIZE: rozmiar pack.bin", catalog.entries.map { it.size }, catalog.entries.map { java.io.File(root, it.url.removePrefix("$base/") + "/pack.bin").length() })
     val hand = org.json.JSONObject(java.io.File(root, "config.json").readText())
-    eq("plugins: files.json = config.json", listOf(catalog.name, catalog.description, catalog.signature), listOf("name", "description", "signature").map { hand.getString(it) })
+    eq("extensions: files.json = config.json", listOf(catalog.name, catalog.description, catalog.signature), listOf("name", "description", "signature").map { hand.getString(it) })
+    org.json.JSONObject(String(config)).run { eq("EXT-PATHS: „plugins” dla 3.5.0 = „extensions”", getJSONArray("plugins").toString(), getJSONArray("extensions").toString()) }
     val listed = catalog.entries.associateBy { it.url.removePrefix("$base/") }
     val dirs = root.walk().filter { java.io.File(it, "manifest.json").isFile }.sorted().toList()
-    eq("plugins: files.json = katalogi (bez szablonu)", listed.keys, dirs.map { it.relativeTo(root).invariantSeparatorsPath }.filter { it != "template" }.toSet())
+    eq("extensions: files.json = katalogi (bez szablonu)", listed.keys, dirs.map { it.relativeTo(root).invariantSeparatorsPath }.filter { it != "template" }.toSet())
     for (dir in dirs) {
         val path = dir.relativeTo(root).invariantSeparatorsPath; val n = "extensions/$path"
-        val out = kotlin.io.path.createTempDirectory("plugins").toFile()
+        val out = kotlin.io.path.createTempDirectory("extensions").toFile()
         try {
             val zip = java.io.ByteArrayOutputStream()
             listed[path]?.zip(zip) { url, _ -> java.io.File(root, java.net.URI(url).path.substringAfter("/extensions/")).readBytes() }
@@ -331,7 +332,7 @@ fun repoExtensions() {
             check("$n/${f.name}: nazwa, autor, wszystkie tokeny", m?.name != null && m.author != null && (0 until J.SLOTS).all { t.contains("\"" + J.tokenName(it) + "\"") })
         }
     }
-    // pole tylko dla pluginów z APK: ani dokumentacja, ani pluginy repozytorium go nie podają
+    // pole tylko dla rozszerzeń z APK: ani dokumentacja, ani rozszerzenia repozytorium go nie podają
     for (f in root.walk().filter { it.isFile && it.extension in setOf("md", "json") }) check("extensions/${f.name}: bez pól wewnętrznych", !f.readText().let { t -> listOf("integrated", "canRemove", "canDelete", "canDisable").any { it in t } })
 }
 
@@ -345,7 +346,16 @@ private fun texts() {
     check("napisy: różna liczba", runCatching { com.code.ide.ui.Texts.parse("a\u0000b".toByteArray(), "x".toByteArray()) }.isFailure)
 }
 
-/** Repozytoria pluginów: adresy wpisywane przez użytkownika, ścieżki, błędne wpisy, wersje i wyszukiwanie. */
+/** RES-SLIM: icons.bin z apply.py – każda ikona się odczytuje, ma sensowny rozmiar i mieści się w siatce 960 (z zapasem na punkty sterujące). */
+private fun icons() {
+    val all = java.io.File(System.getProperty("icons.bin") ?: return).inputStream().use(com.code.ide.ui.Icons::decode)
+    val names = java.io.File(System.getProperty("syntax.examples") ?: return, "../../icons.psv").readLines().filter { it.isNotEmpty() && it[0] != '#' }.map { it.substringBefore('|') }
+    eq("ikony: jak w icons.psv", all.keys.toList(), names)
+    eq("ikony: poza siatką", all.filterValues { s -> s.width !in 5f..32f || s.height !in 5f..32f || s.ops.isEmpty() || s.ops[0].toInt() != 2 || s.points.any { it !in -120f..1080f } }.keys, emptySet<String>())
+    eq("ikony: liczba punktów = polecenia", all.filterValues { s -> s.ops.sumOf { (when (it.toInt()) { 2, 3 -> 2; 6 -> 6; 8 -> 4; else -> 0 }).toInt() } != s.points.size }.keys, emptySet<String>())
+}
+
+/** Repozytoria rozszerzeń: adresy wpisywane przez użytkownika, ścieżki, błędne wpisy, wersje i wyszukiwanie. */
 fun extensionCatalog() {
     val PC = com.code.ide.extension.ExtensionCatalog
     val raw = "https://raw.githubusercontent.com"
@@ -365,20 +375,20 @@ fun extensionCatalog() {
         "https://example.com/a/../config.json", "https://github.com/a/..")) ok(bad, null)
     eq("repozytorium: etykieta", listOf(PC.DEFAULT, "$raw/a/b/refs/heads/x/y/extensions/config.json", "https://e.pl/c.json").map { PC.label(it) },
         listOf("TiedWithType/code_ide", "a/b · x/y", "e.pl/c.json"))
-    val at = "https://e.pl/plugins/config.json"
-    eq("repozytorium: ścieżka", listOf("a/Mój plugin.zip", "x.ZIP", "../x.zip", "/x.zip", "a//x.zip", "https://z.pl/x.zip", "x.zip?y", "a/.", "a\\x.zip", "a/%2e%2e/x.zip", "a/\u202Ex.zip").map { PC.resolve(at, it) },
-        listOf("https://e.pl/plugins/a/M%C3%B3j%20plugin.zip", "https://e.pl/plugins/x.ZIP") + List(7) { null } + listOf("https://e.pl/plugins/a/%252e%252e/x.zip", null))
-    for (t in listOf("", "[]", "{}", "{\"plugins\":{}}", "x", "[".repeat(100000))) check("repozytorium: nie spis ${t.take(12)}", PC.parse(t, at) == null)
+    val at = "https://e.pl/extensions/config.json"
+    eq("repozytorium: ścieżka", listOf("a/Moje rozszerzenie.zip", "x.ZIP", "../x.zip", "/x.zip", "a//x.zip", "https://z.pl/x.zip", "x.zip?y", "a/.", "a\\x.zip", "a/%2e%2e/x.zip", "a/\u202Ex.zip").map { PC.resolve(at, it) },
+        listOf("https://e.pl/extensions/a/Moje%20rozszerzenie.zip", "https://e.pl/extensions/x.ZIP") + List(7) { null } + listOf("https://e.pl/extensions/a/%252e%252e/x.zip", null))
+    for (t in listOf("", "[]", "{}", "{\"extensions\":{}}", "x", "[".repeat(100000))) check("repozytorium: nie spis ${t.take(12)}", PC.parse(t, at) == null)
     eq("repozytorium: adres certyfikatu", PC.certificate(PC.DEFAULT), "$raw/TiedWithType/code_ide/HEAD/extensions/code_ide.crt")
     eq("repozytorium: adres spisu", PC.list("https://e.pl/x/config.json"), "https://e.pl/x/files.json")
     val h = "0a".repeat(32); val sha = "\"files\":{\"manifest.json\":\"$h\"}"
     for (bad in listOf("", ",\"files\":[]", ",\"files\":{}", ",\"files\":{\"themes/a.json\":\"$h\"}", ",\"files\":{\"manifest.json\":7}", ",\"files\":{\"manifest.json\":\"${h.uppercase()}\"}",
         ",\"files\":{\"manifest.json\":\"${h.drop(2)}\"}", ",\"files\":{\"manifest.json\":\"$h\",\"../a.json\":\"$h\"}", ",\"files\":{\"manifest.json\":\"$h\",\"https://z.pl/a\":\"$h\"}"))
-        eq("repozytorium: wpis z błędną listą plików $bad", PC.parse("{\"plugins\":[{\"name\":\"A\",\"author\":\"B\",\"path\":\"a\"$bad}]}", at)!!.run { entries.size to skipped }, 0 to 1)
-    // składanie pluginu: autor ze spisu, podmieniony plik, limit
+        eq("repozytorium: wpis z błędną listą plików $bad", PC.parse("{\"extensions\":[{\"name\":\"A\",\"author\":\"B\",\"path\":\"a\"$bad}]}", at)!!.run { entries.size to skipped }, 0 to 1)
+    // składanie rozszerzenia: autor ze spisu, podmieniony plik, limit
     val manifest = "{\"name\":\"A\",\"version\":\"1\",\"snippets\":[{\"source\":\"é 1.json\"}]}".toByteArray(); val body = "{}".toByteArray()
     fun sum(b: ByteArray) = com.code.ide.extension.ExtensionCert.sha256(b)
-    fun entry(m: ByteArray) = PC.parse(org.json.JSONObject().put("plugins", org.json.JSONArray().put(org.json.JSONObject().put("name", "A").put("author", "Ola").put("path", "g/a b")
+    fun entry(m: ByteArray) = PC.parse(org.json.JSONObject().put("extensions", org.json.JSONArray().put(org.json.JSONObject().put("name", "A").put("author", "Ola").put("path", "g/a b")
         .put("files", org.json.JSONObject().put("manifest.json", sum(m)).put("snippets/é 1.json", sum(body))))).toString(), at)!!.entries.single()
     fun built(m: ByteArray, other: ByteArray = body): Pair<List<String>, Map<String, String>> {
         val urls = ArrayList<String>(); val out = java.io.ByteArrayOutputStream()
@@ -387,12 +397,12 @@ fun extensionCatalog() {
         return urls to generateSequence { z.nextEntry }.associate { it.name to z.readBytes().toString(Charsets.UTF_8) }
     }
     val (urls, files) = built(manifest)
-    eq("repozytorium: adresy plików", urls.toSet(), setOf("https://e.pl/plugins/g/a%20b/manifest.json", "https://e.pl/plugins/g/a%20b/snippets/%C3%A9%201.json"))
+    eq("repozytorium: adresy plików", urls.toSet(), setOf("https://e.pl/extensions/g/a%20b/manifest.json", "https://e.pl/extensions/g/a%20b/snippets/%C3%A9%201.json"))
     eq("repozytorium: autor ze spisu", com.code.ide.extension.ExtensionManifest.parse(files.getValue("manifest.json")).run { author to id }, "Ola" to com.code.ide.extension.ExtensionManifest.idOf("Ola", "A"))
     val own = manifest.toString(Charsets.UTF_8).replace("{\"name\"", "{\"author\":\"Ela\",\"name\"")
     eq("repozytorium: autor z manifestu bez zmian", built(own.toByteArray()).second["manifest.json"], own)
     eq("repozytorium: podmieniony plik", try { built(manifest, "{ }".toByteArray()); "" } catch (e: com.code.ide.extension.ExtensionError) { e.key + " " + e.file }, "checksum snippets/é 1.json")
-    val c = PC.parse("""{"name":"Test","description":" Opis ","signature":"Ola\u202E","plugins":[
+    val c = PC.parse("""{"name":"Test","description":" Opis ","signature":"Ola\u202E","extensions":[
         {"name":"Alfa","author":"Ola","path":"a","version":1.2,"description":"Motywy ciemne","types":["themes","fonts","xyz"],$sha},
         {"name":"alfa","author":"OLA","path":"b",$sha},{"name":"Beta","path":"b",$sha},{"name":"Gamma","author":"Ola","path":"../g",$sha},7,null,
         {"name":"Delta","author":"Ola","path":"d","types":"themes",$sha}]}""", at)!!
@@ -400,14 +410,14 @@ fun extensionCatalog() {
     eq("repozytorium: pominięte", c.skipped, 5)
     eq("repozytorium: opis i podpis", listOf(c.description, c.signature), listOf("Opis", "Ola"))
     val (a, d) = c.entries
-    eq("repozytorium: pola", listOf(a.version, a.types, a.url, d.version, d.types), listOf("1.2", setOf("themes", "fonts"), "https://e.pl/plugins/a", "", emptySet<String>()))
+    eq("repozytorium: pola", listOf(a.version, a.types, a.url, d.version, d.types), listOf("1.2", setOf("themes", "fonts"), "https://e.pl/extensions/a", "", emptySet<String>()))
     eq("repozytorium: aktualizacja", listOf(null, "1.1", "1.2", "1.10").map { a.updates(it) } + d.updates("0.1"), listOf(false, true, false, false, false))
     eq("repozytorium: szukanie", listOf("", "ola", "CIEMNE alfa", "test", "beta").map { a.matches(it, c.name) }, listOf(true, true, true, true, false))
     // PLUG-MIN: gotowa paczka zamiast listy plików
     fun packed(sum: String, data: ByteArray): Any {
-        val e = PC.parse("{\"plugins\":[{\"name\":\"A\",\"author\":\"Ola\",\"path\":\"g/a\",\"pack\":\"$sum\"}]}", at)!!.entries.singleOrNull() ?: return "pominięty"
+        val e = PC.parse("{\"extensions\":[{\"name\":\"A\",\"author\":\"Ola\",\"path\":\"g/a\",\"pack\":\"$sum\"}]}", at)!!.entries.singleOrNull() ?: return "pominięty"
         val got = java.io.ByteArrayOutputStream()
-        return try { e.zip(got) { url, _ -> check("paczka: adres", url == "https://e.pl/plugins/g/a/pack.bin"); data }; val z = java.util.zip.ZipInputStream(got.toByteArray().inputStream()); generateSequence { z.nextEntry }.map { it.name to z.readBytes().toString(Charsets.UTF_8) }.toList() } catch (x: com.code.ide.extension.ExtensionError) { x.key }
+        return try { e.zip(got) { url, _ -> check("paczka: adres", url == "https://e.pl/extensions/g/a/pack.bin"); data }; val z = java.util.zip.ZipInputStream(got.toByteArray().inputStream()); generateSequence { z.nextEntry }.map { it.name to z.readBytes().toString(Charsets.UTF_8) }.toList() } catch (x: com.code.ide.extension.ExtensionError) { x.key }
     }
     fun deflated(b: ByteArray) = java.io.ByteArrayOutputStream().also { o -> java.util.zip.DeflaterOutputStream(o).use { it.write(b) } }.toByteArray()
     /** Paczka jak z sign.py; [skew] psuje przesunięcia, [length] – podana długość zamiast prawdziwej. */
@@ -428,7 +438,7 @@ fun extensionCatalog() {
         bin(*Array(501) { "f$it" to body }), bin("a" to body).copyOf(9), "PK".toByteArray(), bin("syntax/a.xml" to mode(byteArrayOf(2, 0))), bin("syntax/a.xml" to mode(byteArrayOf(1, 99))),
         bin("syntax/a.xml" to mode(word, ByteArray(big / 2) { 10 }, ByteArray(2))), bin("syntax/a.xml" to ByteArray(big + 1))).map(::trip) + packed(sum(manifest), manifest),
         listOf("pack_bad", "pack_bad", "pack_bad", "limit", "zip_duplicate", "pack_bad", "pack_bad", "pack_bad", "pack_bad", "pack_bad", "pack_bad", "pack_bad", "limit", "pack_bad"))
-    eq("repozytorium: nazwa z adresu", PC.parse("{\"plugins\":[]}", at)!!.name, "e.pl/plugins/config.json")
+    eq("repozytorium: nazwa z adresu", PC.parse("{\"extensions\":[]}", at)!!.name, "e.pl/extensions/config.json")
 }
 
 /** PLUG-SIGN: code_ide.crt – jeden wzorcowy certyfikat (z repo) i wszystkie odstępstwa od reguł; złe certyfikaty robi openssl. */
@@ -447,7 +457,7 @@ fun extensionCert() {
     refused("pusty", ""); refused("tekst przed", "x\n$good"); refused("tekst po", good + "x"); refused("dwa certyfikaty", good + good)
     refused("BOM", "\u00EF\u00BB\u00BF$good"); refused("ucięty", (lines.dropLast(3) + lines.last()).joinToString("\n"))
     refused("spacja w linii", good.replaceFirst("\nMII", "\n MII")); refused("za duży", good + "\n".repeat(9000))
-    refused("inny typ PEM", good.replace("CERTIFICATE", "PUBLIC KEY")); refused("json", "{\"plugins\":[]}")
+    refused("inny typ PEM", good.replace("CERTIFICATE", "PUBLIC KEY")); refused("json", "{\"extensions\":[]}")
     val der = java.util.Base64.getDecoder().decode(lines.drop(1).dropLast(1).joinToString(""))
     fun pem(b: ByteArray) = "-----BEGIN CERTIFICATE-----\n" + java.util.Base64.getMimeEncoder(64, "\n".toByteArray()).encodeToString(b) + "\n-----END CERTIFICATE-----\n"
     check("certyfikat: pem() testu = plik", pem(der) == good)
@@ -506,9 +516,9 @@ fun commentModes() {
     val usable = all.count { n -> LineComments.modeTokens(n) { java.io.File(root, it.removePrefix("modes/")).inputStream() }?.first?.usable == true }
     println("  Ctrl+/: $usable z ${all.size} trybów ma znaki komentarza")
     check("Ctrl+/: większość trybów ma znaki komentarza", usable > 130) { "$usable" }
-    val plugin = java.io.File(System.getProperty("syntax.examples"), "../../../extensions/syntax/extra-syntax/syntax/dotenv.xml").canonicalFile
-    MP.addMode(com.code.ide.syntax.Mode("dotenv").apply { setProperty("custom", "1"); setProperty("file", plugin.path) })
-    eq("Ctrl+/: tryb z pluginu", tokens("dotenv"), listOf("#", null))
+    val extension = java.io.File(System.getProperty("syntax.examples"), "../../../extensions/syntax/extra-syntax/syntax/dotenv.xml").canonicalFile
+    MP.addMode(com.code.ide.syntax.Mode("dotenv").apply { setProperty("custom", "1"); setProperty("file", extension.path) })
+    eq("Ctrl+/: tryb z rozszerzenia", tokens("dotenv"), listOf("#", null))
     for (n in MP.names(false) + MP.names(true) - before) MP.removeMode(n)
     eq("Ctrl+/: nieznany tryb", tokens("dotenv"), null)
 }
@@ -1532,7 +1542,7 @@ fun main(args: Array<String>) {
         "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "TagUndo" to ::tagUndo,
         "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE, "Audit310" to ::audit310,
         "RepoExtensions" to ::repoExtensions, "ExtensionCatalog" to ::extensionCatalog, "ExtensionCert" to ::extensionCert,
-        "Texts" to ::texts, "NoticeQueue" to ::noticeQueue, "SyntaxExtensions" to ::syntaxExtensions, "CommentModes" to ::commentModes)
+        "Texts" to ::texts, "Icons" to ::icons, "NoticeQueue" to ::noticeQueue, "SyntaxExtensions" to ::syntaxExtensions, "CommentModes" to ::commentModes)
     val only = args.firstOrNull()?.split(',')
     val run = all.filter { only == null || it.first in only }
     for ((name, t) in run) {
@@ -1650,7 +1660,7 @@ fun fontSize() {
 fun themeJson() {
     val J = com.code.ide.theme.ThemeJson
     val R = com.code.ide.theme.ThemeRef
-    eq("odwołanie: id własnego", listOf("own:7", "app", "plugin:own:7/x").map { R.ownId(it) }, listOf("7", null, null))
+    eq("odwołanie: id własnego", listOf("own:7", "app", "extension:own:7/x").map { R.ownId(it) }, listOf("7", null, null))
     val colors = IntArray(J.SLOTS) { (0xFF000000.toInt()) or (it * 0x0A0B0C) }
     // THEME-FLAGS: plik zmieniony ręcznie jest widziany od razu, a błąd JSON (brak przecinka) wskazany, nie pominięty po cichu
     val dir = java.nio.file.Files.createTempDirectory("motywy").toFile()
@@ -1885,7 +1895,7 @@ fun modePack() {
     check("ModePack: $n trybów = pliki skompilowane", bad == 0 && n > 200) { "różnic: $bad" }
     check("ModePack: brak trybu → null", com.code.ide.syntax.ModePack.open({ if (it == com.code.ide.syntax.ModePack.PACK) pack.inputStream() else null }, "modes/nie-ma.xml") == null)
     val f = bin.listFiles()!!.first { it.name != "catalog" }
-    val all = pack.inputStream().use { com.code.ide.syntax.ModePack.readAll(it) }   // tym samym czytnikiem co plugins.bin
+    val all = pack.inputStream().use { com.code.ide.syntax.ModePack.readAll(it) }   // tym samym czytnikiem co extensions.bin
     check("ModePack.readAll: wszystkie wpisy = pliki, katalog pierwszy", all.keys.first() == "catalog" && all.size == n &&
         bin.listFiles()!!.all { all[it.name]?.contentEquals(it.readBytes()) == true })
     check("ModePack: bez modes.bin → assets/syntax/modes/…", com.code.ide.syntax.ModePack.open({ if (it == "syntax/modes/${f.name}") f.inputStream() else null }, "modes/${f.name}")?.use { it.readBytes() }?.contentEquals(f.readBytes()) == true)

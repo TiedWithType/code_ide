@@ -112,7 +112,7 @@ object LineComments {
 
     /** Właściwości trybu (przed pierwszym RULES) i głównego zestawu reguł (RULES bez SET). */
     internal fun parseMode(source: String): Pair<Tokens, Tokens> {
-        val xml = source.replace(XML_COMMENT, "")   // tryby z pluginów to zwykły XML – właściwość bywa zakomentowana
+        val xml = source.replace(XML_COMMENT, "")   // tryby z rozszerzeń to zwykły XML – właściwość bywa zakomentowana
         val firstRules = xml.indexOf("<RULES").let { if (it < 0) xml.length else it }
         val mode = tokens(props(xml.substring(0, firstRules)))
         var main = mode
@@ -160,7 +160,7 @@ object LineComments {
 
     private val cache = HashMap<String, Pair<Tokens, Tokens>?>()
 
-    /** Plik trybu z [ModeProvider]: wbudowany z modes.bin (pamiętany), z pluginu lub zaimportowany – z dysku, za każdym razem (można go podmienić). */
+    /** Plik trybu z [ModeProvider]: wbudowany z modes.bin (pamiętany), z rozszerzenia lub zaimportowany – z dysku, za każdym razem (można go podmienić). */
     internal fun modeTokens(syntax: String, asset: (String) -> InputStream): Pair<Tokens, Tokens>? {
         val file = ModeProvider.instance.getMode(syntax.lowercase(Locale.ROOT))?.getProperty("file") as? String ?: return null
         return try {

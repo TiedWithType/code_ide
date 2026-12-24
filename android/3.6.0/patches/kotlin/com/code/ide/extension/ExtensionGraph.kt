@@ -1,6 +1,6 @@
 package com.code.ide.extension
 
-/** Zależności między pluginami: kto dostarcza i czego wymaga (nazwy trybów składni). */
+/** Zależności między rozszerzeniami: kto dostarcza i czego wymaga (nazwy trybów składni). */
 object ExtensionGraph {
     class Node(val id: String, val enabled: Boolean, val provides: Set<String>, val requires: Set<String>)
 

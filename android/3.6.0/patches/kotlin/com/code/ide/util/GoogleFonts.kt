@@ -13,8 +13,8 @@ import java.io.File
  * FONT2/GFONT1: czcionki z Google Fonts. Najpierw fonts.googleapis.com, bo tylko serwer umie wyciąć same potrzebne znaki ([SUBSET], plik
  * mniejszy o 20–85%); gdy się nie uda – dostawca Usług Google Play (jak w [GmsFonts]). Nie są w APK:
  * pobierane do `files/gfonts` (ukryte w Pamięci aplikacji) i wczytywane jak wbudowane. Dwa zastosowania:
- *  - czcionki pluginów `google:<Rodzina>[:<grubość>[:italic]]` (grubość 100–900, domyślnie 400), pobierane przy instalacji
- *    pluginu ([download]) albo – gdy wtedy się nie udało – przy wyborze;
+ *  - czcionki rozszerzeń `google:<Rodzina>[:<grubość>[:italic]]` (grubość 100–900, domyślnie 400), pobierane przy instalacji
+ *    rozszerzenia ([download]) albo – gdy wtedy się nie udało – przy wyborze;
  *  - takie same wpisy w polu `fonts` motywu ([FontUtils.themeTypeface]).
  * Tak samo działają wpisy `nerdfonts:…` ([NerdFonts], [Spec.nerd]).
  * Gdy pobranie się nie uda, wybór czcionki edytora się nie zapisuje (komunikat z powodem: `google_font_err_…`), a motyw używa
@@ -193,7 +193,7 @@ object GoogleFonts {
         }, "google-font").start()
     }
 
-    /** Pobranie jednej czcionki z oczekiwaniem (wątek roboczy, instalacja pluginu): null = jest i działa, inaczej powód do [reason]. */
+    /** Pobranie jednej czcionki z oczekiwaniem (wątek roboczy, instalacja rozszerzenia): null = jest i działa, inaczej powód do [reason]. */
     fun download(c: Context, s: Spec): String? = if (typeface(c, s) != null) null else fetch(c.applicationContext, s, file(c, s))
 
     fun reason(c: Context, s: Spec, error: String): String = AppUi.text(c, "google_font_err_$error", s.source, maxBytes(s) / (1024 * 1024))

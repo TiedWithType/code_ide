@@ -14,7 +14,6 @@ import com.code.ide.ui.AppUi
 object FileSystems {
     @JvmStatic
     fun list(context: Context): MutableList<FileSystem> {
-        Res.init(context)
         val out = ArrayList<FileSystem>()
         out.add(LocalFileSystem())
         out.add(AppStorageFileSystem.of(context))

@@ -1,4 +1,4 @@
-// Pluginy: format motywów i snippetów bez nagłówka, readonly, warstwy snippetów. Uruchamianie: run_host_tests.sh (wołane z HostTests.main).
+// Rozszerzenia: format motywów i snippetów bez nagłówka, readonly, warstwy snippetów. Uruchamianie: run_host_tests.sh (wołane z HostTests.main).
 package com.code.ide.compat
 
 import com.code.ide.emmet.SnippetData
@@ -45,7 +45,7 @@ private fun snippetFormat() {
     // płaskie stare zapisy
     eq("PLG-S: konfiguracja Emmet", SnippetData.parse("""{"html":{"snippets":{"card":"article"}}}""").data["html", "card"]?.body, "article")
     eq("PLG-S: płaska mapa", SnippetData.parse("""{"html":{"card":"article"}}""").data["html", "card"]?.body, "article")
-    // rodzaj z folderu pluginu wygrywa
+    // rodzaj z folderu rozszerzenia wygrywa
     val src = """{"format":"code-blocks","snippets":{"html":{"a":{"body":"x","kind":"text"}},"java":{"b":"y"}}}"""
     eq("PLG-S: dawny format bloków", SnippetData.parse(src).data["html", "a"]?.kind, T)
     val asEmmet = SnippetData.parse(src, EM)
@@ -119,39 +119,39 @@ private fun layersSplit() {
     fun split(edit: (SnippetData) -> Unit): SnippetLayers.Split { val s = make(); return s.split(s.effective.copy().also(edit)) }
 
     var r = split { }
-    eq("PLG-SP: bez zmian", listOf(r.plugins.keys, r.rejected, r.own.toJson()), listOf(emptySet<String>(), emptySet<String>(), make().own.toJson()))
+    eq("PLG-SP: bez zmian", listOf(r.extensions.keys, r.rejected, r.own.toJson()), listOf(emptySet<String>(), emptySet<String>(), make().own.toJson()))
     r = split { it.put("java", "a", "A2", "H", T) }
-    eq("PLG-SP: zmiana trafia do warstwy", listOf(r.plugins.keys, r.plugins["1"]?.body("a"), r.plugins["1"]?.get("java", "a")?.group, r.own.body("a")), listOf(setOf("1"), "A2", "H", null))
+    eq("PLG-SP: zmiana trafia do warstwy", listOf(r.extensions.keys, r.extensions["1"]?.body("a"), r.extensions["1"]?.get("java", "a")?.group, r.own.body("a")), listOf(setOf("1"), "A2", "H", null))
     r = split { it.remove("java", "a") }
-    eq("PLG-SP: usunięcie odsłania", listOf(r.plugins.keys, r.plugins["1"]?.body("a")), listOf(setOf("1"), null))
+    eq("PLG-SP: usunięcie odsłania", listOf(r.extensions.keys, r.extensions["1"]?.body("a")), listOf(setOf("1"), null))
     r = split { it.remove("java", "o") }
-    eq("PLG-SP: usunięcie własnego nie rusza pluginu", listOf(r.plugins.keys, r.own.count()), listOf(emptySet<String>(), 0))
+    eq("PLG-SP: usunięcie własnego nie rusza rozszerzenia", listOf(r.extensions.keys, r.own.count()), listOf(emptySet<String>(), 0))
     r = split { it.put("java", "n", "N", "", T) }
-    eq("PLG-SP: nowy klucz do własnych", listOf(r.plugins.keys, r.own.body("n")), listOf(emptySet<String>(), "N"))
+    eq("PLG-SP: nowy klucz do własnych", listOf(r.extensions.keys, r.own.body("n")), listOf(emptySet<String>(), "N"))
     r = split { it.remove("java", "b"); it.put("java", "b2", "B", "G", T) }
-    eq("PLG-SP: zmiana skrótu w pluginie", listOf(r.plugins["1"]?.body("b"), r.plugins["1"]?.body("b2"), r.own.body("b2")), listOf(null, "B", null))
+    eq("PLG-SP: zmiana skrótu w rozszerzeniu", listOf(r.extensions["1"]?.body("b"), r.extensions["1"]?.body("b2"), r.own.body("b2")), listOf(null, "B", null))
     r = split { it.remove("java", "b"); it.put("java", "b2", "inne", "G", T) }
-    eq("PLG-SP: skrót i treść → własne", listOf(r.plugins["1"]?.body("b"), r.plugins["1"]?.body("b2"), r.own.body("b2")), listOf(null, null, "inne"))
+    eq("PLG-SP: skrót i treść → własne", listOf(r.extensions["1"]?.body("b"), r.extensions["1"]?.body("b2"), r.own.body("b2")), listOf(null, null, "inne"))
     r = split { it.remove("java", "b"); it.put("java", "b2", "B", "G", T); it.put("java", "b3", "B", "G", T) }
     eq("PLG-SP: niejednoznaczna zmiana skrótu → własne", listOf(r.own.body("b2"), r.own.body("b3")), listOf("B", "B"))
     for (edit in listOf<(SnippetData) -> Unit>({ it.put("java", "ro", "x", "", T) }, { it.remove("java", "ro") },
             { it.remove("java", "ro"); it.put("java", "ro2", "RO", "", T, true) })) {
         r = split(edit)
-        check("PLG-SP: readonly cofnięte", "java\nro" in r.rejected && r.plugins.isEmpty() && r.own.count() == 1) { "${r.rejected} ${r.own.toJson()}" }
+        check("PLG-SP: readonly cofnięte", "java\nro" in r.rejected && r.extensions.isEmpty() && r.own.count() == 1) { "${r.rejected} ${r.own.toJson()}" }
     }
     r = split { it.addGroup("java", "Nowa") }
-    eq("PLG-SP: nowa pusta grupa do własnych", listOf(r.plugins.keys, r.own.groupNames("java")), listOf(emptySet<String>(), listOf("Nowa")))
+    eq("PLG-SP: nowa pusta grupa do własnych", listOf(r.extensions.keys, r.own.groupNames("java")), listOf(emptySet<String>(), listOf("Nowa")))
     r = split { it.renameGroup("java", "Pusta", "Pusta2") }
-    eq("PLG-SP: zmiana nazwy pustej grupy pluginu", listOf(r.plugins.keys, r.plugins["1"]?.groups?.get("java")?.toList(), r.own.groups["java"]?.toList()), listOf(setOf("1"), emptyList<String>(), listOf("Pusta2")))
+    eq("PLG-SP: zmiana nazwy pustej grupy rozszerzenia", listOf(r.extensions.keys, r.extensions["1"]?.groups?.get("java")?.toList(), r.own.groups["java"]?.toList()), listOf(setOf("1"), emptyList<String>(), listOf("Pusta2")))
     r = split { it.deleteGroup("java", "Pusta", true) }
-    eq("PLG-SP: usunięcie pustej grupy pluginu", r.plugins["1"]?.groups?.get("java")?.contains("Pusta"), false)
+    eq("PLG-SP: usunięcie pustej grupy rozszerzenia", r.extensions["1"]?.groups?.get("java")?.contains("Pusta"), false)
     r = split { it.renameGroup("java", "G", "H") }
-    eq("PLG-SP: zmiana nazwy grupy z wpisami", listOf(r.plugins["1"]?.get("java", "a")?.group, r.plugins["1"]?.get("java", "o")?.group, r.own.groupNames("java")), listOf("H", "G", emptyList<String>()))
+    eq("PLG-SP: zmiana nazwy grupy z wpisami", listOf(r.extensions["1"]?.get("java", "a")?.group, r.extensions["1"]?.get("java", "o")?.group, r.own.groupNames("java")), listOf("H", "G", emptyList<String>()))
     val ro = SnippetLayers(SnippetData(), listOf(layer("1", data("a" to "A", ro = true, group = "G").apply { addGroup("java", "G") })))
     r = ro.split(ro.effective.copy().also { it.renameGroup("java", "G", "H"); it.deleteGroup("java", "G", true) })
-    eq("PLG-SP: operacje zbiorcze pomijają readonly", listOf(r.plugins.keys, r.own.count(), r.rejected), listOf(emptySet<String>(), 0, emptySet<String>()))
+    eq("PLG-SP: operacje zbiorcze pomijają readonly", listOf(r.extensions.keys, r.own.count(), r.rejected), listOf(emptySet<String>(), 0, emptySet<String>()))
     r = ro.split(ro.effective.copy().also { it.put("java", "a", "A", "H", T, true); it.groups["java"] = java.util.TreeSet(listOf("H")) })
-    eq("PLG-SP: grupa readonly bez pustej kopii", listOf(r.plugins.keys, r.own.groupNames("java"), r.rejected), listOf(emptySet<String>(), emptyList<String>(), setOf("java\na")))
+    eq("PLG-SP: grupa readonly bez pustej kopii", listOf(r.extensions.keys, r.own.groupNames("java"), r.rejected), listOf(emptySet<String>(), emptyList<String>(), setOf("java\na")))
 }
 
 /** Formularz: przeniesiony wpis zostaje w swojej warstwie także przy jednoczesnej zmianie treści, grupy i języka. */
@@ -160,37 +160,37 @@ private fun layersMove() {
     fun move(from: String, mode: String, to: String, body: String, group: String = "") = s.split(
         s.effective.copy().also { it.remove("java", from); it.put(mode, to, body, group, T) }, SnippetLayers.Move("java", from, mode, to))
     var r = move("a", "java", "a2", "inne", "H")
-    eq("PLG-MV: skrót, treść i grupa", listOf(r.plugins.keys, r.plugins["1"]?.body("a"), r.plugins["1"]?.body("a2"), r.plugins["1"]?.get("java", "a2")?.group, r.own.count()),
+    eq("PLG-MV: skrót, treść i grupa", listOf(r.extensions.keys, r.extensions["1"]?.body("a"), r.extensions["1"]?.body("a2"), r.extensions["1"]?.get("java", "a2")?.group, r.own.count()),
         listOf(setOf("1"), null, "inne", "H", 1))
     r = move("a", "css", "a", "inne")
-    eq("PLG-MV: język", listOf(r.plugins["1"]?.body("a"), r.plugins["1"]?.get("css", "a")?.body, r.own.count()), listOf(null, "inne", 1))
+    eq("PLG-MV: język", listOf(r.extensions["1"]?.body("a"), r.extensions["1"]?.get("css", "a")?.body, r.own.count()), listOf(null, "inne", 1))
     r = move("o", "java", "o2", "own2")
-    eq("PLG-MV: własny zostaje własny", listOf(r.plugins.keys, r.own.body("o"), r.own.body("o2")), listOf(emptySet<String>(), null, "own2"))
+    eq("PLG-MV: własny zostaje własny", listOf(r.extensions.keys, r.own.body("o"), r.own.body("o2")), listOf(emptySet<String>(), null, "own2"))
     r = move("ro", "java", "ro2", "x")
-    eq("PLG-MV: readonly", listOf(r.plugins.keys, r.own.count(), r.rejected), listOf(emptySet<String>(), 1, setOf("java\nro", "java\nro2")))
-    // plugin zniknął, gdy formularz był otwarty: praca użytkownika trafia do własnych, reszta pluginu nie
+    eq("PLG-MV: readonly", listOf(r.extensions.keys, r.own.count(), r.rejected), listOf(emptySet<String>(), 1, setOf("java\nro", "java\nro2")))
+    // rozszerzenie zniknęło, gdy formularz był otwarty: praca użytkownika trafia do własnych, reszta rozszerzenia nie
     r = move("znikniety", "java", "nowy", "x")
-    eq("PLG-MV: wpis bez pluginu do własnych", listOf(r.plugins.keys, r.own.body("nowy"), r.own.count()), listOf(emptySet<String>(), "x", 2))
-    // własny wpis w grupie znanej z pluginu nie zmienia pluginu
+    eq("PLG-MV: wpis bez rozszerzenia do własnych", listOf(r.extensions.keys, r.own.body("nowy"), r.own.count()), listOf(emptySet<String>(), "x", 2))
+    // własny wpis w grupie znanej z rozszerzenia nie zmienia rozszerzenia
     r = s.split(s.effective.copy().also { it.put("java", "n", "N", "G", T); it.addGroup("java", "G") })
-    eq("PLG-MV: wspólna nazwa grupy", listOf(r.plugins.keys, r.own.groupNames("java")), listOf(emptySet<String>(), listOf("G")))
+    eq("PLG-MV: wspólna nazwa grupy", listOf(r.extensions.keys, r.own.groupNames("java")), listOf(emptySet<String>(), listOf("G")))
 }
 
-/** „Cofnij”: zapis poprzedniej zawartości zmienionych warstw, a nie widoku złożonego (ten przeniósłby wpis pluginu do własnych). */
+/** „Cofnij”: zapis poprzedniej zawartości zmienionych warstw, a nie widoku złożonego (ten przeniósłby wpis rozszerzenia do własnych). */
 private fun layersUndo() {
     val s = SnippetLayers(data("x" to "own", "o" to "own"), listOf(layer("1", data("a" to "A", "x" to "P", group = "G").apply { addGroup("java", "G") }, "x"), layer("2", data("a" to "A2", "o" to "O2"))))
-    fun apply(at: SnippetLayers, r: SnippetLayers.Split) = SnippetLayers(r.own, at.plugins.map { SnippetLayers.Layer(it.id, it.name, r.plugins[it.id] ?: it.data, it.replaces) })
-    fun dump(l: SnippetLayers) = listOf(l.own.toJson()) + l.plugins.map { it.data.toJson() }
+    fun apply(at: SnippetLayers, r: SnippetLayers.Split) = SnippetLayers(r.own, at.extensions.map { SnippetLayers.Layer(it.id, it.name, r.extensions[it.id] ?: it.data, it.replaces) })
+    fun dump(l: SnippetLayers) = listOf(l.own.toJson()) + l.extensions.map { it.data.toJson() }
     fun check(name: String, edit: (SnippetData) -> Unit, seen: (SnippetLayers) -> List<Any?>, want: List<Any?>) {
         val r = s.split(s.effective.copy().also(edit))
         val after = apply(s, r)
         eq("PLG-UN: $name", seen(after), want)
         eq("PLG-UN: $name – cofnięte", dump(apply(after, s.before(r))), dump(s))
     }
-    check("usunięty wpis pluginu odsłania następny", { it.remove("java", "a") }, { listOf(it.effective.body("a"), it.origin("java", "a")?.id) }, listOf("A2", "2"))
-    check("usunięty wpis pluginu odsłania własny", { it.remove("java", "x") }, { listOf(it.effective.body("x"), it.origin("java", "x")?.id) }, listOf("own", null))
-    check("usunięty własny odsłania plugin", { it.remove("java", "o") }, { listOf(it.effective.body("o"), it.origin("java", "o")?.id) }, listOf("O2", "2"))
-    check("grupa pluginu", { it.deleteGroup("java", "G", true, T) }, { listOf(it.plugins[0].data.count(), it.own.count()) }, listOf(0, 2))
+    check("usunięty wpis rozszerzenia odsłania następny", { it.remove("java", "a") }, { listOf(it.effective.body("a"), it.origin("java", "a")?.id) }, listOf("A2", "2"))
+    check("usunięty wpis rozszerzenia odsłania własny", { it.remove("java", "x") }, { listOf(it.effective.body("x"), it.origin("java", "x")?.id) }, listOf("own", null))
+    check("usunięty własny odsłania rozszerzenie", { it.remove("java", "o") }, { listOf(it.effective.body("o"), it.origin("java", "o")?.id) }, listOf("O2", "2"))
+    check("grupa rozszerzenia", { it.deleteGroup("java", "G", true, T) }, { listOf(it.extensions[0].data.count(), it.own.count()) }, listOf(0, 2))
 }
 
 private fun snippetLimits() {
@@ -242,11 +242,11 @@ private fun layersRandom() {
             }
         }
         val r = s.split(e)
-        val layers = s.plugins.map { SnippetLayers.Layer(it.id, it.name, r.plugins[it.id] ?: it.data, it.replaces) }
+        val layers = s.extensions.map { SnippetLayers.Layer(it.id, it.name, r.extensions[it.id] ?: it.data, it.replaces) }
         val after = SnippetLayers(r.own, layers).effective
         val errors = ArrayList<String>()
         fun keys(d: SnippetData) = d.snippets.flatMap { (m, v) -> v.keys.map { m to it } }
-        val every = LinkedHashSet(keys(e) + keys(after) + keys(before) + keys(s.own) + s.plugins.flatMap { keys(it.data) })
+        val every = LinkedHashSet(keys(e) + keys(after) + keys(before) + keys(s.own) + s.extensions.flatMap { keys(it.data) })
         for ((m, k) in every) {
             val id = "$m\n$k"
             val origin = s.origin(m, k)
@@ -256,11 +256,11 @@ private fun layersRandom() {
             // przesłonięte: każda warstwa poza tą, z której pochodził widoczny wpis
             if (before[m, k] != null) {
                 if (origin != null && sig(r.own[m, k]) != sig(s.own[m, k])) errors.add("own $m $k")
-                for ((i, p) in s.plugins.withIndex()) if (p !== origin && sig(layers[i].data[m, k]) != sig(p.data[m, k])) errors.add("ukryty ${p.id} $m $k")
+                for ((i, p) in s.extensions.withIndex()) if (p !== origin && sig(layers[i].data[m, k]) != sig(p.data[m, k])) errors.add("ukryty ${p.id} $m $k")
             }
         }
         if (r.rejected.isEmpty() && groupSet(after) != groupSet(e)) errors.add("grupy ${groupSet(after)} != ${groupSet(e)}")
-        for (p in s.plugins) if (p.id in r.plugins && r.plugins[p.id]!!.toJson() == p.data.toJson() && r.plugins[p.id]!!.groups == p.data.groups) errors.add("niezmieniona warstwa ${p.id}")
+        for (p in s.extensions) if (p.id in r.extensions && r.extensions[p.id]!!.toJson() == p.data.toJson() && r.extensions[p.id]!!.groups == p.data.groups) errors.add("niezmieniona warstwa ${p.id}")
         if (errors.isNotEmpty() && bad++ == 0) first = "runda $round: $errors"
     }
     eq("PLG-SP: losowo 500 (błędnych)", bad.toString() + first, "0")

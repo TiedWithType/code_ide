@@ -5,9 +5,9 @@ import android.graphics.Typeface
 import java.io.File
 
 /**
- * Pliki czcionek spoza APK (z pluginów i pobrane). Czcionka jest przyjmowana po sprawdzeniu nagłówka i faktycznym wczytaniu przez
+ * Pliki czcionek spoza APK (z rozszerzeń i pobrane). Czcionka jest przyjmowana po sprawdzeniu nagłówka i faktycznym wczytaniu przez
  * [Typeface.createFromFile] – przy niepoprawnym pliku zwraca ono [Typeface.DEFAULT]. Wczytanie to parsowanie natywne, więc przed
- * nim zapisywany jest znacznik: jeśli proces padł w trakcie, następne uruchomienie usuwa winowajcę (plugin wyłącza) i wraca do
+ * nim zapisywany jest znacznik: jeśli proces padł w trakcie, następne uruchomienie usuwa winowajcę (rozszerzenie wyłącza) i wraca do
  * czcionki domyślnej zamiast się zapętlić.
  */
 object CustomFonts {
@@ -31,13 +31,13 @@ object CustomFonts {
         }
     }
 
-    /** Plik czcionki instalowanego pluginu: nagłówek i próbne wczytanie. */
+    /** Plik czcionki instalowanego rozszerzenia: nagłówek i próbne wczytanie. */
     fun valid(context: Context, f: File): Boolean {
         val head = ByteArray(4)
         return f.length() in 12..MAX_BYTES && f.inputStream().use { it.read(head) } == 4 && kind(head) != null && load(context, f, TMP) != null
     }
 
-    /** Czcionka z pluginu; [ref] – klucz pamięci podręcznej i winowajca w razie awarii wczytania. */
+    /** Czcionka z rozszerzenia; [ref] – klucz pamięci podręcznej i winowajca w razie awarii wczytania. */
     fun typeface(context: Context, f: File, ref: String): Typeface? {
         recover(context)
         val key = f.path + ":" + f.lastModified()
@@ -72,11 +72,11 @@ object CustomFonts {
         val prefs = context.getSharedPreferences(GUARD, 0)
         val name = prefs.getString("loading", null) ?: return@synchronized
         prefs.edit().remove("loading").commit()
-        val plugin = com.code.ide.extension.Extensions.parseRef(name)
+        val extension = com.code.ide.extension.Extensions.parseRef(name)
         when {
-            plugin != null -> try {   // plik jest częścią pluginu: wyłączamy cały
-                com.code.ide.extension.Extensions.setEnabled(context, plugin.first, false)
-            } catch (e: java.io.IOException) { AppLog.e("CodeIDE", "czcionka pluginu", e) }
+            extension != null -> try {   // plik jest częścią rozszerzenia: wyłączamy cały
+                com.code.ide.extension.Extensions.setEnabled(context, extension.first, false)
+            } catch (e: java.io.IOException) { AppLog.e("CodeIDE", "czcionka rozszerzenia", e) }
             name.startsWith(GoogleFonts.DIR + "/") && ".." !in name -> File(context.filesDir, name).delete()
         }
     }

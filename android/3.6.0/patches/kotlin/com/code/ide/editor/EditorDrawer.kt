@@ -15,6 +15,7 @@ import com.code.ide.fs.implementation.local.LocalFileSystem
 import com.code.ide.fs.tasks.InitializationTask
 import com.code.ide.fs.tasks.listeners.InitializationListener
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Icons
 import com.code.ide.ui.RefreshListView
 import com.code.ide.ui.SideDrawer
 
@@ -29,11 +30,12 @@ object EditorDrawer {
         // AUD1-4: źródło wybierane w tym samym oknie co Otwórz/Zapisz (FileSystemChooser) – lista zawsze aktualna
         // (nowe foldery SAF bez restartu), bez rozwijanej listy nad nagłówkiem szuflady
         val source: TextView = v("filesystem_source")
-        val manager = LeftDrawerManager(a, v<RefreshListView>("file_list"), v<ImageView>("home_folder"))
+        val home = v<ImageView>("home_folder").apply { setImageDrawable(Icons.get(a, "home")) }
+        val manager = LeftDrawerManager(a, v<RefreshListView>("file_list"), home)
         source.compoundDrawableTintList = AppUi.tint(a)
         fun show(fs: FileSystem) {
             source.text = FileSystems.label(a, fs)
-            source.setCompoundDrawablesRelativeWithIntrinsicBounds(fs.getIcon(), 0, AppUi.id(a, "ic_fs_expand", "drawable"), 0)
+            source.setCompoundDrawablesRelativeWithIntrinsicBounds(Icons.get(a, fs.getIcon()), null, Icons.get(a, "ic_fs_expand"), null)
         }
         val local = LocalFileSystem()
         manager.setFileSystem(local)

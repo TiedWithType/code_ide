@@ -9,13 +9,12 @@ import android.view.KeyEvent
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
-import androidx.webkit.WebViewAssetLoader
 import com.code.ide.help.AssetPages
 import com.code.ide.help.HelpLink
 
 /**
- * Pomoc offline (assets/help):
- *  - pliki serwuje [WebViewAssetLoader] pod https://appassets.androidplatform.net/assets/help/ – linki
+ * Pomoc offline (assets/help.bin):
+ *  - pliki serwuje [AssetPages] pod https://appassets.androidplatform.net/assets/help/ – linki
  *    z aplikacji (HelpLink, EmmetSnippets.openHelp) i względne linki stron; typy MIME, ścieżki i ochrona przed wyjściem poza katalog pochodzą z biblioteki;
  *  - handler jest ograniczony do `assets/help/` – strona pomocy nie może wczytać innych zasobów aplikacji
  *    (np. silnika Emmet ani definicji składni);
@@ -30,7 +29,6 @@ class HelpPageViewer : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val loader = AssetPages.loader(this, DIR)
         web = WebView(this).apply {
             setBackgroundColor(BACKGROUND)
             AssetPages.lockDown(settings).apply {
@@ -39,7 +37,7 @@ class HelpPageViewer : Activity() {
                 displayZoomControls = false
                 textZoom = 100
             }
-            webViewClient = Client(loader)
+            webViewClient = Client()
         }
         setContentView(web)
         com.code.ide.ui.AppUi.windowBackground(this, BACKGROUND)
@@ -85,7 +83,7 @@ class HelpPageViewer : Activity() {
         return super.onKeyDown(keyCode, event)
     }
 
-    private inner class Client(private val loader: WebViewAssetLoader) : AssetPages.Client() {
+    private inner class Client : AssetPages.Client() {
         /** Proces WebView zakończony (brak pamięci, zawieszony skrypt): strona wczytana od nowa. */
         override fun onGone(view: WebView) {   // AUD5: drugi raz z rzędu = zamknięcie zamiast pętli
             val now = android.os.SystemClock.elapsedRealtime()
@@ -99,11 +97,11 @@ class HelpPageViewer : Activity() {
         }
 
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
-            AssetPages.intercept(loader, request.url, DIR)
+            AssetPages.response(this@HelpPageViewer, request.url)
 
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val url = request.url
-            if (AssetPages.isPage(url, DIR)) return false
+            if (AssetPages.isHelp(url)) return false
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, url).addCategory(Intent.CATEGORY_BROWSABLE))
             } catch (e: ActivityNotFoundException) {
@@ -115,7 +113,6 @@ class HelpPageViewer : Activity() {
 
     private companion object {
         private var lastGone = 0L
-        const val DIR = "help"
         val BACKGROUND = Color.rgb(0x14, 0x12, 0x18)
     }
 }

@@ -8,6 +8,10 @@ Baza: Release v3.5.0. Zakres: `progress/current.json`.
 - **THEME-RESTORE** – „Przywróć kolory” na liście obok „Zapisz”.
 - **THEME-COUNT** – grupa „Twoje motywy” bez liczby.
 - **THEME-FLAGS** – `canEdit` i `canCopy` w pliku motywu (`ThemeJson.Data`, `Theme.canEdit/canCopy`); motyw z rozszerzenia i wbudowany domyślnie tylko do kopiowania. Kolory zmienione wcześniej przechodzą do motywów własnych (`ThemeIO.keepEdits`). Dawne `readonly` w motywie = obie flagi `false`. Pliki motywów zmienione ręcznie są czytane od razu (`ThemeJson.stamp`), a plik z błędem JSON jest pokazany z numerem linii (`ThemeJson.read`).
-- **EXT-NAMES** – klasy `Plugin*` i pakiet `plugin` → `Extension*`, `extension`. Bez zmian: nazwy zapisane na telefonie i w repozytoriach
-  (`files/plugins`, `plugin:<id>/…`, klucze ustawień, `"plugins"` w `files.json`, klucze napisów).
+- **EXT-NAMES, EXT-PATHS** – wszystko z nazwą `plugin` (klasy, pakiet, napisy, zasoby, `files/plugins`, `plugin:<id>/…`, klucze ustawień) → `extension`.
+  Dane z 3.5.0 przenosi raz `Extensions.migrate` (start `FileShare`, przed resztą aplikacji); odwołania w plikach motywów czyta `Extensions.current`.
+  `files.json` ma tę samą listę jako `extensions` i `plugins`: 3.5.0 zna tylko drugą. Drugą można usunąć, gdy 3.5.0 przestanie być wspierana.
+- **CONFIG** – `patches/config.json`: adres repozytorium, nazwy plików i folderów. `apply.py --config` zapisuje z niego `util/Config.kt`; budowanie i testy sprawdzają zgodność (także z `extensions/sign.py`).
+- **RES-SLIM** – 67 ikon w `icons.bin` (`assets/icons.psv`, `ui/Icons.kt`), pomoc w `help.bin` (`help/AssetPages.kt`, bez `androidx.webkit`), kod bez klasy `R` i bibliotek, jeden układ okna edytora,
+  bez nieużywanych układów, stylów i napisów, ikona launchera z dwóch linii, motyw `AppTheme`, manifest bez uprawnień i wpisów dla Androida < 12.
 - **THEME-MOVE** – 9 motywów wbudowanych w Theme Collection 1.3, w aplikacji 5; wybór wraca po instalacji (`Extensions.movedTheme`).

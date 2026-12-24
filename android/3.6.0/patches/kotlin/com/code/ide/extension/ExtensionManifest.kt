@@ -8,7 +8,7 @@ import org.json.JSONTokener
 import java.security.MessageDigest
 import java.util.Locale
 
-/** Powód odrzucenia pluginu: [key] tekstu, [file] którego dotyczy, [detail] (pole, limit, nazwa). */
+/** Powód odrzucenia rozszerzenia: [key] tekstu, [file] którego dotyczy, [detail] (pole, limit, nazwa). */
 class ExtensionError(val key: String, val file: String = "", val detail: String = "") : java.io.IOException(key)
 
 /**
@@ -19,7 +19,7 @@ class ExtensionManifest(
     val author: String,
     val version: String,
     val description: String,
-    /** false tylko w pluginach z APK; widoki i magazyn czytają [ExtensionStore.Flags] */
+    /** false tylko w rozszerzeniach z APK; widoki i magazyn czytają [ExtensionStore.Flags] */
     val canRemove: Boolean,
     val canDisable: Boolean,
     val themes: Map<String, String>,
@@ -88,7 +88,7 @@ class ExtensionManifest(
             val n = name.trim().lowercase(Locale.ROOT)
             val slug = "$a $n".replace(Regex("[^a-z0-9]+"), "-").trim('-').take(40).trimEnd('-')
             val hash = MessageDigest.getInstance("SHA-256").digest("$a\u0000$n".toByteArray())
-            return slug.ifEmpty { "plugin" } + "-" + hash.take(4).joinToString("") { "%02x".format(it.toInt() and 0xFF) }
+            return slug.ifEmpty { "plugin" }   /* nazwa bez liter łacińskich; część zapisanych odwołań, więc bez zmian */ + "-" + hash.take(4).joinToString("") { "%02x".format(it.toInt() and 0xFF) }
         }
 
         /** Jedna linia bez niewidocznych znaków i podwójnych spacji. */
@@ -141,7 +141,7 @@ class ExtensionManifest(
             return generateSequence(1) { it + 1 }.map { if (it == 1) base else "$base ($it)" }.first { it !in taken }
         }
 
-        /** [trusted] = plugin z APK; tylko jego `canRemove` i `canDisable` są czytane (obcy nie może zablokować swojego usunięcia ani wyłączenia). */
+        /** [trusted] = rozszerzenie z APK; tylko jego `canRemove` i `canDisable` są czytane (obce nie może zablokować swojego usunięcia ani wyłączenia). */
         fun parse(text: String, trusted: Boolean = false): ExtensionManifest {
             val o = try {
                 JSONTokener(text.removePrefix("\uFEFF")).nextValue() as? JSONObject

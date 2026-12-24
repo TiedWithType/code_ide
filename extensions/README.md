@@ -129,7 +129,7 @@ extensions/
   sign.py                copy it from this folder
   files.json             made by sign.py
   files.json.sig         made by sign.py
-  themes/my-plugin/      any folders; each plugin has its own
+  themes/my-extension/   any folders; each extension has its own
     manifest.json        you write it
     pack.bin             made by sign.py
     themes/my-theme.json

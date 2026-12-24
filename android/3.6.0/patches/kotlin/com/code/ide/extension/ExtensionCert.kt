@@ -1,5 +1,6 @@
 package com.code.ide.extension
 
+import com.code.ide.util.Config
 import java.io.ByteArrayInputStream
 import java.security.MessageDigest
 import java.security.Signature
@@ -10,8 +11,8 @@ import java.util.Base64
 import java.util.Date
 
 /**
- * PLUG-SIGN: certyfikat repozytorium pluginów – `code_ide.crt` obok config.json. Sam jest jawny i niczego nie dowodzi; dowodem jest podpis
- * spisu (`files.json.sig`, RSA PKCS#1 v1.5 z SHA-256) sprawdzony jego kluczem, a spis podaje SHA-256 każdego pliku pluginów.
+ * PLUG-SIGN: certyfikat repozytorium rozszerzeń – `code_ide.crt` obok config.json. Sam jest jawny i niczego nie dowodzi; dowodem jest podpis
+ * spisu (`files.json.sig`, RSA PKCS#1 v1.5 z SHA-256) sprawdzony jego kluczem, a spis podaje SHA-256 każdego pliku rozszerzeń.
  */
 class ExtensionCert private constructor(private val cert: X509Certificate) {
     /** SHA-256 certyfikatu (małe litery) – to zapamiętuje aplikacja po akceptacji. */
@@ -27,7 +28,7 @@ class ExtensionCert private constructor(private val cert: X509Certificate) {
     } catch (e: java.security.GeneralSecurityException) { false }
 
     companion object {
-        const val FILE = "code_ide.crt"
+        const val FILE = Config.Extensions.CERTIFICATE
         const val MAX_SIZE = 8L * 1024
         const val MAX_SIGNATURE = 1024L
         /** Odcisk certyfikatu repozytorium Code IDE (extensions/code_ide.crt); zmiana klucza wymaga nowej wersji aplikacji. */

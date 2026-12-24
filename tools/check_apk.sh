@@ -40,7 +40,8 @@ mkdir "$W/dex" "$W/d8" && (cd "$W/dex" && unzip -q "$APK" 'classes*.dex') && N=$
   java -cp "$R8_JAR" com.android.tools.r8.D8 --min-api 31 --output "$W/d8" --lib "$ANDROID_JAR" "$W/dex"/classes*.dex >/dev/null 2>&1 \
   && ok "D8 ($N dex)" || bad "D8"
 CN=$(sed -n "s/^CODENAME = '\([^']*\)'.*/\1/p" "$REL/patches/apply.py")   # pomoc: numer i nazwa kodowa wydania (3.0.0 pokazywało “Quill”)
-H=$(grep -rhoE '[Vv]ersion [0-9.]+ “[^”]*”|Help for version [0-9.]+' "$W/d/assets/help" | sort | tr '\n' ';')
+[ ! -f "$W/d/assets/help.bin" ] || mv "$W/d/assets/help.bin" "$W/d/assets/help"   # od 3.6.0 jeden plik (dane bez kompresji)
+H=$(grep -rahoE '[Vv]ersion [0-9.]+ “[^”]*”|Help for version [0-9.]+' "$W/d/assets/help" | sort | tr '\n' ';')
 [ "$H" = "Help for version ${VER#* };Version ${VER#* } “$CN”;version ${VER#* } “$CN”;" ] && ok "pomoc: ${VER#* } “$CN”" || bad "pomoc: $H (oczekiwano ${VER#* } “$CN”)"
 grep -rl "$(printf '\342\200\213')" "$W/d/res"/values*/strings.xml $(ls -d "$W/d/assets/texts" 2>/dev/null) >/dev/null 2>&1 && bad "U+200B w napisach" || ok "brak U+200B"
 if [ -f "$REL/patches/texts.json" ]; then   # SIZE-STR (3.3.0): assets/texts = patches/texts.json, język w zasobach EN i PL

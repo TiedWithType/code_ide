@@ -18,11 +18,11 @@ import com.code.ide.util.AppLog
 import java.io.IOException
 
 /**
- * Ustawienia → Pluginy: import ZIP-a, lista z przełącznikami; z [EXTRA_ID] – szczegóły jednego pluginu.
+ * Ustawienia → Rozszerzenia: import ZIP-a, lista z przełącznikami; z [EXTRA_ID] – szczegóły jednego rozszerzenia.
  * Instalacja: [ExtensionInstallActivity].
  */
 class ExtensionsActivity : ExtensionInstallActivity() {
-    /** Wiersz z przełącznikiem pluginu: po zmianie odświeżany w miejscu (przebudowa listy ucinała animację przełącznika). */
+    /** Wiersz z przełącznikiem rozszerzenia: po zmianie odświeżany w miejscu (przebudowa listy ucinała animację przełącznika). */
     private class Toggle(val row: ListRows.Row, val switch: Switch, val info: String)
     private val toggles = HashMap<String, Toggle>()
 
@@ -31,7 +31,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        title = if (id != null) Extensions.store(this).find(id!!)?.manifest?.name else t("plugins_title")
+        title = if (id != null) Extensions.store(this).find(id!!)?.manifest?.name else t("extensions_title")
         showList()
         // ta sama lista: tylko przełączniki i opisy (przebudowa ucięłaby animację)
         Extensions.watch(this) { if (id == null && toggled() == toggles.keys) refreshToggles() else rebuild() }
@@ -53,23 +53,23 @@ class ExtensionsActivity : ExtensionInstallActivity() {
     private fun overview() {
         val updates = ExtensionRepos.updates(this)
         row("ic_set_search", t("catalog_title"), if (updates.isEmpty()) t("catalog_summary") else t("catalog_updates", updates.size)) { ExtensionCatalogActivity.open(this) }
-        row("ic_set_download", t("plugins_import"), t(if (busy) "plugins_checking" else "plugins_import_summary")) {
-            if (!busy && !pickFile(REQ_IMPORT, ZIP_TYPES)) toast(t("plugin_err_read"))
+        row("ic_set_download", t("extensions_import"), t(if (busy) "extensions_checking" else "extensions_import_summary")) {
+            if (!busy && !pickFile(REQ_IMPORT, ZIP_TYPES)) toast(t("extension_err_read"))
         }
-        row("ic_plugin_export", t("plugin_export_title"), t("plugin_export_summary")) { startActivity(Intent(this, ExtensionExportActivity::class.java)) }
-        header("plugins_installed")
+        row("ic_extension_export", t("extension_export_title"), t("extension_export_summary")) { startActivity(Intent(this, ExtensionExportActivity::class.java)) }
+        header("extensions_installed")
         for (p in Extensions.store(this).list()) {
-            pluginRow(p, p.manifest.description) {   // jak w przeglądarce: nazwa i opis, reszta w szczegółach
+            extensionRow(p, p.manifest.description) {   // jak w przeglądarce: nazwa i opis, reszta w szczegółach
                 startActivity(Intent(this, ExtensionsActivity::class.java).putExtra(EXTRA_ID, p.id))
             }
         }
     }
 
-    /** Dlaczego włączony plugin nie działa; null – działa albo wyłączony ręcznie. */
-    private fun reason(p: ExtensionStore.Extension): String? = p.flags.missing.takeIf { it.isNotEmpty() }?.let { t("plugins_missing", it.sorted().joinToString()) }
+    /** Dlaczego włączone rozszerzenie nie działa; null – działa albo wyłączony ręcznie. */
+    private fun reason(p: ExtensionStore.Extension): String? = p.flags.missing.takeIf { it.isNotEmpty() }?.let { t("extensions_missing", it.sorted().joinToString()) }
 
-    /** Jedyne miejsce z przełącznikiem; plugin, którego nie da się wyłączyć, ma sam opis. */
-    private fun pluginRow(p: ExtensionStore.Extension, info: String, click: () -> Unit) {
+    /** Jedyne miejsce z przełącznikiem; rozszerzenie, którego nie da się wyłączyć, ma sam opis. */
+    private fun extensionRow(p: ExtensionStore.Extension, info: String, click: () -> Unit) {
         val switch = if (p.flags.canDisable) toggle(p) else null
         val row = ListRows.row(this, icon(p.flags.types), p.manifest.name, reason(p) ?: info, switch, click = click)
         if (switch != null) toggles[p.id] = Toggle(row, switch, info)
@@ -93,9 +93,9 @@ class ExtensionsActivity : ExtensionInstallActivity() {
             val lost = if (on) emptyList() else Extensions.store(context).dependents(p.id)
             if (on == Extensions.store(context).find(p.id)?.flags?.enabled) return@setOnCheckedChangeListener
             if (lost.isEmpty()) setEnabled(p, on)
-            else ask(AppUi.title(AlertDialog.Builder(this@ExtensionsActivity), t("plugins_disable_title", p.manifest.name))
+            else ask(AppUi.title(AlertDialog.Builder(this@ExtensionsActivity), t("extensions_disable_title", p.manifest.name))
                 .setMessage(alsoOff(lost))
-                .setPositiveButton(t("plugins_disable")) { _, _ -> setEnabled(p, false) }
+                .setPositiveButton(t("extensions_disable")) { _, _ -> setEnabled(p, false) }
                 .setNegativeButton(android.R.string.cancel) { d, _ -> d.cancel() }
                 .setOnCancelListener { refreshToggles() })
         }
@@ -105,7 +105,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
 
     /** Zmiana zapisywana na dysku; potem [after] dostaje, czy się udała (po błędzie przełącznik wraca). */
     private fun change(after: (Boolean) -> Unit, work: () -> Unit) {
-        val ok = try { work(); true } catch (e: IOException) { AppLog.e("CodeIDE", "pluginy", e); toast(t("plugins_save_failed")); false }
+        val ok = try { work(); true } catch (e: IOException) { AppLog.e("CodeIDE", "extensions", e); toast(t("extensions_save_failed")); false }
         list.post { if (!isFinishing && !isDestroyed) after(ok) }
     }
 
@@ -113,11 +113,11 @@ class ExtensionsActivity : ExtensionInstallActivity() {
 
     private fun details(p: ExtensionStore.Extension) {
         val m = p.manifest
-        row(icon(p.flags.types), t("plugins_version", m.version), m.author)
+        row(icon(p.flags.types), t("extensions_version", m.version), m.author)
         ExtensionRepos.updates(this)[p.id]?.let { row("ic_sheet_update", t("catalog_update_to", it.version), t("catalog_update_open")) { ExtensionCatalogActivity.open(this, m.name) } }
         if (m.description.isNotEmpty()) list.addView(ListRows.note(this, m.description))
         reason(p)?.let { list.addView(ListRows.note(this, it)) }
-        if (p.flags.canRemove) list.addView(Ui.button(this, t("plugins_remove"), AppUi.BTN_DESTRUCTIVE) { confirmRemove(p) },
+        if (p.flags.canRemove) list.addView(Ui.button(this, t("extensions_remove"), AppUi.BTN_DESTRUCTIVE) { confirmRemove(p) },
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, dp(14), 0, 0) })
         section("themes", p.themes().keys.map { it to null })
         section("fonts", m.publicFonts.keys.map { it to null })   // skąd są, mówi opis rozszerzenia
@@ -131,7 +131,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
 
     private fun section(type: String, items: List<Pair<String, String?>>, note: String = "") {
         if (items.isEmpty()) return
-        header("plugins_$type")
+        header("extensions_$type")
         if (note.isNotEmpty()) list.addView(ListRows.note(this, note))
         for ((name, sub) in items) row(typeIcon(type), name, sub)
     }
@@ -141,10 +141,10 @@ class ExtensionsActivity : ExtensionInstallActivity() {
         SnippetText.languages(this, d.languages(kind)).map { (mode, label) -> label to SnippetText.summary(this, d.count(mode, kind, null), d.sections(mode, kind).size) }, files.filter { (name, file) -> name != file }.keys.joinToString(" · "))
 
     private fun confirmRemove(p: ExtensionStore.Extension) {
-        dialog = AppUi.confirmDelete(this, t("plugins_remove"),
-            p.changes().takeIf { it > 0 }?.let { t("plugins_remove_changes", it) },
+        dialog = AppUi.confirmDelete(this, t("extensions_remove"),
+            p.changes().takeIf { it > 0 }?.let { t("extensions_remove_changes", it) },
             Extensions.store(this).dependents(p.id).takeIf { it.isNotEmpty() }?.let { alsoOff(it) }) {
-            if (Extensions.remove(this, p.id)) { toast(t("plugins_removed", p.manifest.name)); finish() } else toast(t("plugins_save_failed"))
+            if (Extensions.remove(this, p.id)) { toast(t("extensions_removed", p.manifest.name)); finish() } else toast(t("extensions_save_failed"))
         }
     }
 

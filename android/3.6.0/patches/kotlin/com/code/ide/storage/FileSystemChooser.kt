@@ -60,14 +60,14 @@ object FileSystemChooser {
 
     private fun row(parent: LinearLayout, fs: FileSystem, level: Int, click: () -> Unit) {
         val c = parent.context
-        line(parent, c.resources.getResourceEntryName(fs.getIcon()), FileSystems.label(c, fs), null, level, null, click)
+        line(parent, fs.getIcon(), FileSystems.label(c, fs), null, level, null, click)
     }
 
     /** Karta rozwijająca listę [count] folderów; pod liczbą ich nazwy. Także w „Pamięć i foldery”. */
     fun group(parent: LinearLayout, count: Int, names: String, open: Boolean, click: () -> Unit) {
         val c = parent.context
         val chevron = ImageView(c).apply {
-            setImageResource(Ui.drawable(c, "ic_fs_expand"))
+            setImageDrawable(com.code.ide.ui.Icons.get(c, "ic_fs_expand"))
             imageTintList = AppUi.tint(c)
             if (open) rotation = 180f
         }

@@ -1,6 +1,7 @@
 package com.code.ide.syntax
 
 import android.content.res.AssetManager
+import com.code.ide.util.Config
 import java.io.DataInputStream
 import java.io.FilterInputStream
 import java.io.IOException
@@ -14,7 +15,7 @@ import java.io.InputStream
  * Bez modes.bin (narzędzia, starsze APK) – zwykłe pliki `assets/syntax/modes/…`.
  */
 object ModePack {
-    const val PACK = "syntax/modes.bin"
+    const val PACK = Config.Assets.MODES
     private const val MAGIC = 0x43494450   // "CIDP"
     private const val MAX_NAME = 1000
 
@@ -72,7 +73,7 @@ object ModePack {
         }
     }
 
-    /** Cała paczka (np. assets/plugins.bin): nazwa → dane, w kolejności wpisów. */
+    /** Cała paczka (np. assets/extensions.bin, help.bin): nazwa → dane, w kolejności wpisów. */
     @JvmStatic
     @Throws(IOException::class)
     fun readAll(stream: InputStream): LinkedHashMap<String, ByteArray> = DataInputStream(stream.buffered()).use { input ->

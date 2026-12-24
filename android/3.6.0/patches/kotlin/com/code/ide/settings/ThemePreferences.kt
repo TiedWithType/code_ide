@@ -24,7 +24,7 @@ import com.code.ide.ui.BackHook
 import com.code.ide.ui.ListRows
 
 /**
- * Motywy: jedna lista (własne, potem każdy plugin) do wyboru motywu aplikacji ([PICK]) albo do edycji ([EDIT], tylko [Theme.canEdit]),
+ * Motywy: jedna lista (własne, potem każde rozszerzenie) do wyboru motywu aplikacji ([PICK]) albo do edycji ([EDIT], tylko [Theme.canEdit]),
  * a w [CREATE] od razu okno nowego motywu. Edytor jest w tym samym oknie (podgląd, tokeny, kolor w panelu pod tokenem, eksport; pod nim
  * Zapisz i lista: Przywróć kolory / Usuń / Anuluj). Nowy motyw powstaje dopiero po „Zapisz”; Wstecz pyta o niezapisane zmiany.
  */
@@ -92,7 +92,7 @@ open class ThemePreferences : Screen() {
         val bad = Theme.bad(this)
         if (bad.isNotEmpty() && list.childCount == 0) list.addView(ListRows.header(this, t("theme_your")))
         for ((file, line) in bad) list.addView(ListRows.note(this, if (line > 0) AppUi.text(this, "theme_bad_line", file, line) else AppUi.text(this, "theme_bad", file)))
-        for ((plugin, themes) in Theme.plugins(this).usable().groupBy { it.plugin.orEmpty() }) group(plugin, themes)
+        for ((extension, themes) in Theme.extensions(this).usable().groupBy { it.extension.orEmpty() }) group(extension, themes)
         if (list.childCount == 0) {
             list.addView(ListRows.note(this, t("theme_edit_none")))
             row("ic_menu_add_snippet", t("theme_create"), t("theme_create_summary")) {
@@ -145,7 +145,7 @@ open class ThemePreferences : Screen() {
 
     // --- edytor ----------------------------------------------------------------------------------------------
 
-    /** Otwiera edytor motywu [ref] własnego albo z pluginu (brak motywu albo bez edycji = lista). */
+    /** Otwiera edytor motywu [ref] własnego albo z rozszerzenia (brak motywu albo bez edycji = lista). */
     private fun openTheme(ref: String) { Theme.find(this, ref)?.takeIf { it.canEdit }?.let { edit(it) } ?: showThemes() }
 
     /** [base] = pole „Na podstawie” nowego motywu, obok niego czcionka; przy edycji sama czcionka. */
@@ -201,7 +201,7 @@ open class ThemePreferences : Screen() {
 
     /**
      * TFONT1: wybór czcionki motywu – czcionka edytora, czcionki motywu „(motyw)” i dostępne wszędzie (wybór nie dopisuje ich do czcionek motywu).
-     * Pliki czcionek dodaje tylko plugin.
+     * Pliki czcionek dodaje tylko rozszerzenie.
      */
     private fun chooseFont(theme: Theme, done: (CharSequence) -> Unit) {
         prefetch(theme.getFonts())   // dociągnięcie brakujących (pojawią się po ponownym otwarciu okna)
@@ -244,11 +244,11 @@ open class ThemePreferences : Screen() {
         }
     }
 
-    /** „Eksportuj jako plugin” czyta zapisany motyw, więc niezapisane zmiany wymagają najpierw zapisu. */
+    /** „Eksportuj jako rozszerzenie” czyta zapisany motyw, więc niezapisane zmiany wymagają najpierw zapisu. */
     private fun export(t: Theme, editor: EditTheme) {
         fun open() = startActivity(Intent(this, ExtensionExportActivity::class.java).putExtra(ExtensionExportActivity.EXTRA_ONLY, t.ref))
         if (!dirty) { open(); return }
-        AppUi.confirm(this, null, t("plugin_export_save_first"), t("generic_save"), danger = false) {
+        AppUi.confirm(this, null, t("extension_export_save_first"), t("generic_save"), danger = false) {
             if (ThemeIO.save(this, t, editor.name(), editor.author())) { dirty = false; open() }
             else toast(t("theme_export_error"))
         }

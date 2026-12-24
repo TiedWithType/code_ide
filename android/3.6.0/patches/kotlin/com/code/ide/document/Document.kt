@@ -108,8 +108,6 @@ class Document private constructor() : Serializable {
     // --- encoding ---------------------------------------------------------------------------------------------
 
     fun getHumanEncoding(): CharSequence? = encodingHumanName
-    fun getJavaEncoding(): String? = encodingJavaName
-    fun usesBOM(): Boolean = bom != BOM.NONE
 
     /** Not Unicode (file that is not valid UTF-8): shown read-only, see [DocumentIo.legacyEncoding]. */
     fun isLocked(): Boolean = DocumentIo.isLegacy(encodingJavaName)
@@ -340,7 +338,7 @@ class Document private constructor() : Serializable {
             autoGenPlus1 = 0; mTokenMarker = null; mMode = null; predictedAt = -1; predictable = true; clearNext = true
         }
         val used = mMode
-        if (used != null && ModeProvider.instance.getMode(used.getName()) !== used) resetSyntax(false)   // tryb z pluginu usunięty, wyłączony albo zaktualizowany
+        if (used != null && ModeProvider.instance.getMode(used.getName()) !== used) resetSyntax(false)   // tryb z rozszerzenia usunięty, wyłączony albo zaktualizowany
         if (mTokenMarker != null && !predictable) return
         if (ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(context)
         if (mTokenMarker == null && predictedAt < 0) {

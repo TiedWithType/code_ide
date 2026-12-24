@@ -333,7 +333,7 @@ class SnippetData {
             return SnippetData()
         }
 
-        /** [kind] – rodzaj wszystkich wpisów (w pluginie decyduje folder); null – z pola wpisu albo domyślny dla języka. */
+        /** [kind] – rodzaj wszystkich wpisów (w rozszerzeniu decyduje folder); null – z pola wpisu albo domyślny dla języka. */
         @JvmStatic
         @JvmOverloads
         @Throws(FormatException::class)

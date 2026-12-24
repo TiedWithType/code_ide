@@ -18,6 +18,7 @@ KINDS = ['themes', 'fonts', 'syntax', 'snippets', 'blocks']
 GLYPHS = ((0x0D, 0x0D), (0x20, 0x7E), (0xA0, 0x24F), (0x250, 0x36F), (0x370, 0x3FF), (0x400, 0x4FF), (0x1E00, 0x1EFF), (0x2000, 0x209F), (0x20A0, 0x20CF),
           (0x2100, 0x214F), (0x2190, 0x243F), (0x2500, 0x25FF), (0x2600, 0x27BF), (0xFB00, 0xFB06), (0xE0A0, 0xE0D7))
 XML = re.compile(r'(<!\[CDATA\[.*?\]\]>)|(<!--.*?-->)|(>\s*\n\s*(?=<))', re.S)
+CONFIG, MANIFEST, PACK = 'config.json', 'manifest.json', 'pack.bin'
 SLIMMED = 'fonts.sha256'   # entry of a pack with slimmed fonts, ignored by the app
 LIST, SIG, CERT = ROOT / 'files.json', ROOT / 'files.json.sig', ROOT / 'code_ide.crt'
 
@@ -36,7 +37,7 @@ def files(m):
 
 def small(f, m, author):
     """The file as it goes into the pack; the manifest always names the author."""
-    if f.name == 'manifest.json' and f.parent.name not in KINDS: return json.dumps({**m, 'author': author}, ensure_ascii=False, separators=(',', ':')).encode()
+    if f.name == MANIFEST and f.parent.name not in KINDS: return json.dumps({**m, 'author': author}, ensure_ascii=False, separators=(',', ':')).encode()
     if f.suffix.lower() == '.json': return json.dumps(read(f), ensure_ascii=False, separators=(',', ':')).encode()
     if f.suffix.lower() != '.xml': return f.read_bytes()
     text = XML.sub(lambda x: x[1] or ('' if x[2] else x[0]), f.read_text('utf-8-sig'))
@@ -125,7 +126,7 @@ def pack(d, names, m, author):
             try: want[n] = compile_xml(want[n])
             except xml.parsers.expat.ExpatError as e: sys.exit(f'{d / n}: {e}')
             except ValueError: pass   # an unknown name: the mode stays XML and the app reports it
-    out, slimming = d / 'pack.bin', '--slim-fonts' in sys.argv
+    out, slimming = d / PACK, '--slim-fonts' in sys.argv
     sources = {n: hashlib.sha256(want[n]).hexdigest() for n in names if n.startswith('fonts/')}
     try:
         have = unpack_files(zlib.decompress(out.read_bytes())); slimmed = json.loads(have.pop(SLIMMED, b'{}'))
@@ -136,7 +137,7 @@ def pack(d, names, m, author):
         for n in sources: want[n] = slim(want[n])
         want[SLIMMED] = json.dumps(sources).encode()
     modes = alike({n: b for n, b in want.items() if n.startswith('syntax/')})
-    data = zlib.compress(pack_files(want, first=['manifest.json', *modes]), 9)
+    data = zlib.compress(pack_files(want, first=[MANIFEST, *modes]), 9)
     out.write_bytes(data); return data
 
 def openssl(*args): return subprocess.run(['openssl', *map(str, args)], capture_output=True, stdin=subprocess.DEVNULL)
@@ -166,8 +167,8 @@ def main():
     if cert := secret('CODE_IDE_CERT', 'CERTIFICATE'):
         if '--check' not in sys.argv: CERT.write_bytes(cert)
         elif cert != CERT.read_bytes(): sys.exit('code_ide.crt is different from CODE_IDE_CERT')
-    config, plugins, seen = read(ROOT / 'config.json'), [], {}
-    for manifest in ROOT.rglob('manifest.json'):
+    config, found, seen = read(ROOT / CONFIG), [], {}
+    for manifest in ROOT.rglob(MANIFEST):
         d = manifest.parent
         path = d.relative_to(ROOT).as_posix()
         if path.split('/')[0] in ('template', '.'): continue
@@ -180,15 +181,16 @@ def main():
         seen[key] = path
         if m.get('description'): e['description'] = m['description']
         e.update(types=[k for k in KINDS if m.get(k)], path=path)
-        names = ['manifest.json', *sorted(set(files(m)))]
+        names = [MANIFEST, *sorted(set(files(m)))]
         for f in names:
             if not (d / f).is_file(): sys.exit(f'{path}: no file {f}')
         data = pack(d, names, m, e['author'])
         e.update(pack=hashlib.sha256(data).hexdigest(), size=len(data))
-        plugins.append(e)
-    plugins.sort(key=lambda e: e['name'].lower())
+        found.append(e)
+    found.sort(key=lambda e: e['name'].lower())
     out = {k: config[k] for k in ('name', 'description', 'signature') if config.get(k)}
-    def content(serial): return (json.dumps({**out, 'serial': serial, 'plugins': plugins}, ensure_ascii=False, indent=1) + '\n').encode()
+    def content(serial):   # 'plugins': the same list under its old name, for the app up to 3.5.0
+        return (json.dumps({**out, 'serial': serial, 'extensions': found, 'plugins': found}, ensure_ascii=False, indent=1) + '\n').encode()
 
     try: old = int(json.loads(LIST.read_bytes())['serial'])
     except (OSError, ValueError, KeyError, TypeError): old = 0   # no list yet, one from before 3.4.0 or a damaged one
@@ -209,6 +211,6 @@ def main():
         sig = openssl('dgst', '-sha256', '-sign', key, f).stdout
     if not signed(data, sig): sys.exit('the key does not match code_ide.crt')
     LIST.write_bytes(data); SIG.write_bytes(sig)
-    print(f'signed: {len(plugins)} extensions')
+    print(f'signed: {len(found)} extensions')
 
 if __name__ == '__main__': main()

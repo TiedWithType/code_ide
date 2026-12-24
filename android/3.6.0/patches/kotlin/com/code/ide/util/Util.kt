@@ -50,9 +50,9 @@ object FontUtils {
 
     private fun index(context: Context): Map<String, String> = synchronized(cache) {
         builtin ?: (try {
-            context.assets.open("fonts/fonts.psv").bufferedReader().useLines { lines ->
+            context.assets.open(Config.Assets.FONTS + "/fonts.psv").bufferedReader().useLines { lines ->
                 lines.map { it.split('|') }.filter { it.size >= 2 && it[0].isNotBlank() }
-                    .associateTo(LinkedHashMap()) { it[1] to "fonts/" + it[0] }
+                    .associateTo(LinkedHashMap()) { it[1] to Config.Assets.FONTS + "/" + it[0] }
             }
         } catch (e: java.io.IOException) {
             LinkedHashMap()
@@ -93,8 +93,8 @@ object FontUtils {
     fun selected(context: Context): String =
         android.preference.PreferenceManager.getDefaultSharedPreferences(context).getString("fontFace", null) ?: FontTypes.DroidSans
 
-    /** Plik czcionki pluginu, wpis `google:…` albo null (inna czcionka). */
-    private fun pluginSource(context: Context, name: String): Any? = when {
+    /** Plik czcionki rozszerzenia, wpis `google:…` albo null (inna czcionka). */
+    private fun extensionSource(context: Context, name: String): Any? = when {
         name == FontTypes.DroidSans || name in index(context) -> null
         name.startsWith(com.code.ide.extension.Extensions.PREFIX) -> com.code.ide.extension.Extensions.fontSource(context, name)
         else -> com.code.ide.extension.Extensions.fontNamed(context, name)?.let { com.code.ide.extension.Extensions.fontSource(context, it) }
@@ -105,16 +105,16 @@ object FontUtils {
     fun spec(context: Context, name: String?): GoogleFonts.Spec? {
         if (name == null) return null
         if (GoogleFonts.remote(name)) return GoogleFonts.parse(name)
-        return (pluginSource(context, name) as? String)?.let { GoogleFonts.parse(it) }
+        return (extensionSource(context, name) as? String)?.let { GoogleFonts.parse(it) }
     }
 
-    /** Czcionka o tej nazwie (wbudowana albo z pluginu) albo null, gdy nie istnieje lub jest niepobrana. */
+    /** Czcionka o tej nazwie (wbudowana albo z rozszerzenia) albo null, gdy nie istnieje lub jest niepobrana. */
     @JvmStatic
     fun resolve(context: Context, name: String?): Typeface? {
         if (name == null) return null
         index(context)[name]?.let { return asset(context, it) }
         spec(context, name)?.let { return GoogleFonts.typeface(context, it) }
-        return (pluginSource(context, name) as? java.io.File)?.let { CustomFonts.typeface(context, it, name) }
+        return (extensionSource(context, name) as? java.io.File)?.let { CustomFonts.typeface(context, it, name) }
     }
 
     @JvmStatic

@@ -31,7 +31,7 @@ class SafFileSystem(var tree: String?) : FileSystem() {
 
     override fun getUID(): String = if (tree == null) "SAF" else "SAF:$tree"
 
-    override fun getIcon(): Int = Res.drawable(if (tree == null) "ic_fs_saf_add" else "ic_fs_saf")
+    override fun getIcon(): String = if (tree == null) "ic_fs_saf_add" else "ic_fs_saf"
 
     override fun toString(): String = tree?.let { SafTrees.fallbackLabel(Uri.parse(it)) } ?: "SAF"
 

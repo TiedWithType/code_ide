@@ -43,7 +43,7 @@ class Mode(private val name: String) {
         return marker
     }
 
-    /** Pod wspólną blokadą: [marker] jest ustawiany przed parsowaniem (tryby odwołują się do siebie w kółko), a import pluginu wczytuje w tle. */
+    /** Pod wspólną blokadą: [marker] jest ustawiany przed parsowaniem (tryby odwołują się do siebie w kółko), a import rozszerzenia wczytuje w tle. */
     fun loadIfNecessary(context: Context) = synchronized(ModeProvider.LOAD) {
         if (marker == null) {
             ModeProvider.instance.loadMode(this, context)

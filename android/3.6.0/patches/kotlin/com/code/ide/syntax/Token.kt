@@ -43,8 +43,6 @@ class Token(@JvmField var id: Byte, @JvmField var offset: Int, @JvmField var len
             else -> TOKEN_TYPES.indexOf(name).toByte()
         }
 
-        @JvmStatic
-        fun tokenToString(id: Byte): String = if (id == END) "END" else TOKEN_TYPES[id.toInt()]
     }
 }
 

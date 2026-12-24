@@ -30,7 +30,7 @@ import java.io.File
 import java.io.IOException
 
 /**
- * „Eksportuj jako plugin”: dane pluginu i wybór własnych elementów. ZIP powstaje i jest sprawdzany w pamięci podręcznej, dopiero potem
+ * „Eksportuj jako rozszerzenie”: dane rozszerzenia i wybór własnych elementów. ZIP powstaje i jest sprawdzany w pamięci podręcznej, dopiero potem
  * system pyta o miejsce zapisu – odrzucony eksport nie zostawia pustego pliku. Extra [EXTRA_ONLY] = zaznaczony tylko ten motyw.
  */
 class ExtensionExportActivity : FileTransferActivity() {
@@ -46,8 +46,8 @@ class ExtensionExportActivity : FileTransferActivity() {
     private lateinit var themes: List<Theme>
     private lateinit var snippets: SnippetData
 
-    override val prefix = "plugin_export_"
-    private val zip get() = File(cacheDir, "plugin-export.zip")
+    override val prefix = "extension_export_"
+    private val zip get() = File(cacheDir, "extension-export.zip")
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -168,7 +168,7 @@ class ExtensionExportActivity : FileTransferActivity() {
             } catch (e: ExtensionError) {
                 e
             } catch (e: IOException) {
-                AppLog.e("CodeIDE", "eksport pluginu", e)
+                AppLog.e("CodeIDE", "eksport rozszerzenia", e)
                 e
             }
             runOnUiThread {
@@ -188,7 +188,7 @@ class ExtensionExportActivity : FileTransferActivity() {
 
     private fun busy(on: Boolean) { button?.let { it.isEnabled = !on; it.alpha = if (on) 0.5f else 1f } }
 
-    private fun fileName(name: String) = name.replace(Regex("[^\\p{L}\\p{N} ._-]"), "").trim(' ', '.').ifEmpty { "plugin" } + ".zip"
+    private fun fileName(name: String) = name.replace(Regex("[^\\p{L}\\p{N} ._-]"), "").trim(' ', '.').ifEmpty { "extension" } + ".zip"
 
     override fun onTransferCancelled(request: Int) { zip.delete() }
 
@@ -199,9 +199,9 @@ class ExtensionExportActivity : FileTransferActivity() {
             var opened = false
             val ok = try {
                 source.inputStream().use { from -> UriBridge.openForWrite(app.contentResolver, uri)?.use { opened = true; from.copyTo(it) } } != null
-            } catch (e: Exception) { AppLog.e("CodeIDE", "zapis pluginu", e); false }   // też RuntimeException obcego dostawcy plików
+            } catch (e: Exception) { AppLog.e("CodeIDE", "zapis rozszerzenia", e); false }   // też RuntimeException obcego dostawcy plików
             source.delete()
-            // urwany plik wyglądałby jak gotowy plugin
+            // urwany plik wyglądałby jak gotowe rozszerzenie
             if (!ok && opened) try { DocumentsContract.deleteDocument(app.contentResolver, uri) } catch (e: Exception) { AppLog.w("CodeIDE", "usunięcie pliku", e) }
             runOnUiThread {
                 when {
@@ -236,7 +236,7 @@ class ExtensionExportActivity : FileTransferActivity() {
     companion object {
         /** Odwołanie do motywu własnego (`own:<id>`): tylko on jest zaznaczony. */
         const val EXTRA_ONLY = "only"
-        private const val PREF_AUTHOR = "pluginAuthor"
+        private const val PREF_AUTHOR = "extensionAuthor"
         private const val REQUEST = 0x7e02
         private const val THEME = "theme:"
         private const val SNIPPETS = "snippets"

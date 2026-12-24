@@ -1,5 +1,6 @@
 package com.code.ide.update
 
+import com.code.ide.util.Config
 import org.json.JSONObject
 
 /** Wydanie z GitHub Releases gotowe do pobrania (adres zawsze z repozytorium projektu). */
@@ -18,11 +19,11 @@ data class Release(
  * Bez Androida (testy hosta).
  */
 object UpdateInfo {
-    const val REPO = "TiedWithType/code_ide"
-    const val ASSET = "Code.IDE.apk"
+    const val REPO = Config.REPOSITORY
+    const val ASSET = Config.APK
     const val MAX_SIZE = 32L * 1024 * 1024
     private const val DOWNLOAD = "https://github.com/$REPO/releases/download/"
-    private val ASSET_PATH = Regex("v[0-9]+\\.[0-9]+\\.[0-9]+/" + Regex.escape("Code.IDE.apk"))
+    private val ASSET_PATH = Regex("v[0-9]+\\.[0-9]+\\.[0-9]+/" + Regex.escape(ASSET))
     private const val NOTES_MAX = 6000
 
     fun apiUrl(): String =

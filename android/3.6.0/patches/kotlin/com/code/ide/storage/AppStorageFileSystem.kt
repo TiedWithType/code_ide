@@ -11,6 +11,7 @@ import com.code.ide.fs.tasks.listeners.UploadListener
 import com.code.ide.fs.implementation.local.LocalFile
 import com.code.ide.fs.implementation.local.LocalFolder
 import com.code.ide.fs.implementation.local.LocalFileSystem
+import com.code.ide.util.Config
 import com.code.ide.util.PathGuard
 import java.io.File
 import java.io.IOException
@@ -28,7 +29,7 @@ class AppStorageFileSystem(root: File) : LocalFileSystem() {
 
     override fun getUID(): String = "APP"
 
-    override fun getIcon(): Int = Res.drawable("ic_fs_app")
+    override fun getIcon(): String = "ic_fs_app"
 
     override fun toString(): String = "App storage"
 
@@ -91,7 +92,7 @@ class AppStorageFileSystem(root: File) : LocalFileSystem() {
         private const val serialVersionUID = 20261213L
 
         /** Katalogi i pliki wewnętrzne w `files` (pierwszy człon ścieżki). */
-        private val INTERNAL = setOf("tabs.dat", "state", "fonts", "gfonts", "plugins")
+        private val INTERNAL = setOf("tabs.dat", "state", "fonts", "gfonts", Config.Storage.EXTENSIONS)
         private val INTERNAL_SUFFIX = listOf(".tmp", ".remote", ".new", ".bak")
 
         /** Czy ścieżka względem `files` jest wewnętrzna: ukryty człon, [INTERNAL] albo kopia robocza/zapasowa w katalogu głównym. */
