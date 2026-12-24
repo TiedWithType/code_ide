@@ -3,10 +3,10 @@
   "author": "Code IDE",
   "version": "@VERSION@",
   "description": "embedded google fonts",
-  "canDelete": false,
+  "canRemove": false,
   "canDisable": false,
-  "fonts": {
-    "DM Mono": "google:DM Mono",
-    "Space Mono": "google:Space Mono"
-  }
+  "fonts": [
+    { "name": "DM Mono", "source": "@google/DM Mono" },
+    { "name": "Space Mono", "source": "@google/Space Mono" }
+  ]
 }

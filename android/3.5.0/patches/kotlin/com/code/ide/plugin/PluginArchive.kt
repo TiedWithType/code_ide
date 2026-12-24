@@ -47,12 +47,15 @@ class PluginContent(
     /** Pominięte błędne elementy (nie ma ich w [manifest] i reszcie pól): klucz jak w [PluginManifest.without] → powód. */
     val problems: Map<String, PluginError> = emptyMap(),
 ) {
+    /** Rodzaje elementów, które rozszerzenie ma. */
+    val types: Set<String> get() = counts.filterValues { it > 0 }.keys
+
     /** Bez czcionek [bad] (klucz manifestu → powód), także na listach motywów. */
     fun withoutFonts(bad: Map<String, PluginError>): PluginContent {
         if (bad.isEmpty()) return this
         val m = manifest.without(bad.keys.mapTo(HashSet()) { "fonts/$it" })
         return PluginContent(m, themes.mapValues { (_, d) -> d.withFonts(d.fonts.filter { it !in bad }) }, modes, requires,
-            counts + ("fonts" to m.fonts.size), globs, problems + bad.mapKeys { "fonts/" + it.key })
+            counts + ("fonts" to m.publicFonts.size), globs, problems + bad.mapKeys { "fonts/" + it.key })
     }
 }
 
@@ -170,12 +173,13 @@ object PluginArchive {
     /** [reason] z [GoogleFonts.problem] albo [GoogleFonts.download]. */
     fun fontError(entry: String, reason: String) = PluginError(if (reason == "entry") "font_google" else "font_$reason", detail = entry)
 
-    /** Czcionki motywu, których nie ma ani w pluginie, ani w aplikacji, znikają z jego listy. */
-    fun knownFonts(d: ThemeJson.Data, m: PluginManifest, env: PluginEnv) =
-        d.withFonts(d.fonts.filter { it == ThemeFonts.EDITOR || it in m.fonts || it in env.builtinFonts })
+    /** Czcionki motywu [label]: najpierw jego własna z manifestu; te, których nie ma ani w pluginie, ani w aplikacji, znikają z listy. */
+    fun knownFonts(label: String, d: ThemeJson.Data, m: PluginManifest, env: PluginEnv): ThemeJson.Data = m.themeFonts[label].let { own ->
+        d.withFonts((listOfNotNull(own) + d.fonts.filter { it != own && (it == ThemeFonts.EDITOR || it in m.fonts || it in env.builtinFonts) }).take(ThemeJson.MAX_FONTS + 1))
+    }
 
     /**
-     * Walidacja rozpakowanego katalogu; [trusted] = plugin z APK (może mieć zastrzeżone id, `canDelete` i `canDisable`). Błędny element jest pomijany
+     * Walidacja rozpakowanego katalogu; [trusted] = plugin z APK (może mieć zastrzeżone id, `canRemove` i `canDisable`). Błędny element jest pomijany
      * ([PluginContent.problems]); gdy nie zostaje żaden – błąd pierwszego. Limity, niedozwolone nazwy i zajęte składnie odrzucają całość.
      */
     fun check(dir: File, env: PluginEnv, trusted: Boolean = false): PluginContent {
@@ -190,7 +194,7 @@ object PluginArchive {
         val problems = LinkedHashMap<String, PluginError>()
         fun skip(key: String, e: PluginError) { problems[key] = e; m = m.without(setOf(key)) }
         for ((field, items) in listOf("themes" to m.themes, "fonts" to m.fonts.filterValues { !GoogleFonts.remote(it) }, "syntax" to m.syntax,
-            "snippets" to m.snippets.associateWith { it }, "blocks" to m.blocks.associateWith { it }))
+            "snippets" to m.snippets, "blocks" to m.blocks))
             for ((label, file) in items) if (!File(dir, "$field/$file").isFile) skip("$field/$label", PluginError("file_missing", "$field/$file"))
         for ((label, e) in badFonts(m)) skip("fonts/$label", e)
         for ((label, file) in m.fonts) if (!GoogleFonts.remote(file)) {
@@ -204,7 +208,7 @@ object PluginArchive {
             val path = "themes/$file"
             val data = ThemeJson.parse(text(File(dir, path), MAX_THEME_BYTES, "theme_size", path))
             if (data == null) { skip("themes/$label", PluginError("theme_bad", path)); continue }
-            val known = knownFonts(data, m, env)
+            val known = knownFonts(label, data, m, env)
             for (f in data.fonts - known.fonts.toSet()) if ("fonts/$f" !in problems) problems["fonts/$f"] = PluginError("font_unknown", path, f)
             themes[label] = known
         }
@@ -223,12 +227,12 @@ object PluginArchive {
         }
 
         // wszystkie pliki snippetów czyta każdy start aplikacji
-        limit((m.snippets.map { "snippets/$it" } + m.blocks.map { "blocks/$it" }).sumOf { File(dir, it).length() } <= MAX_SNIPPETS_BYTES, "snippets_total")
+        limit((m.snippets.values.map { "snippets/$it" } + m.blocks.values.map { "blocks/$it" }).sumOf { File(dir, it).length() } <= MAX_SNIPPETS_BYTES, "snippets_total")
         var total = 0
         val all = SnippetData()   // razem, jak je zapisze edycja: suma plików też musi się zmieścić
-        fun snippets(folder: String, list: List<String>, kind: String): Int {
+        fun snippets(folder: String, files: Map<String, String>, kind: String): Int {
             var count = 0
-            for (file in list) {
+            for ((label, file) in files) {
                 val path = "$folder/$file"
                 val json = text(File(dir, path), MAX_SNIPPET_BYTES, "snippets_size", path)
                 val parsed = try {
@@ -236,10 +240,10 @@ object PluginArchive {
                 } catch (e: SnippetData.FormatException) {
                     val big = e.message == "import_fail_many" || e.message == "import_fail_big"
                     if (big) throw PluginError("limit", path, "snippets")
-                    skip(path, PluginError("snippets_bad", path, e.message ?: ""))
+                    skip("$folder/$label", PluginError("snippets_bad", path, e.message ?: ""))
                     continue
                 } catch (e: StackOverflowError) {
-                    skip(path, PluginError("snippets_bad", path))
+                    skip("$folder/$label", PluginError("snippets_bad", path))
                     continue
                 }
                 // błędne wpisy pomija też [PluginStore]; reszta pliku działa, więc klucz nie może go wskazywać
@@ -252,7 +256,7 @@ object PluginArchive {
             }
             return count
         }
-        val counts = linkedMapOf("themes" to m.themes.size, "fonts" to m.fonts.size, "syntax" to m.syntax.size,
+        val counts = linkedMapOf("themes" to m.themes.size, "fonts" to m.publicFonts.size, "syntax" to m.syntax.size,
             "snippets" to snippets("snippets", m.snippets, SnippetData.KIND_EMMET), "blocks" to snippets("blocks", m.blocks, SnippetData.KIND_TEXT))
         if (problems.isNotEmpty() && counts.values.sum() == 0) throw problems.values.first()
         return PluginContent(m, themes, modes, requires, counts, globs, problems)

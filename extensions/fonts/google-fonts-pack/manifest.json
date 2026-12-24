@@ -1,14 +1,14 @@
 {
  "name": "Google Fonts Pack",
  "author": "Code IDE",
- "version": "1.1",
+ "version": "1.2",
  "description": "Editor fonts from Google Fonts: Google Sans, Roboto, Gruppo, Ubuntu, Inconsolata and Geom",
- "fonts": {
-  "Google Sans": "google:Google Sans",
-  "Roboto": "google:Roboto",
-  "Gruppo": "google:Gruppo",
-  "Ubuntu": "google:Ubuntu",
-  "Inconsolata": "google:Inconsolata",
-  "Geom": "google:Geom"
- }
+ "fonts": [
+  { "name": "Google Sans", "source": "@google/Google Sans" },
+  { "name": "Roboto", "source": "@google/Roboto" },
+  { "name": "Gruppo", "source": "@google/Gruppo" },
+  { "name": "Ubuntu", "source": "@google/Ubuntu" },
+  { "name": "Inconsolata", "source": "@google/Inconsolata" },
+  { "name": "Geom", "source": "@google/Geom" }
+ ]
 }

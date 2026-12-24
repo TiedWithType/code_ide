@@ -17,7 +17,7 @@ import java.io.InputStream
  * pluginów na bieżąco, więc usunięcie albo wyłączenie niczego nie musi cofać. Bez `Context` (testy hosta).
  */
 class PluginStore(private val root: File, private val integrated: List<Integrated>, private val env: PluginEnv,
-                  private val log: (String, Throwable) -> Unit = { what, e -> AppLog.e("CodeIDE", what, e) }) {
+                  private val onChange: () -> Unit = {}, private val log: (String, Throwable) -> Unit = { what, e -> AppLog.e("CodeIDE", what, e) }) {
     /** Plugin z APK: treść sprawdzona przy budowaniu, pliki czytane przez [open]. */
     class Integrated(val content: PluginContent, val open: (String) -> InputStream)
 
@@ -29,14 +29,22 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
                  themes: Map<String, ThemeJson.Data?> = this.themes) = State(enabled, order, replaces, snippets, themes)
     }
 
+    /**
+     * EXT-FLAGS: wszystko, od czego zależą widoki rozszerzenia, w jednym miejscu: przełącznik ([canDisable], [enabled]), „Usuń” ([canRemove]), powód
+     * nieczynnego ([missing]), ikona ([types]). Zmianę ogłasza [Plugins.watch]. [canRemove] i [canDisable] = false może mieć tylko plugin z APK.
+     */
+    class Flags(val builtin: Boolean, val enabled: Boolean, val missing: Set<String>, val canDisable: Boolean, val canRemove: Boolean, val types: Set<String>) {
+        val active: Boolean get() = enabled && missing.isEmpty()
+    }
+
     /** [missing] – tryby składni, których brakuje (plugin włączony, ale nieczynny); [snippets] – oryginał z pluginu. */
-    class Plugin(val content: PluginContent, val state: State, val missing: Set<String>, val snippets: SnippetData, val open: (String) -> InputStream,
+    class Plugin(val content: PluginContent, val state: State, missing: Set<String>, val snippets: SnippetData, val open: (String) -> InputStream,
                  /** katalog z plikami; null – plugin z APK */ val dir: File? = null) {
         val manifest get() = content.manifest
         val id get() = manifest.id
-        /** z APK: wersja jak w aplikacji, aktualizowany razem z nią */
-        val builtin get() = dir == null
-        val active get() = state.enabled && missing.isEmpty()
+        /** plugin z APK: wersja jak w aplikacji, aktualizowany razem z nią */
+        val flags = Flags(dir == null, state.enabled, missing, content.manifest.canDisable, dir != null && content.manifest.canRemove, content.types)
+        val active get() = flags.active
 
         /** Snippety i bloki po zmianach użytkownika. */
         val current get() = state.snippets ?: snippets
@@ -81,7 +89,7 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
 
     /** Zmiana poza magazynem (usunięty tryb z 2.x) albo w nim. */
     @Synchronized
-    fun invalidate() { cache = null; generation++ }
+    fun invalidate() { cache = null; generation++; onChange() }
 
     init { recover() }
 
@@ -220,7 +228,7 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
     @Synchronized
     fun remove(id: String): Boolean {
         val p = find(id) ?: return false
-        if (p.builtin || !p.manifest.canDelete) return false
+        if (!p.flags.canRemove) return false
         val gone = File(root, TMP + id)   // najpierw zmiana nazwy: przerwane kasowanie nie zostawia połowy pluginu
         val dir = File(root, id)
         if (!dir.renameTo(gone)) return false
@@ -231,7 +239,7 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
 
     // --- stan i widoki --------------------------------------------------------------------------------------------
 
-    fun setEnabled(id: String, on: Boolean) { if (on || find(id)?.manifest?.canDisable == true) update(id) { it.copy(enabled = on) } }
+    fun setEnabled(id: String, on: Boolean) { if (on || find(id)?.flags?.canDisable == true) update(id) { it.copy(enabled = on) } }
 
     /** Zmieniony ([data]) albo usunięty (null) motyw pluginu; równy oryginałowi to brak zmian użytkownika. Motyw readonly bez zmian. */
     fun setTheme(id: String, key: String, data: ThemeJson.Data?) {
@@ -272,7 +280,7 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
     private fun snippets(m: PluginManifest, open: (String) -> InputStream): SnippetData {
         val out = SnippetData()
         for ((dir, files, kind) in listOf(Triple("snippets", m.snippets, SnippetData.KIND_EMMET), Triple("blocks", m.blocks, SnippetData.KIND_TEXT)))
-            for (f in files) try {
+            for (f in files.values) try {
                 out.merge(SnippetData.parse(open("$dir/$f").use { it.readBytes() }.toString(Charsets.UTF_8), kind).data, SnippetData.MERGE_KEEP)
             } catch (e: SnippetData.FormatException) { log("plugin: snippety", e) }
         return out
@@ -288,7 +296,7 @@ class PluginStore(private val root: File, private val integrated: List<Integrate
         val skip = o.optJSONArray("skip") ?: JSONArray()   // brak: instalacja sprzed 3.4.0
         val m = PluginManifest.parse(File(content, "manifest.json").readText().removePrefix("\uFEFF")).without((0 until skip.length()).mapTo(HashSet()) { skip.getString(it) })
         val modes = o.getJSONObject("modes"); val requires = o.getJSONArray("requires"); val counts = o.getJSONObject("counts")
-        PluginContent(m, m.themes.mapValues { (_, file) -> ThemeJson.parse(File(content, "themes/$file").readText())?.let { PluginArchive.knownFonts(it, m, env) } ?: throw IOException(file) },
+        PluginContent(m, m.themes.mapValues { (label, file) -> ThemeJson.parse(File(content, "themes/$file").readText())?.let { PluginArchive.knownFonts(label, it, m, env) } ?: throw IOException(file) },
             m.syntax.values.mapNotNull { file -> CustomModes.nameFrom(file)?.let { it to modes.getString(it) } }.toMap(),
             (0 until requires.length()).mapTo(LinkedHashSet()) { requires.getString(it) }, counts.keys().asSequence().associateWith { counts.getInt(it) },
             o.getJSONObject("globs").let { g -> g.keys().asSequence().associateWith { k -> g.getJSONArray(k).let { it.getString(0) to it.getString(1) } } })

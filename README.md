@@ -130,9 +130,9 @@ my-pack/
  "author": "Jane",
  "version": "1.0",
  "description": "My buttons, functions and a theme",
- "themes": { "My Night": "my-night.json" },
- "snippets": [ "emmet.json" ],
- "blocks": [ "kotlin.json" ]
+ "themes": [ { "name": "My Night", "source": "my-night.json" } ],
+ "snippets": [ { "name": "Buttons", "source": "emmet.json" } ],
+ "blocks": [ { "name": "Kotlin functions", "source": "kotlin.json" } ]
 }
 ```
 
@@ -408,9 +408,9 @@ my-pack/
  "author": "Jane",
  "version": "1.0",
  "description": "My buttons, functions and a theme",
- "themes": { "My Night": "my-night.json" },
- "snippets": [ "emmet.json" ],
- "blocks": [ "kotlin.json" ]
+ "themes": [ { "name": "My Night", "source": "my-night.json" } ],
+ "snippets": [ { "name": "Buttons", "source": "emmet.json" } ],
+ "blocks": [ { "name": "Kotlin functions", "source": "kotlin.json" } ]
 }
 ```
 

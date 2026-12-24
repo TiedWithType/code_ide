@@ -40,6 +40,7 @@ class PluginCatalogActivity : PluginInstallActivity() {
         title = t(if (repos) "catalog_repos" else "catalog_title")
         scroll = ScrollView(this).apply { addView(list) }
         setContentView(if (repos) scroll else browser(state))
+        if (!repos) Plugins.watch(this, ::rebuild)
         if (!repos && (state == null || PluginRepos.refreshing)) refresh()
     }
 

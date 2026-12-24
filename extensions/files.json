@@ -2,69 +2,69 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798071348,
+ "serial": 1798075527,
  "plugins": [
   {
    "name": "Base Syntax",
    "author": "Code IDE",
-   "version": "1.0",
+   "version": "1.1",
    "description": "179 languages that were built in up to Code IDE 3.3.0: Kotlin, Java, C, C++, C#, PHP, Go, Rust, Swift, SQL, Markdown, YAML, TOML, Shell and more",
    "types": [
     "syntax"
    ],
    "path": "syntax/base-syntax",
-   "pack": "6c0496af76308760e5c34477a5368454ff76cbd89e754facf322beddee54ebb9",
-   "size": 142572
+   "pack": "239cf05160fe8267df8f61b6e92b9d452eec662c1a885b3cdd674f18c37c001c",
+   "size": 142754
   },
   {
    "name": "Extra Syntax",
    "author": "Code IDE",
-   "version": "2.0",
+   "version": "2.1",
    "description": "Additional and less common languages and file formats",
    "types": [
     "syntax"
    ],
    "path": "syntax/extra-syntax",
-   "pack": "e7464f972872f113341594c9f93ca35abc337d2a3bd52a82c8ead914982fba91",
-   "size": 100239
+   "pack": "e512751263be859764f585d89b456267fcee2e7829c7e72cece511ff41cf09e5",
+   "size": 100276
   },
   {
    "name": "Google Fonts Pack",
    "author": "Code IDE",
-   "version": "1.1",
+   "version": "1.2",
    "description": "Editor fonts from Google Fonts: Google Sans, Roboto, Gruppo, Ubuntu, Inconsolata and Geom",
    "types": [
     "fonts"
    ],
    "path": "fonts/google-fonts-pack",
-   "pack": "12cf3ba0e782ec38be9aa1ccc669b5ff93edc37dcd392ee9eb2c5c3c8db2deb9",
-   "size": 207
+   "pack": "06075c65ac29a2575f2f8c4616daa4b64b2fcc577d3778ae609fab9df90767a2",
+   "size": 232
   },
   {
    "name": "Snippet Library",
    "author": "Code IDE",
-   "version": "1.1",
+   "version": "1.2",
    "description": "Emmet snippets and code blocks for web, Kotlin, Java, Python, shell and more",
    "types": [
     "snippets",
     "blocks"
    ],
    "path": "snippets/snippet-library",
-   "pack": "9bf00f3710e16124729b5f6668627ff27866e7d74597e3f71a7e8623852818f4",
-   "size": 6628
+   "pack": "e5a0dd35e521b5c0559ee78d22ad6fb1e29b98c8595ab84887d40690e1f825c0",
+   "size": 6640
   },
   {
    "name": "Theme Collection",
    "author": "Code IDE",
-   "version": "1.1",
+   "version": "1.2",
    "description": "17 dark themes, one with its own font (Fira Code)",
    "types": [
     "themes",
     "fonts"
    ],
    "path": "themes/theme-collection",
-   "pack": "675694c0873dced951171c88761db2948eb617051445c459d1fb339355edd181",
-   "size": 2753
+   "pack": "f43f81df172be21b38157a528f4d52cb146c312f178a0a2a026dc509bbe3e0a5",
+   "size": 2778
   }
  ]
 }

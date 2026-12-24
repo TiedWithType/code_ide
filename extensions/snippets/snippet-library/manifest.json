@@ -1,12 +1,12 @@
 {
  "name": "Snippet Library",
  "author": "Code IDE",
- "version": "1.1",
+ "version": "1.2",
  "description": "Emmet snippets and code blocks for web, Kotlin, Java, Python, shell and more",
  "snippets": [
-  "emmet.json"
+  { "name": "Emmet", "source": "emmet.json" }
  ],
  "blocks": [
-  "code-blocks.json"
+  { "name": "Code blocks", "source": "code-blocks.json" }
  ]
 }

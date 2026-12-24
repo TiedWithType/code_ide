@@ -58,6 +58,15 @@ object GoogleFonts {
     /** Czy to wpis czcionki do pobrania (`google:…`, `nerdfonts:…`), także błędny. */
     fun remote(entry: String): Boolean = entry.startsWith(PREFIX, ignoreCase = true) || entry.startsWith(NerdFonts.PREFIX, ignoreCase = true)
 
+    /** Zapis od 3.5.0 `@google/<Rodzina>[:…]`, `@nerdfonts/…` i dawny `google:…`, `nerdfonts:…` → wpis używany w aplikacji; inny napis → null. */
+    fun entry(source: String): String? = SOURCES.firstOrNull { source.startsWith(it.first, ignoreCase = true) }?.let { it.second + source.substring(it.first.length) }
+        ?: source.takeIf(::remote)
+
+    /** Odwrotność [entry]: do plików eksportu; nazwa pliku bez zmian. */
+    fun source(entry: String): String = SOURCES.firstOrNull { entry.startsWith(it.second, ignoreCase = true) }?.let { it.first + entry.substring(it.second.length) } ?: entry
+
+    private val SOURCES = listOf("@google/" to PREFIX, "@nerdfonts/" to NerdFonts.PREFIX)
+
     /** Wpis motywu `google:<Rodzina>[:<grubość>[:italic]]` (tak samo `nerdfonts:`) → [Spec] albo null (inny wpis albo błędny). */
     @JvmStatic
     fun parse(entry: String): Spec? {

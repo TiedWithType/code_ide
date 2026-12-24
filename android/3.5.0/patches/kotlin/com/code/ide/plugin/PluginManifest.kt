@@ -11,46 +11,64 @@ import java.util.Locale
 /** Powód odrzucenia pluginu: [key] tekstu, [file] którego dotyczy, [detail] (pole, limit, nazwa). */
 class PluginError(val key: String, val file: String = "", val detail: String = "") : java.io.IOException(key)
 
-/** manifest.json pluginu; w mapach etykieta → goła nazwa pliku (bez folderu) albo wpis `google:`/`nerdfonts:`. */
+/**
+ * manifest.json rozszerzenia. Od 3.5.0 każde pole elementów to lista `{ "name", "source" }`, a motyw może mieć własną czcionkę `font`;
+ * dawny zapis (nazwa → plik, listy plików) jest nadal czytany. W mapach: nazwa → goła nazwa pliku (bez folderu) albo wpis `google:`/`nerdfonts:`.
+ */
 class PluginManifest(
     val name: String,
     val author: String,
     val version: String,
     val description: String,
-    /** false tylko w pluginach z APK: bez przycisku usuwania / bez przełącznika (zawsze włączony) */
-    val canDelete: Boolean,
+    /** false tylko w pluginach z APK; widoki i magazyn czytają [PluginStore.Flags] */
+    val canRemove: Boolean,
     val canDisable: Boolean,
     val themes: Map<String, String>,
     val fonts: Map<String, String>,
     val syntax: Map<String, String>,
-    val snippets: List<String>,
-    val blocks: List<String>,
+    /** bez `name` nazwą jest plik */
+    val snippets: Map<String, String>,
+    val blocks: Map<String, String>,
+    /** motyw → nazwa jego czcionki w [fonts] */
+    val themeFonts: Map<String, String> = emptyMap(),
+    /** nazwy w [fonts], które podał tylko motyw: nie ma ich na listach do wyboru */
+    val hidden: Set<String> = emptySet(),
 ) {
+    /** Czcionki do wyboru wszędzie. */
+    val publicFonts: Map<String, String> get() = fonts - hidden
+
     val id: String get() = idOf(author, name)
 
     fun files(): List<String> = (themes.values.map { "themes/$it" } + fonts.values.filterNot(GoogleFonts::remote).map { "fonts/$it" } +
-        syntax.values.map { "syntax/$it" } + snippets.map { "snippets/$it" } + blocks.map { "blocks/$it" }).distinct()
+        syntax.values.map { "syntax/$it" } + snippets.values.map { "snippets/$it" } + blocks.values.map { "blocks/$it" }).distinct()
 
     val empty: Boolean get() = themes.isEmpty() && fonts.isEmpty() && syntax.isEmpty() && snippets.isEmpty() && blocks.isEmpty()
 
-    /** Bez elementów [skip]: `<pole>/<etykieta albo nazwa pliku>`. */
+    /** Bez elementów [skip]: `<pole>/<nazwa>`; czcionka motywu znika razem z ostatnim motywem, który jej używa. */
     fun without(skip: Set<String>): PluginManifest {
         if (skip.isEmpty()) return this
         fun map(field: String, m: Map<String, String>) = m.filterKeys { "$field/$it" !in skip }
-        return PluginManifest(name, author, version, description, canDelete, canDisable, map("themes", themes), map("fonts", fonts), map("syntax", syntax),
-            snippets.filter { "snippets/$it" !in skip }, blocks.filter { "blocks/$it" !in skip })
+        val themes = map("themes", themes)
+        val own = themeFonts.filter { (theme, font) -> theme in themes && "fonts/$font" !in skip }
+        val fonts = map("fonts", fonts).filterKeys { it !in hidden || it in own.values }
+        return PluginManifest(name, author, version, description, canRemove, canDisable, themes, fonts, map("syntax", syntax),
+            map("snippets", snippets), map("blocks", blocks), own, hidden intersect fonts.keys)
     }
 
     fun toJson(): String {
         val o = JSONObject().put("name", name).put("author", author).put("version", version)
         if (description.isNotEmpty()) o.put("description", description)
-        if (!canDelete) o.put("canDelete", false)
+        if (!canRemove) o.put("canRemove", false)
         if (!canDisable) o.put("canDisable", false)
-        for ((key, map) in listOf("themes" to themes, "fonts" to fonts, "syntax" to syntax))
-            if (map.isNotEmpty()) o.put(key, JSONObject().apply { map.forEach { put(it.key, it.value) } })
-        for ((key, list) in listOf("snippets" to snippets, "blocks" to blocks))
-            if (list.isNotEmpty()) o.put(key, JSONArray(list))
-        return o.toString(2)
+        for ((key, map) in listOf("themes" to themes, "fonts" to publicFonts, "syntax" to syntax, "snippets" to snippets, "blocks" to blocks))
+            if (map.isNotEmpty()) o.put(key, JSONArray().apply {
+                for ((label, file) in map) put(JSONObject().apply {
+                    if (label != file) put("name", label)
+                    put("source", GoogleFonts.source(file))
+                    if (key == "themes") themeFonts[label]?.let { put("font", GoogleFonts.source(fonts.getValue(it))) }
+                })
+            })
+        return o.toString(2).replace(ESCAPE) { if (it.value == "\\/") "/" else it.value }   // org.json zapisuje „/” jako „\/”
     }
 
     companion object {
@@ -62,6 +80,7 @@ class PluginManifest(
 
         /** Sterujące, niewidoczne (też kierunkowe, zerowej szerokości) i podziały linii: pozwalałyby podszyć się pod inną nazwę na liście. */
         internal val HIDDEN = Regex("[\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}]")
+        private val ESCAPE = Regex("\\\\.")
         private val SPACES = Regex("[\\s\\p{Z}]+")
 
         /** Tożsamość = autor + nazwa. Skrót, bo slug gubi znaki spoza łacinki i nie rozdziela autora od nazwy. */
@@ -91,27 +110,41 @@ class PluginManifest(
             return n
         }
 
-        private fun map(o: JSONObject, field: String, file: (String) -> String): Map<String, String> {
-            if (o.isNull(field)) return emptyMap()
-            val m = o.opt(field) as? JSONObject ?: throw PluginError("manifest_bad", detail = field)
+        private fun bad(field: String): Nothing = throw PluginError("manifest_bad", detail = field)
+
+        /** Pole [field]: nazwa → plik; [each] dostaje cały wpis nowego zapisu. Nazwa pliku zamiast wpisu i brak `name` – tylko, gdy [unnamed]. */
+        private fun items(o: JSONObject, field: String, unnamed: Boolean = false, each: (String, JSONObject) -> Unit = { _, _ -> }, file: (String) -> String): Map<String, String> {
             val out = LinkedHashMap<String, String>()
-            for (key in m.keys()) {
-                val label = clean(key, field, MAX_LABEL)
-                val value = m.opt(key) as? String ?: throw PluginError("manifest_bad", detail = field)
-                if (out.put(label, file(value)) != null) throw PluginError("manifest_bad", detail = field)
+            fun add(name: Any?, source: Any?): String {
+                val f = file(source as? String ?: bad(field))
+                val label = if (name == null && unnamed) f else clean(name, field, MAX_LABEL)
+                if (out.put(label, f) != null) bad(field)
+                return label
             }
+            when (val v = if (o.isNull(field)) null else o.opt(field)) {
+                null -> {}
+                is JSONObject -> if (unnamed) bad(field) else for (key in v.keys()) add(key, v.opt(key))   // do 3.4.0
+                is JSONArray -> for (i in 0 until v.length()) when (val e = v.opt(i)) {
+                    is JSONObject -> each(add(if (e.isNull("name")) null else e.opt("name"), e.opt("source")), e)
+                    is String -> if (unnamed) add(null, e) else bad(field)   // do 3.4.0
+                    else -> bad(field)
+                }
+                else -> bad(field)
+            }
+            if (unnamed && out.size != out.values.toSet().size) bad(field)
             return out
         }
 
-        private fun list(o: JSONObject, field: String): List<String> {
-            if (o.isNull(field)) return emptyList()
-            val a = o.opt(field) as? JSONArray ?: throw PluginError("manifest_bad", detail = field)
-            val out = (0 until a.length()).map { fileName(a.opt(it) as? String ?: throw PluginError("manifest_bad", detail = field), field, "json") }
-            if (out.size != out.toSet().size) throw PluginError("manifest_bad", detail = field)
-            return out
+        /** Wpis czcionki sprawdza [PluginArchive.check]. */
+        private fun font(value: String) = GoogleFonts.entry(value.trim()) ?: fileName(value, "fonts", "ttf", "otf", "ttc")
+
+        /** Nazwa czcionki podanej tylko przez motyw. */
+        private fun fontLabel(source: String, taken: Set<String>): String {
+            val base = if (GoogleFonts.remote(source)) GoogleFonts.parse(source)?.label ?: visible(source).take(MAX_LABEL) else source.substringBeforeLast('.')
+            return generateSequence(1) { it + 1 }.map { if (it == 1) base else "$base ($it)" }.first { it !in taken }
         }
 
-        /** [trusted] = plugin z APK; tylko jego `canDelete` i `canDisable` są czytane (obcy nie może zablokować swojego usunięcia ani wyłączenia). */
+        /** [trusted] = plugin z APK; tylko jego `canRemove` i `canDisable` są czytane (obcy nie może zablokować swojego usunięcia ani wyłączenia). */
         fun parse(text: String, trusted: Boolean = false): PluginManifest {
             val o = try {
                 JSONTokener(text.removePrefix("\uFEFF")).nextValue() as? JSONObject
@@ -125,15 +158,22 @@ class PluginManifest(
             val v = o.opt("version")
             val version = clean(if (v is Number) v.toString() else v, "version", MAX_VERSION)
             val description = if (o.isNull("description")) "" else clean(o.opt("description"), "description", MAX_DESCRIPTION, required = false)
-            fun allowed(field: String) = !trusted || o.isNull(field) || o.opt(field) as? Boolean ?: throw PluginError("manifest_bad", detail = field)
+            fun allowed(field: String) = !trusted || o.isNull(field) || o.opt(field) as? Boolean ?: bad(field)
+            val fonts = LinkedHashMap(items(o, "fonts", file = ::font))
+            val hidden = LinkedHashSet<String>()
+            val themeFonts = LinkedHashMap<String, String>()
+            val themes = items(o, "themes", each = { theme, e ->
+                if (!e.isNull("font")) {
+                    val source = font(e.opt("font") as? String ?: bad("themes"))
+                    themeFonts[theme] = fonts.entries.firstOrNull { it.value == source }?.key
+                        ?: fontLabel(source, fonts.keys).also { fonts[it] = source; hidden.add(it) }
+                }
+            }) { fileName(it, "themes", "json") }
             val m = PluginManifest(
-                name, author, version, description, allowed("canDelete"), allowed("canDisable"),
-                map(o, "themes") { fileName(it, "themes", "json") },
-                map(o, "fonts") {
-                    if (GoogleFonts.remote(it.trim())) it.trim() else fileName(it, "fonts", "ttf", "otf", "ttc")   // wpis sprawdza PluginArchive.check
-                },
-                map(o, "syntax") { fileName(it, "syntax", "xml") },
-                list(o, "snippets"), list(o, "blocks"),
+                name, author, version, description, allowed("canRemove"), allowed("canDisable"), themes, fonts,
+                items(o, "syntax") { fileName(it, "syntax", "xml") },
+                items(o, "snippets", unnamed = true) { fileName(it, "snippets", "json") }, items(o, "blocks", unnamed = true) { fileName(it, "blocks", "json") },
+                themeFonts, hidden,
             )
             if (m.empty) throw PluginError("manifest_empty")
             return m

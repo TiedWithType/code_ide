@@ -42,11 +42,17 @@ blocks/    *.json   (code blocks)
  "author": "Author Name",
  "version": "0.1",
  "description": "What the extension adds",
- "themes": { "Placeholder Theme": "placeholder.json" },
- "fonts": { "Placeholder Font": "google:Fira Code:400", "My Mono": "my-mono.ttf" },
- "syntax": { "Placeholder Language": "placeholder.xml" },
- "snippets": [ "emmet.json" ],
- "blocks": [ "code-blocks.json" ]
+ "themes": [
+  { "name": "Placeholder Theme", "source": "placeholder.json" },
+  { "name": "Placeholder Theme + own font", "source": "placeholder-font.json", "font": "@google/JetBrains Mono:500" }
+ ],
+ "fonts": [
+  { "name": "Placeholder Font", "source": "@google/Fira Code:400" },
+  { "name": "My Mono", "source": "my-mono.ttf" }
+ ],
+ "syntax": [ { "name": "Placeholder Language", "source": "placeholder.xml" } ],
+ "snippets": [ { "name": "Emmet", "source": "emmet.json" } ],
+ "blocks": [ { "name": "Code blocks", "source": "code-blocks.json" } ]
 }
 ```
 
@@ -55,9 +61,12 @@ blocks/    *.json   (code blocks)
 | `name`, `author` | yes | text; together they identify the extension, so keep them unchanged in updates |
 | `version` | yes | e.g. `1.0`, `1.2.3`; a higher number is an update |
 | `description` | no | one sentence |
-| `themes`, `syntax` | at least one of these five | name shown in the app → file name in the folder |
-| `fonts` | | name → file name or a font to download: `google:<Family>[:<weight 100–900>[:italic]]` from Google Fonts, `nerdfonts:<Family>[:<weight>[:italic]]` from [Nerd Fonts](https://www.nerdfonts.com) (from Code IDE 3.4.0) |
-| `snippets`, `blocks` | | list of file names |
+| `themes`, `fonts`, `syntax`, `snippets`, `blocks` | at least one | list of items: `name` shown in the app, `source` – file name in the folder of the same name |
+| `source` of a font | | file name, `@google/<Family>[:<weight 100–900>[:italic]]` from Google Fonts or `@nerdfonts/<Family>[:<weight>[:italic]]` from [Nerd Fonts](https://www.nerdfonts.com) |
+| `font` of a theme | no | the theme's own font, written like `source` of a font. Only this theme uses it; it is not on the font lists. Fonts for everyone go to `fonts` |
+| `name` of snippets and blocks | no | without it the file name is used |
+
+This format needs Code IDE 3.5.0. The app and `sign.py` still read the one from before 3.5.0 (`"themes": { "Name": "file.json" }`, `"snippets": [ "file.json" ]`, `google:…`, `nerdfonts:…`), but do not mix the two within one field. Older versions of the app do not read the new one, including ZIP files exported from 3.5.0.
 
 Files not listed in the manifest are ignored. Google fonts are downloaded cut to the characters used in code (Latin, Greek, Cyrillic, symbols, box drawing). Fonts from Google Fonts and Nerd Fonts are downloaded and checked when the extension is installed (internet needed); without a connection you can try again or install and download the font later. Invalid items (a font that does not exist, a damaged or missing file, a bad snippet) are skipped: the app lists them with the reason and never shows them later. If nothing valid is left, a limit is exceeded or a syntax mode name is taken, the extension is not installed. Nerd Fonts always come in the Mono version (icons as wide as a character) and are 1–3 MB each, Iosevka 13 MB; both names work, e.g. `Source Code Pro` and `SauceCodePro`.
 
@@ -74,7 +83,7 @@ Files not listed in the manifest are ignored. Google fonts are downloaded cut to
 ```
 
 - `background` and `colors.NULL` (plain text) are required, as `#RRGGBB`. Other tokens: `COMMENT1`–`4`, `KEYWORD1`–`4`, `LITERAL1`–`4`, `DIGIT`, `FUNCTION`, `INVALID`, `LABEL`, `MARKUP`, `OPERATOR`. A missing one uses its group (`COMMENT3` → `COMMENT1`), then `NULL`.
-- `fonts` lists names from the manifest or built-in fonts; the first available one is used.
+- `fonts` lists names from the manifest or built-in fonts; the first available one is used. `font` from the manifest comes before them.
 - `"readonly": true`: the theme can be selected, but not edited or used as a base for another one.
 
 #### Emmet snippets and code blocks – `snippets/*.json`, `blocks/*.json`
@@ -191,13 +200,16 @@ Najprościej: utwórz motywy, snippety i bloki w aplikacji, potem **Rozszerzenia
 | `name`, `author` | tak | tekst; razem identyfikują rozszerzenie, więc nie zmieniaj ich w aktualizacjach |
 | `version` | tak | np. `1.0`, `1.2.3`; wyższy numer to aktualizacja |
 | `description` | nie | jedno zdanie |
-| `themes`, `syntax` | co najmniej jedno z tych pięciu | nazwa widoczna w aplikacji → nazwa pliku w folderze |
-| `fonts` | | nazwa → plik albo czcionka do pobrania: `google:<Rodzina>[:<grubość 100–900>[:italic]]` z Google Fonts, `nerdfonts:<Rodzina>[:<grubość>[:italic]]` z [Nerd Fonts](https://www.nerdfonts.com) (od Code IDE 3.4.0) |
-| `snippets`, `blocks` | | lista nazw plików |
+| `themes`, `fonts`, `syntax`, `snippets`, `blocks` | co najmniej jedno | lista elementów: `name` – nazwa widoczna w aplikacji, `source` – nazwa pliku w folderze o tej samej nazwie |
+| `source` czcionki | | nazwa pliku, `@google/<Rodzina>[:<grubość 100–900>[:italic]]` z Google Fonts albo `@nerdfonts/<Rodzina>[:<grubość>[:italic]]` z [Nerd Fonts](https://www.nerdfonts.com) |
+| `font` motywu | nie | własna czcionka motywu, zapisana jak `source` czcionki. Używa jej tylko ten motyw i nie ma jej na listach czcionek. Czcionki dla wszystkich podaj w `fonts` |
+| `name` snippetów i bloków | nie | bez niej nazwą jest plik |
+
+Ten zapis wymaga Code IDE 3.5.0. Aplikacja i `sign.py` czytają też dawny (`"themes": { "Nazwa": "plik.json" }`, `"snippets": [ "plik.json" ]`, `google:…`, `nerdfonts:…`), ale nie mieszaj obu w jednym polu. Starsze wersje aplikacji nie czytają nowego, także ZIP-ów wyeksportowanych z 3.5.0.
 
 Pliki spoza manifestu są pomijane. Czcionki Google pobierają się przycięte do znaków używanych w kodzie (łacina, greka, cyrylica, symbole, ramki). Czcionki z Google Fonts i Nerd Fonts pobierają się i są sprawdzane przy instalacji (wymaga internetu); bez połączenia można ponowić albo zainstalować rozszerzenie i pobrać czcionkę później. Błędne elementy (nieistniejąca czcionka, uszkodzony albo brakujący plik, zły snippet) są pomijane: aplikacja wymienia je z powodem i nigdzie później nie pokazuje. Gdy nie zostaje nic poprawnego, przekroczony jest limit albo nazwa składni jest zajęta, rozszerzenie się nie instaluje. Czcionki Nerd Fonts są zawsze w odmianie Mono (ikony na szerokość znaku) i mają po 1–3 MB, Iosevka 13 MB; działają obie nazwy, np. `Source Code Pro` i `SauceCodePro`.
 
-- **Motyw**: wymagane `background` i `colors.NULL` (zwykły tekst) jako `#RRGGBB`. Pozostałe tokeny: `COMMENT1`–`4`, `KEYWORD1`–`4`, `LITERAL1`–`4`, `DIGIT`, `FUNCTION`, `INVALID`, `LABEL`, `MARKUP`, `OPERATOR`; brakujący bierze kolor grupy (`COMMENT3` → `COMMENT1`), potem `NULL`. `fonts` to nazwy z manifestu lub czcionki wbudowane; działa pierwsza dostępna. `"readonly": true`: motyw można wybrać, ale nie edytować ani użyć jako podstawy innego.
+- **Motyw**: wymagane `background` i `colors.NULL` (zwykły tekst) jako `#RRGGBB`. Pozostałe tokeny: `COMMENT1`–`4`, `KEYWORD1`–`4`, `LITERAL1`–`4`, `DIGIT`, `FUNCTION`, `INVALID`, `LABEL`, `MARKUP`, `OPERATOR`; brakujący bierze kolor grupy (`COMMENT3` → `COMMENT1`), potem `NULL`. `fonts` to nazwy z manifestu lub czcionki wbudowane; działa pierwsza dostępna, a `font` z manifestu jest przed nimi. `"readonly": true`: motyw można wybrać, ale nie edytować ani użyć jako podstawy innego.
 - **Snippety i bloki**: `snippets` → język → skrót → `body` i `group`; `groups` wymienia grupy języka. W blokach `*` to wszystkie języki. Treść snippetu Emmet to skrót Emmet (albo HTML), bloku – zwykły tekst. `${1:tekst}` to pole wypełniane Tabem, `${0}` końcowa pozycja kursora, `$1` powtarza pole 1. `<nazwa>` w skrócie to zmienna: wpisany tekst zastępuje `<nazwa>` w treści; `<<T>>` zostawia nawiasy ostre. `"readonly": true` we wpisie albo na początku pliku = tylko podgląd.
 - **Składnia**: tryb jEdit. Nazwa pliku to nazwa trybu; `filenameGlob` i `firstlineGlob` wybierają pliki, `lineComment` albo `commentStart` i `commentEnd` służą Ctrl+/. `DELEGATE="css::MAIN"` używa innego trybu; gdy go brakuje, rozszerzenie pozostaje wyłączone, dopóki go nie dodasz.
 - **Limity**: ZIP 32 MB (64 MB po rozpakowaniu, 500 plików); 32 motywy, 256 składni (32 przed 3.4.0), 10 plików czcionek po 5 MB; łącznie 300 snippetów i bloków (256 Ki znaków).

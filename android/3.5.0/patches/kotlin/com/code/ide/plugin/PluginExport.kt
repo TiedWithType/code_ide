@@ -34,7 +34,7 @@ object PluginExport {
 
     /** Oczyszczone pola; niepoprawne = [PluginError] `manifest_bad` z nazwą pola w `detail`. */
     fun header(name: String, author: String, version: String, description: String): PluginManifest = PluginManifest.parse(
-        PluginManifest(utf8(name), utf8(author), utf8(version), utf8(description), true, true, emptyMap(), emptyMap(), emptyMap(), listOf("x.json"), emptyList()).toJson())
+        PluginManifest(utf8(name), utf8(author), utf8(version), utf8(description), true, true, emptyMap(), emptyMap(), emptyMap(), mapOf("x.json" to "x.json"), emptyMap()).toJson())
 
     /**
      * Źródło czcionki z pola `fonts` motywu, w kolejności szukania jak w `FontUtils`: nazwa wbudowana (String), [GoogleFonts.Spec],
@@ -107,10 +107,10 @@ object PluginExport {
             syntax[modeNames.add(label(e.label, e.name), MAX_LABEL) { " ($it)" }] = "${e.name}.xml"
         }
 
-        fun snippets(data: SnippetData?, kind: String, folder: String): List<String> {
-            if (data == null || data.countKind(kind) == 0) return emptyList()
+        fun snippets(data: SnippetData?, kind: String, folder: String): Map<String, String> {
+            if (data == null || data.countKind(kind) == 0) return emptyMap()
             bytes("$folder/$folder.json", data.toJson(kind).toByteArray())
-            return listOf("$folder.json")
+            return mapOf("$folder.json" to "$folder.json")
         }
         val m = PluginManifest(head.name, head.author, head.version, head.description, true, true, themes, fonts, syntax,
             snippets(items.snippets, SnippetData.KIND_EMMET, "snippets"), snippets(items.blocks, SnippetData.KIND_TEXT, "blocks"))

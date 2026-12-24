@@ -3,22 +3,22 @@
   "author": "Code IDE",
   "version": "@VERSION@",
   "description": "embedded @THEMES@ editor themes (read-only)",
-  "canDelete": false,
+  "canRemove": false,
   "canDisable": false,
-  "themes": {
-    "Tokyo Night": "01.json",
-    "Material You": "02.json",
-    "Monokai Dark": "03.json",
-    "Candy One": "04.json",
-    "Material Design": "06.json",
-    "Catppuccin Mocha": "07.json",
-    "One Dark": "08.json",
-    "Nord": "09.json",
-    "Gruvbox Dark": "10.json",
-    "Synthwave 84": "11.json",
-    "Everforest Dark": "12.json",
-    "Pastel Dream": "13.json",
-    "Sakura Night": "14.json",
-    "Matcha Latte": "16.json"
-  }
+  "themes": [
+    { "name": "Tokyo Night", "source": "01.json" },
+    { "name": "Material You", "source": "02.json" },
+    { "name": "Monokai Dark", "source": "03.json" },
+    { "name": "Candy One", "source": "04.json" },
+    { "name": "Material Design", "source": "06.json" },
+    { "name": "Catppuccin Mocha", "source": "07.json" },
+    { "name": "One Dark", "source": "08.json" },
+    { "name": "Nord", "source": "09.json" },
+    { "name": "Gruvbox Dark", "source": "10.json" },
+    { "name": "Synthwave 84", "source": "11.json" },
+    { "name": "Everforest Dark", "source": "12.json" },
+    { "name": "Pastel Dream", "source": "13.json" },
+    { "name": "Sakura Night", "source": "14.json" },
+    { "name": "Matcha Latte", "source": "16.json" }
+  ]
 }

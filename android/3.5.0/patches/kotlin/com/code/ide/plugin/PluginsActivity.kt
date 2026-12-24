@@ -37,7 +37,12 @@ class PluginsActivity : PluginInstallActivity() {
         super.onCreate(state)
         title = when { legacy -> t("plugin_legacy"); id != null -> Plugins.store(this).find(id!!)?.manifest?.name; else -> t("plugins_title") }
         showList()
+        // ta sama lista: tylko przełączniki i opisy (przebudowa ucięłaby animację)
+        Plugins.watch(this) { if (id == null && !legacy && toggled() == toggles.keys) refreshToggles() else rebuild() }
     }
+
+    /** Rozszerzenia z przełącznikiem. */
+    private fun toggled() = Plugins.store(this).list().filter { it.flags.canDisable }.mapTo(HashSet()) { it.id }
 
     override fun rebuild() {
         if (!legacy) catalogsReady()   // lista nie czeka: aktualizacje dochodzą po odczycie spisów
@@ -73,12 +78,12 @@ class PluginsActivity : PluginInstallActivity() {
     }
 
     /** Dlaczego włączony plugin nie działa; null – działa albo wyłączony ręcznie. */
-    private fun reason(p: PluginStore.Plugin): String? = p.missing.takeIf { it.isNotEmpty() }?.let { t("plugins_missing", it.sorted().joinToString()) }
+    private fun reason(p: PluginStore.Plugin): String? = p.flags.missing.takeIf { it.isNotEmpty() }?.let { t("plugins_missing", it.sorted().joinToString()) }
 
     /** Jedyne miejsce z przełącznikiem; plugin, którego nie da się wyłączyć, ma sam opis. */
     private fun pluginRow(p: PluginStore.Plugin, info: String, click: () -> Unit) {
-        val switch = if (p.manifest.canDisable) toggle(p) else null
-        val row = ListRows.row(this, icon(p.content.counts.filterValues { it > 0 }.keys), p.manifest.name, reason(p) ?: info, switch, click = click)
+        val switch = if (p.flags.canDisable) toggle(p) else null
+        val row = ListRows.row(this, icon(p.flags.types), p.manifest.name, reason(p) ?: info, switch, click = click)
         if (switch != null) toggles[p.id] = Toggle(row, switch, info)
         list.addView(row.view)
     }
@@ -89,16 +94,16 @@ class PluginsActivity : PluginInstallActivity() {
             val sub = reason(p) ?: r.info
             r.row.sub.text = sub
             r.row.sub.visibility = if (sub.isEmpty()) View.GONE else View.VISIBLE
-            r.switch.isChecked = p.state.enabled
+            r.switch.isChecked = p.flags.enabled
         }
     }
 
     private fun toggle(p: PluginStore.Plugin): Switch = AppUi.switch(this).apply {
-        isChecked = p.state.enabled
+        isChecked = p.flags.enabled
         contentDescription = p.manifest.name
         setOnCheckedChangeListener { _, on ->
             val lost = if (on) emptyList() else Plugins.store(context).dependents(p.id)
-            if (on == Plugins.store(context).find(p.id)?.state?.enabled) return@setOnCheckedChangeListener
+            if (on == Plugins.store(context).find(p.id)?.flags?.enabled) return@setOnCheckedChangeListener
             if (lost.isEmpty()) setEnabled(p, on)
             else ask(AppUi.title(AlertDialog.Builder(this@PluginsActivity), t("plugins_disable_title", p.manifest.name))
                 .setMessage(alsoOff(lost))
@@ -108,43 +113,44 @@ class PluginsActivity : PluginInstallActivity() {
         }
     }
 
-    private fun setEnabled(p: PluginStore.Plugin, on: Boolean) = change(::refreshToggles) { Plugins.setEnabled(this, p.id, on) }
+    private fun setEnabled(p: PluginStore.Plugin, on: Boolean) = change({ if (!it) refreshToggles() }) { Plugins.setEnabled(this, p.id, on) }   // udaną ogłasza magazyn
 
-    /** Zmiana zapisywana na dysku; potem [show] – domyślnie lista od nowa (także po błędzie – przełącznik wraca). */
-    private fun change(show: () -> Unit = ::rebuild, work: () -> Unit) {
-        try { work() } catch (e: IOException) { AppLog.e("CodeIDE", "pluginy", e); toast(t("plugins_save_failed")) }
-        list.post { if (!isFinishing && !isDestroyed) show() }
+    /** Zmiana zapisywana na dysku; potem [after] dostaje, czy się udała (po błędzie przełącznik wraca). */
+    private fun change(after: (Boolean) -> Unit, work: () -> Unit) {
+        val ok = try { work(); true } catch (e: IOException) { AppLog.e("CodeIDE", "pluginy", e); toast(t("plugins_save_failed")); false }
+        list.post { if (!isFinishing && !isDestroyed) after(ok) }
     }
 
     // --- szczegóły --------------------------------------------------------------------------------------------
 
     private fun details(p: PluginStore.Plugin) {
         val m = p.manifest
-        row(icon(p.content.counts.filterValues { it > 0 }.keys), t("plugins_version", m.version), m.author + if (p.builtin) " · " + t("plugins_integrated") else "")
+        row(icon(p.flags.types), t("plugins_version", m.version), m.author + if (p.flags.builtin) " · " + t("plugins_integrated") else "")
         PluginRepos.updates(this)[p.id]?.let { row("ic_sheet_update", t("catalog_update_to", it.version), t("catalog_update_open")) { PluginCatalogActivity.open(this, m.name) } }
         if (m.description.isNotEmpty()) list.addView(ListRows.note(this, m.description))
         reason(p)?.let { list.addView(ListRows.note(this, it)) }
-        if (m.canDelete && !p.builtin) list.addView(Ui.button(this, t("plugins_remove"), AppUi.BTN_DESTRUCTIVE) { confirmRemove(p) },
+        if (p.flags.canRemove) list.addView(Ui.button(this, t("plugins_remove"), AppUi.BTN_DESTRUCTIVE) { confirmRemove(p) },
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, dp(14), 0, 0) })
         section("themes", p.themes().keys.map { it to null })
-        section("fonts", m.fonts.keys.map { it to null })   // skąd są, mówi opis rozszerzenia
+        section("fonts", m.publicFonts.keys.map { it to null })   // skąd są, mówi opis rozszerzenia
         section("syntax", p.content.modes.map { (name, label) ->
             val g = p.content.globs[name]
             label to listOf(name, g?.first.orEmpty(), g?.second.orEmpty()).filter { it.isNotEmpty() }.joinToString(" · ")
         })
-        snippets("snippets", p.current, SnippetData.KIND_EMMET)
-        snippets("blocks", p.current, SnippetData.KIND_TEXT)
+        snippets("snippets", p.current, SnippetData.KIND_EMMET, m.snippets)
+        snippets("blocks", p.current, SnippetData.KIND_TEXT, m.blocks)
     }
 
-    private fun section(type: String, items: List<Pair<String, String?>>) {
+    private fun section(type: String, items: List<Pair<String, String?>>, note: String = "") {
         if (items.isEmpty()) return
         header("plugins_$type")
+        if (note.isNotEmpty()) list.addView(ListRows.note(this, note))
         for ((name, sub) in items) row(typeIcon(type), name, sub)
     }
 
-    /** Jeden wiersz na język z liczbą wpisów. */
-    private fun snippets(type: String, d: SnippetData, kind: String) = section(type,
-        SnippetText.languages(this, d.languages(kind)).map { (mode, label) -> label to SnippetText.summary(this, d.count(mode, kind, null), d.sections(mode, kind).size) })
+    /** Jeden wiersz na język z liczbą wpisów; nad nimi nazwy, które autor nadał plikom [files]. */
+    private fun snippets(type: String, d: SnippetData, kind: String, files: Map<String, String>) = section(type,
+        SnippetText.languages(this, d.languages(kind)).map { (mode, label) -> label to SnippetText.summary(this, d.count(mode, kind, null), d.sections(mode, kind).size) }, files.filter { (name, file) -> name != file }.keys.joinToString(" · "))
 
     private fun confirmRemove(p: PluginStore.Plugin) {
         dialog = AppUi.confirmDelete(this, t("plugins_remove"),
@@ -171,7 +177,7 @@ class PluginsActivity : PluginInstallActivity() {
 
     private fun removeButton(name: String, lost: List<PluginStore.Plugin>, remove: () -> Unit) =
         ListRows.iconButton(this, "ic_assist_close", t("plugins_item_remove_title", name)) {
-            dialog = AppUi.confirmDelete(this, t("plugins_remove_yes"), if (lost.isEmpty()) null else alsoOff(lost)) { change(work = remove) }
+            dialog = AppUi.confirmDelete(this, t("plugins_remove_yes"), if (lost.isEmpty()) null else alsoOff(lost)) { change({ rebuild() }, remove) }
         }
 
     override fun onPicked(request: Int, uri: Uri) {

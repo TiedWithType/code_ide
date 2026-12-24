@@ -18,7 +18,6 @@ import com.code.ide.theme.ThemeCard
 import com.code.ide.theme.ThemeIO
 import com.code.ide.theme.ThemeFonts
 import com.code.ide.theme.ThemeRef
-import com.code.ide.util.CustomFonts
 import com.code.ide.util.FontUtils
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.BackHook
@@ -51,6 +50,7 @@ open class ThemePreferences : Screen() {
             mode == EDIT && ref != null -> openTheme(ref)
             else -> showThemes()
         }
+        if (mode != CREATE) Plugins.watch(this) { if (theme == null) showThemes() }   // otwarty edytor zostaje
     }
 
     // otwarty motyw przetrwa odtworzenie aktywności
@@ -198,47 +198,40 @@ open class ThemePreferences : Screen() {
     }
 
     /**
-     * TFONT1: wybór czcionki motywu – czcionki motywu „(motyw)”, ogólnodostępne (pluginy, „Własne czcionki”; wybór nie dopisuje ich
-     * do czcionek motywu), „Przywróć domyślną” (czcionka edytora). Pliki czcionek dodaje tylko plugin.
+     * TFONT1: wybór czcionki motywu – czcionka edytora, czcionki motywu „(motyw)” i dostępne wszędzie (wybór nie dopisuje ich do czcionek motywu).
+     * Pliki czcionek dodaje tylko plugin.
      */
     private fun chooseFont(theme: Theme, done: (CharSequence) -> Unit) {
         prefetch(theme.getFonts())   // dociągnięcie brakujących (pojawią się po ponownym otwarciu okna)
         val c = fontChoices(theme)
-        AppUi.pick(this, t("theme_font"), c.labels, c.used) { which ->
-            theme.setFonts(c.choose(which))
+        c.picker.show(c.used) { value ->
+            if (this.theme !== theme || isDestroyed) return@show   // czcionka pobrana już po zamknięciu edytora
+            theme.setFonts(ThemeFonts.choose(theme.getFonts(), value, c.shared))
             dirty = true
             themeEditor?.refresh()
             done(fontChoices(theme).shown())
         }
     }
 
-    /** Pozycje okna wyboru czcionki; [used] = bieżąca (−1, gdy czcionki motywu nie da się użyć). */
-    private inner class FontChoices(val labels: List<CharSequence>, val used: Int, val choose: (Int) -> List<String>) {
-        /** Tekst pola; ostatnia pozycja to czcionka edytora. */
-        fun shown(): CharSequence = labels.getOrNull(used)?.takeIf { used < labels.size - 1 } ?: t("theme_font_editor")
+    /** [used] = bieżąca czcionka (null – czcionka edytora, też gdy czcionki motywu nie da się użyć). */
+    private class FontChoices(val picker: FontPicker, val used: String?, val shared: (String) -> Boolean) {
+        fun shown(): CharSequence = picker.shown(used)
     }
 
     private fun fontChoices(theme: Theme): FontChoices {
         val fonts = theme.getFonts()
         val declared = ThemeFonts.entries(fonts)
-        val owned = ThemeFonts.allOwned(this)
-        val public = CustomFonts.list(this).filter { it !in owned }.map { CustomFonts.PREFIX + it } + Plugins.fonts(this).map { it.value }
-        fun shared(entry: String) = ThemeFonts.shared(entry, public) { Plugins.fontNamed(this, it) }
+        val public = FontPicker.shared(this, except = ThemeFonts.allOwned(this))
+        val values = public.mapNotNull { it.value }
+        fun shared(entry: String) = ThemeFonts.shared(entry, values) { Plugins.fontNamed(this, it) }
         // na liście tylko czcionki motywu, których można użyć: niepobrane (Google) i nieistniejące wpisy są ukryte
         val own = declared.filter { shared(it) == null }.filter { entry ->
             FontUtils.spec(this, entry)?.let { com.code.ide.util.GoogleFonts.typeface(this, it) != null }
                 ?: (FontUtils.themeTypeface(this, listOf(entry)) != null)
         }
-        val suffix = t("theme_font_theme_suffix")
-        // stała kolejność w oknie (wybór przesuwa wpis na początek listy motywu, ale nie w oknie): wg etykiety
-        val ownSorted = own.sortedBy { ThemeFonts.label(it).lowercase() }
-        val publicSorted = public.sortedBy { ThemeFonts.label(it).lowercase() }
-        fun named(text: String, value: String) = AppUi.inFace(text, FontUtils.themeTypeface(this, listOf(value)))
-        val labels = ownSorted.map { named(ThemeFonts.label(it) + " " + suffix, it) } + publicSorted.map { named(ThemeFonts.label(it), it) } +
-            t("theme_font_default")
-        val values: List<String?> = ownSorted + publicSorted + listOf(null)
         val used = if (ThemeFonts.usesEditorFont(fonts)) null else declared.firstNotNullOfOrNull { shared(it) ?: it.takeIf { e -> e in own } }
-        return FontChoices(labels, values.indexOf(used)) { which -> ThemeFonts.choose(fonts, values[which]) { shared(it) != null } }
+        return FontChoices(FontPicker(this, t("theme_font"), FontPicker.Item(null, t("theme_font_editor")),
+            own.map { FontPicker.Item(it, ThemeFonts.label(it), " " + t("theme_font_theme_suffix")) } + public), used) { shared(it) != null }
     }
 
     // usunięcie motywu wymaga potwierdzenia

@@ -1,28 +1,28 @@
 {
  "name": "Theme Collection",
  "author": "Code IDE",
- "version": "1.1",
+ "version": "1.2",
  "description": "17 dark themes, one with its own font (Fira Code)",
- "themes": {
-  "Arctic Dusk": "arctic-dusk.json",
-  "Aurora Bloom": "aurora-bloom.json",
-  "Blueberry Milk": "blueberry-milk.json",
-  "Cotton Candy": "cotton-candy.json",
-  "Deep Lagoon": "deep-lagoon.json",
-  "Ember Forge": "ember-forge.json",
-  "Espresso": "espresso.json",
-  "Fira Night": "fira-night.json",
-  "Graphite Amber": "graphite-amber.json",
-  "Material Deep Purple": "material-deep-purple.json",
-  "Midnight Ink": "midnight-ink.json",
-  "Moss & Stone": "moss-and-stone.json",
-  "Moss Terminal": "moss-terminal.json",
-  "Neon Arcade": "neon-arcade.json",
-  "Nordlicht": "nordlicht.json",
-  "Plex Dusk": "plex-dusk.json",
-  "Sakura Ink": "sakura-ink.json"
- },
- "fonts": {
-  "Fira Code 500": "google:Fira Code:500"
- }
+ "themes": [
+  { "name": "Arctic Dusk", "source": "arctic-dusk.json" },
+  { "name": "Aurora Bloom", "source": "aurora-bloom.json" },
+  { "name": "Blueberry Milk", "source": "blueberry-milk.json" },
+  { "name": "Cotton Candy", "source": "cotton-candy.json" },
+  { "name": "Deep Lagoon", "source": "deep-lagoon.json" },
+  { "name": "Ember Forge", "source": "ember-forge.json" },
+  { "name": "Espresso", "source": "espresso.json" },
+  { "name": "Fira Night", "source": "fira-night.json" },
+  { "name": "Graphite Amber", "source": "graphite-amber.json" },
+  { "name": "Material Deep Purple", "source": "material-deep-purple.json" },
+  { "name": "Midnight Ink", "source": "midnight-ink.json" },
+  { "name": "Moss & Stone", "source": "moss-and-stone.json" },
+  { "name": "Moss Terminal", "source": "moss-terminal.json" },
+  { "name": "Neon Arcade", "source": "neon-arcade.json" },
+  { "name": "Nordlicht", "source": "nordlicht.json" },
+  { "name": "Plex Dusk", "source": "plex-dusk.json" },
+  { "name": "Sakura Ink", "source": "sakura-ink.json" }
+ ],
+ "fonts": [
+  { "name": "Fira Code 500", "source": "@google/Fira Code:500" }
+ ]
 }

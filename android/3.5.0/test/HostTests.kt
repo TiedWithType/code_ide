@@ -339,7 +339,7 @@ fun repoPlugins() {
         }
     }
     // pole tylko dla pluginów z APK: ani dokumentacja, ani pluginy repozytorium go nie podają
-    for (f in root.walk().filter { it.isFile && it.extension in setOf("md", "json") }) check("extensions/${f.name}: bez pól wewnętrznych", !f.readText().let { t -> listOf("integrated", "canDelete", "canDisable").any { it in t } })
+    for (f in root.walk().filter { it.isFile && it.extension in setOf("md", "json") }) check("extensions/${f.name}: bez pól wewnętrznych", !f.readText().let { t -> listOf("integrated", "canRemove", "canDelete", "canDisable").any { it in t } })
 }
 
 /** SIZE-STR: assets/texts – nazwy i napisy w tej samej kolejności, puste i wielowierszowe bez zmian, różna liczba = błąd. */

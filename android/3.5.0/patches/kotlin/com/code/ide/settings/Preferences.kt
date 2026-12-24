@@ -26,7 +26,6 @@ import com.code.ide.editor.EditorKeys
 import com.code.ide.help.HelpPageViewer
 import com.code.ide.plugin.Plugins
 import com.code.ide.plugin.PluginsActivity
-import com.code.ide.util.CustomFonts
 import com.code.ide.util.FontTypes
 import com.code.ide.util.FontUtils
 import com.code.ide.ui.AppUi
@@ -62,6 +61,7 @@ class Preferences : Screen() {
             descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
         }
         showList()
+        if (page == APPEARANCE) com.code.ide.plugin.Plugins.watch(this, ::rebuild)   // lista czcionek
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
             WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
     }
@@ -155,23 +155,14 @@ class Preferences : Screen() {
         header("pref_font_face")
         // Czcionka edytora
         FontUtils.selected(this)   // nazwa z 2.x („DM Mono”) → czcionka z pluginu
-        val custom = CustomFonts.list(this)
-        val plugin = Plugins.fonts(this)
-        val labels = listOf(t("font_system")) + FontUtils.builtinNames(this) + plugin.map { it.label } + custom.map { CustomFonts.label(it) }
-        val values = listOf(FontTypes.DroidSans) + FontUtils.builtinNames(this) + plugin.map { it.value } + custom.map { CustomFonts.PREFIX + it }
-        fun current() = values.indexOf(prefs.getString("fontFace", FontTypes.DroidSans)).coerceAtLeast(0)
-        fun named(i: Int) = AppUi.inFace(labels[i], FontUtils.getTypeface(this, values[i]))
+        val fonts = FontPicker(this, t("pref_select_font_face"), FontPicker.Item(FontTypes.DroidSans, t("font_system")), FontPicker.shared(this))
+        fun current() = prefs.getString("fontFace", FontTypes.DroidSans)
         lateinit var row: ListRows.Row
-        var pending = -1   // ostatnio wybrana pozycja (czeka na pobranie czcionki)
-        row = row("ic_set_font", t("pref_font_family"), labels[current()]) {
-            AppUi.pick(this, t("pref_select_font_face"), labels.indices.map { named(it) }, current()) { i ->
-                pending = i
-                fun apply() { prefs.edit().putString("fontFace", values[i]).apply(); row.sub.text = named(i) }
-                // FONT2: czcionka do pobrania – zapis po pobraniu, o ile w tym czasie nie wybrano innej (AUD2.3-1)
-                if (!com.code.ide.util.GoogleFonts.gate(this, values[i]) { ok -> if (ok && pending == i) apply() }) apply()
-            }
+        row = row("ic_set_font", t("pref_font_family"), "") {
+            fonts.show(current()) { prefs.edit().putString("fontFace", it).apply(); row.sub.text = fonts.shown(it) }
         }
-        row.sub.text = named(current())
+        row.sub.text = fonts.shown(current())
+        row.sub.visibility = View.VISIBLE
         number(FontUtils.SIZE_KEY, FontUtils.SIZE_DEFAULT, "pref_font_size", "pref_select_font_size", icon = "ic_set_font_size", note = "4–72 sp")
         header("pref_group_screen")
         switch("ic_set_count", "infoPanel", false, "pref_info_panel", "pref_info_panel_active", "pref_info_panel_inactive")

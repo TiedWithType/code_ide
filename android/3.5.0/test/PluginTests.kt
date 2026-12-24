@@ -22,6 +22,15 @@ private val BLOCKS = """{"format":"code-blocks","version":3,"snippets":{"kotlin"
 
 private val SAMPLE = """{
  "author": "TiedWithType", "version": "0.1", "name": "Demo plugin", "description": "example plugin for tests",
+ "themes": [ { "name": "Demo Theme", "source": "demo_theme.json" } ],
+ "fonts": [ { "name": "Fira Code", "source": "fira code.ttf" }, { "name": "DM Mono", "source": "@google/ DM Mono :400" } ],
+ "syntax": [ { "name": "Manifest", "source": "manifest.xml" } ],
+ "snippets": [ { "name": "Moje", "source": "custom_snippets.json" } ], "blocks": [ { "source": "custom_blocks.json" } ]
+}"""
+
+/** Zapis do 3.4.0. */
+private val OLD = """{
+ "author": "TiedWithType", "version": "0.1", "name": "Demo plugin", "description": "example plugin for tests",
  "themes": { "Demo Theme": "demo_theme.json" },
  "fonts": { "Fira Code": "fira code.ttf", "DM Mono": "google: DM Mono :400" },
  "syntax": { "Manifest": "manifest.xml" },
@@ -92,7 +101,7 @@ private fun manifestError(json: String, trusted: Boolean = false): String? =
 private fun manifestTests() {
     val m = PluginManifest.parse(SAMPLE)
     eq("PLUG: przykład – nagłówek", listOf(m.name, m.author, m.version, m.description), listOf("Demo plugin", "TiedWithType", "0.1", "example plugin for tests"))
-    eq("PLUG: przykład – czcionka google bez zmian", m.fonts["DM Mono"], "google: DM Mono :400")
+    eq("PLUG: przykład – czcionka google jako wpis", m.fonts["DM Mono"], "google: DM Mono :400")
     eq("PLUG: przykład – pliki", m.files().toSet(), setOf("themes/demo_theme.json", "fonts/fira code.ttf", "syntax/manifest.xml",
         "snippets/custom_snippets.json", "blocks/custom_blocks.json"))
     check("PLUG: id bezpieczne", Regex("[a-z0-9][a-z0-9-]*-[0-9a-f]{8}").matches(m.id)) { m.id }
@@ -105,8 +114,19 @@ private fun manifestTests() {
     val round = PluginManifest.parse(m.toJson())
     eq("PLUG: toJson round-trip", listOf(round.id, round.version, round.themes, round.fonts, round.syntax, round.snippets, round.blocks),
         listOf(m.id, m.version, m.themes, m.fonts, m.syntax, m.snippets, m.blocks))
+    val old = PluginManifest.parse(OLD)
+    eq("EXT-MANIFEST2: dawny zapis = nowy", listOf(old.id, old.themes, old.fonts, old.syntax, old.files(), old.snippets), listOf(m.id, m.themes, m.fonts, m.syntax, m.files(), mapOf("custom_snippets.json" to "custom_snippets.json")))
+    eq("EXT-MANIFEST2: nazwy snippetów", listOf(m.snippets, m.blocks), listOf(mapOf("Moje" to "custom_snippets.json"), mapOf("custom_blocks.json" to "custom_blocks.json")))
+    val own = PluginManifest.parse(manifest(""""fonts":[{"name":"Moja","source":"@google/Lora"}],"themes":[{"name":"A","source":"a.json","font":"@Google/Fira Code:500"},
+        {"name":"B","source":"b.json","font":"@google/Lora"},{"name":"C","source":"c.json","font":"c.ttf"},{"name":"D","source":"d.json","font":"@nerdfonts/Hack"}]"""))
+    eq("EXT-MANIFEST2: czcionka motywu ukryta, publiczna użyta ponownie", listOf(own.publicFonts, own.themeFonts, own.fonts - "Moja"), listOf(mapOf("Moja" to "google:Lora"),
+        mapOf("A" to "Fira Code 500", "B" to "Moja", "C" to "c", "D" to own.themeFonts["D"]), mapOf("Fira Code 500" to "google:Fira Code:500", "c" to "c.ttf", own.themeFonts["D"] to "nerdfonts:Hack")))
+    check("EXT-MANIFEST2: plik czcionki motywu", "fonts/c.ttf" in own.files())
+    PluginManifest.parse(own.toJson()).let { eq("EXT-MANIFEST2: zapis i odczyt", listOf(it.fonts, it.hidden, it.themeFonts), listOf(own.fonts, own.hidden, own.themeFonts)) }
+    check("EXT-MANIFEST2: zapis bez ucieczek", "\"@google/Fira Code:500\"" in own.toJson()) { own.toJson() }
+    own.without(setOf("themes/A", "fonts/c", "themes/B")).let { eq("EXT-MANIFEST2: czcionka znika z motywem", listOf(it.fonts.keys, it.themeFonts.keys, it.themes.keys), listOf(setOf("Moja", own.themeFonts["D"]), setOf("D"), setOf("C", "D"))) }
     val min = PluginManifest.parse(manifest(""""snippets":["a.json"],"nieznane":{"x":1}""")).toJson()
-    check("PLUG: toJson bez pustych pól", listOf("themes", "fonts", "syntax", "blocks", "description", "canDelete", "canDisable", "nieznane").none { "\"$it\"" in min } && "\n" in min) { min }
+    check("PLUG: toJson bez pustych pól", listOf("themes", "fonts", "syntax", "blocks", "description", "canRemove", "canDisable", "name\": \"a", "nieznane").none { "\"$it\"" in min } && "\n" in min) { min }
     eq("PLUG: wersja liczbowa", PluginManifest.parse(manifest(""""snippets":["a.json"]""", """"name":"n","author":"a","version":0.5""")).version, "0.5")
     eq("PLUG: właściwy folder w nazwie usuwany", PluginManifest.parse(manifest(""""themes":{"T":"themes/x.json"}""")).themes["T"], "x.json")
     val dirty = PluginManifest.parse("""{"name":" a\u202Eb\u0007 ","author":"\u2066x\u2069","version":"1","description":"l1\nl2","snippets":["a.json"]}""")
@@ -122,7 +142,9 @@ private fun manifestTests() {
     eq("PLUG: za długi opis", manifestError(manifest("""$s,"description":"${"x".repeat(501)}"""")), "manifest_bad:description")
     for ((field, extra) in listOf("themes" to """"themes":["a.json"]""", "fonts" to """"fonts":{"A":1}""", "syntax" to """"syntax":"a.xml"""",
         "snippets" to """"snippets":{"a":"a.json"}""", "blocks" to """"blocks":[1]""", "themes" to """"themes":{"${"x".repeat(81)}":"a.json"}""",
-        "themes" to """"themes":{" ":"a.json"}""", "themes" to """"themes":{"A":"a.json","A ":"b.json"}""", "snippets" to """"snippets":["a.json","a.json"]"""))
+        "themes" to """"themes":{" ":"a.json"}""", "themes" to """"themes":{"A":"a.json","A ":"b.json"}""", "snippets" to """"snippets":["a.json","a.json"]""",
+        "themes" to """"themes":[{"source":"a.json"}]""", "themes" to """"themes":[{"name":"A"}]""", "themes" to """"themes":[{"name":"A","source":"a.json","font":1}]""",
+        "blocks" to """"blocks":[{"name":"A","source":"a.json"},{"name":"B","source":"a.json"}]""", "syntax" to """"syntax":[{"name":"A","source":"a.xml"},{"name":"A","source":"b.xml"}]"""))
         eq("PLUG: zły typ lub wpis $field", manifestError(manifest(extra)), "manifest_bad:$field")
     eq("PLUG: pusty", manifestError(manifest(""""themes":{},"snippets":[]""")), "manifest_empty:")
     for (bad in listOf("../a.json", "a/b.json", "a\\\\b.json", ".a.json", "a..json", "fonts/a.json", "themes/../a.json", "/a.json", "", "a\\u0001.json", "x".repeat(96) + ".json"))
@@ -133,12 +155,12 @@ private fun manifestTests() {
     eq("PLUG: błędne wpisy czcionek", PluginArchive.badFonts(PluginManifest.parse(manifest(""""fonts":{"A":"nerdfonts:a/b","B":"google:X:450","C":"nerdfonts:Nie Ma","D":"nerdfonts:Hack:500","E":"nerdfonts:Hack:700","F":"google:Nie Ma","G":"a.ttf"}"""))).mapValues { it.value.key },
         mapOf("A" to "font_google", "B" to "font_google", "C" to "font_missing", "D" to "font_variant"))
 
-    fun flags(json: String, trusted: Boolean) = PluginManifest.parse(manifest("$s$json"), trusted).run { canDelete to canDisable }
-    val off = ""","canDelete":false,"canDisable":false"""
-    eq("PLUG: canDelete/canDisable z obcego ZIP ignorowane", flags(off, false), true to true)
-    eq("PLUG: canDelete/canDisable zaufane", listOf(flags(off, true), flags(""","canDisable":false""", true), flags("", true)), listOf(false to false, true to false, true to true))
-    eq("PLUG: canDelete zły typ zaufany", manifestError(manifest("""$s,"canDelete":"nie""""), true), "manifest_bad:canDelete")
-    check("PLUG: canDelete zły typ obcy", manifestError(manifest("""$s,"canDelete":"nie"""")) == null)
+    fun flags(json: String, trusted: Boolean) = PluginManifest.parse(manifest("$s$json"), trusted).run { canRemove to canDisable }
+    val off = ""","canRemove":false,"canDisable":false"""
+    eq("PLUG: canRemove/canDisable z obcego ZIP ignorowane", flags(off, false), true to true)
+    eq("PLUG: canRemove/canDisable zaufane", listOf(flags(off, true), flags(""","canDisable":false""", true), flags("", true)), listOf(false to false, true to false, true to true))
+    eq("PLUG: canRemove zły typ zaufany", manifestError(manifest("""$s,"canRemove":"nie""""), true), "manifest_bad:canRemove")
+    check("PLUG: canRemove zły typ obcy", manifestError(manifest("""$s,"canRemove":"nie"""")) == null)
 
     val v = PluginManifest.Companion::compareVersions
     for ((a, b) in listOf("0.10" to "0.9", "1.0" to "1.0-beta", "1.0-beta" to "0.9", "1.0-beta10" to "1.0-beta9", "1.0-rc" to "1.0-beta",
@@ -233,6 +255,9 @@ private fun contentTests() {
     skips("PLUG: zły motyw", demo(theme to "{}"), "themes/Demo Theme" to "theme_bad")
     fails("PLUG: jedyny motyw zły", "theme_bad", only(""""themes":{"T":"t.json"}""", "themes/t.json" to "{}"), file = "themes/t.json")
     skips("PLUG: czcionka motywu spoza listy", demo(theme to THEME.replace("\"Mono\"", "\"Obca\"")), "fonts/Obca" to "font_unknown") { check("PLUG: motyw bez obcej czcionki", it.themes.values.single().fonts.let { f -> f.isNotEmpty() && "Obca" !in f }) }
+    fun own(font: String) = demo("manifest.json" to SAMPLE.replace("\"demo_theme.json\"", "\"demo_theme.json\", \"font\": \"$font\""))
+    skips("EXT-MANIFEST2: własna czcionka motywu pierwsza, poza licznikiem", own("@google/Lora")) { eq("EXT-MANIFEST2: motyw i licznik", listOf(it.themes.values.single().fonts.first(), it.counts["fonts"], it.manifest.hidden), listOf("Lora", 2, setOf("Lora"))) }
+    skips("EXT-MANIFEST2: brak czcionki motywu", own("@nerdfonts/Nie Ma"), "fonts/Nie Ma" to "font_missing") { check("EXT-MANIFEST2: motyw zostaje bez niej", "Nie Ma" !in it.themes.values.single().fonts && it.manifest.hidden.isEmpty()) }
     skips("PLUG: czcionka motywu – dokładna nazwa", demo(theme to THEME.replace("Fira Code", "fira code")), "fonts/fira code" to "font_unknown")
     skips("PLUG: zła czcionka", demo("fonts/fira code.ttf" to "nie czcionka"), "fonts/Fira Code" to "font_bad") {
         eq("PLUG: zła czcionka – licznik i lista", it.counts["fonts"] to it.manifest.fonts.keys.toList(), 1 to listOf("DM Mono"))
@@ -253,7 +278,7 @@ private fun contentTests() {
     fails("PLUG: nazwa powtórzona", "mode_duplicate", mode("a b.xml", "a-b.xml"))
     fails("PLUG: ten sam plik dwa razy", "mode_duplicate", only(""""syntax":{"A":"a.xml","B":"a.xml"}""", "syntax/a.xml" to MODE))
     fails("PLUG: nazwa trybu z samych znaków", "name_bad", mode("ążź.xml"))
-    skips("PLUG: złe snippety", demo("snippets/custom_snippets.json" to "nie json"), "snippets/custom_snippets.json" to "snippets_bad")
+    skips("PLUG: złe snippety", demo("snippets/custom_snippets.json" to "nie json"), "snippets/Moje" to "snippets_bad")
     skips("PLUG: błędny wpis bloków", demo("blocks/custom_blocks.json" to BLOCKS.replace("\"main\"", "\"ma in\"")), "blocks/custom_blocks.json#" to "snippets_bad")
 
     fun many(n: Int) = """{"snippets":{"html":{${(1..n).joinToString(",") { "\"s$it\":\"x\"" }}}}}"""

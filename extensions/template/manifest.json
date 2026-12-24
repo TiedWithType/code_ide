@@ -1,21 +1,22 @@
 {
- "name": "Plugin Name",
+ "name": "Extension Name",
  "author": "Author Name",
  "version": "0.1",
  "description": "Placeholder description: what the extension adds",
- "themes": {
-  "Placeholder Theme": "placeholder.json"
- },
- "fonts": {
-  "Placeholder Font": "google:Fira Code:400"
- },
- "syntax": {
-  "Placeholder Language": "placeholder.xml"
- },
+ "themes": [
+  { "name": "Placeholder Theme", "source": "placeholder.json" },
+  { "name": "Placeholder Theme + own font", "source": "placeholder-font.json", "font": "@google/JetBrains Mono:500" }
+ ],
+ "fonts": [
+  { "name": "Placeholder Font", "source": "@google/Fira Code:400" }
+ ],
+ "syntax": [
+  { "name": "Placeholder Language", "source": "placeholder.xml" }
+ ],
  "snippets": [
-  "emmet.json"
+  { "name": "Emmet", "source": "emmet.json" }
  ],
  "blocks": [
-  "code-blocks.json"
+  { "name": "Code blocks", "source": "code-blocks.json" }
  ]
 }

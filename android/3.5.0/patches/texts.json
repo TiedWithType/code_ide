@@ -583,7 +583,6 @@
  "theme_export_error": ["Could not save the theme file", "Nie udało się zapisać pliku motywu"],
  "theme_font": ["Font", "Czcionka"],
  "theme_font_editor": ["Default", "Domyślna"],
- "theme_font_default": ["Restore default (editor font)", "Przywróć domyślną (czcionka edytora)"],
  "theme_font_theme_suffix": ["(theme)", "(motyw)"],
  "theme_group_base": ["Background & text", "Tło i tekst"],
  "theme_group_comments": ["Comments", "Komentarze"],

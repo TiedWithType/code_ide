@@ -119,8 +119,8 @@ def all_modes(repo, out):
     from xml.sax.saxutils import quoteattr
     import json
     shutil.copytree(repo/'assets/syntax/modes', out); rows = ''
-    for d, label, f in [(d, *i) for d in (repo/'extensions/syntax/base-syntax', repo/'extensions/syntax/extra-syntax')
-                        for i in json.loads((d/'manifest.json').read_text(encoding='utf-8'))['syntax'].items()]:
+    for d, label, f in [(d, i['name'], i['source']) for d in (repo/'extensions/syntax/base-syntax', repo/'extensions/syntax/extra-syntax')
+                        for i in json.loads((d/'manifest.json').read_text(encoding='utf-8'))['syntax']]:
         assert not (out/f).exists(), f
         shutil.copy(d/'syntax'/f, out/f)
         p = {x.get('NAME'): x.get('VALUE') for x in ET.parse(out/f).findall('PROPS/PROPERTY')}
@@ -197,8 +197,8 @@ def plugins_pack(R, repo):
     files = {}
     for d in sorted((repo/'assets/plugins').iterdir()):
         m = json.loads((d/'manifest.json').read_text(encoding='utf-8'))
-        assert m['canDelete'] is False and m['canDisable'] is False and m['author'] == 'Code IDE' and m['version'] == '@VERSION@', f'{d.name}: manifest'
-        listed = {f'themes/{f}' for f in m.get('themes', {}).values()}
+        assert m['canRemove'] is False and m['canDisable'] is False and m['author'] == 'Code IDE' and m['version'] == '@VERSION@', f'{d.name}: manifest'
+        listed = {f'themes/{f}' for f in (t['source'] for t in m.get('themes', []))}
         assert listed == {str(f.relative_to(d)) for f in d.rglob('*') if f.is_file()} - {'manifest.json'}, f'{d.name}: pliki spoza manifestu albo brak pliku'
         for f in ['manifest.json', *sorted(listed)]:
             files[f'{d.name}/{f}'] = json.dumps(json.loads((d/f).read_text(encoding='utf-8')), ensure_ascii=False, separators=(',', ':')).encode()

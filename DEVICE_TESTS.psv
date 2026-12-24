@@ -7,3 +7,9 @@
 6|ok|3.5.0|EXT-COUNT|Odmiana liczb: „1 repozytorium”, „5 rozszerzeń”; Szukaj i zamień → „Zamieniono 2 wystąpienia” / „5 wystąpień”
 7|ok|3.5.0|EXT-FONT|Ustawienia → Krój czcionki: na liście jest „Fira Code 500” z Theme Collection; po wybraniu działa w edytorze
 8|ok|3.5.0|EXT-FONT|Edytor motywu → Czcionka: „Fira Code 500” jest na liście raz, także we własnym motywie zrobionym z Fira Night
+9|n|3.5.0|EXT-MANIFEST2|Po aktualizacji aplikacji rozszerzenia zainstalowane wcześniej działają: motywy, składnie, snippety, czcionki
+10|n|3.5.0|EXT-MANIFEST2|Eksportuj jako rozszerzenie i import tego ZIP-a: zawartość ta sama
+11|n|3.5.0|EXT-MANIFEST2|Import template.zip: motyw „Placeholder Theme + own font” ma czcionkę JetBrains Mono, której nie ma na listach czcionek; „Placeholder Font” na nich jest
+12|n|3.5.0|EXT-FLAGS|Lista rozszerzeń: przełącznik bez uciętej animacji; wbudowane bez przełącznika i bez „Usuń”; po wyłączeniu rozszerzenia jego czcionki znikają z listy w Wyglądzie, a motywy z wyboru motywu
+13|n|3.5.0|FONT-PICK|Wygląd → Krój i edytor motywu → Czcionka: to samo okno, na górze domyślna, reszta alfabetycznie swoim krojem, czcionki motywu z dopiskiem „(motyw)”
+14|n|3.5.0|FONT-PICK|Wybór niepobranej czcionki w obu oknach: komunikat o pobieraniu, potem czcionka jest ustawiona

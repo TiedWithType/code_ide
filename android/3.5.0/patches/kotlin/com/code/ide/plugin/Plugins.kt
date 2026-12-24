@@ -1,5 +1,6 @@
 package com.code.ide.plugin
 
+import android.app.Activity
 import android.content.Context
 import com.code.ide.syntax.CustomModes
 import com.code.ide.syntax.ModePack
@@ -8,6 +9,7 @@ import com.code.ide.theme.Theme
 import com.code.ide.theme.ThemeFonts
 import com.code.ide.theme.ThemeJson
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Ui
 import com.code.ide.util.CustomFonts
 import com.code.ide.util.FontUtils
 import com.code.ide.util.GoogleFonts
@@ -76,7 +78,7 @@ object Plugins {
             val themes = m.themes.mapValues { (_, f) ->
                 ThemeJson.parse(String(files["${dir}themes/$f"] ?: throw FileNotFoundException(f), Charsets.UTF_8)) ?: throw PluginError("theme_bad", f)
             }
-            val counts = mapOf("themes" to m.themes.size, "fonts" to m.fonts.size)
+            val counts = mapOf("themes" to m.themes.size, "fonts" to m.publicFonts.size)
             PluginStore.Integrated(PluginContent(m, themes, emptyMap(), emptySet(), counts)) { p -> (files[dir + p] ?: throw FileNotFoundException(p)).inputStream() }
         }
 
@@ -87,11 +89,28 @@ object Plugins {
                 if (ModeProvider.instance.names(false).isEmpty()) Theme.loadCatalog(c)
                 val own = integrated(pack(c))
                 val env = PluginEnv(ModeProvider.instance.names(false), { emptyMap() },
-                    FontUtils.builtinNames(c).toSet() + own.flatMap { it.content.manifest.fonts.keys }, own.mapTo(HashSet()) { it.content.manifest.id },
+                    FontUtils.builtinNames(c).toSet() + own.flatMap { it.content.manifest.publicFonts.keys }, own.mapTo(HashSet()) { it.content.manifest.id },
                     { CustomFonts.valid(c, it) }, { CustomModes.trial(c) },
                     { val owner = AppUi.text(c, "plugin_legacy"); CustomModes.list(c).associate { it.name to owner } })
-                PluginStore(File(c.filesDir, "plugins"), own, env).also { store = it; CustomModes.register(c) }
+                PluginStore(File(c.filesDir, "plugins"), own, env, ::announce).also { store = it; CustomModes.register(c) }
             }
+        }
+    }
+
+    /** Otwarte ekrany zależne od rozszerzeń → odświeżenie; tylko wątek interfejsu ([announce] tylko zleca). */
+    private val views = LinkedHashMap<Activity, () -> Unit>()
+    private val announced = java.util.concurrent.atomic.AtomicBoolean()
+
+    /** Ekran [a] odświeża się przez [show] po każdej zmianie rozszerzeń (włączenie, instalacja, usunięcie, edycja), aż do [unwatch]. */
+    fun watch(a: Activity, show: () -> Unit) { views[a] = show }
+
+    fun unwatch(a: Activity) { views.remove(a) }
+
+    /** Zmiana w magazynie, z dowolnego wątku; kilka naraz (zapis, potem [changed]) to jedno odświeżenie. */
+    private fun announce() {
+        if (announced.compareAndSet(false, true)) Ui.main.post {
+            announced.set(false)
+            views.entries.toList().forEach { (a, show) -> if (!a.isFinishing && !a.isDestroyed) show() }
         }
     }
 
@@ -129,9 +148,9 @@ object Plugins {
 
     // --- czcionki -----------------------------------------------------------------------------------------------
 
-    /** Czcionki do wyboru wszędzie: ze wszystkich działających rozszerzeń, także te, których używają ich motywy. */
+    /** Czcionki do wyboru wszędzie: ze wszystkich działających rozszerzeń, bez tych, które podał tylko motyw. */
     fun fonts(c: Context): List<Font> = active(c).flatMap { p ->
-        p.manifest.fonts.keys.map { Font(ref(p.id, it), it, p.manifest.name) }
+        p.manifest.publicFonts.keys.map { Font(ref(p.id, it), it, p.manifest.name) }
     }
 
     /** Wpis `fonts` motywu z pluginu: nazwa z manifestu → `google:…` albo [ref]; inne (wbudowane, już zamienione) bez zmian. */
@@ -150,7 +169,7 @@ object Plugins {
 
     /** Czcionka po samej nazwie („DM Mono” z ustawień 2.x i z pola `fonts` własnych motywów) albo wpisie do pobrania (`google:…`) → [ref]. */
     fun fontNamed(c: Context, name: String): String? = active(c).firstNotNullOfOrNull { p ->
-        fontKey(p.manifest.fonts, name)?.let { ref(p.id, it) }
+        fontKey(p.manifest.publicFonts, name)?.let { ref(p.id, it) }
     }
 
     internal fun fontKey(fonts: Map<String, String>, name: String): String? =

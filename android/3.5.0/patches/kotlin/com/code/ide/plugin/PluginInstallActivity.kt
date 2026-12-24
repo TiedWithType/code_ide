@@ -150,7 +150,7 @@ abstract class PluginInstallActivity : FileTransferActivity() {
         val view = ListRows.dialog(this) {
             fun note(text: String) = addView(ListRows.note(context, text))
             // z przeglądarki: autor i opis były w oknie przed pobraniem
-            addView(ListRows.row(context, icon(s.content.counts.filterValues { it > 0 }.keys), m.name, listOfNotNull(t("plugins_version", m.version), m.author.takeIf { !described }).joinToString(" · ")).view)
+            addView(ListRows.row(context, icon(s.content.types), m.name, listOfNotNull(t("plugins_version", m.version), m.author.takeIf { !described }).joinToString(" · ")).view)
             if (m.description.isNotEmpty() && !described) note(m.description)
             old?.let { addView(ListRows.row(context, "ic_set_info", t("plugins_installed_version", it.manifest.version), null).view) }
             if (!described) note(t("plugins_import_risk"))

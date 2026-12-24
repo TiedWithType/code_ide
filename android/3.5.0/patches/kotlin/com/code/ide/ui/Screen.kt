@@ -26,6 +26,8 @@ abstract class Screen : Activity() {
         AppUi.applyNavigationBar(this, AppUi.screenBackground(this))
     }
 
+    override fun onDestroy() { com.code.ide.plugin.Plugins.unwatch(this); super.onDestroy() }
+
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (item.itemId != android.R.id.home) return super.onOptionsItemSelected(item)
         @Suppress("DEPRECATION") onBackPressed()
