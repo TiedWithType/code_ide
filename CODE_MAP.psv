@@ -40,7 +40,7 @@ K/editor/EditorAssist.kt|domykanie par, Backspace pary, pasek podpowiedzi, Input
 K/textops/PairRules.kt|profile języków par/komentarzy (C, HASH, NONE), domykanie HTML/XML
 K/emmet/EmmetBridge.kt|Emmet w WebView: expand, wrap (okno zostaje przy błędzie), before (stan HTML przed oknem 64 Ki), Engine.eval (limit 10 s/3 s, restart silnika), MIN_WEBVIEW = WEBVIEW z build.mjs
 K/emmet/EmmetFields.kt, K/textops/FieldRanges.kt|pola Tab/Shift+Tab, lustra
-K/emmet/CodeBlocks.kt|bloki kodu: skrót, języki, pola ${N:…}, wcięcia, zmienne dynamiczne <nazwa> (starsze ${nazwa})
+K/emmet/CodeBlocks.kt|bloki kodu: skrót, języki, pola ${N:…}, wcięcia, zmienne dynamiczne <nazwa> (starsze ${nazwa}); 4.1 SNIP-VARS: <x.>, <x=wartość> (pattern, walk, example; te same zasady co android/emmet/src/pattern.ts)
 K/emmet/SnippetData.kt, EmmetSnippets.kt|dane snippetów (JSON v3, prefs emmet)
 K/emmet/SnippetListActivity.kt (baza listy: akordeon języki → grupy → wpisy) + EmmetSnippetsActivity.kt, CodeBlocksActivity.kt; SnippetEditActivity.kt (baza formularza) + EmmetSnippetEditActivity.kt, CodeBlockEditActivity.kt|osobne listy i formularze: skróty Emmet / bloki kodu (wejścia w Ustawieniach)
 K/textops/LineActions.kt|przenieś linie Ctrl+↑/↓, wielkość liter Ctrl+U, sortuj Ctrl+P, usuń powtórzone Ctrl+I; writable = tylko do odczytu
