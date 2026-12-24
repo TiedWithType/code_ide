@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Material Symbols Rounded: data_object (Apache 2.0) -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:height="24.0dip" android:width="24.0dip" android:viewportWidth="960.0" android:viewportHeight="960.0">
-    <path android:fillColor="@color/icon_normal" android:pathData="m600 800q-17 0-28-12-12-11-12-28t12-28q11-12 28-12h80q17 0 28-12 12-11 12-28v-80q0-38 22-69t58-44v-14q-36-13-58-44t-22-69v-80q0-17-12-28-11-12-28-12h-80q-17 0-28-12-12-11-12-28t12-28q11-12 28-12h80q50 0 85 35t35 85v80q0 17 12 28 11 12 28 12t28 12q12 11 12 28v80q0 17-12 28-11 12-28 12t-28 12q-12 11-12 28v80q0 50-35 85t-85 35h-80zm-320 0q-50 0-85-35t-35-85v-80q0-17-12-28-11-12-28-12t-28-12q-12-11-12-28v-80q0-17 12-28 11-12 28-12t28-12q12-11 12-28v-80q0-50 35-85t85-35h80q17 0 28 12 12 11 12 28t-12 28q-11 12-28 12h-80q-17 0-28 12-12 11-12 28v80q0 38-22 69t-58 44v14q36 13 58 44t22 69v80q0 17 12 28 11 12 28 12h80q17 0 28 12 12 11 12 28t-12 28q-11 12-28 12h-80z"/>
-</vector>

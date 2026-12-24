@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Material Symbols Rounded: search (Apache 2.0) -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:height="24.0dip" android:width="24.0dip" android:viewportWidth="960.0" android:viewportHeight="960.0">
-    <path android:fillColor="@color/icon_normal" android:pathData="m378 631q-108 0-183-75t-75-181 75-181 181-75q107 0 182 75 74 75 74 181 0 43-14 83t-42 75l242 240q9 9 9 22t-9 22-22 9-22-9L533 576q-30 26-70 40-40 15-85 15zm-1-60q81 0 138-57 57-58 57-139t-57-139q-57-57-138-57-82 0-140 57-57 58-57 139t57 139q58 57 140 57z"/>
-</vector>

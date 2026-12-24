@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Material Symbols Rounded: cloud (Apache 2.0) -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:height="24.0dip" android:width="24.0dip" android:viewportWidth="960.0" android:viewportHeight="960.0">
-    <path android:fillColor="@color/icon_normal" android:pathData="m251 800q-88 0-149-62-62-61-62-149 0-78 50-137t127-71q20-97 94-159 74-61 171-61 112 0 189 81 77 82 77 196v24q72-2 122 46 50 49 50 123 0 69-50 119t-119 50H251zm0-60h500q45 0 77-32t32-77-32-77-77-32h-63v-84q0-91-61-154t-149-63-150 63q-61 63-61 154h-19q-62 0-105 44-43 43-43 107 0 63 44 107t107 44zm229-260z"/>
-</vector>

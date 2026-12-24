@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Material Symbols Rounded: format_indent_increase (Apache 2.0) -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:height="24.0dip" android:width="24.0dip" android:viewportWidth="960.0" android:viewportHeight="960.0">
-    <path android:fillColor="@color/icon_normal" android:pathData="m160 840q-17 0-28-12-12-11-12-28t12-28q11-12 28-12h640q17 0 28 12 12 11 12 28t-12 28q-11 12-28 12H160zm320-160q-17 0-28-12-12-11-12-28t12-28q11-12 28-12h320q17 0 28 12 12 11 12 28t-12 28q-11 12-28 12H480zm0-160q-17 0-28-12-12-11-12-28t12-28q11-12 28-12h320q17 0 28 12 12 11 12 28t-12 28q-11 12-28 12H480zm0-160q-17 0-28-12-12-11-12-28t12-28q11-12 28-12h320q17 0 28 12 12 11 12 28t-12 28q-11 12-28 12H480zM160 200q-17 0-28-12-12-11-12-28t12-28q11-12 28-12h640q17 0 28 12 12 11 12 28t-12 28q-11 12-28 12H160zm-6 406q-10 10-22 5t-12-19V368q0-14 12-19t22 5l112 112q6 6 6 14t-6 14L154 606z"/>
-</vector>

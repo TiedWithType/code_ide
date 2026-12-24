@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Material Symbols Rounded: speed (Apache 2.0) -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:height="24.0dip" android:width="24.0dip" android:viewportWidth="960.0" android:viewportHeight="960.0">
-    <path android:fillColor="@color/icon_normal" android:pathData="m480 644q38-1 56-28l169-253q9-14-3-25-11-12-25-3L424 504q-27 18-28 55-2 37 22 61t62 24zm0-484q36 0 71 6t68 19q16 6 34 23 18 16 10 31t-36 20-45-1q-25-9-50-14-26-4-52-4-133 0-226 94-94 93-94 226 0 42 12 83 11 41 32 77h552q23-38 34-79 10-41 10-85 0-26-4-51-5-25-14-49-6-17-2-33t18-27q13-10 28-6 16 4 22 18 15 35 23 72 8 36 9 74 1 57-13 109t-41 99q-11 18-30 28t-40 10H204q-21 0-40-10t-30-28q-26-45-40-96-14-50-14-106 0-83 32-156 31-72 86-126 54-55 127-86 73-32 155-32zm7 313z"/>
-</vector>

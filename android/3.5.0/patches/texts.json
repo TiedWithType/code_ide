@@ -396,6 +396,8 @@
  "pref_syntax_highlighting": ["Syntax highlighting", "Kolorowanie składni"],
  "pref_syntax_highlighting_active": ["By file type", "Według typu pliku"],
  "pref_syntax_highlighting_inactive": ["Off", "Wyłączone"],
+ "pref_tabs": ["Compact file list", "Kompaktowa lista plików"],
+ "pref_tabs_summary": ["Collapse a larger number of open tabs", "Zawijaj większą ilość otwartych kart"],
  "pref_undo_level": ["Undo steps", "Liczba cofnięć"],
  "pref_undo_level_summary": ["0 = no limit", "0 = bez limitu"],
  "pref_volume_down_as_tab": ["Volume down as Tab", "„Ciszej” jako Tab"],

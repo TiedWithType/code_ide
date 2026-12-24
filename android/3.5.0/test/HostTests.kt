@@ -1020,10 +1020,10 @@ fun markdown() {
     eq("blok kodu", M.toHtml("```\n<a>\n  b\n```\npo"), "<pre><code>&lt;a&gt;\n  b</code></pre>\n<p>po</p>\n")
     eq("cytat i linia", M.toHtml("> a\n> b\n\n---"), "<blockquote><p>a b</p>\n</blockquote>\n<hr>\n")
     eq("plain", M.plain("# T\n\n- **a** [l](#x)\n```\n"), "T\n• a l")
-    val notes = java.io.File(System.getProperty("syntax.examples") ?: "", "../../../android/2.2.0/RELEASE_NOTES.md")
+    val notes = java.io.File(System.getProperty("syntax.examples") ?: "", "../../../android/3.4.0/RELEASE_NOTES.md")
     val html = M.toHtml(notes.readText())
-    check("RELEASE_NOTES 2.2.0: kotwice english/polski", "id=\"english\"" in html && "id=\"polski\"" in html && "href=\"#polski\"" in html)
-    check("RELEASE_NOTES 2.2.0: bez surowych **", "**" !in html && "<script" !in html)
+    check("RELEASE_NOTES 3.4.0: kotwice english/polski", "id=\"english\"" in html && "id=\"polski\"" in html && "href=\"#polski\"" in html)
+    check("RELEASE_NOTES 3.4.0: bez surowych **", "**" !in html && "<script" !in html)
     check("page: CSP bez skryptów", "default-src 'none'" in M.page("x", intArrayOf(0, 0xffffff, 0x888888, 0x00ff00)))
 }
 
@@ -1349,10 +1349,10 @@ fun editorKeys() {
     val m = com.code.ide.editor.EditorKeys.tabMeta(true, true)
     eq("EditorKeys: Tab jako tekst z Ctrl i Shift", m and 0x1001, 0x1001)
     val bar = com.code.ide.editor.EditorToolbar::onBar
-    eq("Karty: do pięciu wszystkie", bar(5, 4, -1), listOf(0, 1, 2, 3, 4))
-    eq("Karty: wybrana z listy zajmuje piąte miejsce", bar(8, 6, 4), listOf(0, 1, 2, 3, 6))
-    eq("Karty: po przejściu na wcześniejszą zostaje ostatnio wybrana", bar(8, 1, 6), listOf(0, 1, 2, 3, 6))
-    eq("Karty: ostatnio wybrana zamknięta albo wcześniej", bar(6, 0, -1) + bar(6, 0, 2), listOf(0, 1, 2, 3, 4, 0, 1, 2, 3, 4))
+    eq("Karty: do limitu i bez limitu wszystkie", bar(4, 3, -1, 4) + bar(6, 5, -1, 0), listOf(0, 1, 2, 3, 0, 1, 2, 3, 4, 5))
+    eq("Karty: wybrana z listy zajmuje ostatnie miejsce", bar(8, 6, 4, 4) + bar(8, 6, 4, 1), listOf(0, 1, 2, 6, 6))
+    eq("Karty: po przejściu na wcześniejszą zostaje ostatnio wybrana", bar(8, 1, 6, 4), listOf(0, 1, 2, 6))
+    eq("Karty: ostatnio wybrana zamknięta albo wcześniej", bar(6, 0, -1, 4) + bar(6, 0, 2, 4), listOf(0, 1, 2, 3, 0, 1, 2, 3))
     check("EditorKeys: bez listy dokumentów (M5d)", "shortcut_document_list" !in d)
     eq("Ustawienia: grupy z rejestru", com.code.ide.settings.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 34)
 }

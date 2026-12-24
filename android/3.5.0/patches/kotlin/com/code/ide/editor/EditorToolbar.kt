@@ -7,6 +7,7 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
+import android.preference.PreferenceManager
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
@@ -161,19 +162,20 @@ object EditorToolbar {
     @JvmStatic
     fun more(a: CodeActivity) = EditorMenu.show(a)
 
-    /** Tyle kart widać na pasku; dalsze są na liście za ostatnią. */
-    private const val SHOWN = 5
+    /** Ustawienie „Kompaktowa lista plików”: tyle kart widać na pasku, dalsze są na liście za ostatnią; 0 = wszystkie na pasku. */
+    const val SHOWN = "tabsShown"
+    const val SHOWN_DEFAULT = "4"
     /** Dokument z listy, który zajmuje ostatnie widoczne miejsce, także po przejściu na wcześniejszą kartę. */
     private var last = java.lang.ref.WeakReference<Any>(null)
 
-    /** Numery dokumentów na pasku: pierwsze cztery i jeden z pozostałych – bieżący, a gdy bieżący jest wcześniej, ostatnio wybrany ([kept]; −1 = brak). */
-    fun onBar(count: Int, current: Int, kept: Int): List<Int> = if (count <= SHOWN) (0 until count).toList() else
-        (0 until SHOWN - 1) + (if (current >= SHOWN - 1) current else if (kept in SHOWN - 1 until count) kept else SHOWN - 1)
+    /** Numery dokumentów na pasku: pierwsze [limit] − 1 i jeden z pozostałych – bieżący, a gdy bieżący jest wcześniej, ostatnio wybrany ([kept]; −1 = brak). */
+    fun onBar(count: Int, current: Int, kept: Int, limit: Int): List<Int> = if (limit < 1 || count <= limit) (0 until count).toList() else
+        (0 until limit - 1) + (if (current >= limit - 1) current else if (kept in limit - 1 until count) kept else limit - 1)
 
     /**
      * Karty dokumentów jak systemowe karty paska akcji: gdy się mieszczą – równa szerokość
-     * na cały pasek, inaczej przewijane; tekst wyśrodkowany, bieżąca karta podkreślona kolorem wiodącym. Od szóstego
-     * dokumentu reszta jest na rozwijanej liście, a wybrany z niej zajmuje piąte miejsce (kolejność dokumentów bez zmian, [onBar]).
+     * na cały pasek, inaczej przewijane; tekst wyśrodkowany, bieżąca karta podkreślona kolorem wiodącym. Ponad
+     * liczbę z ustawień ([SHOWN]) reszta jest na rozwijanej liście, a wybrany z niej zajmuje ostatnie miejsce (kolejność dokumentów bez zmian, [onBar]).
      */
     @JvmStatic
     fun tabs(a: CodeActivity) {
@@ -182,7 +184,8 @@ object EditorToolbar {
         val strip = scroll.findViewWithTag<LinearLayout>("strip") ?: return
         val docs = a.openDocuments ?: return
         val accent = AppUi.fill(a)
-        val shown = onBar(docs.size, a.currentDocument, docs.indexOfFirst { it === last.get() })
+        val limit = PreferenceManager.getDefaultSharedPreferences(a.baseContext).getString(SHOWN, SHOWN_DEFAULT)?.toIntOrNull() ?: SHOWN_DEFAULT.toInt()
+        val shown = onBar(docs.size, a.currentDocument, docs.indexOfFirst { it === last.get() }, limit)
         last = java.lang.ref.WeakReference<Any>(docs.getOrNull(shown.lastOrNull() ?: -1))
         head.findViewWithTag<TextView>("rest")?.let { rest ->
             val hidden = docs.indices - shown.toSet()

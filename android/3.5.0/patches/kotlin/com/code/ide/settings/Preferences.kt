@@ -23,6 +23,7 @@ import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.TextView
 import com.code.ide.editor.EditorKeys
+import com.code.ide.editor.EditorToolbar
 import com.code.ide.help.HelpPageViewer
 import com.code.ide.plugin.Plugins
 import com.code.ide.plugin.PluginsActivity
@@ -174,6 +175,7 @@ class Preferences : Screen() {
         switch("ic_set_syntax", "syntaxHighlight", true, "pref_syntax_highlighting", "pref_syntax_highlighting_active",
             "pref_syntax_highlighting_inactive")
         switch("ic_set_wrap", "lineWrap", true, "pref_line_wrap", "pref_line_wrap_active", "pref_line_wrap_inactive")
+        number(EditorToolbar.SHOWN, EditorToolbar.SHOWN_DEFAULT, "pref_tabs", "pref_tabs", digits = 2, icon = "ic_set_outline", note = t("pref_tabs_summary"))
         header("pref_group_writing")
         switch("ic_sheet_read_only", "readOnly", false, "pref_read_only", "pref_read_only_active", "pref_read_only_inactive")
         switch("ic_sheet_spell", "spellCheck", false, "pref_spell_check", "pref_spell_check_active", "pref_spell_check_inactive")

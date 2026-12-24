@@ -12,7 +12,7 @@ record untested device checks explicitly.
 - **Versioning: SemVer per `VERSIONING.md`.** Version once per release; test builds and fixes found in testing keep the number;
   repo-only changes get no version. Only stable releases are published; there is no release cooldown.
 - History before 1.0.0 (dated “Expressive You” releases): branch `expressive-you` — do not read unless asked.
-- `android/<version>/` — one release: `build.sh`, `patches/apply.py` (smali/resource patches), `patches/kotlin/` (own code →
+- `android/<version>/` — one release (only the current and the previous one stay; older: tags `vX.Y.Z`): `build.sh`, `patches/apply.py` (smali/resource patches), `patches/kotlin/` (own code →
   `classes.dex`, the only dex since 3.3.0), `patches/texts.json` (all UI texts, EN+PL; read by `ui/Texts.kt`), `patches/stubs/` (used `R` fields), `test/`. Latest = highest version; it is built from the
   **published APK of the previous release** (Release asset `Code.IDE.apk`; `gh api repos/TiedWithType/code_ide/releases`).
 - `syntax/modes/` — built-in syntax modes (web family; jEdit xmode), all others since 3.4.0 in `extensions/syntax/base-syntax/` and `extra-syntax/` (extensions); both **source of truth**; the release patch compiles them (from 2.0.0: SAX events, `CompiledXml`) into `assets/syntax/modes`.
@@ -30,9 +30,9 @@ sh tools/setup_toolchain.sh "$SCRATCH/tc" && . "$SCRATCH/tc/env.sh"   # apktool,
 ## Commands
 
 ```sh
-# APK (example 2.1.0, base = previous Release APK v2.0.0 (2.0.1 skipped)); KEY/CERT = paths to the user's files
-sh android/2.2.0/build.sh BASE.apk KEY.pk8 CERT.pem OUT.apk
-sh tools/check_apk.sh OUT.apk android/2.2.0 [PREV.apk]   # 10–60 s, only what this version changed (tools/changed.py; CODE_IDE_ALL=1 = everything): SemVer version, signature, zipalign, verify_links, D8, U+200B,
+# APK (base = previous Release APK, here v3.4.0); KEY/CERT = paths to the user's files
+sh android/3.5.0/build.sh BASE.apk KEY.pk8 CERT.pem OUT.apk
+sh tools/check_apk.sh OUT.apk android/3.5.0 [PREV.apk]   # 10–60 s, only what this version changed (tools/changed.py; CODE_IDE_ALL=1 = everything): SemVer version, signature, zipalign, verify_links, D8, U+200B,
                                               # modes = compiled minified assets/syntax/modes, regression, app engine vs PREV, Emmet, host tests
 sh tools/verify_release.sh 1.0.0 [SHA256] [NOTES.md]   # ~2 s: tag = main, asset, version, signature, optional notes diff
 sh tools/size_report.sh OUT.apk [PREV.apk]              # size per section, delta

@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Material Symbols Rounded: schedule (Apache 2.0) -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:height="24.0dip" android:width="24.0dip" android:viewportWidth="960.0" android:viewportHeight="960.0">
-    <path android:fillColor="@color/icon_normal" android:pathData="m513 468V297q0-13-9-21-8-9-21-9t-21 9q-9 8-9 21v183q0 6 2 11t6 10l144 149q9 10 23 10 13-1 22-10t9-22-9-22L513 468zm-33 412q-82 0-155-32-73-31-127-86-55-54-86-127-32-73-32-155t32-155q31-73 86-127 54-55 127-86 73-32 155-32t155 32q73 31 127 86 55 54 86 127 32 73 32 155t-32 155q-31 73-86 127-54 55-127 86-73 32-155 32zm0-400zm0 340q140 0 240-100t100-240-100-240-240-100-240 100-100 240 100 240 240 100z"/>
-</vector>

@@ -16,7 +16,7 @@ Baza: Release v3.4.0. Zakres: `progress/current.json`.
 - **HELP** – własny `style.css` pomocy (odstępy, skróty jako lista), treść zgodna z aplikacją, nawigacja także w Licenses.
 - **COLORS** – `colors.xml`: klawisze neutral2_800 / accent1_700, `text_secondary` accent2_200, warianty klawiszy neutral1_700.
 - **KEYS** – dodatkowe klawisze: rogi 8 dp, wysokość 40 dp niezależna od obrotu, odstępy, warianty w karcie (`apply.py extra_keys`); przewijanie nie wciska klawiszy, `1×` podaje liczbę usuniętych linii, `Ctrl+Tab` = następna karta.
-- **TABS** – karta podkreślona kolorem wiodącym; na pasku najwyżej pięć kart, dalsze na liście `+n`, wybrana z niej zajmuje piąte miejsce (kolejność dokumentów bez zmian).
+- **TABS** – karta podkreślona kolorem wiodącym; na pasku najwyżej cztery karty, dalsze na liście `+n`, wybrana z niej zajmuje ostatnie miejsce (kolejność dokumentów bez zmian). Liczba kart: Ustawienia → Edytor → Widok → „Kompaktowa lista plików” (0 = wszystkie na pasku).
 - **FOLDERS** – w „Pamięć i foldery” kilka folderów innych aplikacji w jednym rozwijanym wierszu (`FileSystemChooser.group`).
 - **TARGET36** – targetSdk 36, tabela niżej. Pole edytora mierzone jak dotąd (`target_sdk` w `apply.py`).
 - **CLEANUP** – `build.yml` buduje tylko wydania (bez jednorazowego klucza), usunięte dwa stare plany z `.claude/supervisor/`.
