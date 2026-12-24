@@ -2,8 +2,8 @@
  "last_commit": "c40f41c",
  "current_commit": "",
  "step_0": {
-  "desc": "PLAN-SAT: migracja targetSdk 35+ z tabelą przesunięć widoków; analiza pamięci (app 1,7 / dane 4,3 / cache 1,4 MB – zmierzyć od nowa); sprzątanie repo i workflow (m.in. gałąź release=false w build.yml, używana tylko przez usunięty emulator-smoke). Bez jasnego motywu (decyzja właściciela) || targetSdk 36 sprawdzony na telefonie (DEVICE_TESTS 35–38), workflow i repo (android/2.0.0–3.3.0) posprzątane; zostaje analiza pamięci: potrzebny zrzut „Pamięć” z informacji o aplikacji || zrzut 2026-12-24 (04f85a28): aplikacja 1,3 / dane 3,5 / cache 0,33 MB; brakuje drugiego zrzutu (przed/po)",
-  "done": false,
+  "desc": "PLAN-SAT: migracja targetSdk 35+ z tabelą przesunięć widoków; analiza pamięci (app 1,7 / dane 4,3 / cache 1,4 MB – zmierzyć od nowa); sprzątanie repo i workflow (m.in. gałąź release=false w build.yml, używana tylko przez usunięty emulator-smoke). Bez jasnego motywu (decyzja właściciela) || targetSdk 36 sprawdzony na telefonie (DEVICE_TESTS 35–38), workflow i repo (android/2.0.0–3.3.0) posprzątane || pamięć (zrzuty 04f85a28): po wyczyszczeniu danych aplikacja 1,3 / dane 0 / cache 0; po 2 minutach używania dane 3,5 MB, cache 328 kB (wcześniej 1,7 / 4,3 / 1,4). Prawdopodobnie głównie profil WebView (Emmet, Pomoc, podgląd), podziału nie zmierzono; WebView startuje dopiero przy użyciu, DOM storage w silniku Emmet wyłączone – bez zmian w kodzie",
+  "done": true,
   "source": "owner 2026-12-23"
  },
  "step_1": {
@@ -101,5 +101,5 @@
   "done": false,
   "source": "owner 2026-12-24"
  },
- "progress": 90
+ "progress": 95
 }
