@@ -23,6 +23,38 @@ engine() {
   [ $rc -eq 0 ] || echo "Exception in thread: silnik przerwany, kod $rc" >> "$W/run.txt"
   grep -v 'Picked up' "$W/run.txt" >> "$OUT" || true
 }
+# Od minSdk 33 R8 tworzy obiekt klasy T konstruktorem nadklasy (new-instance T, S.<init>) – ART to przyjmuje, a dex2jar zamienia na new S().
+# Tu T dostaje taki konstruktor, który tylko woła S.<init>, więc działanie zostaje to samo. APK bez takich miejsc bez zmian.
+constructors() {
+  apktool d -q -f -r "$1" -o "$W/smali" >/dev/null 2>&1
+  python3 -I - "$W/smali" <<'PY' || return 0
+import pathlib, re, sys
+files = {}
+for f in pathlib.Path(sys.argv[1]).glob('smali*/**/*.smali'):
+    t = f.read_text(encoding='utf-8'); files[re.search(r'^\.class .*?(L\S+;)$', t, re.M)[1]] = f, t
+NEW = re.compile(r'new-instance (\w+), (L\S+;)|invoke-direct(?:/range)? \{(\w+)[^}]*\}, (L[^;]+;)-><init>\((.*?)\)V|^\.method', re.M)
+need = {}
+for f, t in files.values():
+    made = {}   # rejestr → klasa obiektu jeszcze bez konstruktora
+    def fix(m):
+        if m[1]: made[m[1]] = m[2]
+        elif m[3]:
+            c = made.pop(m[3], None)
+            if c and c != m[4] and c in files and f'constructor <init>({m[5]})V\n' not in files[c][1]:
+                need.setdefault(c, set()).add((m[4], m[5])); return m[0].replace(m[4] + '-><init>', c + '-><init>')
+        else: made.clear()
+        return m[0]
+    n = NEW.sub(fix, t)
+    if n != t: f.write_text(n, encoding='utf-8')
+for c, how in need.items():
+    with files[c][0].open('a', encoding='utf-8') as o:
+        for base, sig in how:
+            size = sum(2 if x in ('J', 'D') else 1 for x in re.findall(r'\[*(?:L[^;]+;|\w)', sig))
+            o.write(f'\n.method public constructor <init>({sig})V\n    .locals 0\n    invoke-direct/range {{p0 .. p{size}}}, {base}-><init>({sig})V\n    return-void\n.end method\n')
+sys.exit(0 if need else 1)
+PY
+  apktool b -q "$W/smali" -o "$W/fixed.apk" >/dev/null 2>&1 && unzip -q -o "$W/fixed.apk" 'classes*.dex' -d "$W/a"
+}
 dump() {  # APK WYJŚCIE [APK_TRYBÓW] – tryby z innego APK (--diff: oba silniki na trybach z repo)
   W=$(mktemp -d); mkdir -p "$W/jar" "$W/cls" "$W/a" "$W/dtd"; : > "$W/dtd/catalog.dtd"; : > "$W/dtd/xmode.dtd"
   (cd "$W" && unzip -q -o "$1" 'classes*.dex' 'assets/syntax/*' -d a)
@@ -36,6 +68,7 @@ dump() {  # APK WYJŚCIE [APK_TRYBÓW] – tryby z innego APK (--diff: oba silni
     [ "$OLDFMT" != "$(head -c 5 "$W/a/assets/syntax/modes/catalog" | od -An -tx1)" ] && \
       python3 -I "$APPLY" --decompile-modes "$W/a/assets/syntax/modes" >/dev/null
   fi
+  constructors "$1"
   for d in "$W"/a/classes*.dex; do
     java -cp "$D2J/*" com.googlecode.dex2jar.tools.Dex2jarCmd -f -o "$W/jar/$(basename "$d" .dex).jar" "$d" >/dev/null 2>&1
   done
