@@ -233,14 +233,20 @@ For an update change the files, raise `version` in the manifest, run `sign.py` a
 How the app checks a repository, branches and other addresses, limits: [extensions/README.md](extensions/README.md#your-own-repository).
 
 ### What's new
+#### 3.5.0 “Typecase”
+- **Compact file list** – 4 tabs on the bar, the rest under **+n**; the number is in **Settings → Editor → View**.
+- **Extra keys** with even height and spacing, **Ctrl+Tab** for the next tab, one kind of notification in the colours of the app.
+- **Extensions** – simpler lists, download size in the details, one font window for the settings and themes, a simpler manifest and the `extensions/` folder in repositories.
+- **Android 16** – target SDK 36. Single fonts and syntax modes imported in 2.x are no longer used.
+
+<details>
+<summary>Older versions: 3.4.0 – 2.0.0</summary>
+
 #### 3.4.0 “Typecase”
 - **Most languages are now in the Base Syntax extension** (Kotlin, Java, C, PHP, Go, SQL, Markdown…); the app keeps HTML, CSS, JavaScript, TypeScript, JSON and related ones. A window after the update takes you to it.
 - **One look** – cards in every window and list, further actions under an arrow, a native colour picker, new file windows and theme editor.
 - **Snippets and code blocks** – search and group buttons. **Extensions** can use Nerd Fonts; repositories can be switched off.
 - **18% smaller APK.**
-
-<details>
-<summary>Older versions: 3.3.0 – 2.0.0</summary>
 
 #### 3.3.0 “Typecase”
 - **Browse extensions** – search, install and update extensions from Code IDE and from repositories by other authors; every repository is signed and you accept its certificate first.
@@ -511,14 +517,20 @@ Aktualizacja: zmień pliki, podnieś `version` w manifeście, ponownie uruchom `
 Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extensions/README.md](extensions/README.md#własne-repozytorium).
 
 ### Co nowego
+#### 3.5.0 „Typecase”
+- **Kompaktowa lista plików** – 4 karty na pasku, reszta pod **+n**; liczba w **Ustawienia → Edytor → Widok**.
+- **Dodatkowe klawisze** o równej wysokości i odstępach, **Ctrl+Tab** = następna karta, jeden rodzaj powiadomień w kolorach aplikacji.
+- **Rozszerzenia** – prostsze listy, rozmiar pobierania w szczegółach, jedno okno czcionek dla Ustawień i motywów, prostszy manifest i folder `extensions/` w repozytoriach.
+- **Android 16** – target SDK 36. Pojedyncze czcionki i składnie zaimportowane w 2.x nie są już używane.
+
+<details>
+<summary>Starsze wersje: 3.4.0 – 2.0.0</summary>
+
 #### 3.4.0 „Typecase”
 - **Większość języków jest teraz w rozszerzeniu Base Syntax** (Kotlin, Java, C, PHP, Go, SQL, Markdown…); w aplikacji zostają HTML, CSS, JavaScript, TypeScript, JSON i powiązane. Okno po aktualizacji prowadzi prosto do niego.
 - **Jeden wygląd** – karty we wszystkich oknach i listach, dalsze akcje pod strzałką, natywny wybór koloru, nowe okna plików i edytor motywu.
 - **Snippety i bloki kodu** – wyszukiwarka i przyciski grup. **Rozszerzenia** mogą używać Nerd Fonts, a repozytoria można wyłączać.
 - **APK mniejszy o 18%.**
-
-<details>
-<summary>Starsze wersje: 3.3.0 – 2.0.0</summary>
 
 #### 3.3.0 „Typecase”
 - **Przeglądaj rozszerzenia** – wyszukiwanie, instalacja i aktualizacja rozszerzeń Code IDE oraz z repozytoriów innych autorów; każde repozytorium jest podpisane, a jego certyfikat najpierw akceptujesz.

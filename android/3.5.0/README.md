@@ -2,7 +2,7 @@
 
 Baza: Release v3.4.0. Zakres: `progress/current.json`.
 
-- **EXT-PATH** – rozszerzenia w `extensions/` (repo, skrypty, adresy w aplikacji); `PluginRepos.move` przenosi zapisane adresy. `plugins/` to podpisana kopia dla 3.3.0 i 3.4.0 na jedno wydanie. Nazwa (CN) certyfikatu dowolna.
+- **EXT-PATH** – rozszerzenia w `extensions/` (repo, skrypty, adresy w aplikacji); repozytoria dodane w 3.3.0 i 3.4.0 zachowują zapisany adres. `plugins/` to podpisana kopia dla 3.3.0 i 3.4.0 na jedno wydanie. Nazwa (CN) certyfikatu dowolna.
 - **EXT-SIGN** – `.github/workflows/extensions.yml` podpisuje sekretami `CODE_IDE_KEY` i `CODE_IDE_CERT`; `sign.py` czyta je ze zmiennych środowiskowych.
 - **EXT-SIZE** – pole `size` w `files.json`, rozmiar w podglądzie rozszerzenia.
 - **EXT-COUNT** – odmiana przy liczbach w `texts.json` (`Texts.plurals`).
@@ -35,4 +35,4 @@ Od targetSdk 35 Android 15+ rysuje okno pod paskami systemu i pomija ich kolory.
 | Powiadomienie | – | nad paskiem, klawiaturą i dodatkowymi klawiszami | brak przesunięć |
 | Okna, menu „Więcej”, listy rozwijane | bez zmian | bez zmian | brak |
 
-Build testowy: numer z commita, wyniki w `DEVICE_TESTS.psv`; `check_apk.sh` OK, na telefonie: 1–41 i 43–45 ok (poprzednie buildy), 42 do ponownego sprawdzenia (lista od 7 plików).
+Build testowy: numer z commita, wyniki w `DEVICE_TESTS.psv`; `check_apk.sh` OK, na telefonie: 1–45 ok.

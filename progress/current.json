@@ -97,9 +97,9 @@
   "source": "owner 2026-12-24"
  },
  "step_19": {
-  "desc": "TABS-N: ustawienie „Kompaktowa lista plików” (Edytor → Widok) – liczba kart na pasku, domyślnie 4, 0 = wszystkie (DEVICE_TESTS 39–40); lista +n i pozostałe rozwijane w kartach, z ograniczoną wysokością; okno Base Syntax: OK/Pokaż (DEVICE_TESTS 42–45)",
-  "done": false,
+  "desc": "TABS-N: ustawienie „Kompaktowa lista plików” (Edytor → Widok) – liczba kart na pasku, domyślnie 4, 0 = wszystkie (DEVICE_TESTS 39–40); lista +n i pozostałe rozwijane w kartach, z ograniczoną wysokością; okno Base Syntax: OK/Pokaż (DEVICE_TESTS 42–45) || sprawdzone na telefonie (DEVICE_TESTS 39–45); audyt przed wydaniem 2026-12-24: bez znalezisk blokujących, drobne poprawki opisów",
+  "done": true,
   "source": "owner 2026-12-24"
  },
- "progress": 95
+ "progress": 100
 }

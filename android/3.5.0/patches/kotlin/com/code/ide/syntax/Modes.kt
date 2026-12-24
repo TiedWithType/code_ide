@@ -184,7 +184,7 @@ class ModeProvider {
         mode.setTokenMarker(handler.getTokenMarker())
         if (mode.getProperty("custom") != null) handler.getTokenMarker().budgetAll = true   // audyt 2.3.0: ReDoS własnego trybu
         val input = try {
-            // SYN2: własny tryb ma ścieżkę bezwzględną (filesDir/syntax-custom), wbudowane – modes.bin / assets
+            // SYN2: tryb z rozszerzenia ma ścieżkę bezwzględną, wbudowane – modes.bin / assets
             BufferedInputStream(if (file != null && file.startsWith("/")) FileInputStream(file) else ModePack.open(context.assets, file ?: ""))
         } catch (e: Exception) {
             AppLog.e(TAG, "mode file", e)

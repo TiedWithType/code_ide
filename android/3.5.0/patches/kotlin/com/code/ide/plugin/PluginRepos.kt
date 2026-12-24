@@ -29,12 +29,10 @@ object PluginRepos {
     /** Adresy wyłączone przełącznikiem: bez pobierania, wpisów i aktualizacji; certyfikat i spis zostają. */
     private const val KEY_OFF = "pluginRepositoriesOff"
     private const val BLOCKED = "!"
-    /** Adresy przeniesione z folderu plugins/ do extensions/ (3.5.0). */
     const val MAX = 20
     /** Tylko wątek interfejsu; null = spisu nie ma albo jest zły. */
     private val loaded = HashMap<String, PluginCatalog?>()
     private val disk = Executors.newSingleThreadExecutor { r -> Thread(r, "PluginCatalogFiles").apply { isDaemon = true } }
-
 
     private fun prefs(c: Context): SharedPreferences = PreferenceManager.getDefaultSharedPreferences(c)
 
