@@ -34,7 +34,7 @@ import com.code.ide.emmet.EmmetSnippets
 import com.code.ide.emmet.CodeBlocksActivity
 import com.code.ide.emmet.EmmetSnippetsActivity
 import com.code.ide.editor.EditorAssist
-import com.code.ide.ui.ExtraRow
+import com.code.ide.editor.ExtraKeys
 import com.code.ide.storage.StorageActivity
 import com.code.ide.util.Prefs
 
@@ -181,7 +181,7 @@ class Preferences : Screen() {
         switch("ic_sheet_spell", "spellCheck", false, "pref_spell_check", "pref_spell_check_active", "pref_spell_check_inactive")
         header("pref_group_keys")
         switch("ic_sheet_keys", "extraKeys", false, "pref_extra_keys", "pref_extra_keys_active", "pref_extra_keys_inactive")
-        switch("ic_set_bar", ExtraRow.PREF, true, "pref_action_keys", "pref_action_keys_active", "pref_action_keys_inactive", dependsOn = "extraKeys")
+        switch("ic_set_bar", ExtraKeys.PREF, true, "pref_action_keys", "pref_action_keys_active", "pref_action_keys_inactive", dependsOn = "extraKeys")
         header("pref_group_assist")
         val emmetPrefs = getSharedPreferences(EmmetSnippets.PREFS, 0)
         switch("ic_assist_emmet", "suggestions", true, "pref_emmet_suggestions", "pref_emmet_suggestions_active", "pref_emmet_suggestions_inactive",

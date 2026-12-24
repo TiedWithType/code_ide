@@ -86,5 +86,10 @@
   "done": true,
   "source": "owner 2026-12-24"
  },
+ "step_17": {
+  "desc": "KEY-ROW: własny widok dodatkowych klawiszy (ui/KeyRow.kt) zamiast przestarzałego KeyboardView; klawisze w Kotlinie, bez plików res/xml/keyboard*",
+  "done": true,
+  "source": "owner 2026-12-24"
+ },
  "progress": 100
 }

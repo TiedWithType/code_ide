@@ -15,7 +15,7 @@ import java.io.InputStream
 
 /**
  * Ikony z jednego pliku [Config.Assets.ICONS] (źródło: assets/icons.psv, format: apply.py `pack_icons`). Osobne wektory XML zostały tylko tam,
- * gdzie obrazek wczytuje Android: powiadomienie, dymek klawiatury, ikona programu.
+ * gdzie obrazek wczytuje Android: powiadomienie, ikona programu.
  */
 object Icons {
     /** Siatka [VIEWPORT] × (proporcjonalnie) wysokość; rozmiar w dp, [stroke] w jednostkach siatki (0 = samo wypełnienie). */

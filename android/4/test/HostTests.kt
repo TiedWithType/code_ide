@@ -18,7 +18,8 @@ import com.code.ide.textops.LongLines
 import com.code.ide.textops.PairRules
 import com.code.ide.textops.TagPairs
 import com.code.ide.textops.WordCount
-import com.code.ide.ui.ScrollKeyboardView
+import com.code.ide.editor.ExtraKeys
+import com.code.ide.ui.KeyRow
 import com.code.ide.util.B64
 
 private var failures = 0
@@ -1073,10 +1074,14 @@ fun shortcutEditor() {
     eq("F5 bez Ctrl", e.change(none, 'k', android.view.KeyEvent.KEYCODE_F5).ctrl, false)
     eq("lista: 26+10 liter/cyfr, F1–F12", e.KEYS.count { it.second.length == 1 && it.second[0].isLetterOrDigit() } to e.KEYS.count { it.second.startsWith("F") && it.second.length > 1 }, 36 to 12)
     eq("lista bez powtórzeń kodów", e.KEYS.map { it.first }.toSet().size, e.KEYS.size)
-    eq("przewijanie: w zakresie", ScrollKeyboardView.clamp(-50f, 100f), -50f)
-    eq("przewijanie: nie dalej niż koniec", ScrollKeyboardView.clamp(-150f, 100f), -100f)
-    eq("przewijanie: nie w prawo", ScrollKeyboardView.clamp(20f, 100f), 0f)
-    eq("przewijanie: wiersz się mieści", ScrollKeyboardView.clamp(-20f, -5f), 0f)
+    // dodatkowe klawisze: te same co w res/xml/keyboard*.xml do 3.5.0
+    fun texts(keys: List<KeyRow.Key>) = keys.joinToString(" ") { it.text ?: it.action!! }
+    eq("klawisze: symbole", texts(ExtraKeys.SYMBOLS), "\t {X} (X) [X] 'X' # ; <X> = |")
+    eq("klawisze: warianty", ExtraKeys.SYMBOLS.filter { it.variants.isNotEmpty() }.map { texts(it.variants) },
+        listOf("shift_tab", "\"X\" 'X' \" '", "# $ % @ &", "; : ! ? . ,", "<X> </X> <X/> < >", "= < <= == >= > !=", "/ | \\"))
+    eq("klawisze: akcje z rejestru", ExtraKeys.ACTIONS.filter { it.action !in com.code.ide.editor.EditorActions.ids }.map { it.label }, emptyList<String>())
+    eq("klawisze: wiersz stały mieści się w całości", 10 * (KeyRow.keyWidth(1069, 10, 12, false) + 12) <= 1069, true)
+    eq("klawisze: wiersz przewijany po 1/10", KeyRow.keyWidth(1080, 18, 12, true), 108)
 }
 
 fun b64() {

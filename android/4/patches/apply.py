@@ -388,6 +388,8 @@ def edit(p, *changes):
     wr(p, s)
 
 
+KEYBOARD_RES = [('xml', 'keyboard' + n) for n in ('', '_actions', '_comp', '_punct', '_quote', '_slash', '_symbol', '_tab', '_web')] + [('layout', 'keyboard_popup_layout')] + \
+    [('drawable', n) for n in ('close', 'key_background_default', 'key_background_pressed', 'key_popup', 'key_popup_key', 'key_popup_selector', 'key_selector')]
 UNUSED_STYLES = ('MyCustomTheme', 'Code\\.Theme', 'TabText', 'AppTextAppearanceDialogWindowTitle', 'AppPreferenceCategory', 'AppTextAppearanceCategory')
 
 
@@ -402,7 +404,13 @@ def slim_resources(R):
     assert main.count('xmlns:') == 1 and '<include' not in main
     wr(layout/'main_window.xml', '<?xml version="1.0" encoding="utf-8"?>\n' + main)
     for n in ('main_window_wrapped', 'editor_view', 'editor_view_wrapped', 'progress_bar', 'info_panel', 'left_drawer', 'preference_category_custom'): (layout/f'{n}.xml').unlink()
-    edit(layout/'main_window.xml', (r' android:src="@drawable/home"', '', 1))
+    edit(layout/'main_window.xml', (r' android:src="@drawable/home"', '', 1),
+         # wiersz dodatkowych klawiszy: własny widok ui/KeyRow.kt, klawisze i wygląd w Kotlinie
+         (r'<com\.code\.ide\.ui\.ScrollKeyboardView ', '<com.code.ide.ui.KeyRow ', 1),
+         (r' android:shadowRadius="0\.0" android:keyBackground="@drawable/key_selector"[^>]*? android:keyboardLayout="@xml/keyboard"', '', 1))
+    for d, n in KEYBOARD_RES: (R/f'res/{d}/{n}.xml').unlink()
+    edit(R/'res/values/colors.xml', (r'[ \t]*<color name="keyboard_key_\w+">[^<]*</color>\n', '', 2))
+    edit(R/'res/values/dimens.xml', (r'[ \t]*<dimen name="r_key">[^<]*</dimen>\n', '', 1))
     for f in ('values/plurals', 'values-pl/plurals', 'values/public'): (R/f'res/{f}.xml').unlink()   # odmiana: texts.json
     edit(R/'res/values/ids.xml', (r'[ \t]*<item type="id" name="text1" ?/>\n', '', 1))
     edit(R/'res/values/styles.xml', *((rf'[ \t]*<style name="{n}"[^>]*?(?:/>|(?<!/)>.*?</style>)\n', '', 1) for n in UNUSED_STYLES),

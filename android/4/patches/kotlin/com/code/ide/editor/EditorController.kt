@@ -6,7 +6,6 @@ import com.code.ide.ui.Ui
 import com.code.ide.CodeActivity
 
 import android.content.Intent
-import android.inputmethodservice.Keyboard
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.View
@@ -16,7 +15,6 @@ import com.code.ide.document.Document
 import com.code.ide.util.FontUtils
 import com.code.ide.ui.AppText
 import com.code.ide.ui.AppUi
-import com.code.ide.ui.ExtraRow
 import com.code.ide.editor.ReadOnlyGuard
 import com.code.ide.storage.StorageAccess
 import com.code.ide.ui.Gutter
@@ -58,7 +56,6 @@ object EditorController {
         a.scrollView = v("scrollview")
         a.keyboardLayout = v("keyboardLayout")
         a.keyboard = v("keyboard")
-        a.keyboard.keyboard = Keyboard(a.applicationContext, AppUi.id(a, "keyboard", "xml"))
         if (state != null && state.containsKey("openDocuments")) {
             a.currentDocument = state.getInt("currentDocument")
             @Suppress("UNCHECKED_CAST", "DEPRECATION")
@@ -71,11 +68,8 @@ object EditorController {
         a.textEditor.addTextChangedListener(EditorChanges.watcher(a))
         a.scrollView.setScrollViewListener { _, _, _, _, _ -> a.syntaxHighlight(-1, -1, false) }
         a.textEditor.setOnKeyListener(EditorKeys(a, p))
-        a.keyboard.setOnKeyboardActionListener(ExtraKeys(a))
-        a.extraKeys = true
-        ExtraKeys.show(a)
         StorageAccess.requestNotifications(a)
-        a.editorOuterLayout.viewTreeObserver.addOnGlobalLayoutListener(ExtraKeys(a))
+        a.editorOuterLayout.viewTreeObserver.addOnGlobalLayoutListener { ExtraKeys.update(a) }
         EditorState.removeTempFiles(a)
         if (!p.getBoolean("navigation_tip_read", false))
             Notice.show(a, AppUi.text(a, "navigation_drawer_tip"), action = AppUi.text(a, "got_it"), ms = 15_000) { p.edit().putBoolean("navigation_tip_read", true).apply() }
@@ -94,7 +88,7 @@ object EditorController {
         Gutter.apply(a, p.getBoolean("lineNumbers", true))
         a.syntaxHighlighting = p.getBoolean("syntaxHighlight", true)
         a.extraKeys = p.getBoolean("extraKeys", false)
-        ExtraRow.apply(a.keyboard)
+        ExtraKeys.apply(a)
         a.textWrap = p.getBoolean("lineWrap", true)
         a.highlightSize = int(p.getString("highlightSize", null), 50)
         ReadOnlyGuard.apply(a)

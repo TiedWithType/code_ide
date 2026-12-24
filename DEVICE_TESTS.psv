@@ -26,6 +26,9 @@
 25|ok|4|Rozszerzenia|Przeglądaj rozszerzenia: ikona odświeżania obraca się podczas pobierania list i kończy pełnym obrotem; to samo na ekranie repozytoriów
 26|ok|4|Wersja|Numer „4” bez .0.0 w Ustawieniach, Pomocy i opisie rozszerzeń z aplikacji; instalacja na buildzie 3.6.0
 27|ok|4|Powiadomienia|Pasek w kolorze wiodącym maleje do końca czasu; Wstecz przy widocznym powiadomieniu: na poprzednim ekranie trwa dalej przez resztę czasu, bez ponownego wysuwania; dotknięcie zamyka
-28|n|4|Rozszerzenia|Sortuj na liście zainstalowanych (nazwa, rodzaj, autor, ostatnio dodane) i w przeglądarce (nazwa, rodzaj, autor, rozmiar); wybór zostaje po ponownym otwarciu
-29|n|4|Emmet|Skróty, podpowiedzi, owijanie i własne snippety działają jak dotąd (emmet.js budowany Bunem)
-30|n|4|System|Ustawienia, motyw, czcionka i skróty z poprzedniego buildu zostają (nowy odczyt ustawień); okno zmiany skrótu otwiera klawiaturę
+28|ok|4|Rozszerzenia|Sortuj na liście zainstalowanych (nazwa, rodzaj, autor, ostatnio dodane) i w przeglądarce (nazwa, rodzaj, autor, rozmiar); wybór zostaje po ponownym otwarciu
+29|ok|4|Emmet|Skróty, podpowiedzi, owijanie i własne snippety działają jak dotąd (emmet.js budowany Bunem)
+30|ok|4|System|Ustawienia, motyw, czcionka i skróty z poprzedniego buildu zostają (nowy odczyt ustawień); okno zmiany skrótu nie otwiera klawiatury – zostaje tak (właściciel 2026-12-24)
+31|n|4|Dodatkowe klawisze|Własny widok: wygląd, wielkość i odstępy jak dotąd; wszystkie symbole i akcje działają, kursor staje między nawiasami; przewijanie w bok nie wciska klawisza, dotknięcie zatrzymuje rozpędzony wiersz
+32|n|4|Dodatkowe klawisze|Dymek ze znakiem nad palcem; przytrzymanie otwiera kartę wariantów (także Shift+Tab), dotknięcie wiersza albo × zamyka ją bez wstawiania znaku; karta znika razem z klawiaturą
+33|n|4|Dodatkowe klawisze|Bez akcji edycji (Ustawienia) dziesięć symboli mieści się w całości; po obrocie ekranu szerokość klawiszy się dopasowuje

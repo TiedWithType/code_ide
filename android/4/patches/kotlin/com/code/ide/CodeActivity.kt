@@ -6,7 +6,7 @@ import com.code.ide.editor.*
 import android.app.Activity
 import android.content.Intent
 import android.content.res.Configuration
-import android.inputmethodservice.KeyboardView
+import com.code.ide.ui.KeyRow
 import android.os.Bundle
 import android.view.Menu
 import android.view.View
@@ -39,7 +39,7 @@ class CodeActivity : Activity() {
     lateinit var editorInnerLayout: LinearLayout
     var editorHorizontalLayout: HorizontalScrollView? = null
     lateinit var keyboardLayout: LinearLayout
-    lateinit var keyboard: KeyboardView
+    lateinit var keyboard: KeyRow
 
     // Stan
     var openDocuments = ArrayList<Document>()
