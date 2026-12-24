@@ -13,8 +13,8 @@ PREV_SHA=$(sed -n "s/^PREV_SHA256 = '\([0-9a-f]*\)'.*/\1/p" "$P/apply.py")
 if [ "$(sha256sum "$BASE" | cut -d' ' -f1)" != "$PREV_SHA" ]; then
   echo "baza $BASE: SHA-256 inna niż PREV_SHA256 w apply.py (oczekiwany APK z Release poprzedniego wydania)" >&2; exit 1
 fi
-V=$(sed -n "s/^VERSION = '\(.*\)'/\1/p" "$P/apply.py"); CODE=$(python3 -I "$P/apply.py" --version-code)
-NAME=$V   # wydanie (CI, KEY = „-”): samo X.Y.Z; build testowy: X.Y.Z_revision-<commit>, z niezapisanymi zmianami także „-dirty”
+V=$(sed -n "s/^VERSION = '\([^']*\)'.*/\1/p" "$P/apply.py"); CODE=$(python3 -I "$P/apply.py" --version-code)
+NAME=$V   # wydanie (CI, KEY = „-”): sam numer; build testowy: <numer>_revision-<commit>, z niezapisanymi zmianami także „-dirty”
 if [ "$KEY" != - ]; then
   REV=$(git -C "$P" rev-parse --short=8 HEAD); [ -z "$(git -C "$P" status --porcelain)" ] || REV=$REV-dirty
   NAME=${V}_revision-$REV

@@ -55,7 +55,7 @@ object ThemeIO {
     }
 
     /**
-     * Motywy z rozszerzeń są od 3.6.0 tylko do kopiowania ([ThemeJson.Data.canEdit]): kolory zmienione wcześniej (albo przed aktualizacją, która
+     * Motywy z rozszerzeń są od 4 tylko do kopiowania ([ThemeJson.Data.canEdit]): kolory zmienione wcześniej (albo przed aktualizacją, która
      * wyłączyła edycję) stają się motywem własnym, wybranym, gdy wybrany był tamten.
      */
     fun keepEdits(context: Context) = try { Extensions.store(context).moveEdits { id, key, d ->

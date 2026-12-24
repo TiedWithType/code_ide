@@ -110,7 +110,7 @@ fun samples(cl: ClassLoader): List<Any> {
     return out
 }
 
-/** Kodowanie dokumentu: getHumanEncoding (getJavaEncoding i usesBOM usunięte w 3.6.0; te pola sprawdza próbka Encoding). */
+/** Kodowanie dokumentu: getHumanEncoding (getJavaEncoding i usesBOM usunięte w 4; te pola sprawdza próbka Encoding). */
 val GETTERS = arrayOf("getPath", "getName", "getLocalPath", "isDownloaded", "getLastModified", "getFileSystem",
     "getStart", "getOldText", "getNewText", "getType", "getHumanName", "getJavaName", "getBom", "getReason", "getMessage", "getSize",
     "getText", "getSelectionStart", "getSelectionEnd", "getScrollPositionX", "getScrollPositionY", "changed",

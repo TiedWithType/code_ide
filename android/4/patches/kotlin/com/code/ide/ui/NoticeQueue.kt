@@ -21,6 +21,13 @@ internal class NoticeQueue {
         private set
     private var since = 0L
     private var until = 0L
+    /** Początek paska czasu: pokazanie albo ostatnie połączenie z podobnym. */
+    private var from = 0L
+    /** Komunikat z zamkniętego ekranu: na następnym trwa dalej, zamiast zaczynać od nowa. */
+    private var kept: Message? = null
+    /** Ostatni [next] oddał [kept]. */
+    var resumed = false
+        private set
     private val waiting = ArrayList<Message>()
     val busy: Boolean get() = waiting.isNotEmpty()
 
@@ -29,7 +36,7 @@ internal class NoticeQueue {
         val s = shown
         if (s != null && s.group == m.group) {
             shown = m.after(s)
-            until = now + m.ms
+            until = now + m.ms; from = now
             if (m.action != null) since = now   // nowe „Cofnij” dostaje cały swój czas
             return true
         }
@@ -47,16 +54,25 @@ internal class NoticeQueue {
         ((if (busy) minOf(until, since + if (s.action == null) SHARED else SHARED_ACTION) else until) - now).coerceAtLeast(0)
     } ?: 0
 
+    /** Pozostała część czasu widocznego komunikatu, 1 → 0 (pasek na karcie). */
+    fun fraction(now: Long): Float {
+        val left = left(now)
+        return if (left == 0L) 0f else (left.toFloat() / (now + left - from).coerceAtLeast(1)).coerceAtMost(1f)
+    }
+
     /** Kolejny komunikat staje się widoczny; null = nic nie czeka. */
     fun next(now: Long): Message? {
+        if (kept != null && until - now < REST) waiting.remove(kept)   // końcówka nie jest warta przenoszenia
         shown = waiting.removeFirstOrNull()
-        shown?.let { since = now; until = now + it.ms }
+        resumed = shown != null && shown === kept
+        kept = null
+        if (!resumed) shown?.let { since = now; from = now; until = now + it.ms }
         return shown
     }
 
-    /** Widoczny zniknął; [again] = jego ekran się zamknął, pokaże go następny. */
-    fun done(again: Boolean = false) {
-        if (again) shown?.let { waiting.add(0, it) }
+    /** Widoczny zniknął; [again] = jego ekran się zamknął, pokaże go następny; [seen] = był już na ekranie, więc tylko przez resztę czasu. */
+    fun done(again: Boolean = false, seen: Boolean = false) {
+        if (again) shown?.let { waiting.add(0, it); if (seen) kept = it }
         shown = null
     }
 
@@ -66,5 +82,6 @@ internal class NoticeQueue {
         const val MAX = 4
         const val SHARED = 1500L
         const val SHARED_ACTION = 6000L
+        const val REST = 500L
     }
 }

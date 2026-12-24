@@ -29,7 +29,7 @@ def main(a):
         o = load('current'); o['progress'] = calc(o); save('current', o); print(o['progress'])
     elif cmd == 'gate':
         c = load('current')
-        v = max((p.name for p in (D.parent / 'android').glob('[0-9]*.[0-9]*.[0-9]*')), key=lambda n: tuple(map(int, n.split('.'))))
+        v = max((p.name for p in (D.parent / 'android').glob('[0-9]*')), key=lambda n: tuple(map(int, n.split('.'))))
         other = [k for k, s in steps(c) if s.get('release') not in (None, v)]   # AUD6: kroki innego wydania
         if other: print(f'gate: kroki spoza {v}: ' + ', '.join(other), file=sys.stderr)
         sys.exit(0 if calc(c) == 100 and not other else 1)

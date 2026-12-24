@@ -33,5 +33,5 @@ jobs:
       - name: Host tests
         run: |
           . "$RUNNER_TEMP/tc/env.sh"
-          V=$(ls -d android/[0-9]*.[0-9]*.[0-9]* | sort -V | tail -1)   # najnowsze wydanie
+          V=$(ls -d android/[0-9]* | sort -V | tail -1)   # najnowsze wydanie
           sh "$V/test/run_host_tests.sh"

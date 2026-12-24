@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Code IDE 3.6.0 (baza: opublikowany APK 3.5.0, apktool d): napisy EN/PL,
+"""Code IDE 4 (baza: opublikowany APK 3.5.0, apktool d): napisy EN/PL,
 czcionki edytora z repo assets/fonts (odchudzane), motywy i rozszerzenia wbudowane z repo assets/extensions, ikony z assets/icons.psv, tryby z repo assets/syntax + mapa rozszerzeń (SYN3),
 CLEAN1 (DTD, martwe klasy R), „Czcionka” zamiast „Krój czcionki”, pomoc z numerem wersji.
 
@@ -16,8 +16,8 @@ Użycie: apply.py <projekt apktool> <katalog łatki>
 import importlib.util, json, pathlib, re, shutil, sys
 import xml.etree.ElementTree as ET
 
-VERSION = '3.6.0'
-CODENAME = 'Typecase'   # nazwa serii MAJOR 3.x (VERSIONING.md)
+VERSION = '4'   # od 4 bez zer na końcu: 4, 4.1, 4.1.1
+CODENAME = 'Letterpress'   # nazwa serii MAJOR 4.x (VERSIONING.md)
 PREV = '3.5.0'       # poprzednie wydanie (baza APK)
 PREV_SHA256 = '87decd5dfb66e49694a28ff123467fd88246be8069ebfcb365eb529f7392f3ac'   # BUILD2: SHA-256 Code.IDE.apk z Release vPREV (build.sh)
 
@@ -53,8 +53,13 @@ def check_config():
     assert have == {k: e[k] for k in have}, f'sign.py i config.json: {have}'
 
 
+def full(v):
+    """4 → 4.0.0: tag i versionName w opisie wydania (aplikacja do 3.5.0 zna tylko X.Y.Z)."""
+    return '.'.join((v.split('.') + ['0', '0'])[:3])
+
+
 def version_code(v):
-    major, minor, patch = (int(x) for x in v.split('.'))
+    major, minor, patch = (int(x) for x in full(v).split('.'))
     assert minor <= 999 and patch <= 999
     return 100000000 + major * 1000000 + minor * 1000 + patch
 
@@ -355,8 +360,8 @@ def help_pack(R, P):
     src = P/'assets/help'
     files = {f.relative_to(src).as_posix(): f.read_bytes() for f in sorted(src.rglob('*')) if f.is_file()}
     for page, named, footer in (('index.html', 1, 1), ('pages/about.html', 1, 0)):
-        text, n = re.subn(r'\b([Vv]ersion) \d+\.\d+\.\d+ “[^”]*”', rf'\1 {VERSION} “{CODENAME}”', files[page].decode())
-        text, k = re.subn(r'Help for version \d+\.\d+\.\d+', f'Help for version {VERSION}', text)
+        text, n = re.subn(r'\b([Vv]ersion) \d+(?:\.\d+)* “[^”]*”', rf'\1 {VERSION} “{CODENAME}”', files[page].decode())
+        text, k = re.subn(r'Help for version \d+(?:\.\d+)*', f'Help for version {VERSION}', text)
         assert (n, k) == (named, footer), f'wersja w pomocy, {page}: {n} × numer z nazwą, {k} × stopka'
         files[page] = text.encode()
     shutil.rmtree(R/'assets/help')
@@ -365,7 +370,7 @@ def help_pack(R, P):
 
 
 def licenses(R):
-    """LICENSES bez biblioteki AndroidX (nieużywana od 3.6.0); licencja Emmet jest w tym pliku, więc bez drugiej kopii obok emmet.js."""
+    """LICENSES bez biblioteki AndroidX (nieużywana od 4); licencja Emmet jest w tym pliku, więc bez drugiej kopii obok emmet.js."""
     f = R/'unknown/LICENSES'; parts = rd(f).split('-'*80 + '\n')
     kept = [p for p in parts if not p.lstrip().startswith('AndroidX Webkit')]
     assert len(kept) == len(parts) - 1
@@ -417,7 +422,7 @@ def launcher_icon(R):
 
 
 def slim_manifest(R):
-    """3.6.0: pakiet `plugin` i klasy Plugin* → `extension`, Extension*; motyw aplikacji pod własną nazwą; bez wpisów, których Android ≥ 13
+    """4: pakiet `plugin` i klasy Plugin* → `extension`, Extension*; motyw aplikacji pod własną nazwą; bez wpisów, których Android ≥ 13
     (minSdk 33) nie czyta: uprawnienia do pamięci do Androida 10, wielookienność Samsunga sprzed 7.0, stare uprawnienie skrótów."""
     edit(R/'AndroidManifest.xml', (r'com\.code\.ide\.plugin\.Plugin(\w+)', r'com.code.ide.extension.Extension\1', 3),
          (r'@string/plugins_title', '@string/extensions_title', 1), (r'@string/plugin_export_title', '@string/extension_export_title', 1),
@@ -452,6 +457,7 @@ def main(root, patch):
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['--version-code']: print(version_code(VERSION)); sys.exit()
+    if sys.argv[1:2] == ['--tag']: print('v' + full((sys.argv[2:] or [VERSION])[0])); sys.exit()
     if sys.argv[1:] == ['--config']: wr(CONFIG_KT, config_kt()); sys.exit()
     if sys.argv[1:] == ['--check-config']: check_config(); sys.exit()
     if sys.argv[1:2] == ['--pack-icons']: pathlib.Path(sys.argv[2]).write_bytes(pack_icons(icon_rows(pathlib.Path(__file__).resolve().parents[3]))); sys.exit()

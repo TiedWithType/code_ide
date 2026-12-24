@@ -6,7 +6,12 @@ import android.animation.ValueAnimator
 import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.graphics.Canvas
+import android.graphics.ColorFilter
+import android.graphics.Paint
+import android.graphics.PixelFormat
 import android.graphics.Rect
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.SystemClock
@@ -24,19 +29,20 @@ import android.widget.Toast
 
 /**
  * Wspólne powiadomienie: karta szerokości treści u dołu widocznego ekranu (nad klawiaturą i dodatkowymi klawiszami), opcjonalnie z przyciskiem;
- * wysuwa się zza dolnej krawędzi i tam się chowa.
+ * wysuwa się zza dolnej krawędzi i tam się chowa. Pasek w kolorze wiodącym pokazuje, ile czasu zostało; po cofnięciu karta trwa dalej na poprzednim ekranie.
  * Podobne komunikaty łączą się w jeden, różne czekają na siebie ([NoticeQueue]). Wysłane tuż przed zamknięciem ekranu albo przed jego pokazaniem czeka na następny; toast systemu tylko, gdy aplikacja nie jest na wierzchu.
  */
 object Notice {
-    /** Karta na ekranie: [out] = 1 schowana za krawędzią, 0 wysunięta. */
-    private class Shown(val root: ViewGroup, val view: LinearLayout, val keys: View?, val margin: Int) : ViewTreeObserver.OnGlobalLayoutListener {
-        private var out = 1f
+    /** Karta na ekranie: [out] = 1 schowana za krawędzią, 0 wysunięta (od razu przy przenoszonej z zamkniętego ekranu). */
+    private class Shown(val root: ViewGroup, val view: LinearLayout, val keys: View?, val margin: Int, private var out: Float) : ViewTreeObserver.OnGlobalLayoutListener {
+        val seen: Boolean get() = out < 1f
         private var lift = 0f
         private var slide: ValueAnimator? = null
 
         override fun onGlobalLayout() {
             lift = lift(root, keys)
-            if (slide == null && view.height > 0) { view.alpha = 1f; slide(0f) } else place()
+            if (view.height > 0) view.alpha = 1f
+            if (slide == null && out == 1f && view.height > 0) slide(0f) else place()
         }
 
         /** Część poniżej krawędzi (klawiatury, dodatkowych klawiszy) jest obcięta, żeby karta ich nie zasłaniała. */
@@ -59,6 +65,22 @@ object Notice {
         fun remove() { slide?.cancel(); root.viewTreeObserver.removeOnGlobalLayoutListener(this); root.removeView(view) }
     }
 
+    /** Pasek pozostałego czasu przy dolnej krawędzi karty; przerysowuje się, dopóki czas biegnie. */
+    private class TimeBar(private val view: View, color: Int) : Drawable() {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
+        override fun draw(c: Canvas) {
+            val part = if (shown?.view === view) queue.fraction(now()) else 0f
+            if (part == 0f) return
+            fun dp(v: Int) = Ui.dp(view.context, v).toFloat()
+            val b = bounds; val left = b.left + dp(20); val bottom = b.bottom - dp(3)
+            c.drawRoundRect(left, bottom - dp(3), left + (b.width() - dp(40)) * part, bottom, dp(2), dp(2), paint)
+            view.postInvalidateOnAnimation()
+        }
+        override fun setAlpha(alpha: Int) {}
+        override fun setColorFilter(filter: ColorFilter?) {}
+        @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
+    }
+
     private const val WAIT = 1000L
     private const val SLIDE = 220L
     private var watching = false
@@ -69,7 +91,7 @@ object Notice {
     /** Poprzednia karta jeszcze się chowa. */
     private var hiding = false
     private val timeout = Runnable { hide() }
-    private val toasts = Runnable { while (queue.busy) queue.next(now())?.let(::system); queue.done() }
+    private val toasts = Runnable { while (queue.busy) queue.next(now())?.takeUnless { queue.resumed }?.let(::system); queue.done() }
 
     private fun now() = SystemClock.uptimeMillis()
 
@@ -146,13 +168,14 @@ object Notice {
                 setStroke(dp(1), AppUi.CARD_FRAME)   // odcina od kart w tym samym kolorze
             }
             elevation = dp(6).toFloat()
-            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            if (!queue.resumed) accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE   // przeniesiona była już odczytana
+            foreground = TimeBar(this, AppUi.fill(a))
             setOnClickListener { hide() }
         }
         fill(view, m)
         root.addView(view, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { setMargins(dp(16), dp(8), dp(16), dp(8)) })
         view.alpha = 0f   // do pierwszego układu, od niego wysuwanie
-        shown = Shown(root, view, a.findViewById(AppUi.id(a, "keyboard", "id")), dp(8)).also(root.viewTreeObserver::addOnGlobalLayoutListener)
+        shown = Shown(root, view, a.findViewById(AppUi.id(a, "keyboard", "id")), dp(8), if (queue.resumed) 0f else 1f).also(root.viewTreeObserver::addOnGlobalLayoutListener)
         schedule()
     }
 
@@ -171,7 +194,7 @@ object Notice {
             })
         }
         view.removeAllViews()
-        view.setPadding(dp(16), dp(8), dp(if (m.action == null) 16 else 8), dp(8))
+        view.setPadding(dp(16), dp(8), dp(if (m.action == null) 16 else 8), dp(10))
         view.addView(texts, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))   // długi tekst zostawia miejsce na przycisk
         m.action?.let { label ->
             view.addView(Ui.button(a, label, AppUi.BTN_PRIMARY) { hide(); m.click() }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(12) })
@@ -209,7 +232,7 @@ object Notice {
     private fun remove(again: Boolean = false) {
         val s = shown ?: return
         shown = null
-        queue.done(again)
+        queue.done(again, s.seen)
         Ui.main.removeCallbacks(timeout)
         s.remove()
     }

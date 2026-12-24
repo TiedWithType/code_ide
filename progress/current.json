@@ -61,5 +61,15 @@
   "done": true,
   "source": "owner 2026-12-24"
  },
+ "step_12": {
+  "desc": "Wersja 4 (numer bez zer na końcu, tag v4.0.0), ikona odświeżania z animacją, podpis rozszerzeń tylko w GitHub Actions",
+  "done": true,
+  "source": "owner 2026-12-24"
+ },
+ "step_13": {
+  "desc": "NOTICE-TIME: pasek czasu na powiadomieniu, po cofnięciu bez pokazywania od nowa",
+  "done": true,
+  "source": "owner 2026-12-24"
+ },
  "progress": 100
 }

@@ -54,13 +54,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          REL=$(ls -d android/[0-9]*.[0-9]*.[0-9]* | sort -V | tail -1); VER=${REL#android/}
-          if git rev-parse -q --verify "refs/tags/v$VER" >/dev/null; then
-            echo "::error::$VER już wydana – dodaj android/<następna X.Y.Z>"; exit 1
+          REL=$(ls -d android/[0-9]* | sort -V | tail -1); VER=${REL#android/}
+          if git rev-parse -q --verify "refs/tags/$(python3 -I "$REL/patches/apply.py" --tag)" >/dev/null; then
+            echo "::error::$VER już wydana – dodaj android/<następna wersja>"; exit 1
           fi
           PREV=$(sed -n "s/^PREV = '\\([^']*\\)'.*/\\1/p" "$REL/patches/apply.py")
           [ -n "$PREV" ] || { echo "::error::brak PREV w $REL/patches/apply.py"; exit 1; }
-          gh release download "v$PREV" -R "$GITHUB_REPOSITORY" -p Code.IDE.apk -O "$RUNNER_TEMP/base.apk"
+          gh release download "$(python3 -I "$REL/patches/apply.py" --tag "$PREV")" -R "$GITHUB_REPOSITORY" -p Code.IDE.apk -O "$RUNNER_TEMP/base.apk"
           echo "rel=$REL" >> "$GITHUB_OUTPUT"
       # BUILD2: narzędzia budujące (apktool, kotlinc, R8, skrypty łatek) bez sekretów – APK bez podpisu; build.sh sprawdza
       # SHA-256 bazy (PREV_SHA256 w apply.py). Podpis osobno, w jobie sign.
@@ -201,16 +201,16 @@ jobs:
           . "$RUNNER_TEMP/tc/env.sh"
           APK="$RUNNER_TEMP/out/Code.IDE.apk"
           VER=$("$BT/aapt2" dump badging "$APK" | sed -n "1s/.*versionCode='\\([0-9]*\\)' versionName='\\([^']*\\)'.*/\\1 \\2/p")
-          NAME=${VER#* }
+          NAME=${VER#* }; TAG=$(python3 -I "$REL/patches/apply.py" --tag)
           [ -s "$REL/RELEASE_NOTES.md" ] || { echo "::error::brak $REL/RELEASE_NOTES.md (opis wydania stable)"; exit 1; }
           CODENAME=$(sed -n "s/^CODENAME = '\\([^']*\\)'.*/\\1/p" "$REL/patches/apply.py")
           cp "$REL/RELEASE_NOTES.md" "$RUNNER_TEMP/out/notes.md"
           echo "Code IDE $NAME “$CODENAME”" > "$RUNNER_TEMP/out/title.txt"
           {
-            echo; echo "versionCode: ${VER%% *}"; echo "versionName: $NAME"
+            echo; echo "versionCode: ${VER%% *}"; echo "versionName: ${TAG#v}"   # trzy liczby: aplikacja do 3.5.0 innych nie przyjmuje
             echo "SHA-256: $(sha256sum "$APK" | cut -d' ' -f1)"
           } >> "$RUNNER_TEMP/out/notes.md"
-          echo "$NAME" > "$RUNNER_TEMP/out/name.txt"
+          echo "$TAG" > "$RUNNER_TEMP/out/tag.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
         with:
           name: apk

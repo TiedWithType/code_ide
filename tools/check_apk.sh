@@ -1,6 +1,6 @@
 #!/bin/sh
 # Wszystkie sprawdzenia zbudowanego APK w jednym przebiegu; krótki raport, kod wyjścia ≠ 0 przy błędzie.
-# Użycie: sh tools/check_apk.sh APK KATALOG_WYDANIA [POPRZEDNI.apk]   (np. android/3.6.0)
+# Użycie: sh tools/check_apk.sh APK KATALOG_WYDANIA [POPRZEDNI.apk]   (np. android/4)
 #         z POPRZEDNIM.apk: tokeny silnika składni aplikacji dla assets/syntax/examples muszą być identyczne
 # Wymaga: . env.sh z tools/setup_toolchain.sh (BT, R8_JAR, ANDROID_JAR, JEDIT_JAR); node – opcjonalnie.
 set -u
@@ -19,7 +19,7 @@ echo "  wersja  $VER"
 REVISION=$(printf '%s' "$VER" | sed -n 's/.*_revision-\([0-9a-f]\{8\}\)$/\1/p')   # build testowy od 3.3.0; „-dirty” i wydanie w CI z dopiskiem = błąd
 [ -z "$REVISION" ] || [ -n "${GITHUB_ACTIONS:-}" ] || VER=${VER%_revision-*}
 case "$(basename "$REL")" in
-  [0-9]*.[0-9]*.[0-9]*)   # SemVer: versionName = katalog, versionCode z wzoru (VERSIONING.md)
+  [0-9]*)   # SemVer: versionName = katalog, versionCode z wzoru (VERSIONING.md)
     WANT="$(python3 -I "$REL/patches/apply.py" --version-code) $(basename "$REL")"
     [ "$VER" = "$WANT" ] && ok "wersja zgodna z SemVer ($WANT${REVISION:+, build testowy z commita $REVISION})" || bad "wersja $VER ≠ $WANT";;
 esac
@@ -40,7 +40,7 @@ mkdir "$W/dex" "$W/d8" && (cd "$W/dex" && unzip -q "$APK" 'classes*.dex') && N=$
   java -cp "$R8_JAR" com.android.tools.r8.D8 --min-api 33 --output "$W/d8" --lib "$ANDROID_JAR" "$W/dex"/classes*.dex >/dev/null 2>&1 \
   && ok "D8 ($N dex)" || bad "D8"
 CN=$(sed -n "s/^CODENAME = '\([^']*\)'.*/\1/p" "$REL/patches/apply.py")   # pomoc: numer i nazwa kodowa wydania (3.0.0 pokazywało “Quill”)
-[ ! -f "$W/d/assets/help.bin" ] || mv "$W/d/assets/help.bin" "$W/d/assets/help"   # od 3.6.0 jeden plik (dane bez kompresji)
+[ ! -f "$W/d/assets/help.bin" ] || mv "$W/d/assets/help.bin" "$W/d/assets/help"   # od 4 jeden plik (dane bez kompresji)
 H=$(grep -rahoE '[Vv]ersion [0-9.]+ “[^”]*”|Help for version [0-9.]+' "$W/d/assets/help" | sort | tr '\n' ';')
 [ "$H" = "Help for version ${VER#* };Version ${VER#* } “$CN”;version ${VER#* } “$CN”;" ] && ok "pomoc: ${VER#* } “$CN”" || bad "pomoc: $H (oczekiwano ${VER#* } “$CN”)"
 grep -rl "$(printf '\342\200\213')" "$W/d/res"/values*/strings.xml $(ls -d "$W/d/assets/texts" 2>/dev/null) >/dev/null 2>&1 && bad "U+200B w napisach" || ok "brak U+200B"

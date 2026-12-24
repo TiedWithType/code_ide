@@ -12,7 +12,7 @@ medium severity or higher before the report. Subagents only analyse (also D: Git
 
 ```sh
 cd /home/user/code_ide
-V=$(ls android | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)     # newest version, e.g. 2.1.0
+V=$(ls android | grep -E '^[0-9]+(\.[0-9]+)*$' | sort -V | tail -n 1)     # newest version, e.g. 2.1.0
 W="<scratchpad of this session>/audit-$V"   # the scratchpad path from the environment; fresh dirs only
 mkdir -p "$W" && date +%F
 grep -n '"desc".*AUD' progress/current.json || true

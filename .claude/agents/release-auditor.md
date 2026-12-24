@@ -5,6 +5,8 @@ tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
 
+From version 4 the number has no zeros at the end (`4`, `4.1`: folder, title, versionName in the APK), but the tag and `versionName` in the Release body always have three (`v4.0.0`).
+
 You audit one published release X.Y.Z of Code IDE (repo TiedWithType/code_ide). Input from the caller: the version,
 optionally the expected APK SHA-256 and the path of the release-notes file.
 

@@ -5,7 +5,7 @@
 # Wymaga: . env.sh (D2J, KOTLINC, KOTLIN_STDLIB). Zewnętrzne DTD nie są wczytywane (puste pliki), jak parser SAX na Androidzie.
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-APPLY=$(ls -d "$ROOT"/android/*.*.* | sort -V | tail -n 1)/patches/apply.py   # najnowsze wydanie zna bieżący format trybów
+APPLY=$(ls -d "$ROOT"/android/[0-9]* | sort -V | tail -n 1)/patches/apply.py   # najnowsze wydanie zna bieżący format trybów
 corpus() {  # przykłady trybów + pliki tekstowe repozytorium (bez obrazów i plików > 256 KB)
   find "$ROOT/assets/syntax/examples" -type f | sort
   (cd "$ROOT" && git ls-files | grep -vE '\.(jpg|png|jar|apk|ttf|otf|woff2|zip|bin|sig)$' | while read -r f; do

@@ -1,9 +1,12 @@
-# Code IDE 3.6.0
+# Code IDE 4
 
 Baza: Release v3.5.0. Zakres: `progress/current.json`.
 
 - **EXT-OLD** – bez `plugins/` i bez dawnego zapisu manifestu (mapy, listy plików); manifest rozszerzenia już zainstalowanego jest raz przepisywany (`ExtensionStore.modern`).
 - **NOTICE-QUEUE** – `ui/NoticeQueue.kt`: podobne komunikaty łączą się w jeden z licznikiem, różne czekają (najwyżej 4); widoczny ustępuje po 1,5 s, z przyciskiem po 6 s.
+- **NOTICE-TIME** – pasek pozostałego czasu (`Notice.TimeBar`, `NoticeQueue.fraction`); po zamknięciu ekranu karta trwa na poprzednim przez resztę czasu, bez wysuwania od nowa (`NoticeQueue.resumed`).
+- **SYNC-SPIN** – ikona odświeżania w przeglądarce rozszerzeń obraca się podczas pobierania.
+- **VER-4** – numer bez zer na końcu; tag i `versionName` w opisie wydania mają trzy liczby (`apply.py --tag`), bo aplikacja do 3.5.0 innych nie przyjmuje.
 - **CATALOG-AUTHOR** – w szczegółach repozytorium „Autor” zamiast „Podpis autora”.
 - **THEME-RESTORE** – „Przywróć kolory” na liście obok „Zapisz”.
 - **THEME-COUNT** – grupa „Twoje motywy” bez liczby.

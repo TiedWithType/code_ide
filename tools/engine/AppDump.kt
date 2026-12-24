@@ -56,7 +56,7 @@ fun main(args: Array<String>) {
 fun mark(out: StringBuilder, marker: TokenMarker, lines: List<String>) {
     val h = DefaultTokenHandler()
     val seg = Segment()
-    // typ z wnioskowania: od 3.6.0 APK nie ma atrybutu InnerClasses, więc kotlinc nie zna nazwy TokenMarker.LineContext
+    // typ z wnioskowania: od 4 APK nie ma atrybutu InnerClasses, więc kotlinc nie zna nazwy TokenMarker.LineContext
     var lc = if (lines.isEmpty()) return else none(marker.markTokens(null, h, seg))
     for (source in lines) {
         // Linia dłuższa niż okno silnika (TokenMarker.CHUNK, 2048) ma budżet 100 ms i wynik zależałby od obciążenia komputera (CI): idzie w częściach

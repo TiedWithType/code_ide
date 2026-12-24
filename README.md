@@ -233,7 +233,7 @@ For an update change the files, raise `version` in the manifest, run `sign.py` a
 How the app checks a repository, branches and other addresses, limits: [extensions/README.md](extensions/README.md#your-own-repository).
 
 ### What's new
-#### 3.6.0 “Typecase”
+#### 4 “Letterpress”
 - **Notifications** of the same kind are joined into one (“Closed 3 files”); different ones wait for their turn.
 - **Themes from extensions** and built-in themes can be the base of your own; only themes whose author allows it (`canEdit`) can be changed directly.
 - **Theme Collection** takes over 9 built-in themes (Nord, Gruvbox Dark, Monokai Dark…); your choice returns once the extension is installed.
@@ -522,7 +522,7 @@ Aktualizacja: zmień pliki, podnieś `version` w manifeście, ponownie uruchom `
 Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extensions/README.md](extensions/README.md#własne-repozytorium).
 
 ### Co nowego
-#### 3.6.0 „Typecase”
+#### 4 „Letterpress”
 - **Powiadomienia** tego samego rodzaju łączą się w jedno („Zamknięto 3 pliki”), a różne czekają na swoją kolej.
 - **Motywy z rozszerzeń** i wbudowane mogą być podstawą własnego; bezpośrednio zmienisz tylko te, których autor na to pozwala (`canEdit`).
 - **Theme Collection** przejmuje 9 motywów wbudowanych (Nord, Gruvbox Dark, Monokai Dark…); wybrany motyw wróci po instalacji rozszerzenia.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Co trzeba sprawdzić: tylko to, co zmieniła bieżąca wersja i czego jeszcze nie sprawdzono w tej samej postaci.
 
-changed.py tests REL [--done]              – testy hosta do uruchomienia, po przecinku (REL = android/X.Y.Z)
+changed.py tests REL [--done]              – testy hosta do uruchomienia, po przecinku (REL = android/<wersja>)
 changed.py need REL NAZWA ŚCIEŻKA… [--done] – kod 0, gdy sprawdzenie NAZWA jest potrzebne (inaczej 1)
 --done zapisuje wynik po udanym przebiegu (~/.cache/code-ide-tested). CODE_IDE_ALL=1: wszystko, bez pomijania.
 
@@ -35,7 +35,7 @@ def tree(path, rel, prev, base):
     if path.startswith(rel + '/') and base: path = prev + path[len(rel):]
     if not base or path.startswith(prev + '/'):
         return {str(f.relative_to(ROOT)).replace(prev if base else rel, 'REL', 1): blob(f.read_bytes()) for f in files(path)}
-    out = subprocess.run(['git', '-C', ROOT, 'ls-tree', '-r', '-z', 'v' + prev.split('/')[1], '--', path], capture_output=True, text=True)
+    out = subprocess.run(['git', '-C', ROOT, 'ls-tree', '-r', '-z', 'v' + '.'.join((prev.split('/')[1].split('.') + ['0', '0'])[:3]), '--', path], capture_output=True, text=True)
     return None if out.returncode else {l.split('\t')[1]: l.split()[2] for l in out.stdout.split('\0') if l}
 
 

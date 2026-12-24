@@ -14,7 +14,8 @@ data class Release(
 )
 
 /**
- * Kanał stable: ostatni Release (`releases/latest`, tag vX.Y.Z), versionCode ze wzoru SemVer.
+ * Kanał stable: ostatni Release (`releases/latest`), versionCode ze wzoru SemVer. Od 4 numer jest bez zer na końcu („4”, „4.1”);
+ * tag i wiersz versionName w opisie mają zawsze trzy liczby (v4.0.0), bo innych aplikacja do 3.5.0 nie przyjmuje.
  * Plik: zasób `Code.IDE.apk`; SHA-256 z pola `digest` zasobu albo z opisu (`SHA-256: …`).
  * Bez Androida (testy hosta).
  */
@@ -30,13 +31,17 @@ object UpdateInfo {
         "https://api.github.com/repos/$REPO/releases/latest"
 
     fun tagApiUrl(name: String): String =
-        "https://api.github.com/repos/$REPO/releases/tags/v" + name.removePrefix("v")
+        "https://api.github.com/repos/$REPO/releases/tags/v" + full(name.removePrefix("v").substringBefore('_'))   // bez „_revision-…” buildu testowego
 
-    /** versionCode = 100000000 + MAJOR·1e6 + MINOR·1e3 + PATCH dla „X.Y.Z” (z „v” i bez sufiksu); inaczej null. */
+    /** „4” → „4.0.0” (tag); [short] odwrotnie. */
+    fun full(name: String): String = (name.split('.') + listOf("0", "0")).take(3).joinToString(".")
+    fun short(name: String): String = if (versionCode(name)?.let { it >= 104_000_000 } == true) name.removeSuffix(".0").removeSuffix(".0") else name
+
+    /** versionCode = 100000000 + MAJOR·1e6 + MINOR·1e3 + PATCH dla „X”, „X.Y” i „X.Y.Z” (z „v” i bez sufiksu); inaczej null. */
     fun versionCode(name: String): Long? {
-        val m = Regex("^v?(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})(?:$|[-+])").find(name.trim()) ?: return null
+        val m = Regex("^v?(\\d{1,3})(?:\\.(\\d{1,3}))?(?:\\.(\\d{1,3}))?(?:$|[-+])").find(name.trim()) ?: return null
         val (a, b, c) = m.destructured
-        return 100_000_000L + a.toLong() * 1_000_000 + b.toLong() * 1_000 + c.toLong()
+        return 100_000_000L + a.toLong() * 1_000_000 + (b.toLongOrNull() ?: 0) * 1_000 + (c.toLongOrNull() ?: 0)
     }
 
     /**
@@ -62,7 +67,7 @@ object UpdateInfo {
         val sha = a.optString("digest", "").removePrefix("sha256:").lowercase().takeIf { SHA.matches(it) }
             ?: field(body, "SHA-256", "([0-9a-fA-F]{64})")?.lowercase()
             ?: return null   // AUD3-9: bez skrótu nie instalujemy
-        return Release(name, code, notes(body), url, size, sha)
+        return Release(short(name), code, notes(body), url, size, sha)
     }
 
     /** Wartość z wiersza „klucz: wartość” (cały wiersz, ostatni pasujący). */

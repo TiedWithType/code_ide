@@ -66,7 +66,7 @@ blocks/    *.json   (code blocks)
 | `font` of a theme | no | the theme's own font, written like `source` of a font. Only this theme uses it; it is not on the font lists. Fonts for everyone go to `fonts` |
 | `name` of snippets and blocks | no | without it the file name is used |
 
-This format needs Code IDE 3.5.0 or later. From 3.6.0 the app and `sign.py` refuse the one from before 3.5.0 (`"themes": { "Name": "file.json" }`, `"snippets": [ "file.json" ]`); extensions already installed keep working.
+This format needs Code IDE 3.5.0 or later. From 4 the app and `sign.py` refuse the one from before 3.5.0 (`"themes": { "Name": "file.json" }`, `"snippets": [ "file.json" ]`); extensions already installed keep working.
 
 Files not listed in the manifest are ignored. Google fonts are downloaded cut to the characters used in code (Latin, Greek, Cyrillic, symbols, box drawing). Fonts from Google Fonts and Nerd Fonts are downloaded and checked when the extension is installed (internet needed); without a connection you can try again or install and download the font later. Invalid items (a font that does not exist, a damaged or missing file, a bad snippet) are skipped: the app lists them with the reason and never shows them later. If nothing valid is left, a limit is exceeded or a syntax mode name is taken, the extension is not installed. Nerd Fonts always come in the Mono version (icons as wide as a character) and are 1–3 MB each, Iosevka 13 MB; both names work, e.g. `Source Code Pro` and `SauceCodePro`.
 
@@ -84,7 +84,7 @@ Files not listed in the manifest are ignored. Google fonts are downloaded cut to
 
 - `background` and `colors.NULL` (plain text) are required, as `#RRGGBB`. Other tokens: `COMMENT1`–`4`, `KEYWORD1`–`4`, `LITERAL1`–`4`, `DIGIT`, `FUNCTION`, `INVALID`, `LABEL`, `MARKUP`, `OPERATOR`. A missing one uses its group (`COMMENT3` → `COMMENT1`), then `NULL`.
 - `fonts` lists names from the manifest or built-in fonts; the first available one is used. `font` from the manifest comes before them.
-- `canEdit` and `canCopy` (from Code IDE 3.6.0; `true` or `false`, without quotes) decide what the user can do with the theme:
+- `canEdit` and `canCopy` (from Code IDE 4; `true` or `false`, without quotes) decide what the user can do with the theme:
 
 | Field | Theme from an extension | User's own theme | Meaning |
 |---|---|---|---|
@@ -184,7 +184,7 @@ The certificate shows who signed the extensions; Code IDE does not check what is
 - **Extra Syntax**: `css-plus` (`*.pcss`, `*.postcss`), `dotenv` (`.env`, `.env.*`, `*.env`), `http-rest` (`*.http`, `*.rest`), `todo-list` (`*.todo`, `TODO`) – files to try: [`docs/examples/`](../docs/examples/) – and languages that used to be built in: APDL, CFScript, CLIPS, ColdFusion, Great Cow BASIC, Inform, Informix 4GL, LilyPond, Logtalk, Maple, OmniMark, PL/I, PL/SQL, POV-Ray, Progress 4GL, PV-WAVE, REBOL, Stata, Transact-SQL, Visual FoxPro. It replaces the *Rare languages* extension and removes it during installation.
 - **Base Syntax**: every language not needed by the web family, which stays in the app (HTML, XML, CSS, SCSS, Sass, Less, JavaScript, JSX, TypeScript, TSX, JSON, Vue, Svelte). The modes come from jEdit (GPL), as do the built-in ones.
 
-After a change run `python3 -I extensions/sign.py --key PATH`.
+This repository is signed only by GitHub Actions ([`extensions.yml`](../.github/workflows/extensions.yml)) with the secrets `CODE_IDE_KEY` and `CODE_IDE_CERT`: push the change, the signature comes back as a commit.
 
 ## Polski
 
@@ -212,11 +212,11 @@ Najprościej: utwórz motywy, snippety i bloki w aplikacji, potem **Rozszerzenia
 | `font` motywu | nie | własna czcionka motywu, zapisana jak `source` czcionki. Używa jej tylko ten motyw i nie ma jej na listach czcionek. Czcionki dla wszystkich podaj w `fonts` |
 | `name` snippetów i bloków | nie | bez niej nazwą jest plik |
 
-Ten zapis wymaga Code IDE 3.5.0 lub nowszej. Od 3.6.0 aplikacja i `sign.py` odrzucają zapis sprzed 3.5.0 (`"themes": { "Nazwa": "plik.json" }`, `"snippets": [ "plik.json" ]`); rozszerzenia już zainstalowane działają dalej.
+Ten zapis wymaga Code IDE 3.5.0 lub nowszej. Od 4 aplikacja i `sign.py` odrzucają zapis sprzed 3.5.0 (`"themes": { "Nazwa": "plik.json" }`, `"snippets": [ "plik.json" ]`); rozszerzenia już zainstalowane działają dalej.
 
 Pliki spoza manifestu są pomijane. Czcionki Google pobierają się przycięte do znaków używanych w kodzie (łacina, greka, cyrylica, symbole, ramki). Czcionki z Google Fonts i Nerd Fonts pobierają się i są sprawdzane przy instalacji (wymaga internetu); bez połączenia można ponowić albo zainstalować rozszerzenie i pobrać czcionkę później. Błędne elementy (nieistniejąca czcionka, uszkodzony albo brakujący plik, zły snippet) są pomijane: aplikacja wymienia je z powodem i nigdzie później nie pokazuje. Gdy nie zostaje nic poprawnego, przekroczony jest limit albo nazwa składni jest zajęta, rozszerzenie się nie instaluje. Czcionki Nerd Fonts są zawsze w odmianie Mono (ikony na szerokość znaku) i mają po 1–3 MB, Iosevka 13 MB; działają obie nazwy, np. `Source Code Pro` i `SauceCodePro`.
 
-- **Motyw**: wymagane `background` i `colors.NULL` (zwykły tekst) jako `#RRGGBB`. Pozostałe tokeny: `COMMENT1`–`4`, `KEYWORD1`–`4`, `LITERAL1`–`4`, `DIGIT`, `FUNCTION`, `INVALID`, `LABEL`, `MARKUP`, `OPERATOR`; brakujący bierze kolor grupy (`COMMENT3` → `COMMENT1`), potem `NULL`. `fonts` to nazwy z manifestu lub czcionki wbudowane; działa pierwsza dostępna, a `font` z manifestu jest przed nimi. Od 3.6.0 pola `canEdit` i `canCopy` (`true` albo `false`, bez cudzysłowu) ustalają, co wolno z motywem. `canEdit`: motyw jest w **Edytuj motyw**, gdzie można zmienić kolory i go usunąć; brak pola oznacza `false` dla motywu z rozszerzenia i `true` dla własnego. `canCopy`: motyw może być podstawą nowego (**Stwórz motyw → Na podstawie**); brak pola oznacza `true`. Aby pozwolić na zmiany, dodaj `"canEdit": true`; aby zabronić kopii, `"canCopy": false`. Eksport zachowuje flagi.
+- **Motyw**: wymagane `background` i `colors.NULL` (zwykły tekst) jako `#RRGGBB`. Pozostałe tokeny: `COMMENT1`–`4`, `KEYWORD1`–`4`, `LITERAL1`–`4`, `DIGIT`, `FUNCTION`, `INVALID`, `LABEL`, `MARKUP`, `OPERATOR`; brakujący bierze kolor grupy (`COMMENT3` → `COMMENT1`), potem `NULL`. `fonts` to nazwy z manifestu lub czcionki wbudowane; działa pierwsza dostępna, a `font` z manifestu jest przed nimi. Od 4 pola `canEdit` i `canCopy` (`true` albo `false`, bez cudzysłowu) ustalają, co wolno z motywem. `canEdit`: motyw jest w **Edytuj motyw**, gdzie można zmienić kolory i go usunąć; brak pola oznacza `false` dla motywu z rozszerzenia i `true` dla własnego. `canCopy`: motyw może być podstawą nowego (**Stwórz motyw → Na podstawie**); brak pola oznacza `true`. Aby pozwolić na zmiany, dodaj `"canEdit": true`; aby zabronić kopii, `"canCopy": false`. Eksport zachowuje flagi.
 - **Snippety i bloki**: `snippets` → język → skrót → `body` i `group`; `groups` wymienia grupy języka. W blokach `*` to wszystkie języki. Treść snippetu Emmet to skrót Emmet (albo HTML), bloku – zwykły tekst. `${1:tekst}` to pole wypełniane Tabem, `${0}` końcowa pozycja kursora, `$1` powtarza pole 1. `<nazwa>` w skrócie to zmienna: wpisany tekst zastępuje `<nazwa>` w treści; `<<T>>` zostawia nawiasy ostre. `"readonly": true` we wpisie albo na początku pliku = tylko podgląd.
 - **Składnia**: tryb jEdit. Nazwa pliku to nazwa trybu; `filenameGlob` i `firstlineGlob` wybierają pliki, `lineComment` albo `commentStart` i `commentEnd` służą Ctrl+/. `DELEGATE="css::MAIN"` używa innego trybu; gdy go brakuje, rozszerzenie pozostaje wyłączone, dopóki go nie dodasz.
 - **Limity**: ZIP 32 MB (64 MB po rozpakowaniu, 500 plików); 32 motywy, 256 składni (32 przed 3.4.0), 10 plików czcionek po 5 MB; łącznie 300 snippetów i bloków (256 Ki znaków).

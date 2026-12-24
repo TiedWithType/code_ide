@@ -9,7 +9,7 @@ record untested device checks explicitly.
 - Progress state is JSON in `progress/current.json`, `progress/previous.json`, `progress/next.json`, and `progress/proposal.json`. Keep unfinished work in `next.json`, deferred proposals in `proposal.json`; update `progress` only when a step becomes done. Never mark an unrun device test as passed.
 - `CODE_MAP.psv` maps code and smali facts; `DEVICE_TESTS.psv` records phone checks.
 - Markdown for humans/GitHub: `README.md` (EN+PL), `VERSIONING.md`, `RULES.md`, `MIGRATION.md`, `android/<version>/README.md`.
-- **Versioning: SemVer per `VERSIONING.md`.** Version once per release; test builds and fixes found in testing keep the number;
+- **Versioning: SemVer per `VERSIONING.md`**, from 4 without zeros at the end (`4`, `4.1`); tag always `v4.0.0` style (`apply.py --tag`). Version once per release; test builds and fixes found in testing keep the number;
   repo-only changes get no version. Only stable releases are published; there is no release cooldown.
 - History before 1.0.0 (dated “Expressive You” releases): branch `expressive-you` — do not read unless asked.
 - `android/<version>/` — one release (only the current and the previous one stay; older: tags `vX.Y.Z`): `build.sh`, `patches/apply.py` (smali/resource patches), `patches/kotlin/` (own code →
@@ -18,8 +18,8 @@ record untested device checks explicitly.
 - `syntax/modes/` — built-in syntax modes (web family; jEdit xmode), all others since 3.4.0 in `extensions/syntax/base-syntax/` and `extra-syntax/` (extensions); both **source of truth**; the release patch compiles them (from 2.0.0: SAX events, `CompiledXml`) into `assets/syntax/modes`.
   `catalog` names have no hyphens, sorted A–Z; `LABEL` = real name shown in the syntax picker (no LABEL = helper mode, hidden).
 - `extensions/<group>/<name>/` — extensions as plain folders, `extensions/template/` (placeholders), hand-written `extensions/config.json`; the in-app browser reads the signed
-  `extensions/files.json` from `main`; on `main` `.github/workflows/extensions.yml` signs with the secrets `CODE_IDE_KEY`/`CODE_IDE_CERT`, locally after each change (raise `version` in the manifest; it also rebuilds `pack.bin`) `python3 -I extensions/sign.py --key PATH` (private key of `extensions/code_ide.crt`, never in
-  the repo), host test `RepoExtensions` compares them (sign before a release push). Never document the manifest field that makes a extension built-in. `docs/` — screenshots, `examples/`, one old ZIP address.
+  `extensions/files.json` from `main`; signed **only** by `.github/workflows/extensions.yml` with the secrets `CODE_IDE_KEY`/`CODE_IDE_CERT`, on `main` and `claude/**` after a push that changes `extensions/` (raise `version` in the manifest). Never sign locally:
+  push, wait for the commit „Podpis rozszerzeń”, `git pull`, then run host tests (`RepoExtensions` compares files, packs and signature). Never document the manifest field that makes a extension built-in. `docs/` — screenshots, `examples/`, one old ZIP address.
 
 ## Tools (once per session, ~20 s)
 
@@ -31,8 +31,8 @@ sh tools/setup_toolchain.sh "$SCRATCH/tc" && . "$SCRATCH/tc/env.sh"   # apktool,
 
 ```sh
 # APK (base = previous Release APK, here v3.5.0); KEY/CERT = paths to the user's files
-sh android/3.6.0/build.sh BASE.apk KEY.pk8 CERT.pem OUT.apk
-sh tools/check_apk.sh OUT.apk android/3.6.0 [PREV.apk]   # 10–60 s, only what this version changed (tools/changed.py; CODE_IDE_ALL=1 = everything): SemVer version, signature, zipalign, verify_links, D8, U+200B,
+sh android/4/build.sh BASE.apk KEY.pk8 CERT.pem OUT.apk
+sh tools/check_apk.sh OUT.apk android/4 [PREV.apk]   # 10–60 s, only what this version changed (tools/changed.py; CODE_IDE_ALL=1 = everything): SemVer version, signature, zipalign, verify_links, D8, U+200B,
                                               # modes = compiled minified assets/syntax/modes, regression, app engine vs PREV, Emmet, host tests
 sh tools/verify_release.sh 1.0.0 [SHA256] [NOTES.md]   # ~2 s: tag = main, asset, version, signature, optional notes diff
 sh tools/size_report.sh OUT.apk [PREV.apk]              # size per section, delta
@@ -60,9 +60,9 @@ Fixes: change + test (host / `test.cjs` / `cases.xml`), **no APK build**; commit
 
 Build — only on request (or when collected fixes are ready for a phone test):
 `build.sh` + `check_apk.sh`; hashes and notes in `android/<version>/README.md`, `README.md`; points in
-`DEVICE_TESTS.psv`; send the APK to the user (SendUserFile) under a descriptive name `Code.IDE-<version>-<sha8>[-<topic>].apk`; commit first: `build.sh` puts the commit in the version name (`X.Y.Z_revision-<commit>`; `-dirty` fails `check_apk.sh`), CI releases stay bare `X.Y.Z`. Stable release notes live in `android/<version>/RELEASE_NOTES.md` (the Release body).
+`DEVICE_TESTS.psv`; send the APK to the user (SendUserFile) under a descriptive name `Code.IDE-<version>-<sha8>[-<topic>].apk`; commit first: `build.sh` puts the commit in the version name (`4_revision-<commit>`; `-dirty` fails `check_apk.sh`), CI releases stay bare (`4`). Stable release notes live in `android/<version>/RELEASE_NOTES.md` (the Release body).
 
-Release (stable): `main`; the build, tag and Release are made by `.github/workflows/release.yml` (cloud sessions get 403 on the Release API). Check that all release goals and device tests are complete, `android/X.Y.Z/RELEASE_NOTES.md` exists, then use `tools/verify_release.sh` and the read-only `release-auditor`.
+Release (stable): `main`; the build, tag and Release are made by `.github/workflows/release.yml` (cloud sessions get 403 on the Release API). Check that all release goals and device tests are complete, `android/<version>/RELEASE_NOTES.md` exists, then use `tools/verify_release.sh` and the read-only `release-auditor`.
 
 Stable only (VERSIONING.md): no prerelease/daily channel and no release cooldown. Builds in the repo (`build.yml`), not in the session.
 

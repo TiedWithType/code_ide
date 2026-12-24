@@ -1,11 +1,12 @@
 #!/bin/sh
 # Sprawdza opublikowany Release: tag → commit, plik Code.IDE.apk (pobrany), wersja, podpis, zipalign.
-# Użycie: sh tools/verify_release.sh WERSJA [SHA256_APK] [PLIK_OPISU.md]   (np. 1.0.0 → tag v1.0.0)
+# Użycie: sh tools/verify_release.sh WERSJA [SHA256_APK] [PLIK_OPISU.md]   (np. 4 → tag v4.0.0)
 # Opis Release nie jest trzymany w repo; podany PLIK_OPISU.md jest porównywany z opisem Release.
 # Wymaga: gh, . env.sh (BT); katalog wydania android/<wersja>.
 set -u
 V=${1#v}; WANT=${2:-}; NOTES=${3:-}; ROOT=$(cd "$(dirname "$0")/.." && pwd); REPO=TiedWithType/code_ide
-TAG=v$V; REL="$ROOT/android/$V"
+REL="$ROOT/android/$V"
+TAG=v$(python3 -c "import sys;print('.'.join((sys.argv[1].split('.')+['0','0'])[:3]))" "$V")   # 4 → v4.0.0
 W=$(mktemp -d); FAIL=0
 ok()  { printf '  OK    %s\n' "$*"; }
 bad() { printf '  BŁĄD  %s\n' "$*"; FAIL=1; }

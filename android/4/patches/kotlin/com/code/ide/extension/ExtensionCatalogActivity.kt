@@ -1,8 +1,11 @@
 package com.code.ide.extension
 
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.graphics.drawable.RotateDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.text.InputType
@@ -10,12 +13,14 @@ import android.text.format.Formatter
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.animation.LinearInterpolator
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.ScrollView
 import android.widget.TextView
 import com.code.ide.emmet.EmmetSnippets
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Icons
 import com.code.ide.ui.ListRows
 import com.code.ide.ui.Ui
 import com.code.ide.util.Config
@@ -33,6 +38,16 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
     private lateinit var scroll: ScrollView
     private var type: String? = null
     private var refreshing = false
+    private val sync by lazy { RotateDrawable().apply { drawable = Icons.get(this@ExtensionCatalogActivity, "ic_set_refresh") } }
+    /** Obrót ikony odświeżania; po pobraniu kończy bieżący obrót, więc ikona nie przeskakuje. */
+    private val spin by lazy {
+        ObjectAnimator.ofInt(sync, "level", 0, 10000).apply {
+            duration = 900; interpolator = LinearInterpolator(); repeatCount = ValueAnimator.INFINITE
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationRepeat(a: android.animation.Animator) { if (!refreshing) a.end() }
+            })
+        }
+    }
     /** Adres → klucz napisu z powodem ostatniego nieudanego pobrania. */
     private var errors: Map<String, String> = emptyMap()
 
@@ -51,6 +66,11 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         return page(scroll, searchBar(search)).also { AppUi.applyFont(it) }
     }
 
+    override fun onDestroy() {
+        spin.cancel()
+        super.onDestroy()
+    }
+
     override fun onSaveInstanceState(out: Bundle) {
         super.onSaveInstanceState(out)
         out.putString(STATE_TYPE, type)
@@ -58,7 +78,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menu.add(0, M_REFRESH, 0, t("catalog_refresh")).setIcon(com.code.ide.ui.Icons.get(this, "ic_set_refresh")).setIconTintList(AppUi.tint(this))
+        menu.add(0, M_REFRESH, 0, t("catalog_refresh")).setIcon(sync).setIconTintList(AppUi.tint(this))
             .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
         return true
     }
@@ -71,6 +91,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
     private fun refresh() {
         if (refreshing) return
         refreshing = true; errors = emptyMap()
+        if (!spin.isStarted) spin.start()
         rebuild()
         ExtensionRepos.refresh(this, ExtensionRepos.enabled(this)) {
             refreshing = false; errors = it
@@ -98,7 +119,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
             else -> t("catalog_added", ExtensionRepos.all(this).size)
         }) { startActivity(Intent(this, ExtensionCatalogActivity::class.java).putExtra(EXTRA_REPOS, true)) }
         fun name(k: String?) = t(if (k == null) "catalog_all" else "extensions_$k")
-        val arrow = android.widget.ImageView(this).apply { setImageDrawable(com.code.ide.ui.Icons.get(context, "ic_fs_expand")); imageTintList = AppUi.tint(context) }
+        val arrow = android.widget.ImageView(this).apply { setImageDrawable(Icons.get(context, "ic_fs_expand")); imageTintList = AppUi.tint(context) }
         lateinit var filter: View
         filter = row("ic_set_outline", t("catalog_show", name(type)), null, arrow) {
             AppUi.dropdown(filter, (listOf(null) + ExtensionCatalog.TYPES).map { k ->
