@@ -24,4 +24,4 @@ Baza: Release v4.0.0. Zakres: `progress/current.json`.
 
 ## APK testowy
 
-`4.1_revision-96eef8a2`: 533 899 B, SHA-256 `b69fe670c1b0b83cd181b836804ddd6a5fdb8da3884f7d9849c26ba305b2fcdd`; `check_apk.sh` bez błędów, punkty 1–6 z `DEVICE_TESTS.psv` sprawdzone w chmurze.
+`4.1_revision-7e6991c7`: 533 899 B, SHA-256 `828fa6dbe8a12a65d8a262d4887dbb0919259f9525bc97b8727799ca4e46c2a9`; `check_apk.sh` bez błędów, punkty 1–6 i 9–12 z `DEVICE_TESTS.psv` sprawdzone w chmurze.
