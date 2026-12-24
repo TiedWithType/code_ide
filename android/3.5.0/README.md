@@ -9,4 +9,4 @@ Baza: Release v3.4.0. Zakres: `progress/current.json`.
 - **EXT-LIST, EXT-CARD** – na listach tylko nazwa i opis, reszta w podglądzie; obce repozytorium z „Code IDE” w nazwie widać pod adresem.
 - **EXT-FONT** – listy czcionek pokazują wszystkie czcionki rozszerzeń, także używane przez ich motywy (np. Fira Code 500).
 
-Build testowy `3.5.0_revision-9c552839`: 601 180 B, SHA-256 `3cf079f4e64733c3d8a3763fcd8c24171719e4d0ebd8baaa982b0082b69cbf63`; `check_apk.sh` OK, testy na telefonie niewykonane.
+Build testowy `3.5.0_revision-d178cbed`: 601 180 B, SHA-256 `e4f9b992e52d20d8502743afe9f78853ed92e455a4e291d9261decbee51247ee`; `check_apk.sh` OK, na telefonie niesprawdzone punkty 7–8.
