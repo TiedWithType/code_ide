@@ -554,6 +554,7 @@
  "syntax_default": ["Default Syntax", "Domyślne kolorowanie składni"],
  "syntax_save": ["Remember language?", "Zapamiętać język?"],
  "syntax_search": ["Search languages", "Szukaj języka"],
+ "tabs_rest": ["More tabs: %1$d", "Pozostałe karty: %1$d"],
  "theme_author": ["Author", "Autor"],
  "theme_base": ["Based on", "Na podstawie"],
  "theme_base_empty": ["Empty", "Pusty"],

@@ -44,8 +44,6 @@ jobs:
     needs: gate
     if: needs.gate.outputs.go == 'true'
     uses: ./.github/workflows/build.yml
-    with:
-      release: true
     secrets:
       SIGNING_KEY_PK8_B64: ${{ secrets.SIGNING_KEY_PK8_B64 }}
       SIGNING_CERT_PEM_B64: ${{ secrets.SIGNING_CERT_PEM_B64 }}

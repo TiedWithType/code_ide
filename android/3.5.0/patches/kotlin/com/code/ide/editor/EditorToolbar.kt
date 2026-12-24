@@ -78,7 +78,21 @@ object EditorToolbar {
             tag = "tabs"; isHorizontalScrollBarEnabled = false; isFillViewport = true
             addView(LinearLayout(a).apply { tag = "strip"; orientation = LinearLayout.HORIZONTAL })
         }
-        head.addView(tabs, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(a, 48)))
+        val rest = TextView(a).apply {
+            tag = "rest"; visibility = View.GONE
+            gravity = Gravity.CENTER
+            setPadding(dp(a, 12), 0, dp(a, 8), 0)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setTextColor(AppUi.fill(a))
+            compoundDrawableTintList = AppUi.tint(a)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, AppUi.id(a, "ic_fs_expand", "drawable"), 0)
+            val ta2 = a.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
+            background = ta2.getDrawable(0); ta2.recycle()
+        }
+        head.addView(LinearLayout(a).apply {
+            addView(tabs, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+            addView(rest, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(a, 48)))
         // obrót / zmiana rozmiaru okna: równe karty liczone od nowa (CR7)
         tabs.addOnLayoutChangeListener { _, l, _, r, _, ol, _, or_, _ -> if (r - l != or_ - ol) tabs.post { tabs(a) } }
         val column = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
@@ -86,6 +100,11 @@ object EditorToolbar {
         column.addView(head, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         column.addView(root, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         content.addView(column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        AppUi.fitBars(a) { b ->   // tło nagłówka także pod paskiem stanu
+            head.setPadding(b.left, b.top, b.right, 0)
+            (root.layoutParams as LinearLayout.LayoutParams).setMargins(b.left, 0, b.right, b.bottom)
+            root.requestLayout()
+        }
         return head
     }
 
@@ -142,9 +161,19 @@ object EditorToolbar {
     @JvmStatic
     fun more(a: CodeActivity) = EditorMenu.show(a)
 
+    /** Tyle kart widać na pasku; dalsze są na liście za ostatnią. */
+    private const val SHOWN = 5
+    /** Dokument z listy, który zajmuje ostatnie widoczne miejsce, także po przejściu na wcześniejszą kartę. */
+    private var last = java.lang.ref.WeakReference<Any>(null)
+
+    /** Numery dokumentów na pasku: pierwsze cztery i jeden z pozostałych – bieżący, a gdy bieżący jest wcześniej, ostatnio wybrany ([kept]; −1 = brak). */
+    fun onBar(count: Int, current: Int, kept: Int): List<Int> = if (count <= SHOWN) (0 until count).toList() else
+        (0 until SHOWN - 1) + (if (current >= SHOWN - 1) current else if (kept in SHOWN - 1 until count) kept else SHOWN - 1)
+
     /**
      * Karty dokumentów jak systemowe karty paska akcji: gdy się mieszczą – równa szerokość
-     * na cały pasek, inaczej przewijane; tekst wyśrodkowany, bieżąca karta podkreślona kolorem akcentu.
+     * na cały pasek, inaczej przewijane; tekst wyśrodkowany, bieżąca karta podkreślona kolorem wiodącym. Od szóstego
+     * dokumentu reszta jest na rozwijanej liście, a wybrany z niej zajmuje piąte miejsce (kolejność dokumentów bez zmian, [onBar]).
      */
     @JvmStatic
     fun tabs(a: CodeActivity) {
@@ -152,25 +181,37 @@ object EditorToolbar {
         val scroll = head.findViewWithTag<HorizontalScrollView>("tabs") ?: return
         val strip = scroll.findViewWithTag<LinearLayout>("strip") ?: return
         val docs = a.openDocuments ?: return
-        val accent = color(a, "accent_primary", android.R.attr.colorAccent)
+        val accent = AppUi.fill(a)
+        val shown = onBar(docs.size, a.currentDocument, docs.indexOfFirst { it === last.get() })
+        last = java.lang.ref.WeakReference<Any>(docs.getOrNull(shown.lastOrNull() ?: -1))
+        head.findViewWithTag<TextView>("rest")?.let { rest ->
+            val hidden = docs.indices - shown.toSet()
+            rest.visibility = if (hidden.isEmpty()) View.GONE else View.VISIBLE
+            rest.text = "+" + hidden.size
+            rest.contentDescription = AppUi.text(a, "tabs_rest", hidden.size)
+            rest.setOnClickListener {
+                AppUi.dropdown(rest, hidden.mapNotNull { i -> (docs.getOrNull(i) as? Document)?.let { d ->
+                    AppUi.Choice(d.getName() + d.getChangedMark()) { a.openDocuments.indexOf(d).let { at -> if (at >= 0) EditorDocs.change(a, at, true) } }
+                } })
+            }
+        }
         val primary = color(a, "text_primary", android.R.attr.textColorPrimary)
         val secondary = color(a, "text_secondary", android.R.attr.textColorSecondary)
-        while (strip.childCount > docs.size) strip.removeViewAt(strip.childCount - 1)
-        while (strip.childCount < docs.size) {
-            val i = strip.childCount
+        while (strip.childCount > shown.size) strip.removeViewAt(strip.childCount - 1)
+        while (strip.childCount < shown.size) {
             strip.addView(TextView(a).apply {
                 gravity = Gravity.CENTER
                 setPadding(dp(a, 16), 0, dp(a, 16), 0)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
                 isAllCaps = false; maxWidth = dp(a, 240); maxLines = 1; ellipsize = TextUtils.TruncateAt.MIDDLE
-                setOnClickListener { if (i != a.currentDocument) EditorDocs.change(a, i, true) }
             })
         }
         val ripple = a.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
         var total = 0
-        for (i in docs.indices) {
+        for ((at, i) in shown.withIndex()) {
             val d = docs[i] as? Document ?: continue
-            val tv = strip.getChildAt(i) as TextView
+            val tv = strip.getChildAt(at) as TextView
+            tv.setOnClickListener { if (i != a.currentDocument) EditorDocs.change(a, i, true) }
             val selected = i == a.currentDocument
             tv.text = d.getName() + d.getChangedMark()
             tv.setTextColor(if (selected) primary else secondary)
@@ -189,7 +230,7 @@ object EditorToolbar {
         for (i in 0 until strip.childCount) strip.getChildAt(i).layoutParams = if (fit)
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
         else LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        if (!fit) strip.getChildAt(a.currentDocument)?.let { v ->
+        if (!fit) strip.getChildAt(shown.indexOf(a.currentDocument))?.let { v ->
             scroll.post { scroll.smoothScrollTo(v.left - (scroll.width - v.width) / 2, 0) }
         }
     }

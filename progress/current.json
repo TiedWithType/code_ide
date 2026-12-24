@@ -61,7 +61,6 @@
   "done": true,
   "source": "owner 2026-12-24"
  },
- "progress": 94,
  "step_12": {
   "desc": "NOTICE: jedno powiadomienie (ui/Notice.kt) zamiast toastów systemu, własnego toastu i paska „got it”: kolor kart, przycisk w kolorze wiodącym || 15–17 i 21–23 ok; doszedł komunikat klawisza 1×, sprawdzone na telefonie (DEVICE_TESTS 29)",
   "done": true,
@@ -73,7 +72,7 @@
   "source": "owner 2026-12-24"
  },
  "step_14": {
-  "desc": "COMPAT: usunięcie zgodności ze starymi formatami (dane i skróty 1.x, indeks motywu i nazwy czcionek z 2.x, odwołania sprzed 3.4.0, nagłówki snippetów, adresy plugins/) || sprawdzone na telefonie (DEVICE_TESTS 20, 25), także czcionki i składnie zaimportowane w 2.x; zostaje dawny zapis map w manifeście do czasu dołączenia nowych rozszerzeń do main",
+  "desc": "COMPAT: usunięcie zgodności ze starymi formatami (dane i skróty 1.x, indeks motywu i nazwy czcionek z 2.x, odwołania sprzed 3.4.0, nagłówki snippetów, adresy plugins/) || sprawdzone na telefonie (DEVICE_TESTS 20, 25), także czcionki i składnie zaimportowane w 2.x; dawny zapis map w manifeście zostaje na 3.5.0, bo mają go rozszerzenia zainstalowane w 3.4.0 (EXT-OLD w next)",
   "done": true,
   "source": "owner 2026-12-24"
  },
@@ -86,5 +85,16 @@
   "desc": "HELP: odstępy i wysokość linii w Pomocy (style.css w patches/assets/help), przegląd treści wszystkich stron || sprawdzone na telefonie (DEVICE_TESTS 26–27)",
   "done": true,
   "source": "owner 2026-12-24"
- }
+ },
+ "step_17": {
+  "desc": "TABS: podkreślenie karty w kolorze wiodącym; najwyżej 5 kart na pasku, reszta na rozwijanej liście, wybrana z listy zajmuje piąte miejsce",
+  "done": false,
+  "source": "owner 2026-12-24"
+ },
+ "step_18": {
+  "desc": "FOLDERS: foldery z innych aplikacji w „Pamięć i foldery” zwijane jak w „Wybierz system plików”",
+  "done": false,
+  "source": "owner 2026-12-24"
+ },
+ "progress": 84
 }

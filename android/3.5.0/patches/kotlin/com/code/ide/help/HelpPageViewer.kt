@@ -42,6 +42,9 @@ class HelpPageViewer : Activity() {
             webViewClient = Client(loader)
         }
         setContentView(web)
+        com.code.ide.ui.AppUi.windowBackground(this, BACKGROUND)
+        com.code.ide.ui.AppUi.applyNavigationBar(this, BACKGROUND)
+        com.code.ide.ui.AppUi.fitBars(this)
         if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) {
             web.loadUrl(HelpLink.url(intent))
         }

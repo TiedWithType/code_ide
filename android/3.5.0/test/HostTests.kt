@@ -1348,6 +1348,11 @@ fun editorKeys() {
     eq("EditorKeys: Tab jako tekst bez modyfikatorów to wcięcie", com.code.ide.editor.EditorKeys.tabMeta(false, false), 0)
     val m = com.code.ide.editor.EditorKeys.tabMeta(true, true)
     eq("EditorKeys: Tab jako tekst z Ctrl i Shift", m and 0x1001, 0x1001)
+    val bar = com.code.ide.editor.EditorToolbar::onBar
+    eq("Karty: do pięciu wszystkie", bar(5, 4, -1), listOf(0, 1, 2, 3, 4))
+    eq("Karty: wybrana z listy zajmuje piąte miejsce", bar(8, 6, 4), listOf(0, 1, 2, 3, 6))
+    eq("Karty: po przejściu na wcześniejszą zostaje ostatnio wybrana", bar(8, 1, 6), listOf(0, 1, 2, 3, 6))
+    eq("Karty: ostatnio wybrana zamknięta albo wcześniej", bar(6, 0, -1) + bar(6, 0, 2), listOf(0, 1, 2, 3, 4, 0, 1, 2, 3, 4))
     check("EditorKeys: bez listy dokumentów (M5d)", "shortcut_document_list" !in d)
     eq("Ustawienia: grupy z rejestru", com.code.ide.settings.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 34)
 }

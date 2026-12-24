@@ -436,12 +436,25 @@ def extra_keys(R):
         ('android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="8.0dip"', 'android:layout_width="40.0dip" android:layout_height="40.0dip"'))
 
 
+def target_sdk(R):
+    """targetSdk 36: odstępy od pasków systemu w ui/AppUi.kt (fitBars). Pole edytora mierzone jak dotąd: od 35 TextView liczy obrys
+    każdego znaku (wolniej w dużych plikach) i podnosi wiersz do kroju języka systemu (rozjazd z numerami linii)."""
+    f = R/'apktool.yml'; s = rd(f)
+    assert s.count('targetSdkVersion: 34') == 1
+    wr(f, s.replace('targetSdkVersion: 34', 'targetSdkVersion: 36'))
+    for n in ('editor_view', 'editor_view_wrapped'):
+        f = R/f'res/layout/{n}.xml'; s = rd(f); a = 'android:id="@id/textEditor"'
+        assert s.count(a) == 1, n
+        wr(f, s.replace(a, a + ' android:useBoundsForWidth="false" android:useLocalePreferredLineHeightForMinimum="false"'))
+
+
 def main(root, patch):
     R, P = pathlib.Path(root), pathlib.Path(patch)
     repo = P.resolve().parents[2]
     print(f'Code IDE {VERSION} (kod {version_code(VERSION)}) z {PREV}')
     drop_undobar(R)
     extra_keys(R)
+    target_sdk(R)
     texts_pack(R, P)
     fonts_pack(R, repo)
     modes_pack(R, repo)

@@ -150,7 +150,7 @@ object Notice {
         val frame = Rect().also(root::getWindowVisibleDisplayFrame)
         val at = IntArray(2)
         root.getLocationOnScreen(at)
-        val end = at[1] + root.height
+        val end = at[1] + root.height - root.paddingBottom   // odstęp od paska nawigacji i klawiatury ([AppUi.fitBars])
         var limit = minOf(frame.bottom, end)
         if (keys != null && keys.isShown && keys.height > 0) { keys.getLocationOnScreen(at); limit = minOf(limit, at[1]) }
         return (limit - end).toFloat()

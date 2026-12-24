@@ -43,13 +43,7 @@ object FileSystemChooser {
             if (folders.size <= 1) folders.forEach { row(body, it, 0) { pick(it) } }
             else {
                 val names = folders.joinToString(", ") { FileSystems.label(context, it) }
-                val chevron = ImageView(context).apply {
-                    setImageResource(Ui.drawable(context, "ic_fs_expand"))
-                    imageTintList = AppUi.tint(context)
-                    if (open) rotation = 180f
-                }
-                line(body, "ic_fs_saf", AppUi.text(context, "fs_chooser_folders", folders.size), names, 0, chevron) { open = !open; build() }
-                    .sub.apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+                group(body, folders.size, names, open) { open = !open; build() }
                 if (open) folders.forEach { row(body, it, 1) { pick(it) } }
             }
             add.forEach { row(body, it, 0) { pick(it) } }
@@ -69,10 +63,24 @@ object FileSystemChooser {
         line(parent, c.resources.getResourceEntryName(fs.getIcon()), FileSystems.label(c, fs), null, level, null, click)
     }
 
+    /** Karta rozwijająca listę [count] folderów; pod liczbą ich nazwy. Także w „Pamięć i foldery”. */
+    fun group(parent: LinearLayout, count: Int, names: String, open: Boolean, click: () -> Unit) {
+        val c = parent.context
+        val chevron = ImageView(c).apply {
+            setImageResource(Ui.drawable(c, "ic_fs_expand"))
+            imageTintList = AppUi.tint(c)
+            if (open) rotation = 180f
+        }
+        line(parent, "ic_fs_saf", AppUi.text(c, "fs_chooser_folders", count), names, 0, chevron, click)
+            .sub.apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+    }
+
+    fun indent(row: View, level: Int) = row.setPaddingRelative(row.paddingStart * (1 + level), row.paddingTop, row.paddingEnd, row.paddingBottom)
+
     /** Karta jak w ustawieniach, wcięta o [level]. */
     private fun line(parent: LinearLayout, icon: String, title: String, sub: String?, level: Int, widget: View?, click: () -> Unit) =
         ListRows.row(parent.context, icon, title, sub, widget, click = click).also {
-            it.view.setPaddingRelative(it.view.paddingStart * (1 + level), it.view.paddingTop, it.view.paddingEnd, it.view.paddingBottom)
+            indent(it.view, level)
             parent.addView(it.view)
         }
 }

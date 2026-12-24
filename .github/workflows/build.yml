@@ -7,17 +7,11 @@
 name: build
 on:
   workflow_call:
-    inputs:
-      release:
-        description: Build artifacts for a stable GitHub Release (false = throw-away test key, no secrets)
-        required: false
-        type: boolean
-        default: false
     secrets:
       SIGNING_KEY_PK8_B64:
-        required: false
+        required: true
       SIGNING_CERT_PEM_B64:
-        required: false
+        required: true
     outputs:
       sha:
         description: SHA-256 of the APK signed in job sign (publication checks it)
@@ -128,7 +122,6 @@ jobs:
     timeout-minutes: 10
     permissions: {}
     outputs:
-      cert: ${{ steps.test.outputs.cert }}
       sha: ${{ steps.sum.outputs.sha }}
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4.3.0
@@ -145,7 +138,6 @@ jobs:
           unzip -q -j bt.zip '*/lib/apksigner.jar' -d .
           echo "$SHA  unsigned/Code.IDE.apk" | sha256sum -c -
       - name: Podpis APK (tylko apksigner)
-        if: inputs.release
         env:
           KEY_B64: ${{ secrets.SIGNING_KEY_PK8_B64 }}
           CERT_B64: ${{ secrets.SIGNING_CERT_PEM_B64 }}
@@ -160,20 +152,6 @@ jobs:
             --out "$RUNNER_TEMP/out/Code.IDE.apk" "$RUNNER_TEMP/unsigned/Code.IDE.apk"
           rm -f "$K" "$C"
           java -jar "$RUNNER_TEMP/apksigner.jar" verify "$RUNNER_TEMP/out/Code.IDE.apk"
-      # CI-HARD: build testowy (release = false) nie dostaje klucza wydań – jednorazowy klucz podpisuje nowy APK
-      # i kopię poprzedniego wydania, żeby aktualizacja (install -r) dała się sprawdzić.
-      - name: Podpis APK kluczem jednorazowym
-        id: test
-        if: ${{ !inputs.release }}
-        run: |
-          D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
-          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=Code IDE smoke test" -keyout "$D/key.pem" -out "$D/cert.pem" 2>/dev/null
-          openssl pkcs8 -topk8 -nocrypt -outform DER -in "$D/key.pem" -out "$D/key.pk8"
-          for p in "Code.IDE.apk Code.IDE.apk" "base.apk prev.apk"; do
-            java -jar "$RUNNER_TEMP/apksigner.jar" sign --key "$D/key.pk8" --cert "$D/cert.pem" --v1-signing-enabled false \
-              --v4-signing-enabled false --out "$RUNNER_TEMP/out/${p#* }" "$RUNNER_TEMP/unsigned/${p%% *}"
-          done
-          echo "cert=$(openssl x509 -in "$D/cert.pem" -outform DER | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: SHA-256 podpisanego APK
         id: sum
         run: echo "sha=$(sha256sum "$RUNNER_TEMP/out/Code.IDE.apk" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
@@ -215,29 +193,19 @@ jobs:
           name: signed
           path: ${{ runner.temp }}/out
       - name: Kontrola APK (check_apk.sh)
-        env:
-          TEST_CERT: ${{ needs.sign.outputs.cert }}
         run: |
           . "$RUNNER_TEMP/tc/env.sh"
-          [ -z "$TEST_CERT" ] || export CERT_OK="$TEST_CERT"
           sh tools/check_apk.sh "$RUNNER_TEMP/out/Code.IDE.apk" "$REL" "$RUNNER_TEMP/unsigned/base.apk"
       - name: Opis wydania
-        env:
-          RELEASE: ${{ inputs.release }}
         run: |
           . "$RUNNER_TEMP/tc/env.sh"
           APK="$RUNNER_TEMP/out/Code.IDE.apk"
           VER=$("$BT/aapt2" dump badging "$APK" | sed -n "1s/.*versionCode='\\([0-9]*\\)' versionName='\\([^']*\\)'.*/\\1 \\2/p")
           NAME=${VER#* }
-          if [ "$RELEASE" = true ]; then
-            [ -s "$REL/RELEASE_NOTES.md" ] || { echo "::error::brak $REL/RELEASE_NOTES.md (opis wydania stable)"; exit 1; }
-            CODENAME=$(sed -n "s/^CODENAME = '\\([^']*\\)'.*/\\1/p" "$REL/patches/apply.py")
-            cp "$REL/RELEASE_NOTES.md" "$RUNNER_TEMP/out/notes.md"
-            echo "Code IDE $NAME “$CODENAME”" > "$RUNNER_TEMP/out/title.txt"
-          else
-            echo "Internal validation build of Code IDE $NAME." > "$RUNNER_TEMP/out/notes.md"
-            echo "Code IDE $NAME (validation)" > "$RUNNER_TEMP/out/title.txt"
-          fi
+          [ -s "$REL/RELEASE_NOTES.md" ] || { echo "::error::brak $REL/RELEASE_NOTES.md (opis wydania stable)"; exit 1; }
+          CODENAME=$(sed -n "s/^CODENAME = '\\([^']*\\)'.*/\\1/p" "$REL/patches/apply.py")
+          cp "$REL/RELEASE_NOTES.md" "$RUNNER_TEMP/out/notes.md"
+          echo "Code IDE $NAME “$CODENAME”" > "$RUNNER_TEMP/out/title.txt"
           {
             echo; echo "versionCode: ${VER%% *}"; echo "versionName: $NAME"
             echo "SHA-256: $(sha256sum "$APK" | cut -d' ' -f1)"

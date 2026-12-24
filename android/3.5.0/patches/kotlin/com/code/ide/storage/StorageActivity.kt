@@ -18,6 +18,8 @@ import com.code.ide.ui.ListRows
  */
 class StorageActivity : Screen() {
 
+    private var open = false   // rozwinięta lista folderów
+
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         title = t("storage_title")
@@ -45,9 +47,11 @@ class StorageActivity : Screen() {
 
         header("storage_saf")
         val trees = SafTrees.list(this)
-        for (tree in trees) {
+        val many = trees.size > 1
+        if (many) FileSystemChooser.group(list, trees.size, trees.joinToString(", ") { SafTrees.label(this, it) }, open) { open = !open; rebuild() }
+        if (open || !many) for (tree in trees) {
             row("ic_fs_saf", SafTrees.label(this, tree), SafTrees.describe(tree), action = "ic_assist_close",
-                onAction = { confirmRemove(tree) }) { rename(tree) }
+                onAction = { confirmRemove(tree) }) { rename(tree) }.also { if (many) FileSystemChooser.indent(it.view, 1) }
         }
         row("ic_fs_saf_add", t("file_system_saf_add"), t("storage_saf_add_summary")) {
             StorageAccess.pickTree(this, null)

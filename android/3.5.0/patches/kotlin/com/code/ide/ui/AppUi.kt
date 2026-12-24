@@ -84,6 +84,22 @@ object AppUi {
         )
     }
 
+    /**
+     * targetSdk 35+: od Androida 15 system nie odsuwa już treści od pasków, wcięcia ekranu i klawiatury (przezroczyste paski pokazują tło okna).
+     * Bez [place] odstęp dostaje cała treść ekranu. Starsze systemy odsuwają ją same.
+     */
+    fun fitBars(activity: android.app.Activity, place: ((android.graphics.Insets) -> Unit)? = null) {
+        if (android.os.Build.VERSION.SDK_INT < 35) return
+        val content = activity.findViewById<View>(android.R.id.content) ?: return
+        content.setOnApplyWindowInsetsListener { v, insets ->
+            val type = android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout() or android.view.WindowInsets.Type.ime()
+            val b = insets.getInsets(type)
+            if (place == null) v.setPadding(b.left, b.top, b.right, b.bottom) else place(b)
+            android.view.WindowInsets.CONSUMED
+        }
+        content.requestApplyInsets()
+    }
+
     /** Tło okna w kolorze motywu edytora (M7): przy przejściach i obrocie nie mignie inne tło. */
     @JvmStatic
     fun windowBackground(activity: android.app.Activity, color: Int) {
@@ -252,12 +268,13 @@ object AppUi {
             minimumWidth = dp(190)
             setPadding(0, dp(8), 0, dp(8))
         }
-        val popup = android.widget.PopupWindow(box, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true)
+        val popup = android.widget.PopupWindow(android.widget.ScrollView(c).apply { addView(box) }, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true)
         val ripple = TypedValue().also { c.theme.resolveAttribute(android.R.attr.selectableItemBackground, it, true) }.resourceId
         for (choice in choices) box.addView(Ui.text(c, choice.text, 15f, false, if (choice.danger) ERROR else if (choice.chosen) c.getColor(android.R.color.system_accent1_200) else c.getColor(color(c, "text_primary"))).apply {
             gravity = android.view.Gravity.CENTER_VERTICAL
             minHeight = dp(48)
             setPadding(dp(18), 0, dp(18), 0)
+            maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
             isEnabled = choice.enabled
             isSelected = choice.chosen
             alpha = if (choice.enabled) 1f else 0.38f
@@ -276,9 +293,11 @@ object AppUi {
         val screen = android.graphics.Rect().also { anchor.getWindowVisibleDisplayFrame(it) }
         box.measure(View.MeasureSpec.makeMeasureSpec(screen.width(), View.MeasureSpec.AT_MOST), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         popup.width = box.measuredWidth
-        popup.height = box.measuredHeight
         val at = IntArray(2).also { anchor.getLocationOnScreen(it) }
-        val fits = at[1] + anchor.height + dp(6) + popup.height <= screen.bottom
+        val below = screen.bottom - at[1] - anchor.height - dp(6)
+        val above = at[1] - screen.top - dp(6)
+        popup.height = minOf(box.measuredHeight, maxOf(below, above))   // dłuższa lista się przewija
+        val fits = popup.height <= below
         popup.showAsDropDown(anchor, 0, if (fits) dp(6) else -(anchor.height + popup.height + dp(6)), android.view.Gravity.END)
     }
 

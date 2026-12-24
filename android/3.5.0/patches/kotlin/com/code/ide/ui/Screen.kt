@@ -24,6 +24,7 @@ abstract class Screen : Activity() {
         Notice.watch(this)
         AppUi.homeBar(this)
         AppUi.applyNavigationBar(this, AppUi.screenBackground(this))
+        AppUi.fitBars(this)
     }
 
     override fun onDestroy() { com.code.ide.plugin.Plugins.unwatch(this); super.onDestroy() }

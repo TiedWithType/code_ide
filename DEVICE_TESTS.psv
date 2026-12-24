@@ -29,3 +29,11 @@
 28|ok|3.5.0|KEYS|Głośniej (jako Ctrl) + tab z paska dodatkowych klawiszy: następna karta; długie naciśnięcie tab → Shift+Tab: cofa wcięcie, z trzymanym Głośniej – poprzednia karta; to samo z Tab klawiatury ekranowej i fizycznej
 29|ok|3.5.0|NOTICE|Klawisz 1× (i Usuń powtórzone linie w menu): „Usunięto 3 powtórzone linie” albo „Brak powtórzonych linii”
 30|ok|3.5.0|KEYS|Przewijanie paska dodatkowych klawiszy i zatrzymanie rozpędzonego paska nie wciska ani nie podświetla klawisza; szybkie dotknięcie, szybkie pisanie i długie naciśnięcie (warianty) działają
+31|n|3.5.0|TABS|Karta w edytorze podkreślona kolorem wiodącym, także po zmianie motywu
+32|n|3.5.0|TABS|Do 5 plików bez zmian; od szóstego obok kart przycisk +1, +2… z listą reszty; wybrany z listy zajmuje piąte miejsce i zostaje tam po przejściu na wcześniejszą kartę; Ctrl+Tab przechodzi po wszystkich; po zamknięciu do 5 plików przycisk znika
+33|n|3.5.0|TABS|Długa lista kart (np. 15 plików) mieści się na ekranie i się przewija, także z klawiaturą; pozostałe listy rozwijane (strzałki przy przyciskach) wyglądają jak dotąd
+34|n|3.5.0|FOLDERS|Pamięć i foldery: dwa lub więcej folderów w jednym zwijanym wierszu; po rozwinięciu × i zmiana nazwy działają; przy jednym folderze bez zmian
+35|n|3.5.0|TARGET36|Edytor (Android 15+): nagłówek nie wchodzi pod pasek stanu, ostatnia linia i dodatkowe klawisze widoczne nad paskiem nawigacji i nad klawiaturą; pionowo i poziomo
+36|n|3.5.0|TARGET36|Edytor: odstępy linii, numery linii i zawijanie jak przed aktualizacją; duży plik przewija się równie płynnie
+37|n|3.5.0|TARGET36|Ustawienia i ich ekrany, wybór pliku, podgląd, Pomoc: nic nie jest zasłonięte u góry ani u dołu, koniec listy da się przewinąć nad pasek nawigacji; pole tekstowe nad klawiaturą
+38|n|3.5.0|TARGET36|Okna, menu Więcej, wysuwany panel plików i powiadomienia (z klawiaturą i bez) na swoim miejscu
