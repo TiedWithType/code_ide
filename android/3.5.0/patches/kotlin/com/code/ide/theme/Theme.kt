@@ -20,7 +20,7 @@ class Theme private constructor(val ref: String, val name: String, val author: S
     private val styles = source.colors.mapTo(ArrayList()) { Style(it) }
 
     val readonly: Boolean get() = source.readonly
-    /** Indeks motywu bazowego z 2.x („Przywróć kolory”) albo -1. */
+    /** 0 = powstał z motywu domyślnego („Przywróć kolory”), inaczej -1. */
     val base: Int get() = source.base
     val isOwn: Boolean get() = ThemeRef.ownId(ref) != null
 

@@ -372,11 +372,6 @@ fun pluginCatalog() {
         "https://example.com/a/../config.json", "https://github.com/a/..")) ok(bad, null)
     eq("repozytorium: etykieta", listOf(PC.DEFAULT, "$raw/a/b/refs/heads/x/y/extensions/config.json", "https://e.pl/c.json").map { PC.label(it) },
         listOf("TiedWithType/code_ide", "a/b · x/y", "e.pl/c.json"))
-    eq("EXT-PATH: przeniesiony adres", listOf("$raw/a/b/HEAD/plugins/config.json", "$raw/a/b/refs/heads/x/plugins/config.json", "https://e.pl/plugins/config.json", PC.DEFAULT).map(PC::moved),
-        listOf("$raw/a/b/HEAD/extensions/config.json", "$raw/a/b/refs/heads/x/extensions/config.json", "https://e.pl/plugins/config.json", PC.DEFAULT))
-    eq("EXT-LIST: nazwa na liście", listOf("Moje", "Code IDE Extensions", "code-ide", "").map { PC.parse("{\"name\":\"$it\",\"plugins\":[]}", "$raw/a/b/HEAD/extensions/config.json")!!.run { title(false) to title(true) } },
-        listOf("Moje" to "Moje", "a/b" to "Code IDE Extensions", "a/b" to "code-ide", "a/b" to "a/b"))
-    eq("EXT-SIZE: pole size", listOf("", ",\"size\":123", ",\"size\":\"9\"", ",\"size\":-1", ",\"size\":99999999999").map { PC.parse("{\"plugins\":[{\"name\":\"A\",\"author\":\"B\",\"path\":\"a\",\"pack\":\"${"0a".repeat(32)}\"$it}]}", "https://e.pl/x.json")!!.entries.single().size }, listOf(0L, 123L, 0L, 0L, 0L))
     val at = "https://e.pl/plugins/config.json"
     eq("repozytorium: ścieżka", listOf("a/Mój plugin.zip", "x.ZIP", "../x.zip", "/x.zip", "a//x.zip", "https://z.pl/x.zip", "x.zip?y", "a/.", "a\\x.zip", "a/%2e%2e/x.zip", "a/\u202Ex.zip").map { PC.resolve(at, it) },
         listOf("https://e.pl/plugins/a/M%C3%B3j%20plugin.zip", "https://e.pl/plugins/x.ZIP") + List(7) { null } + listOf("https://e.pl/plugins/a/%252e%252e/x.zip", null))
@@ -1035,17 +1030,7 @@ fun safNames() {
     // STOR1: jeden wpis na folder w storage.xml
     val T = com.code.ide.storage.SafTrees; fun E(l: String?, n: String?) = com.code.ide.storage.SafTrees.Entry(l, n)
     val a = "content://x/tree/a"; val b = "content://x/tree/b"; val gone = "content://x/tree/gone"
-    val old = mapOf("saf_labels:$a" to "home", "saf_names:$a" to "Termux", "saf_labels:$b" to "Docs",
-        "saf_labels:$gone" to "x", "saf_names:$gone" to "y", "saf:$gone" to "{\"label\":\"x\"}", "inne" to "zostaje")
-    val (put, drop) = T.plan(old, setOf(a, b))
-    eq("STOR1: scalone wpisy", put.mapValues { T.decode(it.value) },
-        mapOf("saf:$a" to E("home", "Termux"), "saf:$b" to E("Docs", null)))
-    eq("STOR1: usunięte stare i bez zgody", drop, setOf("saf_labels:$a", "saf_names:$a", "saf_labels:$b",
-        "saf_labels:$gone", "saf_names:$gone", "saf:$gone"))
-    val now = mapOf("saf:$a" to "{\"label\":\"home\",\"name\":\"Mój\"}", "saf_names:$a" to "Stara")
-    eq("STOR1: istniejący wpis ma pierwszeństwo", T.plan(now, setOf(a)).first.mapValues { T.decode(it.value) },
-        mapOf("saf:$a" to E("home", "Mój")))
-    eq("STOR1: nic do zrobienia", T.plan(mapOf("saf:$a" to "{\"label\":\"home\"}"), setOf(a)), emptyMap<String, String>() to emptySet<String>())
+    eq("STOR1: usunięte bez zgody", T.stale(setOf("saf:$a", "saf:$gone", "inne"), setOf(a, b)), listOf("saf:$gone"))
     eq("STOR1: JSON w obie strony", T.decode(T.encode(E("a\"b", "ż"))), E("a\"b", "ż"))
     eq("STOR1: pusty wpis", T.encode(E(null, null)), null)
     eq("STOR1: uszkodzony JSON", T.decode("{"), E(null, null))
@@ -1566,37 +1551,11 @@ fun fileKinds() {
 }
 
 fun intentOpen() {
-    val H = com.code.ide.editor.HomeShortcuts
     val J = com.code.ide.fs.implementation.FsJson
-    fun ser(o: Any): ByteArray {
-        val b = java.io.ByteArrayOutputStream()
-        java.io.ObjectOutputStream(b).use { it.writeObject(o) }
-        return b.toByteArray()
-    }
-    /** Strumień jak z 1.x: nazwy klas com.code.ide.fs.* → stary pakiet (z poprawką 2-bajtowej długości UTF). */
-    fun old(bytes: ByteArray): ByteArray {
-        val from = "com.code.ide.fs.".toByteArray(); val to = ("com.aor." + "droidedit.fs.").toByteArray()
-        val out = java.io.ByteArrayOutputStream(); var i = 0
-        while (i < bytes.size) {
-            val hit = i >= 2 && i + from.size <= bytes.size && (from.indices).all { bytes[i + it] == from[it] }
-            if (hit) {
-                val len = ((bytes[i - 2].toInt() and 0xff) shl 8) or (bytes[i - 1].toInt() and 0xff)
-                val buf = out.toByteArray(); out.reset(); out.write(buf, 0, buf.size - 2)
-                val n = len + to.size - from.size
-                out.write(n shr 8); out.write(n and 0xff); out.write(to); i += from.size
-            } else out.write(bytes[i++].toInt())
-        }
-        return out.toByteArray()
-    }
     val fs = com.code.ide.fs.implementation.local.LocalFileSystem()
     val lf = com.code.ide.fs.implementation.local.LocalFile(java.io.File("/storage/emulated/0/x/a.html")).apply { fileSystem = fs }
     val back = J.decode(J.encode(lf)) { fs } as? com.code.ide.fs.implementation.FSFile
     eq("skrót: plik w JSON", back?.getPath(), "/storage/emulated/0/x/a.html")
-    val legacy = H.readLegacy(old(ser(lf)))
-    eq("skrót 1.x: plik odczytany", legacy?.getPath(), "/storage/emulated/0/x/a.html")
-    check("skrót 1.x: z systemem plików", legacy?.fileSystem is com.code.ide.fs.implementation.local.LocalFileSystem)
-    check("skrót 1.x: obca klasa odrzucona", H.readLegacy(ser(java.util.Locale.GERMANY)) == null)
-    check("skrót 1.x: bieżący pakiet nie jest formatem 1.x", H.readLegacy(ser(lf)) == null)
 }
 
 fun editCommands() {
@@ -1662,12 +1621,7 @@ fun fontSize() {
 
 fun themeJson() {
     val J = com.code.ide.theme.ThemeJson
-    // wybór z 2.x (indeks: 18 wbudowanych, potem własne; id własnych jako tekst) → stałe odwołanie
-    val R = com.code.ide.theme.ThemeRef; val sys = (2..18).map { "plugin:themes/$it" }; val own = listOf("2", "10")
-    eq("wybór z 2.x: pierwszy → motyw aplikacji", R.fromIndex(0, sys, own), R.APP)
-    eq("wybór z 2.x: 02–18 → motyw pluginu", (1..17).map { R.fromIndex(it, sys, own) }, sys)
-    eq("wybór z 2.x: własne („10” < „2”)", listOf(18, 19).map { R.fromIndex(it, sys, own) }, listOf("own:10", "own:2"))
-    eq("wybór z 2.x: poza listą i ujemny → motyw aplikacji", listOf(20, 99, -1).map { R.fromIndex(it, sys, own) }.toSet(), setOf(R.APP))
+    val R = com.code.ide.theme.ThemeRef
     eq("odwołanie: id własnego", listOf("own:7", "app", "plugin:own:7/x").map { R.ownId(it) }, listOf("7", null, null))
     val colors = IntArray(J.SLOTS) { (0xFF000000.toInt()) or (it * 0x0A0B0C) }
     val d = com.code.ide.theme.ThemeJson.Data("Mój motyw", 3, 0xFF101112.toInt(), colors)
@@ -1683,7 +1637,6 @@ fun themeJson() {
     eq("JSON: czcionka motywu", withFont.font, "custom:my-font.ttf")
     val many = J.parse(J.toJson(com.code.ide.theme.ThemeJson.Data("M", -1, 0, colors, null, listOf("DM Mono.ttf", "Other font.ttf")), export = true))!!
     eq("JSON: fonts – lista w kolejności", many.fonts, listOf("DM Mono.ttf", "Other font.ttf"))
-    eq("JSON: dawne pole font → lista", J.parse("{\"font\":\"DM Mono\",\"background\":\"#000000\",\"colors\":{\"NULL\":\"#FFFFFF\"}}")!!.fonts, listOf("DM Mono"))
     eq("JSON: fonts bez powtórzeń i pustych", J.parse("{\"fonts\":[\"A\",\"\",\"A\",\"B\"],\"background\":\"#000000\",\"colors\":{\"NULL\":\"#FFFFFF\"}}")!!.fonts, listOf("A", "B"))
     check("JSON: zapis jako tablica fonts", J.toJson(many).contains("\"fonts\":[\"DM Mono.ttf\"")) { J.toJson(many) }
     eq("JSON: brak autora", back.author, null)

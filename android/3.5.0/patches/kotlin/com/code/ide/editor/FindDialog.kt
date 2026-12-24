@@ -1,5 +1,6 @@
 package com.code.ide.editor
 
+import com.code.ide.ui.Notice
 import com.code.ide.CodeActivity
 import android.app.AlertDialog
 import android.preference.PreferenceManager
@@ -10,7 +11,6 @@ import android.view.inputmethod.EditorInfo
 import android.view.WindowManager
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.Toast
 import com.code.ide.textops.LineActions
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Ui
@@ -132,7 +132,7 @@ object FindDialog {
                             e.setSelection(minOf(range[0], e.text.length))
                         }
                         finish(a, dialog)
-                        Toast.makeText(a.applicationContext, AppUi.text(a, "find_replaced", count), Toast.LENGTH_SHORT).show()
+                        Notice.show(a.applicationContext, AppUi.text(a, "find_replaced", count))
                     }
                 }, "replace-all").start()
             } else {
@@ -175,7 +175,7 @@ object FindDialog {
         val regex = p.getBoolean(REGEX, true)
         val hit = if (!SearchReplace.valid(q, regex)) null
             else SearchReplace.locate(e.text, q, e.selectionEnd, p.getBoolean(CASE, false), regex, false, true)
-        if (hit == null) { Toast.makeText(a.applicationContext, AppUi.text(a, "generic_not_found"), Toast.LENGTH_SHORT).show(); return }
+        if (hit == null) { Notice.show(a.applicationContext, AppUi.text(a, "generic_not_found")); return }
         select(a, hit)
     }
 

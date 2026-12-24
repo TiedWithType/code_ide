@@ -1,5 +1,6 @@
 package com.code.ide.editor
 
+import com.code.ide.ui.Notice
 import com.code.ide.ui.Ui
 
 import com.code.ide.CodeActivity
@@ -10,8 +11,6 @@ import android.os.Bundle
 import android.preference.PreferenceManager
 import android.util.TypedValue
 import android.view.View
-import android.widget.Toast
-import com.code.ide.editor.MessageBarController
 import com.code.ide.fs.implementation.local.LocalFileSystem
 import com.code.ide.document.Document
 import com.code.ide.util.FontUtils
@@ -69,8 +68,7 @@ object EditorController {
         a.editorOuterLayout.viewTreeObserver.addOnGlobalLayoutListener(ExtraKeys(a))
         EditorState.removeTempFiles(a)
         if (!p.getBoolean("navigation_tip_read", false))
-            MessageBarController(v("undobar")) { p.edit().putBoolean("navigation_tip_read", true).apply() }
-                .showUndoBar(false, AppUi.text(a, "navigation_drawer_tip"))
+            Notice.show(a, AppUi.text(a, "navigation_drawer_tip"), action = AppUi.text(a, "got_it"), ms = 15_000) { p.edit().putBoolean("navigation_tip_read", true).apply() }
         EditorDrawer.attach(a)
         a.initialIntent = a.intent
         IntentOpen.open(a, a.intent)
@@ -95,7 +93,7 @@ object EditorController {
         a.textInfo.visibility = if (a.mTextInfo) View.VISIBLE else View.GONE
         // Zawijanie ustawia się przy tworzeniu pola: zmiana wymaga ponownego uruchomienia aktywności.
         if (a.textWrap != a.textEditor.isWrapped()) {
-            Toast.makeText(a.applicationContext, AppUi.text(a, "restarting"), Toast.LENGTH_LONG).show()
+            Notice.show(a.applicationContext, AppUi.text(a, "restarting"))
             a.finish()
             a.startActivity(Intent(a.applicationContext, a.javaClass))
         } else if (a.textWrap) {

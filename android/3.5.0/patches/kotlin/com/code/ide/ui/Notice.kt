@@ -1,0 +1,136 @@
+package com.code.ide.ui
+
+import android.app.Activity
+import android.app.Application
+import android.content.Context
+import android.graphics.Rect
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.text.TextUtils
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.ViewTreeObserver
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.Toast
+
+/**
+ * Wspólne powiadomienie: karta u dołu widocznego ekranu (nad klawiaturą i dodatkowymi klawiszami), opcjonalnie z przyciskiem.
+ * Wysłane tuż przed zamknięciem ekranu albo przed jego pokazaniem czeka na następny; toast systemu tylko, gdy aplikacja nie jest na wierzchu.
+ */
+object Notice {
+    private class Message(val context: Context, val text: CharSequence, val title: CharSequence?, val action: CharSequence?, val ms: Long, val click: () -> Unit)
+    private class Shown(val message: Message, val root: ViewGroup, val view: View, val place: ViewTreeObserver.OnGlobalLayoutListener)
+
+    private const val WAIT = 1000L
+    private var watching = false
+    private var front: Activity? = null
+    private var waiting: Message? = null
+    private var shown: Shown? = null
+    private val timeout = Runnable { hide() }
+
+    /** Wołane w onCreate każdego ekranu; rejestruje się raz na proces. */
+    fun watch(a: Activity) {
+        if (watching) return
+        watching = true
+        a.application.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
+            override fun onActivityResumed(a: Activity) {
+                front = a
+                waiting?.let { waiting = null; deliver(it) }
+            }
+            override fun onActivityPaused(a: Activity) {
+                if (front === a) front = null
+                val s = shown ?: return
+                if (a.isFinishing && s.view.context === a) { hide(false); if (s.message.action == null) deliver(s.message) }
+            }
+            override fun onActivityDestroyed(a: Activity) { if (shown?.view?.context === a) hide(false) }
+            override fun onActivityCreated(a: Activity, state: Bundle?) {}
+            override fun onActivityStarted(a: Activity) {}
+            override fun onActivityStopped(a: Activity) {}
+            override fun onActivitySaveInstanceState(a: Activity, out: Bundle) {}
+        })
+    }
+
+    /** Z dowolnego wątku; nowe zastępuje poprzednie. [action] – przycisk w kolorze wiodącym; [ms] = 0: czas według długości tekstu. */
+    fun show(c: Context, text: CharSequence, title: CharSequence? = null, action: CharSequence? = null, ms: Long = 0, click: () -> Unit = {}) {
+        val m = Message(c.applicationContext ?: c, text, title, action, if (ms > 0) ms else (2500L + 40 * text.length).coerceAtMost(6000), click)
+        Ui.main.post { deliver(m) }   // po bieżącym zdarzeniu: ekran, który się właśnie zamyka, ma już isFinishing
+    }
+
+    private fun deliver(m: Message) {
+        val a = front
+        if (a != null && !a.isFinishing) return attach(a, m)
+        if (!watching) return system(m)
+        waiting = m
+        Ui.main.postDelayed({ if (waiting === m) { waiting = null; system(m) } }, WAIT)
+    }
+
+    private fun system(m: Message) {
+        if (m.action == null) Toast.makeText(m.context, listOfNotNull(m.title, m.text).joinToString("\n"), Toast.LENGTH_LONG).show()
+    }
+
+    private fun attach(a: Activity, m: Message) {
+        hide(false)
+        fun dp(v: Int) = Ui.dp(a, v)
+        val root = a.findViewById<ViewGroup>(android.R.id.content) ?: return system(m)
+        val primary = Ui.appColor(a, "text_primary", Ui.primary(a))
+        val texts = LinearLayout(a).apply {
+            orientation = LinearLayout.VERTICAL
+            m.title?.let { addView(Ui.text(a, it, 15f, true, primary)) }
+            addView(Ui.text(a, m.text, if (m.title == null) 15f else 13f, false,
+                if (m.title == null) primary else Ui.appColor(a, "text_secondary", Ui.secondary(a))).apply {
+                maxLines = 5
+                ellipsize = TextUtils.TruncateAt.END
+            })
+        }
+        val view = LinearLayout(a).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(56)
+            setPadding(dp(16), dp(8), dp(if (m.action == null) 16 else 8), dp(8))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(20).toFloat()
+                setColor(a.getColor(android.R.color.system_neutral1_800))
+                setStroke(dp(1), AppUi.CARD_FRAME)   // odcina od kart w tym samym kolorze
+            }
+            elevation = dp(6).toFloat()
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            setOnClickListener { hide() }
+            addView(texts, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            m.action?.let { label ->
+                addView(Ui.button(a, label, AppUi.BTN_PRIMARY) { hide(); m.click() }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(12) })
+            }
+        }
+        AppUi.applyFont(view)
+        root.addView(view, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM).apply { setMargins(dp(16), dp(8), dp(16), dp(8)) })
+        val keys = a.findViewById<View>(AppUi.id(a, "keyboard", "id"))
+        val place = ViewTreeObserver.OnGlobalLayoutListener { view.translationY = lift(root, keys) }
+        place.onGlobalLayout()
+        root.viewTreeObserver.addOnGlobalLayoutListener(place)
+        view.alpha = 0f
+        view.animate().alpha(1f).setDuration(150)
+        shown = Shown(m, root, view, place)
+        Ui.main.postDelayed(timeout, m.ms)
+    }
+
+    /** Przesunięcie w górę ponad klawiaturę ekranową i wiersz dodatkowych klawiszy. */
+    private fun lift(root: View, keys: View?): Float {
+        val frame = Rect().also(root::getWindowVisibleDisplayFrame)
+        val at = IntArray(2)
+        root.getLocationOnScreen(at)
+        val end = at[1] + root.height
+        var limit = minOf(frame.bottom, end)
+        if (keys != null && keys.isShown && keys.height > 0) { keys.getLocationOnScreen(at); limit = minOf(limit, at[1]) }
+        return (limit - end).toFloat()
+    }
+
+    fun hide(animate: Boolean = true) {
+        val s = shown ?: return
+        shown = null
+        Ui.main.removeCallbacks(timeout)
+        s.root.viewTreeObserver.removeOnGlobalLayoutListener(s.place)
+        if (animate) s.view.animate().alpha(0f).setDuration(150).withEndAction { s.root.removeView(s.view) } else s.root.removeView(s.view)
+    }
+}

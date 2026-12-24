@@ -1,5 +1,6 @@
 package com.code.ide.update
 
+import com.code.ide.ui.Notice
 import android.app.Activity
 import android.app.PendingIntent
 import android.content.Context
@@ -10,7 +11,6 @@ import android.net.Uri
 import android.os.Build
 import android.preference.PreferenceManager
 import android.provider.Settings
-import android.widget.Toast
 import com.code.ide.preview.PreviewActivity
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Ui
@@ -120,7 +120,7 @@ object Updater {
         val pending = p.getLong(KEY_PENDING, 0)
         if (pending != 0L) {
             p.edit().remove(KEY_PENDING).apply()
-            if (currentCode(a) == pending) Toast.makeText(a, t(a, "update_done", currentName(a)), Toast.LENGTH_LONG).show()
+            if (currentCode(a) == pending) Notice.show(a, t(a, "update_done", currentName(a)))
         }
         if (!p.getBoolean(KEY_ON_START, true) || System.currentTimeMillis() - lastCheck(a) < DAY) return
         check(a) { r ->
@@ -154,10 +154,10 @@ object Updater {
         }
         val app = a.applicationContext
         if (!installing.compareAndSet(false, true)) {
-            Toast.makeText(a, t(a, "update_in_progress"), Toast.LENGTH_SHORT).show()
+            Notice.show(a, t(a, "update_in_progress"))
             return
         }
-        Toast.makeText(a, t(a, "update_downloading", r.name), Toast.LENGTH_SHORT).show()
+        Notice.show(a, t(a, "update_downloading", r.name))
         Thread({
             val error = try {
                 val apk = download(app, r)
@@ -170,7 +170,7 @@ object Updater {
             } finally {
                 installing.set(false)
             }
-            if (error != null) Ui.main.post { Toast.makeText(app, error.message, Toast.LENGTH_LONG).show() }
+            if (error != null) Ui.main.post { Notice.show(app, error.message.orEmpty()) }
         }, "update-install").start()
     }
 

@@ -10,8 +10,6 @@ import java.io.IOException
 object EmmetSnippets {
     const val PREFS = "emmet"
     private const val KEY_DATA = "snippets_v2" // nazwa historyczna; zawartość w formacie v3
-    private const val KEY_ENGINE = "snippets"         // 1.x–2.x; już nieużywane
-    private const val KEY_SCHEMA = "snippets_schema"
 
     private var cachedSource: String? = null
     private var cached: SnippetData? = null
@@ -103,7 +101,7 @@ object EmmetSnippets {
         data.limitError()?.let { throw IOException(it) }
         val json = data.toJson()
         if (!context.getSharedPreferences(PREFS, 0).edit()
-                .putString(KEY_DATA, json).remove(KEY_ENGINE).remove(KEY_SCHEMA).commit()
+                .putString(KEY_DATA, json).commit()
         ) throw IOException("err_save")
         cachedSource = json
         cached = SnippetData.fromStored(json)

@@ -1,12 +1,12 @@
 package com.code.ide.editor
 
+import com.code.ide.ui.Notice
 import com.code.ide.CodeActivity
 
 import android.content.SharedPreferences
 import android.view.KeyEvent
 import android.view.View
 import android.widget.EditText
-import android.widget.Toast
 import com.code.ide.document.Document
 import com.code.ide.settings.Shortcut
 import com.code.ide.ui.AppUi
@@ -179,7 +179,7 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
     private fun saved(run: (Document) -> Unit) {
         val d = document ?: return
         if (d.getPath() != null && !d.changed()) run(d)
-        else Toast.makeText(a.applicationContext, AppUi.text(a, "external_save_file_first"), Toast.LENGTH_SHORT).show()
+        else Notice.show(a.applicationContext, AppUi.text(a, "external_save_file_first"))
     }
 
     companion object {

@@ -30,34 +30,13 @@ object PluginRepos {
     private const val KEY_OFF = "pluginRepositoriesOff"
     private const val BLOCKED = "!"
     /** Adresy przeniesione z folderu plugins/ do extensions/ (3.5.0). */
-    private const val KEY_MOVED = "pluginRepositoriesMoved"
     const val MAX = 20
     /** Tylko wątek interfejsu; null = spisu nie ma albo jest zły. */
     private val loaded = HashMap<String, PluginCatalog?>()
     private val disk = Executors.newSingleThreadExecutor { r -> Thread(r, "PluginCatalogFiles").apply { isDaemon = true } }
 
-    private var moved = false
 
-    private fun prefs(c: Context): SharedPreferences {
-        val p = PreferenceManager.getDefaultSharedPreferences(c)
-        if (!moved) { moved = true; if (!p.getBoolean(KEY_MOVED, false)) move(c.applicationContext) }
-        return p
-    }
-
-    /** Raz, przed pierwszym użyciem: zapisane adresy z certyfikatami, numerami spisów i wyłącznikami dostają nowy folder, spisy nową nazwę pliku. */
-    private fun move(c: Context) {
-        val old = custom(c); val e = prefs(c).edit()
-        e.putString(KEY, JSONArray(old.map(PluginCatalog::moved).distinct()).toString())
-        val addresses = old.toMutableSet()
-        for (key in listOf(KEY_CERTS, KEY_SERIALS, KEY_OFF)) {
-            val m = map(c, key); val out = JSONObject()
-            for (a in m.keys()) { addresses.add(a); out.put(PluginCatalog.moved(a), m.get(a)) }
-            e.putString(key, out.toString())
-        }
-        e.putBoolean(KEY_MOVED, true).apply()
-        val files = addresses.filter { PluginCatalog.moved(it) != it }.map { file(c, it) to file(c, PluginCatalog.moved(it)) }
-        disk.execute { for ((from, to) in files) from.renameTo(to) }
-    }
+    private fun prefs(c: Context): SharedPreferences = PreferenceManager.getDefaultSharedPreferences(c)
 
     /** Dodane przez użytkownika. */
     fun custom(c: Context): List<String> = try {

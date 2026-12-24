@@ -7,9 +7,15 @@
 6|ok|3.5.0|EXT-COUNT|Odmiana liczb: „1 repozytorium”, „5 rozszerzeń”; Szukaj i zamień → „Zamieniono 2 wystąpienia” / „5 wystąpień”
 7|ok|3.5.0|EXT-FONT|Ustawienia → Krój czcionki: na liście jest „Fira Code 500” z Theme Collection; po wybraniu działa w edytorze
 8|ok|3.5.0|EXT-FONT|Edytor motywu → Czcionka: „Fira Code 500” jest na liście raz, także we własnym motywie zrobionym z Fira Night
-9|n|3.5.0|EXT-MANIFEST2|Po aktualizacji aplikacji rozszerzenia zainstalowane wcześniej działają: motywy, składnie, snippety, czcionki
-10|n|3.5.0|EXT-MANIFEST2|Eksportuj jako rozszerzenie i import tego ZIP-a: zawartość ta sama
-11|n|3.5.0|EXT-MANIFEST2|Import template.zip: motyw „Placeholder Theme + own font” ma czcionkę JetBrains Mono, której nie ma na listach czcionek; „Placeholder Font” na nich jest
-12|n|3.5.0|EXT-FLAGS|Lista rozszerzeń: przełącznik bez uciętej animacji; wbudowane bez przełącznika i bez „Usuń”; po wyłączeniu rozszerzenia jego czcionki znikają z listy w Wyglądzie, a motywy z wyboru motywu
-13|n|3.5.0|FONT-PICK|Wygląd → Krój i edytor motywu → Czcionka: to samo okno, na górze domyślna, reszta alfabetycznie swoim krojem, czcionki motywu z dopiskiem „(motyw)”
-14|n|3.5.0|FONT-PICK|Wybór niepobranej czcionki w obu oknach: komunikat o pobieraniu, potem czcionka jest ustawiona
+9|ok|3.5.0|EXT-MANIFEST2|Po aktualizacji aplikacji rozszerzenia zainstalowane wcześniej działają: motywy, składnie, snippety, czcionki
+10|ok|3.5.0|EXT-MANIFEST2|Eksportuj jako rozszerzenie i import tego ZIP-a: zawartość ta sama
+11|ok|3.5.0|EXT-MANIFEST2|Import template.zip: motyw „Placeholder Theme + own font” ma czcionkę JetBrains Mono, której nie ma na listach czcionek; „Placeholder Font” na nich jest
+12|ok|3.5.0|EXT-FLAGS|Lista rozszerzeń: przełącznik bez uciętej animacji; wbudowane bez przełącznika i bez „Usuń”; po wyłączeniu rozszerzenia jego czcionki znikają z listy w Wyglądzie, a motywy z wyboru motywu
+13|ok|3.5.0|FONT-PICK|Wygląd → Krój i edytor motywu → Czcionka: to samo okno, na górze domyślna, reszta alfabetycznie swoim krojem, czcionki motywu z dopiskiem „(motyw)”
+14|ok|3.5.0|FONT-PICK|Wybór niepobranej czcionki w obu oknach: komunikat o pobieraniu, potem czcionka jest ustawiona
+15|n|3.5.0|NOTICE|Zapis pliku, „Bez nazwy”, brak wyników szukania: karta u dołu ekranu w kolorze kart, nad klawiaturą i dodatkowymi klawiszami; znika sama albo po dotknięciu
+16|n|3.5.0|NOTICE|Snippety Emmet i bloki: po usunięciu wpisu lub grupy ta sama karta z przyciskiem „Cofnij” w kolorze wiodącym; cofnięcie działa
+17|n|3.5.0|NOTICE|Komunikat przed zamknięciem ekranu (zapis snippetu, usunięcie rozszerzenia, zapis nowego motywu) pokazuje się na poprzednim ekranie
+18|n|3.5.0|KEYS|Dodatkowe klawisze: zaokrąglenie, odstępy u góry, u dołu i po prawej, ta sama wysokość po obrocie ekranu, przewijanie do ostatniego klawisza; działają też z wyłączonym wierszem akcji
+19|n|3.5.0|KEYS|Przytrzymanie klawisza z wariantami (np. #): karta z zaokrągleniem, wybór wstawia znak, zamyka ją krzyżyk albo dotknięcie wiersza
+20|n|3.5.0|COMPAT|Po aktualizacji: motyw, czcionka, foldery, snippety, rozszerzenia i skróty na ekranie głównym zostają; w Kroju czcionki domyślna nazywa się „Systemowa”

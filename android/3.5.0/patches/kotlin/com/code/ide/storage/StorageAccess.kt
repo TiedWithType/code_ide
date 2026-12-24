@@ -1,5 +1,6 @@
 package com.code.ide.storage
 
+import com.code.ide.ui.Notice
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -12,7 +13,6 @@ import android.os.Environment
 import android.provider.DocumentsContract
 import android.provider.Settings
 
-import android.widget.Toast
 import com.code.ide.CodeActivity
 import com.code.ide.fs.implementation.FileSystem
 import com.code.ide.fs.implementation.local.LocalFileSystem
@@ -137,7 +137,7 @@ object StorageAccess {
             activity.startActivityForResult(intent, REQ_TREE)
         } catch (e: ActivityNotFoundException) {
             pendingTree = null
-            Toast.makeText(activity, AppUi.text(activity, "storage_saf_unavailable"), Toast.LENGTH_LONG).show()
+            Notice.show(activity, AppUi.text(activity, "storage_saf_unavailable"))
             (activity as? CodeActivity)?.cancelCompatAction()
         }
     }
@@ -154,7 +154,7 @@ object StorageAccess {
         val uri = if (code == Activity.RESULT_OK) data?.data else null
         val host = activity as? CodeActivity
         if (uri == null || !SafTrees.add(activity, uri, data?.flags ?: 0)) {
-            if (uri != null) Toast.makeText(activity, AppUi.text(activity, "storage_saf_failed"), Toast.LENGTH_LONG).show()
+            if (uri != null) Notice.show(activity, AppUi.text(activity, "storage_saf_failed"))
             host?.cancelCompatAction()
             return true
         }
@@ -162,7 +162,7 @@ object StorageAccess {
             fs.tree = uri.toString()
             host?.resumeCompatAction()
         } else {
-            Toast.makeText(activity, AppUi.text(activity, "storage_saf_added"), Toast.LENGTH_SHORT).show()
+            Notice.show(activity, AppUi.text(activity, "storage_saf_added"))
         }
         return true
     }

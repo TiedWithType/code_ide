@@ -1,5 +1,6 @@
 package com.code.ide
 
+import com.code.ide.ui.Notice
 import com.code.ide.editor.*
 
 import android.app.Activity
@@ -14,7 +15,6 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
-import android.widget.Toast
 import com.code.ide.editor.ObservableEditText
 import com.code.ide.editor.ObservableScrollView
 import com.code.ide.document.Document
@@ -62,36 +62,31 @@ class CodeActivity : Activity() {
     var lastRedoState = true
     var lastSaveState = true
 
-    /** false do czasu decyzji w oknie danych 1.x (LegacyData): widoki nie istnieją, cykl życia nic nie robi. */
-    private var ready = false
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        HomeShortcuts.migrate(this)
-        if (!LegacyData.check(this)) return
-        ready = true
+        Notice.watch(this)
         EditorController.create(this, savedInstanceState)
         com.code.ide.update.Updater.startup(this)   // po aktualizacji: informacja; sprawdzenie raz na dobę
     }
 
-    override fun onStart() { super.onStart(); if (ready) EditorController.start(this) }
-    override fun onResume() { super.onResume(); if (ready) EditorState.resume(this) }
-    override fun onPause() { if (ready) EditorState.pause(this); super.onPause() }
-    override fun onDestroy() { if (ready) EditorState.pause(this); super.onDestroy() }
-    /** singleTask: każda intencja do działającego edytora (także ten sam plik ponownie); przed gotowością – na później. */
+    override fun onStart() { super.onStart(); EditorController.start(this) }
+    override fun onResume() { super.onResume(); EditorState.resume(this) }
+    override fun onPause() { EditorState.pause(this); super.onPause() }
+    override fun onDestroy() { EditorState.pause(this); super.onDestroy() }
+    /** singleTask: każda intencja do działającego edytora (także ten sam plik ponownie). */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (ready) IntentOpen.open(this, intent) else setIntent(intent)
+        IntentOpen.open(this, intent)
     }
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)   // AUD-C: stan widoków (pole edytora ma isSaveEnabled = false – treść nie trafia do Bundle)
-        if (ready) EditorState.saveInstance(this, outState)
+        EditorState.saveInstance(this, outState)
     }
 
     @Suppress("DEPRECATION", "UNCHECKED_CAST")
     public override fun onRestoreInstanceState(state: Bundle) {
         super.onRestoreInstanceState(state)
-        if (!ready || !state.containsKey("openDocuments")) return
+        if (!state.containsKey("openDocuments")) return
         val docs = (state.getSerializable("openDocuments") as? ArrayList<*>)?.filterIsInstance<Document>()
         if (docs.isNullOrEmpty()) return   // AUD-C: bez ślepego rzutowania; uszkodzony stan → karty z create()
         currentDocument = state.getInt("currentDocument")
@@ -103,7 +98,7 @@ class CodeActivity : Activity() {
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
-        if (ready) EditorLayout.configurationChanged(this)
+        EditorLayout.configurationChanged(this)
         super.onConfigurationChanged(newConfig)
     }
 
@@ -147,7 +142,7 @@ class CodeActivity : Activity() {
         (compatWaitingAction as? RetryListing)?.cancel()
         mWaitingAction = null
         compatWaitingAction = null
-        Toast.makeText(this, StorageAccess.deniedMessage(this), Toast.LENGTH_LONG).show()
+        Notice.show(this, StorageAccess.deniedMessage(this))
     }
 }
 

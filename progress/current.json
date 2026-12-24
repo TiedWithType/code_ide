@@ -47,19 +47,39 @@
   "source": "owner 2026-12-24"
  },
  "step_9": {
-  "desc": "FONT-PICK: jedno wspólne okno wyboru czcionki dla Ustawień (Preferences) i edytora motywu (ThemePreferences.chooseFont), nazwy posortowane alfabetycznie; różnić się może tylko pozycja domyślna (czcionka systemowa / czcionka edytora) i dopisek „(motyw)” || kod gotowy: APK 3.5.0_revision-ff2341d5, czeka na sprawdzenie na telefonie (DEVICE_TESTS 9–14)",
-  "done": false,
+  "desc": "FONT-PICK: jedno wspólne okno wyboru czcionki dla Ustawień (Preferences) i edytora motywu (ThemePreferences.chooseFont), nazwy posortowane alfabetycznie; różnić się może tylko pozycja domyślna (czcionka systemowa / czcionka edytora) i dopisek „(motyw)” || zrobione: APK 3.5.0_revision-ff2341d5, na telefonie sprawdzone przez właściciela (DEVICE_TESTS 9–14)",
+  "done": true,
   "source": "owner 2026-12-24"
  },
  "step_10": {
-  "desc": "EXT-FLAGS: jedno miejsce, które z manifestu i stanu rozszerzenia wylicza flagi dla widoków (lista, szczegóły, przeglądarka, wybór motywu i czcionki), a po zmianie stanu powiadamia otwarte ekrany; dziś warunki są rozrzucone (PluginsActivity, PluginStore, ThemePreferences). Flagi manifestu wbudowanych: canDisable, canRemove (dziś canDelete). Bez zmian: flagi działają tylko w rozszerzeniach z APK (trusted), nie ma ich w dokumentacji || kod gotowy: APK 3.5.0_revision-ff2341d5, czeka na sprawdzenie na telefonie (DEVICE_TESTS 9–14)",
-  "done": false,
+  "desc": "EXT-FLAGS: jedno miejsce, które z manifestu i stanu rozszerzenia wylicza flagi dla widoków (lista, szczegóły, przeglądarka, wybór motywu i czcionki), a po zmianie stanu powiadamia otwarte ekrany; dziś warunki są rozrzucone (PluginsActivity, PluginStore, ThemePreferences). Flagi manifestu wbudowanych: canDisable, canRemove (dziś canDelete). Bez zmian: flagi działają tylko w rozszerzeniach z APK (trusted), nie ma ich w dokumentacji || zrobione: APK 3.5.0_revision-ff2341d5, na telefonie sprawdzone przez właściciela (DEVICE_TESTS 9–14)",
+  "done": true,
   "source": "owner 2026-12-24"
  },
  "step_11": {
-  "desc": "EXT-MANIFEST2: nowy format manifestu – listy obiektów zamiast map. Ustalone przez właściciela: fonts [{name, source: \"@google/Qicksand\" albo plik}], themes [{name, source: \"theme_a.json\", font (opcjonalnie): \"@google/Fira Code\" = prywatna czcionka motywu, ukryta na listach}]. Do dostosowania: syntax, snippets, blocks (propozycja: [{name, source}]). Propozycja: grubość i kursywa jak dziś po dwukropku („@google/Fira Code:500:italic”), Nerd Fonts „@nerdfonts/…”; stary format dalej czytany (zainstalowane rozszerzenia, cudze repozytoria), eksport i sign.py zapisują nowy. Zakres: PluginManifest, PluginArchive, PluginExport, apply.py, sign.py, wszystkie manifesty i template, extensions/README, pomoc, testy. Kopia plugins/ zostaje w starym formacie || kod gotowy: APK 3.5.0_revision-ff2341d5, czeka na sprawdzenie na telefonie (DEVICE_TESTS 9–14)",
+  "desc": "EXT-MANIFEST2: nowy format manifestu – listy obiektów zamiast map. Ustalone przez właściciela: fonts [{name, source: \"@google/Qicksand\" albo plik}], themes [{name, source: \"theme_a.json\", font (opcjonalnie): \"@google/Fira Code\" = prywatna czcionka motywu, ukryta na listach}]. Do dostosowania: syntax, snippets, blocks (propozycja: [{name, source}]). Propozycja: grubość i kursywa jak dziś po dwukropku („@google/Fira Code:500:italic”), Nerd Fonts „@nerdfonts/…”; stary format dalej czytany (zainstalowane rozszerzenia, cudze repozytoria), eksport i sign.py zapisują nowy. Zakres: PluginManifest, PluginArchive, PluginExport, apply.py, sign.py, wszystkie manifesty i template, extensions/README, pomoc, testy. Kopia plugins/ zostaje w starym formacie || zrobione: APK 3.5.0_revision-ff2341d5, na telefonie sprawdzone przez właściciela (DEVICE_TESTS 9–14)",
+  "done": true,
+  "source": "owner 2026-12-24"
+ },
+ "progress": 69,
+ "step_12": {
+  "desc": "NOTICE: jedno powiadomienie (ui/Notice.kt) zamiast toastów systemu, własnego toastu i paska „got it”: kolor kart, przycisk w kolorze wiodącym || kod gotowy, czeka na sprawdzenie na telefonie (DEVICE_TESTS 15–17)",
   "done": false,
   "source": "owner 2026-12-24"
  },
- "progress": 67
+ "step_13": {
+  "desc": "KEYS: audyt i poprawa dodatkowych klawiszy (rogi, odstępy, stała wysokość, karta wariantów) || kod gotowy, czeka na sprawdzenie na telefonie (DEVICE_TESTS 18–19)",
+  "done": false,
+  "source": "owner 2026-12-24"
+ },
+ "step_14": {
+  "desc": "COMPAT: usunięcie zgodności ze starymi formatami (dane i skróty 1.x, indeks motywu i nazwy czcionek z 2.x, odwołania sprzed 3.4.0, nagłówki snippetów, adresy plugins/) || kod gotowy, czeka na sprawdzenie na telefonie (DEVICE_TESTS 20); zostaje dawny zapis map w manifeście do czasu dołączenia nowych rozszerzeń do main",
+  "done": false,
+  "source": "owner 2026-12-24"
+ },
+ "step_15": {
+  "desc": "COLORS: zmiany w colors.xml (kolory dodatkowych klawiszy, text_secondary) – propozycja, wymaga decyzji właściciela",
+  "done": false,
+  "source": "owner 2026-12-24"
+ }
 }

@@ -1,8 +1,8 @@
 package com.code.ide.document
 
+import com.code.ide.ui.Notice
 import com.code.ide.util.AppLog
 import android.content.Context
-import android.widget.Toast
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -27,7 +27,7 @@ object StateIo {
             AppLog.e("CodeIDE", "Session checkpoint failed", e)
             if (!warned) {
                 warned = true
-                Toast.makeText(context, AppUi.text(context, "recovery_write_failed"), Toast.LENGTH_LONG).show()
+                Notice.show(context, AppUi.text(context, "recovery_write_failed"))
             }
         }
     }

@@ -23,19 +23,13 @@ import java.io.FileNotFoundException
  */
 object Plugins {
     private const val PACK = "plugins.bin"
-    /** Motyw domyślny; do 3.3.0 osobny plik z odwołaniem [OLD_APP], od 3.4.0 jeden z wbudowanych. */
+    /** Motyw domyślny: jeden z wbudowanych. */
     private const val APP_THEME = "Tokyo Night"
-    private const val OLD_APP = "app"
     private const val MANIFEST = "manifest.json"
     const val PREFIX = "plugin:"
     const val AUTHOR = "Code IDE"
     private fun id(name: String) = PluginManifest.idOf(AUTHOR, name)
     private val THEMES = id("Embedded Themes")
-    private val COLLECTION = id("Theme Collection")
-    /** Do 3.3.0: „Code IDE Themes” i „Code IDE Fonts”; id to skrót nazwy, więc zapisane odwołania trzeba przenieść. */
-    private val RENAMED = mapOf(id("Code IDE Themes") to THEMES, id("Code IDE Fonts") to id("Embedded Fonts"))
-    /** Motywy, które w 3.4.0 przeszły z wbudowanych do Theme Collection (podobne do pozostałych). */
-    private val MOVED = setOf("Material Deep Purple", "Blueberry Milk", "Cotton Candy", "Aurora Bloom")
 
     /** Czcionka z pluginu do wyboru: [value] do ustawień, [label] z manifestu, [plugin] – nazwa pluginu. */
     class Font(val value: String, val label: String, val plugin: String)
@@ -46,23 +40,12 @@ object Plugins {
     /** `plugin:<id>/<klucz z manifestu>`; id nie zawiera ukośnika, klucz może. */
     fun ref(id: String, key: String) = "$PREFIX$id/$key"
 
-    /** Odwołanie do motywu wbudowanego do 3.3.0, także przeniesionego do Theme Collection. */
-    fun systemTheme(name: String) = ref(if (name in MOVED) COLLECTION else THEMES, name)
-
     /** Odwołanie do motywu domyślnego. */
     val appTheme: String get() = ref(THEMES, APP_THEME)
 
-    /** Odwołanie zapisane przed 3.4.0 → obecne; inne wartości bez zmian. */
-    fun renamed(ref: String): String {
-        if (ref == OLD_APP) return appTheme
-        val id = RENAMED[ref.substringBefore('/').removePrefix(PREFIX)] ?: return ref
-        val key = ref.substringAfter('/')
-        return if (id == THEMES) systemTheme(key) else ref(id, key)
-    }
-
     /** (id pluginu, klucz) albo null. */
     fun parseRef(ref: String?): Pair<String, String>? {
-        val s = ref?.takeIf { it.startsWith(PREFIX) }?.let(::renamed)?.removePrefix(PREFIX) ?: return null
+        val s = ref?.takeIf { it.startsWith(PREFIX) }?.removePrefix(PREFIX) ?: return null
         val i = s.indexOf('/')
         return if (i <= 0 || i == s.length - 1) null else s.substring(0, i) to s.substring(i + 1)
     }

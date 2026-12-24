@@ -1,5 +1,6 @@
 package com.code.ide.editor
 
+import com.code.ide.ui.Notice
 import android.app.Activity
 import android.content.Context
 import android.view.inputmethod.InputMethodManager
@@ -26,7 +27,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
-import android.widget.Toast
 import com.code.ide.CodeActivity
 import org.json.JSONArray
 import org.json.JSONObject
@@ -355,7 +355,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
         hidden[activity] = true
         generation++
         hide()
-        Toast.makeText(activity, AppUi.text(activity, "assist_hidden"), Toast.LENGTH_LONG).show()
+        Notice.show(activity, AppUi.text(activity, "assist_hidden"))
     }
 
     companion object {

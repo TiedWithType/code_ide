@@ -1,10 +1,10 @@
 package com.code.ide.util
 
+import com.code.ide.ui.Notice
 import android.content.Context
 import android.graphics.Typeface
 import android.provider.FontRequest
 import android.provider.FontsContract
-import android.widget.Toast
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Ui
 import java.io.File
@@ -158,7 +158,7 @@ object GoogleFonts {
             val list = waiting[s.fileName]
             if (list != null) { list.add(done); false } else { waiting[s.fileName] = mutableListOf(done); true }
         }
-        if (start || retry) Toast.makeText(app, AppUi.text(app, "google_font_downloading", s.label, s.source), Toast.LENGTH_LONG).show()
+        if (start || retry) Notice.show(app, AppUi.text(app, "google_font_downloading", s.label, s.source))
         if (start) startFetch(app, s)
         return true
     }
@@ -186,7 +186,7 @@ object GoogleFonts {
                 if (callbacks.isNotEmpty()) {
                     val text = if (error == null) AppUi.text(app, "google_font_ready", s.label)
                         else AppUi.text(app, "google_font_failed", s.label, reason(app, s, error))
-                    Toast.makeText(app, text, Toast.LENGTH_LONG).show()
+                    Notice.show(app, text)
                 }
                 callbacks.forEach { it(ok) }
             }

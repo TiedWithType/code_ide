@@ -2,12 +2,12 @@
 
 package com.code.ide.editor
 
+import com.code.ide.ui.Notice
 import com.code.ide.CodeActivity
 
 import android.content.ClipData
 import android.content.Intent
 import android.webkit.MimeTypeMap
-import android.widget.Toast
 import com.code.ide.document.Document
 import com.code.ide.ui.AppUi
 import com.code.ide.storage.StorageAccess
@@ -24,7 +24,7 @@ fun send(activity: CodeActivity, doc: Document?) {
     val path = if (doc.isLocal()) doc.getPath() else fsFile.localPath
     val file = path?.let { File(it) }?.takeIf { it.isFile }
     if (file == null) {
-        Toast.makeText(activity.applicationContext, com.code.ide.ui.AppUi.text(activity, "external_save_file_first"), Toast.LENGTH_SHORT).show()
+        Notice.show(activity.applicationContext, com.code.ide.ui.AppUi.text(activity, "external_save_file_first"))
         return
     }
     try {
@@ -37,6 +37,6 @@ fun send(activity: CodeActivity, doc: Document?) {
         intent.clipData = ClipData(fsFile.getName(), arrayOf(type), ClipData.Item(uri))
         activity.startActivity(Intent.createChooser(intent, AppUi.text(activity, "external_send_file")))
     } catch (e: Exception) {
-        Toast.makeText(activity.applicationContext, e.message ?: e.javaClass.simpleName, Toast.LENGTH_LONG).show()
+        Notice.show(activity.applicationContext, e.message ?: e.javaClass.simpleName)
     }
 }

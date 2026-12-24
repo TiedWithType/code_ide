@@ -154,7 +154,6 @@ class Preferences : Screen() {
         theme("ic_menu_edit", "theme_edit", "theme_edit_summary", ThemePreferences.EDIT)
         header("pref_font_face")
         // Czcionka edytora
-        FontUtils.selected(this)   // nazwa z 2.x („DM Mono”) → czcionka z pluginu
         val fonts = FontPicker(this, t("pref_select_font_face"), FontPicker.Item(FontTypes.DroidSans, t("font_system")), FontPicker.shared(this))
         fun current() = prefs.getString("fontFace", FontTypes.DroidSans)
         lateinit var row: ListRows.Row

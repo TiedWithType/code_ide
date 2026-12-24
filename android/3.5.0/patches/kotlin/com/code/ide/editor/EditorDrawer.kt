@@ -1,11 +1,11 @@
 package com.code.ide.editor
 
+import com.code.ide.ui.Notice
 import com.code.ide.CodeActivity
 
 import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
-import android.widget.Toast
 import android.view.View
 import com.code.ide.files.LeftDrawerManager
 import com.code.ide.storage.FileSystemChooser
@@ -57,7 +57,7 @@ object EditorDrawer {
                     when (result) {
                         FileSystem.INIT.SUCCESS -> execute()
                         FileSystem.INIT.WAIT -> a.mWaitingAction = this@Open
-                        FileSystem.INIT.FAILED -> Toast.makeText(a, AppUi.text(a, "error_connecting"), Toast.LENGTH_SHORT).show()
+                        FileSystem.INIT.FAILED -> Notice.show(a, AppUi.text(a, "error_connecting"))
                     }
                 }
             }).execute()

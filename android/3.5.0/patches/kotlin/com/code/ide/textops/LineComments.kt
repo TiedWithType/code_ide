@@ -1,11 +1,11 @@
 package com.code.ide.textops
 
+import com.code.ide.ui.Notice
 import android.app.Activity
 import com.code.ide.syntax.CompiledXml
 import com.code.ide.syntax.ModeProvider
 import com.code.ide.syntax.ModePack
 import android.widget.EditText
-import android.widget.Toast
 import java.io.File
 import java.io.InputStream
 import java.util.Locale
@@ -182,7 +182,7 @@ object LineComments {
         val t = pair?.let { at(text, minOf(s, e), it.first, it.second) }
         val edit = if (t != null && t.usable) toggle(text, s, e, t) else null
         if (edit == null) {
-            if (t == null || !t.usable) Toast.makeText(activity, AppUi.text(activity, "comment_unsupported"), Toast.LENGTH_SHORT).show()
+            if (t == null || !t.usable) Notice.show(activity, AppUi.text(activity, "comment_unsupported"))
             return
         }
         editor.beginBatchEdit()

@@ -79,12 +79,11 @@ object ThemeJson {
         return Data(name, json.optInt("base", -1), background, colors, author, fonts(json), json.opt("readonly") == true)
     }
 
-    /** Pole `fonts` (tablica nazw: wbudowana, `custom:<plik>` albo nazwa pliku z paczki) albo dawne `font`; do [MAX_FONTS], bez powtórzeń. */
+    /** Pole `fonts` (tablica nazw: wbudowana, `custom:<plik>` albo nazwa pliku z paczki), do [MAX_FONTS], bez powtórzeń. */
     fun fonts(json: JSONObject): List<String> {
         val out = LinkedHashSet<String>()
         json.optJSONArray("fonts")?.let { a -> for (i in 0 until a.length()) a.optString(i).trim().take(MAX_FONT_NAME).takeIf { it.isNotEmpty() }?.let(out::add) }
-        if (out.isEmpty()) json.optString("font").trim().take(MAX_FONT_NAME).takeIf { it.isNotEmpty() }?.let(out::add)
-        return out.take(MAX_FONTS + 1).map { com.code.ide.plugin.Plugins.renamed(com.code.ide.util.GoogleFonts.entry(it) ?: it) }   // + znacznik ThemeFonts.EDITOR
+        return out.take(MAX_FONTS + 1).map { com.code.ide.util.GoogleFonts.entry(it) ?: it }   // + znacznik ThemeFonts.EDITOR
     }
 
     /** Kolejność motywów własnych: id jako tekst (jak w 2.x, gdzie wybór był indeksem na tej liście). */

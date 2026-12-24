@@ -1,10 +1,10 @@
 package com.code.ide.editor
 
+import com.code.ide.ui.Notice
 import com.code.ide.util.AppLog
 import com.code.ide.CodeActivity
 
 import android.app.AlertDialog
-import android.widget.Toast
 import com.code.ide.document.Document
 import com.code.ide.ui.AppText
 import com.code.ide.syntax.Mode
@@ -25,7 +25,6 @@ import com.code.ide.fs.tasks.listeners.FileExistsListener
 import com.code.ide.fs.tasks.listeners.InitializationListener
 import com.code.ide.fs.tasks.listeners.ModifiedListener
 import com.code.ide.fs.tasks.listeners.UploadListener
-import com.code.ide.util.Alert
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.CloseFileDialogUi
 import com.code.ide.document.LargeFileGuard
@@ -51,7 +50,7 @@ object FileActions {
         val list = docs(a)
         list.add(Document(a.applicationContext))
         EditorDocs.change(a, list.size - 1, true)
-        Toast.makeText(a.applicationContext, AppUi.text(a, "file_management_new_file"), Toast.LENGTH_SHORT).show()
+        Notice.show(a.applicationContext, AppUi.text(a, "file_management_new_file"))
         EditorToolbar.tabs(a)
     }
 
@@ -80,7 +79,7 @@ object FileActions {
         }
         a.currentDocument = a.currentDocument.coerceIn(0, list.size - 1)
         EditorDocs.change(a, a.currentDocument, false)
-        Toast.makeText(a.applicationContext, list[a.currentDocument].getName(), Toast.LENGTH_SHORT).show()
+        Notice.show(a.applicationContext, list[a.currentDocument].getName())
         EditorToolbar.tabs(a)
     }
 
@@ -187,7 +186,7 @@ object FileActions {
         InitializationTask(a, fs, true, object : InitializationListener {
             override fun initializationResult(result: FileSystem.INIT) {
                 when (result) {
-                    FileSystem.INIT.FAILED -> Toast.makeText(a, AppUi.text(a, "error_connecting"), Toast.LENGTH_SHORT).show()
+                    FileSystem.INIT.FAILED -> Notice.show(a, AppUi.text(a, "error_connecting"))
                     FileSystem.INIT.SUCCESS -> action.execute()
                     FileSystem.INIT.WAIT -> a.setCompatAction(action)
                     else -> {}
@@ -197,7 +196,7 @@ object FileActions {
     }
 
     private fun failed(a: CodeActivity, title: String, e: FSException?, message: String) =
-        Alert.show(a, title, if (e?.reason == FSException.REASON.PERMISSION) AppUi.text(a, "error_permission_denied_msg") else message)
+        Notice.show(a, if (e?.reason == FSException.REASON.PERMISSION) AppUi.text(a, "error_permission_denied_msg") else message, title)
 
     class Open(private val a: CodeActivity, private var fs: FileSystem?, private var file: FSFile?, private val reload: Boolean = false) : CodeActivity.Action {
         override fun execute() {
@@ -213,7 +212,7 @@ object FileActions {
                 override fun progress(done: Long, total: Long) = EditorDrawer.progress(a, true, done.toInt(), total.toInt())
             }).execute()
             if (com.code.ide.files.FileKinds.refusesOpen(file.getName(), file.localPath)) {   // FILE1: jak wyszarzony na liście
-                android.widget.Toast.makeText(a, AppUi.text(a, "file_binary_refused", file.getName()), android.widget.Toast.LENGTH_LONG).show()
+                Notice.show(a, AppUi.text(a, "file_binary_refused", file.getName()))
                 return
             }
             if (file.fileSystem == null && fs !is RecentFileSystem) file.fileSystem = fs   // późniejszy zapis bez pytania
@@ -300,13 +299,13 @@ object FileActions {
                             removeOtherCopies(a, d)
                             EditorDocs.change(a, docs(a).indexOf(d), true)
                         }
-                        Alert.show(a, AppUi.text(a, "generic_saved"), file.getDisplayPath())
+                        Notice.show(a, file.getDisplayPath(), AppUi.text(a, "generic_saved"))
                         if (closeAfter) closeSaved(a, d)
                     }
                 }).execute()
             } catch (e: Exception) {
                 AppLog.e("CodeIDE", "", e)
-                Alert.show(a, AppUi.text(a, "error_save_failed"), AppUi.text(a, "error_save_failed_msg"))
+                Notice.show(a, AppUi.text(a, "error_save_failed_msg"), AppUi.text(a, "error_save_failed"))
             }
         }
     }

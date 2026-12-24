@@ -1,5 +1,6 @@
 package com.code.ide.update
 
+import com.code.ide.ui.Notice
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
@@ -10,7 +11,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
-import android.widget.Toast
 import com.code.ide.CodeActivity
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Ui
@@ -35,7 +35,7 @@ class UpdateReceiver : BroadcastReceiver() {
                 PackageInstaller.STATUS_FAILURE_ABORTED -> cancel(c)   // użytkownik anulował
                 else -> {
                     cancel(c)
-                    Toast.makeText(c, AppUi.text(c, "update_failed"), Toast.LENGTH_LONG).show()
+                    Notice.show(c, AppUi.text(c, "update_failed"))
                 }
             }
             Intent.ACTION_MY_PACKAGE_REPLACED -> notifyUpdated(c)

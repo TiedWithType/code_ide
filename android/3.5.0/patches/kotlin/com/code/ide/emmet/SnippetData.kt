@@ -238,7 +238,6 @@ class SnippetData {
         const val MAX_TOTAL_CHARS = 262144
         const val MAX_FILE_BYTES = 1048576
         /** Dawny nagłówek eksportu bloków: wpisy bez pola kind to bloki. */
-        const val FORMAT_BLOCKS = "code-blocks"
         const val MERGE_KEEP = 0
         const val MERGE_OVERWRITE = 1
         private val LANGUAGE = Regex("[a-z0-9+#/_.\\-]{1,40}")
@@ -367,7 +366,7 @@ class SnippetData {
                     val v = mo.opt(key)
                     var b: String? = null
                     var g = ""
-                    var k = if (root.optString("format") == FORMAT_BLOCKS) KIND_TEXT else defaultKind(mode)
+                    var k = defaultKind(mode)
                     var ro = readonly
                     if (v is String) b = v
                     else if (v is JSONObject) {

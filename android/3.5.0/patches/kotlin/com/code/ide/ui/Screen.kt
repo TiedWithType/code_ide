@@ -9,7 +9,6 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.Toast
 
 /** Wspólna podstawa ekranów poza edytorem: strzałka wstecz, pasek nawigacji w kolorze tła, teksty, lista wierszy [ListRows]. */
 abstract class Screen : Activity() {
@@ -18,10 +17,11 @@ abstract class Screen : Activity() {
     protected fun t(name: String) = AppUi.text(this, prefix + name)
     protected fun t(name: String, vararg args: Any?) = AppUi.text(this, prefix + name, *args)
     protected fun dp(v: Int) = Ui.dp(this, v)
-    protected fun toast(s: String) = Toast.makeText(applicationContext, s, Toast.LENGTH_LONG).show()
+    protected fun toast(s: String) = Notice.show(applicationContext, s)
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
+        Notice.watch(this)
         AppUi.homeBar(this)
         AppUi.applyNavigationBar(this, AppUi.screenBackground(this))
     }

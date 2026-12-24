@@ -1,12 +1,12 @@
 package com.code.ide.editor
 
+import com.code.ide.ui.Notice
 import android.app.AlertDialog
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
-import android.widget.Toast
 import com.code.ide.CodeActivity
 import com.code.ide.ui.AppUi
 import java.nio.charset.StandardCharsets
@@ -19,13 +19,13 @@ object JsonFormatAction {
         if (a.isFinishing) return
         val editor = a.textEditor
         if (!editor.isEditable()) {
-            Toast.makeText(a, AppUi.text(a, "format_json_read_only"), Toast.LENGTH_SHORT).show()
+            Notice.show(a, AppUi.text(a, "format_json_read_only"))
             return
         }
         // audyt 2.3.0: długość przed kopią (UTF-8 ≥ 1 B/znak) – za duży plik bez toString()
         val source = if (editor.text.length > EditorKeyFeatures.MAX_JSON_BYTES) null else editor.text.toString()
         if (source == null || source.toByteArray(StandardCharsets.UTF_8).size > EditorKeyFeatures.MAX_JSON_BYTES) {
-            Toast.makeText(a, AppUi.text(a, "format_json_too_large"), Toast.LENGTH_LONG).show()
+            Notice.show(a, AppUi.text(a, "format_json_too_large"))
             return
         }
 
@@ -65,7 +65,7 @@ object JsonFormatAction {
                 }
                 dialog.dismiss()
                 if (formatted == null) {
-                    Toast.makeText(a, AppUi.text(a, "format_json_invalid"), Toast.LENGTH_LONG).show()
+                    Notice.show(a, AppUi.text(a, "format_json_invalid"))
                 } else if (formatted != source) {
                     val start = editor.selectionStart.coerceAtLeast(0)
                     val end = editor.selectionEnd.coerceAtLeast(0)

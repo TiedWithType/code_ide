@@ -1,5 +1,6 @@
 package com.code.ide.editor
 
+import com.code.ide.ui.Notice
 import com.code.ide.preview.ContentPreview
 import com.code.ide.preview.PreviewActivity
 import com.code.ide.storage.FileShare
@@ -23,7 +24,6 @@ import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
 import com.code.ide.document.Document
 import com.code.ide.settings.Preferences
 import com.code.ide.util.ColorPickerDialog
@@ -180,7 +180,7 @@ object EditCommands {
             doc.textLength() > ContentPreview.MAX_CHARS -> "preview_too_big"
             else -> null
         }
-        if (error != null) return Toast.makeText(a.applicationContext, AppUi.text(a, error), Toast.LENGTH_SHORT).show()
+        if (error != null) return Notice.show(a.applicationContext, AppUi.text(a, error))
         val dir = doc.getPath()?.let { File(it).parentFile }?.takeIf { it.isDirectory }
         PreviewActivity.show(a, PreviewActivity.Source(kind!!, doc.getName(), doc.getTextSequence(), dir))
     }
@@ -204,7 +204,7 @@ object EditCommands {
                 dialog.dismiss()
             }
         } catch (e: Exception) {
-            Toast.makeText(a.applicationContext, AppUi.text(a, "error_failed_open_browser"), Toast.LENGTH_SHORT).show()
+            Notice.show(a.applicationContext, AppUi.text(a, "error_failed_open_browser"))
             AppLog.e("CodeIDE", "", e)
         }
     }
@@ -248,7 +248,7 @@ object EditCommands {
                 .build()
             sm.requestPinShortcut(info, null)
         } catch (e: Exception) {
-            Toast.makeText(a.applicationContext, AppUi.text(a, "error_creating_shortcut"), Toast.LENGTH_SHORT).show()
+            Notice.show(a.applicationContext, AppUi.text(a, "error_creating_shortcut"))
             AppLog.e("CodeIDE", "", e)
         }
     }

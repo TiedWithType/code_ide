@@ -1,6 +1,6 @@
 package com.code.ide.storage
 
-import com.code.ide.ui.Ui
+import com.code.ide.ui.Notice
 
 import android.content.ContentResolver
 import android.content.ContentUris
@@ -12,7 +12,6 @@ import android.os.Environment
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.OpenableColumns
-import android.widget.Toast
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -282,9 +281,5 @@ object UriBridge {
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    private fun toast(context: Context, text: String) {
-        Ui.main.post {
-            Toast.makeText(context.applicationContext, text, Toast.LENGTH_LONG).show()
-        }
-    }
+    private fun toast(context: Context, text: String) = Notice.show(context, text)
 }

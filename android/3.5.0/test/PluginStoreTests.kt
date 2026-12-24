@@ -157,12 +157,6 @@ fun pluginStore() {
         check("składnia: aktualizacja nie koliduje sama ze sobą", store.find(pa)?.manifest?.version == "3") { "wersja" }
         val taken = try { store.stage(plugin("Inny", files = arrayOf("syntax/moda.xml" to mode()), fields = """"syntax":{"X":"moda.xml"}""").inputStream(), own); null } catch (e: PluginError) { e }
         eq("składnia: nazwa zajęta przez inny plugin", taken?.key to taken?.detail, "mode_taken" to "ModA")
-        fun ide(name: String, vararg modes: String) = zip("manifest.json" to """{"name":"$name","author":"Code IDE","version":"1","syntax":{${modes.joinToString { "\"$it\":\"$it.xml\"" }}}}""",
-            *modes.map { "syntax/$it.xml" to mode() }.toTypedArray())
-        val rare = install(ide("Rare languages", "rzadki"))
-        store.stage(ide("Extra Syntax", "rzadki").inputStream(), own).let { eq("Extra Syntax: okno wymienia zastępowane", store.replacedBy(it)?.id, rare); store.cancel(it) }
-        val extra = install(ide("Extra Syntax", "rzadki", "nowy"))
-        eq("Extra Syntax zastępuje Rare languages", listOf(rare, extra).map { store.find(it)?.content?.modes?.size }, listOf(null, 2)); clean("Extra Syntax"); store.remove(extra)
         clean("odrzucony plugin")
 
         // tryby zaimportowane w 2.x: zajmują nazwę i spełniają zależność; po ich usunięciu plugin się wyłącza
@@ -226,15 +220,6 @@ fun integratedPlugins() {
     eq("wbudowane: dwa pluginy", all.keys, setOf("Embedded Themes", "Embedded Fonts"))
     val themes = all.getValue("Embedded Themes").content
     check("wbudowane: autor i znacznik", all.values.all { it.content.manifest.author == "Code IDE" && !it.content.manifest.canRemove && !it.content.manifest.canDisable })
-    // nazwy są częścią zapisanego odwołania; motyw wbudowany do 3.3.0 jest nadal wbudowany albo w Theme Collection
-    val collection = PluginManifest.parse(File(dir, "../../extensions/themes/theme-collection/manifest.json").readText())
-    val known = listOf(themes.manifest, collection).flatMap { m -> m.themes.keys.map { Plugins.ref(m.id, it) } }.toSet()
-    val system = com.code.ide.theme.ThemeRef.system
-    check("wbudowane: 17 motywów z 2.x w kolejności, każdy istnieje", system.size == 17 && system.all { it in known } && system[0].endsWith("/Material You") && system[16].endsWith("/Aurora Bloom")) { "${system - known}" }
-    val old = { name: String, key: String -> Plugins.ref(PluginManifest.idOf("Code IDE", name), key) }
-    eq("3.4.0: stare odwołania do wbudowanych", listOf("app", old("Code IDE Themes", "Nord"), old("Code IDE Themes", "Cotton Candy"), old("Code IDE Fonts", "DM Mono"), "google:Roboto", "plugin:x/y/z").map(Plugins::renamed),
-        listOf(old("Embedded Themes", "Tokyo Night"), old("Embedded Themes", "Nord"), old("Theme Collection", "Cotton Candy"), old("Embedded Fonts", "DM Mono"), "google:Roboto", "plugin:x/y/z"))
-    eq("3.4.0: czcionka własnego motywu", ThemeJson.parse("""{"background":"#000000","colors":{"NULL":"#ffffff"},"fonts":["${old("Code IDE Fonts", "Space Mono")}"]}""")!!.fonts, listOf(old("Embedded Fonts", "Space Mono")))
     check("wbudowane: wszystkie motywy tylko do odczytu", themes.themes.size == 14 && themes.themes.values.all { it.readonly })
     check("motyw domyślny: jeden z wbudowanych", Plugins.parseRef(com.code.ide.theme.ThemeRef.APP)?.let { (id, key) -> id == themes.manifest.id && key in themes.themes } == true)
     val fonts = all.getValue("Embedded Fonts").content

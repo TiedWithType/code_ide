@@ -8,14 +8,12 @@ import java.util.Locale
 
 /**
  * Lista folderów SAF z trwałą zgodą (źródłem prawdy są uprawnienia ContentResolver). W shared_prefs `storage` każdy
- * folder ma jeden wpis `saf:<uri>` = JSON {"label": nazwa od dostawcy, "name": własna nazwa} (STOR1; do 2.2.0 dwa wpisy
- * `saf_labels:<uri>` i `saf_names:<uri>` – scalane przy pierwszym odczycie, wpisy folderów bez zgody są usuwane).
+ * folder ma jeden wpis `saf:<uri>` = JSON {"label": nazwa od dostawcy, "name": własna nazwa} (STOR1;
+ * wpisy folderów bez zgody są usuwane).
  */
 object SafTrees {
     private const val PREFS = "storage"
     internal const val ENTRY = "saf:"
-    internal const val OLD_LABEL = "saf_labels:"
-    internal const val OLD_NAME = "saf_names:"
     private const val LABEL = "label"
     private const val CUSTOM = "name"
     const val MAX_NAME = 60
@@ -55,7 +53,7 @@ object SafTrees {
         } catch (e: SecurityException) {
         }
         val t = tree.toString()
-        prefs(context).edit().remove(ENTRY + t).remove(OLD_LABEL + t).remove(OLD_NAME + t).apply()
+        prefs(context).edit().remove(ENTRY + t).apply()
     }
 
     /** Nazwa na liście folderów: własna (jeśli nadana) albo nazwa od dostawcy. */
@@ -86,50 +84,20 @@ object SafTrees {
 
     private fun put(context: Context, tree: Uri, e: Entry) {
         val t = tree.toString()
-        val edit = prefs(context).edit().remove(OLD_LABEL + t).remove(OLD_NAME + t)
+        val edit = prefs(context).edit()
         encode(e)?.let { edit.putString(ENTRY + t, it) } ?: edit.remove(ENTRY + t)
         edit.apply()
     }
 
-    /** Scalenie starych wpisów i usunięcie wpisów folderów bez zgody (jedna transakcja, tylko gdy jest co zmienić). */
+    /** Usunięcie wpisów folderów bez zgody (tylko gdy jest co zmienić). */
     private fun tidy(context: Context, trees: Set<String>) {
         val p = prefs(context)
-        val (put, drop) = plan(p.all, trees)
-        if (put.isEmpty() && drop.isEmpty()) return
-        val edit = p.edit()
-        drop.forEach { edit.remove(it) }
-        put.forEach { (k, v) -> edit.putString(k, v) }
-        edit.apply()
+        val drop = stale(p.all.keys, trees).ifEmpty { return }
+        p.edit().apply { drop.forEach { remove(it) } }.apply()
     }
 
-    /**
-     * Zmiany w shared_prefs: (wpisy do zapisania, klucze do usunięcia). Stare `saf_labels:`/`saf_names:` łączą się z
-     * `saf:` tego samego folderu (istniejący wpis `saf:` ma pierwszeństwo); wpisy folderów spoza [trees] są usuwane.
-     */
     @JvmStatic
-    internal fun plan(all: Map<String, *>, trees: Set<String>): Pair<Map<String, String>, Set<String>> {
-        val drop = HashSet<String>()
-        val merged = LinkedHashMap<String, Entry>()
-        for ((k, v) in all) {
-            val (tree, kind) = when {
-                k.startsWith(ENTRY) -> k.substring(ENTRY.length) to 0
-                k.startsWith(OLD_LABEL) -> k.substring(OLD_LABEL.length) to 1
-                k.startsWith(OLD_NAME) -> k.substring(OLD_NAME.length) to 2
-                else -> continue
-            }
-            if (kind != 0 || tree !in trees) drop.add(k)
-            if (kind == 0 || tree !in trees) continue
-            val s = (v as? String)?.takeIf { it.isNotEmpty() } ?: continue
-            val e = merged[tree] ?: decode(all[ENTRY + tree] as? String)
-            merged[tree] = if (kind == 1) e.copy(label = e.label ?: s) else e.copy(name = e.name ?: s)
-        }
-        val put = LinkedHashMap<String, String>()
-        for ((tree, e) in merged) {
-            val text = encode(e)
-            if (text != null) { put[ENTRY + tree] = text; drop.remove(ENTRY + tree) } else drop.add(ENTRY + tree)
-        }
-        return put to drop
-    }
+    internal fun stale(keys: Set<String>, trees: Set<String>): List<String> = keys.filter { it.startsWith(ENTRY) && it.substring(ENTRY.length) !in trees }
 
     @JvmStatic
     internal fun decode(text: String?): Entry = try {

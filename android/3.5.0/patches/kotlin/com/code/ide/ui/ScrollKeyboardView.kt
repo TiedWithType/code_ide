@@ -7,6 +7,7 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
+import android.view.ViewGroup
 import android.view.ViewConfiguration
 import android.widget.OverScroller
 import kotlin.math.abs
@@ -47,7 +48,8 @@ class ScrollKeyboardView : KeyboardView {
     /** O ile wiersz wystaje poza rodzica (0 = mieści się). */
     private fun maxShift(): Float {
         val p = parent as? View ?: return 0f
-        return (width - (p.width - p.paddingLeft - p.paddingRight)).coerceAtLeast(0).toFloat()
+        val side = (layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.leftMargin + it.rightMargin } ?: 0
+        return (width - (p.width - p.paddingLeft - p.paddingRight - side)).coerceAtLeast(0).toFloat()
     }
 
     private fun track(e: MotionEvent) {
@@ -60,6 +62,7 @@ class ScrollKeyboardView : KeyboardView {
     private fun release() { velocity?.recycle(); velocity = null; dragging = false }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        if (e.actionMasked == MotionEvent.ACTION_DOWN && handleBack()) return true   // dotknięcie wiersza zamyka kartę z wariantami klawisza
         if (!scrollable) return super.onTouchEvent(e)
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {

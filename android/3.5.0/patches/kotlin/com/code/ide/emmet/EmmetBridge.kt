@@ -1,5 +1,6 @@
 package com.code.ide.emmet
 
+import com.code.ide.ui.Notice
 import com.code.ide.ui.Ui
 
 import android.app.Activity
@@ -12,7 +13,6 @@ import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.EditText
-import android.widget.Toast
 import org.json.JSONObject
 import java.util.Locale
 import java.util.WeakHashMap
@@ -279,7 +279,7 @@ object EmmetBridge {
     }
 
     private fun message(context: Context, key: String) {
-        text(context, key)?.let { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
+        text(context, key)?.let { Notice.show(context, it) }
     }
 
     private fun text(context: Context, key: String): String? = com.code.ide.ui.Texts.get(context, "emmet_$key")
@@ -432,7 +432,7 @@ object EmmetBridge {
         val syntax: String,
         val indent: String,
         val wrap: String? = null,
-        /** Wynik dla okna owijania: null = wstawiono (albo przerwano), inaczej klucz błędu zamiast komunikatu Toast. */
+        /** Wynik dla okna owijania: null = wstawiono (albo przerwano), inaczej klucz błędu zamiast powiadomienia. */
         val done: ((String?) -> Unit)? = null,
     ) : TextWatcher {
         val selectionStart = editor.selectionStart

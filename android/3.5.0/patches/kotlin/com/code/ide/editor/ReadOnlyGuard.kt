@@ -1,7 +1,7 @@
 package com.code.ide.editor
 
+import com.code.ide.ui.Notice
 import android.preference.PreferenceManager
-import android.widget.Toast
 import com.code.ide.CodeActivity
 import com.code.ide.document.Document
 import java.util.Collections
@@ -25,8 +25,8 @@ object ReadOnlyGuard {
         val locked = doc?.isLocked() == true
         editor.setEditable(!readOnly && !locked)
         if (locked && told.add(doc!!)) {
-            Toast.makeText(activity, AppUi.text(activity, "doc_legacy_read_only", doc.getName(),
-                doc.getHumanEncoding()), Toast.LENGTH_LONG).show()
+            Notice.show(activity, AppUi.text(activity, "doc_legacy_read_only", doc.getName(),
+                doc.getHumanEncoding()))
         }
     }
 }

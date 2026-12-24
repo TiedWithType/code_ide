@@ -373,10 +373,65 @@ def help_version(R):
         wr(f, text)
 
 
+def drop_undobar(R):
+    """Wspólne powiadomienie (ui/Notice.kt) zamiast paska „got it”, własnego toastu i ich zasobów."""
+    for n in ('main_window', 'main_window_wrapped'):
+        f = R/f'res/layout/{n}.xml'; s, k = re.subn(r'\s*<LinearLayout android:id="@id/undobar".*?</LinearLayout>', '', rd(f), flags=re.S)
+        assert k == 1, n
+        wr(f, s)
+    f = R/'res/values/styles.xml'; s, k = re.subn(r'[ \t]*<style name="UndoBar\w*".*?</style>\n', '', rd(f), flags=re.S)
+    assert k == 3, k
+    wr(f, s)
+    names = {'drawable': ('undobar_button', 'bar_divider', 'ic_got_it'), 'layout': ('toast_layout',), 'style': ('UndoBar', 'UndoBarMessage', 'UndoBarButton'),
+             'id': ('undobar', 'undobar_message', 'undobar_button')}
+    f = R/'res/values/ids.xml'; wr(f, re.sub(r'[ \t]*<item type="id" name="undobar\w*" />\n', '', rd(f)))
+    f = R/'res/values/public.xml'; s = rd(f)
+    for t, ns in names.items():
+        for n in ns:
+            s, k = re.subn(rf'[ \t]*<public type="{t}" name="{n}"[^>]*/>\n', '', s); assert k == 1, n
+            if t in ('drawable', 'layout'):
+                files = list(R.glob(f'res/{t}*/{n}.*')); assert files, n
+                for x in files: x.unlink()
+    wr(f, s)
+    left = [x.name for x in R.glob('res/**/*.xml') if re.search(r'/(undobar|bar_divider|ic_got_it|toast_layout)|UndoBar', rd(x))]
+    assert not left, left
+
+
+KEY_TEXT = 'android:keyTextSize="18.0sp" android:labelTextSize="15.0sp" android:shadowRadius="0.0"'
+
+
+def extra_keys(R):
+    """Dodatkowe klawisze jak reszta aplikacji: rogi 8 dp, stała wysokość 40 dp (dotąd % ekranu, inna po obrocie), odstępy 4 dp dookoła
+    (lewy daje horizontalGap), jeden rozmiar tekstu, wariantowe klawisze w karcie zamiast na przezroczystym tle."""
+    def sub(p, *pairs):
+        f = R/p; s = rd(f)
+        for a, b in pairs:
+            assert s.count(a) == 1, (p, a)
+            s = s.replace(a, b)
+        wr(f, s)
+    sub('res/values/dimens.xml', ('name="r_key">4.0dip<', 'name="r_key">8.0dip<'))
+    files = sorted(R.glob('res/xml/keyboard*.xml')); assert len(files) == 8, files
+    for f in files: sub(f.relative_to(R), ('android:keyHeight="5.5000067%p"', 'android:keyHeight="40.0dip"'))
+    sub('res/xml/keyboard_actions.xml', ('android:keyWidth="8.599997%p"', 'android:keyWidth="10.0%p"'))
+    for n in ('editor_view', 'editor_view_wrapped'):
+        sub(f'res/layout/{n}.xml', ('android:keyTextSize="22.0sp"', KEY_TEXT + ' android:paddingTop="4.0dip" android:paddingBottom="4.0dip" android:layout_marginRight="4.0dip"'))
+    ns = 'xmlns:android="http://schemas.android.com/apk/res/android"'; head = '<?xml version="1.0" encoding="utf-8"?>\n'
+    wr(R/'res/drawable/key_selector.xml', f'{head}<selector {ns}>\n    <item android:state_pressed="true" android:drawable="@drawable/key_background_pressed" />\n'
+       '    <item android:drawable="@drawable/key_background_default" />\n</selector>\n')
+    wr(R/'res/drawable/key_popup.xml', f'{head}<shape {ns}>\n    <solid android:color="@android:color/system_neutral1_800" />\n'
+       '    <stroke android:width="1.0dip" android:color="#33ffffff" />\n    <corners android:radius="12.0dip" />\n</shape>\n')
+    sub('res/layout/keyboard_popup_layout.xml',
+        ('<LinearLayout android:orientation="horizontal"', '<LinearLayout android:background="@drawable/key_popup" android:paddingTop="4.0dip" android:paddingBottom="4.0dip" android:orientation="horizontal"'),
+        ('android:keyBackground="@drawable/key_selector"', 'android:keyBackground="@drawable/key_selector" ' + KEY_TEXT),
+        ('android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="8.0dip"', 'android:layout_width="40.0dip" android:layout_height="40.0dip"'))
+
+
 def main(root, patch):
     R, P = pathlib.Path(root), pathlib.Path(patch)
     repo = P.resolve().parents[2]
     print(f'Code IDE {VERSION} (kod {version_code(VERSION)}) z {PREV}')
+    drop_undobar(R)
+    extra_keys(R)
     texts_pack(R, P)
     fonts_pack(R, repo)
     modes_pack(R, repo)

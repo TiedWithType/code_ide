@@ -1,10 +1,10 @@
 package com.code.ide.editor
 
+import com.code.ide.ui.Notice
 import com.code.ide.util.AppLog
 import com.code.ide.CodeActivity
 
 import android.content.Intent
-import android.widget.Toast
 import com.code.ide.document.Document
 import com.code.ide.fs.implementation.local.LocalFile
 import com.code.ide.fs.implementation.local.LocalFileSystem
@@ -53,7 +53,7 @@ object IntentOpen {
     }
 
     private fun error(a: CodeActivity) =
-        Toast.makeText(a.applicationContext, AppUi.text(a, "error_opening"), Toast.LENGTH_SHORT).show()
+        Notice.show(a.applicationContext, AppUi.text(a, "error_opening"))
 
     private fun local(a: CodeActivity, f: File) {
         val file = LocalFile(f)

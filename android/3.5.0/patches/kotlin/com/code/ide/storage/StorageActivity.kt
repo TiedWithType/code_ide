@@ -1,5 +1,6 @@
 package com.code.ide.storage
 
+import com.code.ide.ui.Notice
 import com.code.ide.ui.Screen
 import com.code.ide.ui.Ui
 import android.app.Activity
@@ -8,7 +9,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.EditText
-import android.widget.Toast
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.ListRows
 
@@ -77,7 +77,7 @@ class StorageActivity : Screen() {
             Thread({
                 val freed = AppSpace.clearCache(app)
                 Ui.main.post {
-                    Toast.makeText(app, AppUi.text(app, "storage_cache_cleared", SafTrees.size(freed)), Toast.LENGTH_SHORT).show()
+                    Notice.show(app, AppUi.text(app, "storage_cache_cleared", SafTrees.size(freed)))
                     if (!isFinishing && !isDestroyed) rebuild()
                 }
             }, "app-space-clear").start()

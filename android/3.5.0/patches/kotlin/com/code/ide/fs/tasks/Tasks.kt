@@ -2,9 +2,9 @@
 // task with execute() (apply.py rewrites the old execute(Object[]) call sites).
 package com.code.ide.fs.tasks
 
+import com.code.ide.ui.Notice
 import com.code.ide.util.AppLog
 import android.content.Context
-import android.widget.Toast
 import com.code.ide.fs.exception.FSException
 import com.code.ide.fs.implementation.FSElement
 import com.code.ide.fs.implementation.FSFile
@@ -231,7 +231,7 @@ class ListFilesTask(
                 return
             }
         }
-        failure?.let { Toast.makeText(mContext, it, Toast.LENGTH_LONG).show() }
+        failure?.let { Notice.show(mContext, it) }
         mListener.listingFailed()
     }
 

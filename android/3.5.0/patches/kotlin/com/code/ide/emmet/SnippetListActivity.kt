@@ -1,9 +1,9 @@
 package com.code.ide.emmet
 
+import com.code.ide.ui.Notice
 import com.code.ide.ui.Screen
 import android.app.Activity
 import android.content.Intent
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.SpannableStringBuilder
 import android.text.Spanned
@@ -19,7 +19,6 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ImageView
 import android.widget.ListView
-import android.widget.TextView
 import java.io.IOException
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.ListRows
@@ -77,11 +76,7 @@ abstract class SnippetListActivity : Screen() {
     private var flippedAt = 0L
     private val rows = ArrayList<Row>()
     private lateinit var adapter: Adapter
-    private lateinit var undoBar: LinearLayout
-    private lateinit var undoText: TextView
     private var undo: EmmetSnippets.Edit? = null
-    private val ui = Ui.main
-    private val hideUndo = Runnable { undoBar.visibility = View.GONE; undo = null }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -95,7 +90,7 @@ abstract class SnippetListActivity : Screen() {
     /** Także po powrocie z ekranu Pluginy albo z formularza; „Cofnij” znika, gdy od zmiany zapisano coś innego. */
     override fun onResume() {
         super.onResume()
-        if (undo?.let { EmmetSnippets.canUndo(this, it) } == false) { ui.removeCallbacks(hideUndo); hideUndo.run() }
+        if (undo?.let { EmmetSnippets.canUndo(this, it) } == false) { undo = null; Notice.hide() }
         rebuild()
     }
 
@@ -104,11 +99,6 @@ abstract class SnippetListActivity : Screen() {
         out.putStringArrayList("openLangs", ArrayList(openLangs))
         out.putStringArrayList("openGroups", ArrayList(openGroups))
         out.putString("query", query)
-    }
-
-    override fun onDestroy() {
-        ui.removeCallbacks(hideUndo)
-        super.onDestroy()
     }
 
     override val prefix = "snip_"
@@ -133,23 +123,6 @@ abstract class SnippetListActivity : Screen() {
             list.setSelection(0)
         })
         val root = page(list, search)
-
-        undoBar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), p / 2, p, p / 2)
-            background = GradientDrawable().apply {
-                cornerRadius = AppUi.radius(this@SnippetListActivity)
-                setColor(Ui.attrColor(this@SnippetListActivity, android.R.attr.colorBackgroundFloating, -0xcdcdce))
-            }
-            elevation = dp(6).toFloat()
-            visibility = View.GONE
-        }
-        undoText = Ui.text(this, "", 15f, false, primary)
-        undoBar.addView(undoText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        undoBar.addView(Ui.button(this, t("undo"), AppUi.BTN_OUTLINED) { doUndo() })
-        root.addView(undoBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            .apply { setMargins(dp(8), dp(4), dp(8), dp(8)) })
 
         setContentView(root)
         AppUi.applyFont(root)
@@ -326,18 +299,14 @@ abstract class SnippetListActivity : Screen() {
 
     private fun showUndo(message: String, e: EmmetSnippets.Edit) {
         undo = e
-        undoText.text = message
-        undoBar.visibility = View.VISIBLE
-        ui.removeCallbacks(hideUndo)
-        ui.postDelayed(hideUndo, 6000)
+        Notice.show(this, message, action = t("undo"), ms = 6000) { doUndo() }
     }
 
     private fun doUndo() {
         try {
             if (undo?.let { EmmetSnippets.undo(this, it) } == false) toast(t("undo_stale"))
         } catch (e: IOException) { toast(t(e.message ?: "err_save")) }
-        ui.removeCallbacks(hideUndo)
-        hideUndo.run()
+        undo = null
         rebuild()
     }
 

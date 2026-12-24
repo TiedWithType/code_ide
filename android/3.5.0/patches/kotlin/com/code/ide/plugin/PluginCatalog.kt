@@ -108,7 +108,6 @@ class PluginCatalog(val address: String, val name: String, val entries: List<Ent
         private const val MAX_ADDRESS = 500
         val TYPES = listOf("themes", "fonts", "syntax", "snippets", "blocks")
         private const val FILE = "extensions/config.json"
-        private const val OLD_FILE = "plugins/config.json"
         private val SHA256 = Regex("[0-9a-f]{64}")
         /** Segment `.` albo `..`, także zapisany jako `%2e`: klient HTTP może go zwinąć i pobrać coś spod innego adresu niż pokazany. */
         private val DOTS = Regex("(?:^|/)(?:\\.|%2e)+(?:/|$)", RegexOption.IGNORE_CASE)
@@ -143,10 +142,6 @@ class PluginCatalog(val address: String, val name: String, val entries: List<Ent
             val r = repo.removeSuffix(".git")
             return if (r.substringAfter('/').all { it == '.' }) null else "https://raw.githubusercontent.com/$r/$ref/$FILE"
         }
-
-        /** Adres repozytorium na GitHubie zapisany przed 3.5.0 (folder plugins/) → obecny; pozostałe bez zmian. */
-        fun moved(address: String): String =
-            if (address.startsWith("https://raw.githubusercontent.com/") && address.endsWith("/$OLD_FILE")) address.removeSuffix(OLD_FILE) + FILE else address
 
         /** Krótka nazwa adresu na liście: `autor/repo` albo host ze ścieżką. */
         fun label(address: String): String {

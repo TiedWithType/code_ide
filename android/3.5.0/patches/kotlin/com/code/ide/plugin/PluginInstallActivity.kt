@@ -156,7 +156,7 @@ abstract class PluginInstallActivity : FileTransferActivity() {
             if (!described) note(t("plugins_import_risk"))
             addView(ListRows.header(context, t("plugins_contents")))
             countRows(s.content.counts)
-            listOfNotNull(store.replacedBy(s)?.let { t("plugins_will_replace", it.manifest.name) }, store.missing(s).takeIf { it.isNotEmpty() }?.let { t("plugins_will_miss", it.sorted().joinToString()) },
+            listOfNotNull(store.missing(s).takeIf { it.isNotEmpty() }?.let { t("plugins_will_miss", it.sorted().joinToString()) },
                 store.dependents(s).takeIf { it.isNotEmpty() }?.let(::alsoOff), skipped(s.content)).forEach(::note)
             if (s.conflicts.isNotEmpty()) {
                 addView(ListRows.header(context, t("plugins_conflicts", s.conflicts.size)))

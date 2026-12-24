@@ -4,38 +4,14 @@ import android.content.Context
 import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.Typeface
-import android.view.Gravity
-import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
-import com.code.ide.R
 import com.code.ide.ui.AppText
 import java.util.Locale
 import kotlin.math.ln
 import kotlin.math.pow
-
-/** Toast with a title (layout toast_layout: android:id/title + android:id/message). */
-object Alert {
-    @JvmStatic
-    fun show(context: Context, title: String?, message: String?) {
-        try {
-            val view = LayoutInflater.from(context).inflate(R.layout.toast_layout, null)
-            view.findViewById<TextView>(android.R.id.message).text = message
-            view.findViewById<TextView>(android.R.id.title).text = title
-            @Suppress("DEPRECATION")
-            Toast(context).apply {
-                duration = Toast.LENGTH_SHORT
-                setGravity(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, 0, 0)
-                this.view = view
-            }.show()
-        } catch (e: Exception) {
-            // A toast is best effort (e.g. called from a finishing activity).
-        }
-    }
-}
 
 /** Pressed state for ImageView buttons without a selector drawable. */
 class Buttonizer : View.OnTouchListener {
@@ -115,14 +91,10 @@ object FontUtils {
         return null
     }
 
-    /** Wartość ustawienia `fontFace`; sama nazwa czcionki z pluginu („DM Mono” z 2.x) zamieniana raz na odwołanie do pluginu. */
+    /** Wartość ustawienia `fontFace`. */
     @JvmStatic
-    fun selected(context: Context): String {
-        val p = android.preference.PreferenceManager.getDefaultSharedPreferences(context)
-        val name = com.code.ide.plugin.Plugins.renamed(p.getString("fontFace", FontTypes.DroidSans) ?: FontTypes.DroidSans)
-        if (name == FontTypes.DroidSans || ':' in name || name in index(context)) return name
-        return com.code.ide.plugin.Plugins.fontNamed(context, name)?.also { p.edit().putString("fontFace", it).apply() } ?: name
-    }
+    fun selected(context: Context): String =
+        android.preference.PreferenceManager.getDefaultSharedPreferences(context).getString("fontFace", null) ?: FontTypes.DroidSans
 
     /** Plik czcionki pluginu, wpis `google:…` albo null (inna czcionka). */
     private fun pluginSource(context: Context, name: String): Any? = when {

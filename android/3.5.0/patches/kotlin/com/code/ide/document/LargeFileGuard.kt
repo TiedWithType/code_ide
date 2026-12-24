@@ -1,7 +1,7 @@
 package com.code.ide.document
 
+import com.code.ide.ui.Notice
 import android.content.Context
-import android.widget.Toast
 import java.io.IOException
 import java.io.InputStream
 import java.io.InputStreamReader
@@ -106,7 +106,7 @@ object LargeFileGuard {
 
     @JvmStatic
     fun report(context: Context, e: Exception, fallback: String) {
-        if (e is TooBigException) Toast.makeText(context, e.message, Toast.LENGTH_LONG).show()
-        else Toast.makeText(context, fallback, Toast.LENGTH_SHORT).show()
+        if (e is TooBigException) Notice.show(context, e.message.orEmpty())
+        else Notice.show(context, fallback)
     }
 }

@@ -13,8 +13,4 @@ object R {
         @JvmField var folder = 0
         @JvmField var local = 0
     }
-
-    object layout {
-        @JvmField var toast_layout = 0
-    }
 }
