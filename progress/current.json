@@ -2,7 +2,7 @@
  "last_commit": "",
  "current_commit": "",
  "step_0": {
-  "desc": "EXT-OLD: po wydaniu 3.5.0 usunąć kopię plugins/ (adres 3.3.0 i 3.4.0), wyjątek w tools/changed.py (tree) i sprawdzenie kopii w HostTests.repoPlugins; potem także dawny zapis map i list plików w PluginManifest.items",
+  "desc": "EXT-OLD: przy następnej wersji (decyzja właściciela 2026-12-24) usunąć kopię plugins/ (adres 3.3.0 i 3.4.0), wyjątek w tools/changed.py (tree) i sprawdzenie kopii w HostTests.repoPlugins; potem także dawny zapis map i list plików w PluginManifest.items",
   "done": false,
   "source": "owner 2026-12-23 (kopia na jedno wydanie)"
  },
