@@ -1024,7 +1024,7 @@ fun markdown() {
     eq("blok kodu", M.toHtml("```\n<a>\n  b\n```\npo"), "<pre><code>&lt;a&gt;\n  b</code></pre>\n<p>po</p>\n")
     eq("cytat i linia", M.toHtml("> a\n> b\n\n---"), "<blockquote><p>a b</p>\n</blockquote>\n<hr>\n")
     eq("plain", M.plain("# T\n\n- **a** [l](#x)\n```\n"), "T\n• a l")
-    val notes = java.io.File(System.getProperty("syntax.examples") ?: "", "../../../android/3.4.0/RELEASE_NOTES.md")
+    val notes = java.io.File(System.getProperty("syntax.examples") ?: "", "../../../android/3.6.0/RELEASE_NOTES.md")
     val html = M.toHtml(notes.readText())
     check("RELEASE_NOTES 3.4.0: kotwice english/polski", "id=\"english\"" in html && "id=\"polski\"" in html && "href=\"#polski\"" in html)
     check("RELEASE_NOTES 3.4.0: bez surowych **", "**" !in html && "<script" !in html)

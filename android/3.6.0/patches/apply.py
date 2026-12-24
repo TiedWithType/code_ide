@@ -422,6 +422,8 @@ def slim_manifest(R):
     edit(R/'AndroidManifest.xml', (r'com\.code\.ide\.plugin\.Plugin(\w+)', r'com.code.ide.extension.Extension\1', 3),
          (r'@string/plugins_title', '@string/extensions_title', 1), (r'@string/plugin_export_title', '@string/extension_export_title', 1),
          (r'@style/MyCustomTheme', '@style/AppTheme', 1),
+         (r'compileSdkVersion="33"', 'compileSdkVersion="37"', 1), (r'compileSdkVersionCodename="13"', 'compileSdkVersionCodename="17"', 1),
+         (r'platformBuildVersionCode="33"', 'platformBuildVersionCode="37"', 1), (r'platformBuildVersionName="[0-9]+"', 'platformBuildVersionName="17"', 1),
          (r'[ \t]*<uses-permission android:maxSdkVersion="29"[^>]*/>\n', '', 2),
          (r'[ \t]*<uses-permission android:name="com\.android\.launcher\.permission\.INSTALL_SHORTCUT"/>\n', '', 1),
          (r'[ \t]*<uses-library android:name="com\.sec\.[^>]*/>\n', '', 1), (r'[ \t]*<meta-data android:name="com\.sec\.[^>]*/>\n', '', 3),
