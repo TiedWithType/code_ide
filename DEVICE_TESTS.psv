@@ -30,6 +30,6 @@
 29|ok|4|Emmet|Skróty, podpowiedzi, owijanie i własne snippety działają jak dotąd (emmet.js budowany Bunem)
 30|ok|4|System|Ustawienia, motyw, czcionka i skróty z poprzedniego buildu zostają (nowy odczyt ustawień); okno zmiany skrótu nie otwiera klawiatury – zostaje tak (właściciel 2026-12-24)
 31|n|4|Dodatkowe klawisze|Własny widok: wygląd, wielkość i odstępy jak dotąd; wszystkie symbole i akcje działają, kursor staje między nawiasami; przewijanie w bok nie wciska klawisza, dotknięcie zatrzymuje rozpędzony wiersz
-32|n|4|Dodatkowe klawisze|Dymek ze znakiem nad palcem; przytrzymanie otwiera kartę wariantów (także Shift+Tab), dotknięcie wiersza albo × zamyka ją bez wstawiania znaku; karta znika razem z klawiaturą
+32|n|4|Dodatkowe klawisze|Dymek ze znakiem nad palcem, znika po puszczeniu i razem z klawiaturą; przytrzymanie klawisza nie otwiera już karty wariantów
 33|n|4|Dodatkowe klawisze|Bez akcji edycji (Ustawienia) dziesięć symboli mieści się w całości; po obrocie ekranu szerokość klawiszy się dopasowuje
 34|n|4|Edytor|Ikona × zamykania pliku w górnym pasku (zniknęła w buildzie ac7168a5) jest widoczna i działa

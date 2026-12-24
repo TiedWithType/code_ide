@@ -194,11 +194,11 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
 
         /**
          * Tab z wiersza dodatkowych klawiszy albo z klawiatury ekranowej przychodzi jako tekst, bez Ctrl i Shift.
-         * Z trzymanym modyfikatorem (albo [shift] – wariant klawisza) idzie jako zdarzenie klawisza, czyli zwykły skrót.
+         * Z trzymanym modyfikatorem idzie jako zdarzenie klawisza, czyli zwykły skrót.
          */
         @JvmStatic
-        fun tabText(editor: EditText, shift: Boolean = false): Boolean {
-            val meta = tabMeta(volumeCtrl, shift || shiftHeld)
+        fun tabText(editor: EditText): Boolean {
+            val meta = tabMeta(volumeCtrl, shiftHeld)
             if (meta == 0) return false
             val now = SystemClock.uptimeMillis()
             for (action in intArrayOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP))

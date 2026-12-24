@@ -17,21 +17,8 @@ object ExtraKeys {
     /** Ustawienie „akcje w wierszu”, domyślnie włączone: za symbolami klawisze [ACTIONS], cały wiersz przewijany w bok. */
     const val PREF = "actionKeys"
 
-    private const val SHIFT_TAB = "shift_tab"
-
     /** Odstęp w napisie to miejsce kursora: „{ }” wstawia klamry i stawia kursor między nimi. */
-    private fun symbol(label: String, vararg variants: String): Key = Key(label, label.replace(' ', 'X'), variants = variants.map { symbol(it) })
-
-    val SYMBOLS = listOf(
-        Key("tab", "\t", variants = listOf(Key("Shift+Tab", action = SHIFT_TAB))),
-        symbol("{ }"), symbol("( )"), symbol("[ ]"),
-        symbol("' '", "\" \"", "' '", "\"", "'"),
-        symbol("#", "#", "$", "%", "@", "&"),
-        symbol(";", ";", ":", "!", "?", ".", ","),
-        symbol("< >", "< >", "</ >", "< />", "<", ">"),
-        symbol("=", "=", "<", "<=", "==", ">=", ">", "!="),
-        symbol("|", "/", "|", "\\"),
-    )
+    val SYMBOLS = listOf(Key("tab", "\t")) + listOf("{ }", "( )", "[ ]", "' '", "#", ";", "< >", "=", "|").map { Key(it, it.replace(' ', 'X')) }
 
     val ACTIONS = listOf(
         Key("≡↑", action = "action_move_up", title = "action_bar_move_up"),
@@ -55,7 +42,6 @@ object ExtraKeys {
 
     private fun press(a: CodeActivity, key: Key) {
         if (key.text != null) insert(a, key.text)
-        else if (key.action == SHIFT_TAB) EditorKeys.tabText(a.textEditor, shift = true)
         else key.action?.let { EditorActions.run(a, it) }
     }
 

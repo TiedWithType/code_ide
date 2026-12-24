@@ -1079,8 +1079,6 @@ fun shortcutEditor() {
     // dodatkowe klawisze: te same co w res/xml/keyboard*.xml do 3.5.0
     fun texts(keys: List<KeyRow.Key>) = keys.joinToString(" ") { it.text ?: it.action!! }
     eq("klawisze: symbole", texts(ExtraKeys.SYMBOLS), "\t {X} (X) [X] 'X' # ; <X> = |")
-    eq("klawisze: warianty", ExtraKeys.SYMBOLS.filter { it.variants.isNotEmpty() }.map { texts(it.variants) },
-        listOf("shift_tab", "\"X\" 'X' \" '", "# $ % @ &", "; : ! ? . ,", "<X> </X> <X/> < >", "= < <= == >= > !=", "/ | \\"))
     eq("klawisze: akcje z rejestru", ExtraKeys.ACTIONS.filter { it.action !in com.code.ide.editor.EditorActions.ids }.map { it.label }, emptyList<String>())
     eq("klawisze: wiersz stały mieści się w całości", 10 * (KeyRow.keyWidth(1069, 10, 12, false) + 12) <= 1069, true)
     eq("klawisze: wiersz przewijany po 1/10", KeyRow.keyWidth(1080, 18, 12, true), 108)

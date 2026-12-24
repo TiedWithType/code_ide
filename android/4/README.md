@@ -21,7 +21,7 @@ Baza: Release v3.5.0. Zakres: `progress/current.json`.
   niezmienne pola `static final`, jawność certyfikatów TLS, sieć lokalna) żadna nie wymagała zmiany w kodzie.
 - **EXT-SORT** – `extension/ExtensionSort.kt`: kolejność na liście zainstalowanych i w przeglądarce (w grupach), wybór pamiętany osobno (`extensionSort`, `catalogSort`).
 - **EMMET-BUN** – `emmet.js` buduje Bun 1.5.x (`android/emmet/build.mjs`) zamiast esbuild; testy i narzędzia jako moduły ESM.
-- **KEY-ROW** – dodatkowe klawisze we własnym widoku (`ui/KeyRow.kt`) zamiast przestarzałego `KeyboardView`; bez 17 plików zasobów.
+- **KEY-ROW** – dodatkowe klawisze we własnym widoku (`ui/KeyRow.kt`) zamiast przestarzałego `KeyboardView`; bez 17 plików zasobów i bez kart wariantów po przytrzymaniu.
 - **API-AUDIT** – uprawnienie `UPDATE_PACKAGES_WITHOUT_USER_ACTION` (bez niego tryb „Automatycznie” i tak pyta), ustawienia przez `Prefs.of` zamiast `android.preference`,
   podgląd motywu i odświeżanie list bez `scaledDensity` (od Androida 14 skala czcionki nie jest liniowa).
 - **THEME-MOVE** – 9 motywów wbudowanych w Theme Collection 1.3, w aplikacji 5; wybór wraca po instalacji (`Extensions.movedTheme`).
