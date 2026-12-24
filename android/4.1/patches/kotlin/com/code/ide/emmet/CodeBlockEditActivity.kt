@@ -1,6 +1,5 @@
 package com.code.ide.emmet
 
-import com.code.ide.textops.Indents
 import com.code.ide.theme.Theme
 
 /**
@@ -28,8 +27,7 @@ class CodeBlockEditActivity : SnippetEditActivity() {
         // przykład użycia: wartości z prawdziwego dopasowania, niewpisane zostają polami; bez przykładu – nazwy zmiennych
         val typed = p?.let { example(it) }
         val body = if (p == null) raw else CodeBlocks.bind(raw, p, (typed ?: p.defaults).map { it?.let { v -> BlockSyntax.VAR_OPEN + v + BlockSyntax.VAR_CLOSE } })
-        val unit = Indents.unitFor(mode, indent)
-        val r = CodeBlocks.render(CodeBlocks.tabs(body, mode, unit), "", unit)
+        val r = CodeBlocks.render(CodeBlocks.tabs(body, mode, indent), "", indent)
         showPreview(r.text, mode, r.fields + r.mirrors.flatten())
     }
 }

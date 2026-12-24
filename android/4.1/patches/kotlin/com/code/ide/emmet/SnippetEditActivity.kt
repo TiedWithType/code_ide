@@ -69,8 +69,8 @@ abstract class SnippetEditActivity : Screen() {
     protected lateinit var previewLabel: TextView
     private lateinit var exampleEdit: EditText
     private lateinit var exampleBox: View
-    /** Jedno wcięcie z ustawień edytora – podgląd wygląda tak, jak wstawiony tekst. */
-    protected val indent: String by lazy { Indents.unit(com.code.ide.util.Prefs.of(this)) }
+    /** Jedno wcięcie podglądu: jak w ustawieniach edytora, a tabulator jako 4 spacje (w karcie miałby szerokość jednego znaku). */
+    protected val indent: String by lazy { Indents.unit(com.code.ide.util.Prefs.of(this)).replace("\t", "    ") }
     protected lateinit var previewCard: ThemeCard
     protected lateinit var previewScroll: View
     private lateinit var saveButton: Button
