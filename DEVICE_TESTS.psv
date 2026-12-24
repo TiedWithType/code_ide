@@ -13,16 +13,19 @@
 12|ok|3.5.0|EXT-FLAGS|Lista rozszerzeń: przełącznik bez uciętej animacji; wbudowane bez przełącznika i bez „Usuń”; po wyłączeniu rozszerzenia jego czcionki znikają z listy w Wyglądzie, a motywy z wyboru motywu
 13|ok|3.5.0|FONT-PICK|Wygląd → Krój i edytor motywu → Czcionka: to samo okno, na górze domyślna, reszta alfabetycznie swoim krojem, czcionki motywu z dopiskiem „(motyw)”
 14|ok|3.5.0|FONT-PICK|Wybór niepobranej czcionki w obu oknach: komunikat o pobieraniu, potem czcionka jest ustawiona
-15|n|3.5.0|NOTICE|Zapis pliku, „Bez nazwy”, brak wyników szukania: karta u dołu ekranu w kolorze kart, nad klawiaturą i dodatkowymi klawiszami; znika sama albo po dotknięciu
-16|n|3.5.0|NOTICE|Snippety Emmet i bloki: po usunięciu wpisu lub grupy ta sama karta z przyciskiem „Cofnij” w kolorze wiodącym; cofnięcie działa
-17|n|3.5.0|NOTICE|Komunikat przed zamknięciem ekranu (zapis snippetu, usunięcie rozszerzenia, zapis nowego motywu) pokazuje się na poprzednim ekranie
-18|n|3.5.0|KEYS|Dodatkowe klawisze: zaokrąglenie, odstępy u góry, u dołu i po prawej, ta sama wysokość po obrocie ekranu, przewijanie do ostatniego klawisza; działają też z wyłączonym wierszem akcji
-19|n|3.5.0|KEYS|Przytrzymanie klawisza z wariantami (np. #): karta z zaokrągleniem, wybór wstawia znak, zamyka ją krzyżyk albo dotknięcie wiersza
-20|n|3.5.0|COMPAT|Po aktualizacji: motyw, czcionka, foldery, snippety, rozszerzenia i skróty na ekranie głównym zostają; w Kroju czcionki domyślna nazywa się „Systemowa”
-21|n|3.5.0|NOTICE|Powiadomienie ma szerokość tekstu (krótki – wąska karta na środku, długi – do marginesów, przycisk się mieści), wysuwa się z dołu i tam się chowa; z klawiaturą i dodatkowymi klawiszami wysuwa się znad nich
-22|n|3.5.0|CLOSE|Zamknięcie karty: „Zamknięto plik …” z nazwą zamkniętego pliku; „Zapisz” w pytaniu o zmiany: „Zapisano i zamknięto plik …”
-23|n|3.5.0|CLOSE|Tylko pusta karta bez pliku: przycisk zamykania wyszarzony (Ctrl+W nic nie robi); aktywny po wpisaniu tekstu, otwarciu pliku albo drugiej karcie, znów nieaktywny po skasowaniu całego tekstu
-24|n|3.5.0|COLORS|Kolory dodatkowych klawiszy (neutralne tło, wciśnięty w kolorze wiodącym, warianty odróżniają się od karty) i jaśniejszy tekst drugorzędny (opisy, nieaktywne karty)
-25|n|3.5.0|COMPAT|Rozszerzenia i eksport bez sekcji „Zaimportowane wcześniej”; eksport motywu z czcionką z rozszerzenia działa
-26|n|3.5.0|HELP|Pomoc: skróty jako lista z jednym znakiem na cały skrót, klawisze nie stykają się między wierszami; odstępy nagłówków i list; tekst przewija się tylko w pionie
-27|n|3.5.0|HELP|Pomoc: dolny pasek ma ikony na każdej stronie, także w Licenses; „New in 3.5.0”, wersja 3.5.0 w nagłówku; odnośnik Preview na stronie Editor
+15|ok|3.5.0|NOTICE|Zapis pliku, „Bez nazwy”, brak wyników szukania: karta u dołu ekranu w kolorze kart, nad klawiaturą i dodatkowymi klawiszami; znika sama albo po dotknięciu
+16|ok|3.5.0|NOTICE|Snippety Emmet i bloki: po usunięciu wpisu lub grupy ta sama karta z przyciskiem „Cofnij” w kolorze wiodącym; cofnięcie działa
+17|ok|3.5.0|NOTICE|Komunikat przed zamknięciem ekranu (zapis snippetu, usunięcie rozszerzenia, zapis nowego motywu) pokazuje się na poprzednim ekranie
+18|ok|3.5.0|KEYS|Dodatkowe klawisze: zaokrąglenie, odstępy u góry, u dołu i po prawej, ta sama wysokość po obrocie ekranu, przewijanie do ostatniego klawisza; działają też z wyłączonym wierszem akcji
+19|ok|3.5.0|KEYS|Przytrzymanie klawisza z wariantami (np. #): karta z zaokrągleniem, wybór wstawia znak, zamyka ją krzyżyk albo dotknięcie wiersza
+20|ok|3.5.0|COMPAT|Po aktualizacji: motyw, czcionka, foldery, snippety, rozszerzenia i skróty na ekranie głównym zostają; w Kroju czcionki domyślna nazywa się „Systemowa”
+21|ok|3.5.0|NOTICE|Powiadomienie ma szerokość tekstu (krótki – wąska karta na środku, długi – do marginesów, przycisk się mieści), wysuwa się z dołu i tam się chowa; z klawiaturą i dodatkowymi klawiszami wysuwa się znad nich
+22|ok|3.5.0|CLOSE|Zamknięcie karty: „Zamknięto plik …” z nazwą zamkniętego pliku; „Zapisz” w pytaniu o zmiany: „Zapisano i zamknięto plik …”
+23|ok|3.5.0|CLOSE|Tylko pusta karta bez pliku: przycisk zamykania wyszarzony (Ctrl+W nic nie robi); aktywny po wpisaniu tekstu, otwarciu pliku albo drugiej karcie, znów nieaktywny po skasowaniu całego tekstu
+24|ok|3.5.0|COLORS|Kolory dodatkowych klawiszy (neutralne tło, wciśnięty w kolorze wiodącym, warianty odróżniają się od karty) i jaśniejszy tekst drugorzędny (opisy, nieaktywne karty)
+25|ok|3.5.0|COMPAT|Rozszerzenia i eksport bez sekcji „Zaimportowane wcześniej”; eksport motywu z czcionką z rozszerzenia działa
+26|ok|3.5.0|HELP|Pomoc: skróty jako lista z jednym znakiem na cały skrót, klawisze nie stykają się między wierszami; odstępy nagłówków i list; tekst przewija się tylko w pionie
+27|ok|3.5.0|HELP|Pomoc: dolny pasek ma ikony na każdej stronie, także w Licenses; „New in 3.5.0”, wersja 3.5.0 w nagłówku; odnośnik Preview na stronie Editor
+28|n|3.5.0|KEYS|Ctrl+Tab przechodzi do następnej karty, Ctrl+Shift+Tab do poprzedniej, Shift+Tab nadal cofa wcięcie
+29|n|3.5.0|NOTICE|Klawisz 1× (i Usuń powtórzone linie w menu): „Usunięto 3 powtórzone linie” albo „Brak powtórzonych linii”
+30|n|3.5.0|KEYS|Przewijanie paska dodatkowych klawiszy i zatrzymanie rozpędzonego paska nie wciska ani nie podświetla klawisza; szybkie dotknięcie, szybkie pisanie i długie naciśnięcie (warianty) działają

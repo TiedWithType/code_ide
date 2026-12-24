@@ -114,6 +114,8 @@
  "custom_modes_err_no_rules": ["The mode has no RULES", "Tryb nie ma sekcji RULES"],
  "custom_modes_err_root": ["Not a jEdit mode: the root element must be MODE", "To nie jest tryb jEdit: elementem głównym musi być MODE"],
  "doc_legacy_read_only": ["%1$s is not UTF-8: shown as %2$s, read-only", "%1$s nie jest w UTF-8: pokazany jako %2$s, tylko do odczytu"],
+ "duplicates_none": ["No duplicate lines", "Brak powtórzonych linii"],
+ "duplicates_removed": ["Removed %1$d duplicate {line|lines}", "Usunięto %1$d {powtórzoną linię|powtórzone linie|powtórzonych linii}"],
  "emmet_context": ["Emmet cannot expand in this code context.", "W tym miejscu kodu nie można rozwinąć skrótu Emmet."],
  "emmet_empty": ["Place the caret after an Emmet abbreviation or select it.", "Ustaw kursor za skrótem Emmet albo zaznacz skrót."],
  "emmet_engine": ["Emmet could not start. Check that Android System WebView is enabled.", "Nie udało się uruchomić Emmet. Sprawdź, czy Android System WebView jest włączony."],

@@ -66,8 +66,8 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
                 if (up) runCatching { EditCommands.indent(a, a.tabCharacter, false) }   // wcięcie
                 return true
             }
-            // Shift+Tab albo Ctrl+Tab (klawiatury ekranowe z Ctrl, bez Shift+Tab): cofnij wcięcie
-            code == KeyEvent.KEYCODE_TAB && (e.isShiftPressed != ctrl(e)) && !e.isAltPressed -> {
+            // Shift+Tab: cofnij wcięcie (Ctrl+Tab to skrót „Następna karta” z rejestru niżej)
+            code == KeyEvent.KEYCODE_TAB && e.isShiftPressed && !ctrl(e) && !e.isAltPressed -> {
                 if (up) runCatching { EditCommands.unindent(a, a.tabCharacter, false) }   // cofnij wcięcie
                 return true
             }

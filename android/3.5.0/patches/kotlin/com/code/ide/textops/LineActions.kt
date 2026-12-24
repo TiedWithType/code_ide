@@ -4,6 +4,8 @@ package com.code.ide.textops
 import android.app.Activity
 import android.widget.EditText
 import com.code.ide.editor.ObservableEditText
+import com.code.ide.ui.AppUi
+import com.code.ide.ui.Notice
 import java.util.Locale
 
 /**
@@ -131,6 +133,11 @@ object LineActions {
         }
     }
 
+    /** Ile linii usuwa zmiana ([removeDuplicates]); brak zmiany – 0. */
+    @JvmStatic
+    fun removedLines(text: CharSequence, edit: LineComments.Edit?): Int =
+        if (edit == null) 0 else (edit.start until edit.end).count { text[it] == '\n' } - edit.text.count { it == '\n' }
+
     private inline fun run(editor: EditText?, f: (CharSequence, Int, Int) -> LineComments.Edit?) {
         if (!writable(editor)) return
         val e = editor!!
@@ -144,5 +151,10 @@ object LineActions {
     @JvmStatic fun moveDown(activity: Activity, editor: EditText?, syntax: String?) = run(editor) { t, s, e -> move(t, s, e, false) }
     @JvmStatic fun changeCase(activity: Activity, editor: EditText?, syntax: String?) = run(editor) { t, s, e -> changeCase(t, s, e) }
     @JvmStatic fun sortLines(activity: Activity, editor: EditText?, syntax: String?) = run(editor) { t, s, e -> sort(t, s, e) }
-    @JvmStatic fun removeDuplicates(activity: Activity, editor: EditText?, syntax: String?) = run(editor) { t, s, e -> removeDuplicates(t, s, e) }
+    @JvmStatic fun removeDuplicates(activity: Activity, editor: EditText?, syntax: String?) = run(editor) { t, s, e ->
+        removeDuplicates(t, s, e).also {   // powtórzenia bywają poza ekranem – wynik zawsze w powiadomieniu
+            val n = removedLines(t, it)
+            Notice.show(activity, if (n > 0) AppUi.text(activity, "duplicates_removed", n) else AppUi.text(activity, "duplicates_none"))
+        }
+    }
 }

@@ -861,6 +861,8 @@ fun lineActions() {
     eq("w dół", ap(t, LineActions.move(t, 2, 2, false)), "a\nc\nb")
     eq("pierwsza w górę – brak", LineActions.move(t, 0, 0, true), null)
     eq("ostatnia w dół – brak", LineActions.move(t, 4, 4, false), null)
+    eq("usunięte powtórzenia", LineActions.removeDuplicates("a\nb\na\na\n", 0, 0).let { LineActions.removedLines("a\nb\na\na\n", it) }, 2)
+    eq("brak powtórzeń", LineActions.removedLines("a\nb", LineActions.removeDuplicates("a\nb", 0, 0)), 0)
     eq("blok na końcu w dół – brak", LineActions.move(t, 2, 5, false)?.let { 0 }, null)
     val u = LineActions.move(t, 2, 4, true)!!    // "b\n" – zaznaczenie do początku linii c obejmuje tylko b
     eq("blok w górę", ap(t, u), "b\na\nc"); eq("zaznaczenie przesunięte", u.selStart to u.selEnd, 0 to 2)

@@ -61,30 +61,30 @@
   "done": true,
   "source": "owner 2026-12-24"
  },
- "progress": 65,
+ "progress": 82,
  "step_12": {
-  "desc": "NOTICE: jedno powiadomienie (ui/Notice.kt) zamiast toastów systemu, własnego toastu i paska „got it”: kolor kart, przycisk w kolorze wiodącym || kod gotowy, czeka na sprawdzenie na telefonie (DEVICE_TESTS 15–17, 21–23: szerokość treści, wysuwanie z dołu, „Zamknięto plik”, zamykanie nieaktywne w pustym edytorze)",
+  "desc": "NOTICE: jedno powiadomienie (ui/Notice.kt) zamiast toastów systemu, własnego toastu i paska „got it”: kolor kart, przycisk w kolorze wiodącym || 15–17 i 21–23 ok; doszedł komunikat klawisza 1×, czeka na sprawdzenie (DEVICE_TESTS 29)",
   "done": false,
   "source": "owner 2026-12-24"
  },
  "step_13": {
-  "desc": "KEYS: audyt i poprawa dodatkowych klawiszy (rogi, odstępy, stała wysokość, karta wariantów) || kod gotowy, czeka na sprawdzenie na telefonie (DEVICE_TESTS 18–19)",
+  "desc": "KEYS: audyt i poprawa dodatkowych klawiszy (rogi, odstępy, stała wysokość, karta wariantów) || 18–19 ok; doszło: przewijanie nie wciska klawiszy, Ctrl+Tab = następna karta, czeka na sprawdzenie (DEVICE_TESTS 28, 30)",
   "done": false,
   "source": "owner 2026-12-24"
  },
  "step_14": {
-  "desc": "COMPAT: usunięcie zgodności ze starymi formatami (dane i skróty 1.x, indeks motywu i nazwy czcionek z 2.x, odwołania sprzed 3.4.0, nagłówki snippetów, adresy plugins/) || kod gotowy, czeka na sprawdzenie na telefonie (DEVICE_TESTS 20, 25), także czcionki i składnie zaimportowane w 2.x; zostaje dawny zapis map w manifeście do czasu dołączenia nowych rozszerzeń do main",
-  "done": false,
+  "desc": "COMPAT: usunięcie zgodności ze starymi formatami (dane i skróty 1.x, indeks motywu i nazwy czcionek z 2.x, odwołania sprzed 3.4.0, nagłówki snippetów, adresy plugins/) || sprawdzone na telefonie (DEVICE_TESTS 20, 25), także czcionki i składnie zaimportowane w 2.x; zostaje dawny zapis map w manifeście do czasu dołączenia nowych rozszerzeń do main",
+  "done": true,
   "source": "owner 2026-12-24"
  },
  "step_15": {
-  "desc": "COLORS: zmiany w colors.xml (kolory dodatkowych klawiszy, text_secondary) – wariant A wybrany przez właściciela || kod gotowy, czeka na sprawdzenie na telefonie (DEVICE_TESTS 24)",
-  "done": false,
+  "desc": "COLORS: zmiany w colors.xml (kolory dodatkowych klawiszy, text_secondary) – wariant A wybrany przez właściciela || sprawdzone na telefonie (DEVICE_TESTS 24)",
+  "done": true,
   "source": "owner 2026-12-24"
  },
  "step_16": {
-  "desc": "HELP: odstępy i wysokość linii w Pomocy (style.css w patches/assets/help), przegląd treści wszystkich stron || kod gotowy, czeka na sprawdzenie na telefonie (DEVICE_TESTS 26–27)",
-  "done": false,
+  "desc": "HELP: odstępy i wysokość linii w Pomocy (style.css w patches/assets/help), przegląd treści wszystkich stron || sprawdzone na telefonie (DEVICE_TESTS 26–27)",
+  "done": true,
   "source": "owner 2026-12-24"
  }
 }
