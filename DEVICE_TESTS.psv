@@ -9,5 +9,5 @@
 8|n|4.1|aktualizacja|TEL: po wydaniu 4.1 tryb „Automatycznie” aktualizuje z 4 bez okna systemu (UPD-AUTO)
 9|n|4.1|snippety|Dodaj skrót Emmet i Dodaj blok kodu: pod polem treści nie ma długiego opisu; ikona pomocy na pasku otwiera pomoc na opisie pól (snippet / blok); ikona pomocy jest też na obu listach
 10|n|4.1|snippety|Pole „Wypróbuj” widoczne od razu, także przy skrócie bez zmiennych i z pustym formularzem; zmiana tekstu zmienia podgląd
-11|n|4.1|edytor|Szerokość wcięcia 2, 4 i 8: tabulator w otwartym pliku ma tyle znaków, z zawijaniem i bez; nowo wpisany tabulator też; zapisany plik ma nadal znaki tabulacji
+11|n|4.1|edytor|Szerokość wcięcia 2, 4 i 8: tabulator w otwartym pliku ma tyle znaków, z zawijaniem i bez; nowo wpisany tabulator też (długa linia przewija się do kursora); w tekście zostają znaki tabulacji
 12|n|4.1|rozszerzenia|Snippet Library 1.3 z repozytorium gałęzi: css bg: daje url('tlo.webp') z zaznaczoną nazwą, jsx fld:email domknięty input, js impd:App:App.js i samo impd:

@@ -32,7 +32,9 @@ object TabWidth {
     /** Pole [view] dostało pierwszy tabulator: przystanki i nowy układ tekstu. */
     @JvmStatic fun typed(view: TextView, size: Int) {
         val text = view.text as? Editable ?: return
-        if (text.getSpans(0, text.length, Stop::class.java).isEmpty() && apply(text, view.paint, size)) reflow(view)
+        if (text.getSpans(0, text.length, Stop::class.java).isNotEmpty() || !apply(text, view.paint, size)) return
+        reflow(view)
+        if (view.selectionEnd >= 0) view.bringPointIntoView(view.selectionEnd)   // linia zrobiła się dłuższa; działa po nowym układzie
     }
 
     /** Wymusza ponowne ułożenie tekstu (zmiana flag farby w tę i z powrotem). */
