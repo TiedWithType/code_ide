@@ -7,7 +7,7 @@ record untested device checks explicitly.
 ## Where things are (read only what you need)
 
 - Progress state is JSON in `progress/current.json`, `progress/previous.json`, `progress/next.json`, and `progress/proposal.json`. Keep unfinished work in `next.json`, deferred proposals in `proposal.json`; update `progress` only when a step becomes done. Never mark an unrun device test as passed.
-- `CODE_MAP.psv` maps code and smali facts; `DEVICE_TESTS.psv` records phone checks.
+- `CODE_MAP.psv` maps code and smali facts; `DEVICE_TESTS.psv` records device checks (`ok` phone, `cl` cloud).
 - Markdown for humans/GitHub: `README.md` (EN+PL), `VERSIONING.md`, `RULES.md`, `MIGRATION.md`, `android/<version>/README.md`.
 - **Versioning: SemVer per `VERSIONING.md`**, from 4 without zeros at the end (`4`, `4.1`); tag always `v4.0.0` style (`apply.py --tag`). Version once per release; test builds and fixes found in testing keep the number;
   repo-only changes get no version. Only stable releases are published; there is no release cooldown.
@@ -83,7 +83,7 @@ scratchpad (sent as a file) and findings tracked in `progress/current.json`.
 - Do not read whole smali/large XML: `grep -n` + `sed -n a,bp` (large smali files in the base APK; `DroidEditActivity` is Kotlin since 2.0.0 M5ac).
 - To compare with the previous release, decompile the Release APK; do not reconstruct history from commits.
 - Builds are not byte-reproducible (ZIP timestamps) — compare entry contents, not the APK hash.
-- Every user-visible change = a point in `DEVICE_TESTS.psv`; only tick phone confirmations after a real device test.
+- Every user-visible change = a point in `DEVICE_TESTS.psv`; `ok` only after the owner confirms it on a phone, `cl` only after running the point on a cloud device (Revyl CLI); start points that need the phone with `TEL:`. Never commit `.revyl/` (holds the owner's e-mail).
 - Filter long tool output (`| tail`, `grep`).
 - Context: compact at ~300K tokens (`/compact`; auto-compact: env `CLAUDE_CODE_AUTO_COMPACT_WINDOW=300000` in `.claude/settings.json`). Check with `python3 -I tools/agent_log.py --context`; when ≥ 300K, ask the user to `/compact`. Real before/after token numbers: `agent_log.py --compare` (`.claude/supervisor/EPOCHS.psv`).
 - Repo agents (`.claude/agents/`): `code-locator` (Haiku) before a broad grep or reading a large file – returns file:line

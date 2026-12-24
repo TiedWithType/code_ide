@@ -34,3 +34,6 @@ google-services.json
 __pycache__/
 
 *.key
+
+# Revyl CLI (e-mail, sesje)
+.revyl/

@@ -36,7 +36,7 @@ jobs:
           git rev-parse -q --verify "refs/tags/$PREV" >/dev/null || no "brak tagu bazy $PREV (PREV w $REL/patches/apply.py)"
           ROWS=$(awk -F'|' -v v="$VER" 'NR > 1 && $3 == v {n++} END {print n+0}' DEVICE_TESTS.psv)
           [ "$ROWS" -gt 0 ] || no "brak testów urządzeniowych dla $VER w DEVICE_TESTS.psv"
-          UNCONFIRMED=$(awk -F'|' -v v="$VER" 'NR > 1 && $3 == v && $2 != "ok" {n++} END {print n+0}' DEVICE_TESTS.psv)
+          UNCONFIRMED=$(awk -F'|' -v v="$VER" 'NR > 1 && $3 == v && $2 != "ok" && !($2 == "cl" && $5 !~ /^TEL:/) {n++} END {print n+0}' DEVICE_TESTS.psv)
           [ "$UNCONFIRMED" -eq 0 ] || no "$UNCONFIRMED niepotwierdzonych testów urządzeniowych dla $VER"
           [ -s "$REL/RELEASE_NOTES.md" ] || no "brak $REL/RELEASE_NOTES.md"
           head -n 1 "$REL/RELEASE_NOTES.md" | grep -qF "# Code IDE $VER " || no "$REL/RELEASE_NOTES.md nie zaczyna się od „# Code IDE $VER”"
