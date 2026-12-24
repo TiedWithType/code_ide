@@ -1,7 +1,7 @@
 package com.code.ide.textops
 
 /**
- * Wcięcia zgodne z ustawieniem „Używaj spacji jako tab” / „Ilość spacji”: jednostka z ustawień i zamiana wcięć
+ * Wcięcia zgodne z ustawieniami „Wcięcia ze spacji” i „Szerokość wcięcia” (na ekranie: [TabWidth]): jednostka z ustawień i zamiana wcięć
  * wstawianego tekstu (wklejanie, bloki kodu). Zmienia tylko białe znaki na początku linii.
  */
 object Indents {
@@ -18,7 +18,12 @@ object Indents {
     /** Jedno wcięcie z ustawień edytora. */
     @JvmStatic
     fun unit(p: android.content.SharedPreferences): String =
-        unit(p.getBoolean("spaceTab", false), p.getString("spaceTabSize", null)?.trim()?.toIntOrNull() ?: 2)
+        unit(p.getBoolean("spaceTab", false), size(p))
+
+    /** Szerokość jednego wcięcia w znakach: liczba spacji albo szerokość tabulatora na ekranie. */
+    @JvmStatic
+    fun size(p: android.content.SharedPreferences): Int =
+        (p.getString("spaceTabSize", null)?.trim()?.toIntOrNull() ?: 2).coerceIn(MIN, MAX)
 
     /** Czy we wstawianym tekście wolno zamienić wcięcia na [unit] (YAML nie dopuszcza tabulatorów). */
     @JvmStatic

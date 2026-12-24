@@ -101,7 +101,7 @@ The table shows the values used when a field is missing. To allow changes, add `
  "groups": { "html": [ "placeholder" ] },
  "snippets": {
   "html": {
-   "dummy:<name>": { "body": "div.<name>>p{${0}}", "group": "placeholder" }
+   "dummy:<name=box>": { "body": "div.<name>>p{${0}}", "group": "placeholder" }
   }
  }
 }
@@ -109,7 +109,7 @@ The table shows the values used when a field is missing. To allow changes, add `
 
 - `snippets` → language → shortcut → `body` and `group`; `groups` lists the groups of each language. In blocks, `*` means all languages.
 - `body` of an Emmet snippet is an abbreviation (or HTML), of a code block – literal text. `${1:text}` is a field filled with Tab, `${0}` the final caret position, `$1` repeats field 1.
-- `<name>` in a shortcut is a variable: what you type there replaces `<name>` in the body. From 4.1, only in the shortcut: `<name.>` may contain dots (a file name in HTML snippets), `<name=value>` has a default. Write `<<T>>` to keep the angle brackets.
+- `<name>` in a shortcut is a variable: what you type there replaces `<name>` in the body. From 4.1, only in the shortcut: `<name.>` may contain dots (a file name in HTML snippets), `<name=value>` has a default. In Code IDE 4 shortcuts written this way do not work. Write `<<T>>` to keep the angle brackets.
 - `"readonly": true` in an entry, or at the top of the file for all of them: view only.
 
 #### Syntax – `syntax/*.xml`

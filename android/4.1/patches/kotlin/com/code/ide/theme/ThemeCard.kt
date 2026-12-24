@@ -4,12 +4,16 @@ import com.code.ide.ui.Ui
 import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.text.SpannableString
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.code.ide.textops.Indents
+import com.code.ide.textops.TabWidth
 import com.code.ide.util.FontUtils
+import com.code.ide.util.Prefs
 import com.code.ide.ui.AppUi
 
 /**
@@ -92,7 +96,7 @@ class ThemeCard(context: Context) : LinearLayout(context) {
         frame.setStroke(dp(1), AppUi.CARD_FRAME)
         this.code.setHorizontallyScrolling(false)
         this.code.setTextColor(theme.getColor(0))
-        this.code.text = code
+        this.code.text = SpannableString(code).also { TabWidth.apply(it, this.code.paint, Indents.size(Prefs.of(context))) }
         return this
     }
 

@@ -173,6 +173,7 @@ K/extension/ExtensionExportActivity.kt|3.0.0 PLUG-UI: ekran eksportu (EXTRA_ONLY
 K/emmet/SnippetLayers.kt|3.0.0: własne snippety + warstwy rozszerzeń (effective, origin, conflicts, split zapisu na warstwy)
 android/4.1/test/|3.0.0: testy w osobnych plikach (PreviewTests, MarkdownTests, ExtensionTests, ExtensionStoreTests, ExtensionDataTests, ExtensionExportTests), wołane z HostTests.main
 android/4.1/patches/apply.py help_version|HELP-VER: numer i nazwa kodowa w assets/help (index.html, pages/about.html) z VERSION/CODENAME; kontrola w tools/check_apk.sh
+K/textops/TabWidth.kt|TAB-WIDTH: szerokość tabulatora = Indents.size: TabStopSpan na całym tekście (tylko gdy jest tabulator), ObservableEditText.retab po zmianie czcionki/rozmiaru/ustawienia, ThemeCard.bindCode i SnippetEditActivity dla podglądów
 K/textops/Indents.kt|INDENT1: jednostka wcięcia z ustawień (unit, 1–9), zamiana wcięć (convert) przy wklejaniu (ObservableEditText.onReceiveContent, commitText → EditorAssist.pasted) i w blokach (CodeBlocks.tabs); Emmet: reindent w android/emmet/src/snippets.ts
 android/4.1/patches/build_kotlin.sh|kotlinc → R8 → classes.dex; bez bibliotek (androidx.webkit usunięty w 4)
 K/util/GoogleFonts.kt|3.4.0: wpisy nerdfonts: (NerdFonts.kt: spis rodzin i ścieżek wydania v3.4.0, odmiana Mono, do 16 MB) wspólnym kodem; 3.2.0 GFONT2: pobranie do files/gfonts – Usługi Google Play, potem fonts.googleapis.com (spis Play jest niepełny); kody błędów → google_font_err_*; download() blokuje (wątek roboczy)

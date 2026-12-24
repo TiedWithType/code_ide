@@ -14,7 +14,7 @@ import com.code.ide.help.HelpLink
 /**
  * Pomoc offline (assets/help.bin):
  *  - pliki serwuje [AssetPages] pod https://appassets.androidplatform.net/assets/help/ – linki
- *    z aplikacji (HelpLink, EmmetSnippets.openHelp) i względne linki stron; typy MIME, ścieżki i ochrona przed wyjściem poza katalog pochodzą z biblioteki;
+ *    z aplikacji (HelpLink, HelpLink.action) i względne linki stron; typy MIME, ścieżki i ochrona przed wyjściem poza katalog pochodzą z biblioteki;
  *  - handler jest ograniczony do `assets/help/` – strona pomocy nie może wczytać innych zasobów aplikacji
  *    (np. silnika Emmet ani definicji składni);
  *  - JavaScript, dostęp do plików i treści, a także ładowanie z sieci są wyłączone (pomoc to czysty

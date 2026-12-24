@@ -19,7 +19,12 @@
 <li>Long-press an entry to delete it. Deleting an entry or a group can be undone.</li>
 <li><strong>Add</strong> starts in the last opened language and group.</li>
 <li>Entries from <a href="settings.html#extensions">extensions</a> show the extension’s name next to the shortcut; your changes to them are removed together with the extension.</li></ul>
-<p>The editor shows the language and group (up to 10 characters) side by side, the shortcut, the body in the colors of your theme, a live preview, and warnings before saving (unclosed or nested field, two <code>$0</code>, a field number that is too long).</p>
+<p>The editor shows the language and group (up to 10 characters) side by side, the shortcut, the body in the colors of your theme, a live preview, and warnings before saving (unclosed or nested field, two <code>$0</code>, a field number that is too long). The question mark icon at the top opens this page.</p>
+<h3 id="emmet-body">Body of an Emmet snippet</h3><ul>
+<li><strong>HTML, XML, JSX</strong>: an Emmet abbreviation, not ready HTML: <code>h1&gt;span</code>, <code>ul&gt;li*3</code>, <code>a[href=${1:#}]</code>. Fields go inside <code>{text}</code> or <code>[attributes]</code>. Example: shortcut <code>wc:&lt;tag-name&gt;</code>, body <code>&lt;tag-name&gt;{${0}}</code>.</li>
+<li><strong>CSS, SCSS, Sass, Less, Stylus</strong>: properties, for example <code>color: ${1:#000};</code>. Example: shortcut <code>m:&lt;n=8&gt;</code>, body <code>margin: &lt;n&gt;px;</code>.</li>
+<li>A shortcut cannot be only a variable: it needs some fixed text.</li></ul>
+<h3 id="block-body">Body of a code block</h3><p>The code is inserted exactly as written. Example: shortcut <code>for:&lt;n=10&gt;</code>, body <code>for (i in 0..&lt;n&gt;) { ${0} }</code>: <code>for:5</code> inserts <code>0..5</code>, <code>for:</code> makes <code>10</code> a field.</p>
 <h3 id="fields">Fields</h3><ul>
 <li><code>${1:name}</code> is a field: it is selected after insertion and <kbd>Tab</kbd> moves to the next one; <code>${0}</code> is the final caret position.</li>
 <li>A number used again (<code>${1:x}</code> … <code>$1</code>) is a <strong>mirror</strong>: it changes together with the first field.</li>
@@ -32,7 +37,7 @@
 <li><strong>File names</strong>: in HTML a dot starts a class, so <code>js:&lt;x&gt;</code> reads <code>js:main.js</code> as <code>main</code> with the class <code>js</code>. Write <code>js:&lt;x.&gt;</code> to take <code>main.js</code> whole, or <code>js:&lt;x&gt;.&lt;ext&gt;</code> to get <code>main</code> and <code>js</code> separately; with <code>js:&lt;x.&gt;.&lt;ext&gt;</code> the name <code>jquery.min.js</code> gives <code>jquery.min</code> and <code>js</code>.</li>
 <li><strong>Default value</strong>: <code>js:&lt;x.=main.js&gt;</code> – when nothing is typed, the field contains <code>main.js</code> instead of the variable name. The dot and the default are written only in the shortcut; the body has plain <code>&lt;x&gt;</code>.</li>
 <li>If several shortcuts match, the one with more fixed text wins: <code>js:&lt;x&gt;.&lt;ext&gt;</code> before <code>js:&lt;x&gt;</code>.</li>
-<li>In the snippet editor type an example under the body (<code>js:main.js</code>): the preview shows the real result and the value of every variable.</li>
+<li>In the snippet editor type an example into <strong>Try it</strong> (<code>js:main.js</code>, also <code>ul&gt;card*2</code> for an Emmet snippet): the preview shows the real result and the value of every variable.</li>
 <li>In Emmet HTML a missing variable inside a class, ID or tag name is inserted as its name (a field is not possible there); a missing repeat count <code>*&lt;n&gt;</code> becomes 1 (or its default value).</li>
 <li>Snippets can use other snippets with variables: <code>landing</code> = <code>hdr+main&gt;hero:Welcome+cards:3</code>.</li>
 <li>Only names declared in the shortcut are replaced – HTML tags and generics stay. Write <code>List&lt;&lt;T&gt;&gt;</code> to keep angle brackets around a variable. The older form <code>${name}</code> still works.</li></ul>

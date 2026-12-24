@@ -12,6 +12,29 @@ export function glueUnits(snippets: Snippets): void {
         snippets[key] = body.replace(/(\$\{\d+(?::[^{}]*)?\})([A-Za-z%]+)/g, (_, field: string, word: string) => field + '${' + (n++) + ':' + word + '}');
 }
 
+/**
+ * Stylesheet bodies: `$1` is written `${1}`, the only form Emmet reads there. A field inside quotes would stay literal
+ * (Emmet reads `name: value` as a value with a string in it), so such a body ends with "; ", which makes Emmet insert
+ * it as plain text; the space (in Sass and Stylus also the semicolon) is removed from the output.
+ */
+export function styleFields(snippets: Snippets): void {
+    for (const [key, body] of Object.entries(snippets)) {
+        const fields = body.replace(/(^|[^\\$])\$(\d+)/g, '$1${$2}');
+        snippets[key] = quotedField(fields) ? fields.trimEnd().replace(/;$/, '') + '; ' : fields;
+    }
+}
+
+function quotedField(body: string): boolean {
+    let quote = '';
+    for (let i = 0; i < body.length; i++) {
+        const c = body.charAt(i);
+        if (c === '\n' || c === quote) quote = '';
+        else if (!quote && (c === '"' || c === "'")) quote = c;
+        else if (quote && c === '$' && body.charAt(i + 1) === '{') return true;
+    }
+    return false;
+}
+
 /** Field occurrences expected for each mark. */
 export type Marks = Map<string, number>;
 const MARK = /^\uE000(\d+\.\d+)\uE001/;
@@ -27,7 +50,8 @@ export function markFields(snippets: Snippets): Marks {
     for (const [key, body] of Object.entries(snippets)) {
         id++;
         const counts = new Map<string, number>();
-        const marked = body.replace(/\$\{([1-9]\d*)(\}|:)/g, (_, n: string, tail: string) => {
+        const marked = body.replace(/\$\{([1-9]\d*)(\}|:)/g, (all: string, n: string, tail: string) => {
+            if (Number(n) >= GLUE) return all;
             counts.set(n, (counts.get(n) ?? 0) + 1);
             return '${' + n + ':\uE000' + id + '.' + n + '\uE001' + (tail === '}' ? '}' : '');
         });

@@ -313,6 +313,7 @@ abstract class SnippetListActivity : Screen() {
     // ---------------------------------------------------------------- menu
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        com.code.ide.help.HelpLink.action(this, menu, if (kind == SnippetData.KIND_TEXT) "blocks" else "custom")
         menu.add(0, M_ADD, 0, t(addKey)).setIcon(com.code.ide.ui.Icons.get(this, "add")).setIconTintList(AppUi.tint(this)).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
         return true
     }

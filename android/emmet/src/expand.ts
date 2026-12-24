@@ -1,6 +1,6 @@
 import expandAbbreviation, {extract} from 'emmet';
 import {htmlContext, type HtmlContext} from './context';
-import {FieldCollector, glueUnits, markFields, type Marks} from './fields';
+import {FieldCollector, glueUnits, styleFields, markFields, type Marks} from './fields';
 import {MAX_ABBR, MAX_DOC, MAX_OUTPUT, MAX_REPEAT} from './limits';
 import {rawMarkup, resolveSnippets} from './snippets';
 import {isHtml, isStylesheet, snippetsFor, syntaxName} from './syntax';
@@ -84,6 +84,7 @@ export function expandOrThrow(req: Request, contextOf: ContextOf = htmlContext):
             'output.baseIndent': beforeAbbr.slice(0, leadOf(beforeAbbr)),
             'output.newline': text.includes('\r\n') ? '\r\n' : '\n',
             'output.field': fields.output,
+            ...(syntax === 'jsx' ? {'output.selfClosingStyle': 'xhtml'} : {}),   // `<img>` without a slash is an error in JSX
             ...(context?.kind === 'css' && context.inline ? {'output.format': false} : {}),
         },
     };
@@ -94,7 +95,10 @@ export function expandOrThrow(req: Request, contextOf: ContextOf = htmlContext):
     if (custom && typeof custom === 'object') {
         const resolved = resolveSnippets(custom, abbr, css);
         abbr = resolved.abbr;
-        if (css) glueUnits(resolved.snippets); else rawMarkup(resolved.snippets, typeof req.indent === 'string' ? req.indent : '    ');
+        if (css) {
+            styleFields(resolved.snippets);
+            glueUnits(resolved.snippets);
+        } else rawMarkup(resolved.snippets, typeof req.indent === 'string' ? req.indent : '    ');
         marks = markFields(resolved.snippets);
         config.snippets = resolved.snippets;
     }
@@ -104,7 +108,8 @@ export function expandOrThrow(req: Request, contextOf: ContextOf = htmlContext):
         if (name) config.context = {name};
     } else if (context?.kind === 'markup' && context.parent) config.context = {name: context.parent};
 
-    const output = expandAbbreviation(abbr, config);
+    const expanded = expandAbbreviation(abbr, config);
+    const output = css ? expanded.replace(syntax === 'sass' || syntax === 'stylus' ? /;? $/ : / $/, '') : expanded;
     if (!output || output === abbr) throw new EmmetError('empty');
     if (output.length > MAX_OUTPUT) throw new EmmetError('size');
     return {ok: true, start, end, text: output, fields: fields.stops(output.length, marks), ...fields.selection(output.length), syntax};

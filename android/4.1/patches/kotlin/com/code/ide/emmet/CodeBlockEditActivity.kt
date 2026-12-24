@@ -17,7 +17,7 @@ class CodeBlockEditActivity : SnippetEditActivity() {
         (Theme.syntaxChoices(this).map { it.first }.filter { SnippetData.isLanguage(it) } + SnippetData.MODES + data.snippets.keys + current)
             .filter { it != SnippetData.ALL }   // „-” usuwa z listy tylko jedno wystąpienie
 
-    override fun howtoKey(mode: String) = "howto_block"
+    override val help = "block-body"
 
     override fun refreshPreview(mode: String) {
         val raw = bodyEdit.text.toString()
@@ -25,7 +25,7 @@ class CodeBlockEditActivity : SnippetEditActivity() {
         val p = CodeBlocks.pattern(keyEdit.text.toString().trim())
         if (raw.isEmpty()) { hidePreview(); return }
         // przykład użycia: wartości z prawdziwego dopasowania, niewpisane zostają polami; bez przykładu – nazwy zmiennych
-        val typed = p?.let { example(it) }
+        val typed = example(p)
         val body = if (p == null) raw else CodeBlocks.bind(raw, p, (typed ?: p.defaults).map { it?.let { v -> BlockSyntax.VAR_OPEN + v + BlockSyntax.VAR_CLOSE } })
         val r = CodeBlocks.render(CodeBlocks.tabs(body, mode, indent), "", indent)
         showPreview(r.text, mode, r.fields + r.mirrors.flatten())

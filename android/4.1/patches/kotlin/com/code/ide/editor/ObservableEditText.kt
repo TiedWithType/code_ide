@@ -2,6 +2,7 @@ package com.code.ide.editor
 
 import android.content.ClipData
 import android.content.Context
+import android.text.Editable
 import android.text.Spanned
 import android.text.style.BackgroundColorSpan
 import android.util.AttributeSet
@@ -15,6 +16,8 @@ import android.widget.EditText
 import com.code.ide.editor.EditorAssist
 import com.code.ide.compat.LineIndex
 import com.code.ide.compat.PieceTableFactory
+import com.code.ide.textops.Indents
+import com.code.ide.textops.TabWidth
 import com.code.ide.util.Prefs
 
 /** Wybór i zaznaczenie w edytorze (EditorController). */
@@ -84,6 +87,11 @@ open class ObservableEditText : EditText {
 
     init {
         PieceTableFactory.install(this)
+        // tekst karty dostaje przystanki tabulatora, zanim powstanie jego układ
+        setEditableFactory(object : Editable.Factory() {
+            override fun newEditable(source: CharSequence?): Editable =
+                PieceTableFactory.INSTANCE.newEditable(source).also { tabbed = TabWidth.apply(it, paint, tabSize) }
+        })
         // BUF3: autofill i stan widoku wysyłają całą treść przez Binder (limit ~1 MB) – przy dużym pliku awaria
         importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         freezesText = false
@@ -117,11 +125,18 @@ open class ObservableEditText : EditText {
     /** Numer wiersza ekranu dla przesunięcia (0 bez układu). */
     fun getLineNumber(offset: Int): Int = layout?.getLineForOffset(offset) ?: 0
 
-    /** Wymusza ponowne ułożenie tekstu (zmiana flag farby w tę i z powrotem). */
-    fun requestReflow() {
-        paintFlags = paintFlags + 1
-        paintFlags = paintFlags - 1
-    }
+    fun requestReflow() = TabWidth.reflow(this)
+
+    /** Szerokość tabulatora w znakach („Wcięcia i zapis”). Układ tekstu odświeża [requestReflow] wywołującego. */
+    var tabSize = Indents.size(Prefs.of(context))
+        set(size) { if (field != size) { field = size; retab() } }
+    private var tabbed = false
+
+    private fun retab() { if (tabbed) tabbed = TabWidth.apply(text, paint, tabSize) }
+
+    // przystanki liczone z szerokości znaku: nowa czcionka albo rozmiar (super usuwa układ tekstu) = nowe przystanki
+    override fun setTypeface(tf: android.graphics.Typeface?) { super.setTypeface(tf); retab() }
+    override fun setTextSize(unit: Int, size: Float) { super.setTextSize(unit, size); retab() }
 
     fun setSelectionNoHack(start: Int, end: Int) {
         try { setSelection(start, end) } catch (_: Exception) {}
@@ -194,7 +209,7 @@ open class ObservableEditText : EditText {
         val before = numberCols
         numberCols = 0
         numberLines = idx.count()
-        for (i in 0 until idx.count()) numberCols = maxOf(numberCols, idx.length(i))
+        for (i in 0 until idx.count()) numberCols = maxOf(numberCols, idx.length(i) + idx.tabs(i) * (tabSize - 1))
         if (numberLines == 0) numberLines = 1
         numberColsChanged = before != numberCols
     }
@@ -239,6 +254,10 @@ open class ObservableEditText : EditText {
         val i = if (lineIdxText === t) lineIdx else null
         if (i != null && t != null) {
             lineIdx = try { i.updated(t, start, before, t.subSequence(start, start + after)) } catch (_: Exception) { null }
+        }
+        if (!tabbed && after > 0 && t != null && tabSize > 0 && TabWidth.has(t, start, start + after)) {
+            tabbed = true
+            post { TabWidth.typed(this, tabSize) }   // po zakończeniu bieżącej zmiany tekstu
         }
         // onTextChanged przychodzi już z konstruktora TextView – pola klasy mogą być jeszcze puste
         @Suppress("SENSELESS_COMPARISON")

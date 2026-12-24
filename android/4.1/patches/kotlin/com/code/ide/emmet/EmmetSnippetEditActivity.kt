@@ -18,7 +18,7 @@ class EmmetSnippetEditActivity : SnippetEditActivity() {
 
     override fun languageList(current: String): List<String> = SnippetData.MODES.toList()
 
-    override fun howtoKey(mode: String) = if (SnippetData.isMarkup(mode)) "howto_markup" else "howto_style"
+    override val help = "emmet-body"
 
     override fun refreshPreview(mode: String) {
         handler.removeCallbacks(previewRun)
@@ -49,9 +49,9 @@ class EmmetSnippetEditActivity : SnippetEditActivity() {
         // Liczba powtórzeń (`*<n>`) dostaje 2.
         // Z przykładem użycia rozwija się on sam, tak jak w edytorze plików.
         val p = CodeBlocks.pattern(key, !SnippetData.isMarkup(mode))
-        val example = if (p == null) "" else exampleText()
-        if (p != null) example(p, heads = SnippetData.isMarkup(mode))
-        val abbr = if (p == null) key else example.ifEmpty {
+        val example = exampleText()
+        example(p, heads = SnippetData.isMarkup(mode))
+        val abbr = if (example.isNotEmpty()) example else if (p == null) key else {
             val marked = BlockSyntax.VAR.replace(body) { m ->
                 val n = p.names.indexOf(m.groupValues[1].ifEmpty { m.groupValues[2] })
                 when {

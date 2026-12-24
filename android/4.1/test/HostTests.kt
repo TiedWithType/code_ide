@@ -772,7 +772,7 @@ fun buf3() {
     val b = LineIndex.of(Plain(exp))
     eq("BUF3: LineIndex blokami: liczba linii", a.count(), b.count())
     var same = true
-    for (i in 0 until a.count()) if (a.start(i) != b.start(i) || a.length(i) != b.length(i)) { same = false; break }
+    for (i in 0 until a.count()) if (a.start(i) != b.start(i) || a.length(i) != b.length(i) || a.tabs(i) != b.tabs(i)) { same = false; break }
     check("BUF3: LineIndex blokami = po znaku (starty, długości)", same)
     println("  BUF3 host: odczyt 3 MB $readMs ms, LineIndex.of(PieceTableEditable) $pteMs ms, linii ${a.count()}")
     // plik wymiany: ten sam stan = ten sam plik; po edycji nowy; odczyt = treść
@@ -1906,11 +1906,14 @@ fun bufferCore() {
             ok = ok && String(buf) == sb.substring(a, b) && pt.subSequence(a, b).toString() == sb.substring(a, b) && pt[a] == sb[a]
             val ref = com.code.ide.compat.LineIndex.of(sb)
             linesOk = linesOk && lines.count() == ref.count() && lines.textLength() == sb.length &&
-                (0 until ref.count() step 97).all { lines.start(it) == ref.start(it) && lines.length(it) == ref.length(it) }
+                (0 until ref.count() step 97).all { lines.start(it) == ref.start(it) && lines.length(it) == ref.length(it) && lines.tabs(it) == ref.tabs(it) }
         }
     }
     check("PieceTable = StringBuilder po 400 edycjach (300 Ki znaków)", ok)
     check("LineIndex.updated = LineIndex.of po 400 edycjach", linesOk)
+    val tabbed = com.code.ide.compat.LineIndex.of("\ta\n\t\tb")
+    eq("LineIndex: tabulatory linii", (0..1).map { tabbed.tabs(it) }, listOf(1, 2))
+    eq("LineIndex: tabulatory po edycji", tabbed.updated("\ta\nb\t\n\tc", 3, 3, "b\t\n\tc").let { i -> (0 until i.count()).map { i.tabs(it) } }, listOf(1, 1, 1))
     val idx = com.code.ide.compat.LineIndex.of("a\nbc\n\nd")
     eq("LineIndex: linie", idx.count(), 4)
     eq("LineIndex: linia offsetu", (0..7).map { idx.lineForOffset(it) }, listOf(0, 0, 1, 1, 1, 2, 3, 3))

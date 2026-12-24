@@ -6,11 +6,14 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.SpannableStringBuilder
 import android.util.TypedValue
+import com.code.ide.help.HelpLink
 import com.code.ide.textops.Indents
+import com.code.ide.textops.TabWidth
 import com.code.ide.theme.Theme
 import com.code.ide.theme.ThemeCard
 import android.text.InputType
 import android.view.Gravity
+import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
@@ -26,6 +29,7 @@ import com.code.ide.ui.AppUi
 import com.code.ide.ui.BackHook
 import com.code.ide.ui.MaxHeightScroll
 import com.code.ide.ui.Ui
+import com.code.ide.util.Prefs
 
 /**
  * Wspólny formularz snippetu: język, grupa, skrót, treść, podgląd w karcie motywu, przyciski na dole, zapis/usuwanie,
@@ -44,8 +48,8 @@ abstract class SnippetEditActivity : Screen() {
     /** Podgląd i ostrzeżenia zależne od rodzaju; wywoływane po każdej zmianie treści/języka. */
     protected abstract fun refreshPreview(mode: String)
 
-    /** Krótki opis „co i jak” pod polem treści (klucz napisu snip_*). */
-    protected abstract fun howtoKey(mode: String): String
+    /** Miejsce w pomocy z opisem treści tego rodzaju (ikona pomocy na pasku). */
+    protected abstract val help: String
 
     protected abstract val addTitleKey: String
     /** Tytuł edycji istniejącego wpisu i przycisk usuwania (snippet / blok). */
@@ -64,13 +68,11 @@ abstract class SnippetEditActivity : Screen() {
     private lateinit var groupAdapter: ArrayAdapter<String>
     protected lateinit var keyEdit: EditText
     protected lateinit var bodyEdit: EditText
-    private lateinit var howto: TextView
     private lateinit var warnText: TextView
     protected lateinit var previewLabel: TextView
     private lateinit var exampleEdit: EditText
-    private lateinit var exampleBox: View
-    /** Jedno wcięcie podglądu: jak w ustawieniach edytora, a tabulator jako 4 spacje (w karcie miałby szerokość jednego znaku). */
-    protected val indent: String by lazy { Indents.unit(com.code.ide.util.Prefs.of(this)).replace("\t", "    ") }
+    /** Jedno wcięcie podglądu, jak w ustawieniach edytora. */
+    protected val indent: String by lazy { Indents.unit(Prefs.of(this)) }
     protected lateinit var previewCard: ThemeCard
     protected lateinit var previewScroll: View
     private lateinit var saveButton: Button
@@ -157,9 +159,7 @@ abstract class SnippetEditActivity : Screen() {
 
         warnText = Ui.text(this, t("warn_fields"), 13f, false, Ui.appColor(this, "warning", -0x3da200)).apply { visibility = View.GONE }
         add(warnText, dp(10))
-        howto = Ui.text(this, "", 13f, false, secondary)
-        add(howto, dp(6))
-        // skrót ze zmiennymi: wpisany przykład (`a:main.js`) rozwija się w podglądzie prawdziwym dopasowaniem
+        // wpisany przykład (`a:main.js`) rozwija się w podglądzie prawdziwym dopasowaniem
         exampleEdit = EditText(this).apply {
             setSingleLine()
             hint = t("example")
@@ -167,8 +167,7 @@ abstract class SnippetEditActivity : Screen() {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
             tag = AppUi.KEEP_FONT; typeface = editorFace
         }
-        exampleBox = AppUi.labeled(exampleEdit, background = screenBg)
-        add(exampleBox, gap)
+        add(AppUi.labeled(exampleEdit, background = screenBg))
         previewLabel = Ui.text(this, t("preview"), 13f, true, secondary)
         add(previewLabel, gap + dp(6))
         // podgląd w tej samej karcie co podgląd motywu; wysokość ograniczona, dłuższy wynik przewijany
@@ -228,28 +227,35 @@ abstract class SnippetEditActivity : Screen() {
         groupAdapter.notifyDataSetChanged()
     }
 
+    override fun onCreateOptionsMenu(menu: Menu): Boolean { HelpLink.action(this, menu, help); return true }
+
     /** Przyciski wstawiania, podpowiedzi, ostrzeżenia i podgląd zależne od języka i treści. */
     protected fun refresh() {
         val mode = selectedMode()
-        howto.text = t(howtoKey(mode))
-        howto.visibility = if (readonly) View.GONE else View.VISIBLE
         bodyEdit.hint = t(if (isBlock) "body_block" else "body")
         updateIssues()
         scheduleHighlight()
-        exampleBox.visibility = if (vars().isEmpty()) View.GONE else View.VISIBLE
         previewLabel.text = t("preview")
         refreshPreview(mode)
     }
 
     protected fun exampleText(): String = exampleEdit.text.toString().trim()
 
-    /** Wartości zmiennych z pola przykładu, z opisem przy podglądzie (`x = main, y = js`); null = pole puste albo przykład nie pasuje. */
-    protected fun example(p: CodeBlocks.Pattern, heads: Boolean = false): List<String?>? {
+    /**
+     * Wartości zmiennych z pola przykładu, z opisem przy podglądzie (`x = main, y = js`); null = pole puste albo przykład nie pasuje.
+     * Skrót bez zmiennych ([p] == null) pasuje tylko w całości.
+     */
+    protected fun example(p: CodeBlocks.Pattern?, heads: Boolean = false): List<String?>? {
         val text = exampleText()
-        val values = if (text.isEmpty()) null else CodeBlocks.example(p, text, heads)
+        val values = when {
+            text.isEmpty() -> null
+            p == null -> if (text == keyEdit.text.toString().trim()) emptyList() else null
+            else -> CodeBlocks.example(p, text, heads)
+        }
         previewLabel.text = when {
             text.isEmpty() -> t("preview")
-            values != null -> t("preview") + ": " + p.names.indices.joinToString { p.names[it] + " = " + (values[it] ?: "…") }
+            values != null && p == null -> t("preview")
+            values != null && p != null -> t("preview") + ": " + p.names.indices.joinToString { p.names[it] + " = " + (values[it] ?: "…") }
             // dłuższy skrót Emmet (`div>a:x*2`) rozwija silnik; pojedyncza nazwa musi pasować
             heads && text.any { it in ">+^*()[{" } -> t("preview")
             else -> t("example_none")
@@ -296,6 +302,7 @@ abstract class SnippetEditActivity : Screen() {
 
     private fun highlightNow() {
         BlockHighlighter.apply(this, bodyEdit.text, language(), theme, vars(), issues, accent(), ERROR_MARK)
+        TabWidth.typed(bodyEdit, Indents.size(Prefs.of(this)))
     }
 
     /** Brak treści do pokazania: karta podglądu zostaje (pusta), żeby układ nie skakał. */

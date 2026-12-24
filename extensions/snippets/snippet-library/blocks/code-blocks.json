@@ -7,12 +7,9 @@
    "notatki"
   ],
   "javascript": [
-   "js",
    "funkcje",
    "moduły",
-   "pętle",
    "async",
-   "DOM",
    "testy"
   ],
   "typescript": [
@@ -28,49 +25,39 @@
    "android"
   ],
   "java": [
-   "java",
    "podstawy",
    "testy"
   ],
   "python": [
-   "python",
+   "podstawy",
    "funkcje",
-   "klasy",
-   "podstawy"
+   "klasy"
   ],
   "shellscript": [
-   "sh",
    "skrypty"
   ],
   "sql": [
-   "sql",
    "zapytania",
    "schemat"
   ],
   "markdown": [
-   "md",
    "dokument"
   ],
   "smali": [
-   "smali",
-   "pola"
+   "smali"
   ]
  },
  "snippets": {
   "css": {
-   "center": {
-    "body": "display: flex;\njustify-content: center;\nalign-items: center;",
-    "group": "bloki"
-   },
    "root": {
     "body": ":root {\n\t--${1:accent}: ${2:#4f46e5};\n\t$0\n}",
     "group": "bloki"
    },
-   "rule:<sel>": {
+   "rule:<sel=.card>": {
     "body": "<sel> {\n\t$0\n}",
     "group": "bloki"
    },
-   "mq:<w>": {
+   "max:<w=768>": {
     "body": "@media (max-width: <w>px) {\n\t$0\n}",
     "group": "bloki"
    },
@@ -78,21 +65,17 @@
     "body": "@media (prefers-color-scheme: dark) {\n\t$0\n}",
     "group": "bloki"
    },
-   "cols:<n>": {
+   "cols:<n=3>": {
     "body": "display: grid;\ngrid-template-columns: repeat(<n>, 1fr);\ngap: ${1:16}px;",
     "group": "bloki"
    },
-   "kf:<name>": {
+   "kf:<name=fade>": {
     "body": "@keyframes <name> {\n\tfrom { ${1:opacity: 0;} }\n\tto { ${2:opacity: 1;} }\n}\n.${3:el} { animation: <name> ${4:300}ms ease; }",
-    "group": "bloki"
-   },
-   "trans:<prop>": {
-    "body": "transition: <prop> ${1:200}ms ${2:ease};",
     "group": "bloki"
    }
   },
   "*": {
-   "note:<who>": {
+   "note:<who=ja>": {
     "body": "NOTE(<who>): $0",
     "group": "notatki"
    },
@@ -104,523 +87,515 @@
     "body": "FIXME(${1:kto}): ${2:co} – ${3:dlaczego}$0",
     "group": "notatki"
    },
-   "sep:<title>": {
+   "sep:<title=Sekcja>": {
     "body": "// ───────── <title> ─────────\n$0",
     "group": "notatki"
    },
-   "banner:<name>": {
+   "banner:<name.=main.js>": {
     "body": "/*\n * <name>\n * ${1:Opis}\n * (c) ${2:2026} ${3:Autor}\n */\n$0",
     "group": "notatki"
    },
    "lic": {
     "body": "SPDX-License-Identifier: ${1:MIT}\nCopyright (c) ${2:2026} ${3:Autor}",
     "group": "notatki"
-   },
-   "price": {
-    "body": "Cena: \\$${1:9.99} (dosłowny znak dolara przez \\$)$0",
-    "group": "notatki"
    }
   },
   "javascript": {
-   "afnd:<name>": {
-    "body": "async function <name>(${1}) {\n\t$0\n}",
-    "group": "js"
-   },
-   "arr:<name>": {
-    "body": "const <name> = (${1}) => {\n\t$0\n};",
-    "group": "js"
-   },
-   "log:<v>": {
-    "body": "console.log('<v>:', <v>);",
-    "group": "js"
-   },
-   "err:<msg>": {
-    "body": "throw new Error('<msg>');",
-    "group": "js"
-   },
-   "impd:<name>": {
-    "body": "import <name> from '${1:./module.js}';",
-    "group": "js"
-   },
-   "impn:<names>": {
-    "body": "import { <names> } from '${1:./module.js}';",
-    "group": "js"
-   },
-   "ext:<Name>:<Base>": {
-    "body": "class <Name> extends <Base> {\n\tconstructor(${1}) {\n\t\tsuper(${1});\n\t\t$0\n\t}\n}",
-    "group": "js"
-   },
-   "for:<i>:<n>": {
-    "body": "for (let <i> = 0; <i> < <n>; <i>++) {\n\t$0\n}",
-    "group": "js"
-   },
-   "of:<x>:<xs>": {
-    "body": "for (const <x> of <xs>) {\n\t$0\n}",
-    "group": "js"
-   },
-   "map:<x>:<xs>": {
-    "body": "const ${1:result} = <xs>.map((<x>) => $0);",
-    "group": "js"
-   },
-   "json:<name>": {
-    "body": "const <name> = await (await fetch(${1:'/api'})).json();",
-    "group": "js"
-   },
-   "on:<ev>": {
-    "body": "${1:el}.addEventListener('<ev>', (e) => {\n\t$0\n});",
-    "group": "js"
-   },
-   "qs:<name>": {
-    "body": "const <name> = document.querySelector('#<name>');",
-    "group": "js"
-   },
-   "iife": {
-    "body": "(() => {\n\t$0\n})();",
-    "group": "js"
-   },
-   "fn:<name>": {
-    "body": "function <name>(${1:arg}) {\n\t$0\n}",
+   "fn:<name=run>": {
+    "body": "function <name>(${1}) {\n\t$0\n}",
     "group": "funkcje"
    },
-   "afn:<name>": {
+   "afn:<name=load>": {
+    "body": "async function <name>(${1}) {\n\t$0\n}",
+    "group": "funkcje"
+   },
+   "arr:<name=run>": {
+    "body": "const <name> = (${1}) => {\n\t$0\n};",
+    "group": "funkcje"
+   },
+   "aarr:<name=load>": {
     "body": "const <name> = async (${1}) => {\n\t$0\n};",
     "group": "funkcje"
    },
-   "cls:<Name>": {
+   "cls:<Name=App>": {
     "body": "class <Name> {\n\t#${1:state} = ${2:null};\n\n\tconstructor(${3}) {\n\t\t$0\n\t}\n\n\tget ${1:state}() { return this.#${1:state}; }\n}",
     "group": "funkcje"
    },
-   "imp:<name>": {
-    "body": "import { <name> } from \"./<name>.js\";$0",
+   "ext:<Name=Dog>:<Base=Animal>": {
+    "body": "class <Name> extends <Base> {\n\tconstructor(${1}) {\n\t\tsuper(${1});\n\t\t$0\n\t}\n}",
+    "group": "funkcje"
+   },
+   "iife": {
+    "body": "(() => {\n\t$0\n})();",
+    "group": "funkcje"
+   },
+   "debounce:<name=onInput>": {
+    "body": "let ${1:timer};\nconst <name> = (...args) => {\n\tclearTimeout(${1:timer});\n\t${1:timer} = setTimeout(() => {\n\t\t$0\n\t}, ${2:300});\n};",
+    "group": "funkcje"
+   },
+   "imp:<name=util>:<file.=util.js>": {
+    "body": "import { <name> } from './<file>';",
     "group": "moduły"
    },
-   "exp:<name>": {
+   "impd:<name=App>:<file.=App.js>": {
+    "body": "import <name> from './<file>';",
+    "group": "moduły"
+   },
+   "impm:<file.=styles.css>": {
+    "body": "import './<file>';",
+    "group": "moduły"
+   },
+   "exp:<name=value>": {
     "body": "export const <name> = ${1:null};$0",
     "group": "moduły"
    },
-   "for-of:<item>:<list>": {
-    "body": "for (const <item> of <list>) {\n\t$0\n}",
-    "group": "pętle"
+   "for:<i=i>:<n=10>": {
+    "body": "for (let <i> = 0; <i> < <n>; <i>++) {\n\t$0\n}",
+    "group": "funkcje"
    },
-   "map:<list>": {
-    "body": "<list>.map((${1:x}) => ${2:x})$0",
-    "group": "pętle"
+   "of:<x=item>:<xs=items>": {
+    "body": "for (const <x> of <xs>) {\n\t$0\n}",
+    "group": "funkcje"
    },
-   "fetch:<url>": {
-    "body": "const res = await fetch(\"<url>\", { headers: { Accept: \"application/json\" } });\nif (!res.ok) throw new Error(`HTTP ${res.status}`);\nconst ${1:data} = await res.json();$0",
+   "map:<x=x>:<xs=items>": {
+    "body": "const ${1:result} = <xs>.map((<x>) => $0);",
+    "group": "funkcje"
+   },
+   "json:<name=data>": {
+    "body": "const <name> = await (await fetch(${1:'/api'})).json();",
+    "group": "funkcje"
+   },
+   "fetch:<url.=data.json>": {
+    "body": "const res = await fetch('<url>', { headers: { Accept: 'application/json' } });\nif (!res.ok) throw new Error(`HTTP ${res.status}`);\nconst ${1:data} = await res.json();$0",
     "group": "async"
    },
    "try": {
     "body": "try {\n\t$0\n} catch (${1:e}) {\n\tconsole.error(${1:e});\n}",
     "group": "async"
    },
-   "evt:<el>:<event>": {
-    "body": "<el>.addEventListener(\"<event>\", (${1:e}) => {\n\t$0\n});",
-    "group": "DOM"
-   },
-   "qs:<sel>": {
-    "body": "document.querySelector(\"<sel>\")$0",
-    "group": "DOM"
-   },
-   "test:<name>": {
-    "body": "test(\"<name>\", () => {\n\texpect(${1:actual}).toBe(${2:expected});\n});$0",
-    "group": "testy"
-   },
-   "log<msg>": {
-    "body": "console.log(\"<msg>\", ${1});$0",
-    "group": "testy"
-   },
-   "debounce:<name>": {
-    "body": "let ${1:timer};\nconst <name> = (...args) => {\n\tclearTimeout(${1:timer});\n\t${1:timer} = setTimeout(() => {\n\t\t$0\n\t}, ${2:300});\n};",
+   "on:<ev=click>:<el=el>": {
+    "body": "<el>.addEventListener('<ev>', (${1:e}) => {\n\t$0\n});",
     "group": "funkcje"
+   },
+   "qs:<name=app>": {
+    "body": "const <name> = document.querySelector('#<name>');",
+    "group": "funkcje"
+   },
+   "log:<v=value>": {
+    "body": "console.log('<v>:', <v>);",
+    "group": "funkcje"
+   },
+   "err:<msg=blad>": {
+    "body": "throw new Error('<msg>');",
+    "group": "funkcje"
+   },
+   "test:<name=add>": {
+    "body": "test('<name>', () => {\n\texpect(${1:actual}).toBe(${2:expected});\n});$0",
+    "group": "testy"
    }
   },
   "typescript": {
-   "fn:<name>": {
+   "fn:<name=run>": {
     "body": "function <name>(${1}) {\n\t$0\n}",
     "group": "ts"
    },
-   "afn:<name>": {
+   "afn:<name=load>": {
     "body": "async function <name>(${1}) {\n\t$0\n}",
     "group": "ts"
    },
-   "arr:<name>": {
+   "arr:<name=run>": {
     "body": "const <name> = (${1}) => {\n\t$0\n};",
     "group": "ts"
    },
-   "log:<v>": {
-    "body": "console.log('<v>:', <v>);",
+   "aarr:<name=load>": {
+    "body": "const <name> = async (${1}) => {\n\t$0\n};",
     "group": "ts"
    },
-   "err:<msg>": {
-    "body": "throw new Error('<msg>');",
-    "group": "ts"
-   },
-   "imp:<name>": {
-    "body": "import <name> from '${1:./module.js}';",
-    "group": "ts"
-   },
-   "impn:<names>": {
-    "body": "import { <names> } from '${1:./module.js}';",
-    "group": "ts"
-   },
-   "cls:<Name>": {
+   "cls:<Name=App>": {
     "body": "class <Name> {\n\tconstructor(${1}) {\n\t\t$0\n\t}\n}",
     "group": "ts"
    },
-   "ext:<Name>:<Base>": {
+   "ext:<Name=Dog>:<Base=Animal>": {
     "body": "class <Name> extends <Base> {\n\tconstructor(${1}) {\n\t\tsuper(${1});\n\t\t$0\n\t}\n}",
-    "group": "ts"
-   },
-   "for:<i>:<n>": {
-    "body": "for (let <i> = 0; <i> < <n>; <i>++) {\n\t$0\n}",
-    "group": "ts"
-   },
-   "of:<x>:<xs>": {
-    "body": "for (const <x> of <xs>) {\n\t$0\n}",
-    "group": "ts"
-   },
-   "map:<x>:<xs>": {
-    "body": "const ${1:result} = <xs>.map((<x>) => $0);",
-    "group": "ts"
-   },
-   "try": {
-    "body": "try {\n\t$0\n} catch (${1:e}) {\n\tconsole.error(${1});\n}",
-    "group": "ts"
-   },
-   "json:<name>": {
-    "body": "const <name> = await (await fetch(${1:'/api'})).json();",
-    "group": "ts"
-   },
-   "on:<ev>": {
-    "body": "${1:el}.addEventListener('<ev>', (e) => {\n\t$0\n});",
     "group": "ts"
    },
    "iife": {
     "body": "(() => {\n\t$0\n})();",
     "group": "ts"
    },
-   "test:<name>": {
-    "body": "test('<name>', () => {\n\t$0\n});",
+   "imp:<name=util>:<file.=util>": {
+    "body": "import { <name> } from './<file>';",
     "group": "ts"
    },
-   "rec:<K>:<V>": {
+   "impd:<name=App>:<file.=App>": {
+    "body": "import <name> from './<file>';",
+    "group": "ts"
+   },
+   "impm:<file.=styles.css>": {
+    "body": "import './<file>';",
+    "group": "ts"
+   },
+   "for:<i=i>:<n=10>": {
+    "body": "for (let <i> = 0; <i> < <n>; <i>++) {\n\t$0\n}",
+    "group": "ts"
+   },
+   "of:<x=item>:<xs=items>": {
+    "body": "for (const <x> of <xs>) {\n\t$0\n}",
+    "group": "ts"
+   },
+   "map:<x=x>:<xs=items>": {
+    "body": "const ${1:result} = <xs>.map((<x>) => $0);",
+    "group": "ts"
+   },
+   "json:<name=data>": {
+    "body": "const <name> = await (await fetch(${1:'/api'})).json();",
+    "group": "ts"
+   },
+   "fetch:<url.=data.json>": {
+    "body": "const res = await fetch('<url>', { headers: { Accept: 'application/json' } });\nif (!res.ok) throw new Error(`HTTP ${res.status}`);\nconst ${1:data} = (await res.json()) as ${2:unknown};$0",
+    "group": "ts"
+   },
+   "try": {
+    "body": "try {\n\t$0\n} catch (${1:e}) {\n\tconsole.error(${1});\n}",
+    "group": "ts"
+   },
+   "on:<ev=click>:<el=el>": {
+    "body": "<el>.addEventListener('<ev>', (${1:e}) => {\n\t$0\n});",
+    "group": "ts"
+   },
+   "log:<v=value>": {
+    "body": "console.log('<v>:', <v>);",
+    "group": "ts"
+   },
+   "err:<msg=blad>": {
+    "body": "throw new Error('<msg>');",
+    "group": "ts"
+   },
+   "test:<name=add>": {
+    "body": "test('<name>', () => {\n\texpect(${1:actual}).toBe(${2:expected});\n});$0",
+    "group": "ts"
+   },
+   "rec:<K=string>:<V=unknown>": {
     "body": "Record<<K>, <V>>",
     "group": "typy"
    },
-   "gen:<name>:<T>": {
+   "gen:<name=id>:<T=T>": {
     "body": "function <name><<T>>(${1:value}: <T>): <T> {\n\treturn ${1};\n}",
     "group": "typy"
    },
-   "iface:<Name>": {
+   "iface:<Name=Item>": {
     "body": "export interface <Name> {\n\t${1:id}: ${2:string};\n\t$0\n}",
     "group": "typy"
    },
-   "type:<Name>": {
+   "type:<Name=Id>": {
     "body": "export type <Name> = ${1:string} | ${2:number};$0",
     "group": "typy"
    },
-   "enum:<Name>": {
+   "enum:<Name=State>": {
     "body": "export enum <Name> {\n\t${1:A} = \"${1:A}\",\n\t$0\n}",
     "group": "typy"
    },
-   "react:<Name>": {
-    "body": "type <Name>Props = { ${1:title}: string };\n\nexport function <Name>({ ${1:title} }: <Name>Props) {\n\treturn <section><h2>{${1:title}}</h2>$0</section>;\n}",
-    "group": "komponenty"
-   },
-   "guard:<Name>": {
+   "guard:<Name=Item>": {
     "body": "export const is<Name> = (v: unknown): v is <Name> =>\n\ttypeof v === \"object\" && v !== null && \"${1:id}\" in v;$0",
     "group": "typy"
+   },
+   "react:<Name=Panel>": {
+    "body": "type <Name>Props = { ${1:title}: string };\n\nexport function <Name>({ ${1:title} }: <Name>Props) {\n\treturn <section><h2>{${1:title}}</h2>$0</section>;\n}",
+    "group": "komponenty"
    }
   },
   "kotlin": {
-   "val:<name>": {
+   "val:<name=value>": {
     "body": "val <name> = $0",
     "group": "kotlin"
    },
-   "lazy:<name>": {
+   "lazy:<name=value>": {
     "body": "private val <name> by lazy {\n\t$0\n}",
     "group": "kotlin"
    },
-   "dc:<Name>": {
-    "body": "data class <Name>(\n\tval ${1:id}: ${2:Long},\n\t$0\n)",
-    "group": "kotlin"
-   },
-   "obj:<Name>": {
+   "obj:<Name=Config>": {
     "body": "object <Name> {\n\t$0\n}",
-    "group": "kotlin"
-   },
-   "for:<x>:<xs>": {
-    "body": "for (<x> in <xs>) {\n\t$0\n}",
-    "group": "kotlin"
-   },
-   "logi:<tag>": {
-    "body": "android.util.Log.d(\"<tag>\", \"${1:msg}: \\$${2:value}\")",
     "group": "kotlin"
    },
    "main": {
     "body": "fun main(args: Array<String>) {\n\t$0\n}",
     "group": "kotlin"
    },
-   "test:<name>": {
-    "body": "@Test\nfun <name>() {\n\t$0\n}",
+   "pkg:<name.=com.example>": {
+    "body": "package <name>\n\n$0",
     "group": "kotlin"
    },
-   "data:<Name>": {
+   "imp:<name.=java.io.File>": {
+    "body": "import <name>",
+    "group": "kotlin"
+   },
+   "dc:<Name=User>": {
     "body": "data class <Name>(\n\tval ${1:id}: ${2:Long},\n\tval ${3:name}: String,\n)$0",
     "group": "typy"
    },
-   "sealed:<Name>": {
+   "sealed:<Name=State>": {
     "body": "sealed interface <Name> {\n\tdata object ${1:Loading} : <Name>\n\tdata class ${2:Ok}(val value: ${3:String}) : <Name>\n\t$0\n}",
     "group": "typy"
    },
-   "fn:<name>": {
+   "fn:<name=run>": {
     "body": "fun <name>(${1}): ${2:Unit} {\n\t$0\n}",
     "group": "funkcje"
    },
-   "ext:<Type>.<name>": {
+   "ext:<Type=String>.<name=trimmed>": {
     "body": "fun <Type>.<name>(${1}): ${2:Unit} {\n\t$0\n}",
     "group": "funkcje"
    },
-   "when:<x>": {
+   "for:<x=x>:<xs=items>": {
+    "body": "for (<x> in <xs>) {\n\t$0\n}",
+    "group": "kotlin"
+   },
+   "fori:<i=i>:<n=10>": {
+    "body": "for (<i> in 0 until <n>) {\n\t$0\n}",
+    "group": "kontrola"
+   },
+   "when:<x=x>": {
     "body": "when (<x>) {\n\t${1:a} -> $0\n\telse -> ${2:Unit}\n}",
     "group": "kontrola"
    },
-   "vm:<Name>": {
+   "vm:<Name=Main>": {
     "body": "class <Name>ViewModel : ViewModel() {\n\tprivate val _state = MutableStateFlow(${1:State()})\n\tval state = _state.asStateFlow()\n\n\tfun ${2:load}() {\n\t\tviewModelScope.launch {\n\t\t\t$0\n\t\t}\n\t}\n}",
     "group": "android"
    },
-   "log:<tag>": {
+   "log:<tag=TAG>": {
     "body": "Log.d(\"<tag>\", \"${1:msg}\")$0",
     "group": "android"
+   },
+   "test:<name=works>": {
+    "body": "@Test\nfun <name>() {\n\t$0\n}",
+    "group": "kotlin"
    }
   },
   "java": {
    "psvm": {
     "body": "public static void main(String[] args) {\n\t$0\n}",
-    "group": "java"
-   },
-   "sout:<v>": {
-    "body": "System.out.println(\"<v> = \" + <v>);",
-    "group": "java"
-   },
-   "imp:<pkg>": {
-    "body": "import <pkg>;",
-    "group": "java"
-   },
-   "cls:<Name>": {
-    "body": "public class <Name> {\n\t$0\n}",
-    "group": "java"
-   },
-   "fld:<Type>:<name>": {
-    "body": "private ${1:final }<Type> <name>;",
-    "group": "java"
-   },
-   "m:<name>": {
-    "body": "public ${1:void} <name>(${2}) {\n\t$0\n}",
-    "group": "java"
-   },
-   "for:<i>:<n>": {
-    "body": "for (int <i> = 0; <i> < <n>; <i>++) {\n\t$0\n}",
-    "group": "java"
-   },
-   "fe:<T>:<x>:<xs>": {
-    "body": "for (<T> <x> : <xs>) {\n\t$0\n}",
-    "group": "java"
-   },
-   "try": {
-    "body": "try {\n\t$0\n} catch (${1:Exception} e) {\n\te.printStackTrace();\n}",
-    "group": "java"
-   },
-   "twr:<T>:<r>": {
-    "body": "try (<T> <r> = ${1:open()}) {\n\t$0\n}",
-    "group": "java"
+    "group": "podstawy"
    },
    "main": {
     "body": "public static void main(String[] args) {\n\t$0\n}",
     "group": "podstawy"
    },
-   "rec:<Name>": {
+   "pkg:<name.=com.example>": {
+    "body": "package <name>;\n\n$0",
+    "group": "podstawy"
+   },
+   "imp:<name.=java.util.List>": {
+    "body": "import <name>;",
+    "group": "podstawy"
+   },
+   "cls:<Name=App>": {
+    "body": "public class <Name> {\n\t$0\n}",
+    "group": "podstawy"
+   },
+   "rec:<Name=User>": {
     "body": "public record <Name>(${1:int id}, ${2:String name}) {\n\t$0\n}",
     "group": "podstawy"
    },
-   "test:<name>": {
+   "fld:<Type=String>:<name=name>": {
+    "body": "private ${1:final }<Type> <name>;",
+    "group": "podstawy"
+   },
+   "m:<name=run>": {
+    "body": "public ${1:void} <name>(${2}) {\n\t$0\n}",
+    "group": "podstawy"
+   },
+   "for:<i=i>:<n=10>": {
+    "body": "for (int <i> = 0; <i> < <n>; <i>++) {\n\t$0\n}",
+    "group": "podstawy"
+   },
+   "fe:<T=String>:<x=x>:<xs=items>": {
+    "body": "for (<T> <x> : <xs>) {\n\t$0\n}",
+    "group": "podstawy"
+   },
+   "try": {
+    "body": "try {\n\t$0\n} catch (${1:Exception} e) {\n\te.printStackTrace();\n}",
+    "group": "podstawy"
+   },
+   "twr:<T=InputStream>:<r=in>": {
+    "body": "try (<T> <r> = ${1:open()}) {\n\t$0\n}",
+    "group": "podstawy"
+   },
+   "sout:<v=value>": {
+    "body": "System.out.println(\"<v> = \" + <v>);",
+    "group": "podstawy"
+   },
+   "test:<name=works>": {
     "body": "@Test\nvoid <name>() {\n\t$0\n}",
     "group": "testy"
-   },
-   "imp:<fqcn>": {
-    "body": "import <fqcn>;$0",
-    "group": "podstawy"
    }
   },
   "python": {
-   "cls:<Name>": {
-    "body": "class <Name>:\n\tdef __init__(self${1}):\n\t\t${0:pass}",
-    "group": "python"
-   },
-   "imp:<mod>": {
-    "body": "import <mod>",
-    "group": "python"
-   },
-   "from:<mod>:<name>": {
-    "body": "from <mod> import <name>",
-    "group": "python"
-   },
-   "for:<x>:<xs>": {
-    "body": "for <x> in <xs>:\n\t$0",
-    "group": "python"
-   },
-   "with:<f>": {
-    "body": "with open(${1:path}, '${2:r}', encoding='utf-8') as <f>:\n\t$0",
-    "group": "python"
-   },
-   "try": {
-    "body": "try:\n\t$0\nexcept ${1:Exception} as e:\n\t${2:raise}",
-    "group": "python"
-   },
-   "log:<v>": {
-    "body": "print(f'{<v>=}')",
-    "group": "python"
-   },
-   "def:<name>": {
-    "body": "def <name>(${1:arg}):\n\t\"\"\"${2:Opis}\"\"\"\n\t$0",
-    "group": "funkcje"
-   },
-   "dc:<Name>": {
-    "body": "@dataclass(frozen=True)\nclass <Name>:\n\t${1:id}: ${2:int}\n\t$0",
-    "group": "klasy"
-   },
    "main": {
     "body": "def main() -> None:\n\t$0\n\n\nif __name__ == \"__main__\":\n\tmain()",
     "group": "podstawy"
    },
-   "with:<path>": {
-    "body": "with open(\"<path>\", encoding=\"utf-8\") as ${1:f}:\n\t$0",
+   "def:<name=run>": {
+    "body": "def <name>(${1:arg}):\n\t\"\"\"${2:Opis}\"\"\"\n\t$0",
+    "group": "funkcje"
+   },
+   "cls:<Name=App>": {
+    "body": "class <Name>:\n\tdef __init__(self${1}):\n\t\t${0:pass}",
+    "group": "podstawy"
+   },
+   "dc:<Name=User>": {
+    "body": "@dataclass(frozen=True)\nclass <Name>:\n\t${1:id}: ${2:int}\n\t$0",
+    "group": "klasy"
+   },
+   "imp:<mod.=os.path>": {
+    "body": "import <mod>",
+    "group": "podstawy"
+   },
+   "from:<mod.=pathlib>:<name=Path>": {
+    "body": "from <mod> import <name>",
+    "group": "podstawy"
+   },
+   "for:<x=x>:<xs=items>": {
+    "body": "for <x> in <xs>:\n\t$0",
+    "group": "podstawy"
+   },
+   "with:<file.=data.txt>:<f=f>": {
+    "body": "with open(\"<file>\", encoding=\"utf-8\") as <f>:\n\t$0",
+    "group": "podstawy"
+   },
+   "withw:<file.=data.txt>:<f=f>": {
+    "body": "with open(\"<file>\", \"w\", encoding=\"utf-8\") as <f>:\n\t$0",
+    "group": "podstawy"
+   },
+   "try": {
+    "body": "try:\n\t$0\nexcept ${1:Exception} as e:\n\t${2:raise}",
+    "group": "podstawy"
+   },
+   "log:<v=value>": {
+    "body": "print(f'{<v>=}')",
     "group": "podstawy"
    }
   },
   "shellscript": {
+   "sh": {
+    "body": "#!/usr/bin/env bash\nset -euo pipefail\n\n$0",
+    "group": "skrypty"
+   },
    "shp": {
     "body": "#!/bin/sh\nset -eu\n\n$0",
-    "group": "sh"
+    "group": "skrypty"
    },
-   "if:<var>": {
+   "if:<var=name>": {
     "body": "if [ -n \"$<var>\" ]; then\n\t$0\nfi",
-    "group": "sh"
+    "group": "skrypty"
    },
-   "for:<x>": {
+   "for:<x=x>": {
     "body": "for <x> in ${1:*}; do\n\t$0\ndone",
-    "group": "sh"
+    "group": "skrypty"
    },
-   "case:<var>": {
+   "for-f:<ext.=txt>": {
+    "body": "for ${1:f} in *.<ext>; do\n\t[ -e \"\\$${1:f}\" ] || continue\n\t$0\ndone",
+    "group": "skrypty"
+   },
+   "case:<var=name>": {
     "body": "case \"$<var>\" in\n\t${1:a}) $0 ;;\n\t*) ;;\nesac",
-    "group": "sh"
+    "group": "skrypty"
+   },
+   "fn:<name=run>": {
+    "body": "<name>() {\n\tlocal ${1:arg}=\"\\$1\"\n\t$0\n}",
+    "group": "skrypty"
+   },
+   "src:<file.=lib.sh>": {
+    "body": ". \"$(dirname \"\\$0\")/<file>\"",
+    "group": "skrypty"
    },
    "die": {
     "body": "die() { echo \"$*\" >&2; exit 1; }",
-    "group": "sh"
-   },
-   "sh": {
-    "body": "#!/usr/bin/env bash\nset -euo pipefail\n\n$0",
     "group": "skrypty"
    },
    "usage": {
     "body": "[ \"\\$#\" -ge ${1:1} ] || { echo \"Użycie: \\$0 ${2:arg}\" >&2; exit 2; }$0",
     "group": "skrypty"
-   },
-   "for-f:<glob>": {
-    "body": "for ${1:f} in <glob>; do\n\t[ -e \"\\$${1:f}\" ] || continue\n\t$0\ndone",
-    "group": "skrypty"
-   },
-   "fn:<name>": {
-    "body": "<name>() {\n\tlocal ${1:arg}=\"\\$1\"\n\t$0\n}",
-    "group": "skrypty"
    }
   },
   "sql": {
-   "upd:<table>": {
-    "body": "UPDATE <table>\nSET ${1:kolumna} = ${2:wartość}\nWHERE ${3:id} = ${4:1};",
-    "group": "sql"
-   },
-   "crt:<table>": {
-    "body": "CREATE TABLE <table> (\n\tid INTEGER PRIMARY KEY,\n\t$0\n);",
-    "group": "sql"
-   },
-   "join:<t>": {
-    "body": "JOIN <t> ON <t>.${1:id} = ${2:a}.${3:fk_id}",
-    "group": "sql"
-   },
-   "sel:<table>": {
+   "sel:<table=users>": {
     "body": "SELECT ${1:*}\nFROM <table>\nWHERE ${2:id} = ${3:1}\nORDER BY ${4:id} DESC\nLIMIT ${5:50};$0",
     "group": "zapytania"
    },
-   "ins:<table>": {
+   "ins:<table=users>": {
     "body": "INSERT INTO <table> (${1:col})\nVALUES (${2:val})\nRETURNING ${3:id};$0",
     "group": "zapytania"
    },
-   "cte:<name>": {
+   "upd:<table=users>": {
+    "body": "UPDATE <table>\nSET ${1:kolumna} = ${2:wartość}\nWHERE ${3:id} = ${4:1};",
+    "group": "zapytania"
+   },
+   "cte:<name=recent>": {
     "body": "WITH <name> AS (\n\tSELECT ${1:*} FROM ${2:t}\n)\nSELECT * FROM <name>$0;",
     "group": "zapytania"
    },
-   "idx:<table>:<col>": {
+   "join:<t=orders>": {
+    "body": "JOIN <t> ON <t>.${1:id} = ${2:a}.${3:fk_id}",
+    "group": "zapytania"
+   },
+   "crt:<table=users>": {
+    "body": "CREATE TABLE <table> (\n\tid INTEGER PRIMARY KEY,\n\t$0\n);",
+    "group": "zapytania"
+   },
+   "idx:<table=users>:<col=email>": {
     "body": "CREATE INDEX idx_<table>_<col> ON <table> (<col>);$0",
     "group": "schemat"
    }
   },
   "markdown": {
-   "link": {
-    "body": "[${1:tekst}](${2:https://})",
-    "group": "md"
+   "link:<url.=example.com>": {
+    "body": "[${1:tekst}](https://<url>)",
+    "group": "dokument"
    },
-   "img": {
-    "body": "![${1:opis}](${2:obraz.png})",
-    "group": "md"
+   "img:<file.=obraz.png>": {
+    "body": "![${1:opis}](<file>)",
+    "group": "dokument"
    },
    "task": {
     "body": "- [ ] $0",
-    "group": "md"
-   },
-   "det:<title>": {
-    "body": "<details>\n<summary><title></summary>\n\n$0\n\n</details>",
-    "group": "md"
-   },
-   "fm": {
-    "body": "---\ntitle: ${1:Tytuł}\ndate: ${2:2026-12-20}\ntags: [${3}]\n---\n\n$0",
-    "group": "dokument"
-   },
-   "link:<text>": {
-    "body": "[<text>](${1:https://})$0",
-    "group": "dokument"
-   },
-   "code:<lang>": {
-    "body": "```<lang>\n$0\n```",
     "group": "dokument"
    },
    "chk": {
     "body": "- [ ] ${1:zadanie}\n- [ ] ${2}\n- [ ] ${3}$0",
     "group": "dokument"
    },
-   "tbl:<a>:<b>": {
+   "det:<title=Info>": {
+    "body": "<details>\n<summary><title></summary>\n\n$0\n\n</details>",
+    "group": "dokument"
+   },
+   "code:<lang=js>": {
+    "body": "```<lang>\n$0\n```",
+    "group": "dokument"
+   },
+   "tbl:<a=A>:<b=B>": {
     "body": "| <a> | <b> |\n| --- | --- |\n| ${1} | ${2} |$0",
+    "group": "dokument"
+   },
+   "fm": {
+    "body": "---\ntitle: ${1:Tytuł}\ndate: ${2:2026-12-20}\ntags: [${3}]\n---\n\n$0",
     "group": "dokument"
    }
   },
   "smali": {
-   "mth:<name>": {
+   "mth:<name=run>": {
     "body": ".method public <name>()V\n\t.registers ${1:1}\n\n\t$0\n\n\treturn-void\n.end method",
     "group": "smali"
    },
-   "str:<r>": {
+   "str:<r=v0>": {
     "body": "const-string <r>, \"${1:tekst}\"",
     "group": "smali"
    },
-   "field:<name>:<type>": {
+   "field:<name=value>:<type=I>": {
     "body": ".field private <name>:<type>$0",
-    "group": "pola"
+    "group": "smali"
    },
-   "log:<tag>": {
+   "log:<tag=TAG>": {
     "body": "const-string v0, \"<tag>\"\nconst-string v1, \"${1:msg}\"\ninvoke-static {v0, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I$0",
-    "group": "pola"
+    "group": "smali"
    }
   }
  }

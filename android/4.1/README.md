@@ -17,6 +17,9 @@ Baza: Release v4.0.0. Zakres: `progress/current.json`.
 
   Gdy pasuje kilka skrótów, wygrywa ten z dłuższym stałym tekstem. Dopasowanie w Kotlinie bez regexów, z limitem kroków.
 - **SNIP-PREVIEW** – pole przykładu w edytorze snippetu i bloku: podgląd pokazuje prawdziwe rozwinięcie i wartości zmiennych; wcięcia z ustawień edytora.
+- **SNIP-HELP, SNIP-TRY** – opis pól przeniesiony z formularza do pomocy (`pages/languages.html#emmet-body`, `#block-body`), ikona pomocy na pasku; pole „Wypróbuj” zawsze widoczne.
+- **SNIP-LIB** – Snippet Library 1.3 na nowym zapisie skrótów. W aplikacji 4 skróty z `<x=…>` i `<x.>` nie działają, więc wersja 1.3 wymaga 4.1. Silnik: `styleFields` (`$0`, pola w cudzysłowie w CSS), JSX z ` />`.
+- **TAB-WIDTH** – `textops/TabWidth.kt`: `TabStopSpan` na całym tekście, tylko gdy jest w nim tabulator; szerokość bez zawijania liczy tabulatory (`LineIndex.tabs`).
 - **Łatka** – `apply.py` bez jednorazowych kroków wydania 4 (są w bazie); zostaje kontrola nieużywanych zasobów (`check_resources`).
 
 ## APK testowy

@@ -1,7 +1,7 @@
 {
  "last_commit": "fb7a5da",
  "current_commit": "",
- "progress": 80,
+ "progress": 44,
  "step_1": {
   "desc": "UPD-AUTO: sprawdzić na telefonie, że w trybie „Automatycznie” aktualizacja z 4 do 4.1 instaluje się bez okna systemu (UPDATE_PACKAGES_WITHOUT_USER_ACTION jest od 4)",
   "done": false,
@@ -30,5 +30,25 @@
   "done": true,
   "source": "owner 2026-12-24",
   "evidence": "Revyl, punkty 2–4 (2026-12-24)"
+ },
+ "step_6": {
+  "desc": "SNIP-HELP: opis pól z edytora snippetu i bloku przeniesiony do pomocy, otwieranej ikoną na pasku tego ekranu",
+  "done": false,
+  "source": "owner 2026-12-24"
+ },
+ "step_7": {
+  "desc": "SNIP-TRY: etykieta „Wypróbuj”, pole zawsze widoczne, także przy skrócie bez zmiennych",
+  "done": false,
+  "source": "owner 2026-12-24"
+ },
+ "step_8": {
+  "desc": "SNIP-LIB: Snippet Library 1.3 na nowym zapisie skrótów (wartości domyślne, nazwy plików z kropkami, bez powtórzeń); silnik: $0 i pola w cudzysłowie w CSS, domknięte znaczniki w JSX",
+  "done": false,
+  "source": "owner 2026-12-24"
+ },
+ "step_9": {
+  "desc": "TAB-WIDTH: tabulator w edytorze i podglądach ma szerokość wcięcia z ustawień (1–9 znaków), dotąd stałą z systemu",
+  "done": false,
+  "source": "owner 2026-12-24"
  }
 }

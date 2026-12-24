@@ -10,7 +10,7 @@
     "body": "div.dummy>p{${1:placeholder}}",
     "group": "placeholder"
    },
-   "dummy:<name>": {
+   "dummy:<name=box>": {
     "body": "div.<name>>p{${0}}",
     "group": "placeholder"
    },

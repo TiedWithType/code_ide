@@ -111,6 +111,7 @@ object EditorController {
         }
         Document.setUndoLevel(int(p.getString("undoLevel", null), 100))
         a.tabCharacter = com.code.ide.textops.Indents.unit(p)
+        a.textEditor.tabSize = com.code.ide.textops.Indents.size(p)
         a.actionBar?.apply {
             setDisplayShowHomeEnabled(false)
             setDisplayShowTitleEnabled(false)

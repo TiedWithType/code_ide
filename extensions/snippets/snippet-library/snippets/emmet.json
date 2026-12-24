@@ -3,11 +3,9 @@
   "html": [
    "klocki",
    "sekcje",
-   "formularz",
+   "formularze",
    "dane",
    "strony",
-   "szkielety",
-   "formularze",
    "struktury"
   ],
   "css": [
@@ -29,28 +27,60 @@
  },
  "snippets": {
   "html": {
-   "css": {
-    "body": "link[rel=stylesheet href=${1:style.css}]",
+   "css:<file.=style.css>": {
+    "body": "link[rel=stylesheet href=<file>]",
     "group": "klocki"
    },
-   "jsm": {
-    "body": "script[type=module src=${1:main.js}]",
+   "js:<file.=main.js>": {
+    "body": "script[src=<file> defer]",
     "group": "klocki"
    },
-   "btn:<label>": {
+   "jsm:<file.=main.js>": {
+    "body": "script[type=module src=<file>]",
+    "group": "klocki"
+   },
+   "favicon:<file.=favicon.svg>": {
+    "body": "link[rel=icon href=<file>]",
+    "group": "klocki"
+   },
+   "preload:<file.=font.woff2>:<as=font>": {
+    "body": "link[rel=preload href=<file> as=<as> crossorigin]",
+    "group": "klocki"
+   },
+   "img:<file.=obraz.webp>": {
+    "body": "img[src=<file> alt=\"${1:Opis}\" loading=lazy]",
+    "group": "klocki"
+   },
+   "picture:<name=obraz>": {
+    "body": "picture>source[srcset=<name>.avif type=image/avif]+source[srcset=<name>.webp type=image/webp]+img[src=<name>.jpg alt=\"${1:Opis}\" loading=lazy decoding=async]",
+    "group": "klocki"
+   },
+   "video:<file.=film.mp4>": {
+    "body": "video[src=<file> controls preload=metadata]",
+    "group": "klocki"
+   },
+   "ext:<host.=example.com>": {
+    "body": "a[href=https://<host> target=_blank rel=noopener]{<host>}",
+    "group": "klocki"
+   },
+   "btn:<label=Zapisz>": {
     "body": "button.btn[type=button]{<label>}",
     "group": "klocki"
    },
-   "img:<alt>": {
-    "body": "img[src=${1:obraz.webp} alt=<alt> loading=lazy]",
-    "group": "klocki"
-   },
-   "ico:<name>": {
+   "ico:<name=menu>": {
     "body": "svg.icon[aria-hidden=true]>use[href=#<name>]",
     "group": "klocki"
    },
+   "hdr-nav:<n=3>": {
+    "body": "header.site>a.logo[href=/]{${1:Logo}}+nav>ul>li*<n>>a[href=#]{Link $}",
+    "group": "strony"
+   },
    "hdr": {
-    "body": "header.site>a.logo[href=/]{${1:Logo}}+nav>ul>li*3>a[href=#]{Link $}",
+    "body": "hdr-nav:3",
+    "group": "sekcje"
+   },
+   "nav:<n=4>": {
+    "body": "nav>ul>li*<n>>a[href=#]{Link $}",
     "group": "sekcje"
    },
    "sec": {
@@ -61,80 +91,28 @@
     "body": "article.card>img.card-img[src=${1} alt=]+div.card-body>h3{${2:Tytuł}}+p{${3:Opis}}+a.btn[href=#]{Więcej}",
     "group": "sekcje"
    },
-   "cards:<n>": {
+   "cards:<n=3>": {
     "body": "section.cards>card*<n>",
     "group": "sekcje"
    },
-   "hero:<title>": {
+   "hero:<title=Witaj>": {
     "body": "section.hero>h1{<title>}+p.lead{${1:Podtytuł}}+btn-ok",
     "group": "sekcje"
    },
-   "grid:<n>": {
+   "grid:<n=6>": {
     "body": "div.grid>div.cell*<n>{$}",
     "group": "sekcje"
    },
-   "nav:<n>": {
-    "body": "nav>ul>li*<n>>a[href=#]{Link $}",
-    "group": "sekcje"
-   },
-   "fld:<name>": {
-    "body": "div.field>label[for=<name>]{<name>}+input#<name>[name=<name> type=${1:text}]",
-    "group": "formularz"
-   },
-   "login": {
-    "body": "form.login[method=post action=${1:/login}]>fld-mail+fld-pass+btn-ok",
-    "group": "formularz"
-   },
-   "contact": {
-    "body": "form.contact[method=post]>fld-mail+div.field>label[for=msg]{Wiadomość}+textarea#msg[name=msg rows=5]^btn-ok",
-    "group": "formularz"
-   },
-   "ul:<n>": {
-    "body": "ul>li*<n>{${1:Element}}",
-    "group": "dane"
-   },
-   "ol:<n>": {
-    "body": "ol>li*<n>{${1:Krok}}",
-    "group": "dane"
-   },
-   "tbl:<cols>x<rows>": {
-    "body": "table>thead>tr>th*<cols>{Kol $}^^tbody>tr*<rows>>td*<cols>",
-    "group": "dane"
-   },
-   "page:<title>": {
-    "body": "!!!+html[lang=pl]>(head>meta[charset=UTF-8]+meta:vp+title{<title>}+css)+(body>hdr+main>sec+ftr+jsm)",
-    "group": "strony"
-   },
-   "landing:<title>": {
-    "body": "!!!+html[lang=pl]>(head>meta[charset=UTF-8]+meta:vp+title{<title>}+css)+(body>hdr+main>hero:Witaj+cards:3+sec^ftr+jsm)",
-    "group": "strony"
-   },
-   "auth": {
-    "body": "main.auth>h1{${1:Zaloguj się}}+login+p>a[href=#]{Nie pamiętasz hasła?}",
-    "group": "strony"
-   },
-   "shell:<title>": {
-    "body": "html[lang=pl]>(head>meta[charset=utf-8]+meta:vp+title{<title>}+link[rel=stylesheet href=${1:style.css}])+body>hdr-nav:3+main>h1{<title>}+p.lead{${2:Opis strony}}^ftr",
-    "group": "szkielety"
-   },
-   "hdr-nav:<n>": {
-    "body": "header.site>a.logo[href=/]{${1:Logo}}+nav>ul>li*<n>>a[href=#]{Link $}",
-    "group": "szkielety"
+   "grid:<cols=3>x<rows=2>": {
+    "body": "div.grid>div.row*<rows>>div.cell*<cols>{$}",
+    "group": "struktury"
    },
    "ftr": {
     "body": "footer.site>p{© ${1:2026} ${2:Firma}}+nav.legal>a[href=/prywatnosc]{Prywatność}+a[href=/regulamin]{Regulamin}",
-    "group": "szkielety"
+    "group": "strony"
    },
-   "og:<title>": {
-    "body": "meta[property=og:title content=<title>]+meta[property=og:type content=website]+meta[property=og:image content=${1:/og.png}]+meta[name=description content=${2:Opis}]",
-    "group": "szkielety"
-   },
-   "fld:<name>:<type>": {
+   "fld:<name=email>:<type=text>": {
     "body": "div.field>label[for=<name>]{<name>}+input#<name>[name=<name> type=<type> required]",
-    "group": "formularze"
-   },
-   "fld-id": {
-    "body": "div.field>label[for=${1:id}]{${2:Etykieta}}+input[id=${1:id} name=${1:id}]",
     "group": "formularze"
    },
    "fld-mail": {
@@ -149,65 +127,93 @@
     "body": "button.btn.btn-primary[type=submit]{${1:Zapisz}}",
     "group": "formularze"
    },
-   "form-login": {
-    "body": "form.login[action=${1:/login} method=post]>h2{Logowanie}+fld-mail+fld-pass+btn-ok",
-    "group": "formularze"
-   },
-   "sel:<name>:<n>": {
+   "sel:<name=kraj>:<n=3>": {
     "body": "div.field>label[for=<name>]{<name>}+select#<name>[name=<name>]>option[value=$]{Opcja $}*<n>",
     "group": "formularze"
    },
-   "tabs:<n>": {
-    "body": "div.tabs>div[role=tablist]>button[role=tab aria-selected=false]{Karta $}*<n>^div.panels>div[role=tabpanel]{${1:Treść $}}*<n>",
-    "group": "struktury"
+   "login:<action=login>": {
+    "body": "form.login[action=/<action> method=post]>h2{Logowanie}+fld-mail+fld-pass+btn-ok",
+    "group": "formularze"
    },
-   "grid:<cols>x<rows>": {
-    "body": "div.grid>(div.row>div.cell{$})*<rows>",
-    "group": "struktury"
+   "contact": {
+    "body": "form.contact[method=post]>fld-mail+div.field>label[for=msg]{Wiadomość}+textarea#msg[name=msg rows=5]^btn-ok",
+    "group": "formularze"
    },
-   "dl:<n>": {
+   "ul:<n=3>": {
+    "body": "ul>li*<n>{${1:Element}}",
+    "group": "dane"
+   },
+   "ol:<n=3>": {
+    "body": "ol>li*<n>{${1:Krok}}",
+    "group": "dane"
+   },
+   "dl:<n=3>": {
     "body": "dl>(dt{${1:Termin}}+dd{${2:Opis}})*<n>",
     "group": "struktury"
    },
-   "picture": {
-    "body": "picture>source[srcset=${1:a.avif} type=image/avif]+source[srcset=${2:a.webp} type=image/webp]+img[src=${3:a.jpg} alt=${4} loading=lazy decoding=async]",
+   "tbl:<cols=3>x<rows=2>": {
+    "body": "table>thead>tr>th*<cols>{Kol $}^^tbody>tr*<rows>>td*<cols>",
+    "group": "dane"
+   },
+   "tabs:<n=3>": {
+    "body": "div.tabs>div[role=tablist]>button[role=tab aria-selected=false]{Karta $}*<n>^div.panels>div[role=tabpanel]{Treść $}*<n>",
     "group": "struktury"
    },
-   "dlg:<title>": {
-    "body": "dialog[id=${1:dlg}]>form[method=dialog]>h2{<title>}+p{${2:Treść}}+menu>button[value=cancel]{Anuluj}+button[value=ok]{OK}",
-    "group": "struktury"
-   },
-   "crumbs:<n>": {
+   "crumbs:<n=3>": {
     "body": "nav[aria-label=Okruszki]>ol>li*<n>>a[href=${1:#}]{Poziom $}",
     "group": "struktury"
    },
-   "wc:<tag>": {
+   "dlg:<title=Pytanie>": {
+    "body": "dialog[id=${1:dlg}]>form[method=dialog]>h2{<title>}+p{${2:Treść}}+menu>button[value=cancel]{Anuluj}+button[value=ok]{OK}",
+    "group": "struktury"
+   },
+   "wc:<tag=my-card>": {
     "body": "div[data-component=<tag> data-state=${1:idle}]>slot[name=header]+slot",
     "group": "struktury"
    },
-   "px:<id>": {
+   "px:<id=1>": {
     "body": "noscript>img[src=${1:/px.gif} alt= width=1 height=1 data-id=<id>]",
     "group": "struktury"
+   },
+   "page:<title=Strona>": {
+    "body": "!!!+html[lang=pl]>(head>meta[charset=UTF-8]+meta:vp+title{<title>}+css:style.css)+(body>hdr+main>sec^ftr+jsm:main.js)",
+    "group": "strony"
+   },
+   "landing:<title=Strona>": {
+    "body": "!!!+html[lang=pl]>(head>meta[charset=UTF-8]+meta:vp+title{<title>}+css:style.css)+(body>hdr+main>hero:Witaj+cards:3+sec^ftr+jsm:main.js)",
+    "group": "strony"
+   },
+   "auth": {
+    "body": "main.auth>h1{${1:Zaloguj się}}+login:login+p>a[href=#]{Nie pamiętasz hasła?}",
+    "group": "strony"
+   },
+   "shell:<title=Strona>": {
+    "body": "html[lang=pl]>(head>meta[charset=utf-8]+meta:vp+title{<title>}+css:style.css)+body>hdr-nav:3+main>h1{<title>}+p.lead{${1:Opis strony}}^ftr",
+    "group": "strony"
+   },
+   "og:<title=Strona>:<image.=og.png>": {
+    "body": "meta[property=og:title content=<title>]+meta[property=og:type content=website]+meta[property=og:image content=/<image>]+meta[name=description content=\"${1:Opis}\"]",
+    "group": "strony"
    }
   },
   "css": {
-   "m:<v>": {
+   "m:<v=16>": {
     "body": "margin: <v>px;",
     "group": "emmet"
    },
-   "p:<v>": {
+   "p:<v=16>": {
     "body": "padding: <v>px;",
     "group": "emmet"
    },
-   "pad-<y>-<x>": {
+   "pad-<y=8>-<x=16>": {
     "body": "padding: <y>px <x>px;",
     "group": "emmet"
    },
-   "gap:<v>": {
+   "gap:<v=16>": {
     "body": "gap: <v>px;",
     "group": "emmet"
    },
-   "fz:<v>": {
+   "fz:<v=1>": {
     "body": "font-size: <v>rem;",
     "group": "emmet"
    },
@@ -219,23 +225,23 @@
     "body": "position: absolute;\ninset: 0;",
     "group": "układ"
    },
-   "stack:<gap>": {
+   "stack:<gap=12>": {
     "body": "display: flex;\nflex-direction: column;\ngap: <gap>px;",
     "group": "układ"
    },
-   "auto:<min>": {
+   "auto:<min=240>": {
     "body": "display: grid;\ngrid-template-columns: repeat(auto-fit, minmax(<min>px, 1fr));\ngap: ${1:16}px;",
     "group": "układ"
    },
-   "aspect:<w>-<h>": {
+   "aspect:<w=16>-<h=9>": {
     "body": "aspect-ratio: <w> / <h>;\nobject-fit: cover;",
     "group": "układ"
    },
-   "sticky:<top>": {
+   "sticky:<top=0>": {
     "body": "position: sticky;\ntop: <top>px;\nz-index: ${1:10};",
     "group": "układ"
    },
-   "fluid:<min>-<max>": {
+   "fluid:<min=1>-<max=2>": {
     "body": "font-size: clamp(<min>rem, ${1:4}vw, <max>rem);",
     "group": "typografia"
    },
@@ -243,7 +249,7 @@
     "body": "overflow: hidden;\ntext-overflow: ellipsis;\nwhite-space: nowrap;",
     "group": "typografia"
    },
-   "clamp:<n>": {
+   "clamp:<n=3>": {
     "body": "display: -webkit-box;\n-webkit-line-clamp: <n>;\n-webkit-box-orient: vertical;\noverflow: hidden;",
     "group": "typografia"
    },
@@ -251,11 +257,15 @@
     "body": "position: absolute;\nwidth: 1px;\nheight: 1px;\nmargin: -1px;\noverflow: hidden;\nclip: rect(0 0 0 0);\nwhite-space: nowrap;",
     "group": "typografia"
    },
-   "shadow:<y>-<blur>": {
+   "face:<name=Inter>:<file.=inter.woff2>": {
+    "body": "@font-face {\n\tfont-family: '<name>';\n\tsrc: url('<file>');\n\tfont-display: swap;\n}",
+    "group": "typografia"
+   },
+   "shadow:<y=4>-<blur=16>": {
     "body": "box-shadow: 0 <y>px <blur>px rgb(0 0 0 / ${1:.25});",
     "group": "efekty"
    },
-   "tr:<prop>": {
+   "tr:<prop=opacity>": {
     "body": "transition: <prop> ${1:200}ms ${2:cubic-bezier(.2,.8,.2,1)};",
     "group": "efekty"
    },
@@ -263,53 +273,65 @@
     "body": "background: rgb(255 255 255 / .08);\nbackdrop-filter: blur(${1:12}px);\nborder: 1px solid rgb(255 255 255 / .12);",
     "group": "efekty"
    },
-   "cv:<name>": {
+   "bg:<file.=tlo.webp>": {
+    "body": "background: url('<file>') center / cover no-repeat;",
+    "group": "efekty"
+   },
+   "cv:<name=accent>": {
     "body": "color: var(--<name>, ${1:#6d5efc});",
     "group": "zmienne"
    },
-   "mq:<w>": {
+   "mq:<w=768>": {
     "body": "@media (min-width: <w>px) {\n\t$0\n}",
     "group": "zmienne"
    }
   },
   "scss": {
-   "mix:<name>": {
+   "mix:<name=box>": {
     "body": "@mixin <name>($${1:arg}) {\n\t$0\n}",
     "group": "scss"
    },
-   "inc:<name>": {
+   "inc:<name=box>": {
     "body": "@include <name>(${1});",
     "group": "scss"
    },
-   "each:<list>": {
+   "each:<list=list>": {
     "body": "@each $${1:item} in <list> {\n\t.#{$${1:item}} { $0 }\n}",
+    "group": "scss"
+   },
+   "use:<file.=vars>": {
+    "body": "@use '<file>' as ${1:*};",
     "group": "scss"
    }
   },
   "jsx": {
-   "btn:<label>": {
+   "btn:<label=Zapisz>": {
     "body": "button.btn[type=button onClick={${1:onClick}}]{<label>}",
     "group": "komponenty"
    },
-   "comp:<Name>": {
+   "comp:<Name=Panel>": {
     "body": "section.<Name>>h2{${1:Tytuł}}+div.body{{children}}",
     "group": "komponenty"
    },
-   "ul:<n>": {
+   "ul:<n=3>": {
     "body": "ul>li[key=$]*<n>{Element $}",
     "group": "komponenty"
    },
-   "fld:<name>": {
-    "body": "label{<name>}+input#<name>[name=<name> value={${1:value}} onChange={${2:onChange}}]",
+   "fld:<name=email>": {
+    "body": "label[for=<name>]{<name>}+input#<name>[name=<name> value={${1:value}} onChange={${2:onChange}}]",
+    "group": "komponenty"
+   },
+   "img:<file.=logo.svg>": {
+    "body": "img[src=/<file> alt=\"${1:Opis}\"]",
     "group": "komponenty"
    }
   },
   "xml": {
-   "node:<name>": {
+   "node:<name=item>": {
     "body": "<name>[id=${1}]>name{${2}}+value{${3}}",
     "group": "xml"
    },
-   "res:<name>": {
+   "res:<name=app_name>": {
     "body": "string[name=<name>]{${1:Tekst}}",
     "group": "xml"
    }
