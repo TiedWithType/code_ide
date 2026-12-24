@@ -26,6 +26,6 @@
 25|ok|3.5.0|COMPAT|Rozszerzenia i eksport bez sekcji „Zaimportowane wcześniej”; eksport motywu z czcionką z rozszerzenia działa
 26|ok|3.5.0|HELP|Pomoc: skróty jako lista z jednym znakiem na cały skrót, klawisze nie stykają się między wierszami; odstępy nagłówków i list; tekst przewija się tylko w pionie
 27|ok|3.5.0|HELP|Pomoc: dolny pasek ma ikony na każdej stronie, także w Licenses; „New in 3.5.0”, wersja 3.5.0 w nagłówku; odnośnik Preview na stronie Editor
-28|n|3.5.0|KEYS|Głośniej (jako Ctrl) + tab z paska dodatkowych klawiszy: następna karta; długie naciśnięcie tab → Shift+Tab: cofa wcięcie, z trzymanym Głośniej – poprzednia karta; to samo z Tab klawiatury ekranowej i fizycznej
+28|ok|3.5.0|KEYS|Głośniej (jako Ctrl) + tab z paska dodatkowych klawiszy: następna karta; długie naciśnięcie tab → Shift+Tab: cofa wcięcie, z trzymanym Głośniej – poprzednia karta; to samo z Tab klawiatury ekranowej i fizycznej
 29|ok|3.5.0|NOTICE|Klawisz 1× (i Usuń powtórzone linie w menu): „Usunięto 3 powtórzone linie” albo „Brak powtórzonych linii”
 30|ok|3.5.0|KEYS|Przewijanie paska dodatkowych klawiszy i zatrzymanie rozpędzonego paska nie wciska ani nie podświetla klawisza; szybkie dotknięcie, szybkie pisanie i długie naciśnięcie (warianty) działają
