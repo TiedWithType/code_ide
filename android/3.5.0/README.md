@@ -18,4 +18,4 @@ Baza: Release v3.4.0. Zakres: `progress/current.json`.
 - **KEYS** – dodatkowe klawisze: rogi 8 dp, wysokość 40 dp niezależna od obrotu, odstępy, warianty w karcie (`apply.py extra_keys`).
 - **COMPAT** – bez odczytu danych 1.x, indeksu motywu i nazw czcionek z 2.x oraz odwołań sprzed 3.4.0; bez czcionek i składni zaimportowanych w 2.x.
 
-Build testowy `3.5.0_revision-547f662d`: 596 916 B, SHA-256 `d849442ff8c72f3353a047ccf86d482bada49ffdf1240111686fb63e617f2863`; `check_apk.sh` OK, na telefonie: 1–14 ok (poprzednie buildy), 15–20 niesprawdzone.
+Build testowy `3.5.0_revision-759ef45c`: 592 932 B, SHA-256 `0c964c38fa6bc27618d73ac3a79c7ad12fd174adfd8f1605afcb0afe0349c2e9`; `check_apk.sh` OK, na telefonie: 1–14 ok (poprzednie buildy), 15–27 niesprawdzone.
