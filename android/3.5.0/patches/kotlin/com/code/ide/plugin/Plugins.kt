@@ -129,14 +129,9 @@ object Plugins {
 
     // --- czcionki -----------------------------------------------------------------------------------------------
 
-    /** Czcionki do wyboru wszędzie: z działających pluginów, bez tych, których używają ich własne motywy (te widać tylko w motywie). */
+    /** Czcionki do wyboru wszędzie: ze wszystkich działających rozszerzeń, także te, których używają ich motywy. */
     fun fonts(c: Context): List<Font> = active(c).flatMap { p ->
-        publicFonts(p.content).map { Font(ref(p.id, it), it, p.manifest.name) }
-    }
-
-    fun publicFonts(content: PluginContent): List<String> {
-        val used = content.themes.values.flatMapTo(HashSet()) { it.fonts }
-        return content.manifest.fonts.keys.filter { it !in used }
+        p.manifest.fonts.keys.map { Font(ref(p.id, it), it, p.manifest.name) }
     }
 
     /** Wpis `fonts` motywu z pluginu: nazwa z manifestu → `google:…` albo [ref]; inne (wbudowane, już zamienione) bez zmian. */
@@ -153,8 +148,11 @@ object Plugins {
         return if (GoogleFonts.parse(source) != null) source else p.dir?.let { File(it, "fonts/$source") }
     }
 
-    /** Czcionka po samej nazwie („DM Mono” z ustawień 2.x i z pola `fonts` własnych motywów) → [ref]. */
+    /** Czcionka po samej nazwie („DM Mono” z ustawień 2.x i z pola `fonts` własnych motywów) albo wpisie do pobrania (`google:…`) → [ref]. */
     fun fontNamed(c: Context, name: String): String? = active(c).firstNotNullOfOrNull { p ->
-        p.manifest.fonts.keys.firstOrNull { it.equals(name, ignoreCase = true) }?.let { ref(p.id, it) }
+        fontKey(p.manifest.fonts, name)?.let { ref(p.id, it) }
     }
+
+    internal fun fontKey(fonts: Map<String, String>, name: String): String? =
+        if (GoogleFonts.remote(name)) fonts.entries.firstOrNull { it.value == name }?.key else fonts.keys.firstOrNull { it.equals(name, ignoreCase = true) }
 }

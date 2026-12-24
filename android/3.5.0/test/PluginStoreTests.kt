@@ -238,7 +238,6 @@ fun integratedPlugins() {
     check("motyw domyślny: jeden z wbudowanych", Plugins.parseRef(com.code.ide.theme.ThemeRef.APP)?.let { (id, key) -> id == themes.manifest.id && key in themes.themes } == true)
     val fonts = all.getValue("Embedded Fonts").content
     eq("wbudowane: czcionki Google", fonts.manifest.fonts, mapOf("DM Mono" to "google:DM Mono", "Space Mono" to "google:Space Mono"))
-    eq("wbudowane: czcionki widoczne wszędzie", Plugins.publicFonts(fonts).toSet(), setOf("DM Mono", "Space Mono"))
     check("wbudowane: brak pliku = błąd", try { Plugins.integrated(files - "themes/themes/06.json"); false } catch (e: java.io.FileNotFoundException) { true })
 
     val ref = Plugins.ref("jan-moje", "A/B mono")
@@ -248,7 +247,7 @@ fun integratedPlugins() {
     val m = PluginManifest("P", "Ja", "1", "", true, true, mapOf("T" to "t.json"), mapOf("Plik" to "a.ttf", "Zdalna" to "google:Fira Code:500", "Wolna" to "b.ttf"), emptyMap(), emptyList(), emptyList())
     val t = ThemeJson.parse("""{"background":"#000000","colors":{"NULL":"#ffffff"},"fonts":["Plik","Zdalna"]}""")!!
     val c = PluginContent(m, mapOf("T" to t), emptyMap(), emptySet(), emptyMap())
-    eq("czcionki: używane przez motyw pluginu tylko w nim", Plugins.publicFonts(c), listOf("Wolna"))
+    eq("EXT-FONT: nazwa i wpis czcionki → klucz", listOf("wolna", "google:Fira Code:500", "google:Fira Code", "b.ttf").map { Plugins.fontKey(m.fonts, it) }, listOf("Wolna", "Zdalna", null, null))
     val root = Files.createTempDirectory("wbud").toFile()
     try {
         val p = PluginStore(root, listOf(PluginStore.Integrated(c) { throw IOException(it) }), PluginEnv(emptySet(), { emptyMap() }, emptySet(), emptySet(), { true }, { { null } })).list().single()

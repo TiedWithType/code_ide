@@ -36,13 +36,13 @@ object ThemeFonts {
     }
 
     /**
-     * Czcionka ogólnodostępna z listy [values], którą wskazuje [entry] (wprost, nazwą z pluginu – [named] – albo nazwą pliku
+     * Czcionka ogólnodostępna z listy [values], którą wskazuje [entry] (wprost, nazwą albo wpisem `google:…` z pluginu – [named] – albo nazwą pliku
      * czcionki użytkownika), albo null: czcionka należy do motywu.
      */
     fun shared(entry: String, values: List<String>, named: (String) -> String?): String? {
         if (entry in values) return entry
-        if (':' in entry) return null
         named(entry)?.let { return it.takeIf { ref -> ref in values } }
+        if (':' in entry) return null
         val files = values.filter { it.startsWith(CustomFonts.PREFIX) }
         return files.firstOrNull { it.removePrefix(CustomFonts.PREFIX).equals(entry, ignoreCase = true) }
             ?: files.firstOrNull { label(it).equals(entry.substringBeforeLast('.'), ignoreCase = true) }

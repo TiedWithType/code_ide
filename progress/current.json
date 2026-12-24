@@ -41,5 +41,10 @@
   "done": true,
   "source": "owner 2026-12-23"
  },
- "progress": 87
+ "step_8": {
+  "desc": "EXT-FONT: czcionka używana przez motyw z tego samego rozszerzenia (Fira Code 500 z Theme Collection) ma być na listach czcionek; wprowadzone, czeka na test na telefonie (DEVICE_TESTS 7–8)",
+  "done": false,
+  "source": "owner 2026-12-24"
+ },
+ "progress": 78
 }
