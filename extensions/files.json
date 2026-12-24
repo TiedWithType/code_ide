@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798137612,
+ "serial": 1798151031,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -39,6 +39,18 @@
    "path": "fonts/google-fonts-pack",
    "pack": "06075c65ac29a2575f2f8c4616daa4b64b2fcc577d3778ae609fab9df90767a2",
    "size": 232
+  },
+  {
+   "name": "Nerd Fonts Pack",
+   "author": "Code IDE",
+   "version": "1.0",
+   "description": "Editor fonts with icons from Nerd Fonts: JetBrains Mono, Cascadia Code, Hack and Victor Mono",
+   "types": [
+    "fonts"
+   ],
+   "path": "fonts/nerd-fonts-pack",
+   "pack": "3ac0262981bbc6b4b84f8905f1958cb46bcfb280e0324f7fd8acb4d55e5753a9",
+   "size": 229
   },
   {
    "name": "Snippet Library",
@@ -103,6 +115,18 @@
    "path": "fonts/google-fonts-pack",
    "pack": "06075c65ac29a2575f2f8c4616daa4b64b2fcc577d3778ae609fab9df90767a2",
    "size": 232
+  },
+  {
+   "name": "Nerd Fonts Pack",
+   "author": "Code IDE",
+   "version": "1.0",
+   "description": "Editor fonts with icons from Nerd Fonts: JetBrains Mono, Cascadia Code, Hack and Victor Mono",
+   "types": [
+    "fonts"
+   ],
+   "path": "fonts/nerd-fonts-pack",
+   "pack": "3ac0262981bbc6b4b84f8905f1958cb46bcfb280e0324f7fd8acb4d55e5753a9",
+   "size": 229
   },
   {
    "name": "Snippet Library",
