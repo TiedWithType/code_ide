@@ -57,8 +57,9 @@ class ExtensionsActivity : ExtensionInstallActivity() {
             if (!busy && !pickFile(REQ_IMPORT, ZIP_TYPES)) toast(t("extension_err_read"))
         }
         row("ic_extension_export", t("extension_export_title"), t("extension_export_summary")) { startActivity(Intent(this, ExtensionExportActivity::class.java)) }
+        val sort = sortRow("extensionSort", ExtensionSort.INSTALLED, ::rebuild)
         header("extensions_installed")
-        for (p in Extensions.store(this).list()) {
+        for (p in sort.sort(Extensions.store(this).list()) { ExtensionSort.Fields(it.manifest.name, it.manifest.author, it.flags.types, it.state.order) }) {
             extensionRow(p, p.manifest.description) {   // jak w przeglądarce: nazwa i opis, reszta w szczegółach
                 startActivity(Intent(this, ExtensionsActivity::class.java).putExtra(EXTRA_ID, p.id))
             }

@@ -20,7 +20,7 @@ class RefreshListView @JvmOverloads constructor(context: Context, attrs: Attribu
     private val density = resources.displayMetrics.density
     private val threshold = 72 * density
     private val label = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = 14 * resources.displayMetrics.scaledDensity
+        textSize = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 14f, resources.displayMetrics)
         textAlign = Paint.Align.CENTER
     }
     private var listener: OnRefreshListener? = null

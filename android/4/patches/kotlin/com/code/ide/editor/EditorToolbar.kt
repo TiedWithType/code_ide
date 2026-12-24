@@ -7,7 +7,6 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
-import android.preference.PreferenceManager
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
@@ -21,6 +20,7 @@ import android.widget.TextView
 import com.code.ide.document.Document
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Icons
+import com.code.ide.util.Prefs
 
 /**
  * Nagłówek edytora (M5d/M5e) zamiast systemowego paska akcji: rząd 1 – nowy, otwórz, zapisz, zamknij, cofnij,
@@ -185,7 +185,7 @@ object EditorToolbar {
         val strip = scroll.findViewWithTag<LinearLayout>("strip") ?: return
         val docs = a.openDocuments ?: return
         val accent = AppUi.fill(a)
-        val limit = PreferenceManager.getDefaultSharedPreferences(a.baseContext).getString(SHOWN, SHOWN_DEFAULT)?.toIntOrNull() ?: SHOWN_DEFAULT.toInt()
+        val limit = Prefs.of(a.baseContext).getString(SHOWN, SHOWN_DEFAULT)?.toIntOrNull() ?: SHOWN_DEFAULT.toInt()
         val shown = onBar(docs.size, a.currentDocument, docs.indexOfFirst { it === last.get() }, limit)
         last = java.lang.ref.WeakReference<Any>(docs.getOrNull(shown.lastOrNull() ?: -1))
         head.findViewWithTag<TextView>("rest")?.let { rest ->

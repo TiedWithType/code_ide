@@ -1,4 +1,7 @@
-const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');const c=vm.createContext({});vm.runInContext(fs.readFileSync(require('./latest.cjs').bundle(),'utf8'),c);let count=0;
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {bundle} from './latest.mjs';
+const c=vm.createContext({});vm.runInContext(bundle(),c);let count=0;
 function suggest(text,syntax='html',snippets={}){return c.CodeIDEEmmet.suggest({text,start:text.length,end:text.length,syntax,snippets,indent:'  '});}
 function test(name,f){try{f();count++}catch(e){console.error(name);throw e}}
 test('html preview',()=>assert(suggest('di').some(x=>x.name==='div'&&x.value.text==='<div></div>')));

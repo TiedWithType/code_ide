@@ -23,6 +23,9 @@
 22|ok|4|System|minSdk 33 i targetSdk 37: aktualizacja z poprzedniego buildu, start, otwieranie i zapis plików, obrót, klawiatura i paski systemowe we wszystkich ekranach
 23|ok|4|System|Wstecz (gest i przycisk): szuflada, okno plików (folder wyżej), edycja motywu i snippetu, Pomoc (poprzednia strona)
 24|ok|4|Sieć|Przeglądaj rozszerzenia, pobranie czcionki z Google Fonts i sprawdzenie aktualizacji łączą się jak dotąd
-25|n|4|Rozszerzenia|Przeglądaj rozszerzenia: ikona odświeżania obraca się podczas pobierania list i kończy pełnym obrotem; to samo na ekranie repozytoriów
-26|n|4|Wersja|Numer „4” bez .0.0 w Ustawieniach, Pomocy i opisie rozszerzeń z aplikacji; instalacja na buildzie 3.6.0
-27|n|4|Powiadomienia|Pasek w kolorze wiodącym maleje do końca czasu; Wstecz przy widocznym powiadomieniu: na poprzednim ekranie trwa dalej przez resztę czasu, bez ponownego wysuwania; dotknięcie zamyka
+25|ok|4|Rozszerzenia|Przeglądaj rozszerzenia: ikona odświeżania obraca się podczas pobierania list i kończy pełnym obrotem; to samo na ekranie repozytoriów
+26|ok|4|Wersja|Numer „4” bez .0.0 w Ustawieniach, Pomocy i opisie rozszerzeń z aplikacji; instalacja na buildzie 3.6.0
+27|ok|4|Powiadomienia|Pasek w kolorze wiodącym maleje do końca czasu; Wstecz przy widocznym powiadomieniu: na poprzednim ekranie trwa dalej przez resztę czasu, bez ponownego wysuwania; dotknięcie zamyka
+28|n|4|Rozszerzenia|Sortuj na liście zainstalowanych (nazwa, rodzaj, autor, ostatnio dodane) i w przeglądarce (nazwa, rodzaj, autor, rozmiar); wybór zostaje po ponownym otwarciu
+29|n|4|Emmet|Skróty, podpowiedzi, owijanie i własne snippety działają jak dotąd (emmet.js budowany Bunem)
+30|n|4|System|Ustawienia, motyw, czcionka i skróty z poprzedniego buildu zostają (nowy odczyt ustawień); okno zmiany skrótu otwiera klawiaturę

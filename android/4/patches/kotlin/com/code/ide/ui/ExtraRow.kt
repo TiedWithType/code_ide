@@ -3,7 +3,7 @@ package com.code.ide.ui
 
 import android.inputmethodservice.Keyboard
 import android.inputmethodservice.KeyboardView
-import android.preference.PreferenceManager
+import com.code.ide.util.Prefs
 
 /**
  * Akcje edycji w wierszu dodatkowych klawiszy (ustawienie „actionKeys”, domyślnie włączone): za symbolami
@@ -19,7 +19,7 @@ object ExtraRow {
     fun apply(view: KeyboardView?) {
         if (view == null) return
         val ctx = view.context
-        val name = if (PreferenceManager.getDefaultSharedPreferences(ctx).getBoolean(PREF, true)) "keyboard_actions" else "keyboard"
+        val name = if (Prefs.of(ctx).getBoolean(PREF, true)) "keyboard_actions" else "keyboard"
         if (view.tag == name) return
         val res = AppUi.id(ctx, name, "xml")
         if (res == 0) return

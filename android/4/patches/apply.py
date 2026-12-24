@@ -430,6 +430,8 @@ def slim_manifest(R):
          (r'compileSdkVersion="33"', 'compileSdkVersion="37"', 1), (r'compileSdkVersionCodename="13"', 'compileSdkVersionCodename="17"', 1),
          (r'platformBuildVersionCode="33"', 'platformBuildVersionCode="37"', 1), (r'platformBuildVersionName="[0-9]+"', 'platformBuildVersionName="17"', 1),
          (r'[ \t]*<uses-permission android:maxSdkVersion="29"[^>]*/>\n', '', 2),
+         # „Automatycznie” w Aktualizacjach: bez tego uprawnienia system pyta mimo USER_ACTION_NOT_REQUIRED (Updater.commit)
+         (r'([ \t]*<uses-permission android:name="android\.permission\.)REQUEST_INSTALL_PACKAGES"/>\n', r'\g<0>\1UPDATE_PACKAGES_WITHOUT_USER_ACTION"/>\n', 1),
          (r'[ \t]*<uses-permission android:name="com\.android\.launcher\.permission\.INSTALL_SHORTCUT"/>\n', '', 1),
          (r'[ \t]*<uses-library android:name="com\.sec\.[^>]*/>\n', '', 1), (r'[ \t]*<meta-data android:name="com\.sec\.[^>]*/>\n', '', 3),
          (r'[ \t]*<category android:name="android\.intent\.category\.MULTIWINDOW_LAUNCHER"/>\n', '', 1))

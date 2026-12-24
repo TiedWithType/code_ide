@@ -30,5 +30,5 @@ fi
 "$KOTLINC" -jvm-target 11 -nowarn -Xfriend-paths="$W/kt" -cp "$W/kt:$JSON_JAR:$ANDROID_JAR" -d "$W/t" "$HERE"/*.kt 2>&1 | grep -v '^warning' || true
 wait "$MODES" || { echo "apply.py: błąd kompilacji trybów" >&2; exit 1; }
 # org.json z JSON_JAR przed android.jar (w android.jar są tylko zaślepki)
-java -Dfile.encoding=UTF-8 -Dicons.bin="$W/icons.bin" -Dmodes.bin="$W/modes-bin" -Dmodes.pack="$W/modes.pack" -Dmodes.py="$W/modes-py" -Dmodes.xml="$W/modes-min" -Demmet.build="$HERE/../../emmet/build.cjs" -Dsyntax.examples="$HERE/../../../assets/syntax/examples" -cp "$W/t:$W/kt:$JSON_JAR:$KOTLIN_STDLIB:$ANDROID_JAR" com.code.ide.compat.HostTestsKt "$ONLY"
+java -Dfile.encoding=UTF-8 -Dicons.bin="$W/icons.bin" -Dmodes.bin="$W/modes-bin" -Dmodes.pack="$W/modes.pack" -Dmodes.py="$W/modes-py" -Dmodes.xml="$W/modes-min" -Demmet.build="$HERE/../../emmet/build.mjs" -Dsyntax.examples="$HERE/../../../assets/syntax/examples" -cp "$W/t:$W/kt:$JSON_JAR:$KOTLIN_STDLIB:$ANDROID_JAR" com.code.ide.compat.HostTestsKt "$ONLY"
 python3 -I "$CHANGED" tests "$HERE/.." --done

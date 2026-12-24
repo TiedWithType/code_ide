@@ -1,7 +1,6 @@
 package com.code.ide.editor
 
 import android.content.Context
-import android.preference.PreferenceManager
 import android.util.AttributeSet
 import android.view.View
 import android.view.ViewGroup
@@ -11,6 +10,7 @@ import android.view.inputmethod.InputConnection
 import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.ScrollView
+import com.code.ide.util.Prefs
 
 /** Przewinięcie pionowe edytora (kolorowanie widocznych linii). */
 fun interface ScrollViewListener { fun onScrollChanged(v: ObservableScrollView, x: Int, y: Int, oldX: Int, oldY: Int) }
@@ -55,9 +55,8 @@ class SoftEditText : EditText {
     constructor(c: Context, a: AttributeSet?) : super(c, a)
     constructor(c: Context, a: AttributeSet?, s: Int) : super(c, a, s)
 
-    @Suppress("DEPRECATION")
     override fun onCreateInputConnection(info: EditorInfo): InputConnection? {
-        if (!PreferenceManager.getDefaultSharedPreferences(context).getBoolean("rawKeys", false)) return super.onCreateInputConnection(info)
+        if (!Prefs.of(context).getBoolean("rawKeys", false)) return super.onCreateInputConnection(info)
         info.actionLabel = null
         info.inputType = 0
         info.imeOptions = EditorInfo.IME_ACTION_NONE

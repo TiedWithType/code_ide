@@ -100,11 +100,11 @@ state() {   # otwarte karty zapisane przez poprzednią wersję dają się odczyt
 }
 emmet() {
   cmp -s "$W/d/assets/emmet/emmet.js" "$REL/patches/assets/emmet/emmet.js" || { bad "emmet.js w APK ≠ patches/assets/emmet/emmet.js"; return; }
-  EM="android/emmet/src android/emmet/test.cjs android/emmet/suggestions.test.cjs android/emmet/limits.test.cjs $RELP/patches/assets/emmet"
+  EM="android/emmet/src android/emmet/test.mjs android/emmet/suggestions.test.mjs android/emmet/limits.test.mjs $RELP/patches/assets/emmet"
   $REPO emmet $EM || { ok "Emmet: $SAME"; return; }
   JS=$(command -v bun || command -v node) || { bad "bun/node niedostępny: testy Emmet niewykonane"; return; }   # AUD3-D4: bun z wydania bun-tc39-decorators (albo Node)
   for t in test suggestions.test limits.test; do
-    E=$(timeout 60 "$JS" "$ROOT/android/emmet/$t.cjs" "$W/d/assets/emmet/emmet.js" 2>&1 | tail -1)
+    E=$(timeout 60 "$JS" "$ROOT/android/emmet/$t.mjs" "$W/d/assets/emmet/emmet.js" 2>&1 | tail -1)
     case "$E" in *passed*) ok "Emmet $t: $E";; *) bad "Emmet $t: $E";; esac
   done
   [ $FAIL = 1 ] || $REPO emmet $EM --done

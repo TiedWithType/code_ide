@@ -14,7 +14,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DONE = pathlib.Path(os.environ.get('XDG_CACHE_HOME') or pathlib.Path.home() / '.cache') / 'code-ide-tested'
 DATA = {   # wzorzec w treści testu → dane, od których zależy (REL = katalog wydania)
     r'"modes\.\w+"|assets/syntax/modes': ['assets/syntax/modes', 'extensions/syntax/base-syntax/syntax', 'extensions/syntax/extra-syntax/syntax'], r'"syntax\.examples"': ['assets/syntax/examples'],
-    r'"emmet\.build"': ['android/emmet/build.cjs'], r'extensions"|"extensions/|/extensions/': ['extensions'],
+    r'"emmet\.build"': ['android/emmet/build.mjs'], r'extensions"|"extensions/|/extensions/': ['extensions'],
     r'texts\.json|\bTexts\b': ['REL/patches/texts.json'],
     r'icons': ['assets/icons.psv'], r'"modules"|assets/extensions': ['assets/extensions'],
 }

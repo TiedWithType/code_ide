@@ -15,6 +15,7 @@ Code IDE 4 improves notifications and gives theme authors control over what can 
 ### Highlights
 
 - **Notifications:** quick actions no longer replace each other’s messages. The same kind is joined into one, for example “Closed 3 files”; different ones wait for their turn. A bar shows the time left, and after going back the notification carries on instead of starting again.
+- **Extensions** can be sorted by name, type or author; the installed list also by date added, the browser also by size.
 - **Create theme:** every theme can be the base of a new one, also a built-in theme or one from an extension.
 - **Theme editor:** **Restore colors** is under the arrow next to **Save**.
 - **Repository details** show the author’s name simply as **Author**.
@@ -41,6 +42,7 @@ Code IDE 4 poprawia powiadomienia i pozwala autorom motywów decydować, co moż
 ### Najważniejsze zmiany
 
 - **Powiadomienia:** szybkie akcje nie zastępują już nawzajem swoich komunikatów. Ten sam rodzaj łączy się w jeden, np. „Zamknięto 3 pliki”, a różne czekają na swoją kolej. Pasek pokazuje, ile czasu zostało, a po cofnięciu powiadomienie trwa dalej, zamiast zaczynać od nowa.
+- **Rozszerzenia** można sortować po nazwie, rodzaju albo autorze; zainstalowane także po kolejności dodania, a w przeglądarce po rozmiarze.
 - **Stwórz motyw:** podstawą nowego może być każdy motyw, także wbudowany i z rozszerzenia.
 - **Edytor motywu:** **Przywróć kolory** jest pod strzałką obok **Zapisz**.
 - **Szczegóły repozytorium** pokazują nazwę autora po prostu jako **Autor**.

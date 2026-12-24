@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.RadioButton
@@ -13,10 +14,12 @@ import com.code.ide.emmet.SnippetText
 import com.code.ide.storage.FileTransferActivity
 import com.code.ide.theme.ThemeFonts
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Icons
 import com.code.ide.ui.ListRows
 import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
 import com.code.ide.util.GoogleFonts
+import com.code.ide.util.Prefs
 import java.io.IOException
 
 /**
@@ -34,6 +37,24 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
 
     /** Spisy repozytoriów są w pamięci; false = są czytane w tle, a ekran odświeży się sam. */
     protected fun catalogsReady() = ExtensionRepos.load(this) { if (!isFinishing && !isDestroyed) rebuild() }
+
+    /** Wiersz z listą rozwijaną: wybrana pozycja jest w tytule ([title] z %1$s). */
+    protected fun <T> choiceRow(icon: String, title: String, options: List<T>, current: T, name: (T) -> String, pick: (T) -> Unit) {
+        val arrow = ImageView(this).apply { setImageDrawable(Icons.get(context, "ic_fs_expand")); imageTintList = AppUi.tint(context) }
+        lateinit var anchor: View
+        anchor = row(icon, t(title, name(current)), null, arrow) {
+            AppUi.dropdown(anchor, options.map { o -> AppUi.Choice(name(o), chosen = o == current) { pick(o) } })
+        }.view
+    }
+
+    /** EXT-SORT: kolejność listy, zapisana pod [pref]. */
+    protected fun sortRow(pref: String, options: List<ExtensionSort>, changed: () -> Unit): ExtensionSort {
+        val sort = ExtensionSort.of(Prefs.of(this).getString(pref, null), options)
+        choiceRow("ic_menu_sort_alphabetically", "extensions_sort", options, sort, { t("extensions_sort_" + it.key) }) {
+            Prefs.of(this).edit().putString(pref, it.key).apply(); changed()
+        }
+        return sort
+    }
 
     /** Wybory w otwartym oknie importu – przeżywają obrót ekranu. */
     private var replace: Boolean? = null

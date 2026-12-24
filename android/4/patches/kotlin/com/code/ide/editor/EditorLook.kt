@@ -3,13 +3,13 @@ package com.code.ide.editor
 import com.code.ide.CodeActivity
 
 import android.app.AlertDialog
-import android.preference.PreferenceManager
 import android.text.InputType.*
 import com.code.ide.document.Document
 import com.code.ide.theme.Theme
 import com.code.ide.util.FontUtils
 import com.code.ide.util.GoogleFonts
 import com.code.ide.ui.AppUi
+import com.code.ide.util.Prefs
 
 /**
  * Wygląd edytora: kolory motywu, czcionka, sprawdzanie pisowni i ręczny wybór składni.
@@ -40,9 +40,8 @@ object EditorLook {
     }
 
     /** „Tryb pisania” (podpowiedzi i autokorekta klawiatury) oraz czcionka edytora i numerów linii. */
-    @Suppress("DEPRECATION")
     @JvmStatic fun spellAndFont(a: CodeActivity) {
-        val p = PreferenceManager.getDefaultSharedPreferences(a.baseContext)
+        val p = Prefs.of(a.baseContext)
         a.textEditor.inputType = if (p.getBoolean("spellCheck", false)) SPELL else PLAIN
         val app = a.applicationContext
         val again = { if (!a.isFinishing && !a.isDestroyed) spellAndFont(a) }
@@ -75,8 +74,7 @@ object EditorLook {
                 .replace("\$extension\$", ext).replace("\$language\$", label)
             AppUi.show(AlertDialog.Builder(a).setTitle(s("syntax_save")).setMessage(msg)
                 .setPositiveButton(s("generic_yes")) { _, _ ->
-                    @Suppress("DEPRECATION")
-                    val e = PreferenceManager.getDefaultSharedPreferences(a.applicationContext).edit()
+                    val e = Prefs.of(a.applicationContext).edit()
                     if (type == null) e.remove("syntax.$ext") else e.putString("syntax.$ext", type)
                     e.apply()
                     apply()

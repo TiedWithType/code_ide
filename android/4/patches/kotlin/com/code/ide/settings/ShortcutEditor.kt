@@ -141,7 +141,7 @@ object ShortcutEditor {
             AppUi.Choice(AppUi.text(ctx, "shortcut_default")) { store(null) }))
         sink.requestFocus()
         if (rawKeys) sink.postDelayed({
-            (ctx.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(sink, InputMethodManager.SHOW_FORCED)
+            (ctx.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(sink, 0)
         }, 200)
     }
 

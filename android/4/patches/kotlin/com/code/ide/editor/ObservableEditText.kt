@@ -2,7 +2,6 @@ package com.code.ide.editor
 
 import android.content.ClipData
 import android.content.Context
-import android.preference.PreferenceManager
 import android.text.Spanned
 import android.text.style.BackgroundColorSpan
 import android.util.AttributeSet
@@ -16,6 +15,7 @@ import android.widget.EditText
 import com.code.ide.editor.EditorAssist
 import com.code.ide.compat.LineIndex
 import com.code.ide.compat.PieceTableFactory
+import com.code.ide.util.Prefs
 
 /** Wybór i zaznaczenie w edytorze (EditorController). */
 fun interface TextSelectionListener { fun selectionChanged(start: Int, end: Int) }
@@ -139,9 +139,8 @@ open class ObservableEditText : EditText {
         return super.onReceiveContent(ContentInfo.Builder(payload).setClip(ClipData.newPlainText(null, changed)).build())
     }
 
-    @Suppress("DEPRECATION")
     override fun onCreateInputConnection(info: EditorInfo): InputConnection? {
-        val ic = if (PreferenceManager.getDefaultSharedPreferences(context).getBoolean("rawKeys", false)) {
+        val ic = if (Prefs.of(context).getBoolean("rawKeys", false)) {
             info.actionLabel = null
             info.inputType = 0x20001
             info.imeOptions = 0x50000000

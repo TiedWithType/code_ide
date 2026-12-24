@@ -3,7 +3,6 @@ package com.code.ide.editor
 import com.code.ide.ui.Notice
 import com.code.ide.CodeActivity
 import android.app.AlertDialog
-import android.preference.PreferenceManager
 import android.text.InputType
 import android.view.KeyEvent
 import android.view.View
@@ -15,6 +14,7 @@ import com.code.ide.textops.LineActions
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
+import com.code.ide.util.Prefs
 
 /**
  * Szukaj i zamień: okno dialogowe z polami „Wzorzec” i „Zamień na” (etykieta na ramce) oraz przełącznikami jak w Ustawieniach:
@@ -30,7 +30,7 @@ object FindDialog {
     private const val CASE = "find_ignore_case"
     private const val ALL = "find_replace_all"
 
-    private fun prefs(a: CodeActivity) = PreferenceManager.getDefaultSharedPreferences(a.applicationContext)
+    private fun prefs(a: CodeActivity) = Prefs.of(a.applicationContext)
 
     private fun switch(a: CodeActivity, label: String, on: Boolean) = AppUi.switch(a).apply {
         text = label

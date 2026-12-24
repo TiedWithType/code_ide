@@ -26,6 +26,7 @@ import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
 import com.code.ide.util.CustomFonts
 import com.code.ide.util.FontUtils
+import com.code.ide.util.Prefs
 import java.io.File
 import java.io.IOException
 
@@ -133,7 +134,7 @@ class ExtensionExportActivity : FileTransferActivity() {
 
     // --- eksport ------------------------------------------------------------------------------------------------
 
-    private fun prefs() = @Suppress("DEPRECATION") android.preference.PreferenceManager.getDefaultSharedPreferences(this)
+    private fun prefs() = Prefs.of(this)
 
     private fun export() {
         val fields = mapOf("name" to name, "author" to author, "version" to version, "description" to description)

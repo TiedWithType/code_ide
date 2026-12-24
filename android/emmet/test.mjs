@@ -1,8 +1,8 @@
-const assert = require('node:assert/strict');
-const vm = require('node:vm');
-const fs = require('node:fs');
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {bundle} from './latest.mjs';
 const context = vm.createContext({});
-vm.runInContext(fs.readFileSync(require('./latest.cjs').bundle(),'utf8'),context);
+vm.runInContext(bundle(),context);
 const expand = context.CodeIDEEmmet.expand;
 let count=0;
 function run(text,syntax='html',extra={}) { return expand({text,syntax,start:text.length,end:text.length,indent:'  ',lang:'pl',...extra}); }

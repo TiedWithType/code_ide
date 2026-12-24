@@ -39,7 +39,7 @@ object EmmetBridge {
     private const val MAX_DOCUMENT = 512 * 1024
     private const val SUPPORTED = "|html|xhtml|xml|xsl|svg|php|shtml|rhtml|jsp|gsp|asp|vue|css|scss|sass|stylus|jsx|tsx|javascript|typescript|text|txt||"
 
-    /** Najstarszy silnik Chromium, na którym działa emmet.js (= `target` w android/emmet/build.cjs). */
+    /** Najstarszy silnik Chromium, na którym działa emmet.js (= WEBVIEW w android/emmet/build.mjs). */
     const val MIN_WEBVIEW = 100
     private const val EXPAND_LIMIT = 10_000L
     private const val SUGGEST_LIMIT = 3_000L
@@ -364,13 +364,10 @@ object EmmetBridge {
         }
 
         init {
-            @Suppress("DEPRECATION")
             with(view.settings) {
                 javaScriptEnabled = true
                 allowFileAccess = false
                 allowContentAccess = false
-                allowFileAccessFromFileURLs = false
-                allowUniversalAccessFromFileURLs = false
                 blockNetworkLoads = true
                 blockNetworkImage = true
                 domStorageEnabled = false

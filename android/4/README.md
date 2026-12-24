@@ -19,4 +19,8 @@ Baza: Release v3.5.0. Zakres: `progress/current.json`.
   bez nieużywanych układów, stylów i napisów, ikona launchera z dwóch linii, motyw `AppTheme`, manifest bez uprawnień i wpisów dla Androida < 12.
 - **SDK** – minSdk 33, targetSdk 37 (`build.sh`), kompilacja z `android-37`; bez gałęzi dla Androida 12. Ze zmian Androida 17 dla targetSdk 37 (nowa kolejka komunikatów bez refleksji,
   niezmienne pola `static final`, jawność certyfikatów TLS, sieć lokalna) żadna nie wymagała zmiany w kodzie.
+- **EXT-SORT** – `extension/ExtensionSort.kt`: kolejność na liście zainstalowanych i w przeglądarce (w grupach), wybór pamiętany osobno (`extensionSort`, `catalogSort`).
+- **EMMET-BUN** – `emmet.js` buduje Bun 1.5.x (`android/emmet/build.mjs`) zamiast esbuild; testy i narzędzia jako moduły ESM.
+- **API-AUDIT** – uprawnienie `UPDATE_PACKAGES_WITHOUT_USER_ACTION` (bez niego tryb „Automatycznie” i tak pyta), ustawienia przez `Prefs.of` zamiast `android.preference`,
+  podgląd motywu i odświeżanie list bez `scaledDensity` (od Androida 14 skala czcionki nie jest liniowa).
 - **THEME-MOVE** – 9 motywów wbudowanych w Theme Collection 1.3, w aplikacji 5; wybór wraca po instalacji (`Extensions.movedTheme`).

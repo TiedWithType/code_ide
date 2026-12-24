@@ -1,9 +1,9 @@
 package com.code.ide.editor
 
 import com.code.ide.ui.Notice
-import android.preference.PreferenceManager
 import com.code.ide.CodeActivity
 import com.code.ide.document.Document
+import com.code.ide.util.Prefs
 import java.util.Collections
 import java.util.WeakHashMap
 import com.code.ide.ui.AppUi
@@ -20,8 +20,7 @@ object ReadOnlyGuard {
     fun apply(activity: CodeActivity) {
         val editor = activity.compatEditor() ?: return
         val doc = activity.compatDocument() as? Document
-        @Suppress("DEPRECATION")
-        val readOnly = PreferenceManager.getDefaultSharedPreferences(activity).getBoolean("readOnly", false)
+        val readOnly = Prefs.of(activity).getBoolean("readOnly", false)
         val locked = doc?.isLocked() == true
         editor.setEditable(!readOnly && !locked)
         if (locked && told.add(doc!!)) {

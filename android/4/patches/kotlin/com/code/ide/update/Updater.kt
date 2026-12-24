@@ -9,13 +9,13 @@ import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
-import android.preference.PreferenceManager
 import android.provider.Settings
 import com.code.ide.preview.PreviewActivity
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
 import com.code.ide.util.Https
+import com.code.ide.util.Prefs
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
@@ -51,7 +51,7 @@ object Updater {
         class Failed(val message: String) : Result()
     }
 
-    private fun prefs(c: Context) = PreferenceManager.getDefaultSharedPreferences(c)
+    private fun prefs(c: Context) = Prefs.of(c)
     fun mode(c: Context): String = prefs(c).getString(KEY_MODE, MODE_ASK) ?: MODE_ASK
     fun lastCheck(c: Context): Long = prefs(c).getLong(KEY_LAST, 0)
 

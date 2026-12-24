@@ -2,7 +2,6 @@ package com.code.ide.fs.implementation.recent
 
 import com.code.ide.util.AppLog
 import android.content.Context
-import android.preference.PreferenceManager
 import com.code.ide.fs.implementation.FSElement
 import com.code.ide.fs.implementation.FSFile
 import com.code.ide.fs.implementation.FSFolder
@@ -10,6 +9,7 @@ import com.code.ide.fs.implementation.FileSystem
 import com.code.ide.fs.implementation.FsJson
 import com.code.ide.fs.tasks.listeners.DownloadListener
 import com.code.ide.fs.tasks.listeners.UploadListener
+import com.code.ide.util.Prefs
 
 class RecentFolder(lastModified: Long) : FSFolder(lastModified) {
     override fun getName(): String = "Recent"
@@ -52,8 +52,7 @@ class RecentFileSystem : FileSystem() {
         const val MAX = 10
         const val KEY = "recent.json"
 
-        @Suppress("DEPRECATION")
-        private fun prefs(context: Context) = PreferenceManager.getDefaultSharedPreferences(context)
+        private fun prefs(context: Context) = Prefs.of(context)
 
         private fun load(context: Context): List<FSFile> {
             val prefs = prefs(context)

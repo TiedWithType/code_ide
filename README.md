@@ -235,6 +235,7 @@ How the app checks a repository, branches and other addresses, limits: [extensio
 ### What's new
 #### 4 “Letterpress”
 - **Notifications** of the same kind are joined into one (“Closed 3 files”); different ones wait for their turn.
+- **Extensions** can be sorted by name, type, author, date added or size.
 - **Themes from extensions** and built-in themes can be the base of your own; only themes whose author allows it (`canEdit`) can be changed directly.
 - **Theme Collection** takes over 9 built-in themes (Nord, Gruvbox Dark, Monokai Dark…); your choice returns once the extension is installed.
 
@@ -524,6 +525,7 @@ Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extension
 ### Co nowego
 #### 4 „Letterpress”
 - **Powiadomienia** tego samego rodzaju łączą się w jedno („Zamknięto 3 pliki”), a różne czekają na swoją kolej.
+- **Rozszerzenia** można sortować po nazwie, rodzaju, autorze, kolejności dodania albo rozmiarze.
 - **Motywy z rozszerzeń** i wbudowane mogą być podstawą własnego; bezpośrednio zmienisz tylko te, których autor na to pozwala (`canEdit`).
 - **Theme Collection** przejmuje 9 motywów wbudowanych (Nord, Gruvbox Dark, Monokai Dark…); wybrany motyw wróci po instalacji rozszerzenia.
 

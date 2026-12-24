@@ -9,7 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
-import android.preference.PreferenceManager
 import android.text.InputFilter
 import android.text.InputType
 import android.view.inputmethod.EditorInfo
@@ -37,6 +36,7 @@ import com.code.ide.emmet.EmmetSnippetsActivity
 import com.code.ide.editor.EditorAssist
 import com.code.ide.ui.ExtraRow
 import com.code.ide.storage.StorageActivity
+import com.code.ide.util.Prefs
 
 /**
  * Ustawienia (M4c): własny ekran zamiast PreferenceActivity z zagnieżdżonymi PreferenceScreen.
@@ -50,7 +50,7 @@ class Preferences : Screen() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        prefs = Prefs.of(this)
         page = intent.getStringExtra(EXTRA_PAGE)
         when (page) {
             APPEARANCE -> "pref_cat_appearance"; EDITOR -> "pref_cat_editor"; SHORTCUTS -> "pref_cat_shortcuts"; UPDATES -> "update_title"

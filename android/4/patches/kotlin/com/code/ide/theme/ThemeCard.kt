@@ -106,9 +106,7 @@ class ThemeCard(context: Context) : LinearLayout(context) {
     }
 
     private fun setFontPreservingSize(face: Typeface) {
-        val size = code.textSize / context.resources.displayMetrics.scaledDensity
         code.typeface = face
-        code.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
     }
 
     companion object {

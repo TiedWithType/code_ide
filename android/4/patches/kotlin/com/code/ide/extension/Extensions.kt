@@ -14,6 +14,7 @@ import com.code.ide.util.Config
 import com.code.ide.util.CustomFonts
 import com.code.ide.util.FontUtils
 import com.code.ide.util.GoogleFonts
+import com.code.ide.util.Prefs
 import java.io.File
 import java.io.FileNotFoundException
 
@@ -64,7 +65,7 @@ object Extensions {
      * folder, klucze i odwołania pod nową nazwą. Przerwane powtarza się w całości.
      */
     fun migrate(c: Context) {
-        val prefs = @Suppress("DEPRECATION") android.preference.PreferenceManager.getDefaultSharedPreferences(c)
+        val prefs = Prefs.of(c)
         if (prefs.getBoolean(MOVED, false) || !moveFolder(c.filesDir)) return
         val e = prefs.edit().putBoolean(MOVED, true)
         for ((key, value) in renamed(prefs.all)) if (value == null) e.remove(key) else e.putString(key, value)

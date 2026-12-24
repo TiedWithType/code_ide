@@ -6,7 +6,6 @@ import com.code.ide.preview.ContentPreview
 import com.code.ide.util.AppLog
 
 import android.content.Context
-import android.preference.PreferenceManager
 import android.text.Spannable
 import android.widget.EditText
 import com.code.ide.document.Encoding.BOM
@@ -27,6 +26,7 @@ import com.code.ide.syntax.Mode
 import com.code.ide.syntax.ModeProvider
 import com.code.ide.syntax.PredictContext
 import com.code.ide.syntax.TokenMarker
+import com.code.ide.util.Prefs
 import java.io.BufferedWriter
 import java.io.File
 import java.io.FileInputStream
@@ -153,8 +153,7 @@ class Document private constructor() : Serializable {
     fun save(context: Context, unused: Boolean) {
         val target = File(mFile!!.localPath!!)
         val charset = DocumentIo.charsetName(encodingJavaName!!)
-        @Suppress("DEPRECATION")
-        val pref = android.preference.PreferenceManager.getDefaultSharedPreferences(context).getString(LineBreaks.PREF, null)
+        val pref = Prefs.of(context).getString(LineBreaks.PREF, null)
         val breaks = LineBreaks.resolve(pref) { lineBreak ?: LineBreaks.of(target, charset) }
         // 2.0.0: written to a temp file next to the target and renamed (a failed save keeps the old file)
         DocumentIo.writeAtomically(target) { out ->
@@ -289,9 +288,8 @@ class Document private constructor() : Serializable {
     /** Rodzaj podglądu bieżącej treści (wymuszona składnia → rozszerzenie → treść) albo null. */
     fun previewKind(context: Context): ContentPreview.Kind? {
         val ext = getExtension()
-        @Suppress("DEPRECATION")
         val forced = forcedMode != null ||
-            ext != null && mMode != null && PreferenceManager.getDefaultSharedPreferences(context).getString("syntax.$ext", null) == mMode?.getName()
+            ext != null && mMode != null && Prefs.of(context).getString("syntax.$ext", null) == mMode?.getName()
         return ContentPreview.kind(getSyntaxName(context), forced, ext) { getTextSequence() }
     }
 
@@ -349,8 +347,7 @@ class Document private constructor() : Serializable {
                 return
             }
             val preferred = getExtension()?.let {
-                @Suppress("DEPRECATION")
-                PreferenceManager.getDefaultSharedPreferences(context).getString("syntax.$it", null)
+                Prefs.of(context).getString("syntax.$it", null)
             }?.takeIf { ModeProvider.instance.getMode(it) != null }   // usunięty tryb własny: wykrywanie od nowa
             if (preferred != null) {
                 predictable = false

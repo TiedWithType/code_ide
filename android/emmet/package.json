@@ -2,15 +2,14 @@
   "name": "code-ide-emmet",
   "version": "2.0.0",
   "private": true,
-  "type": "commonjs",
+  "type": "module",
   "scripts": {
     "check": "tsc -p .",
-    "build": "bun build.cjs",
-    "test": "bun test.cjs && bun suggestions.test.cjs && bun limits.test.cjs"
+    "build": "bun build.mjs",
+    "test": "bun test.mjs && bun suggestions.test.mjs && bun limits.test.mjs"
   },
   "dependencies": {
-    "emmet": "2.4.11",
-    "esbuild": "0.25.10"
+    "emmet": "2.4.11"
   },
   "devDependencies": {
     "typescript": "5.9.3"

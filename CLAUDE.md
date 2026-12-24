@@ -43,11 +43,11 @@ sh tools/serial_compat.sh PREV.apk OUT.apk              # Java serialization of 
 $KOTLINC -d $C -cp $JEDIT_JAR tools/*.kt tests/*.kt                    # tools and tests are Kotlin
 java -Djava.awt.headless=true -cp $JEDIT_JAR:$C:$KOTLIN_STDLIB Dump . <mode> <file>   # tokens [TYPE|text]
 python3 -I tools/audit.py .                                            # static audit of modes
-# Emmet: android/emmet → bun install --frozen-lockfile --ignore-scripts; bun run check; bun build.cjs; bun run test (Node też działa)
+# Emmet: android/emmet → bun install --frozen-lockfile --ignore-scripts; bun run check; bun build.mjs (Bun 1.5.x); bun run test (testy działają też w Node)
 ```
 
 New syntax rule = new case in `assets/syntax/tests/cases.xml` + update `assets/syntax/TEST_RESULTS.txt`.
-Changing `android/emmet/src/*.ts` (strict TypeScript) = `bun run check`, `bun build.cjs` (rebuilds `android/<version>/patches/assets/emmet/emmet.js`), `bun run test` + a case in `android/emmet/test.cjs` (hostile input: `limits.test.cjs`).
+Changing `android/emmet/src/*.ts` (strict TypeScript) = `bun run check`, `bun build.mjs` (rebuilds `android/<version>/patches/assets/emmet/emmet.js`), `bun run test` + a case in `android/emmet/test.mjs` (hostile input: `limits.test.mjs`).
 
 ## Workflow
 
@@ -56,7 +56,7 @@ code, at most 100 tests): `tools/changed.py` picks host tests and `check_apk.sh`
 New behaviour = extend an existing test; do not add one per detail. Kotlin and R8 run in a warm JVM (`tools/warm`) outside CI.
 Do not end commands with `ls`/`tail` of files that may not exist: the app lists such a command as failed.
 
-Fixes: change + test (host / `test.cjs` / `cases.xml`), **no APK build**; commit on the working branch; short note to the user.
+Fixes: change + test (host / `test.mjs` / `cases.xml`), **no APK build**; commit on the working branch; short note to the user.
 
 Build — only on request (or when collected fixes are ready for a phone test):
 `build.sh` + `check_apk.sh`; hashes and notes in `android/<version>/README.md`, `README.md`; points in

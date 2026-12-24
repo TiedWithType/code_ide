@@ -4,6 +4,7 @@ import android.content.Context
 import com.code.ide.extension.Extensions
 import com.code.ide.util.FontUtils
 import com.code.ide.util.GoogleFonts
+import com.code.ide.util.Prefs
 
 /**
  * TFONT1: czcionki motywu.
@@ -45,7 +46,7 @@ object ThemeFonts {
         ?: Extensions.parseRef(entry)?.second
         ?: entry.substringBeforeLast('.')
 
-    private fun prefs(c: Context) = @Suppress("DEPRECATION") android.preference.PreferenceManager.getDefaultSharedPreferences(c)
+    private fun prefs(c: Context) = Prefs.of(c)
 
     /** Kasuje pobrane pliki [specs], których nie używa żadne zainstalowane rozszerzenie, motyw ani edytor. */
     fun deleteUnused(c: Context, specs: List<GoogleFonts.Spec>) {

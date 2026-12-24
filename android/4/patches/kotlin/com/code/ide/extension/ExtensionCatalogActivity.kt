@@ -119,16 +119,13 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
             else -> t("catalog_added", ExtensionRepos.all(this).size)
         }) { startActivity(Intent(this, ExtensionCatalogActivity::class.java).putExtra(EXTRA_REPOS, true)) }
         fun name(k: String?) = t(if (k == null) "catalog_all" else "extensions_$k")
-        val arrow = android.widget.ImageView(this).apply { setImageDrawable(Icons.get(context, "ic_fs_expand")); imageTintList = AppUi.tint(context) }
-        lateinit var filter: View
-        filter = row("ic_set_outline", t("catalog_show", name(type)), null, arrow) {
-            AppUi.dropdown(filter, (listOf(null) + ExtensionCatalog.TYPES).map { k ->
-                AppUi.Choice(name(k), chosen = k == type) { type = k; rebuild(); scroll.scrollTo(0, 0) }
-            })
-        }.view
+        fun again() { rebuild(); scroll.scrollTo(0, 0) }
+        choiceRow("ic_set_outline", "catalog_show", listOf(null) + ExtensionCatalog.TYPES, type, ::name) { type = it; again() }
+        val sort = sortRow("catalogSort", ExtensionSort.CATALOG, ::again)
         val all = ExtensionRepos.entries(this, addresses)
         val installed = Extensions.store(this).list().associate { it.id to it.manifest.version }
-        val shown = all.filter { (r, e) -> (type == null || type in e.types) && e.matches(search.text.toString(), r.name) }.sortedBy { it.second.name.lowercase() }
+        val shown = all.filter { (r, e) -> (type == null || type in e.types) && e.matches(search.text.toString(), r.name) }
+            .let { list -> sort.sort(list) { (_, e) -> ExtensionSort.Fields(e.name, e.author, e.types, size = e.size) } }
         val groups = shown.groupBy { (_, e) -> when { e.updates(installed[e.id]) -> 0; e.id !in installed -> 1; else -> 2 } }
         var left = MAX_SHOWN
         for ((i, key) in listOf("catalog_group_updates", "catalog_group_available", "extensions_installed").withIndex()) {

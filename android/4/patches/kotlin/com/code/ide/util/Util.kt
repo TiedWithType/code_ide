@@ -2,7 +2,6 @@ package com.code.ide.util
 
 import android.content.Context
 import android.graphics.Paint
-import android.graphics.PorterDuff
 import android.graphics.Typeface
 import android.view.MotionEvent
 import android.view.View
@@ -13,18 +12,21 @@ import java.util.Locale
 import kotlin.math.ln
 import kotlin.math.pow
 
+/** Ustawienia aplikacji – ten sam plik, którego używał przestarzały android.preference.PreferenceManager. */
+object Prefs {
+    fun of(c: Context): android.content.SharedPreferences = c.getSharedPreferences(c.packageName + "_preferences", Context.MODE_PRIVATE)
+}
+
 /** Pressed state for ImageView buttons without a selector drawable. */
 class Buttonizer : View.OnTouchListener {
     override fun onTouch(v: View, event: MotionEvent): Boolean {
         val image = v as? ImageView ?: return false
         when (event.action) {
             MotionEvent.ACTION_DOWN -> {
-                image.drawable?.setColorFilter(-1, PorterDuff.Mode.MULTIPLY)
                 image.setBackgroundColor(0xFF999999.toInt())
                 image.invalidate()
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                image.drawable?.clearColorFilter()
                 image.setBackgroundColor(0)
                 image.invalidate()
             }
@@ -91,7 +93,7 @@ object FontUtils {
     /** Wartość ustawienia `fontFace`. */
     @JvmStatic
     fun selected(context: Context): String =
-        android.preference.PreferenceManager.getDefaultSharedPreferences(context).getString("fontFace", null) ?: FontTypes.DroidSans
+        Prefs.of(context).getString("fontFace", null) ?: FontTypes.DroidSans
 
     /** Plik czcionki rozszerzenia, wpis `google:…` albo null (inna czcionka). */
     private fun extensionSource(context: Context, name: String): Any? = when {
@@ -141,7 +143,7 @@ object FontUtils {
     /** Rozmiar czcionki edytora w sp (dziesiętnie, 4–72). */
     @JvmStatic
     fun textSizeSp(context: Context): Float =
-        sizeSp(android.preference.PreferenceManager.getDefaultSharedPreferences(context).getString(SIZE_KEY, SIZE_DEFAULT))
+        sizeSp(Prefs.of(context).getString(SIZE_KEY, SIZE_DEFAULT))
 
     /** Rozmiar w sp z ustawienia (dziesiętnie, przycięty do [SIZE_MIN]–[SIZE_MAX]; niepoprawny = domyślny). */
     @JvmStatic

@@ -5,7 +5,6 @@ import com.code.ide.CodeActivity
 import android.app.Dialog
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
-import android.preference.PreferenceManager
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -20,6 +19,7 @@ import com.code.ide.ui.AppUi
 import com.code.ide.ui.Icons
 import com.code.ide.editor.ReadOnlyGuard
 import com.code.ide.ui.Ui
+import com.code.ide.util.Prefs
 
 /**
  * „Więcej” (przycisk ⋯ nagłówka i klawisz Menu; M5n): dolny arkusz w stylu Material 3 zamiast listy menu opcji.
@@ -37,8 +37,7 @@ object EditorMenu {
         Toggle("ic_sheet_spell", "action_bar_writer_mode", "spellCheck") { a, _ -> EditorLook.spellAndFont(a) },
     )
 
-    @Suppress("DEPRECATION")
-    private fun prefs(a: CodeActivity) = PreferenceManager.getDefaultSharedPreferences(a.baseContext)
+    private fun prefs(a: CodeActivity) = Prefs.of(a.baseContext)
 
     /** Podgląd: Markdown, SVG, JSON i CSV zawsze (ekran w aplikacji), HTML po zapisaniu (przeglądarka czyta plik). */
     fun canPreview(a: CodeActivity, d: Document): Boolean = when (d.previewKind(a)) {

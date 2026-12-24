@@ -71,5 +71,20 @@
   "done": true,
   "source": "owner 2026-12-24"
  },
+ "step_14": {
+  "desc": "EXT-SORT: sortowanie rozszerzeń na liście zainstalowanych i w przeglądarce",
+  "done": true,
+  "source": "owner 2026-12-24"
+ },
+ "step_15": {
+  "desc": "EMMET-BUN: emmet.js budowany Bunem (build.mjs) zamiast esbuild, testy jako moduły ESM",
+  "done": true,
+  "source": "owner 2026-12-24"
+ },
+ "step_16": {
+  "desc": "API-AUDIT: przegląd kodu pod minSdk 33 / targetSdk 37; uprawnienie do aktualizacji bez pytania, bez android.preference i zbędnych wywołań",
+  "done": true,
+  "source": "owner 2026-12-24"
+ },
  "progress": 100
 }

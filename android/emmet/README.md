@@ -26,14 +26,16 @@ message instead of an expansion.
 
 ## Build and test
 
-Requires Bun (the CI uses the build from `TiedWithType/bun-tc39-decorators`; 1.5.1 since 3.3.0; upstream Bun 1.5.0, the fallback, gives a byte-identical bundle) or Node.js. From this directory:
+Requires Bun (the CI uses the build from `TiedWithType/bun-tc39-decorators`; 1.5.1 since 3.3.0; upstream Bun 1.5.0, the fallback, gives a byte-identical bundle).
+The bundler is the one built into Bun, so another Bun version may give another bundle: `build.mjs` accepts only 1.5.x and stops if the
+result has syntax newer than ES2022, because Bun does not translate it for older WebViews. The tests also run in Node.js 20.11+. From this directory:
 
 ```sh
-bun install --frozen-lockfile --ignore-scripts   # bun.lock; with Node: npm install --ignore-scripts
+bun install --frozen-lockfile --ignore-scripts   # bun.lock
 bun run check                                      # types (tsc, no output)
-bun build.cjs                                      # bundle + upstream LICENSE into the latest release directory (or a given one)
-bun run test                                       # test.cjs, suggestions.test.cjs, limits.test.cjs (hostile input) against that bundle
+bun build.mjs                                      # bundle + upstream LICENSE into the latest release directory (or a given one)
+bun run test                                       # test.mjs, suggestions.test.mjs, limits.test.mjs (hostile input) against that bundle
 ```
 
-A bundle elsewhere can be tested with `bun test.cjs PATH/emmet.js`. Changing `src/` means rebuilding the bundle and
-adding a case to `test.cjs`.
+A bundle elsewhere can be tested with `bun test.mjs PATH/emmet.js`. Changing `src/` means rebuilding the bundle and
+adding a case to `test.mjs`.

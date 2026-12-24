@@ -8,7 +8,6 @@ import com.code.ide.CodeActivity
 import android.content.Intent
 import android.inputmethodservice.Keyboard
 import android.os.Bundle
-import android.preference.PreferenceManager
 import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
@@ -21,6 +20,7 @@ import com.code.ide.ui.ExtraRow
 import com.code.ide.editor.ReadOnlyGuard
 import com.code.ide.storage.StorageAccess
 import com.code.ide.ui.Gutter
+import com.code.ide.util.Prefs
 
 /**
  * Cykl życia edytora: budowa widoków i słuchaczy w onCreate , ustawienia przy każdym onStart
@@ -39,7 +39,7 @@ object EditorController {
     @Suppress("DEPRECATION", "UNCHECKED_CAST")
     @JvmStatic fun create(a: CodeActivity, state: Bundle?) {
         AppText.init(a)
-        val p = PreferenceManager.getDefaultSharedPreferences(a.baseContext)
+        val p = Prefs.of(a.baseContext)
         com.code.ide.theme.ThemeIO.keepEdits(a)
         val wrap = p.getBoolean("lineWrap", true)
         a.setContentView(AppUi.id(a, "main_window", "layout"))
@@ -85,9 +85,8 @@ object EditorController {
         if (!StorageAccess.hasStorage(a)) StorageAccess.request(a, LocalFileSystem())
     }
 
-    @Suppress("DEPRECATION")
     @JvmStatic fun start(a: CodeActivity) {
-        val p = PreferenceManager.getDefaultSharedPreferences(a.baseContext)
+        val p = Prefs.of(a.baseContext)
         a.currentTheme = EditorLook.theme(a)
         val size = FontUtils.textSizeSp(a)
         a.textEditor.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)

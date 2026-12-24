@@ -22,7 +22,7 @@ assets/syntax/modes/|tryby jEdit xmode w APK (rodzina web) – źródło prawdy;
 assets/syntax/tests/|cases.xml (przypadki EXPECT: 1. wystąpienie tekstu ma typ), EngineRegression.kt (GLOB_TESTS), EngineProbe.kt, RegexCheck.kt (Java + reguła ICU: klamra poza klasą tylko jako kwantyfikator; w check_apk)
 assets/syntax/tools/|JEditModes.kt (wspólny katalog trybów, tokeny), Dump, CommentProbe, NumProbe (Kotlin, @file:JvmName), audit.py (audyt statyczny)
 assets/syntax/TEST_RESULTS.txt|1. wiersz = wynik EngineRegression (aktualizuj przy nowym przypadku)
-android/emmet/|src/*.ts od 2.7.0 (wcześniej adapter.js): index (wejście), types, limits, syntax, context (htmlContext), pattern (zmienne w nazwach), snippets, fields, expand, suggest; build.cjs (target = EmmetBridge.MIN_WEBVIEW), latest.cjs, test.cjs, suggestions.test.cjs, limits.test.cjs (limity czasu); bundle → android/<wersja>/patches/assets/emmet/emmet.js
+android/emmet/|src/*.ts od 2.7.0 (wcześniej adapter.js): index (wejście), types, limits, syntax, context (htmlContext), pattern (zmienne w nazwach), snippets, fields, expand, suggest; build.mjs (Bun.build 1.5.x od 4, wcześniej esbuild; WEBVIEW = EmmetBridge.MIN_WEBVIEW), latest.mjs, test.mjs, suggestions.test.mjs, limits.test.mjs (limity czasu); bundle → android/<wersja>/patches/assets/emmet/emmet.js
 K/util/Util.kt|Alert, Buttonizer, FontTypes, FontUtils (cache krojów), StringFormatter (M2)
 K/document/Change.kt|Change, Encoding (BOM po nazwie – naprawa UTF_32), UndoBudget, SyntaxHighlightSpan
 K/document/Document.kt|Document (M2b): pola/SUID jak 1.0.0 (karty tabs.dat); load/save (zapis atomowy), undo/redo, textChanged, syntaxHighlight → K/syntax/Highlighter
@@ -38,7 +38,7 @@ K/ui/AppText.kt|napisy zależne od czasu, nazwa nowego pliku
 K/emmet/SnippetText.kt|napisy ekranów snippetów (zasoby snip_*); language/languages = nazwy i kolejność języków jak w oknie składni (SyntaxPicker wspólny)
 K/editor/EditorAssist.kt|domykanie par, Backspace pary, pasek podpowiedzi, InputConnection
 K/textops/PairRules.kt|profile języków par/komentarzy (C, HASH, NONE), domykanie HTML/XML
-K/emmet/EmmetBridge.kt|Emmet w WebView: expand, wrap (okno zostaje przy błędzie), before (stan HTML przed oknem 64 Ki), Engine.eval (limit 10 s/3 s, restart silnika), MIN_WEBVIEW = target z build.cjs
+K/emmet/EmmetBridge.kt|Emmet w WebView: expand, wrap (okno zostaje przy błędzie), before (stan HTML przed oknem 64 Ki), Engine.eval (limit 10 s/3 s, restart silnika), MIN_WEBVIEW = WEBVIEW z build.mjs
 K/emmet/EmmetFields.kt, K/textops/FieldRanges.kt|pola Tab/Shift+Tab, lustra
 K/emmet/CodeBlocks.kt|bloki kodu: skrót, języki, pola ${N:…}, wcięcia, zmienne dynamiczne <nazwa> (starsze ${nazwa})
 K/emmet/SnippetData.kt, EmmetSnippets.kt|dane snippetów (JSON v3, prefs emmet)
@@ -194,3 +194,5 @@ K/ui/Screen.kt|3.4.0 AUD8: baza ekranów poza edytorem (wstecz, pasek nawigacji,
 K/ui/AppUi.kt confirm, confirmDelete, input, search, bottomBar, iconSplit|3.4.0 AUD8: pytanie tak/Anuluj, każde usuwanie = confirmDelete (Nie/Tak), iconSplit = przycisk dzielony w wierszu listy, okno jednego pola (Enter = przycisk), pole wyszukiwania, dolny pasek (główny przycisk + Choice), select = pole wyboru w ramce
 K/emmet/SnippetData.kt matching|3.4.0 SNIP-SEARCH: wpisy jednego rodzaju pasujące do zapytania; lista w SnippetListActivity.show()
 K/ui/Texts.kt plurals|3.5.0 EXT-COUNT: „%1$d {rozszerzenie|rozszerzenia|rozszerzeń}” w texts.json – forma dla ostatniej liczby przed nawiasem (EN 2 formy, PL 3), sprawdza apply.py
+K/extension/ExtensionSort.kt|4 EXT-SORT: kolejność rozszerzeń (nazwa, rodzaj, autor, ostatnio dodane / rozmiar), wybór w prefs extensionSort i catalogSort; wiersz sortRow/choiceRow w ExtensionInstallActivity
+K/util/Util.kt Prefs|4: Prefs.of(context) = plik ustawień <pakiet>_preferences zamiast android.preference.PreferenceManager

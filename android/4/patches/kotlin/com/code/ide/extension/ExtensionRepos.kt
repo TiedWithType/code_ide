@@ -2,10 +2,10 @@ package com.code.ide.extension
 
 import android.content.Context
 import android.content.SharedPreferences
-import android.preference.PreferenceManager
 import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
 import com.code.ide.util.Https
+import com.code.ide.util.Prefs
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -34,7 +34,7 @@ object ExtensionRepos {
     private val loaded = HashMap<String, ExtensionCatalog?>()
     private val disk = Executors.newSingleThreadExecutor { r -> Thread(r, "ExtensionCatalogFiles").apply { isDaemon = true } }
 
-    private fun prefs(c: Context): SharedPreferences = PreferenceManager.getDefaultSharedPreferences(c)
+    private fun prefs(c: Context): SharedPreferences = Prefs.of(c)
 
     /** Dodane przez użytkownika. */
     fun custom(c: Context): List<String> = try {

@@ -57,7 +57,7 @@ verdict line; mark unverified items „do sprawdzenia”; text in files and API 
     leaks on destroy; full copies of the buffer on the UI thread (`toString()` on large text); size delta vs previous Release.
   - C: list each asset with size, packed or loose, compression level, duplicated data, minify candidates:
     `assets/extensions.bin` (ModePack „CIDP” container), `assets/syntax/modes.bin` (ModePack, zopfli already in `build.sh`),
-    `emmet.js` (already minified by esbuild), help. Measure with `unzip -lv` or `wc -c`.
+    `emmet.js` (already minified by Bun), help. Measure with `unzip -lv` or `wc -c`.
 - **D – stable CI channel** (`.github/workflows/release.yml`, `.github/workflows/build.yml`, `android/$V/build.sh`, `tools/check_apk.sh`, `VERSIONING.md`):
   - secrets only through `env:`, never in `run:` text or logs; `umask` and key file removed after use;
   - `permissions:` minimal, `contents: write` only in the job that publishes;
@@ -71,7 +71,7 @@ verdict line; mark unverified items „do sprawdzenia”; text in files and API 
   manifest); LinearLayout#top; Cyrylica; minify of help saving 77 B; zopfli for modes.bin (already done);
   lineDivider 1 px (intended); `dp` functions (delegations to Ui.dp, not duplicates); "14 kopii dp" (it is 11 delegations);
   allowedLocation (already excludes the app data directory); themes.json as a binary colour format (~0.5 KB, not worth it);
-  minify of help (~150 B, not worth it); emmet.js minify (already esbuild-minified).
+  minify of help (~150 B, not worth it); emmet.js minify (already minified by Bun).
 
 ## 4. Report and rows
 

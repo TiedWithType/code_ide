@@ -3,6 +3,7 @@ package com.code.ide.theme
 import android.content.Context
 import android.content.SharedPreferences
 import com.code.ide.extension.Extensions
+import com.code.ide.util.Prefs
 
 /**
  * Wybrany motyw jako stałe odwołanie: `own:<id>` (własny) albo `extension:<id>/<nazwa>`; [APP] = domyślny.
@@ -17,7 +18,7 @@ object ThemeRef {
     /** id motywu własnego albo null. */
     fun ownId(ref: String): String? = if (ref.startsWith(OWN)) ref.removePrefix(OWN) else null
 
-    private fun prefs(c: Context): SharedPreferences = @Suppress("DEPRECATION") android.preference.PreferenceManager.getDefaultSharedPreferences(c)
+    private fun prefs(c: Context): SharedPreferences = Prefs.of(c)
 
     fun selected(c: Context): String = prefs(c).getString(PREF, null) ?: APP
 

@@ -1,10 +1,10 @@
 // Emmet must answer in time for any text: every input here is hostile for a backtracking parser (up to 2.6.0 the
 // adapter hung on "<a" + a few hundred spaces, and with it every WebView of the app). Quadratic work would take minutes.
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {bundle} from './latest.mjs';
 const context = vm.createContext({});
-vm.runInContext(fs.readFileSync(require('./latest.cjs').bundle(), 'utf8'), context);
+vm.runInContext(bundle(), context);
 const LIMIT = 1500; // ms; typical 1–40 ms
 let count = 0, slowest = 0;
 function timed(name, fn, req) {
