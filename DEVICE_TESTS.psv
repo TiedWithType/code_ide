@@ -33,3 +33,4 @@
 32|n|4|Dodatkowe klawisze|Dymek ze znakiem nad palcem, znika po puszczeniu i razem z klawiaturą; przytrzymanie klawisza nie otwiera już karty wariantów
 33|n|4|Dodatkowe klawisze|Bez akcji edycji (Ustawienia) dziesięć symboli mieści się w całości; po obrocie ekranu szerokość klawiszy się dopasowuje
 34|n|4|Edytor|Ikona × zamykania pliku w górnym pasku (zniknęła w buildzie ac7168a5) jest widoczna i działa
+35|n|4|Emmet|Lista podpowiedzi jak reszta aplikacji: pozycje w kartach na ciemnym tle, tytuł w kolorze wiodącym, fala dotyku ikon w kole; zamknięcie klawiatury chowa listę (dotąd zostawała na środku ekranu)

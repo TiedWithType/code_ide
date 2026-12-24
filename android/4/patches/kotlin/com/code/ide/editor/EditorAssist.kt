@@ -5,11 +5,10 @@ import android.app.Activity
 import android.content.Context
 import android.view.inputmethod.InputMethodManager
 import android.content.ContextWrapper
-import android.content.res.ColorStateList
 import android.graphics.Rect
 import android.graphics.Typeface
-import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.text.Editable
 import android.text.TextUtils
 import android.text.TextWatcher
@@ -17,12 +16,12 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputConnectionWrapper
 import android.widget.EditText
 import android.widget.FrameLayout
-import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupWindow
@@ -42,6 +41,7 @@ import com.code.ide.textops.PairRules
 import com.code.ide.textops.TagRename
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Icons
+import com.code.ide.ui.ListRows
 import com.code.ide.ui.Ui
 
 /**
@@ -68,6 +68,10 @@ class EditorAssist private constructor(private val activity: Activity, private v
     private val pending = Runnable { request() }
     /** Pozycja kursora, dla której pokazano obecną listę (ruch kursora w tym miejscu jej nie odświeża). */
     private var anchor = -1
+    /** Dolna granica i szerokość okna edytora, dla których ustawiono listę. */
+    private var limit = 0
+    private var screen = 0
+    private val follow = ViewTreeObserver.OnGlobalLayoutListener { followKeyboard() }
 
     private class Suggestion(val name: String, val preview: String, val block: Boolean, val apply: () -> Unit)
 
@@ -203,6 +207,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
         (activity.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.restartInput(editor)
 
     private fun hide() {
+        if (popup != null) editor.viewTreeObserver.removeOnGlobalLayoutListener(follow)
         popup?.dismiss()
         popup = null
         anchor = -1
@@ -212,42 +217,32 @@ class EditorAssist private constructor(private val activity: Activity, private v
 
     private fun dp(v: Int) = Ui.dp(activity, v)
 
-    private fun themeColor(attr: Int, fallback: Int) = Ui.attrColor(activity, attr, fallback)
-
-    private fun selectable(borderless: Boolean): Drawable? {
-        val a = activity.obtainStyledAttributes(intArrayOf(
-            if (borderless) android.R.attr.selectableItemBackgroundBorderless else android.R.attr.selectableItemBackground))
-        return try { a.getDrawable(0) } finally { a.recycle() }
-    }
-
     private fun show(list: List<Suggestion>, wordStart: Int, cursor: Int) {
         if (list.isEmpty() || closed || activity.isFinishing) { hide(); return }
-        val surface = themeColor(android.R.attr.colorBackgroundFloating, Ui.appColor(activity, "app_background", -0xe0e0e1))
         val primary = Ui.appColor(activity, "text_primary", Ui.primary(activity))
         val secondary = Ui.appColor(activity, "text_secondary", Ui.secondary(activity))
-        val accent = AppUi.fill(activity)
 
         val card = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(4), dp(2), dp(4), dp(6))
+            setPadding(dp(INSET), 0, dp(INSET), dp(INSET))
         }
         // nagłówek: tytuł + ikony
         val header = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(12), 0, 0, 0)
+            setPadding(dp(16), 0, 0, 0)
         }
         header.addView(TextView(activity).apply {
             text = AppUi.text(activity, "assist_title")
-            textSize = 12f
-            setTextColor(secondary)
-            letterSpacing = 0.04f
+            textSize = 13f
+            setTextColor(AppUi.fill(activity))
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        header.addView(iconButton("ic_assist_hide", "assist_hide", accent) { hideForSession() })
-        header.addView(iconButton("ic_assist_close", "assist_close", accent) { dismissedAt = wordStart; generation++; hide() })
-        card.addView(header, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(40)))
+        header.addView(iconButton("ic_assist_hide", "assist_hide") { hideForSession() })
+        header.addView(iconButton("ic_assist_close", "assist_close") { dismissedAt = wordStart; generation++; hide() })
+        card.addView(header, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44)))
 
-        for (s in list) card.addView(row(s, primary, secondary, accent))
+        for ((i, s) in list.withIndex()) card.addView(row(s, primary, secondary).also { ListRows.card(it, i == 0, i == list.lastIndex) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { if (i > 0) topMargin = dp(2) })
         AppUi.applyFont(card)
 
         val frame = Rect()
@@ -256,7 +251,8 @@ class EditorAssist private constructor(private val activity: Activity, private v
         card.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(dp(280), View.MeasureSpec.AT_MOST))
         val x = frame.left + (frame.width() - width) / 2
-        val y = maxOf(frame.top, bottomLimit(frame) - card.measuredHeight - dp(8))
+        limit = bottomLimit(frame); screen = frame.width()
+        val y = maxOf(frame.top, limit - card.measuredHeight - dp(8))
         anchor = cursor
         popup?.let { open ->
             if (open.isShowing) {   // to samo okno, nowa zawartość – bez znikania i animacji
@@ -267,7 +263,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
             }
         }
         popup?.dismiss()
-        val corner = dp(20).toFloat()   // jak karty na listach i menu podręczne
+        val corner = dp(20 + INSET).toFloat()   // współśrodkowo z rogami skrajnych kart
         val holder = FrameLayout(activity).apply {
             addView(card)
             outlineProvider = object : android.view.ViewOutlineProvider() {
@@ -278,8 +274,8 @@ class EditorAssist private constructor(private val activity: Activity, private v
         val window = PopupWindow(holder, width, card.measuredHeight, false).apply {
             setBackgroundDrawable(GradientDrawable().apply {
                 cornerRadius = corner
-                setColor(surface)
-                setStroke(dp(1), (secondary and 0x00FFFFFF) or 0x33000000)
+                setColor(activity.getColor(android.R.color.system_neutral1_900))   // jak listy wyboru: ciemniejsze od kart
+                setStroke(dp(1), AppUi.CARD_FRAME)
             })
             elevation = dp(8).toFloat()
             inputMethodMode = PopupWindow.INPUT_METHOD_NOT_NEEDED
@@ -289,10 +285,27 @@ class EditorAssist private constructor(private val activity: Activity, private v
         popup = window
         try {
             window.showAtLocation(editor, Gravity.TOP or Gravity.START, x, y)
+            editor.viewTreeObserver.run { removeOnGlobalLayoutListener(follow); addOnGlobalLayoutListener(follow) }
         } catch (e: RuntimeException) {
             popup = null
             anchor = -1
         }
+    }
+
+    /** Lista trzyma się klawiatury: zamknięcie klawiatury albo obrót ekranu ją chowa, inna wysokość klawiatury przesuwa. */
+    private fun followKeyboard() {
+        val open = popup ?: return
+        val frame = Rect().also(editor::getWindowVisibleDisplayFrame)
+        val now = bottomLimit(frame)
+        if (now == limit && frame.width() == screen) return
+        if (frame.width() != screen || now - limit > dp(KEYBOARD)) {
+            generation++
+            handler.removeCallbacks(pending)
+            hide()
+            return
+        }
+        limit = now
+        open.update(frame.left + (frame.width() - open.width) / 2, maxOf(frame.top, now - open.height - dp(8)), open.width, open.height)
     }
 
     /** Dolna granica paska: nad widocznym wierszem dodatkowych klawiszy. */
@@ -304,31 +317,27 @@ class EditorAssist private constructor(private val activity: Activity, private v
         return minOf(frame.bottom, at[1])
     }
 
-    private fun iconButton(icon: String, label: String, tint: Int, click: () -> Unit) = ImageButton(activity).apply {
-        setImageDrawable(Icons.get(activity, icon))
-        imageTintList = ColorStateList.valueOf(tint)
-        background = selectable(true)
-        scaleType = ImageView.ScaleType.CENTER
-        val text = AppUi.text(activity, label)
-        contentDescription = text
-        tooltipText = text
-        layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
-        setOnClickListener { click() }
-    }
+    /** Przycisk nagłówka 40 dp; fala dotyku w kole tej wielkości, żeby nie wychodziła poza kartę. */
+    private fun iconButton(icon: String, label: String, click: () -> Unit) =
+        ListRows.iconButton(activity, icon, AppUi.text(activity, label)) { click() }.apply {
+            (background as? RippleDrawable)?.radius = dp(20)
+            scaleType = ImageView.ScaleType.CENTER
+            tooltipText = contentDescription
+            layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
+        }
 
-    private fun row(s: Suggestion, primary: Int, secondary: Int, accent: Int): View {
+    private fun row(s: Suggestion, primary: Int, secondary: Int): View {
         val line = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(44)
-            setPadding(dp(12), dp(4), dp(12), dp(4))
-            background = selectable(false)
+            setPadding(dp(16), dp(4), dp(16), dp(4))
             contentDescription = AppUi.text(activity, if (s.block) "assist_snippet" else "assist_emmet") + ": " + s.name
             setOnClickListener { s.apply() }
         }
         line.addView(ImageView(activity).apply {
             setImageDrawable(Icons.get(activity, if (s.block) "ic_assist_snippet" else "ic_assist_emmet"))
-            imageTintList = ColorStateList.valueOf(accent)
+            imageTintList = AppUi.tint(activity)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }, LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginEnd = dp(12) })
         line.addView(TextView(activity).apply {
@@ -343,7 +352,6 @@ class EditorAssist private constructor(private val activity: Activity, private v
             text = s.preview
             textSize = 12f
             setTextColor(secondary)
-            typeface = Typeface.MONOSPACE
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -360,6 +368,9 @@ class EditorAssist private constructor(private val activity: Activity, private v
     companion object {
         private const val DELAY = 350L
         private const val MAX_ROWS = 4
+        private const val INSET = 8
+        /** O ile dp musi się odsłonić, żeby uznać to za zamknięcie klawiatury. */
+        private const val KEYBOARD = 150
         private val sessions = WeakHashMap<EditText, EditorAssist>()
         /** „Ukryj”: bez podpowiedzi do zamknięcia ekranu edytora (stały wyłącznik jest w ustawieniach snippetów). */
         private val hidden = WeakHashMap<Activity, Boolean>()

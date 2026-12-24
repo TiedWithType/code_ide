@@ -91,5 +91,10 @@
   "done": true,
   "source": "owner 2026-12-24"
  },
+ "step_18": {
+  "desc": "ASSIST-UI: lista podpowiedzi Emmet w kartach jak reszta aplikacji, chowana razem z klawiaturą",
+  "done": true,
+  "source": "owner 2026-12-25"
+ },
  "progress": 100
 }
