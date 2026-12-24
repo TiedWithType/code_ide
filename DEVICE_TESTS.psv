@@ -5,5 +5,5 @@
 4|ok|3.5.0|EXT-CARD|Przeglądaj rozszerzenia i lista zainstalowanych: na kartach tylko nazwa i opis
 5|ok|3.5.0|EXT-SIZE|Podgląd rozszerzenia: autor, wersja i w osobnej linii rozmiar (np. Base Syntax ok. 143 kB)
 6|ok|3.5.0|EXT-COUNT|Odmiana liczb: „1 repozytorium”, „5 rozszerzeń”; Szukaj i zamień → „Zamieniono 2 wystąpienia” / „5 wystąpień”
-7|n|3.5.0|EXT-FONT|Ustawienia → Krój czcionki: na liście jest „Fira Code 500” z Theme Collection; po wybraniu działa w edytorze
-8|n|3.5.0|EXT-FONT|Edytor motywu → Czcionka: „Fira Code 500” jest na liście raz, także we własnym motywie zrobionym z Fira Night
+7|ok|3.5.0|EXT-FONT|Ustawienia → Krój czcionki: na liście jest „Fira Code 500” z Theme Collection; po wybraniu działa w edytorze
+8|ok|3.5.0|EXT-FONT|Edytor motywu → Czcionka: „Fira Code 500” jest na liście raz, także we własnym motywie zrobionym z Fira Night

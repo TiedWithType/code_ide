@@ -42,9 +42,24 @@
   "source": "owner 2026-12-23"
  },
  "step_8": {
-  "desc": "EXT-FONT: czcionka używana przez motyw z tego samego rozszerzenia (Fira Code 500 z Theme Collection) ma być na listach czcionek; wprowadzone, czeka na test na telefonie (DEVICE_TESTS 7–8)",
+  "desc": "EXT-FONT: czcionka używana przez motyw z tego samego rozszerzenia (Fira Code 500 z Theme Collection) ma być na listach czcionek; || zrobione: APK 3.5.0_revision-d178cbed, na telefonie sprawdzone przez właściciela (DEVICE_TESTS 7–8)",
+  "done": true,
+  "source": "owner 2026-12-24"
+ },
+ "step_9": {
+  "desc": "FONT-PICK: jedno wspólne okno wyboru czcionki dla Ustawień (Preferences) i edytora motywu (ThemePreferences.chooseFont), nazwy posortowane alfabetycznie; różnić się może tylko pozycja domyślna (czcionka systemowa / czcionka edytora) i dopisek „(motyw)”",
   "done": false,
   "source": "owner 2026-12-24"
  },
- "progress": 78
+ "step_10": {
+  "desc": "EXT-FLAGS: jedno miejsce, które z manifestu i stanu rozszerzenia wylicza flagi dla widoków (lista, szczegóły, przeglądarka, wybór motywu i czcionki), a po zmianie stanu powiadamia otwarte ekrany; dziś warunki są rozrzucone (PluginsActivity, PluginStore, ThemePreferences). Flagi manifestu wbudowanych: canDisable, canRemove (dziś canDelete). Bez zmian: flagi działają tylko w rozszerzeniach z APK (trusted), nie ma ich w dokumentacji",
+  "done": false,
+  "source": "owner 2026-12-24"
+ },
+ "step_11": {
+  "desc": "EXT-MANIFEST2: nowy format manifestu – listy obiektów zamiast map. Ustalone przez właściciela: fonts [{name, source: \"@google/Qicksand\" albo plik}], themes [{name, source: \"theme_a.json\", font (opcjonalnie): \"@google/Fira Code\" = prywatna czcionka motywu, ukryta na listach}]. Do dostosowania: syntax, snippets, blocks (propozycja: [{name, source}]). Propozycja: grubość i kursywa jak dziś po dwukropku („@google/Fira Code:500:italic”), Nerd Fonts „@nerdfonts/…”; stary format dalej czytany (zainstalowane rozszerzenia, cudze repozytoria), eksport i sign.py zapisują nowy. Zakres: PluginManifest, PluginArchive, PluginExport, apply.py, sign.py, wszystkie manifesty i template, extensions/README, pomoc, testy. Kopia plugins/ zostaje w starym formacie",
+  "done": false,
+  "source": "owner 2026-12-24"
+ },
+ "progress": 67
 }
