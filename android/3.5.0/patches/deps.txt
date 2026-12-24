@@ -1,5 +1,0 @@
-# Biblioteki pobierane przy budowaniu (Google Maven), sprawdzane SHA-256. Licencja: Apache-2.0.
-# ścieżka-w-repozytorium                                   sha256
-androidx/webkit/webkit/1.18.0/webkit-1.18.0.aar            f15a0bd7d51f4bb8dffdd3a2cf5829f9a7de9ad4ba2682fa85d619032050581f
-androidx/core/core/1.1.0/core-1.1.0.aar                    76c7cfbe596fe3c09a6983bf1c89e889299c08ac9a3b52ce5182a088d056647e
-androidx/annotation/annotation/1.8.1/annotation-1.8.1.jar  fa5e67ffcc52a0413f4b39c2737b43c1ba6c6975b4bd4a4ea8627549e766285b

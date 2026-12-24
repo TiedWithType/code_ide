@@ -5,8 +5,11 @@ import {MAX_MATCH_STEPS} from './limits';
  * Typing "link:preload" substitutes kind=preload. An incomplete name ("link:", "g:3" for "g:<a>x<b>") expands when the
  * whole fixed head ending with a separator is typed: typed variables get values, missing ones become fields.
  * A value is the shortest match of letters, digits, _ - : (and . in stylesheets, e.g. 1.5).
+ * In a name (not in a body) a variable may carry two marks: `<x.>` = its value may contain dots, also in markup (a file
+ * name: "a:<x.>" for "a:main.js"; other variables of that name then take none), `<x=main>` = text used when it is missing.
  */
 const VARIABLE = /\$\{([A-Za-z_][\w-]*)\}|<([A-Za-z_][\w-]*)>/g;
+const DECLARED = /\$\{([A-Za-z_][\w-]*)\}|<([A-Za-z_][\w-]*)(\.?)(?:=([\w.:-]+))?>/g;
 
 export type Values = (string | null)[];
 
@@ -17,8 +20,12 @@ export interface Pattern {
     head: string;
     /** Fixed text or index into `names`. */
     parts: (string | number)[];
-    /** A dot may be a part of a value. */
-    dots: boolean;
+    /** Per variable: a dot may be a part of its value. */
+    dots: boolean[];
+    /** Per variable: text used when it is missing (its name unless declared). */
+    defaults: string[];
+    /** Length of the fixed text: the more of it, the more specific the name. */
+    fixed: number;
     /** A variable occurs more than once: later occurrences must repeat its value. */
     repeated: boolean;
 }
@@ -26,6 +33,11 @@ export interface Pattern {
 /** Replaces variables: `fn(name, offset, whole)`. */
 export function replaceVariables(text: string, fn: (name: string, offset: number, all: string) => string): string {
     return text.replace(VARIABLE, (all: string, a: string | undefined, b: string | undefined, offset: number) => fn(a ?? b!, offset, all));
+}
+
+/** Shortcut name with every variable replaced by `fn(name, default)`. */
+export function describe(key: string, fn: (name: string, value: string) => string): string {
+    return key.replace(DECLARED, (_all, a: string | undefined, b: string | undefined, _dot, value: string | undefined) => fn(a ?? b!, value ?? a ?? b!));
 }
 
 const cache = new Map<string, Pattern | null>();
@@ -42,19 +54,24 @@ export function pattern(key: string, dots: boolean): Pattern | null {
 }
 
 function parse(key: string, dots: boolean): Pattern | null {
-    const names: string[] = [], parts: (string | number)[] = [];
+    const names: string[] = [], parts: (string | number)[] = [], marked: boolean[] = [], defaults: (string | undefined)[] = [];
     let last = 0, repeated = false;
-    for (const m of key.matchAll(VARIABLE)) {
+    for (const m of key.matchAll(DECLARED)) {
         if (m.index > last) parts.push(key.slice(last, m.index));
         const name = m[1] ?? m[2]!;
         let at = names.indexOf(name);
         if (at < 0) at = names.push(name) - 1; else repeated = true;
+        if (m[3]) marked[at] = true;
+        defaults[at] ??= m[4];
         parts.push(at);
         last = m.index + m[0].length;
     }
     if (!names.length) return null;
     if (last < key.length) parts.push(key.slice(last));
-    return {key, names, head: typeof parts[0] === 'string' ? parts[0] : '', parts, dots, repeated};
+    const own = marked.includes(true);
+    return {key, names, head: typeof parts[0] === 'string' ? parts[0] : '', parts, repeated,
+        dots: names.map((_, i) => own ? marked[i] === true : dots), defaults: names.map((name, i) => defaults[i] ?? name),
+        fixed: parts.reduce<number>((n, part) => n + (typeof part === 'string' ? part.length : 0), 0)};
 }
 
 let steps = MAX_MATCH_STEPS;
@@ -69,7 +86,6 @@ export function resetSteps(): void { steps = MAX_MATCH_STEPS; }
 function walk(p: Pattern, text: string, open: boolean): Values | null {
     const values: Values = p.names.map(() => null);
     const failed = new Set<number>();
-    const isValue = p.dots ? /[\w:.-]/ : /[\w:-]/;
     const visit = (k: number, pos: number): boolean => {
         if (pos === text.length) return open || k === p.parts.length;
         const part = p.parts[k];
@@ -78,6 +94,7 @@ function walk(p: Pattern, text: string, open: boolean): Values | null {
         if (fixed !== null) return text.startsWith(fixed, pos) ? visit(k + 1, pos + fixed.length) : open && fixed.startsWith(text.slice(pos));
         const id = k * (text.length + 1) + pos;
         if (!p.repeated && failed.has(id)) return false;
+        const isValue = p.dots[part as number] ? /[\w:.-]/ : /[\w:-]/;
         for (let end = pos + 1; end <= text.length && isValue.test(text.charAt(end - 1)); end++) {
             if (--steps < 0) break;
             values[part as number] = text.slice(pos, end);
@@ -137,7 +154,7 @@ function bare(body: string): (at: number) => boolean {
 }
 
 /** Like [bind], but variables without a value become editable fields placed before the snippet's own fields. */
-export function bindFields(body: string, names: string[], values: Values, markup: boolean): string {
+export function bindFields(body: string, {names, defaults}: Pattern, values: Values, markup: boolean): string {
     let count = 0;
     const numbers = names.map((_, i) => values[i] == null ? ++count : 0);
     const shifted = count ? body.replace(/\$\{(\d+)/g, (all, d: string) => d === '0' ? all : '${' + (Number(d) + count)) : body;
@@ -148,7 +165,9 @@ export function bindFields(body: string, names: string[], values: Values, markup
         const value = values[i], repeat = shifted[offset - 1] === '*';
         if (value != null) return outside && repeat && !/^\d+$/.test(value) ? '1' : value;
         // outside attributes and text a field is impossible: a repeat count gets 1, a class or name the variable name
-        if (outside?.(offset)) return repeat ? '1' : name;
-        return '${' + numbers[i] + ':' + name + '}';
+        // (or their declared default)
+        const text = defaults[i]!;
+        if (outside?.(offset)) return repeat && !/^\d+$/.test(text) ? '1' : text;
+        return '${' + numbers[i] + ':' + text + '}';
     });
 }

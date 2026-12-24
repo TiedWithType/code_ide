@@ -56,7 +56,7 @@ In an HTML file type `card` and press **Ctrl+Space**, the **Em** key above the k
 ```
 
 - `${1:Title}` is a field: its text is selected and **Tab** goes to the next field. `${0}` is where the caret ends.
-- `<name>` in a shortcut is a variable. With the shortcut `btn:<label>` and the body `button.btn{<label>}`, typing `btn:Send` gives `<button class="btn">Send</button>`.
+- `<name>` in a shortcut is a variable. With the shortcut `btn:<label>` and the body `button.btn{<label>}`, typing `btn:Send` gives `<button class="btn">Send</button>`. From 4.1: `<x.>` in a shortcut takes a file name with dots, `<x=main>` has a default value.
 - A body can use your other snippets: `page` = `hdr+main>card+ftr`.
 
 <p>
@@ -349,7 +349,7 @@ W pliku HTML wpisz `card` i naciśnij **Ctrl+Spacja**, klawisz **Em** nad klawia
 ```
 
 - `${1:Tytuł}` to pole: jego tekst jest zaznaczony, a **Tab** przechodzi do następnego. `${0}` to miejsce, w którym kończy kursor.
-- `<nazwa>` w skrócie to zmienna. Przy skrócie `btn:<label>` i treści `button.btn{<label>}` wpisanie `btn:Zapisz` daje `<button class="btn">Zapisz</button>`.
+- `<nazwa>` w skrócie to zmienna. Przy skrócie `btn:<label>` i treści `button.btn{<label>}` wpisanie `btn:Zapisz` daje `<button class="btn">Zapisz</button>`. Od 4.1: `<x.>` w skrócie przyjmuje nazwę pliku z kropkami, `<x=main>` ma wartość domyślną.
 - W treści możesz użyć innych swoich snippetów: `page` = `hdr+main>card+ftr`.
 
 <p>

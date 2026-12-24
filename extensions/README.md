@@ -7,6 +7,7 @@
 | [Snippet Library](snippets/snippet-library/) | Emmet snippets and code blocks for web, Kotlin, Java, Python, shell and more / snippety Emmet i bloki kodu dla weba, Kotlina, Javy, Pythona, powłoki i innych |
 | [Theme Collection](themes/theme-collection/) | 26 dark themes, one with its own font (Fira Code) / 26 ciemnych motywów, jeden z własną czcionką (Fira Code) |
 | [Google Fonts Pack](fonts/google-fonts-pack/) | editor fonts: Google Sans, Roboto, Gruppo, Ubuntu, Inconsolata, Geom / czcionki edytora |
+| [Nerd Fonts Pack](fonts/nerd-fonts-pack/) | editor fonts with icons from Nerd Fonts: JetBrains Mono, Cascadia Code, Hack, Victor Mono / czcionki edytora z ikonami |
 | [Extra Syntax](syntax/extra-syntax/) | 24 additional and less common languages and file formats (needs 3.4.0) / 24 dodatkowe i rzadsze języki oraz formaty plików (od 3.4.0) |
 | [Base Syntax](syntax/base-syntax/) | 179 languages that were built in up to 3.3.0: Kotlin, Java, C, C++, C#, PHP, Go, Rust, SQL, Markdown, YAML… (needs 3.4.0) / 179 języków wbudowanych do 3.3.0 (od 3.4.0) |
 | [Template](template/) | placeholders of every kind – copy it to make your own extension (not in the browser) / wzór z wpisami zastępczymi (poza przeglądarką) |
@@ -108,7 +109,7 @@ The table shows the values used when a field is missing. To allow changes, add `
 
 - `snippets` → language → shortcut → `body` and `group`; `groups` lists the groups of each language. In blocks, `*` means all languages.
 - `body` of an Emmet snippet is an abbreviation (or HTML), of a code block – literal text. `${1:text}` is a field filled with Tab, `${0}` the final caret position, `$1` repeats field 1.
-- `<name>` in a shortcut is a variable: what you type there replaces `<name>` in the body. Write `<<T>>` to keep the angle brackets.
+- `<name>` in a shortcut is a variable: what you type there replaces `<name>` in the body. From 4.1, only in the shortcut: `<name.>` may contain dots (a file name in HTML snippets), `<name=value>` has a default. Write `<<T>>` to keep the angle brackets.
 - `"readonly": true` in an entry, or at the top of the file for all of them: view only.
 
 #### Syntax – `syntax/*.xml`

@@ -128,4 +128,15 @@ test('table: rows missing -> 1',()=>{for(const t of ['tbl:3','tbl:3x']){const r=
 test('table: head only -> 1x1',()=>{const r=run('tbl:','html',{snippets:{html:tb}});assert.equal(cnt(r,'th'),1);assert.equal(cnt(r,'td'),1);});
 test('table: non-number count -> 1, no stray tags',()=>{const r=run('tbl:x2','html',{snippets:{html:tb}});assert(r.ok);assert(!/<x2>|<cols>|<rows>/.test(r.text),r.text);});
 test('table: inside abbreviation',()=>{const r=run('div>tbl:2x1+p','html',{snippets:{html:tb}});assert.equal(cnt(r,'th'),2);assert.equal(cnt(r,'p'),1);});
+const fl={'a:<x>':'a[href=<x>]{<x>}','s:<x>.<y>':'script[src=<x>.<y> type=<y>]','f:<x.>':'script[src=<x.>]{<x>}'.replace('<x.>','<x>'),'g:<x.>.<y>':'b[a=<x> b=<y>]',
+  'd:<x.=main.js>':'script[src=<x>]','n:<n=3>':'i*<n>','c:<k=box>':'p.<k>','h:<x>':'u{<x>}','h:<x>.<y>':'s{<x>|<y>}'};
+const fs1=(t,want)=>output(t,'html',want,{snippets:{html:fl}});
+test('file name: two variables',()=>fs1('s:main.js','<script src="main.js" type="js"></script>'));
+test('file name: plain variable leaves .js a class',()=>fs1('a:main.js','<a href="main" class="js">main</a>'));
+test('file name: <x.> takes dots',()=>{fs1('f:main.js','<script src="main.js">main.js</script>');fs1('div>f:app.min.js+p','<div>\n  <script src="app.min.js">app.min.js</script>\n  <p></p>\n</div>');});
+test('file name: <x.>.<y> gives the last part to y',()=>fs1('g:jquery.min.js','<b a="jquery.min" b="js"></b>'));
+test('default: field text, typed value wins',()=>{const r=fs1('d:','<script src="main.js"></script>');assert.equal(ft(r),'main.js');fs1('d:a.ts','<script src="a.ts"></script>');});
+test('default: repeat count and class',()=>{fs1('n:','<i></i>\n<i></i>\n<i></i>');fs1('n:2','<i></i><i></i>');fs1('c:','<p class="box"></p>');});
+test('more specific name wins in any order',()=>{fs1('h:a.b','<s>a|b</s>');fs1('h:a','<u>a</u>');const r=fs1('h:','<u>x</u>');assert.equal(ft(r),'x');});
+test('suggest: marks hidden in the label',()=>{const r=sug('d',fl);const d=r.find(x=>x.name==='d:<x>');assert(d,JSON.stringify(r.map(x=>x.name)));assert.equal(d.value.text,'<script src="main.js"></script>');});
 console.log(`${count} Emmet regression cases passed`);

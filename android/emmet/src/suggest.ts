@@ -2,7 +2,7 @@ import {extract} from 'emmet';
 import {htmlContext, type HtmlContext} from './context';
 import {expandWith} from './expand';
 import {MAX_DOC, MAX_SUGGESTIONS, MAX_SUGGEST_ABBR, MAX_SUGGEST_OUTPUT} from './limits';
-import {bindFields, match, partial, pattern, replaceVariables} from './pattern';
+import {bindFields, describe, match, partial, pattern} from './pattern';
 import {isHtml, isStylesheet, snippetsFor, syntaxName} from './syntax';
 import type {Before, Request, Snippets, Suggestion} from './types';
 
@@ -21,7 +21,7 @@ const COMMON_HTML = ('div span section article header footer main nav button a a
 interface Candidate { label: string; insert: string; body?: string }
 
 /** `<name>` for variables, also for the older ${name} form. */
-const labelOf = (key: string): string => replaceVariables(key, name => '<' + name + '>');
+const labelOf = (key: string): string => describe(key, name => '<' + name + '>');
 
 /** Custom snippets that continue the typed text; `known` = the text is a complete snippet name itself. */
 function customCandidates(map: Snippets, prefix: string, css: boolean): {known: boolean; rows: Candidate[]} {
@@ -35,9 +35,9 @@ function customCandidates(map: Snippets, prefix: string, css: boolean): {known: 
         // incomplete name: the typed text itself expands (typed values kept, the rest as fields)
         else if (partial(p, prefix)) rows.set(key, {label: labelOf(key), insert: prefix});
         else if (p.head.startsWith(prefix) || (prefix.startsWith(p.head) && /\w$/.test(p.head))) {
-            // inserted text: name with the variable names, expanded with fields in place of variables
-            const insert = replaceVariables(key, name => name);
-            if (!(insert in map)) rows.set(key, {label: labelOf(key), insert, body: bindFields(map[key]!, p.names, [], !css)});
+            // inserted text: name with the variable names (or defaults), expanded with fields in place of variables
+            const insert = describe(key, (_, value) => value);
+            if (!(insert in map)) rows.set(key, {label: labelOf(key), insert, body: bindFields(map[key]!, p, [], !css)});
         }
     }
     return {known, rows: [...rows.keys()].sort().map(key => rows.get(key)!)};

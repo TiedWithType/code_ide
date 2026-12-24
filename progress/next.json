@@ -1,9 +1,5 @@
 {
  "last_commit": "",
  "current_commit": "",
- "step_1": {
-  "desc": "UPD-AUTO: sprawdzić na telefonie, że w trybie „Automatycznie” aktualizacja z 4 do następnej wersji instaluje się bez okna systemu (UPDATE_PACKAGES_WITHOUT_USER_ACTION jest od 4, wcześniej nie da się tego sprawdzić)",
-  "done": false
- },
  "progress": 0
 }

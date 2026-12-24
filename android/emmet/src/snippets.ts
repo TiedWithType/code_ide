@@ -48,6 +48,9 @@ export function resolveSnippets(custom: Snippets, abbr: string, css: boolean): {
         const p = pattern(key, css);
         if (p) patterns.push({p, body}); else out[key] = body;
     }
+    // "a:<x>.<y>" goes before "a:<x>"; an incomplete name belongs to the longest head, then to the fewest variables
+    patterns.sort((a, b) => b.p.fixed - a.p.fixed);
+    const open = [...patterns].sort((a, b) => b.p.head.length - a.p.head.length || a.p.names.length - b.p.names.length);
     const aliases = new Map<string, string>();
     const alias = (word: string, body: string): string => {
         let name = aliases.get(word);
@@ -65,7 +68,7 @@ export function resolveSnippets(custom: Snippets, abbr: string, css: boolean): {
         return null;
     };
     const incomplete = (word: string): string | null => {
-        for (const {p, body} of patterns) { const v = partial(p, word); if (v) return alias(word, bindFields(body, p.names, v, !css)); }
+        for (const {p, body} of open) { const v = partial(p, word); if (v) return alias(word, bindFields(body, p, v, !css)); }
         return null;
     };
     const plain = (word: string): string | null => {
