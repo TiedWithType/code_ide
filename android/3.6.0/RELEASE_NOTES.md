@@ -1,0 +1,49 @@
+# Code IDE 3.6.0 “Typecase”
+
+[English](#english) · [Polski](#polski)
+
+## English
+
+Code IDE 3.6.0 improves notifications and gives theme authors control over what can be changed.
+
+### Good to know before updating
+
+- **9 built-in themes are now in the Theme Collection extension:** Candy One, Everforest Dark, Gruvbox Dark, Matcha Latte, Monokai Dark, Nord, Pastel Dream, Sakura Night and Synthwave 84. If you use one of them, the app shows Tokyo Night until you install **Theme Collection** in **Settings → Extensions → Browse extensions**; then your theme is back. If you already have Theme Collection, update it. Tokyo Night, Material You, Material Design, Catppuccin Mocha and One Dark stay in the app.
+- **Themes from extensions can no longer be changed directly**, unless their author allows it. Colors you have already changed are kept as your own theme, and it stays selected.
+
+### Highlights
+
+- **Notifications:** quick actions no longer replace each other’s messages. The same kind is joined into one, for example “Closed 3 files”; different ones wait for their turn.
+- **Create theme:** every theme can be the base of a new one, also a built-in theme or one from an extension.
+- **Theme editor:** **Restore colors** is under the arrow next to **Save**.
+- **Repository details** show the author’s name simply as **Author**.
+
+### For extension authors
+
+- New fields in a theme file: `canEdit` (default `false` in an extension) and `canCopy` (default `true`). Details: [extensions/README.md](https://github.com/TiedWithType/code_ide/blob/main/extensions/README.md).
+- The manifest format from before 3.5.0 is no longer accepted, and this project no longer keeps the `plugins/` folder used by versions 3.3.0 and 3.4.0. Extensions already installed keep working.
+
+Existing files, tabs, settings, own themes, snippets and extensions are preserved when updating from 3.5.0. Minimum Android version: 12 (API 31); target SDK: 36.
+
+## Polski
+
+Code IDE 3.6.0 poprawia powiadomienia i pozwala autorom motywów decydować, co można w nich zmienić.
+
+### Co warto wiedzieć przed aktualizacją
+
+- **9 motywów wbudowanych jest teraz w rozszerzeniu Theme Collection:** Candy One, Everforest Dark, Gruvbox Dark, Matcha Latte, Monokai Dark, Nord, Pastel Dream, Sakura Night i Synthwave 84. Jeśli używasz jednego z nich, aplikacja pokaże Tokyo Night, dopóki nie zainstalujesz **Theme Collection** w **Ustawienia → Rozszerzenia → Przeglądaj rozszerzenia**; potem Twój motyw wróci. Jeśli masz już Theme Collection, zaktualizuj je. W aplikacji zostają Tokyo Night, Material You, Material Design, Catppuccin Mocha i One Dark.
+- **Motywów z rozszerzeń nie można już zmieniać bezpośrednio**, chyba że pozwala na to ich autor. Kolory zmienione wcześniej zostają jako Twój własny motyw, nadal wybrany.
+
+### Najważniejsze zmiany
+
+- **Powiadomienia:** szybkie akcje nie zastępują już nawzajem swoich komunikatów. Ten sam rodzaj łączy się w jeden, np. „Zamknięto 3 pliki”, a różne czekają na swoją kolej.
+- **Stwórz motyw:** podstawą nowego może być każdy motyw, także wbudowany i z rozszerzenia.
+- **Edytor motywu:** **Przywróć kolory** jest pod strzałką obok **Zapisz**.
+- **Szczegóły repozytorium** pokazują nazwę autora po prostu jako **Autor**.
+
+### Dla autorów rozszerzeń
+
+- Nowe pola w pliku motywu: `canEdit` (w rozszerzeniu domyślnie `false`) i `canCopy` (domyślnie `true`). Szczegóły: [extensions/README.md](https://github.com/TiedWithType/code_ide/blob/main/extensions/README.md).
+- Zapis manifestu sprzed 3.5.0 nie jest już przyjmowany, a projekt nie ma już folderu `plugins/`, z którego korzystały wersje 3.3.0 i 3.4.0. Rozszerzenia już zainstalowane działają dalej.
+
+Istniejące pliki, karty, ustawienia, własne motywy, snippety i rozszerzenia zostają po aktualizacji z 3.5.0. Minimalna wersja Androida: 12 (API 31); target SDK: 36.

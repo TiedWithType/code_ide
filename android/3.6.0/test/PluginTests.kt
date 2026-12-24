@@ -1,0 +1,346 @@
+// Pluginy: manifest, archiwum ZIP, walidacja, zależności. Uruchamianie: run_host_tests.sh (wołane z HostTests.main).
+package com.code.ide.compat
+
+import com.code.ide.plugin.PluginArchive
+import com.code.ide.plugin.PluginContent
+import com.code.ide.plugin.PluginEnv
+import com.code.ide.plugin.PluginError
+import com.code.ide.plugin.PluginGraph
+import com.code.ide.plugin.PluginManifest
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+
+private val THEME = """{"name":"Demo","background":"#000000","fonts":["Fira Code","DM Mono","@editor","Mono"],"colors":{"NULL":"#FFFFFF"}}"""
+private val MODE = """<?xml version="1.0"?><!DOCTYPE MODE SYSTEM "xmode.dtd"><MODE><RULES><SEQ TYPE="OPERATOR">+</SEQ></RULES></MODE>"""
+private fun delegating(vararg to: String) = "<MODE><RULES>" +
+    to.joinToString("") { """<SPAN DELEGATE="$it"><BEGIN>a</BEGIN><END>b</END></SPAN>""" } + "</RULES></MODE>"
+private val SNIPPETS = """{"format":"code-ide-emmet-snippets","version":3,"snippets":{"html":{"card":{"body":"article.card"},"nav":{"body":"nav>ul"}}}}"""
+private val BLOCKS = """{"format":"code-blocks","version":3,"snippets":{"kotlin":{"main":{"body":"fun main() {}","kind":"text"}}}}"""
+
+private val SAMPLE = """{
+ "author": "TiedWithType", "version": "0.1", "name": "Demo plugin", "description": "example plugin for tests",
+ "themes": [ { "name": "Demo Theme", "source": "demo_theme.json" } ],
+ "fonts": [ { "name": "Fira Code", "source": "fira code.ttf" }, { "name": "DM Mono", "source": "@google/ DM Mono :400" } ],
+ "syntax": [ { "name": "Manifest", "source": "manifest.xml" } ],
+ "snippets": [ { "name": "Moje", "source": "custom_snippets.json" } ], "blocks": [ { "source": "custom_blocks.json" } ]
+}"""
+
+private fun demoFiles() = linkedMapOf(
+    "manifest.json" to SAMPLE, "themes/demo_theme.json" to THEME, "fonts/fira code.ttf" to "FONT", "syntax/manifest.xml" to MODE,
+    "snippets/custom_snippets.json" to SNIPPETS, "blocks/custom_blocks.json" to BLOCKS,
+)
+
+private fun zipBytes(entries: List<Pair<String, ByteArray>>): ByteArray {
+    val out = ByteArrayOutputStream()
+    ZipOutputStream(out).use { z -> for ((n, b) in entries) { z.putNextEntry(ZipEntry(n)); z.write(b); z.closeEntry() } }
+    return out.toByteArray()
+}
+
+private fun zip(files: Map<String, String>) = zipBytes(files.map { it.key to it.value.toByteArray() })
+
+private fun env(others: Map<String, String> = emptyMap(), reserved: Set<String> = emptySet(), modeOk: (File) -> String? = { null }) =
+    PluginEnv(setOf("html", "css", "xml"), { others }, setOf("Mono"), reserved, { it.readText().startsWith("FONT") }, { modeOk })
+
+/** Katalog roboczy z jednym podkatalogiem docelowym; [work] pozwala sprawdzić, że obok nic nie powstało. */
+private class Box {
+    val work: File = kotlin.io.path.createTempDirectory("plugin").toFile()
+    val dir = File(work, "p")
+    fun unpack(bytes: ByteArray, e: PluginEnv = env()): PluginContent = PluginArchive.unpack(ByteArrayInputStream(bytes), dir, e)
+    fun tree() = dir.walkTopDown().filter { it.isFile }.map { it.relativeTo(dir).invariantSeparatorsPath }.toSortedSet()
+}
+
+private fun ok(name: String, bytes: ByteArray, e: PluginEnv = env(), then: (PluginContent, Box) -> Unit = { _, _ -> }) {
+    val box = Box()
+    try {
+        then(box.unpack(bytes, e), box)
+        check(name, true)
+    } catch (x: PluginError) {
+        check(name, false) { "${x.key} ${x.file} ${x.detail}" }
+    } finally { box.work.deleteRecursively() }
+}
+
+private fun fails(name: String, key: String, bytes: ByteArray, e: PluginEnv = env(), file: String? = null, detail: String? = null) {
+    val box = Box()
+    val x = try { box.unpack(bytes, e); null } catch (x: PluginError) { x }
+    eq(name, x?.key, key)
+    if (file != null) eq("$name: plik", x?.file, file)
+    if (detail != null) eq("$name: szczegół", x?.detail, detail)
+    check("$name: nic nie zostaje", !box.dir.exists() && box.work.list()!!.isEmpty()) { box.work.walkTopDown().joinToString() }
+    box.work.deleteRecursively()
+}
+
+/** Instaluje się bez błędnych elementów: klucz → powód. */
+private fun skips(name: String, bytes: ByteArray, vararg bad: Pair<String, String>, e: PluginEnv = env(), then: (PluginContent) -> Unit = {}) =
+    ok(name, bytes, e) { c, _ -> eq("$name: pominięte", c.problems.mapValues { it.value.key }, bad.toMap()); then(c) }
+
+/** Zmiana jednego pliku przykładu (null = usunięcie). */
+private fun demo(vararg change: Pair<String, String?>): ByteArray {
+    val f = demoFiles()
+    for ((k, v) in change) if (v == null) f.remove(k) else f[k] = v
+    return zip(f)
+}
+
+private fun manifest(extra: String, head: String = """"name":"n","author":"a","version":1""") = "{$head,$extra}"
+private fun only(extra: String, vararg files: Pair<String, String>) = zip(linkedMapOf("manifest.json" to manifest(extra), *files))
+
+private fun manifestError(json: String, trusted: Boolean = false): String? =
+    try { PluginManifest.parse(json, trusted); null } catch (x: PluginError) { "${x.key}:${x.detail}" }
+
+private fun manifestTests() {
+    val m = PluginManifest.parse(SAMPLE)
+    eq("PLUG: przykład – nagłówek", listOf(m.name, m.author, m.version, m.description), listOf("Demo plugin", "TiedWithType", "0.1", "example plugin for tests"))
+    eq("PLUG: przykład – czcionka google jako wpis", m.fonts["DM Mono"], "google: DM Mono :400")
+    eq("PLUG: przykład – pliki", m.files().toSet(), setOf("themes/demo_theme.json", "fonts/fira code.ttf", "syntax/manifest.xml",
+        "snippets/custom_snippets.json", "blocks/custom_blocks.json"))
+    check("PLUG: id bezpieczne", Regex("[a-z0-9][a-z0-9-]*-[0-9a-f]{8}").matches(m.id)) { m.id }
+    fun id(a: String, n: String) = PluginManifest.parse("""{"name":"$n","author":"$a","version":1,"snippets":[{"source":"a.json"}]}""").id
+    eq("PLUG: id bez wielkości liter i spacji", id(" tiedwithtype ", "DEMO PLUGIN"), m.id)
+    check("PLUG: id zależy od autora", id("x", "Demo plugin") != m.id)
+    check("PLUG: id – granica autor/nazwa", id("a b", "c") != id("a", "b c"))
+    check("PLUG: id dla nazwy bez łacinki", Regex("[a-z0-9-]+").matches(id("żź", "../..")) && id("ą", "ę") != id("ć", "ł"))
+
+    val round = PluginManifest.parse(m.toJson())
+    eq("PLUG: toJson round-trip", listOf(round.id, round.version, round.themes, round.fonts, round.syntax, round.snippets, round.blocks),
+        listOf(m.id, m.version, m.themes, m.fonts, m.syntax, m.snippets, m.blocks))
+    eq("EXT-MANIFEST2: nazwy snippetów", listOf(m.snippets, m.blocks), listOf(mapOf("Moje" to "custom_snippets.json"), mapOf("custom_blocks.json" to "custom_blocks.json")))
+    val own = PluginManifest.parse(manifest(""""fonts":[{"name":"Moja","source":"@google/Lora"}],"themes":[{"name":"A","source":"a.json","font":"@Google/Fira Code:500"},
+        {"name":"B","source":"b.json","font":"@google/Lora"},{"name":"C","source":"c.json","font":"c.ttf"},{"name":"D","source":"d.json","font":"@nerdfonts/Hack"}]"""))
+    eq("EXT-MANIFEST2: czcionka motywu ukryta, publiczna użyta ponownie", listOf(own.publicFonts, own.themeFonts, own.fonts - "Moja"), listOf(mapOf("Moja" to "google:Lora"),
+        mapOf("A" to "Fira Code 500", "B" to "Moja", "C" to "c", "D" to own.themeFonts["D"]), mapOf("Fira Code 500" to "google:Fira Code:500", "c" to "c.ttf", own.themeFonts["D"] to "nerdfonts:Hack")))
+    check("EXT-MANIFEST2: plik czcionki motywu", "fonts/c.ttf" in own.files())
+    PluginManifest.parse(own.toJson()).let { eq("EXT-MANIFEST2: zapis i odczyt", listOf(it.fonts, it.hidden, it.themeFonts), listOf(own.fonts, own.hidden, own.themeFonts)) }
+    check("EXT-MANIFEST2: zapis bez ucieczek", "\"@google/Fira Code:500\"" in own.toJson()) { own.toJson() }
+    own.without(setOf("themes/A", "fonts/c", "themes/B")).let { eq("EXT-MANIFEST2: czcionka znika z motywem", listOf(it.fonts.keys, it.themeFonts.keys, it.themes.keys), listOf(setOf("Moja", own.themeFonts["D"]), setOf("D"), setOf("C", "D"))) }
+    val min = PluginManifest.parse(manifest(""""snippets":[{"source":"a.json"}],"nieznane":{"x":1}""")).toJson()
+    check("PLUG: toJson bez pustych pól", listOf("themes", "fonts", "syntax", "blocks", "description", "canRemove", "canDisable", "name\": \"a", "nieznane").none { "\"$it\"" in min } && "\n" in min) { min }
+    eq("PLUG: wersja liczbowa", PluginManifest.parse(manifest(""""snippets":[{"source":"a.json"}]""", """"name":"n","author":"a","version":0.5""")).version, "0.5")
+    eq("PLUG: właściwy folder w nazwie usuwany", PluginManifest.parse(manifest(""""themes":[{"name":"T","source":"themes/x.json"}]""")).themes["T"], "x.json")
+    val dirty = PluginManifest.parse("""{"name":" a\u202Eb\u0007 ","author":"\u2066x\u2069","version":"1","description":"l1\nl2","snippets":[{"source":"a.json"}]}""")
+    eq("PLUG: znaki sterujące i kierunkowe", listOf(dirty.name, dirty.author, dirty.description), listOf("ab", "x", "l1 l2"))
+
+    val s = """"snippets":[{"source":"a.json"}]"""
+    eq("PLUG: nie JSON", manifestError("[1]"), "manifest_bad:json")
+    for ((field, head) in listOf("name" to """"author":"a","version":1""", "name" to """"name":" ","author":"a","version":1""",
+        "author" to """"name":"n","version":1""", "version" to """"name":"n","author":"a"""", "version" to """"name":"n","author":"a","version":true""",
+        "name" to """"name":5,"author":"a","version":1""", "name" to """"name":"${"x".repeat(81)}","author":"a","version":1""",
+        "version" to """"name":"n","author":"a","version":"${"1".repeat(21)}""""))
+        eq("PLUG: złe pole $field", manifestError(manifest(s, head)), "manifest_bad:$field")
+    eq("PLUG: za długi opis", manifestError(manifest("""$s,"description":"${"x".repeat(501)}"""")), "manifest_bad:description")
+    for ((field, extra) in listOf("themes" to """"themes":["a.json"]""", "fonts" to """"fonts":[{"name":"A","source":1}]""", "themes" to """"themes":{"A":"a.json"}""", "snippets" to """"snippets":["a.json"]""", "syntax" to """"syntax":"a.xml"""",
+        "snippets" to """"snippets":{"a":"a.json"}""", "blocks" to """"blocks":[1]""", "themes" to """"themes":[{"name":"${"x".repeat(81)}","source":"a.json"}]""",
+        "themes" to """"themes":[{"name":" ","source":"a.json"}]""", "themes" to """"themes":[{"name":"A","source":"a.json"},{"name":"A ","source":"b.json"}]""", "snippets" to """"snippets":[{"source":"a.json"},{"source":"a.json"}]""",
+        "themes" to """"themes":[{"source":"a.json"}]""", "themes" to """"themes":[{"name":"A"}]""", "themes" to """"themes":[{"name":"A","source":"a.json","font":1}]""",
+        "blocks" to """"blocks":[{"name":"A","source":"a.json"},{"name":"B","source":"a.json"}]""", "syntax" to """"syntax":[{"name":"A","source":"a.xml"},{"name":"A","source":"b.xml"}]"""))
+        eq("PLUG: zły typ lub wpis $field", manifestError(manifest(extra)), "manifest_bad:$field")
+    eq("PLUG: pusty", manifestError(manifest(""""themes":[],"snippets":[]""")), "manifest_empty:")
+    for (bad in listOf("../a.json", "a/b.json", "a\\\\b.json", ".a.json", "a..json", "fonts/a.json", "themes/../a.json", "/a.json", "", "a\\u0001.json", "x".repeat(96) + ".json"))
+        eq("PLUG: zła nazwa '$bad'", manifestError(manifest(""""themes":[{"name":"T","source":"$bad"}]""")), "name_bad:")
+    for (extra in listOf(""""themes":[{"name":"T","source":"a.xml"}]""", """"fonts":[{"name":"F","source":"a.woff"}]""", """"syntax":[{"name":"S","source":"a.json"}]""", """"snippets":[{"source":"a.txt"}]""", """"blocks":[{"source":"a"}]"""))
+        eq("PLUG: zły typ pliku $extra", manifestError(manifest(extra)), "file_type:")
+    eq("PLUG: czcionka nerdfonts", PluginManifest.parse(manifest(""""fonts":[{"name":"F","source":"nerdfonts:Hack:700"}]""")).fonts["F"], "nerdfonts:Hack:700")
+    eq("PLUG: błędne wpisy czcionek", PluginArchive.badFonts(PluginManifest.parse(manifest(""""fonts":[{"name":"A","source":"nerdfonts:a/b"},{"name":"B","source":"google:X:450"},{"name":"C","source":"nerdfonts:Nie Ma"},{"name":"D","source":"nerdfonts:Hack:500"},{"name":"E","source":"nerdfonts:Hack:700"},{"name":"F","source":"google:Nie Ma"},{"name":"G","source":"a.ttf"}]"""))).mapValues { it.value.key },
+        mapOf("A" to "font_google", "B" to "font_google", "C" to "font_missing", "D" to "font_variant"))
+
+    fun flags(json: String, trusted: Boolean) = PluginManifest.parse(manifest("$s$json"), trusted).run { canRemove to canDisable }
+    val off = ""","canRemove":false,"canDisable":false"""
+    eq("PLUG: canRemove/canDisable z obcego ZIP ignorowane", flags(off, false), true to true)
+    eq("PLUG: canRemove/canDisable zaufane", listOf(flags(off, true), flags(""","canDisable":false""", true), flags("", true)), listOf(false to false, true to false, true to true))
+    eq("PLUG: canRemove zły typ zaufany", manifestError(manifest("""$s,"canRemove":"nie""""), true), "manifest_bad:canRemove")
+    check("PLUG: canRemove zły typ obcy", manifestError(manifest("""$s,"canRemove":"nie"""")) == null)
+
+    val v = PluginManifest.Companion::compareVersions
+    for ((a, b) in listOf("0.10" to "0.9", "1.0" to "1.0-beta", "1.0-beta" to "0.9", "1.0-beta10" to "1.0-beta9", "1.0-rc" to "1.0-beta",
+        "2" to "1.99.99", "1.0.1" to "1.0", "10000000000000000000" to "9999999999999999999"))
+        check("PLUG: $a > $b", v(a, b) > 0 && v(b, a) < 0)
+    for ((a, b) in listOf("1.0" to "1.0.0", "01.2" to "1.2", "1.0-beta" to "1-beta"))
+        eq("PLUG: $a == $b", v(a, b), 0)
+}
+
+private fun archiveTests() {
+    ok("PLUG: przykład się wczytuje", demo()) { c, box ->
+        eq("PLUG: motyw pod nazwą z manifestu", c.themes.keys.toList(), listOf("Demo Theme"))
+        eq("PLUG: tryby", c.modes, mapOf("manifest" to "Manifest"))
+        eq("PLUG: liczniki", c.counts, mapOf("themes" to 1, "fonts" to 2, "syntax" to 1, "snippets" to 2, "blocks" to 1))
+        eq("PLUG: bez zależności", c.requires, emptySet<String>())
+        eq("PLUG: na dysku tylko pliki pluginu", box.tree(), demoFiles().keys.toSortedSet())
+        eq("PLUG: check katalogu", PluginArchive.check(box.dir, env()).manifest.name, "Demo plugin")
+        File(box.dir, "fonts/fira code.ttf").delete()
+        eq("PLUG: check bez pliku", PluginArchive.check(box.dir, env()).problems.mapValues { it.value.key }, mapOf("fonts/Fira Code" to "file_missing"))
+        check("PLUG: check nie kasuje katalogu", box.dir.isDirectory)
+    }
+    // manifest na końcu, folder nadrzędny, śmieci macOS, pliki spoza manifestu, inna wielkość liter
+    val nested = linkedMapOf<String, String>()
+    nested["demo/"] = ""
+    for ((k, v) in demoFiles()) if (k != "manifest.json") nested["demo/" + k.replace("demo_theme", "Demo_Theme")] = v
+    nested["demo/themes/extra.json"] = "{}"; nested["demo/readme.txt"] = "x"; nested["__MACOSX/demo/._manifest.json"] = "x"; nested[".DS_Store"] = "x"
+    nested["demo/manifest.json"] = SAMPLE
+    ok("PLUG: folder nadrzędny, manifest na końcu", zip(nested)) { _, box -> eq("PLUG: tylko pliki z manifestu", box.tree(), demoFiles().keys.toSortedSet()) }
+    ok("PLUG: manifest w korzeniu obok folderu", demo("inne/x.txt" to "x"))
+    fails("PLUG: dwa foldery najwyższego poziomu", "manifest_missing", zip(nested + ("inny/x" to "y")))
+    fails("PLUG: manifest za głęboko", "manifest_missing", zip(mapOf("a/b/manifest.json" to SAMPLE)))
+    fails("PLUG: brak manifestu", "manifest_missing", demo("manifest.json" to null))
+    fails("PLUG: zły manifest", "manifest_bad", demo("manifest.json" to "{"), detail = "json")
+    fails("PLUG: pusty manifest", "manifest_empty", zip(mapOf("manifest.json" to manifest(""""x":1"""))))
+    fails("PLUG: ogromny manifest", "limit", demo("manifest.json" to SAMPLE + " ".repeat(PluginArchive.MAX_MANIFEST)), detail = "manifest")
+    fails("PLUG: głęboko zagnieżdżony manifest", "manifest_bad", demo("manifest.json" to "{\"x\":" + "[".repeat(60000)))
+    fails("PLUG: zła nazwa w manifeście", "name_bad", only(""""snippets":[{"source":"../a.json"}]"""))
+    fails("PLUG: zły typ pliku", "file_type", only(""""snippets":[{"source":"a.exe"}]"""))
+    fails("PLUG: zła czcionka google", "font_google", only(""""fonts":[{"name":"F","source":"google:"}]"""))
+    skips("PLUG: brak pliku", demo("syntax/manifest.xml" to null), "syntax/Manifest" to "file_missing")
+    skips("PLUG: plik w złym folderze", demo("fonts/fira code.ttf" to null, "themes/fira code.ttf" to "FONT"), "fonts/Fira Code" to "file_missing")
+    fails("PLUG: jedyny plik nie istnieje", "file_missing", only(""""snippets":[{"source":"a.json"}]"""), file = "snippets/a.json")
+    fails("PLUG: nie ZIP", "zip_bad", "to nie jest zip".toByteArray())
+    fails("PLUG: pusty strumień", "zip_bad", ByteArray(0))
+    fails("PLUG: ucięty ZIP", "zip_bad", demo().copyOf(120))
+    for (p in listOf("../zle.txt", "themes/../../zle.txt", "/abs.txt", "a\\b.txt", "__MACOSX/../x"))
+        fails("PLUG: ścieżka $p", "zip_path", demo(p to "x"))
+    fails("PLUG: dwa wpisy różne wielkością liter", "zip_duplicate", demo("themes/DEMO_theme.json" to THEME))
+    val twice = String(zip(demoFiles() + ("dup1" to "a") + ("dup2" to "b")), Charsets.ISO_8859_1).replace("dup2", "dup1")
+    fails("PLUG: dwa wpisy o tej samej nazwie", "zip_duplicate", twice.toByteArray(Charsets.ISO_8859_1))
+    fails("PLUG: za dużo wpisów", "limit", zip(demoFiles() + (1..PluginArchive.MAX_ENTRIES).associate { "x$it" to "" }), detail = "entries")
+    val manyGroups = "{\"snippets\":{},\"groups\":{\"html\":[" + (1..40_000).joinToString { "\"grupa$it\"" } + "]}}"
+    fails("PLUG: tysiące grup", "limit", zip(mapOf("manifest.json" to """{"name":"G","author":"Ja","version":"1","snippets":[{"source":"a.json"}]}""", "snippets/a.json" to manyGroups)), detail = "snippets")
+    val padded = "{\"snippets\":{\"html\":{\"a\":\"p\"}}}" + " ".repeat(1_000_000)
+    fails("PLUG: pliki snippetów razem ponad limit", "limit", zip(mapOf("manifest.json" to """{"name":"G","author":"Ja","version":"1","snippets":[${(1..5).joinToString { "{\"source\":\"$it.json\"}" }}]}""") +
+        (1..5).associate { "snippets/$it.json" to padded }), detail = "snippets_total")
+    // bomba: mały ZIP, ogromna treść w pliku spoza manifestu
+    val bomb = ByteArrayOutputStream()
+    ZipOutputStream(bomb).use { z ->
+        z.putNextEntry(ZipEntry("themes/bomb.json"))
+        val zero = ByteArray(1 shl 20)
+        repeat((PluginArchive.MAX_UNPACKED shr 20).toInt() + 8) { z.write(zero) }
+        z.closeEntry()
+    }
+    check("PLUG: bomba jest mała", bomb.size() < 1 shl 20)
+    fails("PLUG: bomba przerwana", "limit", bomb.toByteArray(), detail = "unpacked")
+    val noise = ByteArray(PluginArchive.MAX_ZIP.toInt() + 1024).also { java.util.Random(1).nextBytes(it) }
+    fails("PLUG: ZIP za duży", "limit", zipBytes(listOf("x" to noise)), detail = "zip")
+    val box = Box()
+    val broken = object : java.io.InputStream() { override fun read(): Int = throw java.io.IOException("urwane") }
+    eq("PLUG: błąd odczytu", try { PluginArchive.unpack(broken, box.dir, env()); null } catch (x: PluginError) { x.key }, "zip_bad")
+    check("PLUG: błąd odczytu – nic nie zostaje", box.work.list()!!.isEmpty())
+    box.dir.mkdirs(); File(box.dir, "moje.txt").writeText("x")
+    check("PLUG: niepusty katalog nietknięty", try { box.unpack(demo()); false } catch (x: IllegalArgumentException) { File(box.dir, "moje.txt").isFile })
+    box.work.deleteRecursively()
+
+    val id = PluginManifest.parse(SAMPLE).id
+    fails("PLUG: nazwa i autor wbudowanego", "reserved", demo(), env(reserved = setOf(id)))
+    for ((what, c) in listOf("U+200B" to "\u200B", "U+FEFF" to "\uFEFF", "U+00AD" to "\u00AD", "U+2060" to "\u2060", "podwójna spacja" to "  ", "U+00A0" to "\u00A0", "U+2028" to "\u2028")) {
+        fun m(name: String) = PluginManifest.parse("""{"name":"$name","author":"Ja","version":"1","snippets":[{"source":"a.json"}]}""")
+        val sep = if (c.isBlank() || c == "\u2028") c else " $c"
+        eq("PLUG: $what w nazwie nie tworzy innego pluginu", m("Moje${sep}motywy").let { it.name to it.id }, m("Moje motywy").let { it.name to it.id })
+    }
+    val trustedBox = Box()
+    trustedBox.unpack(demo())
+    check("PLUG: wbudowany (zaufany) nie jest odrzucany", PluginArchive.check(trustedBox.dir, env(reserved = setOf(id)), trusted = true).manifest.id == id)
+    trustedBox.work.deleteRecursively()
+}
+
+private fun contentTests() {
+    val theme = "themes/demo_theme.json"
+    skips("PLUG: zły motyw", demo(theme to "{}"), "themes/Demo Theme" to "theme_bad")
+    fails("PLUG: jedyny motyw zły", "theme_bad", only(""""themes":[{"name":"T","source":"t.json"}]""", "themes/t.json" to "{}"), file = "themes/t.json")
+    skips("PLUG: czcionka motywu spoza listy", demo(theme to THEME.replace("\"Mono\"", "\"Obca\"")), "fonts/Obca" to "font_unknown") { check("PLUG: motyw bez obcej czcionki", it.themes.values.single().fonts.let { f -> f.isNotEmpty() && "Obca" !in f }) }
+    fun own(font: String) = demo("manifest.json" to SAMPLE.replace("\"demo_theme.json\"", "\"demo_theme.json\", \"font\": \"$font\""))
+    skips("EXT-MANIFEST2: własna czcionka motywu pierwsza, poza licznikiem", own("@google/Lora")) { eq("EXT-MANIFEST2: motyw i licznik", listOf(it.themes.values.single().fonts.first(), it.counts["fonts"], it.manifest.hidden), listOf("Lora", 2, setOf("Lora"))) }
+    skips("EXT-MANIFEST2: brak czcionki motywu", own("@nerdfonts/Nie Ma"), "fonts/Nie Ma Nerd Font" to "font_missing") { check("EXT-MANIFEST2: motyw zostaje bez niej", "Nie Ma Nerd Font" !in it.themes.values.single().fonts && it.manifest.hidden.isEmpty()) }
+    skips("PLUG: czcionka motywu – dokładna nazwa", demo(theme to THEME.replace("Fira Code", "fira code")), "fonts/fira code" to "font_unknown")
+    skips("PLUG: zła czcionka", demo("fonts/fira code.ttf" to "nie czcionka"), "fonts/Fira Code" to "font_bad") {
+        eq("PLUG: zła czcionka – licznik i lista", it.counts["fonts"] to it.manifest.fonts.keys.toList(), 1 to listOf("DM Mono"))
+        check("PLUG: motyw bez złej czcionki", "Fira Code" !in it.themes.values.single().fonts)
+    }
+    skips("PLUG: zła składnia", demo("syntax/manifest.xml" to "<MODE>"), "syntax/Manifest" to "mode_bad") { eq("PLUG: zła składnia – bez trybu", it.modes, emptyMap<String, String>()) }
+    skips("PLUG: encje", demo("syntax/manifest.xml" to "<!DOCTYPE MODE [<!ENTITY a \"b\">]><MODE><RULES/></MODE>"), "syntax/Manifest" to "mode_bad")
+    skips("PLUG: silnik odrzuca składnię", demo(), "syntax/Manifest" to "mode_bad", e = env(modeOk = { "token-invalid" }))
+    fails("PLUG: jedyna składnia odrzucona", "mode_bad", only(""""syntax":[{"name":"A","source":"a.xml"}]""", "syntax/a.xml" to MODE), env(modeOk = { "token-invalid" }), detail = "token-invalid")
+    skips("PLUG: składnia zależna od błędnej", only(""""syntax":[{"name":"A","source":"a.xml"},{"name":"B","source":"b.xml"},{"name":"C","source":"c.xml"}]""", "syntax/a.xml" to "<MODE>", "syntax/b.xml" to delegating("a::MAIN"), "syntax/c.xml" to MODE), "syntax/A" to "mode_bad", "syntax/B" to "mode_bad") {
+        eq("PLUG: zostaje niezależna, bez braków", it.modes.keys.toList() to it.requires, listOf("c") to emptySet<String>())
+    }
+    val syn = "syntax/manifest.xml"
+    fun mode(vararg names: String) = only(""""syntax":[${names.joinToString(",") { "{\"name\":\"L $it\",\"source\":\"$it\"}" }}]""",
+        *names.map { "syntax/$it" to MODE }.toTypedArray())
+    fails("PLUG: nazwa wbudowana", "mode_builtin", mode("HTML.xml"), file = "syntax/HTML.xml")
+    fails("PLUG: nazwa zajęta", "mode_taken", demo(), env(mapOf("manifest" to "Inny")), file = syn, detail = "Inny")
+    fails("PLUG: nazwa powtórzona", "mode_duplicate", mode("a b.xml", "a-b.xml"))
+    fails("PLUG: ten sam plik dwa razy", "mode_duplicate", only(""""syntax":[{"name":"A","source":"a.xml"},{"name":"B","source":"a.xml"}]""", "syntax/a.xml" to MODE))
+    fails("PLUG: nazwa trybu z samych znaków", "name_bad", mode("ążź.xml"))
+    skips("PLUG: złe snippety", demo("snippets/custom_snippets.json" to "nie json"), "snippets/Moje" to "snippets_bad")
+    skips("PLUG: błędny wpis bloków", demo("blocks/custom_blocks.json" to BLOCKS.replace("\"main\"", "\"ma in\"")), "blocks/custom_blocks.json#" to "snippets_bad")
+
+    fun many(n: Int) = """{"snippets":{"html":{${(1..n).joinToString(",") { "\"s$it\":\"x\"" }}}}}"""
+    val both = """"snippets":[{"source":"a.json"}],"blocks":[{"source":"b.json"}]"""
+    skips("PLUG: snippet w języku bez Emmeta", only(both, "snippets/a.json" to """{"snippets":{"kotlin":{"a":"x"}}}""", "blocks/b.json" to many(1)), "snippets/a.json#" to "snippets_bad")
+    ok("PLUG: 300 razem", only(both, "snippets/a.json" to many(150), "blocks/b.json" to many(150)))
+    fails("PLUG: ponad 300 razem", "limit", only(both, "snippets/a.json" to many(150), "blocks/b.json" to many(151)), detail = "snippets")
+    fails("PLUG: ponad 300 w pliku", "limit", only(both, "snippets/a.json" to many(301), "blocks/b.json" to many(1)), detail = "snippets")
+    fails("PLUG: za duży plik snippetów", "limit", only(both, "snippets/a.json" to many(1) + " ".repeat(PluginArchive.MAX_SNIPPET_BYTES), "blocks/b.json" to many(1)), detail = "snippets_size")
+    fails("PLUG: za duży motyw", "limit", demo(theme to THEME + " ".repeat(PluginArchive.MAX_THEME_BYTES)), detail = "theme_size")
+    fails("PLUG: za duża czcionka", "limit", demo("fonts/fira code.ttf" to "FONT" + "0".repeat(PluginArchive.MAX_FONT_BYTES)), detail = "font_size")
+    fails("PLUG: za duża składnia", "limit", demo(syn to MODE + " ".repeat(256 * 1024)), detail = "syntax_size")
+    fun numbered(field: String, folder: String, ext: String, n: Int, body: String) = only(
+        """"$field":[${(1..n).joinToString(",") { "{\"name\":\"e$it\",\"source\":\"e$it.$ext\"}" }}]""", *(1..n).map { "$folder/e$it.$ext" to body }.toTypedArray())
+    val plain = """{"background":"#000000","colors":{"NULL":"#FFFFFF"}}"""
+    fails("PLUG: 33 motywy", "limit", numbered("themes", "themes", "json", 33, plain), detail = "themes")
+    fails("PLUG: 257 składni", "limit", numbered("syntax", "syntax", "xml", 257, MODE), detail = "syntax")
+    fails("PLUG: 11 czcionek", "limit", numbered("fonts", "fonts", "ttf", 11, "FONT"), detail = "fonts")
+    ok("PLUG: 10 czcionek", numbered("fonts", "fonts", "ttf", 10, "FONT"))
+
+    // zależności: DELEGATE do trybu spoza pluginu i aplikacji
+    val two = """"syntax":[{"name":"A","source":"a.xml"},{"name":"B","source":"b.xml"}]"""
+    fun pair(a: String, b: String = MODE) = only(two, "syntax/a.xml" to a, "syntax/b.xml" to b)
+    val tried = ArrayList<String>()
+    val spy = env(mapOf("obcy" to "P"), modeOk = { tried.add(it.name); null })
+    ok("PLUG: zależności lokalne i wbudowane", pair(delegating("MAIN", "a::X", "b::MAIN", "html::MAIN")), spy) { c, _ -> eq("PLUG: brak wymagań", c.requires, emptySet<String>()) }
+    eq("PLUG: modeOk dla obu", tried.sorted(), listOf("a.xml", "b.xml"))
+    tried.clear()
+    ok("PLUG: zależność spełniona przez inny plugin", pair(delegating("obcy::MAIN")), spy) { c, _ -> eq("PLUG: requires", c.requires, setOf("obcy")) }
+    eq("PLUG: modeOk przy spełnionej", tried.sorted(), listOf("a.xml", "b.xml"))
+    tried.clear()
+    ok("PLUG: brak zależności to nie błąd", pair(delegating("b::MAIN"), delegating("css-plus::MAIN") + "<!-- DELEGATE=\"komentarz::X\" -->"),
+        env(modeOk = { tried.add(it.name); "delegate-invalid" })) { c, _ -> eq("PLUG: requires z XML", c.requires, setOf("css-plus")) }
+    eq("PLUG: modeOk pominięty także dla zależnego od rodzeństwa", tried, emptyList<String>())
+}
+
+private fun writeTests() {
+    val source = Box()
+    val content = source.unpack(demo())
+    val out = ByteArrayOutputStream()
+    PluginArchive.write(out, content.manifest) { File(source.dir, it).inputStream() }
+    ok("PLUG: eksport → import", out.toByteArray()) { c, box ->
+        eq("PLUG: round-trip manifest", listOf(c.manifest.id, c.manifest.fonts, c.manifest.files()), listOf(content.manifest.id, content.manifest.fonts, content.manifest.files()))
+        eq("PLUG: round-trip pliki", box.tree(), source.tree())
+        check("PLUG: round-trip treść", File(box.dir, "themes/demo_theme.json").readText() == THEME)
+    }
+    source.work.deleteRecursively()
+}
+
+private fun graphTests() {
+    fun n(id: String, provides: String = "", requires: String = "", enabled: Boolean = true) =
+        PluginGraph.Node(id, enabled, provides.split(' ').filter { it.isNotEmpty() }.toSet(), requires.split(' ').filter { it.isNotEmpty() }.toSet())
+    val chain = listOf(n("a", "x", "y"), n("b", "y", "z"), n("c", "z"), n("d", "", "html"))
+    val builtin = setOf("html")
+    eq("PLUG: wszystko działa", PluginGraph.missing(chain, builtin), emptyMap<String, Set<String>>())
+    eq("PLUG: łańcuch do punktu stałego", PluginGraph.missing(chain.dropLast(2), builtin), mapOf("a" to setOf("y"), "b" to setOf("z")))
+    eq("PLUG: wyłączony dostawca", PluginGraph.missing(listOf(n("a", "x", "y"), n("b", "y", enabled = false)), builtin), mapOf("a" to setOf("y")))
+    eq("PLUG: wyłączony nie jest zgłaszany", PluginGraph.missing(listOf(n("a", "x", "y", enabled = false)), builtin), emptyMap<String, Set<String>>())
+    val cycle = listOf(n("a", "x", "y"), n("b", "y", "x"))
+    eq("PLUG: cykl z oboma działa", PluginGraph.missing(cycle, builtin), emptyMap<String, Set<String>>())
+    eq("PLUG: cykl bez jednego", PluginGraph.missing(cycle.take(1), builtin), mapOf("a" to setOf("y")))
+    eq("PLUG: cykl z brakiem na zewnątrz", PluginGraph.missing(listOf(n("a", "x", "y"), n("b", "y", "x q")), builtin), mapOf("a" to setOf("y"), "b" to setOf("x", "q")))
+    eq("PLUG: dependents pośrednie", PluginGraph.dependents(chain, builtin, "c"), setOf("a", "b"))
+    eq("PLUG: dependents bez zależnych", PluginGraph.dependents(chain, builtin, "a"), emptySet<String>())
+    eq("PLUG: dependents w cyklu", PluginGraph.dependents(cycle, builtin, "a"), setOf("b"))
+    eq("PLUG: dependents tylko działające", PluginGraph.dependents(chain.filter { it.id != "c" }, builtin, "b"), emptySet<String>())
+    eq("PLUG: drugi dostawca wystarcza", PluginGraph.dependents(listOf(n("a", "", "y"), n("b", "y"), n("c", "y")), builtin, "b"), emptySet<String>())
+}
+
+fun pluginCore() {
+    manifestTests()
+    archiveTests()
+    contentTests()
+    writeTests()
+    graphTests()
+}

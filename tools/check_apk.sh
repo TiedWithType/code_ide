@@ -1,6 +1,6 @@
 #!/bin/sh
 # Wszystkie sprawdzenia zbudowanego APK w jednym przebiegu; krótki raport, kod wyjścia ≠ 0 przy błędzie.
-# Użycie: sh tools/check_apk.sh APK KATALOG_WYDANIA [POPRZEDNI.apk]   (np. android/3.5.0)
+# Użycie: sh tools/check_apk.sh APK KATALOG_WYDANIA [POPRZEDNI.apk]   (np. android/3.6.0)
 #         z POPRZEDNIM.apk: tokeny silnika składni aplikacji dla assets/syntax/examples muszą być identyczne
 # Wymaga: . env.sh z tools/setup_toolchain.sh (BT, R8_JAR, ANDROID_JAR, JEDIT_JAR); node – opcjonalnie.
 set -u

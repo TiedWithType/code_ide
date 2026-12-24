@@ -1,26 +1,35 @@
 {
  "name": "Theme Collection",
  "author": "Code IDE",
- "version": "1.2",
- "description": "17 dark themes, one with its own font (Fira Code)",
+ "version": "1.3",
+ "description": "26 dark themes, one with its own font (Fira Code)",
  "themes": [
   { "name": "Arctic Dusk", "source": "arctic-dusk.json" },
   { "name": "Aurora Bloom", "source": "aurora-bloom.json" },
   { "name": "Blueberry Milk", "source": "blueberry-milk.json" },
+  { "name": "Candy One", "source": "candy-one.json" },
   { "name": "Cotton Candy", "source": "cotton-candy.json" },
   { "name": "Deep Lagoon", "source": "deep-lagoon.json" },
   { "name": "Ember Forge", "source": "ember-forge.json" },
   { "name": "Espresso", "source": "espresso.json" },
+  { "name": "Everforest Dark", "source": "everforest-dark.json" },
   { "name": "Fira Night", "source": "fira-night.json" },
   { "name": "Graphite Amber", "source": "graphite-amber.json" },
+  { "name": "Gruvbox Dark", "source": "gruvbox-dark.json" },
+  { "name": "Matcha Latte", "source": "matcha-latte.json" },
   { "name": "Material Deep Purple", "source": "material-deep-purple.json" },
   { "name": "Midnight Ink", "source": "midnight-ink.json" },
+  { "name": "Monokai Dark", "source": "monokai-dark.json" },
   { "name": "Moss & Stone", "source": "moss-and-stone.json" },
   { "name": "Moss Terminal", "source": "moss-terminal.json" },
   { "name": "Neon Arcade", "source": "neon-arcade.json" },
+  { "name": "Nord", "source": "nord.json" },
   { "name": "Nordlicht", "source": "nordlicht.json" },
+  { "name": "Pastel Dream", "source": "pastel-dream.json" },
   { "name": "Plex Dusk", "source": "plex-dusk.json" },
-  { "name": "Sakura Ink", "source": "sakura-ink.json" }
+  { "name": "Sakura Ink", "source": "sakura-ink.json" },
+  { "name": "Sakura Night", "source": "sakura-night.json" },
+  { "name": "Synthwave 84", "source": "synthwave-84.json" }
  ],
  "fonts": [
   { "name": "Fira Code 500", "source": "@google/Fira Code:500" }

@@ -5,7 +5,7 @@
 | Extension | What / Co |
 |---|---|
 | [Snippet Library](snippets/snippet-library/) | Emmet snippets and code blocks for web, Kotlin, Java, Python, shell and more / snippety Emmet i bloki kodu dla weba, Kotlina, Javy, Pythona, powłoki i innych |
-| [Theme Collection](themes/theme-collection/) | 17 dark themes, one with its own font (Fira Code) / 17 ciemnych motywów, jeden z własną czcionką (Fira Code) |
+| [Theme Collection](themes/theme-collection/) | 26 dark themes, one with its own font (Fira Code) / 26 ciemnych motywów, jeden z własną czcionką (Fira Code) |
 | [Google Fonts Pack](fonts/google-fonts-pack/) | editor fonts: Google Sans, Roboto, Gruppo, Ubuntu, Inconsolata, Geom / czcionki edytora |
 | [Extra Syntax](syntax/extra-syntax/) | 24 additional and less common languages and file formats (needs 3.4.0) / 24 dodatkowe i rzadsze języki oraz formaty plików (od 3.4.0) |
 | [Base Syntax](syntax/base-syntax/) | 179 languages that were built in up to 3.3.0: Kotlin, Java, C, C++, C#, PHP, Go, Rust, SQL, Markdown, YAML… (needs 3.4.0) / 179 języków wbudowanych do 3.3.0 (od 3.4.0) |
@@ -66,7 +66,7 @@ blocks/    *.json   (code blocks)
 | `font` of a theme | no | the theme's own font, written like `source` of a font. Only this theme uses it; it is not on the font lists. Fonts for everyone go to `fonts` |
 | `name` of snippets and blocks | no | without it the file name is used |
 
-This format needs Code IDE 3.5.0. The app and `sign.py` still read the one from before 3.5.0 (`"themes": { "Name": "file.json" }`, `"snippets": [ "file.json" ]`, `google:…`, `nerdfonts:…`), but do not mix the two within one field. Older versions of the app do not read the new one, including ZIP files exported from 3.5.0.
+This format needs Code IDE 3.5.0 or later. From 3.6.0 the app and `sign.py` refuse the one from before 3.5.0 (`"themes": { "Name": "file.json" }`, `"snippets": [ "file.json" ]`); extensions already installed keep working.
 
 Files not listed in the manifest are ignored. Google fonts are downloaded cut to the characters used in code (Latin, Greek, Cyrillic, symbols, box drawing). Fonts from Google Fonts and Nerd Fonts are downloaded and checked when the extension is installed (internet needed); without a connection you can try again or install and download the font later. Invalid items (a font that does not exist, a damaged or missing file, a bad snippet) are skipped: the app lists them with the reason and never shows them later. If nothing valid is left, a limit is exceeded or a syntax mode name is taken, the extension is not installed. Nerd Fonts always come in the Mono version (icons as wide as a character) and are 1–3 MB each, Iosevka 13 MB; both names work, e.g. `Source Code Pro` and `SauceCodePro`.
 
@@ -84,7 +84,14 @@ Files not listed in the manifest are ignored. Google fonts are downloaded cut to
 
 - `background` and `colors.NULL` (plain text) are required, as `#RRGGBB`. Other tokens: `COMMENT1`–`4`, `KEYWORD1`–`4`, `LITERAL1`–`4`, `DIGIT`, `FUNCTION`, `INVALID`, `LABEL`, `MARKUP`, `OPERATOR`. A missing one uses its group (`COMMENT3` → `COMMENT1`), then `NULL`.
 - `fonts` lists names from the manifest or built-in fonts; the first available one is used. `font` from the manifest comes before them.
-- `"readonly": true`: the theme can be selected, but not edited or used as a base for another one.
+- `canEdit` and `canCopy` (from Code IDE 3.6.0; `true` or `false`, without quotes) decide what the user can do with the theme:
+
+| Field | Theme from an extension | User's own theme | Meaning |
+|---|---|---|---|
+| `canEdit` | `false` | `true` | the theme is listed in **Edit theme**, where its colors can be changed and the theme deleted |
+| `canCopy` | `true` | `true` | the theme can be the base of a new one (**Create theme → Based on**) |
+
+The table shows the values used when a field is missing. To allow changes, add `"canEdit": true`; to forbid copies, `"canCopy": false`. Exported themes keep their flags.
 
 #### Emmet snippets and code blocks – `snippets/*.json`, `blocks/*.json`
 
@@ -159,7 +166,7 @@ openssl x509 -in extensions/code_ide.crt -noout -fingerprint -sha256
 
 **Signing in GitHub Actions:** save the text of the key and of the certificate (whole files, or their base64) as the repository secrets `CODE_IDE_KEY` and `CODE_IDE_CERT`, pass them to a step as environment variables and run `python3 extensions/sign.py` without `--key`. Example: [`extensions.yml`](../.github/workflows/extensions.yml).
 
-**Up to Code IDE 3.4.0 the folder was called `plugins/`** and the certificate had to be named `CN=Code IDE plugins`. From 3.5.0 the app looks in `extensions/`: rename the folder and sign again. For users of older versions keep a signed copy in `plugins/` for some time.
+**Up to Code IDE 3.4.0 the folder was called `plugins/`.** From 3.5.0 the app looks in `extensions/`: rename the folder and sign again.
 
 **Keep `code_ide.key` private and out of the repository**, and keep a copy: with a new key every user has to accept your repository again. On Windows turn off line-ending conversion (`git config core.autocrlf false`), because it changes the files after signing.
 
@@ -173,7 +180,7 @@ How the app checks a repository: it downloads `code_ide.crt` first and refuses i
 The certificate shows who signed the extensions; Code IDE does not check what is in other people's extensions. An extension holds only colors, fonts, syntax rules and text – no code that runs in the app.
 
 ### About these extensions
-- **Theme Collection**: Arctic Dusk, Aurora Bloom, Blueberry Milk, Cotton Candy, Deep Lagoon, Ember Forge, Espresso, Fira Night, Graphite Amber, Material Deep Purple, Midnight Ink, Moss & Stone, Moss Terminal, Neon Arcade, Nordlicht, Plex Dusk, Sakura Ink. Aurora Bloom, Blueberry Milk, Cotton Candy and Material Deep Purple were built in up to 3.3.0; if you used one of them, it is selected again once the extension is installed.
+- **Theme Collection**: Arctic Dusk, Aurora Bloom, Blueberry Milk, Candy One, Cotton Candy, Deep Lagoon, Ember Forge, Espresso, Everforest Dark, Fira Night, Graphite Amber, Gruvbox Dark, Matcha Latte, Material Deep Purple, Midnight Ink, Monokai Dark, Moss & Stone, Moss Terminal, Neon Arcade, Nord, Nordlicht, Pastel Dream, Plex Dusk, Sakura Ink, Sakura Night, Synthwave 84. Aurora Bloom, Blueberry Milk, Cotton Candy and Material Deep Purple were built in up to 3.3.0, Candy One, Everforest Dark, Gruvbox Dark, Matcha Latte, Monokai Dark, Nord, Pastel Dream, Sakura Night and Synthwave 84 up to 3.5.0; if you used one of them, it is selected again once the extension is installed.
 - **Extra Syntax**: `css-plus` (`*.pcss`, `*.postcss`), `dotenv` (`.env`, `.env.*`, `*.env`), `http-rest` (`*.http`, `*.rest`), `todo-list` (`*.todo`, `TODO`) – files to try: [`docs/examples/`](../docs/examples/) – and languages that used to be built in: APDL, CFScript, CLIPS, ColdFusion, Great Cow BASIC, Inform, Informix 4GL, LilyPond, Logtalk, Maple, OmniMark, PL/I, PL/SQL, POV-Ray, Progress 4GL, PV-WAVE, REBOL, Stata, Transact-SQL, Visual FoxPro. It replaces the *Rare languages* extension and removes it during installation.
 - **Base Syntax**: every language not needed by the web family, which stays in the app (HTML, XML, CSS, SCSS, Sass, Less, JavaScript, JSX, TypeScript, TSX, JSON, Vue, Svelte). The modes come from jEdit (GPL), as do the built-in ones.
 
@@ -205,11 +212,11 @@ Najprościej: utwórz motywy, snippety i bloki w aplikacji, potem **Rozszerzenia
 | `font` motywu | nie | własna czcionka motywu, zapisana jak `source` czcionki. Używa jej tylko ten motyw i nie ma jej na listach czcionek. Czcionki dla wszystkich podaj w `fonts` |
 | `name` snippetów i bloków | nie | bez niej nazwą jest plik |
 
-Ten zapis wymaga Code IDE 3.5.0. Aplikacja i `sign.py` czytają też dawny (`"themes": { "Nazwa": "plik.json" }`, `"snippets": [ "plik.json" ]`, `google:…`, `nerdfonts:…`), ale nie mieszaj obu w jednym polu. Starsze wersje aplikacji nie czytają nowego, także ZIP-ów wyeksportowanych z 3.5.0.
+Ten zapis wymaga Code IDE 3.5.0 lub nowszej. Od 3.6.0 aplikacja i `sign.py` odrzucają zapis sprzed 3.5.0 (`"themes": { "Nazwa": "plik.json" }`, `"snippets": [ "plik.json" ]`); rozszerzenia już zainstalowane działają dalej.
 
 Pliki spoza manifestu są pomijane. Czcionki Google pobierają się przycięte do znaków używanych w kodzie (łacina, greka, cyrylica, symbole, ramki). Czcionki z Google Fonts i Nerd Fonts pobierają się i są sprawdzane przy instalacji (wymaga internetu); bez połączenia można ponowić albo zainstalować rozszerzenie i pobrać czcionkę później. Błędne elementy (nieistniejąca czcionka, uszkodzony albo brakujący plik, zły snippet) są pomijane: aplikacja wymienia je z powodem i nigdzie później nie pokazuje. Gdy nie zostaje nic poprawnego, przekroczony jest limit albo nazwa składni jest zajęta, rozszerzenie się nie instaluje. Czcionki Nerd Fonts są zawsze w odmianie Mono (ikony na szerokość znaku) i mają po 1–3 MB, Iosevka 13 MB; działają obie nazwy, np. `Source Code Pro` i `SauceCodePro`.
 
-- **Motyw**: wymagane `background` i `colors.NULL` (zwykły tekst) jako `#RRGGBB`. Pozostałe tokeny: `COMMENT1`–`4`, `KEYWORD1`–`4`, `LITERAL1`–`4`, `DIGIT`, `FUNCTION`, `INVALID`, `LABEL`, `MARKUP`, `OPERATOR`; brakujący bierze kolor grupy (`COMMENT3` → `COMMENT1`), potem `NULL`. `fonts` to nazwy z manifestu lub czcionki wbudowane; działa pierwsza dostępna, a `font` z manifestu jest przed nimi. `"readonly": true`: motyw można wybrać, ale nie edytować ani użyć jako podstawy innego.
+- **Motyw**: wymagane `background` i `colors.NULL` (zwykły tekst) jako `#RRGGBB`. Pozostałe tokeny: `COMMENT1`–`4`, `KEYWORD1`–`4`, `LITERAL1`–`4`, `DIGIT`, `FUNCTION`, `INVALID`, `LABEL`, `MARKUP`, `OPERATOR`; brakujący bierze kolor grupy (`COMMENT3` → `COMMENT1`), potem `NULL`. `fonts` to nazwy z manifestu lub czcionki wbudowane; działa pierwsza dostępna, a `font` z manifestu jest przed nimi. Od 3.6.0 pola `canEdit` i `canCopy` (`true` albo `false`, bez cudzysłowu) ustalają, co wolno z motywem. `canEdit`: motyw jest w **Edytuj motyw**, gdzie można zmienić kolory i go usunąć; brak pola oznacza `false` dla motywu z rozszerzenia i `true` dla własnego. `canCopy`: motyw może być podstawą nowego (**Stwórz motyw → Na podstawie**); brak pola oznacza `true`. Aby pozwolić na zmiany, dodaj `"canEdit": true`; aby zabronić kopii, `"canCopy": false`. Eksport zachowuje flagi.
 - **Snippety i bloki**: `snippets` → język → skrót → `body` i `group`; `groups` wymienia grupy języka. W blokach `*` to wszystkie języki. Treść snippetu Emmet to skrót Emmet (albo HTML), bloku – zwykły tekst. `${1:tekst}` to pole wypełniane Tabem, `${0}` końcowa pozycja kursora, `$1` powtarza pole 1. `<nazwa>` w skrócie to zmienna: wpisany tekst zastępuje `<nazwa>` w treści; `<<T>>` zostawia nawiasy ostre. `"readonly": true` we wpisie albo na początku pliku = tylko podgląd.
 - **Składnia**: tryb jEdit. Nazwa pliku to nazwa trybu; `filenameGlob` i `firstlineGlob` wybierają pliki, `lineComment` albo `commentStart` i `commentEnd` służą Ctrl+/. `DELEGATE="css::MAIN"` używa innego trybu; gdy go brakuje, rozszerzenie pozostaje wyłączone, dopóki go nie dodasz.
 - **Limity**: ZIP 32 MB (64 MB po rozpakowaniu, 500 plików); 32 motywy, 256 składni (32 przed 3.4.0), 10 plików czcionek po 5 MB; łącznie 300 snippetów i bloków (256 Ki znaków).
@@ -240,7 +247,7 @@ openssl x509 -in extensions/code_ide.crt -noout -fingerprint -sha256
 
 **Podpis w GitHub Actions:** zapisz treść klucza i certyfikatu (całe pliki albo ich base64) jako sekrety repozytorium `CODE_IDE_KEY` i `CODE_IDE_CERT`, przekaż je do kroku jako zmienne środowiskowe i uruchom `python3 extensions/sign.py` bez `--key`. Przykład: [`extensions.yml`](../.github/workflows/extensions.yml).
 
-**Do Code IDE 3.4.0 folder nazywał się `plugins/`**, a certyfikat musiał mieć nazwę `CN=Code IDE plugins`. Od 3.5.0 aplikacja szuka w `extensions/`: zmień nazwę folderu i podpisz ponownie. Dla użytkowników starszych wersji zostaw na jakiś czas podpisaną kopię w `plugins/`.
+**Do Code IDE 3.4.0 folder nazywał się `plugins/`.** Od 3.5.0 aplikacja szuka w `extensions/`: zmień nazwę folderu i podpisz ponownie.
 
 **`code_ide.key` trzymaj w tajemnicy i poza repozytorium**, zrób też kopię: po zmianie klucza każdy użytkownik musi zaakceptować repozytorium od nowa. W Windows wyłącz zamianę końców linii (`git config core.autocrlf false`), bo zmienia pliki po podpisaniu.
 

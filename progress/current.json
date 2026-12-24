@@ -3,8 +3,38 @@
  "current_commit": "",
  "step_0": {
   "desc": "EXT-OLD: przy następnej wersji (decyzja właściciela 2026-12-24) usunąć kopię plugins/ (adres 3.3.0 i 3.4.0), wyjątek w tools/changed.py (tree) i sprawdzenie kopii w HostTests.repoPlugins; potem także dawny zapis map i list plików w PluginManifest.items",
-  "done": false,
+  "done": true,
   "source": "owner 2026-12-23 (kopia na jedno wydanie)"
  },
- "progress": 0
+ "step_1": {
+  "desc": "NOTICE-QUEUE: grupowanie podobnych powiadomień i kolejka różnych",
+  "done": true,
+  "source": "owner 2026-12-24"
+ },
+ "step_2": {
+  "desc": "CATALOG-AUTHOR: „Autor” zamiast „Podpis autora”",
+  "done": true,
+  "source": "owner 2026-12-24"
+ },
+ "step_3": {
+  "desc": "THEME-RESTORE: „Przywróć kolory” w split buttonie „Zapisz”",
+  "done": true,
+  "source": "owner 2026-12-24"
+ },
+ "step_4": {
+  "desc": "THEME-COUNT: grupy motywów bez liczby",
+  "done": true,
+  "source": "owner 2026-12-24"
+ },
+ "step_5": {
+  "desc": "THEME-FLAGS: canEdit i canCopy, motywy z rozszerzeń domyślnie tylko do kopiowania, opis w pomocy i extensions/README.md",
+  "done": true,
+  "source": "owner 2026-12-24"
+ },
+ "step_6": {
+  "desc": "THEME-MOVE: więcej motywów wbudowanych w Theme Collection",
+  "done": true,
+  "source": "owner 2026-12-24"
+ },
+ "progress": 100
 }

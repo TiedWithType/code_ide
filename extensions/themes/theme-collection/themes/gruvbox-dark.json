@@ -1,0 +1,26 @@
+{
+ "name": "Gruvbox Dark",
+ "author": "Code IDE",
+ "background": "#282828",
+ "colors": {
+  "NULL": "#EBDBB2",
+  "COMMENT1": "#928374",
+  "COMMENT2": "#A89984",
+  "COMMENT3": "#A09778",
+  "COMMENT4": "#83A598",
+  "DIGIT": "#49A2FE",
+  "FUNCTION": "#FABD2F",
+  "INVALID": "#CC241D",
+  "KEYWORD1": "#FB4934",
+  "KEYWORD2": "#8EC07C",
+  "KEYWORD3": "#EECD27",
+  "KEYWORD4": "#DEA4C3",
+  "LABEL": "#FE8019",
+  "LITERAL1": "#B8BB26",
+  "LITERAL2": "#FF6404",
+  "LITERAL3": "#8EC07C",
+  "LITERAL4": "#FB5634",
+  "MARKUP": "#D3869B",
+  "OPERATOR": "#EBDBB2"
+ }
+}

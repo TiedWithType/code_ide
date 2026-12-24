@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798075527,
+ "serial": 1798119523,
  "plugins": [
   {
    "name": "Base Syntax",
@@ -56,15 +56,15 @@
   {
    "name": "Theme Collection",
    "author": "Code IDE",
-   "version": "1.2",
-   "description": "17 dark themes, one with its own font (Fira Code)",
+   "version": "1.3",
+   "description": "26 dark themes, one with its own font (Fira Code)",
    "types": [
     "themes",
     "fonts"
    ],
    "path": "themes/theme-collection",
-   "pack": "f43f81df172be21b38157a528f4d52cb146c312f178a0a2a026dc509bbe3e0a5",
-   "size": 2778
+   "pack": "25f11a4b898831af04088122becf0b245cf81a05aaf488454813808e6015b71c",
+   "size": 3963
   }
  ]
 }

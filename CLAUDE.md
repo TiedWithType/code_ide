@@ -19,7 +19,7 @@ record untested device checks explicitly.
   `catalog` names have no hyphens, sorted A–Z; `LABEL` = real name shown in the syntax picker (no LABEL = helper mode, hidden).
 - `extensions/<group>/<name>/` — extensions as plain folders, `extensions/template/` (placeholders), hand-written `extensions/config.json`; the in-app browser reads the signed
   `extensions/files.json` from `main`; on `main` `.github/workflows/extensions.yml` signs with the secrets `CODE_IDE_KEY`/`CODE_IDE_CERT`, locally after each change (raise `version` in the manifest; it also rebuilds `pack.bin`) `python3 -I extensions/sign.py --key PATH` (private key of `extensions/code_ide.crt`, never in
-  the repo), host test `RepoPlugins` compares them (sign before a release push). `plugins/` = frozen signed copy for 3.3.0/3.4.0, delete with the next version (step EXT-OLD). Never document the manifest field that makes a plugin built-in. `docs/` — screenshots, `examples/`, one old ZIP address.
+  the repo), host test `RepoPlugins` compares them (sign before a release push). Never document the manifest field that makes a plugin built-in. `docs/` — screenshots, `examples/`, one old ZIP address.
 
 ## Tools (once per session, ~20 s)
 
@@ -30,9 +30,9 @@ sh tools/setup_toolchain.sh "$SCRATCH/tc" && . "$SCRATCH/tc/env.sh"   # apktool,
 ## Commands
 
 ```sh
-# APK (base = previous Release APK, here v3.4.0); KEY/CERT = paths to the user's files
-sh android/3.5.0/build.sh BASE.apk KEY.pk8 CERT.pem OUT.apk
-sh tools/check_apk.sh OUT.apk android/3.5.0 [PREV.apk]   # 10–60 s, only what this version changed (tools/changed.py; CODE_IDE_ALL=1 = everything): SemVer version, signature, zipalign, verify_links, D8, U+200B,
+# APK (base = previous Release APK, here v3.5.0); KEY/CERT = paths to the user's files
+sh android/3.6.0/build.sh BASE.apk KEY.pk8 CERT.pem OUT.apk
+sh tools/check_apk.sh OUT.apk android/3.6.0 [PREV.apk]   # 10–60 s, only what this version changed (tools/changed.py; CODE_IDE_ALL=1 = everything): SemVer version, signature, zipalign, verify_links, D8, U+200B,
                                               # modes = compiled minified assets/syntax/modes, regression, app engine vs PREV, Emmet, host tests
 sh tools/verify_release.sh 1.0.0 [SHA256] [NOTES.md]   # ~2 s: tag = main, asset, version, signature, optional notes diff
 sh tools/size_report.sh OUT.apk [PREV.apk]              # size per section, delta

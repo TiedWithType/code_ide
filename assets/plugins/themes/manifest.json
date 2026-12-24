@@ -2,23 +2,14 @@
   "name": "Embedded Themes",
   "author": "Code IDE",
   "version": "@VERSION@",
-  "description": "embedded @THEMES@ editor themes (read-only)",
+  "description": "embedded @THEMES@ editor themes",
   "canRemove": false,
   "canDisable": false,
   "themes": [
     { "name": "Tokyo Night", "source": "01.json" },
     { "name": "Material You", "source": "02.json" },
-    { "name": "Monokai Dark", "source": "03.json" },
-    { "name": "Candy One", "source": "04.json" },
     { "name": "Material Design", "source": "06.json" },
     { "name": "Catppuccin Mocha", "source": "07.json" },
-    { "name": "One Dark", "source": "08.json" },
-    { "name": "Nord", "source": "09.json" },
-    { "name": "Gruvbox Dark", "source": "10.json" },
-    { "name": "Synthwave 84", "source": "11.json" },
-    { "name": "Everforest Dark", "source": "12.json" },
-    { "name": "Pastel Dream", "source": "13.json" },
-    { "name": "Sakura Night", "source": "14.json" },
-    { "name": "Matcha Latte", "source": "16.json" }
+    { "name": "One Dark", "source": "08.json" }
   ]
 }
