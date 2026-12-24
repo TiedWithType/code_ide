@@ -233,8 +233,8 @@ abstract class SnippetListActivity : Screen() {
     /** Skrót, a po nim mniejszym, drugorzędnym tekstem nazwa rozszerzenia i „tylko do odczytu”. */
     private fun entryTitle(m: String, k: String, e: SnippetData.Entry): CharSequence {
         val note = listOfNotNull(layers.origin(m, k)?.name, if (e.readonly) t("readonly") else null)
-        if (note.isEmpty()) return CodeBlocks.label(k)
-        val out = SpannableStringBuilder(CodeBlocks.label(k))
+        if (note.isEmpty()) return k
+        val out = SpannableStringBuilder(k)
         val from = out.length
         out.append("  ").append(note.joinToString(" · "))
         out.setSpan(RelativeSizeSpan(13f / 16f), from, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)

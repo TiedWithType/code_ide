@@ -122,7 +122,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
             val p = CodeBlocks.pattern(c.key)
             val body = if (p == null) entry.body else CodeBlocks.bind(entry.body, p, c.values)
             val name = if (p != null && c.values != null && null !in c.values) text.subSequence(wordStart, cursor).toString() else CodeBlocks.label(c.key)
-            list.add(Suggestion(name, firstLine(body), true) { applyBlock(gen, wordStart, cursor, body, indent) })
+            list.add(Suggestion(name, firstLine(CodeBlocks.render(body, "", indent).text.toString()), true) { applyBlock(gen, wordStart, cursor, body, indent) })
         }
         if (!EmmetBridge.suggests(syntax) || list.size >= MAX_ROWS) {
             show(list, wordStart, cursor)
