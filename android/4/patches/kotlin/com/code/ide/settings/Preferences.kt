@@ -90,15 +90,15 @@ class Preferences : Screen() {
     // --- strony ----------------------------------------------------------------------------------------------
 
     private fun root() {
-        link("theme", "pref_cat_appearance", "pref_cat_appearance_summary") { open(APPEARANCE) }
+        link("palette", "pref_cat_appearance", "pref_cat_appearance_summary") { open(APPEARANCE) }
         link("edit", "pref_cat_editor", "pref_cat_editor_summary") { open(EDITOR) }
         link("extension", "extensions_title", "extensions_summary") { startActivity(Intent(this, ExtensionsActivity::class.java)) }
         gap()
-        link("sort", "pref_cat_shortcuts", "pref_cat_shortcuts_summary") { open(SHORTCUTS) }
+        link("command", "pref_cat_shortcuts", "pref_cat_shortcuts_summary") { open(SHORTCUTS) }
         link("emmet", "snip_section_emmet", "pref_emmet_list_summary") {
             startActivity(Intent(this, EmmetSnippetsActivity::class.java))
         }
-        link("snippet", "snip_section_blocks", "pref_blocks_list_summary") {
+        link("blocks", "snip_section_blocks", "pref_blocks_list_summary") {
             startActivity(Intent(this, CodeBlocksActivity::class.java))
         }
         gap()
@@ -127,7 +127,7 @@ class Preferences : Screen() {
         gap()
         choice(Updater.KEY_MODE, Updater.MODE_ASK, "update_mode",
             arrayOf(t("update_mode_ask"), t("update_mode_auto")), arrayOf(Updater.MODE_ASK, Updater.MODE_AUTO), icon = "download")
-        switch("schedule", Updater.KEY_ON_START, true, "update_on_start", "update_on_start_on", "update_on_start_off")
+        switch("launch", Updater.KEY_ON_START, true, "update_on_start", "update_on_start_on", "update_on_start_off")
         gap()
         val last = Updater.lastCheck(this)
         lateinit var status: ListRows.Row
@@ -150,7 +150,7 @@ class Preferences : Screen() {
         // pełne nazwy napisów (nie sklejane) – apply.py sprawdza, czy każdy "…_summary" istnieje
         fun theme(icon: String, name: String, summary: String, mode: String) =
             link(icon, name, summary) { startActivity(Intent(this, ThemePreferences::class.java).putExtra(ThemePreferences.EXTRA_MODE, mode)) }
-        theme("theme", "theme_pick", "theme_pick_summary", ThemePreferences.PICK)
+        theme("palette", "theme_pick", "theme_pick_summary", ThemePreferences.PICK)
         theme("add", "theme_create", "theme_create_summary", ThemePreferences.CREATE)
         theme("edit", "theme_edit", "theme_edit_summary", ThemePreferences.EDIT)
         header("pref_font_face")
@@ -172,7 +172,7 @@ class Preferences : Screen() {
     private fun editor() {
         header("pref_group_view")
         switch("lines", "lineNumbers", true, "pref_line_numbers", "pref_show_line_numbers", "pref_hide_line_numbers")
-        switch("syntax", "syntaxHighlight", true, "pref_syntax_highlighting", "pref_syntax_highlighting_active",
+        switch("code", "syntaxHighlight", true, "pref_syntax_highlighting", "pref_syntax_highlighting_active",
             "pref_syntax_highlighting_inactive")
         switch("wrap", "lineWrap", true, "pref_line_wrap", "pref_line_wrap_active", "pref_line_wrap_inactive")
         number(EditorToolbar.SHOWN, EditorToolbar.SHOWN_DEFAULT, "pref_tabs", "pref_tabs", digits = 2, icon = "outline", note = t("pref_tabs_summary"))

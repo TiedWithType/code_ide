@@ -338,7 +338,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
             setOnClickListener { s.apply() }
         }
         line.addView(ImageView(activity).apply {
-            setImageDrawable(Icons.get(activity, if (s.block) "snippet" else "emmet"))
+            setImageDrawable(Icons.get(activity, if (s.block) "blocks" else "emmet"))
             imageTintList = AppUi.tint(activity)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }, LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginEnd = dp(12) })

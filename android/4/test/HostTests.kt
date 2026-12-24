@@ -367,6 +367,7 @@ private fun icons() {
     eq("ikony: jak w icons.psv", all.keys.toList(), names)
     val bar = com.code.ide.editor.EditorToolbar
     eq("ikony: przyciski nad edytorem", (bar.FILE_ROW + bar.EDIT_ROW).map { it.second } - all.keys, emptyList<String>())
+    eq("ikony: jeden rozmiar", all.filterValues { it.width != 24f || it.height != 24f || it.stroke != 0f }.keys, setOf("dropdown"))
     eq("ikony: poza siatką", all.filterValues { s -> s.width !in 5f..32f || s.height !in 5f..32f || s.ops.isEmpty() || s.ops[0].toInt() != 2 || s.points.any { it !in -120f..1080f } }.keys, emptySet<String>())
     eq("ikony: liczba punktów = polecenia", all.filterValues { s -> s.ops.sumOf { (when (it.toInt()) { 2, 3 -> 2; 6 -> 6; 8 -> 4; else -> 0 }).toInt() } != s.points.size }.keys, emptySet<String>())
 }

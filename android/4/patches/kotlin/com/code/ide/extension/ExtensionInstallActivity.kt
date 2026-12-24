@@ -94,11 +94,11 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
     }
 
     protected fun typeIcon(type: String): String = when (type) {
-        "themes" -> "theme"
+        "themes" -> "palette"
         "fonts" -> "font"
-        "syntax" -> "syntax"
+        "syntax" -> "code"
         "snippets" -> "emmet"
-        "blocks" -> "snippet"
+        "blocks" -> "blocks"
         else -> "extension"
     }
 

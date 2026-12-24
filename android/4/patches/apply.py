@@ -337,17 +337,20 @@ def icons_pack(R, repo):
     """RES-SLIM: ikony rysowane w Kotlinie w jednym pliku zamiast wektorów XML (każdy to osobny wpis ZIP i nagłówek binarnego XML)."""
     rows = icon_rows(repo); names = {r[0] for r in rows}
     code = '\n'.join(rd(f) for f in KOTLIN_SRC.rglob('*.kt'))
-    unused = sorted(n for n in names if f'"{n}"' not in code)
+    lines = '\n'.join(l for l in code.splitlines() if re.search(r'Icons\.get|[iI]con|\b(?:row|line|link|switch|theme|Toggle|Triple|add|choiceRow)\(|-> "|\baction = "', l))   # miejsca, które przyjmują nazwę ikony
+    unused = sorted(n for n in names if f'"{n}"' not in lines)
     assert not unused, f'nieużywane ikony w icons.psv: {unused}'
     used = set(re.findall(r'(?:Icons\.get\([^()"]+, |\bicon = |\biconButton\((?:\w+, )?|\biconSplit\(\w+, |\b(?:row|link|switch|theme|choiceRow|Toggle)\((?:\w+, )?|\bTriple\((?:MORE|"action_\w+"), )"(\w+)"', code))
-    used -= {'update', 'td', 'th'}   # update: zasób niżej; td/th: wiersze tabeli w podglądzie Markdown
+    used -= {'td', 'th'}   # wiersze tabeli w podglądzie Markdown
     assert used <= names, f'ikony spoza icons.psv: {sorted(used - names)}'
-    (R/'res/drawable/ic_sheet_update.xml').rename(R/'res/drawable/update.xml')   # jedyna ikona, którą rysuje system (powiadomienie)
     # nazwy w bazie; `ic_launcher` zostaje: po niej system odnajduje ikonę skrótów już przypiętych do ekranu głównego
-    old = names | {'preferences', 'replace_all'} | {f.stem for f in (R/'res/drawable').glob('ic_*.xml') if not f.stem.startswith('ic_launcher')}
+    old = names | {'color', 'force', 'local', 'new_file', 'preferences', 'regexp', 'replace_all', 'share_action'} | {f.stem for f in (R/'res/drawable').glob('ic_*.xml') if not f.stem.startswith('ic_launcher')}
     before = [f for f in (R/'res/drawable').glob('*.xml') if f.stem in old]
     size = sum(f.stat().st_size for f in before)
     for f in before: f.unlink()
+    d = next(r[3] for r in rows if r[0] == 'update')   # jedyna ikona, którą rysuje system (powiadomienie): ten sam rysunek jako zasób
+    wr(R/'res/drawable/update.xml', '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:height="24dp" android:width="24dp" '
+       f'android:viewportWidth="960" android:viewportHeight="960"><path android:fillColor="@color/icon_normal" android:pathData="{d}" /></vector>')
     out = R/'assets'/ASSETS['icons']; out.write_bytes(pack_icons(rows))
     print(f'  ikony: {len(before)} plików XML ({size} B) → {out.name}: {len(rows)} ikon, {out.stat().st_size} B')
 

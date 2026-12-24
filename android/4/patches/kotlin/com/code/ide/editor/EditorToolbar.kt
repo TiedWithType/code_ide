@@ -33,7 +33,7 @@ object EditorToolbar {
 
     /** id akcji → ikona (drawable), podpis (napis). */
     val FILE_ROW = listOf(
-        Triple("action_new", "new_file", "action_bar_new"),
+        Triple("action_new", "add", "action_bar_new"),
         Triple("action_open", "open", "action_bar_open"),
         Triple("action_save", "save", "action_bar_save"),
         Triple("action_close", "close", "action_bar_close"),
@@ -42,10 +42,10 @@ object EditorToolbar {
         Triple(MORE, "more", "toolbar_more"),
     )
     val EDIT_ROW = listOf(
-        Triple("action_insert_color", "color", "action_bar_insert_color"),
-        Triple("action_syntax", "force", "action_bar_force_syntax"),
+        Triple("action_insert_color", "palette", "action_bar_insert_color"),
+        Triple("action_syntax", "code", "action_bar_force_syntax"),
         Triple("action_find", "find", "action_bar_find_replace"),
-        Triple("action_goto", "goto_line", "action_bar_goto_line"),
+        Triple("action_goto", "lines", "action_bar_goto_line"),
         Triple("action_preview", "preview", "external_preview_broser"),
         Triple("action_create_shortcut", "shortcut", "action_bar_create_shortcut"),
         Triple("action_settings", "settings", "action_bar_settings"),

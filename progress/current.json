@@ -111,5 +111,10 @@
   "done": true,
   "source": "owner 2026-12-25"
  },
+ "step_22": {
+  "desc": "ICON-SET: ikony z jednego zestawu, 24 dp i jedna grubość; powtórzenia połączone, regexp usunięta, osobne ikony bloków, JSON i sprawdzania przy starcie",
+  "done": true,
+  "source": "owner 2026-12-25"
+ },
  "progress": 100
 }

@@ -50,10 +50,10 @@ class StorageActivity : Screen() {
         val many = trees.size > 1
         if (many) FileSystemChooser.group(list, trees.size, trees.joinToString(", ") { SafTrees.label(this, it) }, open) { open = !open; rebuild() }
         if (open || !many) for (tree in trees) {
-            row("saf_folder", SafTrees.label(this, tree), SafTrees.describe(tree), action = "close",
+            row("folder", SafTrees.label(this, tree), SafTrees.describe(tree), action = "close",
                 onAction = { confirmRemove(tree) }) { rename(tree) }.also { if (many) FileSystemChooser.indent(it.view, 1) }
         }
-        row("saf_folder_add", t("file_system_saf_add"), t("storage_saf_add_summary")) {
+        row("add_folder", t("file_system_saf_add"), t("storage_saf_add_summary")) {
             StorageAccess.pickTree(this, null)
         }
 

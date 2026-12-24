@@ -71,7 +71,7 @@ object FileSystemChooser {
             imageTintList = AppUi.tint(c)
             if (open) rotation = 180f
         }
-        line(parent, "saf_folder", AppUi.text(c, "fs_chooser_folders", count), names, 0, chevron, click)
+        line(parent, "folder", AppUi.text(c, "fs_chooser_folders", count), names, 0, chevron, click)
             .sub.apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
     }
 

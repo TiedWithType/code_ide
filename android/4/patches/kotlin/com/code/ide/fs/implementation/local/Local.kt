@@ -48,7 +48,7 @@ open class LocalFolder(private val mFile: File, private val mName: String?) : FS
 /** Shared storage (all-files access). The working copy lives in the app's files dir (see FileSystem.updateLocalPath). */
 open class LocalFileSystem : FileSystem() {
     override fun getUID(): String = "LOCAL"
-    override fun getIcon(): String = "local"
+    override fun getIcon(): String = "sd_card"
     override fun toString(): String = "Local"
 
     override fun initialize(context: Context, start: Boolean): INIT = when {
