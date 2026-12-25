@@ -1,5 +1,10 @@
 {
  "last_commit": "",
  "current_commit": "",
- "progress": 0
+ "progress": 0,
+ "step_1": {
+  "desc": "UPD-AUTO: po wydaniu 4.1 sprawdzić na telefonie, że w trybie „Automatycznie” aktualizacja z 4 do 4.1 instaluje się bez okna systemu (UPDATE_PACKAGES_WITHOUT_USER_ACTION jest od 4)",
+  "done": false,
+  "source": "owner 2026-12-24"
+ }
 }

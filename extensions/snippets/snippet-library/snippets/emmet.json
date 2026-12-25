@@ -194,6 +194,14 @@
    "og:<title=Strona>:<image.=og.png>": {
     "body": "meta[property=og:title content=<title>]+meta[property=og:type content=website]+meta[property=og:image content=/<image>]+meta[name=description content=\"${1:Opis}\"]",
     "group": "strony"
+   },
+   "load:<as>": {
+    "body": "link[rel=preload as=<as> href=${0}]",
+    "group": "klocki"
+   },
+   "module:<src.=main.ts>": {
+    "body": "script[src=<src> type=module]",
+    "group": "klocki"
    }
   },
   "css": {

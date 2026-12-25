@@ -65,7 +65,7 @@ blocks/    *.json   (code blocks)
 | `themes`, `fonts`, `syntax`, `snippets`, `blocks` | at least one | list of items: `name` shown in the app, `source` – file name in the folder of the same name |
 | `source` of a font | | file name, `@google/<Family>[:<weight 100–900>[:italic]]` from Google Fonts or `@nerdfonts/<Family>[:<weight>[:italic]]` from [Nerd Fonts](https://www.nerdfonts.com) |
 | `font` of a theme | no | the theme's own font, written like `source` of a font. Only this theme uses it; it is not on the font lists. Fonts for everyone go to `fonts` |
-| `name` of snippets and blocks | no | without it the file name is used |
+| `name` of snippets and blocks | no | without it the file name is used; not shown from 4.1 |
 
 This format needs Code IDE 3.5.0 or later. From 4 the app and `sign.py` refuse the one from before 3.5.0 (`"themes": { "Name": "file.json" }`, `"snippets": [ "file.json" ]`); extensions already installed keep working.
 

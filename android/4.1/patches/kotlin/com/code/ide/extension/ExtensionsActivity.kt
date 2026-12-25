@@ -126,20 +126,19 @@ class ExtensionsActivity : ExtensionInstallActivity() {
             val g = p.content.globs[name]
             label to listOf(name, g?.first.orEmpty(), g?.second.orEmpty()).filter { it.isNotEmpty() }.joinToString(" · ")
         })
-        snippets("snippets", p.current, SnippetData.KIND_EMMET, m.snippets)
-        snippets("blocks", p.current, SnippetData.KIND_TEXT, m.blocks)
+        snippets("snippets", p.current, SnippetData.KIND_EMMET)
+        snippets("blocks", p.current, SnippetData.KIND_TEXT)
     }
 
-    private fun section(type: String, items: List<Pair<String, String?>>, note: String = "") {
+    private fun section(type: String, items: List<Pair<String, String?>>) {
         if (items.isEmpty()) return
         header("extensions_$type")
-        if (note.isNotEmpty()) list.addView(ListRows.note(this, note))
         for ((name, sub) in items) row(typeIcon(type), name, sub)
     }
 
-    /** Jeden wiersz na język z liczbą wpisów; nad nimi nazwy, które autor nadał plikom [files]. */
-    private fun snippets(type: String, d: SnippetData, kind: String, files: Map<String, String>) = section(type,
-        SnippetText.languages(this, d.languages(kind)).map { (mode, label) -> label to SnippetText.summary(this, d.count(mode, kind, null), d.sections(mode, kind).size) }, files.filter { (name, file) -> name != file }.keys.joinToString(" · "))
+    /** Jeden wiersz na język z liczbą wpisów. */
+    private fun snippets(type: String, d: SnippetData, kind: String) = section(type,
+        SnippetText.languages(this, d.languages(kind)).map { (mode, label) -> label to SnippetText.summary(this, d.count(mode, kind, null), d.sections(mode, kind).size) })
 
     private fun confirmRemove(p: ExtensionStore.Extension) {
         dialog = AppUi.confirmDelete(this, t("extensions_remove"),

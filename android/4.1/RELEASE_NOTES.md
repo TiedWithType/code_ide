@@ -11,7 +11,7 @@
 - **Preview with an example:** type an example such as `js:main.js` in the snippet or block editor to see the real result and the value of every variable. The preview uses your indentation settings.
 - **Similar shortcuts:** when several match, the more specific one is used (`js:<x>.<ext>` before `js:<x>`).
 - **Tab width follows your settings:** a tab in the editor is as wide as the indent you set (1–9 characters).
-- **Snippet Library 1.3:** rewritten for the new shortcuts, almost every variable has a default. It needs Code IDE 4.1.
+- **Snippet Library 1.4:** rewritten for the new shortcuts, almost every variable has a default. It needs Code IDE 4.1.
 - **Help where you need it:** the question mark in the snippet and block editor opens the description of fields.
 - **New extension, Nerd Fonts Pack:** JetBrains Mono, Cascadia Code, Hack and Victor Mono with icons.
 
@@ -30,7 +30,7 @@
 - **Podgląd z przykładem:** w edytorze snippetu lub bloku wpisz przykład, np. `js:main.js`, a zobaczysz prawdziwy wynik i wartość każdej zmiennej. Podgląd ma wcięcia z Twoich ustawień.
 - **Podobne skróty:** gdy pasuje kilka, używany jest bardziej szczegółowy (`js:<x>.<ext>` przed `js:<x>`).
 - **Szerokość tabulatora z ustawień:** tabulator w edytorze jest tak szeroki jak ustawione wcięcie (1–9 znaków).
-- **Snippet Library 1.3:** przepisana na nowe skróty, prawie każda zmienna ma wartość domyślną. Wymaga Code IDE 4.1.
+- **Snippet Library 1.4:** przepisana na nowe skróty, prawie każda zmienna ma wartość domyślną. Wymaga Code IDE 4.1.
 - **Pomoc pod ręką:** znak zapytania w edytorze snippetu i bloku otwiera opis pól.
 - **Nowe rozszerzenie Nerd Fonts Pack:** JetBrains Mono, Cascadia Code, Hack i Victor Mono z ikonami.
 

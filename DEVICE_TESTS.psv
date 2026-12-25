@@ -5,9 +5,9 @@
 4|cl|4.1|bloki|Blok a:<x.=main.js> z treścią w trzech liniach: bez przykładu podgląd z main.js, wcięcie jak w ustawieniach edytora (tabulator jako 4 spacje); lista pokazuje pełny zapis skrótu
 5|cl|4.1|edytor|W pliku HTML zapisany snippet a:<x.> rozwija a:main.js w całości; blok a:<x.=main.js> po wpisaniu a: ma w podpowiedzi main.js (bez ${1:…}) i wstawia pole main.js
 6|cl|4.1|rozszerzenia|Nerd Fonts Pack z przeglądarki rozszerzeń: instalacja, cztery czcionki na liście czcionek, jedna wybrana działa w edytorze razem z ikonami (sprawdzone z repozytorium na gałęzi roboczej; w oficjalnym po wejściu na main)
-7|n|4.1|aktualizacja|TEL: aktualizacja z 4 z zachowaniem danych (snippety, motyw, otwarte karty)
-8|n|4.1|aktualizacja|TEL: po wydaniu 4.1 tryb „Automatycznie” aktualizuje z 4 bez okna systemu (UPD-AUTO)
-9|cl|4.1|snippety|Dodaj skrót Emmet i Dodaj blok kodu: pod polem treści nie ma długiego opisu; ikona pomocy na pasku otwiera pomoc na opisie pól (snippet / blok); ikona pomocy jest też na obu listach
-10|cl|4.1|snippety|Pole „Wypróbuj” widoczne od razu, także przy skrócie bez zmiennych i z pustym formularzem; zmiana tekstu zmienia podgląd
-11|cl|4.1|edytor|Szerokość wcięcia 2, 4 i 8: tabulator w otwartym pliku ma tyle znaków, z zawijaniem i bez; nowo wpisany tabulator też (długa linia przewija się do kursora); w tekście zostają znaki tabulacji
-12|cl|4.1|rozszerzenia|Snippet Library 1.3 z repozytorium gałęzi: css bg: daje url('tlo.webp') z zaznaczoną nazwą, jsx fld:email domknięty input, js impd:App:App.js i samo impd:
+7|ok|4.1|aktualizacja|TEL: aktualizacja z 4 z zachowaniem danych (snippety, motyw, otwarte karty)
+8|n|4.1|rozszerzenia|Szczegóły Snippet Library: pod „Snippety Emmet” i „Bloki kodu” od razu języki, bez kart „Emmet” i „Code blocks”; w HTML load:font daje link preload z kursorem w href, module: – script z main.ts
+9|ok|4.1|snippety|Dodaj skrót Emmet i Dodaj blok kodu: pod polem treści nie ma długiego opisu; ikona pomocy na pasku otwiera pomoc na opisie pól (snippet / blok); ikona pomocy jest też na obu listach
+10|ok|4.1|snippety|Pole „Wypróbuj” widoczne od razu, także przy skrócie bez zmiennych i z pustym formularzem; zmiana tekstu zmienia podgląd
+11|ok|4.1|edytor|Szerokość wcięcia 2, 4 i 8: tabulator w otwartym pliku ma tyle znaków, z zawijaniem i bez; nowo wpisany tabulator też (długa linia przewija się do kursora); w tekście zostają znaki tabulacji
+12|ok|4.1|rozszerzenia|Snippet Library 1.3 z repozytorium gałęzi: css bg: daje url('tlo.webp') z zaznaczoną nazwą, jsx fld:email domknięty input, js impd:App:App.js i samo impd:
