@@ -249,8 +249,9 @@ object BunTool {
      * Błędy typów [text] zamiast treści [file]. Kopia leży w [dir] pod tą samą ścieżką, a `rootDirs` łączy ją z dyskiem, więc `./x` i `../x` prowadzą do
      * projektu; paczki – przez dowiązania do jego node_modules. null = nie dało się sprawdzić.
      */
-    internal fun types(text: String, file: File, js: Boolean, dir: File, messages: Map<String, String>, exec: Exec): List<Found>? {
+    internal fun types(text: String, file: File, js: Boolean, work: File, messages: Map<String, String>, exec: Exec): List<Found>? {
         val folder = file.absoluteFile.parentFile ?: return null
+        val dir = work.canonicalFile   // cacheDir to /data/user/0/… (dowiązanie), a Bun podaje nazwy względem prawdziwego folderu
         val copy = File(dir, "types" + folder.path).apply { mkdirs() }
         File(copy, file.name).writeText(text)
         val modules = parents(file).filter { File(it, "node_modules").isDirectory }.toList()

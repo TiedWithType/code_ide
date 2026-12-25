@@ -162,7 +162,8 @@ private fun bunTests() {
         fun request(text: String, language: String, path: String? = file.path, own: Boolean = false, start: Int = 0, end: Int = 0) = org.json.JSONObject().put("path", path).put("text", text).put("name", "a").put("language", language)
             .put("indent", "\t").put("tabSize", 4).put("start", start).put("end", end).put("settings", org.json.JSONObject().put("types", "all").put("rules", org.json.JSONArray(listOf("no-var", "no-undef"))).put("width", "100").put("indent", "editor").put("project", own))
         var n = 0; var calls = ArrayList<List<String>>()
-        fun work() = java.io.File(dir, "work/${n++}").apply { mkdirs() }
+        java.nio.file.Files.createSymbolicLink(java.io.File(dir, "link").toPath(), java.io.File(dir, "work").apply { mkdirs() }.toPath())
+        fun work() = java.io.File(dir, "link/${n++}").apply { mkdirs() }
         fun check(r: org.json.JSONObject, lint: String, types: List<String> = listOf("")): List<String> {
             calls = ArrayList(); var type = 0
             val out = BunTool.check(r, work(), pl) { args, _, _ ->
