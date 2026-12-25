@@ -53,6 +53,7 @@ same(await format('javascript', 'a="b"\r\n'), {text: 'a = "b";\r\n'}, 'CRLF');
 const rc = text => ({name: 'a.test.js', config: {name: '.prettierrc', text}});
 same(await format('javascript', 'a="b"', rc('{"semi":false,"overrides":[{"files":["*.{spec,test}.js"],"options":{"singleQuote":true}}]}')), {text: "a = 'b'\n"}, 'JSON');
 same(await format('javascript', 'a="b"', rc('# x\nsemi: false # y\nsingleQuote: true\nplugins:\n  - evil\n')), {text: "a = 'b'\n"}, 'YAML');
+same(await format('javascript', 'if(a){b()}', {...rc('semi: false'), indent: '\t'}), {text: 'if (a) {\n  b()\n}\n'}, 'project file replaces the editor indent');
 same(await format('javascript', 'a="b"', {...rc('semi: false'), settings: {project: false}}), {text: 'a = "b";\n'}, 'project settings off');
 for (const bad of ['{"semi":', '{"semi":"x"}', 'semi']) same((await format('javascript', 'a', rc(bad))).error?.code, 'config', bad);
 // selection

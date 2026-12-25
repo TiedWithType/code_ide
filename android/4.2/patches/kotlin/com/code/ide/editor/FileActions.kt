@@ -16,6 +16,7 @@ import com.code.ide.files.FileDialog
 import com.code.ide.fs.exception.FSException
 import com.code.ide.fs.implementation.FSFile
 import com.code.ide.fs.implementation.FileSystem
+import com.code.ide.fs.implementation.local.LocalFileSystem
 import com.code.ide.fs.implementation.recent.RecentFileSystem
 import com.code.ide.fs.tasks.DownloadFileTask
 import com.code.ide.fs.tasks.FileExistsTask
@@ -298,7 +299,8 @@ object FileActions {
             }).execute()
             if (!formatted) {
                 formatted = true
-                if (FormatAction.onSave(a, d) { overwrite = true; execute() }) return
+                // cel zapisu, nie dotychczasowy plik: liczą się ustawienia projektu z nowego folderu
+                if (FormatAction.onSave(a, d, file.getName().orEmpty(), if (fs is LocalFileSystem) file.getPath() else null) { overwrite = true; execute() }) return
             }
             try {
                 file.fileSystem = fs

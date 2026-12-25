@@ -48,8 +48,8 @@ function matches(glob: string, name: string): boolean {
     return new RegExp(`^${source}$`).test(name);
 }
 
-function project(config: Request['config'], name: string): Options {
-    if (!config || !config.text.trim()) return {};
+function project(config: NonNullable<Request['config']>, name: string): Options {
+    if (!config.text.trim()) return {};
     let data: unknown;
     if (/^\s*\{/.test(config.text)) try { data = JSON.parse(config.text); } catch (e) { throw new ConfigError((e as Error).message); }
     else data = yaml(config.text);
@@ -70,12 +70,13 @@ function options(r: Request): Options {
     const indent = r.settings['indent'];
     const unit = indent === 'tab' ? '\t' : indent === '2' || indent === '4' ? ' '.repeat(Number(indent)) : r.indent;
     const width = Number(r.settings['width']);
+    // a project file replaces the editor's settings: Prettier's own defaults fill the rest, as on a computer
+    const own = r.config && r.settings['project'] !== false ? project(r.config, r.name)
+        : {useTabs: unit.startsWith('\t'), tabWidth: unit.startsWith('\t') ? r.tabSize : unit.length || 2, printWidth: width > 0 ? width : 80};
     return {
         parser, plugins: Object.values(globalThis.prettierPlugins),
         filepath: r.language === 'tsx' ? 'file.tsx' : r.language === 'typescript' ? 'file.ts' : undefined,   // <T>x in .ts, JSX in .tsx
-        useTabs: unit.startsWith('\t'), tabWidth: unit.startsWith('\t') ? r.tabSize : unit.length || 2,
-        printWidth: width > 0 ? width : 80, endOfLine: r.text.includes('\r\n') ? 'crlf' : 'lf',
-        ...(r.settings['project'] === false ? {} : project(r.config, r.name)),
+        endOfLine: r.text.includes('\r\n') ? 'crlf' : 'lf', ...own,
     };
 }
 

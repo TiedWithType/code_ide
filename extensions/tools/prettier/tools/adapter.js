@@ -128,7 +128,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     return new RegExp(`^${source}$`).test(name);
   }
   function project(config, name) {
-    if (!config || !config.text.trim())
+    if (!config.text.trim())
       return {};
     let data;
     if (/^\s*\{/.test(config.text))
@@ -162,16 +162,14 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     const indent = r.settings["indent"];
     const unit = indent === "tab" ? "\t" : indent === "2" || indent === "4" ? " ".repeat(Number(indent)) : r.indent;
     const width = Number(r.settings["width"]);
+    const own = r.config && r.settings["project"] !== false ? project(r.config, r.name) : { useTabs: unit.startsWith("\t"), tabWidth: unit.startsWith("\t") ? r.tabSize : unit.length || 2, printWidth: width > 0 ? width : 80 };
     return {
       parser,
       plugins: Object.values(globalThis.prettierPlugins),
       filepath: r.language === "tsx" ? "file.tsx" : r.language === "typescript" ? "file.ts" : undefined,
-      useTabs: unit.startsWith("\t"),
-      tabWidth: unit.startsWith("\t") ? r.tabSize : unit.length || 2,
-      printWidth: width > 0 ? width : 80,
       endOfLine: r.text.includes(`\r
 `) ? "crlf" : "lf",
-      ...r.settings["project"] === false ? {} : project(r.config, r.name)
+      ...own
     };
   }
   function failure(e, r) {

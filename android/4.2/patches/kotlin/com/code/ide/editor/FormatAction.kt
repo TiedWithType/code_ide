@@ -98,11 +98,11 @@ object FormatAction {
     fun openTools(a: CodeActivity) = a.startActivity(Intent(a, Preferences::class.java).putExtra(Preferences.EXTRA_PAGE, Preferences.TOOLS))
 
     /** „Formatuj przy zapisie”: true – [then] wywoła się po formatowaniu (także nieudanym); błąd nigdy nie wstrzymuje zapisu. */
-    fun onSave(a: CodeActivity, d: Document, then: () -> Unit): Boolean {
+    fun onSave(a: CodeActivity, d: Document, name: String, path: String?, then: () -> Unit): Boolean {
         if (!Prefs.of(a).getBoolean(Tools.ON_SAVE, false) || document(a) !== d || d.isLocked() || !LineActions.writable(a.textEditor)) return false
         val tool = tool(a, d) ?: return false
         if (a.textEditor.length() > Tools.MAX_TEXT) return false
-        run(a, d, tool, 0, 0, SAVE_LIMIT) { result, error ->
+        run(a, d, tool, 0, 0, SAVE_LIMIT, name, path) { result, error ->
             // błąd składni widać w edytorze; reszty bez komunikatu nie dałoby się zauważyć
             if (error == "timeout" || error == "webview" || error == "script") Notice.show(a, failure(a, tool.name, error), group = GROUP)
             else if (result != null && result.code == "config") Notice.show(a, message(a, tool, result), group = GROUP)
@@ -112,13 +112,13 @@ object FormatAction {
     }
 
     /** Formatuje i wstawia wynik jednym krokiem cofania; tekst zmieniony w trakcie zostaje bez zmian (błąd changed). */
-    private fun run(a: CodeActivity, d: Document, tool: Tools.Tool, from: Int, to: Int, limit: Long, done: (Formatted?, String) -> Unit): ToolHost.Job {
+    private fun run(a: CodeActivity, d: Document, tool: Tools.Tool, from: Int, to: Int, limit: Long, name: String = d.getName().orEmpty(),
+                    path: String? = if (d.isLocal()) d.getPath() else null, done: (Formatted?, String) -> Unit): ToolHost.Job {
         val editor = a.textEditor
         val version = d.textVersion()
         val text = editor.text.toString()
         val start = minOf(from, to).coerceAtLeast(0); val end = maxOf(from, to).coerceAtLeast(0)
-        val language = Tools.language(d, a); val name = d.getName().orEmpty()
-        val path = if (d.isLocal()) d.getPath() else null
+        val language = Tools.language(d, a)
         val unit = a.tabCharacter; val tab = editor.tabSize
         return ToolHost.run(a, tool, "format", language, limit, { Tools.request(tool, text, language, name, path, unit, tab, start, end) }) { r ->
             val result = (r.value as? JSONObject)?.let { Formatted.parse(it, text.length) }
