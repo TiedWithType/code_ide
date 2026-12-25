@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798221369,
+ "serial": 1798223523,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -19,14 +19,14 @@
   {
    "name": "Bun",
    "author": "Code IDE",
-   "version": "1.0",
-   "description": "JavaScript and TypeScript runtime with type checking, linting and formatting. Needs Code IDE 4.3 and a 64-bit ARMv8.1 processor",
+   "version": "1.1",
+   "description": "Checks types, finds mistakes and formats code. Bun 1.5.1 with its built-in linter and formatter, needs Code IDE 4.3 and a 64-bit ARMv8.1 processor",
    "types": [
     "tools"
    ],
    "path": "tools/bun",
-   "pack": "b7ebf0be8989db2c8c2a1f3253736e21a23c6773a7c0d3d4c8de667c94f350a9",
-   "size": 74119500
+   "pack": "175a6ea8c981d6f0565cbc3eb79f2cee555b14f38023db8a258c493ac649d06a",
+   "size": 74123402
   },
   {
    "name": "ESLint",
