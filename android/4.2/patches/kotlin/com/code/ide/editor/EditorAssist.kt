@@ -461,9 +461,9 @@ class EditorAssist private constructor(private val activity: Activity, private v
         open.update(frame.left + (frame.width() - open.width) / 2, maxOf(frame.top, now - open.height - dp(8)), open.width, open.height)
     }
 
-    /** Dolna granica paska: nad widocznym wierszem dodatkowych klawiszy. */
+    /** Dolna granica paska: nad widocznym wierszem dodatkowych klawiszy i paskiem problemów. */
     private fun bottomLimit(frame: Rect): Int {
-        val keys = activity.findViewById<View>(AppUi.id(activity, "keyboard", "id")) ?: return frame.bottom
+        val keys = EditorProblems.bottom(activity) ?: return frame.bottom
         if (!keys.isShown || keys.height == 0) return frame.bottom
         val at = IntArray(2)
         keys.getLocationOnScreen(at)

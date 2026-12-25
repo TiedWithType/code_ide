@@ -54,5 +54,5 @@ internal object SnippetText {
     fun languages(c: Context, modes: Collection<String>): List<Pair<String, String>> =
         modes.distinct().map { it to language(c, it) }.sortedWith(compareBy<Pair<String, String>> { it.first != SnippetData.ALL }.then(Theme.BY_LABEL))
 
-    private val NAMES = mapOf("xhtml" to "XHTML", "sql" to "SQL", "php" to "PHP")
+    private val NAMES = mapOf("xhtml" to "XHTML", "sql" to "SQL", "php" to "PHP", "graphql" to "GraphQL", "yaml" to "YAML", "css-plus" to "CSS+")
 }

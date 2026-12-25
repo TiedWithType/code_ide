@@ -663,6 +663,7 @@
  "tool_failed": ["%1$s stopped with an error.", "%1$s przerwał pracę z powodu błędu."],
  "tool_format": ["Formatting", "Formatowanie"],
  "tool_off_first": ["After installation the tool is off. You can turn it on in Settings → Tools.", "Po instalacji narzędzie jest wyłączone. Włączysz je w Ustawienia → Narzędzia."],
+ "tool_same_except": ["The same languages except %1$s", "Te same języki oprócz %1$s"],
  "tool_same_languages": ["The same languages", "Te same języki"],
  "tool_scripts": ["Runs scripts", "Uruchamia skrypty"],
  "tool_scripts_note": ["They only see the text of the file. No internet and no access to other files.", "Widzą tylko tekst pliku. Bez internetu i bez dostępu do innych plików."],

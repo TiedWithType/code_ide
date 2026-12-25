@@ -37,7 +37,11 @@ object ToolViews {
             val prefix = if (tools.size > 1) tool.name + ": " else ""
             if (tool.format.isNotEmpty()) list.addView(ListRows.row(c, "indent", prefix + t(c, "tool_format"), languages(c, tool.format)).view)
             if (tool.check.isNotEmpty()) list.addView(ListRows.row(c, "spell", prefix + t(c, "tool_check"),
-                if (tool.check == tool.format) t(c, "tool_same_languages") else languages(c, tool.check)).view)
+                when {
+                    tool.check == tool.format -> t(c, "tool_same_languages")
+                    tool.check.isNotEmpty() && tool.format.containsAll(tool.check) -> t(c, "tool_same_except", languages(c, tool.format - tool.check))
+                    else -> languages(c, tool.check)
+                }).view)
         }
         warning.title.setTextColor(WARN_TEXT)
         warning.sub.setTextColor(WARN_TEXT)

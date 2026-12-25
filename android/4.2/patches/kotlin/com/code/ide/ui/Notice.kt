@@ -34,13 +34,13 @@ import android.widget.Toast
  */
 object Notice {
     /** Karta na ekranie: [out] = 1 schowana za krawędzią, 0 wysunięta (od razu przy przenoszonej z zamkniętego ekranu). */
-    private class Shown(val root: ViewGroup, val view: LinearLayout, val keys: View?, val margin: Int, private var out: Float) : ViewTreeObserver.OnGlobalLayoutListener {
+    private class Shown(val root: ViewGroup, val view: LinearLayout, val above: () -> View?, val margin: Int, private var out: Float) : ViewTreeObserver.OnGlobalLayoutListener {
         val seen: Boolean get() = out < 1f
         private var lift = 0f
         private var slide: ValueAnimator? = null
 
         override fun onGlobalLayout() {
-            lift = lift(root, keys)
+            lift = lift(root, above())
             if (view.height > 0) view.alpha = 1f
             if (slide == null && out == 1f && view.height > 0) slide(0f) else place()
         }
@@ -175,7 +175,7 @@ object Notice {
         fill(view, m)
         root.addView(view, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { setMargins(dp(16), dp(8), dp(16), dp(8)) })
         view.alpha = 0f   // do pierwszego układu, od niego wysuwanie
-        shown = Shown(root, view, a.findViewById(AppUi.id(a, "keyboard", "id")), dp(8), if (queue.resumed) 0f else 1f).also(root.viewTreeObserver::addOnGlobalLayoutListener)
+        shown = Shown(root, view, { com.code.ide.editor.EditorProblems.bottom(a) }, dp(8), if (queue.resumed) 0f else 1f).also(root.viewTreeObserver::addOnGlobalLayoutListener)
         schedule()
     }
 
@@ -202,7 +202,7 @@ object Notice {
         AppUi.applyFont(view)
     }
 
-    /** Przesunięcie w górę ponad klawiaturę ekranową i wiersz dodatkowych klawiszy. */
+    /** Przesunięcie w górę ponad klawiaturę ekranową, wiersz dodatkowych klawiszy i pasek problemów. */
     private fun lift(root: View, keys: View?): Float {
         val frame = Rect().also(root::getWindowVisibleDisplayFrame)
         val at = IntArray(2)

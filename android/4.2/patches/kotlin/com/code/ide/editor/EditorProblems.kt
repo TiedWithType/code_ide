@@ -249,6 +249,10 @@ class EditorProblems(private val a: CodeActivity) {
 
         fun color(error: Boolean) = if (error) 0xFFFF6B6B.toInt() else 0xFFF2B84B.toInt()
 
+        /** Najwyższy widok pod edytorem: pasek problemów, a gdy go nie ma – dodatkowe klawisze; nad nim stają komunikaty i podpowiedzi. */
+        fun bottom(a: android.app.Activity): View? =
+            (a as? CodeActivity)?.problems?.bar?.view?.takeIf { it.isShown && it.height > 0 } ?: a.findViewById(AppUi.id(a, "keyboard", "id"))
+
         fun jump(a: CodeActivity, offset: Int) {
             val e = a.textEditor
             e.requestFocus()
