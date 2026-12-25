@@ -23,6 +23,6 @@ Baza: Release v4.0.0. Zakres: `progress/current.json`.
 - **TAB-WIDTH** – `textops/TabWidth.kt`: `TabStopSpan` na całym tekście, tylko gdy jest w nim tabulator; szerokość bez zawijania liczy tabulatory (`LineIndex.tabs`).
 - **Łatka** – `apply.py` bez jednorazowych kroków wydania 4 (są w bazie); zostaje kontrola nieużywanych zasobów (`check_resources`).
 
-## APK testowy
+## Wydanie
 
-`4.1_revision-28d72b30`: SHA-256 `b2a836d8e73e3254598cf0c9a8e40607a9a8ca579b4e0835caaf785b427132cc`; `check_apk.sh` bez błędów, wyniki punktów w `DEVICE_TESTS.psv`.
+Release `v4.1.0` (commit `25da750`): 533 899 B, SHA-256 `083061da011c0e01fbf019009186fedb3b8ef808e96938ad201268b50eeee801`; sprawdzone `tools/verify_release.sh`. Wyniki testów: `git show v4.1.0:DEVICE_TESTS.psv`.

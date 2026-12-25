@@ -1,125 +1,58 @@
 {
- "last_commit": "a7431c4",
- "current_commit": "fb7a5da",
- "step_0": {
-  "desc": "EXT-OLD: przy następnej wersji (decyzja właściciela 2026-12-24) usunąć kopię plugins/ (adres 3.3.0 i 3.4.0), wyjątek w tools/changed.py (tree) i sprawdzenie kopii w HostTests.repoPlugins; potem także dawny zapis map i list plików w PluginManifest.items",
-  "done": true,
-  "source": "owner 2026-12-23 (kopia na jedno wydanie)"
- },
+ "last_commit": "fb7a5da",
+ "current_commit": "25da750",
+ "progress": 100,
  "step_1": {
-  "desc": "NOTICE-QUEUE: grupowanie podobnych powiadomień i kolejka różnych",
+  "desc": "LANG-ALL: „Wszystkie języki” w oknie języka bloku raz, w sekcji „*” (dotąd drugi raz pod W)",
   "done": true,
-  "source": "owner 2026-12-24"
+  "source": "owner 2026-12-24",
+  "evidence": "Revyl, punkt 1 (2026-12-24)"
  },
  "step_2": {
-  "desc": "CATALOG-AUTHOR: „Autor” zamiast „Podpis autora”",
+  "desc": "FONTS-NERD: rozszerzenie Nerd Fonts Pack (JetBrains Mono, Cascadia Code, Hack, Victor Mono)",
   "done": true,
-  "source": "owner 2026-12-24"
+  "source": "owner 2026-12-24",
+  "evidence": "podpis CI 10ffa69; Revyl, punkt 6 (2026-12-24)"
  },
  "step_3": {
-  "desc": "THEME-RESTORE: „Przywróć kolory” w split buttonie „Zapisz”",
+  "desc": "SNIP-VARS: zmienne w skrótach – <x.> (nazwa pliku z kropkami), <x=wartość> (domyślna), pierwszeństwo bardziej szczegółowego skrótu; jedno dopasowanie bez regexów w Kotlinie, te same zasady w silniku Emmet",
   "done": true,
-  "source": "owner 2026-12-24"
+  "source": "owner 2026-12-24",
+  "evidence": "testy hosta i Emmet; Revyl, punkty 2–5 (2026-12-24)"
  },
  "step_4": {
-  "desc": "THEME-COUNT: grupy motywów bez liczby",
+  "desc": "SNIP-PREVIEW: pole przykładu użycia (a:main.js) z prawdziwym dopasowaniem i wartościami zmiennych, wcięcia podglądu z ustawień edytora",
   "done": true,
-  "source": "owner 2026-12-24"
+  "source": "owner 2026-12-24",
+  "evidence": "Revyl, punkty 2–4 (2026-12-24)"
  },
  "step_5": {
-  "desc": "THEME-FLAGS: canEdit i canCopy, motywy z rozszerzeń domyślnie tylko do kopiowania, opis w pomocy i extensions/README.md",
+  "desc": "SNIP-HELP: opis pól z edytora snippetu i bloku przeniesiony do pomocy, otwieranej ikoną na pasku tego ekranu",
   "done": true,
-  "source": "owner 2026-12-24"
+  "source": "owner 2026-12-24",
+  "evidence": "Revyl, punkt 9 (2026-12-24)"
  },
  "step_6": {
-  "desc": "THEME-MOVE: więcej motywów wbudowanych w Theme Collection",
+  "desc": "SNIP-TRY: etykieta „Wypróbuj”, pole zawsze widoczne, także przy skrócie bez zmiennych",
   "done": true,
-  "source": "owner 2026-12-24"
+  "source": "owner 2026-12-24",
+  "evidence": "Revyl, punkt 10 (2026-12-24)"
  },
  "step_7": {
-  "desc": "EXT-NAMES: klasy Plugin* i pakiet plugin → Extension*, extension; zapisane nazwy bez zmian",
+  "desc": "SNIP-LIB: Snippet Library 1.3 na nowym zapisie skrótów (wartości domyślne, nazwy plików z kropkami, bez powtórzeń); silnik: $0 i pola w cudzysłowie w CSS, domknięte znaczniki w JSX",
   "done": true,
-  "source": "owner 2026-12-24"
+  "source": "owner 2026-12-24",
+  "evidence": "podpis CI 65a011b; Revyl, punkt 12 (2026-12-24)"
  },
  "step_8": {
-  "desc": "EXT-PATHS: folder, klucze ustawień, odwołania, napisy, assets i dokumentacja plugin → extension; dane z 3.5.0 przenoszone raz przy pierwszym starcie (Extensions.migrate), files.json ma listę pod obiema nazwami, dopóki działa 3.5.0",
+  "desc": "TAB-WIDTH: tabulator w edytorze i podglądach ma szerokość wcięcia z ustawień (1–9 znaków), dotąd stałą z systemu",
   "done": true,
-  "source": "owner 2026-12-24"
+  "source": "owner 2026-12-24",
+  "evidence": "Revyl, punkt 11 (2026-12-24)"
  },
  "step_9": {
-  "desc": "CONFIG: adresy, nazwy plików i folderów w patches/config.json → util/Config.kt, wspólne dla Kotlina i apply.py",
-  "done": true,
-  "source": "owner 2026-12-24"
- },
- "step_10": {
-  "desc": "RES-SLIM: ikony w icons.bin, pomoc w help.bin bez androidx.webkit, bez klasy R, nieużywanych układów, stylów i zasobów, ikona launchera z dwóch linii, motyw AppTheme, manifest bez wpisów dla starego Androida",
-  "done": true,
-  "source": "owner 2026-12-24"
- },
- "step_11": {
-  "desc": "SDK: minSdk 33, targetSdk 37, kompilacja z android-37, bez gałęzi dla Androida 12",
-  "done": true,
-  "source": "owner 2026-12-24"
- },
- "step_12": {
-  "desc": "Wersja 4 (numer bez zer na końcu, tag v4.0.0), ikona odświeżania z animacją, podpis rozszerzeń tylko w GitHub Actions",
-  "done": true,
-  "source": "owner 2026-12-24"
- },
- "step_13": {
-  "desc": "NOTICE-TIME: pasek czasu na powiadomieniu, po cofnięciu bez pokazywania od nowa",
-  "done": true,
-  "source": "owner 2026-12-24"
- },
- "step_14": {
-  "desc": "EXT-SORT: sortowanie rozszerzeń na liście zainstalowanych i w przeglądarce",
-  "done": true,
-  "source": "owner 2026-12-24"
- },
- "step_15": {
-  "desc": "EMMET-BUN: emmet.js budowany Bunem (build.mjs) zamiast esbuild, testy jako moduły ESM",
-  "done": true,
-  "source": "owner 2026-12-24"
- },
- "step_16": {
-  "desc": "API-AUDIT: przegląd kodu pod minSdk 33 / targetSdk 37; uprawnienie do aktualizacji bez pytania, bez android.preference i zbędnych wywołań",
-  "done": true,
-  "source": "owner 2026-12-24"
- },
- "step_17": {
-  "desc": "KEY-ROW: własny widok dodatkowych klawiszy (ui/KeyRow.kt) zamiast przestarzałego KeyboardView; klawisze w Kotlinie, bez plików res/xml/keyboard*",
-  "done": true,
-  "source": "owner 2026-12-24"
- },
- "step_18": {
-  "desc": "ASSIST-UI: lista podpowiedzi Emmet w kartach jak reszta aplikacji, chowana razem z klawiaturą",
+  "desc": "EXT-NAMES: szczegóły rozszerzenia bez kart z nazwami plików snippetów i bloków; Snippet Library 1.4 ze skrótami load: i module:",
   "done": true,
   "source": "owner 2026-12-25"
- },
- "step_19": {
-  "desc": "EOL-OPT: bez ustawienia „Końce linii”; plik zawsze zapisywany ze swoimi końcami linii, nowy z LF",
-  "done": true,
-  "source": "owner 2026-12-25"
- },
- "step_20": {
-  "desc": "SAVE-TIDY: „Porządkuj przy zapisie” (textops/SaveTidy.kt), domyślnie wyłączone; lista podpowiedzi bez zaznaczonego „Ukryj”; ikona × w stylu paska",
-  "done": true,
-  "source": "owner 2026-12-25"
- },
- "step_21": {
-  "desc": "ICON-NAMES: nazwy ikon bez przedrostka ic_ (poza ic_launcher), jeden × (close), „Ukryj” w podpowiedziach z ikoną snooze",
-  "done": true,
-  "source": "owner 2026-12-25"
- },
- "step_22": {
-  "desc": "ICON-SET: ikony z jednego zestawu, 24 dp i jedna grubość; powtórzenia połączone, regexp usunięta, osobne ikony bloków, JSON i sprawdzania przy starcie",
-  "done": true,
-  "source": "owner 2026-12-25"
- },
- "step_23": {
-  "desc": "AUDYT końcowy 4 (bezpieczeństwo, porządek, formaty, CI): bez błędów w aplikacji; uzupełniony opis wydania i README",
-  "done": true,
-  "source": "owner 2026-12-26"
- },
- "progress": 100
+ }
 }
