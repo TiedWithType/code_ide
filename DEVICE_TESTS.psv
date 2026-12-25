@@ -1,4 +1,4 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
 1|n|4.3|Bun|TEL: Instalacja rozszerzenia Bun (z ZIP-a) sama pobiera program (74 MB) z paskiem postępu; po „Anuluj” ponowna instalacja kończy od miejsca przerwania
 2|n|4.3|Bun|TEL: Ustawienia → Narzędzia → „Sprawdź działanie” kończy się wynikiem „Wszystko działa” (podaj czasy z okna)
-3|n|4.3|Bun|Bez internetu instalacja Buna pokazuje błąd z „Ponów” i nie zostawia rozszerzenia; usunięcie rozszerzenia usuwa też program
+3|cl|4.3|Bun|Bez internetu instalacja Buna pokazuje błąd z „Ponów” i nie zostawia rozszerzenia; usunięcie rozszerzenia usuwa też program
