@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798201181,
+ "serial": 1798202809,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -73,8 +73,8 @@
     "tools"
    ],
    "path": "tools/prettier",
-   "pack": "e2cce4027447afc99860b0d172457365d9cb18fe7a02dafb494feff124d25650",
-   "size": 638996
+   "pack": "77190f45cb7d47bb28dabf263209a8e8c15e57b7cf054e4f50211ec47ec5dc5e",
+   "size": 638999
   },
   {
    "name": "Snippet Library",
