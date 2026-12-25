@@ -233,6 +233,10 @@ For an update change the files, raise `version` in the manifest, run `sign.py` a
 How the app checks a repository, branches and other addresses, limits: [extensions/README.md](extensions/README.md#your-own-repository).
 
 ### What's new
+#### 4.1.1 “Letterpress”
+- **Updates on mobile data** – when GitHub refuses a check because of its limit per IP address, the app uses a second way without the limit.
+- **Release notes** of the installed version are also shown offline.
+
 #### 4.1 “Letterpress”
 - **Shortcuts with file names and defaults** – `js:<x.=main.js>` takes `js:app.min.js` whole; `js:` alone inserts a field with `main.js`.
 - **Try it** in the snippet and block editor: type an example and see the real result with the value of every variable.
@@ -533,6 +537,10 @@ Aktualizacja: zmień pliki, podnieś `version` w manifeście, ponownie uruchom `
 Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extensions/README.md](extensions/README.md#własne-repozytorium).
 
 ### Co nowego
+#### 4.1.1 „Letterpress”
+- **Aktualizacje w sieci komórkowej** – gdy GitHub odmówi sprawdzenia przez limit na adres IP, aplikacja używa drugiego sposobu, bez limitu.
+- **Opis wydania** zainstalowanej wersji widać także bez internetu.
+
 #### 4.1 „Letterpress”
 - **Skróty z nazwą pliku i wartością domyślną** – `js:<x.=main.js>` przyjmuje całe `js:app.min.js`, a samo `js:` wstawia pole z tekstem `main.js`.
 - **Wypróbuj** w edytorze snippetu i bloku: wpisz przykład, a zobaczysz prawdziwy wynik i wartość każdej zmiennej.

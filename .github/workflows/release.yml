@@ -70,5 +70,5 @@ jobs:
         run: |
           echo "$SHA  out/Code.IDE.apk" | sha256sum -c -   # dokładnie ten plik, który wyszedł z joba sign
           TAG=$(cat out/tag.txt)
-          gh release create "$TAG" out/Code.IDE.apk --target "$GITHUB_SHA" --latest \
+          gh release create "$TAG" out/Code.IDE.apk out/update.json --target "$GITHUB_SHA" --latest \
             --title "$(cat out/title.txt)" --notes-file out/notes.md

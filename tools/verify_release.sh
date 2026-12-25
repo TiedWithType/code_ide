@@ -25,6 +25,14 @@ URL=$(python3 -I -c "import json,sys;print([a['url'] for a in json.load(open(sys
 gh api -H 'Accept: application/octet-stream' "$URL" > "$W/Code.IDE.apk"
 SUM=$(sha256sum "$W/Code.IDE.apk" | cut -d' ' -f1); echo "  SHA-256 $SUM"
 [ -z "$WANT" ] || { [ "$SUM" = "$WANT" ] && ok "suma zgodna z oczekiwaną" || bad "suma ≠ $WANT"; }
+# UPD-FILE (od 4.1.1): update.json pod zwykłym adresem = ten APK (rozmiar, suma, tag)
+if grep -q -- --update-json "$REL/patches/apply.py"; then
+  curl -fsSL --retry 2 "https://github.com/$REPO/releases/latest/download/update.json" > "$W/update.json" && python3 -I - "$W/update.json" "$TAG" "$SUM" "$W/Code.IDE.apk" <<'PY' && ok "update.json = Code.IDE.apk" || bad "update.json"
+import json, os, sys
+u = json.load(open(sys.argv[1], encoding='utf-8')); a = u['assets'][0]
+assert (u['tag_name'], a['digest'], a['size']) == (sys.argv[2], 'sha256:' + sys.argv[3], os.path.getsize(sys.argv[4])), u
+PY
+fi
 VER=$("$BT/aapt2" dump badging "$W/Code.IDE.apk" 2>/dev/null | sed -n "1s/.*versionCode='\([0-9]*\)' versionName='\([^']*\)'.*/\1 \2/p")
 echo "  wersja  $VER"
 WANTV="$(python3 -I "$REL/patches/apply.py" --version-code) $V"

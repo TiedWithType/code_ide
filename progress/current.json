@@ -1,10 +1,15 @@
 {
- "last_commit": "",
+ "last_commit": "25da750",
  "current_commit": "",
  "progress": 0,
  "step_1": {
-  "desc": "UPD-AUTO: po wydaniu 4.1 sprawdzić na telefonie, że w trybie „Automatycznie” aktualizacja z 4 do 4.1 instaluje się bez okna systemu (UPDATE_PACKAGES_WITHOUT_USER_ACTION jest od 4)",
+  "desc": "UPD-FILE: update.json w wydaniu; aplikacja sprawdza aktualizacje i opis także bez API GitHub (limit na adres IP)",
   "done": false,
-  "source": "owner 2026-12-24"
+  "source": "owner 2026-12-25"
+ },
+ "step_2": {
+  "desc": "UPD-NOTES: opis zainstalowanej wersji zapamiętany w telefonie",
+  "done": false,
+  "source": "owner 2026-12-25"
  }
 }

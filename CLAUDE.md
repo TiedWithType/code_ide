@@ -30,9 +30,9 @@ sh tools/setup_toolchain.sh "$SCRATCH/tc" && . "$SCRATCH/tc/env.sh"   # apktool,
 ## Commands
 
 ```sh
-# APK (base = previous Release APK, here v4.0.0); KEY/CERT = paths to the user's files
-sh android/4.1/build.sh BASE.apk KEY.pk8 CERT.pem OUT.apk
-sh tools/check_apk.sh OUT.apk android/4.1 [PREV.apk]   # 10–60 s, only what this version changed (tools/changed.py; CODE_IDE_ALL=1 = everything): SemVer version, signature, zipalign, verify_links, D8, U+200B,
+# APK (base = previous Release APK, here v4.1.0); KEY/CERT = paths to the user's files
+sh android/4.1.1/build.sh BASE.apk KEY.pk8 CERT.pem OUT.apk
+sh tools/check_apk.sh OUT.apk android/4.1.1 [PREV.apk]   # 10–60 s, only what this version changed (tools/changed.py; CODE_IDE_ALL=1 = everything): SemVer version, signature, zipalign, verify_links, D8, U+200B,
                                               # modes = compiled minified assets/syntax/modes, regression, app engine vs PREV, Emmet, host tests
 sh tools/verify_release.sh 1.0.0 [SHA256] [NOTES.md]   # ~2 s: tag = main, asset, version, signature, optional notes diff
 sh tools/size_report.sh OUT.apk [PREV.apk]              # size per section, delta

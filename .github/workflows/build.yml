@@ -210,6 +210,7 @@ jobs:
             echo; echo "versionCode: ${VER%% *}"; echo "versionName: ${TAG#v}"   # trzy liczby: aplikacja do 3.5.0 innych nie przyjmuje
             echo "SHA-256: $(sha256sum "$APK" | cut -d' ' -f1)"
           } >> "$RUNNER_TEMP/out/notes.md"
+          python3 -I "$REL/patches/apply.py" --update-json "$APK" "$RUNNER_TEMP/out/notes.md" > "$RUNNER_TEMP/out/update.json"   # UPD-FILE: aktualizacje bez API
           echo "$TAG" > "$RUNNER_TEMP/out/tag.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
         with:
