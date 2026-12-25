@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798202809,
+ "serial": 1798204799,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -19,14 +19,14 @@
   {
    "name": "ESLint",
    "author": "Code IDE",
-   "version": "1.0",
-   "description": "Finds mistakes in JavaScript and TypeScript while you type. Official ESLint 10.17.0 with its built-in rules, needs Code IDE 4.2",
+   "version": "1.1",
+   "description": "Finds mistakes in JavaScript, TypeScript and CSS while you type. Official ESLint 10.17.0 with its built-in rules, needs Code IDE 4.2",
    "types": [
     "tools"
    ],
    "path": "tools/eslint",
-   "pack": "e335ea5405a350d76dba5b35b7b552066c1673e6e187c9270abbbb5d6af39a8d",
-   "size": 1592273
+   "pack": "d4a3e29a608e127b5fb005b9172f5aacd45ce0226b97a813e36baabf000efab8",
+   "size": 1691382
   },
   {
    "name": "Extra Syntax",
@@ -67,14 +67,14 @@
   {
    "name": "Prettier",
    "author": "Code IDE",
-   "version": "1.0",
+   "version": "1.1",
    "description": "Formats code and finds syntax errors: JavaScript, TypeScript, JSON, CSS, HTML, Vue, Markdown, YAML and GraphQL. Official Prettier 3.10.3, needs Code IDE 4.2",
    "types": [
     "tools"
    ],
    "path": "tools/prettier",
-   "pack": "77190f45cb7d47bb28dabf263209a8e8c15e57b7cf054e4f50211ec47ec5dc5e",
-   "size": 638999
+   "pack": "080f4530232393117b9cfc82c6c0c688cc74d9c57f9e4c499d9aa314e8fed2d3",
+   "size": 639052
   },
   {
    "name": "Snippet Library",
