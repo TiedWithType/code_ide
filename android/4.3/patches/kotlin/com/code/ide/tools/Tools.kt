@@ -29,7 +29,8 @@ object Tools {
         fun value(s: ExtensionTool.Setting): Any = s.valid(extension.tool(tool.name).values[s.key])
     }
 
-    fun all(c: Context): List<Tool> = Extensions.active(c).flatMap { e -> e.manifest.tools.values.map { Tool(e, it) } }
+    /** Bez narzędzi, których programu brakuje: instalację dokańcza się na stronie rozszerzenia. */
+    fun all(c: Context): List<Tool> = Extensions.active(c).flatMap { e -> e.manifest.tools.values.filter { it.program == null || Programs.ready(c, it.program) }.map { Tool(e, it) } }
 
     fun formatters(c: Context, language: String) = all(c).filter { language in it.tool.format }
     fun checkers(c: Context, language: String) = all(c).filter { it.runs && language in it.tool.check }

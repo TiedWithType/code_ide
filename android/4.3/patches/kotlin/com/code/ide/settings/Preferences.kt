@@ -274,22 +274,10 @@ class Preferences : Screen() {
         shownTools[tool.key] = { now -> tool = now; refresh.forEach { it() } }
     }
 
-    /** Program jest już zainstalowany z rozszerzeniem, więc zostaje próba działania; pobranie tylko wtedy, gdy pliku zabrakło. */
+    /** Program instaluje się z rozszerzeniem, więc zostaje próba działania. */
     private fun program(tool: Tools.Tool, p: ExtensionTool.Program) {
-        val name = tool.name + " " + p.version
         shownTools[tool.key] = {}
-        if (Programs.ready(this, p)) {
-            row("speed", t("program_test"), name + " · " + Programs.size(this, p.unpacked)) { testProgram(tool.name, p) }
-            return
-        }
-        lateinit var main: ListRows.Row
-        fun state(job: Programs.Job?) = if (job == null) t("program_none", Programs.size(this, p.size)) else ToolViews.progress(this, job)
-        main = row("download", name, state(null)) {
-            Programs.download(this, p, { main.sub.text = state(it) }) { problem ->
-                if (problem != null) Notice.show(applicationContext, problem, group = "program")
-                if (!isFinishing && !isDestroyed) rebuild()
-            }
-        }
+        row("speed", t("program_test"), tool.name + " " + p.version + " · " + Programs.size(this, p.unpacked)) { testProgram(tool.name, p) }
     }
 
     /** Próba na przykładowych plikach w osobnym wątku; wynik w oknie. */

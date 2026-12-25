@@ -11,6 +11,8 @@ import android.widget.Switch
 import com.code.ide.emmet.EmmetSnippets
 import com.code.ide.emmet.SnippetData
 import com.code.ide.emmet.SnippetText
+import com.code.ide.tools.Programs
+import com.code.ide.tools.ToolViews
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.ListRows
 import com.code.ide.ui.Ui
@@ -68,6 +70,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
 
     /** Dlaczego włączone rozszerzenie nie działa; null – działa albo wyłączony ręcznie. */
     private fun reason(p: ExtensionStore.Extension): String? = p.flags.missing.takeIf { it.isNotEmpty() }?.let { t("extensions_missing", it.sorted().joinToString()) }
+        ?: t("program_missing").takeIf { p.manifest.tools.values.any { it.program != null && !Programs.ready(this, it.program) } }
 
     /** Jedyne miejsce z przełącznikiem; rozszerzenie, którego nie da się wyłączyć, ma sam opis. */
     private fun extensionRow(p: ExtensionStore.Extension, info: String, click: () -> Unit) {
@@ -127,11 +130,23 @@ class ExtensionsActivity : ExtensionInstallActivity() {
             label to listOf(name, g?.first.orEmpty(), g?.second.orEmpty()).filter { it.isNotEmpty() }.joinToString(" · ")
         })
         if (m.tools.isNotEmpty()) header("extensions_tools")
-        for (tool in m.tools.values) row("extension", tool.name, com.code.ide.tools.ToolViews.summary(this, tool)) {
+        for (tool in m.tools.values) if (tool.program != null && !Programs.ready(this, tool.program)) finishInstall(tool, tool.program)
+        else row("extension", tool.name, ToolViews.summary(this, tool)) {
             if (p.active) startActivity(Intent(this, com.code.ide.settings.Preferences::class.java).putExtra(com.code.ide.settings.Preferences.EXTRA_PAGE, com.code.ide.settings.Preferences.TOOLS))
         }
         snippets("snippets", p.current, SnippetData.KIND_EMMET)
         snippets("blocks", p.current, SnippetData.KIND_TEXT)
+    }
+
+    /** Rozszerzenie bez swojego programu (zainstalowane w starszej wersji aplikacji albo plik zniknął). */
+    private fun finishInstall(tool: ExtensionTool, p: ExtensionTool.Program) {
+        lateinit var line: ListRows.Row
+        line = row("download", t("program_finish"), t("program_none", tool.name + " " + p.version, Programs.size(this, p.size))) {
+            Programs.download(this, p, { line.sub.text = ToolViews.progress(this, it) }) { problem ->
+                if (problem != null) toast(problem)
+                if (!isFinishing && !isDestroyed) rebuild()
+            }
+        }
     }
 
     private fun section(type: String, items: List<Pair<String, String?>>) {
