@@ -6,4 +6,4 @@
 5|n|4.3|Bun|Po „Anuluj” w trakcie pobierania ponowna instalacja Buna kończy od miejsca przerwania
 6|n|4.3|Bun|TEL: Plik .ts i .js z folderu telefonu: błędy typów i reguł Buna po polsku w edytorze i w oknie problemów, import z drugiego pliku bez fałszywego błędu; podczas pisania nie widać spowolnienia
 7|n|4.3|Bun|Ustawienia → Narzędzia → Bun: przełącznik, typy, reguły, wcięcie, szerokość, ustawienia projektu i „Sprawdź działanie”
-8|n|4.3|Bun|Formatuj z Bunem (Prettier wyłączony lub niezainstalowany): cały plik, zaznaczenie i błąd składni z miejscem; przy włączonym Prettierze formatuje Prettier
+8|cl|4.3|Bun|Formatuj z Bunem (Prettier wyłączony lub niezainstalowany): cały plik, zaznaczenie i błąd składni z miejscem; przy włączonym Prettierze formatuje Prettier
