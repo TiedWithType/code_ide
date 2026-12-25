@@ -58,7 +58,7 @@ class ExtensionTool(val name: String, private val source: String?, /** składnie
         /** Programy tylko z wydań właściciela aplikacji: obce rozszerzenie nie podstawi własnego pliku wykonywalnego. */
         private val PROGRAM_URL = Regex(Regex.escape(Config.PROGRAMS) + "[A-Za-z0-9_.-]+/releases/download/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
         private val SHA256 = Regex("[0-9a-f]{64}")
-        private const val MAX_PROGRAM = 512L shl 20
+        const val MAX_PROGRAM = 512L shl 20
         /** Ten sam błąd co reszta manifestu. */
         private fun bad(): Nothing = throw ExtensionError("manifest_bad", detail = "tools")
 

@@ -321,7 +321,10 @@ fun repoExtensions() {
     check("extensions: autor Code IDE rozpoznany mimo wielkości liter", catalog.entries.all { it.official } && by(" code IDE") && !by("Jan"))
     check("SIGN-SERIAL: numer w files.json", catalog.serial > 1_700_000_000)
     eq("SIGN-SERIAL: brak albo zły numer = 0", listOf("", "\"serial\": \"9\", ", "\"serial\": 7, ").map { PC.parse("{$it\"extensions\": []}", PC.DEFAULT)!!.serial }, listOf(0L, 0L, 7L))
-    eq("EXT-SIZE: rozmiar pack.bin", catalog.entries.map { it.size }, catalog.entries.map { java.io.File(root, it.url.removePrefix("$base/") + "/pack.bin").length() })
+    eq("EXT-SIZE: rozmiar pack.bin i programów", catalog.entries.map { it.size }, catalog.entries.map {
+        val d = java.io.File(root, it.url.removePrefix("$base/"))
+        java.io.File(d, "pack.bin").length() + com.code.ide.extension.ExtensionManifest.parse(java.io.File(d, "manifest.json").readText()).tools.values.sumOf { t -> t.program?.size ?: 0 }
+    })
     run {
         val items = listOf(ExtensionSort.Fields("beta", "Zed", setOf("blocks"), 1, 10), ExtensionSort.Fields("Łódź", "anna", emptySet(), 2, 30), ExtensionSort.Fields("Alfa", "Zed", setOf("syntax", "themes"), 3, 20), ExtensionSort.Fields("Mak", "Anna", setOf("syntax"), 0, 30))
         fun order(s: ExtensionSort) = s.sort(items) { it }.map { it.name }
