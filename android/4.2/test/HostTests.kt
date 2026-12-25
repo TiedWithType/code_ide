@@ -1069,10 +1069,12 @@ fun markdown() {
     eq("blok kodu", M.toHtml("```\n<a>\n  b\n```\npo"), "<pre><code>&lt;a&gt;\n  b</code></pre>\n<p>po</p>\n")
     eq("cytat i linia", M.toHtml("> a\n> b\n\n---"), "<blockquote><p>a b</p>\n</blockquote>\n<hr>\n")
     eq("plain", M.plain("# T\n\n- **a** [l](#x)\n```\n"), "T\n• a l")
-    val notes = java.io.File(System.getProperty("syntax.examples") ?: "", "../../../android/4.1/RELEASE_NOTES.md")
+    // opis najnowszej wersji: starsze foldery znikają z repo
+    val notes = java.io.File(System.getProperty("syntax.examples") ?: "", "../../../android").listFiles { f -> java.io.File(f, "RELEASE_NOTES.md").isFile }!!
+        .maxWith(compareBy({ it.name.split('.')[0].toInt() }, { it.name.split('.').getOrElse(1) { "0" }.toInt() }, { it.name.split('.').getOrElse(2) { "0" }.toInt() })).resolve("RELEASE_NOTES.md")
     val html = M.toHtml(notes.readText())
-    check("RELEASE_NOTES 3.4.0: kotwice english/polski", "id=\"english\"" in html && "id=\"polski\"" in html && "href=\"#polski\"" in html)
-    check("RELEASE_NOTES 3.4.0: bez surowych **", "**" !in html && "<script" !in html)
+    check("RELEASE_NOTES: kotwice english/polski", "id=\"english\"" in html && "id=\"polski\"" in html && "href=\"#polski\"" in html)
+    check("RELEASE_NOTES: bez surowych **", "**" !in html && "<script" !in html)
     check("page: CSP bez skryptów", "default-src 'none'" in M.page("x", intArrayOf(0, 0xffffff, 0x888888, 0x00ff00)))
 }
 
