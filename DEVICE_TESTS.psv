@@ -16,7 +16,7 @@
 15|cl|4.2|FORMATUJ|Ctrl+Shift+I i menu ⋯ → Formatuj: cały plik albo samo zaznaczenie (JS), jedno cofnięcie przywraca tekst
 16|cl|4.2|FORMATUJ|„Formatuj przy zapisie”: zapis formatuje plik; przy błędzie składni zapisuje bez zmian i pokazuje linię z przyciskiem Pokaż
 17|cl|4.2|FORMATUJ|.prettierrc w folderze pliku (8 spacji, bez średników, pojedyncze cudzysłowy) działa, także przy pierwszym zapisie nowego pliku
-18|-|4.2|FORMATUJ|Kursor po formatowaniu zostaje w tym samym miejscu kodu, także za zmienionym cudzysłowem i na końcu pliku
+18|cl|4.2|FORMATUJ|Kursor po formatowaniu zostaje w tym samym miejscu kodu, także za zmienionym cudzysłowem i na końcu pliku
 19|cl|4.2|PROBLEMY|JS i TS: podkreślenia, znaczniki na numerach linii i pasek z opisem po polsku; Ctrl+Shift+M otwiera listę; błąd składni CSS też jest pokazany
 20|cl|4.2|PROBLEMY|Poziomo pasek problemów mieści się nad dolną krawędzią
 21|-|4.2|NARZĘDZIA|TEL: pisanie w pliku JS z włączonymi ESLint i Prettier jest płynne, a formatowanie zwykłego pliku trwa chwilę
