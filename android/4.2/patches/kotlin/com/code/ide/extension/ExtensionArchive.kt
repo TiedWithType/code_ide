@@ -14,6 +14,7 @@ import java.io.FilterInputStream
 import java.io.InputStream
 import java.io.OutputStream
 import java.io.StringReader
+import java.security.MessageDigest
 import java.util.Locale
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
@@ -45,6 +46,8 @@ class ExtensionContent(
     val globs: Map<String, Pair<String, String>> = emptyMap(),
     /** Pominięte błędne elementy (nie ma ich w [manifest] i reszcie pól): klucz jak w [ExtensionManifest.without] → powód. */
     val problems: Map<String, ExtensionError> = emptyMap(),
+    /** narzędzie → SHA-256 jego skryptów ([ExtensionArchive.hash]); zgoda użytkownika dotyczy tylko tej treści */
+    val hashes: Map<String, String> = emptyMap(),
 ) {
     /** Rodzaje elementów, które rozszerzenie ma. */
     val types: Set<String> get() = counts.filterValues { it > 0 }.keys
@@ -54,7 +57,7 @@ class ExtensionContent(
         if (bad.isEmpty()) return this
         val m = manifest.without(bad.keys.mapTo(HashSet()) { "fonts/$it" })
         return ExtensionContent(m, themes.mapValues { (_, d) -> d.withFonts(d.fonts.filter { it !in bad }) }, modes, requires,
-            counts + ("fonts" to m.publicFonts.size), globs, problems + bad.mapKeys { "fonts/" + it.key })
+            counts + ("fonts" to m.publicFonts.size), globs, problems + bad.mapKeys { "fonts/" + it.key }, hashes)
     }
 }
 
@@ -65,13 +68,18 @@ object ExtensionArchive {
     const val MAX_MANIFEST = 64 * 1024
     const val MAX_FONTS = 10
     const val MAX_FONT_BYTES = 5 shl 20
+    /** Jeden skrypt narzędzia (parser TypeScriptu ma ponad 4 MB). */
+    const val MAX_TOOL_BYTES = 8 shl 20
     const val MAX_THEMES = 32
     const val MAX_THEME_BYTES = 64 * 1024
     const val MAX_SNIPPET_BYTES = SnippetData.MAX_FILE_BYTES
     const val MAX_SNIPPETS_BYTES = 4L shl 20
     private const val MANIFEST = Config.Extensions.MANIFEST
     private const val STAGING = ".staging"
-    private val FOLDERS = setOf("themes", "fonts", "syntax", "snippets", "blocks")
+    private val FOLDERS = setOf("themes", "fonts", "syntax", "snippets", "blocks", "tools")
+
+    /** Największy plik z folderu [path]. */
+    fun maxBytes(path: String): Int = if (path.startsWith("tools/")) MAX_TOOL_BYTES else MAX_FONT_BYTES
 
     /** Rozpakowuje do pustego [dir] tylko pliki z manifestu i waliduje całość; po błędzie [dir] nie istnieje. */
     fun unpack(zip: InputStream, dir: File, env: ExtensionEnv): ExtensionContent {
@@ -195,6 +203,10 @@ object ExtensionArchive {
         for ((field, items) in listOf("themes" to m.themes, "fonts" to m.fonts.filterValues { !GoogleFonts.remote(it) }, "syntax" to m.syntax,
             "snippets" to m.snippets, "blocks" to m.blocks))
             for ((label, file) in items) if (!File(dir, "$field/$file").isFile) skip("$field/$label", ExtensionError("file_missing", "$field/$file"))
+        for (t in m.tools.values) {
+            t.files.firstOrNull { !File(dir, "tools/$it").isFile }?.let { skip("tools/${t.name}", ExtensionError("file_missing", "tools/$it")) }
+            for (f in t.files) limit(File(dir, "tools/$f").length() <= MAX_TOOL_BYTES, "tool_size", "tools/$f")
+        }
         for ((label, e) in badFonts(m)) skip("fonts/$label", e)
         for ((label, file) in m.fonts) if (!GoogleFonts.remote(file)) {
             val path = "fonts/$file"
@@ -256,9 +268,17 @@ object ExtensionArchive {
             return count
         }
         val counts = linkedMapOf("themes" to m.themes.size, "fonts" to m.publicFonts.size, "syntax" to m.syntax.size,
-            "snippets" to snippets("snippets", m.snippets, SnippetData.KIND_EMMET), "blocks" to snippets("blocks", m.blocks, SnippetData.KIND_TEXT))
+            "snippets" to snippets("snippets", m.snippets, SnippetData.KIND_EMMET), "blocks" to snippets("blocks", m.blocks, SnippetData.KIND_TEXT), "tools" to m.tools.size)
         if (problems.isNotEmpty() && counts.values.sum() == 0) throw problems.values.first()
-        return ExtensionContent(m, themes, modes, requires, counts, globs, problems)
+        return ExtensionContent(m, themes, modes, requires, counts, globs, problems, m.tools.mapValues { (_, t) -> hash(dir, t) })
+    }
+
+    /** Zależy od wszystkiego, na co zgadza się użytkownik: treści skryptów i dostępu do ustawień projektu. */
+    private fun hash(dir: File, tool: ExtensionTool): String {
+        val d = MessageDigest.getInstance("SHA-256")
+        d.update("project=${tool.project}\n".toByteArray())
+        for (f in tool.files) File(dir, "tools/$f").let { d.update("$f ${it.length()}\n".toByteArray()); d.update(it.readBytes()) }
+        return d.digest().joinToString("") { "%02x".format(it.toInt() and 0xFF) }
     }
 
     /** Wypełnia [modes] i zwraca tryby wymagane spoza rozszerzenia i aplikacji. */

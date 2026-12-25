@@ -89,6 +89,31 @@ private fun only(extra: String, vararg files: Pair<String, String>) = zip(linked
 private fun manifestError(json: String, trusted: Boolean = false): String? =
     try { ExtensionManifest.parse(json, trusted); null } catch (x: ExtensionError) { "${x.key}:${x.detail}" }
 
+/** TOOL-HOST: wpis `tools` – pliki dla składni w kolejności ładowania, ustawienia, błędy manifestu i brakujący skrypt. */
+private const val TOOL = """{"name":"Demo","source":"a.js","format":["CSS","html"],"check":["css"],"project":true,
+    "libraries":[{"source":"base.js"},{"source":"html.js","for":["html"]}],"settings":[
+    {"key":"on","type":"switch","name":"On","default":true},{"key":"w","type":"choice","name":{"en":"Width","pl":"Długość"},"default":"80","values":[{"id":"80","name":"80"},{"id":"100","name":"100"}]},
+    {"key":"r","type":"list","name":"Rules","default":["b"],"values":[{"id":"a","name":"A"},{"id":"b","name":"B"}]}]}"""
+
+private fun toolTests() {
+    val t = ExtensionManifest.parse(manifest(""""tools":[$TOOL]""")).tools.getValue("Demo")
+    eq("tools: pliki według składni", listOf(t.files, t.files("css"), t.files("html")), listOf(listOf("base.js", "html.js", "a.js"), listOf("base.js", "a.js"), listOf("base.js", "html.js", "a.js")))
+    eq("tools: składnie i plik projektu", Triple(t.format, t.check, t.projectFile), Triple(setOf("css", "html"), setOf("css"), ".demorc"))
+    eq("tools: napis w języku interfejsu", listOf("pl", "de").map { t.settings[1].name[it] }, listOf("Długość", "Width"))
+    eq("tools: wartości spoza manifestu – domyślne", listOf(t.settings[0].valid("x"), t.settings[1].valid("90"), t.settings[1].valid("100"), t.settings[2].valid(listOf("z", "b", "a"))), listOf(true, "80", "100", listOf("a", "b")))
+    for ((what, bad) in mapOf("bez składni" to TOOL.replace("format", "x").replace("check", "y"), "zła nazwa" to TOOL.replace("Demo", "../x"), "domyślna spoza listy" to TOOL.replace("[\"b\"]", "[\"q\"]"),
+        "dwa razy ten sam klucz" to TOOL.replace("\"w\"", "\"on\""), "nieznany typ" to TOOL.replace("switch", "text")))
+        eq("tools: $what", manifestError(manifest(""""tools":[$bad]""")), "manifest_bad:tools")
+    val files = arrayOf("tools/a.js" to "tool={}", "tools/base.js" to "", "tools/html.js" to "")
+    var first = ""
+    ok("tools: instalacja", only(""""tools":[$TOOL]""", *files)) { c, b ->
+        eq("tools: licznik i pliki", c.counts["tools"] to b.tree().filter { it.startsWith("tools/") }, 1 to listOf("tools/a.js", "tools/base.js", "tools/html.js")); first = c.hashes.getValue("Demo")
+    }
+    ok("tools: inna treść biblioteki", only(""""tools":[$TOOL]""", files[0], "tools/base.js" to "x", files[2])) { c, _ -> check("tools: inny skrót treści", first.length == 64 && c.hashes["Demo"] != first) }
+    fails("tools: brak skryptu", "file_missing", only(""""tools":[$TOOL]""", *files.drop(1).toTypedArray()), file = "tools/a.js")
+    fails("tools: tylko pliki .js", "file_type", only(""""tools":[${TOOL.replace("a.js", "a.html")}]""", *files))
+}
+
 private fun manifestTests() {
     val m = ExtensionManifest.parse(SAMPLE)
     eq("PLUG: przykład – nagłówek", listOf(m.name, m.author, m.version, m.description), listOf("Demo extension", "TiedWithType", "0.1", "example extension for tests"))
@@ -163,7 +188,7 @@ private fun archiveTests() {
     ok("PLUG: przykład się wczytuje", demo()) { c, box ->
         eq("PLUG: motyw pod nazwą z manifestu", c.themes.keys.toList(), listOf("Demo Theme"))
         eq("PLUG: tryby", c.modes, mapOf("manifest" to "Manifest"))
-        eq("PLUG: liczniki", c.counts, mapOf("themes" to 1, "fonts" to 2, "syntax" to 1, "snippets" to 2, "blocks" to 1))
+        eq("PLUG: liczniki", c.counts, mapOf("themes" to 1, "fonts" to 2, "syntax" to 1, "snippets" to 2, "blocks" to 1, "tools" to 0))
         eq("PLUG: bez zależności", c.requires, emptySet<String>())
         eq("PLUG: na dysku tylko pliki rozszerzenia", box.tree(), demoFiles().keys.toSortedSet())
         eq("PLUG: check katalogu", ExtensionArchive.check(box.dir, env()).manifest.name, "Demo extension")
@@ -339,6 +364,7 @@ private fun graphTests() {
 
 fun extensionCore() {
     manifestTests()
+    toolTests()
     archiveTests()
     contentTests()
     writeTests()

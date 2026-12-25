@@ -57,6 +57,21 @@ fun extensionStore() {
         store.remove(f)
         store.stage(extension("G", fields = """"fonts":[{"name":"Z","source":"google:Nie Ma"}]""").inputStream(), own).let { check("czcionki: nic nie zostaje", !it.skipFonts(mapOf("Z" to ExtensionError("font_missing")))); store.cancel(it) }
 
+        // TOOL-TRUST: skrypty działają po zgodzie na tę treść; podpis Code IDE wystarcza, ale nie włącza tego, co użytkownik wyłączył
+        fun tool(js: String) = extension("N", files = arrayOf("tools/a.js" to js), fields = """"tools":[{"name":"T","source":"a.js","check":["css"]}]""")
+        fun put(js: String, trusted: Boolean) = store.stage(tool(js).inputStream(), own, trusted).also { store.commit(it, false, false) }.content.manifest.id
+        val n = put("1", false)
+        fun state() = store.find(n)!!.let { Triple(it.runs("T"), it.approved("T"), it.tool("T").on) }
+        eq("narzędzie: z pliku ZIP wyłączone", state(), Triple(false, false, false))
+        store.setTool(n, "T", true); store.setToolValue(n, "T", "k", listOf("a", "b")); store = open()
+        eq("narzędzie: zgoda i ustawienia po restarcie", state() to store.find(n)!!.tool("T").values, Triple(true, true, true) to mapOf("k" to listOf("a", "b")))
+        put("1", false); eq("narzędzie: ta sama treść – bez pytania", state(), Triple(true, true, true))
+        put("2", false); eq("narzędzie: zmieniona treść czeka na zgodę", state() to store.find(n)!!.tool("T").values.size, Triple(false, false, true) to 1)
+        put("3", true); eq("narzędzie: podpis Code IDE", state(), Triple(true, true, true))
+        store.setTool(n, "T", false); put("4", true); eq("narzędzie: wyłączone zostaje wyłączone", state(), Triple(false, true, false))
+        store.setTool(n, "T", true); store.setEnabled(n, false); eq("narzędzie: rozszerzenie wyłączone", state().first, false)
+        store.remove(n); put("1", true); eq("narzędzie: nowa instalacja z podpisem", state().first, true); store.remove(n)
+
         // konflikt: Scal / Zastąp, własny wpis wraca po wyłączeniu i usunięciu
             val a1 = extension("A", files = arrayOf("snippets/s.json" to "{\"snippets\":{\"html\":{\"card\":\"article.card\",\"nowy\":\"p\"}}}", "themes/t.json" to theme(edit = true)),
             fields = """"snippets":[{"source":"s.json"}],"themes":[{"name":"Nocny","source":"t.json"}]""")

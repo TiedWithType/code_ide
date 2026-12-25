@@ -60,7 +60,7 @@ class ExtensionCatalog(val address: String, val name: String, val entries: List<
             val zip = ZipOutputStream(out)
             var left = ExtensionArchive.MAX_ZIP
             for ((path, sha) in files) {
-                var data = read(resolve("$url/", path)!!, minOf(left, ExtensionArchive.MAX_FONT_BYTES.toLong()))
+                var data = read(resolve("$url/", path)!!, minOf(left, ExtensionArchive.maxBytes(path).toLong()))
                 left -= data.size
                 if (ExtensionCert.sha256(data) != sha) throw ExtensionError("checksum", path)
                 if (path == MANIFEST) data = withAuthor(data)
@@ -82,7 +82,7 @@ class ExtensionCatalog(val address: String, val name: String, val entries: List<
             zip.setLevel(Deflater.BEST_SPEED)   // plik tymczasowy
             for ((name, length) in entries) {
                 val mode = name.startsWith("syntax/")
-                if (length > if (mode) CustomModes.MAX_BYTES else ExtensionArchive.MAX_FONT_BYTES) throw ExtensionError("limit", name, if (mode) "syntax_size" else "unpacked")
+                if (length > if (mode) CustomModes.MAX_BYTES else ExtensionArchive.maxBytes(name)) throw ExtensionError("limit", name, if (mode) "syntax_size" else "unpacked")
                 val b = valid {
                     val raw = ByteArray(length).also { input.readFully(it) }
                     if (mode && CompiledXml.isCompiled(raw.inputStream().buffered())) CompiledXml.text(raw.inputStream(), CustomModes.MAX_BYTES).toByteArray() else raw
@@ -107,7 +107,7 @@ class ExtensionCatalog(val address: String, val name: String, val entries: List<
         const val PACK = Config.Extensions.PACK
         private const val MAX_ENTRIES = 1000
         private const val MAX_ADDRESS = 500
-        val TYPES = listOf("themes", "fonts", "syntax", "snippets", "blocks")
+        val TYPES = listOf("themes", "fonts", "syntax", "snippets", "blocks", "tools")
         private const val FILE = "${Config.Extensions.FOLDER}/${Config.Extensions.CONFIG}"
         private val SHA256 = Regex("[0-9a-f]{64}")
         /** Segment `.` albo `..`, także zapisany jako `%2e`: klient HTTP może go zwinąć i pobrać coś spod innego adresu niż pokazany. */

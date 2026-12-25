@@ -14,7 +14,7 @@ Each signed list has a higher "serial" (time of signing): the app refuses a list
 import base64, binascii, hashlib, io, json, os, pathlib, re, struct, subprocess, sys, tempfile, time, xml.parsers.expat, zlib
 
 ROOT = pathlib.Path(__file__).resolve().parent
-KINDS = ['themes', 'fonts', 'syntax', 'snippets', 'blocks']
+KINDS = ['themes', 'fonts', 'syntax', 'snippets', 'blocks', 'tools']
 GLYPHS = ((0x0D, 0x0D), (0x20, 0x7E), (0xA0, 0x24F), (0x250, 0x36F), (0x370, 0x3FF), (0x400, 0x4FF), (0x1E00, 0x1EFF), (0x2000, 0x209F), (0x20A0, 0x20CF),
           (0x2100, 0x214F), (0x2190, 0x243F), (0x2500, 0x25FF), (0x2600, 0x27BF), (0xFB00, 0xFB06), (0xE0A0, 0xE0D7))
 XML = re.compile(r'(<!\[CDATA\[.*?\]\]>)|(<!--.*?-->)|(>\s*\n\s*(?=<))', re.S)
@@ -30,7 +30,8 @@ def files(m):
     """Files used by the manifest; fonts to download have none."""
     for k in KINDS:
         items = m.get(k) or []   # a list of { "name", "source" }
-        try: used = [(k, i['source']) for i in items] + [('fonts', i['font']) for i in items if k == 'themes' and i.get('font')]
+        try: used = ([(k, i['source']) for i in items] + [('fonts', i['font']) for i in items if k == 'themes' and i.get('font')] +
+                     [(k, l['source']) for i in items if k == 'tools' for l in i.get('libraries') or []])
         except (KeyError, TypeError, AttributeError): sys.exit(f'manifest.json: every item of "{k}" needs "source"')
         for folder, name in used:
             if not (folder == 'fonts' and name.strip().lower().startswith(('@google/', '@nerdfonts/', 'google:', 'nerdfonts:'))): yield f'{folder}/{name}'
@@ -189,8 +190,8 @@ def main():
         found.append(e)
     found.sort(key=lambda e: e['name'].lower())
     out = {k: config[k] for k in ('name', 'description', 'signature') if config.get(k)}
-    def content(serial):   # 'plugins': the same list under its old name, for the app up to 3.5.0
-        return (json.dumps({**out, 'serial': serial, 'extensions': found, 'plugins': found}, ensure_ascii=False, indent=1) + '\n').encode()
+    def content(serial):   # 'plugins': the same list under its old name, for the app up to 3.5.0 (which has no tools)
+        return (json.dumps({**out, 'serial': serial, 'extensions': found, 'plugins': [e for e in found if e['types'] != ['tools']]}, ensure_ascii=False, indent=1) + '\n').encode()
 
     try: old = int(json.loads(LIST.read_bytes())['serial'])
     except (OSError, ValueError, KeyError, TypeError): old = 0   # no list yet, one from before 3.4.0 or a damaged one

@@ -163,17 +163,17 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         val b = AppUi.title(AlertDialog.Builder(this), e.name).setView(view).setNegativeButton(t("generic_cancel"), null)
         // bez wersji w spisie nie wiadomo, czy jest nowsza – można pobrać ponownie
         if (installed == null || e.version.isEmpty() || e.updates(installed))
-            b.setPositiveButton(t(if (e.updates(installed)) "catalog_download_update" else "catalog_download")) { _, _ -> download(e) }
+            b.setPositiveButton(t(if (e.updates(installed)) "catalog_download_update" else "catalog_download")) { _, _ -> download(r, e) }
         ask(b)
     }
 
-    private fun download(e: ExtensionCatalog.Entry) {
+    private fun download(r: ExtensionCatalog, e: ExtensionCatalog.Entry) {
         if (busy) return
         stage(e.name) { app, job ->
             val zip = File.createTempFile("extension", ".zip", app.cacheDir)
             try {
                 ExtensionRepos.download(e, zip) { job.cancelled }
-                val s = zip.inputStream().use { Extensions.store(app).stage(it, EmmetSnippets.load(app)) }
+                val s = zip.inputStream().use { Extensions.store(app).stage(it, EmmetSnippets.load(app), trusted = e.official && ExtensionRepos.trusted(app, r.address) == ExtensionCert.OFFICIAL) }
                 val m = s.content.manifest
                 // plik musi być tym rozszerzeniem i tą wersją, które pokazała lista
                 if (m.id != e.id || e.version.isNotEmpty() && ExtensionManifest.compareVersions(m.version, e.version) != 0) {

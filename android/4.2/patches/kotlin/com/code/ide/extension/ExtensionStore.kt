@@ -22,12 +22,17 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
     /** Extension z APK: treść sprawdzona przy budowaniu, pliki czytane przez [open]. */
     class Integrated(val content: ExtensionContent, val open: (String) -> InputStream)
 
+    /** TOOL-TRUST: skrypty narzędzia działają tylko, gdy użytkownik (albo podpis Code IDE) zgodził się na tę treść ([approved] = [ExtensionContent.hashes]). */
+    class ToolState(val approved: String = "", val on: Boolean = false, /** klucz ustawienia → Boolean, id albo lista id */ val values: Map<String, Any> = emptyMap()) {
+        fun copy(approved: String = this.approved, on: Boolean = this.on, values: Map<String, Any> = this.values) = ToolState(approved, on, values)
+    }
+
     /** [replaces] – klucze snippetów „Zastąp”; [snippets] i [themes] – zmiany użytkownika (motyw null = usunięty). */
     class State(val enabled: Boolean = true, val order: Int = 0, val replaces: Set<String> = emptySet(), val snippets: SnippetData? = null,
-                val themes: Map<String, ThemeJson.Data?> = emptyMap()) {
+                val themes: Map<String, ThemeJson.Data?> = emptyMap(), val tools: Map<String, ToolState> = emptyMap()) {
         val edited: Boolean get() = snippets != null || themes.isNotEmpty()
         fun copy(enabled: Boolean = this.enabled, order: Int = this.order, replaces: Set<String> = this.replaces, snippets: SnippetData? = this.snippets,
-                 themes: Map<String, ThemeJson.Data?> = this.themes) = State(enabled, order, replaces, snippets, themes)
+                 themes: Map<String, ThemeJson.Data?> = this.themes, tools: Map<String, ToolState> = this.tools) = State(enabled, order, replaces, snippets, themes, tools)
     }
 
     /**
@@ -50,6 +55,14 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
         /** Snippety i bloki po zmianach użytkownika. */
         val current get() = state.snippets ?: snippets
 
+        fun tool(name: String): ToolState = state.tools[name] ?: ToolState()
+
+        /** Treść skryptów jest taka, na jaką była zgoda. */
+        fun approved(name: String) = tool(name).approved.let { it.isNotEmpty() && it == content.hashes[name] }
+
+        /** Narzędzie działa: rozszerzenie i narzędzie włączone, zgoda aktualna. */
+        fun runs(name: String) = active && tool(name).on && approved(name)
+
         /** Liczba elementów, które zmienił, dodał albo usunął użytkownik. */
         fun changes(): Int = state.themes.size + differences(snippets, current)
 
@@ -68,7 +81,8 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
     }
 
     /** Sprawdzone, jeszcze niezainstalowane rozszerzenie: pytania o konflikt, starszą wersję i zmiany użytkownika przed [commit]. */
-    class Staged(internal val dir: File, content: ExtensionContent, val previous: Extension?, val conflicts: Set<String>) {
+    class Staged(internal val dir: File, content: ExtensionContent, val previous: Extension?, val conflicts: Set<String>,
+                 /** z podpisanego repozytorium Code IDE: narzędzia działają bez pytania */ val trusted: Boolean = false) {
         var content = content
             private set
 
@@ -159,14 +173,14 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
     // --- instalacja ---------------------------------------------------------------------------------------------
 
     /** Rozpakowuje i sprawdza ZIP obok zainstalowanych; [own] – własne snippety (do wykrycia konfliktów). Rzuca [ExtensionError]. Bez blokady: trwa długo (wątek w tle). */
-    fun stage(zip: InputStream, own: SnippetData): Staged {
+    fun stage(zip: InputStream, own: SnippetData, trusted: Boolean = false): Staged {
         root.mkdirs()
         val dir = File(root, TMP + java.lang.Long.toString(System.nanoTime(), 36))
         try {
             val content = ExtensionArchive.unpack(zip, File(dir, CONTENT), env.copy(::takenModes))
             val id = content.manifest.id
             val incoming = snippets(content.manifest) { File(File(dir, CONTENT), it).inputStream() }
-            return Staged(dir, content, find(id), SnippetLayers(own, layers()).conflicts(incoming, except = id))
+            return Staged(dir, content, find(id), SnippetLayers(own, layers()).conflicts(incoming, except = id), trusted)
         } catch (e: Throwable) { dir.deleteRecursively(); throw e }
     }
 
@@ -178,7 +192,8 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
         val id = staged.content.manifest.id
         val previous = find(id)   // nie staged.previous: między sprawdzeniem a zgodą można go było wyłączyć albo zmienić
         val old = previous?.state
-        var state = State(old?.enabled ?: true, old?.order ?: ((list().maxOfOrNull { it.state.order } ?: 0) + 1), if (replace) staged.conflicts else emptySet())
+        var state = State(old?.enabled ?: true, old?.order ?: ((list().maxOfOrNull { it.state.order } ?: 0) + 1), if (replace) staged.conflicts else emptySet(),
+            tools = tools(staged, old?.tools.orEmpty()))
         if (old != null && keepEdits) {
             val now = snippets(staged.content.manifest) { File(File(staged.dir, CONTENT), it).inputStream() }
             state = state.copy(snippets = old.snippets?.let { rebase(previous.snippets, it, now) },
@@ -194,6 +209,12 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
             if (!staged.dir.renameTo(home)) { aside.renameTo(home); throw IOException("rename $id") }
             aside.deleteRecursively()
         } finally { staged.dir.deleteRecursively(); invalidate() }
+    }
+
+    /** Ustawienia narzędzi zostają zawsze; zgoda na nową treść – tylko z podpisu Code IDE. Wyłączone przez użytkownika zostaje wyłączone. */
+    private fun tools(staged: Staged, old: Map<String, ToolState>): Map<String, ToolState> = staged.content.hashes.mapValues { (name, hash) ->
+        val was = old[name] ?: ToolState()
+        if (staged.trusted) was.copy(approved = hash, on = was.on || was.approved.isEmpty()) else was
     }
 
     /** Zmiany użytkownika ([edited] względem [base]) przeniesione na nową wersję [now]; wpisy readonly nowej wersji wygrywają. */
@@ -226,6 +247,17 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
     // --- stan i widoki --------------------------------------------------------------------------------------------
 
     fun setEnabled(id: String, on: Boolean) { if (on || find(id)?.flags?.canDisable == true) update(id) { it.copy(enabled = on) } }
+
+    /** Przełącznik narzędzia; włączenie to zgoda na jego obecne skrypty. */
+    fun setTool(id: String, name: String, on: Boolean) {
+        val hash = find(id)?.content?.hashes?.get(name) ?: return
+        update(id) { s -> s.copy(tools = s.tools + (name to (s.tools[name] ?: ToolState()).let { if (on) it.copy(approved = hash, on = true) else it.copy(on = false) })) }
+    }
+
+    fun setToolValue(id: String, name: String, key: String, value: Any) {
+        if (find(id)?.manifest?.tools?.containsKey(name) != true) return
+        update(id) { s -> s.copy(tools = s.tools + (name to (s.tools[name] ?: ToolState()).let { it.copy(values = it.values + (key to value)) })) }
+    }
 
     /** Zmieniony ([data]) albo usunięty (null) motyw rozszerzenia; równy oryginałowi to brak zmian użytkownika. Bez `canEdit` – bez zmian. */
     fun setTheme(id: String, key: String, data: ThemeJson.Data?) {
@@ -283,7 +315,7 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
     /** Wynik walidacji zapisany przy instalacji: start aplikacji nie parsuje składni ani czcionek od nowa. */
     private fun index(c: ExtensionContent): String = JSONObject().put("modes", JSONObject(c.modes)).put("requires", JSONArray(c.requires.toList()))
         .put("counts", JSONObject(c.counts)).put("skip", JSONArray(c.problems.keys.toList()))
-        .put("globs", JSONObject().apply { c.globs.forEach { (k, v) -> put(k, JSONArray(listOf(v.first, v.second))) } }).toString()
+        .put("globs", JSONObject().apply { c.globs.forEach { (k, v) -> put(k, JSONArray(listOf(v.first, v.second))) } }).put("tools", JSONObject(c.hashes)).toString()
 
     private fun readIndex(f: File, content: File): ExtensionContent = try {
         val o = JSONObject(f.readText())
@@ -293,7 +325,8 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
         ExtensionContent(m, m.themes.mapValues { (label, file) -> ThemeJson.parse(File(content, "themes/$file").readText())?.let { ExtensionArchive.knownFonts(label, it, m, env) } ?: throw IOException(file) },
             m.syntax.values.mapNotNull { file -> CustomModes.nameFrom(file)?.let { it to modes.getString(it) } }.toMap(),
             (0 until requires.length()).mapTo(LinkedHashSet()) { requires.getString(it) }, counts.keys().asSequence().associateWith { counts.getInt(it) },
-            o.getJSONObject("globs").let { g -> g.keys().asSequence().associateWith { k -> g.getJSONArray(k).let { it.getString(0) to it.getString(1) } } })
+            o.getJSONObject("globs").let { g -> g.keys().asSequence().associateWith { k -> g.getJSONArray(k).let { it.getString(0) to it.getString(1) } } },
+            hashes = o.optJSONObject("tools").let { t -> m.tools.keys.associateWith { t?.optString(it).orEmpty() } })
             .let { it.withoutFonts(ExtensionArchive.badFonts(m)) }
     } catch (e: org.json.JSONException) { throw IOException(e) }
 
@@ -326,7 +359,8 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
                 for (k in t.keys()) if (t.isNull(k)) themes[k] = null else ThemeJson.parse(t.getJSONObject(k).toString())?.let { themes[k] = it }
             }
             State(o.optBoolean("enabled", true), o.optInt("order"), (0 until r.length()).mapTo(LinkedHashSet()) { r.getString(it) },
-                o.optJSONObject("snippets")?.let { SnippetData.fromStored(it.toString()) }, themes)
+                o.optJSONObject("snippets")?.let { SnippetData.fromStored(it.toString()) }, themes,
+                o.optJSONObject("tools")?.let { t -> t.keys().asSequence().associateWith { toolState(t.getJSONObject(it)) } }.orEmpty())
         } catch (e: Exception) {
             log("rozszerzenie: stan", e)
             f.renameTo(File(f.path + ".bad"))   // następny zapis nie nadpisze zmian użytkownika
@@ -334,10 +368,21 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
         }
     }
 
+    private fun toolState(o: JSONObject): ToolState {
+        val v = o.optJSONObject("values") ?: JSONObject()
+        return ToolState(o.optString("approved"), o.optBoolean("on"), v.keys().asSequence().associateWith { k ->
+            v.get(k).let { if (it is JSONArray) (0 until it.length()).map(it::getString) else it }
+        })
+    }
+
     private fun json(s: State): String = JSONObject().put("enabled", s.enabled).put("order", s.order).put("replaces", JSONArray(s.replaces.toList())).apply {
         s.snippets?.let { put("snippets", JSONObject(it.toJson())) }
         if (s.themes.isNotEmpty()) put("themes", JSONObject().also { t ->
             for ((k, d) in s.themes) t.put(k, if (d == null) JSONObject.NULL else JSONObject(ThemeJson.toJson(d)))
+        })
+        if (s.tools.isNotEmpty()) put("tools", JSONObject().also { o ->
+            for ((k, t) in s.tools) o.put(k, JSONObject().put("approved", t.approved).put("on", t.on)
+                .put("values", JSONObject().also { v -> t.values.forEach { (key, x) -> v.put(key, if (x is Collection<*>) JSONArray(x) else x) } }))
         })
     }.toString()
 

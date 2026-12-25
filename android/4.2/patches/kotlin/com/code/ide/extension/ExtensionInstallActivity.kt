@@ -99,6 +99,7 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
         "syntax" -> "code"
         "snippets" -> "emmet"
         "blocks" -> "blocks"
+        "tools" -> "extension"
         else -> "extension"
     }
 
@@ -359,6 +360,6 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
             return font ?: AppUi.text(c, "extension_err_" + e.key, detail).trim()
         }
 
-        private val LIMITS = setOf("zip", "unpacked", "entries", "themes", "syntax", "fonts", "font_size", "snippets", "snippets_total")
+        private val LIMITS = setOf("zip", "unpacked", "entries", "themes", "syntax", "fonts", "font_size", "snippets", "snippets_total", "tools", "tool_size")
     }
 }

@@ -1,0 +1,64 @@
+{
+ "name": "ESLint",
+ "author": "Code IDE",
+ "version": "1.0",
+ "description": "Finds mistakes in JavaScript and TypeScript while you type. Official ESLint 10.17.0 with its built-in rules, needs Code IDE 4.2",
+ "tools": [
+  {
+   "name": "ESLint",
+   "source": "adapter.js",
+   "check": ["javascript", "jsx", "tsx", "typescript"],
+   "libraries": [
+    { "source": "eslint.js" },
+    { "source": "typescript.js", "for": ["tsx", "typescript"] }
+   ],
+   "settings": [
+    { "key": "rules", "type": "list", "name": { "en": "Rules", "pl": "Reguły" }, "default": ["constructor-super", "getter-return", "no-async-promise-executor", "no-class-assign", "no-cond-assign", "no-const-assign", "no-constant-condition", "no-debugger", "no-dupe-args", "no-dupe-class-members", "no-dupe-else-if", "no-dupe-keys", "no-duplicate-case", "no-empty", "no-empty-pattern", "no-eval", "no-fallthrough", "no-func-assign", "no-import-assign", "no-invalid-regexp", "no-loss-of-precision", "no-obj-calls", "no-redeclare", "no-self-assign", "no-self-compare", "no-setter-return", "no-sparse-arrays", "no-this-before-super", "no-undef", "no-unreachable", "no-unsafe-finally", "no-unsafe-negation", "no-unsafe-optional-chaining", "no-unused-labels", "no-unused-vars", "no-useless-escape", "use-isnan", "valid-typeof"], "values": [
+     { "id": "constructor-super", "name": { "en": "super() in constructors", "pl": "super() w konstruktorach" } },
+     { "id": "eqeqeq", "name": { "en": "=== instead of ==", "pl": "=== zamiast ==" } },
+     { "id": "getter-return", "name": { "en": "Getters without return", "pl": "Gettery bez return" } },
+     { "id": "no-async-promise-executor", "name": { "en": "async in new Promise()", "pl": "async w new Promise()" } },
+     { "id": "no-class-assign", "name": { "en": "Assignment to a class", "pl": "Przypisanie do klasy" } },
+     { "id": "no-cond-assign", "name": { "en": "Assignment in a condition", "pl": "Przypisanie w warunku" } },
+     { "id": "no-console", "name": { "en": "console calls", "pl": "Wywołania console" } },
+     { "id": "no-const-assign", "name": { "en": "Assignment to a constant", "pl": "Przypisanie do stałej" } },
+     { "id": "no-constant-condition", "name": { "en": "Constant conditions", "pl": "Stałe warunki" } },
+     { "id": "no-debugger", "name": { "en": "debugger statements", "pl": "Instrukcje debugger" } },
+     { "id": "no-dupe-args", "name": { "en": "Repeated parameters", "pl": "Powtórzone parametry" } },
+     { "id": "no-dupe-class-members", "name": { "en": "Repeated class members", "pl": "Powtórzone nazwy w klasie" } },
+     { "id": "no-dupe-else-if", "name": { "en": "Repeated else if conditions", "pl": "Powtórzone warunki else if" } },
+     { "id": "no-dupe-keys", "name": { "en": "Repeated object keys", "pl": "Powtórzone klucze obiektu" } },
+     { "id": "no-duplicate-case", "name": { "en": "Repeated case values", "pl": "Powtórzone wartości case" } },
+     { "id": "no-empty", "name": { "en": "Empty blocks", "pl": "Puste bloki" } },
+     { "id": "no-empty-pattern", "name": { "en": "Empty destructuring", "pl": "Pusta destrukturyzacja" } },
+     { "id": "no-eval", "name": { "en": "eval calls", "pl": "Wywołania eval" } },
+     { "id": "no-fallthrough", "name": { "en": "case without break", "pl": "case bez break" } },
+     { "id": "no-func-assign", "name": { "en": "Assignment to a function", "pl": "Przypisanie do funkcji" } },
+     { "id": "no-import-assign", "name": { "en": "Assignment to an import", "pl": "Przypisanie do importu" } },
+     { "id": "no-invalid-regexp", "name": { "en": "Invalid regular expressions", "pl": "Błędne wyrażenia regularne" } },
+     { "id": "no-loss-of-precision", "name": { "en": "Numbers losing precision", "pl": "Liczby tracące dokładność" } },
+     { "id": "no-obj-calls", "name": { "en": "Calls of Math, JSON", "pl": "Wywołania Math, JSON" } },
+     { "id": "no-redeclare", "name": { "en": "Repeated declarations", "pl": "Powtórzone deklaracje" } },
+     { "id": "no-self-assign", "name": { "en": "Assignment to itself", "pl": "Przypisanie do siebie" } },
+     { "id": "no-self-compare", "name": { "en": "Comparison with itself", "pl": "Porównanie z sobą" } },
+     { "id": "no-setter-return", "name": { "en": "Setters with return", "pl": "Settery z return" } },
+     { "id": "no-shadow", "name": { "en": "Shadowed variables", "pl": "Zasłonięte zmienne" } },
+     { "id": "no-sparse-arrays", "name": { "en": "Empty array items", "pl": "Puste miejsca w tablicy" } },
+     { "id": "no-this-before-super", "name": { "en": "this before super()", "pl": "this przed super()" } },
+     { "id": "no-undef", "name": { "en": "Undefined names", "pl": "Niezdefiniowane nazwy" } },
+     { "id": "no-unreachable", "name": { "en": "Unreachable code", "pl": "Nieosiągalny kod" } },
+     { "id": "no-unsafe-finally", "name": { "en": "return in finally", "pl": "return w finally" } },
+     { "id": "no-unsafe-negation", "name": { "en": "Negated left side of in", "pl": "Zaprzeczona lewa strona in" } },
+     { "id": "no-unsafe-optional-chaining", "name": { "en": "Unsafe ?.", "pl": "Niebezpieczne ?." } },
+     { "id": "no-unused-labels", "name": { "en": "Unused labels", "pl": "Nieużywane etykiety" } },
+     { "id": "no-unused-vars", "name": { "en": "Unused variables", "pl": "Nieużywane zmienne" } },
+     { "id": "no-useless-escape", "name": { "en": "Needless escapes", "pl": "Zbędne ukośniki" } },
+     { "id": "no-var", "name": { "en": "let and const instead of var", "pl": "let i const zamiast var" } },
+     { "id": "prefer-const", "name": { "en": "const for unchanged variables", "pl": "const dla niezmienianych zmiennych" } },
+     { "id": "use-isnan", "name": { "en": "Comparison with NaN", "pl": "Porównanie z NaN" } },
+     { "id": "valid-typeof", "name": { "en": "Invalid typeof values", "pl": "Błędne wartości typeof" } }
+    ] }
+   ]
+  }
+ ]
+}

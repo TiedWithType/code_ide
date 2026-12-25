@@ -32,6 +32,8 @@ class ExtensionManifest(
     val themeFonts: Map<String, String> = emptyMap(),
     /** nazwy w [fonts], które podał tylko motyw: nie ma ich na listach do wyboru */
     val hidden: Set<String> = emptySet(),
+    /** nazwa → narzędzie (formatowanie, sprawdzanie) */
+    val tools: Map<String, ExtensionTool> = emptyMap(),
 ) {
     /** Czcionki do wyboru wszędzie. */
     val publicFonts: Map<String, String> get() = fonts - hidden
@@ -39,19 +41,20 @@ class ExtensionManifest(
     val id: String get() = idOf(author, name)
 
     fun files(): List<String> = (themes.values.map { "themes/$it" } + fonts.values.filterNot(GoogleFonts::remote).map { "fonts/$it" } +
-        syntax.values.map { "syntax/$it" } + snippets.values.map { "snippets/$it" } + blocks.values.map { "blocks/$it" }).distinct()
+        syntax.values.map { "syntax/$it" } + snippets.values.map { "snippets/$it" } + blocks.values.map { "blocks/$it" } +
+        tools.values.flatMap { t -> t.files.map { "tools/$it" } }).distinct()
 
-    val empty: Boolean get() = themes.isEmpty() && fonts.isEmpty() && syntax.isEmpty() && snippets.isEmpty() && blocks.isEmpty()
+    val empty: Boolean get() = themes.isEmpty() && fonts.isEmpty() && syntax.isEmpty() && snippets.isEmpty() && blocks.isEmpty() && tools.isEmpty()
 
     /** Bez elementów [skip]: `<pole>/<nazwa>`; czcionka motywu znika razem z ostatnim motywem, który jej używa. */
     fun without(skip: Set<String>): ExtensionManifest {
         if (skip.isEmpty()) return this
-        fun map(field: String, m: Map<String, String>) = m.filterKeys { "$field/$it" !in skip }
+        fun <T> map(field: String, m: Map<String, T>) = m.filterKeys { "$field/$it" !in skip }
         val themes = map("themes", themes)
         val own = themeFonts.filter { (theme, font) -> theme in themes && "fonts/$font" !in skip }
         val fonts = map("fonts", fonts).filterKeys { it !in hidden || it in own.values }
         return ExtensionManifest(name, author, version, description, canRemove, canDisable, themes, fonts, map("syntax", syntax),
-            map("snippets", snippets), map("blocks", blocks), own, hidden intersect fonts.keys)
+            map("snippets", snippets), map("blocks", blocks), own, hidden intersect fonts.keys, map("tools", tools))
     }
 
     fun toJson(): String {
@@ -67,6 +70,7 @@ class ExtensionManifest(
                     if (key == "themes") themeFonts[label]?.let { put("font", GoogleFonts.source(fonts.getValue(it))) }
                 })
             })
+        if (tools.isNotEmpty()) o.put("tools", JSONArray(tools.values.map { it.json }))
         return o.toString(2).replace(ESCAPE) { if (it.value == "\\/") "/" else it.value }   // org.json zapisuje „/” jako „\/”
     }
 
@@ -132,6 +136,13 @@ class ExtensionManifest(
             return out
         }
 
+        private fun tools(o: JSONObject): Map<String, ExtensionTool> {
+            val a = if (o.isNull("tools")) return emptyMap() else o.opt("tools") as? JSONArray ?: bad("tools")
+            if (a.length() > ExtensionTool.MAX_TOOLS) throw ExtensionError("limit", detail = "tools")
+            val all = (0 until a.length()).map { i -> ExtensionTool.parse(a.opt(i) as? JSONObject ?: bad("tools")) { fileName(it, "tools", "js") } }
+            return all.associateBy { it.name }.also { if (it.size != all.size) bad("tools") }
+        }
+
         /** Wpis czcionki sprawdza [ExtensionArchive.check]. */
         private fun font(value: String) = GoogleFonts.entry(value.trim()) ?: fileName(value, "fonts", "ttf", "otf", "ttc")
 
@@ -170,7 +181,7 @@ class ExtensionManifest(
                 name, author, version, description, allowed("canRemove"), allowed("canDisable"), themes, fonts,
                 items(o, "syntax") { fileName(it, "syntax", "xml") },
                 items(o, "snippets", unnamed = true) { fileName(it, "snippets", "json") }, items(o, "blocks", unnamed = true) { fileName(it, "blocks", "json") },
-                themeFonts, hidden,
+                themeFonts, hidden, tools(o),
             )
             if (m.empty) throw ExtensionError("manifest_empty")
             return m

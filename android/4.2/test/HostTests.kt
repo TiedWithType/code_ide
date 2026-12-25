@@ -350,7 +350,7 @@ fun repoExtensions() {
             val c = com.code.ide.extension.ExtensionArchive.unpack(zip.toByteArray().inputStream(), java.io.File(out, "p"), env)
             check("$n: bez błędnych elementów", c.problems.isEmpty()) { c.problems.mapValues { it.value.key }.toString() }
             eq("$n: brakujące składnie", c.requires, emptySet<String>())
-            fun tree(f: java.io.File) = f.walk().filter { it.isFile && it.name != "pack.bin" }.associate { it.relativeTo(f).invariantSeparatorsPath to if (it.extension == "xml") events(it) else small(it) }
+            fun tree(f: java.io.File) = f.walk().filter { it.isFile && it.name != "pack.bin" && it.name != "LICENSE" }.associate { it.relativeTo(f).invariantSeparatorsPath to if (it.extension == "xml") events(it) else small(it) }
             check("$n: każdy plik w manifeście", tree(java.io.File(out, "p")).filterKeys { it != "manifest.json" } == tree(dir).filterKeys { it != "manifest.json" })
             listed[path]?.let { e ->
                 eq("$n: files.json = manifest", listOf(e.id, e.version, e.description), c.manifest.run { listOf(id, version, description) })

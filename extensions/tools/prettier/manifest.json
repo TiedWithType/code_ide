@@ -1,0 +1,41 @@
+{
+ "name": "Prettier",
+ "author": "Code IDE",
+ "version": "1.0",
+ "description": "Formats code and finds syntax errors: JavaScript, TypeScript, JSON, CSS, HTML, Vue, Markdown, YAML and GraphQL. Official Prettier 3.10.3, needs Code IDE 4.2",
+ "tools": [
+  {
+   "name": "Prettier",
+   "source": "adapter.js",
+   "format": ["css", "css-plus", "graphql", "html", "javascript", "json", "json5", "jsonc", "jsx", "less", "markdown", "scss", "tsx", "typescript", "vue", "yaml"],
+   "check": ["css", "css-plus", "graphql", "html", "javascript", "json", "json5", "jsonc", "jsx", "less", "scss", "tsx", "typescript", "vue", "yaml"],
+   "project": true,
+   "libraries": [
+    { "source": "prettier.js" },
+    { "source": "babel.js", "for": ["html", "javascript", "json", "json5", "jsonc", "jsx", "markdown", "vue"] },
+    { "source": "estree.js", "for": ["html", "javascript", "json", "json5", "jsonc", "jsx", "markdown", "tsx", "typescript", "vue"] },
+    { "source": "typescript.js", "for": ["html", "markdown", "tsx", "typescript", "vue"] },
+    { "source": "postcss.js", "for": ["css", "css-plus", "html", "less", "markdown", "scss", "vue"] },
+    { "source": "html.js", "for": ["html", "vue"] },
+    { "source": "markdown.js", "for": ["markdown"] },
+    { "source": "yaml.js", "for": ["css", "css-plus", "less", "markdown", "scss", "yaml"] },
+    { "source": "graphql.js", "for": ["graphql"] }
+   ],
+   "settings": [
+    { "key": "indent", "type": "choice", "name": { "en": "Indentation", "pl": "Wcięcie" }, "default": "editor", "values": [
+     { "id": "editor", "name": { "en": "As in the editor", "pl": "Jak w edytorze" } },
+     { "id": "2", "name": { "en": "2 spaces", "pl": "2 spacje" } },
+     { "id": "4", "name": { "en": "4 spaces", "pl": "4 spacje" } },
+     { "id": "tab", "name": { "en": "Tab", "pl": "Tabulator" } }
+    ] },
+    { "key": "width", "type": "choice", "name": { "en": "Line length", "pl": "Długość linii" }, "default": "80", "values": [
+     { "id": "60", "name": { "en": "Up to 60 characters", "pl": "Do 60 znaków" } },
+     { "id": "80", "name": { "en": "Up to 80 characters", "pl": "Do 80 znaków" } },
+     { "id": "100", "name": { "en": "Up to 100 characters", "pl": "Do 100 znaków" } },
+     { "id": "120", "name": { "en": "Up to 120 characters", "pl": "Do 120 znaków" } }
+    ] },
+    { "key": "project", "type": "switch", "name": { "en": "Project settings", "pl": "Ustawienia projektu" }, "summary": { "en": "Use .prettierrc from the folder of the file", "pl": "Użyj .prettierrc z folderu pliku" }, "default": true }
+   ]
+  }
+ ]
+}
