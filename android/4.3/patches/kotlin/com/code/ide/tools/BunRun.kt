@@ -86,7 +86,11 @@ class BunRun private constructor(val command: String, val dir: File, private val
             version++
         }
 
-        private fun cut() { val from = text.length - max; text.delete(0, text.indexOf("\n", from).let { if (it < 0) from else it + 1 }).insert(0, "…\n") }
+        /** Zostaje najwyżej [max] znaków razem z „…”, od początku wiersza. */
+        private fun cut() {
+            val from = text.length - max + 2
+            text.delete(0, text.indexOf("\n", from - 1).let { if (it < 0) from else it + 1 }).insert(0, "…\n")
+        }
 
         @Synchronized fun text(): String { if (text.length > max) cut(); return text.toString() }
     }

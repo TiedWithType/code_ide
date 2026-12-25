@@ -1391,7 +1391,7 @@ fun fileShare() {
 fun editorKeys() {
     val acts = com.code.ide.editor.EditorKeys.ACTIONS
     eq("EditorKeys: klucze unikalne", acts.map { it.key }.toSet().size, acts.size)
-    eq("EditorKeys: 37 skrótów (bez *_enc i listy dokumentów; + Symbole, podpowiedzi, Formatuj, Problemy)", acts.size, 37)
+    eq("EditorKeys: 38 skrótów (bez *_enc i listy dokumentów; + Symbole, podpowiedzi, Formatuj, Problemy, Uruchom)", acts.size, 38)
     check("EditorKeys: skróty schowka zarejestrowane",
         listOf("shortcut_cut", "shortcut_copy", "shortcut_paste", "shortcut_select_all").all { k -> acts.any { it.key == k } })
     check("EditorKeys: F4/F5 zarejestrowane",
@@ -1410,7 +1410,7 @@ fun editorKeys() {
     eq("Karty: po przejściu na wcześniejszą zostaje ostatnio wybrana", bar(8, 1, 6, 4), listOf(0, 1, 2, 6))
     eq("Karty: ostatnio wybrana zamknięta albo wcześniej", bar(6, 0, -1, 4) + bar(6, 0, 2, 4), listOf(0, 1, 2, 3, 0, 1, 2, 3))
     check("EditorKeys: bez listy dokumentów (M5d)", "shortcut_document_list" !in d)
-    eq("Ustawienia: grupy z rejestru", com.code.ide.settings.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 37)
+    eq("Ustawienia: grupy z rejestru", com.code.ide.settings.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 38)
 }
 
 fun previewUnmark() {
