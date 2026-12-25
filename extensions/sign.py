@@ -30,7 +30,7 @@ def files(m):
     """Files used by the manifest; fonts to download have none."""
     for k in KINDS:
         items = m.get(k) or []   # a list of { "name", "source" }
-        try: used = ([(k, i['source']) for i in items] + [('fonts', i['font']) for i in items if k == 'themes' and i.get('font')] +
+        try: used = ([(k, i['source']) for i in items if not (k == 'tools' and i.get('program'))] + [('fonts', i['font']) for i in items if k == 'themes' and i.get('font')] +
                      [(k, l['source']) for i in items if k == 'tools' for l in i.get('libraries') or []])
         except (KeyError, TypeError, AttributeError): sys.exit(f'manifest.json: every item of "{k}" needs "source"')
         for folder, name in used:

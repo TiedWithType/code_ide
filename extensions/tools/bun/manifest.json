@@ -1,0 +1,19 @@
+{
+ "name": "Bun",
+ "author": "Code IDE",
+ "version": "1.0",
+ "description": "JavaScript and TypeScript runtime with type checking, linting and formatting. The program (148 MB) is downloaded separately. Needs Code IDE 4.3 and a 64-bit ARMv8.1 processor",
+ "tools": [
+  {
+   "name": "Bun",
+   "program": {
+    "version": "1.5.1",
+    "url": "https://github.com/TiedWithType/bun-tc39-decorators/releases/download/bun-1.5.1_arm64_android/bun-1.5.1-android-arm64-termux",
+    "size": 147861016,
+    "sha256": "bda1eae6d515b14f7c8e46c1c08e492f5c40dccf0ba67fe8dd3c19135358a73a",
+    "abi": "arm64-v8a",
+    "cpu": ["atomics"]
+   }
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "repository": "TiedWithType/code_ide",
+ "apk": "Code.IDE.apk",
+ "update": "update.json",
+ "programs": "https://github.com/TiedWithType/",
+ "assets": {
+  "emmet": "emmet/emmet.js",
+  "extensions": "extensions.bin",
+  "fonts": "fonts",
+  "help": "help.bin",
+  "icons": "icons.bin",
+  "modes": "syntax/modes.bin",
+  "texts": "texts",
+  "tools": "tools/host.html"
+ },
+ "extensions": {
+  "folder": "extensions",
+  "config": "config.json",
+  "list": "files.json",
+  "certificate": "code_ide.crt",
+  "manifest": "manifest.json",
+  "pack": "pack.bin",
+  "guide": "README.md"
+ },
+ "storage": {
+  "extensions": "extensions"
+ },
+ "sources": {
+  "extensions": "assets/extensions",
+  "fonts": "assets/fonts",
+  "icons": "assets/icons.psv",
+  "modes": "assets/syntax/modes"
+ }
+}

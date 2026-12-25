@@ -7,7 +7,7 @@ import path from 'node:path';
 
 const {chromium} = createRequire(import.meta.url)('playwright');
 const HERE = import.meta.dirname, EXTENSIONS = path.join(HERE, '../../extensions/tools');
-const PAGE = path.resolve(process.argv[2] ?? path.join(HERE, '../4.2/patches/assets/tools/host.html'));
+const PAGE = path.resolve(process.argv[2] ?? path.join(HERE, '../4.3/patches/assets/tools/host.html'));
 const HOSTILE = {
     'echo.js': 'let n = 0; tool = {format: r => ({text: r.text, n: ++n})}',
     'loop.js': 'tool = {format() { for (;;); }}',

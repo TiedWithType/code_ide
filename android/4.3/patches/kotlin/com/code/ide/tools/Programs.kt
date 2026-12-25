@@ -1,0 +1,177 @@
+package com.code.ide.tools
+
+import android.content.Context
+import android.os.Build
+import com.code.ide.extension.ExtensionTool.Program
+import com.code.ide.extension.Extensions
+import com.code.ide.ui.AppUi
+import com.code.ide.ui.Notice
+import com.code.ide.ui.Ui
+import com.code.ide.update.UpdateInfo
+import com.code.ide.util.AppLog
+import com.code.ide.util.Https
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+
+/**
+ * Programy narzędzi (BUN-RUN): pobranie na polecenie użytkownika, SHA-256 z manifestu, próbne uruchomienie, usunięcie razem z rozszerzeniem.
+ * `no_backup/programs/<początek SHA-256>/<plik>`; obok `.part` przerwanego pobierania, od którego zaczyna się następne.
+ */
+object Programs {
+    private const val FOLDER = "programs"
+    private const val PART = ".part"
+    private const val TRASH = ".trash"
+    private const val FILE = "bun"
+    /** Wolne miejsce ponad rozmiar programu. */
+    private const val SPARE = 64L shl 20
+    private const val TRIES = 5
+    private const val GROUP = "program"
+
+    /** Trwające pobieranie; [percent] = 100 – sprawdzanie pliku. */
+    class Job(val program: Program) {
+        @Volatile var percent = 0
+        @Volatile var cancelled = false
+    }
+
+    /** Jedno pobieranie naraz: zatrzymane kończy zapis, zanim zacznie się następne. */
+    private val lock = Any()
+
+    private class Failure(val key: String, vararg val args: Any?) : Exception(key)
+
+    /** Tylko wątek interfejsu. */
+    var job: Job? = null
+        private set
+    /** Ekran, który pokazuje postęp; tylko wątek interfejsu. */
+    var watcher: (() -> Unit)? = null
+
+    fun root(c: Context) = File(c.noBackupFilesDir, FOLDER)
+    private fun dir(p: Program) = p.sha256.take(16)
+    fun file(c: Context, p: Program) = File(root(c), dir(p) + "/" + FILE)
+    private fun part(c: Context, p: Program) = File(root(c), dir(p) + PART)
+
+    /** Nazwę ostateczną plik dostaje dopiero po sprawdzeniu, więc wystarczy, że jest. */
+    fun ready(c: Context, p: Program) = file(c, p).length() == p.size
+
+    /** Część pobrana wcześniej, w procentach. */
+    fun started(c: Context, p: Program): Int = (part(c, p).length() * 100 / p.size).toInt().coerceAtMost(99)
+
+    /** Procesor ma architekturę i cechy, których program wymaga; nieczytelny /proc/cpuinfo rozstrzyga próbne uruchomienie. */
+    fun supported(p: Program): Boolean {
+        if (p.abi !in Build.SUPPORTED_ABIS) return false
+        if (Build.SUPPORTED_ABIS.first() != p.abi) return true   // tłumacz (emulator): cechy w cpuinfo dotyczą innego procesora
+        val info = try { File("/proc/cpuinfo").readText() } catch (e: IOException) { return true }
+        return hasFeatures(info, p.cpu)
+    }
+
+    /** Każdy rdzeń z wierszem `Features` ma wszystkie [need]; bez takich wierszy – true. */
+    internal fun hasFeatures(cpuinfo: String, need: Set<String>): Boolean = cpuinfo.lines().filter { it.startsWith("Features") }
+        .all { it.substringAfter(':').trim().split(Regex("\\s+")).containsAll(need) }
+
+    fun download(c: Context, p: Program, name: String) {
+        if (job != null) return
+        val app = c.applicationContext
+        val j = Job(p).also { it.percent = started(app, p) }
+        job = j
+        watcher?.invoke()
+        Thread({
+            val failure = try { synchronized(lock) { fetch(app, p, j); test(app, p, j) }; null } catch (e: Failure) { e } catch (e: Exception) {
+                AppLog.w("CodeIDE", "program", e); Failure("program_network")
+            }
+            Ui.main.post {
+                if (job === j) job = null
+                if (!j.cancelled) Notice.show(app, if (failure == null) AppUi.text(app, "program_done", name) else AppUi.text(app, failure.key, *failure.args), group = GROUP)
+                watcher?.invoke()
+            }
+        }, "program-download").start()
+    }
+
+    /** Pobrana część zostaje na następny raz. */
+    fun cancel() {
+        job?.cancelled = true
+        job = null
+        watcher?.invoke()
+    }
+
+    private fun fetch(c: Context, p: Program, j: Job) {
+        val part = part(c, p)
+        part.parentFile!!.mkdirs()
+        if (part.length() > p.size) part.delete()
+        if (c.noBackupFilesDir.usableSpace < p.size - part.length() + SPARE) throw Failure("program_space", size(c, p.size + SPARE))
+        var tries = 0
+        while (part.length() < p.size) {
+            val before = part.length()
+            var error: IOException? = null
+            try { resume(p, part, j) } catch (e: IOException) { error = e }
+            if (j.cancelled) throw IOException("cancelled")
+            if (part.length() == p.size) break
+            tries = if (part.length() > before) 0 else tries + 1   // bez limitu prób, dopóki przybywa danych
+            if (tries >= TRIES) throw error ?: IOException("no data")
+            Thread.sleep(1000L * (tries + 1))
+        }
+        progress(j, 100)
+        if (Https.sha256(part) != p.sha256) { part.delete(); throw Failure("program_checksum") }
+    }
+
+    private fun resume(p: Program, part: File, j: Job) {
+        val conn = Https.open(p.url, 30000, from = part.length()) { UpdateInfo.allowedHost(it) } ?: throw Failure("program_network")
+        try {
+            val code = conn.responseCode
+            if (code == 416) { part.delete(); return }
+            if (code != 200 && code != 206) throw IOException("HTTP $code")
+            var done = if (code == 206) part.length() else 0L
+            FileOutputStream(part, code == 206).use { out ->
+                conn.inputStream.use { i ->
+                    try {
+                        Https.copy(i, object : java.io.OutputStream() {
+                            override fun write(b: Int) = throw UnsupportedOperationException()
+                            override fun write(b: ByteArray, off: Int, len: Int) { out.write(b, off, len); done += len; progress(j, (done * 100 / p.size).toInt().coerceAtMost(99)) }
+                        }, p.size - done) { j.cancelled }
+                    } catch (e: Https.TooLarge) { part.delete(); throw Failure("program_checksum") }
+                }
+            }
+        } finally { conn.disconnect() }
+    }
+
+    private fun progress(j: Job, percent: Int) {
+        if (j.percent == percent) return
+        j.percent = percent
+        Ui.main.post { if (job === j) watcher?.invoke() }
+    }
+
+    /** Ostatni sprawdzian procesora i systemu: `--version` musi podać wersję z manifestu; dopiero wtedy plik dostaje swoją nazwę. */
+    private fun test(c: Context, p: Program, j: Job) {
+        val part = part(c, p)
+        val r = Bun.run(c, part, listOf("--version"), root(c), 30000)
+        if (j.cancelled) throw IOException("cancelled")
+        if (r.code != 0 || r.output.trim() != p.version) { part.delete(); throw Failure("program_start", r.code) }
+        val file = file(c, p)
+        file.parentFile!!.mkdirs()
+        if (!part.renameTo(file)) throw IOException("rename")
+    }
+
+    fun delete(c: Context, p: Program) = clean(c, installed(c) - dir(p))
+
+    /** Po usunięciu albo aktualizacji rozszerzenia: programy, których nikt już nie używa. */
+    fun deleteUnused(c: Context) = clean(c, installed(c))
+
+    private fun installed(c: Context): Set<String> = Extensions.store(c).list().flatMap { it.manifest.tools.values }.mapNotNullTo(HashSet()) { t -> t.program?.let(::dir) }
+
+    /** Zostają programy [keep] i ich niedokończone pobrania; bez żadnego – także pamięć podręczna i pliki pomocnicze Buna. */
+    private fun clean(c: Context, keep: Set<String>) {
+        val root = root(c)
+        if (!root.exists()) return
+        job?.let { if (dir(it.program) !in keep) cancel() }
+        for (f in unused(root.list().orEmpty().toList(), keep)) File(root, f).renameTo(File(root, "$TRASH-$f-" + System.nanoTime()))   // od razu nieczynne, kasowanie w tle
+        Thread({ root.listFiles { f -> f.name.startsWith(TRASH) }.orEmpty().forEach { it.deleteRecursively() } }, "program-delete").start()
+    }
+
+    /** Nazwy do usunięcia z folderu programów. */
+    internal fun unused(names: List<String>, keep: Set<String>): List<String> {
+        val program = Regex("[0-9a-f]{16}(" + Regex.escape(PART) + ")?")
+        val left = names.filter { program.matches(it) && it.removeSuffix(PART) in keep }
+        return names.filter { !it.startsWith(TRASH) && (if (program.matches(it)) it !in left else left.isEmpty()) }
+    }
+
+    fun size(c: Context, bytes: Long): String = android.text.format.Formatter.formatShortFileSize(c, bytes)
+}

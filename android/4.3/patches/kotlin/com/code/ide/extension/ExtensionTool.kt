@@ -1,0 +1,114 @@
+package com.code.ide.extension
+
+import com.code.ide.util.Config
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.Locale
+
+/**
+ * Wpis `tools` manifestu: skrypty, które formatują albo sprawdzają tekst (umowa: android/tools/src/tool.ts, uruchamia je [com.code.ide.tools.ToolHost]).
+ * [program] zamiast skryptów – plik do pobrania ([com.code.ide.tools.Programs]). [json] – cały wpis, do zapisu manifestu bez zmian.
+ */
+class ExtensionTool(val name: String, private val source: String?, /** składnie, które formatuje */ val format: Set<String>, /** składnie, które sprawdza */ val check: Set<String>,
+                    /** czyta ustawienia projektu: najbliższy plik `.<nazwa>rc` */ val project: Boolean, private val libraries: List<Library>, val settings: List<Setting>, val json: JSONObject,
+                    val program: Program? = null) {
+    /** [languages] puste = potrzebny zawsze. */
+    class Library(val source: String, val languages: Set<String>)
+
+    /** Plik wykonywalny: skąd, ile bajtów, SHA-256, architektura i wymagane cechy procesora (`Features` w /proc/cpuinfo). */
+    class Program(val version: String, val url: String, val size: Long, val sha256: String, val abi: String, val cpu: Set<String>)
+
+    /** Napis w językach interfejsu. */
+    class Text(private val texts: Map<String, String>) {
+        operator fun get(language: String): String = texts[language] ?: texts["en"] ?: texts.values.first()
+    }
+
+    enum class Type { SWITCH, CHOICE, LIST }
+
+    /** Ustawienie na ekranie Narzędzia; wartość: Boolean, id z [values] albo lista id. */
+    class Setting(val key: String, val type: Type, val name: Text, val summary: Text?, val values: List<Pair<String, Text>>, val default: Any) {
+        /** [value], jeśli pasuje do manifestu (po aktualizacji mogło zniknąć), inaczej domyślna; lista – w kolejności manifestu. */
+        fun valid(value: Any?): Any = when (type) {
+            Type.SWITCH -> value as? Boolean ?: default
+            Type.CHOICE -> values.firstOrNull { it.first == value }?.first ?: default
+            Type.LIST -> (value as? Collection<*>)?.let { on -> values.map { it.first }.filter { it in on } } ?: default
+        }
+    }
+
+    /** Pliki w folderze tools, bez powtórzeń. */
+    val files: List<String> = (libraries.map { it.source } + listOfNotNull(source)).distinct()
+
+    /** Pliki dla składni [language] w kolejności ładowania: biblioteki, potem [source]. */
+    fun files(language: String): List<String> = (libraries.filter { it.languages.isEmpty() || language in it.languages }.map { it.source } + listOfNotNull(source)).distinct()
+
+    /** Nazwa pliku ustawień projektu; null – narzędzie ich nie czyta. */
+    val projectFile: String? get() = if (project) "." + name.lowercase(Locale.ROOT) + "rc" else null
+
+    companion object {
+        const val MAX_TOOLS = 4
+        private const val MAX_LIBRARIES = 30
+        private const val MAX_SETTINGS = 20
+        private const val MAX_VALUES = 200
+        private const val MAX_TEXT = 80
+        private const val MAX_SUMMARY = 200
+        private val ID = Regex("[A-Za-z0-9][A-Za-z0-9_.+/@-]{0,59}")
+        /** Tworzy nazwę pliku ustawień, więc bez ukośników i odstępów. */
+        private val NAME = Regex("[A-Za-z0-9][A-Za-z0-9_-]{0,39}")
+        /** Programy tylko z wydań właściciela aplikacji: obce rozszerzenie nie podstawi własnego pliku wykonywalnego. */
+        private val PROGRAM_URL = Regex(Regex.escape(Config.PROGRAMS) + "[A-Za-z0-9_.-]+/releases/download/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
+        private val SHA256 = Regex("[0-9a-f]{64}")
+        private const val MAX_PROGRAM = 512L shl 20
+        /** Ten sam błąd co reszta manifestu. */
+        private fun bad(): Nothing = throw ExtensionError("manifest_bad", detail = "tools")
+
+        private fun <T> list(o: JSONObject, key: String, max: Int, item: (Any?) -> T): List<T> {
+            if (o.isNull(key)) return emptyList()
+            val a = o.opt(key) as? JSONArray ?: bad()
+            if (a.length() > max) bad()
+            return (0 until a.length()).map { item(a.opt(it)) }
+        }
+
+        private fun id(v: Any?): String = (v as? String)?.takeIf(ID::matches) ?: bad()
+        private fun languages(o: JSONObject, key: String) = list(o, key, MAX_VALUES, ::id).mapTo(LinkedHashSet()) { it.lowercase(Locale.ROOT) }
+        private fun flag(o: JSONObject, key: String) = !o.isNull(key) && (o.opt(key) as? Boolean ?: bad())
+
+        private fun text(v: Any?, max: Int): Text {
+            fun one(s: Any?) = ExtensionManifest.visible(s as? String ?: bad()).also { if (it.isEmpty() || it.length > max) bad() }
+            if (v !is JSONObject) return Text(mapOf("en" to one(v)))
+            return Text(v.keys().asSequence().associateWith { one(v.opt(it)) }.ifEmpty { bad() })
+        }
+
+        private fun setting(o: JSONObject): Setting {
+            val type = Type.values().firstOrNull { it.name.lowercase(Locale.ROOT) == o.opt("type") } ?: bad()
+            val values = list(o, "values", MAX_VALUES) { v -> (v as? JSONObject ?: bad()).let { id(it.opt("id")) to text(it.opt("name"), MAX_TEXT) } }
+            val ids = values.map { it.first }
+            if (ids.toSet().size != ids.size || ids.isEmpty() != (type == Type.SWITCH)) bad()
+            val default: Any = when (type) {
+                Type.SWITCH -> o.opt("default") as? Boolean ?: bad()
+                Type.CHOICE -> id(o.opt("default")).also { if (it !in ids) bad() }
+                Type.LIST -> list(o, "default", MAX_VALUES, ::id).toSet().let { on -> if (ids.containsAll(on)) ids.filter { it in on } else bad() }
+            }
+            return Setting(id(o.opt("key")), type, text(o.opt("name"), MAX_TEXT), if (o.isNull("summary")) null else text(o.opt("summary"), MAX_SUMMARY), values, default)
+        }
+
+        private fun program(o: JSONObject): Program {
+            val size = (o.opt("size") as? Number)?.toLong() ?: 0
+            if (size !in 1..MAX_PROGRAM) bad()
+            return Program(id(o.opt("version")), (o.opt("url") as? String)?.takeIf { PROGRAM_URL.matches(it) && ".." !in it } ?: bad(), size,
+                (o.opt("sha256") as? String)?.takeIf(SHA256::matches) ?: bad(), id(o.opt("abi")), list(o, "cpu", MAX_SETTINGS, ::id).toSet())
+        }
+
+        /** [file] sprawdza nazwę pliku. Rzuca [ExtensionError]. */
+        fun parse(o: JSONObject, file: (String) -> String): ExtensionTool {
+            val name = (o.opt("name") as? String)?.takeIf(NAME::matches) ?: bad()
+            fun source(e: JSONObject) = file(e.opt("source") as? String ?: bad())
+            val format = languages(o, "format"); val check = languages(o, "check")
+            val program = if (o.isNull("program")) null else program(o.opt("program") as? JSONObject ?: bad())
+            if (if (program == null) format.isEmpty() && check.isEmpty() else !o.isNull("source") || !o.isNull("libraries") || !o.isNull("project")) bad()
+            val settings = list(o, "settings", MAX_SETTINGS) { setting(it as? JSONObject ?: bad()) }
+            if (settings.distinctBy { it.key }.size != settings.size) bad()
+            return ExtensionTool(name, if (program == null) source(o) else null, format, check, flag(o, "project"),
+                list(o, "libraries", MAX_LIBRARIES) { e -> (e as? JSONObject ?: bad()).let { Library(source(it), languages(it, "for")) } }, settings, o, program)
+        }
+    }
+}

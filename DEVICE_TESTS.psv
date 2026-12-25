@@ -1,1 +1,4 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
+1|n|4.3|Bun|TEL: Rozszerzenie Bun (z ZIP-a): Ustawienia → Narzędzia → Bun pobiera 148 MB, pokazuje procent, po zatrzymaniu i ponownym dotknięciu kończy od tego miejsca, na końcu „Gotowy”
+2|n|4.3|Bun|TEL: „Sprawdź działanie” kończy się wynikiem „Wszystko działa” (podaj czasy z okna)
+3|n|4.3|Bun|„Usuń program” zwalnia miejsce i zostawia rozszerzenie; usunięcie rozszerzenia usuwa też program
