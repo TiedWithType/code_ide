@@ -22,3 +22,4 @@
 21|ok|4.2|NARZĘDZIA|TEL: pisanie w pliku JS z włączonymi ESLint i Prettier jest płynne, a formatowanie zwykłego pliku trwa chwilę
 22|ok|4.2|PROBLEMY|TEL: z otwartą klawiaturą ekranową pasek problemów i rząd podpowiedzi nie zasłaniają pisanej linii
 23|cl|4.2|PROBLEMY|ESLint 1.1: w pliku CSS podkreślone są puste reguły, nieznane właściwości i błędne wartości; Narzędzia → „Reguły CSS” wyłącza je pojedynczo
+24|-|4.2|NARZĘDZIA|TEL: przełączniki w Ustawienia → Narzędzia i w oknie z listą reguł przesuwają się płynnie, jak w pozostałych ustawieniach; po wyłączeniu narzędzia jego opcje szarzeją

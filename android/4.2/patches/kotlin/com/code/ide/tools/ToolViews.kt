@@ -71,17 +71,17 @@ object ToolViews {
             override fun getCount() = setting.values.size
             override fun item(i: Int): View {
                 val (id, name) = setting.values[i]
-                val sw = AppUi.switch(c).apply { isChecked = id in chosen; isClickable = false; isFocusable = false }
+                val sw = AppUi.switch(c).apply { isChecked = id in chosen; isClickable = false; isFocusable = false; tag = id }
                 return ListRows.row(c, null, name[language], id, sw).view.also(AppUi::applyFont)
             }
         })
         val b = android.app.AlertDialog.Builder(c).setTitle(title).setView(list).setNegativeButton(t(c, "generic_cancel"), null)
             .setPositiveButton(t(c, "generic_save")) { _, _ -> done(chosen.toList()) }
         AppUi.show(b)
-        list.setOnItemClickListener { _, _, i, _ ->
+        list.setOnItemClickListener { _, row, i, _ ->
             val id = setting.values[i].first
             if (!chosen.remove(id)) chosen.add(id)
-            (list.adapter as android.widget.BaseAdapter).notifyDataSetChanged()
+            row.findViewWithTag<android.widget.Switch>(id)?.isChecked = id in chosen   // ten sam widok, więc z animacją
         }
     }
 }

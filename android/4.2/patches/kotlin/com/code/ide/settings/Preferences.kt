@@ -50,6 +50,8 @@ class Preferences : Screen() {
     private lateinit var prefs: SharedPreferences
     private var page: String? = null
     private val dependents = ArrayList<Pair<String, View>>()
+    /** Narzędzia na ekranie (Tool.key) i odświeżenie ich wierszy. */
+    private val shownTools = LinkedHashMap<String, (Tools.Tool) -> Unit>()
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -65,7 +67,8 @@ class Preferences : Screen() {
             descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
         }
         showList()
-        if (page == APPEARANCE || page == TOOLS) Extensions.watch(this, ::rebuild)   // lista czcionek, narzędzia
+        if (page == APPEARANCE) Extensions.watch(this, ::rebuild)   // lista czcionek
+        if (page == TOOLS) Extensions.watch(this, ::refreshTools)
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
             WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
     }
@@ -78,6 +81,7 @@ class Preferences : Screen() {
     private fun rebuild() {
         list.removeAllViews()
         dependents.clear()
+        shownTools.clear()
         when (page) {
             APPEARANCE -> appearance()
             EDITOR -> editor()
@@ -219,40 +223,57 @@ class Preferences : Screen() {
         for (it in all) tool(it)
     }
 
-    private fun tool(tool: Tools.Tool) {
+    /** Wiersze zostają przy zmianie ustawień ([refreshTools]), więc przełączniki się animują. */
+    private fun tool(shown: Tools.Tool) {
+        var tool = shown
         val store = Extensions.store(this)
-        val e = tool.extension
+        val id = tool.extension.id
         list.addView(ListRows.header(this, tool.name))
-        val approved = e.approved(tool.name)
-        fun turn(on: Boolean) { store.setTool(e.id, tool.name, on); Extensions.changed(this) }
+        fun state() = if (tool.extension.approved(tool.name)) ToolViews.summary(this, tool.tool) else t("tool_waiting")
         val sw = AppUi.switch(this).apply { isChecked = tool.runs; isClickable = false; isFocusable = false }
-        row("extension", tool.name, if (approved) ToolViews.summary(this, tool.tool) else t("tool_waiting"), sw) {
-            if (tool.runs || approved) turn(!tool.runs)
-            else ToolViews.ask(this, tool.tool, e.manifest.name, e.manifest.author, changed = e.tool(tool.name).approved.isNotEmpty()) { turn(true) }
+        val main = row("extension", tool.name, state(), sw) {
+            val e = tool.extension
+            if (tool.runs || e.approved(tool.name)) store.setTool(id, tool.name, !tool.runs)
+            else ToolViews.ask(this, tool.tool, e.manifest.name, e.manifest.author, changed = e.tool(tool.name).approved.isNotEmpty()) {
+                store.setTool(id, tool.name, true)
+            }
         }
+        val refresh = arrayListOf({ sw.isChecked = tool.runs; main.sub.text = state() })
         val language = java.util.Locale.getDefault().language
         for (s in tool.tool.settings) {
             val name = s.name[language]
             val icon = when { s.type == ExtensionTool.Type.LIST -> "lines"; s.key == "indent" -> "indent"; s.key == "width" -> "wrap"; else -> "settings" }
-            fun save(value: Any) { store.setToolValue(e.id, tool.name, s.key, value); Extensions.changed(this) }
-            val value = tool.value(s)
-            val line = when (s.type) {
+            fun save(value: Any) = store.setToolValue(id, tool.name, s.key, value)
+            val line: ListRows.Row
+            when (s.type) {
                 ExtensionTool.Type.SWITCH -> {
-                    val box = AppUi.switch(this).apply { isChecked = value == true; isClickable = false; isFocusable = false }
-                    row(icon, name, s.summary?.get(language), box) { save(value != true) }
+                    val box = AppUi.switch(this).apply { isChecked = tool.value(s) == true; isClickable = false; isFocusable = false }
+                    line = row(icon, name, s.summary?.get(language), box) { save(tool.value(s) != true) }
+                    refresh.add { box.isChecked = tool.value(s) == true }
                 }
                 ExtensionTool.Type.CHOICE -> {
-                    val at = s.values.indexOfFirst { it.first == value }
-                    row(icon, name, s.values[at].second[language]) { AppUi.pick(this, name, s.values.map { it.second[language] }, at) { i -> save(s.values[i].first) } }
+                    fun at() = s.values.indexOfFirst { it.first == tool.value(s) }
+                    line = row(icon, name, s.values[at()].second[language]) { AppUi.pick(this, name, s.values.map { it.second[language] }, at()) { i -> save(s.values[i].first) } }
+                    refresh.add { line.sub.text = s.values[at()].second[language] }
                 }
                 ExtensionTool.Type.LIST -> {
-                    val on = (value as List<*>).filterIsInstance<String>()
-                    row(icon, name, t("tools_enabled", on.size)) { ToolViews.pickMany(this, name, s, language, on, ::save) }
+                    fun on() = (tool.value(s) as List<*>).filterIsInstance<String>()
+                    line = row(icon, name, t("tools_enabled", on().size)) { ToolViews.pickMany(this, name, s, language, on(), ::save) }
+                    refresh.add { line.sub.text = t("tools_enabled", on().size) }
                 }
             }
-            enable(line.view, tool.runs)
-            ListRows.dim(line.view, tool.runs)
+            fun dim() { enable(line.view, tool.runs); ListRows.dim(line.view, tool.runs) }
+            dim()
+            refresh.add(::dim)
         }
+        shownTools[tool.key] = { now -> tool = now; refresh.forEach { it() } }
+    }
+
+    /** Po zmianie w magazynie: te same narzędzia – nowy stan w tych samych wierszach, inne – ekran od nowa. */
+    private fun refreshTools() {
+        val all = Tools.all(this)
+        if (all.isEmpty() || all.map { it.key } != shownTools.keys.toList()) return rebuild()
+        for (it in all) shownTools[it.key]?.invoke(it)
     }
 
     private fun shortcuts() {
