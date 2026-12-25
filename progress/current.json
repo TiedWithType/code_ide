@@ -1,15 +1,17 @@
 {
  "last_commit": "25da750",
- "current_commit": "",
- "progress": 0,
+ "current_commit": "b92ccb7",
+ "progress": 100,
  "step_1": {
   "desc": "UPD-FILE: update.json w wydaniu; aplikacja sprawdza aktualizacje i opis także bez API GitHub (limit na adres IP)",
-  "done": false,
-  "source": "owner 2026-12-25"
+  "done": true,
+  "source": "owner 2026-12-25",
+  "evidence": "testy hosta (odmowa API → plik, update.json z apply.py → Release); prawdziwe pobranie pliku dopiero po wydaniu 4.1.1"
  },
  "step_2": {
   "desc": "UPD-NOTES: opis zainstalowanej wersji zapamiętany w telefonie",
-  "done": false,
-  "source": "owner 2026-12-25"
+  "done": true,
+  "source": "owner 2026-12-25",
+  "evidence": "Revyl, punkt 2: opis widoczny w trybie samolotowym (2026-12-25)"
  }
 }
