@@ -50,5 +50,11 @@
   "done": false,
   "release": "4.3",
   "source": "owner 2026-12-25"
+ },
+ "step_20": {
+  "desc": "TOOL-SET: osobna opcja Ustawienia → „Narzędzia” (decyzja właściciela 2026-12-25, wygląd jak na makiecie): tam trafiają wszystkie rozszerzenia z własnymi ustawieniami; opcja i pozycja „Problemy” widoczne tylko, gdy takie rozszerzenie jest zainstalowane; opcje Prettier/ESLint tylko dla zainstalowanych, ekran Rozszerzenia bez zmian; bez narzędzi zostaje „Formatuj JSON”",
+  "done": false,
+  "release": "4.3",
+  "source": "owner 2026-12-25"
  }
 }

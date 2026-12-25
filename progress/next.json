@@ -21,7 +21,7 @@
   "source": "owner 2026-12-25"
  },
  "step_4": {
-  "desc": "AC-LIST: jedna lista w EditorAssist: bloki i Emmet, potem słowa, potem słowa kluczowe, bez powtórzeń; do 8 pozycji, widoczne 4 i przewijanie; ikona rodzaju",
+  "desc": "AC-LIST: wariant B (wybór właściciela 2026-12-25): słowa i słowa kluczowe jako jeden rząd przewijany w bok nad klawiaturą, bez nagłówka; bloki i Emmet zostają na obecnej liście z podglądem; gdy pasują oba, rząd słów pod listą; bez powtórzeń, do 8 słów",
   "done": false,
   "release": "4.2",
   "source": "owner 2026-12-25"
