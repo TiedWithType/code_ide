@@ -25,7 +25,7 @@ import java.util.concurrent.Executors
 /**
  * Uruchamia skrypty narzędzi z rozszerzeń. Osobny WebView na aktywność ze stroną `assets/tools/host.html`, w niej osobny Web Worker na narzędzie.
  * Skrypt dostaje tylko zapytanie: bez interfejsu JS, plików i sieci – na każde żądanie strony odpowiada [Engine.answer]. Strona pilnuje limitu czasu,
- * a gdy sama nie odpowie, aplikacja zamyka silnik. Po [IDLE] bez pracy silnik znika i zwalnia pamięć.
+ * a gdy sama nie odpowie, aplikacja zamyka silnik. Po [IDLE] bez pracy silnik znika i zwalnia pamięć. Narzędzie z programem przejmuje [BunTool].
  */
 object ToolHost {
     const val MIN_WEBVIEW = EmmetBridge.MIN_WEBVIEW
@@ -48,6 +48,7 @@ object ToolHost {
 
     /** Woła [method] (`format`, `check`) z zapytaniem z [request] (poza wątkiem interfejsu); [done] zawsze raz, w wątku interfejsu. */
     fun run(a: Activity, t: Tools.Tool, method: String, language: String, limit: Long, request: () -> JSONObject, done: (Answer) -> Unit): Job {
+        if (t.tool.program != null) return BunTool.run(a, t, method, limit, request, done)
         val engine = if (a.isFinishing || a.isDestroyed) null else try { engine(a) } catch (e: Exception) { AppLog.e("CodeIDE", "ToolHost", e); null }
         if (engine == null || engine.outdated) {
             Ui.main.post { done(Answer(null, if (engine == null) "engine" else "webview")) }

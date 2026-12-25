@@ -1,6 +1,8 @@
 // Rozszerzenia: manifest, archiwum ZIP, walidacja, zależności. Uruchamianie: run_host_tests.sh (wołane z HostTests.main).
 package com.code.ide.compat
 
+import com.code.ide.tools.Bun
+import com.code.ide.tools.BunTool
 import com.code.ide.tools.Formatted
 import com.code.ide.tools.Problem
 import com.code.ide.tools.Programs
@@ -117,12 +119,15 @@ private fun toolTests() {
     fails("tools: brak skryptu", "file_missing", only(""""tools":[$TOOL]""", *files.drop(1).toTypedArray()), file = "tools/a.js")
     fails("tools: tylko pliki .js", "file_type", only(""""tools":[${TOOL.replace("a.js", "a.html")}]""", *files))
     programTests()
+    bunTests()
     problemTests()
 }
 
+private val BUN = """{"name":"Bun","program":{"version":"1.5.1","url":"https://github.com/TiedWithType/bun/releases/download/v1/bun.zip","size":74119122,"unpacked":147861016,"sha256":"${"a1".repeat(32)}","abi":"arm64-v8a","cpu":["atomics"]}}"""
+
 /** BUN-RUN: wpis z programem do pobrania zamiast skryptów, zgoda na jego adres i sumę, cechy procesora, sprzątanie. */
 private fun programTests() {
-    val entry = """{"name":"Bun","program":{"version":"1.5.1","url":"https://github.com/TiedWithType/bun/releases/download/v1/bun.zip","size":74119122,"unpacked":147861016,"sha256":"${"a1".repeat(32)}","abi":"arm64-v8a","cpu":["atomics"]}}"""
+    val entry = BUN
     val t = ExtensionManifest.parse(manifest(""""tools":[$entry]""")).tools.getValue("Bun")
     eq("program: manifest", listOf(t.program!!.version, t.program!!.size, t.program!!.unpacked, t.program!!.cpu, t.files, t.format), listOf("1.5.1", 74119122L, 147861016L, setOf("atomics"), emptyList<String>(), emptySet<String>()))
     for ((what, bad) in mapOf("obcy adres" to entry.replace("TiedWithType", "other"), "bez https" to entry.replace("https:", "http:"), "wyjście z adresu" to entry.replace("/v1/", "/../"), "suma" to entry.replace("a1a1", "A1a1"),
@@ -146,6 +151,51 @@ private fun programTests() {
     } finally { dir.deleteRecursively() }
 }
 
+/** BUN-RUN 2: argumenty, wyniki `lint`, `fmt` i `check`, tłumaczenia; odpowiedzi skopiowane z Buna 1.5.1. */
+private fun bunTests() {
+    val pl = mapOf("no-var" to "Użyj let", "no-undef" to "„$1” nie istnieje", "TS2339" to "Typ „$2” nie ma „$1”", "TS2554" to "Oczekiwano $1, a jest $2", "Unexpected token '$1'" to "Nieoczekiwane „$1”", "Unclosed block" to "Niezamknięty blok")
+    val dir = java.nio.file.Files.createTempDirectory("bun").toFile()
+    try {
+        val project = java.io.File(dir, "p/src").apply { mkdirs() }; val file = java.io.File(project, "a.ts")
+        val keep = java.io.File(dir, "p/node_modules/lib/i.js").apply { parentFile!!.mkdirs(); writeText("x") }
+        java.io.File(dir, "p/tsconfig.json").writeText("{}"); java.io.File(dir, "p/eslint.config.js").writeText("evil()"); java.io.File(dir, "p/.prettierrc").writeText("{}")
+        fun request(text: String, language: String, path: String? = file.path, own: Boolean = false, start: Int = 0, end: Int = 0) = org.json.JSONObject().put("path", path).put("text", text).put("name", "a").put("language", language)
+            .put("indent", "\t").put("tabSize", 4).put("start", start).put("end", end).put("settings", org.json.JSONObject().put("types", "all").put("rules", org.json.JSONArray(listOf("no-var", "no-undef"))).put("width", "100").put("indent", "editor").put("project", own))
+        var n = 0; var calls = ArrayList<List<String>>()
+        fun work() = java.io.File(dir, "work/${n++}").apply { mkdirs() }
+        fun check(r: org.json.JSONObject, lint: String, types: List<String> = listOf("")): List<String> {
+            calls = ArrayList(); var type = 0
+            val out = BunTool.check(r, work(), pl) { args, _, _ ->
+                synchronized(calls) { calls.add(args) }
+                if (args[0] == "check") Bun.Result(if (types[type] == "") 0 else 1, types[type++], 1) else Bun.Result(1, lint, 1)
+            }
+            return (0 until out.length()).map { out.getJSONObject(it) }.map { "${it.getInt("start")}-${it.getInt("end")} ${it.getString("severity")[0]} ${it.opt("rule")} ${it.getString("message")}" }
+        }
+        val text = "var a = b;\nc.d();\nf(1);\n"
+        val lint = """[{"messages":[{"ruleId":"no-var","severity":1,"message":"Unexpected var.","line":1,"column":1,"endLine":1,"endColumn":11},{"ruleId":"no-undef","severity":2,"message":"'b' is not defined.","line":1,"column":9,"endLine":1,"endColumn":10},
+            {"ruleId":"no-empty","severity":2,"message":"x","line":1,"column":1},{"ruleId":null,"severity":1,"message":"File ignored","line":1,"column":1}]}]"""
+        val types = "a.ts(2,3): error TS2339: Property 'd' does not exist on type '{ x: string; }'.\nb.ts(1,1): error TS2339: x\na.ts(3,1): error TS2554: Expected 2-3 arguments, but got 1.\na.ts(1,1): error TS2307: Cannot find module './b' or its type.\na.ts(1,1): error TS2580: Cannot find name 'process'.\n"
+        eq("bun: reguły i typy", check(request(text, "typescript"), lint, listOf(types)), listOf("0-10 w no-var Użyj let", "13-14 e TS2339 Typ „{ x: string; }” nie ma „d”", "18-19 e TS2554 Oczekiwano 2-3, a jest 1", "0-3 e TS2307 Cannot find module './b' or its type."))
+        eq("bun: plik bez ścieżki – bez typów", check(request(text, "javascript", null), lint), listOf("0-10 w no-var Użyj let", "8-9 e no-undef „b” nie istnieje"))
+        check("bun: konfiguracja projektu dopiero za zgodą", calls.single().let { "--no-script" in it && "--rule" in it && it.none { a -> dir.path in a } }) { "$calls" }
+        check(request(text, "javascript", own = true), lint)
+        check("bun: konfiguracja projektu za zgodą", calls.first { it[0] == "lint" }.let { "--rule" !in it && "--stdin-filename=${file.path}" in it }) { "$calls" }
+        eq("bun: błąd składni bez typów", listOf("typescript" to 6, "javascript" to 7).map { (l, column) -> check(request("a = 1 }", l), """[{"messages":[{"ruleId":null,"fatal":true,"severity":2,"message":"Parsing error: Unexpected token }","line":1,"column":$column}]}]""", listOf(types)) }, List(2) { listOf("6-7 e null Nieoczekiwane „}”") })
+        eq("bun: usunięte ustawienie tsconfig", check(request(text, "typescript"), """[{"messages":[]}]""", listOf("tsconfig.json(1,1): error TS5102: Option 'baseUrl' has been removed.\n\nnote: Stopped before type checking", types)).size, 3)
+        val config = org.json.JSONObject(java.io.File(dir, "work/${n - 1}/tsconfig.json").readText())
+        eq("bun: tsconfig kopii", listOf(config["extends"], config.getJSONObject("compilerOptions").isNull("baseUrl"), config.getJSONObject("compilerOptions")["noEmit"], config.getJSONArray("files").getString(0)),
+            listOf(java.io.File(dir, "p/tsconfig.json").path, true, true, dir.path + "/work/${n - 1}/types" + file.path))
+        com.code.ide.storage.AppSpace.delete(java.io.File(dir, "work"))
+        check("bun: sprzątanie kopii nie rusza projektu", keep.isFile && !java.io.File(dir, "work").exists() && project.list()!!.isEmpty())
+        fun format(r: org.json.JSONObject, code: Int = 0, error: String = ""): String { calls = ArrayList(); return BunTool.format(r, work(), pl) { args, _, input -> calls.add(args); Bun.Result(code, input!!.uppercase() + "\n", 1, error) }.toString() }
+        eq("bun: format", format(request("a{}", "css")), """{"text":"A{}\n"}""")
+        eq("bun: format – ustawienia aplikacji", calls.single(), listOf("fmt", "--no-script", "--stdin-filepath=file.css", "--no-config", "--no-editorconfig", "--print-width=100", "--use-tabs", "--tab-width=4", "--end-of-line=auto"))
+        eq("bun: format zaznaczenia", org.json.JSONObject(format(request("x\n  a\n    b\ny", "css", start = 5, end = 9)))["text"], "x\n  A\n    B\ny")
+        eq("bun: format – błąd", org.json.JSONObject(format(request("a {\n", "css"), 2, "error: Unclosed block\n    at file.css:1:3")).getJSONObject("error").let { listOf(it["code"], it["start"], it["message"]) }, listOf("syntax", 2, "Niezamknięty blok"))
+        eq("bun: opisy w manifeście", listOf("\"pl\":{\"a\":\"b\"}", "\"pl\":{\"a\":1}", "\"pl\":[]").map { m -> try { com.code.ide.extension.ExtensionTool.parse(org.json.JSONObject(BUN.dropLast(1) + ",\"messages\":{$m}}")) { it }.messages.toString() } catch (e: com.code.ide.extension.ExtensionError) { "bad" } }, listOf("{pl={a=b}}", "bad", "bad"))
+    } finally { com.code.ide.storage.AppSpace.delete(dir) }
+}
+
 /** Wynik `check` i `format`: przycinanie, łączenie, przesuwanie zakresów, kursor po formatowaniu. */
 private fun problemTests() {
     fun show(l: List<Problem>) = l.map { "${it.start}-${it.end} ${if (it.error) "E" else "W"} ${it.message}${it.rule?.let { r -> " [$r]" } ?: ""}" }
@@ -155,6 +205,7 @@ private fun problemTests() {
     val line = { at: Int -> at / 10 }
     eq("tools: błąd składni raz w linii", show(Problem.merge(listOf(listOf(p(12, 13), p(30, 31)), listOf(p(15, 16), p(2, 3, false, "r"), p(40, 41), p(41, 42)), listOf(p(13, 14, true, "r"))), line)),
         listOf("2-3 W m [r]", "12-13 E m", "13-14 E m [r]", "30-31 E m", "40-41 E m", "41-42 E m"))
+    eq("tools: ta sama reguła z dwóch narzędzi", show(Problem.merge(listOf(listOf(p(5, 9, false, "r")), listOf(p(5, 6, false, "r"), p(5, 6, false, "q"))), line)), listOf("5-9 W m [r]", "5-6 W m [q]"))
     fun shift(at: Int, before: Int, after: Int) = Problem.shift(listOf(p(10, 15)), at, before, after).map { it.start to it.end }
     eq("tools: zakres po zmianie tekstu", listOf(shift(2, 0, 3), shift(20, 1, 0), shift(12, 0, 2), shift(12, 2, 0), shift(8, 4, 0), shift(10, 5, 0), shift(10, 0, 1), shift(15, 0, 1)),
         listOf(listOf(13 to 18), listOf(10 to 15), listOf(10 to 17), listOf(10 to 13), listOf(), listOf(), listOf(11 to 16), listOf(10 to 15)))

@@ -52,12 +52,12 @@ object Tools {
         return null
     }
 
-    /** Zapytanie dla [t]; czyta plik ustawień projektu, więc poza wątkiem interfejsu. [start] = [end] – cały tekst. */
+    /** Zapytanie dla [t]; ścieżkę [path] dostaje tylko program, skrypty nie; czyta plik ustawień projektu, więc poza wątkiem interfejsu. [start] = [end] – cały tekst. */
     fun request(t: Tool, text: String, language: String, name: String, path: String?, indent: String, tabSize: Int, start: Int, end: Int): JSONObject {
         val settings = JSONObject()
         for (s in t.tool.settings) settings.put(s.key, t.value(s).let { if (it is Collection<*>) JSONArray(it) else it })
         val config = t.tool.projectFile?.let { config(path?.let(::File), it) }
-        return JSONObject().put("text", text).put("language", language).put("name", name).put("indent", indent).put("tabSize", tabSize)
+        return JSONObject().put("path", path.takeIf { t.tool.program != null }).put("text", text).put("language", language).put("name", name).put("indent", indent).put("tabSize", tabSize)
             .put("start", start).put("end", end).put("settings", settings).put("lang", Locale.getDefault().language)
             .put("config", config?.let { JSONObject().put("name", it.first).put("text", it.second) } ?: JSONObject.NULL)
     }

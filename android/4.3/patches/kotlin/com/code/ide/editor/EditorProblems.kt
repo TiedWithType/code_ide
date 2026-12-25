@@ -36,6 +36,8 @@ class EditorProblems(private val a: CodeActivity) {
     /** Narzędzia, które w tym dokumencie nie odpowiedziały; bez ponawiania przy każdym znaku. */
     private val failed = HashSet<String>()
     private var generation = 0
+    /** Programy sprawdzające starszy tekst; nowe sprawdzanie je kończy, skrypty zostają (zatrzymany worker ładowałby się od nowa). */
+    private val running = ArrayList<ToolHost.Job>()
     private var bar: Bar? = null
     private val pending = Runnable { check() }
 
@@ -60,13 +62,15 @@ class EditorProblems(private val a: CodeActivity) {
         schedule(TYPE_DELAY)
     }
 
+    private fun next(): Int { running.forEach { it.cancel() }; running.clear(); return ++generation }
+
     private fun schedule(delay: Long) {
-        generation++
+        next()
         Ui.main.removeCallbacks(pending)
         Ui.main.postDelayed(pending, delay)
     }
 
-    fun stop() { generation++; Ui.main.removeCallbacks(pending) }
+    fun stop() { next(); Ui.main.removeCallbacks(pending) }
 
     private fun check(asked: Boolean = false, done: (() -> Unit)? = null) {
         val d = a.compatDocument()
@@ -79,15 +83,15 @@ class EditorProblems(private val a: CodeActivity) {
             return show(emptyList())
         }
         Ui.main.removeCallbacks(pending)
-        val run = ++generation
+        val run = next()
         val at = d.textVersion()
         val text = editor.text.toString()
         val name = d.getName().orEmpty(); val path = if (d.isLocal()) d.getPath() else null
         val unit = a.tabCharacter; val tab = editor.tabSize
         val results = arrayOfNulls<List<Problem>>(tools.size)
         var left = tools.size
-        for ((i, tool) in tools.withIndex())
-            ToolHost.run(a, tool, "check", language, LIMIT, { Tools.request(tool, text, language, name, path, unit, tab, 0, 0) }) { r ->
+        for ((i, tool) in tools.withIndex()) {
+            val job = ToolHost.run(a, tool, "check", language, LIMIT, { Tools.request(tool, text, language, name, path, unit, tab, 0, 0) }) { r ->
                 results[i] = (r.value as? JSONArray)?.let { Problem.parse(it, text.length) }
                 if (results[i] != null) failed.remove(tool.key)
                 else if (r.error != "cancelled") {
@@ -99,6 +103,8 @@ class EditorProblems(private val a: CodeActivity) {
                 show(Problem.merge(results.filterNotNull(), ::line))
                 if (results.any { it != null }) done?.invoke()
             }
+            if (tool.tool.program != null) running.add(job)
+        }
     }
 
     private fun show(new: List<Problem>) {

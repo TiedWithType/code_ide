@@ -58,7 +58,9 @@ object AppSpace {
         return freed
     }
 
-    private fun delete(f: File): Long {
+    /** Usuwa plik albo folder; w dowiązania nie wchodzi (`File.deleteRecursively` by weszło). Zwraca zwolnione bajty. */
+    @JvmStatic
+    fun delete(f: File): Long {
         if (Files.isSymbolicLink(f.toPath())) { f.delete(); return 0 }
         var freed = 0L
         if (f.isDirectory) for (child in f.listFiles().orEmpty()) freed += delete(child)

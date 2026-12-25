@@ -12,7 +12,7 @@
 | [Base Syntax](syntax/base-syntax/) | 179 languages that were built in up to 3.3.0: Kotlin, Java, C, C++, C#, PHP, Go, Rust, SQL, Markdown, YAML… (needs 3.4.0) / 179 języków wbudowanych do 3.3.0 (od 3.4.0) |
 | [Prettier](tools/prettier/) | formats code and finds syntax errors: JavaScript, TypeScript, JSON, CSS, HTML, Vue, Markdown, YAML, GraphQL (needs 4.2) / formatuje kod i znajduje błędy składni (od 4.2) |
 | [ESLint](tools/eslint/) | finds mistakes in JavaScript, TypeScript and CSS while you type (needs 4.2) / znajduje błędy w JavaScript, TypeScript i CSS podczas pisania (od 4.2) |
-| [Bun](tools/bun/) | JavaScript and TypeScript runtime; 74 MB to download (needs 4.3, 64-bit ARMv8.1) / środowisko uruchomieniowe JavaScript i TypeScript; 74 MB do pobrania (od 4.3) |
+| [Bun](tools/bun/) | checks types in TypeScript and JavaScript, finds mistakes and formats 18 languages; 74 MB to download (needs 4.3, 64-bit ARMv8.1) / sprawdza typy w TypeScripcie i JavaScripcie, znajduje pomyłki i formatuje 18 języków; 74 MB do pobrania (od 4.3) |
 | [Template](template/) | placeholders of every kind – copy it to make your own extension (not in the browser) / wzór z wpisami zastępczymi (poza przeglądarką) |
 
 ## English
@@ -219,7 +219,7 @@ How the app checks a repository: it downloads `code_ide.crt` first and refuses i
 - `pack.bin` is only for the browser. To give someone a file to import, use **Export extension** in the app or make a ZIP of the folder.
 - If two repositories have an extension with the same name and author, the one higher on the list is offered. Turn a repository off with its switch to see the other one.
 
-The certificate shows who signed the extensions; Code IDE does not check what is in other people's extensions. Most extensions hold only colors, fonts, syntax rules and text. The exception are [tools](#tools--toolsjs): their scripts see the text of the file, but have no network and no other files. **Bun** is a program with the same permissions as Code IDE; the app downloads programs only from releases of the owner of Code IDE and checks their SHA-256.
+The certificate shows who signed the extensions; Code IDE does not check what is in other people's extensions. Most extensions hold only colors, fonts, syntax rules and text. The exception are [tools](#tools--toolsjs): their scripts see the text of the file, but have no network and no other files. **Bun** is a program with the same permissions as Code IDE; the app downloads programs only from releases of the owner of Code IDE and checks their SHA-256. Its **Project settings** option is off, because the ESLint and Prettier configuration of a project can run its own code.
 
 ### About these extensions
 - **Prettier**: official Prettier 3.10.3 (MIT), unchanged. **ESLint**: official ESLint 10.17.0 and typescript-eslint 8.77.0 (MIT) and @eslint/css 2.0.1 (Apache-2.0), with their own rules only; SCSS and Less are not checked by it. Sources of the adapters and the build: [`android/tools`](../android/tools/).

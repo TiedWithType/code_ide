@@ -24,7 +24,8 @@ class Problem(var start: Int, var end: Int, val error: Boolean, val message: Str
         }
 
         /**
-         * Wyniki kilku narzędzi razem, od początku pliku. Błąd składni (bez reguły) zgłasza zwykle każde z nich: w jednej linii zostaje pierwszy.
+         * Wyniki kilku narzędzi razem, od początku pliku. Błąd składni (bez reguły) zgłasza zwykle każde z nich: w jednej linii zostaje pierwszy;
+         * ta sama reguła w tym samym miejscu (ESLint i Bun) – raz.
          * [line] – numer linii dla miejsca w tekście.
          */
         fun merge(all: List<List<Problem>>, line: (Int) -> Int): List<Problem> {
@@ -33,7 +34,7 @@ class Problem(var start: Int, var end: Int, val error: Boolean, val message: Str
                 val own = list.filter { it.rule != null || !it.error || line(it.start) !in syntax }
                 own.filter { it.rule == null && it.error }.mapTo(syntax) { line(it.start) }
                 own
-            }.sortedWith(compareBy({ it.start }, { !it.error })).take(MAX)
+            }.sortedWith(compareBy({ it.start }, { !it.error })).distinctBy { if (it.rule == null) it else it.start to it.rule }.take(MAX)
         }
 
         /** Zakresy po zmianie [before] znaków od [at] na [after] innych; zmieniony na granicy albo szerzej niż w środku – odpada. */

@@ -27,7 +27,7 @@ object ToolViews {
 
     /** „Formatowanie”, „Sprawdzanie składni” albo oba naraz – opis przełącznika narzędzia. */
     fun summary(c: Context, tool: ExtensionTool): String =
-        t(c, if (tool.check.isEmpty() && tool.format.isEmpty()) "tool_program_off" else if (tool.check.isEmpty()) "tool_format" else if (tool.format.isEmpty()) "tool_check" else "tool_both")
+        t(c, if (tool.program != null) "tools_summary" else if (tool.check.isEmpty()) "tool_format" else if (tool.format.isEmpty()) "tool_check" else "tool_both")
 
     /** Karty narzędzi w oknie; zwraca kartę ostrzeżenia dla [warn] (po ułożeniu okna). */
     fun add(list: LinearLayout, tools: Collection<ExtensionTool>): View {

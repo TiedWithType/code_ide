@@ -30,7 +30,8 @@ object FormatAction {
 
     private fun document(a: CodeActivity) = a.compatDocument()
 
-    private fun tool(a: CodeActivity, d: Document) = Tools.formatters(a, Tools.language(d, a)).firstOrNull { it.runs }
+    /** Gdy pasuje kilka, najpierw skrypt (Prettier), potem program (Bun). */
+    private fun tool(a: CodeActivity, d: Document) = Tools.formatters(a, Tools.language(d, a)).filter { it.runs }.minByOrNull { if (it.tool.program == null) 0 else 1 }
 
     /** Czym sformatuje „Formatuj”: nazwa narzędzia albo null. */
     fun by(a: CodeActivity): String? = document(a)?.let { d -> tool(a, d)?.name ?: if (json(a, d)) "JSON" else null }

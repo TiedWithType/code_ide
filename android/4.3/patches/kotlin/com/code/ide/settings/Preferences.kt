@@ -233,7 +233,6 @@ class Preferences : Screen() {
         val store = Extensions.store(this)
         val id = tool.extension.id
         list.addView(ListRows.header(this, tool.name))
-        tool.tool.program?.let { return program(shown, it) }
         fun state() = if (tool.extension.approved(tool.name)) ToolViews.summary(this, tool.tool) else t("tool_waiting")
         val sw = AppUi.switch(this).apply { isChecked = tool.runs; isClickable = false; isFocusable = false }
         val main = row("extension", tool.name, state(), sw) {
@@ -271,13 +270,8 @@ class Preferences : Screen() {
             dim()
             refresh.add(::dim)
         }
+        tool.tool.program?.let { p -> row("speed", t("program_test"), tool.name + " " + p.version + " · " + Programs.size(this, p.unpacked)) { testProgram(tool.name, p) } }
         shownTools[tool.key] = { now -> tool = now; refresh.forEach { it() } }
-    }
-
-    /** Program instaluje się z rozszerzeniem, więc zostaje próba działania. */
-    private fun program(tool: Tools.Tool, p: ExtensionTool.Program) {
-        shownTools[tool.key] = {}
-        row("speed", t("program_test"), tool.name + " " + p.version + " · " + Programs.size(this, p.unpacked)) { testProgram(tool.name, p) }
     }
 
     /** Próba na przykładowych plikach w osobnym wątku; wynik w oknie. */

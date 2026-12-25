@@ -45,6 +45,7 @@ K/tools/ToolHost.kt|4.2: osobny WebView z assets/tools/host.html, Web Worker na 
 K/tools/Tools.kt|4.2: narzędzia włączonych rozszerzeń dla składni, ustawienia, .<nazwa>rc projektu, zapytanie do skryptu
 K/tools/Problem.kt|4.2: Problem i Formatted (najmniejsza zmiana tekstu, caret); test hosta Extensions
 K/tools/Programs.kt|4.3: program narzędzia w trakcie instalacji rozszerzenia (Range, SHA-256, ZIP, próba --version), procesor, usuwanie; no_backup/programs
+K/tools/BunTool.kt|4.3: check (lint + typy w kopii cache/bun-check, fmt dla reszty składni) i format Buna, wyniki, opisy z messages; test hosta bunTests
 K/tools/Bun.kt|4.3: uruchamianie Buna: linker64, lib/<abi>/libbun.so (apply.py launcher), dowiązania bin/, preload, selfTest
 K/tools/ToolViews.kt|4.2: „Uruchamia skrypty”, opis i zgoda na narzędzie
 K/extension/ExtensionTool.kt|4.2: wpis tools manifestu: skrypty, składnie, ustawienia (switch, choice, list), limity

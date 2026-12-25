@@ -1,0 +1,348 @@
+package com.code.ide.tools
+
+import android.content.Context
+import com.code.ide.storage.AppSpace
+import com.code.ide.ui.Ui
+import com.code.ide.util.AppLog
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
+import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
+
+/**
+ * Sprawdzanie i formatowanie Bunem; zapytanie i odpowiedź jak w skryptach narzędzi (android/tools/src/tool.ts).
+ * `lint` i `fmt` dostają tekst przez stdin. `check` czyta tylko pliki, więc niezapisany tekst trafia do kopii w pamięci podręcznej aplikacji
+ * ([types]), a importy prowadzą do prawdziwego projektu; w folderze użytkownika nic nie powstaje.
+ * Konfiguracja ESLint i Prettiera projektu może uruchamiać kod, dlatego czytana jest dopiero po włączeniu ustawienia `project`.
+ */
+object BunTool {
+    /** Uruchamia Buna: argumenty, folder, wejście. */
+    internal fun interface Exec { fun run(args: List<String>, dir: File, input: String?): Bun.Result }
+
+    private class Work(val done: (ToolHost.Answer) -> Unit) : ToolHost.Job, Runnable {
+        private val processes = ArrayList<Process>()
+        var why = ""
+            private set
+
+        @Synchronized fun add(p: Process) { processes.add(p); if (why.isNotEmpty()) p.destroyForcibly() }
+        @Synchronized private fun stop(reason: String) { if (why.isEmpty()) { why = reason; processes.forEach { it.destroyForcibly() } } }
+        /** Limit czasu. */
+        override fun run() = stop("timeout")
+        override fun cancel() = stop("cancelled")
+    }
+
+    private val threads = Executors.newCachedThreadPool { Thread(it, "bun-tool").apply { isDaemon = true } }
+    private val number = AtomicInteger()
+
+    fun run(context: Context, t: Tools.Tool, method: String, limit: Long, request: () -> JSONObject, done: (ToolHost.Answer) -> Unit): ToolHost.Job {
+        val c = context.applicationContext
+        val work = Work(done)
+        Ui.main.postDelayed(work, limit)
+        threads.execute {
+            val folder = File(c.cacheDir, "bun-check")
+            val n = number.incrementAndGet()
+            if (n == 1) AppSpace.delete(folder)   // po zabitej aplikacji; w kopii są dowiązania do node_modules projektu
+            val dir = File(folder, n.toString())
+            val value = try {
+                dir.mkdirs()
+                val program = t.tool.program ?: throw IOException()
+                val exec = Exec { args, at, input -> Bun.finish(Bun.start(c, Programs.file(c, program), args, at, merge = false).also(work::add), input) }
+                val r = request()
+                if (path(r)?.startsWith(c.cacheDir) == true) r.remove("path")   // kopia pliku z innej aplikacji: bez projektu obok
+                val messages = t.tool.messages[r.optString("lang")].orEmpty()
+                if (method == "format") format(r, dir, messages, exec) else check(r, dir, messages, exec)
+            } catch (e: Exception) { if (work.why.isEmpty()) AppLog.w("CodeIDE", "BunTool", e); null } finally { AppSpace.delete(dir) }
+            Ui.main.post {
+                Ui.main.removeCallbacks(work)
+                done(if (value == null || work.why.isNotEmpty()) ToolHost.Answer(null, work.why.ifEmpty { "script" }) else ToolHost.Answer(value))
+            }
+        }
+        return work
+    }
+
+    private val SCRIPT = setOf("javascript", "jsx", "tsx", "typescript")
+    private val EXTENSIONS = mapOf("javascript" to "js", "typescript" to "ts", "markdown" to "md", "css-plus" to "pcss")
+
+    /** Nazwa, po której Bun rozpozna składnię; prawdziwa tylko wtedy, gdy zmienia wynik. */
+    private fun fileName(r: JSONObject): String {
+        val name = r.optString("name"); val language = r.optString("language")
+        if (language == "json" && name in setOf("package.json", "package-lock.json", "composer.json")) return name
+        val end = if (language in SCRIPT) Regex("(\\.d)?\\.[cm]?[jt]s$").find(name)?.value?.takeIf { (it.endsWith("ts")) == (language == "typescript") && language in setOf("javascript", "typescript") } else null
+        return "file" + (end ?: "." + (EXTENSIONS[language] ?: language))
+    }
+
+    // --- ustawienia projektu -------------------------------------------------------------------------------------
+
+    private val LINT_CONFIG = Regex("eslint\\.config\\.[cm]?[jt]s|\\.eslintrc(\\..+)?|\\.oxlintrc\\.jsonc?|oxlint\\.config\\.ts")
+    private val FMT_CONFIG = Regex("prettier\\.config\\.[cm]?[jt]s|\\.prettierrc(\\..+)?|\\.oxfmtrc\\.jsonc?|\\.editorconfig")
+    private const val MAX_PARENTS = 20
+
+    private fun parents(file: File) = generateSequence(file.absoluteFile.parentFile) { it.parentFile }.take(MAX_PARENTS)
+
+    /** Plik, którego ustawień projektu użyć: włączone ustawienie i konfiguracja w folderze pliku albo wyżej. */
+    private fun project(r: JSONObject, config: Regex, key: String): File? {
+        if (r.optJSONObject("settings")?.optBoolean("project") != true) return null
+        val file = path(r) ?: return null
+        return file.takeIf { parents(it).any { d -> d.list().orEmpty().any(config::matches) || File(d, "package.json").let { p -> p.isFile && p.length() < 1 shl 20 && "\"$key\"" in p.readText() } } }
+    }
+
+    private fun path(r: JSONObject): File? = (r.opt("path") as? String)?.let(::File)
+
+    // --- formatowanie --------------------------------------------------------------------------------------------
+
+    /** Część tych plików formatuje sam Bun; w innych zaznaczone linie idą jako osobny tekst. */
+    private val RANGES = SCRIPT + setOf("json", "jsonc", "json5", "graphql")
+    private val FMT_ERROR = Regex("error: (.*)\\n\\s+at .*:(\\d+):(\\d+)\\s*$")
+
+    internal fun format(r: JSONObject, dir: File, messages: Map<String, String>, exec: Exec): JSONObject {
+        val text = r.getString("text"); val start = r.optInt("start"); val end = r.optInt("end")
+        if (start >= end) return fmt(r, text, dir, messages, exec)
+        if (r.optString("language") in RANGES) return fmt(r, text, dir, messages, exec, listOf("--range-start=$start", "--range-end=$end"))
+        return lines(r, text, start, end) { fmt(r, it, dir, messages, exec) }
+    }
+
+    private fun fmt(r: JSONObject, text: String, dir: File, messages: Map<String, String>, exec: Exec, more: List<String> = emptyList()): JSONObject {
+        val project = project(r, FMT_CONFIG, "prettier")
+        val settings = r.optJSONObject("settings") ?: JSONObject()
+        val own = if (project != null) emptyList() else {
+            val unit = when (val i = settings.optString("indent")) { "tab" -> "\t"; "2", "4" -> " ".repeat(i.toInt()); else -> r.optString("indent") }
+            listOf("--no-config", "--no-editorconfig", "--print-width=" + (settings.optString("width").toIntOrNull()?.takeIf { it > 0 } ?: 80)) +
+                if (unit.startsWith("\t")) listOf("--use-tabs", "--tab-width=" + r.optInt("tabSize", 4)) else listOf("--tab-width=" + unit.length.coerceAtLeast(1))
+        }
+        val eol = if (project != null) emptyList() else listOf("--end-of-line=auto")
+        val out = exec.run(listOf("fmt", "--no-script", "--stdin-filepath=" + (project?.path ?: fileName(r))) + own + eol + more, project?.parentFile ?: dir, text)
+        if (out.code == 0) return JSONObject().put("text", out.output)
+        val e = FMT_ERROR.find(out.error.trimEnd())
+        val error = JSONObject()
+        if (e != null) error.put("code", "syntax").put("message", translate(messages, null, e.groupValues[1])).put("start", offset(text, e.groupValues[2].toInt(), e.groupValues[3].toInt() - 1))
+        else error.put("code", "other").put("message", reason(out) ?: throw IOException("fmt ${out.code}"))
+        return JSONObject().put("error", error)
+    }
+
+    private fun reason(r: Bun.Result) = (r.error + "\n" + r.output).lineSequence().firstOrNull { it.startsWith("error: ") }?.substring(7)?.trim()?.takeIf { it.isNotEmpty() }
+
+    /** Całe linie zaznaczenia bez wspólnego wcięcia, sformatowane przez [format] i wcięte z powrotem. */
+    private fun lines(r: JSONObject, text: String, from: Int, to: Int, format: (String) -> JSONObject): JSONObject {
+        val no = JSONObject().put("error", JSONObject().put("code", "selection").put("message", ""))
+        val start = text.lastIndexOf('\n', from - 1) + 1
+        val last = if (to > start && text[to - 1] == '\n') to - 1 else to
+        val end = text.indexOf('\n', last).let { if (it < 0) text.length else it }
+        val part = text.substring(start, end)
+        // zawartość tych znaczników zmieniłaby się razem z wcięciem, a część komponentu nie jest komponentem
+        if (r.optString("language") in setOf("vue", "svelte") || Regex("<(pre|textarea|script|style)\\b", RegexOption.IGNORE_CASE).containsMatchIn(part)) return no
+        val rows = part.split('\n').filter { it.isNotBlank() }
+        if (rows.isEmpty()) return JSONObject().put("text", text)
+        val base = rows.map { row -> row.takeWhile { it == ' ' || it == '\t' } }.reduce { a, b -> a.commonPrefixWith(b) }
+        val out = format(part.split('\n').joinToString("\n") { if (it.startsWith(base)) it.substring(base.length) else it.trimStart() }).opt("text") as? String ?: return no
+        val new = out.trimEnd('\r', '\n').split('\n').joinToString("\n") { if (it.isEmpty() || it == "\r") it else base + it }
+        return JSONObject().put("text", text.substring(0, start) + new + (if (part.endsWith("\r")) "\r" else "") + text.substring(end))
+    }
+
+    // --- sprawdzanie ---------------------------------------------------------------------------------------------
+
+    internal class Found(val start: Int, val end: Int, val error: Boolean, val message: String, val rule: String?)
+
+    internal fun check(r: JSONObject, dir: File, messages: Map<String, String>, exec: Exec): JSONArray {
+        val text = r.getString("text"); val language = r.optString("language")
+        if (language !in SCRIPT) {
+            val e = fmt(JSONObject(r.toString()).apply { optJSONObject("settings")?.remove("project") }, text, dir, messages, exec).optJSONObject("error") ?: return JSONArray()
+            if (!e.has("start")) throw IOException("fmt")
+            val (a, b) = word(text, e.getInt("start"))
+            return json(listOf(Found(a, b, true, e.getString("message"), null)))
+        }
+        val js = language == "javascript" || language == "jsx"
+        val file = path(r)
+        val wanted = r.optJSONObject("settings")?.optString("types") ?: ""
+        val types = if (file == null || wanted == "off" || js && wanted == "ts") null
+            else threads.submit<List<Found>?> { try { types(text, file, js, dir, messages, exec) } catch (e: IOException) { null } }
+        val lint = lint(r, text, language, dir, messages, exec)
+        val found = types?.get()
+        // błąd składni: typy podałyby go drugi raz, a reszta wyników nie ma znaczenia
+        if (found == null || lint.any { it.error && it.rule == null }) return json(lint)
+        val kept = lint.filter { it.rule !in TYPED }
+        val errors = kept.filter { it.error }.mapTo(HashSet()) { it.start }
+        return json(kept + found.filter { it.start !in errors })
+    }
+
+    private fun json(found: List<Found>) = JSONArray().apply {
+        for (f in found.take(Problem.MAX)) put(JSONObject().put("start", f.start).put("end", f.end).put("severity", if (f.error) "error" else "warning").put("message", f.message).put("rule", f.rule))
+    }
+
+    /** Prawie na pewno pomyłka; inne reguły dają ostrzeżenie (jak w android/tools/src/eslint.ts). */
+    private val ERRORS = setOf("constructor-super", "getter-return", "no-const-assign", "no-dupe-args", "no-dupe-class-members", "no-dupe-keys", "no-func-assign", "no-import-assign",
+        "no-invalid-regexp", "no-obj-calls", "no-redeclare", "no-setter-return", "no-this-before-super", "no-undef", "no-unsafe-optional-chaining", "use-isnan", "valid-typeof")
+    /** To samo dokładniej sprawdzają typy. */
+    private val TYPED = setOf("no-undef", "no-redeclare", "no-dupe-class-members")
+
+    /** Skrypty strony dzielą nazwy, więc nieużywane liczą się tylko wewnątrz funkcji. */
+    internal fun isScript(text: String, name: String, language: String) = language == "javascript" && !Regex("\\.[cm]js$", RegexOption.IGNORE_CASE).containsMatchIn(name) &&
+        !Regex("^\\s*(import\\b\\s*[\\w\${*'\"]|export\\b)", RegexOption.MULTILINE).containsMatchIn(text) && !Regex("\\bmodule\\.exports\\b|\\bexports\\.\\w|\\brequire\\s*\\(").containsMatchIn(text)
+
+    private fun rules(picked: List<String>, ts: Boolean, script: Boolean): List<String> = picked.filter { !ts || it !in TYPED }.flatMap { id ->
+        val level = if (id in ERRORS) "error" else "warn"
+        val (name, options) = when (id) {
+            "no-unused-vars" -> (if (ts) "@typescript-eslint/$id" else id) to """{"vars":"${if (script) "local" else "all"}","args":"after-used","caughtErrors":"none","ignoreRestSiblings":true,"varsIgnorePattern":"^(_|React$)","argsIgnorePattern":"^_"}"""
+            "no-redeclare" -> id to """{"builtinGlobals":false}"""
+            "no-empty" -> id to """{"allowEmptyCatch":true}"""
+            "eqeqeq" -> id to """"always",{"null":"ignore"}"""
+            "prefer-const" -> id to """{"destructuring":"all"}"""
+            "no-constant-condition" -> id to """{"checkLoops":"allExceptWhileTrue"}"""
+            else -> id to ""
+        }
+        listOf("--rule", "$name: [\"$level\"" + (if (options.isEmpty()) "" else ",$options") + "]")
+    }
+
+    private fun lint(r: JSONObject, text: String, language: String, dir: File, messages: Map<String, String>, exec: Exec): List<Found> {
+        val ts = language == "typescript" || language == "tsx"
+        val project = project(r, LINT_CONFIG, "eslintConfig")
+        val picked = r.optJSONObject("settings")?.optJSONArray("rules")?.let { a -> (0 until a.length()).map(a::getString) }.orEmpty()
+        fun run(script: Boolean): List<Found> {
+            val own = if (project != null) emptyList() else rules(picked, ts, script) + if (script) listOf("--parser-options", "sourceType:script") else emptyList()
+            val out = exec.run(listOf("lint", "--no-script", "-f", "json", "--stdin", "--stdin-filename=" + (project?.path ?: fileName(r))) + own, project?.parentFile ?: dir, text)
+            val list = try { JSONArray(out.output).optJSONObject(0)?.optJSONArray("messages") } catch (e: JSONException) { null }
+            if (list == null) {
+                // zepsuta konfiguracja projektu: powód zamiast ciszy
+                if (project == null) throw IOException("lint ${out.code}")
+                return listOf(Found(0, 0, false, reason(out) ?: throw IOException("lint ${out.code}"), "config"))
+            }
+            return lintResults(list, text, ts, if (project == null) picked.toSet() else null, messages)
+        }
+        val script = isScript(text, r.optString("name"), language)
+        val first = run(script)
+        if (!script || project != null || first.none { it.error && it.rule == null }) return first
+        return run(false).takeIf { again -> again.none { it.error && it.rule == null } } ?: first   // np. await poza funkcją
+    }
+
+    /** Wynik `lint -f json`; [picked] – reguły do pokazania, null = wszystkie (z ustawień projektu). */
+    internal fun lintResults(list: JSONArray, text: String, ts: Boolean, picked: Set<String>?, messages: Map<String, String>): List<Found> = (0 until list.length()).mapNotNull { i ->
+        val m = list.getJSONObject(i)
+        val fatal = m.optBoolean("fatal")
+        val rule = (m.opt("ruleId") as? String)?.let { if (picked == null) it else it.removePrefix("@typescript-eslint/") }
+        if (!fatal && (rule == null || picked != null && rule !in picked)) return@mapNotNull null
+        // parser TypeScript liczy kolumny błędu składni od zera
+        var start = offset(text, m.optInt("line", 1), m.optInt("column", 1) - if (fatal && ts) 0 else 1)
+        var end = if (m.isNull("endLine")) start else offset(text, m.optInt("endLine"), m.optInt("endColumn", 1) - 1)
+        val eol = (start until end).firstOrNull { text[it] == '\n' || text[it] == '\r' }
+        if (eol != null) end = eol   // cała funkcja albo blok: tylko pierwsza linia
+        if (end <= start) word(text, start).let { start = it.first; end = it.second }
+        val message = m.optString("message").removePrefix("Parsing error: ").substringBefore(" Allowed unused ")
+        Found(start, end, fatal || m.optInt("severity") == 2, translate(messages, rule?.removePrefix("@typescript-eslint/"), if (fatal) TOKEN.replace(message) { "Unexpected token '${it.groupValues[1]}'" } else message), rule)
+    }
+
+    private val TOKEN = Regex("^Unexpected token ([^'].*)$")
+
+    // --- typy ----------------------------------------------------------------------------------------------------
+
+    /** Brak opisu środowiska (Node, Bun, JSX, jQuery, DOM w ustawieniach) i składnia TypeScriptu w JS, a nie błąd w kodzie. */
+    private val ENVIRONMENT = setOf(2580, 2581, 2582, 2584, 2591, 2592, 2593, 2867, 2868, 2874, 2875, 2882, 6142, 7026, 17004)
+    private val NODE_NAMES = setOf("exports", "module", "require", "__dirname", "__filename", "define")
+    private val MODULE = setOf(2307, 2792, 7016)
+    private val CODE_FILE = Regex("(^|/)[^/.]+$|\\.[cm]?[jt]sx?$")
+    /** `Option 'x' has been removed`: takie ustawienie zatrzymuje całe sprawdzanie. */
+    private val OPTION = Regex("error TS5\\d\\d\\d: .*?Option '(\\w+)")
+
+    /**
+     * Błędy typów [text] zamiast treści [file]. Kopia leży w [dir] pod tą samą ścieżką, a `rootDirs` łączy ją z dyskiem, więc `./x` i `../x` prowadzą do
+     * projektu; paczki – przez dowiązania do jego node_modules. null = nie dało się sprawdzić.
+     */
+    internal fun types(text: String, file: File, js: Boolean, dir: File, messages: Map<String, String>, exec: Exec): List<Found>? {
+        val folder = file.absoluteFile.parentFile ?: return null
+        val copy = File(dir, "types" + folder.path).apply { mkdirs() }
+        File(copy, file.name).writeText(text)
+        val modules = parents(file).filter { File(it, "node_modules").isDirectory }.toList()
+        for (p in modules) try { Files.createSymbolicLink(File(dir, "types" + File(p, "node_modules").path).toPath(), File(p, "node_modules").toPath()) } catch (e: IOException) { }
+        val project = parents(file).firstNotNullOfOrNull { d -> listOf("tsconfig.json", "jsconfig.json").map { File(d, it) }.firstOrNull { it.isFile } }
+        val config = File(dir, "tsconfig.json")
+        val removed = LinkedHashSet<String>()
+        for (attempt in 1..3) {
+            config.writeText(config(File(copy, file.name), File(dir, "types"), project, js, removed).toString())
+            val out = exec.run(listOf("check", "--no-pretty", "--no-script", "--all", "-p", config.path), copy, null)
+            if (out.code !in 0..2) return null
+            if ("\nnote: Stopped before type checking" !in "\n" + out.output + "\n" + out.error) return typeResults(out.output, text, file, js, modules.isNotEmpty(), messages)
+            val more = OPTION.findAll(out.output).map { it.groupValues[1] }.toList() + if ("error TS2688" in out.output) listOf("types") else emptyList()
+            if (!removed.addAll(more)) return typeResults(out.output, text, file, js, modules.isNotEmpty(), messages).takeIf { it.isNotEmpty() }
+        }
+        return null
+    }
+
+    /** [removed] – ustawienia projektu, których Bun już nie zna: wracają do domyślnych. */
+    internal fun config(copy: File, root: File, project: File?, js: Boolean, removed: Set<String>): JSONObject {
+        val o = JSONObject()
+        if (project == null) o.put("strict", !js).put("target", "esnext").put("module", "esnext").put("moduleResolution", "bundler").put("jsx", "preserve")
+            .put("lib", JSONArray(listOf("esnext", "dom", "dom.iterable"))).put("types", JSONArray(listOf("*"))).put("allowImportingTsExtensions", true).put("resolveJsonModule", true)
+        for (key in removed) if (key == "types") o.put(key, JSONArray(listOf("*"))) else o.put(key, JSONObject.NULL)
+        for (key in listOf("baseUrl", "outDir", "outFile", "declaration", "declarationMap", "emitDeclarationOnly", "tsBuildInfoFile")) o.put(key, JSONObject.NULL)
+        o.put("rootDirs", JSONArray(listOf("/", root.path))).put("rootDir", "/").put("noEmit", true).put("composite", false).put("incremental", false).put("skipLibCheck", true)
+        if (js) o.put("allowJs", true).put("checkJs", true).put("strict", false).put("noImplicitAny", false)
+        return JSONObject().apply { if (project != null) put("extends", project.path) }.put("compilerOptions", o)
+            .put("files", JSONArray(listOf(copy.path))).put("include", JSONArray()).put("references", JSONArray())
+    }
+
+    /** Wynik `check --no-pretty`: linie `plik(1,2): error TS2339: opis`, pod nimi wcięte szczegóły. Zostają błędy tego pliku. */
+    internal fun typeResults(output: String, text: String, file: File, js: Boolean, modules: Boolean, messages: Map<String, String>): List<Found> {
+        val own = Regex("^" + Regex.escape(file.name) + "\\((\\d+),(\\d+)\\): error TS(\\d+): (.*)$")
+        val rows = output.lines()
+        val out = ArrayList<Found>()
+        for ((i, row) in rows.withIndex()) {
+            val m = own.find(row) ?: continue
+            val code = m.groupValues[3].toInt(); val message = m.groupValues[4]
+            val name = PART.find(message)?.groupValues?.get(1).orEmpty().trim('"')
+            if (code in ENVIRONMENT || code == 2304 && name in NODE_NAMES || js && (code < 2000 || code in 8000..8999) || code in MODULE && !missing(name, file, modules)) continue
+            val at = offset(text, m.groupValues[1].toInt(), m.groupValues[2].toInt() - 1)
+            val (start, end) = word(text, at)
+            val first = translate(messages, "TS$code", message)
+            // najgłębszy szczegół mówi, co naprawdę nie pasuje
+            val detail = rows.subList(i + 1, rows.size).takeWhile { it.startsWith("  ") }.lastOrNull()?.trim()
+            val more = detail?.let { translate(messages, null, it) }?.takeIf { messages.isEmpty() || it != detail }
+            out.add(Found(start, end, !js, listOfNotNull(first, more).joinToString(if (first.endsWith(".")) " " else ". "), "TS$code"))
+            if (out.size >= Problem.MAX) break
+        }
+        return out
+    }
+
+    /** Czy [name] z importu naprawdę nie istnieje: style, obrazy i paczki projektu bez node_modules to nie błąd. */
+    private fun missing(name: String, file: File, modules: Boolean): Boolean = when {
+        name.startsWith("node:") || name == "bun" || name.startsWith("bun:") -> false
+        name.startsWith(".") -> !File(file.parentFile, name).exists()
+        else -> modules && CODE_FILE.containsMatchIn(name)
+    }
+
+    // --- wspólne -------------------------------------------------------------------------------------------------
+
+    private val PART = Regex("'([^']*)'|\\b\\d+(?:-\\d+)?\\b")
+    private val HOLE = Regex("\\$(\\d)")
+
+    /** Opis z manifestu dla reguły albo kodu [key] lub dla treści z częściami zastąpionymi `$1`, `$2`…; bez niego oryginał. */
+    internal fun translate(messages: Map<String, String>, key: String?, text: String): String {
+        if (messages.isEmpty()) return text
+        val parts = PART.findAll(text).map { m -> m.groups[1]?.value?.trim('"') ?: m.value }.toList()
+        var n = 0
+        val pattern = PART.replace(text) { m -> ("$" + ++n).let { if (m.value.startsWith("'")) "'$it'" else it } }
+        val found = key?.let(messages::get) ?: messages[pattern] ?: return text
+        return HOLE.replace(found) { parts.getOrNull(it.groupValues[1].toInt() - 1) ?: "?" }
+    }
+
+    /** Miejsce w tekście dla linii od 1 i kolumny od 0 (UTF-16). */
+    internal fun offset(text: String, line: Int, column: Int): Int {
+        var at = 0
+        repeat(line - 1) {
+            val end = (at until text.length).firstOrNull { text[it] == '\n' || text[it] == '\r' || text[it] == '\u2028' || text[it] == '\u2029' } ?: return text.length
+            at = if (text.startsWith("\r\n", end)) end + 2 else end + 1
+        }
+        return (at + maxOf(0, column)).coerceAtMost(text.length)
+    }
+
+    /** Widoczny zakres błędu znanego tylko z miejsca: słowo, znak, a na końcu linii – znak przed nim. */
+    internal fun word(text: String, at: Int): Pair<Int, Int> {
+        var start = at.coerceIn(0, text.length)
+        fun blank(i: Int) = i == text.length || text[i].isWhitespace()
+        if (blank(start)) { while (start > 0 && blank(start)) start--; return start to minOf(text.length, start + 1) }
+        var end = start
+        while (end < text.length && (text[end].isLetterOrDigit() || text[end] == '_' || text[end] == '$')) end++
+        return start to maxOf(end, start + 1)
+    }
+}
