@@ -30,7 +30,8 @@ const noEslint = {name: 'no-eslint', setup(b) {
 async function bundle(entry, minify) {
     const built = await Bun.build({entrypoints: [path.join(HERE, 'src', entry)], format: 'iife', target: 'browser', minify, throw: true, sourcemap: 'external', plugins: entry.startsWith('typescript') ? [noEslint] : [],
         define: {'process.env.NODE_ENV': '"production"'}});
-    const code = (await built.outputs.find(o => o.kind === 'entry-point').text()).replace(/\n\/\/# (sourceMappingURL|debugId)=.*/g, '').trimEnd() + '\n';
+    const code = (await built.outputs.find(o => o.kind === 'entry-point').text()).replace(/\n\/\/# (sourceMappingURL|debugId)=.*/g, '')
+        .replaceAll(HERE, '').trimEnd() + '\n';   // CommonJS packages get __dirname: the same output in every folder
     const print = level => ts.transpileModule(code, {fileName: 'a.js', compilerOptions: {target: ts.ScriptTarget[level], module: ts.ModuleKind.ESNext, allowJs: true}}).outputText;
     if (print(SYNTAX) !== print('ESNext')) fail(`${entry}: syntax newer than ${SYNTAX}`);
     const packages = new Set();
