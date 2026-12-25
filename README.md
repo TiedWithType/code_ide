@@ -233,6 +233,11 @@ For an update change the files, raise `version` in the manifest, run `sign.py` a
 How the app checks a repository, branches and other addresses, limits: [extensions/README.md](extensions/README.md#your-own-repository).
 
 ### What's new
+#### 4.2 “Letterpress”
+- **Word suggestions** – a row above the keyboard with words from the open tabs and keywords of the language. **Tab** or a tap inserts, the up and down arrows choose, **Esc** closes, **Ctrl+Shift+Space** opens.
+- **Tab** also inserts the highlighted Emmet or snippet suggestion.
+- **Updates** are checked every time the app starts, not once a day.
+
 #### 4.1.1 “Letterpress”
 - **Updates on mobile data** – when GitHub refuses a check because of its limit per IP address, the app uses a second way without the limit.
 - **Release notes** of the installed version are also shown offline.
@@ -537,6 +542,11 @@ Aktualizacja: zmień pliki, podnieś `version` w manifeście, ponownie uruchom `
 Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extensions/README.md](extensions/README.md#własne-repozytorium).
 
 ### Co nowego
+#### 4.2 „Letterpress”
+- **Podpowiedzi słów** – rząd nad klawiaturą ze słowami z otwartych kart i słowami kluczowymi języka. **Tab** albo dotknięcie wstawia, strzałki w górę i w dół wybierają, **Esc** zamyka, **Ctrl+Shift+Spacja** otwiera.
+- **Tab** wstawia też wyróżnioną podpowiedź Emmet i snippetów.
+- **Aktualizacje** sprawdzane przy każdym uruchomieniu, a nie raz dziennie.
+
 #### 4.1.1 „Letterpress”
 - **Aktualizacje w sieci komórkowej** – gdy GitHub odmówi sprawdzenia przez limit na adres IP, aplikacja używa drugiego sposobu, bez limitu.
 - **Opis wydania** zainstalowanej wersji widać także bez internetu.

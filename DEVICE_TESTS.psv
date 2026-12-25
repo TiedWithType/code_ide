@@ -1,1 +1,9 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
+1|n|4.2|UPD|Zamknij aplikację i otwórz ponownie z włączonym „Sprawdzaj przy starcie”: Ustawienia → Aktualizacje pokazuje godzinę tego uruchomienia; obrót ekranu jej nie zmienia
+2|n|4.2|PODPOWIEDZI|Dwa znaki słowa, które jest w pliku albo w innej karcie: nad klawiaturą jeden rząd słów bez nagłówka; dotknięcie wstawia słowo bez powtórzenia liter
+3|n|4.2|PODPOWIEDZI|Słowa kluczowe z ikoną </>: „whi” w pliku .js, „backgr” w <style> pliku HTML; w komentarzu ich nie ma
+4|n|4.2|PODPOWIEDZI|W HTML „cou” przy słowie counter w pliku: lista Emmet z podglądem, pod nią rząd słów; Tab z dodatkowych klawiszy wstawia wyróżnioną pozycję
+5|n|4.2|PODPOWIEDZI|Klawiatura fizyczna: strzałki góra/dół zmieniają wyróżnienie (rząd się przewija), Tab wstawia, Esc zamyka, Enter robi nową linię, Ctrl+Shift+Spacja otwiera listę; bez listy Tab wcina
+6|n|4.2|PODPOWIEDZI|Pola snippetu: Tab przechodzi do następnego pola także przy otwartym rzędzie słów
+7|n|4.2|USTAWIENIA|Edytor → Podpowiedzi: „Słowa z otwartych kart”, „Słowa kluczowe języka”, „Zatwierdzanie spacją”; po włączeniu spacja wstawia wyróżnione słowo i odstęp, całego słowa („for”) nie zamienia
+8|n|4.2|PODPOWIEDZI|TEL: pisanie na własnej klawiaturze ekranowej z podpowiedziami jest płynne, a dotknięte słowo nie dubluje się

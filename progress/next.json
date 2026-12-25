@@ -1,41 +1,5 @@
 {
  "last_commit": "3c6b77a",
  "current_commit": "",
- "progress": 0,
- "step_1": {
-  "desc": "UPD-START: sprawdzanie aktualizacji przy każdym uruchomieniu (nie po obrocie ekranu ani powrocie z tła), najpierw update.json, API w zapasie; pominięta wersja nie wraca; teksty „Raz dziennie…” i pomoc",
-  "done": false,
-  "release": "4.2",
-  "source": "owner 2026-12-25"
- },
- "step_2": {
-  "desc": "AC-WORDS: podpowiedzi słów z otwartych kart (najpierw bieżący plik, najbliżej kursora), od 2 znaków, indeks w tle i przyrostowo; limit jak w EditorAssist (512 Ki znaków)",
-  "done": false,
-  "release": "4.2",
-  "source": "owner 2026-12-25"
- },
- "step_3": {
-  "desc": "AC-KEYWORDS: słowa kluczowe bieżącej składni z KeywordMap (także składnie z rozszerzeń i język osadzony w miejscu kursora)",
-  "done": false,
-  "release": "4.2",
-  "source": "owner 2026-12-25"
- },
- "step_4": {
-  "desc": "AC-LIST: wariant B (wybór właściciela 2026-12-25): słowa i słowa kluczowe jako jeden rząd przewijany w bok nad klawiaturą, bez nagłówka; bloki i Emmet zostają na obecnej liście z podglądem; gdy pasują oba, rząd słów pod listą; bez powtórzeń, do 8 słów",
-  "done": false,
-  "release": "4.2",
-  "source": "owner 2026-12-25"
- },
- "step_5": {
-  "desc": "AC-KEYS: Tab i dotknięcie zatwierdzają, strzałki wybierają, Esc zamyka, Ctrl+Spacja otwiera (rejestr skrótów); Enter zawsze nowa linia; w polach snippetu Tab przechodzi do następnego pola",
-  "done": false,
-  "release": "4.2",
-  "source": "owner 2026-12-25"
- },
- "step_6": {
-  "desc": "AC-SET: ustawienia Edytor → Podpowiedzi: słowa z plików, słowa kluczowe, zatwierdzanie spacją (domyślnie wyłączone); pomoc EN",
-  "done": false,
-  "release": "4.2",
-  "source": "owner 2026-12-25"
- }
+ "progress": 0
 }
