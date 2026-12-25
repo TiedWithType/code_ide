@@ -70,9 +70,12 @@ class Formatted(val text: String?, val code: String, val message: String, val st
 
         /**
          * To samo miejsce [at] w tekście po formatowaniu: tyle samo liter i cyfr przed nim. Między nimi idzie za znakami, które stały przed kursorem
-         * (`foo(|)`), a przed samą literą zostaje przed nią.
+         * (`foo(|)`; cudzysłowy mogą się zmienić, a średniki, przecinki i nawiasy zniknąć), a przed samą literą zostaje przed nią. Za ostatnim znakiem
+         * tekstu zostaje za nim.
          */
         fun caret(old: CharSequence, new: CharSequence, at: Int): Int {
+            if ((at until old.length).all { old[it].isWhitespace() })
+                return if (at > 0 && old[at - 1] == '\n') new.length else new.indexOfLast { !it.isWhitespace() } + 1
             var count = 0; var last = 0
             for (i in 0 until at) if (old[i].isLetterOrDigit()) { count++; last = i + 1 }
             var p = 0; var left = count
@@ -86,11 +89,14 @@ class Formatted(val text: String?, val code: String, val message: String, val st
                 if (old[i].isWhitespace()) continue
                 var q = p
                 while (q < new.length && new[q].isWhitespace()) q++
-                if (q >= new.length || new[q] != old[i]) break
+                if (q >= new.length || new[q] != old[i] && !(new[q] in QUOTES && old[i] in QUOTES)) { if (old[i] in DROPPED) continue else break }
                 p = q + 1
             }
             return p
         }
+
+        private const val QUOTES = "\"'`"
+        private const val DROPPED = ";,()"
 
         /** Najmniejsza podmiana, która zmienia [old] w [new]: [początek, koniec w old, koniec w new]; null = bez zmian. */
         fun difference(old: CharSequence, new: CharSequence): IntArray? {

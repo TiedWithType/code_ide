@@ -47,6 +47,7 @@ python3 -I tools/audit.py .                                            # static 
 ```
 
 New syntax rule = new case in `assets/syntax/tests/cases.xml` + update `assets/syntax/TEST_RESULTS.txt`.
+Prettier/ESLint extensions: `android/tools` (`bun run check`, `bun build.mjs` → `extensions/tools/`, `bun test.mjs`, `node host.test.mjs`; raise `version` in the manifest).
 Changing `android/emmet/src/*.ts` (strict TypeScript) = `bun run check`, `bun build.mjs` (rebuilds `android/<version>/patches/assets/emmet/emmet.js`), `bun run test` + a case in `android/emmet/test.mjs` (hostile input: `limits.test.mjs`).
 
 ## Workflow

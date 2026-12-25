@@ -10,3 +10,14 @@
 9|ok|4.2|PODPOWIEDZI|TEL: klawiatura fizyczna: Ctrl+Shift+Spacja otwiera podpowiedzi, także po Esc; Ctrl+Spacja dalej rozwija Emmet; strzałka w górę cofa wyróżnienie, długi rząd się przewija; bez listy Tab wcina
 10|ok|4.2|PODPOWIEDZI|TEL: Tab z rzędu dodatkowych klawiszy wstawia wyróżnioną podpowiedź
 11|cl|4.2|SKRÓTY|Skrót działa raz, także gdy Ctrl/Shift puszczono przed klawiszem: Ctrl+D powiela linię, Ctrl+Shift+D usuwa, Ctrl+Shift+Spacja otwiera podpowiedzi, Ctrl+Spacja rozwija Emmet; sama litera niczego nie uruchamia
+12|cl|4.2|NARZĘDZIA|Przeglądaj rozszerzenia → ESLint, Prettier: okno instalacji pokazuje „Uruchamia skrypty” i nazwy języków; po instalacji w Ustawieniach jest „Narzędzia”
+13|cl|4.2|NARZĘDZIA|Rozszerzenie z ZIP-a: narzędzie wyłączone, włączenie pyta o zgodę na skrypty; dopiero potem formatuje
+14|cl|4.2|NARZĘDZIA|Oba narzędzia wyłączone: opcje przyciemnione, bez podkreśleń i paska; po włączeniu wracają
+15|cl|4.2|FORMATUJ|Ctrl+Shift+I i menu ⋯ → Formatuj: cały plik albo samo zaznaczenie (JS), jedno cofnięcie przywraca tekst
+16|cl|4.2|FORMATUJ|„Formatuj przy zapisie”: zapis formatuje plik; przy błędzie składni zapisuje bez zmian i pokazuje linię z przyciskiem Pokaż
+17|cl|4.2|FORMATUJ|.prettierrc w folderze pliku (8 spacji, bez średników, pojedyncze cudzysłowy) działa, także przy pierwszym zapisie nowego pliku
+18|-|4.2|FORMATUJ|Kursor po formatowaniu zostaje w tym samym miejscu kodu, także za zmienionym cudzysłowem i na końcu pliku
+19|cl|4.2|PROBLEMY|JS i TS: podkreślenia, znaczniki na numerach linii i pasek z opisem po polsku; Ctrl+Shift+M otwiera listę; błąd składni CSS też jest pokazany
+20|cl|4.2|PROBLEMY|Poziomo pasek problemów mieści się nad dolną krawędzią
+21|-|4.2|NARZĘDZIA|TEL: pisanie w pliku JS z włączonymi ESLint i Prettier jest płynne, a formatowanie zwykłego pliku trwa chwilę
+22|-|4.2|PROBLEMY|TEL: z otwartą klawiaturą ekranową pasek problemów i rząd podpowiedzi nie zasłaniają pisanej linii

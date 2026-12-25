@@ -3,7 +3,7 @@
 <h2 id="toolbar">Toolbar, tabs and the More sheet</h2><ul>
 <li>First row: <strong>New</strong>, <strong>Open</strong>, <strong>Save</strong>, <strong>Close</strong>, <strong>Undo</strong>, <strong>Redo</strong> and <strong>⋯</strong> (More).</li>
 <li>Second row: <strong>Insert color</strong>, <strong>Force syntax</strong>, <strong>Find &amp; replace</strong>, <strong>Go to line</strong>, <a href="#preview"><strong>Preview</strong></a>, <strong>Add to Home screen</strong> (an icon that opens the file) and <strong>Settings</strong>.</li>
-<li><strong>More</strong> opens a sheet with <strong>Save as…</strong>, <strong>Share file…</strong>, <strong>Format JSON</strong>, <strong>File outline</strong>, the switches <strong>Read-only</strong>, <strong>Extra keys</strong> and <strong>Spelling and suggestions</strong>, <strong>Updates</strong> and <strong>Exit</strong>.</li>
+<li><strong>More</strong> opens a sheet with <strong>Save as…</strong>, <strong>Share file…</strong>, <strong>Format JSON</strong> (with a tool: <a href="#format"><strong>Format</strong> and <strong>Problems</strong></a>), <strong>File outline</strong>, the switches <strong>Read-only</strong>, <strong>Extra keys</strong> and <strong>Spelling and suggestions</strong>, <strong>Updates</strong> and <strong>Exit</strong>.</li>
 <li>The bar shows up to four tabs. The rest are in the list behind <strong>+1</strong>, <strong>+2</strong>…; the one you pick takes the last place on the bar. The number of tabs is set in <a href="settings.html#editor">Settings<span class="ico sep">chevron_right</span>Editor<span class="ico sep">chevron_right</span>Compact file list</a>. <kbd>Ctrl+1…9</kbd> opens the tab with that number. The left drawer lists files and recent documents.</li>
 <li>Back first closes an open dialog, panel or drawer.</li></ul>
 <h2 id="preview">Preview</h2><ul>
@@ -22,6 +22,10 @@
 <li><kbd>Ctrl+U</kbd> changes case (UPPER → lower → Title), <kbd>Ctrl+P</kbd> sorts lines (again = descending), <kbd>Ctrl+I</kbd> removes duplicate lines.</li>
 <li>The <strong>Extra keys</strong> row above the keyboard offers Tab, brackets and symbols; the <strong>commands after the symbols</strong> continue it when you swipe it sideways: move lines, case, sort, duplicates, comment, expand Emmet, wrap with abbreviation.</li>
 <li>Actions that change text do nothing in read-only mode.</li></ul>
+<h2 id="format">Formatting and problems</h2><p>JSON can always be formatted. Extensions add more: <strong>Prettier</strong> formats JavaScript, TypeScript, JSON, CSS, SCSS, Less, HTML, Vue, Markdown, YAML and GraphQL and shows syntax errors, <strong>ESLint</strong> finds mistakes in JavaScript and TypeScript. Install them from <span class="setting">Settings<span class="ico sep">chevron_right</span>Extensions<span class="ico sep">chevron_right</span>Browse extensions</span>; options are in <a href="settings.html#tools">Tools</a>.</p><ul>
+<li><kbd>Ctrl+Shift+I</kbd> or <strong>More<span class="ico sep">chevron_right</span>Format</strong> formats the file, or only the selected part. One undo brings the old text back. CSS, HTML, Vue, Markdown and YAML are formatted only as a whole file.</li>
+<li>Problems are underlined and marked on the line number. The bar at the bottom shows the problem at the cursor and the number of all; its list button, <kbd>Ctrl+Shift+M</kbd> and <strong>More<span class="ico sep">chevron_right</span>Problems</strong> open the list. Tap a problem to go to it.</li>
+<li>A file with a syntax error is not formatted; the message shows the line and <strong>Show</strong> moves there.</li></ul>
 <h2 id="find">Find and replace</h2><ul>
 <li><kbd>Ctrl+F</kbd> opens the dialog with <strong>Pattern</strong> and <strong>Replace with</strong>. <strong>Regular expression</strong> is on by default; <strong>Ignore case</strong> and <strong>Replace all</strong> are switches.</li>
 <li><strong>Find</strong> selects the next match (from the cursor, wrapping at the end); <kbd>Ctrl+R</kbd> finds again. Matches are highlighted while you type.</li>
@@ -63,6 +67,10 @@
 <div><dt>Change case</dt><dd><kbd>Ctrl+U</kbd></dd></div>
 <div><dt>Sort lines</dt><dd><kbd>Ctrl+P</kbd></dd></div>
 <div><dt>Remove duplicate lines</dt><dd><kbd>Ctrl+I</kbd></dd></div>
+</dl>
+<h3>Tools</h3><dl class="keys">
+<div><dt>Format</dt><dd><kbd>Ctrl+Shift+I</kbd></dd></div>
+<div><dt>Problems</dt><dd><kbd>Ctrl+Shift+M</kbd></dd></div>
 </dl>
 <h3>Emmet, snippets and code blocks</h3><dl class="keys">
 <div><dt>Expand</dt><dd><kbd>Ctrl+Space</kbd></dd></div>

@@ -1,7 +1,7 @@
 {
- "last_commit": "3c6b77a",
- "current_commit": "4afcb8ac",
- "progress": 41,
+ "last_commit": "4afcb8ac",
+ "current_commit": "8f23d38",
+ "progress": 94,
  "step_1": {
   "desc": "UPD-AUTO: sprawdzić na telefonie, że w trybie „Automatycznie” aktualizacja do 4.1.1 (albo nowszej) instaluje się bez okna systemu (UPDATE_PACKAGES_WITHOUT_USER_ACTION jest od 4)",
   "done": false,
@@ -50,56 +50,56 @@
   "source": "owner 2026-12-25"
  },
  "step_9": {
-  "desc": "TOOL-PROBE: próba przed pracą – Prettier w WebView na Androidzie 14 i 17: czas wczytania, formatowanie 1/50/200 KB, pamięć; decyzja o limitach",
-  "done": false,
+  "desc": "TOOL-PROBE: próba przed pracą – Prettier w WebView na Androidzie 14 i 17: czas wczytania, formatowanie 1/50/200 KB, pamięć; decyzja o limitach – wynik: 68 KB formatowanie 285 ms, 285 KB 911 ms (Android 14 w chmurze), limity zostają; Android 17 i pamięć niezmierzone",
+  "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
  "step_10": {
   "desc": "TOOL-FORMAT: rodzaj „tools” w manifeście: nazwa, plik JS, języki, format i/lub check, ustawienia; wersja aplikacji minimalna; sign.py, template, README EN+PL",
-  "done": false,
+  "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
  "step_11": {
   "desc": "TOOL-HOST: osobny WebView na narzędzia (nie wspólny z Emmet), CSP bez sieci, bez mostu do aplikacji, wejście i wyjście tylko tekst JSON, limit czasu i rozmiaru, po zawieszeniu silnik zamykany; test z wrogim skryptem",
-  "done": false,
+  "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
  "step_12": {
   "desc": "TOOL-TRUST: narzędzie to kod: instalacja pokazuje „uruchamia skrypty”, narzędzia spoza oficjalnego repozytorium domyślnie wyłączone do zgody, zgoda ponownie po zmianie pliku",
-  "done": false,
+  "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
  "step_13": {
   "desc": "FMT-CMD: polecenie Formatuj (pasek, menu, skrót) dla pliku albo zaznaczenia, jedno cofnięcie, kursor na miejscu, opcja „Formatuj przy zapisie”; bez narzędzia dla języka – propozycja rozszerzenia; .prettierrc z folderu pliku, gdy dostępny",
-  "done": false,
+  "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
  "step_14": {
   "desc": "LINT-UI: podkreślenia i znaczniki na numerach linii, lista problemów (dotknięcie przenosi), sprawdzanie po pauzie w pisaniu i przy zapisie, kolory z motywu",
-  "done": false,
+  "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
  "step_15": {
   "desc": "EXT-PRETTIER: rozszerzenie Prettier (JS, JSX, TS, TSX, JSON, CSS, SCSS, Less, HTML, Vue, Markdown, YAML): formatowanie i błędy składni; MIT w licencjach",
-  "done": false,
+  "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
  "step_16": {
   "desc": "EXT-ESLINT: rozszerzenie ESLint z zestawem podstawowych reguł JS/TS i wyborem reguł, bez konfiguracji projektu (ta przez Termux w 4.4); tylko gdy TOOL-PROBE wypadnie dobrze",
-  "done": false,
+  "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
  "step_17": {
   "desc": "TOOL-SET: osobna opcja Ustawienia → „Narzędzia” (decyzja właściciela 2026-12-25, wygląd jak na makiecie): tam trafiają wszystkie rozszerzenia z własnymi ustawieniami; opcja i pozycja „Problemy” widoczne tylko, gdy takie rozszerzenie jest zainstalowane; opcje Prettier/ESLint tylko dla zainstalowanych, ekran Rozszerzenia bez zmian; bez narzędzi zostaje „Formatuj JSON”",
-  "done": false,
+  "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  }

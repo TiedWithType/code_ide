@@ -136,6 +136,8 @@ private fun problemTests() {
     val new = "foo(a, b);\nbar();\n"
     eq("tools: kursor po formatowaniu", listOf("fo|o( a,b )", "foo|( a,b )", "foo(| a,b )", "foo( a,|b )", "foo( a,b )|", "|foo( a,b )", "foo( a,b );\n\n|bar( )", "foo( a,b );bar(| )").map { caret(it + if ("bar" in it) "" else "\nbar( )", new) },
         listOf("fo|o(a, b);\nbar();\n", "foo|(a, b);\nbar();\n", "foo(|a, b);\nbar();\n", "foo(a, |b);\nbar();\n", "foo(a, b)|;\nbar();\n", "|foo(a, b);\nbar();\n", "foo(a, b);\n|bar();\n", "foo(a, b);\nbar(|);\n"))
+    eq("tools: kursor za zmienionym cudzysłowem i średnikiem", listOf("a=\"x\"|;\nb=(1);\n", "a=\"x\";|\nb=(1);\n", "a=\"x\";\nb=(1);|\n", "a=\"x\";\nb=(1);\n|").map { caret(it, "a = 'x'\nb = 1\n") },
+        listOf("a = 'x'|\nb = 1\n", "a = 'x'|\nb = 1\n", "a = 'x'\nb = 1|\n", "a = 'x'\nb = 1\n|"))
     eq("tools: najmniejsza podmiana", listOf("abc" to "abc", "abc" to "abXc", "aa" to "a", "" to "x").map { (a, b) -> Formatted.difference(a, b)?.toList() }, listOf(null, listOf(2, 2, 3), listOf(1, 2, 1), listOf(0, 0, 1)))
     val dir = java.nio.file.Files.createTempDirectory("tools").toFile()
     try {

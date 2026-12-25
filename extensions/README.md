@@ -10,6 +10,8 @@
 | [Nerd Fonts Pack](fonts/nerd-fonts-pack/) | editor fonts with icons from Nerd Fonts: JetBrains Mono, Cascadia Code, Hack, Victor Mono / czcionki edytora z ikonami |
 | [Extra Syntax](syntax/extra-syntax/) | 24 additional and less common languages and file formats (needs 3.4.0) / 24 dodatkowe i rzadsze języki oraz formaty plików (od 3.4.0) |
 | [Base Syntax](syntax/base-syntax/) | 179 languages that were built in up to 3.3.0: Kotlin, Java, C, C++, C#, PHP, Go, Rust, SQL, Markdown, YAML… (needs 3.4.0) / 179 języków wbudowanych do 3.3.0 (od 3.4.0) |
+| [Prettier](tools/prettier/) | formats code and finds syntax errors: JavaScript, TypeScript, JSON, CSS, HTML, Vue, Markdown, YAML, GraphQL (needs 4.2) / formatuje kod i znajduje błędy składni (od 4.2) |
+| [ESLint](tools/eslint/) | finds mistakes in JavaScript and TypeScript while you type (needs 4.2) / znajduje błędy w JavaScript i TypeScript podczas pisania (od 4.2) |
 | [Template](template/) | placeholders of every kind – copy it to make your own extension (not in the browser) / wzór z wpisami zastępczymi (poza przeglądarką) |
 
 ## English
@@ -33,6 +35,7 @@ fonts/     *.ttf *.otf *.ttc
 syntax/    *.xml
 snippets/  *.json   (Emmet snippets)
 blocks/    *.json   (code blocks)
+tools/     *.js     (formatters and checkers, from Code IDE 4.2)
 ```
 
 #### manifest.json
@@ -62,7 +65,7 @@ blocks/    *.json   (code blocks)
 | `name`, `author` | yes | text; together they identify the extension, so keep them unchanged in updates |
 | `version` | yes | e.g. `1.0`, `1.2.3`; a higher number is an update |
 | `description` | no | one sentence |
-| `themes`, `fonts`, `syntax`, `snippets`, `blocks` | at least one | list of items: `name` shown in the app, `source` – file name in the folder of the same name |
+| `themes`, `fonts`, `syntax`, `snippets`, `blocks`, `tools` | at least one | list of items: `name` shown in the app, `source` – file name in the folder of the same name |
 | `source` of a font | | file name, `@google/<Family>[:<weight 100–900>[:italic]]` from Google Fonts or `@nerdfonts/<Family>[:<weight>[:italic]]` from [Nerd Fonts](https://www.nerdfonts.com) |
 | `font` of a theme | no | the theme's own font, written like `source` of a font. Only this theme uses it; it is not on the font lists. Fonts for everyone go to `fonts` |
 | `name` of snippets and blocks | no | without it the file name is used; not shown from 4.1 |
@@ -115,8 +118,45 @@ The table shows the values used when a field is missing. To allow changes, add `
 #### Syntax – `syntax/*.xml`
 A jEdit mode. The file name is the mode name; `filenameGlob` and `firstlineGlob` choose the files, `lineComment` or `commentStart` + `commentEnd` are used by Ctrl+/. `DELEGATE="css::MAIN"` uses another mode; if that mode is missing, the extension stays turned off until you add it.
 
+#### Tools – `tools/*.js`
+From Code IDE 4.2 an extension can add a tool that formats code, finds problems or both. Older versions refuse an extension with tools only.
+
+```json
+"tools": [
+ {
+  "name": "Shout",
+  "source": "shout.js",
+  "format": [ "css" ],
+  "settings": [
+   { "key": "upper", "type": "switch", "name": { "en": "Capital letters", "pl": "Wielkie litery" }, "default": true }
+  ]
+ }
+]
+```
+
+`shout.js` is a plain script that sets the global `tool`:
+
+```js
+globalThis.tool = {
+  format: request => ({ text: request.settings.upper ? request.text.toUpperCase() : request.text }),
+};
+```
+
+| Field | Required | Value |
+|---|---|---|
+| `name` | yes | letters, digits, `-` and `_`, up to 40 characters |
+| `source` | yes | the script; it is loaded last |
+| `format`, `check` | at least one | syntax modes it formats or checks, e.g. `javascript`, `typescript`, `css` |
+| `project` | no | `true`: the script gets the project settings, the nearest `.<name>rc` (also with `.json`, `.yaml`, `.yml`) in the folder of the file or above it |
+| `libraries` | no | scripts loaded before `source`: `{ "source": "x.js", "for": [ "css" ] }`; without `for`, always |
+| `settings` | no | options shown in **Settings → Tools**: `key`, `type`, `name`, optional `summary`, `default`. Types: `switch` (`true` or `false`), `choice` (one `id` from `values`), `list` (a list of ids from `values`); `values` are `{ "id": …, "name": … }`. Names are given per language, `en` is used when one is missing |
+
+- `format(request)` returns `{ text }` or `{ error: { code, message, start, end } }`, where `code` is `syntax`, `config`, `selection` or `language`. `check(request)` returns a list of `{ start, end, severity, message, rule }` with `severity` `error` or `warning`. Both can return a promise. The fields of `request` and all types: [`tool.ts`](../android/tools/src/tool.ts); real examples: [`android/tools`](../android/tools/).
+- The script runs in a Web Worker: no page, network, files or access to the app. It gets the text of the file, its name and the settings. Files over 512 Ki characters are not sent; formatting may take 15 s (8 s on save) and checking 10 s.
+- A tool is code, so the app warns before the installation. Tools from outside the official repository are off until the user turns them on in **Settings → Tools**, and again after their files change.
+
 #### Limits
-ZIP 32 MB (64 MB unpacked, 500 files); 32 themes, 256 syntax modes (32 before 3.4.0), 10 font files of 5 MB; 300 snippets and blocks (256 Ki characters) in total.
+ZIP 32 MB (64 MB unpacked, 500 files); 32 themes, 256 syntax modes (32 before 3.4.0), 10 font files of 5 MB; 300 snippets and blocks (256 Ki characters) in total; 4 tools, 8 MB per script.
 
 ### Your own repository
 Anyone can publish extensions for the browser. Users add the repository in **Browse extensions → Repositories → Add repository** by typing `author/repository`.
@@ -173,14 +213,15 @@ openssl x509 -in extensions/code_ide.crt -noout -fingerprint -sha256
 
 How the app checks a repository: it downloads `code_ide.crt` first and refuses it unless it is a single PEM certificate, X.509 v3, self-signed (any name), RSA 3072–4096 bits with SHA-256, within its validity period. The user then sees the fingerprint and accepts it. Only after that is `files.json` downloaded, and it is read only if the signature matches. The extension is downloaded as one `pack.bin`, whose size the app shows; if its SHA-256 is different, it is not installed. If the certificate changes, the repository is blocked until the user accepts the new one. Each signed list has a higher `serial` (set by `sign.py`); from Code IDE 3.4.0 the app refuses a list with a lower one than it has already seen, so an old list cannot be served again. To go back to earlier files, restore them and run `sign.py` again.
 
-- Limits: `files.json` 2 MB, 1000 extensions, 5 MB per file, 32 MB per extension.
+- Limits: `files.json` 2 MB, 1000 extensions, 5 MB per file (8 MB per script of a tool), 32 MB per extension.
 - A branch works too (`https://github.com/author/repository/tree/branch`), and so does any `https://…/config.json` outside GitHub.
 - `pack.bin` is only for the browser. To give someone a file to import, use **Export extension** in the app or make a ZIP of the folder.
 - If two repositories have an extension with the same name and author, the one higher on the list is offered. Turn a repository off with its switch to see the other one.
 
-The certificate shows who signed the extensions; Code IDE does not check what is in other people's extensions. An extension holds only colors, fonts, syntax rules and text – no code that runs in the app.
+The certificate shows who signed the extensions; Code IDE does not check what is in other people's extensions. Most extensions hold only colors, fonts, syntax rules and text. The exception are [tools](#tools--toolsjs): their scripts see the text of the file, but have no network and no other files.
 
 ### About these extensions
+- **Prettier**: official Prettier 3.10.3 (MIT), unchanged. **ESLint**: official ESLint 10.17.0 and typescript-eslint 8.77.0 (MIT) in one bundle, with the built-in rules only. Sources of the adapters and the build: [`android/tools`](../android/tools/).
 - **Theme Collection**: Arctic Dusk, Aurora Bloom, Blueberry Milk, Candy One, Cotton Candy, Deep Lagoon, Ember Forge, Espresso, Everforest Dark, Fira Night, Graphite Amber, Gruvbox Dark, Matcha Latte, Material Deep Purple, Midnight Ink, Monokai Dark, Moss & Stone, Moss Terminal, Neon Arcade, Nord, Nordlicht, Pastel Dream, Plex Dusk, Sakura Ink, Sakura Night, Synthwave 84. Aurora Bloom, Blueberry Milk, Cotton Candy and Material Deep Purple were built in up to 3.3.0, Candy One, Everforest Dark, Gruvbox Dark, Matcha Latte, Monokai Dark, Nord, Pastel Dream, Sakura Night and Synthwave 84 up to 3.5.0; if you used one of them, it is selected again once the extension is installed.
 - **Extra Syntax**: `css-plus` (`*.pcss`, `*.postcss`), `dotenv` (`.env`, `.env.*`, `*.env`), `http-rest` (`*.http`, `*.rest`), `todo-list` (`*.todo`, `TODO`) – files to try: [`docs/examples/`](../docs/examples/) – and languages that used to be built in: APDL, CFScript, CLIPS, ColdFusion, Great Cow BASIC, Inform, Informix 4GL, LilyPond, Logtalk, Maple, OmniMark, PL/I, PL/SQL, POV-Ray, Progress 4GL, PV-WAVE, REBOL, Stata, Transact-SQL, Visual FoxPro. It replaces the *Rare languages* extension and removes it during installation.
 - **Base Syntax**: every language not needed by the web family, which stays in the app (HTML, XML, CSS, SCSS, Sass, Less, JavaScript, JSX, TypeScript, TSX, JSON, Vue, Svelte). The modes come from jEdit (GPL), as do the built-in ones.
@@ -208,7 +249,7 @@ Najprościej: utwórz motywy, snippety i bloki w aplikacji, potem **Rozszerzenia
 | `name`, `author` | tak | tekst; razem identyfikują rozszerzenie, więc nie zmieniaj ich w aktualizacjach |
 | `version` | tak | np. `1.0`, `1.2.3`; wyższy numer to aktualizacja |
 | `description` | nie | jedno zdanie |
-| `themes`, `fonts`, `syntax`, `snippets`, `blocks` | co najmniej jedno | lista elementów: `name` – nazwa widoczna w aplikacji, `source` – nazwa pliku w folderze o tej samej nazwie |
+| `themes`, `fonts`, `syntax`, `snippets`, `blocks`, `tools` | co najmniej jedno | lista elementów: `name` – nazwa widoczna w aplikacji, `source` – nazwa pliku w folderze o tej samej nazwie |
 | `source` czcionki | | nazwa pliku, `@google/<Rodzina>[:<grubość 100–900>[:italic]]` z Google Fonts albo `@nerdfonts/<Rodzina>[:<grubość>[:italic]]` z [Nerd Fonts](https://www.nerdfonts.com) |
 | `font` motywu | nie | własna czcionka motywu, zapisana jak `source` czcionki. Używa jej tylko ten motyw i nie ma jej na listach czcionek. Czcionki dla wszystkich podaj w `fonts` |
 | `name` snippetów i bloków | nie | bez niej nazwą jest plik |
@@ -220,7 +261,8 @@ Pliki spoza manifestu są pomijane. Czcionki Google pobierają się przycięte d
 - **Motyw**: wymagane `background` i `colors.NULL` (zwykły tekst) jako `#RRGGBB`. Pozostałe tokeny: `COMMENT1`–`4`, `KEYWORD1`–`4`, `LITERAL1`–`4`, `DIGIT`, `FUNCTION`, `INVALID`, `LABEL`, `MARKUP`, `OPERATOR`; brakujący bierze kolor grupy (`COMMENT3` → `COMMENT1`), potem `NULL`. `fonts` to nazwy z manifestu lub czcionki wbudowane; działa pierwsza dostępna, a `font` z manifestu jest przed nimi. Od 4 pola `canEdit` i `canCopy` (`true` albo `false`, bez cudzysłowu) ustalają, co wolno z motywem. `canEdit`: motyw jest w **Edytuj motyw**, gdzie można zmienić kolory i go usunąć; brak pola oznacza `false` dla motywu z rozszerzenia i `true` dla własnego. `canCopy`: motyw może być podstawą nowego (**Stwórz motyw → Na podstawie**); brak pola oznacza `true`. Aby pozwolić na zmiany, dodaj `"canEdit": true`; aby zabronić kopii, `"canCopy": false`. Eksport zachowuje flagi.
 - **Snippety i bloki**: `snippets` → język → skrót → `body` i `group`; `groups` wymienia grupy języka. W blokach `*` to wszystkie języki. Treść snippetu Emmet to skrót Emmet (albo HTML), bloku – zwykły tekst. `${1:tekst}` to pole wypełniane Tabem, `${0}` końcowa pozycja kursora, `$1` powtarza pole 1. `<nazwa>` w skrócie to zmienna: wpisany tekst zastępuje `<nazwa>` w treści; `<<T>>` zostawia nawiasy ostre. `"readonly": true` we wpisie albo na początku pliku = tylko podgląd.
 - **Składnia**: tryb jEdit. Nazwa pliku to nazwa trybu; `filenameGlob` i `firstlineGlob` wybierają pliki, `lineComment` albo `commentStart` i `commentEnd` służą Ctrl+/. `DELEGATE="css::MAIN"` używa innego trybu; gdy go brakuje, rozszerzenie pozostaje wyłączone, dopóki go nie dodasz.
-- **Limity**: ZIP 32 MB (64 MB po rozpakowaniu, 500 plików); 32 motywy, 256 składni (32 przed 3.4.0), 10 plików czcionek po 5 MB; łącznie 300 snippetów i bloków (256 Ki znaków).
+- **Narzędzia** (`tools/*.js`, od 4.2): skrypt ustawia globalne `tool` z funkcją `format`, `check` albo obiema. W manifeście: `name` (litery, cyfry, `-`, `_`), `source`, składnie w `format` i `check`, opcjonalnie `project` (czyta najbliższy `.<nazwa>rc` w folderze pliku albo wyżej), `libraries` (skrypty ładowane wcześniej, `for` = tylko dla tych składni) i `settings` (opcje w **Ustawienia → Narzędzia**: `switch`, `choice`, `list`). Przykład i tabela są w [części angielskiej](#tools--toolsjs), typy w [`tool.ts`](../android/tools/src/tool.ts). Skrypt działa bez sieci, plików i dostępu do aplikacji; dostaje tekst pliku (do 512 Ki znaków), jego nazwę i ustawienia. Formatowanie może trwać 15 s (przy zapisie 8 s), sprawdzanie 10 s. Narzędzia spoza oficjalnego repozytorium są wyłączone, dopóki użytkownik ich nie włączy, a po zmianie plików trzeba je włączyć ponownie. Starsze wersje aplikacji odrzucają rozszerzenie z samymi narzędziami.
+- **Limity**: ZIP 32 MB (64 MB po rozpakowaniu, 500 plików); 32 motywy, 256 składni (32 przed 3.4.0), 10 plików czcionek po 5 MB; łącznie 300 snippetów i bloków (256 Ki znaków); 4 narzędzia, skrypt do 8 MB.
 
 ### Własne repozytorium
 Każdy może publikować rozszerzenia dla przeglądarki. Użytkownik dodaje repozytorium w **Przeglądaj rozszerzenia → Repozytoria → Dodaj repozytorium**, wpisując `autor/repozytorium`.
@@ -254,9 +296,9 @@ openssl x509 -in extensions/code_ide.crt -noout -fingerprint -sha256
 
 Jak aplikacja sprawdza repozytorium: najpierw pobiera `code_ide.crt` i odrzuca go, jeśli nie jest pojedynczym certyfikatem PEM, X.509 v3, podpisanym własnym kluczem (nazwa dowolna), RSA 3072–4096 bitów z SHA-256, w okresie ważności. Potem użytkownik widzi odcisk i go akceptuje. Dopiero wtedy aplikacja pobiera `files.json` i czyta go tylko przy zgodnym podpisie. Rozszerzenie pobierane jest jako jeden `pack.bin`, a aplikacja pokazuje jego rozmiar; jeśli ma inny SHA-256, nie zainstaluje się. Zmiana certyfikatu blokuje repozytorium do ponownej akceptacji. Każdy podpisany spis ma większy numer `serial` (nadaje go `sign.py`); od Code IDE 3.4.0 aplikacja odrzuca spis o numerze mniejszym niż już widziany, więc nie da się podsunąć starego spisu. Powrót do wcześniejszych plików: przywróć je i ponownie uruchom `sign.py`.
 
-- Limity: `files.json` 2 MB, 1000 rozszerzeń, plik 5 MB, rozszerzenie 32 MB.
+- Limity: `files.json` 2 MB, 1000 rozszerzeń, plik 5 MB (skrypt narzędzia 8 MB), rozszerzenie 32 MB.
 - Działa też gałąź (`https://github.com/autor/repozytorium/tree/gałąź`) i dowolny adres `https://…/config.json` poza GitHubem.
 - `pack.bin` służy tylko przeglądarce. Plik do ręcznego importu zrobisz przez **Eksportuj rozszerzenie** w aplikacji albo pakując folder do ZIP-a.
 - Gdy dwa repozytoria mają rozszerzenie o tej samej nazwie i autorze, widać to z repozytorium wyżej na liście. Przełącznikiem przy repozytorium można je wyłączyć i zobaczyć drugie.
 
-Certyfikat pokazuje, kto podpisał rozszerzenia; zawartości cudzych rozszerzeń Code IDE nie sprawdza. Rozszerzenie zawiera tylko kolory, czcionki, reguły składni i tekst – żadnego kodu uruchamianego w aplikacji.
+Certyfikat pokazuje, kto podpisał rozszerzenia; zawartości cudzych rozszerzeń Code IDE nie sprawdza. Większość rozszerzeń zawiera tylko kolory, czcionki, reguły składni i tekst. Wyjątkiem są narzędzia: ich skrypty widzą tekst pliku, ale nie mają internetu ani dostępu do innych plików.
