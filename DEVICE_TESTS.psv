@@ -1,3 +1,1 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
-1|cl|4.1.1|aktualizacje|Ustawienia → Aktualizacje → „Sprawdź teraz” pokazuje wynik; rozszerzenia nadal się wczytują
-2|cl|4.1.1|aktualizacje|opis wydania po pierwszym wczytaniu widać od razu, także w trybie samolotowym (build z numerem istniejącego wydania)

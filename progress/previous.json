@@ -1,58 +1,17 @@
 {
- "last_commit": "fb7a5da",
- "current_commit": "25da750",
+ "last_commit": "25da750",
+ "current_commit": "3c6b77a",
  "progress": 100,
  "step_1": {
-  "desc": "LANG-ALL: „Wszystkie języki” w oknie języka bloku raz, w sekcji „*” (dotąd drugi raz pod W)",
+  "desc": "UPD-FILE: update.json w wydaniu; aplikacja sprawdza aktualizacje i opis także bez API GitHub (limit na adres IP)",
   "done": true,
-  "source": "owner 2026-12-24",
-  "evidence": "Revyl, punkt 1 (2026-12-24)"
+  "source": "owner 2026-12-25",
+  "evidence": "testy hosta; Revyl po wydaniu: build z odciętym API znalazł, pobrał i zainstalował 4.1.1 z update.json (2026-12-25)"
  },
  "step_2": {
-  "desc": "FONTS-NERD: rozszerzenie Nerd Fonts Pack (JetBrains Mono, Cascadia Code, Hack, Victor Mono)",
+  "desc": "UPD-NOTES: opis zainstalowanej wersji zapamiętany w telefonie",
   "done": true,
-  "source": "owner 2026-12-24",
-  "evidence": "podpis CI 10ffa69; Revyl, punkt 6 (2026-12-24)"
- },
- "step_3": {
-  "desc": "SNIP-VARS: zmienne w skrótach – <x.> (nazwa pliku z kropkami), <x=wartość> (domyślna), pierwszeństwo bardziej szczegółowego skrótu; jedno dopasowanie bez regexów w Kotlinie, te same zasady w silniku Emmet",
-  "done": true,
-  "source": "owner 2026-12-24",
-  "evidence": "testy hosta i Emmet; Revyl, punkty 2–5 (2026-12-24)"
- },
- "step_4": {
-  "desc": "SNIP-PREVIEW: pole przykładu użycia (a:main.js) z prawdziwym dopasowaniem i wartościami zmiennych, wcięcia podglądu z ustawień edytora",
-  "done": true,
-  "source": "owner 2026-12-24",
-  "evidence": "Revyl, punkty 2–4 (2026-12-24)"
- },
- "step_5": {
-  "desc": "SNIP-HELP: opis pól z edytora snippetu i bloku przeniesiony do pomocy, otwieranej ikoną na pasku tego ekranu",
-  "done": true,
-  "source": "owner 2026-12-24",
-  "evidence": "Revyl, punkt 9 (2026-12-24)"
- },
- "step_6": {
-  "desc": "SNIP-TRY: etykieta „Wypróbuj”, pole zawsze widoczne, także przy skrócie bez zmiennych",
-  "done": true,
-  "source": "owner 2026-12-24",
-  "evidence": "Revyl, punkt 10 (2026-12-24)"
- },
- "step_7": {
-  "desc": "SNIP-LIB: Snippet Library 1.3 na nowym zapisie skrótów (wartości domyślne, nazwy plików z kropkami, bez powtórzeń); silnik: $0 i pola w cudzysłowie w CSS, domknięte znaczniki w JSX",
-  "done": true,
-  "source": "owner 2026-12-24",
-  "evidence": "podpis CI 65a011b; Revyl, punkt 12 (2026-12-24)"
- },
- "step_8": {
-  "desc": "TAB-WIDTH: tabulator w edytorze i podglądach ma szerokość wcięcia z ustawień (1–9 znaków), dotąd stałą z systemu",
-  "done": true,
-  "source": "owner 2026-12-24",
-  "evidence": "Revyl, punkt 11 (2026-12-24)"
- },
- "step_9": {
-  "desc": "EXT-NAMES: szczegóły rozszerzenia bez kart z nazwami plików snippetów i bloków; Snippet Library 1.4 ze skrótami load: i module:",
-  "done": true,
-  "source": "owner 2026-12-25"
+  "source": "owner 2026-12-25",
+  "evidence": "Revyl, punkt 2: opis widoczny w trybie samolotowym (2026-12-25)"
  }
 }
