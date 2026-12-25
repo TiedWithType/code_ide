@@ -23,7 +23,7 @@ assets/syntax/tests/|cases.xml (przypadki EXPECT: 1. wystąpienie tekstu ma typ)
 assets/syntax/tools/|JEditModes.kt (wspólny katalog trybów, tokeny), Dump, CommentProbe, NumProbe (Kotlin, @file:JvmName), audit.py (audyt statyczny)
 assets/syntax/TEST_RESULTS.txt|1. wiersz = wynik EngineRegression (aktualizuj przy nowym przypadku)
 android/emmet/|src/*.ts od 2.7.0 (wcześniej adapter.js): index (wejście), types, limits, syntax, context (htmlContext), pattern (zmienne w nazwach), snippets, fields, expand, suggest; build.mjs (Bun.build 1.5.x od 4, wcześniej esbuild; WEBVIEW = EmmetBridge.MIN_WEBVIEW), latest.mjs, test.mjs, suggestions.test.mjs, limits.test.mjs (limity czasu); bundle → android/<wersja>/patches/assets/emmet/emmet.js
-android/tools/|4.2: źródła rozszerzeń Prettier i ESLint (tool.ts = umowa z aplikacją, build.mjs → extensions/tools, test.mjs, host.test.mjs w Chromium); opis w README.md
+android/tools/|4.2: źródła rozszerzeń Prettier i ESLint (JS, TS, od 1.1 CSS przez @eslint/css; tool.ts = umowa z aplikacją, build.mjs → extensions/tools, test.mjs, host.test.mjs w Chromium); opis w README.md
 K/util/Util.kt|Alert, Buttonizer, FontTypes, FontUtils (cache krojów), StringFormatter (M2)
 K/document/Change.kt|Change, Encoding (BOM po nazwie – naprawa UTF_32), UndoBudget, SyntaxHighlightSpan
 K/document/Document.kt|Document (M2b): pola/SUID jak 1.0.0 (karty tabs.dat); load/save (zapis atomowy), undo/redo, textChanged, syntaxHighlight → K/syntax/Highlighter

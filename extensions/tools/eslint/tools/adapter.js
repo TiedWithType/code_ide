@@ -29,6 +29,11 @@
     [/^Unterminated comment\.?$|^Unclosed comment$/i, "Niezamknięty komentarz"],
     [/^Unterminated regular expression( literal)?\.?$/i, "Niezamknięte wyrażenie regularne"],
     [/^Unclosed block$/i, "Niezamknięty blok"],
+    [/^Missing closing \}$/i, "Niezamknięty blok"],
+    [/^Missing opening \{$/i, "Zbędne „}”"],
+    [/^Missing closing (.)$/i, "Brakuje „$1”"],
+    [/^"?(.+?)"? is expected$/i, "Oczekiwano „$1”"],
+    [/^Unexpected input$/i, "Nieoczekiwany znak"],
     [/^Unclosed string$/i, "Niezamknięty tekst"],
     [/^Unclosed bracket$/i, "Niezamknięty nawias"],
     [/^Unexpected \}$/i, "Zbędne „}”"],
@@ -52,8 +57,42 @@
 
   // src/messages.ts
   var name = (m, i = 0) => [...m.matchAll(/'([^']*)'/g)][i]?.[1] ?? "?";
+  var part = (m, r) => r.exec(m)?.[1] ?? "?";
+  function atRule(m) {
+    const rule = "@" + part(m, /at-rule '@([\w-]+)'/i);
+    if (m.startsWith("Unknown at-rule"))
+      return `Nieznana reguła „${rule}”`;
+    if (m.startsWith("Unknown descriptor"))
+      return `Nieznana właściwość „${name(m)}” w ${rule}`;
+    if (m.startsWith("Invalid value"))
+      return `Błędna wartość „${part(m, /^Invalid value '(.*)' for descriptor/s)}” w ${rule}`;
+    if (m.startsWith("Invalid prelude"))
+      return `Błędny zapis „${part(m, /^Invalid prelude '(.*)' found/s)}” w ${rule}`;
+    if (m.startsWith("Invalid @charset"))
+      return "Błędny zapis @charset";
+    return /should not/.test(m) ? `${rule} nie przyjmuje parametrów` : `Brakuje parametru ${rule}`;
+  }
+  function property(m) {
+    if (m.startsWith("Unknown property"))
+      return `Nieznana właściwość „${name(m)}”`;
+    const value = part(m, /^Invalid value '(.*)' for property/s), of = part(m, /for property '([^']*)'/);
+    return value ? `Błędna wartość „${value}” dla ${of}` : `Brakuje wartości dla ${of}`;
+  }
+  var KINDS = { Property: "Właściwość", Value: "Wartość", "At-rule": "Reguła", Function: "Funkcja", Media: "Warunek", Selector: "Selektor", Unit: "Jednostka" };
+  var baseline = (m) => `${KINDS[/^[\w-]+/.exec(m)?.[0] ?? ""] ?? ""} „${name(m)}” nie działa jeszcze we wszystkich przeglądarkach`;
   var messages = {
     "constructor-super": (m) => /not a constructor/.test(m) ? "super(): klasa bazowa nie jest konstruktorem" : /duplicate/.test(m) ? "super() wywołano drugi raz" : "Brakuje wywołania super()",
+    "css/font-family-fallbacks": (m) => /fallback/.test(m) ? "Dodaj czcionki zapasowe, na końcu ogólną, np. sans-serif" : "Na końcu dodaj ogólną czcionkę, np. sans-serif",
+    "css/no-duplicate-imports": (m) => `Powtórzony import „${name(m)}”`,
+    "css/no-duplicate-keyframe-selectors": (m) => `Powtórzony krok animacji „${name(m)}”`,
+    "css/no-empty-blocks": () => "Pusta reguła",
+    "css/no-important": () => "Użyte !important",
+    "css/no-invalid-at-rule-placement": (m) => /@charset must/.test(m) ? "@charset musi być na samym początku pliku" : /@import must/.test(m) ? "@import musi być przed innymi regułami" : "@namespace musi być przed innymi regułami",
+    "css/no-invalid-at-rules": atRule,
+    "css/no-invalid-named-grid-areas": (m) => /at least one/.test(m) ? "Pusty obszar siatki" : /same number/.test(m) ? "Wiersze siatki mają różną liczbę pól" : `Obszar „${name(m)}” musi być prostokątem`,
+    "css/no-invalid-properties": property,
+    "css/no-unmatchable-selectors": (m) => `Selektor „${name(m)}” nigdy nie pasuje`,
+    "css/use-baseline": baseline,
     "eqeqeq": (m) => `Użyj „${name(m)}” zamiast „${name(m, 1)}”`,
     "getter-return": () => "Getter nie zwraca wartości",
     "no-async-promise-executor": () => "Funkcja przekazana do Promise nie powinna być async",
@@ -116,11 +155,22 @@
     "no-undef",
     "no-unsafe-optional-chaining",
     "use-isnan",
-    "valid-typeof"
+    "valid-typeof",
+    "css/no-invalid-at-rule-placement",
+    "css/no-invalid-named-grid-areas"
   ]);
   var NOT_TYPESCRIPT = new Set(["no-undef", "no-redeclare", "no-dupe-class-members"]);
   var UNUSED = "no-unused-vars";
   var TYPED = "@typescript-eslint/" + UNUSED;
+  var AT_RULES = /^Unknown at-rule '@(tailwind|apply|theme|config|plugin|source|utility|variant|custom-variant|reference|screen|responsive|variants|custom-media|custom-selector|mixin|define-mixin|include)'/;
+  function unsure(text, start, message) {
+    if (/^Unknown property '-|^Invalid value '-(webkit|moz|ms|o)-|for property '-/.test(message))
+      return true;
+    if (!message.startsWith("Invalid value"))
+      return false;
+    const from = Math.max(text.lastIndexOf(";", start - 1), text.lastIndexOf("{", start - 1)) + 1;
+    return /\b(var|env|attr)\(/i.test(/^[^;}]*/.exec(text.slice(from, from + 5000))[0]);
+  }
   var MAX = 500;
   function kind(r) {
     if (/\.[mc]ts$|\.mjs$/i.test(r.name) || r.language !== "javascript")
@@ -175,25 +225,42 @@
       rules
     }];
   }
+  function cssConfig(r) {
+    const rules = {};
+    for (const id of Array.isArray(r.settings["css"]) ? r.settings["css"] : []) {
+      if (!id.startsWith("css/") || !Object.hasOwn(messages, id))
+        continue;
+      const level = ERRORS.has(id) ? "error" : "warn";
+      rules[id] = id === "css/no-invalid-properties" ? [level, { allowUnknownVariables: true }] : level;
+    }
+    return [{ files: ["**/*.css"], plugins: { css: globalThis.eslintCss }, language: "css/css", linterOptions: { reportUnusedDisableDirectives: "off" }, rules }];
+  }
   globalThis.tool = {
     check(r) {
+      const css = r.language === "css";
       const linter = new globalThis.eslint.Linter({ configType: "flat" });
       const ext = { typescript: "ts", tsx: "tsx", jsx: "jsx" }[r.language] ?? "js";
       const run = (type) => linter.verify(r.text, config(r, type), { filename: "file." + ext });
-      const type = kind(r);
-      let found = run(type);
-      if (type === "script" && found.some((m) => m.fatal)) {
+      const type = css ? "script" : kind(r);
+      let found = css ? linter.verify(r.text, cssConfig(r), { filename: "file.css" }) : run(type);
+      if (css && found.some((m) => m.fatal))
+        found = found.filter((m) => m.fatal).slice(0, 1);
+      if (!css && type === "script" && found.some((m) => m.fatal)) {
         const module = run("module");
         if (!module.some((m) => m.fatal))
           found = module;
       }
-      const at = offsets(r.text, true);
+      const at = offsets(r.text, !css);
       const out = [];
       for (const m of found) {
         const rule = (m.ruleId ?? "").replace("@typescript-eslint/", "");
         if (!m.fatal && (!Object.hasOwn(messages, rule) || !m.messageId))
           continue;
+        if (css && AT_RULES.test(m.message))
+          continue;
         let start = at(m.line || 1, (m.column || 1) - 1);
+        if (css && m.ruleId === "css/no-invalid-properties" && unsure(r.text, start, m.message))
+          continue;
         let end = m.endLine && m.endColumn ? at(m.endLine, m.endColumn - 1) : start;
         const line = /[\r\n]/.exec(r.text.slice(start, end));
         if (line?.index)

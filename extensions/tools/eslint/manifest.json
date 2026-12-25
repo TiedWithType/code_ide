@@ -1,19 +1,20 @@
 {
  "name": "ESLint",
  "author": "Code IDE",
- "version": "1.0",
- "description": "Finds mistakes in JavaScript and TypeScript while you type. Official ESLint 10.17.0 with its built-in rules, needs Code IDE 4.2",
+ "version": "1.1",
+ "description": "Finds mistakes in JavaScript, TypeScript and CSS while you type. Official ESLint 10.17.0 with its built-in rules, needs Code IDE 4.2",
  "tools": [
   {
    "name": "ESLint",
    "source": "adapter.js",
-   "check": ["javascript", "jsx", "tsx", "typescript"],
+   "check": ["css", "javascript", "jsx", "tsx", "typescript"],
    "libraries": [
     { "source": "eslint.js" },
-    { "source": "typescript.js", "for": ["tsx", "typescript"] }
+    { "source": "typescript.js", "for": ["tsx", "typescript"] },
+    { "source": "css.js", "for": ["css"] }
    ],
    "settings": [
-    { "key": "rules", "type": "list", "name": { "en": "Rules", "pl": "Reguły" }, "default": ["constructor-super", "getter-return", "no-async-promise-executor", "no-class-assign", "no-cond-assign", "no-const-assign", "no-constant-condition", "no-debugger", "no-dupe-args", "no-dupe-class-members", "no-dupe-else-if", "no-dupe-keys", "no-duplicate-case", "no-empty", "no-empty-pattern", "no-eval", "no-fallthrough", "no-func-assign", "no-import-assign", "no-invalid-regexp", "no-loss-of-precision", "no-obj-calls", "no-redeclare", "no-self-assign", "no-self-compare", "no-setter-return", "no-sparse-arrays", "no-this-before-super", "no-undef", "no-unreachable", "no-unsafe-finally", "no-unsafe-negation", "no-unsafe-optional-chaining", "no-unused-labels", "no-unused-vars", "no-useless-escape", "use-isnan", "valid-typeof"], "values": [
+    { "key": "rules", "type": "list", "name": { "en": "JavaScript and TypeScript rules", "pl": "Reguły JavaScript i TypeScript" }, "default": ["constructor-super", "getter-return", "no-async-promise-executor", "no-class-assign", "no-cond-assign", "no-const-assign", "no-constant-condition", "no-debugger", "no-dupe-args", "no-dupe-class-members", "no-dupe-else-if", "no-dupe-keys", "no-duplicate-case", "no-empty", "no-empty-pattern", "no-eval", "no-fallthrough", "no-func-assign", "no-import-assign", "no-invalid-regexp", "no-loss-of-precision", "no-obj-calls", "no-redeclare", "no-self-assign", "no-self-compare", "no-setter-return", "no-sparse-arrays", "no-this-before-super", "no-undef", "no-unreachable", "no-unsafe-finally", "no-unsafe-negation", "no-unsafe-optional-chaining", "no-unused-labels", "no-unused-vars", "no-useless-escape", "use-isnan", "valid-typeof"], "values": [
      { "id": "constructor-super", "name": { "en": "super() in constructors", "pl": "super() w konstruktorach" } },
      { "id": "eqeqeq", "name": { "en": "=== instead of ==", "pl": "=== zamiast ==" } },
      { "id": "getter-return", "name": { "en": "Getters without return", "pl": "Gettery bez return" } },
@@ -57,6 +58,19 @@
      { "id": "prefer-const", "name": { "en": "const for unchanged variables", "pl": "const dla niezmienianych zmiennych" } },
      { "id": "use-isnan", "name": { "en": "Comparison with NaN", "pl": "Porównanie z NaN" } },
      { "id": "valid-typeof", "name": { "en": "Invalid typeof values", "pl": "Błędne wartości typeof" } }
+    ] },
+    { "key": "css", "type": "list", "name": { "en": "CSS rules", "pl": "Reguły CSS" }, "default": ["css/no-duplicate-imports", "css/no-duplicate-keyframe-selectors", "css/no-empty-blocks", "css/no-invalid-at-rule-placement", "css/no-invalid-at-rules", "css/no-invalid-named-grid-areas", "css/no-invalid-properties", "css/no-unmatchable-selectors"], "values": [
+     { "id": "css/font-family-fallbacks", "name": { "en": "Fonts without a fallback", "pl": "Czcionki bez zapasowej" } },
+     { "id": "css/no-duplicate-imports", "name": { "en": "Repeated @import", "pl": "Powtórzone @import" } },
+     { "id": "css/no-duplicate-keyframe-selectors", "name": { "en": "Repeated steps in @keyframes", "pl": "Powtórzone kroki w @keyframes" } },
+     { "id": "css/no-empty-blocks", "name": { "en": "Empty rules", "pl": "Puste reguły" } },
+     { "id": "css/no-important", "name": { "en": "!important", "pl": "!important" } },
+     { "id": "css/no-invalid-at-rule-placement", "name": { "en": "Misplaced @import, @charset", "pl": "@import, @charset w złym miejscu" } },
+     { "id": "css/no-invalid-at-rules", "name": { "en": "Invalid @ rules", "pl": "Błędne reguły @" } },
+     { "id": "css/no-invalid-named-grid-areas", "name": { "en": "Invalid grid areas", "pl": "Błędne obszary siatki" } },
+     { "id": "css/no-invalid-properties", "name": { "en": "Unknown properties and invalid values", "pl": "Nieznane właściwości i błędne wartości" } },
+     { "id": "css/no-unmatchable-selectors", "name": { "en": "Selectors that never match", "pl": "Selektory, które nigdy nie pasują" } },
+     { "id": "css/use-baseline", "name": { "en": "Features missing in some browsers", "pl": "Funkcje niedostępne w części przeglądarek" } }
     ] }
    ]
   }

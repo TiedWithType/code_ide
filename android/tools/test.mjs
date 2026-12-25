@@ -99,6 +99,26 @@ for (const [rule, code] of Object.entries(RULES)) {
     same((await lint('javascript', code, {settings: {rules: ids.filter(i => i !== rule)}})).filter(p => p.rule === rule), [], rule + ' off');
     if (process.env.SHOW) console.log(rule, found[0].severity, JSON.stringify(at(code, found[0])));
 }
+const CSS = {
+    'css/font-family-fallbacks': 'a { font-family: Foo; }', 'css/no-duplicate-imports': '@import "a.css";\n@import "a.css";', 'css/no-duplicate-keyframe-selectors': '@keyframes a { from { top: 0; } from { top: 1px; } }',
+    'css/no-empty-blocks': 'a {\n}', 'css/no-important': 'a { top: 0 !important; }', 'css/no-invalid-at-rule-placement': 'a { top: 0; }\n@import "a.css";', 'css/no-invalid-at-rules': '@medai print { a { top: 0; } }',
+    'css/no-invalid-named-grid-areas': 'a { grid-template-areas: "a a" "b"; }', 'css/no-invalid-properties': 'a { colr: red; }', 'css/no-unmatchable-selectors': 'a:nth-child(0) { top: 0; }', 'css/use-baseline': 'a { user-select: none; }',
+};
+const cssSetting = eslint.tool.settings[1], cssIds = cssSetting.values.map(v => v.id);
+same(cssIds, Object.keys(CSS).sort(), 'CSS rules in manifest.json');
+for (const [rule, code] of Object.entries(CSS)) {
+    const found = await lint('css', code, {settings: {css: [rule]}});
+    same(found.map(p => p.rule), [rule], rule);
+    assert(!found[0].message.includes('?”') && found[0].end > found[0].start, rule);
+    if (process.env.SHOW) console.log(rule, found[0].severity, JSON.stringify(at(code, found[0])));
+}
+const css = async (text, more) => (await lint('css', text, more)).map(p => at(text, p));
+same(await css("a { color: 'x'; margin: ; top: var(--x); --y: 1; *zoom: 1; }"), [["'x'", "Błędna wartość „\"x\"” dla color"], [';', 'Brakuje wartości dla margin']], 'CSS values');
+same(await css('a { color: rgba(var(--a), .5); border: 1px solid rgb(255 0 0 / var(--b)); -webkit-foo: 1; text-align: -webkit-match-parent; }'), [], 'variables in functions, prefixes');
+same(await css('@tailwind base;\n@theme { --a: 1; }\n.a { @apply b; &:hover { top: 0; } }\n@media (width > 1px) { a { top: 0; } }'), [], 'Tailwind, nesting');
+same(await css('/* eslint-disable css/no-empty-blocks */\na {}'), [], 'comments in CSS');
+same(await css('a {\n top: 0;'), [['{', 'Niezamknięty blok']], 'CSS syntax');
+same(await css('a { top: 0; }}'), [['}', 'Zbędne „}”']], 'CSS syntax');
 const all = {settings: {rules: ids}};
 same((await lint('javascript', 'function used() {}\nconst x = await fetch("a");\n')).map(p => p.rule), ['no-unused-vars', 'no-unused-vars'], 'module by await');
 same(await lint('javascript', 'function onClick() { document.title = "a"; }'), [], 'script of a page');

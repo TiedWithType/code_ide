@@ -11,7 +11,7 @@
 | [Extra Syntax](syntax/extra-syntax/) | 24 additional and less common languages and file formats (needs 3.4.0) / 24 dodatkowe i rzadsze języki oraz formaty plików (od 3.4.0) |
 | [Base Syntax](syntax/base-syntax/) | 179 languages that were built in up to 3.3.0: Kotlin, Java, C, C++, C#, PHP, Go, Rust, SQL, Markdown, YAML… (needs 3.4.0) / 179 języków wbudowanych do 3.3.0 (od 3.4.0) |
 | [Prettier](tools/prettier/) | formats code and finds syntax errors: JavaScript, TypeScript, JSON, CSS, HTML, Vue, Markdown, YAML, GraphQL (needs 4.2) / formatuje kod i znajduje błędy składni (od 4.2) |
-| [ESLint](tools/eslint/) | finds mistakes in JavaScript and TypeScript while you type (needs 4.2) / znajduje błędy w JavaScript i TypeScript podczas pisania (od 4.2) |
+| [ESLint](tools/eslint/) | finds mistakes in JavaScript, TypeScript and CSS while you type (needs 4.2) / znajduje błędy w JavaScript, TypeScript i CSS podczas pisania (od 4.2) |
 | [Template](template/) | placeholders of every kind – copy it to make your own extension (not in the browser) / wzór z wpisami zastępczymi (poza przeglądarką) |
 
 ## English
@@ -221,7 +221,7 @@ How the app checks a repository: it downloads `code_ide.crt` first and refuses i
 The certificate shows who signed the extensions; Code IDE does not check what is in other people's extensions. Most extensions hold only colors, fonts, syntax rules and text. The exception are [tools](#tools--toolsjs): their scripts see the text of the file, but have no network and no other files.
 
 ### About these extensions
-- **Prettier**: official Prettier 3.10.3 (MIT), unchanged. **ESLint**: official ESLint 10.17.0 and typescript-eslint 8.77.0 (MIT) in one bundle, with the built-in rules only. Sources of the adapters and the build: [`android/tools`](../android/tools/).
+- **Prettier**: official Prettier 3.10.3 (MIT), unchanged. **ESLint**: official ESLint 10.17.0 and typescript-eslint 8.77.0 (MIT) and @eslint/css 2.0.1 (Apache-2.0), with their own rules only; SCSS and Less are not checked by it. Sources of the adapters and the build: [`android/tools`](../android/tools/).
 - **Theme Collection**: Arctic Dusk, Aurora Bloom, Blueberry Milk, Candy One, Cotton Candy, Deep Lagoon, Ember Forge, Espresso, Everforest Dark, Fira Night, Graphite Amber, Gruvbox Dark, Matcha Latte, Material Deep Purple, Midnight Ink, Monokai Dark, Moss & Stone, Moss Terminal, Neon Arcade, Nord, Nordlicht, Pastel Dream, Plex Dusk, Sakura Ink, Sakura Night, Synthwave 84. Aurora Bloom, Blueberry Milk, Cotton Candy and Material Deep Purple were built in up to 3.3.0, Candy One, Everforest Dark, Gruvbox Dark, Matcha Latte, Monokai Dark, Nord, Pastel Dream, Sakura Night and Synthwave 84 up to 3.5.0; if you used one of them, it is selected again once the extension is installed.
 - **Extra Syntax**: `css-plus` (`*.pcss`, `*.postcss`), `dotenv` (`.env`, `.env.*`, `*.env`), `http-rest` (`*.http`, `*.rest`), `todo-list` (`*.todo`, `TODO`) – files to try: [`docs/examples/`](../docs/examples/) – and languages that used to be built in: APDL, CFScript, CLIPS, ColdFusion, Great Cow BASIC, Inform, Informix 4GL, LilyPond, Logtalk, Maple, OmniMark, PL/I, PL/SQL, POV-Ray, Progress 4GL, PV-WAVE, REBOL, Stata, Transact-SQL, Visual FoxPro. It replaces the *Rare languages* extension and removes it during installation.
 - **Base Syntax**: every language not needed by the web family, which stays in the app (HTML, XML, CSS, SCSS, Sass, Less, JavaScript, JSX, TypeScript, TSX, JSON, Vue, Svelte). The modes come from jEdit (GPL), as do the built-in ones.

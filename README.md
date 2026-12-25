@@ -29,7 +29,7 @@ Download `Code.IDE.apk` from [Releases](../../releases/latest), open it and allo
 - **Editing** – tabs, undo and redo, line actions (move, duplicate, sort, change case, comment), extra keys above the keyboard, configurable keyboard shortcuts, session recovery.
 - **Search** – find and replace with regular expressions, `$1` groups and one-step undo.
 - **Code** – highlighting for over 200 languages, Emmet 2.4.11 in HTML, CSS and JSX, snippets and code blocks with fields and variables, word suggestions, JSON formatting, file outline, colour picker.
-- **Tools** – formatting with Prettier and checking of JavaScript and TypeScript with ESLint, as extensions; they work offline.
+- **Tools** – formatting with Prettier and checking of JavaScript, TypeScript and CSS with ESLint, as extensions; they work offline.
 - **Previews** – Markdown, SVG, JSON as a tree and CSV as a table in the app; HTML in the browser.
 - **Files** – device storage, app storage and folders of other apps (SD card, USB, cloud, Termux), sharing, home-screen shortcuts.
 - **Look** – themes with a colour for every syntax token, a theme editor, Google fonts.
@@ -236,7 +236,7 @@ How the app checks a repository, branches and other addresses, limits: [extensio
 ### What's new
 #### 4.2 “Letterpress”
 - **Formatting** – install the **Prettier** extension: JavaScript, TypeScript, JSON, CSS, HTML, Vue, Markdown, YAML and GraphQL. **Ctrl+Shift+I** or **⋯ → Format** formats the file or the selection; **Format on save** is optional. The app reads `.prettierrc`.
-- **Problems** – syntax errors (Prettier) and mistakes in JavaScript and TypeScript (**ESLint** extension) are underlined while you type; **Ctrl+Shift+M** opens the list.
+- **Problems** – syntax errors (Prettier) and mistakes in JavaScript, TypeScript and CSS (**ESLint** extension) are underlined while you type; **Ctrl+Shift+M** opens the list.
 - **Settings → Tools** – options of these extensions; shown only when one is installed. Tools work offline and see only the text of the file and its project settings.
 - **Word suggestions** – a row above the keyboard with words from the open tabs and keywords of the language. **Tab** or a tap inserts, the up and down arrows choose, **Esc** closes, **Ctrl+Shift+Space** opens.
 - **Tab** also inserts the highlighted Emmet or snippet suggestion.
@@ -343,7 +343,7 @@ Pobierz `Code.IDE.apk` z [Releases](../../releases/latest), otwórz i zezwól na
 - **Edycja** – karty, cofanie i ponawianie, akcje na liniach (przenieś, duplikuj, sortuj, wielkość liter, komentarz), dodatkowe klawisze nad klawiaturą, własne skróty klawiszowe, odzyskiwanie sesji.
 - **Szukanie** – szukanie i zamiana z wyrażeniami regularnymi, grupami `$1` i cofaniem jednym krokiem.
 - **Kod** – kolorowanie ponad 200 języków, Emmet 2.4.11 w HTML, CSS i JSX, snippety i bloki kodu z polami i zmiennymi, podpowiedzi słów, formatowanie JSON, struktura pliku, wybór koloru.
-- **Narzędzia** – formatowanie przez Prettier i sprawdzanie JavaScript i TypeScript przez ESLint, jako rozszerzenia; działają bez internetu.
+- **Narzędzia** – formatowanie przez Prettier i sprawdzanie JavaScript, TypeScript i CSS przez ESLint, jako rozszerzenia; działają bez internetu.
 - **Podglądy** – Markdown, SVG, JSON jako drzewo i CSV jako tabela w aplikacji; HTML w przeglądarce.
 - **Pliki** – pamięć urządzenia, pamięć aplikacji i foldery innych aplikacji (karta SD, USB, chmura, Termux), udostępnianie, skróty na ekranie głównym.
 - **Wygląd** – motywy z kolorem dla każdego tokenu składni, edytor motywów, czcionki Google.
@@ -550,7 +550,7 @@ Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extension
 ### Co nowego
 #### 4.2 „Letterpress”
 - **Formatowanie** – zainstaluj rozszerzenie **Prettier**: JavaScript, TypeScript, JSON, CSS, HTML, Vue, Markdown, YAML i GraphQL. **Ctrl+Shift+I** albo **⋯ → Formatuj** formatuje plik lub zaznaczenie; **Formatuj przy zapisie** jest opcjonalne. Aplikacja czyta `.prettierrc`.
-- **Problemy** – błędy składni (Prettier) i błędy w JavaScript i TypeScript (rozszerzenie **ESLint**) są podkreślane podczas pisania; **Ctrl+Shift+M** otwiera listę.
+- **Problemy** – błędy składni (Prettier) i błędy w JavaScript, TypeScript i CSS (rozszerzenie **ESLint**) są podkreślane podczas pisania; **Ctrl+Shift+M** otwiera listę.
 - **Ustawienia → Narzędzia** – opcje tych rozszerzeń; widoczne tylko, gdy któreś jest zainstalowane. Narzędzia działają bez internetu i widzą tylko tekst pliku oraz ustawienia projektu.
 - **Podpowiedzi słów** – rząd nad klawiaturą ze słowami z otwartych kart i słowami kluczowymi języka. **Tab** albo dotknięcie wstawia, strzałki w górę i w dół wybierają, **Esc** zamyka, **Ctrl+Shift+Spacja** otwiera.
 - **Tab** wstawia też wyróżnioną podpowiedź Emmet i snippetów.

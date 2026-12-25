@@ -64,7 +64,7 @@ write('prettier', 'LICENSE', read('prettier/LICENSE').trimEnd() + '\n\n' + read(
 
 write('eslint', 'tools/adapter.js', (await bundle('eslint.ts', false)).code);
 let all = [];
-for (const name of ['eslint', 'typescript']) {
+for (const name of ['eslint', 'typescript', 'css']) {
     const {code, packages} = await bundle(name + '-library.ts', true);
     write('eslint', `tools/${name}.js`, comment(licences(packages)) + PROCESS + code);
     all = [...new Set([...all, ...packages])].sort();

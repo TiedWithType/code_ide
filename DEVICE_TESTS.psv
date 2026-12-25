@@ -19,5 +19,6 @@
 18|cl|4.2|FORMATUJ|Kursor po formatowaniu zostaje w tym samym miejscu kodu, także za zmienionym cudzysłowem i na końcu pliku
 19|cl|4.2|PROBLEMY|JS i TS: podkreślenia, znaczniki na numerach linii i pasek z opisem po polsku; Ctrl+Shift+M otwiera listę; błąd składni CSS też jest pokazany
 20|cl|4.2|PROBLEMY|Poziomo pasek problemów mieści się nad dolną krawędzią
-21|-|4.2|NARZĘDZIA|TEL: pisanie w pliku JS z włączonymi ESLint i Prettier jest płynne, a formatowanie zwykłego pliku trwa chwilę
-22|-|4.2|PROBLEMY|TEL: z otwartą klawiaturą ekranową pasek problemów i rząd podpowiedzi nie zasłaniają pisanej linii
+21|ok|4.2|NARZĘDZIA|TEL: pisanie w pliku JS z włączonymi ESLint i Prettier jest płynne, a formatowanie zwykłego pliku trwa chwilę
+22|ok|4.2|PROBLEMY|TEL: z otwartą klawiaturą ekranową pasek problemów i rząd podpowiedzi nie zasłaniają pisanej linii
+23|-|4.2|PROBLEMY|ESLint 1.1: w pliku CSS podkreślone są puste reguły, nieznane właściwości i błędne wartości; Narzędzia → „Reguły CSS” wyłącza je pojedynczo

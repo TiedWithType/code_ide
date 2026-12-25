@@ -1,7 +1,7 @@
 {
  "name": "Prettier",
  "author": "Code IDE",
- "version": "1.0",
+ "version": "1.1",
  "description": "Formats code and finds syntax errors: JavaScript, TypeScript, JSON, CSS, HTML, Vue, Markdown, YAML and GraphQL. Official Prettier 3.10.3, needs Code IDE 4.2",
  "tools": [
   {
