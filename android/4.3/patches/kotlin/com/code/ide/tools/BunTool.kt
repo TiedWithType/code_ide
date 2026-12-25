@@ -155,9 +155,9 @@ object BunTool {
             return json(listOf(Found(a, b, true, e.getString("message"), null)))
         }
         val js = language == "javascript" || language == "jsx"
-        val file = path(r)
+        val file = path(r) ?: File("/untitled", fileName(r))   // niezapisany albo z innej aplikacji: typy bez projektu i plików obok
         val wanted = r.optJSONObject("settings")?.optString("types") ?: ""
-        val types = if (file == null || wanted == "off" || js && wanted == "ts") null
+        val types = if (wanted == "off" || js && wanted == "ts") null
             else threads.submit<List<Found>?> { try { types(text, file, js, dir, messages, exec) } catch (e: IOException) { null } }
         val lint = lint(r, text, language, dir, messages, exec)
         val found = types?.get()
@@ -279,6 +279,7 @@ object BunTool {
         val o = JSONObject()
         if (project == null) o.put("strict", !js).put("target", "esnext").put("module", "esnext").put("moduleResolution", "bundler").put("jsx", "preserve")
             .put("lib", JSONArray(listOf("esnext", "dom", "dom.iterable"))).put("types", JSONArray(listOf("*"))).put("allowImportingTsExtensions", true).put("resolveJsonModule", true)
+            .put("moduleDetection", "force")   // jak przy uruchomieniu: `const name` to nie window.name, a await działa poza funkcją
         for (key in removed) if (key == "types") o.put(key, JSONArray(listOf("*"))) else o.put(key, JSONObject.NULL)
         for (key in listOf("baseUrl", "outDir", "outFile", "declaration", "declarationMap", "emitDeclarationOnly", "tsBuildInfoFile")) o.put(key, JSONObject.NULL)
         o.put("rootDirs", JSONArray(listOf("/", root.path))).put("rootDir", "/").put("noEmit", true).put("composite", false).put("incremental", false).put("skipLibCheck", true)
@@ -310,10 +311,10 @@ object BunTool {
         return if (unknown) out.filter { it.rule !in IMPLICIT } else out
     }
 
-    /** Czy [name] z importu naprawdę nie istnieje: style, obrazy i paczki projektu bez node_modules to nie błąd. */
+    /** Czy [name] z importu naprawdę nie istnieje: plik obok niezapisanego, style, obrazy i paczki projektu bez node_modules to nie błąd. */
     private fun missing(name: String, file: File, modules: Boolean): Boolean = when {
         name.startsWith("node:") || name == "bun" || name.startsWith("bun:") -> false
-        name.startsWith(".") -> !File(file.parentFile, name).exists()
+        name.startsWith(".") -> file.parentFile?.isDirectory == true && !File(file.parentFile, name).exists()
         else -> modules && CODE_FILE.containsMatchIn(name)
     }
 

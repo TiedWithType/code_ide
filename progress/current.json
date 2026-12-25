@@ -9,7 +9,7 @@
   "source": "owner 2026-12-25"
  },
  "step_2": {
-  "desc": "BUN-RUN 2 – check, lint i fmt Buna w obecnym oknie problemów i formatowaniu (pliki SAF tylko lint i fmt przez stdin)",
+  "desc": "BUN-RUN 2 – check, lint i fmt Buna w obecnym oknie problemów i formatowaniu (pliki niezapisane i SAF: typy bez projektu)",
   "done": false,
   "release": "4.3",
   "source": "owner 2026-12-25"

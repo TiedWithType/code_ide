@@ -3,7 +3,8 @@
 2|ok|4.3|Bun|TEL: Ustawienia → Narzędzia → „Sprawdź działanie” kończy się wynikiem „Wszystko działa” (podaj czasy z okna)
 3|cl|4.3|Bun|Bez internetu instalacja Buna pokazuje błąd z „Ponów” i nie zostawia rozszerzenia; usunięcie rozszerzenia usuwa też program
 4|cl|4.3|Bun|Bun bez programu (nowe rozszerzenie zainstalowane w starszym APK 4.3): nie ma go w Narzędziach, a w Rozszerzenia → Bun jest „Dokończ instalację”; po niej wraca do Narzędzi
-5|n|4.3|Bun|Po „Anuluj” w trakcie pobierania ponowna instalacja Buna kończy od miejsca przerwania
-6|n|4.3|Bun|TEL: Plik .ts i .js z folderu telefonu: błędy typów i reguł Buna po polsku w edytorze i w oknie problemów, import z drugiego pliku bez fałszywego błędu; podczas pisania nie widać spowolnienia
-7|n|4.3|Bun|Ustawienia → Narzędzia → Bun: przełącznik, typy, reguły, wcięcie, szerokość, ustawienia projektu i „Sprawdź działanie”
+5|ok|4.3|Bun|Po „Anuluj” w trakcie pobierania ponowna instalacja Buna kończy od miejsca przerwania
+6|ok|4.3|Bun|TEL: Plik .ts i .js z folderu telefonu: błędy typów i reguł Buna po polsku w edytorze i w oknie problemów, import z drugiego pliku bez fałszywego błędu; podczas pisania nie widać spowolnienia
+7|ok|4.3|Bun|Ustawienia → Narzędzia → Bun: przełącznik, typy, reguły, wcięcie, szerokość, ustawienia projektu i „Sprawdź działanie”
 8|cl|4.3|Bun|Formatuj z Bunem (Prettier wyłączony lub niezainstalowany): cały plik, zaznaczenie i błąd składni z miejscem; przy włączonym Prettierze formatuje Prettier
+9|n|4.3|Bun|Niezapisany plik ze składnią TypeScript: `const b: number = 'string'` pokazuje błąd typu, a `const name` i `await` poza funkcją nie
