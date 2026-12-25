@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798221253,
+ "serial": 1798221369,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -25,8 +25,8 @@
     "tools"
    ],
    "path": "tools/bun",
-   "pack": "c184a55d2c671549b8e7713f304af43322bf1f57b8caa0b9635e968a31f550c5",
-   "size": 74119493
+   "pack": "b7ebf0be8989db2c8c2a1f3253736e21a23c6773a7c0d3d4c8de667c94f350a9",
+   "size": 74119500
   },
   {
    "name": "ESLint",
