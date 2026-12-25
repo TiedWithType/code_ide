@@ -6,6 +6,7 @@
 5|cl|4.2|PODPOWIEDZI|Klawiatura fizyczna: strzałka w dół zmienia wyróżnienie, Tab wstawia, Esc zamyka, Enter robi nową linię
 6|cl|4.2|PODPOWIEDZI|Pola snippetu: Tab przechodzi do następnego pola także przy otwartym rzędzie słów
 7|cl|4.2|USTAWIENIA|Edytor → Podpowiedzi: „Słowa z otwartych kart”, „Słowa kluczowe języka”, „Zatwierdzanie spacją”; po włączeniu spacja wstawia wyróżnione słowo i odstęp, całego słowa („for”) nie zamienia
-8|n|4.2|PODPOWIEDZI|TEL: pisanie na własnej klawiaturze ekranowej z podpowiedziami jest płynne, a dotknięte słowo nie dubluje się
-9|n|4.2|PODPOWIEDZI|TEL: klawiatura fizyczna: Ctrl+Shift+Spacja otwiera podpowiedzi, także po Esc; Ctrl+Spacja dalej rozwija Emmet; strzałka w górę cofa wyróżnienie, długi rząd się przewija; bez listy Tab wcina
-10|n|4.2|PODPOWIEDZI|TEL: Tab z rzędu dodatkowych klawiszy wstawia wyróżnioną podpowiedź
+8|ok|4.2|PODPOWIEDZI|TEL: pisanie na własnej klawiaturze ekranowej z podpowiedziami jest płynne, a dotknięte słowo nie dubluje się
+9|ok|4.2|PODPOWIEDZI|TEL: klawiatura fizyczna: Ctrl+Shift+Spacja otwiera podpowiedzi, także po Esc; Ctrl+Spacja dalej rozwija Emmet; strzałka w górę cofa wyróżnienie, długi rząd się przewija; bez listy Tab wcina
+10|ok|4.2|PODPOWIEDZI|TEL: Tab z rzędu dodatkowych klawiszy wstawia wyróżnioną podpowiedź
+11|n|4.2|SKRÓTY|Skrót działa raz, także gdy Ctrl/Shift puszczono przed klawiszem: Ctrl+D powiela linię, Ctrl+Shift+D usuwa, Ctrl+Shift+Spacja otwiera podpowiedzi, Ctrl+Spacja rozwija Emmet; sama litera niczego nie uruchamia

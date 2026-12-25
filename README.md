@@ -237,6 +237,7 @@ How the app checks a repository, branches and other addresses, limits: [extensio
 - **Word suggestions** – a row above the keyboard with words from the open tabs and keywords of the language. **Tab** or a tap inserts, the up and down arrows choose, **Esc** closes, **Ctrl+Shift+Space** opens.
 - **Tab** also inserts the highlighted Emmet or snippet suggestion.
 - **Updates** are checked every time the app starts, not once a day.
+- **Keyboard shortcuts** also work when Ctrl or Shift is released before the key.
 
 #### 4.1.1 “Letterpress”
 - **Updates on mobile data** – when GitHub refuses a check because of its limit per IP address, the app uses a second way without the limit.
@@ -546,6 +547,7 @@ Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extension
 - **Podpowiedzi słów** – rząd nad klawiaturą ze słowami z otwartych kart i słowami kluczowymi języka. **Tab** albo dotknięcie wstawia, strzałki w górę i w dół wybierają, **Esc** zamyka, **Ctrl+Shift+Spacja** otwiera.
 - **Tab** wstawia też wyróżnioną podpowiedź Emmet i snippetów.
 - **Aktualizacje** sprawdzane przy każdym uruchomieniu, a nie raz dziennie.
+- **Skróty klawiszowe** działają też, gdy Ctrl albo Shift zostanie puszczony przed klawiszem.
 
 #### 4.1.1 „Letterpress”
 - **Aktualizacje w sieci komórkowej** – gdy GitHub odmówi sprawdzenia przez limit na adres IP, aplikacja używa drugiego sposobu, bez limitu.

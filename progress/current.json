@@ -1,7 +1,7 @@
 {
  "last_commit": "3c6b77a",
  "current_commit": "4afcb8ac",
- "progress": 71,
+ "progress": 75,
  "step_1": {
   "desc": "UPD-AUTO: sprawdzić na telefonie, że w trybie „Automatycznie” aktualizacja do 4.1.1 (albo nowszej) instaluje się bez okna systemu (UPDATE_PACKAGES_WITHOUT_USER_ACTION jest od 4)",
   "done": false,
@@ -33,13 +33,19 @@
  },
  "step_6": {
   "desc": "AC-KEYS: Tab i dotknięcie zatwierdzają, strzałki wybierają, Esc zamyka, Ctrl+Shift+Spacja otwiera (Ctrl+Spacja to już „Rozwiń” Emmet); Enter zawsze nowa linia; w polach snippetu Tab przechodzi do następnego pola",
-  "done": false,
+  "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
  "step_7": {
   "desc": "AC-SET: ustawienia Edytor → Podpowiedzi: słowa z plików, słowa kluczowe, zatwierdzanie spacją (domyślnie wyłączone); pomoc EN",
   "done": true,
+  "release": "4.2",
+  "source": "owner 2026-12-25"
+ },
+ "step_8": {
+  "desc": "KEY-CHORD: skróty z Ctrl/Shift działają także, gdy modyfikator zostanie puszczony przed klawiszem",
+  "done": false,
   "release": "4.2",
   "source": "owner 2026-12-25"
  }

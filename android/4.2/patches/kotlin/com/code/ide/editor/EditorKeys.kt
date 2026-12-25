@@ -30,7 +30,24 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
 
     private fun ctrl(e: KeyEvent) = volumeCtrl || e.isCtrlPressed
 
+    /** Klawisz naciśnięty w edytorze i jego modyfikatory: skrót działa przy puszczeniu klawisza, także gdy Ctrl puszczono wcześniej. */
+    private var pressed = 0
+    private var pressedMeta = 0
+
     override fun onKey(v: View, keyCode: Int, e: KeyEvent): Boolean {
+        if (KeyEvent.isModifierKey(keyCode) || keyCode == KeyEvent.KEYCODE_VOLUME_UP) return handle(v, keyCode, e)
+        if (e.action == KeyEvent.ACTION_DOWN) {
+            pressed = keyCode
+            pressedMeta = if (volumeCtrl) e.metaState or KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON else e.metaState
+        } else if (e.action == KeyEvent.ACTION_UP && pressed == keyCode) {
+            pressed = 0
+            if (pressedMeta != e.metaState) return handle(v, keyCode, KeyEvent(e.downTime, e.eventTime, e.action, keyCode, e.repeatCount,
+                pressedMeta, e.deviceId, e.scanCode, e.flags, e.source))
+        }
+        return handle(v, keyCode, e)
+    }
+
+    private fun handle(v: View, keyCode: Int, e: KeyEvent): Boolean {
         val field = v as? EditText ?: return false
         if (field !== editor) return false
         if (keyCode == KeyEvent.KEYCODE_SHIFT_LEFT || keyCode == KeyEvent.KEYCODE_SHIFT_RIGHT) shiftHeld = e.action == KeyEvent.ACTION_DOWN
