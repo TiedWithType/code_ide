@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798204799,
+ "serial": 1798207622,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -19,14 +19,14 @@
   {
    "name": "ESLint",
    "author": "Code IDE",
-   "version": "1.1",
+   "version": "1.2",
    "description": "Finds mistakes in JavaScript, TypeScript and CSS while you type. Official ESLint 10.17.0 with its built-in rules, needs Code IDE 4.2",
    "types": [
     "tools"
    ],
    "path": "tools/eslint",
-   "pack": "d4a3e29a608e127b5fb005b9172f5aacd45ce0226b97a813e36baabf000efab8",
-   "size": 1691382
+   "pack": "fe9815b7f9301d9db3d90e914d3ad6b0f853c7ef8c4542f689a2fc12f277852f",
+   "size": 1691352
   },
   {
    "name": "Extra Syntax",
