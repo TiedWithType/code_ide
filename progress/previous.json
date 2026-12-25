@@ -103,5 +103,11 @@
   "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
+ },
+ "step_18": {
+  "desc": "UPD-AUTO: sprawdzić na telefonie, że w trybie „Automatycznie” aktualizacja z 4.1.1 do 4.2 (albo nowsza) instaluje się bez okna systemu; możliwe dopiero po wydaniu",
+  "done": true,
+  "source": "owner 2026-12-24",
+  "evidence": "telefon właściciela 2026-12-25: działa"
  }
 }
