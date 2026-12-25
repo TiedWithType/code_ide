@@ -8,4 +8,5 @@ Baza: Release v4.1.1. Zakres: `progress/current.json`.
 
 ## Wydanie
 
-Jeszcze nie wydane.
+Jeszcze nie wydane. APK testowy: commit `4afcb8ac`, SHA-256 `58047774fd36c8ec95a5c99d756a913a48beadb8c3cc11e7d32b5b9f47ceb34e`; `check_apk.sh`: wszystko OK.
+Sprawdzenie na urządzeniu w chmurze (Pixel 7, Android 14): `DEVICE_TESTS.psv`; punkty `TEL:` czekają na telefon.
