@@ -290,6 +290,7 @@ class Preferences : Screen() {
             val steps = try { Bun.selfTest(app, Programs.file(app, p), p.version) } catch (e: Exception) { com.code.ide.util.AppLog.w("CodeIDE", "program test", e); emptyList() }
             Ui.main.post {
                 testing = false
+                Notice.drop("program")
                 if (isFinishing || isDestroyed) return@post
                 val good = steps.isNotEmpty() && steps.all { it.third }
                 val view = ListRows.dialog(this) {
