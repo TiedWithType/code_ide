@@ -1,5 +1,6 @@
 # Wczytywany przez libbun.so (apply.py LAUNCHER, tools/Bun.kt). Android nie uruchomi pliku z pamięci aplikacji, więc każde polecenie idzie przez ten skrypt.
 # Nazwa wywołania: bun, node, bunx, sh/bash (powłoka skryptów package.json), bun-file PLIK…, albo polecenie z node_modules/.bin (dowiązanie w cmd/).
+case :$PATH: in *:"$BUN_DIR/bin":*) ;; *) export PATH="$BUN_DIR/bin${PATH:+:$PATH}";; esac   # program podał własne środowisko
 real() { exec "$BUN_LD" "$BUN_REAL" "$@"; }
 
 file() {
@@ -23,6 +24,27 @@ resolve() {
   file "${o#* }" "$@"
 }
 
+# Pamięć telefonu nie ma dowiązań i Bun zostawia tam puste .bin: x.js wpisuje do niego małe skrypty
+links() {
+  m=$1/.bin/.links
+  [ -d "$1" ] || return
+  [ -e "$m" ] && [ ! "$1" -nt "$m" ] && [ ! "$1/../bun.lock" -nt "$m" ] && return
+  set +f
+  for g in "$1"/.bin/*; do [ -L "$g" ] && return; break; done
+  "$BUN_LD" "$BUN_REAL" "$BUN_DIR/x.js" links "$1"
+}
+
+# bun init woła „siebie” z /proc/self/exe, a tam jest linker: instalacja osobno, w folderze z nowym package.json
+init() {
+  t=$BUN_DIR/init.$$; : > "$t"
+  { ( real "$@" ) 2>&1 >&3 | grep -v 'expected absolute path' >&2; } 3>&1
+  for a in "$@"; do :; done
+  d=$(find . "$a/" -maxdepth 2 -name package.json -newer "$t" ! -path '*/node_modules/*' 2>/dev/null | head -n 1)
+  rm -f "$t"
+  [ -z "$d" ] || { cd "${d%/*}" && real install; }
+  exit
+}
+
 n=${0##*/}
 case $n in
   node) real "$@";;
@@ -32,7 +54,7 @@ case $n in
     IFS=:; set -f
     for d in $PATH; do
       case $d in */node_modules/.bin) ;; *) continue;; esac
-      set +f
+      links "${d%/.bin}"; set +f
       for g in "$d"/*; do
         b=${g##*/}
         [ "$1" = -c ] && case $2 in *"$b"*) ;; *) continue;; esac
@@ -44,14 +66,20 @@ case $n in
     case $PATH in "$BUN_DIR/cmd:"*) ;; *) PATH=$BUN_DIR/cmd:$PATH;; esac
     exec /system/bin/sh "$@";;
   bun)
-    a=$1; [ "$a" = run ] && a=$2
-    case $a in
+    case $1 in --cwd=*) cd "${1#--cwd=}" && shift || exit 1;; esac
+    case $1 in
       x) resolve "$@";;
-      ''|-*|*/*|test|build|install|add|check|lint|fmt) real "$@";;
+      init) init "$@";;
+      create|c) case $2 in ''|-*|.*|*/*) real "$@";; esac; a=$2; shift 2; resolve x "create-$a" "$@";;
+      ''|test|build|install|add|check|lint|fmt) real "$@";;
+      run) a=$2;;
+      *) a=$1;;
     esac
+    case $a in ''|-*|*/*) real "$@";; esac
     [ -e "$a" ] && real "$@"
     d=$PWD
     while [ -n "$d" ]; do
+      links "$d/node_modules"
       [ -e "$d/node_modules/.bin/$a" ] && resolve "$@"
       d=${d%/*}
     done

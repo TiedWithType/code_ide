@@ -127,10 +127,10 @@ class RunActivity : Screen() {
             version = run.output.version
             val bottom = !scroll.canScrollVertically(1)
             output.text = run.output.text()
-            if (output.length() < MAX_LINKS) Linkify.addLinks(output, Linkify.WEB_URLS)   // adres serwera
+            if (output.length() < MAX_LINKS) Linkify.addLinks(output, LINK, null)   // adres serwera
             if (bottom) scroll.post { scroll.scrollTo(0, output.height) }
         }
-        status.text = if (run == null) t("ready") else status(this, run)
+        (if (run == null) t("ready") else status(this, run)).let { if (it != status.text.toString()) status.text = it }
         val now = run?.running == true
         if (state != now) {
             state = now
@@ -169,6 +169,7 @@ class RunActivity : Screen() {
         private const val COPY = 1
         private const val REFRESH = 150L
         private const val MAX_LINKS = 20_000
+        private val LINK = java.util.regex.Pattern.compile("https?://[^\\s\"'<>)]+")
         const val GROUP = "run"
         private var next: Target? = null
         private var shown = false
@@ -179,9 +180,9 @@ class RunActivity : Screen() {
         fun open(c: Context) { if (next != null) c.startActivity(Intent(c, RunActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 
         private fun status(c: Context, r: BunRun): String {
+            if (r.running) return AppUi.text(c, "run_running", AppUi.text(c, "run_seconds", r.ms / 1000))   // rzadsza zmiana, bo czytnik ekranu czeka na spokój
             val time = AppUi.text(c, "run_time", r.ms / 1000.0)
             return when {
-                r.running -> AppUi.text(c, "run_running", time)
                 r.stopped -> AppUi.text(c, "run_stopped", time)
                 r.code == 0 -> AppUi.text(c, "run_done", time)
                 else -> AppUi.text(c, "run_code", r.code, time)

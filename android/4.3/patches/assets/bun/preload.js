@@ -4,11 +4,13 @@
   process.execPath = process.argv[0] = bin + "bun";
   process.argv0 = "bun";
   const system = /^\/(system|apex|vendor|product)\//, launcher = fs.realpathSync(bin + "bun");
+  // w pamięci telefonu pliki nie mają prawa wykonywania
+  const which = (name, PATH, cwd) => Bun.which(name, { PATH, cwd }) ?? PATH.split(":").filter((d) => d.endsWith("/node_modules/.bin")).map((d) => d + "/" + name).find((f) => fs.existsSync(f));
   const command = ([name, ...rest], cwd, env) => {
     name = String(name);
     if (/^(\/usr)?(\/bin\/)?(ba)?sh$/.test(name)) return [bin + "sh", ...rest];
     if (/^(\/usr)?\/bin\/env$/.test(name) || system.test(name)) return [name, ...rest];
-    let file = name.includes("/") ? path.resolve(cwd ?? ".", name) : Bun.which(name, { PATH: env?.PATH ?? process.env.PATH, cwd });
+    let file = name.includes("/") ? path.resolve(cwd ?? ".", name) : which(name, env?.PATH ?? process.env.PATH ?? "", cwd);
     try { file = fs.realpathSync(file); if (!fs.statSync(file).isFile()) return [name, ...rest]; } catch { return [name, ...rest]; }
     return file === launcher || system.test(file) ? [name, ...rest] : [bin + "bun-file", file, ...rest];
   };

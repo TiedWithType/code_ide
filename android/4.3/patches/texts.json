@@ -485,6 +485,7 @@
  "run_no_tool": ["Running code needs the Bun extension.", "Do uruchamiania kodu potrzebne jest rozszerzenie Bun."],
  "run_ready": ["Type a command or choose one next to the button.", "Wpisz polecenie albo wybierz je obok przycisku."],
  "run_running": ["Running · %1$s", "Działa · %1$s"],
+ "run_seconds": ["%1$d s", "%1$d s"],
  "run_still": ["Still running: %1$s", "Nadal działa: %1$s"],
  "run_stop": ["Stop", "Zatrzymaj"],
  "run_stopped": ["Stopped · %1$s", "Zatrzymano · %1$s"],
