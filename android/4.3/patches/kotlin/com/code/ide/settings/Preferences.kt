@@ -227,7 +227,7 @@ class Preferences : Screen() {
     private fun tools() {
         val all = Tools.all(this)
         if (all.isEmpty()) { list.addView(ListRows.note(this, t("tools_none"))); return }
-        header("tools_when")
+        if (all.any { it.tool.format.isNotEmpty() || it.tool.check.isNotEmpty() }) header("tools_when")   // sam program nie ma tu nic
         if (all.any { it.tool.format.isNotEmpty() }) switch("save", Tools.ON_SAVE, false, "tools_on_save", "tools_on_save_on", "tools_off")
         if (all.any { it.tool.check.isNotEmpty() }) switch("spell", Tools.CHECK, true, "tools_check", "tools_check_on", "tools_off")
         for (it in all) tool(it)
