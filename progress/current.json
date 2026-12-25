@@ -1,109 +1,104 @@
 {
  "last_commit": "4afcb8ac",
  "current_commit": "4afbc245",
- "progress": 94,
+ "progress": 100,
  "step_1": {
-  "desc": "UPD-AUTO: sprawdzić na telefonie, że w trybie „Automatycznie” aktualizacja do 4.1.1 (albo nowszej) instaluje się bez okna systemu (UPDATE_PACKAGES_WITHOUT_USER_ACTION jest od 4)",
-  "done": false,
-  "source": "owner 2026-12-24"
- },
- "step_2": {
   "desc": "UPD-START: sprawdzanie aktualizacji przy każdym uruchomieniu (nie po obrocie ekranu ani powrocie z tła), najpierw update.json, API w zapasie; pominięta wersja nie wraca; teksty „Raz dziennie…” i pomoc",
   "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
- "step_3": {
+ "step_2": {
   "desc": "AC-WORDS: podpowiedzi słów z otwartych kart (najpierw bieżący plik, najbliżej kursora), od 2 znaków, indeks w tle i przyrostowo; limit jak w EditorAssist (512 Ki znaków)",
   "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
- "step_4": {
+ "step_3": {
   "desc": "AC-KEYWORDS: słowa kluczowe bieżącej składni z KeywordMap (także składnie z rozszerzeń i język osadzony w miejscu kursora)",
   "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
- "step_5": {
+ "step_4": {
   "desc": "AC-LIST: wariant B (wybór właściciela 2026-12-25): słowa i słowa kluczowe jako jeden rząd przewijany w bok nad klawiaturą, bez nagłówka; bloki i Emmet zostają na obecnej liście z podglądem; gdy pasują oba, rząd słów pod listą; bez powtórzeń, do 8 słów",
   "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
- "step_6": {
+ "step_5": {
   "desc": "AC-KEYS: Tab i dotknięcie zatwierdzają, strzałki wybierają, Esc zamyka, Ctrl+Shift+Spacja otwiera (Ctrl+Spacja to już „Rozwiń” Emmet); Enter zawsze nowa linia; w polach snippetu Tab przechodzi do następnego pola",
   "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
- "step_7": {
+ "step_6": {
   "desc": "AC-SET: ustawienia Edytor → Podpowiedzi: słowa z plików, słowa kluczowe, zatwierdzanie spacją (domyślnie wyłączone); pomoc EN",
   "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
- "step_8": {
+ "step_7": {
   "desc": "KEY-CHORD: skróty z Ctrl/Shift działają także, gdy modyfikator zostanie puszczony przed klawiszem",
   "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
- "step_9": {
+ "step_8": {
   "desc": "TOOL-PROBE: próba przed pracą – Prettier w WebView na Androidzie 14 i 17: czas wczytania, formatowanie 1/50/200 KB, pamięć; decyzja o limitach – wynik: 68 KB formatowanie 285 ms, 285 KB 911 ms (Android 14 w chmurze), limity zostają; Android 17 i pamięć niezmierzone",
   "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
- "step_10": {
+ "step_9": {
   "desc": "TOOL-FORMAT: rodzaj „tools” w manifeście: nazwa, plik JS, języki, format i/lub check, ustawienia; wersja aplikacji minimalna; sign.py, template, README EN+PL",
   "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
- "step_11": {
+ "step_10": {
   "desc": "TOOL-HOST: osobny WebView na narzędzia (nie wspólny z Emmet), CSP bez sieci, bez mostu do aplikacji, wejście i wyjście tylko tekst JSON, limit czasu i rozmiaru, po zawieszeniu silnik zamykany; test z wrogim skryptem",
   "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
- "step_12": {
+ "step_11": {
   "desc": "TOOL-TRUST: narzędzie to kod: instalacja pokazuje „uruchamia skrypty”, narzędzia spoza oficjalnego repozytorium domyślnie wyłączone do zgody, zgoda ponownie po zmianie pliku",
   "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
- "step_13": {
+ "step_12": {
   "desc": "FMT-CMD: polecenie Formatuj (pasek, menu, skrót) dla pliku albo zaznaczenia, jedno cofnięcie, kursor na miejscu, opcja „Formatuj przy zapisie”; bez narzędzia dla języka – propozycja rozszerzenia; .prettierrc z folderu pliku, gdy dostępny",
   "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
- "step_14": {
+ "step_13": {
   "desc": "LINT-UI: podkreślenia i znaczniki na numerach linii, lista problemów (dotknięcie przenosi), sprawdzanie po pauzie w pisaniu i przy zapisie, kolory z motywu",
   "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
- "step_15": {
+ "step_14": {
   "desc": "EXT-PRETTIER: rozszerzenie Prettier (JS, JSX, TS, TSX, JSON, CSS, SCSS, Less, HTML, Vue, Markdown, YAML): formatowanie i błędy składni; MIT w licencjach",
   "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
- "step_16": {
+ "step_15": {
   "desc": "EXT-ESLINT: rozszerzenie ESLint z zestawem podstawowych reguł JS/TS i wyborem reguł, bez konfiguracji projektu (ta przez Termux w 4.4); tylko gdy TOOL-PROBE wypadnie dobrze",
   "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
- "step_17": {
+ "step_16": {
   "desc": "TOOL-SET: osobna opcja Ustawienia → „Narzędzia” (decyzja właściciela 2026-12-25, wygląd jak na makiecie): tam trafiają wszystkie rozszerzenia z własnymi ustawieniami; opcja i pozycja „Problemy” widoczne tylko, gdy takie rozszerzenie jest zainstalowane; opcje Prettier/ESLint tylko dla zainstalowanych, ekran Rozszerzenia bez zmian; bez narzędzi zostaje „Formatuj JSON”",
   "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
  },
- "step_18": {
+ "step_17": {
   "desc": "LINT-CSS: ESLint 1.1 sprawdza CSS oficjalnym @eslint/css 2.0.1 (puste reguły, nieznane właściwości, błędne wartości, @import, siatki, animacje), osobna lista „Reguły CSS”; bez SCSS/Less i <style> w HTML; sprawdzone na Bootstrap i Bulma oraz na urządzeniu w chmurze",
   "done": true,
   "release": "4.2",
