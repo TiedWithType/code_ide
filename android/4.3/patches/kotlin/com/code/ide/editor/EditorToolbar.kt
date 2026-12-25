@@ -146,10 +146,18 @@ object EditorToolbar {
         state(install(a) ?: return, "action_close", !FileActions.empty(a))
     }
 
-    /** Sam przycisk podglądu: tryb zgadnięty z treści zmienia się dopiero przy kolorowaniu, po [update]. */
+    /** Sam przycisk podglądu, w JavaScripcie i TypeScripcie „Uruchom”: tryb zgadnięty z treści zmienia się dopiero przy kolorowaniu, po [update]. */
     @JvmStatic
     fun preview(a: CodeActivity, d: Document) {
-        state(install(a) ?: return, "action_preview", EditorMenu.canPreview(a, d))
+        val head = install(a) ?: return
+        val run = RunAction.button(a, d)
+        state(head, "action_preview", run || EditorMenu.canPreview(a, d))
+        val b = head.findViewWithTag<ImageButton>("action_preview") ?: return
+        val label = AppUi.text(a, if (run) "run_title" else "external_preview_broser")
+        if (b.contentDescription == label) return
+        b.setImageDrawable(Icons.get(a, if (run) "play" else "preview"))
+        b.contentDescription = label
+        b.tooltipText = label
     }
 
     private fun state(head: View, id: String, on: Boolean) {

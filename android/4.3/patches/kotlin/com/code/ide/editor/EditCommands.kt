@@ -174,6 +174,7 @@ object EditCommands {
     fun preview(a: CodeActivity) {
         val doc = a.compatDocument() as? Document ?: return
         val kind = doc.previewKind(a)
+        if (kind == null && RunAction.button(a, doc)) return RunAction.show(a)
         val error = when {
             kind == null -> "preview_unsupported"
             kind == ContentPreview.Kind.HTML -> if (doc.getPath() == null || doc.changed()) "external_save_file_first" else return openInBrowser(a)

@@ -389,7 +389,7 @@ def check_resources(R):
 
 
 # BUN-RUN: Android uruchamia pliki tylko z folderu bibliotek; ten skrypt przekazuje polecenie linkerowi, który ładuje pobrany program (tools/Bun.kt)
-LAUNCHER = '#!/system/bin/sh\nexec "$BUN_LD" "$BUN_REAL" "$@"\n'
+LAUNCHER = '#!/system/bin/sh\n. "$BUN_DIR/launcher.sh"\n'
 ABIS = ['arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64']
 
 
@@ -399,6 +399,8 @@ def launcher(R):
         f = R/'lib'/abi/'libbun.so'; f.parent.mkdir(parents=True, exist_ok=True); wr(f, LAUNCHER)
     m = R/'AndroidManifest.xml'; s = re.sub(r' android:extractNativeLibs="\w+"', '', rd(m))
     s, n = re.subn(r'<application ', '<application android:extractNativeLibs="true" ', s); assert n == 1, 'manifest: application'
+    file = re.findall(r'\n *<activity [^>]*"com\.code\.ide\.files\.FileActivity"[^>]*/>', s); assert len(file) == 1, 'manifest: FileActivity'
+    s = s.replace(file[0], file[0] + file[0].replace('files.FileActivity', 'tools.RunActivity'))
     wr(m, s)
 
 
@@ -416,6 +418,7 @@ def main(root, patch):
     (R/'assets'/ASSETS['emmet']).write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     host = R/'assets'/ASSETS['tools']; host.parent.mkdir(parents=True, exist_ok=True)
     host.write_bytes((P/'assets/tools/host.html').read_bytes())
+    shutil.copytree(P/'assets/bun', R/'assets'/ASSETS['bun'], dirs_exist_ok=True)
     help_pack(R, P)
     launcher(R)
     print('zastosowano')

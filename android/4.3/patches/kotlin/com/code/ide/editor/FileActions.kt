@@ -151,6 +151,12 @@ object FileActions {
         Save(a, d, d.getFile()?.fileSystem ?: lastFileSystem(a), d.getFile(), false).execute()
     }
 
+    /** Zapisuje zmieniony plik bieżącej karty; [then] tylko po udanym zapisie, zamiast komunikatu. */
+    fun save(a: CodeActivity, then: () -> Unit) {
+        val d = current(a) ?: return
+        Save(a, d, d.getFile()?.fileSystem ?: return, d.getFile(), false, then).execute()
+    }
+
     /** „Zapisz i zamknij” z okna zamknięcia karty [i]. */
     @JvmStatic
     fun saveAndClose(a: CodeActivity, i: Int) {
@@ -279,6 +285,7 @@ object FileActions {
     class Save(
         private val a: CodeActivity, private val d: Document,
         private var fs: FileSystem?, private var file: FSFile?, private val closeAfter: Boolean,
+        private val then: (() -> Unit)? = null,
     ) : CodeActivity.Action {
         private var overwrite = false
         private var formatted = false
@@ -326,6 +333,7 @@ object FileActions {
                             removeOtherCopies(a, d)
                             EditorDocs.change(a, docs(a).indexOf(d), true)
                         }
+                        if (then != null) return then.invoke()
                         Notice.show(a, file.getDisplayPath(), AppUi.text(a, "generic_saved"))
                         if (closeAfter) closeSaved(a, d)
                     }

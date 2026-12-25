@@ -88,6 +88,7 @@ object EditorMenu {
         row("share", "external_send_file", canShare(d)) { action("action_share") }
         row("indent", "format_title", value = FormatAction.by(a)) { action("action_format") }
         row("spell", "problems_title", value = a.problems.count.takeIf { it > 0 }?.toString()) { action("action_problems") }
+        row("play", "run_title", RunAction.suits(a, d)) { action("action_run") }
         row("outline", "symbols_title") { action("action_symbols") }   // NAV1
         divider()
         val p = prefs(a)

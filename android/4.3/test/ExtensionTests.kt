@@ -2,6 +2,7 @@
 package com.code.ide.compat
 
 import com.code.ide.tools.Bun
+import com.code.ide.tools.BunRun
 import com.code.ide.tools.BunTool
 import com.code.ide.tools.Formatted
 import com.code.ide.tools.Problem
@@ -196,6 +197,23 @@ private fun bunTests() {
         eq("bun: format zaznaczenia", org.json.JSONObject(format(request("x\n  a\n    b\ny", "css", start = 5, end = 9)))["text"], "x\n  A\n    B\ny")
         eq("bun: format – błąd", org.json.JSONObject(format(request("a {\n", "css"), 2, "error: Unclosed block\n    at file.css:1:3")).getJSONObject("error").let { listOf(it["code"], it["start"], it["message"]) }, listOf("syntax", 2, "Niezamknięty blok"))
         eq("bun: opisy w manifeście", listOf("\"pl\":{\"a\":\"b\"}", "\"pl\":{\"a\":1}", "\"pl\":[]").map { m -> try { com.code.ide.extension.ExtensionTool.parse(org.json.JSONObject(BUN.dropLast(1) + ",\"messages\":{$m}}")) { it }.messages.toString() } catch (e: com.code.ide.extension.ExtensionError) { "bad" } }, listOf("{pl={a=b}}", "bad", "bad"))
+        // BUN-RUN 3/4: polecenie, wyjście, skrypty i procesy polecenia
+        eq("uruchom: argumenty", BunRun.split("run  \"a b.ts\" 'c \"d' e\\ f x=\"\" ''"), listOf("run", "a b.ts", "c \"d", "e f", "x=", ""))
+        eq("uruchom: cudzysłowy tam i z powrotem", listOf("a.ts", "a b\"\\c.ts", "", "it's").map { BunRun.split(BunRun.quote(it)).single() }, listOf("a.ts", "a b\"\\c.ts", "", "it's"))
+        val out = BunRun.Output(20)
+        for (part in listOf("a\u001B[1", ";31mb\u001B]0;t\u0007\u001B[0m\r\n", "10%\r", "100%\n", "\u0000x")) out.add(part.toCharArray(), part.length)
+        eq("uruchom: kody terminala i pasek postępu", out.text(), "ab\n100%\nx")
+        repeat(50) { "wiersz $it\n".let { l -> out.add(l.toCharArray(), l.length) } }
+        eq("uruchom: ostatnia część długiego wyjścia", out.text(), "…\nwiersz 48\nwiersz 49\n")
+        val home = java.io.File(dir, "p")
+        java.io.File(home, "package.json").writeText("""{"scripts":{"dev":"x","a b":"y"}}""")
+        eq("uruchom: folder projektu i skrypty", BunRun.project(project) to BunRun.scripts(home), home.absoluteFile to listOf("dev", "a b"))
+        eq("uruchom: bez poprawnego package.json", BunRun.scripts(dir.also { java.io.File(it, "package.json").writeText("{") }), emptyList<String>())
+        eq("uruchom: polecenia dla pliku", listOf(BunRun.command(file, home), BunRun.command(java.io.File(project, "b c.test.ts"), home), BunRun.command(file, home, "build")), listOf("run src/a.ts", "test \"./src/b c.test.ts\"", "build ./src/a.ts --outdir=dist"))
+        val proc = java.io.File(dir, "proc")
+        for ((pid, env) in mapOf("1" to "A=1\u0000RUN=7\u0000", "2" to "RUN=77\u0000", "3" to "XRUN=7\u0000", "self" to "RUN=7\u0000")) java.io.File(proc, pid).apply { mkdirs(); java.io.File(this, "environ").writeText(env) }
+        java.io.File(proc, "4").mkdirs()
+        eq("uruchom: procesy polecenia", BunRun.marked(proc, "RUN=7"), listOf(1))
     } finally { com.code.ide.storage.AppSpace.delete(dir) }
 }
 

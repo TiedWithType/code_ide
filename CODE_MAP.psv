@@ -47,6 +47,8 @@ K/tools/Problem.kt|4.2: Problem i Formatted (najmniejsza zmiana tekstu, caret); 
 K/tools/Programs.kt|4.3: program narzędzia w trakcie instalacji rozszerzenia (Range, SHA-256, ZIP, próba --version), procesor, usuwanie; no_backup/programs
 K/tools/BunTool.kt|4.3: check (lint + typy w kopii cache/bun-check, fmt dla reszty składni) i format Buna, wyniki, opisy z messages; test hosta bunTests
 K/tools/Bun.kt|4.3: uruchamianie Buna: linker64, lib/<abi>/libbun.so (apply.py launcher), dowiązania bin/, preload, selfTest
+K/tools/BunRun.kt|4.3 BUN-RUN 3: polecenie Buna w tle (jedno naraz), Output, split/quote, skrypty package.json, zatrzymywanie całego drzewa po CODE_IDE_RUN; ekran RunActivity.kt, wejście editor/RunAction.kt
+assets/bun/|4.3 BUN-RUN 4: launcher.sh (nazwa wywołania → bun/node/bunx/sh/polecenie z .bin), x.js (bun x), preload.js (Bun.spawn, child_process); kopiowane do no_backup/programs przez Bun.prepare
 K/tools/ToolViews.kt|4.2: „Uruchamia skrypty”, opis i zgoda na narzędzie
 K/extension/ExtensionTool.kt|4.2: wpis tools manifestu: skrypty, składnie, ustawienia (switch, choice, list), limity
 K/textops/PairRules.kt|profile języków par/komentarzy (C, HASH, NONE), domykanie HTML/XML

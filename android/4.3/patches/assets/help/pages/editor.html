@@ -26,6 +26,10 @@
 <li><kbd>Ctrl+Shift+I</kbd> or <strong>More<span class="ico sep">chevron_right</span>Format</strong> formats the file, or only the selected part. One undo brings the old text back. CSS, HTML, Vue, Markdown and YAML are formatted only as a whole file.</li>
 <li>Problems are underlined and marked on the line number. The bar at the bottom shows the problem at the cursor and the number of all; its list button, <kbd>Ctrl+Shift+M</kbd> and <strong>More<span class="ico sep">chevron_right</span>Problems</strong> open the list. Tap a problem to go to it.</li>
 <li>A file with a syntax error is not formatted; the message shows the line and <strong>Show</strong> moves there.</li></ul>
+<h2 id="run">Running code</h2><p>With the <strong>Bun</strong> extension turned on, <kbd>Ctrl+Shift+R</kbd>, <strong>More<span class="ico sep">chevron_right</span>Run</strong> or the button in place of Preview saves and starts the open JavaScript or TypeScript file. The program can read your files and use the internet, like Code IDE itself.</p><ul>
+<li>The output appears as the program writes it. <strong>Stop</strong> ends it together with everything it started; text from <strong>Program input</strong> goes to the program.</li>
+<li>The arrow next to <strong>Run</strong> lists <code>build</code>, <code>test</code>, <code>install</code> and the scripts from the nearest <code>package.json</code>. In the command field you can type any Bun command, for example <code>add zod</code> or <code>x cowsay hi</code>.</li>
+<li>The command works in the folder of the nearest <code>package.json</code>, or of the file when there is none. Leaving the screen does not stop it.</li></ul>
 <h2 id="find">Find and replace</h2><ul>
 <li><kbd>Ctrl+F</kbd> opens the dialog with <strong>Pattern</strong> and <strong>Replace with</strong>. <strong>Regular expression</strong> is on by default; <strong>Ignore case</strong> and <strong>Replace all</strong> are switches.</li>
 <li><strong>Find</strong> selects the next match (from the cursor, wrapping at the end); <kbd>Ctrl+R</kbd> finds again. Matches are highlighted while you type.</li>
@@ -71,6 +75,7 @@
 <h3>Tools</h3><dl class="keys">
 <div><dt>Format</dt><dd><kbd>Ctrl+Shift+I</kbd></dd></div>
 <div><dt>Problems</dt><dd><kbd>Ctrl+Shift+M</kbd></dd></div>
+<div><dt>Run</dt><dd><kbd>Ctrl+Shift+R</kbd></dd></div>
 </dl>
 <h3>Emmet, snippets and code blocks</h3><dl class="keys">
 <div><dt>Expand</dt><dd><kbd>Ctrl+Space</kbd></dd></div>

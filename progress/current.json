@@ -1,7 +1,7 @@
 {
  "last_commit": "3c6b77a",
  "current_commit": "",
- "progress": 25,
+ "progress": 50,
  "step_1": {
   "desc": "BUN-RUN 1 – rozszerzenie „Bun”: pobieranie z repo właściciela, SHA-256, test procesora, usuwanie (właściciel 2026-12-25, wybrany wariant A: plik w rozszerzeniu, bez osobnego APK): Bun 1.5.1 arm64 z TiedWithType/bun-tc39-decorators jako narzędzie. Próba 2026-12-25 w chmurze (Pixel 7, Android 17, zwykła aplikacja z targetSdk 37, binarka arm64 przez tłumacza emulatora): start wprost = Permission denied, przez linker64 działają --version, check (także import z drugiego pliku), lint, fmt ze stdin, run, serwer HTTP, sieć, test, build, install, Worker, zatrzymanie procesu. Bun wywołujący samego siebie działa bez łatki: skrypt libbun.so w nativeLibraryDir aplikacji (exec linker64 bun), dowiązania bin/bun i bin/node w PATH oraz BUN_OPTIONS=--preload ustawiający process.execPath (sprawdzone: skrypty package.json, node, execFileSync, fork). Nie działa: programy z node_modules/.bin wołane ze skryptów (Permission denied, trzeba uruchamiać przez bun <plik>) i bun x (kończy bez wyniku). Binarka wymaga ARMv8.1 (instrukcje LSE; Android 14 w chmurze pada przez tłumacza bez CASAL). Binarka x64 z repo jest dla glibc i na Androidzie nie działa. Rozmiar 148 MB, gzip 76 MB, xz ok. 59 MB. Na telefonie właściciela „Wszystko działa” (check 39 ms, lint 25 ms, fmt 20 ms), import z ZIP potwierdzony",
   "done": true,
@@ -10,7 +10,7 @@
  },
  "step_2": {
   "desc": "BUN-RUN 2 – check, lint i fmt Buna w obecnym oknie problemów i formatowaniu (pliki niezapisane i SAF: typy bez projektu)",
-  "done": false,
+  "done": true,
   "release": "4.3",
   "source": "owner 2026-12-25"
  },

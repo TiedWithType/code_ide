@@ -259,6 +259,7 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
             k("shortcut_goto_line", MENUS, "action_bar_goto_line", "1,0,0,40") { act("action_goto") },
             k("shortcut_format", MENUS, "format_title", "1,1,0,37") { act("action_format") },   // Ctrl+Shift+I
             k("shortcut_problems", MENUS, "problems_title", "1,1,0,41") { act("action_problems") },   // Ctrl+Shift+M
+            k("shortcut_run", MENUS, "run_title", "1,1,0,46") { act("action_run") },   // Ctrl+Shift+R
             k("shortcut_symbols", MENUS, "symbols_title", "1,1,0,43") { act("action_symbols") },   // NAV1: Ctrl+Shift+O
             k("shortcut_new_file", FILES, "action_bar_new", "1,0,0,42") { act("action_new") },
             k("shortcut_save_file", FILES, "action_bar_save", "1,0,0,47") { act("action_save") },

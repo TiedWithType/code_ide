@@ -8,3 +8,8 @@
 7|ok|4.3|Bun|Ustawienia → Narzędzia → Bun: przełącznik, typy, reguły, wcięcie, szerokość, ustawienia projektu i „Sprawdź działanie”
 8|cl|4.3|Bun|Formatuj z Bunem (Prettier wyłączony lub niezainstalowany): cały plik, zaznaczenie i błąd składni z miejscem; przy włączonym Prettierze formatuje Prettier
 9|n|4.3|Bun|Niezapisany plik ze składnią TypeScript: `const b: number = 'string'` pokazuje błąd typu, a `const name` i `await` poza funkcją nie
+10|n|4.3|Uruchom|Plik .ts lub .js: przycisk ▶ w nagłówku (zamiast podglądu), pozycja „Uruchom” w menu ⋯ i Ctrl+Shift+R; wynik, błąd i czas na ekranie, Kopiuj wynik; niezapisany plik też się uruchamia
+11|n|4.3|Uruchom|Serwer (`Bun.serve`) i pętla bez końca: „Zatrzymaj” kończy, wyjście z ekranu zostawia działające polecenie z komunikatem „Nadal działa”, adres w wyniku otwiera przeglądarkę
+12|n|4.3|Uruchom|Program czytający wejście (`prompt()`): tekst z pola „Wejście programu” do niego trafia
+13|n|4.3|Uruchom|Lista przy przycisku: build, test, install i skrypty z package.json; skrypt wołający polecenie z node_modules/.bin i `x cowsay hej` działają
+14|n|4.3|Uruchom|TEL: To samo w projekcie z folderu telefonu (nie z pamięci aplikacji): run, install i skrypt z package.json

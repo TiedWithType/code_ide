@@ -76,6 +76,7 @@ object EditorState {
     }
 
     private fun close(a: CodeActivity) {
+        com.code.ide.tools.BunRun.current?.stop()
         FileActions.saveState(a)
         a.finish()
     }

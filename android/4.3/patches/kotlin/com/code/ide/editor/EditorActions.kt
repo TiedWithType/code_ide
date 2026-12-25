@@ -36,6 +36,7 @@ object EditorActions {
         "action_symbols" to { a -> SymbolsDialog.show(a) },   // NAV1
         "action_share" to { a -> send(a, a.compatDocument() as Document?) },
         "action_preview" to { a -> EditCommands.preview(a) },
+        "action_run" to { a -> RunAction.show(a) },
         "action_create_shortcut" to { a -> EditCommands.createShortcut(a) },
         "action_settings" to { a -> EditCommands.openPreferences(a) },
         "action_syntax" to { a -> EditorLook.changeSyntax(a) },
