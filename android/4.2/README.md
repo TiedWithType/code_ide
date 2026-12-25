@@ -15,5 +15,5 @@ Czasy (Pixel 7 w chmurze, Android 14): plik 68 KB – sprawdzanie 79–456 ms, f
 
 ## Wydanie
 
-Jeszcze nie wydane. APK testowy: commit `58da4b57`, SHA-256 `5a231d15df02ee2885de7b9abe5f0959ed1b288d0530bdcc838262e1ed3cef7f`; `check_apk.sh`: wszystko OK.
+Jeszcze nie wydane. APK testowy: commit `4afbc245`, SHA-256 `1614eb68718f5845bf700c8ee61c224f20a082ea90702e0fde976b9448ba55fd`; `check_apk.sh`: wszystko OK.
 Sprawdzenie na urządzeniu w chmurze (Pixel 7, Android 14): `DEVICE_TESTS.psv`; punkty `TEL:` czekają na telefon.

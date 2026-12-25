@@ -1,6 +1,6 @@
 {
  "last_commit": "4afcb8ac",
- "current_commit": "58da4b57",
+ "current_commit": "4afbc245",
  "progress": 94,
  "step_1": {
   "desc": "UPD-AUTO: sprawdzić na telefonie, że w trybie „Automatycznie” aktualizacja do 4.1.1 (albo nowszej) instaluje się bez okna systemu (UPDATE_PACKAGES_WITHOUT_USER_ACTION jest od 4)",
