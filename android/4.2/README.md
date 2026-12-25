@@ -17,4 +17,4 @@ Czasy (Pixel 7 w chmurze, Android 14): plik 68 KB – sprawdzanie 79–456 ms, f
 
 Jeszcze nie wydane. APK testowy: commit `4afbc245`, SHA-256 `1614eb68718f5845bf700c8ee61c224f20a082ea90702e0fde976b9448ba55fd`; `check_apk.sh`: wszystko OK.
 Sprawdzenie na urządzeniu w chmurze (Pixel 7, Android 14): `DEVICE_TESTS.psv`; punkty `TEL:` potwierdzone na telefonie.
-Audyt przed wydaniem (2026-12-25; skrypty narzędzi, zgody, instalacja, aktualizacje, CI): bez błędów do poprawy; `bun audit` bez podatności; build `android/tools` = `extensions/tools`.
+Audyt przed wydaniem (2026-12-25; skrypty narzędzi, zgody, instalacja, aktualizacje, CI): bez błędów do poprawy; `bun audit` bez podatności; build `android/tools` = `extensions/tools` (od ESLint 1.2 taki sam w każdym folderze).
