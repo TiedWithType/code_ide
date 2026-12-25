@@ -257,6 +257,8 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
             k("shortcut_line_start", EDIT, "action_bar_goto_line_start", "1,0,0,45") { lineStart(it.isShiftPressed) },
             k("shortcut_line_end", EDIT, "action_bar_goto_line_end", "1,0,0,33") { lineEnd(it.isShiftPressed) },
             k("shortcut_goto_line", MENUS, "action_bar_goto_line", "1,0,0,40") { act("action_goto") },
+            k("shortcut_format", MENUS, "format_title", "1,1,0,37") { act("action_format") },   // Ctrl+Shift+I
+            k("shortcut_problems", MENUS, "problems_title", "1,1,0,41") { act("action_problems") },   // Ctrl+Shift+M
             k("shortcut_symbols", MENUS, "symbols_title", "1,1,0,43") { act("action_symbols") },   // NAV1: Ctrl+Shift+O
             k("shortcut_new_file", FILES, "action_bar_new", "1,0,0,42") { act("action_new") },
             k("shortcut_save_file", FILES, "action_bar_save", "1,0,0,47") { act("action_save") },

@@ -21,6 +21,7 @@ import com.code.ide.CodeActivity
 class Gutter @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : TextView(context, attrs), TextWatcher {
     private var editor: TextView? = null
     private val numberPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val markPaint = Paint()
     private val clip = Rect()
     private val loc = IntArray(2)
     private val relayout = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> invalidate() }
@@ -122,10 +123,16 @@ class Gutter @JvmOverloads constructor(context: Context, attrs: AttributeSet? = 
         numberPaint.textAlign = Paint.Align.RIGHT
         val x = (width - paddingRight).toFloat()
         var number = lineAt(text, layout.getLineStart(first))
+        val marks = (context as? CodeActivity)?.problems?.lines().orEmpty()
         for (i in first..last) {
             val start = layout.getLineStart(i)
             val lineStart = start == 0 || (start <= text.length && text[start - 1] == '\n')
             if (i > first && lineStart) number++
+            marks[number]?.let { error ->   // cały wiersz numeru, także zawinięte wiersze linii
+                markPaint.color = (com.code.ide.editor.EditorProblems.color(error) and 0xFFFFFF) or 0x66000000
+                canvas.drawRect(0f, (layout.getLineTop(i) + dy).toFloat(), width.toFloat(), (layout.getLineBottom(i) + dy).toFloat(), markPaint)
+            }
+            numberPaint.color = if (number in marks) e.currentTextColor else currentTextColor
             if (lineStart) canvas.drawText((number + 1).toString(), x, (layout.getLineBaseline(i) + dy).toFloat(), numberPaint)
         }
     }

@@ -36,6 +36,9 @@ import com.code.ide.emmet.EmmetSnippetsActivity
 import com.code.ide.editor.EditorAssist
 import com.code.ide.editor.ExtraKeys
 import com.code.ide.storage.StorageActivity
+import com.code.ide.extension.ExtensionTool
+import com.code.ide.tools.ToolViews
+import com.code.ide.tools.Tools
 import com.code.ide.util.Prefs
 
 /**
@@ -53,7 +56,7 @@ class Preferences : Screen() {
         prefs = Prefs.of(this)
         page = intent.getStringExtra(EXTRA_PAGE)
         when (page) {
-            APPEARANCE -> "pref_cat_appearance"; EDITOR -> "pref_cat_editor"; SHORTCUTS -> "pref_cat_shortcuts"; UPDATES -> "update_title"
+            APPEARANCE -> "pref_cat_appearance"; EDITOR -> "pref_cat_editor"; SHORTCUTS -> "pref_cat_shortcuts"; UPDATES -> "update_title"; TOOLS -> "extensions_tools"
             else -> null
         }?.let { title = AppUi.text(this, it) }
         list.apply {
@@ -62,7 +65,7 @@ class Preferences : Screen() {
             descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
         }
         showList()
-        if (page == APPEARANCE) com.code.ide.extension.Extensions.watch(this, ::rebuild)   // lista czcionek
+        if (page == APPEARANCE || page == TOOLS) Extensions.watch(this, ::rebuild)   // lista czcionek, narzędzia
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
             WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
     }
@@ -80,6 +83,7 @@ class Preferences : Screen() {
             EDITOR -> editor()
             SHORTCUTS -> shortcuts()
             UPDATES -> updates()
+            TOOLS -> tools()
             else -> root()
         }
         updateDependents()
@@ -93,6 +97,7 @@ class Preferences : Screen() {
         link("palette", "pref_cat_appearance", "pref_cat_appearance_summary") { open(APPEARANCE) }
         link("edit", "pref_cat_editor", "pref_cat_editor_summary") { open(EDITOR) }
         link("extension", "extensions_title", "extensions_summary") { startActivity(Intent(this, ExtensionsActivity::class.java)) }
+        if (Tools.all(this).isNotEmpty()) link("tools", "extensions_tools", "tools_summary") { open(TOOLS) }
         gap()
         link("command", "pref_cat_shortcuts", "pref_cat_shortcuts_summary") { open(SHORTCUTS) }
         link("emmet", "snip_section_emmet", "pref_emmet_list_summary") {
@@ -202,6 +207,52 @@ class Preferences : Screen() {
         header("pref_group_limits")
         number("undoLevel", "100", "pref_undo_level", "pref_undo_level", icon = "undo", note = t("pref_undo_level_summary"))
         number("highlightSize", "50", "pref_highlight_size", "pref_highlight_size", icon = "speed", note = t("pref_highlight_size_summary"))
+    }
+
+    /** Narzędzia z włączonych rozszerzeń: kiedy działają, a pod każdym jego ustawienia z manifestu. */
+    private fun tools() {
+        val all = Tools.all(this)
+        if (all.isEmpty()) { list.addView(ListRows.note(this, t("tools_none"))); return }
+        header("tools_when")
+        if (all.any { it.tool.format.isNotEmpty() }) switch("save", Tools.ON_SAVE, false, "tools_on_save", "tools_on_save_on", "tools_off")
+        if (all.any { it.tool.check.isNotEmpty() }) switch("spell", Tools.CHECK, true, "tools_check", "tools_check_on", "tools_off")
+        for (it in all) tool(it)
+    }
+
+    private fun tool(tool: Tools.Tool) {
+        val store = Extensions.store(this)
+        val e = tool.extension
+        list.addView(ListRows.header(this, tool.name))
+        val approved = e.approved(tool.name)
+        fun turn(on: Boolean) { store.setTool(e.id, tool.name, on); Extensions.changed(this) }
+        val sw = AppUi.switch(this).apply { isChecked = tool.runs; isClickable = false; isFocusable = false }
+        row("extension", tool.name, if (approved) ToolViews.summary(this, tool.tool) else t("tool_waiting"), sw) {
+            if (tool.runs || approved) turn(!tool.runs)
+            else ToolViews.ask(this, tool.tool, e.manifest.name, e.manifest.author, changed = e.tool(tool.name).approved.isNotEmpty()) { turn(true) }
+        }
+        val language = java.util.Locale.getDefault().language
+        for (s in tool.tool.settings) {
+            val name = s.name[language]
+            val icon = when (s.key) { "indent" -> "indent"; "width" -> "wrap"; "rules" -> "lines"; else -> "settings" }
+            fun save(value: Any) { store.setToolValue(e.id, tool.name, s.key, value); Extensions.changed(this) }
+            val value = tool.value(s)
+            val line = when (s.type) {
+                ExtensionTool.Type.SWITCH -> {
+                    val box = AppUi.switch(this).apply { isChecked = value == true; isClickable = false; isFocusable = false }
+                    row(icon, name, s.summary?.get(language), box) { save(value != true) }
+                }
+                ExtensionTool.Type.CHOICE -> {
+                    val at = s.values.indexOfFirst { it.first == value }
+                    row(icon, name, s.values[at].second[language]) { AppUi.pick(this, name, s.values.map { it.second[language] }, at) { i -> save(s.values[i].first) } }
+                }
+                ExtensionTool.Type.LIST -> {
+                    val on = (value as List<*>).filterIsInstance<String>()
+                    row(icon, name, t("tools_enabled", on.size)) { ToolViews.pickMany(this, name, s, language, on, ::save) }
+                }
+            }
+            enable(line.view, tool.runs)
+            ListRows.dim(line.view, tool.runs)
+        }
     }
 
     private fun shortcuts() {
@@ -349,6 +400,7 @@ class Preferences : Screen() {
         private const val EDITOR = "editor"
         private const val SHORTCUTS = "shortcuts"
         const val UPDATES = "updates"
+        const val TOOLS = "tools"
         /** Kategorie i skróty z rejestru [EditorKeys.ACTIONS] (klucz, napis, domyślny CSV ctrl,shift,alt,kod). */
         @JvmField
         val SHORTCUT_GROUPS: List<Pair<String, List<ShortcutItem>>> = EditorKeys.GROUPS.map { g ->

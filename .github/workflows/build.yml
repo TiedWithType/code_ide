@@ -98,6 +98,12 @@ jobs:
           (cd android/emmet && bun install --frozen-lockfile --ignore-scripts && bun run check && bun build.mjs "$RUNNER_TEMP/emmet" \
             && for t in test suggestions.test limits.test; do timeout 120 bun $t.mjs "$RUNNER_TEMP/emmet/emmet.js" || exit 1; done)
           cmp "$RUNNER_TEMP/emmet/emmet.js" "$REL/patches/assets/emmet/emmet.js" || { echo "::error::emmet.js w łatkach ≠ build z android/emmet/src"; exit 1; }
+      - name: Prettier i ESLint z android/tools (typy, testy, = extensions/tools)
+        run: |
+          (cd android/tools && bun install --frozen-lockfile --ignore-scripts && bun run check && bun build.mjs "$RUNNER_TEMP/tools" && timeout 180 bun test.mjs "$RUNNER_TEMP/tools")
+          for t in prettier eslint; do
+            diff -r "$RUNNER_TEMP/tools/$t/tools" "extensions/tools/$t/tools" || { echo "::error::extensions/tools/$t ≠ build z android/tools"; exit 1; }
+          done
       - name: Build APK (bez sekretów)
         id: apk
         env:

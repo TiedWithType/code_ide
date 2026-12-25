@@ -336,7 +336,8 @@ fun repoExtensions() {
     }
     val hand = org.json.JSONObject(java.io.File(root, "config.json").readText())
     eq("extensions: files.json = config.json", listOf(catalog.name, catalog.description, catalog.signature), listOf("name", "description", "signature").map { hand.getString(it) })
-    org.json.JSONObject(String(config)).run { eq("EXT-PATHS: „plugins” dla 3.5.0 = „extensions”", getJSONArray("plugins").toString(), getJSONArray("extensions").toString()) }
+    org.json.JSONObject(String(config)).run { eq("EXT-PATHS: „plugins” dla 3.5.0 = „extensions” bez narzędzi", getJSONArray("plugins").toString(),
+        getJSONArray("extensions").let { a -> org.json.JSONArray((0 until a.length()).map(a::getJSONObject).filter { "tools" !in it.getJSONArray("types").toString() }) }.toString()) }
     val listed = catalog.entries.associateBy { it.url.removePrefix("$base/") }
     val dirs = root.walk().filter { java.io.File(it, "manifest.json").isFile }.sorted().toList()
     eq("extensions: files.json = katalogi (bez szablonu)", listed.keys, dirs.map { it.relativeTo(root).invariantSeparatorsPath }.filter { it != "template" }.toSet())
@@ -1385,7 +1386,7 @@ fun fileShare() {
 fun editorKeys() {
     val acts = com.code.ide.editor.EditorKeys.ACTIONS
     eq("EditorKeys: klucze unikalne", acts.map { it.key }.toSet().size, acts.size)
-    eq("EditorKeys: 35 skrótów (bez *_enc i listy dokumentów; + Symbole, podpowiedzi)", acts.size, 35)
+    eq("EditorKeys: 37 skrótów (bez *_enc i listy dokumentów; + Symbole, podpowiedzi, Formatuj, Problemy)", acts.size, 37)
     check("EditorKeys: skróty schowka zarejestrowane",
         listOf("shortcut_cut", "shortcut_copy", "shortcut_paste", "shortcut_select_all").all { k -> acts.any { it.key == k } })
     check("EditorKeys: F4/F5 zarejestrowane",
@@ -1404,7 +1405,7 @@ fun editorKeys() {
     eq("Karty: po przejściu na wcześniejszą zostaje ostatnio wybrana", bar(8, 1, 6, 4), listOf(0, 1, 2, 6))
     eq("Karty: ostatnio wybrana zamknięta albo wcześniej", bar(6, 0, -1, 4) + bar(6, 0, 2, 4), listOf(0, 1, 2, 3, 0, 1, 2, 3))
     check("EditorKeys: bez listy dokumentów (M5d)", "shortcut_document_list" !in d)
-    eq("Ustawienia: grupy z rejestru", com.code.ide.settings.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 35)
+    eq("Ustawienia: grupy z rejestru", com.code.ide.settings.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 37)
 }
 
 fun previewUnmark() {

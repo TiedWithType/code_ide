@@ -400,6 +400,8 @@ def main(root, patch):
     modes_pack(R, repo)
     extensions_pack(R, repo)
     (R/'assets'/ASSETS['emmet']).write_bytes((P/'assets/emmet/emmet.js').read_bytes())
+    host = R/'assets'/ASSETS['tools']; host.parent.mkdir(parents=True, exist_ok=True)
+    host.write_bytes((P/'assets/tools/host.html').read_bytes())
     help_pack(R, P)
     print('zastosowano')
 

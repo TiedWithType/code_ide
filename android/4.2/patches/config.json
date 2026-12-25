@@ -9,7 +9,8 @@
   "help": "help.bin",
   "icons": "icons.bin",
   "modes": "syntax/modes.bin",
-  "texts": "texts"
+  "texts": "texts",
+  "tools": "tools/host.html"
  },
  "extensions": {
   "folder": "extensions",

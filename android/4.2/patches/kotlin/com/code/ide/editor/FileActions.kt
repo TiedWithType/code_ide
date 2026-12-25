@@ -280,6 +280,7 @@ object FileActions {
         private var fs: FileSystem?, private var file: FSFile?, private val closeAfter: Boolean,
     ) : CodeActivity.Action {
         private var overwrite = false
+        private var formatted = false
 
         override fun execute() {
             val fs = fs ?: return chooseFileSystem(a) { this.fs = it; execute() }
@@ -295,6 +296,10 @@ object FileActions {
                 }
                 override fun noSuchFile() { overwrite = true; execute() }
             }).execute()
+            if (!formatted) {
+                formatted = true
+                if (FormatAction.onSave(a, d) { overwrite = true; execute() }) return
+            }
             try {
                 file.fileSystem = fs
                 remember(a, fs)

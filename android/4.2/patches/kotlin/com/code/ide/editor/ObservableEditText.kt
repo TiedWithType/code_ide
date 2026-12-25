@@ -59,6 +59,7 @@ open class ObservableEditText : EditText {
 
     override fun onDraw(canvas: android.graphics.Canvas) {
         super.onDraw(canvas)
+        (context as? com.code.ide.CodeActivity)?.problems?.draw(canvas)
         val at = mirrorCaret
         val l = layout
         if (at < 0 || l == null || !isFocused || at > (text?.length ?: 0)) return

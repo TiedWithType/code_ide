@@ -109,12 +109,22 @@ emmet() {
   done
   [ $FAIL = 1 ] || $REPO emmet $EM --done
 }
+tools() {   # strona narzędzi z rozszerzeń w Chromium (Playwright): prawdziwe narzędzia oraz zepsute i wrogie skrypty
+  cmp -s "$W/d/assets/tools/host.html" "$REL/patches/assets/tools/host.html" || { bad "tools/host.html w APK ≠ patches/assets"; return; }
+  TL="android/tools/host.test.mjs android/tools/test.mjs extensions/tools $RELP/patches/assets/tools"
+  $REPO tools $TL || { ok "narzędzia: $SAME"; return; }
+  command -v node > /dev/null || { bad "node niedostępny: testy narzędzi niewykonane"; return; }
+  E=$(timeout 120 node "$ROOT/android/tools/test.mjs" 2>&1 | tail -1); case "$E" in OK*) ok "narzędzia: $E";; *) bad "narzędzia: $E"; return;; esac
+  node -e 'require("playwright")' 2> /dev/null || { ok "strona narzędzi: brak Playwright, test w Chromium POMINIĘTY"; return; }
+  E=$(timeout 120 node "$ROOT/android/tools/host.test.mjs" "$W/d/assets/tools/host.html" 2>&1 | tail -1)
+  case "$E" in OK*) ok "strona narzędzi: $E"; $REPO tools $TL --done;; *) bad "strona narzędzi: $E";; esac
+}
 host() {
   H=$(sh "$REL/test/run_host_tests.sh" 2>&1 | q | tee "$W/host.log" | tail -1)
   case "$H" in *"TESTY OK"*) ok "testy hosta: ${H#*: }";; *) bad "testy hosta: $H"; grep -E '^FAIL |^BŁĄD|error:' "$W/host.log" | cut -c1-400 | head -20;; esac
 }
-for part in modes engine state emmet host; do ( $part > "$W/$part.out" 2>&1; exit $FAIL ) & eval "PID_$part=$!"; done
-for part in modes engine state emmet host; do eval "wait \$PID_$part" || FAIL=1; cat "$W/$part.out"; done
+for part in modes engine state emmet tools host; do ( $part > "$W/$part.out" 2>&1; exit $FAIL ) & eval "PID_$part=$!"; done
+for part in modes engine state emmet tools host; do eval "wait \$PID_$part" || FAIL=1; cat "$W/$part.out"; done
 rm -rf "$W"
 [ $FAIL = 0 ] && echo "WYNIK: wszystko OK" || echo "WYNIK: są błędy"
 exit $FAIL

@@ -14,6 +14,7 @@ object Config {
         const val ICONS = "icons.bin"
         const val MODES = "syntax/modes.bin"
         const val TEXTS = "texts"
+        const val TOOLS = "tools/host.html"
     }
 
     object Extensions {

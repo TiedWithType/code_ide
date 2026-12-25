@@ -1,6 +1,9 @@
 // Rozszerzenia: manifest, archiwum ZIP, walidacja, zależności. Uruchamianie: run_host_tests.sh (wołane z HostTests.main).
 package com.code.ide.compat
 
+import com.code.ide.tools.Formatted
+import com.code.ide.tools.Problem
+import com.code.ide.tools.Tools
 import com.code.ide.extension.ExtensionArchive
 import com.code.ide.extension.ExtensionContent
 import com.code.ide.extension.ExtensionEnv
@@ -112,6 +115,35 @@ private fun toolTests() {
     ok("tools: inna treść biblioteki", only(""""tools":[$TOOL]""", files[0], "tools/base.js" to "x", files[2])) { c, _ -> check("tools: inny skrót treści", first.length == 64 && c.hashes["Demo"] != first) }
     fails("tools: brak skryptu", "file_missing", only(""""tools":[$TOOL]""", *files.drop(1).toTypedArray()), file = "tools/a.js")
     fails("tools: tylko pliki .js", "file_type", only(""""tools":[${TOOL.replace("a.js", "a.html")}]""", *files))
+    problemTests()
+}
+
+/** Wynik `check` i `format`: przycinanie, łączenie, przesuwanie zakresów, kursor po formatowaniu. */
+private fun problemTests() {
+    fun show(l: List<Problem>) = l.map { "${it.start}-${it.end} ${if (it.error) "E" else "W"} ${it.message}${it.rule?.let { r -> " [$r]" } ?: ""}" }
+    val raw = org.json.JSONArray("""[{"start":-5,"end":3,"severity":"error","message":"a\u202Eb\nc"},{"start":90,"end":4,"severity":"warning","message":"x","rule":"no-x"},{"start":1,"end":2},"x",{"start":1,"end":2,"message":" "}]""")
+    eq("tools: odpowiedź check", show(Problem.parse(raw, 10)), listOf("0-3 E ab c", "10-10 W x [no-x]"))
+    fun p(s: Int, e: Int, error: Boolean = true, rule: String? = null) = Problem(s, e, error, "m", rule)
+    val line = { at: Int -> at / 10 }
+    eq("tools: błąd składni raz w linii", show(Problem.merge(listOf(listOf(p(12, 13), p(30, 31)), listOf(p(15, 16), p(2, 3, false, "r"), p(40, 41), p(41, 42)), listOf(p(13, 14, true, "r"))), line)),
+        listOf("2-3 W m [r]", "12-13 E m", "13-14 E m [r]", "30-31 E m", "40-41 E m", "41-42 E m"))
+    fun shift(at: Int, before: Int, after: Int) = Problem.shift(listOf(p(10, 15)), at, before, after).map { it.start to it.end }
+    eq("tools: zakres po zmianie tekstu", listOf(shift(2, 0, 3), shift(20, 1, 0), shift(12, 0, 2), shift(12, 2, 0), shift(8, 4, 0), shift(10, 5, 0), shift(10, 0, 1), shift(15, 0, 1)),
+        listOf(listOf(13 to 18), listOf(10 to 15), listOf(10 to 17), listOf(10 to 13), listOf(), listOf(), listOf(11 to 16), listOf(10 to 15)))
+    val some = listOf(p(12, 13, false), p(17, 18), p(33, 34))
+    eq("tools: pokazany przy kursorze", listOf(15, 19, 11, 50).map { Problem.shown(some, it, line)?.start }, listOf(17, 17, 12, 17))
+    fun caret(marked: String, new: String) = Formatted.caret(marked.replace("|", ""), new, marked.indexOf('|')).let { new.substring(0, it) + "|" + new.substring(it) }
+    val new = "foo(a, b);\nbar();\n"
+    eq("tools: kursor po formatowaniu", listOf("fo|o( a,b )", "foo|( a,b )", "foo(| a,b )", "foo( a,|b )", "foo( a,b )|", "|foo( a,b )", "foo( a,b );\n\n|bar( )", "foo( a,b );bar(| )").map { caret(it + if ("bar" in it) "" else "\nbar( )", new) },
+        listOf("fo|o(a, b);\nbar();\n", "foo|(a, b);\nbar();\n", "foo(|a, b);\nbar();\n", "foo(a, |b);\nbar();\n", "foo(a, b)|;\nbar();\n", "|foo(a, b);\nbar();\n", "foo(a, b);\n|bar();\n", "foo(a, b);\nbar(|);\n"))
+    eq("tools: najmniejsza podmiana", listOf("abc" to "abc", "abc" to "abXc", "aa" to "a", "" to "x").map { (a, b) -> Formatted.difference(a, b)?.toList() }, listOf(null, listOf(2, 2, 3), listOf(1, 2, 1), listOf(0, 0, 1)))
+    val dir = java.nio.file.Files.createTempDirectory("tools").toFile()
+    try {
+        val deep = java.io.File(dir, "a/b").apply { mkdirs() }; val file = java.io.File(deep, "x.js")
+        eq("tools: brak ustawień projektu", Tools.config(file, ".demorc"), null)
+        java.io.File(dir, ".demorc.yaml").writeText("a: 1"); java.io.File(deep, ".demorc").writeText("x".repeat(70_000))
+        eq("tools: najbliższe ustawienia projektu", Tools.config(file, ".demorc"), ".demorc.yaml" to "a: 1")
+    } finally { dir.deleteRecursively() }
 }
 
 private fun manifestTests() {

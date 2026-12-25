@@ -1,0 +1,258 @@
+package com.code.ide.editor
+
+import android.content.res.Configuration
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.code.ide.CodeActivity
+import com.code.ide.document.Document
+import com.code.ide.extension.ExtensionCatalogActivity
+import com.code.ide.tools.Problem
+import com.code.ide.tools.ToolHost
+import com.code.ide.tools.Tools
+import com.code.ide.ui.AppUi
+import com.code.ide.ui.BottomSheet
+import com.code.ide.ui.Gutter
+import com.code.ide.ui.ListRows
+import com.code.ide.ui.Notice
+import com.code.ide.ui.Ui
+import org.json.JSONArray
+import java.lang.ref.WeakReference
+
+/**
+ * Sprawdzanie bieżącego pliku narzędziami z rozszerzeń: podkreślenia w tekście, tło numerów linii ([Gutter]), pasek pod edytorem i lista.
+ * Biegnie po przerwie w pisaniu; wynik dla starszego tekstu przepada, a pokazane zakresy przesuwają się z tekstem.
+ */
+class EditorProblems(private val a: CodeActivity) {
+    private var list: List<Problem> = emptyList()
+    private var doc: WeakReference<Document>? = null
+    private var version = -1L
+    /** Narzędzia, które w tym dokumencie nie odpowiedziały; bez ponawiania przy każdym znaku. */
+    private val failed = HashSet<String>()
+    private var generation = 0
+    private var bar: Bar? = null
+    private val pending = Runnable { check() }
+
+    val count get() = list.size
+    /** Czy dla bieżącego pliku jest włączone narzędzie. */
+    fun available(): Boolean = a.compatDocument()?.let { Tools.checkers(a, Tools.language(it, a)).isNotEmpty() } == true
+
+    private fun line(offset: Int) = a.textEditor.lineIndex().lineForOffset(offset)
+
+    /** Nowa treść pola: inny dokument albo powrót do edytora (mogły się zmienić ustawienia). */
+    fun reset() {
+        val d = a.compatDocument()
+        if (d == null || doc?.get() !== d || version != d.textVersion()) show(emptyList())
+        doc = d?.let(::WeakReference)
+        failed.clear()
+        schedule(START_DELAY)
+    }
+
+    /** Zmiana tekstu pola; wołane w trakcie zmiany, więc widoki odświeża dopiero [schedule]. */
+    fun changed(start: Int, before: Int, after: Int) {
+        if (list.isNotEmpty()) list = Problem.shift(list, start, before, after)
+        schedule(TYPE_DELAY)
+    }
+
+    private fun schedule(delay: Long) {
+        generation++
+        Ui.main.removeCallbacks(pending)
+        Ui.main.postDelayed(pending, delay)
+    }
+
+    fun stop() { generation++; Ui.main.removeCallbacks(pending) }
+
+    private fun check(asked: Boolean = false, done: (() -> Unit)? = null) {
+        val d = a.compatDocument()
+        val editor = a.textEditor
+        if (a.isFinishing || d == null) return
+        val language = Tools.language(d, a)
+        val tools = if (asked || Tools.checksWhileTyping(a)) Tools.checkers(a, language).filter { asked || it.key !in failed } else emptyList()
+        if (tools.isEmpty() || editor.length() > Tools.MAX_TEXT) {
+            if (asked && tools.isNotEmpty()) Notice.show(a, AppUi.text(a, "tool_too_large", tools[0].name, Tools.MAX_TEXT / 1024), group = GROUP)
+            return show(emptyList())
+        }
+        Ui.main.removeCallbacks(pending)
+        val run = ++generation
+        val at = d.textVersion()
+        val text = editor.text.toString()
+        val name = d.getName().orEmpty(); val path = if (d.isLocal()) d.getPath() else null
+        val unit = a.tabCharacter; val tab = editor.tabSize
+        val results = arrayOfNulls<List<Problem>>(tools.size)
+        var left = tools.size
+        for ((i, tool) in tools.withIndex())
+            ToolHost.run(a, tool, "check", language, LIMIT, { Tools.request(tool, text, language, name, path, unit, tab, 0, 0) }) { r ->
+                results[i] = (r.value as? JSONArray)?.let { Problem.parse(it, text.length) }
+                if (results[i] != null) failed.remove(tool.key)
+                else if (r.error != "cancelled") {
+                    failed.add(tool.key)
+                    if (asked) Notice.show(a, FormatAction.failure(a, tool.name, r.error), group = GROUP)
+                }
+                if (--left > 0 || a.isFinishing || run != generation || a.compatDocument() !== d || d.textVersion() != at) return@run
+                doc = WeakReference(d); version = at
+                show(Problem.merge(results.filterNotNull(), ::line))
+                if (results.any { it != null }) done?.invoke()
+            }
+    }
+
+    private fun show(new: List<Problem>) {
+        val was = list
+        list = new
+        if (was.isNotEmpty() || new.isNotEmpty()) { a.textEditor.invalidate(); Gutter.refresh(a) }
+        updateBar()
+    }
+
+    // --- edytor i numery linii -----------------------------------------------------------------------------------
+
+    private val wave = Path()
+    private val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+
+    /** Faliste podkreślenia widocznych wierszy; [canvas] jak w onDraw pola. */
+    fun draw(canvas: Canvas) {
+        if (list.isEmpty()) return
+        val editor = a.textEditor
+        val layout = editor.layout ?: return
+        val clip = canvas.clipBounds
+        val top = editor.extendedPaddingTop; val left = editor.compoundPaddingLeft
+        val firstRow = layout.getLineForVertical(maxOf(0, clip.top - top)); val lastRow = layout.getLineForVertical(maxOf(0, clip.bottom - top))
+        val from = layout.getLineStart(firstRow); val to = layout.getLineEnd(lastRow)
+        val step = Ui.dp(a, 2).toFloat()
+        pen.strokeWidth = step * 0.65f
+        // ostrzeżenia pod błędami
+        for (error in listOf(false, true)) for (p in list) {
+            if (p.error != error || p.end < from || p.start > to || p.end > editor.length()) continue
+            pen.color = color(p.error)
+            wave.rewind()
+            for (row in layout.getLineForOffset(maxOf(p.start, from))..layout.getLineForOffset(minOf(p.end, to))) {
+                val s = maxOf(p.start, layout.getLineStart(row)); val e = minOf(p.end, layout.getLineVisibleEnd(row))
+                if (e < s || e == s && p.end > p.start) continue
+                val x1 = layout.getPrimaryHorizontal(s)
+                // koniec na granicy zawiniętego wiersza ma współrzędną następnego
+                val x2 = if (e == s) x1 else if (e == layout.getLineEnd(row) && row < layout.lineCount - 1) layout.getLineRight(row) else layout.getPrimaryHorizontal(e)
+                val a1 = maxOf(minOf(x1, x2) + left, clip.left - 4 * step); val a2 = minOf(maxOf(maxOf(x1, x2), minOf(x1, x2) + 4 * step) + left, clip.right + 4 * step)
+                val y = layout.getLineBaseline(row) + top + 1.5f * step
+                var x = a1; var up = true
+                wave.moveTo(x, y)
+                while (x < a2) { x += step; wave.lineTo(x, if (up) y + step else y); up = !up }
+            }
+            canvas.drawPath(wave, pen)
+        }
+    }
+
+    /** Kolory tła numerów: linia (od 0) → true dla błędu, false dla ostrzeżenia. */
+    fun lines(): Map<Int, Boolean> {
+        if (list.isEmpty()) return emptyMap()
+        val size = a.textEditor.length()
+        return HashMap<Int, Boolean>().apply { for (p in list) if (p.start <= size) { val l = line(p.start); put(l, p.error || get(l) == true) } }
+    }
+
+    // --- pasek ---------------------------------------------------------------------------------------------------
+
+    private class Bar(val view: View, val dot: GradientDrawable, val message: TextView, val details: TextView)
+
+    /** Pasek pod edytorem; w poziomie przy otwartej klawiaturze ekranowej ukryty, bo na tekst zostaje kilka wierszy. */
+    fun updateBar() {
+        val short = a.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE && ExtraKeys.softKeyboardVisible(a)
+        val p = if (short || list.isEmpty()) null else Problem.shown(list, a.textEditor.selectionStart.coerceIn(0, a.textEditor.length()), ::line)
+        if (p == null) { bar?.let { if (it.view.visibility != View.GONE) it.view.visibility = View.GONE }; return }
+        val b = bar ?: create().also { bar = it }
+        val errors = list.count { it.error }; val warnings = list.size - errors
+        val details = AppUi.text(a, "problems_line", line(p.start) + 1) + " · " + listOfNotNull(
+            AppUi.text(a, "problems_errors", errors).takeIf { errors > 0 }, AppUi.text(a, "problems_warnings", warnings).takeIf { warnings > 0 }).joinToString()
+        b.dot.setColor(color(p.error))
+        if (b.message.text.toString() != p.message) b.message.text = p.message
+        if (b.details.text.toString() != details) b.details.text = details
+        if (b.view.visibility != View.VISIBLE) b.view.visibility = View.VISIBLE
+    }
+
+    private fun create(): Bar {
+        fun dp(v: Int) = Ui.dp(a, v)
+        val secondary = Ui.appColor(a, "text_secondary", Ui.secondary(a))
+        val dot = GradientDrawable().apply { shape = GradientDrawable.OVAL }
+        val message = Ui.text(a, "", 15f, false, Ui.appColor(a, "text_primary", Ui.primary(a))).apply { maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
+        val details = Ui.text(a, "", 13f, false, secondary).apply { setSingleLine(); ellipsize = android.text.TextUtils.TruncateAt.END }
+        val card = LinearLayout(a).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(8), dp(4), dp(8))
+            addView(View(a).apply { background = dot }, LinearLayout.LayoutParams(dp(12), dp(12)).apply { marginEnd = dp(14) })
+            addView(LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; addView(message); addView(details) }, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(ListRows.iconButton(a, "outline", AppUi.text(a, "problems_title")) { showList() })
+            ListRows.card(this, true, true)
+            setOnClickListener { Problem.shown(list, a.textEditor.selectionStart.coerceAtLeast(0), ::line)?.let { jump(a, it.start) } }
+        }
+        val frame = LinearLayout(a).apply {
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            background = GradientDrawable().apply { cornerRadius = dp(24).toFloat(); setStroke(dp(1), (secondary and 0xFFFFFF) or 0x59000000) }
+            addView(card, LinearLayout.LayoutParams(-1, -2))
+        }
+        val view = LinearLayout(a).apply {
+            setPadding(dp(8), dp(6), dp(8), dp(8))
+            addView(frame, LinearLayout.LayoutParams(-1, -2))
+            AppUi.applyFont(this)
+        }
+        a.keyboardLayout.addView(view, a.keyboardLayout.indexOfChild(a.keyboard), LinearLayout.LayoutParams(-1, -2))
+        return Bar(view, dot, message, details)
+    }
+
+    // --- lista ---------------------------------------------------------------------------------------------------
+
+    /** „Problemy” z menu i skrótu: sprawdza teraz (także przy wyłączonym sprawdzaniu podczas pisania) i otwiera listę. */
+    fun open() {
+        val d = a.compatDocument() ?: return
+        if (available()) return check(asked = true) { if (list.isEmpty()) Notice.show(a, AppUi.text(a, "problems_none"), group = GROUP) else showList() }
+        val off = Tools.all(a).firstOrNull { Tools.language(d, a) in it.tool.check }
+        if (off != null) Notice.show(a, AppUi.text(a, "format_off", off.name), action = AppUi.text(a, "extensions_tools"), group = GROUP) { FormatAction.openTools(a) }
+        else Notice.show(a, AppUi.text(a, "problems_no_tool"), action = AppUi.text(a, "extensions_title"), group = GROUP) { ExtensionCatalogActivity.open(a) }
+    }
+
+    private fun showList() {
+        if (a.isFinishing || list.isEmpty()) return
+        val index = a.textEditor.lineIndex()
+        val items = ArrayList<Any>()
+        for ((key, part) in listOf("problems_group_errors" to list.filter { it.error }, "problems_group_warnings" to list.filter { !it.error }))
+            if (part.isNotEmpty()) { items.add(key); items.addAll(part) }
+        val sheet = BottomSheet(a)
+        val rows = ListRows.dialogList(a, object : ListRows.DialogAdapter(a) {
+            override fun getCount() = items.size
+            override fun isHeader(i: Int) = items[i] is String
+            override fun item(i: Int): View = when (val it = items[i]) {
+                is Problem -> {
+                    val l = index.lineForOffset(it.start)
+                    val place = AppUi.text(a, "problems_place", l + 1, it.start - index.start(l) + 1)
+                    ListRows.row(a, null, it.message, listOfNotNull(place, it.rule).joinToString(" · ")).view.also { row ->
+                        (row as LinearLayout).addView(View(a).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(color(it.error)) } }, 0,
+                            LinearLayout.LayoutParams(Ui.dp(a, 12), Ui.dp(a, 12)).apply { marginStart = Ui.dp(a, 4); marginEnd = Ui.dp(a, 18) })
+                    }
+                }
+                else -> ListRows.header(a, AppUi.text(a, it as String))
+            }.also(AppUi::applyFont)
+        })
+        rows.setOnItemClickListener { _, _, i, _ -> (items[i] as? Problem)?.let { sheet.dismiss(); jump(a, it.start) } }
+        sheet.content.addView(Ui.text(a, AppUi.text(a, "problems_in", a.compatDocument()?.getName().orEmpty()), 22f, false, Ui.appColor(a, "text_primary", Ui.primary(a))),
+            LinearLayout.LayoutParams(-1, -2).apply { setMargins(Ui.dp(a, 24), Ui.dp(a, 4), Ui.dp(a, 24), Ui.dp(a, 8)) })
+        // dłuższa lista: połowa ekranu, żeby było widać kod
+        sheet.content.addView(rows, LinearLayout.LayoutParams(-1, if (items.size > 6) a.resources.displayMetrics.heightPixels / 2 else ViewGroup.LayoutParams.WRAP_CONTENT))
+        sheet.show()
+    }
+
+    companion object {
+        private const val GROUP = "problems"
+        private const val TYPE_DELAY = 700L
+        private const val START_DELAY = 400L
+        private const val LIMIT = 10_000L
+
+        fun color(error: Boolean) = if (error) 0xFFFF6B6B.toInt() else 0xFFF2B84B.toInt()
+
+        fun jump(a: CodeActivity, offset: Int) {
+            val e = a.textEditor
+            e.requestFocus()
+            e.setSelection(offset.coerceIn(0, e.length()))
+        }
+    }
+}

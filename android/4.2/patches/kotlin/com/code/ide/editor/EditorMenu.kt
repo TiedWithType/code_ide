@@ -2,20 +2,16 @@ package com.code.ide.editor
 
 import com.code.ide.CodeActivity
 
-import android.app.Dialog
-import android.graphics.drawable.ColorDrawable
-import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.Window
-import android.view.WindowInsets
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.code.ide.document.Document
 import com.code.ide.preview.ContentPreview
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.BottomSheet
 import com.code.ide.ui.Icons
 import com.code.ide.editor.ReadOnlyGuard
 import com.code.ide.ui.Ui
@@ -52,32 +48,13 @@ object EditorMenu {
     @JvmStatic
     fun show(a: CodeActivity) {
         if (a.isFinishing) return
-        val dp = a.resources.displayMetrics.density
-        fun px(v: Int) = (v * dp).toInt()
+        fun px(v: Int) = Ui.dp(a, v)
         val primary = Ui.appColor(a, "text_primary", -0x1)
-        val secondary = Ui.appColor(a, "text_secondary", -0x555556)
-        val dialog = Dialog(a)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        val sheet = LinearLayout(a).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, px(12), 0, px(12))
-            background = GradientDrawable().apply {
-                val r = 28 * dp
-                cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
-                setColor(Ui.attrColor(a, android.R.attr.colorBackgroundFloating, Ui.appColor(a, "app_background", -0xe0e0e1)))
-            }
-            // pasek nawigacji pod arkuszem: treść nad nim
-            setOnApplyWindowInsetsListener { v, insets ->
-                v.setPadding(0, px(12), 0, px(12) + insets.getInsets(WindowInsets.Type.navigationBars()).bottom)
-                insets
-            }
-        }
-        // uchwyt arkusza
-        sheet.addView(View(a).apply {
-            background = GradientDrawable().apply { cornerRadius = 2 * dp; setColor((secondary and 0x00FFFFFF) or 0x66000000) }
-        }, LinearLayout.LayoutParams(px(32), px(4)).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = px(12) })
+        val dialog = BottomSheet(a)
+        val sheet = dialog.content
+        val secondary = dialog.secondary
 
-        fun row(icon: String, label: String, enabled: Boolean = true, widget: View? = null, click: () -> Unit): LinearLayout {
+        fun row(icon: String, label: String, enabled: Boolean = true, widget: View? = null, value: String? = null, click: () -> Unit): LinearLayout {
             val line = LinearLayout(a).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -98,6 +75,7 @@ object EditorMenu {
                 text = AppUi.text(a, label); textSize = 16f; setTextColor(primary)
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             if (widget != null) line.addView(widget)
+            if (value != null) line.addView(Ui.text(a, value, 14f, false, secondary))
             sheet.addView(line, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             return line
         }
@@ -108,7 +86,8 @@ object EditorMenu {
         val d = a.compatDocument() as? Document
         row("save_as", "action_bar_save_as", d != null) { action("action_save_as") }
         row("share", "external_send_file", canShare(d)) { action("action_share") }
-        row("json", "format_json_title") { action("action_format_json") }
+        row("indent", "format_title", value = FormatAction.by(a)) { action("action_format") }
+        row("spell", "problems_title", value = a.problems.count.takeIf { it > 0 }?.toString()) { action("action_problems") }
         row("outline", "symbols_title") { action("action_symbols") }   // NAV1
         divider()
         val p = prefs(a)
@@ -128,13 +107,6 @@ object EditorMenu {
         }
         row("exit", "action_bar_exit") { action("action_exit") }
 
-        dialog.setContentView(sheet)
-        dialog.window?.apply {
-            setBackgroundDrawable(ColorDrawable(0))
-            setGravity(Gravity.BOTTOM)
-            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        }
-        AppUi.applyFont(sheet)
         dialog.show()
     }
 }

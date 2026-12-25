@@ -13,6 +13,7 @@ import android.widget.TextView
 import com.code.ide.emmet.SnippetText
 import com.code.ide.storage.FileTransferActivity
 import com.code.ide.theme.ThemeFonts
+import com.code.ide.tools.ToolViews
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Icons
 import com.code.ide.ui.ListRows
@@ -169,6 +170,8 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
         val m = s.content.manifest; val old = s.previous
         val store = Extensions.store(this)
         if (replace == null && s.conflicts.isNotEmpty()) replace = old?.state?.replaces?.isNotEmpty() == true   // aktualizacja: jak poprzednio
+        val tools = m.tools.values
+        var warning: View? = null
         val view = ListRows.dialog(this) {
             fun note(text: String) = addView(ListRows.note(context, text))
             // z przeglądarki: autor i opis były w oknie przed pobraniem
@@ -177,7 +180,9 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
             old?.let { addView(ListRows.row(context, "info", t("extensions_installed_version", it.manifest.version), null).view) }
             if (!described) note(t("extensions_import_risk"))
             addView(ListRows.header(context, t("extensions_contents")))
-            countRows(s.content.counts)
+            if (tools.isNotEmpty()) warning = ToolViews.add(this, tools)
+            countRows(s.content.counts - "tools")
+            if (tools.isNotEmpty() && !s.trusted) note(t("tool_off_first"))
             listOfNotNull(store.missing(s).takeIf { it.isNotEmpty() }?.let { t("extensions_will_miss", it.sorted().joinToString()) },
                 store.dependents(s).takeIf { it.isNotEmpty() }?.let(::alsoOff), skipped(s.content)).forEach(::note)
             if (s.conflicts.isNotEmpty()) {
@@ -193,6 +198,7 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
                 addView(ListRows.row(context, null, t("extensions_keep_edits"), null, keep) { keep.toggle() }.view)
             }
         }
+        warning?.let(ToolViews::warn)
         val b = AlertDialog.Builder(this)
         AppUi.title(b, t(if (old == null) "extensions_install_title" else if (s.downgrade) "extensions_older_title" else "extensions_update_title"))
         ask(b.setView(view)

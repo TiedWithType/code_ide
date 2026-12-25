@@ -65,6 +65,7 @@ object EditorLook {
             val d = a.compatDocument() as? Document ?: return@show
             val apply = {
                 d.setTokenMarker(type, a)
+                a.problems.reset()
                 EditorToolbar.tabs(a)
                 spellAndFont(a)
                 a.syntaxHighlight(0, d.textLength(), true)

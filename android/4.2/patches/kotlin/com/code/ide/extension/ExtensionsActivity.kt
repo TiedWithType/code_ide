@@ -126,6 +126,10 @@ class ExtensionsActivity : ExtensionInstallActivity() {
             val g = p.content.globs[name]
             label to listOf(name, g?.first.orEmpty(), g?.second.orEmpty()).filter { it.isNotEmpty() }.joinToString(" · ")
         })
+        if (m.tools.isNotEmpty()) header("extensions_tools")
+        for (tool in m.tools.values) row("extension", tool.name, com.code.ide.tools.ToolViews.summary(this, tool)) {
+            if (p.active) startActivity(Intent(this, com.code.ide.settings.Preferences::class.java).putExtra(com.code.ide.settings.Preferences.EXTRA_PAGE, com.code.ide.settings.Preferences.TOOLS))
+        }
         snippets("snippets", p.current, SnippetData.KIND_EMMET)
         snippets("blocks", p.current, SnippetData.KIND_TEXT)
     }

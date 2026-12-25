@@ -64,12 +64,13 @@ object EditorController {
         } else EditorState.load(a)
         a.textEditor.setTextSelectionListener { start, end ->
             if (a.mTextInfo) (a.compatDocument() as? Document)?.let { a.textInfo.text = it.getNumberWords(start, end) }
+            if (a.problems.count > 0) a.problems.updateBar()
         }
         a.textEditor.addTextChangedListener(EditorChanges.watcher(a))
         a.scrollView.setScrollViewListener { _, _, _, _, _ -> a.syntaxHighlight(-1, -1, false) }
         a.textEditor.setOnKeyListener(EditorKeys(a, p))
         StorageAccess.requestNotifications(a)
-        a.editorOuterLayout.viewTreeObserver.addOnGlobalLayoutListener { ExtraKeys.update(a) }
+        a.editorOuterLayout.viewTreeObserver.addOnGlobalLayoutListener { ExtraKeys.update(a); a.problems.updateBar() }
         EditorState.removeTempFiles(a)
         if (!p.getBoolean("navigation_tip_read", false))
             Notice.show(a, AppUi.text(a, "navigation_drawer_tip"), action = AppUi.text(a, "got_it"), ms = 15_000) { p.edit().putBoolean("navigation_tip_read", true).apply() }
@@ -143,6 +144,7 @@ object EditorController {
         EditorToolbar.tabs(a)
         ReadOnlyGuard.apply(a)
         com.code.ide.extension.BaseSyntax.notice(a)
+        a.problems.reset()
     }
 
     private fun int(s: String?, default: Int): Int = s?.trim()?.toIntOrNull() ?: default
