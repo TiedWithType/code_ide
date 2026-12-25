@@ -20,6 +20,7 @@
 - “All languages” was listed twice when choosing the language of a code block.
 - In CSS snippets, `$0` and fields inside quotes were inserted as plain text.
 - In JSX, tags such as `img` and `input` were not closed.
+- Extension details no longer show the names of snippet files as separate cards.
 
 ## Polski
 
@@ -39,3 +40,4 @@
 - „Wszystkie języki” były na liście dwa razy przy wyborze języka bloku kodu.
 - W snippetach CSS `$0` i pola w cudzysłowie wstawiały się jako zwykły tekst.
 - W JSX znaczniki takie jak `img` i `input` nie były domknięte.
+- Szczegóły rozszerzenia nie pokazują już nazw plików snippetów jako osobnych kart.

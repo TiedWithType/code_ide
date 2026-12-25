@@ -233,6 +233,16 @@ For an update change the files, raise `version` in the manifest, run `sign.py` a
 How the app checks a repository, branches and other addresses, limits: [extensions/README.md](extensions/README.md#your-own-repository).
 
 ### What's new
+#### 4.1 “Letterpress”
+- **Shortcuts with file names and defaults** – `js:<x.=main.js>` takes `js:app.min.js` whole; `js:` alone inserts a field with `main.js`.
+- **Try it** in the snippet and block editor: type an example and see the real result with the value of every variable.
+- **Tab width** in the editor follows the indent width from the settings.
+- **Snippet Library 1.4** for the new shortcuts (needs 4.1) and a new extension, **Nerd Fonts Pack**.
+- **Fixed** – fields inside quotes in CSS snippets, unclosed `img` and `input` in JSX, “All languages” listed twice.
+
+<details>
+<summary>Older versions: 4 – 2.0.0</summary>
+
 #### 4 “Letterpress”
 - **Notifications** of the same kind are joined into one (“Closed 3 files”); different ones wait for their turn.
 - **Extensions** can be sorted by name, type, author, date added or size.
@@ -241,9 +251,6 @@ How the app checks a repository, branches and other addresses, limits: [extensio
 - **Tidy on save** removes spaces at line ends; line endings always stay as they were in the file.
 - **One icon set**, Emmet suggestions and extra keys in the style of the app, an APK about 10% smaller.
 - **Android 13** or newer is required; on Android 12 stay on 3.5.0.
-
-<details>
-<summary>Older versions: 3.5.0 – 2.0.0</summary>
 
 #### 3.5.0 “Typecase”
 - **Compact file list** – 4 tabs on the bar, the rest under **+n**; the number is in **Settings → Editor → View**.
@@ -526,6 +533,16 @@ Aktualizacja: zmień pliki, podnieś `version` w manifeście, ponownie uruchom `
 Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extensions/README.md](extensions/README.md#własne-repozytorium).
 
 ### Co nowego
+#### 4.1 „Letterpress”
+- **Skróty z nazwą pliku i wartością domyślną** – `js:<x.=main.js>` przyjmuje całe `js:app.min.js`, a samo `js:` wstawia pole z tekstem `main.js`.
+- **Wypróbuj** w edytorze snippetu i bloku: wpisz przykład, a zobaczysz prawdziwy wynik i wartość każdej zmiennej.
+- **Szerokość tabulatora** w edytorze zgodna z szerokością wcięcia z ustawień.
+- **Snippet Library 1.4** na nowych skrótach (wymaga 4.1) i nowe rozszerzenie **Nerd Fonts Pack**.
+- **Poprawione** – pola w cudzysłowie w snippetach CSS, niedomknięte `img` i `input` w JSX, „Wszystkie języki” dwa razy na liście.
+
+<details>
+<summary>Starsze wersje: 4 – 2.0.0</summary>
+
 #### 4 „Letterpress”
 - **Powiadomienia** tego samego rodzaju łączą się w jedno („Zamknięto 3 pliki”), a różne czekają na swoją kolej.
 - **Rozszerzenia** można sortować po nazwie, rodzaju, autorze, kolejności dodania albo rozmiarze.
@@ -534,9 +551,6 @@ Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extension
 - **Porządkuj przy zapisie** usuwa spacje na końcach linii; same końce linii zawsze zostają takie, jakie były w pliku.
 - **Jeden zestaw ikon**, podpowiedzi Emmet i dodatkowe klawisze w stylu aplikacji, APK mniejszy o około 10%.
 - **Wymagany Android 13** lub nowszy; na Androidzie 12 zostań przy 3.5.0.
-
-<details>
-<summary>Starsze wersje: 3.5.0 – 2.0.0</summary>
 
 #### 3.5.0 „Typecase”
 - **Kompaktowa lista plików** – 4 karty na pasku, reszta pod **+n**; liczba w **Ustawienia → Edytor → Widok**.

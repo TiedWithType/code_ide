@@ -1,7 +1,7 @@
 {
  "last_commit": "fb7a5da",
  "current_commit": "",
- "progress": 88,
+ "progress": 100,
  "step_1": {
   "desc": "LANG-ALL: „Wszystkie języki” w oknie języka bloku raz, w sekcji „*” (dotąd drugi raz pod W)",
   "done": true,
@@ -52,7 +52,7 @@
  },
  "step_9": {
   "desc": "EXT-NAMES: szczegóły rozszerzenia bez kart z nazwami plików snippetów i bloków; Snippet Library 1.4 ze skrótami load: i module:",
-  "done": false,
+  "done": true,
   "source": "owner 2026-12-25"
  }
 }
