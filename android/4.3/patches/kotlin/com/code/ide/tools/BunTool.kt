@@ -164,8 +164,8 @@ object BunTool {
         // błąd składni: typy podałyby go drugi raz, a reszta wyników nie ma znaczenia
         if (found == null || lint.any { it.error && it.rule == null }) return json(lint)
         val kept = lint.filter { it.rule !in TYPED }
-        val errors = kept.filter { it.error }.mapTo(HashSet()) { it.start }
-        return json(kept + found.filter { it.start !in errors })
+        val errors = kept.filter { it.error }.mapTo(HashSet()) { it.start }; val all = kept.mapTo(HashSet()) { it.start }
+        return json(kept + found.filter { it.start !in if (it.rule in UNUSED) all else errors })
     }
 
     private fun json(found: List<Found>) = JSONArray().apply {
@@ -241,6 +241,10 @@ object BunTool {
     private val ENVIRONMENT = setOf(2580, 2581, 2582, 2584, 2591, 2592, 2593, 2867, 2868, 2874, 2875, 2882, 6142, 7026, 17004)
     private val NODE_NAMES = setOf("exports", "module", "require", "__dirname", "__filename", "define")
     private val MODULE = setOf(2307, 2792, 7016)
+    /** Skutek nieznalezionego modułu, a nie brak typu w kodzie. */
+    private val IMPLICIT = setOf("TS7006", "TS7031")
+    /** Nieużywane (`noUnusedLocals` projektu): ostrzeżenie, a gdy to samo miejsce ma reguła – pominięte. */
+    private val UNUSED = setOf("TS6133", "TS6138", "TS6192", "TS6196", "TS6198", "TS6199")
     private val CODE_FILE = Regex("(^|/)[^/.]+$|\\.[cm]?[jt]sx?$")
     /** `Option 'x' has been removed`: takie ustawienie zatrzymuje całe sprawdzanie. */
     private val OPTION = Regex("error TS5\\d\\d\\d: .*?Option '(\\w+)")
@@ -287,22 +291,23 @@ object BunTool {
     internal fun typeResults(output: String, text: String, file: File, js: Boolean, modules: Boolean, messages: Map<String, String>): List<Found> {
         val own = Regex("^" + Regex.escape(file.name) + "\\((\\d+),(\\d+)\\): error TS(\\d+): (.*)$")
         val rows = output.lines()
-        val out = ArrayList<Found>()
+        val out = ArrayList<Found>(); var unknown = false
         for ((i, row) in rows.withIndex()) {
             val m = own.find(row) ?: continue
             val code = m.groupValues[3].toInt(); val message = m.groupValues[4]
             val name = PART.find(message)?.groupValues?.get(1).orEmpty().trim('"')
-            if (code in ENVIRONMENT || code == 2304 && name in NODE_NAMES || js && (code < 2000 || code in 8000..8999) || code in MODULE && !missing(name, file, modules)) continue
+            if (code in MODULE) { unknown = true; if (!missing(name, file, modules)) continue }
+            if (code in ENVIRONMENT || code == 2304 && name in NODE_NAMES || js && (code < 2000 || code in 8000..8999)) continue
             val at = offset(text, m.groupValues[1].toInt(), m.groupValues[2].toInt() - 1)
             val (start, end) = word(text, at)
             val first = translate(messages, "TS$code", message)
             // najgłębszy szczegół mówi, co naprawdę nie pasuje
             val detail = rows.subList(i + 1, rows.size).takeWhile { it.startsWith("  ") }.lastOrNull()?.trim()
             val more = detail?.let { translate(messages, null, it) }?.takeIf { messages.isEmpty() || it != detail }
-            out.add(Found(start, end, !js, listOfNotNull(first, more).joinToString(if (first.endsWith(".")) " " else ". "), "TS$code"))
+            out.add(Found(start, end, !js && "TS$code" !in UNUSED, listOfNotNull(first, more).joinToString(if (first.endsWith(".")) " " else ". "), "TS$code"))
             if (out.size >= Problem.MAX) break
         }
-        return out
+        return if (unknown) out.filter { it.rule !in IMPLICIT } else out
     }
 
     /** Czy [name] z importu naprawdę nie istnieje: style, obrazy i paczki projektu bez node_modules to nie błąd. */
