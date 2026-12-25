@@ -5,7 +5,6 @@ import android.os.Build
 import com.code.ide.extension.ExtensionTool.Program
 import com.code.ide.extension.Extensions
 import com.code.ide.ui.AppUi
-import com.code.ide.ui.Notice
 import com.code.ide.ui.Ui
 import com.code.ide.update.UpdateInfo
 import com.code.ide.util.AppLog
@@ -13,23 +12,25 @@ import com.code.ide.util.Https
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.util.zip.ZipException
+import java.util.zip.ZipInputStream
 
 /**
- * Programy narzędzi (BUN-RUN): pobranie na polecenie użytkownika, SHA-256 z manifestu, próbne uruchomienie, usunięcie razem z rozszerzeniem.
- * `no_backup/programs/<początek SHA-256>/<plik>`; obok `.part` przerwanego pobierania, od którego zaczyna się następne.
+ * Programy narzędzi (BUN-RUN): część instalacji rozszerzenia – ZIP z wydania, SHA-256 z manifestu, rozpakowanie, próbne uruchomienie; usuwane razem z nim.
+ * `no_backup/programs/<początek SHA-256>/<plik>`; obok `.part` przerwanego pobierania, od którego zaczyna się następne, i `.new` w trakcie rozpakowania.
  */
 object Programs {
     private const val FOLDER = "programs"
     private const val PART = ".part"
+    private const val NEW = ".new"
     private const val TRASH = ".trash"
     private const val FILE = "bun"
     /** Wolne miejsce ponad rozmiar programu. */
     private const val SPARE = 64L shl 20
     private const val TRIES = 5
-    private const val GROUP = "program"
 
-    /** Trwające pobieranie; [percent] = 100 – sprawdzanie pliku. */
-    class Job(val program: Program) {
+    /** Trwające pobieranie; [percent] = 100 – rozpakowanie i sprawdzanie. */
+    class Job(val program: Program, internal val changed: (Job) -> Unit) {
         @Volatile var percent = 0
         @Volatile var cancelled = false
     }
@@ -42,8 +43,6 @@ object Programs {
     /** Tylko wątek interfejsu. */
     var job: Job? = null
         private set
-    /** Ekran, który pokazuje postęp; tylko wątek interfejsu. */
-    var watcher: (() -> Unit)? = null
 
     fun root(c: Context) = File(c.noBackupFilesDir, FOLDER)
     private fun dir(p: Program) = p.sha256.take(16)
@@ -51,10 +50,9 @@ object Programs {
     private fun part(c: Context, p: Program) = File(root(c), dir(p) + PART)
 
     /** Nazwę ostateczną plik dostaje dopiero po sprawdzeniu, więc wystarczy, że jest. */
-    fun ready(c: Context, p: Program) = file(c, p).length() == p.size
+    fun ready(c: Context, p: Program) = file(c, p).length() == p.unpacked
 
-    /** Część pobrana wcześniej, w procentach. */
-    fun started(c: Context, p: Program): Int = (part(c, p).length() * 100 / p.size).toInt().coerceAtMost(99)
+    private fun started(c: Context, p: Program): Int = (part(c, p).length() * 100 / p.size).toInt().coerceAtMost(99)
 
     /** Procesor ma architekturę i cechy, których program wymaga; nieczytelny /proc/cpuinfo rozstrzyga próbne uruchomienie. */
     fun supported(p: Program): Boolean {
@@ -68,20 +66,21 @@ object Programs {
     internal fun hasFeatures(cpuinfo: String, need: Set<String>): Boolean = cpuinfo.lines().filter { it.startsWith("Features") }
         .all { it.substringAfter(':').trim().split(Regex("\\s+")).containsAll(need) }
 
-    fun download(c: Context, p: Program, name: String) {
-        if (job != null) return
+    /** [changed] – nowy postęp, [done] – null albo opis błędu; oba w wątku interfejsu i nie po [cancel]. Poprzednie pobieranie jest zatrzymywane. */
+    fun download(c: Context, p: Program, changed: (Job) -> Unit, done: (String?) -> Unit) {
+        cancel()
         val app = c.applicationContext
-        val j = Job(p).also { it.percent = started(app, p) }
+        val j = Job(p, changed).also { it.percent = started(app, p) }
         job = j
-        watcher?.invoke()
+        changed(j)
         Thread({
             val failure = try { synchronized(lock) { fetch(app, p, j); test(app, p, j) }; null } catch (e: Failure) { e } catch (e: Exception) {
                 AppLog.w("CodeIDE", "program", e); Failure("program_network")
             }
             Ui.main.post {
-                if (job === j) job = null
-                if (!j.cancelled) Notice.show(app, if (failure == null) AppUi.text(app, "program_done", name) else AppUi.text(app, failure.key, *failure.args), group = GROUP)
-                watcher?.invoke()
+                if (job !== j) return@post
+                job = null
+                done(failure?.let { AppUi.text(app, it.key, *it.args) })
             }
         }, "program-download").start()
     }
@@ -90,14 +89,14 @@ object Programs {
     fun cancel() {
         job?.cancelled = true
         job = null
-        watcher?.invoke()
     }
 
     private fun fetch(c: Context, p: Program, j: Job) {
         val part = part(c, p)
         part.parentFile!!.mkdirs()
         if (part.length() > p.size) part.delete()
-        if (c.noBackupFilesDir.usableSpace < p.size - part.length() + SPARE) throw Failure("program_space", size(c, p.size + SPARE))
+        val need = p.size - part.length() + p.unpacked + SPARE
+        if (c.noBackupFilesDir.usableSpace < need) throw Failure("program_space", size(c, need))
         var tries = 0
         while (part.length() < p.size) {
             val before = part.length()
@@ -136,21 +135,35 @@ object Programs {
     private fun progress(j: Job, percent: Int) {
         if (j.percent == percent) return
         j.percent = percent
-        Ui.main.post { if (job === j) watcher?.invoke() }
+        Ui.main.post { if (job === j) j.changed(j) }
     }
 
     /** Ostatni sprawdzian procesora i systemu: `--version` musi podać wersję z manifestu; dopiero wtedy plik dostaje swoją nazwę. */
     private fun test(c: Context, p: Program, j: Job) {
         val part = part(c, p)
-        val r = Bun.run(c, part, listOf("--version"), root(c), 30000)
-        if (j.cancelled) throw IOException("cancelled")
-        if (r.code != 0 || r.output.trim() != p.version) { part.delete(); throw Failure("program_start", r.code) }
-        val file = file(c, p)
-        file.parentFile!!.mkdirs()
-        if (!part.renameTo(file)) throw IOException("rename")
+        val new = File(root(c), dir(p) + NEW)
+        try {
+            try { unpack(part, new, p.unpacked) { j.cancelled } } catch (e: ZipException) { part.delete(); throw Failure("program_checksum") }
+            val r = Bun.run(c, new, listOf("--version"), root(c), 30000)
+            if (j.cancelled) throw IOException("cancelled")
+            if (r.code != 0 || r.output.trim() != p.version) { part.delete(); throw Failure("program_start", r.code) }
+            val file = file(c, p)
+            file.parentFile!!.mkdirs()
+            if (!new.renameTo(file)) throw IOException("rename")
+            part.delete()
+        } finally { new.delete() }
     }
 
-    fun delete(c: Context, p: Program) = clean(c, installed(c) - dir(p))
+    /** Pierwszy plik z [zip], dokładnie [size] bajtów; inny ZIP = [ZipException]. */
+    internal fun unpack(zip: File, out: File, size: Long, cancelled: () -> Boolean) {
+        ZipInputStream(zip.inputStream().buffered()).use { z ->
+            var e = z.nextEntry
+            while (e != null && e.isDirectory) e = z.nextEntry
+            if (e == null) throw ZipException("empty")
+            val length = try { out.outputStream().use { Https.copy(z, it, size, cancelled) } } catch (e: Https.TooLarge) { throw ZipException("size") }
+            if (length != size) throw ZipException("size")
+        }
+    }
 
     /** Po usunięciu albo aktualizacji rozszerzenia: programy, których nikt już nie używa. */
     fun deleteUnused(c: Context) = clean(c, installed(c))
@@ -168,8 +181,8 @@ object Programs {
 
     /** Nazwy do usunięcia z folderu programów. */
     internal fun unused(names: List<String>, keep: Set<String>): List<String> {
-        val program = Regex("[0-9a-f]{16}(" + Regex.escape(PART) + ")?")
-        val left = names.filter { program.matches(it) && it.removeSuffix(PART) in keep }
+        val program = Regex("[0-9a-f]{16}(" + Regex.escape(PART) + "|" + Regex.escape(NEW) + ")?")
+        val left = names.filter { program.matches(it) && it.removeSuffix(PART).removeSuffix(NEW) in keep }
         return names.filter { !it.startsWith(TRASH) && (if (program.matches(it)) it !in left else left.isEmpty()) }
     }
 

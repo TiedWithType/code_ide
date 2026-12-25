@@ -186,7 +186,7 @@ def main():
         for f in names:
             if not (d / f).is_file(): sys.exit(f'{path}: no file {f}')
         data = pack(d, names, m, e['author'])
-        e.update(pack=hashlib.sha256(data).hexdigest(), size=len(data))
+        e.update(pack=hashlib.sha256(data).hexdigest(), size=len(data) + sum(t["program"]["size"] for t in m.get("tools") or [] if t.get("program")))   # a program is downloaded with the extension
         found.append(e)
     found.sort(key=lambda e: e['name'].lower())
     out = {k: config[k] for k in ('name', 'description', 'signature') if config.get(k)}

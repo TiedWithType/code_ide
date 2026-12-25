@@ -13,6 +13,7 @@ import android.widget.TextView
 import com.code.ide.emmet.SnippetText
 import com.code.ide.storage.FileTransferActivity
 import com.code.ide.theme.ThemeFonts
+import com.code.ide.tools.Programs
 import com.code.ide.tools.ToolViews
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Icons
@@ -25,7 +26,7 @@ import java.io.IOException
 
 /**
  * Instalacja rozszerzenia z pliku ([ExtensionsActivity]) albo z repozytorium ([ExtensionCatalogActivity]): sprawdzenie w tle, pytania, czcionki Google,
- * zapis. Stan jest wspólny dla obu ekranów i czeka na decyzję w [staged], więc nie gubi go ani obrót, ani powrót do poprzedniego ekranu.
+ * programy narzędzi, zapis. Stan jest wspólny dla obu ekranów i czeka na decyzję w [staged], więc nie gubi go ani obrót, ani powrót do poprzedniego ekranu.
  */
 abstract class ExtensionInstallActivity : FileTransferActivity() {
     protected var dialog: AlertDialog? = null
@@ -157,11 +158,12 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
             return
         }
         job?.takeIf { it.label != null }?.let { showJob(it); return }
+        loading?.let { if (it.problem == null) showLoad(it) else confirmLoad(it); return }
         val f = fetching
         when {
             f == null -> staged?.let(::confirmInstall)
             !f.finished -> showFetch(f)
-            f.failed.isEmpty() -> finishInstall(f.staged)
+            f.failed.isEmpty() -> loadPrograms(f.staged)
             else -> confirmMissing(f)
         }
     }
@@ -171,6 +173,10 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
         val store = Extensions.store(this)
         if (replace == null && s.conflicts.isNotEmpty()) replace = old?.state?.replaces?.isNotEmpty() == true   // aktualizacja: jak poprzednio
         val tools = m.tools.values
+        tools.mapNotNull { it.program }.firstOrNull { !Programs.supported(it) }?.let {
+            drop(applicationContext); error = t("program_cpu", it.abi, it.cpu.joinToString())
+            return takeResult()
+        }
         var warning: View? = null
         val view = ListRows.dialog(this) {
             fun note(text: String) = addView(ListRows.note(context, text))
@@ -182,7 +188,7 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
             addView(ListRows.header(context, t("extensions_contents")))
             if (tools.isNotEmpty()) warning = ToolViews.add(this, tools)
             countRows(s.content.counts - "tools")
-            if (tools.any { it.program != null }) note(t("program_first")) else if (tools.isNotEmpty() && !s.trusted) note(t("tool_off_first"))
+            if (!s.trusted && tools.any { it.program == null }) note(t("tool_off_first"))
             listOfNotNull(store.missing(s).takeIf { it.isNotEmpty() }?.let { t("extensions_will_miss", it.sorted().joinToString()) },
                 store.dependents(s).takeIf { it.isNotEmpty() }?.let(::alsoOff), skipped(s.content)).forEach(::note)
             if (s.conflicts.isNotEmpty()) {
@@ -220,7 +226,7 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
     /** Czcionki Google pobierane i sprawdzane przed instalacją, żeby po niej od razu działały; bez nich – instalacja od razu. */
     private fun install(s: ExtensionStore.Staged) {
         val missing = Extensions.googleFonts(s.content).filter { GoogleFonts.typeface(this, it) == null }
-        if (missing.isEmpty()) finishInstall(s) else fetchFonts(s, missing, missing)
+        if (missing.isEmpty()) loadPrograms(s) else fetchFonts(s, missing, missing)
     }
 
     private fun fetchFonts(s: ExtensionStore.Staged, all: List<GoogleFonts.Spec>, todo: List<GoogleFonts.Spec>) {
@@ -264,9 +270,16 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
     }
 
     private fun showFetch(f: Fetch) {
+        showProgress(t("extensions_fonts_title"), f.todo.size)
+        updateFetch(f)
+    }
+
+    /** Okno z opisem i paskiem ([fetchViews]); „Anuluj” przerywa instalację. */
+    private fun showProgress(title: String, size: Int) {
         val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = f.todo.size
+            max = size
             progressTintList = android.content.res.ColorStateList.valueOf(AppUi.dialogColors(context)[4])
+            indeterminateTintList = progressTintList
         }
         val text = TextView(this).apply { textSize = 14f; setPadding(0, 0, 0, dp(12)) }
         val box = LinearLayout(this).apply {
@@ -275,11 +288,10 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
         }
         AppUi.applyFont(box)
         fetchViews = text to bar
-        ask(AppUi.title(AlertDialog.Builder(this), t("extensions_fonts_title")).setView(box)
+        ask(AppUi.title(AlertDialog.Builder(this), title).setView(box)
             .setNegativeButton(android.R.string.cancel) { d, _ -> d.cancel() }
             .setOnCancelListener { drop(applicationContext) })
         dialog?.setCanceledOnTouchOutside(false)
-        updateFetch(f)
     }
 
     private fun updateFetch(f: Fetch) {
@@ -297,15 +309,54 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
                 addView(ListRows.note(context, t("extensions_fonts_failed_note")))
             })
             .setPositiveButton(t("generic_retry")) { _, _ -> fetchFonts(f.staged, f.all, f.failed.map { it.first }) }
-            .setNeutralButton(t("extensions_fonts_anyway")) { _, _ -> finishInstall(f.staged) }
+            .setNeutralButton(t("extensions_fonts_anyway")) { _, _ -> loadPrograms(f.staged) }
+            .setNegativeButton(android.R.string.cancel) { d, _ -> d.cancel() }
+            .setOnCancelListener { drop(applicationContext) })
+    }
+
+    /** Programy narzędzi są częścią instalacji: rozszerzenie zapisuje się dopiero, gdy działają. */
+    private fun loadPrograms(s: ExtensionStore.Staged) {
+        val app = applicationContext
+        val tool = s.content.manifest.tools.values.firstOrNull { it.program?.let { p -> !Programs.ready(app, p) } == true } ?: return finishInstall(s)
+        val l = Load(s, tool.name)
+        loading = l
+        showLoad(l)
+        Programs.download(app, tool.program!!, { live?.updateLoad(it) }) { problem ->
+            val a = live
+            if (loading !== l) return@download
+            a?.run { dialog?.dismiss(); dialog = null }
+            if (a == null) drop(app)
+            else if (problem == null) { loading = null; a.loadPrograms(s) }
+            else { l.problem = problem; a.takeResult() }
+        }
+    }
+
+    private fun showLoad(l: Load) {
+        showProgress(t("catalog_downloading", l.name), 100)
+        Programs.job?.let(::updateLoad)
+    }
+
+    private fun updateLoad(job: Programs.Job) {
+        val (text, bar) = fetchViews ?: return
+        text.text = ToolViews.progress(this, job)
+        bar.progress = job.percent
+        bar.isIndeterminate = job.percent == 100
+    }
+
+    /** Pobrana część zostaje, więc ponowienie zaczyna od niej. */
+    private fun confirmLoad(l: Load) {
+        ask(AppUi.title(AlertDialog.Builder(this), t("extension_err_title")).setMessage(l.problem)
+            .setPositiveButton(t("generic_retry")) { _, _ -> loadPrograms(l.staged) }
             .setNegativeButton(android.R.string.cancel) { d, _ -> d.cancel() }
             .setOnCancelListener { drop(applicationContext) })
     }
 
     private fun finishInstall(s: ExtensionStore.Staged) {
-        staged = null; fetching = null
+        staged = null; fetching = null; loading = null
         try {
             Extensions.commit(this, s, replace == true, keepEdits)
+            // zgoda na program padła w oknie instalacji
+            for (tool in s.content.manifest.tools.values) if (tool.program != null) Extensions.store(this).setTool(s.content.manifest.id, tool.name, true)
             val done = t("extensions_done", s.content.manifest.name)
             // wcześniej wymienione w oknie przed instalacją; tu dochodzą te, których nie ma na serwerze
             val bad = s.content.problems.keys.map { it.substringAfter('/').removeSuffix("#") }
@@ -328,6 +379,7 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
         /** [staged] pochodzi z przeglądarki, która pokazała już jego opis. */
         private var described = false
         private var fetching: Fetch? = null
+        private var loading: Load? = null
 
         /** Sprawdzanie rozszerzenia w tle. */
         class Job(val label: String?) { @Volatile var cancelled = false }
@@ -340,7 +392,11 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
             @Volatile var cancelled = false
         }
 
+        /** Pobieranie programu narzędzia [name]; [problem] – nie udało się i czeka na decyzję. */
+        private class Load(val staged: ExtensionStore.Staged, val name: String) { var problem: String? = null }
+
         private fun drop(app: android.content.Context) {
+            loading?.let { loading = null; Programs.cancel() }
             job?.let { it.cancelled = true; job = null }
             staged?.dir?.deleteRecursively()
             staged = null

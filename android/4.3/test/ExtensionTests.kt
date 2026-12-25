@@ -122,19 +122,28 @@ private fun toolTests() {
 
 /** BUN-RUN: wpis z programem do pobrania zamiast skryptów, zgoda na jego adres i sumę, cechy procesora, sprzątanie. */
 private fun programTests() {
-    val entry = """{"name":"Bun","program":{"version":"1.5.1","url":"https://github.com/TiedWithType/bun/releases/download/v1/bun","size":147861016,"sha256":"${"a1".repeat(32)}","abi":"arm64-v8a","cpu":["atomics"]}}"""
+    val entry = """{"name":"Bun","program":{"version":"1.5.1","url":"https://github.com/TiedWithType/bun/releases/download/v1/bun.zip","size":74119122,"unpacked":147861016,"sha256":"${"a1".repeat(32)}","abi":"arm64-v8a","cpu":["atomics"]}}"""
     val t = ExtensionManifest.parse(manifest(""""tools":[$entry]""")).tools.getValue("Bun")
-    eq("program: manifest", listOf(t.program!!.version, t.program!!.size, t.program!!.cpu, t.files, t.format), listOf("1.5.1", 147861016L, setOf("atomics"), emptyList<String>(), emptySet<String>()))
+    eq("program: manifest", listOf(t.program!!.version, t.program!!.size, t.program!!.unpacked, t.program!!.cpu, t.files, t.format), listOf("1.5.1", 74119122L, 147861016L, setOf("atomics"), emptyList<String>(), emptySet<String>()))
     for ((what, bad) in mapOf("obcy adres" to entry.replace("TiedWithType", "other"), "bez https" to entry.replace("https:", "http:"), "wyjście z adresu" to entry.replace("/v1/", "/../"), "suma" to entry.replace("a1a1", "A1a1"),
-        "rozmiar" to entry.replace("147861016", "0"), "razem ze skryptem" to entry.replace("\"program\"", "\"source\":\"a.js\",\"program\"")))
+        "rozmiar" to entry.replace("74119122", "0"), "bez rozmiaru po rozpakowaniu" to entry.replace("unpacked", "x"), "razem ze skryptem" to entry.replace("\"program\"", "\"source\":\"a.js\",\"program\"")))
         eq("program: $what", manifestError(manifest(""""tools":[$bad]""")), "manifest_bad:tools")
     val hashes = ArrayList<String>()
     for (e in listOf(entry, entry.replace("a1a1", "b1a1"), entry.replace("v1", "v2"))) ok("program: instalacja", only(""""tools":[$e]""")) { c, _ -> hashes += c.hashes.getValue("Bun") }
     eq("program: zgoda dotyczy adresu i sumy", hashes.toSet().size, 3)
     fun cpu(vararg features: String) = Programs.hasFeatures(features.joinToString("\n\n") { "processor : 0\nFeatures\t: $it\nCPU part : 0x1" }, setOf("atomics"))
     eq("program: procesor", listOf(cpu("fp asimd atomics fphp"), cpu("fp atomics", "fp asimd"), cpu("fp atomicsx"), Programs.hasFeatures("model name : x", setOf("atomics"))), listOf(true, false, false, true))
-    val a = "0123456789abcdef"; val b = "fedcba9876543210"; val names = listOf(a, "$b.part", "bin", "home", "preload.js", ".trash-1")
-    eq("program: sprzątanie", listOf(setOf(a), setOf(b), emptySet()).map { Programs.unused(names, it) }, listOf(listOf("$b.part"), listOf(a), names.dropLast(1)))
+    val a = "0123456789abcdef"; val b = "fedcba9876543210"; val names = listOf(a, "$b.part", "$b.new", "bin", "home", "preload.js", ".trash-1")
+    eq("program: sprzątanie", listOf(setOf(a), setOf(b), emptySet()).map { Programs.unused(names, it) }, listOf(listOf("$b.part", "$b.new"), listOf(a), names.dropLast(1)))
+    val dir = java.nio.file.Files.createTempDirectory("program").toFile()
+    try {
+        val zip = java.io.File(dir, "a.zip"); val out = java.io.File(dir, "bun")
+        java.util.zip.ZipOutputStream(zip.outputStream()).use { z ->
+            z.putNextEntry(java.util.zip.ZipEntry("bin/")); z.putNextEntry(java.util.zip.ZipEntry("bin/bun")); z.write(ByteArray(100_000) { it.toByte() })
+        }
+        fun unpack(size: Long, f: java.io.File = zip) = try { Programs.unpack(f, out, size) { false }; out.length() } catch (e: java.util.zip.ZipException) { "zip" }
+        eq("program: rozpakowanie", listOf(unpack(100_000), unpack(99_999), unpack(100_001), unpack(1, out)), listOf(100_000L, "zip", "zip", "zip"))
+    } finally { dir.deleteRecursively() }
 }
 
 /** Wynik `check` i `format`: przycinanie, łączenie, przesuwanie zakresów, kursor po formatowaniu. */

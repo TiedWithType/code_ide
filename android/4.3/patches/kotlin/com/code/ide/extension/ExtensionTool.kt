@@ -16,7 +16,8 @@ class ExtensionTool(val name: String, private val source: String?, /** składnie
     class Library(val source: String, val languages: Set<String>)
 
     /** Plik wykonywalny: skąd, ile bajtów, SHA-256, architektura i wymagane cechy procesora (`Features` w /proc/cpuinfo). */
-    class Program(val version: String, val url: String, val size: Long, val sha256: String, val abi: String, val cpu: Set<String>)
+    /** ZIP z jednym plikiem: [size] i [sha256] dotyczą ZIP-a, [unpacked] – programu. */
+    class Program(val version: String, val url: String, val size: Long, val unpacked: Long, val sha256: String, val abi: String, val cpu: Set<String>)
 
     /** Napis w językach interfejsu. */
     class Text(private val texts: Map<String, String>) {
@@ -92,9 +93,8 @@ class ExtensionTool(val name: String, private val source: String?, /** składnie
         }
 
         private fun program(o: JSONObject): Program {
-            val size = (o.opt("size") as? Number)?.toLong() ?: 0
-            if (size !in 1..MAX_PROGRAM) bad()
-            return Program(id(o.opt("version")), (o.opt("url") as? String)?.takeIf { PROGRAM_URL.matches(it) && ".." !in it } ?: bad(), size,
+            fun size(key: String) = ((o.opt(key) as? Number)?.toLong() ?: 0).also { if (it !in 1..MAX_PROGRAM) bad() }
+            return Program(id(o.opt("version")), (o.opt("url") as? String)?.takeIf { PROGRAM_URL.matches(it) && ".." !in it } ?: bad(), size("size"), size("unpacked"),
                 (o.opt("sha256") as? String)?.takeIf(SHA256::matches) ?: bad(), id(o.opt("abi")), list(o, "cpu", MAX_SETTINGS, ::id).toSet())
         }
 

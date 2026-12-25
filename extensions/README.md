@@ -12,7 +12,7 @@
 | [Base Syntax](syntax/base-syntax/) | 179 languages that were built in up to 3.3.0: Kotlin, Java, C, C++, C#, PHP, Go, Rust, SQL, Markdown, YAML… (needs 3.4.0) / 179 języków wbudowanych do 3.3.0 (od 3.4.0) |
 | [Prettier](tools/prettier/) | formats code and finds syntax errors: JavaScript, TypeScript, JSON, CSS, HTML, Vue, Markdown, YAML, GraphQL (needs 4.2) / formatuje kod i znajduje błędy składni (od 4.2) |
 | [ESLint](tools/eslint/) | finds mistakes in JavaScript, TypeScript and CSS while you type (needs 4.2) / znajduje błędy w JavaScript, TypeScript i CSS podczas pisania (od 4.2) |
-| [Bun](tools/bun/) | JavaScript and TypeScript runtime; the program (148 MB) is downloaded in Settings → Tools (needs 4.3, 64-bit ARMv8.1) / środowisko uruchomieniowe JavaScript i TypeScript; program pobiera się w Ustawienia → Narzędzia (od 4.3) |
+| [Bun](tools/bun/) | JavaScript and TypeScript runtime; 74 MB to download (needs 4.3, 64-bit ARMv8.1) / środowisko uruchomieniowe JavaScript i TypeScript; 74 MB do pobrania (od 4.3) |
 | [Template](template/) | placeholders of every kind – copy it to make your own extension (not in the browser) / wzór z wpisami zastępczymi (poza przeglądarką) |
 
 ## English

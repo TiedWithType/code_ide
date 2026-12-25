@@ -44,7 +44,7 @@ K/editor/EditorProblems.kt|4.2: sprawdzanie po pauzie w pisaniu, podkreślenia, 
 K/tools/ToolHost.kt|4.2: osobny WebView z assets/tools/host.html, Web Worker na narzędzie, limity czasu i rozmiaru, zamykanie po bezczynności
 K/tools/Tools.kt|4.2: narzędzia włączonych rozszerzeń dla składni, ustawienia, .<nazwa>rc projektu, zapytanie do skryptu
 K/tools/Problem.kt|4.2: Problem i Formatted (najmniejsza zmiana tekstu, caret); test hosta Extensions
-K/tools/Programs.kt|4.3: pobieranie programu narzędzia (Range, SHA-256, próba --version), procesor, usuwanie; no_backup/programs
+K/tools/Programs.kt|4.3: program narzędzia w trakcie instalacji rozszerzenia (Range, SHA-256, ZIP, próba --version), procesor, usuwanie; no_backup/programs
 K/tools/Bun.kt|4.3: uruchamianie Buna: linker64, lib/<abi>/libbun.so (apply.py launcher), dowiązania bin/, preload, selfTest
 K/tools/ToolViews.kt|4.2: „Uruchamia skrypty”, opis i zgoda na narzędzie
 K/extension/ExtensionTool.kt|4.2: wpis tools manifestu: skrypty, składnie, ustawienia (switch, choice, list), limity
@@ -133,7 +133,7 @@ android/4.3/build.sh|BAZA.apk KEY CERT OUT: apktool d → apply.py → wersja w 
 android/4.3/patches/apply.py|VERSION/CODENAME/PREV, --version-code, --check-modes (katalog albo modes.bin), --pack-modes/--unpack-modes; łatki przyrostowe względem PREV (historia: tagi vX.Y.Z); stałe: compile_xml trybów, emmet.js, pomoc z patches/assets/help (numer wersji w index.html)
 android/4.3/patches/build_kotlin.sh|kotlinc → R8 → classes.dex; bez bibliotek (androidx.webkit usunięty w 4)
 android/4.3/patches/config.json|4: adresy, nazwy plików i folderów (repozytorium, assets, rozszerzenia, źródła); apply.py --config zapisuje K/util/Config.kt, check_config przy budowaniu pilnuje zgodności z sign.py i Config.kt
-extensions/tools/bun/|4.3: rozszerzenie z polem program (bez skryptów); plik z wydań TiedWithType/bun-tc39-decorators
+extensions/tools/bun/|4.3: rozszerzenie z polem program (bez skryptów); bun.zip z Release „bun” tego repo
 android/4.3/patches/verify_links.py|odwołania i dostępność w zdekompilowanym APK
 android/4.3/test/|HostTests.kt + run_host_tests.sh (JVM, czysta logika; BASE_APK=APK → rdzeń bufora compat/* ze smali przez dex2jar, test BufferCore)
 android/4.3/README.md|release build notes (PL)

@@ -36,7 +36,7 @@ object ToolViews {
         list.addView(warning.view)
         for (tool in tools) {
             val prefix = if (tools.size > 1) tool.name + ": " else ""
-            tool.program?.let { list.addView(ListRows.row(c, "download", prefix + t(c, "program_size", it.version, Programs.size(c, it.size)), it.url.substringAfter("https://").substringBefore("/releases/")).view) }
+            tool.program?.let { list.addView(ListRows.row(c, "download", prefix + t(c, "program_size", it.version, Programs.size(c, it.size), Programs.size(c, it.unpacked)), it.url.substringAfter("https://").substringBefore("/releases/")).view) }
             if (tool.format.isNotEmpty()) list.addView(ListRows.row(c, "indent", prefix + t(c, "tool_format"), languages(c, tool.format)).view)
             if (tool.check.isNotEmpty()) list.addView(ListRows.row(c, "spell", prefix + t(c, "tool_check"),
                 when {
@@ -66,16 +66,7 @@ object ToolViews {
         AppUi.confirm(c, t(c, "tool_ask", tool.name), null, t(c, "tool_enable"), danger = false, view = view, click = yes)
     }
 
-    /** Zgoda na pobranie programu: rozmiar, źródło i uprawnienia. */
-    fun askProgram(c: Context, tool: ExtensionTool, unknown: Boolean, yes: () -> Unit) {
-        lateinit var warning: View
-        val view = ListRows.dialog(c) {
-            if (unknown) addView(ListRows.note(c, t(c, "tool_ask_unknown")))
-            warning = add(this, listOf(tool))
-        }
-        warn(warning)
-        AppUi.confirm(c, t(c, "program_ask", tool.name), null, t(c, "program_download"), danger = false, view = view, click = yes)
-    }
+    fun progress(c: Context, job: Programs.Job): String = if (job.percent == 100) t(c, "program_checking") else t(c, "program_progress", job.percent)
 
     /** Lista z przełącznikami; [done] dostaje włączone id. */
     fun pickMany(c: Context, title: String, setting: ExtensionTool.Setting, language: String, on: Collection<String>, done: (List<String>) -> Unit) {

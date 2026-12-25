@@ -79,13 +79,7 @@ class Preferences : Screen() {
 
     override fun onResume() {
         super.onResume()
-        if (page == TOOLS) Programs.watcher = ::refreshTools
         rebuild()   // po powrocie z Motywów / Emmet / Pamięci – jak dawne onResume
-    }
-
-    override fun onPause() {
-        if (page == TOOLS) Programs.watcher = null
-        super.onPause()
     }
 
     private fun rebuild() {
@@ -280,40 +274,22 @@ class Preferences : Screen() {
         shownTools[tool.key] = { now -> tool = now; refresh.forEach { it() } }
     }
 
-    /** Program do pobrania: stan i pobieranie, a gdy jest na telefonie – próba działania i usunięcie. */
+    /** Program jest już zainstalowany z rozszerzeniem, więc zostaje próba działania; pobranie tylko wtedy, gdy pliku zabrakło. */
     private fun program(tool: Tools.Tool, p: ExtensionTool.Program) {
-        val e = tool.extension
-        fun busy() = Programs.job?.takeIf { it.program.sha256 == p.sha256 }
-        fun kept() = Programs.ready(this, p) || Programs.started(this, p) > 0
-        val works = Programs.supported(p)
-        val before = Programs.ready(this, p) to kept()
-        fun state(): String {
-            val job = busy()
-            return when {
-                !works -> t("program_cpu", p.abi, p.cpu.joinToString())
-                job != null -> if (job.percent == 100) t("program_checking") else t("program_progress", job.percent)
-                Programs.ready(this, p) -> t("program_ready", Programs.size(this, p.size))
-                kept() -> t("program_partial", Programs.started(this, p))
-                else -> t("program_none", Programs.size(this, p.size))
+        val name = tool.name + " " + p.version
+        shownTools[tool.key] = {}
+        if (Programs.ready(this, p)) {
+            row("speed", t("program_test"), name + " · " + Programs.size(this, p.unpacked)) { testProgram(tool.name, p) }
+            return
+        }
+        lateinit var main: ListRows.Row
+        fun state(job: Programs.Job?) = if (job == null) t("program_none", Programs.size(this, p.size)) else ToolViews.progress(this, job)
+        main = row("download", name, state(null)) {
+            Programs.download(this, p, { main.sub.text = state(it) }) { problem ->
+                if (problem != null) Notice.show(applicationContext, problem, group = "program")
+                if (!isFinishing && !isDestroyed) rebuild()
             }
         }
-        val main = row("download", tool.name + " " + p.version, state()) {
-            when {
-                !works -> Unit
-                busy() != null -> Programs.cancel()
-                Programs.ready(this, p) -> testProgram(tool.name, p)
-                Programs.job != null -> Notice.show(this, t("program_busy"))
-                else -> ToolViews.askProgram(this, tool.tool, unknown = !e.approved(tool.name)) {
-                    Extensions.store(this).setTool(e.id, tool.name, true)
-                    Programs.download(this, p, tool.name)
-                }
-            }
-        }
-        if (before.first) row("speed", t("program_test"), t("program_test_note")) { testProgram(tool.name, p) }
-        if (before.second) row("app_storage", t("program_delete"), t("program_delete_note")) {
-            AppUi.confirmDelete(this, tool.name + " " + p.version) { Programs.delete(this, p); rebuild() }
-        }
-        shownTools[tool.key] = { if (before != Programs.ready(this, p) to kept() && busy() == null) Ui.main.post(::rebuild) else main.sub.text = state() }
     }
 
     /** Próba na przykładowych plikach w osobnym wątku; wynik w oknie. */
