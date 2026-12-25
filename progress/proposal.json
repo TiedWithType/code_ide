@@ -2,5 +2,9 @@
  "step_11": {
   "desc": "BUF4: pliki > 1 MiB – wczytanie i układ TextView poza wątkiem UI (DynamicLayout dla 10 MB/328 tys. linii blokuje UI, test 2026-12-19), potem podnieść LargeFileGuard.HARD_CAP; rdzeń BUF3 (bez kopii, przyrostowy LineIndex, spill) gotowy — przeniesione do propozycji 2026-12-20 (nadzorca: wysokie ryzyko, wymaga testu urządzenia, nie jest konieczne dla 2.3.0)",
   "done": false
+ },
+ "step_12": {
+  "desc": "BUN-RUN (właściciel 2026-12-25, czeka na decyzję o wariancie i wersji): Bun 1.5.1 z TiedWithType/bun-tc39-decorators (bun-1.5.1_arm64_android: PIE, bionic, /system/bin/linker64, 148 MB, ok. 59 MB xz) jako narzędzie; fmt i lint przez stdin, check, test, run, build z wynikiem w oknie; dla JS/TS przycisk Podgląd zmienia się w Uruchom. Ustalenia: pobranego pliku nie można uruchomić wprost (W^X), tylko przez linker64 albo z osobnego APK (nativeLibraryDir); start przez linker sprawdzony na odpowiedniku x64: --version, test, check, fmt, build działają, a bun wywołany ze skryptu package.json i process.execPath nie (wskazują linker) – potrzebna łatka w Bun albo osobny APK. Pierwszy krok: próba na telefonie (emulator w chmurze ma x86_64)",
+  "done": false
  }
 }
