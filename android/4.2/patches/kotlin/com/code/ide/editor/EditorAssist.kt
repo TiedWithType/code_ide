@@ -81,7 +81,9 @@ class EditorAssist private constructor(private val activity: Activity, private v
     private val follow = ViewTreeObserver.OnGlobalLayoutListener { followKeyboard() }
 
     /** Podpowiedź listy (blok, Emmet) albo rzędu słów ([word]); [apply] zwraca false, gdy tekst zmienił się od pokazania. */
-    private class Suggestion(val name: String, val preview: String, val block: Boolean, val word: Words.Item? = null, val apply: () -> Boolean)
+    private class Suggestion(val name: String, val preview: String, val block: Boolean, val word: Words.Item? = null, val apply: () -> Boolean) {
+        fun echo() = !block && word == null && preview.startsWith(name) && preview.drop(name.length).all { it in ": ;" }
+    }
 
     /** Pokazane podpowiedzi z widokami; [selected] zatwierdza Tab, [chosen] = wybrana strzałkami. */
     private var shown = emptyList<Suggestion>()
@@ -140,7 +142,8 @@ class EditorAssist private constructor(private val activity: Activity, private v
         var words = emptyList<Suggestion>()
         var waiting = 1
         // lista i słowa liczą się osobno: jedno odświeżenie, gdy gotowe są oba, a gdy jedno się spóźnia – to, co już jest
-        fun ready() { if (gen == generation) show(list + words, wordStart, cursor) }
+        // Emmet dla nieznanej właściwości CSS dokleja tylko „: ;” – niedokończone słowo („backgr”) uzupełniają wtedy słowa
+        fun ready() { if (gen == generation) show((if (words.isEmpty() || complete) list else list.filterNot { it.echo() }) + words, wordStart, cursor) }
         fun done() { if (--waiting == 0) ready() }
         handler.postDelayed({ if (waiting > 0 && list.size + words.size > 0) ready() }, LATE)
         if (query != null) {
