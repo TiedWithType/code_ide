@@ -102,5 +102,11 @@
   "done": true,
   "release": "4.2",
   "source": "owner 2026-12-25"
+ },
+ "step_18": {
+  "desc": "LINT-CSS: ESLint 1.1 sprawdza CSS oficjalnym @eslint/css 2.0.1 (puste reguły, nieznane właściwości, błędne wartości, @import, siatki, animacje), osobna lista „Reguły CSS”; bez SCSS/Less i <style> w HTML; sprawdzone na Bootstrap i Bulma oraz na urządzeniu w chmurze",
+  "done": true,
+  "release": "4.2",
+  "source": "owner 2026-12-25"
  }
 }

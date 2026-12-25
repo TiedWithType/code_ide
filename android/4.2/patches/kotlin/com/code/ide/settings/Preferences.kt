@@ -233,7 +233,7 @@ class Preferences : Screen() {
         val language = java.util.Locale.getDefault().language
         for (s in tool.tool.settings) {
             val name = s.name[language]
-            val icon = when (s.key) { "indent" -> "indent"; "width" -> "wrap"; "rules" -> "lines"; else -> "settings" }
+            val icon = when { s.type == ExtensionTool.Type.LIST -> "lines"; s.key == "indent" -> "indent"; s.key == "width" -> "wrap"; else -> "settings" }
             fun save(value: Any) { store.setToolValue(e.id, tool.name, s.key, value); Extensions.changed(this) }
             val value = tool.value(s)
             val line = when (s.type) {
