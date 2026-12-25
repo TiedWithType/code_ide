@@ -133,7 +133,7 @@ android/4.3/build.sh|BAZA.apk KEY CERT OUT: apktool d → apply.py → wersja w 
 android/4.3/patches/apply.py|VERSION/CODENAME/PREV, --version-code, --check-modes (katalog albo modes.bin), --pack-modes/--unpack-modes; łatki przyrostowe względem PREV (historia: tagi vX.Y.Z); stałe: compile_xml trybów, emmet.js, pomoc z patches/assets/help (numer wersji w index.html)
 android/4.3/patches/build_kotlin.sh|kotlinc → R8 → classes.dex; bez bibliotek (androidx.webkit usunięty w 4)
 android/4.3/patches/config.json|4: adresy, nazwy plików i folderów (repozytorium, assets, rozszerzenia, źródła); apply.py --config zapisuje K/util/Config.kt, check_config przy budowaniu pilnuje zgodności z sign.py i Config.kt
-extensions/tools/bun/|4.3: rozszerzenie z polem program (bez skryptów); bun.zip z Release „bun” tego repo
+extensions/tools/bun/|4.3: rozszerzenie z polem program (bez skryptów); bun.zip z Release bun-tools w TiedWithType/bun-tc39-decorators
 android/4.3/patches/verify_links.py|odwołania i dostępność w zdekompilowanym APK
 android/4.3/test/|HostTests.kt + run_host_tests.sh (JVM, czysta logika; BASE_APK=APK → rdzeń bufora compat/* ze smali przez dex2jar, test BufferCore)
 android/4.3/README.md|release build notes (PL)

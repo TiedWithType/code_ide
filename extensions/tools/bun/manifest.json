@@ -8,7 +8,7 @@
    "name": "Bun",
    "program": {
     "version": "1.5.1",
-    "url": "https://github.com/TiedWithType/code_ide/releases/download/bun/bun.zip",
+    "url": "https://github.com/TiedWithType/bun-tc39-decorators/releases/download/bun-tools/bun.zip",
     "size": 74119122,
     "unpacked": 147861016,
     "sha256": "8fb31aaa25cbf6ce9c14fa02fd1a807fddafb09d1830651f602d5690c8e7dbfa",
