@@ -35,7 +35,7 @@ import com.code.ide.ui.Ui
  */
 class RunActivity : Screen() {
     /** [start] – od razu, [page] – stronę z serwera otworzyć w przeglądarce, gdy poda adres. */
-    class Target(val place: Run.Place, val command: String, var start: Boolean, var page: Boolean)
+    class Target(val place: Run.Place, var command: String, var start: Boolean, var page: Boolean)
 
     override val prefix = "run_"
     private lateinit var target: Target
@@ -56,7 +56,8 @@ class RunActivity : Screen() {
         title = t("title")
         actionBar?.subtitle = target.place.dir.path
         val run = Run.current
-        command = field(run?.takeIf { it.running }?.command ?: target.command, EditorInfo.IME_ACTION_GO) { start(command.text.toString()) }
+        if (run?.running == true) target.command = run.command
+        command = field(target.command, EditorInfo.IME_ACTION_GO) { start(command.text.toString()) }
         input = field("", EditorInfo.IME_ACTION_SEND) { Run.current?.send(input.text.toString()); input.setText("") }
         val background = AppUi.screenBackground(this)
         fun box(v: EditText, label: String) = AppUi.labeled(v, t(label), background).apply {
@@ -98,6 +99,7 @@ class RunActivity : Screen() {
 
     private fun start(line: String) {
         if (Run.current?.running == true || line.isBlank()) return
+        target.command = line.trim()
         command.setText(line)
         (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(command.windowToken, 0)
         Notice.drop(GROUP)
@@ -115,7 +117,7 @@ class RunActivity : Screen() {
     /** Wyjście odświeżane tym rzadziej, im dłużej trwa ułożenie tekstu. */
     private fun refresh() {
         Ui.main.removeCallbacks(refresh)
-        val run = Run.current?.takeIf { it.dir == target.place.dir }
+        val run = Run.current?.takeIf { it.dir == target.place.dir && (it.running || it.command == target.command) }
         val before = System.nanoTime()
         if (run != null && run.output.version != version && !output.hasSelection()) {
             version = run.output.version
