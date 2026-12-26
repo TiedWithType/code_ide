@@ -54,7 +54,11 @@ object BunTool {
                 val r = request()
                 if (path(r)?.startsWith(c.cacheDir) == true) r.remove("path")   // kopia pliku z innej aplikacji: bez projektu obok
                 val messages = t.tool.messages[r.optString("lang")].orEmpty()
-                if (method == "format") format(r, dir, messages, exec) else check(r, dir, messages, exec)
+                when (method) {
+                    "format" -> format(r, dir, messages, exec)
+                    "members" -> members(r, dir, exec)
+                    else -> check(r, dir, messages, exec)
+                }
             } catch (e: Exception) { if (work.why.isEmpty()) AppLog.w("CodeIDE", "BunTool", e); null } finally { AppSpace.delete(dir) }
             Ui.main.post {
                 Ui.main.removeCallbacks(work)
@@ -254,28 +258,53 @@ object BunTool {
      * projektu; paczki – przez dowiązania do jego node_modules. null = nie dało się sprawdzić.
      */
     internal fun types(text: String, file: File, js: Boolean, work: File, messages: Map<String, String>, exec: Exec): List<Found>? {
+        val (output, checked) = project(text, file, js, work, exec, null) ?: return null
+        val found = typeResults(output, text, file, js, parents(file).any { File(it, "node_modules").isDirectory }, messages)
+        return if (checked) found else found.takeIf { it.isNotEmpty() }
+    }
+
+    /**
+     * Pola i metody przed kropką w [JSONObject] zapytania (`start` – kursor): `names` z „()” przy metodach i `partial`; null, gdy to nie wyrażenie.
+     * Ta sama kopia i ustawienia co [types]; [Members.TYPES] leży obok, żeby numery linii się nie zmieniły.
+     */
+    internal fun members(r: JSONObject, dir: File, exec: Exec): JSONObject {
+        val text = r.getString("text"); val language = r.optString("language")
+        val spot = Members.spot(text, r.getInt("start"))
+        val file = path(r) ?: File("/untitled", fileName(r))
+        for (probe in if (spot == null) emptyList() else Members.probes(text, spot)) {
+            val (output, checked) = project(probe, file, language == "javascript" || language == "jsx", dir, exec, Members.TYPES) ?: break
+            if (!checked) continue   // błąd składni w tej wersji
+            val found = Members.parse(output, file.name, probe, spot!!)
+            return JSONObject().put("names", JSONArray(found.names.map { if (it.method) it.name + "()" else it.name })).put("partial", found.partial)
+        }
+        return JSONObject().put("names", JSONArray()).put("partial", true)
+    }
+
+    /** Wynik `check` dla kopii [file] z treścią [text] i czy doszło do typów; null = nie dało się uruchomić. [more] – dodatkowe deklaracje. */
+    private fun project(text: String, file: File, js: Boolean, work: File, exec: Exec, more: String?): Pair<String, Boolean>? {
         val folder = file.absoluteFile.parentFile ?: return null
         val dir = work.canonicalFile   // cacheDir to /data/user/0/… (dowiązanie), a Bun podaje nazwy względem prawdziwego folderu
         val copy = File(dir, "types" + folder.path).apply { mkdirs() }
         File(copy, file.name).writeText(text)
         val modules = parents(file).filter { File(it, "node_modules").isDirectory }.toList()
         for (p in modules) try { Files.createSymbolicLink(File(dir, "types" + File(p, "node_modules").path).toPath(), File(p, "node_modules").toPath()) } catch (e: IOException) { }
+        val extra = more?.let { File(dir, "code-ide.d.ts").apply { writeText(it) } }
         val project = parents(file).firstNotNullOfOrNull { d -> listOf("tsconfig.json", "jsconfig.json").map { File(d, it) }.firstOrNull { it.isFile } }
         val config = File(dir, "tsconfig.json")
         val removed = LinkedHashSet<String>()
         for (attempt in 1..3) {
-            config.writeText(config(File(copy, file.name), File(dir, "types"), project, js, removed).toString())
+            config.writeText(config(File(copy, file.name), File(dir, "types"), project, js, removed, extra).toString())
             val out = exec.run(listOf("check", "--no-pretty", "--no-script", "--all", "-p", config.path), copy, null)
             if (out.code !in 0..2) return null
-            if ("\nnote: Stopped before type checking" !in "\n" + out.output + "\n" + out.error) return typeResults(out.output, text, file, js, modules.isNotEmpty(), messages)
-            val more = OPTION.findAll(out.output).map { it.groupValues[1] }.toList() + if ("error TS2688" in out.output) listOf("types") else emptyList()
-            if (!removed.addAll(more)) return typeResults(out.output, text, file, js, modules.isNotEmpty(), messages).takeIf { it.isNotEmpty() }
+            if ("\nnote: Stopped before type checking" !in "\n" + out.output + "\n" + out.error) return out.output to true
+            val old = OPTION.findAll(out.output).map { it.groupValues[1] }.toList() + if ("error TS2688" in out.output) listOf("types") else emptyList()
+            if (!removed.addAll(old)) return out.output to false
         }
         return null
     }
 
     /** [removed] – ustawienia projektu, których Bun już nie zna: wracają do domyślnych. */
-    internal fun config(copy: File, root: File, project: File?, js: Boolean, removed: Set<String>): JSONObject {
+    internal fun config(copy: File, root: File, project: File?, js: Boolean, removed: Set<String>, extra: File? = null): JSONObject {
         val o = JSONObject()
         if (project == null) o.put("strict", !js).put("target", "esnext").put("module", "esnext").put("moduleResolution", "bundler").put("jsx", "preserve")
             .put("lib", JSONArray(listOf("esnext", "dom", "dom.iterable"))).put("types", JSONArray(listOf("*"))).put("allowImportingTsExtensions", true).put("resolveJsonModule", true)
@@ -284,8 +313,9 @@ object BunTool {
         for (key in listOf("baseUrl", "outDir", "outFile", "declaration", "declarationMap", "emitDeclarationOnly", "tsBuildInfoFile")) o.put(key, JSONObject.NULL)
         o.put("rootDirs", JSONArray(listOf("/", root.path))).put("rootDir", "/").put("noEmit", true).put("composite", false).put("incremental", false).put("skipLibCheck", true)
         if (js) o.put("allowJs", true).put("checkJs", true).put("strict", false).put("noImplicitAny", false)
+        if (extra != null) o.put("noErrorTruncation", true)
         return JSONObject().apply { if (project != null) put("extends", project.path) }.put("compilerOptions", o)
-            .put("files", JSONArray(listOf(copy.path))).put("include", JSONArray()).put("references", JSONArray())
+            .put("files", JSONArray(listOfNotNull(copy.path, extra?.path))).put("include", JSONArray()).put("references", JSONArray())
     }
 
     /** Wynik `check --no-pretty`: linie `plik(1,2): error TS2339: opis`, pod nimi wcięte szczegóły. Zostają błędy tego pliku. */

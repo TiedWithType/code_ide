@@ -189,6 +189,20 @@ private fun bunTests() {
         val config = org.json.JSONObject(java.io.File(dir, "work/${n - 1}/tsconfig.json").readText())
         eq("bun: tsconfig kopii", listOf(config["extends"], config.getJSONObject("compilerOptions").isNull("baseUrl"), config.getJSONObject("compilerOptions")["noEmit"], config.getJSONArray("files").getString(0)),
             listOf(java.io.File(dir, "p/tsconfig.json").path, true, true, dir.path + "/work/${n - 1}/types" + file.path))
+        // AC-TYPES: wyrażenie przed kropką (|), domknięcie niedokończonego kodu i nazwy z błędu sondy
+        val M = com.code.ide.tools.Members
+        fun spot(t: String): String? { val c = t.indexOf('|'); val s = t.removeRange(c, c + 1); return M.spot(s, c)?.let { s.substring(it.start, it.dot) + " " + it.closing } }
+        for ((code, want) in listOf("ctx.|" to "ctx ;", "if (a.b?.c(1)[x]!.fo|" to "a.b?.c(1)[x]! );", "return new Map<string, X>([]).|" to "new Map<string, X>([]) ;", "new Intl.|" to "Intl ;", "(await f()).|" to "(await f()) ;",
+            "await p\n  .then(x => { x.|" to "x ;});", "f({ a: `\${b.|" to "b }`});", "`a.b`.|" to "`a.b` ;", "[1].|" to "[1] ;", "a = /[/]'/g.|" to "/[/]'/g ;", "try { d.|" to "d ;}catch{};", "a / b.|" to "b ;", "\"x\".|" to "\"x\" ;",
+            "class A { m() { if (1) { } this.| } }" to "this ;};};", "useState<number>(0).|" to "useState<number>(0) ;", "// a.|" to null, "'a.|" to null, "`a.|" to null, "/* a.|" to null, "1.|" to null, "...|" to null, "super.|" to null, "/a.|" to null, "a.b|c" to null, "a + .|" to null, "<p>don't</p>\nab.|" to "ab ;"))
+            eq("bun: przed kropką $code", spot(code), want)
+        fun members(text: String, vararg out: String): String { var i = 0; val c = text.indexOf('|')
+            return BunTool.members(request(text.removeRange(c, c + 1), "typescript", start = c), work()) { _, _, _ -> Bun.Result(1, out[i++], 1) }.toString() }
+        val stop = "a.ts(9,1): error TS1005: ')' expected.\nnote: Stopped before type checking 9 files."
+        eq("bun: pola i metody, po błędzie składni druga próba", members("if (x\n.| ", stop, "a.ts(3,1): error TS2322: Type 'number' is not assignable to type '\"zly\"'.\na.ts(2,2): error TS2322: Type 'number' is not assignable to type '\"b\" | \"a()\" | \"_c\" | \"d-e\" | \"0\"'.\n"), """{"names":["a()","b","_c"],"partial":false}""")
+        eq("bun: this – nazwy ze szczegółów", members("this.|", "a.ts(1,17): error TS2322: Type 'number' is not assignable to type 'keyof NonNullable<this>'.\n  Type 'number' is not assignable to type '\"m\" | \"pub\"'.\n"), """{"names":["m","pub"],"partial":true}""")
+        eq("bun: nieznany typ i komentarz", listOf(members("x.|", ""), members("// x.|")), List(2) { """{"names":[],"partial":true}""" })
+        eq("bun: zawężanie nazw", M.filter(listOf("offset", "reset", "Set", "set").map { com.code.ide.tools.Members.Name(it, false) }, "set", 3).map { it.name }, listOf("set", "Set", "offset"))
         com.code.ide.storage.AppSpace.delete(java.io.File(dir, "work"))
         check("bun: sprzątanie kopii nie rusza projektu", keep.isFile && !java.io.File(dir, "work").exists() && project.list()!!.isEmpty())
         fun format(r: org.json.JSONObject, code: Int = 0, error: String = ""): String { calls = ArrayList(); return BunTool.format(r, work(), pl) { args, _, input -> calls.add(args); Bun.Result(code, input!!.uppercase() + "\n", 1, error) }.toString() }

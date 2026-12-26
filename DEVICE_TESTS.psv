@@ -13,3 +13,5 @@
 12|cl|4.3|Uruchom|Program czytający wejście (`prompt()`): tekst z pola „Wejście programu” do niego trafia
 13|cl|4.3|Uruchom|Lista przy przycisku: build, test, install i skrypty z package.json; skrypt wołający polecenie z node_modules/.bin i `x cowsay hej` działają
 14|n|4.3|Uruchom|TEL: To samo w projekcie z folderu telefonu (nie z pamięci aplikacji): run, install i skrypt z package.json
+15|n|4.3|Podpowiedzi|Po kropce w pliku .ts/.js (Bun włączony) rząd nad klawiaturą pokazuje pola i metody: `ctx.` przy `ctx: ClassDecoratorContext` daje addInitializer(), kind, metadata, name; kolejne litery zawężają, Tab i dotknięcie wstawiają nazwę; w komentarzu nic
+16|n|4.3|Podpowiedzi|TEL: To samo w projekcie: typ z paczki w node_modules i import przez `paths` z tsconfig.json, także w niedokończonej linii (`if (x.`); Ustawienia → Edytor → „Pola i metody z typów” wyłącza (pozycja tylko z zainstalowanym Bunem)

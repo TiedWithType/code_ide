@@ -2,9 +2,5 @@
  "step_11": {
   "desc": "BUF4: pliki > 1 MiB – wczytanie i układ TextView poza wątkiem UI (DynamicLayout dla 10 MB/328 tys. linii blokuje UI, test 2026-12-19), potem podnieść LargeFileGuard.HARD_CAP; rdzeń BUF3 (bez kopii, przyrostowy LineIndex, spill) gotowy — przeniesione do propozycji 2026-12-20 (nadzorca: wysokie ryzyko, wymaga testu urządzenia, nie jest konieczne dla 2.3.0)",
   "done": false
- },
- "step_12": {
-  "desc": "AC-TYPES: podpowiedzi pól i metod po kropce w JS/TS z typów (zgłoszenie właściciela 2026-12-25: ClassDecoratorContext nie proponuje metod). Bun 1.5.1 nie ma trybu uzupełniania, ale `bun check --no-pretty --noErrorTruncation` na kopii z sondą `const p: 0 = null! as `${Exclude<keyof typeof <wyrażenie>, symbol>}`` wypisuje w TS2322 wszystkie nazwy (próba x64: 4 pola ClassDecoratorContext, 38 metod tablicy, ok. 10 ms). Do zrobienia: wyrażenie przed kropką, typy zawężone w miejscu kursora, unie, lista w EditorAssist",
-  "done": false
  }
 }

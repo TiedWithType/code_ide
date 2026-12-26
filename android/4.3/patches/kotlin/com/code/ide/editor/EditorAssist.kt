@@ -43,6 +43,9 @@ import com.code.ide.textops.LineActions
 import com.code.ide.textops.LineText
 import com.code.ide.textops.PairRules
 import com.code.ide.textops.TagRename
+import com.code.ide.tools.Members
+import com.code.ide.tools.ToolHost
+import com.code.ide.tools.Tools
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Icons
 import com.code.ide.ui.ListRows
@@ -62,6 +65,7 @@ import com.code.ide.ui.Ui
  * rozwinięciu skrótem klawiszy, „Zamknij”/„Ukryj”, zaznaczeniu tekstu albo gdy dla słowa nic nie pasuje.
  *
  * 4.2: pod listą bloków i Emmet (albo zamiast niej) rząd słów z otwartych kart i słów kluczowych składni ([Words]);
+ * 4.3: po kropce w JS/TS w tym rzędzie są pola i metody z typów, które podaje Bun ([Members]).
  * Tab zatwierdza zaznaczoną podpowiedź, strzałki góra/dół wybierają, Esc zamyka, [open] otwiera na żądanie.
  */
 class EditorAssist private constructor(private val activity: Activity, private val editor: EditText) : TextWatcher {
@@ -132,26 +136,46 @@ class EditorAssist private constructor(private val activity: Activity, private v
         val blocks = if (snippets) EmmetSnippets.blocks(activity, syntax) else emptyMap()
         val found = if (snippets) CodeBlocks.suggest(text, cursor, blocks.keys) else null
         val query = query(text, cursor, force)
-        if (prefix.isEmpty() && found == null && query == null) { dismissedAt = -1; hide(); return }
-        val wordStart = found?.first ?: if (prefix.isNotEmpty() || query == null) cursor - prefix.length else query.start
+        val member = member(text, cursor)
+        if (prefix.isEmpty() && found == null && query == null && member < 0) { dismissedAt = -1; hide(); return }
+        val wordStart = found?.first ?: if (prefix.isNotEmpty() || query == null && member < 0) cursor - prefix.length else query?.start ?: member
         if (wordStart == dismissedAt && !force) { hide(); return }
         dismissedAt = -1
         val indent = indent(editor)
         val gen = generation
         val list = ArrayList<Suggestion>()
         var words = emptyList<Suggestion>()
+        var members: List<Suggestion>? = null   // null = nieznane; znane zastępują słowa
         var waiting = 1
         // lista i słowa liczą się osobno: jedno odświeżenie, gdy gotowe są oba, a gdy jedno się spóźnia – to, co już jest
         // Emmet dla nieznanej właściwości CSS dokleja tylko „: ;” – niedokończone słowo („backgr”) uzupełniają wtedy słowa
-        fun ready() { if (gen == generation) show((if (words.isEmpty() || complete) list else list.filterNot { it.echo() }) + words, wordStart, cursor) }
+        fun ready() { if (gen == generation) {
+            val line = members?.let { m -> m + words.filter { w -> m.none { it.word!!.word == w.word!!.word } } } ?: words
+            show((if (line.isEmpty() || complete) list else list.filterNot { it.echo() }) + line, wordStart, cursor)
+        } }
         fun done() { if (--waiting == 0) ready() }
-        handler.postDelayed({ if (waiting > 0 && list.size + words.size > 0) ready() }, LATE)
+        handler.postDelayed({ if (waiting > 0 && list.size + words.size + (members?.size ?: 0) > 0) ready() }, LATE)
         if (query != null) {
             waiting++
             search(query, cursor) { result ->
                 if (gen != generation) return@search
-                complete = result.complete
-                words = result.items.map { item -> Suggestion(item.word, "", false, item) { applyWord(item) } }
+                val sure = members != null
+                if (!sure) complete = result.complete
+                words = if (sure && !memberPartial) emptyList() else result.items.map { item -> Suggestion(item.word, "", false, item) { applyWord(item) } }
+                done()
+            }
+        }
+        if (member >= 0) {
+            waiting++
+            members(member, cursor) { all, partial ->
+                if (gen != generation) return@members
+                val typed = editor.text.subSequence(member, cursor).toString()
+                if (all.isNotEmpty()) {
+                    complete = all.any { it.name == typed }
+                    if (!partial) words = emptyList()
+                    members = Members.filter(all, typed, MAX_MEMBERS).filter { it.name != typed }
+                        .map { n -> Words.Item(n.name, member, false, true).let { Suggestion(if (n.method) n.name + "()" else n.name, "", false, it) { applyWord(it) } } }
+                }
                 done()
             }
         }
@@ -209,6 +233,51 @@ class EditorAssist private constructor(private val activity: Activity, private v
         return Query(start, dash, doc, words, if (keys) rules?.getKeywords() else null)
     }
 
+    // ---------------------------------------------------------------- pola i metody
+
+    /** Odpowiedź Buna dla jednej kropki: [base] – tekst bez pisanej nazwy, więc kolejne litery tylko zawężają listę. */
+    private class Asked(val base: String, val doc: Document) {
+        var job: ToolHost.Job? = null
+        var names: List<Members.Name>? = null
+        var wait: ((List<Members.Name>, Boolean) -> Unit)? = null
+    }
+    private var asked: Asked? = null
+    private var memberPartial = false
+
+    /** Narzędzie z programem, które zna typy składni pliku. */
+    private fun typeTool(doc: Document) = Tools.language(doc, activity).takeIf { it in TYPED }?.let { l -> Tools.checkers(activity, l).firstOrNull { it.tool.program != null } }
+
+    /** Początek nazwy po kropce; -1 = nie po kropce, wyłączone albo bez Buna. */
+    private fun member(text: CharSequence, cursor: Int): Int {
+        if (!EmmetSnippets.enabled(activity, TYPES)) return -1
+        val start = Members.nameStart(text, cursor)
+        return if (start >= 0 && host(editor)?.compatDocument()?.let(::typeTool) != null) start else -1
+    }
+
+    private fun members(start: Int, cursor: Int, done: (List<Members.Name>, Boolean) -> Unit) {
+        val a = host(editor)!!; val doc = a.compatDocument()!!; val tool = typeTool(doc)!!
+        val text = editor.text.toString()
+        val base = text.substring(0, start) + text.substring(cursor)
+        asked?.let { old ->
+            if (old.base == base && old.doc === doc) { old.names?.let { done(it, memberPartial) } ?: run { old.wait = done }; return }
+            old.job?.cancel()
+        }
+        val now = Asked(base, doc).also { asked = it; it.wait = done }
+        val language = Tools.language(doc, activity)
+        val name = doc.getName().orEmpty(); val path = if (doc.isLocal()) doc.getPath() else null
+        now.job = ToolHost.run(activity, tool, "members", language, TYPES_LIMIT, { Tools.request(tool, base, language, name, path, "", 4, start, start) }) { r ->
+            if (asked !== now) return@run
+            val o = r.value as? JSONObject
+            if (o == null) asked = null   // następna litera spróbuje ponownie
+            val list = o?.optJSONArray("names")
+            val names = List(list?.length() ?: 0) { i -> list!!.getString(i).let { Members.Name(it.removeSuffix("()"), it.endsWith("()")) } }
+            memberPartial = o?.optBoolean("partial") != false
+            now.names = names
+            now.wait?.invoke(names, memberPartial)
+            now.wait = null
+        }
+    }
+
     /** Szukanie w tle; słowa innych kart zostają w pamięci do zmiany ich treści. */
     private fun search(q: Query, cursor: Int, done: (Words.Found) -> Unit) {
         val text = q.doc.getTextSequence()
@@ -234,7 +303,8 @@ class EditorAssist private constructor(private val activity: Activity, private v
     private fun applyWord(item: Words.Item): Boolean {
         val cursor = editor.selectionStart
         if (closed || cursor != editor.selectionEnd || cursor < item.start || !LineActions.writable(editor) ||
-            !item.word.startsWith(editor.text.subSequence(item.start, cursor).toString(), ignoreCase = true)) return false
+            !(if (item.member) Members.nameStart(editor.text, cursor) == item.start && item.word.contains(editor.text.subSequence(item.start, cursor), ignoreCase = true)
+            else item.word.startsWith(editor.text.subSequence(item.start, cursor).toString(), ignoreCase = true))) return false
         generation++
         handler.removeCallbacks(pending)
         dismissedAt = shownStart   // dłuższe słowa z tym początkiem nie wracają od razu na listę
@@ -255,7 +325,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
 
     /** Zatwierdzanie spacją (ustawienie): tylko słowa z aktualnej listy; całe słowo zamienia dopiero wybór strzałkami. */
     private fun space() {
-        if (popup == null || editor.selectionStart != anchor || complete && !chosen || shown.getOrNull(selected)?.word == null ||
+        if (popup == null || editor.selectionStart != anchor || complete && !chosen || shown.getOrNull(selected)?.word?.let { it.start < anchor } != true ||
             !activity.getSharedPreferences(EmmetSnippets.PREFS, 0).getBoolean(SPACE, false)) return
         accept()
     }
@@ -521,15 +591,15 @@ class EditorAssist private constructor(private val activity: Activity, private v
 
     /** Słowo w rzędzie: ikona rodzaju i nazwa. */
     private fun chip(s: Suggestion, primary: Int): View {
-        val keyword = s.word!!.keyword
+        val (label, icon) = if (s.word!!.member) "assist_member" to "pairs" else if (s.word.keyword) "assist_keyword" to "code" else "assist_word" to "notes"
         return LinearLayout(activity).apply {
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(44)
             setPadding(dp(12), 0, dp(14), 0)
-            contentDescription = AppUi.text(activity, if (keyword) "assist_keyword" else "assist_word") + ": " + s.name
+            contentDescription = AppUi.text(activity, label) + ": " + s.name
             setOnClickListener { s.apply() }
             addView(ImageView(activity).apply {
-                setImageDrawable(Icons.get(activity, if (keyword) "code" else "notes"))
+                setImageDrawable(Icons.get(activity, icon))
                 imageTintList = AppUi.tint(activity)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }, LinearLayout.LayoutParams(dp(18), dp(18)).apply { marginEnd = dp(8) })
@@ -554,6 +624,10 @@ class EditorAssist private constructor(private val activity: Activity, private v
         const val WORDS = "words"
         const val KEYWORDS = "keywords"
         const val SPACE = "space"
+        const val TYPES = "types"
+        private val TYPED = setOf("javascript", "jsx", "tsx", "typescript")
+        private const val TYPES_LIMIT = 15_000L
+        private const val MAX_MEMBERS = 50
         private const val DELAY = 200L
         private const val LATE = 120L
         private const val MAX_TEXT = 524288
@@ -572,7 +646,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
         /** Klawisz obsłużony przez listę przy naciśnięciu – puszczenie też jest zajęte. */
         private var held = 0
 
-        private fun anyEnabled(c: Context) = EmmetSnippets.enabled(c, "suggestions") || EmmetSnippets.enabled(c, WORDS) || EmmetSnippets.enabled(c, KEYWORDS)
+        private fun anyEnabled(c: Context) = EmmetSnippets.enabled(c, "suggestions") || EmmetSnippets.enabled(c, WORDS) || EmmetSnippets.enabled(c, KEYWORDS) || EmmetSnippets.enabled(c, TYPES)
 
         private fun firstLine(text: String): String {
             val t = text.trim()
@@ -680,6 +754,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
         fun stop(activity: Activity) {
             for (a in ArrayList(sessions.values)) if (a.activity === activity) {
                 a.closed = true
+                a.asked?.job?.cancel()
                 a.handler.removeCallbacks(a.pending)   // wspólny Ui.main: tylko własne zadanie
                 a.hide()
                 a.editor.removeTextChangedListener(a)

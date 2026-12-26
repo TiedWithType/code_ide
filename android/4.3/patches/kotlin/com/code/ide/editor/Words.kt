@@ -21,8 +21,8 @@ object Words {
     private const val NEAR = 5
     private const val KEYWORDS = 3
 
-    /** Podpowiedź; [start] – początek zamienianego tekstu (słowo kluczowe może zaczynać się od znaku, np. „@media”). */
-    class Item(val word: String, val start: Int, val keyword: Boolean)
+    /** Podpowiedź; [start] – początek zamienianego tekstu (słowo kluczowe może zaczynać się od znaku, np. „@media”); [member] – pole albo metoda z typów. */
+    class Item(val word: String, val start: Int, val keyword: Boolean, val member: Boolean = false)
 
     /** Wynik; [complete] = wpisane słowo jest już całe (słowo kluczowe albo słowo z pliku), więc spacja go nie zamienia. */
     class Found(val items: List<Item>, val complete: Boolean)

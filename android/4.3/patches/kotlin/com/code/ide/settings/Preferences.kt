@@ -203,6 +203,9 @@ class Preferences : Screen() {
             store = emmetPrefs) { EditorAssist.dismiss(this) }
         switch("code", EditorAssist.KEYWORDS, true, "pref_assist_keywords", "pref_assist_keywords_active", "pref_emmet_suggestions_inactive",
             store = emmetPrefs) { EditorAssist.dismiss(this) }
+        if (Tools.all(this).any { it.tool.program != null })
+            switch("pairs", EditorAssist.TYPES, true, "pref_assist_types", "pref_assist_types_active", "pref_emmet_suggestions_inactive",
+                store = emmetPrefs) { EditorAssist.dismiss(this) }
         switch("keys", EditorAssist.SPACE, false, "pref_assist_space", "pref_assist_space_active", "pref_assist_space_inactive",
             store = emmetPrefs) { EditorAssist.dismiss(this) }
         switch("pairs", "pairs", true, "pref_emmet_pairs", "pref_emmet_pairs_active", "pref_emmet_pairs_inactive",
