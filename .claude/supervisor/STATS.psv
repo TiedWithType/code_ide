@@ -80,3 +80,6 @@
 2026-12-23|76609d7b|a832fefd|code-auditor|claude-sonnet-5-6|Audyt A: bezpieczeństwo 3.4.0|26|153348|1118575|18925|0.6845|1.3689|sonnet zamiast opus
 2026-12-23|76609d7b|ae7d4fec|code-auditor|claude-sonnet-5-6|Audyt B+C: porządek i rozmiar|8|41630|234702|7385|0.2014|0.4028|sonnet zamiast opus
 2026-12-23|76609d7b|a5ab4c90|code-auditor|claude-sonnet-5-6|Audyt D: CI i wydanie|10|60884|182440|9290|0.2633|0.5267|sonnet zamiast opus
+2026-12-26|76609d7b|a04a677c|code-auditor|claude-sonnet-5-6|Audyt A bezpieczeństwo 4.3|17|104127|474024|14449|0.4522|0.9044|sonnet zamiast opus; limit 25 kroków
+2026-12-26|76609d7b|acf92534|code-auditor|claude-sonnet-5-6|Audyt B+C porządek i optymalizacja|24|82873|570484|13749|0.4017|0.8034|sonnet zamiast opus; limit 25 kroków
+2026-12-26|76609d7b|a38105cd|code-auditor|claude-sonnet-5-6|Audyt D wydanie i CI|12|57092|199907|5609|0.2188|0.4376|sonnet zamiast opus; limit 25 kroków

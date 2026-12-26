@@ -15,7 +15,7 @@
 14|n|4.3|Uruchom|TEL: To samo w projekcie z folderu telefonu (nie z pamięci aplikacji): run, install i skrypt z package.json
 15|cl|4.3|Podpowiedzi|Po kropce w pliku .ts/.js (Bun włączony) rząd nad klawiaturą pokazuje pola i metody: `ctx.` przy `ctx: ClassDecoratorContext` daje addInitializer(), kind, metadata, name; kolejne litery zawężają, Tab i dotknięcie wstawiają nazwę; w komentarzu nic
 16|n|4.3|Podpowiedzi|TEL: To samo w projekcie: typ z paczki w node_modules i import przez `paths` z tsconfig.json, także w niedokończonej linii (`if (x.`); Ustawienia → Edytor → „Pola i metody z typów” wyłącza (pozycja tylko z zainstalowanym Bunem)
-17|n|4.3|Uruchom|Działające polecenie po wyjściu z ekranu: ponowne „Uruchom” dla innego pliku pokazuje okno z „Pokaż” (wraca do wyjścia polecenia), „Anuluj” i „Zatrzymaj”
-18|n|4.3|Bun|Gdy w wierszu jest błąd i ostrzeżenie, karta u dołu pokazuje najpierw błąd
-19|n|4.3|Rozszerzenia|W „Przeglądaj rozszerzenia” nie ma Prettiera i ESLint; formatowanie i problemy bez Buna podpowiadają rozszerzenie Bun
-20|n|4.3|Bun|Po audycie: „Uruchom” i od razu „Zatrzymaj” kończy polecenie; serwer z procesem potomnym (`spawn` z własnym `env`) nie zostaje po zatrzymaniu; formatowanie i problemy działają jak wcześniej
+17|cl|4.3|Uruchom|Działające polecenie po wyjściu z ekranu: ponowne „Uruchom” dla innego pliku pokazuje okno z „Pokaż” (wraca do wyjścia polecenia), „Anuluj” i „Zatrzymaj”
+18|cl|4.3|Bun|Gdy w wierszu jest błąd i ostrzeżenie, karta u dołu pokazuje najpierw błąd
+19|cl|4.3|Rozszerzenia|W „Przeglądaj rozszerzenia” nie ma Prettiera i ESLint; formatowanie i problemy bez Buna podpowiadają rozszerzenie Bun
+20|cl|4.3|Bun|Po audycie: „Uruchom” i od razu „Zatrzymaj” kończy polecenie; serwer z procesem potomnym (`spawn` z własnym `env`) nie zostaje po zatrzymaniu; formatowanie i problemy działają jak wcześniej
