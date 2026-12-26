@@ -1,28 +1,28 @@
 {
  "last_commit": "fe211af",
  "current_commit": "",
- "progress": 0,
+ "progress": 75,
  "step_1": {
   "desc": "TERMUX 1 – RUN_COMMAND: uprawnienie com.termux.permission.RUN_COMMAND, wykrycie Termuksa i ścieżki folderu SAF, wynik na żywo i zatrzymanie w obecnym oknie Uruchom",
-  "done": false,
+  "done": true,
   "release": "4.4",
   "source": "owner 2026-12-26"
  },
  "step_2": {
   "desc": "TERMUX 2 – Uruchom dla package.json, JS i TS w folderze Termuksa: lista skryptów i install, wybór menedżera paczek po pliku blokady; komunikat zamiast mylącego, gdy pliku nie da się uruchomić (zgłoszenie właściciela 2026-12-26); Bun ma pierwszeństwo",
-  "done": false,
+  "done": true,
   "release": "4.4",
   "source": "owner 2026-12-26"
  },
  "step_3": {
-  "desc": "TERMUX 3 – pomoc i test na telefonie właściciela (allow-external-apps włączone)",
+  "desc": "TERMUX 3 – pomoc i test na telefonie właściciela (allow-external-apps włączone); pomoc gotowa i sprawdzona w chmurze, zostały punkty TEL 1–4",
   "done": false,
   "release": "4.4",
   "source": "owner 2026-12-26"
  },
  "step_4": {
   "desc": "RUN-HTML – z Bunem przycisk podglądu uruchamia stronę HTML (serwer z odświeżaniem, przeglądarka) i package.json",
-  "done": false,
+  "done": true,
   "release": "4.4",
   "source": "owner 2026-12-26"
  }
