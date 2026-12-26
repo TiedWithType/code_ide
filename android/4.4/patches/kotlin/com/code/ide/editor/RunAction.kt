@@ -61,8 +61,8 @@ object RunAction {
     }
 
     /** Niezapisany plik i plik z innej aplikacji: kopia w pamięci podręcznej, bez folderu obok. */
-    private fun copy(a: CodeActivity, d: Document): File? = try {
-        val name = d.getName().takeIf { d.getPath() != null && Regex("[\\w.-]+\\.[cm]?[jt]sx?").matches(it) } ?: ("file." + (Tools.SCRIPTS[Tools.language(d, a)] ?: "html"))
+    fun copy(a: CodeActivity, d: Document): File? = try {
+        val name = d.getName().takeIf { d.getPath() != null && Regex("[\\w.-]+\\.([cm]?[jt]sx?|html?)").matches(it) } ?: ("file." + (Tools.SCRIPTS[Tools.language(d, a)] ?: "html"))
         File(File(a.cacheDir, "run").apply { mkdirs() }, name).apply { writeText(d.getText()) }
     } catch (e: IOException) {
         AppLog.w("CodeIDE", "RunAction", e)
@@ -80,29 +80,31 @@ object RunAction {
 
     private fun termux(a: CodeActivity, d: Document, file: File) {
         if (!Termux.permitted(a)) return a.requestPermissions(arrayOf(Termux.PERMISSION), REQ_TERMUX)
-        if (d.changed()) FileActions.save(a) { look(a, file) } else look(a, file)
+        if (d.changed()) FileActions.save(a) { look(a, d, file) } else look(a, d, file)
     }
 
     /** Odpowiedź na pytanie o zgodę na polecenia w Termuksie. */
     fun permission(a: CodeActivity, request: Int, results: IntArray) {
         if (request != REQ_TERMUX || results.isEmpty()) return
         if (results[0] == PackageManager.PERMISSION_GRANTED) return show(a)
+        if ((a.compatDocument() as? Document)?.let { page(a, it) } == true) return EditCommands.openInBrowser(a)
         Notice.show(a, AppUi.text(a, "run_termux_denied"), action = AppUi.text(a, "run_termux_settings"), group = RunActivity.GROUP) {
             a.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", a.packageName, null)))
         }
     }
 
-    /** Pytanie Termuksa o projekt i programy zwykle trwa ułamek sekundy, dłużej przy jego pierwszym starcie. */
-    private fun look(a: CodeActivity, file: File) {
+    /** Pytanie Termuksa o projekt i programy zwykle trwa ułamek sekundy, dłużej przy jego pierwszym starcie. Strona bez Buna w Termuksie otwiera się w przeglądarce jako plik. */
+    private fun look(a: CodeActivity, d: Document, file: File) {
         var waits = true
         fun end(id: String?) { waits = false; Notice.drop(RunActivity.GROUP); if (id != null) say(a, id) }
         val ok = Termux.look(a, file) { place, error ->
             if (!waits || a.isFinishing) return@look
             val command = place?.command()
+            if (place != null && command == null && BunRun.html(file)) { end(null); if (a.compatDocument() === d) EditCommands.openInBrowser(a); return@look }
             end(when {
                 error != null && "allow-external-apps" in error -> "run_termux_off"
                 place == null -> "run_termux_failed"
-                command == null -> if ("node" in place.tools && BunRun.html(file)) "run_termux_page" else "run_termux_no_tool"
+                command == null -> "run_termux_no_tool"
                 else -> null
             })
             if (place != null && command != null) open(a, place, command, file.name == "package.json", BunRun.html(file))

@@ -14,6 +14,10 @@
 
 - **JSON tree** – with Bun turned on, the header button in `package.json` runs scripts instead of showing the tree.
 
+### Fixed
+
+- **HTML preview** of files from folders of other apps opens in the browser.
+
 ## Polski
 
 ### Nowe
@@ -25,3 +29,7 @@
 ### Zmienione
 
 - **Drzewo JSON** – przy włączonym Bunie przycisk w nagłówku uruchamia w `package.json` skrypty zamiast pokazywać drzewo.
+
+### Naprawione
+
+- **Podgląd HTML** plików z folderów innych aplikacji otwiera się w przeglądarce.

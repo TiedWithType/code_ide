@@ -191,7 +191,7 @@ object EditCommands {
     fun openInBrowser(a: CodeActivity) {
         try {
             val doc = a.compatDocument() as Document
-            val uri = StorageAccess.shareUri(a, File(doc.getPath()!!)).buildUpon().encodedQuery(FileShare.AS_HTML).build()
+            val uri = StorageAccess.shareUri(a, if (doc.isLocal()) File(doc.getPath()!!) else RunAction.copy(a, doc) ?: return).buildUpon().encodedQuery(FileShare.AS_HTML).build()
             val view = Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).setDataAndType(uri, "text/html")
             val browsers = Browsers(a, view)
             if (browsers.count == 1) {

@@ -499,7 +499,6 @@
  "run_termux_failed": ["Termux could not run the command.", "Termux nie uruchomił polecenia."],
  "run_termux_no_tool": ["Install Bun or Node.js in Termux first, for example: pkg install nodejs", "Najpierw zainstaluj w Termuksie Buna albo Node.js, na przykład: pkg install nodejs"],
  "run_termux_off": ["Termux does not accept commands from other apps. Add allow-external-apps=true to ~/.termux/termux.properties.", "Termux nie przyjmuje poleceń z innych aplikacji. Dodaj allow-external-apps=true do ~/.termux/termux.properties."],
- "run_termux_page": ["Web pages need Bun in Termux.", "Strony wymagają Buna w Termuksie."],
  "run_termux_settings": ["Settings", "Ustawienia"],
  "run_termux_silent": ["Termux does not answer. Open it once and try again.", "Termux nie odpowiada. Otwórz go i spróbuj ponownie."],
  "run_termux_wait": ["Connecting to Termux…", "Łączenie z Termuksem…"],

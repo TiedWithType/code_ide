@@ -102,7 +102,7 @@ object Termux {
     }
 
     /** [path] – PATH z ustawień powłoki, [tools] – znalezione programy, [files] – pliki blokady i node_modules obok package.json, [json] – jego treść. */
-    class Place(dir: File, private val file: File?, private val path: String, val tools: Set<String>, private val files: Set<String>, private val json: String?) : Run.Place(dir) {
+    class Place(dir: File, private val file: File?, private val path: String, private val tools: Set<String>, private val files: Set<String>, private val json: String?) : Run.Place(dir) {
         override val termux get() = true
 
         /** Bun ma pierwszeństwo; bez niego menedżer z pliku blokady, potem npm. */

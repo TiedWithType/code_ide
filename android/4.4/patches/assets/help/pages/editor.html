@@ -32,7 +32,7 @@
 <li>The command works in the folder of the nearest <code>package.json</code>, or of the file when there is none. Leaving the screen does not stop it.</li></ul>
 <h3 id="run-html">Web pages</h3><p>Bun starts a server for the HTML file and the page opens in the browser. It refreshes by itself after every save, also when you change its CSS, JavaScript or TypeScript. <strong>Open page</strong> shows the browser again.</p>
 <h3 id="run-termux">Projects in Termux</h3><p>Files from a <strong>Termux</strong> folder (added in <a href="files.html">Files</a>) run in Termux, with its own programs, so the Bun extension is not needed. In Termux set <code>allow-external-apps=true</code> in <code>~/.termux/termux.properties</code> and install Bun or Node.js. The first time Android asks for the permission to run commands in Termux.</p><ul>
-<li>Bun is used first. Without it: pnpm or yarn when the project has their lock file, otherwise npm; files run with Node.js. Web pages need Bun.</li>
+<li>Bun is used first. Without it: pnpm or yarn when the project has their lock file, otherwise npm; files run with Node.js, and web pages just open in the browser.</li>
 <li>In the command field you can type any Termux command, for example <code>git status</code> or <code>npm run build &amp;&amp; ls dist</code>.</li>
 <li>Folders of other apps, such as cloud drives, cannot run web pages or <code>package.json</code>.</li></ul>
 <h2 id="find">Find and replace</h2><ul>
