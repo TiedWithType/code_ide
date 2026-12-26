@@ -1,4 +1,4 @@
-# Code IDE 4.3
+# Code IDE 4.3 “Letterpress”
 
 [English](#english) · [Polski](#polski)
 

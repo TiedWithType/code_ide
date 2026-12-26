@@ -40,6 +40,8 @@ class EditorProblems(private val a: CodeActivity) {
     private val running = ArrayList<ToolHost.Job>()
     private var bar: Bar? = null
     private val pending = Runnable { check() }
+    /** Sprawdzanie zaplanowane albo w toku. */
+    private var due = false
 
     val count get() = list.size
     /** Czy dla bieżącego pliku jest włączone narzędzie. */
@@ -66,11 +68,14 @@ class EditorProblems(private val a: CodeActivity) {
 
     private fun schedule(delay: Long) {
         next()
+        due = true
         Ui.main.removeCallbacks(pending)
         Ui.main.postDelayed(pending, delay)
     }
 
     fun stop() { next(); Ui.main.removeCallbacks(pending) }
+    /** Powrót na ekran: to, co przerwało [stop]. */
+    fun resume() { if (due) schedule(START_DELAY) }
 
     private fun check(asked: Boolean = false, done: (() -> Unit)? = null) {
         val d = a.compatDocument()
@@ -79,6 +84,7 @@ class EditorProblems(private val a: CodeActivity) {
         val language = Tools.language(d, a)
         val tools = if (asked || Tools.checksWhileTyping(a)) Tools.checkers(a, language).filter { asked || it.key !in failed } else emptyList()
         if (tools.isEmpty() || editor.length() > Tools.MAX_TEXT) {
+            due = false
             if (asked && tools.isNotEmpty()) Notice.show(a, AppUi.text(a, "tool_too_large", tools[0].name, Tools.MAX_TEXT / 1024), group = GROUP)
             return show(emptyList())
         }
@@ -99,6 +105,7 @@ class EditorProblems(private val a: CodeActivity) {
                     if (asked) Notice.show(a, FormatAction.failure(a, tool.name, r.error), group = GROUP)
                 }
                 if (--left > 0 || a.isFinishing || run != generation || a.compatDocument() !== d || d.textVersion() != at) return@run
+                due = false
                 doc = WeakReference(d); version = at
                 show(Problem.merge(results.filterNotNull(), ::line))
                 if (results.any { it != null }) done?.invoke()

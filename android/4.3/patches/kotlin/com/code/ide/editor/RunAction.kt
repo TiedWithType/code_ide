@@ -16,10 +16,8 @@ import java.io.IOException
 
 /** „Uruchom” dla JavaScriptu i TypeScriptu (program z rozszerzenia, np. Bun) oraz package.json (skrypty). */
 object RunAction {
-    private val SCRIPT = mapOf("javascript" to "js", "typescript" to "ts", "jsx" to "jsx", "tsx" to "tsx")
-
     private fun packageJson(d: Document) = d.isLocal() && d.getPath() != null && d.getName() == "package.json"
-    private fun script(a: CodeActivity, d: Document) = Tools.language(d, a) in SCRIPT
+    private fun script(a: CodeActivity, d: Document) = Tools.language(d, a) in Tools.SCRIPTS
 
     private fun tool(a: CodeActivity) = Tools.all(a).firstOrNull { it.tool.program != null }
 
@@ -45,7 +43,7 @@ object RunAction {
 
     /** Niezapisany plik i plik z innej aplikacji: kopia w pamięci podręcznej, bez folderu obok. */
     private fun copy(a: CodeActivity, d: Document): File? = try {
-        val name = d.getName().takeIf { d.getPath() != null && Regex("[\\w.-]+\\.[cm]?[jt]sx?").matches(it) } ?: ("file." + SCRIPT[Tools.language(d, a)])
+        val name = d.getName().takeIf { d.getPath() != null && Regex("[\\w.-]+\\.[cm]?[jt]sx?").matches(it) } ?: ("file." + Tools.SCRIPTS[Tools.language(d, a)])
         File(File(a.cacheDir, "run").apply { mkdirs() }, name).apply { writeText(d.getText()) }
     } catch (e: IOException) {
         AppLog.w("CodeIDE", "RunAction", e)

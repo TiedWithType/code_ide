@@ -1,6 +1,6 @@
 // Każdy proces Buna w aplikacji (BUN_OPTIONS, tools/Bun.kt): ścieżka programu i uruchamianie plików, których Android nie uruchomi wprost (child_process też woła Bun.spawn).
 {
-  const { BUN_DIR, BUN_REAL, BUN_LD, BUN_OPTIONS } = process.env, bin = BUN_DIR + "/bin/", path = require("node:path"), fs = require("node:fs");
+  const { BUN_DIR, BUN_REAL, BUN_LD, BUN_OPTIONS, CODE_IDE_RUN } = process.env, bin = BUN_DIR + "/bin/", path = require("node:path"), fs = require("node:fs");
   process.execPath = process.argv[0] = bin + "bun";
   process.argv0 = "bun";
   const system = /^\/(system|apex|vendor|product)\//, launcher = fs.realpathSync(bin + "bun");
@@ -19,7 +19,7 @@
     Bun[key] = (first, second) => {
       const list = Array.isArray(first), o = { ...(list ? second : first) }, cmd = list ? first : o.cmd;
       if (!Array.isArray(cmd) || cmd.length === 0) return native.call(Bun, first, second);
-      if (o.env) o.env = { ...o.env, BUN_DIR, BUN_REAL, BUN_LD, BUN_OPTIONS };
+      if (o.env) o.env = { ...o.env, BUN_DIR, BUN_REAL, BUN_LD, BUN_OPTIONS, ...(CODE_IDE_RUN && { CODE_IDE_RUN }) };
       o.cmd = command(cmd, o.cwd, o.env);
       if (o.cmd[0] !== cmd[0]) delete o.argv0;
       return native.call(Bun, o);

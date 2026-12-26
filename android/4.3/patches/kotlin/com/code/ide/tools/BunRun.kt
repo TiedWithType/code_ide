@@ -1,7 +1,6 @@
 package com.code.ide.tools
 
 import android.content.Context
-import android.system.Os
 import android.system.OsConstants
 import com.code.ide.util.AppLog
 import org.json.JSONObject
@@ -11,19 +10,34 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Polecenie Buna uruchomione przez użytkownika: jedno naraz, wyjście w pamięci, działa także po wyjściu z ekranu [RunActivity].
- * Każdy proces potomny ma w środowisku [MARK], więc „Zatrzymaj” i koniec polecenia kończą też serwery i skrypty uruchomione przez nie.
+ * Każdy proces potomny ma w środowisku [Bun.MARK], więc „Zatrzymaj” i koniec polecenia kończą też serwery i skrypty uruchomione przez nie.
  */
-class BunRun private constructor(val command: String, val dir: File, private val process: Process, private val id: String) {
+class BunRun private constructor(val command: String, val dir: File) {
     val output = Output()
     private val started = System.nanoTime()
+    private val id = started.toString()
+    /** null – jeszcze się uruchamia. */
+    private var process: Process? = null
     @Volatile var ms = 0L; private set
         get() = if (code == null) (System.nanoTime() - started) / 1000000 else field
     /** null – jeszcze działa. */
     @Volatile var code: Int? = null; private set
     @Volatile var stopped = false; private set
+    /** Program się nie uruchomił. */
+    @Volatile var failed = false; private set
     val running get() = code == null
 
-    private fun read(done: (BunRun) -> Unit) {
+    /** Przygotowanie folderów i start procesu trwają, więc w tle; „Zatrzymaj” w tym czasie kończy proces zaraz po starcie. */
+    private fun begin(start: (Map<String, String>) -> Process, done: (BunRun) -> Unit) = Thread({
+        val p = try { start(mapOf(Bun.MARK to id)) } catch (e: IOException) { AppLog.w("CodeIDE", "BunRun", e); null }
+        if (p == null) { failed = true; ms = ms; code = -1; done(this) }
+        else {
+            if (synchronized(this) { process = p; stopped }) end(p)
+            read(p, done)
+        }
+    }, "bun-start").start()
+
+    private fun read(process: Process, done: (BunRun) -> Unit) {
         val reader = Thread({
             try {
                 val buffer = CharArray(8192)
@@ -33,7 +47,7 @@ class BunRun private constructor(val command: String, val dir: File, private val
         Thread({
             val result = process.waitFor()
             reader.join(GRACE)
-            signal(OsConstants.SIGKILL)   // zostawione w tle procesy trzymałyby wyjście i port
+            Bun.signal(id, OsConstants.SIGKILL)   // zostawione w tle procesy trzymałyby wyjście i port
             reader.join(GRACE)
             ms = ms
             code = result
@@ -42,22 +56,19 @@ class BunRun private constructor(val command: String, val dir: File, private val
     }
 
     /** Wiersz na wejście programu. */
-    fun send(line: String) = Thread({ try { process.outputStream.apply { write((line + "\n").toByteArray()); flush() } } catch (e: IOException) { /* już skończył */ } }, "bun-input").start()
+    fun send(line: String) = Thread({ try { process?.outputStream?.apply { write((line + "\n").toByteArray()); flush() } } catch (e: IOException) { /* już skończył */ } }, "bun-input").start()
 
     /** Najpierw prośba o zakończenie, po chwili przymus. */
     fun stop() {
         if (!running || stopped) return
-        stopped = true
-        Thread({
-            signal(OsConstants.SIGTERM)
-            process.destroy()
-            if (!process.waitFor(GRACE, TimeUnit.MILLISECONDS)) { signal(OsConstants.SIGKILL); process.destroyForcibly() }
-        }, "bun-stop").start()
+        synchronized(this) { stopped = true; process }?.let(::end)
     }
 
-    private fun signal(signal: Int) {
-        for (pid in marked(File("/proc"), "$MARK=$id")) try { Os.kill(pid, signal) } catch (e: Exception) { /* skończył się sam */ }
-    }
+    private fun end(process: Process) = Thread({
+        Bun.signal(id, OsConstants.SIGTERM)
+        process.destroy()
+        if (!process.waitFor(GRACE, TimeUnit.MILLISECONDS)) { Bun.signal(id, OsConstants.SIGKILL); process.destroyForcibly() }
+    }, "bun-stop").start()
 
     /** Ostatnie [max] znaków wyjścia, bez kodów terminala; samo `\r` zaczyna wiersz od nowa (paski postępu). */
     class Output(private val max: Int = 100_000) {
@@ -96,7 +107,6 @@ class BunRun private constructor(val command: String, val dir: File, private val
     }
 
     companion object {
-        private const val MARK = "CODE_IDE_RUN"
         private const val GRACE = 1000L
         private const val MAX_PACKAGE = 1L shl 20
         private const val MAX_PARENTS = 20
@@ -105,15 +115,9 @@ class BunRun private constructor(val command: String, val dir: File, private val
         @Volatile var current: BunRun? = null; private set
 
         /** [done] w wątku roboczym. Poprzednie polecenie musi być już zakończone. */
-        fun start(c: Context, program: File, command: String, dir: File, done: (BunRun) -> Unit): BunRun {
-            val id = System.nanoTime().toString()
-            val p = Bun.start(c, program, split(command).let { if (it.firstOrNull() == "bun") it.drop(1) else it }, dir, env = mapOf(MARK to id))
-            return BunRun(command, dir, p, id).also { current = it; it.read(done) }
-        }
-
-        /** Procesy tej aplikacji z wpisem [entry] w środowisku. */
-        internal fun marked(proc: File, entry: String): List<Int> = proc.list().orEmpty().mapNotNull { it.toIntOrNull() }.filter { pid ->
-            try { ("\u0000" + File(proc, "$pid/environ").readBytes().toString(Charsets.ISO_8859_1) + "\u0000").contains("\u0000" + entry + "\u0000") } catch (e: IOException) { false }
+        fun start(c: Context, program: File, command: String, dir: File, done: (BunRun) -> Unit) {
+            val args = split(command).let { if (it.firstOrNull() == "bun") it.drop(1) else it }
+            BunRun(command, dir).also { current = it }.begin({ env -> Bun.start(c, program, args, dir, env = env) }, done)
         }
 
         /** Argumenty jak w powłoce: odstępy, '…', "…" i \; bez zmiennych i potoków. */
@@ -149,8 +153,8 @@ class BunRun private constructor(val command: String, val dir: File, private val
 
         /** Polecenie dla pliku [file] w folderze [dir]: testy przez `test`, reszta przez `run`. */
         fun command(file: File, dir: File, verb: String = if (TEST.matches(file.name)) "test" else "run"): String {
-            val path = file.relativeTo(dir).path
-            return "$verb " + quote(if (verb == "run") path else "./$path") + if (verb == "build") " --outdir=dist" else ""
+            val path = file.relativeTo(dir).path.let { if (it.startsWith("-")) "./$it" else it }   // inaczej byłaby to opcja
+            return "$verb " + quote(if (verb == "run" || path.startsWith("./")) path else "./$path") + if (verb == "build") " --outdir=dist" else ""
         }
     }
 }

@@ -17,6 +17,8 @@ object Tools {
     const val MAX_TEXT = 512 * 1024
     const val ON_SAVE = "toolsFormatOnSave"
     const val CHECK = "toolsCheck"
+    /** Składnie JavaScriptu i TypeScriptu z rozszerzeniem pliku: typy, reguły i „Uruchom”. */
+    val SCRIPTS = mapOf("javascript" to "js", "typescript" to "ts", "jsx" to "jsx", "tsx" to "tsx")
     private const val MAX_CONFIG = 64 * 1024
     private const val MAX_PARENTS = 10
 

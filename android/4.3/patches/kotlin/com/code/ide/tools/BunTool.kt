@@ -1,6 +1,7 @@
 package com.code.ide.tools
 
 import android.content.Context
+import android.system.OsConstants
 import com.code.ide.storage.AppSpace
 import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
@@ -25,11 +26,19 @@ object BunTool {
 
     private class Work(val done: (ToolHost.Answer) -> Unit) : ToolHost.Job, Runnable {
         private val processes = ArrayList<Process>()
-        var why = ""
+        val id = System.nanoTime().toString()
+        @Volatile var why = ""
             private set
 
         @Synchronized fun add(p: Process) { processes.add(p); if (why.isNotEmpty()) p.destroyForcibly() }
-        @Synchronized private fun stop(reason: String) { if (why.isEmpty()) { why = reason; processes.forEach { it.destroyForcibly() } } }
+        @Synchronized private fun stop(reason: String) {
+            if (why.isNotEmpty()) return
+            why = reason
+            processes.forEach { it.destroyForcibly() }
+            threads.execute(::end)
+        }
+        /** Także procesy zostawione przez konfigurację projektu: trzymałyby wyjście, a z nim to sprawdzanie. */
+        fun end() = Bun.signal(id, OsConstants.SIGKILL)
         /** Limit czasu. */
         override fun run() = stop("timeout")
         override fun cancel() = stop("cancelled")
@@ -50,7 +59,10 @@ object BunTool {
             val value = try {
                 dir.mkdirs()
                 val program = t.tool.program ?: throw IOException()
-                val exec = Exec { args, at, input -> Bun.finish(Bun.start(c, Programs.file(c, program), args, at, merge = false).also(work::add), input) }
+                val exec = Exec { args, at, input ->
+                    if (work.why.isNotEmpty()) throw IOException(work.why)
+                    Bun.finish(Bun.start(c, Programs.file(c, program), args, at, merge = false, env = mapOf(Bun.MARK to work.id)).also(work::add), input)
+                }
                 val r = request()
                 if (path(r)?.startsWith(c.cacheDir) == true) r.remove("path")   // kopia pliku z innej aplikacji: bez projektu obok
                 val messages = t.tool.messages[r.optString("lang")].orEmpty()
@@ -59,7 +71,7 @@ object BunTool {
                     "members" -> members(r, dir, exec)
                     else -> check(r, dir, messages, exec)
                 }
-            } catch (e: Exception) { if (work.why.isEmpty()) AppLog.w("CodeIDE", "BunTool", e); null } finally { AppSpace.delete(dir) }
+            } catch (e: Exception) { if (work.why.isEmpty()) AppLog.w("CodeIDE", "BunTool", e); null } finally { work.end(); AppSpace.delete(dir) }
             Ui.main.post {
                 Ui.main.removeCallbacks(work)
                 done(if (value == null || work.why.isNotEmpty()) ToolHost.Answer(null, work.why.ifEmpty { "script" }) else ToolHost.Answer(value))
@@ -68,8 +80,8 @@ object BunTool {
         return work
     }
 
-    private val SCRIPT = setOf("javascript", "jsx", "tsx", "typescript")
-    private val EXTENSIONS = mapOf("javascript" to "js", "typescript" to "ts", "markdown" to "md", "css-plus" to "pcss")
+    private val SCRIPT = Tools.SCRIPTS.keys
+    private val EXTENSIONS = Tools.SCRIPTS + mapOf("markdown" to "md", "css-plus" to "pcss")
 
     /** Nazwa, po której Bun rozpozna składnię; prawdziwa tylko wtedy, gdy zmienia wynik. */
     private fun fileName(r: JSONObject): String {
@@ -163,7 +175,7 @@ object BunTool {
         val wanted = r.optJSONObject("settings")?.optString("types") ?: ""
         val types = if (wanted == "off" || js && wanted == "ts") null
             else threads.submit<List<Found>?> { try { types(text, file, js, dir, messages, exec) } catch (e: IOException) { null } }
-        val lint = lint(r, text, language, dir, messages, exec)
+        val lint = try { lint(r, text, language, dir, messages, exec) } catch (e: Exception) { types?.get(); throw e }   // typy czytają [dir], który zaraz zniknie
         val found = types?.get()
         // błąd składni: typy podałyby go drugi raz, a reszta wyników nie ma znaczenia
         if (found == null || lint.any { it.error && it.rule == null }) return json(lint)
@@ -280,6 +292,9 @@ object BunTool {
         return JSONObject().put("names", JSONArray()).put("partial", true)
     }
 
+    /** Ustawienia, których Bun nie zna w danym tsconfig.json: następne sprawdzenie omija je od razu, bez nieudanej próby. */
+    private val old = java.util.concurrent.ConcurrentHashMap<String, Set<String>>()
+
     /** Wynik `check` dla kopii [file] z treścią [text] i czy doszło do typów; null = nie dało się uruchomić. [more] – dodatkowe deklaracje. */
     private fun project(text: String, file: File, js: Boolean, work: File, exec: Exec, more: String?): Pair<String, Boolean>? {
         val folder = file.absoluteFile.parentFile ?: return null
@@ -291,14 +306,16 @@ object BunTool {
         val extra = more?.let { File(dir, "code-ide.d.ts").apply { writeText(it) } }
         val project = parents(file).firstNotNullOfOrNull { d -> listOf("tsconfig.json", "jsconfig.json").map { File(d, it) }.firstOrNull { it.isFile } }
         val config = File(dir, "tsconfig.json")
-        val removed = LinkedHashSet<String>()
+        val key = project?.let { it.path + " " + it.lastModified() }
+        val removed = LinkedHashSet(key?.let(old::get).orEmpty())
         for (attempt in 1..3) {
             config.writeText(config(File(copy, file.name), File(dir, "types"), project, js, removed, extra).toString())
             val out = exec.run(listOf("check", "--no-pretty", "--no-script", "--all", "-p", config.path), copy, null)
             if (out.code !in 0..2) return null
             if ("\nnote: Stopped before type checking" !in "\n" + out.output + "\n" + out.error) return out.output to true
-            val old = OPTION.findAll(out.output).map { it.groupValues[1] }.toList() + if ("error TS2688" in out.output) listOf("types") else emptyList()
-            if (!removed.addAll(old)) return out.output to false
+            val more = removed.addAll(OPTION.findAll(out.output).map { it.groupValues[1] })
+            if (more) key?.let { old[it] = removed - "types" }
+            if (!("error TS2688" in out.output && removed.add("types")) && !more) return out.output to false
         }
         return null
     }

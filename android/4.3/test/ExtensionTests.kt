@@ -134,6 +134,8 @@ private fun programTests() {
     for ((what, bad) in mapOf("obcy adres" to entry.replace("TiedWithType", "other"), "bez https" to entry.replace("https:", "http:"), "wyjście z adresu" to entry.replace("/v1/", "/../"), "suma" to entry.replace("a1a1", "A1a1"),
         "rozmiar" to entry.replace("74119122", "0"), "bez rozmiaru po rozpakowaniu" to entry.replace("unpacked", "x"), "razem ze skryptem" to entry.replace("\"program\"", "\"source\":\"a.js\",\"program\"")))
         eq("program: $what", manifestError(manifest(""""tools":[$bad]""")), "manifest_bad:tools")
+    fun setting(default: String, more: String = "\"type\":\"switch\"") = manifestError(manifest(""""tools":[${entry.dropLast(1)},"settings":[{"key":"project","name":"P",$more,"default":$default}]}]"""))
+    eq("program: konfigurację projektu włącza tylko użytkownik", listOf(setting("true"), setting("\"true\"", "\"type\":\"choice\",\"values\":[{\"id\":\"true\",\"name\":\"T\"}]"), setting("false")), listOf("manifest_bad:tools", "manifest_bad:tools", null))
     val hashes = ArrayList<String>()
     for (e in listOf(entry, entry.replace("a1a1", "b1a1"), entry.replace("v1", "v2"))) ok("program: instalacja", only(""""tools":[$e]""")) { c, _ -> hashes += c.hashes.getValue("Bun") }
     eq("program: zgoda dotyczy adresu i sumy", hashes.toSet().size, 3)
@@ -185,10 +187,15 @@ private fun bunTests() {
         check(request(text, "javascript", own = true), lint)
         check("bun: konfiguracja projektu za zgodą", calls.first { it[0] == "lint" }.let { "--rule" !in it && "--stdin-filename=${file.path}" in it }) { "$calls" }
         eq("bun: błąd składni bez typów", listOf("typescript" to 6, "javascript" to 7).map { (l, column) -> check(request("a = 1 }", l), """[{"messages":[{"ruleId":null,"fatal":true,"severity":2,"message":"Parsing error: Unexpected token }","line":1,"column":$column}]}]""", listOf(types)) }, List(2) { listOf("6-7 e null Nieoczekiwane „}”") })
-        eq("bun: usunięte ustawienie tsconfig", check(request(text, "typescript"), """[{"messages":[]}]""", listOf("tsconfig.json(1,1): error TS5102: Option 'baseUrl' has been removed.\n\nnote: Stopped before type checking", types)).size, 6)
+        eq("bun: usunięte ustawienie tsconfig", check(request(text, "typescript"), """[{"messages":[]}]""", listOf("tsconfig.json(1,1): error TS5102: Option 'charset' has been removed.\n\nnote: Stopped before type checking", types)).size, 6)
         val config = org.json.JSONObject(java.io.File(dir, "work/${n - 1}/tsconfig.json").readText())
-        eq("bun: tsconfig kopii", listOf(config["extends"], config.getJSONObject("compilerOptions").isNull("baseUrl"), config.getJSONObject("compilerOptions")["noEmit"], config.getJSONArray("files").getString(0)),
+        eq("bun: tsconfig kopii", listOf(config["extends"], config.getJSONObject("compilerOptions").let { it.has("charset") && it.isNull("charset") }, config.getJSONObject("compilerOptions")["noEmit"], config.getJSONArray("files").getString(0)),
             listOf(java.io.File(dir, "p/tsconfig.json").path, true, true, dir.path + "/work/${n - 1}/types" + file.path))
+        check(request(text, "typescript"), """[{"messages":[]}]""", listOf(types))
+        check("bun: usunięte ustawienie zapamiętane", calls.count { it[0] == "check" } == 1 && "charset" in java.io.File(dir, "work/${n - 1}/tsconfig.json").readText())
+        var finished = false
+        val failed = try { BunTool.check(request(text, "typescript"), work(), pl) { args, _, _ -> if (args[0] == "check") { Thread.sleep(200); finished = true }; Bun.Result(1, "", 1) }; false } catch (e: java.io.IOException) { true }
+        check("bun: błąd reguł czeka na koniec typów", failed && finished)
         // AC-TYPES: wyrażenie przed kropką (|), domknięcie niedokończonego kodu i nazwy z błędu sondy
         val M = com.code.ide.tools.Members
         fun spot(t: String): String? { val c = t.indexOf('|'); val s = t.removeRange(c, c + 1); return M.spot(s, c)?.let { s.substring(it.start, it.dot) + " " + it.closing } }
@@ -223,11 +230,11 @@ private fun bunTests() {
         val home = java.io.File(dir, "p")
         java.io.File(home, "package.json").writeText("""{"scripts":{"dev":"x","a b":"y"}}""")
         eq("uruchom: folder projektu i skrypty", BunRun.project(project) to BunRun.scripts(home).sorted(), home.absoluteFile to listOf("a b", "dev"))   // org.json na JVM nie trzyma kolejności
-        eq("uruchom: polecenia dla pliku", listOf(BunRun.command(file, home), BunRun.command(java.io.File(project, "b c.test.ts"), home), BunRun.command(file, home, "build")), listOf("run src/a.ts", "test \"./src/b c.test.ts\"", "build ./src/a.ts --outdir=dist"))
+        eq("uruchom: polecenia dla pliku", listOf(BunRun.command(file, home), BunRun.command(java.io.File(project, "b c.test.ts"), home), BunRun.command(file, home, "build"), BunRun.command(java.io.File(home, "-x.js"), home), BunRun.command(java.io.File(home, "-x.test.js"), home)), listOf("run src/a.ts", "test \"./src/b c.test.ts\"", "build ./src/a.ts --outdir=dist", "run ./-x.js", "test ./-x.test.js"))
         val proc = java.io.File(dir, "proc")
         for ((pid, env) in mapOf("1" to "A=1\u0000RUN=7\u0000", "2" to "RUN=77\u0000", "3" to "XRUN=7\u0000", "self" to "RUN=7\u0000")) java.io.File(proc, pid).apply { mkdirs(); java.io.File(this, "environ").writeText(env) }
         java.io.File(proc, "4").mkdirs()
-        eq("uruchom: procesy polecenia", BunRun.marked(proc, "RUN=7"), listOf(1))
+        eq("uruchom: procesy polecenia", com.code.ide.tools.Bun.marked(proc, "RUN=7"), listOf(1))
     } finally { com.code.ide.storage.AppSpace.delete(dir) }
 }
 

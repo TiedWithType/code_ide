@@ -73,7 +73,7 @@ class CodeActivity : Activity() {
     override fun onStart() { super.onStart(); EditorController.start(this) }
     override fun onResume() { super.onResume(); EditorState.resume(this) }
     override fun onPause() { EditorState.pause(this); super.onPause() }
-    override fun onDestroy() { problems.stop(); EditorState.pause(this); super.onDestroy() }
+    override fun onDestroy() { EditorState.pause(this); super.onDestroy() }
     /** singleTask: każda intencja do działającego edytora (także ten sam plik ponownie). */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

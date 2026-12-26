@@ -116,6 +116,8 @@ class ExtensionTool(val name: String, private val source: String?, /** składnie
             if (program == null && !o.isNull("messages")) bad()
             val settings = list(o, "settings", MAX_SETTINGS) { setting(it as? JSONObject ?: bad()) }
             if (settings.distinctBy { it.key }.size != settings.size) bad()
+            // program z tym ustawieniem uruchamia konfigurację otwartego projektu: włącza je tylko użytkownik
+            if (program != null && settings.any { it.key == "project" && it.default != false }) bad()
             return ExtensionTool(name, if (program == null) source(o) else null, format, check, flag(o, "project"),
                 list(o, "libraries", MAX_LIBRARIES) { e -> (e as? JSONObject ?: bad()).let { Library(source(it), languages(it, "for")) } }, settings, o, program, messages(o))
         }

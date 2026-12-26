@@ -26,9 +26,7 @@ import com.code.ide.ui.Icons
 import com.code.ide.ui.Notice
 import com.code.ide.ui.Screen
 import com.code.ide.ui.Ui
-import com.code.ide.util.AppLog
 import java.io.File
-import java.io.IOException
 
 /**
  * „Uruchom”: pole z poleceniem Buna, wyjście na żywo, wejście programu i Uruchom/Zatrzymaj; pod strzałką test, build, install i skrypty z package.json.
@@ -103,16 +101,11 @@ class RunActivity : Screen() {
         (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(command.windowToken, 0)
         Notice.drop(GROUP)
         val app = applicationContext
-        try {
-            BunRun.start(app, target.program, line.trim(), target.dir) { r ->
-                Ui.main.post {
-                    if (shown || r.stopped || BunRun.current !== r) return@post
-                    Notice.show(app, r.command, status(app, r), AppUi.text(app, "base_syntax_show"), group = GROUP) { open(app) }
-                }
+        BunRun.start(app, target.program, line.trim(), target.dir) { r ->
+            Ui.main.post {
+                if (shown || r.stopped || BunRun.current !== r) return@post
+                Notice.show(app, r.command, status(app, r), AppUi.text(app, "base_syntax_show"), group = GROUP) { open(app) }
             }
-        } catch (e: IOException) {
-            AppLog.w("CodeIDE", "BunRun", e)
-            return toast(t("failed"))
         }
         version = -1
         refresh()
@@ -183,6 +176,7 @@ class RunActivity : Screen() {
             if (r.running) return AppUi.text(c, "run_running", AppUi.text(c, "run_seconds", r.ms / 1000))   // rzadsza zmiana, bo czytnik ekranu czeka na spokój
             val time = AppUi.text(c, "run_time", r.ms / 1000.0)
             return when {
+                r.failed -> AppUi.text(c, "run_failed")
                 r.stopped -> AppUi.text(c, "run_stopped", time)
                 r.code == 0 -> AppUi.text(c, "run_done", time)
                 else -> AppUi.text(c, "run_code", r.code, time)

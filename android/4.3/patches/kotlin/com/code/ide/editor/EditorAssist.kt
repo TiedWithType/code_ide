@@ -137,6 +137,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
         val found = if (snippets) CodeBlocks.suggest(text, cursor, blocks.keys) else null
         val query = query(text, cursor, force)
         val member = member(text, cursor)
+        if (member < 0 && asked?.names == null) { asked?.job?.cancel(); asked = null }   // kursor już nie po kropce
         if (prefix.isEmpty() && found == null && query == null && member < 0) { dismissedAt = -1; hide(); return }
         val wordStart = found?.first ?: if (prefix.isNotEmpty() || query == null && member < 0) cursor - prefix.length else query?.start ?: member
         if (wordStart == dismissedAt && !force) { hide(); return }
@@ -245,7 +246,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
     private var memberPartial = false
 
     /** Narzędzie z programem, które zna typy składni pliku. */
-    private fun typeTool(doc: Document) = Tools.language(doc, activity).takeIf { it in TYPED }?.let { l -> Tools.checkers(activity, l).firstOrNull { it.tool.program != null } }
+    private fun typeTool(doc: Document) = Tools.language(doc, activity).takeIf { it in Tools.SCRIPTS }?.let { l -> Tools.checkers(activity, l).firstOrNull { it.tool.program != null } }
 
     /** Początek nazwy po kropce; -1 = nie po kropce, wyłączone albo bez Buna. */
     private fun member(text: CharSequence, cursor: Int): Int {
@@ -625,7 +626,6 @@ class EditorAssist private constructor(private val activity: Activity, private v
         const val KEYWORDS = "keywords"
         const val SPACE = "space"
         const val TYPES = "types"
-        private val TYPED = setOf("javascript", "jsx", "tsx", "typescript")
         private const val TYPES_LIMIT = 15_000L
         private const val MAX_MEMBERS = 50
         private const val DELAY = 200L

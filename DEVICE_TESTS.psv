@@ -18,3 +18,4 @@
 17|n|4.3|Uruchom|Działające polecenie po wyjściu z ekranu: ponowne „Uruchom” dla innego pliku pokazuje okno z „Pokaż” (wraca do wyjścia polecenia), „Anuluj” i „Zatrzymaj”
 18|n|4.3|Bun|Gdy w wierszu jest błąd i ostrzeżenie, karta u dołu pokazuje najpierw błąd
 19|n|4.3|Rozszerzenia|W „Przeglądaj rozszerzenia” nie ma Prettiera i ESLint; formatowanie i problemy bez Buna podpowiadają rozszerzenie Bun
+20|n|4.3|Bun|Po audycie: „Uruchom” i od razu „Zatrzymaj” kończy polecenie; serwer z procesem potomnym (`spawn` z własnym `env`) nie zostaje po zatrzymaniu; formatowanie i problemy działają jak wcześniej

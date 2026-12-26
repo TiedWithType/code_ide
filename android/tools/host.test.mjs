@@ -7,7 +7,8 @@ import path from 'node:path';
 
 const {chromium} = createRequire(import.meta.url)('playwright');
 const HERE = import.meta.dirname;
-const PAGE = path.resolve(process.argv[2] ?? path.join(HERE, '../4.3/patches/assets/tools/host.html'));
+const NEWEST = fs.readdirSync(path.join(HERE, '..')).filter(d => /^\d+(\.\d+)*$/.test(d)).sort((a, b) => a.localeCompare(b, 'en', {numeric: true})).at(-1);
+const PAGE = path.resolve(process.argv[2] ?? path.join(HERE, '..', NEWEST, 'patches/assets/tools/host.html'));
 const SCRIPTS = {
     'echo.js': 'let n = 0; tool = {format: r => ({text: r.text, n: ++n})}',
     'library.js': 'var library = r => JSON.stringify(r)',

@@ -52,7 +52,9 @@ if (near) found(i, near);
 if (!install) fail(target + " is not installed");
 
 // pakiet w pamięci aplikacji; bez dokładnej wersji pobierany od nowa po dobie
-const spec = from ?? target, dir = path.join(process.env.HOME, "bunx", spec.replace(/[^\w.@-]/g, "+")), own = path.join(dir, "package.json");
+const spec = from ?? target;
+if (/^\.*$/.test(spec)) fail("wrong package name");
+const dir = path.join(process.env.HOME, "bunx", spec.replace(/[^\w.@-]/g, "+")), own = path.join(dir, "package.json");
 const fixed = /@\d+\.\d+\.\d+/.test(spec), ready = path.join(dir, ".ready");
 if (!fs.existsSync(ready) || (!fixed && Date.now() - fs.statSync(ready).mtimeMs > 864e5)) {
   fs.rmSync(dir, { recursive: true, force: true });

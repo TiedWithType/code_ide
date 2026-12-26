@@ -3,6 +3,7 @@ package com.code.ide.tools
 import android.content.Context
 import android.os.Build
 import android.system.Os
+import com.code.ide.storage.AppSpace
 import com.code.ide.util.Config
 import java.io.File
 import java.io.IOException
@@ -86,9 +87,22 @@ object Bun {
 
     private const val MAX_OUTPUT = 4L shl 20
 
+    /** Zmienna środowiska, którą dziedziczą procesy potomne (preload.js dokłada ją, gdy skrypt podaje własne środowisko). */
+    const val MARK = "CODE_IDE_RUN"
+
+    /** Sygnał dla wszystkich procesów z [MARK]=[id]; czyta /proc, więc poza wątkiem interfejsu. */
+    fun signal(id: String, signal: Int) {
+        for (pid in marked(File("/proc"), "$MARK=$id")) try { Os.kill(pid, signal) } catch (e: Exception) { /* skończył się sam */ }
+    }
+
+    /** Procesy tej aplikacji z wpisem [entry] w środowisku. */
+    internal fun marked(proc: File, entry: String): List<Int> = proc.list().orEmpty().mapNotNull { it.toIntOrNull() }.filter { pid ->
+        try { ("\u0000" + File(proc, "$pid/environ").readBytes().toString(Charsets.ISO_8859_1) + "\u0000").contains("\u0000" + entry + "\u0000") } catch (e: IOException) { false }
+    }
+
     /** Próba na przykładowych plikach: nazwa kroku → wynik i czy się zgadza. */
     fun selfTest(c: Context, program: File, version: String): List<Triple<String, Result, Boolean>> {
-        val dir = File(c.cacheDir, "bun-test").apply { deleteRecursively(); mkdirs() }
+        val dir = File(c.cacheDir, "bun-test").apply { AppSpace.delete(this); mkdirs() }
         try {
             File(dir, "user.ts").writeText("export class User { name = \"Ada\"; greet(): string { return \"Hi, \" + this.name; } }\n")
             File(dir, "main.ts").writeText("import { User } from \"./user\";\nconst user: User = new User();\nconsole.log(user.greet(), Math.round(process.memoryUsage().rss / 1048576));\n")
@@ -109,6 +123,6 @@ object Bun {
                 step("node", listOf("child.ts")) { it.code == 0 && it.output.trim() == "42" },
                 step("package.json", listOf("run", "--silent", "hello")) { it.code == 0 && it.output.trim() == "42\nok" },
             )
-        } finally { dir.deleteRecursively() }
+        } finally { AppSpace.delete(dir) }
     }
 }

@@ -355,8 +355,9 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
         staged = null; fetching = null; loading = null
         try {
             Extensions.commit(this, s, replace == true, keepEdits)
-            // zgoda na program padła w oknie instalacji
-            for (tool in s.content.manifest.tools.values) if (tool.program != null) Extensions.store(this).setTool(s.content.manifest.id, tool.name, true)
+            // zgoda na program padła w oknie instalacji; wyłączony przez użytkownika zostaje wyłączony
+            val store = Extensions.store(this); val id = s.content.manifest.id
+            for (tool in s.content.manifest.tools.values) if (tool.program != null && store.find(id)?.tool(tool.name)?.let { it.on || it.approved.isEmpty() } == true) store.setTool(id, tool.name, true)
             val done = t("extensions_done", s.content.manifest.name)
             // wcześniej wymienione w oknie przed instalacją; tu dochodzą te, których nie ma na serwerze
             val bad = s.content.problems.keys.map { it.substringAfter('/').removeSuffix("#") }

@@ -33,8 +33,10 @@ apktool b -q "$W/proj" -o "$W/long.apk"
 "$P/build_kotlin.sh" "$P" "$W/classes.dex"
 python3 - "$W/unsigned.apk" "$W/classes.dex" "$W/repacked.apk" <<'PY'
 # classes.dex dokładany do APK; archiwum przepisane od nowa (apktool zapisuje deskryptory danych, zipalign
-# ostrzega wtedy „header mismatch”); sposób kompresji każdego wpisu bez zmian (resources.arsc zostaje STORED)
+# ostrzega wtedy „header mismatch”); sposób kompresji bez zmian (resources.arsc zostaje STORED)
+# poza lib/: skrypt libbun.so i tak jest rozpakowywany przy instalacji, a nieskompresowany zipalign wyrównuje do 16 KB (4 × 42 B zajmowały 36 KB)
 import sys, zipfile, zlib
+def kind(i): return zipfile.ZIP_DEFLATED if i.filename.startswith("lib/") else i.compress_type
 apk, dex, out = sys.argv[1:]
 import concurrent.futures, hashlib, os, pathlib
 try:   # AUD1-9: zopfli (pip install zopfli, tools/setup_toolchain.sh) – ok. 5 % mniejszy deflate, ten sam format
@@ -59,7 +61,7 @@ def pack(d):   # wynik zależy tylko od treści: niezmienione pliki z poprzednie
 packed = {}
 if 'zopfli' in sys.modules:
     CACHE.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(apk) as z: todo = {z.read(i) for i in z.infolist() if i.compress_type == zipfile.ZIP_DEFLATED}
+    with zipfile.ZipFile(apk) as z: todo = {z.read(i) for i in z.infolist() if kind(i) == zipfile.ZIP_DEFLATED}
     todo = sorted(todo | {open(dex, 'rb').read()}, key=len, reverse=True)
     with concurrent.futures.ProcessPoolExecutor(mp_context=__import__('multiprocessing').get_context('fork')) as e:
         packed = {hashlib.sha256(d).digest(): r for d, r in zip(todo, e.map(pack, todo))}
@@ -67,8 +69,8 @@ with zipfile.ZipFile(apk) as z, zipfile.ZipFile(out, 'w') as o:
     names = z.namelist()
     assert not [n for n in names if n.endswith('.dex')], names
     for i in z.infolist():
-        n = zipfile.ZipInfo(i.filename, i.date_time); n.compress_type = i.compress_type; n.external_attr = i.external_attr
-        o.writestr(n, z.read(i), compresslevel=9 if i.compress_type == zipfile.ZIP_DEFLATED else None)
+        n = zipfile.ZipInfo(i.filename, i.date_time); n.compress_type = kind(i); n.external_attr = i.external_attr
+        o.writestr(n, z.read(i), compresslevel=9 if n.compress_type == zipfile.ZIP_DEFLATED else None)
     o.writestr(zipfile.ZipInfo('classes.dex', z.getinfo('AndroidManifest.xml').date_time), open(dex, 'rb').read(), zipfile.ZIP_DEFLATED, 9)
 PY
 mv "$W/repacked.apk" "$W/unsigned.apk"
