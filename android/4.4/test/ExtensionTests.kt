@@ -230,8 +230,8 @@ private fun bunTests() {
         val home = java.io.File(dir, "p")
         java.io.File(home, "package.json").writeText("""{"scripts":{"dev":"x","a b":"y"}}""")
         eq("uruchom: folder projektu i skrypty", BunRun.project(project) to BunRun.scripts(BunRun.json(home)!!).sorted(), home.absoluteFile to listOf("a b", "dev"))   // org.json na JVM nie trzyma kolejności
-        eq("uruchom: polecenia dla pliku", listOf(BunRun.command(file, home), BunRun.command(java.io.File(project, "b c.test.ts"), home), BunRun.command(file, home, "build"), BunRun.command(java.io.File(home, "-x.js"), home), BunRun.command(java.io.File(home, "-x.test.js"), home)), listOf("run src/a.ts", "test \"./src/b c.test.ts\"", "build ./src/a.ts --outdir=dist", "run ./-x.js", "test ./-x.test.js"))
-        eq("uruchom: strona HTML", BunRun.command(java.io.File(project, "a b.HTML"), home), "--hot \"src/a b.HTML\"")
+        eq("uruchom: polecenia dla pliku", listOf(BunRun.command(file, home), BunRun.command(java.io.File(project, "b c.test.ts"), home), BunRun.command(file, home, "build"), BunRun.command(java.io.File(home, "-x.js"), home), BunRun.command(java.io.File(home, "-x.test.js"), home)), listOf("run src/a.ts", "test './src/b c.test.ts'", "build ./src/a.ts --outdir=dist", "run ./-x.js", "test ./-x.test.js"))
+        eq("uruchom: strona HTML", BunRun.command(java.io.File(project, "a b.HTML"), home), "--hot 'src/a b.HTML'")
         eq("uruchom: początek z package.json", listOf("""{"scripts":{"start":"x","dev":"y"},"devDependencies":{"a":"1"}}""" to true, """{"scripts":{"dev":"y"},"devDependencies":{"a":"1"}}""" to false, """{"scripts":{"start":"x"},"dependencies":{}}""" to false, "{}" to true)
             .map { (json, installed) -> BunRun.first(json, installed) }, listOf("run dev", "install", "run start", "install"))
         eq("uruchom: adres strony", listOf("url: http://localhost:3000/\nx", "Local: http://0.0.0.0:80", "see https://bun.sh http://127.0.0.1:5/a?b=1)", "https://bun.sh").map { t ->
@@ -550,10 +550,12 @@ private fun termux(project: java.io.File, file: java.io.File) {
     val seen = out(sh(T.LOOK, file.parent))
     eq("termux: PATH z .bashrc i folder projektu", seen.lines().take(2), listOf(root.path + "/tools/bin:/usr/bin:/bin", project.path))
     val place = T.place(file, seen)!!
-    eq("termux: Bun ma pierwszeństwo", place.command() to place.lines().sorted(), "bun run src/a.ts" to listOf("bun build ./src/a.ts --outdir=dist", "bun install", "bun run \"a b\"", "bun run dev", "bun run src/a.ts", "bun test"))
+    eq("termux: Bun ma pierwszeństwo", place.command() to place.lines().sorted(), "bun run src/a.ts" to listOf("bun build ./src/a.ts --outdir=dist", "bun install", "bun run 'a b'", "bun run dev", "bun run src/a.ts", "bun test"))
     fun place(name: String, tools: String, files: String = "", json: String = "") = T.place(java.io.File("/h/$name"), "/bin\n/h\n$tools\n$files\n$json")!!.command()
     eq("termux: bez Buna", listOf(place("a.ts", "node npm "), place("a.test.js", "node "), place("a.tsx", "node "), place("a.html", "node "), place("a.js", ""), place("package.json", "npm yarn ", "yarn.lock node_modules ", """{"scripts":{"dev":"x"}}"""), place("package.json", "npm ", "yarn.lock ")),
         listOf("node a.ts", "node --test a.test.js", null, null, null, "yarn run dev", "npm install"))
+    val names = listOf("a;echo x.js", "\$(echo x).js", "`echo x`", "a&b|c>d", "[id](1)*?.ts", "it's \"x\" \\", "~", "#a", "")
+    eq("termux: nazwy z projektu bez wykonania w powłoce", names.map { n -> BunRun.quote(n).let { q -> out(sh("printf '<%s>' $q")) to BunRun.split(q) } }, names.map { "<$it>" to listOf(it) })
     eq("termux: strona", place("i.html", "bun "), "bun --hot i.html")
     val work = java.io.File(root, "usr/tmp/code-ide/7")
     val run = sh(T.START, "7", "", "echo raz; read x; echo \"\$x\" | tr a-z A-Z; (sleep 60 &) ; exit 3")

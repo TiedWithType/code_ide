@@ -118,11 +118,8 @@ object Termux {
             if (file == null) return manager?.let { it + " " + BunRun.first(json ?: "{}", "node_modules" in files) }
             if ("bun" in tools) return "bun " + BunRun.command(file, dir)
             if ("node" !in tools || !NODE.matches(file.name)) return null
-            return (if (BunRun.test(file)) "node --test " else "node ") + shell(file)
+            return (if (BunRun.test(file)) "node --test " else "node ") + BunRun.path(file, dir)
         }
-
-        /** Tu polecenie czyta prawdziwa powłoka, więc ścieżki ze znakami specjalnymi w '…'. */
-        private fun shell(f: File) = BunRun.path(f, dir)
 
         override fun lines() = ArrayList<String>().apply {
             if (file != null) command()?.let(::add)

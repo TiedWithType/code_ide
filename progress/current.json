@@ -1,7 +1,7 @@
 {
  "last_commit": "fe211af",
  "current_commit": "",
- "progress": 75,
+ "progress": 100,
  "step_1": {
   "desc": "TERMUX 1 – RUN_COMMAND: uprawnienie com.termux.permission.RUN_COMMAND, wykrycie Termuksa i ścieżki folderu SAF, wynik na żywo i zatrzymanie w obecnym oknie Uruchom",
   "done": true,
@@ -15,8 +15,8 @@
   "source": "owner 2026-12-26"
  },
  "step_3": {
-  "desc": "TERMUX 3 – pomoc i test na telefonie właściciela (allow-external-apps włączone); pomoc gotowa i sprawdzona w chmurze, zostały punkty TEL 1–4",
-  "done": false,
+  "desc": "TERMUX 3 – pomoc i test na telefonie właściciela (allow-external-apps włączone); pomoc gotowa i sprawdzona w chmurze, punkty TEL 1–4 potwierdzone na telefonie; audyt: cudzysłowy nazw w poleceniach Termuksa poprawione",
+  "done": true,
   "release": "4.4",
   "source": "owner 2026-12-26"
  },

@@ -94,7 +94,9 @@ class BunRun private constructor(command: String, dir: File) : Run(command, dir)
             return all
         }
 
-        internal fun quote(s: String) = if (s.isNotEmpty() && s.none { it.isWhitespace() || it in "\"'\\" }) s else "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+        /** Jeden argument i dla [split], i dla powłoki Termuksa: nazwy z plików projektu nie mogą dopisać własnego polecenia. */
+        internal fun quote(s: String) = if (SAFE.matches(s)) s else "'" + s.replace("'", "'\\''") + "'"
+        private val SAFE = Regex("[\\p{L}\\p{N}_@%+=:,./-]+")
 
         /** Folder najbliższego package.json od [dir] w górę. */
         fun project(dir: File): File? = generateSequence(dir.absoluteFile) { it.parentFile }.take(MAX_PARENTS).firstOrNull { File(it, "package.json").isFile }
