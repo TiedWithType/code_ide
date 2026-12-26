@@ -10,3 +10,7 @@ Baza: Release v4.3.0. Zakres: `progress/current.json`.
 - Test w chmurze (Revyl, Android 17, Termux 0.118.3 x86_64 z Node.js, bez Buna w Termuksie): punkty 5–7, a z punktów telefonu wstępnie zgoda, `npm install`, serwer, wejście, zatrzymanie i strona HTML z odświeżaniem. APK testowy z commita `3cc3340b`, SHA-256 `b974cda4630bd2ce699f3537fa433fd0fd5eb55bbd69694fb2900710590dab7d`.
 - Punkty 1–4 potwierdzone na telefonie właściciela (2026-12-26).
 - Audyt przed wydaniem: nazwy plików i skryptów ze znakami powłoki (`;`, `$(…)`, `` ` ``) w poleceniach Termuksa trafiają w `'…'` (`BunRun.quote`); wcześniej mogły dopisać własne polecenie. Poprawka po teście na telefonie, sprawdzona testem hosta w prawdziwej powłoce.
+
+## Wydanie
+
+Release `v4.4.0` (commit `b263578`): 616 352 B, SHA-256 `1a55fad1dde461354f5450bb4e9d37bcd99969073f26b6e5c62ae0bd1ef0b0fb`, z `update.json`; sprawdzone `tools/verify_release.sh`. Wyniki testów: `git show v4.4.0:DEVICE_TESTS.psv`.

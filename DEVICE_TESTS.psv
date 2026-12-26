@@ -1,8 +1,1 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
-1|ok|4.4|Uruchom|TEL: plik JS lub TS z folderu Termuksa (dodanego w Plikach): przycisk ▶ w miejscu podglądu; pierwszy raz pytanie o zgodę na polecenia w Termuksie, potem okno „Uruchom” z tytułem pola „Polecenie w Termuksie” i wynikiem
-2|ok|4.4|Termux|TEL: package.json z folderu Termuksa: ▶ otwiera okno z `bun install` albo `bun run dev` (bez Buna: npm, pnpm, yarn), skrypty są pod strzałką, wynik pojawia się na bieżąco, a „Zatrzymaj” kończy też serwer
-3|ok|4.4|Termux|TEL: wiersz wejścia działa dla programu w Termuksie, który czyta z klawiatury; w polu działa też inne polecenie, np. `git status`
-4|ok|4.4|Bun|TEL: strona HTML z pamięci telefonu przy włączonym Bunie: ▶ uruchamia serwer i otwiera przeglądarkę; po zapisie zmian w HTML lub CSS strona odświeża się sama; „Otwórz stronę” wraca do przeglądarki
-5|cl|4.4|Uruchom|package.json z pamięci telefonu przy włączonym Bunie: ▶ zamiast drzewa JSON, w polu gotowe polecenie, np. `run dev`, bez wyniku innego polecenia; nic nie startuje samo
-6|cl|4.4|Uruchom|Bez Buna i poza Termuksem przycisk podglądu działa jak dotąd: HTML w przeglądarce (także z folderów innych aplikacji), package.json jako drzewo
-7|cl|4.4|Pomoc|Pomoc: sekcja „Running code” opisuje strony HTML i projekty w Termuksie

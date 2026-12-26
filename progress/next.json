@@ -1,5 +1,10 @@
 {
- "last_commit": "fe211af",
+ "last_commit": "b263578",
  "current_commit": "",
- "progress": 0
+ "progress": 0,
+ "step_1": {
+  "desc": "TERMUX-STOP – „Zatrzymaj” zaraz po starcie polecenia w Termuksie: STOP może się wykonać, zanim START utworzy proces z CODE_IDE_RUN, i polecenie działa dalej mimo stanu „Zatrzymano” (tools/Termux.kt; wniosek z kodu, nie widziane na urządzeniu)",
+  "done": false,
+  "source": "owner 2026-12-26"
+ }
 }
