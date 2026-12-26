@@ -30,7 +30,7 @@ object FormatAction {
 
     private fun document(a: CodeActivity) = a.compatDocument()
 
-    /** Gdy pasuje kilka, najpierw skrypt (Prettier), potem program (Bun). */
+    /** Gdy pasuje kilka, najpierw skrypt, potem program (Bun). */
     private fun tool(a: CodeActivity, d: Document) = Tools.formatters(a, Tools.language(d, a)).filter { it.runs }.minByOrNull { if (it.tool.program == null) 0 else 1 }
 
     /** Czym sformatuje „Formatuj”: nazwa narzędzia albo null. */

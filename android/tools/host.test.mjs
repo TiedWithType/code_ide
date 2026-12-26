@@ -1,4 +1,4 @@
-// The page of ToolHost (patches/assets/tools/host.html) in Chromium: real tools, broken and hostile scripts. Needs Node with Playwright:
+// The page of ToolHost (patches/assets/tools/host.html) in Chromium: good, broken and hostile scripts. Needs Node with Playwright:
 // node host.test.mjs [host.html]
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -6,10 +6,12 @@ import {createRequire} from 'node:module';
 import path from 'node:path';
 
 const {chromium} = createRequire(import.meta.url)('playwright');
-const HERE = import.meta.dirname, EXTENSIONS = path.join(HERE, '../../extensions/tools');
+const HERE = import.meta.dirname;
 const PAGE = path.resolve(process.argv[2] ?? path.join(HERE, '../4.3/patches/assets/tools/host.html'));
-const HOSTILE = {
+const SCRIPTS = {
     'echo.js': 'let n = 0; tool = {format: r => ({text: r.text, n: ++n})}',
+    'library.js': 'var library = r => JSON.stringify(r)',
+    'tool.js': 'tool = {check: async r => [{start: 0, end: 1, severity: "warning", message: library(r)}]}',
     'loop.js': 'tool = {format() { for (;;); }}',
     'never.js': 'tool = {format: () => new Promise(() => {})}',
     'load.js': 'for (;;);',
@@ -41,7 +43,7 @@ await page.route('**/*', route => {   // the same answers as shouldInterceptRequ
     if (url.origin !== 'https://tools.invalid') return route.abort();
     if (url.pathname === '/') return route.fulfill({contentType: 'text/html', body: fs.readFileSync(PAGE)});
     const [, folder, file] = url.pathname.split('/');
-    const body = folder === 'bad' ? HOSTILE[file] : fs.readFileSync(path.join(EXTENSIONS, folder, 'tools', file));
+    const body = folder === 'bad' ? SCRIPTS[file] : undefined;
     return body === undefined ? route.fulfill({status: 404, body: ''}) : route.fulfill({contentType: 'text/javascript', body});
 });
 await page.goto('https://tools.invalid/');
@@ -79,16 +81,9 @@ try {
     // no way out
     same(ok(await bad('out')), {fetch: 'refused', data: 'refused', script: 'refused', xhr: 'refused', socket: 'refused', window: 'refused'});
     same(asked.filter(u => !u.startsWith('https://tools.invalid/')), []);
-    // the real tools
-    const real = (name, language, method, more) => {
-        const t = JSON.parse(fs.readFileSync(path.join(EXTENSIONS, name, 'manifest.json'), 'utf8')).tools[0];
-        const files = [...t.libraries.filter(l => !l.for || l.for.includes(language)).map(l => l.source), t.source].map(f => `${name}/${f}`);
-        return job(name, files, method, {language, name: 'a', indent: '  ', tabSize: 2, start: 0, end: 0, config: null, lang: 'pl',
-            settings: Object.fromEntries(t.settings.map(s => [s.key, s.default])), ...more}, {limit: 15000});
-    };
-    same(ok(await real('prettier', 'css', 'format', {text: 'a{b:c}'})), {text: 'a {\n  b: c;\n}\n'});
-    same(ok(await real('prettier', 'vue', 'format', {text: '<script>a=1</script>'})), {text: '<script>\na = 1;\n</script>\n'});
-    for (const l of ['javascript', 'typescript']) same(ok(await real('eslint', l, 'check', {text: 'export function f(){ let a = 1; }'})).map(p => p.rule), ['no-unused-vars']);
+    // libraries first, then the tool; every field of the request arrives
+    const request = {text: 'a', language: 'css', name: 'a.css', indent: '  ', tabSize: 2, start: 0, end: 1, settings: {x: ['a'], y: true}, config: {name: '.arc', text: '{}'}, lang: 'pl'};
+    same(ok(await job('two', ['bad/library.js', 'bad/tool.js'], 'check', request)), [{start: 0, end: 1, severity: 'warning', message: JSON.stringify(request)}]);
     same(await page.evaluate(() => answers), id, 'one answer to each job');
     console.log(`OK: ${id} jobs`);
 } finally { await browser.close(); }

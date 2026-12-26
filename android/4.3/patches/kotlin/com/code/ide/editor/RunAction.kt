@@ -61,7 +61,8 @@ object RunAction {
         fun go(start: Boolean) { if (!a.isFinishing) RunActivity.open(a, RunActivity.Target(program, dir, file.takeUnless { scripts }, command, start)) }
         val running = BunRun.current?.takeIf { it.running } ?: return go(!scripts)
         if (running.dir == dir && (scripts || running.command == command)) return go(false)
-        AppUi.confirm(a, AppUi.text(a, "run_busy"), running.command, AppUi.text(a, "run_stop")) {
+        AppUi.confirm(a, AppUi.text(a, "run_busy"), running.command, AppUi.text(a, "run_stop"),
+            other = AppUi.text(a, "base_syntax_show") to { RunActivity.open(a) }) {
             running.stop()
             fun wait() { if (running.running) Ui.main.postDelayed(::wait, 100) else go(!scripts) }
             wait()

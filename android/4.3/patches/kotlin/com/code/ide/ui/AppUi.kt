@@ -133,9 +133,10 @@ object AppUi {
 
     /** Pytanie „tak / Anuluj”; [view] – treść w kartach ([ListRows.dialog]) zamiast [message]; [danger] – przycisk „tak” jako destrukcyjny. */
     fun confirm(c: Context, title: CharSequence?, message: CharSequence?, yes: CharSequence, danger: Boolean = true, view: View? = null,
-                no: CharSequence = text(c, "generic_cancel"), click: () -> Unit): AlertDialog {
+                no: CharSequence = text(c, "generic_cancel"), other: Pair<CharSequence, () -> Unit>? = null, click: () -> Unit): AlertDialog {
         val b = AlertDialog.Builder(c).setTitle(title).setMessage(message).setView(view)
             .setPositiveButton(yes) { _, _ -> click() }.setNegativeButton(no, null)
+        other?.let { (label, go) -> b.setNeutralButton(label) { _, _ -> go() } }
         return show(if (danger) destructive(b, DialogInterface.BUTTON_POSITIVE) else b)
     }
 

@@ -246,6 +246,7 @@ private fun problemTests() {
         listOf(listOf(13 to 18), listOf(10 to 15), listOf(10 to 17), listOf(10 to 13), listOf(), listOf(), listOf(11 to 16), listOf(10 to 15)))
     val some = listOf(p(12, 13, false), p(17, 18), p(33, 34))
     eq("tools: pokazany przy kursorze", listOf(15, 19, 11, 50).map { Problem.shown(some, it, line)?.start }, listOf(17, 17, 12, 17))
+    eq("tools: błąd w linii przed ostrzeżeniem", listOf(29, 23, 26).map { Problem.shown(listOf(p(22, 23), p(22, 23, false, "a"), p(25, 26, false, "b")), it, line)?.rule }, listOf(null, null, "b"))
     fun caret(marked: String, new: String) = Formatted.caret(marked.replace("|", ""), new, marked.indexOf('|')).let { new.substring(0, it) + "|" + new.substring(it) }
     val new = "foo(a, b);\nbar();\n"
     eq("tools: kursor po formatowaniu", listOf("fo|o( a,b )", "foo|( a,b )", "foo(| a,b )", "foo( a,|b )", "foo( a,b )|", "|foo( a,b )", "foo( a,b );\n\n|bar( )", "foo( a,b );bar(| )").map { caret(it + if ("bar" in it) "" else "\nbar( )", new) },

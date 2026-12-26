@@ -25,7 +25,7 @@ class Problem(var start: Int, var end: Int, val error: Boolean, val message: Str
 
         /**
          * Wyniki kilku narzędzi razem, od początku pliku. Błąd składni (bez reguły) zgłasza zwykle każde z nich: w jednej linii zostaje pierwszy;
-         * ta sama reguła w tym samym miejscu (ESLint i Bun) – raz.
+         * ta sama reguła w tym samym miejscu z dwóch narzędzi – raz.
          * [line] – numer linii dla miejsca w tekście.
          */
         fun merge(all: List<List<Problem>>, line: (Int) -> Int): List<Problem> {
@@ -48,11 +48,13 @@ class Problem(var start: Int, var end: Int, val error: Boolean, val message: Str
             }
         }
 
-        /** Który pokazać przy kursorze: w jego linii (najbliższy za kursorem), poza nią pierwszy błąd, bez błędów pierwszy. */
+        /** Który pokazać przy kursorze: pod nim, potem w jego linii (błąd przed ostrzeżeniem, najbliższy za kursorem), poza nią pierwszy błąd, bez błędów pierwszy. */
         fun shown(list: List<Problem>, cursor: Int, line: (Int) -> Int): Problem? {
             val here = line(cursor)
             val own = list.filter { line(it.start) == here }
-            return own.firstOrNull { it.end >= cursor } ?: own.lastOrNull() ?: list.firstOrNull { it.error } ?: list.firstOrNull()
+            own.filter { cursor in it.start..it.end }.minByOrNull { !it.error }?.let { return it }
+            val first = own.filter { it.error }.ifEmpty { own }
+            return first.firstOrNull { it.end >= cursor } ?: first.lastOrNull() ?: list.firstOrNull { it.error } ?: list.firstOrNull()
         }
     }
 }

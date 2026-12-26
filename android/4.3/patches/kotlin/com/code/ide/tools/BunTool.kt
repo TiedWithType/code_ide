@@ -176,7 +176,7 @@ object BunTool {
         for (f in found.take(Problem.MAX)) put(JSONObject().put("start", f.start).put("end", f.end).put("severity", if (f.error) "error" else "warning").put("message", f.message).put("rule", f.rule))
     }
 
-    /** Prawie na pewno pomyłka; inne reguły dają ostrzeżenie (jak w android/tools/src/eslint.ts). */
+    /** Prawie na pewno pomyłka; inne reguły dają ostrzeżenie. */
     private val ERRORS = setOf("constructor-super", "getter-return", "no-const-assign", "no-dupe-args", "no-dupe-class-members", "no-dupe-keys", "no-func-assign", "no-import-assign",
         "no-invalid-regexp", "no-obj-calls", "no-redeclare", "no-setter-return", "no-this-before-super", "no-undef", "no-unsafe-optional-chaining", "use-isnan", "valid-typeof")
     /** To samo dokładniej sprawdzają typy. */

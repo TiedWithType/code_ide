@@ -6,12 +6,15 @@
 5|ok|4.3|Bun|Po „Anuluj” w trakcie pobierania ponowna instalacja Buna kończy od miejsca przerwania
 6|ok|4.3|Bun|TEL: Plik .ts i .js z folderu telefonu: błędy typów i reguł Buna po polsku w edytorze i w oknie problemów, import z drugiego pliku bez fałszywego błędu; podczas pisania nie widać spowolnienia
 7|ok|4.3|Bun|Ustawienia → Narzędzia → Bun: przełącznik, typy, reguły, wcięcie, szerokość, ustawienia projektu i „Sprawdź działanie”
-8|cl|4.3|Bun|Formatuj z Bunem (Prettier wyłączony lub niezainstalowany): cały plik, zaznaczenie i błąd składni z miejscem; przy włączonym Prettierze formatuje Prettier
-9|n|4.3|Bun|Niezapisany plik ze składnią TypeScript: `const b: number = 'string'` pokazuje błąd typu, a `const name` i `await` poza funkcją nie
+8|cl|4.3|Bun|Formatuj z Bunem: cały plik, zaznaczenie i błąd składni z miejscem
+9|cl|4.3|Bun|Niezapisany plik ze składnią TypeScript: `const b: number = 'string'` pokazuje błąd typu, a `const name` i `await` poza funkcją nie
 10|cl|4.3|Uruchom|Plik .ts lub .js: przycisk ▶ w nagłówku (zamiast podglądu), pozycja „Uruchom” w menu ⋯ i Ctrl+Shift+R; wynik, błąd i czas na ekranie, Kopiuj wynik; niezapisany plik też się uruchamia
-11|n|4.3|Uruchom|Serwer (`Bun.serve`) i pętla bez końca: „Zatrzymaj” kończy, wyjście z ekranu zostawia działające polecenie z komunikatem „Nadal działa”, adres w wyniku otwiera przeglądarkę
+11|cl|4.3|Uruchom|Serwer (`Bun.serve`) i pętla bez końca: „Zatrzymaj” kończy, wyjście z ekranu zostawia działające polecenie z komunikatem „Nadal działa”, adres w wyniku otwiera przeglądarkę
 12|cl|4.3|Uruchom|Program czytający wejście (`prompt()`): tekst z pola „Wejście programu” do niego trafia
 13|cl|4.3|Uruchom|Lista przy przycisku: build, test, install i skrypty z package.json; skrypt wołający polecenie z node_modules/.bin i `x cowsay hej` działają
 14|n|4.3|Uruchom|TEL: To samo w projekcie z folderu telefonu (nie z pamięci aplikacji): run, install i skrypt z package.json
 15|cl|4.3|Podpowiedzi|Po kropce w pliku .ts/.js (Bun włączony) rząd nad klawiaturą pokazuje pola i metody: `ctx.` przy `ctx: ClassDecoratorContext` daje addInitializer(), kind, metadata, name; kolejne litery zawężają, Tab i dotknięcie wstawiają nazwę; w komentarzu nic
 16|n|4.3|Podpowiedzi|TEL: To samo w projekcie: typ z paczki w node_modules i import przez `paths` z tsconfig.json, także w niedokończonej linii (`if (x.`); Ustawienia → Edytor → „Pola i metody z typów” wyłącza (pozycja tylko z zainstalowanym Bunem)
+17|n|4.3|Uruchom|Działające polecenie po wyjściu z ekranu: ponowne „Uruchom” dla innego pliku pokazuje okno z „Pokaż” (wraca do wyjścia polecenia), „Anuluj” i „Zatrzymaj”
+18|n|4.3|Bun|Gdy w wierszu jest błąd i ostrzeżenie, karta u dołu pokazuje najpierw błąd
+19|n|4.3|Rozszerzenia|W „Przeglądaj rozszerzenia” nie ma Prettiera i ESLint; formatowanie i problemy bez Buna podpowiadają rozszerzenie Bun
