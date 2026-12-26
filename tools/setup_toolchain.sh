@@ -79,6 +79,8 @@ cat > "$T/env.sh" <<EOF
 export PATH="$T/bin:\$PATH"
 export BT="$T/bt35" ANDROID_JAR="$T/android-37/android.jar" R8_JAR="$T/dl/r8.jar"
 export KOTLINC="$T/kotlinc/bin/kotlinc" KOTLIN_STDLIB="$T/kotlinc/lib/kotlin-stdlib.jar"
+# domyślne 512 MB kotlinc nie wystarcza aplikacji od 4.3 (OutOfMemoryError w CI)
+export JAVA_OPTS="\${JAVA_OPTS:--Xmx2g}"
 export JSON_JAR="$T/dl/json.jar" JEDIT_JAR="$T/jedit/jedit.jar" D2J="$T/d2j"
 EOF
 # lokalnie kotlinc i R8 w rozgrzanej JVM (tools/warm): kompilacja aplikacji ok. 17 s zamiast 77 s; CI zawsze w świeżej JVM
