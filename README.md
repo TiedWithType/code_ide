@@ -234,6 +234,10 @@ For an update change the files, raise `version` in the manifest, run `sign.py` a
 How the app checks a repository, branches and other addresses, limits: [extensions/README.md](extensions/README.md#your-own-repository).
 
 ### What's new
+#### 4.4 “Letterpress”
+- **Web pages** – with the **Bun** extension the header button starts a server for an HTML file and opens it in the browser; the page refreshes after every save.
+- **package.json** – the same button opens the scripts of the project, starting with `install`, `dev` or `start`.
+
 #### 4.3 “Letterpress”
 - **Bun** – a new extension with a JavaScript and TypeScript runtime (64-bit ARMv8.1, 74 MB to download). It replaces the **Prettier** and **ESLint** extensions; installed copies keep working without updates.
 - **Type checking** – type errors and mistakes in TypeScript and JavaScript are underlined while you type, with `tsconfig.json` and packages of the project.
@@ -555,6 +559,10 @@ Aktualizacja: zmień pliki, podnieś `version` w manifeście, ponownie uruchom `
 Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extensions/README.md](extensions/README.md#własne-repozytorium).
 
 ### Co nowego
+#### 4.4 „Letterpress”
+- **Strony HTML** – z rozszerzeniem **Bun** przycisk w nagłówku uruchamia serwer dla pliku HTML i otwiera go w przeglądarce; strona odświeża się po każdym zapisie.
+- **package.json** – ten sam przycisk otwiera skrypty projektu, zaczynając od `install`, `dev` albo `start`.
+
 #### 4.3 „Letterpress”
 - **Bun** – nowe rozszerzenie ze środowiskiem uruchomieniowym JavaScript i TypeScript (64-bitowy ARMv8.1, 74 MB do pobrania). Zastępuje rozszerzenia **Prettier** i **ESLint**; zainstalowane kopie działają dalej, ale bez aktualizacji.
 - **Sprawdzanie typów** – błędy typów i pomyłki w TypeScripcie i JavaScripcie są podkreślane podczas pisania, z uwzględnieniem `tsconfig.json` i paczek projektu.

@@ -3,19 +3,13 @@
  "current_commit": "",
  "progress": 0,
  "step_1": {
-  "desc": "TERMUX 1 – RUN_COMMAND: uprawnienie com.termux.permission.RUN_COMMAND, wykrycie Termuksa i ścieżki folderu SAF, wynik na żywo i zatrzymanie w obecnym oknie Uruchom",
+  "desc": "RUN-HTML – z Bunem przycisk podglądu uruchamia stronę HTML (serwer z odświeżaniem, przeglądarka) i package.json (skrypty, install); kod gotowy, do sprawdzenia punkty 1, 2, 4 i 5",
   "done": false,
   "release": "4.4",
   "source": "owner 2026-12-26"
  },
  "step_2": {
-  "desc": "TERMUX 2 – Uruchom dla package.json, JS i TS w folderze Termuksa: lista skryptów i install, wybór menedżera paczek po pliku blokady; komunikat zamiast mylącego, gdy pliku nie da się uruchomić (zgłoszenie właściciela 2026-12-26)",
-  "done": false,
-  "release": "4.4",
-  "source": "owner 2026-12-26"
- },
- "step_3": {
-  "desc": "TERMUX 3 – pomoc i test na telefonie właściciela (allow-external-apps włączone)",
+  "desc": "SAF-HTML – podgląd HTML z folderów innych aplikacji otwiera się w przeglądarce; kod gotowy, do sprawdzenia punkty 3 i 4",
   "done": false,
   "release": "4.4",
   "source": "owner 2026-12-26"

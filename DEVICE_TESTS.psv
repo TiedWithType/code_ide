@@ -1,1 +1,6 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
+1|n|4.4|Bun|TEL: strona HTML z pamięci telefonu przy włączonym Bunie: ▶ uruchamia serwer i otwiera przeglądarkę; po zapisie zmian w HTML lub CSS strona odświeża się sama; „Otwórz stronę” wraca do przeglądarki
+2|n|4.4|Uruchom|package.json z pamięci telefonu przy włączonym Bunie: ▶ zamiast drzewa JSON, w polu gotowe polecenie, np. `run dev`, bez wyniku innego polecenia; nic nie startuje samo
+3|n|4.4|Uruchom|Bez Buna przycisk podglądu działa jak dotąd: HTML w przeglądarce (także z folderów innych aplikacji), package.json jako drzewo
+4|n|4.4|Uruchom|Przy włączonym Bunie strona HTML z folderu innej aplikacji: przycisk podglądu otwiera ją w przeglądarce, a Ctrl+Shift+R pokazuje komunikat, że można uruchamiać tylko foldery z pamięci telefonu
+5|n|4.4|Pomoc|Pomoc: sekcja „Running code” opisuje strony HTML i package.json, bez Termuksa
