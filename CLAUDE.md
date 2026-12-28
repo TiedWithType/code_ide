@@ -65,7 +65,7 @@ Build — only on request (or when collected fixes are ready for a phone test):
 
 Release (stable): `main`; the build, tag and Release are made by `.github/workflows/release.yml` (cloud sessions get 403 on the Release API). Check that all release goals and device tests are complete, `android/<version>/RELEASE_NOTES.md` exists, then use `tools/verify_release.sh` and the read-only `release-auditor`.
 
-Stable only (VERSIONING.md): no prerelease/daily channel and no release cooldown. Builds in the repo (`build.yml`), not in the session.
+Stable only (VERSIONING.md): no prerelease/daily channel and no release cooldown. Release builds in the repo (`build.yml`); test APKs are built and signed locally with the owner's key files (faster).
 
 Audit: skill `audit` (`.claude/skills/audit/SKILL.md`) when asked for „audyt”; newest `android/` version; report in the
 scratchpad (sent as a file) and findings tracked in `progress/current.json`.

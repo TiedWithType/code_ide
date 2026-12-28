@@ -2,5 +2,9 @@
  "step_11": {
   "desc": "BUF4: pliki > 1 MiB – wczytanie i układ TextView poza wątkiem UI (DynamicLayout dla 10 MB/328 tys. linii blokuje UI, test 2026-12-19), potem podnieść LargeFileGuard.HARD_CAP; rdzeń BUF3 (bez kopii, przyrostowy LineIndex, spill) gotowy — przeniesione do propozycji 2026-12-20 (nadzorca: wysokie ryzyko, wymaga testu urządzenia, nie jest konieczne dla 2.3.0)",
   "done": false
+ },
+ "step_12": {
+  "desc": "SIZE: R8 bez -dontobfuscate (ok. 10 KB mniej; audyt 4.4) – potrzebna mapa przy wydaniu, reguły dla metod wołanych z JS i pełny test na telefonie; najwcześniej 4.5",
+  "done": false
  }
 }

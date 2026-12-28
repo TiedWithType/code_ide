@@ -83,3 +83,7 @@
 2026-12-26|76609d7b|a04a677c|code-auditor|claude-sonnet-5-6|Audyt A bezpieczeństwo 4.3|17|104127|474024|14449|0.4522|0.9044|sonnet zamiast opus; limit 25 kroków
 2026-12-26|76609d7b|acf92534|code-auditor|claude-sonnet-5-6|Audyt B+C porządek i optymalizacja|24|82873|570484|13749|0.4017|0.8034|sonnet zamiast opus; limit 25 kroków
 2026-12-26|76609d7b|a38105cd|code-auditor|claude-sonnet-5-6|Audyt D wydanie i CI|12|57092|199907|5609|0.2188|0.4376|sonnet zamiast opus; limit 25 kroków
+2026-12-28|3bf94dc4|a261a146|model-supervisor|claude-sonnet-5-6|Audyt 4.4: nadzorca z subagentami|1|33209|27212|3059|0.1163|0.2327|
+2026-12-28|3bf94dc4|ae48776d|code-auditor|claude-sonnet-5-6|Audyt A: kod operacji na plikach|14|98349|303048|14883|0.4250|0.8500|
+2026-12-28|3bf94dc4|acd332d9|code-auditor|claude-sonnet-5-6|Audyt B: rozmiar APK|16|44119|320984|14094|0.2833|0.5667|
+2026-12-28|3bf94dc4|a5341135|claude|claude-haiku-5-5|Próba agenta token-optimizer|6|80082|146759|5386|0.0142|0.5375|
