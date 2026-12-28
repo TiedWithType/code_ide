@@ -34,7 +34,7 @@ Use `CODE_MAP.psv` to pick files.
 - Size, when both APKs exist: `sh tools/size_report.sh OUT.apk "$W/prev/Code.IDE.apk" | tail -n 40`.
 - Decompile the previous Release with apktool into `"$W/prev-src"` for manifest and resource checks; never read whole smali.
 
-## 2. Subagents (one message, at most 3 `code-auditor`, Sonnet 5.5, effort medium)
+## 2. Subagents (one message, at most 3 `code-auditor`, Sonnet, effort medium)
 
 Chosen split: **A** | **B+C** | **D**. Brief each with: version `$V`, scope paths, criteria below, the done/open/rejected
 rows from step 0, and: read-only; no edits, no commits, no `build.sh`, no `check_apk.sh`, no `gh` write calls; `grep -n`
@@ -95,4 +95,4 @@ Append to `.claude/supervisor/STATS.psv` only rows whose `agent_id` is not there
 - No build unless asked; one build per batch. No commit, push, tag or Release.
 - No subagent for a question one grep answers. Subagents start cold; keep briefs short.
 - Filter long output (`| tail`, `grep -n`). Scratchpad only for working files.
-- Recommended run: main session Opus 5.5 effort high (verification of security findings); subagents Sonnet 5.5 effort medium.
+- Recommended run: main session Opus effort high (verification of security findings); subagents Sonnet effort medium.

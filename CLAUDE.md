@@ -89,10 +89,11 @@ scratchpad (sent as a file) and findings tracked in `progress/current.json`.
 - Context: compact at ~300K tokens (`/compact`; auto-compact: env `CLAUDE_CODE_AUTO_COMPACT_WINDOW=300000` in `.claude/settings.json`). Check with `python3 -I tools/agent_log.py --context`; when ≥ 300K, ask the user to `/compact`. Real before/after token numbers: `agent_log.py --compare` (`.claude/supervisor/EPOCHS.psv`).
 - Repo agents (`.claude/agents/`): `code-locator` (Haiku) before a broad grep or reading a large file – returns file:line
   instead of search output; `code-auditor` (Sonnet) for an audit/review of a named scope; `release-auditor` after a Release.
+- Token use: skill `token-optimizer` (Haiku subagent of the same name; `agent_log.py --waste` = what fills the context).
 - Before a large or critical task (redesign, audit, many files, release), ask the `model-supervisor` agent
   (`.claude/agents/model-supervisor.md`, Haiku, cheap): model/effort for the session and subagents, token and cost
   estimate, tightened prompt. Switch the model (`/model`) only on its clear recommendation; small edits skip it.
-  It may delegate read-only analysis to subagents or use skills (listed under `Delegacje` in its answer); review
-  what it and its subagents did with the `agent-log` skill (`python3 -I tools/agent_log.py --agent model-supervisor`).
+  It cannot start subagents: it returns ready briefs (`Zlecenia`) and the main session starts them; review runs with the `agent-log` skill
+  (`python3 -I tools/agent_log.py`).
   The supervisor also oversees the subagents (audit, tuning, cost statistics with vs without optimisation in
   `.claude/supervisor/STATS.psv`, skills); it writes only under `.claude/agents|skills|supervisor/`.

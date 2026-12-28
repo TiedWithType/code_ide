@@ -13,6 +13,7 @@ Niczego nie zapisuje.
   python3 -I tools/agent_log.py --compare [E1]   # przed/po: liczby z transkryptów przed i po epoce z .claude/supervisor/EPOCHS.psv (domyślnie ostatnia)
   python3 -I tools/agent_log.py --overhead       # stały koszt kontekstu: CLAUDE.md, RULES.md, opisy agentów i skilli (tokeny na każde wywołanie)
   python3 -I tools/agent_log.py --context        # rozmiar kontekstu przy ostatnim wywołaniu rozmowy głównej (próg /compact: 300K)
+  python3 -I tools/agent_log.py --waste [N]      # co zapełnia kontekst rozmowy głównej: największe wyniki narzędzi (tokeny × kolejne wywołania), sumy wg narzędzia, powtórzone odczyty
   python3 -I tools/agent_log.py --snapshot       # zapis dziennych sum sesji głównej do .claude/supervisor/USAGE.psv (idempotentnie)
 """
 import argparse
@@ -277,6 +278,51 @@ def cmd_overhead(pr):
     print(f'\nStały narzut repo w każdym wywołaniu (CLAUDE.md + opisy) ≈ {int(fixed / CPT)} tokenów; RULES.md czytany raz na sesję.')
 
 
+def cmd_waste(jsonl, pr, top):
+    """Wynik narzędzia zostaje w kontekście do streszczenia, więc płaci się za niego w każdym kolejnym wywołaniu (odczyt cache)."""
+    calls, uses, res, compacts, seen = [], {}, [], [], set()
+    for l in jsonl.open(encoding='utf-8', errors='replace'):
+        try:
+            d = json.loads(l)
+        except ValueError:
+            continue
+        ts = d.get('timestamp') or ''
+        if d.get('isCompactSummary') or d.get('subtype') == 'compact_boundary':
+            compacts.append(ts)
+        m = d.get('message') or {}
+        if d.get('type') == 'assistant' and m.get('usage') and m.get('id') not in seen:
+            seen.add(m.get('id')); calls.append((ts, m.get('model') or '?'))
+        for x in m.get('content') if isinstance(m.get('content'), list) else []:
+            if x.get('type') == 'tool_use':
+                uses[x['id']] = (x.get('name'), x.get('input') or {})
+            elif x.get('type') == 'tool_result':
+                b = x.get('content')
+                n = sum(len(y.get('text', '')) for y in b if isinstance(y, dict)) if isinstance(b, list) else len(b or '')
+                res.append((ts, x.get('tool_use_id'), n))
+    rows, by, reads = [], {}, {}
+    for ts, uid, n in res:
+        name, inp = uses.get(uid, ('?', {}))
+        end = next((c for c in compacts if c > ts), '~')
+        after = [m for t, m in calls if ts < t < end]
+        tok = int(n / CPT)
+        usd = sum(tok * pr[m][2] / 1e6 for m in after if m in pr)
+        what = inp.get('description') or inp.get('file_path') or short(inp, 90)
+        rows.append((tok * len(after), tok, len(after), usd, name, short(what, 90)))
+        k = by.setdefault(name, [0, 0, 0, 0.0]); k[0] += 1; k[1] += tok; k[2] += tok * len(after); k[3] += usd
+        if name == 'Read':
+            key = (inp.get('file_path'), inp.get('offset'), inp.get('limit')); reads[key] = reads.get(key, 0) + 1
+    print(f'Kontekst rozmowy głównej: {len(calls)} wywołań, streszczeń {len(compacts)} (tokeny wyników ≈ znaki/{CPT}; koszt = sam odczyt cache)\n')
+    print('wg narzędzia:')
+    for name, (n, tok, carry, usd) in sorted(by.items(), key=lambda x: -x[1][2])[:8]:
+        print(f'  {name:34} wyników {n:>4}  tokenów {tok:>7}  × kolejne wywołania {carry:>10}  ${usd:.2f}')
+    print('\nnajdroższe wyniki:')
+    for carry, tok, k, usd, name, what in sorted(rows, reverse=True)[:top]:
+        print(f'  {tok:>6} tok × {k:>4} = {carry:>9}  ${usd:.3f}  {name}: {what}')
+    again = [(n, k) for k, n in reads.items() if n > 1]
+    if again:
+        print('\npowtórzone odczyty: ' + ', '.join(f'{Path(k[0] or "?").name} ×{n}' for n, k in sorted(again, key=lambda x: -x[0])[:8]))
+
+
 def cmd_snapshot(sess, jsonl, pr):
     out = SUP / 'USAGE.psv'
     head = ('#USAGE v1|dzienne sumy REALNYCH tokenów sesji głównej z transkryptu (bez subagentów); `agent_log.py --snapshot` zastępuje wiersze tej sesji; '
@@ -305,20 +351,20 @@ def main():
     ap.add_argument('--compare', nargs='?', const='', metavar='EPOKA', help='przed/po epoce z EPOCHS.psv (domyślnie ostatnia)')
     ap.add_argument('--overhead', action='store_true', help='stały koszt kontekstu: CLAUDE.md, opisy agentów i skilli')
     ap.add_argument('--context', action='store_true', help='kontekst przy ostatnim wywołaniu rozmowy głównej')
+    ap.add_argument('--waste', nargs='?', const=12, type=int, metavar='N', help='największe wyniki narzędzi w kontekście rozmowy głównej')
     ap.add_argument('--snapshot', action='store_true', help='zapis dziennych sum sesji do .claude/supervisor/USAGE.psv')
     a = ap.parse_args()
 
     proj = project_dir()
     if not proj:
         sys.exit('brak katalogu projektu w ~/.claude/projects')
-    sessions = sorted((p for p in proj.iterdir() if p.is_dir() and (p / 'subagents').is_dir()),
-                      key=lambda p: (p / 'subagents').stat().st_mtime)
+    sessions = sorted((f.with_suffix('') for f in proj.glob('*.jsonl')), key=lambda p: p.with_name(p.name + '.jsonl').stat().st_mtime)
     if a.sessions:
         for s in sessions:
             print(s.name, len(list((s / 'subagents').glob('agent-*.jsonl'))), 'agentów')
         return
     if not sessions:
-        print('Brak subagentów w tym projekcie.')
+        print('Brak sesji w tym projekcie.')
         return
     sess = next((s for s in sessions if s.name.startswith(a.session)), None) if a.session else sessions[-1]
     if not sess:
@@ -329,6 +375,9 @@ def main():
         c = calls_of(jsonl)[-1]
         n = c[2] + c[3] + c[4]
         print(f'kontekst ostatniego wywołania ({c[1]}, {c[0][:19]}): {n} tokenów' + ('  >= 300K: czas na /compact' if n >= 300000 else ''))
+        return
+    if a.waste is not None:
+        cmd_waste(jsonl, pr, a.waste)
         return
     if a.overhead:
         cmd_overhead(pr)

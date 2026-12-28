@@ -1,6 +1,6 @@
 ---
 name: release-auditor
-description: Read-only audit of one published Code IDE release (GitHub Release, tag, APK asset) against the facts in the repo (main, docs, state files). Run after the owner publishes a Release, with the version and, if known, the expected APK SHA-256 and the release-notes file. Reports OK/BŁĄD/UWAGA in Polish. Never edits, commits, pushes, tags or builds.
+description: Read-only audit of one published Code IDE Release (tag, APK asset, notes) against repo facts. Run after a Release with its version (and expected SHA-256). Reports OK/BŁĄD/UWAGA in Polish.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---

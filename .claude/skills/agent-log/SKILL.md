@@ -1,6 +1,6 @@
 ---
 name: agent-log
-description: Show what model-supervisor and its subagents did (agent tree, tool calls, errors, answers). Use on "co robił nadzorca", "pokaż działania agentów", "/agent-log".
+description: Show what the subagents of this session did (agent tree, tool calls, errors, answers). Use on "co robił nadzorca", "pokaż działania agentów", "/agent-log".
 ---
 
 # Podgląd działań nadzorcy i subagentów
@@ -10,7 +10,7 @@ Read-only. Source: the transcripts Claude Code keeps in `~/.claude/projects/<pro
 1. Run from the repo root and pick the mode from the user's words (default: the whole tree of the current session):
    ```sh
    python3 -I tools/agent_log.py                           # all agents in this session, tree + steps in short
-   python3 -I tools/agent_log.py --agent model-supervisor  # the supervisor and everything it delegated
+   python3 -I tools/agent_log.py --agent model-supervisor  # only the supervisor
    python3 -I tools/agent_log.py --last 3                  # 3 latest top-level agents
    python3 -I tools/agent_log.py --full <id>               # one agent: brief, every tool call/result, answer
    python3 -I tools/agent_log.py --stats                   # tokens and cost per agent: actual vs without optimisation (estimate)

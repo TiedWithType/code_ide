@@ -1,6 +1,6 @@
 ---
 name: code-locator
-description: Read-only lookup in the Code IDE repo. Finds where a class, smali method, string, PSV fact, syntax mode or test lives and returns file:line references with short excerpts. Call before a broad grep or before reading a large file in the main session, so search output does not fill the main context. Never edits, commits or builds.
+description: Read-only lookup in Code IDE: where a class, method, text, mode, fact or test lives, as file:line with short excerpts. Use before a broad grep or reading a large file.
 tools: Read, Grep, Glob, Bash
 model: haiku
 ---
