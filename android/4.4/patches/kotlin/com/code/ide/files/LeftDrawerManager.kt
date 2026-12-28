@@ -1,6 +1,7 @@
 package com.code.ide.files
 
 import android.content.Context
+import android.os.Parcelable
 import android.widget.ImageView
 import com.code.ide.fs.implementation.FSElement
 import com.code.ide.fs.implementation.FSFile
@@ -37,16 +38,24 @@ class LeftDrawerManager(private val context: Context, private val list: RefreshL
                 else -> {}
             }
         }
+        list.setOnItemLongClickListener { _, row, position, _ ->
+            val a = context as? com.code.ide.CodeActivity
+            val fs = fileSystem
+            val at = folder
+            val item = list.adapter.getItem(position) as? FSElement
+            a != null && fs != null && at != null && item != null &&
+                FileOps(a, a, fs, at, item, false) { if (fileSystem === fs) changeFolder(folder, list.onSaveInstanceState()) }.menu(row)
+        }
         list.setOnRefreshListener { changeFolder(folder) }
         homeUp.setOnClickListener { changeFolder(fileSystem?.getDefaultFolder()) }
     }
 
-    private fun changeFolder(target: FSFolder?) {
+    private fun changeFolder(target: FSFolder?, place: Parcelable? = null) {
         val fs = fileSystem ?: return
         val f = target ?: return
         folder = f
         list.prepareForRefresh()
-        lister.list(fs, f, { files -> list.adapter = FileAdapter(context, files); list.onRefreshComplete() },
+        lister.list(fs, f, { files -> list.adapter = FileAdapter(context, files); place?.let(list::onRestoreInstanceState); list.onRefreshComplete() },
             { list.onRefreshComplete() })
     }
 

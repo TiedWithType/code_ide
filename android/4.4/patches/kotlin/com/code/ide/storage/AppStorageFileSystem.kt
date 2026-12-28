@@ -63,6 +63,14 @@ class AppStorageFileSystem(root: File) : LocalFileSystem() {
         super.upload(context, file, listener)
     }
 
+    override fun delete(context: Context, item: FSElement): Boolean = movable(item) && super.delete(context, item)
+
+    override fun place(item: FSElement, to: File, move: Boolean): FSElement? =
+        if (movable(item) && allowed(to)) super.place(item, to, move) else null
+
+    /** Plik użytkownika: nie wewnętrzny i nie sam katalog `files`. */
+    private fun movable(item: FSElement): Boolean = File(item.getPath()).let { allowed(it) && it.canonicalPath != root.canonicalPath }
+
     private fun guard(file: FSFile) {
         if (!allowed(File(file.getPath()))) throw FSException("Outside app storage", FSException.REASON.UNKNOWN)
     }

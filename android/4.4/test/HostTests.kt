@@ -1036,6 +1036,41 @@ fun appStorageHidden() {
             ".hidden", "themes/.x", "a/.git/config")) check("ukryte: $p", h(p))
     for (p in listOf("", "themes", "themes/1.json", "syntax-custom/catalog.json", "notatki.txt", "dir/x.tmp", "fontsy", "state2"))
         check("widoczne: $p", !h(p))
+    // FILE-DEL: usuwanie plików i folderów
+    val uf = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null) as sun.misc.Unsafe
+    val ctx = uf.allocateInstance(android.content.ContextWrapper::class.java) as android.content.Context
+    val root = java.nio.file.Files.createTempDirectory("files").toFile()
+    val outside = java.nio.file.Files.createTempDirectory("out").toFile()
+    fun mk(d: java.io.File, p: String) = java.io.File(d, p).apply { parentFile.mkdirs(); writeText("x") }
+    fun file(f: java.io.File) = com.code.ide.fs.implementation.local.LocalFile(f)
+    fun dir(f: java.io.File, name: String? = null) = com.code.ide.fs.implementation.local.LocalFolder(f, name)
+    val a = mk(root, "kod/a.txt"); val b = mk(root, "kod/sub/.git/b"); val near = mk(root, "kod2/c"); val tabs = mk(root, "tabs.dat"); val keep = mk(outside, "keep")
+    java.nio.file.Files.createSymbolicLink(java.io.File(root, "kod/link").toPath(), outside.toPath())
+    val app = com.code.ide.storage.AppStorageFileSystem(root); val local = com.code.ide.fs.implementation.local.LocalFileSystem()
+    val kod = dir(java.io.File(root, "kod"))
+    check("folder obejmuje plik w podfolderze", local.covers(kod, file(b)) && local.covers(file(a), file(a)))
+    check("nie obejmuje sąsiada ani innego systemu plików", !local.covers(kod, file(near)) && !local.covers(file(a), file(b)) && !app.covers(kod, file(b)))
+    // FILE-OPS: zmiana nazwy, przenoszenie, kopia – bez nadpisywania i bez wychodzenia z pamięci aplikacji
+    fun taken(f: () -> Any?) = try { f(); false } catch (e: java.nio.file.FileAlreadyExistsException) { true }
+    fun at(p: String) = java.io.File(root, p)
+    val F = com.code.ide.fs.implementation.FileSystem
+    eq("wolna nazwa", listOf("a.txt" to false, "v1.2" to true, ".env" to false).map { (n, d) -> F.freeName(n, d) { it == n } }, listOf("a (1).txt", "v1.2 (1)", ".env (1)"))
+    eq("kopia w tym samym folderze", app.transfer(ctx, file(a), kod, false)?.getName(), "a (1).txt")
+    eq("kopia folderu z zawartością", app.transfer(ctx, kod, dir(at("kod2")), false)?.getPath(), at("kod2/kod").path)
+    check("kopia ma pliki, źródło zostaje", at("kod2/kod/sub/.git/b").exists() && b.exists() && java.nio.file.Files.isSymbolicLink(at("kod2/kod/link").toPath()))
+    check("zajęta nazwa: nic nie nadpisane", taken { app.transfer(ctx, kod, dir(at("kod2")), true) } && taken { app.rename(ctx, file(a), "a (1).txt") } && a.exists())
+    check("folder nie trafia do siebie", app.transfer(ctx, kod, dir(at("kod/sub")), true) == null && app.transfer(ctx, kod, kod, false) == null)
+    check("niedozwolone nazwy i pliki wewnętrzne", listOf("../x", "", "..", "a/b", ".x").all { app.rename(ctx, file(a), it) == null }
+        && app.rename(ctx, file(tabs), "x") == null && app.transfer(ctx, file(a), dir(outside), true) == null && a.exists() && tabs.exists())
+    eq("zmiana nazwy", app.rename(ctx, file(a), "z.txt")?.getPath(), at("kod/z.txt").path)
+    check("przeniesienie tam i z powrotem", app.transfer(ctx, file(at("kod/z.txt")), dir(root), true) != null && !at("kod/z.txt").exists()
+        && app.transfer(ctx, file(at("z.txt")), kod, true) != null && app.rename(ctx, file(at("kod/z.txt")), "a.txt") != null && a.readText() == "x")
+    check("„..” nie jest usuwane", !local.delete(ctx, dir(java.io.File(root, "kod"), "..")) && a.exists())
+    check("pamięć aplikacji: bez katalogu głównego, wewnętrznych i spoza", !app.delete(ctx, dir(root)) && !app.delete(ctx, file(tabs)) && !app.delete(ctx, file(keep)))
+    check("usunięty plik", app.delete(ctx, file(a)) && !a.exists() && b.exists())
+    check("usunięty folder z zawartością", app.delete(ctx, kod) && !java.io.File(root, "kod").exists())
+    check("sąsiad, plik wewnętrzny i cel dowiązania zostają", near.exists() && tabs.exists() && keep.exists())
+    root.deleteRecursively(); outside.deleteRecursively()
 }
 
 /** STOR3: czyszczenie pamięci podręcznej – kopie z kart i pobierana aktualizacja zostają. */

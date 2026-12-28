@@ -8,6 +8,7 @@
 
 - **Web pages** – with the **Bun** extension the header button starts a server for an HTML file and opens it in the browser; the page refreshes after every save.
 - **package.json** – the same button opens the scripts of the project, starting with `install`, `dev` or `start`.
+- **Files and folders** – press and hold an item in the file list (side drawer, **Open**, **Save as**) to rename, move, copy or delete it.
 
 ### Changed
 
@@ -23,6 +24,7 @@
 
 - **Strony HTML** – z rozszerzeniem **Bun** przycisk w nagłówku uruchamia serwer dla pliku HTML i otwiera go w przeglądarce; strona odświeża się po każdym zapisie.
 - **package.json** – ten sam przycisk otwiera skrypty projektu, zaczynając od `install`, `dev` albo `start`.
+- **Pliki i foldery** – przytrzymaj pozycję na liście plików (szuflada, **Otwórz**, **Zapisz jako**), żeby zmienić nazwę, przenieść, skopiować albo usunąć.
 
 ### Zmienione
 

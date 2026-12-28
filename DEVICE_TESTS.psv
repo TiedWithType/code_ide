@@ -4,3 +4,9 @@
 3|n|4.4|Uruchom|Bez Buna przycisk podglądu działa jak dotąd: HTML w przeglądarce (także z folderów innych aplikacji), package.json jako drzewo
 4|n|4.4|Uruchom|Przy włączonym Bunie strona HTML z folderu innej aplikacji: przycisk podglądu otwiera ją w przeglądarce, a Ctrl+Shift+R pokazuje komunikat, że można uruchamiać tylko foldery z pamięci telefonu
 5|n|4.4|Pomoc|Pomoc: sekcja „Running code” opisuje strony HTML i package.json, bez Termuksa
+6|n|4.4|Pliki|Szuflada, pamięć telefonu: przytrzymanie pliku i folderu → menu Usuń, Zmień nazwę, Przenieś, Kopiuj; usunięcie po pytaniu z nazwą, lista odświeżona w tym samym miejscu; wiersz „..” i „Ostatnie” nie reagują
+7|n|4.4|Pliki|Usunięcie pliku otwartego w karcie: karta bez zmian znika, karta ze zmianami zostaje jako niezapisana z tekstem; pliku nie ma w „Ostatnich”
+8|n|4.4|Pliki|Zmiana nazwy i przeniesienie pliku oraz folderu z plikiem otwartym w karcie: karta pokazuje nową nazwę, zapis trafia w nowe miejsce, stary plik nie wraca; zajęta nazwa → komunikat, nic nie nadpisane
+9|n|4.4|Pliki|Kopiowanie pliku i folderu: okno „Kopiuj” pokazuje same foldery, „Kopiuj tutaj” i nowy folder działają; kopia w tym samym folderze dostaje „(1)”
+10|n|4.4|Pliki|Te same operacje z okien Otwórz i Zapisz jako; po usunięciu w Zapisz jako bieżący dokument daje się zapisać
+11|n|4.4|Pliki|Folder innej aplikacji (SAF): zmiana nazwy, przeniesienie, kopia i usunięcie pliku oraz niepustego folderu

@@ -75,7 +75,7 @@ object FileActions {
 
     /** Zamyka kartę bez pytania; ostatnia zamknięta zostawia pusty dokument. */
     @JvmStatic
-    fun closeNow(a: CodeActivity, i: Int, message: String = "file_closed") {
+    fun closeNow(a: CodeActivity, i: Int, message: String? = "file_closed") {
         val list = docs(a)
         val name = list.getOrNull(i)?.getName() ?: return
         list.removeAt(i)
@@ -87,7 +87,7 @@ object FileActions {
         }
         a.currentDocument = a.currentDocument.coerceIn(0, list.size - 1)
         EditorDocs.change(a, a.currentDocument, false)
-        Notice.show(a.applicationContext, AppUi.text(a, message, name), group = "file_closed", many = { AppUi.text(a, "file_closed_many", it) })
+        if (message != null) Notice.show(a.applicationContext, AppUi.text(a, message, name), group = "file_closed", many = { AppUi.text(a, "file_closed_many", it) })
         EditorToolbar.tabs(a)
     }
 
@@ -127,6 +127,33 @@ object FileActions {
             val same = o !== d && o.getPath()?.let { p -> try { File(p).canonicalFile == target } catch (e: Exception) { false } } == true
             if (same && o.changed()) { o.setFile(null); false } else same
         }
+    }
+
+    /** Karty plików usuniętych z listy: bez zmian – zamknięte; ze zmianami (albo [keep]) – zostają jako niezapisane, bez pliku. */
+    fun deleted(a: CodeActivity, keep: Boolean, gone: (FSFile) -> Boolean) {
+        val hit = docs(a).filter { it.getFile()?.let(gone) == true }
+        if (hit.isEmpty()) return
+        val (left, closed) = hit.partition { keep || it.changed() }
+        for (d in left) { d.setFile(null); d.setChanged(true) }
+        for (d in closed) closeNow(a, docs(a).indexOf(d), null)
+        if (left.isNotEmpty()) { EditorDocs.change(a, a.currentDocument, true); EditorToolbar.tabs(a) }
+        saveState(a)
+    }
+
+    /** Pliki kart, które [covers] (przed zmianą nazwy albo przeniesieniem). */
+    fun openFiles(a: CodeActivity, covers: (FSFile) -> Boolean): List<FSFile> = docs(a).mapNotNull { it.getFile() }.filter(covers)
+
+    /** Karty przeniesionych plików wskazują nowe miejsce; nieodnaleziony plik – karta zostaje jako niezapisana. */
+    fun moved(a: CodeActivity, files: List<Pair<FSFile, FSFile?>>) {
+        if (files.isEmpty()) return
+        for (d in docs(a)) {
+            val to = files.firstOrNull { it.first === d.getFile() } ?: continue
+            d.setFile(to.second)
+            if (to.second == null) d.setChanged(true)
+        }
+        EditorDocs.change(a, a.currentDocument, true)
+        EditorToolbar.tabs(a)
+        saveState(a)
     }
 
     // ---- otwieranie i zapis ----

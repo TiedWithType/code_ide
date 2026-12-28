@@ -30,15 +30,18 @@ import com.code.ide.ui.Screen
 import com.code.ide.ui.Ui
 
 /**
- * Okno Otwórz / Zapisz jako (M4b): osobna aktywność zamiast pełnoekranowego Dialogu.
+ * Okno Otwórz / Zapisz jako / wybór folderu (M4b): osobna aktywność zamiast pełnoekranowego Dialogu.
  * Pasek ekranu (folder domowy, nowy folder), karty plików (ścieżka folderu pod „..”), przy zapisie pole nazwy na dole. Odbiorca wyniku żyje w pamięci procesu
  * ([register]); po śmierci procesu lub zamknięciu wywołującego okno po prostu się zamyka.
  */
 class FileActivity : Screen() {
     class Request(
         val owner: Context, val type: DialogType, val fileSystem: FileSystem, val folder: FSFolder,
-        val suggestedName: String?, val listener: FileSelectedListener?,
+        val suggestedName: String?, val listener: FileSelectedListener?, val pick: Pick? = null,
     )
+
+    /** Wybór folderu docelowego ([DialogType.FOLDER]): same foldery bez [item], na dole [button]. */
+    class Pick(val title: String, val button: String, val item: FSElement, val picked: (FSFolder) -> Unit)
 
     private var request: Request? = null
     private lateinit var fs: FileSystem
@@ -55,11 +58,18 @@ class FileActivity : Screen() {
         fs = req.fileSystem
         folder = state?.getSerializable(STATE_FOLDER) as? FSFolder ?: req.folder
         val open = req.type == DialogType.OPEN
-        title = t(if (open) "file_management_open_file" else "file_management_save_file")
+        val pick = req.pick
+        title = pick?.title ?: t(if (open) "file_management_open_file" else "file_management_save_file")
         ListRows.cardList(files)
         files.setOnItemClickListener { _, _, position, _ -> open(files.adapter.getItem(position) as FSElement) }
+        if (pick == null) files.setOnItemLongClickListener { _, row, position, _ ->
+            FileOps(this, req.owner as? com.code.ide.CodeActivity, fs, folder, files.adapter.getItem(position) as FSElement, !open) {
+                changeFolder(folder, files.onSaveInstanceState())
+            }.menu(row)
+        }
         val page = page(files)
-        if (!open) page.addView(nameBar(state == null, req.suggestedName ?: AppText.untitled() + ".txt"))
+        if (pick != null) page.addView(AppUi.bottomBar(this, Ui.button(this, pick.button) { picked(pick) }))
+        else if (!open) page.addView(nameBar(state == null, req.suggestedName ?: AppText.untitled() + ".txt"))
         AppUi.applyFont(page)
         setContentView(page)
         changeFolder(folder)
@@ -95,11 +105,11 @@ class FileActivity : Screen() {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        val req = request ?: return false
+        if (request == null) return false
         fun add(id: Int, label: String, icon: String) = menu.add(0, id, 0, t(label)).setIcon(com.code.ide.ui.Icons.get(this, icon))
             .setIconTintList(AppUi.tint(this)).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
         if (fs.hasDefaultFolder()) add(M_HOME, "file_home", "home")
-        if (fs.canCreateFolders() && req.type == DialogType.SAVE) add(M_FOLDER, "file_new_folder", "add_folder")
+        if (fs.canCreateFolders()) add(M_FOLDER, "file_new_folder", "add_folder")
         return true
     }
 
@@ -168,12 +178,23 @@ class FileActivity : Screen() {
         if (req?.listener != null && !(owner is Activity && (owner.isFinishing || owner.isDestroyed))) req.listener.fileSelected(file)
     }
 
+    private fun picked(pick: Pick) {
+        if (finished) return
+        finished = true
+        val owner = request?.owner as? Activity
+        finish()
+        if (owner != null && !owner.isDestroyed) pick.picked(folder)
+    }
+
     private val back = com.code.ide.ui.BackHook(this) { @Suppress("DEPRECATION") onBackPressed() }
 
-    private fun changeFolder(target: FSFolder) {
+    private fun changeFolder(target: FSFolder, place: android.os.Parcelable? = null) {
         folder = target
-        lister.list(fs, target, { found ->
+        lister.list(fs, target, { all ->
+            val moving = request?.pick?.item
+            val found = if (moving == null) all else all.filter { it is FSFolder && (it.getName() == ".." || it.getPath() != moving.getPath()) }
             files.adapter = FileAdapter(this, found, target.getDisplayPath())
+            place?.let(files::onRestoreInstanceState)
             back.set((found.firstOrNull() as? FSFolder)?.getName() == "..")   // wstecz = folder wyżej
         }, {
             AppUi.show(AlertDialog.Builder(this)
@@ -193,7 +214,7 @@ class FileActivity : Screen() {
 
         @JvmStatic
         fun register(request: Request): Int {
-            pending.clear()   // jedno okno naraz; porzucone żądania nie trzymają starej aktywności
+            if (request.pick == null) pending.clear()   // jedno okno naraz (nad nim tylko wybór folderu); porzucone żądania nie trzymają starej aktywności
             pending[++next] = request
             return next
         }

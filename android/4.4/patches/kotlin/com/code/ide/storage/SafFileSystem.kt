@@ -18,6 +18,7 @@ import com.code.ide.storage.UriBridge
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.nio.file.FileAlreadyExistsException
 import java.util.Locale
 
 /**
@@ -85,6 +86,105 @@ class SafFileSystem(var tree: String?) : FileSystem() {
             ?: return null
         return SafFolder(tree!!, DocumentsContract.getDocumentId(uri), name.trim(), parent, null)
     }
+
+    /** Identyfikator elementu listy; null = „..”, cały udostępniony folder albo plik, którego już nie ma. */
+    private fun idOf(context: Context, item: FSElement): String? = when (item) {
+        is SafFolder -> item.documentId.takeIf { item.parentLink == null && item.parent != null }
+        is SafFile -> current(context, item)
+        else -> null
+    }
+
+    private fun doc(id: String): Uri = DocumentsContract.buildDocumentUriUsingTree(treeUri(), id)
+
+    private class Child(val id: String, val name: String, val dir: Boolean)
+
+    private fun children(resolver: ContentResolver, id: String): List<Child> {
+        val out = ArrayList<Child>()
+        query(resolver, DocumentsContract.buildChildDocumentsUriUsingTree(treeUri(), id)) { c ->
+            c.getString(0)?.let { out.add(Child(it, c.getString(1) ?: it, c.getString(2) == Document.MIME_TYPE_DIR)) }
+        } ?: throw FSException(FSException.REASON.PERMISSION)
+        return out
+    }
+
+    override fun delete(context: Context, item: FSElement): Boolean =
+        idOf(context, item)?.let { remove(context.contentResolver, it, item is SafFolder) } ?: false
+
+    /** Najpierw całość (dowiązanie do folderu znika wtedy bez zawartości celu); dostawca, który usuwa tylko puste foldery (Termux) – od środka. */
+    private fun remove(resolver: ContentResolver, id: String, dir: Boolean): Boolean {
+        fun go() = try {
+            DocumentsContract.deleteDocument(resolver, doc(id))
+        } catch (e: Exception) {   // dostawca: FileNotFound, Security, UnsupportedOperation, IllegalState…
+            false
+        }
+        if (go()) return true
+        if (!dir) return false
+        val inside = try { children(resolver, id) } catch (e: FSException) { return false }
+        return inside.isNotEmpty() && inside.all { remove(resolver, it.id, it.dir) } && go()
+    }
+
+    override fun rename(context: Context, item: FSElement, name: String): FSElement? {
+        val n = name.trim()
+        val parent = parentOf(item) ?: return null
+        if (n.isEmpty() || n == "." || n == ".." || '/' in n) return null
+        val resolver = context.contentResolver
+        val id = idOf(context, item) ?: return null
+        if (children(resolver, parent.documentId).any { it.name == n || it.id != id && it.name.equals(n, ignoreCase = true) }) throw FileAlreadyExistsException(n)
+        val renamed = try { DocumentsContract.renameDocument(resolver, doc(id), n) } catch (e: Exception) { null }   // Termux i inni bez zmiany nazwy: kopia
+        val new = if (renamed != null) DocumentsContract.getDocumentId(renamed) else copy(resolver, id, item is SafFolder, parent.documentId, n).also { remove(resolver, id, item is SafFolder) }
+        return element(resolver, item, new, n, parent)
+    }
+
+    override fun transfer(context: Context, item: FSElement, to: FSFolder, move: Boolean): FSElement? {
+        val parent = parentOf(item) ?: return null
+        val dir = item is SafFolder
+        val resolver = context.contentResolver
+        val id = idOf(context, item) ?: return null
+        val target = to as SafFolder
+        if (dir && generateSequence(target) { it.parent }.any { it.documentId == id }) return null   // folder w samym sobie
+        val there = children(resolver, target.documentId)
+        fun taken(n: String) = there.any { it.name.equals(n, ignoreCase = true) }
+        if (move && taken(item.getName())) throw FileAlreadyExistsException(item.getName())
+        val name = if (move) item.getName() else freeName(item.getName(), dir) { taken(it) }
+        val moved = if (!move) null else try {
+            DocumentsContract.moveDocument(resolver, doc(id), doc(parent.documentId), doc(target.documentId))
+        } catch (e: Exception) {   // dostawca bez przenoszenia: kopia i usunięcie
+            null
+        }
+        val new = if (moved != null) DocumentsContract.getDocumentId(moved)
+        else copy(resolver, id, dir, target.documentId, name).also { if (move) remove(resolver, id, dir) }
+        return element(resolver, item, new, name, target)
+    }
+
+    private fun parentOf(item: FSElement): SafFolder? = (item as? SafFile)?.parent ?: (item as? SafFolder)?.parent
+
+    /** Element po zmianie; nazwa od dostawcy (mógł ją poprawić). */
+    private fun element(resolver: ContentResolver, item: FSElement, id: String, name: String, parent: SafFolder): FSElement {
+        var shown = name
+        query(resolver, doc(id)) { c -> c.getString(1)?.let { shown = it } }
+        return if (item is SafFile) SafFile(tree!!, id, shown, parent, item.lastModified, item.sizeBytes) else SafFolder(tree!!, id, shown, parent, null)
+    }
+
+    /** Kopia pliku albo folderu z zawartością; po błędzie niepełna kopia jest usuwana. */
+    private fun copy(resolver: ContentResolver, id: String, dir: Boolean, parent: String, name: String): String {
+        val inside = if (dir) children(resolver, id) else emptyList()
+        val uri = DocumentsContract.createDocument(resolver, doc(parent), if (dir) Document.MIME_TYPE_DIR else mime(name), name)
+            ?: throw FSException(FSException.REASON.PERMISSION)
+        val new = DocumentsContract.getDocumentId(uri)
+        try {
+            if (dir) for (c in inside) copy(resolver, c.id, c.dir, new, c.name)
+            else (resolver.openInputStream(doc(id)) ?: throw FSException(FSException.REASON.PERMISSION)).use { i ->
+                (resolver.openOutputStream(doc(new)) ?: throw FSException(FSException.REASON.PERMISSION)).use { UriBridge.pump(i, it) }
+            }
+        } catch (e: Exception) {
+            remove(resolver, new, dir)
+            throw e
+        }
+        return new
+    }
+
+    /** Nieznane rozszerzenia jako octet-stream – dostawca nie dopisze wtedy własnego (np. „.txt”). */
+    private fun mime(name: String): String =
+        MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase(Locale.ROOT)) ?: "application/octet-stream"
 
     override fun download(context: Context, file: FSFile, listener: DownloadListener?) {
         val f = file as SafFile
@@ -214,11 +314,8 @@ class SafFileSystem(var tree: String?) : FileSystem() {
 
     private fun create(context: Context, file: SafFile): String? {
         val parent = file.parent ?: return null
-        val ext = file.getName().substringAfterLast('.', "").lowercase(Locale.ROOT)
-        // nieznane rozszerzenia jako octet-stream – dostawca nie dopisze wtedy własnego (np. „.txt”)
-        val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "application/octet-stream"
         val uri = DocumentsContract.createDocument(context.contentResolver,
-            DocumentsContract.buildDocumentUriUsingTree(treeUri(), parent.documentId), mime, file.getName()) ?: return null
+            DocumentsContract.buildDocumentUriUsingTree(treeUri(), parent.documentId), mime(file.getName()), file.getName()) ?: return null
         val id = DocumentsContract.getDocumentId(uri)
         file.documentId = id
         return id

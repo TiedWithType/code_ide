@@ -10,12 +10,17 @@ import com.code.ide.fs.implementation.FSFolder
 import com.code.ide.fs.implementation.FileSystem
 import com.code.ide.fs.tasks.listeners.DownloadListener
 import com.code.ide.fs.tasks.listeners.UploadListener
+import com.code.ide.util.PathGuard
 import com.code.ide.util.StringFormatter
 import com.code.ide.ui.AppUi
+import com.code.ide.storage.AppSpace
 import com.code.ide.storage.StorageAccess
 import com.code.ide.storage.UriBridge
 import java.io.File
 import java.io.IOException
+import java.nio.file.FileAlreadyExistsException
+import java.nio.file.Files
+import java.nio.file.LinkOption
 import java.text.DateFormat
 import java.util.Date
 
@@ -92,6 +97,45 @@ open class LocalFileSystem : FileSystem() {
         val n = validName(name) ?: return null
         val created = LocalFolder(File(folder.getPath(), n), n)
         return if (created.file.mkdir()) created else null
+    }
+
+    /** Dowiązanie znika samo, bez zawartości celu ([AppSpace.delete]). */
+    override fun delete(context: Context, item: FSElement): Boolean {
+        if (item.getName() == "..") return false
+        val file = File(item.getPath())
+        AppSpace.delete(file)
+        return !Files.exists(file.toPath(), LinkOption.NOFOLLOW_LINKS)
+    }
+
+    override fun rename(context: Context, item: FSElement, name: String): FSElement? {
+        val from = File(item.getPath())
+        return place(item, File(from.parentFile ?: return null, validName(name) ?: return null), true)
+    }
+
+    override fun transfer(context: Context, item: FSElement, to: FSFolder, move: Boolean): FSElement? {
+        val from = File(item.getPath())
+        val dir = File(to.getPath())
+        if (item is FSFolder && PathGuard.contains(dir.canonicalPath, from.canonicalPath)) return null   // folder w samym sobie
+        return place(item, File(dir, if (move) from.name else freeName(from.name, item is FSFolder) { exists(File(dir, it)) }), move)
+    }
+
+    private fun exists(f: File) = Files.exists(f.toPath(), LinkOption.NOFOLLOW_LINKS)
+
+    protected open fun place(item: FSElement, to: File, move: Boolean): FSElement? {
+        val from = File(item.getPath())
+        if (item.getName() == ".." || !exists(from)) return null
+        // pamięć telefonu nie rozróżnia wielkości liter: „a.txt” → „A.txt” to ten sam plik, nie zajęta nazwa
+        val sameFile = from != to && from.path.equals(to.path, ignoreCase = true) && exists(to) && Files.isSameFile(from.toPath(), to.toPath())
+        if (exists(to) && !sameFile) throw FileAlreadyExistsException(to.name)
+        if (move) { if (!from.renameTo(to)) return null }
+        else try { copyTree(from, to) } catch (e: Exception) { AppSpace.delete(to); throw e }
+        return if (item is FSFolder) LocalFolder(to) else LocalFile(to)
+    }
+
+    private fun copyTree(from: File, to: File) {
+        if (!from.isDirectory || Files.isSymbolicLink(from.toPath())) { Files.copy(from.toPath(), to.toPath(), LinkOption.NOFOLLOW_LINKS); return }
+        if (!to.mkdir()) throw IOException("mkdir: $to")
+        for (f in from.listFiles() ?: throw IOException("list: $from")) copyTree(f, File(to, f.name))
     }
 
     override fun fileExists(context: Context, file: FSFile): Boolean = File(file.getPath()).exists()

@@ -88,6 +88,36 @@ abstract class FileSystem : Serializable {
     abstract fun initialize(context: Context, start: Boolean): INIT
     abstract fun isInitialized(context: Context): Boolean
 
+    /** Usuwa plik albo folder z zawartością; true tylko, gdy nic nie zostało. Pozycja „..” nigdy nie jest usuwana. Wątek tła. */
+    open fun delete(context: Context, item: FSElement): Boolean = false
+
+    /** Nowa nazwa w tym samym folderze; null = nieudane, [java.nio.file.FileAlreadyExistsException] = nazwa zajęta. Wątek tła. */
+    open fun rename(context: Context, item: FSElement, name: String): FSElement? = null
+
+    /** Przeniesienie ([move]) albo kopia do folderu [to] tego samego miejsca; nic nie nadpisuje: jak [rename], a kopia dostaje wolną nazwę ([freeName]). */
+    open fun transfer(context: Context, item: FSElement, to: FSFolder, move: Boolean): FSElement? = null
+
+    /** Plik karty [file], który był w [old] (albo nim był), po przeniesieniu do [new]; null = nie znaleziono. Wątek tła. */
+    fun relocated(context: Context, old: FSElement, new: FSElement, file: FSFile): FSFile? {
+        val found = if (old !is FSFolder) new as? FSFile else {
+            val path = file.getPath().removePrefix(old.getPath().trimEnd('/') + "/").split('/')
+            var dir = new as? FSFolder
+            for (name in path.dropLast(1)) dir = dir?.let { d -> getFiles(context, d).firstOrNull { it is FSFolder && it.getName() == name } as? FSFolder }
+            dir?.let { d -> getFiles(context, d).firstOrNull { it is FSFile && it.getName() == path.last() } as? FSFile }
+        } ?: return null
+        found.fileSystem = this
+        updateLocalPath(context, found)
+        found.lastModified = lastModified(context, found)
+        found.isDownloaded = file.isDownloaded
+        file.localPath?.let { File(it) }?.takeIf { it.exists() }?.copyTo(File(found.localPath!!), true)
+        return found
+    }
+
+    /** Czy [file] to [item] albo leży w folderze [item] (oba z tego systemu plików). */
+    fun covers(item: FSElement, file: FSFile): Boolean =
+        (file.fileSystem?.getUID() ?: "LOCAL") == getUID() &&
+            (file.getPath() == item.getPath() || item is FSFolder && file.getPath().startsWith(item.getPath().trimEnd('/') + "/"))
+
     open fun canCreateFolders(): Boolean = true
     open fun hasDefaultFolder(): Boolean = true
 
@@ -143,6 +173,14 @@ abstract class FileSystem : Serializable {
     companion object {
         private const val serialVersionUID = 6368253508473950325L
         internal const val TAG = "CodeIDE"
+
+        /** Wolna nazwa kopii: „a.txt” → „a (1).txt”, folder „v1.2” → „v1.2 (1)”. */
+        fun freeName(name: String, folder: Boolean, taken: (String) -> Boolean): String {
+            if (!taken(name)) return name
+            val dot = if (folder) -1 else name.lastIndexOf('.')
+            val base = if (dot > 0) name.substring(0, dot) else name
+            return generateSequence(1) { it + 1 }.map { base + " ($it)" + name.substring(base.length) }.first { !taken(it) }
+        }
 
         private val ORDER = Comparator<FSElement> { a, b ->
             when {

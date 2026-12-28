@@ -237,6 +237,7 @@ How the app checks a repository, branches and other addresses, limits: [extensio
 #### 4.4 “Letterpress”
 - **Web pages** – with the **Bun** extension the header button starts a server for an HTML file and opens it in the browser; the page refreshes after every save.
 - **package.json** – the same button opens the scripts of the project, starting with `install`, `dev` or `start`.
+- **Files and folders** – press and hold an item in the file list (side drawer, **Open**, **Save as**) to rename, move, copy or delete it.
 
 #### 4.3 “Letterpress”
 - **Bun** – a new extension with a JavaScript and TypeScript runtime (64-bit ARMv8.1, 74 MB to download). It replaces the **Prettier** and **ESLint** extensions; installed copies keep working without updates.
@@ -562,6 +563,7 @@ Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extension
 #### 4.4 „Letterpress”
 - **Strony HTML** – z rozszerzeniem **Bun** przycisk w nagłówku uruchamia serwer dla pliku HTML i otwiera go w przeglądarce; strona odświeża się po każdym zapisie.
 - **package.json** – ten sam przycisk otwiera skrypty projektu, zaczynając od `install`, `dev` albo `start`.
+- **Pliki i foldery** – przytrzymaj pozycję na liście plików (szuflada, **Otwórz**, **Zapisz jako**), żeby zmienić nazwę, przenieść, skopiować albo usunąć.
 
 #### 4.3 „Letterpress”
 - **Bun** – nowe rozszerzenie ze środowiskiem uruchomieniowym JavaScript i TypeScript (64-bitowy ARMv8.1, 74 MB do pobrania). Zastępuje rozszerzenia **Prettier** i **ESLint**; zainstalowane kopie działają dalej, ale bez aktualizacji.

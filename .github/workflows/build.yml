@@ -1,4 +1,4 @@
-# Build APK stable (wywoływany z release.yml): ta sama kolejność kroków, te same
+# Build APK stable (wywoływany z release.yml; ręcznie = podpisany APK do testów w artefakcie „apk”, bez publikacji): ta sama kolejność kroków, te same
 # przypięte akcje, narzędzia z sumami SHA-256 (setup_toolchain.sh), zopfli z przypiętym kołem, cache archiwów narzędzi.
 # Trzy maszyny: build (bez sekretów) → sign (tylko klucz i apksigner) → check (check_apk.sh, opis, artefakt „apk”).
 # Zapis do repozytorium dopiero w jobach publikacji wywołujących.
@@ -6,6 +6,7 @@
 # Artefakt „apk”: Code.IDE.apk, notes.md (opis wydania), name.txt (wersja), title.txt (tytuł wydania).
 name: build
 on:
+  workflow_dispatch:
   workflow_call:
     secrets:
       SIGNING_KEY_PK8_B64:

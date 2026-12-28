@@ -90,6 +90,18 @@ class CreateFolderTask(
     }
 }
 
+/** Operacja na plikach [work] w kolejce zadań; [done] na głównym wątku dostaje wynik albo błąd. */
+class FileOpTask<T>(private val work: () -> T, private val done: (Result<T>) -> Unit) : FsTask<Result<T>>() {
+    override fun doInBackground(): Result<T> = try {
+        Result.success(work())
+    } catch (e: Exception) {
+        AppLog.e(TAG, "file operation", e)
+        Result.failure(e)
+    }
+
+    override fun onPostExecute(result: Result<T>) = done(result)
+}
+
 class DownloadFileTask(
     private val mContext: Context,
     private val mFileSystem: FileSystem,

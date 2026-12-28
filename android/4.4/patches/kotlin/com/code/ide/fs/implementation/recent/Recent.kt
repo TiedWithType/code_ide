@@ -66,6 +66,15 @@ class RecentFileSystem : FileSystem() {
             edit.apply()
         }
 
+        /** After a delete or move: [change] gives the new file, null drops the entry. */
+        @JvmStatic
+        @Synchronized
+        fun update(context: Context, change: (FSFile) -> FSFile?) {
+            val list = load(context)
+            val left = list.mapNotNull(change)
+            if (left != list) store(context, left)
+        }
+
         /** Puts [file] first; drops older entries with the same working copy. */
         @JvmStatic
         @Synchronized   // AUD-D: równoległe dodania (wątek otwierania i UI) nie gubią wpisów

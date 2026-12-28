@@ -31,17 +31,24 @@ class FileDialog(
     private val fileSystem: FileSystem,
     private val folder: FSFolder?,
 ) {
-    enum class DialogType { OPEN, SAVE }
+    enum class DialogType { OPEN, SAVE, FOLDER }
 
     private var listener: FileSelectedListener? = null
     private var suggestedName: String? = null
+    private var pick: FileActivity.Pick? = null
 
     fun setOnFileSelectedListener(listener: FileSelectedListener?) { this.listener = listener }
     fun setSuggestedName(name: String?) { suggestedName = name }
 
+    /** Wybór folderu docelowego dla [item]: [title] okna, [button] zatwierdza pokazywany folder. */
+    fun pickFolder(title: String, button: String, item: FSElement, picked: (FSFolder) -> Unit) {
+        pick = FileActivity.Pick(title, button, item, picked)
+        show()
+    }
+
     fun show() {
         val start = folder ?: fileSystem.getLastFolder(context) ?: fileSystem.getDefaultFolder()
-        val id = FileActivity.register(FileActivity.Request(context, type, fileSystem, start, suggestedName, listener))
+        val id = FileActivity.register(FileActivity.Request(context, type, fileSystem, start, suggestedName, listener, pick))
         context.startActivity(Intent(context, FileActivity::class.java).putExtra(FileActivity.EXTRA, id)
             .apply { if (context !is android.app.Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) })
     }
