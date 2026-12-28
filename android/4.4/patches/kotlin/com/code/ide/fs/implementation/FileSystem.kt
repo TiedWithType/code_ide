@@ -113,8 +113,14 @@ abstract class FileSystem : Serializable {
         return found
     }
 
-    /** Czy [file] to [item] albo leży w folderze [item] (oba z tego systemu plików). */
-    fun covers(item: FSElement, file: FSFile): Boolean =
+    /** Czy [file] to [item] albo leży w folderze [item]; dostawca dokumentów rozróżnia też pliki o tej samej nazwie. */
+    open fun covers(item: FSElement, file: FSFile): Boolean = inPath(item, file)
+
+    /** Czy pliku karty już nie ma. Wątek tła. */
+    open fun missing(context: Context, file: FSFile): Boolean = !fileExists(context, file)
+
+    /** Jak [covers], ale tylko według ścieżki (oba z tego systemu plików). */
+    fun inPath(item: FSElement, file: FSFile): Boolean =
         (file.fileSystem?.getUID() ?: "LOCAL") == getUID() &&
             (file.getPath() == item.getPath() || item is FSFolder && file.getPath().startsWith(item.getPath().trimEnd('/') + "/"))
 

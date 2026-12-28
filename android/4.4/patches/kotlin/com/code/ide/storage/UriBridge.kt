@@ -265,14 +265,17 @@ object UriBridge {
         return if (clean.isEmpty() || clean == "." || clean == "..") "untitled.txt" else clean
     }
 
-    internal fun pump(input: InputStream, output: OutputStream) {
+    internal fun pump(input: InputStream, output: OutputStream): Long {
         val buf = ByteArray(16384)
+        var all = 0L
         while (true) {
             val n = input.read(buf)
             if (n == -1) break
             output.write(buf, 0, n)
+            all += n
         }
         output.flush()
+        return all
     }
 
     private fun sha1(text: String): String =

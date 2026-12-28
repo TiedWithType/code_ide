@@ -96,12 +96,15 @@ class SafFileSystem(var tree: String?) : FileSystem() {
 
     private fun doc(id: String): Uri = DocumentsContract.buildDocumentUriUsingTree(treeUri(), id)
 
-    private class Child(val id: String, val name: String, val dir: Boolean)
+    private class Child(val id: String, val name: String, val dir: Boolean, val size: Long)
 
     private fun children(resolver: ContentResolver, id: String): List<Child> {
         val out = ArrayList<Child>()
         query(resolver, DocumentsContract.buildChildDocumentsUriUsingTree(treeUri(), id)) { c ->
-            c.getString(0)?.let { out.add(Child(it, c.getString(1) ?: it, c.getString(2) == Document.MIME_TYPE_DIR)) }
+            // lista jeszcze pobierana, z błędem albo bez identyfikatora: niepełna kopia udawałaby całą
+            if (c.extras.getBoolean(DocumentsContract.EXTRA_LOADING) || c.extras.getString(DocumentsContract.EXTRA_ERROR) != null) throw FSException(FSException.REASON.UNKNOWN)
+            out.add(Child(c.getString(0) ?: throw FSException(FSException.REASON.UNKNOWN), c.getString(1) ?: c.getString(0),
+                c.getString(2) == Document.MIME_TYPE_DIR, if (c.isNull(4)) -1L else c.getLong(4)))
         } ?: throw FSException(FSException.REASON.PERMISSION)
         return out
     }
@@ -130,7 +133,7 @@ class SafFileSystem(var tree: String?) : FileSystem() {
         val id = idOf(context, item) ?: return null
         if (children(resolver, parent.documentId).any { it.name == n || it.id != id && it.name.equals(n, ignoreCase = true) }) throw FileAlreadyExistsException(n)
         val renamed = try { DocumentsContract.renameDocument(resolver, doc(id), n) } catch (e: Exception) { null }   // Termux i inni bez zmiany nazwy: kopia
-        val new = if (renamed != null) DocumentsContract.getDocumentId(renamed) else copy(resolver, id, item is SafFolder, parent.documentId, n).also { remove(resolver, id, item is SafFolder) }
+        val new = if (renamed != null) DocumentsContract.getDocumentId(renamed) else moveByCopy(resolver, id, item, parent.documentId, n)
         return element(resolver, item, new, n, parent)
     }
 
@@ -151,8 +154,40 @@ class SafFileSystem(var tree: String?) : FileSystem() {
             null
         }
         val new = if (moved != null) DocumentsContract.getDocumentId(moved)
-        else copy(resolver, id, dir, target.documentId, name).also { if (move) remove(resolver, id, dir) }
+        else if (move) moveByCopy(resolver, id, item, target.documentId, name)
+        else copy(resolver, id, dir, target.documentId, name, sizeOf(resolver, id))
         return element(resolver, item, new, name, target)
+    }
+
+    /**
+     * Dostawca bez zmiany nazwy i przenoszenia (Termux): plik przez kopię i usunięcie, a gdy oryginału nie da się usunąć, znika kopia.
+     * Folder nie: kopia zgubiłaby dowiązania i prawa wykonywania, a oryginał byłby już usunięty.
+     */
+    private fun moveByCopy(resolver: ContentResolver, id: String, item: FSElement, parent: String, name: String): String {
+        if (item is SafFolder) throw UnsupportedOperationException(name)
+        val new = copy(resolver, id, false, parent, name, sizeOf(resolver, id))
+        if (!remove(resolver, id, false)) { remove(resolver, new, false); throw FSException(FSException.REASON.PERMISSION) }
+        return new
+    }
+
+    private fun sizeOf(resolver: ContentResolver, id: String): Long {
+        var size = -1L
+        query(resolver, doc(id)) { c -> if (!c.isNull(4)) size = c.getLong(4) }
+        return size
+    }
+
+    /** Po identyfikatorach (dostawca może mieć w folderze dwa pliki o tej samej nazwie); bez nich po ścieżce. */
+    override fun covers(item: FSElement, file: FSFile): Boolean = inPath(item, file) && when {
+        file !is SafFile -> false
+        item is SafFolder -> generateSequence(file.parent) { it.parent }.any { it.documentId == item.documentId }
+        else -> (item as? SafFile)?.documentId.let { it == null || file.documentId == null || it == file.documentId }
+    }
+
+    override fun missing(context: Context, file: FSFile): Boolean {
+        val id = (file as SafFile).documentId ?: return !fileExists(context, file)
+        var there = false
+        query(context.contentResolver, doc(id)) { there = true }
+        return !there
     }
 
     private fun parentOf(item: FSElement): SafFolder? = (item as? SafFile)?.parent ?: (item as? SafFolder)?.parent
@@ -164,16 +199,19 @@ class SafFileSystem(var tree: String?) : FileSystem() {
         return if (item is SafFile) SafFile(tree!!, id, shown, parent, item.lastModified, item.sizeBytes) else SafFolder(tree!!, id, shown, parent, null)
     }
 
-    /** Kopia pliku albo folderu z zawartością; po błędzie niepełna kopia jest usuwana. */
-    private fun copy(resolver: ContentResolver, id: String, dir: Boolean, parent: String, name: String): String {
+    /** Kopia pliku albo folderu z zawartością; błąd, urwany odczyt ([size]) i pętla dowiązań ([depth]) usuwają niepełną kopię. */
+    private fun copy(resolver: ContentResolver, id: String, dir: Boolean, parent: String, name: String, size: Long, depth: Int = 0): String {
+        if (depth > MAX_DEPTH) throw FSException(FSException.REASON.UNKNOWN)
         val inside = if (dir) children(resolver, id) else emptyList()
         val uri = DocumentsContract.createDocument(resolver, doc(parent), if (dir) Document.MIME_TYPE_DIR else mime(name), name)
             ?: throw FSException(FSException.REASON.PERMISSION)
         val new = DocumentsContract.getDocumentId(uri)
         try {
-            if (dir) for (c in inside) copy(resolver, c.id, c.dir, new, c.name)
+            if (dir) for (c in inside) copy(resolver, c.id, c.dir, new, c.name, c.size, depth + 1)
             else (resolver.openInputStream(doc(id)) ?: throw FSException(FSException.REASON.PERMISSION)).use { i ->
-                (resolver.openOutputStream(doc(new)) ?: throw FSException(FSException.REASON.PERMISSION)).use { UriBridge.pump(i, it) }
+                (resolver.openOutputStream(doc(new)) ?: throw FSException(FSException.REASON.PERMISSION)).use {
+                    if (UriBridge.pump(i, it) < size) throw FSException(FSException.REASON.UNKNOWN)
+                }
             }
         } catch (e: Exception) {
             remove(resolver, new, dir)
@@ -323,6 +361,7 @@ class SafFileSystem(var tree: String?) : FileSystem() {
 
     companion object {
         private const val serialVersionUID = 20261213L
+        private const val MAX_DEPTH = 32
         private val COLUMNS = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME,
             Document.COLUMN_MIME_TYPE, Document.COLUMN_LAST_MODIFIED, Document.COLUMN_SIZE)
 

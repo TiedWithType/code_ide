@@ -30,7 +30,8 @@ class BunRun private constructor(val command: String, val dir: File) {
     /** Adres strony z wyjścia, na przykład serwera `bun index.html`. */
     var url: String? = null; private set
 
-    fun findUrl(text: String) { if (url == null) url = pageUrl(text) }
+    /** Tylko pełne wiersze: porcja wyjścia może się urwać w środku portu. */
+    fun findUrl(text: String) { if (url == null) url = pageUrl(lines(text)) }
 
     /** Przygotowanie folderów i start procesu trwają, więc w tle; „Zatrzymaj” w tym czasie kończy proces zaraz po starcie. */
     private fun begin(start: (Map<String, String>) -> Process, done: (BunRun) -> Unit) = Thread({
@@ -150,6 +151,7 @@ class BunRun private constructor(val command: String, val dir: File) {
         fun project(dir: File): File? = generateSequence(dir.absoluteFile) { it.parentFile }.take(MAX_PARENTS).firstOrNull { File(it, "package.json").isFile }
 
         private val LOCAL = Regex("https?://(?:localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0|\\[::1?])(?::\\d+)?(?:/[^\\s\"'<>)]*)?")
+        internal fun lines(text: String) = text.substring(0, text.lastIndexOf('\n') + 1)
         internal fun pageUrl(text: String) = LOCAL.find(text)?.value?.replaceFirst("0.0.0.0", "localhost")
 
         private fun json(dir: File): JSONObject? = try {

@@ -1,17 +1,24 @@
 package com.code.ide.files
 
 import android.app.Activity
+import android.app.AlertDialog
+import android.view.Gravity
 import android.view.View
+import android.view.WindowManager
 import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ProgressBar
 import com.code.ide.CodeActivity
 import com.code.ide.editor.FileActions
 import com.code.ide.fs.implementation.FSElement
+import com.code.ide.fs.implementation.FSFile
 import com.code.ide.fs.implementation.FSFolder
 import com.code.ide.fs.implementation.FileSystem
 import com.code.ide.fs.implementation.recent.RecentFileSystem
 import com.code.ide.fs.tasks.FileOpTask
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Notice
+import com.code.ide.ui.Ui
 import java.nio.file.FileAlreadyExistsException
 
 /**
@@ -53,34 +60,64 @@ class FileOps(
     private fun pick(move: Boolean) = FileDialog(a, FileDialog.DialogType.FOLDER, fs, folder)
         .pickFolder(t(if (move) "file_move_title" else "file_copy_title", name), t(if (move) "file_move_here" else "file_copy_here"), item) { to ->
             if (move) relocate(name, "file_moved", "file_move_failed") { fs.transfer(app, item, to, true) }
-            else FileOpTask({ fs.transfer(app, item, to, false) }) { r -> finish(r, r.getOrNull()?.getName() ?: name, "file_copied", "file_copy_failed") }.execute()
+            else run({ fs.transfer(app, item, to, false) }) { r -> finish(r, r.getOrNull()?.getName() ?: name, "file_copied", "file_copy_failed") }
         }
 
     /** Zmiana nazwy i przeniesienie: w tym samym zadaniu nowe miejsce plików z kart i „Ostatnich”. */
     private fun relocate(to: String, ok: String, failed: String, work: () -> FSElement?) {
-        val open = editor?.let { e -> FileActions.openFiles(e) { fs.covers(item, it) } }.orEmpty()
-        FileOpTask({
+        val open = editor?.let { e -> FileActions.openFiles(e) { fs.inPath(item, it) } }.orEmpty()
+        run({
+            // zmienione na dysku przed operacją: karta ma o tym nadal ostrzec, więc zachowuje swój stary czas
+            val stale = open.filter { it.isDownloaded && fs.lastModified(app, it) > it.lastModified }
             work()?.let { new ->
-                fun find(f: com.code.ide.fs.implementation.FSFile) = try { fs.relocated(app, item, new, f) } catch (e: Exception) { null }
+                fun find(f: FSFile) = try { fs.relocated(app, item, new, f)?.also { if (f in stale) it.lastModified = f.lastModified } } catch (e: Exception) { null }
                 RecentFileSystem.update(app) { if (fs.covers(item, it)) find(it) else it }
-                open.map { it to find(it) }
+                open.filter { fs.covers(item, it) }.map { it to find(it) }
             }
         }) { r ->
             r.getOrNull()?.let { files -> if (alive(editor)) FileActions.moved(editor!!, files) }
             finish(r, to, ok, failed)
-        }.execute()
+        }
     }
 
     private fun delete() {
         val folder = item is FSFolder
         AppUi.confirmDelete(a, t(if (folder) "folder_delete_title" else "file_delete_title", name), if (folder) t("folder_delete_note") else null) {
-            FileOpTask({
-                fs.delete(app, item).takeIf { it }?.also { RecentFileSystem.update(app) { f -> f.takeUnless { fs.covers(item, it) } } }
+            val open = editor?.let { e -> FileActions.openFiles(e) { fs.inPath(item, it) } }.orEmpty()
+            run({
+                val ok = fs.delete(app, item)
+                // usunięte tylko częściowo: karty plików, których już nie ma, też nie mogą wyglądać na zapisane
+                val gone = open.filter { fs.covers(item, it) && (ok || fs.missing(app, it)) }
+                if (ok) RecentFileSystem.update(app) { f -> f.takeUnless { fs.covers(item, it) } }
+                ok to gone
             }) { r ->
-                if (r.getOrNull() != null && alive(editor)) FileActions.deleted(editor!!, keepTabs) { fs.covers(item, it) }
-                finish(r, name, "file_deleted", "file_delete_failed")
-            }.execute()
+                val (ok, gone) = r.getOrNull() ?: (false to emptyList())
+                if (alive(editor)) FileActions.deleted(editor!!, keepTabs || !ok) { it in gone }
+                finish(if (ok) r else Result.success(null), name, "file_deleted", "file_delete_failed")
+            }
         }
+    }
+
+    /**
+     * [work] w tle pod oknem, którego nie da się zamknąć: zapis albo otwarcie pliku w trakcie trafiłoby w stare miejsce. Okno od razu
+     * zatrzymuje dotyk i klawisze, a widać je dopiero po chwili (krótkie operacje nie migają).
+     */
+    private fun <T> run(work: () -> T, then: (Result<T>) -> Unit) {
+        val wait = AppUi.show(AlertDialog.Builder(a).setCancelable(false).setView(LinearLayout(a).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(Ui.dp(a, 24), Ui.dp(a, 20), Ui.dp(a, 24), Ui.dp(a, 20))
+            addView(ProgressBar(a), LinearLayout.LayoutParams(Ui.dp(a, 32), Ui.dp(a, 32)))
+            addView(Ui.text(a, name, 14f, false, Ui.secondary(a)), LinearLayout.LayoutParams(-2, -2).apply { marginStart = Ui.dp(a, 16) })
+            AppUi.applyFont(this)
+        }))
+        val window = wait.window
+        window?.decorView?.alpha = 0f
+        window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+        window?.decorView?.postDelayed({ if (wait.isShowing) { window.decorView.alpha = 1f; window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND) } }, SHOW_AFTER)
+        FileOpTask(work) { r ->
+            if (!a.isDestroyed && wait.isShowing) wait.dismiss()
+            then(r)
+        }.execute()
     }
 
     private fun alive(x: Activity?) = x != null && !x.isFinishing && !x.isDestroyed
@@ -89,8 +126,11 @@ class FileOps(
         Notice.show(app, when {
             r.getOrNull() != null -> AppUi.text(app, ok, shown)
             r.exceptionOrNull() is FileAlreadyExistsException -> AppUi.text(app, "file_name_taken", shown)
+            r.exceptionOrNull() is UnsupportedOperationException -> AppUi.text(app, "folder_copy_only", name)
             else -> AppUi.text(app, failed, name)
         })
         if (alive(a)) done()
     }
+
+    private companion object { const val SHOW_AFTER = 300L }
 }

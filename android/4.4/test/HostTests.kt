@@ -1067,6 +1067,13 @@ fun appStorageHidden() {
         && app.transfer(ctx, file(at("z.txt")), kod, true) != null && app.rename(ctx, file(at("kod/z.txt")), "a.txt") != null && a.readText() == "x")
     check("„..” nie jest usuwane", !local.delete(ctx, dir(java.io.File(root, "kod"), "..")) && a.exists())
     check("pamięć aplikacji: bez katalogu głównego, wewnętrznych i spoza", !app.delete(ctx, dir(root)) && !app.delete(ctx, file(tabs)) && !app.delete(ctx, file(keep)))
+    // audyt 4.4: dostawca może mieć dwa pliki o tej samej nazwie – karta idzie tylko za swoim
+    val saf = com.code.ide.storage.SafFileSystem("t"); val top = com.code.ide.storage.SafFolder("t", "0", "T", null, null)
+    fun sf(id: String, parent: com.code.ide.storage.SafFolder) = com.code.ide.storage.SafFile("t", id, "a", parent, 0, 0).also { it.fileSystem = saf }
+    fun sd(id: String) = com.code.ide.storage.SafFolder("t", id, "d", top, null)
+    check("SAF: ten sam identyfikator, nie sama nazwa", saf.covers(sf("1", top), sf("1", top)) && !saf.covers(sf("1", top), sf("2", top))
+        && saf.covers(sd("3"), sf("4", sd("3"))) && !saf.covers(sd("3"), sf("4", sd("5"))))
+    check("brak pliku", local.missing(ctx, file(at("nie ma"))) && !local.missing(ctx, file(b)))
     check("usunięty plik", app.delete(ctx, file(a)) && !a.exists() && b.exists())
     check("usunięty folder z zawartością", app.delete(ctx, kod) && !java.io.File(root, "kod").exists())
     check("sąsiad, plik wewnętrzny i cel dowiązania zostają", near.exists() && tabs.exists() && keep.exists())

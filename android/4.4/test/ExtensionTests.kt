@@ -234,6 +234,7 @@ private fun bunTests() {
         eq("uruchom: strona HTML", BunRun.command(java.io.File(project, "a b.HTML"), home), "--hot \"src/a b.HTML\"")
         eq("uruchom: początek z package.json", listOf("""{"scripts":{"start":"x","dev":"y"},"devDependencies":{"a":"1"}}""" to true, """{"scripts":{"dev":"y"},"devDependencies":{"a":"1"}}""" to false, """{"scripts":{"start":"x"},"dependencies":{}}""" to false, "{}" to true)
             .mapIndexed { i, (json, installed) -> java.io.File(dir, "first$i").let { d -> d.mkdirs(); java.io.File(d, "package.json").writeText(json); if (installed) java.io.File(d, "node_modules").mkdir(); BunRun.first(d) } }, listOf("run dev", "install", "run start", "install"))
+        eq("uruchom: adres dopiero z pełnego wiersza", listOf("http://localhost:30", "http://localhost:3000/\n").map { t -> BunRun.lines(t).let(BunRun::pageUrl) }, listOf(null, "http://localhost:3000/"))
         eq("uruchom: adres strony", listOf("url: http://localhost:3000/\nx", "Local: http://0.0.0.0:80", "see https://bun.sh http://127.0.0.1:5/a?b=1)", "https://bun.sh").map(BunRun::pageUrl), listOf("http://localhost:3000/", "http://localhost:80", "http://127.0.0.1:5/a?b=1", null))
         val proc = java.io.File(dir, "proc")
         for ((pid, env) in mapOf("1" to "A=1\u0000RUN=7\u0000", "2" to "RUN=77\u0000", "3" to "XRUN=7\u0000", "self" to "RUN=7\u0000")) java.io.File(proc, pid).apply { mkdirs(); java.io.File(this, "environ").writeText(env) }

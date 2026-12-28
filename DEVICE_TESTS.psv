@@ -9,4 +9,4 @@
 8|n|4.4|Pliki|Zmiana nazwy i przeniesienie pliku oraz folderu z plikiem otwartym w karcie: karta pokazuje nową nazwę, zapis trafia w nowe miejsce, stary plik nie wraca; zajęta nazwa → komunikat, nic nie nadpisane
 9|n|4.4|Pliki|Kopiowanie pliku i folderu: okno „Kopiuj” pokazuje same foldery, „Kopiuj tutaj” i nowy folder działają; kopia w tym samym folderze dostaje „(1)”
 10|n|4.4|Pliki|Te same operacje z okien Otwórz i Zapisz jako; po usunięciu w Zapisz jako bieżący dokument daje się zapisać
-11|n|4.4|Pliki|Folder innej aplikacji (SAF): zmiana nazwy, przeniesienie, kopia i usunięcie pliku oraz niepustego folderu
+11|n|4.4|Pliki|Folder innej aplikacji (SAF): zmiana nazwy, przeniesienie, kopia i usunięcie pliku; kopia i usunięcie niepustego folderu; przeniesienie folderu działa albo (np. Termux) komunikat, że folder można tylko skopiować

@@ -128,13 +128,13 @@ open class LocalFileSystem : FileSystem() {
         val sameFile = from != to && from.path.equals(to.path, ignoreCase = true) && exists(to) && Files.isSameFile(from.toPath(), to.toPath())
         if (exists(to) && !sameFile) throw FileAlreadyExistsException(to.name)
         if (move) { if (!from.renameTo(to)) return null }
-        else try { copyTree(from, to) } catch (e: Exception) { AppSpace.delete(to); throw e }
+        else try { copyTree(from, to) } catch (e: FileAlreadyExistsException) { throw e } catch (e: Exception) { AppSpace.delete(to); throw e }   // sprząta tylko własną kopię
         return if (item is FSFolder) LocalFolder(to) else LocalFile(to)
     }
 
     private fun copyTree(from: File, to: File) {
         if (!from.isDirectory || Files.isSymbolicLink(from.toPath())) { Files.copy(from.toPath(), to.toPath(), LinkOption.NOFOLLOW_LINKS); return }
-        if (!to.mkdir()) throw IOException("mkdir: $to")
+        if (!to.mkdir()) throw if (exists(to)) FileAlreadyExistsException(to.name) else IOException("mkdir: $to")
         for (f in from.listFiles() ?: throw IOException("list: $from")) copyTree(f, File(to, f.name))
     }
 

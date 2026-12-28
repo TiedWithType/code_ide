@@ -147,9 +147,12 @@ object FileActions {
     fun moved(a: CodeActivity, files: List<Pair<FSFile, FSFile?>>) {
         if (files.isEmpty()) return
         for (d in docs(a)) {
-            val to = files.firstOrNull { it.first === d.getFile() } ?: continue
-            d.setFile(to.second)
-            if (to.second == null) d.setChanged(true)
+            val to = files.firstOrNull { it.first === d.getFile() }
+            // inna karta z tym miejscem (jej plik zniknął wcześniej): bez pliku, żeby nie zapisała się na przeniesionym
+            val replaced = to == null && d.getFile()?.localPath.let { p -> p != null && files.any { it.second?.localPath == p } }
+            if (to == null && !replaced) continue
+            d.setFile(to?.second)
+            if (to?.second == null) d.setChanged(true)
         }
         EditorDocs.change(a, a.currentDocument, true)
         EditorToolbar.tabs(a)
