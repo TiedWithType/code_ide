@@ -23,7 +23,7 @@ abstract class Screen : Activity() {
         super.onCreate(state)
         Notice.watch(this)
         AppUi.homeBar(this)
-        AppUi.applyNavigationBar(this, AppUi.screenBackground(this))
+        AppUi.applyNavigationBar(this, AppUi.BACK)
         AppUi.fitBars(this)
     }
 
@@ -43,7 +43,7 @@ abstract class Screen : Activity() {
     }
 
     /** Pole [AppUi.search] nad listą ekranu. */
-    protected fun searchBar(field: EditText): View = AppUi.labeled(field, background = AppUi.screenBackground(this)).apply {
+    protected fun searchBar(field: EditText): View = AppUi.labeled(field, background = AppUi.BACK).apply {
         // pole nie otwiera klawiatury przy wejściu na ekran: pierwszy fokus dostaje opakowanie
         isFocusableInTouchMode = true
         layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { setMargins(dp(16), dp(4), dp(16), dp(12)) }

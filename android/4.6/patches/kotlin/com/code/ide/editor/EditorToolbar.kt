@@ -67,11 +67,9 @@ object EditorToolbar {
         header(a)?.let { return it }
         val content = a.findViewById<FrameLayout>(android.R.id.content) ?: return null
         val root = content.getChildAt(0) ?: return null
-        val ta = a.obtainStyledAttributes(null, intArrayOf(android.R.attr.background), android.R.attr.actionBarStyle, 0)
-        val bg: Drawable? = ta.getDrawable(0); ta.recycle()
         val head = LinearLayout(a).apply {
             tag = TAG; orientation = LinearLayout.VERTICAL
-            background = bg ?: ColorDrawable(color(a, "app_background", android.R.attr.colorBackground))
+            background = ColorDrawable(AppUi.BACK)
             elevation = dp(a, 4).toFloat()
         }
         head.addView(row(a, FILE_ROW), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(a, 48)))

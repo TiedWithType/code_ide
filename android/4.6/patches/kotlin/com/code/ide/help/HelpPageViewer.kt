@@ -80,7 +80,7 @@ class HelpPageViewer : Activity() {
         list.addView(ListRows.row(this, "info", t("help_licenses"), t("help_licenses_summary")) { browse(Uri.parse(APACHE)) }.view)
         ListRows.cards(list)
         AppUi.applyFont(list)
-        return ScrollView(this).apply { setBackgroundColor(AppUi.screenBackground(this@HelpPageViewer)); addView(list) }
+        return ScrollView(this).apply { setBackgroundColor(AppUi.BACK); addView(list) }
     }
 
     private fun browse(url: Uri) {

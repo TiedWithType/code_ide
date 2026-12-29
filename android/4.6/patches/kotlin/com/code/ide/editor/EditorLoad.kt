@@ -82,7 +82,7 @@ object EditorLoad {
             setPadding(px(24), px(24), px(24), px(24))
             background = GradientDrawable().apply {
                 cornerRadius = 28 * dp
-                setColor(Ui.attrColor(a, android.R.attr.colorBackgroundFloating, Ui.appColor(a, "app_background", -0xe0e0e1)))
+                setColor(AppUi.BACK)
             }
             elevation = 6 * dp
             addView(ProgressBar(a).apply {

@@ -28,11 +28,15 @@ object AppUi {
     const val DIVIDER = 0x33808080
     /** Obrys karty motywu i fala dotyku na niej (tło karty ma kolor motywu). */
     const val CARD_FRAME = 0x33FFFFFF
+    /** NEUTRAL-BG: tła stałe, jak app_background w zasobach: `system_neutral*` przy żywej palecie systemu mają odcień. Kolor systemu ma tylko akcent i tekst. */
+    const val BACK = 0xFF1B1B1B.toInt()
+    const val CARD = 0xFF303030.toInt()
+    const val CARD_HIGH = 0xFF474747.toInt()
+    const val CARD_ON = 0xFF5E5E5E.toInt()
 
-    /** Promień zaokrągleń jak w polach tekstowych (@dimen/r_toggle, 6 dp) – karty, pola kodu, paski. */
+    /** Promień zaokrągleń jak w polach tekstowych (6 dp) – karty, pola kodu, paski. */
     @JvmStatic
-    fun radius(c: Context): Float =
-        id(c, "r_toggle", "dimen").takeIf { it != 0 }?.let { c.resources.getDimension(it) } ?: (6 * c.resources.displayMetrics.density)
+    fun radius(c: Context): Float = 6 * c.resources.displayMetrics.density
 
     @JvmStatic
     fun id(context: Context, name: String, type: String): Int =
@@ -48,7 +52,7 @@ object AppUi {
     @JvmStatic
     fun font(context: Context): Typeface? {
         if (font == null) {
-            val id = id(context, "app_default", "font")
+            val id = id(context, "google_sans", "font")
             if (id != 0) font = try { context.resources.getFont(id) } catch (e: Exception) { null }
         }
         return font
@@ -274,7 +278,7 @@ object AppUi {
         }
         fun shape() = android.graphics.drawable.GradientDrawable().apply {   // ciemniejsze tło widać w odstępach między kartami
             cornerRadius = dp(20).toFloat()
-            setColor(c.getColor(android.R.color.system_neutral1_900))
+            setColor(BACK)
         }
         val popup = android.widget.PopupWindow(android.widget.ScrollView(c).apply {
             addView(box)
@@ -290,7 +294,7 @@ object AppUi {
             isEnabled = choice.enabled
             isSelected = choice.chosen
             if (!choice.enabled) setTextColor(currentTextColor and 0x00FFFFFF or 0x61000000)
-            ListRows.card(this, i == 0, i == choices.size - 1, fill = c.getColor(android.R.color.system_neutral1_800))
+            ListRows.card(this, i == 0, i == choices.size - 1, fill = CARD)
             setOnClickListener { popup.dismiss(); choice.click() }
         }, android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { if (i > 0) topMargin = dp(2) })
         applyFont(box)
@@ -407,7 +411,7 @@ object AppUi {
         fun px(v: Int) = Ui.dp(c, v)
         fun faded(color: Int) = (color and 0x00FFFFFF) or 0x61000000   // wyłączone okno: 38 %
         val on = fill(c)
-        val off = c.getColor(android.R.color.system_neutral1_600)
+        val off = CARD_ON
         val states = arrayOf(intArrayOf(-android.R.attr.state_enabled, android.R.attr.state_checked),
             intArrayOf(-android.R.attr.state_enabled), intArrayOf(android.R.attr.state_checked), intArrayOf())
         val track = android.graphics.drawable.GradientDrawable().apply {
@@ -545,7 +549,7 @@ object AppUi {
             when (kind) {
                 BTN_PRIMARY -> setColor(fill(c))
                 BTN_DESTRUCTIVE -> setColor(ERROR)
-                BTN_TONAL -> setColor(c.getColor(android.R.color.system_neutral2_800))
+                BTN_TONAL -> setColor(CARD)
                 else -> setStroke(Ui.dp(c, 1).coerceAtLeast(1), dialogColors(c)[3])
             }
         }
@@ -650,7 +654,7 @@ object AppUi {
         val c = child.context
         val d = c.resources.displayMetrics.density
         val radius = radius(c)
-        val bg = under ?: screenBackground(c)
+        val bg = under ?: BACK
         val frame = android.widget.FrameLayout(c).apply {
             minimumHeight = (48 * d).toInt()
             setPadding((8 * d).toInt(), (4 * d).toInt(), (8 * d).toInt(), (2 * d).toInt())
@@ -715,12 +719,6 @@ object AppUi {
         else -> null
     }
 
-    /** Kolor tła ekranu aktywności (tło etykiety pól poza oknami dialogowymi). */
-    @JvmStatic
-    fun screenBackground(context: Context): Int = TypedValue().let { tv ->
-        if (context.theme.resolveAttribute(android.R.attr.colorBackground, tv, true)) tv.data else context.getColor(color(context, "app_background"))
-    }
-
     /** Klawiatura dla pola w nowo otwartym oknie: fokus i ponowne połączenie z IME po ułożeniu okna
      *  (inaczej mogła zostać klawiatura edytora z jego typem – tekstowa zamiast numerycznej). */
     @JvmStatic
@@ -747,11 +745,7 @@ object AppUi {
     @JvmStatic
     fun dialogColors(c: Context): List<Int> {
         fun app(name: String, def: Int) = AppUi.id(c, name, "color").takeIf { it != 0 }?.let { c.getColor(it) } ?: def
-        val surface = android.util.TypedValue().let { tv ->
-            if (c.theme.resolveAttribute(android.R.attr.colorBackgroundFloating, tv, true) && tv.type >= android.util.TypedValue.TYPE_FIRST_COLOR_INT
-                && tv.type <= android.util.TypedValue.TYPE_LAST_COLOR_INT) tv.data else app("app_background", 0xFF2B2930.toInt())
-        }
-        return listOf(surface, app("text_primary", 0xFFE6E0E9.toInt()), c.getColor(android.R.color.system_neutral2_200),
+        return listOf(BACK, app("text_primary", 0xFFE6E0E9.toInt()), c.getColor(android.R.color.system_neutral2_200),
             app("text_secondary", 0xFF938F99.toInt()), app("accent_primary", 0xFFD0BCFF.toInt()), AppUi.ERROR, fill(c))
     }
 }

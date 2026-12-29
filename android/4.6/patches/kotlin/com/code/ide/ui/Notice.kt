@@ -164,7 +164,7 @@ object Notice {
             minimumHeight = dp(48)
             background = GradientDrawable().apply {
                 cornerRadius = dp(20).toFloat()
-                setColor(a.getColor(android.R.color.system_neutral1_800))
+                setColor(AppUi.CARD)
                 setStroke(dp(1), AppUi.CARD_FRAME)   // odcina od kart w tym samym kolorze
             }
             elevation = dp(6).toFloat()

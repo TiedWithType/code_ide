@@ -15,6 +15,7 @@
 ### Changed
 
 - **More** – only actions; **Read-only**, **Extra keys**, **Spelling and suggestions** and **Updates** are in **Settings**.
+- **Background** – screens and windows stay gray whatever colors the system uses; only the accent follows them.
 - **Types** – checking a single file knows the global types from the `.d.ts` files of the project.
 - **Extensions** – the app warns before a file without a signature replaces an extension signed by Code IDE.
 
@@ -31,5 +32,6 @@
 ### Zmienione
 
 - **Więcej** – tylko akcje; **Tylko do odczytu**, **Dodatkowe klawisze**, **Pisownia i podpowiedzi** oraz **Aktualizacje** są w **Ustawieniach**.
+- **Tło** – ekrany i okna są szare przy każdych kolorach systemu; zmienia się tylko akcent.
 - **Typy** – sprawdzanie jednego pliku zna globalne typy z plików `.d.ts` projektu.
 - **Rozszerzenia** – aplikacja ostrzega, zanim plik bez podpisu zastąpi rozszerzenie podpisane przez Code IDE.

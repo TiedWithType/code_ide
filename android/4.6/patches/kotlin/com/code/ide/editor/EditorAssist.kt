@@ -498,7 +498,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
         val window = PopupWindow(holder, width, card.measuredHeight, false).apply {
             setBackgroundDrawable(GradientDrawable().apply {
                 cornerRadius = corner
-                setColor(activity.getColor(android.R.color.system_neutral1_900))   // jak listy wyboru: ciemniejsze od kart
+                setColor(AppUi.BACK)   // jak listy wyboru: ciemniejsze od kart
                 setStroke(dp(1), AppUi.CARD_FRAME)
             })
             elevation = dp(8).toFloat()
@@ -584,7 +584,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
 
     /** Kolor podpowiedzi, którą zatwierdzi Tab: karta z domieszką koloru wiodącego. */
     private fun accent(): Int {
-        val base = activity.getColor(android.R.color.system_neutral1_800)
+        val base = AppUi.CARD
         val tint = AppUi.fill(activity)
         fun mix(shift: Int) = ((base shr shift and 0xFF) * 7 + (tint shr shift and 0xFF) * 3) / 10 shl shift
         return 0xFF shl 24 or mix(16) or mix(8) or mix(0)

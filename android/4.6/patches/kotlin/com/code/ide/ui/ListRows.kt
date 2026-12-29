@@ -102,22 +102,14 @@ object ListRows {
     /** Treść okna (setView) w kartach jak na ekranach ustawień: [build] dodaje wiersze, notatki i nagłówki. */
     fun dialog(c: Context, build: LinearLayout.() -> Unit): View {
         val list = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; build() }
-        cards(list, dialogFill(c))
+        cards(list, AppUi.CARD)
         list.setPadding(list.paddingLeft, list.paddingTop, list.paddingRight, dp(c, 8))   // resztę odstępu daje pasek przycisków
         return ScrollView(c).apply { addView(list) }
     }
 
-    /** Kolor kart w oknie: tło okna zależy od producenta, a karta ma się od niego odróżniać. */
-    private fun dialogFill(c: Context): Int {
-        val back = AppUi.dialogColors(c)[0]
-        val near = c.getColor(android.R.color.system_neutral1_800)
-        val same = intArrayOf(0, 8, 16).sumOf { Math.abs((back shr it and 0xFF) - (near shr it and 0xFF)) } < 24
-        return if (same) c.getColor(android.R.color.system_neutral1_700) else near
-    }
-
     /** Pozycje listy w oknie jako karty: grupy rozdzielają nagłówki ([isHeader]), widok pozycji daje [item]. */
     abstract class DialogAdapter(protected val c: Context) : BaseAdapter() {
-        private val fill = dialogFill(c)
+        private val fill = AppUi.CARD
 
         protected abstract fun item(i: Int): View
         protected open fun isHeader(i: Int) = false
@@ -185,7 +177,7 @@ object ListRows {
         val shape = GradientDrawable().apply {
             cornerRadii = floatArrayOf(tl, tl, tr, tr, br, br, bl, bl)
             color = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_selected), intArrayOf()),
-                intArrayOf(selected ?: if (fill == null) c.getColor(android.R.color.system_neutral1_700) else c.getColor(android.R.color.system_neutral1_600), fill ?: c.getColor(android.R.color.system_neutral1_800)))
+                intArrayOf(selected ?: if (fill == null) AppUi.CARD_HIGH else AppUi.CARD_ON, fill ?: AppUi.CARD))
         }
         v.background = RippleDrawable(touch, shape, null)
     }

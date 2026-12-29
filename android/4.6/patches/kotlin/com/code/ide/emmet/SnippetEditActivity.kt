@@ -105,7 +105,7 @@ abstract class SnippetEditActivity : Screen() {
         theme = Theme.current(this)
         val p = dp(16)
         val gap = dp(14)
-        val screenBg = AppUi.screenBackground(this)
+        val screenBg = AppUi.BACK
         val (editorFace, _) = ThemeCard.editorFont(this)
         EmmetBridge.warm(this)   // silnik Emmet startuje od razu – podgląd skrótu nie czeka na pierwsze użycie
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(p, p, p, p) }

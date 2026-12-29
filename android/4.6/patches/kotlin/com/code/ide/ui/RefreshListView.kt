@@ -66,16 +66,12 @@ class RefreshListView @JvmOverloads constructor(context: Context, attrs: Attribu
         val alpha = if (refreshing) 1f else (pull / threshold).coerceAtMost(1f)
         val band = 40 * density
         label.color = (currentTextColor() and 0x00ffffff) or ((0xff * alpha).toInt() shl 24)
-        val bg = Paint().apply { color = ((0xcc * alpha).toInt() shl 24) or (backgroundColor() and 0x00ffffff) }
+        val bg = Paint().apply { color = ((0xcc * alpha).toInt() shl 24) or (AppUi.BACK and 0x00ffffff) }
         canvas.drawRect(0f, 0f, width.toFloat(), band, bg)
         canvas.drawText(text, width / 2f, band / 2f - (label.descent() + label.ascent()) / 2f, label)
     }
 
     private fun currentTextColor(): Int = AppUi.id(context, "text_secondary", "color").let {
         if (it != 0) context.getColor(it) else 0xff888888.toInt()
-    }
-
-    private fun backgroundColor(): Int = AppUi.id(context, "app_background", "color").let {
-        if (it != 0) context.getColor(it) else 0xff202020.toInt()
     }
 }

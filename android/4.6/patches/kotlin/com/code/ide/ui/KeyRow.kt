@@ -62,7 +62,7 @@ class KeyRow(context: Context, attrs: AttributeSet?) : HorizontalScrollView(cont
     private fun close() { bubble?.dismiss() }
 
     private fun shape(color: Int, corner: Int = 8) = GradientDrawable().apply { setColor(color); cornerRadius = dp(corner).toFloat() }
-    private fun cardShape() = shape(context.getColor(android.R.color.system_neutral1_800), 12).apply { setStroke(dp(1), AppUi.CARD_FRAME) }
+    private fun cardShape() = shape(AppUi.CARD, 12).apply { setStroke(dp(1), AppUi.CARD_FRAME) }
 
     private fun openBubble(anchor: View, key: Key) {
         val w = maxOf(anchor.width, dp(48))
@@ -94,7 +94,7 @@ class KeyRow(context: Context, attrs: AttributeSet?) : HorizontalScrollView(cont
             setAutoSizeTextTypeUniformWithConfiguration(8, if (key.label.length > 1) 15 else 18, 1, TypedValue.COMPLEX_UNIT_SP)
             background = StateListDrawable().apply {
                 addState(intArrayOf(android.R.attr.state_pressed), shape(context.getColor(android.R.color.system_accent1_700)))
-                addState(intArrayOf(), shape(context.getColor(android.R.color.system_neutral2_800)))
+                addState(intArrayOf(), shape(AppUi.CARD))
             }
             isSoundEffectsEnabled = false
             setOnClickListener { onKey(key) }

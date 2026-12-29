@@ -109,7 +109,7 @@ class FileActivity : Screen() {
             gravity = Gravity.BOTTOM
             isBaselineAligned = false
             setPadding(dp(16), dp(8), dp(16), dp(12))
-            addView(AppUi.labeled(name, background = AppUi.screenBackground(this@FileActivity)), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            addView(AppUi.labeled(name, background = AppUi.BACK), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
             addView(button, LinearLayout.LayoutParams(WRAP_CONTENT, dp(40)).apply { marginStart = dp(12); bottomMargin = dp(4) })
         }
     }

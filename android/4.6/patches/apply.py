@@ -335,6 +335,42 @@ def help_version():
     return out
 
 
+def slim_res(R):
+    """RES-DRY + NEUTRAL-BG: bez zdublowanych stylów, zasobów z jednym użyciem i certyfikatu testowego dostawcy czcionek; krótsze nazwy stylów
+    (resources.arsc nie jest kompresowane). Tła okien, pasków i list są stałe: kolory systemu przy żywej palecie barwiły je na kolor."""
+    V = R/'res/values'
+    def edit(f, *pairs):
+        s = rd(f)
+        for a, b in pairs:
+            assert a in s, f'{f.name}: {a}'
+            s = s.replace(a, b)
+        wr(f, s)
+    back = re.search(r'const val BACK = 0x(\w+)', rd(KOTLIN_SRC/'com/code/ide/ui/AppUi.kt'))[1].lower()
+    edit(V/'colors.xml', ('@android:color/system_neutral1_900', '#' + back))
+    s = rd(V/'styles.xml')
+    for twin, name in (('AppDropDownSpinner', 'AppSpinner'), ('AppContextPopupMenu', 'AppPopupMenu'), ('AppTextAppearanceListItem', 'AppTextAppearance')):
+        body = {n: re.search(rf'    <style name="{n}"(.*?)</style>\n', s, re.S) for n in (twin, name)}
+        assert body[twin][1] == body[name][1], f'styl {twin} różni się od {name}'
+        s = s.replace(body[twin][0], '').replace(f'@style/{twin}<', f'@style/{name}<')
+    s = s.replace('@font/app_default', '@font/google_sans').replace('@dimen/text<', '14sp<')
+    item = '        <item name="android:{}">@color/app_background</item>\n'.format
+    for style, attrs in (('AppTheme', ('colorBackgroundFloating', 'colorPrimary', 'colorPrimaryDark')), ('AppDialogTheme', ('colorBackground', 'colorBackgroundFloating')),
+                         ('AppAlertDialogTheme', ('colorBackground', 'colorBackgroundFloating')), ('AppActionBar', ('background',)), ('AppActionMode', ('background',))):
+        s, n = re.subn(rf'(<style name="{style}"[^>]*>\n)', lambda m: m[1] + ''.join(map(item, attrs)), s); assert n == 1, style
+    wr(V/'styles.xml', s)
+    names = {n: n.replace('AppTextAppearance', 'Text', 1) if n.startswith('AppTextAppearance') else n.removeprefix('App') for n in re.findall(r'<style name="(App\w+)"', s)}
+    assert len(set(names.values())) == len(names), 'skrócone nazwy stylów się powtarzają'
+    for f in (V/'styles.xml', R/'AndroidManifest.xml', *R.glob('res/layout/*.xml')):
+        wr(f, re.sub(r'(<style name="|@style/)(\w+)', lambda m: m[1] + names.get(m[2], m[2]), rd(f)))
+    edit(R/'res/layout/main_window.xml', ('@dimen/text_sm', '12sp'), ('@dimen/text"', '14sp"'), ('@dimen/drawer_width', '300dp'))
+    for f in ('dimens.xml', 'fonts.xml'): (V/f).unlink()
+    cert = re.search(r'<string-array name="com_google_android_gms_fonts_certs_prod">(.*?)</string-array>', rd(V/'arrays.xml'), re.S)[1]
+    wr(V/'arrays.xml', f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string-array name="gms_certs">{cert}</string-array>\n</resources>\n')
+    edit(R/'res/font/google_sans.xml', ('com_google_android_gms_fonts_certs', 'gms_certs'))
+    left = [f'{f.name}: {m}' for f in R.glob('res/**/*.xml') for m in re.findall(r'system_neutral\w+|@dimen/\w+|@font/app_default', rd(f)) if m != 'system_neutral1_100']
+    assert not left, left
+
+
 def check_resources(R):
     """Bez public.xml (kod szuka zasobów po nazwie, numery nadaje aapt2) i bez zasobów, których nikt nie używa."""
     (R/'res/values/public.xml').unlink()
@@ -373,6 +409,7 @@ def main(root, patch):
     print(f'Code IDE {VERSION} (kod {version_code(VERSION)}) z {PREV}')
     check_config()
     icons_pack(R, repo)
+    slim_res(R)
     check_resources(R)
     texts_pack(R, P)
     modes_pack(R, repo)

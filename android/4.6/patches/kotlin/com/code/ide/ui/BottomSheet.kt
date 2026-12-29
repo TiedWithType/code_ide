@@ -22,7 +22,7 @@ class BottomSheet(a: Activity) {
         background = GradientDrawable().apply {
             val r = Ui.dp(a, 28).toFloat()
             cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
-            setColor(Ui.attrColor(a, android.R.attr.colorBackgroundFloating, Ui.appColor(a, "app_background", -0xe0e0e1)))
+            setColor(AppUi.BACK)
         }
         // pasek nawigacji pod arkuszem: treść nad nim
         setOnApplyWindowInsetsListener { v, insets ->

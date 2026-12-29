@@ -46,13 +46,9 @@ object GmsFonts {
         AppLog.w(TAG, "czcionka niedostępna", e); null
     }
 
-    /** Certyfikaty dostawcy z @array/com_google_android_gms_fonts_certs (dev i prod, Base64). */
+    /** Certyfikaty dostawcy z @array/gms_certs (Base64). */
     internal fun certs(context: Context): List<List<ByteArray>> {
-        val res = context.resources
-        val arr = res.obtainTypedArray(AppUi.id(context, "com_google_android_gms_fonts_certs", "array"))
-        try {
-            return (0 until arr.length()).map { i -> res.getStringArray(arr.getResourceId(i, 0)).map { Base64.decode(it, Base64.DEFAULT) } }
-        } finally { arr.recycle() }
+        return listOf(context.resources.getStringArray(AppUi.id(context, "gms_certs", "array")).map { Base64.decode(it, Base64.DEFAULT) })
     }
 
 }

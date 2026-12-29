@@ -61,5 +61,10 @@
   "done": true,
   "release": "4.6"
  },
- "progress": 91
+ "step_13": {
+  "desc": "NEUTRAL-BG: stałe szare tła zamiast system_neutral* (żywa paleta systemu barwiła tło); RES-DRY: zasoby bez powtórzeń, krótsze nazwy stylów",
+  "done": true,
+  "release": "4.6"
+ },
+ "progress": 92
 }
