@@ -172,6 +172,7 @@ object FileActions {
     /** Otwiera plik znaleziony w folderze ([fs]); [then] po pokazaniu jego karty. */
     fun open(a: CodeActivity, fs: FileSystem, file: FSFile, then: () -> Unit = {}) {
         file.fileSystem = fs
+        file.isDownloaded = false   // ten sam wynik dotknięty drugi raz: kopia robocza mogła zniknąć albo być stara
         fs.updateLocalPath(a, file)
         Open(a, fs, file, then = then).execute()
     }

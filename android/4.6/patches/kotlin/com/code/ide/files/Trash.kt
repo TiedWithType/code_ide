@@ -21,6 +21,7 @@ object Trash {
     const val FOLDER = ".code-ide-trash"
     const val DAYS = 30
     private const val DAY = 86_400_000L
+    private val ID = Regex("[0-9]{1,19}")
 
     class Entry(private val dir: File, private val info: File, /** Skąd usunięto. */ val path: String, val time: Long) {
         val item: File get() = File(dir, File(path).name)
@@ -75,7 +76,9 @@ object Trash {
     private fun entries(root: File): List<Entry> = root.listFiles().orEmpty().filter { it.name.endsWith(".json") }.mapNotNull { info ->
         val o = try { JSONObject(info.readText()) } catch (e: IOException) { null } catch (e: JSONException) { null }
         val path = o?.optString("path").orEmpty()
-        if (o == null || !path.startsWith("/")) null else Entry(File(root, info.name.removeSuffix(".json")), info, path, o.optLong("time"))
+        val id = info.name.removeSuffix(".json"); val time = o?.optLong("time") ?: 0
+        // opis mógł zmienić ktoś inny: wpis to tylko folder z numerem wprost w koszu, bo jego usunięcie kasuje wszystko w środku
+        if (!ID.matches(id) || !path.startsWith("/") || File(path).name.let { it.isEmpty() || it == "." || it == ".." } || time <= 0) null else Entry(File(root, id), info, path, time)
     }.filter { exists(it.item) }.sortedByDescending { it.time }
 
     private fun clean(root: File, now: Long) { for (e in entries(root)) if (now - e.time > DAYS * DAY) e.delete() }

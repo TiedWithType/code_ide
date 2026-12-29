@@ -15,6 +15,7 @@ import com.code.ide.tools.BunTool
 import com.code.ide.tools.Problem
 import com.code.ide.tools.ToolHost
 import com.code.ide.tools.Tools
+import com.code.ide.storage.AppStorageFileSystem
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
@@ -99,8 +100,9 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
     fun check() {
         val tool = tool ?: return
         val root = File(folder.getPath()); val fs = fs
+        val storage = fs is AppStorageFileSystem && root.path == fs.getDefaultFolder().getPath()
         val id = begin(t("problems_project_working"))
-        job = BunTool.run(app, tool, BunTool.PROJECT, LIMIT, { Tools.request(tool, "", "typescript", "", root.path, "", 4, 0, 0) }) { r ->
+        job = BunTool.run(app, tool, BunTool.PROJECT, LIMIT, { Tools.request(tool, "", "typescript", "", root.path, "", 4, 0, 0).put("storage", storage) }) { r ->
             if (id != run) return@run
             job = null
             val o = r.value as? JSONObject
@@ -137,12 +139,16 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
             if (!doc.changed()) null else key(f.fileSystem ?: return@mapNotNull null, f) to doc.getTextSequence().toString()
         }.toMap()
 
-        /** Wybrany wcześniej folder, jeśli obejmuje bieżący plik; inaczej folder projektu tego pliku, a bez pliku – ostatnio otwarty. */
-        fun place(a: CodeActivity): Pair<FileSystem, FSFolder> {
+        /**
+         * Folder projektu bieżącego pliku, a bez niego wybrany wcześniej, folder pliku albo ostatnio otwarty. Przy szukaniu ([search]) wybrany
+         * wcześniej jest pierwszy, jeśli obejmuje bieżący plik.
+         */
+        fun place(a: CodeActivity, search: Boolean = false): Pair<FileSystem, FSFolder> {
             val json = Prefs.of(a.applicationContext).getString(FOLDER, null)
             val saved = json?.let { try { FsJson.decode(JSONObject(it), FsJson.resolver(a)) as? FSFolder } catch (e: org.json.JSONException) { null } }
                 ?.let { f -> f.fileSystem?.let { it to f } }
             val file = (a.compatDocument() as? Document)?.getFile(); val fs = file?.fileSystem
+            if (!search && file != null && fs != null) FolderWalk.project(fs, file, marked = true)?.let { return fs to it }
             if (saved != null && (file == null || saved.first.inPath(saved.second, file))) return saved
             if (file != null && fs != null) FolderWalk.project(fs, file)?.let { return fs to it }
             if (saved != null) return saved

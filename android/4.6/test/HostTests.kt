@@ -1078,6 +1078,8 @@ fun appStorageHidden() {
     eq("kosz: po terminie znika tylko stary", T.list(bin, 1001 + 30 * 86_400_000L).map { it.name }, listOf("nowy"))
     check("kosz: usunięcie na zawsze", T.list(bin, 2000).single().delete() && bin.list()!!.isEmpty())
     check("kosz: bez plików wewnętrznych i spoza", listOf(file(tabs), file(keep), dir(root), dir(at("kod"), "..")).all { T.move(app, it) == null } && tabs.exists() && keep.exists())
+    for ((n, t) in listOf("..", ".", "x", "7").map { it to """{"path":"/a","time":1}""" } + ("8" to """{"path":"/a"}""") + ("9" to """{"path":"/a/..","time":1}""")) mk(bin, "$n.json").writeText(t)
+    check("kosz: podrobiony opis nic nie kasuje", T.list(bin, 1e15.toLong()).isEmpty() && a.exists() && tabs.exists()); bin.listFiles()!!.forEach { it.delete() }
     java.io.File(root, "o").delete()
     // FIND-DIR, QUICK-OPEN
     val W = com.code.ide.files.FolderWalk; val S = com.code.ide.files.FolderSearch
@@ -1093,7 +1095,7 @@ fun appStorageHidden() {
     eq("szukanie: wiersze różnych końców linii", hits("a\r\n\r  Ab a\nx", "a"), listOf("0:0+1 a", "2:2+1 A", "2:5+1 a"))
     eq("szukanie: wyrażenie, puste trafienia i limit", listOf(hits("ab\nb", "^b|x*", true), hits("aaaa", "a", max = 2)), listOf(listOf("1:0+1 b"), listOf("0:0+1 a", "0:1+1 a")))
     eq("szukanie: długi wiersz", S.find("x".repeat(500) + "cel" + "y".repeat(500), java.util.regex.Pattern.compile("cel"), 9).single().let { it.text.length to it.text.substring(it.at, it.at + 3) }, 201 to "cel")
-    check("szukanie: przerwanie cofającego się wzorca", try { S.find("a".repeat(60) + "b", java.util.regex.Pattern.compile("(a|aa)+c\\1"), 9, System.nanoTime().let { t -> { System.nanoTime() - t > 50_000_000 } }); false } catch (e: InterruptedException) { true })
+    check("szukanie: przerwanie", try { var n = 0; S.find("a\n".repeat(9), java.util.regex.Pattern.compile("a"), 9) { ++n > 3 }; false } catch (e: InterruptedException) { true })
     eq("szukanie: tylko tekst", listOf("a.txt" to "ż", "a.png" to "x", "a.txt" to "\u0000").map { (n, t) -> S.text(n) { t.byteInputStream() } }, listOf("ż", null, null))
     check("„..” nie jest usuwane", !local.delete(ctx, dir(java.io.File(root, "kod"), "..")) && a.exists())
     check("pamięć aplikacji: bez katalogu głównego, wewnętrznych i spoza", !app.delete(ctx, dir(root)) && !app.delete(ctx, file(tabs)) && !app.delete(ctx, file(keep)))

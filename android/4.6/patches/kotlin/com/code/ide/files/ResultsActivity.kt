@@ -36,6 +36,7 @@ class ResultsActivity : Screen() {
     private lateinit var place: ListRows.Row
     private lateinit var go: TextView
     private var field: EditText? = null
+    private val changed = { if (!isDestroyed) show() }
     private val adapter by lazy { Rows() }
 
     override fun onCreate(state: Bundle?) {
@@ -77,13 +78,13 @@ class ResultsActivity : Screen() {
         }
         field = search
         setContentView(page(list, *listOfNotNull(search?.let(::searchBar), box, status).toTypedArray()).also { AppUi.applyFont(it) })
-        results.changed = { if (!isDestroyed) show() }
+        results.changed = changed
         show()
         if (state == null && !results.running && results.groups.isEmpty()) if (problems) start() else search?.let { it.post { it.requestFocus(); getSystemService(android.view.inputmethod.InputMethodManager::class.java).showSoftInput(it, 0) } }
     }
 
     override fun onDestroy() {
-        if (::results.isInitialized) { if (isFinishing) results.stop(); if (current === results) results.changed = null }
+        if (::results.isInitialized && results.changed === changed) { results.changed = null; if (isFinishing) results.stop() }   // te same wyniki mógł już przejąć nowy ekran
         super.onDestroy()
     }
 
@@ -104,7 +105,7 @@ class ResultsActivity : Screen() {
         .pickFolder(t("search_folder_title"), t("search_folder_here"), emptyList()) { to ->
             results.stop()
             results.folder = to
-            FolderResults.remember(this, results.fs, to)
+            if (results.tool == null) FolderResults.remember(this, results.fs, to)
             show()
             if (results.tool != null || !field?.text.isNullOrEmpty()) start()
         }
@@ -164,7 +165,7 @@ class ResultsActivity : Screen() {
 
         /** Zaznaczony tekst jednej linii trafia do pola; bez niego wracają ostatnie wyniki. */
         fun search(a: CodeActivity) {
-            val (fs, folder) = FolderResults.place(a)
+            val (fs, folder) = FolderResults.place(a, search = true)
             val e = a.textEditor
             val lo = minOf(e.selectionStart, e.selectionEnd); val hi = maxOf(e.selectionStart, e.selectionEnd)
             val picked = if (lo in 0 until hi && hi - lo <= 200) e.text.subSequence(lo, hi).toString().takeIf { '\n' !in it } else null

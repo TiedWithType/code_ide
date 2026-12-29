@@ -315,14 +315,20 @@ object BunTool {
     /** Najbliższe ustawienia TypeScriptu dla [file]. */
     internal fun settings(file: File): File? = parents(file).firstNotNullOfOrNull { d -> listOf("tsconfig.json", "jsconfig.json").map { File(d, it) }.firstOrNull { it.isFile } }
 
+    /** Dowiązania do node_modules nad [file] pod tymi samymi ścieżkami w [root]. */
+    internal fun modules(file: File, root: File) {
+        for (p in parents(file)) File(p, "node_modules").takeIf { it.isDirectory }?.let { m ->
+            try { File(root, p.path).mkdirs(); Files.createSymbolicLink(File(root, m.path).toPath(), m.toPath()) } catch (e: IOException) { }
+        }
+    }
+
     /** Wynik `check` dla kopii [file] z treścią [text] i czy doszło do typów; null = nie dało się uruchomić. [more] – dodatkowe deklaracje. */
     private fun project(text: String, file: File, js: Boolean, work: File, exec: Exec, more: String?): Pair<String, Boolean>? {
         val folder = file.absoluteFile.parentFile ?: return null
         val dir = work.canonicalFile   // cacheDir to /data/user/0/… (dowiązanie), a Bun podaje nazwy względem prawdziwego folderu
         val copy = File(dir, "types" + folder.path).apply { mkdirs() }
         File(copy, file.name).writeText(text)
-        val modules = parents(file).filter { File(it, "node_modules").isDirectory }.toList()
-        for (p in modules) try { Files.createSymbolicLink(File(dir, "types" + File(p, "node_modules").path).toPath(), File(p, "node_modules").toPath()) } catch (e: IOException) { }
+        modules(file, File(dir, "types"))
         val extra = more?.let { File(dir, "code-ide.d.ts").apply { writeText(it) } }
         val project = settings(file)?.let { TsConfig.of(it, file.absoluteFile) }
         return compile(project, File(dir, "tsconfig.json"), copy, exec) { config(File(copy, file.name), File(dir, "types"), project, js, it, extra, file.absoluteFile) }
@@ -365,6 +371,7 @@ object BunTool {
         if (project == null) o.put("strict", !js).put("target", "esnext").put("module", "esnext").put("moduleResolution", "bundler").put("jsx", "preserve")
             .put("lib", JSONArray(listOf("esnext", "dom", "dom.iterable"))).put("types", JSONArray(listOf("*"))).put("allowImportingTsExtensions", true).put("resolveJsonModule", true)
             .put("moduleDetection", "force")   // jak przy uruchomieniu: `const name` to nie window.name, a await działa poza funkcją
+        project?.let { TsConfig.read(it) }?.directed()?.let { d -> for (key in d.keys()) o.put(key, d.get(key)) }
         for (key in removed) if (key == "types") o.put(key, JSONArray(listOf("*"))) else o.put(key, JSONObject.NULL)
         for (key in listOf("baseUrl", "outDir", "outFile", "declaration", "declarationMap", "emitDeclarationOnly", "tsBuildInfoFile")) o.put(key, JSONObject.NULL)
         return o.put("rootDir", "/").put("noEmit", true).put("composite", false).put("incremental", false).put("skipLibCheck", true)

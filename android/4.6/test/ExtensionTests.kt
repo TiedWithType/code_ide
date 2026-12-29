@@ -203,6 +203,10 @@ private fun bunTests() {
         eq("tsconfig: deklaracje", T.read(web)!!.declarations().map { it.removePrefix("$t/web/") }, listOf("src/**/*.d.ts", "t/**/*.d.ts", "*.d.ts"))
         eq("tsconfig: dziedziczone wykluczenia", T.read(web)!!.exclude, listOf("$t/gen"))
         eq("tsconfig: projekt pliku z references", listOf("web/src/a/b.ts", "web/z.ts").map { T.of(java.io.File(t, "tsconfig.json"), java.io.File(t, it)).path.removePrefix(t) }, listOf("/web/tsconfig.json", "/tsconfig.json"))
+        put("t/web/tsconfig.json", """{"files":[],"include":[],"references":[{"path":"./tsconfig.lib.json"}]}"""); put("t/dir.json", """{"include":["${'$'}{configDir}/app"],"compilerOptions":{"paths":{"@/*":["${'$'}{configDir}/app/*"]}}}""")
+        val lib = T.read(put("t/web/tsconfig.lib.json", """{"extends":"../dir"}"""))!!
+        eq("tsconfig: references pośrednio", T.read(java.io.File(t, "tsconfig.json"))!!.projects().map { it.file }, listOf(lib.file))
+        eq("tsconfig: configDir to folder dziedziczącego", lib.include + lib.directed().toString().replace("\\/", "/"), listOf("$t/web/app", """{"paths":{"@/*":["$t/web/app/*"]}}"""))
         java.io.File(dir, "p/tsconfig.json").writeText("""{"include":["src"]}""")
         check(request(text, "typescript"), """[{"messages":[]}]""", listOf(types))
         eq("bun: deklaracje projektu przy jednym pliku", org.json.JSONObject(java.io.File(dir, "work/${n - 1}/tsconfig.json").readText()).let { listOf(it.getJSONArray("include").toList(), file.path in it.getJSONArray("exclude").toList()) },

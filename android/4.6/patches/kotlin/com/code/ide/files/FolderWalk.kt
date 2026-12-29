@@ -57,14 +57,14 @@ object FolderWalk {
 
     fun walk(c: Context, fs: FileSystem, root: FSFolder, stop: () -> Boolean, visit: (Entry) -> Boolean) = walk(root, { fs.getFiles(c, it) }, stop) { it.file.fileSystem = fs; visit(it) }
 
-    /** Folder projektu pliku: najbliższy z historią Gita, potem z plikiem projektu, a bez nich folder pliku. */
-    fun project(fs: FileSystem, file: FSFile): FSFolder? {
-        if (file is SafFile) return file.parent
+    /** Folder projektu pliku: najbliższy z historią Gita, potem z plikiem projektu, a bez nich folder pliku ([marked] – null). */
+    fun project(fs: FileSystem, file: FSFile, marked: Boolean = false): FSFolder? {
+        if (file is SafFile) return if (marked) null else file.parent
         if (fs !is LocalFileSystem) return null
         val top = File(fs.getDefaultFolder().getPath())
         val dir = File(file.getPath()).parentFile ?: return null
         val up = generateSequence(dir) { d -> if (d == top) null else d.parentFile }.take(MAX_DEPTH).toList()
-        return LocalFolder(up.firstOrNull { File(it, ".git").exists() } ?: up.firstOrNull { d -> PROJECT.any { File(d, it).isFile } } ?: dir)
+        return LocalFolder(up.firstOrNull { File(it, ".git").exists() } ?: up.firstOrNull { d -> PROJECT.any { File(d, it).isFile } } ?: if (marked) return null else dir)
     }
 
     /** Miejsce [path] wśród wyników dla wpisanego [query] (części po spacji albo „/”), mniejsze = lepsze; null = nie pasuje. */

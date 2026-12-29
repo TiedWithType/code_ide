@@ -24,15 +24,7 @@ object FolderSearch {
         return String(bytes, Charsets.UTF_8).removePrefix("\uFEFF")
     }
 
-    /** Wzorzec, który długo się cofa, da się przerwać: dopasowanie czyta tekst przez [get]. */
-    private class Stoppable(private val s: CharSequence, private val stop: () -> Boolean) : CharSequence {
-        override val length get() = s.length
-        override fun get(index: Int): Char { if (stop()) throw InterruptedException(); return s[index] }
-        override fun subSequence(startIndex: Int, endIndex: Int): CharSequence = Stoppable(s.subSequence(startIndex, endIndex), stop)
-        override fun toString() = s.toString()
-    }
-
-    /** Najwyżej [max] trafień; puste są pomijane. Przerwane przez [stop] – [InterruptedException]. */
+    /** Najwyżej [max] trafień; puste są pomijane. Przerwane przez [stop] między wierszami i trafieniami – [InterruptedException]; jednego dopasowania Android nie przerywa. */
     fun find(text: CharSequence, pattern: Pattern, max: Int, stop: () -> Boolean = { false }): List<ResultRow> {
         val out = ArrayList<ResultRow>()
         val m = pattern.matcher("")
@@ -40,8 +32,9 @@ object FolderSearch {
         while (from <= text.length && out.size < max) {
             var end = from
             while (end < text.length && text[end] != '\n' && text[end] != '\r') end++
-            m.reset(Stoppable(text.subSequence(from, end), stop))
-            while (out.size < max && m.find()) if (m.end() > m.start()) out.add(row(text.subSequence(from, end), line, m.start(), m.end()))
+            if (stop()) throw InterruptedException()
+            m.reset(text.subSequence(from, end))
+            while (out.size < max && !stop() && m.find()) if (m.end() > m.start()) out.add(row(text.subSequence(from, end), line, m.start(), m.end()))
             from = if (end + 1 < text.length && text[end] == '\r' && text[end + 1] == '\n') end + 2 else end + 1
             line++
         }

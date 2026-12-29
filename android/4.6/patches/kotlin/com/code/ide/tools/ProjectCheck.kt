@@ -1,6 +1,7 @@
 package com.code.ide.tools
 
 import com.code.ide.files.FolderWalk
+import com.code.ide.storage.AppStorageFileSystem
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -34,7 +35,7 @@ internal object ProjectCheck {
         val root = File(r.getString("path")).canonicalFile
         val work = dir.canonicalFile
         val configs = ArrayList<File>(); val sources = ArrayList<Source>()
-        val whole = scan(root, configs, sources)
+        val whole = scan(root, configs, sources, r.optBoolean("storage"))
         val wanted = r.optJSONObject("settings")?.optString("types") ?: ""
         val types = if (wanted == "off") null else FutureTask(Callable { types(root, configs, sources, wanted != "ts", work, exec) }).also { Thread(it, "bun-types").start() }
         val lint = try { lint(r, root, sources, work, messages, exec) } catch (e: Exception) { try { types?.get() } catch (_: Exception) { }; throw e }
@@ -54,12 +55,12 @@ internal object ProjectCheck {
         return JSONObject().put("problems", problems).put("files", sources.size).put("partial", typed?.partial == true).put("more", more)
     }
 
-    /** Pliki projektu bez tego, co pomija szukanie, i bez folderów z .gitignore; false = nie wszystkie. */
-    private fun scan(root: File, configs: MutableList<File>, sources: MutableList<Source>): Boolean {
+    /** Pliki projektu bez tego, co pomija szukanie, bez folderów z .gitignore i ([storage] = cała pamięć aplikacji) plików wewnętrznych; false = nie wszystkie. */
+    private fun scan(root: File, configs: MutableList<File>, sources: MutableList<Source>, storage: Boolean): Boolean {
         val ignored = File(root, ".gitignore").takeIf { it.isFile && it.length() < MAX_SIZE }?.readLines().orEmpty().map { it.trim() }
             .filter { it.isNotEmpty() && it[0] !in "#!" && it.none { c -> c in "*?[" } }
         val anywhere = ignored.filter { '/' !in it.trimEnd('/') }.mapTo(HashSet()) { it.trimEnd('/') }; val exact = ignored.mapTo(HashSet()) { it.trim('/') }
-        return FolderWalk.files(root, { f, path -> f.name in anywhere || path in exact }) { f, path ->
+        return FolderWalk.files(root, { f, path -> f.name in anywhere || path in exact || storage && AppStorageFileSystem.hidden(path) }) { f, path ->
             if (f.name == "tsconfig.json" || f.name == "jsconfig.json") configs.add(f)
             if (NAME.containsMatchIn(f.name) && !BunTool.LINT_CONFIG.matches(f.name) && !MINIFIED.containsMatchIn(f.name) && f.length() <= MAX_SIZE) sources.add(Source(f, path))
             sources.size < MAX_SOURCES
@@ -121,12 +122,18 @@ internal object ProjectCheck {
         val out = LinkedHashMap<String, LinkedHashMap<String, BunTool.TypeError>>()
         var partial = false; var n = 0
         fun check(project: File?, settings: (Set<String>) -> JSONObject) {
-            val (output, checked) = BunTool.compile(project, File(work, "types${n++}.json"), work, exec, settings) ?: run { partial = true; return }
+            val from = project ?: File(root, "tsconfig.json"); val copy = File(work, "types${n++}")
+            BunTool.modules(from, copy)   // `types` z tsconfig.json szuka paczek od miejsca ustawień
+            val at = File(copy, from.path).apply { parentFile?.mkdirs() }
+            val (output, checked) = BunTool.compile(project, at, work, exec, settings) ?: run { partial = true; return }
             if (!checked) partial = true
             for (e in BunTool.typeErrors(output)) out.getOrPut(File(work, "x").toPath().resolveSibling(e.path).normalize().toFile().toRelativeString(root)) { LinkedHashMap() }["${e.line}:${e.column}:${e.code}"] = e   // plik w dwóch projektach: raz
         }
-        val configs = configs(root, found)
-        for (p in configs) check(p) { removed -> JSONObject().put("extends", p.path).put("compilerOptions", BunTool.options(p, false, removed)).put("references", JSONArray()) }
+        val configs = configs(root, found, sources)
+        for (c in configs) check(c.file) { removed ->
+            JSONObject().put("extends", c.file.path).put("compilerOptions", BunTool.options(c.file, false, removed)).put("files", JSONArray(c.files))
+                .put("include", JSONArray(c.include)).put("exclude", JSONArray(c.exclude)).put("references", JSONArray())
+        }
         if (configs.isEmpty()) for ((ts, list) in sources.groupBy { it.ts }) {
             if (!ts && !checkJs) continue
             check(null) { removed ->
@@ -138,12 +145,18 @@ internal object ProjectCheck {
         return Typed(out.mapValues { it.value.values.toList() }, partial, configs.isEmpty() && checkJs)
     }
 
-    /** Projekty do sprawdzenia: z folderu albo wyżej, a bez nich – najwyżej położone w podfolderach. */
-    private fun configs(root: File, found: List<File>): List<File> {
+    /** Projekty do sprawdzenia: z folderu albo wyżej, potem od góry te z podfolderów, które mają pliki spoza poprzednich. */
+    private fun configs(root: File, found: List<File>, sources: List<Source>): List<TsConfig> {
         val near = BunTool.settings(File(root, "x"))
-        val top = if (near != null) listOf(near) else found.groupBy { it.parentFile }.map { (_, l) -> l.maxBy { it.name } }   // tsconfig przed jsconfig
-            .let { all -> all.filter { c -> all.none { it !== c && c.path.startsWith(it.parent + "/") } } }
-        return top.flatMap { c -> TsConfig.read(c)?.references().orEmpty().ifEmpty { listOf(c) } }.distinct().take(MAX_CONFIGS)
+        val all = found.groupBy { it.parentFile }.map { (_, l) -> l.maxBy { it.name } }.sortedBy { it.path.count { c -> c == '/' } }   // tsconfig przed jsconfig
+        val out = ArrayList<TsConfig>(); var left = sources.map { it.file.path }
+        for (c in (listOfNotNull(near) + all).distinct()) {
+            val projects = TsConfig.read(c)?.projects() ?: continue
+            val rest = left.filter { path -> projects.none { it.covers(path) } }
+            if (c == near || rest.size < left.size) out.addAll(projects)
+            left = rest
+        }
+        return out.distinctBy { it.file }.take(MAX_CONFIGS)
     }
 
     private fun place(text: String, at: Int): Pair<Int, Int> {
