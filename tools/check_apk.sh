@@ -39,10 +39,12 @@ case "$L" in *" 0 problemów"*) ok "verify_links: $L";; *) bad "verify_links: $L
 mkdir "$W/dex" "$W/d8" && (cd "$W/dex" && unzip -q "$APK" 'classes*.dex') && N=$(ls "$W/dex" | wc -l) &&
   java -cp "$R8_JAR" com.android.tools.r8.D8 --min-api 33 --output "$W/d8" --lib "$ANDROID_JAR" "$W/dex"/classes*.dex >/dev/null 2>&1 \
   && ok "D8 ($N dex)" || bad "D8"
-CN=$(sed -n "s/^CODENAME = '\([^']*\)'.*/\1/p" "$REL/patches/apply.py")   # pomoc: numer i nazwa kodowa wydania (3.0.0 pokazywało “Quill”)
-[ ! -f "$W/d/assets/help.bin" ] || mv "$W/d/assets/help.bin" "$W/d/assets/help"   # od 4 jeden plik (dane bez kompresji)
-H=$(grep -rahoE '[Vv]ersion [0-9.]+ “[^”]*”|Help for version [0-9.]+' "$W/d/assets/help" | sort | tr '\n' ';')
-[ "$H" = "Help for version ${VER#* };Version ${VER#* } “$CN”;version ${VER#* } “$CN”;" ] && ok "pomoc: ${VER#* } “$CN”" || bad "pomoc: $H (oczekiwano ${VER#* } “$CN”)"
+# SPLIT, TEST-CATALOG: Emmet i Pomoc są w rozszerzeniach (numer w Pomocy: apply.py), a nazwa gałęzi ze spisem – tylko w buildzie testowym
+O=$(cd "$W/d/assets" && ls -d emmet help help.bin fonts bun 2>/dev/null | tr '\n' ' ')
+[ -z "$O" ] && ok "bez plików przeniesionych do rozszerzeń" || bad "w APK zostały: $O"
+B=$(cat "$W/d/assets/branch" 2>/dev/null || true)
+if [ -n "$REVISION" ]; then [ -n "$B" ] && ok "build testowy, spis rozszerzeń z gałęzi $B" || bad "build testowy bez nazwy gałęzi"
+else [ -z "$B" ] && ok "wydanie: spis rozszerzeń z main" || bad "wydanie ze spisem z gałęzi $B"; fi
 grep -rl "$(printf '\342\200\213')" "$W/d/res"/values*/strings.xml $(ls -d "$W/d/assets/texts" 2>/dev/null) >/dev/null 2>&1 && bad "U+200B w napisach" || ok "brak U+200B"
 if [ -f "$REL/patches/texts.json" ]; then   # SIZE-STR (3.3.0): assets/texts = patches/texts.json, język w zasobach EN i PL
   T=$(python3 -I - "$W/d" "$REL/patches/texts.json" 2>&1 <<'PY'
@@ -99,12 +101,12 @@ state() {   # otwarte karty zapisane przez poprzednią wersję dają się odczyt
   case "$T" in "serializacja zgodna"*) ok "karty vs poprzedni APK: $T"; $REPO state $STATE --done;; "serializacja: pomini"*) ok "$T";; *) bad "serializacja: $T";; esac
 }
 emmet() {
-  cmp -s "$W/d/assets/emmet/emmet.js" "$REL/patches/assets/emmet/emmet.js" || { bad "emmet.js w APK ≠ patches/assets/emmet/emmet.js"; return; }
-  EM="android/emmet/src android/emmet/test.mjs android/emmet/suggestions.test.mjs android/emmet/limits.test.mjs $RELP/patches/assets/emmet"
+  EJ=extensions/app/emmet/parts/emmet.js
+  EM="android/emmet/src android/emmet/test.mjs android/emmet/suggestions.test.mjs android/emmet/limits.test.mjs $EJ"
   $REPO emmet $EM || { ok "Emmet: $SAME"; return; }
   JS=$(command -v bun || command -v node) || { bad "bun/node niedostępny: testy Emmet niewykonane"; return; }   # AUD3-D4: bun z wydania bun-tc39-decorators (albo Node)
   for t in test suggestions.test limits.test; do
-    E=$(timeout 60 "$JS" "$ROOT/android/emmet/$t.mjs" "$W/d/assets/emmet/emmet.js" 2>&1 | tail -1)
+    E=$(timeout 60 "$JS" "$ROOT/android/emmet/$t.mjs" "$ROOT/$EJ" 2>&1 | tail -1)
     case "$E" in *passed*) ok "Emmet $t: $E";; *) bad "Emmet $t: $E";; esac
   done
   [ $FAIL = 1 ] || $REPO emmet $EM --done

@@ -57,8 +57,8 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
         /** Skrypty programu [tool] na dysku; puste – instalacja sprzed 4.5 albo plik zniknął. */
         fun scripts(tool: ExtensionTool): List<File> = dir?.let { scripts(it, tool) }.orEmpty()
 
-        /** Programy mają swoje skrypty; bez nich rozszerzenie trzeba pobrać jeszcze raz, więc każda wersja w spisie jest [newer]. */
-        val complete: Boolean by lazy { manifest.tools.values.all { it.program == null || scripts(it).isNotEmpty() } }
+        /** Programy mają swoje skrypty, a części aplikacji pasują do niej; inaczej rozszerzenie trzeba pobrać jeszcze raz, więc każda wersja w spisie jest [newer]. */
+        val complete: Boolean by lazy { manifest.tools.values.all { it.program == null || scripts(it).isNotEmpty() } && manifest.parts.all { it.fits } }
         val newer: String get() = if (complete) manifest.version else "0"
 
         /** Snippety i bloki po zmianach użytkownika. */
@@ -197,7 +197,8 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
             val content = ExtensionArchive.unpack(zip, File(dir, CONTENT), env.copy(::takenModes))
             // skrypty programu działają z uprawnieniami aplikacji, nie w izolowanej stronie jak skrypty narzędzi: tylko z podpisu Code IDE
             val programs = content.manifest.tools.values.filter { it.program != null }
-            if (!trusted && programs.isNotEmpty()) throw ExtensionError("program")
+            if (!trusted && (programs.isNotEmpty() || content.manifest.parts.isNotEmpty())) throw ExtensionError("program")
+            if (content.manifest.parts.any { !it.fits }) throw ExtensionError("part")   // nowsza niż aplikacja; działająca zostaje
             if (programs.any { it.scripts.isEmpty() }) throw ExtensionError("manifest_bad", detail = "scripts")
             lacking(content.manifest.needs).takeIf { it.isNotEmpty() }?.let { l -> throw ExtensionError("requires", detail = l.joinToString { it.name }) }
             val id = content.manifest.id

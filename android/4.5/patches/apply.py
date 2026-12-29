@@ -13,7 +13,7 @@ Użycie: apply.py <projekt apktool> <katalog łatki>
         apply.py --version-code
         apply.py --config
         apply.py --check-modes <tryby z APK> <assets/syntax/modes>    (kontrola w tools/check_apk.sh)"""
-import hashlib, importlib.util, json, pathlib, re, shutil, sys
+import hashlib, importlib.util, json, os, pathlib, re, shutil, sys
 import xml.etree.ElementTree as ET
 
 VERSION = '4.5'   # od 4 bez zer na końcu: 4, 4.1, 4.1.1
@@ -320,18 +320,19 @@ def modes_pack(R, repo):
     print(f'  składnia: {len(modes)} trybów → modes.bin ({before} → {d.stat().st_size} B)')
 
 
-def help_pack(R, P):
-    """Strony pomocy, styl i czcionka ikon w jednym pliku help.bin (help/AssetPages.kt). Numer i nazwa kodowa zawsze z VERSION i CODENAME:
-    nagłówek i stopka strony głównej oraz „O aplikacji”; zdania o dawnych wersjach (bez nazwy) zostają."""
-    src = P/'assets/help'
-    files = {f.relative_to(src).as_posix(): f.read_bytes() for f in sorted(src.rglob('*')) if f.is_file()}
-    for page, named, footer in (('index.html', 1, 1), ('pages/about.html', 1, 0)):
-        text, n = re.subn(r'\b([Vv]ersion) \d+(?:\.\d+)* “[^”]*”', rf'\1 {VERSION} “{CODENAME}”', files[page].decode())
+HELP = pathlib.Path(__file__).resolve().parents[3]/'extensions/app/help/parts'
+
+
+def help_version():
+    """HELP-VER: numer i nazwa kodowa z VERSION i CODENAME na stronach rozszerzenia Help (nagłówek i stopka strony głównej, „O aplikacji”): plik → treść.
+    Zdania o dawnych wersjach (bez nazwy) zostają. Zapis: apply.py --help-version, potem wyższa wersja w manifeście."""
+    out = {}
+    for page, named, footer in (('index.html', 1, 1), ('about.html', 1, 0)):
+        text, n = re.subn(r'\b([Vv]ersion) \d+(?:\.\d+)* “[^”]*”', rf'\1 {VERSION} “{CODENAME}”', rd(HELP/page))
         text, k = re.subn(r'Help for version \d+(?:\.\d+)*', f'Help for version {VERSION}', text)
         assert (n, k) == (named, footer), f'wersja w pomocy, {page}: {n} × numer z nazwą, {k} × stopka'
-        files[page] = text.encode()
-    out = R/'assets'/ASSETS['help']; out.write_bytes(pack_files(files))
-    print(f'  pomoc: {len(files)} plików → {out.name} ({out.stat().st_size} B)')
+        out[HELP/page] = text
+    return out
 
 
 def check_resources(R):
@@ -356,34 +357,22 @@ def launcher(R):
     assert 'android:extractNativeLibs="true"' in rd(R/'AndroidManifest.xml'), 'manifest: extractNativeLibs'
 
 
-def run_service(R):
-    """Powiadomienie o działającym poleceniu Buna (tools/RunService.kt): usługa pierwszego planu z uprawnieniami, bez pytania użytkownika."""
-    f = R/'AndroidManifest.xml'; s = rd(f); p = 'android.permission.FOREGROUND_SERVICE'
-    assert p not in s and s.count('    <queries>') == s.count('    </application>') == 1, 'manifest: usługa'
-    s = s.replace('    <queries>', ''.join(f'    <uses-permission android:name="{n}"/>\n' for n in (p, p + '_SPECIAL_USE')) + '    <queries>')
-    s = s.replace('    </application>', """        <service android:exported="false" android:foregroundServiceType="specialUse" android:name="com.code.ide.tools.RunService">
-            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs a script or a local web server started by the user"/>
-        </service>
-    </application>""")
-    wr(f, s)
-
-
 def main(root, patch):
     R, P = pathlib.Path(root), pathlib.Path(patch)
     repo = P.resolve().parents[2]
     print(f'Code IDE {VERSION} (kod {version_code(VERSION)}) z {PREV}')
     check_config()
-    run_service(R)
     icons_pack(R, repo)
     check_resources(R)
     texts_pack(R, P)
     modes_pack(R, repo)
     extensions_pack(R, repo)
-    (R/'assets'/ASSETS['emmet']).write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     host = R/'assets'/ASSETS['tools']; host.parent.mkdir(parents=True, exist_ok=True)
     host.write_bytes((P/'assets/tools/host.html').read_bytes())
-    for d in ('bun', 'fonts'): shutil.rmtree(R/'assets'/d)   # od 4.5 w rozszerzeniach (Bun, Nerd Fonts Pack)
-    help_pack(R, P)
+    for d in ('bun', 'fonts', 'emmet'): shutil.rmtree(R/'assets'/d)   # od 4.5 w rozszerzeniach (Bun, Nerd Fonts Pack, Emmet, Help)
+    (R/'assets/help.bin').unlink()
+    assert all(rd(f) == text for f, text in help_version().items()), 'numer wersji w Pomocy: apply.py --help-version'
+    if branch := os.environ.get('CODE_IDE_BRANCH'): wr(R/'assets'/ASSETS['branch'], branch)   # TEST-CATALOG: tylko build testowy (build.sh)
     launcher(R)
     print('zastosowano')
 
@@ -393,6 +382,7 @@ if __name__ == '__main__':
     if sys.argv[1:2] == ['--tag']: print('v' + full((sys.argv[2:] or [VERSION])[0])); sys.exit()
     if sys.argv[1:2] == ['--update-json']: print(update_json(*sys.argv[2:4])); sys.exit()
     if sys.argv[1:] == ['--config']: wr(CONFIG_KT, config_kt()); sys.exit()
+    if sys.argv[1:] == ['--help-version']: [wr(f, text) for f, text in help_version().items()]; sys.exit()
     if sys.argv[1:] == ['--check-config']: check_config(); sys.exit()
     if sys.argv[1:2] == ['--pack-icons']: pathlib.Path(sys.argv[2]).write_bytes(pack_icons(icon_rows(pathlib.Path(__file__).resolve().parents[3]))); sys.exit()
     if sys.argv[1:2] == ['--all-modes']: sys.exit(all_modes(pathlib.Path(__file__).resolve().parents[3], pathlib.Path(sys.argv[2])))

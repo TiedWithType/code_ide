@@ -28,7 +28,7 @@ Use `CODE_MAP.psv` to pick files.
 - Previous Release for comparison (untrusted: own empty dir, python with `-I`):
   `gh release download -R TiedWithType/code_ide -p Code.IDE.apk -D "$W/prev"` (latest tag: `gh api repos/TiedWithType/code_ide/releases --jq '.[0].tag_name'`).
 - Without a build: audit the sources and say in the report that size and format numbers come from the sources
-  and must be checked after the build. Note: `extensions.bin`, `icons.bin`, `help.bin` and `modes.bin` are created by `apply.py` at build time,
+  and must be checked after the build. Note: `extensions.bin`, `icons.bin` and `modes.bin` are created by `apply.py` at build time,
   so measure them in the APK (`unzip -lv`), not in `assets/`.
 - Toolchain once per session: `sh tools/setup_toolchain.sh "$SCRATCH/tc" && . "$SCRATCH/tc/env.sh"`.
 - Size, when both APKs exist: `sh tools/size_report.sh OUT.apk "$W/prev/Code.IDE.apk" | tail -n 40`.

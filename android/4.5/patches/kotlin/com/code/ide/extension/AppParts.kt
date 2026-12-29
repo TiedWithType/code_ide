@@ -1,0 +1,38 @@
+package com.code.ide.extension
+
+import android.app.Activity
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+
+/** APP-PART: część aplikacji wydawana jako rozszerzenie (pole `parts`): [files] z folderu parts/ dla aplikacji, która zna wersję [api]. */
+class AppPart(val name: String, val api: Int, val files: List<String>) {
+    val json: JSONObject get() = JSONObject().put("name", name).put("api", api).put("files", JSONArray(files))
+    /** Ta aplikacja umie z niej korzystać. */
+    val fits: Boolean get() = AppParts.ALL.any { it.part == name && it.api == api }
+}
+
+/**
+ * Silnik Emmet i Pomoc: od 4.5 poza APK. Instalują się tylko z podpisanego spisu Code IDE ([ExtensionStore.stage]), bo skrypt działa w aplikacji,
+ * a czytane są tylko z rozszerzenia o stałym id. Część nowsza niż aplikacja nie zastąpi działającej.
+ */
+object AppParts {
+    class Known(val part: String, val api: Int, val extension: String) { val id: String = ExtensionManifest.idOf(Extensions.AUTHOR, extension) }
+
+    val EMMET = Known("emmet", 1, "Emmet")
+    val HELP = Known("help", 1, "Help")
+    internal val ALL = listOf(EMMET, HELP)
+
+    /** Folder z plikami części włączonego rozszerzenia; null = trzeba je pobrać, zaktualizować albo włączyć. */
+    fun dir(c: Context, known: Known): File? = Extensions.store(c).find(known.id)?.takeIf { it.active && it.part(known) }?.dir?.let { File(it, "parts") }
+
+    /** Wyłączone – lista rozszerzeń; inaczej okno pobierania. */
+    fun get(a: Activity, known: Known) {
+        val e = Extensions.store(a).find(known.id)
+        if (e != null && e.part(known)) a.startActivity(android.content.Intent(a, ExtensionsActivity::class.java))
+        else ExtensionCatalogActivity.open(a, known.extension, known.id)
+    }
+
+    private fun ExtensionStore.Extension.part(known: Known) = manifest.parts.any { it.name == known.part && it.fits }
+}

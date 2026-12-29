@@ -350,7 +350,7 @@ private fun archiveTests() {
     ok("PLUG: przykład się wczytuje", demo()) { c, box ->
         eq("PLUG: motyw pod nazwą z manifestu", c.themes.keys.toList(), listOf("Demo Theme"))
         eq("PLUG: tryby", c.modes, mapOf("manifest" to "Manifest"))
-        eq("PLUG: liczniki", c.counts, mapOf("themes" to 1, "fonts" to 2, "syntax" to 1, "snippets" to 2, "blocks" to 1, "tools" to 0))
+        eq("PLUG: liczniki", c.counts, mapOf("themes" to 1, "fonts" to 2, "syntax" to 1, "snippets" to 2, "blocks" to 1, "tools" to 0, "parts" to 0))
         eq("PLUG: bez zależności", c.requires, emptySet<String>())
         eq("PLUG: na dysku tylko pliki rozszerzenia", box.tree(), demoFiles().keys.toSortedSet())
         eq("PLUG: check katalogu", ExtensionArchive.check(box.dir, env()).manifest.name, "Demo extension")

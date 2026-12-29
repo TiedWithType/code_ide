@@ -37,8 +37,7 @@ optionally the expected APK SHA-256 and the path of the release-notes file.
       Never mark a point OK yourself.
    d. Counts in `README.md` match the repo: languages = number of `LABEL` in `assets/syntax/modes/catalog` plus `syntax` entries in `extensions/syntax/base-syntax/manifest.json` and `extra-syntax/manifest.json`; if it names extensions or
       theme counts, compare with `extensions/files.json` and the manifests under `extensions/<group>/<name>/`.
-   e. Help: the published APK's `assets/help/index.html` (via `unzip -p` on the APK downloaded by step 1 if kept, otherwise
-      `android/X.Y.Z/patches/assets/help/index.html`) names version X.Y.Z and the codename.
+   e. Help: `extensions/app/help/parts/index.html` at the tag names version X.Y.Z and the codename (before 4.5: `assets/help` in the APK).
    f. `main` tip on GitHub (`gh api repos/TiedWithType/code_ide/git/ref/heads/main`) = tag commit; its tree equals the working
       branch tree named by the caller, if given (`git rev-parse <sha>^{tree}`).
    A missing file or failed command = BŁĄD with the error line.

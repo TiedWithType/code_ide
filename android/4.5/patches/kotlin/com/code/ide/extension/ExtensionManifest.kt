@@ -36,6 +36,8 @@ class ExtensionManifest(
     val tools: Map<String, ExtensionTool> = emptyMap(),
     /** EXT-ID: rozszerzenia, bez których to się nie instaluje i nie działa */
     val needs: List<Need> = emptyList(),
+    /** APP-PART: części aplikacji (Emmet, Pomoc), tylko z repozytorium Code IDE */
+    val parts: List<AppPart> = emptyList(),
 ) {
     /** Zależność z pola `requires`: nazwa i autor, z których powstaje [id] – jak w samym rozszerzeniu, więc nie da się podać id niezgodnego z nazwą. */
     class Need(val name: String, val author: String) { val id: String = idOf(author, name) }
@@ -47,9 +49,9 @@ class ExtensionManifest(
 
     fun files(): List<String> = (themes.values.map { "themes/$it" } + fonts.values.filterNot(GoogleFonts::remote).map { "fonts/$it" } +
         syntax.values.map { "syntax/$it" } + snippets.values.map { "snippets/$it" } + blocks.values.map { "blocks/$it" } +
-        tools.values.flatMap { t -> t.files.map { "tools/$it" } }).distinct()
+        tools.values.flatMap { t -> t.files.map { "tools/$it" } } + parts.flatMap { p -> p.files.map { "parts/$it" } }).distinct()
 
-    val empty: Boolean get() = themes.isEmpty() && fonts.isEmpty() && syntax.isEmpty() && snippets.isEmpty() && blocks.isEmpty() && tools.isEmpty()
+    val empty: Boolean get() = themes.isEmpty() && fonts.isEmpty() && syntax.isEmpty() && snippets.isEmpty() && blocks.isEmpty() && tools.isEmpty() && parts.isEmpty()
 
     /** Bez elementów [skip]: `<pole>/<nazwa>`; czcionka motywu znika razem z ostatnim motywem, który jej używa. */
     fun without(skip: Set<String>): ExtensionManifest {
@@ -59,7 +61,7 @@ class ExtensionManifest(
         val own = themeFonts.filter { (theme, font) -> theme in themes && "fonts/$font" !in skip }
         val fonts = map("fonts", fonts).filterKeys { it !in hidden || it in own.values }
         return ExtensionManifest(name, author, version, description, canRemove, canDisable, themes, fonts, map("syntax", syntax),
-            map("snippets", snippets), map("blocks", blocks), own, hidden intersect fonts.keys, map("tools", tools), needs)
+            map("snippets", snippets), map("blocks", blocks), own, hidden intersect fonts.keys, map("tools", tools), needs, parts)
     }
 
     fun toJson(): String {
@@ -77,6 +79,7 @@ class ExtensionManifest(
                 })
             })
         if (tools.isNotEmpty()) o.put("tools", JSONArray(tools.values.map { it.json }))
+        if (parts.isNotEmpty()) o.put("parts", JSONArray(parts.map { it.json }))
         return o.toString(2).replace(ESCAPE) { if (it.value == "\\/") "/" else it.value }   // org.json zapisuje „/” jako „\/”
     }
 
@@ -87,6 +90,7 @@ class ExtensionManifest(
         private const val MAX_NEEDS = 10
         private const val MAX_LABEL = 80
         private const val MAX_FILE_NAME = 100
+        private const val MAX_PART_FILES = 50
 
         /** Sterujące, niewidoczne (też kierunkowe, zerowej szerokości) i podziały linii: pozwalałyby podszyć się pod inną nazwę na liście. */
         internal val HIDDEN = Regex("[\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}]")
@@ -150,6 +154,17 @@ class ExtensionManifest(
             return all.associateBy { it.name }.also { if (it.size != all.size) bad("tools") }
         }
 
+        private fun parts(o: JSONObject): List<AppPart> {
+            val a = if (o.isNull("parts")) return emptyList() else o.opt("parts") as? JSONArray ?: bad("parts")
+            return (0 until a.length()).map { i ->
+                val e = a.opt(i) as? JSONObject ?: bad("parts")
+                val files = e.opt("files") as? JSONArray ?: bad("parts")
+                if (files.length() !in 1..MAX_PART_FILES) bad("parts")
+                AppPart(clean(e.opt("name"), "parts", MAX_NAME), e.opt("api") as? Int ?: bad("parts"),
+                    (0 until files.length()).map { fileName(files.opt(it) as? String ?: bad("parts"), "parts", "js", "html", "css", "woff2", "txt") })
+            }.also { if (it.distinctBy { p -> p.name }.size != it.size) bad("parts") }
+        }
+
         /** Pole `requires` manifestu i wpisu w spisie: lista `{ "name", "author" }`; bez autora – [author] tego rozszerzenia ([name]). */
         internal fun needs(o: JSONObject, name: String, author: String): List<Need> {
             val a = if (o.isNull("requires")) return emptyList() else o.opt("requires") as? JSONArray ?: bad("requires")
@@ -198,7 +213,7 @@ class ExtensionManifest(
                 name, author, version, description, allowed("canRemove"), allowed("canDisable"), themes, fonts,
                 items(o, "syntax") { fileName(it, "syntax", "xml") },
                 items(o, "snippets", unnamed = true) { fileName(it, "snippets", "json") }, items(o, "blocks", unnamed = true) { fileName(it, "blocks", "json") },
-                themeFonts, hidden, tools(o), needs(o, name, author),
+                themeFonts, hidden, tools(o), needs(o, name, author), parts(o),
             )
             if (m.empty) throw ExtensionError("manifest_empty")
             return m

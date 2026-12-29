@@ -92,14 +92,14 @@ jobs:
           fi
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/bin/bun" --version
-      - name: Emmet z android/emmet/src (typy, testy, = emmet.js w łatkach)
+      - name: Emmet z android/emmet/src (typy, testy, = emmet.js w rozszerzeniu)
         env:
           REL: ${{ steps.v.outputs.rel }}
         run: |
           (cd android/emmet && bun install --frozen-lockfile --ignore-scripts && bun run check && bun build.mjs "$RUNNER_TEMP/emmet" \
             && for t in test suggestions.test limits.test; do timeout 120 bun $t.mjs "$RUNNER_TEMP/emmet/emmet.js" || exit 1; done)
           bun android/tools/build.mjs --check || { echo "::error::host.html albo skrypty Buna ≠ build z android/tools/src"; exit 1; }
-          cmp "$RUNNER_TEMP/emmet/emmet.js" "$REL/patches/assets/emmet/emmet.js" || { echo "::error::emmet.js w łatkach ≠ build z android/emmet/src"; exit 1; }
+          cmp "$RUNNER_TEMP/emmet/emmet.js" extensions/app/emmet/parts/emmet.js || { echo "::error::extensions/app/emmet/parts/emmet.js ≠ build z android/emmet/src"; exit 1; }
       - name: Build APK (bez sekretów)
         id: apk
         env:

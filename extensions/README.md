@@ -4,7 +4,10 @@
 
 | Extension | What / Co |
 |---|---|
-| [Snippet Library](snippets/snippet-library/) | Emmet snippets and code blocks for web, Kotlin, Java, Python, shell and more / snippety Emmet i bloki kodu dla weba, Kotlina, Javy, Pythona, powłoki i innych |
+| [Emmet](app/emmet/) | the Emmet engine: abbreviations in HTML, XML, JSX and stylesheets (needs 4.5; built in before) / silnik Emmet (od 4.5; wcześniej w aplikacji) |
+| [Help](app/help/) | the guide to the app, offline (needs 4.5; built in before) / pomoc bez sieci, po angielsku (od 4.5; wcześniej w aplikacji) |
+| [Snippet Library](snippets/snippet-library/) | code blocks for web, Kotlin, Java, Python, shell and more / bloki kodu dla weba, Kotlina, Javy, Pythona, powłoki i innych |
+| [Emmet Snippets](snippets/emmet-snippets/) | Emmet snippets for HTML, CSS, SCSS, JSX and XML (requires Emmet) / snippety Emmet (wymaga Emmet) |
 | [Theme Collection](themes/theme-collection/) | 30 dark themes, one with its own font (Fira Code) / 30 ciemnych motywów, jeden z własną czcionką (Fira Code) |
 | [Google Fonts Pack](fonts/google-fonts-pack/) | editor fonts: DM Mono, Space Mono, Inconsolata, Ubuntu Mono, Roboto Mono, Google Sans Code / czcionki edytora |
 | [Nerd Fonts Pack](fonts/nerd-fonts-pack/) | editor fonts with icons from Nerd Fonts: JetBrains Mono, Cascadia Code, Hack, Victor Mono, Fantasque Sans Mono / czcionki edytora z ikonami |

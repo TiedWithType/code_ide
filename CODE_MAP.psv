@@ -22,7 +22,7 @@ assets/syntax/modes/|tryby jEdit xmode w APK (rodzina web) – źródło prawdy;
 assets/syntax/tests/|cases.xml (przypadki EXPECT: 1. wystąpienie tekstu ma typ), EngineRegression.kt (GLOB_TESTS), EngineProbe.kt, RegexCheck.kt (Java + reguła ICU: klamra poza klasą tylko jako kwantyfikator; w check_apk)
 assets/syntax/tools/|JEditModes.kt (wspólny katalog trybów, tokeny), Dump, CommentProbe, NumProbe (Kotlin, @file:JvmName), audit.py (audyt statyczny)
 assets/syntax/TEST_RESULTS.txt|1. wiersz = wynik EngineRegression (aktualizuj przy nowym przypadku)
-android/emmet/|src/*.ts od 2.7.0 (wcześniej adapter.js): index (wejście), types, limits, syntax, context (htmlContext), pattern (zmienne w nazwach), snippets, fields, expand, suggest; build.mjs (Bun.build 1.5.x od 4, wcześniej esbuild; WEBVIEW = EmmetBridge.MIN_WEBVIEW), latest.mjs, test.mjs, suggestions.test.mjs, limits.test.mjs (limity czasu); bundle → android/<wersja>/patches/assets/emmet/emmet.js
+android/emmet/|src/*.ts od 2.7.0 (wcześniej adapter.js): index (wejście), types, limits, syntax, context (htmlContext), pattern (zmienne w nazwach), snippets, fields, expand, suggest; build.mjs (Bun.build 1.5.x od 4, wcześniej esbuild; WEBVIEW = EmmetBridge.MIN_WEBVIEW), latest.mjs, test.mjs, suggestions.test.mjs, limits.test.mjs (limity czasu); bundle → extensions/app/emmet/parts/emmet.js (do 4.4 w APK)
 android/tools/|umowa narzędzi ze skryptów (src/tool.ts) i test strony narzędzi w Chromium (host.test.mjs); Prettier i ESLint usunięte w 4.3 (źródła: tag v4.2.0)
 K/util/Util.kt|Alert, Buttonizer, FontTypes, FontUtils (cache krojów), StringFormatter (M2)
 K/document/Change.kt|Change, Encoding (BOM po nazwie – naprawa UTF_32), UndoBudget, SyntaxHighlightSpan
@@ -109,7 +109,7 @@ K/storage/FileSystems.kt|lista systemów plików, etykiety, pozycja w ustawienia
 K/storage/SafFileSystem.kt, SafTrees.kt|SAF: pliki jako kopia robocza; lista folderów, nazwa od dostawcy i własna w jednym wpisie saf:<uri> (rename/cleanName)
 K/storage/StorageActivity.kt|Ustawienia → Pamięć i foldery: dotknięcie folderu = nazwa, ✕ = usuń
 K/storage/AppStorageFileSystem.kt, Res.kt|pamięć aplikacji /data/data/com.code.ide; kontekst dla ikon
-K/help/HelpPageViewer.kt|pomoc offline (WebViewAssetLoader); strony i style.css z patches/assets/help (od 3.5.0 też styl); ikony i font podzbioru z bazy
+K/help/HelpPageViewer.kt|pomoc offline z rozszerzenia Help (extensions/app/help/parts); bez niego ekran missing() z przyciskiem Pobierz
 K/ShareActions.kt, util/ColorPickerDialog.kt|Udostępnij (send); okno koloru (3.4.0 natywne): util/ColorPanel.kt (pole S×V, odcień, krycie, zapis; też edytor motywu), util/CssColor.kt (HEX/rgb()/hsl(), kontrast), ostatnie kolory w prefs color_picker; EditCommands.insertColor + colorAt (kolor CSS pod kursorem → zastąpiony)
 K/editor/EditCommands.kt|M5j: wcięcia (indent/unindent, LineText.indentBlock/unindentBlock), Enter z wcięciem, przejdź do wiersza (lineOffset, lineAt; okno z zakresem, M5m; schowek usunięty – natywny pola), wstaw kolor, inverseColor (nawiasy, smali changeTheme), podgląd w przeglądarce (lista Browsers), skrót przypięty (ShortcutManager, intencja „shortcut” jak w 1.0.0), Ustawienia; smali tych metod już nie ma (apply.py m5j_edit_commands)
 K/ui/Gutter.kt|M5l: numery linii (widok w layoutach editor_view*.xml zamiast EditText @id/lineNumbers; pole smali lineNumbers typu TextView): onDraw tylko widoczne linie na liniach bazowych układu edytora, przy zawijaniu numer przy pierwszym wierszu linii; licznik \n przyrostowo z TextWatchera; apply (dawne changeLineNumbers, ustawienie lineNumbers), refresh (dawne UpdateLineCount, z updateLineCount(Z)) – apply.py m5l_gutter
@@ -135,7 +135,7 @@ K/emmet/BlockHighlighter.kt|kolorowanie treści w edytorze snippetów: język sn
 K/util/CustomFonts.kt|czcionki z pliku (rozszerzenia, Google): kind (nagłówek sfnt), valid (próbne wczytanie przy instalacji), typeface/guarded, znacznik wczytywania chroni przed zapętleniem awarii; od 3.5.0 bez własnych czcionek z 2.x (files/fonts, custom:)
 
 android/4.5/build.sh|BAZA.apk KEY CERT OUT: apktool d → apply.py → wersja w apktool.yml → apktool b → classes3.dex → zipalign → podpis
-android/4.5/patches/apply.py|VERSION/CODENAME/PREV, --version-code, --check-modes (katalog albo modes.bin), --pack-modes/--unpack-modes; łatki przyrostowe względem PREV (historia: tagi vX.Y.Z); stałe: compile_xml trybów, emmet.js, pomoc z patches/assets/help (numer wersji w index.html)
+android/4.5/patches/apply.py|VERSION/CODENAME/PREV, --version-code, --check-modes (katalog albo modes.bin), --pack-modes/--unpack-modes; łatki przyrostowe względem PREV (historia: tagi vX.Y.Z); stałe: compile_xml trybów; --help-version = numer w rozszerzeniu Help
 android/4.5/patches/build_kotlin.sh|kotlinc → R8 → classes.dex; bez bibliotek (androidx.webkit usunięty w 4)
 android/4.5/patches/config.json|4: adresy, nazwy plików i folderów (repozytorium, assets, rozszerzenia, źródła); apply.py --config zapisuje K/util/Config.kt, check_config przy budowaniu pilnuje zgodności z sign.py i Config.kt
 extensions/tools/bun/|4.3: rozszerzenie z polami program i scripts (od 4.5: pliki tools/ budowane z android/tools/src/bun; Bun.prepare kopiuje je do no_backup/programs; ExtensionStore.stage przyjmuje program tylko z podpisem, Extension.complete = skrypty na dysku); bun.zip z Release bun-tools w TiedWithType/bun-tc39-decorators
@@ -161,7 +161,7 @@ tools/setup_toolchain.sh|narzędzia z przypiętymi sumami SHA-256 (pinned() + ge
 assets/extensions/|4.5: tylko motyw domyślny Tokyo Night (rozszerzenie wbudowane „Code IDE”, ukryte na liście); apply.py extensions_pack → assets/extensions.bin (CIDP), @VERSION@ przy buildzie; nazwy są częścią odwołań. Od 4.5 APK bez czcionek; odwołania sprzed 4.5: Extensions.movedTheme (motywy → Theme Collection), Extensions.current/renamed (czcionki → Google Fonts Pack, Fantasque → Nerd Fonts Pack)
 assets/icons.psv|4: ikony aplikacji (nazwa, rozmiar w dp, grubość linii albo 0 = wypełnienie, ścieżka SVG); apply.py pack_icons → assets/icons.bin; w zasobach zostają tylko ikony powiadomienia (update) i launchera
 K/ui/Icons.kt|4: odczyt icons.bin (decode) i Drawable z Path; Icons.get(kontekst, nazwa), gdy nie ma w paczce – zasób
-K/help/AssetPages.kt|4: pomoc z assets/help.bin (CIDP) i czcionki Google jako odpowiedzi WebView, bez androidx.webkit
+K/help/AssetPages.kt|4.5: pomoc z rozszerzenia Help i czcionki Google jako odpowiedzi WebView, bez androidx.webkit
 assets/BUILD_MAP.md|mapa: który katalog assets/ jak trafia do APK (syntax, extensions, icons)
 assets/syntax/SOURCES.md|pochodzenie trybów jEdit; examples/ – próbki do regresji
 K/syntax/PredictContext.kt|PredictContext: tryb z treści (pierwsze 4 KB, punktowane wyrażenia, ~45 języków, min. 3 pkt, remis = brak; nadzbiory: TS⊃JS, vue/scss/less/gradle usuwają składowe); Document.predict() tylko bez wymuszonej składni i bez trafienia po nazwie/pierwszej linii; ponownie po zmianie długości ≥ 64
@@ -190,7 +190,7 @@ K/extension/ExtensionExport.kt|„Eksportuj jako rozszerzenie” bez Androida �
 K/extension/ExtensionExportActivity.kt|3.0.0 PLUG-UI: ekran eksportu (EXTRA_ONLY = jeden motyw); ZIP w cache sprawdzany przez ExtensionArchive.unpack przed zapisem
 K/emmet/SnippetLayers.kt|3.0.0: własne snippety + warstwy rozszerzeń (effective, origin, conflicts, split zapisu na warstwy)
 android/4.5/test/|3.0.0: testy w osobnych plikach (PreviewTests, MarkdownTests, ExtensionTests, ExtensionStoreTests, ExtensionDataTests, ExtensionExportTests), wołane z HostTests.main
-android/4.5/patches/apply.py help_version|HELP-VER: numer i nazwa kodowa w assets/help (index.html, pages/about.html) z VERSION/CODENAME; kontrola w tools/check_apk.sh
+android/4.5/patches/apply.py help_version|HELP-VER: numer i nazwa kodowa w extensions/app/help/parts (index.html, about.html) z VERSION/CODENAME; niezgodne = błąd builda
 K/textops/TabWidth.kt|TAB-WIDTH: szerokość tabulatora = Indents.size: TabStopSpan na całym tekście (tylko gdy jest tabulator), ObservableEditText.retab po zmianie czcionki/rozmiaru/ustawienia, ThemeCard.bindCode i SnippetEditActivity dla podglądów
 K/textops/Indents.kt|INDENT1: jednostka wcięcia z ustawień (unit, 1–9), zamiana wcięć (convert) przy wklejaniu (ObservableEditText.onReceiveContent, commitText → EditorAssist.pasted) i w blokach (CodeBlocks.tabs); Emmet: reindent w android/emmet/src/snippets.ts
 android/4.5/patches/build_kotlin.sh|kotlinc → R8 → classes.dex; bez bibliotek (androidx.webkit usunięty w 4)
@@ -200,7 +200,9 @@ K/util/CustomFonts.kt recover|znacznik awarii wczytania czcionki sprawdzany raz 
 android/4.5/patches/apply.py round_icons|SIZE-ICONS: ścieżki ikon w liczbach całkowitych siatki 960
 K/extension/ExtensionInstallActivity.kt|3.3.0: wspólna baza ekranów Rozszerzenia i Przeglądaj rozszerzenia – praca w tle (stage → Staged), okno podsumowania, czcionki, message(); stan w companion przeżywa obrót
 K/extension/ExtensionCatalogActivity.kt|3.3.0 PLUG-BROWSE: przeglądarka (szukanie, filtr rodzaju, aktualizacje/niezainstalowane/zainstalowane, szczegóły) i ekran Repozytoria (EXTRA_REPOS)
-K/extension/BaseSyntax.kt|3.4.0: jednorazowe okno o wydzieleniu składni do Base Syntax; znacznik cacheDir/base-syntax-info, pomijane przy zainstalowanym Base Syntax
+K/extension/Welcome.kt|WELCOME 4.5: jednorazowe okno „Code IDE opiera się na rozszerzeniach” (preferencja welcomeSeen), przycisk otwiera spis
+K/extension/AppParts.kt|APP-PART 4.5: pole `parts` manifestu (Emmet, Help) – tylko z podpisanego spisu, stałe id rozszerzenia i wersja api; w files.json osobna lista `parts` (4.4 jej nie widzi)
+K/extension/ExtensionCatalog.kt useBranch|TEST-CATALOG 4.5: spis z gałęzi z assets/branch, którą build.sh dopisuje tylko do buildu testowego
 K/extension/ExtensionCatalog.kt|4.5 EXT-ID: Entry.needs ze spisu (`requires` wpisuje sign.py: check_requires); 3.4.0: wpis z "pack" = jeden pack.bin z SHA-256: zlib(CIDP), składnie CIDM → XML przy pobieraniu (robi go sign.py; format wspólny z apply.py), bez "pack" pliki osobno; 3.3.0: files.json repozytorium bez Androida (address, label, resolve ścieżki, parse z pomijaniem błędnych, Entry.zip = składanie rozszerzenia z plików z SHA-256 i autorem zapasowym, updates, matches); test ExtensionCatalog
 K/extension/ExtensionCert.kt|3.3.0 PLUG-SIGN: ścisłe reguły code_ide.crt, odcisk (OFFICIAL = wbudowany), podpis files.json.sig; test ExtensionCert
 K/extension/ExtensionRepos.kt|3.3.0 PLUG-REPOS: lista repozytoriów użytkownika, pamięć podręczna spisów, aktualizacje, pobieranie ZIP-a

@@ -19,10 +19,15 @@ import java.util.WeakHashMap
 import com.code.ide.editor.EditorAssist
 import com.code.ide.textops.LineActions
 import com.code.ide.ui.AppUi
-import com.code.ide.util.Config
+import com.code.ide.extension.AppParts
+import com.code.ide.extension.ExtensionStore
+import com.code.ide.extension.Extensions
+import com.code.ide.util.AppLog
+import java.io.File
+import java.io.IOException
 
 /**
- * Emmet offline (oficjalny silnik w WebView, bez interfejsu JS, plików i sieci).
+ * Emmet offline (oficjalny silnik w WebView, bez interfejsu JS, plików i sieci); od 4.5 skrypt jest w rozszerzeniu Emmet ([AppParts]).
  *
  * 2026.12.12: jeden „ciepły” WebView na aktywność — strona z emmet.js jest ładowana raz
  * (przy pierwszym sprawdzeniu, czy można rozwinąć skrót), kolejne rozwinięcia tylko wywołują JS.
@@ -52,6 +57,8 @@ object EmmetBridge {
     private val active = WeakHashMap<Activity, Request>()
     private val engines = WeakHashMap<Activity, Engine>()
     private var page: String? = null
+    /** [ExtensionStore.generation], z której jest [page]. */
+    private var pageOf = -1
     private var lifecycleHooked = false
 
     @JvmStatic
@@ -93,6 +100,7 @@ object EmmetBridge {
         }
         if (!supported(syntax)) { message(activity, if (blocks.isEmpty()) "syntax" else "no_snippet"); return }
         if (!canExpand(editor, syntax)) { message(activity, "empty"); return }
+        if (page(activity) == null) { missing(activity); return }
         if (editor.length() > MAX_DOCUMENT) { message(activity, "size"); return }
         cancel(activity)
         val request = Request(activity, editor, syntax ?: "", indent ?: "    ")
@@ -111,6 +119,7 @@ object EmmetBridge {
         val e = editor.selectionEnd
         if (s < 0 || s == e) { message(activity, "wrap_selection"); return }
         if (!supported(syntax)) { message(activity, "syntax"); return }
+        if (page(activity) == null) { missing(activity); return }
         if (editor.length() > MAX_DOCUMENT) { message(activity, "size"); return }
         warm(activity)
         val prefs = activity.getSharedPreferences(WRAP_PREFS, 0)
@@ -196,15 +205,17 @@ object EmmetBridge {
 
     @JvmStatic
     @Synchronized
-    fun page(context: Context): String {
-        page?.let { return it }
-        val script = context.assets.open(Config.Assets.EMMET).use { it.readBytes() }
-            .toString(Charsets.UTF_8).replace("</script", "<\\/script")
+    fun page(context: Context): String? {
+        val now = Extensions.store(context).generation
+        if (pageOf == now) return page
+        pageOf = now
+        val script = try { AppParts.dir(context, AppParts.EMMET)?.let { File(it, "emmet.js").readText() } } catch (e: IOException) { AppLog.w("CodeIDE", "emmet.js", e); null }
+            ?.replace("</script", "<\\/script") ?: return null.also { page = null }
         val html = "<!doctype html><html><head><meta charset=\"utf-8\">" +
             "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; connect-src 'none'\">" +
             "</head><body><script>" + script + "</script></body></html>"
-        page = html
-        return html
+        if (page != html) page = html   // ta sama treść = ten sam obiekt: silniki działają dalej
+        return page
     }
 
     /** Początek linii nie dalej niż 64 Ki znaków przed [lo]; bez końca linii – zwykłe okno 64 Ki. */
@@ -283,20 +294,26 @@ object EmmetBridge {
         text(context, key)?.let { Notice.show(context, it) }
     }
 
+    /** Emmet jest rozszerzeniem: powiadomienie z przyciskiem do jego okna. */
+    private fun missing(activity: Activity) =
+        Notice.show(activity, AppUi.text(activity, "emmet_missing"), action = AppUi.text(activity, "part_get")) { AppParts.get(activity, AppParts.EMMET) }
+
     private fun text(context: Context, key: String): String? = com.code.ide.ui.Texts.get(context, "emmet_$key")
 
     /** Działający silnik aktywności albo null (WebView niedostępny, za stary lub uszkodzony). */
     private fun usable(activity: Activity): Engine? {
         if (outdated) return null
-        val e = try { engine(activity) } catch (x: Exception) { return null }
+        val p = page(activity)
+        engines[activity]?.let { if (it.page !== p) drop(activity, it) }   // rozszerzenie zaktualizowane, wyłączone albo usunięte
+        val e = try { engine(activity, p ?: return null) } catch (x: Exception) { return null }
         if (e.broken) { drop(activity, e); return null }
         return e
     }
 
-    private fun engine(activity: Activity): Engine {
+    private fun engine(activity: Activity, page: String): Engine {
         engines[activity]?.let { if (!it.broken) return it }
         hookLifecycle(activity)
-        val engine = Engine(activity)
+        val engine = Engine(activity, page)
         engines[activity] = engine
         return engine
     }
@@ -327,7 +344,7 @@ object EmmetBridge {
      * Jeden WebView z załadowanym emmet.js; zlecenia czekają, aż strona będzie gotowa. Każde zlecenie kończy się dokładnie
      * raz: wynikiem albo null (limit czasu, błąd strony, koniec procesu renderującego, zamknięcie aktywności).
      */
-    private class Engine(activity: Activity) {
+    private class Engine(activity: Activity, val page: String) {
         val view = WebView(activity)
         var ready = false
         var broken = false
@@ -392,7 +409,7 @@ object EmmetBridge {
             }
             outdated = chromium(view.settings.userAgentString) in 1 until MIN_WEBVIEW
             if (outdated) broken = true else try {
-                view.loadDataWithBaseURL("https://emmet.invalid/", page(activity), "text/html", "UTF-8", null)
+                view.loadDataWithBaseURL("https://emmet.invalid/", page, "text/html", "UTF-8", null)
             } catch (e: Exception) {
                 broken = true
             }

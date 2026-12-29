@@ -37,6 +37,8 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
     private lateinit var search: EditText
     private lateinit var scroll: ScrollView
     private var type: String? = null
+    /** Rozszerzenie, którego okno otworzy się, gdy spis będzie gotowy ([open]). */
+    private var wanted: String? = null
     private var refreshing = false
     private val sync by lazy { RotateDrawable().apply { drawable = Icons.get(this@ExtensionCatalogActivity, "refresh") } }
     /** Obrót ikony odświeżania; po pobraniu kończy bieżący obrót, więc ikona nie przeskakuje. */
@@ -55,6 +57,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         super.onCreate(state)
         title = t(if (repos) "catalog_repos" else "catalog_title")
         scroll = ScrollView(this).apply { addView(list) }
+        if (state == null) wanted = intent.getStringExtra(EXTRA_ID)
         setContentView(if (repos) scroll else browser(state))
         if (!repos) Extensions.watch(this, ::rebuild)
         if (!repos && (state == null || ExtensionRepos.refreshing)) refresh()
@@ -104,6 +107,10 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         list.removeAllViews()
         if (repos) repositories() else entries()
         styleList()
+        val id = wanted ?: return
+        val found = ExtensionRepos.entries(this, ExtensionRepos.enabled(this)).firstOrNull { it.second.id == id }
+        if (found != null || !refreshing) wanted = null
+        if (found != null && !busy) details(found.first, found.second)
     }
 
     // --- przeglądarka -----------------------------------------------------------------------------------------
@@ -330,6 +337,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
     companion object {
         private const val EXTRA_REPOS = "com.code.ide.extension.repos"
         private const val EXTRA_QUERY = "com.code.ide.extension.query"
+        private const val EXTRA_ID = "com.code.ide.extension.id"
         private const val STATE_TYPE = "type"
         private const val STATE_QUERY = "query"
         private const val DOCS = "https://github.com/${Config.REPOSITORY}/blob/HEAD/${Config.Extensions.FOLDER}/${Config.Extensions.GUIDE}"
@@ -337,6 +345,8 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         private const val MAX_SHOWN = 100
         private const val MAX_ABOUT = 120
 
-        fun open(a: Activity, query: String? = null) = a.startActivity(Intent(a, ExtensionCatalogActivity::class.java).putExtra(EXTRA_QUERY, query))
+        /** [id] – od razu okno tego rozszerzenia, z przyciskiem pobierania. */
+        fun open(a: Activity, query: String? = null, id: String? = null) =
+            a.startActivity(Intent(a, ExtensionCatalogActivity::class.java).putExtra(EXTRA_QUERY, query).putExtra(EXTRA_ID, id))
     }
 }

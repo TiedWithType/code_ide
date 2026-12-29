@@ -84,6 +84,16 @@ fun extensionStore() {
         eq("program: brak skryptu – do pobrania jeszcze raz", program(), listOf(emptyList<String>(), false, "0"))
         store.remove(bun)
 
+        // APP-PART: skrypt działający w aplikacji tylko z podpisem, w całości i w znanej wersji; nowsza część nie zastępuje działającej
+        fun appPart(api: Any, files: String = "\"emmet.js\"", v: String = "1") = extension("E", v, files = arrayOf("parts/emmet.js" to "1"), fields = """"parts":[{"name":"emmet","api":$api,"files":[$files]}]""")
+        fun put(zip: ByteArray, trusted: Boolean) = try { store.stage(zip.inputStream(), own, trusted).let { store.commit(it, false, false) }; null } catch (e: ExtensionError) { e.key }
+        eq("część aplikacji: odrzucone", listOf(put(appPart(1), false), put(appPart(2), true), put(appPart(1, "\"emmet.js\",\"b.js\""), true), put(appPart("\"1\""), true), put(appPart(1, "\"a.sh\""), true), put(appPart(1, ""), true)),
+            listOf("program", "part", "file_missing", "manifest_bad", "file_type", "manifest_bad"))
+        val e = ExtensionManifest.idOf("Ja", "E")
+        fun appPart() = store.find(e)?.let { listOf(it.manifest.version, it.complete, File(it.dir, "parts/emmet.js").readText()) }
+        eq("część aplikacji: nowsza nie zastępuje", listOf(put(appPart(1), true), put(appPart(2, v = "2"), true), appPart()), listOf(null, "part", listOf("1", true, "1")))
+        store.remove(e)
+
         // konflikt: Scal / Zastąp, własny wpis wraca po wyłączeniu i usunięciu
             val a1 = extension("A", files = arrayOf("snippets/s.json" to "{\"snippets\":{\"html\":{\"card\":\"article.card\",\"nowy\":\"p\"}}}", "themes/t.json" to theme(edit = true)),
             fields = """"snippets":[{"source":"s.json"}],"themes":[{"name":"Nocny","source":"t.json"}]""")

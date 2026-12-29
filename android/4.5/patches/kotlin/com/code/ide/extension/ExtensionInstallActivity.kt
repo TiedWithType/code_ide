@@ -101,7 +101,6 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
         "syntax" -> "code"
         "snippets" -> "emmet"
         "blocks" -> "blocks"
-        "tools" -> "extension"
         else -> "extension"
     }
 

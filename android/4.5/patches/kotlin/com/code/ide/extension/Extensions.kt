@@ -75,6 +75,7 @@ object Extensions {
      * folder, klucze i odwołania pod nową nazwą. EXT-SPLIT: raz po aktualizacji z 4.4 odwołania do czcionek, które wyszły z APK. Przerwane powtarza się w całości.
      */
     fun migrate(c: Context) {
+        try { ExtensionCatalog.useBranch(c.assets.open(Config.Assets.BRANCH).use { it.readBytes() }.decodeToString().trim()) } catch (e: FileNotFoundException) { }   // wydanie
         val prefs = Prefs.of(c)
         if (prefs.getBoolean(SPLIT, false) || !prefs.getBoolean(MOVED, false) && !moveFolder(c.filesDir)) return
         val e = prefs.edit().putBoolean(MOVED, true).putBoolean(SPLIT, true)

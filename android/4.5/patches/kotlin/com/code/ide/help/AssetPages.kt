@@ -8,18 +8,17 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import com.code.ide.syntax.ModePack
-import com.code.ide.util.Config
+import com.code.ide.extension.AppParts
 import com.code.ide.util.GmsFonts
+import java.io.IOException
 
 /**
- * Strony Pomocy z jednego pliku assets/help.bin (format [ModePack]) pod adresami https://appassets.androidplatform.net/assets/help/…:
+ * Strony Pomocy z rozszerzenia Help ([AppParts]) pod adresami https://appassets.androidplatform.net/assets/help/…:
  * poprawne typy MIME, 404 dla braków, bez dostępu do plików i sieci.
  */
 object AssetPages {
     const val HOST = "appassets.androidplatform.net"   // domena zarezerwowana przez Google dla stron z aplikacji
     const val HELP = "/assets/help/"
-    @Volatile private var pages: Map<String, ByteArray>? = null
 
     fun isHelp(url: Uri): Boolean = url.scheme == "https" && url.host == HOST && (url.path ?: "").startsWith(HELP)
 
@@ -29,11 +28,11 @@ object AssetPages {
         val path = url.path ?: ""
         if (path.startsWith(GmsFonts.PREFIX)) return GmsFonts.response(context.applicationContext, path.removePrefix(GmsFonts.PREFIX)) ?: notFound()
         if (!path.startsWith(HELP)) return null
-        val all = pages ?: context.assets.open(Config.Assets.HELP).use { ModePack.readAll(it) }.also { pages = it }
         val name = path.removePrefix(HELP)
-        val data = all[name] ?: return notFound()
+        // tylko nazwy z manifestu, wszystkie w jednym folderze
+        val file = AppParts.dir(context, AppParts.HELP)?.listFiles()?.firstOrNull { it.name == name } ?: return notFound()
         val type = mime(name)
-        return WebResourceResponse(type, if (type.startsWith("text/")) "UTF-8" else null, data.inputStream())
+        return try { WebResourceResponse(type, if (type.startsWith("text/")) "UTF-8" else null, file.inputStream()) } catch (e: IOException) { notFound() }
     }
 
     internal fun mime(name: String) = when (name.substringAfterLast('.')) {

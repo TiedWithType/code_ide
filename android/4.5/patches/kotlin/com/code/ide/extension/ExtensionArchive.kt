@@ -76,7 +76,7 @@ object ExtensionArchive {
     const val MAX_SNIPPETS_BYTES = 4L shl 20
     private const val MANIFEST = Config.Extensions.MANIFEST
     private const val STAGING = ".staging"
-    private val FOLDERS = setOf("themes", "fonts", "syntax", "snippets", "blocks", "tools")
+    private val FOLDERS = setOf("themes", "fonts", "syntax", "snippets", "blocks", "tools", "parts")
 
     /** Największy plik z folderu [path]. */
     fun maxBytes(path: String): Int = if (path.startsWith("tools/")) MAX_TOOL_BYTES else MAX_FONT_BYTES
@@ -207,6 +207,8 @@ object ExtensionArchive {
             t.files.firstOrNull { !File(dir, "tools/$it").isFile }?.let { skip("tools/${t.name}", ExtensionError("file_missing", "tools/$it")) }
             for (f in t.files) limit(File(dir, "tools/$f").length() <= MAX_TOOL_BYTES, "tool_size", "tools/$f")
         }
+        // część aplikacji działa tylko w całości
+        m.parts.flatMap { it.files }.firstOrNull { !File(dir, "parts/$it").isFile }?.let { throw ExtensionError("file_missing", "parts/$it") }
         for ((label, e) in badFonts(m)) skip("fonts/$label", e)
         for ((label, file) in m.fonts) if (!GoogleFonts.remote(file)) {
             val path = "fonts/$file"
@@ -268,7 +270,7 @@ object ExtensionArchive {
             return count
         }
         val counts = linkedMapOf("themes" to m.themes.size, "fonts" to m.publicFonts.size, "syntax" to m.syntax.size,
-            "snippets" to snippets("snippets", m.snippets, SnippetData.KIND_EMMET), "blocks" to snippets("blocks", m.blocks, SnippetData.KIND_TEXT), "tools" to m.tools.size)
+            "snippets" to snippets("snippets", m.snippets, SnippetData.KIND_EMMET), "blocks" to snippets("blocks", m.blocks, SnippetData.KIND_TEXT), "tools" to m.tools.size, "parts" to m.parts.size)
         if (problems.isNotEmpty() && counts.values.sum() == 0) throw problems.values.first()
         return ExtensionContent(m, themes, modes, requires, counts, globs, problems, m.tools.mapValues { (_, t) -> hash(dir, t) })
     }

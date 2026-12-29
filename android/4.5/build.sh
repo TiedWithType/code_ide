@@ -18,6 +18,8 @@ NAME=$V   # wydanie (CI, KEY = „-”): sam numer; build testowy: <numer>_revis
 if [ "$KEY" != - ]; then
   REV=$(git -C "$P" rev-parse --short=8 HEAD); [ -z "$(git -C "$P" status --porcelain)" ] || REV=$REV-dirty
   NAME=${V}_revision-$REV
+  CODE_IDE_BRANCH=$(git -C "$P" symbolic-ref --short -q HEAD || true); export CODE_IDE_BRANCH   # TEST-CATALOG: spis rozszerzeń z gałęzi roboczej, wydanie czyta main
+else unset CODE_IDE_BRANCH
 fi
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 apktool d -q -f "$BASE" -o "$W/proj"

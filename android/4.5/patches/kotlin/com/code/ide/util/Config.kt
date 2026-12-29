@@ -8,9 +8,8 @@ object Config {
     const val PROGRAMS = "https://github.com/TiedWithType/"
 
     object Assets {
-        const val EMMET = "emmet/emmet.js"
+        const val BRANCH = "branch"
         const val EXTENSIONS = "extensions.bin"
-        const val HELP = "help.bin"
         const val ICONS = "icons.bin"
         const val MODES = "syntax/modes.bin"
         const val TEXTS = "texts"

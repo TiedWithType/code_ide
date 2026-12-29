@@ -108,7 +108,7 @@ If an extension has the same shortcuts as you, **Merge** keeps yours and **Repla
 <img src="docs/screenshots/extension-download.jpg" alt="Extension in the browser" width="190" /> <img src="docs/screenshots/extension-install.jpg" alt="Install an extension" width="190" /> <img src="docs/screenshots/extension-details.jpg" alt="Installed extension" width="190" />
 </p>
 
-Extensions made for Code IDE: [Bun, Snippet Library, Theme Collection, Google Fonts Pack, Base Syntax, Extra Syntax](extensions/README.md).
+Extensions made for Code IDE: [Emmet, Help, Bun, Snippet Library, Emmet Snippets, Theme Collection, Google Fonts Pack, Nerd Fonts Pack, Base Syntax, Extra Syntax](extensions/README.md).
 
 #### Your own extension (ZIP)
 **In the app, without writing files:** make your themes, snippets and code blocks, open **Settings → Extensions → Export as extension**, enter the name, author and version, select what to include and tap **Export**. You get a ZIP that anyone can import.
@@ -234,6 +234,14 @@ For an update change the files, raise `version` in the manifest, run `sign.py` a
 How the app checks a repository, branches and other addresses, limits: [extensions/README.md](extensions/README.md#your-own-repository).
 
 ### What's new
+#### 4.5 “Letterpress”
+- **Extensions** – the app keeps the editor, the Tokyo Night theme and the web languages; everything else is an extension you choose. A window at the first start says so and opens **Browse extensions**.
+- **Emmet** and **Help** are now extensions: download them once and they work offline. Without them the app offers the download when you use them.
+- **Snippet Library** has the code blocks; the Emmet snippets are in **Emmet Snippets**, which needs **Emmet**.
+- **Themes and fonts** – Material You, Material Design, Catppuccin Mocha and One Dark are in **Theme Collection**, DM Mono and Space Mono in **Google Fonts Pack**, Fantasque Sans Mono (now with icons) in **Nerd Fonts Pack**. Your choice returns once the extension is installed.
+- **Required extensions** – an extension that needs another one is downloaded and works only when that one is installed and turned on.
+- **Smaller app** – the APK is about 16% smaller.
+
 #### 4.4 “Letterpress”
 - **Web pages** – with the **Bun** extension the header button starts a server for an HTML file and opens it in the browser; the page refreshes after every save.
 - **package.json** – the same button opens the scripts of the project, starting with `install`, `dev` or `start`.
@@ -435,7 +443,7 @@ Gdy rozszerzenie ma takie same skróty jak Ty, **Scal** zostawia Twoje, a **Zast
 <img src="docs/screenshots/extension-download.jpg" alt="Extension in the browser" width="190" /> <img src="docs/screenshots/extension-install.jpg" alt="Install an extension" width="190" /> <img src="docs/screenshots/extension-details.jpg" alt="Installed extension" width="190" />
 </p>
 
-Rozszerzenia przygotowane dla Code IDE: [Bun, Snippet Library, Theme Collection, Google Fonts Pack, Base Syntax, Extra Syntax](extensions/README.md#polski).
+Rozszerzenia przygotowane dla Code IDE: [Emmet, Help, Bun, Snippet Library, Emmet Snippets, Theme Collection, Google Fonts Pack, Nerd Fonts Pack, Base Syntax, Extra Syntax](extensions/README.md#polski).
 
 #### Własne rozszerzenie (ZIP)
 **W aplikacji, bez pisania plików:** utwórz motywy, snippety i bloki kodu, otwórz **Ustawienia → Rozszerzenia → Eksportuj jako rozszerzenie**, wpisz nazwę, autora i wersję, zaznacz zawartość i dotknij **Eksportuj**. Powstanie ZIP, który każdy może zaimportować.
@@ -561,6 +569,14 @@ Aktualizacja: zmień pliki, podnieś `version` w manifeście, ponownie uruchom `
 Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extensions/README.md](extensions/README.md#własne-repozytorium).
 
 ### Co nowego
+#### 4.5 „Letterpress”
+- **Rozszerzenia** – w aplikacji zostają edytor, motyw Tokyo Night i języki webowe; resztę wybierasz jako rozszerzenia. Mówi o tym okno przy pierwszym uruchomieniu, które otwiera **Przeglądaj rozszerzenia**.
+- **Emmet** i **Pomoc** są teraz rozszerzeniami: wystarczy pobrać je raz i działają bez sieci. Bez nich aplikacja proponuje pobranie przy pierwszym użyciu.
+- **Snippet Library** ma bloki kodu, a snippety Emmet są w **Emmet Snippets**, które wymaga rozszerzenia **Emmet**.
+- **Motywy i czcionki** – Material You, Material Design, Catppuccin Mocha i One Dark są w **Theme Collection**, DM Mono i Space Mono w **Google Fonts Pack**, a Fantasque Sans Mono (teraz z ikonami) w **Nerd Fonts Pack**. Twój wybór wróci po instalacji rozszerzenia.
+- **Zależności** – rozszerzenie, które potrzebuje innego, pobierze się i działa tylko wtedy, gdy tamto jest zainstalowane i włączone.
+- **Mniejsza aplikacja** – APK mniejszy o około 16%.
+
 #### 4.4 „Letterpress”
 - **Strony HTML** – z rozszerzeniem **Bun** przycisk w nagłówku uruchamia serwer dla pliku HTML i otwiera go w przeglądarce; strona odświeża się po każdym zapisie.
 - **package.json** – ten sam przycisk otwiera skrypty projektu, zaczynając od `install`, `dev` albo `start`.

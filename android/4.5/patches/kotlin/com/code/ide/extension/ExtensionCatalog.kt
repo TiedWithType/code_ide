@@ -20,7 +20,7 @@ import java.util.zip.ZipOutputStream
 
 /**
  * Spis rozszerzeń repozytorium: `extensions/files.json` = `{"name", "description", "signature", "serial", "extensions": [{"name", "author", "version", "description",
- * "types", "path", "pack": SHA-256 pack.bin, "size": jego rozmiar z programami narzędzi, "requires": jak w manifeście, "files": {ścieżka: SHA-256}}]}` (`pack` od 3.4.0, wtedy `files` zbędne). Tworzy go i podpisuje extensions/sign.py z ręcznie pisanego config.json i manifestów podfolderów
+ * "types", "path", "pack": SHA-256 pack.bin, "size": jego rozmiar z programami narzędzi, "requires": jak w manifeście, "files": {ścieżka: SHA-256}}], "parts": [tak samo, części aplikacji [AppParts]]}` (`pack` od 3.4.0, wtedy `files` zbędne). Tworzy go i podpisuje extensions/sign.py z ręcznie pisanego config.json i manifestów podfolderów
  * (opis: extensions/README.md). [parse] nic nie pobiera i pomija błędne wpisy, żeby jeden nie ukrył reszty. [address] to adres config.json.
  */
 class ExtensionCatalog(val address: String, val name: String, val entries: List<Entry>, /** błędne albo powtórzone wpisy */ val skipped: Int,
@@ -101,14 +101,21 @@ class ExtensionCatalog(val address: String, val name: String, val entries: List<
     }
 
     companion object {
-        const val DEFAULT = "https://raw.githubusercontent.com/${Config.REPOSITORY}/HEAD/${Config.Extensions.FOLDER}/${Config.Extensions.CONFIG}"
+        /** Spis Code IDE: z głównej gałęzi, a w buildzie testowym z gałęzi roboczej ([useBranch]). */
+        var DEFAULT = default("HEAD")
+            private set
+        private fun default(ref: String) = "https://raw.githubusercontent.com/${Config.REPOSITORY}/$ref/${Config.Extensions.FOLDER}/${Config.Extensions.CONFIG}"
+
+        /** TEST-CATALOG: gałąź z assets/branch, którą dopisuje build.sh tylko do buildu testowego; podpis i certyfikat bez zmian. */
+        fun useBranch(name: String) { DEFAULT = default("refs/heads/$name") }
+
         const val MAX_SIZE = 2L shl 20
         private const val MANIFEST = Config.Extensions.MANIFEST
         private const val LIST = Config.Extensions.LIST
         const val PACK = Config.Extensions.PACK
         private const val MAX_ENTRIES = 1000
         private const val MAX_ADDRESS = 500
-        val TYPES = listOf("themes", "fonts", "syntax", "snippets", "blocks", "tools")
+        val TYPES = listOf("themes", "fonts", "syntax", "snippets", "blocks", "tools", "parts")
         private const val FILE = "${Config.Extensions.FOLDER}/${Config.Extensions.CONFIG}"
         private val SHA256 = Regex("[0-9a-f]{64}")
         /** Segment `.` albo `..`, także zapisany jako `%2e`: klient HTTP może go zwinąć i pobrać coś spod innego adresu niż pokazany. */
@@ -170,11 +177,13 @@ class ExtensionCatalog(val address: String, val name: String, val entries: List<
                 catch (e: JSONException) { null } catch (e: StackOverflowError) { null } ?: return null
             val list = o.opt("extensions") as? JSONArray ?: o.opt("plugins") as? JSONArray ?: return null   // drugi: spis podpisany starszym sign.py
             val entries = LinkedHashMap<String, Entry>()
-            for (i in 0 until minOf(list.length(), MAX_ENTRIES)) {
-                val e = (list.opt(i) as? JSONObject)?.let { entry(it, address) } ?: continue
+            val parts = o.opt("parts") as? JSONArray ?: JSONArray()   // osobno, bo do 4.4 są w samej aplikacji
+            val all = (0 until minOf(list.length(), MAX_ENTRIES)).map(list::opt) + (0 until minOf(parts.length(), MAX_ENTRIES)).map(parts::opt)
+            for (item in all) {
+                val e = (item as? JSONObject)?.let { entry(it, address) } ?: continue
                 if (e.id !in entries) entries[e.id] = e
             }
-            return ExtensionCatalog(address, field(o, "name", ExtensionManifest.MAX_NAME) ?: label(address), entries.values.toList(), list.length() - entries.size,
+            return ExtensionCatalog(address, field(o, "name", ExtensionManifest.MAX_NAME) ?: label(address), entries.values.toList(), list.length() + parts.length() - entries.size,
                 field(o, "description", ExtensionManifest.MAX_DESCRIPTION).orEmpty(), field(o, "signature", ExtensionManifest.MAX_DESCRIPTION).orEmpty(),
                 (o.opt("serial") as? Number)?.toLong() ?: 0)
         }
