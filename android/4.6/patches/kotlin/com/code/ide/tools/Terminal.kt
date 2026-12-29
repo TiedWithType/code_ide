@@ -3,9 +3,8 @@ package com.code.ide.tools
 import java.io.File
 
 /** Sesja terminala z ekranu [RunActivity]: wyjście, folder i historia poleceń zostają po wyjściu z ekranu, do zamknięcia aplikacji. Bez zależności od Androida (testy hosta). */
-class Terminal(val home: File) {
+class Terminal(/** folder roboczy: `~`, `cd` bez argumentu i początek pracy */ val home: File, val history: ArrayList<String> = ArrayList()) {
     val output = Output()
-    val history = ArrayList<String>()
     /** Folder ostatniego polecenia ([BunRun.dir]) – zmienia go `cd`. */
     var last: BunRun? = null
     val dir: File get() = last?.dir?.takeIf { it.isDirectory } ?: home
@@ -134,6 +133,8 @@ class Terminal(val home: File) {
     }
 
     companion object {
+        /** Zamyka terminal, z kodem albo bez. */
+        val EXIT = Regex("exit(\\s+\\d+)?\\s*;?")
         private const val MAX_HISTORY = 200
         private const val MAX_CODE = 64
         private val PLAIN = Output.Run(0, -1, false, false)

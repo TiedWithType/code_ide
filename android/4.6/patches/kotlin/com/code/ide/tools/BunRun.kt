@@ -81,6 +81,8 @@ class BunRun private constructor(val command: String, dir: File, private val out
     companion object {
         private const val GRACE = 1000L
         private const val END = "CODE_IDE_DIR"
+        /** Folder roboczy jako `~` powłoki; Bun dostaje z powrotem własny (apply.py LAUNCHER), żeby nie zostawiał pamięci podręcznej w projekcie. */
+        private const val HOME = "CODE_IDE_HOME"
         private const val MAX_PACKAGE = 1L shl 20
         private const val MAX_PARENTS = 20
 
@@ -88,12 +90,12 @@ class BunRun private constructor(val command: String, dir: File, private val out
         @Volatile var current: BunRun? = null; private set
 
         /** [done] w wątku roboczym. Poprzednie polecenie musi być już zakończone. */
-        fun start(c: Context, program: File, command: String, dir: File, output: Terminal.Output, done: (BunRun) -> Unit): BunRun {
+        fun start(c: Context, program: File, command: String, dir: File, home: File, output: Terminal.Output, done: (BunRun) -> Unit): BunRun {
             val end = File(c.cacheDir, "terminal-dir")
-            val args = listOf("-c", "trap 'pwd > \"\$$END\"' EXIT\n$command")
+            val args = listOf("-c", "HOME=\$$HOME\ntrap 'pwd > \"\$$END\"' EXIT\n$command")
             return BunRun(command, dir, output, end).also { current = it; it.begin({ env ->
                 end.delete()
-                Bun.start(c, program, args, dir, env = env + mapOf(END to end.path, "FORCE_COLOR" to "1"), name = "sh")
+                Bun.start(c, program, args, dir, env = env + mapOf(END to end.path, HOME to home.path, "FORCE_COLOR" to "1"), name = "sh")
             }, done) }
         }
 

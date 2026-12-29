@@ -70,7 +70,7 @@ class RunActivity : Screen() {
         target = next ?: return finish()
         title = t("title")
         val run = BunRun.current?.takeIf { it.running }
-        terminal = session?.takeIf { it.home == target.dir || run != null } ?: Terminal(target.dir).also { session = it }
+        terminal = session ?: Terminal(target.dir).also { session = it }
         at = terminal.history.size
         val theme = Theme.current(this)
         val text = theme.getColor(0)
@@ -185,6 +185,7 @@ class RunActivity : Screen() {
     private fun start(text: String, dir: File) {
         if (BunRun.current?.running == true) return
         val line = text.trim()
+        if (Terminal.EXIT.matches(line)) { session = Terminal(target.dir, terminal.history); return finish() }
         if (line == "clear") { terminal.output.clear(); return show() }
         if (dir != terminal.dir) terminal.last = null   // plik z edytora: znów folder projektu
         terminal.echo(line)
@@ -193,7 +194,7 @@ class RunActivity : Screen() {
         at = terminal.history.size
         Notice.drop(GROUP)
         val app = applicationContext
-        terminal.last = BunRun.start(app, target.program, line, dir, terminal.output) { r ->
+        terminal.last = BunRun.start(app, target.program, line, dir, terminal.home, terminal.output) { r ->
             Ui.main.post {
                 if (BunRun.current !== r) return@post
                 RunService.stop(app)
@@ -301,7 +302,13 @@ class RunActivity : Screen() {
         private var screen: RunActivity? = null
         private var session: Terminal? = null
 
-        fun open(a: Activity, target: Target) { next = target; a.startActivity(Intent(a, RunActivity::class.java)) }
+        /** Terminal zaczyna w folderze roboczym [target], niezależnie od wcześniejszego `cd`; w innym projekcie od pustego ekranu. */
+        fun open(a: Activity, target: Target) {
+            next = target
+            val old = session
+            if (old != null && BunRun.current?.running != true) { if (old.home == target.dir) old.last = null else session = Terminal(target.dir, old.history) }
+            a.startActivity(Intent(a, RunActivity::class.java))
+        }
 
         /** Ekran ostatniego polecenia. */
         fun open(c: Context) { if (next != null) c.startActivity(Intent(c, RunActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }

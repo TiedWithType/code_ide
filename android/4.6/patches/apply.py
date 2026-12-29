@@ -346,7 +346,7 @@ def check_resources(R):
 
 
 # BUN-RUN: Android uruchamia pliki tylko z folderu bibliotek; ten skrypt wczytuje launcher.sh z rozszerzenia Bun (tools/Bun.kt), a on przekazuje polecenie linkerowi
-LAUNCHER = '#!/system/bin/sh\n. "$BUN_DIR/launcher.sh"\n'
+LAUNCHER = '#!/system/bin/sh\nexport HOME="$BUN_DIR/home"\n. "$BUN_DIR/launcher.sh"\n'
 ABIS = ['arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64']
 
 
