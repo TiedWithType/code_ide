@@ -2,19 +2,19 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798531832,
+ "serial": 1798540591,
  "extensions": [
   {
    "name": "Base Syntax",
    "author": "Code IDE",
-   "version": "2.0",
-   "description": "179 languages that were built in up to Code IDE 3.3.0: Kotlin, Java, C, C++, C#, PHP, Go, Rust, Swift, SQL, Markdown, YAML, TOML, Shell and more",
+   "version": "2.1",
+   "description": "Languages beyond the web ones in the app: Kotlin, Java, C, C++, C#, PHP, Go, Rust, Swift, SQL, Markdown, YAML, TOML, Shell and more",
    "types": [
     "syntax"
    ],
    "path": "syntax/base-syntax",
-   "pack": "8a26e1d3257c0a26f7d43203802be87f937d0b789075886a967654bba1ba36f2",
-   "size": 142755
+   "pack": "4708635cf9125e46c43422458e60e721a53134a8b13c5e4d8862f91660ba1681",
+   "size": 142749
   },
   {
    "name": "Bun",
@@ -31,8 +31,8 @@
   {
    "name": "Emmet Snippets",
    "author": "Code IDE",
-   "version": "2.0",
-   "description": "Ready Emmet snippets for HTML, CSS, SCSS, JSX and XML: page parts, forms, layouts, variables",
+   "version": "2.1",
+   "description": "Emmet snippets for HTML, CSS, SCSS, JSX and XML: page parts, forms, layouts, variables",
    "requires": [
     {
      "name": "Emmet",
@@ -43,20 +43,20 @@
     "snippets"
    ],
    "path": "snippets/emmet-snippets",
-   "pack": "40168c8ba16a3f29adeb3fc953852f5ccfb753bc8e1eceb8ca812107c7f7a003",
-   "size": 3198
+   "pack": "5876ac28fee6dc9f08296a4acaf32807f98dedebba8b9d11baa68029186f90f5",
+   "size": 3194
   },
   {
    "name": "Extra Syntax",
    "author": "Code IDE",
-   "version": "2.1",
-   "description": "Additional and less common languages and file formats",
+   "version": "2.2",
+   "description": "Less common languages and file formats: dotenv, HTTP requests, LilyPond, PL/SQL, POV-Ray, Stata and more",
    "types": [
     "syntax"
    ],
    "path": "syntax/extra-syntax",
-   "pack": "e512751263be859764f585d89b456267fcee2e7829c7e72cece511ff41cf09e5",
-   "size": 100276
+   "pack": "49e785fb0631bbdefd7b1ea7f82ceb5776e805b0c1d5015810e41842e2511677",
+   "size": 100300
   },
   {
    "name": "Google Fonts Pack",
@@ -85,27 +85,27 @@
   {
    "name": "Snippet Library",
    "author": "Code IDE",
-   "version": "2.1",
-   "description": "Code blocks for web, Kotlin, Java, Python, shell and more; Emmet snippets are in the Emmet Snippets extension",
+   "version": "2.2",
+   "description": "Code blocks for web, Kotlin, Java, Python, shell and more",
    "types": [
     "blocks"
    ],
    "path": "snippets/snippet-library",
-   "pack": "9a0b84f01a51654079b20586cf29e64dbe6b72d4f727ccb09f3d0d26e79f944c",
-   "size": 4272
+   "pack": "87b70d9fc272697ac4670d3ff9eb94ceb277390205599e3100b6691c07ed2e2d",
+   "size": 4244
   },
   {
    "name": "Theme Collection",
    "author": "Code IDE",
-   "version": "2.1",
-   "description": "30 dark themes, one with its own font (Fira Code)",
+   "version": "2.2",
+   "description": "Dark themes: Catppuccin, Everforest, Gruvbox, Material, Monokai, Nord, One Dark, Synthwave and more",
    "types": [
     "themes",
     "fonts"
    ],
    "path": "themes/theme-collection",
-   "pack": "c8b5f40b8d5d2f3cacb80d24d712c94af7a0f785abbdb4426289e5ead8cfac99",
-   "size": 4447
+   "pack": "b482d40b263e384cf0ad2805afa8cd0178547896bae86406b65bf786f5f60bd0",
+   "size": 4466
   }
  ],
  "parts": [
