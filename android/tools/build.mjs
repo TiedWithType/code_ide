@@ -4,12 +4,13 @@
 //   bun build.mjs --check    only compare
 import fs from 'node:fs';
 import path from 'node:path';
-import {dir} from '../emmet/latest.mjs';
 
 function fail(text) { console.error('build.mjs: ' + text); process.exit(1); }
 if (!globalThis.Bun?.version.startsWith('1.5.')) fail('needs Bun 1.5.x (see ../emmet/README.md)');
 const SRC = path.join(import.meta.dirname, 'src'), ROOT = path.join(import.meta.dirname, '../..');
-const PAGE = path.join(dir, '../tools/host.html'), EXTENSION = path.join(ROOT, 'extensions/tools/bun/tools');
+// the newest android/<version>
+const VERSION = fs.readdirSync(path.join(ROOT, 'android')).filter(v => /^\d+(\.\d+)*$/.test(v)).sort((a, b) => a.localeCompare(b, 'en', {numeric: true})).at(-1);
+const PAGE = path.join(ROOT, 'android', VERSION, 'patches/assets/tools/host.html'), EXTENSION = path.join(ROOT, 'extensions/tools/bun/tools');
 const HEAD = '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' +
     "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; connect-src 'self'" + '"></head><body><script>';
 
