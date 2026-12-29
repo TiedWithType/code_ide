@@ -308,7 +308,7 @@ How the app checks a repository, branches and other addresses, limits: [extensio
 #### 3.2.0 “Typecase”
 - **Google fonts in extensions** are downloaded and checked during installation, with progress and a clear reason when one fails; fonts missing from Google Play services (e.g. Geom) work too.
 - **Comment (Ctrl+/)** works again in every language that has comments, also in syntax modes from extensions.
-- **11% smaller APK** – 19 rare languages moved to the [Rare languages](docs/plugins/rare-languages.zip) extension; without it these files have no colours.
+- **11% smaller APK** – 19 rare languages moved to the [Rare languages](../../raw/v4.4.0/docs/plugins/rare-languages.zip) extension; without it these files have no colours.
 
 #### 3.1.0 “Typecase”
 - **Previews** – Markdown rewritten, JSON as a foldable tree, CSV as a table.
@@ -575,7 +575,7 @@ Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extension
 - **Snippet Library** ma bloki kodu, a snippety Emmet są w **Emmet Snippets**, które wymaga rozszerzenia **Emmet**.
 - **Motywy i czcionki** – Material You, Material Design, Catppuccin Mocha i One Dark są w **Theme Collection**, DM Mono i Space Mono w **Google Fonts Pack**, a Fantasque Sans Mono (teraz z ikonami) w **Nerd Fonts Pack**. Twój wybór wróci po instalacji rozszerzenia.
 - **Zależności** – rozszerzenie, które potrzebuje innego, pobierze się i działa tylko wtedy, gdy tamto jest zainstalowane i włączone.
-- **Mniejsza aplikacja** – APK mniejszy o około 16%.
+- **Mniejsza aplikacja** – APK mniejszy o około 14%.
 
 #### 4.4 „Letterpress”
 - **Strony HTML** – z rozszerzeniem **Bun** przycisk w nagłówku uruchamia serwer dla pliku HTML i otwiera go w przeglądarce; strona odświeża się po każdym zapisie.
@@ -643,7 +643,7 @@ Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extension
 #### 3.2.0 „Typecase”
 - **Czcionki Google w rozszerzeniach** pobierają się i są sprawdzane przy instalacji, z postępem i konkretnym powodem błędu; działają też te, których nie mają Usługi Google Play (np. Geom).
 - **Komentarz (Ctrl+/)** znów działa w każdym języku, który ma komentarze, także w składniach z rozszerzeń.
-- **APK mniejszy o 11%** – 19 rzadkich języków jest w rozszerzeniu [Rare languages](docs/plugins/rare-languages.zip); bez niego takie pliki nie mają kolorów.
+- **APK mniejszy o 11%** – 19 rzadkich języków jest w rozszerzeniu [Rare languages](../../raw/v4.4.0/docs/plugins/rare-languages.zip); bez niego takie pliki nie mają kolorów.
 
 #### 3.1.0 „Typecase”
 - **Podglądy** – Markdown napisany od nowa, JSON jako zwijane drzewo, CSV jako tabela.

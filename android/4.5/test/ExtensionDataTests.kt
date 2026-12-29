@@ -25,8 +25,8 @@ private fun themeFormat() {
     val base = """"background":"#000000","colors":{"NULL":"#FFFFFF"}"""
     check("PLG-T: obcy format i nowsza wersja ignorowane", ThemeJson.parse("""{"format":"x","version":99,$base}""") != null)
     fun flags(s: String) = ThemeJson.parse("{$s$base}")?.let { it.canEdit to it.canCopy }
-    eq("THEME-FLAGS: odczyt", listOf("\"canEdit\":true,", "\"canCopy\":false,", "\"canEdit\":\"true\",", "\"readonly\":true,", "\"readonly\":true,\"canCopy\":true,").map(::flags),
-        listOf(true to null, null to false, null to null, false to false, false to true))
+    eq("THEME-FLAGS: odczyt", listOf("\"canEdit\":true,", "\"canCopy\":false,", "\"canEdit\":\"true\",").map(::flags),
+        listOf(true to null, null to false, null to null))
     val plain = ThemeJson.parse("{$base}")!!
     eq("THEME-FLAGS: domyślnie bez flag", plain.canEdit to plain.canCopy, null to null)
     for (export in listOf(false, true)) {

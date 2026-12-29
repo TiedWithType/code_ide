@@ -57,7 +57,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         super.onCreate(state)
         title = t(if (repos) "catalog_repos" else "catalog_title")
         scroll = ScrollView(this).apply { addView(list) }
-        if (state == null) wanted = intent.getStringExtra(EXTRA_ID)
+        wanted = if (state == null) intent.getStringExtra(EXTRA_ID) else state.getString(EXTRA_ID)
         setContentView(if (repos) scroll else browser(state))
         if (!repos) Extensions.watch(this, ::rebuild)
         if (!repos && (state == null || ExtensionRepos.refreshing)) refresh()
@@ -77,6 +77,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
     override fun onSaveInstanceState(out: Bundle) {
         super.onSaveInstanceState(out)
         out.putString(STATE_TYPE, type)
+        out.putString(EXTRA_ID, wanted)
         if (!repos) out.putString(STATE_QUERY, search.text.toString())
     }
 
@@ -110,8 +111,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         val id = wanted ?: return
         if (refreshing) return   // spis z pamięci może mieć starszą wersję
         val found = ExtensionRepos.entries(this, ExtensionRepos.enabled(this)).firstOrNull { it.second.id == id }
-        wanted = null
-        if (found != null && !busy) details(found.first, found.second)
+        if (found != null && !busy) details(found.first, found.second)   // bez sieci albo z wyłączonym repozytorium: okno po następnym odświeżeniu
     }
 
     // --- przeglądarka -----------------------------------------------------------------------------------------
@@ -132,6 +132,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         val sort = sortRow("catalogSort", ExtensionSort.CATALOG, ::again)
         val all = ExtensionRepos.entries(this, addresses)
         val installed = Extensions.store(this).list().associate { it.id to it.newer }
+        if (wanted != null && ExtensionCatalog.DEFAULT !in addresses) note(t("catalog_official_off"))
         val shown = all.filter { (r, e) -> (type == null || type in e.types) && e.matches(search.text.toString(), r.name) }
             .let { list -> sort.sort(list) { (_, e) -> ExtensionSort.Fields(e.name, e.author, e.types, size = e.size) } }
         val groups = shown.groupBy { (_, e) -> when { e.updates(installed[e.id]) -> 0; e.id !in installed -> 1; else -> 2 } }
@@ -155,6 +156,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         (if (e.description.length > MAX_ABOUT) e.description.take(MAX_ABOUT).trimEnd() + "…" else e.description).ifEmpty { null }
 
     private fun details(r: ExtensionCatalog, e: ExtensionCatalog.Entry) {
+        wanted = null
         val own = Extensions.store(this).find(e.id)
         val installed = own?.manifest?.version
         val lacking = Extensions.store(this).lacking(e.needs)

@@ -77,7 +77,7 @@ class HelpPageViewer : Activity() {
         list.addView(ListRows.gap(this))
         list.addView(ListRows.row(this, "extension", t("catalog_title"), t("welcome_hint")) { ExtensionCatalogActivity.open(this) }.view)
         list.addView(ListRows.row(this, "cloud", t("help_project"), PROJECT.removePrefix("https://")) { browse(Uri.parse(PROJECT)) }.view)
-        list.addView(ListRows.row(this, "info", t("help_licenses"), t("help_licenses_summary")).view)
+        list.addView(ListRows.row(this, "info", t("help_licenses"), t("help_licenses_summary")) { browse(Uri.parse(APACHE)) }.view)
         ListRows.cards(list)
         AppUi.applyFont(list)
         return ScrollView(this).apply { setBackgroundColor(AppUi.screenBackground(this@HelpPageViewer)); addView(list) }
@@ -147,5 +147,6 @@ class HelpPageViewer : Activity() {
         private var lastGone = 0L
         val BACKGROUND = Color.rgb(0x14, 0x12, 0x18)
         const val PROJECT = "https://github.com/${Config.REPOSITORY}"
+        const val APACHE = "https://www.apache.org/licenses/LICENSE-2.0"
     }
 }

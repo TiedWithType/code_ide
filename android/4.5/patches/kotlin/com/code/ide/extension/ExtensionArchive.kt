@@ -26,13 +26,12 @@ class ExtensionEnv(
     val builtinModes: Set<String>,
     /** id sprawdzanego rozszerzenia → tryby pozostałych rozszerzeń (tryb → nazwa rozszerzenia); bez własnych, żeby aktualizacja nie kolidowała sama ze sobą */
     val otherModes: (String) -> Map<String, String>,
-    val builtinFonts: Set<String>,
     val reservedIds: Set<String>,
     val fontOk: (File) -> Boolean,
     /** sprawdzenie trybów jednego rozszerzenia (leżą obok siebie): plik → null = ok, inaczej opis błędu */
     val modeOk: () -> (File) -> String?,
 ) {
-    fun copy(otherModes: (String) -> Map<String, String>) = ExtensionEnv(builtinModes, otherModes, builtinFonts, reservedIds, fontOk, modeOk)
+    fun copy(otherModes: (String) -> Map<String, String>) = ExtensionEnv(builtinModes, otherModes, reservedIds, fontOk, modeOk)
 }
 
 class ExtensionContent(
@@ -182,7 +181,7 @@ object ExtensionArchive {
 
     /** Czcionki motywu [label]: najpierw jego własna z manifestu; te, których nie ma ani w rozszerzeniu, ani w aplikacji, znikają z listy. */
     fun knownFonts(label: String, d: ThemeJson.Data, m: ExtensionManifest, env: ExtensionEnv): ThemeJson.Data = m.themeFonts[label].let { own ->
-        d.withFonts((listOfNotNull(own) + d.fonts.filter { it != own && (it == ThemeFonts.EDITOR || it in m.fonts || it in env.builtinFonts) }).take(ThemeJson.MAX_FONTS + 1))
+        d.withFonts((listOfNotNull(own) + d.fonts.filter { it != own && (it == ThemeFonts.EDITOR || it in m.fonts) }).take(ThemeJson.MAX_FONTS + 1))
     }
 
     /**

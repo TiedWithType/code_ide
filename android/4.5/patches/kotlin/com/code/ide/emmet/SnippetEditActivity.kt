@@ -57,7 +57,7 @@ abstract class SnippetEditActivity : Screen() {
     protected open val deleteKey = "delete"
 
     /** Silnik Emmet nie rozwinął skrótu (ostrzeżenie przy treści); blok kodu: zawsze false. */
-    protected open val engineFailed: Boolean get() = false
+    protected open val engineIssue: String? get() = null
 
     protected lateinit var data: SnippetData
     protected lateinit var origMode: String
@@ -266,7 +266,7 @@ abstract class SnippetEditActivity : Screen() {
     /** Ostrzeżenia z [BlockSyntax.lint] (i z podglądu silnika Emmet) pod polem treści. */
     protected fun updateIssues() {
         issues = if (readonly) emptyList() else BlockSyntax.lint(bodyEdit.text.toString(), keyEdit.text.toString(), selectedKind(), selectedMode()) +
-            (if (engineFailed) listOf(BlockSyntax.Issue("lint_emmet_fail")) else emptyList())
+            listOfNotNull(engineIssue?.let { BlockSyntax.Issue(it) })
         warnText.text = issues.joinToString("\n") { message(it) }
         warnText.visibility = if (issues.isEmpty()) View.GONE else View.VISIBLE
     }

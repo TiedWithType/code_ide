@@ -16,7 +16,7 @@ echo "  SHA-256 $(sha256sum "$APK" | cut -d' ' -f1)"
 [ -f "$APK.idsig" ] && echo "  .idsig  $(sha256sum "$APK.idsig" | cut -d' ' -f1)"
 VER=$("$BT/aapt2" dump badging "$APK" 2>/dev/null | sed -n "1s/.*versionCode='\([0-9]*\)' versionName='\([^']*\)'.*/\1 \2/p")
 echo "  wersja  $VER"
-REVISION=$(printf '%s' "$VER" | sed -n 's/.*_revision-\([0-9a-f]\{8\}\)$/\1/p')   # build testowy od 3.3.0; „-dirty” i wydanie w CI z dopiskiem = błąd
+REVISION=$(printf '%s' "$VER" | sed -n 's/.*_revision-\([0-9a-f]\{8\}\)$/\1/p')   # „-dirty” i wydanie w CI z dopiskiem = błąd
 [ -z "$REVISION" ] || [ -n "${GITHUB_ACTIONS:-}" ] || VER=${VER%_revision-*}
 case "$(basename "$REL")" in
   [0-9]*)   # SemVer: versionName = katalog, versionCode z wzoru (VERSIONING.md)
@@ -24,11 +24,9 @@ case "$(basename "$REL")" in
     [ "$VER" = "$WANT" ] && ok "wersja zgodna z SemVer ($WANT${REVISION:+, build testowy z commita $REVISION})" || bad "wersja $VER ≠ $WANT";;
 esac
 "$BT/zipalign" -c -P 16 4 "$APK" >/dev/null 2>&1 && ok "zipalign -P 16" || bad "zipalign"
-# 2.1.0+: edytor singleTask – ponowne otwarcie tego samego pliku przy aplikacji w tle (przy standard intencja przepadała)
-case "$(basename "$REL")" in 1.*|2.0.*) ;; *)
-  LM=$("$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" 2>/dev/null | awk '/E: /{c=0} /android:name.*"com.code.ide.CodeActivity"/{c=1} c&&/launchMode/{print; exit}' | sed -n 's/.*launchMode([^)]*)=\([0-9]*\).*/\1/p')
-  [ "$LM" = 2 ] && ok "CodeActivity launchMode=singleTask" || bad "CodeActivity launchMode=${LM:-brak} (oczekiwano singleTask)";;
-esac
+# Edytor singleTask – ponowne otwarcie tego samego pliku przy aplikacji w tle (przy standard intencja przepadała)
+LM=$("$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" 2>/dev/null | awk '/E: /{c=0} /android:name.*"com.code.ide.CodeActivity"/{c=1} c&&/launchMode/{print; exit}' | sed -n 's/.*launchMode([^)]*)=\([0-9]*\).*/\1/p')
+[ "$LM" = 2 ] && ok "CodeActivity launchMode=singleTask" || bad "CodeActivity launchMode=${LM:-brak} (oczekiwano singleTask)"
 C=$(java -jar "$BT/lib/apksigner.jar" verify --print-certs "$APK" 2>&1 | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
 CERT_OK=1cb5322e4d92a990d1a2fa996e68f058da3fd04fc6d526556b1ad10e18fbef57   # klucz wydań (aktualizacje bez reinstalacji)
 [ "$C" = "$CERT_OK" ] && ok "podpis, certyfikat $C" || bad "certyfikat ${C:-brak} ≠ klucz wydań"
@@ -46,8 +44,8 @@ B=$(cat "$W/d/assets/branch" 2>/dev/null || true)
 if [ -n "$REVISION" ]; then [ -n "$B" ] && ok "build testowy, spis rozszerzeń z gałęzi $B" || bad "build testowy bez nazwy gałęzi"
 else [ -z "$B" ] && ok "wydanie: spis rozszerzeń z main" || bad "wydanie ze spisem z gałęzi $B"; fi
 grep -rl "$(printf '\342\200\213')" "$W/d/res"/values*/strings.xml $(ls -d "$W/d/assets/texts" 2>/dev/null) >/dev/null 2>&1 && bad "U+200B w napisach" || ok "brak U+200B"
-if [ -f "$REL/patches/texts.json" ]; then   # SIZE-STR (3.3.0): assets/texts = patches/texts.json, język w zasobach EN i PL
-  T=$(python3 -I - "$W/d" "$REL/patches/texts.json" 2>&1 <<'PY'
+# SIZE-STR: assets/texts = patches/texts.json, język w zasobach EN i PL
+T=$(python3 -I - "$W/d" "$REL/patches/texts.json" 2>&1 <<'PY'
 import json, pathlib, re, sys
 d = pathlib.Path(sys.argv[1]); want = json.load(open(sys.argv[2], encoding='utf-8'))
 n, en, pl = ((d/'assets/texts'/f).read_text(encoding='utf-8').split('\0') for f in ('names', 'en', 'pl'))
@@ -57,15 +55,9 @@ for f, lang in (('values', 'en'), ('values-pl', 'pl')):
 print(f'{len(want)} napisów EN i PL')
 PY
 ) && ok "assets/texts: $T" || bad "assets/texts: $(echo "$T" | tail -1)"
-fi
-
-if grep -q -- "--self-test" "$REL/patches/apply.py"; then   # CR11: łatki smali (drop_dead_blocks; do 2.0.0, AUD2-7 usunął)
-  T=$(python3 -I "$REL/patches/apply.py" --self-test 2>&1 | tail -1)
-  case "$T" in *" OK") ok "$T";; *) bad "$T";; esac
-fi
 
 # tryby w APK = skompilowane zminifikowane assets/syntax/modes (apply.py --check-modes); regresja jEdit na trybach z APK
-python3 -I "$REL/patches/apply.py" --unpack-modes "$W/d/assets/syntax"   # od 2.1.0: modes.bin → modes/ (bez modes.bin nic)
+python3 -I "$REL/patches/apply.py" --unpack-modes "$W/d/assets/syntax"   # modes.bin → modes/
 M=$(python3 -I "$REL/patches/apply.py" --check-modes "$W/d/assets/syntax/modes" "$ROOT/assets/syntax/modes" 2>&1 | tail -1)
 case "$M" in *"różnice: 0"*) ok "$M (= assets/syntax/modes)";; *) bad "$M";; esac
 # Dalej tylko to, co zmieniła ta wersja i czego jeszcze nie sprawdzono w tej postaci (tools/changed.py; CODE_IDE_ALL=1 – wszystko).

@@ -156,13 +156,12 @@ class ExtensionExportActivity : FileTransferActivity() {
         val target = zip
         Thread({
             val result: Any = try {
-                val builtin = emptySet<String>()   // od 4.5 APK nie ma własnych czcionek
-                val built = ExtensionExport.build(head, items, builtin) { entry ->
-                    ExtensionExport.fontSource(entry, builtin) { n ->
+                val built = ExtensionExport.build(head, items) { entry ->
+                    ExtensionExport.fontSource(entry) { n ->
                         (if (n.startsWith(Extensions.PREFIX)) n else Extensions.fontNamed(app, n))?.let { Extensions.fontSource(app, it) }
                     }
                 }
-                ExtensionExport.write(built, target, ExtensionEnv(ModeProvider.instance.names(false), { emptyMap() }, builtin,
+                ExtensionExport.write(built, target, ExtensionEnv(ModeProvider.instance.names(false), { emptyMap() },
                     Extensions.store(app).list().filter { it.flags.builtin }.mapTo(HashSet()) { it.id },
                     { CustomFonts.valid(app, it) }, { CustomModes.trial(app) }))
                 built

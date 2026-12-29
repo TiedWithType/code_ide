@@ -1,5 +1,5 @@
 #!/bin/sh
-# Java serialization compatibility of persisted classes (open tabs) between two APKs (skipped for APKs before 2.0.0).
+# Java serialization compatibility of persisted classes (open tabs) between two APKs.
 # Usage: sh tools/serial_compat.sh OLD.apk NEW.apk    Requires: . env.sh (D2J, ANDROID_JAR, KOTLINC, KOTLIN_STDLIB).
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd); W=$(mktemp -d)

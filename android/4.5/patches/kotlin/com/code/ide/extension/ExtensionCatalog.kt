@@ -175,7 +175,7 @@ class ExtensionCatalog(val address: String, val name: String, val entries: List<
         fun parse(text: String, address: String): ExtensionCatalog? {
             val o = try { JSONTokener(text.removePrefix("\uFEFF")).nextValue() as? JSONObject }
                 catch (e: JSONException) { null } catch (e: StackOverflowError) { null } ?: return null
-            val list = o.opt("extensions") as? JSONArray ?: o.opt("plugins") as? JSONArray ?: return null   // drugi: spis podpisany starszym sign.py
+            val list = o.opt("extensions") as? JSONArray ?: return null
             val entries = LinkedHashMap<String, Entry>()
             val parts = o.opt("parts") as? JSONArray ?: JSONArray()   // osobno, bo do 4.4 są w samej aplikacji
             val all = (0 until minOf(list.length(), MAX_ENTRIES)).map(list::opt) + (0 until minOf(parts.length(), MAX_ENTRIES)).map(parts::opt)

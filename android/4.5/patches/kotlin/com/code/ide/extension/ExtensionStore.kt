@@ -343,8 +343,8 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
 
     private fun readIndex(f: File, content: File): ExtensionContent = try {
         val o = JSONObject(f.readText())
-        val skip = o.optJSONArray("skip") ?: JSONArray()   // brak: instalacja sprzed 3.4.0
-        val m = ExtensionManifest.parse(modern(File(content, Config.Extensions.MANIFEST))).without((0 until skip.length()).mapTo(HashSet()) { skip.getString(it) })
+        val skip = o.getJSONArray("skip")
+        val m = ExtensionManifest.parse(File(content, Config.Extensions.MANIFEST).readText()).without((0 until skip.length()).mapTo(HashSet()) { skip.getString(it) })
         val modes = o.getJSONObject("modes"); val requires = o.getJSONArray("requires"); val counts = o.getJSONObject("counts")
         ExtensionContent(m, m.themes.mapValues { (label, file) -> ThemeJson.parse(File(content, "themes/$file").readText())?.let { ExtensionArchive.knownFonts(label, it, m, env) } ?: throw IOException(file) },
             m.syntax.values.mapNotNull { file -> CustomModes.nameFrom(file)?.let { it to modes.getString(it) } }.toMap(),
@@ -353,24 +353,6 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
             hashes = o.optJSONObject("tools").let { t -> m.tools.keys.associateWith { t?.optString(it).orEmpty() } })
             .let { it.withoutFonts(ExtensionArchive.badFonts(m)) }
     } catch (e: org.json.JSONException) { throw IOException(e) }
-
-    /** EXT-OLD: manifest rozszerzenia zainstalowanego do 3.5.0 w dawnym zapisie (nazwa → plik, lista plików) przepisany raz na listy `{ name, source }`. */
-    private fun modern(f: File): String {
-        val text = f.readText().removePrefix("\uFEFF")
-        val o = JSONObject(text)
-        var old = false
-        for (field in listOf("themes", "fonts", "syntax", "snippets", "blocks")) {
-            val v = o.opt(field)
-            val items = if (v is JSONObject) v.keys().asSequence().map { JSONObject().put("name", it).put("source", v.opt(it)) }.toList()
-                else if (v is JSONArray && v.opt(0) is String) (0 until v.length()).map { JSONObject().put("source", v.opt(it)) } else continue
-            o.put(field, JSONArray(items)); old = true
-        }
-        if (!old) return text
-        val tmp = File(f.path + ".tmp")
-        tmp.writeText(o.toString())
-        if (!tmp.renameTo(f)) tmp.delete()
-        return o.toString()
-    }
 
     private fun state(id: String): State {
         val f = File(File(root, id), STATE)

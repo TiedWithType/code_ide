@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Code IDE 4.5 (baza: opublikowany APK 4.4, apktool d): napisy EN/PL,
-czcionki edytora z repo assets/fonts (odchudzane), motywy i rozszerzenia wbudowane z repo assets/extensions, ikony z assets/icons.psv, tryby z repo assets/syntax + mapa rozszerzeń (SYN3),
-CLEAN1 (DTD, martwe klasy R), „Czcionka” zamiast „Krój czcionki”, pomoc z numerem wersji.
+motyw wbudowany z repo assets/extensions, ikony z assets/icons.psv, tryby z repo assets/syntax + mapa rozszerzeń (SYN3),
+CLEAN1 (DTD, martwe klasy R), „Czcionka” zamiast „Krój czcionki”.
 
 Schemat wydania SemVer: zmiany poprzedniego wydania są już w bazowym APK; tu tylko nowe kroki plus mechanizmy stałe
-(pomoc, tryby składni, Emmet, czcionki, motywy). Kod Kotlin (`patches/kotlin`) budowany w całości do classes.dex (jedyny dex, SIZE-R).
+(tryby składni, ikony, motyw, napisy). Kod Kotlin (`patches/kotlin`) budowany w całości do classes.dex (jedyny dex, SIZE-R).
 Wersję w `apktool.yml` ustawia `build.sh`. Kroki 3.0.0 (ikony, zaokrąglone okna, nowe ekrany, usunięte napisy) są już w bazie (tag v3.0.0).
 
 Nazwy plików, folderów i adresy: `config.json` obok; z niego powstaje też `util/Config.kt` (po zmianie: apply.py --config).
@@ -54,7 +54,7 @@ def check_config():
 
 
 def full(v):
-    """4 → 4.0.0: tag i versionName w opisie wydania (aplikacja do 3.5.0 zna tylko X.Y.Z)."""
+    """4 → 4.0.0: tag i versionName w opisie wydania."""
     return '.'.join((v.split('.') + ['0', '0'])[:3])
 
 

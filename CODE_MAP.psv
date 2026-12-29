@@ -2,7 +2,6 @@
 CLAUDE.md|instrukcje asystenta: polecenia, checklista, oszczędna praca
 RULES.md|repo rules (consent, keys, device tests, no decompilation in repo)
 VERSIONING.md|SemVer, minimum scope/spacing of releases, decisions
-MIGRATION.md|plan migracji com.aor.droidedit → com.code.ide (Kotlin) do 2.0.0: przegląd, etapy M0–M8, cele rozmiaru
 progress/current.json|ukończone bieżące kroki, procent postępu
 progress/previous.json|ostatnio ukończone zadanie
 progress/next.json|kolejka niedokończonych zadań
@@ -167,7 +166,6 @@ assets/syntax/SOURCES.md|pochodzenie trybów jEdit; examples/ – próbki do reg
 K/syntax/PredictContext.kt|PredictContext: tryb z treści (pierwsze 4 KB, punktowane wyrażenia, ~45 języków, min. 3 pkt, remis = brak; nadzbiory: TS⊃JS, vue/scss/less/gradle usuwają składowe); Document.predict() tylko bez wymuszonej składni i bez trafienia po nazwie/pierwszej linii; ponownie po zmianie długości ≥ 64
 K/syntax/ModePack.kt extmap|SYN3: mapa rozszerzeń usunięta w 3.1.0 (aplikacja jej nie czytała); etykieta, glob i first-line są w katalogu (wpis `catalog`, pierwszy)
 apply.py compile_xml (SYN4)|pomiar 2026-12-19: wspólna tablica 42 589 wartości dla 223 trybów = modes.bin 1 116 878 B, ale zlib-9 418 784 B wobec 368 732 B obecnie (+13,6%) i bez leniwego odczytu jednego trybu – decyzja: format CIDM v2 bez zmian (do 3.0.0; w 3.1.0 format v3: stała tablica nazw XML_NAMES = CompiledXml.NAMES, słowa kluczowe grupami, tryby w paczce ułożone według podobieństwa: 1 285 856 → 891 024 B, w APK ok. −110 KB)
-docs/BUF2-raport.md|BUF2: kopie tekstu, pamięć i wąskie gardła otwierania 1/10/50 MB (analiza kodu, bez pomiaru na urządzeniu) – wejście dla BUF3
 android/4.5/patches/kotlin/com/code/ide/compat/|BUF1: rdzeń bufora w Kotlinie (PieceTable: serialVersionUID 1, writeObject/readObject jak smali 2.1.0, spill > 65536 znaków; PieceTableEditable = fork SpannableStringBuilder na PieceTable); smali usuwa apply.py buf1_remove_smali
 android/4.5/patches/kotlin/com/code/ide/textops/Symbols.kt|NAV1: symbole z regexów per tryb (grupy name/kind, jedna linia = jeden symbol, pomija linie komentarzy); okno editor/SymbolsDialog.kt, akcja action_symbols, skrót shortcut_symbols (Ctrl+Shift+O)
 K/syntax/CustomModes.kt|składnie z rozszerzeń: validate() (XML, regexy, ReDoS), trial() (próbne wczytanie silnikiem), register() po katalogu wbudowanym; od 3.5.0 bez składni z 2.x (syntax-custom)

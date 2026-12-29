@@ -1,5 +1,6 @@
 package com.code.ide.emmet
 
+import com.code.ide.extension.AppParts
 import org.json.JSONObject
 
 /**
@@ -9,11 +10,11 @@ import org.json.JSONObject
 class EmmetSnippetEditActivity : SnippetEditActivity() {
     override val isBlock = false
     override val addTitleKey = "add_emmet"
-    override val engineFailed get() = emmetFail
+    override val engineIssue get() = emmetIssue
 
     private val previewRun = Runnable { runEmmetPreview() }
     private var firstPreview = true
-    private var emmetFail = false
+    private var emmetIssue: String? = null
     private var previewSeq = 0
 
     override fun languageList(current: String): List<String> = SnippetData.MODES.toList()
@@ -67,7 +68,7 @@ class EmmetSnippetEditActivity : SnippetEditActivity() {
             if (seq != previewSeq || isFinishing || isDestroyed) return@preview
             val v = try { JSONObject(result ?: "null") } catch (e: Exception) { null }
             when {
-                v == null -> { hidePreview(); setEmmetFail(false) }   // silnik niedostępny
+                v == null -> { hidePreview(); setEmmetFail(null) }
                 // EMM-PREV: treść nie jest poprawnym skrótem Emmet (np. HTML ze spacjami) – silnik rozwija nazwę robocza jak tag;
                 // zamiast „<cideqpreview></cideqpreview>” ostrzeżenie „brak rozwinięcia”
                 v.optBoolean("ok") && v.optString("text").contains(PREVIEW_KEY) -> { hidePreview(); setEmmetFail(true) }
@@ -82,9 +83,15 @@ class EmmetSnippetEditActivity : SnippetEditActivity() {
         }
     }
 
-    private fun setEmmetFail(fail: Boolean) {
-        if (fail == emmetFail) return
-        emmetFail = fail
+    /** [fail] null = silnik niedostępny; bez rozszerzenia Emmet podgląd zastępuje wyjaśnienie. */
+    private fun setEmmetFail(fail: Boolean?) {
+        val issue = when {
+            fail == true -> "lint_emmet_fail"
+            fail == false || AppParts.dir(this, AppParts.EMMET) != null -> null
+            else -> if (AppParts.off(this, AppParts.EMMET)) "lint_emmet_off" else "lint_emmet_missing"
+        }
+        if (issue == emmetIssue) return
+        emmetIssue = issue
         resetConfirm()
         updateIssues()
         scheduleHighlight()

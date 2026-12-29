@@ -137,7 +137,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
             label to listOf(name, g?.first.orEmpty(), g?.second.orEmpty()).filter { it.isNotEmpty() }.joinToString(" · ")
         })
         if (m.tools.isNotEmpty()) header("extensions_tools")
-        if (!p.complete) row("download", t("program_finish"), t("program_update")) { ExtensionCatalogActivity.open(this, m.name) }
+        if (!p.complete) row("download", t("program_finish"), t(if (m.parts.isEmpty()) "program_update" else "part_update")) { ExtensionCatalogActivity.open(this, m.name) }
         else for (tool in m.tools.values) if (tool.program != null && !Programs.ready(this, tool.program)) finishInstall(p, tool, tool.program)
         else row("extension", tool.name, ToolViews.summary(this, tool)) {
             if (p.active) startActivity(Intent(this, com.code.ide.settings.Preferences::class.java).putExtra(com.code.ide.settings.Preferences.EXTRA_PAGE, com.code.ide.settings.Preferences.TOOLS))

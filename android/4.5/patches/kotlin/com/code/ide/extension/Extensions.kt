@@ -28,9 +28,6 @@ object Extensions {
     private const val APP_THEME = "Tokyo Night"
     private const val MANIFEST = Config.Extensions.MANIFEST
     const val PREFIX = "extension:"
-    /** Do 3.5.0: [PREFIX], początek kluczy w ustawieniach i folder w `files`. */
-    private const val OLD = "plugin"
-    private const val MOVED = "extensionsMoved"
     private const val SPLIT = "embeddedMoved"
     const val AUTHOR = "Code IDE"
     private fun id(name: String) = ExtensionManifest.idOf(AUTHOR, name)
@@ -64,42 +61,26 @@ object Extensions {
         return if (i <= 0 || i == s.length - 1) null else s.substring(0, i) to s.substring(i + 1)
     }
 
-    /** Odwołanie zapisane do 3.5.0 (`plugin:…`) albo do 4.4 (czcionki wbudowane), także w plikach motywów → obecne; inne bez zmian. */
-    fun current(ref: String): String {
-        val now = if (ref.startsWith("$OLD:")) PREFIX + ref.substring(OLD.length + 1) else ref
-        return if (now.startsWith(FONTS)) GOOGLE_FONTS + now.substring(FONTS.length) else now
-    }
+    /** Odwołanie do czcionki wbudowanej do 4.4, także w plikach motywów → obecne; inne bez zmian. */
+    fun current(ref: String): String = if (ref.startsWith(FONTS)) GOOGLE_FONTS + ref.substring(FONTS.length) else ref
 
-    /**
-     * EXT-PATHS: raz po aktualizacji z 3.5.0, zanim ktokolwiek czyta ustawienia albo rozszerzenia ([com.code.ide.storage.FileShare] startuje pierwszy):
-     * folder, klucze i odwołania pod nową nazwą. EXT-SPLIT: raz po aktualizacji z 4.4 odwołania do czcionek, które wyszły z APK. Przerwane powtarza się w całości.
-     */
+    /** EXT-SPLIT: raz po aktualizacji z 4.4, zanim ktokolwiek czyta ustawienia: odwołania do czcionek, które wyszły z APK. */
     fun migrate(c: Context) {
         try { ExtensionCatalog.useBranch(c.assets.open(Config.Assets.BRANCH).use { it.readBytes() }.decodeToString().trim()) } catch (e: FileNotFoundException) { }   // wydanie
         val prefs = Prefs.of(c)
-        if (prefs.getBoolean(SPLIT, false) || !prefs.getBoolean(MOVED, false) && !moveFolder(c.filesDir)) return
-        val e = prefs.edit().putBoolean(MOVED, true).putBoolean(SPLIT, true)
-        for ((key, value) in renamed(prefs.all)) if (value == null) e.remove(key) else e.putString(key, value)
+        if (prefs.getBoolean(SPLIT, false)) return
+        val e = prefs.edit().putBoolean(SPLIT, true)
+        for ((key, value) in renamed(prefs.all)) e.putString(key, value)
         e.commit()
     }
 
-    /** Folder rozszerzeń pod nową nazwą. Własny folder użytkownika o tej nazwie dostaje numer. False = nie udało się, następny start spróbuje znowu. */
-    internal fun moveFolder(files: File): Boolean {
-        val old = File(files, OLD + "s"); val new = File(files, Config.Storage.EXTENSIONS)
-        val ours = new.listFiles().orEmpty().any { File(it, "content").isDirectory || File(it, "state.json").isFile }
-        if (new.exists() && !ours && !new.renameTo(generateSequence(2) { it + 1 }.map { File(files, "${new.name} ($it)") }.first { !it.exists() })) return false
-        return !old.exists() || new.exists() || old.renameTo(new)
-    }
-
-    /** Zmiany w ustawieniach: klucz → wartość, null = usunąć. */
-    internal fun renamed(all: Map<String, *>): Map<String, String?> {
-        val out = LinkedHashMap<String, String?>()
+    /** Zmiany w ustawieniach: klucz → nowa wartość. */
+    internal fun renamed(all: Map<String, *>): Map<String, String> {
+        val out = LinkedHashMap<String, String>()
         for ((key, value) in all) {
             if (value !is String) continue
-            val name = if (key.startsWith(OLD)) "extension" + key.removePrefix(OLD) else key
-            if (name != key) out[key] = null
             val now = if (key == ThemeFonts.FONT_PREF && value == FANTASQUE) ref(id("Nerd Fonts Pack"), value) else current(value)
-            if (name != key || now != value) out[name] = now
+            if (now != value) out[key] = now
         }
         return out
     }
@@ -126,7 +107,7 @@ object Extensions {
                 if (ModeProvider.instance.names(false).isEmpty()) Theme.loadCatalog(c)
                 val own = integrated(pack(c))
                 val env = ExtensionEnv(ModeProvider.instance.names(false), { emptyMap() },
-                    emptySet(), own.mapTo(HashSet()) { it.content.manifest.id },
+                    own.mapTo(HashSet()) { it.content.manifest.id },
                     { CustomFonts.valid(c, it) }, { CustomModes.trial(c) })
                 ExtensionStore(File(c.filesDir, Config.Storage.EXTENSIONS), own, env, ::announce).also { store = it; CustomModes.register(c) }
             }

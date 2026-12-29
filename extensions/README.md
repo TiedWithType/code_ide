@@ -210,7 +210,6 @@ openssl x509 -in extensions/code_ide.crt -noout -fingerprint -sha256
 
 **Signing in GitHub Actions:** save the text of the key and of the certificate (whole files, or their base64) as the repository secrets `CODE_IDE_KEY` and `CODE_IDE_CERT`, pass them to a step as environment variables and run `python3 extensions/sign.py` without `--key`. Example: [`extensions.yml`](../.github/workflows/extensions.yml).
 
-**Up to Code IDE 3.4.0 the folder was called `plugins/`.** From 3.5.0 the app looks in `extensions/`: rename the folder and sign again.
 
 **Keep `code_ide.key` private and out of the repository**, and keep a copy: with a new key every user has to accept your repository again. On Windows turn off line-ending conversion (`git config core.autocrlf false`), because it changes the files after signing.
 
@@ -293,7 +292,6 @@ openssl x509 -in extensions/code_ide.crt -noout -fingerprint -sha256
 
 **Podpis w GitHub Actions:** zapisz treść klucza i certyfikatu (całe pliki albo ich base64) jako sekrety repozytorium `CODE_IDE_KEY` i `CODE_IDE_CERT`, przekaż je do kroku jako zmienne środowiskowe i uruchom `python3 extensions/sign.py` bez `--key`. Przykład: [`extensions.yml`](../.github/workflows/extensions.yml).
 
-**Do Code IDE 3.4.0 folder nazywał się `plugins/`.** Od 3.5.0 aplikacja szuka w `extensions/`: zmień nazwę folderu i podpisz ponownie.
 
 **`code_ide.key` trzymaj w tajemnicy i poza repozytorium**, zrób też kopię: po zmianie klucza każdy użytkownik musi zaakceptować repozytorium od nowa. W Windows wyłącz zamianę końców linii (`git config core.autocrlf false`), bo zmienia pliki po podpisaniu.
 

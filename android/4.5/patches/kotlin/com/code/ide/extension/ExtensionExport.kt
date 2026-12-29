@@ -36,26 +36,24 @@ object ExtensionExport {
      * Źródło czcionki z pola `fonts` motywu, w kolejności szukania jak w `FontUtils`: nazwa wbudowana (String), [GoogleFonts.Spec],
      * plik albo null. [extension] – `extension:<id>/<klucz>` albo sama nazwa → `google:…`, plik lub null.
      */
-    fun fontSource(entry: String, builtin: Collection<String>, extension: (String) -> Any?): Any? {
+    fun fontSource(entry: String, extension: (String) -> Any?): Any? {
         if (GoogleFonts.remote(entry)) return GoogleFonts.parse(entry)
-        if (entry in builtin) return entry
-        when (val s = extension(entry)) {
-            is String -> return GoogleFonts.parse(s)
-            is File -> return s.takeIf { it.isFile }
+        return when (val s = extension(entry)) {
+            is String -> GoogleFonts.parse(s)
+            is File -> s.takeIf { it.isFile }
+            else -> null
         }
-        val base = entry.substringBeforeLast('.')
-        return builtin.firstOrNull { it.equals(base, ignoreCase = true) }
     }
 
-    /** Manifest i pliki rozszerzenia; [font] – [fontSource] dla wpisu motywu, [builtin] – nazwy czcionek z APK (klucz manifestu ich nie zasłania). */
-    fun build(head: ExtensionManifest, items: Items, builtin: Collection<String>, font: (String) -> Any?): Built {
+    /** Manifest i pliki rozszerzenia; [font] – [fontSource] dla wpisu motywu. */
+    fun build(head: ExtensionManifest, items: Items, font: (String) -> Any?): Built {
         val files = LinkedHashMap<String, () -> InputStream>()
         val missing = LinkedHashSet<String>()
         fun bytes(path: String, b: ByteArray) { files[path] = { b.inputStream() } }
 
         val fonts = LinkedHashMap<String, String>()
         val fontKeys = HashMap<String, String>()   // źródło → klucz: ta sama czcionka w kilku motywach trafia do rozszerzenia raz
-        val fontNames = Unique(builtin + ThemeFonts.EDITOR)
+        val fontNames = Unique(listOf(ThemeFonts.EDITOR))
         val fontFiles = Unique()
         fun addFont(source: Any, label: String): String {
             val id = if (source is GoogleFonts.Spec) source.entry else (source as File).canonicalPath
@@ -78,7 +76,6 @@ object ExtensionExport {
                 if (entry == ThemeFonts.EDITOR) return@mapNotNull entry
                 when (val s = font(entry)) {
                     null -> { missing.add(ThemeFonts.label(entry)); null }
-                    is String -> s
                     else -> addFont(s, ThemeFonts.label(entry))
                 }
             }.distinct()

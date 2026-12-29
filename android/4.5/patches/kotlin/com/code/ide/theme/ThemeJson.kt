@@ -79,8 +79,7 @@ object ThemeJson {
         }
         val name = json.optString("name").takeIf { it.isNotBlank() }?.trim()?.take(80)
         val author = json.optString("author").takeIf { it.isNotBlank() }?.trim()?.take(80)
-        val old = if (json.opt("readonly") == true) false else null   // do 3.5.0: ani edycji, ani kopii
-        return Data(name, json.optInt("base", -1), background, colors, author, fonts(json), json.opt("canEdit") as? Boolean ?: old, json.opt("canCopy") as? Boolean ?: old)
+        return Data(name, json.optInt("base", -1), background, colors, author, fonts(json), json.opt("canEdit") as? Boolean, json.opt("canCopy") as? Boolean)
     }
 
     /** Pliki motywów własnych: [themes] id → motyw, [bad] nazwa pliku → numer linii z błędem JSON (0 = nieznany albo to nie motyw). */

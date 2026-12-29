@@ -306,7 +306,7 @@ fun repoExtensions() {
         ?: return println("extensions: pominięte (brak katalogu)")
     val builtin = Regex("<MODE NAME=\"([^\"]+)\"").findAll(java.io.File(root, "../assets/syntax/modes/catalog").readText())
         .map { it.groupValues[1].lowercase() }.toSet()   // nazwy jak w ModeProvider, nie nazwy plików
-    val env = com.code.ide.extension.ExtensionEnv(builtin, { emptyMap() }, emptySet(), emptySet(), { true }, { { null } })
+    val env = com.code.ide.extension.ExtensionEnv(builtin, { emptyMap() }, emptySet(), { true }, { { null } })
     val PC = com.code.ide.extension.ExtensionCatalog
     val base = PC.DEFAULT.substringBeforeLast('/')
     val cert = com.code.ide.extension.ExtensionCert.parse(java.io.File(root, "code_ide.crt").readBytes()) as com.code.ide.extension.ExtensionCert
@@ -339,8 +339,6 @@ fun repoExtensions() {
     }
     val hand = org.json.JSONObject(java.io.File(root, "config.json").readText())
     eq("extensions: files.json = config.json", listOf(catalog.name, catalog.description, catalog.signature), listOf("name", "description", "signature").map { hand.getString(it) })
-    org.json.JSONObject(String(config)).run { eq("EXT-PATHS: „plugins” dla 3.5.0 = „extensions” bez narzędzi", getJSONArray("plugins").toString(),
-        getJSONArray("extensions").let { a -> org.json.JSONArray((0 until a.length()).map(a::getJSONObject).filter { "tools" !in it.getJSONArray("types").toString() }) }.toString()) }
     val listed = catalog.entries.associateBy { it.url.removePrefix("$base/") }
     val dirs = root.walk().filter { java.io.File(it, "manifest.json").isFile }.sorted().toList()
     eq("extensions: files.json = katalogi (bez szablonu)", listed.keys, dirs.map { it.relativeTo(root).invariantSeparatorsPath }.filter { it != "template" }.toSet())

@@ -8,7 +8,7 @@ record untested device checks explicitly.
 
 - Progress state is JSON in `progress/current.json`, `progress/previous.json`, `progress/next.json`, and `progress/proposal.json`. Keep unfinished work in `next.json`, deferred proposals in `proposal.json`; update `progress` only when a step becomes done. Never mark an unrun device test as passed.
 - `CODE_MAP.psv` maps code and smali facts; `DEVICE_TESTS.psv` records device checks (`ok` phone, `cl` cloud).
-- Markdown for humans/GitHub: `README.md` (EN+PL), `VERSIONING.md`, `RULES.md`, `MIGRATION.md`, `android/<version>/README.md`.
+- Markdown for humans/GitHub: `README.md` (EN+PL), `VERSIONING.md`, `RULES.md`, `android/<version>/README.md`.
 - **Versioning: SemVer per `VERSIONING.md`**, from 4 without zeros at the end (`4`, `4.1`); tag always `v4.0.0` style (`apply.py --tag`). Version once per release; test builds and fixes found in testing keep the number;
   repo-only changes get no version. Only stable releases are published; there is no release cooldown.
 - History before 1.0.0 (dated “Expressive You” releases): branch `expressive-you` — do not read unless asked.
@@ -19,7 +19,7 @@ record untested device checks explicitly.
   `catalog` names have no hyphens, sorted A–Z; `LABEL` = real name shown in the syntax picker (no LABEL = helper mode, hidden).
 - `extensions/<group>/<name>/` — extensions as plain folders, `extensions/template/` (placeholders), hand-written `extensions/config.json`; the in-app browser reads the signed
   `extensions/files.json` from `main`; signed **only** by `.github/workflows/extensions.yml` with the secrets `CODE_IDE_KEY`/`CODE_IDE_CERT`, on `main` and `claude/**` after a push that changes `extensions/` (raise `version` in the manifest). Never sign locally:
-  push, wait for the commit „Podpis rozszerzeń”, `git pull`, then run host tests (`RepoExtensions` compares files, packs and signature). Never document the manifest field that makes a extension built-in. `docs/` — screenshots, `examples/`, one old ZIP address.
+  push, wait for the commit „Podpis rozszerzeń”, `git pull`, then run host tests (`RepoExtensions` compares files, packs and signature). Never document the manifest field that makes a extension built-in. `docs/` — screenshots, `examples/`.
 
 ## Tools (once per session, ~20 s)
 
@@ -37,7 +37,7 @@ sh tools/check_apk.sh OUT.apk android/4.5 [PREV.apk]   # 10–60 s, only what th
 sh tools/verify_release.sh 1.0.0 [SHA256] [NOTES.md]   # ~2 s: tag = main, asset, version, signature, optional notes diff
 sh tools/size_report.sh OUT.apk [PREV.apk]              # size per section, delta
 sh tools/engine_dump.sh --diff PREV.apk OUT.apk         # app syntax engine tokens (dex2jar on JVM), must be identical
-sh tools/serial_compat.sh PREV.apk OUT.apk              # Java serialization of open tabs (skipped vs APKs before 2.0.0)
+sh tools/serial_compat.sh PREV.apk OUT.apk              # Java serialization of open tabs
 
 # Syntax — single mode diagnosis (from assets/syntax/; C = class dir)
 $KOTLINC -d $C -cp $JEDIT_JAR tools/*.kt tests/*.kt                    # tools and tests are Kotlin
@@ -53,7 +53,7 @@ Changing `android/emmet/src/*.ts` (strict TypeScript) = `bun run check`, `bun bu
 ## Workflow
 
 Checks cover only what the current version changed and has not passed yet in the same form (owner's rule: no re-testing of unchanged
-code, at most 100 tests): `tools/changed.py` picks host tests and `check_apk.sh` parts against the previous release and earlier passes.
+code, at most 100 tests; tests, checks and audits compare only with the newest release, no code or tests for older ones): `tools/changed.py` picks host tests and `check_apk.sh` parts against the previous release and earlier passes.
 New behaviour = extend an existing test; do not add one per detail. Kotlin and R8 run in a warm JVM (`tools/warm`) outside CI.
 Do not end commands with `ls`/`tail` of files that may not exist: the app lists such a command as failed.
 

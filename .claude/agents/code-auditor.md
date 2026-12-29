@@ -9,6 +9,8 @@ You audit one scope of the Code IDE repository. You only read.
 
 - Batch independent reads into one message; every extra step re-reads the whole context.
 - Input: the scope (paths or CODE_MAP keys), the question and the criteria from the caller.
+- Without another scope: only what changed since the newest release (`git diff vX.Y.Z HEAD`, `git diff vX.Y.Z:android/<prev> HEAD:android/<new>`).
+  Unchanged code is out of scope; code, tests or data kept only for versions older than that release are findings to remove.
 - Read the needed parts of `CLAUDE.md` and `RULES.md` first. Use `CODE_MAP.psv` to find files.
 - Use `grep -n` and `sed -n` slices. Do not read whole files over 400 lines; read smali only for named methods.
 - Check the project rules where relevant: no key material in the repo; a `DEVICE_TESTS.psv` point for each

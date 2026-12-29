@@ -20,7 +20,7 @@ import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
-private val THEME = """{"name":"Demo","background":"#000000","fonts":["Fira Code","DM Mono","@editor","Mono"],"colors":{"NULL":"#FFFFFF"}}"""
+private val THEME = """{"name":"Demo","background":"#000000","fonts":["Fira Code","DM Mono","@editor"],"colors":{"NULL":"#FFFFFF"}}"""
 private val MODE = """<?xml version="1.0"?><!DOCTYPE MODE SYSTEM "xmode.dtd"><MODE><RULES><SEQ TYPE="OPERATOR">+</SEQ></RULES></MODE>"""
 private fun delegating(vararg to: String) = "<MODE><RULES>" +
     to.joinToString("") { """<SPAN DELEGATE="$it"><BEGIN>a</BEGIN><END>b</END></SPAN>""" } + "</RULES></MODE>"
@@ -49,7 +49,7 @@ private fun zipBytes(entries: List<Pair<String, ByteArray>>): ByteArray {
 private fun zip(files: Map<String, String>) = zipBytes(files.map { it.key to it.value.toByteArray() })
 
 private fun env(others: Map<String, String> = emptyMap(), reserved: Set<String> = emptySet(), modeOk: (File) -> String? = { null }) =
-    ExtensionEnv(setOf("html", "css", "xml"), { others }, setOf("Mono"), reserved, { it.readText().startsWith("FONT") }, { modeOk })
+    ExtensionEnv(setOf("html", "css", "xml"), { others }, reserved, { it.readText().startsWith("FONT") }, { modeOk })
 
 /** Katalog roboczy z jednym podkatalogiem docelowym; [work] pozwala sprawdzić, że obok nic nie powstało. */
 private class Box {
@@ -430,7 +430,7 @@ private fun contentTests() {
     val theme = "themes/demo_theme.json"
     skips("PLUG: zły motyw", demo(theme to "{}"), "themes/Demo Theme" to "theme_bad")
     fails("PLUG: jedyny motyw zły", "theme_bad", only(""""themes":[{"name":"T","source":"t.json"}]""", "themes/t.json" to "{}"), file = "themes/t.json")
-    skips("PLUG: czcionka motywu spoza listy", demo(theme to THEME.replace("\"Mono\"", "\"Obca\"")), "fonts/Obca" to "font_unknown") { check("PLUG: motyw bez obcej czcionki", it.themes.values.single().fonts.let { f -> f.isNotEmpty() && "Obca" !in f }) }
+    skips("PLUG: czcionka motywu spoza listy", demo(theme to THEME.replace("\"@editor\"", "\"Obca\"")), "fonts/Obca" to "font_unknown") { check("PLUG: motyw bez obcej czcionki", it.themes.values.single().fonts.let { f -> f.isNotEmpty() && "Obca" !in f }) }
     fun own(font: String) = demo("manifest.json" to SAMPLE.replace("\"demo_theme.json\"", "\"demo_theme.json\", \"font\": \"$font\""))
     skips("EXT-MANIFEST2: własna czcionka motywu pierwsza, poza licznikiem", own("@google/Lora")) { eq("EXT-MANIFEST2: motyw i licznik", listOf(it.themes.values.single().fonts.first(), it.counts["fonts"], it.manifest.hidden), listOf("Lora", 2, setOf("Lora"))) }
     skips("EXT-MANIFEST2: brak czcionki motywu", own("@nerdfonts/Nie Ma"), "fonts/Nie Ma Nerd Font" to "font_missing") { check("EXT-MANIFEST2: motyw zostaje bez niej", "Nie Ma Nerd Font" !in it.themes.values.single().fonts && it.manifest.hidden.isEmpty()) }

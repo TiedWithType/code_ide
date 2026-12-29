@@ -1,8 +1,8 @@
 {
  "name": "Bun",
  "author": "Code IDE",
- "version": "2.1",
- "description": "Checks types, finds mistakes and formats code. Bun 1.5.1 with its built-in linter and formatter, needs Code IDE 4.3 and a 64-bit ARMv8.1 processor",
+ "version": "2.2",
+ "description": "Checks types, finds mistakes and formats code. Bun 1.5.1 with its built-in linter and formatter, needs Code IDE 4.5 and a 64-bit ARMv8.1 processor",
  "tools": [
   {
    "name": "Bun",

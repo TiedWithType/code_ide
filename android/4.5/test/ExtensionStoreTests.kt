@@ -31,7 +31,7 @@ private fun mode(delegate: String? = null) = "<?xml version=\"1.0\"?>\n<MODE><PR
 fun extensionStore() {
     val root = Files.createTempDirectory("extensions").toFile()
     try {
-        val env = ExtensionEnv(setOf("html", "css"), { emptyMap() }, setOf("DM Mono"), setOf("zastrzezone"), { true }, { { null } })
+        val env = ExtensionEnv(setOf("html", "css"), { emptyMap() }, setOf("zastrzezone"), { true }, { { null } })
         val logged = ArrayList<String>()
         fun open(integrated: List<ExtensionStore.Integrated> = emptyList()) = ExtensionStore(root, integrated, env) { what, _ -> logged.add(what) }
         var store = open()
@@ -51,9 +51,6 @@ fun extensionStore() {
         }.content.manifest.id
         store = open()
         store.find(f)!!.content.let { eq("czcionki: po restarcie", Triple(it.manifest.fonts.keys.toList(), it.themes.values.single().fonts, it.counts["fonts"]), Triple(listOf("Dobra"), listOf("Dobra"), 1)) }
-        File(root, "$f/index.json").let { i -> i.writeText(org.json.JSONObject(i.readText()).apply { remove("skip") }.toString()) }
-        store = open()
-        eq("czcionki: instalacja bez zapisu pominiętych", store.find(f)!!.content.manifest.fonts.keys, setOf("Dobra", "Zła"))
         store.remove(f)
         store.stage(extension("G", fields = """"fonts":[{"name":"Z","source":"google:Nie Ma"}]""").inputStream(), own).let { check("czcionki: nic nie zostaje", !it.skipFonts(mapOf("Z" to ExtensionError("font_missing")))); store.cancel(it) }
 
@@ -179,13 +176,6 @@ fun extensionStore() {
         eq("motyw tylko do kopiowania: zmiany oddane raz", moved, listOf(Triple(a, "Nocny", 0xFF222222.toInt())))
         store.setTheme(a, "Nocny", ThemeJson.parse(theme(bg = "#444444"))); store.setTheme(a, "Nocny", null)
         eq("motyw tylko do kopiowania: bez edycji i usuwania", open().find(a)!!.let { it.changes() to it.themes().size }, 0 to 1)
-
-        // EXT-OLD: rozszerzenie zainstalowane w zapisie sprzed 3.5.0 działa dalej, manifest przepisany
-        File(root, "$a/content/manifest.json").let { m ->
-            m.writeText("""{"name":"A","author":"Ja","version":"1.2","themes":{"Nocny":"t.json"}}""")
-            eq("EXT-OLD: zainstalowane działa", open().find(a)?.themes()?.keys, setOf("Nocny"))
-            eq("EXT-OLD: manifest przepisany", org.json.JSONObject(m.readText()).getJSONArray("themes").getJSONObject(0).getString("source"), "t.json")
-        }
         clean("aktualizacje")
 
         // zależności: B wymaga trybu z A, C wymaga B
@@ -296,25 +286,13 @@ fun integratedExtensions() {
         listOf("google:Lora:700" to "@google/Lora:700", "nerdfonts:Hack" to "@nerdfonts/Hack", "google:Lora" to "@google/Lora", null))
     eq("odwołanie: niepoprawne", listOf(null, "", "extension:", "extension:x", "extension:/k", "extension:x/", "custom:x/y").map { Extensions.parseRef(it) }.toSet(), setOf(null))
 
-    eq("EXT-PATHS: ustawienia z 3.5.0", Extensions.renamed(mapOf("theme" to "plugin:a-1/T", "font" to "google:Lora", "pluginAuthor" to "Ja", "pluginRepositories" to "[]", "size" to 3, "note" to "plugin")),
-        mapOf("theme" to "extension:a-1/T", "pluginAuthor" to null, "extensionAuthor" to "Ja", "pluginRepositories" to null, "extensionRepositories" to "[]"))
-    eq("EXT-PATHS: drugi raz bez zmian", Extensions.renamed(mapOf("theme" to "extension:a-1/T", "extensionAuthor" to "Ja")), emptyMap<String, String?>())
-    eq("EXT-PATHS: czcionki w pliku motywu", ThemeJson.parse("""{"background":"#000000","colors":{"NULL":"#ffffff"},"fonts":["plugin:a-1/F"]}""")!!.fonts, listOf("extension:a-1/F"))
-    val home = Files.createTempDirectory("przeniesienie").toFile()
-    try {
-        check("EXT-PATHS: nic do przeniesienia", Extensions.moveFolder(home) && home.list()!!.isEmpty())
-        File(home, "plugins/a-1/content").mkdirs(); File(home, "extensions").mkdir(); File(home, "extensions/moje.txt").writeText("x")
-        check("EXT-PATHS: folder przeniesiony, folder użytkownika o tej nazwie zostaje", Extensions.moveFolder(home) && File(home, "extensions/a-1/content").isDirectory && File(home, "extensions (2)/moje.txt").readText() == "x" && !File(home, "plugins").exists())
-        check("EXT-PATHS: powtórzenie nic nie zmienia", Extensions.moveFolder(home) && home.list()!!.toSet() == setOf("extensions", "extensions (2)"))
-    } finally { home.deleteRecursively() }
-
     val m = ExtensionManifest("P", "Ja", "1", "", true, true, mapOf("T" to "t.json"), mapOf("Plik" to "a.ttf", "Zdalna" to "google:Fira Code:500", "Wolna" to "b.ttf"), emptyMap(), emptyMap(), emptyMap())
     val t = ThemeJson.parse("""{"background":"#000000","colors":{"NULL":"#ffffff"},"fonts":["Plik","Zdalna"]}""")!!
     val c = ExtensionContent(m, mapOf("T" to t), emptyMap(), emptySet(), emptyMap())
     eq("EXT-FONT: nazwa i wpis czcionki → klucz", listOf("wolna", "google:Fira Code:500", "google:Fira Code", "b.ttf").map { Extensions.fontKey(m.fonts, it) }, listOf("Wolna", "Zdalna", null, null))
     val root = Files.createTempDirectory("wbud").toFile()
     try {
-        val p = ExtensionStore(root, listOf(ExtensionStore.Integrated(c) { throw IOException(it) }), ExtensionEnv(emptySet(), { emptyMap() }, emptySet(), emptySet(), { true }, { { null } })).list().single()
+        val p = ExtensionStore(root, listOf(ExtensionStore.Integrated(c) { throw IOException(it) }), ExtensionEnv(emptySet(), { emptyMap() }, emptySet(), { true }, { { null } })).list().single()
         eq("czcionki motywu: plik, Google, wbudowana", listOf("Plik", "Zdalna", "Fantasque").map { Extensions.themeFont(p, it) }, listOf(Extensions.ref(p.id, "Plik"), "google:Fira Code:500", "Fantasque"))
     } finally { root.deleteRecursively() }
 }
