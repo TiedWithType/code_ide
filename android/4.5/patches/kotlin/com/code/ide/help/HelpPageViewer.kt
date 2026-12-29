@@ -71,8 +71,8 @@ class HelpPageViewer : Activity() {
         fun t(key: String) = AppUi.text(this, key)
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         list.addView(ListRows.header(this, t("pref_help")))
-        list.addView(ListRows.note(this, t("help_missing")))
-        list.addView(Ui.button(this, t("part_get"), AppUi.BTN_PRIMARY) { AppParts.get(this, AppParts.HELP) },
+        list.addView(ListRows.note(this, t(if (AppParts.off(this, AppParts.HELP)) "help_off" else "help_missing")))
+        list.addView(Ui.button(this, AppParts.action(this, AppParts.HELP), AppUi.BTN_PRIMARY) { AppParts.get(this, AppParts.HELP) },
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, Ui.dp(this@HelpPageViewer, 14), 0, 0) })
         list.addView(ListRows.gap(this))
         list.addView(ListRows.row(this, "extension", t("catalog_title"), t("welcome_hint")) { ExtensionCatalogActivity.open(this) }.view)

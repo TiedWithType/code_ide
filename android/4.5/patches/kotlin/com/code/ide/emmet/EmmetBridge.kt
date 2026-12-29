@@ -296,7 +296,7 @@ object EmmetBridge {
 
     /** Emmet jest rozszerzeniem: powiadomienie z przyciskiem do jego okna. */
     private fun missing(activity: Activity) =
-        Notice.show(activity, AppUi.text(activity, "emmet_missing"), action = AppUi.text(activity, "part_get")) { AppParts.get(activity, AppParts.EMMET) }
+        Notice.show(activity, AppUi.text(activity, if (AppParts.off(activity, AppParts.EMMET)) "emmet_off" else "emmet_missing"), action = AppParts.action(activity, AppParts.EMMET)) { AppParts.get(activity, AppParts.EMMET) }
 
     private fun text(context: Context, key: String): String? = com.code.ide.ui.Texts.get(context, "emmet_$key")
 

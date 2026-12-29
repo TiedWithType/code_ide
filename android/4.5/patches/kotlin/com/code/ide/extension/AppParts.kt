@@ -2,6 +2,7 @@ package com.code.ide.extension
 
 import android.app.Activity
 import android.content.Context
+import com.code.ide.ui.AppUi
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -27,10 +28,15 @@ object AppParts {
     /** Folder z plikami części włączonego rozszerzenia; null = trzeba je pobrać, zaktualizować albo włączyć. */
     fun dir(c: Context, known: Known): File? = Extensions.store(c).find(known.id)?.takeIf { it.active && it.part(known) }?.dir?.let { File(it, "parts") }
 
+    /** Pobrane, ale wyłączone. */
+    fun off(c: Context, known: Known): Boolean = Extensions.store(c).find(known.id)?.let { !it.active && it.part(known) } == true
+
+    /** Napis przycisku, który woła [get]. */
+    fun action(c: Context, known: Known): String = AppUi.text(c, if (off(c, known)) "extensions_title" else "part_get")
+
     /** Wyłączone – lista rozszerzeń; inaczej okno pobierania. */
     fun get(a: Activity, known: Known) {
-        val e = Extensions.store(a).find(known.id)
-        if (e != null && e.part(known)) a.startActivity(android.content.Intent(a, ExtensionsActivity::class.java))
+        if (off(a, known)) a.startActivity(android.content.Intent(a, ExtensionsActivity::class.java))
         else ExtensionCatalogActivity.open(a, known.extension, known.id)
     }
 
