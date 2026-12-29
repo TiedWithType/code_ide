@@ -10,4 +10,4 @@ Baza: Release v4.5.0. Zakres: `progress/current.json`.
 - **Nazwy klas skrócone** (R8): ślad stosu z dziennika czyta się z mapą `APK.map` z tego samego budowania (`build_kotlin.sh`); w wydaniu to plik `Code.IDE.map.gz`. Klasy w `tabs.dat` mają stare nazwy.
 - **Rozszerzenia** – `state.json` pamięta, czy rozszerzenie przyszło z podpisanego spisu Code IDE; zastąpienie go plikiem bez podpisu ostrzega. Usunięte przenosiny ustawień z 4.4: aktualizacja z 4.4 idzie przez 4.5.
 
-APK testowy `4.6_revision-126c5c91`: 550 462 B (4.5: 534 019 B), SHA-256 `ae528f66d22ef2aeb3f61a4dc2d88b7eae9a7545dd1ac844363b00057ea663e4`. Skrócenie nazw oszczędza ok. 11 KB; nowe funkcje dodają ok. 27 KB. Punkty bez „TEL:” przeszły w chmurze (Revyl); terminal w buildzie próbnym z samą powłoką, bo Bun nie działa na emulatorze.
+APK testowy `4.6_revision-2228c496`: 546 366 B (4.5: 534 019 B), SHA-256 `4435fe250c7cd04cc6a7fdb68b8f257b30d9623eb1a57ba43821ab8d0ce0566e`. Skrócenie nazw oszczędza ok. 11 KB; nowe funkcje dodają ok. 27 KB; uproszczone zasoby oszczędzają 4 KB. Punkty bez „TEL:” przeszły w chmurze (Revyl); terminal w buildzie próbnym z samą powłoką, bo Bun nie działa na emulatorze.
