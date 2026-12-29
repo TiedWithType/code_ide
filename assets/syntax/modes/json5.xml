@@ -16,11 +16,19 @@
     </SPAN>
     <EOL_SPAN TYPE="COMMENT2">//</EOL_SPAN>
     <SEQ_REGEXP TYPE="KEYWORD2" HASH_CHAR="&quot;">"[^"\\\r\n]*(?:\\.[^"\\\r\n]*)*"(?=\s*:)</SEQ_REGEXP>
+    <SPAN_REGEXP TYPE="LITERAL1" HASH_CHAR="&quot;" ESCAPE="\">
+      <BEGIN>"(?=[^"\\]*+(?:\\.[^"\\]*+)*+\\$)</BEGIN>
+      <END>"</END>
+    </SPAN_REGEXP>
     <SPAN TYPE="LITERAL1" ESCAPE="\" NO_LINE_BREAK="TRUE">
       <BEGIN>"</BEGIN>
       <END>"</END>
     </SPAN>
     <SEQ_REGEXP TYPE="KEYWORD2" HASH_CHAR="'">'[^'\\\r\n]*(?:\\.[^'\\\r\n]*)*'(?=\s*:)</SEQ_REGEXP>
+    <SPAN_REGEXP TYPE="LITERAL1" HASH_CHAR="'" ESCAPE="\">
+      <BEGIN>'(?=[^'\\]*+(?:\\.[^'\\]*+)*+\\$)</BEGIN>
+      <END>'</END>
+    </SPAN_REGEXP>
     <SPAN TYPE="LITERAL1" ESCAPE="\" NO_LINE_BREAK="TRUE">
       <BEGIN>'</BEGIN>
       <END>'</END>

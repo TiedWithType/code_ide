@@ -15,43 +15,6 @@
     <PROPERTY NAME="doubleBracketIndent" VALUE="false"/>
     <PROPERTY NAME="lineUpClosingBracket" VALUE="true"/>
   </PROPS>
-  <RULES>
-    <!-- SGML comment -->
-    <SPAN TYPE="COMMENT1">
-      <BEGIN>&lt;!--</BEGIN>
-      <END>--&gt;</END>
-    </SPAN>
-    <!-- DTD Entity declarations -->
-    <SPAN TYPE="KEYWORD2" DELEGATE="ENTITY-TAGS">
-      <BEGIN>&lt;!ENTITY</BEGIN>
-      <END>&gt;</END>
-    </SPAN>
-    <!-- CDATA sections -->
-    <SPAN TYPE="KEYWORD2" DELEGATE="CDATA">
-      <BEGIN>&lt;![CDATA[</BEGIN>
-      <END>]]&gt;</END>
-    </SPAN>
-    <!-- DTD instructions -->
-    <SPAN TYPE="KEYWORD2" DELEGATE="DTD-TAGS">
-      <BEGIN>&lt;!</BEGIN>
-      <END>&gt;</END>
-    </SPAN>
-    <!-- PI directives -->
-    <SPAN TYPE="KEYWORD3">
-      <BEGIN>&lt;?</BEGIN>
-      <END>&gt;</END>
-    </SPAN>
-    <!-- markup tags -->
-    <SPAN_REGEXP HASH_CHAR="&lt;" TYPE="MARKUP" DELEGATE="TAGS">
-      <BEGIN>&lt;[a-zA-Z/]\w*</BEGIN>
-      <END>&gt;</END>
-    </SPAN_REGEXP>
-    <!-- SGML entities -->
-    <SPAN TYPE="LITERAL2" NO_WORD_BREAK="TRUE">
-      <BEGIN>&amp;</BEGIN>
-      <END>;</END>
-    </SPAN>
-  </RULES>
   <RULES SET="TAGS" DEFAULT="MARKUP" NO_WORD_SEP="-_">
     <!-- SGML comment -->
     <SPAN TYPE="COMMENT1">
@@ -145,6 +108,41 @@
     <!-- no rules -->
   </RULES>
   <RULES IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="TRUE" DIGIT_RE="(0x\p{XDigit}+[lL]?|\d+(e\d*)?[lLdDfF]?)">
+    <!-- SGML comment -->
+    <SPAN TYPE="COMMENT1">
+      <BEGIN>&lt;!--</BEGIN>
+      <END>--&gt;</END>
+    </SPAN>
+    <!-- DTD Entity declarations -->
+    <SPAN TYPE="KEYWORD2" DELEGATE="ENTITY-TAGS">
+      <BEGIN>&lt;!ENTITY</BEGIN>
+      <END>&gt;</END>
+    </SPAN>
+    <!-- CDATA sections -->
+    <SPAN TYPE="KEYWORD2" DELEGATE="CDATA">
+      <BEGIN>&lt;![CDATA[</BEGIN>
+      <END>]]&gt;</END>
+    </SPAN>
+    <!-- DTD instructions -->
+    <SPAN TYPE="KEYWORD2" DELEGATE="DTD-TAGS">
+      <BEGIN>&lt;!</BEGIN>
+      <END>&gt;</END>
+    </SPAN>
+    <!-- PI directives -->
+    <SPAN TYPE="KEYWORD3">
+      <BEGIN>&lt;?</BEGIN>
+      <END>&gt;</END>
+    </SPAN>
+    <!-- markup tags -->
+    <SPAN_REGEXP HASH_CHAR="&lt;" TYPE="MARKUP" DELEGATE="TAGS">
+      <BEGIN>&lt;[a-zA-Z/]\w*</BEGIN>
+      <END>&gt;</END>
+    </SPAN_REGEXP>
+    <!-- SGML entities -->
+    <SPAN TYPE="LITERAL2" NO_WORD_BREAK="TRUE">
+      <BEGIN>&amp;</BEGIN>
+      <END>;</END>
+    </SPAN>
     <!-- XQuery style comment -->
     <SPAN TYPE="COMMENT1">
       <BEGIN>(:</BEGIN>

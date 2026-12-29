@@ -340,6 +340,10 @@
     </SPAN_REGEXP>
     <SEQ_REGEXP TYPE="KEYWORD4" HASH_CHAR=":">::?[A-Za-z][A-Za-z0-9_-]*</SEQ_REGEXP>
     <!-- Delegate back -->
+    <SPAN_REGEXP TYPE="OPERATOR" DELEGATE="PROP_VALUE" MATCH_TYPE="LITERAL3" HASH_CHAR="-">
+      <BEGIN>--[\w-]+\s*:(?![^;{}]*\{)</BEGIN>
+      <END REGEXP="TRUE">;|(?=\})</END>
+    </SPAN_REGEXP>
     <!-- CSS Custom Properties: —my-var: value -->
     <SEQ_REGEXP TYPE="LITERAL3" HASH_CHAR="-">--[\w-]+</SEQ_REGEXP>
     <!-- CSS Nesting inside a block -->

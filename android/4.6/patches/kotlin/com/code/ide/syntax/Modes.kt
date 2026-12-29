@@ -203,7 +203,7 @@ class ModeProvider {
             }
             mode.setProperties(handler.getModeProperties())
         } catch (e: Exception) {
-            // as before: a broken mode keeps the rules read so far
+            AppLog.e(TAG, "mode parse", e)   // uszkodzony tryb zostaje z regułami wczytanymi do tego miejsca
         } finally {
             try { input.close() } catch (e: Exception) {}
         }

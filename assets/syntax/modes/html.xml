@@ -28,6 +28,29 @@
     <!-- SGML entities -->
     <IMPORT DELEGATE="commonentities::MAIN"/>
   </RULES>
+  <!-- style="…": wartość kończy też cudzysłów atrybutu, nie tylko ; -->
+  <RULES SET="STYLE_DQ" ESCAPE="\" IGNORE_CASE="TRUE" NO_WORD_SEP="-_%">
+    <SPAN_REGEXP TYPE="OPERATOR" DELEGATE="css::PROP_VALUE" MATCH_TYPE="LITERAL3" HASH_CHAR="-">
+      <BEGIN>--[\w-]+\s*:</BEGIN>
+      <END REGEXP="TRUE">;|(?=")</END>
+    </SPAN_REGEXP>
+    <SPAN_REGEXP TYPE="OPERATOR" DELEGATE="css::PROP_VALUE" MATCH_TYPE="KEYWORD2">
+      <BEGIN>(?&lt;![\w.#:&amp;-])[A-Za-z-]+\s*:</BEGIN>
+      <END REGEXP="TRUE">;|(?=")</END>
+    </SPAN_REGEXP>
+    <IMPORT DELEGATE="css::PROPERTIES"/>
+  </RULES>
+  <RULES SET="STYLE_SQ" ESCAPE="\" IGNORE_CASE="TRUE" NO_WORD_SEP="-_%">
+    <SPAN_REGEXP TYPE="OPERATOR" DELEGATE="css::PROP_VALUE" MATCH_TYPE="LITERAL3" HASH_CHAR="-">
+      <BEGIN>--[\w-]+\s*:</BEGIN>
+      <END REGEXP="TRUE">;|(?=')</END>
+    </SPAN_REGEXP>
+    <SPAN_REGEXP TYPE="OPERATOR" DELEGATE="css::PROP_VALUE" MATCH_TYPE="KEYWORD2">
+      <BEGIN>(?&lt;![\w.#:&amp;-])[A-Za-z-]+\s*:</BEGIN>
+      <END REGEXP="TRUE">;|(?=')</END>
+    </SPAN_REGEXP>
+    <IMPORT DELEGATE="css::PROPERTIES"/>
+  </RULES>
   <!-- ESCAPE is not exactly right but it is needed to correctly
 	     handle JavaScript in on* parameters.
              NOTE: ESCAPE moved from RULE to SPANs! -->
@@ -36,9 +59,13 @@
     <SEQ_REGEXP TYPE="KEYWORD1" AT_WORD_START="TRUE">[a-z][a-z0-9]*-[a-z0-9._-]*</SEQ_REGEXP>
     <SEQ_REGEXP TYPE="KEYWORD2" AT_WORD_START="TRUE">(slot|part|exportparts|shadowrootmode|shadowrootdelegatesfocus|shadowrootserializable|shadowrootclonable)(?=\s*=|\s|/|&gt;)</SEQ_REGEXP>
     <!-- Inline CSS -->
-    <SPAN_REGEXP AT_WORD_START="TRUE" TYPE="MARKUP" DELEGATE="css::PROPERTIES" HASH_CHAR="style">
-      <BEGIN>style\s*=\s*(["'])</BEGIN>
-      <END>$1</END>
+    <SPAN_REGEXP AT_WORD_START="TRUE" TYPE="MARKUP" DELEGATE="STYLE_DQ" HASH_CHAR="style">
+      <BEGIN>style\s*=\s*"</BEGIN>
+      <END>"</END>
+    </SPAN_REGEXP>
+    <SPAN_REGEXP AT_WORD_START="TRUE" TYPE="MARKUP" DELEGATE="STYLE_SQ" HASH_CHAR="style">
+      <BEGIN>style\s*=\s*'</BEGIN>
+      <END>'</END>
     </SPAN_REGEXP>
     <!-- Javascript: delegate on* attributes to Javascript mode -->
     <SPAN_REGEXP AT_WORD_START="TRUE" DELEGATE="javascript::MAIN" HASH_CHAR="on" TYPE="MARKUP">

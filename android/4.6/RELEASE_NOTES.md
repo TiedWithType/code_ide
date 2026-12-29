@@ -18,7 +18,7 @@
 - **Background** – screens and windows stay gray whatever colors the system uses; only the accent follows them.
 - **Types** – checking a single file knows the global types from the `.d.ts` files of the project.
 - **Extensions** – the app warns before a file without a signature replaces an extension signed by Code IDE.
-- **Syntax** – correct colors for `{…}` in Svelte attributes, generic arrow functions (`<T extends …>`) in TSX and `<<~` text blocks in Ruby.
+- **Syntax** – correct colors after `style="…"` in HTML, for `{…}` in Svelte attributes, generic functions and components in TSX, CSS variable values, `<<~` text blocks in Ruby and multi-line strings in JSON5.
 
 ## Polski
 
@@ -36,4 +36,4 @@
 - **Tło** – ekrany i okna są szare przy każdych kolorach systemu; zmienia się tylko akcent.
 - **Typy** – sprawdzanie jednego pliku zna globalne typy z plików `.d.ts` projektu.
 - **Rozszerzenia** – aplikacja ostrzega, zanim plik bez podpisu zastąpi rozszerzenie podpisane przez Code IDE.
-- **Składnia** – poprawne kolory `{…}` w atrybutach Svelte, generycznych funkcji strzałkowych (`<T extends …>`) w TSX i bloków tekstu `<<~` w Ruby.
+- **Składnia** – poprawne kolory po `style="…"` w HTML, `{…}` w atrybutach Svelte, generycznych funkcji i komponentów w TSX, wartości zmiennych CSS, bloków tekstu `<<~` w Ruby i napisów wielowierszowych w JSON5.

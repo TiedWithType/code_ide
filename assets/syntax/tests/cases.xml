@@ -955,4 +955,34 @@ return 1 if a &lt;&lt; b</SOURCE>
     <EXPECT line="7" text="return" type="KEYWORD1"/>
     <EXPECT line="7" text="1" type="DIGIT"/>
   </CASE>
+  <CASE mode="tsx">
+    <SOURCE>const a = &lt;&gt;&lt;Foo&lt;string&gt; x={1}&gt;if&lt;/Foo&gt;&lt;/&gt;; const b = f&lt;Map&lt;string, number&gt;&gt;(1);</SOURCE>
+    <EXPECT line="1" text="1" type="DIGIT"/>
+    <EXPECT line="1" text="if" type="NULL"/>
+    <EXPECT line="1" text="Map" type="KEYWORD3"/>
+  </CASE>
+  <CASE mode="html">
+    <SOURCE>&lt;p style="color: red" id="a"&gt;if&lt;/p&gt;&lt;p style='--x: 1px'&gt;b&lt;/p&gt;
+&lt;p&gt;x&lt;/p&gt;</SOURCE>
+    <EXPECT line="1" text="red" type="KEYWORD4"/>
+    <EXPECT line="1" text="id" type="MARKUP"/>
+    <EXPECT line="1" text="if" type="NULL"/>
+    <EXPECT line="1" text="1px" type="DIGIT"/>
+    <EXPECT line="2" text="x" type="NULL"/>
+  </CASE>
+  <CASE mode="css">
+    <SOURCE>:root { --a: 1px; --c: rgb(1 2 3); --m: { top: 0 }; --d: #fff }
+p { color: red }</SOURCE>
+    <EXPECT line="1" text="--a" type="LITERAL3"/>
+    <EXPECT line="1" text="1px" type="DIGIT"/>
+    <EXPECT line="1" text="rgb(" type="FUNCTION"/>
+    <EXPECT line="1" text="#fff" type="DIGIT"/>
+    <EXPECT line="2" text="red" type="KEYWORD4"/>
+  </CASE>
+  <CASE mode="json5">
+    <SOURCE>{ e: "x\
+null", f: null }</SOURCE>
+    <EXPECT line="2" text="null" type="LITERAL1"/>
+    <EXPECT line="2" text="f" type="KEYWORD2"/>
+  </CASE>
 </TESTS>
