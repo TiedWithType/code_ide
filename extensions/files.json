@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798518699,
+ "serial": 1798524614,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -29,6 +29,24 @@
    "size": 74126404
   },
   {
+   "name": "Emmet Snippets",
+   "author": "Code IDE",
+   "version": "2.0",
+   "description": "Ready Emmet snippets for HTML, CSS, SCSS, JSX and XML: page parts, forms, layouts, variables",
+   "requires": [
+    {
+     "name": "Emmet",
+     "author": "Code IDE"
+    }
+   ],
+   "types": [
+    "snippets"
+   ],
+   "path": "snippets/emmet-snippets",
+   "pack": "40168c8ba16a3f29adeb3fc953852f5ccfb753bc8e1eceb8ca812107c7f7a003",
+   "size": 3198
+  },
+  {
    "name": "Extra Syntax",
    "author": "Code IDE",
    "version": "2.1",
@@ -67,28 +85,53 @@
   {
    "name": "Snippet Library",
    "author": "Code IDE",
-   "version": "2.0",
-   "description": "Emmet snippets and code blocks for web, Kotlin, Java, Python, shell and more",
+   "version": "2.1",
+   "description": "Code blocks for web, Kotlin, Java, Python, shell and more; Emmet snippets are in the Emmet Snippets extension",
    "types": [
-    "snippets",
     "blocks"
    ],
    "path": "snippets/snippet-library",
-   "pack": "06fc389d6f045c86a0d297e8c49d77a4f6a00c0271b1dc764b0fa7d94cf2a830",
-   "size": 7094
+   "pack": "9a0b84f01a51654079b20586cf29e64dbe6b72d4f727ccb09f3d0d26e79f944c",
+   "size": 4272
   },
   {
    "name": "Theme Collection",
    "author": "Code IDE",
-   "version": "2.0",
-   "description": "26 dark themes, one with its own font (Fira Code)",
+   "version": "2.1",
+   "description": "30 dark themes, one with its own font (Fira Code)",
    "types": [
     "themes",
     "fonts"
    ],
    "path": "themes/theme-collection",
-   "pack": "e19d8efe90c96da8476635e3f549e820bb8b189b87cdf20230f4a50a0fed0acb",
-   "size": 3961
+   "pack": "c8b5f40b8d5d2f3cacb80d24d712c94af7a0f785abbdb4426289e5ead8cfac99",
+   "size": 4447
+  }
+ ],
+ "parts": [
+  {
+   "name": "Emmet",
+   "author": "Code IDE",
+   "version": "2.0",
+   "description": "The Emmet engine: expands abbreviations such as ul>li*3 in HTML, XML, JSX and stylesheets, wraps a selection and suggests abbreviations",
+   "types": [
+    "parts"
+   ],
+   "path": "app/emmet",
+   "pack": "7e2c4b38a912a490a28718de4c0726c8c8ad8b4ee9266e6885e529d447d7029c",
+   "size": 32460
+  },
+  {
+   "name": "Help",
+   "author": "Code IDE",
+   "version": "4.5",
+   "description": "The guide to Code IDE, readable without a network: editor, languages and snippets, files, settings, extensions and licenses",
+   "types": [
+    "parts"
+   ],
+   "path": "app/help",
+   "pack": "3232debc4121c9e4b744a0933fd10d3a43e671a9ebe353fb7eccdc068a0d8724",
+   "size": 23202
   }
  ],
  "plugins": [
@@ -105,6 +148,24 @@
    "size": 142755
   },
   {
+   "name": "Emmet Snippets",
+   "author": "Code IDE",
+   "version": "2.0",
+   "description": "Ready Emmet snippets for HTML, CSS, SCSS, JSX and XML: page parts, forms, layouts, variables",
+   "requires": [
+    {
+     "name": "Emmet",
+     "author": "Code IDE"
+    }
+   ],
+   "types": [
+    "snippets"
+   ],
+   "path": "snippets/emmet-snippets",
+   "pack": "40168c8ba16a3f29adeb3fc953852f5ccfb753bc8e1eceb8ca812107c7f7a003",
+   "size": 3198
+  },
+  {
    "name": "Extra Syntax",
    "author": "Code IDE",
    "version": "2.1",
@@ -143,28 +204,27 @@
   {
    "name": "Snippet Library",
    "author": "Code IDE",
-   "version": "2.0",
-   "description": "Emmet snippets and code blocks for web, Kotlin, Java, Python, shell and more",
+   "version": "2.1",
+   "description": "Code blocks for web, Kotlin, Java, Python, shell and more; Emmet snippets are in the Emmet Snippets extension",
    "types": [
-    "snippets",
     "blocks"
    ],
    "path": "snippets/snippet-library",
-   "pack": "06fc389d6f045c86a0d297e8c49d77a4f6a00c0271b1dc764b0fa7d94cf2a830",
-   "size": 7094
+   "pack": "9a0b84f01a51654079b20586cf29e64dbe6b72d4f727ccb09f3d0d26e79f944c",
+   "size": 4272
   },
   {
    "name": "Theme Collection",
    "author": "Code IDE",
-   "version": "2.0",
-   "description": "26 dark themes, one with its own font (Fira Code)",
+   "version": "2.1",
+   "description": "30 dark themes, one with its own font (Fira Code)",
    "types": [
     "themes",
     "fonts"
    ],
    "path": "themes/theme-collection",
-   "pack": "e19d8efe90c96da8476635e3f549e820bb8b189b87cdf20230f4a50a0fed0acb",
-   "size": 3961
+   "pack": "c8b5f40b8d5d2f3cacb80d24d712c94af7a0f785abbdb4426289e5ead8cfac99",
+   "size": 4447
   }
  ]
 }
