@@ -118,7 +118,7 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
             }
             end(id, rows, listOfNotNull(
                 when {
-                    o.optInt("files") == 0 -> t("problems_project_no_files", folder.getName())
+                    o.optInt("files") == 0 -> t("problems_project_no_files", title(folder))
                     problems.length() == 0 -> t("problems_project_none", o.optInt("files"))
                     else -> t("problems_project_found", errors, problems.length() - errors, o.optInt("files"))
                 },
@@ -130,6 +130,9 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
     companion object {
         private const val FOLDER = "search_folder"
         private const val LIMIT = 180_000L
+
+        /** Nazwa folderu; do nadrzędnego okno wyboru prowadzi wierszem „..”. */
+        fun title(f: FSFolder): String = f.getName().takeIf { it.isNotEmpty() && it != ".." } ?: f.getDisplayPath().trimEnd('/').substringAfterLast('/').ifEmpty { f.getPath() }
 
         fun key(fs: FileSystem, f: FSFile) = fs.getUID() + "|" + f.getPath()
 

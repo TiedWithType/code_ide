@@ -42,7 +42,7 @@ object QuickOpen {
             addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(a, 420)))
         }
         AppUi.applyFont(box)
-        val dialog = AppUi.show(AlertDialog.Builder(a).setTitle(AppUi.text(a, "quick_open_in", folder.getName().ifEmpty { folder.getPath() })).setView(box)
+        val dialog = AppUi.show(AlertDialog.Builder(a).setTitle(AppUi.text(a, "quick_open_in", FolderResults.title(folder))).setView(box)
             .setNegativeButton(AppUi.text(a, "generic_cancel"), null))
         dialog.setOnDismissListener { cancelled.set(true) }
         AppUi.showKeyboard(dialog, field)

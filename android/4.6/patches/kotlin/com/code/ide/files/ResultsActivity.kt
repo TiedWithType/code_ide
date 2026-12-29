@@ -111,7 +111,7 @@ class ResultsActivity : Screen() {
         }
 
     private fun show() {
-        place.title.text = results.folder.getName().ifEmpty { results.folder.getPath() }
+        place.title.text = FolderResults.title(results.folder)
         place.sub.text = results.folder.getDisplayPath(); place.sub.visibility = View.VISIBLE
         go.text = t(if (results.running) "run_stop" else if (results.tool != null) "problems_project_again" else "search_go")
         status.text = results.status; status.visibility = if (results.status.isEmpty()) View.GONE else View.VISIBLE
