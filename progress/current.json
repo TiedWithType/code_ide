@@ -1,28 +1,28 @@
 {
  "last_commit": "fe211af",
  "current_commit": "",
- "progress": 0,
+ "progress": 100,
  "step_1": {
-  "desc": "RUN-HTML – z Bunem przycisk podglądu uruchamia stronę HTML (serwer z odświeżaniem, przeglądarka) i package.json (skrypty, install); kod gotowy, do sprawdzenia punkty 1, 2, 4 i 5",
-  "done": false,
+  "desc": "RUN-HTML – z Bunem przycisk podglądu uruchamia stronę HTML (serwer z odświeżaniem, przeglądarka) i package.json (skrypty, install)",
+  "done": true,
   "release": "4.4",
   "source": "owner 2026-12-26"
  },
  "step_2": {
-  "desc": "SAF-HTML – podgląd HTML z folderów innych aplikacji otwiera się w przeglądarce; kod gotowy, do sprawdzenia punkty 3 i 4",
-  "done": false,
+  "desc": "SAF-HTML – podgląd HTML z folderów innych aplikacji otwiera się w przeglądarce",
+  "done": true,
   "release": "4.4",
   "source": "owner 2026-12-26"
  },
  "step_3": {
-  "desc": "FILE-OPS – zmiana nazwy, przenoszenie, kopiowanie i usuwanie plików i folderów (szuflada, Otwórz, Zapisz jako); kod gotowy, zaznaczanie wielu pozycji; do sprawdzenia punkty 9 i 12",
-  "done": false,
+  "desc": "FILE-OPS – zmiana nazwy, przenoszenie, kopiowanie i usuwanie plików i folderów (szuflada, Otwórz, Zapisz jako), zaznaczanie wielu pozycji",
+  "done": true,
   "release": "4.4",
   "source": "owner 2026-12-28"
  },
  "step_4": {
-  "desc": "RUN-NOTE – powiadomienie o działającym poleceniu Buna (usługa pierwszego planu), dotknięcie otwiera ekran z „Zatrzymaj”; kod gotowy, do sprawdzenia punkt 13",
-  "done": false,
+  "desc": "RUN-NOTE – powiadomienie o działającym poleceniu Buna (usługa pierwszego planu), dotknięcie otwiera ekran z „Zatrzymaj”",
+  "done": true,
   "release": "4.4",
   "source": "owner 2026-12-29"
  }
