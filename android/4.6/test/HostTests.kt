@@ -1049,6 +1049,14 @@ fun appStorageHidden() {
     val kod = dir(java.io.File(root, "kod"))
     check("folder obejmuje plik w podfolderze", local.covers(kod, file(b)) && local.covers(file(a), file(a)))
     check("nie obejmuje sąsiada ani innego systemu plików", !local.covers(kod, file(near)) && !local.covers(file(a), file(b)) && !app.covers(kod, file(b)))
+    // MEDIA: folder Code IDE pokazuje pliki ukryte, chowa kosz i nie wypuszcza poza siebie
+    val media = com.code.ide.storage.MediaFileSystem(outside); val env = mk(outside, ".env"); val gone = mk(outside, "gone"); mk(outside, "tabs.dat")
+    val M = com.code.ide.files.Trash; val mbin = M.folder(media)!!; val bad = M.move(media, file(gone), 1000)!!
+    eq("MEDIA: lista", media.getFiles(ctx, dir(outside)).map { it.getName() }.sorted(), listOf(".env", "keep", "tabs.dat"))
+    check("MEDIA: własny kosz", mbin.parentFile == outside && bad.restore() == gone && media.createFile(dir(outside), ".gitignore") != null)
+    check("MEDIA: nic spoza folderu", media.transfer(ctx, file(env), dir(root), true) == null && media.read(ctx, file(a)) == null && M.move(media, dir(outside)) == null)
+    check("MEDIA: dostęp do pliku bez pytania", com.code.ide.storage.MediaFileSystem.open(file(env)) && !com.code.ide.storage.MediaFileSystem.open(file(java.io.File(outside, "brak"))) && !com.code.ide.storage.MediaFileSystem.open(null))
+    com.code.ide.storage.AppSpace.delete(mbin); listOf(env, gone, java.io.File(outside, "tabs.dat")).forEach { it.delete() }
     // FILE-OPS: zmiana nazwy, przenoszenie, kopia – bez nadpisywania i bez wychodzenia z pamięci aplikacji
     fun taken(f: () -> Any?) = try { f(); false } catch (e: java.nio.file.FileAlreadyExistsException) { true }
     fun at(p: String) = java.io.File(root, p)
@@ -2459,7 +2467,7 @@ fun audE() {
         }.toList()
     }.sorted()
     eq("audyt 2.3.0: klasy Serializable w pakietach stanu (${ser.size})", ser.joinToString(" "),
-        "com.code.ide.compat.PieceTable com.code.ide.document.Change com.code.ide.document.Document com.code.ide.document.Encoding com.code.ide.document.LargeFileGuard#TooBigException com.code.ide.document.SyntaxHighlightSpan com.code.ide.fs.exception.FSException com.code.ide.fs.implementation.FSElement com.code.ide.fs.implementation.FSFile com.code.ide.fs.implementation.FSFolder com.code.ide.fs.implementation.FileSystem com.code.ide.fs.implementation.local.LocalFile com.code.ide.fs.implementation.local.LocalFileSystem com.code.ide.fs.implementation.local.LocalFolder com.code.ide.fs.implementation.recent.RecentFileSystem com.code.ide.fs.implementation.recent.RecentFolder com.code.ide.storage.AppStorageFileSystem com.code.ide.storage.SafFile com.code.ide.storage.SafFileSystem com.code.ide.storage.SafFolder".replace('#', '$'))
+        "com.code.ide.compat.PieceTable com.code.ide.document.Change com.code.ide.document.Document com.code.ide.document.Encoding com.code.ide.document.LargeFileGuard#TooBigException com.code.ide.document.SyntaxHighlightSpan com.code.ide.fs.exception.FSException com.code.ide.fs.implementation.FSElement com.code.ide.fs.implementation.FSFile com.code.ide.fs.implementation.FSFolder com.code.ide.fs.implementation.FileSystem com.code.ide.fs.implementation.local.LocalFile com.code.ide.fs.implementation.local.LocalFileSystem com.code.ide.fs.implementation.local.LocalFolder com.code.ide.fs.implementation.recent.RecentFileSystem com.code.ide.fs.implementation.recent.RecentFolder com.code.ide.storage.AppStorageFileSystem com.code.ide.storage.MediaFileSystem com.code.ide.storage.SafFile com.code.ide.storage.SafFileSystem com.code.ide.storage.SafFolder".replace('#', '$'))
     // IMPORT1: odczyt z limitem we wspólnej FileTransferActivity
     val FT = com.code.ide.storage.FileTransferActivity
     eq("IMPORT1: bit CREATE nie koliduje z kodami żądań", listOf(0x7e01, 0x7e02, 0x7e03, 0x7e04, 1, 2).all { it < FT.CREATE }, true)

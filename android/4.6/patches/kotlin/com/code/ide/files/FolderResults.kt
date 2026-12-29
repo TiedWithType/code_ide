@@ -16,6 +16,7 @@ import com.code.ide.tools.Problem
 import com.code.ide.tools.ToolHost
 import com.code.ide.tools.Tools
 import com.code.ide.storage.AppStorageFileSystem
+import com.code.ide.storage.MediaFileSystem
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
@@ -100,7 +101,7 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
     fun check() {
         val tool = tool ?: return
         val root = File(folder.getPath()); val fs = fs
-        val storage = fs is AppStorageFileSystem && root.path == fs.getDefaultFolder().getPath()
+        val storage = fs is AppStorageFileSystem && fs !is MediaFileSystem && root.path == fs.getDefaultFolder().getPath()
         val id = begin(t("problems_project_working"))
         job = BunTool.run(app, tool, BunTool.PROJECT, LIMIT, { Tools.request(tool, "", "typescript", "", root.path, "", 4, 0, 0).put("storage", storage) }) { r ->
             if (id != run) return@run

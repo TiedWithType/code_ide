@@ -35,8 +35,10 @@ class StorageActivity : Screen() {
         list.removeAllViews()
         header("storage_shared")
         val granted = StorageAccess.hasStorage(this)
-        row("sd_card", t("storage_all_files"),
-            t(if (granted) "storage_all_files_on" else "storage_all_files_off")) {
+        val media = MediaFileSystem.of(this)
+        row(media.getIcon(), t("file_system_media"), media.getDefaultFolder().getPath() + "\n" + t("storage_media_note"), click = null)
+        row("sd_card", t("file_system_local"),
+            t(if (granted) "storage_all_files_on" else "storage_phone_off")) {
             try {
                 startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION)
                     .setData(Uri.fromParts("package", packageName, null)))

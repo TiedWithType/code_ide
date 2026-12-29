@@ -29,10 +29,10 @@ object FileSystemChooser {
         var dialog: AlertDialog? = null
         fun pick(fs: FileSystem) { dialog?.dismiss(); then(fs) }
 
-        val shared = all.filter { it is LocalFileSystem && it !is AppStorageFileSystem }
+        val shared = all.filter { it is LocalFileSystem && (it is MediaFileSystem || it !is AppStorageFileSystem) }
         val folders = all.filter { it is SafFileSystem && it.tree != null }
         val add = all.filter { it is SafFileSystem && it.tree == null }
-        val app = all.filter { it is AppStorageFileSystem }
+        val app = all.filter { it is AppStorageFileSystem && it !is MediaFileSystem }
         val recent = all.filter { it is RecentFileSystem }
 
         var open = false   // rozwinięta lista folderów; karty liczone od nowa, bo zmienia się ostatnia w grupie
@@ -60,7 +60,7 @@ object FileSystemChooser {
 
     private fun row(parent: LinearLayout, fs: FileSystem, level: Int, click: () -> Unit) {
         val c = parent.context
-        line(parent, fs.getIcon(), FileSystems.label(c, fs), null, level, null, click)
+        line(parent, fs.getIcon(), FileSystems.label(c, fs), FileSystems.note(c, fs), level, null, click)
     }
 
     /** Karta rozwijająca listę [count] folderów; pod liczbą ich nazwy. Także w „Pamięć i foldery”. */

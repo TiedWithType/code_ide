@@ -66,5 +66,10 @@
   "done": true,
   "release": "4.6"
  },
- "progress": 92
+ "step_14": {
+  "desc": "STORAGE: domyślny folder Code IDE (Android/media/com.code.ide) bez uprawnień, dostęp do wszystkich plików opcjonalny",
+  "done": true,
+  "release": "4.6"
+ },
+ "progress": 93
 }

@@ -10,7 +10,6 @@ import android.os.Bundle
 import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
-import com.code.ide.fs.implementation.local.LocalFileSystem
 import com.code.ide.document.Document
 import com.code.ide.util.FontUtils
 import com.code.ide.ui.AppText
@@ -77,7 +76,6 @@ object EditorController {
         EditorDrawer.attach(a)
         a.initialIntent = a.intent
         IntentOpen.open(a, a.intent)
-        if (!StorageAccess.hasStorage(a)) StorageAccess.request(a, LocalFileSystem())
     }
 
     @JvmStatic fun start(a: CodeActivity) {

@@ -22,7 +22,7 @@ import java.io.IOException
  * .tmp i .remote, pliki ukryte) nie są widoczne ani dostępne. Nie wymaga uprawnień; przechodzenie w górę kończy się na
  * katalogu `files`. Dziedziczy po LocalFileSystem, więc pliki są „lokalne” (udostępnianie, podgląd w przeglądarce).
  */
-class AppStorageFileSystem(root: File) : LocalFileSystem() {
+open class AppStorageFileSystem(root: File) : LocalFileSystem() {
     private val rootPath: String = root.absolutePath
 
     private val root: File get() = File(rootPath)
@@ -79,11 +79,14 @@ class AppStorageFileSystem(root: File) : LocalFileSystem() {
         if (!allowed(File(file.getPath()))) throw FSException("Outside app storage", FSException.REASON.UNKNOWN)
     }
 
+    /** Czy ścieżka względem katalogu głównego jest niedostępna dla użytkownika. */
+    protected open fun internal(relative: String): Boolean = hidden(relative)
+
     /** W katalogu `files` i nie wewnętrzny (ścieżka kanoniczna, więc dowiązania nie wyprowadzą poza katalog). */
     private fun allowed(file: File): Boolean = try {
         val root = root.canonicalPath
         val path = file.canonicalPath
-        PathGuard.contains(path, root) && !hidden(path.removePrefix(root).trimStart('/'))
+        PathGuard.contains(path, root) && !internal(path.removePrefix(root).trimStart('/'))
     } catch (e: IOException) {
         false
     }
