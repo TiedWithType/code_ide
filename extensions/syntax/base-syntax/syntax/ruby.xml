@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!DOCTYPE MODE SYSTEM "../xmode.dtd">
+<!DOCTYPE MODE SYSTEM "xmode.dtd">
 <!-- Ruby mode by Ian Maclean (Ruby edit mode v0.7.4) -->
 <!-- tweakage by Chris Morris - clabs.org -->
 <!-- further tweakage by Christophe Grandsire -->
@@ -11,6 +11,8 @@
     <MODE NAME="ruby" FILE="ruby.xml" FILE_NAME_GLOB="*.{rb,rbw}" FIRST_LINE_GLOB="#!*/*ruby*" /> -->
 <MODE>
 	<PROPS>
+		<PROPERTY NAME="filenameGlob" VALUE="{*.{rb,rbw},*Rakefile}"/>
+		<PROPERTY NAME="firstlineGlob" VALUE="#!*/*ruby*"/>
 		<PROPERTY NAME="indentOpenBrackets" VALUE="{"/>
 		<PROPERTY NAME="indentCloseBrackets" VALUE="}"/>
 		<PROPERTY NAME="unalignedOpenBrackets" VALUE="("/>

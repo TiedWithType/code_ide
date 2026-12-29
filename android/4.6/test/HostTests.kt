@@ -526,7 +526,7 @@ fun syntaxExtensions() {
     val root = listOf("../../", "").map { java.io.File(it + "extensions/syntax") }.firstOrNull { it.isDirectory } ?: return
     val catalog = java.io.File(root, "../../assets/syntax/modes/catalog").readText()
     val taken = Regex("NAME=\"([^\"]+)\"").findAll(catalog).map { it.groupValues[1].lowercase() }.toHashSet()
-    for ((dir, count) in listOf("base-syntax" to 179, "extra-syntax" to 24)) {
+    for ((dir, count) in listOf("base-syntax" to 184, "extra-syntax" to 24)) {
         val files = java.io.File(root, "$dir/syntax").listFiles()!!.sortedBy { it.name }
         eq("$dir: liczba trybów", files.size, count)
         eq("$dir: nazwa trybu = nazwa pliku (także c#)", files.map { com.code.ide.syntax.CustomModes.nameFrom(it.name) + ".xml" }, files.map { it.name })
@@ -2345,6 +2345,14 @@ fun perf1() {
             var t = h.getTokens(); while (t != null) { out.add("${t.id}:${t.offset}:${t.length}"); t = t.next }; out.add("|")
         }
         return out
+    }
+    run {   // 4.6: Python, Ruby… są w Base Syntax – HTML działa bez nich, a po instalacji koloruje je w <script>
+        val html = "<script type=\"text/python\">\nif x: pass\n</script><p style=\"color: red\">a</p>"
+        val py = MP.getMode("python")!!; val full = tokens(marker("html"), html)
+        MP.removeMode("python"); MP.reload(); val without = tokens(marker("html"), html)
+        fun lines(t: List<String>) = t.joinToString(" ").split("|")
+        check("HTML bez trybu Python: skrypt bez kolorów, reszta bez zmian", lines(full).let { f -> lines(without).let { w -> f[0] == w[0] && f[1] != w[1] && f[2] == w[2] } }) { "$full / $without" }
+        MP.addMode(py); MP.reload(); eq("HTML po instalacji trybu Python", tokens(marker("html"), html), full)
     }
     val sample = com.code.ide.theme.ThemeSample.spans(marker("typescript"))
     eq("podgląd motywu: każdy token widoczny", (1 until com.code.ide.theme.ThemeJson.SLOTS).filter { id -> sample.none { it[0] == id } }, emptyList<Int>())

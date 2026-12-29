@@ -1,10 +1,11 @@
 <?xml version="1.0"?>
 
-<!DOCTYPE MODE SYSTEM "../xmode.dtd">
+<!DOCTYPE MODE SYSTEM "xmode.dtd">
 
 <!-- VBScript mode by Andre Kaplan -->
 <MODE>
 	<PROPS>
+		<PROPERTY NAME="filenameGlob" VALUE="*.{vbs,vbe}"/>
 		<PROPERTY NAME="lineComment" VALUE="'" />
 	</PROPS>
 

@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <!DOCTYPE MODES SYSTEM "../catalog.dtd">
 <MODES>
-  <MODE NAME="COFFEESCRIPT" LABEL="CoffeeScript" FILE="coffeescript.xml" FILE_NAME_GLOB="*.coffee"/>
   <MODE NAME="COMMONECMASCRIPT" FILE="common-ecmascript.xml"/>
   <MODE NAME="COMMONENTITIES" FILE="common-entities.xml"/>
   <MODE NAME="COMMONJSKEYWORDS" FILE="common-js-keywords.xml"/>
@@ -15,17 +14,12 @@
   <MODE NAME="JSONC" LABEL="JSON with Comments" FILE="jsonc.xml" FILE_NAME_GLOB="{*.jsonc,tsconfig.json,tsconfig.*.json,jsconfig.json,jsconfig.*.json}"/>
   <MODE NAME="JSX" LABEL="JSX" FILE="jsx.xml" FILE_NAME_GLOB="*.jsx"/>
   <MODE NAME="LESS" LABEL="Less" FILE="less.xml" FILE_NAME_GLOB="*.less"/>
-  <MODE NAME="PYTHON" LABEL="Python" FILE="python.xml" FILE_NAME_GLOB="*.{py,pyw,pyi}" FIRST_LINE_GLOB="#!*/*python*"/>
-  <MODE NAME="RAKEFILE" LABEL="Rakefile" FILE="ruby.xml" FILE_NAME_GLOB="*Rakefile"/>
-  <MODE NAME="RUBY" LABEL="Ruby" FILE="ruby.xml" FILE_NAME_GLOB="*.{rb,rbw}" FIRST_LINE_GLOB="#!*/*ruby*"/>
   <MODE NAME="SASS" LABEL="Sass" FILE="sass.xml" FILE_NAME_GLOB="*.sass"/>
   <MODE NAME="SCSS" LABEL="SCSS" FILE="scss.xml" FILE_NAME_GLOB="*.scss"/>
   <MODE NAME="SVELTE" LABEL="Svelte" FILE="svelte.xml" FILE_NAME_GLOB="*.svelte"/>
   <MODE NAME="TEXT" LABEL="Text" FILE="text.xml" FILE_NAME_GLOB="*.txt"/>
   <MODE NAME="TSX" LABEL="TSX" FILE="tsx.xml" FILE_NAME_GLOB="*.tsx"/>
   <MODE NAME="TYPESCRIPT" LABEL="TypeScript" FILE="typescript.xml" FILE_NAME_GLOB="*.{ts,mts,cts}"/>
-  <MODE NAME="VBSCRIPT" LABEL="VBScript" FILE="vbscript.xml" FILE_NAME_GLOB="*.{vbs,vbe}"/>
   <MODE NAME="VUE" LABEL="Vue" FILE="vue.xml" FILE_NAME_GLOB="*.vue"/>
   <MODE NAME="XML" LABEL="XML" FILE="xml.xml" FILE_NAME_GLOB="{*.{xml,xhtml,xsd,qrc,ui,docbook,svg,wsdl,resx},catalog}" FIRST_LINE_GLOB="*?xml*"/>
-  <MODE NAME="XQ" LABEL="XQuery" FILE="xq.xml" FILE_NAME_GLOB="*.x{q,qm,ql}"/>
 </MODES>

@@ -9,6 +9,9 @@ import java.util.Stack
 import java.util.regex.Pattern
 import java.util.regex.PatternSyntaxException
 
+/** Błąd [XModeHandler.error]: tryb z DELEGATE nie jest zainstalowany (np. Python w HTML bez Base Syntax). */
+internal const val MODE_MISSING = "mode-missing"
+
 /** SAX handler for one jEdit xmode file: builds the rule sets of [getTokenMarker]. */
 abstract class XModeHandler(private val modeName: String, private val context: Context) : DefaultHandler() {
     private val marker = TokenMarker().apply { addRuleSet(ParserRuleSet(modeName, "MAIN")) }
@@ -70,7 +73,7 @@ abstract class XModeHandler(private val modeName: String, private val context: C
         val delegate = tag.lastDelegateSet
         if (delegate != null && tag.tagName != "IMPORT" && delegate.getModeName() != modeName) {
             val m = ModeProvider.instance.getMode(delegate.getModeName())
-            if (!reloadModes.contains(m)) reloadModes.add(m)
+            if (m != null && !reloadModes.contains(m)) reloadModes.add(m)   // próba przed instalacją: trybu nie ma jeszcze w katalogu
         }
         val r = rules
         when (tag.tagName) {
@@ -244,7 +247,7 @@ abstract class XModeHandler(private val modeName: String, private val context: C
                 val dSet = if (sep != -1) d.substring(sep + 2) else d
                 val m = if (dMode == modeName) marker else this@XModeHandler.getTokenMarker(dMode)   // własny zestaw: tryb własny jeszcze nie jest w katalogu (SYN2)
                 if (m == null) {
-                    error("delegate-invalid", d)
+                    error(MODE_MISSING, d)
                 } else {
                     lastDelegateSet = m.getRuleSet(dSet)
                     if (m === marker && lastDelegateSet == null) {

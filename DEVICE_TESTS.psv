@@ -19,3 +19,4 @@
 18|n|4.6|Więcej|Bez przełączników i Aktualizacji (są w Ustawieniach); zmiana w Ustawieniach działa od razu po powrocie do edytora
 19|n|4.6|Kolory|TEL: po zmianie kolorów systemu na żywe tło edytora, ustawień, okien, list i menu plików jest szare, akcent zmienia się z systemem
 20|n|4.6|Składnia|Svelte: onclick={() => …} nie psuje kolorów dalszych atrybutów; TSX: po const f = <T extends object,>(…) => reszta pliku ma kolory; Ruby: tekst <<~SQL z apostrofem kończy się na SQL; HTML: po <p style="color: red"> dalszy tekst ma zwykłe kolory; CSS: wartość --x: 1px ma kolor
+21|n|4.6|Base Syntax|po aktualizacji Base Syntax do 2.2 pliki .py, .rb, .vbs, .xq i .coffee mają kolory, a także <script type="text/python"> w HTML bez ponownego uruchamiania aplikacji; bez rozszerzenia HTML dalej jest kolorowany

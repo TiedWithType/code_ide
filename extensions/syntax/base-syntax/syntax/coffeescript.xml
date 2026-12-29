@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!DOCTYPE MODE SYSTEM "../xmode.dtd">
+<!DOCTYPE MODE SYSTEM "xmode.dtd">
 
 <!-- CoffeeScript mode by Dennis Hotson, Balazs Toth, Marc Häfner
 
@@ -10,6 +10,7 @@ TODO:
 -->
 <MODE>
 	<PROPS>
+		<PROPERTY NAME="filenameGlob" VALUE="*.coffee"/>
 		<PROPERTY NAME="commentStart" VALUE="###" />
 		<PROPERTY NAME="commentEnd" VALUE="###" />
 		<PROPERTY NAME="lineComment" VALUE="#" />

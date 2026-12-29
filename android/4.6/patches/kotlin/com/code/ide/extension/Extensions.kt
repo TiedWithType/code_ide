@@ -108,6 +108,7 @@ object Extensions {
         Programs.deleteUnused(c)
         ModeProvider.instance.names(true).forEach { ModeProvider.instance.removeMode(it) }
         CustomModes.register(c)
+        ModeProvider.instance.reload()
     }
 
     fun commit(c: Context, staged: ExtensionStore.Staged, replace: Boolean, keepEdits: Boolean) {

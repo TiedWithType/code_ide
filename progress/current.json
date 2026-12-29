@@ -71,5 +71,10 @@
   "done": true,
   "release": "4.6"
  },
+ "step_15": {
+  "desc": "SYNTAX-MOVE: Python, Ruby (z Rakefile), VBScript, XQuery i CoffeeScript z APK do Base Syntax 2.2; HTML działa bez nich i dobiera je po instalacji",
+  "done": true,
+  "release": "4.6"
+ },
  "progress": 92
 }

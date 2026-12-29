@@ -19,6 +19,7 @@
 - **Types** – checking a single file knows the global types from the `.d.ts` files of the project.
 - **Extensions** – the app warns before a file without a signature replaces an extension signed by Code IDE.
 - **Syntax** – correct colors after `style="…"` in HTML, for `{…}` in Svelte attributes, generic functions and components in TSX, CSS variable values, `<<~` text blocks in Ruby and multi-line strings in JSON5.
+- **Base Syntax** – Python, Ruby, VBScript, XQuery and CoffeeScript moved from the app to this extension; update it to 2.2 to keep their colors.
 
 ## Polski
 
@@ -37,3 +38,4 @@
 - **Typy** – sprawdzanie jednego pliku zna globalne typy z plików `.d.ts` projektu.
 - **Rozszerzenia** – aplikacja ostrzega, zanim plik bez podpisu zastąpi rozszerzenie podpisane przez Code IDE.
 - **Składnia** – poprawne kolory po `style="…"` w HTML, `{…}` w atrybutach Svelte, generycznych funkcji i komponentów w TSX, wartości zmiennych CSS, bloków tekstu `<<~` w Ruby i napisów wielowierszowych w JSON5.
+- **Base Syntax** – Python, Ruby, VBScript, XQuery i CoffeeScript są teraz w tym rozszerzeniu, a nie w aplikacji; zaktualizuj je do 2.2, żeby zachować ich kolory.

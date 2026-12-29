@@ -1,7 +1,8 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<!DOCTYPE MODE SYSTEM "../xmode.dtd">
+<!DOCTYPE MODE SYSTEM "xmode.dtd">
 <MODE>
   <PROPS>
+    <PROPERTY NAME="filenameGlob" VALUE="*.x{q,qm,ql}"/>
     <PROPERTY NAME="commentStart" VALUE="&lt;!--"/>
     <PROPERTY NAME="commentEnd" VALUE="--&gt;"/>
     <PROPERTY NAME="commentStart" VALUE="(:"/>

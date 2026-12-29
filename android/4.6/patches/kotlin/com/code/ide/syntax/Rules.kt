@@ -138,7 +138,7 @@ class ParserRuleSet(private val modeName: String?, private val setName: String?)
     fun getSetName(): String? = setName
     fun getName(): String = "$modeName::$setName"
 
-    /** IMPORT; a null (invalid delegate) fails in [resolveImports], as before. */
+    /** IMPORT; a null (mode not installed) is skipped in [resolveImports]. */
     fun addRuleSet(set: ParserRuleSet?) {
         imports.add(set)
     }
@@ -168,7 +168,7 @@ class ParserRuleSet(private val modeName: String?, private val setName: String?)
     /** Copies imported rule sets in (rule order follows the imported HashMap, as before). */
     fun resolveImports() {
         for (s in imports) {
-            val set = s!!
+            val set = s ?: continue   // tryb z rozszerzenia, którego nie ma (np. Python w <script> HTML)
             if (set.imports.isNotEmpty()) {
                 set.imports.remove(this)
                 set.resolveImports()

@@ -38,9 +38,9 @@ class Mode(private val name: String) {
 
     fun setTokenMarker(m: TokenMarker?) { marker = m }
 
-    fun getTokenMarker(context: Context): TokenMarker? {
+    fun getTokenMarker(context: Context): TokenMarker? = synchronized(ModeProvider.LOAD) {
         loadIfNecessary(context)
-        return marker
+        marker
     }
 
     /** Pod wspólną blokadą: [marker] jest ustawiany przed parsowaniem (tryby odwołują się do siebie w kółko), a import rozszerzenia wczytuje w tle. */
@@ -152,6 +152,9 @@ class ModeProvider {
 
     fun removeAll() = modes.clear()
 
+    /** Tryby wczytane na nowo przy następnym użyciu: wbudowane korzystają też z trybów rozszerzeń (HTML → Python, Ruby…). */
+    fun reload() = synchronized(LOAD) { modes.values.forEach { it.setTokenMarker(null) } }
+
     fun removeMode(name: String) { if (modes.remove(name) != null) generation++ }
 
     fun getModeForFile(fileName: String?, firstLine: String?): Mode? = getModeForFile(null, fileName, firstLine)
@@ -172,7 +175,7 @@ class ModeProvider {
     fun loadMode(mode: Mode, context: Context) {
         loadMode(context, mode, object : XModeHandler(mode.getName(), context) {
             override fun error(what: String, subst: Any?) {
-                Log.e(TAG, "${mode.getName()}: $what")   // AUD-E: bez subst (treść z pliku trybu)
+                if (what != MODE_MISSING) Log.e(TAG, "${mode.getName()}: $what")   // AUD-E: bez subst (treść z pliku trybu)
             }
 
             override fun getTokenMarker(modeName: String): TokenMarker? = getMode(modeName)?.getTokenMarker(context)

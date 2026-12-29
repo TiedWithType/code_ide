@@ -12,7 +12,7 @@
 | [Google Fonts Pack](fonts/google-fonts-pack/) | editor fonts: DM Mono, Space Mono, Inconsolata, Ubuntu Mono, Roboto Mono, Google Sans Code / czcionki edytora |
 | [Nerd Fonts Pack](fonts/nerd-fonts-pack/) | editor fonts with icons from Nerd Fonts: JetBrains Mono, Cascadia Code, Hack, Victor Mono, Fantasque Sans Mono / czcionki edytora z ikonami |
 | [Extra Syntax](syntax/extra-syntax/) | less common languages and file formats: dotenv, HTTP requests, LilyPond, PL/SQL, POV-Ray and more / rzadsze języki i formaty plików |
-| [Base Syntax](syntax/base-syntax/) | languages beyond the web ones in the app: Kotlin, Java, C, C++, C#, PHP, Go, Rust, SQL, Markdown, YAML and more / języki inne niż webowe z aplikacji |
+| [Base Syntax](syntax/base-syntax/) | languages beyond the web ones in the app: Python, Kotlin, Java, C, C++, C#, PHP, Go, Rust, SQL, Markdown, YAML and more / języki inne niż webowe z aplikacji |
 | [Bun](tools/bun/) | checks types in TypeScript and JavaScript, finds mistakes and formats 18 languages; 74 MB to download (needs 4.3, 64-bit ARMv8.1) / sprawdza typy w TypeScripcie i JavaScripcie, znajduje pomyłki i formatuje 18 języków; 74 MB do pobrania (od 4.3) |
 | [Template](template/) | placeholders of every kind – copy it to make your own extension (not in the browser) / wzór z wpisami zastępczymi (poza przeglądarką) |
 
@@ -223,7 +223,7 @@ The certificate shows who signed the extensions; Code IDE does not check what is
 ### About these extensions
 - **Theme Collection**: Arctic Dusk, Aurora Bloom, Blueberry Milk, Candy One, Catppuccin Mocha, Cotton Candy, Deep Lagoon, Ember Forge, Espresso, Everforest Dark, Fira Night, Graphite Amber, Gruvbox Dark, Matcha Latte, Material Deep Purple, Material Design, Material You, Midnight Ink, Monokai Dark, Moss & Stone, Moss Terminal, Neon Arcade, Nord, Nordlicht, One Dark, Pastel Dream, Plex Dusk, Sakura Ink, Sakura Night, Synthwave 84.
 - **Extra Syntax**: `css-plus` (`*.pcss`, `*.postcss`), `dotenv` (`.env`, `.env.*`, `*.env`), `http-rest` (`*.http`, `*.rest`), `todo-list` (`*.todo`, `TODO`) – files to try: [`docs/examples/`](../docs/examples/) – and languages that used to be built in: APDL, CFScript, CLIPS, ColdFusion, Great Cow BASIC, Inform, Informix 4GL, LilyPond, Logtalk, Maple, OmniMark, PL/I, PL/SQL, POV-Ray, Progress 4GL, PV-WAVE, REBOL, Stata, Transact-SQL, Visual FoxPro.
-- **Base Syntax**: every language not needed by the web family, which stays in the app (HTML, XML, CSS, SCSS, Sass, Less, JavaScript, JSX, TypeScript, TSX, JSON, Vue, Svelte). The modes come from jEdit (GPL), as do the built-in ones.
+- **Base Syntax**: every language not needed by the web family, which stays in the app (HTML, XML, CSS, SCSS, Sass, Less, JavaScript, JSX, TypeScript, TSX, JSON, Vue, Svelte). The modes come from jEdit (GPL), as do the built-in ones. Since 2.2 (Code IDE 4.6) it also has Python, Ruby, VBScript, XQuery and CoffeeScript.
 
 This repository is signed only by GitHub Actions ([`extensions.yml`](../.github/workflows/extensions.yml)) with the secrets `CODE_IDE_KEY` and `CODE_IDE_CERT`: push the change, the signature comes back as a commit.
 
