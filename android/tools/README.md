@@ -2,6 +2,8 @@
 
 An extension can add a tool that formats or checks code (Code IDE 4.2 or later): a script that sets the global `tool`. How to write one: [extensions](../../extensions/README.md#tools--toolsjs).
 
+- `src/host.js`, `src/worker.js` – script of the page that runs the tools; `src/bun/` – scripts that start Bun on Android, part of the Bun extension.
+- `build.mjs` – minifies them (Bun 1.5.x) into `android/<version>/patches/assets/tools/host.html` and `extensions/tools/bun/tools/`; `--check` only compares.
 - `src/tool.ts` – the contract between the app and a tool.
 - `host.test.mjs` – test of the page that runs the scripts, in Chromium: limits, isolation, scripts that hang. `node host.test.mjs [host.html]`, needs Playwright.
 

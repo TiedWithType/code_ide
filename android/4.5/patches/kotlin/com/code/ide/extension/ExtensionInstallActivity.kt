@@ -321,7 +321,7 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
         val l = Load(s, tool.name)
         loading = l
         showLoad(l)
-        Programs.download(app, tool.program!!, { live?.updateLoad(it) }) { problem ->
+        Programs.download(app, tool.program!!, s.scripts(tool), { live?.updateLoad(it) }) { problem ->
             val a = live
             if (loading !== l) return@download
             a?.run { dialog?.dismiss(); dialog = null }

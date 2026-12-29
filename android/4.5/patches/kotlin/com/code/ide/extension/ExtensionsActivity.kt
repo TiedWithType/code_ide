@@ -70,7 +70,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
 
     /** Dlaczego włączone rozszerzenie nie działa; null – działa albo wyłączony ręcznie. */
     private fun reason(p: ExtensionStore.Extension): String? = p.flags.missing.takeIf { it.isNotEmpty() }?.let { t("extensions_missing", it.sorted().joinToString()) }
-        ?: t("program_missing").takeIf { p.manifest.tools.values.any { it.program != null && !Programs.ready(this, it.program) } }
+        ?: t("program_missing").takeIf { p.manifest.tools.values.any { it.program != null && (!p.complete || !Programs.ready(this, it.program)) } }
 
     /** Jedyne miejsce z przełącznikiem; rozszerzenie, którego nie da się wyłączyć, ma sam opis. */
     private fun extensionRow(p: ExtensionStore.Extension, info: String, click: () -> Unit) {
@@ -118,7 +118,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
     private fun details(p: ExtensionStore.Extension) {
         val m = p.manifest
         row(icon(p.flags.types), t("extensions_version", m.version), m.author)
-        ExtensionRepos.updates(this)[p.id]?.let { row("update", t("catalog_update_to", it.version), t("catalog_update_open")) { ExtensionCatalogActivity.open(this, m.name) } }
+        if (p.complete) ExtensionRepos.updates(this)[p.id]?.let { row("update", t("catalog_update_to", it.version), t("catalog_update_open")) { ExtensionCatalogActivity.open(this, m.name) } }
         if (m.description.isNotEmpty()) list.addView(ListRows.note(this, m.description))
         reason(p)?.let { list.addView(ListRows.note(this, it)) }
         if (p.flags.canRemove) list.addView(Ui.button(this, t("extensions_remove"), AppUi.BTN_DESTRUCTIVE) { confirmRemove(p) },
@@ -130,7 +130,8 @@ class ExtensionsActivity : ExtensionInstallActivity() {
             label to listOf(name, g?.first.orEmpty(), g?.second.orEmpty()).filter { it.isNotEmpty() }.joinToString(" · ")
         })
         if (m.tools.isNotEmpty()) header("extensions_tools")
-        for (tool in m.tools.values) if (tool.program != null && !Programs.ready(this, tool.program)) finishInstall(tool, tool.program)
+        if (!p.complete) row("download", t("program_finish"), t("program_update")) { ExtensionCatalogActivity.open(this, m.name) }
+        else for (tool in m.tools.values) if (tool.program != null && !Programs.ready(this, tool.program)) finishInstall(p, tool, tool.program)
         else row("extension", tool.name, ToolViews.summary(this, tool)) {
             if (p.active) startActivity(Intent(this, com.code.ide.settings.Preferences::class.java).putExtra(com.code.ide.settings.Preferences.EXTRA_PAGE, com.code.ide.settings.Preferences.TOOLS))
         }
@@ -139,10 +140,10 @@ class ExtensionsActivity : ExtensionInstallActivity() {
     }
 
     /** Rozszerzenie bez swojego programu (zainstalowane w starszej wersji aplikacji albo plik zniknął). */
-    private fun finishInstall(tool: ExtensionTool, p: ExtensionTool.Program) {
+    private fun finishInstall(e: ExtensionStore.Extension, tool: ExtensionTool, p: ExtensionTool.Program) {
         lateinit var line: ListRows.Row
         line = row("download", t("program_finish"), t("program_none", tool.name + " " + p.version, Programs.size(this, p.size))) {
-            Programs.download(this, p, { line.sub.text = ToolViews.progress(this, it) }) { problem ->
+            Programs.download(this, p, e.scripts(tool), { line.sub.text = ToolViews.progress(this, it) }) { problem ->
                 if (problem != null) toast(problem)
                 if (!isFinishing && !isDestroyed) rebuild()
             }

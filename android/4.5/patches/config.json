@@ -4,7 +4,6 @@
  "update": "update.json",
  "programs": "https://github.com/TiedWithType/",
  "assets": {
-  "bun": "bun",
   "emmet": "emmet/emmet.js",
   "extensions": "extensions.bin",
   "fonts": "fonts",

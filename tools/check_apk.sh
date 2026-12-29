@@ -110,7 +110,7 @@ emmet() {
   [ $FAIL = 1 ] || $REPO emmet $EM --done
 }
 tools() {   # strona narzędzi z rozszerzeń w Chromium (Playwright): zwykłe, zepsute i wrogie skrypty
-  python3 -I "$REL/patches/apply.py" --compact "$REL/patches/assets/tools/host.html" | cmp -s "$W/d/assets/tools/host.html" - || { bad "tools/host.html w APK ≠ patches/assets"; return; }
+  cmp -s "$W/d/assets/tools/host.html" "$REL/patches/assets/tools/host.html" || { bad "tools/host.html w APK ≠ patches/assets"; return; }
   TL="android/tools/host.test.mjs $RELP/patches/assets/tools"
   $REPO tools $TL || { ok "narzędzia: $SAME"; return; }
   command -v node > /dev/null || { bad "node niedostępny: testy narzędzi niewykonane"; return; }

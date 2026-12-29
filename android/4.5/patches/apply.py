@@ -389,13 +389,7 @@ def check_resources(R):
     for n in re.findall(r'<style name="([^"]+)"', used): assert re.search(rf'@style/{n}\b', used), f'nieużywany styl {n}'
 
 
-# BUN-RUN: Android uruchamia pliki tylko z folderu bibliotek; ten skrypt przekazuje polecenie linkerowi, który ładuje pobrany program (tools/Bun.kt)
-def compact(f):
-    """Skrypt do APK bez wcięć, pustych wierszy i wierszy samego komentarza (ok. 1 KB); w źródłach nie może być tekstów z wierszem od // albo #."""
-    comment = '#' if f.suffix == '.sh' else '//'
-    return ''.join(l + '\n' for l in map(str.strip, f.read_text().splitlines()) if l and not l.startswith(comment))
-
-
+# BUN-RUN: Android uruchamia pliki tylko z folderu bibliotek; ten skrypt wczytuje launcher.sh z rozszerzenia Bun (tools/Bun.kt), a on przekazuje polecenie linkerowi
 LAUNCHER = '#!/system/bin/sh\n. "$BUN_DIR/launcher.sh"\n'
 ABIS = ['arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64']
 
@@ -433,9 +427,8 @@ def main(root, patch):
     extensions_pack(R, repo)
     (R/'assets'/ASSETS['emmet']).write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     host = R/'assets'/ASSETS['tools']; host.parent.mkdir(parents=True, exist_ok=True)
-    host.write_text(compact(P/'assets/tools/host.html'))
-    bun = R/'assets'/ASSETS['bun']; bun.mkdir(parents=True, exist_ok=True)
-    for f in sorted((P/'assets/bun').iterdir()): (bun/f.name).write_text(compact(f))
+    host.write_bytes((P/'assets/tools/host.html').read_bytes())
+    shutil.rmtree(R/'assets/bun')   # od 4.5 w rozszerzeniu Bun
     help_pack(R, P)
     launcher(R)
     print('zastosowano')
@@ -443,7 +436,6 @@ def main(root, patch):
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['--version-code']: print(version_code(VERSION)); sys.exit()
-    if sys.argv[1:2] == ['--compact']: sys.stdout.write(compact(pathlib.Path(sys.argv[2]))); sys.exit()
     if sys.argv[1:2] == ['--tag']: print('v' + full((sys.argv[2:] or [VERSION])[0])); sys.exit()
     if sys.argv[1:2] == ['--update-json']: print(update_json(*sys.argv[2:4])); sys.exit()
     if sys.argv[1:] == ['--config']: wr(CONFIG_KT, config_kt()); sys.exit()

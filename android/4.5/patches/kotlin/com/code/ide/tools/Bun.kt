@@ -3,28 +3,33 @@ package com.code.ide.tools
 import android.content.Context
 import android.os.Build
 import android.system.Os
+import com.code.ide.extension.Extensions
 import com.code.ide.storage.AppSpace
-import com.code.ide.util.Config
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /**
  * Uruchamianie Buna z pamięci aplikacji. Android nie pozwala uruchomić pobranego pliku wprost, więc ładuje go systemowy linker, a wywołuje skrypt
- * `libbun.so` z APK (folder bibliotek to jedyne miejsce, z którego aplikacja może uruchamiać). Dowiązania [NAMES] do tego skryptu w PATH oraz [FILES]
- * (launcher.sh – polecenia z node_modules/.bin, powłoka skryptów package.json i `bun x`; preload.js – child_process, fork) sprawiają, że działa też to, co uruchamia sam Bun.
+ * `libbun.so` z APK (folder bibliotek to jedyne miejsce, z którego aplikacja może uruchamiać). Dowiązania [NAMES] do tego skryptu w PATH oraz skrypty z rozszerzenia
+ * (źródła: android/tools/src/bun; launcher.sh – polecenia z node_modules/.bin, powłoka skryptów package.json i `bun x`; preload.js – child_process, fork) sprawiają, że działa też to, co uruchamia sam Bun.
  */
 object Bun {
-    private val FILES = listOf("launcher.sh", "preload.js", "x.js")
     private val NAMES = listOf("bun", "bunx", "node", "sh", "bash", "bun-file")
     private const val LAUNCHER = "libbun.so"
 
     /** [error] – stderr, gdy nie jest połączony z [output]. */
     class Result(val code: Int, val output: String, val ms: Long, val error: String = "")
 
-    /** Dowiązania i [FILES]; po aktualizacji aplikacji folder bibliotek ma inną ścieżkę, więc sprawdzane przy każdym uruchomieniu. */
+    /** Skrypty zainstalowanego rozszerzenia, z którego jest [program]. */
+    private fun scripts(c: Context, program: File): List<File> = Extensions.store(c).list().firstNotNullOfOrNull { e ->
+        e.manifest.tools.values.firstOrNull { t -> t.program?.let { Programs.file(c, it) } == program }?.let(e::scripts)
+    }.orEmpty()
+
+    /** Dowiązania i kopie [scripts]; po aktualizacji aplikacji folder bibliotek ma inną ścieżkę, więc sprawdzane przy każdym uruchomieniu. */
     @Synchronized
-    private fun prepare(c: Context): File {
+    private fun prepare(c: Context, scripts: List<File>): File {
+        if (scripts.isEmpty()) throw IOException("scripts")
         val root = Programs.root(c)
         val bin = File(root, "bin").apply { mkdirs() }
         for (name in listOf("home", "cmd")) File(root, name).mkdirs()
@@ -36,16 +41,17 @@ object Bun {
             link.delete()
             try { Os.symlink(launcher.path, link.path) } catch (e: android.system.ErrnoException) { throw IOException(e) }
         }
-        for (name in FILES) {
-            val text = c.assets.open(Config.Assets.BUN + "/" + name).use { it.readBytes() }
-            File(root, name).let { if (!it.isFile || !it.readBytes().contentEquals(text)) it.writeBytes(text) }
+        for (f in scripts) {
+            val text = f.readBytes()
+            File(root, f.name).let { if (!it.isFile || !it.readBytes().contentEquals(text)) it.writeBytes(text) }
         }
         return bin
     }
 
-    /** Proces Buna z pliku [program] w folderze [dir]; [merge] łączy stderr z wyjściem, [env] – dodatkowe zmienne. */
-    fun start(c: Context, program: File, args: List<String>, dir: File, merge: Boolean = true, env: Map<String, String> = emptyMap()): Process {
-        val bin = prepare(c)
+    /** Proces Buna z pliku [program] w folderze [dir]; [merge] łączy stderr z wyjściem, [env] – dodatkowe zmienne; [scripts] – inne niż w zainstalowanym rozszerzeniu. */
+    fun start(c: Context, program: File, args: List<String>, dir: File, merge: Boolean = true, env: Map<String, String> = emptyMap(),
+              scripts: List<File> = scripts(c, program)): Process {
+        val bin = prepare(c, scripts)
         val b = ProcessBuilder(listOf(File(bin, "bun").path) + args).directory(dir).redirectErrorStream(merge)
         b.environment().apply {
             put("BUN_REAL", program.path)
@@ -63,8 +69,8 @@ object Bun {
     }
 
     /** Uruchamia, podaje [input] i czeka najwyżej [limit] ms (potem kończy proces, kod 137). Poza wątkiem interfejsu. */
-    fun run(c: Context, program: File, args: List<String>, dir: File, limit: Long, input: String? = null): Result {
-        val p = start(c, program, args, dir)
+    fun run(c: Context, program: File, args: List<String>, dir: File, limit: Long, input: String? = null, scripts: List<File> = scripts(c, program)): Result {
+        val p = start(c, program, args, dir, scripts = scripts)
         Thread({ if (!p.waitFor(limit, TimeUnit.MILLISECONDS)) p.destroyForcibly() }, "bun-limit").start()
         return finish(p, input)
     }

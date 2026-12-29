@@ -31,7 +31,7 @@ def files(m):
     for k in KINDS:
         items = m.get(k) or []   # a list of { "name", "source" }
         try: used = ([(k, i['source']) for i in items if not (k == 'tools' and i.get('program'))] + [('fonts', i['font']) for i in items if k == 'themes' and i.get('font')] +
-                     [(k, l['source']) for i in items if k == 'tools' for l in i.get('libraries') or []])
+                     [(k, l['source']) for i in items if k == 'tools' for l in i.get('libraries') or []] + [(k, s) for i in items if k == 'tools' for s in i.get('scripts') or []])
         except (KeyError, TypeError, AttributeError): sys.exit(f'manifest.json: every item of "{k}" needs "source"')
         for folder, name in used:
             if not (folder == 'fonts' and name.strip().lower().startswith(('@google/', '@nerdfonts/', 'google:', 'nerdfonts:'))): yield f'{folder}/{name}'

@@ -1,7 +1,7 @@
 {
  "name": "Bun",
  "author": "Code IDE",
- "version": "2.0",
+ "version": "2.1",
  "description": "Checks types, finds mistakes and formats code. Bun 1.5.1 with its built-in linter and formatter, needs Code IDE 4.3 and a 64-bit ARMv8.1 processor",
  "tools": [
   {
@@ -15,6 +15,7 @@
     "abi": "arm64-v8a",
     "cpu": ["atomics"]
    },
+   "scripts": ["launcher.sh", "preload.js", "x.js"],
    "format": ["css", "css-plus", "graphql", "html", "javascript", "json", "json5", "jsonc", "jsx", "less", "markdown", "scss", "svelte", "toml", "tsx", "typescript", "vue", "yaml"],
    "check": ["css", "css-plus", "graphql", "html", "javascript", "json", "json5", "jsonc", "jsx", "less", "scss", "svelte", "toml", "tsx", "typescript", "vue", "yaml"],
    "settings": [

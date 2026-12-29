@@ -30,7 +30,7 @@ object Programs {
     private const val TRIES = 5
 
     /** Trwające pobieranie; [percent] = 100 – rozpakowanie i sprawdzanie. */
-    class Job(val program: Program, internal val changed: (Job) -> Unit) {
+    class Job(val program: Program, internal val scripts: List<File>, internal val changed: (Job) -> Unit) {
         @Volatile var percent = 0
         @Volatile var cancelled = false
     }
@@ -66,11 +66,11 @@ object Programs {
     internal fun hasFeatures(cpuinfo: String, need: Set<String>): Boolean = cpuinfo.lines().filter { it.startsWith("Features") }
         .all { it.substringAfter(':').trim().split(Regex("\\s+")).containsAll(need) }
 
-    /** [changed] – nowy postęp, [done] – null albo opis błędu; oba w wątku interfejsu i nie po [cancel]. Poprzednie pobieranie jest zatrzymywane. */
-    fun download(c: Context, p: Program, changed: (Job) -> Unit, done: (String?) -> Unit) {
+    /** [scripts] – z instalowanego rozszerzenia, do próbnego uruchomienia; [changed] – nowy postęp, [done] – null albo opis błędu; oba w wątku interfejsu i nie po [cancel]. Poprzednie pobieranie jest zatrzymywane. */
+    fun download(c: Context, p: Program, scripts: List<File>, changed: (Job) -> Unit, done: (String?) -> Unit) {
         cancel()
         val app = c.applicationContext
-        val j = Job(p, changed).also { it.percent = started(app, p) }
+        val j = Job(p, scripts, changed).also { it.percent = started(app, p) }
         job = j
         changed(j)
         Thread({
@@ -144,7 +144,7 @@ object Programs {
         val new = File(root(c), dir(p) + NEW)
         try {
             try { unpack(part, new, p.unpacked) { j.cancelled } } catch (e: ZipException) { part.delete(); throw Failure("program_checksum") }
-            val r = Bun.run(c, new, listOf("--version"), root(c), 30000)
+            val r = Bun.run(c, new, listOf("--version"), root(c), 30000, scripts = j.scripts)
             if (j.cancelled) throw IOException("cancelled")
             if (r.code != 0 || r.output.trim() != p.version) { part.delete(); throw Failure("program_start", r.code) }
             val file = file(c, p)

@@ -52,6 +52,13 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
         val flags = Flags(dir == null, state.enabled, missing, content.manifest.canDisable, dir != null && content.manifest.canRemove, content.types)
         val active get() = flags.active
 
+        /** Skrypty programu [tool] na dysku; puste – instalacja sprzed 4.5 albo plik zniknął. */
+        fun scripts(tool: ExtensionTool): List<File> = dir?.let { scripts(it, tool) }.orEmpty()
+
+        /** Programy mają swoje skrypty; bez nich rozszerzenie trzeba pobrać jeszcze raz, więc każda wersja w spisie jest [newer]. */
+        val complete: Boolean by lazy { manifest.tools.values.all { it.program == null || scripts(it).isNotEmpty() } }
+        val newer: String get() = if (complete) manifest.version else "0"
+
         /** Snippety i bloki po zmianach użytkownika. */
         val current get() = state.snippets ?: snippets
 
@@ -91,6 +98,8 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
             content = content.withoutFonts(bad)
             return content.counts.values.sum() > 0
         }
+
+        fun scripts(tool: ExtensionTool): List<File> = scripts(File(dir, CONTENT), tool)
 
         val downgrade: Boolean get() = previous != null && ExtensionManifest.compareVersions(content.manifest.version, previous.manifest.version) < 0
         val edited: Boolean get() = previous?.state?.edited == true
@@ -178,6 +187,10 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
         val dir = File(root, TMP + java.lang.Long.toString(System.nanoTime(), 36))
         try {
             val content = ExtensionArchive.unpack(zip, File(dir, CONTENT), env.copy(::takenModes))
+            // skrypty programu działają z uprawnieniami aplikacji, nie w izolowanej stronie jak skrypty narzędzi: tylko z podpisu Code IDE
+            val programs = content.manifest.tools.values.filter { it.program != null }
+            if (!trusted && programs.isNotEmpty()) throw ExtensionError("program")
+            if (programs.any { it.scripts.isEmpty() }) throw ExtensionError("manifest_bad", detail = "scripts")
             val id = content.manifest.id
             val incoming = snippets(content.manifest) { File(File(dir, CONTENT), it).inputStream() }
             return Staged(dir, content, find(id), SnippetLayers(own, layers()).conflicts(incoming, except = id), trusted)
@@ -396,6 +409,7 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
             return keys.count { (mode, k) -> val x = a[mode, k]; val y = b[mode, k]; x == null || y == null || !same(x, y) }
         }
 
+        private fun scripts(content: File, tool: ExtensionTool): List<File> = tool.scripts.map { File(content, "tools/$it") }.takeIf { all -> all.all { it.isFile } }.orEmpty()
         private const val CONTENT = "content"
         private const val STATE = "state.json"
         private const val INDEX = "index.json"

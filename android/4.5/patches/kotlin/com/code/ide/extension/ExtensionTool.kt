@@ -7,11 +7,12 @@ import java.util.Locale
 
 /**
  * Wpis `tools` manifestu: skrypty, które formatują albo sprawdzają tekst (umowa: android/tools/src/tool.ts, uruchamia je [com.code.ide.tools.ToolHost]).
- * [program] zamiast skryptów – plik do pobrania ([com.code.ide.tools.Programs]). [json] – cały wpis, do zapisu manifestu bez zmian.
+ * [program] zamiast skryptów – plik do pobrania ([com.code.ide.tools.Programs]) i [scripts], które go uruchamiają ([com.code.ide.tools.Bun]). [json] – cały wpis, do zapisu manifestu bez zmian.
  */
 class ExtensionTool(val name: String, private val source: String?, /** składnie, które formatuje */ val format: Set<String>, /** składnie, które sprawdza */ val check: Set<String>,
                     /** czyta ustawienia projektu: najbliższy plik `.<nazwa>rc` */ val project: Boolean, private val libraries: List<Library>, val settings: List<Setting>, val json: JSONObject,
-                    val program: Program? = null, /** opisy błędów programu: język → reguła, kod albo treść → tłumaczenie */ val messages: Map<String, Map<String, String>> = emptyMap()) {
+                    val program: Program? = null, /** opisy błędów programu: język → reguła, kod albo treść → tłumaczenie */ val messages: Map<String, Map<String, String>> = emptyMap(),
+                    /** puste przy programie = manifest sprzed 4.5, program nie ruszy */ val scripts: List<String> = emptyList()) {
     /** [languages] puste = potrzebny zawsze. */
     class Library(val source: String, val languages: Set<String>)
 
@@ -36,7 +37,7 @@ class ExtensionTool(val name: String, private val source: String?, /** składnie
     }
 
     /** Pliki w folderze tools, bez powtórzeń. */
-    val files: List<String> = (libraries.map { it.source } + listOfNotNull(source)).distinct()
+    val files: List<String> = (libraries.map { it.source } + listOfNotNull(source) + scripts).distinct()
 
     /** Pliki dla składni [language] w kolejności ładowania: biblioteki, potem [source]. */
     fun files(language: String): List<String> = (libraries.filter { it.languages.isEmpty() || language in it.languages }.map { it.source } + listOfNotNull(source)).distinct()
@@ -57,6 +58,9 @@ class ExtensionTool(val name: String, private val source: String?, /** składnie
         private val NAME = Regex("[A-Za-z0-9][A-Za-z0-9_-]{0,39}")
         /** Programy tylko z wydań właściciela aplikacji: obce rozszerzenie nie podstawi własnego pliku wykonywalnego. */
         private val PROGRAM_URL = Regex(Regex.escape(Config.PROGRAMS) + "[A-Za-z0-9_.-]+/releases/download/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
+        /** Trafiają do folderu programów obok `bin`, `home` i sum SHA-256, więc zawsze z rozszerzeniem. */
+        private val SCRIPT = Regex("[a-z][a-z0-9_-]{0,39}\\.(js|sh)")
+        private const val MAX_SCRIPTS = 5
         private val SHA256 = Regex("[0-9a-f]{64}")
         const val MAX_PROGRAM = 512L shl 20
         /** Ten sam błąd co reszta manifestu. */
@@ -113,13 +117,14 @@ class ExtensionTool(val name: String, private val source: String?, /** składnie
             val format = languages(o, "format"); val check = languages(o, "check")
             val program = if (o.isNull("program")) null else program(o.opt("program") as? JSONObject ?: bad())
             if (if (program == null) format.isEmpty() && check.isEmpty() else !o.isNull("source") || !o.isNull("libraries") || !o.isNull("project")) bad()
-            if (program == null && !o.isNull("messages")) bad()
+            if (program == null && (!o.isNull("messages") || !o.isNull("scripts"))) bad()
             val settings = list(o, "settings", MAX_SETTINGS) { setting(it as? JSONObject ?: bad()) }
             if (settings.distinctBy { it.key }.size != settings.size) bad()
             // program z tym ustawieniem uruchamia konfigurację otwartego projektu: włącza je tylko użytkownik
             if (program != null && settings.any { it.key == "project" && it.default != false }) bad()
             return ExtensionTool(name, if (program == null) source(o) else null, format, check, flag(o, "project"),
-                list(o, "libraries", MAX_LIBRARIES) { e -> (e as? JSONObject ?: bad()).let { Library(source(it), languages(it, "for")) } }, settings, o, program, messages(o))
+                list(o, "libraries", MAX_LIBRARIES) { e -> (e as? JSONObject ?: bad()).let { Library(source(it), languages(it, "for")) } }, settings, o, program, messages(o),
+                list(o, "scripts", MAX_SCRIPTS) { (it as? String)?.takeIf(SCRIPT::matches) ?: bad() })
         }
     }
 }

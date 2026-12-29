@@ -123,7 +123,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         choiceRow("outline", "catalog_show", listOf(null) + ExtensionCatalog.TYPES, type, ::name) { type = it; again() }
         val sort = sortRow("catalogSort", ExtensionSort.CATALOG, ::again)
         val all = ExtensionRepos.entries(this, addresses)
-        val installed = Extensions.store(this).list().associate { it.id to it.manifest.version }
+        val installed = Extensions.store(this).list().associate { it.id to it.newer }
         val shown = all.filter { (r, e) -> (type == null || type in e.types) && e.matches(search.text.toString(), r.name) }
             .let { list -> sort.sort(list) { (_, e) -> ExtensionSort.Fields(e.name, e.author, e.types, size = e.size) } }
         val groups = shown.groupBy { (_, e) -> when { e.updates(installed[e.id]) -> 0; e.id !in installed -> 1; else -> 2 } }
@@ -147,7 +147,8 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         (if (e.description.length > MAX_ABOUT) e.description.take(MAX_ABOUT).trimEnd() + "…" else e.description).ifEmpty { null }
 
     private fun details(r: ExtensionCatalog, e: ExtensionCatalog.Entry) {
-        val installed = Extensions.store(this).find(e.id)?.manifest?.version
+        val own = Extensions.store(this).find(e.id)
+        val installed = own?.manifest?.version
         // nazwa jest w tytule; liczby elementów, konflikty i sama instalacja – w oknie po pobraniu
         val view = ListRows.dialog(this) {
             addView(ListRows.row(context, icon(e.types), e.version.ifEmpty { null }?.let { t("extensions_version", it) } ?: e.author,
@@ -162,8 +163,8 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         }
         val b = AppUi.title(AlertDialog.Builder(this), e.name).setView(view).setNegativeButton(t("generic_cancel"), null)
         // bez wersji w spisie nie wiadomo, czy jest nowsza – można pobrać ponownie
-        if (installed == null || e.version.isEmpty() || e.updates(installed))
-            b.setPositiveButton(t(if (e.updates(installed)) "catalog_download_update" else "catalog_download")) { _, _ -> download(r, e) }
+        if (own == null || e.version.isEmpty() || e.updates(own.newer))
+            b.setPositiveButton(t(if (e.updates(own?.newer)) "catalog_download_update" else "catalog_download")) { _, _ -> download(r, e) }
         ask(b)
     }
 

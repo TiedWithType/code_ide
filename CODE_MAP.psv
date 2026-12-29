@@ -50,7 +50,7 @@ K/tools/Bun.kt|4.3: uruchamianie Buna: linker64, lib/<abi>/libbun.so (apply.py l
 K/tools/Members.kt|4.3 AC-TYPES: pola i metody po kropce bez Androida – spot (wyrażenie, domknięcie), probes, parse, filter; uruchamia BunTool.members, lista w EditorAssist.members; test hosta bunTests
 K/tools/RunService.kt|4.4: usługa pierwszego planu z powiadomieniem o działającym poleceniu (start/stop w RunActivity.start), manifest: apply.py run_service
 K/tools/BunRun.kt|4.3 BUN-RUN 3: polecenie Buna w tle (jedno naraz), Output, adres strony (4.4), split/quote, polecenia dla pliku i package.json, zatrzymywanie całego drzewa po CODE_IDE_RUN; ekran RunActivity.kt, wejście editor/RunAction.kt
-assets/bun/|4.3 BUN-RUN 4: launcher.sh (nazwa wywołania → bun/node/bunx/sh/polecenie z .bin), x.js (bun x), preload.js (Bun.spawn, child_process); kopiowane do no_backup/programs przez Bun.prepare
+android/tools/src/|host.js + worker.js (strona ToolHost) i bun/ (launcher.sh: nazwa wywołania → bun/node/bunx/sh/polecenie z .bin; x.js: bun x; preload.js: Bun.spawn, child_process); android/tools/build.mjs (Bun 1.5.x) → patches/assets/tools/host.html i extensions/tools/bun/tools/; --check w build.yml
 K/tools/ToolViews.kt|4.2: „Uruchamia skrypty”, opis i zgoda na narzędzie
 K/extension/ExtensionTool.kt|4.2: wpis tools manifestu: skrypty, składnie, ustawienia (switch, choice, list), limity
 K/textops/PairRules.kt|profile języków par/komentarzy (C, HASH, NONE), domykanie HTML/XML
@@ -138,7 +138,7 @@ android/4.5/build.sh|BAZA.apk KEY CERT OUT: apktool d → apply.py → wersja w 
 android/4.5/patches/apply.py|VERSION/CODENAME/PREV, --version-code, --check-modes (katalog albo modes.bin), --pack-modes/--unpack-modes; łatki przyrostowe względem PREV (historia: tagi vX.Y.Z); stałe: compile_xml trybów, emmet.js, pomoc z patches/assets/help (numer wersji w index.html)
 android/4.5/patches/build_kotlin.sh|kotlinc → R8 → classes.dex; bez bibliotek (androidx.webkit usunięty w 4)
 android/4.5/patches/config.json|4: adresy, nazwy plików i folderów (repozytorium, assets, rozszerzenia, źródła); apply.py --config zapisuje K/util/Config.kt, check_config przy budowaniu pilnuje zgodności z sign.py i Config.kt
-extensions/tools/bun/|4.3: rozszerzenie z polem program (bez skryptów); bun.zip z Release bun-tools w TiedWithType/bun-tc39-decorators
+extensions/tools/bun/|4.3: rozszerzenie z polami program i scripts (od 4.5: pliki tools/ budowane z android/tools/src/bun; Bun.prepare kopiuje je do no_backup/programs; ExtensionStore.stage przyjmuje program tylko z podpisem, Extension.complete = skrypty na dysku); bun.zip z Release bun-tools w TiedWithType/bun-tc39-decorators
 android/4.5/patches/verify_links.py|odwołania i dostępność w zdekompilowanym APK
 android/4.5/test/|HostTests.kt + run_host_tests.sh (JVM, czysta logika; BASE_APK=APK → rdzeń bufora compat/* ze smali przez dex2jar, test BufferCore)
 android/4.5/README.md|release build notes (PL)

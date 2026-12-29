@@ -132,7 +132,8 @@ private fun programTests() {
     val t = ExtensionManifest.parse(manifest(""""tools":[$entry]""")).tools.getValue("Bun")
     eq("program: manifest", listOf(t.program!!.version, t.program!!.size, t.program!!.unpacked, t.program!!.cpu, t.files, t.format), listOf("1.5.1", 74119122L, 147861016L, setOf("atomics"), emptyList<String>(), emptySet<String>()))
     for ((what, bad) in mapOf("obcy adres" to entry.replace("TiedWithType", "other"), "bez https" to entry.replace("https:", "http:"), "wyjście z adresu" to entry.replace("/v1/", "/../"), "suma" to entry.replace("a1a1", "A1a1"),
-        "rozmiar" to entry.replace("74119122", "0"), "bez rozmiaru po rozpakowaniu" to entry.replace("unpacked", "x"), "razem ze skryptem" to entry.replace("\"program\"", "\"source\":\"a.js\",\"program\"")))
+        "rozmiar" to entry.replace("74119122", "0"), "bez rozmiaru po rozpakowaniu" to entry.replace("unpacked", "x"), "razem ze skryptem" to entry.replace("\"program\"", "\"source\":\"a.js\",\"program\""), "skrypt poza folderem" to entry.dropLast(1) + ",\"scripts\":[\"../x.js\"]}",
+        "skrypt jak plik programu" to entry.dropLast(1) + ",\"scripts\":[\"bin\"]}", "skrypty bez programu" to """{"name":"T","source":"a.js","check":["css"],"scripts":["x.js"]}"""))
         eq("program: $what", manifestError(manifest(""""tools":[$bad]""")), "manifest_bad:tools")
     fun setting(default: String, more: String = "\"type\":\"switch\"") = manifestError(manifest(""""tools":[${entry.dropLast(1)},"settings":[{"key":"project","name":"P",$more,"default":$default}]}]"""))
     eq("program: konfigurację projektu włącza tylko użytkownik", listOf(setting("true"), setting("\"true\"", "\"type\":\"choice\",\"values\":[{\"id\":\"true\",\"name\":\"T\"}]"), setting("false")), listOf("manifest_bad:tools", "manifest_bad:tools", null))
