@@ -346,10 +346,9 @@ fun repoExtensions() {
         val path = dir.relativeTo(root).invariantSeparatorsPath; val n = "extensions/$path"
         val out = kotlin.io.path.createTempDirectory("extensions").toFile()
         try {
-            val zip = java.io.ByteArrayOutputStream()
-            listed[path]?.zip(zip) { url, _ -> java.io.File(root, java.net.URI(url).path.substringAfter("/extensions/")).readBytes() }
-                ?: com.code.ide.extension.ExtensionArchive.write(zip, com.code.ide.extension.ExtensionManifest.parse(java.io.File(dir, "manifest.json").readText())) { java.io.File(dir, it).inputStream() }
-            val c = com.code.ide.extension.ExtensionArchive.unpack(zip.toByteArray().inputStream(), java.io.File(out, "p"), env)
+            val c = com.code.ide.extension.ExtensionArchive.unpack(listed[path]?.entries { url, _ -> java.io.File(root, java.net.URI(url).path.substringAfter("/extensions/")).readBytes() }
+                ?: java.io.ByteArrayOutputStream().also { zip -> com.code.ide.extension.ExtensionArchive.write(zip, com.code.ide.extension.ExtensionManifest.parse(java.io.File(dir, "manifest.json").readText())) { java.io.File(dir, it).inputStream() } }
+                    .let { com.code.ide.extension.ExtensionArchive.zip(it.toByteArray().inputStream()) }, java.io.File(out, "p"), env)
             check("$n: bez błędnych elementów", c.problems.isEmpty()) { c.problems.mapValues { it.value.key }.toString() }
             eq("$n: brakujące składnie", c.requires, emptySet<String>())
             fun tree(f: java.io.File) = f.walk().filter { it.isFile && it.name != "pack.bin" && it.name != "LICENSE" }.associate { it.relativeTo(f).invariantSeparatorsPath to if (it.extension == "xml") events(it) else small(it) }
@@ -429,10 +428,9 @@ fun extensionCatalog() {
     fun entry(m: ByteArray) = PC.parse(org.json.JSONObject().put("extensions", org.json.JSONArray().put(org.json.JSONObject().put("name", "A").put("author", "Ola").put("path", "g/a b")
         .put("files", org.json.JSONObject().put("manifest.json", sum(m)).put("snippets/é 1.json", sum(body))))).toString(), at)!!.entries.single()
     fun built(m: ByteArray, other: ByteArray = body): Pair<List<String>, Map<String, String>> {
-        val urls = ArrayList<String>(); val out = java.io.ByteArrayOutputStream()
-        entry(m).zip(out) { url, max -> urls.add(url); check("repozytorium: limit pliku", max in 1..com.code.ide.extension.ExtensionArchive.MAX_FONT_BYTES); if (url.endsWith("/manifest.json")) m else other }
-        val z = java.util.zip.ZipInputStream(out.toByteArray().inputStream())
-        return urls to generateSequence { z.nextEntry }.associate { it.name to z.readBytes().toString(Charsets.UTF_8) }
+        val urls = ArrayList<String>(); val out = LinkedHashMap<String, String>()
+        entry(m).entries { url, max -> urls.add(url); check("repozytorium: limit pliku", max in 1..com.code.ide.extension.ExtensionArchive.MAX_FONT_BYTES); if (url.endsWith("/manifest.json")) m else other }.forEach { name, data -> out[name] = data.reader().readText() }
+        return urls to out
     }
     val (urls, files) = built(manifest)
     eq("repozytorium: adresy plików", urls.toSet(), setOf("https://e.pl/extensions/g/a%20b/manifest.json", "https://e.pl/extensions/g/a%20b/snippets/%C3%A9%201.json"))
@@ -457,8 +455,8 @@ fun extensionCatalog() {
     // PLUG-MIN: gotowa paczka zamiast listy plików
     fun packed(sum: String, data: ByteArray): Any {
         val e = PC.parse("{\"extensions\":[{\"name\":\"A\",\"author\":\"Ola\",\"path\":\"g/a\",\"pack\":\"$sum\"}]}", at)!!.entries.singleOrNull() ?: return "pominięty"
-        val got = java.io.ByteArrayOutputStream()
-        return try { e.zip(got) { url, _ -> check("paczka: adres", url == "https://e.pl/extensions/g/a/pack.bin"); data }; val z = java.util.zip.ZipInputStream(got.toByteArray().inputStream()); generateSequence { z.nextEntry }.map { it.name to z.readBytes().toString(Charsets.UTF_8) }.toList() } catch (x: com.code.ide.extension.ExtensionError) { x.key }
+        val got = ArrayList<Pair<String, String>>()
+        return try { e.entries { url, _ -> check("paczka: adres", url == "https://e.pl/extensions/g/a/pack.bin"); data }.forEach { name, b -> got.add(name to b.reader().readText()) }; got } catch (x: com.code.ide.extension.ExtensionError) { x.key }
     }
     fun deflated(b: ByteArray) = java.io.ByteArrayOutputStream().also { o -> java.util.zip.DeflaterOutputStream(o).use { it.write(b) } }.toByteArray()
     /** Paczka jak z sign.py; [skew] psuje przesunięcia, [length] – podana długość zamiast prawdziwej. */

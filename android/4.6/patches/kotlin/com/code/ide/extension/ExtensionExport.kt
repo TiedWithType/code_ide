@@ -103,7 +103,7 @@ object ExtensionExport {
         try {
             zip.outputStream().buffered().use { out -> ExtensionArchive.write(out, built.manifest) { built.files.getValue(it)() } }
             probe.deleteRecursively()
-            zip.inputStream().buffered().use { ExtensionArchive.unpack(it, probe, env).problems.values.firstOrNull()?.let { e -> throw e } }
+            zip.inputStream().buffered().use { ExtensionArchive.unpack(ExtensionArchive.zip(it), probe, env).problems.values.firstOrNull()?.let { e -> throw e } }
             done = true
         } finally {
             probe.deleteRecursively()

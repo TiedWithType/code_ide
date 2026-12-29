@@ -357,13 +357,14 @@ def launcher(R):
     assert 'android:extractNativeLibs="true"' in rd(R/'AndroidManifest.xml'), 'manifest: extractNativeLibs'
 
 
-def results_activity(R):
-    """FIND-DIR, PROJECT-PROBLEMS, TRASH: ekrany wyników i kosza; atrybuty jak przy oknie plików (FileActivity)."""
-    f = R/'AndroidManifest.xml'; s = rd(f); files = 'com.code.ide.files.FileActivity'
-    row = re.search(r'[ \t]*<activity [^>]*' + re.escape(files) + r'"[^>]*/>\n', s)
-    assert row and 'ResultsActivity' not in s, 'manifest: ekran wyników'
-    new = [row[0].replace(files, 'com.code.ide.files.' + n) for n in ('ResultsActivity', 'TrashActivity')]
-    wr(f, s.replace(row[0], row[0] + ''.join(new)))
+def activities(R):
+    """Nowe ekrany w manifeście, z atrybutami podobnego: wyniki i kosz (FIND-DIR, PROJECT-PROBLEMS, TRASH) jak okno plików, repozytoria jak przeglądarka rozszerzeń."""
+    f = R/'AndroidManifest.xml'; s = rd(f)
+    for like, names in (('files.FileActivity', ('files.ResultsActivity', 'files.TrashActivity')), ('extension.ExtensionCatalogActivity', ('extension.ExtensionReposActivity',))):
+        row = re.search(r'[ \t]*<activity [^>]*"com\.code\.ide\.' + re.escape(like) + r'"[^>]*/>\n', s)
+        assert row and not any(n in s for n in names), 'manifest: ' + like
+        s = s.replace(row[0], row[0] + ''.join(row[0].replace(like, n) for n in names))
+    wr(f, s)
 
 
 def main(root, patch):
@@ -381,7 +382,7 @@ def main(root, patch):
     assert all(rd(f) == text for f, text in help_version().items()), 'numer wersji w Pomocy: apply.py --help-version'
     if branch := os.environ.get('CODE_IDE_BRANCH'): wr(R/'assets'/ASSETS['branch'], branch)   # TEST-CATALOG: tylko build testowy (build.sh)
     launcher(R)
-    results_activity(R)
+    activities(R)
     print('zastosowano')
 
 

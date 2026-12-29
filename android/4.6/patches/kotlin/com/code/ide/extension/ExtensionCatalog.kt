@@ -9,14 +9,11 @@ import org.json.JSONException
 import org.json.JSONObject
 import org.json.JSONTokener
 import java.io.DataInputStream
-import java.io.OutputStream
+import java.io.InputStream
 import java.net.URI
 import java.net.URISyntaxException
 import java.util.Locale
-import java.util.zip.Deflater
 import java.util.zip.InflaterInputStream
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 
 /**
  * Spis rozszerzeń repozytorium: `extensions/files.json` = `{"name", "description", "signature", "serial", "extensions": [{"name", "author", "version", "description",
@@ -49,38 +46,34 @@ class ExtensionCatalog(val address: String, val name: String, val entries: List<
         }
 
         /**
-         * Składa ZIP dla [ExtensionArchive] z plików podanych przez [read] (adres, limit bajtów); każdy musi mieć SHA-256 ze spisu.
+         * Wpisy dla [ExtensionArchive] z plików podanych przez [read] (adres, limit bajtów); każdy musi mieć SHA-256 ze spisu.
          * Manifest bez autora dostaje autora ze spisu. Gdy jest [pack] – z jednego pack.bin.
          */
-        fun zip(out: OutputStream, read: (String, Long) -> ByteArray) {
+        fun entries(read: (String, Long) -> ByteArray) = ExtensionArchive.Entries { entry ->
             if (pack.isNotEmpty()) {
                 val data = read("$url/$PACK", ExtensionArchive.MAX_ZIP)
                 if (ExtensionCert.sha256(data) != pack) throw ExtensionError("checksum", PACK)
-                return unpack(data, out)
+                return@Entries unpack(data, entry)
             }
-            val zip = ZipOutputStream(out)
             var left = ExtensionArchive.MAX_ZIP
             for ((path, sha) in files) {
                 var data = read(resolve("$url/", path)!!, minOf(left, ExtensionArchive.maxBytes(path).toLong()))
                 left -= data.size
                 if (ExtensionCert.sha256(data) != sha) throw ExtensionError("checksum", path)
                 if (path == MANIFEST) data = withAuthor(data)
-                zip.putNextEntry(ZipEntry(path)); zip.write(data); zip.closeEntry()
+                entry(path, data.inputStream())
             }
-            zip.finish()
         }
 
         /**
          * pack.bin (sign.py): paczka [ModePack] skompresowana zlib w całości, składnie skompilowane ([CompiledXml]) – tu wracają do XML,
          * więc [ExtensionArchive] sprawdza je tak samo jak z ZIP-a. Podpis nie znaczy, że dane są poprawne: autorem może być każdy.
          */
-        private fun unpack(data: ByteArray, out: OutputStream) {
+        private fun unpack(data: ByteArray, entry: (String, InputStream) -> Unit) {
             fun <T> valid(read: () -> T): T = try { read() } catch (e: ExtensionError) { throw e } catch (e: Exception) { throw ExtensionError("pack_bad", PACK, e.message ?: "") }
             val input = DataInputStream(ExtensionArchive.Limited(InflaterInputStream(data.inputStream()), ExtensionArchive.MAX_UNPACKED, "unpacked").buffered())
             val entries = valid { ModePack.header(input, ExtensionArchive.MAX_ENTRIES) }
             entries.groupBy { it.first }.values.firstOrNull { it.size > 1 }?.let { throw ExtensionError("zip_duplicate", it[0].first) }
-            val zip = ZipOutputStream(out)
-            zip.setLevel(Deflater.BEST_SPEED)   // plik tymczasowy
             for ((name, length) in entries) {
                 val mode = name.startsWith("syntax/")
                 if (length > if (mode) CustomModes.MAX_BYTES else ExtensionArchive.maxBytes(name)) throw ExtensionError("limit", name, if (mode) "syntax_size" else "unpacked")
@@ -88,9 +81,8 @@ class ExtensionCatalog(val address: String, val name: String, val entries: List<
                     val raw = ByteArray(length).also { input.readFully(it) }
                     if (mode && CompiledXml.isCompiled(raw.inputStream().buffered())) CompiledXml.text(raw.inputStream(), CustomModes.MAX_BYTES).toByteArray() else raw
                 }
-                zip.putNextEntry(ZipEntry(name)); zip.write(b); zip.closeEntry()
+                entry(name, b.inputStream())
             }
-            zip.finish()
         }
 
         private fun withAuthor(manifest: ByteArray): ByteArray {

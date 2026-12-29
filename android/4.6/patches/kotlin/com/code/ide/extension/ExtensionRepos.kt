@@ -208,17 +208,12 @@ object ExtensionRepos {
         }, "ExtensionCatalogs").start()
     }
 
-    /** Pliki rozszerzenia zgodne z podpisanym spisem, złożone w ZIP [out] (wątek w tle); rzuca [ExtensionError]. */
-    fun download(e: ExtensionCatalog.Entry, out: File, cancelled: () -> Boolean) {
-        try {
-            out.outputStream().use { o -> e.zip(o) { address, max ->
-                try { get(address, max, cancelled) ?: throw IOException("404") }
-                catch (x: Https.TooLarge) { throw ExtensionError("limit", detail = "zip") } catch (x: IOException) {
-                    AppLog.w("CodeIDE", "pobieranie rozszerzenia", x)
-                    throw ExtensionError("download")
-                }
-            } }
-        } catch (x: ExtensionError) { throw x }   // suma, limit, sieć – z własnym powodem; reszta to zapis pliku
-        catch (x: IOException) { AppLog.w("CodeIDE", "pobieranie rozszerzenia", x); throw ExtensionError("save") }
+    /** Pliki rozszerzenia zgodne z podpisanym spisem, pobierane w trakcie czytania (wątek w tle); rzuca [ExtensionError]. */
+    fun download(e: ExtensionCatalog.Entry, cancelled: () -> Boolean) = e.entries { address, max ->
+        try { get(address, max, cancelled) ?: throw IOException("404") }
+        catch (x: Https.TooLarge) { throw ExtensionError("limit", detail = "zip") } catch (x: IOException) {
+            AppLog.w("CodeIDE", "pobieranie rozszerzenia", x)
+            throw ExtensionError("download")
+        }
     }
 }

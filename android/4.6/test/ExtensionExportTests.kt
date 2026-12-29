@@ -34,7 +34,7 @@ fun extensionExport() {
         fun roundTrip(built: ExtensionExport.Built): ExtensionContent {
             ExtensionExport.write(built, zip, env)
             dir.deleteRecursively()
-            return zip.inputStream().use { ExtensionArchive.unpack(it, dir, env) }
+            return zip.inputStream().use { ExtensionArchive.unpack(ExtensionArchive.zip(it), dir, env) }
         }
         fun error(run: () -> Unit): String = try { run(); "brak" } catch (e: ExtensionError) { listOf(e.key, e.detail).filter { it.isNotEmpty() }.joinToString(":") }
         fun themeIn(c: ExtensionContent, key: String) = ThemeJson.parse(File(dir, "themes/" + c.manifest.themes[key]).readText())!!

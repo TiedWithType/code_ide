@@ -12,6 +12,7 @@ import org.xml.sax.InputSource
 import org.xml.sax.helpers.DefaultHandler
 import java.io.File
 import java.io.FilterInputStream
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.io.StringReader
@@ -62,6 +63,9 @@ class ExtensionContent(
 }
 
 object ExtensionArchive {
+    /** Wpisy paczki po kolei: nazwa i treść, którą można czytać tylko w trakcie wywołania. */
+    fun interface Entries { fun forEach(entry: (String, InputStream) -> Unit) }
+
     const val MAX_ZIP = 32L shl 20
     const val MAX_UNPACKED = 64L shl 20
     const val MAX_ENTRIES = 500
@@ -81,11 +85,11 @@ object ExtensionArchive {
     fun maxBytes(path: String): Int = if (path.startsWith("tools/")) MAX_TOOL_BYTES else MAX_FONT_BYTES
 
     /** Rozpakowuje do pustego [dir] tylko pliki z manifestu i waliduje całość; po błędzie [dir] nie istnieje. */
-    fun unpack(zip: InputStream, dir: File, env: ExtensionEnv): ExtensionContent {
+    fun unpack(entries: Entries, dir: File, env: ExtensionEnv): ExtensionContent {
         require(dir.list().isNullOrEmpty()) { "dir: $dir" }   // po błędzie kasujemy całość, więc nie może tam być nic cudzego
         var done = false
         try {
-            extract(zip, dir)
+            extract(entries, dir)
             return check(dir, env).also { done = true }
         } catch (e: ExtensionError) {
             throw e
@@ -105,46 +109,53 @@ object ExtensionArchive {
         override fun skip(n: Long): Long = super.skip(n).also { count(it) }
     }
 
+    /** Wpisy ZIP-a; katalogi mają nazwę zakończoną ukośnikiem. */
+    fun zip(input: InputStream) = Entries { entry ->
+        val source = Limited(input, MAX_ZIP, "zip")
+        val zip = ZipInputStream(source)
+        while (true) entry((zip.nextEntry ?: break).name, zip)
+        val rest = ByteArray(16 * 1024)
+        while (source.read(rest) >= 0) {}   // katalog centralny też liczy się do rozmiaru ZIP-a
+    }
+
+    /** Brak miejsca to co innego niż zły plik ([unpack] zgłasza go jako `zip_bad`). */
+    private fun <T> saving(work: () -> T): T = try { work() } catch (e: IOException) { throw ExtensionError("save") }
+
     /**
      * Manifest może być ostatnim wpisem, więc kandydaci trafiają najpierw do [STAGING] pod numerami
      * (nazwa z ZIP-a nigdy nie jest ścieżką na dysku), a potem pod nazwy z manifestu.
      */
-    private fun extract(zip: InputStream, dir: File) {
+    private fun extract(entries: Entries, dir: File) {
         val staging = File(dir, STAGING)
         if (!staging.mkdirs()) throw ExtensionError("zip_bad", detail = "mkdir")
         val candidates = LinkedHashMap<String, File>()
         val names = HashSet<String>()
         val top = HashSet<String>()
         var unpacked = 0L
-        val source = Limited(zip, MAX_ZIP, "zip")
-        val input = ZipInputStream(source)
         val buffer = ByteArray(16 * 1024)
-        while (true) {
-            val entry = input.nextEntry ?: break
-            val name = entry.name
+        entries.forEach { name, input ->
             if (names.size >= MAX_ENTRIES) throw ExtensionError("limit", detail = "entries")
             val parts = name.split('/')
             if (name.startsWith("/") || '\\' in name || ".." in parts) throw ExtensionError("zip_path", name)
             if (!names.add(name.lowercase(Locale.ROOT))) throw ExtensionError("zip_duplicate", name)
             val junk = parts[0] == "__MACOSX" || parts.last() == ".DS_Store"
             if (!junk) top.add(parts[0])
-            val keep = !junk && !entry.isDirectory && parts.size <= 3 &&
+            val keep = !junk && !name.endsWith('/') && parts.size <= 3 &&
                 (parts.last().equals(MANIFEST, ignoreCase = true) && parts.size <= 2 ||
                     parts.size >= 2 && parts[parts.size - 2].lowercase(Locale.ROOT) in ExtensionCatalog.TYPES)
             val target = if (keep) File(staging, candidates.size.toString()).also { candidates[name] = it } else null
-            val out = target?.outputStream()
+            val out = target?.let { saving { it.outputStream() } }
             out.use {
                 while (true) {
                     val n = input.read(buffer)
                     if (n < 0) break
                     unpacked += n
                     if (unpacked > MAX_UNPACKED) throw ExtensionError("limit", detail = "unpacked")
-                    out?.write(buffer, 0, n)
+                    if (out != null) saving { out.write(buffer, 0, n) }
                 }
             }
         }
         if (names.isEmpty()) throw ExtensionError("zip_bad")
-        while (source.read(buffer) >= 0) {}   // katalog centralny też liczy się do rozmiaru ZIP-a
 
         fun find(path: String): File? = candidates[path] ?: candidates.entries.singleOrNull { it.key.equals(path, ignoreCase = true) }?.value
         var root = ""
@@ -154,10 +165,10 @@ object ExtensionArchive {
             manifest = find(root + MANIFEST) ?: throw ExtensionError("manifest_missing")
         }
         val files = ExtensionManifest.parse(text(manifest, MAX_MANIFEST, "manifest", MANIFEST)).files()
-        manifest.copyTo(File(dir, MANIFEST))
+        saving { manifest.copyTo(File(dir, MANIFEST)) }
         for (path in files) {
             val from = find(root + path) ?: continue   // brak zgłosi [check]
-            from.copyTo(File(dir, path))
+            saving { from.copyTo(File(dir, path)) }
         }
         staging.deleteRecursively()
     }

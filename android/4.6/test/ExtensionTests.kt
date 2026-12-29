@@ -55,7 +55,7 @@ private fun env(others: Map<String, String> = emptyMap(), reserved: Set<String> 
 private class Box {
     val work: File = kotlin.io.path.createTempDirectory("extension").toFile()
     val dir = File(work, "p")
-    fun unpack(bytes: ByteArray, e: ExtensionEnv = env()): ExtensionContent = ExtensionArchive.unpack(ByteArrayInputStream(bytes), dir, e)
+    fun unpack(bytes: ByteArray, e: ExtensionEnv = env()): ExtensionContent = ExtensionArchive.unpack(ExtensionArchive.zip(ByteArrayInputStream(bytes)), dir, e)
     fun tree() = dir.walkTopDown().filter { it.isFile }.map { it.relativeTo(dir).invariantSeparatorsPath }.toSortedSet()
 }
 
@@ -446,7 +446,7 @@ private fun archiveTests() {
     fails("PLUG: ZIP za duży", "limit", zipBytes(listOf("x" to noise)), detail = "zip")
     val box = Box()
     val broken = object : java.io.InputStream() { override fun read(): Int = throw java.io.IOException("urwane") }
-    eq("PLUG: błąd odczytu", try { ExtensionArchive.unpack(broken, box.dir, env()); null } catch (x: ExtensionError) { x.key }, "zip_bad")
+    eq("PLUG: błąd odczytu", try { ExtensionArchive.unpack(ExtensionArchive.zip(broken), box.dir, env()); null } catch (x: ExtensionError) { x.key }, "zip_bad")
     check("PLUG: błąd odczytu – nic nie zostaje", box.work.list()!!.isEmpty())
     box.dir.mkdirs(); File(box.dir, "moje.txt").writeText("x")
     check("PLUG: niepusty katalog nietknięty", try { box.unpack(demo()); false } catch (x: IllegalArgumentException) { File(box.dir, "moje.txt").isFile })

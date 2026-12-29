@@ -25,7 +25,6 @@ import com.code.ide.ui.ListRows
 import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
 import com.code.ide.util.CustomFonts
-import com.code.ide.util.FontUtils
 import com.code.ide.util.Prefs
 import java.io.File
 import java.io.IOException

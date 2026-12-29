@@ -7,6 +7,9 @@ object ExtensionGraph {
 
     class Node(val id: String, val enabled: Boolean, val provides: Set<String>, val requires: Set<String>)
 
+    fun node(c: ExtensionContent, enabled: Boolean) =
+        Node(c.manifest.id, enabled, c.modes.keys + key(c.manifest.id), c.requires + c.manifest.needs.map { key(it.id) })
+
     /**
      * Włączone węzły, które muszą się wyłączyć → czego im brakuje. Zaczynamy od wszystkich włączonych i odejmujemy
      * (największy punkt stały), dzięki czemu cykl A↔B z oboma obecnymi działa.
@@ -22,7 +25,7 @@ object ExtensionGraph {
         }
     }
 
-    /** Działające teraz węzły, które wyłączy usunięcie albo wyłączenie [id] (także pośrednio). */
-    fun dependents(nodes: List<Node>, builtin: Set<String>, id: String): Set<String> =
-        missing(nodes.filter { it.id != id }, builtin).keys - missing(nodes, builtin).keys - id
+    /** Działające teraz węzły, które wyłączy (także pośrednio) zastąpienie [id] przez [next]; null – usunięcie albo wyłączenie. */
+    fun dependents(nodes: List<Node>, builtin: Set<String>, id: String, next: (Node) -> Node? = { null }): Set<String> =
+        missing(nodes.mapNotNull { if (it.id == id) next(it) else it }, builtin).keys - missing(nodes, builtin).keys - id
 }
