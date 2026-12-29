@@ -6,53 +6,5 @@
  "step_12": {
   "desc": "SIZE: R8 bez -dontobfuscate (ok. 10 KB mniej; audyt 4.4) – potrzebna mapa przy wydaniu, reguły dla metod wołanych z JS i pełny test na telefonie; najwcześniej 4.5",
   "done": false
- },
- "step_13": {
-  "desc": "EXT-ID – unikalne id rozszerzeń i zależności po id (requires): bez zależności rozszerzenie nie jest pobierane ani włączane; wyłączenie zależności wyłącza zależne; bloki kodu działają bez Emmeta, więc Snippet Library trzeba podzielić albo zależność dotyczyć tylko snippetów Emmet",
-  "done": false,
-  "release": "4.5",
-  "source": "owner 2026-12-29"
- },
- "step_14": {
-  "desc": "SPLIT-EMMET – emmet.js (ok. 30 kB w APK) jako podpisane rozszerzenie: ładowanie jak dziś (leniwie, WebView), SHA-256 z podpisanego files.json, wersja API mostu; obcy import nie może podmienić silnika; aktualizacja z 4.4 proponuje pobranie",
-  "done": false,
-  "release": "4.5",
-  "source": "owner 2026-12-29"
- },
- "step_15": {
-  "desc": "SPLIT-HELP – help.bin (ok. 21 kB) jako rozszerzenie; do ustalenia, co widać bez sieci przed pobraniem",
-  "done": false,
-  "release": "4.5",
-  "source": "owner 2026-12-29"
- },
- "step_16": {
-  "desc": "SPLIT-FONT – fantasque-mono.ttf (ok. 35 kB) poza APK: wersja Nerd Fonts (FantasqueSansMono) w Nerd Fonts Pack; zapisane ustawienie Fantasque przechodzi na nią albo na czcionkę systemową",
-  "done": false,
-  "release": "4.5",
-  "source": "owner 2026-12-29"
- },
- "step_17": {
-  "desc": "THEMES – w APK zostaje Tokyo Night; Material You, Material Design, Catppuccin Mocha i One Dark do Theme Collection; Embedded Themes znika (zapisane wybory motywu i czcionek zachować)",
-  "done": false,
-  "release": "4.5",
-  "source": "owner 2026-12-29"
- },
- "step_18": {
-  "desc": "FONTS – Embedded Fonts (DM Mono, Space Mono) do Google Fonts Pack; w paczce tylko czcionki do edytora (stałoszerokie)",
-  "done": false,
-  "release": "4.5",
-  "source": "owner 2026-12-29"
- },
- "step_19": {
-  "desc": "EXT-VER – wersja wszystkich rozszerzeń co najmniej 2.0",
-  "done": false,
-  "release": "4.5",
-  "source": "owner 2026-12-29"
- },
- "step_20": {
-  "desc": "WELCOME – początkowy komunikat: Code IDE opiera się na rozszerzeniach i warto do nich zajrzeć (z przyciskiem otwierającym katalog)",
-  "done": false,
-  "release": "4.5",
-  "source": "owner 2026-12-29"
  }
 }
