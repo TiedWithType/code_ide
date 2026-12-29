@@ -1,7 +1,7 @@
 {
  "last_commit": "a9f5603",
  "current_commit": "",
- "progress": 22,
+ "progress": 20,
  "step_1": {
   "desc": "EXT-ID – unikalne id rozszerzeń i zależności po id (requires): bez zależności rozszerzenie nie jest pobierane ani włączane; wyłączenie zależności wyłącza zależne; bloki kodu działają bez Emmeta, więc Snippet Library trzeba podzielić albo zależność dotyczyć tylko snippetów Emmet Zgoda 2026-12-29: Snippet Library podzielona, tylko część Emmet zależy od Emmeta.",
   "done": false,
@@ -55,5 +55,11 @@
   "done": true,
   "release": "4.5",
   "source": "owner 2026-12-29"
+ },
+ "step_10": {
+  "desc": "TEST-CATALOG – testowy APK 4.5 musi czytać podpisany spis rozszerzeń z gałęzi roboczej (na main są rozszerzenia sprzed 4.5, Bun bez skryptów zostanie odrzucony); APK wydania czyta main, a rozszerzenia trafiają tam razem z wydaniem",
+  "done": false,
+  "release": "4.5",
+  "source": "BUN-EXT 2026-12-29"
  }
 }
