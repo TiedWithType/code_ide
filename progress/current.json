@@ -1,7 +1,7 @@
 {
  "last_commit": "a9f5603",
  "current_commit": "",
- "progress": 90,
+ "progress": 100,
  "step_1": {
   "desc": "EXT-ID – id rozszerzenia z autora i nazwy (jest unikalne, bez zmian w zapisanych ustawieniach), zależności po id (`requires` w manifeście i spisie): bez działającej zależności rozszerzenie nie jest pobierane, instalowane ani włączane; wyłączenie zależności wyłącza zależne.",
   "done": true,
@@ -64,7 +64,7 @@
  },
  "step_11": {
   "desc": "TEST – testowy APK, punkty 4.5 w DEVICE_TESTS.psv (chmura Revyl i telefon właściciela), poprawki",
-  "done": false,
+  "done": true,
   "release": "4.5",
   "source": "owner 2026-12-29"
  }
