@@ -164,6 +164,18 @@ def signed(data, sig):
         (t / 'sig').write_bytes(sig); (t / 'data').write_bytes(data)
         return openssl('dgst', '-sha256', '-verify', t / 'pub', '-signature', t / 'sig', t / 'data').returncode == 0
 
+def check_requires(found):
+    """Required extensions by the authors of this repository exist here, and none needs itself (also through others): it could never be installed."""
+    key = lambda e: (e['author'].strip().lower(), e['name'].strip().lower())
+    needs = {key(e): [key(r) for r in e.get('requires', [])] for e in found}
+    authors = {a for a, _ in needs}
+    for e in found:
+        todo, seen = [*needs[key(e)]], set()
+        for k in todo:
+            if k not in needs and k[0] in authors: sys.exit(f'{e["path"]}/manifest.json: required extension not found: {k[1]}')
+            if k == key(e): sys.exit(f'{e["path"]}/manifest.json: the extension requires itself')
+            if k not in seen: seen.add(k); todo += needs.get(k, [])
+
 def main():
     if cert := secret('CODE_IDE_CERT', 'CERTIFICATE'):
         if '--check' not in sys.argv: CERT.write_bytes(cert)
@@ -181,6 +193,9 @@ def main():
         if key in seen: sys.exit(f'{path}: same name and author as {seen[key]}')
         seen[key] = path
         if m.get('description'): e['description'] = m['description']
+        if m.get('requires'):
+            try: e['requires'] = [{'name': r['name'], 'author': r.get('author') or e['author']} for r in m['requires']]
+            except (KeyError, TypeError, AttributeError): sys.exit(f'{path}/manifest.json: every item of "requires" needs "name"')
         e.update(types=[k for k in KINDS if m.get(k)], path=path)
         names = [MANIFEST, *sorted(set(files(m)))]
         for f in names:
@@ -188,6 +203,7 @@ def main():
         data = pack(d, names, m, e['author'])
         e.update(pack=hashlib.sha256(data).hexdigest(), size=len(data) + sum(t["program"]["size"] for t in m.get("tools") or [] if t.get("program")))   # a program is downloaded with the extension
         found.append(e)
+    check_requires(found)
     found.sort(key=lambda e: e['name'].lower())
     out = {k: config[k] for k in ('name', 'description', 'signature') if config.get(k)}
     def content(serial):   # 'plugins': the same list under its old name, for the app up to 3.5.0 (which has no tools)

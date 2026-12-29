@@ -1,7 +1,10 @@
 package com.code.ide.extension
 
-/** Zależności między rozszerzeniami: kto dostarcza i czego wymaga (nazwy trybów składni). */
+/** Zależności między rozszerzeniami: kto dostarcza i czego wymaga (nazwy trybów składni i [key] rozszerzeń z pola `requires`). */
 object ExtensionGraph {
+    /** Rozszerzenie [id] jako wymaganie; nazwa trybu nie zaczyna się od `@`. */
+    fun key(id: String) = "@$id"
+
     class Node(val id: String, val enabled: Boolean, val provides: Set<String>, val requires: Set<String>)
 
     /**

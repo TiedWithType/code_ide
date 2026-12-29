@@ -198,6 +198,21 @@ fun extensionStore() {
         store.setEnabled(pc, false)
         install(extension("ModA", "2", "syntax/moda.xml" to mode(), fields = """"syntax":[{"name":"Mod A","source":"moda.xml"}]"""))
         eq("zależności: powrót włącza tylko te, których nie wyłączono ręcznie", listOf(pb, pc).map { store.find(it)?.active }, listOf(true, false))
+        // EXT-ID: zależności po id (autor i nazwa)
+        val body = arrayOf("snippets/s.json" to "{\"snippets\":{\"html\":{\"q\":\"p\"}}}"); val list = """"snippets":[{"source":"s.json"}]"""
+        fun need(name: String, vararg on: String) = extension(name, files = body, fields = list + ""","requires":[${on.joinToString { "{\"name\":\"$it\"}" }}]""")
+        fun refused(zip: ByteArray) = try { store.cancel(store.stage(zip.inputStream(), own)); "" } catch (e: ExtensionError) { e.key + " " + e.detail }
+        eq("EXT-ID: bez zależności nie ma instalacji", refused(need("Need2", "Need1")), "requires Need1")
+        val n1 = install(extension("Need1", files = body, fields = list)); val n2 = install(need("Need2", "need1")); val n3 = install(need("Need3", "Need2"))
+        eq("EXT-ID: działają i zapisane w manifeście", listOf(n1, n2, n3).map { open().find(it)?.active } to open().find(n2)?.manifest?.needs?.map { it.id }, listOf(true, true, true) to listOf(n1))
+        eq("EXT-ID: kto się wyłączy", store.dependents(n1).map { it.id }.toSet(), setOf(n2, n3))
+        store.setEnabled(n1, false)
+        eq("EXT-ID: wyłączenie zależności", listOf(n2, n3).map { store.find(it)!!.run { active to lacks } }, listOf(false to (listOf("need1") to emptySet<String>()), false to (listOf("Need2") to emptySet())))
+        eq("EXT-ID: wyłączona zależność nie wystarcza", refused(need("Need4", "Need1")), "requires Need1")
+        store.setEnabled(n1, true)
+        eq("EXT-ID: włączenie przywraca zależne", listOf(n2, n3).map { store.find(it)?.active }, listOf(true, true))
+        eq("EXT-ID: samo siebie", refused(need("Need5", "NEED5")), "manifest_bad requires")
+        listOf(n1, n2, n3).forEach { store.remove(it) }
         install(extension("ModA", "3", "syntax/moda.xml" to mode(), fields = """"syntax":[{"name":"Mod A","source":"moda.xml"}]"""))
         check("składnia: aktualizacja nie koliduje sama ze sobą", store.find(pa)?.manifest?.version == "3") { "wersja" }
         val taken = try { store.stage(extension("Inny", files = arrayOf("syntax/moda.xml" to mode()), fields = """"syntax":[{"name":"X","source":"moda.xml"}]""").inputStream(), own); null } catch (e: ExtensionError) { e }

@@ -149,6 +149,8 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
     private fun details(r: ExtensionCatalog, e: ExtensionCatalog.Entry) {
         val own = Extensions.store(this).find(e.id)
         val installed = own?.manifest?.version
+        val lacking = Extensions.store(this).lacking(e.needs)
+        val here = Extensions.store(this).list().mapTo(HashSet()) { it.id }   // zainstalowane, więc wystarczy włączyć
         // nazwa jest w tytule; liczby elementów, konflikty i sama instalacja – w oknie po pobraniu
         val view = ListRows.dialog(this) {
             addView(ListRows.row(context, icon(e.types), e.version.ifEmpty { null }?.let { t("extensions_version", it) } ?: e.author,
@@ -157,14 +159,21 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
             if (e.description.isNotEmpty()) addView(ListRows.note(context, e.description))
             if (e.types.isNotEmpty()) addView(ListRows.header(context, t("extensions_contents")))
             for (k in ExtensionCatalog.TYPES) if (k in e.types) addView(ListRows.row(context, typeIcon(k), t("extensions_$k"), null).view)
+            if (e.needs.isNotEmpty()) addView(ListRows.header(context, t("extensions_requires")))
+            for (n in e.needs) addView(ListRows.row(context, "extension", n.name, if (n in lacking) t(if (n.id in here) "catalog_need_off" else "catalog_need_missing") else null).view)
             addView(ListRows.header(context, t("catalog_from")))
             addView(ListRows.row(context, "cloud", r.title(r.address == ExtensionCatalog.DEFAULT), ExtensionCatalog.label(r.address)).view)
             if (r.address != ExtensionCatalog.DEFAULT) addView(ListRows.note(context, t("catalog_foreign")))
         }
         val b = AppUi.title(AlertDialog.Builder(this), e.name).setView(view).setNegativeButton(t("generic_cancel"), null)
         // bez wersji w spisie nie wiadomo, czy jest nowsza – można pobrać ponownie
-        if (own == null || e.version.isEmpty() || e.updates(own.newer))
-            b.setPositiveButton(t(if (e.updates(own?.newer)) "catalog_download_update" else "catalog_download")) { _, _ -> download(r, e) }
+        if (own == null || e.version.isEmpty() || e.updates(own.newer)) when (val n = lacking.firstOrNull()) {
+            null -> b.setPositiveButton(t(if (e.updates(own?.newer)) "catalog_download_update" else "catalog_download")) { _, _ -> download(r, e) }
+            // EXT-ID: najpierw zależność – ze spisu tego samego repozytorium, a gdy jej tam nie ma, z dowolnego włączonego
+            else -> if (n.id in here) b.setPositiveButton(t("catalog_need_open", n.name)) { _, _ -> startActivity(Intent(this, ExtensionsActivity::class.java)) }   // lista z przełącznikami
+                else ExtensionRepos.entries(this, listOf(r.address) + ExtensionRepos.enabled(this)).firstOrNull { it.second.id == n.id }
+                    ?.let { (from, need) -> b.setPositiveButton(t("catalog_need_open", n.name)) { _, _ -> details(from, need) } }
+        }
         ask(b)
     }
 

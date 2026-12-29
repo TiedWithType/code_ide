@@ -43,7 +43,7 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
         val active: Boolean get() = enabled && missing.isEmpty()
     }
 
-    /** [missing] – tryby składni, których brakuje (rozszerzenie włączone, ale nieczynne); [snippets] – oryginał z rozszerzenia. */
+    /** [missing] – czego brakuje ([lacks]; rozszerzenie włączone, ale nieczynne); [snippets] – oryginał z rozszerzenia. */
     class Extension(val content: ExtensionContent, val state: State, missing: Set<String>, val snippets: SnippetData, val open: (String) -> InputStream,
                  /** katalog z plikami; null – rozszerzenie z APK */ val dir: File? = null) {
         val manifest get() = content.manifest
@@ -51,6 +51,8 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
         /** rozszerzenie z APK: wersja jak w aplikacji, aktualizowany razem z nią */
         val flags = Flags(dir == null, state.enabled, missing, content.manifest.canDisable, dir != null && content.manifest.canRemove, content.types)
         val active get() = flags.active
+        /** Czego brakuje: nazwy rozszerzeń i trybów składni. */
+        val lacks get() = lacks(manifest, flags.missing)
 
         /** Skrypty programu [tool] na dysku; puste – instalacja sprzed 4.5 albo plik zniknął. */
         fun scripts(tool: ExtensionTool): List<File> = dir?.let { scripts(it, tool) }.orEmpty()
@@ -162,10 +164,12 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
         return list().filter { it.id in ids }
     }
 
-    /** Tryby, których będzie brakować instalowanemu rozszerzeniu (zainstaluje się, ale nieczynny). */
-    fun missing(staged: Staged): Set<String> {
-        val id = staged.content.manifest.id
-        return ExtensionGraph.missing(list().filter { it.id != id }.map { node(it.content, it.state.enabled) } + node(staged.content, true), env.builtinModes)[id].orEmpty()
+    /** Tryby, których będzie brakować instalowanemu rozszerzeniu (zainstaluje się, ale nieczynne). */
+    fun missing(staged: Staged): Set<String> = lacks(staged.content.manifest, missing(staged.content)).second
+
+    private fun missing(c: ExtensionContent): Set<String> {
+        val id = c.manifest.id
+        return ExtensionGraph.missing(list().filter { it.id != id }.map { node(it.content, it.state.enabled) } + node(c, true), env.builtinModes)[id].orEmpty()
     }
 
     /** Działające rozszerzenia, które wyłączy aktualizacja (nowa wersja nie ma już trybu, z którego korzystają). */
@@ -177,7 +181,11 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
         return list().filter { it.id in ids }
     }
 
-    private fun node(c: ExtensionContent, enabled: Boolean) = ExtensionGraph.Node(c.manifest.id, enabled, c.modes.keys, c.requires)
+    private fun node(c: ExtensionContent, enabled: Boolean) = ExtensionGraph.Node(c.manifest.id, enabled, c.modes.keys + ExtensionGraph.key(c.manifest.id),
+        c.requires + c.manifest.needs.map { ExtensionGraph.key(it.id) })
+
+    /** EXT-ID: zależności, które nie działają (nie ma ich, są wyłączone albo same czegoś nie mają); bez nich nie ma pobierania ani instalacji. */
+    fun lacking(needs: List<ExtensionManifest.Need>): List<ExtensionManifest.Need> = needs.filter { find(it.id)?.active != true }
 
     // --- instalacja ---------------------------------------------------------------------------------------------
 
@@ -191,6 +199,7 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
             val programs = content.manifest.tools.values.filter { it.program != null }
             if (!trusted && programs.isNotEmpty()) throw ExtensionError("program")
             if (programs.any { it.scripts.isEmpty() }) throw ExtensionError("manifest_bad", detail = "scripts")
+            lacking(content.manifest.needs).takeIf { it.isNotEmpty() }?.let { l -> throw ExtensionError("requires", detail = l.joinToString { it.name }) }
             val id = content.manifest.id
             val incoming = snippets(content.manifest) { File(File(dir, CONTENT), it).inputStream() }
             return Staged(dir, content, find(id), SnippetLayers(own, layers()).conflicts(incoming, except = id), trusted)
@@ -407,6 +416,12 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
             val keys = LinkedHashSet<Pair<String, String>>()
             for (d in listOf(a, b)) for ((mode, m) in d.snippets) m.keys.forEach { keys.add(mode to it) }
             return keys.count { (mode, k) -> val x = a[mode, k]; val y = b[mode, k]; x == null || y == null || !same(x, y) }
+        }
+
+        /** Brakujące wymagania → nazwy rozszerzeń i tryby składni. */
+        private fun lacks(m: ExtensionManifest, missing: Set<String>): Pair<List<String>, Set<String>> {
+            val needs = m.needs.filter { ExtensionGraph.key(it.id) in missing }
+            return needs.map { it.name } to missing - needs.map { ExtensionGraph.key(it.id) }.toSet()
         }
 
         private fun scripts(content: File, tool: ExtensionTool): List<File> = tool.scripts.map { File(content, "tools/$it") }.takeIf { all -> all.all { it.isFile } }.orEmpty()

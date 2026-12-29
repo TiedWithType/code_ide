@@ -34,7 +34,12 @@ class ExtensionManifest(
     val hidden: Set<String> = emptySet(),
     /** nazwa → narzędzie (formatowanie, sprawdzanie) */
     val tools: Map<String, ExtensionTool> = emptyMap(),
+    /** EXT-ID: rozszerzenia, bez których to się nie instaluje i nie działa */
+    val needs: List<Need> = emptyList(),
 ) {
+    /** Zależność z pola `requires`: nazwa i autor, z których powstaje [id] – jak w samym rozszerzeniu, więc nie da się podać id niezgodnego z nazwą. */
+    class Need(val name: String, val author: String) { val id: String = idOf(author, name) }
+
     /** Czcionki do wyboru wszędzie. */
     val publicFonts: Map<String, String> get() = fonts - hidden
 
@@ -54,12 +59,13 @@ class ExtensionManifest(
         val own = themeFonts.filter { (theme, font) -> theme in themes && "fonts/$font" !in skip }
         val fonts = map("fonts", fonts).filterKeys { it !in hidden || it in own.values }
         return ExtensionManifest(name, author, version, description, canRemove, canDisable, themes, fonts, map("syntax", syntax),
-            map("snippets", snippets), map("blocks", blocks), own, hidden intersect fonts.keys, map("tools", tools))
+            map("snippets", snippets), map("blocks", blocks), own, hidden intersect fonts.keys, map("tools", tools), needs)
     }
 
     fun toJson(): String {
         val o = JSONObject().put("name", name).put("author", author).put("version", version)
         if (description.isNotEmpty()) o.put("description", description)
+        if (needs.isNotEmpty()) o.put("requires", JSONArray(needs.map { JSONObject().put("name", it.name).put("author", it.author) }))
         if (!canRemove) o.put("canRemove", false)
         if (!canDisable) o.put("canDisable", false)
         for ((key, map) in listOf("themes" to themes, "fonts" to publicFonts, "syntax" to syntax, "snippets" to snippets, "blocks" to blocks))
@@ -78,6 +84,7 @@ class ExtensionManifest(
         internal const val MAX_NAME = 80
         internal const val MAX_VERSION = 20
         internal const val MAX_DESCRIPTION = 500
+        private const val MAX_NEEDS = 10
         private const val MAX_LABEL = 80
         private const val MAX_FILE_NAME = 100
 
@@ -143,6 +150,16 @@ class ExtensionManifest(
             return all.associateBy { it.name }.also { if (it.size != all.size) bad("tools") }
         }
 
+        /** Pole `requires` manifestu i wpisu w spisie: lista `{ "name", "author" }`; bez autora – [author] tego rozszerzenia ([name]). */
+        internal fun needs(o: JSONObject, name: String, author: String): List<Need> {
+            val a = if (o.isNull("requires")) return emptyList() else o.opt("requires") as? JSONArray ?: bad("requires")
+            if (a.length() > MAX_NEEDS) bad("requires")
+            return (0 until a.length()).map { i ->
+                val e = a.opt(i) as? JSONObject ?: bad("requires")
+                Need(clean(e.opt("name"), "requires", MAX_NAME), if (e.isNull("author")) author else clean(e.opt("author"), "requires", MAX_NAME))
+            }.distinctBy { it.id }.also { if (it.any { n -> n.id == idOf(author, name) }) bad("requires") }
+        }
+
         /** Wpis czcionki sprawdza [ExtensionArchive.check]. */
         private fun font(value: String) = GoogleFonts.entry(value.trim()) ?: fileName(value, "fonts", "ttf", "otf", "ttc")
 
@@ -181,7 +198,7 @@ class ExtensionManifest(
                 name, author, version, description, allowed("canRemove"), allowed("canDisable"), themes, fonts,
                 items(o, "syntax") { fileName(it, "syntax", "xml") },
                 items(o, "snippets", unnamed = true) { fileName(it, "snippets", "json") }, items(o, "blocks", unnamed = true) { fileName(it, "blocks", "json") },
-                themeFonts, hidden, tools(o),
+                themeFonts, hidden, tools(o), needs(o, name, author),
             )
             if (m.empty) throw ExtensionError("manifest_empty")
             return m

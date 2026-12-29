@@ -1,15 +1,15 @@
 {
  "last_commit": "a9f5603",
  "current_commit": "",
- "progress": 20,
+ "progress": 30,
  "step_1": {
-  "desc": "EXT-ID – unikalne id rozszerzeń i zależności po id (requires): bez zależności rozszerzenie nie jest pobierane ani włączane; wyłączenie zależności wyłącza zależne; bloki kodu działają bez Emmeta, więc Snippet Library trzeba podzielić albo zależność dotyczyć tylko snippetów Emmet Zgoda 2026-12-29: Snippet Library podzielona, tylko część Emmet zależy od Emmeta.",
-  "done": false,
+  "desc": "EXT-ID – id rozszerzenia z autora i nazwy (jest unikalne, bez zmian w zapisanych ustawieniach), zależności po id (`requires` w manifeście i spisie): bez działającej zależności rozszerzenie nie jest pobierane, instalowane ani włączane; wyłączenie zależności wyłącza zależne.",
+  "done": true,
   "release": "4.5",
   "source": "owner 2026-12-29"
  },
  "step_2": {
-  "desc": "SPLIT-EMMET – emmet.js (ok. 30 kB w APK) jako podpisane rozszerzenie: ładowanie jak dziś (leniwie, WebView), SHA-256 z podpisanego files.json, wersja API mostu; obcy import nie może podmienić silnika; aktualizacja z 4.4 proponuje pobranie",
+  "desc": "SPLIT-EMMET – emmet.js (ok. 30 kB w APK) jako podpisane rozszerzenie: ładowanie jak dziś (leniwie, WebView), SHA-256 z podpisanego files.json, wersja API mostu; obcy import nie może podmienić silnika; aktualizacja z 4.4 proponuje pobranie Snippet Library podzielona: część Emmet z `requires` na rozszerzenie Emmet, bloki kodu bez zależności (zgoda 2026-12-29).",
   "done": false,
   "release": "4.5",
   "source": "owner 2026-12-29"

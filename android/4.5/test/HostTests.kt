@@ -357,7 +357,7 @@ fun repoExtensions() {
             fun tree(f: java.io.File) = f.walk().filter { it.isFile && it.name != "pack.bin" && it.name != "LICENSE" }.associate { it.relativeTo(f).invariantSeparatorsPath to if (it.extension == "xml") events(it) else small(it) }
             check("$n: każdy plik w manifeście", tree(java.io.File(out, "p")).filterKeys { it != "manifest.json" } == tree(dir).filterKeys { it != "manifest.json" })
             listed[path]?.let { e ->
-                eq("$n: files.json = manifest", listOf(e.id, e.version, e.description), c.manifest.run { listOf(id, version, description) })
+                eq("$n: files.json = manifest", listOf(e.id, e.version, e.description, e.needs.map { it.id }), c.manifest.run { listOf(id, version, description, needs.map { it.id }) })
                 eq("$n: rodzaje", e.types, c.counts.filterValues { it > 0 }.keys)
             }
         } catch (e: com.code.ide.extension.ExtensionError) {
@@ -447,6 +447,9 @@ fun extensionCatalog() {
         {"name":"alfa","author":"OLA","path":"b",$sha},{"name":"Beta","path":"b",$sha},{"name":"Gamma","author":"Ola","path":"../g",$sha},7,null,
         {"name":"Delta","author":"Ola","path":"d","types":"themes",$sha}]}""", at)!!
     eq("repozytorium: wpisy", c.entries.map { it.name }, listOf("Alfa", "Delta"))
+    fun needs(r: String) = PC.parse("""{"extensions":[{"name":"A","author":"Ola","path":"a","requires":$r,$sha}]}""", at)!!.entries.map { e -> e.needs.map { it.name to it.author } }
+    eq("EXT-ID: zależności w spisie", needs("""[{"name":"B"},{"name":"Emmet","author":"Code IDE"}]"""), listOf(listOf("B" to "Ola", "Emmet" to "Code IDE")))
+    eq("EXT-ID: zły wpis zależności", listOf("7", "[7]", "[{}]", """[{"name":"a","author":"OLA"}]""").map { needs(it).size }, listOf(0, 0, 0, 0))
     eq("repozytorium: pominięte", c.skipped, 5)
     eq("repozytorium: opis i podpis", listOf(c.description, c.signature), listOf("Opis", "Ola"))
     val (a, d) = c.entries

@@ -64,6 +64,7 @@ tools/     *.js     (formatters and checkers, from Code IDE 4.2)
 | `name`, `author` | yes | text; together they identify the extension, so keep them unchanged in updates |
 | `version` | yes | e.g. `1.0`, `1.2.3`; a higher number is an update |
 | `description` | no | one sentence |
+| `requires` | no | extensions this one needs: `[ { "name": "Emmet", "author": "Code IDE" } ]`, up to 10; without `author` the same author is meant. From 4.5 the app does not download or install the extension until they are installed and turned on, and turning one off turns this one off too. Older versions ignore the field |
 | `themes`, `fonts`, `syntax`, `snippets`, `blocks`, `tools` | at least one | list of items: `name` shown in the app, `source` – file name in the folder of the same name |
 | `source` of a font | | file name, `@google/<Family>[:<weight 100–900>[:italic]]` from Google Fonts or `@nerdfonts/<Family>[:<weight>[:italic]]` from [Nerd Fonts](https://www.nerdfonts.com) |
 | `font` of a theme | no | the theme's own font, written like `source` of a font. Only this theme uses it; it is not on the font lists. Fonts for everyone go to `fonts` |
@@ -247,6 +248,7 @@ Najprościej: utwórz motywy, snippety i bloki w aplikacji, potem **Rozszerzenia
 | `name`, `author` | tak | tekst; razem identyfikują rozszerzenie, więc nie zmieniaj ich w aktualizacjach |
 | `version` | tak | np. `1.0`, `1.2.3`; wyższy numer to aktualizacja |
 | `description` | nie | jedno zdanie |
+| `requires` | nie | rozszerzenia, których to potrzebuje: `[ { "name": "Emmet", "author": "Code IDE" } ]`, do 10; bez `author` – ten sam autor. Od 4.5 aplikacja nie pobierze ani nie zainstaluje rozszerzenia, dopóki nie są zainstalowane i włączone, a wyłączenie któregoś wyłącza też to. Starsze wersje pomijają to pole |
 | `themes`, `fonts`, `syntax`, `snippets`, `blocks`, `tools` | co najmniej jedno | lista elementów: `name` – nazwa widoczna w aplikacji, `source` – nazwa pliku w folderze o tej samej nazwie |
 | `source` czcionki | | nazwa pliku, `@google/<Rodzina>[:<grubość 100–900>[:italic]]` z Google Fonts albo `@nerdfonts/<Rodzina>[:<grubość>[:italic]]` z [Nerd Fonts](https://www.nerdfonts.com) |
 | `font` motywu | nie | własna czcionka motywu, zapisana jak `source` czcionki. Używa jej tylko ten motyw i nie ma jej na listach czcionek. Czcionki dla wszystkich podaj w `fonts` |

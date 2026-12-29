@@ -69,7 +69,11 @@ class ExtensionsActivity : ExtensionInstallActivity() {
     }
 
     /** Dlaczego włączone rozszerzenie nie działa; null – działa albo wyłączony ręcznie. */
-    private fun reason(p: ExtensionStore.Extension): String? = p.flags.missing.takeIf { it.isNotEmpty() }?.let { t("extensions_missing", it.sorted().joinToString()) }
+    private fun reason(p: ExtensionStore.Extension): String? = p.lacks.let { (extensions, modes) -> when {
+        extensions.isNotEmpty() -> t("extensions_needs", extensions.joinToString())
+        modes.isNotEmpty() -> t("extensions_missing", modes.sorted().joinToString())
+        else -> null
+    } }
         ?: t("program_missing").takeIf { p.manifest.tools.values.any { it.program != null && (!p.complete || !Programs.ready(this, it.program)) } }
 
     /** Jedyne miejsce z przełącznikiem; rozszerzenie, którego nie da się wyłączyć, ma sam opis. */
@@ -118,6 +122,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
     private fun details(p: ExtensionStore.Extension) {
         val m = p.manifest
         row(icon(p.flags.types), t("extensions_version", m.version), m.author)
+        if (m.needs.isNotEmpty()) row("extension", t("extensions_requires"), m.needs.joinToString { it.name })
         if (p.complete) ExtensionRepos.updates(this)[p.id]?.let { row("update", t("catalog_update_to", it.version), t("catalog_update_open")) { ExtensionCatalogActivity.open(this, m.name) } }
         if (m.description.isNotEmpty()) list.addView(ListRows.note(this, m.description))
         reason(p)?.let { list.addView(ListRows.note(this, it)) }

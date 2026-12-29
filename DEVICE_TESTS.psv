@@ -2,3 +2,5 @@
 1|n|4.5|Bun|TEL: po aktualizacji z 4.4 z zainstalowanym Bunem: Ustawienia → Rozszerzenia → Bun pokazuje „Dokończ instalację”; po pobraniu rozszerzenia (bez 74 MB programu) działa „Uruchom”, `bun x`, skrypt z package.json i „Sprawdź działanie”
 2|n|4.5|Bun|TEL: czysta instalacja rozszerzenia Bun (74 MB), potem „Sprawdź działanie” – wszystkie próby dobre
 3|n|4.5|Bun|Import ZIP-a z rozszerzeniem Bun jest odrzucany z wyjaśnieniem, że trzeba je pobrać z repozytorium Code IDE
+4|n|4.5|Rozszerzenia|Przeglądaj rozszerzenia: przy rozszerzeniu z niespełnioną zależnością jest „Wymaga” z jej stanem i przycisk „Najpierw: …” zamiast „Pobierz”; po jej instalacji można pobrać
+5|n|4.5|Rozszerzenia|Po wyłączeniu wymaganego rozszerzenia: okno ostrzega, zależne pokazuje „Wyłączone – wymaga rozszerzenia: …”, a po włączeniu działa znów
