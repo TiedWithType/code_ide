@@ -55,14 +55,17 @@ class FileDialog(
 }
 
 /** Lista plików (okno plików i szuflada): karty [ListRows], lista przez [ListRows.cardList]. */
-/** [path] – ścieżka pokazywanego folderu, opis wiersza „..”. */
-class FileAdapter(private val c: Context, private val files: List<FSElement>, private val path: String = "") : BaseAdapter() {
+/** [path] – ścieżka pokazywanego folderu, opis wiersza „..”; [foldersOnly] – wybór folderu: pliki wyszarzone, bez reakcji na dotyk. */
+class FileAdapter(private val c: Context, private val files: List<FSElement>, private val path: String = "",
+                  private val foldersOnly: Boolean = false) : BaseAdapter() {
     private class Holder(val row: ListRows.Row, val size: TextView, val card: View)
     private val refresh = Runnable { Ui.main.post { notifyDataSetChanged() } }
 
     override fun getCount(): Int = files.size
     override fun getItem(position: Int): Any = files[position]
     override fun getItemId(position: Int): Long = position.toLong()
+    override fun areAllItemsEnabled(): Boolean = !foldersOnly
+    override fun isEnabled(position: Int): Boolean = !foldersOnly || files[position] is FSFolder
 
     /** Kształt karty zależy od miejsca w liście, więc widok wraca tylko na takie samo miejsce: bit 1 = pierwszy, bit 2 = ostatni. */
     override fun getViewTypeCount(): Int = 4
@@ -80,9 +83,9 @@ class FileAdapter(private val c: Context, private val files: List<FSElement>, pr
     override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
         val h = convertView?.tag as? Holder ?: create(getItemViewType(position))
         val item = files[position]
-        // nazwa w kolorze tekstu; wyszarzone tylko pliki, które nie są tekstem (FileKinds)
-        val dim = item is FSFile && FileKinds.isBinary(item.getName(),
-            item.localPath ?: item.getPath().takeIf { it.startsWith("/") }, item.lastModified, refresh)
+        // nazwa w kolorze tekstu; wyszarzone pliki, które nie są tekstem (FileKinds), a przy wyborze folderu wszystkie
+        val dim = item is FSFile && (foldersOnly || FileKinds.isBinary(item.getName(),
+            item.localPath ?: item.getPath().takeIf { it.startsWith("/") }, item.lastModified, refresh))
         h.row.title.text = item.getName()
         h.row.title.setTextColor(ListRows.color(c, if (dim) "text_secondary" else "text_primary", android.R.attr.textColorPrimary))
         (h.row.view.getChildAt(0) as ImageView).apply { setImageDrawable(com.code.ide.ui.Icons.get(context, item.getIcon())); imageAlpha = if (dim) 110 else 255 }

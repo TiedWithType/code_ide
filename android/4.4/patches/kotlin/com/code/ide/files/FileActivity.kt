@@ -40,7 +40,7 @@ class FileActivity : Screen() {
         val suggestedName: String?, val listener: FileSelectedListener?, val pick: Pick? = null,
     )
 
-    /** Wybór folderu docelowego ([DialogType.FOLDER]): same foldery bez [item], na dole [button]. */
+    /** Wybór folderu docelowego ([DialogType.FOLDER]): bez folderu [item], pliki wyszarzone, na dole [button]. */
     class Pick(val title: String, val button: String, val item: FSElement, val picked: (FSFolder) -> Unit)
 
     private var request: Request? = null
@@ -192,8 +192,8 @@ class FileActivity : Screen() {
         folder = target
         lister.list(fs, target, { all ->
             val moving = request?.pick?.item
-            val found = if (moving == null) all else all.filter { it is FSFolder && (it.getName() == ".." || it.getPath() != moving.getPath()) }
-            files.adapter = FileAdapter(this, found, target.getDisplayPath())
+            val found = if (moving == null) all else all.filter { it !is FSFolder || it.getName() == ".." || it.getPath() != moving.getPath() }
+            files.adapter = FileAdapter(this, found, target.getDisplayPath(), moving != null)
             place?.let(files::onRestoreInstanceState)
             back.set((found.firstOrNull() as? FSFolder)?.getName() == "..")   // wstecz = folder wyżej
         }, {
