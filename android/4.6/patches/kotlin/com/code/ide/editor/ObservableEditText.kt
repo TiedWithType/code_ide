@@ -58,6 +58,7 @@ open class ObservableEditText : EditText {
     }
 
     override fun onDraw(canvas: android.graphics.Canvas) {
+        scripts?.draw(canvas)
         super.onDraw(canvas)
         (context as? com.code.ide.CodeActivity)?.problems?.draw(canvas)
         val at = mirrorCaret
@@ -97,6 +98,15 @@ open class ObservableEditText : EditText {
         importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         freezesText = false
         isSaveEnabled = false   // AUD-C: EditText zawsze zamraża tekst – treść nie może trafić do Bundle (karty: tabs.dat/EditorState)
+    }
+
+    /** null tylko w konstruktorze TextView. */
+    val scripts: ScriptLinks? = ScriptLinks(this)
+
+    override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
+        if (scripts?.tapped(e) != true) return super.onTouchEvent(e)
+        super.onTouchEvent(android.view.MotionEvent.obtain(e).apply { action = android.view.MotionEvent.ACTION_CANCEL })
+        return true
     }
 
     override fun getAutofillType(): Int = View.AUTOFILL_TYPE_NONE
@@ -244,6 +254,7 @@ open class ObservableEditText : EditText {
 
     override fun onTextChanged(t: CharSequence?, start: Int, before: Int, after: Int) {
         super.onTextChanged(t, start, before, after)
+        scripts?.reset()
         // TAG2b: drugi kursor przesuwa się razem z tekstem (bez skoku do czasu przeliczenia przez TagRename)
         @Suppress("SENSELESS_COMPARISON")
         if (mirrorPaint != null && mirrorCaret >= 0) {

@@ -27,7 +27,7 @@ esac
 # Edytor singleTask – ponowne otwarcie tego samego pliku przy aplikacji w tle (przy standard intencja przepadała)
 LM=$("$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" 2>/dev/null | awk '/E: /{c=0} /android:name.*"com.code.ide.CodeActivity"/{c=1} c&&/launchMode/{print; exit}' | sed -n 's/.*launchMode([^)]*)=\([0-9]*\).*/\1/p')
 [ "$LM" = 2 ] && ok "CodeActivity launchMode=singleTask" || bad "CodeActivity launchMode=${LM:-brak} (oczekiwano singleTask)"
-C=$(java -jar "$BT/lib/apksigner.jar" verify --print-certs "$APK" 2>&1 | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+C=$(java -jar "$BT/lib/apksigner.jar" verify --print-certs "$APK" 2>&1 | sed -n 's/^\(Signer #1\|V3[.0-9]* Signer:\) certificate SHA-256 digest: //p')
 CERT_OK=1cb5322e4d92a990d1a2fa996e68f058da3fd04fc6d526556b1ad10e18fbef57   # klucz wydań (aktualizacje bez reinstalacji)
 [ "$C" = "$CERT_OK" ] && ok "podpis, certyfikat $C" || bad "certyfikat ${C:-brak} ≠ klucz wydań"
 

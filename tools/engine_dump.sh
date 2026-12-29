@@ -16,7 +16,7 @@ corpus() {  # przykłady trybów + pliki tekstowe repozytorium (bez obrazów i p
 engine() {
   for try in 1 2 3 4 5 6; do
     rc=0; (cd "$W/dtd" && java -XX:+UseSerialGC -Xms2g -Xmx2g -Xmn1500m -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -XX:CompileCommand=quiet \
-      -XX:CompileCommand=exclude,com.code.ide.syntax.XModeHandler::endElement -cp "$W/cls:$CP:$KOTLIN_STDLIB" AppDumpKt "$W/a/assets" "$@") > "$W/run.txt" 2>&1 || rc=$?
+      -XX:CompileCommand=exclude,*::startElement -XX:CompileCommand=exclude,*::endElement -cp "$W/cls:$CP:$KOTLIN_STDLIB" AppDumpKt "$W/a/assets" "$@") > "$W/run.txt" 2>&1 || rc=$?
     case $rc in 134|139) continue;; esac
     break
   done
@@ -80,7 +80,7 @@ dump() {  # APK WYJŚCIE [APK_TRYBÓW] – tryby z innego APK (--diff: oba silni
   "$KOTLINC" -nowarn -Xskip-metadata-version-check -Xno-param-assertions -Xno-call-assertions -Xno-receiver-assertions \
     -d "$W/cls" -cp "$KOTLIN_STDLIB:$CP" $(find "$W/src" -name '*.kt') 2>&1 | grep -v 'Picked up' || true
   # dex2jar nie zapisuje ramek StackMapTable – weryfikacja bajtkodu wyłączona (kod pochodzi z naszego APK);
-  # XModeHandler::endElement bez JIT: C2 pada (SIGSEGV) na tej metodzie po dex2jar; całe C1 jest za wolne na budżet 100 ms długiej linii
+  # startElement i endElement bez JIT (po nazwie metody, bo klasę skraca R8): C2 pada (SIGSEGV) na XModeHandler po dex2jar; całe C1 jest za wolne na budżet 100 ms długiej linii
   OUT=$2; : > "$2"; engine $(corpus)
   # każdy tryb katalogu na wspólnym korpusie: przykłady + wejścia testów jEdit
   engine --all-modes $(find "$ROOT/assets/syntax/examples" -type f | sort) "$ROOT/assets/syntax/tests/cases.xml"

@@ -29,10 +29,10 @@ object RunAction {
     /** Przycisk nagłówka zamiast podglądu: tylko gdy jest czym uruchomić. */
     fun button(a: CodeActivity, d: Document) = suits(a, d) && tool(a)?.runs == true && (d.isLocal() || script(a, d))
 
-    /** Skrypty package.json ze strzałkami przy numerach linii; puste, gdy nie ma czym ich uruchomić. */
-    fun scripts(a: CodeActivity, text: CharSequence): Map<Int, String> {
-        val d = a.compatDocument() as? Document ?: return emptyMap()
-        return if (packageJson(d) && text.length <= PackageScripts.MAX && button(a, d)) PackageScripts.lines(text) else emptyMap()
+    /** Skrypty package.json podkreślone w edytorze; puste, gdy nie ma czym ich uruchomić. */
+    fun scripts(a: CodeActivity, text: CharSequence): List<PackageScripts.Script> {
+        val d = a.compatDocument() as? Document ?: return emptyList()
+        return if (packageJson(d) && text.length <= PackageScripts.MAX && button(a, d)) PackageScripts.find(text) else emptyList()
     }
 
     private fun say(a: CodeActivity, id: String) = Notice.show(a, AppUi.text(a, id), group = RunActivity.GROUP)

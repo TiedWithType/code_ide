@@ -37,7 +37,7 @@ VER=$("$BT/aapt2" dump badging "$W/Code.IDE.apk" 2>/dev/null | sed -n "1s/.*vers
 echo "  wersja  $VER"
 WANTV="$(python3 -I "$REL/patches/apply.py" --version-code) $V"
 [ "$VER" = "$WANTV" ] && ok "wersja zgodna z tagiem" || bad "wersja $VER ≠ $WANTV"
-C=$(java -jar "$BT/lib/apksigner.jar" verify --print-certs "$W/Code.IDE.apk" 2>&1 | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+C=$(java -jar "$BT/lib/apksigner.jar" verify --print-certs "$W/Code.IDE.apk" 2>&1 | sed -n 's/^\(Signer #1\|V3[.0-9]* Signer:\) certificate SHA-256 digest: //p')
 [ "$C" = 1cb5322e4d92a990d1a2fa996e68f058da3fd04fc6d526556b1ad10e18fbef57 ] && ok "podpis, certyfikat $C" || bad "certyfikat ${C:-brak} ≠ klucz wydań"
 "$BT/zipalign" -c -P 16 4 "$W/Code.IDE.apk" >/dev/null 2>&1 && ok "zipalign -P 16" || bad "zipalign"
 if [ -n "$NOTES" ]; then

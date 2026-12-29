@@ -13,27 +13,14 @@ import com.code.ide.preview.ContentPreview
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.BottomSheet
 import com.code.ide.ui.Icons
-import com.code.ide.editor.ReadOnlyGuard
 import com.code.ide.ui.Ui
-import com.code.ide.util.Prefs
 
 /**
  * „Więcej” (przycisk ⋯ nagłówka i klawisz Menu; M5n): dolny arkusz w stylu Material 3 zamiast listy menu opcji.
- * Pozycje, których nie ma w nagłówku [EditorToolbar]: zapisz jako, udostępnij, przełączniki (przeglądanie,
- * dodatkowe znaki, tryb pisania – zostają otwarte, preferencje jak w 1.0.0) i wyjście. Akcje przez [EditorActions].
+ * Pozycje, których nie ma w nagłówku [EditorToolbar] – akcje na pliku i projekcie oraz wyjście,
+ * przez [EditorActions]; przełączniki i aktualizacje są w Ustawieniach.
  */
 object EditorMenu {
-
-    /** Przełącznik arkusza: preferencja + skutek po zmianie. */
-    private class Toggle(val icon: String, val label: String, val key: String, val apply: (CodeActivity, Boolean) -> Unit)
-
-    private val TOGGLES = listOf(
-        Toggle("read_only", "action_bar_read_only", "readOnly") { a, _ -> ReadOnlyGuard.apply(a) },
-        Toggle("keys", "action_bar_extra_keys", "extraKeys") { a, on -> a.extraKeys = on; ExtraKeys.update(a) },
-        Toggle("spell", "action_bar_writer_mode", "spellCheck") { a, _ -> EditorLook.spellAndFont(a) },
-    )
-
-    private fun prefs(a: CodeActivity) = Prefs.of(a.baseContext)
 
     /** Podgląd: Markdown, SVG, JSON i CSV zawsze (ekran w aplikacji), HTML po zapisaniu (przeglądarka czyta plik). */
     fun canPreview(a: CodeActivity, d: Document): Boolean = when (d.previewKind(a)) {
@@ -54,7 +41,7 @@ object EditorMenu {
         val sheet = dialog.content
         val secondary = dialog.secondary
 
-        fun row(icon: String, label: String, enabled: Boolean = true, widget: View? = null, value: String? = null, click: () -> Unit): LinearLayout {
+        fun row(icon: String, label: String, enabled: Boolean = true, value: String? = null, click: () -> Unit): LinearLayout {
             val line = LinearLayout(a).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -74,7 +61,6 @@ object EditorMenu {
             line.addView(TextView(a).apply {
                 text = AppUi.text(a, label); textSize = 16f; setTextColor(primary)
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            if (widget != null) line.addView(widget)
             if (value != null) line.addView(Ui.text(a, value, 14f, false, secondary))
             sheet.addView(line, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             return line
@@ -93,21 +79,6 @@ object EditorMenu {
         row("file", "quick_open_title") { action("action_quick_open") }
         row("outline", "symbols_title") { action("action_symbols") }   // NAV1
         divider()
-        val p = prefs(a)
-        for (t in TOGGLES) {
-            val sw = AppUi.switch(a).apply { isChecked = p.getBoolean(t.key, false); isClickable = false; isFocusable = false }
-            row(t.icon, t.label, widget = sw) {
-                sw.isChecked = !sw.isChecked
-                p.edit().putBoolean(t.key, sw.isChecked).apply()
-                t.apply(a, sw.isChecked)
-            }
-        }
-        divider()
-        row("update", "update_title") {   // ekran Aktualizacje (kanał, tryb, sprawdź teraz)
-            dialog.dismiss()
-            a.startActivity(android.content.Intent(a, com.code.ide.settings.Preferences::class.java)
-                .putExtra(com.code.ide.settings.Preferences.EXTRA_PAGE, com.code.ide.settings.Preferences.UPDATES))
-        }
         row("exit", "action_bar_exit") { action("action_exit") }
 
         dialog.show()

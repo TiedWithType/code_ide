@@ -57,7 +57,7 @@
   "release": "4.6"
  },
  "step_12": {
-  "desc": "RUN-ARROWS: strzałki przy skryptach package.json; TOOLS: nowsze narzędzia budowania i akcje, host-tests bez uruchamiania przy każdym pushu",
+  "desc": "RUN-LINKS: podkreślone skrypty package.json, ↳ przy zawiniętych wierszach; MENU: „Więcej” bez przełączników i Aktualizacji; TOOLS: nowsze narzędzia budowania i akcje, host-tests bez uruchamiania przy każdym pushu",
   "done": true,
   "release": "4.6"
  },
