@@ -2081,12 +2081,16 @@ fun updateInfo() {
     eq("UPD-START: odmowa obu → błąd API", read({ no("HTTP 403") }) { no("sieć") }, "! HTTP 403")
     // prawdziwy plik z apply.py --update-json (to, co CI dołącza do wydania)
     val apk = java.io.File.createTempFile("upd", ".apk").apply { writeText("apk") }
-    val md = java.io.File.createTempFile("upd", ".md").apply { writeText("# Zmiany „ż”\n\nversionName: 4.2\n") }
-    val made = ProcessBuilder("python3", "-I", java.io.File(System.getProperty("syntax.examples") ?: "", "../../../android/4.2/patches/apply.py").path,
+    // najnowsze wydanie w repo – starsze foldery znikają
+    val release = java.io.File(System.getProperty("syntax.examples") ?: "", "../../../android").listFiles().orEmpty()
+        .filter { Regex("""\d+\.\d+""").matches(it.name) }.maxByOrNull { val (a, b) = it.name.split('.'); a.toInt() * 1000 + b.toInt() }!!
+    val (major, minor) = release.name.split('.').map { it.toLong() }
+    val md = java.io.File.createTempFile("upd", ".md").apply { writeText("# Zmiany „ż”\n\nversionName: ${release.name}\n") }
+    val made = ProcessBuilder("python3", "-I", java.io.File(release, "patches/apply.py").path,
         "--update-json", apk.path, md.path).redirectErrorStream(true).start().inputStream.reader().readText()
     val file = U.parse(made)
     eq("UPD-FILE: update.json → Release", file?.let { listOf(it.name, it.code, it.notes, it.size, it.url.substringAfterLast("download/")) },
-        listOf("4.2", 104002000L, "# Zmiany „ż”", 3L, "v4.2.0/Code.IDE.apk"))
+        listOf(release.name, 100_000_000 + major * 1_000_000 + minor * 1000, "# Zmiany „ż”", 3L, "v${release.name}.0/Code.IDE.apk"))
     apk.delete(); md.delete()
 }
 
