@@ -30,7 +30,7 @@ object AppSpace {
 
     /** Wszystkie dane aplikacji: katalog danych (files, shared_prefs, cache, …) i katalogi zewnętrzne aplikacji. */
     fun dataSize(c: Context): Long =
-        size(File(c.applicationInfo.dataDir)) + size(c.getExternalFilesDir(null)) + size(c.externalCacheDir) + size(MediaFileSystem.root(c))
+        size(File(c.applicationInfo.dataDir)) + size(c.getExternalFilesDir(null)) + size(c.externalCacheDir)
 
     /** Czyści pamięć podręczną; zwraca liczbę zwolnionych bajtów. Blokuje – poza głównym wątkiem. */
     fun clearCache(c: Context): Long = cacheDirs(c).sumOf { clear(it, openFiles, com.code.ide.update.Updater.busy) }

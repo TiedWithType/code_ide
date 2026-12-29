@@ -32,7 +32,6 @@ import com.code.ide.ui.AppUi
 import com.code.ide.ui.CloseFileDialogUi
 import com.code.ide.document.LargeFileGuard
 import com.code.ide.document.StateIo
-import com.code.ide.storage.StorageAccess
 import com.code.ide.storage.FileSystemChooser
 import com.code.ide.storage.SafFileSystem
 import java.io.File
@@ -266,7 +265,7 @@ object FileActions {
     class Open(private val a: CodeActivity, private var fs: FileSystem?, private var file: FSFile?, private val reload: Boolean = false, private val then: () -> Unit = {}) : CodeActivity.Action {
         override fun execute() {
             val fs = fs ?: return chooseFileSystem(a) { this.fs = it; execute() }
-            if (!StorageAccess.ready(a, fs, file)) return initialize(a, fs, this)
+            if (!fs.isInitialized(a)) return initialize(a, fs, this)
             val file = file ?: return FileDialog(a, FileDialog.DialogType.OPEN, fs, null)
                 .apply { setOnFileSelectedListener { this@Open.file = it; execute() } }.show()
             if (!file.isDownloaded) return DownloadFileTask(a, fs, file, object : DownloadListener {
@@ -332,7 +331,7 @@ object FileActions {
 
         override fun execute() {
             val fs = fs ?: return chooseFileSystem(a) { this.fs = it; execute() }
-            if (!StorageAccess.ready(a, fs, file)) return initialize(a, fs, this)
+            if (!fs.isInitialized(a)) return initialize(a, fs, this)
             val file = file ?: return FileDialog(a, FileDialog.DialogType.SAVE, fs, null).apply {
                 setSuggestedName(if (d.getFile() != null) d.getName() else newFileName(d))
                 setOnFileSelectedListener { this@Save.file = it; execute() }

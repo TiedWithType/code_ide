@@ -107,7 +107,6 @@ K/storage/UriBridge.kt|otwieranie content:// (kopia cache/uri_docs, mapowanie ko
 K/storage/StorageAccess.kt|uprawnienia (wszystkie pliki), wybór folderu SAF, wynik onActivityResult
 K/ui/CloseFileDialogUi.kt|okno „Zapisać zmiany?” przy zamykaniu
 K/fs/tasks/RetryListing.kt, K/util/PathGuard.kt, K/textops/WordCount.kt|ponowne listowanie; ścieżki FileProvider; statystyka linii/słów
-K/storage/MediaFileSystem.kt|folder Code IDE (Android/media/<pakiet>, UID MEDIA): domyślny bez zgody na wszystkie pliki; StorageAccess.ready = plik karty dostępny bez pytania
 K/storage/FileSystems.kt|lista systemów plików, etykiety, pozycja w ustawieniach
 K/storage/SafFileSystem.kt, SafTrees.kt|SAF: pliki jako kopia robocza; lista folderów, nazwa od dostawcy i własna w jednym wpisie saf:<uri> (rename/cleanName)
 K/storage/StorageActivity.kt|Ustawienia → Pamięć i foldery: dotknięcie folderu = nazwa, ✕ = usuń

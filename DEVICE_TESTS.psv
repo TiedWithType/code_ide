@@ -18,4 +18,3 @@
 17|n|4.6|Numery linii|Zawinięte wiersze mają ↳ przy numerach linii; bez zawijania strzałek nie ma
 18|n|4.6|Więcej|Bez przełączników i Aktualizacji (są w Ustawieniach); zmiana w Ustawieniach działa od razu po powrocie do edytora
 19|n|4.6|Kolory|TEL: po zmianie kolorów systemu na żywe tło edytora, ustawień, okien, list i menu plików jest szare, akcent zmienia się z systemem
-20|n|4.6|Pamięć|TEL: świeża instalacja nie prosi o dostęp do plików, a zapis, otwieranie, terminal i kosz działają w folderze Code IDE; „Cała pamięć telefonu” prosi o zgodę i po niej otwiera /storage/emulated/0; po aktualizacji z przyznaną zgodą wszystko jak dotąd

@@ -7,7 +7,7 @@ import com.code.ide.CodeActivity
 import android.content.Intent
 import com.code.ide.document.Document
 import com.code.ide.fs.implementation.local.LocalFile
-import com.code.ide.storage.MediaFileSystem
+import com.code.ide.fs.implementation.local.LocalFileSystem
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Ui
 import com.code.ide.storage.UriBridge
@@ -57,7 +57,7 @@ object IntentOpen {
 
     private fun local(a: CodeActivity, f: File) {
         val file = LocalFile(f)
-        file.fileSystem = MediaFileSystem.at(a, f)
+        file.fileSystem = LocalFileSystem()
         file.fileSystem?.updateLocalPath(a, file)
         FileActions.open(a, file)
     }

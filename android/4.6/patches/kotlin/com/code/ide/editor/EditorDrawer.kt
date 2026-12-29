@@ -11,6 +11,7 @@ import com.code.ide.files.LeftDrawerManager
 import com.code.ide.storage.FileSystemChooser
 import com.code.ide.storage.FileSystems
 import com.code.ide.fs.implementation.FileSystem
+import com.code.ide.fs.implementation.local.LocalFileSystem
 import com.code.ide.fs.tasks.InitializationTask
 import com.code.ide.fs.tasks.listeners.InitializationListener
 import com.code.ide.ui.AppUi
@@ -37,9 +38,9 @@ object EditorDrawer {
             source.text = FileSystems.label(a, fs)
             source.setCompoundDrawablesRelativeWithIntrinsicBounds(Icons.get(a, fs.getIcon()), null, Icons.get(a, "expand"), null)
         }
-        val first = FileSystems.list(a).first()
-        manager.setFileSystem(first)
-        show(first)
+        val local = LocalFileSystem()
+        manager.setFileSystem(local)
+        show(local)
         source.setOnClickListener {
             FileSystemChooser.show(a) { fs -> show(fs); Open(a, manager, fs).execute() }
         }

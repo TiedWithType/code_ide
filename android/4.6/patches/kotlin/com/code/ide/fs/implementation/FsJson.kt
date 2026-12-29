@@ -6,7 +6,6 @@ import com.code.ide.fs.implementation.local.LocalFileSystem
 import com.code.ide.fs.implementation.local.LocalFolder
 import com.code.ide.fs.implementation.recent.RecentFileSystem
 import com.code.ide.storage.AppStorageFileSystem
-import com.code.ide.storage.MediaFileSystem
 import com.code.ide.storage.SafFile
 import com.code.ide.storage.SafFileSystem
 import com.code.ide.storage.SafFolder
@@ -104,7 +103,6 @@ object FsJson {
     fun resolver(context: Context): (String) -> FileSystem? = { uid ->
         when {
             uid == "LOCAL" -> LocalFileSystem()
-            uid == "MEDIA" -> MediaFileSystem.of(context)
             uid == "APP" -> AppStorageFileSystem.of(context)
             uid == "RECENT" -> RecentFileSystem()
             uid == "SAF" -> SafFileSystem(null)

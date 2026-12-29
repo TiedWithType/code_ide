@@ -13,7 +13,6 @@ import android.provider.DocumentsContract
 import android.provider.Settings
 
 import com.code.ide.CodeActivity
-import com.code.ide.fs.implementation.FSFile
 import com.code.ide.fs.implementation.FileSystem
 import com.code.ide.fs.implementation.local.LocalFileSystem
 import com.code.ide.storage.AppStorageFileSystem
@@ -28,9 +27,7 @@ import com.code.ide.ui.AppUi
 
 /**
  * Uprawnienia i dostęp do plików.
- *  - folder Code IDE (Android/media/<pakiet>): bez uprawnień, domyślny,
- *  - cała pamięć telefonu: opcjonalny „Dostęp do wszystkich plików” (MANAGE_EXTERNAL_STORAGE); system nie ma innej zgody na
- *    /storage/emulated/0 ani Download (wybór folderu ich nie przyjmuje),
+ *  - pamięć współdzielona: „Dostęp do wszystkich plików” (MANAGE_EXTERNAL_STORAGE),
  *  - pamięć aplikacji (/data/data/<pakiet>): bez uprawnień,
  *  - foldery SAF: zgoda na drzewo dokumentów (ACTION_OPEN_DOCUMENT_TREE, zgoda trwała).
  * 2026.12.13: usunięte martwe gałęzie (sieć lokalna po usunięciu FTP/SFTP, WRITE_EXTERNAL_STORAGE przy minSdk 31).
@@ -41,7 +38,7 @@ object StorageAccess {
     const val REQ_TREE = 21412
 
     private const val MISSING_NONE = 0
-    const val MISSING_ALL_FILES = 1
+    private const val MISSING_ALL_FILES = 1
     private const val MISSING_TREE = 3
 
     /** System plików czekający na wybór folderu SAF (przeżywa tylko w obrębie procesu). */
@@ -94,10 +91,6 @@ object StorageAccess {
         is LocalFileSystem -> if (hasStorage(context)) MISSING_NONE else MISSING_ALL_FILES
         else -> MISSING_NONE
     }
-
-    /** Czy [fs] (a gdy znany – sam [file]) jest dostępny bez pytania o zgodę. */
-    fun ready(context: Context, fs: FileSystem, file: FSFile?): Boolean =
-        fs.isInitialized(context) || fs is LocalFileSystem && MediaFileSystem.open(file)
 
     @JvmStatic
     fun readableDirectory(file: File): Boolean = try {

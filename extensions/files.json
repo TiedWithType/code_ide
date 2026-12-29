@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798578503,
+ "serial": 1798569703,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -124,14 +124,14 @@
   {
    "name": "Help",
    "author": "Code IDE",
-   "version": "4.6.1",
+   "version": "4.6",
    "description": "The guide to Code IDE, readable without a network: editor, languages and snippets, files, settings, extensions and licenses",
    "types": [
     "parts"
    ],
    "path": "app/help",
-   "pack": "939a2b3a87722cf1c4dd787b6f85e8a08b0cf43503520376f33d7b3d4542406a",
-   "size": 24139
+   "pack": "4c218d6ab28ea4cdef6d6d488fe382f23aed538cc2acbed169a5bd99e085d63d",
+   "size": 23979
   }
  ]
 }
