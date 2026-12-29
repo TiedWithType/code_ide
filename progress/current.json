@@ -47,6 +47,11 @@
   "release": "4.6"
  },
  "step_10": {
+  "desc": "TERMINAL: ekran Uruchom jako terminal (powłoka, barwy, historia, Tab) z motywem i czcionką edytora",
+  "done": true,
+  "release": "4.6"
+ },
+ "step_11": {
   "desc": "TEST: testowy APK, chmura Revyl, telefon właściciela, poprawki",
   "done": false,
   "release": "4.6"

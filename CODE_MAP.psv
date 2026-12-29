@@ -50,7 +50,8 @@ K/tools/ProjectCheck.kt|4.6: reguły i typy całego projektu (wywołanie „proj
 K/tools/Bun.kt|4.3: uruchamianie Buna: linker64, lib/<abi>/libbun.so (apply.py launcher), dowiązania bin/, preload, selfTest; CODE_IDE_RUN (MARK) znakuje procesy, signal() kończy je razem z potomkami
 K/tools/Members.kt|4.3 AC-TYPES: pola i metody po kropce bez Androida – spot (wyrażenie, domknięcie), probes, parse, filter; uruchamia BunTool.members, lista w EditorAssist.members; test hosta bunTests
 K/tools/RunService.kt|4.4: usługa pierwszego planu z powiadomieniem o działającym poleceniu (start/stop w RunActivity.start), manifest: apply.py run_service
-K/tools/BunRun.kt|4.3 BUN-RUN 3: polecenie Buna w tle (jedno naraz), Output, adres strony (4.4), split/quote, polecenia dla pliku i package.json, zatrzymywanie całego drzewa po CODE_IDE_RUN; ekran RunActivity.kt, wejście editor/RunAction.kt
+K/tools/Terminal.kt|4.6: sesja terminala bez Androida – Output (kody SGR → Run), historia, complete (Tab), palette (barwy ANSI z motywu); ekran RunActivity.kt; test hosta ExtensionTests „terminal:”
+K/tools/BunRun.kt|4.3 BUN-RUN 3: polecenie powłoki w tle (jedno naraz; 4.6: `sh -c`, folder po cd), adres strony (4.4), quote, polecenia dla pliku i package.json, zatrzymywanie całego drzewa po CODE_IDE_RUN; ekran RunActivity.kt, wejście editor/RunAction.kt
 android/tools/src/|host.js + worker.js (strona ToolHost) i bun/ (launcher.sh: nazwa wywołania → bun/node/bunx/sh/polecenie z .bin; x.js: bun x; preload.js: Bun.spawn, child_process); android/tools/build.mjs (Bun 1.5.x) → patches/assets/tools/host.html i extensions/tools/bun/tools/; --check w build.yml
 K/tools/ToolViews.kt|4.2: „Uruchamia skrypty”, opis i zgoda na narzędzie
 K/extension/ExtensionTool.kt|4.2: wpis tools manifestu: skrypty, składnie, ustawienia (switch, choice, list), limity

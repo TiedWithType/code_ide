@@ -3,6 +3,7 @@ package com.code.ide.compat
 
 import com.code.ide.tools.Bun
 import com.code.ide.tools.BunRun
+import com.code.ide.tools.Terminal
 import com.code.ide.tools.BunTool
 import com.code.ide.tools.Formatted
 import com.code.ide.tools.Problem
@@ -259,19 +260,31 @@ private fun bunTests() {
         eq("bun: format – błąd", org.json.JSONObject(format(request("a {\n", "css"), 2, "error: Unclosed block\n    at file.css:1:3")).getJSONObject("error").let { listOf(it["code"], it["start"], it["message"]) }, listOf("syntax", 2, "Niezamknięty blok"))
         eq("bun: opisy w manifeście", listOf("\"pl\":{\"a\":\"b\"}", "\"pl\":{\"a\":1}", "\"pl\":[]").map { m -> try { com.code.ide.extension.ExtensionTool.parse(org.json.JSONObject(BUN.dropLast(1) + ",\"messages\":{$m}}")) { it }.messages.toString() } catch (e: com.code.ide.extension.ExtensionError) { "bad" } }, listOf("{pl={a=b}}", "bad", "bad"))
         // BUN-RUN 3/4: polecenie, wyjście, skrypty i procesy polecenia
-        eq("uruchom: argumenty", BunRun.split("run  \"a b.ts\" 'c \"d' e\\ f x=\"\" ''"), listOf("run", "a b.ts", "c \"d", "e f", "x=", ""))
-        eq("uruchom: cudzysłowy tam i z powrotem", listOf("a.ts", "a b\"\\c.ts", "", "it's").map { BunRun.split(BunRun.quote(it)).single() }, listOf("a.ts", "a b\"\\c.ts", "", "it's"))
-        val out = BunRun.Output(22)
-        for (part in listOf("a\u001B[1", ";31mb\u001B]0;t\u0007\u001B[0m\r\n", "10%\r", "100%\n", "\u0000x")) out.add(part.toCharArray(), part.length)
-        eq("uruchom: kody terminala i pasek postępu", out.text(), "ab\n100%\nx")
-        repeat(50) { "wiersz $it\n".let { l -> out.add(l.toCharArray(), l.length) } }
+        eq("uruchom: nazwy jako słowa powłoki", listOf("src/żółw.ts", "a b\"\$c.ts", "", "it's").map(BunRun::quote), listOf("src/żółw.ts", "'a b\"\$c.ts'", "''", "'it'\\''s'"))
+        // TERM: wyjście z barwami, folder i uzupełnianie nazw
+        val out = Terminal.Output(22)
+        for (part in listOf("a\u001B[1", ";31mb\u001B]0;t\u0007\u001B[0m\r\n", "\u001B[33m10%\r", "\u001B[92m100%\u001B[39m\n", "\u001B[2J\u0000x")) out.add(part)
+        eq("terminal: kody i pasek postępu", out.text(), "ab\n100%\nx" to listOf(Terminal.Output.Run(1, 1, true, false), Terminal.Output.Run(2, -1, false, false), Terminal.Output.Run(3, 2, false, false), Terminal.Output.Run(7, -1, false, false)))
+        repeat(50) { out.add("\u001B[2;38;5;4mwiersz\u001B[0m $it\n") }
         out.text()
-        eq("uruchom: ostatnia część długiego wyjścia", out.text(), "…\nwiersz 48\nwiersz 49\n")
+        eq("terminal: ostatnia część długiego wyjścia", out.text(), "…\nwiersz 48\nwiersz 49\n" to listOf(2, 8, 12, 18).mapIndexed { i, at -> if (i % 2 == 0) Terminal.Output.Run(at, 4, false, true) else Terminal.Output.Run(at, -1, false, false) })
+        out.start("$ x\n"); out.add("\u001B[31my")
+        eq("terminal: tylko ostatnie polecenie", out.latest(), "$ x\ny")
+        out.start("$ z\n")
+        eq("terminal: polecenie od nowego wiersza, zwykłą barwą", out.text().let { (t, r) -> t.takeLast(9) to r.last().let { it.color to t.length - it.at } }, "\$ x\ny\n\$ z\n".takeLast(9) to (-1 to 4))
+        eq("terminal: barwy z motywu", Terminal.palette(1, 2, listOf(0xDB4B4B, 0x9ECE6A, 0xE0AF68, 0x7AA2F7, 0xBB9AF7, 0x73DACA, 0xEEEEEE)).toList(), listOf(1, 0xDB4B4B, 0x9ECE6A, 0xE0AF68, 0x7AA2F7, 0xBB9AF7, 0x73DACA, 2))
+        val terminal = Terminal(java.io.File(dir, "term"))
+        for (n in listOf("web/app.ts", "web/app test.ts", "webpack.js", ".env")) java.io.File(terminal.home, n).apply { parentFile!!.mkdirs(); writeText("") }
+        eq("terminal: uzupełnianie nazw", listOf("cat webp", "ls w", "ls ", "cat web/app\\ ", "a|web/", "cat x").map { t -> terminal.complete(t)?.let { listOf(it.cut, it.insert, it.names.joinToString()) } },
+            listOf(listOf(4, "webpack.js ", ""), listOf(1, "web", ""), listOf(0, "web", ""), listOf(5, "app\\ test.ts ", ""), listOf(0, "app", ""), null))
+        eq("terminal: lista plików", terminal.complete("ls web")!!.names, listOf("web/", "webpack.js"))
+        for (l in listOf("a", "b", "a")) terminal.remember(l)
+        eq("terminal: historia bez powtórzeń", terminal.history, listOf("b", "a"))
         val home = java.io.File(dir, "p")
         java.io.File(home, "package.json").writeText("""{"scripts":{"dev":"x","a b":"y"}}""")
         eq("uruchom: folder projektu i skrypty", BunRun.project(project) to BunRun.scripts(home).sorted(), home.absoluteFile to listOf("a b", "dev"))   // org.json na JVM nie trzyma kolejności
-        eq("uruchom: polecenia dla pliku", listOf(BunRun.command(file, home), BunRun.command(java.io.File(project, "b c.test.ts"), home), BunRun.command(file, home, "build"), BunRun.command(java.io.File(home, "-x.js"), home), BunRun.command(java.io.File(home, "-x.test.js"), home)), listOf("run src/a.ts", "test \"./src/b c.test.ts\"", "build ./src/a.ts --outdir=dist", "run ./-x.js", "test ./-x.test.js"))
-        eq("uruchom: strona HTML", BunRun.command(java.io.File(project, "a b.HTML"), home), "--hot \"src/a b.HTML\"")
+        eq("uruchom: polecenia dla pliku", listOf(BunRun.command(file, home), BunRun.command(java.io.File(project, "b c.test.ts"), home), BunRun.command(file, home, "build"), BunRun.command(java.io.File(home, "-x.js"), home), BunRun.command(java.io.File(home, "-x.test.js"), home)), listOf("run src/a.ts", "test './src/b c.test.ts'", "build ./src/a.ts --outdir=dist", "run ./-x.js", "test ./-x.test.js"))
+        eq("uruchom: strona HTML", BunRun.command(java.io.File(project, "a b.HTML"), home), "--hot 'src/a b.HTML'")
         eq("uruchom: początek z package.json", listOf("""{"scripts":{"start":"x","dev":"y"},"devDependencies":{"a":"1"}}""" to true, """{"scripts":{"dev":"y"},"devDependencies":{"a":"1"}}""" to false, """{"scripts":{"start":"x"},"dependencies":{}}""" to false, "{}" to true)
             .mapIndexed { i, (json, installed) -> java.io.File(dir, "first$i").let { d -> d.mkdirs(); java.io.File(d, "package.json").writeText(json); if (installed) java.io.File(d, "node_modules").mkdir(); BunRun.first(d) } }, listOf("run dev", "install", "run start", "install"))
         eq("uruchom: adres dopiero z pełnego wiersza", listOf("http://localhost:30", "http://localhost:3000/\n").map { t -> BunRun.lines(t).let(BunRun::pageUrl) }, listOf(null, "http://localhost:3000/"))

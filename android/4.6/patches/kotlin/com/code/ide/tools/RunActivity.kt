@@ -7,90 +7,174 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Bundle
 import android.text.InputType
+import android.text.Selection
+import android.text.Spannable
+import android.text.SpannableString
+import android.text.method.LinkMovementMethod
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
 import android.text.util.Linkify
+import android.util.TypedValue
+import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
-import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
-import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.code.ide.syntax.Token
+import com.code.ide.theme.Theme
+import com.code.ide.theme.ThemeCard
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Icons
+import com.code.ide.ui.KeyRow
 import com.code.ide.ui.Notice
 import com.code.ide.ui.Screen
 import com.code.ide.ui.Ui
+import com.code.ide.util.FontUtils
 import java.io.File
 
 /**
- * „Uruchom”: pole z poleceniem Buna, wyjście na żywo, wejście programu i Uruchom/Zatrzymaj; pod strzałką test, build, install i skrypty z package.json.
- * Nic nie startuje bez dotknięcia. Wyjście z ekranu nie przerywa polecenia ([BunRun]); przypomina o nim komunikat i powiadomienie ([RunService]).
+ * „Uruchom”: terminal z powłoką systemową i Bunem; motyw, czcionka i jej rozmiar z edytora. Polecenie wpisuje się pod wyjściem, a gdy coś działa,
+ * wiersz trafia na wejście programu. ▶ – uruchomienie i budowanie pliku, test, install i skrypty z package.json.
+ * Wyjście z ekranu nie przerywa polecenia ([BunRun]); przypomina o nim komunikat i powiadomienie ([RunService]).
  */
 class RunActivity : Screen() {
-    /** [file] – uruchamiany plik (null: sam folder), [start] – od razu, [page] – stronę z serwera otworzyć w przeglądarce, gdy poda adres. */
-    class Target(val program: File, val dir: File, val file: File?, var command: String, var start: Boolean, var page: Boolean)
+    /** [file] – uruchamiany plik (null: sam folder), [command] – do wpisania albo od razu wykonania ([start]), [page] – stronę z serwera otworzyć w przeglądarce, gdy poda adres. */
+    class Target(val program: File, val dir: File, val file: File?, var command: String, val start: Boolean, var page: Boolean)
 
     override val prefix = "run_"
     private lateinit var target: Target
+    private lateinit var terminal: Terminal
     private lateinit var status: TextView
     private lateinit var output: TextView
     private lateinit var scroll: ScrollView
-    private lateinit var command: EditText
+    private lateinit var prompt: TextView
     private lateinit var input: EditText
-    private lateinit var inputBox: View
-    private lateinit var bar: FrameLayout
+    private lateinit var colors: IntArray
     private var version = -1
     private var state: Any? = null
+    private var at = 0   // miejsce w historii poleceń
     private val refresh = Runnable { refresh() }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         target = next ?: return finish()
         title = t("title")
-        actionBar?.subtitle = target.dir.path
-        val run = BunRun.current
-        if (run?.running == true) target.command = run.command
-        command = field(target.command, EditorInfo.IME_ACTION_GO) { start(command.text.toString()) }
-        input = field("", EditorInfo.IME_ACTION_SEND) { BunRun.current?.send(input.text.toString()); input.setText("") }
-        val background = AppUi.screenBackground(this)
-        fun box(v: EditText, label: String) = AppUi.labeled(v, t(label), background).apply {
-            isFocusableInTouchMode = true   // klawiatura dopiero po dotknięciu pola
-            layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { setMargins(dp(16), dp(4), dp(16), dp(8)) }
-        }
-        status = Ui.text(this, "", 14f, false, Ui.appColor(this, "text_secondary", Ui.secondary(this))).apply { setPadding(dp(20), 0, dp(20), dp(8)) }
-        output = Ui.text(this, "", 13f, false, Ui.appColor(this, "text_primary", Ui.primary(this))).apply {
-            setPadding(dp(20), dp(4), dp(20), dp(16))
+        val run = BunRun.current?.takeIf { it.running }
+        terminal = session?.takeIf { it.home == target.dir || run != null } ?: Terminal(target.dir).also { session = it }
+        at = terminal.history.size
+        val theme = Theme.current(this)
+        val text = theme.getColor(0)
+        colors = Terminal.palette(theme.getColor(Token.COMMENT1.toInt()), text, (Token.DIGIT until Token.ID_COUNT).map(theme::getColor))
+        fun part(v: TextView, color: Int) = v.apply { tag = AppUi.KEEP_FONT; setTextColor(color); background = null; setPadding(0, 0, 0, 0) }
+        output = part(TextView(this), text).apply {
             setTextIsSelectable(true)
-            setLinkTextColor(AppUi.fill(context))
+            movementMethod = LinkMovementMethod.getInstance()
+            setLinkTextColor(colors[4])
+            setOnClickListener { if (!hasSelection()) keyboard() }   // dotknięty odnośnik jest zaznaczony
         }
-        scroll = ScrollView(this).apply { isFillViewport = true; addView(output) }
-        inputBox = box(input, "input")
-        bar = FrameLayout(this)
-        setContentView(page(scroll, box(command, "command"), status).apply { AppUi.applyFont(this); addView(inputBox); addView(bar) })
-        output.typeface = Typeface.MONOSPACE
-        command.typeface = Typeface.MONOSPACE
-        if (target.start && run?.running != true) start(target.command)
-        target.start = false
+        prompt = part(TextView(this), colors[2])
+        input = part(EditText(this), text) as EditText
+        input.apply {
+            id = android.R.id.input   // wpisany tekst przeżywa obrót ekranu
+            minHeight = 0; minimumHeight = 0   // wiersz polecenia bez odstępu od wyjścia
+            contentDescription = t("command")
+            setSingleLine()
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+            imeOptions = EditorInfo.IME_ACTION_SEND or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+            setOnEditorActionListener { _, _, e -> if (e == null || (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0)) enter(); true }   // klawisz Enter zgłasza się też przy puszczeniu
+            setOnKeyListener { _, code, e ->
+                val action = if (code == KeyEvent.KEYCODE_C && e.isCtrlPressed && !hasSelection()) STOP_KEY else KEYS[code]
+                if (action != null && e.action == KeyEvent.ACTION_DOWN) key(action)
+                action != null
+            }
+        }
+        font()
+        val line = LinearLayout(this).apply { addView(prompt); addView(input, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)) }
+        val all = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), dp(8), dp(12), dp(12))
+            addView(output); addView(line)
+            setOnClickListener { keyboard() }
+        }
+        scroll = ScrollView(this).apply { isFillViewport = true; setBackgroundColor(theme.getBackground()); addView(all) }
+        status = Ui.text(this, "", 14f, false, Ui.appColor(this, "text_secondary", Ui.secondary(this))).apply { setPadding(dp(16), dp(6), dp(16), dp(6)) }
+        val keys = KeyRow(this, null).apply {
+            setPadding(0, 0, dp(4), dp(6))
+            onKey = { k -> k.action?.let(::key) ?: input.text.replace(input.selectionStart, input.selectionEnd, k.text!!) }
+            show(ROW, true)
+        }
+        setContentView(page(scroll).apply { addView(status); addView(keys); AppUi.applyFont(this) })
+        val command = target.command
+        target.command = ""
+        if (run == null && command.isNotEmpty()) {
+            if (target.start) start(command, target.dir) else { input.setText(command); input.setSelection(command.length) }
+        }
     }
 
-    private fun field(text: String, action: Int, go: () -> Unit) = EditText(this).apply {
-        setText(text)
-        setSingleLine()
-        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
-        imeOptions = action or EditorInfo.IME_FLAG_NO_EXTRACT_UI
-        setOnEditorActionListener { _, id, e -> if (id == action || (e != null && e.action == android.view.KeyEvent.ACTION_DOWN)) { go(); true } else e != null }
+    /** Czcionka i jej rozmiar jak w edytorze. */
+    private fun font() {
+        val (editor, size) = ThemeCard.editorFont(this)
+        val face = FontUtils.themeTypeface(this, Theme.current(this).getFonts()) { if (!isDestroyed) font() } ?: editor
+        for (v in listOf(output, prompt, input)) { v.typeface = face; v.setTextSize(TypedValue.COMPLEX_UNIT_SP, size) }
     }
 
-    override fun onResume() { super.onResume(); shown = true; if (::bar.isInitialized) refresh() }
-    override fun onPause() { shown = false; Ui.main.removeCallbacks(refresh); super.onPause() }
+    private fun keyboard() { input.requestFocus(); (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(input, 0) }
+
+    private fun key(action: String) {
+        val run = BunRun.current?.takeIf { it.running }
+        when (action) {
+            STOP_KEY -> if (run != null) run.stop() else input.setText("")
+            TAB -> if (run == null) complete()
+            else -> {
+                at = (at + if (action == UP) -1 else 1).coerceIn(0, terminal.history.size)
+                input.setText(terminal.history.getOrElse(at) { "" })
+                input.setSelection(input.length())
+            }
+        }
+    }
+
+    private fun complete() {
+        val end = input.selectionEnd
+        val found = terminal.complete(input.text.substring(0, end)) ?: return
+        input.text.replace(end - found.cut, end, found.insert)
+        if (found.names.isEmpty()) return
+        terminal.echo(input.text.toString())
+        terminal.output.add(found.names.joinToString("  ") + "\n")
+        show()
+    }
+
+    private fun enter() {
+        val line = input.text.toString()
+        input.setText("")
+        val run = BunRun.current?.takeIf { it.running } ?: return start(line, terminal.dir)
+        terminal.output.add(line + "\n")
+        run.send(line)
+        show()
+    }
+
+    /** Po własnym wpisie widać koniec, także gdy wyjście było przewinięte. */
+    private fun show() { refresh(); bottom() }
+    private fun bottom() = scroll.post { scroll.scrollTo(0, scroll.getChildAt(0).height) }
+
+    override fun onResume() {
+        super.onResume()
+        screen = this
+        if (!::scroll.isInitialized) return
+        (output.text as? Spannable)?.let(Selection::removeSelection)   // zaznaczony odnośnik wstrzymywałby odświeżanie
+        refresh()
+    }
+
+    override fun onPause() { if (screen === this) screen = null; Ui.main.removeCallbacks(refresh); super.onPause() }
 
     override fun onDestroy() {
         val run = BunRun.current
@@ -98,65 +182,78 @@ class RunActivity : Screen() {
         super.onDestroy()
     }
 
-    private fun start(line: String) {
-        if (BunRun.current?.running == true || line.isBlank()) return
-        target.command = line.trim()
-        command.setText(line)
-        (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(command.windowToken, 0)
+    private fun start(text: String, dir: File) {
+        if (BunRun.current?.running == true) return
+        val line = text.trim()
+        if (line == "clear") { terminal.output.clear(); return show() }
+        if (dir != terminal.dir) terminal.last = null   // plik z edytora: znów folder projektu
+        terminal.echo(line)
+        if (line.isEmpty()) return show()
+        terminal.remember(line)
+        at = terminal.history.size
         Notice.drop(GROUP)
         val app = applicationContext
-        BunRun.start(app, target.program, line.trim(), target.dir) { r ->
+        terminal.last = BunRun.start(app, target.program, line, dir, terminal.output) { r ->
             Ui.main.post {
                 if (BunRun.current !== r) return@post
                 RunService.stop(app)
-                if (shown || r.stopped) return@post
+                screen?.refresh()
+                if (screen != null || r.stopped) return@post
                 Notice.show(app, r.command, status(app, r), AppUi.text(app, "base_syntax_show"), group = GROUP) { open(app) }
             }
         }
         RunService.start(app)
-        version = -1
-        refresh()
+        show()
     }
 
     /** Wyjście odświeżane tym rzadziej, im dłużej trwa ułożenie tekstu. */
     private fun refresh() {
         Ui.main.removeCallbacks(refresh)
-        val run = BunRun.current?.takeIf { it.dir == target.dir && (it.running || it.command == target.command) }
-        val before = System.nanoTime()
-        if (run != null && run.output.version != version && !output.hasSelection()) {
-            version = run.output.version
-            val bottom = !scroll.canScrollVertically(1)
-            output.text = run.output.text().also(run::findUrl)
-            if (output.length() < MAX_LINKS) Linkify.addLinks(output, LINK, null)   // adres serwera
-            if (bottom) scroll.post { scroll.scrollTo(0, output.height) }
-        }
-        (if (run == null) t("ready") else status(this, run)).let { if (it != status.text.toString()) status.text = it }
+        val run = terminal.last
         val now = run?.running == true
+        val before = System.nanoTime()
+        if (terminal.output.version != version && !output.hasSelection()) {
+            version = terminal.output.version
+            val bottom = !scroll.canScrollVertically(1)
+            output.text = styled()
+            if (bottom) bottom()
+        }
+        if (now) run?.findUrl()
+        (if (run == null) t("ready") else status(this, run)).let { if (it != status.text.toString()) status.text = it }
         val url = run?.url?.takeIf { now }
         if (url != null && target.page) { target.page = false; browse(url) }
-        if (state != now to url) {
-            state = now to url
-            command.isEnabled = !now
-            inputBox.visibility = if (now) View.VISIBLE else View.GONE
-            if (!now) (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(input.windowToken, 0)
-            bar.removeAllViews()
-            bar.addView(buttons(now, url))
+        val dir = terminal.dir
+        if (state != Triple(now, url, dir)) {
+            state = Triple(now, url, dir)
+            prompt.text = if (now) "" else terminal.prompt
+            actionBar?.subtitle = dir.path
+            invalidateOptionsMenu()
         }
-        if (now || (run != null && run.output.version != version)) Ui.main.postDelayed(refresh, maxOf(REFRESH, (System.nanoTime() - before) / 1000000 * 4))
+        if (now || terminal.output.version != version) Ui.main.postDelayed(refresh, maxOf(REFRESH, (System.nanoTime() - before) / 1000000 * 4))
     }
 
-    private fun buttons(running: Boolean, url: String?): View {
-        val main = Ui.button(this, t(if (running) "stop" else "title"), AppUi.BTN_PRIMARY) { if (running) BunRun.current?.stop() else start(command.text.toString()) }
-        val others = if (running) listOfNotNull(url?.let { AppUi.Choice(t("open")) { browse(it) } }) else lines().map { line -> AppUi.Choice(line) { start(line) } }
-        return AppUi.bottomBar(this, main, *others.toTypedArray())
+    /** Wyjście z barwami motywu; bez ostatniego końca wiersza, bo dalej jest wiersz polecenia. */
+    private fun styled(): SpannableString {
+        val (all, runs) = terminal.output.text()
+        val text = SpannableString(all.removeSuffix("\n"))
+        for ((i, r) in runs.withIndex()) {
+            val end = minOf(runs.getOrNull(i + 1)?.at ?: text.length, text.length)
+            if (end <= r.at) continue
+            if (r.color >= 0 || r.dim) text.setSpan(ForegroundColorSpan(colors[maxOf(r.color, 0)]), r.at, end, 0)
+            if (r.bold) text.setSpan(StyleSpan(Typeface.BOLD), r.at, end, 0)
+        }
+        if (text.length < MAX_LINKS) Linkify.addLinks(text, LINK, null)   // adres serwera
+        output.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+        return text
     }
 
+    /** Polecenia pod ▶; ścieżki od folderu projektu. */
     private fun lines() = ArrayList<String>().apply {
         target.file?.let { add(BunRun.command(it, target.dir, if (BunRun.html(it)) "--hot" else "run")); add(BunRun.command(it, target.dir, "build")) }
         add("test")
         if (File(target.dir, "package.json").isFile) add("install")
         BunRun.scripts(target.dir).mapTo(this) { "run " + BunRun.quote(it) }
-    }.distinct()
+    }.distinct().map { "bun $it" }
 
     private fun browse(url: String) {
         try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)) }
@@ -164,24 +261,45 @@ class RunActivity : Screen() {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menu.add(0, COPY, 0, t("copy")).setIcon(Icons.get(this, "copy")).setIconTintList(AppUi.tint(this)).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        val run = BunRun.current?.takeIf { it.running }
+        fun item(id: Int, title: String, icon: Drawable?) = menu.add(0, id, 0, t(title)).setIcon(icon).setIconTintList(AppUi.tint(this)).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        if (run?.url != null) item(OPEN, "open", Icons.get(this, "launch"))
+        if (run != null) item(STOP, "stop", Icons.get(this, "close")) else item(RUN, "commands", Icons.get(this, "play"))
+        item(COPY, "copy", Icons.get(this, "copy"))
         return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId != COPY) return super.onOptionsItemSelected(item)
-        if (output.length() > 0) (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText(null, output.text.toString()))
+        when (item.itemId) {
+            OPEN -> BunRun.current?.url?.let(::browse)
+            STOP -> BunRun.current?.stop()
+            RUN -> AppUi.dropdown(findViewById(RUN) ?: scroll, lines().map { line -> AppUi.Choice(line) { start(line, target.dir) } })
+            COPY -> if (output.length() > 0) (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText(null, output.text.toString()))
+            else -> return super.onOptionsItemSelected(item)
+        }
         return true
     }
 
     companion object {
         private const val COPY = 1
+        private const val STOP = 2
+        private const val OPEN = 3
+        private const val RUN = 4
+        private const val TAB = "tab"
+        private const val STOP_KEY = "stop"
+        private const val UP = "up"
+        private const val DOWN = "down"
+        private val KEYS = mapOf(KeyEvent.KEYCODE_TAB to TAB, KeyEvent.KEYCODE_DPAD_UP to UP, KeyEvent.KEYCODE_DPAD_DOWN to DOWN)
+        private val ROW = listOf(KeyRow.Key("Tab", action = TAB, title = "run_key_tab"), KeyRow.Key("^C", action = STOP_KEY, title = "run_stop"),
+            KeyRow.Key("↑", action = UP, title = "run_key_up"), KeyRow.Key("↓", action = DOWN, title = "run_key_down")) + "/-.|&\"'$*~<>".map { KeyRow.Key(it.toString(), it.toString()) }
         private const val REFRESH = 150L
         private const val MAX_LINKS = 20_000
         private val LINK = java.util.regex.Pattern.compile("https?://[^\\s\"'<>)]+")
         const val GROUP = "run"
         private var next: Target? = null
-        private var shown = false
+        /** Widoczny ekran. */
+        private var screen: RunActivity? = null
+        private var session: Terminal? = null
 
         fun open(a: Activity, target: Target) { next = target; a.startActivity(Intent(a, RunActivity::class.java)) }
 

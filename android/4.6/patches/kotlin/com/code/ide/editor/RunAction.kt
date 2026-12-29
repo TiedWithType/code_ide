@@ -60,7 +60,7 @@ object RunAction {
         val folder = file.absoluteFile.parentFile ?: return
         val dir = BunRun.project(folder) ?: folder
         val scripts = file.name == "package.json"
-        val command = if (scripts) BunRun.first(dir) else BunRun.command(file, dir)
+        val command = "bun " + if (scripts) BunRun.first(dir) else BunRun.command(file, dir)
         fun go(start: Boolean) { if (!a.isFinishing) RunActivity.open(a, RunActivity.Target(program, dir, file.takeUnless { scripts }, command, start, BunRun.html(file))) }
         val running = BunRun.current?.takeIf { it.running } ?: return go(!scripts)   // skrypty z package.json czekają na wybór, plik startuje od razu
         if (running.dir == dir && (scripts || running.command == command)) return go(false)

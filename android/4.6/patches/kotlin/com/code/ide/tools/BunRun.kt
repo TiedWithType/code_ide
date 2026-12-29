@@ -9,11 +9,12 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /**
- * Polecenie Buna uruchomione przez użytkownika: jedno naraz, wyjście w pamięci, działa także po wyjściu z ekranu [RunActivity].
+ * Polecenie powłoki uruchomione przez użytkownika: jedno naraz, wyjście w sesji [Terminal], działa także po wyjściu z ekranu [RunActivity].
  * Każdy proces potomny ma w środowisku [Bun.MARK], więc „Zatrzymaj” i koniec polecenia kończą też serwery i skrypty uruchomione przez nie.
  */
-class BunRun private constructor(val command: String, val dir: File) {
-    val output = Output()
+class BunRun private constructor(val command: String, dir: File, private val output: Terminal.Output, private val end: File) {
+    /** Po zakończeniu: folder, w którym skończyła powłoka (`cd`). */
+    @Volatile var dir = dir; private set
     private val started = System.nanoTime()
     private val id = started.toString()
     /** null – jeszcze się uruchamia. */
@@ -31,7 +32,7 @@ class BunRun private constructor(val command: String, val dir: File) {
     var url: String? = null; private set
 
     /** Tylko pełne wiersze: porcja wyjścia może się urwać w środku portu. */
-    fun findUrl(text: String) { if (url == null) url = pageUrl(lines(text)) }
+    fun findUrl() { if (url == null) url = pageUrl(lines(output.latest())) }
 
     /** Przygotowanie folderów i start procesu trwają, więc w tle; „Zatrzymaj” w tym czasie kończy proces zaraz po starcie. */
     private fun begin(start: (Map<String, String>) -> Process, done: (BunRun) -> Unit) = Thread({
@@ -56,6 +57,7 @@ class BunRun private constructor(val command: String, val dir: File) {
             Bun.signal(id, OsConstants.SIGKILL)   // zostawione w tle procesy trzymałyby wyjście i port
             reader.join(GRACE)
             ms = ms
+            try { File(end.readText().removeSuffix("\n")).let { if (it.isDirectory) dir = it } } catch (e: IOException) { /* powłoka zatrzymana */ }
             code = result
             done(this)
         }, "bun-run").start()
@@ -76,44 +78,9 @@ class BunRun private constructor(val command: String, val dir: File) {
         if (!process.waitFor(GRACE, TimeUnit.MILLISECONDS)) { Bun.signal(id, OsConstants.SIGKILL); process.destroyForcibly() }
     }, "bun-stop").start()
 
-    /** Ostatnie [max] znaków wyjścia, bez kodów terminala; samo `\r` zaczyna wiersz od nowa (paski postępu). */
-    class Output(private val max: Int = 100_000) {
-        private val text = StringBuilder()
-        private var escape = 0   // 1 – po ESC, 2 – „[…”, 3 – „]…”
-        private var back = false
-        @Volatile var version = 0; private set
-
-        @Synchronized fun add(chars: CharArray, count: Int) {
-            for (i in 0 until count) {
-                val c = chars[i]
-                when {
-                    escape == 1 -> escape = when (c) { '[' -> 2; ']' -> 3; else -> 0 }
-                    escape == 2 -> if (c in '@'..'~') escape = 0
-                    escape == 3 -> if (c == '\u0007') escape = 0 else if (c == '\u001B') escape = 1
-                    c == '\u001B' -> escape = 1
-                    c == '\r' -> back = true
-                    else -> {
-                        if (back && c != '\n') text.setLength(text.lastIndexOf("\n") + 1)
-                        back = false
-                        if (c >= ' ' || c == '\n' || c == '\t') text.append(c)
-                    }
-                }
-            }
-            if (text.length > max * 2) cut()
-            version++
-        }
-
-        /** Zostaje najwyżej [max] znaków razem z „…”, od początku wiersza. */
-        private fun cut() {
-            val from = text.length - max + 2
-            text.delete(0, text.indexOf("\n", from - 1).let { if (it < 0) from else it + 1 }).insert(0, "…\n")
-        }
-
-        @Synchronized fun text(): String { if (text.length > max) cut(); return text.toString() }
-    }
-
     companion object {
         private const val GRACE = 1000L
+        private const val END = "CODE_IDE_DIR"
         private const val MAX_PACKAGE = 1L shl 20
         private const val MAX_PARENTS = 20
 
@@ -121,31 +88,18 @@ class BunRun private constructor(val command: String, val dir: File) {
         @Volatile var current: BunRun? = null; private set
 
         /** [done] w wątku roboczym. Poprzednie polecenie musi być już zakończone. */
-        fun start(c: Context, program: File, command: String, dir: File, done: (BunRun) -> Unit) {
-            val args = split(command).let { if (it.firstOrNull() == "bun") it.drop(1) else it }
-            BunRun(command, dir).also { current = it }.begin({ env -> Bun.start(c, program, args, dir, env = env) }, done)
+        fun start(c: Context, program: File, command: String, dir: File, output: Terminal.Output, done: (BunRun) -> Unit): BunRun {
+            val end = File(c.cacheDir, "terminal-dir")
+            val args = listOf("-c", "trap 'pwd > \"\$$END\"' EXIT\n$command")
+            return BunRun(command, dir, output, end).also { current = it; it.begin({ env ->
+                end.delete()
+                Bun.start(c, program, args, dir, env = env + mapOf(END to end.path, "FORCE_COLOR" to "1"), name = "sh")
+            }, done) }
         }
 
-        /** Argumenty jak w powłoce: odstępy, '…', "…" i \; bez zmiennych i potoków. */
-        internal fun split(command: String): List<String> {
-            val all = ArrayList<String>(); var word: StringBuilder? = null; var quote = ' '
-            var i = 0
-            while (i < command.length) {
-                val c = command[i++]
-                when {
-                    quote != ' ' && c == quote -> quote = ' '
-                    c == '\\' && quote != '\'' && i < command.length -> word = (word ?: StringBuilder()).append(command[i++])
-                    quote != ' ' -> word!!.append(c)
-                    c == '"' || c == '\'' -> { quote = c; word = word ?: StringBuilder() }
-                    c.isWhitespace() -> { word?.let { all.add(it.toString()) }; word = null }
-                    else -> word = (word ?: StringBuilder()).append(c)
-                }
-            }
-            word?.let { all.add(it.toString()) }
-            return all
-        }
-
-        internal fun quote(s: String) = if (s.isNotEmpty() && s.none { it.isWhitespace() || it in "\"'\\" }) s else "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+        /** Nazwa jako jedno słowo powłoki. */
+        internal fun quote(s: String) = if (SAFE.matches(s)) s else "'" + s.replace("'", "'\\''") + "'"
+        private val SAFE = Regex("[\\w./@:+,=%\\-\\u0080-\\uFFFF]+")
 
         /** Folder najbliższego package.json od [dir] w górę. */
         fun project(dir: File): File? = generateSequence(dir.absoluteFile) { it.parentFile }.take(MAX_PARENTS).firstOrNull { File(it, "package.json").isFile }
@@ -161,7 +115,7 @@ class BunRun private constructor(val command: String, val dir: File) {
         /** Nazwy skryptów z package.json, w kolejności z pliku. */
         fun scripts(dir: File): List<String> = json(dir)?.optJSONObject("scripts")?.keys()?.asSequence()?.toList().orEmpty()
 
-        /** Polecenie, od którego zaczyna się praca z package.json: brakujące paczki, potem serwer projektu. */
+        /** Polecenie Buna, od którego zaczyna się praca z package.json: brakujące paczki, potem serwer projektu. */
         fun first(dir: File): String {
             val o = json(dir) ?: return "install"
             if (!File(dir, "node_modules").isDirectory && listOf("dependencies", "devDependencies").any { (o.optJSONObject(it)?.length() ?: 0) > 0 }) return "install"
@@ -172,7 +126,7 @@ class BunRun private constructor(val command: String, val dir: File) {
 
         fun html(file: File) = file.extension.equals("html", ignoreCase = true)
 
-        /** Polecenie dla pliku [file] w folderze [dir]: testy przez `test`, HTML jako serwer z odświeżaniem strony, reszta przez `run`. */
+        /** Polecenie Buna dla pliku [file] w folderze [dir]: testy przez `test`, HTML jako serwer z odświeżaniem strony, reszta przez `run`. */
         fun command(file: File, dir: File, verb: String = if (TEST.matches(file.name)) "test" else if (html(file)) "--hot" else "run"): String {
             val path = file.relativeTo(dir).path.let { if (it.startsWith("-")) "./$it" else it }   // inaczej byłaby to opcja
             return "$verb " + quote(if (verb == "run" || verb == "--hot" || path.startsWith("./")) path else "./$path") + if (verb == "build") " --outdir=dist" else ""

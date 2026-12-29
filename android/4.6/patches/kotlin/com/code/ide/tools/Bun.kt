@@ -48,11 +48,11 @@ object Bun {
         return bin
     }
 
-    /** Proces Buna z pliku [program] w folderze [dir]; [merge] łączy stderr z wyjściem, [env] – dodatkowe zmienne; [scripts] – inne niż w zainstalowanym rozszerzeniu. */
+    /** Proces Buna z pliku [program] w folderze [dir]; [merge] łączy stderr z wyjściem, [env] – dodatkowe zmienne; [scripts] – inne niż w zainstalowanym rozszerzeniu; [name] – `sh` zamiast Buna. */
     fun start(c: Context, program: File, args: List<String>, dir: File, merge: Boolean = true, env: Map<String, String> = emptyMap(),
-              scripts: List<File> = scripts(c, program)): Process {
+              scripts: List<File> = scripts(c, program), name: String = "bun"): Process {
         val bin = prepare(c, scripts)
-        val b = ProcessBuilder(listOf(File(bin, "bun").path) + args).directory(dir).redirectErrorStream(merge)
+        val b = ProcessBuilder(listOf(File(bin, name).path) + args).directory(dir).redirectErrorStream(merge)
         b.environment().apply {
             put("BUN_REAL", program.path)
             // na emulatorze x86 program arm64 ładuje linker tłumacza
@@ -62,7 +62,7 @@ object Bun {
             put("PATH", bin.path + ":" + (get("PATH") ?: "/system/bin"))
             put("HOME", File(Programs.root(c), "home").path)
             put("TMPDIR", c.cacheDir.path)
-            put("NO_COLOR", "1")
+            if ("FORCE_COLOR" !in env) put("NO_COLOR", "1")
             putAll(env)
         }
         return b.start()
