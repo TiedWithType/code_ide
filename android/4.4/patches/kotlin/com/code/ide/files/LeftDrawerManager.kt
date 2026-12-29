@@ -22,12 +22,15 @@ class LeftDrawerManager(private val context: Context, private val list: RefreshL
     // AUD2-8: wynik listy tylko dla żywej aktywności (jak w oknie plików)
     private val lister = FolderLister(context) { (context as? android.app.Activity)?.let { !it.isFinishing && !it.isDestroyed } ?: true }
 
+    private val selection = FileSelection(list, ::ops)
+
     init {
         homeUp.imageTintList = com.code.ide.ui.AppUi.tint(context)
         homeUp.setOnTouchListener(Buttonizer())
         com.code.ide.ui.ListRows.cardList(list)
         list.setOnItemClickListener { _, _, position, _ ->
-            when (val item = list.adapter.getItem(position) as FSElement?) {
+            val item = list.adapter.getItem(position) as FSElement?
+            if (item == null || !selection.active || !selection.toggle(item)) when (item) {
                 is FSFolder -> changeFolder(item)
                 is FSFile -> listener?.let { l ->
                     val fs = fileSystem
@@ -39,27 +42,36 @@ class LeftDrawerManager(private val context: Context, private val list: RefreshL
             }
         }
         list.setOnItemLongClickListener { _, row, position, _ ->
-            val a = context as? com.code.ide.CodeActivity
-            val fs = fileSystem
-            val at = folder
             val item = list.adapter.getItem(position) as? FSElement
-            a != null && fs != null && at != null && item != null &&
-                FileOps(a, a, fs, at, item, false) { if (fileSystem === fs) changeFolder(folder, list.onSaveInstanceState()) }.menu(row)
+            if (item == null) false
+            else if (selection.active) selection.toggle(item)
+            else ops(listOf(item))?.menu(row) { selection.toggle(item) } == true
         }
         list.setOnRefreshListener { changeFolder(folder) }
         homeUp.setOnClickListener { changeFolder(fileSystem?.getDefaultFolder()) }
     }
 
+    private fun ops(items: List<FSElement>): FileOps? {
+        val a = context as? com.code.ide.CodeActivity ?: return null
+        val fs = fileSystem ?: return null
+        return FileOps(a, a, fs, folder ?: return null, items, false) { if (fileSystem === fs) changeFolder(folder, list.onSaveInstanceState()) }
+    }
+
+    /** Wstecz przy otwartej szufladzie: true = odznaczono pozycje, szuflada zostaje. */
+    fun back(): Boolean = selection.clear()
+
     private fun changeFolder(target: FSFolder?, place: Parcelable? = null) {
         val fs = fileSystem ?: return
         val f = target ?: return
         folder = f
+        selection.clear()
         list.prepareForRefresh()
-        lister.list(fs, f, { files -> list.adapter = FileAdapter(context, files); place?.let(list::onRestoreInstanceState); list.onRefreshComplete() },
+        lister.list(fs, f, { files -> selection.clear(); list.adapter = FileAdapter(context, files, selection = selection); place?.let(list::onRestoreInstanceState); list.onRefreshComplete() },
             { list.onRefreshComplete() })
     }
 
     fun clearFiles() {
+        selection.clear()
         lister.cancel()
         list.onRefreshComplete()   // AUD6: anulowane listowanie nie zgłosi końca
         list.adapter = FileAdapter(context, ArrayList())

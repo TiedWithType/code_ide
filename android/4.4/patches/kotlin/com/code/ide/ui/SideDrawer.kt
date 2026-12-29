@@ -83,7 +83,11 @@ class SideDrawer @JvmOverloads constructor(context: Context, attrs: AttributeSet
     }
 
     /** Wstecz zamyka otwartą szufladę (przewidywany gest wstecz – [BackHook]). */
-    private val back by lazy { (context as? android.app.Activity)?.let { com.code.ide.ui.BackHook(it) { closeDrawers() } } }
+    private val back by lazy { (context as? android.app.Activity)?.let { com.code.ide.ui.BackHook(it) { goBack() } } }
+
+    /** Wstecz najpierw dla zawartości szuflady: true = obsłużone, szuflada zostaje otwarta. */
+    var onBack: () -> Boolean = { false }
+    private fun goBack() { if (!onBack()) closeDrawers() }
 
     private fun setOffset(value: Float) {
         offset = value.coerceIn(0f, 1f)
@@ -180,7 +184,7 @@ class SideDrawer @JvmOverloads constructor(context: Context, attrs: AttributeSet
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode == KeyEvent.KEYCODE_BACK && offset > 0f) {
-            if (event.action == KeyEvent.ACTION_UP) closeDrawers()
+            if (event.action == KeyEvent.ACTION_UP) goBack()
             return true
         }
         return super.dispatchKeyEvent(event)

@@ -40,8 +40,8 @@ class FileActivity : Screen() {
         val suggestedName: String?, val listener: FileSelectedListener?, val pick: Pick? = null,
     )
 
-    /** Wybór folderu docelowego ([DialogType.FOLDER]): bez folderu [item], pliki wyszarzone, na dole [button]. */
-    class Pick(val title: String, val button: String, val item: FSElement, val picked: (FSFolder) -> Unit)
+    /** Wybór folderu docelowego ([DialogType.FOLDER]): bez przenoszonych folderów ([items]), pliki wyszarzone, na dole [button]. */
+    class Pick(val title: String, val button: String, val items: List<FSElement>, val picked: (FSFolder) -> Unit)
 
     private var request: Request? = null
     private lateinit var fs: FileSystem
@@ -49,6 +49,8 @@ class FileActivity : Screen() {
     private val files by lazy { ListView(this) }
     private val lister = FolderLister(this) { !isFinishing }
     private var finished = false
+    private var up = false   // lista ma wiersz „..”
+    private val selection by lazy { FileSelection(files, ::ops) { active -> back.set(up || active) } }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -61,11 +63,13 @@ class FileActivity : Screen() {
         val pick = req.pick
         title = pick?.title ?: t(if (open) "file_management_open_file" else "file_management_save_file")
         ListRows.cardList(files)
-        files.setOnItemClickListener { _, _, position, _ -> open(files.adapter.getItem(position) as FSElement) }
+        files.setOnItemClickListener { _, _, position, _ ->
+            val item = files.adapter.getItem(position) as FSElement
+            if (!selection.active || !selection.toggle(item)) open(item)
+        }
         if (pick == null) files.setOnItemLongClickListener { _, row, position, _ ->
-            FileOps(this, req.owner as? com.code.ide.CodeActivity, fs, folder, files.adapter.getItem(position) as FSElement, !open) {
-                changeFolder(folder, files.onSaveInstanceState())
-            }.menu(row)
+            val item = files.adapter.getItem(position) as FSElement
+            if (selection.active) selection.toggle(item) else ops(listOf(item))?.menu(row) { selection.toggle(item) } == true
         }
         val page = page(files)
         if (pick != null) page.addView(AppUi.bottomBar(this, Ui.button(this, pick.button) { picked(pick) }))
@@ -73,6 +77,12 @@ class FileActivity : Screen() {
         AppUi.applyFont(page)
         setContentView(page)
         changeFolder(folder)
+    }
+
+    private fun ops(items: List<FSElement>): FileOps? = request?.let { req ->
+        FileOps(this, req.owner as? com.code.ide.CodeActivity, fs, folder, items, req.type != DialogType.OPEN) {
+            changeFolder(folder, files.onSaveInstanceState())
+        }
     }
 
     /** Pole nazwy i „Utwórz” pod listą; [fill] – nazwa startowa z zaznaczoną częścią przed rozszerzeniem. */
@@ -134,8 +144,9 @@ class FileActivity : Screen() {
         if (isFinishing) pending.remove(intent.getIntExtra(EXTRA, -1))
     }
 
-    @Deprecated("Back: najpierw folder wyżej (wiersz „..”), potem zamknięcie")
+    @Deprecated("Back: najpierw zaznaczenie, potem folder wyżej (wiersz „..”), potem zamknięcie")
     override fun onBackPressed() {
+        if (selection.clear()) return
         val first = if (files.count > 0) files.getItemAtPosition(0) else null
         if (first is FSFolder && first.getName() == "..") changeFolder(first)
         else @Suppress("DEPRECATION") super.onBackPressed()
@@ -190,12 +201,15 @@ class FileActivity : Screen() {
 
     private fun changeFolder(target: FSFolder, place: android.os.Parcelable? = null) {
         folder = target
+        selection.clear()
         lister.list(fs, target, { all ->
-            val moving = request?.pick?.item
-            val found = if (moving == null) all else all.filter { it !is FSFolder || it.getName() == ".." || it.getPath() != moving.getPath() }
-            files.adapter = FileAdapter(this, found, target.getDisplayPath(), moving != null)
+            selection.clear()   // zaznaczone w starej liście, gdy trwało czytanie
+            val moving = request?.pick?.items?.map { it.getPath() }
+            val found = if (moving == null) all else all.filter { it !is FSFolder || it.getName() == ".." || it.getPath() !in moving }
+            files.adapter = FileAdapter(this, found, target.getDisplayPath(), moving != null, selection)
             place?.let(files::onRestoreInstanceState)
-            back.set((found.firstOrNull() as? FSFolder)?.getName() == "..")   // wstecz = folder wyżej
+            up = (found.firstOrNull() as? FSFolder)?.getName() == ".."
+            back.set(up)   // wstecz = folder wyżej
         }, {
             AppUi.show(AlertDialog.Builder(this)
                 .setTitle(t("error_failed_getting_files"))

@@ -19,29 +19,32 @@ import com.code.ide.fs.tasks.FileOpTask
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Notice
 import com.code.ide.ui.Ui
+import com.code.ide.util.AppLog
 import java.nio.file.FileAlreadyExistsException
 
 /**
- * Operacje na pliku albo folderze po przytrzymaniu wiersza – szuflada (LeftDrawerManager) i okno plików (FileActivity): zmiana nazwy,
+ * Operacje na pliku albo folderze po przytrzymaniu wiersza ([items] – jeden; kilka zaznaczonych: tylko przeniesienie i kopia) – szuflada (LeftDrawerManager) i okno plików (FileActivity): zmiana nazwy,
  * przeniesienie, kopia (w obrębie tego samego miejsca, bez nadpisywania) i usunięcie. [editor] – edytor z kartami, które idą za plikiem;
  * [keepTabs] – karty usuniętych plików zostają (okno zapisu: zapisywana karta jest jeszcze potrzebna); [done] po próbie, także nieudanej.
  */
 class FileOps(
     private val a: Activity, private val editor: CodeActivity?, private val fs: FileSystem, private val folder: FSFolder,
-    private val item: FSElement, private val keepTabs: Boolean, private val done: () -> Unit,
+    private val items: List<FSElement>, private val keepTabs: Boolean, private val done: () -> Unit,
 ) {
     private val app = a.applicationContext
-    private val name = item.getName()
+    private val item = items.first()
+    private val name = if (items.size == 1) item.getName() else AppUi.text(a, "files_many", items.size)
     private fun t(key: String, vararg args: Any) = AppUi.text(a, key, *args)
 
-    /** Menu przy wierszu; false = na tym wierszu („..”, „Ostatnie”) nie ma operacji. */
-    fun menu(row: View): Boolean {
+    /** Menu przy wierszu, [select] zaczyna zaznaczanie; false = na tym wierszu („..”, „Ostatnie”) nie ma operacji. */
+    fun menu(row: View, select: () -> Unit): Boolean {
         if (fs is RecentFileSystem || name == "..") return false
         AppUi.dropdown(row, listOf(
             AppUi.Choice(t("generic_delete"), danger = true) { delete() },
             AppUi.Choice(t("file_rename")) { rename() },
             AppUi.Choice(t("file_move")) { pick(true) },
-            AppUi.Choice(t("shortcut_copy")) { pick(false) }))
+            AppUi.Choice(t("shortcut_copy")) { pick(false) },
+            AppUi.Choice(t("file_select"), click = select)))
         return true
     }
 
@@ -57,33 +60,68 @@ class FileOps(
         field.post { field.setSelection(0, if (dot > 0) dot else name.length) }
     }
 
-    private fun pick(move: Boolean) = FileDialog(a, FileDialog.DialogType.FOLDER, fs, folder)
-        .pickFolder(t(if (move) "file_move_title" else "file_copy_title", name), t(if (move) "file_move_here" else "file_copy_here"), item) { to ->
-            if (move) relocate(name, "file_moved", "file_move_failed") { fs.transfer(app, item, to, true) }
+    fun pick(move: Boolean) = FileDialog(a, FileDialog.DialogType.FOLDER, fs, folder)
+        .pickFolder(t(if (move) "file_move_title" else "file_copy_title", name), t(if (move) "file_move_here" else "file_copy_here"), items) { to ->
+            if (items.size > 1) transferAll(to, move)
+            else if (move) relocate(name, "file_moved", "file_move_failed") { fs.transfer(app, item, to, true) }
             else run({ fs.transfer(app, item, to, false) }) { r -> finish(r, r.getOrNull()?.getName() ?: name, "file_copied", "file_copy_failed") }
         }
 
     /** Zmiana nazwy i przeniesienie: w tym samym zadaniu nowe miejsce plików z kart i „Ostatnich”. */
     private fun relocate(to: String, ok: String, failed: String, work: () -> FSElement?) {
-        val open = editor?.let { e -> FileActions.openFiles(e) { fs.inPath(item, it) } }.orEmpty()
-        run({
-            // zmienione na dysku przed operacją: karta ma o tym nadal ostrzec, więc zachowuje swój stary czas
-            val stale = open.filter { it.isDownloaded && fs.lastModified(app, it) > it.lastModified }
-            work()?.let { new ->
-                fun find(f: FSFile) = try { fs.relocated(app, item, new, f)?.also { if (f in stale) it.lastModified = f.lastModified } } catch (e: Exception) { null }
-                RecentFileSystem.update(app) { if (fs.covers(item, it)) find(it) else it }
-                open.filter { fs.covers(item, it) }.map { it to find(it) }
-            }
-        }) { r ->
+        val open = openFiles()
+        run({ carry(item, open, work) }) { r ->
             r.getOrNull()?.let { files -> if (alive(editor)) FileActions.moved(editor!!, files) }
             finish(r, to, ok, failed)
+        }
+    }
+
+    private fun openFiles(): List<FSFile> = editor?.let { e -> FileActions.openFiles(e) { f -> items.any { fs.inPath(it, f) } } }.orEmpty()
+
+    /** [work] zmienia miejsce [item]; wynik: pliki z kart [open] i ich nowe miejsca, null = nieudane. Wątek tła. */
+    private fun carry(item: FSElement, open: List<FSFile>, work: () -> FSElement?): List<Pair<FSFile, FSFile?>>? {
+        // zmienione na dysku przed operacją: karta ma o tym nadal ostrzec, więc zachowuje swój stary czas
+        val stale = open.filter { it.isDownloaded && fs.inPath(item, it) && fs.lastModified(app, it) > it.lastModified }
+        return work()?.let { new ->
+            fun find(f: FSFile) = try { fs.relocated(app, item, new, f)?.also { if (f in stale) it.lastModified = f.lastModified } } catch (e: Exception) { null }
+            RecentFileSystem.update(app) { if (fs.covers(item, it)) find(it) else it }
+            open.filter { fs.covers(item, it) }.map { it to find(it) }
+        }
+    }
+
+    /** Zaznaczone po kolei: błąd jednej pozycji nie zatrzymuje reszty; komunikat podaje liczbę udanych i pierwszy błąd. */
+    private fun transferAll(to: FSFolder, move: Boolean) {
+        val open = if (move) openFiles() else emptyList()
+        run({
+            items.map { one ->
+                one to try {
+                    Result.success(if (move) carry(one, open) { fs.transfer(app, one, to, true) }
+                        else fs.transfer(app, one, to, false)?.let { emptyList() })
+                } catch (e: Exception) {
+                    AppLog.e("CodeIDE", "file operation", e)
+                    Result.failure(e)
+                }
+            }
+        }) { r ->
+            val all = r.getOrDefault(emptyList())
+            if (alive(editor)) FileActions.moved(editor!!, all.flatMap { it.second.getOrNull().orEmpty() })
+            val bad = all.filter { it.second.getOrNull() == null }
+            val failed = if (move) "file_move_failed" else "file_copy_failed"
+            Notice.show(app, when {
+                all.isEmpty() -> AppUi.text(app, failed, name)
+                bad.isEmpty() -> AppUi.text(app, if (move) "file_moved" else "file_copied", name)
+                else -> bad.first().let { (one, why) ->
+                    AppUi.text(app, "files_part", all.size - bad.size, all.size, problem(why, one.getName(), one.getName(), failed))
+                }
+            })
+            if (alive(a)) done()
         }
     }
 
     private fun delete() {
         val folder = item is FSFolder
         AppUi.confirmDelete(a, t(if (folder) "folder_delete_title" else "file_delete_title", name), if (folder) t("folder_delete_note") else null) {
-            val open = editor?.let { e -> FileActions.openFiles(e) { fs.inPath(item, it) } }.orEmpty()
+            val open = openFiles()
             run({
                 val ok = fs.delete(app, item)
                 // usunięte tylko częściowo: karty plików, których już nie ma, też nie mogą wyglądać na zapisane
@@ -123,13 +161,14 @@ class FileOps(
     private fun alive(x: Activity?) = x != null && !x.isFinishing && !x.isDestroyed
 
     private fun finish(r: Result<Any?>, shown: String, ok: String, failed: String) {
-        Notice.show(app, when {
-            r.getOrNull() != null -> AppUi.text(app, ok, shown)
-            r.exceptionOrNull() is FileAlreadyExistsException -> AppUi.text(app, "file_name_taken", shown)
-            r.exceptionOrNull() is UnsupportedOperationException -> AppUi.text(app, "folder_copy_only", name)
-            else -> AppUi.text(app, failed, name)
-        })
+        Notice.show(app, if (r.getOrNull() != null) AppUi.text(app, ok, shown) else problem(r, shown, name, failed))
         if (alive(a)) done()
+    }
+
+    private fun problem(r: Result<Any?>, shown: String, name: String, failed: String) = when (r.exceptionOrNull()) {
+        is FileAlreadyExistsException -> AppUi.text(app, "file_name_taken", shown)
+        is UnsupportedOperationException -> AppUi.text(app, "folder_copy_only", name)
+        else -> AppUi.text(app, failed, name)
     }
 
     private companion object { const val SHOW_AFTER = 300L }

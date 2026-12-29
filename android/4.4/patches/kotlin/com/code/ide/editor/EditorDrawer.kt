@@ -32,6 +32,7 @@ object EditorDrawer {
         val source: TextView = v("filesystem_source")
         val home = v<ImageView>("home_folder").apply { setImageDrawable(Icons.get(a, "home")) }
         val manager = LeftDrawerManager(a, v<RefreshListView>("file_list"), home)
+        v<SideDrawer>("drawer_layout").onBack = manager::back
         source.compoundDrawableTintList = AppUi.tint(a)
         fun show(fs: FileSystem) {
             source.text = FileSystems.label(a, fs)

@@ -10,3 +10,4 @@
 9|n|4.4|Pliki|Kopiowanie pliku i folderu: okna „Kopiuj” i „Przenieś” pokazują foldery oraz wyszarzone pliki, które nie reagują na dotyk; „Kopiuj tutaj” i nowy folder działają; kopia w tym samym folderze dostaje „(1)”
 10|ok|4.4|Pliki|Te same operacje z okien Otwórz i Zapisz jako; po usunięciu w Zapisz jako bieżący dokument daje się zapisać
 11|ok|4.4|Pliki|Folder innej aplikacji (SAF): zmiana nazwy, przeniesienie, kopia i usunięcie pliku; kopia i usunięcie niepustego folderu; przeniesienie folderu działa albo (np. Termux) komunikat, że folder można tylko skopiować
+12|n|4.4|Pliki|Zaznacz w menu po przytrzymaniu (szuflada, Otwórz, Zapisz jako): dotknięcia dodają i odznaczają pliki i foldery, pasek pod listą pokazuje liczbę; Przenieś i Kopiuj działają na wszystkich, karty idą za plikami; zajęta nazwa jednego pliku nie zatrzymuje reszty; wstecz odznacza, dopiero potem zamyka
