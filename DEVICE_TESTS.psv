@@ -1,22 +1,22 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
-1|cl|4.6|Szukanie|Szukaj w folderze (Ctrl+Shift+F): tekst i regex, wyniki plik → linie, dotknięcie otwiera plik w trafionym miejscu; po powrocie wyniki nadal są
-2|cl|4.6|Szukanie|Szukaj w folderze: niezapisana treść otwartej karty jest przeszukana; „Wybierz folder” zmienia miejsce
-3|n|4.6|Szukanie|TEL: Więcej → Szukaj w folderze i Szybkie otwieranie; szukanie w folderze innej aplikacji (SAF, np. Termux) i w dużym projekcie: node_modules i .git pominięte, można przerwać, aplikacja nie zacina się
-4|cl|4.6|Pliki|Szybkie otwieranie (Ctrl+Shift+P): kawałek nazwy zawęża listę, dotknięcie otwiera plik
-5|cl|4.6|Kosz|Usunięcie pliku i folderu: „Przeniesiono do kosza”, „Cofnij” przywraca; Ustawienia → Pamięć i foldery → Kosz: przywróć, usuń na zawsze, opróżnij
-6|cl|4.6|Kosz|Przywrócenie, gdy w miejscu pliku jest już nowy o tej samej nazwie: nic nie ginie
-7|n|4.6|Kosz|TEL: usuwanie w folderze innej aplikacji (SAF): okno mówi, że pliku nie da się odzyskać
-8|n|4.6|Bun|TEL: Problemy → Problemy projektu: błędy z wielu plików na jednej liście, dotknięcie otwiera plik, „Sprawdź ponownie” działa; Formatuj działa jak w 4.5
-9|n|4.6|Bun|TEL: plik .ts korzystający z globalnego typu z .d.ts projektu nie pokazuje błędu „Cannot find name”
-10|cl|4.6|Rozszerzenia|Import ZIP-a bez podpisu o nazwie i autorze zainstalowanego rozszerzenia Code IDE: okno ostrzega o braku podpisu
-11|n|4.6|Aktualizacja|TEL: aktualizacja 4.5 → 4.6 z motywem i rozszerzeniami: wszystko zostaje (w chmurze przeszły same karty: zapisane i niezapisane)
-12|cl|4.6|Rozmiar|Po skróceniu nazw: podgląd, ustawienia, motywy, skrót pliku na ekranie głównym i wysyłanie pliku działają
-13|cl|4.6|Pomoc|Pomoc 4.6: opis szukania w folderze, szybkiego otwierania, kosza i problemów projektu; odnośniki działają
-14|n|4.6|Terminal|TEL: bun-demo: `bun run dev`, `bun test`, `bun run check` – kolory z motywu edytora, adres otwiera stronę, ^C i Zatrzymaj kończą serwer; po wyjściu z ekranu działa powiadomienie; `exit` zamyka, samo `cd` i `~` = folder projektu, ponowne otwarcie zaczyna w folderze projektu
-15|cl|4.6|Terminal|Polecenia powłoki (`ls`, `cd`, `cat plik | grep x`), Tab, ↑/↓, `clear`, wpisywanie do działającego programu, obrót ekranu, kopiowanie
-16|n|4.6|package.json|TEL: podkreślone nazwy skryptów: dotknięcie uruchamia właściwy skrypt w terminalu, także po niezapisanej zmianie; dotknięcie polecenia ustawia kursor, przytrzymanie nazwy zaznacza
-17|n|4.6|Numery linii|Zawinięte wiersze mają ↳ przy numerach linii; bez zawijania strzałek nie ma
-18|n|4.6|Więcej|Bez przełączników i Aktualizacji (są w Ustawieniach); zmiana w Ustawieniach działa od razu po powrocie do edytora
-19|n|4.6|Kolory|TEL: po zmianie kolorów systemu na żywe tło edytora, ustawień, okien, list i menu plików jest szare, akcent zmienia się z systemem
-20|n|4.6|Składnia|Svelte: onclick={() => …} nie psuje kolorów dalszych atrybutów; TSX: po const f = <T extends object,>(…) => reszta pliku ma kolory; Ruby: tekst <<~SQL z apostrofem kończy się na SQL; HTML: po <p style="color: red"> dalszy tekst ma zwykłe kolory; CSS: wartość --x: 1px ma kolor
-21|n|4.6|Base Syntax|po aktualizacji Base Syntax do 2.2 pliki .py, .rb, .vbs, .xq i .coffee mają kolory, a także <script type="text/python"> w HTML bez ponownego uruchamiania aplikacji; bez rozszerzenia HTML dalej jest kolorowany
+1|ok|4.6|Szukanie|Szukaj w folderze (Ctrl+Shift+F): tekst i regex, wyniki plik → linie, dotknięcie otwiera plik w trafionym miejscu; po powrocie wyniki nadal są
+2|ok|4.6|Szukanie|Szukaj w folderze: niezapisana treść otwartej karty jest przeszukana; „Wybierz folder” zmienia miejsce
+3|ok|4.6|Szukanie|TEL: Więcej → Szukaj w folderze i Szybkie otwieranie; szukanie w folderze innej aplikacji (SAF, np. Termux) i w dużym projekcie: node_modules i .git pominięte, można przerwać, aplikacja nie zacina się
+4|ok|4.6|Pliki|Szybkie otwieranie (Ctrl+Shift+P): kawałek nazwy zawęża listę, dotknięcie otwiera plik
+5|ok|4.6|Kosz|Usunięcie pliku i folderu: „Przeniesiono do kosza”, „Cofnij” przywraca; Ustawienia → Pamięć i foldery → Kosz: przywróć, usuń na zawsze, opróżnij
+6|ok|4.6|Kosz|Przywrócenie, gdy w miejscu pliku jest już nowy o tej samej nazwie: nic nie ginie
+7|ok|4.6|Kosz|TEL: usuwanie w folderze innej aplikacji (SAF): okno mówi, że pliku nie da się odzyskać
+8|ok|4.6|Bun|TEL: Problemy → Problemy projektu: błędy z wielu plików na jednej liście, dotknięcie otwiera plik, „Sprawdź ponownie” działa; Formatuj działa jak w 4.5
+9|ok|4.6|Bun|TEL: plik .ts korzystający z globalnego typu z .d.ts projektu nie pokazuje błędu „Cannot find name”
+10|ok|4.6|Rozszerzenia|Import ZIP-a bez podpisu o nazwie i autorze zainstalowanego rozszerzenia Code IDE: okno ostrzega o braku podpisu
+11|ok|4.6|Aktualizacja|TEL: aktualizacja 4.5 → 4.6 z motywem i rozszerzeniami: wszystko zostaje (w chmurze przeszły same karty: zapisane i niezapisane)
+12|ok|4.6|Rozmiar|Po skróceniu nazw: podgląd, ustawienia, motywy, skrót pliku na ekranie głównym i wysyłanie pliku działają
+13|ok|4.6|Pomoc|Pomoc 4.6: opis szukania w folderze, szybkiego otwierania, kosza i problemów projektu; odnośniki działają
+14|ok|4.6|Terminal|TEL: bun-demo: `bun run dev`, `bun test`, `bun run check` – kolory z motywu edytora, adres otwiera stronę, ^C i Zatrzymaj kończą serwer; po wyjściu z ekranu działa powiadomienie; `exit` zamyka, samo `cd` i `~` = folder projektu, ponowne otwarcie zaczyna w folderze projektu
+15|ok|4.6|Terminal|Polecenia powłoki (`ls`, `cd`, `cat plik | grep x`), Tab, ↑/↓, `clear`, wpisywanie do działającego programu, obrót ekranu, kopiowanie
+16|ok|4.6|package.json|TEL: podkreślone nazwy skryptów: dotknięcie uruchamia właściwy skrypt w terminalu, także po niezapisanej zmianie; dotknięcie polecenia ustawia kursor, przytrzymanie nazwy zaznacza
+17|ok|4.6|Numery linii|Zawinięte wiersze mają ↳ przy numerach linii; bez zawijania strzałek nie ma
+18|ok|4.6|Więcej|Bez przełączników i Aktualizacji (są w Ustawieniach); zmiana w Ustawieniach działa od razu po powrocie do edytora
+19|ok|4.6|Kolory|TEL: po zmianie kolorów systemu na żywe tło edytora, ustawień, okien, list i menu plików jest szare, akcent zmienia się z systemem
+20|ok|4.6|Składnia|Svelte: onclick={() => …} nie psuje kolorów dalszych atrybutów; TSX: po const f = <T extends object,>(…) => reszta pliku ma kolory; Ruby: tekst <<~SQL z apostrofem kończy się na SQL; HTML: po <p style="color: red"> dalszy tekst ma zwykłe kolory; CSS: wartość --x: 1px ma kolor
+21|ok|4.6|Base Syntax|po aktualizacji Base Syntax do 2.2 pliki .py, .rb, .vbs, .xq i .coffee mają kolory, a także <script type="text/python"> w HTML bez ponownego uruchamiania aplikacji; bez rozszerzenia HTML dalej jest kolorowany

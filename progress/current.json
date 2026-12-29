@@ -53,7 +53,7 @@
  },
  "step_11": {
   "desc": "TEST: testowy APK, chmura Revyl, telefon właściciela, poprawki",
-  "done": false,
+  "done": true,
   "release": "4.6"
  },
  "step_12": {
@@ -76,5 +76,5 @@
   "done": true,
   "release": "4.6"
  },
- "progress": 92
+ "progress": 100
 }
