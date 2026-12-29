@@ -516,6 +516,7 @@
  "run_still": ["Still running: %1$s", "Nadal działa: %1$s"],
  "run_stop": ["Stop", "Zatrzymaj"],
  "run_stopped": ["Stopped · %1$s", "Zatrzymano · %1$s"],
+ "run_tap_to_stop": ["Tap to see the output or stop it", "Dotknij, aby zobaczyć wynik albo zatrzymać"],
  "run_time": ["%1$.1f s", "%1$.1f s"],
  "run_title": ["Run", "Uruchom"],
  "run_unsupported": ["Only JavaScript, TypeScript and HTML files and package.json can be run.", "Uruchomić można pliki JavaScript, TypeScript i HTML oraz package.json."],

@@ -350,9 +350,10 @@ def icons_pack(R, repo):
     used = set(re.findall(r'(?:Icons\.get\([^()"]+, |\bicon = |\biconButton\((?:\w+, )?|\biconSplit\(\w+, |\b(?:row|link|switch|theme|choiceRow|Toggle)\((?:\w+, )?|\bTriple\((?:MORE|"action_\w+"), )"(\w+)"', code))
     used -= {'td', 'th'}   # wiersze tabeli w podglądzie Markdown
     assert used <= names, f'ikony spoza icons.psv: {sorted(used - names)}'
-    d = next(r[3] for r in rows if r[0] == 'update')   # jedyna ikona, którą rysuje system (powiadomienie): ten sam rysunek jako zasób
-    wr(R/'res/drawable/update.xml', '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:height="24dp" android:width="24dp" '
-       f'android:viewportWidth="960" android:viewportHeight="960"><path android:fillColor="@color/icon_normal" android:pathData="{d}" /></vector>')
+    for name in ('update', 'play'):   # ikony, które rysuje system (powiadomienia): ten sam rysunek jako zasób
+        d = next(r[3] for r in rows if r[0] == name)
+        wr(R/f'res/drawable/{name}.xml', '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:height="24dp" android:width="24dp" '
+           f'android:viewportWidth="960" android:viewportHeight="960"><path android:fillColor="@color/icon_normal" android:pathData="{d}" /></vector>')
     out = R/'assets'/ASSETS['icons']; out.write_bytes(pack_icons(rows))
     print(f'  ikony: {len(rows)} → {out.name}, {out.stat().st_size} B')
 
@@ -406,11 +407,24 @@ def launcher(R):
     assert 'android:extractNativeLibs="true"' in rd(R/'AndroidManifest.xml'), 'manifest: extractNativeLibs'
 
 
+def run_service(R):
+    """Powiadomienie o działającym poleceniu Buna (tools/RunService.kt): usługa pierwszego planu z uprawnieniami, bez pytania użytkownika."""
+    f = R/'AndroidManifest.xml'; s = rd(f); p = 'android.permission.FOREGROUND_SERVICE'
+    assert p not in s and s.count('    <queries>') == s.count('    </application>') == 1, 'manifest: usługa'
+    s = s.replace('    <queries>', ''.join(f'    <uses-permission android:name="{n}"/>\n' for n in (p, p + '_SPECIAL_USE')) + '    <queries>')
+    s = s.replace('    </application>', """        <service android:exported="false" android:foregroundServiceType="specialUse" android:name="com.code.ide.tools.RunService">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Runs a script or a local web server started by the user"/>
+        </service>
+    </application>""")
+    wr(f, s)
+
+
 def main(root, patch):
     R, P = pathlib.Path(root), pathlib.Path(patch)
     repo = P.resolve().parents[2]
     print(f'Code IDE {VERSION} (kod {version_code(VERSION)}) z {PREV}')
     check_config()
+    run_service(R)
     icons_pack(R, repo)
     check_resources(R)
     texts_pack(R, P)

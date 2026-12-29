@@ -32,7 +32,7 @@ import java.io.File
 
 /**
  * „Uruchom”: pole z poleceniem Buna, wyjście na żywo, wejście programu i Uruchom/Zatrzymaj; pod strzałką test, build, install i skrypty z package.json.
- * Nic nie startuje bez dotknięcia. Wyjście z ekranu nie przerywa polecenia ([BunRun]); przypomina o nim komunikat.
+ * Nic nie startuje bez dotknięcia. Wyjście z ekranu nie przerywa polecenia ([BunRun]); przypomina o nim komunikat i powiadomienie ([RunService]).
  */
 class RunActivity : Screen() {
     /** [file] – uruchamiany plik (null: sam folder), [start] – od razu, [page] – stronę z serwera otworzyć w przeglądarce, gdy poda adres. */
@@ -107,10 +107,13 @@ class RunActivity : Screen() {
         val app = applicationContext
         BunRun.start(app, target.program, line.trim(), target.dir) { r ->
             Ui.main.post {
-                if (shown || r.stopped || BunRun.current !== r) return@post
+                if (BunRun.current !== r) return@post
+                RunService.stop(app)
+                if (shown || r.stopped) return@post
                 Notice.show(app, r.command, status(app, r), AppUi.text(app, "base_syntax_show"), group = GROUP) { open(app) }
             }
         }
+        RunService.start(app)
         version = -1
         refresh()
     }

@@ -19,5 +19,11 @@
   "done": false,
   "release": "4.4",
   "source": "owner 2026-12-28"
+ },
+ "step_4": {
+  "desc": "RUN-NOTE – powiadomienie o działającym poleceniu Buna (usługa pierwszego planu), dotknięcie otwiera ekran z „Zatrzymaj”; kod gotowy, do sprawdzenia punkt 13",
+  "done": false,
+  "release": "4.4",
+  "source": "owner 2026-12-29"
  }
 }

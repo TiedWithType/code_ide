@@ -21,6 +21,7 @@ cat > "$W/rules.pro" <<'R'
 # wejścia z manifestu i układów XML; resztę R8 może scalać i usuwać (nazwy zostają: -dontobfuscate)
 -keep class com.code.ide.** extends android.app.Activity
 -keep class com.code.ide.** extends android.content.BroadcastReceiver
+-keep class com.code.ide.** extends android.app.Service
 -keep class com.code.ide.** extends android.content.ContentProvider
 -keep class com.code.ide.** extends android.view.View { <init>(android.content.Context, android.util.AttributeSet); }
 # serializacja Javy (tabs.dat, skróty na ekranie głównym): nazwy klas i pola w zapisanych danych; tylko te pakiety,
