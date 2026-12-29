@@ -3,20 +3,24 @@ package com.code.ide.ui
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
 import android.text.Editable
+import android.text.Layout
 import android.text.TextWatcher
 import android.util.AttributeSet
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import com.code.ide.CodeActivity
+import com.code.ide.editor.RunAction
 
 /**
  * Numery linii obok edytora:
  * rysowane w onDraw tylko dla widocznych linii, na wysokości linii bazowych układu edytora. Przy zawijaniu numer
  * stoi przy pierwszym wierszu ekranowym linii. Rozmiar, krój i kolor jak dotąd ustawia CodeActivity
- * (setTextSize/setTypeface/setTextColor), tło = tło motywu.
+ * (setTextSize/setTypeface/setTextColor), tło = tło motywu. W package.json obok numerów stoją strzałki uruchamiające skrypty.
  */
 class Gutter @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : TextView(context, attrs), TextWatcher {
     private var editor: TextView? = null
@@ -34,8 +38,50 @@ class Gutter @JvmOverloads constructor(context: Context, attrs: AttributeSet? = 
     private var cacheOffset = 0
     private var cacheCount = 0
 
+    /** Numer linii → skrypt; null – do policzenia. */
+    private var scripts: Map<Int, String>? = null
+    private var touchY = 0f
+    private val arrow = Path()
+
+    private fun scripts(): Map<Int, String> = scripts
+        ?: ((context as? CodeActivity)?.let { a -> editor?.let { RunAction.scripts(a, it.text) } } ?: emptyMap()).also { scripts = it }
+
+    private fun arrowSpace() = if (scripts().isEmpty()) 0 else (textSize * 1.3f).toInt()
+
+    /** Skrypt najbliżej [y], nie dalej niż pół palca: wiersze są niższe od palca. */
+    private fun scriptAt(y: Float): String? {
+        val layout = editor?.layout ?: return null
+        val dy = shift()
+        val near = scripts().minByOrNull { (line, _) -> Math.abs(rowOf(layout, line) + dy - y) } ?: return null
+        return near.value.takeIf { Math.abs(rowOf(layout, near.key) + dy - y) <= 16 * resources.displayMetrics.density }
+    }
+
+    /** Środek pierwszego wiersza ekranowego linii [line]. */
+    private fun rowOf(layout: Layout, line: Int): Float {
+        val text = editor!!.text
+        var at = 0
+        repeat(line) { at = text.indexOf('\n', at) + 1 }
+        val row = layout.getLineForOffset(at)
+        return (layout.getLineTop(row) + layout.getLineBottom(row)) / 2f
+    }
+
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) {
+            touchY = e.y
+            if (scriptAt(touchY) == null) return false
+        }
+        return super.onTouchEvent(e)
+    }
+
+    override fun performClick(): Boolean {
+        super.performClick()
+        val name = scriptAt(touchY) ?: return false
+        RunAction.show(context as CodeActivity, name)
+        return true
+    }
+
     fun attach(e: TextView) {
-        if (editor === e) return
+        if (editor === e) return reviewScripts()
         editor?.removeTextChangedListener(this)
         editor?.removeOnLayoutChangeListener(relayout)
         editor = e
@@ -43,6 +89,7 @@ class Gutter @JvmOverloads constructor(context: Context, attrs: AttributeSet? = 
         e.addOnLayoutChangeListener(relayout)
         newlines = count(e.text, 0, e.text.length)
         resetCache()
+        reviewScripts()
         updateWidth()
         invalidate()
     }
@@ -52,6 +99,14 @@ class Gutter @JvmOverloads constructor(context: Context, attrs: AttributeSet? = 
         editor?.removeTextChangedListener(this)
         editor?.removeOnLayoutChangeListener(relayout)
         editor = null
+    }
+
+    /** Strzałki pojawiły się albo zniknęły: inna szerokość i dotyk. */
+    private fun reviewScripts() {
+        scripts = null
+        val any = scripts().isNotEmpty()
+        if (any != isClickable) { isClickable = any; requestLayout() }
+        invalidate()
     }
 
     private fun resetCache() {
@@ -71,6 +126,7 @@ class Gutter @JvmOverloads constructor(context: Context, attrs: AttributeSet? = 
     }
 
     override fun afterTextChanged(s: Editable) {
+        reviewScripts()
         updateWidth()
         invalidate()
     }
@@ -102,18 +158,32 @@ class Gutter @JvmOverloads constructor(context: Context, attrs: AttributeSet? = 
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         numberPaint.set(paint)
-        val w = (numberPaint.measureText("9") * digitsOf(newlines + 1)).toInt() + paddingLeft + paddingRight + (6 * resources.displayMetrics.density).toInt()
+        val w = (numberPaint.measureText("9") * digitsOf(newlines + 1)).toInt() + arrowSpace() + paddingLeft + paddingRight + (6 * resources.displayMetrics.density).toInt()
         setMeasuredDimension(w, View.getDefaultSize(suggestedMinimumHeight, heightMeasureSpec))
+    }
+
+    /** Przesunięcie układu tekstu edytora względem tego widoku. */
+    private fun shift(): Int {
+        val e = editor ?: return 0
+        e.getLocationInWindow(loc)
+        val editorY = loc[1]
+        getLocationInWindow(loc)
+        return editorY - loc[1] + e.totalPaddingTop - e.scrollY
+    }
+
+    private fun drawArrow(canvas: Canvas, y: Float) {
+        val h = textSize * 0.36f
+        val left = paddingLeft + textSize * 0.25f
+        arrow.rewind(); arrow.moveTo(left, y - h); arrow.lineTo(left + h * 1.7f, y); arrow.lineTo(left, y + h); arrow.close()
+        numberPaint.color = Ui.accent(context)
+        canvas.drawPath(arrow, numberPaint)
     }
 
     override fun onDraw(canvas: Canvas) {
         val e = editor ?: return
         val layout = e.layout ?: return
         if (!canvas.getClipBounds(clip)) return
-        e.getLocationInWindow(loc)
-        val editorY = loc[1]
-        getLocationInWindow(loc)
-        val dy = editorY - loc[1] + e.totalPaddingTop - e.scrollY
+        val dy = shift()
         val text = e.text
         if (layout.lineCount == 0) return
         val first = layout.getLineForVertical(maxOf(0, clip.top - dy))
@@ -134,6 +204,7 @@ class Gutter @JvmOverloads constructor(context: Context, attrs: AttributeSet? = 
             }
             numberPaint.color = if (number in marks) e.currentTextColor else currentTextColor
             if (lineStart) canvas.drawText((number + 1).toString(), x, (layout.getLineBaseline(i) + dy).toFloat(), numberPaint)
+            if (lineStart && number in scripts()) drawArrow(canvas, (layout.getLineTop(i) + layout.getLineBottom(i)) / 2f + dy)
         }
     }
 

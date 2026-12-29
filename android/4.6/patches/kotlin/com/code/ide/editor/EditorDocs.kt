@@ -34,7 +34,7 @@ object EditorDocs {
         a.previousLineCount = n
     }
 
-    @JvmStatic fun undoRedo(a: CodeActivity) = synchronized(a) {
+    @JvmStatic fun undoRedo(a: CodeActivity): Unit = synchronized(a) {
         val d = a.compatDocument() as? Document ?: return
         val u = d.canUndo()
         if (u != a.lastUndoState) { a.lastUndoState = u; EditorToolbar.update(a) }
@@ -43,7 +43,7 @@ object EditorDocs {
         EditorToolbar.closable(a)
     }
 
-    @JvmStatic fun save(a: CodeActivity) = synchronized(a) {
+    @JvmStatic fun save(a: CodeActivity): Unit = synchronized(a) {
         val d = a.compatDocument() as? Document ?: return
         val s = d.changed()
         if (s != a.lastSaveState) { a.lastSaveState = s; EditorToolbar.update(a) }

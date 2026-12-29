@@ -12,6 +12,7 @@
     "emmet": "2.4.11"
   },
   "devDependencies": {
-    "typescript": "5.9.3"
+    "oxc-transform": "0.165.1",
+    "typescript": "7.1.2"
   }
 }

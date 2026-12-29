@@ -9,7 +9,7 @@
 - **Search in folder** – text or a regular expression in all files of the project or a chosen folder (**Ctrl+Shift+F**); tap a match to open it.
 - **Quick open** – open a file of the project by a part of its name (**Ctrl+Shift+P**).
 - **Project problems** – with the **Bun** extension, the mistakes of all JavaScript and TypeScript files on one list.
-- **Terminal** – **Run** is now a terminal with the theme and font of the editor: colored output, shell commands (`ls`, `cd`, `cat`…) next to `bun`, history and file name completion.
+- **Terminal** – **Run** is now a terminal with the theme and font of the editor: colored output, shell commands (`ls`, `cd`, `cat`…) next to `bun`, history and file name completion. Arrows next to the scripts in `package.json` start them at once.
 - **Trash** – files deleted from phone storage and app storage can be restored for 30 days.
 
 ### Changed
@@ -24,7 +24,7 @@
 - **Szukaj w folderze** – tekst albo wyrażenie regularne we wszystkich plikach projektu lub wybranego folderu (**Ctrl+Shift+F**); dotknięcie trafienia otwiera plik.
 - **Szybkie otwieranie** – otwiera plik projektu po kawałku nazwy (**Ctrl+Shift+P**).
 - **Problemy projektu** – z rozszerzeniem **Bun** błędy ze wszystkich plików JavaScript i TypeScript na jednej liście.
-- **Terminal** – **Uruchom** to teraz terminal z motywem i czcionką edytora: kolorowe wyjście, polecenia powłoki (`ls`, `cd`, `cat`…) obok `bun`, historia i uzupełnianie nazw plików.
+- **Terminal** – **Uruchom** to teraz terminal z motywem i czcionką edytora: kolorowe wyjście, polecenia powłoki (`ls`, `cd`, `cat`…) obok `bun`, historia i uzupełnianie nazw plików. Strzałki przy skryptach w `package.json` od razu je uruchamiają.
 - **Kosz** – pliki usunięte z pamięci telefonu i aplikacji można przywrócić przez 30 dni.
 
 ### Zmienione

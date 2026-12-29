@@ -374,7 +374,7 @@ fun repoExtensions() {
 private fun texts() {
     val m = com.code.ide.ui.Texts.parse("a\u0000b\u0000c".toByteArray(), "Zażółć\u0000w1\nw2\u0000%1\$s".toByteArray())
     check("napisy: treść", m == mapOf("a" to "Zażółć", "b" to "w1\nw2", "c" to "%1\$s")) { "$m" }
-    fun form(n: Int, text: String) = com.code.ide.ui.Texts.plurals(text, arrayOf("x", n))
+    fun form(n: Int, text: String) = com.code.ide.ui.Texts.plurals(text, arrayOf<Any>("x", n))
     eq("EXT-COUNT: odmiana", listOf(0, 1, 2, 4, 5, 11, 12, 14, 21, 22, 25, 101, 112, 122).joinToString("") { form(it, "%2\$d {a|b|c}").takeLast(1) }, "cabbcccccbcccb")
     eq("EXT-COUNT: EN, kilka nawiasów, zwykłe klamry", listOf(form(1, "%2\$d {a|b} {is|are}"), form(5, "%2\$d {a|b} {is|are}"), form(1, "{x} \${1:a}|")), listOf("%2\$d a is", "%2\$d b are", "{x} \${1:a}|"))
     check("napisy: różna liczba", runCatching { com.code.ide.ui.Texts.parse("a\u0000b".toByteArray(), "x".toByteArray()) }.isFailure)

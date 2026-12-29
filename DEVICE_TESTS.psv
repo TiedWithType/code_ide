@@ -14,3 +14,4 @@
 13|cl|4.6|Pomoc|Pomoc 4.6: opis szukania w folderze, szybkiego otwierania, kosza i problemów projektu; odnośniki działają
 14|n|4.6|Terminal|TEL: bun-demo: `bun run dev`, `bun test`, `bun run check` – kolory z motywu edytora, adres otwiera stronę, ^C i Zatrzymaj kończą serwer; po wyjściu z ekranu działa powiadomienie; `exit` zamyka, samo `cd` i `~` = folder projektu, ponowne otwarcie zaczyna w folderze projektu
 15|cl|4.6|Terminal|Polecenia powłoki (`ls`, `cd`, `cat plik | grep x`), Tab, ↑/↓, `clear`, wpisywanie do działającego programu, obrót ekranu, kopiowanie
+16|n|4.6|package.json|TEL: strzałki przy skryptach: dotknięcie uruchamia właściwy skrypt w terminalu, także po niezapisanej zmianie; w innych plikach ich nie ma

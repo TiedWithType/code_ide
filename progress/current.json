@@ -56,5 +56,10 @@
   "done": false,
   "release": "4.6"
  },
- "progress": 90
+ "step_12": {
+  "desc": "RUN-ARROWS: strzałki przy skryptach package.json; TOOLS: nowsze narzędzia budowania i akcje, host-tests bez uruchamiania przy każdym pushu",
+  "done": true,
+  "release": "4.6"
+ },
+ "progress": 91
 }

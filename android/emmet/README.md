@@ -28,11 +28,11 @@ message instead of an expansion.
 
 Requires Bun (the CI uses the build from `TiedWithType/bun-tc39-decorators`; 1.5.1 since 3.3.0; upstream Bun 1.5.0, the fallback, gives a byte-identical bundle).
 The bundler is the one built into Bun, so another Bun version may give another bundle: `build.mjs` accepts only 1.5.x and stops if the
-result has syntax newer than ES2022, because Bun does not translate it for older WebViews. The tests also run in Node.js 20.11+. From this directory:
+result has syntax newer than Chromium 100 (checked with `oxc-transform`), because Bun does not translate it for older WebViews. The tests also run in Node.js 20.11+. From this directory:
 
 ```sh
 bun install --frozen-lockfile --ignore-scripts   # bun.lock
-bun run check                                      # types (tsc, no output)
+bun run check                                      # types (native TypeScript 7, no output)
 bun build.mjs                                      # bundle + upstream LICENSE into the latest release directory (or a given one)
 bun run test                                       # test.mjs, suggestions.test.mjs, limits.test.mjs (hostile input) against that bundle
 ```

@@ -19,12 +19,12 @@ record untested device checks explicitly.
   `catalog` names have no hyphens, sorted A–Z; `LABEL` = real name shown in the syntax picker (no LABEL = helper mode, hidden).
 - `extensions/<group>/<name>/` — extensions as plain folders, `extensions/template/` (placeholders), hand-written `extensions/config.json`; the in-app browser reads the signed
   `extensions/files.json` from `main`; signed **only** by `.github/workflows/extensions.yml` with the secrets `CODE_IDE_KEY`/`CODE_IDE_CERT`, on `main` and `claude/**` after a push that changes `extensions/` (raise `version` in the manifest). Never sign locally:
-  push, wait for the commit „Podpis rozszerzeń”, `git pull`, then run host tests (`RepoExtensions` compares files, packs and signature). Never document the manifest field that makes a extension built-in. `docs/` — screenshots, `examples/`.
+  push once, when the change is complete (a push that changes `extensions/` starts CI), wait for the commit „Podpis rozszerzeń”, `git pull`, then run host tests (`RepoExtensions` compares files, packs and signature). Never document the manifest field that makes a extension built-in. `docs/` — screenshots, `examples/`.
 
 ## Tools (once per session, ~20 s)
 
 ```sh
-sh tools/setup_toolchain.sh "$SCRATCH/tc" && . "$SCRATCH/tc/env.sh"   # apktool, build-tools 35, android-37, R8, kotlinc, jEdit 5.5
+sh tools/setup_toolchain.sh "$SCRATCH/tc" && . "$SCRATCH/tc/env.sh"   # apktool, build-tools 37, android-37.2, R8, kotlinc, jEdit 5.5
 ```
 
 ## Commands

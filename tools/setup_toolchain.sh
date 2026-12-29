@@ -8,13 +8,13 @@ mkdir -p "$T/dl" "$T/bin"
 T=$(cd "$T" && pwd)
 # AUD3-5: każdy plik ma przypiętą sumę SHA-256 (sprawdzana też dla pamięci podręcznej)
 pinned() { awk -v n="$1" '$1 == n {print $2}' <<'SUMS'
-apktool.jar 66cf4524a4a45a7f56567d08b2c9b6ec237bcdd78cee69fd4a59c8a0243aeafa
+apktool.jar dbf930b076c6b9be08d57c449cacefc3bdd6b71ebd59b3066fc0e1f5b14f9423
 asm-analysis.jar 3a91769287d0a186333d6e384e5d4eec37e4b8f705dcf920ff4aea4cc452fac2
 asm-commons.jar 6a5095ec53726156a78b2cd2efd45bc4e877754eca7c234f61224a53d6bfa661
 asm-tree.jar 2b15c3c1b288a9fad3bb2cd6d988ba9521554914ed1f2a2029141fa3f483154a
 asm-util.jar 23fdffacdfc38f447cbd8b80e058f462451fa5d4709e437067d530fa6513579d
 asm.jar ae4e6e10d59d0a1500317764b21881ad883f8550e33c66e6142f7032c6fb566c
-bt.zip 5993499f3229a021b89f87088c57242aeefaa62316bf3d69da7de40bfd5350f1
+bt.zip 01af179347cbcd9c208b7f8171f7b21f6dd1d2f85bcd15e88caa51d5d7b86060
 d2j-d2j-base-cmd.jar 24e78646983b79e4f73ffda4379197d434cdf6047b71567dbcc503e41ab74166
 d2j-d2j-external.jar 56d60ce3202119c1929ccc4d884234669a227b9856088463d4379c1c525e3b25
 d2j-dex-ir.jar 0e325fcf65b576869db506d1b488d173b0ab7eb518db557e9d7eac4f7aa6cfc8
@@ -23,10 +23,10 @@ d2j-dex-reader.jar 57800591bc1a6ecd3276ddedc82ef87bac1c34b91df1cb39dba14a6cd4d1f
 d2j-dex-tools.jar a6e5e2bb8b514c823639f1f88074f1f64a3e34075e58530e5326afdea51a76f8
 d2j-dex-translator.jar f5a09e3aae94747d11175c07bed3d499ea1c3e23646c753e67ce29f6842679b6
 jedit-install.jar 1965fa06a58d6ad4b6aa587d5d1407beca1f31693c0c0acaa38db39c8e3a55df
-json.jar 3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed
-kotlinc.zip 1ba08a8b45da99339a0601134cc037b54cf85e9bc0edbe76dcbd27c2d684a977
-platform-37.zip 840b23e827f96e64aea4c89a1194aac3dc5f6bad37edb231c5c795d890330e8d
-r8.jar 1067d4bb884a065f7a73119e8adbfecfe260d5c53018a4cb4f2592061cbf62a2
+json.jar a7c05b8479650a14f0cd84efc117682b942d911306960c078f4c4d2cfec31a5c
+kotlinc.zip eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27
+platform-37.zip 17af98ec1427a1fed9ea278184aba71e53b87eca103655602f9fc64ef11ea4d3
+r8.jar 1b6a1ae2e088c7821256c71e1e5df7b0d0b1e4ed397bede779bfe116754895ac
 SUMS
 }
 get() {
@@ -35,12 +35,12 @@ get() {
   echo "$want  $T/dl/$2" | sha256sum -c --quiet - || { echo "błędna suma SHA-256: $2" >&2; rm -f "$T/dl/$2"; exit 1; }
 }
 
-get https://github.com/iBotPeaches/Apktool/releases/download/v2.12.1/apktool_2.12.1.jar apktool.jar
-get https://dl.google.com/android/repository/build-tools_r35.0.1_linux.zip bt.zip
-get https://dl.google.com/android/repository/platform-37.0_r02.zip platform-37.zip
-get https://dl.google.com/android/maven2/com/android/tools/r8/9.6.1/r8-9.6.1.jar r8.jar
-get https://github.com/JetBrains/kotlin/releases/download/v2.1.21/kotlin-compiler-2.1.21.zip kotlinc.zip
-get https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar json.jar
+get https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar apktool.jar
+get https://dl.google.com/android/repository/build-tools_r37_linux.zip bt.zip
+get https://dl.google.com/android/repository/platform-37.2_r02.zip platform-37.zip
+get https://dl.google.com/android/maven2/com/android/tools/r8/9.6.3/r8-9.6.3.jar r8.jar
+get https://github.com/JetBrains/kotlin/releases/download/v2.5.0/kotlin-compiler-2.5.0.zip kotlinc.zip
+get https://repo1.maven.org/maven2/org/json/json/20261213/json-20261213.jar json.jar
 get https://sourceforge.net/projects/jedit/files/jedit/5.5.0/jedit5.5.0install.jar/download jedit-install.jar
 # dex2jar (tools/engine_dump.sh: silnik składni aplikacji z APK na JVM)
 mkdir -p "$T/d2j"
@@ -53,7 +53,7 @@ done
 
 # rozpakowanie do katalogu z jednym podkatalogiem → przeniesienie pod stałą nazwę
 unpack() { [ -d "$T/$2" ] && return 0; rm -rf "$T/x"; mkdir "$T/x"; unzip -q "$T/dl/$1" -d "$T/x"; mv "$T/x"/* "$T/$2"; rmdir "$T/x"; }
-unpack bt.zip bt35
+unpack bt.zip bt
 unpack platform-37.zip android-37
 unpack kotlinc.zip kotlinc
 if [ ! -f "$T/jedit/jedit.jar" ]; then
@@ -76,7 +76,7 @@ fi
 printf '#!/bin/sh\nexec java -jar "%s" "$@"\n' "$T/dl/apktool.jar" > "$T/bin/apktool"; chmod +x "$T/bin/apktool"
 cat > "$T/env.sh" <<EOF
 export PATH="$T/bin:\$PATH"
-export BT="$T/bt35" ANDROID_JAR="$T/android-37/android.jar" R8_JAR="$T/dl/r8.jar"
+export BT="$T/bt" ANDROID_JAR="$T/android-37/android.jar" R8_JAR="$T/dl/r8.jar"
 export KOTLINC="$T/kotlinc/bin/kotlinc" KOTLIN_STDLIB="$T/kotlinc/lib/kotlin-stdlib.jar"
 # domyślne 512 MB kotlinc nie wystarcza aplikacji od 4.3 (OutOfMemoryError w CI)
 export JAVA_OPTS="\${JAVA_OPTS:--Xmx2g}"
@@ -92,7 +92,7 @@ export KOTLIN_HOME="$T/kotlinc" WARM_JAR="$T/warm-$SUM.jar" KOTLINC="$T/bin/warm
 EOF
 fi
 [ -x "$T/venv/bin/python3" ] && printf 'export PATH="%s/venv/bin:$PATH"\n' "$T" >> "$T/env.sh"
-for f in "$T/bt35/zipalign" "$T/android-37/android.jar" "$T/kotlinc/bin/kotlinc" "$T/jedit/jedit.jar"; do
+for f in "$T/bt/zipalign" "$T/android-37/android.jar" "$T/kotlinc/bin/kotlinc" "$T/jedit/jedit.jar"; do
   [ -e "$f" ] || { echo "BRAK: $f" >&2; exit 1; }
 done
 echo "OK: . $T/env.sh"

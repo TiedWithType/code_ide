@@ -5,6 +5,7 @@ import com.code.ide.document.Document
 import com.code.ide.extension.ExtensionCatalogActivity
 import com.code.ide.preview.ContentPreview
 import com.code.ide.tools.BunRun
+import com.code.ide.tools.PackageScripts
 import com.code.ide.tools.Programs
 import com.code.ide.tools.RunActivity
 import com.code.ide.tools.Tools
@@ -28,9 +29,16 @@ object RunAction {
     /** Przycisk nagłówka zamiast podglądu: tylko gdy jest czym uruchomić. */
     fun button(a: CodeActivity, d: Document) = suits(a, d) && tool(a)?.runs == true && (d.isLocal() || script(a, d))
 
+    /** Skrypty package.json ze strzałkami przy numerach linii; puste, gdy nie ma czym ich uruchomić. */
+    fun scripts(a: CodeActivity, text: CharSequence): Map<Int, String> {
+        val d = a.compatDocument() as? Document ?: return emptyMap()
+        return if (packageJson(d) && text.length <= PackageScripts.MAX && button(a, d)) PackageScripts.lines(text) else emptyMap()
+    }
+
     private fun say(a: CodeActivity, id: String) = Notice.show(a, AppUi.text(a, id), group = RunActivity.GROUP)
 
-    fun show(a: CodeActivity) {
+    /** [script] – skrypt z package.json uruchamiany od razu; bez niego polecenie czeka na Enter albo wybór. */
+    fun show(a: CodeActivity, script: String? = null) {
         val d = a.compatDocument() as? Document ?: return
         if (!suits(a, d)) return say(a, "run_unsupported")
         val tool = tool(a)
@@ -41,8 +49,8 @@ object RunAction {
         when {
             path != null && !d.isLocal() && !script(a, d) -> say(a, "run_elsewhere")   // strona i package.json bez plików obok nie mają sensu
             path == null || !d.isLocal() -> copy(a, d)?.let { open(a, program, it) }
-            d.changed() -> FileActions.save(a) { open(a, program, File(path)) }
-            else -> open(a, program, File(path))
+            d.changed() -> FileActions.save(a) { open(a, program, File(path), script) }
+            else -> open(a, program, File(path), script)
         }
     }
 
@@ -56,12 +64,12 @@ object RunAction {
         null
     }
 
-    private fun open(a: CodeActivity, program: File, file: File) {
+    private fun open(a: CodeActivity, program: File, file: File, script: String? = null) {
         val folder = file.absoluteFile.parentFile ?: return
         val dir = BunRun.project(folder) ?: folder
-        val scripts = file.name == "package.json"
-        val command = "bun " + if (scripts) BunRun.first(dir) else BunRun.command(file, dir)
-        fun go(start: Boolean) { if (!a.isFinishing) RunActivity.open(a, RunActivity.Target(program, dir, file.takeUnless { scripts }, command, start, BunRun.html(file))) }
+        val scripts = file.name == "package.json" && script == null
+        val command = "bun " + if (script != null) "run " + BunRun.quote(script) else if (scripts) BunRun.first(dir) else BunRun.command(file, dir)
+        fun go(start: Boolean) { if (!a.isFinishing) RunActivity.open(a, RunActivity.Target(program, dir, file.takeUnless { it.name == "package.json" }, command, start, BunRun.html(file))) }
         val running = BunRun.current?.takeIf { it.running } ?: return go(!scripts)   // skrypty z package.json czekają na wybór, plik startuje od razu
         if (running.dir == dir && (scripts || running.command == command)) return go(false)
         AppUi.confirm(a, AppUi.text(a, "run_busy"), running.command, AppUi.text(a, "run_stop"),

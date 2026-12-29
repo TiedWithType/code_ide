@@ -6,6 +6,7 @@ import com.code.ide.tools.BunRun
 import com.code.ide.tools.Terminal
 import com.code.ide.tools.BunTool
 import com.code.ide.tools.Formatted
+import com.code.ide.tools.PackageScripts
 import com.code.ide.tools.Problem
 import com.code.ide.tools.Programs
 import com.code.ide.tools.Tools
@@ -278,6 +279,8 @@ private fun bunTests() {
         eq("terminal: uzupełnianie nazw", listOf("cat webp", "ls w", "ls ", "cat web/app\\ ", "a|web/", "cat x").map { t -> terminal.complete(t)?.let { listOf(it.cut, it.insert, it.names.joinToString()) } },
             listOf(listOf(4, "webpack.js ", ""), listOf(1, "web", ""), listOf(0, "web", ""), listOf(5, "app\\ test.ts ", ""), listOf(0, "app", ""), null))
         eq("terminal: lista plików", terminal.complete("ls web")!!.names, listOf("web/", "webpack.js"))
+        eq("package.json: strzałki", PackageScripts.lines("{\n \"a\": {\"scripts\": {\"no\": \"x\"}},\n \"scripts\": {\n  \"dev\": \"echo \\\"{\",\n  \"b:c\":\n   \"x\", \"d\": [\"e\"]\n },\n \"files\": [\"scripts\"], \"x\": {\"y\": \"z\"}\n}"), mapOf(3 to "dev", 4 to "b:c", 5 to "d"))
+        eq("package.json: niedokończony", PackageScripts.lines("{\"scripts\": {\n\"dev\": \"x\n\"test\": \"y\",\n\"q"), mapOf(1 to "dev"))
         eq("terminal: exit", listOf("exit", "exit 3", "exit;", "exits", "exit x", "echo exit").map(Terminal.EXIT::matches), listOf(true, true, true, false, false, false))
         for (l in listOf("a", "b", "a")) terminal.remember(l)
         eq("terminal: historia bez powtórzeń", terminal.history, listOf("b", "a"))
