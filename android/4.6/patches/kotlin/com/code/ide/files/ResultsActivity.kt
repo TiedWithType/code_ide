@@ -128,7 +128,9 @@ class ResultsActivity : Screen() {
                 if (r.line < lines.count()) {
                     val start = (lines.start(r.line) + r.column).coerceAtMost(e.length())
                     e.requestFocus()
-                    e.setSelection(start, (start + r.length).coerceAtMost(e.length()))
+                    val end = (start + r.length).coerceAtMost(e.length())
+                    e.setSelection(start, end)
+                    visited = e.text.subSequence(start, end).toString()
                 }
             }
         }
@@ -158,6 +160,8 @@ class ResultsActivity : Screen() {
         private const val REGEX = "search_regex"
         private const val CASE = "search_ignore_case"
         private var current: FolderResults? = null
+        /** Trafienie zaznaczone po otwarciu z wyników: to nie nowe zapytanie, tylko powrót do listy. */
+        private var visited: String? = null
         /** Miejsce do otwarcia, gdy edytor wróci na ekran (system mógł go w tym czasie zamknąć i utworzyć od nowa). */
         private var pending: ((CodeActivity) -> Unit)? = null
 
@@ -168,7 +172,7 @@ class ResultsActivity : Screen() {
             val (fs, folder) = FolderResults.place(a, search = true)
             val e = a.textEditor
             val lo = minOf(e.selectionStart, e.selectionEnd); val hi = maxOf(e.selectionStart, e.selectionEnd)
-            val picked = if (lo in 0 until hi && hi - lo <= 200) e.text.subSequence(lo, hi).toString().takeIf { '\n' !in it } else null
+            val picked = if (lo in 0 until hi && hi - lo <= 200) e.text.subSequence(lo, hi).toString().takeIf { '\n' !in it && it != visited } else null
             if (picked != null) Prefs.of(a.applicationContext).edit().putString(QUERY, picked).apply()
             val last = current?.takeIf { picked == null && it.tool == null && it.fs.getUID() == fs.getUID() && it.folder.getPath() == folder.getPath() }
             show(a, last ?: FolderResults(a.applicationContext, fs, folder, null))
@@ -182,7 +186,7 @@ class ResultsActivity : Screen() {
 
         private fun show(a: CodeActivity, r: FolderResults) {
             r.unsaved = FolderResults.unsaved(a)
-            current?.takeIf { it !== r }?.stop()
+            if (current !== r) { current?.stop(); visited = null }
             current = r
             a.startActivity(Intent(a, ResultsActivity::class.java))
         }
