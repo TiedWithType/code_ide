@@ -37,7 +37,7 @@
   "release": "4.6"
  },
  "step_8": {
-  "desc": "EXT-UNIFY: ujednolicenie rozszerzeń (manifesty, nazwy, opisy, układ folderów, sign.py) i refaktor kodu extension/ według raportu EXT-AUDIT",
+  "desc": "EXT-UNIFY: ujednolicenie rozszerzeń (manifesty, nazwy, opisy, układ folderów, sign.py) i refaktor kodu extension/ według raportu EXT-AUDIT, w tym InstallSession, ExtensionState i ExtensionReposActivity",
   "done": true,
   "release": "4.6"
  },
