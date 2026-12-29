@@ -16,7 +16,7 @@ corpus() {  # przykłady trybów + pliki tekstowe repozytorium (bez obrazów i p
 engine() {
   for try in 1 2 3 4 5 6; do
     rc=0; (cd "$W/dtd" && java -XX:+UseSerialGC -Xms2g -Xmx2g -Xmn1500m -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -XX:CompileCommand=quiet \
-      -XX:CompileCommand=exclude,com.code.ide.syntax.XModeHandler::endElement -cp "$W/cls:$CP" AppDumpKt "$W/a/assets" "$@") > "$W/run.txt" 2>&1 || rc=$?
+      -XX:CompileCommand=exclude,com.code.ide.syntax.XModeHandler::endElement -cp "$W/cls:$CP:$KOTLIN_STDLIB" AppDumpKt "$W/a/assets" "$@") > "$W/run.txt" 2>&1 || rc=$?
     case $rc in 134|139) continue;; esac
     break
   done
