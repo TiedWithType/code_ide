@@ -1,5 +1,55 @@
 {
  "last_commit": "3276085",
  "current_commit": "",
+ "step_1": {
+  "desc": "FIND-DIR: szukanie w folderze (tekst/regex, wielkość liter, pomija node_modules, .git, pliki binarne i > 1 MiB), lista plik → linia, tapnięcie otwiera miejsce, przerywanie",
+  "done": false,
+  "release": "4.6"
+ },
+ "step_2": {
+  "desc": "QUICK-OPEN: otwieranie pliku projektu po kawałku nazwy (wspólny spis plików z FIND-DIR)",
+  "done": false,
+  "release": "4.6"
+ },
+ "step_3": {
+  "desc": "TYPES-DTS: sprawdzanie typów widzi globalne deklaracje .d.ts projektu (include/files z tsconfig.json)",
+  "done": false,
+  "release": "4.6"
+ },
+ "step_4": {
+  "desc": "PROJECT-PROBLEMS: problemy Buna dla całego projektu na jednej liście",
+  "done": false,
+  "release": "4.6"
+ },
+ "step_5": {
+  "desc": "TRASH: usunięte pliki i foldery do kosza, cofnięcie z powiadomienia i przywracanie; foldery innych aplikacji bez kosza – jasny komunikat",
+  "done": false,
+  "release": "4.6"
+ },
+ "step_6": {
+  "desc": "SIZE: R8 bez -dontobfuscate (ok. 10 KB); mapa przy wydaniu, reguły dla metod wołanych z JS i serializacji (otwarte karty z 4.5), pełny test",
+  "done": false,
+  "release": "4.6"
+ },
+ "step_7": {
+  "desc": "EXT-AUDIT: audyt i code review rozszerzeń (extensions/ i kod extension/ w aplikacji), raport dla właściciela z propozycją refaktoru",
+  "done": false,
+  "release": "4.6"
+ },
+ "step_8": {
+  "desc": "EXT-UNIFY: ujednolicenie rozszerzeń (manifesty, nazwy, opisy, układ folderów, sign.py) i refaktor kodu extension/ według raportu EXT-AUDIT",
+  "done": false,
+  "release": "4.6"
+ },
+ "step_9": {
+  "desc": "DOCS: teksty EN/PL, Help, README, RELEASE_NOTES 4.6, CODE_MAP, DEVICE_TESTS",
+  "done": false,
+  "release": "4.6"
+ },
+ "step_10": {
+  "desc": "TEST: testowy APK, chmura Revyl, telefon właściciela, poprawki",
+  "done": false,
+  "release": "4.6"
+ },
  "progress": 0
 }
