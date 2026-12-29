@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798518091,
+ "serial": 1798518699,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -19,14 +19,14 @@
   {
    "name": "Bun",
    "author": "Code IDE",
-   "version": "2.0",
+   "version": "2.1",
    "description": "Checks types, finds mistakes and formats code. Bun 1.5.1 with its built-in linter and formatter, needs Code IDE 4.3 and a 64-bit ARMv8.1 processor",
    "types": [
     "tools"
    ],
    "path": "tools/bun",
-   "pack": "9eb9f4030b01cbd4828ad3a397e3e1fb8f4dca9a132b27ae256e444afec1f16b",
-   "size": 74123460
+   "pack": "54fa56ec2ffebdbfec8decf0b5b2389fa6c921f927fc5e77cbe5eb948d8b2ff1",
+   "size": 74126404
   },
   {
    "name": "Extra Syntax",
