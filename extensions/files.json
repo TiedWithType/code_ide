@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798567124,
+ "serial": 1798569165,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -130,8 +130,8 @@
     "parts"
    ],
    "path": "app/help",
-   "pack": "662a5fe6dcc1e5fee3bd978a43a4f1074682851ed09abddfc6982867a7d71aac",
-   "size": 23981
+   "pack": "c1855886d3f15b0c7fba2d5c97429d931e0dd9c6ce6e430521b9a6a2d51403de",
+   "size": 24016
   }
  ]
 }
