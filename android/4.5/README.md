@@ -11,4 +11,4 @@ Baza: Release v4.4.0. Zakres: `progress/current.json`.
 - **Okno startowe** (`extension/Welcome.kt`) – raz, także po aktualizacji.
 - **Build testowy** czyta spis rozszerzeń z gałęzi, z której powstał (`assets/branch` dopisuje `build.sh`); wydanie czyta `main`.
 
-Build testowy `b48737fd`: 534 078 B (4.4: 620 504 B, −14%), SHA-256 `1ad2e5a1226222e6a9394b27280dd3b053f5c4a692e37b3a58100c38b3272d6f`; `check_apk.sh` bez błędów.
+Wydanie 4.5 (`v4.5.0`, commit `32760854`): `Code.IDE.apk` 534 019 B, SHA-256 `24a380f40759d711317badf36ed62d11b45d0bc5801cc0f9d9127c8675757a1c`.
