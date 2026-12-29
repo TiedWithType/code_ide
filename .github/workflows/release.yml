@@ -1,5 +1,5 @@
 # Code IDE – wydanie stable (VERSIONING.md „Channels”): push na `main` (albo ręcznie) buduje najwyższą wersję z android/
-# i publikuje Release (tag vX.Y.Z z zerami, np. v4.0.0, na commicie main; asset Code.IDE.apk, opis z android/<wersja>/RELEASE_NOTES.md).
+# i publikuje Release (tag vX.Y.Z z zerami, np. v4.0.0, na commicie main; pliki Code.IDE.apk, update.json i mapa nazw Code.IDE.map.gz, opis z android/<wersja>/RELEASE_NOTES.md).
 # Wydanie rusza po ukończeniu progress i potwierdzeniu wszystkich testów urządzeniowych dla wersji.
 name: release
 on:
@@ -70,5 +70,5 @@ jobs:
         run: |
           echo "$SHA  out/Code.IDE.apk" | sha256sum -c -   # dokładnie ten plik, który wyszedł z joba sign
           TAG=$(cat out/tag.txt)
-          gh release create "$TAG" out/Code.IDE.apk out/update.json --target "$GITHUB_SHA" --latest \
+          gh release create "$TAG" out/Code.IDE.apk out/update.json out/Code.IDE.map.gz --target "$GITHUB_SHA" --latest \
             --title "$(cat out/title.txt)" --notes-file out/notes.md

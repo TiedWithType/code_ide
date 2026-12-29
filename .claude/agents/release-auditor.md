@@ -27,8 +27,8 @@ optionally the expected APK SHA-256 and the path of the release-notes file.
 2. **Tags** — `gh api repos/TiedWithType/code_ide/git/ref/tags/<t>` for `vX.Y.Z` and `X.Y.Z`: a tag without `v` for the same
    version, or any tag of this version pointing outside `main` history = BŁĄD (a stale `2.0.0` tag once pointed at an unrelated
    “Initial commit”).
-3. **Release object** — `gh api repos/TiedWithType/code_ide/releases/tags/vX.Y.Z`: not draft, not prerelease, exactly one asset
-   `Code.IDE.apk`, title `Code IDE X.Y.Z “<CODENAME>”` or `X.Y.Z "<CODENAME>"` (UWAGA if the form differs, BŁĄD if the codename
+3. **Release object** — `gh api repos/TiedWithType/code_ide/releases/tags/vX.Y.Z`: not draft, not prerelease, assets exactly
+   `Code.IDE.apk`, `update.json` and (since 4.6) `Code.IDE.map.gz`, title `Code IDE X.Y.Z “<CODENAME>”` or `X.Y.Z "<CODENAME>"` (UWAGA if the form differs, BŁĄD if the codename
    differs); `releases/latest` is this release unless a newer version exists.
 4. **Docs vs facts**
    a. Published SHA-256 appears in `android/X.Y.Z/README.md`; progress state is tracked in `progress/` and is not release evidence for the APK hash.

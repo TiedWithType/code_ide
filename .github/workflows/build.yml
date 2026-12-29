@@ -214,6 +214,7 @@ jobs:
           } >> "$RUNNER_TEMP/out/notes.md"
           python3 -I "$REL/patches/apply.py" --update-json "$APK" "$RUNNER_TEMP/out/notes.md" > "$RUNNER_TEMP/out/update.json"   # UPD-FILE: aktualizacje bez API
           echo "$TAG" > "$RUNNER_TEMP/out/tag.txt"
+          gzip -9nc "$RUNNER_TEMP/unsigned/Code.IDE.apk.map" > "$RUNNER_TEMP/out/Code.IDE.map.gz"   # mapa nazw R8: bez niej ślad stosu z wydania jest nieczytelny
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4.6.2
         with:
           name: apk

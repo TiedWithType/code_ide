@@ -6,5 +6,7 @@ Baza: Release v4.5.0. Zakres: `progress/current.json`.
 - **Problemy projektu** (`tools/ProjectCheck.kt`) – Bun uruchamia `eslint.config.js` znaleziony w górę od pliku, więc reguły czytają dowiązania w folderze roboczym, a typy są sprawdzane spoza projektu. Ustawienia projektu działają dopiero po ich włączeniu. Kopia tsconfig.json leży w folderze roboczym, więc `include`, `exclude`, `${configDir}` i dowiązania do node_modules są w niej jawne.
 - **Typy `.d.ts`** (`tools/TsConfig.kt`) – przy jednym pliku dochodzą deklaracje z `include` jego `tsconfig.json`, także przez `extends` i `references`.
 - **Kosz** (`files/Trash.kt`) – `.code-ide-trash` na tym samym woluminie (zmiana nazwy, bez kopiowania); foldery innych aplikacji nie mają kosza.
-- **Nazwy klas skrócone** (R8): ślad stosu z dziennika czyta się z mapą `APK.map` z tego samego budowania (`build_kotlin.sh`). Klasy w `tabs.dat` mają stare nazwy.
+- **Nazwy klas skrócone** (R8): ślad stosu z dziennika czyta się z mapą `APK.map` z tego samego budowania (`build_kotlin.sh`); w wydaniu to plik `Code.IDE.map.gz`. Klasy w `tabs.dat` mają stare nazwy.
 - **Rozszerzenia** – `state.json` pamięta, czy rozszerzenie przyszło z podpisanego spisu Code IDE; zastąpienie go plikiem bez podpisu ostrzega. Usunięte przenosiny ustawień z 4.4: aktualizacja z 4.4 idzie przez 4.5.
+
+APK testowy `4.6_revision-fcd50a27`: 546 366 B (4.5: 534 019 B), SHA-256 `a0a9adf4f68c2d6baba308c8ce2f6ac5a766b43e27705b7cf0524ae92517c9b1`. Skrócenie nazw oszczędza ok. 11 KB; nowe funkcje dodają ok. 23 KB. Punkty bez „TEL:” przeszły w chmurze (Revyl).
