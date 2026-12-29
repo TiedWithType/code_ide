@@ -171,7 +171,7 @@
  "extension_err_program": ["Extensions with a program or a component of the app can only be installed from the Code IDE repository: Settings → Extensions → Browse extensions.", "Rozszerzenia z programem albo składnikiem aplikacji można zainstalować tylko z repozytorium Code IDE: Ustawienia → Rozszerzenia → Przeglądaj rozszerzenia."],
  "extension_err_read": ["Could not read the file.", "Nie udało się odczytać pliku."],
  "extension_err_requires": ["Install and turn on this extension first: %1$s", "Najpierw zainstaluj i włącz rozszerzenie: %1$s"],
- "extension_err_reserved": ["This name and author belong to a built-in extension.", "Ta nazwa i autor należą do rozszerzenia wbudowanego."],
+ "extension_err_reserved": ["This name and author belong to an extension of the app itself.", "Ta nazwa i autor należą do rozszerzenia samej aplikacji."],
  "extension_err_save": ["Could not save the extension. Check free space.", "Nie udało się zapisać rozszerzenia. Sprawdź wolne miejsce."],
  "extension_err_snippets_bad": ["Invalid snippets file. %1$s", "Niepoprawny plik snippetów. %1$s"],
  "extension_err_theme_bad": ["Invalid theme file.", "Niepoprawny plik motywu."],

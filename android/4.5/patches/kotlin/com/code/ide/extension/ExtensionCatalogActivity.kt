@@ -108,8 +108,9 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         if (repos) repositories() else entries()
         styleList()
         val id = wanted ?: return
+        if (refreshing) return   // spis z pamięci może mieć starszą wersję
         val found = ExtensionRepos.entries(this, ExtensionRepos.enabled(this)).firstOrNull { it.second.id == id }
-        if (found != null || !refreshing) wanted = null
+        wanted = null
         if (found != null && !busy) details(found.first, found.second)
     }
 

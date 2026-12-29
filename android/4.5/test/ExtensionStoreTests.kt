@@ -93,6 +93,7 @@ fun extensionStore() {
         fun appPart() = store.find(e)?.let { listOf(it.manifest.version, it.complete, File(it.dir, "parts/emmet.js").readText()) }
         eq("część aplikacji: nowsza nie zastępuje", listOf(put(appPart(1), true), put(appPart(2, v = "2"), true), appPart()), listOf(null, "part", listOf("1", true, "1")))
         store.remove(e)
+        eq("część aplikacji: nazwa zajęta dla obcego ZIP-a", listOf("Emmet", "help").map { put(zip("manifest.json" to """{"name":"$it","author":"Code IDE","version":"99","themes":[{"name":"T","source":"t.json"}]}""", "themes/t.json" to theme()), false) }, listOf("reserved", "reserved"))
 
         // konflikt: Scal / Zastąp, własny wpis wraca po wyłączeniu i usunięciu
             val a1 = extension("A", files = arrayOf("snippets/s.json" to "{\"snippets\":{\"html\":{\"card\":\"article.card\",\"nowy\":\"p\"}}}", "themes/t.json" to theme(edit = true)),

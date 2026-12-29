@@ -23,7 +23,7 @@ object Bun {
 
     /** Skrypty zainstalowanego rozszerzenia, z którego jest [program]. */
     private fun scripts(c: Context, program: File): List<File> = Extensions.store(c).list().firstNotNullOfOrNull { e ->
-        e.manifest.tools.values.firstOrNull { t -> t.program?.let { Programs.file(c, it) } == program }?.let(e::scripts)
+        e.manifest.tools.values.firstOrNull { t -> t.program?.let { Programs.file(c, it) } == program }?.let(e::scripts)?.takeIf { it.isNotEmpty() }
     }.orEmpty()
 
     /** Dowiązania i kopie [scripts]; po aktualizacji aplikacji folder bibliotek ma inną ścieżkę, więc sprawdzane przy każdym uruchomieniu. */
