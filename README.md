@@ -34,7 +34,7 @@ Download `Code.IDE.apk` from [Releases](../../releases/latest), open it and allo
 - **Files** – device storage, app storage and folders of other apps (SD card, USB, cloud, Termux), sharing, home-screen shortcuts.
 - **Look** – themes with a colour for every syntax token, a theme editor, Google fonts.
 
-**What it cannot do:** running code in languages other than JavaScript and TypeScript, Git (pair it with a Git app), a terminal, search across files, split view, multiple cursors and code folding. Files that are not UTF-8 open read-only, and files over 1 MB do not open.
+**What it cannot do:** running code in languages other than JavaScript and TypeScript, Git (pair it with a Git app), a terminal, split view, multiple cursors and code folding. Files that are not UTF-8 open read-only, and files over 1 MB do not open.
 
 ### Guides
 [Emmet snippets](#emmet-snippets) · [Code blocks](#code-blocks) · [Themes](#themes) · [Installing extensions](#installing-extensions) · [Your own extension (ZIP)](#your-own-extension-zip) · [Your own extension repository](#your-own-extension-repository)
@@ -381,7 +381,7 @@ Pobierz `Code.IDE.apk` z [Releases](../../releases/latest), otwórz i zezwól na
 - **Pliki** – pamięć urządzenia, pamięć aplikacji i foldery innych aplikacji (karta SD, USB, chmura, Termux), udostępnianie, skróty na ekranie głównym.
 - **Wygląd** – motywy z kolorem dla każdego tokenu składni, edytor motywów, czcionki Google.
 
-**Czego nie potrafi:** uruchamianie kodu w językach innych niż JavaScript i TypeScript, Git (używaj z aplikacją Git), terminal, szukanie w wielu plikach, podział ekranu, wiele kursorów i zwijanie kodu. Pliki spoza UTF-8 otwierają się tylko do odczytu, a pliki ponad 1 MB się nie otwierają.
+**Czego nie potrafi:** uruchamianie kodu w językach innych niż JavaScript i TypeScript, Git (używaj z aplikacją Git), terminal, podział ekranu, wiele kursorów i zwijanie kodu. Pliki spoza UTF-8 otwierają się tylko do odczytu, a pliki ponad 1 MB się nie otwierają.
 
 ### Poradniki
 [Snippety Emmet](#snippety-emmet) · [Bloki kodu](#bloki-kodu) · [Motywy](#motywy) · [Instalowanie rozszerzeń](#instalowanie-rozszerzeń) · [Własne rozszerzenie (ZIP)](#własne-rozszerzenie-zip) · [Własne repozytorium rozszerzeń](#własne-repozytorium-rozszerzeń)

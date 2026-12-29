@@ -1,71 +1,80 @@
 {
- "last_commit": "a9f5603",
- "current_commit": "",
- "progress": 100,
+ "last_commit": "3276085",
+ "current_commit": "6b0f4cd",
  "step_1": {
-  "desc": "EXT-ID – id rozszerzenia z autora i nazwy (jest unikalne, bez zmian w zapisanych ustawieniach), zależności po id (`requires` w manifeście i spisie): bez działającej zależności rozszerzenie nie jest pobierane, instalowane ani włączane; wyłączenie zależności wyłącza zależne.",
+  "desc": "FIND-DIR: szukanie w folderze (tekst/regex, wielkość liter, pomija node_modules, .git, pliki binarne i > 1 MiB), lista plik → linia, tapnięcie otwiera miejsce, przerywanie",
   "done": true,
-  "release": "4.5",
-  "source": "owner 2026-12-29"
+  "release": "4.6"
  },
  "step_2": {
-  "desc": "SPLIT-EMMET – emmet.js (ok. 30 kB w APK) jako podpisane rozszerzenie: ładowanie jak dziś (leniwie, WebView), SHA-256 z podpisanego files.json, wersja API mostu; obcy import nie może podmienić silnika; aktualizacja z 4.4 proponuje pobranie Snippet Library podzielona: część Emmet z `requires` na rozszerzenie Emmet, bloki kodu bez zależności (zgoda 2026-12-29).",
+  "desc": "QUICK-OPEN: otwieranie pliku projektu po kawałku nazwy (wspólny spis plików z FIND-DIR)",
   "done": true,
-  "release": "4.5",
-  "source": "owner 2026-12-29"
+  "release": "4.6"
  },
  "step_3": {
-  "desc": "SPLIT-HELP – help.bin (ok. 21 kB) jako rozszerzenie; do ustalenia, co widać bez sieci przed pobraniem Zgoda: przed pobraniem krótka strona z informacją i przyciskiem „Pobierz”.",
+  "desc": "TYPES-DTS: sprawdzanie typów widzi globalne deklaracje .d.ts projektu (include/files z tsconfig.json)",
   "done": true,
-  "release": "4.5",
-  "source": "owner 2026-12-29"
+  "release": "4.6"
  },
  "step_4": {
-  "desc": "SPLIT-FONT – fantasque-mono.ttf (ok. 35 kB) poza APK: wersja Nerd Fonts (FantasqueSansMono) w Nerd Fonts Pack; zapisane ustawienie Fantasque przechodzi na nią albo na czcionkę systemową Stan: FantasqueSansMono jest w Nerd Fonts Pack; zostaje usunięcie z APK i przejście ustawienia.",
+  "desc": "PROJECT-PROBLEMS: problemy Buna dla całego projektu na jednej liście",
   "done": true,
-  "release": "4.5",
-  "source": "owner 2026-12-29"
+  "release": "4.6"
  },
  "step_5": {
-  "desc": "THEMES – w APK zostaje Tokyo Night; Material You, Material Design, Catppuccin Mocha i One Dark do Theme Collection; Embedded Themes znika (zapisane wybory motywu i czcionek zachować)",
+  "desc": "TRASH: usunięte pliki i foldery do kosza, cofnięcie z powiadomienia i przywracanie; foldery innych aplikacji bez kosza – jasny komunikat",
   "done": true,
-  "release": "4.5",
-  "source": "owner 2026-12-29"
+  "release": "4.6"
  },
  "step_6": {
-  "desc": "FONTS – Embedded Fonts (DM Mono, Space Mono) do Google Fonts Pack; w paczce tylko czcionki do edytora (stałoszerokie) Zgoda: DM Mono, Space Mono, Inconsolata, Ubuntu Mono, Roboto Mono, Google Sans Code. Stan: paczka Google ma nową listę; zostaje usunięcie Embedded Fonts z APK.",
+  "desc": "SIZE: R8 bez -dontobfuscate (ok. 10 KB); mapa przy wydaniu, reguły dla metod wołanych z JS i serializacji (otwarte karty z 4.5), pełny test",
   "done": true,
-  "release": "4.5",
-  "source": "owner 2026-12-29"
+  "release": "4.6"
  },
  "step_7": {
-  "desc": "EXT-VER – wersja wszystkich rozszerzeń co najmniej 2.0",
+  "desc": "EXT-AUDIT: audyt i code review rozszerzeń (extensions/ i kod extension/ w aplikacji), raport dla właściciela z propozycją refaktoru",
   "done": true,
-  "release": "4.5",
-  "source": "owner 2026-12-29"
+  "release": "4.6"
  },
  "step_8": {
-  "desc": "WELCOME – początkowy komunikat: Code IDE opiera się na rozszerzeniach i warto do nich zajrzeć (z przyciskiem otwierającym katalog)",
+  "desc": "EXT-UNIFY: ujednolicenie rozszerzeń (manifesty, nazwy, opisy, układ folderów, sign.py) i refaktor kodu extension/ według raportu EXT-AUDIT, w tym InstallSession, ExtensionState i ExtensionReposActivity",
   "done": true,
-  "release": "4.5",
-  "source": "owner 2026-12-29"
+  "release": "4.6"
  },
  "step_9": {
-  "desc": "BUN-EXT – skrypty uruchamiające Buna (launcher.sh, preload.js, x.js) z APK do rozszerzenia Bun 2.1, zminifikowane razem z tools/host.html; program tylko z podpisanego repozytorium; po aktualizacji z 4.4 spis proponuje ponowne pobranie rozszerzenia (bez programu)",
+  "desc": "DOCS: teksty EN/PL, Help, README, RELEASE_NOTES 4.6, CODE_MAP, DEVICE_TESTS",
   "done": true,
-  "release": "4.5",
-  "source": "owner 2026-12-29"
+  "release": "4.6"
  },
  "step_10": {
-  "desc": "TEST-CATALOG – testowy APK 4.5 musi czytać podpisany spis rozszerzeń z gałęzi roboczej (na main są rozszerzenia sprzed 4.5, Bun bez skryptów zostanie odrzucony); APK wydania czyta main, a rozszerzenia trafiają tam razem z wydaniem",
+  "desc": "TERMINAL: ekran Uruchom jako terminal (powłoka, barwy, historia, Tab) z motywem i czcionką edytora",
   "done": true,
-  "release": "4.5",
-  "source": "BUN-EXT 2026-12-29"
+  "release": "4.6"
  },
  "step_11": {
-  "desc": "TEST – testowy APK, punkty 4.5 w DEVICE_TESTS.psv (chmura Revyl i telefon właściciela), poprawki",
+  "desc": "TEST: testowy APK, chmura Revyl, telefon właściciela, poprawki",
   "done": true,
-  "release": "4.5",
-  "source": "owner 2026-12-29"
- }
+  "release": "4.6"
+ },
+ "step_12": {
+  "desc": "RUN-LINKS: podkreślone skrypty package.json, ↳ przy zawiniętych wierszach; MENU: „Więcej” bez przełączników i Aktualizacji; TOOLS: nowsze narzędzia budowania i akcje, host-tests bez uruchamiania przy każdym pushu",
+  "done": true,
+  "release": "4.6"
+ },
+ "step_13": {
+  "desc": "NEUTRAL-BG: stałe szare tła zamiast system_neutral* (żywa paleta systemu barwiła tło); RES-DRY: zasoby bez powtórzeń, krótsze nazwy stylów",
+  "done": true,
+  "release": "4.6"
+ },
+ "step_14": {
+  "desc": "SYNTAX-FIX: po audycie modes.bin poprawki kolorów w svelte (wyrażenia w atrybutach), tsx (<T extends …>) ruby (<<~), html (style bez średnika), css (wartości zmiennych) i json5 (napisy wielowierszowe); błąd odczytu trybu w dzienniku; 7 nowych przypadków testów",
+  "done": true,
+  "release": "4.6"
+ },
+ "step_15": {
+  "desc": "SYNTAX-MOVE: Python, Ruby (z Rakefile), VBScript, XQuery i CoffeeScript z APK do Base Syntax 2.2; HTML działa bez nich i dobiera je po instalacji",
+  "done": true,
+  "release": "4.6"
+ },
+ "progress": 100
 }
