@@ -57,14 +57,14 @@ class ResultsActivity : Screen() {
         }
         if (!problems) {
             val p = Prefs.of(applicationContext)
-            fun switch(label: String, key: String, on: Boolean) = box.addView(AppUi.switch(this).apply {
+            fun option(label: String, key: String, on: Boolean) = box.addView(AppUi.switch(this).apply {
                 text = t(label); isChecked = p.getBoolean(key, on); minHeight = dp(44)
                 setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f)
                 setTextColor(Ui.appColor(this@ResultsActivity, "text_primary", Ui.primary(this@ResultsActivity)))
                 setOnCheckedChangeListener { _, v -> p.edit().putBoolean(key, v).apply() }
             }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { marginStart = dp(8); marginEnd = dp(8) })
-            switch("find_switch_regex", REGEX, false)
-            switch("find_switch_case", CASE, true)
+            option("find_switch_regex", REGEX, false)
+            option("find_switch_case", CASE, true)
         }
         go = Ui.button(this, "") { if (results.running) results.stop() else start() }
         AppUi.styleButton(go, AppUi.BTN_PRIMARY)
