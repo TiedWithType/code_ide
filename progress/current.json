@@ -1,7 +1,7 @@
 {
  "last_commit": "a9f5603",
  "current_commit": "",
- "progress": 0,
+ "progress": 12,
  "step_1": {
   "desc": "EXT-ID – unikalne id rozszerzeń i zależności po id (requires): bez zależności rozszerzenie nie jest pobierane ani włączane; wyłączenie zależności wyłącza zależne; bloki kodu działają bez Emmeta, więc Snippet Library trzeba podzielić albo zależność dotyczyć tylko snippetów Emmet Zgoda 2026-12-29: Snippet Library podzielona, tylko część Emmet zależy od Emmeta.",
   "done": false,
@@ -21,7 +21,7 @@
   "source": "owner 2026-12-29"
  },
  "step_4": {
-  "desc": "SPLIT-FONT – fantasque-mono.ttf (ok. 35 kB) poza APK: wersja Nerd Fonts (FantasqueSansMono) w Nerd Fonts Pack; zapisane ustawienie Fantasque przechodzi na nią albo na czcionkę systemową",
+  "desc": "SPLIT-FONT – fantasque-mono.ttf (ok. 35 kB) poza APK: wersja Nerd Fonts (FantasqueSansMono) w Nerd Fonts Pack; zapisane ustawienie Fantasque przechodzi na nią albo na czcionkę systemową Stan: FantasqueSansMono jest w Nerd Fonts Pack; zostaje usunięcie z APK i przejście ustawienia.",
   "done": false,
   "release": "4.5",
   "source": "owner 2026-12-29"
@@ -33,14 +33,14 @@
   "source": "owner 2026-12-29"
  },
  "step_6": {
-  "desc": "FONTS – Embedded Fonts (DM Mono, Space Mono) do Google Fonts Pack; w paczce tylko czcionki do edytora (stałoszerokie) Zgoda: DM Mono, Space Mono, Inconsolata, Ubuntu Mono, Roboto Mono, Google Sans Code.",
+  "desc": "FONTS – Embedded Fonts (DM Mono, Space Mono) do Google Fonts Pack; w paczce tylko czcionki do edytora (stałoszerokie) Zgoda: DM Mono, Space Mono, Inconsolata, Ubuntu Mono, Roboto Mono, Google Sans Code. Stan: paczka Google ma nową listę; zostaje usunięcie Embedded Fonts z APK.",
   "done": false,
   "release": "4.5",
   "source": "owner 2026-12-29"
  },
  "step_7": {
   "desc": "EXT-VER – wersja wszystkich rozszerzeń co najmniej 2.0",
-  "done": false,
+  "done": true,
   "release": "4.5",
   "source": "owner 2026-12-29"
  },
