@@ -5,7 +5,7 @@
 | Extension | What / Co |
 |---|---|
 | [Snippet Library](snippets/snippet-library/) | Emmet snippets and code blocks for web, Kotlin, Java, Python, shell and more / snippety Emmet i bloki kodu dla weba, Kotlina, Javy, Pythona, powłoki i innych |
-| [Theme Collection](themes/theme-collection/) | 26 dark themes, one with its own font (Fira Code) / 26 ciemnych motywów, jeden z własną czcionką (Fira Code) |
+| [Theme Collection](themes/theme-collection/) | 30 dark themes, one with its own font (Fira Code) / 30 ciemnych motywów, jeden z własną czcionką (Fira Code) |
 | [Google Fonts Pack](fonts/google-fonts-pack/) | editor fonts: DM Mono, Space Mono, Inconsolata, Ubuntu Mono, Roboto Mono, Google Sans Code / czcionki edytora |
 | [Nerd Fonts Pack](fonts/nerd-fonts-pack/) | editor fonts with icons from Nerd Fonts: JetBrains Mono, Cascadia Code, Hack, Victor Mono, Fantasque Sans Mono / czcionki edytora z ikonami |
 | [Extra Syntax](syntax/extra-syntax/) | 24 additional and less common languages and file formats (needs 3.4.0) / 24 dodatkowe i rzadsze języki oraz formaty plików (od 3.4.0) |

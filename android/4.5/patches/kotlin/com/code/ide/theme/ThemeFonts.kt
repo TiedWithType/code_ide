@@ -9,14 +9,14 @@ import com.code.ide.util.Prefs
 /**
  * TFONT1: czcionki motywu.
  *  - Lista `fonts` motywu to czcionki z jego JSON (i paczki ZIP); wybór w edytorze motywu tylko przestawia kolejność.
- *  - Czcionka ogólnodostępna ([shared]: z aplikacji albo z rozszerzenia) jest na liście tylko, dopóki jest wybrana.
+ *  - Czcionka ogólnodostępna ([shared]: z rozszerzenia) jest na liście tylko, dopóki jest wybrana.
  *  - [EDITOR] na początku listy = „Przywróć domyślną”: motyw używa czcionki edytora, a jego czcionki zostają na liście
  *    (starsze wersje traktują wpis jak nieznaną czcionkę i biorą następną).
  *  - Usunięcie motywu własnego usuwa jego pobrane czcionki Google, jeśli nie używa ich nic innego ([deleteUnused]).
  */
 object ThemeFonts {
     const val EDITOR = "@editor"
-    private const val FONT_PREF = "fontFace"
+    internal const val FONT_PREF = "fontFace"
 
     /** Wpisy czcionek motywu bez znacznika [EDITOR]. */
     @JvmStatic fun entries(fonts: List<String>): List<String> = fonts.filter { it != EDITOR }

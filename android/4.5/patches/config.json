@@ -6,7 +6,6 @@
  "assets": {
   "emmet": "emmet/emmet.js",
   "extensions": "extensions.bin",
-  "fonts": "fonts",
   "help": "help.bin",
   "icons": "icons.bin",
   "modes": "syntax/modes.bin",
@@ -27,7 +26,6 @@
  },
  "sources": {
   "extensions": "assets/extensions",
-  "fonts": "assets/fonts",
   "icons": "assets/icons.psv",
   "modes": "assets/syntax/modes"
  }

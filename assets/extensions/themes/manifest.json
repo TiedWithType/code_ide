@@ -1,15 +1,11 @@
 {
-  "name": "Embedded Themes",
+  "name": "Code IDE",
   "author": "Code IDE",
   "version": "@VERSION@",
-  "description": "embedded @THEMES@ editor themes",
+  "description": "the default editor theme",
   "canRemove": false,
   "canDisable": false,
   "themes": [
-    { "name": "Tokyo Night", "source": "01.json" },
-    { "name": "Material You", "source": "02.json" },
-    { "name": "Material Design", "source": "06.json" },
-    { "name": "Catppuccin Mocha", "source": "07.json" },
-    { "name": "One Dark", "source": "08.json" }
+    { "name": "Tokyo Night", "source": "01.json" }
   ]
 }

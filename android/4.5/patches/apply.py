@@ -180,51 +180,6 @@ def check_modes(apk_modes, repo_modes):
     return not bad
 
 
-FONT_RANGES = ((0x0D, 0x0D), (0x20, 0x7E), (0xA0, 0x24F), (0x250, 0x36F), (0x370, 0x3FF), (0x400, 0x4FF), (0x1E00, 0x1EFF),
-               (0x2000, 0x209F), (0x20A0, 0x20CF), (0x2100, 0x214F), (0x2190, 0x243F), (0x2500, 0x25FF), (0x2600, 0x27BF),
-               (0xFB00, 0xFB06), (0xE0A0, 0xE0D7))   # łacina, IPA, greka, cyrylica, interpunkcja, strzałki, ramki, matematyka, powerline
-
-
-def slim_font(src, dst):
-    """Odchudza czcionkę (fonttools): bez hintingu TrueType, podzbiór FONT_RANGES, cechy kern/liga/calt/mark, tylko nazwy 1–6, 16, 17;
-    wynik zapisany w formacie źródła (TTF/OTF). Zwraca nazwę rodziny (do listy czcionek edytora)."""
-    from fontTools import subset
-    from fontTools.ttLib import TTFont
-    o = subset.Options(); o.hinting = False; o.layout_features = ['kern', 'liga', 'calt', 'ccmp', 'locl', 'mark', 'mkmk']
-    o.name_IDs = [1, 2, 3, 4, 5, 6, 16, 17]; o.name_languages = [0x409]; o.notdef_outline = True; o.glyph_names = False
-    o.drop_tables += ['DSIG', 'gasp', 'FFTM', 'meta']; o.legacy_kern = True
-    f = TTFont(src); sub = subset.Subsetter(o)
-    sub.populate(unicodes=[c for a, b in FONT_RANGES for c in range(a, b + 1)]); sub.subset(f)
-    n = f['name']; fam = (n.getDebugName(16) or n.getDebugName(1) or src.stem)
-    f.save(dst); return fam
-
-
-def fonts_pack(R, repo):
-    """Czcionki edytora z katalogu repo assets/fonts (*.ttf, *.otf) zastępują assets/fonts bazy; każda odchudzona przy buildzie
-    (slim_font). Lista w assets/fonts/fonts.psv (plik|nazwa pokazywana i zapisywana w ustawieniach): kolejność z repo
-    assets/fonts/fonts.psv, czcionki bez wiersza – po nich, A–Z, nazwa z tabeli name. Bez fonttools – kopia bez odchudzania."""
-    src = repo/SOURCES['fonts']; dst = R/'assets'/ASSETS['fonts']; shutil.rmtree(dst, ignore_errors=True); dst.mkdir(parents=True)
-    files = sorted(f for f in src.iterdir() if f.suffix.lower() in ('.ttf', '.otf'))
-    assert files, 'assets/fonts: brak czcionek'
-    names = {}
-    if (src/'fonts.psv').exists():
-        for l in rd(src/'fonts.psv').splitlines():
-            if l and not l.startswith('#'): k, v = l.split('|')[:2]; names[k] = v
-    miss = [k for k in names if not (src/k).exists()]; assert not miss, f'fonts.psv: brak plików {miss}'
-    try: import fontTools; slim = True
-    except ImportError: slim = False; print('  uwaga: brak fonttools – czcionki bez odchudzania')
-    fam = {}; before = after = 0
-    for f in files:
-        d = dst/f.name
-        if slim: fam[f.name] = slim_font(f, d)
-        else: shutil.copyfile(f, d); fam[f.name] = f.stem
-        before += f.stat().st_size; after += d.stat().st_size
-    order = [k for k in names if (src/k).exists()] + sorted((f.name for f in files if f.name not in names), key=lambda n: fam[n].lower())
-    labels = [names.get(k) or fam[k] for k in order]; assert len(set(labels)) == len(labels), f'powtórzone nazwy czcionek: {labels}'
-    (dst/'fonts.psv').write_text(''.join(f'{k}|{n}\n' for k, n in zip(order, labels)), encoding='utf-8')
-    print(f'  czcionki: {len(files)} plików, {before} → {after} B ({"fonttools" if slim else "bez odchudzania"}): {", ".join(labels)}')
-
-
 def pack_modes(modes):
     """AUD1-9: tryby (skompilowane) w jednym pliku modes.bin – format w syntax/ModePack.kt. Katalog pierwszy, dalej podobne tryby obok siebie
     (ok. 16 KB mniej niż A–Z)."""
@@ -242,7 +197,7 @@ def extensions_pack(R, repo):
         assert listed == {str(f.relative_to(d)) for f in d.rglob('*') if f.is_file()} - {'manifest.json'}, f'{d.name}: pliki spoza manifestu albo brak pliku'
         for f in ['manifest.json', *sorted(listed)]:
             files[f'{d.name}/{f}'] = json.dumps(json.loads((d/f).read_text(encoding='utf-8')), ensure_ascii=False, separators=(',', ':')).encode()
-        files[f'{d.name}/manifest.json'] = files[f'{d.name}/manifest.json'].replace(b'@VERSION@', VERSION.encode()).replace(b'@THEMES@', str(len(listed)).encode())
+        files[f'{d.name}/manifest.json'] = files[f'{d.name}/manifest.json'].replace(b'@VERSION@', VERSION.encode())
     out = R/'assets'/ASSETS['extensions']; out.write_bytes(pack_files(files))
     assert unpack_modes(out.read_bytes()) == files
     print(f'  rozszerzenia wbudowane: {len(files)} plików → {out.name} ({out.stat().st_size} B)')
@@ -422,13 +377,12 @@ def main(root, patch):
     icons_pack(R, repo)
     check_resources(R)
     texts_pack(R, P)
-    fonts_pack(R, repo)
     modes_pack(R, repo)
     extensions_pack(R, repo)
     (R/'assets'/ASSETS['emmet']).write_bytes((P/'assets/emmet/emmet.js').read_bytes())
     host = R/'assets'/ASSETS['tools']; host.parent.mkdir(parents=True, exist_ok=True)
     host.write_bytes((P/'assets/tools/host.html').read_bytes())
-    shutil.rmtree(R/'assets/bun')   # od 4.5 w rozszerzeniu Bun
+    for d in ('bun', 'fonts'): shutil.rmtree(R/'assets'/d)   # od 4.5 w rozszerzeniach (Bun, Nerd Fonts Pack)
     help_pack(R, P)
     launcher(R)
     print('zastosowano')

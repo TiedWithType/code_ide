@@ -41,40 +41,16 @@ object FontTypes {
 }
 
 object FontUtils {
-    /** Wbudowane czcionki: assets/fonts/fonts.psv (plik|nazwa), budowane z katalogu repo assets/fonts (apply.py fonts_pack). */
-    private var builtin: Map<String, String>? = null
-    /** Typeface.createFromAsset reads the file each time; cache per asset. */
-    private val cache = HashMap<String, Typeface>()
-
-    /** Nazwy wbudowanych czcionek w kolejności listy (bez „System Default”). */
-    @JvmStatic
-    fun builtinNames(context: Context): List<String> = index(context).keys.toList()
-
-    private fun index(context: Context): Map<String, String> = synchronized(cache) {
-        builtin ?: (try {
-            context.assets.open(Config.Assets.FONTS + "/fonts.psv").bufferedReader().useLines { lines ->
-                lines.map { it.split('|') }.filter { it.size >= 2 && it[0].isNotBlank() }
-                    .associateTo(LinkedHashMap()) { it[1] to Config.Assets.FONTS + "/" + it[0] }
-            }
-        } catch (e: java.io.IOException) {
-            LinkedHashMap()
-        }).also { builtin = it }
-    }
-
     /**
      * Czcionka motywu (GFONT1): pierwsza dostępna z listy `fonts` w kolejności listy (wybór w edytorze motywu przesuwa wpis
      * na początek). Wpis `google:<Rodzina>[:<grubość>[:italic]]` (albo `nerdfonts:`) – po pobraniu (niepobrane przed pierwszą dostępną są pobierane
-     * w tle, a [onReady] wywoła się po pobraniu, by zastosować motyw ponownie); wpis lokalny – nazwa wbudowana
-     * („DM Mono”, także „DM Mono.ttf”) albo z rozszerzenia. Żadna niedostępna → null (czcionka edytora).
+     * w tle, a [onReady] wywoła się po pobraniu, by zastosować motyw ponownie); wpis lokalny – nazwa z rozszerzenia
+     * („DM Mono”, także „DM Mono.ttf”). Żadna niedostępna → null (czcionka edytora).
      */
     @JvmStatic
     fun themeTypeface(context: Context, fonts: List<String>, onReady: (() -> Unit)? = null): Typeface? {
         if (fonts.isEmpty() || com.code.ide.theme.ThemeFonts.usesEditorFont(fonts)) return null   // TFONT1: „Przywróć domyślną”
-        fun local(f: String): Typeface? {
-            resolve(context, f)?.let { return it }
-            val base = f.substringBeforeLast('.')
-            return index(context).keys.firstOrNull { it.equals(base, ignoreCase = true) }?.let { resolve(context, it) }
-        }
+        fun local(f: String): Typeface? = resolve(context, f) ?: f.substringBeforeLast('.').takeIf { it != f }?.let { resolve(context, it) }
         // kolejność listy decyduje (wybór w edytorze motywu przesuwa wpis na początek); niepobrane czcionki Google przed
         // pierwszą dostępną są pobierane w tle i po pobraniu [onReady] stosuje motyw ponownie
         val pending = ArrayList<GoogleFonts.Spec>()
@@ -97,7 +73,7 @@ object FontUtils {
 
     /** Plik czcionki rozszerzenia, wpis `google:…` albo null (inna czcionka). */
     private fun extensionSource(context: Context, name: String): Any? = when {
-        name == FontTypes.DroidSans || name in index(context) -> null
+        name == FontTypes.DroidSans -> null
         name.startsWith(com.code.ide.extension.Extensions.PREFIX) -> com.code.ide.extension.Extensions.fontSource(context, name)
         else -> com.code.ide.extension.Extensions.fontNamed(context, name)?.let { com.code.ide.extension.Extensions.fontSource(context, it) }
     }
@@ -110,30 +86,16 @@ object FontUtils {
         return (extensionSource(context, name) as? String)?.let { GoogleFonts.parse(it) }
     }
 
-    /** Czcionka o tej nazwie (wbudowana albo z rozszerzenia) albo null, gdy nie istnieje lub jest niepobrana. */
+    /** Czcionka z rozszerzenia o tej nazwie albo null, gdy nie istnieje lub jest niepobrana. */
     @JvmStatic
     fun resolve(context: Context, name: String?): Typeface? {
         if (name == null) return null
-        index(context)[name]?.let { return asset(context, it) }
         spec(context, name)?.let { return GoogleFonts.typeface(context, it) }
         return (extensionSource(context, name) as? java.io.File)?.let { CustomFonts.typeface(context, it, name) }
     }
 
     @JvmStatic
     fun getTypeface(context: Context, name: String?): Typeface = resolve(context, name) ?: Typeface.MONOSPACE
-
-    private fun asset(context: Context, asset: String): Typeface {
-        synchronized(cache) {
-            cache[asset]?.let { return it }
-            val face = try {
-                Typeface.createFromAsset(context.assets, asset)
-            } catch (e: RuntimeException) {
-                null
-            } ?: return Typeface.MONOSPACE
-            cache[asset] = face
-            return face
-        }
-    }
 
     const val SIZE_KEY = "fontSize"
     const val SIZE_DEFAULT = "14"

@@ -36,8 +36,7 @@ internal class FontPicker(private val a: Activity, private val title: String, pr
 
         fun sorted(fonts: List<Item>): List<Item> = Collator.getInstance().let { c -> fonts.sortedWith { x, y -> c.compare(x.label, y.label) } }
 
-        /** Czcionki do wyboru wszędzie: z aplikacji i z rozszerzeń. */
-        fun shared(a: Activity): List<Item> = FontUtils.builtinNames(a).map { Item(it, it) } +
-            Extensions.fonts(a).map { Item(it.value, it.label) }
+        /** Czcionki do wyboru wszędzie: z rozszerzeń. */
+        fun shared(a: Activity): List<Item> = Extensions.fonts(a).map { Item(it.value, it.label) }
     }
 }

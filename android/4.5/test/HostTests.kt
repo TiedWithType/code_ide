@@ -306,7 +306,7 @@ fun repoExtensions() {
         ?: return println("extensions: pominięte (brak katalogu)")
     val builtin = Regex("<MODE NAME=\"([^\"]+)\"").findAll(java.io.File(root, "../assets/syntax/modes/catalog").readText())
         .map { it.groupValues[1].lowercase() }.toSet()   // nazwy jak w ModeProvider, nie nazwy plików
-    val env = com.code.ide.extension.ExtensionEnv(builtin, { emptyMap() }, setOf("Fantasque Sans Mono"), emptySet(), { true }, { { null } })
+    val env = com.code.ide.extension.ExtensionEnv(builtin, { emptyMap() }, emptySet(), emptySet(), { true }, { { null } })
     val PC = com.code.ide.extension.ExtensionCatalog
     val base = PC.DEFAULT.substringBeforeLast('/')
     val cert = com.code.ide.extension.ExtensionCert.parse(java.io.File(root, "code_ide.crt").readBytes()) as com.code.ide.extension.ExtensionCert

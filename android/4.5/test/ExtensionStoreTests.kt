@@ -263,14 +263,21 @@ fun integratedExtensions() {
     val dir = File(System.getProperty("syntax.examples") ?: return, "../../extensions")
     val files = dir.walkTopDown().filter { it.isFile }.associate { it.relativeTo(dir).invariantSeparatorsPath to it.readBytes() }
     val all = Extensions.integrated(files).associateBy { it.content.manifest.name }
-    eq("wbudowane: dwa rozszerzenia", all.keys, setOf("Embedded Themes", "Embedded Fonts"))
-    val themes = all.getValue("Embedded Themes").content
+    eq("wbudowane: tylko motyw domyślny", all.keys, setOf("Code IDE"))
+    val themes = all.getValue("Code IDE").content
     check("wbudowane: autor i znacznik", all.values.all { it.content.manifest.author == "Code IDE" && !it.content.manifest.canRemove && !it.content.manifest.canDisable })
-    check("wbudowane: motywy bez edycji, do kopiowania", themes.themes.size == 5 && themes.themes.values.all { it.canEdit == null && it.canCopy == null })
+    check("wbudowane: motywy bez edycji, do kopiowania", themes.themes.keys == setOf("Tokyo Night") && themes.themes.values.all { it.canEdit == null && it.canCopy == null })
     check("motyw domyślny: jeden z wbudowanych", Extensions.parseRef(com.code.ide.theme.ThemeRef.APP)?.let { (id, key) -> id == themes.manifest.id && key in themes.themes } == true)
-    val fonts = all.getValue("Embedded Fonts").content
-    eq("wbudowane: czcionki Google", fonts.manifest.fonts, mapOf("DM Mono" to "google:DM Mono", "Space Mono" to "google:Space Mono"))
-    check("wbudowane: brak pliku = błąd", try { Extensions.integrated(files - "themes/themes/06.json"); false } catch (e: java.io.FileNotFoundException) { true })
+    fun old(name: String, key: String) = Extensions.ref(ExtensionManifest.idOf("Code IDE", name), key)
+    eq("EXT-SPLIT: motywy wbudowane do 4.4", listOf("Tokyo Night", "One Dark").map { Extensions.movedTheme(old("Embedded Themes", it)) }, listOf(com.code.ide.theme.ThemeRef.APP, old("Theme Collection", "One Dark")))
+    eq("EXT-SPLIT: czcionki wbudowane do 4.4", Extensions.renamed(mapOf("fontFace" to "Fantasque Sans Mono", "a" to old("Embedded Fonts", "DM Mono"), "b" to "Fantasque Sans Mono")),
+        mapOf("fontFace" to old("Nerd Fonts Pack", "Fantasque Sans Mono"), "a" to old("Google Fonts Pack", "DM Mono")))
+    val repo = File(dir, "../../extensions")
+    for ((path, keys) in listOf("themes/theme-collection" to listOf("Material You", "Material Design", "Catppuccin Mocha", "One Dark"), "fonts/google-fonts-pack" to listOf("DM Mono", "Space Mono"), "fonts/nerd-fonts-pack" to listOf("Fantasque Sans Mono"))) {
+        val m = ExtensionManifest.parse(File(repo, "$path/manifest.json").readText())
+        check("EXT-SPLIT: $path ma to, co wyszło z APK", m.themes.keys.containsAll(keys) || m.publicFonts.keys.containsAll(keys))
+    }
+    check("wbudowane: brak pliku = błąd", try { Extensions.integrated(files - "themes/themes/01.json"); false } catch (e: java.io.FileNotFoundException) { true })
 
     val ref = Extensions.ref("jan-moje", "A/B mono")
     eq("odwołanie: tam i z powrotem", Extensions.parseRef(ref), "jan-moje" to "A/B mono")

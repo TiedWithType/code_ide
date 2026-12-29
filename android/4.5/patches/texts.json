@@ -233,6 +233,7 @@
  "extensions_import_summary": ["One file with themes, fonts, syntax modes, snippets and code blocks", "Jeden plik z motywami, czcionkami, składniami, snippetami i blokami kodu"],
  "extensions_install": ["Install", "Zainstaluj"],
  "extensions_install_title": ["Install the extension?", "Zainstalować rozszerzenie?"],
+ "extensions_empty": ["Nothing here yet. Themes, fonts, syntax modes and tools are in Browse extensions.", "Jeszcze nic tu nie ma. Motywy, czcionki, składnie i narzędzia są w przeglądarce rozszerzeń."],
  "extensions_installed": ["Installed", "Zainstalowane"],
  "extensions_installed_version": ["Installed version: %1$s", "Zainstalowana wersja: %1$s"],
  "extensions_item_remove_title": ["Remove “%1$s”?", "Usunąć „%1$s”?"],

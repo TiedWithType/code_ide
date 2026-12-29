@@ -61,7 +61,9 @@ class ExtensionsActivity : ExtensionInstallActivity() {
         row("extension_export", t("extension_export_title"), t("extension_export_summary")) { startActivity(Intent(this, ExtensionExportActivity::class.java)) }
         val sort = sortRow("extensionSort", ExtensionSort.INSTALLED, ::rebuild)
         header("extensions_installed")
-        for (p in sort.sort(Extensions.store(this).list()) { ExtensionSort.Fields(it.manifest.name, it.manifest.author, it.flags.types, it.state.order) }) {
+        val installed = Extensions.store(this).list().filterNot { it.flags.builtin }   // motyw domyślny to część aplikacji
+        if (installed.isEmpty()) list.addView(ListRows.note(this, t("extensions_empty")))
+        for (p in sort.sort(installed) { ExtensionSort.Fields(it.manifest.name, it.manifest.author, it.flags.types, it.state.order) }) {
             extensionRow(p, p.manifest.description) {   // jak w przeglądarce: nazwa i opis, reszta w szczegółach
                 startActivity(Intent(this, ExtensionsActivity::class.java).putExtra(EXTRA_ID, p.id))
             }

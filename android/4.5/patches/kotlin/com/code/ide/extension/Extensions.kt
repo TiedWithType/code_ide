@@ -13,7 +13,6 @@ import com.code.ide.tools.Programs
 import com.code.ide.ui.Ui
 import com.code.ide.util.Config
 import com.code.ide.util.CustomFonts
-import com.code.ide.util.FontUtils
 import com.code.ide.util.GoogleFonts
 import com.code.ide.util.Prefs
 import java.io.File
@@ -25,16 +24,23 @@ import java.io.FileNotFoundException
  * a po powrocie rozszerzenia wybór znów działa.
  */
 object Extensions {
-    /** Motyw domyślny: jeden z wbudowanych. */
+    /** Motyw domyślny, od 4.5 jedyny w aplikacji. */
     private const val APP_THEME = "Tokyo Night"
     private const val MANIFEST = Config.Extensions.MANIFEST
     const val PREFIX = "extension:"
     /** Do 3.5.0: [PREFIX], początek kluczy w ustawieniach i folder w `files`. */
     private const val OLD = "plugin"
     private const val MOVED = "extensionsMoved"
+    private const val SPLIT = "embeddedMoved"
     const val AUTHOR = "Code IDE"
     private fun id(name: String) = ExtensionManifest.idOf(AUTHOR, name)
+    private val APP = id("Code IDE")
+    /** Rozszerzenia wbudowane do 4.4 i te, które mają teraz ich motywy i czcionki. */
     private val THEMES = id("Embedded Themes")
+    private val FONTS = "$PREFIX${id("Embedded Fonts")}/"
+    private val GOOGLE_FONTS = "$PREFIX${id("Google Fonts Pack")}/"
+    /** Czcionka z APK do 4.4, zapisana samą nazwą. */
+    private const val FANTASQUE = "Fantasque Sans Mono"
 
     /** Czcionka z rozszerzenia do wyboru: [value] do ustawień, [label] z manifestu, [extension] – nazwa rozszerzenia. */
     class Font(val value: String, val label: String, val extension: String)
@@ -46,10 +52,10 @@ object Extensions {
     fun ref(id: String, key: String) = "$PREFIX$id/$key"
 
     /** Odwołanie do motywu domyślnego. */
-    val appTheme: String get() = ref(THEMES, APP_THEME)
+    val appTheme: String get() = ref(APP, APP_THEME)
 
-    /** Motyw wbudowany do 3.5.0 → ten sam w rozszerzeniu Theme Collection: wybór działa znów po jego instalacji. */
-    fun movedTheme(ref: String): String? = parseRef(ref)?.takeIf { it.first == THEMES }?.let { ref(id("Theme Collection"), it.second) }
+    /** Motyw wbudowany do 4.4 → domyślny albo ten sam w rozszerzeniu Theme Collection: wybór działa znów po jego instalacji. */
+    fun movedTheme(ref: String): String? = parseRef(ref)?.takeIf { it.first == THEMES }?.let { if (it.second == APP_THEME) appTheme else ref(id("Theme Collection"), it.second) }
 
     /** (id rozszerzenia, klucz) albo null. */
     fun parseRef(ref: String?): Pair<String, String>? {
@@ -58,17 +64,20 @@ object Extensions {
         return if (i <= 0 || i == s.length - 1) null else s.substring(0, i) to s.substring(i + 1)
     }
 
-    /** Odwołanie zapisane do 3.5.0 (`plugin:…`, także w plikach motywów) → obecne; inne bez zmian. */
-    fun current(ref: String) = if (ref.startsWith("$OLD:")) PREFIX + ref.substring(OLD.length + 1) else ref
+    /** Odwołanie zapisane do 3.5.0 (`plugin:…`) albo do 4.4 (czcionki wbudowane), także w plikach motywów → obecne; inne bez zmian. */
+    fun current(ref: String): String {
+        val now = if (ref.startsWith("$OLD:")) PREFIX + ref.substring(OLD.length + 1) else ref
+        return if (now.startsWith(FONTS)) GOOGLE_FONTS + now.substring(FONTS.length) else now
+    }
 
     /**
      * EXT-PATHS: raz po aktualizacji z 3.5.0, zanim ktokolwiek czyta ustawienia albo rozszerzenia ([com.code.ide.storage.FileShare] startuje pierwszy):
-     * folder, klucze i odwołania pod nową nazwą. Przerwane powtarza się w całości.
+     * folder, klucze i odwołania pod nową nazwą. EXT-SPLIT: raz po aktualizacji z 4.4 odwołania do czcionek, które wyszły z APK. Przerwane powtarza się w całości.
      */
     fun migrate(c: Context) {
         val prefs = Prefs.of(c)
-        if (prefs.getBoolean(MOVED, false) || !moveFolder(c.filesDir)) return
-        val e = prefs.edit().putBoolean(MOVED, true)
+        if (prefs.getBoolean(SPLIT, false) || !prefs.getBoolean(MOVED, false) && !moveFolder(c.filesDir)) return
+        val e = prefs.edit().putBoolean(MOVED, true).putBoolean(SPLIT, true)
         for ((key, value) in renamed(prefs.all)) if (value == null) e.remove(key) else e.putString(key, value)
         e.commit()
     }
@@ -88,7 +97,8 @@ object Extensions {
             if (value !is String) continue
             val name = if (key.startsWith(OLD)) "extension" + key.removePrefix(OLD) else key
             if (name != key) out[key] = null
-            if (name != key || current(value) != value) out[name] = current(value)
+            val now = if (key == ThemeFonts.FONT_PREF && value == FANTASQUE) ref(id("Nerd Fonts Pack"), value) else current(value)
+            if (name != key || now != value) out[name] = now
         }
         return out
     }
@@ -115,7 +125,7 @@ object Extensions {
                 if (ModeProvider.instance.names(false).isEmpty()) Theme.loadCatalog(c)
                 val own = integrated(pack(c))
                 val env = ExtensionEnv(ModeProvider.instance.names(false), { emptyMap() },
-                    FontUtils.builtinNames(c).toSet() + own.flatMap { it.content.manifest.publicFonts.keys }, own.mapTo(HashSet()) { it.content.manifest.id },
+                    emptySet(), own.mapTo(HashSet()) { it.content.manifest.id },
                     { CustomFonts.valid(c, it) }, { CustomModes.trial(c) })
                 ExtensionStore(File(c.filesDir, Config.Storage.EXTENSIONS), own, env, ::announce).also { store = it; CustomModes.register(c) }
             }
@@ -180,7 +190,7 @@ object Extensions {
         p.manifest.publicFonts.keys.map { Font(ref(p.id, it), it, p.manifest.name) }
     }
 
-    /** Wpis `fonts` motywu z rozszerzenia: nazwa z manifestu → `google:…` albo [ref]; inne (wbudowane, już zamienione) bez zmian. */
+    /** Wpis `fonts` motywu z rozszerzenia: nazwa z manifestu → `google:…` albo [ref]; inne (już zamienione) bez zmian. */
     fun themeFont(p: ExtensionStore.Extension, entry: String): String {
         val source = p.manifest.fonts[entry] ?: return entry
         return if (GoogleFonts.parse(source) != null) source else ref(p.id, entry)
