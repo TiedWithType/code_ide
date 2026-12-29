@@ -179,12 +179,13 @@ object ExtensionRepos {
     /** Trwające odświeżanie (wątek interfejsu); wynik dostaje ostatni ekran, który o niego poprosił – także po obrocie. */
     private var waiting: ((Map<String, String>) -> Unit)? = null
     val refreshing get() = waiting != null
+    private var queued: List<String> = emptyList()
 
-    /** Odświeża spisy; [done] na wątku interfejsu: adres → klucz błędu. Drugie wywołanie w trakcie tylko podmienia [done]. */
+    /** Odświeża spisy; [done] na wątku interfejsu: adres → klucz błędu. Wywołanie w trakcie podmienia [done], a spisy dodane w międzyczasie pobiera zaraz potem. */
     fun refresh(c: Context, addresses: List<String>, done: (Map<String, String>) -> Unit) {
         val running = refreshing
         waiting = done
-        if (running) return
+        if (running) { queued = addresses; return }
         val app = c.applicationContext
         val pins = addresses.map { it to trusted(app, it) }
         Thread({
@@ -200,7 +201,9 @@ object ExtensionRepos {
                         if (r == "catalog_err_changed" && address != ExtensionCatalog.DEFAULT) block(app, address)
                     } else if (address in all(app)) { val (catalog, text) = r as Pair<*, *>; store(app, catalog as ExtensionCatalog, text as String) }
                 }
-                waiting?.let { waiting = null; it(errors) }
+                val done = waiting; val next = queued.filter { a -> pins.none { it.first == a } }
+                waiting = null; queued = emptyList()
+                if (done != null) if (next.isEmpty()) done(errors) else refresh(app, next) { done(errors + it) }
             }
         }, "ExtensionCatalogs").start()
     }

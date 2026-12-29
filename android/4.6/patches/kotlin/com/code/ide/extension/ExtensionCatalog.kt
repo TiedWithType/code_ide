@@ -115,6 +115,7 @@ class ExtensionCatalog(val address: String, val name: String, val entries: List<
         const val PACK = Config.Extensions.PACK
         private const val MAX_ENTRIES = 1000
         private const val MAX_ADDRESS = 500
+        /** Rodzaje elementów: pola manifestu i nazwy folderów; kolejność na listach. */
         val TYPES = listOf("themes", "fonts", "syntax", "snippets", "blocks", "tools", "parts")
         private const val FILE = "${Config.Extensions.FOLDER}/${Config.Extensions.CONFIG}"
         private val SHA256 = Regex("[0-9a-f]{64}")

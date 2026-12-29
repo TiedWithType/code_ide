@@ -1,8 +1,8 @@
 {
  "name": "Extra Syntax",
  "author": "Code IDE",
- "version": "2.1",
- "description": "Additional and less common languages and file formats",
+ "version": "2.2",
+ "description": "Less common languages and file formats: dotenv, HTTP requests, LilyPond, PL/SQL, POV-Ray, Stata and more",
  "syntax": [
   { "name": "APDL", "source": "apdl.xml" },
   { "name": "CFScript", "source": "cfscript.xml" },

@@ -29,10 +29,11 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
 
     /** [replaces] – klucze snippetów „Zastąp”; [snippets] i [themes] – zmiany użytkownika (motyw null = usunięty). */
     class State(val enabled: Boolean = true, val order: Int = 0, val replaces: Set<String> = emptySet(), val snippets: SnippetData? = null,
-                val themes: Map<String, ThemeJson.Data?> = emptyMap(), val tools: Map<String, ToolState> = emptyMap()) {
+                val themes: Map<String, ThemeJson.Data?> = emptyMap(), val tools: Map<String, ToolState> = emptyMap(),
+                /** zainstalowane z podpisanego repozytorium Code IDE */ val signed: Boolean = false) {
         val edited: Boolean get() = snippets != null || themes.isNotEmpty()
         fun copy(enabled: Boolean = this.enabled, order: Int = this.order, replaces: Set<String> = this.replaces, snippets: SnippetData? = this.snippets,
-                 themes: Map<String, ThemeJson.Data?> = this.themes, tools: Map<String, ToolState> = this.tools) = State(enabled, order, replaces, snippets, themes, tools)
+                 themes: Map<String, ThemeJson.Data?> = this.themes, tools: Map<String, ToolState> = this.tools) = State(enabled, order, replaces, snippets, themes, tools, signed)
     }
 
     /**
@@ -105,6 +106,8 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
 
         val downgrade: Boolean get() = previous != null && ExtensionManifest.compareVersions(content.manifest.version, previous.manifest.version) < 0
         val edited: Boolean get() = previous?.state?.edited == true
+        /** Plik bez podpisu zastąpi rozszerzenie z podpisem: nazwę i autora może podać każdy. */
+        val unsigns: Boolean get() = !trusted && previous?.state?.signed == true
     }
 
     private var cache: List<Extension>? = null
@@ -217,7 +220,7 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
         val previous = find(id)   // nie staged.previous: między sprawdzeniem a zgodą można go było wyłączyć albo zmienić
         val old = previous?.state
         var state = State(old?.enabled ?: true, old?.order ?: ((list().maxOfOrNull { it.state.order } ?: 0) + 1), if (replace) staged.conflicts else emptySet(),
-            tools = tools(staged, old?.tools.orEmpty()))
+            tools = tools(staged, old?.tools.orEmpty()), signed = staged.trusted)
         if (old != null && keepEdits) {
             val now = snippets(staged.content.manifest) { File(File(staged.dir, CONTENT), it).inputStream() }
             state = state.copy(snippets = old.snippets?.let { rebase(previous.snippets, it, now) },
@@ -366,7 +369,8 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
             }
             State(o.optBoolean("enabled", true), o.optInt("order"), (0 until r.length()).mapTo(LinkedHashSet()) { r.getString(it) },
                 o.optJSONObject("snippets")?.let { SnippetData.fromStored(it.toString()) }, themes,
-                o.optJSONObject("tools")?.let { t -> t.keys().asSequence().associateWith { toolState(t.getJSONObject(it)) } }.orEmpty())
+                o.optJSONObject("tools")?.let { t -> t.keys().asSequence().associateWith { toolState(t.getJSONObject(it)) } }.orEmpty(),
+                o.optBoolean("signed", id.startsWith("code-ide-"))   /* stan z 4.5 nie ma pola: decyduje autor */)
         } catch (e: Exception) {
             log("rozszerzenie: stan", e)
             f.renameTo(File(f.path + ".bad"))   // następny zapis nie nadpisze zmian użytkownika
@@ -381,7 +385,7 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
         })
     }
 
-    private fun json(s: State): String = JSONObject().put("enabled", s.enabled).put("order", s.order).put("replaces", JSONArray(s.replaces.toList())).apply {
+    private fun json(s: State): String = JSONObject().put("enabled", s.enabled).put("order", s.order).put("replaces", JSONArray(s.replaces.toList())).put("signed", s.signed).apply {
         s.snippets?.let { put("snippets", JSONObject(it.toJson())) }
         if (s.themes.isNotEmpty()) put("themes", JSONObject().also { t ->
             for ((k, d) in s.themes) t.put(k, if (d == null) JSONObject.NULL else JSONObject(ThemeJson.toJson(d)))

@@ -103,7 +103,7 @@ class ExtensionManifest(
             val n = name.trim().lowercase(Locale.ROOT)
             val slug = "$a $n".replace(Regex("[^a-z0-9]+"), "-").trim('-').take(40).trimEnd('-')
             val hash = MessageDigest.getInstance("SHA-256").digest("$a\u0000$n".toByteArray())
-            return slug.ifEmpty { "plugin" }   /* nazwa bez liter łacińskich; część zapisanych odwołań, więc bez zmian */ + "-" + hash.take(4).joinToString("") { "%02x".format(it.toInt() and 0xFF) }
+            return slug.ifEmpty { "plugin" }   /* nazwa bez liter łacińskich; część zapisanych odwołań, więc bez zmian */ + "-" + com.code.ide.util.Https.hex(hash.copyOf(4))
         }
 
         /** Jedna linia bez niewidocznych znaków i podwójnych spacji. */

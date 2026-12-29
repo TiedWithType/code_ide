@@ -21,9 +21,9 @@ import java.util.Locale
  * "cache" and "documents" (files dir). Not exported; access only through granted URI permissions.
  */
 class FileShare : ContentProvider() {
-    /** Pierwszy kod w procesie, przed ekranami i odbiornikami: tu przenosiny danych z poprzedniego wydania. */
+    /** Pierwszy kod w procesie, przed ekranami i odbiornikami. */
     override fun onCreate(): Boolean {
-        com.code.ide.extension.Extensions.migrate(context!!)
+        com.code.ide.extension.Extensions.start(context!!)
         return true
     }
 

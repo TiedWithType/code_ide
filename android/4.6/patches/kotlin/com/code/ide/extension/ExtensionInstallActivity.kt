@@ -183,6 +183,7 @@ abstract class ExtensionInstallActivity : FileTransferActivity() {
             addView(ListRows.row(context, icon(s.content.types), m.name, listOfNotNull(t("extensions_version", m.version), m.author.takeIf { !described }).joinToString(" · ")).view)
             if (m.description.isNotEmpty() && !described) note(m.description)
             old?.let { addView(ListRows.row(context, "info", t("extensions_installed_version", it.manifest.version), null).view) }
+            if (s.unsigns) note(t("extensions_unsigned"))
             if (!described) note(t("extensions_import_risk"))
             addView(ListRows.header(context, t("extensions_contents")))
             if (tools.isNotEmpty()) warning = ToolViews.add(this, tools)

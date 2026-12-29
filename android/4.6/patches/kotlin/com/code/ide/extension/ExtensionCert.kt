@@ -36,7 +36,7 @@ class ExtensionCert private constructor(private val cert: X509Certificate) {
         private const val SHA256_RSA = "1.2.840.113549.1.1.11"
         private val PEM = Regex("-----BEGIN CERTIFICATE-----\r?\n((?:[A-Za-z0-9+/]{64}\r?\n)*[A-Za-z0-9+/]{1,64}={0,2}\r?\n)-----END CERTIFICATE-----(?:\r?\n)?")
 
-        fun sha256(b: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(java.util.Locale.ROOT, it) }
+        fun sha256(b: ByteArray): String = com.code.ide.util.Https.hex(MessageDigest.getInstance("SHA-256").digest(b))
 
         /** Jak `openssl x509 -fingerprint -sha256`, po 8 bajtów w linii. */
         fun display(fingerprint: String): String = fingerprint.uppercase().chunked(16).joinToString("\n") { it.chunked(2).joinToString(":") }

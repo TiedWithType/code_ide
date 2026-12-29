@@ -1,8 +1,8 @@
 {
  "name": "Base Syntax",
  "author": "Code IDE",
- "version": "2.0",
- "description": "179 languages that were built in up to Code IDE 3.3.0: Kotlin, Java, C, C++, C#, PHP, Go, Rust, Swift, SQL, Markdown, YAML, TOML, Shell and more",
+ "version": "2.1",
+ "description": "Languages beyond the web ones in the app: Kotlin, Java, C, C++, C#, PHP, Go, Rust, Swift, SQL, Markdown, YAML, TOML, Shell and more",
  "syntax": [
   { "name": "ActionScript", "source": "actionscript.xml" },
   { "name": "Ada", "source": "ada.xml" },

@@ -33,11 +33,14 @@ object Https {
         throw IOException("too many redirects")
     }
 
+    /** Skrót małymi literami szesnastkowo. */
+    fun hex(b: ByteArray): String = b.joinToString("") { "%02x".format(java.util.Locale.ROOT, it) }
+
     /** SHA-256 pliku (małe litery szesnastkowo). */
     fun sha256(f: File): String {
         val md = MessageDigest.getInstance("SHA-256")
         f.inputStream().use { i -> val buf = ByteArray(65536); while (true) { val n = i.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
-        return md.digest().joinToString("") { "%02x".format(it) }
+        return hex(md.digest())
     }
 
     /** Kopiuje najwyżej [max] bajtów (więcej = [TooLarge]); [cancelled] przerywa. Zwraca liczbę bajtów. */

@@ -143,6 +143,8 @@ fun extensionStore() {
         eq("aktualizacja z zachowaniem: zmieniony wpis zostaje, reszta nowa", listOf("card", "nowy", "extra").map { merged["html", it]?.body }, listOf("article.v2", "p.moj", "b"))
         eq("aktualizacja z zachowaniem: motyw użytkownika", store.find(a)?.themes()?.get("Nocny")?.background, 0xFF222222.toInt())
         store.stage(a1.inputStream(), own).let { s -> check("aktualizacja: starsza wersja", s.downgrade) { "nie" }; store.commit(s, replace = false, keepEdits = false) }
+        // podpis: ostrzeżenie tylko, gdy plik bez podpisu zastępuje podpisane; stan z 4.5 nie ma pola, więc decyduje autor
+        eq("podpis: zastąpienie", listOf(true, true, false, false).map { t -> store.stage(a1.inputStream(), own, t).let { s -> s.unsigns.also { store.commit(s, replace = false, keepEdits = false) } } }, listOf(false, false, true, false))
         eq("aktualizacja bez zachowania: czysty stan", store.find(a)?.state?.edited, false)
         store.find(a)!!.let { q ->
             store.setSnippets(a, q.snippets.copy().apply { remove("html", "nowy") })
@@ -269,10 +271,6 @@ fun integratedExtensions() {
     check("wbudowane: autor i znacznik", all.values.all { it.content.manifest.author == "Code IDE" && !it.content.manifest.canRemove && !it.content.manifest.canDisable })
     check("wbudowane: motywy bez edycji, do kopiowania", themes.themes.keys == setOf("Tokyo Night") && themes.themes.values.all { it.canEdit == null && it.canCopy == null })
     check("motyw domyślny: jeden z wbudowanych", Extensions.parseRef(com.code.ide.theme.ThemeRef.APP)?.let { (id, key) -> id == themes.manifest.id && key in themes.themes } == true)
-    fun old(name: String, key: String) = Extensions.ref(ExtensionManifest.idOf("Code IDE", name), key)
-    eq("EXT-SPLIT: motywy wbudowane do 4.4", listOf("Tokyo Night", "One Dark").map { Extensions.movedTheme(old("Embedded Themes", it)) }, listOf(com.code.ide.theme.ThemeRef.APP, old("Theme Collection", "One Dark")))
-    eq("EXT-SPLIT: czcionki wbudowane do 4.4", Extensions.renamed(mapOf("fontFace" to "Fantasque Sans Mono", "a" to old("Embedded Fonts", "DM Mono"), "b" to "Fantasque Sans Mono")),
-        mapOf("fontFace" to old("Nerd Fonts Pack", "Fantasque Sans Mono"), "a" to old("Google Fonts Pack", "DM Mono")))
     val repo = File(dir, "../../extensions")
     for ((path, keys) in listOf("themes/theme-collection" to listOf("Material You", "Material Design", "Catppuccin Mocha", "One Dark"), "fonts/google-fonts-pack" to listOf("DM Mono", "Space Mono"), "fonts/nerd-fonts-pack" to listOf("Fantasque Sans Mono"))) {
         val m = ExtensionManifest.parse(File(repo, "$path/manifest.json").readText())

@@ -110,7 +110,7 @@ object ThemeJson {
     fun fonts(json: JSONObject): List<String> {
         val out = LinkedHashSet<String>()
         json.optJSONArray("fonts")?.let { a -> for (i in 0 until a.length()) a.optString(i).trim().take(MAX_FONT_NAME).takeIf { it.isNotEmpty() }?.let(out::add) }
-        return out.take(MAX_FONTS + 1).map { com.code.ide.util.GoogleFonts.entry(it) ?: com.code.ide.extension.Extensions.current(it) }   // + znacznik ThemeFonts.EDITOR
+        return out.take(MAX_FONTS + 1).map { com.code.ide.util.GoogleFonts.entry(it) ?: it }   // + znacznik ThemeFonts.EDITOR
     }
 
     /** Kolejność motywów własnych: id jako tekst (jak w 2.x, gdzie wybór był indeksem na tej liście). */

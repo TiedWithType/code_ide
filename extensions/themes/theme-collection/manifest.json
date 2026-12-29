@@ -1,8 +1,8 @@
 {
  "name": "Theme Collection",
  "author": "Code IDE",
- "version": "2.1",
- "description": "30 dark themes, one with its own font (Fira Code)",
+ "version": "2.2",
+ "description": "Dark themes: Catppuccin, Everforest, Gruvbox, Material, Monokai, Nord, One Dark, Synthwave and more",
  "themes": [
   { "name": "Arctic Dusk", "source": "arctic-dusk.json" },
   { "name": "Aurora Bloom", "source": "aurora-bloom.json" },

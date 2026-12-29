@@ -19,6 +19,7 @@ GLYPHS = ((0x0D, 0x0D), (0x20, 0x7E), (0xA0, 0x24F), (0x250, 0x36F), (0x370, 0x3
           (0x2100, 0x214F), (0x2190, 0x243F), (0x2500, 0x25FF), (0x2600, 0x27BF), (0xFB00, 0xFB06), (0xE0A0, 0xE0D7))
 XML = re.compile(r'(<!\[CDATA\[.*?\]\]>)|(<!--.*?-->)|(>\s*\n\s*(?=<))', re.S)
 CONFIG, MANIFEST, PACK = 'config.json', 'manifest.json', 'pack.bin'
+LENGTHS = {'name': 80, 'author': 80, 'version': 20, 'description': 500}   # as in ExtensionManifest.kt: the app refuses longer ones
 SLIMMED = 'fonts.sha256'   # entry of a pack with slimmed fonts, ignored by the app
 LIST, SIG, CERT = ROOT / 'files.json', ROOT / 'files.json.sig', ROOT / 'code_ide.crt'
 
@@ -189,6 +190,8 @@ def main():
         e = {'name': m.get('name'), 'author': m.get('author') or config.get('author'), 'version': m.get('version')}
         for k, v in e.items():
             if not v: sys.exit(f'{path}/manifest.json: no "{k}"')
+        for k, n in LENGTHS.items():
+            if len(str(m.get(k) or e.get(k) or '')) > n: sys.exit(f'{path}/manifest.json: "{k}" is longer than {n} characters')
         key = (e['author'].lower(), e['name'].lower())
         if key in seen: sys.exit(f'{path}: same name and author as {seen[key]}')
         seen[key] = path

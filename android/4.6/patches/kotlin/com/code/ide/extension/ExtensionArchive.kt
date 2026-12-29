@@ -6,6 +6,7 @@ import com.code.ide.theme.ThemeFonts
 import com.code.ide.theme.ThemeJson
 import com.code.ide.util.Config
 import com.code.ide.util.GoogleFonts
+import com.code.ide.util.Https
 import org.xml.sax.Attributes
 import org.xml.sax.InputSource
 import org.xml.sax.helpers.DefaultHandler
@@ -75,7 +76,6 @@ object ExtensionArchive {
     const val MAX_SNIPPETS_BYTES = 4L shl 20
     private const val MANIFEST = Config.Extensions.MANIFEST
     private const val STAGING = ".staging"
-    private val FOLDERS = setOf("themes", "fonts", "syntax", "snippets", "blocks", "tools", "parts")
 
     /** Największy plik z folderu [path]. */
     fun maxBytes(path: String): Int = if (path.startsWith("tools/")) MAX_TOOL_BYTES else MAX_FONT_BYTES
@@ -130,7 +130,7 @@ object ExtensionArchive {
             if (!junk) top.add(parts[0])
             val keep = !junk && !entry.isDirectory && parts.size <= 3 &&
                 (parts.last().equals(MANIFEST, ignoreCase = true) && parts.size <= 2 ||
-                    parts.size >= 2 && parts[parts.size - 2].lowercase(Locale.ROOT) in FOLDERS)
+                    parts.size >= 2 && parts[parts.size - 2].lowercase(Locale.ROOT) in ExtensionCatalog.TYPES)
             val target = if (keep) File(staging, candidates.size.toString()).also { candidates[name] = it } else null
             val out = target?.outputStream()
             out.use {
@@ -280,7 +280,7 @@ object ExtensionArchive {
         d.update("project=${tool.project}\n".toByteArray())
         tool.program?.let { d.update("program=${it.url} ${it.sha256}\n".toByteArray()) }
         for (f in tool.files) File(dir, "tools/$f").let { d.update("$f ${it.length()}\n".toByteArray()); d.update(it.readBytes()) }
-        return d.digest().joinToString("") { "%02x".format(it.toInt() and 0xFF) }
+        return Https.hex(d.digest())
     }
 
     /** Wypełnia [modes] i zwraca tryby wymagane spoza rozszerzenia i aplikacji. */

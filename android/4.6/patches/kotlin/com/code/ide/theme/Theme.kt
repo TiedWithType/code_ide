@@ -114,7 +114,7 @@ class Theme private constructor(val ref: String, val name: String, val author: S
 
         /** Wybrany motyw edytora; gdy go nie ma (usunięte, wyłączone rozszerzenie) – domyślny. */
         @JvmStatic
-        fun current(context: Context): Theme = ThemeRef.selected(context).let { find(context, it) ?: Extensions.movedTheme(it)?.let { ref -> find(context, ref) } } ?: app(context)
+        fun current(context: Context): Theme = find(context, ThemeRef.selected(context)) ?: app(context)
 
         @JvmStatic
         fun ownIds(context: Context): List<String> = own(context).mapNotNull { ThemeRef.ownId(it.ref) }

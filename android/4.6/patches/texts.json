@@ -265,6 +265,7 @@
  "extensions_themes": ["Themes", "Motywy"],
  "extensions_title": ["Extensions", "Rozszerzenia"],
  "extensions_tools": ["Tools", "Narzędzia"],
+ "extensions_unsigned": ["The installed extension is signed by Code IDE and this file is not. Anyone can enter this name and author.", "Zainstalowane rozszerzenie ma podpis Code IDE, a ten plik go nie ma. Taką nazwę i autora może wpisać każdy."],
  "extensions_update": ["Update", "Zaktualizuj"],
  "extensions_update_title": ["Update the extension?", "Zaktualizować rozszerzenie?"],
  "extensions_version": ["Version %1$s", "Wersja %1$s"],

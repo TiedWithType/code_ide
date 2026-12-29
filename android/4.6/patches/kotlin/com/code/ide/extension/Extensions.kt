@@ -14,7 +14,6 @@ import com.code.ide.ui.Ui
 import com.code.ide.util.Config
 import com.code.ide.util.CustomFonts
 import com.code.ide.util.GoogleFonts
-import com.code.ide.util.Prefs
 import java.io.File
 import java.io.FileNotFoundException
 
@@ -28,16 +27,8 @@ object Extensions {
     private const val APP_THEME = "Tokyo Night"
     private const val MANIFEST = Config.Extensions.MANIFEST
     const val PREFIX = "extension:"
-    private const val SPLIT = "embeddedMoved"
     const val AUTHOR = "Code IDE"
-    private fun id(name: String) = ExtensionManifest.idOf(AUTHOR, name)
-    private val APP = id("Code IDE")
-    /** Rozszerzenia wbudowane do 4.4 i te, które mają teraz ich motywy i czcionki. */
-    private val THEMES = id("Embedded Themes")
-    private val FONTS = "$PREFIX${id("Embedded Fonts")}/"
-    private val GOOGLE_FONTS = "$PREFIX${id("Google Fonts Pack")}/"
-    /** Czcionka z APK do 4.4, zapisana samą nazwą. */
-    private const val FANTASQUE = "Fantasque Sans Mono"
+    private val APP = ExtensionManifest.idOf(AUTHOR, "Code IDE")
 
     /** Czcionka z rozszerzenia do wyboru: [value] do ustawień, [label] z manifestu, [extension] – nazwa rozszerzenia. */
     class Font(val value: String, val label: String, val extension: String)
@@ -51,9 +42,6 @@ object Extensions {
     /** Odwołanie do motywu domyślnego. */
     val appTheme: String get() = ref(APP, APP_THEME)
 
-    /** Motyw wbudowany do 4.4 → domyślny albo ten sam w rozszerzeniu Theme Collection: wybór działa znów po jego instalacji. */
-    fun movedTheme(ref: String): String? = parseRef(ref)?.takeIf { it.first == THEMES }?.let { if (it.second == APP_THEME) appTheme else ref(id("Theme Collection"), it.second) }
-
     /** (id rozszerzenia, klucz) albo null. */
     fun parseRef(ref: String?): Pair<String, String>? {
         val s = ref?.takeIf { it.startsWith(PREFIX) }?.removePrefix(PREFIX) ?: return null
@@ -61,28 +49,9 @@ object Extensions {
         return if (i <= 0 || i == s.length - 1) null else s.substring(0, i) to s.substring(i + 1)
     }
 
-    /** Odwołanie do czcionki wbudowanej do 4.4, także w plikach motywów → obecne; inne bez zmian. */
-    fun current(ref: String): String = if (ref.startsWith(FONTS)) GOOGLE_FONTS + ref.substring(FONTS.length) else ref
-
-    /** EXT-SPLIT: raz po aktualizacji z 4.4, zanim ktokolwiek czyta ustawienia: odwołania do czcionek, które wyszły z APK. */
-    fun migrate(c: Context) {
+    /** Spis rozszerzeń buildu testowego, zanim ktokolwiek go czyta. */
+    fun start(c: Context) {
         try { ExtensionCatalog.useBranch(c.assets.open(Config.Assets.BRANCH).use { it.readBytes() }.decodeToString().trim()) } catch (e: FileNotFoundException) { }   // wydanie
-        val prefs = Prefs.of(c)
-        if (prefs.getBoolean(SPLIT, false)) return
-        val e = prefs.edit().putBoolean(SPLIT, true)
-        for ((key, value) in renamed(prefs.all)) e.putString(key, value)
-        e.commit()
-    }
-
-    /** Zmiany w ustawieniach: klucz → nowa wartość. */
-    internal fun renamed(all: Map<String, *>): Map<String, String> {
-        val out = LinkedHashMap<String, String>()
-        for ((key, value) in all) {
-            if (value !is String) continue
-            val now = if (key == ThemeFonts.FONT_PREF && value == FANTASQUE) ref(id("Nerd Fonts Pack"), value) else current(value)
-            if (now != value) out[key] = now
-        }
-        return out
     }
 
     @Synchronized
