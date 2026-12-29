@@ -14,7 +14,7 @@
       <END>&lt;/&gt;</END>
     </SPAN>
     <SPAN_REGEXP TYPE="MARKUP" HASH_CHAR="&lt;" DELEGATE="TAG" AT_WORD_START="TRUE">
-      <BEGIN>&lt;([A-Za-z_$][\w.$:-]*)(?=[\s/&gt;])</BEGIN>
+      <BEGIN>&lt;([A-Za-z_$][\w.$:-]*)(?=[\s/&gt;])(?!\s+extends\s+[^=\s])</BEGIN>
       <END REGEXP="TRUE">/&gt;|&lt;/\s*$1\s*&gt;</END>
     </SPAN_REGEXP>
     <SPAN TYPE="LITERAL3" ESCAPE="\" DELEGATE="TEMPLATE_LITERAL">

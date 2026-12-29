@@ -920,4 +920,39 @@ await f()</SOURCE>
 - (instancetype)init;</SOURCE>
     <EXPECT line="2" text="instancetype" type="KEYWORD3"/>
   </CASE>
+  <CASE mode="svelte">
+    <SOURCE>&lt;button onclick={() =&gt; count++} class="x"&gt;Hi&lt;/button&gt;
+&lt;Foo a={x &gt; 1 ? "b" : 'c'} {...rest} b="1"&gt;t&lt;/Foo&gt;
+&lt;p style="color: red;"&gt;if&lt;/p&gt;</SOURCE>
+    <EXPECT line="1" text="=&gt;" type="OPERATOR"/>
+    <EXPECT line="1" text="class" type="MARKUP"/>
+    <EXPECT line="1" text="Hi" type="NULL"/>
+    <EXPECT line="2" text="1" type="DIGIT"/>
+    <EXPECT line="2" text="rest" type="NULL"/>
+    <EXPECT line="2" text="t" type="NULL"/>
+    <EXPECT line="3" text="color" type="KEYWORD2"/>
+    <EXPECT line="3" text="if" type="NULL"/>
+  </CASE>
+  <CASE mode="tsx">
+    <SOURCE>const A = &lt;T extends object,&gt;(p: P&lt;T&gt;) =&gt; &lt;Foo extends={1}&gt;if&lt;/Foo&gt;;
+const n = 1; // k</SOURCE>
+    <EXPECT line="1" text="extends" type="KEYWORD1"/>
+    <EXPECT line="1" text="object" type="KEYWORD4"/>
+    <EXPECT line="1" text="if" type="NULL"/>
+    <EXPECT line="2" text="const" type="KEYWORD1"/>
+    <EXPECT line="2" text="// k" type="COMMENT2"/>
+  </CASE>
+  <CASE mode="ruby">
+    <SOURCE>a = &lt;&lt;~SQL1
+  don't # x
+  SQL1
+b = &lt;&lt;~'TXT'
+  it's
+TXT
+return 1 if a &lt;&lt; b</SOURCE>
+    <EXPECT line="2" text="don" type="LITERAL1"/>
+    <EXPECT line="5" text="it" type="LITERAL1"/>
+    <EXPECT line="7" text="return" type="KEYWORD1"/>
+    <EXPECT line="7" text="1" type="DIGIT"/>
+  </CASE>
 </TESTS>

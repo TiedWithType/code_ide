@@ -18,3 +18,4 @@
 17|n|4.6|Numery linii|Zawinięte wiersze mają ↳ przy numerach linii; bez zawijania strzałek nie ma
 18|n|4.6|Więcej|Bez przełączników i Aktualizacji (są w Ustawieniach); zmiana w Ustawieniach działa od razu po powrocie do edytora
 19|n|4.6|Kolory|TEL: po zmianie kolorów systemu na żywe tło edytora, ustawień, okien, list i menu plików jest szare, akcent zmienia się z systemem
+20|n|4.6|Składnia|Svelte: onclick={() => …} nie psuje kolorów dalszych atrybutów; TSX: po const f = <T extends object,>(…) => reszta pliku ma kolory; Ruby: tekst <<~SQL z apostrofem kończy się na SQL

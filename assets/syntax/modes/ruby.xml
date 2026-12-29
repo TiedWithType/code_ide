@@ -189,30 +189,30 @@
 			<END>$1</END>
 		</SPAN_REGEXP>
 
-		<!-- Here documents <<"FOO" <<-"FOO" -->
+		<!-- Here documents <<"FOO" <<-"FOO" <<~"FOO" -->
 		<!-- Unfortunately, in a SPAN_REGEXP element only the <BEGIN> tag takes
 			 a regex, not the <END> tag. So an instance of FOO anywhere in the here
 			 document will terminate highlighting; I couldn't make it smarter. -->
 		<SPAN_REGEXP HASH_CHAR="&lt;&lt;" TYPE="LITERAL1" DELEGATE="doubleQuoteLiteral">
-			<BEGIN>&lt;&lt;-?"([\p{Graph}]+)"</BEGIN>
+			<BEGIN>&lt;&lt;[-~]?"([\p{Graph}]+)"</BEGIN>
 			<END REGEXP="TRUE">^\S*$1$</END>
 		</SPAN_REGEXP>
 
-		<!-- Here documents <<'FOO' <<-'FOO' -->
+		<!-- Here documents <<'FOO' <<-'FOO' <<~'FOO' -->
 		<!-- Unfortunately, in a SPAN_REGEXP element only the <BEGIN> tag takes
 			 a regex, not the <END> tag. So an instance of FOO anywhere in the here
 			 document will terminate highlighting; I couldn't make it smarter. -->
 		<SPAN_REGEXP HASH_CHAR="&lt;&lt;" TYPE="LITERAL1">
-			<BEGIN>&lt;&lt;-?'([\p{Graph}]+)'</BEGIN>
+			<BEGIN>&lt;&lt;[-~]?'([\p{Graph}]+)'</BEGIN>
 			<END REGEXP="TRUE">^\S*$1$</END>
 		</SPAN_REGEXP>
 
-		<!-- Here documents <<FOO <<-FOO -->
+		<!-- Here documents <<FOO <<-FOO <<~FOO -->
 		<!-- Unfortunately, in a SPAN_REGEXP element only the <BEGIN> tag takes
 			 a regex, not the <END> tag. So an instance of FOO anywhere in the here
 			 document will terminate highlighting; I couldn't make it smarter. -->
 		<SPAN_REGEXP HASH_CHAR="&lt;&lt;" TYPE="LITERAL1" DELEGATE="doubleQuoteLiteral">
-			<BEGIN>&lt;&lt;-?([A-Za-z_]+)</BEGIN>
+			<BEGIN>&lt;&lt;[-~]?([A-Za-z_]\w*)</BEGIN>
 			<END REGEXP="TRUE">^\S*$1$</END>
 		</SPAN_REGEXP>
 

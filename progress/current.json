@@ -66,5 +66,10 @@
   "done": true,
   "release": "4.6"
  },
+ "step_14": {
+  "desc": "SYNTAX-FIX: po audycie modes.bin poprawki kolorów w svelte (wyrażenia w atrybutach), tsx (<T extends …>) i ruby (<<~), 3 nowe przypadki testów",
+  "done": true,
+  "release": "4.6"
+ },
  "progress": 92
 }
