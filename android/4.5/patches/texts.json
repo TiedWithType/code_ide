@@ -130,6 +130,7 @@
  "emmet_no_snippet": ["No code block with this shortcut for this language.", "Brak bloku kodu z tym skrótem dla tego języka."],
  "emmet_off": ["The Emmet extension is turned off.", "Rozszerzenie Emmet jest wyłączone."],
  "emmet_size": ["The document or abbreviation is too large for Emmet.", "Dokument lub skrót jest zbyt duży dla Emmet."],
+ "emmet_snippets_title": ["Emmet snippets & code blocks", "Snippety Emmet i bloki kodu"],
  "emmet_syntax": ["Emmet supports HTML, XML, JSX/TSX and stylesheet modes.", "Emmet obsługuje tryby HTML, XML, JSX/TSX i arkusze stylów."],
  "emmet_timeout": ["Emmet took too long. The document was not changed.", "Przekroczono czas rozwijania Emmet. Dokument nie został zmieniony."],
  "emmet_webview": ["Emmet needs Android System WebView 100 or newer – update it in Google Play", "Emmet wymaga Android System WebView 100 lub nowszego – zaktualizuj w Google Play"],
