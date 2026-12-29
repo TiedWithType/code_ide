@@ -3,27 +3,27 @@
  "current_commit": "",
  "step_1": {
   "desc": "FIND-DIR: szukanie w folderze (tekst/regex, wielkość liter, pomija node_modules, .git, pliki binarne i > 1 MiB), lista plik → linia, tapnięcie otwiera miejsce, przerywanie",
-  "done": false,
+  "done": true,
   "release": "4.6"
  },
  "step_2": {
   "desc": "QUICK-OPEN: otwieranie pliku projektu po kawałku nazwy (wspólny spis plików z FIND-DIR)",
-  "done": false,
+  "done": true,
   "release": "4.6"
  },
  "step_3": {
   "desc": "TYPES-DTS: sprawdzanie typów widzi globalne deklaracje .d.ts projektu (include/files z tsconfig.json)",
-  "done": false,
+  "done": true,
   "release": "4.6"
  },
  "step_4": {
   "desc": "PROJECT-PROBLEMS: problemy Buna dla całego projektu na jednej liście",
-  "done": false,
+  "done": true,
   "release": "4.6"
  },
  "step_5": {
   "desc": "TRASH: usunięte pliki i foldery do kosza, cofnięcie z powiadomienia i przywracanie; foldery innych aplikacji bez kosza – jasny komunikat",
-  "done": false,
+  "done": true,
   "release": "4.6"
  },
  "step_6": {
@@ -38,12 +38,12 @@
  },
  "step_8": {
   "desc": "EXT-UNIFY: ujednolicenie rozszerzeń (manifesty, nazwy, opisy, układ folderów, sign.py) i refaktor kodu extension/ według raportu EXT-AUDIT",
-  "done": false,
+  "done": true,
   "release": "4.6"
  },
  "step_9": {
   "desc": "DOCS: teksty EN/PL, Help, README, RELEASE_NOTES 4.6, CODE_MAP, DEVICE_TESTS",
-  "done": false,
+  "done": true,
   "release": "4.6"
  },
  "step_10": {
@@ -51,5 +51,5 @@
   "done": false,
   "release": "4.6"
  },
- "progress": 0
+ "progress": 70
 }

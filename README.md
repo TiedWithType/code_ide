@@ -234,6 +234,14 @@ For an update change the files, raise `version` in the manifest, run `sign.py` a
 How the app checks a repository, branches and other addresses, limits: [extensions/README.md](extensions/README.md#your-own-repository).
 
 ### What's new
+#### 4.6 “Letterpress”
+- **Search in folder** – text or a regular expression in all files of the project or a chosen folder (**Ctrl+Shift+F**); tap a match to open it.
+- **Quick open** – open a file of the project by a part of its name (**Ctrl+Shift+P**).
+- **Project problems** – with the **Bun** extension, the mistakes of all JavaScript and TypeScript files on one list.
+- **Trash** – files deleted from phone storage and app storage can be restored for 30 days.
+- **Types** – checking a single file knows the global types from the `.d.ts` files of the project.
+- **Extensions** – the app warns before a file without a signature replaces an extension signed by Code IDE.
+
 #### 4.5 “Letterpress”
 - **Extensions** – the app keeps the editor, the Tokyo Night theme and the web languages; everything else is an extension you choose. A window at the first start says so and opens **Browse extensions**.
 - **Emmet** and **Help** are now extensions: download them once and they work offline. Without them the app offers the download when you use them.
@@ -569,6 +577,14 @@ Aktualizacja: zmień pliki, podnieś `version` w manifeście, ponownie uruchom `
 Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extensions/README.md](extensions/README.md#własne-repozytorium).
 
 ### Co nowego
+#### 4.6 „Letterpress”
+- **Szukaj w folderze** – tekst albo wyrażenie regularne we wszystkich plikach projektu lub wybranego folderu (**Ctrl+Shift+F**); dotknięcie trafienia otwiera plik.
+- **Szybkie otwieranie** – otwiera plik projektu po kawałku nazwy (**Ctrl+Shift+P**).
+- **Problemy projektu** – z rozszerzeniem **Bun** błędy ze wszystkich plików JavaScript i TypeScript na jednej liście.
+- **Kosz** – pliki usunięte z pamięci telefonu i aplikacji można przywrócić przez 30 dni.
+- **Typy** – sprawdzanie jednego pliku zna globalne typy z plików `.d.ts` projektu.
+- **Rozszerzenia** – aplikacja ostrzega, zanim plik bez podpisu zastąpi rozszerzenie podpisane przez Code IDE.
+
 #### 4.5 „Letterpress”
 - **Rozszerzenia** – w aplikacji zostają edytor, motyw Tokyo Night i języki webowe; resztę wybierasz jako rozszerzenia. Mówi o tym okno przy pierwszym uruchomieniu, które otwiera **Przeglądaj rozszerzenia**.
 - **Emmet** i **Pomoc** są teraz rozszerzeniami: wystarczy pobrać je raz i działają bez sieci. Bez nich aplikacja proponuje pobranie przy pierwszym użyciu.

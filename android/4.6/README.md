@@ -1,0 +1,10 @@
+# Code IDE 4.6
+
+Baza: Release v4.5.0. Zakres: `progress/current.json`.
+
+- **Szukanie w folderze i szybkie otwieranie** (`files/FolderWalk.kt`, `FolderSearch.kt`, `ResultsActivity.kt`, `QuickOpen.kt`) – wspólny spis plików; otwarte karty szukane z niezapisaną treścią.
+- **Problemy projektu** (`tools/ProjectCheck.kt`) – Bun uruchamia `eslint.config.js` znaleziony w górę od pliku, więc reguły czytają dowiązania w folderze roboczym, a typy są sprawdzane spoza projektu. Ustawienia projektu działają dopiero po ich włączeniu.
+- **Typy `.d.ts`** (`tools/TsConfig.kt`) – przy jednym pliku dochodzą deklaracje z `include` jego `tsconfig.json`, także przez `extends` i `references`.
+- **Kosz** (`files/Trash.kt`) – `.code-ide-trash` na tym samym woluminie (zmiana nazwy, bez kopiowania); foldery innych aplikacji nie mają kosza.
+- **Nazwy klas skrócone** (R8): ślad stosu z dziennika czyta się z mapą `APK.map` z tego samego budowania (`build_kotlin.sh`). Klasy w `tabs.dat` mają stare nazwy.
+- **Rozszerzenia** – `state.json` pamięta, czy rozszerzenie przyszło z podpisanego spisu Code IDE; zastąpienie go plikiem bez podpisu ostrzega. Usunięte przenosiny ustawień z 4.4: aktualizacja z 4.4 idzie przez 4.5.

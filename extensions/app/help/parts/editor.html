@@ -25,6 +25,7 @@
 <h2 id="format">Formatting and problems</h2><p>JSON can always be formatted. The <strong>Bun</strong> extension adds more: it formats 18 languages, among them JavaScript, TypeScript, JSON, CSS, SCSS, Less, HTML, Vue, Svelte, Markdown, YAML and GraphQL, shows syntax errors, checks types and finds mistakes in JavaScript and TypeScript. Install it from <span class="setting">Settings<span class="ico sep">chevron_right</span>Extensions<span class="ico sep">chevron_right</span>Browse extensions</span>; options are in <a href="settings.html#tools">Tools</a>.</p><ul>
 <li><kbd>Ctrl+Shift+I</kbd> or <strong>More<span class="ico sep">chevron_right</span>Format</strong> formats the file, or only the selected part. One undo brings the old text back. CSS, HTML, Vue, Markdown and YAML are formatted only as a whole file.</li>
 <li>Problems are underlined and marked on the line number. The bar at the bottom shows the problem at the cursor and the number of all; its list button, <kbd>Ctrl+Shift+M</kbd> and <strong>More<span class="ico sep">chevron_right</span>Problems</strong> open the list. Tap a problem to go to it.</li>
+<li><strong>Project problems</strong> in that list checks all JavaScript and TypeScript files of the project, as they are saved on the disk. The project is the nearest parent folder with <code>.git</code>; without one, the nearest with a project file such as <code>package.json</code> or <code>tsconfig.json</code>. It works in shared storage and app storage.</li>
 <li>A file with a syntax error is not formatted; the message shows the line and <strong>Show</strong> moves there.</li></ul>
 <h2 id="run">Running code</h2><p>With the <strong>Bun</strong> extension turned on, <kbd>Ctrl+Shift+R</kbd>, <strong>More<span class="ico sep">chevron_right</span>Run</strong> or the button in place of Preview saves and starts the open JavaScript, TypeScript or HTML file. In <code>package.json</code> it opens the list of scripts. The program can read your files and use the internet, like Code IDE itself.</p><ul>
 <li>The output appears as the program writes it. <strong>Stop</strong> ends it together with everything it started; text from <strong>Program input</strong> goes to the program.</li>
@@ -76,6 +77,8 @@
 <h3>Tools</h3><dl class="keys">
 <div><dt>Format</dt><dd><kbd>Ctrl+Shift+I</kbd></dd></div>
 <div><dt>Problems</dt><dd><kbd>Ctrl+Shift+M</kbd></dd></div>
+<div><dt>Search in folder</dt><dd><kbd>Ctrl+Shift+F</kbd></dd></div>
+<div><dt>Quick open</dt><dd><kbd>Ctrl+Shift+P</kbd></dd></div>
 <div><dt>Run</dt><dd><kbd>Ctrl+Shift+R</kbd></dd></div>
 </dl>
 <h3>Emmet, snippets and code blocks</h3><dl class="keys">

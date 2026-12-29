@@ -222,3 +222,4 @@ K/emmet/SnippetData.kt matching|3.4.0 SNIP-SEARCH: wpisy jednego rodzaju pasują
 K/ui/Texts.kt plurals|3.5.0 EXT-COUNT: „%1$d {rozszerzenie|rozszerzenia|rozszerzeń}” w texts.json – forma dla ostatniej liczby przed nawiasem (EN 2 formy, PL 3), sprawdza apply.py
 K/extension/ExtensionSort.kt|4 EXT-SORT: kolejność rozszerzeń (nazwa, rodzaj, autor, ostatnio dodane / rozmiar), wybór w prefs extensionSort i catalogSort; wiersz sortRow/choiceRow w ExtensionInstallActivity
 K/util/Util.kt Prefs|4: Prefs.of(context) = plik ustawień <pakiet>_preferences zamiast android.preference.PreferenceManager
+patches/build_kotlin.sh rules.pro|4.6 SIZE: R8 skraca nazwy klas i metod; ślad stosu czyta się z OUT.dex.map tego samego budowania; klasy z tabs.dat, enumy i wejścia manifestu mają stałe nazwy

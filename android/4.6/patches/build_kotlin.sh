@@ -1,7 +1,7 @@
 #!/bin/sh
-# Kotlin -> dex (R8, bez zaciemniania) -> plik classesN.dex dokładany do APK po apktool b.
+# Kotlin -> dex (R8, nazwy skrócone) -> plik classesN.dex dokładany do APK po apktool b.
 # Wymaga zmiennych: ANDROID_JAR, R8_JAR, KOTLINC, KOTLIN_STDLIB. Bez bibliotek poza częścią kotlin-stdlib, której używa kod (R8).
-# Obok wyjścia powstaje WYJŚCIE.dex.map: numery linii śladów stosu są w mapie, nie w dex (−45 KB); odczyt śladu:
+# Obok wyjścia powstaje WYJŚCIE.dex.map: nazwy i numery linii śladów stosu są w mapie, nie w dex (−45 KB); odczyt śladu:
 # java -cp "$R8_JAR" com.android.tools.r8.retrace.Retrace MAPA ŚLAD.txt (mapę wydania odtwarza budowanie z jego taga).
 # Użycie: build_kotlin.sh KATALOG_ŁATKI WYJŚCIE.dex (zasoby kod znajduje po nazwie, więc bez klasy R)
 set -eu
@@ -15,10 +15,9 @@ if [ -s "$W/kt/com/code/ide/CodeActivity.class" ]; then
 fi
 (cd "$W/kt" && jar cf ../kt.jar .)
 cat > "$W/rules.pro" <<'R'
--dontobfuscate
 -dontwarn org.jetbrains.annotations.**
 -keepattributes SourceFile,LineNumberTable
-# wejścia z manifestu i układów XML; resztę R8 może scalać i usuwać (nazwy zostają: -dontobfuscate)
+# wejścia z manifestu i układów XML; resztę R8 może scalać, usuwać i nazwać krócej (−11 KB)
 -keep class com.code.ide.** extends android.app.Activity
 -keep class com.code.ide.** extends android.content.BroadcastReceiver
 -keep class com.code.ide.** extends android.app.Service
