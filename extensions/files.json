@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798580244,
+ "serial": 1798602886,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -19,14 +19,14 @@
   {
    "name": "Bun",
    "author": "Code IDE",
-   "version": "2.2",
-   "description": "Checks types, finds mistakes and formats code. Bun 1.5.1 with its built-in linter and formatter, needs Code IDE 4.5 and a 64-bit ARMv8.1 processor",
+   "version": "2.3",
+   "description": "Checks types, finds mistakes and formats code. In Code IDE 4.7 also goes to definitions and renames in the whole project. Bun 1.5.1 with its built-in linter and formatter, needs Code IDE 4.5 and a 64-bit ARMv8.1 processor",
    "types": [
     "tools"
    ],
    "path": "tools/bun",
-   "pack": "b4a33d5e4f5713678f14fd794041defa7686aaef7560c9740596a3b204f50c99",
-   "size": 74126404
+   "pack": "8bf81396d87c2c3797a10fd54b6bae1944fa573624a698dd0d981709a45f38bc",
+   "size": 75181158
   },
   {
    "name": "Emmet Snippets",
@@ -57,6 +57,25 @@
    "path": "syntax/extra-syntax",
    "pack": "49e785fb0631bbdefd7b1ea7f82ceb5776e805b0c1d5015810e41842e2511677",
    "size": 100300
+  },
+  {
+   "name": "Git",
+   "author": "Code IDE",
+   "version": "1.0",
+   "description": "Shows what changed since the last commit: the branch, new, changed and deleted files, the differences in a file and marks next to line numbers. Only reads the repository. Needs Code IDE 4.7 and the Bun extension",
+   "minApp": "4.7",
+   "requires": [
+    {
+     "name": "Bun",
+     "author": "Code IDE"
+    }
+   ],
+   "types": [
+    "tools"
+   ],
+   "path": "tools/git",
+   "pack": "ff0ce23c9580e2b8b37e34903799264caf9260b7af95917937e3f8e1eb34151b",
+   "size": 3968
   },
   {
    "name": "Google Fonts Pack",
@@ -124,14 +143,14 @@
   {
    "name": "Help",
    "author": "Code IDE",
-   "version": "4.6",
+   "version": "4.7",
    "description": "The guide to Code IDE, readable without a network: editor, languages and snippets, files, settings, extensions and licenses",
    "types": [
     "parts"
    ],
    "path": "app/help",
-   "pack": "4c218d6ab28ea4cdef6d6d488fe382f23aed538cc2acbed169a5bd99e085d63d",
-   "size": 23979
+   "pack": "82d83882c2cd57b64fca22d9dfeeaba7c0b310c973501e2f1c6a33aef8f726f2",
+   "size": 24647
   }
  ]
 }
