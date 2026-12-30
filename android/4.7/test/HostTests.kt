@@ -1137,8 +1137,6 @@ fun appStorageHidden() {
     eq("cofnięcie: bez pliku zmienionego później", report(engine().undo(back)), listOf(listOf("1", "3"), listOf("4"), emptyList()))
     eq("cofnięcie: pliki", now(), listOf("x", "x", "x", "później"))
     check("cofnięcie: tylko raz", report(engine().undo(back)).all { it.isEmpty() } && !java.io.File(root, ".replaced").exists())
-    val G = com.code.ide.tools.GitTool; val word = "zażółć"
-    eq("GIT: kodowanie jak w edytorze", listOf(G.text(word.toByteArray()), G.text(("\uFEFF" + word).toByteArray()), G.text(("\uFEFF" + word).toByteArray(Charsets.UTF_16LE)), G.text(byteArrayOf(65, 0, 66)), G.text(byteArrayOf(65, 0xE9.toByte()))?.length), listOf(word, word, word, null, 2))
     // audyt 4.7: urwany zapis (brak dostępu albo zamknięta aplikacja) – „Cofnij” przywraca plik mimo nieznanej treści
     val kept = java.io.File(root, ".replaced"); val f3 = files[2]; var gone = false
     val cut = com.code.ide.files.Replacement(kept, { f -> if (gone) throw java.io.IOException() else java.io.File(f.getPath()).inputStream() }) { f, _ -> java.io.File(f.getPath()).writeText("urw"); gone = true; throw java.io.IOException() }
@@ -1803,23 +1801,6 @@ fun intentOpen() {
 }
 
 fun editCommands() {
-    val D = com.code.ide.textops.LineDiff
-    fun diff(a: String, b: String) = D.hunks(D.lines(a), D.lines(b)).map { listOf(it.oldFrom, it.oldTo, it.newFrom, it.newTo) }
-    eq("git: różnice wierszy", listOf(diff("a\nb\nc", "a\r\nb\r\nc\r\n"), diff("", "a\nb"), diff("a\nb\nc\nd", "a\nX\nc\nd\ne"), diff("a\nb\nc", "b\nc"), diff("a\nb", "")),
-        listOf(listOf(), listOf(listOf(0, 0, 0, 2)), listOf(listOf(1, 2, 1, 2), listOf(4, 4, 4, 5)), listOf(listOf(0, 1, 0, 0)), listOf(listOf(0, 2, 0, 0))))
-    val dice = java.util.Random(7)
-    check("git: różnice losowych tekstów", (0 until 300).all {
-        val a = List(dice.nextInt(12)) { "ab c"[dice.nextInt(4)].toString() }; val b = List(dice.nextInt(12)) { "ab c"[dice.nextInt(4)].toString() }
-        val h = D.hunks(a, b); val made = ArrayList<String>(); var at = 0
-        for (k in h) { made += a.subList(at, k.oldFrom); made += b.subList(k.newFrom, k.newTo); at = k.oldTo }
-        made += a.subList(at, a.size)
-        val common = Array(a.size + 1) { IntArray(b.size + 1) }   // najdłuższy wspólny podciąg wprost
-        for (i in a.indices) for (j in b.indices) common[i + 1][j + 1] = if (a[i] == b[j]) common[i][j] + 1 else maxOf(common[i][j + 1], common[i + 1][j])
-        made == b && h.sumOf { it.oldTo - it.oldFrom } == a.size - common[a.size][b.size]
-    })
-    val many = List(5000) { "a$it" }; val other = List(5000) { if (it % 2 == 0) "a$it" else "b$it" }
-    eq("git: bardzo dużo zmian – jedna", D.hunks(many, other).map { listOf(it.oldFrom, it.newTo) }, listOf(listOf(1, 5000)))
-    eq("git: znaki przy numerach", com.code.ide.editor.GitMarks.marks(D.hunks("a b c d e f".split(" "), "b c X e f g".split(" "))).toSortedMap().toString(), "{-1=DELETED, 2=CHANGED, 5=ADDED}")
     val L = com.code.ide.textops.LineText
     val E = com.code.ide.editor.EditCommands
     eq("wcięcie bloku", L.indentBlock("a\nb", "\t"), "\ta\n\tb")

@@ -20,7 +20,6 @@ object ToolViews {
 
     /** Dostęp skryptów; pliki ustawień projektu tylko wtedy, gdy narzędzie o nie prosi. */
     private fun access(c: Context, tools: Collection<ExtensionTool>): String {
-        if (tools.any { it.run }) return t(c, "tool_run_note")
         if (tools.any { it.program != null }) return t(c, "tool_program_note")
         val files = tools.mapNotNull { it.projectFile }
         return if (files.isEmpty()) t(c, "tool_scripts_note") else t(c, "tool_scripts_project", files.joinToString())
@@ -28,7 +27,7 @@ object ToolViews {
 
     /** „Formatowanie”, „Sprawdzanie składni” albo oba naraz – opis przełącznika narzędzia. */
     fun summary(c: Context, tool: ExtensionTool): String =
-        t(c, if (tool.run) "git_summary" else if (tool.program != null) "tools_summary" else if (tool.check.isEmpty()) "tool_format" else if (tool.format.isEmpty()) "tool_check" else "tool_both")
+        t(c, if (tool.program != null) "tools_summary" else if (tool.check.isEmpty()) "tool_format" else if (tool.format.isEmpty()) "tool_check" else "tool_both")
 
     /** Karty narzędzi w oknie; zwraca kartę ostrzeżenia dla [warn] (po ułożeniu okna). */
     fun add(list: LinearLayout, tools: Collection<ExtensionTool>): View {

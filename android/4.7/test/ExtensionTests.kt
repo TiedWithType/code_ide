@@ -139,17 +139,6 @@ private fun programTests() {
         eq("program: $what", manifestError(manifest(""""tools":[$bad]""")), "manifest_bad:tools")
     fun setting(default: String, more: String = "\"type\":\"switch\"") = manifestError(manifest(""""tools":[${entry.dropLast(1)},"settings":[{"key":"project","name":"P",$more,"default":$default}]}]"""))
     eq("program: konfigurację projektu włącza tylko użytkownik", listOf(setting("true"), setting("\"true\"", "\"type\":\"choice\",\"values\":[{\"id\":\"true\",\"name\":\"T\"}]"), setting("false")), listOf("manifest_bad:tools", "manifest_bad:tools", null))
-    // GIT: skrypty uruchamiane przez Buna – bez składni, ustawień i programu
-    val git = """{"name":"Git","run":"bun","scripts":["git.js"]}"""; val g = ExtensionManifest.parse(manifest(""""tools":[$git]""")).tools.getValue("Git")
-    eq("git: manifest", listOf(g.run, g.native, t.native, g.files, g.format + g.check), listOf(true, true, true, listOf("git.js"), emptySet<String>()))
-    eq("git: niepoprawne", listOf(git.replace("bun", "sh"), git.dropLast(1) + ",\"check\":[\"css\"]}", git.dropLast(1) + ",\"source\":\"a.js\"}", git.dropLast(1) + "," + entry.substringAfter(",")).map { manifestError(manifest(""""tools":[$it]""")) }.toSet(), setOf("manifest_bad:tools"))
-    val repo = java.nio.file.Files.createTempDirectory("git").toFile()
-    try {
-        val deep = java.io.File(repo, "a/b").apply { mkdirs() }; val head = java.io.File(repo, ".git/HEAD").apply { parentFile!!.mkdirs(); writeText("x"); setLastModified(1000) }
-        val G = com.code.ide.tools.GitTool; val tree = java.io.File(repo, "tree").apply { mkdirs() }; java.io.File(tree, ".git").writeText("gitdir: ../.git\n")
-        val was = G.stamp(repo); val same = G.stamp(tree); head.setLastModified(5000)
-        eq("git: repozytorium pliku", listOf(G.root(deep), G.root(tree), G.root(java.io.File("/")), same == was, G.stamp(repo) == was), listOf(repo, tree, null, true, false))
-    } finally { repo.deleteRecursively() }
     val hashes = ArrayList<String>()
     for (e in listOf(entry, entry.replace("a1a1", "b1a1"), entry.replace("v1", "v2"))) ok("program: instalacja", only(""""tools":[$e]""")) { c, _ -> hashes += c.hashes.getValue("Bun") }
     eq("program: zgoda dotyczy adresu i sumy", hashes.toSet().size, 3)

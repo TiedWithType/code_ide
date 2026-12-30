@@ -230,7 +230,3 @@ K/extension/ExtensionSort.kt|4 EXT-SORT: kolejność rozszerzeń (nazwa, rodzaj,
 K/util/Util.kt Prefs|4: Prefs.of(context) = plik ustawień <pakiet>_preferences zamiast android.preference.PreferenceManager
 patches/build_kotlin.sh rules.pro|4.6 SIZE: R8 skraca nazwy klas i metod; ślad stosu czyta się z OUT.dex.map tego samego budowania; klasy z tabs.dat, enumy i wejścia manifestu mają stałe nazwy
 K/tools/PackageScripts.kt, K/editor/ScriptLinks.kt|4.6 RUN-LINKS: skrypty z tekstu package.json (miejsce, nazwa), podkreślenie i dotyk → RunAction.show(a, skrypt)
-android/tools/src/bun/git.js|4.7: stdin JSON (status, file), stdout zmiany albo treść z ostatniego commita; czyta .git sam (luźne obiekty, paczki, indeks 2–4, .gitignore, worktree), niczego nie zapisuje; test git.test.mjs porównuje z programem git
-K/tools/GitTool.kt|4.7 GIT: folder repozytorium, stempel (HEAD, logs/HEAD, index), zapytania przez BunTool.run
-K/editor/GitMarks.kt|4.7 GIT: znaki przy numerach (rysuje ui/Gutter); treść z commita w pamięci, różnice liczy textops/LineDiff (Myers) w wątku git-marks
-K/files/GitActivity.kt|4.7 GIT: „Zmiany (Git)” – lista plików, a z PATH różnice jednego; wpis w manifeście dodaje apply.py activities()

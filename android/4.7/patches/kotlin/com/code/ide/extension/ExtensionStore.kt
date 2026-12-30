@@ -45,7 +45,7 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
         fun scripts(tool: ExtensionTool): List<File> = dir?.let { scripts(it, tool) }.orEmpty()
 
         /** Programy mają swoje skrypty, a części aplikacji pasują do niej; inaczej rozszerzenie trzeba pobrać jeszcze raz, więc każda wersja w spisie jest [newer]. */
-        val complete: Boolean by lazy { manifest.tools.values.all { !it.native || scripts(it).isNotEmpty() } && manifest.parts.all { it.fits } }
+        val complete: Boolean by lazy { manifest.tools.values.all { it.program == null || scripts(it).isNotEmpty() } && manifest.parts.all { it.fits } }
         val newer: String get() = if (complete) manifest.version else "0"
 
         /** Snippety i bloki po zmianach użytkownika. */
@@ -184,7 +184,7 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
         try {
             val content = ExtensionArchive.unpack(entries, File(dir, CONTENT), env.copy(::takenModes))
             // skrypty programu działają z uprawnieniami aplikacji, nie w izolowanej stronie jak skrypty narzędzi: tylko z podpisu Code IDE
-            val programs = content.manifest.tools.values.filter { it.native }
+            val programs = content.manifest.tools.values.filter { it.program != null }
             if (!trusted && (programs.isNotEmpty() || content.manifest.parts.isNotEmpty())) throw ExtensionError("program")
             if (!trusted && AppParts.ALL.any { it.id == content.manifest.id }) throw ExtensionError("reserved")   // obcy ZIP nie zajmie miejsca Emmeta ani Pomocy
             if (content.manifest.parts.any { !it.fits }) throw ExtensionError("part")   // nowsza niż aplikacja; działająca zostaje

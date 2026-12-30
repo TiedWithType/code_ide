@@ -145,7 +145,6 @@ object EditorController {
         ReadOnlyGuard.apply(a)
         com.code.ide.extension.Welcome.notice(a)
         a.problems.reset()
-        a.git.reset()
     }
 
     private fun int(s: String?, default: Int): Int = s?.trim()?.toIntOrNull() ?: default

@@ -371,12 +371,6 @@ LAUNCHER = '#!/system/bin/sh\nexport HOME="$BUN_DIR/home"\n. "$BUN_DIR/launcher.
 ABIS = ['arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64']
 
 
-def activities(R):
-    """GIT: ekran „Zmiany”, z tymi samymi ustawieniami co wyniki szukania."""
-    f = R/'AndroidManifest.xml'; s = rd(f); m = re.findall(r'\n?[ \t]*<activity [^>]*"com\.code\.ide\.files\.ResultsActivity"[^>]*/>', s); assert len(m) == 1 and 'GitActivity' not in s
-    wr(f, s.replace(m[0], m[0] + m[0].replace('ResultsActivity', 'GitActivity')))
-
-
 def launcher(R):
     """lib/<abi>/libbun.so dla każdej architektury (inaczej APK nie zainstaluje się na pozostałych), rozpakowywane przy instalacji."""
     for abi in ABIS:
@@ -400,7 +394,6 @@ def main(root, patch):
     host.write_bytes((P/'assets/tools/host.html').read_bytes())
     assert all(rd(f) == text for f, text in help_version().items()), 'numer wersji w Pomocy: apply.py --help-version'
     if branch := os.environ.get('CODE_IDE_BRANCH'): wr(R/'assets'/ASSETS['branch'], branch)   # TEST-CATALOG: tylko build testowy (build.sh)
-    activities(R)
     launcher(R)
     print('zastosowano')
 

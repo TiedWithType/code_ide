@@ -23,7 +23,7 @@
   "source": "owner 2026-12-30"
  },
  "step_5": {
-  "desc": "GIT: rozszerzenie Git (tylko odczyt, przez Buna) – gałąź, zmienione pliki, różnice i znaki przy numerach wierszy; zakres wybrał właściciel 2026-12-30",
+  "desc": "GIT: wykonane i wycofane z 4.7 na polecenie właściciela – ekran i paski zajmowały w APK ok. 9 kB; kod w historii gałęzi (3e729b7)",
   "done": true,
   "source": "owner 2026-12-30"
  },

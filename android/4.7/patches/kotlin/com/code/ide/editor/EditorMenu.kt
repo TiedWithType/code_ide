@@ -82,7 +82,6 @@ object EditorMenu {
             row("open", "nav_definition") { action("action_definition") }
             row("edit", "nav_rename") { action("action_rename") }
         }
-        if (com.code.ide.tools.GitTool.ready(a) != null) row("recent", "git_title") { action("action_git") }
         divider()
         row("exit", "action_bar_exit") { action("action_exit") }
 

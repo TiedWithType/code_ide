@@ -11,7 +11,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import com.code.ide.CodeActivity
-import com.code.ide.editor.GitMarks
 
 /**
  * Numery linii obok edytora:
@@ -125,7 +124,6 @@ class Gutter @JvmOverloads constructor(context: Context, attrs: AttributeSet? = 
         val x = (width - paddingRight).toFloat()
         var number = lineAt(text, layout.getLineStart(first))
         val marks = (context as? CodeActivity)?.problems?.lines().orEmpty()
-        val git = (context as? CodeActivity)?.git?.lines.orEmpty(); val strip = 3 * resources.displayMetrics.density
         for (i in first..last) {
             val start = layout.getLineStart(i)
             val lineStart = start == 0 || (start <= text.length && text[start - 1] == '\n')
@@ -135,16 +133,6 @@ class Gutter @JvmOverloads constructor(context: Context, attrs: AttributeSet? = 
                 canvas.drawRect(0f, (layout.getLineTop(i) + dy).toFloat(), width.toFloat(), (layout.getLineBottom(i) + dy).toFloat(), markPaint)
             }
             numberPaint.color = if (number in marks) e.currentTextColor else currentTextColor
-            if (git.isNotEmpty()) {   // GIT: pasek przy krawędzi, a po usuniętych wierszach kreska na ich miejscu
-                val top = (layout.getLineTop(i) + dy).toFloat(); val bottom = (layout.getLineBottom(i) + dy).toFloat()
-                fun cut(y: Float) { markPaint.color = GitMarks.Kind.DELETED.color; canvas.drawRect(0f, y, strip * 3, y + strip, markPaint) }
-                if (i == 0 && -1 in git) cut(top)
-                when (val kind = git[number]) {
-                    null -> {}
-                    GitMarks.Kind.DELETED -> if (layout.getLineEnd(i).let { it >= text.length || text[it - 1] == '\n' }) cut(bottom - strip)
-                    else -> { markPaint.color = kind.color; canvas.drawRect(0f, top, strip, bottom, markPaint) }
-                }
-            }
             if (lineStart) canvas.drawText((number + 1).toString(), x, (layout.getLineBaseline(i) + dy).toFloat(), numberPaint)
             else {
                 numberPaint.color = (currentTextColor and 0xFFFFFF) or 0x80000000.toInt()
