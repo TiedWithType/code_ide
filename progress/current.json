@@ -1,7 +1,7 @@
 {
   "last_commit": "e5d4600",
   "current_commit": "",
-  "progress": 75,
+  "progress": 100,
   "step_1": {
     "desc": "NOTICE-TIME: krótkie komunikaty akcji na plikach, dłuższe „Cofnij” w snippetach i blokach – kod i test hosta gotowe, urządzenie niesprawdzone (DEVICE_TESTS)",
     "done": true,
@@ -59,6 +59,11 @@
   },
   "step_12": {
     "desc": "Audyt i code review zmian od 4.8: poprawki (uruchamianie rozwiniętego pliku bez zapisu, kolejność zapisów w tle, znaki szerokie w długich liniach, dowiązania w cache/run, scalanie cofania z dużą wklejką), mała PieceTableEditable, ciaśniejsze reguły R8",
+    "done": true,
+    "source": "owner 2026-12-30"
+  },
+  "step_13": {
+    "desc": "COLOR-LAST: pusta dotąd ostatnia linia koloruje się od pierwszego znaku (LineColors.to liczone na bieżąco); test hosta, emulator i telefon właściciela: ok",
     "done": true,
     "source": "owner 2026-12-30"
   }
