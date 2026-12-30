@@ -1,5 +1,10 @@
 {
  "last_commit": "e5d4600",
  "current_commit": "",
- "progress": 0
+ "progress": 100,
+ "step_1": {
+  "desc": "NOTICE-TIME: krótkie komunikaty akcji na plikach, dłuższe „Cofnij” w snippetach i blokach – kod i test hosta gotowe, urządzenie niesprawdzone (DEVICE_TESTS)",
+  "done": true,
+  "source": "owner 2026-12-30"
+ }
 }

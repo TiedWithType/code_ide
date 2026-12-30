@@ -1,0 +1,5 @@
+# Code IDE 4.9
+
+Baza: Release v4.8.0. Zakres: `progress/current.json`.
+
+- **Czas powiadomień** (`ui/NoticeQueue.kt`) – udana akcja na pliku 1,5 s, zwykły komunikat 1,5 s + 0,04 s na znak (najwyżej 6 s, z przyciskiem co najmniej 4 s), „Cofnij” w snippetach i blokach 10 s, także gdy czekają inne.
