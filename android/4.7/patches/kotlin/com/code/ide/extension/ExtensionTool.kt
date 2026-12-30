@@ -7,12 +7,15 @@ import java.util.Locale
 
 /**
  * Wpis `tools` manifestu: skrypty, które formatują albo sprawdzają tekst (umowa: android/tools/src/tool.ts, uruchamia je [com.code.ide.tools.ToolHost]).
- * [program] zamiast skryptów – plik do pobrania ([com.code.ide.tools.Programs]) i [scripts], które go uruchamiają ([com.code.ide.tools.Bun]). [json] – cały wpis, do zapisu manifestu bez zmian.
+ * [run] – skrypty uruchamia program z rozszerzenia Bun, na polecenie aplikacji ([com.code.ide.tools.GitTool]). [program] zamiast skryptów – plik do pobrania ([com.code.ide.tools.Programs]) i [scripts], które go uruchamiają ([com.code.ide.tools.Bun]). [json] – cały wpis, do zapisu manifestu bez zmian.
  */
 class ExtensionTool(val name: String, private val source: String?, /** składnie, które formatuje */ val format: Set<String>, /** składnie, które sprawdza */ val check: Set<String>,
                     /** czyta ustawienia projektu: najbliższy plik `.<nazwa>rc` */ val project: Boolean, private val libraries: List<Library>, val settings: List<Setting>, val json: JSONObject,
                     val program: Program? = null, /** opisy błędów programu: język → reguła, kod albo treść → tłumaczenie */ val messages: Map<String, Map<String, String>> = emptyMap(),
-                    /** puste przy programie = manifest sprzed 4.5, program nie ruszy */ val scripts: List<String> = emptyList()) {
+                    /** puste przy programie = manifest sprzed 4.5, program nie ruszy */ val scripts: List<String> = emptyList(), val run: Boolean = false) {
+    /** Działa z uprawnieniami aplikacji, więc tylko z podpisu Code IDE. */
+    val native get() = program != null || run
+
     /** [languages] puste = potrzebny zawsze. */
     class Library(val source: String, val languages: Set<String>)
 
@@ -116,15 +119,17 @@ class ExtensionTool(val name: String, private val source: String?, /** składnie
             fun source(e: JSONObject) = file(e.opt("source") as? String ?: bad())
             val format = languages(o, "format"); val check = languages(o, "check")
             val program = if (o.isNull("program")) null else program(o.opt("program") as? JSONObject ?: bad())
-            if (if (program == null) format.isEmpty() && check.isEmpty() else !o.isNull("source") || !o.isNull("libraries") || !o.isNull("project")) bad()
-            if (program == null && (!o.isNull("messages") || !o.isNull("scripts"))) bad()
+            val run = !o.isNull("run")
+            if (run && (o.opt("run") != "bun" || program != null || format.isNotEmpty() || check.isNotEmpty() || !o.isNull("messages") || !o.isNull("settings"))) bad()
+            if (if (program == null && !run) format.isEmpty() && check.isEmpty() else !o.isNull("source") || !o.isNull("libraries") || !o.isNull("project")) bad()
+            if (program == null && (!o.isNull("messages") || !run && !o.isNull("scripts"))) bad()
             val settings = list(o, "settings", MAX_SETTINGS) { setting(it as? JSONObject ?: bad()) }
             if (settings.distinctBy { it.key }.size != settings.size) bad()
             // program z tym ustawieniem uruchamia konfigurację otwartego projektu: włącza je tylko użytkownik
             if (program != null && settings.any { it.key == "project" && it.default != false }) bad()
-            return ExtensionTool(name, if (program == null) source(o) else null, format, check, flag(o, "project"),
+            return ExtensionTool(name, if (program == null && !run) source(o) else null, format, check, flag(o, "project"),
                 list(o, "libraries", MAX_LIBRARIES) { e -> (e as? JSONObject ?: bad()).let { Library(source(it), languages(it, "for")) } }, settings, o, program, messages(o),
-                list(o, "scripts", MAX_SCRIPTS) { (it as? String)?.takeIf(SCRIPT::matches) ?: bad() })
+                list(o, "scripts", MAX_SCRIPTS) { (it as? String)?.takeIf(SCRIPT::matches) ?: bad() }, run)
         }
     }
 }

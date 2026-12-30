@@ -50,6 +50,7 @@ class CodeActivity : Activity() {
     var mWaitingAction: Action? = null
     private var compatWaitingAction: Action? = null
     val problems = EditorProblems(this)
+    val git = com.code.ide.editor.GitMarks(this)
     var tabCharacter: String = "\t"
     var autoTextChange = false
     var syntaxHighlighting = false

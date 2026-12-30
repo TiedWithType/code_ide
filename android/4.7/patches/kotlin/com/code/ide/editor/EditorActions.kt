@@ -38,6 +38,7 @@ object EditorActions {
         "action_symbols" to { a -> SymbolsDialog.show(a) },   // NAV1
         "action_definition" to { a -> CodeNav.definition(a) },
         "action_rename" to { a -> CodeNav.rename(a) },
+        "action_git" to { a -> com.code.ide.files.GitActivity.open(a) },
         "action_share" to { a -> send(a, a.compatDocument() as Document?) },
         "action_preview" to { a -> EditCommands.preview(a) },
         "action_run" to { a -> RunAction.show(a) },

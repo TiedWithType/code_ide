@@ -77,6 +77,7 @@ object BunTool {
                     "format" -> format(r, dir, messages, exec)
                     "members" -> members(r, dir, exec)
                     DEFINITION, RENAME -> nav(r.put("command", method), File(Programs.root(c), NAV), dir, exec)
+                    GitTool.STATUS, GitTool.FILE -> nav(r.put("command", method), File(r.getString("script")), dir, exec)
                     PROJECT -> ProjectCheck.run(r, dir, messages, exec)
                     else -> check(r, dir, messages, exec)
                 }
@@ -90,7 +91,7 @@ object BunTool {
         return work
     }
 
-    /** Definicja nazwy pod kursorem albo jej użycia do zmiany (zapytanie i odpowiedź: android/tools/src/bun/nav.js). */
+    /** Skrypt [script] z zapytaniem na wejściu: definicja i zmiana nazwy (android/tools/src/bun/nav.js), Git (git.js obok). */
     internal fun nav(r: JSONObject, script: File, dir: File, exec: Exec): JSONObject {
         val out = exec.run(listOf(script.path), dir, r.toString())
         if (out.code != 0) throw IOException("nav ${out.code}")

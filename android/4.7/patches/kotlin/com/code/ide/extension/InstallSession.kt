@@ -172,7 +172,7 @@ object InstallSession {
             Extensions.commit(app, s, replace == true, keepEdits)
             // zgoda na program padła w oknie instalacji; wyłączony przez użytkownika zostaje wyłączony
             val store = Extensions.store(app); val id = s.content.manifest.id
-            for (tool in s.content.manifest.tools.values) if (tool.program != null && store.find(id)?.tool(tool.name)?.let { it.on || it.approved.isEmpty() } == true) store.setTool(id, tool.name, true)
+            for (tool in s.content.manifest.tools.values) if (tool.native && store.find(id)?.tool(tool.name)?.let { it.on || it.approved.isEmpty() } == true) store.setTool(id, tool.name, true)
             true
         } catch (e: IOException) { AppLog.e("CodeIDE", "extensions", e); false }
         screen?.onInstalled(s.content, saved)

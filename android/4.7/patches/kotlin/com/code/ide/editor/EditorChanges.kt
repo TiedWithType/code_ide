@@ -45,6 +45,7 @@ object EditorChanges {
             val d = a.compatDocument() as? Document ?: return
             val was = d.changed()
             a.problems.changed(start, before, count)
+            a.git.changed()
             if (!a.autoTextChange) d.textChanged(s, start, before, count)
             a.syntaxHighlight(minOf(EditorHighlight.of(a).start, start), start + maxOf(before, count), true)
             EditorDocs.undoRedo(a)

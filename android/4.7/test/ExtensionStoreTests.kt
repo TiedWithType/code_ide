@@ -72,8 +72,10 @@ fun extensionStore() {
         // skrypty programu (Bun) mają uprawnienia aplikacji: tylko z podpisem; bez nich na dysku (instalacja z 4.4) spis proponuje pobranie
         fun program(scripts: String) = extension("P", files = arrayOf("tools/launcher.sh" to "echo", "tools/x.js" to "1"), fields = """"tools":[{"name":"P",$scripts"program":{"version":"1","url":"https://github.com/TiedWithType/a/releases/download/b/c.zip","size":1,"unpacked":1,"sha256":"${"a1".repeat(32)}","abi":"arm64-v8a"}}]""")
         val both = """"scripts":["launcher.sh","x.js"],"""
-        fun refused(scripts: String, trusted: Boolean) = try { store.stage(program(scripts).inputStream(), own, trusted).let(store::cancel); null } catch (e: ExtensionError) { e.key }
-        eq("program: tylko z podpisem i ze skryptami", listOf(refused(both, false), refused("", true), refused(both, true)), listOf("program", "manifest_bad", null))
+        fun refused(zip: ByteArray, trusted: Boolean) = try { store.stage(zip.inputStream(), own, trusted).let(store::cancel); null } catch (e: ExtensionError) { e.key }
+        eq("program: tylko z podpisem i ze skryptami", listOf(refused(program(both), false), refused(program(""), true), refused(program(both), true)), listOf("program", "manifest_bad", null))
+        val git = extension("G", files = arrayOf("tools/git.js" to "1"), fields = """"tools":[{"name":"Git","run":"bun","scripts":["git.js"]}]""")
+        eq("git: skrypt z uprawnieniami aplikacji tylko z podpisem", listOf(refused(git, false), refused(git, true)), listOf("program", null))
         val bun = store.stage(program(both).inputStream(), own, true).also { store.commit(it, false, false) }.content.manifest.id
         fun program() = store.find(bun)!!.let { e -> listOf(e.scripts(e.manifest.tools.getValue("P")).map { it.readText() }, e.complete, e.newer) }
         eq("program: skrypty z rozszerzenia", program(), listOf(listOf("echo", "1"), true, "1.0"))

@@ -89,6 +89,7 @@ object EditorState {
         RecoveryTicker.start(a, a.textEditor) { checkpoint(a) }
         EditorAssist.start(a, a.textEditor)
         a.problems.resume()
+        a.git.resume()
         a.textEditor.scripts?.reset()
         com.code.ide.files.ResultsActivity.deliver(a)
         // powrót z Ustawień po imporcie/usunięciu trybu własnego: karta z trybem dobranym automatycznie koloruje się od nowa
@@ -103,6 +104,7 @@ object EditorState {
     @JvmStatic fun pause(a: CodeActivity) {
         EditorAssist.stop(a)
         a.problems.stop()
+        a.git.stop()
         RecoveryTicker.stop(a)
         EmmetBridge.cancel(a)
         FileActions.saveState(a)

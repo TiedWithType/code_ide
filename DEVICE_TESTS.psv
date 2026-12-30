@@ -13,3 +13,9 @@
 12|n|4.7|Zmiana nazwy|Niedozwolona nazwa (np. class), nazwa z node_modules i niezapisany inny plik: komunikat, żaden plik się nie zmienia
 13|n|4.7|Definicje|TEL: czas pierwszej definicji i zmiany nazwy w większym projekcie JS/TS; edytor w tym czasie działa płynnie
 14|n|4.7|Definicje|Bez rozszerzenia Bun albo ze starszą wersją: powiadomienie z przyciskiem do rozszerzeń
+15|n|4.7|Git|Instalacja rozszerzenia Git z przeglądarki: bez Buna podaje, czego brakuje; z Bunem działa od razu, a w Ustawienia → Narzędzia jest przełącznik
+16|n|4.7|Git|Plik z repozytorium: przy numerach wierszy zielony pasek (dodane), niebieski (zmienione), czerwona kreska (usunięte); po cofnięciu zmian znikają
+17|n|4.7|Git|Menu → Zmiany (Git): gałąź, pliki nowe, zmienione i usunięte; dotknięcie pokazuje różnice, dotknięcie wiersza otwiera plik w tym miejscu
+18|n|4.7|Git|Commit w innej aplikacji (np. Termux) i powrót do Code IDE: paski i lista się odświeżają
+19|n|4.7|Git|Folder bez repozytorium: komunikat; bez rozszerzenia Git albo po jego wyłączeniu nie ma pasków ani pozycji w menu
+20|n|4.7|Git|TEL: czas listy zmian w dużym repozytorium; pisanie w dużym pliku z paskami bez zacięć

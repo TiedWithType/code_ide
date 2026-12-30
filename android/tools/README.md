@@ -5,6 +5,7 @@ An extension can add a tool that formats or checks code (Code IDE 4.2 or later):
 - `src/host.js`, `src/worker.js` – script of the page that runs the tools; `src/bun/` – scripts that start Bun on Android, part of the Bun extension.
 - `build.mjs` – minifies them (Bun 1.5.x) into `android/<version>/patches/assets/tools/host.html` and `extensions/tools/bun/tools/`; `--check` only compares.
 - `src/bun/nav.js` – go to definition and rename for the Bun extension, on the TypeScript language service. `ts.js` is made from the npm package: `build.mjs --typescript FOLDER` (typescript 6.0.3).
+- `src/bun/git.js` – changes since the last commit for the Git extension; test: `node git.test.mjs` (compares with the git program)
 - `src/tool.ts` – the contract between the app and a tool.
 - `host.test.mjs` – test of the page that runs the scripts, in Chromium: limits, isolation, scripts that hang. `node host.test.mjs [host.html]`, needs Playwright.
 - `nav.test.mjs` – test of definitions and renaming. `node nav.test.mjs [folder with nav.js and ts.js]`.

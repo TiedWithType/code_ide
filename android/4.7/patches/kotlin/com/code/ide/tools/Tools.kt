@@ -32,7 +32,7 @@ object Tools {
     }
 
     /** Bez narzędzi, których programu albo jego skryptów brakuje: instalację dokańcza się na stronie rozszerzenia. */
-    fun all(c: Context): List<Tool> = Extensions.active(c).flatMap { e -> e.manifest.tools.values.filter { it.program == null || e.complete && Programs.ready(c, it.program) }.map { Tool(e, it) } }
+    fun all(c: Context): List<Tool> = Extensions.active(c).flatMap { e -> e.manifest.tools.values.filter { (!it.native || e.complete) && (it.program == null || Programs.ready(c, it.program)) }.map { Tool(e, it) } }
 
     fun formatters(c: Context, language: String) = all(c).filter { language in it.tool.format }
     fun checkers(c: Context, language: String) = all(c).filter { it.runs && language in it.tool.check }

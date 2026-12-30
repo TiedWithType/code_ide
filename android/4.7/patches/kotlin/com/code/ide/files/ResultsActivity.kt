@@ -23,6 +23,7 @@ import com.code.ide.editor.EditCommands
 import com.code.ide.editor.EditorProblems
 import com.code.ide.editor.FileActions
 import com.code.ide.editor.SearchReplace
+import com.code.ide.fs.implementation.FSFile
 import com.code.ide.fs.implementation.FSFolder
 import com.code.ide.fs.implementation.FileSystem
 import com.code.ide.fs.implementation.local.LocalFileSystem
@@ -152,15 +153,7 @@ class ResultsActivity : Screen() {
         }
     }
 
-    private fun open(g: FolderResults.Group, r: ResultRow) {
-        val fs = results.fs
-        pending = { a ->
-            FileActions.open(a, fs, g.file) {
-                EditCommands.select(a, r.line, r.column, r.length)?.let { visited = it }
-            }
-        }
-        startActivity(Intent(this, CodeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
-    }
+    private fun open(g: FolderResults.Group, r: ResultRow) = open(this, results.fs, g.file, r.line, r.column, r.length)
 
     private inner class Rows : ListRows.DialogAdapter(this) {
         var items: List<Any> = emptyList()
@@ -215,6 +208,12 @@ class ResultsActivity : Screen() {
 
         /** Pliki zmienione przez zamianę (kopia robocza → czas zapisu), których karty mają jeszcze starą treść. */
         val fresh = HashMap<String, Long>()
+
+        /** Otwiera [file] w edytorze z ekranu [from] i zaznacza miejsce. */
+        fun open(from: android.app.Activity, fs: FileSystem, file: FSFile, line: Int, column: Int, length: Int) {
+            pending = { a -> FileActions.open(a, fs, file) { EditCommands.select(a, line, column, length)?.let { if (length > 0) visited = it } } }
+            from.startActivity(Intent(from, CodeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        }
 
         fun deliver(a: CodeActivity) {
             if (fresh.isNotEmpty()) { FileActions.reread(a, fresh.toMap()); fresh.clear() }

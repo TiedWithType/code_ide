@@ -1,5 +1,5 @@
 // Minified scripts of the app and of the Bun extension: src/host.js + src/worker.js → android/<version>/patches/assets/tools/host.html,
-// src/bun/ → extensions/tools/bun/tools/. CI compares the results with the files in the repository, so the Bun version is fixed as for Emmet.
+// src/bun/ → extensions/tools/bun/tools/ (git.js → extensions/tools/git/tools/). CI compares the results with the files in the repository, so the Bun version is fixed as for Emmet.
 //   bun build.mjs            write the files
 //   bun build.mjs --check    only compare
 //   bun build.mjs --typescript DIR    also ts.js of the Bun extension from the unpacked npm package typescript (version below); rarely needed, so CI does not repeat it
@@ -46,6 +46,7 @@ const files = {
     [path.join(EXTENSION, 'preload.js')]: minify('bun/preload.js') + '\n',
     [path.join(EXTENSION, 'nav.js')]: minify('bun/nav.js') + '\n',
     [path.join(EXTENSION, 'x.js')]: minify('bun/x.js') + '\n',
+    [path.join(ROOT, 'extensions/tools/git/tools/git.js')]: minify('bun/git.js') + '\n',
 };
 for (const [file, text] of Object.entries(files)) {
     const name = path.relative(ROOT, file);

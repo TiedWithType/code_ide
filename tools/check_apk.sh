@@ -112,19 +112,20 @@ tools() {   # strona narzędzi z rozszerzeń w Chromium (Playwright): zwykłe, z
   E=$(timeout 120 node "$ROOT/android/tools/host.test.mjs" "$W/d/assets/tools/host.html" 2>&1 | tail -1)
   case "$E" in OK*) ok "strona narzędzi: $E"; $REPO tools $TL --done;; *) bad "strona narzędzi: $E";; esac
 }
-nav() {   # definicje i zmiana nazwy (nav.js i TypeScript z rozszerzenia Bun)
-  NV="android/tools/nav.test.mjs extensions/tools/bun/tools"
-  $REPO nav $NV || { ok "definicje i zmiana nazwy: $SAME"; return; }
-  JS=$(command -v bun || command -v node) || { bad "bun/node niedostępny: test definicji niewykonany"; return; }
-  E=$(timeout 120 "$JS" "$ROOT/android/tools/nav.test.mjs" 2>&1 | tail -1)
-  case "$E" in OK*) ok "definicje i zmiana nazwy: $E"; $REPO nav $NV --done;; *) bad "definicje i zmiana nazwy: $E";; esac
+script() {   # część, opis, test, skrypty rozszerzenia
+  $REPO $1 $3 $4 || { ok "$2: $SAME"; return; }
+  JS=$(command -v bun || command -v node) || { bad "bun/node niedostępny: test „$2” niewykonany"; return; }
+  E=$(timeout 120 "$JS" "$ROOT/$3" 2>&1 | tail -1)
+  case "$E" in OK*) ok "$2: $E"; $REPO $1 $3 $4 --done;; *) bad "$2: $E";; esac
 }
+nav() { script nav "definicje i zmiana nazwy" android/tools/nav.test.mjs extensions/tools/bun/tools; }
+git_changes() { script git_changes "zmiany (Git)" android/tools/git.test.mjs extensions/tools/git/tools; }
 host() {
   H=$(sh "$REL/test/run_host_tests.sh" 2>&1 | q | tee "$W/host.log" | tail -1)
   case "$H" in *"TESTY OK"*) ok "testy hosta: ${H#*: }";; *) bad "testy hosta: $H"; grep -E '^FAIL |^BŁĄD|error:' "$W/host.log" | cut -c1-400 | head -20;; esac
 }
-for part in modes engine state emmet tools nav host; do ( $part > "$W/$part.out" 2>&1; exit $FAIL ) & eval "PID_$part=$!"; done
-for part in modes engine state emmet tools nav host; do eval "wait \$PID_$part" || FAIL=1; cat "$W/$part.out"; done
+for part in modes engine state emmet tools nav git_changes host; do ( $part > "$W/$part.out" 2>&1; exit $FAIL ) & eval "PID_$part=$!"; done
+for part in modes engine state emmet tools nav git_changes host; do eval "wait \$PID_$part" || FAIL=1; cat "$W/$part.out"; done
 rm -rf "$W"
 [ $FAIL = 0 ] && echo "WYNIK: wszystko OK" || echo "WYNIK: są błędy"
 exit $FAIL

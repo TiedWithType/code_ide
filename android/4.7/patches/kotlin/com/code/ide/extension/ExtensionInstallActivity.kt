@@ -165,7 +165,7 @@ abstract class ExtensionInstallActivity : FileTransferActivity(), InstallSession
             addView(ListRows.header(context, t("extensions_contents")))
             if (tools.isNotEmpty()) warning = ToolViews.add(this, tools)
             countRows(s.content.counts - "tools")
-            if (!s.trusted && tools.any { it.program == null }) note(t("tool_off_first"))
+            if (!s.trusted && tools.any { !it.native }) note(t("tool_off_first"))
             listOfNotNull(store.missing(s).takeIf { it.isNotEmpty() }?.let { t("extensions_will_miss", it.sorted().joinToString()) },
                 store.dependents(s).takeIf { it.isNotEmpty() }?.let(::alsoOff), skipped(s.content)).forEach(::note)
             if (s.conflicts.isNotEmpty()) {
