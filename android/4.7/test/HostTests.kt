@@ -1137,8 +1137,8 @@ fun appStorageHidden() {
     eq("cofnięcie: bez pliku zmienionego później", report(engine().undo(back)), listOf(listOf("1", "3"), listOf("4"), emptyList()))
     eq("cofnięcie: pliki", now(), listOf("x", "x", "x", "później"))
     check("cofnięcie: tylko raz", report(engine().undo(back)).all { it.isEmpty() } && !java.io.File(root, ".replaced").exists())
-    val T = com.code.ide.tools.GitTool; val pl = "zażółć"
-    eq("GIT: kodowanie jak w edytorze", listOf(T.text(pl.toByteArray()), T.text(("\uFEFF" + pl).toByteArray()), T.text(("\uFEFF" + pl).toByteArray(Charsets.UTF_16LE)), T.text(byteArrayOf(65, 0, 66)), T.text(byteArrayOf(65, 0xE9.toByte()))?.length), listOf(pl, pl, pl, null, 2))
+    val G = com.code.ide.tools.GitTool; val word = "zażółć"
+    eq("GIT: kodowanie jak w edytorze", listOf(G.text(word.toByteArray()), G.text(("\uFEFF" + word).toByteArray()), G.text(("\uFEFF" + word).toByteArray(Charsets.UTF_16LE)), G.text(byteArrayOf(65, 0, 66)), G.text(byteArrayOf(65, 0xE9.toByte()))?.length), listOf(word, word, word, null, 2))
     // audyt 4.7: urwany zapis (brak dostępu albo zamknięta aplikacja) – „Cofnij” przywraca plik mimo nieznanej treści
     val kept = java.io.File(root, ".replaced"); val f3 = files[2]; var gone = false
     val cut = com.code.ide.files.Replacement(kept, { f -> if (gone) throw java.io.IOException() else java.io.File(f.getPath()).inputStream() }) { f, _ -> java.io.File(f.getPath()).writeText("urw"); gone = true; throw java.io.IOException() }
