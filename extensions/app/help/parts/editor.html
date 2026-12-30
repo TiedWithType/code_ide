@@ -27,6 +27,9 @@
 <li>Problems are underlined and marked on the line number. The bar at the bottom shows the problem at the cursor and the number of all; its list button, <kbd>Ctrl+Shift+M</kbd> and <strong>More<span class="ico sep">chevron_right</span>Problems</strong> open the list. Tap a problem to go to it.</li>
 <li><strong>Project problems</strong> in that list checks all JavaScript and TypeScript files of the project, as they are saved on the disk. The project is the nearest parent folder with <code>.git</code>; without one, the nearest with a project file such as <code>package.json</code> or <code>tsconfig.json</code>. It works in shared storage and app storage.</li>
 <li>A file with a syntax error is not formatted; the message shows the line and <strong>Show</strong> moves there.</li></ul>
+<h2 id="definitions">Definitions and renaming</h2><p>For JavaScript and TypeScript files (also JSX and TSX) in shared storage and app storage, with the <strong>Bun</strong> extension 2.3 or newer. Other languages do not have it.</p><ul>
+<li><kbd>F12</kbd> or <strong>More<span class="ico sep">chevron_right</span>Go to definition</strong> moves to the place where the name at the cursor is defined, also in another file. <strong>Back</strong> in the message returns.</li>
+<li><kbd>F2</kbd> or <strong>More<span class="ico sep">chevron_right</span>Rename in project</strong> finds every use of the name and shows a preview; choose the files and tap <strong>Replace</strong>. Save other changed files first. <strong>Undo replacement</strong> brings all files back.</li></ul>
 <h2 id="run">Running code</h2><p>With the <strong>Bun</strong> extension turned on, <kbd>Ctrl+Shift+R</kbd>, <strong>More<span class="ico sep">chevron_right</span>Run</strong> or the button in place of Preview saves and starts the open JavaScript, TypeScript or HTML file. In <code>package.json</code> it opens the terminal with a command to confirm, and tapping the underlined name of a script starts it at once. The program can read your files and use the internet, like Code IDE itself.</p><ul>
 <li>The screen is a terminal with the theme, the font and the font size of the editor. Type a command after <code>$</code>, for example <code>bun add zod</code>, <code>ls</code> or <code>cd src</code>; the commands of the Android shell work too, also joined with <code>|</code> and <code>&amp;&amp;</code>. <code>cd</code> alone goes back to the project folder, <code>clear</code> empties the screen and <code>exit</code> closes it.</li>
 <li><strong>Project commands</strong> (▶ at the top) lists <code>build</code>, <code>test</code>, <code>install</code> and the scripts from the nearest <code>package.json</code>.</li>
@@ -59,6 +62,8 @@
 <div><dt>Find and replace</dt><dd><kbd>Ctrl+F</kbd></dd></div>
 <div><dt>Find again</dt><dd><kbd>Ctrl+R</kbd></dd></div>
 <div><dt>Go to line</dt><dd><kbd>Ctrl+L</kbd></dd></div>
+<div><dt>Go to definition</dt><dd><kbd>F12</kbd></dd></div>
+<div><dt>Rename in project</dt><dd><kbd>F2</kbd></dd></div>
 <div><dt>File outline</dt><dd><kbd>Ctrl+Shift+O</kbd></dd></div>
 <div><dt>Start / end of line</dt><dd><kbd>Ctrl+Q</kbd> <kbd>Ctrl+E</kbd></dd></div>
 <div><dt>Matching bracket</dt><dd><kbd>Ctrl+M</kbd></dd></div>
