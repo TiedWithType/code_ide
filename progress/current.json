@@ -1,5 +1,30 @@
 {
  "last_commit": "6b0f4cd",
  "current_commit": "",
- "progress": 0
+ "progress": 0,
+ "step_1": {
+  "desc": "REPLACE-DIR: zamień w folderze – podgląd trafień, wybór plików, kopia przed zapisem i cofnięcie całej zamiany",
+  "done": false,
+  "source": "owner 2026-12-30"
+ },
+ "step_2": {
+  "desc": "GOTO-DEF: przejdź do definicji w JS/TS, także w innych plikach, oraz zmiana nazwy w całym projekcie; najpierw próba szybkości i pamięci silnika typów w rozszerzeniu Bun",
+  "done": false,
+  "source": "owner 2026-12-30"
+ },
+ "step_3": {
+  "desc": "EXT-MINAPP: minimalna wersja aplikacji w manifeście rozszerzenia – zamiast błędu komunikat „zaktualizuj aplikację”",
+  "done": false,
+  "source": "owner 2026-12-30"
+ },
+ "step_4": {
+  "desc": "SYNTAX-HINT: otwarcie pliku bez zainstalowanej składni (np. .py bez Base Syntax) proponuje instalację albo aktualizację rozszerzenia",
+  "done": false,
+  "source": "owner 2026-12-30"
+ },
+ "step_5": {
+  "desc": "GIT: pokazywanie zmian z Gita, najlepiej jako rozszerzenie; zakres do ustalenia z właścicielem przed kodem",
+  "done": false,
+  "source": "owner 2026-12-30"
+ }
 }
