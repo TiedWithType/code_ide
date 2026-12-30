@@ -10,4 +10,4 @@
 9|n|4.8|silnik|TEL: po wyjściu z aplikacji i po 5 minutach bez pisania proces Buna znika (zużycie pamięci w ustawieniach telefonu), a po powrocie podpowiedzi znów działają
 10|n|4.8|silnik|TEL: Ustawienia → Edytor → Podpowiedzi z typów wyłączone: zostają słowa, Bun nie startuje sam
 11|n|4.8|silnik|TEL: z rozszerzeniem Bun 2.3 definicja prosi o aktualizację, a podpowiedzi to słowa
-12|n|4.8|pomoc|Bez Buna plik .js: podpowiedzi słów jak w 4.7; Pomoc → About bez nieaktualnych ograniczeń, wersja 4.8
+12|cl|4.8|pomoc|Bez Buna plik .js: podpowiedzi słów jak w 4.7; Pomoc → About bez nieaktualnych ograniczeń, wersja 4.8
