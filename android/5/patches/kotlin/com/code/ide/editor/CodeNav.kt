@@ -41,7 +41,7 @@ object CodeNav {
         if (d == null || !suits(a, d)) { say(a, "nav_unsupported"); return null }
         val tool = Tools.all(a).firstOrNull { it.tool.program != null }
         if (tool == null || !CodeEngine.has(tool)) {
-            Notice.show(a, AppUi.text(a, if (tool == null) "nav_no_tool" else "nav_old_tool"), action = AppUi.text(a, "extensions_title"), group = GROUP) { ExtensionCatalogActivity.open(a) }
+            Notice.show(a, AppUi.text(a, if (tool == null) "nav_no_tool" else "nav_old_tool"), action = AppUi.text(a, "extensions_title"), group = GROUP) { ExtensionCatalogActivity.open(a, id = tool?.extension?.id) }
             return null
         }
         if (!tool.runs) { Notice.show(a, AppUi.text(a, "format_off", tool.name), action = AppUi.text(a, "extensions_tools"), group = GROUP) { FormatAction.openTools(a) }; return null }
