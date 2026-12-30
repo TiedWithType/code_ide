@@ -87,3 +87,6 @@
 2026-12-28|3bf94dc4|ae48776d|code-auditor|claude-sonnet-5-6|Audyt A: kod operacji na plikach|14|98349|303048|14883|0.4250|0.8500|
 2026-12-28|3bf94dc4|acd332d9|code-auditor|claude-sonnet-5-6|Audyt B: rozmiar APK|16|44119|320984|14094|0.2833|0.5667|
 2026-12-28|3bf94dc4|a5341135|claude|claude-haiku-5-5|Próba agenta token-optimizer|6|80082|146759|5386|0.0142|0.5375|
+2026-12-30|3bf94dc4|a66ade0c|code-auditor|claude-sonnet-5-6|Code review silnika edytora|18|115317|528802|22614|0.5673|1.1346|sonnet zamiast opus; limit 25 kroków
+2026-12-30|3bf94dc4|a2ae00a1|code-auditor|claude-sonnet-5-6|Audyt bezpieczeństwa i rozszerzeń|21|87707|422086|13323|0.3947|0.7894|sonnet zamiast opus; limit 25 kroków
+2026-12-30|3bf94dc4|afabd45d|code-auditor|claude-sonnet-5-6|Martwy kod i odchudzanie APK|21|99398|626406|12205|0.4332|0.8664|sonnet zamiast opus; limit 25 kroków
