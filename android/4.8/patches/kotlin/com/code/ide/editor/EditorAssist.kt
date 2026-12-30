@@ -78,6 +78,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
     private var popup: PopupWindow? = null
     /** Początek słowa, dla którego użytkownik zamknął pasek – nie pokazujemy go ponownie dla tego słowa. */
     private var dismissedAt = -1
+    private var dismissedEnd = 0   // kursor przy zamknięciu
     private val pending = Runnable { request() }
     /** Pozycja kursora, dla której pokazano obecną listę (ruch kursora w tym miejscu jej nie odświeża). */
     private var anchor = -1
@@ -145,7 +146,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
         if (code == null || typed?.doc !== code.doc) typed = null
         if (prefix.isEmpty() && found == null && query == null && code == null) { dismissedAt = -1; hide(); return }
         val wordStart = found?.first ?: if (prefix.isNotEmpty() || query == null && code == null) cursor - prefix.length else query?.start ?: if (name < 0) cursor else name
-        val quiet = wordStart == dismissedAt && !force && Words.whole(text, wordStart, cursor)
+        val quiet = wordStart == dismissedAt && !force && Words.quiet(text, wordStart, dismissedEnd, cursor)
         if (quiet && code == null) { hide(); return }
         if (!quiet) dismissedAt = -1
         val indent = indent(editor)
@@ -337,6 +338,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
     private fun put(start: Int, end: Int, text: String) {
         generation++
         handler.removeCallbacks(pending)
+        dismissedEnd = start + text.length
         dismissedAt = shownStart   // dłuższe słowa z tym początkiem nie wracają od razu na listę
         hide()
         own {
@@ -377,7 +379,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
     }
 
     private fun dismissWord() {
-        dismissedAt = shownStart
+        dismissedAt = shownStart; dismissedEnd = editor.selectionStart
         if (shown.isEmpty()) signOff = typed?.sign?.at ?: -1
         generation++
         handler.removeCallbacks(pending)

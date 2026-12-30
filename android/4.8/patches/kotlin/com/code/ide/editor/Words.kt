@@ -27,8 +27,11 @@ object Words {
     /** Wynik; [complete] = wpisane słowo jest już całe (słowo kluczowe albo słowo z pliku), więc spacja go nie zamienia. */
     class Found(val items: List<Item>, val complete: Boolean)
 
-    /** Czy od [start] do [cursor] jest nadal jedno słowo; po „.” albo innym znaku zaczyna się nowe, więc zamknięta lista może wrócić. */
-    fun whole(text: CharSequence, start: Int, cursor: Int) = (start until cursor).all { wordChar(text[it], true) }
+    /**
+     * Czy pasek zamknięty przy [end] dla słowa od [start] ma nadal milczeć: dopisane są tylko litery tego słowa.
+     * Po „.” albo innym znaku i po skasowaniu słowa zaczyna się nowe, więc podpowiedzi wracają.
+     */
+    fun quiet(text: CharSequence, start: Int, end: Int, cursor: Int) = cursor > start && (end until cursor).all { wordChar(text[it], true) }
 
     /** Ile nazw i słów stoi przed snippetami w kodzie. */
     private const val FIRST = 3

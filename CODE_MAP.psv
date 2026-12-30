@@ -37,7 +37,7 @@ K/ui/AppUi.kt|okna Material 3 (show/style/destructive), czcionka, napisy po nazw
 K/ui/AppText.kt|napisy zależne od czasu, nazwa nowego pliku
 K/emmet/SnippetText.kt|napisy ekranów snippetów (zasoby snip_*); language/languages = nazwy i kolejność języków jak w oknie składni (SyntaxPicker wspólny)
 K/editor/EditorAssist.kt|domykanie par, Backspace pary, pasek podpowiedzi, InputConnection; 4.2: rząd słów i słów kluczowych, listKey (Tab, strzałki, Esc), open (Ctrl+Shift+Spacja), space; 4.8: Typed (podpowiedzi z typów), Sign (parametry), applyTyped (import); jeden pasek: chip (blok, Emmet, słowo, nazwa z typów), caretLine (pasek nie zasłania kursora)
-K/editor/Words.kt|4.2: podpowiedzi słów i słów kluczowych bez Androida (find, collect, rulesAt); 4.8: merge (kolejność na pasku), whole (powrót po „.”); test hosta Words
+K/editor/Words.kt|4.2: podpowiedzi słów i słów kluczowych bez Androida (find, collect, rulesAt); 4.8: merge (kolejność na pasku), quiet (czy zamknięty pasek nadal milczy); test hosta Words
 K/editor/FormatAction.kt|4.2: Formatuj (plik/zaznaczenie), onSave(nazwa i ścieżka celu), wybór narzędzia, bez narzędzia JsonFormatAction
 K/editor/EditorProblems.kt|4.2: sprawdzanie po pauzie w pisaniu, podkreślenia, znaczniki, pasek i lista problemów
 K/tools/ToolHost.kt|4.2: osobny WebView z assets/tools/host.html, Web Worker na narzędzie, limity czasu i rozmiaru, zamykanie po bezczynności
