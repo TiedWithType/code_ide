@@ -72,8 +72,8 @@ object EditorMenu {
         val d = a.compatDocument() as? Document
         row("save_as", "action_bar_save_as", d != null) { action("action_save_as") }
         row("share", "external_send_file", canShare(d)) { action("action_share") }
-        row("indent", "format_title", value = FormatAction.by(a)) { action("action_format") }
-        row("spell", "problems_title", value = a.problems.count.takeIf { it > 0 }?.toString()) { action("action_problems") }
+        row("shortcut", "action_bar_create_shortcut", d?.getPath() != null) { action("action_create_shortcut") }
+        row("lines", "action_bar_goto_line") { action("action_goto") }
         row("play", "run_title", RunAction.suits(a, d)) { action("action_run") }
         row("search", "search_title") { action("action_find_folder") }
         row("file", "quick_open_title") { action("action_quick_open") }

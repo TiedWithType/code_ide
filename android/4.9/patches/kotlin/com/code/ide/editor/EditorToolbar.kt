@@ -24,8 +24,8 @@ import com.code.ide.util.Prefs
 
 /**
  * Nagłówek edytora (M5d/M5e) zamiast systemowego paska akcji: rząd 1 – nowy, otwórz, zapisz, zamknij, cofnij,
- * ponów, ⋯ (arkusz „Więcej”, [EditorMenu]); rząd 2 – kolor, składnia, szukaj, przejdź do linii, podgląd
- * w przeglądarce, skrót, Ustawienia (zaznaczanie i schowek – systemowy pasek zaznaczenia i Ctrl+A/X/C/V); pod nimi karty dokumentów. Przyciski rozłożone równo na całą szerokość; akcje przez [EditorActions].
+ * ponów, ⋯ (arkusz „Więcej”, [EditorMenu]); rząd 2 – kolor, składnia, szukaj, formatuj, podgląd
+ * w przeglądarce, problemy, Ustawienia (zaznaczanie i schowek – systemowy pasek zaznaczenia i Ctrl+A/X/C/V); pod nimi karty dokumentów. Przyciski rozłożone równo na całą szerokość; akcje przez [EditorActions].
  */
 object EditorToolbar {
     private const val TAG = "code.ide.header"
@@ -45,9 +45,9 @@ object EditorToolbar {
         Triple("action_insert_color", "palette", "action_bar_insert_color"),
         Triple("action_syntax", "code", "action_bar_force_syntax"),
         Triple("action_find", "find", "action_bar_find_replace"),
-        Triple("action_goto", "lines", "action_bar_goto_line"),
+        Triple("action_format", "indent", "format_title"),
         Triple("action_preview", "preview", "external_preview_broser"),
-        Triple("action_create_shortcut", "shortcut", "action_bar_create_shortcut"),
+        Triple("action_problems", "spell", "problems_title"),
         Triple("action_settings", "settings", "action_bar_settings"),
     )
 
@@ -136,7 +136,6 @@ object EditorToolbar {
         state(head, "action_undo", d.canUndo())
         state(head, "action_redo", d.canRedo())
         preview(a, d)
-        state(head, "action_create_shortcut", d.getPath() != null)
     }
 
     /** Zamknij: nieaktywne, gdy edytor jest pusty; także po każdej zmianie tekstu. */

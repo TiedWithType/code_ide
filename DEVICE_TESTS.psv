@@ -2,3 +2,4 @@
 1|n|4.9|powiadomienia|Zapis, zamknięcie, kopiowanie, przeniesienie i zmiana nazwy pliku: komunikat znika po ok. 1,5 s; usunięcie pliku ma „Cofnij” przez ok. 4 s
 2|n|4.9|powiadomienia|Usunięcie grupy w snippetach albo blokach: „Cofnij” widać ok. 10 s i przywraca grupę
 3|n|4.9|ikona|TEL: nowa ikona na ekranie głównym i przy starcie aplikacji: wcięcia w kolorze wiodącym, tło jak w aplikacji; po zmianie kolorów systemu i przy ikonach z motywem też czytelna
+4|n|4.9|przyciski|Drugi rząd nad edytorem ma „Formatuj” i „Problemy” i oba działają; „Dodaj do ekranu głównego” (tylko zapisany plik) i „Idź do linii” są w „Więcej” i działają

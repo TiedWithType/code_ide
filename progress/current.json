@@ -11,5 +11,10 @@
   "desc": "ICON: nowa ikona aplikacji (wariant „Wcięcia”) w kolorze wiodącym systemu na tle aplikacji – kod gotowy, urządzenie niesprawdzone (DEVICE_TESTS)",
   "done": true,
   "source": "owner 2026-12-30"
+ },
+ "step_3": {
+  "desc": "TOOLBAR: „Formatuj” i „Problemy” w nagłówku, „Idź do linii” i „Dodaj do ekranu głównego” w „Więcej” – kod gotowy (DEVICE_TESTS 4)",
+  "done": true,
+  "source": "owner 2026-12-30"
  }
 }

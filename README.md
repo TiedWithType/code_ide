@@ -287,7 +287,7 @@ How the app checks a repository, branches and other addresses, limits: [extensio
 - **Formatting** – Bun formats 18 languages.
 
 #### 4.2 “Letterpress”
-- **Formatting** – install the **Prettier** extension: JavaScript, TypeScript, JSON, CSS, HTML, Vue, Markdown, YAML and GraphQL. **Ctrl+Shift+I** or **⋯ → Format** formats the file or the selection; **Format on save** is optional. The app reads `.prettierrc`.
+- **Formatting** – install the **Prettier** extension: JavaScript, TypeScript, JSON, CSS, HTML, Vue, Markdown, YAML and GraphQL. **Ctrl+Shift+I** or the **Format** button formats the file or the selection; **Format on save** is optional. The app reads `.prettierrc`.
 - **Problems** – syntax errors (Prettier) and mistakes in JavaScript, TypeScript and CSS (**ESLint** extension) are underlined while you type; **Ctrl+Shift+M** opens the list.
 - **Settings → Tools** – options of these extensions; shown only when one is installed. Tools work offline and see only the text of the file and its project settings.
 - **Word suggestions** – a row above the keyboard with words from the open tabs and keywords of the language. **Tab** or a tap inserts, the up and down arrows choose, **Esc** closes, **Ctrl+Shift+Space** opens.
@@ -653,7 +653,7 @@ Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extension
 - **Formatowanie** – Bun formatuje 18 języków.
 
 #### 4.2 „Letterpress”
-- **Formatowanie** – zainstaluj rozszerzenie **Prettier**: JavaScript, TypeScript, JSON, CSS, HTML, Vue, Markdown, YAML i GraphQL. **Ctrl+Shift+I** albo **⋯ → Formatuj** formatuje plik lub zaznaczenie; **Formatuj przy zapisie** jest opcjonalne. Aplikacja czyta `.prettierrc`.
+- **Formatowanie** – zainstaluj rozszerzenie **Prettier**: JavaScript, TypeScript, JSON, CSS, HTML, Vue, Markdown, YAML i GraphQL. **Ctrl+Shift+I** albo przycisk **Formatuj** formatuje plik lub zaznaczenie; **Formatuj przy zapisie** jest opcjonalne. Aplikacja czyta `.prettierrc`.
 - **Problemy** – błędy składni (Prettier) i błędy w JavaScript, TypeScript i CSS (rozszerzenie **ESLint**) są podkreślane podczas pisania; **Ctrl+Shift+M** otwiera listę.
 - **Ustawienia → Narzędzia** – opcje tych rozszerzeń; widoczne tylko, gdy któreś jest zainstalowane. Narzędzia działają bez internetu i widzą tylko tekst pliku oraz ustawienia projektu.
 - **Podpowiedzi słów** – rząd nad klawiaturą ze słowami z otwartych kart i słowami kluczowymi języka. **Tab** albo dotknięcie wstawia, strzałki w górę i w dół wybierają, **Esc** zamyka, **Ctrl+Shift+Spacja** otwiera.
