@@ -54,10 +54,12 @@ object RunAction {
         }
     }
 
-    /** Niezapisany plik i plik z innej aplikacji: kopia w pamięci podręcznej, bez folderu obok. */
+    /** Niezapisany plik i plik z innej aplikacji: jedna kopia w pamięci podręcznej, bez folderu obok; poprzednie znikają. */
     fun copy(a: CodeActivity, d: Document): File? = try {
         val name = d.getName().takeIf { d.getPath() != null && Regex("[\\w.-]+\\.([cm]?[jt]sx?|html?)").matches(it) } ?: ("file." + (Tools.SCRIPTS[Tools.language(d, a)] ?: "html"))
-        File(File(a.cacheDir, "run").apply { mkdirs() }, name).apply { writeText(d.getText()) }
+        val dir = File(a.cacheDir, "run").apply { mkdirs() }
+        if (BunRun.current?.running != true) dir.listFiles()?.forEach { if (it.name != name) it.deleteRecursively() }
+        File(dir, name).apply { writeText(d.getText()) }
     } catch (e: IOException) {
         AppLog.w("CodeIDE", "RunAction", e)
         say(a, "run_failed")

@@ -327,16 +327,17 @@ fun repoExtensions() {
         java.io.File(d, "pack.bin").length() + com.code.ide.extension.ExtensionManifest.parse(java.io.File(d, "manifest.json").readText()).tools.values.sumOf { t -> t.program?.size ?: 0 }
     })
     run {
-        val items = listOf(ExtensionSort.Fields("beta", "Zed", setOf("blocks"), 1, 10), ExtensionSort.Fields("Łódź", "anna", emptySet(), 2, 30), ExtensionSort.Fields("Alfa", "Zed", setOf("syntax", "themes"), 3, 20), ExtensionSort.Fields("Mak", "Anna", setOf("syntax"), 0, 30))
+        val items = listOf(ExtensionSort.Fields("beta", "Zed", 1, 10), ExtensionSort.Fields("Łódź", "anna", 2, 30), ExtensionSort.Fields("Alfa", "Zed", 3, 20), ExtensionSort.Fields("Mak", "Anna", 0, 30))
         fun order(s: ExtensionSort) = s.sort(items) { it }.map { it.name }
         val before = java.util.Locale.getDefault(); java.util.Locale.setDefault(java.util.Locale.forLanguageTag("pl"))
         try {
             eq("EXT-SORT: nazwa", order(ExtensionSort.NAME), listOf("Alfa", "beta", "Łódź", "Mak"))
-            eq("EXT-SORT: rodzaj, bez rodzaju na końcu", order(ExtensionSort.TYPE), listOf("Alfa", "Mak", "beta", "Łódź"))
             eq("EXT-SORT: autor", order(ExtensionSort.AUTHOR), listOf("Łódź", "Mak", "Alfa", "beta"))
             eq("EXT-SORT: ostatnio dodane i rozmiar", order(ExtensionSort.ADDED) + order(ExtensionSort.SIZE), listOf("Alfa", "Łódź", "beta", "Mak", "Łódź", "Mak", "Alfa", "beta"))
         } finally { java.util.Locale.setDefault(before) }
-        eq("EXT-SORT: nieznany wybór = nazwa", listOf(null, "size", "type").map { ExtensionSort.of(it, ExtensionSort.INSTALLED) }, listOf(ExtensionSort.NAME, ExtensionSort.NAME, ExtensionSort.TYPE))
+        eq("EXT-SORT: nieznany wybór = nazwa", listOf(null, "size", "author").map { ExtensionSort.of(it, ExtensionSort.INSTALLED) }, listOf(ExtensionSort.NAME, ExtensionSort.NAME, ExtensionSort.AUTHOR))
+        val types = listOf(setOf("fonts", "themes"), emptySet(), setOf("blocks"), setOf("snippets"), setOf("syntax"))
+        eq("EXT-CATEGORY: kolejność, bloki ze snippetami, kilka rodzajów i brak rodzaju", ExtensionSort.categories(types.indices.toList()) { types[it] }, listOf("syntax" to listOf(4), "themes" to listOf(0), "snippets" to listOf(2, 3), "" to listOf(1)))
     }
     val hand = org.json.JSONObject(java.io.File(root, "config.json").readText())
     eq("extensions: files.json = config.json", listOf(catalog.name, catalog.description, catalog.signature), listOf("name", "description", "signature").map { hand.getString(it) })

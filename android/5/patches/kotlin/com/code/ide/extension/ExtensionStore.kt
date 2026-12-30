@@ -48,6 +48,9 @@ class ExtensionStore(private val root: File, private val integrated: List<Integr
         val complete: Boolean by lazy { manifest.tools.values.all { it.program == null || scripts(it).isNotEmpty() } && manifest.parts.all { it.fits } }
         val newer: String get() = if (complete) manifest.version else "0"
 
+        /** Miejsce na dysku, z programami narzędzi; 0 – rozszerzenie z APK. */
+        fun size(): Long = if (dir == null) 0 else dir.walkTopDown().filter { it.isFile }.sumOf { it.length() } + manifest.tools.values.sumOf { it.program?.size ?: 0 }
+
         /** Snippety i bloki po zmianach użytkownika. */
         val current get() = state.snippets ?: snippets
 

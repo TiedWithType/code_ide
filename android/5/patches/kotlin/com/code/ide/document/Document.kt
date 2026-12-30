@@ -350,9 +350,14 @@ class Document private constructor() : Serializable {
             setMode(guess() ?: byName, context)
             return
         }
-        if (!predictable || kotlin.math.abs(text.length - predictedAt) < PREDICT_STEP) return
+        val shrunk = text.length * 2 < predictedAt   // większość treści zniknęła (cofnięcie, usunięcie)
+        if (!predictable || !shrunk && kotlin.math.abs(text.length - predictedAt) < PREDICT_STEP) return
         predictedAt = text.length
-        val g = guess() ?: return   // brak pewnego wyniku: zostaje obecny tryb
+        val g = guess()
+        if (g == null) {   // brak pewnego wyniku: zostaje obecny tryb, chyba że treści, z której go zgadnięto, już nie ma
+            if (shrunk) { resetSyntax(false); updateTokenMarker(context) }
+            return
+        }
         if (g !== mMode) { setMode(g, context) }
     }
 

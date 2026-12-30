@@ -9,14 +9,12 @@ import android.view.Menu
 import android.view.View
 import android.widget.EditText
 import android.widget.ScrollView
-import com.code.ide.emmet.EmmetSnippets
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.ListRows
-import com.code.ide.update.Updater
 
 /**
- * Rozszerzenia → Przeglądaj: rozszerzenia ze wszystkich repozytoriów ([ExtensionRepos]) z wyszukiwaniem i filtrem rodzaju, w grupach aktualizacje /
- * do zainstalowania / zainstalowane. Spisy są pobierane przy otwarciu przeglądarki i na żądanie.
+ * Rozszerzenia → Przeglądaj: rozszerzenia ze wszystkich repozytoriów ([ExtensionRepos]) z wyszukiwaniem i filtrem rodzaju, w grupach: aktualizacje
+ * i kategorie niezainstalowanych. Zainstalowane mają okno w [ExtensionsActivity]. Spisy są pobierane przy otwarciu przeglądarki i na żądanie.
  */
 class ExtensionCatalogActivity : ExtensionInstallActivity() {
     private lateinit var search: EditText
@@ -58,6 +56,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         entries()
         styleList()
         val id = wanted ?: return
+        if (Extensions.store(this).find(id) != null) { wanted = null; ExtensionsActivity.open(this, id); finish(); return }   // aktualizacja jest w oknie rozszerzenia
         if (refresh.running) return   // spis z pamięci może mieć starszą wersję
         val found = ExtensionRepos.entries(this, ExtensionRepos.enabled(this)).firstOrNull { it.second.id == id }
         if (found != null && !busy) details(found.first, found.second)   // bez sieci albo z wyłączonym repozytorium: okno po następnym odświeżeniu
@@ -82,21 +81,25 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         val all = ExtensionRepos.entries(this, addresses)
         val installed = Extensions.store(this).list().associate { it.id to it.newer }
         if (wanted != null && ExtensionCatalog.DEFAULT !in addresses) note(t("catalog_official_off"))
-        val shown = all.filter { (r, e) -> (type == null || type in e.types) && e.matches(search.text.toString(), r.name) }
-            .let { list -> sort.sort(list) { (_, e) -> ExtensionSort.Fields(e.name, e.author, e.types, size = e.size) } }
-        val groups = shown.groupBy { (_, e) -> when { e.updates(installed[e.id]) -> 0; e.id !in installed -> 1; else -> 2 } }
+        val matching = all.filter { (r, e) -> (type == null || type in e.types) && e.matches(search.text.toString(), r.name) }
+        // zainstalowane mają swoje okno w Rozszerzeniach; tu tylko te z nowszą wersją
+        val shown = matching.filter { (_, e) -> e.id !in installed || e.updates(installed[e.id]) }
+            .let { list -> sort.sort(list) { (_, e) -> ExtensionSort.Fields(e.name, e.author, size = e.size) } }
+        val (updates, new) = shown.partition { (_, e) -> e.id in installed }
         var left = MAX_SHOWN
-        for ((i, key) in listOf("catalog_group_updates", "catalog_group_available", "extensions_installed").withIndex()) {
-            val items = groups[i].orEmpty().take(left)
-            if (items.isEmpty()) continue
-            left -= items.size
-            header(key)
-            for ((r, e) in items) row(icon(e.types), e.name, summary(e)) { details(r, e) }
+        fun group(title: String, items: List<Pair<ExtensionCatalog, ExtensionCatalog.Entry>>) {
+            val visible = items.take(left)
+            if (visible.isEmpty()) return
+            left -= visible.size
+            header(title)
+            for ((r, e) in visible) row(icon(e.types), e.name, summary(e)) { if (e.id in installed) ExtensionsActivity.open(this, e.id) else details(r, e) }
         }
+        group("catalog_group_updates", updates)
+        for ((c, items) in ExtensionSort.categories(new) { it.second.types }) group(category(c), items)
         if (shown.size > MAX_SHOWN) { list.addView(ListRows.gap(this)); note(t("catalog_more", MAX_SHOWN, shown.size)) }
         else if (shown.isEmpty()) {
             list.addView(ListRows.gap(this))
-            note(t(if (all.isNotEmpty()) "catalog_nothing" else if (refresh.running) "catalog_refreshing" else if (addresses.isEmpty()) "catalog_all_off" else errors.values.firstOrNull() ?: "catalog_empty"))
+            note(t(if (matching.isNotEmpty()) "catalog_all_installed" else if (all.isNotEmpty()) "catalog_nothing" else if (refresh.running) "catalog_refreshing" else if (addresses.isEmpty()) "catalog_all_off" else errors.values.firstOrNull() ?: "catalog_empty"))
         }
     }
 
@@ -106,15 +109,13 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
 
     private fun details(r: ExtensionCatalog, e: ExtensionCatalog.Entry) {
         wanted = null
-        val own = Extensions.store(this).find(e.id)
-        val installed = own?.manifest?.version
         val lacking = Extensions.store(this).lacking(e.needs)
         val old = ExtensionManifest.tooOld(e.minApp)
         val here = Extensions.store(this).list().mapTo(HashSet()) { it.id }   // zainstalowane, więc wystarczy włączyć
         // nazwa jest w tytule; liczby elementów, konflikty i sama instalacja – w oknie po pobraniu
         val view = ListRows.dialog(this) {
             addView(ListRows.row(context, icon(e.types), e.version.ifEmpty { null }?.let { t("extensions_version", it) } ?: e.author,
-                listOfNotNull(e.author.takeIf { e.version.isNotEmpty() }, installed?.let { t("extensions_installed_version", it) },
+                listOfNotNull(e.author.takeIf { e.version.isNotEmpty() },
                     e.size.takeIf { it > 0 }?.let { t("catalog_size", Formatter.formatShortFileSize(context, it)) }).joinToString("\n")).view)
             if (e.description.isNotEmpty()) addView(ListRows.note(context, e.description))
             if (e.types.isNotEmpty()) addView(ListRows.header(context, t("extensions_contents")))
@@ -127,43 +128,15 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
             if (r.address != ExtensionCatalog.DEFAULT) addView(ListRows.note(context, t("catalog_foreign")))
         }
         val b = AppUi.title(AlertDialog.Builder(this), e.name).setView(view).setNegativeButton(t("generic_cancel"), null)
-        // bez wersji w spisie nie wiadomo, czy jest nowsza – można pobrać ponownie
         if (old) b.setPositiveButton(t("update_check_now")) { _, _ -> updateApp() }
-        else if (own == null || e.version.isEmpty() || e.updates(own.newer)) when (val n = lacking.firstOrNull()) {
-            null -> b.setPositiveButton(t(if (e.updates(own?.newer)) "catalog_download_update" else "catalog_download")) { _, _ -> download(r, e) }
+        else when (val n = lacking.firstOrNull()) {
+            null -> b.setPositiveButton(t("catalog_download")) { _, _ -> download(r, e) }
             // EXT-ID: najpierw zależność – ze spisu tego samego repozytorium, a gdy jej tam nie ma, z dowolnego włączonego
             else -> if (n.id in here) b.setPositiveButton(t("catalog_need_open", n.name)) { _, _ -> startActivity(Intent(this, ExtensionsActivity::class.java)) }   // lista z przełącznikami
                 else ExtensionRepos.entries(this, listOf(r.address) + ExtensionRepos.enabled(this)).firstOrNull { it.second.id == n.id }
                     ?.let { (from, need) -> b.setPositiveButton(t("catalog_need_open", n.name)) { _, _ -> details(from, need) } }
         }
         ask(b)
-    }
-
-    /** EXT-MINAPP: rozszerzenie dla nowszej aplikacji – od razu sprawdzenie, czy ona już jest. */
-    private fun updateApp() {
-        toast(t("update_checking"))
-        Updater.check(this) { r ->
-            if (isFinishing || isDestroyed) return@check
-            when (r) {
-                is Updater.Result.Available -> Updater.offer(this, r.release)
-                is Updater.Result.UpToDate -> toast(t("update_up_to_date", r.name))
-                is Updater.Result.Failed -> toast(r.message)
-            }
-        }
-    }
-
-    private fun download(r: ExtensionCatalog, e: ExtensionCatalog.Entry) {
-        if (busy) return
-        stage(e.name) { app, job ->
-            val s = Extensions.store(app).stage(ExtensionRepos.download(e) { job.cancelled }, EmmetSnippets.load(app), trusted = e.official && ExtensionRepos.trusted(app, r.address) == ExtensionCert.OFFICIAL)
-            val m = s.content.manifest
-            // plik musi być tym rozszerzeniem i tą wersją, które pokazała lista
-            if (m.id != e.id || e.version.isNotEmpty() && ExtensionManifest.compareVersions(m.version, e.version) != 0) {
-                s.dir.deleteRecursively()
-                throw ExtensionError("mismatch", detail = m.name + "  " + m.version + " · " + m.author)
-            }
-            s
-        }
     }
 
     private fun note(text: String) = list.addView(ListRows.note(this, text))

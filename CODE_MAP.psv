@@ -203,7 +203,7 @@ K/extension/InstallSession.kt Fetch|3.2.0 GFONT2: czcionki google: pobierane prz
 K/util/CustomFonts.kt recover|znacznik awarii wczytania czcionki sprawdzany raz na proces (później to wczytywanie w innym wątku)
 android/5/patches/apply.py round_icons|SIZE-ICONS: ścieżki ikon w liczbach całkowitych siatki 960
 K/extension/ExtensionInstallActivity.kt|3.3.0: wspólna baza ekranów Rozszerzenia i Przeglądaj rozszerzenia – okna instalacji (showStep = okno bieżącego kroku); od 4.6 stan i praca w tle w InstallSession.kt (przeżywają obrót), opisy błędów w ExtensionErrors.kt
-K/extension/ExtensionCatalogActivity.kt|3.3.0 PLUG-BROWSE: przeglądarka (szukanie, filtr rodzaju, aktualizacje/niezainstalowane/zainstalowane, szczegóły); od 4.6 repozytoria w ExtensionReposActivity.kt, przycisk odświeżania w CatalogRefresh.kt
+K/extension/ExtensionCatalogActivity.kt|3.3.0 PLUG-BROWSE: przeglądarka (szukanie, filtr rodzaju, aktualizacje i kategorie niezainstalowanych, szczegóły; od 5 zainstalowane tylko w ExtensionsActivity z przyciskiem Zaktualizuj); od 4.6 repozytoria w ExtensionReposActivity.kt, przycisk odświeżania w CatalogRefresh.kt
 K/extension/Welcome.kt|WELCOME 4.5: jednorazowe okno „Code IDE opiera się na rozszerzeniach” (preferencja welcomeSeen), przycisk otwiera spis
 K/extension/AppParts.kt|APP-PART 4.5: pole `parts` manifestu (Emmet, Help) – tylko z podpisanego spisu, stałe id rozszerzenia i wersja api; w files.json osobna lista `parts` (4.4 jej nie widzi)
 K/editor/CodeNav.kt|4.7/4.8: opis (F1), definicja, użycia (Shift+F12) i zmiana nazwy przez CodeEngine; użycia i podgląd zmiany w FolderResults.uses i ResultsActivity.rename
@@ -224,7 +224,7 @@ K/ui/Screen.kt|3.4.0 AUD8: baza ekranów poza edytorem (wstecz, pasek nawigacji,
 K/ui/AppUi.kt confirm, confirmDelete, input, search, bottomBar, iconSplit|3.4.0 AUD8: pytanie tak/Anuluj, każde usuwanie = confirmDelete (Nie/Tak), iconSplit = przycisk dzielony w wierszu listy, okno jednego pola (Enter = przycisk), pole wyszukiwania, dolny pasek (główny przycisk + Choice), select = pole wyboru w ramce
 K/emmet/SnippetData.kt matching|3.4.0 SNIP-SEARCH: wpisy jednego rodzaju pasujące do zapytania; lista w SnippetListActivity.show()
 K/ui/Texts.kt plurals|3.5.0 EXT-COUNT: „%1$d {rozszerzenie|rozszerzenia|rozszerzeń}” w texts.json – forma dla ostatniej liczby przed nawiasem (EN 2 formy, PL 3), sprawdza apply.py
-K/extension/ExtensionSort.kt|4 EXT-SORT: kolejność rozszerzeń (nazwa, rodzaj, autor, ostatnio dodane / rozmiar), wybór w prefs extensionSort i catalogSort; wiersz sortRow/choiceRow w ExtensionInstallActivity
+K/extension/ExtensionSort.kt|4 EXT-SORT: kategorie (categories) i kolejność rozszerzeń (nazwa, autor, ostatnio dodane / rozmiar), wybór w prefs extensionSort i catalogSort; wiersz sortRow/choiceRow w ExtensionInstallActivity
 K/util/Util.kt Prefs|4: Prefs.of(context) = plik ustawień <pakiet>_preferences zamiast android.preference.PreferenceManager
 patches/build_kotlin.sh rules.pro|4.6 SIZE: R8 skraca nazwy klas i metod; ślad stosu czyta się z OUT.dex.map tego samego budowania; klasy z tabs.dat, enumy i wejścia manifestu mają stałe nazwy
 K/tools/PackageScripts.kt, K/editor/ScriptLinks.kt|4.6 RUN-LINKS: skrypty z tekstu package.json (miejsce, nazwa), podkreślenie i dotyk → RunAction.show(a, skrypt)

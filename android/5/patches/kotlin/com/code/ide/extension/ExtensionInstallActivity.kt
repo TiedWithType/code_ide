@@ -10,6 +10,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.RadioButton
 import android.widget.TextView
+import com.code.ide.emmet.EmmetSnippets
 import com.code.ide.storage.FileTransferActivity
 import com.code.ide.tools.Programs
 import com.code.ide.tools.ToolViews
@@ -17,6 +18,7 @@ import com.code.ide.ui.AppUi
 import com.code.ide.ui.Icons
 import com.code.ide.ui.ListRows
 import com.code.ide.ui.Ui
+import com.code.ide.update.Updater
 import com.code.ide.util.GoogleFonts
 import com.code.ide.util.Prefs
 
@@ -28,7 +30,7 @@ abstract class ExtensionInstallActivity : FileTransferActivity(), InstallSession
     protected var dialog: AlertDialog? = null
     private var fetchViews: Pair<TextView, ProgressBar>? = null
 
-    /** Ekran odbiera wynik instalacji (szczegóły rozszerzenia – nie). */
+    /** Ekran odbiera wynik instalacji (lista repozytoriów – nie). */
     protected open val installs: Boolean get() = true
 
     protected abstract fun rebuild()
@@ -87,6 +89,9 @@ abstract class ExtensionInstallActivity : FileTransferActivity(), InstallSession
 
     /** Ikona zawartości; kilka różnych rodzajów – rozszerzenie (snippety Emmet i bloki kodu to jeden rodzaj). */
     protected fun icon(types: Collection<String>): String = typeIcon((types.toSet() - "blocks").ifEmpty { types.toSet() }.singleOrNull() ?: "")
+
+    /** Klucz nagłówka kategorii z [ExtensionSort.categories]. */
+    protected fun category(c: String) = when (c) { "" -> "extensions_other"; "snippets" -> "extensions_snippets_blocks"; else -> "extensions_$c" }
 
     protected fun alsoOff(lost: List<ExtensionStore.Extension>) = t("extensions_also_off", lost.joinToString { it.manifest.name })
 
@@ -263,6 +268,33 @@ abstract class ExtensionInstallActivity : FileTransferActivity(), InstallSession
             .setPositiveButton(t("generic_retry")) { _, _ -> InstallSession.loadPrograms(applicationContext) }
             .setNegativeButton(android.R.string.cancel) { d, _ -> d.cancel() }
             .setOnCancelListener { cancelInstall() })
+    }
+
+    /** EXT-MINAPP: rozszerzenie dla nowszej aplikacji – od razu sprawdzenie, czy ona już jest. */
+    protected fun updateApp() {
+        toast(t("update_checking"))
+        Updater.check(this) { r ->
+            if (isFinishing || isDestroyed) return@check
+            when (r) {
+                is Updater.Result.Available -> Updater.offer(this, r.release)
+                is Updater.Result.UpToDate -> toast(t("update_up_to_date", r.name))
+                is Updater.Result.Failed -> toast(r.message)
+            }
+        }
+    }
+
+    protected fun download(r: ExtensionCatalog, e: ExtensionCatalog.Entry) {
+        if (busy) return
+        stage(e.name) { app, job ->
+            val s = Extensions.store(app).stage(ExtensionRepos.download(e) { job.cancelled }, EmmetSnippets.load(app), trusted = e.official && ExtensionRepos.trusted(app, r.address) == ExtensionCert.OFFICIAL)
+            val m = s.content.manifest
+            // plik musi być tym rozszerzeniem i tą wersją, które pokazała lista
+            if (m.id != e.id || e.version.isNotEmpty() && ExtensionManifest.compareVersions(m.version, e.version) != 0) {
+                s.dir.deleteRecursively()
+                throw ExtensionError("mismatch", detail = m.name + "  " + m.version + " · " + m.author)
+            }
+            s
+        }
     }
 
     // --- pomocnicze -------------------------------------------------------------------------------------------

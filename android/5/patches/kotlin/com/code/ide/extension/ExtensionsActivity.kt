@@ -1,9 +1,11 @@
 package com.code.ide.extension
 
+import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.text.format.Formatter
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
@@ -29,7 +31,6 @@ class ExtensionsActivity : ExtensionInstallActivity() {
     private val toggles = HashMap<String, Toggle>()
 
     private val id: String? by lazy { intent.getStringExtra(EXTRA_ID) }
-    override val installs get() = id == null
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -60,13 +61,13 @@ class ExtensionsActivity : ExtensionInstallActivity() {
         }
         row("extension_export", t("extension_export_title"), t("extension_export_summary")) { startActivity(Intent(this, ExtensionExportActivity::class.java)) }
         val sort = sortRow("extensionSort", ExtensionSort.INSTALLED, ::rebuild)
-        header("extensions_installed")
         val installed = Extensions.store(this).list().filterNot { it.flags.builtin }   // motyw domyślny to część aplikacji
+        if (installed.isEmpty()) header("extensions_installed")
         if (installed.isEmpty()) list.addView(ListRows.note(this, t("extensions_empty")))
-        for (p in sort.sort(installed) { ExtensionSort.Fields(it.manifest.name, it.manifest.author, it.flags.types, it.state.order) }) {
-            extensionRow(p, p.manifest.description) {   // jak w przeglądarce: nazwa i opis, reszta w szczegółach
-                startActivity(Intent(this, ExtensionsActivity::class.java).putExtra(EXTRA_ID, p.id))
-            }
+        val sorted = sort.sort(installed) { ExtensionSort.Fields(it.manifest.name, it.manifest.author, it.state.order) }
+        for ((c, items) in ExtensionSort.categories(sorted) { it.flags.types }) {
+            header(category(c))
+            for (p in items) extensionRow(p, p.manifest.description) { open(this, p.id) }   // jak w przeglądarce: nazwa i opis, reszta w szczegółach
         }
     }
 
@@ -123,9 +124,14 @@ class ExtensionsActivity : ExtensionInstallActivity() {
 
     private fun details(p: ExtensionStore.Extension) {
         val m = p.manifest
-        row(icon(p.flags.types), t("extensions_version", m.version), m.author)
+        val source = ExtensionRepos.entries(this, ExtensionRepos.all(this)).firstOrNull { (_, e) -> e.id == p.id && (!e.official || p.state.signed) }
+        val newer = ExtensionRepos.updates(this)[p.id]?.takeIf { p.complete }
+        val size = source?.second?.takeIf { it.version == m.version }?.size?.takeIf { it > 0 } ?: p.size()
+        list.addView(ListRows.row(this, icon(p.flags.types), t("extensions_version", m.version + newer?.let { " → " + it.version }.orEmpty()), listOfNotNull(m.author,
+            size.takeIf { it > 0 }?.let { t("catalog_size", Formatter.formatShortFileSize(this, it)) },
+            source?.first?.let { t("extensions_from", it.title(it.address == ExtensionCatalog.DEFAULT)) }).joinToString("\n"),
+            newer?.let { Ui.button(this, t("extensions_update"), AppUi.BTN_PRIMARY) { update(p) } }).view)
         if (m.needs.isNotEmpty()) row("extension", t("extensions_requires"), m.needs.joinToString { it.name })
-        if (p.complete) ExtensionRepos.updates(this)[p.id]?.let { row("update", t("catalog_update_to", it.version), t("catalog_update_open")) { ExtensionCatalogActivity.open(this, m.name) } }
         if (m.description.isNotEmpty()) list.addView(ListRows.note(this, m.description))
         reason(p)?.let { list.addView(ListRows.note(this, it)) }
         if (p.flags.canRemove) list.addView(Ui.button(this, t("extensions_remove"), AppUi.BTN_DESTRUCTIVE) { confirmRemove(p) },
@@ -137,13 +143,27 @@ class ExtensionsActivity : ExtensionInstallActivity() {
             label to listOf(name, g?.first.orEmpty(), g?.second.orEmpty()).filter { it.isNotEmpty() }.joinToString(" · ")
         })
         if (m.tools.isNotEmpty()) header("extensions_tools")
-        if (!p.complete) row("download", t("program_finish"), t(if (m.parts.isEmpty()) "program_update" else "part_update")) { ExtensionCatalogActivity.open(this, m.name) }
+        if (!p.complete) row("download", t("program_finish"), t(if (m.parts.isEmpty()) "program_update" else "part_update")) { update(p) }
         else for (tool in m.tools.values) if (tool.program != null && !Programs.ready(this, tool.program)) finishInstall(p, tool, tool.program)
         else row("extension", tool.name, ToolViews.summary(this, tool)) {
             if (p.active) startActivity(Intent(this, com.code.ide.settings.Preferences::class.java).putExtra(com.code.ide.settings.Preferences.EXTRA_PAGE, com.code.ide.settings.Preferences.TOOLS))
         }
         snippets("snippets", p.current, SnippetData.KIND_EMMET)
         snippets("blocks", p.current, SnippetData.KIND_TEXT)
+    }
+
+    /** Pobiera nowszą wersję ze spisu; gdy najpierw potrzebna jest nowsza aplikacja albo inne rozszerzenie, prowadzi do nich. */
+    private fun update(p: ExtensionStore.Extension) {
+        if (busy) return
+        val (r, e) = ExtensionRepos.entries(this, ExtensionRepos.enabled(this)).firstOrNull { it.second.id == p.id && it.second.updates(p.newer) }
+            ?: return ExtensionCatalogActivity.open(this)   // spis niepobrany: przeglądarka go odświeży
+        val need = Extensions.store(this).lacking(e.needs).firstOrNull()
+        val (text, button, go) = when {
+            ExtensionManifest.tooOld(e.minApp) -> Triple(t("extension_err_app", e.minApp), t("update_check_now"), ::updateApp)
+            need != null -> Triple(t("extensions_requires") + ": " + need.name, t("catalog_need_open", need.name), { ExtensionCatalogActivity.open(this, id = need.id) })
+            else -> return download(r, e)
+        }
+        ask(AppUi.title(AlertDialog.Builder(this), e.name).setMessage(text).setPositiveButton(button) { _, _ -> go() }.setNegativeButton(t("generic_cancel"), null))
     }
 
     /** Rozszerzenie bez swojego programu (zainstalowane w starszej wersji aplikacji albo plik zniknął). */
@@ -186,6 +206,9 @@ class ExtensionsActivity : ExtensionInstallActivity() {
     companion object {
         private const val EXTRA_ID = "com.code.ide.extension.id"
         private const val REQ_IMPORT = 1
+
+        /** Okno zainstalowanego rozszerzenia [id]. */
+        fun open(a: Activity, id: String) = a.startActivity(Intent(a, ExtensionsActivity::class.java).putExtra(EXTRA_ID, id))
         private val ZIP_TYPES = arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")
     }
 }
