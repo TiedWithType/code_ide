@@ -2,9 +2,7 @@ package com.code.ide.extension
 
 import android.app.AlertDialog
 import android.content.Context
-import android.content.Intent
 import android.os.Bundle
-import android.text.format.Formatter
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -12,7 +10,6 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.RadioButton
 import android.widget.TextView
-import com.code.ide.emmet.EmmetSnippets
 import com.code.ide.storage.FileTransferActivity
 import com.code.ide.tools.Programs
 import com.code.ide.tools.ToolViews
@@ -20,7 +17,6 @@ import com.code.ide.ui.AppUi
 import com.code.ide.ui.Icons
 import com.code.ide.ui.ListRows
 import com.code.ide.ui.Ui
-import com.code.ide.update.Updater
 import com.code.ide.util.GoogleFonts
 import com.code.ide.util.Prefs
 
@@ -32,7 +28,7 @@ abstract class ExtensionInstallActivity : FileTransferActivity(), InstallSession
     protected var dialog: AlertDialog? = null
     private var fetchViews: Pair<TextView, ProgressBar>? = null
 
-    /** Ekran odbiera wynik instalacji (lista repozytoriów – nie). */
+    /** Ekran odbiera wynik instalacji (szczegóły rozszerzenia – nie). */
     protected open val installs: Boolean get() = true
 
     protected abstract fun rebuild()
@@ -119,76 +115,6 @@ abstract class ExtensionInstallActivity : FileTransferActivity(), InstallSession
             else done + "\n" + t("extensions_skipped", bad.size) + " " + bad.take(MAX_REASONS).joinToString() + if (bad.size > MAX_REASONS) "…" else "")
         rebuild()
     }
-
-    // --- rozszerzenie ze spisu --------------------------------------------------------------------------------
-
-    protected fun offer(r: ExtensionCatalog, e: ExtensionCatalog.Entry) {
-        val own = Extensions.store(this).find(e.id)
-        val installed = own?.manifest?.version
-        val lacking = Extensions.store(this).lacking(e.needs)
-        val old = ExtensionManifest.tooOld(e.minApp)
-        val here = Extensions.store(this).list().mapTo(HashSet()) { it.id }
-        // nazwa jest w tytule; liczby elementów, konflikty i sama instalacja – w oknie po pobraniu
-        val view = ListRows.dialog(this) {
-            addView(ListRows.row(context, icon(e.types), e.version.ifEmpty { null }?.let { t("extensions_version", it) } ?: e.author,
-                listOfNotNull(e.author.takeIf { e.version.isNotEmpty() }, installed?.let { t("extensions_installed_version", it) },
-                    e.size.takeIf { it > 0 }?.let { t("catalog_size", Formatter.formatShortFileSize(context, it)) }).joinToString("\n")).view)
-            if (e.description.isNotEmpty()) addView(ListRows.note(context, e.description))
-            if (e.types.isNotEmpty()) addView(ListRows.header(context, t("extensions_contents")))
-            for (k in ExtensionCatalog.TYPES) if (k in e.types) addView(ListRows.row(context, typeIcon(k), t("extensions_$k"), null).view)
-            if (old) addView(ListRows.note(context, t("extension_err_app", e.minApp)))
-            if (e.needs.isNotEmpty()) addView(ListRows.header(context, t("extensions_requires")))
-            for (n in e.needs) addView(ListRows.row(context, "extension", n.name, if (n in lacking) t(if (n.id in here) "catalog_need_off" else "catalog_need_missing") else null).view)
-            addView(ListRows.header(context, t("catalog_from")))
-            addView(ListRows.row(context, "cloud", r.title(r.address == ExtensionCatalog.DEFAULT), ExtensionCatalog.label(r.address)).view)
-            if (r.address != ExtensionCatalog.DEFAULT) addView(ListRows.note(context, t("catalog_foreign")))
-        }
-        val b = AppUi.title(AlertDialog.Builder(this), e.name).setView(view).setNegativeButton(t("generic_cancel"), null)
-        action(r, e)?.let { (label, run) -> b.setPositiveButton(label) { _, _ -> run() } }
-        ask(b)
-    }
-
-    /** Następny krok dla rozszerzenia ze spisu: aktualizacja aplikacji, brakująca zależność albo pobranie; null = zainstalowane i aktualne. */
-    protected fun action(r: ExtensionCatalog, e: ExtensionCatalog.Entry): Pair<String, () -> Unit>? {
-        val store = Extensions.store(this)
-        val own = store.find(e.id)
-        if (ExtensionManifest.tooOld(e.minApp)) return t("update_check_now") to ::updateApp
-        if (own != null && e.version.isNotEmpty() && !e.updates(own.newer)) return null   // bez wersji w spisie nie wiadomo, czy jest nowsza – można pobrać ponownie
-        val need = store.lacking(e.needs).firstOrNull() ?: return t(if (e.updates(own?.newer)) "catalog_download_update" else "catalog_download") to { download(r, e) }
-        // EXT-ID: najpierw zależność – ze spisu tego samego repozytorium, a gdy jej tam nie ma, z dowolnego włączonego
-        val label = t("catalog_need_open", need.name)
-        if (store.find(need.id) != null) return label to { startActivity(Intent(this, ExtensionsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)) }   // zainstalowana, więc wystarczy włączyć
-        return ExtensionRepos.entries(this, listOf(r.address) + ExtensionRepos.enabled(this)).firstOrNull { it.second.id == need.id }?.let { (from, entry) -> label to { offer(from, entry) } }
-    }
-
-    /** EXT-MINAPP: rozszerzenie dla nowszej aplikacji – od razu sprawdzenie, czy ona już jest. */
-    private fun updateApp() {
-        toast(t("update_checking"))
-        Updater.check(this) { r ->
-            if (isFinishing || isDestroyed) return@check
-            when (r) {
-                is Updater.Result.Available -> Updater.offer(this, r.release)
-                is Updater.Result.UpToDate -> toast(t("update_up_to_date", r.name))
-                is Updater.Result.Failed -> toast(r.message)
-            }
-        }
-    }
-
-    private fun download(r: ExtensionCatalog, e: ExtensionCatalog.Entry) {
-        if (busy) return
-        stage(e.name) { app, job ->
-            val s = Extensions.store(app).stage(ExtensionRepos.download(e) { job.cancelled }, EmmetSnippets.load(app), trusted = e.official && ExtensionRepos.trusted(app, r.address) == ExtensionCert.OFFICIAL)
-            val m = s.content.manifest
-            // plik musi być tym rozszerzeniem i tą wersją, które pokazała lista
-            if (m.id != e.id || e.version.isNotEmpty() && ExtensionManifest.compareVersions(m.version, e.version) != 0) {
-                s.dir.deleteRecursively()
-                throw ExtensionError("mismatch", detail = m.name + "  " + m.version + " · " + m.author)
-            }
-            s
-        }
-    }
-
-    // --- kroki instalacji --------------------------------------------------------------------------------------
 
     private fun closeDialog() { dialog?.dismiss(); dialog = null }
     private fun cancelInstall() = InstallSession.drop(applicationContext)

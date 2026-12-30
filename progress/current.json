@@ -46,10 +46,5 @@
     "desc": "HELP-LOOK: Pomoc wygląda jak ustawienia: karty, nagłówki i pasek ze strzałką; AssetPages dopisuje do style.css kolory aplikacji i systemu, wielkość tekstu jak w systemie; bez przepisywania na Kotlina",
     "done": true,
     "source": "owner 2026-12-30"
-  },
-  "step_10": {
-    "desc": "EXT-GROUP: zainstalowane rozszerzenia tylko w Rozszerzeniach (grupy według rodzaju, aktualizacje na górze, przycisk „i” otwiera okno jak w przeglądarce, z aktualizacją i usuwaniem); przeglądarka pokazuje tylko niezainstalowane",
-    "done": true,
-    "source": "owner 2026-12-30"
   }
 }

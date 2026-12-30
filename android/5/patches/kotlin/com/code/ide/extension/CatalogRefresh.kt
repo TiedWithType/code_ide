@@ -6,7 +6,6 @@ import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.app.Activity
 import android.graphics.drawable.RotateDrawable
-import android.os.SystemClock
 import android.view.Menu
 import android.view.MenuItem
 import android.view.animation.LinearInterpolator
@@ -43,20 +42,9 @@ internal class CatalogRefresh(private val a: Activity, private val changed: () -
         changed()
         ExtensionRepos.refresh(a, ExtensionRepos.enabled(a)) {
             running = false; errors = it
-            if (it.isEmpty()) last = SystemClock.elapsedRealtime()
             if (!a.isFinishing && !a.isDestroyed) changed()
         }
     }
 
-    /** Lista zainstalowanych i szczegóły: spisy sprzed chwili wystarczą. */
-    fun startIfOld() {
-        if (!ExtensionRepos.refreshing && (last == 0L || SystemClock.elapsedRealtime() - last > FRESH_MS)) start()
-    }
-
     fun stop() = spin.cancel()
-
-    private companion object {
-        const val FRESH_MS = 10 * 60_000L
-        var last = 0L
-    }
 }
