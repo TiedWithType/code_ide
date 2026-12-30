@@ -22,7 +22,7 @@ object ReadOnlyGuard {
         val doc = activity.compatDocument() as? Document
         val readOnly = Prefs.of(activity).getBoolean("readOnly", false)
         val locked = doc?.isLocked() == true
-        editor.setEditable(!readOnly && !locked)
+        editor.writable = !readOnly && !locked
         if (locked && told.add(doc!!)) {
             Notice.show(activity, AppUi.text(activity, "doc_legacy_read_only", doc.getName(),
                 doc.getHumanEncoding()))

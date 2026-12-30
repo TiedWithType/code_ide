@@ -31,12 +31,13 @@ val CLASSES = arrayOf(
     "com.code.ide.fs.implementation.FileSystem\$INIT",
     "com.code.ide.document.Change", "com.code.ide.document.Change\$ChangeType",
     "com.code.ide.document.Encoding", "com.code.ide.document.Encoding\$BOM",
-    "com.code.ide.document.SyntaxHighlightSpan", "com.code.ide.document.Document",
+    "com.code.ide.document.Document",
     "com.code.ide.storage.SafFileSystem", "com.code.ide.storage.SafFile", "com.code.ide.storage.SafFolder",
     "com.code.ide.storage.AppStorageFileSystem",
 )
 /** Pola usunięte świadomie: typ prosty, bez znaczenia dla stanu – brakujące = domyślne, nadmiarowe Java pomija (próba zapisu i odczytu niżej). */
-val REMOVED = mapOf("com.code.ide.fs.implementation.FileSystem" to setOf("mInitializationCanceled:Z"))   // 3.4.0 TIDY2
+val REMOVED = mapOf("com.code.ide.fs.implementation.FileSystem" to setOf("mInitializationCanceled:Z"),   // 3.4.0 TIDY2
+    "com.code.ide.document.Document" to setOf("clearNext:Z", "lastSHLineEnd:I", "lastSHLineStart:I"))   // 5: kolorowanie dawnego pola
 var checks = 0
 var errors = 0
 

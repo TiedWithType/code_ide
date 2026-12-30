@@ -15,11 +15,11 @@ class CodeKeys(private val v: CodeView) {
 
     fun down(code: Int, e: KeyEvent): Boolean {
         val ctrl = e.isCtrlPressed; val shift = e.isShiftPressed
-        val o = v.selEnd; val some = v.selStart != o && !shift
+        val o = v.selectionEnd; val some = v.selectionStart != o && !shift
         val kept = goal; goal = -1f
         val to = when (code) {
-            KeyEvent.KEYCODE_DPAD_LEFT -> if (ctrl) word(o, false) else if (some) minOf(v.selStart, o) else step(o, false)
-            KeyEvent.KEYCODE_DPAD_RIGHT -> if (ctrl) word(o, true) else if (some) maxOf(v.selStart, o) else step(o, true)
+            KeyEvent.KEYCODE_DPAD_LEFT -> if (ctrl) word(o, false) else if (some) minOf(v.selectionStart, o) else step(o, false)
+            KeyEvent.KEYCODE_DPAD_RIGHT -> if (ctrl) word(o, true) else if (some) maxOf(v.selectionStart, o) else step(o, true)
             KeyEvent.KEYCODE_DPAD_UP -> vertical(o, -1, kept)
             KeyEvent.KEYCODE_DPAD_DOWN -> vertical(o, 1, kept)
             KeyEvent.KEYCODE_PAGE_UP -> vertical(o, -v.page(), kept)
@@ -28,7 +28,7 @@ class CodeKeys(private val v: CodeView) {
             KeyEvent.KEYCODE_MOVE_END -> if (ctrl) v.text.length else v.rowEnd(v.at(o))
             else -> -1
         }
-        if (to >= 0) { v.select(if (shift) v.selStart else to, to); return true }
+        if (to >= 0) { v.select(if (shift) v.selectionStart else to, to); return true }
         if (ctrl && !e.isAltPressed) when (code) {   // Ctrl+Alt = AltGr: znaki narodowe
             KeyEvent.KEYCODE_A -> return v.command(android.R.id.selectAll)
             KeyEvent.KEYCODE_C, KeyEvent.KEYCODE_INSERT -> return v.command(android.R.id.copy)

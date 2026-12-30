@@ -2,8 +2,6 @@
 // Serialized inside tabs.dat (open tabs): class names, field names/types and serialVersionUID unchanged.
 package com.code.ide.document
 
-import android.text.TextPaint
-import android.text.style.CharacterStyle
 import java.io.Serializable
 import java.util.Vector
 
@@ -96,15 +94,5 @@ object UndoBudget {
         while (total > limit && (undo.isNotEmpty() || redo.isNotEmpty())) {
             total -= cost((if (undo.isNotEmpty()) undo else redo).removeAt(0))
         }
-    }
-}
-
-class SyntaxHighlightSpan(@JvmField var mColor: Int) : CharacterStyle(), Serializable {
-    override fun updateDrawState(tp: TextPaint) {
-        tp.color = mColor
-    }
-
-    companion object {
-        private const val serialVersionUID = 218554000863866749L
     }
 }

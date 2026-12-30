@@ -188,7 +188,6 @@ class Preferences : Screen() {
         switch("lines", "lineNumbers", true, "pref_line_numbers", "pref_show_line_numbers", "pref_hide_line_numbers")
         switch("code", "syntaxHighlight", true, "pref_syntax_highlighting", "pref_syntax_highlighting_active",
             "pref_syntax_highlighting_inactive")
-        switch("code", EditorController.NEW, true, "pref_new_editor", "pref_new_editor_active", "pref_new_editor_inactive")
         switch("wrap", "lineWrap", true, "pref_line_wrap", "pref_line_wrap_active", "pref_line_wrap_inactive")
         number(EditorToolbar.SHOWN, EditorToolbar.SHOWN_DEFAULT, "pref_tabs", "pref_tabs", digits = 2, icon = "outline", note = t("pref_tabs_summary"))
         header("pref_group_writing")
@@ -219,7 +218,6 @@ class Preferences : Screen() {
         switch("save", SaveTidy.PREF, false, "pref_save_tidy", "pref_save_tidy_note", "pref_save_tidy_note")
         header("pref_group_limits")
         number("undoLevel", "100", "pref_undo_level", "pref_undo_level", icon = "undo", note = t("pref_undo_level_summary"))
-        number("highlightSize", "50", "pref_highlight_size", "pref_highlight_size", icon = "speed", note = t("pref_highlight_size_summary"))
     }
 
     /** Narzędzia z włączonych rozszerzeń: kiedy działają, a pod każdym jego ustawienia z manifestu. */

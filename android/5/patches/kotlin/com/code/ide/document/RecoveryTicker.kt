@@ -9,7 +9,7 @@ import java.util.WeakHashMap
 /** Co 15 s zapisuje punkt kontrolny sesji, jeśli tekst się zmienił. */
 class RecoveryTicker private constructor(
     private val activity: Activity,
-    private val editor: CodeField,
+    private val editor: CodeView,
     private val save: Runnable,
 ) : TextWatcher, Runnable {
     private val handler = com.code.ide.ui.Ui.main
@@ -33,7 +33,7 @@ class RecoveryTicker private constructor(
         private val active = WeakHashMap<Activity, RecoveryTicker>()
 
         @JvmStatic
-        fun start(activity: Activity, editor: CodeField?, save: Runnable) {
+        fun start(activity: Activity, editor: CodeView?, save: Runnable) {
             stop(activity)
             if (editor == null) return
             val ticker = RecoveryTicker(activity, editor, save)

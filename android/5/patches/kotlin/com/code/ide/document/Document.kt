@@ -3,11 +3,8 @@
 package com.code.ide.document
 
 import com.code.ide.preview.ContentPreview
-import com.code.ide.util.AppLog
 
 import android.content.Context
-import android.text.Spannable
-import android.widget.EditText
 import com.code.ide.document.Encoding.BOM
 import com.code.ide.editor.Words
 import com.code.ide.fs.implementation.FSFile
@@ -16,13 +13,8 @@ import com.code.ide.theme.Theme
 import com.code.ide.ui.AppText
 import com.code.ide.document.DocumentStreamWriter
 import com.code.ide.document.LargeFileGuard
-import com.code.ide.compat.LineIndex
 import com.code.ide.compat.PieceTable
 import com.code.ide.textops.WordCount
-import com.code.ide.syntax.HighlightLines
-import com.code.ide.syntax.HighlightSink
-import com.code.ide.syntax.Highlighter
-import com.code.ide.syntax.LineContextCache
 import com.code.ide.syntax.Mode
 import com.code.ide.syntax.ModeProvider
 import com.code.ide.syntax.ParserRuleSet
@@ -39,17 +31,10 @@ import java.io.Serializable
 import java.util.Vector
 
 class Document private constructor() : Serializable {
-    // context at the start of each line (1.0.0: ArrayList<LineContext>); transient, not part of the saved state
-    @Transient private var baseToken: LineContextCache? = null
     private var bom: BOM = BOM.NONE
     @JvmField protected var changed = false
-    private var clearNext = false
     @JvmField protected var encodingHumanName: String? = null
     @JvmField protected var encodingJavaName: String? = null
-    @Transient private var indexedText: CharSequence? = null
-    private var lastSHLineEnd = 0
-    private var lastSHLineStart = 0
-    @Transient private var lineIndex: LineIndex? = null
     private var mFile: FSFile? = null
     @Transient private var mMode: Mode? = null
     @Transient private var mTokenMarker: TokenMarker? = null
@@ -91,7 +76,7 @@ class Document private constructor() : Serializable {
     fun resetSyntax(manual: Boolean) {
         if (manual) forcedMode = null
         autoGenPlus1 = 0
-        mMode = null; mTokenMarker = null; predictedAt = -1; predictable = true; clearNext = true
+        mMode = null; mTokenMarker = null; predictedAt = -1; predictable = true
     }
     fun getName(): String = mFile?.getName() ?: AppText.untitled()
     fun getPath(): String? = mFile?.getPath()
@@ -142,8 +127,6 @@ class Document private constructor() : Serializable {
             read(DocumentIo.legacyEncoding(java.util.Locale.getDefault().language), false)
         }
         lineBreak = breaks.dominant()
-        lineIndex = null
-        indexedText = null
         undo.clear()   // pozycje zmian dotyczą poprzedniej treści
         redo.clear()
         changed = false
@@ -187,8 +170,6 @@ class Document private constructor() : Serializable {
 
     fun setText(value: CharSequence) {
         text = PieceTable.of(value)
-        lineIndex = null
-        indexedText = null
     }
 
     fun changed(): Boolean = changed
@@ -232,8 +213,6 @@ class Document private constructor() : Serializable {
         }
         selectionStart = caret
         selectionEnd = caret
-        lineIndex = null
-        indexedText = null
         return done
     }
 
@@ -255,8 +234,6 @@ class Document private constructor() : Serializable {
         }
         selectionEnd = caret
         selectionStart = caret
-        lineIndex = null
-        indexedText = null
         return done
     }
 
@@ -266,36 +243,13 @@ class Document private constructor() : Serializable {
         text.replace(start, end - start, value)
         undo.addElement(change)
         redo.clear()
-        lineIndex = null
-        indexedText = null
         changed = true
     }
 
     /** Zmiana już zrobiona w edytorze; napisy są wspólne z historią i buforem, bo przy dużym pliku kopia to dziesiątki MB. */
     fun textChanged(start: Int, removed: String, added: String) {
         text.replace(start, removed.length, added)
-        lineIndex = null
-        indexedText = null
         record(Change(start, removed, added))
-    }
-
-    /** Editor text changed at [start]: [before] chars replaced by [count] chars of [s]. */
-    fun textChanged(s: CharSequence, start: Int, before: Int, count: Int) {
-        try {
-            val edit = text.applyEdit(s, start, before, count) ?: return
-            val index = lineIndex
-            if (index != null) {
-                val lines = index.count()
-                val updated = index.updated(s, start, before, s.subSequence(start, start + count))
-                lineIndex = updated
-                indexedText = s
-                if (lines != updated.count()) clearBaseTokens()
-            }
-            record(Change(start, edit[0], edit[1]))
-        } catch (e: Exception) {
-            lineIndex = null
-            indexedText = null
-        }
     }
 
     private fun record(change: Change) {
@@ -336,7 +290,6 @@ class Document private constructor() : Serializable {
         forcedMode = if (mMode != null) modeName else null
         autoGenPlus1 = 0
         predictable = false   // wybór użytkownika: bez zgadywania z treści
-        clearNext = true
     }
 
     /**
@@ -363,7 +316,7 @@ class Document private constructor() : Serializable {
     private fun updateTokenMarker(context: Context) {
         if (autoGenPlus1 != 0 && autoGenPlus1 - 1 != ModeProvider.instance.generation) {
             // zmieniła się lista trybów (np. zaimportowano tryb własny dla *.pcss): tryb dobrany automatycznie – od nowa
-            autoGenPlus1 = 0; mTokenMarker = null; mMode = null; predictedAt = -1; predictable = true; clearNext = true
+            autoGenPlus1 = 0; mTokenMarker = null; mMode = null; predictedAt = -1; predictable = true
         }
         val used = mMode
         if (used != null && ModeProvider.instance.getMode(used.getName()) !== used) resetSyntax(false)   // tryb z rozszerzenia usunięty, wyłączony albo zaktualizowany
@@ -400,7 +353,7 @@ class Document private constructor() : Serializable {
         if (!predictable || kotlin.math.abs(text.length - predictedAt) < PREDICT_STEP) return
         predictedAt = text.length
         val g = guess() ?: return   // brak pewnego wyniku: zostaje obecny tryb
-        if (g !== mMode) { setMode(g, context); clearNext = true }
+        if (g !== mMode) { setMode(g, context) }
     }
 
     private fun setMode(mode: Mode?, context: Context) {
@@ -412,73 +365,17 @@ class Document private constructor() : Serializable {
     fun tokenMarker(context: Context): TokenMarker? { updateTokenMarker(context); return mTokenMarker }
 
     /** Reguły składni w miejscu [offset] pola [text] (ta sama treść co dokument; [known] = kontekst na początku linii znany edytorowi) – słowa kluczowe do podpowiedzi. */
-    fun rulesAt(offset: Int, text: CharSequence, context: Context, known: ((Int) -> TokenMarker.LineContext?)? = null): ParserRuleSet? = try {
+    fun rulesAt(offset: Int, text: CharSequence, context: Context, known: (Int) -> TokenMarker.LineContext?): ParserRuleSet? = try {
         if (mTokenMarker == null) updateTokenMarker(context)   // kolorowanie wyłączone
         mTokenMarker?.let { marker ->
             var from = offset
             while (from > 0 && text[from - 1] != '\n') from--
             var to = offset
             while (to < text.length && text[to] != '\n') to++
-            val index = lineIndex?.takeIf { it.textLength() == text.length }
-            val state = if (from > 0 && known != null) known(from) else if (from == 0 || index == null) null else baseToken?.get(index.lineForOffset(from))
+            val state = if (from > 0) known(from) else null
             Words.rulesAt(marker, state, Segment().also { it.set(text, from, to - from) }, offset - from)
         }
     } catch (e: Exception) { null } catch (e: StackOverflowError) { null }
-
-    private fun contexts(): LineContextCache = baseToken ?: LineContextCache().also { baseToken = it }
-
-    fun clearBaseTokens() {
-        baseToken?.clear()
-    }
-
-    fun clearSyntaxHighlighting(spannable: Spannable, start: Int, end: Int) {
-        for (span in spannable.getSpans(start, end, SyntaxHighlightSpan::class.java)) spannable.removeSpan(span)
-    }
-
-    fun clearSyntaxHighlighting(editor: EditText) {
-        clearSyntaxHighlighting(editor.text, 0, editor.text.length)   // AUD2-6: bez kopii PieceTable
-        clearBaseTokens()
-    }
-
-    /**
-     * Highlights lines [lstart]..[lend] of [editor]; with [change] the edited range [start]..[end] is re-marked
-     * (see Highlighter). Called on the UI thread by CodeActivity's highlighting runnable.
-     */
-    fun syntaxHighlight(editor: EditText, theme: Theme, start: Int, end: Int, lstart: Int, lend: Int, change: Boolean, context: Context) {
-        try {
-            updateTokenMarker(context)
-            val marker = mTokenMarker
-            if (clearNext) {   // zmiana trybu (wybór, PredictContext): stare kolory znikają z całego tekstu
-                clearSyntaxHighlighting(editor)
-                clearNext = false
-                lastSHLineStart = -1; lastSHLineEnd = -1   // przebieg od pierwszej linii (konteksty od nowa)
-            }
-            if (marker == null) return
-            val spannable = editor.text
-            var index = lineIndex
-            if (indexedText !== spannable || index == null || spannable.length != index.textLength()) {
-                index = LineIndex.of(spannable)
-                lineIndex = index
-                indexedText = spannable
-            }
-            val lines = index!!
-            Highlighter.run(marker, spannable, object : HighlightLines {
-                override fun count() = lines.count()
-                override fun start(line: Int) = lines.start(line)
-                override fun length(line: Int) = lines.length(line)
-                override fun lineForOffset(offset: Int) = lines.lineForOffset(offset)
-            }, contexts(), object : HighlightSink {
-                override fun clear(from: Int, to: Int) = clearSyntaxHighlighting(spannable, from, to)
-                override fun span(color: Int, from: Int, to: Int) =
-                    spannable.setSpan(SyntaxHighlightSpan(color), from, to, Spannable.SPAN_EXCLUSIVE_INCLUSIVE)
-            }, { id -> theme.getStyleForToken(id)?.getForeground() },
-                start, end, lstart, lend, change, lastSHLineStart, lastSHLineEnd)
-        } catch (e: Error) {
-            AppLog.e("CodeIDE", "", e)
-        }
-        lastSHLineStart = lstart
-        lastSHLineEnd = lend
-    }
 
     companion object {
         private const val PREDICT_STEP = 16

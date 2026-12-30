@@ -4,10 +4,9 @@ import com.code.ide.CodeActivity
 
 import com.code.ide.document.Document
 import com.code.ide.emmet.EmmetBridge
-import com.code.ide.ui.Gutter
 
 /**
- * Bieżący dokument i stan zależny od niego (liczba linii, cofnij/ponów, zapis). Zmiany stanu przycisków cofnij/ponów/zapisz odświeżają pasek narzędzi tylko przy zmianie wartości.
+ * Bieżący dokument i stan zależny od niego (cofnij/ponów, zapis). Zmiany stanu przycisków cofnij/ponów/zapisz odświeżają pasek narzędzi tylko przy zmianie wartości.
  */
 object EditorDocs {
     /** Przełącza na kartę [index]; [keep]: zapamiętuje zaznaczenie i przewinięcie opuszczanego dokumentu. */
@@ -19,7 +18,7 @@ object EditorDocs {
                 remember(a, d)
             }
             a.currentDocument = index
-            EditorLoad.update(a, true)
+            EditorController.update(a, true)
             EditorToolbar.update(a)
             FileActions.verifyChanges(a)
         }
@@ -30,14 +29,6 @@ object EditorDocs {
         d.setSelection(a.textEditor.selectionStart, a.textEditor.selectionEnd)
         val (x, y) = a.textEditor.scrollState()
         d.setScrollPosition(x, y)
-    }
-
-    /** Numery linii: w trybie rysowanym (pole updateLineCount) odświeża Gutter, inaczej przelicza szerokość przy zmianie liczby cyfr. */
-    @JvmStatic fun lineCount(a: CodeActivity) {
-        if (a.updateLineCount) { Gutter.refresh(a); return }
-        val n = (a.textEditor as? ObservableEditText ?: return).lineCount
-        if (a.previousLineCount.toString().length != n.toString().length) a.editorHorizontalLayout?.requestLayout()
-        a.previousLineCount = n
     }
 
     @JvmStatic fun undoRedo(a: CodeActivity): Unit = synchronized(a) {

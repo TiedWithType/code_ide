@@ -172,7 +172,7 @@ object LineComments {
     }
 
     @JvmStatic
-    fun toggle(activity: Activity, editor: CodeField?, syntax: String?) {
+    fun toggle(activity: Activity, editor: CodeView?, syntax: String?) {
         if (editor == null || !LineActions.writable(editor)) return
         val text = editor.text
         val s = editor.selectionStart
@@ -185,12 +185,12 @@ object LineComments {
             if (t == null || !t.usable) Notice.show(activity, AppUi.text(activity, "comment_unsupported"))
             return
         }
-        editor.beginBatchEdit()
+        editor.begin()
         try {
             text.replace(edit.start, edit.end, edit.text)
             editor.setSelection(edit.selStart.coerceIn(0, text.length), edit.selEnd.coerceIn(0, text.length))
         } finally {
-            editor.endBatchEdit()
+            editor.end()
         }
     }
 }

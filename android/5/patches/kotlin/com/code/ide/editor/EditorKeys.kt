@@ -47,11 +47,11 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
     }
 
     private fun handle(v: View, keyCode: Int, e: KeyEvent): Boolean {
-        val field = v as? CodeField ?: return false
+        val field = v as? CodeView ?: return false
         if (field !== editor) return false
         if (keyCode == KeyEvent.KEYCODE_SHIFT_LEFT || keyCode == KeyEvent.KEYCODE_SHIFT_RIGHT) shiftHeld = e.action == KeyEvent.ACTION_DOWN
         if (EditorAssist.key(field, e)) return true
-        if (EmmetFields.key(field.view, keyCode, e)) return true
+        if (EmmetFields.key(field, keyCode, e)) return true
         if (prefs.getBoolean("volumeUpAsCtrl", false) && keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
             if (e.action == KeyEvent.ACTION_DOWN) volumeCtrl = true
             if (e.action == KeyEvent.ACTION_UP) volumeCtrl = false
@@ -63,7 +63,6 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
             code = KeyEvent.KEYCODE_TAB
         }
         if (EditorAssist.listKey(field, code, e, !ctrl(e) && e.hasNoModifiers())) return true   // lista podpowiedzi: Tab, strzałki, Esc
-        editor.setArrowKeyPressed(code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN)
         if (e.isAltPressed && !ctrl(e)) return false
         val up = e.action == KeyEvent.ACTION_UP
         if (!up && (code == KeyEvent.KEYCODE_TAB || code == KeyEvent.KEYCODE_ENTER)) return true
@@ -113,7 +112,7 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
             KeyEvent.KEYCODE_A -> android.R.id.selectAll
             else -> 0
         } else 0
-        if (clip != 0) return done(up) { runCatching { editor.onTextContextMenuItem(clip) } }
+        if (clip != 0) return done(up) { runCatching { editor.command(clip) } }
         return false
     }
 
@@ -145,12 +144,12 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
 
     private fun deleteLine() {
         val (start, end) = lineBounds().let { it[0] to it[1] }
-        editor.editableText.delete(if (start > 0) start - 1 else start, end)
+        editor.text.delete(if (start > 0) start - 1 else start, end)
     }
 
     private fun duplicateLine() {
         val (start, end) = lineBounds().let { it[0] to it[1] }
-        editor.editableText.insert(end, "\n" + editor.text.subSequence(start, end))
+        editor.text.insert(end, "\n" + editor.text.subSequence(start, end))
     }
 
     private fun lineStart(extend: Boolean) {
@@ -180,9 +179,9 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
 
     private fun clipboard(action: Int) {
         when (action) {
-            android.R.id.copy -> if (editor.selectionStart != editor.selectionEnd) editor.onTextContextMenuItem(action)
-            android.R.id.cut -> if (editor.isEditable() && editor.selectionStart != editor.selectionEnd) editor.onTextContextMenuItem(action)
-            android.R.id.paste -> if (editor.isEditable()) editor.onTextContextMenuItem(action)
+            android.R.id.copy -> if (editor.selectionStart != editor.selectionEnd) editor.command(action)
+            android.R.id.cut -> if (editor.writable && editor.selectionStart != editor.selectionEnd) editor.command(action)
+            android.R.id.paste -> if (editor.writable) editor.command(action)
             android.R.id.selectAll -> editor.selectAll()
         }
     }
@@ -214,12 +213,12 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
          * Z trzymanym modyfikatorem idzie jako zdarzenie klawisza, czyli zwykły skrót.
          */
         @JvmStatic
-        fun tabText(editor: CodeField): Boolean {
+        fun tabText(editor: CodeView): Boolean {
             val meta = tabMeta(volumeCtrl, shiftHeld)
             if (meta == 0) return false
             val now = SystemClock.uptimeMillis()
             for (action in intArrayOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP))
-                editor.view.dispatchKeyEvent(KeyEvent(now, now, action, KeyEvent.KEYCODE_TAB, 0, meta))
+                editor.dispatchKeyEvent(KeyEvent(now, now, action, KeyEvent.KEYCODE_TAB, 0, meta))
             return true
         }
 

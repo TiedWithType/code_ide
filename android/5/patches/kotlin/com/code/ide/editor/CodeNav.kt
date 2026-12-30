@@ -78,8 +78,8 @@ object CodeNav {
         val editor = a.textEditor
         val text = editor.text.toString()
         // kolumna i wiersz, a nie pozycja: plik na dysku może mieć inne końce linii
-        val line = editor.lineIndex().let { l -> (0 until l.count()).last { l.start(it) <= word.first } }
-        val here = Place(s.doc.getFile()!!, line, word.first - editor.lineIndex().start(line), word.last + 1 - word.first)
+        val line = editor.index.let { l -> (0 until l.count()).last { l.start(it) <= word.first } }
+        val here = Place(s.doc.getFile()!!, line, word.first - editor.index.start(line), word.last + 1 - word.first)
         ask(a, s, "definition", text, word.first) { o ->
             val found = o.getJSONArray("found")
             val all = (0 until found.length()).map { found.getJSONObject(it) }.map { f ->

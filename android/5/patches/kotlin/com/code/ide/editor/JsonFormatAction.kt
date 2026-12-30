@@ -18,7 +18,7 @@ object JsonFormatAction {
     fun show(a: CodeActivity) {
         if (a.isFinishing) return
         val editor = a.textEditor
-        if (!editor.isEditable()) {
+        if (!editor.writable) {
             Notice.show(a, AppUi.text(a, "format_json_read_only"))
             return
         }

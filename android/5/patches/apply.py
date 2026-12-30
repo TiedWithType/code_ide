@@ -387,12 +387,26 @@ def launcher_icon(R):
     wr(colors, text)
 
 
+def code_view(R):
+    """CODEVIEW: edytor sam przewija i rysuje numery linii, więc zastępuje w układzie dawne pole z przewijaniem i numerami."""
+    f = R/'res/layout/main_window.xml'
+    text, n = re.subn(r'<com\.code\.ide\.editor\.ObservableScrollView\b.*</com\.code\.ide\.editor\.ObservableScrollView>',
+        '<com.code.ide.editor.CodeView android:id="@id/textEditor" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />', rd(f), flags=re.S)
+    assert n == 1, 'main_window: pole edytora'
+    wr(f, text)
+    ids = R/'res/values/ids.xml'
+    text, n = re.subn(r'\s*<(?:id|item type="id") name="(?:scrollview|editorInnerLayout|lineNumbers|lineDivider|editorHorizontalLayout)" />', '', rd(ids))
+    assert n == 5, f'identyfikatory dawnego pola: {n}'
+    wr(ids, text)
+
+
 def main(root, patch):
     R, P = pathlib.Path(root), pathlib.Path(patch)
     repo = P.resolve().parents[2]
     print(f'Code IDE {VERSION} (kod {version_code(VERSION)}) z {PREV}')
     check_config()
     launcher_icon(R)
+    code_view(R)
     icons_pack(R, repo)
     check_resources(R)
     texts_pack(R, P)

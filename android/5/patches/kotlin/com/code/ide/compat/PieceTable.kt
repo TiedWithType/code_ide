@@ -189,8 +189,6 @@ class PieceTable : CharSequence, Serializable {
         }
     }
 
-    private fun regionEquals(pos: Int, s: String): Boolean = s == substring(pos, s.length + pos)
-
     // ------------------------------------------------------------ compaction
 
     /** Starts a background compaction (original + added -> one chunked original). */
@@ -236,33 +234,6 @@ class PieceTable : CharSequence, Serializable {
     }
 
     // ------------------------------------------------------------- mutation
-
-    /**
-     * Applies an edit already present in [newText] (same text after the edit) at [start] with
-     * [before] chars removed and [after] inserted. Returns {removed, inserted}, or null when the
-     * table had to be reset to [newText] because the edit did not reproduce it.
-     */
-    @Synchronized
-    fun applyEdit(newText: CharSequence?, start: Int, before: Int, after: Int): Array<String>? {
-        if (newText != null && start >= 0 && before >= 0 && after >= 0 &&
-            start + before <= total && start + after <= newText.length
-        ) {
-            val end = start + before
-            val removed = substring(start, end)
-            val inserted = newText.subSequence(start, start + after).toString()
-            try {
-                replace(start, before, inserted)
-                if (total == newText.length && regionEquals(start, inserted)) {
-                    return arrayOf(removed, inserted)
-                }
-            } catch (e: RuntimeException) {
-                // fall through to the full reset
-            }
-            set(newText)
-            return null
-        }
-        throw IndexOutOfBoundsException("edit $start, before=$before, after=$after")
-    }
 
     @Synchronized
     fun replace(start: Int, count: Int, text: CharSequence?) {

@@ -101,11 +101,11 @@ object TagPairs {
 }
 
 /** Obserwator edytora: edycja nazwy tagu kopiowana do nazwy tagu do pary (sesja jak pole lustrzane). */
-class TagRename private constructor(activity: Activity, editor: CodeField) : TextWatcher {
+class TagRename private constructor(activity: Activity, editor: CodeView) : TextWatcher {
     // AUD4: słabe odwołania – wartość WeakHashMap nie może trzymać klucza (edytora), inaczej wpis nigdy nie znika
     private val activityRef = java.lang.ref.WeakReference(activity)
     private val editorRef = java.lang.ref.WeakReference(editor)
-    private val editor: CodeField get() = editorRef.get() ?: throw IllegalStateException("editor")
+    private val editor: CodeView get() = editorRef.get() ?: throw IllegalStateException("editor")
     private var ranges: FieldRanges? = null
     private var syncing = false
     private var pending = false
@@ -148,7 +148,7 @@ class TagRename private constructor(activity: Activity, editor: CodeField) : Tex
         } catch (_: Exception) {
             at = -1
         }
-        editor.setMirrorCaret(at)
+        editor.mirror = at
     }
 
     override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
@@ -207,17 +207,17 @@ class TagRename private constructor(activity: Activity, editor: CodeField) : Tex
     }
 
     companion object {
-        private val watchers = java.util.WeakHashMap<CodeField, TagRename>()
+        private val watchers = java.util.WeakHashMap<CodeView, TagRename>()
         private const val MIRROR_DELAY = 100L
         private const val MIRROR_MAX = 400_000
         private const val MIRROR_NOW = 100_000
 
-        /** TAG2: kursor edytora się przesunął – odśwież drugi kursor (wywołuje [ObservableEditText]). */
+        /** TAG2: kursor edytora się przesunął – odśwież drugi kursor (wywołuje [CodeView]). */
         @JvmStatic
-        fun moved(editor: CodeField) { watchers[editor]?.moved() }
+        fun moved(editor: CodeView) { watchers[editor]?.moved() }
 
         @JvmStatic
-        fun start(activity: Activity, editor: CodeField) {
+        fun start(activity: Activity, editor: CodeView) {
             if (watchers[editor] != null) return
             val w = TagRename(activity, editor)
             watchers[editor] = w
@@ -225,12 +225,12 @@ class TagRename private constructor(activity: Activity, editor: CodeField) : Tex
         }
 
         @JvmStatic
-        fun stop(editor: CodeField) {
+        fun stop(editor: CodeView) {
             watchers.remove(editor)?.let {
                 editor.removeTextChangedListener(it)
                 editor.removeCallbacks(it.refresh)
                 it.setRanges(null)
-                editor.setMirrorCaret(-1)
+                editor.mirror = -1
             }
         }
     }

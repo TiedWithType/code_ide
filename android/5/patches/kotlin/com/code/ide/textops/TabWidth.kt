@@ -38,7 +38,7 @@ object TabWidth {
     }
 
     /** Wymusza ponowne ułożenie tekstu (zmiana flag farby w tę i z powrotem). */
-    @JvmStatic fun reflow(view: TextView) {
+    private fun reflow(view: TextView) {
         view.paintFlags = view.paintFlags + 1
         view.paintFlags = view.paintFlags - 1
     }

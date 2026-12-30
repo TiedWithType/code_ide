@@ -70,7 +70,7 @@ object FormatAction {
                 error == "changed" -> Notice.show(a, t("format_changed"), group = GROUP)
                 result == null -> Notice.show(a, failure(a, tool.name, error), group = GROUP)
                 result.text == null && result.start >= 0 && result.code == "syntax" ->
-                    Notice.show(a, result.message, t("format_syntax", editor.lineIndex().lineForOffset(result.start) + 1), t("base_syntax_show"), group = GROUP) {
+                    Notice.show(a, result.message, t("format_syntax", editor.index.lineForOffset(result.start) + 1), t("base_syntax_show"), group = GROUP) {
                         if (document(a) === d) EditorProblems.jump(a, result.start)
                     }
                 result.text == null -> Notice.show(a, message(a, tool, result), t("format_failed"), group = GROUP)

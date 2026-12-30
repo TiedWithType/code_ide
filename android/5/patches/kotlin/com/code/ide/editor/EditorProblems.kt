@@ -1,9 +1,6 @@
 package com.code.ide.editor
 
 import android.content.res.Configuration
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
@@ -19,7 +16,6 @@ import com.code.ide.tools.ToolHost
 import com.code.ide.tools.Tools
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.BottomSheet
-import com.code.ide.ui.Gutter
 import com.code.ide.ui.ListRows
 import com.code.ide.ui.Notice
 import com.code.ide.ui.Ui
@@ -28,7 +24,7 @@ import org.json.JSONObject
 import java.lang.ref.WeakReference
 
 /**
- * Sprawdzanie bieżącego pliku narzędziami z rozszerzeń: podkreślenia w tekście, tło numerów linii ([Gutter]), pasek pod edytorem i lista.
+ * Sprawdzanie bieżącego pliku narzędziami z rozszerzeń: podkreślenia w tekście, tło numerów linii, pasek pod edytorem i lista.
  * Biegnie po przerwie w pisaniu; wynik dla starszego tekstu przepada, a pokazane zakresy przesuwają się z tekstem.
  */
 class EditorProblems(private val a: CodeActivity) {
@@ -49,7 +45,7 @@ class EditorProblems(private val a: CodeActivity) {
     /** Czy dla bieżącego pliku jest włączone narzędzie. */
     fun available(): Boolean = a.compatDocument()?.let { Tools.checkers(a, Tools.language(it, a)).isNotEmpty() } == true
 
-    private fun line(offset: Int) = a.textEditor.lineIndex().lineForOffset(offset)
+    private fun line(offset: Int) = a.textEditor.index.lineForOffset(offset)
 
     /** Nowa treść pola: inny dokument albo powrót do edytora (mogły się zmienić ustawienia). */
     fun reset() {
@@ -156,52 +152,8 @@ class EditorProblems(private val a: CodeActivity) {
     private fun show(new: List<Problem>) {
         val was = list
         list = new
-        if (was.isNotEmpty() || new.isNotEmpty()) { a.textEditor.showProblems(new); Gutter.refresh(a) }
+        if (was.isNotEmpty() || new.isNotEmpty()) a.textEditor.showProblems(new)
         updateBar()
-    }
-
-    // --- edytor i numery linii -----------------------------------------------------------------------------------
-
-    private val wave = Path()
-    private val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-
-    /** Faliste podkreślenia widocznych wierszy; [canvas] jak w onDraw pola. */
-    fun draw(canvas: Canvas) {
-        if (list.isEmpty()) return
-        val editor = a.textEditor as? ObservableEditText ?: return
-        val layout = editor.layout ?: return
-        val clip = canvas.clipBounds
-        val top = editor.extendedPaddingTop; val left = editor.compoundPaddingLeft
-        val firstRow = layout.getLineForVertical(maxOf(0, clip.top - top)); val lastRow = layout.getLineForVertical(maxOf(0, clip.bottom - top))
-        val from = layout.getLineStart(firstRow); val to = layout.getLineEnd(lastRow)
-        val step = Ui.dp(a, 2).toFloat()
-        pen.strokeWidth = step * 0.65f
-        // ostrzeżenia pod błędami
-        for (error in listOf(false, true)) for (p in list) {
-            if (p.error != error || p.end < from || p.start > to || p.end > editor.length()) continue
-            pen.color = color(p.error)
-            wave.rewind()
-            for (row in layout.getLineForOffset(maxOf(p.start, from))..layout.getLineForOffset(minOf(p.end, to))) {
-                val s = maxOf(p.start, layout.getLineStart(row)); val e = minOf(p.end, layout.getLineVisibleEnd(row))
-                if (e < s || e == s && p.end > p.start) continue
-                val x1 = layout.getPrimaryHorizontal(s)
-                // koniec na granicy zawiniętego wiersza ma współrzędną następnego
-                val x2 = if (e == s) x1 else if (e == layout.getLineEnd(row) && row < layout.lineCount - 1) layout.getLineRight(row) else layout.getPrimaryHorizontal(e)
-                val a1 = maxOf(minOf(x1, x2) + left, clip.left - 4 * step); val a2 = minOf(maxOf(maxOf(x1, x2), minOf(x1, x2) + 4 * step) + left, clip.right + 4 * step)
-                val y = layout.getLineBaseline(row) + top + 1.5f * step
-                var x = a1; var up = true
-                wave.moveTo(x, y)
-                while (x < a2) { x += step; wave.lineTo(x, if (up) y + step else y); up = !up }
-            }
-            canvas.drawPath(wave, pen)
-        }
-    }
-
-    /** Kolory tła numerów: linia (od 0) → true dla błędu, false dla ostrzeżenia. */
-    fun lines(): Map<Int, Boolean> {
-        if (list.isEmpty()) return emptyMap()
-        val size = a.textEditor.length()
-        return HashMap<Int, Boolean>().apply { for (p in list) if (p.start <= size) { val l = line(p.start); put(l, p.error || get(l) == true) } }
     }
 
     // --- pasek ---------------------------------------------------------------------------------------------------
@@ -275,7 +227,7 @@ class EditorProblems(private val a: CodeActivity) {
 
     private fun showList() {
         if (a.isFinishing || list.isEmpty()) return
-        val index = a.textEditor.lineIndex()
+        val index = a.textEditor.index
         val items = ArrayList<Any>()
         for ((key, part) in listOf("problems_group_errors" to list.filter { it.error }, "problems_group_warnings" to list.filter { !it.error }))
             if (part.isNotEmpty()) { items.add(key); items.addAll(part) }

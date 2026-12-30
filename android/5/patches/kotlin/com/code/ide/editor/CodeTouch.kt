@@ -44,7 +44,7 @@ class CodeTouch(private val v: CodeView) {
         }
         override fun onSingleTapUp(e: MotionEvent): Boolean {
             if (stopped) return true   // dotknięcie tylko zatrzymało przewijanie
-            val o = v.offsetAt(e.x, e.y); val same = v.selStart == v.selEnd && o == v.selEnd && caretUntil > now()
+            val o = v.offsetAt(e.x, e.y); val same = v.selectionStart == v.selectionEnd && o == v.selectionEnd && caretUntil > now()
             v.requestFocus()
             finish()
             v.select(o, o)
@@ -118,7 +118,7 @@ class CodeTouch(private val v: CodeView) {
             return
         }
         val o = v.offsetAt(lastX - grabX, lastY - grabY)
-        val a = minOf(v.selStart, v.selEnd); val b = maxOf(v.selStart, v.selEnd)
+        val a = minOf(v.selectionStart, v.selectionEnd); val b = maxOf(v.selectionStart, v.selectionEnd)
         when (drag) {
             Drag.CARET -> v.select(o, o, false)
             Drag.START -> if (o < b) v.select(b, o, false)
@@ -131,7 +131,7 @@ class CodeTouch(private val v: CodeView) {
     /** Lupa nad przeciąganym uchwytem: środek wiersza z kursorem, w poziomie palec. */
     private var lens: Magnifier? = null
     private fun magnify() {
-        v.spot(v.selEnd, spot)
+        v.spot(v.selectionEnd, spot)
         val y = spot[1] + v.rowHeight / 2f
         if (y < 0 || y > v.height) { lens?.dismiss(); lens = null; return }
         (lens ?: Magnifier(v).also { lens = it }).show((lastX - grabX).coerceIn(v.gutterEnd.toFloat(), v.width.toFloat()), y)
@@ -145,7 +145,7 @@ class CodeTouch(private val v: CodeView) {
     /** Prostokąt uchwytu [i] (0 początek, 1 koniec, 2 kursor); false = poza ekranem. */
     private fun place(i: Int): Boolean {
         val d = handles[i] ?: return false
-        val a = v.selStart; val b = v.selEnd
+        val a = v.selectionStart; val b = v.selectionEnd
         v.spot(if (i == 0) minOf(a, b) else maxOf(a, b), spot)
         val y = spot[1] + v.rowHeight
         if (y < 0 || y > v.height + 1 || spot[0] < v.gutterEnd - 2 || spot[0] > v.width) return false
@@ -154,7 +154,7 @@ class CodeTouch(private val v: CodeView) {
         return true
     }
 
-    private fun shown(i: Int) = if (v.selStart == v.selEnd) i == 2 && v.writable && (caretUntil > now() || drag == Drag.CARET) else i < 2
+    private fun shown(i: Int) = if (v.selectionStart == v.selectionEnd) i == 2 && v.writable && (caretUntil > now() || drag == Drag.CARET) else i < 2
 
     fun draw(canvas: Canvas) {
         if (!v.isFocused) return
@@ -184,12 +184,12 @@ class CodeTouch(private val v: CodeView) {
             override fun onCreateActionMode(m: ActionMode, menu: Menu): Boolean = onPrepareActionMode(m, menu).let { menu.size() > 0 }
             override fun onPrepareActionMode(m: ActionMode, menu: Menu): Boolean {
                 menu.clear()
-                val some = v.selStart != v.selEnd
+                val some = v.selectionStart != v.selectionEnd
                 fun item(id: Int, text: Int, order: Int) = menu.add(0, id, order, text).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
                 if (some && v.writable) item(android.R.id.cut, android.R.string.cut, 0)
                 if (some) item(android.R.id.copy, android.R.string.copy, 1)
                 if (v.writable && v.canPaste()) item(android.R.id.paste, android.R.string.paste, 2)
-                if (v.text.isNotEmpty() && Math.abs(v.selStart - v.selEnd) < v.text.length) item(android.R.id.selectAll, android.R.string.selectAll, 3)
+                if (v.text.isNotEmpty() && Math.abs(v.selectionStart - v.selectionEnd) < v.text.length) item(android.R.id.selectAll, android.R.string.selectAll, 3)
                 return true
             }
             override fun onActionItemClicked(m: ActionMode, item: MenuItem): Boolean {
@@ -200,7 +200,7 @@ class CodeTouch(private val v: CodeView) {
             override fun onDestroyActionMode(m: ActionMode) { if (mode === m) mode = null }
             override fun onGetContentRect(m: ActionMode, view: View, out: Rect) {
                 val a = FloatArray(2); val b = FloatArray(2)
-                v.spot(minOf(v.selStart, v.selEnd), a); v.spot(maxOf(v.selStart, v.selEnd), b)
+                v.spot(minOf(v.selectionStart, v.selectionEnd), a); v.spot(maxOf(v.selectionStart, v.selectionEnd), b)
                 val one = a[1] == b[1]
                 val y1 = a[1].toInt().coerceIn(0, v.height); val y2 = (b[1] + v.rowHeight).toInt().coerceIn(0, v.height)
                 out.set(if (one) a[0].toInt().coerceIn(0, v.width) else 0, y1, if (one) b[0].toInt().coerceIn(0, v.width) else v.width, maxOf(y1 + 1, y2))
@@ -213,7 +213,7 @@ class CodeTouch(private val v: CodeView) {
     /** Pisanie: uchwyt kursora i menu znikają. */
     fun typed() { caretUntil = 0; finish() }
     /** Ruch zaznaczenia spoza dotyku. */
-    fun moved() { if (drag == Drag.NONE) { if (mode != null && v.selStart == v.selEnd) finish() else mode?.invalidateContentRect() } }
+    fun moved() { if (drag == Drag.NONE) { if (mode != null && v.selectionStart == v.selectionEnd) finish() else mode?.invalidateContentRect() } }
     fun scrolled() { mode?.hide(300); mode?.invalidateContentRect() }
 
     fun compute() {

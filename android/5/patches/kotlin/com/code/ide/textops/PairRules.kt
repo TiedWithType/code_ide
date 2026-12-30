@@ -122,7 +122,7 @@ object PairRules {
 
     /** Okno tekstu wokół kursora (≤ 32 Ki znaków w każdą stronę) i zastosowanie edycji. */
     @JvmStatic
-    fun typeInEditor(editor: CodeField?, c: Char, syntax: String?): Boolean {
+    fun typeInEditor(editor: CodeView?, c: Char, syntax: String?): Boolean {
         if (editor == null) return false
         val s = editor.selectionStart
         val e = editor.selectionEnd

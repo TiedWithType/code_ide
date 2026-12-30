@@ -2,7 +2,6 @@ package com.code.ide.document
 
 import com.code.ide.ui.Notice
 import android.content.Context
-import com.code.ide.util.Prefs
 import java.io.IOException
 import java.io.InputStream
 import java.io.InputStreamReader
@@ -14,17 +13,12 @@ import com.code.ide.ui.AppUi
 object LargeFileGuard {
     /**
      * BUF3: wolna sterta ≥ FACTOR × rozmiar. Po BUF3 tekst jest w pamięci raz (ChunkedCharSequence współdzielony przez
-     * Document i PieceTableEditable, 2 B/znak), do tego indeks linii, układ TextView, spany, cofanie i chwilowe kopie
+     * Document i PieceTableEditable, 2 B/znak), do tego indeks linii, cofanie i chwilowe kopie
      * (szukanie, zapis) – 6× z zapasem.
      */
     internal const val FACTOR = 6
-    /** Własny edytor układa tylko widoczne wiersze, więc zwykle ogranicza go wcześniej pamięć ([FACTOR]). */
+    /** Edytor układa tylko widoczne wiersze, więc zwykle ogranicza go wcześniej pamięć ([FACTOR]). */
     internal const val HARD_CAP = 32L * 1024 * 1024
-    /** Dawny edytor: układ TextView dużego pliku na wątku UI trwa zbyt długo. */
-    internal const val OLD_CAP = 1L * 1024 * 1024
-
-    private fun cap(context: Context?) =
-        if (context == null || Prefs.of(context).getBoolean(com.code.ide.editor.EditorController.NEW, true)) HARD_CAP else OLD_CAP
 
     class TooBigException(message: String) : IOException(message)
 
@@ -85,7 +79,7 @@ object LargeFileGuard {
     @JvmStatic
     @Throws(TooBigException::class)
     internal fun check(context: Context?, length: Long) {
-        if (length > cap(context)) throw tooBig(context, length)
+        if (length > HARD_CAP) throw tooBig(context, length)
         val need = FACTOR * length
         if (need > available()) {
             System.gc()
@@ -93,7 +87,7 @@ object LargeFileGuard {
         }
     }
 
-    internal fun maxFileSize(context: Context? = null): Long = minOf(cap(context), maxOf(0L, available() / FACTOR))
+    internal fun maxFileSize(context: Context? = null): Long = minOf(HARD_CAP, maxOf(0L, available() / FACTOR))
 
     private fun available(): Long {
         val r = Runtime.getRuntime()

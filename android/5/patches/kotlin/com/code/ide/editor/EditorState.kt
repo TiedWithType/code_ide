@@ -88,11 +88,11 @@ object EditorState {
         RecoveryTicker.start(a, a.textEditor) { checkpoint(a) }
         EditorAssist.start(a, a.textEditor)
         a.problems.resume()
-        a.textEditor.scripts?.reset()
+        a.textEditor.scripts.reset()
         com.code.ide.files.ResultsActivity.deliver(a)
         // powrót z Ustawień po imporcie/usunięciu trybu własnego: karta z trybem dobranym automatycznie koloruje się od nowa
         val gen = com.code.ide.syntax.ModeProvider.instance.generation
-        if (seenGen != -1 && seenGen != gen) a.syntaxHighlight(0, a.textEditor.length(), true)
+        if (seenGen != -1 && seenGen != gen) a.syntaxHighlight()
         seenGen = gen
     }
 

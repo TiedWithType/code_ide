@@ -73,7 +73,7 @@ object EmmetBridge {
     private val SCRIPT = setOf("javascript", "typescript")
 
     @JvmStatic
-    fun canExpand(editor: CodeField?, syntax: String?): Boolean {
+    fun canExpand(editor: CodeView?, syntax: String?): Boolean {
         if (editor == null) return false
         val start = editor.selectionStart
         val end = editor.selectionEnd
@@ -91,7 +91,7 @@ object EmmetBridge {
     }
 
     @JvmStatic
-    fun expand(activity: Activity, editor: CodeField, syntax: String?, indent: String?) {
+    fun expand(activity: Activity, editor: CodeView, syntax: String?, indent: String?) {
         if (!LineActions.writable(editor)) return
         val blocks = EmmetSnippets.blocks(activity, syntax)
         CodeBlocks.expand(editor.text, editor.selectionStart, editor.selectionEnd, blocks, indent ?: "    ", syntax)?.let {
@@ -114,7 +114,7 @@ object EmmetBridge {
      * (pamięta ostatni), potem rozwinięcie z zaznaczeniem jako tekstem (android/emmet/src/expand.ts: `wrap`).
      */
     @JvmStatic
-    fun wrap(activity: Activity, editor: CodeField?, syntax: String?, indent: String?) {
+    fun wrap(activity: Activity, editor: CodeView?, syntax: String?, indent: String?) {
         if (editor == null || !LineActions.writable(editor)) return
         val s = editor.selectionStart
         val e = editor.selectionEnd
@@ -156,16 +156,16 @@ object EmmetBridge {
     /** Wstawia rozwinięcie jako jedną, odwracalną zmianę i uruchamia pola (pozycje względem [start]). */
     @JvmStatic
     @JvmOverloads
-    fun insert(activity: Activity, editor: CodeField, start: Int, end: Int, text: String, fields: List<IntArray>, select: IntArray,
+    fun insert(activity: Activity, editor: CodeView, start: Int, end: Int, text: String, fields: List<IntArray>, select: IntArray,
                mirrors: List<List<IntArray>> = emptyList()) {
-        editor.beginBatchEdit()
+        editor.begin()
         try {
             editor.text.replace(start, end, text)
             editor.setSelection(start + select[0], start + select[1])
             EmmetFields.start(activity, editor, fields.map { intArrayOf(it[0] + start, it[1] + start) },
                 mirrors.map { l -> l.map { intArrayOf(it[0] + start, it[1] + start) } })
         } finally {
-            editor.endBatchEdit()
+            editor.end()
         }
     }
 
@@ -283,7 +283,7 @@ object EmmetBridge {
 
     /** Czy edytor nadal zawiera [text] od pozycji [offset]. */
     @JvmStatic
-    fun same(editor: CodeField, offset: Int, text: String): Boolean {
+    fun same(editor: CodeView, offset: Int, text: String): Boolean {
         if (offset < 0) return false
         val content = editor.text
         val end = offset + text.length
@@ -444,7 +444,7 @@ object EmmetBridge {
 
     private class Request(
         val activity: Activity,
-        val editor: CodeField,
+        val editor: CodeView,
         val syntax: String,
         val indent: String,
         val wrap: String? = null,
@@ -514,13 +514,13 @@ object EmmetBridge {
                 start += offset
                 end += offset
                 close() // przed jedną, odwracalną zamianą
-                editor.beginBatchEdit()
+                editor.begin()
                 try {
                     editor.text.replace(start, end, replacement)
                     editor.setSelection(start + from, start + to)
                     EmmetFields.start(activity, editor, start, value)
                 } finally {
-                    editor.endBatchEdit()
+                    editor.end()
                 }
             } catch (ex: Exception) {
                 fail("invalid")

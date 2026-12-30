@@ -9,7 +9,7 @@ import com.code.ide.tools.PackageScripts
 import com.code.ide.ui.Ui
 
 /** Nazwy skryptów w package.json: podświetlone i podkreślone, dotknięcie uruchamia skrypt w terminalu. Reszta wiersza służy do edycji jak dotąd. */
-class ScriptLinks(private val editor: CodeField) {
+class ScriptLinks(private val editor: CodeView) {
     private var list: List<PackageScripts.Script>? = null
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var pressed: PackageScripts.Script? = null
@@ -33,7 +33,7 @@ class ScriptLinks(private val editor: CodeField) {
     }
 
     private fun at(e: MotionEvent): PackageScripts.Script? {
-        val px = e.x + editor.view.scrollX; val py = e.y + editor.view.scrollY; val near = Ui.dp(editor.context, 6)
+        val px = e.x + editor.scrollX; val py = e.y + editor.scrollY; val near = Ui.dp(editor.context, 6)
         var found: PackageScripts.Script? = null
         for (s in list()) editor.areas(s.start, s.end) { l, t, r, b -> if (py >= t && py < b && px >= l - near && px <= r + near) found = s }
         return found

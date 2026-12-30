@@ -5,17 +5,13 @@ import com.code.ide.editor.*
 
 import android.app.Activity
 import android.content.Intent
-import android.content.res.Configuration
 import com.code.ide.ui.KeyRow
 import android.os.Bundle
 import android.view.Menu
-import android.view.View
 import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
-import com.code.ide.editor.ObservableScrollView
 import com.code.ide.document.Document
 import com.code.ide.fs.tasks.RetryListing
 import com.code.ide.storage.StorageAccess
@@ -28,15 +24,10 @@ class CodeActivity : Activity() {
     interface Action { fun execute() }
 
     // Widoki (EditorController.create)
-    lateinit var textEditor: CodeField
-    lateinit var scrollView: ObservableScrollView
-    lateinit var lineNumbers: TextView
-    lateinit var lineDivider: View
+    lateinit var textEditor: CodeView
     lateinit var textInfo: TextView
     lateinit var mProgress: ProgressBar
     lateinit var editorOuterLayout: FrameLayout
-    lateinit var editorInnerLayout: LinearLayout
-    var editorHorizontalLayout: HorizontalScrollView? = null
     lateinit var keyboardLayout: LinearLayout
     lateinit var keyboard: KeyRow
 
@@ -45,19 +36,15 @@ class CodeActivity : Activity() {
     var currentDocument = 0
     var initialIntent: Intent? = null
     var currentTheme: Any? = null
-    var shTask: Runnable? = null
+    val highlight = EditorHighlight(this)
     var mWaitingAction: Action? = null
     private var compatWaitingAction: Action? = null
     val problems = EditorProblems(this)
     var tabCharacter: String = "\t"
     var autoTextChange = false
     var syntaxHighlighting = false
-    var highlightSize = 0
-    var textWrap = false
     var mTextInfo = false
     var extraKeys = false
-    var updateLineCount = false
-    var previousLineCount = 1
     var lastUndoState = true
     var lastRedoState = true
     var lastSaveState = true
@@ -97,11 +84,6 @@ class CodeActivity : Activity() {
         EditorController.update(this, true)
     }
 
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        EditorLayout.configurationChanged(this)
-        super.onConfigurationChanged(newConfig)
-    }
-
     /** Menu opcji systemu wyłączone: menu jest pod ⋮ nagłówka (EditorToolbar). */
     override fun onCreateOptionsMenu(menu: Menu): Boolean = false
 
@@ -120,12 +102,12 @@ class CodeActivity : Activity() {
     }
 
     /** Edytor dla com.code.ide (null przed onCreate). */
-    fun compatEditor(): CodeField? = if (::textEditor.isInitialized) textEditor else null
+    fun compatEditor(): CodeView? = if (::textEditor.isInitialized) textEditor else null
     fun compatAutomaticEdit(): Boolean = autoTextChange
     val emmetSyntaxName: String get() = compatDocument()?.getSyntaxName(this) ?: "text"
     val emmetIndent: String get() = tabCharacter
 
-    fun syntaxHighlight(start: Int, end: Int, change: Boolean) = EditorHighlight.request(this, start, end, change)
+    fun syntaxHighlight() = highlight.request()
 
     // Akcja czekająca na zgodę na pamięć (StorageAccess)
     fun setCompatAction(a: Action?) { mWaitingAction = a }

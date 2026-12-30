@@ -15,7 +15,7 @@ import com.code.ide.textops.FieldRanges
  * Przechodzenie między polami rozwinięcia klawiszem Tab (Shift+Tab – wstecz), Esc kończy.
  * Lustra bieżącego pola (ten sam numer pola) dostają jego tekst po każdej edycji.
  */
-class EmmetFields private constructor(private val activity: Activity, private val editor: CodeField) : TextWatcher {
+class EmmetFields private constructor(private val activity: Activity, private val editor: CodeView) : TextWatcher {
     private var ended = false
     private var syncing = false
     private var pending = false
@@ -72,7 +72,7 @@ class EmmetFields private constructor(private val activity: Activity, private va
 
         /** Pola z wyniku silnika Emmet (JSON: fields[{start,end}] względem [offset]). */
         @JvmStatic
-        fun start(activity: Activity, editor: CodeField, offset: Int, value: JSONObject) {
+        fun start(activity: Activity, editor: CodeView, offset: Int, value: JSONObject) {
             val list = value.optJSONArray("fields") ?: return cancel(activity)
             val ranges = ArrayList<IntArray>()
             val mirrors = ArrayList<List<IntArray>>()
@@ -90,7 +90,7 @@ class EmmetFields private constructor(private val activity: Activity, private va
         /** Pola o bezwzględnych pozycjach w edytorze (bloki kodu); [mirrors] – lustra każdego pola (opcjonalnie). */
         @JvmStatic
         @JvmOverloads
-        fun start(activity: Activity, editor: CodeField, ranges: List<IntArray>, mirrors: List<List<IntArray>> = emptyList()) {
+        fun start(activity: Activity, editor: CodeView, ranges: List<IntArray>, mirrors: List<List<IntArray>> = emptyList()) {
             cancel(activity)
             if (ranges.isEmpty()) return
             val fields = EmmetFields(activity, editor)
@@ -132,8 +132,8 @@ class EmmetFields private constructor(private val activity: Activity, private va
 
         /** Tabulator z klawiatury ekranowej (commitText "\t"). */
         @JvmStatic
-        fun text(editor: CodeField, text: CharSequence?): Boolean {
-            val fields = find(editor.view) ?: return false
+        fun text(editor: CodeView, text: CharSequence?): Boolean {
+            val fields = find(editor) ?: return false
             return "\t".contentEquals(text) && fields.next(false)
         }
     }

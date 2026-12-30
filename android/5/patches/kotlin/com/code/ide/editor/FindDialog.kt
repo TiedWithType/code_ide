@@ -127,7 +127,7 @@ object FindDialog {
                         if (noMemory) { query.error = AppUi.text(a, "find_out_of_memory"); return@post }
                         if (count == 0 || result == null) { query.error = AppUi.text(a, "generic_not_found"); return@post }
                         if (range != null) {
-                            e.editableText.replace(range[0], range[1], result, range[0], range[2])   // jedna zmiana najmniejszego fragmentu – cofanie jednym krokiem
+                            e.text.replace(range[0], range[1], result, range[0], range[2])   // jedna zmiana najmniejszego fragmentu – cofanie jednym krokiem
                             e.setSelection(minOf(range[0], e.text.length))
                         }
                         finish(a, dialog)
@@ -138,7 +138,7 @@ object FindDialog {
                 val hit = SearchReplace.replaceTarget(e.text, e.selectionStart, e.selectionEnd, q, icase.isChecked, regex.isChecked)
                 if (hit == null) { query.error = AppUi.text(a, "generic_not_found"); return }
                 val text = SearchReplace.replacementFor(e.text, hit[0], hit[1], q, r, icase.isChecked, regex.isChecked)
-                e.editableText.replace(hit[0], hit[1], text)
+                e.text.replace(hit[0], hit[1], text)
                 e.setSelection(hit[0] + text.length)
                 finish(a, dialog)
             }
@@ -181,7 +181,7 @@ object FindDialog {
     private fun seek(a: CodeActivity, q: String, from: Int, icase: Boolean, regex: Boolean, done: (IntArray?) -> Unit) {
         val run = ++turn
         val d = a.compatDocument()
-        if (d == null || a.textEditor.length() < EditorLoad.LARGE) return done(SearchReplace.locate(a.textEditor.text, q, from, icase, regex, false, true))
+        if (d == null || a.textEditor.length() < EditorController.LARGE) return done(SearchReplace.locate(a.textEditor.text, q, from, icase, regex, false, true))
         val at = d.textVersion(); val text = d.getTextSequence()
         Thread({
             val hit = try { SearchReplace.locate(text, q, from, icase, regex, false, true) } catch (t: Throwable) { AppLog.w("CodeIDE", "find", t); null }

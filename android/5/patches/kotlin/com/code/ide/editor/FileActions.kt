@@ -412,7 +412,7 @@ object FileActions {
                         EditorToolbar.tabs(a)
                         if (changedPath) {
                             EditorLook.spellAndFont(a)
-                            a.syntaxHighlight(0, a.textEditor.length(), true)
+                            a.syntaxHighlight()
                             removeOtherCopies(a, d)
                             EditorDocs.change(a, docs(a).indexOf(d), true)
                         }

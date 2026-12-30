@@ -27,17 +27,13 @@ object EditorLook {
         val t = Theme.current(a.applicationContext)
         val bg = t.getBackground()
         val fg = t.getDefaultStyle().getForeground()
-        a.editorInnerLayout.setBackgroundColor(bg)
         a.editorOuterLayout.setBackgroundColor(bg)
         AppUi.windowBackground(a, bg)
         AppUi.applyNavigationBar(a, bg)
-        a.textEditor.view.setBackgroundColor(bg)
-        a.lineNumbers.setBackgroundColor(bg)
+        a.textEditor.setBackgroundColor(bg)
         a.textEditor.setTextColor(fg)
-        a.lineNumbers.setTextColor(fg)
-        a.lineDivider.setBackgroundColor(fg)
-        a.textEditor.setBracketSpanColor(EditCommands.inverseColor(bg))
-        (a.textEditor as? CodeView)?.tint(Ui.appColor(a, "accent_primary", fg))
+        a.textEditor.bracketColor = EditCommands.inverseColor(bg)
+        a.textEditor.tint(Ui.appColor(a, "accent_primary", fg))
         return t
     }
 
@@ -53,10 +49,7 @@ object EditorLook {
         val tf = (a.currentTheme as? Theme)?.let { FontUtils.themeTypeface(app, it.getFonts()) { again() } }
             // wybrana czcionka Google bez pliku (rozszerzenie wróciło po usunięciu, wcześniej brak sieci): pobranie, raz na proces
             ?: editorFont.also { FontUtils.spec(app, selected)?.let { s -> GoogleFonts.requestAny(app, listOf(s)) { again() } } }
-        if (tf != a.textEditor.typeface) {
-            a.textEditor.setTypeface(tf)
-            FontUtils.setFont(a.lineNumbers, tf)
-        }
+        if (tf != a.textEditor.typeface) a.textEditor.typeface = tf
     }
 
     /** Wybór składni bieżącej karty; dla pliku z rozszerzeniem pytanie, czy zapamiętać ją dla tego rozszerzenia. */
@@ -70,7 +63,7 @@ object EditorLook {
                 a.problems.reset()
                 EditorToolbar.tabs(a)
                 spellAndFont(a)
-                a.syntaxHighlight(0, d.textLength(), true)
+                a.syntaxHighlight()
             }
             val ext = d.getExtension() ?: return@show apply()
             val msg = s("syntax_always_open")

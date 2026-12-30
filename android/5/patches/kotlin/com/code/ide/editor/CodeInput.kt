@@ -33,7 +33,7 @@ class CodeInput(private val v: CodeView) : BaseInputConnection(v, true) {
 
         /** Okno tekstu wokół kursora: cały duży plik nie przejdzie do procesu klawiatury. */
         fun extract(v: CodeView) = ExtractedText().apply {
-            val t = v.text; val s = v.selStart; val e = v.selEnd
+            val t = v.text; val s = v.selectionStart; val e = v.selectionEnd
             val from = maxOf(0, minOf(s, e) - WINDOW); val to = minOf(t.length, from + 2 * WINDOW)
             text = t.substring(from, to)
             startOffset = from; partialStartOffset = -1; partialEndOffset = -1

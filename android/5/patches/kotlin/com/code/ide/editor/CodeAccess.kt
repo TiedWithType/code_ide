@@ -15,21 +15,21 @@ class CodeAccess(private val v: CodeView) {
 
     private fun window(): String {
         val t = v.text
-        from = if (t.length <= MAX) 0 else (minOf(v.selStart, v.selEnd) / STEP * STEP - STEP).coerceIn(0, t.length - 1)
+        from = if (t.length <= MAX) 0 else (minOf(v.selectionStart, v.selectionEnd) / STEP * STEP - STEP).coerceIn(0, t.length - 1)
         return t.substring(from, minOf(t.length, from + MAX))
     }
 
     fun describe(i: AccessibilityNodeInfo) {
         val t = window()
-        i.text = t; i.isEditable = v.writable; i.isMultiLine = true; i.isScrollable = v.thumb() != null; i.inputType = v.getInputType()
-        i.setTextSelection((v.selStart - from).coerceIn(0, t.length), (v.selEnd - from).coerceIn(0, t.length))
+        i.text = t; i.isEditable = v.writable; i.isMultiLine = true; i.isScrollable = v.thumb() != null; i.inputType = v.inputType
+        i.setTextSelection((v.selectionStart - from).coerceIn(0, t.length), (v.selectionEnd - from).coerceIn(0, t.length))
         i.movementGranularities = Node.MOVEMENT_GRANULARITY_CHARACTER or Node.MOVEMENT_GRANULARITY_WORD or Node.MOVEMENT_GRANULARITY_LINE or
             Node.MOVEMENT_GRANULARITY_PARAGRAPH or Node.MOVEMENT_GRANULARITY_PAGE
         for (a in arrayOf(Node.AccessibilityAction.ACTION_NEXT_AT_MOVEMENT_GRANULARITY, Node.AccessibilityAction.ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY,
             Node.AccessibilityAction.ACTION_SET_SELECTION, Node.AccessibilityAction.ACTION_CLICK)) i.addAction(a)
         if (v.scrollable(1)) i.addAction(Node.AccessibilityAction.ACTION_SCROLL_FORWARD)
         if (v.scrollable(-1)) i.addAction(Node.AccessibilityAction.ACTION_SCROLL_BACKWARD)
-        if (v.selStart != v.selEnd) { i.addAction(Node.AccessibilityAction.ACTION_COPY); if (v.writable) i.addAction(Node.AccessibilityAction.ACTION_CUT) }
+        if (v.selectionStart != v.selectionEnd) { i.addAction(Node.AccessibilityAction.ACTION_COPY); if (v.writable) i.addAction(Node.AccessibilityAction.ACTION_CUT) }
         if (v.writable) { i.addAction(Node.AccessibilityAction.ACTION_SET_TEXT); if (v.canPaste()) i.addAction(Node.AccessibilityAction.ACTION_PASTE) }
     }
 
@@ -41,7 +41,7 @@ class CodeAccess(private val v: CodeView) {
             }
             Node.ACTION_SET_SELECTION -> {
                 val a = args?.getInt(Node.ACTION_ARGUMENT_SELECTION_START_INT, -1) ?: -1; val b = args?.getInt(Node.ACTION_ARGUMENT_SELECTION_END_INT, -1) ?: -1
-                if (a < 0 || b < 0) v.select(v.selEnd, v.selEnd) else v.select(from + a, from + b)
+                if (a < 0 || b < 0) v.select(v.selectionEnd, v.selectionEnd) else v.select(from + a, from + b)
             }
             Node.ACTION_CLICK -> { v.requestFocus(); v.keyboard() }
             Node.ACTION_SCROLL_FORWARD -> return v.scrollBy(0, v.page().toLong() * v.rowHeight)
@@ -61,7 +61,7 @@ class CodeAccess(private val v: CodeView) {
 
     /** Następny albo poprzedni fragment: kursor za nim (przed nim), a czytnik dostaje jego zakres. */
     private fun move(by: Int, forward: Boolean, extend: Boolean, action: Int): Boolean {
-        val o = v.selEnd; val end = v.length()
+        val o = v.selectionEnd; val end = v.length()
         if (o == if (forward) end else 0) return false
         val n = v.lineOf(o)
         val to = when (by) {
@@ -73,7 +73,7 @@ class CodeAccess(private val v: CodeView) {
             else -> return false
         }
         if (to == o) return false
-        v.select(if (extend) v.selStart else to, to)
+        v.select(if (extend) v.selectionStart else to, to)
         send(AccessibilityEvent.TYPE_VIEW_TEXT_TRAVERSED_AT_MOVEMENT_GRANULARITY) {
             it.fromIndex = minOf(o, to) - from; it.toIndex = maxOf(o, to) - from; it.movementGranularity = by; it.action = action
         }
@@ -95,7 +95,7 @@ class CodeAccess(private val v: CodeView) {
         it.beforeText = v.removed.take(MAX)
     }
 
-    fun selected() = send(AccessibilityEvent.TYPE_VIEW_TEXT_SELECTION_CHANGED) { it.fromIndex = v.selStart - from; it.toIndex = v.selEnd - from }
+    fun selected() = send(AccessibilityEvent.TYPE_VIEW_TEXT_SELECTION_CHANGED) { it.fromIndex = v.selectionStart - from; it.toIndex = v.selectionEnd - from }
 
     private companion object { const val MAX = 16_384; const val STEP = 4_096 }
 }

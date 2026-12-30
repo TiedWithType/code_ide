@@ -654,62 +654,7 @@ fun longLines() {
     fun seg(n: Int) = com.code.ide.syntax.Segment().apply { set(" ".repeat(n), 0, n) }
     check("zwykła linia kolorowana", LongLines.markTokens(marker, null, h, seg(10)) !== null && h.getTokens() != null)
     h.init()
-    check("długa linia pominięta, kontekst bez zmian", LongLines.markTokens(marker, ctx, h, seg(LongLines.MAX_HIGHLIGHT + 1)) === ctx && h.getTokens() == null)
-    // LONG2: okno długiej linii
-    eq("LONG2: okno w środku", LongLines.window(100, 50_000, 20_000, 21_000), (20_000 - LongLines.MARGIN) until (21_000 + LongLines.MARGIN))
-    eq("LONG2: okno przy początku", LongLines.window(100, 50_000, 0, 500)?.first, 100)
-    eq("LONG2: okno przy końcu", LongLines.window(100, 50_000, 49_000, 60_000)?.last, 50_099)
-    check("LONG2: bez fokusu / poza linią / za długa", LongLines.window(0, 50_000, -1, -1) == null &&
-        LongLines.window(0, 50_000, 60_000, 61_000) == null && LongLines.window(0, LongLines.MAX_TOKENIZE + 1, 0, 10) == null)
-    // Highlighter: zminifikowana linia koloruje się tylko w oknie, kontekst następnej linii bez zmian
-    val rs = com.code.ide.syntax.ParserRuleSet("t", "MAIN")
-    rs.addRule(com.code.ide.syntax.ParserRule.createSpanRule(0, "\"", 0, "\"", null, com.code.ide.syntax.Token.LITERAL1,
-        com.code.ide.syntax.ParserRule.MATCH_TYPE_RULE, true, false, "\\"))
-    val mk = com.code.ide.syntax.TokenMarker().apply { addRuleSet(rs) }
-    val min = "a=\"x\";".repeat(6000)   // 36 000 znaków w jednej linii
-    val text = min + "\nb=\"y\""
-    val lines = object : com.code.ide.syntax.HighlightLines {
-        override fun count() = 2
-        override fun start(line: Int) = if (line == 0) 0 else min.length + 1
-        override fun length(line: Int) = if (line == 0) min.length else 5
-        override fun lineForOffset(offset: Int) = if (offset <= min.length) 0 else 1
-    }
-    val spans = ArrayList<IntArray>()
-    val sink = object : com.code.ide.syntax.HighlightSink {
-        override fun clear(from: Int, to: Int) {}
-        override fun span(color: Int, from: Int, to: Int) { spans.add(intArrayOf(from, to)) }
-    }
-    val H = com.code.ide.syntax.Highlighter
-    fun pass(f: Int, t: Int) { spans.clear(); H.focusFrom = f; H.focusTo = t
-        try { H.run(mk, text, lines, com.code.ide.syntax.LineContextCache(), sink, { id -> if (id == 0) null else id }, -1, -1, 0, 1, false, -1, -1) }
-        finally { H.focusFrom = -1; H.focusTo = -1 } }
-    pass(-1, -1)
-    check("LONG2: bez okna długa linia bez koloru, krótka z kolorem", spans.isNotEmpty() && spans.all { it[0] > min.length })
-    pass(18_000, 18_500)
-    val inLong = spans.filter { it[1] <= min.length }
-    check("LONG2: kolory tylko w oknie", inLong.isNotEmpty() && inLong.all { it[0] >= 18_000 - LongLines.MARGIN && it[1] <= 18_500 + LongLines.MARGIN })
-    check("LONG2: limit spanów", inLong.size <= LongLines.MAX_SPANS)
-    check("LONG2: następna linia nadal kolorowana", spans.any { it[0] > min.length })
-    // C3: samo przewijanie nie przechodzi długiej linii od nowa; edycja i wyczyszczenie pamięci kontekstów – tak
-    var reads = 0
-    val counted = object : CharSequence by text {
-        override fun get(index: Int): Char { if (index < min.length) reads++; return text[index] }
-        override fun subSequence(startIndex: Int, endIndex: Int): CharSequence { if (startIndex < min.length) reads++; return text.subSequence(startIndex, endIndex) }
-    }
-    val kept = com.code.ide.syntax.LineContextCache()
-    fun scroll(f: Int, change: Boolean = false): List<List<Int>> { spans.clear(); reads = 0; H.focusFrom = f; H.focusTo = f + 500
-        try { H.run(mk, counted, lines, kept, sink, { id -> if (id == 0) null else id }, if (change) 0 else -1, if (change) 1 else -1, 0, 1, change, 0, 1) }
-        finally { H.focusFrom = -1; H.focusTo = -1 }
-        return spans.map { it.toList() } }
-    scroll(1_000); val full = reads
-    val moved = scroll(18_000); val again = reads
-    pass(18_000, 18_500)
-    eq("C3: kolory po przewinięciu jak przy pełnym przejściu", moved, spans.map { it.toList() })
-    check("C3: przewinięcie bez ponownego czytania linii ($again z $full)", again < full / 10 || full == 0)
-    scroll(18_000, change = true)
-    check("C3: edycja przechodzi linię od nowa", reads >= full)
-    scroll(18_000); kept.clear(); scroll(18_000)
-    check("C3: po wyczyszczeniu kontekstów od nowa", reads >= full)
+    check("długa linia pominięta, kontekst bez zmian", LongLines.markTokens(marker, ctx, h, seg(LongLines.MAX + 1)) === ctx && h.getTokens() == null)
 }
 
 /** Plik wymiany dużej karty pisany w tle w czasie edycji: stan zawsze ma treść z chwili zapisu stanu. */
@@ -1406,61 +1351,6 @@ fun documentIo() {
     dir.deleteRecursively()
 }
 
-/** Highlighter od pierwszej potrzebnej linii == przebieg 1.0.0 od linii 0 (spany, czyszczenia, cache kontekstów). */
-fun highlighterFromTop() {
-    val main = com.code.ide.syntax.ParserRuleSet("t", "MAIN")
-    main.addRule(com.code.ide.syntax.ParserRule.createSpanRule(0, "/*", 0, "*/", null, com.code.ide.syntax.Token.COMMENT1,
-        com.code.ide.syntax.ParserRule.MATCH_TYPE_RULE, false, false, null))
-    main.addRule(com.code.ide.syntax.ParserRule.createSpanRule(0, "\"", 0, "\"", null, com.code.ide.syntax.Token.LITERAL1,
-        com.code.ide.syntax.ParserRule.MATCH_TYPE_RULE, true, false, "\\"))
-    val marker = com.code.ide.syntax.TokenMarker().apply { addRuleSet(main) }
-    class Lines(t: String) : com.code.ide.syntax.HighlightLines {
-        val starts = ArrayList<Int>(); val lens = ArrayList<Int>()
-        init { var p = 0; for (l in t.split('\n')) { starts.add(p); lens.add(l.length); p += l.length + 1 } }
-        override fun count() = starts.size
-        override fun start(line: Int) = starts[line]
-        override fun length(line: Int) = lens[line]
-        override fun lineForOffset(offset: Int): Int { var i = 0; while (i + 1 < starts.size && starts[i + 1] <= offset) i++; return i }
-    }
-    class Log : com.code.ide.syntax.HighlightSink {
-        val ops = ArrayList<String>()
-        override fun clear(from: Int, to: Int) { ops.add("c$from-$to") }
-        override fun span(color: Int, from: Int, to: Int) { ops.add("s$color:$from-$to") }
-    }
-    val colors = com.code.ide.syntax.TokenColors { id: Int -> if (id == 0) null else id }
-    val rnd = java.util.Random(7)
-    val parts = listOf("a", "b ", "/*", "*/", "\"", "x\"y", "\\", " ")
-    fun line() = (0 until rnd.nextInt(6)).joinToString("") { parts[rnd.nextInt(parts.size)] }
-    var diffs = 0; var passes = 0; var saved = 0L
-    repeat(60) {
-        var text = (0 until 40 + rnd.nextInt(80)).joinToString("\n") { line() }
-        val a = com.code.ide.syntax.LineContextCache(); val b = com.code.ide.syntax.LineContextCache()
-        var lastS = 0; var lastE = 0
-        repeat(40) {
-            var lines = Lines(text)
-            var change = false; var cs = -1; var ce = -1
-            if (rnd.nextInt(3) == 0) {   // edycja: wstawienie fragmentu w losowe miejsce
-                val at = rnd.nextInt(text.length + 1); val ins = if (rnd.nextInt(4) == 0) "\n" + line() else parts[rnd.nextInt(parts.size)]
-                val before = lines.count()
-                text = text.substring(0, at) + ins + text.substring(at); lines = Lines(text)
-                if (lines.count() != before) { a.clear(); b.clear() }
-                change = true; cs = at; ce = at + ins.length
-            }
-            val ls = rnd.nextInt(lines.count() + 4) - 2; val le = ls + rnd.nextInt(25)
-            val la = Log(); val lb = Log()
-            com.code.ide.syntax.Highlighter.runFrom(marker, text, lines, a, la, colors, cs, ce, ls, le, change, lastS, lastE, 0)
-            com.code.ide.syntax.Highlighter.runFrom(marker, text, lines, b, lb, colors, cs, ce, ls, le, change, lastS, lastE, -1)
-            passes++
-            saved += com.code.ide.syntax.Highlighter.firstLine(lines, cs, ce, ls, maxOf(le, if (change) lines.lineForOffset(ce) else le), change, lastS)
-            val sameCache = a.size() == b.size() && (0 until a.size()).all { a[it] == b[it] }
-            if (la.ops != lb.ops || !sameCache) diffs++
-            lastS = ls; lastE = le
-        }
-    }
-    eq("przebiegi zgodne z 1.0.0 ($passes, pominięte linie: $saved)", diffs, 0)
-    check("start pomija linie", saved > 0)
-}
-
 fun fsJson() {
     val J = com.code.ide.fs.implementation.FsJson
     val local = com.code.ide.fs.implementation.local.LocalFileSystem()
@@ -1740,12 +1630,12 @@ fun main(args: Array<String>) {
         "SafNames" to ::safNames, "AppStorage" to ::appStorageHidden, "AppSpace" to ::appSpaceClear,
         "FileRefuse" to ::fileRefuse, "GoogleFonts" to ::googleFonts, "Markdown" to ::markdown,
         "ShortcutEditor" to ::shortcutEditor, "B64" to ::b64, "M2" to ::m2Ports, "DocumentIo" to ::documentIo,
-        "Highlighter" to ::highlighterFromTop, "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes,
+        "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes,
         "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures,
         "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "CssColor" to ::cssColor,
         "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark,
         "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize,
-        "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen,
+        "EditCommands" to ::editCommands, "IntentOpen" to ::intentOpen,
         "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName,
         "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "CodeView" to ::codeView,
         "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext,
@@ -1871,17 +1761,6 @@ fun editCommands() {
     eq("odwrotny kolor z alfą 0x80", E.inverseColor(0xff102030.toInt()), 0x80efdfcf.toInt())
 }
 
-fun gutter() {
-    val G = com.code.ide.ui.Gutter
-    eq("cyfry: min 2", G.digitsOf(1), 2)
-    eq("cyfry: 99", G.digitsOf(99), 2)
-    eq("cyfry: 100", G.digitsOf(100), 3)
-    eq("cyfry: 12345", G.digitsOf(12345), 5)
-    eq("'\\n' w zakresie", G.count("a\nb\n\nc", 0, 6), 3)
-    eq("'\\n' w części", G.count("a\nb\n\nc", 2, 4), 1)
-    eq("'\\n' zakres poza tekstem", G.count("a\n", -3, 99), 1)
-}
-
 fun fontSize() {
     val F = com.code.ide.util.FontUtils
     eq("rozmiar dziesiętny", F.sizeSp("14"), 14f)
@@ -1948,7 +1827,7 @@ fun themeJson() {
     eq("następne wolne id", J.nextId(listOf("0", "1", "3")), "2")
 }
 
-/** Podgląd motywu: cały tekst przez Highlighter, wynik = [id tokenu, od, do]; komentarz blokowy przez kilka linii. */
+/** Podgląd motywu: cały tekst, wynik = [id tokenu, od, do]; komentarz blokowy przez kilka linii. */
 fun syntaxPreview() {
     val main = com.code.ide.syntax.ParserRuleSet("t", "MAIN")
     main.addRule(com.code.ide.syntax.ParserRule.createSpanRule(0, "/*", 0, "*/", null, com.code.ide.syntax.Token.COMMENT1, com.code.ide.syntax.ParserRule.MATCH_TYPE_RULE, false, false, null))
@@ -2257,7 +2136,7 @@ fun tagUndo() {
     fun doc(t: String) = com.code.ide.document.Document(null, com.code.ide.document.Encoding("UTF8", "x")).also { it.setText(t) }
     val d = doc("<div></div>")
     val sb = StringBuilder("<div></div>")
-    fun edit(start: Int, before: Int, ins: String) { sb.replace(start, start + before, ins); d.textChanged(sb, start, before, ins.length) }
+    fun edit(start: Int, before: Int, ins: String) { val was = sb.substring(start, start + before); sb.replace(start, start + before, ins); d.textChanged(start, was, ins) }
     UG.current = UG.next()
     edit(4, 0, "x"); edit(11, 0, "x")   // znak w otwierającym i lustro w zamykającym
     edit(5, 0, "y"); edit(13, 0, "y")
@@ -2277,8 +2156,7 @@ fun tagUndo() {
     eq("TAG2: kursor po undo przy początku edycji", d.getSelectionStart() > 0, true)
     // zwykłe pisanie przed i po grupie nie dołącza do niej; wpisane znaki łączą się jak dotąd
     val e = doc("ab")
-    val sb2 = StringBuilder("ab")
-    fun ed(start: Int, ins: String) { sb2.insert(start, ins); e.textChanged(sb2, start, 0, ins.length) }
+    fun ed(start: Int, ins: String) = e.textChanged(start, "", ins)
     ed(2, "c"); ed(3, "d")
     UG.current = UG.next(); ed(0, "<"); UG.current = 0L
     ed(4, "e")
@@ -2624,7 +2502,7 @@ fun audE() {
         }.toList()
     }.sorted()
     eq("audyt 2.3.0: klasy Serializable w pakietach stanu (${ser.size})", ser.joinToString(" "),
-        "com.code.ide.compat.PieceTable com.code.ide.document.Change com.code.ide.document.Document com.code.ide.document.Encoding com.code.ide.document.LargeFileGuard#TooBigException com.code.ide.document.SyntaxHighlightSpan com.code.ide.fs.exception.FSException com.code.ide.fs.implementation.FSElement com.code.ide.fs.implementation.FSFile com.code.ide.fs.implementation.FSFolder com.code.ide.fs.implementation.FileSystem com.code.ide.fs.implementation.local.LocalFile com.code.ide.fs.implementation.local.LocalFileSystem com.code.ide.fs.implementation.local.LocalFolder com.code.ide.fs.implementation.recent.RecentFileSystem com.code.ide.fs.implementation.recent.RecentFolder com.code.ide.storage.AppStorageFileSystem com.code.ide.storage.SafFile com.code.ide.storage.SafFileSystem com.code.ide.storage.SafFolder".replace('#', '$'))
+        "com.code.ide.compat.PieceTable com.code.ide.document.Change com.code.ide.document.Document com.code.ide.document.Encoding com.code.ide.document.LargeFileGuard#TooBigException com.code.ide.fs.exception.FSException com.code.ide.fs.implementation.FSElement com.code.ide.fs.implementation.FSFile com.code.ide.fs.implementation.FSFolder com.code.ide.fs.implementation.FileSystem com.code.ide.fs.implementation.local.LocalFile com.code.ide.fs.implementation.local.LocalFileSystem com.code.ide.fs.implementation.local.LocalFolder com.code.ide.fs.implementation.recent.RecentFileSystem com.code.ide.fs.implementation.recent.RecentFolder com.code.ide.storage.AppStorageFileSystem com.code.ide.storage.SafFile com.code.ide.storage.SafFileSystem com.code.ide.storage.SafFolder".replace('#', '$'))
     // IMPORT1: odczyt z limitem we wspólnej FileTransferActivity
     val FT = com.code.ide.storage.FileTransferActivity
     eq("IMPORT1: bit CREATE nie koliduje z kodami żądań", listOf(0x7e01, 0x7e02, 0x7e03, 0x7e04, 1, 2).all { it < FT.CREATE }, true)

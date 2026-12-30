@@ -8,7 +8,6 @@ import android.view.Gravity
 import android.view.View
 import android.view.Window
 import android.widget.Button
-import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -16,10 +15,8 @@ import android.widget.TextView
 import com.code.ide.compat.ChunkedCharSequence
 import com.code.ide.compat.LineIndex
 import com.code.ide.compat.PieceTableEditable
-import com.code.ide.compat.PieceTableFactory
 import com.code.ide.document.Document
 import com.code.ide.editor.CodeView
-import com.code.ide.editor.text
 import com.code.ide.syntax.ModeProvider
 import com.code.ide.theme.Theme
 import java.io.File
@@ -27,7 +24,7 @@ import java.io.InputStreamReader
 import java.util.concurrent.Executors
 import kotlin.concurrent.thread
 
-/** Pomiary prototypu [CodeView]: wczytanie, pierwsza klatka, skok, przewijanie, edycja, pamięć; dla porównania pole EditText. */
+/** Pomiary prototypu [CodeView]: wczytanie, pierwsza klatka, skok, przewijanie, edycja, pamięć. */
 class ProtoActivity : Activity() {
     private lateinit var box: FrameLayout
     private lateinit var out: TextView
@@ -49,7 +46,6 @@ class ProtoActivity : Activity() {
         val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(buttons) }
         fun button(name: String, f: () -> Unit) = buttons.addView(Button(this).apply { text = name; textSize = 11f; isAllCaps = false; setOnClickListener { f() } }, LinearLayout.LayoutParams(0, -2, 1f))
         button("Pomiary") { report.clear(); thread { try { all() } catch (e: Throwable) { say("BŁĄD $e\n" + e.stackTrace.take(6).joinToString("\n")) } } }
-        button("Stare pole") { thread { old(1); old(2); old(5) } }
         button("Test pisania") { report.clear(); thread { try { typing() } catch (e: Throwable) { say("BŁĄD $e\n" + e.stackTrace.take(8).joinToString("\n")) } } }
         button("Cofnij") { shown?.command(android.R.id.undo) }
         button("Ponów") { shown?.command(android.R.id.redo) }
@@ -211,22 +207,6 @@ class ProtoActivity : Activity() {
         say("  znak w środku p95 ${ms(edit.p(.95))}, nowa linia p95 ${ms(line.p(.95))}, rysowanie p95 ${ms(draw.p(.95))}")
     }
 
-    private fun old(mb: Int) {
-        val text = read(file("kod$mb.js"))
-        say("== obecne pole EditText, $mb MB: układanie całości w wątku interfejsu")
-        val t = main<Long> { end ->
-            box.removeAllViews()
-            val e = EditText(this).apply { typeface = Typeface.MONOSPACE; textSize = 14f; PieceTableFactory.install(this) }
-            box.addView(ScrollView(this).apply { addView(e) })
-            val a = System.nanoTime()
-            try { e.setText(text); e.measure(View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY), 0) }
-            catch (x: Throwable) { box.removeAllViews(); say("  padło: ${x.javaClass.simpleName}") }
-            end(System.nanoTime() - a)
-        }
-        say("  stoi:  ${ms(t)}")
-        ui { result() }; Thread.sleep(300)
-    }
-
     // --- pisanie ---
 
     private fun dump(i: LineIndex) = (0 until i.count()).joinToString { "${i.start(it)}/${i.length(it)}/${i.tabs(it)}" } + " " + i.textLength()
@@ -236,7 +216,7 @@ class ProtoActivity : Activity() {
         ui { result() }
         var bad = 0; var count = 0
         fun ok(name: String, got: Any?, want: Any?) { count++; if (got != want) { bad++; say("BŁĄD $name: jest [$got], ma być [$want]") } }
-        fun state(v: CodeView) = v.text.toString().let { t -> val a = minOf(v.selStart, v.selEnd); val b = maxOf(v.selStart, v.selEnd); t.substring(0, a) + (if (a == b) "|" else "<" + t.substring(a, b) + ">") + t.substring(b) }
+        fun state(v: CodeView) = v.text.toString().let { t -> val a = minOf(v.selectionStart, v.selectionEnd); val b = maxOf(v.selectionStart, v.selectionEnd); t.substring(0, a) + (if (a == b) "|" else "<" + t.substring(a, b) + ">") + t.substring(b) }
         fun key(v: CodeView, code: Int, meta: Int = 0) { val t = android.os.SystemClock.uptimeMillis(); v.dispatchKeyEvent(android.view.KeyEvent(t, t, 0, code, 0, meta)); v.dispatchKeyEvent(android.view.KeyEvent(t, t, 1, code, 0, meta)) }
         val K = android.view.KeyEvent.KEYCODE_A; val shift = 0x41; val ctrl = 0x3000
         fun case(name: String, text: String, a: Int, b: Int, want: String, f: (CodeView, android.view.inputmethod.InputConnection) -> Unit) {
