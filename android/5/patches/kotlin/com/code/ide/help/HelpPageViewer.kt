@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.net.Uri
 import android.view.View
@@ -45,9 +46,11 @@ class HelpPageViewer : com.code.ide.ui.Screen() {
                 setSupportZoom(true)
                 builtInZoomControls = true
                 displayZoomControls = false
+                cacheMode = WebSettings.LOAD_DEFAULT   // czcionki raz, nie na każdej stronie
                 textZoom = (resources.configuration.fontScale * 100).toInt()   // jak teksty aplikacji (sp)
             }
             webViewClient = Client()
+            alpha = 0f   // widoczna dopiero z czcionkami i kolorami, bez przeskakiwania
         }
         AppUi.windowBackground(this, AppUi.BACK)
         title = t("pref_help")
@@ -61,8 +64,11 @@ class HelpPageViewer : com.code.ide.ui.Screen() {
         if (loaded) return
         loaded = true
         setContentView(web)
+        web.postDelayed(::reveal, REVEAL_MS)
         if (state == null || web.restoreState(state) == null) web.loadUrl(HelpLink.url(intent))
     }
+
+    private fun reveal() { if (web.alpha == 0f) web.animate().alpha(1f).duration = 120 }
 
     /** Bez rozszerzenia: co jest w Pomocy, pobieranie i to, co musi być dostępne bez niej (projekt, licencje). */
     private fun missing(): View {
@@ -124,6 +130,10 @@ class HelpPageViewer : com.code.ide.ui.Screen() {
             if (again) finish() else recreate()
         }
 
+        override fun onPageFinished(view: WebView, url: String?) = view.postVisualStateCallback(0, object : WebView.VisualStateCallback() {
+            override fun onComplete(id: Long) = reveal()
+        })
+
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
             back.set(view.canGoBack())   // wstecz = poprzednia strona Pomocy, na pierwszej – zamknięcie
         }
@@ -141,6 +151,8 @@ class HelpPageViewer : com.code.ide.ui.Screen() {
 
     private companion object {
         private var lastGone = 0L
+        /** Najdłuższe czekanie na czcionki (pierwsze pobranie z sieci). */
+        const val REVEAL_MS = 1000L
         const val PROJECT = "https://github.com/${Config.REPOSITORY}"
         const val APACHE = "https://www.apache.org/licenses/LICENSE-2.0"
     }

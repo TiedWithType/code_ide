@@ -126,7 +126,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
         val m = p.manifest
         val source = ExtensionRepos.entries(this, ExtensionRepos.all(this)).firstOrNull { (_, e) -> e.id == p.id && (!e.official || p.state.signed) }
         val newer = ExtensionRepos.updates(this)[p.id]?.takeIf { p.complete }
-        val size = source?.second?.takeIf { it.version == m.version }?.size?.takeIf { it > 0 } ?: p.size()
+        val size = source?.second?.size?.takeIf { it > 0 } ?: p.size()   // jak w przeglądarce: do pobrania
         list.addView(ListRows.row(this, icon(p.flags.types), t("extensions_version", m.version + newer?.let { " → " + it.version }.orEmpty()), listOfNotNull(m.author,
             size.takeIf { it > 0 }?.let { t("catalog_size", Formatter.formatShortFileSize(this, it)) },
             source?.first?.let { t("extensions_from", it.title(it.address == ExtensionCatalog.DEFAULT)) }).joinToString("\n"),

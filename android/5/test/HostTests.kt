@@ -2197,6 +2197,18 @@ fun predictContext() {
         eq("Document po deserializacji: zgadywanie dozwolone", f("predictBlocked"), false)
         eq("Document po deserializacji: jeszcze nie zgadywano", f("predictedAtPlus1"), 0)
     }
+    run {   // cofnięcie rozwiniętego HTML: składnia zgadnięta z treści znika razem z nią
+        val MP = com.code.ide.syntax.ModeProvider.instance
+        val uf = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null) as sun.misc.Unsafe
+        val ctx = uf.allocateInstance(android.content.ContextWrapper::class.java) as android.content.Context
+        val before = MP.getMode("html")
+        MP.addMode(com.code.ide.syntax.Mode("html").apply { init(); setTokenMarker(com.code.ide.syntax.TokenMarker()) })
+        val d = com.code.ide.document.Document(null, com.code.ide.document.Encoding("UTF8", "x"))
+        fun mode(t: String): String? { d.setText(t); d.tokenMarker(ctx); return d.javaClass.getDeclaredField("mMode").apply { isAccessible = true }.get(d)?.toString() }
+        val page = "<!DOCTYPE html>\n<html lang=\"en\">\n<head><title>x</title></head>\n<body></body>\n</html>"
+        eq("Document: ! → HTML → cofnięte", listOf("!", page, "!", page, page.dropLast(8), "").map(::mode), listOf(null, "html", null, "html", "html", null))
+        if (before != null) MP.addMode(before) else MP.removeMode("html")
+    }
     run {   // SYN2f: pusta karta użyta ponownie dla otwieranego pliku – stan zgadywania nie może przejść na plik
         val d = com.code.ide.document.Document(null, com.code.ide.document.Encoding("UTF8", "x"))
         fun fld(n: String) = d.javaClass.getDeclaredField(n).apply { isAccessible = true }

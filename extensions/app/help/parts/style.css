@@ -1,6 +1,6 @@
-@font-face{font-family:"Google Sans";font-style:normal;font-weight:400;font-display:swap;src:url(/gms-fonts/google-sans-400) format("truetype")}
-@font-face{font-family:"Google Sans";font-style:normal;font-weight:500;font-display:swap;src:url(/gms-fonts/google-sans-500) format("truetype")}
-@font-face{font-family:"Material Symbols Rounded";font-style:normal;font-weight:400;font-display:block;src:url(/gms-fonts/material-symbols-rounded-400) format("truetype"),url(material-symbols-rounded-subset.woff2) format("woff2")}
+@font-face{font-family:"Google Sans";font-style:normal;font-weight:400;font-display:block;src:url(/gms-fonts/google-sans-400) format("truetype")}
+@font-face{font-family:"Google Sans";font-style:normal;font-weight:500;font-display:block;src:url(/gms-fonts/google-sans-500) format("truetype")}
+@font-face{font-family:"Material Symbols Rounded";font-style:normal;font-weight:400;font-display:block;src:url(material-symbols-rounded-subset.woff2) format("woff2")}
 
 /* The look of the app's settings: cards in groups, small headers. The app adds its own colors (system accent) to the end of this file. */
 :root{color-scheme:dark;--bg:#1b1b1b;--surface:#303030;--surface2:#474747;--text:#f4eff7;--muted:#ccc2dc;--accent:#d0bcff;--link:#d0bcff;--border:#80808033}

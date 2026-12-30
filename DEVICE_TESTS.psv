@@ -11,6 +11,7 @@
 10|n|5|edytor|TEL: otwarcie zminifikowanego pliku JS, CSS albo HTML (z Bunem) – kod rozwija się sam, komunikat z „Cofnij” przywraca plik bez gwiazdki; zapis zmienia plik na dysku; plik JSON rozwija się bez Buna; wyłącznik w Ustawieniach → Edytor
 11|n|5|przyciski|„Formatuj” i „Problemy” są wyszarzone w pustej karcie, a z zainstalowanym Bunem także w językach, których nie obsługuje; po wpisaniu kodu JavaScript stają się aktywne
 12|cl|5|edytor|Plik otwarty, gdy jedyna karta to pusta „Bez nazwy”, od razu pokazuje treść
-13|n|5|rozszerzenia|Przeglądarka pokazuje tylko niezainstalowane rozszerzenia w kategoriach, a gdy są wszystkie – napis; lista Rozszerzenia ma te same kategorie
-14|n|5|rozszerzenia|Okno zainstalowanego rozszerzenia: wersja, autor, rozmiar i repozytorium w pierwszej karcie; przy nowszej wersji „Zaktualizuj” instaluje ją bez przechodzenia do przeglądarki
+13|cl|5|rozszerzenia|Przeglądarka pokazuje tylko niezainstalowane rozszerzenia w kategoriach, a gdy są wszystkie – napis; lista Rozszerzenia ma te same kategorie
+14|cl|5|rozszerzenia|Okno zainstalowanego rozszerzenia: wersja, autor, rozmiar i repozytorium w pierwszej karcie; przy nowszej wersji „Zaktualizuj” instaluje ją bez przechodzenia do przeglądarki
 15|n|5|edytor|TEL: w karcie „Bez nazwy” rozwiń ! do HTML i cofnij – kolorowanie HTML i przycisk ▶ znikają (z Bunem)
+16|n|5|pomoc|TEL: Pomoc otwiera się od razu z właściwą czcionką i kolorami, a przechodzenie między stronami nie przeskakuje (potrzebna Pomoc z tej wersji)
