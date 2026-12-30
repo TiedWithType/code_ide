@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798620177,
+ "serial": 1798627054,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -19,15 +19,15 @@
   {
    "name": "Bun",
    "author": "Code IDE",
-   "version": "2.4",
+   "version": "2.4.1",
    "description": "Checks types, finds and fixes mistakes, formats code. Suggests names and allowed values, shows parameters and descriptions, finds definitions and uses, renames in the whole project. Bun 1.5.1 with its built-in linter and formatter, needs a 64-bit ARMv8.1 processor",
    "minApp": "4.8",
    "types": [
     "tools"
    ],
    "path": "tools/bun",
-   "pack": "0fb9f48407b25d8499cd11f316d743f70f3a54a3135f46ac5f5b8395772ea9c1",
-   "size": 75332813
+   "pack": "3c385b0b7db8cd66d03796575d3499734609f2db5a8db3d85a850c692be6c131",
+   "size": 74993559
   },
   {
    "name": "Emmet Snippets",
@@ -131,8 +131,8 @@
     "parts"
    ],
    "path": "app/help",
-   "pack": "5227da45aac67a9d14865cc7e22767fb0b9c47216b1929a4e317f85283933c02",
-   "size": 24907
+   "pack": "9968b057e625a58ed142f4848cb386a5f7b8596ca3ba939031be741186374ade",
+   "size": 24918
   }
  ]
 }
