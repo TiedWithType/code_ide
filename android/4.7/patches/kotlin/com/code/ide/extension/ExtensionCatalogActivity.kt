@@ -12,6 +12,7 @@ import android.widget.ScrollView
 import com.code.ide.emmet.EmmetSnippets
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.ListRows
+import com.code.ide.update.Updater
 
 /**
  * Rozszerzenia → Przeglądaj: rozszerzenia ze wszystkich repozytoriów ([ExtensionRepos]) z wyszukiwaniem i filtrem rodzaju, w grupach aktualizacje /
@@ -108,6 +109,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         val own = Extensions.store(this).find(e.id)
         val installed = own?.manifest?.version
         val lacking = Extensions.store(this).lacking(e.needs)
+        val old = ExtensionManifest.tooOld(e.minApp)
         val here = Extensions.store(this).list().mapTo(HashSet()) { it.id }   // zainstalowane, więc wystarczy włączyć
         // nazwa jest w tytule; liczby elementów, konflikty i sama instalacja – w oknie po pobraniu
         val view = ListRows.dialog(this) {
@@ -117,6 +119,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
             if (e.description.isNotEmpty()) addView(ListRows.note(context, e.description))
             if (e.types.isNotEmpty()) addView(ListRows.header(context, t("extensions_contents")))
             for (k in ExtensionCatalog.TYPES) if (k in e.types) addView(ListRows.row(context, typeIcon(k), t("extensions_$k"), null).view)
+            if (old) addView(ListRows.note(context, t("extension_err_app", e.minApp)))
             if (e.needs.isNotEmpty()) addView(ListRows.header(context, t("extensions_requires")))
             for (n in e.needs) addView(ListRows.row(context, "extension", n.name, if (n in lacking) t(if (n.id in here) "catalog_need_off" else "catalog_need_missing") else null).view)
             addView(ListRows.header(context, t("catalog_from")))
@@ -125,7 +128,8 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         }
         val b = AppUi.title(AlertDialog.Builder(this), e.name).setView(view).setNegativeButton(t("generic_cancel"), null)
         // bez wersji w spisie nie wiadomo, czy jest nowsza – można pobrać ponownie
-        if (own == null || e.version.isEmpty() || e.updates(own.newer)) when (val n = lacking.firstOrNull()) {
+        if (old) b.setPositiveButton(t("update_check_now")) { _, _ -> updateApp() }
+        else if (own == null || e.version.isEmpty() || e.updates(own.newer)) when (val n = lacking.firstOrNull()) {
             null -> b.setPositiveButton(t(if (e.updates(own?.newer)) "catalog_download_update" else "catalog_download")) { _, _ -> download(r, e) }
             // EXT-ID: najpierw zależność – ze spisu tego samego repozytorium, a gdy jej tam nie ma, z dowolnego włączonego
             else -> if (n.id in here) b.setPositiveButton(t("catalog_need_open", n.name)) { _, _ -> startActivity(Intent(this, ExtensionsActivity::class.java)) }   // lista z przełącznikami
@@ -133,6 +137,19 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
                     ?.let { (from, need) -> b.setPositiveButton(t("catalog_need_open", n.name)) { _, _ -> details(from, need) } }
         }
         ask(b)
+    }
+
+    /** EXT-MINAPP: rozszerzenie dla nowszej aplikacji – od razu sprawdzenie, czy ona już jest. */
+    private fun updateApp() {
+        toast(t("update_checking"))
+        Updater.check(this) { r ->
+            if (isFinishing || isDestroyed) return@check
+            when (r) {
+                is Updater.Result.Available -> Updater.offer(this, r.release)
+                is Updater.Result.UpToDate -> toast(t("update_up_to_date", r.name))
+                is Updater.Result.Failed -> toast(r.message)
+            }
+        }
     }
 
     private fun download(r: ExtensionCatalog, e: ExtensionCatalog.Entry) {

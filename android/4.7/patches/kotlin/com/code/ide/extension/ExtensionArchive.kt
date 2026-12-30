@@ -164,7 +164,7 @@ object ExtensionArchive {
             root = (top.singleOrNull() ?: throw ExtensionError("manifest_missing")) + "/"
             manifest = find(root + MANIFEST) ?: throw ExtensionError("manifest_missing")
         }
-        val files = ExtensionManifest.parse(text(manifest, MAX_MANIFEST, "manifest", MANIFEST)).files()
+        val files = ExtensionManifest.parse(text(manifest, MAX_MANIFEST, "manifest", MANIFEST), install = true).files()
         saving { manifest.copyTo(File(dir, MANIFEST)) }
         for (path in files) {
             val from = find(root + path) ?: continue   // brak zgłosi [check]
@@ -202,7 +202,7 @@ object ExtensionArchive {
     fun check(dir: File, env: ExtensionEnv, trusted: Boolean = false): ExtensionContent {
         val mf = File(dir, MANIFEST)
         if (!mf.isFile) throw ExtensionError("manifest_missing")
-        var m = ExtensionManifest.parse(text(mf, MAX_MANIFEST, "manifest", MANIFEST), trusted)
+        var m = ExtensionManifest.parse(text(mf, MAX_MANIFEST, "manifest", MANIFEST), trusted, install = true)
         if (!trusted && m.id in env.reservedIds) throw ExtensionError("reserved")
         limit(m.themes.size <= MAX_THEMES, "themes")
         limit(m.syntax.size <= CustomModes.MAX_MODES, "syntax")

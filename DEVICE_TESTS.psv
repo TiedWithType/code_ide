@@ -3,3 +3,7 @@
 2|n|4.7|Szuflada|Przewinięta lista po odświeżeniu zostaje w tym samym miejscu; zaznaczone pliki zostają zaznaczone, a zmiany pojawiają się po odznaczeniu
 3|n|4.7|Szuflada|TEL: szuflada otwarta na podzielonym ekranie, inna aplikacja zapisuje plik w tym folderze: pojawia się sam w ciągu chwili
 4|n|4.7|Szuflada|TEL: folder Termuxa (SAF): po zmianie w Termuksie i powrocie do aplikacji lista jest aktualna; przy wolnym folderze nad listą jest cienki pasek zamiast napisu „Ładowanie”
+5|n|4.7|Rozszerzenia|Otwarcie pliku .py bez Base Syntax: pytanie o instalację rozszerzenia prowadzi do jego strony w przeglądarce; po odmowie nie wraca przy następnym pliku tego rodzaju
+6|n|4.7|Szukaj w folderze|„Zamień…” po szukaniu: podgląd pokazuje stary i nowy tekst, odznaczony plik zostaje bez zmian, po zamianie otwarta karta ma nową treść
+7|n|4.7|Szukaj w folderze|„Cofnij zamianę” przywraca pliki; plik zmieniony po zamianie zostaje, a komunikat o nim mówi. Plik z niezapisanymi zmianami w karcie jest pominięty
+8|n|4.7|Szukaj w folderze|Zamiana z wyrażeniem regularnym i $1 działa jak w podglądzie; błędne wyrażenie zamiany nie zmienia plików

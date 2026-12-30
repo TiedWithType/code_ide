@@ -446,6 +446,15 @@ fun extensionCatalog() {
     fun needs(r: String) = PC.parse("""{"extensions":[{"name":"A","author":"Ola","path":"a","requires":$r,$sha}]}""", at)!!.entries.map { e -> e.needs.map { it.name to it.author } }
     eq("EXT-ID: zależności w spisie", needs("""[{"name":"B"},{"name":"Emmet","author":"Code IDE"}]"""), listOf(listOf("B" to "Ola", "Emmet" to "Code IDE")))
     eq("EXT-ID: zły wpis zależności", listOf("7", "[7]", "[{}]", """[{"name":"a","author":"OLA"}]""").map { needs(it).size }, listOf(0, 0, 0, 0))
+    // EXT-MINAPP
+    fun oldest(v: String) = PC.parse("""{"extensions":[{"name":"A","author":"Ola","path":"a","minApp":$v,$sha}]}""", at)!!.entries.map { it.minApp }
+    eq("EXT-MINAPP: pole w spisie", listOf("\"4.7\"", "null", "4.7", "\"4.7-x\"", "\"\"").map(::oldest), listOf(listOf("4.7"), listOf(""), emptyList(), emptyList(), emptyList()))
+    eq("EXT-MINAPP: porównanie", listOf("" to "4.7", "4.7" to "4.7", "4.7.0" to "4.7", "4.10" to "4.7", "4.6.1" to "4.7", "5" to "4.7").map { (min, app) -> com.code.ide.extension.ExtensionManifest.tooOld(min, app) }, listOf(false, false, false, true, false, true))
+    // SYNTAX-HINT: spis z apply.py --offers
+    val offers = com.code.ide.extension.SyntaxOffer.parse(ProcessBuilder("python3", java.io.File(System.getProperty("syntax.examples"), "../../../android/${com.code.ide.util.Config.VERSION}/patches/apply.py").path, "--offers").start().inputStream.bufferedReader().readText())
+    eq("SYNTAX-HINT: rozszerzenie dla pliku", listOf("a.py", "SETUP.PY", "Makefile", "a.rb", "a.kt", "bez_nazwy.zzz").map { f -> offers.firstOrNull { it.fits(f) }?.name }, listOf("Base Syntax", "Base Syntax", "Base Syntax", "Base Syntax", "Base Syntax", null))
+    eq("SYNTAX-HINT: przycisk", offers.first().let { o -> listOf(null to false, "0.1" to true, "0.1" to false, o.version to true, "99" to true).map { (v, on) -> com.code.ide.extension.SyntaxOffer.action(o, v, on) } },
+        listOf("part_get", "extensions_update", "extensions_title", null, null))
     eq("repozytorium: pominięte", c.skipped, 5)
     eq("repozytorium: opis i podpis", listOf(c.description, c.signature), listOf("Opis", "Ola"))
     val (a, d) = c.entries
@@ -1095,6 +1104,33 @@ fun appStorageHidden() {
     eq("szukanie: długi wiersz", S.find("x".repeat(500) + "cel" + "y".repeat(500), java.util.regex.Pattern.compile("cel"), 9).single().let { it.text.length to it.text.substring(it.at, it.at + 3) }, 201 to "cel")
     check("szukanie: przerwanie", try { var n = 0; S.find("a\n".repeat(9), java.util.regex.Pattern.compile("a"), 9) { ++n > 3 }; false } catch (e: InterruptedException) { true })
     eq("szukanie: tylko tekst", listOf("a.txt" to "ż", "a.png" to "x", "a.txt" to "\u0000").map { (n, t) -> S.text(n) { t.byteInputStream() } }, listOf("ż", null, null))
+    // REPLACE-DIR
+    fun rep(text: String, q: String, with: String, regex: Boolean = false, max: Int = 9): Pair<String, List<String?>> {
+        val p = com.code.ide.editor.SearchReplace.pattern(q, true, regex)
+        return S.replace(text, p, with, max) to S.find(text, p, max).map { S.preview(it, p, with) }
+    }
+    eq("zamiana: końce linii i limit", rep("a\r\n\r Ab a\nx\n", "a", "\$1", max = 2), "\$1\r\n\r \$1b a\nx\n" to listOf("\$1", "\$1"))
+    eq("zamiana: grupy i otoczenie jak w podglądzie", rep("xab ab\nab", "(?<=x)(a)(b)|^ab", "\$2\$1!", true), "xba! ab\n!" to listOf("ba!", "!"))
+    eq("zamiana: długi wiersz", rep("y".repeat(3000) + "k1", "k(\\d)", "\$1", true), "y".repeat(3000) + "1" to listOf("1"))
+    eq("zamiana: błędna grupa", S.find("ab", java.util.regex.Pattern.compile("a"), 9).map { S.preview(it, java.util.regex.Pattern.compile("a"), "\$3") }, listOf(null))
+    val R = com.code.ide.files.Replacement
+    fun b(x: String) = x.toByteArray()
+    check("zamiana: BOM zostaje, obce kodowanie bez zmian", R.changed(b("\uFEFFa")) { it + "b" }.contentEquals(b("\uFEFFab")) && R.changed(byteArrayOf(97, -1)) { "x" } == null && R.changed(b("a")) { it } == null)
+    val files = listOf("1", "2", "3", "4").map { mk(tree, "r/$it") }; var broken = ""
+    fun engine() = com.code.ide.files.Replacement(java.io.File(root, ".replaced"), { f -> java.io.File(f.getPath()).inputStream() }) { f, new ->
+        if (f.getName() == broken) { java.io.File(f.getPath()).writeText("urwane"); throw java.io.IOException() }
+        java.io.File(f.getPath()).writeBytes(new)
+    }
+    fun now() = files.map { it.readText() }
+    val back = { o: org.json.JSONObject -> com.code.ide.fs.implementation.FsJson.decode(o) { null } as? com.code.ide.fs.implementation.FSFile }
+    fun report(r: com.code.ide.files.Replacement.Report) = listOf(r.done, r.skipped, r.failed)
+    broken = "3"
+    eq("zamiana: wynik", report(engine().run(files.map { f -> com.code.ide.files.Replacement.Item(f.name, file(f)) { t -> if (f.name == "2") null else t + "!" } })), listOf(listOf("1", "4"), listOf("2"), listOf("3")))
+    eq("zamiana: pliki", now(), listOf("x!", "x", "urwane", "x!"))
+    broken = ""; files[3].writeText("później")
+    eq("cofnięcie: bez pliku zmienionego później", report(engine().undo(back)), listOf(listOf("1", "3"), listOf("4"), emptyList()))
+    eq("cofnięcie: pliki", now(), listOf("x", "x", "x", "później"))
+    check("cofnięcie: tylko raz", report(engine().undo(back)).all { it.isEmpty() } && !java.io.File(root, ".replaced").exists())
     check("„..” nie jest usuwane", !local.delete(ctx, dir(java.io.File(root, "kod"), "..")) && a.exists())
     check("pamięć aplikacji: bez katalogu głównego, wewnętrznych i spoza", !app.delete(ctx, dir(root)) && !app.delete(ctx, file(tabs)) && !app.delete(ctx, file(keep)))
     // audyt 4.4: dostawca może mieć dwa pliki o tej samej nazwie – karta idzie tylko za swoim

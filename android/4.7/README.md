@@ -3,3 +3,6 @@
 Baza: Release v4.6.0. Zakres: `progress/current.json`.
 
 - **Szuflada plików** (`files/LeftDrawerManager.kt`, `RefreshGate.kt`) – lista odświeża się przy otwarciu szuflady, powrocie do aplikacji i zmianie w folderze lokalnym (`FileObserver`, zmiany z 300 ms razem). Foldery innych aplikacji (SAF) nie są śledzone na żywo. `RefreshListView` i jego napisy usunięte.
+- **Zamiana w folderze** (`files/Replacement.kt`, `FolderResults.kt`, `ResultsActivity.kt`) – podgląd, wybór plików, kopia oryginałów przed zapisem i cofnięcie całości. Pliki z niezapisanymi zmianami w karcie są pomijane.
+- **Minimalna wersja aplikacji** – pole `minApp` w manifeście rozszerzenia; starsza aplikacja (od 4.7) prosi o aktualizację zamiast błędu.
+- **Brak składni** (`extension/SyntaxOffer.kt`) – plik bez zainstalowanej składni proponuje rozszerzenie, które ją ma.

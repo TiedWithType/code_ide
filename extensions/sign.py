@@ -196,6 +196,9 @@ def main():
         if key in seen: sys.exit(f'{path}: same name and author as {seen[key]}')
         seen[key] = path
         if m.get('description'): e['description'] = m['description']
+        if m.get('minApp'):
+            if not re.fullmatch(r'\d{1,4}(\.\d{1,4}){0,2}', str(m['minApp'])) or not isinstance(m['minApp'], str): sys.exit(f'{path}/manifest.json: "minApp" is not a version of the app, e.g. "4.7"')
+            e['minApp'] = m['minApp']
         if m.get('requires'):
             try: e['requires'] = [{'name': r['name'], 'author': r.get('author') or e['author']} for r in m['requires']]
             except (KeyError, TypeError, AttributeError): sys.exit(f'{path}/manifest.json: every item of "requires" needs "name"')

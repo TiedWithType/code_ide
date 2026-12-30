@@ -12,6 +12,7 @@ import com.code.ide.ui.AppText
 import com.code.ide.syntax.Mode
 import com.code.ide.syntax.ModeProvider
 import com.code.ide.document.Encoding
+import com.code.ide.extension.SyntaxOffer
 import com.code.ide.files.FileDialog
 import com.code.ide.fs.exception.FSException
 import com.code.ide.fs.implementation.FSFile
@@ -156,6 +157,21 @@ object FileActions {
         }
         EditorDocs.change(a, a.currentDocument, true)
         EditorToolbar.tabs(a)
+        saveState(a)
+    }
+
+    /** Karty bez własnych zmian wczytują treść zapisaną poza edytorem ([files]: kopia robocza → czas zapisu). */
+    fun reread(a: CodeActivity, files: Map<String, Long>) {
+        val cur = current(a); var again = false
+        for (d in docs(a)) {
+            val file = d.getFile() ?: continue
+            val time = files[file.localPath] ?: continue
+            if (d.changed()) continue
+            try { d.load(a, false) } catch (e: Exception) { AppLog.e("CodeIDE", "", e); continue }   // zostaje pytanie „zmieniony na dysku”
+            file.lastModified = time
+            if (d === cur) again = true
+        }
+        if (again) EditorDocs.change(a, a.currentDocument, true)
         saveState(a)
     }
 
@@ -312,6 +328,7 @@ object FileActions {
             EditorToolbar.tabs(a)
             saveState(a)
             EditorToolbar.update(a)
+            if (a.syntaxHighlighting) SyntaxOffer.check(a, d)
         }
     }
 

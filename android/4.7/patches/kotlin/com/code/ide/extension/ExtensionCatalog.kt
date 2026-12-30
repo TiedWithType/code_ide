@@ -17,7 +17,7 @@ import java.util.zip.InflaterInputStream
 
 /**
  * Spis rozszerzeń repozytorium: `extensions/files.json` = `{"name", "description", "signature", "serial", "extensions": [{"name", "author", "version", "description",
- * "types", "path", "pack": SHA-256 pack.bin, "size": jego rozmiar z programami narzędzi, "requires": jak w manifeście, "files": {ścieżka: SHA-256}}], "parts": [tak samo, części aplikacji [AppParts]]}` (`pack` od 3.4.0, wtedy `files` zbędne). Tworzy go i podpisuje extensions/sign.py z ręcznie pisanego config.json i manifestów podfolderów
+ * "types", "path", "pack": SHA-256 pack.bin, "size": jego rozmiar z programami narzędzi, "requires" i "minApp": jak w manifeście, "files": {ścieżka: SHA-256}}], "parts": [tak samo, części aplikacji [AppParts]]}` (`pack` od 3.4.0, wtedy `files` zbędne). Tworzy go i podpisuje extensions/sign.py z ręcznie pisanego config.json i manifestów podfolderów
  * (opis: extensions/README.md). [parse] nic nie pobiera i pomija błędne wpisy, żeby jeden nie ukrył reszty. [address] to adres config.json.
  */
 class ExtensionCatalog(val address: String, val name: String, val entries: List<Entry>, /** błędne albo powtórzone wpisy */ val skipped: Int,
@@ -32,7 +32,8 @@ class ExtensionCatalog(val address: String, val name: String, val entries: List<
                 /** Pełny adres folderu rozszerzenia. */ val url: String, /** Ścieżka w folderze → SHA-256 (małe litery); puste przy [pack]. */ val files: Map<String, String>,
                 /** SHA-256 pack.bin z folderu rozszerzenia; pusty = repozytorium go nie ma, pliki pobierane osobno. */ val pack: String = "",
                 /** Rozmiar pack.bin i programów podany w spisie, tylko do pokazania; 0 = brak. */ val size: Long = 0,
-                /** `requires` z manifestu: sprawdzane przed pobraniem, a po nim jeszcze raz z samego manifestu. */ val needs: List<ExtensionManifest.Need> = emptyList()) {
+                /** `requires` z manifestu: sprawdzane przed pobraniem, a po nim jeszcze raz z samego manifestu. */ val needs: List<ExtensionManifest.Need> = emptyList(),
+                /** `minApp` z manifestu; pusty = każda wersja aplikacji. */ val minApp: String = "") {
         val id: String = ExtensionManifest.idOf(author, name)
         /** Podpisane jako Code IDE (porównanie jak w id). */
         val official: Boolean get() = author.trim().equals(Extensions.AUTHOR, ignoreCase = true)
@@ -194,10 +195,10 @@ class ExtensionCatalog(val address: String, val name: String, val entries: List<
                 files[path] = (list.opt(path) as? String)?.takeIf { SHA256.matches(it) } ?: return null
             }
             val types = o.opt("types") as? JSONArray
-            val needs = try { ExtensionManifest.needs(o, name, author) } catch (e: ExtensionError) { return null }
+            val (needs, minApp) = try { ExtensionManifest.needs(o, name, author) to ExtensionManifest.minApp(o) } catch (e: ExtensionError) { return null }
             return Entry(name, author, field(o, "version", ExtensionManifest.MAX_VERSION).orEmpty(), field(o, "description", ExtensionManifest.MAX_DESCRIPTION).orEmpty(),
                 if (types == null) emptySet() else (0 until minOf(types.length(), 20)).mapNotNull { types.opt(it) as? String }.filter { it in TYPES }.toSet(), url, files, pack,
-                (o.opt("size") as? Number)?.toLong()?.takeIf { pack.isNotEmpty() && it in 1..ExtensionArchive.MAX_ZIP + ExtensionTool.MAX_PROGRAM } ?: 0, needs)
+                (o.opt("size") as? Number)?.toLong()?.takeIf { pack.isNotEmpty() && it in 1..ExtensionArchive.MAX_ZIP + ExtensionTool.MAX_PROGRAM } ?: 0, needs, minApp)
         }
 
         /** Tekst jak w manifeście (jedna linia bez niewidocznych znaków); null = brak, pusty albo za długi. */

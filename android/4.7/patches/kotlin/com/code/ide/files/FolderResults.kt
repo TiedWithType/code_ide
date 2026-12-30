@@ -1,5 +1,6 @@
 package com.code.ide.files
 
+import android.app.Activity
 import android.content.Context
 import com.code.ide.CodeActivity
 import com.code.ide.document.Document
@@ -22,10 +23,11 @@ import com.code.ide.util.AppLog
 import com.code.ide.util.Prefs
 import org.json.JSONObject
 import java.io.File
+import java.util.regex.Pattern
 
 /** Wyniki szukania albo sprawdzania folderu ([tool]); żyją dłużej niż ekran, więc obrót i powrót z pliku nic nie gubią. Wątek interfejsu. */
 internal class FolderResults(private val app: Context, var fs: FileSystem, var folder: FSFolder, val tool: Tools.Tool?) {
-    class Group(val path: String, val file: FSFile, val rows: List<ResultRow>)
+    class Group(val path: String, val file: FSFile, val rows: List<ResultRow>, /** Skrót przeszukanej treści. */ val seen: Int = 0) { /** Wybrany do zamiany. */ var on = true }
 
     var groups: List<Group> = emptyList()
         private set
@@ -37,6 +39,10 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
         private set
     /** Pokazany ekran. */
     var changed: (() -> Unit)? = null
+    private var pattern: Pattern? = null
+    /** Tekst zamiany w podglądzie; null = zwykłe wyniki. */
+    var with: String? = null
+        private set
     private var run = 0
     @Volatile private var active = 0
     private var job: ToolHost.Job? = null
@@ -47,7 +53,7 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
 
     private fun begin(text: String): Int {
         stop()
-        groups = emptyList(); running = true; status = text
+        groups = emptyList(); with = null; running = true; status = text
         changed?.invoke()
         return run.also { active = it }
     }
@@ -67,7 +73,7 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
     fun search(text: String, regex: Boolean, ignoreCase: Boolean) {
         val pattern = SearchReplace.pattern(text, ignoreCase, regex)
         val fs = fs; val folder = folder; val unsaved = unsaved
-        query = text
+        query = text; this.pattern = pattern
         val id = begin(t("symbols_working"))
         Thread({
             val out = ArrayList<Group>(); var rows = 0; var files = 0
@@ -79,7 +85,7 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
                     if (content != null) {
                         files++
                         val found = FolderSearch.find(content, pattern, FolderSearch.MAX_ROWS - rows) { active != id }
-                        if (found.isNotEmpty()) { out.add(Group(e.path, e.file, found)); rows += found.size }
+                        if (found.isNotEmpty()) { out.add(Group(e.path, e.file, found, content.hashCode())); rows += found.size }
                     }
                     rows < FolderSearch.MAX_ROWS
                 }
@@ -95,6 +101,54 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
                 })
             }
         }, "CodeIDE-search").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1 }.start()
+    }
+
+    /** Podgląd zamiany trafień na [text]; false = błędny tekst zamiany. null kończy podgląd. */
+    fun preview(text: String?): Boolean {
+        val p = pattern
+        if (text != null && (p == null || groups.isEmpty() || groups.any { g -> g.rows.any { FolderSearch.preview(it, p, text) == null } })) return false
+        with = text
+        status = if (text != null) t("replace_preview") else t("search_found", groups.sumOf { it.rows.size }, groups.size)
+        changed?.invoke()
+        return true
+    }
+
+    fun preview(r: ResultRow): String? = pattern?.let { p -> with?.let { FolderSearch.preview(r, p, it) } }
+
+    /** Pliku z niezapisanymi zmianami nie da się zamienić: na dysku jest co innego niż w podglądzie. */
+    fun unsaved(g: Group) = key(fs, g.file) in unsaved
+
+    val chosen: List<Group> get() = groups.filter { it.on && !unsaved(it) }
+
+    /** Zamiana w wybranych plikach; na liście zostają te, których nie zmieniono. */
+    fun replace(a: Activity) {
+        val pattern = pattern ?: return; val with = with ?: return; val picked = chosen
+        change(a, t("replace_working")) { touched ->
+            Replacement.run(app, fs, picked.map { g -> Replacement.Item(g.path, g.file) { text ->
+                if (text.hashCode() == g.seen) FolderSearch.replace(text, pattern, with, g.rows.size) else null
+            } }, touched)
+        }
+    }
+
+    fun undo(a: Activity) = change(a, t("replace_undo_working")) { Replacement.undo(app, it) }
+
+    private fun change(a: Activity, name: String, work: (MutableMap<String, Long>) -> Replacement.Report) {
+        val touched = HashMap<String, Long>()
+        FileOps.busy(a, name, { work(touched) }) { result ->
+            ResultsActivity.fresh += touched
+            val r = result.getOrNull()
+            if (r != null) {
+                val done = r.done.toSet()
+                val was = with != null
+                groups = if (was) groups.filter { it.path !in done } else emptyList()
+                with = null
+                val rows = listOfNotNull(t(if (was) "replace_done" else "replace_undone", r.done.size),
+                    if (r.skipped.isNotEmpty()) t("replace_skipped", r.skipped.joinToString()) else null,
+                    if (r.failed.isNotEmpty()) t("replace_failed", r.failed.joinToString()) else null)
+                status = rows.joinToString("\n")
+            } else status = t("replace_error")
+            changed?.invoke()
+        }
     }
 
     fun check() {

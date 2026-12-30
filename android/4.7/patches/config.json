@@ -8,6 +8,7 @@
   "extensions": "extensions.bin",
   "icons": "icons.bin",
   "modes": "syntax/modes.bin",
+  "offers": "syntax/offers",
   "texts": "texts",
   "tools": "tools/host.html"
  },

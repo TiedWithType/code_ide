@@ -152,27 +152,7 @@ class FileOps(
         if (alive(a)) done()
     }.execute()
 
-    /**
-     * [work] w tle pod oknem, którego nie da się zamknąć: zapis albo otwarcie pliku w trakcie trafiłoby w stare miejsce. Okno od razu
-     * zatrzymuje dotyk i klawisze, a widać je dopiero po chwili (krótkie operacje nie migają).
-     */
-    private fun <T> run(work: () -> T, then: (Result<T>) -> Unit) {
-        val wait = AppUi.show(AlertDialog.Builder(a).setCancelable(false).setView(LinearLayout(a).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(Ui.dp(a, 24), Ui.dp(a, 20), Ui.dp(a, 24), Ui.dp(a, 20))
-            addView(ProgressBar(a), LinearLayout.LayoutParams(Ui.dp(a, 32), Ui.dp(a, 32)))
-            addView(Ui.text(a, name, 14f, false, Ui.secondary(a)), LinearLayout.LayoutParams(-2, -2).apply { marginStart = Ui.dp(a, 16) })
-            AppUi.applyFont(this)
-        }))
-        val window = wait.window
-        window?.decorView?.alpha = 0f
-        window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-        window?.decorView?.postDelayed({ if (wait.isShowing) { window.decorView.alpha = 1f; window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND) } }, SHOW_AFTER)
-        FileOpTask(work) { r ->
-            if (!a.isDestroyed && wait.isShowing) wait.dismiss()
-            then(r)
-        }.execute()
-    }
+    private fun <T> run(work: () -> T, then: (Result<T>) -> Unit) = busy(a, name, work, then)
 
     private fun alive(x: Activity?) = x != null && !x.isFinishing && !x.isDestroyed
 
@@ -187,5 +167,29 @@ class FileOps(
         else -> AppUi.text(app, failed, name)
     }
 
-    private companion object { const val SHOW_AFTER = 300L }
+    companion object {
+        private const val SHOW_AFTER = 300L
+
+        /**
+         * [work] w tle pod oknem, którego nie da się zamknąć: zapis albo otwarcie pliku w trakcie trafiłoby w stare miejsce. Okno od razu
+         * zatrzymuje dotyk i klawisze, a widać je dopiero po chwili (krótkie operacje nie migają).
+         */
+        fun <T> busy(a: Activity, name: CharSequence, work: () -> T, then: (Result<T>) -> Unit) {
+            val wait = AppUi.show(AlertDialog.Builder(a).setCancelable(false).setView(LinearLayout(a).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(Ui.dp(a, 24), Ui.dp(a, 20), Ui.dp(a, 24), Ui.dp(a, 20))
+                addView(ProgressBar(a), LinearLayout.LayoutParams(Ui.dp(a, 32), Ui.dp(a, 32)))
+                addView(Ui.text(a, name, 14f, false, Ui.secondary(a)), LinearLayout.LayoutParams(-2, -2).apply { marginStart = Ui.dp(a, 16) })
+                AppUi.applyFont(this)
+            }))
+            val window = wait.window
+            window?.decorView?.alpha = 0f
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            window?.decorView?.postDelayed({ if (wait.isShowing) { window.decorView.alpha = 1f; window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND) } }, SHOW_AFTER)
+            FileOpTask(work) { r ->
+                if (!a.isDestroyed && wait.isShowing) wait.dismiss()
+                then(r)
+            }.execute()
+        }
+    }
 }

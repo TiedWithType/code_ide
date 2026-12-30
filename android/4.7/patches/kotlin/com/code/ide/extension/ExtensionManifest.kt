@@ -1,5 +1,6 @@
 package com.code.ide.extension
 
+import com.code.ide.util.Config
 import com.code.ide.util.GoogleFonts
 import org.json.JSONArray
 import org.json.JSONException
@@ -38,6 +39,8 @@ class ExtensionManifest(
     val needs: List<Need> = emptyList(),
     /** APP-PART: części aplikacji (Emmet, Pomoc), tylko z repozytorium Code IDE */
     val parts: List<AppPart> = emptyList(),
+    /** EXT-MINAPP: najstarsza wersja Code IDE, w której działa; pusta = każda */
+    val minApp: String = "",
 ) {
     /** Zależność z pola `requires`: nazwa i autor, z których powstaje [id] – jak w samym rozszerzeniu, więc nie da się podać id niezgodnego z nazwą. */
     class Need(val name: String, val author: String) { val id: String = idOf(author, name) }
@@ -61,12 +64,13 @@ class ExtensionManifest(
         val own = themeFonts.filter { (theme, font) -> theme in themes && "fonts/$font" !in skip }
         val fonts = map("fonts", fonts).filterKeys { it !in hidden || it in own.values }
         return ExtensionManifest(name, author, version, description, canRemove, canDisable, themes, fonts, map("syntax", syntax),
-            map("snippets", snippets), map("blocks", blocks), own, hidden intersect fonts.keys, map("tools", tools), needs, parts)
+            map("snippets", snippets), map("blocks", blocks), own, hidden intersect fonts.keys, map("tools", tools), needs, parts, minApp)
     }
 
     fun toJson(): String {
         val o = JSONObject().put("name", name).put("author", author).put("version", version)
         if (description.isNotEmpty()) o.put("description", description)
+        if (minApp.isNotEmpty()) o.put("minApp", minApp)
         if (needs.isNotEmpty()) o.put("requires", JSONArray(needs.map { JSONObject().put("name", it.name).put("author", it.author) }))
         if (!canRemove) o.put("canRemove", false)
         if (!canDisable) o.put("canDisable", false)
@@ -94,6 +98,7 @@ class ExtensionManifest(
 
         /** Sterujące, niewidoczne (też kierunkowe, zerowej szerokości) i podziały linii: pozwalałyby podszyć się pod inną nazwę na liście. */
         internal val HIDDEN = Regex("[\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}]")
+        private val APP_VERSION = Regex("[0-9]{1,4}(\\.[0-9]{1,4}){0,2}")
         private val ESCAPE = Regex("\\\\.")
         private val SPACES = Regex("[\\s\\p{Z}]+")
 
@@ -165,6 +170,13 @@ class ExtensionManifest(
             }.also { if (it.distinctBy { p -> p.name }.size != it.size) bad("parts") }
         }
 
+        /** Pole `minApp` manifestu i wpisu w spisie: `4.7`; brak = pusty. */
+        internal fun minApp(o: JSONObject): String =
+            if (o.isNull("minApp")) "" else clean(o.opt("minApp"), "minApp", MAX_VERSION).also { if (!APP_VERSION.matches(it)) bad("minApp") }
+
+        /** Ta aplikacja ([app]) jest za stara. */
+        internal fun tooOld(minApp: String, app: String = Config.VERSION) = minApp.isNotEmpty() && compareVersions(app, minApp) < 0
+
         /** Pole `requires` manifestu i wpisu w spisie: lista `{ "name", "author" }`; bez autora – [author] tego rozszerzenia ([name]). */
         internal fun needs(o: JSONObject, name: String, author: String): List<Need> {
             val a = if (o.isNull("requires")) return emptyList() else o.opt("requires") as? JSONArray ?: bad("requires")
@@ -184,8 +196,9 @@ class ExtensionManifest(
             return generateSequence(1) { it + 1 }.map { if (it == 1) base else "$base ($it)" }.first { it !in taken }
         }
 
-        /** [trusted] = rozszerzenie z APK; tylko jego `canRemove` i `canDisable` są czytane (obce nie może zablokować swojego usunięcia ani wyłączenia). */
-        fun parse(text: String, trusted: Boolean = false): ExtensionManifest {
+        /** [trusted] = rozszerzenie z APK; tylko jego `canRemove` i `canDisable` są czytane (obce nie może zablokować swojego usunięcia ani wyłączenia).
+         * [install] – przed instalacją: za stara aplikacja to pierwszy błąd, bo nowszego manifestu może nie rozumieć. */
+        fun parse(text: String, trusted: Boolean = false, install: Boolean = false): ExtensionManifest {
             val o = try {
                 JSONTokener(text.removePrefix("\uFEFF")).nextValue() as? JSONObject
             } catch (e: JSONException) {
@@ -193,6 +206,8 @@ class ExtensionManifest(
             } catch (e: StackOverflowError) {
                 null
             } ?: throw ExtensionError("manifest_bad", detail = "json")
+            val minApp = minApp(o)
+            if (install && tooOld(minApp)) throw ExtensionError("app", detail = minApp)
             val name = clean(o.opt("name"), "name", MAX_NAME)
             val author = clean(o.opt("author"), "author", MAX_NAME)
             val v = o.opt("version")
@@ -213,7 +228,7 @@ class ExtensionManifest(
                 name, author, version, description, allowed("canRemove"), allowed("canDisable"), themes, fonts,
                 items(o, "syntax") { fileName(it, "syntax", "xml") },
                 items(o, "snippets", unnamed = true) { fileName(it, "snippets", "json") }, items(o, "blocks", unnamed = true) { fileName(it, "blocks", "json") },
-                themeFonts, hidden, tools(o), needs(o, name, author), parts(o),
+                themeFonts, hidden, tools(o), needs(o, name, author), parts(o), minApp,
             )
             if (m.empty) throw ExtensionError("manifest_empty")
             return m

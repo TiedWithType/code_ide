@@ -215,6 +215,9 @@ fun extensionStore() {
         store.setEnabled(n1, true)
         eq("EXT-ID: włączenie przywraca zależne", listOf(n2, n3).map { store.find(it)?.active }, listOf(true, true))
         eq("EXT-ID: samo siebie", refused(need("Need5", "NEED5")), "manifest_bad requires")
+        fun oldest(v: String) = extension("Min", files = body, fields = """$list,"minApp":"$v"""")
+        eq("EXT-MINAPP: za stara aplikacja, zła wersja", listOf(refused(oldest("999")), refused(extension("Min", fields = """"tools":7,"minApp":"999"""")), refused(oldest("x"))), listOf("app 999", "app 999", "manifest_bad minApp"))
+        eq("EXT-MINAPP: zapisane", store.find(install(oldest("4.7")).also { ids -> eq("EXT-MINAPP: w JSON", ExtensionManifest.parse(store.find(ids)!!.manifest.toJson()).minApp, "4.7") })?.manifest?.minApp, "4.7")
         listOf(n1, n2, n3).forEach { store.remove(it) }
         install(extension("ModA", "3", "syntax/moda.xml" to mode(), fields = """"syntax":[{"name":"Mod A","source":"moda.xml"}]"""))
         check("składnia: aktualizacja nie koliduje sama ze sobą", store.find(pa)?.manifest?.version == "3") { "wersja" }

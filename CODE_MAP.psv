@@ -150,7 +150,8 @@ K/files/FolderLister.kt|listowanie folderu (ListFilesTask) + save/forgetLastFold
 K/files/FileSelection.kt|4.4: zaznaczanie wielu pozycji (szuflada, FileActivity), pasek Kopiuj/Przenieś pod listą → FileOps.pick/transferAll; wstecz odznacza (SideDrawer.onBack)
 K/files/FileOps.kt|4.4: menu po przytrzymaniu wiersza (LeftDrawerManager, FileActivity): rename/transfer/delete w FileSystem przez FileOpTask, folder docelowy = FileDialog.pickFolder (DialogType.FOLDER); potem RecentFileSystem.update i FileActions.moved/deleted (karty wg FileSystem.covers, relocated)
 K/files/FolderWalk.kt|4.6: spis plików folderu (pomija node_modules, .git, kosz, pętle dowiązań; limit 20 000), project = folder projektu pliku, rank = kolejność szybkiego otwierania
-K/files/FolderSearch.kt|4.6: szukanie w tekście wiersz po wierszu (przerywalny regex, fragment wiersza); FolderResults = stan szukania i problemów projektu dłuższy niż ekran, ResultsActivity = ekran wyników (deliver w EditorState.resume otwiera miejsce)
+K/files/FolderSearch.kt|4.6: szukanie w tekście wiersz po wierszu (przerywalny regex, fragment wiersza); FolderResults = stan szukania i problemów projektu dłuższy niż ekran, ResultsActivity = ekran wyników (deliver w EditorState.resume otwiera miejsce); 4.7: replace/preview = zamiana w folderze, FolderResults.with/on/unsaved
+K/files/Replacement.kt|4.7: zapis wielu plików naraz z kopią (filesDir/.replaced, list.json z SHA-256) i cofnięciem tylko niezmienionych od zapisu; używa jej zamiana w folderze i zmiana nazwy w projekcie; na hoście bez AppLog (parametr log)
 K/files/QuickOpen.kt|4.6: okno szybkiego otwierania pliku (Ctrl+Shift+P)
 K/files/Trash.kt|4.6: kosz .code-ide-trash na tym samym woluminie (move = zmiana nazwy, 30 dni), SAF bez kosza; TrashActivity = ekran kosza (z StorageActivity); test hosta appStorageHidden
 android/4.7/build.sh|przepakowanie APK: zopfli (moduł pip, 8 iteracji) albo zlib 9; classes3.dex przez writestr
@@ -207,6 +208,8 @@ K/extension/ExtensionInstallActivity.kt|3.3.0: wspólna baza ekranów Rozszerzen
 K/extension/ExtensionCatalogActivity.kt|3.3.0 PLUG-BROWSE: przeglądarka (szukanie, filtr rodzaju, aktualizacje/niezainstalowane/zainstalowane, szczegóły); od 4.6 repozytoria w ExtensionReposActivity.kt, przycisk odświeżania w CatalogRefresh.kt
 K/extension/Welcome.kt|WELCOME 4.5: jednorazowe okno „Code IDE opiera się na rozszerzeniach” (preferencja welcomeSeen), przycisk otwiera spis
 K/extension/AppParts.kt|APP-PART 4.5: pole `parts` manifestu (Emmet, Help) – tylko z podpisanego spisu, stałe id rozszerzenia i wersja api; w files.json osobna lista `parts` (4.4 jej nie widzi)
+K/extension/SyntaxOffer.kt|4.7: propozycja rozszerzenia ze składnią dla pliku bez składni; spis assets/syntax/offers robi apply.py --offers z manifestów; wołane na końcu FileActions.Open.load
+K/extension/ExtensionManifest.kt minApp|4.7: `minApp` w manifeście i spisie; za stara aplikacja = ExtensionError „app” z prośbą o aktualizację
 K/extension/ExtensionCatalog.kt useBranch|TEST-CATALOG 4.5: spis z gałęzi z assets/branch, którą build.sh dopisuje tylko do buildu testowego
 K/extension/ExtensionCatalog.kt|4.5 EXT-ID: Entry.needs ze spisu (`requires` wpisuje sign.py: check_requires); 3.4.0: wpis z "pack" = jeden pack.bin z SHA-256: zlib(CIDP), składnie CIDM → XML przy pobieraniu (robi go sign.py; format wspólny z apply.py), bez "pack" pliki osobno; 3.3.0: files.json repozytorium bez Androida (address, label, resolve ścieżki, parse z pomijaniem błędnych, Entry.zip = składanie rozszerzenia z plików z SHA-256 i autorem zapasowym, updates, matches); test ExtensionCatalog
 K/extension/ExtensionCert.kt|3.3.0 PLUG-SIGN: ścisłe reguły code_ide.crt, odcisk (OFFICIAL = wbudowany), podpis files.json.sig; test ExtensionCert

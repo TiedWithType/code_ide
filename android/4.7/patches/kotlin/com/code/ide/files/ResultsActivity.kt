@@ -3,15 +3,17 @@ package com.code.ide.files
 import android.content.Intent
 import android.graphics.Typeface
 import android.os.Bundle
-import android.text.SpannableString
+import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.BackgroundColorSpan
+import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.inputmethod.EditorInfo
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ListView
@@ -36,6 +38,8 @@ class ResultsActivity : Screen() {
     private lateinit var place: ListRows.Row
     private lateinit var go: TextView
     private var field: EditText? = null
+    private var bar: View? = null
+    private lateinit var page: LinearLayout
     private val changed = { if (!isDestroyed) show() }
     private val adapter by lazy { Rows() }
 
@@ -77,7 +81,8 @@ class ResultsActivity : Screen() {
             setOnEditorActionListener { _, _, e -> if (e == null || e.action == KeyEvent.ACTION_UP) start(); true }
         }
         field = search
-        setContentView(page(list, *listOfNotNull(search?.let(::searchBar), box, status).toTypedArray()).also { AppUi.applyFont(it) })
+        page = page(list, *listOfNotNull(search?.let(::searchBar), box, status).toTypedArray()).also { AppUi.applyFont(it) }
+        setContentView(page)
         results.changed = changed
         show()
         if (state == null && !results.running && results.groups.isEmpty()) if (problems) start() else search?.let { it.post { it.requestFocus(); getSystemService(android.view.inputmethod.InputMethodManager::class.java).showSoftInput(it, 0) } }
@@ -117,6 +122,29 @@ class ResultsActivity : Screen() {
         status.text = results.status; status.visibility = if (results.status.isEmpty()) View.GONE else View.VISIBLE
         adapter.items = results.groups.flatMap { g -> listOf<Any>(g) + g.rows.map { g to it } }
         adapter.notifyDataSetChanged()
+        bar?.let(page::removeView)
+        bar = if (results.tool != null || results.running) null else bar()
+        bar?.let { page.addView(it, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)) }
+    }
+
+    /** Zamień… | Cofnij zamianę, a w podglądzie Zamień (pliki) | Anuluj. */
+    private fun bar(): View? {
+        val undo = AppUi.Choice(t("replace_undo")) { AppUi.confirm(this, t("replace_undo"), t("replace_undo_note"), t("action_bar_undo"), danger = false) { results.undo(this) } }
+            .takeIf { Replacement.undoable(applicationContext) }
+        if (results.with != null) {
+            val n = results.chosen.size
+            return AppUi.bottomBar(this, Ui.button(this, t("find_do_replace") + " ($n)") { results.replace(this) }.apply { isEnabled = n > 0; alpha = if (n > 0) 1f else 0.4f },
+                AppUi.Choice(t("generic_cancel")) { results.preview(null) })
+        }
+        if (results.groups.isEmpty()) return undo?.let { AppUi.bottomBar(this, Ui.button(this, it.text) { it.click() }) }
+        return AppUi.bottomBar(this, Ui.button(this, t("replace_go")) { askReplacement() }, *listOfNotNull(undo).toTypedArray())
+    }
+
+    private fun askReplacement() {
+        val text = EditText(this).apply { hint = t("find_replace_with"); setSingleLine() }
+        AppUi.input(this, t("find_do_replace"), text, t("replace_show"), t("replace_note")) { dialog ->
+            if (results.preview(text.text.toString())) dialog.dismiss() else text.error = t("replace_bad")
+        }
     }
 
     private fun open(g: FolderResults.Group, r: ResultRow) {
@@ -144,14 +172,37 @@ class ResultsActivity : Screen() {
         override fun isHeader(i: Int) = items[i] is FolderResults.Group
         override fun item(i: Int): View {
             val g = items[i] as? FolderResults.Group
+            if (g != null && results.with != null) return choice(g)
             if (g != null) return ListRows.header(this@ResultsActivity, g.path + " · " + g.rows.size).also(AppUi::applyFont)
-            val r = (items[i] as Pair<*, *>).second as ResultRow
+            val (first, second) = items[i] as Pair<*, *>
+            val g0 = first as FolderResults.Group; val r = second as ResultRow
             val where = AppUi.text(this@ResultsActivity, "problems_place", r.line + 1, r.column + 1)
             if (r.error != null) return EditorProblems.row(this@ResultsActivity, r.error, r.text, listOfNotNull(where, r.rule).joinToString(" · ")).also(AppUi::applyFont)
-            val text = SpannableString(r.text)
+            val new = if (g0.on && !results.unsaved(g0)) results.preview(r) else null
+            val text = SpannableStringBuilder(r.text)
             val end = (r.at + r.length).coerceAtMost(r.text.length)
             if (r.at in 0 until end) for (span in listOf(BackgroundColorSpan(mark), StyleSpan(Typeface.BOLD))) text.setSpan(span, r.at, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            if (new != null && r.at in 0..end) {   // stare przekreślone, za nim nowe wyróżnione
+                text.clearSpans()
+                text.setSpan(StrikethroughSpan(), r.at, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                text.insert(end, new)
+                for (span in listOf(BackgroundColorSpan(mark), StyleSpan(Typeface.BOLD))) text.setSpan(span, end, end + new.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
             return ListRows.row(this@ResultsActivity, null, text, where).also { it.title.maxLines = 2; it.title.ellipsize = android.text.TextUtils.TruncateAt.END }.view.also(AppUi::applyFont)
+        }
+
+        /** Nagłówek pliku z wyborem do zamiany. */
+        private fun choice(g: FolderResults.Group): View {
+            val c = this@ResultsActivity
+            val locked = results.unsaved(g)
+            val box = CheckBox(c).apply { isChecked = g.on && !locked; isEnabled = !locked; contentDescription = g.path; setOnClickListener { g.on = isChecked; c.show() } }
+            return LinearLayout(c).apply {
+                gravity = android.view.Gravity.BOTTOM
+                addView(ListRows.header(c, g.path + " · " + if (locked) t("replace_unsaved") else g.rows.size.toString()), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+                addView(box, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+                if (!locked) setOnClickListener { box.performClick() }
+                AppUi.applyFont(this)
+            }
         }
     }
 
@@ -165,7 +216,14 @@ class ResultsActivity : Screen() {
         /** Miejsce do otwarcia, gdy edytor wróci na ekran (system mógł go w tym czasie zamknąć i utworzyć od nowa). */
         private var pending: ((CodeActivity) -> Unit)? = null
 
-        fun deliver(a: CodeActivity) { val open = pending ?: return; pending = null; a.textEditor.post { if (!a.isFinishing) open(a) } }
+        /** Pliki zmienione przez zamianę (kopia robocza → czas zapisu), których karty mają jeszcze starą treść. */
+        val fresh = HashMap<String, Long>()
+
+        fun deliver(a: CodeActivity) {
+            if (fresh.isNotEmpty()) { FileActions.reread(a, fresh.toMap()); fresh.clear() }
+            val open = pending ?: return; pending = null
+            a.textEditor.post { if (!a.isFinishing) open(a) }
+        }
 
         /** Zaznaczony tekst jednej linii trafia do pola; bez niego wracają ostatnie wyniki. */
         fun search(a: CodeActivity) {

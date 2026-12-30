@@ -2,6 +2,7 @@ package com.code.ide.util
 
 /** Adresy, pliki i foldery aplikacji. Plik z apply.py --config; zmiany tylko w patches/config.json. */
 object Config {
+    const val VERSION = "4.7"
     const val REPOSITORY = "TiedWithType/code_ide"
     const val APK = "Code.IDE.apk"
     const val UPDATE = "update.json"
@@ -12,6 +13,7 @@ object Config {
         const val EXTENSIONS = "extensions.bin"
         const val ICONS = "icons.bin"
         const val MODES = "syntax/modes.bin"
+        const val OFFERS = "syntax/offers"
         const val TEXTS = "texts"
         const val TOOLS = "tools/host.html"
     }

@@ -40,10 +40,25 @@ def config_kt():
         for k, v in items.items():
             if isinstance(v, dict) and k != 'sources': yield f'\n{pad}object {k.capitalize()} {{\n' + ''.join(body(v, pad + '    ')) + f'{pad}}}\n'
     return ('package com.code.ide.util\n\n/** Adresy, pliki i foldery aplikacji. Plik z apply.py --config; zmiany tylko w patches/config.json. */\n'
-            'object Config {\n' + ''.join(body(CONFIG, '    ')) + '}\n')
+            f'object Config {{\n    const val VERSION = "{VERSION}"\n' + ''.join(body(CONFIG, '    ')) + '}\n')
 
 
 CONFIG_KT = KOTLIN_SRC/'com/code/ide/util/Config.kt'
+
+
+def offers_pack(R, repo):
+    """SYNTAX-HINT: rozszerzenia składni Code IDE z wersją i wzorcami nazw plików (extension/SyntaxOffer.kt)."""
+    out = R/'assets'/ASSETS['offers']; wr(out, offers(repo)); print(f'  podpowiedzi składni: {out.stat().st_size} B')
+
+
+def offers(repo):
+    rows = []
+    for d in sorted((repo/'extensions/syntax').iterdir()):
+        m = json.loads(rd(d/'manifest.json')); assert m['author'] == 'Code IDE', d
+        globs = {p.get('VALUE') for s in m['syntax'] for p in ET.parse(d/'syntax'/s['source']).findall('PROPS/PROPERTY') if p.get('NAME') == 'filenameGlob'} - {''}
+        assert globs and not any('\t' in g or '\n' in g for g in globs), d
+        rows.append('\t'.join([m['name'], m['version'], *sorted(globs)]) + '\n')
+    return ''.join(rows)
 
 
 def check_config():
@@ -373,6 +388,7 @@ def main(root, patch):
     check_resources(R)
     texts_pack(R, P)
     modes_pack(R, repo)
+    offers_pack(R, repo)
     extensions_pack(R, repo)
     host = R/'assets'/ASSETS['tools']; host.parent.mkdir(parents=True, exist_ok=True)
     host.write_bytes((P/'assets/tools/host.html').read_bytes())
@@ -388,6 +404,7 @@ if __name__ == '__main__':
     if sys.argv[1:2] == ['--update-json']: print(update_json(*sys.argv[2:4])); sys.exit()
     if sys.argv[1:] == ['--config']: wr(CONFIG_KT, config_kt()); sys.exit()
     if sys.argv[1:] == ['--help-version']: [wr(f, text) for f, text in help_version().items()]; sys.exit()
+    if sys.argv[1:] == ['--offers']: print(offers(pathlib.Path(__file__).resolve().parents[3]), end=''); sys.exit()
     if sys.argv[1:] == ['--check-config']: check_config(); sys.exit()
     if sys.argv[1:2] == ['--pack-icons']: pathlib.Path(sys.argv[2]).write_bytes(pack_icons(icon_rows(pathlib.Path(__file__).resolve().parents[3]))); sys.exit()
     if sys.argv[1:2] == ['--all-modes']: sys.exit(all_modes(pathlib.Path(__file__).resolve().parents[3], pathlib.Path(sys.argv[2])))
