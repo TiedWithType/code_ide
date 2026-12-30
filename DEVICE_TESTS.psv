@@ -19,3 +19,4 @@
 18|n|5|edytor|TEL: pisanie klawiaturą ekranową po audycie – podpowiedzi klawiatury, autokorekta, podkreślone słowo, pisanie gestem, usuwanie i wklejanie działają jak wcześniej (nowy łącznik tekstu z klawiaturą)
 19|n|5|edytor|Długa linia (ponad 4000 znaków) z chińskim tekstem i emoji: znaki mieszczą się w kolumnach, a kursor staje tam, gdzie dotknięto
 20|n|5|uruchamianie|TEL: „Uruchom” na pliku tylko automatycznie rozwiniętym nie zapisuje go na dysk (karta zostaje z niezapisaną zmianą)
+21|n|5|edytor|TEL: pisanie w nowej, ostatniej linii pliku (JS albo TS) – kolory pojawiają się od razu, bez dodawania następnej linii

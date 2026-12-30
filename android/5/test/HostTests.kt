@@ -1992,6 +1992,14 @@ fun codeView() {
     eq("CODEVIEW: LineIndex.edit = zbudowany od nowa", index, "")
     eq("CODEVIEW: LineRows.splice = policzone od nowa", rows, "")
     eq("CODEVIEW: kolory przyrostowe = policzone od nowa", colors, "")
+    // pusta ostatnia linia nie ma wpisu w indeksie: pisanie w niej nie zmienia zakresu na ekranie, więc [show] nie jest wołane drugi raz
+    for (before in listOf("", "a\n", "a\n\n")) {
+        val sb = StringBuilder(before); val i = com.code.ide.compat.LineIndex.of(sb); val c = painter(sb, i)
+        val line = before.count { it == '\n' }
+        c.show(0, line); while (c.step()) {}
+        for (ch in "\"x\"") { val at = sb.length; sb.append(ch); val e = i.edit(sb, at, "", ch.toString()); c.edited(sb, i, e, at - i.start(e.line), 0, 1); while (c.step()) {} }
+        eq("CODEVIEW: kolor w ostatniej, dotąd pustej linii ${line + 1}", c.tokens(line)?.toList(), listOf(0, 3, com.code.ide.syntax.Token.LITERAL1.toInt()))
+    }
 }
 
 /** AUD1-10: rdzeń bufora (smali z APK bazy: PieceTable, LineIndex, ChunkedCharSequence) różnicowo względem StringBuilder.

@@ -25,7 +25,9 @@ class LineColors(private val marker: TokenMarker, private var text: CharSequence
     private var dirty = 0
     private var edition = 0
     private var from = 0
-    private var to = -1
+    /** Ostatnia linia na ekranie; pusta ostatnia linia pliku nie ma wpisu w indeksie, dopóki nic w niej nie ma. */
+    private var shown = -1
+    private val to get() = minOf(shown, index.count() - 1)
     private var want = false
     private var stopped = false
 
@@ -36,7 +38,7 @@ class LineColors(private val marker: TokenMarker, private var text: CharSequence
     fun context(line: Int): TokenMarker.LineContext? = synchronized(this) { contexts.getOrNull(line) }
 
     fun show(first: Int, last: Int) = synchronized(this) {
-        from = first; to = minOf(last, index.count() - 1); want = true
+        from = first; shown = last; want = true
         if (lines.size > KEEP) lines.keys.removeIf { it < first - KEEP / 4 || it > last + KEEP / 4 }
         wake()
     }
