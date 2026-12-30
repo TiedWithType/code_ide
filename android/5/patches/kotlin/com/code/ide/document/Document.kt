@@ -180,7 +180,7 @@ class Document private constructor() : Serializable {
     /** Plik wymiany tekstu tej karty po ostatnim zapisie stanu (AUD-B: sprzątanie nieużywanych). */
     internal fun spillFile(): String? = text.spillFile()
 
-    fun setText(value: String) {
+    fun setText(value: CharSequence) {
         text = PieceTable.of(value)
         lineIndex = null
         indexedText = null
@@ -266,6 +266,14 @@ class Document private constructor() : Serializable {
         changed = true
     }
 
+    /** Zmiana już zrobiona w edytorze; napisy są wspólne z historią i buforem, bo przy dużym pliku kopia to dziesiątki MB. */
+    fun textChanged(start: Int, removed: String, added: String) {
+        text.replace(start, removed.length, added)
+        lineIndex = null
+        indexedText = null
+        record(Change(start, removed, added))
+    }
+
     /** Editor text changed at [start]: [before] chars replaced by [count] chars of [s]. */
     fun textChanged(s: CharSequence, start: Int, before: Int, count: Int) {
         try {
@@ -278,20 +286,24 @@ class Document private constructor() : Serializable {
                 indexedText = s
                 if (lines != updated.count()) clearBaseTokens()
             }
-            val change = Change(start, edit[0], edit[1]).also { it.setGroup(UndoGroups.current) }
-            if (undo.size > 0 && undo.lastElement().compatible(change)) undo.lastElement().add(change)
-            else undo.addElement(change)
-            redo.clear()   // przed budżetem: ponowienia i tak znikają, nie mogą wypychać historii
-            while (true) {
-                UndoBudget.trim(undo, redo, UNDO_BUDGET)
-                if (undoLevel == 0 || undo.size <= undoLevel) break
-                undo.removeAt(0)
-            }
-            changed = true
+            record(Change(start, edit[0], edit[1]))
         } catch (e: Exception) {
             lineIndex = null
             indexedText = null
         }
+    }
+
+    private fun record(change: Change) {
+        change.setGroup(UndoGroups.current)
+        if (undo.size > 0 && undo.lastElement().compatible(change)) undo.lastElement().add(change)
+        else undo.addElement(change)
+        redo.clear()   // przed budżetem: ponowienia i tak znikają, nie mogą wypychać historii
+        while (true) {
+            UndoBudget.trim(undo, redo, UndoBudget.limit(undo, UNDO_BUDGET))
+            if (undoLevel == 0 || undo.size <= undoLevel) break
+            undo.removeAt(0)
+        }
+        changed = true
     }
 
     // --- syntax -----------------------------------------------------------------------------------------------

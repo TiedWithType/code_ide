@@ -17,6 +17,7 @@ import com.code.ide.compat.ChunkedCharSequence
 import com.code.ide.compat.LineIndex
 import com.code.ide.compat.PieceTableEditable
 import com.code.ide.compat.PieceTableFactory
+import com.code.ide.document.Document
 import com.code.ide.editor.CodeView
 import com.code.ide.editor.LineColors
 import com.code.ide.syntax.ModeProvider
@@ -40,20 +41,27 @@ class ProtoActivity : Activity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
+        Thread.setDefaultUncaughtExceptionHandler { _, e -> synchronized(report) { saved.writeText("$report\nWYJĄTEK $e\n" + e.stackTrace.take(12).joinToString("\n")) }; android.os.Process.killProcess(android.os.Process.myPid()) }
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         out = TextView(this).apply { textSize = 11f; typeface = Typeface.MONOSPACE; setTextColor(-1); setPadding(16, 8, 16, 8); setTextIsSelectable(true) }
         box = FrameLayout(this)
-        val buttons = LinearLayout(this)
+        var buttons = LinearLayout(this)
+        val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(buttons) }
         fun button(name: String, f: () -> Unit) = buttons.addView(Button(this).apply { text = name; textSize = 11f; isAllCaps = false; setOnClickListener { f() } }, LinearLayout.LayoutParams(0, -2, 1f))
         button("Pomiary") { report.clear(); thread { try { all() } catch (e: Throwable) { say("BŁĄD $e\n" + e.stackTrace.take(6).joinToString("\n")) } } }
         button("Stare pole") { thread { old(1); old(2); old(5) } }
+        button("Test pisania") { report.clear(); thread { try { typing() } catch (e: Throwable) { say("BŁĄD $e\n" + e.stackTrace.take(8).joinToString("\n")) } } }
+        button("Cofnij") { shown?.command(android.R.id.undo) }
+        button("Ponów") { shown?.command(android.R.id.redo) }
+        buttons = LinearLayout(this); panel.addView(buttons)
+        button("mały plik") { thread { val t = read(file("kod10.js")).subSequence(0, 6000).toString(); val i = LineIndex.of(t); ui { show(t, i, true) } } }
         button("10 MB") { open("kod10.js", false) }
         button("zawijanie") { open("kod10.js", true) }
         button("1 linia") { open("min5.js", false) }
         button("1 linia, zaw.") { open("min5.js", true) }
         setContentView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; fitsSystemWindows = true; setBackgroundColor(0xFF1A1B26.toInt())
-            addView(buttons)
+            addView(panel)
             addView(box, LinearLayout.LayoutParams(-1, 0, 1f))
         })
         if (saved.exists()) {   // poprzednie uruchomienie przerwane: raport i przyczyna z systemu
@@ -96,6 +104,8 @@ class ProtoActivity : Activity() {
     }
     @Volatile private var colored = 0L
 
+    private var shown: CodeView? = null
+
     private fun show(text: CharSequence, index: LineIndex, wrap: Boolean): CodeView {
         val v = CodeView(this)
         v.paint.typeface = Typeface.MONOSPACE
@@ -104,11 +114,13 @@ class ProtoActivity : Activity() {
         v.setContent(text, index, painter(v, text, index)); v.setWrap(wrap)
         val at = index.start(if (index.count() > 5) 5 else 0)
         v.marks = listOf(CodeView.Mark(at + 8, at + 60, 0xFFF7768E.toInt()))
+        v.document = Document(this).apply { setText(text) }
+        shown = v
         box.removeAllViews(); box.addView(v)
         return v
     }
 
-    private fun open(name: String, wrap: Boolean) = thread { val t = read(file(name)); val i = LineIndex.of(t); ui { show(PieceTableEditable(t), i, wrap) } }
+    private fun open(name: String, wrap: Boolean) = thread { val t = read(file(name)); val i = LineIndex.of(t); ui { show(t, i, wrap) } }
 
     // --- pomiary ---
 
@@ -168,7 +180,7 @@ class ProtoActivity : Activity() {
         say("== $name ${f.length() shr 20} MB, linii ${index.count()}${if (wrap) ", zawijanie" else ""}")
         say("  w tle: odczyt ${ms(t1 - t0)}, indeks ${ms(t2 - t1)}")
         lateinit var v: CodeView
-        say("  pierwsza klatka: ${ms(frame { v = show(PieceTableEditable(text), index, wrap) })}")
+        say("  pierwsza klatka: ${ms(frame { v = show(text, index, wrap) })}")
         Thread.sleep(300)
         val last = index.count() - 1
         if (last > 0) {
@@ -184,12 +196,12 @@ class ProtoActivity : Activity() {
         var at = main<Int> { it(v.index.start(last / 2) + minOf(4, v.index.length(last / 2))) }
         for (i in 0 until 60) {
             val s = if (i % 10 == 9) "\n" else "x"
-            frame { val a = System.nanoTime(); v.replace(at, at, s); (if (s == "x") edit else line) += System.nanoTime() - a; v.scrollToLine(v.index.lineForOffset(at)) }
+            frame { val a = System.nanoTime(); v.text.replace(at, at, s); (if (s == "x") edit else line) += System.nanoTime() - a; v.scrollToLine(v.index.lineForOffset(at)) }
             draw += v.drawNs; at++
         }
-        colored = 0; val e0 = System.nanoTime(); ui { v.replace(at, at, "\"") }
+        colored = 0; val e0 = System.nanoTime(); ui { v.text.replace(at, at, "\"") }
         while (colored == 0L && System.nanoTime() - e0 < 5_000_000_000L) Thread.sleep(5)
-        say("  znak w środku p95 ${ms(edit.p(.95))}, nowa linia p95 ${ms(line.p(.95))}, rysowanie p95 ${ms(draw.p(.95))}, kolory po ${ms(colored - e0)}")
+        say("  znak w środku p95 ${ms(edit.p(.95))}, nowa linia p95 ${ms(line.p(.95))}, rysowanie p95 ${ms(draw.p(.95))}, kolory ${if (colored == 0L) "bez zmian" else "po " + ms(colored - e0)}")
     }
 
     private fun old(mb: Int) {
@@ -206,6 +218,106 @@ class ProtoActivity : Activity() {
         }
         say("  stoi:  ${ms(t)}")
         ui { result() }; Thread.sleep(300)
+    }
+
+    // --- pisanie ---
+
+    private fun dump(i: LineIndex) = (0 until i.count()).joinToString { "${i.start(it)}/${i.length(it)}/${i.tabs(it)}" } + " " + i.textLength()
+
+    /** Polecenia klawiatury ekranowej i sprzętowej, schowek i cofanie na widoku; tekst porównywany z prostym modelem, indeks z policzonym od nowa. */
+    private fun typing() {
+        ui { result() }
+        var bad = 0; var count = 0
+        fun ok(name: String, got: Any?, want: Any?) { count++; if (got != want) { bad++; say("BŁĄD $name: jest [$got], ma być [$want]") } }
+        fun state(v: CodeView) = v.text.toString().let { t -> val a = minOf(v.selStart, v.selEnd); val b = maxOf(v.selStart, v.selEnd); t.substring(0, a) + (if (a == b) "|" else "<" + t.substring(a, b) + ">") + t.substring(b) }
+        fun key(v: CodeView, code: Int, meta: Int = 0) { val t = android.os.SystemClock.uptimeMillis(); v.dispatchKeyEvent(android.view.KeyEvent(t, t, 0, code, 0, meta)); v.dispatchKeyEvent(android.view.KeyEvent(t, t, 1, code, 0, meta)) }
+        val K = android.view.KeyEvent.KEYCODE_A; val shift = 0x41; val ctrl = 0x3000
+        fun case(name: String, text: String, a: Int, b: Int, want: String, f: (CodeView, android.view.inputmethod.InputConnection) -> Unit) {
+            val got = main<String> { end ->
+                val v = show(text, LineIndex.of(text), true); v.requestFocus(); v.select(a, b)
+                box.post { val ic = v.onCreateInputConnection(android.view.inputmethod.EditorInfo())!!; f(v, ic); val s = state(v); v.command(android.R.id.undo).let { while (v.document!!.canUndo()) v.command(android.R.id.undo) }
+                    end(if (v.text.toString() != text) "$s; po cofnięciu ${v.text}" else s) }
+            }
+            ok(name, got, want)
+        }
+        case("commitText", "ab", 1, 1, "axy|b") { _, c -> c.commitText("xy", 1) }
+        case("zamiana zaznaczenia", "abcd", 1, 3, "aż|d") { _, c -> c.commitText("ż", 1) }
+        case("kompozycja", "a b", 2, 2, "a słowo |b") { _, c -> c.setComposingText("sl", 1); c.setComposingText("sło", 1); c.setComposingText("słowo", 1); c.commitText("słowo ", 1) }
+        case("podpowiedź zamienia słowo", "ala ma", 6, 6, "ala mama|") { _, c -> c.setComposingRegion(4, 6); c.commitText("mama", 1) }
+        case("porzucona kompozycja", "", 0, 0, "abc|") { _, c -> c.setComposingText("abc", 1); c.finishComposingText() }
+        case("kasowanie obok", "abcd", 2, 2, "a|d") { _, c -> c.deleteSurroundingText(1, 1) }
+        case("Backspace na emoji", "a👍🏽b", 5, 5, "a|b") { v, _ -> key(v, 67) }
+        case("Backspace scala linie", "ab\n\ncd", 4, 4, "ab\n|cd") { v, _ -> key(v, 67) }
+        case("Delete", "abc", 1, 1, "a|c") { v, _ -> key(v, 112) }
+        case("Enter", "ab", 1, 1, "a\n|b") { v, _ -> key(v, 66) }
+        case("Enter na końcu", "ab", 2, 2, "ab\n|") { v, _ -> key(v, 66) }
+        case("litery", "", 0, 0, "aA|") { v, _ -> key(v, K); key(v, K, shift) }
+        case("Tab", "ab", 1, 1, "a\t|b") { v, _ -> key(v, 61) }
+        case("strzałki", "ab\ncd", 1, 1, "ab\nc|d") { v, _ -> key(v, 20) }
+        case("w lewo przez emoji", "a👍🏽b", 5, 5, "a|👍🏽b") { v, _ -> key(v, 21) }
+        case("w prawo do nowej linii", "ab\ncd", 2, 2, "ab\n|cd") { v, _ -> key(v, 22) }
+        case("kolumna wraca", "abcd\n\nabcd", 3, 3, "abcd\n\nabc|d") { v, _ -> key(v, 20); key(v, 20) }
+        case("w dół z ostatniej linii", "ab\ncd", 4, 4, "ab\ncd|") { v, _ -> key(v, 20) }
+        case("Shift+strzałka", "abcd", 1, 1, "a<bc>d") { v, _ -> key(v, 22, shift); key(v, 22, shift) }
+        case("Ctrl+strzałka", "foo bar(x)", 0, 0, "foo bar|(x)") { v, _ -> key(v, 22, ctrl); key(v, 22, ctrl) }
+        case("Home, Home", "  ab", 4, 4, "|  ab") { v, _ -> key(v, 122); key(v, 122) }
+        case("End", "ab\ncd", 0, 0, "ab|\ncd") { v, _ -> key(v, 123) }
+        case("wytnij i wklej", "abcd", 1, 3, "adbc|") { v, _ -> key(v, 52, ctrl); v.select(2, 2); key(v, 50, ctrl) }
+        case("zaznacz wszystko i pisz", "ab\ncd", 0, 0, "x|") { v, c -> c.performContextMenuAction(android.R.id.selectAll); c.commitText("x", 1) }
+        case("usuń wszystko", "ab\ncd", 0, 0, "|") { v, _ -> v.command(android.R.id.selectAll); key(v, 67) }
+        case("cofnij i ponów", "a", 1, 1, "ab|") { v, c -> c.commitText("b", 1); v.command(android.R.id.undo); v.command(android.R.id.redo) }
+        case("ruch IME w trakcie", "abcd", 0, 0, "ab|cd") { _, c -> c.beginBatchEdit(); c.setSelection(4, 4); c.setSelection(2, 2); c.endBatchEdit() }
+        case("okna tekstu", "abcd", 2, 2, "abcd|") { v, c -> val s = "${c.getTextBeforeCursor(9, 0)}/${c.getTextAfterCursor(9, 0)}/${c.getExtractedText(android.view.inputmethod.ExtractedTextRequest(), 0)?.text}/${c.getSurroundingText(1, 1, 0)?.text}"
+            if (s != "ab/cd/abcd/bc") v.type(s) else v.select(4, 4) }
+        say("polecenia: ${count - bad} z $count dobrze")
+
+        // losowo: te same zmiany na widoku i na StringBuilder, z zawijaniem i bez, także linia dłuższa niż LONG
+        val rnd = java.util.Random(5); val parts = listOf("a", "żó ", "\n", "\n\n", "\t", "👍", "{", "\"x\"", "długie słowo ")
+        for (wrap in listOf(false, true)) {
+            val m = StringBuilder((0 until 400).joinToString("") { parts[rnd.nextInt(parts.size)] } + "\n" + "ab ".repeat(1500) + "\nkoniec")
+            val first = m.toString(); var fail: String? = null
+            lateinit var v: CodeView; lateinit var c: android.view.inputmethod.InputConnection
+            main<Int> { end -> v = show(first, LineIndex.of(first), wrap); v.requestFocus(); box.post { c = v.onCreateInputConnection(android.view.inputmethod.EditorInfo())!!; end(0) } }
+            for (step in 0 until 40) {
+                frame { for (i in 0 until 15) if (fail == null) {
+                    val a = rnd.nextInt(m.length + 1); val b = minOf(m.length, a + if (rnd.nextInt(3) == 0) rnd.nextInt(30) else 0); val s = parts[rnd.nextInt(parts.size)]
+                    val how = rnd.nextInt(4)
+                    when (how) { 0 -> v.text.replace(a, b, s); 1 -> { c.setSelection(a, b); c.commitText(s, 1) }; 2 -> { v.select(b, a); v.type(s) }; else -> { c.setSelection(a, b); c.setComposingText(s, 1); c.finishComposingText() } }
+                    m.replace(a, b, s)
+                    if (v.text.toString() != m.toString()) fail = "tekst, krok $step/$i sposób $how [$a,$b)"
+                    else if (dump(v.index) != dump(LineIndex.of(m.toString()))) fail = "indeks, krok $step/$i"
+                    else { // punkt na ekranie wskazuje z powrotem ten sam znak (poza środkiem emoji)
+                        val o = rnd.nextInt(m.length + 1); v.reveal(o); val p = FloatArray(2); v.spot(o, p)
+                        val back = v.offsetAt(p[0] + 0.1f, p[1] + 2); val q = FloatArray(2); v.spot(back, q)
+                        if (p[1] < 0 || p[1] + v.rowHeight > v.height) fail = "reveal $o: y=${p[1]} z ${v.height}"
+                        else if (Math.abs(p[0] - q[0]) > 1.5f || p[1] != q[1]) fail = "miejsce $o wraca jako $back (${p[0]},${p[1]}) (${q[0]},${q[1]})"
+                    }
+                } }
+                if (fail != null) break
+            }
+            val undone = main<String> { end -> while (v.document!!.canUndo()) v.command(android.R.id.undo); end(v.text.toString()) }
+            say("losowe zmiany${if (wrap) ", zawijanie" else ""}: ${fail ?: "600 zgodnych"}; cofanie do 100 kroków zgodne z indeksem: ${main<Boolean> { it(dump(v.index) == dump(LineIndex.of(undone))) }}")
+        }
+        // całe 10 MB: czas głównego wątku na każde polecenie
+        for (name in listOf("kod10.js", "min5.js")) {
+            val t = read(file(name)); val i = LineIndex.of(t); val size = t.length
+            lateinit var v: CodeView
+            main<Int> { end -> v = show(t, i, true); v.requestFocus(); box.post { end(0) } }
+            Thread.sleep(1500)
+            fun time(what: String, f: () -> Unit): String { var ms = 0L; frame { val a = System.nanoTime(); f(); ms = (System.nanoTime() - a) / 1_000_000 }; return "$what $ms" }
+            val line = mutableListOf<String>()
+            line += time("litera") { v.select(size / 2, size / 2); v.type("x") }
+            line += time("koniec") { v.select(size, size) }
+            line += time("w górę") { key(v, 19) }
+            line += time("kopiuj całość") { v.command(android.R.id.selectAll); v.command(android.R.id.copy) }
+            for ((what, want, f) in listOf<Triple<String, Int, () -> Unit>>(Triple("usuń całość", 0) { v.type("") }, Triple("wklej", size + 1) { v.command(android.R.id.paste) },
+                Triple("cofnij", 0) { v.command(android.R.id.undo) }, Triple("cofnij", size + 1) { v.command(android.R.id.undo) }, Triple("cofnij", size) { v.command(android.R.id.undo) })) {
+                line += time(what, f); ok("$name, $what", main<Int> { it(v.text.length) }, want)
+            }
+            ok("$name: treść jak na początku", main<Boolean> { it((0 until size).all { k -> v.text[k] == t[k] } && LineIndex.of(t).let { w -> w.count() == v.index.count() && (0 until w.count()).all { k -> w.start(k) == v.index.start(k) } }) }, true)
+            say("$name, ms: " + line.joinToString(", ") + "; pamięć ${heap()}")
+        }
+        say("KONIEC, błędy: $bad"); ui { result() }
     }
 
     private fun all() {

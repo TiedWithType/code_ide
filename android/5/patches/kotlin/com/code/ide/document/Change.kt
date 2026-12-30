@@ -81,6 +81,14 @@ class Encoding(private var javaName: String, private var humanName: String, priv
 object UndoBudget {
     private fun cost(c: Change?): Long = if (c == null) 0L else (c.getOldText().length + c.getNewText().length).toLong()
 
+    /** Budżet [base] ponad dwie największe zmiany: wycięcie i wklejenie całego dużego pliku zawsze da się cofnąć. */
+    @JvmStatic
+    fun limit(undo: Vector<Change>, base: Int): Int {
+        var a = 0L; var b = 0L
+        for (c in undo) { val n = cost(c); if (n > a) { b = a; a = n } else if (n > b) b = n }
+        return minOf(base + a + b, Int.MAX_VALUE.toLong()).toInt()
+    }
+
     @JvmStatic
     fun trim(undo: Vector<Change>, redo: Vector<Change>, budget: Int) {
         val limit = budget.coerceAtLeast(0)

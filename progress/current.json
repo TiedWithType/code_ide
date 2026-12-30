@@ -28,7 +28,7 @@
     "source": "owner 2026-12-30"
   },
   "step_6": {
-    "desc": "CODEVIEW etap 2: pisanie – klawiatura ekranowa i sprzętowa, zaznaczanie, schowek, cofanie; indeks linii < 5 ms",
+    "desc": "CODEVIEW etap 2: pisanie – klawiatura ekranowa i sprzętowa, zaznaczanie, schowek, cofanie. Emulator: 28 poleceń i 1200 losowych zmian zgodnych, litera w 10 MB do 1 ms, wklejenie 10 MB 108 ms. Gboard i klawiatura właściciela na telefonie niesprawdzone",
     "done": false,
     "source": "owner 2026-12-30"
   },

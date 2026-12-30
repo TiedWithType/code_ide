@@ -28,7 +28,10 @@ class PieceTable : CharSequence, Serializable {
     @Transient private var n = 0
     @Transient private var original: CharSequence = ""
 
-    /** Per piece: source (0 = original, 1 = added). */
+    /** Duże wstawki (od [BLOCK] znaków) osobno: bez kopii i bez zostawania w [added] po usunięciu. */
+    @Transient private var blocks = ArrayList<String?>()
+
+    /** Per piece: source (0 = original, 1 = added, od 2 = [blocks]). */
     @Transient private var src = IntArray(16)
     @Transient private var start = IntArray(16)
     @Transient private var total = 0
@@ -126,47 +129,56 @@ class PieceTable : CharSequence, Serializable {
         cacheIdx = -1
     }
 
-    private fun insert(pos: Int, text: CharSequence) {
+    private fun insert(pos: Int, text: String) {
         val count = text.length
         cache = null
-        val addedLen = added.length
-        if (n == 0) {
-            added.append(text)
-            addPiece(0, 1, addedLen, count)
-        } else if (pos == total) {
-            val last = n - 1
-            if (src[last] == 1 && start[last] + len[last] == addedLen) {
-                added.append(text)
-                len[last] += count
-            } else {
-                added.append(text)
-                addPiece(n, 1, addedLen, count)
-            }
+        val big = count >= BLOCK
+        val source = if (big) 2 + block(text) else 1
+        val from = if (big) 0 else added.length
+        if (!big) added.append(text)
+        val idx = if (pos == total) n else findPiece(pos)
+        val rel = if (pos == total) 0 else pos - cacheOff
+        val prev = idx - 1
+        if (rel > 0) {
+            val oldFrom = start[idx]
+            val oldLen = len[idx]
+            val oldSource = src[idx]
+            len[idx] = rel
+            addPiece(idx + 1, source, from, count)
+            addPiece(idx + 2, oldSource, oldFrom + rel, oldLen - rel)
+        } else if (!big && idx > 0 && src[prev] == 1 && start[prev] + len[prev] == from) {
+            len[prev] += count
         } else {
-            val idx = findPiece(pos)
-            val rel = pos - cacheOff
-            if (rel == 0) {
-                val prev = idx - 1
-                if (idx > 0 && src[prev] == 1 && start[prev] + len[prev] == addedLen) {
-                    added.append(text)
-                    len[prev] += count
-                } else {
-                    added.append(text)
-                    addPiece(idx, 1, addedLen, count)
-                }
-            } else {
-                val from = start[idx]
-                val oldLen = len[idx]
-                val source = src[idx]
-                len[idx] = rel
-                added.append(text)
-                addPiece(idx + 1, 1, addedLen, count)
-                addPiece(idx + 2, source, from + rel, oldLen - rel)
-            }
+            addPiece(idx, source, from, count)
         }
         total += count
         cacheIdx = -1
     }
+
+    /** Miejsce dla dużej wstawki; ten sam napis (cofnij, ponów) zajmuje jedno. */
+    private fun block(text: String): Int {
+        for (i in blocks.indices) if (blocks[i] === text) return i
+        val free = blocks.indexOf(null)
+        if (free < 0) { blocks.add(text); return blocks.size - 1 }
+        blocks[free] = text
+        return free
+    }
+
+    /** Zwalnia duże wstawki i oryginał, z których nic nie zostało w tekście. */
+    private fun release() {
+        if (blocks.isEmpty() && original.length < BLOCK) return
+        val used = BooleanArray(blocks.size + 2)
+        for (i in 0 until n) used[src[i]] = true
+        for (i in blocks.indices) if (!used[i + 2]) blocks[i] = null
+        while (blocks.isNotEmpty() && blocks.last() == null) blocks.removeAt(blocks.size - 1)
+        if (!used[0]) original = ""
+        if (!used[1] && added.isNotEmpty()) added = StringBuilder()
+    }
+
+    private fun source(s: Int): CharSequence = when (s) { 0 -> original; 1 -> added; else -> blocks[s - 2]!! }
+
+    /** Napis zajmujący dokładnie kawałek [i] (bez kopii) albo null. */
+    private fun whole(i: Int): String? = (if (src[i] == 1) null else source(src[i]) as? String)?.takeIf { start[i] == 0 && len[i] == it.length }
 
     private fun copyOriginalChars(from: Int, to: Int, dst: CharArray, dstOff: Int) {
         when (val o = original) {
@@ -187,7 +199,7 @@ class PieceTable : CharSequence, Serializable {
         compactionScheduled = true
         val version = mutationVersion
         val snapshot = ImmutableSnapshot(
-            original, added.toString(), src.copyOf(n), start.copyOf(n), len.copyOf(n), total,
+            original, added.toString(), blocks.toList(), src.copyOf(n), start.copyOf(n), len.copyOf(n), total,
         )
         val thread = Thread({
             val chunked = try {
@@ -200,6 +212,7 @@ class PieceTable : CharSequence, Serializable {
                 if (chunked != null && mutationVersion == version) {
                     original = chunked
                     added.setLength(0)
+                    blocks.clear()
                     n = 0
                     total = chunked.length
                     if (total > 0) addPiece(0, 0, 0, total)
@@ -255,7 +268,7 @@ class PieceTable : CharSequence, Serializable {
     fun replace(start: Int, count: Int, text: CharSequence?) {
         if (start >= 0 && count >= 0 && start + count <= total) {
             val s = text?.toString() ?: ""
-            if (count > 0) delete(start, count)
+            if (count > 0) { delete(start, count); if (count >= BLOCK) release() }
             if (s.isNotEmpty()) insert(start, s)
             mutationVersion++
             if (n > MAX_PIECES) scheduleCompactionLocked()
@@ -268,9 +281,7 @@ class PieceTable : CharSequence, Serializable {
     @Synchronized
     fun replace(start: Int, count: Int, text: CharSequence?, from: Int, to: Int) {
         if (text != null && from >= 0 && to >= from && to <= text.length) {
-            val sb = StringBuilder(to - from)
-            sb.append(text, from, to)
-            replace(start, count, sb.toString())
+            replace(start, count, if (text is String) text.substring(from, to) else StringBuilder(to - from).append(text, from, to).toString())
             return
         }
         throw IndexOutOfBoundsException("ins $from..$to")
@@ -282,6 +293,7 @@ class PieceTable : CharSequence, Serializable {
         if (cs !is String && cs !is ChunkedCharSequence) cs = ChunkedCharSequence.copyOf(cs)
         original = cs
         added.setLength(0)
+        blocks.clear()
         n = 0
         total = original.length
         if (total > 0) addPiece(n, 0, 0, total)
@@ -324,7 +336,7 @@ class PieceTable : CharSequence, Serializable {
         if (index >= 0 && index < total) {
             val i = findPiece(index)
             val p = start[i] + (index - cacheOff)
-            return if (src[i] != 0) added[p] else original[p]
+            return source(src[i])[p]
         }
         throw IndexOutOfBoundsException("index $index, length $total")
     }
@@ -347,8 +359,10 @@ class PieceTable : CharSequence, Serializable {
             val out = dstOffset + pos - start
             if (src[i] == 0) {
                 copyOriginalChars(from, from + cnt, dst, out)
-            } else {
+            } else if (src[i] == 1) {
                 added.toCharArray(dst, out, from, from + cnt)
+            } else {
+                blocks[src[i] - 2]!!.toCharArray(dst, out, from, from + cnt)
             }
             pos += cnt
             off += len[i]
@@ -366,16 +380,16 @@ class PieceTable : CharSequence, Serializable {
         } else {
             throw IndexOutOfBoundsException("range $start..$end, length $total")
         }
-        val sb = StringBuilder(end - start)
         var i = findPiece(start)
         var off = cacheOff
+        if (off == start && len[i] == end - start) whole(i)?.let { return it }
+        val sb = StringBuilder(end - start)
         var pos = start
         while (pos < end) {
             val rel = pos - off
             val from = this.start[i] + rel
             val cnt = minOf(len[i] - rel, end - pos)
-            val source: CharSequence = if (src[i] == 0) original else added
-            sb.append(source, from, from + cnt)
+            sb.append(source(src[i]), from, from + cnt)
             pos += cnt
             off += len[i]
             i++
@@ -386,10 +400,10 @@ class PieceTable : CharSequence, Serializable {
     @Synchronized
     override fun toString(): String {
         cache?.let { return it }
+        if (n == 1) whole(0)?.let { cache = it; return it }
         val sb = StringBuilder(total)
         for (i in 0 until n) {
-            val source: CharSequence = if (src[i] == 0) original else added
-            sb.append(source, start[i], start[i] + len[i])
+            sb.append(source(src[i]), start[i], start[i] + len[i])
         }
         cache = sb.toString()
         return cache!!
@@ -456,6 +470,7 @@ class PieceTable : CharSequence, Serializable {
     private fun readObject(inp: ObjectInputStream) {
         inp.defaultReadObject()
         added = StringBuilder()
+        blocks = ArrayList()
         src = IntArray(16)
         start = IntArray(16)
         len = IntArray(16)
@@ -478,6 +493,7 @@ class PieceTable : CharSequence, Serializable {
     private class ImmutableSnapshot(
         private val original: CharSequence,
         private val added: String,
+        private val blocks: List<String?>,
         private val src: IntArray,
         private val start: IntArray,
         private val len: IntArray,
@@ -503,7 +519,7 @@ class PieceTable : CharSequence, Serializable {
                         lo = mid + 1
                     } else {
                         val p = start[mid] + index - offsets[mid]
-                        return if (src[mid] == 0) original[p] else added[p]
+                        return when (src[mid]) { 0 -> original[p]; 1 -> added[p]; else -> blocks[src[mid] - 2]!![p] }
                     }
                 }
                 throw IndexOutOfBoundsException("index=$index")
@@ -525,6 +541,7 @@ class PieceTable : CharSequence, Serializable {
     companion object {
         private const val serialVersionUID = 1L
         private const val MAX_PIECES = 2048
+        private const val BLOCK = 65536
 
         /** Above this many chars the text is spilled to a file when serialized (needs [spillDir]). */
         const val SPILL_THRESHOLD = 65536

@@ -1282,6 +1282,9 @@ fun m2Ports() {
 
     val undo = java.util.Vector(listOf(com.code.ide.document.Change(0, "", "aaaa"), com.code.ide.document.Change(4, "", "bb")))
     val redo = java.util.Vector(listOf(com.code.ide.document.Change(0, "cc", "")))
+    val big = java.util.Vector(listOf(1, 50, 2, 60, 3).map { com.code.ide.document.Change(0, "", "x".repeat(it)) })
+    com.code.ide.document.UndoBudget.trim(big, java.util.Vector(), com.code.ide.document.UndoBudget.limit(big, 5))
+    eq("UndoBudget: dwie największe zmiany poza budżetem", big.map { it.getNewText().length }, listOf(50, 2, 60, 3))
     com.code.ide.document.UndoBudget.trim(undo, redo, 5)
     eq("UndoBudget: najstarsze najpierw", "${undo.size}/${redo.size}", "1/1")
     com.code.ide.document.UndoBudget.trim(undo, redo, -1)
@@ -2091,14 +2094,15 @@ fun bufferCore() {
     val sb = StringBuilder(randomText(300_000))
     val pt = com.code.ide.compat.PieceTable.of(sb.toString())
     var lines = com.code.ide.compat.LineIndex.of(sb)
-    var ok = true; var linesOk = true
+    var ok = true; var linesOk = true; val paste = randomText(70_000)
     for (step in 0 until 400) {
         val start = rnd.nextInt(sb.length + 1)
-        val len = minOf(sb.length - start, rnd.nextInt(40))
-        val ins = if (rnd.nextInt(3) == 0) "" else randomText(rnd.nextInt(60))
+        // co jakiś czas duże zmiany (osobne bloki): wklejenie, ten sam napis jeszcze raz, usunięcie połowy albo całości
+        val len = when { step % 90 == 89 -> sb.length - start; step % 40 == 39 -> (sb.length - start) / 2; else -> minOf(sb.length - start, rnd.nextInt(40)) }
+        val ins = if (step % 23 == 22) paste else if (rnd.nextInt(3) == 0) "" else randomText(rnd.nextInt(60))
         sb.replace(start, start + len, ins); pt.replace(start, len, ins)
         lines = lines.updated(sb, start, len, ins)
-        if (step % 50 == 0 || step == 399) {
+        if (step % 9 == 0 || step == 399) {
             ok = ok && pt.length == sb.length && pt.toString() == sb.toString()
             val a = rnd.nextInt(sb.length); val b = minOf(sb.length, a + rnd.nextInt(5000))
             val buf = CharArray(b - a); pt.getChars(a, b, buf, 0)
@@ -2108,6 +2112,7 @@ fun bufferCore() {
                 (0 until ref.count() step 97).all { lines.start(it) == ref.start(it) && lines.length(it) == ref.length(it) && lines.tabs(it) == ref.tabs(it) }
         }
     }
+    pt.replace(0, pt.length, paste); check("PieceTable: całość z jednej wstawki bez kopii", pt.toString() === paste && pt.substring(0, paste.length) === paste)
     check("PieceTable = StringBuilder po 400 edycjach (300 Ki znaków)", ok)
     check("LineIndex.updated = LineIndex.of po 400 edycjach", linesOk)
     val tabbed = com.code.ide.compat.LineIndex.of("\ta\n\t\tb")
