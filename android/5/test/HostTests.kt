@@ -1725,7 +1725,7 @@ fun main(args: Array<String>) {
         "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize,
         "EditCommands" to ::editCommands, "Gutter" to ::gutter, "IntentOpen" to ::intentOpen,
         "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName,
-        "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore,
+        "BlockSyntax" to ::blockSyntax, "CustomFonts" to ::customFonts, "BufferCore" to ::bufferCore, "CodeView" to ::codeView,
         "ModePack" to ::modePack, "UpdateInfo" to ::updateInfo, "PredictContext" to ::predictContext,
         "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "TagUndo" to ::tagUndo,
         "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE, "Audit310" to ::audit310,
@@ -2039,6 +2039,46 @@ fun customFonts() {
     eq("kind: WOFF to nie sfnt", F.kind("wOFF".toByteArray()), null)
     eq("kind: za krótki", F.kind(head(0, 1)), null)
     eq("kind: PNG", F.kind(head(0x89, 0x50, 0x4E, 0x47)), null)
+}
+
+/** CODEVIEW: przyrostowy indeks w miejscu, wiersze zawijania i kolory w tle = policzone od nowa, po losowych zmianach i przewijaniu. */
+fun codeView() {
+    val S = com.code.ide.syntax.ParserRule.MATCH_TYPE_RULE
+    val main = com.code.ide.syntax.ParserRuleSet("t", "MAIN")
+    main.addRule(com.code.ide.syntax.ParserRule.createSpanRule(0, "/*", 0, "*/", null, com.code.ide.syntax.Token.COMMENT1, S, false, false, null))
+    main.addRule(com.code.ide.syntax.ParserRule.createSpanRule(0, "\"", 0, "\"", null, com.code.ide.syntax.Token.LITERAL1, S, true, false, "\\"))
+    val marker = com.code.ide.syntax.TokenMarker().apply { addRuleSet(main) }
+    val rnd = java.util.Random(11)
+    val parts = listOf("a", "b ", "/*", "*/", "\"", "x\"y", "\n", "\n", "\t", "\n\n")
+    fun some(n: Int) = (0 until rnd.nextInt(n)).joinToString("") { parts[rnd.nextInt(parts.size)] }
+    fun dump(i: com.code.ide.compat.LineIndex) = (0 until i.count()).joinToString { "${i.start(it)}/${i.length(it)}/${i.tabs(it)}" } + " " + i.textLength()
+    fun painter(t: CharSequence, i: com.code.ide.compat.LineIndex) = com.code.ide.editor.LineColors(marker, t, i, { if (it == 0) null else it }) { _, _ -> }
+    var index = ""; var colors = ""; var rows = ""
+    repeat(40) { round ->
+        val sb = StringBuilder(if (round == 0) "" else (0 until 60).joinToString("") { some(8) })
+        val i = com.code.ide.compat.LineIndex.of(sb); val c = painter(sb, i)
+        val r = com.code.ide.editor.LineRows(i.count()) { 1 + i.length(it) / 3 }
+        for (step in 0 until 150) {
+            val at = rnd.nextInt(sb.length + 1); val cut = if (rnd.nextInt(3) == 0) rnd.nextInt(minOf(15, sb.length - at + 1)) else 0
+            val ins = some(4); val gone = sb.substring(at, at + cut); val had = i.count()
+            sb.replace(at, at + cut, ins)
+            val change = i.edit(sb, at, gone, ins)
+            c.edited(sb, i, change, at - i.start(change.line.coerceAtMost(i.count() - 1)), cut, ins.length)
+            val ref = com.code.ide.compat.LineIndex.of(sb.toString())
+            if (dump(i) != dump(ref)) { index = "runda $round krok $step $at-$cut+[$ins]"; return@repeat }
+            r.splice(change.line, change.old, change.new) { 1 + i.length(it) / 3 }
+            val all = (0 until i.count()).flatMap { n -> List(1 + i.length(n) / 3) { n } }
+            if (had - change.old + change.new != i.count() || r.total() != all.size.toLong() || all.indices.any { r.lineAt(it.toLong()) != all[it] }) rows = "runda $round krok $step"
+            val a = rnd.nextInt(i.count()); val b = minOf(i.count() - 1, a + rnd.nextInt(12)); c.show(a, b)
+            if (rnd.nextInt(3) == 0) { c.step(); continue }   // zmiana w trakcie liczenia
+            var guard = 0; while (c.step()) check(guard++ < 1000)
+            val full = painter(sb.toString(), ref); full.show(0, ref.count() - 1); while (full.step()) {}
+            for (n in a..b) if (!c.tokens(n).contentEquals(full.tokens(n))) { colors = "runda $round krok $step linia $n: ${c.tokens(n)?.toList()} zamiast ${full.tokens(n)?.toList()}"; return@repeat }
+        }
+    }
+    eq("CODEVIEW: LineIndex.edit = zbudowany od nowa", index, "")
+    eq("CODEVIEW: LineRows.splice = policzone od nowa", rows, "")
+    eq("CODEVIEW: kolory przyrostowe = policzone od nowa", colors, "")
 }
 
 /** AUD1-10: rdzeń bufora (smali z APK bazy: PieceTable, LineIndex, ChunkedCharSequence) różnicowo względem StringBuilder.

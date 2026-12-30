@@ -23,8 +23,8 @@
     "source": "owner 2026-12-30"
   },
   "step_5": {
-    "desc": "CODEVIEW etap 1: układ – tabulatory, podkreślenia, kolory długiej linii w kawałkach (dziś 1 s i do 138 MB przy 5 MB), pusta linia na końcu",
-    "done": false,
+    "desc": "CODEVIEW etap 1: układ – linie w RenderNode, tabulatory, podkreślenia falą, pusta linia na końcu, kolory przyrostowo w tle (LineColors), indeks w miejscu (LineIndex.edit), wiersze (LineRows). Emulator 10 MB: rysowanie p95 0,5–6 ms, znak 0,2 ms, sterta 31–66 MB. Etap 0 na telefonie właściciela (90 Hz): płynnie",
+    "done": true,
     "source": "owner 2026-12-30"
   },
   "step_6": {
@@ -39,6 +39,11 @@
   },
   "step_8": {
     "desc": "CODEVIEW etap 4: pliki zminifikowane same rozwijają się po otwarciu (Bun, komunikat z „Cofnij”, plik na dysku bez zmian)",
+    "done": false,
+    "source": "owner 2026-12-30"
+  },
+  "step_9": {
+    "desc": "HELP-LOOK: Pomoc w kolorach i foncie aplikacji (natywnie, jeśli WebView nie wystarczy)",
     "done": false,
     "source": "owner 2026-12-30"
   }

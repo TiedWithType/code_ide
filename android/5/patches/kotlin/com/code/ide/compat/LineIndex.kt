@@ -13,6 +13,9 @@ class LineIndex private constructor(
     private var tabs = IntArray(0)
     private var lineCount = 0
     private var textLen = 0
+    // [edit]: początki linii od shiftFrom są jeszcze do przesunięcia o shift – pisanie w jednym miejscu nie rusza reszty tablicy
+    private var shiftFrom = Int.MAX_VALUE
+    private var shift = 0
 
     init {
         if (!prebuilt) build(text)
@@ -103,7 +106,7 @@ class LineIndex private constructor(
     /** Tabs in the line. */
     fun tabs(line: Int): Int = tabs[line]
 
-    fun start(line: Int): Int = starts[line]
+    fun start(line: Int): Int = if (line < shiftFrom) starts[line] else starts[line] + shift
 
     fun textLength(): Int = textLen
 
@@ -116,7 +119,7 @@ class LineIndex private constructor(
             var hi = last
             while (lo <= hi) {
                 val mid = (lo + hi) ushr 1
-                if (starts[mid] <= offset) lo = mid + 1 else hi = mid - 1
+                if (start(mid) <= offset) lo = mid + 1 else hi = mid - 1
             }
             return maxOf(0, minOf(last, hi))
         }
@@ -133,6 +136,7 @@ class LineIndex private constructor(
             val delta = (inserted?.length ?: 0) - removed
             val lines = lineCount
             if (lines <= 0) return LineIndex(newText, false)
+            settle()
             val last = lines - 1
             val first = maxOf(0, minOf(lineForOffset(offset), last))
             val endLine = maxOf(first, minOf(lineForOffset(minOf(textLen, end)), last)) + 1
@@ -157,6 +161,58 @@ class LineIndex private constructor(
             return result
         }
         return LineIndex(newText ?: "", false)
+    }
+
+    /** Linie [line]..+[old] zastąpione przez [new] linii. */
+    class Change(@JvmField val line: Int, @JvmField val old: Int, @JvmField val new: Int)
+
+    private fun settle() {
+        if (shift != 0) for (i in shiftFrom until lineCount) starts[i] += shift
+        shiftFrom = Int.MAX_VALUE; shift = 0
+    }
+
+    /**
+     * Jak [updated], ale w miejscu (CodeView): zmiana wewnątrz linii kosztuje O(1) blisko poprzedniej, a nowa linia – przesunięcie tablic.
+     * [removedText] to usunięte znaki. Zmiana obejmuje linie od tej z [offset].
+     */
+    fun edit(newText: CharSequence, offset: Int, removedText: CharSequence, inserted: CharSequence): Change {
+        val first = lineForOffset(offset)
+        val delta = inserted.length - removedText.length
+        text = newText
+        if (lineCount > 0 && offset <= start(first) + lens[first] && inserted.indexOf('\n') < 0 && removedText.indexOf('\n') < 0 &&
+            (first == 0 || first < lineCount - 1 || lens[first] + delta > 0)) {   // pusta ostatnia linia nie ma wpisu
+            lens[first] += delta
+            tabs[first] += inserted.count { it == '\t' } - removedText.count { it == '\t' }
+            textLen += delta
+            val next = first + 1
+            if (shift == 0) shiftFrom = next
+            else if (next > shiftFrom) { for (i in shiftFrom until minOf(next, lineCount)) starts[i] += shift; shiftFrom = next }
+            else for (i in next until minOf(shiftFrom, lineCount)) starts[i] -= shift
+            if (shift != 0 || delta != 0) shiftFrom = next
+            shift += delta
+            return Change(first, 1, 1)
+        }
+        settle()
+        val before = lineCount
+        val last = lineForOffset(offset + removedText.length)
+        val from = starts[first]; val tail = last + 1 < before
+        val to = if (tail) starts[last + 1] + delta else newText.length
+        val l = Lines(16); scan(newText, from, maxOf(from, to), l)
+        if (!tail) {
+            val at = if (l.size == 0) from else l.next()
+            if (at < newText.length || first == 0 && l.size == 0) l.add(at, newText.length - at, l.open)
+        }
+        val count = before - (last + 1 - first) + l.size
+        val moved = before - last - 1
+        fun place(a: IntArray, new: IntArray): IntArray {
+            val r = if (count <= a.size) a else a.copyOf(count + count / 8 + 16)
+            System.arraycopy(r, last + 1, r, first + l.size, moved); System.arraycopy(new, 0, r, first, l.size)
+            return r
+        }
+        starts = place(starts, l.starts); lens = place(lens, l.lens); tabs = place(tabs, l.tabs)
+        lineCount = count; textLen = newText.length
+        if (delta != 0) { shiftFrom = first + l.size; shift = delta }
+        return Change(first, last + 1 - first, l.size)
     }
 
     companion object {

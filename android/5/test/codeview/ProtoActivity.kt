@@ -18,10 +18,8 @@ import com.code.ide.compat.LineIndex
 import com.code.ide.compat.PieceTableEditable
 import com.code.ide.compat.PieceTableFactory
 import com.code.ide.editor.CodeView
-import com.code.ide.syntax.DefaultTokenHandler
+import com.code.ide.editor.LineColors
 import com.code.ide.syntax.ModeProvider
-import com.code.ide.syntax.Segment
-import com.code.ide.syntax.TokenMarker
 import com.code.ide.theme.Theme
 import java.io.File
 import java.io.InputStreamReader
@@ -34,7 +32,6 @@ class ProtoActivity : Activity() {
     private lateinit var out: TextView
     private val report = StringBuilder()
     private val saved by lazy { File(filesDir, "report.txt") }
-    private var paint: Painter? = null
 
     private fun ui(f: () -> Unit) = runOnUiThread(f)
     private fun say(s: String) { android.util.Log.i("CodeView", s); synchronized(report) { report.append(s).append('\n'); saved.writeText(report.toString()) }; ui { out.text = report } }
@@ -91,70 +88,27 @@ class ProtoActivity : Activity() {
         return out.build()
     }
 
-    // --- kolory w tle ---
-
-    /** Jeden wątek: najpierw widoczne linie, potem cały plik od początku; interfejs tylko odbiera gotowe trójki. */
-    private inner class Painter(val v: CodeView, val text: CharSequence, val index: LineIndex) {
-        private val marker: TokenMarker = run { if (ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(this@ProtoActivity)
-            ModeProvider.instance.getMode("javascript")!!.getTokenMarker(this@ProtoActivity)!! }
-        private val theme = Theme.app(this@ProtoActivity)
-        private val contexts = arrayOfNulls<TokenMarker.LineContext>(index.count() + 1)
-        private val ready = java.util.concurrent.ConcurrentHashMap<Int, IntArray>()
-        @Volatile private var want: IntRange? = null
-        @Volatile var stopped = false
-        @Volatile var full = 0L
-        @Volatile var visible = 0L
-
-        fun get(n: Int): IntArray? = ready[n]
-        fun need(a: Int, b: Int) { want = a..b }
-
-        private fun mark(n: Int, c: TokenMarker.LineContext?, keep: Boolean): TokenMarker.LineContext? {
-            val h = DefaultTokenHandler(); val s = Segment(); s.set(text, index.start(n), index.length(n))
-            val end = marker.markTokens(c, h, s)
-            if (keep) {
-                var t = h.getTokens(); var a = IntArray(48); var k = 0
-                while (t != null) {
-                    val color = theme.getStyleForToken(t.id.toInt())?.getForeground()
-                    if (color != null && t.length > 0) { if (k + 3 > a.size) a = a.copyOf(a.size * 2); a[k++] = t.offset; a[k++] = t.offset + t.length; a[k++] = color }
-                    t = t.next
-                }
-                ready[n] = a.copyOf(k)
-            }
-            return end
-        }
-
-        fun start() = thread(name = "painter", priority = Thread.NORM_PRIORITY - 1) {
-            var done = 0; val t0 = System.nanoTime()
-            while (!stopped) {
-                val w = want; want = null
-                if (w != null) {
-                    val t = System.nanoTime()
-                    if (ready.size > 4000) ready.clear()
-                    var c = if (w.first <= done) contexts[w.first] else null
-                    for (n in w) { c = mark(n, c, true); if (want != null) break }
-                    visible = System.nanoTime() - t
-                    ui { v.recolor(w.first, w.last) }
-                } else if (done < index.count()) {
-                    val end = minOf(done + 500, index.count())
-                    while (done < end) { contexts[done + 1] = mark(done, contexts[done], false); done++ }
-                    if (done == index.count()) { full = System.nanoTime() - t0; ui { want = v.lineSpan } }
-                } else Thread.sleep(4)
-            }
-        }
+    private fun painter(v: CodeView, text: CharSequence, index: LineIndex): LineColors {
+        if (ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(this)
+        val theme = Theme.app(this)
+        return LineColors(ModeProvider.instance.getMode("javascript")!!.getTokenMarker(this)!!, text, index,
+            { theme.getStyleForToken(it)?.getForeground() }) { a, b -> ui { colored = System.nanoTime(); v.recolored(a, b) } }
     }
+    @Volatile private var colored = 0L
 
-    private fun show(text: CharSequence, index: LineIndex, wrap: Boolean, color: Boolean): CodeView {
-        paint?.stopped = true
+    private fun show(text: CharSequence, index: LineIndex, wrap: Boolean): CodeView {
         val v = CodeView(this)
         v.paint.typeface = Typeface.MONOSPACE
         v.setTextSizePx(14 * resources.displayMetrics.scaledDensity)
-        v.setContent(text, index); v.setWrap(wrap)
-        if (color) paint = Painter(v, text, index).also { p -> v.colors = p::get; v.onVisible = p::need; p.start() }
+        v.tabSize = 4
+        v.setContent(text, index, painter(v, text, index)); v.setWrap(wrap)
+        val at = index.start(if (index.count() > 5) 5 else 0)
+        v.marks = listOf(CodeView.Mark(at + 8, at + 60, 0xFFF7768E.toInt()))
         box.removeAllViews(); box.addView(v)
         return v
     }
 
-    private fun open(name: String, wrap: Boolean) = thread { val t = read(file(name)); val i = LineIndex.of(t); ui { show(t, i, wrap, true) } }
+    private fun open(name: String, wrap: Boolean) = thread { val t = read(file(name)); val i = LineIndex.of(t); ui { show(PieceTableEditable(t), i, wrap) } }
 
     // --- pomiary ---
 
@@ -214,7 +168,7 @@ class ProtoActivity : Activity() {
         say("== $name ${f.length() shr 20} MB, linii ${index.count()}${if (wrap) ", zawijanie" else ""}")
         say("  w tle: odczyt ${ms(t1 - t0)}, indeks ${ms(t2 - t1)}")
         lateinit var v: CodeView
-        say("  pierwsza klatka: ${ms(frame { v = show(text, index, wrap, true) })}")
+        say("  pierwsza klatka: ${ms(frame { v = show(PieceTableEditable(text), index, wrap) })}")
         Thread.sleep(300)
         val last = index.count() - 1
         if (last > 0) {
@@ -222,31 +176,27 @@ class ProtoActivity : Activity() {
             ui { v.scrollToLine(last / 3) }; Thread.sleep(200)
         }
         if (last > 0 || wrap) { scroll(v, 40, 180, "wolno"); scroll(v, 400, 180, "szybko"); scroll(v, -400, 120, "w górę") }
-        val p = paint!!
-        val limit = System.nanoTime() + 60_000_000_000L
-        while (p.full == 0L && System.nanoTime() < limit) Thread.sleep(50)
-        say("  kolory w tle: cały plik ${if (p.full == 0L) "> 60 s" else ms(p.full)}, widoczne ${ms(p.visible)}; pamięć ${heap()}")
-        p.stopped = true
-        // pisanie w środku pliku: bufor, indeks i klatka
-        val e = PieceTableEditable(text); val part = Array(3) { ArrayList<Long>() }
-        main<Int> { v.setContent(e, index); v.setWrap(wrap); v.colors = { null }; v.onVisible = { _, _ -> }; it(0) }
-        var at = index.start(last / 2) + minOf(4, index.length(last / 2))
+        val jump = System.nanoTime(); ui { v.scrollToLine(last) }
+        while (System.nanoTime() - maxOf(colored, jump) < 3_000_000_000L) Thread.sleep(50)
+        say("  kolory po skoku na koniec gotowe po ${ms(maxOf(0, colored - jump))}; pamięć ${heap()}")
+        // pisanie w środku pliku
+        val edit = ArrayList<Long>(); val line = ArrayList<Long>(); val draw = ArrayList<Long>()
+        var at = main<Int> { it(v.index.start(last / 2) + minOf(4, v.index.length(last / 2))) }
         for (i in 0 until 60) {
             val s = if (i % 10 == 9) "\n" else "x"
-            frame {
-                val a = System.nanoTime(); e.replace(at, at, s); val b = System.nanoTime(); v.edited(e, at, 0, s); val c = System.nanoTime()
-                v.scrollToLine(v.index.lineForOffset(at)); part[0] += b - a; part[1] += c - b
-            }
-            part[2] += v.drawNs; at++
+            frame { val a = System.nanoTime(); v.replace(at, at, s); (if (s == "x") edit else line) += System.nanoTime() - a; v.scrollToLine(v.index.lineForOffset(at)) }
+            draw += v.drawNs; at++
         }
-        say("  znak w środku: bufor p95 ${ms(part[0].p(.95))}, indeks p95 ${ms(part[1].p(.95))}, rysowanie p95 ${ms(part[2].p(.95))}")
+        colored = 0; val e0 = System.nanoTime(); ui { v.replace(at, at, "\"") }
+        while (colored == 0L && System.nanoTime() - e0 < 5_000_000_000L) Thread.sleep(5)
+        say("  znak w środku p95 ${ms(edit.p(.95))}, nowa linia p95 ${ms(line.p(.95))}, rysowanie p95 ${ms(draw.p(.95))}, kolory po ${ms(colored - e0)}")
     }
 
     private fun old(mb: Int) {
         val text = read(file("kod$mb.js"))
         say("== obecne pole EditText, $mb MB: układanie całości w wątku interfejsu")
         val t = main<Long> { end ->
-            box.removeAllViews(); paint?.stopped = true
+            box.removeAllViews()
             val e = EditText(this).apply { typeface = Typeface.MONOSPACE; textSize = 14f; PieceTableFactory.install(this) }
             box.addView(ScrollView(this).apply { addView(e) })
             val a = System.nanoTime()
