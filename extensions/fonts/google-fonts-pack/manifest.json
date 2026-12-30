@@ -1,7 +1,7 @@
 {
  "name": "Google Fonts Pack",
  "author": "Code IDE",
- "version": "2.0",
+ "version": "4.8",
  "description": "Editor fonts from Google Fonts: DM Mono, Space Mono, Inconsolata, Ubuntu Mono, Roboto Mono and Google Sans Code",
  "fonts": [
   { "name": "DM Mono", "source": "@google/DM Mono" },

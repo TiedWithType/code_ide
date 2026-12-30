@@ -11,3 +11,8 @@
 10|ok|4.8|silnik|TEL: Ustawienia → Edytor → Podpowiedzi z typów wyłączone: zostają słowa, Bun nie startuje sam
 11|ok|4.8|silnik|TEL: z rozszerzeniem Bun 2.3 definicja prosi o aktualizację, a podpowiedzi to słowa
 12|cl|4.8|pomoc|Bez Buna plik .js: podpowiedzi słów jak w 4.7; Pomoc → About bez nieaktualnych ograniczeń, wersja 4.8
+13|n|4.8|podpowiedzi|Jedna przewijana lista: bloki, Emmet i słowa razem; HTML – Emmet pierwszy, kod – słowa przed blokami; dotknięcie wiersza wstawia
+14|n|4.8|podpowiedzi|Lista nie zasłania wiersza z kursorem, także na dole ekranu; długa lista się przewija
+15|n|4.8|podpowiedzi|TEL: Bun 4.8, plik .ts: po `console.` tylko nazwy z typów, w wywołaniu parametry w nagłówku listy
+16|n|4.8|rozszerzenia|Po aktualizacji rozszerzeń do 4.8: skróty `clg`, `fori`, `bt:OK`, `site-hdr` się rozwijają; `log` i `for` zostają zwykłymi słowami
+17|n|4.8|motywy|Tokyo Night i jeden motyw z kolekcji: komentarze i liczby wyraźne na tle

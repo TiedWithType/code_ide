@@ -294,6 +294,11 @@ TODO:
   <!--{{{ rule DEF_FUNCTION_ARGS -->
   <!-- Arguments of a function definition -->
   <RULES SET="DEF_FUNCTION_ARGS" DEFAULT="KEYWORD4">
+    <SEQ TYPE="OPERATOR">...</SEQ>
+    <SEQ TYPE="OPERATOR">?</SEQ>
+    <SEQ TYPE="OPERATOR">|</SEQ>
+    <SEQ TYPE="OPERATOR">&amp;</SEQ>
+    <IMPORT DELEGATE="KEYWORDS_VISIBILITY"/>
     <!-- back to "PHP" for closing bracket: -->
     <SEQ TYPE="OPERATOR" DELEGATE="PHP">)</SEQ>
     <SEQ TYPE="OPERATOR" DELEGATE="DEF_FUNCTION_ARGS_VALUE">=</SEQ>
@@ -306,6 +311,13 @@ TODO:
   <!--{{{ rule DEF_FUNCTION_ARGS_VALUE -->
   <!-- Default values of a function argument -->
   <RULES SET="DEF_FUNCTION_ARGS_VALUE" HIGHLIGHT_DIGITS="TRUE" DIGIT_RE="(0x[0-9a-f]+|([0-9]*\.)?[0-9]+(e[+-]?[0-9]+)?)">
+    <SEQ_REGEXP TYPE="DIGIT" HASH_CHARS="0123456789" AT_WORD_START="TRUE">(?:0[xX][0-9a-fA-F]+(?:_[0-9a-fA-F]+)*|0[bB][01]+(?:_[01]+)*|0[oO][0-7]+(?:_[0-7]+)*|[0-9]+(?:_[0-9]+)*(?:\.[0-9]+(?:_[0-9]+)*)?(?:[eE][+-]?[0-9]+(?:_[0-9]+)*)?)(?!\w)</SEQ_REGEXP>
+    <SPAN TYPE="OPERATOR" DELEGATE="PHP_EXPRESSION">
+      <BEGIN>[</BEGIN>
+      <END>]</END>
+    </SPAN>
+    <SEQ_REGEXP TYPE="KEYWORD4" AT_WORD_START="TRUE">\\?[A-Za-z_][\w\\]*(?=::)</SEQ_REGEXP>
+    <SEQ TYPE="OPERATOR">::</SEQ>
     <!-- Literals, without var substitution: -->
     <SPAN TYPE="LITERAL1" ESCAPE="\">
       <BEGIN>'</BEGIN>
@@ -387,6 +399,7 @@ TODO:
   <!--{{{ rule PHP_EXPRESSION -->
   <!-- A basic PHP expression, as it can be used in $a->{EXPR} -->
   <RULES SET="PHP_EXPRESSION" ESCAPE="\" HIGHLIGHT_DIGITS="TRUE" DIGIT_RE="(0x[0-9a-f]+|([0-9]*\.)?[0-9]+(e[+-]?[0-9]+)?)">
+    <SEQ TYPE="OPERATOR">::</SEQ>
     <SPAN TYPE="KEYWORD2" DELEGATE="PHP_ATTRIBUTE">
       <BEGIN>#[</BEGIN>
       <END>]</END>
@@ -511,6 +524,10 @@ TODO:
   <!--}}}-->
   <!--{{{ rule PHP_VAR_NEW_KW -->
   <RULES SET="PHP_VAR_NEW_KW" DEFAULT="KEYWORD4">
+    <SEQ TYPE="OPERATOR" DELEGATE="PHP_EXPRESSION">,</SEQ>
+    <SEQ TYPE="OPERATOR" DELEGATE="PHP">)</SEQ>
+    <SEQ TYPE="OPERATOR" DELEGATE="PHP">}</SEQ>
+    <SEQ TYPE="OPERATOR" DELEGATE="PHP_EXPRESSION">-&gt;</SEQ>
     <SEQ TYPE="OPERATOR" DELEGATE="PHP_EXPRESSION">(</SEQ>
     <SEQ TYPE="OPERATOR" DELEGATE="PHP">;</SEQ>
   </RULES>
@@ -536,22 +553,22 @@ TODO:
   <RULES SET="PHP_TYPES">
     <!-- Taken from: http://php.net/manual/en/language.types.php -->
     <KEYWORDS>
-      <OPERATOR>array</OPERATOR>
-      <OPERATOR>bool</OPERATOR>
-      <OPERATOR>boolean</OPERATOR>
-      <OPERATOR>callback</OPERATOR>
-      <OPERATOR>double</OPERATOR>
-      <OPERATOR>float</OPERATOR>
-      <OPERATOR>int</OPERATOR>
-      <OPERATOR>integer</OPERATOR>
-      <OPERATOR>mixed</OPERATOR>
-      <OPERATOR>number</OPERATOR>
-      <OPERATOR>NULL</OPERATOR>
-      <OPERATOR>object</OPERATOR>
-      <OPERATOR>real</OPERATOR>
+      <KEYWORD3>array</KEYWORD3>
+      <KEYWORD3>bool</KEYWORD3>
+      <KEYWORD3>boolean</KEYWORD3>
+      <KEYWORD3>callback</KEYWORD3>
+      <KEYWORD3>double</KEYWORD3>
+      <KEYWORD3>float</KEYWORD3>
+      <KEYWORD3>int</KEYWORD3>
+      <KEYWORD3>integer</KEYWORD3>
+      <KEYWORD3>mixed</KEYWORD3>
+      <KEYWORD3>number</KEYWORD3>
+      <KEYWORD3>NULL</KEYWORD3>
+      <KEYWORD3>object</KEYWORD3>
+      <KEYWORD3>real</KEYWORD3>
       <!-- not listed, but valid in a typecast -->
-      <OPERATOR>resource</OPERATOR>
-      <OPERATOR>string</OPERATOR>
+      <KEYWORD3>resource</KEYWORD3>
+      <KEYWORD3>string</KEYWORD3>
       <KEYWORD3>never</KEYWORD3>
       <KEYWORD3>void</KEYWORD3>
       <KEYWORD3>iterable</KEYWORD3>
@@ -4888,6 +4905,15 @@ TODO:
       <KEYWORD4>parent</KEYWORD4>
       <KEYWORD4>self</KEYWORD4>
       <KEYWORD4>stdClass</KEYWORD4>
+      <KEYWORD3>bool</KEYWORD3>
+      <KEYWORD3>float</KEYWORD3>
+      <KEYWORD3>int</KEYWORD3>
+      <KEYWORD3>mixed</KEYWORD3>
+      <KEYWORD3>string</KEYWORD3>
+      <KEYWORD3>void</KEYWORD3>
+      <KEYWORD3>never</KEYWORD3>
+      <KEYWORD3>iterable</KEYWORD3>
+      <KEYWORD3>callable</KEYWORD3>
     </KEYWORDS>
   </RULES>
   <!--}}}-->

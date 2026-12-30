@@ -181,10 +181,14 @@ class SnippetData {
     fun totalChars(): Int = snippets.values.sumOf { m -> m.entries.sumOf { it.key.length + it.value.body.length + it.value.group.length } } +
         groups.entries.sumOf { (mode, names) -> mode.length + names.sumOf { it.length } }
 
-    /** Bloki kodu dla podanych języków (pierwszy wygrywa przy tym samym skrócie). */
+    /** Bloki kodu dla podanych języków (pierwszy wygrywa przy tym samym skrócie; wartości domyślne zmiennych nie czynią go innym). */
     fun textBlocks(languages: List<String>): Map<String, Entry> {
         val out = LinkedHashMap<String, Entry>()
-        for (lang in languages) snippets[lang]?.forEach { (k, e) -> if (e.kind == KIND_TEXT && k !in out) out[k] = e }
+        val labels = HashSet<String>()
+        for (lang in languages) {
+            val own = snippets[lang]?.filter { (k, e) -> e.kind == KIND_TEXT && CodeBlocks.label(k) !in labels } ?: continue
+            out.putAll(own); own.keys.mapTo(labels, CodeBlocks::label)
+        }
         return out
     }
 

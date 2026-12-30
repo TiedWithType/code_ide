@@ -1,7 +1,7 @@
 {
  "name": "Extra Syntax",
  "author": "Code IDE",
- "version": "2.2",
+ "version": "4.8",
  "description": "Less common languages and file formats: dotenv, HTTP requests, LilyPond, PL/SQL, POV-Ray, Stata and more",
  "syntax": [
   { "name": "APDL", "source": "apdl.xml" },

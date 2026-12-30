@@ -1,7 +1,7 @@
 {
  "name": "Bun",
  "author": "Code IDE",
- "version": "2.4.1",
+ "version": "4.8",
  "description": "Checks types, finds and fixes mistakes, formats code. Suggests names and allowed values, shows parameters and descriptions, finds definitions and uses, renames in the whole project. Bun 1.5.1 with its built-in linter and formatter, needs a 64-bit ARMv8.1 processor",
  "minApp": "4.8",
  "tools": [

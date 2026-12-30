@@ -10,6 +10,12 @@
     <PROPERTY NAME="lineComment" VALUE="//"/>
   </PROPS>
   <RULES IGNORE_CASE="FALSE" NO_WORD_SEP="_">
+    <SEQ TYPE="COMMENT1">/**/</SEQ>
+    <SPAN TYPE="COMMENT3" DELEGATE="java::JAVADOC">
+      <BEGIN>/**</BEGIN>
+      <END>*/</END>
+    </SPAN>
+    <SEQ_REGEXP TYPE="LABEL" AT_WORD_START="TRUE">[A-Za-z_]\w*@(?=\s*(?:for\b|while\b|do\b|\{|$))</SEQ_REGEXP>
     <SPAN TYPE="COMMENT1" DELEGATE="BLOCK_COMMENT">
       <BEGIN>/*</BEGIN>
       <END>*/</END>

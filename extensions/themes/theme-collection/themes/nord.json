@@ -4,13 +4,13 @@
  "background": "#2E3440",
  "colors": {
   "NULL": "#D8DEE9",
-  "COMMENT1": "#616E88",
-  "COMMENT2": "#767F98",
-  "COMMENT3": "#8790A9",
+  "COMMENT1": "#929CB1",
+  "COMMENT2": "#9CA3B5",
+  "COMMENT3": "#A5ABBE",
   "COMMENT4": "#81A1C1",
-  "DIGIT": "#FC5BFB",
-  "FUNCTION": "#5E81AC",
-  "INVALID": "#BF616A",
+  "DIGIT": "#B690AF",
+  "FUNCTION": "#849EBF",
+  "INVALID": "#CF888F",
   "KEYWORD1": "#81A1C1",
   "KEYWORD2": "#8FBCBB",
   "KEYWORD3": "#70BDD4",
@@ -20,7 +20,7 @@
   "LITERAL2": "#E28B87",
   "LITERAL3": "#8FBCBB",
   "LITERAL4": "#EBCB8B",
-  "MARKUP": "#BF616A",
+  "MARKUP": "#CF888F",
   "OPERATOR": "#81A1C1"
  }
 }

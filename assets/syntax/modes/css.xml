@@ -795,6 +795,8 @@
 	     PROP_VALUE — right-hand side of a CSS declaration
 	     ═══════════════════════════════════════════════════════ -->
   <RULES SET="PROP_VALUE" HIGHLIGHT_DIGITS="TRUE" DIGIT_RE="-?(\d+\.?\d*|\.\d+)(pt|pc|in|mm|cm|rlh|lh|rem|em|ex|ch|vw|vh|vmin|vmax|dvh|dvw|dvmin|dvmax|svh|svw|lvh|lvw|cqw|cqh|cqi|cqb|cqmin|cqmax|px|ms|s|fr|deg|rad|grad|turn|dpi|dpcm|dppx|%)?" NO_WORD_SEP="-_%">
+    <!-- ułamek z jednostką w całości (1.5dvh) -->
+    <SEQ_REGEXP TYPE="DIGIT" HASH_CHARS="-.0123456789" AT_WORD_START="TRUE">-?(?:\d+\.\d+|\.\d+)(?:[eE][-+]?\d+)?(?:[A-Za-z]+|%)?</SEQ_REGEXP>
     <!-- Strings -->
     <SPAN_REGEXP TYPE="LITERAL1" ESCAPE="\" HASH_CHARS="&quot;'">
       <BEGIN>(["'])</BEGIN>

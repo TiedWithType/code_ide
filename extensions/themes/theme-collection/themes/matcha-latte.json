@@ -4,8 +4,8 @@
  "background": "#232A24",
  "colors": {
   "NULL": "#E8F5E9",
-  "COMMENT1": "#6B7A6E",
-  "COMMENT2": "#839486",
+  "COMMENT1": "#839386",
+  "COMMENT2": "#8A9A8C",
   "COMMENT3": "#97A08F",
   "COMMENT4": "#A5D6A7",
   "DIGIT": "#C9BB19",

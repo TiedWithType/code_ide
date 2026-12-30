@@ -258,7 +258,7 @@ object CodeBlocks {
         val dynamic = keys.mapNotNull { pattern(it) }.sortedBy { it.key }
         for (i in token.indices) {
             val s = token.substring(i)
-            if (i > 0 && wordChar(token[i - 1]) && wordChar(s[0])) continue
+            if (i > 0 && (wordChar(token[i - 1]) || token[i - 1] == '.') && wordChar(s[0])) continue   // po kropce stoi składnik obiektu, nie skrót
             val out = ArrayList<Candidate>()
             val complete = ArrayList<Pair<Pattern, Candidate>>()
             plain.filter { it.startsWith(s) }.sortedWith(compareBy({ it.length }, { it })).forEach { out.add(Candidate(it, emptyList())) }

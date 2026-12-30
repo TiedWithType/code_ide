@@ -19,9 +19,21 @@
     <PROPERTY NAME="electricKeys" VALUE=")abcdefghijklmnopqrstuvwxyz"/>
   </PROPS>
   <RULES IGNORE_CASE="TRUE" HIGHLIGHT_DIGITS="TRUE">
+    <SEQ TYPE="OPERATOR">;;</SEQ>
+    <SEQ TYPE="OPERATOR">==</SEQ>
+    <SEQ TYPE="OPERATOR">=~</SEQ>
+    <SEQ TYPE="OPERATOR">!=</SEQ>
+    <SEQ TYPE="OPERATOR">&amp;&amp;</SEQ>
+    <SEQ TYPE="OPERATOR">||</SEQ>
+    <SEQ_REGEXP TYPE="OPERATOR" HASH_CHAR="[">\[\[(?=\s)</SEQ_REGEXP>
+    <SEQ TYPE="OPERATOR" AT_WORD_START="TRUE">]]</SEQ>
+    <SPAN TYPE="LITERAL1" ESCAPE="\">
+      <BEGIN>$'</BEGIN>
+      <END>'</END>
+    </SPAN>
     <!-- Comments -->
     <EOL_SPAN TYPE="COMMENT2">#!</EOL_SPAN>
-    <EOL_SPAN TYPE="COMMENT1">#</EOL_SPAN>
+    <EOL_SPAN TYPE="COMMENT1" AT_WORD_START="TRUE">#</EOL_SPAN>
     <!-- BUG #3594428 (Bash Syntax Highlighting) -->
     <SPAN TYPE="KEYWORD2" DELEGATE="LITERAL" NO_LINE_BREAK="TRUE">
       <BEGIN>${</BEGIN>
@@ -56,10 +68,24 @@
       <END>'</END>
     </SPAN>
     <!-- Readins -->
-    <SPAN_REGEXP HASH_CHAR="&lt;&lt;" TYPE="LITERAL1" DELEGATE="LITERAL" ESCAPE="\">
-      <BEGIN>&lt;&lt;[\p{Space}'"]*([\p{Alnum}_]+)[\p{Space}'"]*</BEGIN>
-      <END AT_LINE_START="TRUE">$1</END>
+    <SEQ TYPE="OPERATOR">&lt;&lt;&lt;</SEQ>
+    <SPAN_REGEXP HASH_CHAR="&lt;&lt;" TYPE="LITERAL1">
+      <BEGIN>&lt;&lt;-[ \t]*['"\\]([\w.-]+)['"]?</BEGIN>
+      <END REGEXP="TRUE" AT_LINE_START="TRUE">\t*$1$</END>
     </SPAN_REGEXP>
+    <SPAN_REGEXP HASH_CHAR="&lt;&lt;" TYPE="LITERAL1">
+      <BEGIN>&lt;&lt;[ \t]*['"\\]([\w.-]+)['"]?</BEGIN>
+      <END REGEXP="TRUE" AT_LINE_START="TRUE">$1$</END>
+    </SPAN_REGEXP>
+    <SPAN_REGEXP HASH_CHAR="&lt;&lt;" TYPE="LITERAL1" DELEGATE="LITERAL" ESCAPE="\">
+      <BEGIN>&lt;&lt;-[ \t]*([A-Za-z_]\w*)</BEGIN>
+      <END REGEXP="TRUE" AT_LINE_START="TRUE">\t*$1$</END>
+    </SPAN_REGEXP>
+    <SPAN_REGEXP HASH_CHAR="&lt;&lt;" TYPE="LITERAL1" DELEGATE="LITERAL" ESCAPE="\">
+      <BEGIN>&lt;&lt;[ \t]*([A-Za-z_]\w*)</BEGIN>
+      <END REGEXP="TRUE" AT_LINE_START="TRUE">$1$</END>
+    </SPAN_REGEXP>
+
     <!-- Operators -->
     <SEQ TYPE="OPERATOR">|</SEQ>
     <SEQ TYPE="OPERATOR">&amp;</SEQ>
@@ -101,7 +127,6 @@
       <KEYWORD1>fi</KEYWORD1>
       <KEYWORD1>case</KEYWORD1>
       <KEYWORD1>in</KEYWORD1>
-      <OPERATOR>;;</OPERATOR>
       <KEYWORD1>esac</KEYWORD1>
       <KEYWORD1>while</KEYWORD1>
       <KEYWORD1>for</KEYWORD1>
@@ -120,9 +145,49 @@
       <KEYWORD1>shopt</KEYWORD1>
       <KEYWORD1>trap</KEYWORD1>
       <KEYWORD1>return</KEYWORD1>
+      <KEYWORD1>until</KEYWORD1>
+      <FUNCTION>alias</FUNCTION>
+      <FUNCTION>bg</FUNCTION>
+      <FUNCTION>builtin</FUNCTION>
+      <FUNCTION>cd</FUNCTION>
+      <FUNCTION>command</FUNCTION>
+      <FUNCTION>echo</FUNCTION>
+      <FUNCTION>eval</FUNCTION>
+      <FUNCTION>exec</FUNCTION>
+      <FUNCTION>exit</FUNCTION>
+      <FUNCTION>export</FUNCTION>
+      <FUNCTION>fg</FUNCTION>
+      <FUNCTION>getopts</FUNCTION>
+      <FUNCTION>hash</FUNCTION>
+      <FUNCTION>jobs</FUNCTION>
+      <FUNCTION>kill</FUNCTION>
+      <FUNCTION>let</FUNCTION>
+      <FUNCTION>popd</FUNCTION>
+      <FUNCTION>printf</FUNCTION>
+      <FUNCTION>pushd</FUNCTION>
+      <FUNCTION>pwd</FUNCTION>
+      <FUNCTION>read</FUNCTION>
+      <FUNCTION>set</FUNCTION>
+      <FUNCTION>shift</FUNCTION>
+      <FUNCTION>source</FUNCTION>
+      <FUNCTION>test</FUNCTION>
+      <FUNCTION>type</FUNCTION>
+      <FUNCTION>ulimit</FUNCTION>
+      <FUNCTION>umask</FUNCTION>
+      <FUNCTION>unalias</FUNCTION>
+      <FUNCTION>unset</FUNCTION>
+      <FUNCTION>wait</FUNCTION>
     </KEYWORDS>
   </RULES>
   <RULES SET="LITERAL" DEFAULT="LITERAL1" ESCAPE="\">
+    <SPAN TYPE="KEYWORD3" DELEGATE="EXEC" ESCAPE="\">
+      <BEGIN>$((</BEGIN>
+      <END>))</END>
+    </SPAN>
+    <SPAN TYPE="KEYWORD3" DELEGATE="EXEC" ESCAPE="\">
+      <BEGIN>$(</BEGIN>
+      <END>)</END>
+    </SPAN>
     <!-- Variables -->
     <SPAN TYPE="KEYWORD2" NO_LINE_BREAK="TRUE">
       <BEGIN>${</BEGIN>

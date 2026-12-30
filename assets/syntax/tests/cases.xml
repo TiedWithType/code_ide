@@ -985,4 +985,125 @@ null", f: null }</SOURCE>
     <EXPECT line="2" text="null" type="LITERAL1"/>
     <EXPECT line="2" text="f" type="KEYWORD2"/>
   </CASE>
+  <CASE mode="c">
+    <SOURCE>int a = 1'000'000; char *s = u8"x"; return 2;
+#embed "x.bin"</SOURCE>
+    <EXPECT line="1" text="1'000'000" type="DIGIT"/>
+    <EXPECT line="1" text="return" type="KEYWORD1"/>
+    <EXPECT line="1" text="u8" type="LITERAL1"/>
+    <EXPECT line="2" text="embed" type="MARKUP"/>
+  </CASE>
+  <CASE mode="yaml">
+    <SOURCE>s: it's fine
+k: 'a'
+d: 2026-12-30
+u: http://x.y/z#f
+t: true</SOURCE>
+    <EXPECT line="1" text="fine" type="NULL"/>
+    <EXPECT line="2" text="k" type="KEYWORD1"/>
+    <EXPECT line="2" text="'a'" type="LITERAL1"/>
+    <EXPECT line="3" text="2026-12-30" type="LITERAL2"/>
+    <EXPECT line="4" text="http" type="NULL"/>
+    <EXPECT line="5" text="true" type="LITERAL2"/>
+  </CASE>
+  <CASE mode="shellscript">
+    <SOURCE>cat &lt;&lt;-'E2'
+	it's $x
+	E2
+case a in b) ;; esac; done
+grep a &lt;&lt;&lt; word
+echo "$(date) x" $'it\'s'; if true</SOURCE>
+    <EXPECT line="2" text="$x" type="LITERAL1"/>
+    <EXPECT line="4" text="esac" type="KEYWORD1"/>
+    <EXPECT line="4" text="done" type="KEYWORD1"/>
+    <EXPECT line="5" text="word" type="NULL"/>
+    <EXPECT line="6" text="echo" type="FUNCTION"/>
+    <EXPECT line="6" text="$(date)" type="KEYWORD3"/>
+    <EXPECT line="6" text="if" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="powershell">
+    <SOURCE>$s = @"
+a "q" $y
+"@; if ($env:PATH) { "a`"b $(1)" }</SOURCE>
+    <EXPECT line="2" text="q" type="LITERAL4"/>
+    <EXPECT line="2" text="$y" type="KEYWORD2"/>
+    <EXPECT line="3" text="if" type="KEYWORD1"/>
+    <EXPECT line="3" text="$env:PATH" type="KEYWORD2"/>
+    <EXPECT line="3" text="b " type="LITERAL4"/>
+    <EXPECT line="3" text="1" type="DIGIT"/>
+  </CASE>
+  <CASE mode="dart">
+    <SOURCE>@override dynamic f() async { await g; }</SOURCE>
+    <EXPECT line="1" text="@override" type="KEYWORD2"/>
+    <EXPECT line="1" text="async" type="KEYWORD1"/>
+    <EXPECT line="1" text="await" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="php">
+    <SOURCE>&lt;?php class A { function f(private ?int $x = 1_000) {} public string $n; }
+$a = [new E, self::X];</SOURCE>
+    <EXPECT line="1" text="private" type="KEYWORD1"/>
+    <EXPECT line="1" text="int" type="KEYWORD3"/>
+    <EXPECT line="1" text="1_000" type="DIGIT"/>
+    <EXPECT line="1" text="string" type="KEYWORD3"/>
+    <EXPECT line="2" text="::" type="OPERATOR"/>
+    <EXPECT line="2" text="self" type="KEYWORD4"/>
+  </CASE>
+  <CASE mode="markdown">
+    <SOURCE>[a](http://x) ~~del~~ [^1]
+- [x] b | c</SOURCE>
+    <EXPECT line="1" text="http://x" type="KEYWORD3"/>
+    <EXPECT line="1" text="del" type="COMMENT2"/>
+    <EXPECT line="1" text="^1" type="LABEL"/>
+    <EXPECT line="2" text="|" type="OPERATOR"/>
+  </CASE>
+  <CASE mode="rust">
+    <SOURCE>macro_rules! m { ($x:expr) =&gt; { Some($x) } }
+#[derive(Debug)] struct S;</SOURCE>
+    <EXPECT line="1" text="macro_rules!" type="FUNCTION"/>
+    <EXPECT line="1" text="$x" type="KEYWORD2"/>
+    <EXPECT line="1" text="Some" type="LITERAL2"/>
+    <EXPECT line="2" text="derive" type="KEYWORD2"/>
+    <EXPECT line="2" text="struct" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="kotlin">
+    <SOURCE>out@ for (i in a) { }
+/** doc @param x */ val b = 1</SOURCE>
+    <EXPECT line="1" text="out@" type="LABEL"/>
+    <EXPECT line="1" text="for" type="KEYWORD1"/>
+    <EXPECT line="2" text="doc" type="COMMENT3"/>
+    <EXPECT line="2" text="val" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="c#">
+    <SOURCE>#nullable enable
+var q = $"""a {x + 1} "b" """; await y;</SOURCE>
+    <EXPECT line="1" text="nullable" type="KEYWORD2"/>
+    <EXPECT line="2" text="1" type="DIGIT"/>
+    <EXPECT line="2" text="b" type="LITERAL1"/>
+    <EXPECT line="2" text="await" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="lua">
+    <SOURCE>local x &lt;const&gt; = ...; ::e:: goto e</SOURCE>
+    <EXPECT line="1" text="const" type="KEYWORD1"/>
+    <EXPECT line="1" text="..." type="KEYWORD2"/>
+    <EXPECT line="1" text="::e::" type="LABEL"/>
+  </CASE>
+  <CASE mode="ruby">
+    <SOURCE>attr_reader :x; $log = 1; raise E</SOURCE>
+    <EXPECT line="1" text="attr_reader" type="KEYWORD2"/>
+    <EXPECT line="1" text="$log" type="KEYWORD3"/>
+    <EXPECT line="1" text="raise" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="java">
+    <SOURCE>non-sealed class A {}</SOURCE>
+    <EXPECT line="1" text="non-sealed" type="KEYWORD1"/>
+  </CASE>
+  <CASE mode="makefile">
+    <SOURCE>.PHONY: all</SOURCE>
+    <EXPECT line="1" text="PHONY" type="LABEL"/>
+  </CASE>
+  <CASE mode="css">
+    <SOURCE>a { gap: 1.5dvh; opacity: .5 }</SOURCE>
+    <EXPECT line="1" text="1.5dvh" type="DIGIT"/>
+    <EXPECT line="1" text=".5" type="DIGIT"/>
+  </CASE>
 </TESTS>

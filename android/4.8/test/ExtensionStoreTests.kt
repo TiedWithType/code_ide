@@ -279,6 +279,21 @@ fun integratedExtensions() {
         val m = ExtensionManifest.parse(File(repo, "$path/manifest.json").readText())
         check("EXT-SPLIT: $path ma to, co wyszło z APK", m.themes.keys.containsAll(keys) || m.publicFonts.keys.containsAll(keys))
     }
+    fun json(f: File) = org.json.JSONObject(f.readText())
+    val poor = (File(repo, "themes/theme-collection/themes").listFiles()!!.toList() + File(dir, "themes/themes/01.json")).flatMap { f ->
+        val t = ThemeJson.parse(f.readText())!!
+        t.colors.filter { it != 0 }.map { com.code.ide.util.CssColor.contrast(it, t.background) }.filter { it < 4.49 }.map { "${f.name} $it" }
+    }
+    eq("motywy: każdy kolor czytelny na tle (4,5:1)", poor, emptyList<String>())
+    // skrót bloku nie może być słowem, które podpowiada też sam język
+    val common = "console document window log map filter test print println main list value data self this from self exit usage note todo".split(' ')
+    val blocks = json(File(repo, "snippets/snippet-library/blocks/code-blocks.json")).getJSONObject("snippets")
+    val clash = blocks.keys().asSequence().toList().flatMap { lang ->
+        val mode = listOf(File(repo, "syntax/base-syntax/syntax/$lang.xml"), File(dir, "../syntax/modes/$lang.xml")).firstOrNull { it.exists() }?.readText().orEmpty()
+        val words = Regex("<([A-Z]+[1-4]?)>([\\w-]+)</\\1>").findAll(mode).map { it.groupValues[2].lowercase() }.toSet() + common
+        blocks.getJSONObject(lang).keys().asSequence().map { it.split(':', '<', '.')[0] }.filter { it.lowercase() in words }.map { "$lang $it" }.toList()
+    }
+    eq("bloki: skróty bez kolizji ze słowami języka", clash, emptyList<String>())
     check("wbudowane: brak pliku = błąd", try { Extensions.integrated(files - "themes/themes/01.json"); false } catch (e: java.io.FileNotFoundException) { true })
 
     val ref = Extensions.ref("jan-moje", "A/B mono")

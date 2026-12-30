@@ -309,6 +309,8 @@
 
 		<SEQ_REGEXP HASH_CHAR="$" TYPE="KEYWORD3" AT_WORD_START="TRUE">\$[0-9!@&amp;\+`'=~/\\,\.;&lt;&gt;_\*"\$\?\:F](?![\p{Alnum}_])</SEQ_REGEXP>
 
+		<SEQ_REGEXP HASH_CHAR="$" TYPE="KEYWORD3" AT_WORD_START="TRUE">\$[A-Za-z_]\w*</SEQ_REGEXP>
+
 		<!-- Because of the ? char, this can't be done as a KEYWORD element -->
 		<SEQ TYPE="KEYWORD1" AT_WORD_START="TRUE">defined?</SEQ>
 
@@ -447,7 +449,24 @@
 			<KEYWORD3>SCRIPT_LINES__</KEYWORD3>
 			<KEYWORD3>TOPLEVEL_BINDING</KEYWORD3>
 			<KEYWORD3>TRUE</KEYWORD3>
-		</KEYWORDS>
+		  <KEYWORD1>raise</KEYWORD1>
+      <KEYWORD1>loop</KEYWORD1>
+      <KEYWORD2>attr_accessor</KEYWORD2>
+      <KEYWORD2>attr_reader</KEYWORD2>
+      <KEYWORD2>attr_writer</KEYWORD2>
+      <KEYWORD2>extend</KEYWORD2>
+      <KEYWORD2>prepend</KEYWORD2>
+      <KEYWORD2>private</KEYWORD2>
+      <KEYWORD2>protected</KEYWORD2>
+      <KEYWORD2>public</KEYWORD2>
+      <KEYWORD2>private_constant</KEYWORD2>
+      <KEYWORD2>module_function</KEYWORD2>
+      <KEYWORD2>require_relative</KEYWORD2>
+      <KEYWORD2>lambda</KEYWORD2>
+      <KEYWORD2>proc</KEYWORD2>
+      <KEYWORD2>catch</KEYWORD2>
+      <KEYWORD2>throw</KEYWORD2>
+    </KEYWORDS>
 	</RULES>
 
 	<!-- Delegate contents of #{} expression in double quotes to MAIN so that

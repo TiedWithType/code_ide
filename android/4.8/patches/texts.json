@@ -419,7 +419,7 @@
  "pref_assist_types": ["Suggestions from types", "Podpowiedzi z typów"],
  "pref_assist_types_active": ["JavaScript and TypeScript: names, allowed values, parameters and quick fixes. Bun runs in the background while you edit", "JavaScript i TypeScript: nazwy, dozwolone wartości, parametry i szybkie poprawki. Podczas edycji Bun działa w tle"],
  "pref_assist_words": ["Words from open tabs", "Słowa z otwartych kart"],
- "pref_assist_words_active": ["Row above the keyboard, from 2 characters", "Rząd nad klawiaturą, od 2 znaków"],
+ "pref_assist_words_active": ["Names used in the open files, from 2 characters", "Nazwy użyte w otwartych plikach, od 2 znaków"],
  "pref_blocks_list_summary": ["Code fragments inserted for a shortcut in any language", "Fragmenty kodu wstawiane po skrócie w dowolnym języku"],
  "pref_cat_appearance": ["Appearance", "Wygląd"],
  "pref_cat_appearance_summary": ["Themes, font, screen", "Motywy, czcionka, ekran"],

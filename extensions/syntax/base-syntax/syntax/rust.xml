@@ -10,6 +10,8 @@
     <PROPERTY NAME="lineComment" VALUE="//"/>
   </PROPS>
   <RULES IGNORE_CASE="FALSE" NO_WORD_SEP="_">
+    <SEQ_REGEXP TYPE="FUNCTION" HASH_CHAR="macro_rules!">macro_rules!</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="KEYWORD2" HASH_CHAR="$">\$[A-Za-z_]\w*</SEQ_REGEXP>
     <SPAN TYPE="COMMENT1" DELEGATE="BLOCK_COMMENT">
       <BEGIN>/*</BEGIN>
       <END>*/</END>
@@ -26,7 +28,7 @@
     <SEQ_REGEXP TYPE="LITERAL1" HASH_CHARS="b'">b?'(?:\\(?:x[0-9A-Fa-f]{2}|u\{[0-9A-Fa-f_]+\}|.)|[^'\\\r\n])'</SEQ_REGEXP>
     <SEQ_REGEXP TYPE="LABEL" HASH_CHAR="'">'[A-Za-z_]\w*</SEQ_REGEXP>
     <SEQ_REGEXP TYPE="NULL" HASH_CHAR="r">r#[A-Za-z_]\w*</SEQ_REGEXP>
-    <SEQ_REGEXP TYPE="KEYWORD2" HASH_CHAR="#">#!?\[</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="KEYWORD2" HASH_CHAR="#">#!?\[(?:[A-Za-z_][\w:]*)?</SEQ_REGEXP>
     <SEQ_REGEXP TYPE="FUNCTION" AT_WORD_START="TRUE">[A-Za-z_]\w*!(?=\s*[({\[])</SEQ_REGEXP>
     <SEQ_REGEXP TYPE="DIGIT" HASH_CHARS="0123456789" AT_WORD_START="TRUE">(?:0[xX][0-9a-fA-F]+(?:_[0-9a-fA-F]+)*|0[bB][01]+(?:_[01]+)*|0[oO][0-7]+(?:_[0-7]+)*|[0-9]+(?:_[0-9]+)*(?:\.[0-9]+(?:_[0-9]+)*)?(?:[eE][+-]?[0-9]+(?:_[0-9]+)*)?)(?:_?[iu](?:8|16|32|64|128|size)|_?f(?:32|64))?(?!\w)</SEQ_REGEXP>
     <SEQ TYPE="OPERATOR">!==</SEQ>
@@ -160,6 +162,19 @@
       <KEYWORD3>f64</KEYWORD3>
       <LITERAL2>true</LITERAL2>
       <LITERAL2>false</LITERAL2>
+      <KEYWORD3>String</KEYWORD3>
+      <KEYWORD3>Vec</KEYWORD3>
+      <KEYWORD3>Option</KEYWORD3>
+      <KEYWORD3>Result</KEYWORD3>
+      <KEYWORD3>Box</KEYWORD3>
+      <KEYWORD3>Rc</KEYWORD3>
+      <KEYWORD3>Arc</KEYWORD3>
+      <KEYWORD3>HashMap</KEYWORD3>
+      <KEYWORD3>HashSet</KEYWORD3>
+      <LITERAL2>Some</LITERAL2>
+      <LITERAL2>None</LITERAL2>
+      <LITERAL2>Ok</LITERAL2>
+      <LITERAL2>Err</LITERAL2>
     </KEYWORDS>
   </RULES>
   <RULES DEFAULT="COMMENT1" SET="BLOCK_COMMENT">

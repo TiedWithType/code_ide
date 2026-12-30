@@ -1,7 +1,7 @@
 {
  "name": "Nerd Fonts Pack",
  "author": "Code IDE",
- "version": "2.0",
+ "version": "4.8",
  "description": "Editor fonts with icons from Nerd Fonts: JetBrains Mono, Cascadia Code, Hack, Victor Mono and Fantasque Sans Mono",
  "fonts": [
   { "name": "JetBrains Mono", "source": "@nerdfonts/JetBrainsMono" },

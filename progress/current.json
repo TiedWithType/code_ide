@@ -31,5 +31,15 @@
   "desc": "TOOLS-TS: skrypty android/tools w ścisłym TypeScripcie (TS 7), Bun + oxc-minify; ts.js bez nieużywanych części kompilatora – 697 odpowiedzi silnika identycznych przed i po",
   "done": true,
   "source": "owner 2026-12-30"
+ },
+ "step_7": {
+  "desc": "EXT-4.8: przegląd rozszerzeń – składnia (15 nowych przypadków), motywy ≥ 4,5:1, skróty bez kolizji, wersje 4.8 – testy hosta gotowe, urządzenie: DEVICE_TESTS 16–17",
+  "done": true,
+  "source": "owner 2026-12-30"
+ },
+ "step_8": {
+  "desc": "ONE-LIST: jedna lista podpowiedzi zamiast listy i rzędu słów – testy hosta gotowe, urządzenie: DEVICE_TESTS 13–15",
+  "done": true,
+  "source": "owner 2026-12-30"
  }
 }

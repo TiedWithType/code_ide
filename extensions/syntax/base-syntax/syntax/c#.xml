@@ -16,6 +16,12 @@
     <PROPERTY NAME="electricKeys" VALUE=":"/>
   </PROPS>
   <RULES IGNORE_CASE="FALSE" HIGHLIGHT_DIGITS="FALSE" DIGIT_RE="(0x[\p{XDigit}]+[lL]?|[\p{Digit}]+(e[\p{Digit}]*)?[lLdDfF]?)">
+    <EOL_SPAN TYPE="KEYWORD2">#nullable</EOL_SPAN>
+    <EOL_SPAN TYPE="KEYWORD2">#pragma</EOL_SPAN>
+    <SPAN_REGEXP TYPE="LITERAL1" HASH_CHAR="$&quot;" DELEGATE="TEMPLATE">
+      <BEGIN>\$("{3,})</BEGIN>
+      <END>$1</END>
+    </SPAN_REGEXP>
     <!-- liczby: całe literały (1e-3, 3.14f, 0x7f_ffL, .5) – DIGIT_RE widzi tylko pojedyncze słowa -->
     <SEQ_REGEXP TYPE="DIGIT" HASH_CHARS="0123456789." AT_WORD_START="TRUE">(?:0[xX][0-9a-fA-F](?:[0-9a-fA-F_]*[0-9a-fA-F])?(?:\.[0-9a-fA-F]*)?(?:[pP][+-]?\d+)?|0[bB][01](?:[01_]*[01])?|(?:\d(?:[\d_]*\d)?(?:\.\d(?:[\d_]*\d)?)?|\.\d(?:[\d_]*\d)?)(?:[eE][+-]?\d+)?)[uUlLfFdDmM]*(?![\w$])</SEQ_REGEXP>
 
@@ -191,6 +197,17 @@
       <KEYWORD1>field</KEYWORD1>
       <KEYWORD1>allows</KEYWORD1>
       <KEYWORD1>extension</KEYWORD1>
+      <KEYWORD1>async</KEYWORD1>
+      <KEYWORD1>await</KEYWORD1>
+      <KEYWORD1>get</KEYWORD1>
+      <KEYWORD1>set</KEYWORD1>
+      <KEYWORD1>add</KEYWORD1>
+      <KEYWORD1>remove</KEYWORD1>
+      <KEYWORD1>when</KEYWORD1>
+      <KEYWORD1>into</KEYWORD1>
+      <KEYWORD1>orderby</KEYWORD1>
+      <KEYWORD1>join</KEYWORD1>
+      <KEYWORD1>let</KEYWORD1>
     </KEYWORDS>
   </RULES>
   <RULES SET="DOC_COMMENT" DEFAULT="COMMENT3" IGNORE_CASE="TRUE">

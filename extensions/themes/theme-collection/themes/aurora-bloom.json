@@ -4,11 +4,11 @@
  "background": "#191724",
  "colors": {
   "NULL": "#F6F2FF",
-  "COMMENT1": "#7A7391",
+  "COMMENT1": "#847D99",
   "COMMENT2": "#8E86A6",
   "COMMENT3": "#A194B2",
   "COMMENT4": "#C6A0FF",
-  "DIGIT": "#85D90C",
+  "DIGIT": "#FFC27D",
   "FUNCTION": "#FFD29D",
   "INVALID": "#FF5F7A",
   "KEYWORD1": "#FF8DC7",

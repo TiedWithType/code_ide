@@ -27,6 +27,18 @@ object Words {
     /** Wynik; [complete] = wpisane słowo jest już całe (słowo kluczowe albo słowo z pliku), więc spacja go nie zamienia. */
     class Found(val items: List<Item>, val complete: Boolean)
 
+    /** Ile nazw i słów stoi przed snippetami w kodzie. */
+    private const val FIRST = 3
+
+    /**
+     * Jedna lista podpowiedzi: wpisany w całości skrót ([exact]) zawsze pierwszy; w kodzie [FIRST] nazw i słów, snippety, reszta słów;
+     * w znacznikach i stylach ([markup]) snippety i Emmet przed słowami.
+     */
+    fun <T> merge(snippets: List<T>, words: List<T>, markup: Boolean, exact: (T) -> Boolean): List<T> {
+        val (own, rest) = snippets.partition(exact)
+        return if (markup) own + rest + words else own + words.take(FIRST) + rest + words.drop(FIRST)
+    }
+
     fun wordChar(c: Char, dash: Boolean) = Character.isLetterOrDigit(c) || c == '_' || dash && c == '-'
 
     /** Początek słowa przed [cursor]; -1, gdy kursor stoi w środku słowa, a przed nim liczba albo zbyt długi ciąg. */

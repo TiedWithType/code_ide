@@ -44,6 +44,10 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <SEQ_REGEXP HASH_CHAR="$" TYPE="LITERAL4">\$[_a-zA-Z][_a-zA-Z0-9]*</SEQ_REGEXP>
   </RULES>
   <RULES SET="DART_EXPRESSION" HIGHLIGHT_DIGITS="TRUE" DIGIT_RE="(0x[\p{XDigit}]+[lL]?|[\p{Digit}]+(e[\p{Digit}]*)?[lLdDfF]?)">
+    <SEQ_REGEXP TYPE="KEYWORD2" HASH_CHAR="@">@[A-Za-z_][\w.]*</SEQ_REGEXP>
+    <SEQ TYPE="OPERATOR">?</SEQ>
+    <SEQ TYPE="OPERATOR">:</SEQ>
+    <SEQ TYPE="OPERATOR">,</SEQ>
     <SPAN TYPE="COMMENT3">
       <BEGIN>/**</BEGIN>
       <END>*/</END>
@@ -247,6 +251,21 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
       <KEYWORD1>break</KEYWORD1>
       <KEYWORD1>continue</KEYWORD1>
       <KEYWORD1>throw</KEYWORD1>
+      <KEYWORD1>await</KEYWORD1>
+      <KEYWORD1>async</KEYWORD1>
+      <KEYWORD1>sync</KEYWORD1>
+      <KEYWORD1>yield</KEYWORD1>
+      <KEYWORD1>with</KEYWORD1>
+      <KEYWORD1>external</KEYWORD1>
+      <KEYWORD1>on</KEYWORD1>
+      <KEYWORD1>show</KEYWORD1>
+      <KEYWORD1>hide</KEYWORD1>
+      <KEYWORD1>deferred</KEYWORD1>
+      <KEYWORD1>part</KEYWORD1>
+      <KEYWORD1>of</KEYWORD1>
+      <KEYWORD1>rethrow</KEYWORD1>
+      <KEYWORD1>enum</KEYWORD1>
+      <KEYWORD3>dynamic</KEYWORD3>
     </KEYWORDS>
   </RULES>
   <RULES IGNORE_CASE="FALSE" SET="DART_INTERPOLATION">

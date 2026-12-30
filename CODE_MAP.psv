@@ -36,8 +36,8 @@ K/util/B64.kt|Base64 zgodne z dawnym iharder util.Base64 (encodeBytes bez łaman
 K/ui/AppUi.kt|okna Material 3 (show/style/destructive), czcionka, napisy po nazwie zasobu (text), fieldBox (okna z polami, odstępy), splitButtons (przyciski okna: 2 połączone, 3+ ze strzałką i listą; more = dodatkowe akcje), switch (SW1 2.8.0: wszystkie przełączniki aplikacji, wygląd systemowy; nie używać Switch() wprost), vivid (kolor z odcienia akcentu, CAM16), fill (przełączniki, tło głównych przycisków, ramki pól – fieldFrame, ikony – tint, strzałka i „⋮” – homeBar, nagłówki sekcji)
 K/ui/AppText.kt|napisy zależne od czasu, nazwa nowego pliku
 K/emmet/SnippetText.kt|napisy ekranów snippetów (zasoby snip_*); language/languages = nazwy i kolejność języków jak w oknie składni (SyntaxPicker wspólny)
-K/editor/EditorAssist.kt|domykanie par, Backspace pary, pasek podpowiedzi, InputConnection; 4.2: rząd słów i słów kluczowych, listKey (Tab, strzałki, Esc), open (Ctrl+Shift+Spacja), space; 4.8: Typed (podpowiedzi z typów), Sign (parametry), applyTyped (import)
-K/editor/Words.kt|4.2: podpowiedzi słów i słów kluczowych bez Androida (find, collect, rulesAt); test hosta Words
+K/editor/EditorAssist.kt|domykanie par, Backspace pary, pasek podpowiedzi, InputConnection; 4.2: rząd słów i słów kluczowych, listKey (Tab, strzałki, Esc), open (Ctrl+Shift+Spacja), space; 4.8: Typed (podpowiedzi z typów), Sign (parametry), applyTyped (import); jedna lista: row (blok, Emmet, słowo, nazwa z typów), caretLine (lista nie zasłania kursora)
+K/editor/Words.kt|4.2: podpowiedzi słów i słów kluczowych bez Androida (find, collect, rulesAt); 4.8: merge (kolejność jednej listy); test hosta Words
 K/editor/FormatAction.kt|4.2: Formatuj (plik/zaznaczenie), onSave(nazwa i ścieżka celu), wybór narzędzia, bez narzędzia JsonFormatAction
 K/editor/EditorProblems.kt|4.2: sprawdzanie po pauzie w pisaniu, podkreślenia, znaczniki, pasek i lista problemów
 K/tools/ToolHost.kt|4.2: osobny WebView z assets/tools/host.html, Web Worker na narzędzie, limity czasu i rozmiaru, zamykanie po bezczynności

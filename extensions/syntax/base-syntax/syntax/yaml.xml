@@ -23,6 +23,10 @@ YAML mode by Jakub Roztočil <jakub@webkitchen.cz>
     <EOL_SPAN_REGEXP TYPE="KEYWORD2" AT_LINE_START="TRUE" HASH_CHAR="%">%(?:YAML|TAG)\b</EOL_SPAN_REGEXP>
     <SEQ_REGEXP TYPE="KEYWORD1" HASH_CHAR="&quot;">"[^"\\]*(?:\\.[^"\\]*)*"(?=\s*:)</SEQ_REGEXP>
     <SEQ_REGEXP TYPE="KEYWORD1" HASH_CHAR="'">'(?:''|[^'])*'(?=\s*:)</SEQ_REGEXP>
+    <!-- apostrof lub cudzysłów w środku słowa (it's) nie zaczyna napisu; adresy i daty w całości -->
+    <SEQ_REGEXP TYPE="NULL" AT_WORD_START="TRUE">[A-Za-z][A-Za-z0-9+.-]*://[^\s,\]}]*</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="NULL" AT_WORD_START="TRUE">[^\s:\[\]{},\x27"#!&amp;*|&gt;?-][^\s:\[\]{},\x27"#]*[\x27"][^\s:\[\]{},]*</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="LITERAL2" HASH_CHARS="0123456789" AT_WORD_START="TRUE">\d{4}-\d\d?-\d\d?(?:[Tt ]+\d\d?:\d\d(?::\d\d(?:\.\d+)?)?(?:[ \t]*(?:Z|[-+]\d\d?(?::?\d\d)?))?)?(?=[ \t,\]}]|$)</SEQ_REGEXP>
     <SPAN TYPE="LITERAL1" ESCAPE="\">
       <BEGIN>"</BEGIN>
       <END>"</END>

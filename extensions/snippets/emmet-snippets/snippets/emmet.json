@@ -47,7 +47,7 @@
     "body": "link[rel=preload href=<file> as=<as> crossorigin]",
     "group": "klocki"
    },
-   "img:<file.=obraz.webp>": {
+   "im:<file.=obraz.webp>": {
     "body": "img[src=<file> alt=\"${1:Opis}\" loading=lazy]",
     "group": "klocki"
    },
@@ -63,7 +63,7 @@
     "body": "a[href=https://<host> target=_blank rel=noopener]{<host>}",
     "group": "klocki"
    },
-   "btn:<label=Zapisz>": {
+   "bt:<label=Zapisz>": {
     "body": "button.btn[type=button]{<label>}",
     "group": "klocki"
    },
@@ -75,7 +75,7 @@
     "body": "header.site>a.logo[href=/]{${1:Logo}}+nav>ul>li*<n>>a[href=#]{Link $}",
     "group": "strony"
    },
-   "hdr": {
+   "site-hdr": {
     "body": "hdr-nav:3",
     "group": "sekcje"
    },
@@ -107,7 +107,7 @@
     "body": "div.grid>div.row*<rows>>div.cell*<cols>{$}",
     "group": "struktury"
    },
-   "ftr": {
+   "site-ftr": {
     "body": "footer.site>p{© ${1:2026} ${2:Firma}}+nav.legal>a[href=/prywatnosc]{Prywatność}+a[href=/regulamin]{Regulamin}",
     "group": "strony"
    },
@@ -131,11 +131,11 @@
     "body": "div.field>label[for=<name>]{<name>}+select#<name>[name=<name>]>option[value=$]{Opcja $}*<n>",
     "group": "formularze"
    },
-   "login:<action=login>": {
+   "frm-login:<action=login>": {
     "body": "form.login[action=/<action> method=post]>h2{Logowanie}+fld-mail+fld-pass+btn-ok",
     "group": "formularze"
    },
-   "contact": {
+   "frm-contact": {
     "body": "form.contact[method=post]>fld-mail+div.field>label[for=msg]{Wiadomość}+textarea#msg[name=msg rows=5]^btn-ok",
     "group": "formularze"
    },
@@ -176,53 +176,29 @@
     "group": "struktury"
    },
    "page:<title=Strona>": {
-    "body": "!!!+html[lang=pl]>(head>meta[charset=UTF-8]+meta:vp+title{<title>}+css:style.css)+(body>hdr+main>sec^ftr+jsm:main.js)",
+    "body": "!!!+html[lang=pl]>(head>meta[charset=UTF-8]+meta:vp+title{<title>}+css:style.css)+(body>site-hdr+main>sec^site-ftr+jsm:main.js)",
     "group": "strony"
    },
    "landing:<title=Strona>": {
-    "body": "!!!+html[lang=pl]>(head>meta[charset=UTF-8]+meta:vp+title{<title>}+css:style.css)+(body>hdr+main>hero:Witaj+cards:3+sec^ftr+jsm:main.js)",
+    "body": "!!!+html[lang=pl]>(head>meta[charset=UTF-8]+meta:vp+title{<title>}+css:style.css)+(body>site-hdr+main>hero:Witaj+cards:3+sec^site-ftr+jsm:main.js)",
     "group": "strony"
    },
-   "auth": {
-    "body": "main.auth>h1{${1:Zaloguj się}}+login:login+p>a[href=#]{Nie pamiętasz hasła?}",
+   "page-auth": {
+    "body": "main.auth>h1{${1:Zaloguj się}}+frm-login:login+p>a[href=#]{Nie pamiętasz hasła?}",
     "group": "strony"
    },
    "shell:<title=Strona>": {
-    "body": "html[lang=pl]>(head>meta[charset=utf-8]+meta:vp+title{<title>}+css:style.css)+body>hdr-nav:3+main>h1{<title>}+p.lead{${1:Opis strony}}^ftr",
+    "body": "html[lang=pl]>(head>meta[charset=utf-8]+meta:vp+title{<title>}+css:style.css)+body>hdr-nav:3+main>h1{<title>}+p.lead{${1:Opis strony}}^site-ftr",
     "group": "strony"
    },
    "og:<title=Strona>:<image.=og.png>": {
     "body": "meta[property=og:title content=<title>]+meta[property=og:type content=website]+meta[property=og:image content=/<image>]+meta[name=description content=\"${1:Opis}\"]",
     "group": "strony"
-   },
-   "load:<as>": {
-    "body": "link[rel=preload as=<as> href=${0}]",
-    "group": "klocki"
-   },
-   "module:<src.=main.ts>": {
-    "body": "script[src=<src> type=module]",
-    "group": "klocki"
    }
   },
   "css": {
-   "m:<v=16>": {
-    "body": "margin: <v>px;",
-    "group": "emmet"
-   },
-   "p:<v=16>": {
-    "body": "padding: <v>px;",
-    "group": "emmet"
-   },
    "pad-<y=8>-<x=16>": {
     "body": "padding: <y>px <x>px;",
-    "group": "emmet"
-   },
-   "gap:<v=16>": {
-    "body": "gap: <v>px;",
-    "group": "emmet"
-   },
-   "fz:<v=1>": {
-    "body": "font-size: <v>rem;",
     "group": "emmet"
    },
    "ctr": {
@@ -237,15 +213,15 @@
     "body": "display: flex;\nflex-direction: column;\ngap: <gap>px;",
     "group": "układ"
    },
-   "auto:<min=240>": {
+   "gauto:<min=240>": {
     "body": "display: grid;\ngrid-template-columns: repeat(auto-fit, minmax(<min>px, 1fr));\ngap: ${1:16}px;",
     "group": "układ"
    },
-   "aspect:<w=16>-<h=9>": {
+   "asp:<w=16>-<h=9>": {
     "body": "aspect-ratio: <w> / <h>;\nobject-fit: cover;",
     "group": "układ"
    },
-   "sticky:<top=0>": {
+   "stk:<top=0>": {
     "body": "position: sticky;\ntop: <top>px;\nz-index: ${1:10};",
     "group": "układ"
    },
@@ -257,7 +233,7 @@
     "body": "overflow: hidden;\ntext-overflow: ellipsis;\nwhite-space: nowrap;",
     "group": "typografia"
    },
-   "clamp:<n=3>": {
+   "lclamp:<n=3>": {
     "body": "display: -webkit-box;\n-webkit-line-clamp: <n>;\n-webkit-box-orient: vertical;\noverflow: hidden;",
     "group": "typografia"
    },
@@ -273,7 +249,7 @@
     "body": "box-shadow: 0 <y>px <blur>px rgb(0 0 0 / ${1:.25});",
     "group": "efekty"
    },
-   "tr:<prop=opacity>": {
+   "trn:<prop=opacity>": {
     "body": "transition: <prop> ${1:200}ms ${2:cubic-bezier(.2,.8,.2,1)};",
     "group": "efekty"
    },
@@ -281,7 +257,7 @@
     "body": "background: rgb(255 255 255 / .08);\nbackdrop-filter: blur(${1:12}px);\nborder: 1px solid rgb(255 255 255 / .12);",
     "group": "efekty"
    },
-   "bg:<file.=tlo.webp>": {
+   "bgf:<file.=tlo.webp>": {
     "body": "background: url('<file>') center / cover no-repeat;",
     "group": "efekty"
    },
@@ -303,17 +279,17 @@
     "body": "@include <name>(${1});",
     "group": "scss"
    },
-   "each:<list=list>": {
+   "eachl:<list=list>": {
     "body": "@each $${1:item} in <list> {\n\t.#{$${1:item}} { $0 }\n}",
     "group": "scss"
    },
-   "use:<file.=vars>": {
+   "usef:<file.=vars>": {
     "body": "@use '<file>' as ${1:*};",
     "group": "scss"
    }
   },
   "jsx": {
-   "btn:<label=Zapisz>": {
+   "bt:<label=Zapisz>": {
     "body": "button.btn[type=button onClick={${1:onClick}}]{<label>}",
     "group": "komponenty"
    },
@@ -329,17 +305,17 @@
     "body": "label[for=<name>]{<name>}+input#<name>[name=<name> value={${1:value}} onChange={${2:onChange}}]",
     "group": "komponenty"
    },
-   "img:<file.=logo.svg>": {
+   "im:<file.=logo.svg>": {
     "body": "img[src=/<file> alt=\"${1:Opis}\"]",
     "group": "komponenty"
    }
   },
   "xml": {
-   "node:<name=item>": {
+   "node-<name=item>": {
     "body": "<name>[id=${1}]>name{${2}}+value{${3}}",
     "group": "xml"
    },
-   "res:<name=app_name>": {
+   "string-<name=app_name>": {
     "body": "string[name=<name>]{${1:Tekst}}",
     "group": "xml"
    }

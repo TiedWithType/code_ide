@@ -206,6 +206,7 @@ fun codeBlocks() {
     eq("ostre: bind pola", CodeBlocks.bind("f(<msg>, \${1:x})", listOf("msg"), null), "f(\${1:msg}, \${2:x})")
     eq("ostre: niezadeklarowane zostaje", CodeBlocks.bind("<div><msg>", listOf("msg"), listOf("a")), "<div>a")
     eq("etykieta", CodeBlocks.label("load:\${as}") + " " + CodeBlocks.label("g<a>x<b>"), "load:<as> g<a>x<b>")
+    eq("po kropce nie ma skrótów", CodeBlocks.suggest("console.lis", 11, ak), null)
     eq("ostre: podpowiedź pola", CodeBlocks.suggest("list:", 5, ak)?.second?.map { it.key + "=" + it.values }, listOf("list:<T>=[null]"))
     blockVariants()
 }
@@ -2603,6 +2604,8 @@ fun words() {
     eq("słowa: najwyżej 8", find("ab|" + (1..20).joinToString("") { " abc$it" }).items.size, 8)
     eq("słowa: polskie litery i minus w CSS", names(find("zażółć zaż|")) + names(find("btn-primary btn-|", dash = true)), listOf("zażółć", "btn-primary"))
     fun at(t: String) = W.start(t.replace("|", ""), t.indexOf('|'), false)
+    fun one(own: String, words: String, markup: Boolean) = W.merge(own.split(' '), words.split(' '), markup) { it == "x" }.joinToString(" ")
+    eq("jedna lista: w kodzie nazwy przed snippetami, w znacznikach odwrotnie, cały skrót zawsze pierwszy", listOf(one("a x", "1 2 3 4", false), one("a x", "1 2", true), one("a", "1", false)), listOf("x 1 2 3 a 4", "x a 1 2", "1 a"))
     eq("początek słowa: środek słowa, liczba, po znaku, ciąg za długi", listOf(at("ab|c"), at("0x1f|"), at("a.bc|"), at("x".repeat(200) + "|")), listOf(-1, -1, 2, -1))
     val kw = com.code.ide.syntax.KeywordMap(false).apply { for (k in listOf("for", "foreach", "format", "@media", "do")) add(k, 8) }
     find("form fo|", kw = kw).let { f ->

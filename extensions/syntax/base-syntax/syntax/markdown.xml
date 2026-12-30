@@ -347,6 +347,18 @@
     <SEQ_REGEXP TYPE="KEYWORD2" AT_LINE_START="TRUE" HASH_CHARS="0123456789 &#9;">[ \t]{0,}\d+\.[ \t]+</SEQ_REGEXP>
     <!-- Link Label definitions all on one line -->
     <EOL_SPAN_REGEXP TYPE="LABEL" AT_WHITESPACE_END="TRUE" DELEGATE="LINK_LABEL_DEFINITION">\[(.*?)\]\:</EOL_SPAN_REGEXP>
+    <SEQ_REGEXP TYPE="LABEL" HASH_CHARS=" [">[ ]?\[\^[^\]]+\]:?</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="KEYWORD2" HASH_CHAR="[">\[[ xX]\](?=\s)</SEQ_REGEXP>
+    <SPAN_REGEXP TYPE="KEYWORD3" MATCH_TYPE="OPERATOR" NO_LINE_BREAK="TRUE" HASH_CHARS="![">
+      <BEGIN>!?\[(?:[^\[\]]|!?\[[^\]]*\](?:\([^)]*\))?)*\]\(</BEGIN>
+      <END>)</END>
+    </SPAN_REGEXP>
+    <SEQ_REGEXP TYPE="KEYWORD3" HASH_CHAR="http" AT_WORD_START="TRUE">https?://[^\s)&lt;&gt;\]|]+</SEQ_REGEXP>
+    <SPAN TYPE="COMMENT2" NO_LINE_BREAK="TRUE">
+      <BEGIN>~~</BEGIN>
+      <END>~~</END>
+    </SPAN>
+    <SEQ TYPE="OPERATOR">|</SEQ>
     <!-- Inline images and page links and pointers ![alt text](/path/to/img.jpg "Title for this") -->
     <SPAN_REGEXP TYPE="KEYWORD4" MATCH_TYPE="OPERATOR" NO_LINE_BREAK="TRUE" AT_LINE_START="FALSE" HASH_CHARS=" ![" DELEGATE="LINK_INLINE_URL_TITLE">
       <BEGIN> !?\[[\p{Alnum}\p{Blank}]*</BEGIN>
@@ -432,6 +444,18 @@
     <SEQ_REGEXP TYPE="KEYWORD2" HASH_CHARS="0123456789 &#9;">[ \t]{0,}\d+\.[ \t]+</SEQ_REGEXP>
     <!-- Link Label definitions all on one line -->
     <EOL_SPAN_REGEXP TYPE="LABEL" DELEGATE="LINK_LABEL_DEFINITION">\[(.*?)\]\:</EOL_SPAN_REGEXP>
+    <SEQ_REGEXP TYPE="LABEL" HASH_CHARS=" [">[ ]?\[\^[^\]]+\]:?</SEQ_REGEXP>
+    <SEQ_REGEXP TYPE="KEYWORD2" HASH_CHAR="[">\[[ xX]\](?=\s)</SEQ_REGEXP>
+    <SPAN_REGEXP TYPE="KEYWORD3" MATCH_TYPE="OPERATOR" NO_LINE_BREAK="TRUE" HASH_CHARS="![">
+      <BEGIN>!?\[(?:[^\[\]]|!?\[[^\]]*\](?:\([^)]*\))?)*\]\(</BEGIN>
+      <END>)</END>
+    </SPAN_REGEXP>
+    <SEQ_REGEXP TYPE="KEYWORD3" HASH_CHAR="http" AT_WORD_START="TRUE">https?://[^\s)&lt;&gt;\]|]+</SEQ_REGEXP>
+    <SPAN TYPE="COMMENT2" NO_LINE_BREAK="TRUE">
+      <BEGIN>~~</BEGIN>
+      <END>~~</END>
+    </SPAN>
+    <SEQ TYPE="OPERATOR">|</SEQ>
     <!-- Inline images and page links and pointers ![alt text](/path/to/img.jpg "Title for this") -->
     <SPAN_REGEXP TYPE="KEYWORD4" MATCH_TYPE="OPERATOR" NO_LINE_BREAK="TRUE" AT_LINE_START="FALSE" HASH_CHARS=" ![" DELEGATE="LINK_INLINE_URL_TITLE">
       <BEGIN> !?\[[\p{Alnum}\p{Blank}]*</BEGIN>

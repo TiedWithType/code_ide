@@ -145,12 +145,26 @@
 			<END>#&gt;</END>
 		</SPAN>
 
-		<SEQ_REGEXP HASH_CHAR="$" TYPE="KEYWORD2">[\$]+[a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*</SEQ_REGEXP>
+		<SEQ_REGEXP HASH_CHAR="$" TYPE="KEYWORD2">\$(?:\{[^}]*\}|[A-Za-z_]\w*(?::[A-Za-z_]\w*)?|[$^?])</SEQ_REGEXP>
+		<SEQ TYPE="OPERATOR">??=</SEQ>
+		<SEQ TYPE="OPERATOR">??</SEQ>
+		<SEQ TYPE="OPERATOR">?.</SEQ>
+		<SEQ TYPE="OPERATOR">&amp;&amp;</SEQ>
+		<SEQ TYPE="OPERATOR">||</SEQ>
 
 		<IMPORT DELEGATE="PS_PREVAR"/>
 		<IMPORT DELEGATE="PS_OPERATOR"/>
 
-		<SPAN TYPE="LITERAL4">
+		<!-- here-string: @" … "@, @' … '@ -->
+		<SPAN_REGEXP TYPE="LITERAL4" HASH_CHAR="@" DELEGATE="PS_STRING">
+			<BEGIN>@"[ \t]*$</BEGIN>
+			<END AT_LINE_START="TRUE">"@</END>
+		</SPAN_REGEXP>
+		<SPAN_REGEXP TYPE="LITERAL1" HASH_CHAR="@">
+			<BEGIN>@'[ \t]*$</BEGIN>
+			<END AT_LINE_START="TRUE">'@</END>
+		</SPAN_REGEXP>
+		<SPAN TYPE="LITERAL4" ESCAPE="`" DELEGATE="PS_STRING">
 			<BEGIN>"</BEGIN>
 			<END>"</END>
 		</SPAN>
@@ -583,6 +597,13 @@
 			<KEYWORD3>wjb</KEYWORD3>
 			<KEYWORD3>write</KEYWORD3>
 		</KEYWORDS>
+	</RULES>
+	<RULES SET="PS_STRING" DEFAULT="LITERAL4" ESCAPE="`">
+		<SPAN TYPE="OPERATOR" DELEGATE="MAIN">
+			<BEGIN>$(</BEGIN>
+			<END>)</END>
+		</SPAN>
+		<SEQ_REGEXP HASH_CHAR="$" TYPE="KEYWORD2">\$(?:\{[^}]*\}|[A-Za-z_]\w*(?::[A-Za-z_]\w*)?|[$^?])</SEQ_REGEXP>
 	</RULES>
 </MODE>
  	  	 

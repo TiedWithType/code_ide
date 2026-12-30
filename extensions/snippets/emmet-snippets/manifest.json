@@ -1,7 +1,7 @@
 {
  "name": "Emmet Snippets",
  "author": "Code IDE",
- "version": "2.1",
+ "version": "4.8",
  "description": "Emmet snippets for HTML, CSS, SCSS, JSX and XML: page parts, forms, layouts, variables",
  "requires": [ { "name": "Emmet", "author": "Code IDE" } ],
  "snippets": [
