@@ -151,6 +151,11 @@ object FormatAction {
 
     private var suggested = false
 
+    /** Wersje treści powstałe tylko z rozwinięcia: „Uruchom” bierze wtedy plik z dysku, bez zapisywania go. */
+    private val expandedVersions = HashSet<Long>()
+
+    fun onlyExpanded(d: Document) = d.textVersion() in expandedVersions
+
     /**
      * Po otwarciu pliku z dysku: zminifikowany rozwija się formatowaniem. Na dysku zmienia się dopiero przy zapisie. Błąd składni, limit czasu
      * i pisanie w trakcie zostawiają plik bez komunikatu: „Formatuj” powie, co się stało.
@@ -186,6 +191,7 @@ object FormatAction {
     }
 
     private fun expanded(a: CodeActivity, d: Document) {
+        expandedVersions += d.textVersion()
         val file = d.getFile()?.localPath?.let(::File)
         val saved = file?.lastModified()
         Notice.show(a, AppUi.text(a, "minified_expanded"), action = AppUi.text(a, "action_bar_undo"), group = GROUP) {

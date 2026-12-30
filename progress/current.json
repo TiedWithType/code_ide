@@ -56,5 +56,10 @@
     "desc": "HELP-FLASH: Pomoc bez przeskakiwania: czcionki wczytywane z góry i raz (pamięć podręczna), bez zastępczej, ikony tylko z pliku Pomocy, okno pojawia się gotowe. Chromium: przesunięcie układu 0,23-0,33 → 0; na telefonie DEVICE_TESTS 16",
     "done": true,
     "source": "owner 2026-12-30"
+  },
+  "step_12": {
+    "desc": "Audyt i code review zmian od 4.8: poprawki (uruchamianie rozwiniętego pliku bez zapisu, kolejność zapisów w tle, znaki szerokie w długich liniach, dowiązania w cache/run, scalanie cofania z dużą wklejką), mała PieceTableEditable, ciaśniejsze reguły R8",
+    "done": true,
+    "source": "owner 2026-12-30"
   }
 }

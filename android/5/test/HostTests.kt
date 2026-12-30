@@ -735,7 +735,16 @@ fun buf3() {
     check("BUF3: frozen() po otwarciu = oryginał (bez kopii)", pt.frozen() === seq)
     val pte = PieceTableEditable(pt.frozen())
     eq("BUF3: PieceTableEditable z ChunkedCharSequence = treść", pte.toString(), norm)
-    // edycje PieceTableEditable wymagają android.text.Selection (na hoście zaślepka) – sprawdzane na telefonie (DEVICE_TESTS)
+    // klawiatura: słowo składane przesuwa się z tekstem, znika razem z nim; wklejka wnosi tylko znacznik składania
+    PieceTableEditable("abc def").let { e ->
+        val word = Any(); val style = Any(); val flags = android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE or android.text.Spanned.SPAN_COMPOSING
+        fun at() = "$e ${e.getSpanStart(word)}-${e.getSpanEnd(word)}"
+        e.setSpan(word, 4, 7, flags); e.insert(0, "xy"); eq("EDITABLE: wstawienie przed słowem", at(), "xyabc def 6-9")
+        e.insert(9, "g"); eq("EDITABLE: tekst za słowem poza nim", at(), "xyabc defg 6-9")
+        e.replace(5, 10, ""); eq("EDITABLE: usunięte ze słowem", at(), "xyabc -1--1")
+        val typed = PieceTableEditable("słowo"); typed.setSpan(word, 0, 5, flags); typed.setSpan(style, 0, 5, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        e.replace(2, 5, typed); eq("EDITABLE: nowe słowo składane", at() + " " + e.getSpans(0, 9, Any::class.java).size, "xysłowo 2-7 1")
+    }
     val exp = norm
     eq("BUF3: oryginał Document nietknięty", pt.toString(), norm)
     pt.replace(0, 3, "Q")
@@ -1994,15 +2003,16 @@ fun bufferCore() {
     // PieceTable vs StringBuilder: losowe wstawienia i usunięcia, także w środku pary surogatów
     val sb = StringBuilder(randomText(300_000))
     val pt = com.code.ide.compat.PieceTable.of(sb.toString())
-    var lines = com.code.ide.compat.LineIndex.of(sb)
+    val lines = com.code.ide.compat.LineIndex.of(sb)
     var ok = true; var linesOk = true; val paste = randomText(70_000)
     for (step in 0 until 400) {
         val start = rnd.nextInt(sb.length + 1)
         // co jakiś czas duże zmiany (osobne bloki): wklejenie, ten sam napis jeszcze raz, usunięcie połowy albo całości
         val len = when { step % 90 == 89 -> sb.length - start; step % 40 == 39 -> (sb.length - start) / 2; else -> minOf(sb.length - start, rnd.nextInt(40)) }
         val ins = if (step % 23 == 22) paste else if (rnd.nextInt(3) == 0) "" else randomText(rnd.nextInt(60))
+        val gone = sb.substring(start, start + len)
         sb.replace(start, start + len, ins); pt.replace(start, len, ins)
-        lines = lines.updated(sb, start, len, ins)
+        lines.edit(sb, start, gone, ins)
         if (step % 9 == 0 || step == 399) {
             ok = ok && pt.length == sb.length && pt.toString() == sb.toString()
             val a = rnd.nextInt(sb.length); val b = minOf(sb.length, a + rnd.nextInt(5000))
@@ -2015,10 +2025,10 @@ fun bufferCore() {
     }
     pt.replace(0, pt.length, paste); check("PieceTable: całość z jednej wstawki bez kopii", pt.toString() === paste && pt.substring(0, paste.length) === paste)
     check("PieceTable = StringBuilder po 400 edycjach (300 Ki znaków)", ok)
-    check("LineIndex.updated = LineIndex.of po 400 edycjach", linesOk)
+    check("LineIndex.edit = LineIndex.of po 400 edycjach", linesOk)
     val tabbed = com.code.ide.compat.LineIndex.of("\ta\n\t\tb")
     eq("LineIndex: tabulatory linii", (0..1).map { tabbed.tabs(it) }, listOf(1, 2))
-    eq("LineIndex: tabulatory po edycji", tabbed.updated("\ta\nb\t\n\tc", 3, 3, "b\t\n\tc").let { i -> (0 until i.count()).map { i.tabs(it) } }, listOf(1, 1, 1))
+    eq("LineIndex: tabulatory po edycji", tabbed.also { it.edit("\ta\nb\t\n\tc", 3, "\t\tb", "b\t\n\tc") }.let { i -> (0 until i.count()).map { i.tabs(it) } }, listOf(1, 1, 1))
     // krótki tekst: granice linii, koniec pliku, pusty plik; po każdej zmianie wszystkie linie
     val tiny = StringBuilder(); var ti = com.code.ide.compat.LineIndex.of(""); var bad = ""
     fun dump(i: com.code.ide.compat.LineIndex) = (0 until i.count()).joinToString { "${i.start(it)}/${i.length(it)}/${i.tabs(it)}" } + " " + i.textLength()
@@ -2026,11 +2036,11 @@ fun bufferCore() {
         val at = rnd.nextInt(tiny.length + 1); val cut = if (rnd.nextInt(3) == 0) rnd.nextInt(minOf(12, tiny.length - at + 1)) else 0
         val ins = buildString { repeat(rnd.nextInt(4)) { append("x\n\ty"[rnd.nextInt(4)]) } }
         val was = tiny.toString(); tiny.replace(at, at + cut, ins)
-        ti = ti.updated(tiny.toString(), at, cut, ins)
+        ti.edit(tiny.toString(), at, was.substring(at, at + cut), ins)
         if (dump(ti) != dump(com.code.ide.compat.LineIndex.of(tiny.toString()))) { bad = "krok $step: [$was] $at-$cut+[$ins]"; break }
         if (tiny.length > 60) { tiny.setLength(0); ti = com.code.ide.compat.LineIndex.of("") }
     }
-    eq("LineIndex.updated na granicach linii", bad, "")
+    eq("LineIndex.edit na granicach linii", bad, "")
     val idx = com.code.ide.compat.LineIndex.of("a\nbc\n\nd")
     eq("LineIndex: linie", idx.count(), 4)
     eq("LineIndex: linia offsetu", (0..7).map { idx.lineForOffset(it) }, listOf(0, 0, 1, 1, 1, 2, 3, 3))

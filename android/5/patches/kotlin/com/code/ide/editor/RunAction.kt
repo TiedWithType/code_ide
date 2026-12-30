@@ -4,6 +4,7 @@ import com.code.ide.CodeActivity
 import com.code.ide.document.Document
 import com.code.ide.extension.ExtensionCatalogActivity
 import com.code.ide.preview.ContentPreview
+import com.code.ide.storage.AppSpace
 import com.code.ide.tools.BunRun
 import com.code.ide.tools.PackageScripts
 import com.code.ide.tools.Programs
@@ -49,7 +50,7 @@ object RunAction {
         when {
             path != null && !d.isLocal() && !script(a, d) -> say(a, "run_elsewhere")   // strona i package.json bez plików obok nie mają sensu
             path == null || !d.isLocal() -> copy(a, d)?.let { open(a, program, it) }
-            d.changed() -> FileActions.save(a) { open(a, program, File(path), script) }
+            d.changed() && !FormatAction.onlyExpanded(d) -> FileActions.save(a) { open(a, program, File(path), script) }
             else -> open(a, program, File(path), script)
         }
     }
@@ -58,7 +59,7 @@ object RunAction {
     fun copy(a: CodeActivity, d: Document): File? = try {
         val name = d.getName().takeIf { d.getPath() != null && Regex("[\\w.-]+\\.([cm]?[jt]sx?|html?)").matches(it) } ?: ("file." + (Tools.SCRIPTS[Tools.language(d, a)] ?: "html"))
         val dir = File(a.cacheDir, "run").apply { mkdirs() }
-        if (BunRun.current?.running != true) dir.listFiles()?.forEach { if (it.name != name) it.deleteRecursively() }
+        if (BunRun.current?.running != true) dir.listFiles()?.forEach { if (it.name != name) AppSpace.delete(it) }
         File(dir, name).apply { writeText(d.getText()) }
     } catch (e: IOException) {
         AppLog.w("CodeIDE", "RunAction", e)

@@ -124,8 +124,9 @@ class ExtensionsActivity : ExtensionInstallActivity() {
 
     private fun details(p: ExtensionStore.Extension) {
         val m = p.manifest
-        val source = ExtensionRepos.entries(this, ExtensionRepos.all(this)).firstOrNull { (_, e) -> e.id == p.id && (!e.official || p.state.signed) }
-        val newer = ExtensionRepos.updates(this)[p.id]?.takeIf { p.complete }
+        val fresh = newer(p)
+        val newer = fresh?.second?.takeIf { p.complete }
+        val source = fresh ?: ExtensionRepos.entries(this, ExtensionRepos.all(this)).firstOrNull { (_, e) -> e.id == p.id && (!e.official || p.state.signed) }
         val size = source?.second?.size?.takeIf { it > 0 } ?: p.size()   // jak w przeglądarce: do pobrania
         list.addView(ListRows.row(this, icon(p.flags.types), t("extensions_version", m.version + newer?.let { " → " + it.version }.orEmpty()), listOfNotNull(m.author,
             size.takeIf { it > 0 }?.let { t("catalog_size", Formatter.formatShortFileSize(this, it)) },
@@ -152,11 +153,13 @@ class ExtensionsActivity : ExtensionInstallActivity() {
         snippets("blocks", p.current, SnippetData.KIND_TEXT)
     }
 
+    /** Nowsza wersja i jej repozytorium: to samo widać w szczegółach i to samo się pobiera. */
+    private fun newer(p: ExtensionStore.Extension) = ExtensionRepos.entries(this, ExtensionRepos.enabled(this)).firstOrNull { it.second.id == p.id && it.second.updates(p.newer) }
+
     /** Pobiera nowszą wersję ze spisu; gdy najpierw potrzebna jest nowsza aplikacja albo inne rozszerzenie, prowadzi do nich. */
     private fun update(p: ExtensionStore.Extension) {
         if (busy) return
-        val (r, e) = ExtensionRepos.entries(this, ExtensionRepos.enabled(this)).firstOrNull { it.second.id == p.id && it.second.updates(p.newer) }
-            ?: return ExtensionCatalogActivity.open(this)   // spis niepobrany: przeglądarka go odświeży
+        val (r, e) = newer(p) ?: return ExtensionCatalogActivity.open(this)   // spis niepobrany: przeglądarka go odświeży
         val need = Extensions.store(this).lacking(e.needs).firstOrNull()
         val (text, button, go) = when {
             ExtensionManifest.tooOld(e.minApp) -> Triple(t("extension_err_app", e.minApp), t("update_check_now"), ::updateApp)

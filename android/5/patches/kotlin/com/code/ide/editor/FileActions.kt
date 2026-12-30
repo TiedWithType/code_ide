@@ -411,7 +411,6 @@ object FileActions {
                         EditorDrawer.progress(a, false, 0, 0)
                         EditorDocs.save(a)
                         EditorToolbar.tabs(a)
-                        EditorToolbar.tabs(a)
                         if (changedPath) {
                             EditorLook.spellAndFont(a)
                             a.syntaxHighlight()
@@ -426,8 +425,9 @@ object FileActions {
                 if (d.textLength() < BIG) { write(); upload(); return }
                 EditorDrawer.progress(a, true, 0, 0)
                 Thread({
-                    val e = try { write(); null } catch (e: Exception) { e }
-                    Ui.main.post { EditorDrawer.progress(a, false, 0, 0); if (e == null) upload() else unwritten(e) }
+                    var mine = false
+                    val e = try { mine = write(); null } catch (e: Exception) { e }
+                    Ui.main.post { EditorDrawer.progress(a, false, 0, 0); if (e != null) unwritten(e) else if (mine) upload() }
                 }, "save").start()
             } catch (e: Exception) { unwritten(e) }
         }

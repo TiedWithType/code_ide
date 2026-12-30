@@ -2,12 +2,9 @@ package com.code.ide.compat
 
 /**
  * Line table of a text: start offset, length (without `\n`) and number of tabs of each line.
- * [updated] re-scans only the lines touched by an edit.
+ * [edit] re-scans only the lines touched by a change.
  */
-class LineIndex private constructor(
-    private var text: CharSequence,
-    prebuilt: Boolean,
-) {
+class LineIndex private constructor(text: CharSequence) {
     private var starts = IntArray(0)
     private var lens = IntArray(0)
     private var tabs = IntArray(0)
@@ -17,9 +14,7 @@ class LineIndex private constructor(
     private var shiftFrom = Int.MAX_VALUE
     private var shift = 0
 
-    init {
-        if (!prebuilt) build(text)
-    }
+    init { build(text) }
 
     /** Growable int arrays. */
     private class Lines(capacity: Int) {
@@ -84,20 +79,6 @@ class LineIndex private constructor(
         l.open = tab
     }
 
-    /** Linie [from, to) indeksu [o] zastąpione przez [n] nowych; dalsze przesunięte o [delta]. */
-    private fun splice(o: LineIndex, from: Int, to: Int, delta: Int, s: IntArray, len: IntArray, tab: IntArray, n: Int) {
-        val tail = o.lineCount - to
-        lineCount = from + n + tail
-        fun join(old: IntArray, new: IntArray): IntArray {
-            val a = IntArray(lineCount)
-            System.arraycopy(old, 0, a, 0, from); System.arraycopy(new, 0, a, from, n); System.arraycopy(old, to, a, from + n, tail)
-            return a
-        }
-        starts = join(o.starts, s); lens = join(o.lens, len); tabs = join(o.tabs, tab)
-        if (delta != 0) for (i in from + n until lineCount) starts[i] += delta
-        textLen = o.textLen + delta
-    }
-
     /** Number of lines. */
     fun count(): Int = lineCount
 
@@ -126,43 +107,6 @@ class LineIndex private constructor(
         return 0
     }
 
-    /**
-     * Index for [newText] after replacing [removed] chars at [offset] with [inserted];
-     * falls back to a full rebuild when the arguments do not fit this index.
-     */
-    fun updated(newText: CharSequence?, offset: Int, removed: Int, inserted: CharSequence?): LineIndex {
-        if (newText != null && offset >= 0 && removed >= 0 && offset <= textLen && offset + removed <= textLen) {
-            val end = offset + removed
-            val delta = (inserted?.length ?: 0) - removed
-            val lines = lineCount
-            if (lines <= 0) return LineIndex(newText, false)
-            settle()
-            val last = lines - 1
-            val first = maxOf(0, minOf(lineForOffset(offset), last))
-            val endLine = maxOf(first, minOf(lineForOffset(minOf(textLen, end)), last)) + 1
-            val result = LineIndex(newText, true)
-            // samo wstawienie w linii (pisanie): bez czytania tekstu, więc długość linii nie ma znaczenia
-            if (removed == 0 && inserted != null && offset <= starts[first] + lens[first] && inserted.indexOf('\n') < 0) {
-                result.splice(this, first, first + 1, delta, intArrayOf(starts[first]), intArrayOf(lens[first] + delta), intArrayOf(tabs[first] + inserted.count { it == '\t' }), 1)
-                return result
-            }
-            val scanStart = starts[first]
-            val hasTail = endLine < lines
-            val scanLimit = if (hasTail) starts[endLine] + delta else newText.length
-            val scanEnd = maxOf(scanStart, minOf(newText.length, scanLimit))
-            val l = Lines(16)
-            scan(newText, scanStart, scanEnd, l)
-            if (!hasTail) {
-                val n = newText.length
-                val lineStart = if (l.size == 0) scanStart else l.next()
-                if (lineStart < n || (first == 0 && l.size == 0)) l.add(lineStart, n - lineStart, l.open)
-            }
-            result.splice(this, first, endLine, delta, l.starts, l.lens, l.tabs, l.size)
-            return result
-        }
-        return LineIndex(newText ?: "", false)
-    }
-
     /** Linie [line]..+[old] zastąpione przez [new] linii. */
     class Change(@JvmField val line: Int, @JvmField val old: Int, @JvmField val new: Int)
 
@@ -172,13 +116,12 @@ class LineIndex private constructor(
     }
 
     /**
-     * Jak [updated], ale w miejscu (CodeView): zmiana wewnątrz linii kosztuje O(1) blisko poprzedniej, a nowa linia – przesunięcie tablic.
+     * Zmiana tekstu w miejscu: zmiana wewnątrz linii kosztuje O(1) blisko poprzedniej, a nowa linia – przesunięcie tablic.
      * [removedText] to usunięte znaki. Zmiana obejmuje linie od tej z [offset].
      */
     fun edit(newText: CharSequence, offset: Int, removedText: CharSequence, inserted: CharSequence): Change {
         val first = lineForOffset(offset)
         val delta = inserted.length - removedText.length
-        text = newText
         if (lineCount > 0 && offset <= start(first) + lens[first] && inserted.indexOf('\n') < 0 && removedText.indexOf('\n') < 0 &&
             (first == 0 || first < lineCount - 1 || lens[first] + delta > 0)) {   // pusta ostatnia linia nie ma wpisu
             lens[first] += delta
@@ -219,6 +162,6 @@ class LineIndex private constructor(
         private val NONE = CharArray(0)
 
         @JvmStatic
-        fun of(text: CharSequence): LineIndex = LineIndex(text, false)
+        fun of(text: CharSequence): LineIndex = LineIndex(text)
     }
 }

@@ -96,7 +96,7 @@ class LineColors(private val marker: TokenMarker, private var text: CharSequence
             if (lines[n]?.let { it.exact || !it.stale && n > done } == true) { follows = false; continue }
             val line = Line()
             synchronized(this) {
-                if (n >= index.count()) return true
+                if (stopped || n >= index.count()) return true   // po zatrzymaniu tekst zmienia się już poza tą blokadą
                 line.exact = n <= done; line.edition = edition
                 line.context = if (line.exact || !follows) contexts[n] else context
                 line.read(n)

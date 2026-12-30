@@ -23,13 +23,13 @@ cat > "$W/rules.pro" <<'R'
 -keep class com.code.ide.** extends android.app.Service
 -keep class com.code.ide.** extends android.content.ContentProvider
 -keep class com.code.ide.** extends android.view.View { <init>(android.content.Context, android.util.AttributeSet); }
-# serializacja Javy (tabs.dat, skróty na ekranie głównym): nazwy klas i pola w zapisanych danych; tylko te pakiety,
+# serializacja Javy (tabs.dat, skróty na ekranie głównym): nazwy klas i pola w zapisanych danych (metody R8 może wycinać i skracać, −5 KB); tylko te pakiety,
 # bo lambdy Kotlina też są Serializable (ok. 3 KB)
--keepclassmembers enum com.code.ide.** { *; }
--keep class com.code.ide.compat.** implements java.io.Serializable { *; }
--keep class com.code.ide.document.** implements java.io.Serializable { *; }
--keep class com.code.ide.fs.** implements java.io.Serializable { *; }
--keep class com.code.ide.storage.** implements java.io.Serializable { *; }
+-keepclassmembers enum com.code.ide.** { public static **[] values(); public static ** valueOf(java.lang.String); }
+-keep class com.code.ide.compat.** implements java.io.Serializable { <fields>; }
+-keep class com.code.ide.document.** implements java.io.Serializable { <fields>; }
+-keep class com.code.ide.fs.** implements java.io.Serializable { <fields>; }
+-keep class com.code.ide.storage.** implements java.io.Serializable { <fields>; }
 -keep class com.code.ide.document.AtomicStore { public static boolean allowed(java.lang.String); }
 # tools/engine_dump.sh porównuje tokeny silnikiem z gotowego APK (tools/engine/AppDump.kt)
 -keep class com.code.ide.syntax.ModeProvider { public static *; public <init>(); public *** getModes(); public *** getModeForFile(...); }

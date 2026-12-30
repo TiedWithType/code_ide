@@ -135,11 +135,15 @@ class Document private constructor() : Serializable {
     /** Treść karty nie przetrwała zapisu stanu (zob. [PieceTable.lost]). */
     internal fun textLost(): Boolean = text.lost
 
-    /** Zapis obecnej treści: tekst zmieniony po wywołaniu nie trafia do pliku, więc [run] może działać w innym wątku. */
-    fun saving(): () -> Unit { val now = text.frozen(); return { write(now) } }
+    @Transient @Volatile
+    private var saves = 0
+
+    /** Zapis obecnej treści: tekst zmieniony po wywołaniu nie trafia do pliku, więc zapis może działać w innym wątku. Starszy nie nadpisuje nowszego: false, gdy zapis przejął późniejszy. */
+    fun saving(): () -> Boolean { val now = text.frozen(); val at = ++saves; return { write(now, at) } }
 
     @Synchronized
-    private fun write(text: CharSequence) {
+    private fun write(text: CharSequence, at: Int): Boolean {
+        if (at != saves) return false
         val target = File(mFile!!.localPath!!)
         val charset = DocumentIo.charsetName(encodingJavaName!!)
         val breaks = lineBreak ?: LineBreaks.of(target, charset) ?: LineBreaks.LINUX
@@ -151,13 +155,14 @@ class Document private constructor() : Serializable {
             writer.flush()
         }
         lineBreak = breaks
+        return true
     }
 
     // --- text, selection, undo --------------------------------------------------------------------------------
 
     fun getText(): String = text.toString()
 
-    /** BUF3: treść bez jednego dużego Stringa (po otwarciu – bez kopii); do TextView.setText (PieceTableEditable ją przejmuje). */
+    /** BUF3: treść bez jednego dużego Stringa (po otwarciu – bez kopii); do CodeView.setText. */
     fun getTextSequence(): CharSequence = text.frozen()
 
     /** BUF3: wersja treści – porównanie „czy zmieniono” bez materializacji. */

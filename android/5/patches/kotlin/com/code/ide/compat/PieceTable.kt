@@ -217,8 +217,7 @@ class PieceTable : CharSequence, Serializable {
                     if (total > 0) addPiece(0, 0, 0, total)
                     cache = null
                     cacheIdx = -1
-                    cacheOff = 0
-                    mutationVersion++
+                    cacheOff = 0   // treść ta sama, więc i wersja
                 }
                 if (chunked != null && mutationVersion != version && n > MAX_PIECES) {
                     scheduleCompactionLocked()

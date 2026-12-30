@@ -1,12 +1,10 @@
 package com.code.ide.util
 
 import android.content.Context
-import android.graphics.Paint
 import android.graphics.Typeface
 import android.view.MotionEvent
 import android.view.View
 import android.widget.ImageView
-import android.widget.TextView
 import com.code.ide.ui.AppText
 import java.util.Locale
 import kotlin.math.ln
@@ -111,12 +109,6 @@ object FontUtils {
     @JvmStatic
     fun sizeSp(raw: String?): Float =
         (raw?.trim()?.toIntOrNull() ?: SIZE_DEFAULT.toInt()).coerceIn(SIZE_MIN, SIZE_MAX).toFloat()
-
-    @JvmStatic
-    fun setFont(view: TextView, typeface: Typeface?) {
-        view.typeface = typeface
-        view.paintFlags = view.paintFlags or Paint.SUBPIXEL_TEXT_FLAG
-    }
 }
 
 object StringFormatter {

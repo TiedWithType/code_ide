@@ -1,7 +1,7 @@
 #!/bin/sh
 # Testy hosta (JVM, bez urządzenia): czysta logika Kotlin (HostTests.kt).
 # Zmienne: ANDROID_JAR, KOTLINC, KOTLIN_STDLIB, JSON_JAR (org.json dla JVM, np. org.json:json:20240303).
-# Rdzeń bufora (PieceTable, PieceTableEditable, LineIndex, ChunkedCharSequence, Grow) jest w Kotlinie od 2.2.0 (BUF1),
+# Rdzeń bufora (PieceTable, PieceTableEditable, LineIndex, ChunkedCharSequence) jest w Kotlinie od 2.2.0 (BUF1),
 # więc test BufferCore nie potrzebuje już APK bazy (dex2jar).
 # Tylko testy kodu zmienionego w tej wersji i jeszcze nie zaliczone (tools/changed.py); CODE_IDE_ALL=1 – wszystkie.
 set -eu

@@ -89,15 +89,13 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
     private val wave = Path()
     private val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private var shownFrom = -1; private var shownTo = -1
-    /** Czas rysowania ostatniej klatki (ns) – pomiary. */
-    var drawNs = 0L; private set
 
     private class Laid(val layout: StaticLayout, val tokens: IntArray?) { var node: RenderNode? = null }
     private val laid = object : LinkedHashMap<Int, Laid>(256, 0.75f, true) {
         override fun removeEldestEntry(e: MutableMap.MutableEntry<Int, Laid>) = size > KEEP
     }
 
-    fun setTextSizePx(px: Float) { paint.textSize = px; numbers.textSize = px * 0.8f; metrics(); reset() }
+    private fun setTextSizePx(px: Float) { paint.textSize = px; numbers.textSize = px * 0.8f; metrics(); reset() }
     fun setTextSize(unit: Int, size: Float) {
         val px = TypedValue.applyDimension(unit, size, resources.displayMetrics)
         if (px != paint.textSize) { val n = lineAt(top); setTextSizePx(px); scrollToLine(n) }
@@ -253,15 +251,17 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
         if (long(n)) {
             var c = Math.round(maxOf(0f, x) / cw)
             if (wrap) c = row * cols + minOf(c, if (row < guess(n) - 1) cols - 1 else cols)
-            val o = start(n) + minOf(c, len(n))
-            return if (o > start(n) && o < lineEnd(n) && text[o].isLowSurrogate() && text[o - 1].isHighSurrogate()) o - 1 else o
+            return whole(start(n) + minOf(c, len(n)))
         }
         return start(n) + layout(n).getOffsetForHorizontal(row, x)
     }
-    fun rowStart(p: Place) = start(p.line) + if (long(p.line)) (if (wrap) p.row * cols else 0) else layout(p.line).getLineStart(p.row)
+    /** [o] albo znak wcześniej, gdy [o] rozcina parę zastępczą (emoji) na granicy kolumn długiej linii. */
+    private fun whole(o: Int) = if (o > 0 && o < text.length && text[o].isLowSurrogate() && text[o - 1].isHighSurrogate()) o - 1 else o
+
+    fun rowStart(p: Place) = if (long(p.line)) whole(start(p.line) + if (wrap) p.row * cols else 0) else start(p.line) + layout(p.line).getLineStart(p.row)
     fun rowEnd(p: Place): Int {
         if (p.row >= rowsOf(p.line) - 1) return lineEnd(p.line)
-        return start(p.line) + (if (long(p.line)) (p.row + 1) * cols else layout(p.line).getLineEnd(p.row)) - 1
+        return if (long(p.line)) whole(start(p.line) + (p.row + 1) * cols - 1) else start(p.line) + layout(p.line).getLineEnd(p.row) - 1
     }
 
     /** O [by] wierszy ekranu dalej, w kolumnie [x]. */
@@ -432,7 +432,6 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
     private var blink = 0L
 
     override fun onDraw(canvas: Canvas) {
-        val at = System.nanoTime()
         if (height == 0) return
         rows?.let { r ->   // przewijanie w górę: nowe linie ułożone przed rysowaniem, a ich różnica od oszacowania nie przesuwa tekstu pod palcem
             val n = lineAt(top)
@@ -467,7 +466,6 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
         thumb()?.let { canvas.drawRect(width - 10f, it[0], width - 2f, it[1], bar) }
         touch.draw(canvas)
         if (first != shownFrom || n - 1 != shownTo) { shownFrom = first; shownTo = n - 1; colors?.show(first, n - 1) }
-        drawNs = System.nanoTime() - at
     }
 
     /** Długa linia: tylko widoczne wiersze i kolumny. */
@@ -479,12 +477,15 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
             val rowStart = row.toLong() * per
             val ry = y + row.toLong() * lh
             if (rowStart >= len || ry >= height) break
-            val a = (rowStart + if (wrap) 0 else (left / cw).toInt()).coerceAtMost(len.toLong()).toInt()
-            val b = minOf(len.toLong(), if (wrap) rowStart + per else a + cols + 2L).toInt()
+            var a = (rowStart + if (wrap) 0 else (left / cw).toInt()).coerceAtMost(len.toLong()).toInt()
+            var b = minOf(len.toLong(), if (wrap) rowStart + per else a + cols + 2L).toInt()
+            val first = a
+            if (whole(start + a) < start + a) a++   // para na granicy wierszy jest cała w pierwszym
+            if (whole(start + b) < start + b) b++
             if (a < b) {
                 val buf = CharArray(b - a); Chars.get(text, start + a, start + b, buf)
                 for (i in buf.indices) if (buf[i] == '\t') buf[i] = ' '
-                val px = if (wrap) x else x + a * cw
+                val px = x + (if (wrap) a - first else a) * cw
                 run(canvas, buf, a, b, px, ry.toFloat() + ascent, tokens)
             }
             if (!wrap) break
@@ -501,12 +502,30 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
             while (lo * 3 < tokens.size && at < b) {
                 val s = maxOf(tokens[lo * 3], at); val e = minOf(tokens[lo * 3 + 1], b)
                 if (s >= b) break
-                if (s > at) canvas.drawText(buf, at - a, s - at, x + (at - a) * cw, y, paint)
-                paint.color = tokens[lo * 3 + 2]; canvas.drawText(buf, s - a, e - s, x + (s - a) * cw, y, paint); paint.color = plain
+                if (s > at) cells(canvas, buf, at - a, s - a, x, y)
+                paint.color = tokens[lo * 3 + 2]; cells(canvas, buf, s - a, e - a, x, y); paint.color = plain
                 at = e; lo++
             }
         }
-        if (at < b) canvas.drawText(buf, at - a, b - at, x + (at - a) * cw, y, paint)
+        if (at < b) cells(canvas, buf, at - a, b - a, x, y)
+    }
+
+    /** Znaki [from, to) z [buf] w swoich kolumnach; spoza alfabetu łacińskiego (chiński, emoji) pojedynczo, za szerokie zwężone do kolumny. */
+    private fun cells(canvas: Canvas, buf: CharArray, from: Int, to: Int, x: Float, y: Float) {
+        var i = from
+        while (i < to) {
+            var e = i
+            while (e < to && buf[e] < LATIN) e++
+            if (e > i) canvas.drawText(buf, i, e - i, x + i * cw, y, paint)
+            else {
+                e = if (buf[i].isHighSurrogate() && i + 1 < to) i + 2 else i + 1
+                val wide = paint.measureText(buf, i, e - i); val room = (e - i) * cw
+                if (wide > room) paint.textScaleX = room / wide
+                canvas.drawText(buf, i, e - i, x + i * cw, y, paint)
+                paint.textScaleX = 1f
+            }
+            i = e
+        }
     }
 
     // --- zmiany tekstu -------------------------------------------------------------------------------------------
@@ -781,6 +800,7 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
     companion object {
         /** Dłuższa linia jest rysowana siatką kolumn. */
         const val LONG = 4_000
+        const val LATIN = '\u0250'
         private const val KEEP = 400
         private const val PAD = 6
         private const val CLIP = 250_000
