@@ -10,6 +10,7 @@ import com.code.ide.tools.PackageScripts
 import com.code.ide.tools.Problem
 import com.code.ide.tools.Programs
 import com.code.ide.tools.Tools
+import com.code.ide.textops.Minified
 import com.code.ide.extension.ExtensionArchive
 import com.code.ide.extension.ExtensionContent
 import com.code.ide.extension.ExtensionEnv
@@ -315,6 +316,12 @@ private fun problemTests() {
     eq("tools: kursor za zmienionym cudzysłowem i średnikiem", listOf("a=\"x\"|;\nb=(1);\n", "a=\"x\";|\nb=(1);\n", "a=\"x\";\nb=(1);|\n", "a=\"x\";\nb=(1);\n|").map { caret(it, "a = 'x'\nb = 1\n") },
         listOf("a = 'x'|\nb = 1\n", "a = 'x'|\nb = 1\n", "a = 'x'\nb = 1|\n", "a = 'x'\nb = 1\n|"))
     eq("tools: najmniejsza podmiana", listOf("abc" to "abc", "abc" to "abXc", "aa" to "a", "" to "x").map { (a, b) -> Formatted.difference(a, b)?.toList() }, listOf(null, listOf(2, 2, 3), listOf(1, 2, 1), listOf(0, 0, 1)))
+    val js = "function f(a){if(a)return a.b;var c=1;g(c)}".repeat(40); val css = ".a{color:red}.b>i{margin:0 1px}".repeat(40)
+    val html = "<div class=\"a\"><p>x</p></div>".repeat(40); val json = """{"a":1,"b":[true,null]},""".repeat(40)
+    val code = "function f(a) {\n  return a;\n}\n".repeat(60); val data = "const x = \"" + "QUJD".repeat(2000) + "\";\n"
+    eq("minified: rozpoznane", listOf(js to "javascript", "/* licencja */\n$js\n//# sourceMappingURL=a.map" to "typescript", css to "css", html to "html", json to "json").map { (t, l) -> Minified.looks(t, l) }, List(5) { true })
+    eq("minified: zwykłe", listOf(code to "javascript", js.take(400) to "javascript", data + code to "javascript", "[\"" + "QUJD".repeat(500) + "\"]" to "json", js to "markdown", js to "python",
+        "<p>" + "Zdanie, a po nim następne. ".repeat(60) + "</p>" to "html", code.repeat(4) + js to "javascript").map { (t, l) -> Minified.looks(t, l) }, List(8) { false })
     val dir = java.nio.file.Files.createTempDirectory("tools").toFile()
     try {
         val deep = java.io.File(dir, "a/b").apply { mkdirs() }; val file = java.io.File(deep, "x.js")

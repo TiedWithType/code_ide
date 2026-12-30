@@ -33,7 +33,7 @@
     "source": "owner 2026-12-30"
   },
   "step_7": {
-    "desc": "CODEVIEW etap 3: CodeView jest jedynym polem edytora, dawne (ObservableEditText, Gutter, EditorLoad, Highlighter, PieceTableFactory) usunięte; pliki do 32 MB; szukanie, liczenie słów i zapis w tle; TalkBack, lupa, podpowiedzi, skrypty, problemy. Emulator: plik 8,9 MB, karty sprzed zmiany, pary, znaczniki, idź do linii, szukanie, obrót, zawijanie i numery. Telefon niesprawdzony: TalkBack, lupa, prawdziwa klawiatura, dodatkowe klawisze, zmiana motywu (DEVICE_TESTS 6–9)",
+    "desc": "CODEVIEW etap 3: CodeView jest jedynym polem edytora, dawne (ObservableEditText, Gutter, EditorLoad, Highlighter, PieceTableFactory) usunięte; pliki do 32 MB; szukanie, liczenie słów i zapis w tle; TalkBack, lupa, podpowiedzi, skrypty, problemy. Emulator: plik 8,9 MB, karty sprzed zmiany, pary, znaczniki, idź do linii, szukanie, obrót, zawijanie i numery. Telefon właściciela: testy ok, plik 10 MB wczytuje się od razu i płynnie przewija; TalkBack niesprawdzony (DEVICE_TESTS 8)",
     "done": true,
     "source": "owner 2026-12-30"
   },

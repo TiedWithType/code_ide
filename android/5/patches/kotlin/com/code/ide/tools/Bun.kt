@@ -91,7 +91,7 @@ object Bun {
         return Result(p.waitFor(), out, (System.nanoTime() - from) / 1000000, error)
     }
 
-    private const val MAX_OUTPUT = 4L shl 20
+    private const val MAX_OUTPUT = 32L shl 20   // sformatowany tekst z Tools.MAX_PROGRAM_TEXT znaków, z zapasem na wcięcia i znaki po kilka bajtów
 
     /** Zmienna środowiska, którą dziedziczą procesy potomne (preload.js dokłada ją, gdy skrypt podaje własne środowisko). */
     const val MARK = "CODE_IDE_RUN"

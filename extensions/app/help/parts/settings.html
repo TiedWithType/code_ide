@@ -41,7 +41,7 @@
 <li>Every tool has its own switch and options. <strong>Bun</strong>: type checking, the lists of rules, indentation, line length and <strong>Project settings</strong> – the ESLint and Prettier configuration from the folder of the file replaces the options from this screen. It is off at first, because such a configuration can run its own code.</li>
 <li>Bun is a program with the same access to files and the internet as Code IDE. Tools made of scripts get only the text of the file, its name and the project settings.</li>
 <li>A tool from a ZIP file or another author’s repository is off until you allow its scripts here. After its files change, the app asks again.</li>
-<li>Limits: files up to 512 Ki characters; formatting stops after 15 seconds (8 on save), checking after 10. Tools need Android System WebView 100 or newer.</li></ul>
+<li>Limits: files up to 512 Ki characters, 4 Mi for formatting with Bun; formatting stops after 15 seconds (8 on save), checking after 10. Tools need Android System WebView 100 or newer.</li></ul>
 <h3 id="extension-format">Your own extension</h3><p>An extension is a ZIP with <code>manifest.json</code> in the main folder and files in the folders <code>themes</code>, <code>fonts</code>, <code>syntax</code>, <code>snippets</code>, <code>blocks</code> and <code>tools</code>:</p>
 <pre><code>{
  "name": "Extension Name",

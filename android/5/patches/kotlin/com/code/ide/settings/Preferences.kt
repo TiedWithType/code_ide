@@ -216,6 +216,7 @@ class Preferences : Screen() {
         number("spaceTabSize", "2", "pref_space_tab_size", "pref_space_tab_size",
             digits = 1, icon = "indent", note = t("pref_space_tab_size_note", Indents.MIN, Indents.MAX))
         switch("save", SaveTidy.PREF, false, "pref_save_tidy", "pref_save_tidy_note", "pref_save_tidy_note")
+        switch("wrap", Tools.EXPAND, true, "pref_minified", "pref_minified_note", "pref_minified_note")
         header("pref_group_limits")
         number("undoLevel", "100", "pref_undo_level", "pref_undo_level", icon = "undo", note = t("pref_undo_level_summary"))
     }

@@ -1565,10 +1565,12 @@ fun editorKeyFeatures() {
     eq("Ctrl+M: pomija komentarz HTML", EditorKeyFeatures.matchingBracket(html, html.indexOf('(')), null)
     eq("Ctrl+M: para po komentarzu HTML", EditorKeyFeatures.matchingBracket(html, html.indexOf('(', html.indexOf("-->"))), html.lastIndexOf(')'))
 
-    eq("JSON: limit 256 KiB", EditorKeyFeatures.MAX_JSON_BYTES, 262144)
+    eq("JSON: limit 4 MiB", EditorKeyFeatures.MAX_JSON_BYTES, 4 shl 20)
     val formatted = EditorKeyFeatures.formatJson("""{"a":1,"b":[true,null]}""")
     eq("JSON: poprawne dane po formatowaniu", JSONObject(formatted).optInt("a"), 1)
     check("JSON: format wielowierszowy", formatted.contains("\n  \"a\""))
+    eq("JSON: puste i zagnieżdżone", EditorKeyFeatures.formatJson("""{"a":{},"b":[],"c":[{"d":-1.5e3},"x"]}"""),
+        "{\n  \"a\": {},\n  \"b\": [],\n  \"c\": [\n    {\n      \"d\": -1.5e3\n    },\n    \"x\"\n  ]\n}")
     val bom = EditorKeyFeatures.formatJson("\uFEFF{\r\n\"a\":1\r\n}\r\n")
     check("JSON: zachowuje BOM i CRLF", bom.startsWith("\uFEFF") && bom.contains("\r\n") && bom.endsWith("\r\n"))
     val largeNumber = "1234567890123456789012345678901234567890"

@@ -4,7 +4,7 @@ import java.util.ArrayDeque
 
 /** Czyste operacje klawiaturowe i formatowanie JSON, testowane również na JVM. */
 object EditorKeyFeatures {
-    const val MAX_JSON_BYTES = 256 * 1024
+    const val MAX_JSON_BYTES = 4 * 1024 * 1024
 
     /** Zwraca zakres kolejnego wystąpienia zaznaczenia albo słowa pod kursorem; wyszukiwanie zawija na początek. */
     @JvmStatic
@@ -115,35 +115,36 @@ object EditorKeyFeatures {
 
     private class JsonFormatter(private val source: String, private val unit: String) {
         private var index = 0
+        private val out = StringBuilder(source.length + source.length / 2)
 
         fun format(): String {
             whitespace()
-            val result = value(0)
+            value(0)
             whitespace()
             if (index != source.length) invalid()
-            return result
+            return out.toString()
         }
 
-        private fun value(depth: Int): String {
+        private fun value(depth: Int) {
             checkCancelled()
             whitespace()
             if (depth > 256 || index >= source.length) invalid()
-            return when (source[index]) {
+            when (source[index]) {
                 '{' -> objectValue(depth)
                 '[' -> arrayValue(depth)
-                '"' -> stringToken()
+                '"' -> out.append(stringToken())
                 't' -> literal("true")
                 'f' -> literal("false")
                 'n' -> literal("null")
-                else -> numberToken()
+                else -> out.append(numberToken())
             }
         }
 
-        private fun objectValue(depth: Int): String {
+        private fun objectValue(depth: Int) {
             expect('{')
             whitespace()
-            if (take('}')) return "{}"
-            val out = StringBuilder("{\n")
+            if (take('}')) { out.append("{}"); return }
+            out.append("{\n")
             var first = true
             while (true) {
                 whitespace()
@@ -152,30 +153,32 @@ object EditorKeyFeatures {
                 out.append(indent(depth + 1)).append(stringToken())
                 whitespace()
                 expect(':')
-                out.append(": ").append(value(depth + 1))
+                out.append(": ")
+                value(depth + 1)
                 whitespace()
                 if (take('}')) break
                 expect(',')
                 first = false
             }
-            return out.append('\n').append(indent(depth)).append('}').toString()
+            out.append('\n').append(indent(depth)).append('}')
         }
 
-        private fun arrayValue(depth: Int): String {
+        private fun arrayValue(depth: Int) {
             expect('[')
             whitespace()
-            if (take(']')) return "[]"
-            val out = StringBuilder("[\n")
+            if (take(']')) { out.append("[]"); return }
+            out.append("[\n")
             var first = true
             while (true) {
                 if (!first) out.append(",\n")
-                out.append(indent(depth + 1)).append(value(depth + 1))
+                out.append(indent(depth + 1))
+                value(depth + 1)
                 whitespace()
                 if (take(']')) break
                 expect(',')
                 first = false
             }
-            return out.append('\n').append(indent(depth)).append(']').toString()
+            out.append('\n').append(indent(depth)).append(']')
         }
 
         /** Zwraca oryginalny token napisu, nie zmieniając sekwencji escape. */
@@ -227,10 +230,10 @@ object EditorKeyFeatures {
             return source.substring(start, index)
         }
 
-        private fun literal(word: String): String {
+        private fun literal(word: String) {
             if (!source.startsWith(word, index)) invalid()
             index += word.length
-            return word
+            out.append(word)
         }
 
         private fun whitespace() {

@@ -11,6 +11,7 @@ import com.code.ide.extension.ExtensionCatalogActivity
 import com.code.ide.settings.Preferences
 import com.code.ide.textops.LineActions
 import com.code.ide.textops.LineComments
+import com.code.ide.textops.Minified
 import com.code.ide.tools.Formatted
 import com.code.ide.tools.ToolHost
 import com.code.ide.tools.Tools
@@ -19,6 +20,7 @@ import com.code.ide.ui.Notice
 import com.code.ide.ui.Ui
 import com.code.ide.util.Prefs
 import org.json.JSONObject
+import java.io.File
 
 /** „Formatuj”: plik albo zaznaczenie przez narzędzie z rozszerzenia; bez narzędzia JSON formatuje aplikacja ([JsonFormatAction]). */
 object FormatAction {
@@ -47,7 +49,7 @@ object FormatAction {
             } ?: Notice.show(a, t("format_none"), action = t("extensions_title"), group = GROUP) { ExtensionCatalogActivity.open(a) }
         }
         if (!LineActions.writable(editor) || d.isLocked()) return Notice.show(a, t("format_json_read_only"), group = GROUP)
-        if (editor.length() > Tools.MAX_TEXT) return Notice.show(a, t("tool_too_large", tool.name, Tools.MAX_TEXT / 1024), group = GROUP)
+        if (editor.length() > tool.formatLimit) return Notice.show(a, tooLarge(a, tool), group = GROUP)
 
         var job: ToolHost.Job? = null
         val dialog = AlertDialog.Builder(a).setTitle(t("format_title"))
@@ -79,6 +81,8 @@ object FormatAction {
         }
     }
 
+    private fun tooLarge(a: CodeActivity, tool: Tools.Tool) = AppUi.text(a, "tool_too_large", tool.name, tool.formatLimit / 1024)
+
     private fun message(a: CodeActivity, tool: Tools.Tool, r: Formatted): String = when (r.code) {
         "config" -> AppUi.text(a, "format_config", tool.tool.projectFile.orEmpty()) + (if (r.message.isEmpty()) "" else "\n" + r.message)
         "selection" -> AppUi.text(a, "format_selection")
@@ -99,7 +103,7 @@ object FormatAction {
     fun onSave(a: CodeActivity, d: Document, name: String, path: String?, then: () -> Unit): Boolean {
         if (!Prefs.of(a).getBoolean(Tools.ON_SAVE, false) || document(a) !== d || d.isLocked() || !LineActions.writable(a.textEditor)) return false
         val tool = tool(a, d) ?: return false
-        if (a.textEditor.length() > Tools.MAX_TEXT) return false
+        if (a.textEditor.length() > tool.formatLimit) return false
         run(a, d, tool, 0, 0, SAVE_LIMIT, name, path) { result, error ->
             // błąd składni widać w edytorze; reszty bez komunikatu nie dałoby się zauważyć
             if (error == "timeout" || error == "webview" || error == "script") Notice.show(a, failure(a, tool.name, error), group = GROUP)
@@ -122,13 +126,70 @@ object FormatAction {
             val result = (r.value as? JSONObject)?.let { Formatted.parse(it, text.length) }
             if (result == null) return@run done(null, r.error.ifEmpty { "script" })
             val new = result.text ?: return@run done(result, "")
-            if (a.isFinishing || document(a) !== d || d.textVersion() != version || !LineActions.writable(editor)) return@run done(null, "changed")
-            val (x, y, z) = Formatted.difference(text, new) ?: return@run done(result, "")
-            val at = editor.selectionStart.coerceIn(0, text.length); val until = editor.selectionEnd.coerceIn(0, text.length)
-            val caret = Formatted.caret(text, new, at)
-            LineActions.apply(editor, LineComments.Edit(x, y, new.substring(x, z), caret, if (until == at) caret else Formatted.caret(text, new, until)))
-            result.changed = true
+            val inserted = insert(a, d, version, text, new) ?: return@run done(null, "changed")
+            result.changed = inserted
             done(result, "")
+        }
+    }
+
+    /** Wstawia [new] zamiast [text] jednym krokiem cofania; false – bez różnicy, null – karta albo tekst już inne niż w [version]. */
+    private fun insert(a: CodeActivity, d: Document, version: Long, text: String, new: String): Boolean? {
+        val editor = a.textEditor
+        if (a.isFinishing || document(a) !== d || d.textVersion() != version || !LineActions.writable(editor)) return null
+        val (x, y, z) = Formatted.difference(text, new) ?: return false
+        val at = editor.selectionStart.coerceIn(0, text.length); val until = editor.selectionEnd.coerceIn(0, text.length)
+        val caret = Formatted.caret(text, new, at)
+        LineActions.apply(editor, LineComments.Edit(x, y, new.substring(x, z), caret, if (until == at) caret else Formatted.caret(text, new, until)))
+        return true
+    }
+
+    // --- pliki zminifikowane -------------------------------------------------------------------------------------
+
+    private var suggested = false
+
+    /**
+     * Po otwarciu pliku z dysku: zminifikowany rozwija się formatowaniem. Na dysku zmienia się dopiero przy zapisie. Błąd składni, limit czasu
+     * i pisanie w trakcie zostawiają plik bez komunikatu: „Formatuj” powie, co się stało.
+     */
+    fun expand(a: CodeActivity, d: Document) {
+        val size = d.textLength()
+        if (size < Minified.LONG || !Prefs.of(a).getBoolean(Tools.EXPAND, true) || d.isLocked() || !LineActions.writable(a.textEditor)) return
+        d.tokenMarker(a)   // wybiera składnię, także przy wyłączonym kolorowaniu
+        val language = Tools.language(d, a)
+        if (!Minified.supports(language)) return
+        val tool = tool(a, d)
+        val inApp = tool == null && language == "json"
+        if (tool == null && !inApp && (suggested || Tools.formatters(a, language).isNotEmpty())) return   // wyłączone przez użytkownika
+        val max = tool?.formatLimit ?: EditorKeyFeatures.MAX_JSON_BYTES
+        val version = d.textVersion(); val content = d.getTextSequence(); val unit = a.tabCharacter
+        Thread({
+            val text = content.subSequence(0, minOf(size, max)).toString()
+            if (!Minified.looks(text, language)) return@Thread
+            val json = if (inApp && size <= max) try { EditorKeyFeatures.formatJson(text, unit) } catch (e: Exception) { return@Thread } else null
+            Ui.main.post {
+                if (a.isFinishing || document(a) !== d || d.textVersion() != version) return@post
+                when {
+                    tool == null && !inApp -> {
+                        suggested = true
+                        Notice.show(a, AppUi.text(a, "minified_tool"), action = AppUi.text(a, "extensions_title"), group = GROUP) { ExtensionCatalogActivity.open(a) }
+                    }
+                    size > max -> Notice.show(a, if (tool == null) AppUi.text(a, "format_json_too_large") else tooLarge(a, tool), AppUi.text(a, "minified_kept"), group = GROUP)
+                    json != null -> if (insert(a, d, version, text, json) == true) expanded(a, d)
+                    tool != null -> run(a, d, tool, 0, 0, LIMIT) { r, _ -> if (r?.changed == true) expanded(a, d) }
+                }
+            }
+        }, "minified").start()
+    }
+
+    private fun expanded(a: CodeActivity, d: Document) {
+        val file = d.getFile()?.localPath?.let(::File)
+        val saved = file?.lastModified()
+        Notice.show(a, AppUi.text(a, "minified_expanded"), action = AppUi.text(a, "action_bar_undo"), group = GROUP) {
+            if (a.isFinishing || document(a) !== d) return@show
+            while (d.canUndo()) EditorChanges.undo(a)   // historia zaczyna się od wczytania pliku; późniejsze zmiany wracają przez „Ponów”
+            if (file?.lastModified() == saved) d.setChanged(false)
+            EditorDocs.undoRedo(a)
+            EditorToolbar.tabs(a)
         }
     }
 }

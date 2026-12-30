@@ -15,7 +15,10 @@ import java.util.Locale
 object Tools {
     /** Większych plików narzędzia nie dostają (znaki). */
     const val MAX_TEXT = 512 * 1024
+    /** Program formatuje większe: 4 MB kodu w poniżej sekundy, bez sprawdzania typów i bez strony ze skryptami. */
+    const val MAX_PROGRAM_TEXT = 4 * 1024 * 1024
     const val ON_SAVE = "toolsFormatOnSave"
+    const val EXPAND = "expandMinified"
     const val CHECK = "toolsCheck"
     /** Składnie JavaScriptu i TypeScriptu z rozszerzeniem pliku: typy, reguły i „Uruchom”. */
     val SCRIPTS = mapOf("javascript" to "js", "typescript" to "ts", "jsx" to "jsx", "tsx" to "tsx")
@@ -28,6 +31,8 @@ object Tools {
         val runs get() = extension.runs(tool.name)
         /** Nazwa workera: po zmianie plików albo ponownej instalacji – inna. */
         val key get() = extension.id + "/" + tool.name + "/" + extension.content.hashes[tool.name]
+        /** Najdłuższy tekst do sformatowania. */
+        val formatLimit get() = if (tool.program != null) MAX_PROGRAM_TEXT else MAX_TEXT
         fun value(s: ExtensionTool.Setting): Any = s.valid(extension.tool(tool.name).values[s.key])
     }
 

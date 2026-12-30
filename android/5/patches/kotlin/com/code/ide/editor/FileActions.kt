@@ -331,6 +331,7 @@ object FileActions {
             if (open != -1) {   // już otwarty: niezapisane zmiany porzuca tylko „przeładuj” po zmianie na dysku
                 if (reload || !list[open].changed()) list[open].load(a, false)
                 EditorDocs.change(a, open, true)
+                if (reload) FormatAction.expand(a, list[open])
                 return
             }
             val cur = current(a)
@@ -356,6 +357,7 @@ object FileActions {
             saveState(a)
             EditorToolbar.update(a)
             if (a.syntaxHighlighting) SyntaxOffer.check(a, d)
+            FormatAction.expand(a, d)
         }
     }
 
