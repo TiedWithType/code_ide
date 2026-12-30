@@ -2,37 +2,37 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798627054,
+ "serial": 1798636870,
  "extensions": [
   {
    "name": "Base Syntax",
    "author": "Code IDE",
-   "version": "2.2",
+   "version": "4.8",
    "description": "Languages beyond the web ones in the app: Python, Kotlin, Java, C, C++, C#, PHP, Go, Rust, Swift, SQL, Markdown, YAML, TOML, Shell and more",
    "types": [
     "syntax"
    ],
    "path": "syntax/base-syntax",
-   "pack": "40f3070da3b7accd98892f85b912755f102d126c185c9b84422f7d6cf1664b46",
-   "size": 147975
+   "pack": "55efb699ebc918532880c4262243bf22d00ca9c49043dd0186ef702ac500d0e6",
+   "size": 149111
   },
   {
    "name": "Bun",
    "author": "Code IDE",
-   "version": "2.4.1",
+   "version": "4.8",
    "description": "Checks types, finds and fixes mistakes, formats code. Suggests names and allowed values, shows parameters and descriptions, finds definitions and uses, renames in the whole project. Bun 1.5.1 with its built-in linter and formatter, needs a 64-bit ARMv8.1 processor",
    "minApp": "4.8",
    "types": [
     "tools"
    ],
    "path": "tools/bun",
-   "pack": "3c385b0b7db8cd66d03796575d3499734609f2db5a8db3d85a850c692be6c131",
-   "size": 74993559
+   "pack": "b57e79e36db65fcb74d357758bdf5db9ef8d1ab673c7fde245598a8be29702e4",
+   "size": 74993554
   },
   {
    "name": "Emmet Snippets",
    "author": "Code IDE",
-   "version": "2.1",
+   "version": "4.8",
    "description": "Emmet snippets for HTML, CSS, SCSS, JSX and XML: page parts, forms, layouts, variables",
    "requires": [
     {
@@ -44,83 +44,83 @@
     "snippets"
    ],
    "path": "snippets/emmet-snippets",
-   "pack": "5876ac28fee6dc9f08296a4acaf32807f98dedebba8b9d11baa68029186f90f5",
-   "size": 3194
+   "pack": "a7ccd966f33651afbda3556b05dfe96231f0acdc59d6f54295ceb6d2d91bd8e0",
+   "size": 3136
   },
   {
    "name": "Extra Syntax",
    "author": "Code IDE",
-   "version": "2.2",
+   "version": "4.8",
    "description": "Less common languages and file formats: dotenv, HTTP requests, LilyPond, PL/SQL, POV-Ray, Stata and more",
    "types": [
     "syntax"
    ],
    "path": "syntax/extra-syntax",
-   "pack": "49e785fb0631bbdefd7b1ea7f82ceb5776e805b0c1d5015810e41842e2511677",
+   "pack": "0a7211e49833f6392a126feb24296336cb0f494ae1e3de166b97958ec5fd9649",
    "size": 100300
   },
   {
    "name": "Google Fonts Pack",
    "author": "Code IDE",
-   "version": "2.0",
+   "version": "4.8",
    "description": "Editor fonts from Google Fonts: DM Mono, Space Mono, Inconsolata, Ubuntu Mono, Roboto Mono and Google Sans Code",
    "types": [
     "fonts"
    ],
    "path": "fonts/google-fonts-pack",
-   "pack": "30678c15e4411d1cdd1f7aa7324c6a869c8c9542ff17cd6a7f01099e25b94847",
-   "size": 239
+   "pack": "be383e06da0120a8bed6f568dd9467a437dfaa3b9f909f1581066fe8368aefec",
+   "size": 240
   },
   {
    "name": "Nerd Fonts Pack",
    "author": "Code IDE",
-   "version": "2.0",
+   "version": "4.8",
    "description": "Editor fonts with icons from Nerd Fonts: JetBrains Mono, Cascadia Code, Hack, Victor Mono and Fantasque Sans Mono",
    "types": [
     "fonts"
    ],
    "path": "fonts/nerd-fonts-pack",
-   "pack": "896f22718f0fc9d6ad41ebc36e7af8950a14a48f61fa11573cbd1e578e496417",
-   "size": 250
+   "pack": "70902fb445381724889c82b13e105937e9e4e252238e7800560e844569ac91b9",
+   "size": 251
   },
   {
    "name": "Snippet Library",
    "author": "Code IDE",
-   "version": "2.2",
+   "version": "4.8",
    "description": "Code blocks for web, Kotlin, Java, Python, shell and more",
    "types": [
     "blocks"
    ],
    "path": "snippets/snippet-library",
-   "pack": "87b70d9fc272697ac4670d3ff9eb94ceb277390205599e3100b6691c07ed2e2d",
-   "size": 4244
+   "pack": "b0bd16bd41595d337c93137beeed370dd8d3bc7397dc2098ffdec9b77b5ad3a3",
+   "size": 4158
   },
   {
    "name": "Theme Collection",
    "author": "Code IDE",
-   "version": "2.2",
+   "version": "4.8",
    "description": "Dark themes: Catppuccin, Everforest, Gruvbox, Material, Monokai, Nord, One Dark, Synthwave and more",
    "types": [
     "themes",
     "fonts"
    ],
    "path": "themes/theme-collection",
-   "pack": "b482d40b263e384cf0ad2805afa8cd0178547896bae86406b65bf786f5f60bd0",
-   "size": 4466
+   "pack": "c19f3b04ed787d31ecebbd89c6be286b3ac87d8a1dc1be7ca1603cb36c0c0d07",
+   "size": 4446
   }
  ],
  "parts": [
   {
    "name": "Emmet",
    "author": "Code IDE",
-   "version": "2.0",
+   "version": "4.8",
    "description": "The Emmet engine: expands abbreviations such as ul>li*3 in HTML, XML, JSX and stylesheets, wraps a selection and suggests abbreviations",
    "types": [
     "parts"
    ],
    "path": "app/emmet",
-   "pack": "7e2c4b38a912a490a28718de4c0726c8c8ad8b4ee9266e6885e529d447d7029c",
-   "size": 32460
+   "pack": "7b7679e75706c3328a9839b3b19ad3d7106f7fafa2fffcd2192aaf9a51240e79",
+   "size": 32461
   },
   {
    "name": "Help",
@@ -131,8 +131,8 @@
     "parts"
    ],
    "path": "app/help",
-   "pack": "9968b057e625a58ed142f4848cb386a5f7b8596ca3ba939031be741186374ade",
-   "size": 24918
+   "pack": "4e4f9dbcc8a16fc98d3d71f2daf6bc8a3dd23c4e17fb29ef75befad03b2d77b5",
+   "size": 24984
   }
  ]
 }
