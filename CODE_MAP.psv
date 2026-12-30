@@ -1,4 +1,4 @@
-#CODE_MAP v1|1 wiersz=1 ścieżka albo fakt|pola: ścieżka|opis|K=android/4.6/patches/kotlin/com/code/ide (bieżące wydanie = katalog android/ o najwyższej wersji; przy nowym wydaniu skopiuj katalog, zmień VERSION/PREV w apply.py i K tutaj)|archiwum: historia/, android/<data>/, android/improvements, overlay, assist, editor-2026-11– nie czytać bez potrzeby
+#CODE_MAP v1|1 wiersz=1 ścieżka albo fakt|pola: ścieżka|opis|K=android/4.7/patches/kotlin/com/code/ide (bieżące wydanie = katalog android/ o najwyższej wersji; przy nowym wydaniu skopiuj katalog, zmień VERSION/PREV w apply.py i K tutaj)|archiwum: historia/, android/<data>/, android/improvements, overlay, assist, editor-2026-11– nie czytać bez potrzeby
 CLAUDE.md|instrukcje asystenta: polecenia, checklista, oszczędna praca
 RULES.md|repo rules (consent, keys, device tests, no decompilation in repo)
 VERSIONING.md|SemVer, minimum scope/spacing of releases, decisions
@@ -77,7 +77,7 @@ K/editor/EditorLayout.kt|Układ edytora: wrapWidth (szerokość zawijanego pola)
 K/editor/EditorState.kt|M5w: load (tabs.dat przez StateIo: openDocuments + currentDocument, inaczej jedna pusta karta), saveInstance (zaznaczenie/przewinięcie + Bundle), removeTempFiles (*.remote, *.tmp w filesDir), exit (pytanie przy zmianach, FileActions.saveState + finish), resume (mWaitingAction=null, nowa intencja ≠ initialIntent → IntentOpen, RecoveryTicker z checkpoint, EditorAssist), pause (onPause/onDestroy: stop zadań + saveState)
 K/editor/EditorLook.kt|M5x: theme(a,id) → kolory motywu (tło pól i okna, tekst, numery, lineDivider, setBracketSpanColor(inverseColor)), zwraca Theme do pola currentTheme (smali changeTheme); spellAndFont (spellCheck → inputType 0x28001/0xb0091, fontFace → FontUtils.setFont gdy inna); changeSyntax (lista Theme.getSyntaxNames, przy rozszerzeniu pytanie i pref syntax.<ext>)
 K/editor/EditorDrawer.kt|M5y: attach (filesystem_spinner + FileSystemAdapter, LeftDrawerManager na file_list/home_folder, start LocalFileSystem, wybór systemu → Open: clearFiles, InitializationTask gdy niezainicjowany: SUCCESS ponów, WAIT → mWaitingAction, FAILED Notice error_connecting; plik → FileActions.open + zamknięcie SideDrawer), progress(a,visible,done,total) na mProgress
-K/files/LeftDrawerManager.kt|M5y: lista plików szuflady: changeFolder (ListFilesTask → FileAdapter, saveLastFolder/forgetLastFolder), odświeżanie, domek = getDefaultFolder, wybór pliku (fileSystem przypisany poza RecentFileSystem, updateLocalPath, listener)
+K/files/LeftDrawerManager.kt|M5y: lista plików szuflady: changeFolder (ListFilesTask → FileAdapter, saveLastFolder/forgetLastFolder), od 4.7 samo odświeżanie (shown z EditorDrawer: szuflada otwarta i aktywność widoczna; FileObserver dla LocalFolder), domek = getDefaultFolder, wybór pliku (fileSystem przypisany poza RecentFileSystem, updateLocalPath, listener)
 K/editor/EditorHighlight.kt|M5z: odroczone kolorowanie: request(a,start,end,change) scala zakres i planuje run (autoTextChange 300 ms, przewijanie 100 ms, pisanie 400 ms); run: licznik słów, widoczne linie (getLocalVisibleRect, przy zawijaniu LineIndex + getLineNumber) ± highlightSize → Document.syntaxHighlight; bez układu jednorazowy OnGlobalLayoutListener; instancja w polu shTask
 K/editor/EditorDocs.kt|M5aa: change(a,index,keep) (EmmetBridge.cancel, zapamiętanie zaznaczenia/przewinięcia, currentDocument, EditorLoad.update, EditorToolbar.update, FileActions.verifyChanges), lineCount (Gutter.refresh albo requestLayout przy zmianie liczby cyfr), undoRedo/save (EditorToolbar.update tylko przy zmianie lastUndo/Redo/SaveState)
 K/CodeActivity.kt|M5ad: aktywność edytora (manifest, skróty); pola widoków i stanu, cykl życia → EditorController/EditorState/EditorLayout/IntentOpen, onActivityResult → StorageAccess (0x53a1 zgoda na pamięć: resume/cancelCompatAction), API dla com.code.ide: compatDocument/compatEditor/compatAutomaticEdit/emmetSyntaxName/emmetIndent
@@ -93,7 +93,7 @@ K/document/DocumentStreamWriter.kt|zapis strumieniowy z końcami linii
 K/textops/SaveTidy.kt|SAVE-TIDY (4): porządki przy zapisie (FileActions.tidy); Markdown, patch, CSV/TSV bez usuwania spacji
 K/document/LineBreaks.kt|EOL1 (3.3.0): końce linii pliku – licznik z odczytu, dominant; zapis zawsze jak w pliku (bez ustawienia od 4); Document.lineBreak zapisywane z kartą
 K/ui/SideDrawer.kt|szuflada (M4a, zamiast support DrawerLayout): dziecko z layout_gravity=start; krawędź 24 dp, przyciemnienie, Wstecz; closeDrawers()
-K/ui/RefreshListView.kt|lista plików szuflady z „pociągnij, aby odświeżyć” (zamiast PullToRefreshListView, bez wiersza nagłówka)
+K/files/RefreshGate.kt|4.7 DRAWER-AUTO: kiedy szuflada odświeża listę (jedno wczytywanie naraz, 300 ms zwłoki, czeka przy dotyku i zaznaczeniu) i miejsce przewinięcia; używa LeftDrawerManager; test hosta fileKinds
 K/settings/ThemePreferences.kt|Motywy (M4d): lista motywów własnych + edytor w tym samym ekranie (theme/EditTheme: widok, panel koloru HSV/hex pod tokenem); ColorPickerDialog zostaje dla edytora
 K/settings/Preferences.kt|Ustawienia (M4c): własny ekran, podstrony przez EXTRA_PAGE (appearance/editor/shortcuts), te same klucze SharedPreferences; SHORTCUT_GROUPS = skróty i domyślne CSV; motyw przez ThemeArrayAdapter+ThemeSelector.setResult (smali)
 K/files/FileActivity.kt|okno Otwórz/Zapisz jako (M4b; 3.4.0: Screen, ścieżka, karty, nowy folder w oknie jednego pola); żądanie i odbiorca w pamięci procesu (register), wynik tylko do żywej aktywności
@@ -136,14 +136,14 @@ K/emmet/BlockSyntax.kt|składnia pól bloków i skrótów Emmet (scan: $1 ${1:x}
 K/emmet/BlockHighlighter.kt|kolorowanie treści w edytorze snippetów: język snippetu (SyntaxPreview, barwy bieżącego motywu) na zmaskowanej treści + znaczniki pól; EmmetBridge.preview = podgląd rozwinięcia skrótu przez silnik (niezapisana treść)
 K/util/CustomFonts.kt|czcionki z pliku (rozszerzenia, Google): kind (nagłówek sfnt), valid (próbne wczytanie przy instalacji), typeface/guarded, znacznik wczytywania chroni przed zapętleniem awarii; od 3.5.0 bez własnych czcionek z 2.x (files/fonts, custom:)
 
-android/4.6/build.sh|BAZA.apk KEY CERT OUT: apktool d → apply.py → wersja w apktool.yml → apktool b → classes3.dex → zipalign → podpis
-android/4.6/patches/apply.py|VERSION/CODENAME/PREV, --version-code, --check-modes (katalog albo modes.bin), --pack-modes/--unpack-modes; łatki przyrostowe względem PREV (historia: tagi vX.Y.Z); stałe: compile_xml trybów; --help-version = numer w rozszerzeniu Help
-android/4.6/patches/build_kotlin.sh|kotlinc → R8 → classes.dex; bez bibliotek (androidx.webkit usunięty w 4)
-android/4.6/patches/config.json|4: adresy, nazwy plików i folderów (repozytorium, assets, rozszerzenia, źródła); apply.py --config zapisuje K/util/Config.kt, check_config przy budowaniu pilnuje zgodności z sign.py i Config.kt
+android/4.7/build.sh|BAZA.apk KEY CERT OUT: apktool d → apply.py → wersja w apktool.yml → apktool b → classes3.dex → zipalign → podpis
+android/4.7/patches/apply.py|VERSION/CODENAME/PREV, --version-code, --check-modes (katalog albo modes.bin), --pack-modes/--unpack-modes; łatki przyrostowe względem PREV (historia: tagi vX.Y.Z); stałe: compile_xml trybów; --help-version = numer w rozszerzeniu Help
+android/4.7/patches/build_kotlin.sh|kotlinc → R8 → classes.dex; bez bibliotek (androidx.webkit usunięty w 4)
+android/4.7/patches/config.json|4: adresy, nazwy plików i folderów (repozytorium, assets, rozszerzenia, źródła); apply.py --config zapisuje K/util/Config.kt, check_config przy budowaniu pilnuje zgodności z sign.py i Config.kt
 extensions/tools/bun/|4.3: rozszerzenie z polami program i scripts (od 4.5: pliki tools/ budowane z android/tools/src/bun; Bun.prepare kopiuje je do no_backup/programs; ExtensionStore.stage przyjmuje program tylko z podpisem, Extension.complete = skrypty na dysku); bun.zip z Release bun-tools w TiedWithType/bun-tc39-decorators
-android/4.6/patches/verify_links.py|odwołania i dostępność w zdekompilowanym APK
-android/4.6/test/|HostTests.kt + run_host_tests.sh (JVM, czysta logika; BASE_APK=APK → rdzeń bufora compat/* ze smali przez dex2jar, test BufferCore)
-android/4.6/README.md|release build notes (PL)
+android/4.7/patches/verify_links.py|odwołania i dostępność w zdekompilowanym APK
+android/4.7/test/|HostTests.kt + run_host_tests.sh (JVM, czysta logika; BASE_APK=APK → rdzeń bufora compat/* ze smali przez dex2jar, test BufferCore)
+android/4.7/README.md|release build notes (PL)
 K/compat/TextChars.kt|copy(text, start, end, dst): PieceTable/GetChars/String bez pętli po znakach (WordCount, DocumentStreamWriter)
 K/syntax/ModePack.kt|assets/syntax/modes.bin (2.1.0+): "CIDP" v1, indeks (nazwa, przesunięcie, długość), dane; open(assets, "modes/…") – catalog, tryby; fallback assets/syntax/modes/; używane w Modes.loadMode, Theme.loadModeCatalog, LineComments, CodeBlockEditActivity
 K/files/FolderLister.kt|listowanie folderu (ListFilesTask) + save/forgetLastFolder + token ostatniego żądania; LeftDrawerManager (cancel przy zmianie źródła) i FileActivity
@@ -153,7 +153,7 @@ K/files/FolderWalk.kt|4.6: spis plików folderu (pomija node_modules, .git, kosz
 K/files/FolderSearch.kt|4.6: szukanie w tekście wiersz po wierszu (przerywalny regex, fragment wiersza); FolderResults = stan szukania i problemów projektu dłuższy niż ekran, ResultsActivity = ekran wyników (deliver w EditorState.resume otwiera miejsce)
 K/files/QuickOpen.kt|4.6: okno szybkiego otwierania pliku (Ctrl+Shift+P)
 K/files/Trash.kt|4.6: kosz .code-ide-trash na tym samym woluminie (move = zmiana nazwy, 30 dni), SAF bez kosza; TrashActivity = ekran kosza (z StorageActivity); test hosta appStorageHidden
-android/4.6/build.sh|przepakowanie APK: zopfli (moduł pip, 8 iteracji) albo zlib 9; classes3.dex przez writestr
+android/4.7/build.sh|przepakowanie APK: zopfli (moduł pip, 8 iteracji) albo zlib 9; classes3.dex przez writestr
 K/settings/ShortcutEditor.kt|okno skrótu (2.1.0: show() buduje okno w kodzie – podgląd, kafelki Ctrl/Alt/Shift, klawisz z listy, Usuń skrót / Przywróć domyślny, nasłuch klawiatury fizycznej i Głośniej=Ctrl; bez layout/shortcut); change() = zasady (Alt tylko z Ctrl, litera dostaje Ctrl); label() = „Ctrl+S” albo shortcut_none
 K/update/UpdateInfo.kt|stable: releases/latest, versionCode, parse(JSON GitHub) – tylko zasób Code.IDE.apk z releases/download repo, ≤32 MB, SHA-256 z digest albo opisu; notes(); stały opis wydania bieżącej wersji; testy hosta UpdateInfo
 K/update/Updater.kt|prefs updateMode/updateOnStart/updateLastCheck/updateSkipped/updatePending; check() w tle; currentNotes() opis taga bieżącej wersji, raz pobrany → prefs updateNotes; update.json z wydania, API w zapasie (UpdateInfo.read); startup() (CodeActivity, każde uruchomienie); offer() okno zmian Aktualizuj/Odrzuć; install(): zgoda na instalację → pobranie → weryfikacja (SHA, pakiet, kod, certyfikaty) → PackageInstaller (auto: USER_ACTION_NOT_REQUIRED)
@@ -173,8 +173,8 @@ assets/syntax/SOURCES.md|pochodzenie trybów jEdit; examples/ – próbki do reg
 K/syntax/PredictContext.kt|PredictContext: tryb z treści (pierwsze 4 KB, punktowane wyrażenia, ~45 języków, min. 3 pkt, remis = brak; nadzbiory: TS⊃JS, vue/scss/less/gradle usuwają składowe); Document.predict() tylko bez wymuszonej składni i bez trafienia po nazwie/pierwszej linii; ponownie po zmianie długości ≥ 64
 K/syntax/ModePack.kt extmap|SYN3: mapa rozszerzeń usunięta w 3.1.0 (aplikacja jej nie czytała); etykieta, glob i first-line są w katalogu (wpis `catalog`, pierwszy)
 apply.py compile_xml (SYN4)|pomiar 2026-12-19: wspólna tablica 42 589 wartości dla 223 trybów = modes.bin 1 116 878 B, ale zlib-9 418 784 B wobec 368 732 B obecnie (+13,6%) i bez leniwego odczytu jednego trybu – decyzja: format CIDM v2 bez zmian (do 3.0.0; w 3.1.0 format v3: stała tablica nazw XML_NAMES = CompiledXml.NAMES, słowa kluczowe grupami, tryby w paczce ułożone według podobieństwa: 1 285 856 → 891 024 B, w APK ok. −110 KB)
-android/4.6/patches/kotlin/com/code/ide/compat/|BUF1: rdzeń bufora w Kotlinie (PieceTable: serialVersionUID 1, writeObject/readObject jak smali 2.1.0, spill > 65536 znaków; PieceTableEditable = fork SpannableStringBuilder na PieceTable); smali usuwa apply.py buf1_remove_smali
-android/4.6/patches/kotlin/com/code/ide/textops/Symbols.kt|NAV1: symbole z regexów per tryb (grupy name/kind, jedna linia = jeden symbol, pomija linie komentarzy); okno editor/SymbolsDialog.kt, akcja action_symbols, skrót shortcut_symbols (Ctrl+Shift+O)
+android/4.7/patches/kotlin/com/code/ide/compat/|BUF1: rdzeń bufora w Kotlinie (PieceTable: serialVersionUID 1, writeObject/readObject jak smali 2.1.0, spill > 65536 znaków; PieceTableEditable = fork SpannableStringBuilder na PieceTable); smali usuwa apply.py buf1_remove_smali
+android/4.7/patches/kotlin/com/code/ide/textops/Symbols.kt|NAV1: symbole z regexów per tryb (grupy name/kind, jedna linia = jeden symbol, pomija linie komentarzy); okno editor/SymbolsDialog.kt, akcja action_symbols, skrót shortcut_symbols (Ctrl+Shift+O)
 K/syntax/CustomModes.kt|składnie z rozszerzeń: validate() (XML, regexy, ReDoS), trial() (próbne wczytanie silnikiem), register() po katalogu wbudowanym; od 3.5.0 bez składni z 2.x (syntax-custom)
 K/compat/Chars.kt|BUF3: blokowe getChars dla String/StringBuilder/ChunkedCharSequence/PieceTable/PieceTableEditable (LineIndex.build, ChunkedCharSequence.copyOf, PieceTableEditable(text))
 K/preview/ContentPreview.kt|3.0.0 PREVIEW1: rodzaj podglądu (wymuszona składnia → rozszerzenie → treść), svgRoot, obraz z folderu dokumentu (bez wyjścia poza folder), strona SVG jako <img>
@@ -194,15 +194,15 @@ K/extension/Extensions.kt watch|3.5.0 EXT-FLAGS: ekrany odświeżane po zmianie 
 K/extension/ExtensionExport.kt|„Eksportuj jako rozszerzenie” bez Androida – manifest i pliki z własnych motywów (z ich czcionkami), snippetów i bloków
 K/extension/ExtensionExportActivity.kt|3.0.0 PLUG-UI: ekran eksportu (EXTRA_ONLY = jeden motyw); ZIP w cache sprawdzany przez ExtensionArchive.unpack przed zapisem
 K/emmet/SnippetLayers.kt|3.0.0: własne snippety + warstwy rozszerzeń (effective, origin, conflicts, split zapisu na warstwy)
-android/4.6/test/|3.0.0: testy w osobnych plikach (PreviewTests, MarkdownTests, ExtensionTests, ExtensionStoreTests, ExtensionDataTests, ExtensionExportTests), wołane z HostTests.main
-android/4.6/patches/apply.py help_version|HELP-VER: numer i nazwa kodowa w extensions/app/help/parts (index.html, about.html) z VERSION/CODENAME; niezgodne = błąd builda
+android/4.7/test/|3.0.0: testy w osobnych plikach (PreviewTests, MarkdownTests, ExtensionTests, ExtensionStoreTests, ExtensionDataTests, ExtensionExportTests), wołane z HostTests.main
+android/4.7/patches/apply.py help_version|HELP-VER: numer i nazwa kodowa w extensions/app/help/parts (index.html, about.html) z VERSION/CODENAME; niezgodne = błąd builda
 K/textops/TabWidth.kt|TAB-WIDTH: szerokość tabulatora = Indents.size: TabStopSpan na całym tekście (tylko gdy jest tabulator), ObservableEditText.retab po zmianie czcionki/rozmiaru/ustawienia, ThemeCard.bindCode i SnippetEditActivity dla podglądów
 K/textops/Indents.kt|INDENT1: jednostka wcięcia z ustawień (unit, 1–9), zamiana wcięć (convert) przy wklejaniu (ObservableEditText.onReceiveContent, commitText → EditorAssist.pasted) i w blokach (CodeBlocks.tabs); Emmet: reindent w android/emmet/src/snippets.ts
-android/4.6/patches/build_kotlin.sh|kotlinc → R8 → classes.dex; bez bibliotek (androidx.webkit usunięty w 4)
+android/4.7/patches/build_kotlin.sh|kotlinc → R8 → classes.dex; bez bibliotek (androidx.webkit usunięty w 4)
 K/util/GoogleFonts.kt|3.4.0: wpisy nerdfonts: (NerdFonts.kt: spis rodzin i ścieżek wydania v3.4.0, odmiana Mono, do 16 MB) wspólnym kodem; 3.2.0 GFONT2: pobranie do files/gfonts – Usługi Google Play, potem fonts.googleapis.com (spis Play jest niepełny); kody błędów → google_font_err_*; download() blokuje (wątek roboczy)
 K/extension/InstallSession.kt Fetch|3.2.0 GFONT2: czcionki google: pobierane przed instalacją rozszerzenia (x/y, ponów, zainstaluj mimo to)
 K/util/CustomFonts.kt recover|znacznik awarii wczytania czcionki sprawdzany raz na proces (później to wczytywanie w innym wątku)
-android/4.6/patches/apply.py round_icons|SIZE-ICONS: ścieżki ikon w liczbach całkowitych siatki 960
+android/4.7/patches/apply.py round_icons|SIZE-ICONS: ścieżki ikon w liczbach całkowitych siatki 960
 K/extension/ExtensionInstallActivity.kt|3.3.0: wspólna baza ekranów Rozszerzenia i Przeglądaj rozszerzenia – okna instalacji (showStep = okno bieżącego kroku); od 4.6 stan i praca w tle w InstallSession.kt (przeżywają obrót), opisy błędów w ExtensionErrors.kt
 K/extension/ExtensionCatalogActivity.kt|3.3.0 PLUG-BROWSE: przeglądarka (szukanie, filtr rodzaju, aktualizacje/niezainstalowane/zainstalowane, szczegóły); od 4.6 repozytoria w ExtensionReposActivity.kt, przycisk odświeżania w CatalogRefresh.kt
 K/extension/Welcome.kt|WELCOME 4.5: jednorazowe okno „Code IDE opiera się na rozszerzeniach” (preferencja welcomeSeen), przycisk otwiera spis
@@ -215,7 +215,7 @@ K/util/Https.kt|3.3.0: wspólne pobieranie (tylko https, do 5 przekierowań, ka�
 extensions/|3.5.0 EXT-PATH (do 3.4.0 plugins/): rozszerzenia jako foldery, template/, ręczny config.json; sign.py znajduje manifesty → pack.bin i podpisany files.json (--key albo CODE_IDE_KEY/CODE_IDE_CERT w base64, --check = kontrola); .github/workflows/extensions.yml podpisuje na main sekretami
 K/settings/ThemePreferences.kt|3.3.0 THEME-MENU: EXTRA_MODE PICK/CREATE/EDIT, lista z grupami; nowy motyw to szkic (ThemeIO.draft), plik dopiero po Zapisz
 K/ui/Texts.kt|3.3.0 SIZE-STR: napisy z assets/texts po nazwie (AppUi.text); źródło patches/texts.json, język = zasób texts_language; nowy napis = wpis w texts.json
-android/4.6/patches/apply.py texts_pack|texts.json → assets/texts; w zasobach tylko napisy z manifestu i układów XML; sprawdza formaty %s/%d i nazwy użyte w Kotlinie
+android/4.7/patches/apply.py texts_pack|texts.json → assets/texts; w zasobach tylko napisy z manifestu i układów XML; sprawdza formaty %s/%d i nazwy użyte w Kotlinie
 K/ui/AppUi.kt pick|3.3.0 FONT-PICK: przewijane okno wyboru jednej pozycji (czcionka, podstawa motywu); inFace = napis własnym krojem
 K/ui/Screen.kt|3.4.0 AUD8: baza ekranów poza edytorem (wstecz, pasek nawigacji, t() z prefix, page, searchBar, lista wierszy)
 K/ui/AppUi.kt confirm, confirmDelete, input, search, bottomBar, iconSplit|3.4.0 AUD8: pytanie tak/Anuluj, każde usuwanie = confirmDelete (Nie/Tak), iconSplit = przycisk dzielony w wierszu listy, okno jednego pola (Enter = przycisk), pole wyszukiwania, dolny pasek (główny przycisk + Choice), select = pole wyboru w ramce

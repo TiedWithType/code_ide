@@ -1,1 +1,5 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
+1|n|4.7|Szuflada|Plik utworzony, usunięty albo zmieniony poza szufladą (terminal, „Zapisz jako”, kosz) widać po jej otwarciu; przeciągnięcie listy w dół nie pokazuje już napisu
+2|n|4.7|Szuflada|Przewinięta lista po odświeżeniu zostaje w tym samym miejscu; zaznaczone pliki zostają zaznaczone, a zmiany pojawiają się po odznaczeniu
+3|n|4.7|Szuflada|TEL: szuflada otwarta na podzielonym ekranie, inna aplikacja zapisuje plik w tym folderze: pojawia się sam w ciągu chwili
+4|n|4.7|Szuflada|TEL: folder Termuxa (SAF): po zmianie w Termuksie i powrocie do aplikacji lista jest aktualna; przy wolnym folderze nad listą jest cienki pasek zamiast napisu „Ładowanie”
