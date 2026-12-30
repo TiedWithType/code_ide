@@ -112,11 +112,11 @@ tools() {   # strona narzędzi z rozszerzeń w Chromium (Playwright): zwykłe, z
   E=$(timeout 120 node "$ROOT/android/tools/host.test.mjs" "$W/d/assets/tools/host.html" 2>&1 | tail -1)
   case "$E" in OK*) ok "strona narzędzi: $E"; $REPO tools $TL --done;; *) bad "strona narzędzi: $E";; esac
 }
-nav() {   # definicje i zmiana nazwy (nav.js i TypeScript z rozszerzenia Bun)
-  NV="android/tools/nav.test.mjs extensions/tools/bun/tools"
+nav() {   # definicje i zmiana nazwy (engine.js i TypeScript z rozszerzenia Bun)
+  NV="android/tools/engine.test.mjs extensions/tools/bun/tools"
   $REPO nav $NV || { ok "definicje i zmiana nazwy: $SAME"; return; }
   JS=$(command -v bun || command -v node) || { bad "bun/node niedostępny: test definicji niewykonany"; return; }
-  E=$(timeout 120 "$JS" "$ROOT/android/tools/nav.test.mjs" 2>&1 | tail -1)
+  E=$(timeout 120 "$JS" "$ROOT/android/tools/engine.test.mjs" 2>&1 | tail -1)
   case "$E" in OK*) ok "definicje i zmiana nazwy: $E"; $REPO nav $NV --done;; *) bad "definicje i zmiana nazwy: $E";; esac
 }
 host() {

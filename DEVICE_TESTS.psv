@@ -1,1 +1,13 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
+1|n|4.8|podpowiedzi|TEL: Bun 2.4, plik .ts: `document.` i dalsze litery – nazwy z typów zamiast słów; pierwsza lista po otwarciu pliku i następne bez wyraźnej zwłoki
+2|n|4.8|podpowiedzi|TEL: funkcja z parametrem typu "left" albo "right" – w miejscu wartości widać tylko dozwolone; w obiekcie `{ }` brakujące pola
+3|n|4.8|podpowiedzi|TEL: nazwa eksportowana z innego pliku – dotknięcie wstawia ją i dodaje import na górze pliku
+4|n|4.8|podpowiedzi|TEL: w nawiasach wywołania widać parametry, bieżący pogrubiony i zmienia się po przecinku; dotknięcie chowa je dla tego wywołania
+5|n|4.8|nawigacja|TEL: Więcej → Typ i opis oraz F1: okno z typem, opisem i przyciskami; długi opis się przewija
+6|n|4.8|nawigacja|TEL: Więcej → Znajdź użycia: lista według plików, dotknięcie otwiera miejsce; na dole nie ma „Zamień…”
+7|n|4.8|nawigacja|TEL: definicja (F12) i zmiana nazwy (F2) działają jak w 4.7
+8|n|4.8|problemy|TEL: brakujący import albo nieużywana nazwa – „Napraw” na pasku i na liście; poprawkę cofa jedno „Cofnij”
+9|n|4.8|silnik|TEL: po wyjściu z aplikacji i po 5 minutach bez pisania proces Buna znika (zużycie pamięci w ustawieniach telefonu), a po powrocie podpowiedzi znów działają
+10|n|4.8|silnik|TEL: Ustawienia → Edytor → Podpowiedzi z typów wyłączone: zostają słowa, Bun nie startuje sam
+11|n|4.8|silnik|TEL: z rozszerzeniem Bun 2.3 definicja prosi o aktualizację, a podpowiedzi to słowa
+12|n|4.8|pomoc|Bez Buna plik .js: podpowiedzi słów jak w 4.7; Pomoc → About bez nieaktualnych ograniczeń, wersja 4.8

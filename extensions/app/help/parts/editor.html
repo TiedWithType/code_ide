@@ -27,9 +27,15 @@
 <li>Problems are underlined and marked on the line number. The bar at the bottom shows the problem at the cursor and the number of all; its list button, <kbd>Ctrl+Shift+M</kbd> and <strong>More<span class="ico sep">chevron_right</span>Problems</strong> open the list. Tap a problem to go to it.</li>
 <li><strong>Project problems</strong> in that list checks all JavaScript and TypeScript files of the project, as they are saved on the disk. The project is the nearest parent folder with <code>.git</code>; without one, the nearest with a project file such as <code>package.json</code> or <code>tsconfig.json</code>. It works in shared storage and app storage.</li>
 <li>A file with a syntax error is not formatted; the message shows the line and <strong>Show</strong> moves there.</li></ul>
-<h2 id="definitions">Definitions and renaming</h2><p>For JavaScript and TypeScript files (also JSX and TSX) in shared storage and app storage, with the <strong>Bun</strong> extension 2.3 or newer. Other languages do not have it.</p><ul>
-<li><kbd>F12</kbd> or <strong>More<span class="ico sep">chevron_right</span>Go to definition</strong> moves to the place where the name at the cursor is defined, also in another file. <strong>Back</strong> in the message returns.</li>
-<li><kbd>F2</kbd> or <strong>More<span class="ico sep">chevron_right</span>Rename in project</strong> finds every use of the name and shows a preview; choose the files and tap <strong>Replace</strong>. Save other changed files first. <strong>Undo replacement</strong> brings all files back.</li></ul>
+<h2 id="definitions">JavaScript and TypeScript: suggestions from types</h2><p>For JavaScript and TypeScript files (also JSX and TSX) with the <strong>Bun</strong> extension 2.4 or newer.</p><ul>
+<li><strong>Suggestions</strong> while you type: properties and methods, names from other files and packages (their import is added), values that a function or a property accepts, and missing properties of an object. <kbd>Ctrl+Space</kbd> shows them at any place.</li>
+<li><strong>Parameters</strong>: inside a call, the function with its current parameter in bold stands above the suggestions. Tap it to hide it for this call.</li>
+<li><kbd>F1</kbd> or <strong>More<span class="ico sep">chevron_right</span>Type and description</strong> shows the type and the documentation of the name at the cursor.</li>
+<li><kbd>F12</kbd> or <strong>More<span class="ico sep">chevron_right</span>Go to definition</strong> moves to the place where the name is defined, also in another file. <strong>Back</strong> in the message returns.</li>
+<li><kbd>Shift+F12</kbd> or <strong>More<span class="ico sep">chevron_right</span>Find uses</strong> lists every place in the project that uses the name.</li>
+<li><kbd>F2</kbd> or <strong>More<span class="ico sep">chevron_right</span>Rename in project</strong> finds every use of the name and shows a preview; choose the files and tap <strong>Replace</strong>. Save other changed files first. <strong>Undo replacement</strong> brings all files back.</li>
+<li><strong>Fix</strong> (the tool icon next to a problem) repairs mistakes that have a ready fix, such as a missing import, an unused name or a typo.</li></ul>
+<p>The commands need a file saved in shared storage or app storage; suggestions work in every tab. For this, Bun runs in the background while a JavaScript or TypeScript file is open and uses about 200 MB of memory. It stops when you leave the app, after 5 minutes without typing and when the phone runs out of memory. Turn it off with <strong>Suggestions from types</strong> in <span class="setting">Settings<span class="ico sep">chevron_right</span>Editor</span>.</p>
 <h2 id="run">Running code</h2><p>With the <strong>Bun</strong> extension turned on, <kbd>Ctrl+Shift+R</kbd>, <strong>More<span class="ico sep">chevron_right</span>Run</strong> or the button in place of Preview saves and starts the open JavaScript, TypeScript or HTML file. In <code>package.json</code> it opens the terminal with a command to confirm, and tapping the underlined name of a script starts it at once. The program can read your files and use the internet, like Code IDE itself.</p><ul>
 <li>The screen is a terminal with the theme, the font and the font size of the editor. Type a command after <code>$</code>, for example <code>bun add zod</code>, <code>ls</code> or <code>cd src</code>; the commands of the Android shell work too, also joined with <code>|</code> and <code>&amp;&amp;</code>. <code>cd</code> alone goes back to the project folder, <code>clear</code> empties the screen and <code>exit</code> closes it.</li>
 <li><strong>Project commands</strong> (▶ at the top) lists <code>build</code>, <code>test</code>, <code>install</code> and the scripts from the nearest <code>package.json</code>.</li>
@@ -62,7 +68,9 @@
 <div><dt>Find and replace</dt><dd><kbd>Ctrl+F</kbd></dd></div>
 <div><dt>Find again</dt><dd><kbd>Ctrl+R</kbd></dd></div>
 <div><dt>Go to line</dt><dd><kbd>Ctrl+L</kbd></dd></div>
+<div><dt>Type and description</dt><dd><kbd>F1</kbd></dd></div>
 <div><dt>Go to definition</dt><dd><kbd>F12</kbd></dd></div>
+<div><dt>Find uses</dt><dd><kbd>Shift+F12</kbd></dd></div>
 <div><dt>Rename in project</dt><dd><kbd>F2</kbd></dd></div>
 <div><dt>File outline</dt><dd><kbd>Ctrl+Shift+O</kbd></dd></div>
 <div><dt>Start / end of line</dt><dd><kbd>Ctrl+Q</kbd> <kbd>Ctrl+E</kbd></dd></div>

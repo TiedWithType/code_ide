@@ -234,6 +234,13 @@ For an update change the files, raise `version` in the manifest, run `sign.py` a
 How the app checks a repository, branches and other addresses, limits: [extensions/README.md](extensions/README.md#your-own-repository).
 
 ### What's new
+#### 4.8 “Letterpress”
+- **Suggestions from types** in JavaScript and TypeScript – names, methods, names from other files with their import, allowed values and missing properties of objects. Needs the Bun extension 2.4.
+- **Parameters** – inside a call you see what the function takes, with the current parameter in bold.
+- **Type and description** of the name at the cursor (F1) and **Find uses** in the project (Shift+F12).
+- **Quick fixes** – problems with a ready fix have a **Fix** button: missing import, unused name, typo and more.
+- **Background engine** – suggestions run Bun while a JavaScript or TypeScript file is open (about 200 MB of memory). It stops when you leave the app, after 5 minutes without typing or when memory runs low, and can be turned off in Settings → Editor.
+
 #### 4.7 “Letterpress”
 - **Replace in folder** – after a search in the folder, replace all matches: preview, choice of files and undo of the whole replacement.
 - **Go to definition and rename in project** – for JavaScript and TypeScript, also across files (F12 and F2, needs the Bun extension 2.3). Renaming shows a preview first and can be undone.
@@ -588,6 +595,13 @@ Aktualizacja: zmień pliki, podnieś `version` w manifeście, ponownie uruchom `
 Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extensions/README.md](extensions/README.md#własne-repozytorium).
 
 ### Co nowego
+#### 4.8 „Letterpress”
+- **Podpowiedzi z typów** w JavaScripcie i TypeScripcie – nazwy, metody, nazwy z innych plików razem z importem, dozwolone wartości i brakujące pola obiektów. Wymaga rozszerzenia Bun 2.4.
+- **Parametry** – wewnątrz wywołania widać, co przyjmuje funkcja; bieżący parametr jest pogrubiony.
+- **Typ i opis** nazwy pod kursorem (F1) oraz **Znajdź użycia** w projekcie (Shift+F12).
+- **Szybkie poprawki** – problemy z gotową poprawką mają przycisk **Napraw**: brakujący import, nieużywana nazwa, literówka i inne.
+- **Silnik w tle** – podpowiedzi uruchamiają Buna, gdy otwarty jest plik JavaScript albo TypeScript (około 200 MB pamięci). Kończy się po wyjściu z aplikacji, po 5 minutach bez pisania i gdy brakuje pamięci; można go wyłączyć w Ustawienia → Edytor.
+
 #### 4.7 „Letterpress”
 - **Zamiana w folderze** – po szukaniu w folderze można zamienić wszystkie trafienia: podgląd, wybór plików i cofnięcie całej zamiany.
 - **Przejście do definicji i zmiana nazwy w projekcie** – dla JavaScriptu i TypeScriptu, także między plikami (F12 i F2, wymaga rozszerzenia Bun 2.3). Zmiana nazwy najpierw pokazuje podgląd i można ją cofnąć.
