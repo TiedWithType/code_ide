@@ -1,4 +1,4 @@
-# Code IDE 4.9
+# Code IDE 5 „Hot Metal”
 
 Baza: Release v4.8.0. Zakres: `progress/current.json`.
 

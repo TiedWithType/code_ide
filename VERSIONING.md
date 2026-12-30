@@ -1,6 +1,6 @@
 # Versioning (SemVer)
 
-Current line: **4.x “Letterpress”** (previous: 3.x “Typecase”, 2.x “Quill”, 1.x “Inkwell”). Earlier releases (dated, “Expressive You”) live on the branch `expressive-you` and in GitHub Releases.
+Current line: **5.x “Hot Metal”** (previous: 4.x “Letterpress”, 3.x “Typecase”, 2.x “Quill”, 1.x “Inkwell”). Earlier releases (dated, “Expressive You”) live on the branch `expressive-you` and in GitHub Releases.
 
 ## Format
 - `MAJOR.MINOR.PATCH`, from version 4 without zeros at the end: `4`, `4.1`, `4.1.1` (folder in `android/`, `versionName`, texts, Release title `Code IDE 4 “<codename>”`).

@@ -1,20 +1,45 @@
 {
- "last_commit": "e5d4600",
- "current_commit": "",
- "progress": 100,
- "step_1": {
-  "desc": "NOTICE-TIME: krótkie komunikaty akcji na plikach, dłuższe „Cofnij” w snippetach i blokach – kod i test hosta gotowe, urządzenie niesprawdzone (DEVICE_TESTS)",
-  "done": true,
-  "source": "owner 2026-12-30"
- },
- "step_2": {
-  "desc": "ICON: nowa ikona aplikacji (wariant „Wcięcia”) w kolorze wiodącym systemu na tle aplikacji – kod gotowy, urządzenie niesprawdzone (DEVICE_TESTS)",
-  "done": true,
-  "source": "owner 2026-12-30"
- },
- "step_3": {
-  "desc": "TOOLBAR: „Formatuj” i „Problemy” w nagłówku, „Idź do linii” i „Dodaj do ekranu głównego” w „Więcej” – kod gotowy (DEVICE_TESTS 4)",
-  "done": true,
-  "source": "owner 2026-12-30"
- }
+  "last_commit": "e5d4600",
+  "current_commit": "",
+  "progress": 50,
+  "step_1": {
+    "desc": "NOTICE-TIME: krótkie komunikaty akcji na plikach, dłuższe „Cofnij” w snippetach i blokach – kod i test hosta gotowe, urządzenie niesprawdzone (DEVICE_TESTS)",
+    "done": true,
+    "source": "owner 2026-12-30"
+  },
+  "step_2": {
+    "desc": "ICON: nowa ikona aplikacji (wariant „Wcięcia”) w kolorze wiodącym systemu na tle aplikacji – kod gotowy, urządzenie niesprawdzone (DEVICE_TESTS)",
+    "done": true,
+    "source": "owner 2026-12-30"
+  },
+  "step_3": {
+    "desc": "TOOLBAR: „Formatuj” i „Problemy” w nagłówku, „Idź do linii” i „Dodaj do ekranu głównego” w „Więcej” – kod gotowy (DEVICE_TESTS 4)",
+    "done": true,
+    "source": "owner 2026-12-30"
+  },
+  "step_4": {
+    "desc": "CODEVIEW etap 0: prototyp własnego edytora (editor/CodeView.kt) i aplikacja pomiarowa (android/5/test/codeview). Emulator, 10 MB/370 tys. linii: pierwsza klatka 34–43 ms, skok 4–31 ms, praca wątku interfejsu p95 4–13 ms, znak 8–18 ms, sterta 55–59 MB; stare pole: 1 MB 1,3 s, 5 MB OutOfMemoryError. Telefon niesprawdzony",
+    "done": true,
+    "source": "owner 2026-12-30"
+  },
+  "step_5": {
+    "desc": "CODEVIEW etap 1: układ – tabulatory, podkreślenia, kolory długiej linii w kawałkach (dziś 1 s i do 138 MB przy 5 MB), pusta linia na końcu",
+    "done": false,
+    "source": "owner 2026-12-30"
+  },
+  "step_6": {
+    "desc": "CODEVIEW etap 2: pisanie – klawiatura ekranowa i sprzętowa, zaznaczanie, schowek, cofanie; indeks linii < 5 ms",
+    "done": false,
+    "source": "owner 2026-12-30"
+  },
+  "step_7": {
+    "desc": "CODEVIEW etap 3: TalkBack, lupa, podpowiedzi, wyszukiwanie i zapis w tle, przełącznik edytora, zniesienie limitu 1 MB",
+    "done": false,
+    "source": "owner 2026-12-30"
+  },
+  "step_8": {
+    "desc": "CODEVIEW etap 4: pliki zminifikowane same rozwijają się po otwarciu (Bun, komunikat z „Cofnij”, plik na dysku bez zmian)",
+    "done": false,
+    "source": "owner 2026-12-30"
+  }
 }

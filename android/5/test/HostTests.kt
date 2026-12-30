@@ -2073,6 +2073,18 @@ fun bufferCore() {
     val tabbed = com.code.ide.compat.LineIndex.of("\ta\n\t\tb")
     eq("LineIndex: tabulatory linii", (0..1).map { tabbed.tabs(it) }, listOf(1, 2))
     eq("LineIndex: tabulatory po edycji", tabbed.updated("\ta\nb\t\n\tc", 3, 3, "b\t\n\tc").let { i -> (0 until i.count()).map { i.tabs(it) } }, listOf(1, 1, 1))
+    // krótki tekst: granice linii, koniec pliku, pusty plik; po każdej zmianie wszystkie linie
+    val tiny = StringBuilder(); var ti = com.code.ide.compat.LineIndex.of(""); var bad = ""
+    fun dump(i: com.code.ide.compat.LineIndex) = (0 until i.count()).joinToString { "${i.start(it)}/${i.length(it)}/${i.tabs(it)}" } + " " + i.textLength()
+    for (step in 0 until 5000) {
+        val at = rnd.nextInt(tiny.length + 1); val cut = if (rnd.nextInt(3) == 0) rnd.nextInt(minOf(12, tiny.length - at + 1)) else 0
+        val ins = buildString { repeat(rnd.nextInt(4)) { append("x\n\ty"[rnd.nextInt(4)]) } }
+        val was = tiny.toString(); tiny.replace(at, at + cut, ins)
+        ti = ti.updated(tiny.toString(), at, cut, ins)
+        if (dump(ti) != dump(com.code.ide.compat.LineIndex.of(tiny.toString()))) { bad = "krok $step: [$was] $at-$cut+[$ins]"; break }
+        if (tiny.length > 60) { tiny.setLength(0); ti = com.code.ide.compat.LineIndex.of("") }
+    }
+    eq("LineIndex.updated na granicach linii", bad, "")
     val idx = com.code.ide.compat.LineIndex.of("a\nbc\n\nd")
     eq("LineIndex: linie", idx.count(), 4)
     eq("LineIndex: linia offsetu", (0..7).map { idx.lineForOffset(it) }, listOf(0, 0, 1, 1, 1, 2, 3, 3))

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Code IDE 4.9 (baza: opublikowany APK 4.8, apktool d): napisy EN/PL,
+"""Code IDE 5 (baza: opublikowany APK 4.8, apktool d): napisy EN/PL,
 motyw wbudowany z repo assets/extensions, ikony z assets/icons.psv, tryby z repo assets/syntax + mapa rozszerzeń (SYN3),
 CLEAN1 (DTD, martwe klasy R), „Czcionka” zamiast „Krój czcionki”.
 
@@ -16,8 +16,8 @@ Użycie: apply.py <projekt apktool> <katalog łatki>
 import hashlib, importlib.util, json, os, pathlib, re, shutil, sys
 import xml.etree.ElementTree as ET
 
-VERSION = '4.9'   # od 4 bez zer na końcu: 4, 4.1, 4.1.1
-CODENAME = 'Letterpress'   # nazwa serii MAJOR 4.x (VERSIONING.md)
+VERSION = '5'   # od 4 bez zer na końcu: 4, 4.1, 4.1.1
+CODENAME = 'Hot Metal'   # nazwa serii MAJOR 5.x (VERSIONING.md)
 PREV = '4.8'       # poprzednie wydanie (baza APK)
 PREV_SHA256 = '2844da33de38e28e9a718bb4ea6e5a31a723fb6e27b144a7dfcdc7ae91ae3eca'   # BUILD2: SHA-256 Code.IDE.apk z Release vPREV (build.sh)
 
