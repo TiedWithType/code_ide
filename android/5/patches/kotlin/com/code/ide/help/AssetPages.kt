@@ -9,6 +9,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.code.ide.extension.AppParts
+import com.code.ide.ui.AppUi
 import com.code.ide.util.GmsFonts
 import java.io.IOException
 
@@ -19,6 +20,7 @@ import java.io.IOException
 object AssetPages {
     const val HOST = "appassets.androidplatform.net"   // domena zarezerwowana przez Google dla stron z aplikacji
     const val HELP = "/assets/help/"
+    private const val STYLE = "style.css"
 
     fun isHelp(url: Uri): Boolean = url.scheme == "https" && url.host == HOST && (url.path ?: "").startsWith(HELP)
 
@@ -32,7 +34,16 @@ object AssetPages {
         // tylko nazwy z manifestu, wszystkie w jednym folderze
         val file = AppParts.dir(context, AppParts.HELP)?.listFiles()?.firstOrNull { it.name == name } ?: return notFound()
         val type = mime(name)
+        if (name == STYLE) return try { WebResourceResponse(type, "UTF-8", (file.readText() + colors(context)).byteInputStream()) } catch (e: IOException) { notFound() }
         return try { WebResourceResponse(type, if (type.startsWith("text/")) "UTF-8" else null, file.inputStream()) } catch (e: IOException) { notFound() }
+    }
+
+    /** Kolory aplikacji (tło, karty, teksty, wiodący systemu) w zmiennych arkusza stron, dopisane na jego końcu. */
+    private fun colors(c: Context): String {
+        fun css(color: Int) = String.format(java.util.Locale.ROOT, "#%06x%02x", color and 0xFFFFFF, color ushr 24)
+        fun named(name: String) = css(c.getColor(AppUi.color(c, name)))
+        return ":root{--bg:${css(AppUi.BACK)};--surface:${css(AppUi.CARD)};--surface2:${css(AppUi.CARD_HIGH)};--text:${named("text_primary")};" +
+            "--muted:${named("text_secondary")};--accent:${css(AppUi.fill(c))};--link:${named("accent_primary")};--border:${css(AppUi.DIVIDER)}}"
     }
 
     internal fun mime(name: String) = when (name.substringAfterLast('.')) {

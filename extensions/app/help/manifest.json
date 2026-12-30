@@ -1,7 +1,7 @@
 {
  "name": "Help",
  "author": "Code IDE",
- "version": "4.9",
+ "version": "5",
  "description": "The guide to Code IDE, readable without a network: editor, languages and snippets, files, settings, extensions and licenses",
  "parts": [
   { "name": "help", "api": 1, "files": ["index.html", "about.html", "editor.html", "files.html", "languages.html", "licenses.html", "settings.html", "style.css", "material-symbols-rounded-subset.woff2"] }

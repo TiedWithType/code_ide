@@ -1,9 +1,7 @@
 package com.code.ide.help
 
-import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -29,10 +27,11 @@ import com.code.ide.util.Config
  *    (np. silnika Emmet ani definicji składni);
  *  - JavaScript, dostęp do plików i treści, a także ładowanie z sieci są wyłączone (pomoc to czysty
  *    HTML + CSS); linki zewnętrzne otwiera przeglądarka systemowa;
+ *  - kolory aplikacji i systemu dopisuje do arkusza stron [AssetPages], czcionka jest ta sama (Google Sans);
  *  - tło od razu w kolorze stron (bez białego błysku), stan (historia, przewinięcie) zachowany przy
  *    zmianie konfiguracji.
  */
-class HelpPageViewer : Activity() {
+class HelpPageViewer : com.code.ide.ui.Screen() {
     private lateinit var web: WebView
     private var loaded = false
     private val back = com.code.ide.ui.BackHook(this) { if (web.canGoBack()) web.goBack() }
@@ -41,18 +40,17 @@ class HelpPageViewer : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         web = WebView(this).apply {
-            setBackgroundColor(BACKGROUND)
+            setBackgroundColor(AppUi.BACK)
             AssetPages.lockDown(settings).apply {
                 setSupportZoom(true)
                 builtInZoomControls = true
                 displayZoomControls = false
-                textZoom = 100
+                textZoom = (resources.configuration.fontScale * 100).toInt()   // jak teksty aplikacji (sp)
             }
             webViewClient = Client()
         }
-        com.code.ide.ui.AppUi.windowBackground(this, BACKGROUND)
-        com.code.ide.ui.AppUi.applyNavigationBar(this, BACKGROUND)
-        com.code.ide.ui.AppUi.fitBars(this)
+        AppUi.windowBackground(this, AppUi.BACK)
+        title = t("pref_help")
         show(savedInstanceState)
         Extensions.watch(this) { show(null) }
     }
@@ -68,7 +66,6 @@ class HelpPageViewer : Activity() {
 
     /** Bez rozszerzenia: co jest w Pomocy, pobieranie i to, co musi być dostępne bez niej (projekt, licencje). */
     private fun missing(): View {
-        fun t(key: String) = AppUi.text(this, key)
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         list.addView(ListRows.header(this, t("pref_help")))
         list.addView(ListRows.note(this, t(if (AppParts.off(this, AppParts.HELP)) "help_off" else "help_missing")))
@@ -113,7 +110,6 @@ class HelpPageViewer : Activity() {
     }
 
     override fun onDestroy() {
-        Extensions.unwatch(this)
         (web.parent as? android.view.ViewGroup)?.removeView(web)
         web.destroy()
         super.onDestroy()
@@ -145,7 +141,6 @@ class HelpPageViewer : Activity() {
 
     private companion object {
         private var lastGone = 0L
-        val BACKGROUND = Color.rgb(0x14, 0x12, 0x18)
         const val PROJECT = "https://github.com/${Config.REPOSITORY}"
         const val APACHE = "https://www.apache.org/licenses/LICENSE-2.0"
     }
