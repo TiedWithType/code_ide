@@ -3,11 +3,10 @@ package com.code.ide.textops
 import android.app.Activity
 import android.text.Editable
 import android.text.TextWatcher
-import android.widget.EditText
 import java.util.Locale
 import com.code.ide.document.UndoGroups
 import com.code.ide.editor.EditorAssist
-import com.code.ide.editor.ObservableEditText
+import com.code.ide.editor.*
 import com.code.ide.emmet.EmmetFields
 import com.code.ide.emmet.EmmetSnippets
 
@@ -17,7 +16,7 @@ import com.code.ide.emmet.EmmetSnippets
  * tagi samozamykające (`/>`) i puste elementy HTML (br, img…) nie mają pary.
  */
 object TagPairs {
-    /** Zasięg szukania pary: cały dokument (pliki ≤ 1 MiB, `LargeFileGuard.HARD_CAP`); szukanie tylko na starcie zmiany nazwy. */
+    /** Zasięg szukania pary: cały dokument do MIRROR_MAX znaków; szukanie tylko na starcie zmiany nazwy. */
     const val WINDOW = 2_000_000
     private const val VOID = "|area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr|"
     private const val MARKUP = "|html|xhtml|xml|svg|vue|php|jsp|shtml|rhtml|gsp|asp|xsl|"
@@ -102,11 +101,11 @@ object TagPairs {
 }
 
 /** Obserwator edytora: edycja nazwy tagu kopiowana do nazwy tagu do pary (sesja jak pole lustrzane). */
-class TagRename private constructor(activity: Activity, editor: EditText) : TextWatcher {
+class TagRename private constructor(activity: Activity, editor: CodeField) : TextWatcher {
     // AUD4: słabe odwołania – wartość WeakHashMap nie może trzymać klucza (edytora), inaczej wpis nigdy nie znika
     private val activityRef = java.lang.ref.WeakReference(activity)
     private val editorRef = java.lang.ref.WeakReference(editor)
-    private val editor: EditText get() = editorRef.get() ?: throw IllegalStateException("editor")
+    private val editor: CodeField get() = editorRef.get() ?: throw IllegalStateException("editor")
     private var ranges: FieldRanges? = null
     private var syncing = false
     private var pending = false
@@ -149,7 +148,7 @@ class TagRename private constructor(activity: Activity, editor: EditText) : Text
         } catch (_: Exception) {
             at = -1
         }
-        (editor as? ObservableEditText)?.setMirrorCaret(at)
+        editor.setMirrorCaret(at)
     }
 
     override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
@@ -208,17 +207,17 @@ class TagRename private constructor(activity: Activity, editor: EditText) : Text
     }
 
     companion object {
-        private val watchers = java.util.WeakHashMap<EditText, TagRename>()
+        private val watchers = java.util.WeakHashMap<CodeField, TagRename>()
         private const val MIRROR_DELAY = 100L
         private const val MIRROR_MAX = 400_000
         private const val MIRROR_NOW = 100_000
 
         /** TAG2: kursor edytora się przesunął – odśwież drugi kursor (wywołuje [ObservableEditText]). */
         @JvmStatic
-        fun moved(editor: EditText) { watchers[editor]?.moved() }
+        fun moved(editor: CodeField) { watchers[editor]?.moved() }
 
         @JvmStatic
-        fun start(activity: Activity, editor: EditText) {
+        fun start(activity: Activity, editor: CodeField) {
             if (watchers[editor] != null) return
             val w = TagRename(activity, editor)
             watchers[editor] = w
@@ -226,12 +225,12 @@ class TagRename private constructor(activity: Activity, editor: EditText) : Text
         }
 
         @JvmStatic
-        fun stop(editor: EditText) {
+        fun stop(editor: CodeField) {
             watchers.remove(editor)?.let {
                 editor.removeTextChangedListener(it)
                 editor.removeCallbacks(it.refresh)
                 it.setRanges(null)
-                (editor as? ObservableEditText)?.setMirrorCaret(-1)
+                editor.setMirrorCaret(-1)
             }
         }
     }

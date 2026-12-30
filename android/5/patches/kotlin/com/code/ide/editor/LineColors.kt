@@ -32,6 +32,9 @@ class LineColors(private val marker: TokenMarker, private var text: CharSequence
     /** Trójki początek, koniec, kolor (przesunięcia w linii) albo null, gdy jeszcze nieznane. */
     fun tokens(line: Int): IntArray? = lines[line]?.tokens
 
+    /** Kontekst na początku linii: pewny albo sprzed ostatnich zmian; null = nieznany. */
+    fun context(line: Int): TokenMarker.LineContext? = synchronized(this) { contexts.getOrNull(line) }
+
     fun show(first: Int, last: Int) = synchronized(this) {
         from = first; to = minOf(last, index.count() - 1); want = true
         if (lines.size > KEEP) lines.keys.removeIf { it < first - KEEP / 4 || it > last + KEEP / 4 }

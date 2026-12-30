@@ -16,8 +16,7 @@ object EditorDocs {
         synchronized(a) {
             if (index == -1 || index >= a.openDocuments.size) return
             if (keep) (a.compatDocument() as? Document)?.let { d ->
-                d.setSelection(a.textEditor.selectionStart, a.textEditor.selectionEnd)
-                d.setScrollPosition(a.scrollView.scrollX, a.scrollView.scrollY)
+                remember(a, d)
             }
             a.currentDocument = index
             EditorLoad.update(a, true)
@@ -26,10 +25,17 @@ object EditorDocs {
         }
     }
 
+    /** Zaznaczenie i przewinięcie pola zapisane w karcie [d]. */
+    fun remember(a: CodeActivity, d: Document) {
+        d.setSelection(a.textEditor.selectionStart, a.textEditor.selectionEnd)
+        val (x, y) = a.textEditor.scrollState()
+        d.setScrollPosition(x, y)
+    }
+
     /** Numery linii: w trybie rysowanym (pole updateLineCount) odświeża Gutter, inaczej przelicza szerokość przy zmianie liczby cyfr. */
     @JvmStatic fun lineCount(a: CodeActivity) {
         if (a.updateLineCount) { Gutter.refresh(a); return }
-        val n = a.textEditor.lineCount
+        val n = (a.textEditor as? ObservableEditText ?: return).lineCount
         if (a.previousLineCount.toString().length != n.toString().length) a.editorHorizontalLayout?.requestLayout()
         a.previousLineCount = n
     }

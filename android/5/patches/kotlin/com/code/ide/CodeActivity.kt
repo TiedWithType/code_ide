@@ -15,7 +15,6 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
-import com.code.ide.editor.ObservableEditText
 import com.code.ide.editor.ObservableScrollView
 import com.code.ide.document.Document
 import com.code.ide.fs.tasks.RetryListing
@@ -29,7 +28,7 @@ class CodeActivity : Activity() {
     interface Action { fun execute() }
 
     // Widoki (EditorController.create)
-    lateinit var textEditor: ObservableEditText
+    lateinit var textEditor: CodeField
     lateinit var scrollView: ObservableScrollView
     lateinit var lineNumbers: TextView
     lateinit var lineDivider: View
@@ -121,7 +120,7 @@ class CodeActivity : Activity() {
     }
 
     /** Edytor dla com.code.ide (null przed onCreate). */
-    fun compatEditor(): ObservableEditText? = if (::textEditor.isInitialized) textEditor else null
+    fun compatEditor(): CodeField? = if (::textEditor.isInitialized) textEditor else null
     fun compatAutomaticEdit(): Boolean = autoTextChange
     val emmetSyntaxName: String get() = compatDocument()?.getSyntaxName(this) ?: "text"
     val emmetIndent: String get() = tabCharacter

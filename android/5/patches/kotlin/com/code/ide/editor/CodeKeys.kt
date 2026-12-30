@@ -11,7 +11,7 @@ class CodeKeys(private val v: CodeView) {
     /** Kolumna (piksele), do której wracają strzałki góra/dół; -1 = z bieżącego miejsca. */
     private var goal = -1f
 
-    fun up(code: Int, e: KeyEvent) = v.editable && typing.onKeyUp(v, v.text, code, e)
+    fun up(code: Int, e: KeyEvent) = v.writable && typing.onKeyUp(v, v.text, code, e)
 
     fun down(code: Int, e: KeyEvent): Boolean {
         val ctrl = e.isCtrlPressed; val shift = e.isShiftPressed
@@ -37,7 +37,7 @@ class CodeKeys(private val v: CodeView) {
             KeyEvent.KEYCODE_Z -> return v.command(if (shift) android.R.id.redo else android.R.id.undo)
             KeyEvent.KEYCODE_Y -> return v.command(android.R.id.redo)
         }
-        if (!v.editable) return false
+        if (!v.writable) return false
         if (code == KeyEvent.KEYCODE_TAB && !ctrl && !shift) { v.type("\t"); return true }
         v.begin()
         try { return typing.onKeyDown(v, v.text, code, e) } finally { v.end() }
@@ -59,7 +59,7 @@ class CodeKeys(private val v: CodeView) {
     }
 
     /** Następny albo poprzedni znak widziany przez człowieka (emoji i litera ze znakiem łączonym to jeden). */
-    private fun step(o: Int, forward: Boolean): Int {
+    fun step(o: Int, forward: Boolean): Int {
         val t = v.text; val n = v.lineOf(o); val from = v.start(n); val to = v.lineEnd(n)
         if (forward && o >= to) return minOf(o + 1, t.length)
         if (!forward && o <= from) return maxOf(o - 1, 0)
@@ -69,7 +69,7 @@ class CodeKeys(private val v: CodeView) {
         return if (r < 0) o + (if (forward) 1 else -1) else a + r
     }
 
-    private fun word(o: Int, forward: Boolean): Int {
+    fun word(o: Int, forward: Boolean): Int {
         val r = Chars.Reader(v.text); val end = r.length; var i = o
         if (forward) {
             while (i < end && r[i].isWhitespace()) i++

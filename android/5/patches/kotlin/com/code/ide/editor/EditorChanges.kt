@@ -28,11 +28,12 @@ object EditorChanges {
             val edits = step()
             if (edits.isEmpty()) return EditorDocs.save(a)
             a.autoTextChange = true
-            try { for ((start, end, text) in edits) e.text.replace(start, end, text) } finally { a.autoTextChange = false }
-            e.setSelection(d.getSelectionStart())
+            try { e.replay(edits, d.getSelectionStart()) } finally { a.autoTextChange = false }
+            (e as? CodeView)?.synced(d)
         } catch (x: Exception) {
             a.autoTextChange = true
             try { e.setText(d.getTextSequence()) } finally { a.autoTextChange = false }
+            (e as? CodeView)?.synced(d)
             try { e.setSelection(d.getSelectionStart()) } catch (_: Exception) {}
         }
         EditorDocs.save(a)
@@ -45,7 +46,9 @@ object EditorChanges {
             val d = a.compatDocument() as? Document ?: return
             val was = d.changed()
             a.problems.changed(start, before, count)
-            if (!a.autoTextChange) d.textChanged(s, start, before, count)
+            val view = a.textEditor as? CodeView
+            if (!a.autoTextChange) { if (view != null) d.textChanged(start, view.removed, view.added) else d.textChanged(s, start, before, count) }
+            view?.synced(d)
             a.syntaxHighlight(minOf(EditorHighlight.of(a).start, start), start + maxOf(before, count), true)
             EditorDocs.undoRedo(a)
             EditorDocs.lineCount(a)

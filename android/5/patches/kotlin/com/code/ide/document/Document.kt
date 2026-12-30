@@ -152,8 +152,11 @@ class Document private constructor() : Serializable {
     /** Treść karty nie przetrwała zapisu stanu (zob. [PieceTable.lost]). */
     internal fun textLost(): Boolean = text.lost
 
-    @Throws(Exception::class)
-    fun save(context: Context, unused: Boolean) {
+    /** Zapis obecnej treści: tekst zmieniony po wywołaniu nie trafia do pliku, więc [run] może działać w innym wątku. */
+    fun saving(): () -> Unit { val now = text.frozen(); return { write(now) } }
+
+    @Synchronized
+    private fun write(text: CharSequence) {
         val target = File(mFile!!.localPath!!)
         val charset = DocumentIo.charsetName(encodingJavaName!!)
         val breaks = lineBreak ?: LineBreaks.of(target, charset) ?: LineBreaks.LINUX
@@ -179,6 +182,8 @@ class Document private constructor() : Serializable {
 
     /** Plik wymiany tekstu tej karty po ostatnim zapisie stanu (AUD-B: sprzątanie nieużywanych). */
     internal fun spillFile(): String? = text.spillFile()
+    internal fun spillPending() = text.spillPending()
+    internal fun spillNow() = text.spillNow()
 
     fun setText(value: CharSequence) {
         text = PieceTable.of(value)
@@ -403,8 +408,11 @@ class Document private constructor() : Serializable {
         mTokenMarker = mode?.getTokenMarker(context)
     }
 
-    /** Reguły składni w miejscu [offset] pola [text] (ta sama treść co dokument) – słowa kluczowe do podpowiedzi. */
-    fun rulesAt(offset: Int, text: CharSequence, context: Context): ParserRuleSet? = try {
+    /** Składnia karty dla [com.code.ide.editor.CodeView]; dobrana tak jak przy kolorowaniu pola. */
+    fun tokenMarker(context: Context): TokenMarker? { updateTokenMarker(context); return mTokenMarker }
+
+    /** Reguły składni w miejscu [offset] pola [text] (ta sama treść co dokument; [known] = kontekst na początku linii znany edytorowi) – słowa kluczowe do podpowiedzi. */
+    fun rulesAt(offset: Int, text: CharSequence, context: Context, known: ((Int) -> TokenMarker.LineContext?)? = null): ParserRuleSet? = try {
         if (mTokenMarker == null) updateTokenMarker(context)   // kolorowanie wyłączone
         mTokenMarker?.let { marker ->
             var from = offset
@@ -412,7 +420,7 @@ class Document private constructor() : Serializable {
             var to = offset
             while (to < text.length && text[to] != '\n') to++
             val index = lineIndex?.takeIf { it.textLength() == text.length }
-            val state = if (from == 0 || index == null) null else baseToken?.get(index.lineForOffset(from))
+            val state = if (from > 0 && known != null) known(from) else if (from == 0 || index == null) null else baseToken?.get(index.lineForOffset(from))
             Words.rulesAt(marker, state, Segment().also { it.set(text, from, to - from) }, offset - from)
         }
     } catch (e: Exception) { null } catch (e: StackOverflowError) { null }

@@ -1,22 +1,27 @@
 package com.code.ide.editor
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RenderNode
+import android.graphics.Typeface
+import android.os.Bundle
+import android.text.InputType
 import android.text.Selection
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.StaticLayout
 import android.text.TextPaint
+import android.text.TextWatcher
 import android.text.style.ForegroundColorSpan
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.text.InputType
+import android.util.TypedValue
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedTextRequest
@@ -25,26 +30,34 @@ import android.view.inputmethod.InputMethodManager
 import com.code.ide.compat.Chars
 import com.code.ide.compat.LineIndex
 import com.code.ide.document.Document
+import com.code.ide.syntax.TokenMarker
 import com.code.ide.textops.TabWidth
+import com.code.ide.textops.TagRename
+import com.code.ide.theme.Theme
+import com.code.ide.tools.Problem
+import com.code.ide.util.Prefs
 
 /**
- * CODEVIEW (prototyp wersji 5, etap 2 – pisanie): edytor, który układa i rysuje tylko widoczne linie, więc koszt nie zależy od rozmiaru pliku.
+ * CODEVIEW: edytor, który układa i rysuje tylko widoczne linie, więc koszt nie zależy od rozmiaru pliku.
  * Pozycja przewinięcia to [Long] – widok nie ma wysokości tekstu, więc nie obowiązuje go limit 16,7 mln pikseli.
  * Linia do [LONG] znaków = własny StaticLayout (tabulatory, bidi, zawijanie na słowach) z pamięcią ostatnich; dłuższa = siatka kolumn:
  * rysowane są same widoczne znaki, zawijanie co stałą liczbę kolumn (tabulator i znak szeroki zajmują jedną). Narysowana linia zostaje
  * w RenderNode, więc przewijanie tylko ją przesuwa. Kolory liczy w tle [LineColors].
  * Tekst zmienia się tylko przez [CodeText]: klawiatura ekranowa ([CodeInput]), sprzętowa ([CodeKeys]), schowek i kod aplikacji idą tą samą drogą.
  */
-class CodeView(c: Context) : View(c) {
+class CodeView(c: Context) : View(c), CodeField {
     /** Podkreślenie falą zakresu tekstu. */
     class Mark(@JvmField val start: Int, @JvmField val end: Int, @JvmField val color: Int)
     val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFC0CAF5.toInt() }
     private val numbers = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.RIGHT; color = 0xFF737AA2.toInt() }
     private val bar = Paint().apply { color = 0x80808080.toInt() }
 
-    var text = CodeText("", this, this); private set
+    /** Tekst; w kodzie dostępny jako [text]. */
+    var body = CodeText("", this); private set
+    override fun getText() = body
     var index: LineIndex = LineIndex.of(""); private set
     var wrap = false; private set
+    override fun isWrapped() = wrap
     private var rows: LineRows? = null
     private var lh = 1; private var ascent = 0; private var cw = 1f
     private var gutter = 0; private var cols = 80
@@ -53,12 +66,12 @@ class CodeView(c: Context) : View(c) {
     private var widest = 0
     val selStart: Int get() = Selection.getSelectionStart(text).coerceAtLeast(0)
     val selEnd: Int get() = Selection.getSelectionEnd(text).coerceAtLeast(0)
-    var editable = true
-    /** Historia cofania; dostaje każdą zmianę. */
-    var document: Document? = null
+    var writable = true; private set
+    /** Cofnij (false) i ponów (true) z menu, klawiatury i skrótów. */
+    var history: ((Boolean) -> Unit)? = null
     /** Po zmianie tekstu albo zaznaczenia. */
     var changed: Runnable? = null
-    var inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+    private var typing = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
     private val fill = Paint()
     var selectionColor = 0x553D59A1
     var caretColor = 0xFFC0CAF5.toInt()
@@ -66,7 +79,7 @@ class CodeView(c: Context) : View(c) {
 
     var colors: LineColors? = null; private set
     /** Szerokość tabulatora w znakach. */
-    var tabSize = 2
+    override var tabSize = 2
         set(v) { if (field != v) { field = v; reset() } }
     var marks: List<Mark> = emptyList()
         set(v) { field = v; invalidate() }
@@ -82,6 +95,23 @@ class CodeView(c: Context) : View(c) {
     }
 
     fun setTextSizePx(px: Float) { paint.textSize = px; numbers.textSize = px * 0.8f; metrics(); reset() }
+    override fun setTextSize(unit: Int, size: Float) {
+        val px = TypedValue.applyDimension(unit, size, resources.displayMetrics)
+        if (px != paint.textSize) { val n = lineAt(top); setTextSizePx(px); scrollToLine(n) }
+    }
+    override fun getTypeface(): Typeface? = paint.typeface
+    override fun setTypeface(tf: Typeface?) {
+        for (p in arrayOf(paint, numbers)) { p.typeface = tf; p.flags = p.flags or Paint.SUBPIXEL_TEXT_FLAG }
+        val n = lineAt(top); metrics(); reset(); scrollToLine(n)
+    }
+    override fun setTextColor(color: Int) {
+        paint.color = color; numbers.color = color; caretColor = color; lineColor = color and 0xFFFFFF or 0x14000000
+        laid.clear(); invalidate()
+    }
+    fun tint(accent: Int) { selectionColor = accent and 0xFFFFFF or 0x55000000; touch.tint(accent) }
+    /** Numery linii obok tekstu. */
+    var numbered = true
+        set(v) { if (field != v) { field = v; val n = lineAt(top); reset(); scrollToLine(n) } }
 
     private fun metrics() {
         val m = paint.fontMetricsInt
@@ -89,16 +119,42 @@ class CodeView(c: Context) : View(c) {
     }
 
     /** Nowy tekst; [painter] musi mieć ten sam tekst i indeks. */
-    fun setContent(t: CharSequence, i: LineIndex, painter: LineColors?) {
-        colors?.stop()
+    private fun setContent(t: CharSequence, i: LineIndex) {
+        colors?.stop(); colors = null; painted = null
         batch++
-        text = CodeText(t, painter ?: this, this); index = i; count = lines(); top = 0; left = 0; marks = emptyList(); colors = painter
+        body = CodeText(t, this); index = i; count = lines(); top = 0; left = 0; wanted = null; marks = emptyList(); pair = null; mirror = -1; scripts.reset()
         Selection.setSelection(text, 0)
         reset()
-        painter?.start()
         batch--
         sent.fill(0); restartInput()
     }
+
+    /** Karta i wersja jej treści, które pokazuje pole: powrót na ekran nie wczytuje tekstu od nowa. */
+    private var shown: Document? = null
+    private var version = 0L
+    fun synced(d: Document) { shown = d; version = d.textVersion() }
+    fun shows(d: Document) = shown === d && version == d.textVersion()
+
+    override fun setText(text: CharSequence) {
+        val was = body.length
+        before(body, 0, was, text.length)
+        shown = null
+        setContent(text, LineIndex.of(text))
+        told(0, was, text.length)
+        flush()
+    }
+
+    private var painted: Any? = null
+    /** Kolory z trybu [marker] według [theme]; null = bez kolorów. Do policzenia nowych zostają poprzednie. */
+    fun colorize(marker: TokenMarker?, theme: Theme?) {
+        if (marker == null || theme == null) { if (colors != null) { colors?.stop(); colors = null; painted = null; laid.clear(); invalidate() }; return }
+        val key = marker to theme
+        if (colors != null && painted == key) return
+        colors?.stop(); painted = key
+        colors = LineColors(marker, body, index, { theme.getStyleForToken(it)?.getForeground() }) { a, b -> post { recolored(a, b) } }.also { it.start() }
+        shownFrom = -1; invalidate()
+    }
+    fun contextAt(o: Int) = colors?.context(lineOf(o))
 
     fun setWrap(on: Boolean) { val n = lineAt(top); wrap = on; left = 0; reset(); scrollToLine(n) }
 
@@ -114,7 +170,7 @@ class CodeView(c: Context) : View(c) {
         invalidate()
     }
 
-    private fun gutterWidth() = ((lines().toString().length.coerceAtLeast(2) + 1) * cw).toInt()
+    private fun gutterWidth() = if (!numbered) 0 else ((lines().toString().length.coerceAtLeast(2) + 1) * cw).toInt()
 
     /** Linie na ekranie: po końcowym znaku nowej linii jest jeszcze pusta, której indeks nie ma. */
     fun lines() = index.count() + if (text.isNotEmpty() && index.start(index.count() - 1) + index.length(index.count() - 1) < text.length) 1 else 0
@@ -127,13 +183,28 @@ class CodeView(c: Context) : View(c) {
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
         if (w != ow) { val n = if (ow > 0) lineAt(top) else 0; reset(); if (n > 0) scrollToLine(n) }
-        if (isFocused && h < oh) reveal(selEnd)   // wysunięta klawiatura nie zasłania kursora
+        wanted?.let { restoreScroll(it[0], it[1]) }
+        // wysunięta klawiatura nie zasłania kursora, który był widoczny (także pod zamykanym oknem wyszukiwania)
+        if (h < oh && at(selEnd).let { rowTop(it.line) + it.row.toLong() * lh } in top - lh..top + oh) reveal(selEnd)
     }
 
     private fun rowTop(line: Int): Long = (rows?.before(line) ?: line.toLong()) * lh
     private fun lineAt(y: Long): Int = (y / lh).let { r -> rows?.lineAt(r) ?: r.toInt() }.coerceIn(0, lines() - 1)
     private fun total(): Long = (rows?.total() ?: lines().toLong()) * lh
     private fun maxTop() = maxOf(0L, total() - height + lh)
+
+    /** Przewinięcie, które czeka na wymiary pola. */
+    private var wanted: IntArray? = null
+    /** Piksele (przy zawijaniu od góry linii, bez zawijania od lewej) i pierwsza linia jako liczba ujemna: dodatnia to piksele dawnego edytora. */
+    override fun scrollState() = wanted ?: lineAt(top).let { intArrayOf(if (wrap) (top - rowTop(it)).toInt() else left, -1 - it) }
+    override fun restoreScroll(x: Int, y: Int) {
+        if (width == 0 || height == 0) { wanted = intArrayOf(x, y); return }
+        wanted = null
+        if (y > 0) { reveal(selEnd); return }
+        val n = if (y == 0) 0 else (-1 - y).coerceAtMost(lines() - 1)
+        if (wrap) top = (rowTop(n) + x.coerceIn(0, rowsOf(n) * lh)).coerceIn(0, maxTop()) else { top = rowTop(n).coerceIn(0, maxTop()); left = maxOf(0, x) }
+        invalidate()
+    }
 
     fun scrollToLine(n: Int) { top = rowTop(n.coerceIn(0, lines() - 1)).coerceIn(0, maxTop()); invalidate() }
     fun scrollBy(dx: Int, dy: Long): Boolean {
@@ -143,6 +214,8 @@ class CodeView(c: Context) : View(c) {
         if (t == top && l == left) return false
         touch.scrolled(); invalidate(); return true
     }
+
+    fun scrollable(by: Int) = if (by < 0) top > 0 else top < maxTop()
 
     /** Nowe kolory linii [from]..[to] (z [LineColors], w wątku interfejsu). */
     fun recolored(from: Int, to: Int) { if (to >= shownFrom && from <= shownTo) invalidate() }
@@ -212,7 +285,9 @@ class CodeView(c: Context) : View(c) {
         if (height == 0) return
         for (turn in 0 until 4) {
             val p = at(o); val y = rowTop(p.line) + p.row.toLong() * lh
-            val to = (if (y < top) y - lh / 2 else if (y + lh + lh / 2 > top + height) y + lh + lh / 2 - height else top).coerceIn(0, maxTop())
+            // daleki skok (wyszukiwanie, linia, problem) pokazuje też kod przed miejscem i po nim
+            val far = turn == 0 && (y < top - height || y > top + 2L * height)
+            val to = (if (far) y - height / 3 else if (y < top) y - lh / 2 else if (y + lh + lh / 2 > top + height) y + lh + lh / 2 - height else top).coerceIn(0, maxTop())
             if (to == top) break
             top = to
             if (wrap) for (n in lineAt(top)..p.line) rowsOf(n)   // dokładne wysokości na ekranie, potem jeszcze raz
@@ -317,10 +392,15 @@ class CodeView(c: Context) : View(c) {
         val a = minOf(selStart, selEnd); val b = maxOf(selStart, selEnd)
         if (a == b) {
             val n = lineOf(a)
-            if (n !in first..last) return
-            fill.color = lineColor
-            val y = tops[n - first]
-            canvas.drawRect(0f, maxOf(0L, y).toFloat(), width.toFloat(), minOf(height.toLong(), y + (rows?.let { rowsOf(n) } ?: 1).toLong() * lh).toFloat(), fill)
+            if (n in first..last) {
+                fill.color = lineColor
+                val y = tops[n - first]
+                canvas.drawRect(0f, maxOf(0L, y).toFloat(), width.toFloat(), minOf(height.toLong(), y + rowsOf(n).toLong() * lh).toFloat(), fill)
+            }
+            pair?.let { p ->
+                fill.color = bracketColor
+                for (o in p) segments(first, last, o, o + 1, x0, false) { top, x1, x2 -> canvas.drawRect(x1, top, x2, top + lh, fill) }
+            }
         } else {
             fill.color = selectionColor
             segments(first, last, a, b, x0, true) { y, x1, x2 -> canvas.drawRect(maxOf(x1, gutter.toFloat()), y, minOf(x2, width.toFloat()), y + lh, fill) }
@@ -333,14 +413,16 @@ class CodeView(c: Context) : View(c) {
         val d = resources.displayMetrics.density
         fill.color = caretColor
         if (a in 0 until b) segments(first, last, a, b, x0, false) { y, x1, x2 -> canvas.drawRect(x1, y + lh - 1.5f * d, x2, y + lh - 0.5f * d, fill) }
-        if (!isFocused || !editable || selStart != selEnd) return
-        val n = lineOf(selEnd)
-        if (n !in first..last) return
+        if (!isFocused || !writable || selStart != selEnd) return
+        val at = mirror.takeIf { it in 0..text.length } ?: -1
+        if (lineOf(selEnd) !in first..last && (at < 0 || lineOf(at) !in first..last)) return
         val since = android.os.SystemClock.uptimeMillis() - blink
         postInvalidateDelayed(500 - since % 500)
         if (since % 1000 >= 500) return
-        spot(selEnd, point)
-        canvas.drawRect(point[0] - d * 0.75f, point[1], point[0] + d * 0.75f, point[1] + lh, fill)
+        for (o in intArrayOf(selEnd, at)) if (o >= 0 && lineOf(o) in first..last) {
+            spot(o, point)
+            canvas.drawRect(point[0] - d * 0.75f, point[1], point[0] + d * 0.75f, point[1] + lh, fill)
+        }
     }
     private val point = FloatArray(2)
     private var blink = 0L
@@ -362,13 +444,22 @@ class CodeView(c: Context) : View(c) {
             y += rowsOf(n).toLong() * lh; n++
             if (n - first == tops.size) tops = tops.copyOf(tops.size * 2)
         }
+        drawnFrom = first; drawnTo = n - 1
         under(canvas, first, n - 1, x)
         canvas.save(); canvas.clipRect(gutter, 0, width, height)
+        scripts.draw(canvas)
         for (i in first until n) if (long(i)) grid(canvas, i, x, tops[i - first]) else paint(canvas, laid(i), x, tops[i - first].toFloat())
         if (marks.isNotEmpty()) waves(canvas, first, n - 1, x)
         over(canvas, first, n - 1, x)
         canvas.restore()
-        for (i in first until n) if (tops[i - first] > -lh) canvas.drawText((i + 1).toString(), gutter - cw / 2, tops[i - first].toFloat() + ascent, numbers)
+        if (numbered) for (i in first until n) {
+            val at = tops[i - first]
+            marked[i]?.let { error ->   // całe tło numeru, także przy zawiniętych wierszach
+                fill.color = EditorProblems.color(error) and 0xFFFFFF or 0x66000000
+                canvas.drawRect(0f, at.toFloat(), gutter - 1f, minOf(height.toLong(), at + rowsOf(i).toLong() * lh).toFloat(), fill)
+            }
+            if (at > -lh) canvas.drawText((i + 1).toString(), gutter - cw / 2, at.toFloat() + ascent, numbers)
+        }
         thumb()?.let { canvas.drawRect(width - 10f, it[0], width - 2f, it[1], bar) }
         touch.draw(canvas)
         if (first != shownFrom || n - 1 != shownTo) { shownFrom = first; shownTo = n - 1; colors?.show(first, n - 1) }
@@ -441,12 +532,29 @@ class CodeView(c: Context) : View(c) {
         rows?.let { if (old == 1 && new == 1) it.set(n, guess(n)) else it.splice(n, old, new, ::guess) }
         for (i in n until n + change.new) widest = maxOf(widest, columns(i))
         val to = from + removed.length; val d = with.length - removed.length
-        if (marks.isNotEmpty()) marks = marks.mapNotNull { m -> if (m.end <= from) m else if (m.start >= to) Mark(m.start + d, m.end + d, m.color) else null }
+        if (mirror >= 0) mirror = if (to <= mirror) mirror + d else if (from < mirror) -1 else mirror
         if (gutterWidth() != gutter) { val at = lineAt(top); val y = top - rowTop(at); reset(); top = rowTop(at) + y }
         top = top.coerceIn(0, maxTop())
-        if (!replaying) document?.textChanged(from, removed, with)
         dirty = true
-        flush()
+        this.removed = removed; added = with
+        begin()
+        try { told(from, removed.length, with.length) } finally { this.removed = ""; added = ""; end() }
+    }
+
+    /** Ostatnia zmiana, gdy słuchacze ją dostają: te same napisy idą do historii cofania, bo kopia dużej wstawki to dziesiątki MB. */
+    var removed = ""; private set
+    var added = ""; private set
+    private val watchers = ArrayList<TextWatcher>()
+    override fun addTextChangedListener(w: TextWatcher) { watchers.add(w) }
+    override fun removeTextChangedListener(w: TextWatcher) { watchers.remove(w) }
+    /** Z [CodeText], przed zmianą. */
+    fun before(t: CodeText, start: Int, old: Int, new: Int) { for (w in watchers.toTypedArray()) w.beforeTextChanged(t, start, old, new) }
+    private fun told(start: Int, old: Int, new: Int) {
+        scripts.reset()
+        val all = watchers.toTypedArray(); val t = body
+        for (w in all) w.onTextChanged(t, start, old, new)
+        for (w in all) w.afterTextChanged(t)
+        access.changed(start, old, new)
     }
 
     private var batch = 0
@@ -473,6 +581,7 @@ class CodeView(c: Context) : View(c) {
             if (dirty) touch.typed() else touch.moved()
             if (moved && follow) reveal(e)
         }
+        if (moved || dirty) pair = if (s == e) bracket(s) else null
         invalidate()
         val imm = imm()
         val a = BaseInputConnection.getComposingSpanStart(text); val b = BaseInputConnection.getComposingSpanEnd(text)
@@ -485,6 +594,87 @@ class CodeView(c: Context) : View(c) {
             dirty = false
             changed?.run()
         }
+        if (moved) {
+            EditorAssist.selection(this)
+            TagRename.moved(this)
+            listener?.selectionChanged(s, e)
+            access.selected()
+        }
+    }
+
+    /** Nawias przed kursorem i jego para. */
+    private var pair: IntArray? = null
+    private var bracketColor = 0x40FFFFFF
+    override fun setBracketSpanColor(color: Int) { bracketColor = color }
+    private fun bracket(at: Int): IntArray? {
+        if (at <= 0 || at > text.length) return null
+        val i = BRACKETS.indexOf(text[at - 1])
+        if (i < 0) return null
+        val t = Chars.Reader(body); val own = BRACKETS[i]; val other = BRACKETS[i xor 1]; val step = if (i and 1 == 0) 1 else -1
+        var depth = 1; var j = at - 1 + step
+        while (j in 0 until t.length && Math.abs(j - at) < PAIR) {
+            val c = t[j]
+            if (c == own) depth++ else if (c == other && --depth == 0) return intArrayOf(at - 1, j)
+            j += step
+        }
+        return null
+    }
+
+    /** Drugi kursor (w nazwie tagu do pary) albo -1. */
+    private var mirror = -1
+    override fun setMirrorCaret(offset: Int) { if (offset != mirror) { mirror = offset; blink = android.os.SystemClock.uptimeMillis(); invalidate() } }
+
+    // --- pole edytora aplikacji ----------------------------------------------------------------------------------
+
+    private var listener: TextSelectionListener? = null
+    override fun setTextSelectionListener(l: TextSelectionListener?) { listener = l }
+    override fun length() = body.length
+    override fun getSelectionStart() = selStart
+    override fun getSelectionEnd() = selEnd
+    override fun setSelection(at: Int) = select(at, at)
+    override fun setSelection(start: Int, end: Int) = select(start, end)
+    override fun selectAll() = select(0, text.length, false)
+    override fun beginBatchEdit() = begin()
+    override fun endBatchEdit() = end()
+    override fun onTextContextMenuItem(id: Int) = command(id)
+    override fun getInputType() = typing
+    override fun setInputType(type: Int) { if (typing != type) { typing = type; restartInput() } }
+    override fun isEditable() = writable
+    override fun setEditable(e: Boolean) { if (writable != e) { writable = e; restartInput(); invalidate() } }
+    override fun setArrowKeyPressed(p: Boolean) {}
+    override fun requestReflow() {}
+    override fun lineIndex() = index
+    override val scripts = ScriptLinks(this)
+    private val access = CodeAccess(this)
+
+    override fun caretLine(): IntRange? {
+        if (height == 0) return null
+        val at = IntArray(2); getLocationOnScreen(at); spot(selEnd, point)
+        val y = at[1] + point[1].toInt()
+        return y..y + lh
+    }
+
+    private var drawnFrom = 0; private var drawnTo = -1
+    override fun areas(start: Int, end: Int, use: (Float, Float, Float, Float) -> Unit) {
+        if (drawnTo < drawnFrom || drawnTo >= lines() || end > text.length) return
+        segments(drawnFrom, drawnTo, start, end, (gutter + PAD - left).toFloat(), false) { y, x1, x2 -> use(x1, y, x2, y + lh) }
+    }
+
+    /** Linia → błąd (true) albo ostrzeżenie (false). */
+    private var marked: Map<Int, Boolean> = emptyMap()
+    override fun showProblems(list: List<Problem>) {
+        marks = list.sortedBy { it.error }.map { Mark(it.start, it.end, EditorProblems.color(it.error)) }   // ostrzeżenia pod błędami
+        marked = HashMap<Int, Boolean>().apply { for (p in list) if (p.start <= text.length) lineOf(p.start).let { put(it, p.error || get(it) == true) } }
+    }
+
+    override fun replay(steps: List<Step>, caret: Int) {
+        begin()
+        try {
+            BaseInputConnection.removeComposingSpans(text)
+            for ((a, b, s) in steps) text.replace(a, b, s)
+            select(caret, caret, false)
+        } finally { end() }
+        reveal(selEnd); restartInput()
     }
     private var follow = true
 
@@ -500,21 +690,6 @@ class CodeView(c: Context) : View(c) {
         begin()
         try { BaseInputConnection.removeComposingSpans(text); text.replace(a, b, s); Selection.setSelection(text, a + s.length) } finally { end() }
         reveal(selEnd)
-    }
-
-    private var replaying = false
-    private fun replay(steps: (Document) -> List<Triple<Int, Int, String>>): Boolean {
-        val d = document ?: return false
-        begin(); replaying = true
-        try {
-            BaseInputConnection.removeComposingSpans(text)
-            val edits = steps(d)
-            if (edits.isEmpty()) return true
-            for ((a, b, s) in edits) text.replace(a, b, s)
-            Selection.setSelection(text, d.getSelectionStart().coerceIn(0, text.length))
-        } finally { replaying = false; end() }
-        reveal(selEnd); restartInput()
-        return true
     }
 
     // --- schowek i polecenia ---
@@ -537,7 +712,7 @@ class CodeView(c: Context) : View(c) {
     private fun paste(): Boolean {
         val clip = if (clipboard().hasPrimaryClip()) clipboard().primaryClip else null
         val s = if (clip != null) (0 until clip.itemCount).joinToString("\n") { clip.getItemAt(it).coerceToText(context) } else kept ?: return false
-        type(s.replace("\r\n", "\n").replace('\r', '\n'))
+        type(EditorAssist.pasted(this, s.replace("\r\n", "\n").replace('\r', '\n')).toString())
         return true
     }
 
@@ -546,10 +721,9 @@ class CodeView(c: Context) : View(c) {
         when (id) {
             android.R.id.selectAll -> select(0, text.length, false)
             android.R.id.copy -> return copy()
-            android.R.id.cut -> return editable && copy().also { if (it) type("") }
-            android.R.id.paste, android.R.id.pasteAsPlainText -> return editable && paste()
-            android.R.id.undo -> return editable && replay { d -> d.undo().map { Triple(it.getStart(), it.getStart() + it.getNewText().length, it.getOldText()) } }
-            android.R.id.redo -> return editable && replay { d -> d.redo().map { Triple(it.getStart(), it.getStart() + it.getOldText().length, it.getNewText()) } }
+            android.R.id.cut -> return writable && copy().also { if (it) type("") }
+            android.R.id.paste, android.R.id.pasteAsPlainText -> return writable && paste()
+            android.R.id.undo, android.R.id.redo -> if (writable) history?.invoke(id == android.R.id.redo)
             else -> return false
         }
         return true
@@ -558,24 +732,29 @@ class CodeView(c: Context) : View(c) {
     // --- klawiatura i dotyk --------------------------------------------------------------------------------------
 
     private val touch = CodeTouch(this)
-    private val keys = CodeKeys(this)
+    val keys = CodeKeys(this)
     init { isFocusable = true; isFocusableInTouchMode = true; defaultFocusHighlightEnabled = false; importantForAutofill = IMPORTANT_FOR_AUTOFILL_NO }
 
     private fun imm() = context.getSystemService(InputMethodManager::class.java)
     private fun restartInput() { monitor = null; if (isFocused) imm().restartInput(this) }
-    fun keyboard() { if (editable) imm().showSoftInput(this, 0) }
+    fun keyboard() { if (writable) imm().showSoftInput(this, 0) }
 
-    override fun onCheckIsTextEditor() = editable
+    override fun onCheckIsTextEditor() = writable
     override fun onCreateInputConnection(info: EditorInfo): InputConnection? {
-        if (!editable) return null
-        info.inputType = inputType
+        if (!writable) return null
+        if (Prefs.of(context).getBoolean("rawKeys", false)) {
+            info.inputType = 0x20001
+            info.imeOptions = 0x50000000
+            return EditorAssist.wrap(this, RawKeys(this))
+        }
+        info.inputType = typing
         info.imeOptions = EditorInfo.IME_ACTION_NONE or EditorInfo.IME_FLAG_NO_ENTER_ACTION or EditorInfo.IME_FLAG_NO_EXTRACT_UI or EditorInfo.IME_FLAG_NO_FULLSCREEN
         val a = minOf(selStart, selEnd); val b = maxOf(selStart, selEnd)
         info.initialSelStart = a; info.initialSelEnd = b
         val from = maxOf(0, a - 2048); val to = minOf(text.length, b + 2048)
         if (to - from < 65_536) info.setInitialSurroundingSubText(text.substring(from, to), from)
         sent[0] = selStart; sent[1] = selEnd; sent[2] = BaseInputConnection.getComposingSpanStart(text); sent[3] = BaseInputConnection.getComposingSpanEnd(text)
-        return CodeInput(this)
+        return EditorAssist.wrap(this, CodeInput(this))
     }
 
     override fun onFocusChanged(on: Boolean, direction: Int, from: android.graphics.Rect?) {
@@ -589,11 +768,18 @@ class CodeView(c: Context) : View(c) {
     override fun onKeyUp(code: Int, e: KeyEvent) = keys.up(code, e) || super.onKeyUp(code, e)
     override fun onKeyMultiple(code: Int, n: Int, e: KeyEvent): Boolean {
         @Suppress("DEPRECATION") val s = e.characters
-        if (!editable || code != KeyEvent.KEYCODE_UNKNOWN || s.isNullOrEmpty()) return super.onKeyMultiple(code, n, e)
+        if (!writable || code != KeyEvent.KEYCODE_UNKNOWN || s.isNullOrEmpty()) return super.onKeyMultiple(code, n, e)
         type(s); return true
     }
 
-    override fun onTouchEvent(e: MotionEvent) = touch.event(e)
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+        if (!scripts.tapped(e)) return touch.event(e)
+        touch.event(MotionEvent.obtain(e).apply { action = MotionEvent.ACTION_CANCEL })
+        return true
+    }
+    override fun getAccessibilityClassName(): CharSequence = "android.widget.EditText"
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) { super.onInitializeAccessibilityNodeInfo(info); access.describe(info) }
+    override fun performAccessibilityAction(action: Int, args: Bundle?) = access.perform(action, args) || super.performAccessibilityAction(action, args)
     override fun onGenericMotionEvent(e: MotionEvent): Boolean {
         if (e.actionMasked != MotionEvent.ACTION_SCROLL) return super.onGenericMotionEvent(e)
         return scrollBy((e.getAxisValue(MotionEvent.AXIS_HSCROLL) * 3 * lh).toInt(), (-e.getAxisValue(MotionEvent.AXIS_VSCROLL) * 3 * lh).toLong())
@@ -606,7 +792,12 @@ class CodeView(c: Context) : View(c) {
         private const val KEEP = 400
         private const val PAD = 6
         private const val CLIP = 250_000
+        /** Jak daleko szukać pary nawiasu. */
+        private const val PAIR = 100_000
+        private const val BRACKETS = "{}[]()"
         /** Zaznaczenie za duże dla schowka systemu. */
         private var kept: String? = null
     }
 }
+
+val CodeView.text: CodeText get() = body

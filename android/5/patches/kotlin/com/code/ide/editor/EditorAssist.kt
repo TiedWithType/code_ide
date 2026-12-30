@@ -23,7 +23,6 @@ import android.view.ViewTreeObserver
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputConnectionWrapper
-import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
@@ -70,7 +69,7 @@ import com.code.ide.ui.Ui
  * Bloki, Emmet, słowa i nazwy z typów to jeden pasek przesuwany w bok (kolejność: [Words.merge]), a parametry stoją nad nim.
  * Tab zatwierdza zaznaczoną podpowiedź, strzałki góra/dół wybierają, Esc zamyka, [open] otwiera na żądanie.
  */
-class EditorAssist private constructor(private val activity: Activity, private val editor: EditText) : TextWatcher {
+class EditorAssist private constructor(private val activity: Activity, private val editor: CodeField) : TextWatcher {
     private val handler = com.code.ide.ui.Ui.main
     private var generation = 0
     private var busy = false
@@ -129,7 +128,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
     /** [force]: na żądanie (skrót klawiszy) – także bez wpisanych znaków i po zamknięciu listy dla tego słowa. */
     private fun request(force: Boolean = false) {
         if (closed || activity.isFinishing) return
-        if (!editor.hasFocus()) { hide(); return }
+        if (!editor.view.hasFocus()) { hide(); return }
         val cursor = editor.selectionStart
         if (cursor != editor.selectionEnd || cursor < 0 || cursor == 0 && !force || editor.length() > MAX_TEXT) { hide(); return }
         val text = editor.text
@@ -250,7 +249,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
         if (!words && !keys || !force && !Words.wordChar(text[cursor - 1], true)) return null
         val doc = host(editor)?.compatDocument() ?: return null
         if (doc.textLength() != text.length) return null
-        val rules = doc.rulesAt(cursor, text, activity)
+        val rules = doc.rulesAt(cursor, text, activity, (editor as? CodeView)?.let { v -> { o: Int -> v.contextAt(o) } })
         val dash = rules != null && '-' in rules.getNoWordSep()
         val start = Words.start(text, cursor, dash)
         if (start < 0 || !force && cursor - start < Words.MIN_PREFIX) return null
@@ -439,10 +438,10 @@ class EditorAssist private constructor(private val activity: Activity, private v
     }
 
     private fun restartInput() =
-        (activity.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.restartInput(editor)
+        (activity.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.restartInput(editor.view)
 
     private fun hide() {
-        if (popup != null) editor.viewTreeObserver.removeOnGlobalLayoutListener(follow)
+        if (popup != null) editor.view.viewTreeObserver.removeOnGlobalLayoutListener(follow)
         popup?.dismiss()
         popup = null
         anchor = -1
@@ -482,7 +481,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
         }
         AppUi.applyFont(card)
         val frame = Rect()
-        editor.getWindowVisibleDisplayFrame(frame)
+        editor.view.getWindowVisibleDisplayFrame(frame)
         val width = minOf(frame.width() - dp(16), dp(560))
         limit = bottomLimit(frame); screen = frame.width()
         shown = list
@@ -495,7 +494,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
         val x = frame.left + (frame.width() - width) / 2
         val room = card.measuredHeight + dp(8)
         // pasek nie zasłania wiersza z kursorem: gdy pod nim brakuje miejsca, stoi nad nim
-        val caret = caretLine()
+        val caret = editor.caretLine()
         val y = maxOf(frame.top, (if (caret != null && caret.last > limit - room && caret.first - room > frame.top) minOf(caret.first, limit) else limit) - room)
         anchor = cursor
         popup?.let { open ->
@@ -530,8 +529,8 @@ class EditorAssist private constructor(private val activity: Activity, private v
         }
         popup = window
         try {
-            window.showAtLocation(editor, Gravity.TOP or Gravity.START, x, y)
-            editor.viewTreeObserver.run { removeOnGlobalLayoutListener(follow); addOnGlobalLayoutListener(follow) }
+            window.showAtLocation(editor.view, Gravity.TOP or Gravity.START, x, y)
+            editor.view.viewTreeObserver.run { removeOnGlobalLayoutListener(follow); addOnGlobalLayoutListener(follow) }
         } catch (e: RuntimeException) {
             popup = null
             anchor = -1
@@ -541,7 +540,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
     /** Lista trzyma się klawiatury: zamknięcie klawiatury albo obrót ekranu ją chowa, inna wysokość klawiatury przesuwa. */
     private fun followKeyboard() {
         val open = popup ?: return
-        val frame = Rect().also(editor::getWindowVisibleDisplayFrame)
+        val frame = Rect().also(editor.view::getWindowVisibleDisplayFrame)
         val now = bottomLimit(frame)
         if (now == limit && frame.width() == screen) return
         if (frame.width() != screen || now - limit > dp(KEYBOARD)) {
@@ -630,16 +629,6 @@ class EditorAssist private constructor(private val activity: Activity, private v
         setOnClickListener { signOff = s.at; generation++; if (shown.isEmpty()) hide() else request() }
     }
 
-    /** Góra i dół wiersza z kursorem na ekranie; null, gdy tekst nie jest jeszcze ułożony. */
-    private fun caretLine(): IntRange? {
-        val layout = editor.layout ?: return null
-        val at = IntArray(2)
-        editor.getLocationOnScreen(at)
-        val line = layout.getLineForOffset(maxOf(editor.selectionStart, 0))
-        val top = at[1] + editor.totalPaddingTop - editor.scrollY
-        return top + layout.getLineTop(line)..top + layout.getLineBottom(line)
-    }
-
     private fun hideForSession() {
         hidden[activity] = true
         generation++
@@ -666,7 +655,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
         private val SCRIPTS = setOf("jsx", "tsx")
         /** O ile dp musi się odsłonić, żeby uznać to za zamknięcie klawiatury. */
         private const val KEYBOARD = 150
-        private val sessions = WeakHashMap<EditText, EditorAssist>()
+        private val sessions = WeakHashMap<CodeField, EditorAssist>()
         /** „Ukryj”: bez podpowiedzi do zamknięcia ekranu edytora (stały wyłącznik jest w ustawieniach snippetów). */
         private val hidden = WeakHashMap<Activity, Boolean>()
 
@@ -685,7 +674,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
             return (if (nl >= 0) t.substring(0, nl).trimEnd() + " …" else t).take(120)
         }
 
-        private fun host(editor: EditText): CodeActivity? {
+        private fun host(editor: CodeField): CodeActivity? {
             var c: Context? = editor.context
             while (c is ContextWrapper && c !is Activity) {
                 val base = c.baseContext
@@ -695,12 +684,12 @@ class EditorAssist private constructor(private val activity: Activity, private v
             return c as? CodeActivity
         }
 
-        internal fun automatic(editor: EditText) = try { host(editor)?.compatAutomaticEdit() ?: false } catch (e: Exception) { false }
-        internal fun syntax(editor: EditText): String = try { host(editor)?.emmetSyntaxName ?: "text" } catch (e: Exception) { "text" }
-        internal fun indent(editor: EditText): String = try { host(editor)?.emmetIndent ?: "    " } catch (e: Exception) { "    " }
+        internal fun automatic(editor: CodeField) = try { host(editor)?.compatAutomaticEdit() ?: false } catch (e: Exception) { false }
+        internal fun syntax(editor: CodeField): String = try { host(editor)?.emmetSyntaxName ?: "text" } catch (e: Exception) { "text" }
+        internal fun indent(editor: CodeField): String = try { host(editor)?.emmetIndent ?: "    " } catch (e: Exception) { "    " }
 
         @JvmStatic
-        fun apply(editor: EditText, edit: PairRules.Edit?): Boolean {
+        fun apply(editor: CodeField, edit: PairRules.Edit?): Boolean {
             if (edit == null) return false
             editor.beginBatchEdit()
             try {
@@ -712,7 +701,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
             return true
         }
 
-        private fun delete(editor: EditText): Boolean =
+        private fun delete(editor: CodeField): Boolean =
             EmmetSnippets.enabled(editor.context, "pairs") && editor.selectionStart == editor.selectionEnd &&
                 apply(editor, PairRules.backspace(editor.text, editor.selectionStart))
 
@@ -726,7 +715,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
         }
 
         @JvmStatic
-        fun key(editor: EditText, event: KeyEvent): Boolean {
+        fun key(editor: CodeField, event: KeyEvent): Boolean {
             if (event.action != KeyEvent.ACTION_DOWN || event.isCtrlPressed || event.isAltPressed) return false
             if (event.keyCode == KeyEvent.KEYCODE_DEL) return delete(editor)
             val ch = event.unicodeChar
@@ -736,7 +725,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
 
         /** Klawisze otwartej listy: Tab zatwierdza, strzałki góra/dół wybierają, Esc zamyka; [plain] = bez Ctrl, Shift i Alt. */
         @JvmStatic
-        fun listKey(editor: EditText, code: Int, event: KeyEvent, plain: Boolean): Boolean {
+        fun listKey(editor: CodeField, code: Int, event: KeyEvent, plain: Boolean): Boolean {
             if (event.action == KeyEvent.ACTION_UP && held == code) { held = 0; return true }
             val a = sessions[editor]?.takeIf { it.popup != null && plain && (it.shown.isNotEmpty() || code == KeyEvent.KEYCODE_ESCAPE) } ?: return false
             if (event.action == KeyEvent.ACTION_UP) return code == KeyEvent.KEYCODE_TAB && event.keyCode != code && a.accept()   // głośność jako Tab
@@ -754,11 +743,11 @@ class EditorAssist private constructor(private val activity: Activity, private v
 
         /** Tab z klawiatury ekranowej: zatwierdza podpowiedź, gdy lista jest otwarta. */
         @JvmStatic
-        fun accept(editor: EditText): Boolean = sessions[editor]?.accept() == true
+        fun accept(editor: CodeField): Boolean = sessions[editor]?.accept() == true
 
         /** Skrót „Pokaż podpowiedzi”. */
         @JvmStatic
-        fun open(editor: EditText) {
+        fun open(editor: CodeField) {
             val a = sessions[editor] ?: return
             if (!LineActions.writable(editor)) return
             a.generation++
@@ -767,12 +756,12 @@ class EditorAssist private constructor(private val activity: Activity, private v
         }
 
         @JvmStatic
-        fun selection(editor: EditText) {
+        fun selection(editor: CodeField) {
             sessions[editor]?.cursorMoved()
         }
 
         @JvmStatic
-        fun start(activity: Activity, editor: EditText?) {
+        fun start(activity: Activity, editor: CodeField?) {
             stop(activity)
             if (editor == null) return
             val a = EditorAssist(activity, editor)
@@ -783,7 +772,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
         }
 
         /** Zmiana [e] jako jedno cofnięcie; kursor zostaje przy tym samym kodzie. */
-        fun change(editor: EditText, e: CodeEngine.Edit) {
+        fun change(editor: CodeField, e: CodeEngine.Edit) {
             fun moved(at: Int) = if (at >= e.end) at + e.text.length - (e.end - e.start) else minOf(at, e.start + e.text.length)
             val from = moved(editor.selectionStart); val to = moved(editor.selectionEnd)
             editor.text.replace(e.start, e.end, e.text)
@@ -803,15 +792,15 @@ class EditorAssist private constructor(private val activity: Activity, private v
         }
 
         @JvmStatic
-        fun type(editor: EditText?, text: CharSequence?): Boolean {
-            if (editor == null || text == null || text.length != 1 || !editor.isEnabled ||
+        fun type(editor: CodeField?, text: CharSequence?): Boolean {
+            if (editor == null || text == null || text.length != 1 || !editor.view.isEnabled ||
                 !EmmetSnippets.enabled(editor.context, "pairs")) return false
             return PairRules.typeInEditor(editor, text[0], syntax(editor))
         }
 
         /** Wklejany tekst z wcięciami według ustawień; jedna linia i składnie z wcięciem jako treścią bez zmian. */
         @JvmStatic
-        fun pasted(editor: EditText, text: CharSequence): CharSequence {
+        fun pasted(editor: CodeField, text: CharSequence): CharSequence {
             if (text.indexOf('\n') < 0) return text
             val unit = indent(editor)
             if (!Indents.converts(syntax(editor), unit)) return text
@@ -821,7 +810,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
         }
 
         @JvmStatic
-        fun wrap(editor: EditText, target: InputConnection?): InputConnection? {
+        fun wrap(editor: CodeField, target: InputConnection?): InputConnection? {
             if (target == null) return null
             return object : InputConnectionWrapper(target, false) {
                 override fun commitText(text: CharSequence?, cursor: Int): Boolean {

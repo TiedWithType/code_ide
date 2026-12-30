@@ -1,6 +1,6 @@
 package com.code.ide.textops
 
-import android.widget.EditText
+import com.code.ide.editor.*
 import java.util.Locale
 import com.code.ide.editor.EditorAssist
 
@@ -122,7 +122,7 @@ object PairRules {
 
     /** Okno tekstu wokół kursora (≤ 32 Ki znaków w każdą stronę) i zastosowanie edycji. */
     @JvmStatic
-    fun typeInEditor(editor: EditText?, c: Char, syntax: String?): Boolean {
+    fun typeInEditor(editor: CodeField?, c: Char, syntax: String?): Boolean {
         if (editor == null) return false
         val s = editor.selectionStart
         val e = editor.selectionEnd

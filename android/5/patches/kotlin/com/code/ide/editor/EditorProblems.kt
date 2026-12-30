@@ -63,7 +63,7 @@ class EditorProblems(private val a: CodeActivity) {
 
     /** Zmiana tekstu pola; wołane w trakcie zmiany, więc widoki odświeża dopiero [schedule]. */
     fun changed(start: Int, before: Int, after: Int) {
-        if (list.isNotEmpty()) list = Problem.shift(list, start, before, after)
+        if (list.isNotEmpty()) { list = Problem.shift(list, start, before, after); a.textEditor.showProblems(list) }
         schedule(TYPE_DELAY)
     }
 
@@ -156,7 +156,7 @@ class EditorProblems(private val a: CodeActivity) {
     private fun show(new: List<Problem>) {
         val was = list
         list = new
-        if (was.isNotEmpty() || new.isNotEmpty()) { a.textEditor.invalidate(); Gutter.refresh(a) }
+        if (was.isNotEmpty() || new.isNotEmpty()) { a.textEditor.showProblems(new); Gutter.refresh(a) }
         updateBar()
     }
 
@@ -168,7 +168,7 @@ class EditorProblems(private val a: CodeActivity) {
     /** Faliste podkreślenia widocznych wierszy; [canvas] jak w onDraw pola. */
     fun draw(canvas: Canvas) {
         if (list.isEmpty()) return
-        val editor = a.textEditor
+        val editor = a.textEditor as? ObservableEditText ?: return
         val layout = editor.layout ?: return
         val clip = canvas.clipBounds
         val top = editor.extendedPaddingTop; val left = editor.compoundPaddingLeft

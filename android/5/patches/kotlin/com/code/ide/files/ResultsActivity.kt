@@ -1,5 +1,6 @@
 package com.code.ide.files
 
+import com.code.ide.editor.*
 import android.content.Intent
 import android.graphics.Typeface
 import android.os.Bundle

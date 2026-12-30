@@ -19,7 +19,7 @@ import com.code.ide.compat.PieceTableEditable
 import com.code.ide.compat.PieceTableFactory
 import com.code.ide.document.Document
 import com.code.ide.editor.CodeView
-import com.code.ide.editor.LineColors
+import com.code.ide.editor.text
 import com.code.ide.syntax.ModeProvider
 import com.code.ide.theme.Theme
 import java.io.File
@@ -96,25 +96,35 @@ class ProtoActivity : Activity() {
         return out.build()
     }
 
-    private fun painter(v: CodeView, text: CharSequence, index: LineIndex): LineColors {
-        if (ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(this)
-        val theme = Theme.app(this)
-        return LineColors(ModeProvider.instance.getMode("javascript")!!.getTokenMarker(this)!!, text, index,
-            { theme.getStyleForToken(it)?.getForeground() }) { a, b -> ui { colored = System.nanoTime(); v.recolored(a, b) } }
-    }
-    @Volatile private var colored = 0L
 
     private var shown: CodeView? = null
+    private var doc: Document? = null
 
     private fun show(text: CharSequence, index: LineIndex, wrap: Boolean): CodeView {
         val v = CodeView(this)
         v.paint.typeface = Typeface.MONOSPACE
         v.setTextSizePx(14 * resources.displayMetrics.scaledDensity)
         v.tabSize = 4
-        v.setContent(text, index, painter(v, text, index)); v.setWrap(wrap)
+        val d = Document(this).apply { setText(text) }; doc = d
+        v.setWrap(wrap); v.setText(text)
+        if (ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(this)
+        v.colorize(ModeProvider.instance.getMode("javascript")!!.getTokenMarker(this), Theme.app(this))
         val at = index.start(if (index.count() > 5) 5 else 0)
-        v.marks = listOf(CodeView.Mark(at + 8, at + 60, 0xFFF7768E.toInt()))
-        v.document = Document(this).apply { setText(text) }
+        v.showProblems(listOf(com.code.ide.tools.Problem(minOf(at + 8, text.length), minOf(at + 60, text.length), true, "", null)))
+        var own = false
+        v.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) { if (!own) d.textChanged(a, v.removed, v.added) }
+        })
+        v.history = { again ->
+            if (if (again) d.canRedo() else d.canUndo()) {
+                own = true
+                v.replay(if (again) d.redo().map { Triple(it.getStart(), it.getStart() + it.getOldText().length, it.getNewText()) }
+                    else d.undo().map { Triple(it.getStart(), it.getStart() + it.getNewText().length, it.getOldText()) }, d.getSelectionStart())
+                own = false
+            }
+        }
         shown = v
         box.removeAllViews(); box.addView(v)
         return v
@@ -188,9 +198,7 @@ class ProtoActivity : Activity() {
             ui { v.scrollToLine(last / 3) }; Thread.sleep(200)
         }
         if (last > 0 || wrap) { scroll(v, 40, 180, "wolno"); scroll(v, 400, 180, "szybko"); scroll(v, -400, 120, "w górę") }
-        val jump = System.nanoTime(); ui { v.scrollToLine(last) }
-        while (System.nanoTime() - maxOf(colored, jump) < 3_000_000_000L) Thread.sleep(50)
-        say("  kolory po skoku na koniec gotowe po ${ms(maxOf(0, colored - jump))}; pamięć ${heap()}")
+        ui { v.scrollToLine(last) }
         // pisanie w środku pliku
         val edit = ArrayList<Long>(); val line = ArrayList<Long>(); val draw = ArrayList<Long>()
         var at = main<Int> { it(v.index.start(last / 2) + minOf(4, v.index.length(last / 2))) }
@@ -199,9 +207,8 @@ class ProtoActivity : Activity() {
             frame { val a = System.nanoTime(); v.text.replace(at, at, s); (if (s == "x") edit else line) += System.nanoTime() - a; v.scrollToLine(v.index.lineForOffset(at)) }
             draw += v.drawNs; at++
         }
-        colored = 0; val e0 = System.nanoTime(); ui { v.text.replace(at, at, "\"") }
-        while (colored == 0L && System.nanoTime() - e0 < 5_000_000_000L) Thread.sleep(5)
-        say("  znak w środku p95 ${ms(edit.p(.95))}, nowa linia p95 ${ms(line.p(.95))}, rysowanie p95 ${ms(draw.p(.95))}, kolory ${if (colored == 0L) "bez zmian" else "po " + ms(colored - e0)}")
+        ui { v.text.replace(at, at, "\"") }
+        say("  znak w środku p95 ${ms(edit.p(.95))}, nowa linia p95 ${ms(line.p(.95))}, rysowanie p95 ${ms(draw.p(.95))}")
     }
 
     private fun old(mb: Int) {
@@ -235,7 +242,7 @@ class ProtoActivity : Activity() {
         fun case(name: String, text: String, a: Int, b: Int, want: String, f: (CodeView, android.view.inputmethod.InputConnection) -> Unit) {
             val got = main<String> { end ->
                 val v = show(text, LineIndex.of(text), true); v.requestFocus(); v.select(a, b)
-                box.post { val ic = v.onCreateInputConnection(android.view.inputmethod.EditorInfo())!!; f(v, ic); val s = state(v); v.command(android.R.id.undo).let { while (v.document!!.canUndo()) v.command(android.R.id.undo) }
+                box.post { val ic = v.onCreateInputConnection(android.view.inputmethod.EditorInfo())!!; f(v, ic); val s = state(v); v.command(android.R.id.undo).let { while (doc!!.canUndo()) v.command(android.R.id.undo) }
                     end(if (v.text.toString() != text) "$s; po cofnięciu ${v.text}" else s) }
             }
             ok(name, got, want)
@@ -272,6 +279,7 @@ class ProtoActivity : Activity() {
         say("polecenia: ${count - bad} z $count dobrze")
 
         // losowo: te same zmiany na widoku i na StringBuilder, z zawijaniem i bez, także linia dłuższa niż LONG
+        getSharedPreferences(com.code.ide.emmet.EmmetSnippets.PREFS, 0).edit().putBoolean("pairs", false).commit()   // model nie domyka par
         val rnd = java.util.Random(5); val parts = listOf("a", "żó ", "\n", "\n\n", "\t", "👍", "{", "\"x\"", "długie słowo ")
         for (wrap in listOf(false, true)) {
             val m = StringBuilder((0 until 400).joinToString("") { parts[rnd.nextInt(parts.size)] } + "\n" + "ab ".repeat(1500) + "\nkoniec")
@@ -284,7 +292,7 @@ class ProtoActivity : Activity() {
                     val how = rnd.nextInt(4)
                     when (how) { 0 -> v.text.replace(a, b, s); 1 -> { c.setSelection(a, b); c.commitText(s, 1) }; 2 -> { v.select(b, a); v.type(s) }; else -> { c.setSelection(a, b); c.setComposingText(s, 1); c.finishComposingText() } }
                     m.replace(a, b, s)
-                    if (v.text.toString() != m.toString()) fail = "tekst, krok $step/$i sposób $how [$a,$b)"
+                    if (v.text.toString() != m.toString()) fail = "tekst, krok $step/$i sposób $how [$a,$b) „$s”"
                     else if (dump(v.index) != dump(LineIndex.of(m.toString()))) fail = "indeks, krok $step/$i"
                     else { // punkt na ekranie wskazuje z powrotem ten sam znak (poza środkiem emoji)
                         val o = rnd.nextInt(m.length + 1); v.reveal(o); val p = FloatArray(2); v.spot(o, p)
@@ -295,7 +303,8 @@ class ProtoActivity : Activity() {
                 } }
                 if (fail != null) break
             }
-            val undone = main<String> { end -> while (v.document!!.canUndo()) v.command(android.R.id.undo); end(v.text.toString()) }
+            val undone = main<String> { end -> while (doc!!.canUndo()) v.command(android.R.id.undo); end(v.text.toString()) }
+            if (fail != null) bad++
             say("losowe zmiany${if (wrap) ", zawijanie" else ""}: ${fail ?: "600 zgodnych"}; cofanie do 100 kroków zgodne z indeksem: ${main<Boolean> { it(dump(v.index) == dump(LineIndex.of(undone))) }}")
         }
         // całe 10 MB: czas głównego wątku na każde polecenie

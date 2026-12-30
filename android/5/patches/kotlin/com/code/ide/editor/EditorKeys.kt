@@ -7,7 +7,6 @@ import android.content.SharedPreferences
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.View
-import android.widget.EditText
 import com.code.ide.document.Document
 import com.code.ide.settings.Shortcut
 import com.code.ide.ui.AppUi
@@ -48,11 +47,11 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
     }
 
     private fun handle(v: View, keyCode: Int, e: KeyEvent): Boolean {
-        val field = v as? EditText ?: return false
+        val field = v as? CodeField ?: return false
         if (field !== editor) return false
         if (keyCode == KeyEvent.KEYCODE_SHIFT_LEFT || keyCode == KeyEvent.KEYCODE_SHIFT_RIGHT) shiftHeld = e.action == KeyEvent.ACTION_DOWN
         if (EditorAssist.key(field, e)) return true
-        if (EmmetFields.key(field, keyCode, e)) return true
+        if (EmmetFields.key(field.view, keyCode, e)) return true
         if (prefs.getBoolean("volumeUpAsCtrl", false) && keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
             if (e.action == KeyEvent.ACTION_DOWN) volumeCtrl = true
             if (e.action == KeyEvent.ACTION_UP) volumeCtrl = false
@@ -215,12 +214,12 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
          * Z trzymanym modyfikatorem idzie jako zdarzenie klawisza, czyli zwykły skrót.
          */
         @JvmStatic
-        fun tabText(editor: EditText): Boolean {
+        fun tabText(editor: CodeField): Boolean {
             val meta = tabMeta(volumeCtrl, shiftHeld)
             if (meta == 0) return false
             val now = SystemClock.uptimeMillis()
             for (action in intArrayOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP))
-                editor.dispatchKeyEvent(KeyEvent(now, now, action, KeyEvent.KEYCODE_TAB, 0, meta))
+                editor.view.dispatchKeyEvent(KeyEvent(now, now, action, KeyEvent.KEYCODE_TAB, 0, meta))
             return true
         }
 

@@ -712,11 +712,30 @@ fun longLines() {
     check("C3: po wyczyszczeniu kontekstów od nowa", reads >= full)
 }
 
+/** Plik wymiany dużej karty pisany w tle w czasie edycji: stan zawsze ma treść z chwili zapisu stanu. */
+private fun spillWhileTyping() {
+    val dir = java.nio.file.Files.createTempDirectory("spill").toFile(); val was = PieceTable.spillDir
+    PieceTable.spillDir = dir
+    try {
+        val t = PieceTable.of("linia tekstu\n".repeat(120_000))
+        fun saved(): String { val b = java.io.ByteArrayOutputStream(); java.io.ObjectOutputStream(b).use { it.writeObject(t) }; return java.io.ObjectInputStream(b.toByteArray().inputStream()).use { it.readObject() }.toString() }
+        check("duża zmieniona karta czeka na zapis w tle", t.spillPending())
+        t.spillNow()
+        check("po zapisie w tle nic nie czeka", !t.spillPending())
+        eq("stan z pliku zapisanego w tle", saved() == t.toString(), true)
+        val spilling = Thread { repeat(6) { t.spillNow() } }.apply { start() }
+        var n = 0
+        while (spilling.isAlive || n < 50) { t.replace(n * 7, n * 7 + 1, "x$n"); n++; if (n % 40 == 0) eq("stan w trakcie zapisu w tle", saved() == t.toString(), true); Thread.sleep(1) }
+        eq("stan po zapisie w tle", saved() == t.toString(), true)
+    } finally { PieceTable.spillDir = was; dir.deleteRecursively() }
+}
+
 fun largeFiles() {
     fun refused(n: Long) = try { LargeFileGuard.check(null, n); false } catch (e: LargeFileGuard.TooBigException) { true }
-    check("1 MB przyjęty", !refused(1L shl 20))
-    check("ponad 1 MiB odrzucony", refused((1L shl 20) + 1))
-    check("limit w komunikacie ≤ 1 MiB", LargeFileGuard.maxFileSize() in 1..(1L shl 20))
+    check("10 MB przyjęty", !refused(10L shl 20))
+    check("ponad 32 MiB odrzucony", refused((32L shl 20) + 1))
+    check("limit w komunikacie ≤ 32 MiB", LargeFileGuard.maxFileSize() in 1..(32L shl 20))
+    spillWhileTyping()
     buf3()
 }
 

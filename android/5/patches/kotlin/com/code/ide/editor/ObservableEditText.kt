@@ -27,7 +27,7 @@ fun interface TextSelectionListener { fun selectionChanged(start: Int, end: Int)
  * Pole edytora: para nawiasów przy kursorze, kolumna przy strzałkach góra/dół, szybki pomiar bez zawijania
  * (szerokość z najdłuższej linii), tryb „surowe klawisze” (bez podpowiedzi IME) i asystent pisania (EditorAssist).
  */
-open class ObservableEditText : EditText {
+open class ObservableEditText : EditText, CodeField {
     constructor(c: Context) : super(c)
     constructor(c: Context, a: AttributeSet?) : super(c, a)
     constructor(c: Context, a: AttributeSet?, s: Int) : super(c, a, s)
@@ -50,7 +50,7 @@ open class ObservableEditText : EditText {
     private var blinkStart = 0L
     private var mirrorDrawable: android.graphics.drawable.Drawable? = null
 
-    fun setMirrorCaret(offset: Int) {
+    override fun setMirrorCaret(offset: Int) {
         if (offset == mirrorCaret) return
         mirrorCaret = offset
         blinkStart = android.os.SystemClock.uptimeMillis()
@@ -101,7 +101,7 @@ open class ObservableEditText : EditText {
     }
 
     /** null tylko w konstruktorze TextView. */
-    val scripts: ScriptLinks? = ScriptLinks(this)
+    override val scripts: ScriptLinks? = ScriptLinks(this)
 
     override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
         if (scripts?.tapped(e) != true) return super.onTouchEvent(e)
@@ -121,14 +121,14 @@ open class ObservableEditText : EditText {
         }
     }
 
-    fun isEditable() = editable
-    fun setEditable(e: Boolean) { editable = e }
-    fun isWrapped() = wrapped
+    override fun isEditable() = editable
+    override fun setEditable(e: Boolean) { editable = e }
+    override fun isWrapped() = wrapped
     fun setWrapped(w: Boolean) { wrapped = w }
-    fun setArrowKeyPressed(p: Boolean) { arrowKeyPressed = p }
-    fun setTextSelectionListener(l: TextSelectionListener?) { selectionListener = l }
+    override fun setArrowKeyPressed(p: Boolean) { arrowKeyPressed = p }
+    override fun setTextSelectionListener(l: TextSelectionListener?) { selectionListener = l }
 
-    fun setBracketSpanColor(color: Int) {
+    override fun setBracketSpanColor(color: Int) {
         openBracket = BackgroundColorSpan(color)
         closeBracket = BackgroundColorSpan(color)
     }
@@ -136,10 +136,10 @@ open class ObservableEditText : EditText {
     /** Numer wiersza ekranu dla przesunięcia (0 bez układu). */
     fun getLineNumber(offset: Int): Int = layout?.getLineForOffset(offset) ?: 0
 
-    fun requestReflow() = TabWidth.reflow(this)
+    override fun requestReflow() = TabWidth.reflow(this)
 
     /** Szerokość tabulatora w znakach („Wcięcia i zapis”). Układ tekstu odświeża [requestReflow] wywołującego. */
-    var tabSize = Indents.size(Prefs.of(context))
+    override var tabSize = Indents.size(Prefs.of(context))
         set(size) { if (field != size) { field = size; retab() } }
     private var tabbed = false
 
@@ -149,8 +149,47 @@ open class ObservableEditText : EditText {
     override fun setTypeface(tf: android.graphics.Typeface?) { super.setTypeface(tf); retab() }
     override fun setTextSize(unit: Int, size: Float) { super.setTextSize(unit, size); retab() }
 
-    fun setSelectionNoHack(start: Int, end: Int) {
-        try { setSelection(start, end) } catch (_: Exception) {}
+    override fun caretLine(): IntRange? {
+        val l = layout ?: return null
+        val at = IntArray(2)
+        getLocationOnScreen(at)
+        val line = l.getLineForOffset(maxOf(selectionStart, 0)); val top = at[1] + totalPaddingTop - scrollY
+        return top + l.getLineTop(line)..top + l.getLineBottom(line)
+    }
+
+    override fun areas(start: Int, end: Int, use: (Float, Float, Float, Float) -> Unit) {
+        val l = layout ?: return
+        if (end > l.text.length) return
+        val left = compoundPaddingLeft; val top = extendedPaddingTop
+        for (row in l.getLineForOffset(start)..l.getLineForOffset(end)) {
+            val from = maxOf(start, l.getLineStart(row)); val to = minOf(end, l.getLineEnd(row))
+            if (from >= to) continue
+            val x = if (to == l.getLineEnd(row)) l.getLineRight(row) else l.getPrimaryHorizontal(to)
+            use(l.getPrimaryHorizontal(from) + left, (l.getLineTop(row) + top).toFloat(), x + left, (l.getLineBottom(row) + top).toFloat())
+        }
+    }
+
+    override fun showProblems(list: List<com.code.ide.tools.Problem>) = invalidate()
+
+    override fun replay(steps: List<Step>, caret: Int) {
+        for ((a, b, s) in steps) text.replace(a, b, s)
+        setSelection(caret)
+    }
+
+    private val scroll get() = (context as com.code.ide.CodeActivity).scrollView
+    override fun scrollState() = intArrayOf(scroll.scrollX, scroll.scrollY)
+
+    /** Przed pierwszym rysowaniem po ułożeniu tekstu. */
+    override fun restoreScroll(x: Int, y: Int) {
+        val s = scroll
+        if (x == 0 && y == 0) { s.scrollTo(0, 0); return }
+        s.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                if (s.viewTreeObserver.isAlive) s.viewTreeObserver.removeOnPreDrawListener(this)
+                s.scrollTo(x, y)
+                return true
+            }
+        })
     }
 
     override fun setWidth(pixels: Int) { if (pixels != 0) super.setWidth(pixels) }
@@ -175,15 +214,6 @@ open class ObservableEditText : EditText {
         return EditorAssist.wrap(this, ic)
     }
 
-    /** Bez IME: Backspace jako zdarzenie klawisza (DEL), żeby działał w każdej klawiaturze. */
-    private class RawKeys(v: View) : BaseInputConnection(v, false) {
-        override fun deleteSurroundingText(before: Int, after: Int): Boolean =
-            if (before == 1 && after == 0)
-                super.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DEL)) &&
-                    super.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DEL))
-            else super.deleteSurroundingText(before, after)
-    }
-
     /** Pomiar bez onMeasure EditText dla układu bez zawijania (FastHorizontalScrollView). */
     fun fastMeasure(w: Int, h: Int) = onMeasure(w, h)
 
@@ -204,7 +234,7 @@ open class ObservableEditText : EditText {
     private var lineIdxText: CharSequence? = null
 
     /** Indeks linii bieżącej treści pola (przyrostowy; pełna budowa tylko po setText lub niezgodności długości). */
-    fun lineIndex(): LineIndex {
+    override fun lineIndex(): LineIndex {
         val t: CharSequence = text
         var i = lineIdx
         if (i == null || lineIdxText !== t || i.textLength() != t.length) {
@@ -317,4 +347,13 @@ open class ObservableEditText : EditText {
         const val A11Y_MAX = 64 * 1024
         val BRACKETS = charArrayOf('{', '[', '(', '}', ']', ')')
     }
+}
+
+/** Bez IME: Backspace jako zdarzenie klawisza (DEL), żeby działał w każdej klawiaturze. */
+class RawKeys(v: View) : BaseInputConnection(v, false) {
+    override fun deleteSurroundingText(before: Int, after: Int): Boolean =
+        if (before == 1 && after == 0)
+            super.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DEL)) &&
+                super.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DEL))
+        else super.deleteSurroundingText(before, after)
 }

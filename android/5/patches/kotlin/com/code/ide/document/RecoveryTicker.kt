@@ -3,13 +3,13 @@ package com.code.ide.document
 import android.app.Activity
 import android.text.Editable
 import android.text.TextWatcher
-import android.widget.EditText
+import com.code.ide.editor.*
 import java.util.WeakHashMap
 
 /** Co 15 s zapisuje punkt kontrolny sesji, jeśli tekst się zmienił. */
 class RecoveryTicker private constructor(
     private val activity: Activity,
-    private val editor: EditText,
+    private val editor: CodeField,
     private val save: Runnable,
 ) : TextWatcher, Runnable {
     private val handler = com.code.ide.ui.Ui.main
@@ -33,7 +33,7 @@ class RecoveryTicker private constructor(
         private val active = WeakHashMap<Activity, RecoveryTicker>()
 
         @JvmStatic
-        fun start(activity: Activity, editor: EditText?, save: Runnable) {
+        fun start(activity: Activity, editor: CodeField?, save: Runnable) {
             stop(activity)
             if (editor == null) return
             val ticker = RecoveryTicker(activity, editor, save)

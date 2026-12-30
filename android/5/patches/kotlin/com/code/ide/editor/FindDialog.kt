@@ -90,12 +90,11 @@ object FindDialog {
         }
         fun find() {
             val q = accepted() ?: return
-            val text = e.text
-            val from = SearchReplace.startFor(text, e.selectionStart, e.selectionEnd, q, icase.isChecked, regex.isChecked, false)
-            val hit = SearchReplace.locate(text, q, from, icase.isChecked, regex.isChecked, false, true)
-            if (hit == null) { query.error = AppUi.text(a, "generic_not_found"); return }
-            finish(a, dialog)
-            select(a, hit)
+            val from = SearchReplace.startFor(e.text, e.selectionStart, e.selectionEnd, q, icase.isChecked, regex.isChecked, false)
+            seek(a, q, from, icase.isChecked, regex.isChecked) { hit ->
+                if (!dialog.isShowing) return@seek
+                if (hit == null) query.error = AppUi.text(a, "generic_not_found") else { finish(a, dialog); select(a, hit) }
+            }
         }
         fun replace() {
             val q = accepted() ?: return
@@ -173,10 +172,21 @@ object FindDialog {
         if (q.isEmpty()) { show(a); return }
         val e = a.textEditor
         val regex = p.getBoolean(REGEX, true)
-        val hit = if (!SearchReplace.valid(q, regex)) null
-            else SearchReplace.locate(e.text, q, e.selectionEnd, p.getBoolean(CASE, false), regex, false, true)
-        if (hit == null) { Notice.show(a.applicationContext, AppUi.text(a, "generic_not_found")); return }
-        select(a, hit)
+        fun done(hit: IntArray?) = if (hit == null) Notice.show(a.applicationContext, AppUi.text(a, "generic_not_found")) else select(a, hit)
+        if (SearchReplace.valid(q, regex)) seek(a, q, e.selectionEnd, p.getBoolean(CASE, false), regex) { done(it) } else done(null)
+    }
+
+    private var turn = 0
+    /** Trafienie od [from] z zawijaniem: w dużym tekście w tle; nowsze szukanie, zmiana tekstu albo karty porzuca wynik. */
+    private fun seek(a: CodeActivity, q: String, from: Int, icase: Boolean, regex: Boolean, done: (IntArray?) -> Unit) {
+        val run = ++turn
+        val d = a.compatDocument()
+        if (d == null || a.textEditor.length() < EditorLoad.LARGE) return done(SearchReplace.locate(a.textEditor.text, q, from, icase, regex, false, true))
+        val at = d.textVersion(); val text = d.getTextSequence()
+        Thread({
+            val hit = try { SearchReplace.locate(text, q, from, icase, regex, false, true) } catch (t: Throwable) { AppLog.w("CodeIDE", "find", t); null }
+            Ui.main.post { if (run == turn && !a.isFinishing && a.compatDocument() === d && d.textVersion() == at) done(hit) }
+        }, "find").start()
     }
 
     /** Kursor na początku trafienia. */

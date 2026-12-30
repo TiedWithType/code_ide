@@ -40,9 +40,9 @@ import java.io.File
  */
 object EditCommands {
     private fun editor(a: CodeActivity) = a.textEditor
-    private fun lo(e: EditText) = minOf(e.selectionStart, e.selectionEnd)
-    private fun hi(e: EditText) = maxOf(e.selectionStart, e.selectionEnd)
-    private fun hasLineBreak(e: EditText, lo: Int, hi: Int) = hi > lo && e.text.subSequence(lo, hi).indexOf('\n') >= 0
+    private fun lo(e: CodeField) = minOf(e.selectionStart, e.selectionEnd)
+    private fun hi(e: CodeField) = maxOf(e.selectionStart, e.selectionEnd)
+    private fun hasLineBreak(e: CodeField, lo: Int, hi: Int) = hi > lo && e.text.subSequence(lo, hi).indexOf('\n') >= 0
 
     /** Tab: zaznaczenie wielolinijkowe (albo [force]) → wcięcie linii, inaczej wstawia [tab] w miejsce zaznaczenia. */
     @JvmStatic
@@ -68,10 +68,9 @@ object EditCommands {
         replaceLines(e, LineText.lineStart(e.text, lo), hi, force) { LineText.unindentBlock(it, tab) }
     }
 
-    private inline fun replaceLines(e: EditText, start: Int, end: Int, force: Boolean, change: (String) -> String) {
+    private inline fun replaceLines(e: CodeField, start: Int, end: Int, force: Boolean, change: (String) -> String) {
         val s = change(e.text.subSequence(start, end).toString())
         e.text.replace(start, end, s)
-        e.requestLayout()
         if (force) e.setSelection(start + s.length) else e.setSelection(start, start + s.length)
     }
 
@@ -122,7 +121,8 @@ object EditCommands {
     @JvmStatic
     fun gotoLineDialog(a: CodeActivity) {
         val e = editor(a)
-        val lines = lineAt(e.text, e.text.length)
+        val all = (a.compatDocument() as? Document)?.getTextSequence() ?: e.text   // bez blokady przy każdym znaku
+        val lines = lineAt(all, all.length)
         val input = EditText(a).apply {
             setSingleLine()
             inputType = InputType.TYPE_CLASS_NUMBER
@@ -136,7 +136,7 @@ object EditCommands {
             else {
                 dialog.dismiss()
                 e.requestFocus()
-                e.setSelection(lineOffset(e.text, n))
+                e.setSelection(lineOffset(all, n))
             }
         }
     }

@@ -30,6 +30,7 @@ import com.code.ide.fs.tasks.listeners.InitializationListener
 import com.code.ide.fs.tasks.listeners.ModifiedListener
 import com.code.ide.fs.tasks.listeners.UploadListener
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Ui
 import com.code.ide.ui.CloseFileDialogUi
 import com.code.ide.document.LargeFileGuard
 import com.code.ide.document.StateIo
@@ -242,6 +243,8 @@ object FileActions {
     fun indexOfFile(a: CodeActivity, file: FSFile): Int =
         docs(a).indexOfFirst { d -> d.getFile()?.let { f -> f.localPath != null && f.localPath == file.localPath } == true }
 
+    /** Od tylu bajtów albo znaków plik czyta i zapisuje wątek w tle. */
+    private const val BIG = 1_000_000
     private const val PREFS = "file_actions"
     private const val LAST_FS = "last_file_system"
 
@@ -296,6 +299,19 @@ object FileActions {
                 return
             }
             if (file.fileSystem == null && fs !is RecentFileSystem) file.fileSystem = fs   // późniejszy zapis bez pytania
+            if (ready == null && indexOfFile(a, file) == -1 && File(file.localPath.orEmpty()).length() > BIG) {   // duży plik czyta wątek w tle
+                EditorDrawer.progress(a, true, 0, 0)
+                Thread({
+                    val d = Document(file, Encoding.utf8())
+                    val e = try { d.load(a, false); null } catch (e: Exception) { e }
+                    Ui.main.post {
+                        EditorDrawer.progress(a, false, 0, 0)
+                        if (a.isFinishing || a.isDestroyed) return@post
+                        if (e == null) { ready = d; execute() } else { AppLog.e("CodeIDE", "", e); LargeFileGuard.report(a.applicationContext, e, AppUi.text(a, "error_opening")) }
+                    }
+                }, "open").start()
+                return
+            }
             try {
                 load(file)
                 then()
@@ -304,6 +320,9 @@ object FileActions {
                 LargeFileGuard.report(a.applicationContext, e, AppUi.text(a, "error_opening"))
             }
         }
+
+        /** Karta z treścią wczytaną w tle. */
+        private var ready: Document? = null
 
         private fun load(file: FSFile) {
             RecentFileSystem.addToRecentFiles(file, a)
@@ -316,6 +335,10 @@ object FileActions {
             }
             val cur = current(a)
             val reuse = cur != null && cur.getFile() == null && !cur.changed() && cur.textLength() == 0
+            ready?.let { d ->
+                if (reuse) { list[list.indexOf(cur!!)] = d; EditorController.update(a, false) } else { list.add(d); EditorDocs.change(a, list.size - 1, true) }
+                return shown(d)
+            }
             val d = if (reuse) cur!!.also { it.setFile(file); it.resetSyntax(true) } else Document(file, Encoding.utf8())
             try {
                 d.load(a, false)
@@ -325,6 +348,10 @@ object FileActions {
             }
             if (reuse) EditorController.update(a, false)
             else { list.add(d); EditorDocs.change(a, list.size - 1, true) }
+            shown(d)
+        }
+
+        private fun shown(d: Document) {
             EditorToolbar.tabs(a)
             saveState(a)
             EditorToolbar.update(a)
@@ -371,8 +398,8 @@ object FileActions {
                 d.setFile(file)
                 tidy(a, d)
                 val saved = d.textVersion()
-                d.save(a, false)
-                UploadFileTask(a, fs, file, object : UploadListener {
+                val write = d.saving()
+                fun upload() = UploadFileTask(a, fs, file, object : UploadListener {
                     override fun progress(done: Long, total: Long) = EditorDrawer.progress(a, true, done.toInt(), total.toInt())
                     override fun uploadFailed(e: FSException?) {
                         EditorDrawer.progress(a, false, 0, 0); failed(a, AppUi.text(a, "error_save_failed"), e, AppUi.text(a, "error_save_failed_msg"))
@@ -394,10 +421,18 @@ object FileActions {
                         if (closeAfter) closeSaved(a, d)
                     }
                 }).execute()
-            } catch (e: Exception) {
-                AppLog.e("CodeIDE", "", e)
-                Notice.show(a, AppUi.text(a, "error_save_failed_msg"), AppUi.text(a, "error_save_failed"))
-            }
+                if (d.textLength() < BIG) { write(); upload(); return }
+                EditorDrawer.progress(a, true, 0, 0)
+                Thread({
+                    val e = try { write(); null } catch (e: Exception) { e }
+                    Ui.main.post { EditorDrawer.progress(a, false, 0, 0); if (e == null) upload() else unwritten(e) }
+                }, "save").start()
+            } catch (e: Exception) { unwritten(e) }
+        }
+
+        private fun unwritten(e: Exception) {
+            AppLog.e("CodeIDE", "", e)
+            Notice.show(a, AppUi.text(a, "error_save_failed_msg"), AppUi.text(a, "error_save_failed"))
         }
     }
 

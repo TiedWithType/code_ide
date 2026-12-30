@@ -30,32 +30,48 @@ class EditorHighlight private constructor(private val a: CodeActivity) : Runnabl
 
     override fun run() {
         val d = a.compatDocument() as? Document ?: return
-        if (a.mTextInfo) a.textInfo.text = d.getNumberWords()
-        val r = Rect()
-        if (a.textEditor.getLocalVisibleRect(r)) visible(d, r)
-        else {
-            // Pole jeszcze bez układu: kolorowanie zakresu teraz, widoczne linie po pierwszym układzie.
-            d.syntaxHighlight(a.textEditor, theme(), start, end, -1, -1, change, a.applicationContext)
-            val vto = a.textEditor.viewTreeObserver
-            vto.addOnGlobalLayoutListener(object : ViewTreeObserver.OnGlobalLayoutListener {
-                override fun onGlobalLayout() {
-                    a.textEditor.viewTreeObserver.removeOnGlobalLayoutListener(this)
-                    if (a.textEditor.getLocalVisibleRect(r)) visible(d, r)
-                }
-            })
+        if (a.mTextInfo) {
+            if (d.textLength() < EditorLoad.LARGE) a.textInfo.text = d.getNumberWords()
+            else {   // liczenie słów w całym dużym pliku
+                val at = d.textVersion()
+                Thread({
+                    val words = try { d.getNumberWords() } catch (_: RuntimeException) { return@Thread }   // tekst zmienił się w trakcie
+                    handler.post { if (a.compatDocument() === d && d.textVersion() == at) a.textInfo.text = words }
+                }, "words").start()
+            }
         }
+        val e = a.textEditor
+        if (e is CodeView) paint(d, e) else if (e is ObservableEditText) color(d, e)
         EditorToolbar.preview(a, d)
         start = -1
         end = -1
         change = false
     }
 
+    /** Własny edytor koloruje sam w tle; tu tylko składnia karty i motyw. */
+    fun paint(d: Document, e: CodeView) = e.colorize(if (a.syntaxHighlighting) d.tokenMarker(a.applicationContext) else null, a.currentTheme as? Theme)
+
+    private fun color(d: Document, e: ObservableEditText) {
+        val r = Rect()
+        if (e.getLocalVisibleRect(r)) visible(d, e, r)
+        else {
+            // Pole jeszcze bez układu: kolorowanie zakresu teraz, widoczne linie po pierwszym układzie.
+            d.syntaxHighlight(e, theme(), start, end, -1, -1, change, a.applicationContext)
+            val vto = e.viewTreeObserver
+            vto.addOnGlobalLayoutListener(object : ViewTreeObserver.OnGlobalLayoutListener {
+                override fun onGlobalLayout() {
+                    e.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                    if (e.getLocalVisibleRect(r)) visible(d, e, r)
+                }
+            })
+        }
+    }
+
     private fun theme() = a.currentTheme as Theme
 
     /** Linie widoczne w [r] (przy zawijaniu przeliczone z wierszy ekranu na linie tekstu) ± highlightSize. */
-    private fun visible(d: Document, r: Rect) {
+    private fun visible(d: Document, e: ObservableEditText, r: Rect) {
         try {
-            val e = a.textEditor
             var first = r.top / e.lineHeight
             var last = (r.top + e.rootView.height) / e.lineHeight
             if (a.textWrap) {

@@ -5,6 +5,7 @@ import com.code.ide.CodeActivity
 import android.os.Bundle
 import com.code.ide.document.Document
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
 import com.code.ide.editor.EditorAssist
 import com.code.ide.emmet.EmmetBridge
@@ -42,13 +43,10 @@ object EditorState {
 
     /** Obrót/zabicie procesu: zaznaczenie i przewinięcie bieżącej karty, potem lista kart do Bundle. */
     @JvmStatic fun saveInstance(a: CodeActivity, out: Bundle) {
-        (a.compatDocument() as? Document)?.let {
-            it.setSelection(a.textEditor.selectionStart, a.textEditor.selectionEnd)
-            it.setScrollPosition(a.scrollView.scrollX, a.scrollView.scrollY)
-        }
+        (a.compatDocument() as? Document)?.let { EditorDocs.remember(a, it) }
         out.putInt("currentDocument", a.currentDocument)
         // BUF3: Bundle idzie przez Binder (limit ~1 MB); duży stan zostaje tylko w tabs.dat (odtwarzany w create)
-        val size = try {
+        val size = if (a.openDocuments.sumOf { it.textLength().toLong() } > BUNDLE_MAX) Long.MAX_VALUE else try {
             val counter = object : java.io.OutputStream() {
                 var n = 0L
                 override fun write(b: Int) { n++ }
@@ -114,8 +112,18 @@ object EditorState {
         }.toSet()
     }
 
-    private fun checkpoint(a: CodeActivity) {
+    /** Duże zmienione karty najpierw zapisuje wątek w tle; [tries]: pisanie w trakcie zapisu odkłada punkt o kolejną próbę. */
+    private fun checkpoint(a: CodeActivity, tries: Int = 3) {
+        if (a.isFinishing || a.isDestroyed) return
         val d = a.compatDocument() as? Document ?: return
+        val big = a.openDocuments.filter { it is Document && it.spillPending() }
+        if (big.isNotEmpty() && tries > 0) {
+            Thread({
+                try { for (it in big) (it as Document).spillNow() } catch (e: OutOfMemoryError) { AppLog.e("CodeIDE", "checkpoint: OOM", e) }
+                Ui.main.post { checkpoint(a, tries - 1) }
+            }, "checkpoint").start()
+            return
+        }
         d.setSelection(a.textEditor.selectionStart, a.textEditor.selectionEnd)
         FileActions.saveState(a)
     }

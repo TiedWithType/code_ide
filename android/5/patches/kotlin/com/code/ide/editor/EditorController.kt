@@ -12,11 +12,13 @@ import android.view.View
 import android.view.ViewGroup
 import com.code.ide.fs.implementation.local.LocalFileSystem
 import com.code.ide.document.Document
+import com.code.ide.document.LargeFileGuard
 import com.code.ide.util.FontUtils
 import com.code.ide.ui.AppText
 import com.code.ide.ui.AppUi
 import com.code.ide.editor.ReadOnlyGuard
 import com.code.ide.storage.StorageAccess
+import android.widget.LinearLayout
 import com.code.ide.ui.Gutter
 import com.code.ide.util.Prefs
 
@@ -25,6 +27,8 @@ import com.code.ide.util.Prefs
  * i wczytanie dokumentu do pola (updateEditor). Pasek akcji systemu jest zawsze ukryty – karty i akcje są w [EditorToolbar].
  */
 object EditorController {
+    /** Ustawienie „Nowy edytor”. */
+    const val NEW = "newEditor"
 
     /** Zawijanie wierszy: edytor bezpośrednio w układzie, w miejscu przewijania w poziomie. */
     private fun unscrolled(scroll: ViewGroup, editor: View) {
@@ -34,6 +38,10 @@ object EditorController {
         row.addView(editor, android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
 
+    /** Własny edytor: z ustawień, a przy otwartej karcie ponad 1 MB zawsze, bo dawne pole układałoby ją minutami. */
+    private fun own(a: CodeActivity, p: android.content.SharedPreferences) =
+        p.getBoolean(NEW, true) || a.openDocuments.any { it.textLength() > LargeFileGuard.OLD_CAP }
+
     @Suppress("DEPRECATION", "UNCHECKED_CAST")
     @JvmStatic fun create(a: CodeActivity, state: Bundle?) {
         AppText.init(a)
@@ -42,9 +50,7 @@ object EditorController {
         val wrap = p.getBoolean("lineWrap", true)
         a.setContentView(AppUi.id(a, "main_window", "layout"))
         fun <T : View> v(name: String): T = a.findViewById(AppUi.id(a, name, "id"))
-        a.textEditor = v("textEditor")
-        if (wrap) unscrolled(v("editorHorizontalLayout"), a.textEditor)
-        a.textEditor.setWrapped(wrap)
+        val old: ObservableEditText = v("textEditor")
         a.lineNumbers = v("lineNumbers")
         a.lineNumbers.setOnLongClickListener(null)
         a.lineDivider = v("lineDivider")
@@ -62,13 +68,25 @@ object EditorController {
             a.openDocuments = (state.getSerializable("openDocuments") as? ArrayList<Document>)?.also { EditorState.recover(a, it) }
                 ?.takeIf { it.isNotEmpty() } ?: arrayListOf(Document(a.applicationContext))
         } else EditorState.load(a)
+        if (own(a, p)) {   // własny edytor sam przewija i rysuje numery linii, więc zastępuje całe przewijanie
+            val view = CodeView(a)
+            view.setWrap(wrap)
+            view.history = { again -> EditorActions.run(a, if (again) "action_redo" else "action_undo") }
+            a.keyboardLayout.addView(view, a.keyboardLayout.indexOfChild(a.scrollView), LinearLayout.LayoutParams(-1, 0, 1f))
+            a.keyboardLayout.removeView(a.scrollView)
+            a.textEditor = view
+        } else {
+            if (wrap) unscrolled(a.editorHorizontalLayout as ViewGroup, old)
+            old.setWrapped(wrap)
+            a.textEditor = old
+        }
         a.textEditor.setTextSelectionListener { start, end ->
             if (a.mTextInfo) (a.compatDocument() as? Document)?.let { a.textInfo.text = it.getNumberWords(start, end) }
             if (a.problems.count > 0) a.problems.updateBar()
         }
         a.textEditor.addTextChangedListener(EditorChanges.watcher(a))
         a.scrollView.setScrollViewListener { _, _, _, _, _ -> a.syntaxHighlight(-1, -1, false) }
-        a.textEditor.setOnKeyListener(EditorKeys(a, p))
+        a.textEditor.view.setOnKeyListener(EditorKeys(a, p))
         StorageAccess.requestNotifications(a)
         a.editorOuterLayout.viewTreeObserver.addOnGlobalLayoutListener { ExtraKeys.update(a); a.problems.updateBar() }
         EditorState.removeTempFiles(a)
@@ -95,20 +113,23 @@ object EditorController {
         ReadOnlyGuard.apply(a)
         a.mTextInfo = p.getBoolean("infoPanel", false)
         a.textInfo.visibility = if (a.mTextInfo) View.VISIBLE else View.GONE
-        // Zawijanie ustawia się przy tworzeniu pola: zmiana wymaga ponownego uruchomienia aktywności.
-        if (a.textWrap != a.textEditor.isWrapped()) {
+        // Rodzaj edytora i zawijanie w dawnym ustawia się przy tworzeniu pola: zmiana wymaga ponownego uruchomienia aktywności.
+        val e = a.textEditor
+        if (own(a, p) != e is CodeView || e !is CodeView && a.textWrap != e.isWrapped()) {
             Notice.show(a.applicationContext, AppUi.text(a, "restarting"))
             a.finish()
             a.startActivity(Intent(a.applicationContext, a.javaClass))
+        } else if (e is CodeView) {
+            e.setWrap(a.textWrap)
         } else if (a.textWrap) {
             EditorLayout.wrapWidth(a)
-        } else {
+        } else if (e is ObservableEditText) {
             a.previousLineCount = 1
             a.lineNumbers.text = "1"
-            a.textEditor.minWidth = 0
-            a.textEditor.maxWidth = Int.MAX_VALUE
-            a.textEditor.requestLayout()
-            a.textEditor.invalidate()
+            e.minWidth = 0
+            e.maxWidth = Int.MAX_VALUE
+            e.requestLayout()
+            e.invalidate()
         }
         Document.setUndoLevel(int(p.getString("undoLevel", null), 100))
         a.tabCharacter = com.code.ide.textops.Indents.unit(p)
@@ -132,11 +153,16 @@ object EditorController {
     @JvmStatic fun update(a: CodeActivity, keep: Boolean) {
         val d = a.compatDocument() as? Document ?: return
         EditorLook.spellAndFont(a)
-        a.autoTextChange = true
-        try { a.textEditor.setText(d.getTextSequence()) } finally { a.autoTextChange = false }
-        if (keep) {
+        val view = a.textEditor as? CodeView
+        val same = view?.shows(d) == true   // powrót na ekran: treść, kursor i przewinięcie są na miejscu
+        if (!same) {
+            a.autoTextChange = true
+            try { a.textEditor.setText(d.getTextSequence()) } finally { a.autoTextChange = false }
+        }
+        if (view != null) { view.synced(d); EditorHighlight.of(a).paint(d, view) }
+        if (keep && !same) {
             a.textEditor.setSelectionNoHack(d.getSelectionStart(), d.getSelectionEnd())
-            EditorLoad.restoreScroll(a, d)
+            a.textEditor.restoreScroll(d.getScrollPositionX(), d.getScrollPositionY())
         }
         EditorDocs.lineCount(a)
         EditorDocs.undoRedo(a)

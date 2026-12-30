@@ -21,6 +21,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.TextView
+import com.code.ide.editor.EditorController
 import com.code.ide.editor.EditorKeys
 import com.code.ide.editor.EditorToolbar
 import com.code.ide.help.HelpPageViewer
@@ -187,6 +188,7 @@ class Preferences : Screen() {
         switch("lines", "lineNumbers", true, "pref_line_numbers", "pref_show_line_numbers", "pref_hide_line_numbers")
         switch("code", "syntaxHighlight", true, "pref_syntax_highlighting", "pref_syntax_highlighting_active",
             "pref_syntax_highlighting_inactive")
+        switch("code", EditorController.NEW, true, "pref_new_editor", "pref_new_editor_active", "pref_new_editor_inactive")
         switch("wrap", "lineWrap", true, "pref_line_wrap", "pref_line_wrap_active", "pref_line_wrap_inactive")
         number(EditorToolbar.SHOWN, EditorToolbar.SHOWN_DEFAULT, "pref_tabs", "pref_tabs", digits = 2, icon = "outline", note = t("pref_tabs_summary"))
         header("pref_group_writing")

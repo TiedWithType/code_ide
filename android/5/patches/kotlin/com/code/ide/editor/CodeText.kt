@@ -4,15 +4,16 @@ import android.text.Selection
 import android.text.Spanned
 import com.code.ide.compat.PieceTableEditable
 
-/** CODEVIEW: tekst [CodeView]. Każda zmiana (klawiatura, schowek, kod aplikacji) i każdy ruch zaznaczenia trafia do widoku; indeks linii zmienia się razem z tekstem pod [lock]. */
-class CodeText(t: CharSequence, private val lock: Any, private val view: CodeView) : PieceTableEditable(t) {
+/** CODEVIEW: tekst [CodeView]. Każda zmiana (klawiatura, schowek, kod aplikacji) i każdy ruch zaznaczenia trafia do widoku; indeks linii zmienia się razem z tekstem pod blokadą kolorów. */
+class CodeText(t: CharSequence, private val view: CodeView) : PieceTableEditable(t) {
     private var editing = false
 
     override fun replace(start: Int, end: Int, tb: CharSequence, tbstart: Int, tbend: Int): PieceTableEditable {
         if (start == end && tbstart == tbend) return this
         val removed = substring(start, end)
         val added = tb.subSequence(tbstart, tbend).toString()
-        val change = synchronized(lock) {
+        view.before(this, start, end - start, added.length)
+        val change = synchronized(view.colors ?: view) {
             editing = true
             try { super.replace(start, end, tb, tbstart, tbend) } finally { editing = false }   // ze spanami: znacznik składanego słowa
             view.indexed(this, start, removed, added)

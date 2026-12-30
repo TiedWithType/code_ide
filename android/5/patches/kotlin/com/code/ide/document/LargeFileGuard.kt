@@ -2,6 +2,7 @@ package com.code.ide.document
 
 import com.code.ide.ui.Notice
 import android.content.Context
+import com.code.ide.util.Prefs
 import java.io.IOException
 import java.io.InputStream
 import java.io.InputStreamReader
@@ -17,8 +18,13 @@ object LargeFileGuard {
      * (szukanie, zapis) – 6× z zapasem.
      */
     internal const val FACTOR = 6
-    /** Limit 1 MiB: bufor (BUF3) zniesie więcej, ale układ TextView dużego pliku na wątku UI trwa zbyt długo (test 10 MB). */
-    internal const val HARD_CAP = 1L * 1024 * 1024
+    /** Własny edytor układa tylko widoczne wiersze, więc zwykle ogranicza go wcześniej pamięć ([FACTOR]). */
+    internal const val HARD_CAP = 32L * 1024 * 1024
+    /** Dawny edytor: układ TextView dużego pliku na wątku UI trwa zbyt długo. */
+    internal const val OLD_CAP = 1L * 1024 * 1024
+
+    private fun cap(context: Context?) =
+        if (context == null || Prefs.of(context).getBoolean(com.code.ide.editor.EditorController.NEW, true)) HARD_CAP else OLD_CAP
 
     class TooBigException(message: String) : IOException(message)
 
@@ -79,7 +85,7 @@ object LargeFileGuard {
     @JvmStatic
     @Throws(TooBigException::class)
     internal fun check(context: Context?, length: Long) {
-        if (length > HARD_CAP) throw tooBig(context, length)
+        if (length > cap(context)) throw tooBig(context, length)
         val need = FACTOR * length
         if (need > available()) {
             System.gc()
@@ -87,7 +93,7 @@ object LargeFileGuard {
         }
     }
 
-    internal fun maxFileSize(): Long = minOf(HARD_CAP, maxOf(0L, available() / FACTOR))
+    internal fun maxFileSize(context: Context? = null): Long = minOf(cap(context), maxOf(0L, available() / FACTOR))
 
     private fun available(): Long {
         val r = Runtime.getRuntime()
@@ -96,7 +102,7 @@ object LargeFileGuard {
 
     private fun tooBig(context: Context?, length: Long): TooBigException {
         val size = mb(length)
-        val max = mb(maxFileSize())
+        val max = mb(maxFileSize(context))
         val text = if (context != null) AppUi.text(context, "large_file_too_big", size, max)
         else "The file ($size) is too large for the editor (about $max can be opened)."
         return TooBigException(text)

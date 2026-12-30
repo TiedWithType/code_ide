@@ -37,7 +37,7 @@ object EditorLoad {
         val d = a.compatDocument() as? Document
         val host = a.editorOuterLayout
         host.findViewWithTag<View>(TAG)?.let { host.removeView(it) }   // poprzednie, jeszcze niewczytane
-        if (d == null || d.textLength() < LARGE || a.isFinishing) { EditorController.update(a, keep); return }
+        if (d == null || d.textLength() < LARGE || a.isFinishing || a.textEditor is CodeView) { EditorController.update(a, keep); return }
         val card = overlay(a, d.getName())
         host.addView(card, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         var started = false
@@ -53,22 +53,6 @@ object EditorLoad {
             }
         }
         card.viewTreeObserver.addOnDrawListener(listener)
-    }
-
-    /** Przewinięcie z dokumentu przed pierwszym rysowaniem po ułożeniu tekstu (wołane z updateEditor). */
-    @JvmStatic
-    fun restoreScroll(a: CodeActivity, d: Document) {
-        val scroll = a.findViewById<ScrollView>(AppUi.id(a, "scrollview", "id")) ?: return
-        val x = d.getScrollPositionX(); val y = d.getScrollPositionY()
-        if (x == 0 && y == 0) { scroll.scrollTo(0, 0); return }
-        val vto = scroll.viewTreeObserver
-        vto.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
-            override fun onPreDraw(): Boolean {
-                if (scroll.viewTreeObserver.isAlive) scroll.viewTreeObserver.removeOnPreDrawListener(this)
-                scroll.scrollTo(x, y)
-                return true
-            }
-        })
     }
 
     private fun overlay(a: CodeActivity, name: String): View {

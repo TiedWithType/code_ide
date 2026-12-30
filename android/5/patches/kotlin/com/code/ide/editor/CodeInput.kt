@@ -16,10 +16,10 @@ class CodeInput(private val v: CodeView) : BaseInputConnection(v, true) {
     override fun endBatchEdit(): Boolean { if (depth <= 0) return false; depth--; v.end(); return depth > 0 }
     override fun closeConnection() { super.closeConnection(); while (depth > 0) { depth--; v.end() }; depth = -1 }
 
-    override fun commitText(text: CharSequence?, cursor: Int): Boolean = v.editable && super.commitText(text?.toString(), cursor)
-    override fun setComposingText(text: CharSequence?, cursor: Int): Boolean = v.editable && super.setComposingText(text?.toString(), cursor)
-    override fun deleteSurroundingText(before: Int, after: Int): Boolean = v.editable && super.deleteSurroundingText(before, after)
-    override fun deleteSurroundingTextInCodePoints(before: Int, after: Int): Boolean = v.editable && super.deleteSurroundingTextInCodePoints(before, after)
+    override fun commitText(text: CharSequence?, cursor: Int): Boolean = v.writable && super.commitText(text?.toString(), cursor)
+    override fun setComposingText(text: CharSequence?, cursor: Int): Boolean = v.writable && super.setComposingText(text?.toString(), cursor)
+    override fun deleteSurroundingText(before: Int, after: Int): Boolean = v.writable && super.deleteSurroundingText(before, after)
+    override fun deleteSurroundingTextInCodePoints(before: Int, after: Int): Boolean = v.writable && super.deleteSurroundingTextInCodePoints(before, after)
 
     override fun performContextMenuAction(id: Int): Boolean = v.command(id)
 

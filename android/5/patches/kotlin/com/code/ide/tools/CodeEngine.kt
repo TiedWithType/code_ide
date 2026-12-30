@@ -1,5 +1,6 @@
 package com.code.ide.tools
 
+import com.code.ide.editor.*
 import android.app.ActivityManager
 import android.content.ComponentCallbacks2
 import android.content.Context

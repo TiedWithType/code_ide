@@ -10,6 +10,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
+import android.widget.Magnifier
 import android.widget.OverScroller
 
 /** CODEVIEW: dotyk – przewijanie, suwak, kursor, zaznaczanie słów, uchwyty i pływające menu Wytnij/Kopiuj/Wklej. */
@@ -85,7 +86,7 @@ class CodeTouch(private val v: CodeView) {
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 val was = drag
-                drag = Drag.NONE; moving = false; v.removeCallbacks(edge)
+                drag = Drag.NONE; moving = false; v.removeCallbacks(edge); lens?.dismiss(); lens = null
                 if (was == Drag.CARET) { caretUntil = now() + CARET; v.postInvalidateDelayed(CARET); if (Math.hypot((e.x - downX).toDouble(), (e.y - downY).toDouble()) < 8 * density) menu() }
                 else if (was != Drag.BAR) menu()
                 if (was == Drag.WORDS) v.keyboard()
@@ -124,6 +125,16 @@ class CodeTouch(private val v: CodeView) {
             Drag.END -> if (o > a) v.select(a, o, false)
             else -> {}
         }
+        magnify()
+    }
+
+    /** Lupa nad przeciąganym uchwytem: środek wiersza z kursorem, w poziomie palec. */
+    private var lens: Magnifier? = null
+    private fun magnify() {
+        v.spot(v.selEnd, spot)
+        val y = spot[1] + v.rowHeight / 2f
+        if (y < 0 || y > v.height) { lens?.dismiss(); lens = null; return }
+        (lens ?: Magnifier(v).also { lens = it }).show((lastX - grabX).coerceIn(v.gutterEnd.toFloat(), v.width.toFloat()), y)
     }
 
     // --- uchwyty ---
@@ -143,7 +154,7 @@ class CodeTouch(private val v: CodeView) {
         return true
     }
 
-    private fun shown(i: Int) = if (v.selStart == v.selEnd) i == 2 && v.editable && (caretUntil > now() || drag == Drag.CARET) else i < 2
+    private fun shown(i: Int) = if (v.selStart == v.selEnd) i == 2 && v.writable && (caretUntil > now() || drag == Drag.CARET) else i < 2
 
     fun draw(canvas: Canvas) {
         if (!v.isFocused) return
@@ -175,9 +186,9 @@ class CodeTouch(private val v: CodeView) {
                 menu.clear()
                 val some = v.selStart != v.selEnd
                 fun item(id: Int, text: Int, order: Int) = menu.add(0, id, order, text).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
-                if (some && v.editable) item(android.R.id.cut, android.R.string.cut, 0)
+                if (some && v.writable) item(android.R.id.cut, android.R.string.cut, 0)
                 if (some) item(android.R.id.copy, android.R.string.copy, 1)
-                if (v.editable && v.canPaste()) item(android.R.id.paste, android.R.string.paste, 2)
+                if (v.writable && v.canPaste()) item(android.R.id.paste, android.R.string.paste, 2)
                 if (v.text.isNotEmpty() && Math.abs(v.selStart - v.selEnd) < v.text.length) item(android.R.id.selectAll, android.R.string.selectAll, 3)
                 return true
             }

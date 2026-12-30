@@ -13,6 +13,7 @@ import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.EditText
+import com.code.ide.editor.*
 import org.json.JSONObject
 import java.util.Locale
 import java.util.WeakHashMap
@@ -72,7 +73,7 @@ object EmmetBridge {
     private val SCRIPT = setOf("javascript", "typescript")
 
     @JvmStatic
-    fun canExpand(editor: EditText?, syntax: String?): Boolean {
+    fun canExpand(editor: CodeField?, syntax: String?): Boolean {
         if (editor == null) return false
         val start = editor.selectionStart
         val end = editor.selectionEnd
@@ -90,7 +91,7 @@ object EmmetBridge {
     }
 
     @JvmStatic
-    fun expand(activity: Activity, editor: EditText, syntax: String?, indent: String?) {
+    fun expand(activity: Activity, editor: CodeField, syntax: String?, indent: String?) {
         if (!LineActions.writable(editor)) return
         val blocks = EmmetSnippets.blocks(activity, syntax)
         CodeBlocks.expand(editor.text, editor.selectionStart, editor.selectionEnd, blocks, indent ?: "    ", syntax)?.let {
@@ -113,7 +114,7 @@ object EmmetBridge {
      * (pamięta ostatni), potem rozwinięcie z zaznaczeniem jako tekstem (android/emmet/src/expand.ts: `wrap`).
      */
     @JvmStatic
-    fun wrap(activity: Activity, editor: EditText?, syntax: String?, indent: String?) {
+    fun wrap(activity: Activity, editor: CodeField?, syntax: String?, indent: String?) {
         if (editor == null || !LineActions.writable(editor)) return
         val s = editor.selectionStart
         val e = editor.selectionEnd
@@ -155,7 +156,7 @@ object EmmetBridge {
     /** Wstawia rozwinięcie jako jedną, odwracalną zmianę i uruchamia pola (pozycje względem [start]). */
     @JvmStatic
     @JvmOverloads
-    fun insert(activity: Activity, editor: EditText, start: Int, end: Int, text: String, fields: List<IntArray>, select: IntArray,
+    fun insert(activity: Activity, editor: CodeField, start: Int, end: Int, text: String, fields: List<IntArray>, select: IntArray,
                mirrors: List<List<IntArray>> = emptyList()) {
         editor.beginBatchEdit()
         try {
@@ -282,7 +283,7 @@ object EmmetBridge {
 
     /** Czy edytor nadal zawiera [text] od pozycji [offset]. */
     @JvmStatic
-    fun same(editor: EditText, offset: Int, text: String): Boolean {
+    fun same(editor: CodeField, offset: Int, text: String): Boolean {
         if (offset < 0) return false
         val content = editor.text
         val end = offset + text.length
@@ -443,7 +444,7 @@ object EmmetBridge {
 
     private class Request(
         val activity: Activity,
-        val editor: EditText,
+        val editor: CodeField,
         val syntax: String,
         val indent: String,
         val wrap: String? = null,

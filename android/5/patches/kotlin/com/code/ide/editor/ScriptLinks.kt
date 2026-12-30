@@ -9,7 +9,7 @@ import com.code.ide.tools.PackageScripts
 import com.code.ide.ui.Ui
 
 /** Nazwy skryptów w package.json: podświetlone i podkreślone, dotknięcie uruchamia skrypt w terminalu. Reszta wiersza służy do edycji jak dotąd. */
-class ScriptLinks(private val editor: ObservableEditText) {
+class ScriptLinks(private val editor: CodeField) {
     private var list: List<PackageScripts.Script>? = null
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var pressed: PackageScripts.Script? = null
@@ -21,23 +21,10 @@ class ScriptLinks(private val editor: ObservableEditText) {
 
     private fun list() = list ?: ((editor.context as? CodeActivity)?.let { RunAction.scripts(it, editor.text) } ?: emptyList()).also { list = it }
 
-    /** [use] dostaje prostokąt części nazwy w wierszu ekranowym (długa nazwa może się zawijać). */
-    private inline fun boxes(s: PackageScripts.Script, use: (Float, Float, Float, Float) -> Unit) {
-        val layout = editor.layout ?: return
-        if (s.end > layout.text.length) return
-        val left = editor.compoundPaddingLeft; val top = editor.extendedPaddingTop
-        for (row in layout.getLineForOffset(s.start)..layout.getLineForOffset(s.end)) {
-            val from = maxOf(s.start, layout.getLineStart(row)); val to = minOf(s.end, layout.getLineEnd(row))
-            if (from >= to) continue
-            val end = if (to == layout.getLineEnd(row)) layout.getLineRight(row) else layout.getPrimaryHorizontal(to)
-            use(layout.getPrimaryHorizontal(from) + left, (layout.getLineTop(row) + top).toFloat(), end + left, (layout.getLineBottom(row) + top).toFloat())
-        }
-    }
-
     fun draw(canvas: Canvas) {
         val color = Ui.accent(editor.context)
         val line = Ui.dp(editor.context, 1).toFloat()
-        for (s in list()) boxes(s) { l, t, r, b ->
+        for (s in list()) editor.areas(s.start, s.end) { l, t, r, b ->
             paint.color = (color and 0xFFFFFF) or 0x33000000
             canvas.drawRoundRect(l - 2 * line, t, r + 2 * line, b, 3 * line, 3 * line, paint)
             paint.color = color
@@ -46,9 +33,10 @@ class ScriptLinks(private val editor: ObservableEditText) {
     }
 
     private fun at(e: MotionEvent): PackageScripts.Script? {
-        val px = e.x + editor.scrollX; val py = e.y + editor.scrollY; val near = Ui.dp(editor.context, 6)
-        for (s in list()) boxes(s) { l, t, r, b -> if (py >= t && py < b && px >= l - near && px <= r + near) return s }
-        return null
+        val px = e.x + editor.view.scrollX; val py = e.y + editor.view.scrollY; val near = Ui.dp(editor.context, 6)
+        var found: PackageScripts.Script? = null
+        for (s in list()) editor.areas(s.start, s.end) { l, t, r, b -> if (py >= t && py < b && px >= l - near && px <= r + near) found = s }
+        return found
     }
 
     /** true – dotknięcie nazwy skryptu: pole ma dostać CANCEL zamiast przesunięcia kursora. Przytrzymanie i zaznaczanie działają jak w zwykłym tekście. */

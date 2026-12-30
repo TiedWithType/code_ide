@@ -422,6 +422,38 @@ class PieceTable : CharSequence, Serializable {
     /** Plik wymiany ostatniego zapisu stanu (null – tekst w strumieniu). */
     internal fun spillFile(): String? = spillPath
 
+    /** BUF3: strumieniowo z kawałków (bez toString() całości i bez tablicy bajtów). */
+    private fun spillTo(dir: File, text: CharSequence): File {
+        dir.mkdirs()
+        val f = File(dir, "spill_" + System.nanoTime() + "_" + System.identityHashCode(this) + ".txt")
+        val file = FileOutputStream(f)
+        java.io.BufferedWriter(java.io.OutputStreamWriter(file, Charsets.UTF_8), 65536).use { w ->
+            val buf = CharArray(8192)
+            var pos = 0
+            while (pos < text.length) {
+                val end = minOf(text.length, pos + buf.size)
+                Chars.get(text, pos, end, buf)
+                w.write(buf, 0, end - pos)
+                pos = end
+            }
+            w.flush()
+            file.fd.sync()   // stan wskazuje ten plik: ma być na dysku przed nim
+        }
+        return f
+    }
+
+    /** Duży tekst zmieniony od ostatniego zapisu stanu: zapis stanu napisałby cały plik wymiany w wątku interfejsu. */
+    internal fun spillPending(): Boolean = synchronized(this) { spillDir != null && total > SPILL_LATER && spillVersion != mutationVersion }
+
+    /** Plik wymiany z innego wątku; tekst zmieniony w trakcie zostaje do następnego razu. */
+    internal fun spillNow() {
+        val dir = spillDir ?: return
+        var at = 0L
+        val copy = synchronized(this) { at = mutationVersion; frozen() }
+        val f = try { spillTo(dir, copy) } catch (e: IOException) { return }
+        synchronized(this) { if (at == mutationVersion) { spillPath = f.absolutePath; spillVersion = at } else f.delete() }
+    }
+
     @Synchronized
     @Throws(IOException::class)
     private fun writeObject(out: ObjectOutputStream) {
@@ -434,22 +466,7 @@ class PieceTable : CharSequence, Serializable {
                     File(prev).setLastModified(System.currentTimeMillis())   // pruneSpills zostawia świeże pliki
                     prev
                 } else {
-                    dir.mkdirs()
-                    val f = File(dir, "spill_" + System.nanoTime() + "_" + System.identityHashCode(this) + ".txt")
-                    // BUF3: strumieniowo z kawałków (bez toString() całości i bez tablicy bajtów)
-                    val file = FileOutputStream(f)
-                    java.io.BufferedWriter(java.io.OutputStreamWriter(file, Charsets.UTF_8), 65536).use { w ->
-                        val buf = CharArray(8192)
-                        var pos = 0
-                        while (pos < total) {
-                            val end = minOf(total, pos + buf.size)
-                            getChars(pos, end, buf, 0)
-                            w.write(buf, 0, end - pos)
-                            pos = end
-                        }
-                        w.flush()
-                        file.fd.sync()   // stan wskazuje ten plik: ma być na dysku przed nim
-                    }
+                    val f = spillTo(dir, this)
                     spillPath = f.absolutePath
                     spillVersion = mutationVersion
                     f.absolutePath
@@ -543,6 +560,7 @@ class PieceTable : CharSequence, Serializable {
         private const val MAX_PIECES = 2048
         private const val BLOCK = 65536
 
+        private const val SPILL_LATER = 1_000_000
         /** Above this many chars the text is spilled to a file when serialized (needs [spillDir]). */
         const val SPILL_THRESHOLD = 65536
 

@@ -9,6 +9,7 @@ import com.code.ide.theme.Theme
 import com.code.ide.util.FontUtils
 import com.code.ide.util.GoogleFonts
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Ui
 import com.code.ide.util.Prefs
 
 /**
@@ -30,12 +31,13 @@ object EditorLook {
         a.editorOuterLayout.setBackgroundColor(bg)
         AppUi.windowBackground(a, bg)
         AppUi.applyNavigationBar(a, bg)
-        a.textEditor.setBackgroundColor(bg)
+        a.textEditor.view.setBackgroundColor(bg)
         a.lineNumbers.setBackgroundColor(bg)
         a.textEditor.setTextColor(fg)
         a.lineNumbers.setTextColor(fg)
         a.lineDivider.setBackgroundColor(fg)
         a.textEditor.setBracketSpanColor(EditCommands.inverseColor(bg))
+        (a.textEditor as? CodeView)?.tint(Ui.appColor(a, "accent_primary", fg))
         return t
     }
 
@@ -52,7 +54,7 @@ object EditorLook {
             // wybrana czcionka Google bez pliku (rozszerzenie wróciło po usunięciu, wcześniej brak sieci): pobranie, raz na proces
             ?: editorFont.also { FontUtils.spec(app, selected)?.let { s -> GoogleFonts.requestAny(app, listOf(s)) { again() } } }
         if (tf != a.textEditor.typeface) {
-            FontUtils.setFont(a.textEditor, tf)
+            a.textEditor.setTypeface(tf)
             FontUtils.setFont(a.lineNumbers, tf)
         }
     }

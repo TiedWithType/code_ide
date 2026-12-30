@@ -17,7 +17,7 @@ object EditorLayout {
 
     /** Zawijanie: pole nie szersze niż obszar obok numerów linii. */
     @JvmStatic fun wrapWidth(a: CodeActivity) {
-        a.textEditor.maxWidth = a.editorInnerLayout.width - a.lineNumbers.width - a.lineDivider.width
+        (a.textEditor as? ObservableEditText)?.maxWidth = a.editorInnerLayout.width - a.lineNumbers.width - a.lineDivider.width
     }
 
     /** Marginesy 2 dp nad dolną krawędzią (po starcie, z opóźnieniem). */
@@ -31,14 +31,15 @@ object EditorLayout {
 
     /** Obrót/zmiana rozmiaru: nowa szerokość zawijania i ponowne wczytanie tekstu (po pierwszym układzie, gdy pole ma 0 px). */
     @JvmStatic fun configurationChanged(a: CodeActivity) {
+        val e = a.textEditor as? ObservableEditText ?: return   // własny edytor układa się sam
         val apply = {
             if (a.textWrap) wrapWidth(a)
             EditorController.update(a, true)
         }
-        if (a.textEditor.width != 0) apply()
-        else a.textEditor.viewTreeObserver.addOnGlobalLayoutListener(object : ViewTreeObserver.OnGlobalLayoutListener {
+        if (e.width != 0) apply()
+        else e.viewTreeObserver.addOnGlobalLayoutListener(object : ViewTreeObserver.OnGlobalLayoutListener {
             override fun onGlobalLayout() {
-                a.textEditor.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                e.viewTreeObserver.removeOnGlobalLayoutListener(this)
                 apply()
             }
         })

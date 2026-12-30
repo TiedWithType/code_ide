@@ -5,7 +5,7 @@ import android.app.Activity
 import com.code.ide.syntax.CompiledXml
 import com.code.ide.syntax.ModeProvider
 import com.code.ide.syntax.ModePack
-import android.widget.EditText
+import com.code.ide.editor.*
 import java.io.File
 import java.io.InputStream
 import java.util.Locale
@@ -172,7 +172,7 @@ object LineComments {
     }
 
     @JvmStatic
-    fun toggle(activity: Activity, editor: EditText?, syntax: String?) {
+    fun toggle(activity: Activity, editor: CodeField?, syntax: String?) {
         if (editor == null || !LineActions.writable(editor)) return
         val text = editor.text
         val s = editor.selectionStart

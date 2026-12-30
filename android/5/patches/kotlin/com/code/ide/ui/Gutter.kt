@@ -1,5 +1,7 @@
 package com.code.ide.ui
 
+import com.code.ide.editor.CodeView
+import com.code.ide.editor.ObservableEditText
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -163,6 +165,8 @@ class Gutter @JvmOverloads constructor(context: Context, attrs: AttributeSet? = 
         /** Ustawienie „Numery linii” (dawne changeLineNumbers): widoczność numerów i kreski oddzielającej. */
         @JvmStatic
         fun apply(a: CodeActivity, visible: Boolean) {
+            val e = a.textEditor
+            if (e is CodeView) { e.numbered = visible; return }
             val g = gutter(a) ?: return
             val divider = a.findViewById<View>(com.code.ide.ui.AppUi.id(a, "lineDivider", "id"))
             a.updateLineCount = visible
@@ -170,7 +174,7 @@ class Gutter @JvmOverloads constructor(context: Context, attrs: AttributeSet? = 
             divider?.visibility = g.visibility
             g.layoutParams?.width = if (visible) ViewGroup.LayoutParams.WRAP_CONTENT else 0
             divider?.layoutParams?.width = if (visible) 1 else 0
-            if (visible) g.attach(a.textEditor) else g.detach()
+            if (visible) (a.textEditor as? ObservableEditText)?.let { g.attach(it) } else g.detach()
             g.requestLayout()
             divider?.requestLayout()
         }
@@ -180,7 +184,7 @@ class Gutter @JvmOverloads constructor(context: Context, attrs: AttributeSet? = 
         fun refresh(a: CodeActivity) {
             val g = gutter(a) ?: return
             if (g.visibility != View.VISIBLE) return
-            g.attach(a.textEditor)
+            (a.textEditor as? ObservableEditText)?.let { g.attach(it) }
             g.updateWidth()
             g.invalidate()
         }
