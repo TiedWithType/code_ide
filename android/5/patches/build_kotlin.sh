@@ -31,6 +31,20 @@ cat > "$W/rules.pro" <<'R'
 -keep class com.code.ide.fs.** implements java.io.Serializable { <fields>; <init>(...); }
 -keep class com.code.ide.storage.** implements java.io.Serializable { <fields>; <init>(...); }
 -keep class com.code.ide.document.AtomicStore { public static boolean allowed(java.lang.String); }
+# metody, którymi tools/serial/SerialCompat.kt buduje i czyta przykładowe karty
+-keepclassmembers class com.code.ide.document.*,com.code.ide.fs.** implements java.io.Serializable {
+    public *** getPath(...); public *** getName(...); public *** getLocalPath(...); public *** isDownloaded(...); public *** getLastModified(...);
+    public *** getFileSystem(...); public *** getStart(...); public *** getOldText(...); public *** getNewText(...); public *** getType(...);
+    public *** getHumanName(...); public *** getJavaName(...); public *** getBom(...); public *** getReason(...); public *** getMessage(...);
+    public *** getSize(...); public *** getText(...); public *** getSelectionStart(...); public *** getSelectionEnd(...); public *** getScrollPositionX(...);
+    public *** getScrollPositionY(...); public *** changed(...); public *** getHumanEncoding(...); public *** canUndo(...); public *** getExtension(...);
+    public *** getChangedMark(...); public *** setFileSystem(...); public *** setLocalPath(...); public *** setDownloaded(...); public *** setLastModified(...);
+    public *** setText(...); public *** setSelection(...); public *** setScrollPosition(...); public *** setChanged(...);
+}
+# sprawdzanie nulli z Javy w bibliotece Kotlina (w naszym kodzie wyłączone opcjami kotlinc)
+-assumenosideeffects class kotlin.jvm.internal.Intrinsics {
+    public static void checkNotNullExpressionValue(...); public static void checkExpressionValueIsNotNull(...); public static void checkNotNullParameter(...);
+}
 # tools/engine_dump.sh porównuje tokeny silnikiem z gotowego APK (tools/engine/AppDump.kt)
 -keep class com.code.ide.syntax.ModeProvider { public static *; public <init>(); public *** getModes(); public *** getModeForFile(...); }
 -keep class com.code.ide.syntax.Mode { public *** getName(); public *** getTokenMarker(android.content.Context); }
