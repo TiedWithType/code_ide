@@ -22,7 +22,8 @@ class PieceTable : CharSequence, Serializable {
     @Transient private var cacheOff = 0
     @Transient private var compactionScheduled = false
     @Transient private var len = IntArray(16)
-    @Transient private var mutationVersion = 0L
+    /** Każda tabela liczy od innej wartości: karta z nową treścią (wczytany plik) nigdy nie ma wersji poprzedniej. */
+    @Transient private var mutationVersion = VERSIONS.getAndIncrement() shl 32
 
     /** Number of pieces. */
     @Transient private var n = 0
@@ -528,6 +529,7 @@ class PieceTable : CharSequence, Serializable {
 
     companion object {
         private const val serialVersionUID = 1L
+        private val VERSIONS = java.util.concurrent.atomic.AtomicLong(1)
         private const val MAX_PIECES = 2048
         private const val BLOCK = 65536
 

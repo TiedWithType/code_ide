@@ -2136,6 +2136,7 @@ fun updateInfo() {
 fun tagUndo() {
     val UG = com.code.ide.document.UndoGroups
     fun doc(t: String) = com.code.ide.document.Document(null, com.code.ide.document.Encoding("UTF8", "x")).also { it.setText(t) }
+    doc("").let { d -> val was = d.textVersion(); d.setText("plik"); check("dokument: nowa treść ma inną wersję", d.textVersion() != was) }
     val d = doc("<div></div>")
     val sb = StringBuilder("<div></div>")
     fun edit(start: Int, before: Int, ins: String) { val was = sb.substring(start, start + before); sb.replace(start, start + before, ins); d.textChanged(start, was, ins) }

@@ -10,3 +10,4 @@
 9|ok|5|edytor|TEL: zmiana motywu i czcionki od razu widoczna w edytorze; numery linii, zawijanie i Tylko do odczytu działają; dotknięcie nazwy skryptu w package.json (z Bunem) uruchamia skrypt
 10|n|5|edytor|TEL: otwarcie zminifikowanego pliku JS, CSS albo HTML (z Bunem) – kod rozwija się sam, komunikat z „Cofnij” przywraca plik bez gwiazdki; zapis zmienia plik na dysku; plik JSON rozwija się bez Buna; wyłącznik w Ustawieniach → Edytor
 11|n|5|przyciski|„Formatuj” i „Problemy” są wyszarzone w pustej karcie, a z zainstalowanym Bunem także w językach, których nie obsługuje; po wpisaniu kodu JavaScript stają się aktywne
+12|n|5|edytor|Plik otwarty, gdy jedyna karta to pusta „Bez nazwy”, od razu pokazuje treść
