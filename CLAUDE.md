@@ -47,7 +47,7 @@ python3 -I tools/audit.py .                                            # static 
 ```
 
 New syntax rule = new case in `assets/syntax/tests/cases.xml` + update `assets/syntax/TEST_RESULTS.txt`.
-Script tools of extensions: contract `android/tools/src/tool.ts`, page test `node android/tools/host.test.mjs` (Chromium). `android/tools/src/` (page, Bun scripts) → `bun android/tools/build.mjs`.
+Script tools of extensions: contract `android/tools/src/tool.ts`, page test `node android/tools/host.test.mjs` (Chromium). `android/tools/src/` (page, Bun scripts, strict TypeScript: `bun install --frozen-lockfile --ignore-scripts`, `bun run check`) → `bun android/tools/build.mjs`.
 Changing `android/emmet/src/*.ts` (strict TypeScript) = `bun run check`, `bun build.mjs` (rebuilds `extensions/app/emmet/parts/emmet.js`; raise the manifest version), `bun run test` + a case in `android/emmet/test.mjs` (hostile input: `limits.test.mjs`).
 
 ## Workflow

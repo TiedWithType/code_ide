@@ -1,4 +1,4 @@
-// Code engine of the Bun extension (src/bun/engine.js): node android/tools/engine.test.mjs [folder with engine.js and ts.js]
+// Code engine of the Bun extension (src/bun/engine.ts): node android/tools/engine.test.mjs [folder with engine.js and ts.js]
 import {execFile, spawn} from 'node:child_process';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

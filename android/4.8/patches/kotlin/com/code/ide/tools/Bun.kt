@@ -43,7 +43,7 @@ object Bun {
         }
         for (f in scripts) {
             val to = File(root, f.name)
-            if (to.length() != f.length() || to.lastModified() <= f.lastModified()) f.copyTo(to, overwrite = true)   // bez czytania: ts.js ma prawie 4 MB
+            if (to.length() != f.length() || to.lastModified() <= f.lastModified()) f.copyTo(to, overwrite = true)   // bez czytania: ts.js jest duży
         }
         return bin
     }

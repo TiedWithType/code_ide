@@ -36,7 +36,7 @@ K/util/B64.kt|Base64 zgodne z dawnym iharder util.Base64 (encodeBytes bez łaman
 K/ui/AppUi.kt|okna Material 3 (show/style/destructive), czcionka, napisy po nazwie zasobu (text), fieldBox (okna z polami, odstępy), splitButtons (przyciski okna: 2 połączone, 3+ ze strzałką i listą; more = dodatkowe akcje), switch (SW1 2.8.0: wszystkie przełączniki aplikacji, wygląd systemowy; nie używać Switch() wprost), vivid (kolor z odcienia akcentu, CAM16), fill (przełączniki, tło głównych przycisków, ramki pól – fieldFrame, ikony – tint, strzałka i „⋮” – homeBar, nagłówki sekcji)
 K/ui/AppText.kt|napisy zależne od czasu, nazwa nowego pliku
 K/emmet/SnippetText.kt|napisy ekranów snippetów (zasoby snip_*); language/languages = nazwy i kolejność języków jak w oknie składni (SyntaxPicker wspólny)
-K/editor/EditorAssist.kt|domykanie par, Backspace pary, pasek podpowiedzi, InputConnection; 4.2: rząd słów i słów kluczowych, listKey (Tab, strzałki, Esc), open (Ctrl+Shift+Spacja), space
+K/editor/EditorAssist.kt|domykanie par, Backspace pary, pasek podpowiedzi, InputConnection; 4.2: rząd słów i słów kluczowych, listKey (Tab, strzałki, Esc), open (Ctrl+Shift+Spacja), space; 4.8: Typed (podpowiedzi z typów), Sign (parametry), applyTyped (import)
 K/editor/Words.kt|4.2: podpowiedzi słów i słów kluczowych bez Androida (find, collect, rulesAt); test hosta Words
 K/editor/FormatAction.kt|4.2: Formatuj (plik/zaznaczenie), onSave(nazwa i ścieżka celu), wybór narzędzia, bez narzędzia JsonFormatAction
 K/editor/EditorProblems.kt|4.2: sprawdzanie po pauzie w pisaniu, podkreślenia, znaczniki, pasek i lista problemów
@@ -52,7 +52,7 @@ K/tools/CodeEngine.kt|4.8: silnik kodu JS/TS – jeden proces Buna z engine.js (
 K/tools/RunService.kt|4.4: usługa pierwszego planu z powiadomieniem o działającym poleceniu (start/stop w RunActivity.start), manifest: apply.py run_service
 K/tools/Terminal.kt|4.6: sesja terminala bez Androida – Output (kody SGR → Run), historia, complete (Tab), palette (barwy ANSI z motywu); ekran RunActivity.kt; test hosta ExtensionTests „terminal:”
 K/tools/BunRun.kt|4.3 BUN-RUN 3: polecenie powłoki w tle (jedno naraz; 4.6: `sh -c`, folder po cd), adres strony (4.4), quote, polecenia dla pliku i package.json, zatrzymywanie całego drzewa po CODE_IDE_RUN; ekran RunActivity.kt, wejście editor/RunAction.kt
-android/tools/src/|host.js + worker.js (strona ToolHost) i bun/ (launcher.sh: nazwa wywołania → bun/node/bunx/sh/polecenie z .bin; x.js: bun x; preload.js: Bun.spawn, child_process); android/tools/build.mjs (Bun 1.5.x) → patches/assets/tools/host.html i extensions/tools/bun/tools/; --check w build.yml
+android/tools/src/|host.ts + worker.ts (strona ToolHost) i bun/ (launcher.sh: nazwa wywołania → bun/node/bunx/sh/polecenie z .bin; x.ts: bun x; preload.ts: Bun.spawn, child_process), typy: `bun run check` (TS 7); android/tools/build.mjs (Bun 1.5.x + oxc-minify) → patches/assets/tools/host.html i extensions/tools/bun/tools/; --check w build.yml
 K/tools/ToolViews.kt|4.2: „Uruchamia skrypty”, opis i zgoda na narzędzie
 K/extension/ExtensionTool.kt|4.2: wpis tools manifestu: skrypty, składnie, ustawienia (switch, choice, list), limity
 K/textops/PairRules.kt|profile języków par/komentarzy (C, HASH, NONE), domykanie HTML/XML
@@ -209,7 +209,7 @@ K/extension/ExtensionCatalogActivity.kt|3.3.0 PLUG-BROWSE: przeglądarka (szukan
 K/extension/Welcome.kt|WELCOME 4.5: jednorazowe okno „Code IDE opiera się na rozszerzeniach” (preferencja welcomeSeen), przycisk otwiera spis
 K/extension/AppParts.kt|APP-PART 4.5: pole `parts` manifestu (Emmet, Help) – tylko z podpisanego spisu, stałe id rozszerzenia i wersja api; w files.json osobna lista `parts` (4.4 jej nie widzi)
 K/editor/CodeNav.kt|4.7/4.8: opis (F1), definicja, użycia (Shift+F12) i zmiana nazwy przez CodeEngine; użycia i podgląd zmiany w FolderResults.uses i ResultsActivity.rename
-android/tools/src/bun/engine.js|4.8: umowa w nagłówku (warm, complete, import, info, fixes, definition, uses, rename); ts.js = TypeScript 6.0.3 z `build.mjs --typescript KATALOG_NPM`; test engine.test.mjs
+android/tools/src/bun/engine.ts|4.8: umowa w nagłówku (warm, complete, import, info, fixes, definition, uses, rename); ts.js = TypeScript 6.0.3 bez nieużywanych części (android/tools/typescript.mjs: EXPORTS, METHODS – dopisz, gdy engine.ts woła coś nowego); test engine.test.mjs
 K/extension/SyntaxOffer.kt|4.7: propozycja rozszerzenia ze składnią dla pliku bez składni; spis assets/syntax/offers robi apply.py --offers z manifestów; wołane na końcu FileActions.Open.load
 K/extension/ExtensionManifest.kt minApp|4.7: `minApp` w manifeście i spisie; za stara aplikacja = ExtensionError „app” z prośbą o aktualizację
 K/extension/ExtensionCatalog.kt useBranch|TEST-CATALOG 4.5: spis z gałęzi z assets/branch, którą build.sh dopisuje tylko do buildu testowego

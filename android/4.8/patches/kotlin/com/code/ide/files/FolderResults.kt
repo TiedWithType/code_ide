@@ -52,6 +52,7 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
     private var run = 0
     @Volatile private var active = 0
     private var job: ToolHost.Job? = null
+    private var asked: JSONObject? = null
     /** Niezapisane karty szuka się po tym, co widać w edytorze. */
     var unsaved: Map<String, String> = emptyMap()
 
@@ -73,6 +74,7 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
     fun stop() {
         run++; active = 0
         job?.cancel(); job = null
+        asked?.let(CodeEngine::cancel); asked = null
         if (running) { running = false; status = t("search_stopped"); changed?.invoke() }
     }
 
@@ -199,9 +201,11 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
         val root = File(folder.getPath())
         val id = begin(t("symbols_working"))
         val request = JSONObject().put("root", root.path).put("path", r.path).put("text", r.text).put("start", r.start).put("files", r.files).put("name", r.new)
+        asked = request
         val unsaved = if (r.new == null) unsaved else emptyMap(); val fs = fs
         CodeEngine.ask(app, tool, if (r.new == null) "uses" else "rename", request, quiet = false) { o, why ->
             if (id != run) return@ask
+            asked = null
             val edits = o?.optJSONArray("edits") ?: return@ask end(id, emptyList(), when (o?.optString("error")) {
                 "rename_bad" -> t("rename_bad", r.new ?: "")
                 "rename_not_here" -> t("rename_not_here", r.old)
@@ -242,7 +246,7 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
         fun unsaved(a: CodeActivity): Map<String, String> = a.openDocuments.mapNotNull { d ->
             val doc = d as? Document ?: return@mapNotNull null
             val f = doc.getFile() ?: return@mapNotNull null
-            if (!doc.changed()) null else key(f.fileSystem ?: return@mapNotNull null, f) to doc.getTextSequence().toString()
+            if (!doc.changed()) null else key(f.fileSystem ?: return@mapNotNull null, f) to CodeEngine.text(doc)
         }.toMap()
 
         /**

@@ -286,7 +286,13 @@ object BunTool {
      * projektu; paczki – przez dowiązania do jego node_modules. null = nie dało się sprawdzić.
      */
     internal fun types(text: String, file: File, js: Boolean, work: File, messages: Map<String, String>, exec: Exec): List<Found>? {
-        val (output, checked) = project(text, file, js, work, exec) ?: return null
+        val folder = file.absoluteFile.parentFile ?: return null
+        val dir = work.canonicalFile   // cacheDir to /data/user/0/… (dowiązanie), a Bun podaje nazwy względem prawdziwego folderu
+        val copy = File(dir, "types" + folder.path).apply { mkdirs() }
+        File(copy, file.name).writeText(text)
+        modules(file, File(dir, "types"))
+        val project = settings(file)?.let { TsConfig.of(it, file.absoluteFile) }
+        val (output, checked) = compile(project, File(dir, "tsconfig.json"), copy, exec) { config(File(copy, file.name), File(dir, "types"), project, js, it, file.absoluteFile) } ?: return null
         val found = typeResults(output, text, file, js, parents(file).any { File(it, "node_modules").isDirectory }, messages)
         return if (checked) found else found.takeIf { it.isNotEmpty() }
     }
@@ -302,17 +308,6 @@ object BunTool {
         for (p in parents(file)) File(p, "node_modules").takeIf { it.isDirectory }?.let { m ->
             try { File(root, p.path).mkdirs(); Files.createSymbolicLink(File(root, m.path).toPath(), m.toPath()) } catch (e: IOException) { }
         }
-    }
-
-    /** Wynik `check` dla kopii [file] z treścią [text] i czy doszło do typów; null = nie dało się uruchomić. */
-    private fun project(text: String, file: File, js: Boolean, work: File, exec: Exec): Pair<String, Boolean>? {
-        val folder = file.absoluteFile.parentFile ?: return null
-        val dir = work.canonicalFile   // cacheDir to /data/user/0/… (dowiązanie), a Bun podaje nazwy względem prawdziwego folderu
-        val copy = File(dir, "types" + folder.path).apply { mkdirs() }
-        File(copy, file.name).writeText(text)
-        modules(file, File(dir, "types"))
-        val project = settings(file)?.let { TsConfig.of(it, file.absoluteFile) }
-        return compile(project, File(dir, "tsconfig.json"), copy, exec) { config(File(copy, file.name), File(dir, "types"), project, js, it, file.absoluteFile) }
     }
 
     /** `check` w folderze [at] według [config] z treścią [settings]; ustawienia [project], których Bun już nie zna, odpadają w kolejnej próbie. */
@@ -335,14 +330,14 @@ object BunTool {
      * Ustawienia sprawdzenia kopii [copy] pliku [file]; z [project] także deklaracje `.d.ts`, które widzi projekt (bez samego [file]: jest nim kopia).
      * [removed] – ustawienia projektu, których Bun już nie zna: wracają do domyślnych.
      */
-    internal fun config(copy: File, root: File, project: File?, js: Boolean, removed: Set<String>, file: File? = null): JSONObject {
+    internal fun config(copy: File, root: File, project: File?, js: Boolean, removed: Set<String>, file: File): JSONObject {
         val o = options(project, js, removed)
         o.put("rootDirs", JSONArray(listOf("/", root.path)))
         if (js) o.put("allowJs", true).put("checkJs", true).put("strict", false).put("noImplicitAny", false)
         val own = project?.let { TsConfig.read(it) }
         return JSONObject().apply { if (project != null) put("extends", project.path) }.put("compilerOptions", o)
             .put("files", JSONArray(listOf(copy.path))).put("include", JSONArray(own?.declarations().orEmpty()))
-            .put("exclude", JSONArray(own?.exclude.orEmpty() + listOfNotNull(file?.path))).put("references", JSONArray())
+            .put("exclude", JSONArray(own?.exclude.orEmpty() + file.path)).put("references", JSONArray())
     }
 
     /** Ustawienia kompilatora: z [project] tylko to, co przeszkadza w samym sprawdzaniu, bez niego domyślne. */

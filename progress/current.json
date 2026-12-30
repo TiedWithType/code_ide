@@ -21,5 +21,15 @@
   "desc": "HELP-ABOUT: strona „O aplikacji” w Pomocy bez nieaktualnych ograniczeń (terminal, szukanie w plikach, uruchamianie kodu)",
   "done": true,
   "source": "owner 2026-12-30"
+ },
+ "step_5": {
+  "desc": "AUD-4.8: audyt zmian od 4.7 (A bezpieczeństwo/poprawność, B/C porządek i rozmiar): import po zmianie karty, limit skanowania projektu, stan silnika po błędach, Stop w użyciach, kopie tekstu, Pomoc – poprawione i sprawdzone testami hosta/silnika",
+  "done": true,
+  "source": "owner 2026-12-30"
+ },
+ "step_6": {
+  "desc": "TOOLS-TS: skrypty android/tools w ścisłym TypeScripcie (TS 7), Bun + oxc-minify; ts.js bez nieużywanych części kompilatora – 697 odpowiedzi silnika identycznych przed i po",
+  "done": true,
+  "source": "owner 2026-12-30"
  }
 }

@@ -1,0 +1,17 @@
+{
+  "name": "code-ide-tools",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "bun node_modules/typescript/bin/tsc -p .",
+    "build": "bun build.mjs",
+    "test": "node engine.test.mjs && node host.test.mjs"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "oxc-minify": "0.165.1",
+    "typescript": "7.1.2",
+    "typescript6": "npm:typescript@6.0.3"
+  }
+}

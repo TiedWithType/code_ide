@@ -1,5 +1,5 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
-1|n|4.8|podpowiedzi|TEL: Bun 2.4, plik .ts: `document.` i dalsze litery – nazwy z typów zamiast słów; pierwsza lista po otwarciu pliku i następne bez wyraźnej zwłoki
+1|n|4.8|podpowiedzi|TEL: Bun 2.4.1, plik .ts: `document.` i dalsze litery – nazwy z typów zamiast słów; pierwsza lista po otwarciu pliku i następne bez wyraźnej zwłoki
 2|n|4.8|podpowiedzi|TEL: funkcja z parametrem typu "left" albo "right" – w miejscu wartości widać tylko dozwolone; w obiekcie `{ }` brakujące pola
 3|n|4.8|podpowiedzi|TEL: nazwa eksportowana z innego pliku – dotknięcie wstawia ją i dodaje import na górze pliku
 4|n|4.8|podpowiedzi|TEL: w nawiasach wywołania widać parametry, bieżący pogrubiony i zmienia się po przecinku; dotknięcie chowa je dla tego wywołania

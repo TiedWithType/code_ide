@@ -10,32 +10,54 @@
 //   uses                                 → {name, edits: [{file, line, column, length}], partial}
 //   rename {name}                        → {name, edits: [{file, line, column, length, before, after}], partial}
 // or {error}. Paths of results are relative to root, outside of it absolute; lines and columns from 0, so line ends of the editor and the disk may differ.
-const ts = require('./ts.js'), fs = require('node:fs'), path = require('node:path');
+import type * as TS from 'typescript6';
+
+declare const require: NodeJS.Require;   // no imports: Bun runs the file as it is
+
+interface Edit { start: number; end: number; text: string }
+interface Mark { start: number; end: number; rule: string }
+interface Spot { file: string; line: number; column: number; length: number }
+interface Query {
+    id: number; command: keyof typeof COMMANDS; root: string; path: string; text: string; start: number; lang: string; files?: Record<string, string>;
+    limit: number; force?: boolean; name: string; source?: string; data?: TS.CompletionEntryData; at: Mark[];
+}
+type Project = ReturnType<typeof open>;
+/** What ts.js (build.mjs) exports: also a few names that the package keeps for itself, and LIB. */
+type Compiler = typeof TS & {
+    LIB: Record<string, string>;
+    isIdentifierText(name: string, target: TS.ScriptTarget): boolean;
+    stringToToken(name: string): TS.SyntaxKind | undefined;
+};
+
+const ts = require('./ts.js') as Compiler, fs = require('node:fs') as typeof import('node:fs'), path = require('node:path') as typeof import('node:path');
 const SOURCE = /\.[cm]?[jt]sx?$/, SKIP = new Set(['node_modules', 'bower_components']), DOM = '/code-ide/lib.dom.d.ts';
 const MAX_FILES = 5000, MAX_SIZE = 1 << 20;
 /** Projects up to this size are loaded whole while typing (names to import); bigger ones only the files reachable from the open one. */
-const TYPING_FILES = 500, RESCAN = 5000, MAX_FIXED = 50, MAX_NOTE = 1500;
-const FORMAT = {indentSize: 4, tabSize: 4, newLineCharacter: '\n', convertTabsToSpaces: true, semicolons: 'ignore'};
-const PREFER = {includeCompletionsForModuleExports: true, includeCompletionsWithInsertText: true, includeCompletionsForImportStatements: true, allowIncompleteCompletions: false,
+const TYPING_FILES = 500, TYPING_FOLDERS = 2000, MAX_FOLDERS = 20000, RESCAN = 5000, MAX_FIXED = 50, MAX_NOTE = 1500;
+const FORMAT: TS.FormatCodeSettings = {indentSize: 4, tabSize: 4, newLineCharacter: '\n', convertTabsToSpaces: true, semicolons: 'ignore' as TS.SemicolonPreference};
+const PREFER: TS.UserPreferences = {includeCompletionsForModuleExports: true, includeCompletionsWithInsertText: true, includeCompletionsForImportStatements: true, allowIncompleteCompletions: false,
     includePackageJsonAutoImports: 'off', quotePreference: 'auto', importModuleSpecifierPreference: 'shortest'};
-const RULES = {'no-undef': 2304, 'no-unused-vars': 6133};
+const RULES: Record<string, number> = {'no-undef': 2304, 'no-unused-vars': 6133};
 
-const real = p => { try { return fs.realpathSync(p); } catch { return p; } };
-const whole = p => path.join(real(path.dirname(p)), path.basename(p));
+const real = (p: string) => { try { return fs.realpathSync(p); } catch { return p; } };
+const whole = (p: string) => path.join(real(path.dirname(p)), path.basename(p));
 const registry = ts.createDocumentRegistry();
-let project, q, file;
+let project: Project | undefined, q: Query, file: string;
 
-/** The nearest tsconfig.json or jsconfig.json, or the project it refers to that has the file. */
-function settings(file) {
-    let config;
-    for (let d = path.dirname(file), up; !config; d = up) {
-        config = ['tsconfig.json', 'jsconfig.json'].map(n => path.join(d, n)).find(p => fs.existsSync(p));
+/** The nearest tsconfig.json or jsconfig.json. */
+function nearest(file: string) {
+    for (let d = path.dirname(file), up; ; d = up) {
+        const config = ['tsconfig.json', 'jsconfig.json'].map(n => path.join(d, n)).find(p => fs.existsSync(p));
         up = path.dirname(d);
-        if (up === d) break;
+        if (config || up === d) return config;
     }
-    const seen = [];
-    const read = (p, depth = 0) => {
-        const host = {...ts.sys, onUnRecoverableConfigFileDiagnostic() {}, getCurrentDirectory: () => path.dirname(p), readFile: f => { seen.push(f); return ts.sys.readFile(f); }};
+}
+
+/** Settings from the nearest configuration, or from the project it refers to that has the file. */
+function settings(file: string) {
+    const config = nearest(file), seen: string[] = [];
+    const read = (p: string, depth = 0): TS.ParsedCommandLine | undefined => {
+        const host: TS.ParseConfigFileHost = {...ts.sys, onUnRecoverableConfigFileDiagnostic() {}, getCurrentDirectory: () => path.dirname(p), readFile: f => { seen.push(f); return ts.sys.readFile(f); }};
         const c = ts.getParsedCommandLineOfConfigFile(p, {}, host);
         if (!c || c.fileNames.includes(file) || depth > 3) return c;
         for (const r of c.projectReferences || []) {
@@ -44,7 +66,7 @@ function settings(file) {
         }
         return c;
     };
-    const c = config && read(config), o = c?.options || {module: 99, moduleResolution: 100, jsx: 1, strict: true};
+    const c = config ? read(config) : undefined, o: TS.CompilerOptions = c?.options || {module: 99, moduleResolution: 100, jsx: 1, strict: true};
     const dom = !o.lib || o.lib.some(l => /dom/i.test(l)), types = o.types || ['*'];
     for (const k of ['lib', 'incremental', 'composite', 'tsBuildInfoFile', 'configFilePath', 'ignoreDeprecations']) delete o[k];
     // global declarations of the project (*.d.ts) are visible without an import
@@ -52,29 +74,30 @@ function settings(file) {
         options: {...o, target: 99, allowJs: true, checkJs: false, maxNodeModuleJsDepth: 0, noEmit: true, noLib: true, types, skipLibCheck: true, allowImportingTsExtensions: true, resolveJsonModule: true}};
 }
 
-const stamp = f => { try { const s = fs.statSync(f); return s.mtimeMs + '.' + s.size; } catch { return ''; } };
+const stamp = (f: string) => { try { const s = fs.statSync(f); return s.mtimeMs + '.' + s.size; } catch { return ''; } };
 
 /** One language service: texts of tabs come with every request, files on the disk are read again when they change. */
-function open(root, first) {
+function open(root: string, first: string) {
     const {config, seen, options, declarations, dom} = settings(first);
-    const lib = Object.keys(ts.LIB).filter(f => dom || f !== DOM), stamps = seen.map(f => [f, stamp(f)]);
-    const texts = new Map(), versions = new Map(), opened = new Set([first]);
-    let scanned = [], partial = false, at = 0, changed = false, names = [];
+    const lib = Object.keys(ts.LIB).filter(f => dom || f !== DOM), stamps = seen.map(f => [f, stamp(f)] as const);
+    const texts = new Map<string, string>(), versions = new Map<string, number>(), opened = new Set([first]);
+    let scanned: string[] = [], partial = false, at = 0, changed = false, names: string[] = [];
     const p = {
-        root, first,
-        fits: file => config === undefined ? path.dirname(file) === path.dirname(first) || !settings(file).config : stamps.every(([f, s]) => stamp(f) === s) && settings(file).config === config,
-        text: f => ts.LIB[f] ?? texts.get(f) ?? ts.sys.readFile(f),
-        take(all) {
+        root, known: false,
+        fits: (file: string) => nearest(file) === config && stamps.every(([f, s]) => stamp(f) === s),
+        text: (f: string) => ts.LIB[f] ?? texts.get(f) ?? ts.sys.readFile(f),
+        take(all: Map<string, string>) {
             for (const f of texts.keys()) if (!all.has(f)) texts.delete(f);
             for (const [f, t] of all) if (texts.get(f) !== t) { texts.set(f, t); versions.set(f, (versions.get(f) || 0) + 1); }
         },
-        use(file) { opened.add(file); names = [...new Set([...lib, ...opened, ...declarations, ...scanned])].filter(f => f in ts.LIB || texts.has(f) || fs.existsSync(f)); },
-        /** Finds the files of the project; `most` – with more of them only the open ones are used. */
-        scan(most) {
-            const out = [];
+        use(file: string) { opened.add(file); names = [...new Set([...lib, ...opened, ...declarations, ...scanned])].filter(f => f in ts.LIB || texts.has(f) || fs.existsSync(f)); },
+        /** Finds the files of the project; `most` – with more of them, or in more than `folders`, only the open ones are used. */
+        scan(most: number, folders: number) {
+            const out: string[] = [];
             partial = false; at = Date.now();
-            const walk = d => {
-                let all = [];
+            const walk = (d: string) => {
+                if (--folders < 0) { partial = true; return; }
+                let all: import('node:fs').Dirent[] = [];
                 try { all = fs.readdirSync(d, {withFileTypes: true}); } catch { partial = true; }
                 for (const e of all) {
                     if (out.length > most) return;
@@ -86,7 +109,7 @@ function open(root, first) {
                 }
             };
             walk(root);
-            const now = out.length > most ? [] : out;
+            const now = out.length > most || folders < 0 && most < MAX_FILES ? [] : out;
             changed = now.length !== scanned.length || now.some((f, i) => f !== scanned[i]);   // a new file may be what an import waits for
             scanned = now;
         },
@@ -94,39 +117,40 @@ function open(root, first) {
         get partial() { return partial; },
         get big() { return at > 0 && !scanned.length; },
     };
-    p.service = ts.createLanguageService({
+    const host: TS.LanguageServiceHost & {hasInvalidatedResolutions(): boolean} = {
         getCompilationSettings: () => options, getScriptFileNames: () => names,
         getScriptVersion: f => f in ts.LIB ? '1' : texts.has(f) ? 'v' + versions.get(f) : stamp(f),
         getScriptSnapshot: f => { const t = p.text(f); return t === undefined ? undefined : ts.ScriptSnapshot.fromString(t); },
         getCurrentDirectory: () => root, getDefaultLibFileName: () => '', hasInvalidatedResolutions: () => changed,
         fileExists: f => f in ts.LIB || texts.has(f) || ts.sys.fileExists(f), readFile: p.text,
-        readDirectory: ts.sys.readDirectory, directoryExists: ts.sys.directoryExists, getDirectories: ts.sys.getDirectories, realpath: ts.sys.realpath,
-    }, registry);
+        readDirectory: ts.sys.readDirectory, directoryExists: ts.sys.directoryExists, getDirectories: ts.sys.getDirectories, realpath: ts.sys.realpath!,
+    };
+    const service = ts.createLanguageService(host, registry);
     /** After a scan: everything is looked up once more. */
-    p.settle = () => { p.service.getProgram(); changed = false; };
-    return p;
+    const settle = () => { service.getProgram(); changed = false; };
+    return Object.assign(p, {service, settle});
 }
 
-const all = most => { project.scan(most); project.use(file); project.settle(); };
-const modules = f => f.includes('/node_modules/');
+const all = (p: Project, most: number, folders: number) => { p.scan(most, folders); p.use(file); p.settle(); };
+const modules = (f: string) => f.includes('/node_modules/');
 
-let odd;
-function place(f, span) {
-    const s = project.service.getProgram().getSourceFile(f), at = s.getLineAndCharacterOfPosition(span.start), r = path.relative(project.root, f);
+let odd: Map<string, boolean>;
+function place(p: Project, f: string, span: TS.TextSpan): Spot {
+    const s = p.service.getProgram()!.getSourceFile(f)!, at = s.getLineAndCharacterOfPosition(span.start), r = path.relative(p.root, f);
     // the editor does not end a line at U+2028 and U+2029, TypeScript does
     if (!odd.has(f)) odd.set(f, /[\u2028\u2029]/.test(s.text));
-    if (odd.get(f)) { const lines = s.text.slice(0, span.start).split(/\r\n|\r|\n/); at.line = lines.length - 1; at.character = lines.at(-1).length; }
+    if (odd.get(f)) { const lines = s.text.slice(0, span.start).split(/\r\n|\r|\n/); at.line = lines.length - 1; at.character = lines.at(-1)!.length; }
     return {file: r.startsWith('..') ? f : r, line: at.line, column: at.character, length: span.length};
 }
 /** The name at the cursor or right before it. */
-const touching = test => [q.start, q.start - 1].find(p => p >= 0 && test(p));
-const plain = parts => ts.displayPartsToString(parts || []).trim();
-const cut = (text, most) => text.length > most ? text.slice(0, most - 1).trimEnd() + '…' : text;
+const touching = (test: (at: number) => unknown) => [q.start, q.start - 1].find(p => p >= 0 && test(p));
+const plain = (parts?: TS.SymbolDisplayPart[]) => ts.displayPartsToString(parts || []).trim();
+const cut = (text: string, most: number) => text.length > most ? text.slice(0, most - 1).trimEnd() + '…' : text;
 /** Changes of this file only; undefined when others would change too. */
-const own = changes => changes.every(c => c.fileName === file && !c.isNewFile) ? changes.flatMap(c => c.textChanges).map(c => ({start: c.span.start, end: c.span.start + c.span.length, text: c.newText})) : undefined;
+const own = (changes: readonly TS.FileTextChanges[]): Edit[] | undefined => changes.every(c => c.fileName === file && !c.isNewFile) ? changes.flatMap(c => c.textChanges).map(c => ({start: c.span.start, end: c.span.start + c.span.length, text: c.newText})) : undefined;
 
 /** Names of fixes in Polish; other ones stay in English. */
-const TITLES = [
+const TITLES: [RegExp, string][] = [
     [/^Change spelling to '(.+)'$/, 'Zmień na „$1”'], [/^Add import from "(.+)"$/, 'Dodaj import z „$1”'], [/^Update import from "(.+)"$/, 'Dopisz do importu z „$1”'],
     [/^Import '(.+)' from "(.+)"$/, 'Importuj „$1” z „$2”'], [/^Remove unused declaration for: '(.+)'$/, 'Usuń nieużywane „$1”'], [/^Remove import from '(.+)'$/, 'Usuń import z „$1”'],
     [/^Remove variable statement$/, 'Usuń deklarację'], [/^Remove unreachable code$/, 'Usuń nieosiągalny kod'], [/^Remove unused label$/, 'Usuń nieużywaną etykietę'],
@@ -137,21 +161,21 @@ const TITLES = [
     [/^Infer type of '(.+)' from usage$/, 'Dodaj typ „$1” na podstawie użycia'], [/^Infer parameter types from usage$/, 'Dodaj typy parametrów na podstawie użycia'], [/^Add 'new' keyword$|^Add missing 'new' operator to call$/, 'Dodaj „new”'],
     [/^Add 'super\(\)' call$|^Add missing 'super\(\)' call$/, 'Dodaj „super()”'], [/^Add '(.+)' to (.+)$/, 'Dodaj „$1” do $2'],
 ];
-const title = text => { const t = /^pl/.test(q.lang) && TITLES.find(([r]) => r.test(text)); return t ? text.replace(...t) : text; };
+const title = (text: string) => { const t = /^pl/.test(q.lang) && TITLES.find(([r]) => r.test(text)); return t ? text.replace(...t) : text; };
 
 const COMMANDS = {
-    warm: () => { project.service.getProgram().getTypeChecker(); return {}; },
+    warm(p: Project) { p.service.getProgram()!.getTypeChecker(); return {}; },
 
-    complete() {
-        const before = q.text.slice(0, q.start), typed = /[\p{ID_Continue}$\u200c\u200d]*$/u.exec(before)[0], from = q.start - typed.length;
+    complete(p: Project) {
+        const before = q.text.slice(0, q.start), typed = /[\p{ID_Continue}$\u200c\u200d]*$/u.exec(before)![0], from = q.start - typed.length;
         const last = before.slice(0, from).trimEnd().at(-1) ?? '';
-        const answer = {items: [], more: false, sign: sign()};
-        const c = project.service.getCompletionsAtPosition(file, q.start, {...PREFER, triggerKind: 1}, FORMAT);
+        const answer = {items: [] as object[], more: false, sign: sign(p)};
+        const c = p.service.getCompletionsAtPosition(file, q.start, {...PREFER, triggerKind: 1}, FORMAT);
         if (!c || c.isNewIdentifierLocation && !typed && !q.force && !c.entries.some(e => e.kind === 'string' || e.isRecommended)) return answer;
         const member = c.isMemberCompletion || last === '.', text = c.entries.some(e => e.kind === 'string');
         // one letter fits half of the language, so it only narrows what the place itself asks for; a value in quotes may have dashes
         const few = typed.length < 2 && !q.force, inside = text && c.optionalReplacementSpan ? before.slice(c.optionalReplacementSpan.start) : typed;
-        let list = [];
+        let list: [group: number, near: number, order: string, entry: TS.CompletionEntry][] = [];
         for (const e of c.entries) {
             const value = e.kind === 'string' || /^["'`\d-]/.test(e.name);   // allowed values: "left" | "right", 1 | 2
             // without a typed name only what the place itself asks for; globals would be the whole language
@@ -177,108 +201,110 @@ const COMMANDS = {
         return answer;
     },
 
-    import() {
-        const d = project.service.getCompletionEntryDetails(file, q.start, q.name, FORMAT, q.source, PREFER, q.data);
+    import(p: Project) {
+        const d = p.service.getCompletionEntryDetails(file, q.start, q.name, FORMAT, q.source, PREFER, q.data);
         return {edits: own((d?.codeActions || []).flatMap(a => a.changes)) || []};
     },
 
-    info() {
-        let i;
-        const at = touching(p => (i = project.service.getQuickInfoAtPosition(file, p)));
-        if (at === undefined) return {};
+    info(p: Project) {
+        let i: TS.QuickInfo | undefined;
+        touching(at => (i = p.service.getQuickInfoAtPosition(file, at)));
+        if (!i) return {};
         const tags = (i.tags || []).map(t => '@' + t.name + ' ' + plain(t.text)).join('\n').trim();
         return {type: cut(plain(i.displayParts), MAX_NOTE), note: cut(plain(i.documentation), MAX_NOTE), tags: cut(tags, MAX_NOTE)};
     },
 
-    fixes() {
-        const s = project.service;
-        const found = [...s.getSyntacticDiagnostics(file), ...s.getSemanticDiagnostics(file), ...s.getSuggestionDiagnostics(file)].filter(d => d.start !== undefined);
+    fixes(p: Project) {
+        const s = p.service;
+        const found = [...s.getSyntacticDiagnostics(file), ...s.getSemanticDiagnostics(file), ...s.getSuggestionDiagnostics(file)].filter((d): d is TS.DiagnosticWithLocation => d.start !== undefined);
         return {fixes: q.at.slice(0, MAX_FIXED).map(p => {
-            const out = [], known = Number(/^TS(\d+)$/.exec(p.rule)?.[1] ?? RULES[p.rule.replace('@typescript-eslint/', '')]);
+            const out: {title: string; edits: Edit[]}[] = [], known = Number(/^TS(\d+)$/.exec(p.rule)?.[1] ?? RULES[p.rule.replace('@typescript-eslint/', '')]);
             const here = found.filter(d => d.start < Math.max(p.end, p.start + 1) && d.start + d.length > p.start);
-            const tries = [...known ? [[p.start, p.end, known]] : [], ...here.filter(d => !known || d.code === known || known === 6133 && d.reportsUnnecessary).map(d => [d.start, d.start + d.length, d.code])];
+            const tries: [start: number, end: number, code: number][] = [...known ? [[p.start, p.end, known] as [number, number, number]] : [], ...here.filter(d => !known || d.code === known || known === 6133 && d.reportsUnnecessary).map((d): [number, number, number] => [d.start, d.start + d.length, d.code])];
             for (const [a, b, code] of tries) {
-                let fixes = [];
+                let fixes: readonly TS.CodeFixAction[] = [];
                 try { fixes = s.getCodeFixesAtPosition(file, a, b, [code], FORMAT, PREFER); } catch { /* a code without a fix at this place */ }
                 for (const f of fixes) {
                     const edits = own(f.changes);
-                    if (edits?.length && !f.commands?.length && f.fixName !== 'disableJsDiagnostics' && !out.some(o => o.edits[0].text === edits[0].text && o.edits[0].start === edits[0].start && o.edits.length === edits.length)) out.push({title: title(f.description), edits});
+                    if (edits?.length && !f.commands?.length && f.fixName !== 'disableJsDiagnostics' && !out.some(o => o.edits[0]!.text === edits[0]!.text && o.edits[0]!.start === edits[0]!.start && o.edits.length === edits.length)) out.push({title: title(f.description), edits});
                 }
             }
             return out;
         })};
     },
 
-    definition() {
-        const find = () => project.service.getDefinitionAtPosition(file, q.start) || [];
+    definition(p: Project) {
+        const find = () => p.service.getDefinitionAtPosition(file, q.start) || [];
         let found = find();
-        if (!found.length) { all(MAX_FILES); found = find(); }   // scripts without imports share names
+        if (!found.length) { all(p, MAX_FILES, MAX_FOLDERS); found = find(); }   // scripts without imports share names
         const mine = found.filter(d => !(d.fileName in ts.LIB));
-        return {found: mine.map(d => place(d.fileName, d.textSpan)), builtin: mine.length < found.length};
+        return {found: mine.map(d => place(p, d.fileName, d.textSpan)), builtin: mine.length < found.length};
     },
 
-    uses() {
-        all(MAX_FILES);
-        let found;
-        const at = touching(p => (found = project.service.findReferences(file, p))?.length);
-        if (at === undefined) return {error: 'uses_none'};
-        const seen = new Set(), edits = found.flatMap(f => f.references).filter(r => !(r.fileName in ts.LIB) && !modules(r.fileName) && !seen.has(r.fileName + r.textSpan.start) && seen.add(r.fileName + r.textSpan.start))
-            .map(r => place(r.fileName, r.textSpan)).filter(e => !path.isAbsolute(e.file));
-        return {name: '', edits, partial: project.partial};
+    uses(p: Project) {
+        all(p, MAX_FILES, MAX_FOLDERS);
+        let found: TS.ReferencedSymbol[] | undefined;
+        touching(at => (found = p.service.findReferences(file, at))?.length);
+        if (!found?.length) return {error: 'uses_none'};
+        const seen = new Set<string>(), edits = found.flatMap(f => f.references).filter(r => !(r.fileName in ts.LIB) && !modules(r.fileName) && !seen.has(r.fileName + r.textSpan.start) && seen.add(r.fileName + r.textSpan.start))
+            .map(r => place(p, r.fileName, r.textSpan)).filter(e => !path.isAbsolute(e.file));
+        return {name: '', edits, partial: p.partial};
     },
 
-    rename() {
-        const info = p => project.service.getRenameInfo(file, p, {allowRenameOfImportPath: false}), at = touching(p => info(p).canRename);
-        if (at === undefined) return {error: 'rename_not_here'};
-        const span = info(at).triggerSpan, old = q.text.slice(span.start, span.start + span.length);
+    rename(p: Project) {
+        const info = (at: number) => p.service.getRenameInfo(file, at, {allowRenameOfImportPath: false}), at = touching(at => info(at).canRename);
+        const target = at === undefined ? undefined : info(at);
+        if (at === undefined || !target?.canRename) return {error: 'rename_not_here'};
+        const span = target.triggerSpan, old = q.text.slice(span.start, span.start + span.length);
         const name = q.name.replace(/^#/, ''), word = ts.stringToToken(name);
-        if (q.name.startsWith('#') !== old.startsWith('#') || !ts.isIdentifierText(name, 99) || word >= 83 && word <= 118) return {error: 'rename_bad'};
-        all(MAX_FILES);
-        const found = project.service.findRenameLocations(file, at, false, false, {providePrefixAndSuffixTextForRename: true}) || [];
+        if (q.name.startsWith('#') !== old.startsWith('#') || !ts.isIdentifierText(name, 99) || word !== undefined && word >= 83 && word <= 118) return {error: 'rename_bad'};
+        all(p, MAX_FILES, MAX_FOLDERS);
+        const found = p.service.findRenameLocations(file, at, false, false, {providePrefixAndSuffixTextForRename: true}) || [];
         if (found.some(l => l.fileName in ts.LIB || modules(l.fileName))) return {error: 'rename_not_here'};
-        const edits = found.map(l => ({...place(l.fileName, l.textSpan), before: l.prefixText || '', after: l.suffixText || ''}));
+        const edits = found.map(l => ({...place(p, l.fileName, l.textSpan), before: l.prefixText || '', after: l.suffixText || ''}));
         if (edits.some(e => path.isAbsolute(e.file))) return {error: 'rename_not_here'};
-        return {name: old, edits, partial: project.partial};
+        return {name: old, edits, partial: p.partial};
     },
 };
 
 /** Parameters of the call around the cursor, the current one in `now`. */
-function sign() {
-    const s = project.service.getSignatureHelpItems(file, q.start, {});
+function sign(p: Project) {
+    const s = p.service.getSignatureHelpItems(file, q.start, {});
     if (!s) return null;
-    const i = s.items[s.selectedItemIndex], parts = i.parameters.map(p => plain(p.displayParts)), gap = ts.displayPartsToString(i.separatorDisplayParts);
+    const i = s.items[s.selectedItemIndex]!, parts = i.parameters.map(p => plain(p.displayParts)), gap = ts.displayPartsToString(i.separatorDisplayParts);
     const n = Math.min(s.argumentIndex, i.isVariadic ? parts.length - 1 : parts.length);
     if (!parts.length) return null;
-    const side = (list, end) => list.length ? end ? gap + list.join(gap) : list.join(gap) + gap : '';
+    const side = (list: string[], end: boolean) => list.length ? end ? gap + list.join(gap) : list.join(gap) + gap : '';
     return {at: s.applicableSpan.start, before: ts.displayPartsToString(i.prefixDisplayParts) + side(parts.slice(0, n), false), now: parts[n] || '', after: side(parts.slice(n + 1), true) + ts.displayPartsToString(i.suffixDisplayParts),
         note: cut(plain(i.parameters[n]?.documentation), 200)};
 }
 
-function answer(line) {
-    q = JSON.parse(line);
+function answer(line: string) {
+    q = JSON.parse(line) as Query;
     const root = real(q.root), slow = ['definition', 'uses', 'rename'].includes(q.command);
     file = whole(q.path);
     odd = new Map();
     const texts = new Map(Object.entries(q.files || {}).map(([k, v]) => [whole(k), v]));
     texts.set(file, q.text);
     if (project?.root !== root || !project.fits(file)) { project?.service.dispose(); project = open(root, file); }
-    project.take(texts);
-    if (!slow && project.old() && !project.known) { project.known = true; project.scan(TYPING_FILES); }
-    project.use(file);
-    return COMMANDS[q.command]();
+    const p = project;
+    p.take(texts);
+    if (!slow && p.old() && !p.known) { p.known = true; p.scan(TYPING_FILES, TYPING_FOLDERS); }
+    p.use(file);
+    return COMMANDS[q.command](p);
 }
 
-function reply(line) {
-    let out;
-    try { out = answer(line); } catch (e) { out = {error: 'failed', reason: String(e?.message).slice(0, 200)}; project?.service.dispose(); project = undefined; }
+function reply(line: string) {
+    let out: object;
+    try { out = answer(line); } catch (e) { out = {error: 'failed', reason: String((e as Error | null)?.message).slice(0, 200)}; project?.service.dispose(); project = undefined; }
     // a pipe takes 64 KB at a time
-    for (let b = Buffer.from(JSON.stringify({id: q?.id, ...out}) + '\n'); b.length;) {
-        try { b = b.subarray(fs.writeSync(1, b)); } catch (e) { if (e.code !== 'EAGAIN') process.exit(1); }
+    for (let b: Uint8Array = Buffer.from(JSON.stringify({id: q?.id, ...out}) + '\n'); b.length;) {
+        try { b = b.subarray(fs.writeSync(1, b)); } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'EAGAIN') process.exit(1); }
     }
 }
 
-let rest = [], later;
-process.stdin.on('data', part => {
+let rest: Buffer[] = [], later: NodeJS.Timeout | undefined;
+process.stdin.on('data', (part: Buffer) => {
     let from = 0;
     for (let end; (end = part.indexOf(10, from)) >= 0; from = end + 1) {
         const line = Buffer.concat([...rest, part.subarray(from, end)]).toString();
@@ -288,6 +314,7 @@ process.stdin.on('data', part => {
     if (from < part.length) rest.push(part.subarray(from));
     // new and removed files are found between requests, so that nobody waits for it
     clearTimeout(later);
-    if (project?.old() && !project.big) later = setTimeout(() => { try { all(TYPING_FILES); } catch { project = undefined; } }, 300);
+    const p = project;
+    if (p?.old() && !p.big) later = setTimeout(() => { try { all(p, TYPING_FILES, TYPING_FOLDERS); } catch { project = undefined; } }, 300);
 });
 process.stdin.on('end', () => { if (rest.length) reply(Buffer.concat(rest).toString()); process.exit(0); });

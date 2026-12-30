@@ -13,7 +13,6 @@ import android.widget.TextView
 import com.code.ide.CodeActivity
 import com.code.ide.document.Document
 import com.code.ide.extension.ExtensionCatalogActivity
-import com.code.ide.textops.LineActions
 import com.code.ide.tools.CodeEngine
 import com.code.ide.tools.Problem
 import com.code.ide.tools.ToolHost
@@ -137,13 +136,14 @@ class EditorProblems(private val a: CodeActivity) {
 
     /** Poprawki [problem] dla obecnego tekstu: jedna od razu, kilka do wyboru. */
     private fun fix(problem: Problem) {
-        val p = CodeEngine.quiet(a) ?: return; val version = p.doc.textVersion(); val text = a.textEditor.text.toString()
+        val p = CodeEngine.place(a) ?: return; val version = p.doc.textVersion(); val text = a.textEditor.text.toString()
         CodeEngine.ask(a, p, "fixes", text, 0, more = at(listOf(problem))) { o, error ->
-            if (a.isFinishing || a.compatDocument() !== p.doc || p.doc.textVersion() != version || !LineActions.writable(a.textEditor)) return@ask
+            fun same() = p.open(a) && p.doc.textVersion() == version
+            if (!same()) return@ask
             if (o == null) { if (error != "cancelled") Notice.show(a, FormatAction.failure(a, p.tool.name, error), group = GROUP); return@ask }
             val all = o.optJSONArray("fixes")?.optJSONArray(0)?.let { f -> (0 until f.length()).map { f.getJSONObject(it) } }.orEmpty()
                 .mapNotNull { f -> CodeEngine.merge(text, f.getJSONArray("edits"))?.let { f.getString("title") to it } }
-            fun apply(i: Int) = if (p.doc.textVersion() == version) EditorAssist.change(a.textEditor, all[i].second) else Unit
+            fun apply(i: Int) = if (same()) EditorAssist.change(a.textEditor, all[i].second) else Unit
             when (all.size) {
                 0 -> Notice.show(a, AppUi.text(a, "problems_no_fix"), group = GROUP)
                 1 -> { apply(0); Notice.show(a, all[0].first, action = AppUi.text(a, "action_bar_undo"), group = GROUP) { EditorActions.run(a, "action_undo") } }

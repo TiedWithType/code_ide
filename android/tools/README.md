@@ -2,9 +2,10 @@
 
 An extension can add a tool that formats or checks code (Code IDE 4.2 or later): a script that sets the global `tool`. How to write one: [extensions](../../extensions/README.md#tools--toolsjs).
 
-- `src/host.js`, `src/worker.js` – script of the page that runs the tools; `src/bun/` – scripts that start Bun on Android, part of the Bun extension.
-- `build.mjs` – minifies them (Bun 1.5.x) into `android/<version>/patches/assets/tools/host.html` and `extensions/tools/bun/tools/`; `--check` only compares.
-- `src/bun/engine.js` – the code engine of the Bun extension: suggestions, parameters, descriptions, fixes, definitions, uses and renaming, on the TypeScript language service. `ts.js` is made from the npm package: `build.mjs --typescript FOLDER` (typescript 6.0.3).
+- `src/host.ts`, `src/worker.ts` – script of the page that runs the tools; `src/bun/` – scripts that start Bun on Android, part of the Bun extension.
+- `bun install --frozen-lockfile --ignore-scripts`, then `bun run check` – strict types (TypeScript 7).
+- `build.mjs` – removes the types (Bun 1.5.x) and minifies (oxc) into `android/<version>/patches/assets/tools/host.html` and `extensions/tools/bun/tools/`; `--check` only compares.
+- `src/bun/engine.ts` – the code engine of the Bun extension: suggestions, parameters, descriptions, fixes, definitions, uses and renaming, on the TypeScript language service. `typescript.mjs` makes `ts.js` from the npm package typescript 6.0.3 without the parts the engine never calls; after a new call add it to `EXPORTS` or `METHODS` there.
 - `src/tool.ts` – the contract between the app and a tool.
 - `host.test.mjs` – test of the page that runs the scripts, in Chromium: limits, isolation, scripts that hang. `node host.test.mjs [host.html]`, needs Playwright.
 - `engine.test.mjs` – test of the code engine. `node engine.test.mjs [folder with engine.js and ts.js]`.

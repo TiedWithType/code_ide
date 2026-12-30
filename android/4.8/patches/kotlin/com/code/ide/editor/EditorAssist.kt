@@ -47,7 +47,6 @@ import com.code.ide.textops.LineText
 import com.code.ide.textops.PairRules
 import com.code.ide.textops.TagRename
 import com.code.ide.tools.CodeEngine
-import com.code.ide.tools.Tools
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Icons
 import com.code.ide.ui.ListRows
@@ -172,18 +171,19 @@ class EditorAssist private constructor(private val activity: Activity, private v
         }
         var known = false
         if (code != null) {
-            val whole = text.toString(); val from = if (name < 0) cursor else name
+            val from = if (name < 0) cursor else name
+            val now = text.subSequence(from, cursor).toString()
             fun take(t: Typed) {
                 if (name < 0) return
-                val now = whole.substring(from, cursor)
                 val items = t.items(now)
                 if (items.isNotEmpty()) complete = items.any { it.name == now }
                 types = items.filter { it.name != now }.map { i -> Suggestion(if (i.call) i.name + "()" else i.name, i.from, false, Words.Item(i.name, i.start, i.kind == "keyword"), i.kind) { applyTyped(t, i) } }
             }
-            val old = typed?.takeIf { it.fits(whole, from, cursor) }
+            val old = typed?.takeIf { it.fits(text, from, cursor) }
             if (old != null) { known = true; take(old) }
             if (old == null || old.more || force) {
                 if (!known) waiting++
+                val whole = text.toString()
                 CodeEngine.ask(a!!, code, "complete", whole, cursor, quiet = true, more = JSONObject().put("limit", MAX_TYPED).put("force", force)) { o, _ ->
                     if (closed) return@ask
                     val fresh = o?.let { Typed(code.doc, whole, from, cursor, it) }
@@ -288,10 +288,12 @@ class EditorAssist private constructor(private val activity: Activity, private v
         put(item.start, cursor, item.insert)
         val a = host(editor); val place = if (item.source == null || a == null) null else CodeEngine.quiet(a)
         if (place != null) CodeEngine.ask(a!!, place, "import", before, cursor, more = item.source!!) { o, _ ->
-            // miejsca dotyczą tekstu sprzed wstawienia; import stoi przed nazwą, a tam nic nie powinno się zmienić
+            // miejsca dotyczą tekstu sprzed wstawienia; import stoi przed nazwą, a tam nic nie powinno się zmienić; cofnięta nazwa albo inna karta – bez importu
             val edit = o?.optJSONArray("edits")?.let { CodeEngine.merge(before, it) }
             if (closed) return@ask
-            if (edit == null || edit.end > item.start || !TextUtils.regionMatches(editor.text, 0, before, 0, item.start)) Notice.show(activity, AppUi.text(activity, "assist_no_import", item.name))
+            val name = item.start + item.insert.length
+            if (edit == null || edit.end > item.start || !place.open(a) || editor.length() < name || !TextUtils.regionMatches(editor.text, 0, before, 0, item.start) ||
+                !TextUtils.regionMatches(editor.text, item.start, item.insert, 0, item.insert.length)) Notice.show(activity, AppUi.text(activity, "assist_no_import", item.name))
             else own { change(editor, edit) }
         }
         return true

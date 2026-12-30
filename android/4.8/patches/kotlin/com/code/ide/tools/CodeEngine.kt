@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.res.Configuration
+import android.os.SystemClock
 import android.system.OsConstants
 import com.code.ide.CodeActivity
 import com.code.ide.document.Document
@@ -13,6 +14,7 @@ import com.code.ide.files.FolderWalk
 import com.code.ide.fs.implementation.FSFile
 import com.code.ide.fs.implementation.FSFolder
 import com.code.ide.fs.implementation.FileSystem
+import com.code.ide.textops.LineActions
 import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
 import org.json.JSONArray
@@ -36,9 +38,14 @@ object CodeEngine {
     private const val WARM_DELAY = 800L
     /** Po tylu nieudanych uruchomieniach z rzędu podpowiedzi już go nie włączają. */
     private const val MAX_FAILS = 2
+    /** …przez ten czas. */
+    private const val FAIL_REST = 5 * 60_000L
 
     /** Plik, o który pyta edytor: [path] nie musi istnieć (nowy plik), [name] = nazwa składni. */
-    class Place(val doc: Document, val tool: Tools.Tool, val fs: FileSystem?, val root: String, val path: String)
+    class Place(val doc: Document, val tool: Tools.Tool, val fs: FileSystem?, val root: String, val path: String) {
+        /** Czy plik jest nadal w edytorze i można go zmieniać. */
+        fun open(a: CodeActivity) = !a.isFinishing && a.compatDocument() === doc && LineActions.writable(a.textEditor)
+    }
 
     /** [quiet] – nie na polecenie użytkownika: nowsze zapytanie tego samego rodzaju zastępuje czekające. */
     private class Ask(val command: String, val quiet: Boolean, val request: JSONObject, val done: (JSONObject?, String) -> Unit)
@@ -73,10 +80,11 @@ object CodeEngine {
     private val waiting = ArrayList<Ask>()
     private var number = 0
     private var fails = 0
+    private var failed = 0L
     private var hidden = false
     private var watched = false
     private val idle = Runnable { stop() }
-    private val late = Runnable { fails++; stop("timeout") }
+    private val late = Runnable { fail("timeout") }
 
     // --- pliki ---------------------------------------------------------------------------------------------------
 
@@ -87,8 +95,11 @@ object CodeEngine {
     fun has(t: Tools.Tool) = SCRIPT in t.tool.scripts
 
     /** Plik bieżącej karty, gdy działają dla niego podpowiedzi z typów; bez pytań i komunikatów. */
-    fun quiet(a: CodeActivity): Place? {
-        if (fails >= MAX_FAILS || !EmmetSnippets.enabled(a, EditorAssist.TYPES)) return null
+    fun quiet(a: CodeActivity): Place? =
+        if (fails >= MAX_FAILS && SystemClock.elapsedRealtime() - failed < FAIL_REST || !EmmetSnippets.enabled(a, EditorAssist.TYPES)) null else place(a)
+
+    /** Plik bieżącej karty, jeśli silnik go obsługuje. */
+    fun place(a: CodeActivity): Place? {
         val d = a.compatDocument() as? Document ?: return null
         val language = Tools.language(d, a); val end = Tools.SCRIPTS[language] ?: return null
         if (a.textEditor.length() > Tools.MAX_TEXT) return null
@@ -106,14 +117,21 @@ object CodeEngine {
 
     /** Niezapisane inne karty JS i TS: ścieżka → tekst. */
     fun unsaved(a: CodeActivity, except: Document): JSONObject = JSONObject().apply {
-        for (o in a.openDocuments) (o as? Document)?.let { if (it !== except && it.changed() && it.isLocal() && it.getPath() != null && Tools.language(it, a) in Tools.SCRIPTS) put(it.getPath()!!, it.getTextSequence().toString()) }
+        for (o in a.openDocuments) (o as? Document)?.let { if (it !== except && it.changed() && it.isLocal() && it.getPath() != null && Tools.language(it, a) in Tools.SCRIPTS) put(it.getPath()!!, text(it)) }
     }
+
+    /** Treść karty; bez kopiowania od nowa, dopóki się nie zmieni. */
+    fun text(d: Document): String {
+        val version = d.textVersion()
+        return (texts[d]?.takeIf { it.first == version } ?: (version to d.getTextSequence().toString()).also { texts[d] = it }).second
+    }
+    private val texts = java.util.WeakHashMap<Document, Pair<Long, String>>()
 
     // --- zapytania -----------------------------------------------------------------------------------------------
 
     /** Uruchamia silnik i wczytuje projekt, zanim będzie potrzebny. */
     fun warm(a: CodeActivity) {
-        folder = null
+        folder = null; hidden = false
         Ui.main.removeCallbacks(warming)
         next = java.lang.ref.WeakReference(a)
         Ui.main.postDelayed(warming, WARM_DELAY)
@@ -180,8 +198,12 @@ object CodeEngine {
 
     private fun died(from: Live) {
         if (from !== live) return
-        fails++
-        stop("script")
+        fail("script")
+    }
+
+    private fun fail(why: String) {
+        fails++; failed = SystemClock.elapsedRealtime()
+        stop(why)
     }
 
     /** Kończy proces; pytania dostają [why]. */
@@ -192,6 +214,9 @@ object CodeEngine {
         live?.end(); live = null
         left.forEach { it.done(null, why) }
     }
+
+    /** Przerywa zapytanie [r]; rozpoczętego nie da się zatrzymać inaczej niż z procesem. */
+    fun cancel(r: JSONObject) { if (current?.request === r) stop() else waiting.removeAll { it.request === r } }
 
     private fun low(c: Context) = ActivityManager.MemoryInfo().also { c.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }.lowMemory
 
