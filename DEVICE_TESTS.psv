@@ -4,3 +4,7 @@
 3|n|5|ikona|TEL: nowa ikona na ekranie głównym i przy starcie aplikacji: wcięcia w kolorze wiodącym, tło jak w aplikacji; po zmianie kolorów systemu i przy ikonach z motywem też czytelna
 4|n|5|przyciski|Drugi rząd nad edytorem ma „Formatuj” i „Problemy” i oba działają; „Dodaj do ekranu głównego” (tylko zapisany plik) i „Idź do linii” są w „Więcej” i działają
 5|n|5|pomoc|Pomoc (rozszerzenie Help 5) wygląda jak ustawienia: karty, kolor wiodący systemu, ta sama czcionka i wielkość tekstu; strzałka na pasku wraca, menu na dole i „More” działają
+6|n|5|edytor|TEL: jeden nowy edytor: otwieranie, pisanie prawdziwą klawiaturą (też z włączoną pisownią), dodatkowe klawisze, podpowiedzi, cofanie, zapis; plik 10 MB otwiera się i przewija płynnie, a po wyjściu z aplikacji i powrocie karta stoi w tym samym miejscu
+7|n|5|edytor|TEL: zaznaczanie – przytrzymanie, uchwyty, lupa przy przeciąganiu, menu Wytnij/Kopiuj/Wklej; dół tekstu nie chowa się pod klawiaturą, też po obrocie
+8|n|5|edytor|TEL: TalkBack czyta linie i znaki edytora, a pisanie i przesuwanie kursora działają
+9|n|5|edytor|TEL: zmiana motywu i czcionki od razu widoczna w edytorze; numery linii, zawijanie i Tylko do odczytu działają; dotknięcie nazwy skryptu w package.json (z Bunem) uruchamia skrypt
