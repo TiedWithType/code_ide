@@ -37,7 +37,6 @@
  "assist_keyword": ["Keyword", "Słowo kluczowe"],
  "assist_no_import": ["“%1$s” is inserted, but its import could not be added", "Wstawiono „%1$s”, ale nie udało się dodać importu"],
  "assist_snippet": ["Code block", "Blok kodu"],
- "assist_title": ["Suggestions", "Podpowiedzi"],
  "assist_typed": ["Name from types", "Nazwa z typów"],
  "assist_value": ["Allowed value", "Dozwolona wartość"],
  "assist_word": ["Word", "Słowo"],

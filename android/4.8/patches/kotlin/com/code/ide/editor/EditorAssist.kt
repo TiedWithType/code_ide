@@ -25,10 +25,10 @@ import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputConnectionWrapper
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupWindow
-import android.widget.ScrollView
 import android.widget.TextView
 import com.code.ide.CodeActivity
 import org.json.JSONArray
@@ -67,7 +67,7 @@ import com.code.ide.ui.Ui
  *
  * 4.2: także słowa z otwartych kart i słowa kluczowe składni ([Words]);
  * 4.8: w JS i TS zamiast słów są podpowiedzi z typów ([Typed]) i parametry wywołania; podaje je silnik z rozszerzenia Bun ([CodeEngine]).
- * Bloki, Emmet, słowa i nazwy z typów to jedna przewijana lista (kolejność: [Words.merge]), a parametry stoją w jej nagłówku.
+ * Bloki, Emmet, słowa i nazwy z typów to jeden pasek przesuwany w bok (kolejność: [Words.merge]), a parametry stoją nad nim.
  * Tab zatwierdza zaznaczoną podpowiedź, strzałki góra/dół wybierają, Esc zamyka, [open] otwiera na żądanie.
  */
 class EditorAssist private constructor(private val activity: Activity, private val editor: EditText) : TextWatcher {
@@ -145,7 +145,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
         if (code == null || typed?.doc !== code.doc) typed = null
         if (prefix.isEmpty() && found == null && query == null && code == null) { dismissedAt = -1; hide(); return }
         val wordStart = found?.first ?: if (prefix.isNotEmpty() || query == null && code == null) cursor - prefix.length else query?.start ?: if (name < 0) cursor else name
-        val quiet = wordStart == dismissedAt && !force
+        val quiet = wordStart == dismissedAt && !force && Words.whole(text, wordStart, cursor)
         if (quiet && code == null) { hide(); return }
         if (!quiet) dismissedAt = -1
         val indent = indent(editor)
@@ -373,7 +373,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
         selected = index
         for ((i, v) in views.withIndex()) v.isSelected = i == index
         val v = views.getOrNull(index) ?: return
-        if (index > 0 || chosen) v.post { v.requestRectangleOnScreen(Rect(0, 0, v.width, v.height), true) }
+        if (index > 0 || chosen) v.post { v.requestRectangleOnScreen(Rect(0, 0, v.width, v.height), false) }
     }
 
     private fun dismissWord() {
@@ -463,59 +463,38 @@ class EditorAssist private constructor(private val activity: Activity, private v
             setPadding(dp(INSET), 0, dp(INSET), dp(INSET))
         }
         val keep = if (chosen) shown.getOrNull(selected)?.name else null
-        // nagłówek: tytuł albo parametry wywołania, ikony
-        val header = LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(40)
+        val items = list.map { s -> chip(s, primary, secondary).also { ListRows.card(it, true, true, s === list.first(), s === list.last(), selected = accent()) } }
+        if (call != null) card.addView(parameters(call, primary, secondary))
+        if (items.isNotEmpty()) {
+            val strip = LinearLayout(activity)
+            for ((i, v) in items.withIndex()) strip.addView(v,
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT).apply { if (i > 0) marginStart = dp(2) })
+            strip.addView(iconButton("snooze", "assist_hide") { hideForSession() })
+            val bar = LinearLayout(activity).apply { gravity = Gravity.CENTER_VERTICAL }
+            bar.addView(HorizontalScrollView(activity).apply {
+                isHorizontalScrollBarEnabled = false
+                addView(strip)
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            bar.addView(iconButton("close", "assist_close") { dismissWord() })
+            card.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(INSET) })
         }
-        header.addView(call?.let { parameters(it, primary, secondary) } ?: TextView(activity).apply {
-            text = AppUi.text(activity, "assist_title")
-            textSize = 13f
-            setTextColor(AppUi.fill(activity))
-            setPadding(dp(8), 0, 0, 0)
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        header.addView(iconButton("snooze", "assist_hide") { hideForSession() })
-        header.addView(iconButton("close", "assist_close") { dismissWord() })
-        card.addView(header)
-        val items = list.map { s -> row(s, primary, secondary).also { ListRows.card(it, s === list.first(), s === list.last(), selected = accent()) } }
+        AppUi.applyFont(card)
         val frame = Rect()
         editor.getWindowVisibleDisplayFrame(frame)
         val width = minOf(frame.width() - dp(16), dp(560))
         limit = bottomLimit(frame); screen = frame.width()
-        fun measure(v: View, w: Int): Int {
-            v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
-            return v.measuredHeight
-        }
-        val caret = caretLine()
-        var above = false   // za mało miejsca pod kursorem: lista nad jego wierszem, żeby go nie zasłaniać
-        if (items.isNotEmpty()) {
-            val column = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
-            for ((i, v) in items.withIndex()) column.addView(v,
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { if (i > 0) topMargin = dp(2) })
-            AppUi.applyFont(card); AppUi.applyFont(column)
-            // tyle wierszy, ile mieści się pod linią kursora, od MIN_SHOWN do MAX_SHOWN; połowa następnego pokazuje, że listę można przewinąć
-            val rowHeight = measure(items[0], width - 2 * dp(INSET)) + dp(2)
-            val whole = measure(column, width - 2 * dp(INSET))
-            val head = measure(card, width) + dp(16)
-            var free = if (caret == null) whole else limit - head - caret.last
-            if (caret != null && free < minOf(whole, rowHeight * MIN_SHOWN + rowHeight / 2) && caret.first - frame.top - head > free) { above = true; free = caret.first - frame.top - head }
-            val fit = minOf(whole, maxOf(free, rowHeight), rowHeight * MAX_SHOWN + rowHeight / 2)
-            card.addView(ScrollView(activity).apply {
-                isVerticalScrollBarEnabled = false
-                overScrollMode = View.OVER_SCROLL_NEVER
-                addView(column)
-            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, fit))
-        } else AppUi.applyFont(card)
         shown = list
         views = items
         shownStart = wordStart
         val at = shown.indexOfFirst { it.name == keep }
         chosen = at >= 0
         select(maxOf(at, 0))
-        measure(card, width)
+        card.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         val x = frame.left + (frame.width() - width) / 2
-        val y = maxOf(frame.top, (if (above) caret!!.first else limit) - card.measuredHeight - dp(8))
+        val room = card.measuredHeight + dp(8)
+        // pasek nie zasłania wiersza z kursorem: gdy pod nim brakuje miejsca, stoi nad nim
+        val caret = caretLine()
+        val y = maxOf(frame.top, (if (caret != null && caret.last > limit - room && caret.first - room > frame.top) minOf(caret.first, limit) else limit) - room)
         anchor = cursor
         popup?.let { open ->
             if (open.isShowing) {   // to samo okno, nowa zawartość – bez znikania i animacji
@@ -591,8 +570,8 @@ class EditorAssist private constructor(private val activity: Activity, private v
             layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
         }
 
-    /** Wiersz listy: ikona rodzaju, nazwa i podgląd rozwinięcia albo miejsce, z którego przyjdzie import. */
-    private fun row(s: Suggestion, primary: Int, secondary: Int): View {
+    /** Podpowiedź na pasku: ikona rodzaju, nazwa i podgląd rozwinięcia albo miejsce, z którego przyjdzie import. */
+    private fun chip(s: Suggestion, primary: Int, secondary: Int): View {
         val (label, icon) = when {
             s.word == null -> if (s.block) "assist_snippet" to "blocks" else "assist_emmet" to "emmet"
             s.word.keyword -> "assist_keyword" to "code"
@@ -601,35 +580,28 @@ class EditorAssist private constructor(private val activity: Activity, private v
             s.kind in FILES -> "assist_file" to "file"
             else -> "assist_typed" to "pairs"
         }
-        val line = LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
+        return LinearLayout(activity).apply {
             gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(42)
-            setPadding(dp(12), dp(4), dp(12), dp(4))
+            minimumHeight = dp(44)
+            setPadding(dp(12), 0, dp(14), 0)
             contentDescription = AppUi.text(activity, label) + ": " + s.name
             setOnClickListener { s.apply() }
+            addView(ImageView(activity).apply {
+                setImageDrawable(Icons.get(activity, icon))
+                imageTintList = AppUi.tint(activity)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LinearLayout.LayoutParams(dp(18), dp(18)).apply { marginEnd = dp(8) })
+            addView(TextView(activity).apply {
+                text = if (s.preview.isEmpty()) s.name else SpannableStringBuilder(s.name + "  " + s.preview).apply {
+                    setSpan(ForegroundColorSpan(secondary), s.name.length, length, 0)
+                }
+                textSize = 14f
+                setTextColor(primary)
+                maxLines = 1
+                maxWidth = dp(240)
+                ellipsize = TextUtils.TruncateAt.END
+            })
         }
-        line.addView(ImageView(activity).apply {
-            setImageDrawable(Icons.get(activity, icon))
-            imageTintList = AppUi.tint(activity)
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LinearLayout.LayoutParams(dp(18), dp(18)).apply { marginEnd = dp(10) })
-        line.addView(TextView(activity).apply {
-            text = s.name
-            textSize = 14f
-            setTextColor(primary)
-            if (s.word == null) setTypeface(typeface, Typeface.BOLD)
-            maxLines = 1
-            ellipsize = TextUtils.TruncateAt.END
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(12) })
-        line.addView(TextView(activity).apply {
-            text = s.preview
-            textSize = 12f
-            setTextColor(secondary)
-            maxLines = 1
-            ellipsize = TextUtils.TruncateAt.END
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        return line
     }
 
     /** Kolor podpowiedzi, którą zatwierdzi Tab: karta z domieszką koloru wiodącego. */
@@ -687,9 +659,6 @@ class EditorAssist private constructor(private val activity: Activity, private v
         private const val LATE_TYPES = 500L
         private const val MAX_TEXT = 524288
         private const val MAX_ROWS = 4
-        /** Widoczne wiersze listy (reszta po przewinięciu). */
-        private const val MIN_SHOWN = 2
-        private const val MAX_SHOWN = 5
         private const val INSET = 8
         private const val OPERATORS = ":<>#+*^[]{}"
         private val SCRIPTS = setOf("jsx", "tsx")

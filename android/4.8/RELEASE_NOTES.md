@@ -13,7 +13,7 @@
 
 ### Changed
 
-- **One suggestion list** – code blocks, Emmet, words and names from types share one scrollable list; parameters are in its header. The list no longer covers the line you type in.
+- **One suggestion bar** – code blocks, Emmet, words and names from types share one bar that you swipe sideways; parameters stand above it. The bar no longer covers the line you type in.
 - **New shortcuts** – blocks and Emmet snippets no longer use names that the language itself suggests: `log` → `clg` (Kotlin, Smali `lgd`, Python `prt`), `for` → `fori`/`forin`, `try` → `tryc`, `fetch` → `ftc`, `map` → `mapc`, `test` → `tst`, `todo` → `c-todo`, `btn` → `bt`, `img` → `im`, `hdr`/`ftr` → `site-hdr`/`site-ftr`. The full list is in Settings → Code blocks and Emmet snippets.
 - **Themes** – every color is readable on its background, numbers have their own color again.
 - **Syntax** – fixes in 18 languages, among them C, Shell, PHP, Python, Kotlin, Rust, SQL, YAML and CSS.
@@ -31,7 +31,7 @@
 
 ### Zmienione
 
-- **Jedna lista podpowiedzi** – bloki kodu, Emmet, słowa i nazwy z typów są na jednej przewijanej liście, a parametry w jej nagłówku. Lista nie zasłania już wiersza, w którym piszesz.
+- **Jeden pasek podpowiedzi** – bloki kodu, Emmet, słowa i nazwy z typów są na jednym pasku przesuwanym w bok, a parametry nad nim. Pasek nie zasłania już wiersza, w którym piszesz.
 - **Nowe skróty** – bloki i snippety Emmet nie używają już nazw, które podpowiada sam język: `log` → `clg` (Kotlin i Smali `lgd`, Python `prt`), `for` → `fori`/`forin`, `try` → `tryc`, `fetch` → `ftc`, `map` → `mapc`, `test` → `tst`, `todo` → `c-todo`, `btn` → `bt`, `img` → `im`, `hdr`/`ftr` → `site-hdr`/`site-ftr`. Pełna lista: Ustawienia → Bloki kodu i Snippety Emmet.
 - **Motywy** – każdy kolor jest czytelny na swoim tle, a liczby znów mają własny kolor.
 - **Składnia** – poprawki w 18 językach, między innymi C, Shell, PHP, Python, Kotlin, Rust, SQL, YAML i CSS.

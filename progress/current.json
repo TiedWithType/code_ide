@@ -38,7 +38,7 @@
   "source": "owner 2026-12-30"
  },
  "step_8": {
-  "desc": "ONE-LIST: jedna lista podpowiedzi zamiast listy i rzędu słów – testy hosta gotowe, urządzenie: DEVICE_TESTS 13–15",
+  "desc": "ONE-BAR: jeden pasek podpowiedzi przesuwany w bok (owner: lepszy niż lista); po wyborze słowa i „.” podpowiedzi wracają – testy hosta gotowe, urządzenie: DEVICE_TESTS 13–15",
   "done": true,
   "source": "owner 2026-12-30"
  }

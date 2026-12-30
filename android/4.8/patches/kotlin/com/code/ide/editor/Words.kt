@@ -27,11 +27,14 @@ object Words {
     /** Wynik; [complete] = wpisane słowo jest już całe (słowo kluczowe albo słowo z pliku), więc spacja go nie zamienia. */
     class Found(val items: List<Item>, val complete: Boolean)
 
+    /** Czy od [start] do [cursor] jest nadal jedno słowo; po „.” albo innym znaku zaczyna się nowe, więc zamknięta lista może wrócić. */
+    fun whole(text: CharSequence, start: Int, cursor: Int) = (start until cursor).all { wordChar(text[it], true) }
+
     /** Ile nazw i słów stoi przed snippetami w kodzie. */
     private const val FIRST = 3
 
     /**
-     * Jedna lista podpowiedzi: wpisany w całości skrót ([exact]) zawsze pierwszy; w kodzie [FIRST] nazw i słów, snippety, reszta słów;
+     * Jeden pasek podpowiedzi: wpisany w całości skrót ([exact]) zawsze pierwszy; w kodzie [FIRST] nazw i słów, snippety, reszta słów;
      * w znacznikach i stylach ([markup]) snippety i Emmet przed słowami.
      */
     fun <T> merge(snippets: List<T>, words: List<T>, markup: Boolean, exact: (T) -> Boolean): List<T> {
