@@ -15,3 +15,4 @@
 14|cl|5|rozszerzenia|Okno zainstalowanego rozszerzenia: wersja, autor, rozmiar i repozytorium w pierwszej karcie; przy nowszej wersji „Zaktualizuj” instaluje ją bez przechodzenia do przeglądarki
 15|n|5|edytor|TEL: w karcie „Bez nazwy” rozwiń ! do HTML i cofnij – kolorowanie HTML i przycisk ▶ znikają (z Bunem)
 16|n|5|pomoc|TEL: Pomoc otwiera się od razu z właściwą czcionką i kolorami, a przechodzenie między stronami nie przeskakuje (potrzebna Pomoc z tej wersji)
+17|n|5|pomoc|TEL: dotknięcie karty, linku i przycisku na dole Pomocy podświetla je zaokrąglonym tłem bez niebieskiego prostokąta, a strony przenikają płynnie
