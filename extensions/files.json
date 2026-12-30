@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798602886,
+ "serial": 1798613218,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -57,25 +57,6 @@
    "path": "syntax/extra-syntax",
    "pack": "49e785fb0631bbdefd7b1ea7f82ceb5776e805b0c1d5015810e41842e2511677",
    "size": 100300
-  },
-  {
-   "name": "Git",
-   "author": "Code IDE",
-   "version": "1.0",
-   "description": "Shows what changed since the last commit: the branch, new, changed and deleted files, the differences in a file and marks next to line numbers. Only reads the repository. Needs Code IDE 4.7 and the Bun extension",
-   "minApp": "4.7",
-   "requires": [
-    {
-     "name": "Bun",
-     "author": "Code IDE"
-    }
-   ],
-   "types": [
-    "tools"
-   ],
-   "path": "tools/git",
-   "pack": "ff0ce23c9580e2b8b37e34903799264caf9260b7af95917937e3f8e1eb34151b",
-   "size": 3968
   },
   {
    "name": "Google Fonts Pack",
@@ -143,14 +124,14 @@
   {
    "name": "Help",
    "author": "Code IDE",
-   "version": "4.7",
+   "version": "4.7.1",
    "description": "The guide to Code IDE, readable without a network: editor, languages and snippets, files, settings, extensions and licenses",
    "types": [
     "parts"
    ],
    "path": "app/help",
-   "pack": "82d83882c2cd57b64fca22d9dfeeaba7c0b310c973501e2f1c6a33aef8f726f2",
-   "size": 24647
+   "pack": "3735411e4244be02f2036be42f7bde9116f11d326051646a5791c9bea36ad1e5",
+   "size": 24421
   }
  ]
 }
