@@ -143,12 +143,14 @@ object EditorToolbar {
         state(install(a) ?: return, "action_close", !FileActions.empty(a))
     }
 
-    /** Sam przycisk podglądu, w JavaScripcie i TypeScripcie „Uruchom”: tryb zgadnięty z treści zmienia się dopiero przy kolorowaniu, po [update]. */
+    /** Przyciski zależne od składni: formatowanie, problemy i podgląd, w JavaScripcie i TypeScripcie „Uruchom”; tryb zgadnięty z treści zmienia się dopiero przy kolorowaniu, po [update]. */
     @JvmStatic
     fun preview(a: CodeActivity, d: Document) {
         val head = install(a) ?: return
         val run = RunAction.button(a, d)
         state(head, "action_preview", run || EditorMenu.canPreview(a, d))
+        state(head, "action_format", FormatAction.suits(a, d))
+        state(head, "action_problems", EditorProblems.suits(a, d))
         val b = head.findViewWithTag<ImageButton>("action_preview") ?: return
         val label = AppUi.text(a, if (run) "run_title" else "external_preview_broser")
         if (b.contentDescription == label) return

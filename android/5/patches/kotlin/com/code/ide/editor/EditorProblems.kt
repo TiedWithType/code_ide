@@ -215,6 +215,7 @@ class EditorProblems(private val a: CodeActivity) {
     /** „Problemy” z menu i skrótu: sprawdza teraz (także przy wyłączonym sprawdzaniu podczas pisania) i otwiera listę. */
     fun open() {
         val d = a.compatDocument() ?: return
+        if (!suits(a, d)) return
         if (available()) return check(asked = true) { if (list.isEmpty()) Notice.show(a, AppUi.text(a, "problems_none"), action = if (project() == null) null else AppUi.text(a, "problems_project"), group = GROUP) { openProject() } else showList() }
         val off = Tools.all(a).firstOrNull { Tools.language(d, a) in it.tool.check }
         if (off != null) Notice.show(a, AppUi.text(a, "format_off", off.name), action = AppUi.text(a, "extensions_tools"), group = GROUP) { FormatAction.openTools(a) }
@@ -257,6 +258,8 @@ class EditorProblems(private val a: CodeActivity) {
     }
 
     companion object {
+        fun suits(a: CodeActivity, d: Document) = Tools.suits(a, d) { it.check }
+
         private const val GROUP = "problems"
         private const val TYPE_DELAY = 700L
         private const val START_DELAY = 400L

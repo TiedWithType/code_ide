@@ -43,6 +43,16 @@ object Tools {
     fun checkers(c: Context, language: String) = all(c).filter { it.runs && language in it.tool.check }
     fun checksWhileTyping(c: Context) = Prefs.of(c).getBoolean(CHECK, true)
 
+    /**
+     * Czy [wants] (składnie formatowane albo sprawdzane) ma sens dla karty: nie w pustej ani w języku, którego nie zna żadne zainstalowane narzędzie.
+     * Bez narzędzi – tak, bo wtedy przycisk podpowiada rozszerzenie; wyłączone narzędzie też się liczy.
+     */
+    fun suits(c: Context, d: Document, wants: (ExtensionTool) -> Set<String>): Boolean {
+        if (d.textLength() == 0) return false
+        val all = all(c).map { wants(it.tool) }.filter { it.isNotEmpty() }
+        return all.isEmpty() || language(d, c).let { l -> all.any { l in it } }
+    }
+
     fun language(d: Document, c: Context): String = (d.getSyntaxName(c) ?: "").lowercase(Locale.ROOT)
 
     /** Ustawienia projektu: najbliższy z plików [name], [name].json, .yaml, .yml w folderze [file] i wyżej; null = brak albo nieczytelny. */

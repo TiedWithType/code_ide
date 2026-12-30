@@ -37,9 +37,13 @@ object FormatAction {
 
     private fun json(a: CodeActivity, d: Document) = Tools.language(d, a) == "json"
 
+    /** Czy przycisk ma co zrobić. */
+    fun suits(a: CodeActivity, d: Document) = Tools.suits(a, d) { it.format } || d.textLength() > 0 && json(a, d)
+
     fun show(a: CodeActivity) {
         if (a.isFinishing) return
         val d = document(a) ?: return
+        if (!suits(a, d)) return
         val editor = a.textEditor
         fun t(key: String, vararg args: Any?) = AppUi.text(a, key, *args)
         val tool = tool(a, d) ?: return when {
