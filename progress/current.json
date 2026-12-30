@@ -1,5 +1,25 @@
 {
  "last_commit": "33b15c1",
  "current_commit": "",
- "progress": 0
+ "progress": 0,
+ "step_1": {
+  "desc": "TS-COMPLETE: podpowiedzi z typami w JS/TS (pola, metody, importy) z silnika TypeScript w rozszerzeniu Bun; najpierw pomiar szybkości, za wolne = tylko na żądanie",
+  "done": false,
+  "source": "owner 2026-12-30"
+ },
+ "step_2": {
+  "desc": "TS-INFO: typ i opis nazwy pod kursorem oraz „Znajdź użycia” na ekranie wyników",
+  "done": false,
+  "source": "owner 2026-12-30"
+ },
+ "step_3": {
+  "desc": "TS-FIX: szybkie poprawki z listy Problemy (np. brakujący import, nieużywany import)",
+  "done": false,
+  "source": "owner 2026-12-30"
+ },
+ "step_4": {
+  "desc": "HELP-ABOUT: strona „O aplikacji” w Pomocy bez nieaktualnych ograniczeń (terminal, szukanie w plikach, uruchamianie kodu)",
+  "done": false,
+  "source": "owner 2026-12-30"
+ }
 }
