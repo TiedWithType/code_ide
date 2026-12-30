@@ -77,8 +77,8 @@ class SideDrawer @JvmOverloads constructor(context: Context, attrs: AttributeSet
     private fun placeDrawer() {
         val d = drawer() ?: return
         val w = d.measuredWidth
-        val x = (-w + w * offset).roundToInt()
-        d.layout(x, d.top, x + w, d.top + d.measuredHeight)
+        // samo przesunięcie: layout() poza przebiegiem układania skasowałby prośbę listy o nowe wiersze (odświeżenie w trakcie wysuwania)
+        d.offsetLeftAndRight((-w + w * offset).roundToInt() - d.left)
         d.visibility = if (offset > 0f) View.VISIBLE else View.INVISIBLE
     }
 
