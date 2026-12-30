@@ -1,45 +1,69 @@
 {
- "last_commit": "33b15c1",
- "current_commit": "e5d4600",
+ "last_commit": "e5d4600",
+ "current_commit": "10cf97d",
  "step_1": {
-  "desc": "TS-COMPLETE: podpowiedzi z typami w JS/TS (pola, metody, importy) z silnika TypeScript w rozszerzeniu Bun; najpierw pomiar szybkości, za wolne = tylko na żądanie",
+  "desc": "NOTICE-TIME: krótkie komunikaty akcji na plikach, dłuższe „Cofnij” w snippetach i blokach – kod i test hosta gotowe, urządzenie niesprawdzone (DEVICE_TESTS)",
   "done": true,
-  "release": "4.8"
+  "release": "5"
  },
  "step_2": {
-  "desc": "TS-INFO: typ i opis nazwy pod kursorem oraz „Znajdź użycia” na ekranie wyników",
+  "desc": "ICON: nowa ikona aplikacji (wariant „Wcięcia”) w kolorze wiodącym systemu na tle aplikacji – kod gotowy, urządzenie niesprawdzone (DEVICE_TESTS)",
   "done": true,
-  "release": "4.8"
+  "release": "5"
  },
  "step_3": {
-  "desc": "TS-FIX: szybkie poprawki z listy Problemy (np. brakujący import, nieużywany import)",
+  "desc": "TOOLBAR: „Formatuj” i „Problemy” w nagłówku, „Idź do linii” i „Dodaj do ekranu głównego” w „Więcej” – kod gotowy (DEVICE_TESTS 4)",
   "done": true,
-  "release": "4.8"
+  "release": "5"
  },
  "step_4": {
-  "desc": "HELP-ABOUT: strona „O aplikacji” w Pomocy bez nieaktualnych ograniczeń (terminal, szukanie w plikach, uruchamianie kodu)",
+  "desc": "CODEVIEW etap 0: prototyp własnego edytora (editor/CodeView.kt) i aplikacja pomiarowa (android/5/test/codeview). Emulator, 10 MB/370 tys. linii: pierwsza klatka 34–43 ms, skok 4–31 ms, praca wątku interfejsu p95 4–13 ms, znak 8–18 ms, sterta 55–59 MB; stare pole: 1 MB 1,3 s, 5 MB OutOfMemoryError. Telefon niesprawdzony",
   "done": true,
-  "release": "4.8"
+  "release": "5"
  },
  "step_5": {
-  "desc": "AUD-4.8: audyt zmian od 4.7 (A bezpieczeństwo/poprawność, B/C porządek i rozmiar): import po zmianie karty, limit skanowania projektu, stan silnika po błędach, Stop w użyciach, kopie tekstu, Pomoc – poprawione i sprawdzone testami hosta/silnika",
+  "desc": "CODEVIEW etap 1: układ – linie w RenderNode, tabulatory, podkreślenia falą, pusta linia na końcu, kolory przyrostowo w tle (LineColors), indeks w miejscu (LineIndex.edit), wiersze (LineRows). Emulator 10 MB: rysowanie p95 0,5–6 ms, znak 0,2 ms, sterta 31–66 MB. Etap 0 na telefonie właściciela (90 Hz): płynnie",
   "done": true,
-  "release": "4.8"
+  "release": "5"
  },
  "step_6": {
-  "desc": "TOOLS-TS: skrypty android/tools w ścisłym TypeScripcie (TS 7), Bun + oxc-minify; ts.js bez nieużywanych części kompilatora – 697 odpowiedzi silnika identycznych przed i po",
+  "desc": "CODEVIEW etap 2: pisanie – klawiatura ekranowa i sprzętowa, zaznaczanie, schowek, cofanie. Emulator: 28 poleceń i 1200 losowych zmian zgodnych, litera w 10 MB do 1 ms, wklejenie 10 MB 108 ms. Telefon właściciela: testy ok, wycinanie i cofanie całego pliku 10 MB też",
   "done": true,
-  "release": "4.8"
+  "release": "5"
  },
  "step_7": {
-  "desc": "EXT-4.8: przegląd rozszerzeń – składnia (15 nowych przypadków), motywy ≥ 4,5:1, skróty bez kolizji, wersje 4.8",
+  "desc": "CODEVIEW etap 3: CodeView jest jedynym polem edytora, dawne (ObservableEditText, Gutter, EditorLoad, Highlighter, PieceTableFactory) usunięte; pliki do 32 MB; szukanie, liczenie słów i zapis w tle; TalkBack, lupa, podpowiedzi, skrypty, problemy. Emulator: plik 8,9 MB, karty sprzed zmiany, pary, znaczniki, idź do linii, szukanie, obrót, zawijanie i numery. Telefon właściciela: testy ok, plik 10 MB wczytuje się od razu i płynnie przewija; TalkBack niesprawdzony (DEVICE_TESTS 8)",
   "done": true,
-  "release": "4.8"
+  "release": "5"
  },
  "step_8": {
-  "desc": "ONE-BAR: jeden pasek podpowiedzi przesuwany w bok (owner: lepszy niż lista); po wyborze słowa i „.” podpowiedzi wracają; audyt końcowy: krzyżyk działa też w skrótach ze znakami (ul>li), a po skasowaniu słowa podpowiedzi wracają",
+  "desc": "CODEVIEW etap 4: pliki zminifikowane same rozwijają się po otwarciu (JSON w aplikacji, reszta Bunem do 4 MB; komunikat z „Cofnij”, plik na dysku bez zmian, wyłącznik w Ustawieniach); Formatuj i Problemy wyszarzone w pustej karcie i w językach bez narzędzia. Emulator: JSON 756 kB rozwinięty i cofnięty, puste karty. Niesprawdzone: rozwijanie Bunem na telefonie (DEVICE_TESTS 10, 11)",
   "done": true,
-  "release": "4.8"
+  "release": "5"
  },
- "progress": 100
+ "step_9": {
+  "desc": "HELP-LOOK: Pomoc wygląda jak ustawienia: karty, nagłówki i pasek ze strzałką; AssetPages dopisuje do style.css kolory aplikacji i systemu, wielkość tekstu jak w systemie; bez przepisywania na Kotlina",
+  "done": true,
+  "release": "5"
+ },
+ "step_10": {
+  "desc": "EXT-VIEW: przeglądarka tylko z niezainstalowanymi i aktualizacjami, w kategoriach; rozmiar, repozytorium i Zaktualizuj w oknie zainstalowanego rozszerzenia; po cofnięciu zgadnięta składnia i przycisk uruchamiania znikają. Na telefonie: DEVICE_TESTS 13-15",
+  "done": true,
+  "release": "5"
+ },
+ "step_11": {
+  "desc": "HELP-FLASH: Pomoc bez przeskakiwania: czcionki wczytywane z góry i raz (pamięć podręczna), bez zastępczej, ikony tylko z pliku Pomocy, okno pojawia się gotowe. Chromium: przesunięcie układu 0,23-0,33 → 0; na telefonie DEVICE_TESTS 16",
+  "done": true,
+  "release": "5"
+ },
+ "step_12": {
+  "desc": "Audyt i code review zmian od 4.8: poprawki (uruchamianie rozwiniętego pliku bez zapisu, kolejność zapisów w tle, znaki szerokie w długich liniach, dowiązania w cache/run, scalanie cofania z dużą wklejką), mała PieceTableEditable, ciaśniejsze reguły R8",
+  "done": true,
+  "release": "5"
+ },
+ "step_13": {
+  "desc": "COLOR-LAST: pusta dotąd ostatnia linia koloruje się od pierwszego znaku (LineColors.to liczone na bieżąco); test hosta, emulator i telefon właściciela: ok",
+  "done": true,
+  "release": "5"
+ }
 }

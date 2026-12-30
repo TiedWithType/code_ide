@@ -1,6 +1,8 @@
 # Code IDE 5 „Hot Metal”
 
-Baza: Release v4.8.0. Zakres: `progress/current.json`.
+Baza: Release v4.8.0. Zakres: `progress/previous.json`.
+
+Wydanie 5 (`v5.0.0`, commit `10cf97db`): `Code.IDE.apk` 570 893 B (4.8: 562 757 B), SHA-256 `bf8d7dbfef43b0e9c507bc00699cffedd5ab240f3b875b4948cfb6440eb1d2e1`.
 
 - **Czas powiadomień** (`ui/NoticeQueue.kt`) – udana akcja na pliku 1,5 s, zwykły komunikat 1,5 s + 0,04 s na znak (najwyżej 6 s, z przyciskiem co najmniej 4 s), „Cofnij” w snippetach i blokach 10 s, także gdy czekają inne.
 - **Ikona aplikacji** (`apply.py launcher_icon`) – wiersze kodu, których wcięcia rysują strzałkę, w kolorze wiodącym systemu (`system_accent1_200`) na tle aplikacji (`#1B1B1B`); działa też jako ikona z motywem.

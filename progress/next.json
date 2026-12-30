@@ -1,5 +1,10 @@
 {
- "last_commit": "e5d4600",
+ "last_commit": "10cf97d",
  "current_commit": "",
- "progress": 0
+ "progress": 0,
+ "step_1": {
+  "desc": "IME-RESIZE: na Androidzie 13–14 klawiatura zasłania dół edytora i rząd dodatkowych klawiszy (w 4.8 było dobrze). Nowy CodeView nie jest kontenerem przewijania, więc system nie zmniejsza okna, a AppUi.fitBars działa od Androida 15. Poprawka: SOFT_INPUT_ADJUST_RESIZE w CodeActivity; sprawdzić na emulatorze z Androidem 14",
+  "done": false,
+  "source": "emulator Revyl 2026-12-30"
+ }
 }
