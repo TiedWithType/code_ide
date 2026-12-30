@@ -1,6 +1,6 @@
 # Versioning (SemVer)
 
-Current line: **5.x “Hot Metal”** (previous: 4.x “Letterpress”, 3.x “Typecase”, 2.x “Quill”, 1.x “Inkwell”). Earlier releases (dated, “Expressive You”) live on the branch `expressive-you` and in GitHub Releases.
+Current line: **5.x “Hot Metal”** (previous: 4.x “Letterpress”, 3.x “Typecase”, 2.x “Quill”, 1.x “Inkwell”). Earlier releases (dated, “Expressive You”) live on the branch `expressive-you`.
 
 ## Format
 - `MAJOR.MINOR.PATCH`, from version 4 without zeros at the end: `4`, `4.1`, `4.1.1` (folder in `android/`, `versionName`, texts, Release title `Code IDE 4 “<codename>”`).
@@ -41,6 +41,7 @@ There are no release cooldowns or timing restrictions.
 Only stable releases are published. Stable builds run on `main` through
 `.github/workflows/release.yml`, use the bare version (`4`) and the tag with three numbers (`v4.0.0`),
 and publish `Code.IDE.apk`. Prerelease/daily releases are not supported.
+After publishing, `release.yml` deletes older Releases: only the new and the previous one stay; tags stay (`vX.Y.Z`).
 
 ## Decisions
 - minSdk 33 and targetSdk 37 since 4 (31 and 36 before), set in `build.sh`; compiled against android-37.

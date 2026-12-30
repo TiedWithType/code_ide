@@ -72,3 +72,15 @@ jobs:
           TAG=$(cat out/tag.txt)
           gh release create "$TAG" out/Code.IDE.apk out/update.json out/Code.IDE.map.gz --target "$GITHUB_SHA" --latest \
             --title "$(cat out/title.txt)" --notes-file out/notes.md
+      - name: Zostają dwa wydania – nowe i poprzednie (tagi zostają)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          TAG=$(cat out/tag.txt)
+          gh release list --limit 200 --exclude-drafts --json tagName --jq '.[].tagName' > all.txt
+          grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' all.txt | sort -rV > tags.txt
+          [ "$(head -n 1 tags.txt)" = "$TAG" ] || { echo "Bez czyszczenia: $TAG nie jest najwyższym wydaniem na liście"; exit 0; }
+          tail -n +3 tags.txt | while read -r OLD; do
+            gh release delete "$OLD" --yes < /dev/null; echo "usunięto wydanie $OLD"
+          done
