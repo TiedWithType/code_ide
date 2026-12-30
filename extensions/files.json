@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798614202,
+ "serial": 1798620177,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -19,14 +19,15 @@
   {
    "name": "Bun",
    "author": "Code IDE",
-   "version": "2.3",
-   "description": "Checks types, finds mistakes and formats code. In Code IDE 4.7 also goes to definitions and renames in the whole project. Bun 1.5.1 with its built-in linter and formatter, needs Code IDE 4.5 and a 64-bit ARMv8.1 processor",
+   "version": "2.4",
+   "description": "Checks types, finds and fixes mistakes, formats code. Suggests names and allowed values, shows parameters and descriptions, finds definitions and uses, renames in the whole project. Bun 1.5.1 with its built-in linter and formatter, needs a 64-bit ARMv8.1 processor",
+   "minApp": "4.8",
    "types": [
     "tools"
    ],
    "path": "tools/bun",
-   "pack": "8bf81396d87c2c3797a10fd54b6bae1944fa573624a698dd0d981709a45f38bc",
-   "size": 75181158
+   "pack": "0fb9f48407b25d8499cd11f316d743f70f3a54a3135f46ac5f5b8395772ea9c1",
+   "size": 75332813
   },
   {
    "name": "Emmet Snippets",
@@ -124,14 +125,14 @@
   {
    "name": "Help",
    "author": "Code IDE",
-   "version": "4.7",
+   "version": "4.8",
    "description": "The guide to Code IDE, readable without a network: editor, languages and snippets, files, settings, extensions and licenses",
    "types": [
     "parts"
    ],
    "path": "app/help",
-   "pack": "763af49123ce76f01194f344adca73e53a88980d44d5ec426dcfd26c54a25286",
-   "size": 24418
+   "pack": "5227da45aac67a9d14865cc7e22767fb0b9c47216b1929a4e317f85283933c02",
+   "size": 24907
   }
  ]
 }
