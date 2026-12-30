@@ -1,16 +1,1 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
-1|cl|4.7|Szuflada|Plik utworzony, usunięty albo zmieniony poza szufladą (terminal, „Zapisz jako”, kosz) widać po jej otwarciu; przeciągnięcie listy w dół nie pokazuje już napisu
-2|cl|4.7|Szuflada|Przewinięta lista po odświeżeniu zostaje w tym samym miejscu; zaznaczone pliki zostają zaznaczone, a zmiany pojawiają się po odznaczeniu
-3|ok|4.7|Szuflada|Plik zapisany z zewnątrz przy otwartej szufladzie pojawia się sam
-4|ok|4.7|Szuflada|TEL: folder Termuxa (SAF): po zmianie w Termuksie i powrocie do aplikacji lista jest aktualna; przy wolnym folderze nad listą jest cienki pasek zamiast napisu „Ładowanie”
-5|cl|4.7|Rozszerzenia|Otwarcie pliku .py bez Base Syntax: powiadomienie z przyciskiem prowadzi do strony rozszerzenia; pokazuje się raz na uruchomienie aplikacji
-6|cl|4.7|Szukaj w folderze|„Zamień…” po szukaniu: podgląd pokazuje stary i nowy tekst, odznaczony plik zostaje bez zmian, po zamianie otwarta karta ma nową treść
-7|cl|4.7|Szukaj w folderze|„Cofnij zamianę” przywraca pliki; plik zmieniony po zamianie zostaje, a komunikat o nim mówi. Plik z niezapisanymi zmianami w karcie jest pominięty
-8|cl|4.7|Szukaj w folderze|Zamiana z wyrażeniem regularnym i $1 działa jak w podglądzie; błędne wyrażenie zamiany nie zmienia plików
-9|ok|4.7|Definicje|„Więcej” → „Przejdź do definicji” (F12) na nazwie z importu otwiera właściwy plik i zaznacza nazwę; „Wróć” w powiadomieniu wraca na poprzednie miejsce
-10|ok|4.7|Definicje|Nazwa wbudowana w język (np. Promise), miejsce bez nazwy i sama definicja: osobne, zrozumiałe komunikaty
-11|ok|4.7|Zmiana nazwy|„Zmień nazwę w projekcie” (F2): podgląd pokazuje wszystkie pliki, po „Zamień” zmieniają się pliki i otwarte karty, „Cofnij zamianę” przywraca całość
-12|ok|4.7|Zmiana nazwy|Niedozwolona nazwa (np. class), nazwa z node_modules i niezapisany inny plik: komunikat, żaden plik się nie zmienia
-13|ok|4.7|Definicje|TEL: czas pierwszej definicji i zmiany nazwy w większym projekcie JS/TS; edytor w tym czasie działa płynnie
-14|cl|4.7|Definicje|Bez rozszerzenia Bun: powiadomienie z przyciskiem do rozszerzeń
-15|ok|4.7|Definicje|Z rozszerzeniem Bun starszym niż 2.3: powiadomienie z przyciskiem do rozszerzeń

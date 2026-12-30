@@ -1,80 +1,35 @@
 {
- "last_commit": "3276085",
- "current_commit": "6b0f4cd",
+ "last_commit": "6b0f4cd",
+ "current_commit": "33b15c1",
  "step_1": {
-  "desc": "FIND-DIR: szukanie w folderze (tekst/regex, wielkość liter, pomija node_modules, .git, pliki binarne i > 1 MiB), lista plik → linia, tapnięcie otwiera miejsce, przerywanie",
+  "desc": "REPLACE-DIR: zamień w folderze – podgląd trafień, wybór plików, kopia przed zapisem i cofnięcie całej zamiany",
   "done": true,
-  "release": "4.6"
+  "release": "4.7"
  },
  "step_2": {
-  "desc": "QUICK-OPEN: otwieranie pliku projektu po kawałku nazwy (wspólny spis plików z FIND-DIR)",
+  "desc": "GOTO-DEF: przejdź do definicji w JS/TS, także w innych plikach, oraz zmiana nazwy w całym projekcie; najpierw próba szybkości i pamięci silnika typów w rozszerzeniu Bun",
   "done": true,
-  "release": "4.6"
+  "release": "4.7"
  },
  "step_3": {
-  "desc": "TYPES-DTS: sprawdzanie typów widzi globalne deklaracje .d.ts projektu (include/files z tsconfig.json)",
+  "desc": "EXT-MINAPP: minimalna wersja aplikacji w manifeście rozszerzenia – zamiast błędu komunikat „zaktualizuj aplikację”",
   "done": true,
-  "release": "4.6"
+  "release": "4.7"
  },
  "step_4": {
-  "desc": "PROJECT-PROBLEMS: problemy Buna dla całego projektu na jednej liście",
+  "desc": "SYNTAX-HINT: otwarcie pliku bez zainstalowanej składni (np. .py bez Base Syntax) proponuje instalację albo aktualizację rozszerzenia",
   "done": true,
-  "release": "4.6"
+  "release": "4.7"
  },
  "step_5": {
-  "desc": "TRASH: usunięte pliki i foldery do kosza, cofnięcie z powiadomienia i przywracanie; foldery innych aplikacji bez kosza – jasny komunikat",
+  "desc": "GIT: wykonane i wycofane z 4.7 na polecenie właściciela – ekran i paski zajmowały w APK ok. 9 kB; kod w historii gałęzi (3e729b7)",
   "done": true,
-  "release": "4.6"
+  "release": "4.7"
  },
  "step_6": {
-  "desc": "SIZE: R8 bez -dontobfuscate (ok. 10 KB); mapa przy wydaniu, reguły dla metod wołanych z JS i serializacji (otwarte karty z 4.5), pełny test",
+  "desc": "DRAWER-AUTO: lista plików w szufladzie odświeża się sama (otwarcie szuflady, powrót do aplikacji, zmiana w folderze lokalnym); bez przeciągania i jego komunikatów",
   "done": true,
-  "release": "4.6"
- },
- "step_7": {
-  "desc": "EXT-AUDIT: audyt i code review rozszerzeń (extensions/ i kod extension/ w aplikacji), raport dla właściciela z propozycją refaktoru",
-  "done": true,
-  "release": "4.6"
- },
- "step_8": {
-  "desc": "EXT-UNIFY: ujednolicenie rozszerzeń (manifesty, nazwy, opisy, układ folderów, sign.py) i refaktor kodu extension/ według raportu EXT-AUDIT, w tym InstallSession, ExtensionState i ExtensionReposActivity",
-  "done": true,
-  "release": "4.6"
- },
- "step_9": {
-  "desc": "DOCS: teksty EN/PL, Help, README, RELEASE_NOTES 4.6, CODE_MAP, DEVICE_TESTS",
-  "done": true,
-  "release": "4.6"
- },
- "step_10": {
-  "desc": "TERMINAL: ekran Uruchom jako terminal (powłoka, barwy, historia, Tab) z motywem i czcionką edytora",
-  "done": true,
-  "release": "4.6"
- },
- "step_11": {
-  "desc": "TEST: testowy APK, chmura Revyl, telefon właściciela, poprawki",
-  "done": true,
-  "release": "4.6"
- },
- "step_12": {
-  "desc": "RUN-LINKS: podkreślone skrypty package.json, ↳ przy zawiniętych wierszach; MENU: „Więcej” bez przełączników i Aktualizacji; TOOLS: nowsze narzędzia budowania i akcje, host-tests bez uruchamiania przy każdym pushu",
-  "done": true,
-  "release": "4.6"
- },
- "step_13": {
-  "desc": "NEUTRAL-BG: stałe szare tła zamiast system_neutral* (żywa paleta systemu barwiła tło); RES-DRY: zasoby bez powtórzeń, krótsze nazwy stylów",
-  "done": true,
-  "release": "4.6"
- },
- "step_14": {
-  "desc": "SYNTAX-FIX: po audycie modes.bin poprawki kolorów w svelte (wyrażenia w atrybutach), tsx (<T extends …>) ruby (<<~), html (style bez średnika), css (wartości zmiennych) i json5 (napisy wielowierszowe); błąd odczytu trybu w dzienniku; 7 nowych przypadków testów",
-  "done": true,
-  "release": "4.6"
- },
- "step_15": {
-  "desc": "SYNTAX-MOVE: Python, Ruby (z Rakefile), VBScript, XQuery i CoffeeScript z APK do Base Syntax 2.2; HTML działa bez nich i dobiera je po instalacji",
-  "done": true,
-  "release": "4.6"
+  "release": "4.7"
  },
  "progress": 100
 }
