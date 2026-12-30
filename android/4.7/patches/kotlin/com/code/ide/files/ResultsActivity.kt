@@ -19,9 +19,12 @@ import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
 import com.code.ide.CodeActivity
+import com.code.ide.editor.EditCommands
 import com.code.ide.editor.EditorProblems
 import com.code.ide.editor.FileActions
 import com.code.ide.editor.SearchReplace
+import com.code.ide.fs.implementation.FSFolder
+import com.code.ide.fs.implementation.FileSystem
 import com.code.ide.fs.implementation.local.LocalFileSystem
 import com.code.ide.tools.Tools
 import com.code.ide.ui.AppUi
@@ -31,7 +34,7 @@ import com.code.ide.ui.Screen
 import com.code.ide.ui.Ui
 import com.code.ide.util.Prefs
 
-/** „Szukaj w folderze” i „Problemy projektu”: folder, wyniki według plików; dotknięcie wiersza otwiera plik w tym miejscu. */
+/** „Szukaj w folderze”, „Problemy projektu” i „Zmień nazwę”: folder, wyniki według plików; dotknięcie wiersza otwiera plik w tym miejscu. */
 class ResultsActivity : Screen() {
     private lateinit var results: FolderResults
     private lateinit var status: TextView
@@ -46,14 +49,14 @@ class ResultsActivity : Screen() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         results = current ?: return finish()   // proces zaczął się od nowa: wyników już nie ma
-        val problems = results.tool != null
-        title = t(if (problems) "problems_project" else "search_title")
+        val problems = results.tool != null; val rename = results.rename
+        title = if (rename != null) rename.old + " → " + rename.new else t(if (problems) "problems_project" else "search_title")
         val list = ListView(this).apply {
             ListRows.cardList(this)
             adapter = this@ResultsActivity.adapter
             setOnItemClickListener { _, _, i, _ -> (this@ResultsActivity.adapter.items[i] as? Pair<*, *>)?.let { open(it.first as FolderResults.Group, it.second as ResultRow) } }
         }
-        place = ListRows.row(this, "folder", "", "") { pickFolder() }
+        place = ListRows.row(this, "folder", "", "") { if (rename == null) pickFolder() }.also { it.view.isClickable = rename == null }
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), 0, dp(16), dp(4))
@@ -94,6 +97,7 @@ class ResultsActivity : Screen() {
     }
 
     private fun start() {
+        if (results.rename != null) return results.uses()
         if (results.tool != null) return results.check()
         val f = field ?: return
         val text = f.text.toString(); val p = Prefs.of(applicationContext)
@@ -119,11 +123,12 @@ class ResultsActivity : Screen() {
         place.title.text = FolderResults.title(results.folder)
         place.sub.text = results.folder.getDisplayPath(); place.sub.visibility = View.VISIBLE
         go.text = t(if (results.running) "run_stop" else if (results.tool != null) "problems_project_again" else "search_go")
+        go.visibility = if (results.rename == null || results.running) View.VISIBLE else View.GONE
         status.text = results.status; status.visibility = if (results.status.isEmpty()) View.GONE else View.VISIBLE
         adapter.items = results.groups.flatMap { g -> listOf<Any>(g) + g.rows.map { g to it } }
         adapter.notifyDataSetChanged()
         bar?.let(page::removeView)
-        bar = if (results.tool != null || results.running) null else bar()
+        bar = if (results.tool != null && results.rename == null || results.running) null else bar()
         bar?.let { page.addView(it, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)) }
     }
 
@@ -134,7 +139,7 @@ class ResultsActivity : Screen() {
         if (results.with != null) {
             val n = results.chosen.size
             return AppUi.bottomBar(this, Ui.button(this, t("find_do_replace") + " ($n)") { results.replace(this) }.apply { isEnabled = n > 0; alpha = if (n > 0) 1f else 0.4f },
-                AppUi.Choice(t("generic_cancel")) { results.preview(null) })
+                AppUi.Choice(t("generic_cancel")) { if (results.rename != null) finish() else results.preview(null) })
         }
         if (results.groups.isEmpty()) return undo?.let { AppUi.bottomBar(this, Ui.button(this, it.text) { it.click() }) }
         return AppUi.bottomBar(this, Ui.button(this, t("replace_go")) { askReplacement() }, *listOfNotNull(undo).toTypedArray())
@@ -151,15 +156,7 @@ class ResultsActivity : Screen() {
         val fs = results.fs
         pending = { a ->
             FileActions.open(a, fs, g.file) {
-                val e = a.textEditor
-                val lines = e.lineIndex()
-                if (r.line < lines.count()) {
-                    val start = (lines.start(r.line) + r.column).coerceAtMost(e.length())
-                    e.requestFocus()
-                    val end = (start + r.length).coerceAtMost(e.length())
-                    e.setSelection(start, end)
-                    visited = e.text.subSequence(start, end).toString()
-                }
+                EditCommands.select(a, r.line, r.column, r.length)?.let { visited = it }
             }
         }
         startActivity(Intent(this, CodeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
@@ -241,6 +238,9 @@ class ResultsActivity : Screen() {
             if (fs !is LocalFileSystem) return Notice.show(a, AppUi.text(a, "problems_project_local"))
             show(a, FolderResults(a.applicationContext, fs, folder, tool))
         }
+
+        internal fun rename(a: CodeActivity, fs: FileSystem, folder: FSFolder, tool: Tools.Tool, what: FolderResults.Rename) =
+            show(a, FolderResults(a.applicationContext, fs, folder, tool, what))
 
         private fun show(a: CodeActivity, r: FolderResults) {
             r.unsaved = FolderResults.unsaved(a)

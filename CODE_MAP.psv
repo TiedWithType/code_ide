@@ -208,6 +208,8 @@ K/extension/ExtensionInstallActivity.kt|3.3.0: wspólna baza ekranów Rozszerzen
 K/extension/ExtensionCatalogActivity.kt|3.3.0 PLUG-BROWSE: przeglądarka (szukanie, filtr rodzaju, aktualizacje/niezainstalowane/zainstalowane, szczegóły); od 4.6 repozytoria w ExtensionReposActivity.kt, przycisk odświeżania w CatalogRefresh.kt
 K/extension/Welcome.kt|WELCOME 4.5: jednorazowe okno „Code IDE opiera się na rozszerzeniach” (preferencja welcomeSeen), przycisk otwiera spis
 K/extension/AppParts.kt|APP-PART 4.5: pole `parts` manifestu (Emmet, Help) – tylko z podpisanego spisu, stałe id rozszerzenia i wersja api; w files.json osobna lista `parts` (4.4 jej nie widzi)
+K/editor/CodeNav.kt|4.7 GOTO-DEF: definicja (karta, lista, „Wróć”) i zmiana nazwy; zapytanie przez BunTool.nav, podgląd zmiany w FolderResults.uses i ResultsActivity.rename
+android/tools/src/bun/nav.js|4.7: stdin JSON (definition, rename), stdout miejsca od zera; ts.js = TypeScript 6.0.3 z `build.mjs --typescript KATALOG_NPM`; test nav.test.mjs
 K/extension/SyntaxOffer.kt|4.7: propozycja rozszerzenia ze składnią dla pliku bez składni; spis assets/syntax/offers robi apply.py --offers z manifestów; wołane na końcu FileActions.Open.load
 K/extension/ExtensionManifest.kt minApp|4.7: `minApp` w manifeście i spisie; za stara aplikacja = ExtensionError „app” z prośbą o aktualizację
 K/extension/ExtensionCatalog.kt useBranch|TEST-CATALOG 4.5: spis z gałęzi z assets/branch, którą build.sh dopisuje tylko do buildu testowego

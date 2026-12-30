@@ -78,6 +78,10 @@ object EditorMenu {
         row("search", "search_title") { action("action_find_folder") }
         row("file", "quick_open_title") { action("action_quick_open") }
         row("outline", "symbols_title") { action("action_symbols") }   // NAV1
+        if (CodeNav.suits(a, d)) {
+            row("open", "nav_definition") { action("action_definition") }
+            row("edit", "nav_rename") { action("action_rename") }
+        }
         divider()
         row("exit", "action_bar_exit") { action("action_exit") }
 

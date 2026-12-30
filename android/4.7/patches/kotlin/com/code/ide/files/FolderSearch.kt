@@ -7,7 +7,8 @@ import java.util.regex.Pattern
 /** Trafienie albo problem w wierszu pliku; [line] i [column] od zera, więc końce linii (CRLF) nie zmieniają miejsca. */
 class ResultRow(val line: Int, val column: Int, val length: Int, val text: String, /** Początek trafienia w [text]; -1 = nie wyróżniać. */ val at: Int = -1,
                 /** null = trafienie szukania. */ val error: Boolean? = null, val rule: String? = null,
-                /** Wiersz wokół trafienia wyrażenia regularnego i miejsce trafienia w nim: podgląd zamiany z grupami. */ val around: String = "", val hit: Int = 0)
+                /** Wiersz wokół trafienia wyrażenia regularnego i miejsce trafienia w nim: podgląd zamiany z grupami. */ val around: String = "", val hit: Int = 0,
+                /** Zmiana nazwy: tekst, który tu powstanie. */ val new: String? = null)
 
 /** Szukanie tekstu w pliku, wiersz po wierszu (rdzeń bez Androida). */
 object FolderSearch {
@@ -79,10 +80,37 @@ object FolderSearch {
         } catch (e: IllegalArgumentException) { null } catch (e: IndexOutOfBoundsException) { null } catch (e: StackOverflowError) { null }
     }
 
+    /** Miejsce w pliku, w którym zmienia się nazwa. */
+    class Edit(val line: Int, val column: Int, val new: String)
+
+    /** Wiersze dla [edits]; null, gdy w którymś miejscu nie ma [old] (plik zmienił się w międzyczasie). */
+    fun edits(text: String, old: String, edits: List<Edit>): List<ResultRow>? {
+        val left = edits.sortedWith(compareBy({ it.line }, { it.column })); val out = ArrayList<ResultRow>()
+        lines(text) { line, from, end ->
+            while (out.size < left.size && left[out.size].line == line) {
+                val e = left[out.size]; val to = e.column + old.length
+                if (to > end - from || !text.startsWith(old, from + e.column) || out.lastOrNull()?.let { it.line == line && it.column + it.length > e.column } == true) return null
+                out.add(row(text.subSequence(from, end), line, e.column, to, false, e.new))
+            }
+            out.size < left.size
+        }
+        return out.takeIf { it.size == left.size }
+    }
+
+    /** Tekst po zmianach z [edits]. */
+    fun apply(text: String, rows: List<ResultRow>): String {
+        val out = StringBuilder(text.length); var kept = 0; var n = 0
+        lines(text) { line, from, _ ->
+            while (n < rows.size && rows[n].line == line) rows[n++].let { out.append(text, kept, from + it.column).append(it.new); kept = from + it.column + it.length }
+            n < rows.size
+        }
+        return out.append(text, kept, text.length).toString()
+    }
+
     private fun expandable(p: Pattern, with: String) = if (p.flags() and Pattern.LITERAL != 0) Matcher.quoteReplacement(with) else with
 
     /** Fragment wiersza wokół trafienia, bez wcięcia. */
-    private fun row(s: CharSequence, line: Int, start: Int, end: Int, regex: Boolean): ResultRow {
+    private fun row(s: CharSequence, line: Int, start: Int, end: Int, regex: Boolean, new: String? = null): ResultRow {
         val indent = s.indexOfFirst { !it.isWhitespace() }.coerceIn(0, start)
         var from = if (start - indent > BEFORE) start - BEFORE else indent
         if (from > 0 && s[from].isLowSurrogate()) from--
@@ -90,6 +118,6 @@ object FolderSearch {
         val shown = s.subSequence(from, minOf(s.length, from + SHOWN)).toString().replace('\t', ' ')
         val near = maxOf(0, start - AROUND)
         return ResultRow(line, start, end - start, if (cut) "…$shown" else shown, start - from + if (cut) 1 else 0,
-            around = if (regex) s.subSequence(near, minOf(s.length, end + AROUND)).toString() else "", hit = if (regex) start - near else 0)
+            around = if (regex) s.subSequence(near, minOf(s.length, end + AROUND)).toString() else "", hit = if (regex) start - near else 0, new = new)
     }
 }

@@ -110,6 +110,16 @@ object EditCommands {
     /** Okno w stylu reszty aplikacji: puste pole liczbowe w ramce z zakresem w podpowiedzi,
      *  klawiatura numeryczna od razu, Enter/„Idź” przechodzi; liczba spoza zakresu zostawia okno z błędem przy polu. */
     @JvmStatic
+    /** Zaznacza [length] znaków w wierszu i kolumnie liczonych od zera; zwraca zaznaczony tekst, null – nie ma już takiego wiersza. */
+    fun select(a: CodeActivity, line: Int, column: Int, length: Int): String? {
+        val e = a.textEditor; val lines = e.lineIndex()
+        if (line >= lines.count()) return null
+        val start = (lines.start(line) + column).coerceAtMost(e.length()); val end = (start + length).coerceAtMost(e.length())
+        e.requestFocus()
+        e.setSelection(start, end)
+        return e.text.subSequence(start, end).toString()
+    }
+
     fun gotoLineDialog(a: CodeActivity) {
         val e = editor(a)
         val lines = lineAt(e.text, e.text.length)

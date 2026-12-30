@@ -42,8 +42,8 @@ object Bun {
             try { Os.symlink(launcher.path, link.path) } catch (e: android.system.ErrnoException) { throw IOException(e) }
         }
         for (f in scripts) {
-            val text = f.readBytes()
-            File(root, f.name).let { if (!it.isFile || !it.readBytes().contentEquals(text)) it.writeBytes(text) }
+            val to = File(root, f.name)
+            if (to.length() != f.length() || to.lastModified() <= f.lastModified()) f.copyTo(to, overwrite = true)   // bez czytania: ts.js ma prawie 4 MB
         }
         return bin
     }

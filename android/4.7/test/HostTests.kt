@@ -1113,6 +1113,12 @@ fun appStorageHidden() {
     eq("zamiana: grupy i otoczenie jak w podglądzie", rep("xab ab\nab", "(?<=x)(a)(b)|^ab", "\$2\$1!", true), "xba! ab\n!" to listOf("ba!", "!"))
     eq("zamiana: długi wiersz", rep("y".repeat(3000) + "k1", "k(\\d)", "\$1", true), "y".repeat(3000) + "1" to listOf("1"))
     eq("zamiana: błędna grupa", S.find("ab", java.util.regex.Pattern.compile("a"), 9).map { S.preview(it, java.util.regex.Pattern.compile("a"), "\$3") }, listOf(null))
+    // GOTO-DEF: miejsca z nav.js w wierszach i kolumnach, tekst z dysku z innymi końcami linii
+    fun at(line: Int, column: Int, new: String) = com.code.ide.files.FolderSearch.Edit(line, column, new)
+    val code = "let {ab} = x;\r\nab(ab)\r\n"; val spots = listOf(at(1, 3, "c"), at(0, 5, "c: ab"), at(1, 0, "c"))
+    eq("zmiana nazwy: tekst i podgląd", S.edits(code, "ab", spots)!!.let { rows -> S.apply(code, rows) to rows.map { it.text.substring(it.at, it.at + it.length) } }, "let {c: ab} = x;\r\nc(c)\r\n" to listOf("ab", "ab", "ab"))
+    eq("zmiana nazwy: inna treść pliku", listOf(at(0, 4, "c"), at(1, 5, "c"), at(9, 0, "c")).map { S.edits(code, "ab", spots + it) } + listOf(S.edits(code, "ab", spots + spots[0])), listOf(null, null, null, null))
+    eq("nazwa pod kursorem", listOf("a.name()" to 6, "this.#x" to 7, "a \$b1" to 2, "1a" to 1, "a + b" to 3).map { (t, i) -> com.code.ide.editor.CodeNav.word(t, i)?.let(t::substring) }, listOf("name", "#x", "\$b1", null, null))
     val R = com.code.ide.files.Replacement
     fun b(x: String) = x.toByteArray()
     check("zamiana: BOM zostaje, obce kodowanie bez zmian", R.changed(b("\uFEFFa")) { it + "b" }.contentEquals(b("\uFEFFab")) && R.changed(byteArrayOf(97, -1)) { "x" } == null && R.changed(b("a")) { it } == null)
@@ -1499,7 +1505,7 @@ fun fileShare() {
 fun editorKeys() {
     val acts = com.code.ide.editor.EditorKeys.ACTIONS
     eq("EditorKeys: klucze unikalne", acts.map { it.key }.toSet().size, acts.size)
-    eq("EditorKeys: 40 skrótów (bez *_enc i listy dokumentów; + Symbole, podpowiedzi, Formatuj, Problemy, Uruchom, Szukaj w folderze, Szybkie otwieranie)", acts.size, 40)
+    eq("EditorKeys: 42 skróty (bez *_enc i listy dokumentów; + Symbole, podpowiedzi, Formatuj, Problemy, Uruchom, Szukaj w folderze, Szybkie otwieranie, definicja, zmiana nazwy)", acts.size, 42)
     check("EditorKeys: skróty schowka zarejestrowane",
         listOf("shortcut_cut", "shortcut_copy", "shortcut_paste", "shortcut_select_all").all { k -> acts.any { it.key == k } })
     check("EditorKeys: F4/F5 zarejestrowane",
@@ -1518,7 +1524,7 @@ fun editorKeys() {
     eq("Karty: po przejściu na wcześniejszą zostaje ostatnio wybrana", bar(8, 1, 6, 4), listOf(0, 1, 2, 6))
     eq("Karty: ostatnio wybrana zamknięta albo wcześniej", bar(6, 0, -1, 4) + bar(6, 0, 2, 4), listOf(0, 1, 2, 3, 0, 1, 2, 3))
     check("EditorKeys: bez listy dokumentów (M5d)", "shortcut_document_list" !in d)
-    eq("Ustawienia: grupy z rejestru", com.code.ide.settings.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 40)
+    eq("Ustawienia: grupy z rejestru", com.code.ide.settings.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 42)
 }
 
 fun previewUnmark() {

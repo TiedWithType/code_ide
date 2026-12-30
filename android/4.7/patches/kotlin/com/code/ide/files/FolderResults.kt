@@ -25,8 +25,11 @@ import org.json.JSONObject
 import java.io.File
 import java.util.regex.Pattern
 
-/** Wyniki szukania albo sprawdzania folderu ([tool]); żyją dłużej niż ekran, więc obrót i powrót z pliku nic nie gubią. Wątek interfejsu. */
-internal class FolderResults(private val app: Context, var fs: FileSystem, var folder: FSFolder, val tool: Tools.Tool?) {
+/** Wyniki szukania, sprawdzania folderu ([tool]) albo użycia nazwy do zmiany ([rename]); żyją dłużej niż ekran, więc obrót i powrót z pliku nic nie gubią. Wątek interfejsu. */
+internal class FolderResults(private val app: Context, var fs: FileSystem, var folder: FSFolder, val tool: Tools.Tool?, val rename: Rename? = null) {
+    /** Nazwa [old] w [start] tekstu [text] pliku [path] ma się nazywać [new]. */
+    class Rename(val path: String, val text: String, val start: Int, val old: String, val new: String)
+
     class Group(val path: String, val file: FSFile, val rows: List<ResultRow>, /** Skrót przeszukanej treści. */ val seen: Int = 0) { /** Wybrany do zamiany. */ var on = true }
 
     var groups: List<Group> = emptyList()
@@ -113,7 +116,7 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
         return true
     }
 
-    fun preview(r: ResultRow): String? = pattern?.let { p -> with?.let { FolderSearch.preview(r, p, it) } }
+    fun preview(r: ResultRow): String? = r.new ?: pattern?.let { p -> with?.let { FolderSearch.preview(r, p, it) } }
 
     /** Pliku z niezapisanymi zmianami nie da się zamienić: na dysku jest co innego niż w podglądzie. */
     fun unsaved(g: Group) = key(fs, g.file) in unsaved
@@ -122,10 +125,10 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
 
     /** Zamiana w wybranych plikach; na liście zostają te, których nie zmieniono. */
     fun replace(a: Activity) {
-        val pattern = pattern ?: return; val with = with ?: return; val picked = chosen
+        val with = with ?: return; val pattern = pattern; val picked = chosen
         change(a, t("replace_working")) { touched ->
             Replacement.run(app, fs, picked.map { g -> Replacement.Item(g.path, g.file) { text ->
-                if (text.hashCode() == g.seen) FolderSearch.replace(text, pattern, with, g.rows.size) else null
+                if (text.hashCode() != g.seen) null else if (pattern == null) FolderSearch.apply(text, g.rows) else FolderSearch.replace(text, pattern, with, g.rows.size)
             } }, touched)
         }
     }
@@ -178,6 +181,37 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
                 },
                 if (o.optBoolean("partial")) t("problems_project_partial") else null,
                 if (o.optBoolean("more")) t("search_limit") else null).joinToString(". "))
+        }
+    }
+
+    /** Użycia nazwy w plikach JS i TS folderu, od razu jako podgląd zmiany. */
+    fun uses() {
+        val tool = tool ?: return; val r = rename ?: return
+        val root = File(folder.getPath())
+        val id = begin(t("symbols_working"))
+        job = BunTool.run(app, tool, BunTool.RENAME, LIMIT, { JSONObject().put("path", r.path).put("root", root.path).put("text", r.text).put("start", r.start).put("name", r.new) }) { answer ->
+            if (id != run) return@run
+            job = null
+            val o = answer.value as? JSONObject
+            val edits = o?.optJSONArray("edits") ?: return@run end(id, emptyList(), when (o?.optString("error")) {
+                "rename_bad" -> t("rename_bad", r.new)
+                "rename_not_here" -> t("rename_not_here", r.old)
+                else -> t(if (answer.error == "timeout") "tool_timeout" else "tool_failed", tool.name)
+            })
+            val old = o.optString("name"); val partial = o.optBoolean("partial")
+            Thread({
+                val found = try {
+                    (0 until edits.length()).map { edits.getJSONObject(it) }.groupBy { it.getString("file") }.toSortedMap().map { (path, list) ->
+                        val file = File(root, path); val text = FolderSearch.text(file.name) { file.inputStream() } ?: throw java.io.IOException()
+                        val rows = FolderSearch.edits(text, old, list.map { FolderSearch.Edit(it.getInt("line"), it.getInt("column"), it.getString("before") + r.new + it.getString("after")) })
+                        Group(path, LocalFile(file), rows ?: throw java.io.IOException(), text.hashCode())
+                    }
+                } catch (e: java.io.IOException) { AppLog.w("CodeIDE", "rename", e); null }
+                Ui.main.post {
+                    if (id == run && found != null) with = r.new
+                    end(id, found.orEmpty(), if (found == null) t("rename_changed") else listOfNotNull(t("replace_preview"), t("search_found", edits.length(), found.size), if (partial) t("search_limit") else null).joinToString(". "))
+                }
+            }, "CodeIDE-rename").start()
         }
     }
 

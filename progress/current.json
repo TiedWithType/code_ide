@@ -1,7 +1,7 @@
 {
  "last_commit": "6b0f4cd",
  "current_commit": "",
- "progress": 66,
+ "progress": 83,
  "step_1": {
   "desc": "REPLACE-DIR: zamień w folderze – podgląd trafień, wybór plików, kopia przed zapisem i cofnięcie całej zamiany",
   "done": true,
@@ -9,7 +9,7 @@
  },
  "step_2": {
   "desc": "GOTO-DEF: przejdź do definicji w JS/TS, także w innych plikach, oraz zmiana nazwy w całym projekcie; najpierw próba szybkości i pamięci silnika typów w rozszerzeniu Bun",
-  "done": false,
+  "done": true,
   "source": "owner 2026-12-30"
  },
  "step_3": {

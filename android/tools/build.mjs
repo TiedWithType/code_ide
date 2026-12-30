@@ -2,6 +2,7 @@
 // src/bun/ → extensions/tools/bun/tools/. CI compares the results with the files in the repository, so the Bun version is fixed as for Emmet.
 //   bun build.mjs            write the files
 //   bun build.mjs --check    only compare
+//   bun build.mjs --typescript DIR    also ts.js of the Bun extension from the unpacked npm package typescript (version below); rarely needed, so CI does not repeat it
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -25,12 +26,25 @@ function minify(file, defines = {}) {
 /** Shell: without indentation, empty lines and lines that are only a comment (no text in the script may have such a line). */
 const shell = file => fs.readFileSync(path.join(SRC, file), 'utf8').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#')).join('\n') + '\n';
 
+/** TypeScript for nav.js: minified, with the declarations of the language itself (no DOM) in `LIB`: name → text. */
+function typescript(dir) {
+    const version = '6.0.3', lib = path.join(dir, 'lib');
+    if (JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).version !== version) fail('needs typescript ' + version);
+    const r = Bun.spawnSync([process.execPath, 'build', '--no-bundle', '--target=bun', '--minify', path.join(lib, 'typescript.js')], {stderr: 'pipe', maxBuffer: 1 << 26});
+    if (r.exitCode !== 0) fail(r.stderr.toString());
+    const lang = Object.fromEntries(fs.readdirSync(lib).filter(f => /^lib\.(es(5|20\d\d|next)\..+|decorators(\.legacy)?)\.d\.ts$|^lib\.es5\.d\.ts$/.test(f) && !/\.full\.d\.ts$/.test(f)).sort()
+        .map(f => ['/code-ide/' + f, fs.readFileSync(path.join(lib, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/^\s+/gm, '')]));
+    fs.writeFileSync(path.join(EXTENSION, 'ts.js'), `/*! TypeScript ${version}, Copyright (c) Microsoft Corporation, Apache License 2.0 */\n${r.stdout.toString().replace(/^var __dirname="[^"]*",__filename="[^"]*";/, '').trim()}\nmodule.exports.LIB=${JSON.stringify(lang)};\n`);
+}
+if (process.argv[2] === '--typescript') typescript(process.argv[3]);
+
 const script = minify('host.js', {WORKER: minify('worker.js')});
 if (/<\/script|<!--/i.test(script)) fail('host.js would end the <script>');
 const files = {
     [PAGE]: HEAD + script + '</script></body></html>\n',
     [path.join(EXTENSION, 'launcher.sh')]: shell('bun/launcher.sh'),
     [path.join(EXTENSION, 'preload.js')]: minify('bun/preload.js') + '\n',
+    [path.join(EXTENSION, 'nav.js')]: minify('bun/nav.js') + '\n',
     [path.join(EXTENSION, 'x.js')]: minify('bun/x.js') + '\n',
 };
 for (const [file, text] of Object.entries(files)) {

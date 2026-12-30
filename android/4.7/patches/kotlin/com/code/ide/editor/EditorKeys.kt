@@ -261,6 +261,8 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
             k("shortcut_problems", MENUS, "problems_title", "1,1,0,41") { act("action_problems") },   // Ctrl+Shift+M
             k("shortcut_run", MENUS, "run_title", "1,1,0,46") { act("action_run") },   // Ctrl+Shift+R
             k("shortcut_symbols", MENUS, "symbols_title", "1,1,0,43") { act("action_symbols") },   // NAV1: Ctrl+Shift+O
+            k("shortcut_definition", MENUS, "nav_definition", "0,0,0,142") { act("action_definition") },   // F12
+            k("shortcut_rename", EDIT, "nav_rename", "0,0,0,132") { act("action_rename") },   // F2
             k("shortcut_new_file", FILES, "action_bar_new", "1,0,0,42") { act("action_new") },
             k("shortcut_save_file", FILES, "action_bar_save", "1,0,0,47") { act("action_save") },
             k("shortcut_save_file_as", FILES, "action_bar_save_as", "1,1,0,47") { act("action_save_as") },

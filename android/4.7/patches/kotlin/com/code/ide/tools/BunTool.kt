@@ -23,6 +23,10 @@ import java.util.concurrent.atomic.AtomicInteger
 object BunTool {
     /** Metoda [run]: problemy całego folderu `path` ([ProjectCheck]). */
     const val PROJECT = "project"
+    const val DEFINITION = "definition"
+    const val RENAME = "rename"
+    /** Skrypt rozszerzenia; starsze go nie mają. */
+    const val NAV = "nav.js"
 
     /** Uruchamia Buna: argumenty, folder, wejście. */
     internal fun interface Exec { fun run(args: List<String>, dir: File, input: String?): Bun.Result }
@@ -72,6 +76,7 @@ object BunTool {
                 when (method) {
                     "format" -> format(r, dir, messages, exec)
                     "members" -> members(r, dir, exec)
+                    DEFINITION, RENAME -> nav(r.put("command", method), File(Programs.root(c), NAV), dir, exec)
                     PROJECT -> ProjectCheck.run(r, dir, messages, exec)
                     else -> check(r, dir, messages, exec)
                 }
@@ -83,6 +88,13 @@ object BunTool {
             }
         }
         return work
+    }
+
+    /** Definicja nazwy pod kursorem albo jej użycia do zmiany (zapytanie i odpowiedź: android/tools/src/bun/nav.js). */
+    internal fun nav(r: JSONObject, script: File, dir: File, exec: Exec): JSONObject {
+        val out = exec.run(listOf(script.path), dir, r.toString())
+        if (out.code != 0) throw IOException("nav ${out.code}")
+        return try { JSONObject(out.output) } catch (e: org.json.JSONException) { throw IOException(e) }
     }
 
     private val SCRIPT = Tools.SCRIPTS.keys

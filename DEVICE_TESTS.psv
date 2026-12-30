@@ -3,7 +3,13 @@
 2|n|4.7|Szuflada|Przewinięta lista po odświeżeniu zostaje w tym samym miejscu; zaznaczone pliki zostają zaznaczone, a zmiany pojawiają się po odznaczeniu
 3|n|4.7|Szuflada|TEL: szuflada otwarta na podzielonym ekranie, inna aplikacja zapisuje plik w tym folderze: pojawia się sam w ciągu chwili
 4|n|4.7|Szuflada|TEL: folder Termuxa (SAF): po zmianie w Termuksie i powrocie do aplikacji lista jest aktualna; przy wolnym folderze nad listą jest cienki pasek zamiast napisu „Ładowanie”
-5|n|4.7|Rozszerzenia|Otwarcie pliku .py bez Base Syntax: pytanie o instalację rozszerzenia prowadzi do jego strony w przeglądarce; po odmowie nie wraca przy następnym pliku tego rodzaju
+5|n|4.7|Rozszerzenia|Otwarcie pliku .py bez Base Syntax: powiadomienie z przyciskiem prowadzi do strony rozszerzenia; pokazuje się raz na uruchomienie aplikacji
 6|n|4.7|Szukaj w folderze|„Zamień…” po szukaniu: podgląd pokazuje stary i nowy tekst, odznaczony plik zostaje bez zmian, po zamianie otwarta karta ma nową treść
 7|n|4.7|Szukaj w folderze|„Cofnij zamianę” przywraca pliki; plik zmieniony po zamianie zostaje, a komunikat o nim mówi. Plik z niezapisanymi zmianami w karcie jest pominięty
 8|n|4.7|Szukaj w folderze|Zamiana z wyrażeniem regularnym i $1 działa jak w podglądzie; błędne wyrażenie zamiany nie zmienia plików
+9|n|4.7|Definicje|„Więcej” → „Przejdź do definicji” (F12) na nazwie z importu otwiera właściwy plik i zaznacza nazwę; „Wróć” w powiadomieniu wraca na poprzednie miejsce
+10|n|4.7|Definicje|Nazwa wbudowana w język (np. Promise), miejsce bez nazwy i sama definicja: osobne, zrozumiałe komunikaty
+11|n|4.7|Zmiana nazwy|„Zmień nazwę w projekcie” (F2): podgląd pokazuje wszystkie pliki, po „Zamień” zmieniają się pliki i otwarte karty, „Cofnij zamianę” przywraca całość
+12|n|4.7|Zmiana nazwy|Niedozwolona nazwa (np. class), nazwa z node_modules i niezapisany inny plik: komunikat, żaden plik się nie zmienia
+13|n|4.7|Definicje|TEL: czas pierwszej definicji i zmiany nazwy w większym projekcie JS/TS; edytor w tym czasie działa płynnie
+14|n|4.7|Definicje|Bez rozszerzenia Bun albo ze starszą wersją: powiadomienie z przyciskiem do rozszerzeń

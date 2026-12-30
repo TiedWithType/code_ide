@@ -7,6 +7,7 @@
 ### Added
 
 - **Replace in folder** – after a search in the folder, replace all matches: preview, choice of files and undo of the whole replacement.
+- **Go to definition and rename in project** – for JavaScript and TypeScript, also across files (F12 and F2, needs the Bun extension 2.3). Renaming shows a preview first and can be undone.
 - **Syntax suggestions** – opening a file without an installed syntax suggests the extension that has it.
 - **Extensions** can state the app version they need; an older app asks for an update instead of showing an error.
 
@@ -19,6 +20,7 @@
 ### Dodane
 
 - **Zamiana w folderze** – po szukaniu w folderze można zamienić wszystkie trafienia: podgląd, wybór plików i cofnięcie całej zamiany.
+- **Przejście do definicji i zmiana nazwy w projekcie** – dla JavaScriptu i TypeScriptu, także między plikami (F12 i F2, wymaga rozszerzenia Bun 2.3). Zmiana nazwy najpierw pokazuje podgląd i można ją cofnąć.
 - **Podpowiedź składni** – otwarcie pliku bez zainstalowanej składni proponuje rozszerzenie, które ją ma.
 - **Rozszerzenia** mogą podać potrzebną wersję aplikacji; starsza aplikacja prosi o aktualizację zamiast pokazywać błąd.
 

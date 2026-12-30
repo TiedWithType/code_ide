@@ -196,6 +196,9 @@ private fun bunTests() {
             listOf(java.io.File(dir, "p/tsconfig.json").path, true, true, dir.path + "/work/${n - 1}/types" + file.path))
         check(request(text, "typescript"), """[{"messages":[]}]""", listOf(types))
         check("bun: usunięte ustawienie zapamiętane", calls.count { it[0] == "check" } == 1 && "charset" in java.io.File(dir, "work/${n - 1}/tsconfig.json").readText())
+        val nav = java.io.File(dir, "nav.js")
+        eq("bun: definicja", BunTool.nav(request(text, "typescript"), nav, work()) { args, _, input -> calls.clear(); calls.add(args); Bun.Result(0, """{"found":[],"start":${org.json.JSONObject(input!!).getInt("start")}}""", 1) }.getInt("start") to calls.toList(), 0 to listOf(listOf(nav.path)))
+        check("bun: definicja – błąd programu", listOf(Bun.Result(1, "{}", 1), Bun.Result(0, "x", 1)).all { r -> try { BunTool.nav(request(text, "typescript"), nav, work()) { _, _, _ -> r }; false } catch (e: java.io.IOException) { true } })
         // TYPES-DTS: deklaracje, które widzi projekt, bez samego sprawdzanego pliku
         val T = com.code.ide.tools.TsConfig
         fun put(p: String, t: String) = java.io.File(dir, p).apply { parentFile.mkdirs(); writeText(t) }
