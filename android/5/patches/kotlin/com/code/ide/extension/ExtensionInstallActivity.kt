@@ -157,7 +157,7 @@ abstract class ExtensionInstallActivity : FileTransferActivity(), InstallSession
         val need = store.lacking(e.needs).firstOrNull() ?: return t(if (e.updates(own?.newer)) "catalog_download_update" else "catalog_download") to { download(r, e) }
         // EXT-ID: najpierw zależność – ze spisu tego samego repozytorium, a gdy jej tam nie ma, z dowolnego włączonego
         val label = t("catalog_need_open", need.name)
-        if (store.find(need.id) != null) return label to { startActivity(Intent(this, ExtensionsActivity::class.java)) }   // zainstalowana, więc wystarczy włączyć
+        if (store.find(need.id) != null) return label to { startActivity(Intent(this, ExtensionsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)) }   // zainstalowana, więc wystarczy włączyć
         return ExtensionRepos.entries(this, listOf(r.address) + ExtensionRepos.enabled(this)).firstOrNull { it.second.id == need.id }?.let { (from, entry) -> label to { offer(from, entry) } }
     }
 

@@ -4,4 +4,4 @@
 3|n|5|ikona|TEL: nowa ikona na ekranie głównym i przy starcie aplikacji: wcięcia w kolorze wiodącym, tło jak w aplikacji; po zmianie kolorów systemu i przy ikonach z motywem też czytelna
 4|n|5|przyciski|Drugi rząd nad edytorem ma „Formatuj” i „Problemy” i oba działają; „Dodaj do ekranu głównego” (tylko zapisany plik) i „Idź do linii” są w „Więcej” i działają
 5|n|5|pomoc|Pomoc (rozszerzenie Help 5) wygląda jak ustawienia: karty, kolor wiodący systemu, ta sama czcionka i wielkość tekstu; strzałka na pasku wraca, menu na dole i „More” działają
-6|cl|5|rozszerzenia|Rozszerzenia: grupy według rodzaju, na górze te z aktualizacją; przycisk „i” otwiera szczegóły, a „Pobierz aktualizację” działa w tym samym oknie; „Przeglądaj rozszerzenia” pokazuje tylko niezainstalowane, też w grupach
+6|n|5|rozszerzenia|Rozszerzenia: grupy według rodzaju, na górze te z aktualizacją; „i” otwiera nad listą okno jak w przeglądarce (rozmiar, zawartość rozwijana dotknięciem, wymagania, repozytorium), a w nim działają „Pobierz aktualizację” i „Usuń”; „Przeglądaj rozszerzenia” pokazuje tylko niezainstalowane

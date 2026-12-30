@@ -48,7 +48,7 @@
     "source": "owner 2026-12-30"
   },
   "step_10": {
-    "desc": "EXT-GROUP: zainstalowane rozszerzenia tylko w Rozszerzeniach (grupy według rodzaju, aktualizacje na górze, przycisk szczegółów, aktualizacja w tym samym oknie); przeglądarka pokazuje tylko niezainstalowane",
+    "desc": "EXT-GROUP: zainstalowane rozszerzenia tylko w Rozszerzeniach (grupy według rodzaju, aktualizacje na górze, przycisk „i” otwiera okno jak w przeglądarce, z aktualizacją i usuwaniem); przeglądarka pokazuje tylko niezainstalowane",
     "done": true,
     "source": "owner 2026-12-30"
   }
