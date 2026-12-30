@@ -1,45 +1,5 @@
 {
- "last_commit": "33b15c1",
+ "last_commit": "e5d4600",
  "current_commit": "",
- "progress": 100,
- "step_1": {
-  "desc": "TS-COMPLETE: podpowiedzi z typami w JS/TS (pola, metody, importy) z silnika TypeScript w rozszerzeniu Bun; najpierw pomiar szybkości, za wolne = tylko na żądanie – kod i testy hosta gotowe, telefon niesprawdzony (DEVICE_TESTS)",
-  "done": true,
-  "source": "owner 2026-12-30"
- },
- "step_2": {
-  "desc": "TS-INFO: typ i opis nazwy pod kursorem oraz „Znajdź użycia” na ekranie wyników – kod i testy hosta gotowe, telefon niesprawdzony (DEVICE_TESTS)",
-  "done": true,
-  "source": "owner 2026-12-30"
- },
- "step_3": {
-  "desc": "TS-FIX: szybkie poprawki z listy Problemy (np. brakujący import, nieużywany import) – kod i testy hosta gotowe, telefon niesprawdzony (DEVICE_TESTS)",
-  "done": true,
-  "source": "owner 2026-12-30"
- },
- "step_4": {
-  "desc": "HELP-ABOUT: strona „O aplikacji” w Pomocy bez nieaktualnych ograniczeń (terminal, szukanie w plikach, uruchamianie kodu)",
-  "done": true,
-  "source": "owner 2026-12-30"
- },
- "step_5": {
-  "desc": "AUD-4.8: audyt zmian od 4.7 (A bezpieczeństwo/poprawność, B/C porządek i rozmiar): import po zmianie karty, limit skanowania projektu, stan silnika po błędach, Stop w użyciach, kopie tekstu, Pomoc – poprawione i sprawdzone testami hosta/silnika",
-  "done": true,
-  "source": "owner 2026-12-30"
- },
- "step_6": {
-  "desc": "TOOLS-TS: skrypty android/tools w ścisłym TypeScripcie (TS 7), Bun + oxc-minify; ts.js bez nieużywanych części kompilatora – 697 odpowiedzi silnika identycznych przed i po",
-  "done": true,
-  "source": "owner 2026-12-30"
- },
- "step_7": {
-  "desc": "EXT-4.8: przegląd rozszerzeń – składnia (15 nowych przypadków), motywy ≥ 4,5:1, skróty bez kolizji, wersje 4.8 – testy hosta gotowe, urządzenie: DEVICE_TESTS 16–17",
-  "done": true,
-  "source": "owner 2026-12-30"
- },
- "step_8": {
-  "desc": "ONE-BAR: jeden pasek podpowiedzi przesuwany w bok (owner: lepszy niż lista); po wyborze słowa i „.” podpowiedzi wracają – testy hosta gotowe, urządzenie: DEVICE_TESTS 13–15; audyt końcowy: krzyżyk działa też w skrótach ze znakami (ul>li), a po skasowaniu słowa podpowiedzi wracają",
-  "done": true,
-  "source": "owner 2026-12-30"
- }
+ "progress": 0
 }

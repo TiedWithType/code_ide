@@ -1,6 +1,8 @@
 # Code IDE 4.8
 
-Baza: Release v4.7.0. Zakres: `progress/current.json`.
+Baza: Release v4.7.0. Zakres: `progress/previous.json`.
+
+Wydanie 4.8 (`v4.8.0`, commit `e5d4600f`): `Code.IDE.apk` 562 757 B (4.7: 558 661 B), SHA-256 `2844da33de38e28e9a718bb4ea6e5a31a723fb6e27b144a7dfcdc7ae91ae3eca`.
 
 - **Silnik kodu** (`tools/CodeEngine.kt`, skrypt `android/tools/src/bun/engine.ts` w rozszerzeniu Bun 4.8) – jeden proces Buna, zapytania i odpowiedzi JSON po jednym w linii. Sam startuje tylko dla JS i TS przy włączonych podpowiedziach z typów; kończy się po wyjściu z aplikacji, po 5 minutach bez pracy i przy małej ilości pamięci.
 - **Podpowiedzi i parametry** (`editor/EditorAssist.kt`) – zastąpiły sondowanie typów przez `bun check` (`tools/Members.kt` usunięty).

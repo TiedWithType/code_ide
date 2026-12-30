@@ -1,35 +1,45 @@
 {
- "last_commit": "6b0f4cd",
- "current_commit": "33b15c1",
+ "last_commit": "33b15c1",
+ "current_commit": "e5d4600",
  "step_1": {
-  "desc": "REPLACE-DIR: zamień w folderze – podgląd trafień, wybór plików, kopia przed zapisem i cofnięcie całej zamiany",
+  "desc": "TS-COMPLETE: podpowiedzi z typami w JS/TS (pola, metody, importy) z silnika TypeScript w rozszerzeniu Bun; najpierw pomiar szybkości, za wolne = tylko na żądanie",
   "done": true,
-  "release": "4.7"
+  "release": "4.8"
  },
  "step_2": {
-  "desc": "GOTO-DEF: przejdź do definicji w JS/TS, także w innych plikach, oraz zmiana nazwy w całym projekcie; najpierw próba szybkości i pamięci silnika typów w rozszerzeniu Bun",
+  "desc": "TS-INFO: typ i opis nazwy pod kursorem oraz „Znajdź użycia” na ekranie wyników",
   "done": true,
-  "release": "4.7"
+  "release": "4.8"
  },
  "step_3": {
-  "desc": "EXT-MINAPP: minimalna wersja aplikacji w manifeście rozszerzenia – zamiast błędu komunikat „zaktualizuj aplikację”",
+  "desc": "TS-FIX: szybkie poprawki z listy Problemy (np. brakujący import, nieużywany import)",
   "done": true,
-  "release": "4.7"
+  "release": "4.8"
  },
  "step_4": {
-  "desc": "SYNTAX-HINT: otwarcie pliku bez zainstalowanej składni (np. .py bez Base Syntax) proponuje instalację albo aktualizację rozszerzenia",
+  "desc": "HELP-ABOUT: strona „O aplikacji” w Pomocy bez nieaktualnych ograniczeń (terminal, szukanie w plikach, uruchamianie kodu)",
   "done": true,
-  "release": "4.7"
+  "release": "4.8"
  },
  "step_5": {
-  "desc": "GIT: wykonane i wycofane z 4.7 na polecenie właściciela – ekran i paski zajmowały w APK ok. 9 kB; kod w historii gałęzi (3e729b7)",
+  "desc": "AUD-4.8: audyt zmian od 4.7 (A bezpieczeństwo/poprawność, B/C porządek i rozmiar): import po zmianie karty, limit skanowania projektu, stan silnika po błędach, Stop w użyciach, kopie tekstu, Pomoc – poprawione i sprawdzone testami hosta/silnika",
   "done": true,
-  "release": "4.7"
+  "release": "4.8"
  },
  "step_6": {
-  "desc": "DRAWER-AUTO: lista plików w szufladzie odświeża się sama (otwarcie szuflady, powrót do aplikacji, zmiana w folderze lokalnym); bez przeciągania i jego komunikatów",
+  "desc": "TOOLS-TS: skrypty android/tools w ścisłym TypeScripcie (TS 7), Bun + oxc-minify; ts.js bez nieużywanych części kompilatora – 697 odpowiedzi silnika identycznych przed i po",
   "done": true,
-  "release": "4.7"
+  "release": "4.8"
+ },
+ "step_7": {
+  "desc": "EXT-4.8: przegląd rozszerzeń – składnia (15 nowych przypadków), motywy ≥ 4,5:1, skróty bez kolizji, wersje 4.8",
+  "done": true,
+  "release": "4.8"
+ },
+ "step_8": {
+  "desc": "ONE-BAR: jeden pasek podpowiedzi przesuwany w bok (owner: lepszy niż lista); po wyborze słowa i „.” podpowiedzi wracają; audyt końcowy: krzyżyk działa też w skrótach ze znakami (ul>li), a po skasowaniu słowa podpowiedzi wracają",
+  "done": true,
+  "release": "4.8"
  },
  "progress": 100
 }
