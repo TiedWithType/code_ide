@@ -38,8 +38,8 @@
     "source": "owner 2026-12-30"
   },
   "step_8": {
-    "desc": "CODEVIEW etap 4: pliki zminifikowane same rozwijają się po otwarciu (Bun, komunikat z „Cofnij”, plik na dysku bez zmian)",
-    "done": false,
+    "desc": "CODEVIEW etap 4: pliki zminifikowane same rozwijają się po otwarciu (JSON w aplikacji, reszta Bunem do 4 MB; komunikat z „Cofnij”, plik na dysku bez zmian, wyłącznik w Ustawieniach); Formatuj i Problemy wyszarzone w pustej karcie i w językach bez narzędzia. Emulator: JSON 756 kB rozwinięty i cofnięty, puste karty. Niesprawdzone: rozwijanie Bunem na telefonie (DEVICE_TESTS 10, 11)",
+    "done": true,
     "source": "owner 2026-12-30"
   },
   "step_9": {

@@ -192,7 +192,9 @@ object FormatAction {
             if (a.isFinishing || document(a) !== d) return@show
             while (d.canUndo()) EditorChanges.undo(a)   // historia zaczyna się od wczytania pliku; późniejsze zmiany wracają przez „Ponów”
             if (file?.lastModified() == saved) d.setChanged(false)
+            a.textEditor.setSelection(0)
             EditorDocs.undoRedo(a)
+            EditorDocs.save(a)
             EditorToolbar.tabs(a)
         }
     }
