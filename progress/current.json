@@ -6,5 +6,10 @@
   "desc": "NOTICE-TIME: krótkie komunikaty akcji na plikach, dłuższe „Cofnij” w snippetach i blokach – kod i test hosta gotowe, urządzenie niesprawdzone (DEVICE_TESTS)",
   "done": true,
   "source": "owner 2026-12-30"
+ },
+ "step_2": {
+  "desc": "ICON: nowa ikona aplikacji (wariant „Wcięcia”) w kolorze wiodącym systemu na tle aplikacji – kod gotowy, urządzenie niesprawdzone (DEVICE_TESTS)",
+  "done": true,
+  "source": "owner 2026-12-30"
  }
 }

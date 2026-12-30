@@ -372,11 +372,27 @@ def launcher(R):
     assert 'android:extractNativeLibs="true"' in rd(R/'AndroidManifest.xml'), 'manifest: extractNativeLibs'
 
 
+def launcher_icon(R):
+    """Ikona aplikacji: wiersze kodu, których wcięcia rysują strzałkę, w kolorze wiodącym systemu na tle aplikacji; ta sama ścieżka dla ikon z motywem."""
+    res = R/'res'
+    (res/'drawable/ic_launcher_background.xml').unlink()
+    icon = res/'mipmap-anydpi/ic_launcher.xml'; text = rd(icon)
+    assert text.count('@drawable/ic_launcher_background') == 1, 'ikona aplikacji: tło'
+    wr(icon, text.replace('@drawable/ic_launcher_background', '@color/app_background'))
+    bars = ''.join(f'M{x},{y}h19' for x, y in ((34.5, 36), (44.5, 45), (54.5, 54), (44.5, 63), (34.5, 72)))   # w bezpiecznym kole 66 z 108
+    wr(res/'drawable/ic_launcher_foreground.xml', '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:height="108dp" android:width="108dp" '
+       f'android:viewportWidth="108" android:viewportHeight="108"><path android:pathData="{bars}" android:strokeColor="@color/accent_primary" android:strokeWidth="7" android:strokeLineCap="round" /></vector>')
+    colors = res/'values/colors.xml'
+    text, n = re.subn(r'\s*<color name="launcher_\w+">[^<]*</color>', '', rd(colors)); assert n == 3, f'kolory ikony aplikacji: {n}'
+    wr(colors, text)
+
+
 def main(root, patch):
     R, P = pathlib.Path(root), pathlib.Path(patch)
     repo = P.resolve().parents[2]
     print(f'Code IDE {VERSION} (kod {version_code(VERSION)}) z {PREV}')
     check_config()
+    launcher_icon(R)
     icons_pack(R, repo)
     check_resources(R)
     texts_pack(R, P)

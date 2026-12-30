@@ -1,3 +1,4 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
 1|n|4.9|powiadomienia|Zapis, zamknięcie, kopiowanie, przeniesienie i zmiana nazwy pliku: komunikat znika po ok. 1,5 s; usunięcie pliku ma „Cofnij” przez ok. 4 s
 2|n|4.9|powiadomienia|Usunięcie grupy w snippetach albo blokach: „Cofnij” widać ok. 10 s i przywraca grupę
+3|n|4.9|ikona|TEL: nowa ikona na ekranie głównym i przy starcie aplikacji: wcięcia w kolorze wiodącym, tło jak w aplikacji; po zmianie kolorów systemu i przy ikonach z motywem też czytelna
