@@ -12,6 +12,7 @@ import org.json.JSONException
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
@@ -27,33 +28,51 @@ internal class Replacement(private val dir: File, private val read: (FSFile) -> 
     class Item(val path: String, val file: FSFile, val change: (String) -> String?)
     /** Ścieżki plików: zmienione, pominięte (inna treść niż w podglądzie albo po zamianie) i te, których nie dało się zapisać. */
     class Report(val done: List<String>, val skipped: List<String>, val failed: List<String>)
-    private class Saved(val path: String, val file: FSFile, val copy: File, /** Skrót treści po zmianie. */ var after: String)
+    private class Saved(val path: String, val file: FSFile, val copy: File, /** Skrót treści po zmianie. */ val after: String,
+                        /** Zapis się urwał, więc w pliku może być cokolwiek: „Cofnij” przywraca go zawsze. */ var torn: Boolean = false)
 
     fun run(items: List<Item>): Report {
-        forget()
-        if (!dir.mkdirs()) throw java.io.IOException("mkdir")
         val skipped = ArrayList<String>(); val failed = ArrayList<String>(); val done = ArrayList<Saved>()
-        val ready = ArrayList<Pair<Saved, ByteArray>>()
-        for (item in items) {
-            val old = try { bytes(item.file) } catch (e: Exception) { log(e); failed.add(item.path); continue }
-            val new = changed(old, item.change)
-            if (new == null) { skipped.add(item.path); continue }
-            val copy = File(dir, "${ready.size}")
-            DocumentIo.writeAtomically(copy) { it.write(old) }   // bez miejsca na kopię wyjątek przerywa całość, zanim cokolwiek się zmieni
-            ready.add(Saved(item.path, item.file, copy, hash(new)) to new)
-        }
-        remember(ready.map { it.first })
-        for ((saved, new) in ready) try {
-            if (hash(bytes(saved.file)) != hash(saved.copy.readBytes())) { skipped.add(saved.path); continue }
+        val ready = ArrayList<Pair<Saved, Item>>()
+        // kopie najpierw obok: dopóki nie ma wszystkich, poprzednią zamianę nadal można cofnąć
+        val next = File(dir.path + ".new")
+        AppSpace.delete(next)
+        try {
+            if (!next.mkdirs()) throw IOException("mkdir")
+            for (item in items) {
+                val old = try { bytes(item.file) } catch (e: Exception) { log(e); failed.add(item.path); continue }
+                val new = changed(old, item.change)
+                if (new == null) { skipped.add(item.path); continue }
+                val name = "${ready.size}"
+                DocumentIo.writeAtomically(File(next, name)) { it.write(old) }   // bez miejsca na kopię wyjątek przerywa całość, zanim cokolwiek się zmieni
+                ready.add(Saved(item.path, item.file, File(dir, name), hash(new)) to item)
+            }
+            if (ready.isEmpty()) return Report(emptyList(), skipped, failed)
+            remember(ready.map { it.first }, next)
+            forget()
+            if (!next.renameTo(dir)) throw IOException("rename")
+        } finally { AppSpace.delete(next) }
+        for ((saved, item) in ready) { var started = false; try {
+            val now = bytes(saved.file)
+            val new = if (hash(now) == hash(saved.copy.readBytes())) changed(now, item.change) else null
+            if (new == null) { skipped.add(saved.path); continue }
+            File(dir, WRITING).writeText(saved.copy.name)
+            started = true
             write(saved.file, new)
             done.add(saved)
         } catch (e: Exception) {
             log(e)
             failed.add(saved.path)
-            if (!restored(saved)) done.add(saved)   // nie wiadomo, co zostało w pliku: kopia czeka na „Cofnij”
-        }
-        remember(done)
+            if (started && !restored(saved)) { saved.torn = true; done.add(saved) }
+        } }
+        keep(done)
         return Report(done.map { it.path }.filter { it !in failed }, skipped, failed)
+    }
+
+    /** Po zapisie plików błąd spisu niczego już nie przerywa: zostaje poprzedni, z tymi samymi kopiami. */
+    private fun keep(files: List<Saved>) {
+        try { if (files.isEmpty()) forget() else remember(files, dir) } catch (e: IOException) { log(e); return }
+        File(dir, WRITING).delete()
     }
 
     /** Przywraca kopie w plikach, których nikt od zamiany nie zmienił; te, których nie dało się zapisać, zostają do następnej próby. */
@@ -62,12 +81,12 @@ internal class Replacement(private val dir: File, private val read: (FSFile) -> 
         for (s in saved(resolve)) try {
             val now = hash(bytes(s.file)); val old = s.copy.readBytes()
             if (now != hash(old)) {
-                if (now != s.after) { skipped.add(s.path); continue }
+                if (now != s.after && !s.torn) { skipped.add(s.path); continue }
                 write(s.file, old)
             }
             done.add(s.path)
         } catch (e: Exception) { log(e); left.add(s) }
-        if (left.isEmpty()) forget() else remember(left)
+        keep(left)
         return Report(done, skipped, left.map { it.path })
     }
 
@@ -78,29 +97,27 @@ internal class Replacement(private val dir: File, private val read: (FSFile) -> 
         val old = s.copy.readBytes()
         if (!bytes(s.file).contentEquals(old)) write(s.file, old)
         true
-    } catch (e: Exception) {
-        try { s.after = hash(bytes(s.file)) } catch (e: Exception) { }
-        false
-    }
+    } catch (e: Exception) { false }
 
-    private fun bytes(f: FSFile): ByteArray = (read(f) ?: throw java.io.IOException("read")).use { it.readBytes() }
+    private fun bytes(f: FSFile): ByteArray = (read(f) ?: throw IOException("read")).use { it.readBytes() }
 
-    private fun remember(files: List<Saved>) {
-        if (files.isEmpty()) return forget()
+    private fun remember(files: List<Saved>, to: File) {
         val list = JSONArray()
-        for (s in files) list.put(JSONObject().put("path", s.path).put("copy", s.copy.name).put("after", s.after).put("file", FsJson.encode(s.file)))
-        DocumentIo.writeAtomically(File(dir, LIST)) { it.write(JSONObject().put("files", list).toString().toByteArray()) }
+        for (s in files) list.put(JSONObject().put("path", s.path).put("copy", s.copy.name).put("after", s.after).put("torn", s.torn).put("file", FsJson.encode(s.file)))
+        DocumentIo.writeAtomically(File(to, LIST)) { it.write(JSONObject().put("files", list).toString().toByteArray()) }
     }
 
     private fun saved(resolve: (JSONObject) -> FSFile?): List<Saved> = try {
         val list = JSONObject(File(dir, LIST).readText()).getJSONArray("files")
+        val writing = try { File(dir, WRITING).readText() } catch (e: IOException) { null }   // aplikacja zamknięta w trakcie zapisu
         (0 until list.length()).map { list.getJSONObject(it) }.mapNotNull { o ->
-            resolve(o.getJSONObject("file"))?.let { Saved(o.getString("path"), it, File(dir, File(o.getString("copy")).name), o.getString("after")) }
+            resolve(o.getJSONObject("file"))?.let { Saved(o.getString("path"), it, File(dir, File(o.getString("copy")).name), o.getString("after"), o.optBoolean("torn") || o.getString("copy") == writing) }
         }
-    } catch (e: java.io.IOException) { emptyList() } catch (e: JSONException) { emptyList() }
+    } catch (e: IOException) { emptyList() } catch (e: JSONException) { emptyList() }
 
     companion object {
         private const val LIST = "list.json"
+        private const val WRITING = "writing"
         private const val FOLDER = ".replaced"   // kropka: niewidoczny w „Pamięci aplikacji”
 
         private fun hash(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
@@ -135,6 +152,6 @@ internal class Replacement(private val dir: File, private val read: (FSFile) -> 
         }
 
         fun undo(c: Context, touched: MutableMap<String, Long>): Report =
-            of(c, { it.fileSystem ?: throw java.io.IOException("fs") }, touched).undo { FsJson.decode(it, FsJson.resolver(c)) as? FSFile }
+            of(c, { it.fileSystem ?: throw IOException("fs") }, touched).undo { FsJson.decode(it, FsJson.resolver(c)) as? FSFile }
     }
 }

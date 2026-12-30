@@ -1137,6 +1137,17 @@ fun appStorageHidden() {
     eq("cofnięcie: bez pliku zmienionego później", report(engine().undo(back)), listOf(listOf("1", "3"), listOf("4"), emptyList()))
     eq("cofnięcie: pliki", now(), listOf("x", "x", "x", "później"))
     check("cofnięcie: tylko raz", report(engine().undo(back)).all { it.isEmpty() } && !java.io.File(root, ".replaced").exists())
+    val T = com.code.ide.tools.GitTool; val pl = "zażółć"
+    eq("GIT: kodowanie jak w edytorze", listOf(T.text(pl.toByteArray()), T.text(("\uFEFF" + pl).toByteArray()), T.text(("\uFEFF" + pl).toByteArray(Charsets.UTF_16LE)), T.text(byteArrayOf(65, 0, 66)), T.text(byteArrayOf(65, 0xE9.toByte()))?.length), listOf(pl, pl, pl, null, 2))
+    // audyt 4.7: urwany zapis (brak dostępu albo zamknięta aplikacja) – „Cofnij” przywraca plik mimo nieznanej treści
+    val kept = java.io.File(root, ".replaced"); val f3 = files[2]; var gone = false
+    val cut = com.code.ide.files.Replacement(kept, { f -> if (gone) throw java.io.IOException() else java.io.File(f.getPath()).inputStream() }) { f, _ -> java.io.File(f.getPath()).writeText("urw"); gone = true; throw java.io.IOException() }
+    eq("urwany zapis: wynik", report(cut.run(listOf(com.code.ide.files.Replacement.Item("3", file(f3)) { it + "!" }))), listOf(emptyList<String>(), emptyList(), listOf("3")))
+    engine().run(listOf(com.code.ide.files.Replacement.Item("3", file(f3)) { null }))   // nic do zmiany: poprzednia zamiana zostaje
+    check("bez zmian: poprzednie kopie zostają", kept.exists() && !java.io.File(root, ".replaced.new").exists())
+    eq("urwany zapis: cofnięcie", report(engine().undo(back)) to f3.readText(), listOf(listOf("3"), emptyList(), emptyList()) to "x")
+    engine().run(listOf(com.code.ide.files.Replacement.Item("3", file(f3)) { it + "!" })); java.io.File(kept, "writing").writeText("0");
+    f3.writeText("pół"); eq("zamknięta w trakcie: cofnięcie", report(engine().undo(back)) to f3.readText(), listOf(listOf("3"), emptyList(), emptyList()) to "x")
     check("„..” nie jest usuwane", !local.delete(ctx, dir(java.io.File(root, "kod"), "..")) && a.exists())
     check("pamięć aplikacji: bez katalogu głównego, wewnętrznych i spoza", !app.delete(ctx, dir(root)) && !app.delete(ctx, file(tabs)) && !app.delete(ctx, file(keep)))
     // audyt 4.4: dostawca może mieć dwa pliki o tej samej nazwie – karta idzie tylko za swoim

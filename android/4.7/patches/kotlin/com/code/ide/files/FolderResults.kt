@@ -30,7 +30,7 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
     /** Nazwa [old] w [start] tekstu [text] pliku [path] ma się nazywać [new]. */
     class Rename(val path: String, val text: String, val start: Int, val old: String, val new: String)
 
-    class Group(val path: String, val file: FSFile, val rows: List<ResultRow>, /** Skrót przeszukanej treści. */ val seen: Int = 0) { /** Wybrany do zamiany. */ var on = true }
+    class Group(val path: String, val file: FSFile, val rows: List<ResultRow>, /** Skrót przeszukanej treści. */ val seen: Int = 0) { /** Wybrany do zamiany. */ var on = true; /** Nie UTF-8: zapis zniszczyłby znaki. */ var odd = false }
 
     var groups: List<Group> = emptyList()
         private set
@@ -46,6 +46,8 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
     /** Tekst zamiany w podglądzie; null = zwykłe wyniki. */
     var with: String? = null
         private set
+    /** Limit plików albo trafień: zamiana też obejmie tylko część. */
+    private var partial = false
     private var run = 0
     @Volatile private var active = 0
     private var job: ToolHost.Job? = null
@@ -56,7 +58,7 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
 
     private fun begin(text: String): Int {
         stop()
-        groups = emptyList(); with = null; running = true; status = text
+        groups = emptyList(); with = null; partial = false; running = true; status = text
         changed?.invoke()
         return run.also { active = it }
     }
@@ -88,7 +90,7 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
                     if (content != null) {
                         files++
                         val found = FolderSearch.find(content, pattern, FolderSearch.MAX_ROWS - rows) { active != id }
-                        if (found.isNotEmpty()) { out.add(Group(e.path, e.file, found, content.hashCode())); rows += found.size }
+                        if (found.isNotEmpty()) { out.add(Group(e.path, e.file, found, content.hashCode()).apply { odd = '\uFFFD' in content }); rows += found.size }
                     }
                     rows < FolderSearch.MAX_ROWS
                 }
@@ -97,6 +99,7 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
             } catch (e: StackOverflowError) { t("find_bad_pattern")
             } catch (e: Exception) { AppLog.w("CodeIDE", "search", e); t("folder_unreadable", folder.getPath()) }
             Ui.main.post {
+                if (id == run) partial = !whole
                 end(id, out, error ?: when {
                     rows == 0 && whole -> t("search_none", files)
                     whole -> t("search_found", rows, out.size)
@@ -111,17 +114,19 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
         val p = pattern
         if (text != null && (p == null || groups.isEmpty() || groups.any { g -> g.rows.any { FolderSearch.preview(it, p, text) == null } })) return false
         with = text
-        status = if (text != null) t("replace_preview") else t("search_found", groups.sumOf { it.rows.size }, groups.size)
+        status = part(if (text != null) t("replace_preview") else t("search_found", groups.sumOf { it.rows.size }, groups.size))
         changed?.invoke()
         return true
     }
 
     fun preview(r: ResultRow): String? = r.new ?: pattern?.let { p -> with?.let { FolderSearch.preview(r, p, it) } }
 
-    /** Pliku z niezapisanymi zmianami nie da się zamienić: na dysku jest co innego niż w podglądzie. */
-    fun unsaved(g: Group) = key(fs, g.file) in unsaved
+    private fun part(text: String) = if (partial) text.trimEnd('.') + ". " + t("search_limit") else text
 
-    val chosen: List<Group> get() = groups.filter { it.on && !unsaved(it) }
+    /** Powód, dla którego pliku nie da się zamienić (klucz tekstu): na dysku jest co innego niż w podglądzie albo to nie UTF-8. */
+    fun locked(g: Group): String? = if (key(fs, g.file) in unsaved) "replace_unsaved" else if (g.odd) "replace_encoding" else null
+
+    val chosen: List<Group> get() = groups.filter { it.on && locked(it) == null }
 
     /** Zamiana w wybranych plikach; na liście zostają te, których nie zmieniono. */
     fun replace(a: Activity) {
@@ -136,19 +141,22 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
     fun undo(a: Activity) = change(a, t("replace_undo_working")) { Replacement.undo(app, it) }
 
     private fun change(a: Activity, name: String, work: (MutableMap<String, Long>) -> Replacement.Report) {
+        if (changing) return
+        changing = true
         val touched = HashMap<String, Long>()
         FileOps.busy(a, name, { work(touched) }) { result ->
+            changing = false
             ResultsActivity.fresh += touched
             val r = result.getOrNull()
             if (r != null) {
                 val done = r.done.toSet()
                 val was = with != null
-                groups = if (was) groups.filter { it.path !in done } else emptyList()
+                groups = if (was && rename == null) groups.filter { it.path !in done } else emptyList()
                 with = null
                 val rows = listOfNotNull(t(if (was) "replace_done" else "replace_undone", r.done.size),
                     if (r.skipped.isNotEmpty()) t("replace_skipped", r.skipped.joinToString()) else null,
                     if (r.failed.isNotEmpty()) t("replace_failed", r.failed.joinToString()) else null)
-                status = rows.joinToString("\n")
+                status = (if (was && partial) rows + t("search_limit") else rows).joinToString("\n")
             } else status = t("replace_error")
             changed?.invoke()
         }
@@ -208,7 +216,7 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
                     }
                 } catch (e: java.io.IOException) { AppLog.w("CodeIDE", "rename", e); null }
                 Ui.main.post {
-                    if (id == run && found != null) with = r.new
+                    if (id == run && found != null) { with = r.new; this.partial = partial }
                     end(id, found.orEmpty(), if (found == null) t("rename_changed") else listOfNotNull(t("replace_preview"), t("search_found", edits.length(), found.size), if (partial) t("search_limit") else null).joinToString(". "))
                 }
             }, "CodeIDE-rename").start()
@@ -217,6 +225,9 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
 
     companion object {
         private const val FOLDER = "search_folder"
+        /** Trwa zamiana albo jej cofanie; okno, które blokuje ekran, znika, gdy system tworzy go od nowa. */
+        var changing = false
+            private set
         private const val LIMIT = 180_000L
 
         /** Nazwa folderu; do nadrzędnego okno wyboru prowadzi wierszem „..”. */

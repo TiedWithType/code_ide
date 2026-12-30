@@ -74,7 +74,7 @@ object CodeNav {
         job?.cancel()
         say(a, "symbols_working")
         job = BunTool.run(a, s.tool, BunTool.DEFINITION, LIMIT, { JSONObject().put("path", s.path).put("root", s.root.getPath()).put("text", text).put("start", word.first).put("files", others) }) { r ->
-            if (r.error == "cancelled" || a.isFinishing || a.compatDocument() !== s.d || s.d.textVersion() != version) return@run
+            if (r.error == "cancelled" || a.isFinishing || a.isDestroyed || a.compatDocument() !== s.d || s.d.textVersion() != version) return@run
             job = null
             val o = r.value as? JSONObject; val found = o?.optJSONArray("found") ?: return@run Notice.show(a, FormatAction.failure(a, s.tool.name, r.error), group = GROUP)
             val all = (0 until found.length()).map { found.getJSONObject(it) }.map { f ->

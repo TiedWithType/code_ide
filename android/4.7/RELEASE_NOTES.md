@@ -10,7 +10,7 @@
 - **Go to definition and rename in project** – for JavaScript and TypeScript, also across files (F12 and F2, needs the Bun extension 2.3). Renaming shows a preview first and can be undone.
 - **Git extension** (needs Bun) – shows the branch, new, changed and deleted files, the differences in a file and marks of changed lines next to the line numbers. It only reads the repository.
 - **Syntax suggestions** – opening a file without an installed syntax suggests the extension that has it.
-- **Extensions** can state the app version they need; an older app asks for an update instead of showing an error.
+- **Extensions** can state the app version they need; from 4.7 on, an app that is too old asks for an update instead of showing an error.
 
 ### Changed
 
@@ -24,7 +24,7 @@
 - **Przejście do definicji i zmiana nazwy w projekcie** – dla JavaScriptu i TypeScriptu, także między plikami (F12 i F2, wymaga rozszerzenia Bun 2.3). Zmiana nazwy najpierw pokazuje podgląd i można ją cofnąć.
 - **Rozszerzenie Git** (wymaga Buna) – pokazuje gałąź, pliki nowe, zmienione i usunięte, różnice w pliku i znaki zmienionych wierszy przy numerach. Tylko czyta repozytorium.
 - **Podpowiedź składni** – otwarcie pliku bez zainstalowanej składni proponuje rozszerzenie, które ją ma.
-- **Rozszerzenia** mogą podać potrzebną wersję aplikacji; starsza aplikacja prosi o aktualizację zamiast pokazywać błąd.
+- **Rozszerzenia** mogą podać potrzebną wersję aplikacji; od 4.7 za stara aplikacja prosi o aktualizację zamiast pokazywać błąd.
 
 ### Zmienione
 

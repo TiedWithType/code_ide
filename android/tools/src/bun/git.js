@@ -1,12 +1,18 @@
 // Changes since the last commit of a Git repository. Reads .git itself, so no git program is needed, nothing is written and no hook or setting of the repository runs.
+// The repository may be hostile: names stay inside it, and sizes, numbers and depths have limits.
 // stdin: {command: "status", root} | {command: "file", path}
 // stdout: {top, branch, files: [{path, state: "new" | "changed" | "deleted"}], more} | {base: base64 of the file in the last commit or null} | {error: "git_none" | "git_format" | "git_large"}
 const fs = require('node:fs'), path = require('node:path'), zlib = require('node:zlib'), crypto = require('node:crypto');
 const MAX_FILES = 1000, MAX_WALK = 50000, MAX_TEXT = 2 << 20, MAX_OBJECT = 64 << 20, MAX_READ = 32 << 20, MAX_DEPTH = 100;
+const MAX_META = 128 << 20, MAX_CHAIN = 256 << 20, MAX_TRACKED = 300000, MAX_STORES = 20, MAX_NAME = 4096;
 class Refused extends Error {}
 
 const q = JSON.parse(fs.readFileSync(0, 'utf8'));
-const read = f => { try { return fs.readFileSync(f); } catch { return null; } };
+const read = (f, max = MAX_META) => {
+    try { const s = fs.statSync(f); if (!s.isFile()) return null; if (s.size > max) throw new Refused('git_large'); return fs.readFileSync(f); }
+    catch (e) { if (e instanceof Refused) throw e; return null; }
+};
+const plain = name => name !== '' && name !== '.' && name !== '..' && name.toLowerCase() !== '.git' && !name.includes('/');
 const line = f => read(f)?.toString().trim();
 const stat = f => { try { return fs.lstatSync(f); } catch { return null; } };
 
@@ -25,6 +31,7 @@ function open() {
     if (!stat(path.join(dir, 'HEAD'))) throw new Refused('git_none');
     if (/^\s*(objectformat\s*=\s*(?!sha1)|refstorage\s*=\s*(?!files))/im.test(config)) throw new Refused('git_format');
     const store = (d, depth) => {
+        if (stores.includes(d) || stores.length >= MAX_STORES) return;
         stores.push(d);
         for (const n of fs.existsSync(path.join(d, 'pack')) ? fs.readdirSync(path.join(d, 'pack')) : []) if (n.endsWith('.idx')) packs.push({file: path.join(d, 'pack', n)});
         if (depth < 5) for (const l of (line(path.join(d, 'info/alternates')) ?? '').split('\n')) if (l && l[0] !== '#') store(path.resolve(d, l), depth + 1);
@@ -43,8 +50,8 @@ function ref(name, depth = 0) {
 /** Offset of [sha] in the pack, or -1. */
 function find(p, sha) {
     if (!p.idx) {
-        p.idx = fs.readFileSync(p.file);
-        if (p.idx.readUInt32BE(0) !== 0xff744f63 || p.idx.readUInt32BE(4) !== 2) throw new Refused('git_format');
+        p.idx = read(p.file);
+        if (!p.idx || p.idx.readUInt32BE(0) !== 0xff744f63 || p.idx.readUInt32BE(4) !== 2) throw new Refused('git_format');
         p.count = p.idx.readUInt32BE(8 + 255 * 4);
     }
     const b = p.idx, names = 8 + 1024;
@@ -60,6 +67,12 @@ function find(p, sha) {
     return -1;
 }
 
+let spent = 0;   // bytes unpacked for one object, with everything it is a delta of
+function spend(size, depth) {
+    if (depth === 0) spent = 0;
+    if (size > MAX_OBJECT || (spent += size) > MAX_CHAIN) throw new Refused('git_large');
+}
+
 function packed(p, at, depth = 0) {
     if (depth > 5000) throw new Refused('git_format');
     p.fd ??= fs.openSync(p.file.replace(/idx$/, 'pack'));
@@ -68,11 +81,12 @@ function packed(p, at, depth = 0) {
     let i = 0, c = h[i++], size = c & 15, shift = 4;
     const type = (c >> 4) & 7;
     while (c & 128) { c = h[i++]; size += (c & 127) * 2 ** shift; shift += 7; }
-    if (size > MAX_OBJECT) throw new Refused('git_large');
+    spend(size, depth);
     let base;
     if (type === 6) {
         c = h[i++]; let back = c & 127;
         while (c & 128) { c = h[i++]; back = (back + 1) * 128 + (c & 127); }
+        if (back <= 0 || back >= at) throw new Refused('git_format');
         base = () => packed(p, at - back, depth + 1);
     } else if (type === 7) { const sha = h.subarray(i, i += 20); base = () => object(sha.toString('hex'), depth + 1); }
     const data = zlib.inflateSync(bytes(at + i, size + (size >> 8) + 1024), {maxOutputLength: Math.max(size, 1)});
@@ -84,7 +98,7 @@ function delta({type, data: from}, d) {
     const number = () => { let n = 0, s = 0, c; do { c = d[i++]; n += (c & 127) * 2 ** s; s += 7; } while (c & 128); return n; };
     number();
     const size = number();
-    if (size > MAX_OBJECT) throw new Refused('git_large');
+    spend(size);
     const out = Buffer.alloc(size);
     let to = 0;
     while (i < d.length) {
@@ -115,8 +129,10 @@ function object(sha, depth = 0) {
 function* entries(sha) {
     const {data} = object(sha);
     for (let i = 0; i < data.length;) {
-        const space = data.indexOf(32, i), end = data.indexOf(0, space), name = data.toString('utf8', space + 1, end);
-        if (name !== '.' && name !== '..' && !name.includes('/')) yield {mode: data.toString('latin1', i, space), name, sha: data.toString('hex', end + 1, end + 21)};
+        const space = data.indexOf(32, i), end = data.indexOf(0, space);
+        if (space < 0 || end < 0) throw new Refused('git_format');
+        const name = data.toString('utf8', space + 1, end);
+        if (plain(name)) yield {mode: data.toString('latin1', i, space), name, sha: data.toString('hex', end + 1, end + 21)};
         i = end + 21;
     }
 }
@@ -129,7 +145,8 @@ function tree() {
 
 function committed() {
     const all = new Map(), root = tree();
-    const go = (sha, at, depth) => { for (const e of entries(sha)) if (e.mode !== '40000') all.set(at + e.name, e); else if (depth < MAX_DEPTH) go(e.sha, at + e.name + '/', depth + 1); };
+    let count = 0;
+    const go = (sha, at, depth) => { for (const e of entries(sha)) if (++count > MAX_TRACKED) throw new Refused('git_large'); else if (e.mode !== '40000') all.set(at + e.name, e); else if (depth < MAX_DEPTH) go(e.sha, at + e.name + '/', depth + 1); };
     if (root) go(root, '', 0);
     return all;
 }
@@ -150,10 +167,12 @@ function index() {
             let c = b[i++], cut = c & 127;
             while (c & 128) { c = b[i++]; cut = (cut + 1) * 128 + (c & 127); }
             const end = b.indexOf(0, i);
-            name = Buffer.concat([name.subarray(0, name.length - cut), b.subarray(i, end)]); i = end + 1;
+            name = Buffer.concat([name.subarray(0, name.length - cut), b.subarray(i, end)]); i = end < 0 ? b.length : end + 1;
         } else { const end = b.indexOf(0, i); name = b.subarray(i, end); i = from + ((end - from + 8) & ~7); }
         if (e.time >= written) e.time = -1;   // written in the same second: may have changed since
-        all.set(name.toString(), e);
+        if (i > b.length || name.length > MAX_NAME) throw new Refused('git_format');
+        const s = name.toString();
+        if (s.split('/').every(plain)) all.set(s, e);
     }
     return all;
 }
@@ -173,7 +192,7 @@ function same(file, st, e, known) {
 // --- .gitignore --------------------------------------------------------------------------------------------------
 
 function rules(file, base) {
-    return (read(file)?.toString() ?? '').split(/\r?\n/).flatMap(l => {
+    return (read(file, MAX_TEXT)?.toString() ?? '').split(/\r?\n/).flatMap(l => {
         l = l.replace(/^\uFEFF/, '').replace(/(?<!\\) +$/, '');
         if (!l || l[0] === '#') return [];
         const no = l[0] === '!';
@@ -206,9 +225,13 @@ function ignored(list, name, folder) {
 function status() {
     const head = committed(), known = index(), files = [];
     let walked = 0, more = false;
+    // a folder replaced by a link: its files are gone, what the link shows is not in the repository
+    const inside = new Map([['.', true]]);
+    const real = d => { let r = inside.get(d); if (r === undefined) inside.set(d, r = real(path.dirname(d)) && !!stat(path.join(top, d))?.isDirectory()); return r; };
+    const here = name => real(path.dirname(name)) ? stat(path.join(top, name)) : null;
     const add = (name, state) => { if (files.length < MAX_FILES) files.push({path: name, state}); else more = true; };
     for (const [name, e] of head) {
-        const file = path.join(top, name), st = stat(file);
+        const file = path.join(top, name), st = here(name);
         if (e.mode === '160000') continue;   // submodule
         if (!st || st.isDirectory()) { if (!known.get(name)?.skip) add(name, 'deleted'); }
         else if (!same(file, st, e, known.get(name))) add(name, 'changed');
@@ -228,7 +251,7 @@ function status() {
         }
     };
     go('', rules(path.join(common, 'info/exclude'), ''), 0);
-    for (const name of known.keys()) if (!head.has(name) && stat(path.join(top, name))?.isDirectory() === false) add(name, 'new');   // added, not committed yet
+    for (const name of known.keys()) if (!head.has(name) && here(name)?.isDirectory() === false) add(name, 'new');   // added, not committed yet
     const at = line(path.join(dir, 'HEAD'));
     return {top, branch: at.startsWith('ref: ') ? at.slice(5).replace(/^refs\/heads\//, '') : at.slice(0, 7), files: files.sort((a, b) => a.path < b.path ? -1 : 1), more};
 }

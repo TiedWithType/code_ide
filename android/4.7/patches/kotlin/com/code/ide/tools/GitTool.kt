@@ -1,8 +1,13 @@
 package com.code.ide.tools
 
 import android.content.Context
+import com.code.ide.document.DocumentIo
 import org.json.JSONObject
 import java.io.File
+import java.nio.ByteBuffer
+import java.nio.charset.CharacterCodingException
+import java.nio.charset.Charset
+import java.util.Locale
 
 /** GIT: zmiany od ostatniego commita. Repozytorium czyta skrypt rozszerzenia Git (android/tools/src/bun/git.js) uruchamiany Bunem; niczego nie zapisuje. */
 object GitTool {
@@ -41,5 +46,12 @@ object GitTool {
     /** Powód, dla którego skrypt odmówił: klucz tekstu; null – odpowiedział. */
     fun refused(r: ToolHost.Answer): String? = (r.value as? JSONObject)?.optString("error")?.ifEmpty { null }?.let { if (it in listOf("git_none", "git_large")) it else "git_format" }
 
-    fun text(bytes: ByteArray, charset: java.nio.charset.Charset = Charsets.UTF_8): String = String(bytes, charset).removePrefix("\uFEFF")
+    /** Tekst w tym samym kodowaniu, w którym otwiera go edytor (Document.load); null – to nie tekst. */
+    fun text(bytes: ByteArray): String? {
+        val bom = DocumentIo.encodingFor(DocumentIo.detectBom(bytes, bytes.size))
+        if (bom == null && 0.toByte() in bytes) return null
+        val text = try { Charset.forName(DocumentIo.charsetName(bom?.get(0) ?: "UTF8")).newDecoder().decode(ByteBuffer.wrap(bytes)).toString() }
+            catch (e: CharacterCodingException) { String(bytes, Charset.forName(DocumentIo.charsetName(DocumentIo.legacyEncoding(Locale.getDefault().language)[0]))) }
+        return text.removePrefix("\uFEFF")
+    }
 }

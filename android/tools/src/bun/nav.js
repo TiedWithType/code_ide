@@ -67,8 +67,12 @@ const service = ts.createLanguageService({
 const all = () => { names = [...new Set([...names, ...sources()])]; };
 const modules = f => f.includes('/node_modules/');
 
+const odd = new Map();
 function place(f, span) {
     const s = service.getProgram().getSourceFile(f), at = s.getLineAndCharacterOfPosition(span.start), r = path.relative(root, f);
+    // the editor does not end a line at U+2028 and U+2029, TypeScript does
+    if (!odd.has(f)) odd.set(f, /[\u2028\u2029]/.test(s.text));
+    if (odd.get(f)) { const lines = s.text.slice(0, span.start).split(/\r\n|\r|\n/); at.line = lines.length - 1; at.character = lines.at(-1).length; }
     return {file: r.startsWith('..') ? f : r, line: at.line, column: at.character, length: span.length};
 }
 

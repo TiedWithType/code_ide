@@ -107,9 +107,6 @@ object EditCommands {
         return n
     }
 
-    /** Okno w stylu reszty aplikacji: puste pole liczbowe w ramce z zakresem w podpowiedzi,
-     *  klawiatura numeryczna od razu, Enter/„Idź” przechodzi; liczba spoza zakresu zostawia okno z błędem przy polu. */
-    @JvmStatic
     /** Zaznacza [length] znaków w wierszu i kolumnie liczonych od zera; zwraca zaznaczony tekst, null – nie ma już takiego wiersza. */
     fun select(a: CodeActivity, line: Int, column: Int, length: Int): String? {
         val e = a.textEditor; val lines = e.lineIndex()
@@ -120,6 +117,9 @@ object EditCommands {
         return e.text.subSequence(start, end).toString()
     }
 
+    /** Okno w stylu reszty aplikacji: puste pole liczbowe w ramce z zakresem w podpowiedzi,
+     *  klawiatura numeryczna od razu, Enter/„Idź” przechodzi; liczba spoza zakresu zostawia okno z błędem przy polu. */
+    @JvmStatic
     fun gotoLineDialog(a: CodeActivity) {
         val e = editor(a)
         val lines = lineAt(e.text, e.text.length)

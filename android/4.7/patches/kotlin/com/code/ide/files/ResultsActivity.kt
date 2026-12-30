@@ -98,6 +98,7 @@ class ResultsActivity : Screen() {
     }
 
     private fun start() {
+        if (FolderResults.changing) return
         if (results.rename != null) return results.uses()
         if (results.tool != null) return results.check()
         val f = field ?: return
@@ -129,7 +130,7 @@ class ResultsActivity : Screen() {
         adapter.items = results.groups.flatMap { g -> listOf<Any>(g) + g.rows.map { g to it } }
         adapter.notifyDataSetChanged()
         bar?.let(page::removeView)
-        bar = if (results.tool != null && results.rename == null || results.running) null else bar()
+        bar = if (results.tool != null && results.rename == null || results.running || FolderResults.changing) null else bar()
         bar?.let { page.addView(it, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)) }
     }
 
@@ -168,7 +169,7 @@ class ResultsActivity : Screen() {
             val g0 = first as FolderResults.Group; val r = second as ResultRow
             val where = AppUi.text(this@ResultsActivity, "problems_place", r.line + 1, r.column + 1)
             if (r.error != null) return EditorProblems.row(this@ResultsActivity, r.error, r.text, listOfNotNull(where, r.rule).joinToString(" · ")).also(AppUi::applyFont)
-            val new = if (g0.on && !results.unsaved(g0)) results.preview(r) else null
+            val new = if (g0.on && results.locked(g0) == null) results.preview(r) else null
             val text = SpannableStringBuilder(r.text)
             val end = (r.at + r.length).coerceAtMost(r.text.length)
             if (r.at in 0 until end) for (span in listOf(BackgroundColorSpan(mark), StyleSpan(Typeface.BOLD))) text.setSpan(span, r.at, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -184,11 +185,11 @@ class ResultsActivity : Screen() {
         /** Nagłówek pliku z wyborem do zamiany. */
         private fun choice(g: FolderResults.Group): View {
             val c = this@ResultsActivity
-            val locked = results.unsaved(g)
+            val reason = results.locked(g); val locked = reason != null
             val box = CheckBox(c).apply { isChecked = g.on && !locked; isEnabled = !locked; contentDescription = g.path; setOnClickListener { g.on = isChecked; c.show() } }
             return LinearLayout(c).apply {
                 gravity = android.view.Gravity.BOTTOM
-                addView(ListRows.header(c, g.path + " · " + if (locked) t("replace_unsaved") else g.rows.size.toString()), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+                addView(ListRows.header(c, g.path + " · " + if (reason != null) t(reason) else g.rows.size.toString()), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
                 addView(box, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
                 if (!locked) setOnClickListener { box.performClick() }
                 AppUi.applyFont(this)

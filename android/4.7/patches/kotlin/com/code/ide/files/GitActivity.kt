@@ -41,6 +41,7 @@ class GitActivity : Screen() {
     private val state by lazy { intent.getStringExtra(STATE).orEmpty() }
     private val adapter by lazy { Rows() }
     private var job: ToolHost.Job? = null
+    private var run = 0
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -95,16 +96,18 @@ class GitActivity : Screen() {
 
     /** [old] null – pliku nie było w commicie. */
     private fun compare(old: ByteArray?) {
-        val file = File(root, path!!)
+        val file = File(root, path!!); val id = ++run
         Thread({
             var problem: String? = null
             val lines = try {
-                val now = if (state == "deleted") ByteArray(0) else if (file.length() > GitTool.MAX_FILE) throw IOException("large") else file.readBytes()
-                if (listOfNotNull(old, now).any { 0.toByte() in it }) { problem = "git_binary"; emptyList() }
-                else lines(LineDiff.lines(GitTool.text(old ?: ByteArray(0))), LineDiff.lines(GitTool.text(now))).also { if (it.isEmpty()) problem = "git_same" }
+                // nazwy pochodzą z repozytorium, które może być cudze: tylko zwykłe pliki w jego folderze, także za dowiązaniami
+                val now = if (old != null && !file.exists()) ByteArray(0) else if (!file.isFile || !file.canonicalFile.startsWith(root.canonicalFile)) throw IOException("outside") else if (file.length() > GitTool.MAX_FILE) throw IOException("large") else file.readBytes()
+                val before = GitTool.text(old ?: ByteArray(0)); val after = GitTool.text(now)
+                if (before == null || after == null) { problem = "git_binary"; emptyList() }
+                else lines(LineDiff.lines(before), LineDiff.lines(after)).also { if (it.isEmpty()) problem = "git_same" }
             } catch (e: IOException) { problem = if (e.message == "large") "git_large" else "git_gone"; emptyList() }
             Ui.main.post {
-                if (isDestroyed) return@post
+                if (isDestroyed || id != run) return@post
                 rows(lines)
                 say(problem?.let { t(it) } ?: if (lines.size >= MAX_LINES) t("git_long", MAX_LINES) else "")
             }
@@ -120,8 +123,8 @@ class GitActivity : Screen() {
             val from = maxOf(next, h.newFrom - AROUND)
             if (i == 0 || from > next) { next = from; out.add(t("git_line", minOf(from + 1, maxOf(new.size, 1)))) }
             same(h.newFrom)
-            for (n in h.oldFrom until h.oldTo) out.add(Line(old[n], GitMarks.Kind.DELETED, n, h.newFrom))
-            for (n in h.newFrom until h.newTo) out.add(Line(new[n], GitMarks.Kind.ADDED, n, n))
+            for (n in h.oldFrom until minOf(h.oldTo, h.oldFrom + MAX_LINES)) out.add(Line(old[n], GitMarks.Kind.DELETED, n, h.newFrom))
+            for (n in h.newFrom until minOf(h.newTo, h.newFrom + MAX_LINES)) out.add(Line(new[n], GitMarks.Kind.ADDED, n, n))
             next = h.newTo
             same(minOf(new.size, next + AROUND, hunks.getOrNull(i + 1)?.newFrom ?: new.size))
         }
@@ -130,7 +133,7 @@ class GitActivity : Screen() {
 
     private fun tap(item: Any) {
         if (item is Change) startActivity(intent(this, root).putExtra(PATH, item.path).putExtra(STATE, item.state))
-        else if (item is Line && state != "deleted") ResultsActivity.open(this, LocalFileSystem(), LocalFile(File(root, path!!)), item.line, 0, 0)
+        else if (item is Line && File(root, path!!).isFile) ResultsActivity.open(this, LocalFileSystem(), LocalFile(File(root, path!!)), item.line, 0, 0)
     }
 
     private inner class Rows : ListRows.DialogAdapter(this) {
@@ -146,7 +149,7 @@ class GitActivity : Screen() {
                 is Line -> TextView(c).apply {
                     val sign = when (it.kind) { GitMarks.Kind.ADDED -> "+"; GitMarks.Kind.DELETED -> "−"; else -> " " }
                     text = (it.number + 1).toString() + " " + sign + " " + it.text.take(MAX_LENGTH)
-                    contentDescription = listOfNotNull(it.kind?.let { k -> t(if (k == GitMarks.Kind.ADDED) "git_added" else "git_removed") }, (it.number + 1).toString(), it.text.take(MAX_LENGTH)).joinToString(" ")
+                    contentDescription = listOfNotNull(it.kind?.let { k -> t(if (k == GitMarks.Kind.ADDED) "git_added" else "git_deleted") }, (it.number + 1).toString(), it.text.take(MAX_LENGTH)).joinToString(" ")
                     tag = AppUi.KEEP_FONT
                     typeface = font.first; textSize = 13f
                     setTextColor(Ui.primary(c))

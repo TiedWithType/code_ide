@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import {execFileSync, spawnSync} from 'node:child_process';
 
 const SCRIPT = path.resolve(process.argv[2] ?? path.join(import.meta.dirname, '../../extensions/tools/git/tools/git.js'));
@@ -61,6 +62,29 @@ try {
     put('many/.keep', ''); for (let i = 0; i < 1100; i++) put('many/' + i, ''); eq('limit', [ask({command: 'status', root: D})].map(r => [r.files.length, r.more]), [[1000, true]]); fs.rmSync(path.join(D, 'many'), {recursive: true});
     const before = git('rev-parse', 'HEAD').toString() + fs.statSync(path.join(D, '.git/index')).mtimeMs; ask({command: 'status', root: D});
     eq('nothing written', git('rev-parse', 'HEAD').toString() + fs.statSync(path.join(D, '.git/index')).mtimeMs, before);
+    // hostile repositories
+    const raw = (type, data) => execFileSync('git', ['hash-object', '-t', type, '-w', '--stdin', '--literally'], {cwd: D, env, input: data}).toString().trim();
+    const treeOf = (...es) => raw('tree', Buffer.concat(es.map(([mode, name, sha]) => Buffer.concat([Buffer.from(`${mode} ${name}\0`), Buffer.from(sha, 'hex')]))));
+    const head = git('rev-parse', 'HEAD').toString().trim(), commit = t => git('update-ref', 'HEAD', git('commit-tree', '-m', 'x', t).toString().trim());
+    fs.writeFileSync(path.join(work, 'secret'), 's'); fs.mkdirSync(path.join(work, 'private')); fs.writeFileSync(path.join(work, 'private/f.txt'), 's');
+    const blob = raw('blob', 'x'), index = path.join(D, '.git/index');
+    put('aa/bb/cc', 'x'); git('add', 'aa/bb/cc'); fs.writeFileSync(index, Buffer.from(fs.readFileSync(index).toString('latin1').replace('aa/bb/cc', '..///..s').replace('..///..s', '../secre'), 'latin1'));
+    fs.copyFileSync(path.join(work, 'secret'), path.join(work, 'secre'));
+    eq('index: outside', ask({command: 'status', root: D}).files.filter(f => f.path.includes('..')), []);
+    fs.rmSync(index); fs.rmSync(path.join(D, 'aa'), {recursive: true});
+    commit(treeOf(['40000', '..', treeOf(['100644', 'secret', blob])], ['100644', '../secret', blob], ['40000', 'l', treeOf(['100644', 'f.txt', blob])]));
+    fs.symlinkSync(path.join(work, 'private'), path.join(D, 'l'));
+    eq('tree: outside and through a link', ask({command: 'status', root: D}).files.filter(f => /secret|f\.txt$/.test(f.path) && f.state !== 'new'), [{path: 'l/f.txt', state: 'deleted'}]);
+    let bomb = treeOf(['100644', 'f', blob]); for (let i = 0; i < 12; i++) bomb = treeOf(...'abcdefghij'.split('').map(n => ['40000', n, bomb]));
+    commit(bomb); eq('tree bomb', ask({command: 'status', root: D}), {error: 'git_large'});
+    git('update-ref', 'HEAD', head);
+    fs.writeFileSync(path.join(D, '.git/objects/info/alternates'), (path.join(D, '.git/objects') + '\n').repeat(500)); eq('alternates loop', ask({command: 'status', root: D}).branch, head.slice(0, 7));
+    // a pack whose only object is a delta of itself
+    const sha = Buffer.from('ab'.repeat(20), 'hex'), idx = Buffer.alloc(8 + 1024 + 20 + 4 + 4 + 40), pack = Buffer.concat([Buffer.from('PACK'), Buffer.from([0, 0, 0, 2, 0, 0, 0, 1]), Buffer.from([0x61, 0x00]), zlib.deflateSync(Buffer.from([1]))]);
+    idx.writeUInt32BE(0xff744f63, 0); idx.writeUInt32BE(2, 4); for (let i = 0xab; i < 256; i++) idx.writeUInt32BE(1, 8 + i * 4); sha.copy(idx, 1032); idx.writeUInt32BE(12, 1056);
+    fs.writeFileSync(path.join(D, '.git/objects/pack/pack-x.idx'), idx); fs.writeFileSync(path.join(D, '.git/objects/pack/pack-x.pack'), pack); fs.writeFileSync(path.join(D, '.git/HEAD'), sha.toString('hex'));
+    eq('delta of itself', ask({command: 'status', root: D}), {error: 'git_format'});
+    fs.writeFileSync(path.join(D, '.git/HEAD'), head);
     git('config', 'extensions.objectformat', 'sha256'); eq('other format', ask({command: 'status', root: D}), {error: 'git_format'});
 } finally { fs.rmSync(work, {recursive: true, force: true}); }
 console.log(failed ? `FAIL ${failed} of ${count}` : `OK (${count})`);

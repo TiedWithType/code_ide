@@ -112,8 +112,6 @@ class Document private constructor() : Serializable {
 
     fun getHumanEncoding(): CharSequence? = encodingHumanName
 
-    fun charset(): java.nio.charset.Charset = java.nio.charset.Charset.forName(DocumentIo.charsetName(encodingJavaName ?: "UTF8"))
-
     /** Not Unicode (file that is not valid UTF-8): shown read-only, see [DocumentIo.legacyEncoding]. */
     fun isLocked(): Boolean = DocumentIo.isLegacy(encodingJavaName)
 
