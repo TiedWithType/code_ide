@@ -234,6 +234,11 @@ For an update change the files, raise `version` in the manifest, run `sign.py` a
 How the app checks a repository, branches and other addresses, limits: [extensions/README.md](extensions/README.md#your-own-repository).
 
 ### What's new
+#### 5.3 “Hot Metal”
+- **Code style in the Bun extension** – Settings → Tools → Bun: semicolons, single or double quotes, trailing commas, parentheses of arrow functions and spaces in braces. They apply when you format JavaScript, TypeScript and the other languages of Bun.
+- **Values that may be empty** – JavaScript files now warn when you use a value that may be `null` or `undefined`, for example the result of `querySelector`. TypeScript already did. Can be turned off. A second switch, off at first, also checks items of arrays and objects.
+- **Fixes for them** – Fix now offers `?.`, `?? []` in a `for…of` loop, a check with `if` before the value and, in TypeScript, `!`.
+
 #### 5.2 “Hot Metal”
 - **Smaller fonts** – Google Fonts are downloaded with Latin letters, code symbols and box drawing only. **Nerd Fonts Pack** is 0.2 MB instead of 13 MB and installs without further downloads. It keeps Latin letters, code symbols and ligatures; the Nerd Fonts icons are gone, and Greek and Cyrillic letters are drawn by the system font.
 - **Simpler icons** – drawn with one line, a little smaller; buttons keep their size.
@@ -625,6 +630,11 @@ Aktualizacja: zmień pliki, podnieś `version` w manifeście, ponownie uruchom `
 Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extensions/README.md](extensions/README.md#własne-repozytorium).
 
 ### Co nowego
+#### 5.3 „Hot Metal”
+- **Styl kodu w rozszerzeniu Bun** – Ustawienia → Narzędzia → Bun: średniki, pojedyncze albo podwójne cudzysłowy, przecinki na końcu list, nawiasy w funkcjach strzałkowych i spacje w klamrach. Działają przy formatowaniu JavaScriptu, TypeScriptu i pozostałych języków Buna.
+- **Wartości, które mogą być puste** – w plikach JavaScript widać teraz ostrzeżenie, gdy używasz wartości mogącej być `null` albo `undefined`, np. wyniku `querySelector`. W TypeScripcie było już wcześniej. Da się je wyłączyć. Drugi przełącznik, na początku wyłączony, sprawdza też elementy tablic i obiektów.
+- **Poprawki do nich** – „Napraw” proponuje teraz `?.`, `?? []` w pętli `for…of`, sprawdzenie przez `if` przed użyciem, a w TypeScripcie także `!`.
+
 #### 5.2 „Hot Metal”
 - **Mniejsze czcionki** – czcionki Google pobierają się tylko z łaciną, symbolami kodu i ramkami. **Nerd Fonts Pack** ma 0,2 MB zamiast 13 MB i instaluje się bez dalszego pobierania. Zostały w nim litery łacińskie (z polskimi), symbole kodu i ligatury; ikon Nerd Fonts już nie ma, a grekę i cyrylicę rysuje czcionka systemowa.
 - **Prostsze ikony** – rysowane jedną linią, trochę mniejsze; przyciski mają ten sam rozmiar.

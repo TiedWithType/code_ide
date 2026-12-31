@@ -7,7 +7,11 @@ import {minifySync} from 'oxc-minify';
 
 const LIB = path.join(import.meta.dirname, 'node_modules/typescript6/lib');
 /** What engine.ts uses: from the package and from the service. */
-const EXPORTS = ['ScriptSnapshot', 'createDocumentRegistry', 'createLanguageService', 'displayPartsToString', 'getParsedCommandLineOfConfigFile', 'isIdentifierText', 'resolveProjectReferencePath', 'stringToToken', 'sys'];
+const EXPORTS = ['createDocumentRegistry', 'createLanguageService', 'displayPartsToString', 'forEachChild', 'getParsedCommandLineOfConfigFile', 'isArrayLiteralExpression', 'isBinaryExpression', 'isBlock',
+    'isCallExpression', 'isCaseOrDefaultClause', 'isClassLike', 'isClassStaticBlockDeclaration', 'isDoStatement', 'isElementAccessExpression', 'isExpression', 'isExpressionStatement',
+    'isForInStatement', 'isForOfStatement', 'isFunctionLike', 'isIdentifier', 'isIdentifierText', 'isIterationStatement', 'isLeftHandSideExpression', 'isModuleBlock', 'isNewExpression',
+    'isNonNullExpression', 'isObjectLiteralExpression', 'isPostfixUnaryExpression', 'isPrefixUnaryExpression', 'isPropertyAccessExpression', 'isPropertyAssignment', 'isSourceFile', 'isSpreadElement',
+    'isStatement', 'isTaggedTemplateExpression', 'isWhileStatement', 'resolveProjectReferencePath', 'ScriptSnapshot', 'stringToToken', 'sys'];
 const METHODS = ['dispose', 'getProgram', 'getCompletionsAtPosition', 'getCompletionEntryDetails', 'getQuickInfoAtPosition', 'getSignatureHelpItems', 'getSyntacticDiagnostics', 'getSemanticDiagnostics',
     'getSuggestionDiagnostics', 'getCodeFixesAtPosition', 'getDefinitionAtPosition', 'findReferences', 'getRenameInfo', 'findRenameLocations'];
 /** Functions with a shorter body: nothing is ever emitted (`noEmit`). */

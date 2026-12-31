@@ -18,10 +18,12 @@ import java.io.InputStream
  * gdzie obrazek wczytuje Android: powiadomienie, ikona programu.
  */
 object Icons {
-    /** Siatka [VIEWPORT] × (proporcjonalnie) wysokość; rozmiar w dp, [stroke] w jednostkach siatki (0 = samo wypełnienie). */
+    /** Siatka [VIEWPORT] × (proporcjonalnie) wysokość; rozmiar w dp, [stroke] w jednostkach siatki (0 = wypełnienie zamiast linii). */
     class Shape(val width: Float, val height: Float, val stroke: Float, val ops: ByteArray, val points: FloatArray)
 
-    private const val VIEWPORT = 960f
+    private const val VIEWPORT = 240f
+    /** Ikona zajmuje tyle swojego pola; pole (układ, dotyk) zostaje bez zmian. */
+    private const val SCALE = 0.92f
     private const val END = 0
     private const val CLOSE = 1
     private const val MOVE = 2
@@ -103,13 +105,14 @@ object Icons {
         private var opacity = 255
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = this@Icon.color
-            if (shape.stroke > 0) { style = Paint.Style.FILL_AND_STROKE; strokeWidth = shape.stroke; strokeJoin = Paint.Join.ROUND }
+            if (shape.stroke > 0) { style = Paint.Style.STROKE; strokeWidth = shape.stroke; strokeJoin = Paint.Join.ROUND; strokeCap = Paint.Cap.ROUND }
         }
 
         override fun draw(canvas: Canvas) {
             val b = bounds
             val save = canvas.save()
             canvas.translate(b.left.toFloat(), b.top.toFloat())
+            canvas.scale(SCALE, SCALE, b.width() / 2f, b.height() / 2f)
             canvas.scale(b.width() / VIEWPORT, b.height() / (VIEWPORT * shape.height / shape.width))
             canvas.drawPath(path, paint)
             canvas.restoreToCount(save)

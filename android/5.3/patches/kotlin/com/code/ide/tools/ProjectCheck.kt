@@ -37,7 +37,7 @@ internal object ProjectCheck {
         val configs = ArrayList<File>(); val sources = ArrayList<Source>()
         val whole = scan(root, configs, sources, r.optBoolean("storage"))
         val wanted = r.optJSONObject("settings")?.optString("types") ?: ""
-        val types = if (wanted == "off") null else FutureTask(Callable { types(root, configs, sources, wanted != "ts", work, exec) }).also { Thread(it, "bun-types").start() }
+        val types = if (wanted == "off") null else FutureTask(Callable { types(root, configs, sources, wanted != "ts", r.optJSONObject("settings"), work, exec) }).also { Thread(it, "bun-types").start() }
         val lint = try { lint(r, root, sources, work, messages, exec) } catch (e: Exception) { try { types?.get() } catch (_: Exception) { }; throw e }
         val typed = try { types?.get() } catch (e: java.util.concurrent.ExecutionException) { if (e.cause is IOException) Typed(emptyMap(), true, false) else throw e }
 
@@ -118,7 +118,7 @@ internal object ProjectCheck {
     /** [js] – typy sprawdzono także we wszystkich plikach JS, więc reguły o nieznanych nazwach są zbędne. */
     private class Typed(val errors: Map<String, List<BunTool.TypeError>>, val partial: Boolean, val js: Boolean)
 
-    private fun types(root: File, found: List<File>, sources: List<Source>, checkJs: Boolean, work: File, exec: BunTool.Exec): Typed {
+    private fun types(root: File, found: List<File>, sources: List<Source>, checkJs: Boolean, settings: JSONObject?, work: File, exec: BunTool.Exec): Typed {
         val out = LinkedHashMap<String, LinkedHashMap<String, BunTool.TypeError>>()
         var partial = false; var n = 0
         fun check(project: File?, settings: (Set<String>) -> JSONObject) {
@@ -131,7 +131,7 @@ internal object ProjectCheck {
         }
         val configs = configs(root, found, sources)
         for (c in configs) check(c.file) { removed ->
-            JSONObject().put("extends", c.file.path).put("compilerOptions", BunTool.options(c.file, false, removed)).put("files", JSONArray(c.files))
+            JSONObject().put("extends", c.file.path).put("compilerOptions", BunTool.options(c.file, false, removed).also { BunTool.nulls(it, false, settings) }).put("files", JSONArray(c.files))
                 .put("include", JSONArray(c.include)).put("exclude", JSONArray(c.exclude)).put("references", JSONArray())
         }
         if (configs.isEmpty()) for ((ts, list) in sources.groupBy { it.ts }) {
@@ -139,6 +139,7 @@ internal object ProjectCheck {
             check(null) { removed ->
                 val o = BunTool.options(null, !ts, removed)
                 if (!ts) o.put("allowJs", true).put("checkJs", true).put("noImplicitAny", false)
+                BunTool.nulls(o, !ts, settings)
                 JSONObject().put("compilerOptions", o).put("files", JSONArray(list.map { it.file.path })).put("include", JSONArray())
             }
         }

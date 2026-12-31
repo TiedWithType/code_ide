@@ -164,6 +164,7 @@ object CodeEngine {
             hidden = false
         }
         if (!quiet) hidden = false
+        for (key in listOf("nulls", "indexed")) t.tool.settings.firstOrNull { it.key == key }?.let { r.put(key, t.value(it)) }
         val ask = Ask(command, quiet, r.put("id", ++number).put("command", command).put("lang", Locale.getDefault().language), done)
         if (quiet) waiting.filter { it.quiet && it.command == command }.forEach { waiting.remove(it); it.done(null, "cancelled") }
         // polecenie użytkownika przed podpowiedziami

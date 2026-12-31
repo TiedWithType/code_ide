@@ -111,6 +111,38 @@ async function session() {
     const typo = 'const label = 1;\nlabl;\n', at = typo.indexOf('labl');
     assert.equal((await e.ask('fixes', typo + '¦', {lang: 'pl', at: [{start: at, end: at + 4, rule: 'TS2552'}]})).fixes[0][0].title, 'Zmień na „label”');
     assert.deepEqual(await fix('let a = 1;\n', 'a', 'prefer-const'), []);
+    // guards for values that may be empty: ¦ before the value
+    const guard = async (marked, more) => {
+        const start = marked.indexOf('¦'), code = marked.replace('¦', '');
+        return (await e.ask('fixes', marked, {at: [{start, end: start + 1, rule: 'TS18047'}], ...more})).fixes[0].map(f => apply(code, f.edits).slice(DECL.length));
+    };
+    const DECL = 'declare const u: {name?: {first: string}; go?(): {x: number}; n?: number}, m: Map<string, number[]>;\n', js = {file: 'web/new.js', nulls: true};
+    for (const [code, want] of [
+        ['¦u.name.first;', ['u.name?.first;', 'if (u.name) u.name.first;', 'u.name!.first;']],
+        ['¦u.go().x;', ['u.go?.().x;', 'if (u.go) u.go().x;', 'u.go!().x;']],
+        ['¦m.get("a")[0];', ['m.get("a")?.[0];', 'm.get("a")![0];']],
+        ['¦u.name.first = "";', ['if (u.name) u.name.first = "";', 'u.name!.first = "";']],
+        ['[¦u.name.first] = [""];', ['if (u.name) [u.name.first] = [""];', '[u.name!.first] = [""];']],
+        ['const a = [¦u.name.first];', ['const a = [u.name?.first];', 'const a = [u.name!.first];']],
+        ['for (const q of ¦m.get("a")) q;', ['for (const q of m.get("a") ?? []) q;', 'for (const q of m.get("a")!) q;']],
+        ['function f() {\n  const a = ¦u.name.first;\n}', ['function f() {\n  const a = u.name?.first;\n}', 'function f() {\n  if (!u.name) return;\n  const a = u.name.first;\n}', 'function f() {\n  const a = u.name!.first;\n}']],
+        ['function f(): number { return ¦u.n + 1; }', ['function f(): number { if (u.n == null) throw new Error("u.n is empty"); return u.n + 1; }', 'function f(): number { return u.n! + 1; }']],
+        ['for (;;) {\n\tconst a = ¦u.name.first;\n}', ['for (;;) {\n\tconst a = u.name?.first;\n}', 'for (;;) {\n\tif (!u.name) continue;\n\tconst a = u.name.first;\n}', 'for (;;) {\n\tconst a = u.name!.first;\n}']],
+        ['if (1) ¦u.name.first; else 2;', ['if (1) u.name?.first; else 2;', 'if (1) u.name!.first; else 2;']],
+        ['const f = () => ¦u.name.first;', ['const f = () => u.name?.first;', 'const f = () => u.name!.first;']],
+        ['const b = null as string | null, c = ¦b.length;', ['const b = null as string | null, c = b?.length;', 'const b = null as string | null, c = b!.length;']],
+        ['u?.¦name;', []],
+        ['¦u!.name.first;', ['u!.name?.first;', 'u!.name!.first;']],
+    ]) {
+        assert.deepEqual(await guard(DECL + code), want, code);
+    }
+    {
+        const code = 'const el = document.querySelector("p");\n¦el.focus();', at = {at: [{start: code.indexOf('¦'), end: code.indexOf('¦') + 2, rule: 'TS18047'}]};
+        const titles = async more => (await e.ask('fixes', code, {...at, ...js, ...more})).fixes[0].map(f => f.title);
+        assert.deepEqual(await titles({lang: 'pl'}), ['Użyj „?.”', 'Sprawdź przedtem: „if (el)”']);
+        const first = 'declare const list: {a: 1}[];\nlist[0].¦';   // the setting works from the next request, both ways
+        for (const indexed of [false, true, false]) assert.deepEqual(await names(e, first, {indexed}), [indexed ? '?.a' : 'a']);
+    }
     // a file that appears while the engine runs, a changed one and a broken request
     fs.writeFileSync(path.join(root, 'src/late.ts'), 'export const early = 1;\n');
     await e.ask('uses', 'const q¦ = 1;');

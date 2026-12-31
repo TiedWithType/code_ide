@@ -117,6 +117,10 @@ object BunTool {
     private val RANGES = SCRIPT + setOf("json", "jsonc", "json5", "graphql")
     private val FMT_ERROR = Regex("error: (.*)\\n\\s+at .*:(\\d+):(\\d+)\\s*$")
 
+    /** Wybory stylu inne niż domyślne w Bunie. */
+    private val STYLE = mapOf("semi" to mapOf("needed" to "--no-semi"), "quotes" to mapOf("single" to "--single-quote"), "commas" to mapOf("es5" to "--trailing-comma=es5", "none" to "--trailing-comma=none"),
+        "parens" to mapOf("avoid" to "--arrow-parens=avoid"), "spacing" to mapOf("off" to "--no-bracket-spacing"))
+
     internal fun format(r: JSONObject, dir: File, messages: Map<String, String>, exec: Exec): JSONObject {
         val text = r.getString("text"); val start = r.optInt("start"); val end = r.optInt("end")
         if (start >= end) return fmt(r, text, dir, messages, exec)
@@ -130,7 +134,8 @@ object BunTool {
         val own = if (project != null) emptyList() else {
             val unit = when (val i = settings.optString("indent")) { "tab" -> "\t"; "2", "4" -> " ".repeat(i.toInt()); else -> r.optString("indent") }
             listOf("--no-config", "--no-editorconfig", "--print-width=" + (settings.optString("width").toIntOrNull()?.takeIf { it > 0 } ?: 80)) +
-                if (unit.startsWith("\t")) listOf("--use-tabs", "--tab-width=" + r.optInt("tabSize", 4)) else listOf("--tab-width=" + unit.length.coerceAtLeast(1))
+                (if (unit.startsWith("\t")) listOf("--use-tabs", "--tab-width=" + r.optInt("tabSize", 4)) else listOf("--tab-width=" + unit.length.coerceAtLeast(1))) +
+                STYLE.mapNotNull { (key, args) -> args[settings.optString(key)] }
         }
         val eol = if (project != null) emptyList() else listOf("--end-of-line=auto")
         val out = exec.run(listOf("fmt", "--no-script", "--stdin-filepath=" + (project?.path ?: fileName(r))) + own + eol + more, project?.parentFile ?: dir, text)
@@ -180,7 +185,7 @@ object BunTool {
         val file = path(r) ?: File("/untitled", fileName(r))   // niezapisany albo z innej aplikacji: typy bez projektu i plików obok
         val wanted = r.optJSONObject("settings")?.optString("types") ?: ""
         val types = if (wanted == "off" || js && wanted == "ts") null
-            else threads.submit<List<Found>?> { try { types(text, file, js, dir, messages, exec) } catch (e: IOException) { null } }
+            else threads.submit<List<Found>?> { try { types(text, file, js, dir, messages, exec, r.optJSONObject("settings")) } catch (e: IOException) { null } }
         val lint = try { lint(r, text, language, dir, messages, exec) } catch (e: Exception) { types?.get(); throw e }   // typy czytają [dir], który zaraz zniknie
         val found = types?.get()
         // błąd składni: typy podałyby go drugi raz, a reszta wyników nie ma znaczenia
@@ -285,14 +290,14 @@ object BunTool {
      * Błędy typów [text] zamiast treści [file]. Kopia leży w [dir] pod tą samą ścieżką, a `rootDirs` łączy ją z dyskiem, więc `./x` i `../x` prowadzą do
      * projektu; paczki – przez dowiązania do jego node_modules. null = nie dało się sprawdzić.
      */
-    internal fun types(text: String, file: File, js: Boolean, work: File, messages: Map<String, String>, exec: Exec): List<Found>? {
+    internal fun types(text: String, file: File, js: Boolean, work: File, messages: Map<String, String>, exec: Exec, settings: JSONObject? = null): List<Found>? {
         val folder = file.absoluteFile.parentFile ?: return null
         val dir = work.canonicalFile   // cacheDir to /data/user/0/… (dowiązanie), a Bun podaje nazwy względem prawdziwego folderu
         val copy = File(dir, "types" + folder.path).apply { mkdirs() }
         File(copy, file.name).writeText(text)
         modules(file, File(dir, "types"))
         val project = settings(file)?.let { TsConfig.of(it, file.absoluteFile) }
-        val (output, checked) = compile(project, File(dir, "tsconfig.json"), copy, exec) { config(File(copy, file.name), File(dir, "types"), project, js, it, file.absoluteFile) } ?: return null
+        val (output, checked) = compile(project, File(dir, "tsconfig.json"), copy, exec) { config(File(copy, file.name), File(dir, "types"), project, js, it, file.absoluteFile).also { c -> nulls(c.getJSONObject("compilerOptions"), js, settings) } } ?: return null
         val found = typeResults(output, text, file, js, parents(file).any { File(it, "node_modules").isDirectory }, messages)
         return if (checked) found else found.takeIf { it.isNotEmpty() }
     }
@@ -340,6 +345,12 @@ object BunTool {
             .put("exclude", JSONArray(own?.exclude.orEmpty() + file.path)).put("references", JSONArray())
     }
 
+    /** Ustawienia rozszerzenia o wartościach null i undefined; włączone działają też ponad ustawieniami projektu. */
+    internal fun nulls(o: JSONObject, js: Boolean, settings: JSONObject?) {
+        if (js && settings?.optBoolean("nulls") == true) o.put("strictNullChecks", true)
+        if (settings?.optBoolean("indexed") == true) o.put("noUncheckedIndexedAccess", true)
+    }
+
     /** Ustawienia kompilatora: z [project] tylko to, co przeszkadza w samym sprawdzaniu, bez niego domyślne. */
     internal fun options(project: File?, js: Boolean, removed: Set<String>): JSONObject {
         val o = JSONObject()
@@ -378,10 +389,20 @@ object BunTool {
         }
     }
 
+    private val EMPTY = Regex("^(Type|Argument of type) '(null|undefined)' is not assignable|( type|on type) '(null|undefined|never)'\\.$")
+    private val POSSIBLY = setOf(18047, 18048, 18049)
+
+    /**
+     * W JS `let a = null` czy `{b: null}` znaczy „wartość będzie później”, a TypeScript widzi wtedy zawsze null: przypisania i sprawdzone już wartości to nie błąd.
+     * Zostają miejsca, które używają wartości mogącej być pustą.
+     */
+    private fun untyped(e: TypeError, text: String) = EMPTY.containsMatchIn(e.detail ?: e.message) ||
+        e.code in POSSIBLY && Regex("(\\b(let|var)\\s+|[,(]\\s*)" + Regex.escape(e.name) + "\\s*=\\s*(null|undefined)\\b").containsMatchIn(text)
+
     /** Bez szumu i skutków nieznalezionych modułów; [all] – błędy jednego pliku [file]. */
-    private fun relevant(all: List<TypeError>, file: File, js: Boolean, modules: Boolean): List<TypeError> {
+    private fun relevant(all: List<TypeError>, text: String, file: File, js: Boolean, modules: Boolean): List<TypeError> {
         val unknown = all.any { it.code in MODULE }
-        return all.filter { !it.noise(js) && (it.code !in MODULE || missing(it.name, file, modules)) && !(unknown && it.rule in IMPLICIT) }
+        return all.filter { !it.noise(js) && !(js && untyped(it, text)) && (it.code !in MODULE || missing(it.name, file, modules)) && !(unknown && it.rule in IMPLICIT) }
     }
 
     /** Błędy typów sprawdzanego pliku. */
@@ -389,7 +410,7 @@ object BunTool {
         typeFound(typeErrors(output).filter { it.path == file.name }, text, file, js, modules, messages)
 
     internal fun typeFound(errors: List<TypeError>, text: String, file: File, js: Boolean, modules: Boolean, messages: Map<String, String>): List<Found> =
-        relevant(errors, file, js, modules).take(Problem.MAX).map {
+        relevant(errors, text, file, js, modules).take(Problem.MAX).map {
             val (start, end) = word(text, offset(text, it.line, it.column))
             Found(start, end, !js && it.rule !in UNUSED, it.text(messages), it.rule)
         }

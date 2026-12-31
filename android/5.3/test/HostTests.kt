@@ -362,7 +362,9 @@ fun repoExtensions() {
             check("$n: bez błędnych elementów", c.problems.isEmpty()) { c.problems.mapValues { it.value.key }.toString() }
             eq("$n: brakujące składnie", c.requires, emptySet<String>())
             fun tree(f: java.io.File) = f.walk().filter { it.isFile && it.name != "pack.bin" && it.name != "LICENSE" }.associate { it.relativeTo(f).invariantSeparatorsPath to if (it.extension == "xml") events(it) else small(it) }
-            check("$n: każdy plik w manifeście", tree(java.io.File(out, "p")).filterKeys { it != "manifest.json" } == tree(dir).filterKeys { it != "manifest.json" })
+            // składnia w paczce jest skompilowana (sign.py pomija wartości domyślne): źródło w tej samej postaci, z apply.py --decompile-modes
+            val lean = System.getProperty("modes.py")?.let { p -> java.io.File(dir, "syntax").listFiles().orEmpty().map { java.io.File(p, it.name) }.filter { it.isFile }.associate { "syntax/${it.name}" to events(it) } }.orEmpty()
+            check("$n: każdy plik w manifeście", tree(java.io.File(out, "p")).filterKeys { it != "manifest.json" } == (tree(dir) + (if (path in listed) lean else emptyMap())).filterKeys { it != "manifest.json" })
             listed[path]?.let { e ->
                 eq("$n: files.json = manifest", listOf(e.id, e.version, e.description, e.needs.map { it.id }), c.manifest.run { listOf(id, version, description, needs.map { it.id }) })
                 eq("$n: rodzaje", e.types, c.counts.filterValues { it > 0 }.keys)
@@ -390,15 +392,15 @@ private fun texts() {
     check("napisy: różna liczba", runCatching { com.code.ide.ui.Texts.parse("a\u0000b".toByteArray(), "x".toByteArray()) }.isFailure)
 }
 
-/** RES-SLIM: icons.bin z apply.py – każda ikona się odczytuje, ma sensowny rozmiar i mieści się w siatce 960 (z zapasem na punkty sterujące). */
+/** RES-SLIM: icons.bin z apply.py – każda ikona się odczytuje, ma sensowny rozmiar i mieści się w siatce 240 (z zapasem na punkty sterujące). */
 private fun icons() {
     val all = java.io.File(System.getProperty("icons.bin") ?: return).inputStream().use(com.code.ide.ui.Icons::decode)
     val names = java.io.File(System.getProperty("syntax.examples") ?: return, "../../icons.psv").readLines().filter { it.isNotEmpty() && it[0] != '#' }.map { it.substringBefore('|') }
     eq("ikony: jak w icons.psv", all.keys.toList(), names)
     val bar = com.code.ide.editor.EditorToolbar
     eq("ikony: przyciski nad edytorem", (bar.FILE_ROW + bar.EDIT_ROW).map { it.second } - all.keys, emptyList<String>())
-    eq("ikony: jeden rozmiar", all.filterValues { it.width != 24f || it.height != 24f || it.stroke != 0f }.keys, setOf("dropdown"))
-    eq("ikony: poza siatką", all.filterValues { s -> s.width !in 5f..32f || s.height !in 5f..32f || s.ops.isEmpty() || s.ops[0].toInt() != 2 || s.points.any { it !in -120f..1080f } }.keys, emptySet<String>())
+    eq("ikony: jeden rozmiar", all.filterValues { it.width != 24f || it.height != 24f || it.stroke != 16f }.keys, setOf("dropdown"))
+    eq("ikony: poza siatką", all.filterValues { s -> s.width !in 5f..32f || s.height !in 5f..32f || s.ops.isEmpty() || s.ops[0].toInt() != 2 || s.points.any { it !in 0f..240f } }.keys, emptySet<String>())
     eq("ikony: liczba punktów = polecenia", all.filterValues { s -> s.ops.sumOf { (when (it.toInt()) { 2, 3 -> 2; 6 -> 6; 8 -> 4; else -> 0 }).toInt() } != s.points.size }.keys, emptySet<String>())
 }
 
@@ -951,7 +953,7 @@ fun googleFonts() {
     // 3.2.0: czcionki spoza spisu Usług Google Play (np. Geom) prosto z fonts.googleapis.com
     val text = "&text=" + G.cssUrl(b).substringAfter("&text=")   // PLUG-MIN: tylko potrzebne znaki
     val chars = java.net.URLDecoder.decode(text.drop(6), "UTF-8")
-    check("PLUG-MIN: znaki czcionki", "aZ09 ąĘżЯω…→≥─█€".all { it in chars } && chars.length == chars.toSet().size && G.cssUrl(b).length < 6000) { "${chars.length}" }
+    check("PLUG-MIN: znaki czcionki", "aZ09 ąĘż…→≥─█€".all { it in chars } && "Яω№".none { it in chars } && chars.length == chars.toSet().size && G.cssUrl(b).length < 6000) { "${chars.length}" }
     eq("GFONT2: CSS", G.cssUrl(G.parse("google:DM Mono")!!), "https://fonts.googleapis.com/css2?family=DM+Mono:wght@400$text")
     eq("GFONT2: CSS waga+italic", G.cssUrl(a), "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@1,500$text")
     eq("GFONT2: CSS sama rodzina", G.cssUrl(a, exact = false), "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono")
@@ -1367,21 +1369,38 @@ fun fsJson() {
     eq("brak JSON", J.decodeList("nie json", res).size, 0)
 }
 
-/** Tryby skompilowane (apply.py, expat): te same zdarzenia SAX co XML, ten sam tekst co dekompilacja Pythonem. */
+/** Wartości, które sign.py pomija, bo XModeHandler przyjmuje je bez atrybutu; właściwości, które aplikacja czyta. */
+private val MODE_DEFAULTS = setOf("IGNORE_CASE=TRUE", "MATCH_TYPE=RULE", "DEFAULT=NULL", "TYPE=NULL", "NO_WORD_SEP=_") +
+    listOf("HIGHLIGHT_DIGITS", "REGEXP", "AT_LINE_START", "AT_WHITESPACE_END", "AT_WORD_START", "NO_LINE_BREAK", "NO_WORD_BREAK").map { "$it=FALSE" }
+private val MODE_PROPS = setOf("filenameGlob", "firstlineGlob", "lineComment", "commentStart", "commentEnd")
+
+/** Tryby skompilowane (apply.py, expat): te same zdarzenia SAX co XML bez zbędnych atrybutów, ten sam tekst co dekompilacja Pythonem. */
 fun compiledModes() {
     val bin = java.io.File(System.getProperty("modes.bin") ?: return)
     val py = java.io.File(System.getProperty("modes.py")); val xml = java.io.File(System.getProperty("modes.xml"))
-    class Rec : org.xml.sax.helpers.DefaultHandler() {
-        val ev = ArrayList<String>(); private val text = StringBuilder()
+    // lean: to, co sign.py zmienia celowo, w jednej postaci (atrybuty A–Z bez domyślnych, słowa kluczowe A–Z)
+    class Rec(val lean: Boolean = false) : org.xml.sax.helpers.DefaultHandler() {
+        val ev = ArrayList<String>(); private val text = StringBuilder(); private var skip = false
         private fun flush() { if (text.isNotEmpty()) { ev.add("T" + text); text.setLength(0) } }
         override fun startElement(u: String?, l: String?, q: String, a: org.xml.sax.Attributes) {
-            flush(); ev.add("S" + q + (0 until a.length).joinToString("") { " ${a.getQName(it)}=${a.getValue(it)}" })
+            flush(); skip = lean && q == "PROPERTY" && a.getValue("NAME") !in MODE_PROPS
+            if (!skip) ev.add("S" + q + (0 until a.length).map { "${a.getQName(it)}=${a.getValue(it)}" }
+                .let { v -> if (lean) v.filter { it !in MODE_DEFAULTS }.sorted() else v }.joinToString("") { " $it" })
         }
-        override fun endElement(u: String?, l: String?, q: String) { flush(); ev.add("E$q") }
+        override fun endElement(u: String?, l: String?, q: String) {
+            flush()
+            if (skip) { skip = false; return }
+            if (lean && q == "PROPS" && ev.last() == "SPROPS") { ev.removeAt(ev.size - 1); return }
+            if (lean && q == "KEYWORDS") {
+                val words = ev.subList(ev.indexOfLast { it.startsWith("SKEYWORDS") } + 1, ev.size)
+                val sorted = words.chunked(3).sortedBy { it.joinToString("\u0001") }.flatten(); words.clear(); ev.addAll(sorted)
+            }
+            ev.add("E$q")
+        }
         override fun characters(c: CharArray, s: Int, n: Int) { text.append(c, s, n) }
         override fun resolveEntity(p: String?, s: String?) = org.xml.sax.InputSource(java.io.StringReader(""))
     }
-    fun sax(t: String) = Rec().also { javax.xml.parsers.SAXParserFactory.newInstance().newSAXParser().parse(org.xml.sax.InputSource(java.io.StringReader(t)), it) }.ev
+    fun sax(t: String, lean: Boolean = false) = Rec(lean).also { javax.xml.parsers.SAXParserFactory.newInstance().newSAXParser().parse(org.xml.sax.InputSource(java.io.StringReader(t)), it) }.ev
     var n = 0; var bad = 0
     for (f in bin.listFiles()!!.sortedBy { it.name }) {
         val replayed = Rec().also { com.code.ide.syntax.CompiledXml.replay(f.inputStream(), it) }.ev
@@ -1389,7 +1408,7 @@ fun compiledModes() {
         val orig = java.io.File(xml, f.name).readText()
         val ok = text == java.io.File(py, f.name).readText() &&     // Kotlin = Python
             sax(text) == replayed &&                                  // tekst ↔ zdarzenia
-            sax(orig) == replayed &&                                  // = zminifikowany XML (dotąd w APK)
+            sax(orig, true) == sax(text, true) &&                     // = źródło bez zbędnych atrybutów
             (f.name in setOf("catalog", "dot.xml") || LineComments.parseMode(orig) == LineComments.parseMode(text))
         if (!ok) { bad++; if (bad < 4) println("  tryb ${f.name} różni się") }
         n++
@@ -1399,8 +1418,8 @@ fun compiledModes() {
     eq("dot: komentarze /* */ rozpoznane", LineComments.parseMode(com.code.ide.syntax.CompiledXml.assetText(java.io.File(bin, "dot.xml").inputStream())).first.start, "/*")
     check("wszystkie tryby", n > 200)
     val cat = com.code.ide.syntax.CompiledXml.assetText(java.io.File(bin, "catalog").inputStream())
-    val re = Regex("""<MODE\s+NAME="([^"]+)"\s+FILE="([^"]+)"""")
-    eq("katalog: NAME/FILE jak w XML", re.findAll(cat).map { it.value }.count(), re.findAll(java.io.File(xml, "catalog").readText()).count())
+    fun list(t: String) = Regex("<MODE [^>]*>").findAll(t).map { m -> listOf("NAME", "FILE").map { Regex(" $it=\"([^\"]+)\"").find(m.value)?.groupValues?.get(1) } }.toList()
+    eq("katalog: NAME/FILE jak w XML", list(cat), list(java.io.File(xml, "catalog").readText().replace(Regex("\\s+"), " ")))
     check("plik XML nie jest rozpoznany jako skompilowany", !com.code.ide.syntax.CompiledXml.isCompiled(java.io.BufferedInputStream(java.io.File(xml, "catalog").inputStream())))
 }
 

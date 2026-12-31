@@ -245,9 +245,9 @@ object GoogleFonts {
 
     // --- fonts.googleapis.com ---------------------------------------------------------------------------------
 
-    /** Znaki w pobranej czcionce: łacina, greka, cyrylica, interpunkcja, strzałki, matematyka i ramki; inne rysuje czcionka systemowa. Ligatury zostają. */
-    private val SUBSET = listOf(0x20..0x7e, 0xa0..0x17f, 0x218..0x21b, 0x384..0x3ce, 0x401..0x45f, 0x490..0x491, 0x2010..0x2026, 0x2030..0x2030,
-        0x2039..0x203a, 0x20ac..0x20ac, 0x2116..0x2116, 0x2122..0x2122, 0x2190..0x2195, 0x2200..0x2265, 0x2500..0x257f, 0x2580..0x259f)
+    /** Znaki w pobranej czcionce: łacina, interpunkcja, strzałki, matematyka i ramki; inne rysuje czcionka systemowa. Ligatury zostają. */
+    private val SUBSET = listOf(0x20..0x7e, 0xa0..0x17f, 0x218..0x21b, 0x2010..0x2026, 0x2030..0x2030,
+        0x2039..0x203a, 0x20ac..0x20ac, 0x2122..0x2122, 0x2190..0x2195, 0x2200..0x2265, 0x2500..0x257f, 0x2580..0x259f)
     private val subset: String by lazy { java.net.URLEncoder.encode(SUBSET.flatMap { r -> r.map { it.toChar() } }.joinToString(""), "UTF-8") }
 
     /** Arkusz CSS czcionki; [exact] = false – sama rodzina, do sprawdzenia, czy w ogóle istnieje. */

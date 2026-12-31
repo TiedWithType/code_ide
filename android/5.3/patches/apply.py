@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Code IDE 5.1 (baza: opublikowany APK 5, apktool d): napisy EN/PL,
+"""Code IDE 5.3 (baza: opublikowany APK 5.2, apktool d): napisy EN/PL,
 motyw wbudowany z repo assets/extensions, ikony z assets/icons.psv, tryby z repo assets/syntax + mapa rozszerzeń (SYN3),
 CLEAN1 (DTD, martwe klasy R), „Czcionka” zamiast „Krój czcionki”.
 
@@ -16,10 +16,10 @@ Użycie: apply.py <projekt apktool> <katalog łatki>
 import hashlib, importlib.util, json, os, pathlib, re, shutil, sys
 import xml.etree.ElementTree as ET
 
-VERSION = '5.1'   # od 4 bez zer na końcu: 4, 4.1, 4.1.1
+VERSION = '5.3'   # od 4 bez zer na końcu: 4, 4.1, 4.1.1
 CODENAME = 'Hot Metal'   # nazwa serii MAJOR 5.x (VERSIONING.md)
-PREV = '5'       # poprzednie wydanie (baza APK)
-PREV_SHA256 = 'bf8d7dbfef43b0e9c507bc00699cffedd5ab240f3b875b4948cfb6440eb1d2e1'   # BUILD2: SHA-256 Code.IDE.apk z Release vPREV (build.sh)
+PREV = '5.2'     # poprzednie wydanie (baza APK)
+PREV_SHA256 = 'ec014b7b13b0d6075ff2e641183ff7f2fde749480a9af99f72af2aade2aeecfb'   # BUILD2: SHA-256 Code.IDE.apk z Release vPREV (build.sh)
 
 KOTLIN_SRC = pathlib.Path(__file__).resolve().parent/'kotlin'
 CONFIG = json.loads((pathlib.Path(__file__).resolve().parent/'config.json').read_text(encoding='utf-8'))
@@ -321,9 +321,10 @@ def icons_pack(R, repo):
     used -= {'td', 'th'}   # wiersze tabeli w podglądzie Markdown
     assert used <= names, f'ikony spoza icons.psv: {sorted(used - names)}'
     for name in ('update', 'play'):   # ikony, które rysuje system (powiadomienia): ten sam rysunek jako zasób
-        d = next(r[3] for r in rows if r[0] == name)
+        width, d = next(r[2:] for r in rows if r[0] == name)
         wr(R/f'res/drawable/{name}.xml', '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:height="24dp" android:width="24dp" '
-           f'android:viewportWidth="960" android:viewportHeight="960"><path android:fillColor="@color/icon_normal" android:pathData="{d}" /></vector>')
+           f'android:viewportWidth="240" android:viewportHeight="240"><path android:strokeColor="@color/icon_normal" android:strokeWidth="{width}" '
+           f'android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="{d}" /></vector>')
     out = R/'assets'/ASSETS['icons']; out.write_bytes(pack_icons(rows))
     print(f'  ikony: {len(rows)} → {out.name}, {out.stat().st_size} B')
 

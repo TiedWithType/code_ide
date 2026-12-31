@@ -13,5 +13,20 @@
   "desc": "JSON5: manifesty rozszerzeń w JSON5 dają 84 B mniej na wszystkich paczkach i wymagają własnego parsera w sign.py; zostaje JSON",
   "done": false,
   "source": "plan 5.1, 2026-12-31"
+ },
+ "step_4": {
+  "desc": "LINT-OX: przy .oxlintrc.json bun lint zwraca inny JSON ({diagnostics:[…]}), którego lintResults nie czyta, więc z włączonymi „Ustawieniami projektu” sprawdzanie kończy się błędem; dodać odczyt",
+  "done": false,
+  "source": "plan 5.3, 2026-12-31 (właściciel wybrał styl i null)"
+ },
+ "step_5": {
+  "desc": "LINT-FIX: poprawki reguł z pól fix i suggestions wyniku lint w „Napraw” i „Napraw wszystko w pliku”",
+  "done": false,
+  "source": "plan 5.3, 2026-12-31 (właściciel wybrał styl i null)"
+ },
+ "step_6": {
+  "desc": "PROJ-PKGS: @eslint/js, typescript-eslint i podobne jako małe zamienniki przez NODE_PATH, żeby konfiguracja ESLint działała bez node_modules (próba: wyniki typescript-eslint zgodne)",
+  "done": false,
+  "source": "plan 5.3, 2026-12-31 (właściciel wybrał styl i null)"
  }
 }

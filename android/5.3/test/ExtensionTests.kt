@@ -199,6 +199,13 @@ private fun bunTests() {
             listOf(java.io.File(dir, "p/tsconfig.json").path, true, true, dir.path + "/work/${n - 1}/types" + file.path))
         check(request(text, "typescript"), """[{"messages":[]}]""", listOf(types))
         check("bun: usunięte ustawienie zapamiętane", calls.count { it[0] == "check" } == 1 && "charset" in java.io.File(dir, "work/${n - 1}/tsconfig.json").readText())
+        // NULLS: ustawienia rozszerzenia ponad ustawieniami projektu; w JS bez skutków `let a = null`
+        fun nulls(language: String, nulls: Boolean, indexed: Boolean) = request("let cur = null, q = f()\n", language).also { it.getJSONObject("settings").put("nulls", nulls).put("indexed", indexed) }.let { r ->
+            val found = check(r, """[{"messages":[]}]""", listOf("a.ts(1,5): error TS18047: 'cur' is possibly 'null'.\na.ts(1,17): error TS18047: 'q' is possibly 'null'.\na.ts(1,1): error TS2322: Type 'number' is not assignable to type 'null'.\na.ts(1,1): error TS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.\n  Type 'null' is not assignable to type 'string'.\na.ts(1,1): error TS2339: Property 'a' does not exist on type 'never'."))
+            val o = org.json.JSONObject(java.io.File(dir, "work/${n - 1}/tsconfig.json").readText()).getJSONObject("compilerOptions")
+            listOf(found.size, o.opt("strictNullChecks"), o.opt("noUncheckedIndexedAccess"))
+        }
+        eq("bun: możliwy null", listOf(nulls("javascript", true, false), nulls("javascript", false, true), nulls("typescript", true, false)), listOf(listOf(1, true, null), listOf(1, null, true), listOf(5, null, null)))
         // TYPES-DTS: deklaracje, które widzi projekt, bez samego sprawdzanego pliku
         val T = com.code.ide.tools.TsConfig
         fun put(p: String, t: String) = java.io.File(dir, p).apply { parentFile.mkdirs(); writeText(t) }
@@ -251,6 +258,10 @@ private fun bunTests() {
         fun format(r: org.json.JSONObject, code: Int = 0, error: String = ""): String { calls = ArrayList(); return BunTool.format(r, work(), pl) { args, _, input -> calls.add(args); Bun.Result(code, input!!.uppercase() + "\n", 1, error) }.toString() }
         eq("bun: format", format(request("a{}", "css")), """{"text":"A{}\n"}""")
         eq("bun: format – ustawienia aplikacji", calls.single(), listOf("fmt", "--no-script", "--stdin-filepath=file.css", "--no-config", "--no-editorconfig", "--print-width=100", "--use-tabs", "--tab-width=4", "--end-of-line=auto"))
+        format(request("a", "typescript").also { it.getJSONObject("settings").put("semi", "needed").put("quotes", "single").put("commas", "none").put("parens", "avoid").put("spacing", "off") })
+        eq("bun: format – styl", calls.single().drop(8), listOf("--no-semi", "--single-quote", "--trailing-comma=none", "--arrow-parens=avoid", "--no-bracket-spacing", "--end-of-line=auto"))
+        format(request("a", "typescript").also { it.getJSONObject("settings").put("semi", "always").put("quotes", "double").put("commas", "all").put("parens", "always").put("spacing", "on") })
+        eq("bun: format – styl domyślny Buna", calls.single().size, 9)
         eq("bun: format zaznaczenia", org.json.JSONObject(format(request("x\n  a\n    b\ny", "css", start = 5, end = 9)))["text"], "x\n  A\n    B\ny")
         eq("bun: format – błąd", org.json.JSONObject(format(request("a {\n", "css"), 2, "error: Unclosed block\n    at file.css:1:3")).getJSONObject("error").let { listOf(it["code"], it["start"], it["message"]) }, listOf("syntax", 2, "Niezamknięty blok"))
         eq("bun: opisy w manifeście", listOf("\"pl\":{\"a\":\"b\"}", "\"pl\":{\"a\":1}", "\"pl\":[]").map { m -> try { com.code.ide.extension.ExtensionTool.parse(org.json.JSONObject(BUN.dropLast(1) + ",\"messages\":{$m}}")) { it }.messages.toString() } catch (e: com.code.ide.extension.ExtensionError) { "bad" } }, listOf("{pl={a=b}}", "bad", "bad"))

@@ -19,7 +19,7 @@ interface Mark { start: number; end: number; rule: string }
 interface Spot { file: string; line: number; column: number; length: number }
 interface Query {
     id: number; command: keyof typeof COMMANDS; root: string; path: string; text: string; start: number; lang: string; files?: Record<string, string>;
-    limit: number; force?: boolean; name: string; source?: string; data?: TS.CompletionEntryData; at: Mark[];
+    limit: number; force?: boolean; nulls?: boolean; indexed?: boolean; name: string; source?: string; data?: TS.CompletionEntryData; at: Mark[];
 }
 type Project = ReturnType<typeof open>;
 /** What ts.js (build.mjs) exports: also a few names that the package keeps for itself, and LIB. */
@@ -81,9 +81,15 @@ function open(root: string, first: string) {
     const {config, seen, options, declarations, dom} = settings(first);
     const lib = Object.keys(ts.LIB).filter(f => dom || f !== DOM), stamps = seen.map(f => [f, stamp(f)] as const);
     const texts = new Map<string, string>(), versions = new Map<string, number>(), opened = new Set([first]);
-    let scanned: string[] = [], partial = false, at = 0, changed = false, names: string[] = [];
+    let current = options, scanned: string[] = [], partial = false, at = 0, changed = false, names: string[] = [];
     const p = {
         root, known: false,
+        /** Settings of the extension on top of the project's: null in JavaScript, elements of arrays. */
+        strict(nulls: boolean, indexed: boolean) {
+            const on = {strictNullChecks: nulls || (options.strictNullChecks ?? options.strict ?? true), noUncheckedIndexedAccess: indexed || (options.noUncheckedIndexedAccess ?? false)};
+            // a new object, because the service compares it with the previous one
+            if (on.strictNullChecks !== (current.strictNullChecks ?? current.strict ?? true) || !on.noUncheckedIndexedAccess !== !current.noUncheckedIndexedAccess) current = {...options, ...on};
+        },
         fits: (file: string) => nearest(file) === config && stamps.every(([f, s]) => stamp(f) === s),
         text: (f: string) => ts.LIB[f] ?? texts.get(f) ?? ts.sys.readFile(f),
         take(all: Map<string, string>) {
@@ -118,7 +124,7 @@ function open(root: string, first: string) {
         get big() { return at > 0 && !scanned.length; },
     };
     const host: TS.LanguageServiceHost & {hasInvalidatedResolutions(): boolean} = {
-        getCompilationSettings: () => options, getScriptFileNames: () => names,
+        getCompilationSettings: () => current, getScriptFileNames: () => names,
         getScriptVersion: f => f in ts.LIB ? '1' : texts.has(f) ? 'v' + versions.get(f) : stamp(f),
         getScriptSnapshot: f => { const t = p.text(f); return t === undefined ? undefined : ts.ScriptSnapshot.fromString(t); },
         getCurrentDirectory: () => root, getDefaultLibFileName: () => '', hasInvalidatedResolutions: () => changed,
@@ -162,6 +168,67 @@ const TITLES: [RegExp, string][] = [
     [/^Add 'super\(\)' call$|^Add missing 'super\(\)' call$/, 'Dodaj „super()”'], [/^Add '(.+)' to (.+)$/, 'Dodaj „$1” do $2'],
 ];
 const title = (text: string) => { const t = /^pl/.test(q.lang) && TITLES.find(([r]) => r.test(text)); return t ? text.replace(...t) : text; };
+
+/** "Object is possibly null" and its variants. */
+const NULLS = new Set([2531, 2532, 2533, 2721, 2722, 2723, 18047, 18048, 18049]);
+
+/** Fixes for a value that may be null or undefined, at the place where the value starts. */
+function guard(program: TS.Program) {
+    const s = program.getSourceFile(file)!, checker = program.getTypeChecker(), say = (en: string, pl: string) => /^pl/.test(q.lang) ? pl : en;
+    // values of TypeFlags; string, number, boolean, enum and bigint may be false without being empty
+    const no: TS.TypeFlags.Undefined = 4, nil: TS.TypeFlags.Null = 8, empty = no | nil, simple = 32 | 64 | 128 | 256 | 1024 | 2048 | 4096 | 8192 | 32768 | 65536 | 4194304 | 8388608;
+    const parts = (n: TS.Node) => { const t = checker.getTypeAtLocation(n); return t.isUnion() ? t.types : [t]; };
+    const used = (n: TS.Node): n is TS.PropertyAccessExpression | TS.ElementAccessExpression | TS.CallExpression => ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n) || ts.isCallExpression(n);
+    /** What TypeScript narrows after a condition. */
+    const plain = (n: TS.Node): boolean => ts.isIdentifier(n) || n.getText(s) === 'this' || ts.isPropertyAccessExpression(n) && !n.questionDotToken && plain(n.expression);
+    /** a?.b cannot get a value, be a tag of a template or a class. */
+    const target = (n: TS.Node) => {
+        while (used(n.parent) && n.parent.expression === n || ts.isNonNullExpression(n.parent)) n = n.parent;
+        const p = n.parent;
+        if (ts.isNewExpression(p) && p.expression === n || ts.isTaggedTemplateExpression(p) && p.tag === n || /^(\+\+|--)|(\+\+|--)$/.test(p.getText(s)) && (ts.isPrefixUnaryExpression(p) || ts.isPostfixUnaryExpression(p))) return true;
+        // [a.b, {c: a.d}] = …
+        while (ts.isArrayLiteralExpression(n.parent) || ts.isPropertyAssignment(n.parent) || ts.isObjectLiteralExpression(n.parent) || ts.isSpreadElement(n.parent)) n = n.parent;
+        const q = n.parent;
+        return ts.isBinaryExpression(q) && q.left === n && /^(\*\*|<<|>>>?|&&|\|\||\?\?|[-+*/%&|^])?=$/.test(q.operatorToken.getText(s)) || (ts.isForOfStatement(q) || ts.isForInStatement(q)) && q.initializer === n;
+    };
+    return (at: number) => {
+        const out: {title: string; edits: Edit[]}[] = [], put = (title: string, start: number, end: number, text: string) => out.push({title, edits: [{start, end, text}]});
+        let found: TS.Node | undefined;
+        for (let n: TS.Node | undefined = s; n; n = ts.forEachChild(n, c => c.getStart(s) <= at && at < c.end ? c : undefined))
+            if (n.getStart(s) === at && ts.isExpression(n) && !(ts.isPropertyAccessExpression(n.parent) && n.parent.name === n) && !(used(n.parent) && n.parent.expression === n && n.parent.questionDotToken) && !ts.isNonNullExpression(n.parent) && parts(n).some(t => t.flags & empty)) found = n;
+        if (!found) return out;
+        const e = found, p = e.parent, text = e.getText(s);
+        if (used(p) && p.expression === e && !target(p)) {
+            const dot = ts.isPropertyAccessExpression(p) ? s.text.lastIndexOf('.', p.name.getStart(s) - 1) : e.end;
+            put(say("Use '?.'", 'Użyj „?.”'), dot, dot + (dot === e.end && !ts.isPropertyAccessExpression(p) ? 0 : 1), '?.');
+        }
+        if (ts.isForOfStatement(p) && p.expression === e && ts.isLeftHandSideExpression(e)) put(say("Use an empty list: '?? []'", 'Użyj pustej listy: „?? []”'), e.end, e.end, ' ?? []');
+        if (plain(e)) condition(e, text);
+        if (/\.[cm]?tsx?$/.test(file)) put(say(`It is never empty: '${cut(text, 40)}!'`, `Na pewno nie jest puste: „${cut(text, 40)}!”`), e.end, e.end, '!');
+        return out;
+
+        /** `if` around an expression, or before another statement one that leaves the function or the turn of the loop. */
+        function condition(e: TS.Node, text: string) {
+            let to = e, root = e;
+            while (!ts.isStatement(to)) { if (ts.isFunctionLike(to) || ts.isClassLike(to)) return; to = to.parent; }
+            if (!(ts.isBlock(to.parent) || ts.isSourceFile(to.parent) || ts.isModuleBlock(to.parent) || ts.isCaseOrDefaultClause(to.parent)) || ts.isWhileStatement(to) || ts.isDoStatement(to)) return;
+            while (ts.isPropertyAccessExpression(root)) root = root.expression;
+            const start = to.getStart(s), end = to.end;
+            if (checker.getSymbolAtLocation(root)?.declarations?.some(d => d.getSourceFile() === s && d.pos >= start - 1 && d.end <= end)) return;   // created by this very statement
+            const loose = parts(e).some(t => t.flags & simple), yes = loose ? text + ' != null' : text, no = loose ? text + ' == null' : '!' + text;
+            if (ts.isExpressionStatement(to)) return void put(say(`Check first: 'if (${cut(yes, 40)})'`, `Sprawdź przedtem: „if (${cut(yes, 40)})”`), start, start, `if (${yes}) `);
+            let leave: string | undefined;
+            for (let n: TS.Node = to.parent; n && !leave; n = n.parent) {
+                if (ts.isIterationStatement(n, false)) leave = 'continue';
+                else if (ts.isClassStaticBlockDeclaration(n)) return;
+                else if (ts.isFunctionLike(n)) leave = /^$|\b(void|undefined|any|unknown)\b/.test((n as TS.SignatureDeclaration).type?.getText(s) ?? '') ? 'return' : `throw new Error(${JSON.stringify(text + ' is empty')})`;
+            }
+            if (!leave) return;
+            const line = s.text.slice(s.text.lastIndexOf('\n', start - 1) + 1, start), semi = s.text.includes(';') ? ';' : '';
+            put(say(`Leave when empty: 'if (${cut(no, 40)}) ${leave.split(' ')[0]}'`, `Wyjdź, gdy puste: „if (${cut(no, 40)}) ${leave.split(' ')[0]}”`), start, start, `if (${no}) ${leave}${semi}${line.trim() ? semi ? ' ' : '\n' : '\n' + line}`);
+        }
+    };
+}
 
 const COMMANDS = {
     warm(p: Project) { p.service.getProgram()!.getTypeChecker(); return {}; },
@@ -217,6 +284,7 @@ const COMMANDS = {
     fixes(p: Project) {
         const s = p.service;
         const found = [...s.getSyntacticDiagnostics(file), ...s.getSemanticDiagnostics(file), ...s.getSuggestionDiagnostics(file)].filter((d): d is TS.DiagnosticWithLocation => d.start !== undefined);
+        const guards = guard(s.getProgram()!);
         return {fixes: q.at.slice(0, MAX_FIXED).map(p => {
             const out: {title: string; edits: Edit[]}[] = [], known = Number(/^TS(\d+)$/.exec(p.rule)?.[1] ?? RULES[p.rule.replace('@typescript-eslint/', '')]);
             const here = found.filter(d => d.start < Math.max(p.end, p.start + 1) && d.start + d.length > p.start);
@@ -229,7 +297,7 @@ const COMMANDS = {
                     if (edits?.length && !f.commands?.length && f.fixName !== 'disableJsDiagnostics' && !out.some(o => o.edits[0]!.text === edits[0]!.text && o.edits[0]!.start === edits[0]!.start && o.edits.length === edits.length)) out.push({title: title(f.description), edits});
                 }
             }
-            return out;
+            return NULLS.has(known!) ? [...guards(p.start), ...out] : out;
         })};
     },
 
@@ -291,6 +359,8 @@ function answer(line: string) {
     p.take(texts);
     if (!slow && p.old() && !p.known) { p.known = true; p.scan(TYPING_FILES, TYPING_FOLDERS); }
     p.use(file);
+    // only fixes: elsewhere `let a = null` would stay null for ever in a project without strict
+    p.strict(!!q.nulls && q.command === 'fixes' && /\.[cm]?jsx?$/.test(file), !!q.indexed);
     return COMMANDS[q.command](p);
 }
 

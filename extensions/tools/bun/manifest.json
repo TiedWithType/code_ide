@@ -1,9 +1,9 @@
 {
  "name": "Bun",
  "author": "Code IDE",
- "version": "4.8",
- "description": "Checks types, finds and fixes mistakes, formats code. Suggests names and allowed values, shows parameters and descriptions, finds definitions and uses, renames in the whole project. Bun 1.5.1 with its built-in linter and formatter, needs a 64-bit ARMv8.1 processor",
- "minApp": "4.8",
+ "version": "5.3",
+ "description": "Checks types, finds and fixes mistakes, also values that may be empty, formats code in your style. Suggests names and allowed values, shows parameters and descriptions, finds definitions and uses, renames in the whole project. Bun 1.5.1 with its built-in linter and formatter, needs a 64-bit ARMv8.1 processor",
+ "minApp": "5.3",
  "tools": [
   {
    "name": "Bun",
@@ -30,6 +30,20 @@
       {"id": "ts", "name": {"en": "Only TypeScript", "pl": "Tylko TypeScript"}},
       {"id": "off", "name": {"en": "Off", "pl": "Wyłączone"}}
      ]
+    },
+    {
+     "key": "nulls",
+     "type": "switch",
+     "name": {"en": "Possibly empty values in JavaScript", "pl": "Możliwy null w JavaScript"},
+     "summary": {"en": "Warns when a value used without checking may be null or undefined. In TypeScript the project's settings decide, without them it is always on", "pl": "Ostrzega, gdy użyta bez sprawdzenia wartość może być null albo undefined. W TypeScript decydują ustawienia projektu, bez nich zawsze włączone"},
+     "default": true
+    },
+    {
+     "key": "indexed",
+     "type": "switch",
+     "name": {"en": "Possibly missing elements", "pl": "Możliwy brak elementu tablicy"},
+     "summary": {"en": "list[0] and map[key] may be undefined, in JavaScript and TypeScript", "pl": "lista[0] i mapa[klucz] mogą być undefined, w JavaScript i TypeScript"},
+     "default": false
     },
     {
      "key": "rules",
@@ -104,6 +118,57 @@
       {"id": "80", "name": {"en": "Up to 80 characters", "pl": "Do 80 znaków"}},
       {"id": "100", "name": {"en": "Up to 100 characters", "pl": "Do 100 znaków"}},
       {"id": "120", "name": {"en": "Up to 120 characters", "pl": "Do 120 znaków"}}
+     ]
+    },
+    {
+     "key": "semi",
+     "type": "choice",
+     "name": {"en": "Semicolons", "pl": "Średniki"},
+     "default": "always",
+     "values": [
+      {"id": "always", "name": {"en": "At the end of every statement", "pl": "Na końcu każdej instrukcji"}},
+      {"id": "needed", "name": {"en": "Only where needed", "pl": "Tylko tam, gdzie konieczne"}}
+     ]
+    },
+    {
+     "key": "quotes",
+     "type": "choice",
+     "name": {"en": "Quotes", "pl": "Cudzysłowy"},
+     "default": "double",
+     "values": [
+      {"id": "double", "name": {"en": "Double: \"text\"", "pl": "Podwójne: \"tekst\""}},
+      {"id": "single", "name": {"en": "Single: 'text'", "pl": "Pojedyncze: 'tekst'"}}
+     ]
+    },
+    {
+     "key": "commas",
+     "type": "choice",
+     "name": {"en": "Comma after the last element", "pl": "Przecinek po ostatnim elemencie"},
+     "default": "all",
+     "values": [
+      {"id": "all", "name": {"en": "Also in calls and parameters", "pl": "Także w wywołaniach i parametrach"}},
+      {"id": "es5", "name": {"en": "In lists and objects", "pl": "W listach i obiektach"}},
+      {"id": "none", "name": {"en": "Never", "pl": "Nigdy"}}
+     ]
+    },
+    {
+     "key": "parens",
+     "type": "choice",
+     "name": {"en": "Parentheses in x => x", "pl": "Nawiasy w x => x"},
+     "default": "always",
+     "values": [
+      {"id": "always", "name": {"en": "Always: (x) => x", "pl": "Zawsze: (x) => x"}},
+      {"id": "avoid", "name": {"en": "Without them where possible", "pl": "Bez nich, gdzie można"}}
+     ]
+    },
+    {
+     "key": "spacing",
+     "type": "choice",
+     "name": {"en": "Spaces in { a: 1 }", "pl": "Odstępy w { a: 1 }"},
+     "default": "on",
+     "values": [
+      {"id": "on", "name": {"en": "With spaces: { a: 1 }", "pl": "Z odstępami: { a: 1 }"}},
+      {"id": "off", "name": {"en": "Without them: {a: 1}", "pl": "Bez odstępów: {a: 1}"}}
      ]
     },
     {
