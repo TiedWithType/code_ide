@@ -10,7 +10,7 @@
 | [Emmet Snippets](snippets/emmet-snippets/) | Emmet snippets for HTML, CSS, SCSS, JSX and XML (requires Emmet) / snippety Emmet (wymaga Emmet) |
 | [Theme Collection](themes/theme-collection/) | dark themes: Catppuccin, Everforest, Gruvbox, Material, Monokai, Nord, One Dark, Synthwave and more / ciemne motywy |
 | [Google Fonts Pack](fonts/google-fonts-pack/) | editor fonts: DM Mono, Space Mono, Inconsolata, Ubuntu Mono, Roboto Mono, Google Sans Code / czcionki edytora |
-| [Nerd Fonts Pack](fonts/nerd-fonts-pack/) | editor fonts with icons from Nerd Fonts: JetBrains Mono, Cascadia Code, Hack, Victor Mono, Fantasque Sans Mono / czcionki edytora z ikonami |
+| [Nerd Fonts Pack](fonts/nerd-fonts-pack/) | editor fonts from Nerd Fonts, cut to Latin letters, code symbols and Powerline: JetBrains Mono, Cascadia Code, Hack, Victor Mono, Fantasque Sans Mono / czcionki edytora z łaciną, symbolami i Powerline |
 | [Extra Syntax](syntax/extra-syntax/) | less common languages and file formats: dotenv, HTTP requests, LilyPond, PL/SQL, POV-Ray and more / rzadsze języki i formaty plików |
 | [Base Syntax](syntax/base-syntax/) | languages beyond the web ones in the app: Python, Kotlin, Java, C, C++, C#, PHP, Go, Rust, SQL, Markdown, YAML and more / języki inne niż webowe z aplikacji |
 | [Bun](tools/bun/) | checks types in TypeScript and JavaScript, finds mistakes and formats 18 languages; 74 MB to download (needs 4.3, 64-bit ARMv8.1) / sprawdza typy w TypeScripcie i JavaScripcie, znajduje pomyłki i formatuje 18 języków; 74 MB do pobrania (od 4.3) |
@@ -74,7 +74,7 @@ tools/     *.js     (formatters and checkers, from Code IDE 4.2)
 
 This format needs Code IDE 3.5.0 or later. From 4 the app and `sign.py` refuse the one from before 3.5.0 (`"themes": { "Name": "file.json" }`, `"snippets": [ "file.json" ]`); extensions already installed keep working.
 
-Files not listed in the manifest are ignored. Google fonts are downloaded cut to the characters used in code (Latin, Greek, Cyrillic, symbols, box drawing). Fonts from Google Fonts and Nerd Fonts are downloaded and checked when the extension is installed (internet needed); without a connection you can try again or install and download the font later. Invalid items (a font that does not exist, a damaged or missing file, a bad snippet) are skipped: the app lists them with the reason and never shows them later. If nothing valid is left, a limit is exceeded or a syntax mode name is taken, the extension is not installed. Nerd Fonts always come in the Mono version (icons as wide as a character) and are 1–3 MB each, Iosevka 13 MB; both names work, e.g. `Source Code Pro` and `SauceCodePro`.
+Files not listed in the manifest are ignored. Google fonts are downloaded cut to the characters used in code (Latin letters, symbols, box drawing). Fonts from Google Fonts and Nerd Fonts are downloaded and checked when the extension is installed (internet needed); without a connection you can try again or install and download the font later. Invalid items (a font that does not exist, a damaged or missing file, a bad snippet) are skipped: the app lists them with the reason and never shows them later. If nothing valid is left, a limit is exceeded or a syntax mode name is taken, the extension is not installed. Nerd Fonts always come in the Mono version (icons as wide as a character) and are 1–3 MB each, Iosevka 13 MB; both names work, e.g. `Source Code Pro` and `SauceCodePro`.
 
 #### Theme – `themes/*.json`
 
@@ -192,7 +192,7 @@ extensions/
 # once: your key and certificate
 openssl req -x509 -newkey rsa:3072 -sha256 -days 9125 -nodes -subj "/CN=Your Name" -keyout ../code_ide.key -out extensions/code_ide.crt
 # after every change: finds the extensions, packs them, writes files.json with the SHA-256 sums and signs it
-# (--slim-fonts also cuts font files to Latin, Greek, Cyrillic, symbols and ligatures; needs: pip install fonttools)
+# (--slim-fonts also cuts font files to Latin letters, code symbols, Powerline and ligatures; needs: pip install fonttools)
 python3 extensions/sign.py --key ../code_ide.key
 # the fingerprint to publish, so that users can compare it
 openssl x509 -in extensions/code_ide.crt -noout -fingerprint -sha256
@@ -249,7 +249,7 @@ Najprościej: utwórz motywy, snippety i bloki w aplikacji, potem **Rozszerzenia
 
 Ten zapis wymaga Code IDE 3.5.0 lub nowszej. Od 4 aplikacja i `sign.py` odrzucają zapis sprzed 3.5.0 (`"themes": { "Nazwa": "plik.json" }`, `"snippets": [ "plik.json" ]`); rozszerzenia już zainstalowane działają dalej.
 
-Pliki spoza manifestu są pomijane. Czcionki Google pobierają się przycięte do znaków używanych w kodzie (łacina, greka, cyrylica, symbole, ramki). Czcionki z Google Fonts i Nerd Fonts pobierają się i są sprawdzane przy instalacji (wymaga internetu); bez połączenia można ponowić albo zainstalować rozszerzenie i pobrać czcionkę później. Błędne elementy (nieistniejąca czcionka, uszkodzony albo brakujący plik, zły snippet) są pomijane: aplikacja wymienia je z powodem i nigdzie później nie pokazuje. Gdy nie zostaje nic poprawnego, przekroczony jest limit albo nazwa składni jest zajęta, rozszerzenie się nie instaluje. Czcionki Nerd Fonts są zawsze w odmianie Mono (ikony na szerokość znaku) i mają po 1–3 MB, Iosevka 13 MB; działają obie nazwy, np. `Source Code Pro` i `SauceCodePro`.
+Pliki spoza manifestu są pomijane. Czcionki Google pobierają się przycięte do znaków używanych w kodzie (łacina, symbole, ramki). Czcionki z Google Fonts i Nerd Fonts pobierają się i są sprawdzane przy instalacji (wymaga internetu); bez połączenia można ponowić albo zainstalować rozszerzenie i pobrać czcionkę później. Błędne elementy (nieistniejąca czcionka, uszkodzony albo brakujący plik, zły snippet) są pomijane: aplikacja wymienia je z powodem i nigdzie później nie pokazuje. Gdy nie zostaje nic poprawnego, przekroczony jest limit albo nazwa składni jest zajęta, rozszerzenie się nie instaluje. Czcionki Nerd Fonts są zawsze w odmianie Mono (ikony na szerokość znaku) i mają po 1–3 MB, Iosevka 13 MB; działają obie nazwy, np. `Source Code Pro` i `SauceCodePro`.
 
 - **Motyw**: wymagane `background` i `colors.NULL` (zwykły tekst) jako `#RRGGBB`. Pozostałe tokeny: `COMMENT1`–`4`, `KEYWORD1`–`4`, `LITERAL1`–`4`, `DIGIT`, `FUNCTION`, `INVALID`, `LABEL`, `MARKUP`, `OPERATOR`; brakujący bierze kolor grupy (`COMMENT3` → `COMMENT1`), potem `NULL`. `fonts` to nazwy z manifestu; działa pierwsza dostępna, a `font` z manifestu jest przed nimi. Od 5.1 pole `allowEdit` (`true` albo `false`, bez cudzysłowu): z `true` motyw jest w **Edytuj motyw**, gdzie można zmienić kolory i go usunąć; brak pola oznacza `false` dla motywu z rozszerzenia i `true` dla własnego. Każdy motyw może być podstawą nowego (**Stwórz motyw → Na podstawie**). Eksport zachowuje to pole.
 - **Snippety i bloki**: `snippets` → język → skrót → `body` i `group`; `groups` wymienia grupy języka. W blokach `*` to wszystkie języki. Treść snippetu Emmet to skrót Emmet (albo HTML), bloku – zwykły tekst. `${1:tekst}` to pole wypełniane Tabem, `${0}` końcowa pozycja kursora, `$1` powtarza pole 1. `<nazwa>` w skrócie to zmienna: wpisany tekst zastępuje `<nazwa>` w treści; `<<T>>` zostawia nawiasy ostre. `"readonly": true` we wpisie albo na początku pliku = tylko podgląd.
@@ -273,7 +273,7 @@ Piszesz krótki `config.json` i zwykły `manifest.json` każdego rozszerzenia. B
 # raz: klucz i certyfikat
 openssl req -x509 -newkey rsa:3072 -sha256 -days 9125 -nodes -subj "/CN=Your Name" -keyout ../code_ide.key -out extensions/code_ide.crt
 # po każdej zmianie: znajduje i pakuje rozszerzenia, zapisuje files.json z sumami SHA-256 i podpisuje go
-# (--slim-fonts przycina też pliki czcionek do łaciny, greki, cyrylicy, symboli i ligatur; wymaga: pip install fonttools)
+# (--slim-fonts przycina też pliki czcionek do łaciny, symboli kodu, Powerline i ligatur; wymaga: pip install fonttools)
 python3 extensions/sign.py --key ../code_ide.key
 # odcisk do opublikowania, żeby użytkownicy mogli go porównać
 openssl x509 -in extensions/code_ide.crt -noout -fingerprint -sha256

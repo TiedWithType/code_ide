@@ -1,0 +1,68 @@
+package com.code.ide.theme
+
+import android.content.Context
+import com.code.ide.extension.ExtensionsEngine
+import com.code.ide.util.AppLog
+import com.code.ide.util.replaceText
+import java.io.File
+import java.io.IOException
+
+/** Zapis motywów: własne w filesDir/themes/<id>.json ([ThemeJson]), zmiany w motywie rozszerzenia w stanie rozszerzenia. Po zmianie [ThemeEngine.reload]. */
+object ThemeIO {
+    /** Nazwa/autor z pola edytora: przycięte, maks. 80 znaków, puste = brak. */
+    fun clean(text: CharSequence?): String? = text?.toString()?.trim()?.take(80)?.ifEmpty { null }
+
+    private fun file(context: Context, id: String) = File(ThemeEngine.customDir(context).apply { mkdirs() }, "$id.json")
+
+    private fun store(what: () -> Unit): Boolean = try {
+        what(); true
+    } catch (e: IOException) {
+        AppLog.e("ThemeIO", "zapis motywu", e); false
+    } finally {
+        ThemeEngine.reload()
+    }
+
+    /** Nowy motyw własny; zwraca odwołanie ([ThemeRef]) albo null przy błędzie zapisu. */
+    private fun create(context: Context, d: ThemeJson.Data): String? {
+        val id = ThemeJson.nextId(ThemeEngine.ownIds(context) + ThemeEngine.customDir(context).list()?.map { it.substringBefore('.') }.orEmpty())
+        val own = ThemeJson.Data(clean(d.name), d.base, d.background, d.colors, clean(d.author), d.fonts)
+        return if (store { file(context, id).replaceText(ThemeJson.toJson(own)) }) ThemeRef.own(id) else null
+    }
+
+    /** Zapis kolorów, czcionki, nazwy i autora ([Theme.allowEdit]). */
+    fun save(context: Context, theme: Theme, name: String?, author: String?): Boolean = store {
+        val d = theme.data(clean(name), clean(author))
+        val own = ThemeRef.ownId(theme.ref)
+        if (own != null) file(context, own).replaceText(ThemeJson.toJson(d))
+        else ExtensionsEngine.parseRef(theme.ref)?.let { (id, key) -> ExtensionsEngine.store(context).setTheme(id, key, d) }
+    }
+
+    /** Usuwa motyw własny (z jego czcionkami) albo motyw z rozszerzenia; tylko [Theme.allowEdit]. */
+    fun remove(context: Context, theme: Theme): Boolean {
+        if (!theme.allowEdit) return false
+        val own = ThemeRef.ownId(theme.ref)
+        return store {
+            if (own != null) file(context, own).delete()
+            else ExtensionsEngine.parseRef(theme.ref)?.let { (id, key) -> ExtensionsEngine.store(context).setTheme(id, key, null) }
+        }.also { if (own != null) ThemeFonts.deleteUnused(context, theme.getFonts().mapNotNull(com.code.ide.fonts.GoogleFonts::parse)) }
+    }
+
+    /** Zapis nowego motywu ([ThemeEngine.draft]) jako własnego. */
+    fun create(context: Context, draft: Theme, name: String?, author: String?): String? = create(context, draft.data(name, author))
+
+    /** Kolory nowego motywu: czarne tło, biały tekst, błędy na czerwono. */
+    private fun empty() = ThemeJson.Data(null, -1, 0xFF000000.toInt(), IntArray(ThemeJson.SLOTS) { if (it == INVALID) 0xFFFF0000.toInt() else 0xFFFFFFFF.toInt() })
+    private const val INVALID = 7
+
+    /** Nowy motyw na podstawie [from] (null = pusty); „Przywróć kolory” zostaje tylko dla motywu domyślnego (indeks 0). */
+    fun draft(from: Theme?, name: String?, author: String?): Theme {
+        val d = from?.data(null, null, if (from.ref == ThemeRef.APP) 0 else -1) ?: empty()
+        return ThemeEngine.draft(ThemeJson.Data(name, d.base, d.background, d.colors, author, d.fonts))
+    }
+
+    /** Kolory do „Przywróć kolory”: motywu domyślnego, gdy własny z niego powstał ([Theme.base] 0), albo oryginału z rozszerzenia; null = brak. */
+    fun origin(context: Context, theme: Theme): ThemeJson.Data? {
+        ExtensionsEngine.parseRef(theme.ref)?.let { (id, key) -> return ExtensionsEngine.store(context).find(id)?.content?.themes?.get(key) }
+        return if (theme.base == 0) ThemeEngine.app(context).data(null, null) else null
+    }
+}

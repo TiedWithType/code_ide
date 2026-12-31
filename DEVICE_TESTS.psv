@@ -1,1 +1,7 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
+1|n|5.2|ikony|pasek nad edytorem, „Więcej”, szuflada, Ustawienia: wszystkie ikony czytelne, lekko mniejsze, przyciski w tych samych miejscach
+2|n|5.2|ikony|powiadomienie „Uruchom w tle” (trójkąt) i aktualizacja: ikona widoczna na pasku stanu
+3|n|5.2|czcionki|zaktualizuj Nerd Fonts Pack: wybrana czcionka zostaje, instalacja bez pobierania czcionek; polskie znaki, ligatury i ramki w edytorze
+4|n|5.2|czcionki|zainstaluj Google Fonts Pack od nowa: polskie znaki; tekst cyrylicą widać czcionką systemową
+5|n|5.2|składnia|zaktualizuj Base i Extra Syntax: kolory kilku języków bez zmian
+6|n|5.2|pomoc|zaktualizuj Pomoc: ikony na przyciskach i strzałki „›” w tekście

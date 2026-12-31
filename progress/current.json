@@ -1,5 +1,30 @@
 {
  "last_commit": "f8e6256",
  "current_commit": "",
- "progress": 0
+ "progress": 60,
+ "step_1": {
+  "desc": "SYNTAX-LEAN: compile_xml pomija atrybuty domyślne i nieczytane właściwości, sortuje słowa kluczowe; alike układa pliki według faktycznej kompresji; format bez zmian",
+  "done": true,
+  "source": "właściciel 2026-12-31"
+ },
+ "step_2": {
+  "desc": "FONT-LATIN: Google Fonts i --slim-fonts bez greki i cyrylicy; Nerd Fonts Pack z przyciętymi plikami w paczce (łacina, symbole, Powerline)",
+  "done": true,
+  "source": "właściciel 2026-12-31"
+ },
+ "step_3": {
+  "desc": "ICONS-LINE: 65 ikon jako proste linie na siatce 240, rysowane w 92 % pola",
+  "done": true,
+  "source": "właściciel 2026-12-31"
+ },
+ "step_4": {
+  "desc": "Pomiary przed/po i testowy APK",
+  "done": false,
+  "source": "właściciel 2026-12-31"
+ },
+ "step_5": {
+  "desc": "Test na telefonie: DEVICE_TESTS.psv",
+  "done": false,
+  "source": "właściciel 2026-12-31"
+ }
 }

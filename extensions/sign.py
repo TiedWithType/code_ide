@@ -16,8 +16,8 @@ import base64, binascii, hashlib, io, json, os, pathlib, re, struct, subprocess,
 
 ROOT = pathlib.Path(__file__).resolve().parent
 KINDS = ['themes', 'fonts', 'syntax', 'snippets', 'blocks', 'tools', 'parts']   # parts: of the app itself (Emmet, Help), only from this repository
-GLYPHS = ((0x0D, 0x0D), (0x20, 0x7E), (0xA0, 0x24F), (0x250, 0x36F), (0x370, 0x3FF), (0x400, 0x4FF), (0x1E00, 0x1EFF), (0x2000, 0x209F), (0x20A0, 0x20CF),
-          (0x2100, 0x214F), (0x2190, 0x243F), (0x2500, 0x25FF), (0x2600, 0x27BF), (0xFB00, 0xFB06), (0xE0A0, 0xE0D7))
+GLYPHS = ((0x20, 0x7E), (0xA0, 0x17F), (0x218, 0x21B), (0x2010, 0x2026), (0x2030, 0x2030), (0x2039, 0x203A), (0x20AC, 0x20AC), (0x2122, 0x2122),   # as SUBSET in GoogleFonts.kt, and Powerline
+          (0x2190, 0x2195), (0x2200, 0x2265), (0x2500, 0x259F), (0xE0A0, 0xE0D7))
 XML = re.compile(r'(<!\[CDATA\[.*?\]\]>)|(<!--.*?-->)|(>\s*\n\s*(?=<))', re.S)
 CONFIG, MANIFEST, PACK = 'config.json', 'manifest.json', 'pack.bin'
 LENGTHS = {'name': 80, 'author': 80, 'version': 20, 'description': 500}   # as in ExtensionManifest.kt: the app refuses longer ones
@@ -49,7 +49,7 @@ def small(f, m, author):
 def slim(data):
     from fontTools import subset
     from fontTools.ttLib import TTFont
-    o = subset.Options(); o.hinting = False; o.layout_features = ['kern', 'liga', 'calt', 'ccmp', 'locl', 'mark', 'mkmk']; o.notdef_outline = True
+    o = subset.Options(); o.hinting = False; o.layout_features = ['kern', 'liga', 'calt', 'ccmp', 'locl', 'mark', 'mkmk']; o.notdef_outline = True; o.name_IDs = [*range(7), 13, 14]   # 13, 14: the license
     f, s, out = TTFont(io.BytesIO(data)), subset.Subsetter(o), io.BytesIO()
     s.populate(unicodes=[c for a, b in GLYPHS for c in range(a, b + 1)]); s.subset(f); f.save(out)
     return min(out.getvalue(), data, key=len)
@@ -63,18 +63,34 @@ XML_NAMES = ('AT_CHAR AT_LINE_START AT_WHITESPACE_END AT_WORD_START BEGIN COMMEN
              'LITERAL2 LITERAL3 LITERAL4 MARKUP MARK_FOLLOWING MARK_PREVIOUS MATCH_TYPE MODE MODES NAME NO_LINE_BREAK '
              'NO_WORD_BREAK NO_WORD_SEP NULL OPERATOR PROPERTY PROPS REGEXP RULES SEQ SEQ_REGEXP SET SPAN SPAN_REGEXP '
              'TERMINATE TYPE VALUE ').split()
+# Left out of compiled modes: values the app (and jEdit) takes when there is no attribute, properties the app does not read.
+XML_DEFAULTS = {('IGNORE_CASE', 'TRUE'), ('MATCH_TYPE', 'RULE'), ('DEFAULT', 'NULL'), ('TYPE', 'NULL'), ('NO_WORD_SEP', '_'), *((k, 'FALSE') for k in (
+    'HIGHLIGHT_DIGITS', 'REGEXP', 'AT_LINE_START', 'AT_WHITESPACE_END', 'AT_WORD_START', 'NO_LINE_BREAK', 'NO_WORD_BREAK'))}
+XML_PROPS = ('filenameGlob', 'firstlineGlob', 'lineComment', 'commentStart', 'commentEnd')
 
 
 def compile_xml(data):
     """XML → events of the parser (expat, as on Android) → "CIDM" 3 and events: 1 u8 name u8 n (u8 attribute, value)×n · 2 end of element ·
     3 u8 name, texts of consecutive `<X>text</X>` separated by \\n (keywords) · 4 text · 0 end. Strings: UTF-8 ending with a 0 byte.
     Values stay where they are used: deflate packs them better than a table of strings. ValueError = a name that is not in XML_NAMES."""
-    ev, text = [], []
+    ev, text, skip = [], [], []
     nid = XML_NAMES.index
     def flush():
         if text: ev.append((4, ''.join(text))); text.clear()
-    def start(name, attrs): flush(); ev.append((1, nid(name), [(nid(attrs[k]), attrs[k + 1]) for k in range(0, len(attrs), 2)]))
-    def end(name): flush(); ev.append((2,))
+    def start(name, attrs):
+        flush(); a = dict(zip(attrs[::2], attrs[1::2]))
+        for k in (name, *a): nid(k)
+        if name == 'PROPERTY' and a.get('NAME') not in XML_PROPS: skip.append(name); return
+        ev.append((1, nid(name), [(nid(k), v) for k, v in sorted(a.items()) if (k, v) not in XML_DEFAULTS]))
+    def end(name):
+        flush()
+        if skip: skip.pop(); return
+        if name == 'PROPS' and ev[-1] == (1, nid('PROPS'), []): ev.pop(); return
+        if name == 'KEYWORDS':   # words of one type together and A–Z; not if case alone tells two of them apart (the last one wins)
+            i = max(k for k, e in enumerate(ev) if e[:2] == (1, nid('KEYWORDS'))) + 1; words = [ev[k:k + 3] for k in range(i, len(ev), 3)]
+            if all(len(w) == 3 and [e[0] for e in w] == [1, 4, 2] and not w[0][2] for w in words) and len({w[1][1].lower() for w in words}) == len(words):
+                ev[i:] = [e for w in sorted(words, key=lambda w: (w[0][1], w[1][1])) for e in w]
+        ev.append((2,))
     p = xml.parsers.expat.ParserCreate()
     p.ordered_attributes = True; p.buffer_text = True
     p.StartElementHandler, p.EndElementHandler, p.CharacterDataHandler = start, end, text.append
@@ -97,13 +113,16 @@ def compile_xml(data):
     return bytes(out + b'\0')
 
 def alike(files, order=()):
-    """Names of [files]: [order], then always the one most similar to the previous (shared words) – deflate sees only 32 KB back."""
-    words = {n: set(re.findall(rb'[A-Za-z_]{4,}', d)) for n, d in files.items()}
-    left = sorted(set(files) - set(order)); order = list(order) or [left.pop(0)] if files else []
+    """Names of [files]: [order], then always the one that packs best after the previous ones – deflate sees only 32 KB back."""
+    def size(d, before):
+        c = zlib.compressobj(9, zlib.DEFLATED, -15, 9, zlib.Z_DEFAULT_STRATEGY, before) if before else zlib.compressobj(9, zlib.DEFLATED, -15, 9)
+        return len(c.compress(d) + c.flush())
+    alone = {n: size(d, b'') for n, d in files.items()}
+    order = list(order) or sorted(files, key=lambda n: (-len(files[n]), n))[:1]; left = sorted(set(files) - set(order))
+    before = b''.join(files[n] for n in order)[-32768:]
     while left:
-        last = words[order[-1]]
-        n = max(left, key=lambda k: len(words[k] & last) / (1 + len(words[k] | last)))   # a tie → the first A–Z
-        order.append(n); left.remove(n)
+        n = min(left, key=lambda k: size(files[k], before) / alone[k])   # a tie → the first A–Z
+        order.append(n); left.remove(n); before = (before + files[n])[-32768:]
     return order
 
 def pack_files(files, first=()):

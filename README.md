@@ -234,6 +234,11 @@ For an update change the files, raise `version` in the manifest, run `sign.py` a
 How the app checks a repository, branches and other addresses, limits: [extensions/README.md](extensions/README.md#your-own-repository).
 
 ### What's new
+#### 5.2 “Hot Metal”
+- **Smaller fonts** – Google Fonts are downloaded with Latin letters, code symbols and box drawing only. **Nerd Fonts Pack** is 0.2 MB instead of 13 MB and installs without further downloads. It keeps Latin letters, code symbols, ligatures and Powerline; the other Nerd Fonts icons and the Greek and Cyrillic letters are now drawn by the system font, if it has them.
+- **Simpler icons** – drawn with one line, a little smaller; buttons keep their size.
+- **Smaller syntax** – Base Syntax and Extra Syntax are 3–5% smaller, colours are the same.
+
 #### 5.1 “Hot Metal”
 - **Save your tabs before updating** – open tabs are kept in a new format, so 5.1 does not restore tabs left open in 5, and unsaved text in them is lost. From 5.1 on tabs are restored as before.
 - **Code folding** – the arrow in place of a line number folds a function, class, tag or any indented block; works in every language and is remembered with the tab. More has Fold all / Unfold all (Ctrl+Shift+[); in Settings → Editor you can turn folding off and choose from how many lines a block can be folded.
@@ -619,6 +624,11 @@ Aktualizacja: zmień pliki, podnieś `version` w manifeście, ponownie uruchom `
 Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extensions/README.md](extensions/README.md#własne-repozytorium).
 
 ### Co nowego
+#### 5.2 „Hot Metal”
+- **Mniejsze czcionki** – czcionki Google pobierają się tylko z łaciną, symbolami kodu i ramkami. **Nerd Fonts Pack** ma 0,2 MB zamiast 13 MB i instaluje się bez dalszego pobierania. Zostały w nim litery łacińskie (z polskimi), symbole kodu, ligatury i Powerline; pozostałe ikony Nerd Fonts oraz grekę i cyrylicę rysuje teraz czcionka systemowa, jeśli je ma.
+- **Prostsze ikony** – rysowane jedną linią, trochę mniejsze; przyciski mają ten sam rozmiar.
+- **Mniejsza składnia** – Base Syntax i Extra Syntax są o 3–5% mniejsze, kolory bez zmian.
+
 #### 5.1 „Hot Metal”
 - **Zapisz karty przed aktualizacją** – otwarte karty mają nowy format, więc 5.1 nie przywraca kart zostawionych w 5, a niezapisany w nich tekst przepada. Od 5.1 karty wracają jak dotąd.
 - **Zwijanie kodu** – strzałka w miejscu numeru linii zwija funkcję, klasę, znacznik albo dowolny wcięty blok; działa w każdym języku i jest pamiętane razem z kartą. W „Więcej” jest Zwiń wszystko / Rozwiń wszystko (Ctrl+Shift+[), a w Ustawieniach → Edytor wyłączysz zwijanie i wybierzesz, od ilu linii blok da się zwinąć.
