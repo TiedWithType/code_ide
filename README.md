@@ -234,6 +234,15 @@ For an update change the files, raise `version` in the manifest, run `sign.py` a
 How the app checks a repository, branches and other addresses, limits: [extensions/README.md](extensions/README.md#your-own-repository).
 
 ### What's new
+#### 5.1 “Hot Metal”
+- **Save your tabs before updating** – open tabs are kept in a new format, so 5.1 does not restore tabs left open in 5, and unsaved text in them is lost. From 5.1 on tabs are restored as before.
+- **Code folding** – the arrow in place of a line number folds a function, class, tag or any indented block; works in every language and is remembered with the tab. More has Fold all / Unfold all (Ctrl+Shift+[); in Settings → Editor you can turn folding off and choose from how many lines a block can be folded.
+- **Function name always visible** – when the start of a function or class is above the screen, its line stays at the top; tap it to go there.
+- **Fix** – on Android 13 and 14 the keyboard no longer covers the bottom of the editor and the row of extra keys.
+- **Smaller extension downloads** – about 5%.
+- **Extension authors** – a theme is editable with `"allowEdit": true`; `canEdit`, `canCopy`, `canRemove` and `canDisable` are gone. Any theme can be the base of a new one.
+- **32-bit x86 devices** are no longer supported.
+
 #### 5 “Hot Metal”
 - **New editor** – written from scratch and draws only the lines you see: files up to **32 MB** (was 1 MB) open right away and scroll smoothly, and typing, cut, paste and undo stay fast in them too.
 - **Minified files expand by themselves** – JSON in the app; JavaScript, CSS and HTML up to 4 MB with the Bun extension. The file on disk stays unchanged until you save, **Undo** brings the original back, and it can be turned off in Settings → Editor.
@@ -610,6 +619,15 @@ Aktualizacja: zmień pliki, podnieś `version` w manifeście, ponownie uruchom `
 Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extensions/README.md](extensions/README.md#własne-repozytorium).
 
 ### Co nowego
+#### 5.1 „Hot Metal”
+- **Zapisz karty przed aktualizacją** – otwarte karty mają nowy format, więc 5.1 nie przywraca kart zostawionych w 5, a niezapisany w nich tekst przepada. Od 5.1 karty wracają jak dotąd.
+- **Zwijanie kodu** – strzałka w miejscu numeru linii zwija funkcję, klasę, znacznik albo dowolny wcięty blok; działa w każdym języku i jest pamiętane razem z kartą. W „Więcej” jest Zwiń wszystko / Rozwiń wszystko (Ctrl+Shift+[), a w Ustawieniach → Edytor wyłączysz zwijanie i wybierzesz, od ilu linii blok da się zwinąć.
+- **Nazwa funkcji zawsze widoczna** – gdy początek funkcji albo klasy jest nad ekranem, jej linia zostaje u góry; dotknięcie przenosi do niej.
+- **Poprawka** – na Androidzie 13 i 14 klawiatura nie zasłania już dołu edytora ani rzędu dodatkowych klawiszy.
+- **Mniejsze pobieranie rozszerzeń** – o około 5%.
+- **Dla autorów rozszerzeń** – motyw da się edytować z `"allowEdit": true`; `canEdit`, `canCopy`, `canRemove` i `canDisable` znikają. Podstawą nowego motywu może być każdy.
+- **Urządzenia 32-bitowe x86** nie są już obsługiwane.
+
 #### 5 „Hot Metal”
 - **Nowy edytor** – napisany od zera, rysuje tylko widoczne linie: pliki do **32 MB** (było 1 MB) otwierają się od razu i płynnie przewijają, a pisanie, wycinanie, wklejanie i cofanie też są w nich szybkie.
 - **Pliki zminifikowane same się rozwijają** – JSON w aplikacji, a JavaScript, CSS i HTML do 4 MB z rozszerzeniem Bun. Plik na dysku nie zmienia się aż do zapisu, **Cofnij** przywraca oryginał, a wyłącznik jest w Ustawienia → Edytor.
