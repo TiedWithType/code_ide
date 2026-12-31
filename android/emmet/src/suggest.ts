@@ -3,6 +3,7 @@ import {htmlContext, type HtmlContext} from './context';
 import {expandWith} from './expand';
 import {MAX_DOC, MAX_SUGGESTIONS, MAX_SUGGEST_ABBR, MAX_SUGGEST_OUTPUT} from './limits';
 import {bindFields, describe, match, partial, pattern} from './pattern';
+import {completions} from './properties';
 import {isHtml, isStylesheet, snippetsFor, syntaxName} from './syntax';
 import type {Before, Request, Snippets, Suggestion} from './types';
 
@@ -18,7 +19,7 @@ const COMMON_HTML = ('div span section article header footer main nav button a a
     'link:css script:src !').split(' ');
 
 /** One row before it is expanded: `insert` replaces the typed text, `label` is shown. */
-interface Candidate { label: string; insert: string; body?: string }
+interface Candidate { label: string; insert: string; body?: string; property?: string }
 
 /** `<name>` for variables, also for the older ${name} form. */
 const labelOf = (key: string): string => describe(key, name => '<' + name + '>');
@@ -73,13 +74,17 @@ export function suggestOrThrow(req: Request): Suggestion[] {
     let scanned: HtmlContext | undefined;
     const contextOf = (text: string, before?: Before) => scanned ??= htmlContext(text, before);
     const result: Suggestion[] = [], seen = new Set<string>();
-    for (const {label, insert, body} of candidates) {
+    for (const {label, insert, body, property} of candidates) {
         if (seen.has(label)) continue;
         seen.add(label);
         const text = req.text.slice(0, start) + insert + req.text.slice(req.start);
         const snippets = body === undefined ? all
             : {...all, [all[syntax] ? syntax : css ? 'css' : 'html']: Object.assign(Object.create(null), map, {[insert]: body})};
-        const value = expandWith({...req, text, snippets, start, end: start + insert.length}, contextOf);
+        const value = expandWith({...req, text, snippets, start, end: start + insert.length, ...(property ? {property} : {})}, contextOf);
+        if (!property && value.ok && value.property) {   // the typed word begins these properties
+            candidates.push(...completions(insert).map(p => ({label: p, insert, property: p})));
+            continue;
+        }
         if (value.ok && value.text.length <= MAX_SUGGEST_OUTPUT) result.push({name: label, value: {...value, start, end: req.start}});
         if (result.length === MAX_SUGGESTIONS) break;
     }

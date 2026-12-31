@@ -1,7 +1,7 @@
 {
  "last_commit": "f8e6256",
  "current_commit": "",
- "progress": 80,
+ "progress": 85,
  "step_1": {
   "desc": "SYNTAX-LEAN: compile_xml pomija atrybuty domyślne i nieczytane właściwości, sortuje słowa kluczowe; alike układa pliki według faktycznej kompresji; format bez zmian",
   "done": true,
@@ -23,6 +23,16 @@
   "source": "właściciel 2026-12-31"
  },
  "step_5": {
+  "desc": "EMMET-CSS: nazwa właściwości sprawdzana w przeglądarce (CSS.supports), próg podobieństwa 0,5, dokańczanie początku nazwy; Emmet 5.2",
+  "done": true,
+  "source": "właściciel 2026-12-31"
+ },
+ "step_6": {
+  "desc": "DEPS: przegląd wersji zależności; jEdit zostaje w 5.5 (5.6 i 5.7 gubią regułę Julii), Nerd Fonts 3.5.1 zmienia tylko ikony",
+  "done": true,
+  "source": "właściciel 2026-12-31"
+ },
+ "step_7": {
   "desc": "Test na telefonie: DEVICE_TESTS.psv",
   "done": false,
   "source": "właściciel 2026-12-31"

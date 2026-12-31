@@ -41,6 +41,7 @@ get https://dl.google.com/android/repository/platform-37.2_r02.zip platform-37.z
 get https://dl.google.com/android/maven2/com/android/tools/r8/9.6.3/r8-9.6.3.jar r8.jar
 get https://github.com/JetBrains/kotlin/releases/download/v2.5.0/kotlin-compiler-2.5.0.zip kotlinc.zip
 get https://repo1.maven.org/maven2/org/json/json/20261213/json-20261213.jar json.jar
+# jEdit zostaje w 5.5: 5.6 i 5.7 gubią reguły ze znakiem spoza ich tablicy (∈ w Julii: ArrayIndexOutOfBounds w ParserRuleSet.addRule)
 get https://sourceforge.net/projects/jedit/files/jedit/5.5.0/jedit5.5.0install.jar/download jedit-install.jar
 # dex2jar (tools/engine_dump.sh: silnik składni aplikacji z APK na JVM)
 mkdir -p "$T/d2j"

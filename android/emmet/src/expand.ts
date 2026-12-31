@@ -2,6 +2,7 @@ import expandAbbreviation, {extract} from 'emmet';
 import {htmlContext, type HtmlContext} from './context';
 import {FieldCollector, glueUnits, styleFields, markFields, type Marks} from './fields';
 import {MAX_ABBR, MAX_DOC, MAX_OUTPUT, MAX_REPEAT} from './limits';
+import {completions, expandStyles} from './properties';
 import {rawMarkup, resolveSnippets} from './snippets';
 import {isHtml, isStylesheet, snippetsFor, syntaxName} from './syntax';
 import {EmmetError, type Before, type Expansion, type Range, type Request, type Result} from './types';
@@ -108,11 +109,16 @@ export function expandOrThrow(req: Request, contextOf: ContextOf = htmlContext):
         if (name) config.context = {name};
     } else if (context?.kind === 'markup' && context.parent) config.context = {name: context.parent};
 
-    const expanded = expandAbbreviation(abbr, config);
+    let expanded: string | null, property = req.property;
+    if (css) {
+        expanded = expandStyles(abbr, config, property);
+        if (expanded === null && (property = completions(abbr)[0])) expanded = expandStyles(abbr, config, property);
+        if (expanded === null) throw new EmmetError('invalid');
+    } else expanded = expandAbbreviation(abbr, config);
     const output = css ? expanded.replace(syntax === 'sass' || syntax === 'stylus' ? /;? $/ : / $/, '') : expanded;
     if (!output || output === abbr) throw new EmmetError('empty');
     if (output.length > MAX_OUTPUT) throw new EmmetError('size');
-    return {ok: true, start, end, text: output, fields: fields.stops(output.length, marks), ...fields.selection(output.length), syntax};
+    return {ok: true, start, end, text: output, fields: fields.stops(output.length, marks), ...fields.selection(output.length), syntax, ...(property ? {property} : {})};
 }
 
 export function expandWith(req: Request, contextOf?: ContextOf): Result {

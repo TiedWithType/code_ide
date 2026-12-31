@@ -23,4 +23,14 @@ test('no bare unknown tag',()=>{assert(suggest('l').every(x=>x.name!=='l'));asse
 test('element prefix kept',()=>assert(suggest('li')[0].name==='li'));
 test('operators kept',()=>assert(suggest('ab.c').some(x=>x.name==='ab.c'&&x.value.text.includes('class="c"'))));
 test('pattern label',()=>assert(suggest('l','html',{html:{'load:${as}':'link[rel=preload as=${as}]'}}).some(x=>x.name==='load:<as>')));
+// the same names as in a browser: the stub stands for CSS.supports and the list of properties
+const css=vm.createContext({CSS:{supports:(n,v)=>v==='inherit'&&/^(padding(-top|-left)?|width|overlay|overflow(-x)?|color|line-height)$/.test(n)},
+  document:{documentElement:{style:{overlay:'',overflow:'',overflowX:'',paddingTop:'',padding:'',paddingLeft:'',width:'',lineHeight:'',webkitPadding:'',cssText:''}}}});
+vm.runInContext(bundle(),css);
+const req=(text,snippets={},syntax='css')=>({text,start:text.length,end:text.length,syntax,snippets,indent:'  '});
+const ex=(...a)=>{const r=css.CodeIDEEmmet.expand(req(...a));return r.ok?r.text:r.error;};
+test('css: unknown property refused',()=>{for(const a of ['bgcol','mrgn10','foo','p10+bgcol'])assert.equal(ex(a),'invalid',a);assert.equal(css.CodeIDEEmmet.suggest(req('bgcol')).length,0)});
+test('css: beginning of a property',()=>{assert.equal(ex('widt'),'width: ;');assert.equal(ex('pad10-20'),'padding: 10px 20px;');assert.equal(ex('line-h2'),'line-height: 2;')});
+test('css: begun properties, common first',()=>assert.deepEqual([...css.CodeIDEEmmet.suggest(req('over'))].map(x=>x.name+'|'+x.value.text),['overflow|overflow: ;','overflow-x|overflow-x: ;','overlay|overlay: ;']));
+test('css: snippets, variables and values kept',()=>{assert.equal(ex('$x10',{},'scss'),'$x: 10px;');assert.equal(ex('margin: a'),'auto');assert.equal(ex('ovh'),'overflow: hidden;');assert.equal(ex('szr',{css:{szr:'my-size:${1}'}}),'my-size: ;');assert.equal(ex('sr-only',{css:{'sr-only':'position: absolute;\nwidth: 1px;'}}),'position: absolute;\nwidth: 1px;')});
 console.log(count+' suggestion cases passed');

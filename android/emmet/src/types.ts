@@ -19,6 +19,8 @@ export interface Request {
     before?: Before;
     /** Wrap the selection with this abbreviation. */
     wrap?: string;
+    /** CSS property in place of the word in the abbreviation (suggestions). */
+    property?: string;
 }
 
 export interface Range { start: number; end: number }
@@ -36,10 +38,12 @@ export interface Expansion extends Range {
     selectionStart: number;
     selectionEnd: number;
     syntax: Syntax;
+    /** The typed word only began this CSS property. */
+    property?: string;
 }
 
-export type ErrorCode = 'syntax' | 'size' | 'context' | 'empty' | 'selection';
-export interface Failure { ok: false; error: ErrorCode | 'invalid' }
+export type ErrorCode = 'syntax' | 'size' | 'context' | 'empty' | 'selection' | 'invalid';
+export interface Failure { ok: false; error: ErrorCode }
 export type Result = Expansion | Failure;
 
 export interface Suggestion { name: string; value: Expansion }

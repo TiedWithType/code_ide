@@ -5,3 +5,4 @@
 4|n|5.2|czcionki|zainstaluj Google Fonts Pack od nowa: polskie znaki; tekst cyrylicą widać czcionką systemową
 5|n|5.2|składnia|zaktualizuj Base i Extra Syntax: kolory kilku języków bez zmian
 6|n|5.2|pomoc|zaktualizuj Pomoc: ikony na przyciskach i strzałki „›” w tekście
+7|n|5.2|Emmet|zaktualizuj Emmet; w pliku CSS: widt i pad10 podpowiadają width i padding, bgcol nic nie podpowiada, a m10, ovh i df działają jak dotąd
