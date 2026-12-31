@@ -117,6 +117,11 @@ jobs:
           name: unsigned
           path: ${{ runner.temp }}/unsigned/
           retention-days: 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: bun
+          path: ${{ runner.temp }}/bin/bun
+          retention-days: 1
   # CI-SIGN: klucz wydań tylko na osobnej, czystej maszynie – bez repozytorium, cache i narzędzi budujących; działa na niej wyłącznie
   # apksigner z archiwum Google o sumie przypiętej tutaj (ta sama co w tools/setup_toolchain.sh, pilnuje tego job build).
   sign:
@@ -195,9 +200,14 @@ jobs:
         with:
           name: signed
           path: ${{ runner.temp }}/out
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333   # v8.0.2
+        with:
+          name: bun
+          path: ${{ runner.temp }}/bin
       - name: Kontrola APK (check_apk.sh)
         run: |
           . "$RUNNER_TEMP/tc/env.sh"
+          chmod 755 "$RUNNER_TEMP/bin/bun"; PATH="$RUNNER_TEMP/bin:$PATH"   # testy skryptów rozszerzenia Bun; artefakt gubi prawo wykonania
           sh tools/check_apk.sh "$RUNNER_TEMP/out/Code.IDE.apk" "$REL" "$RUNNER_TEMP/unsigned/base.apk"
       - name: Opis wydania
         run: |
