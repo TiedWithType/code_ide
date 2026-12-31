@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798711242,
+ "serial": 1798714248,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -92,8 +92,8 @@
     "parts"
    ],
    "path": "app/help",
-   "pack": "8022946db865ac45ba14fb2fd657f4af0a01e4f62d60305f8c6a07990985e6b1",
-   "size": 23685
+   "pack": "afa24225662e336f2c751752ecd11d6c815e3b713da12e2735dd31880557e7cd",
+   "size": 23661
   },
   {
    "name": "Nerd Fonts Pack",
