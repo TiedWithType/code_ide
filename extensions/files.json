@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798747062,
+ "serial": 1798747251,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -26,8 +26,8 @@
     "tools"
    ],
    "path": "tools/bun",
-   "pack": "ee0fbdb092e26e1c63f8ead9d3967b7e57c99652fbb7f3fbfddabe266261d8ee",
-   "size": 74967399
+   "pack": "840289a274c4c5cc9b2c421fe93ce2e229767220455f6263c316d7d253c3d5b8",
+   "size": 74967367
   },
   {
    "name": "Emmet",
