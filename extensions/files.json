@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798732817,
+ "serial": 1798734652,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -26,8 +26,8 @@
     "tools"
    ],
    "path": "tools/bun",
-   "pack": "fc2bd9f20bcbc8e8a95002ad3ffa4767db8064c5a36af10d383a4d4c7a071987",
-   "size": 74958091
+   "pack": "2cad98480dcaff878a1a4ee3a7983b1317f87f74491da6b580474b4ccda91b29",
+   "size": 74958098
   },
   {
    "name": "Emmet",
@@ -92,8 +92,8 @@
     "parts"
    ],
    "path": "app/help",
-   "pack": "31ee2aca5d72b45909f9b284f1a707cb4b0f6fbf79559bd1cef5dadaa02d141c",
-   "size": 23094
+   "pack": "b67ca6a2d4705c007ae0792b7ee811576284bd53368707afcf86c9ba3e4bc427",
+   "size": 23476
   },
   {
    "name": "Nerd Fonts Pack",
