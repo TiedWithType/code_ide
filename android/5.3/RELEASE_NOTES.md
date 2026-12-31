@@ -10,7 +10,8 @@
 - **Fixes for rules** – Fix also repairs what the rules report, such as `==` → `===` or `NaN` comparisons. The list of problems has a new button **Fix automatically**, which makes all the fixes that do not change how the code works (`var` → `let` / `const`) in one step.
 - **oxlint configuration** – with **Project settings** on, checking a file or the whole project follows the `.oxlintrc.json` of the project. Before, it ended with an error. These problems have no ready fixes.
 - **Help** lists the news of every version from 5 on.
-- **To get these changes**, update the Bun and Help extensions in Settings → Extensions.
+- **A smaller app** – the code that checks and formats with Bun moved to the Bun extension.
+- **Update the Bun and Help extensions** in Settings → Extensions: checking and formatting with Bun need Bun extension 5.3.
 
 ## Polski
 
@@ -20,4 +21,5 @@
 - **Poprawki reguł** – „Napraw” poprawia też to, co zgłaszają reguły, np. `==` → `===` albo porównania z `NaN`. Lista problemów ma nowy przycisk **Napraw automatycznie**, który jednym krokiem robi wszystkie poprawki niezmieniające działania kodu (`var` → `let` / `const`).
 - **Konfiguracja oxlint** – przy włączonych „Ustawieniach projektu” sprawdzanie pliku i całego projektu korzysta z `.oxlintrc.json` projektu. Wcześniej kończyło się błędem. Te problemy nie mają gotowych poprawek.
 - **Pomoc** opisuje nowości każdej wersji od 5.
-- **Żeby mieć te zmiany**, zaktualizuj rozszerzenia Bun i Pomoc w Ustawienia → Rozszerzenia.
+- **Mniejsza aplikacja** – kod sprawdzania i formatowania Bunem przeszedł do rozszerzenia Bun.
+- **Zaktualizuj rozszerzenia Bun i Pomoc** w Ustawienia → Rozszerzenia: sprawdzanie i formatowanie Bunem wymaga rozszerzenia Bun 5.3.

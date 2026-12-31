@@ -28,6 +28,7 @@ import com.code.ide.util.AppLog
 import com.code.ide.util.Prefs
 import java.io.File
 import java.util.regex.Pattern
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** Wyniki szukania, sprawdzania folderu ([tool]) albo użycia nazwy ([rename]); żyją dłużej niż ekran, więc obrót i powrót z pliku nic nie gubią. Wątek interfejsu. */
@@ -174,12 +175,12 @@ internal class FolderResults(private val app: Context, var fs: FileSystem, var f
         val root = File(folder.getPath()); val fs = fs
         val storage = fs is AppStorageFileSystem && root.path == fs.getDefaultFolder().getPath()
         val id = begin(t("problems_project_working"))
-        job = BunTool.run(app, tool, BunTool.PROJECT, LIMIT, { ToolsEngine.request(tool, "", "typescript", "", root.path, "", 4, 0, 0).put("storage", storage) }) { r ->
+        job = BunTool.run(app, tool, BunTool.PROJECT, LIMIT, { ToolsEngine.request(tool, "", "typescript", "", root.path, "", 4, 0, 0).put("storage", if (storage) JSONArray(AppStorageFileSystem.INTERNAL) else null) }) { r ->
             if (id != run) return@run
             job = null
             val o = r.value as? JSONObject
             val problems = o?.optJSONArray("problems")
-            if (problems == null) return@run end(id, emptyList(), (o?.opt("error") as? String)?.let(Problem::message) ?: t(if (r.error == "timeout") "tool_timeout" else "tool_failed", tool.name))
+            if (problems == null) return@run end(id, emptyList(), (o?.opt("error") as? String)?.let(Problem::message) ?: t(when (r.error) { "timeout" -> "tool_timeout"; BunTool.OLD -> "nav_old_tool"; else -> "tool_failed" }, tool.name))
             var errors = 0
             val rows = (0 until problems.length()).map { problems.getJSONObject(it) }.groupBy { it.getString("file") }.map { (path, list) ->
                 Group(path, LocalFile(File(root, path)), list.map {

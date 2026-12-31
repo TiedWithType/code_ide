@@ -8,3 +8,6 @@
 7|n|5.3|lint|TEL: w regułach Buna włączone no-var (domyślnie wyłączone); poprawki.ts: „Problemy” → „Napraw automatycznie” zamienia var na let/const jednym krokiem; jedno cofnięcie przywraca całość
 8|n|5.3|lint|TEL: projekt oxlint-test z włączonymi „Ustawieniami projektu”: app.js i „Problemy projektu” pokazują no-var jako błąd, podkreślenie za polskimi literami jest we właściwym miejscu
 9|cl|5.3|help|Pomoc: „New in 5.3”, 5.2, 5.1 i 5 osobno, pod nimi „New in 4.0 – 4.8”
+10|n|5.3|bun|TEL: przed aktualizacją rozszerzenia Bun: „Formatuj” w pliku .ts prosi o aktualizację rozszerzenia; po aktualizacji „Problemy” i „Formatuj” działają, bez wyraźnego opóźnienia względem 5.2
+11|n|5.3|bun|TEL: „Problemy projektu” dają wynik dla folderu z telefonu i dla folderu w pamięci aplikacji
+12|n|5.3|bun|TEL: Ustawienia → Narzędzia → Bun → test programu: wszystkie kroki zaliczone

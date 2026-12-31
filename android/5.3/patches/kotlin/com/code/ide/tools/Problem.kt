@@ -7,9 +7,7 @@ import org.json.JSONObject
 /** Błąd albo ostrzeżenie narzędzia: zakres w tekście (przesuwa się razem z nim), opis i nazwa reguły. */
 class Problem(var start: Int, var end: Int, val error: Boolean, val message: String, val rule: String?, fixes: List<Fix> = emptyList()) {
     /** Zmiana podana przez regułę; pusty [title] – bez opisu. [safe] – nie zmienia działania kodu, więc nadaje się do poprawienia wszystkiego naraz. */
-    class Fix(val title: String, val start: Int, val end: Int, val text: String, val safe: Boolean) {
-        fun json(): JSONObject = JSONObject().put("title", title).put("start", start).put("end", end).put("text", text).put("safe", safe)
-    }
+    class Fix(val title: String, val start: Int, val end: Int, val text: String, val safe: Boolean)
 
     var fixes = fixes
         private set

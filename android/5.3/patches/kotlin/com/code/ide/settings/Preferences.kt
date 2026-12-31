@@ -33,7 +33,7 @@ import com.code.ide.snippets.CodeBlocksActivity
 import com.code.ide.snippets.EmmetSnippetsActivity
 import com.code.ide.snippets.SnippetsEngine
 import com.code.ide.text.Indents
-import com.code.ide.tools.Bun
+import com.code.ide.tools.BunTool
 import com.code.ide.tools.Programs
 import com.code.ide.tools.ToolViews
 import com.code.ide.tools.ToolsEngine
@@ -46,6 +46,8 @@ import com.code.ide.ui.Screen
 import com.code.ide.ui.Ui
 import com.code.ide.update.Updater
 import com.code.ide.util.Prefs
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * Ustawienia (M4c): własny ekran zamiast PreferenceActivity z zagnieżdżonymi PreferenceScreen.
@@ -279,31 +281,27 @@ class Preferences : Screen() {
             dim()
             refresh.add(::dim)
         }
-        tool.tool.program?.let { p -> row("speed", t("program_test"), tool.name + " " + p.version + " · " + Programs.size(this, p.unpacked)) { testProgram(tool.name, p) } }
+        tool.tool.program?.let { p -> row("speed", t("program_test"), tool.name + " " + p.version + " · " + Programs.size(this, p.unpacked)) { testProgram(tool, p.version) } }
         shownTools[tool.key] = { now -> tool = now; refresh.forEach { it() } }
     }
 
-    /** Próba na przykładowych plikach w osobnym wątku; wynik w oknie. */
-    private fun testProgram(name: String, p: ExtensionTool.Program) {
+    /** Próba na przykładowych plikach; wynik w oknie. */
+    private fun testProgram(tool: ToolsEngine.Tool, version: String) {
         if (testing) return
         testing = true
         Notice.show(this, t("program_testing"), group = "program")
-        val app = applicationContext
-        Thread({
-            val steps = try { Bun.selfTest(app, Programs.file(app, p), p.version) } catch (e: Exception) { com.code.ide.util.AppLog.w("CodeIDE", "program test", e); emptyList() }
-            Ui.main.post {
-                testing = false
-                Notice.drop("program")
-                if (isFinishing || isDestroyed) return@post
-                val good = steps.isNotEmpty() && steps.all { it.third }
-                val view = ListRows.dialog(this) {
-                    addView(ListRows.note(context, t(if (good) "program_test_ok" else "program_test_bad")))
-                    for ((step, r, ok) in steps) addView(ListRows.row(context, if (ok) "spell" else "close", step,
-                        if (ok) t("program_ms", r.ms) else t("program_step_bad", r.code, r.output.trim().take(300))).view)
-                }
-                Dialogs.show(android.app.AlertDialog.Builder(this).setTitle("$name ${p.version}").setView(view).setPositiveButton(android.R.string.ok, null))
+        BunTool.run(this, tool, BunTool.TEST, 60_000, { JSONObject().put("version", version) }) { r ->
+            testing = false
+            Notice.drop("program")
+            if (isFinishing || isDestroyed) return@run
+            val steps = (r.value as? JSONArray)?.let { a -> (0 until a.length()).map(a::getJSONObject) }.orEmpty()
+            val view = ListRows.dialog(this) {
+                addView(ListRows.note(context, t(if (steps.isNotEmpty() && steps.all { it.optBoolean("ok") }) "program_test_ok" else "program_test_bad")))
+                for (o in steps) o.optBoolean("ok").let { ok -> addView(ListRows.row(context, if (ok) "spell" else "close", o.optString("name"),
+                    if (ok) t("program_ms", o.optInt("ms")) else t("program_step_bad", o.optInt("code"), o.optString("output").trim().take(300))).view) }
             }
-        }, "program-test").start()
+            Dialogs.show(android.app.AlertDialog.Builder(this).setTitle(tool.name + " " + version).setView(view).setPositiveButton(android.R.string.ok, null))
+        }
     }
 
     /** Po zmianie w magazynie: te same narzędzia – nowy stan w tych samych wierszach, inne – ekran od nowa. */

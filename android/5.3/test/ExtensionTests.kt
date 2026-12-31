@@ -160,133 +160,23 @@ private fun programTests() {
     } finally { dir.deleteRecursively() }
 }
 
-/** BUN-RUN 2: argumenty, wyniki `lint`, `fmt` i `check`, tłumaczenia; odpowiedzi skopiowane z Buna 1.5.1. */
+/** BUN-RUN 2–4: odpowiedzi skryptu, polecenia, terminal i skrypty projektu. Samo sprawdzanie i formatowanie: android/tools/check.test.mjs. */
 private fun bunTests() {
-    val pl = mapOf("no-var" to "Użyj let", "no-undef" to "„$1” nie istnieje", "TS2339" to "Typ „$2” nie ma „$1”", "TS2554" to "Oczekiwano $1, a jest $2", "Unexpected token '$1'" to "Nieoczekiwane „$1”", "Unclosed block" to "Niezamknięty blok")
+    eq("bun: odpowiedź skryptu", listOf(BunTool.answer("check", Bun.Result(0, "[1]", 1)).toString(), BunTool.answer("format", Bun.Result(0, "{\"text\":\"a\"}\n", 1)).toString(),
+        try { BunTool.answer("check", Bun.Result(1, "", 1)) } catch (e: java.io.IOException) { "bad" }, (BunTool.answer(BunTool.TEST, Bun.Result(126, "", 1, "x")) as org.json.JSONArray).getJSONObject(0).optInt("code")), listOf("[1]", "{\"text\":\"a\"}", "bad", 126))
     val dir = java.nio.file.Files.createTempDirectory("bun").toFile()
     try {
         val project = java.io.File(dir, "p/src").apply { mkdirs() }; val file = java.io.File(project, "a.ts")
         val keep = java.io.File(dir, "p/node_modules/lib/i.js").apply { parentFile!!.mkdirs(); writeText("x") }
-        java.io.File(dir, "p/tsconfig.json").writeText("{}"); java.io.File(dir, "p/eslint.config.js").writeText("evil()"); java.io.File(dir, "p/.prettierrc").writeText("{}")
-        fun request(text: String, language: String, path: String? = file.path, own: Boolean = false, start: Int = 0, end: Int = 0) = org.json.JSONObject().put("path", path).put("text", text).put("name", "a").put("language", language)
-            .put("indent", "\t").put("tabSize", 4).put("start", start).put("end", end).put("settings", org.json.JSONObject().put("types", "all").put("rules", org.json.JSONArray(listOf("no-var", "no-undef"))).put("width", "100").put("indent", "editor").put("project", own))
-        var n = 0; var calls = ArrayList<List<String>>()
-        java.nio.file.Files.createSymbolicLink(java.io.File(dir, "link").toPath(), java.io.File(dir, "work").apply { mkdirs() }.toPath())
-        fun work() = java.io.File(dir, "link/${n++}").apply { mkdirs() }
-        fun check(r: org.json.JSONObject, lint: String, types: List<String> = listOf("")): List<String> {
-            calls = ArrayList(); var type = 0
-            val out = BunTool.check(r, work(), pl) { args, _, _ ->
-                synchronized(calls) { calls.add(args) }
-                if (args[0] == "check") Bun.Result(if (types[type] == "") 0 else 1, types[type++], 1) else Bun.Result(1, lint, 1)
-            }
-            return (0 until out.length()).map { out.getJSONObject(it) }.map { "${it.getInt("start")}-${it.getInt("end")} ${it.getString("severity")[0]} ${it.opt("rule")} ${it.getString("message")}" }
-        }
-        val text = "var a = b;\nc.d();\nf(1);\n"
-        val lint = """[{"messages":[{"ruleId":"no-var","severity":1,"message":"Unexpected var.","line":1,"column":1,"endLine":1,"endColumn":11},{"ruleId":"no-undef","severity":2,"message":"'b' is not defined.","line":1,"column":9,"endLine":1,"endColumn":10},
-            {"ruleId":"no-empty","severity":2,"message":"x","line":1,"column":1},{"ruleId":null,"severity":1,"message":"File ignored","line":1,"column":1}]}]"""
-        val types = "a.ts(2,3): error TS2339: Property 'd' does not exist on type '{ x: string; }'.\nb.ts(1,1): error TS2339: x\na.ts(3,1): error TS2554: Expected 2-3 arguments, but got 1.\na.ts(1,1): error TS2307: Cannot find module './b' or its type.\na.ts(1,1): error TS2580: Cannot find name 'process'.\na.ts(1,1): error TS6133: 'a' is declared but its value is never read.\na.ts(1,9): error TS6133: 'b' is declared but its value is never read.\na.ts(1,5): error TS7006: x\na.ts(3,3): error TS2307: Cannot find module 'react' or its type.\n"
-        eq("bun: reguły i typy", check(request(text, "typescript"), lint, listOf(types)), listOf("0-10 w no-var Użyj let", "13-14 e TS2339 Typ „{ x: string; }” nie ma „d”", "18-19 e TS2554 Oczekiwano 2-3, a jest 1", "0-3 e TS2307 Cannot find module './b' or its type.", "8-9 w TS6133 'b' is declared but its value is never read.", "20-21 e TS2307 Cannot find module 'react' or its type."))
-        eq("bun: niezapisany plik – typy bez projektu", check(request(text, "typescript", null), lint, listOf("file.ts(2,3): error TS2339: Property 'd' does not exist on type 'X'.\nfile.ts(3,1): error TS2307: Cannot find module './b' or its type.")), listOf("0-10 w no-var Użyj let", "13-14 e TS2339 Typ „X” nie ma „d”"))
-        check("bun: niezapisany plik bez tsconfig", org.json.JSONObject(java.io.File(dir, "work/${n - 1}/tsconfig.json").readText()).let { !it.has("extends") && it.getJSONObject("compilerOptions")["moduleDetection"] == "force" })
-        check(request(text, "javascript"), lint)
-        check("bun: konfiguracja projektu dopiero za zgodą", calls.first { it[0] == "lint" }.let { "--no-script" in it && "--rule" in it && it.none { a -> dir.path in a } }) { "$calls" }
-        check(request(text, "javascript", own = true), lint)
-        check("bun: konfiguracja projektu za zgodą", calls.first { it[0] == "lint" }.let { "--rule" !in it && "--stdin-filename=${file.path}" in it }) { "$calls" }
-        eq("bun: błąd składni bez typów", listOf("typescript" to 6, "javascript" to 7).map { (l, column) -> check(request("a = 1 }", l), """[{"messages":[{"ruleId":null,"fatal":true,"severity":2,"message":"Parsing error: Unexpected token }","line":1,"column":$column}]}]""", listOf(types)) }, List(2) { listOf("6-7 e null Nieoczekiwane „}”") })
-        eq("bun: usunięte ustawienie tsconfig", check(request(text, "typescript"), """[{"messages":[]}]""", listOf("tsconfig.json(1,1): error TS5102: Option 'charset' has been removed.\n\nnote: Stopped before type checking", types)).size, 6)
-        val config = org.json.JSONObject(java.io.File(dir, "work/${n - 1}/tsconfig.json").readText())
-        eq("bun: tsconfig kopii", listOf(config["extends"], config.getJSONObject("compilerOptions").let { it.has("charset") && it.isNull("charset") }, config.getJSONObject("compilerOptions")["noEmit"], config.getJSONArray("files").getString(0)),
-            listOf(java.io.File(dir, "p/tsconfig.json").path, true, true, dir.path + "/work/${n - 1}/types" + file.path))
-        check(request(text, "typescript"), """[{"messages":[]}]""", listOf(types))
-        check("bun: usunięte ustawienie zapamiętane", calls.count { it[0] == "check" } == 1 && "charset" in java.io.File(dir, "work/${n - 1}/tsconfig.json").readText())
-        // NULLS: ustawienia rozszerzenia ponad ustawieniami projektu; w JS bez skutków `let a = null`
-        fun nulls(language: String, nulls: Boolean, indexed: Boolean) = request("let cur = null, q = f()\n", language).also { it.getJSONObject("settings").put("nulls", nulls).put("indexed", indexed) }.let { r ->
-            val found = check(r, """[{"messages":[]}]""", listOf("a.ts(1,5): error TS18047: 'cur' is possibly 'null'.\na.ts(1,17): error TS18047: 'q' is possibly 'null'.\na.ts(1,1): error TS2322: Type 'number' is not assignable to type 'null'.\na.ts(1,1): error TS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.\n  Type 'null' is not assignable to type 'string'.\na.ts(1,1): error TS2339: Property 'a' does not exist on type 'never'."))
-            val o = org.json.JSONObject(java.io.File(dir, "work/${n - 1}/tsconfig.json").readText()).getJSONObject("compilerOptions")
-            listOf(found.size, o.opt("strictNullChecks"), o.opt("noUncheckedIndexedAccess"))
-        }
-        eq("bun: możliwy null", listOf(nulls("javascript", true, false), nulls("javascript", false, true), nulls("typescript", true, false)), listOf(listOf(1, true, null), listOf(1, null, true), listOf(5, null, null)))
-        // LINT-FIX, LINT-OX: poprawki reguł i wynik oxlint z miejscami w bajtach
-        fun list(a: org.json.JSONArray) = (0 until a.length()).map { a.getJSONObject(it) }
-        val same = BunTool.check(request("let żó = 1;\nif (x == 1) f(\\d);", "javascript"), work(), pl + mapOf("no-undef" to "x", "Remove the `\\`." to "Usuń ukośnik")) { args, _, _ -> if (args[0] == "check") Bun.Result(0, "", 1) else Bun.Result(1, """[{"messages":[
-            {"ruleId":"no-var","severity":1,"message":"m","line":1,"column":5,"endLine":1,"endColumn":7,"fix":{"range":[0,11],"text":"const żó = 1;"}},{"ruleId":"no-var","severity":1,"message":"m","line":2,"column":7,"fix":{"range":[5,900],"text":""},
-            "suggestions":[{"desc":"Use '==='","fix":{"range":[18,20],"text":"==="}},{"desc":"Remove the `\\`.","fix":{"range":[26,27],"text":""}}]}]}]""", 1) }
-        eq("bun: poprawki reguł", list(same).map { o -> list(o.getJSONArray("fixes")).map { listOf(it["title"], it["start"], it["end"], it["text"], it["safe"]) } },
-            listOf(listOf(listOf("let → const", 0, 11, "const żó = 1;", true)), listOf(listOf("== → ===", 18, 20, "===", false), listOf("Usuń ukośnik", 26, 27, "", false))))
-        fun fixed(output: String) = work().let { w -> BunTool.fix(request("var a = 1", "typescript"), w) { args, _, _ -> check("bun: tylko podgląd poprawek", "--fix-dry-run" in args && "--fix" !in args && "--stdin" in args); Bun.Result(1, output, 1) } }.getString("text")
-        eq("bun: napraw automatycznie", listOf(fixed("""[{"messages":[],"output":"const a = 1"}]"""), fixed("""[{"messages":[]}]""")), listOf("const a = 1", "var a = 1"))
-        val ox = """note: Using .oxlintrc.json. eslint.config.js is ignored.
-{ "diagnostics": [{"message": "Unexpected var","code": "eslint(no-var)","severity": "error","filename": "a.js","labels": [{"span": {"offset": 10,"length": 3,"line": 2,"column": 1}}]},
-{"message": "'ż' is not defined.","code": "eslint(no-undef)","severity": "warning","filename": "a.js","labels": [{"label": "first","span": {"offset": 5,"length": 2}}]},
-{"message": "`x` of 'y'","code": "typescript(no-x)","severity": "warning","filename": "a.js","labels": [{"label": "defined here","span": {"offset": 0,"length": 1}},{"label": "duplicated here","span": {"offset": 14,"length": 2}}]},
-{"message": "Unclosed block","severity": "error","filename": "sub/b.js","labels": []},{"message": "File ignored","severity": "warning","filename": "a.js","labels": []}],
- "number_of_files": 1 }"""
-        val oxText = "a = \"ż\";\nvar ż;"
-        eq("oxlint: jeden plik", check(request(oxText, "javascript", own = true), ox), listOf("9-12 e no-var Użyj let", "5-6 w no-undef „ż” nie istnieje", "13-14 w typescript/no-x `x` of 'y'", "0-1 e null Niezamknięty blok"))
-        val broken = Bun.Result(1, "", 1, "error: Cannot use the configuration file /data/x/.oxlintrc.json:\nFailed to load config \"./x.json\" to extend from.\n\nx")
-        eq("oxlint: zepsuta konfiguracja", BunTool.reason(broken), "Cannot use the configuration file .oxlintrc.json: Failed to load config \"./x.json\" to extend from.")
-        // TYPES-DTS: deklaracje, które widzi projekt, bez samego sprawdzanego pliku
-        val T = com.code.ide.tools.TsConfig
-        fun put(p: String, t: String) = java.io.File(dir, p).apply { parentFile.mkdirs(); writeText(t) }
-        eq("tsconfig: komentarze i przecinki", T.plain("\uFEFF{ // a\n\"b\": \"// c, ]\\\"\", /* , */ \"d\": [1, 2, ], }").replace(Regex("\\s"), ""), "{\"b\":\"//c,]\\\"\",\"d\":[1,2]}")
-        put("t/base.json", """{"include":["lib"],"exclude":["gen"]}"""); val web = put("t/web/tsconfig.json", """{"extends":"../base","include":["src","t/**/*","one.ts","*.d.ts","x/*.vue"]}""")
-        put("t/tsconfig.json", """{"files":[],"references":[{"path":"web"}]}"""); val t = java.io.File(dir, "t").path
-        eq("tsconfig: deklaracje", T.read(web)!!.declarations().map { it.removePrefix("$t/web/") }, listOf("src/**/*.d.ts", "t/**/*.d.ts", "*.d.ts"))
-        eq("tsconfig: dziedziczone wykluczenia", T.read(web)!!.exclude, listOf("$t/gen"))
-        eq("tsconfig: projekt pliku z references", listOf("web/src/a/b.ts", "web/z.ts").map { T.of(java.io.File(t, "tsconfig.json"), java.io.File(t, it)).path.removePrefix(t) }, listOf("/web/tsconfig.json", "/tsconfig.json"))
-        put("t/web/tsconfig.json", """{"files":[],"include":[],"references":[{"path":"./tsconfig.lib.json"}]}"""); put("t/dir.json", """{"include":["${'$'}{configDir}/app"],"compilerOptions":{"paths":{"@/*":["${'$'}{configDir}/app/*"]}}}""")
-        val lib = T.read(put("t/web/tsconfig.lib.json", """{"extends":"../dir"}"""))!!
-        eq("tsconfig: references pośrednio", T.read(java.io.File(t, "tsconfig.json"))!!.projects().map { it.file }, listOf(lib.file))
-        eq("tsconfig: configDir to folder dziedziczącego", lib.include + lib.directed().toString().replace("\\/", "/"), listOf("$t/web/app", """{"paths":{"@/*":["$t/web/app/*"]}}"""))
-        java.io.File(dir, "p/tsconfig.json").writeText("""{"include":["src"]}""")
-        check(request(text, "typescript"), """[{"messages":[]}]""", listOf(types))
-        eq("bun: deklaracje projektu przy jednym pliku", org.json.JSONObject(java.io.File(dir, "work/${n - 1}/tsconfig.json").readText()).let { listOf(it.getJSONArray("include").toList(), file.path in it.getJSONArray("exclude").toList()) },
-            listOf(listOf(java.io.File(dir, "p/src/**/*.d.ts").path), true))
-        // PROJECT-PROBLEMS: konfiguracja ESLint projektu nie trafia do folderu roboczego, bo Bun by ją uruchomił
-        val whole = java.io.File(dir, "all")
-        put("all/a.ts", "\r\nlet q = 1\n"); put("all/s.js", "var a = await b"); put("all/m.js", "export {}"); put("all/eslint.config.js", "evil()"); put("all/sub/.eslintrc.cjs", "evil()"); put("all/x.min.js", "1")
-        put("all/out/o.js", "1"); put("all/node_modules/n/i.js", "1"); put("all/.gitignore", "/out/\n*.log\n"); val linted = ArrayList<String>()
-        fun project(own: Boolean, types: String) = work().let { w ->
-            linted.clear(); calls = ArrayList()
-            com.code.ide.tools.ProjectCheck.run(request("", "typescript", whole.path, own), w, pl) { args, at, _ ->
-                synchronized(calls) { calls.add(args) }
-                if (args[0] == "check") Bun.Result(1, if ("a.ts" in java.io.File(args.last()).readText()) types.replace("@", whole.path) else "", 1) else {
-                    val names = args.drop(args.indexOf("--") + 1); linted.add(names.joinToString(" ") + if ("sourceType:script" in args) " script" else "")
-                    if (at != whole) at.walk().forEach { if (it.name.contains("eslint")) throw AssertionError("$it") }
-                    Bun.Result(1, org.json.JSONArray(names.map { org.json.JSONObject().put("filePath", java.io.File(at, it).path).put("messages", org.json.JSONArray(
-                        if (it == "s.js" && "sourceType:script" in args) """[{"ruleId":null,"fatal":true,"severity":2,"message":"Parsing error: x","line":1,"column":9}]""" else if (it == "s.js") """[{"ruleId":"no-var","severity":1,"message":"m","line":1,"column":1}]""" else "[]")) }).toString(), 1)
-                }
-            }
-        }
-        val one = project(false, "@/a.ts(2,5): error TS2322: Type 'a' is not assignable to type 'b'.\n@/node_modules/n/i.d.ts(1,1): error TS2322: x\n")
-        eq("projekt: pliki i sposób sprawdzania", linted, listOf("a.ts", "s.js script", "m.js s.js"))
-        eq("projekt: problemy", one.getJSONArray("problems").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.map { listOf(it["file"], it["line"], it["column"], it["severity"], it["rule"]) },
-            listOf(listOf("a.ts", 1, 4, "error", "TS2322"), listOf("s.js", 0, 0, "warning", "no-var")))
-        eq("projekt: niepełne typy", listOf(one, project(false, "@/a.ts(1,1): error TS1005: x\nnote: Stopped before type checking 1 file.")).map { it["partial"] }, listOf(false, true))
-        project(true, ""); eq("projekt: ESLint projektu za zgodą", linted.size to calls.none { "--rule" in it }, 1 to true)
-        val oxProject = work().let { w -> com.code.ide.tools.ProjectCheck.run(request("", "typescript", whole.path, true), w, pl) { args, _, _ -> Bun.Result(if (args[0] == "check") 0 else 1, if (args[0] == "check") "" else """{"diagnostics":[
-            {"message":"m","code":"eslint(no-var)","severity":"error","filename":"a.ts","labels":[{"span":{"offset":2,"length":3}}]},{"message":"m","code":"eslint(no-var)","severity":"error","filename":"other.ts","labels":[]}]}""", 1) } }
-        eq("projekt: oxlint", list(oxProject.getJSONArray("problems")).map { listOf(it["file"], it["line"], it["column"], it["rule"]) }, listOf(listOf("a.ts", 1, 0, "no-var")))
-        var finished = false
-        val failed = try { BunTool.check(request(text, "typescript"), work(), pl) { args, _, _ -> if (args[0] == "check") { Thread.sleep(200); finished = true }; Bun.Result(1, "", 1) }; false } catch (e: java.io.IOException) { true }
-        check("bun: błąd reguł czeka na koniec typów", failed && finished)
+        val copy = java.io.File(dir, "work/types").apply { mkdirs() }
+        java.nio.file.Files.createSymbolicLink(java.io.File(copy, "node_modules").toPath(), java.io.File(dir, "p/node_modules").toPath())
+        com.code.ide.files.AppSpace.delete(java.io.File(dir, "work"))
+        check("bun: sprzątanie kopii nie rusza projektu", keep.isFile && !java.io.File(dir, "work").exists())
         // TS-ENGINE: miejsce nazwy i kilka zmian jako jedna
         val E = com.code.ide.editor.CodeEngine
         eq("silnik: początek nazwy", listOf("a.\$b1|", "a.|", "a|b", "|", "ż_|(").map { t -> t.indexOf('|').let { E.nameStart(t.removeRange(it, it + 1), it) } }, listOf(2, 2, -1, 0, 0))
         fun merge(vararg e: Triple<Int, Int, String>) = E.merge("abcdef", org.json.JSONArray(e.map { org.json.JSONObject().put("start", it.first).put("end", it.second).put("text", it.third) }))?.let { listOf(it.start, it.end, it.text) }
         eq("silnik: łączenie zmian", listOf(merge(Triple(4, 5, ""), Triple(1, 2, "X"), Triple(2, 2, "Y")), merge(), merge(Triple(0, 3, ""), Triple(2, 4, "")), merge(Triple(5, 7, ""))), listOf(listOf(1, 5, "XYcd"), null, null, null))
-        com.code.ide.files.AppSpace.delete(java.io.File(dir, "work"))
-        check("bun: sprzątanie kopii nie rusza projektu", keep.isFile && !java.io.File(dir, "work").exists() && project.list()!!.isEmpty())
-        fun format(r: org.json.JSONObject, code: Int = 0, error: String = ""): String { calls = ArrayList(); return BunTool.format(r, work(), pl) { args, _, input -> calls.add(args); Bun.Result(code, input!!.uppercase() + "\n", 1, error) }.toString() }
-        eq("bun: format", format(request("a{}", "css")), """{"text":"A{}\n"}""")
-        eq("bun: format – ustawienia aplikacji", calls.single(), listOf("fmt", "--no-script", "--stdin-filepath=file.css", "--no-config", "--no-editorconfig", "--print-width=100", "--use-tabs", "--tab-width=4", "--end-of-line=auto"))
-        format(request("a", "typescript").also { it.getJSONObject("settings").put("semi", "needed").put("quotes", "single").put("commas", "none").put("parens", "avoid").put("spacing", "off") })
-        eq("bun: format – styl", calls.single().drop(8), listOf("--no-semi", "--single-quote", "--trailing-comma=none", "--arrow-parens=avoid", "--no-bracket-spacing", "--end-of-line=auto"))
-        format(request("a", "typescript").also { it.getJSONObject("settings").put("semi", "always").put("quotes", "double").put("commas", "all").put("parens", "always").put("spacing", "on") })
-        eq("bun: format – styl domyślny Buna", calls.single().size, 9)
-        eq("bun: format zaznaczenia", org.json.JSONObject(format(request("x\n  a\n    b\ny", "css", start = 5, end = 9)))["text"], "x\n  A\n    B\ny")
-        eq("bun: format – błąd", org.json.JSONObject(format(request("a {\n", "css"), 2, "error: Unclosed block\n    at file.css:1:3")).getJSONObject("error").let { listOf(it["code"], it["start"], it["message"]) }, listOf("syntax", 2, "Niezamknięty blok"))
-        eq("bun: opisy w manifeście", listOf("\"pl\":{\"a\":\"b\"}", "\"pl\":{\"a\":1}", "\"pl\":[]").map { m -> try { com.code.ide.extension.ExtensionTool.parse(org.json.JSONObject(BUN.dropLast(1) + ",\"messages\":{$m}}")) { it }.messages.toString() } catch (e: com.code.ide.extension.ExtensionError) { "bad" } }, listOf("{pl={a=b}}", "bad", "bad"))
         // BUN-RUN 3/4: polecenie, wyjście, skrypty i procesy polecenia
         eq("uruchom: nazwy jako słowa powłoki", listOf("src/żółw.ts", "a b\"\$c.ts", "", "it's").map(BunRun::quote), listOf("src/żółw.ts", "'a b\"\$c.ts'", "''", "'it'\\''s'"))
         // TERM: wyjście z barwami, folder i uzupełnianie nazw

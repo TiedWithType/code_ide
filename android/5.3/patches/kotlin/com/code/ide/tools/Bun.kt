@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.Build
 import android.system.Os
 import com.code.ide.extension.ExtensionsEngine
-import com.code.ide.files.AppSpace
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -104,31 +103,5 @@ object Bun {
     /** Procesy tej aplikacji z wpisem [entry] w środowisku. */
     internal fun marked(proc: File, entry: String): List<Int> = proc.list().orEmpty().mapNotNull { it.toIntOrNull() }.filter { pid ->
         try { ("\u0000" + File(proc, "$pid/environ").readBytes().toString(Charsets.ISO_8859_1) + "\u0000").contains("\u0000" + entry + "\u0000") } catch (e: IOException) { false }
-    }
-
-    /** Próba na przykładowych plikach: nazwa kroku → wynik i czy się zgadza. */
-    fun selfTest(c: Context, program: File, version: String): List<Triple<String, Result, Boolean>> {
-        val dir = File(c.cacheDir, "bun-test").apply { AppSpace.delete(this); mkdirs() }
-        try {
-            File(dir, "user.ts").writeText("export class User { name = \"Ada\"; greet(): string { return \"Hi, \" + this.name; } }\n")
-            File(dir, "main.ts").writeText("import { User } from \"./user\";\nconst user: User = new User();\nconsole.log(user.greet(), Math.round(process.memoryUsage().rss / 1048576));\n")
-            File(dir, "bad.ts").writeText("import { User } from \"./user\";\nnew User().leave();\n")
-            File(dir, "child.ts").writeText("import { execFileSync } from \"node:child_process\";\nconsole.log(execFileSync(\"node\", [\"-e\", \"console.log(6 * 7)\"]).toString().trim());\n")
-            File(dir, "package.json").writeText("{\"scripts\":{\"hello\":\"hello-cli 7 && echo ok\"}}")
-            File(dir, "node_modules/hello").mkdirs(); File(dir, "node_modules/.bin").mkdirs()
-            File(dir, "node_modules/hello/cli.js").apply { writeText("#!/usr/bin/env node\nconsole.log(6 * process.argv[2]);\n"); setExecutable(true) }
-            Os.symlink("../hello/cli.js", File(dir, "node_modules/.bin/hello-cli").path)
-            fun step(name: String, args: List<String>, input: String? = null, good: (Result) -> Boolean) =
-                run(c, program, args, dir, 60000, input).let { Triple(name, it, good(it)) }
-            return listOf(
-                step("--version", listOf("--version")) { it.code == 0 && it.output.trim() == version },
-                step("run", listOf("main.ts")) { it.code == 0 && it.output.startsWith("Hi, Ada ") },
-                step("check", listOf("check", "--no-pretty", "bad.ts")) { it.code != 0 && "bad.ts(2,12): error TS2339" in it.output },
-                step("lint", listOf("lint", "-f", "unix", "--stdin", "--stdin-filename=a.js", "--rule", "no-debugger: error"), "debugger;\n") { "no-debugger" in it.output },
-                step("fmt", listOf("fmt", "--stdin-filepath=a.css"), "a{color:red}") { it.code == 0 && it.output == "a {\n  color: red;\n}\n" },
-                step("node", listOf("child.ts")) { it.code == 0 && it.output.trim() == "42" },
-                step("package.json", listOf("run", "--silent", "hello")) { it.code == 0 && it.output.trim() == "42\nok" },
-            )
-        } finally { AppSpace.delete(dir) }
     }
 }

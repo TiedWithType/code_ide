@@ -95,6 +95,7 @@ object FormatAction {
     /** Powód, dla którego narzędzie nie dało wyniku ([ToolHost.Answer.error]). */
     fun failure(a: CodeActivity, tool: String, error: String): String = when (error) {
         "timeout" -> AppUi.text(a, "tool_timeout", tool)
+        BunTool.OLD -> AppUi.text(a, "nav_old_tool")
         "webview" -> AppUi.text(a, "tool_webview", tool, ToolHost.MIN_WEBVIEW)
         else -> AppUi.text(a, "tool_failed", tool)
     }

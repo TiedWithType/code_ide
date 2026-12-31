@@ -38,6 +38,7 @@ const files = {
     [PAGE]: HEAD + script + '</script></body></html>\n',
     [path.join(EXTENSION, 'launcher.sh')]: shell('bun/launcher.sh'),
     [path.join(EXTENSION, 'preload.js')]: minify('bun/preload.ts', 'esnext') + '\n',
+    [path.join(EXTENSION, 'check.js')]: minify('bun/check.ts', 'esnext', {MESSAGES: JSON.parse(fs.readFileSync(path.join(SRC, 'bun/messages.json'), 'utf8'))}) + '\n',
     [path.join(EXTENSION, 'engine.js')]: minify('bun/engine.ts', 'esnext') + '\n',
     [path.join(EXTENSION, 'x.js')]: minify('bun/x.ts', 'esnext') + '\n',
     [path.join(EXTENSION, 'ts.js')]: typescript(),

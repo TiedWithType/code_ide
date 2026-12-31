@@ -1,7 +1,7 @@
 {
  "last_commit": "375c1ad",
  "current_commit": "",
- "progress": 85,
+ "progress": 87,
  "step_1": {
   "desc": "STYLE: średniki, cudzysłowy, przecinki końcowe, nawiasy strzałek, spacje w klamrach w ustawieniach Bun",
   "done": true,
@@ -33,6 +33,11 @@
   "source": "właściciel 2026-12-31: „wybieram A i B, wgl pomoc już nie opisuje nowości”"
  },
  "step_7": {
+  "desc": "BUN-EXT: sprawdzanie, formatowanie, tsconfig, problemy projektu i próba Buna w check.js rozszerzenia; LICENSES bez Emmeta i zawijania",
+  "done": true,
+  "source": "właściciel 2026-12-31: „kod obsługi buna do obecnego extension buna, a licencje skompresuj do bin jeśli to możliwe”"
+ },
+ "step_8": {
   "desc": "TESTS: testy silnika i hosta zrobione; testowy APK i punkty TEL: na telefonie",
   "done": false,
   "source": "właściciel 2026-12-31: „lepiej dopisać reguły typu średniki, singlequotes, etc, guardy possibly null”"

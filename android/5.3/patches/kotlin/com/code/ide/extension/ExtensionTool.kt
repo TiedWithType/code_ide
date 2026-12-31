@@ -12,8 +12,7 @@ import org.json.JSONObject
  */
 class ExtensionTool(val name: String, private val source: String?, /** składnie, które formatuje */ val format: Set<String>, /** składnie, które sprawdza */ val check: Set<String>,
                     /** czyta ustawienia projektu: najbliższy plik `.<nazwa>rc` */ val project: Boolean, private val libraries: List<Library>, val settings: List<Setting>, val json: JSONObject,
-                    val program: Program? = null, /** opisy błędów programu: język → reguła, kod albo treść → tłumaczenie */ val messages: Map<String, Map<String, String>> = emptyMap(),
-                    /** z [program]: co najmniej jeden */ val scripts: List<String> = emptyList()) {
+                    val program: Program? = null, /** z [program]: co najmniej jeden */ val scripts: List<String> = emptyList()) {
     /** [languages] puste = potrzebny zawsze. */
     class Library(val source: String, val languages: Set<String>)
 
@@ -56,7 +55,6 @@ class ExtensionTool(val name: String, private val source: String?, /** składnie
         private const val MAX_VALUES = 200
         private const val MAX_TEXT = 80
         private const val MAX_SUMMARY = 200
-        private const val MAX_MESSAGES = 500
         private val ID = Regex("[A-Za-z0-9][A-Za-z0-9_.+/@-]{0,59}")
         /** Tworzy nazwę pliku ustawień, więc bez ukośników i odstępów. */
         private val NAME = Regex("[A-Za-z0-9][A-Za-z0-9_-]{0,39}")
@@ -64,7 +62,7 @@ class ExtensionTool(val name: String, private val source: String?, /** składnie
         private val PROGRAM_URL = Regex(Regex.escape(Config.PROGRAMS) + "[A-Za-z0-9_.-]+/releases/download/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
         /** Trafiają do folderu programów obok `bin`, `home` i sum SHA-256, więc zawsze z rozszerzeniem. */
         private val SCRIPT = Regex("[a-z][a-z0-9_-]{0,39}\\.(js|sh)")
-        private const val MAX_SCRIPTS = 5
+        private const val MAX_SCRIPTS = 8
         private val SHA256 = Regex("[0-9a-f]{64}")
         const val MAX_PROGRAM = 512L shl 20
         /** Ten sam błąd co reszta manifestu. */
@@ -106,14 +104,6 @@ class ExtensionTool(val name: String, private val source: String?, /** składnie
                 (o.opt("sha256") as? String)?.takeIf(SHA256::matches) ?: bad(), id(o.opt("abi")), list(o, "cpu", MAX_SETTINGS, ::id).toSet())
         }
 
-        private fun messages(o: JSONObject): Map<String, Map<String, String>> {
-            if (o.isNull("messages")) return emptyMap()
-            fun entries(v: Any?, max: Int) = (v as? JSONObject ?: bad()).let { m -> if (m.length() > max) bad(); m.keys().asSequence().associateWith { m.opt(it) } }
-            return entries(o.opt("messages"), 20).mapValues { (_, texts) ->
-                entries(texts, MAX_MESSAGES).mapValues { (_, t) -> (t as? String)?.takeIf { it.isNotBlank() && it.length <= MAX_SUMMARY } ?: bad() }
-            }
-        }
-
         /** [file] sprawdza nazwę pliku. Rzuca [ExtensionError]. */
         fun parse(o: JSONObject, file: (String) -> String): ExtensionTool {
             val name = (o.opt("name") as? String)?.takeIf(NAME::matches) ?: bad()
@@ -121,7 +111,7 @@ class ExtensionTool(val name: String, private val source: String?, /** składnie
             val format = languages(o, "format"); val check = languages(o, "check")
             val program = if (o.isNull("program")) null else program(o.opt("program") as? JSONObject ?: bad())
             if (if (program == null) format.isEmpty() && check.isEmpty() else !o.isNull("source") || !o.isNull("libraries") || !o.isNull("project")) bad()
-            if (program == null && (!o.isNull("messages") || !o.isNull("scripts"))) bad()
+            if (program == null && !o.isNull("scripts")) bad()
             val settings = list(o, "settings", MAX_SETTINGS) { setting(it as? JSONObject ?: bad()) }
             if (settings.distinctBy { it.key }.size != settings.size) bad()
             // program z tym ustawieniem uruchamia konfigurację otwartego projektu: włącza je tylko użytkownik
@@ -129,7 +119,7 @@ class ExtensionTool(val name: String, private val source: String?, /** składnie
             val scripts = list(o, "scripts", MAX_SCRIPTS) { (it as? String)?.takeIf(SCRIPT::matches) ?: bad() }
             if ((program == null) != scripts.isEmpty()) bad()
             return ExtensionTool(name, if (program == null) source(o) else null, format, check, flag(o, "project"),
-                list(o, "libraries", MAX_LIBRARIES) { e -> (e as? JSONObject ?: bad()).let { Library(source(it), languages(it, "for")) } }, settings, o, program, messages(o), scripts)
+                list(o, "libraries", MAX_LIBRARIES) { e -> (e as? JSONObject ?: bad()).let { Library(source(it), languages(it, "for")) } }, settings, o, program, scripts)
         }
     }
 }

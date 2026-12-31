@@ -386,6 +386,13 @@ def launcher(R):
     assert 'android:extractNativeLibs="true"' in rd(R/'AndroidManifest.xml'), 'manifest: extractNativeLibs'
 
 
+def licenses(t):
+    """LICENSES bez licencji Emmeta (jest w rozszerzeniu Emmet) i z akapitami w jednym wierszu: te same słowa, mniej do spakowania."""
+    line = '-' * 80
+    parts = [re.split(r'\n\s*\n', p.strip()) for p in t.split(line) if p.strip()]
+    return f'\n\n{line}\n\n'.join('\n\n'.join(' '.join(x.split()) for x in p) for p in parts if not p[0].startswith('Emmet (assets/')) + '\n'
+
+
 def main(root, patch):
     R, P = pathlib.Path(root), pathlib.Path(patch)
     repo = P.resolve().parents[2]
@@ -401,6 +408,7 @@ def main(root, patch):
     host.write_bytes((P/'assets/tools/host.html').read_bytes())
     assert all(rd(f) == text for f, text in help_version().items()), 'numer wersji w Pomocy: apply.py --help-version'
     if branch := os.environ.get('CODE_IDE_BRANCH'): wr(R/'assets'/ASSETS['branch'], branch)   # TEST-CATALOG: tylko build testowy (build.sh)
+    f = R/'unknown/LICENSES'; wr(f, licenses(rd(f)))
     launcher(R)
     manifest(R)
     print('zastosowano')

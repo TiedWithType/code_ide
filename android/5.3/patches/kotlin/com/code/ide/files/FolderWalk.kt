@@ -11,7 +11,7 @@ object FolderWalk {
 
     const val MAX_FILES = 20_000
     private const val MAX_DEPTH = 40
-    /** Paczki, historia i pamięci podręczne: nie kod projektu, a bywa w nich najwięcej plików. */
+    /** Paczki, historia i pamięci podręczne: nie kod projektu, a bywa w nich najwięcej plików. Ta sama lista w android/tools/src/bun/check.ts. */
     private val SKIP = setOf("node_modules", "bower_components", ".git", ".hg", ".svn", ".gradle", ".idea", ".cache", "__pycache__", ".venv", Trash.FOLDER)
     private val PROJECT = setOf("package.json", "tsconfig.json", "jsconfig.json", "composer.json", "Cargo.toml", "go.mod", "pyproject.toml", "build.gradle", "build.gradle.kts", "settings.gradle", "pom.xml", "Makefile")
 
@@ -34,18 +34,6 @@ object FolderWalk {
             if (step.depth < MAX_DEPTH) left.addAll(0, folders.map { it as FSFolder }.filterNot(::skipped).map { Step(it, step.path + it.getName() + "/", step.depth + 1) })
         }
         return true
-    }
-
-    /** Pliki na dysku pod [root] ze ścieżkami względem niego, bez pomijanych folderów i tych, które wskaże [skip]. */
-    fun files(root: File, skip: (File, String) -> Boolean, visit: (File, String) -> Boolean): Boolean {
-        var count = 0
-        fun go(dir: File, path: String, depth: Int): Boolean {
-            val all = (dir.listFiles() ?: return true).sortedBy { it.name.lowercase() }
-            for (f in all) if (f.isFile && !skip(f, path + f.name) && (++count > MAX_FILES || !visit(f, path + f.name))) return false
-            for (f in all) if (depth < MAX_DEPTH && f.isDirectory && f.name !in SKIP && !Files.isSymbolicLink(f.toPath()) && !skip(f, path + f.name) && !go(f, path + f.name + "/", depth + 1)) return false
-            return true
-        }
-        return go(root, "", 0)
     }
 
     fun walk(c: Context, fs: FileSystem, root: FSFolder, stop: () -> Boolean, visit: (Entry) -> Boolean) = walk(root, { fs.getFiles(c, it) }, stop) { it.file.fileSystem = fs; visit(it) }

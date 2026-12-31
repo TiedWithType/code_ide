@@ -6,7 +6,7 @@
   "scripts": {
     "check": "bun node_modules/typescript/bin/tsc -p .",
     "build": "bun build.mjs",
-    "test": "node engine.test.mjs && node host.test.mjs"
+    "test": "node engine.test.mjs && bun check.test.mjs && node host.test.mjs"
   },
   "devDependencies": {
     "@types/bun": "1.5.0",

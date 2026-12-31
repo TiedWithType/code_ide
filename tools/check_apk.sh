@@ -105,12 +105,14 @@ tools() {   # strona narzędzi z rozszerzeń w Chromium (Playwright): zwykłe, z
   E=$(timeout 120 node "$ROOT/android/tools/host.test.mjs" "$W/d/assets/tools/host.html" 2>&1 | tail -1)
   case "$E" in OK*) ok "strona narzędzi: $E"; $REPO tools $TL --done;; *) bad "strona narzędzi: $E";; esac
 }
-code() {   # silnik kodu (engine.js i TypeScript z rozszerzenia Bun)
-  NV="android/tools/engine.test.mjs extensions/tools/bun/tools"
-  $REPO code $NV || { ok "silnik kodu: $SAME"; return; }
-  JS=$(command -v bun || command -v node) || { bad "bun/node niedostępny: test silnika kodu niewykonany"; return; }
-  E=$(timeout 120 "$JS" "$ROOT/android/tools/engine.test.mjs" 2>&1 | tail -1)
-  case "$E" in OK*) ok "silnik kodu: $E"; $REPO code $NV --done;; *) bad "silnik kodu: $E";; esac
+code() {   # skrypty rozszerzenia Bun: silnik kodu (engine.js i TypeScript) oraz sprawdzanie i formatowanie (check.js)
+  for T in engine check; do
+    NV="android/tools/$T.test.mjs extensions/tools/bun/tools"
+    $REPO "code-$T" $NV || { ok "bun $T: $SAME"; continue; }
+    JS=$(command -v bun) || { bad "bun niedostępny: test $T niewykonany"; return; }
+    E=$(timeout 120 "$JS" "$ROOT/android/tools/$T.test.mjs" 2>&1 | tail -1)
+    case "$E" in OK*) ok "bun $T: $E"; $REPO "code-$T" $NV --done;; *) bad "bun $T: $E";; esac
+  done
 }
 host() {
   H=$(sh "$REL/test/run_host_tests.sh" 2>&1 | q | tee "$W/host.log" | tail -1)

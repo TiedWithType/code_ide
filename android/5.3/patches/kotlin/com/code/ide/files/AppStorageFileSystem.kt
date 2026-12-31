@@ -90,7 +90,7 @@ class AppStorageFileSystem(private val root: File) : LocalFileSystem() {
     companion object {
 
         /** Katalogi i pliki wewnętrzne w `files` (pierwszy człon ścieżki). */
-        private val INTERNAL = setOf("tabs.dat", "state", "fonts", "gfonts", Config.Storage.EXTENSIONS)
+        internal val INTERNAL = setOf("tabs.dat", "state", "fonts", "gfonts", Config.Storage.EXTENSIONS)
         private val INTERNAL_SUFFIX = listOf(".tmp", ".remote", ".new", ".bak", ".codeide-save")
 
         /** Czy ścieżka względem `files` jest wewnętrzna: ukryty człon, [INTERNAL] albo kopia robocza/zapasowa w katalogu głównym. */

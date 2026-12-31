@@ -43,9 +43,7 @@ K/tools/ToolHost.kt|4.2: osobny WebView z assets/tools/host.html, Web Worker na 
 K/tools/ToolsEngine.kt|4.2: narzędzia włączonych rozszerzeń dla składni, ustawienia, .<nazwa>rc projektu, zapytanie do skryptu
 K/tools/Problem.kt|4.2: Problem i Formatted (najmniejsza zmiana tekstu, caret); test hosta Extensions
 K/tools/Programs.kt|4.3: program narzędzia w trakcie instalacji rozszerzenia (Range, SHA-256, ZIP, próba --version), procesor, usuwanie; no_backup/programs
-K/tools/BunTool.kt|4.3: check (lint + typy w kopii cache/bun-check, fmt dla reszty składni) i format Buna, wyniki, opisy z messages; test hosta bunTests
-K/tools/TsConfig.kt|4.6: tsconfig/jsconfig jako JSONC, extends, references (of = projekt obejmujący plik), wzorce include → deklaracje .d.ts widoczne przy jednym pliku; test hosta bunTests
-K/tools/ProjectCheck.kt|4.6: reguły i typy całego projektu (wywołanie „project” z BunTool.run): dowiązania w folderze roboczym, bo Bun uruchamia eslint.config.js znaleziony w górę od pliku; typy raz na tsconfig, cwd poza projektem (bunfig.toml)
+K/tools/BunTool.kt|5.3: uruchamia check.js rozszerzenia (check, format, fix, project, test): folder cache/bun-check, limit czasu, przerwanie; starsze rozszerzenie bez skryptu = OLD; test hosta bunTests
 K/tools/Bun.kt|4.3: uruchamianie Buna: linker64, lib/<abi>/libbun.so (apply.py launcher), dowiązania bin/, preload, selfTest; CODE_IDE_RUN (MARK) znakuje procesy, signal() kończy je razem z potomkami
 K/editor/CodeEngine.kt|4.8: silnik kodu JS/TS – jeden proces Buna z engine.js (JSON po linii), kolejka (quiet = podpowiedzi, nowsze zastępuje czekające), limity i zatrzymanie; merge = kilka zmian jako jedna; używają EditorAssist, CodeNav, EditorProblems, FolderResults
 K/tools/RunService.kt|4.4: usługa pierwszego planu z powiadomieniem o działającym poleceniu (start/stop w RunActivity.start), manifest: apply.py run_service
@@ -209,6 +207,7 @@ K/extension/Welcome.kt|WELCOME 4.5: jednorazowe okno „Code IDE opiera się na 
 K/extension/AppParts.kt|APP-PART 4.5: pole `parts` manifestu (Emmet, Help) – tylko z podpisanego spisu, stałe id rozszerzenia i wersja api; w files.json osobna lista `parts` (4.4 jej nie widzi)
 K/editor/CodeNav.kt|4.7/4.8: opis (F1), definicja, użycia (Shift+F12) i zmiana nazwy przez CodeEngine; użycia i podgląd zmiany w FolderResults.uses i ResultsActivity.rename
 android/tools/src/bun/engine.ts|4.8: umowa w nagłówku (warm, complete, import, info, fixes, definition, uses, rename); ts.js = TypeScript 6.0.3 bez nieużywanych części (android/tools/typescript.mjs: EXPORTS, METHODS – dopisz, gdy engine.ts woła coś nowego); test engine.test.mjs
+android/tools/src/bun/check.ts|5.3: umowa w nagłówku; lint + typy w kopii, fmt, poprawki, oxlint, tsconfig (TsConfig), cały projekt (dowiązania, bo Bun uruchamia eslint.config.js znaleziony w górę od pliku), próba Buna; opisy messages.json; test check.test.mjs
 K/extension/SyntaxOffer.kt|4.7: propozycja rozszerzenia ze składnią dla pliku bez składni; spis assets/syntax/offers robi apply.py --offers z manifestów; wołane na końcu FileActions.Open.load
 K/extension/ExtensionManifest.kt minApp|4.7: `minApp` w manifeście i spisie; za stara aplikacja = ExtensionError „app” z prośbą o aktualizację
 K/extension/ExtensionCatalog.kt useBranch|TEST-CATALOG 4.5: spis z gałęzi z assets/branch, którą build.sh dopisuje tylko do buildu testowego
