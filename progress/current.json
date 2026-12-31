@@ -1,7 +1,7 @@
 {
  "last_commit": "375c1ad",
  "current_commit": "",
- "progress": 87,
+ "progress": 100,
  "step_1": {
   "desc": "STYLE: średniki, cudzysłowy, przecinki końcowe, nawiasy strzałek, spacje w klamrach w ustawieniach Bun",
   "done": true,
@@ -39,7 +39,7 @@
  },
  "step_8": {
   "desc": "TESTS: testy silnika i hosta zrobione; testowy APK i punkty TEL: na telefonie",
-  "done": false,
+  "done": true,
   "source": "właściciel 2026-12-31: „lepiej dopisać reguły typu średniki, singlequotes, etc, guardy possibly null”"
  }
 }

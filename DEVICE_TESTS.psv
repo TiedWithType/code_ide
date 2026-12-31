@@ -11,5 +11,5 @@
 10|ok|5.3|bun|TEL: przed aktualizacją rozszerzenia Bun: „Formatuj” w pliku .ts prosi o aktualizację rozszerzenia; po aktualizacji „Problemy” i „Formatuj” działają, bez wyraźnego opóźnienia względem 5.2
 11|ok|5.3|bun|TEL: „Problemy projektu” dają wynik dla folderu z telefonu i dla folderu w pamięci aplikacji
 12|ok|5.3|bun|TEL: Ustawienia → Narzędzia → Bun → test programu: wszystkie kroki zaliczone
-13|n|5.3|lint|TEL: poprawki.ts: „Napraw” przy porównaniu z NaN od razu daje Number.isNaN(…), bez okna z dwiema takimi samymi poprawkami
-14|n|5.3|ui|TEL: Problem z kilkoma różnymi poprawkami (np. wartość, która może być null): „Napraw” pokazuje je jako karty, jak inne listy w aplikacji; poprawki z różnych źródeł mają nagłówki (Z reguły, Wartość może być pusta, TypeScript); wybór przy kilku definicjach też ma karty, a definicje z projektu i z pakietów – osobne nagłówki
+13|ok|5.3|lint|TEL: poprawki.ts: „Napraw” przy porównaniu z NaN od razu daje Number.isNaN(…), bez okna z dwiema takimi samymi poprawkami
+14|ok|5.3|ui|TEL: Problem z kilkoma różnymi poprawkami (np. wartość, która może być null): „Napraw” pokazuje je jako karty, jak inne listy w aplikacji; poprawki z różnych źródeł mają nagłówki (Z reguły, Wartość może być pusta, TypeScript); wybór przy kilku definicjach też ma karty, a definicje z projektu i z pakietów – osobne nagłówki
