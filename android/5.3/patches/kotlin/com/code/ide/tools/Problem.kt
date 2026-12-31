@@ -5,14 +5,23 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** Błąd albo ostrzeżenie narzędzia: zakres w tekście (przesuwa się razem z nim), opis i nazwa reguły. */
-class Problem(var start: Int, var end: Int, val error: Boolean, val message: String, val rule: String?) {
+class Problem(var start: Int, var end: Int, val error: Boolean, val message: String, val rule: String?, fixes: List<Fix> = emptyList()) {
+    /** Zmiana podana przez regułę; pusty [title] – bez opisu. [safe] – nie zmienia działania kodu, więc nadaje się do poprawienia wszystkiego naraz. */
+    class Fix(val title: String, val start: Int, val end: Int, val text: String, val safe: Boolean) {
+        fun json(): JSONObject = JSONObject().put("title", title).put("start", start).put("end", end).put("text", text).put("safe", safe)
+    }
+
+    var fixes = fixes
+        private set
     /** Silnik kodu umie to poprawić ([CodeEngine]). */
-    var fix = false
+    var engine = false
+    val fix get() = engine || fixes.isNotEmpty()
 
     companion object {
         const val MAX = 500
         private const val MAX_MESSAGE = 300
         private const val MAX_RULE = 60
+        private const val MAX_FIXES = 5
 
         fun message(text: String?): String = ExtensionManifest.visible(text.orEmpty()).let { if (it.length > MAX_MESSAGE) it.take(MAX_MESSAGE - 1).trimEnd() + "…" else it }
 
@@ -23,7 +32,14 @@ class Problem(var start: Int, var end: Int, val error: Boolean, val message: Str
             if (text.isEmpty()) return@mapNotNull null
             val start = o.optInt("start").coerceIn(0, length)
             Problem(start, o.optInt("end").coerceIn(start, length), o.optString("severity") != "warning", text,
-                (o.opt("rule") as? String)?.let { ExtensionManifest.visible(it).take(MAX_RULE) }?.takeIf { it.isNotEmpty() })
+                (o.opt("rule") as? String)?.let { ExtensionManifest.visible(it).take(MAX_RULE) }?.takeIf { it.isNotEmpty() }, fixes(o.optJSONArray("fixes"), length))
+        }
+
+        private fun fixes(json: JSONArray?, length: Int): List<Fix> = (0 until minOf(json?.length() ?: 0, MAX_FIXES)).mapNotNull { i ->
+            val o = json!!.optJSONObject(i) ?: return@mapNotNull null
+            val start = o.optInt("start", -1); val end = o.optInt("end", -1)
+            val text = o.opt("text") as? String
+            if (text == null || start < 0 || end < start || end > length) null else Fix(message(o.opt("title") as? String), start, end, text, o.optBoolean("safe"))
         }
 
         /**
@@ -43,6 +59,12 @@ class Problem(var start: Int, var end: Int, val error: Boolean, val message: Str
         /** Zakresy po zmianie [before] znaków od [at] na [after] innych; zmieniony na granicy albo szerzej niż w środku – odpada. */
         fun shift(list: List<Problem>, at: Int, before: Int, after: Int): List<Problem> = list.filter { p ->
             val d = after - before
+            // zmiana obok albo wewnątrz poprawki: jej tekst już nie pasuje, nowe sprawdzenie poda właściwy
+            if (p.fixes.isNotEmpty()) p.fixes = p.fixes.mapNotNull { f -> when {
+                f.end < at -> f
+                f.start > at + before -> Fix(f.title, f.start + d, f.end + d, f.text, f.safe)
+                else -> null
+            } }
             when {
                 p.end < at || p.end == at && p.start < at -> true
                 p.start >= at + before -> { p.start += d; p.end += d; true }

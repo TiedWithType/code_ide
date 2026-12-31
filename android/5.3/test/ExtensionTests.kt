@@ -206,6 +206,25 @@ private fun bunTests() {
             listOf(found.size, o.opt("strictNullChecks"), o.opt("noUncheckedIndexedAccess"))
         }
         eq("bun: możliwy null", listOf(nulls("javascript", true, false), nulls("javascript", false, true), nulls("typescript", true, false)), listOf(listOf(1, true, null), listOf(1, null, true), listOf(5, null, null)))
+        // LINT-FIX, LINT-OX: poprawki reguł i wynik oxlint z miejscami w bajtach
+        fun list(a: org.json.JSONArray) = (0 until a.length()).map { a.getJSONObject(it) }
+        val same = BunTool.check(request("let żó = 1;\nif (x == 1) f(\\d);", "javascript"), work(), pl + mapOf("no-undef" to "x", "Remove the `\\`." to "Usuń ukośnik")) { args, _, _ -> if (args[0] == "check") Bun.Result(0, "", 1) else Bun.Result(1, """[{"messages":[
+            {"ruleId":"no-var","severity":1,"message":"m","line":1,"column":5,"endLine":1,"endColumn":7,"fix":{"range":[0,11],"text":"const żó = 1;"}},{"ruleId":"no-var","severity":1,"message":"m","line":2,"column":7,"fix":{"range":[5,900],"text":""},
+            "suggestions":[{"desc":"Use '==='","fix":{"range":[18,20],"text":"==="}},{"desc":"Remove the `\\`.","fix":{"range":[26,27],"text":""}}]}]}]""", 1) }
+        eq("bun: poprawki reguł", list(same).map { o -> list(o.getJSONArray("fixes")).map { listOf(it["title"], it["start"], it["end"], it["text"], it["safe"]) } },
+            listOf(listOf(listOf("let → const", 0, 11, "const żó = 1;", true)), listOf(listOf("== → ===", 18, 20, "===", false), listOf("Usuń ukośnik", 26, 27, "", false))))
+        fun fixed(output: String) = work().let { w -> BunTool.fix(request("var a = 1", "typescript"), w) { args, _, _ -> check("bun: tylko podgląd poprawek", "--fix-dry-run" in args && "--fix" !in args && "--stdin" in args); Bun.Result(1, output, 1) } }.getString("text")
+        eq("bun: napraw automatycznie", listOf(fixed("""[{"messages":[],"output":"const a = 1"}]"""), fixed("""[{"messages":[]}]""")), listOf("const a = 1", "var a = 1"))
+        val ox = """note: Using .oxlintrc.json. eslint.config.js is ignored.
+{ "diagnostics": [{"message": "Unexpected var","code": "eslint(no-var)","severity": "error","filename": "a.js","labels": [{"span": {"offset": 10,"length": 3,"line": 2,"column": 1}}]},
+{"message": "'ż' is not defined.","code": "eslint(no-undef)","severity": "warning","filename": "a.js","labels": [{"label": "first","span": {"offset": 5,"length": 2}}]},
+{"message": "`x` of 'y'","code": "typescript(no-x)","severity": "warning","filename": "a.js","labels": [{"label": "defined here","span": {"offset": 0,"length": 1}},{"label": "duplicated here","span": {"offset": 14,"length": 2}}]},
+{"message": "Unclosed block","severity": "error","filename": "sub/b.js","labels": []},{"message": "File ignored","severity": "warning","filename": "a.js","labels": []}],
+ "number_of_files": 1 }"""
+        val oxText = "a = \"ż\";\nvar ż;"
+        eq("oxlint: jeden plik", check(request(oxText, "javascript", own = true), ox), listOf("9-12 e no-var Użyj let", "5-6 w no-undef „ż” nie istnieje", "13-14 w typescript/no-x `x` of 'y'", "0-1 e null Niezamknięty blok"))
+        val broken = Bun.Result(1, "", 1, "error: Cannot use the configuration file /data/x/.oxlintrc.json:\nFailed to load config \"./x.json\" to extend from.\n\nx")
+        eq("oxlint: zepsuta konfiguracja", BunTool.reason(broken), "Cannot use the configuration file .oxlintrc.json: Failed to load config \"./x.json\" to extend from.")
         // TYPES-DTS: deklaracje, które widzi projekt, bez samego sprawdzanego pliku
         val T = com.code.ide.tools.TsConfig
         fun put(p: String, t: String) = java.io.File(dir, p).apply { parentFile.mkdirs(); writeText(t) }
@@ -245,6 +264,9 @@ private fun bunTests() {
             listOf(listOf("a.ts", 1, 4, "error", "TS2322"), listOf("s.js", 0, 0, "warning", "no-var")))
         eq("projekt: niepełne typy", listOf(one, project(false, "@/a.ts(1,1): error TS1005: x\nnote: Stopped before type checking 1 file.")).map { it["partial"] }, listOf(false, true))
         project(true, ""); eq("projekt: ESLint projektu za zgodą", linted.size to calls.none { "--rule" in it }, 1 to true)
+        val oxProject = work().let { w -> com.code.ide.tools.ProjectCheck.run(request("", "typescript", whole.path, true), w, pl) { args, _, _ -> Bun.Result(if (args[0] == "check") 0 else 1, if (args[0] == "check") "" else """{"diagnostics":[
+            {"message":"m","code":"eslint(no-var)","severity":"error","filename":"a.ts","labels":[{"span":{"offset":2,"length":3}}]},{"message":"m","code":"eslint(no-var)","severity":"error","filename":"other.ts","labels":[]}]}""", 1) } }
+        eq("projekt: oxlint", list(oxProject.getJSONArray("problems")).map { listOf(it["file"], it["line"], it["column"], it["rule"]) }, listOf(listOf("a.ts", 1, 0, "no-var")))
         var finished = false
         val failed = try { BunTool.check(request(text, "typescript"), work(), pl) { args, _, _ -> if (args[0] == "check") { Thread.sleep(200); finished = true }; Bun.Result(1, "", 1) }; false } catch (e: java.io.IOException) { true }
         check("bun: błąd reguł czeka na koniec typów", failed && finished)
@@ -319,6 +341,9 @@ private fun problemTests() {
     fun shift(at: Int, before: Int, after: Int) = Problem.shift(listOf(p(10, 15)), at, before, after).map { it.start to it.end }
     eq("tools: zakres po zmianie tekstu", listOf(shift(2, 0, 3), shift(20, 1, 0), shift(12, 0, 2), shift(12, 2, 0), shift(8, 4, 0), shift(10, 5, 0), shift(10, 0, 1), shift(15, 0, 1)),
         listOf(listOf(13 to 18), listOf(10 to 15), listOf(10 to 17), listOf(10 to 13), listOf(), listOf(), listOf(11 to 16), listOf(10 to 15)))
+    fun fixes(at: Int, before: Int, after: Int) = Problem.shift(Problem.parse(org.json.JSONArray("""[{"start":10,"end":15,"message":"m","fixes":[{"title":"t","start":10,"end":13,"text":"x","safe":true},{"start":4,"end":3,"text":"x"},{"start":1,"end":99,"text":"x"},{"start":1,"end":2}]}]"""), 40), at, before, after)
+        .flatMap { p -> p.fixes.map { listOf(it.title, it.start, it.end, it.text, it.safe) } }
+    eq("tools: poprawka po zmianie tekstu", listOf(fixes(2, 0, 3), fixes(20, 1, 0), fixes(12, 0, 1), fixes(13, 0, 1), fixes(10, 0, 1)), listOf(listOf(listOf("t", 13, 16, "x", true)), listOf(listOf("t", 10, 13, "x", true)), listOf(), listOf(), listOf()))
     val some = listOf(p(12, 13, false), p(17, 18), p(33, 34))
     eq("tools: pokazany przy kursorze", listOf(15, 19, 12, 50).map { Problem.shown(some, it, line)?.start }, listOf(17, 17, 12, 17))
     eq("tools: błąd w linii przed ostrzeżeniem", listOf(29, 23, 26).map { Problem.shown(listOf(p(22, 23), p(22, 23, false, "a"), p(25, 26, false, "b")), it, line)?.rule }, listOf(null, null, "b"))

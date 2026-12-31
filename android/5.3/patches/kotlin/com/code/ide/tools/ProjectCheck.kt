@@ -8,7 +8,6 @@ import java.nio.file.Files
 import java.util.concurrent.Callable
 import java.util.concurrent.FutureTask
 import org.json.JSONArray
-import org.json.JSONException
 import org.json.JSONObject
 
 /**
@@ -77,11 +76,17 @@ internal object ProjectCheck {
             for (part in batches(list)) {
                 val at = if (own) root else File(work, "lint" + n++).also { m -> for (s in part) link(File(m, s.path), s.file) }
                 val answer = exec.run(listOf("lint", "--no-script", "-f", "json") + args + "--" + part.map { it.path }, at, null)
-                val files = try { JSONArray(answer.output) } catch (e: JSONException) {
+                val byPath = part.associateBy { it.path }
+                val json = BunTool.answer(answer.output)
+                if (json is JSONObject) {
+                    fun source(name: String) = byPath[at.resolve(name).toRelativeString(at)]
+                    for ((name, found) in BunTool.oxlint(json, messages) { source(it)?.text }) out[source(name)!!.path] = found
+                    continue
+                }
+                val files = json as? JSONArray ?: run {
                     if (own) BunTool.reason(answer)?.let { throw BunTool.Refused(it) }   // zepsuta konfiguracja projektu
                     throw IOException("lint ${answer.code}")
                 }
-                val byPath = part.associateBy { it.path }
                 for (i in 0 until files.length()) {
                     val o = files.getJSONObject(i)
                     val s = byPath[File(o.optString("filePath")).toRelativeString(at)] ?: continue

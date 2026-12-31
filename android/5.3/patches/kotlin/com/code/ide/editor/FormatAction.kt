@@ -8,6 +8,7 @@ import com.code.ide.CodeActivity
 import com.code.ide.document.Document
 import com.code.ide.extension.ExtensionCatalogActivity
 import com.code.ide.text.Minified
+import com.code.ide.tools.BunTool
 import com.code.ide.tools.Formatted
 import com.code.ide.tools.ToolHost
 import com.code.ide.tools.ToolViews
@@ -115,16 +116,22 @@ object FormatAction {
         return true
     }
 
+    /** Poprawki reguł z programu [tool] ([BunTool.FIX]) wstawione jak wynik formatowania. */
+    fun fix(a: CodeActivity, d: Document, tool: ToolsEngine.Tool, limit: Long, done: (Formatted?, String) -> Unit) {
+        if (!LineActions.writable(a.textEditor) || d.isLocked()) return Notice.show(a, AppUi.text(a, "format_json_read_only"), group = GROUP)
+        run(a, d, tool, 0, 0, limit, method = BunTool.FIX, done = done)
+    }
+
     /** Formatuje i wstawia wynik jednym krokiem cofania; tekst zmieniony w trakcie zostaje bez zmian (błąd changed). */
     private fun run(a: CodeActivity, d: Document, tool: ToolsEngine.Tool, from: Int, to: Int, limit: Long, name: String = d.getName().orEmpty(),
-                    path: String? = if (d.isLocal()) d.getPath() else null, done: (Formatted?, String) -> Unit): ToolHost.Job {
+                    path: String? = if (d.isLocal()) d.getPath() else null, method: String = "format", done: (Formatted?, String) -> Unit): ToolHost.Job {
         val editor = a.textEditor
         val version = d.textVersion()
         val text = editor.text.toString()
         val start = minOf(from, to).coerceAtLeast(0); val end = maxOf(from, to).coerceAtLeast(0)
         val language = ToolsEngine.language(d, a)
         val unit = a.tabCharacter; val tab = editor.tabSize
-        return ToolHost.run(a, tool, "format", language, limit, { ToolsEngine.request(tool, text, language, name, path, unit, tab, start, end) }) { r ->
+        return ToolHost.run(a, tool, method, language, limit, { ToolsEngine.request(tool, text, language, name, path, unit, tab, start, end) }) { r ->
             val result = (r.value as? JSONObject)?.let { Formatted.parse(it, text.length) }
             if (result == null) return@run done(null, r.error.ifEmpty { "script" })
             val new = result.text ?: return@run done(result, "")

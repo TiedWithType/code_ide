@@ -4,3 +4,7 @@
 3|n|5.3|null|TEL: „Możliwy brak elementu tablicy” włączone: styl-null.ts pokazuje błąd przy list[0], wyłączone – nie
 4|n|5.3|null|TEL: „Napraw” przy błędzie proponuje „?.”, sprawdzenie przez if i (w .ts) „!”; po użyciu błąd znika
 5|n|5.3|null|TEL: „Problemy projektu” pokazuje te same ostrzeżenia dla plików JS
+6|n|5.3|lint|TEL: poprawki.ts: „Napraw” przy == daje ===, przy NaN dwie możliwości do wyboru; „Cofnij” w komunikacie przywraca kod
+7|n|5.3|lint|TEL: poprawki.ts: „Problemy” → „Napraw automatycznie” zamienia var na let/const jednym krokiem; jedno cofnięcie przywraca całość
+8|n|5.3|lint|TEL: projekt oxlint-test z włączonymi „Ustawieniami projektu”: app.js i „Problemy projektu” pokazują no-var jako błąd, podkreślenie za polskimi literami jest we właściwym miejscu
+9|n|5.3|help|TEL: Pomoc: „New in 5.3”, 5.2, 5.1 i 5 osobno, pod nimi „New in 4.0 – 4.8”

@@ -15,18 +15,28 @@
   "source": "plan 5.1, 2026-12-31"
  },
  "step_4": {
-  "desc": "LINT-OX: przy .oxlintrc.json bun lint zwraca inny JSON ({diagnostics:[…]}), którego lintResults nie czyta, więc z włączonymi „Ustawieniami projektu” sprawdzanie kończy się błędem; dodać odczyt",
+  "desc": "PROJ-PKGS: @eslint/js, typescript-eslint i podobne jako małe zamienniki przez NODE_PATH, żeby konfiguracja ESLint działała bez node_modules (próba: wyniki typescript-eslint zgodne)",
   "done": false,
   "source": "plan 5.3, 2026-12-31 (właściciel wybrał styl i null)"
  },
  "step_5": {
-  "desc": "LINT-FIX: poprawki reguł z pól fix i suggestions wyniku lint w „Napraw” i „Napraw wszystko w pliku”",
+  "desc": "BOOKMARKS: zakładki w liniach pliku",
   "done": false,
-  "source": "plan 5.3, 2026-12-31 (właściciel wybrał styl i null)"
+  "source": "propozycje 5.3, 2026-12-31 (właściciel wybrał A i B)"
  },
  "step_6": {
-  "desc": "PROJ-PKGS: @eslint/js, typescript-eslint i podobne jako małe zamienniki przez NODE_PATH, żeby konfiguracja ESLint działała bez node_modules (próba: wyniki typescript-eslint zgodne)",
+  "desc": "CURSORS: kilka kursorów naraz",
   "done": false,
-  "source": "plan 5.3, 2026-12-31 (właściciel wybrał styl i null)"
+  "source": "propozycje 5.3, 2026-12-31 (właściciel wybrał A i B)"
+ },
+ "step_7": {
+  "desc": "DISK-DIFF: porównanie karty z plikiem na dysku; makiety pokazane właścicielowi: pozycja w „Więcej”, okno porównania z cofaniem pojedynczej zmiany i pytanie po zmianie pliku z zewnątrz",
+  "done": false,
+  "source": "propozycje 5.3, 2026-12-31 (właściciel wybrał A i B)"
+ },
+ "step_8": {
+  "desc": "ENCODINGS: odczyt i zapis plików w innym kodowaniu niż UTF-8",
+  "done": false,
+  "source": "propozycje 5.3, 2026-12-31 (właściciel wybrał A i B)"
  }
 }

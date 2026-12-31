@@ -1,7 +1,7 @@
 {
  "last_commit": "375c1ad",
  "current_commit": "",
- "progress": 80,
+ "progress": 85,
  "step_1": {
   "desc": "STYLE: średniki, cudzysłowy, przecinki końcowe, nawiasy strzałek, spacje w klamrach w ustawieniach Bun",
   "done": true,
@@ -18,6 +18,21 @@
   "source": "właściciel 2026-12-31: „lepiej dopisać reguły typu średniki, singlequotes, etc, guardy possibly null”"
  },
  "step_4": {
+  "desc": "LINT-FIX: „Napraw” dla reguł (fix, suggestions) i „Napraw automatycznie” pod listą problemów (lint --fix-dry-run, jeden krok cofania)",
+  "done": true,
+  "source": "właściciel 2026-12-31: „wybieram A i B, wgl pomoc już nie opisuje nowości”"
+ },
+ "step_5": {
+  "desc": "LINT-OX: odczyt wyniku oxlint przy .oxlintrc.json (plik i projekt; bajty → znaki, bez gotowych poprawek)",
+  "done": true,
+  "source": "właściciel 2026-12-31: „wybieram A i B, wgl pomoc już nie opisuje nowości”"
+ },
+ "step_6": {
+  "desc": "HELP-NEWS: nowości od 5 osobno dla każdej wersji, wcześniejsze razem jako 4.0 – 4.8",
+  "done": true,
+  "source": "właściciel 2026-12-31: „wybieram A i B, wgl pomoc już nie opisuje nowości”"
+ },
+ "step_7": {
   "desc": "TESTS: testy silnika i hosta zrobione; testowy APK i punkty TEL: na telefonie",
   "done": false,
   "source": "właściciel 2026-12-31: „lepiej dopisać reguły typu średniki, singlequotes, etc, guardy possibly null”"

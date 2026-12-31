@@ -23,6 +23,8 @@ import org.json.JSONObject
 object BunTool {
     /** Metoda [run]: problemy całego folderu `path` ([ProjectCheck]). */
     const val PROJECT = "project"
+    /** Metoda [run]: tekst po bezpiecznych poprawkach reguł ([Problem.Fix.safe]); odpowiedź jak z `format`. */
+    const val FIX = "fix"
 
     /** Uruchamia Buna: argumenty, folder, wejście. */
     internal fun interface Exec { fun run(args: List<String>, dir: File, input: String?): Bun.Result }
@@ -72,6 +74,7 @@ object BunTool {
                 when (method) {
                     "format" -> format(r, dir, messages, exec)
                     PROJECT -> ProjectCheck.run(r, dir, messages, exec)
+                    FIX -> fix(r, dir, exec)
                     else -> check(r, dir, messages, exec)
                 }
             } catch (e: Refused) { JSONObject().put("error", e.message)
@@ -150,7 +153,12 @@ object BunTool {
     /** Bun odmówił z powodu [message] (konfiguracja projektu): treść dla użytkownika. */
     internal class Refused(message: String) : IOException(message)
 
-    internal fun reason(r: Bun.Result) = (r.error + "\n" + r.output).lineSequence().firstOrNull { it.startsWith("error: ") }?.substring(7)?.trim()?.takeIf { it.isNotEmpty() }
+    internal fun reason(r: Bun.Result): String? {
+        val rows = (r.error + "\n" + r.output).lines().dropWhile { !it.startsWith("error: ") }
+        val first = rows.firstOrNull()?.substring(7)?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        if (!first.endsWith(":")) return first
+        return (listOf(first) + rows.drop(1).map { it.trim() }.takeWhile { it.isNotEmpty() }.take(2)).joinToString(" ").replace(Regex("(?<![\\w.:/])/\\S*/"), "")   // same nazwy plików
+    }
 
     /** Całe linie zaznaczenia bez wspólnego wcięcia, sformatowane przez [format] i wcięte z powrotem. */
     private fun lines(r: JSONObject, text: String, from: Int, to: Int, format: (String) -> JSONObject): JSONObject {
@@ -171,7 +179,7 @@ object BunTool {
 
     // --- sprawdzanie ---------------------------------------------------------------------------------------------
 
-    internal class Found(val start: Int, val end: Int, val error: Boolean, val message: String, val rule: String?)
+    internal class Found(val start: Int, val end: Int, val error: Boolean, val message: String, val rule: String?, val fixes: List<Problem.Fix> = emptyList())
 
     internal fun check(r: JSONObject, dir: File, messages: Map<String, String>, exec: Exec): JSONArray {
         val text = r.getString("text"); val language = r.optString("language")
@@ -201,7 +209,7 @@ object BunTool {
     }
 
     private fun json(found: List<Found>) = JSONArray().apply {
-        for (f in found.take(Problem.MAX)) put(JSONObject().put("start", f.start).put("end", f.end).put("severity", if (f.error) "error" else "warning").put("message", f.message).put("rule", f.rule))
+        for (f in found.take(Problem.MAX)) put(JSONObject().put("start", f.start).put("end", f.end).put("severity", if (f.error) "error" else "warning").put("message", f.message).put("rule", f.rule).put("fixes", JSONArray(f.fixes.map { it.json() })))
     }
 
     /** Prawie na pewno pomyłka; inne reguły dają ostrzeżenie. */
@@ -233,25 +241,79 @@ object BunTool {
 
     internal fun picked(r: JSONObject): List<String> = r.optJSONObject("settings")?.optJSONArray("rules")?.let { a -> (0 until a.length()).map(a::getString) }.orEmpty()
 
-    private fun lint(r: JSONObject, text: String, language: String, dir: File, messages: Map<String, String>, exec: Exec): List<Found> {
-        val ts = language == "typescript" || language == "tsx"
+    /** Jeden plik przez stdin; [args] – dodatkowe argumenty, [read] – wynik z odpowiedzi Buna (true = konfiguracja projektu), [bad] – czy jest w nim błąd składni. */
+    private fun <T> stdin(r: JSONObject, args: List<String>, dir: File, exec: Exec, read: (Bun.Result, Boolean) -> T, bad: (T) -> Boolean): T {
+        val text = r.getString("text"); val language = r.optString("language")
         val project = project(r, LINT_CONFIG, "eslintConfig")
-        val picked = picked(r)
-        fun run(script: Boolean): List<Found> {
-            val own = if (project != null) emptyList() else rules(picked, ts, script) + if (script) listOf("--parser-options", "sourceType:script") else emptyList()
-            val out = exec.run(listOf("lint", "--no-script", "-f", "json", "--stdin", "--stdin-filename=" + (project?.path ?: fileName(r))) + own, project?.parentFile ?: dir, text)
-            val list = try { JSONArray(out.output).optJSONObject(0)?.optJSONArray("messages") } catch (e: JSONException) { null }
-            if (list == null) {
-                // zepsuta konfiguracja projektu: powód zamiast ciszy
-                if (project == null) throw IOException("lint ${out.code}")
-                return listOf(Found(0, 0, false, reason(out) ?: throw IOException("lint ${out.code}"), "config"))
-            }
-            return lintResults(list, text, ts, if (project == null) picked.toSet() else null, messages)
+        fun run(script: Boolean): T {
+            val own = if (project != null) emptyList() else rules(picked(r), typed(language), script) + if (script) listOf("--parser-options", "sourceType:script") else emptyList()
+            return read(exec.run(listOf("lint", "--no-script", "-f", "json") + args + "--stdin" + ("--stdin-filename=" + (project?.path ?: fileName(r))) + own, project?.parentFile ?: dir, text), project != null)
         }
         val script = isScript(text, r.optString("name"), language)
         val first = run(script)
-        if (!script || project != null || first.none { it.error && it.rule == null }) return first
-        return run(false).takeIf { again -> again.none { it.error && it.rule == null } } ?: first   // np. await poza funkcją
+        if (!script || project != null || !bad(first)) return first
+        return run(false).takeIf { !bad(it) } ?: first   // np. await poza funkcją
+    }
+
+    private fun typed(language: String) = language == "typescript" || language == "tsx"
+
+    private fun lint(r: JSONObject, text: String, language: String, dir: File, messages: Map<String, String>, exec: Exec): List<Found> = stdin(r, emptyList(), dir, exec, { out, own ->
+        when (val json = answer(out.output)) {
+            is JSONObject -> oxlint(json, messages) { text }.values.flatten()
+            is JSONArray -> lintResults(json.optJSONObject(0)?.optJSONArray("messages") ?: throw IOException("lint ${out.code}"), text, typed(language), if (own) null else picked(r).toSet(), messages)
+            // zepsuta konfiguracja projektu: powód zamiast ciszy
+            else -> listOf(Found(0, 0, false, (if (own) reason(out) else null) ?: throw IOException("lint ${out.code}"), "config"))
+        }
+    }) { found -> found.any { it.error && it.rule == null } }
+
+    /** Tekst po poprawkach reguł, które nie zmieniają działania; Bun powtarza je, aż nie ma czego poprawić (`var` → `let` → `const`). */
+    internal fun fix(r: JSONObject, dir: File, exec: Exec): JSONObject {
+        val o = stdin(r, listOf("--fix-dry-run"), dir, exec, { out, _ -> (answer(out.output) as? JSONArray)?.optJSONObject(0) ?: throw IOException("fix ${out.code}") }) { it.optInt("fatalErrorCount") > 0 }
+        return JSONObject().put("text", o.opt("output") as? String ?: r.getString("text"))
+    }
+
+    /** Wynik `lint -f json`: tablica plików (ESLint) albo obiekt z `diagnostics` (konfiguracja oxlint), czasem z uwagą przed nim; null – coś innego. */
+    internal fun answer(output: String): Any? = Regex("^[\\[{]", RegexOption.MULTILINE).find(output)?.let {
+        try { org.json.JSONTokener(output.substring(it.range.first)).nextValue() } catch (e: JSONException) { null }
+    }
+
+    /** Miejsce błędu, gdy wpis pokazuje też wcześniejsze; zwykle jest pierwsze. */
+    private val SECOND = Regex("duplicated here|redeclared here|re-?assigned here")
+    private const val PART_OF_NAME = "[\\p{L}\\p{N}_$]"
+    private val NAME = Regex("(?!\\p{N})$PART_OF_NAME+")
+
+    /** Wynik `lint -f json` z konfiguracją oxlint: plik → problemy; miejsca są w bajtach UTF-8. [text] – treść pliku, null = pominąć. */
+    internal fun oxlint(json: JSONObject, messages: Map<String, String>, text: (String) -> String?): Map<String, List<Found>> {
+        val out = LinkedHashMap<String, ArrayList<Found>>(); val bytes = HashMap<String, ByteArray?>()
+        val list = json.optJSONArray("diagnostics") ?: return out
+        for (i in 0 until list.length()) {
+            val d = list.getJSONObject(i); val name = d.optString("filename")
+            val error = d.optString("severity") == "error"
+            val rule = (d.opt("code") as? String)?.let { c -> Regex("^(.+)\\((.+)\\)$").find(c)?.destructured?.let { (from, id) -> if (from == "eslint") id else "$from/$id" } ?: c }
+            if (rule == null && !error) continue   // plik pominięty przez ustawienia
+            val source = text(name) ?: continue; val raw = bytes.getOrPut(name) { source.toByteArray() }!!
+            fun at(b: Int) = String(raw, 0, b.coerceIn(0, raw.size)).length.coerceAtMost(source.length)
+            val labels = d.optJSONArray("labels")?.let { l -> (0 until l.length()).map(l::getJSONObject) }.orEmpty()
+            val span = (labels.firstOrNull { SECOND.containsMatchIn(it.optString("label")) } ?: labels.firstOrNull())?.optJSONObject("span")
+            val start = at(span?.optInt("offset") ?: 0)
+            val (a, b) = line(source, start, at((span?.optInt("offset") ?: 0) + (span?.optInt("length") ?: 0)))
+            out.getOrPut(name) { ArrayList() }.add(Found(a, b, error, oxlintText(messages, rule, d.optString("message"), source.substring(a, b)), rule))
+        }
+        return out
+    }
+
+    /** Opisy oxlint są inne niż w ESLint: tłumaczenie z nazwą tylko wtedy, gdy to nazwa z miejsca błędu [place]. */
+    private fun oxlintText(messages: Map<String, String>, rule: String?, text: String, place: String): String {
+        if (rule == null) return translate(messages, null, text)
+        val found = messages[rule] ?: return text
+        val name = place.takeIf { NAME.matches(it) && Regex("(?<!$PART_OF_NAME)" + Regex.escape(it) + "(?!$PART_OF_NAME)").containsMatchIn(text) }
+        return if (!HOLE.containsMatchIn(found)) found else if (name == null || "$2" in found) text else found.replace("$1", name)
+    }
+
+    /** Zakres do końca pierwszej linii: cała funkcja albo blok nie jest podkreślany; pusty – słowo w tym miejscu. */
+    private fun line(text: String, start: Int, end: Int): Pair<Int, Int> {
+        val stop = (start until end).firstOrNull { text[it] == '\n' || text[it] == '\r' } ?: end
+        return if (stop <= start) word(text, start) else start to stop
     }
 
     /** Wynik `lint -f json`; [picked] – reguły do pokazania, null = wszystkie (z ustawień projektu). */
@@ -261,13 +323,35 @@ object BunTool {
         val rule = (m.opt("ruleId") as? String)?.let { if (picked == null) it else it.removePrefix("@typescript-eslint/") }
         if (!fatal && (rule == null || picked != null && rule !in picked)) return@mapNotNull null
         // parser TypeScript liczy kolumny błędu składni od zera
-        var start = offset(text, m.optInt("line", 1), m.optInt("column", 1) - if (fatal && ts) 0 else 1)
-        var end = if (m.isNull("endLine")) start else offset(text, m.optInt("endLine"), m.optInt("endColumn", 1) - 1)
-        val eol = (start until end).firstOrNull { text[it] == '\n' || text[it] == '\r' }
-        if (eol != null) end = eol   // cała funkcja albo blok: tylko pierwsza linia
-        if (end <= start) word(text, start).let { start = it.first; end = it.second }
+        val from = offset(text, m.optInt("line", 1), m.optInt("column", 1) - if (fatal && ts) 0 else 1)
+        val (start, end) = line(text, from, if (m.isNull("endLine")) from else offset(text, m.optInt("endLine"), m.optInt("endColumn", 1) - 1))
         val message = m.optString("message").removePrefix("Parsing error: ").substringBefore(" Allowed unused ")
-        Found(start, end, fatal || m.optInt("severity") == 2, translate(messages, rule?.removePrefix("@typescript-eslint/"), if (fatal) TOKEN.replace(message) { "Unexpected token '${it.groupValues[1]}'" } else message), rule)
+        Found(start, end, fatal || m.optInt("severity") == 2, translate(messages, rule?.removePrefix("@typescript-eslint/"), if (fatal) TOKEN.replace(message) { "Unexpected token '${it.groupValues[1]}'" } else message), rule, fixes(m, text, messages))
+    }
+
+    private const val MAX_TITLE = 60
+
+    /** Poprawki jednego wpisu: `fix` nie zmienia działania kodu, `suggestions` są do wyboru. */
+    private fun fixes(m: JSONObject, text: String, messages: Map<String, String>): List<Problem.Fix> {
+        val more = m.optJSONArray("suggestions")
+        return (listOf(m.optJSONObject("fix") to null) + (0 until (more?.length() ?: 0)).map { i -> more!!.getJSONObject(i).let { it.optJSONObject("fix") to it.optString("desc") } }).mapNotNull { (f, desc) ->
+            val range = f?.optJSONArray("range") ?: return@mapNotNull null
+            val a = range.optInt(0, -1); val b = range.optInt(1, -1)
+            if (a < 0 || b < a || b > text.length) return@mapNotNull null
+            val new = f.optString("text")
+            Problem.Fix(title(text.substring(a, b), new) ?: desc?.let { translate(messages, null, it) }.orEmpty(), a, b, new, desc == null)
+        }
+    }
+
+    /** `let → const`: zmienione słowa; null, gdy z czegoś zostaje pustka albo jest tego za dużo. */
+    internal fun title(old: String, new: String): String? {
+        val (x, y, z) = Formatted.difference(old, new) ?: return null
+        fun part(c: Char) = c.isLetterOrDigit() || c == '_' || c == '$'
+        var a = x; while (a > 0 && part(old[a - 1])) a--
+        var more = 0; while (y + more < old.length && part(old[y + more])) more++
+        var from = old.substring(a, y + more); var to = new.substring(a, z + more)
+        if (from.isBlank() || to.isBlank()) { from = old; to = new }   // `==` → `===`
+        return "${from.trim()} → ${to.trim()}".takeIf { from.isNotBlank() && to.isNotBlank() && it.length <= MAX_TITLE && '\n' !in it && '\r' !in it }
     }
 
     private val TOKEN = Regex("^Unexpected token ([^'].*)$")

@@ -511,6 +511,8 @@
  "preview_unsupported": ["Preview works for HTML, Markdown, SVG, JSON and CSV", "Podgląd działa dla HTML, Markdown, SVG, JSON i CSV"],
  "problems_errors": ["%1$d {error|errors}", "%1$d {błąd|błędy|błędów}"],
  "problems_fix": ["Fix", "Napraw"],
+ "problems_fix_all": ["Fix automatically (%1$d)", "Napraw automatycznie (%1$d)"],
+ "problems_fixed_all": ["Fixed automatically", "Naprawiono automatycznie"],
  "problems_group_errors": ["Errors", "Błędy"],
  "problems_group_warnings": ["Warnings", "Ostrzeżenia"],
  "problems_in": ["Problems in %1$s", "Problemy w %1$s"],

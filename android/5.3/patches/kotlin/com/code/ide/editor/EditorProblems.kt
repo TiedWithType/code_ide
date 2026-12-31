@@ -126,28 +126,55 @@ class EditorProblems(private val a: CodeActivity) {
         CodeEngine.ask(a, p, "fixes", a.textEditor.text.toString(), 0, quiet = true, more = at(asked)) { o, _ ->
             val fixes = o?.optJSONArray("fixes")
             if (fixes == null || a.compatDocument() !== d || d.textVersion() != version) return@ask
-            for ((i, it) in asked.withIndex()) it.fix = (fixes.optJSONArray(i)?.length() ?: 0) > 0
+            for ((i, it) in asked.withIndex()) it.engine = (fixes.optJSONArray(i)?.length() ?: 0) > 0
             updateBar()
         }
     }
 
-    /** Poprawki [problem] dla obecnego tekstu: jedna od razu, kilka do wyboru. */
+    /** Poprawki [problem] dla obecnego tekstu, reguł i silnika: jedna od razu, kilka do wyboru. */
     private fun fix(problem: Problem) {
-        val p = CodeEngine.place(a) ?: return; val version = p.doc.textVersion(); val text = a.textEditor.text.toString()
+        val d = a.compatDocument() ?: return
+        if (!LineActions.writable(a.textEditor) || d.isLocked()) return Notice.show(a, AppUi.text(a, "format_json_read_only"), group = GROUP)
+        val own = problem.fixes.map { it.title.ifEmpty { problem.message } to CodeEngine.Edit(it.start, it.end, it.text) }
+        val p = if (problem.engine) CodeEngine.place(a) else null
+        if (p == null) return choose(d, d.textVersion(), own)
+        val version = d.textVersion(); val text = a.textEditor.text.toString()
         CodeEngine.ask(a, p, "fixes", text, 0, more = at(listOf(problem))) { o, error ->
-            fun same() = p.open(a) && p.doc.textVersion() == version
-            if (!same()) return@ask
-            if (o == null) { if (error != "cancelled") Notice.show(a, FormatAction.failure(a, p.tool.name, error), group = GROUP); return@ask }
-            val all = o.optJSONArray("fixes")?.optJSONArray(0)?.let { f -> (0 until f.length()).map { f.getJSONObject(it) } }.orEmpty()
-                .mapNotNull { f -> CodeEngine.merge(text, f.getJSONArray("edits"))?.let { f.getString("title") to it } }
-            fun apply(i: Int) = if (same()) EditorAssist.change(a.textEditor, all[i].second) else Unit
-            when (all.size) {
-                0 -> Notice.show(a, AppUi.text(a, "problems_no_fix"), group = GROUP)
-                1 -> { apply(0); Notice.show(a, all[0].first, action = AppUi.text(a, "action_bar_undo"), group = GROUP) { EditorActions.run(a, "action_undo") } }
-                else -> Dialogs.show(android.app.AlertDialog.Builder(a).setTitle(AppUi.text(a, "problems_fix")).setNegativeButton(AppUi.text(a, "generic_cancel"), null)
-                    .setItems(all.map { it.first }.toTypedArray()) { _, i -> apply(i) })
-            }
+            if (!same(d, version)) return@ask
+            if (o == null && own.isEmpty()) { if (error != "cancelled") Notice.show(a, FormatAction.failure(a, p.tool.name, error), group = GROUP); return@ask }
+            choose(d, version, own + o?.optJSONArray("fixes")?.optJSONArray(0)?.let { f -> (0 until f.length()).map { f.getJSONObject(it) } }.orEmpty()
+                .mapNotNull { f -> CodeEngine.merge(text, f.getJSONArray("edits"))?.let { f.getString("title") to it } })
         }
+    }
+
+    private fun same(d: Document, version: Long) = !a.isFinishing && a.compatDocument() === d && d.textVersion() == version
+
+    private fun choose(d: Document, version: Long, all: List<Pair<String, CodeEngine.Edit>>) {
+        fun apply(i: Int) = if (same(d, version)) EditorAssist.change(a.textEditor, all[i].second) else Unit
+        when (all.size) {
+            0 -> Notice.show(a, AppUi.text(a, "problems_no_fix"), group = GROUP)
+            1 -> { apply(0); fixed(all[0].first) }
+            else -> Dialogs.show(android.app.AlertDialog.Builder(a).setTitle(AppUi.text(a, "problems_fix")).setNegativeButton(AppUi.text(a, "generic_cancel"), null)
+                .setItems(all.map { it.first }.toTypedArray()) { _, i -> apply(i) })
+        }
+    }
+
+    private fun fixed(text: String) = Notice.show(a, text, action = AppUi.text(a, "action_bar_undo"), group = GROUP) { EditorActions.run(a, "action_undo") }
+
+    /** Problemy, które reguły poprawią bez zmiany działania kodu. */
+    private fun safe() = list.count { p -> p.fixes.any { it.safe } }
+
+    /** Wszystkie takie poprawki w pliku, jednym krokiem cofania. */
+    private fun fixAll() {
+        val d = a.compatDocument() ?: return
+        val tool = ToolsEngine.checkers(a, ToolsEngine.language(d, a)).firstOrNull { it.tool.program != null } ?: return
+        FormatAction.fix(a, d, tool, LIMIT) { r, error -> when {
+            a.isFinishing || error == "cancelled" -> {}
+            error == "changed" -> Notice.show(a, AppUi.text(a, "format_changed"), group = GROUP)
+            r?.text == null -> Notice.show(a, r?.message?.takeIf { it.isNotEmpty() } ?: FormatAction.failure(a, tool.name, error), group = GROUP)
+            r.changed -> fixed(AppUi.text(a, "problems_fixed_all"))
+            else -> Notice.show(a, AppUi.text(a, "problems_no_fix"), group = GROUP)
+        } }
     }
 
     private fun show(new: List<Problem>) {
@@ -253,8 +280,11 @@ class EditorProblems(private val a: CodeActivity) {
             LinearLayout.LayoutParams(-1, -2).apply { setMargins(Ui.dp(a, 24), Ui.dp(a, 4), Ui.dp(a, 24), Ui.dp(a, 8)) })
         // dłuższa lista: połowa ekranu, żeby było widać kod
         sheet.content.addView(rows, LinearLayout.LayoutParams(-1, if (items.size > 6) a.resources.displayMetrics.heightPixels / 2 else ViewGroup.LayoutParams.WRAP_CONTENT))
-        if (project() != null) sheet.content.addView(Ui.button(a, AppUi.text(a, "problems_project")) { sheet.dismiss(); openProject() }.also { Buttons.styleButton(it, AppUi.BTN_TONAL) },
-            LinearLayout.LayoutParams(-1, -2).apply { setMargins(Ui.dp(a, 24), Ui.dp(a, 12), Ui.dp(a, 24), Ui.dp(a, 12)) })
+        fun button(text: String, style: Int, run: () -> Unit) = sheet.content.addView(Ui.button(a, text) { sheet.dismiss(); run() }.also { Buttons.styleButton(it, style) },
+            LinearLayout.LayoutParams(-1, -2).apply { setMargins(Ui.dp(a, 24), Ui.dp(a, 12), Ui.dp(a, 24), 0) })
+        safe().let { if (it > 0) button(AppUi.text(a, "problems_fix_all", it), AppUi.BTN_PRIMARY, ::fixAll) }
+        if (project() != null) button(AppUi.text(a, "problems_project"), AppUi.BTN_TONAL, ::openProject)
+        sheet.content.addView(View(a), LinearLayout.LayoutParams(-1, Ui.dp(a, 12)))
         sheet.show()
     }
 
