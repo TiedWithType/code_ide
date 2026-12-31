@@ -4,8 +4,8 @@
 3|n|5.3|null|TEL: „Możliwy brak elementu tablicy” włączone: styl-null.ts pokazuje błąd przy list[0], wyłączone – nie
 4|n|5.3|null|TEL: „Napraw” przy błędzie proponuje „?.”, sprawdzenie przez if i (w .ts) „!”; po użyciu błąd znika
 5|n|5.3|null|TEL: „Problemy projektu” pokazuje te same ostrzeżenia dla plików JS
-6|n|5.3|lint|TEL: w regułach Buna włączone eqeqeq (domyślnie wyłączone); poprawki.ts: „Napraw” przy == daje ===, przy NaN dwie możliwości do wyboru; „Cofnij” w komunikacie przywraca kod
-7|n|5.3|lint|TEL: w regułach Buna włączone no-var (domyślnie wyłączone); poprawki.ts: „Problemy” → „Napraw automatycznie” zamienia var na let/const jednym krokiem; jedno cofnięcie przywraca całość
+6|n|5.3|lint|TEL: reguła eqeqeq (domyślnie włączona); poprawki.ts: „Napraw” przy == daje ===, przy NaN dwie możliwości do wyboru; „Cofnij” w komunikacie przywraca kod
+7|n|5.3|lint|TEL: reguły no-var i prefer-const (domyślnie włączone); poprawki.ts: „Problemy” → „Napraw automatycznie” zamienia var na let/const jednym krokiem; jedno cofnięcie przywraca całość
 8|n|5.3|lint|TEL: projekt oxlint-test z włączonymi „Ustawieniami projektu”: app.js i „Problemy projektu” pokazują no-var jako błąd, podkreślenie za polskimi literami jest we właściwym miejscu
 9|cl|5.3|help|Pomoc: „New in 5.3”, 5.2, 5.1 i 5 osobno, pod nimi „New in 4.0 – 4.8”
 10|n|5.3|bun|TEL: przed aktualizacją rozszerzenia Bun: „Formatuj” w pliku .ts prosi o aktualizację rozszerzenia; po aktualizacji „Problemy” i „Formatuj” działają, bez wyraźnego opóźnienia względem 5.2
