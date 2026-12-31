@@ -16,6 +16,7 @@
 15|cl|5.1|nagłówek|linia funkcji zostaje u góry (z zawijaniem i bez, z numerami i bez), dotknięcie przenosi do funkcji
 16|ok|5.1|zwijanie|TEL: strzałki dobrze się trafia palcem, przewijanie dużego pliku z nagłówkiem jest płynne
 17|ok|5.1|zwijanie|TEL: strzałka zamiast numeru, wielkości czcionki, obraca się płynnie; linie zawijają się tak jak w wersji 5
-18|n|5.1|zwijanie|„Zwiń wszystko” i „Rozwiń wszystko” w „Więcej” i pod Ctrl+Shift+[, także przy ok. 10 MB
-19|n|5.1|zwijanie|HTML z <html>, <head> i <body> na równym wcięciu: strzałka zwija do </…>
-20|n|5.1|ustawienia|„Zwijanie kodu” wyłączone: numery bez strzałek, zwinięte otwarte, „Zwijaj od” szare; „Zwijaj od” zmienia, które bloki mają strzałkę
+18|cl|5.1|zwijanie|„Zwiń wszystko” i „Rozwiń wszystko” w „Więcej”, także przy 9 MB
+19|cl|5.1|zwijanie|HTML z <html>, <head> i <body> na równym wcięciu: strzałka zwija do </…>
+20|cl|5.1|ustawienia|„Zwijanie kodu” wyłączone: numery bez strzałek, zwinięte otwarte, „Zwijaj od” szare; „Zwijaj od” zmienia, które bloki mają strzałkę
+21|n|5.1|zwijanie|TEL: Ctrl+Shift+[ na klawiaturze sprzętowej zwija i rozwija wszystko
