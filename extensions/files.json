@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798724245,
+ "serial": 1798730093,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -32,14 +32,14 @@
   {
    "name": "Emmet",
    "author": "Code IDE",
-   "version": "4.8",
+   "version": "5.2",
    "description": "The Emmet engine: expands abbreviations such as ul>li*3 in HTML, XML, JSX and stylesheets, wraps a selection and suggests abbreviations",
    "types": [
     "parts"
    ],
    "path": "app/emmet",
-   "pack": "0f88a77afa666a9158023f94f94e13129612cc8cbc60bf88889591e61d757782",
-   "size": 30826
+   "pack": "040811f5264df116e1500a04411ba9cc9862b6edf319924315d960dc0daf2d77",
+   "size": 31381
   },
   {
    "name": "Emmet Snippets",
