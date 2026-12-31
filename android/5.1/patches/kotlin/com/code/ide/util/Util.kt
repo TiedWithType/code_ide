@@ -72,8 +72,8 @@ object FontUtils {
     /** Plik czcionki rozszerzenia, wpis `google:…` albo null (inna czcionka). */
     private fun extensionSource(context: Context, name: String): Any? = when {
         name == FontTypes.DroidSans -> null
-        name.startsWith(com.code.ide.extension.Extensions.PREFIX) -> com.code.ide.extension.Extensions.fontSource(context, name)
-        else -> com.code.ide.extension.Extensions.fontNamed(context, name)?.let { com.code.ide.extension.Extensions.fontSource(context, it) }
+        name.startsWith(com.code.ide.extension.ExtensionsEngine.PREFIX) -> com.code.ide.extension.ExtensionsEngine.fontSource(context, name)
+        else -> com.code.ide.extension.ExtensionsEngine.fontNamed(context, name)?.let { com.code.ide.extension.ExtensionsEngine.fontSource(context, it) }
     }
 
     /** Czcionka Google do pobrania dla nazwy z ustawień albo wpisu motywu; null, gdy to zwykła czcionka. */

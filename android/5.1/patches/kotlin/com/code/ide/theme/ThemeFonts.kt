@@ -1,7 +1,7 @@
 package com.code.ide.theme
 
 import android.content.Context
-import com.code.ide.extension.Extensions
+import com.code.ide.extension.ExtensionsEngine
 import com.code.ide.util.FontUtils
 import com.code.ide.util.GoogleFonts
 import com.code.ide.util.Prefs
@@ -43,7 +43,7 @@ object ThemeFonts {
     /** Etykieta wpisu: `google:IBM Plex Mono:500` → „IBM Plex Mono 500”, „Fira.ttf” → „Fira”. */
     @JvmStatic
     fun label(entry: String): String = GoogleFonts.parse(entry)?.label
-        ?: Extensions.parseRef(entry)?.second
+        ?: ExtensionsEngine.parseRef(entry)?.second
         ?: entry.substringBeforeLast('.')
 
     private fun prefs(c: Context) = Prefs.of(c)
@@ -52,7 +52,7 @@ object ThemeFonts {
     fun deleteUnused(c: Context, specs: List<GoogleFonts.Spec>) {
         if (specs.isEmpty()) return
         val editor = prefs(c).getString(FONT_PREF, null)
-        val used = Extensions.store(c).list().flatMap { it.manifest.fonts.values } + Theme.all(c).flatMap { it.getFonts() }
+        val used = ExtensionsEngine.store(c).list().flatMap { it.manifest.fonts.values } + Theme.all(c).flatMap { it.getFonts() }
         val files = (used.mapNotNull { GoogleFonts.parse(it) } + listOfNotNull(FontUtils.spec(c, editor))).mapTo(HashSet()) { it.fileName }
         for (s in specs) if (s.fileName !in files) GoogleFonts.delete(c, s)
     }

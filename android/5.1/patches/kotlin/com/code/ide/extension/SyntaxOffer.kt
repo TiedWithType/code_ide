@@ -21,7 +21,7 @@ import java.io.IOException
 object SyntaxOffer {
     /** [version] – wydana razem z aplikacją; starsza zainstalowana mogła jeszcze nie mieć tego języka. */
     class Offer(val name: String, val version: String, private val globs: List<String>) {
-        val id: String get() = ExtensionManifest.idOf(Extensions.AUTHOR, name)
+        val id: String get() = ExtensionManifest.idOf(ExtensionsEngine.AUTHOR, name)
         fun fits(file: String): Boolean = globs.any { g -> Mode(name).run { setProperty("filenameGlob", g); init(); acceptFile(null, file) || acceptIdentical(null, file) } }
     }
 
@@ -48,7 +48,7 @@ object SyntaxOffer {
         val name = d.getName().removeSuffix(".gz"); val modes = ModeProvider.instance
         if (modes.getModeForFile(name, null) != null || modes.getMode(Prefs.of(a).getString("syntax.${d.getExtension()}", null)) != null) return
         val offer = read(a).firstOrNull { it.fits(name) } ?: return
-        val have = Extensions.store(a).find(offer.id)
+        val have = ExtensionsEngine.store(a).find(offer.id)
         val action = action(offer, have?.manifest?.version, have?.active == true) ?: return
         if (!shown.add(offer.id)) return
         Notice.show(a, AppUi.text(a, "syntax_offer", offer.name), action = AppUi.text(a, action)) {

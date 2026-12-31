@@ -23,7 +23,7 @@ class ExtensionCatalog(val address: String, val name: String, val entries: List<
                     /** Rośnie z każdym podpisem (sign.py); 0 = spis go nie ma. */ val serial: Long = 0) {
     /** Nazwa do pokazania na liście: obce repozytorium, które w nazwie podaje się za Code IDE, widać pod adresem. */
     fun title(official: Boolean): String =
-        if (!official && name.filter { it.isLetterOrDigit() }.contains(Extensions.AUTHOR.filter { it.isLetterOrDigit() }, true)) label(address) else name
+        if (!official && name.filter { it.isLetterOrDigit() }.contains(ExtensionsEngine.AUTHOR.filter { it.isLetterOrDigit() }, true)) label(address) else name
 
     /** [version] pusta = repozytorium jej nie podaje (bez śledzenia aktualizacji); [author] sign.py bierze z config.json, gdy manifest go nie ma. */
     class Entry(val name: String, val author: String, val version: String, val description: String, val types: Set<String>,
@@ -34,7 +34,7 @@ class ExtensionCatalog(val address: String, val name: String, val entries: List<
                 /** `minApp` z manifestu; pusty = każda wersja aplikacji. */ val minApp: String = "") {
         val id: String = ExtensionManifest.idOf(author, name)
         /** Podpisane jako Code IDE (porównanie jak w id). */
-        val official: Boolean get() = author.trim().equals(Extensions.AUTHOR, ignoreCase = true)
+        val official: Boolean get() = author.trim().equals(ExtensionsEngine.AUTHOR, ignoreCase = true)
 
         fun updates(installed: String?) = installed != null && version.isNotEmpty() && ExtensionManifest.compareVersions(version, installed) > 0
 
@@ -62,7 +62,7 @@ class ExtensionCatalog(val address: String, val name: String, val entries: List<
             entries.groupBy { it.first }.values.firstOrNull { it.size > 1 }?.let { throw ExtensionError("zip_duplicate", it[0].first) }
             for ((name, length) in entries) {
                 val mode = name.startsWith("syntax/")
-                if (length > if (mode) CustomModes.MAX_BYTES else ExtensionArchive.maxBytes(name)) throw ExtensionError("limit", name, if (mode) "syntax_size" else "unpacked")
+                if (length > if (mode) CustomModes.MAX_BYTES else ExtensionCheck.maxBytes(name)) throw ExtensionError("limit", name, if (mode) "syntax_size" else "unpacked")
                 val b = valid {
                     val raw = ByteArray(length).also { input.readFully(it) }
                     if (mode && CompiledXml.isCompiled(raw.inputStream().buffered())) CompiledXml.text(raw.inputStream(), CustomModes.MAX_BYTES).toByteArray() else raw

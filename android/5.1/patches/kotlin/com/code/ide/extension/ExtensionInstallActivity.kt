@@ -93,12 +93,12 @@ abstract class ExtensionInstallActivity : FileTransferActivity(), InstallSession
     /** Klucz nagłówka kategorii z [ExtensionSort.categories]. */
     protected fun category(c: String) = when (c) { "" -> "extensions_other"; "snippets" -> "extensions_snippets_blocks"; else -> "extensions_$c" }
 
-    protected fun alsoOff(lost: List<ExtensionStore.Extension>) = t("extensions_also_off", lost.joinToString { it.manifest.name })
+    protected fun alsoOff(lost: List<Extension>) = t("extensions_also_off", lost.joinToString { it.manifest.name })
 
     protected val busy get() = InstallSession.job != null
 
     /** [work] w tle sprawdza rozszerzenie; [label] = nazwa w oknie z „Anuluj” (null = bez okna, ekran pokazuje [busy]). */
-    protected fun stage(label: String?, work: (Context, InstallSession.Job) -> ExtensionStore.Staged) {
+    protected fun stage(label: String?, work: (Context, InstallSession.Job) -> StagedExtension) {
         val j = InstallSession.stage(applicationContext, label, work)
         if (label != null) showJob(j)
     }
@@ -152,9 +152,9 @@ abstract class ExtensionInstallActivity : FileTransferActivity(), InstallSession
         }
     }
 
-    private fun confirmInstall(s: ExtensionStore.Staged) {
+    private fun confirmInstall(s: StagedExtension) {
         val m = s.content.manifest; val old = s.previous
-        val store = Extensions.store(this)
+        val store = ExtensionsEngine.store(this)
         val session = InstallSession
         if (session.replace == null && s.conflicts.isNotEmpty()) session.replace = old?.state?.replaces?.isNotEmpty() == true   // aktualizacja: jak poprzednio
         val tools = m.tools.values
@@ -286,7 +286,7 @@ abstract class ExtensionInstallActivity : FileTransferActivity(), InstallSession
     protected fun download(r: ExtensionCatalog, e: ExtensionCatalog.Entry) {
         if (busy) return
         stage(e.name) { app, job ->
-            val s = Extensions.store(app).stage(ExtensionRepos.download(e) { job.cancelled }, EmmetSnippets.load(app), trusted = e.official && ExtensionRepos.trusted(app, r.address) == ExtensionCert.OFFICIAL)
+            val s = ExtensionsEngine.store(app).installer.stage(ExtensionRepos.download(e) { job.cancelled }, EmmetSnippets.load(app), trusted = e.official && ExtensionRepos.trusted(app, r.address) == ExtensionCert.OFFICIAL)
             val m = s.content.manifest
             // plik musi być tym rozszerzeniem i tą wersją, które pokazała lista
             if (m.id != e.id || e.version.isNotEmpty() && ExtensionManifest.compareVersions(m.version, e.version) != 0) {

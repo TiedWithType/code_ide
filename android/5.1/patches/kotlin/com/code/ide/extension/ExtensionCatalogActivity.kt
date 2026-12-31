@@ -30,7 +30,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         scroll = ScrollView(this).apply { addView(list) }
         wanted = if (state == null) intent.getStringExtra(EXTRA_ID) else state.getString(EXTRA_ID)
         setContentView(browser(state))
-        Extensions.watch(this, ::rebuild)
+        ExtensionsEngine.watch(this, ::rebuild)
         if (state == null || ExtensionRepos.refreshing) refresh.start()
     }
 
@@ -56,7 +56,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         entries()
         styleList()
         val id = wanted ?: return
-        if (Extensions.store(this).find(id) != null) { wanted = null; ExtensionsActivity.open(this, id); finish(); return }   // aktualizacja jest w oknie rozszerzenia
+        if (ExtensionsEngine.store(this).find(id) != null) { wanted = null; ExtensionsActivity.open(this, id); finish(); return }   // aktualizacja jest w oknie rozszerzenia
         if (refresh.running) return   // spis z pamięci może mieć starszą wersję
         val found = ExtensionRepos.entries(this, ExtensionRepos.enabled(this)).firstOrNull { it.second.id == id }
         if (found != null && !busy) details(found.first, found.second)   // bez sieci albo z wyłączonym repozytorium: okno po następnym odświeżeniu
@@ -79,7 +79,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
         choiceRow("outline", "catalog_show", listOf(null) + ExtensionCatalog.TYPES, type, ::name) { type = it; again() }
         val sort = sortRow("catalogSort", ExtensionSort.CATALOG, ::again)
         val all = ExtensionRepos.entries(this, addresses)
-        val installed = Extensions.store(this).list().associate { it.id to it.newer }
+        val installed = ExtensionsEngine.store(this).list().associate { it.id to it.newer }
         if (wanted != null && ExtensionCatalog.DEFAULT !in addresses) note(t("catalog_official_off"))
         val matching = all.filter { (r, e) -> (type == null || type in e.types) && e.matches(search.text.toString(), r.name) }
         // zainstalowane mają swoje okno w Rozszerzeniach; tu tylko te z nowszą wersją
@@ -109,9 +109,9 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
 
     private fun details(r: ExtensionCatalog, e: ExtensionCatalog.Entry) {
         wanted = null
-        val lacking = Extensions.store(this).lacking(e.needs)
+        val lacking = ExtensionsEngine.store(this).lacking(e.needs)
         val old = ExtensionManifest.tooOld(e.minApp)
-        val here = Extensions.store(this).list().mapTo(HashSet()) { it.id }   // zainstalowane, więc wystarczy włączyć
+        val here = ExtensionsEngine.store(this).list().mapTo(HashSet()) { it.id }   // zainstalowane, więc wystarczy włączyć
         // nazwa jest w tytule; liczby elementów, konflikty i sama instalacja – w oknie po pobraniu
         val view = ListRows.dialog(this) {
             addView(ListRows.row(context, icon(e.types), e.version.ifEmpty { null }?.let { t("extensions_version", it) } ?: e.author,

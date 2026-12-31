@@ -72,10 +72,10 @@ object CustomFonts {
         val prefs = context.getSharedPreferences(GUARD, 0)
         val name = prefs.getString("loading", null) ?: return@synchronized
         prefs.edit().remove("loading").commit()
-        val extension = com.code.ide.extension.Extensions.parseRef(name)
+        val extension = com.code.ide.extension.ExtensionsEngine.parseRef(name)
         when {
             extension != null -> try {   // plik jest częścią rozszerzenia: wyłączamy cały
-                com.code.ide.extension.Extensions.setEnabled(context, extension.first, false)
+                com.code.ide.extension.ExtensionsEngine.setEnabled(context, extension.first, false)
             } catch (e: java.io.IOException) { AppLog.e("CodeIDE", "czcionka rozszerzenia", e) }
             name.startsWith(GoogleFonts.DIR + "/") && ".." !in name -> File(context.filesDir, name).delete()
         }

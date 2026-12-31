@@ -1,6 +1,6 @@
 package com.code.ide.theme
 
-import com.code.ide.extension.Extensions
+import com.code.ide.extension.ExtensionsEngine
 import com.code.ide.util.AppLog
 import android.content.Context
 import java.io.File
@@ -41,7 +41,7 @@ object ThemeIO {
         val d = theme.data(clean(name), clean(author))
         val own = ThemeRef.ownId(theme.ref)
         if (own != null) Theme.write(file(context, own), d)
-        else Extensions.parseRef(theme.ref)?.let { (id, key) -> Extensions.store(context).setTheme(id, key, d) }
+        else ExtensionsEngine.parseRef(theme.ref)?.let { (id, key) -> ExtensionsEngine.store(context).setTheme(id, key, d) }
     }
 
     /** Usuwa motyw własny (z jego czcionkami) albo motyw z rozszerzenia; tylko [Theme.allowEdit]. */
@@ -50,7 +50,7 @@ object ThemeIO {
         val own = ThemeRef.ownId(theme.ref)
         return store {
             if (own != null) file(context, own).delete()
-            else Extensions.parseRef(theme.ref)?.let { (id, key) -> Extensions.store(context).setTheme(id, key, null) }
+            else ExtensionsEngine.parseRef(theme.ref)?.let { (id, key) -> ExtensionsEngine.store(context).setTheme(id, key, null) }
         }.also { if (own != null) ThemeFonts.deleteUnused(context, theme.getFonts().mapNotNull(com.code.ide.util.GoogleFonts::parse)) }
     }
 
@@ -69,7 +69,7 @@ object ThemeIO {
 
     /** Kolory do „Przywróć kolory”: motywu domyślnego, gdy własny z niego powstał ([Theme.base] 0), albo oryginału z rozszerzenia; null = brak. */
     fun origin(context: Context, theme: Theme): ThemeJson.Data? {
-        Extensions.parseRef(theme.ref)?.let { (id, key) -> return Extensions.store(context).find(id)?.content?.themes?.get(key) }
+        ExtensionsEngine.parseRef(theme.ref)?.let { (id, key) -> return ExtensionsEngine.store(context).find(id)?.content?.themes?.get(key) }
         return if (theme.base == 0) Theme.app(context).data(null, null) else null
     }
 }

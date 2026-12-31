@@ -14,7 +14,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import com.code.ide.extension.AppParts
 import com.code.ide.extension.ExtensionCatalogActivity
-import com.code.ide.extension.Extensions
+import com.code.ide.extension.ExtensionsEngine
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.ListRows
 import com.code.ide.ui.Ui
@@ -55,7 +55,7 @@ class HelpPageViewer : com.code.ide.ui.Screen() {
         AppUi.windowBackground(this, AppUi.BACK)
         title = t("pref_help")
         show(savedInstanceState)
-        Extensions.watch(this) { show(null) }
+        ExtensionsEngine.watch(this) { show(null) }
     }
 
     /** Strona, gdy Pomoc jest zainstalowana (także w trakcie, po powrocie z pobierania). */

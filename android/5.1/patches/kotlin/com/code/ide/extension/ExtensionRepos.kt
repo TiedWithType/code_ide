@@ -123,7 +123,7 @@ object ExtensionRepos {
 
     /** Nowsze wersje zainstalowanych rozszerzeń według ostatnio pobranych spisów (pierwsze repozytorium z danym rozszerzeniem). */
     fun updates(c: Context): Map<String, ExtensionCatalog.Entry> {
-        val installed = Extensions.store(c).list().filterNot { it.flags.builtin }.associate { it.id to it.newer }
+        val installed = ExtensionsEngine.store(c).list().filterNot { it.flags.builtin }.associate { it.id to it.newer }
         return entries(c, enabled(c)).map { it.second }.filter { it.updates(installed[it.id]) }.associateBy { it.id }
     }
 

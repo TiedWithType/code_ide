@@ -2,9 +2,9 @@ package com.code.ide.tools
 
 import android.content.Context
 import com.code.ide.document.Document
-import com.code.ide.extension.ExtensionStore
+import com.code.ide.extension.Extension
 import com.code.ide.extension.ExtensionTool
-import com.code.ide.extension.Extensions
+import com.code.ide.extension.ExtensionsEngine
 import com.code.ide.util.Prefs
 import org.json.JSONArray
 import org.json.JSONObject
@@ -25,7 +25,7 @@ object Tools {
     private const val MAX_CONFIG = 64 * 1024
     private const val MAX_PARENTS = 10
 
-    class Tool(val extension: ExtensionStore.Extension, val tool: ExtensionTool) {
+    class Tool(val extension: Extension, val tool: ExtensionTool) {
         val name get() = tool.name
         /** Zgoda na obecne skrypty i włączone. */
         val runs get() = extension.runs(tool.name)
@@ -37,7 +37,7 @@ object Tools {
     }
 
     /** Bez narzędzi, których programu albo jego skryptów brakuje: instalację dokańcza się na stronie rozszerzenia. */
-    fun all(c: Context): List<Tool> = Extensions.active(c).flatMap { e -> e.manifest.tools.values.filter { it.program == null || e.complete && Programs.ready(c, it.program) }.map { Tool(e, it) } }
+    fun all(c: Context): List<Tool> = ExtensionsEngine.active(c).flatMap { e -> e.manifest.tools.values.filter { it.program == null || e.complete && Programs.ready(c, it.program) }.map { Tool(e, it) } }
 
     fun formatters(c: Context, language: String) = all(c).filter { language in it.tool.format }
     fun checkers(c: Context, language: String) = all(c).filter { it.runs && language in it.tool.check }

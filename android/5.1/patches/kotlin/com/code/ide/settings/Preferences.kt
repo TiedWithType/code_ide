@@ -25,7 +25,7 @@ import com.code.ide.editor.EditorController
 import com.code.ide.editor.EditorKeys
 import com.code.ide.editor.EditorToolbar
 import com.code.ide.help.HelpPageViewer
-import com.code.ide.extension.Extensions
+import com.code.ide.extension.ExtensionsEngine
 import com.code.ide.extension.ExtensionsActivity
 import com.code.ide.util.FontTypes
 import com.code.ide.util.FontUtils
@@ -72,8 +72,8 @@ class Preferences : Screen() {
             descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
         }
         showList()
-        if (page == APPEARANCE) Extensions.watch(this, ::rebuild)   // lista czcionek
-        if (page == TOOLS) Extensions.watch(this, ::refreshTools)
+        if (page == APPEARANCE) ExtensionsEngine.watch(this, ::rebuild)   // lista czcionek
+        if (page == TOOLS) ExtensionsEngine.watch(this, ::refreshTools)
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
             WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
     }
@@ -234,7 +234,7 @@ class Preferences : Screen() {
     /** Wiersze zostają przy zmianie ustawień ([refreshTools]), więc przełączniki się animują. */
     private fun tool(shown: Tools.Tool) {
         var tool = shown
-        val store = Extensions.store(this)
+        val store = ExtensionsEngine.store(this)
         val id = tool.extension.id
         list.addView(ListRows.header(this, tool.name))
         fun state() = if (tool.extension.approved(tool.name)) ToolViews.summary(this, tool.tool) else t("tool_waiting")

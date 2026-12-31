@@ -3,7 +3,7 @@ package com.code.ide.tools
 import android.content.Context
 import android.os.Build
 import com.code.ide.extension.ExtensionTool.Program
-import com.code.ide.extension.Extensions
+import com.code.ide.extension.ExtensionsEngine
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Ui
 import com.code.ide.update.UpdateInfo
@@ -168,7 +168,7 @@ object Programs {
     /** Po usunięciu albo aktualizacji rozszerzenia: programy, których nikt już nie używa. */
     fun deleteUnused(c: Context) = clean(c, installed(c))
 
-    private fun installed(c: Context): Set<String> = Extensions.store(c).list().flatMap { it.manifest.tools.values }.mapNotNullTo(HashSet()) { t -> t.program?.let(::dir) }
+    private fun installed(c: Context): Set<String> = ExtensionsEngine.store(c).list().flatMap { it.manifest.tools.values }.mapNotNullTo(HashSet()) { t -> t.program?.let(::dir) }
 
     /** Zostają programy [keep] i ich niedokończone pobrania; bez żadnego – także pamięć podręczna i pliki pomocnicze Buna. */
     private fun clean(c: Context, keep: Set<String>) {

@@ -22,7 +22,7 @@ import com.code.ide.textops.LineActions
 import com.code.ide.ui.AppUi
 import com.code.ide.extension.AppParts
 import com.code.ide.extension.ExtensionStore
-import com.code.ide.extension.Extensions
+import com.code.ide.extension.ExtensionsEngine
 import com.code.ide.util.AppLog
 import java.io.File
 import java.io.IOException
@@ -207,7 +207,7 @@ object EmmetBridge {
     @JvmStatic
     @Synchronized
     fun page(context: Context): String? {
-        val now = Extensions.store(context).generation
+        val now = ExtensionsEngine.store(context).generation
         if (pageOf == now) return page
         pageOf = now
         val script = try { AppParts.dir(context, AppParts.EMMET)?.let { File(it, "emmet.js").readText() } } catch (e: IOException) { AppLog.w("CodeIDE", "emmet.js", e); null }

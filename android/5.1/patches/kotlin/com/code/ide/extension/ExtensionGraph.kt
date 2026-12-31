@@ -28,4 +28,10 @@ object ExtensionGraph {
     /** Działające teraz węzły, które wyłączy (także pośrednio) zastąpienie [id] przez [next]; null – usunięcie albo wyłączenie. */
     fun dependents(nodes: List<Node>, builtin: Set<String>, id: String, next: (Node) -> Node? = { null }): Set<String> =
         missing(nodes.mapNotNull { if (it.id == id) next(it) else it }, builtin).keys - missing(nodes, builtin).keys - id
+
+    /** Brakujące wymagania → nazwy rozszerzeń i tryby składni. */
+    fun lacks(m: ExtensionManifest, missing: Set<String>): Pair<List<String>, Set<String>> {
+        val needs = m.needs.filter { ExtensionGraph.key(it.id) in missing }
+        return needs.map { it.name } to missing - needs.map { ExtensionGraph.key(it.id) }.toSet()
+    }
 }

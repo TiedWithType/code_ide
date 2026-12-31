@@ -3,7 +3,7 @@ package com.code.ide.tools
 import android.content.Context
 import android.os.Build
 import android.system.Os
-import com.code.ide.extension.Extensions
+import com.code.ide.extension.ExtensionsEngine
 import com.code.ide.storage.AppSpace
 import java.io.File
 import java.io.IOException
@@ -22,7 +22,7 @@ object Bun {
     class Result(val code: Int, val output: String, val ms: Long, val error: String = "")
 
     /** Skrypty zainstalowanego rozszerzenia, z którego jest [program]. */
-    private fun scripts(c: Context, program: File): List<File> = Extensions.store(c).list().firstNotNullOfOrNull { e ->
+    private fun scripts(c: Context, program: File): List<File> = ExtensionsEngine.store(c).list().firstNotNullOfOrNull { e ->
         e.manifest.tools.values.firstOrNull { t -> t.program?.let { Programs.file(c, it) } == program }?.let(e::scripts)?.takeIf { it.isNotEmpty() }
     }.orEmpty()
 

@@ -157,11 +157,11 @@ class ExtensionExportActivity : FileTransferActivity() {
             val result: Any = try {
                 val built = ExtensionExport.build(head, items) { entry ->
                     ExtensionExport.fontSource(entry) { n ->
-                        (if (n.startsWith(Extensions.PREFIX)) n else Extensions.fontNamed(app, n))?.let { Extensions.fontSource(app, it) }
+                        (if (n.startsWith(ExtensionsEngine.PREFIX)) n else ExtensionsEngine.fontNamed(app, n))?.let { ExtensionsEngine.fontSource(app, it) }
                     }
                 }
                 ExtensionExport.write(built, target, ExtensionEnv(ModeProvider.instance.names(false), { emptyMap() },
-                    Extensions.store(app).list().filter { it.flags.builtin }.mapTo(HashSet()) { it.id },
+                    ExtensionsEngine.store(app).list().filter { it.flags.builtin }.mapTo(HashSet()) { it.id },
                     { CustomFonts.valid(app, it) }, { CustomModes.trial(app) }))
                 built
             } catch (e: ExtensionError) {
@@ -216,9 +216,9 @@ class ExtensionExportActivity : FileTransferActivity() {
     private fun message(e: ExtensionError): String = when (e.key) {
         "reserved" -> t("err_reserved")
         "limit" -> when (e.detail) {
-            "themes" -> t("limit_themes", ExtensionArchive.MAX_THEMES)
-            "fonts" -> t("limit_fonts", ExtensionArchive.MAX_FONTS)
-            "font_size" -> t("limit_font_size", e.file.substringAfter('/'), ExtensionArchive.MAX_FONT_BYTES shr 20)
+            "themes" -> t("limit_themes", ExtensionCheck.MAX_THEMES)
+            "fonts" -> t("limit_fonts", ExtensionCheck.MAX_FONTS)
+            "font_size" -> t("limit_font_size", e.file.substringAfter('/'), ExtensionCheck.MAX_FONT_BYTES shr 20)
             "snippets", "snippets_size", "snippets_total" -> t("limit_snippets", SnippetData.MAX_SNIPPETS)
             else -> t("limit_size", ExtensionArchive.MAX_ZIP shr 20)
         }

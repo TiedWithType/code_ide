@@ -3,7 +3,7 @@ package com.code.ide.theme
 
 import com.code.ide.util.AppLog
 import android.content.Context
-import com.code.ide.extension.Extensions
+import com.code.ide.extension.ExtensionsEngine
 import com.code.ide.syntax.ModeCatalogHandler
 import com.code.ide.syntax.ModeProvider
 import com.code.ide.syntax.XMLUtilities
@@ -85,14 +85,14 @@ class Theme private constructor(val ref: String, val name: String, val author: S
         @JvmStatic
         @Synchronized
         fun extensions(context: Context): List<Theme> {
-            val store = Extensions.store(context)
+            val store = ExtensionsEngine.store(context)
             val generation = store.generation
             if (extensionsAt != generation) {
                 extensions = store.list().filter { it.active }.flatMap { p ->
                     p.themes().map { (key, d) ->
-                        val fonts = d.fonts.map { Extensions.themeFont(p, it) }
+                        val fonts = d.fonts.map { ExtensionsEngine.themeFont(p, it) }
                         val name = if (d.allowEdit == true && p.state.themes[key] != null) d.name ?: key else key   // nazwa zmieniona w edytorze motywu
-                        Theme(Extensions.ref(p.id, key), name, d.author ?: p.manifest.author,
+                        Theme(ExtensionsEngine.ref(p.id, key), name, d.author ?: p.manifest.author,
                             ThemeJson.Data(d.name, -1, d.background, d.colors, d.author, fonts, d.allowEdit), p.manifest.name)
                     }
                 }

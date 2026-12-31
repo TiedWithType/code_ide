@@ -182,7 +182,7 @@ class ExtensionManifest(
             }.distinctBy { it.id }.also { if (it.any { n -> n.id == idOf(author, name) }) bad("requires") }
         }
 
-        /** Wpis czcionki sprawdza [ExtensionArchive.check]. */
+        /** Wpis czcionki sprawdza [ExtensionCheck.check]. */
         private fun font(value: String) = GoogleFonts.entry(value.trim()) ?: fileName(value, "fonts", "ttf", "otf", "ttc")
 
         /** Nazwa czcionki podanej tylko przez motyw. */

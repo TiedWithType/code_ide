@@ -1,7 +1,7 @@
 package com.code.ide.emmet
 
 import android.content.Context
-import com.code.ide.extension.Extensions
+import com.code.ide.extension.ExtensionsEngine
 import com.code.ide.util.AppLog
 import org.json.JSONObject
 import java.io.IOException
@@ -22,7 +22,7 @@ object EmmetSnippets {
     @Synchronized
     fun layers(context: Context): SnippetLayers {
         val own = load(context)
-        val store = Extensions.store(context)
+        val store = ExtensionsEngine.store(context)
         val generation = store.generation
         view?.let { if (it.own === own && viewAt == generation) return it }
         return SnippetLayers(own, store.layers()).also { view = it; viewAt = generation; engine = null }
@@ -68,7 +68,7 @@ object EmmetSnippets {
         s.extensions.values.forEach { d -> d.limitError()?.let { throw IOException(it) } }
         val was = load(context)
         val own = s.own.toJson() != was.toJson()
-        val store = Extensions.store(context)
+        val store = ExtensionsEngine.store(context)
         if (own) save(context, s.own)
         try {
             for ((id, data) in s.extensions) store.setSnippets(id, data)

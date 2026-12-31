@@ -19,17 +19,17 @@ class AppPart(val name: String, val api: Int, val files: List<String>) {
  * a czytane są tylko z rozszerzenia o stałym id. Część nowsza niż aplikacja nie zastąpi działającej.
  */
 object AppParts {
-    class Known(val part: String, val api: Int, val extension: String) { val id: String = ExtensionManifest.idOf(Extensions.AUTHOR, extension) }
+    class Known(val part: String, val api: Int, val extension: String) { val id: String = ExtensionManifest.idOf(ExtensionsEngine.AUTHOR, extension) }
 
     val EMMET = Known("emmet", 1, "Emmet")
     val HELP = Known("help", 1, "Help")
     internal val ALL = listOf(EMMET, HELP)
 
     /** Folder z plikami części włączonego rozszerzenia; null = trzeba je pobrać, zaktualizować albo włączyć. */
-    fun dir(c: Context, known: Known): File? = Extensions.store(c).find(known.id)?.takeIf { it.active && it.part(known) }?.dir?.let { File(it, "parts") }
+    fun dir(c: Context, known: Known): File? = ExtensionsEngine.store(c).find(known.id)?.takeIf { it.active && it.part(known) }?.dir?.let { File(it, "parts") }
 
     /** Pobrane, ale wyłączone. */
-    fun off(c: Context, known: Known): Boolean = Extensions.store(c).find(known.id)?.let { !it.active && it.part(known) } == true
+    fun off(c: Context, known: Known): Boolean = ExtensionsEngine.store(c).find(known.id)?.let { !it.active && it.part(known) } == true
 
     /** Napis przycisku, który woła [get]. */
     fun action(c: Context, known: Known): String = AppUi.text(c, if (off(c, known)) "extensions_title" else "part_get")
@@ -40,5 +40,5 @@ object AppParts {
         else ExtensionCatalogActivity.open(a, known.extension, known.id)
     }
 
-    private fun ExtensionStore.Extension.part(known: Known) = manifest.parts.any { it.name == known.part && it.fits }
+    private fun Extension.part(known: Known) = manifest.parts.any { it.name == known.part && it.fits }
 }

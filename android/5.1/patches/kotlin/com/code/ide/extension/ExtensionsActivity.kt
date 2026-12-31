@@ -34,19 +34,19 @@ class ExtensionsActivity : ExtensionInstallActivity() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        title = if (id != null) Extensions.store(this).find(id!!)?.manifest?.name else t("extensions_title")
+        title = if (id != null) ExtensionsEngine.store(this).find(id!!)?.manifest?.name else t("extensions_title")
         showList()
         // ta sama lista: tylko przełączniki i opisy (przebudowa ucięłaby animację)
-        Extensions.watch(this) { if (id == null && toggled() == toggles.keys) refreshToggles() else rebuild() }
+        ExtensionsEngine.watch(this) { if (id == null && toggled() == toggles.keys) refreshToggles() else rebuild() }
     }
 
     /** Rozszerzenia z przełącznikiem. */
-    private fun toggled() = Extensions.store(this).list().filter { !it.flags.builtin }.mapTo(HashSet()) { it.id }
+    private fun toggled() = ExtensionsEngine.store(this).list().filter { !it.flags.builtin }.mapTo(HashSet()) { it.id }
 
     override fun rebuild() {
         catalogsReady()   // lista nie czeka: aktualizacje dochodzą po odczycie spisów
         list.removeAllViews(); toggles.clear()
-        if (id != null) Extensions.store(this).find(id!!)?.let(::details) ?: run { finish(); return }
+        if (id != null) ExtensionsEngine.store(this).find(id!!)?.let(::details) ?: run { finish(); return }
         else overview()
         styleList()
     }
@@ -61,7 +61,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
         }
         row("extension_export", t("extension_export_title"), t("extension_export_summary")) { startActivity(Intent(this, ExtensionExportActivity::class.java)) }
         val sort = sortRow("extensionSort", ExtensionSort.INSTALLED, ::rebuild)
-        val installed = Extensions.store(this).list().filterNot { it.flags.builtin }   // motyw domyślny to część aplikacji
+        val installed = ExtensionsEngine.store(this).list().filterNot { it.flags.builtin }   // motyw domyślny to część aplikacji
         if (installed.isEmpty()) header("extensions_installed")
         if (installed.isEmpty()) list.addView(ListRows.note(this, t("extensions_empty")))
         val sorted = sort.sort(installed) { ExtensionSort.Fields(it.manifest.name, it.manifest.author, it.state.order) }
@@ -72,7 +72,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
     }
 
     /** Dlaczego włączone rozszerzenie nie działa; null – działa albo wyłączony ręcznie. */
-    private fun reason(p: ExtensionStore.Extension): String? = p.lacks.let { (extensions, modes) -> when {
+    private fun reason(p: Extension): String? = p.lacks.let { (extensions, modes) -> when {
         extensions.isNotEmpty() -> t("extensions_needs", extensions.joinToString())
         modes.isNotEmpty() -> t("extensions_missing", modes.sorted().joinToString())
         else -> null
@@ -80,7 +80,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
         ?: t("program_missing").takeIf { p.manifest.tools.values.any { it.program != null && (!p.complete || !Programs.ready(this, it.program)) } }
 
     /** Jedyne miejsce z przełącznikiem; rozszerzenie, którego nie da się wyłączyć, ma sam opis. */
-    private fun extensionRow(p: ExtensionStore.Extension, info: String, click: () -> Unit) {
+    private fun extensionRow(p: Extension, info: String, click: () -> Unit) {
         val switch = if (p.flags.builtin) null else toggle(p)
         val row = ListRows.row(this, icon(p.flags.types), p.manifest.name, reason(p) ?: info, switch, click = click)
         if (switch != null) toggles[p.id] = Toggle(row, switch, info)
@@ -89,7 +89,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
 
     /** Stan przełączników i opisy według magazynu, bez wymiany widoków. */
     private fun refreshToggles() {
-        for (p in Extensions.store(this).list()) toggles[p.id]?.let { r ->
+        for (p in ExtensionsEngine.store(this).list()) toggles[p.id]?.let { r ->
             val sub = reason(p) ?: r.info
             r.row.sub.text = sub
             r.row.sub.visibility = if (sub.isEmpty()) View.GONE else View.VISIBLE
@@ -97,12 +97,12 @@ class ExtensionsActivity : ExtensionInstallActivity() {
         }
     }
 
-    private fun toggle(p: ExtensionStore.Extension): Switch = AppUi.switch(this).apply {
+    private fun toggle(p: Extension): Switch = AppUi.switch(this).apply {
         isChecked = p.flags.enabled
         contentDescription = p.manifest.name
         setOnCheckedChangeListener { _, on ->
-            val lost = if (on) emptyList() else Extensions.store(context).dependents(p.id)
-            if (on == Extensions.store(context).find(p.id)?.flags?.enabled) return@setOnCheckedChangeListener
+            val lost = if (on) emptyList() else ExtensionsEngine.store(context).dependents(p.id)
+            if (on == ExtensionsEngine.store(context).find(p.id)?.flags?.enabled) return@setOnCheckedChangeListener
             if (lost.isEmpty()) setEnabled(p, on)
             else ask(AppUi.title(AlertDialog.Builder(this@ExtensionsActivity), t("extensions_disable_title", p.manifest.name))
                 .setMessage(alsoOff(lost))
@@ -112,7 +112,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
         }
     }
 
-    private fun setEnabled(p: ExtensionStore.Extension, on: Boolean) = change({ if (!it) refreshToggles() }) { Extensions.setEnabled(this, p.id, on) }   // udaną ogłasza magazyn
+    private fun setEnabled(p: Extension, on: Boolean) = change({ if (!it) refreshToggles() }) { ExtensionsEngine.setEnabled(this, p.id, on) }   // udaną ogłasza magazyn
 
     /** Zmiana zapisywana na dysku; potem [after] dostaje, czy się udała (po błędzie przełącznik wraca). */
     private fun change(after: (Boolean) -> Unit, work: () -> Unit) {
@@ -122,7 +122,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
 
     // --- szczegóły --------------------------------------------------------------------------------------------
 
-    private fun details(p: ExtensionStore.Extension) {
+    private fun details(p: Extension) {
         val m = p.manifest
         val fresh = newer(p)
         val newer = fresh?.second?.takeIf { p.complete }
@@ -154,13 +154,13 @@ class ExtensionsActivity : ExtensionInstallActivity() {
     }
 
     /** Nowsza wersja i jej repozytorium: to samo widać w szczegółach i to samo się pobiera. */
-    private fun newer(p: ExtensionStore.Extension) = ExtensionRepos.entries(this, ExtensionRepos.enabled(this)).firstOrNull { it.second.id == p.id && it.second.updates(p.newer) }
+    private fun newer(p: Extension) = ExtensionRepos.entries(this, ExtensionRepos.enabled(this)).firstOrNull { it.second.id == p.id && it.second.updates(p.newer) }
 
     /** Pobiera nowszą wersję ze spisu; gdy najpierw potrzebna jest nowsza aplikacja albo inne rozszerzenie, prowadzi do nich. */
-    private fun update(p: ExtensionStore.Extension) {
+    private fun update(p: Extension) {
         if (busy) return
         val (r, e) = newer(p) ?: return ExtensionCatalogActivity.open(this)   // spis niepobrany: przeglądarka go odświeży
-        val need = Extensions.store(this).lacking(e.needs).firstOrNull()
+        val need = ExtensionsEngine.store(this).lacking(e.needs).firstOrNull()
         val (text, button, go) = when {
             ExtensionManifest.tooOld(e.minApp) -> Triple(t("extension_err_app", e.minApp), t("update_check_now"), ::updateApp)
             need != null -> Triple(t("extensions_requires") + ": " + need.name, t("catalog_need_open", need.name), { ExtensionCatalogActivity.open(this, id = need.id) })
@@ -170,7 +170,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
     }
 
     /** Rozszerzenie bez swojego programu (zainstalowane w starszej wersji aplikacji albo plik zniknął). */
-    private fun finishInstall(e: ExtensionStore.Extension, tool: ExtensionTool, p: ExtensionTool.Program) {
+    private fun finishInstall(e: Extension, tool: ExtensionTool, p: ExtensionTool.Program) {
         lateinit var line: ListRows.Row
         line = row("download", t("program_finish"), t("program_none", tool.name + " " + p.version, Programs.size(this, p.size))) {
             Programs.download(this, p, e.scripts(tool), { line.sub.text = ToolViews.progress(this, it) }) { problem ->
@@ -190,11 +190,11 @@ class ExtensionsActivity : ExtensionInstallActivity() {
     private fun snippets(type: String, d: SnippetData, kind: String) = section(type,
         SnippetText.languages(this, d.languages(kind)).map { (mode, label) -> label to SnippetText.summary(this, d.count(mode, kind, null), d.sections(mode, kind).size) })
 
-    private fun confirmRemove(p: ExtensionStore.Extension) {
+    private fun confirmRemove(p: Extension) {
         dialog = AppUi.confirmDelete(this, t("extensions_remove"),
             p.changes().takeIf { it > 0 }?.let { t("extensions_remove_changes", it) },
-            Extensions.store(this).dependents(p.id).takeIf { it.isNotEmpty() }?.let { alsoOff(it) }) {
-            if (Extensions.remove(this, p.id)) { toast(t("extensions_removed", p.manifest.name)); finish() } else toast(t("extensions_save_failed"))
+            ExtensionsEngine.store(this).dependents(p.id).takeIf { it.isNotEmpty() }?.let { alsoOff(it) }) {
+            if (ExtensionsEngine.remove(this, p.id)) { toast(t("extensions_removed", p.manifest.name)); finish() } else toast(t("extensions_save_failed"))
         }
     }
 
@@ -202,7 +202,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
         if (request != REQ_IMPORT || busy) return
         stage(null) { app, _ ->
             val stream = try { app.contentResolver.openInputStream(uri) } catch (e: Exception) { null } ?: throw ExtensionError("read")
-            stream.use { Extensions.store(app).stage(it, EmmetSnippets.load(app)) }
+            stream.use { ExtensionsEngine.store(app).installer.stage(it, EmmetSnippets.load(app)) }
         }
     }
 

@@ -21,7 +21,7 @@ import java.io.FileNotFoundException
  * Element rozszerzenia zapisany w ustawieniach (motyw, czcionka) ma postać [ref]; brakujący element = wartość domyślna aplikacji,
  * a po powrocie rozszerzenia wybór znów działa.
  */
-object Extensions {
+object ExtensionsEngine {
     /** Motyw domyślny, od 4.5 jedyny w aplikacji. */
     private const val APP_THEME = "Tokyo Night"
     private const val MANIFEST = Config.Extensions.MANIFEST
@@ -57,7 +57,7 @@ object Extensions {
     private fun pack(c: Context): Map<String, ByteArray> = packed ?: c.assets.open(Config.Assets.EXTENSIONS).use { ModePack.readAll(it) }.also { packed = it }
 
     /** Rozszerzenia wbudowane z paczki: `<katalog>/manifest.json` i pliki obok; treść sprawdzają testy hosta. */
-    fun integrated(files: Map<String, ByteArray>): List<ExtensionStore.Integrated> =
+    fun integrated(files: Map<String, ByteArray>): List<IntegratedExtension> =
         files.keys.filter { it.endsWith("/$MANIFEST") }.map { path ->
             val dir = path.removeSuffix(MANIFEST)
             val m = ExtensionManifest.parse(String(files.getValue(path), Charsets.UTF_8))
@@ -65,7 +65,7 @@ object Extensions {
                 ThemeJson.parse(String(files["${dir}themes/$f"] ?: throw FileNotFoundException(f), Charsets.UTF_8)) ?: throw ExtensionError("theme_bad", f)
             }
             val counts = mapOf("themes" to m.themes.size, "fonts" to m.publicFonts.size)
-            ExtensionStore.Integrated(ExtensionContent(m, themes, emptyMap(), emptySet(), counts)) { p -> (files[dir + p] ?: throw FileNotFoundException(p)).inputStream() }
+            IntegratedExtension(ExtensionContent(m, themes, emptyMap(), emptySet(), counts)) { p -> (files[dir + p] ?: throw FileNotFoundException(p)).inputStream() }
         }
 
     fun store(context: Context): ExtensionStore {
@@ -99,7 +99,7 @@ object Extensions {
         }
     }
 
-    fun active(c: Context): List<ExtensionStore.Extension> = store(c).list().filter { it.active }
+    fun active(c: Context): List<Extension> = store(c).list().filter { it.active }
 
     /** Po każdej zmianie rozszerzeń: tryby na nowo (karty same dobierają składnię); motywy i snippety śledzą generację magazynu. */
     fun changed(c: Context) {
@@ -110,9 +110,9 @@ object Extensions {
         ModeProvider.instance.reload()
     }
 
-    fun commit(c: Context, staged: ExtensionStore.Staged, replace: Boolean, keepEdits: Boolean) {
+    fun commit(c: Context, staged: StagedExtension, replace: Boolean, keepEdits: Boolean) {
         val before = google(staged.previous)
-        store(c).commit(staged, replace, keepEdits)
+        store(c).installer.commit(staged, replace, keepEdits)
         changed(c)
         ThemeFonts.deleteUnused(c, before)
     }
@@ -127,7 +127,7 @@ object Extensions {
         return true
     }
 
-    private fun google(p: ExtensionStore.Extension?) = p?.manifest?.fonts?.values?.mapNotNull { GoogleFonts.parse(it) }.orEmpty()
+    private fun google(p: Extension?) = p?.manifest?.fonts?.values?.mapNotNull { GoogleFonts.parse(it) }.orEmpty()
 
     /** Czcionki Google z manifestu i z motywów rozszerzenia, każda raz. */
     fun googleFonts(content: ExtensionContent): List<GoogleFonts.Spec> =
@@ -141,7 +141,7 @@ object Extensions {
     }
 
     /** Wpis `fonts` motywu z rozszerzenia: nazwa z manifestu → `google:…` albo [ref]; inne (już zamienione) bez zmian. */
-    fun themeFont(p: ExtensionStore.Extension, entry: String): String {
+    fun themeFont(p: Extension, entry: String): String {
         val source = p.manifest.fonts[entry] ?: return entry
         return if (GoogleFonts.parse(source) != null) source else ref(p.id, entry)
     }

@@ -23,7 +23,7 @@ import java.util.Locale
 class FileShare : ContentProvider() {
     /** Pierwszy kod w procesie, przed ekranami i odbiornikami. */
     override fun onCreate(): Boolean {
-        com.code.ide.extension.Extensions.start(context!!)
+        com.code.ide.extension.ExtensionsEngine.start(context!!)
         return true
     }
 

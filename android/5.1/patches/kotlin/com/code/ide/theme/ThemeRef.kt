@@ -2,14 +2,14 @@ package com.code.ide.theme
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.code.ide.extension.Extensions
+import com.code.ide.extension.ExtensionsEngine
 import com.code.ide.util.Prefs
 
 /**
  * Wybrany motyw jako stałe odwołanie: `own:<id>` (własny) albo `extension:<id>/<nazwa>`; [APP] = domyślny.
  */
 object ThemeRef {
-    val APP: String = Extensions.appTheme
+    val APP: String = ExtensionsEngine.appTheme
     private const val OWN = "own:"
     private const val PREF = "themeRef"
 

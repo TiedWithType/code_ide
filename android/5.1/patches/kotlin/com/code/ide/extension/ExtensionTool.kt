@@ -3,6 +3,7 @@ package com.code.ide.extension
 import com.code.ide.util.Config
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.util.Locale
 
 /**
@@ -35,6 +36,9 @@ class ExtensionTool(val name: String, private val source: String?, /** składnie
             Type.LIST -> (value as? Collection<*>)?.let { on -> values.map { it.first }.filter { it in on } } ?: default
         }
     }
+
+    /** Skrypty programu w katalogu z plikami rozszerzenia; puste, gdy któregoś nie ma. */
+    fun scriptsIn(content: File): List<File> = scripts.map { File(content, "tools/$it") }.takeIf { all -> all.all { it.isFile } }.orEmpty()
 
     /** Pliki w folderze tools, bez powtórzeń. */
     val files: List<String> = (libraries.map { it.source } + listOfNotNull(source) + scripts).distinct()

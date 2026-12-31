@@ -2,6 +2,7 @@
 package com.code.ide.compat
 
 import com.code.ide.emmet.SnippetData
+import com.code.ide.extension.ExtensionCheck
 import com.code.ide.extension.ExtensionArchive
 import com.code.ide.extension.ExtensionContent
 import com.code.ide.extension.ExtensionEnv
@@ -71,7 +72,7 @@ fun extensionExport() {
 
         // instalacja przez magazyn
         val store = ExtensionStore(File(root, "store").apply { mkdirs() }, emptyList(), env) { _, _ -> }
-        zip.inputStream().use { store.commit(store.stage(it, SnippetData()), false, false) }
+        zip.inputStream().use { store.installer.commit(store.installer.stage(it, SnippetData()), false, false) }
         val p = store.list().single()
         eq("eksport → instalacja: blok z grupą", p.snippets["*", "main"]?.let { listOf(it.body, it.group, it.kind) }, listOf("a \${1:x}\n\"ą\" 🎉", "Moje", SnippetData.KIND_TEXT))
         eq("eksport → instalacja: snippet z grupą", p.snippets["html", "card"]?.let { it.body to it.group }, "div.card" to "Układ")
@@ -84,10 +85,10 @@ fun extensionExport() {
         }
         fun font(name: String, text: String) = "extension:" + file("many/$name", text).toRelativeString(root)
         fun fonts(n: Int) = ExtensionExport.Items((1..n).map { theme("t$it", font("f$it.ttf", "FONT $it")) })
-        failing("za dużo czcionek", "limit:fonts", fonts(ExtensionArchive.MAX_FONTS + 1))
-        eq("limit: najwięcej czcionek", roundTrip(build(fonts(ExtensionArchive.MAX_FONTS))).manifest.fonts.size, ExtensionArchive.MAX_FONTS)
-        failing("za duża czcionka", "limit:font_size", ExtensionExport.Items(listOf(theme("t", font("big.ttf", "FONT" + "x".repeat(ExtensionArchive.MAX_FONT_BYTES.toInt()))))))
-        failing("za dużo motywów", "limit:themes", ExtensionExport.Items((0..ExtensionArchive.MAX_THEMES).map { theme("t") }))
+        failing("za dużo czcionek", "limit:fonts", fonts(ExtensionCheck.MAX_FONTS + 1))
+        eq("limit: najwięcej czcionek", roundTrip(build(fonts(ExtensionCheck.MAX_FONTS))).manifest.fonts.size, ExtensionCheck.MAX_FONTS)
+        failing("za duża czcionka", "limit:font_size", ExtensionExport.Items(listOf(theme("t", font("big.ttf", "FONT" + "x".repeat(ExtensionCheck.MAX_FONT_BYTES.toInt()))))))
+        failing("za dużo motywów", "limit:themes", ExtensionExport.Items((0..ExtensionCheck.MAX_THEMES).map { theme("t") }))
         failing("za dużo snippetów", "limit:snippets", ExtensionExport.Items(snippets = SnippetData().apply { for (i in 0..SnippetData.MAX_SNIPPETS) put("html", "s$i", "p", "", SnippetData.KIND_EMMET) }))
         failing("nic do eksportu", "manifest_empty", ExtensionExport.Items(snippets = SnippetData(), blocks = SnippetData()))
         failing("uszkodzona czcionka", "font_bad", ExtensionExport.Items(listOf(theme("t", font("bad.ttf", "nie")))))

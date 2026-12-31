@@ -11,6 +11,7 @@ import com.code.ide.tools.Problem
 import com.code.ide.tools.Programs
 import com.code.ide.tools.Tools
 import com.code.ide.textops.Minified
+import com.code.ide.extension.ExtensionCheck
 import com.code.ide.extension.ExtensionArchive
 import com.code.ide.extension.ExtensionContent
 import com.code.ide.extension.ExtensionEnv
@@ -383,7 +384,7 @@ private fun manifestTests() {
     for (extra in listOf(""""themes":[{"name":"T","source":"a.xml"}]""", """"fonts":[{"name":"F","source":"a.woff"}]""", """"syntax":[{"name":"S","source":"a.json"}]""", """"snippets":[{"source":"a.txt"}]""", """"blocks":[{"source":"a"}]"""))
         eq("PLUG: zły typ pliku $extra", manifestError(manifest(extra)), "file_type:")
     eq("PLUG: czcionka nerdfonts", ExtensionManifest.parse(manifest(""""fonts":[{"name":"F","source":"nerdfonts:Hack:700"}]""")).fonts["F"], "nerdfonts:Hack:700")
-    eq("PLUG: błędne wpisy czcionek", ExtensionArchive.badFonts(ExtensionManifest.parse(manifest(""""fonts":[{"name":"A","source":"nerdfonts:a/b"},{"name":"B","source":"google:X:450"},{"name":"C","source":"nerdfonts:Nie Ma"},{"name":"D","source":"nerdfonts:Hack:500"},{"name":"E","source":"nerdfonts:Hack:700"},{"name":"F","source":"google:Nie Ma"},{"name":"G","source":"a.ttf"}]"""))).mapValues { it.value.key },
+    eq("PLUG: błędne wpisy czcionek", ExtensionCheck.badFonts(ExtensionManifest.parse(manifest(""""fonts":[{"name":"A","source":"nerdfonts:a/b"},{"name":"B","source":"google:X:450"},{"name":"C","source":"nerdfonts:Nie Ma"},{"name":"D","source":"nerdfonts:Hack:500"},{"name":"E","source":"nerdfonts:Hack:700"},{"name":"F","source":"google:Nie Ma"},{"name":"G","source":"a.ttf"}]"""))).mapValues { it.value.key },
         mapOf("A" to "font_google", "B" to "font_google", "C" to "font_missing", "D" to "font_variant"))
 
     val v = ExtensionManifest.Companion::compareVersions
@@ -401,9 +402,9 @@ private fun archiveTests() {
         eq("PLUG: liczniki", c.counts, mapOf("themes" to 1, "fonts" to 2, "syntax" to 1, "snippets" to 2, "blocks" to 1, "tools" to 0, "parts" to 0))
         eq("PLUG: bez zależności", c.requires, emptySet<String>())
         eq("PLUG: na dysku tylko pliki rozszerzenia", box.tree(), demoFiles().keys.toSortedSet())
-        eq("PLUG: check katalogu", ExtensionArchive.check(box.dir, env()).manifest.name, "Demo extension")
+        eq("PLUG: check katalogu", ExtensionCheck.check(box.dir, env()).manifest.name, "Demo extension")
         File(box.dir, "fonts/fira code.ttf").delete()
-        eq("PLUG: check bez pliku", ExtensionArchive.check(box.dir, env()).problems.mapValues { it.value.key }, mapOf("fonts/Fira Code" to "file_missing"))
+        eq("PLUG: check bez pliku", ExtensionCheck.check(box.dir, env()).problems.mapValues { it.value.key }, mapOf("fonts/Fira Code" to "file_missing"))
         check("PLUG: check nie kasuje katalogu", box.dir.isDirectory)
     }
     // manifest na końcu, folder nadrzędny, śmieci macOS, pliki spoza manifestu, inna wielkość liter
@@ -507,9 +508,9 @@ private fun contentTests() {
     ok("PLUG: 300 razem", only(both, "snippets/a.json" to many(150), "blocks/b.json" to many(150)))
     fails("PLUG: ponad 300 razem", "limit", only(both, "snippets/a.json" to many(150), "blocks/b.json" to many(151)), detail = "snippets")
     fails("PLUG: ponad 300 w pliku", "limit", only(both, "snippets/a.json" to many(301), "blocks/b.json" to many(1)), detail = "snippets")
-    fails("PLUG: za duży plik snippetów", "limit", only(both, "snippets/a.json" to many(1) + " ".repeat(ExtensionArchive.MAX_SNIPPET_BYTES), "blocks/b.json" to many(1)), detail = "snippets_size")
-    fails("PLUG: za duży motyw", "limit", demo(theme to THEME + " ".repeat(ExtensionArchive.MAX_THEME_BYTES)), detail = "theme_size")
-    fails("PLUG: za duża czcionka", "limit", demo("fonts/fira code.ttf" to "FONT" + "0".repeat(ExtensionArchive.MAX_FONT_BYTES)), detail = "font_size")
+    fails("PLUG: za duży plik snippetów", "limit", only(both, "snippets/a.json" to many(1) + " ".repeat(ExtensionCheck.MAX_SNIPPET_BYTES), "blocks/b.json" to many(1)), detail = "snippets_size")
+    fails("PLUG: za duży motyw", "limit", demo(theme to THEME + " ".repeat(ExtensionCheck.MAX_THEME_BYTES)), detail = "theme_size")
+    fails("PLUG: za duża czcionka", "limit", demo("fonts/fira code.ttf" to "FONT" + "0".repeat(ExtensionCheck.MAX_FONT_BYTES)), detail = "font_size")
     fails("PLUG: za duża składnia", "limit", demo(syn to MODE + " ".repeat(256 * 1024)), detail = "syntax_size")
     fun numbered(field: String, folder: String, ext: String, n: Int, body: String) = only(
         """"$field":[${(1..n).joinToString(",") { "{\"name\":\"e$it\",\"source\":\"e$it.$ext\"}" }}]""", *(1..n).map { "$folder/e$it.$ext" to body }.toTypedArray())

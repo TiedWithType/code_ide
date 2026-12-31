@@ -40,7 +40,7 @@ object InstallSession {
 
     var screen: Screen? = null
     var job: Job? = null; private set
-    var staged: ExtensionStore.Staged? = null; private set
+    var staged: StagedExtension? = null; private set
     var error: String? = null; private set
     var fetching: Fetch? = null; private set
     var loading: Load? = null; private set
@@ -71,12 +71,12 @@ object InstallSession {
         }
     }
 
-    fun stage(app: Context, label: String?, work: (Context, Job) -> ExtensionStore.Staged): Job {
+    fun stage(app: Context, label: String?, work: (Context, Job) -> StagedExtension): Job {
         drop(app); error = null; replace = null; keepEdits = true; described = label != null
         val j = Job(label)
         job = j
         Thread({
-            var result: ExtensionStore.Staged? = null
+            var result: StagedExtension? = null
             var problem: String? = null
             try {
                 val s = work(app, j)
@@ -102,7 +102,7 @@ object InstallSession {
     /** Po zgodzie: czcionki Google są pobierane i sprawdzane przed instalacją, żeby po niej od razu działały; bez nich – od razu dalej. */
     fun install(app: Context) {
         val s = staged ?: return
-        val missing = Extensions.googleFonts(s.content).filter { GoogleFonts.typeface(app, it) == null }
+        val missing = ExtensionsEngine.googleFonts(s.content).filter { GoogleFonts.typeface(app, it) == null }
         if (missing.isEmpty()) loadPrograms(app) else fetchFonts(app, missing, missing)
     }
 
@@ -141,7 +141,7 @@ object InstallSession {
         if (broken.isEmpty()) return true
         f.failed.removeAll { it.first.fileName in broken }
         val bad = s.content.manifest.fonts.mapNotNull { (label, entry) ->
-            broken[GoogleFonts.parse(entry)?.fileName]?.let { label to ExtensionArchive.fontError(entry, it) }
+            broken[GoogleFonts.parse(entry)?.fileName]?.let { label to ExtensionCheck.fontError(entry, it) }
         }.toMap()
         if (s.skipFonts(bad)) return true
         drop(app)
@@ -166,12 +166,12 @@ object InstallSession {
         }
     }
 
-    private fun finish(app: Context, s: ExtensionStore.Staged) {
+    private fun finish(app: Context, s: StagedExtension) {
         staged = null; fetching = null; loading = null
         val saved = try {
-            Extensions.commit(app, s, replace == true, keepEdits)
+            ExtensionsEngine.commit(app, s, replace == true, keepEdits)
             // zgoda na program padła w oknie instalacji; wyłączony przez użytkownika zostaje wyłączony
-            val store = Extensions.store(app); val id = s.content.manifest.id
+            val store = ExtensionsEngine.store(app); val id = s.content.manifest.id
             for (tool in s.content.manifest.tools.values) if (tool.program != null && store.find(id)?.tool(tool.name)?.let { it.on || it.approved.isEmpty() } == true) store.setTool(id, tool.name, true)
             true
         } catch (e: IOException) { AppLog.e("CodeIDE", "extensions", e); false }
