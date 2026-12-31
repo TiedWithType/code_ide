@@ -11,7 +11,7 @@ A code and text editor for Android · Edytor kodu i tekstu na Androida
 It needs **Android 13** or newer. The download is about 0.5 MB.
 
 <p>
-<img src="docs/screenshots/editor.jpg" alt="Editor with Emmet suggestions" width="190" /> <img src="docs/screenshots/find-replace.jpg" alt="Find and replace" width="190" /> <img src="docs/screenshots/change-syntax.jpg" alt="Syntax picker" width="190" /> <img src="docs/screenshots/color-picker.jpg" alt="Color picker" width="190" />
+<img src="docs/screenshots/editor.jpg" alt="Editor with Emmet suggestions" width="190" /> <img src="docs/screenshots/folding.jpg" alt="Folded code" width="190" /> <img src="docs/screenshots/find-replace.jpg" alt="Find and replace" width="190" /> <img src="docs/screenshots/change-syntax.jpg" alt="Syntax picker" width="190" /> <img src="docs/screenshots/color-picker.jpg" alt="Color picker" width="190" />
 </p>
 <p>
 <img src="docs/screenshots/more-sheet.jpg" alt="More sheet" width="190" /> <img src="docs/screenshots/theme-picker.jpg" alt="Theme picker" width="190" /> <img src="docs/screenshots/snippets.jpg" alt="Emmet snippets" width="190" /> <img src="docs/screenshots/extensions.jpg" alt="Extensions" width="190" />
@@ -396,7 +396,7 @@ Sources of one release: `android/<version>/` (`build.sh`, `patches/apply.py`, Ko
 Wymaga **Androida 13** lub nowszego. Plik do pobrania ma około 0,5 MB.
 
 <p>
-<img src="docs/screenshots/editor.jpg" alt="Editor with Emmet suggestions" width="190" /> <img src="docs/screenshots/find-replace.jpg" alt="Find and replace" width="190" /> <img src="docs/screenshots/change-syntax.jpg" alt="Syntax picker" width="190" /> <img src="docs/screenshots/color-picker.jpg" alt="Color picker" width="190" />
+<img src="docs/screenshots/editor.jpg" alt="Editor with Emmet suggestions" width="190" /> <img src="docs/screenshots/folding.jpg" alt="Folded code" width="190" /> <img src="docs/screenshots/find-replace.jpg" alt="Find and replace" width="190" /> <img src="docs/screenshots/change-syntax.jpg" alt="Syntax picker" width="190" /> <img src="docs/screenshots/color-picker.jpg" alt="Color picker" width="190" />
 </p>
 <p>
 <img src="docs/screenshots/more-sheet.jpg" alt="More sheet" width="190" /> <img src="docs/screenshots/theme-picker.jpg" alt="Theme picker" width="190" /> <img src="docs/screenshots/snippets.jpg" alt="Emmet snippets" width="190" /> <img src="docs/screenshots/extensions.jpg" alt="Extensions" width="190" />

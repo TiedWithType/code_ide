@@ -1,8 +1,8 @@
 # Code IDE 5.1
 
-Baza: Release v5.0.0. Zakres: `progress/current.json`.
+Baza: Release v5.0.0. Zakres: `progress/previous.json`.
 
-Build testowy z `d22d897d`: 574985 B (5: 570 893 B), SHA-256 `9347858d1f840f54997ee914b75da85024cc0eeedb006a66d7957b18f1aabca6`.
+Wydanie 5.1 (`v5.1.0`, commit `f8e6256e`): `Code.IDE.apk` 574 926 B (5: 570 893 B), SHA-256 `ec014b7b13b0d6075ff2e641183ff7f2fde749480a9af99f72af2aade2aeecfb`.
 
 - **Klawiatura na Androidzie 13 i 14** – ekran edytora ma `adjustResize`, więc dół tekstu i rząd dodatkowych klawiszy nie chowają się pod klawiaturą.
 - **Rozszerzenia** – jedno wejście `ExtensionsEngine`; w manifeście motywu flaga `allowEdit` zamiast `canEdit`/`canCopy`; usunięte `canRemove`, `canDisable`, pobieranie plik po pliku i przenoszenie danych sprzed 5; paczki przez zopfli.
