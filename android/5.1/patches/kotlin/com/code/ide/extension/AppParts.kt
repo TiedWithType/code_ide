@@ -3,9 +3,9 @@ package com.code.ide.extension
 import android.app.Activity
 import android.content.Context
 import com.code.ide.ui.AppUi
+import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.File
 
 /** APP-PART: część aplikacji wydawana jako rozszerzenie (pole `parts`): [files] z folderu parts/ dla aplikacji, która zna wersję [api]. */
 class AppPart(val name: String, val api: Int, val files: List<String>) {

@@ -9,27 +9,27 @@
  },
  "step_2": {
   "desc": "EXT-FLAGS: jedna flaga motywu allowEdit zamiast canEdit i canCopy (każdy motyw może być podstawą nowego; brak pola = motyw z rozszerzenia bez edycji, własny z edycją); canRemove i canDisable usunąć z manifestu i kodu (jedyne rozszerzenie z APK ma oba false, więc wystarczy dir == null). Żaden motyw w repo nie używa canEdit ani canCopy. Zmienić README, extensions/README.md, Help, sprawdzenie w apply.py i testy",
-  "done": false,
+  "done": true,
   "source": "plan 5.1, 2026-12-31"
  },
  "step_3": {
   "desc": "EXT-DEAD: usunąć pobieranie rozszerzenia plik po pliku (Entry.files, withAuthor, resolve plików) – wszystkie wpisy spisu mają pack, a sign.py innych nie tworzy; usunąć moveEdits/keepEdits (przenoszenie edycji sprzed 4) i domyślne signed dla stanu z 4.5; jeden wspólny odczyt JSON zamiast trzech kopii",
-  "done": false,
+  "done": true,
   "source": "plan 5.1, 2026-12-31"
  },
  "step_4": {
   "desc": "EXT-ENGINE: ExtensionsEngine jako jedyne wejście dla reszty aplikacji (lista, czcionki, motywy, snippety, składnie, części, instalacja); pod nim ExtensionStore, manifest, paczka i spis bez Context. Rozdzielić ExtensionStore (dysk, stan użytkownika, instalacja) i ExtensionArchive (rozpakowanie, sprawdzanie treści); ekrany osobno",
-  "done": false,
+  "done": true,
   "source": "plan 5.1, 2026-12-31"
  },
  "step_5": {
   "desc": "PACK-ZOPFLI: sign.py pakuje pack.bin przez zopfli (format bez zmian): razem 1194 -> 1138 kB, bez kosztu w aplikacji; zopfli z przypiętą sumą także w extensions.yml",
-  "done": false,
+  "done": true,
   "source": "plan 5.1, 2026-12-31"
  },
  "step_6": {
   "desc": "MODULES-1: przeciąć zależności w górę: util, ui, syntax, document i compat nie znają editor, extension ani theme (dziś wszystkie 19 pakietów tworzy jeden cykl). Czcionki i wybór koloru z util do osobnych modułów; test hosta pilnuje kierunku zależności",
-  "done": false,
+  "done": true,
   "source": "plan 5.1, 2026-12-31"
  },
  "step_11": {
@@ -44,17 +44,17 @@
  },
  "step_7": {
   "desc": "MODULES-2: silniki z jednym wejściem: EditorEngine, SyntaxEngine, ThemeEngine, SnippetsEngine, ToolsEngine, FilesEngine, ExtensionsEngine; pakiety scalone: fs+files+storage, compat+document, emmet+snippety. Najpierw step_11, potem nazwy klas można zmieniać swobodnie",
-  "done": false,
+  "done": true,
   "source": "plan 5.1, 2026-12-31"
  },
  "step_8": {
   "desc": "MODULES-3: scalić powtórzenia: bezpieczny zapis pliku (.tmp + renameTo), praca w tle (49 miejsc tworzy Thread, 6 własnych wykonawców), słuchacze fs/tasks/listeners na lambdy, delegaty ThemeIO -> ThemeJson; podzielić AppUi (751 linii), EditorAssist (842) i Markdown (946)",
-  "done": false,
+  "done": true,
   "source": "plan 5.1, 2026-12-31"
  },
  "step_9": {
   "desc": "ABI: usunąć lib/x86/libbun.so (174 B); decyzja właściciela 2026-12-31: tylko x86, armeabi-v7a i x86_64 zostają",
-  "done": false,
+  "done": true,
   "source": "plan 5.1, 2026-12-31"
  },
  "step_10": {

@@ -1,6 +1,5 @@
 package com.code.ide.update
 
-import com.code.ide.ui.Notice
 import android.app.Activity
 import android.app.PendingIntent
 import android.content.Context
@@ -12,6 +11,8 @@ import android.os.Build
 import android.provider.Settings
 import com.code.ide.preview.PreviewActivity
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Dialogs
+import com.code.ide.ui.Notice
 import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
 import com.code.ide.util.Https
@@ -150,7 +151,7 @@ object Updater {
     /** Pobranie, weryfikacja i instalacja; bez zgody na instalowanie – ekran systemowy z przełącznikiem. */
     fun install(a: Activity, r: Release, auto: Boolean) {
         if (!a.packageManager.canRequestPackageInstalls()) {
-            AppUi.confirm(a, t(a, "update_permission_title"), t(a, "update_permission"), t(a, "update_open_settings"), danger = false) {
+            Dialogs.confirm(a, t(a, "update_permission_title"), t(a, "update_permission"), t(a, "update_open_settings"), danger = false) {
                 a.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.packageName)))
             }
             return

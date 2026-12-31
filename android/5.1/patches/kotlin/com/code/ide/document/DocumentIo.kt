@@ -1,6 +1,6 @@
 package com.code.ide.document
 
-import com.code.ide.document.Encoding.BOM
+import com.code.ide.text.Encoding.BOM
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException

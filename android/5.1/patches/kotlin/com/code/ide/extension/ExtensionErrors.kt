@@ -1,9 +1,9 @@
 package com.code.ide.extension
 
 import android.content.Context
-import com.code.ide.emmet.SnippetText
+import com.code.ide.fonts.GoogleFonts
+import com.code.ide.snippets.SnippetText
 import com.code.ide.ui.AppUi
-import com.code.ide.util.GoogleFonts
 
 /** [ExtensionError] jako tekst dla użytkownika. */
 internal object ExtensionErrors {

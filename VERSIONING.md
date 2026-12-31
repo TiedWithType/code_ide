@@ -7,7 +7,7 @@ Current line: **5.x “Hot Metal”** (previous: 4.x “Letterpress”, 3.x “T
 - The tag and the line `versionName` in the Release body always have three numbers (`v4.0.0`, from `apply.py --tag`): the updater up to 3.5.0 refuses anything else.
 - The codename belongs to the MAJOR series; a new one only with a new MAJOR. `versionName` is the bare number.
 - `versionCode = 100000000 + MAJOR·1000000 + MINOR·1000 + PATCH` (1.0.0 → `101000000`, 1.2.3 → `101002003`); MINOR ≤ 999, PATCH ≤ 999. It is above the old dated codes, so it installs as an update.
-- Extensions in `extensions/` have the version of the app release they changed in or were last raised with (since 4.8 all are `4.8`); the template stays `0.1`.
+- Extensions in `extensions/` have the version of the app release they changed in or were last raised with (raised together to `4.8`, later only the changed ones); the template stays `0.1`.
 - Release sources live in `android/<version>/` (`build.sh`, `patches/apply.py`); no dates in names.
 
 ## Which number to bump

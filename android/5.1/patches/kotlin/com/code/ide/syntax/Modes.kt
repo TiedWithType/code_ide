@@ -1,12 +1,8 @@
 package com.code.ide.syntax
 
-import com.code.ide.util.AppLog
 import android.content.Context
 import android.util.Log
-import org.xml.sax.Attributes
-import org.xml.sax.InputSource
-import org.xml.sax.SAXException
-import org.xml.sax.helpers.DefaultHandler
+import com.code.ide.util.AppLog
 import java.io.BufferedInputStream
 import java.io.File
 import java.io.FileInputStream
@@ -18,6 +14,10 @@ import java.util.regex.Matcher
 import java.util.regex.Pattern
 import java.util.regex.PatternSyntaxException
 import javax.xml.parsers.SAXParserFactory
+import org.xml.sax.Attributes
+import org.xml.sax.InputSource
+import org.xml.sax.SAXException
+import org.xml.sax.helpers.DefaultHandler
 
 private const val TAG = "CodeIDE"
 

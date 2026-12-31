@@ -1,14 +1,15 @@
 package com.code.ide.extension
 
-import com.code.ide.emmet.SnippetData
+import com.code.ide.snippets.SnippetData
 import com.code.ide.syntax.CustomModes
 import com.code.ide.theme.ThemeJson
 import com.code.ide.util.Config
-import org.json.JSONArray
-import org.json.JSONObject
+import com.code.ide.util.replaceText
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * Pliki rozszerzeń: `<root>/<id>/content/` (rozpakowany ZIP, nigdy niezmieniany), `index.json` (wynik walidacji) i `state.json`
@@ -84,10 +85,7 @@ internal class ExtensionDisk(private val root: File, private val env: ExtensionE
     }
 
     fun save(id: String, state: ExtensionState) {
-        val dir = File(root, id).apply { mkdirs() }
-        val tmp = File(dir, "$STATE.tmp")
-        tmp.writeText(state.toJson())
-        if (!tmp.renameTo(File(dir, STATE))) { tmp.delete(); throw IOException("rename $STATE") }
+        File(File(root, id).apply { mkdirs() }, STATE).replaceText(state.toJson())
     }
 
     /** Wynik walidacji zapisany przy instalacji: start aplikacji nie parsuje składni ani czcionek od nowa. */

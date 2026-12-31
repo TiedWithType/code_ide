@@ -365,6 +365,18 @@ LAUNCHER = '#!/system/bin/sh\nexport HOME="$BUN_DIR/home"\n. "$BUN_DIR/launcher.
 ABIS = ['arm64-v8a', 'armeabi-v7a', 'x86_64']   # bez x86: nie ma takich urządzeń z Androidem 13+
 
 
+def manifest(R):
+    """Nazwy klas w manifeście i układach XML = pakiety w Kotlinie; dostawca treści (start procesu) to CodeProvider."""
+    where = {}
+    for f in KOTLIN_SRC.rglob('*.kt'):
+        text = rd(f)
+        for name in re.findall(r'^(?:open |abstract )?class (\w+)', text, re.M): where[name] = re.search(r'^package (\S+)', text, re.M).group(1) + '.' + name
+    def fix(m): return m.group(1) + where['CodeProvider' if m.group(2) == 'FileShare' else m.group(2)]
+    for f in [R/'AndroidManifest.xml', *(R/'res').rglob('*.xml')]:
+        text = rd(f); new = re.sub(r'((?:android:name="|</?))com\.code\.ide\.(?:[a-z]+\.)*([A-Z]\w+)', fix, text)
+        if new != text: wr(f, new)
+
+
 def launcher(R):
     """lib/<abi>/libbun.so dla każdej architektury (inaczej APK nie zainstaluje się na pozostałych), rozpakowywane przy instalacji."""
     shutil.rmtree(R/'lib', ignore_errors=True)
@@ -389,6 +401,7 @@ def main(root, patch):
     assert all(rd(f) == text for f, text in help_version().items()), 'numer wersji w Pomocy: apply.py --help-version'
     if branch := os.environ.get('CODE_IDE_BRANCH'): wr(R/'assets'/ASSETS['branch'], branch)   # TEST-CATALOG: tylko build testowy (build.sh)
     launcher(R)
+    manifest(R)
     print('zastosowano')
 
 

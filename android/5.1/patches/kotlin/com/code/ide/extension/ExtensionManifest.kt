@@ -1,13 +1,13 @@
 package com.code.ide.extension
 
+import com.code.ide.fonts.GoogleFonts
 import com.code.ide.util.Config
-import com.code.ide.util.GoogleFonts
+import java.security.MessageDigest
+import java.util.Locale
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import org.json.JSONTokener
-import java.security.MessageDigest
-import java.util.Locale
 
 /** Powód odrzucenia rozszerzenia: [key] tekstu, [file] którego dotyczy, [detail] (pole, limit, nazwa). */
 class ExtensionError(val key: String, val file: String = "", val detail: String = "") : java.io.IOException(key)

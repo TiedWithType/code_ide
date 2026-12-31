@@ -1,9 +1,9 @@
 package com.code.ide.extension
 
-import com.code.ide.emmet.SnippetData
+import com.code.ide.fonts.GoogleFonts
+import com.code.ide.snippets.SnippetData
 import com.code.ide.theme.ThemeFonts
 import com.code.ide.theme.ThemeJson
-import com.code.ide.util.GoogleFonts
 import java.io.File
 import java.io.InputStream
 import java.text.Normalizer
@@ -33,7 +33,7 @@ object ExtensionExport {
         ExtensionManifest(utf8(name), utf8(author), utf8(version), utf8(description), emptyMap(), emptyMap(), emptyMap(), mapOf("x.json" to "x.json"), emptyMap()).toJson())
 
     /**
-     * Źródło czcionki z pola `fonts` motywu, w kolejności szukania jak w `FontUtils`: nazwa wbudowana (String), [GoogleFonts.Spec],
+     * Źródło czcionki z pola `fonts` motywu, w kolejności szukania jak w `FontsEngine`: nazwa wbudowana (String), [GoogleFonts.Spec],
      * plik albo null. [extension] – `extension:<id>/<klucz>` albo sama nazwa → `google:…`, plik lub null.
      */
     fun fontSource(entry: String, extension: (String) -> Any?): Any? {

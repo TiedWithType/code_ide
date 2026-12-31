@@ -1,9 +1,7 @@
 package com.code.ide.editor
 
 import com.code.ide.CodeActivity
-
 import com.code.ide.document.Document
-import com.code.ide.emmet.EmmetBridge
 
 /**
  * Bieżący dokument i stan zależny od niego (cofnij/ponów, zapis). Zmiany stanu przycisków cofnij/ponów/zapisz odświeżają pasek narzędzi tylko przy zmianie wartości.
@@ -18,7 +16,7 @@ object EditorDocs {
                 remember(a, d)
             }
             a.currentDocument = index
-            EditorController.update(a, true)
+            EditorEngine.update(a, true)
             EditorToolbar.update(a)
             FileActions.verifyChanges(a)
         }

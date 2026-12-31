@@ -1,11 +1,11 @@
 package com.code.ide.syntax
 
-import org.xml.sax.helpers.AttributesImpl
-import org.xml.sax.helpers.DefaultHandler
 import java.io.BufferedInputStream
 import java.io.EOFException
 import java.io.IOException
 import java.io.InputStream
+import org.xml.sax.helpers.AttributesImpl
+import org.xml.sax.helpers.DefaultHandler
 
 /**
  * Syntax modes and the catalog compiled at build time (extensions/sign.py compile_xml, expat – the parser Android uses):

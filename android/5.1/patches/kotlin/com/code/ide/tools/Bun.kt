@@ -4,7 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.system.Os
 import com.code.ide.extension.ExtensionsEngine
-import com.code.ide.storage.AppSpace
+import com.code.ide.files.AppSpace
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -91,7 +91,7 @@ object Bun {
         return Result(p.waitFor(), out, (System.nanoTime() - from) / 1000000, error)
     }
 
-    private const val MAX_OUTPUT = 32L shl 20   // sformatowany tekst z Tools.MAX_PROGRAM_TEXT znaków, z zapasem na wcięcia i znaki po kilka bajtów
+    private const val MAX_OUTPUT = 32L shl 20   // sformatowany tekst z ToolsEngine.MAX_PROGRAM_TEXT znaków, z zapasem na wcięcia i znaki po kilka bajtów
 
     /** Zmienna środowiska, którą dziedziczą procesy potomne (preload.js dokłada ją, gdy skrypt podaje własne środowisko). */
     const val MARK = "CODE_IDE_RUN"

@@ -1,8 +1,8 @@
 // Rozszerzenia: format motywów i snippetów bez nagłówka, readonly, warstwy snippetów. Uruchamianie: run_host_tests.sh (wołane z HostTests.main).
-package com.code.ide.compat
+package com.code.ide.test
 
-import com.code.ide.emmet.SnippetData
-import com.code.ide.emmet.SnippetLayers
+import com.code.ide.snippets.SnippetData
+import com.code.ide.snippets.SnippetLayers
 import com.code.ide.theme.ThemeJson
 import java.util.Random
 

@@ -3,10 +3,11 @@ package com.code.ide.preview
 import android.content.Context
 import com.code.ide.syntax.Mode
 import com.code.ide.syntax.ModeProvider
+import com.code.ide.syntax.SyntaxEngine
 import com.code.ide.syntax.SyntaxPreview
 import com.code.ide.theme.Theme
 import com.code.ide.theme.ThemeIO
-import com.code.ide.update.Markdown
+import com.code.ide.theme.ThemeJson
 import com.code.ide.util.AppLog
 
 /** MD-VIEW: bloki kodu podglądu Markdown w barwach motywu edytora, tym samym silnikiem składni. Działa poza wątkiem głównym. */
@@ -17,10 +18,10 @@ class CodeColors(private val context: Context, private val theme: Theme) {
     fun html(lang: String, code: String): String? {
         if (code.length > minOf(MAX_BLOCK, left)) return null
         return try {
-            if (ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(context)
+            SyntaxEngine.ready(context)
             val marker = mode(lang)?.getTokenMarker(context) ?: return null
             left -= code.length
-            render(code, SyntaxPreview.spans(marker, code)) { if (it in 1 until ThemeIO.SLOTS) theme.getColor(it) else null }
+            render(code, SyntaxPreview.spans(marker, code)) { if (it in 1 until ThemeJson.SLOTS) theme.getColor(it) else null }
         } catch (e: Exception) {
             AppLog.w("CodeIDE", "preview colors", e)
             null

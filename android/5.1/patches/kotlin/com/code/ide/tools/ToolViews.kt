@@ -1,17 +1,23 @@
 package com.code.ide.tools
 
+import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import com.code.ide.extension.ExtensionTool
-import com.code.ide.emmet.SnippetText
+import com.code.ide.snippets.SnippetText
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Buttons
+import com.code.ide.ui.Dialogs
 import com.code.ide.ui.ListRows
 
 /** Co robi narzędzie i do czego ma dostęp: okno instalacji, zgoda na skrypty, szczegóły rozszerzenia. */
 object ToolViews {
+    /** Otwiera ustawienia narzędzi; ustawia start procesu (CodeProvider). */
+    @Volatile var settings: (Activity) -> Unit = {}
+
     private const val WARN_FILL = 0xFF43340F.toInt()
     private const val WARN_TEXT = 0xFFF7DE9C.toInt()
 
@@ -63,7 +69,7 @@ object ToolViews {
             warning = add(this, listOf(tool))
         }
         warn(warning)
-        AppUi.confirm(c, t(c, "tool_ask", tool.name), null, t(c, "tool_enable"), danger = false, view = view, click = yes)
+        Dialogs.confirm(c, t(c, "tool_ask", tool.name), null, t(c, "tool_enable"), danger = false, view = view, click = yes)
     }
 
     fun progress(c: Context, job: Programs.Job): String = if (job.percent == 100) t(c, "program_checking") else t(c, "program_progress", job.percent)
@@ -75,13 +81,13 @@ object ToolViews {
             override fun getCount() = setting.values.size
             override fun item(i: Int): View {
                 val (id, name) = setting.values[i]
-                val sw = AppUi.switch(c).apply { isChecked = id in chosen; isClickable = false; isFocusable = false; tag = id }
+                val sw = Buttons.switch(c).apply { isChecked = id in chosen; isClickable = false; isFocusable = false; tag = id }
                 return ListRows.row(c, null, name[language], id, sw).view.also(AppUi::applyFont)
             }
         })
         val b = android.app.AlertDialog.Builder(c).setTitle(title).setView(list).setNegativeButton(t(c, "generic_cancel"), null)
             .setPositiveButton(t(c, "generic_save")) { _, _ -> done(chosen.toList()) }
-        AppUi.show(b)
+        Dialogs.show(b)
         list.setOnItemClickListener { _, row, i, _ ->
             val id = setting.values[i].first
             if (!chosen.remove(id)) chosen.add(id)

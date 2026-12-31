@@ -1,10 +1,10 @@
 package com.code.ide.editor
 
-import com.code.ide.compat.Chars
-import com.code.ide.compat.LineIndex
 import com.code.ide.syntax.Segment
 import com.code.ide.syntax.TokenHandler
 import com.code.ide.syntax.TokenMarker
+import com.code.ide.text.Chars
+import com.code.ide.text.LineIndex
 import java.util.concurrent.ConcurrentHashMap
 
 /**

@@ -1,11 +1,7 @@
 package com.code.ide
 
-import com.code.ide.ui.Notice
-import com.code.ide.editor.*
-
 import android.app.Activity
 import android.content.Intent
-import com.code.ide.ui.KeyRow
 import android.os.Bundle
 import android.view.Menu
 import android.widget.FrameLayout
@@ -13,17 +9,23 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import com.code.ide.document.Document
-import com.code.ide.fs.tasks.RetryListing
-import com.code.ide.storage.StorageAccess
+import com.code.ide.editor.CodeView
+import com.code.ide.editor.EditorEngine
+import com.code.ide.editor.EditorHighlight
+import com.code.ide.editor.EditorProblems
+import com.code.ide.editor.EditorState
+import com.code.ide.editor.IntentOpen
+import com.code.ide.files.StorageAccess
+import com.code.ide.ui.KeyRow
+import com.code.ide.ui.Notice
 
 /**
  * Główna aktywność edytora. Trzyma widoki i stan, a logika jest w obiektach Editor*, FileActions, SearchReplace i in.
  */
-class CodeActivity : Activity() {
+class CodeActivity : Activity(), StorageAccess.Host {
     /** Akcja czekająca na dostęp do pamięci lub inicjalizację systemu plików. */
-    interface Action { fun execute() }
 
-    // Widoki (EditorController.create)
+    // Widoki (EditorEngine.create)
     lateinit var textEditor: CodeView
     lateinit var textInfo: TextView
     lateinit var mProgress: ProgressBar
@@ -37,8 +39,8 @@ class CodeActivity : Activity() {
     var initialIntent: Intent? = null
     var currentTheme: Any? = null
     val highlight = EditorHighlight(this)
-    var mWaitingAction: Action? = null
-    private var compatWaitingAction: Action? = null
+    var mWaitingAction: StorageAccess.Waiting? = null
+    private var compatWaitingAction: StorageAccess.Waiting? = null
     val problems = EditorProblems(this)
     var tabCharacter: String = "\t"
     var autoTextChange = false
@@ -55,11 +57,11 @@ class CodeActivity : Activity() {
         @Suppress("DEPRECATION")
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         Notice.watch(this)
-        EditorController.create(this)
+        EditorEngine.create(this)
         com.code.ide.update.Updater.startup(this, savedInstanceState == null)   // po aktualizacji: informacja; sprawdzenie nowej wersji
     }
 
-    override fun onStart() { super.onStart(); EditorController.start(this) }
+    override fun onStart() { super.onStart(); EditorEngine.start(this) }
     override fun onResume() { super.onResume(); EditorState.resume(this) }
     override fun onPause() { EditorState.pause(this); super.onPause() }
     override fun onDestroy() { EditorState.pause(this); super.onDestroy() }
@@ -94,18 +96,18 @@ class CodeActivity : Activity() {
     fun syntaxHighlight() = highlight.request()
 
     // Akcja czekająca na zgodę na pamięć (StorageAccess)
-    fun setCompatAction(a: Action?) { mWaitingAction = a }
-    fun saveCompatAction() { compatWaitingAction = mWaitingAction }
+    override fun setCompatAction(a: StorageAccess.Waiting?) { mWaitingAction = a }
+    override fun saveCompatAction() { compatWaitingAction = mWaitingAction }
 
-    fun resumeCompatAction() {
+    override fun resumeCompatAction() {
         val a = compatWaitingAction
         compatWaitingAction = null
         mWaitingAction = null
         a?.execute()
     }
 
-    fun cancelCompatAction() {
-        (compatWaitingAction as? RetryListing)?.cancel()
+    override fun cancelCompatAction() {
+        compatWaitingAction?.cancel()
         mWaitingAction = null
         compatWaitingAction = null
         Notice.show(this, StorageAccess.deniedMessage(this))

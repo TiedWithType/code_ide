@@ -2,15 +2,14 @@
 
 package com.code.ide.editor
 
-import com.code.ide.ui.Notice
-import com.code.ide.CodeActivity
-
 import android.content.ClipData
 import android.content.Intent
 import android.webkit.MimeTypeMap
+import com.code.ide.CodeActivity
 import com.code.ide.document.Document
+import com.code.ide.files.StorageAccess
 import com.code.ide.ui.AppUi
-import com.code.ide.storage.StorageAccess
+import com.code.ide.ui.Notice
 import java.io.File
 import java.util.Locale
 

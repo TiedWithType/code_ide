@@ -10,12 +10,14 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.Switch
-import com.code.ide.emmet.EmmetSnippets
-import com.code.ide.emmet.SnippetData
-import com.code.ide.emmet.SnippetText
+import com.code.ide.snippets.SnippetData
+import com.code.ide.snippets.SnippetText
+import com.code.ide.snippets.SnippetsEngine
 import com.code.ide.tools.Programs
 import com.code.ide.tools.ToolViews
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Buttons
+import com.code.ide.ui.Dialogs
 import com.code.ide.ui.ListRows
 import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
@@ -97,14 +99,14 @@ class ExtensionsActivity : ExtensionInstallActivity() {
         }
     }
 
-    private fun toggle(p: Extension): Switch = AppUi.switch(this).apply {
+    private fun toggle(p: Extension): Switch = Buttons.switch(this).apply {
         isChecked = p.flags.enabled
         contentDescription = p.manifest.name
         setOnCheckedChangeListener { _, on ->
             val lost = if (on) emptyList() else ExtensionsEngine.store(context).dependents(p.id)
             if (on == ExtensionsEngine.store(context).find(p.id)?.flags?.enabled) return@setOnCheckedChangeListener
             if (lost.isEmpty()) setEnabled(p, on)
-            else ask(AppUi.title(AlertDialog.Builder(this@ExtensionsActivity), t("extensions_disable_title", p.manifest.name))
+            else ask(Dialogs.title(AlertDialog.Builder(this@ExtensionsActivity), t("extensions_disable_title", p.manifest.name))
                 .setMessage(alsoOff(lost))
                 .setPositiveButton(t("extensions_disable")) { _, _ -> setEnabled(p, false) }
                 .setNegativeButton(android.R.string.cancel) { d, _ -> d.cancel() }
@@ -147,7 +149,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
         if (!p.complete) row("download", t("program_finish"), t(if (m.parts.isEmpty()) "program_update" else "part_update")) { update(p) }
         else for (tool in m.tools.values) if (tool.program != null && !Programs.ready(this, tool.program)) finishInstall(p, tool, tool.program)
         else row("extension", tool.name, ToolViews.summary(this, tool)) {
-            if (p.active) startActivity(Intent(this, com.code.ide.settings.Preferences::class.java).putExtra(com.code.ide.settings.Preferences.EXTRA_PAGE, com.code.ide.settings.Preferences.TOOLS))
+            if (p.active) ToolViews.settings(this)
         }
         snippets("snippets", p.current, SnippetData.KIND_EMMET)
         snippets("blocks", p.current, SnippetData.KIND_TEXT)
@@ -166,7 +168,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
             need != null -> Triple(t("extensions_requires") + ": " + need.name, t("catalog_need_open", need.name), { ExtensionCatalogActivity.open(this, id = need.id) })
             else -> return download(r, e)
         }
-        ask(AppUi.title(AlertDialog.Builder(this), e.name).setMessage(text).setPositiveButton(button) { _, _ -> go() }.setNegativeButton(t("generic_cancel"), null))
+        ask(Dialogs.title(AlertDialog.Builder(this), e.name).setMessage(text).setPositiveButton(button) { _, _ -> go() }.setNegativeButton(t("generic_cancel"), null))
     }
 
     /** Rozszerzenie bez swojego programu (plik zniknął). */
@@ -191,7 +193,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
         SnippetText.languages(this, d.languages(kind)).map { (mode, label) -> label to SnippetText.summary(this, d.count(mode, kind, null), d.sections(mode, kind).size) })
 
     private fun confirmRemove(p: Extension) {
-        dialog = AppUi.confirmDelete(this, t("extensions_remove"),
+        dialog = Dialogs.confirmDelete(this, t("extensions_remove"),
             p.changes().takeIf { it > 0 }?.let { t("extensions_remove_changes", it) },
             ExtensionsEngine.store(this).dependents(p.id).takeIf { it.isNotEmpty() }?.let { alsoOff(it) }) {
             if (ExtensionsEngine.remove(this, p.id)) { toast(t("extensions_removed", p.manifest.name)); finish() } else toast(t("extensions_save_failed"))
@@ -202,7 +204,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
         if (request != REQ_IMPORT || busy) return
         stage(null) { app, _ ->
             val stream = try { app.contentResolver.openInputStream(uri) } catch (e: Exception) { null } ?: throw ExtensionError("read")
-            stream.use { ExtensionsEngine.store(app).installer.stage(it, EmmetSnippets.load(app)) }
+            stream.use { ExtensionsEngine.store(app).installer.stage(it, SnippetsEngine.load(app)) }
         }
     }
 

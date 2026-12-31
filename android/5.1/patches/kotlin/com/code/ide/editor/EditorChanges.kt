@@ -1,9 +1,8 @@
 package com.code.ide.editor
 
-import com.code.ide.CodeActivity
-
 import android.text.Editable
 import android.text.TextWatcher
+import com.code.ide.CodeActivity
 import com.code.ide.document.Document
 
 /** Cofnij/ponów i obserwator zmian tekstu edytora. */

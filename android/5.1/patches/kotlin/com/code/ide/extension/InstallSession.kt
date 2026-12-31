@@ -1,12 +1,12 @@
 package com.code.ide.extension
 
 import android.content.Context
+import com.code.ide.fonts.GoogleFonts
 import com.code.ide.theme.ThemeFonts
 import com.code.ide.tools.Programs
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
-import com.code.ide.util.GoogleFonts
 import java.io.IOException
 
 /**

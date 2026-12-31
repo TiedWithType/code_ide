@@ -1,7 +1,7 @@
 package com.code.ide.preview
 
-import com.code.ide.update.Markdown.css
-import com.code.ide.update.Markdown.escape
+import com.code.ide.preview.Markdown.css
+import com.code.ide.preview.Markdown.escape
 
 /**
  * PREVIEW2: JSON (także JSONC i JSON5) jako drzewo z `<details>`, bez skryptów. Liczby i powtórzone klucze zostają jak w pliku.

@@ -1,6 +1,5 @@
 package com.code.ide.theme
 
-import com.code.ide.ui.Ui
 import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -10,11 +9,12 @@ import android.util.TypedValue
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
-import com.code.ide.textops.Indents
-import com.code.ide.textops.TabWidth
-import com.code.ide.util.FontUtils
-import com.code.ide.util.Prefs
+import com.code.ide.fonts.FontsEngine
+import com.code.ide.text.Indents
+import com.code.ide.text.TabWidth
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Ui
+import com.code.ide.util.Prefs
 
 /**
  * Wspólna karta motywu: nazwa + podgląd kodu (TypeScript, silnik składni – [EditTheme.sample]) na tle motywu,
@@ -106,7 +106,7 @@ class ThemeCard(context: Context) : LinearLayout(context) {
 
     private fun themeFont(theme: Theme): Typeface {
         bound = theme
-        return FontUtils.themeTypeface(context, theme.getFonts()) { if (bound === theme) setFontPreservingSize(themeFont(theme)) } ?: editorFont(context).first
+        return FontsEngine.themeTypeface(context, theme.getFonts()) { if (bound === theme) setFontPreservingSize(themeFont(theme)) } ?: editorFont(context).first
     }
 
     private fun setFontPreservingSize(face: Typeface) {
@@ -115,12 +115,12 @@ class ThemeCard(context: Context) : LinearLayout(context) {
 
     companion object {
         /**
-         * Czcionka i rozmiar jak w edytorze (klucz fontFace, rozmiar – [FontUtils.textSizeSp]).
+         * Czcionka i rozmiar jak w edytorze (klucz fontFace, rozmiar – [FontsEngine.textSizeSp]).
          */
         @JvmStatic
         fun editorFont(context: Context): Pair<Typeface, Float> {
-            val face = FontUtils.getTypeface(context, FontUtils.selected(context))
-            return face to FontUtils.textSizeSp(context)
+            val face = FontsEngine.getTypeface(context, FontsEngine.selected(context))
+            return face to FontsEngine.textSizeSp(context)
         }
     }
 }

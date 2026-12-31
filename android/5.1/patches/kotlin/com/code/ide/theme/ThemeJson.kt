@@ -1,8 +1,8 @@
 package com.code.ide.theme
 
 import com.code.ide.syntax.Token
-import org.json.JSONObject
 import java.util.Locale
+import org.json.JSONObject
 
 /**
  * Format pliku motywu (wbudowane: assets/extensions/themes/themes, własne: filesDir/themes/<id>.json, z rozszerzenia: folder themes):
@@ -107,7 +107,7 @@ object ThemeJson {
     fun fonts(json: JSONObject): List<String> {
         val out = LinkedHashSet<String>()
         json.optJSONArray("fonts")?.let { a -> for (i in 0 until a.length()) a.optString(i).trim().take(MAX_FONT_NAME).takeIf { it.isNotEmpty() }?.let(out::add) }
-        return out.take(MAX_FONTS + 1).map { com.code.ide.util.GoogleFonts.entry(it) ?: it }   // + znacznik ThemeFonts.EDITOR
+        return out.take(MAX_FONTS + 1).map { com.code.ide.fonts.GoogleFonts.entry(it) ?: it }   // + znacznik ThemeFonts.EDITOR
     }
 
     /** Kolejność motywów własnych: id jako tekst (jak w 2.x, gdzie wybór był indeksem na tej liście). */

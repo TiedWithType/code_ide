@@ -1,13 +1,12 @@
 package com.code.ide.extension
 
-import com.code.ide.emmet.SnippetData
+import com.code.ide.snippets.SnippetData
 import com.code.ide.theme.ThemeJson
 import java.io.File
 import java.io.InputStream
 
 /** Rozszerzenie z APK: treść sprawdzona przy budowaniu, pliki czytane przez [open]. */
 class IntegratedExtension(val content: ExtensionContent, val open: (String) -> InputStream)
-
 
 /**
  * EXT-FLAGS: wszystko, od czego zależą widoki rozszerzenia, w jednym miejscu: [builtin] – z APK, więc bez przełącznika i „Usuń”, [enabled], powód

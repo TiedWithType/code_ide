@@ -1,6 +1,5 @@
 package com.code.ide.preview
 
-import com.code.ide.ui.Screen
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -12,9 +11,12 @@ import android.webkit.WebView
 import com.code.ide.help.AssetPages
 import com.code.ide.syntax.Token
 import com.code.ide.theme.Theme
+import com.code.ide.theme.ThemeEngine
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Buttons
+import com.code.ide.ui.Dialogs
+import com.code.ide.ui.Screen
 import com.code.ide.ui.Ui
-import com.code.ide.update.Markdown
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.InputStream
@@ -48,8 +50,8 @@ class PreviewActivity : Screen() {
     }
 
     private fun open() {
-        val colors = AppUi.dialogColors(this)
-        val theme = if (source.kind == ContentPreview.Kind.MARKDOWN || source.kind == ContentPreview.Kind.JSON) Theme.current(applicationContext) else null
+        val colors = Dialogs.dialogColors(this)
+        val theme = if (source.kind == ContentPreview.Kind.MARKDOWN || source.kind == ContentPreview.Kind.JSON) ThemeEngine.current(applicationContext) else null
         val css = intArrayOf(colors[0], colors[1], colors[3], colors[4]) +
             if (theme == null) IntArray(0) else intArrayOf(theme.getBackground(), theme.getDefaultStyle().getForeground())
         val alt = AppUi.text(this, "preview_svg_bad")
@@ -68,7 +70,7 @@ class PreviewActivity : Screen() {
         val button = source.button ?: return setContentView(view)
         setContentView(page(view).apply {
             setBackgroundColor(colors[0])
-            addView(AppUi.bottomBar(context, Ui.button(context, button.label, AppUi.BTN_PRIMARY) { used = true; if (button.click(this@PreviewActivity)) finish() }))
+            addView(Buttons.bottomBar(context, Ui.button(context, button.label, AppUi.BTN_PRIMARY) { used = true; if (button.click(this@PreviewActivity)) finish() }))
             AppUi.applyFont(this)
         })
     }

@@ -1,8 +1,5 @@
 package com.code.ide.editor
 
-import com.code.ide.ui.Ui
-import com.code.ide.CodeActivity
-
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -17,9 +14,12 @@ import android.widget.HorizontalScrollView
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.code.ide.CodeActivity
 import com.code.ide.document.Document
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Dialogs
 import com.code.ide.ui.Icons
+import com.code.ide.ui.Ui
 import com.code.ide.util.Prefs
 
 /**
@@ -201,8 +201,8 @@ object EditorToolbar {
             rest.text = "+" + hidden.size
             rest.contentDescription = AppUi.text(a, "tabs_rest", hidden.size)
             rest.setOnClickListener {
-                AppUi.dropdown(rest, hidden.mapNotNull { i -> (docs.getOrNull(i) as? Document)?.let { d ->
-                    AppUi.Choice(d.getName() + d.getChangedMark()) { a.openDocuments.indexOf(d).let { at -> if (at >= 0) EditorDocs.change(a, at, true) } }
+                Dialogs.dropdown(rest, hidden.mapNotNull { i -> (docs.getOrNull(i) as? Document)?.let { d ->
+                    Dialogs.Choice(d.getName() + d.getChangedMark()) { a.openDocuments.indexOf(d).let { at -> if (at >= 0) EditorDocs.change(a, at, true) } }
                 } })
             }
         }

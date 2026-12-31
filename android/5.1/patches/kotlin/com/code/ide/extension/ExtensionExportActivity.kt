@@ -13,18 +13,22 @@ import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import com.code.ide.emmet.EmmetSnippets
-import com.code.ide.emmet.SnippetData
-import com.code.ide.storage.FileTransferActivity
-import com.code.ide.storage.UriBridge
+import com.code.ide.files.FileTransferActivity
+import com.code.ide.files.UriBridge
+import com.code.ide.fonts.CustomFonts
+import com.code.ide.snippets.SnippetData
+import com.code.ide.snippets.SnippetsEngine
 import com.code.ide.syntax.CustomModes
 import com.code.ide.syntax.ModeProvider
 import com.code.ide.theme.Theme
+import com.code.ide.theme.ThemeEngine
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Buttons
+import com.code.ide.ui.Dialogs
+import com.code.ide.ui.Fields
 import com.code.ide.ui.ListRows
 import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
-import com.code.ide.util.CustomFonts
 import com.code.ide.util.Prefs
 import java.io.File
 import java.io.IOException
@@ -51,8 +55,8 @@ class ExtensionExportActivity : FileTransferActivity() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        themes = Theme.own(this)
-        snippets = EmmetSnippets.load(this)
+        themes = ThemeEngine.own(this)
+        snippets = SnippetsEngine.load(this)
 
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(8), 0, dp(8)) }
         val sections = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -84,7 +88,7 @@ class ExtensionExportActivity : FileTransferActivity() {
             description = field(content, "description", ExtensionExport.MAX_DESCRIPTION, value(STATE_DESCRIPTION, null), lines = 4)
             content.addView(sections)
             missing = state?.getStringArrayList(STATE_MISSING) ?: missing
-            button = Ui.button(this, t("action"), AppUi.BTN_PRIMARY) { export() }.also { root.addView(AppUi.bottomBar(this, it)) }
+            button = Ui.button(this, t("action"), AppUi.BTN_PRIMARY) { export() }.also { root.addView(Buttons.bottomBar(this, it)) }
         }
         setContentView(root)
         AppUi.applyFont(root)
@@ -118,7 +122,7 @@ class ExtensionExportActivity : FileTransferActivity() {
             filters = arrayOf(InputFilter.LengthFilter(max))
             setText(value)
         }
-        parent.addView(AppUi.labeled(edit), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { setMargins(dp(16), dp(8), dp(16), 0) })
+        parent.addView(Fields.labeled(edit), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { setMargins(dp(16), dp(8), dp(16), 0) })
         return edit
     }
 
@@ -228,9 +232,8 @@ class ExtensionExportActivity : FileTransferActivity() {
     }
 
     private fun show(text: String) {
-        AppUi.show(AlertDialog.Builder(this).setMessage(text).setPositiveButton(android.R.string.ok, null))
+        Dialogs.show(AlertDialog.Builder(this).setMessage(text).setPositiveButton(android.R.string.ok, null))
     }
-
 
     companion object {
         /** Odwołanie do motywu własnego (`own:<id>`): tylko on jest zaznaczony. */

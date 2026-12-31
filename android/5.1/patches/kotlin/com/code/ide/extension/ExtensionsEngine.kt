@@ -2,17 +2,18 @@ package com.code.ide.extension
 
 import android.app.Activity
 import android.content.Context
+import com.code.ide.fonts.CustomFonts
+import com.code.ide.fonts.GoogleFonts
 import com.code.ide.syntax.CustomModes
 import com.code.ide.syntax.ModePack
 import com.code.ide.syntax.ModeProvider
-import com.code.ide.theme.Theme
+import com.code.ide.syntax.SyntaxEngine
 import com.code.ide.theme.ThemeFonts
 import com.code.ide.theme.ThemeJson
 import com.code.ide.tools.Programs
 import com.code.ide.ui.Ui
+import com.code.ide.ui.onDestroyed
 import com.code.ide.util.Config
-import com.code.ide.util.CustomFonts
-import com.code.ide.util.GoogleFonts
 import java.io.File
 import java.io.FileNotFoundException
 
@@ -72,12 +73,12 @@ object ExtensionsEngine {
         val c = context.applicationContext ?: context
         return synchronized(this) {
             store ?: run {
-                if (ModeProvider.instance.names(false).isEmpty()) Theme.loadCatalog(c)
+                if (ModeProvider.instance.names(false).isEmpty()) SyntaxEngine.loadBuiltIn(c)
                 val own = integrated(pack(c))
                 val env = ExtensionEnv(ModeProvider.instance.names(false), { emptyMap() },
                     own.mapTo(HashSet()) { it.content.manifest.id },
                     { CustomFonts.valid(c, it) }, { CustomModes.trial(c) })
-                ExtensionStore(File(c.filesDir, Config.Storage.EXTENSIONS), own, env, ::announce).also { store = it; CustomModes.register(c) }
+                ExtensionStore(File(c.filesDir, Config.Storage.EXTENSIONS), own, env, ::announce).also { store = it; registerModes(c) }
             }
         }
     }
@@ -86,10 +87,8 @@ object ExtensionsEngine {
     private val views = LinkedHashMap<Activity, () -> Unit>()
     private val announced = java.util.concurrent.atomic.AtomicBoolean()
 
-    /** Ekran [a] odświeża się przez [show] po każdej zmianie rozszerzeń (włączenie, instalacja, usunięcie, edycja), aż do [unwatch]. */
-    fun watch(a: Activity, show: () -> Unit) { views[a] = show }
-
-    fun unwatch(a: Activity) { views.remove(a) }
+    /** Ekran [a] odświeża się przez [show] po każdej zmianie rozszerzeń (włączenie, instalacja, usunięcie, edycja), aż do jego zamknięcia. */
+    fun watch(a: Activity, show: () -> Unit) { if (views.put(a, show) == null) a.onDestroyed { views.remove(a) } }
 
     /** Zmiana w magazynie, z dowolnego wątku; kilka naraz (zapis, potem [changed]) to jedno odświeżenie. */
     private fun announce() {
@@ -106,8 +105,17 @@ object ExtensionsEngine {
         store(c).invalidate()
         Programs.deleteUnused(c)
         ModeProvider.instance.names(true).forEach { ModeProvider.instance.removeMode(it) }
-        CustomModes.register(c)
+        registerModes(c)
         ModeProvider.instance.reload()
+    }
+
+    /** Tryby z działających rozszerzeń (po katalogu wbudowanym; nazwa wbudowana nie jest nadpisywana). */
+    private fun registerModes(c: Context) {
+        for (p in active(c)) for ((label, file) in p.manifest.syntax) {
+            val name = CustomModes.nameFrom(file) ?: continue
+            val globs = p.content.globs[name]
+            CustomModes.add(CustomModes.Entry(name, label, globs?.first.orEmpty(), globs?.second.orEmpty()), File(p.dir ?: continue, "syntax/$file"))
+        }
     }
 
     fun commit(c: Context, staged: StagedExtension, replace: Boolean, keepEdits: Boolean) {

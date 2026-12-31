@@ -1,17 +1,19 @@
 package com.code.ide.editor
 
-import com.code.ide.ui.Notice
-import com.code.ide.CodeActivity
 import android.app.AlertDialog
 import android.text.InputType
 import android.view.KeyEvent
 import android.view.View
-import android.view.inputmethod.EditorInfo
 import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.LinearLayout
-import com.code.ide.textops.LineActions
+import com.code.ide.CodeActivity
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Buttons
+import com.code.ide.ui.Dialogs
+import com.code.ide.ui.Fields
+import com.code.ide.ui.Notice
 import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
 import com.code.ide.util.Prefs
@@ -32,7 +34,7 @@ object FindDialog {
 
     private fun prefs(a: CodeActivity) = Prefs.of(a.applicationContext)
 
-    private fun switch(a: CodeActivity, label: String, on: Boolean) = AppUi.switch(a).apply {
+    private fun switch(a: CodeActivity, label: String, on: Boolean) = Buttons.switch(a).apply {
         text = label
         isChecked = on
         setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f)
@@ -67,12 +69,12 @@ object FindDialog {
         val box = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(pad, pad / 2, pad, 0)
-            addView(AppUi.labeled(query))
-            addView(AppUi.labeled(with), LinearLayout.LayoutParams(-1, -2).apply { topMargin = 2 * gap })
+            addView(Fields.labeled(query))
+            addView(Fields.labeled(with), LinearLayout.LayoutParams(-1, -2).apply { topMargin = 2 * gap })
             addView(regex, LinearLayout.LayoutParams(-1, -2).apply { topMargin = gap })
             addView(icase); addView(all)
         }
-        val dialog = AppUi.show(AlertDialog.Builder(a)
+        val dialog = Dialogs.show(AlertDialog.Builder(a)
             .setTitle(AppUi.text(a, "find_title"))
             .setView(box)
             .setPositiveButton(AppUi.text(a, "find_do_replace"), null)
@@ -154,7 +156,7 @@ object FindDialog {
             if (event == null || event.action == KeyEvent.ACTION_UP) find()
             true
         }
-        AppUi.showKeyboard(dialog, query)
+        Dialogs.showKeyboard(dialog, query)
     }
 
     /** Zamyka okno; fokus wraca do edytora jeszcze przed zamknięciem, a klawiatury nie chowam ani nie pokazuję ręcznie (skakała). */
@@ -181,7 +183,7 @@ object FindDialog {
     private fun seek(a: CodeActivity, q: String, from: Int, icase: Boolean, regex: Boolean, done: (IntArray?) -> Unit) {
         val run = ++turn
         val d = a.compatDocument()
-        if (d == null || a.textEditor.length() < EditorController.LARGE) return done(SearchReplace.locate(a.textEditor.text, q, from, icase, regex, false, true))
+        if (d == null || a.textEditor.length() < EditorEngine.LARGE) return done(SearchReplace.locate(a.textEditor.text, q, from, icase, regex, false, true))
         val at = d.textVersion(); val text = d.getTextSequence()
         Thread({
             val hit = try { SearchReplace.locate(text, q, from, icase, regex, false, true) } catch (t: Throwable) { AppLog.w("CodeIDE", "find", t); null }

@@ -3,10 +3,10 @@ package com.code.ide.tools
 import android.content.Context
 import android.system.OsConstants
 import com.code.ide.util.AppLog
-import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
+import org.json.JSONObject
 
 /**
  * Polecenie powłoki uruchomione przez użytkownika: jedno naraz, wyjście w sesji [Terminal], działa także po wyjściu z ekranu [RunActivity].

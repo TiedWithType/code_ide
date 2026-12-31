@@ -1,6 +1,6 @@
 package com.code.ide.extension
 
-import com.code.ide.emmet.SnippetData
+import com.code.ide.snippets.SnippetData
 
 /** Zmiany użytkownika w snippetach i blokach rozszerzenia względem jego oryginału. */
 internal object SnippetChanges {

@@ -1,12 +1,12 @@
 // Podgląd Markdown/SVG (ContentPreview). Uruchamianie: run_host_tests.sh (wołane z HostTests.main).
-package com.code.ide.compat
+package com.code.ide.test
 
 fun markdownPreview() {
     try { markdownBlocks(); markdownExtended(); markdownInline(); markdownColors(); markdownImages(); markdownRobust() }
     catch (e: Throwable) { check("MD: wyjątek", false) { e.stackTraceToString().take(2000) } }
 }
 
-private val MD = com.code.ide.update.Markdown
+private val MD = com.code.ide.preview.Markdown
 private fun h(md: String, images: Boolean = false) = MD.toHtml(md, images)
 private fun a(u: String, t: String = u) = "<a href=\"$u\">$t</a>"
 private const val BOX = "<input type=\"checkbox\" disabled>"
@@ -42,13 +42,13 @@ private fun markdownBlocks() {
     eq("MD: kod z wcięciem", h("a\n\n    x <\n\n      y\n\nb\n    c"), "<pre><code>x &lt;\n\n  y</code></pre>\n".let { "<p>a</p>\n$it<p>b c</p>\n" })
     eq("MD: łamanie linii", h("a  \nb\\\nc\nd  "), "<p>a<br>\nb<br>\nc d</p>\n")
     eq("MD: łamanie w cytacie i liście", h("> a  \n> b\n\n- c\\\n  d"), "<blockquote><p>a<br>\nb</p>\n</blockquote>\n<ul>\n<li>c<br>\nd</li></ul>\n")
-    eq("MD: <autolink>", MD.inline("<https://a.pl/x_y_?q=1&r=2>"), a("https://a.pl/x_y_?q=1&amp;r=2"))
-    eq("MD: goły adres", MD.inline("(zob. https://a.pl/w_(x)), **http://b.pl/__c__/d**."),
+    eq("MD: <autolink>", com.code.ide.preview.MarkdownInline.inline("<https://a.pl/x_y_?q=1&r=2>"), a("https://a.pl/x_y_?q=1&amp;r=2"))
+    eq("MD: goły adres", com.code.ide.preview.MarkdownInline.inline("(zob. https://a.pl/w_(x)), **http://b.pl/__c__/d**."),
         "(zob. ${a("https://a.pl/w_(x)")}), <strong>${a("http://b.pl/__c__/d")}</strong>.")
-    eq("MD: adres w linku i kodzie bez autolinku", MD.inline("[https://a.pl](https://b.pl) `https://c.pl`"),
+    eq("MD: adres w linku i kodzie bez autolinku", com.code.ide.preview.MarkdownInline.inline("[https://a.pl](https://b.pl) `https://c.pl`"),
         "${a("https://b.pl", "https://a.pl")} <code>https://c.pl</code>")
-    eq("MD: escapowanie", MD.inline("\\*a\\* \\[b](#c) \\`d\\` \\<e \\q `\\*`"), "*a* [b](#c) `d` &lt;e \\q <code>\\*</code>")
-    eq("MD: link z tytułem", MD.inline("[a](https://b.pl \"Ty tuł\") [c](#d 'e')"), "${a("https://b.pl", "a")} ${a("#d", "c")}")
+    eq("MD: escapowanie", com.code.ide.preview.MarkdownInline.inline("\\*a\\* \\[b](#c) \\`d\\` \\<e \\q `\\*`"), "*a* [b](#c) `d` &lt;e \\q <code>\\*</code>")
+    eq("MD: link z tytułem", com.code.ide.preview.MarkdownInline.inline("[a](https://b.pl \"Ty tuł\") [c](#d 'e')"), "${a("https://b.pl", "a")} ${a("#d", "c")}")
     eq("MD: front matter", h("---\ntitle: <x>\n---\n# A"), "<pre><code>title: &lt;x&gt;</code></pre>\n<h1 id=\"a\">A</h1>\n")
     eq("MD: komentarze", h("<!-- a\n\nb -->\nx <!-- y --> z\n\n<!-- c --> d\n\n`<!-- e -->`"),
         "<p>x  z</p>\n<p>d</p>\n<p><code>&lt;!-- e --&gt;</code></p>\n")

@@ -1,15 +1,15 @@
 // Magazyn rozszerzeń: instalacja, konflikty, aktualizacja, zależności, stan, rozszerzenia zintegrowane. Uruchamianie: run_host_tests.sh (wołane z HostTests.main).
-package com.code.ide.compat
+package com.code.ide.test
 
-import com.code.ide.emmet.SnippetData
-import com.code.ide.emmet.SnippetLayers
-import com.code.ide.extension.IntegratedExtension
 import com.code.ide.extension.ExtensionContent
 import com.code.ide.extension.ExtensionEnv
 import com.code.ide.extension.ExtensionError
 import com.code.ide.extension.ExtensionManifest
 import com.code.ide.extension.ExtensionStore
 import com.code.ide.extension.ExtensionsEngine
+import com.code.ide.extension.IntegratedExtension
+import com.code.ide.snippets.SnippetData
+import com.code.ide.snippets.SnippetLayers
 import com.code.ide.theme.ThemeJson
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -295,7 +295,7 @@ fun integratedExtensions() {
 
     val ref = ExtensionsEngine.ref("jan-moje", "A/B mono")
     eq("odwołanie: tam i z powrotem", ExtensionsEngine.parseRef(ref), "jan-moje" to "A/B mono")
-    eq("EXT-MANIFEST2: wpis w pliku i w aplikacji", listOf("@google/Lora:700", "@NerdFonts/Hack", "google:Lora", "lora.ttf").map { com.code.ide.util.GoogleFonts.entry(it)?.let { e -> e to com.code.ide.util.GoogleFonts.source(e) } },
+    eq("EXT-MANIFEST2: wpis w pliku i w aplikacji", listOf("@google/Lora:700", "@NerdFonts/Hack", "google:Lora", "lora.ttf").map { com.code.ide.fonts.GoogleFonts.entry(it)?.let { e -> e to com.code.ide.fonts.GoogleFonts.source(e) } },
         listOf("google:Lora:700" to "@google/Lora:700", "nerdfonts:Hack" to "@nerdfonts/Hack", "google:Lora" to "@google/Lora", null))
     eq("odwołanie: niepoprawne", listOf(null, "", "extension:", "extension:x", "extension:/k", "extension:x/", "custom:x/y").map { ExtensionsEngine.parseRef(it) }.toSet(), setOf(null))
 

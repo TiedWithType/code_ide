@@ -1,8 +1,5 @@
 package com.code.ide.theme
 
-import com.code.ide.ui.Ui
-import com.code.ide.ui.AppUi
-import com.code.ide.ui.ListRows
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -17,6 +14,11 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.EditText
 import android.widget.LinearLayout
+import com.code.ide.syntax.SyntaxEngine
+import com.code.ide.ui.AppUi
+import com.code.ide.ui.Fields
+import com.code.ide.ui.ListRows
+import com.code.ide.ui.Ui
 import java.util.Locale
 
 /**
@@ -83,8 +85,8 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
             authorEdit = field("theme_author", theme.author)
             addView(LinearLayout(context).apply {
                 isBaselineAligned = false
-                addView(AppUi.labeled(nameEdit), LayoutParams(0, WRAP_CONTENT, 1f))
-                addView(AppUi.labeled(authorEdit), LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = dp(12) })
+                addView(Fields.labeled(nameEdit), LayoutParams(0, WRAP_CONTENT, 1f))
+                addView(Fields.labeled(authorEdit), LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = dp(12) })
             })
             this@EditTheme.under?.let { addView(it, LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) }) }
             addView(preview, LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(12) })
@@ -112,7 +114,7 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
     private fun cell(slot: Int): View {
         val swatch = View(context)
         swatches[slot] = swatch
-        val token = if (slot < 0) "background" else ThemeIO.tokenName(slot).lowercase(Locale.ROOT)
+        val token = if (slot < 0) "background" else ThemeJson.tokenName(slot).lowercase(Locale.ROOT)
         val row = ListRows.row(context, null, str("token_$token"), if (slot < 0) null else token.uppercase(Locale.ROOT), endPadding = 12) { toggle(slot) }
         row.title.textSize = 14f
         row.sub.textSize = 11f
@@ -137,7 +139,7 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
         close()
         if (was == slot) return
         val c = color(slot).let { if (Color.alpha(it) == 0) it or (0xFF shl 24) else it }
-        val panel = com.code.ide.util.ColorPanel(context, c, false) { setColor(slot, it) }.apply { setPadding(dp(16), dp(16), dp(16), dp(16)) }
+        val panel = com.code.ide.theme.ColorPanel(context, c, false) { setColor(slot, it) }.apply { setPadding(dp(16), dp(16), dp(16), dp(16)) }
         ListRows.card(panel, first = true, last = true)
         AppUi.applyFont(panel)
         val end = GROUPS.first { slot in it.second }.second.last()
@@ -156,7 +158,7 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
     /** „Przywróć kolory” z paska pod edytorem. */
     fun restore(base: ThemeJson.Data) {
         theme.setBackground(base.background)
-        for (slot in 0 until ThemeIO.SLOTS) theme.setColor(slot, base.colors[slot])
+        for (slot in 0 until ThemeJson.SLOTS) theme.setColor(slot, base.colors[slot])
         close()
         refresh()
         actions.changed()
@@ -190,7 +192,7 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
             if (!markerTried) {
                 markerTried = true
                 marker = try {
-                    if (com.code.ide.syntax.ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(context)
+                    SyntaxEngine.ready(context)
                     com.code.ide.syntax.ModeProvider.instance.getModeForFile("sample.ts", null)?.getTokenMarker(context)
                 } catch (e: Exception) { null }
             }
@@ -200,7 +202,7 @@ class EditTheme(private val context: Context, private val theme: Theme, private 
         /** [ThemeSample] w barwach motywu. */
         fun sample(context: Context, theme: Theme): CharSequence = SpannableStringBuilder(ThemeSample.TEXT).apply {
             setSpan(ForegroundColorSpan(theme.getColor(0)), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            for ((id, from, to) in ThemeSample.spans(marker(context))) if (id in 1 until ThemeIO.SLOTS)
+            for ((id, from, to) in ThemeSample.spans(marker(context))) if (id in 1 until ThemeJson.SLOTS)
                 setSpan(ForegroundColorSpan(theme.getColor(id)), from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
     }

@@ -10,6 +10,7 @@ import android.view.View
 import android.widget.EditText
 import android.widget.ScrollView
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Dialogs
 import com.code.ide.ui.ListRows
 
 /**
@@ -36,7 +37,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
 
     private fun browser(state: Bundle?): View {
         type = state?.getString(STATE_TYPE)
-        search = AppUi.search(this, t("catalog_search"), if (state == null) intent.getStringExtra(EXTRA_QUERY) else state.getString(STATE_QUERY)) { rebuild(); scroll.scrollTo(0, 0) }
+        search = Dialogs.search(this, t("catalog_search"), if (state == null) intent.getStringExtra(EXTRA_QUERY) else state.getString(STATE_QUERY)) { rebuild(); scroll.scrollTo(0, 0) }
         return page(scroll, searchBar(search)).also { AppUi.applyFont(it) }
     }
 
@@ -127,7 +128,7 @@ class ExtensionCatalogActivity : ExtensionInstallActivity() {
             addView(ListRows.row(context, "cloud", r.title(r.address == ExtensionCatalog.DEFAULT), ExtensionCatalog.label(r.address)).view)
             if (r.address != ExtensionCatalog.DEFAULT) addView(ListRows.note(context, t("catalog_foreign")))
         }
-        val b = AppUi.title(AlertDialog.Builder(this), e.name).setView(view).setNegativeButton(t("generic_cancel"), null)
+        val b = Dialogs.title(AlertDialog.Builder(this), e.name).setView(view).setNegativeButton(t("generic_cancel"), null)
         if (old) b.setPositiveButton(t("update_check_now")) { _, _ -> updateApp() }
         else when (val n = lacking.firstOrNull()) {
             null -> b.setPositiveButton(t("catalog_download")) { _, _ -> download(r, e) }

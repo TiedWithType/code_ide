@@ -1,15 +1,15 @@
 package com.code.ide.tools
 
+import com.code.ide.files.AppStorageFileSystem
 import com.code.ide.files.FolderWalk
-import com.code.ide.storage.AppStorageFileSystem
-import org.json.JSONArray
-import org.json.JSONException
-import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
 import java.util.concurrent.Callable
 import java.util.concurrent.FutureTask
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
 
 /**
  * Reguły i typy wszystkich plików JS i TS projektu Bunem. Reguły czytają dowiązania w folderze roboczym, a typy są sprawdzane spoza projektu, więc bez

@@ -1,19 +1,19 @@
 package com.code.ide.extension
 
-import com.code.ide.emmet.SnippetData
+import com.code.ide.fonts.GoogleFonts
+import com.code.ide.snippets.SnippetData
 import com.code.ide.syntax.CustomModes
 import com.code.ide.theme.ThemeFonts
 import com.code.ide.theme.ThemeJson
 import com.code.ide.util.Config
-import com.code.ide.util.GoogleFonts
 import com.code.ide.util.Https
-import org.xml.sax.Attributes
-import org.xml.sax.InputSource
-import org.xml.sax.helpers.DefaultHandler
 import java.io.File
 import java.io.StringReader
 import java.security.MessageDigest
 import javax.xml.parsers.SAXParserFactory
+import org.xml.sax.Attributes
+import org.xml.sax.InputSource
+import org.xml.sax.helpers.DefaultHandler
 
 /** Otoczenie, w którym rozszerzenie ma działać: zajęte nazwy i sprawdzenia wymagające urządzenia. */
 class ExtensionEnv(

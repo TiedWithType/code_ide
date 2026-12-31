@@ -1,23 +1,24 @@
 // Rozszerzenia: manifest, archiwum ZIP, walidacja, zależności. Uruchamianie: run_host_tests.sh (wołane z HostTests.main).
-package com.code.ide.compat
+package com.code.ide.test
 
-import com.code.ide.tools.Bun
-import com.code.ide.tools.BunRun
-import com.code.ide.tools.Terminal
-import com.code.ide.tools.BunTool
-import com.code.ide.tools.Formatted
-import com.code.ide.tools.PackageScripts
-import com.code.ide.tools.Problem
-import com.code.ide.tools.Programs
-import com.code.ide.tools.Tools
-import com.code.ide.textops.Minified
-import com.code.ide.extension.ExtensionCheck
 import com.code.ide.extension.ExtensionArchive
+import com.code.ide.extension.ExtensionCheck
 import com.code.ide.extension.ExtensionContent
 import com.code.ide.extension.ExtensionEnv
 import com.code.ide.extension.ExtensionError
 import com.code.ide.extension.ExtensionGraph
 import com.code.ide.extension.ExtensionManifest
+import com.code.ide.text.Minified
+import com.code.ide.text.text
+import com.code.ide.tools.Bun
+import com.code.ide.tools.BunRun
+import com.code.ide.tools.BunTool
+import com.code.ide.tools.Formatted
+import com.code.ide.tools.PackageScripts
+import com.code.ide.tools.Problem
+import com.code.ide.tools.Programs
+import com.code.ide.tools.Terminal
+import com.code.ide.tools.ToolsEngine
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -241,11 +242,11 @@ private fun bunTests() {
         val failed = try { BunTool.check(request(text, "typescript"), work(), pl) { args, _, _ -> if (args[0] == "check") { Thread.sleep(200); finished = true }; Bun.Result(1, "", 1) }; false } catch (e: java.io.IOException) { true }
         check("bun: błąd reguł czeka na koniec typów", failed && finished)
         // TS-ENGINE: miejsce nazwy i kilka zmian jako jedna
-        val E = com.code.ide.tools.CodeEngine
+        val E = com.code.ide.editor.CodeEngine
         eq("silnik: początek nazwy", listOf("a.\$b1|", "a.|", "a|b", "|", "ż_|(").map { t -> t.indexOf('|').let { E.nameStart(t.removeRange(it, it + 1), it) } }, listOf(2, 2, -1, 0, 0))
         fun merge(vararg e: Triple<Int, Int, String>) = E.merge("abcdef", org.json.JSONArray(e.map { org.json.JSONObject().put("start", it.first).put("end", it.second).put("text", it.third) }))?.let { listOf(it.start, it.end, it.text) }
         eq("silnik: łączenie zmian", listOf(merge(Triple(4, 5, ""), Triple(1, 2, "X"), Triple(2, 2, "Y")), merge(), merge(Triple(0, 3, ""), Triple(2, 4, "")), merge(Triple(5, 7, ""))), listOf(listOf(1, 5, "XYcd"), null, null, null))
-        com.code.ide.storage.AppSpace.delete(java.io.File(dir, "work"))
+        com.code.ide.files.AppSpace.delete(java.io.File(dir, "work"))
         check("bun: sprzątanie kopii nie rusza projektu", keep.isFile && !java.io.File(dir, "work").exists() && project.list()!!.isEmpty())
         fun format(r: org.json.JSONObject, code: Int = 0, error: String = ""): String { calls = ArrayList(); return BunTool.format(r, work(), pl) { args, _, input -> calls.add(args); Bun.Result(code, input!!.uppercase() + "\n", 1, error) }.toString() }
         eq("bun: format", format(request("a{}", "css")), """{"text":"A{}\n"}""")
@@ -291,7 +292,7 @@ private fun bunTests() {
         for ((pid, env) in mapOf("1" to "A=1\u0000RUN=7\u0000", "2" to "RUN=77\u0000", "3" to "XRUN=7\u0000", "self" to "RUN=7\u0000")) java.io.File(proc, pid).apply { mkdirs(); java.io.File(this, "environ").writeText(env) }
         java.io.File(proc, "4").mkdirs()
         eq("uruchom: procesy polecenia", com.code.ide.tools.Bun.marked(proc, "RUN=7"), listOf(1))
-    } finally { com.code.ide.storage.AppSpace.delete(dir) }
+    } finally { com.code.ide.files.AppSpace.delete(dir) }
 }
 
 /** Wynik `check` i `format`: przycinanie, łączenie, przesuwanie zakresów, kursor po formatowaniu. */
@@ -326,9 +327,9 @@ private fun problemTests() {
     val dir = java.nio.file.Files.createTempDirectory("tools").toFile()
     try {
         val deep = java.io.File(dir, "a/b").apply { mkdirs() }; val file = java.io.File(deep, "x.js")
-        eq("tools: brak ustawień projektu", Tools.config(file, ".demorc"), null)
+        eq("tools: brak ustawień projektu", ToolsEngine.config(file, ".demorc"), null)
         java.io.File(dir, ".demorc.yaml").writeText("a: 1"); java.io.File(deep, ".demorc").writeText("x".repeat(70_000))
-        eq("tools: najbliższe ustawienia projektu", Tools.config(file, ".demorc"), ".demorc.yaml" to "a: 1")
+        eq("tools: najbliższe ustawienia projektu", ToolsEngine.config(file, ".demorc"), ".demorc.yaml" to "a: 1")
     } finally { dir.deleteRecursively() }
 }
 

@@ -1,18 +1,18 @@
 // Eksport jako rozszerzenie: ZIP z własnych elementów i jego ponowny import. Uruchamianie: run_host_tests.sh (wołane z HostTests.main).
-package com.code.ide.compat
+package com.code.ide.test
 
-import com.code.ide.emmet.SnippetData
-import com.code.ide.extension.ExtensionCheck
 import com.code.ide.extension.ExtensionArchive
+import com.code.ide.extension.ExtensionCheck
 import com.code.ide.extension.ExtensionContent
 import com.code.ide.extension.ExtensionEnv
 import com.code.ide.extension.ExtensionError
 import com.code.ide.extension.ExtensionExport
 import com.code.ide.extension.ExtensionStore
+import com.code.ide.snippets.SnippetData
+import com.code.ide.text.text
 import com.code.ide.theme.ThemeJson
 import java.io.File
 import java.nio.file.Files
-
 
 fun extensionExport() {
     val root = Files.createTempDirectory("eksport").toFile()

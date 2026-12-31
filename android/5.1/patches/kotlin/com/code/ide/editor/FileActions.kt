@@ -1,41 +1,30 @@
 package com.code.ide.editor
 
-import com.code.ide.textops.LineActions
-import com.code.ide.textops.SaveTidy
-import com.code.ide.ui.Notice
-import com.code.ide.util.AppLog
-import com.code.ide.CodeActivity
-
 import android.app.AlertDialog
+import com.code.ide.CodeActivity
+import com.code.ide.browser.FileDialog
 import com.code.ide.document.Document
-import com.code.ide.ui.AppText
-import com.code.ide.syntax.Mode
-import com.code.ide.syntax.ModeProvider
-import com.code.ide.document.Encoding
-import com.code.ide.extension.SyntaxOffer
-import com.code.ide.files.FileDialog
-import com.code.ide.fs.exception.FSException
-import com.code.ide.fs.implementation.FSFile
-import com.code.ide.fs.implementation.FileSystem
-import com.code.ide.fs.implementation.local.LocalFileSystem
-import com.code.ide.fs.implementation.recent.RecentFileSystem
-import com.code.ide.fs.tasks.DownloadFileTask
-import com.code.ide.fs.tasks.FileExistsTask
-import com.code.ide.fs.tasks.InitializationTask
-import com.code.ide.fs.tasks.ModifiedTask
-import com.code.ide.fs.tasks.UploadFileTask
-import com.code.ide.fs.tasks.listeners.DownloadListener
-import com.code.ide.fs.tasks.listeners.FileExistsListener
-import com.code.ide.fs.tasks.listeners.InitializationListener
-import com.code.ide.fs.tasks.listeners.ModifiedListener
-import com.code.ide.fs.tasks.listeners.UploadListener
-import com.code.ide.ui.AppUi
-import com.code.ide.ui.Ui
-import com.code.ide.ui.CloseFileDialogUi
 import com.code.ide.document.LargeFileGuard
 import com.code.ide.document.TabsFile
-import com.code.ide.storage.FileSystemChooser
-import com.code.ide.storage.SafFileSystem
+import com.code.ide.extension.SyntaxOffer
+import com.code.ide.files.FSException
+import com.code.ide.files.FSFile
+import com.code.ide.files.FileSystem
+import com.code.ide.files.FileSystemChooser
+import com.code.ide.files.FilesEngine
+import com.code.ide.files.LocalFileSystem
+import com.code.ide.files.RecentFileSystem
+import com.code.ide.files.SafFileSystem
+import com.code.ide.files.StorageAccess
+import com.code.ide.syntax.Mode
+import com.code.ide.syntax.ModeProvider
+import com.code.ide.text.Encoding
+import com.code.ide.ui.AppText
+import com.code.ide.ui.AppUi
+import com.code.ide.ui.Dialogs
+import com.code.ide.ui.Notice
+import com.code.ide.ui.Ui
+import com.code.ide.util.AppLog
 import java.io.File
 
 /**
@@ -69,7 +58,7 @@ object FileActions {
             .setNeutralButton(AppUi.text(a, "close_without_saving")) { _, _ -> closeNow(a, i) }
             .setPositiveButton(AppUi.text(a, "save_and_close")) { _, _ -> saveAndClose(a, i) }
             .setNegativeButton(AppUi.text(a, "generic_cancel"), null)
-        AppUi.show(b)
+        Dialogs.show(b)
     }
 
     /** Tylko pusta karta bez pliku: nie ma czego zamykać. */
@@ -110,7 +99,7 @@ object FileActions {
             a.compatDocument()?.takeIf(a.textEditor::shows)?.let { EditorDocs.remember(a, it) }
             TabsFile.write(a.applicationContext, a.openDocuments, a.currentDocument)
             // AUD-B: pliki wymiany zamkniętych kart (po zapisie stanu żadna karta ich nie wskazuje)
-            com.code.ide.compat.PieceTable.pruneSpills(a.openDocuments.mapNotNull { it.spillFile() })
+            com.code.ide.text.PieceTable.pruneSpills(a.openDocuments.mapNotNull { it.spillFile() })
         } catch (e: Exception) {
         } catch (e: OutOfMemoryError) {   // BUF3: brak pamięci przy zapisie stanu nie zamyka aplikacji
             AppLog.e("CodeIDE", "saveState: OOM", e)
@@ -262,47 +251,43 @@ object FileActions {
         FileSystemChooser.show(a) { fs -> remember(a, fs); then(fs) }
     }
 
-    private fun initialize(a: CodeActivity, fs: FileSystem, action: CodeActivity.Action) {
-        InitializationTask(a, fs, true, object : InitializationListener {
-            override fun initializationResult(result: FileSystem.INIT) {
-                when (result) {
-                    FileSystem.INIT.FAILED -> Notice.show(a, AppUi.text(a, "error_connecting"))
-                    FileSystem.INIT.SUCCESS -> action.execute()
-                    FileSystem.INIT.WAIT -> a.setCompatAction(action)
-                    else -> {}
-                }
+    private fun initialize(a: CodeActivity, fs: FileSystem, action: StorageAccess.Waiting) {
+        FilesEngine.initialize(a, fs) {
+            when (it) {
+                FileSystem.INIT.FAILED -> Notice.show(a, AppUi.text(a, "error_connecting"))
+                FileSystem.INIT.SUCCESS -> action.execute()
+                FileSystem.INIT.WAIT -> a.setCompatAction(action)
             }
-        }).execute()
+        }
     }
 
-    private fun failed(a: CodeActivity, title: String, e: FSException?, message: String) =
-        Notice.show(a, if (e?.reason == FSException.REASON.PERMISSION) AppUi.text(a, "error_permission_denied_msg") else message, title)
+    private fun failed(a: CodeActivity, title: String, e: Throwable?, message: String) =
+        Notice.show(a, if ((e as? FSException)?.reason == FSException.REASON.PERMISSION) AppUi.text(a, "error_permission_denied_msg") else message, title)
 
-    class Open(private val a: CodeActivity, private var fs: FileSystem?, private var file: FSFile?, private val reload: Boolean = false, private val then: () -> Unit = {}) : CodeActivity.Action {
+    class Open(private val a: CodeActivity, private var fs: FileSystem?, private var file: FSFile?, private val reload: Boolean = false, private val then: () -> Unit = {}) : StorageAccess.Waiting {
         override fun execute() {
             val fs = fs ?: return chooseFileSystem(a) { this.fs = it; execute() }
             if (!fs.isInitialized(a)) return initialize(a, fs, this)
             val file = file ?: return FileDialog(a, FileDialog.DialogType.OPEN, fs, null)
                 .apply { setOnFileSelectedListener { this@Open.file = it; execute() } }.show()
-            if (!file.isDownloaded) return DownloadFileTask(a, fs, file, object : DownloadListener {
-                override fun downloadFailed(e: FSException?) {
-                    EditorDrawer.progress(a, false, 0, 0); failed(a, AppUi.text(a, "error_open_failed"), e, AppUi.text(a, "error_open_failed_msg"))
-                }
-                override fun downloadSuccessful() { EditorDrawer.progress(a, false, 0, 0); execute() }
-                override fun progress(done: Long, total: Long) = EditorDrawer.progress(a, true, done.toInt(), total.toInt())
-            }).execute()
+            if (!file.isDownloaded) return FilesEngine.run("download", { fs.download(a, file) }) {
+                val e = it.exceptionOrNull()
+                if (e != null) return@run failed(a, AppUi.text(a, "error_open_failed"), e, AppUi.text(a, "error_open_failed_msg"))
+                file.isDownloaded = true
+                execute()
+            }
             if (com.code.ide.files.FileKinds.refusesOpen(file.getName(), file.localPath)) {   // FILE1: jak wyszarzony na liście
                 Notice.show(a, AppUi.text(a, "file_binary_refused", file.getName()))
                 return
             }
             if (file.fileSystem == null && fs !is RecentFileSystem) file.fileSystem = fs   // późniejszy zapis bez pytania
             if (ready == null && indexOfFile(a, file) == -1 && File(file.localPath.orEmpty()).length() > BIG) {   // duży plik czyta wątek w tle
-                EditorDrawer.progress(a, true, 0, 0)
+                EditorDrawer.progress(a, true)
                 Thread({
                     val d = Document(file, Encoding.utf8())
                     val e = try { d.load(a, false); null } catch (e: Exception) { e }
                     Ui.main.post {
-                        EditorDrawer.progress(a, false, 0, 0)
+                        EditorDrawer.progress(a, false)
                         if (a.isFinishing || a.isDestroyed) return@post
                         if (e == null) { ready = d; execute() } else { AppLog.e("CodeIDE", "", e); LargeFileGuard.report(a.applicationContext, e, AppUi.text(a, "error_opening")) }
                     }
@@ -334,7 +319,7 @@ object FileActions {
             val cur = current(a)
             val reuse = cur != null && cur.getFile() == null && !cur.changed() && cur.textLength() == 0
             ready?.let { d ->
-                if (reuse) { list[list.indexOf(cur!!)] = d; EditorController.update(a, false) } else { list.add(d); EditorDocs.change(a, list.size - 1, true) }
+                if (reuse) { list[list.indexOf(cur!!)] = d; EditorEngine.update(a, false) } else { list.add(d); EditorDocs.change(a, list.size - 1, true) }
                 return shown(d)
             }
             val d = if (reuse) cur!!.also { it.setFile(file); it.resetSyntax(true) } else Document(file, Encoding.utf8())
@@ -344,7 +329,7 @@ object FileActions {
                 if (reuse) d.setFile(null)
                 throw e
             }
-            if (reuse) EditorController.update(a, false)
+            if (reuse) EditorEngine.update(a, false)
             else { list.add(d); EditorDocs.change(a, list.size - 1, true) }
             shown(d)
         }
@@ -368,7 +353,7 @@ object FileActions {
         private val a: CodeActivity, private val d: Document,
         private var fs: FileSystem?, private var file: FSFile?, private val closeAfter: Boolean,
         private val then: (() -> Unit)? = null,
-    ) : CodeActivity.Action {
+    ) : StorageAccess.Waiting {
         private var overwrite = false
         private var formatted = false
 
@@ -380,12 +365,11 @@ object FileActions {
                 setOnFileSelectedListener { this@Save.file = it; execute() }
             }.show()
             val changedPath = d.getFile()?.getPath() != file.getPath()
-            if (!overwrite && changedPath) return FileExistsTask(a, fs, file, object : FileExistsListener {
-                override fun fileExists() {
-                    AppUi.confirm(a, AppUi.text(a, "file_management_file_exists"), AppUi.text(a, "file_management_file_exists_msg"), AppUi.text(a, "file_management_overwrite")) { overwrite = true; execute() }
-                }
-                override fun noSuchFile() { overwrite = true; execute() }
-            }).execute()
+            if (!overwrite && changedPath) return FilesEngine.run("fileExists", { fs.fileExists(a, file) }) {
+                val go = { overwrite = true; execute() }
+                if (it.getOrDefault(false)) Dialogs.confirm(a, AppUi.text(a, "file_management_file_exists"), AppUi.text(a, "file_management_file_exists_msg"), AppUi.text(a, "file_management_overwrite")) { go() }
+                else go()
+            }
             if (!formatted) {
                 formatted = true
                 // cel zapisu, nie dotychczasowy plik: liczą się ustawienia projektu z nowego folderu
@@ -398,33 +382,28 @@ object FileActions {
                 tidy(a, d)
                 val saved = d.textVersion()
                 val write = d.saving()
-                fun upload() = UploadFileTask(a, fs, file, object : UploadListener {
-                    override fun progress(done: Long, total: Long) = EditorDrawer.progress(a, true, done.toInt(), total.toInt())
-                    override fun uploadFailed(e: FSException?) {
-                        EditorDrawer.progress(a, false, 0, 0); failed(a, AppUi.text(a, "error_save_failed"), e, AppUi.text(a, "error_save_failed_msg"))
+                fun upload() = FilesEngine.run("upload", { fs.upload(a, file) }) {
+                    val e = it.exceptionOrNull()
+                    if (e != null) return@run failed(a, AppUi.text(a, "error_save_failed"), e, AppUi.text(a, "error_save_failed_msg"))
+                    d.setChanged(d.textVersion() != saved)   // zmiany wpisane w trakcie wysyłania zostają niezapisane
+                    EditorDocs.save(a)
+                    EditorToolbar.tabs(a)
+                    if (changedPath) {
+                        EditorLook.spellAndFont(a)
+                        a.syntaxHighlight()
+                        removeOtherCopies(a, d)
+                        EditorDocs.change(a, docs(a).indexOf(d), true)
                     }
-                    override fun uploadSuccessful() {
-                        d.setChanged(d.textVersion() != saved)   // zmiany wpisane w trakcie wysyłania zostają niezapisane
-                        EditorDrawer.progress(a, false, 0, 0)
-                        EditorDocs.save(a)
-                        EditorToolbar.tabs(a)
-                        if (changedPath) {
-                            EditorLook.spellAndFont(a)
-                            a.syntaxHighlight()
-                            removeOtherCopies(a, d)
-                            EditorDocs.change(a, docs(a).indexOf(d), true)
-                        }
-                        if (then != null) return then.invoke()
-                        Notice.show(a, file.getDisplayPath(), AppUi.text(a, "generic_saved"), ms = Notice.SHORT)
-                        if (closeAfter) closeSaved(a, d)
-                    }
-                }).execute()
+                    if (then != null) return@run then.invoke()
+                    Notice.show(a, file.getDisplayPath(), AppUi.text(a, "generic_saved"), ms = Notice.SHORT)
+                    if (closeAfter) closeSaved(a, d)
+                }
                 if (d.textLength() < BIG) { write(); upload(); return }
-                EditorDrawer.progress(a, true, 0, 0)
+                EditorDrawer.progress(a, true)
                 Thread({
                     var mine = false
                     val e = try { mine = write(); null } catch (e: Exception) { e }
-                    Ui.main.post { EditorDrawer.progress(a, false, 0, 0); if (e != null) unwritten(e) else if (mine) upload() }
+                    Ui.main.post { EditorDrawer.progress(a, false); if (e != null) unwritten(e) else if (mine) upload() }
                 }, "save").start()
             } catch (e: Exception) { unwritten(e) }
         }
@@ -441,16 +420,15 @@ object FileActions {
         val d = current(a) ?: return
         val file = d.getFile() ?: return
         val fs = file.fileSystem ?: return
-        ModifiedTask(a, fs, file, object : ModifiedListener {
-            override fun fileModified(time: Long) {
-                if (time == -1L || time <= file.lastModified || a.isFinishing) return
-                val message = AppUi.text(a, "file_management_file_changed_on_disk")
-                    .replace("\$file\$", file.getPath())
-                AppUi.show(AppUi.title(AlertDialog.Builder(a), AppUi.text(a, "file_management_file_changed"))
-                    .setMessage(message)
-                    .setPositiveButton(AppUi.text(a, "generic_reload")) { _, _ -> file.isDownloaded = false; Open(a, fs, file, true).execute() }
-                    .setNegativeButton(AppUi.text(a, "generic_ignore")) { _, _ -> file.lastModified = time })
-            }
-        }).execute()
+        FilesEngine.run("lastModified", { if (!fs.isInitialized(a)) fs.initialize(a, false); fs.lastModified(a, file) }) {
+            val time = it.getOrDefault(-1L)
+            if (time == -1L || time <= file.lastModified || a.isFinishing) return@run
+            val message = AppUi.text(a, "file_management_file_changed_on_disk")
+                .replace("\$file\$", file.getPath())
+            Dialogs.show(Dialogs.title(AlertDialog.Builder(a), AppUi.text(a, "file_management_file_changed"))
+                .setMessage(message)
+                .setPositiveButton(AppUi.text(a, "generic_reload")) { _, _ -> file.isDownloaded = false; Open(a, fs, file, true).execute() }
+                .setNegativeButton(AppUi.text(a, "generic_ignore")) { _, _ -> file.lastModified = time })
+        }
     }
 }

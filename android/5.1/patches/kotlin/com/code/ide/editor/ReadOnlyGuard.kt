@@ -1,12 +1,12 @@
 package com.code.ide.editor
 
-import com.code.ide.ui.Notice
 import com.code.ide.CodeActivity
 import com.code.ide.document.Document
+import com.code.ide.ui.AppUi
+import com.code.ide.ui.Notice
 import com.code.ide.util.Prefs
 import java.util.Collections
 import java.util.WeakHashMap
-import com.code.ide.ui.AppUi
 
 /**
  * Edytowalność edytora = przełącznik „Tylko do odczytu” i dokument w kodowaniu innym niż Unicode

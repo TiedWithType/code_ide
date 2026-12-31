@@ -1,10 +1,10 @@
 package com.code.ide.extension
 
 import com.code.ide.util.Config
-import org.json.JSONArray
-import org.json.JSONObject
 import java.io.File
 import java.util.Locale
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * Wpis `tools` manifestu: skrypty, które formatują albo sprawdzają tekst (umowa: android/tools/src/tool.ts, uruchamia je [com.code.ide.tools.ToolHost]).

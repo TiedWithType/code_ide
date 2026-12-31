@@ -1,27 +1,27 @@
 package com.code.ide.document
 
-import com.code.ide.preview.ContentPreview
-
 import android.content.Context
-import com.code.ide.document.Encoding.BOM
-import com.code.ide.editor.Words
-import com.code.ide.fs.implementation.FSFile
-import com.code.ide.fs.implementation.FileSystem
-import com.code.ide.fs.implementation.FsJson
-import com.code.ide.fs.implementation.local.LocalFileSystem
-import com.code.ide.theme.Theme
-import com.code.ide.ui.AppText
-import com.code.ide.document.DocumentStreamWriter
-import com.code.ide.document.LargeFileGuard
-import com.code.ide.compat.PieceTable
-import com.code.ide.compat.text
-import com.code.ide.textops.WordCount
+import com.code.ide.files.FSFile
+import com.code.ide.files.FileSystem
+import com.code.ide.files.FsJson
+import com.code.ide.files.LocalFileSystem
 import com.code.ide.syntax.Mode
 import com.code.ide.syntax.ModeProvider
 import com.code.ide.syntax.ParserRuleSet
 import com.code.ide.syntax.PredictContext
 import com.code.ide.syntax.Segment
+import com.code.ide.syntax.SyntaxEngine
 import com.code.ide.syntax.TokenMarker
+import com.code.ide.syntax.Words
+import com.code.ide.text.Change
+import com.code.ide.text.Encoding
+import com.code.ide.text.Encoding.BOM
+import com.code.ide.text.PieceTable
+import com.code.ide.text.UndoBudget
+import com.code.ide.text.UndoGroups
+import com.code.ide.text.WordCount
+import com.code.ide.text.text
+import com.code.ide.ui.AppText
 import com.code.ide.util.Prefs
 import java.io.BufferedWriter
 import java.io.DataInput
@@ -284,16 +284,12 @@ class Document private constructor() {
 
     fun getSyntaxName(context: Context?): String? = mMode?.getName()
 
-    /** Rodzaj podglądu bieżącej treści (wymuszona składnia → rozszerzenie → treść) albo null. */
-    fun previewKind(context: Context): ContentPreview.Kind? {
-        val ext = getExtension()
-        val forced = forcedMode != null ||
-            ext != null && mMode != null && Prefs.of(context).getString("syntax.$ext", null) == mMode?.getName()
-        return ContentPreview.kind(getSyntaxName(context), forced, ext) { getTextSequence() }
-    }
+    /** Składnia wybrana przez użytkownika: z listy albo „zawsze otwieraj” dla rozszerzenia pliku. */
+    fun syntaxForced(context: Context): Boolean = forcedMode != null || getExtension()?.let { ext ->
+        mMode != null && Prefs.of(context).getString("syntax.$ext", null) == mMode?.getName() } == true
 
     fun setTokenMarker(modeName: String?, context: Context) {
-        if (ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(context)
+        SyntaxEngine.ready(context)
         if (modeName == null) {
             // SYN2e: „Domyślna” = wykrywanie od nowa (nazwa pliku, „zawsze otwieraj”, treść), nie brak kolorowania
             resetSyntax(true)
@@ -328,7 +324,7 @@ class Document private constructor() {
         val used = mMode
         if (used != null && ModeProvider.instance.getMode(used.getName()) !== used) resetSyntax(false)   // tryb z rozszerzenia usunięty, wyłączony albo zaktualizowany
         if (mTokenMarker != null && !predictable) return
-        if (ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(context)
+        SyntaxEngine.ready(context)
         if (mTokenMarker == null && predictedAt < 0) {
             val forced = forcedMode?.let { ModeProvider.instance.getMode(it) }
             if (forced != null) {   // SYN2b: ręczny wybór przeżywa restart aplikacji

@@ -1,13 +1,13 @@
 package com.code.ide.document
 
-import com.code.ide.ui.Notice
 import android.content.Context
+import com.code.ide.text.ChunkedCharSequence
+import com.code.ide.ui.AppUi
+import com.code.ide.ui.Notice
 import java.io.IOException
 import java.io.InputStream
 import java.io.InputStreamReader
 import java.util.Locale
-import com.code.ide.compat.ChunkedCharSequence
-import com.code.ide.ui.AppUi
 
 /** Odczyt plików z kontrolą pamięci; końce linii CR/CRLF zamieniane na LF. */
 object LargeFileGuard {

@@ -1,1 +1,9 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
+1|n|5.1|edytor|Android 13–14: po otwarciu klawiatury widać ostatni wiersz i rząd dodatkowych klawiszy; Android 15+ bez zmian
+2|n|5.1|karty|dwie karty, w jednej niezapisany tekst: wracają po obrocie, po wyjściu i po zabiciu procesu; po aktualizacji z 5 aplikacja startuje bez starych kart i bez błędu
+3|n|5.1|pliki|nowy folder, zapis nowego pliku, nadpisanie z pytaniem, otwarcie, zmiana pliku na dysku → „przeładuj”; pierwszy dostęp bez uprawnienia: prośba i samo dokończenie po powrocie
+4|n|5.1|rozszerzenia|instalacja, aktualizacja, wyłączenie i usunięcie; motyw i czcionka z rozszerzenia działają, znikają po usunięciu
+5|n|5.1|motywy|nowy motyw z dowolnego, zmiana koloru, usunięcie; po ponownym uruchomieniu zostaje
+6|n|5.1|snippety|Emmet, blok i słowo na pasku podpowiedzi; Tab, strzałki, Esc, „Zamknij” i „Ukryj”; ekrany Snippety i Bloki otwierają się z ustawień
+7|n|5.1|ekrany|Ustawienia, Miejsce na dane, Kosz, Szukaj w folderze, Szybkie otwieranie, Pomoc, podgląd Markdown i uruchamianie skryptu otwierają się
+8|n|5.1|aktualizacja|TEL: stuknięcie w powiadomienie „zaktualizowano” otwiera aplikację

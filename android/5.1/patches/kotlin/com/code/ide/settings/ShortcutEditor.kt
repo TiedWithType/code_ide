@@ -11,9 +11,10 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.code.ide.editor.SoftEditText
-import com.code.ide.ui.Ui
-import com.code.ide.settings.Shortcut
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Buttons
+import com.code.ide.ui.Dialogs
+import com.code.ide.ui.Ui
 
 /**
  * Okno edycji skrótu (Ustawienia → Skróty): klawiatura fizyczna albo dotyk – Ctrl / Shift / Alt przełączają się
@@ -65,7 +66,7 @@ object ShortcutEditor {
         if (s == null || s.keyCode < 0) AppUi.text(ctx, "shortcut_none") else s.toString()
 
     /**
-     * Okno skrótu (Ustawienia → Skróty), budowane w kodzie jak pozostałe okna (FileSystemChooser, M3 przez AppUi.show):
+     * Okno skrótu (Ustawienia → Skróty), budowane w kodzie jak pozostałe okna (FileSystemChooser, M3 przez Dialogs.show):
      * tytuł = akcja, opis, podgląd kombinacji, połączone Ctrl / Alt / Shift (przełączane dotykiem) i klawisz (lista),
      * OK, a pod strzałką „Usuń skrót”, „Przywróć domyślny” i Anuluj. Klawiatura fizyczna: niewidoczne pole z fokusem;
      * [rawKeys] = klawiatura ekranowa jako źródło klawiszy; przycisk Głośniej działa jak Ctrl.
@@ -91,7 +92,7 @@ object ShortcutEditor {
         // jeden przycisk z czterech części: włączone w akcencie, klawisz zawsze na ciemnym tle
         fun paint(v: TextView, on: Boolean) {
             val i = chips.indexOfChild(v)
-            AppUi.styleButton(v, if (on) AppUi.BTN_PRIMARY else AppUi.BTN_TONAL, left = i == 0, right = i == chips.childCount - 1)
+            Buttons.styleButton(v, if (on) AppUi.BTN_PRIMARY else AppUi.BTN_TONAL, left = i == 0, right = i == chips.childCount - 1)
             v.setPadding(dp(ctx, 6), 0, dp(ctx, 6), 0)   // cztery części obok siebie w wąskim oknie
             v.isSelected = on
         }
@@ -131,14 +132,14 @@ object ShortcutEditor {
             }
         }
         refresh()
-        AppUi.show(AppUi.more(AlertDialog.Builder(ctx)
+        Dialogs.show(Dialogs.more(AlertDialog.Builder(ctx)
             .setTitle(title)
             .setMessage(AppUi.text(ctx, "shortcut_message"))
             .setView(body)
             .setPositiveButton(android.R.string.ok) { _, _ -> store(shortcut()) }
             .setNegativeButton(android.R.string.cancel, null),
-            AppUi.Choice(AppUi.text(ctx, "shortcut_remove"), danger = true) { store(Shortcut(false, false, false, -1)) },
-            AppUi.Choice(AppUi.text(ctx, "shortcut_default")) { store(null) }))
+            Dialogs.Choice(AppUi.text(ctx, "shortcut_remove"), danger = true) { store(Shortcut(false, false, false, -1)) },
+            Dialogs.Choice(AppUi.text(ctx, "shortcut_default")) { store(null) }))
         sink.requestFocus()
         if (rawKeys) sink.postDelayed({
             (ctx.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(sink, 0)
@@ -153,6 +154,6 @@ object ShortcutEditor {
 
     private fun pick(ctx: Context, done: (Int) -> Unit) {
         val keys = KEYS
-        AppUi.pick(ctx, AppUi.text(ctx, "shortcut_pick_key"), keys.map { it.second }, -1) { i -> done(keys[i].first) }
+        Dialogs.pick(ctx, AppUi.text(ctx, "shortcut_pick_key"), keys.map { it.second }, -1) { i -> done(keys[i].first) }
     }
 }

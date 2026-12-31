@@ -15,7 +15,7 @@ class EditorHighlight(private val a: CodeActivity) : Runnable {
     override fun run() {
         val d = a.compatDocument() ?: return
         if (a.mTextInfo) {
-            if (d.textLength() < EditorController.LARGE) a.textInfo.text = d.getNumberWords()
+            if (d.textLength() < EditorEngine.LARGE) a.textInfo.text = d.getNumberWords()
             else {   // liczenie słów w całym dużym pliku
                 val at = d.textVersion()
                 Thread({

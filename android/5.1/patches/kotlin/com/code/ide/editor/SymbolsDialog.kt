@@ -12,8 +12,10 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.code.ide.CodeActivity
 import com.code.ide.document.Document
-import com.code.ide.textops.Symbols
+import com.code.ide.text.Symbols
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Dialogs
+import com.code.ide.ui.Fields
 import com.code.ide.ui.ListRows
 import com.code.ide.ui.Ui
 import java.util.concurrent.atomic.AtomicBoolean
@@ -56,19 +58,19 @@ object SymbolsDialog {
             shown = all.indices.filter { q.isBlank() || all[it].name.contains(q.trim(), ignoreCase = true) }
             adapter.notifyDataSetChanged()
         }
-        val filter = AppUi.search(a, AppUi.text(a, "symbols_filter")) { refilter(it) }
+        val filter = Dialogs.search(a, AppUi.text(a, "symbols_filter")) { refilter(it) }
         val status = TextView(a).apply { text = AppUi.text(a, "symbols_working"); setPadding(px(24), px(8), px(24), px(8)) }
         val list = ListRows.dialogList(a, adapter)
         val box = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, px(8), 0, 0)
-            addView(AppUi.labeled(filter).apply { setPadding(px(24), 0, px(24), 0) })
+            addView(Fields.labeled(filter).apply { setPadding(px(24), 0, px(24), 0) })
             addView(status)
             addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(420)))
         }
         AppUi.applyFont(box)
         val cancelled = AtomicBoolean(false)
-        val dialog = AppUi.show(AlertDialog.Builder(a)
+        val dialog = Dialogs.show(AlertDialog.Builder(a)
             .setTitle(AppUi.text(a, "symbols_title"))
             .setView(box)
             .setNegativeButton(AppUi.text(a, "generic_cancel"), null))

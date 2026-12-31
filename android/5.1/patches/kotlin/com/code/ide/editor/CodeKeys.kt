@@ -3,7 +3,7 @@ package com.code.ide.editor
 import android.graphics.Paint
 import android.text.method.QwertyKeyListener
 import android.view.KeyEvent
-import com.code.ide.compat.Chars
+import com.code.ide.text.Chars
 
 /** CODEVIEW: klawiatura sprzętowa – ruch kursora i zaznaczanie; znaki, martwe klawisze i kasowanie robi systemowy [QwertyKeyListener]. */
 class CodeKeys(private val v: CodeView) {

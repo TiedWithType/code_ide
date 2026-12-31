@@ -28,12 +28,11 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
-import com.code.ide.compat.Chars
-import com.code.ide.compat.LineIndex
 import com.code.ide.document.Document
 import com.code.ide.syntax.TokenMarker
-import com.code.ide.textops.TabWidth
-import com.code.ide.textops.TagRename
+import com.code.ide.text.Chars
+import com.code.ide.text.LineIndex
+import com.code.ide.text.TabWidth
 import com.code.ide.theme.Theme
 import com.code.ide.tools.Problem
 import com.code.ide.util.Prefs

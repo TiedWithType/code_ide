@@ -2,17 +2,17 @@ package com.code.ide.tools
 
 import android.content.Context
 import android.system.OsConstants
-import com.code.ide.storage.AppSpace
+import com.code.ide.files.AppSpace
 import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
-import org.json.JSONArray
-import org.json.JSONException
-import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
 
 /**
  * Sprawdzanie i formatowanie Bunem; zapytanie i odpowiedź jak w skryptach narzędzi (android/tools/src/tool.ts).
@@ -50,7 +50,7 @@ object BunTool {
     private val threads = Executors.newCachedThreadPool { Thread(it, "bun-tool").apply { isDaemon = true } }
     private val number = AtomicInteger()
 
-    fun run(context: Context, t: Tools.Tool, method: String, limit: Long, request: () -> JSONObject, done: (ToolHost.Answer) -> Unit): ToolHost.Job {
+    fun run(context: Context, t: ToolsEngine.Tool, method: String, limit: Long, request: () -> JSONObject, done: (ToolHost.Answer) -> Unit): ToolHost.Job {
         val c = context.applicationContext
         val work = Work(done)
         Ui.main.postDelayed(work, limit)
@@ -84,8 +84,8 @@ object BunTool {
         return work
     }
 
-    private val SCRIPT = Tools.SCRIPTS.keys
-    private val EXTENSIONS = Tools.SCRIPTS + mapOf("markdown" to "md", "css-plus" to "pcss")
+    private val SCRIPT = ToolsEngine.SCRIPTS.keys
+    private val EXTENSIONS = ToolsEngine.SCRIPTS + mapOf("markdown" to "md", "css-plus" to "pcss")
 
     /** Nazwa, po której Bun rozpozna składnię; prawdziwa tylko wtedy, gdy zmienia wynik. */
     private fun fileName(r: JSONObject): String {

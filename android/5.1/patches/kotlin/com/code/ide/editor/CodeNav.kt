@@ -7,21 +7,22 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import com.code.ide.CodeActivity
+import com.code.ide.browser.FolderResults
+import com.code.ide.browser.ResultsActivity
 import com.code.ide.document.Document
 import com.code.ide.extension.ExtensionCatalogActivity
-import com.code.ide.files.FolderResults
-import com.code.ide.files.ResultsActivity
-import com.code.ide.fs.implementation.FSFile
-import com.code.ide.fs.implementation.FileSystem
-import com.code.ide.fs.implementation.local.LocalFile
-import com.code.ide.tools.CodeEngine
-import com.code.ide.tools.Tools
+import com.code.ide.files.FSFile
+import com.code.ide.files.FileSystem
+import com.code.ide.files.LocalFile
+import com.code.ide.tools.ToolsEngine
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.BottomSheet
+import com.code.ide.ui.Buttons
+import com.code.ide.ui.Dialogs
 import com.code.ide.ui.Notice
 import com.code.ide.ui.Ui
-import org.json.JSONObject
 import java.io.File
+import org.json.JSONObject
 
 /** Nazwa pod kursorem w JavaScripcie i TypeScripcie: opis, definicja, użycia i zmiana w projekcie; odpowiada [CodeEngine]. */
 object CodeNav {
@@ -32,20 +33,20 @@ object CodeNav {
     /** Miejsce w pliku; wiersz i kolumna od zera. */
     private class Place(val file: FSFile, val line: Int, val column: Int, val length: Int)
 
-    fun suits(a: CodeActivity, d: Document?) = d != null && d.isLocal() && d.getPath() != null && Tools.language(d, a) in Tools.SCRIPTS
+    fun suits(a: CodeActivity, d: Document?) = d != null && d.isLocal() && d.getPath() != null && ToolsEngine.language(d, a) in ToolsEngine.SCRIPTS
 
     private fun say(a: CodeActivity, id: String, vararg args: Any) = Notice.show(a, AppUi.text(a, id, *args), group = GROUP)
 
     private fun spot(a: CodeActivity): CodeEngine.Place? {
         val d = a.compatDocument() as? Document
         if (d == null || !suits(a, d)) { say(a, "nav_unsupported"); return null }
-        val tool = Tools.all(a).firstOrNull { it.tool.program != null }
+        val tool = ToolsEngine.all(a).firstOrNull { it.tool.program != null }
         if (tool == null || !CodeEngine.has(tool)) {
             Notice.show(a, AppUi.text(a, if (tool == null) "nav_no_tool" else "nav_old_tool"), action = AppUi.text(a, "extensions_title"), group = GROUP) { ExtensionCatalogActivity.open(a) }
             return null
         }
         if (!tool.runs) { Notice.show(a, AppUi.text(a, "format_off", tool.name), action = AppUi.text(a, "extensions_tools"), group = GROUP) { FormatAction.openTools(a) }; return null }
-        if (a.textEditor.length() > Tools.MAX_TEXT) { say(a, "tool_too_large", tool.name, Tools.MAX_TEXT / 1024); return null }
+        if (a.textEditor.length() > ToolsEngine.MAX_TEXT) { say(a, "tool_too_large", tool.name, ToolsEngine.MAX_TEXT / 1024); return null }
         val file = d.getFile() ?: return null; val fs = file.fileSystem ?: return null
         return CodeEngine.Place(d, tool, fs, CodeEngine.root(fs, file)?.getPath() ?: return null, d.getPath() ?: return null)
     }
@@ -91,7 +92,7 @@ object CodeNav {
                 all.isEmpty() -> say(a, if (o.optBoolean("builtin")) "nav_builtin" else "nav_none", text.substring(word))
                 away.isEmpty() -> say(a, "nav_here")
                 away.size == 1 -> go(a, s.fs!!, away[0], here)
-                else -> AppUi.show(AlertDialog.Builder(a).setTitle(AppUi.text(a, "nav_definition")).setNegativeButton(AppUi.text(a, "generic_cancel"), null)
+                else -> Dialogs.show(AlertDialog.Builder(a).setTitle(AppUi.text(a, "nav_definition")).setNegativeButton(AppUi.text(a, "generic_cancel"), null)
                     .setItems(away.map { title(s, it) }.toTypedArray()) { _, i -> go(a, s.fs!!, away[i], here) })
             }
         }
@@ -125,7 +126,7 @@ object CodeNav {
             // długi opis: najwyżej połowa ekranu
             box.measure(View.MeasureSpec.makeMeasureSpec(a.resources.displayMetrics.widthPixels - Ui.dp(a, 48), View.MeasureSpec.EXACTLY), 0)
             sheet.content.addView(scroll, LinearLayout.LayoutParams(-1, minOf(box.measuredHeight, a.resources.displayMetrics.heightPixels / 2)))
-            fun button(label: String, click: () -> Unit) = sheet.content.addView(Ui.button(a, AppUi.text(a, label)) { sheet.dismiss(); click() }.also { AppUi.styleButton(it, AppUi.BTN_TONAL) },
+            fun button(label: String, click: () -> Unit) = sheet.content.addView(Ui.button(a, AppUi.text(a, label)) { sheet.dismiss(); click() }.also { Buttons.styleButton(it, AppUi.BTN_TONAL) },
                 LinearLayout.LayoutParams(-1, -2).apply { setMargins(Ui.dp(a, 24), Ui.dp(a, 4), Ui.dp(a, 24), Ui.dp(a, 4)) })
             button("nav_uses") { uses(a) }
             button("nav_definition") { definition(a) }
@@ -145,7 +146,7 @@ object CodeNav {
         val s = spot(a) ?: return; val word = name(a) ?: return
         val old = a.textEditor.text.substring(word)
         val field = EditText(a).apply { setText(old); setSingleLine(); inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD; selectAll() }
-        AppUi.input(a, AppUi.text(a, "nav_rename"), field, AppUi.text(a, "replace_show"), AppUi.text(a, "rename_note")) { dialog ->
+        Dialogs.input(a, AppUi.text(a, "nav_rename"), field, AppUi.text(a, "replace_show"), AppUi.text(a, "rename_note")) { dialog ->
             val new = field.text.toString().trim()
             if (new.isEmpty() || word(new, new.length) != new.indices) { field.error = AppUi.text(a, "rename_bad", new); return@input }
             dialog.dismiss()

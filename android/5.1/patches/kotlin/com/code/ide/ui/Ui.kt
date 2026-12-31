@@ -37,7 +37,7 @@ internal object Ui {
 
     /** BTN1: przycisk w jednym ze stylów [AppUi.BTN_PRIMARY] / [AppUi.BTN_DESTRUCTIVE] / [AppUi.BTN_OUTLINED] / [AppUi.BTN_TONAL]. */
     fun button(context: Context, text: CharSequence, kind: Int, click: () -> Unit) =
-        button(context, text, click).also { AppUi.styleButton(it, kind) }
+        button(context, text, click).also { Buttons.styleButton(it, kind) }
 
     fun button(context: Context, text: CharSequence, click: () -> Unit) =
         android.widget.Button(context, null, android.R.attr.borderlessButtonStyle).apply {

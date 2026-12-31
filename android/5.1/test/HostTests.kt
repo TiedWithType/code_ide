@@ -1,26 +1,34 @@
 // Testy hosta (JVM, bez urządzenia) czystej logiki Kotlin (bieżące wydanie).
 // Uruchamianie: android/<wersja>/test/run_host_tests.sh
-package com.code.ide.compat
+package com.code.ide.test
 
-import com.code.ide.extension.ExtensionSort
-import org.json.JSONObject
-import com.code.ide.editor.EditorKeyFeatures
+import com.code.ide.util.replaceText
 import com.code.ide.document.LargeFileGuard
-import com.code.ide.emmet.CodeBlocks
-import com.code.ide.emmet.EmmetBridge
-import com.code.ide.emmet.SnippetData
-import com.code.ide.settings.ShortcutEditor
-import com.code.ide.storage.FileShare
-import com.code.ide.textops.FieldRanges
-import com.code.ide.textops.LineActions
-import com.code.ide.textops.LineComments
-import com.code.ide.textops.LongLines
-import com.code.ide.textops.PairRules
-import com.code.ide.textops.TagPairs
-import com.code.ide.textops.WordCount
+import com.code.ide.editor.EditorKeyFeatures
+import com.code.ide.editor.EmmetBridge
 import com.code.ide.editor.ExtraKeys
+import com.code.ide.editor.LineActions
+import com.code.ide.editor.LineComments
+import com.code.ide.editor.PairRules
+import com.code.ide.editor.TagPairs
+import com.code.ide.extension.ExtensionSort
+import com.code.ide.files.FileShare
+import com.code.ide.settings.ShortcutEditor
+import com.code.ide.snippets.CodeBlocks
+import com.code.ide.snippets.EmmetEngine
+import com.code.ide.snippets.SnippetData
+import com.code.ide.syntax.LongLines
+import com.code.ide.text.ChunkedCharSequence
+import com.code.ide.text.FieldRanges
+import com.code.ide.text.LineIndex
+import com.code.ide.text.PieceTable
+import com.code.ide.text.PieceTableEditable
+import com.code.ide.text.TextChars
+import com.code.ide.text.WordCount
+import com.code.ide.text.text
 import com.code.ide.ui.KeyRow
 import com.code.ide.util.B64
+import org.json.JSONObject
 
 private var failures = 0
 private var checks = 0
@@ -61,8 +69,8 @@ fun themeFonts() {
 }
 
 fun snippetMergeKinds() {
-    val D = com.code.ide.emmet.SnippetData
-    fun SD() = com.code.ide.emmet.SnippetData()
+    val D = com.code.ide.snippets.SnippetData
+    fun SD() = com.code.ide.snippets.SnippetData()
     fun base() = SD().apply { put("html", "card", "article", "g1", D.KIND_EMMET); put("html", "tpl", "<x>", "g2", D.KIND_TEXT); put("kotlin", "main", "fun main()", "", D.KIND_TEXT); addGroup("html", "g2") }
     fun other() = SD().apply { put("html", "card", "X", "", D.KIND_TEXT); put("css", "a", "b", "", D.KIND_TEXT); addGroup("css", "p") }
     val keep = base().also { it.merge(other(), D.MERGE_KEEP) }
@@ -73,14 +81,14 @@ fun snippetMergeKinds() {
     val je = mixed.toJson(D.KIND_EMMET); val jb = mixed.toJson(D.KIND_TEXT)
     check("FMT2: eksport emmet", je.contains("\"card\"") && !je.contains("\"tpl\"") && !je.contains("main"))
     check("FMT2: eksport bloków", jb.contains("\"tpl\"") && jb.contains("main") && !jb.contains("\"card\""))
-    val pb = com.code.ide.emmet.SnippetData.parse(jb).data
+    val pb = com.code.ide.snippets.SnippetData.parse(jb).data
     check("FMT2: import code-blocks", pb["html", "tpl"]?.kind == D.KIND_TEXT && pb["kotlin", "main"] != null && pb["html", "card"] == null)
-    val pe = com.code.ide.emmet.SnippetData.parse(je).data
+    val pe = com.code.ide.snippets.SnippetData.parse(je).data
     check("FMT2: import emmet-snippets", pe["html", "card"]?.kind == D.KIND_EMMET && pe["html", "tpl"] == null)
-    val legacy = com.code.ide.emmet.SnippetData.parse(mixed.toJson()).data
+    val legacy = com.code.ide.snippets.SnippetData.parse(mixed.toJson()).data
     check("FMT2: pełny eksport", legacy["html", "card"] != null && legacy["html", "tpl"] != null)
-    check("FMT2: lint samej zmiennej", com.code.ide.emmet.BlockSyntax.lint("<tag-name>{x}", "<tag-name>", D.KIND_EMMET, "html").any { it.key == "lint_key_only_var" } &&
-        com.code.ide.emmet.BlockSyntax.lint("<tag-name>{x}", "wc:<tag-name>", D.KIND_EMMET, "html").none { it.key == "lint_key_only_var" })
+    check("FMT2: lint samej zmiennej", com.code.ide.snippets.BlockSyntax.lint("<tag-name>{x}", "<tag-name>", D.KIND_EMMET, "html").any { it.key == "lint_key_only_var" } &&
+        com.code.ide.snippets.BlockSyntax.lint("<tag-name>{x}", "wc:<tag-name>", D.KIND_EMMET, "html").none { it.key == "lint_key_only_var" })
 }
 
 fun snippetData() {
@@ -147,7 +155,7 @@ fun snippetData() {
     eq("textBlocks *", d.textBlocks(CodeBlocks.languages("python"))["t"]?.body, "ALL")
     eq("bloki: TS używa JS", CodeBlocks.languages("typescript"), listOf("typescript", "javascript", "*"))
     eq("bloki: TSX", CodeBlocks.languages("tsx"), listOf("tsx", "jsx", "typescript", "javascript", "*"))
-    check("Emmet w JS/TS: rozwijanie tak, podpowiedzi nie", com.code.ide.emmet.EmmetBridge.supported("javascript") && com.code.ide.emmet.EmmetBridge.supported("TypeScript") && !com.code.ide.emmet.EmmetBridge.suggests("javascript") && com.code.ide.emmet.EmmetBridge.suggests("jsx"))
+    check("Emmet w JS/TS: rozwijanie tak, podpowiedzi nie", com.code.ide.snippets.EmmetEngine.supported("javascript") && com.code.ide.snippets.EmmetEngine.supported("TypeScript") && !com.code.ide.snippets.EmmetEngine.suggests("javascript") && com.code.ide.snippets.EmmetEngine.suggests("jsx"))
     eq("textBlocks php->html", d.textBlocks(CodeBlocks.languages("php")).containsKey("h"), true)
     eq("languages bloki", d.languages(SnippetData.KIND_TEXT), listOf("*", "html", "java"))
     eq("languages emmet", d.languages(SnippetData.KIND_EMMET), emptyList<String>())
@@ -265,7 +273,7 @@ fun blockVariants() {
     eq(v + "przykład HTML: kropka to klasa", listOf(ok("a:<x>", "a:main.js", true), ok("a:<x.>", "a:main.js", true), ok("a:<x>.<y>", "a:main.js", true), ok("a:<x>", "b:main", true)),
         listOf(listOf("main"), listOf("main.js"), listOf("main", "js"), null))
     eq(v + "przykład bloku", listOf(ok("a:<x>", "a:main.js", false), ok("a:<x>-<y>", "a:1", false), ok("a:<x>", "a:b/c", false)), listOf(listOf("main.js"), listOf("1", null), null))
-    val lint = { k: String -> com.code.ide.emmet.BlockSyntax.lint("<x>", k, SnippetData.KIND_EMMET, "html").map { it.key } }
+    val lint = { k: String -> com.code.ide.snippets.BlockSyntax.lint("<x>", k, SnippetData.KIND_EMMET, "html").map { it.key } }
     eq(v + "ostrzeżenia o skrócie", listOf("a:<x.=b.js>", "a:<x.>.<y!>", "<x.>").map(lint), listOf(emptyList(), listOf("lint_key_var"), listOf("lint_key_only_var")))
     val hostile = List(300) { "k:<a><b><a><b><c><a>=$it" }.toSet()
     val t0 = System.nanoTime()
@@ -883,7 +891,7 @@ fun lineActions() {
     eq("zaznaczenie – tylko jego linie", ap("z\nb\na\ny", LineActions.sort("z\nb\na\ny", 2, 5)), "z\na\nb\ny")
     eq("usuń duplikaty", ap("a\nb\na\nc\nb", LineActions.removeDuplicates("a\nb\na\nc\nb", 0, 0)), "a\nb\nc")
     eq("bez duplikatów – brak", LineActions.removeDuplicates("a\nb", 0, 0), null)
-    val T = com.code.ide.textops.SaveTidy
+    val T = com.code.ide.editor.SaveTidy
     fun tidy(s: String, trim: Boolean = true) = T.edit(s, 0, 0, trim)?.let { ap(s, it) }
     eq("porządki: końce linii i nowa linia", tidy("a  \n\t\nb \tc\t"), "a\n\nb \tc\n")
     eq("porządki: czysty, pusty, same nowe linie – bez zmian", listOf("a\n b\n", "", "\n\n").map { tidy(it) }, listOf(null, null, null))
@@ -909,12 +917,12 @@ fun cutOff() {
     fun b(text: String) = EmmetBridge.before(text, text.length)
     eq("bez znaczników", b("abc"), null)
     // EMM-TS: wersja silnika z User-Agent; nieznana (0) nie blokuje Emmet
-    fun v(ua: String?) = EmmetBridge.chromium(ua)
+    fun v(ua: String?) = EmmetEngine.chromium(ua)
     eq("WebView 91", v("Mozilla/5.0 (Linux; Android 12; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36"), 91)
     eq("WebView 131", v("Mozilla/5.0 (Linux; Android 15; wv) Version/4.0 Chrome/131.0.0.0 Mobile"), 131)
     eq("WebView bez wersji", listOf(v(null), v(""), v("Chrome/"), v("Chrome/x")), listOf(0, 0, 0, 0))
     val target = Regex("const WEBVIEW = (\\d+);").find(java.io.File(System.getProperty("emmet.build")).readText())?.groupValues?.get(1)
-    eq("WEBVIEW z build.mjs = MIN_WEBVIEW", target, EmmetBridge.MIN_WEBVIEW.toString())
+    eq("WEBVIEW z build.mjs = MIN_WEBVIEW", target, EmmetEngine.MIN_WEBVIEW.toString())
     eq("otwarty script", b("<p><script type=\"x\">\nvar a"), "script")
     eq("zamknięty script", b("<SCRIPT>x</Script>\n<p>"), null)
     eq("otwarty style", b("<style>\na{}"), "style")
@@ -926,7 +934,7 @@ fun cutOff() {
 
 /** Czcionki z Google Fonts: wpis google:… i zapytanie dostawcy. */
 fun googleFonts() {
-    val G = com.code.ide.util.GoogleFonts
+    val G = com.code.ide.fonts.GoogleFonts
     eq("FONT2: zapytanie", G.query(G.parse("google:DM Mono")!!), "name=DM Mono&weight=400")
     // GFONT1: wpisy google:<Rodzina>[:<grubość>[:italic]]
     val a = G.parse("google:IBM Plex Mono:500:italic")!!
@@ -955,7 +963,7 @@ fun googleFonts() {
     eq("GFONT2: http", G.cssFont(face("http://fonts.gstatic.com/a.ttf")), null)
     eq("GFONT2: woff2 pominięte", G.cssFont(face("https://fonts.gstatic.com/a.woff2", "woff2")), null)
     // NERD-FONTS
-    val N = com.code.ide.util.NerdFonts
+    val N = com.code.ide.fonts.NerdFonts
     val all = N.families.flatMap { f -> (100..900 step 100).flatMap { w -> listOf(false, true).mapNotNull { f.path(w, it) } } }.sorted()
     eq("NERD: adresy zgodne z listą plików wydania v3.4.0", all.size to java.security.MessageDigest.getInstance("SHA-256").digest(all.joinToString("\n").toByteArray())
         .joinToString("") { "%02x".format(it) }, 325 to "de03b528b80ca0483755b8f15b2f2e436614574f1878a1192d75d6b40a9767c7")
@@ -992,7 +1000,7 @@ fun fileRefuse() {
 
 /** STOR2: pliki wewnętrzne w files/ ukryte w „Pamięci aplikacji”. */
 fun appStorageHidden() {
-    val h = com.code.ide.storage.AppStorageFileSystem::hidden
+    val h = com.code.ide.files.AppStorageFileSystem::hidden
     for (p in listOf("tabs.dat", "tabs.dat.bak", "tabs.dat.new", "state", "state/spill_1", "fonts", "fonts/a.ttf", "gfonts", "gfonts/dm-mono.ttf", "0a1b.tmp", "x.remote",
             ".hidden", "themes/.x", "a/.git/config")) check("ukryte: $p", h(p))
     for (p in listOf("", "themes", "themes/1.json", "syntax-custom/catalog.json", "notatki.txt", "dir/x.tmp", "fontsy", "state2"))
@@ -1003,18 +1011,18 @@ fun appStorageHidden() {
     val root = java.nio.file.Files.createTempDirectory("files").toFile()
     val outside = java.nio.file.Files.createTempDirectory("out").toFile()
     fun mk(d: java.io.File, p: String) = java.io.File(d, p).apply { parentFile.mkdirs(); writeText("x") }
-    fun file(f: java.io.File) = com.code.ide.fs.implementation.local.LocalFile(f)
-    fun dir(f: java.io.File, name: String? = null) = com.code.ide.fs.implementation.local.LocalFolder(f, name)
+    fun file(f: java.io.File) = com.code.ide.files.LocalFile(f)
+    fun dir(f: java.io.File, name: String? = null) = com.code.ide.files.LocalFolder(f, name)
     val a = mk(root, "kod/a.txt"); val b = mk(root, "kod/sub/.git/b"); val near = mk(root, "kod2/c"); val tabs = mk(root, "tabs.dat"); val keep = mk(outside, "keep")
     java.nio.file.Files.createSymbolicLink(java.io.File(root, "kod/link").toPath(), outside.toPath())
-    val app = com.code.ide.storage.AppStorageFileSystem(root); val local = com.code.ide.fs.implementation.local.LocalFileSystem()
+    val app = com.code.ide.files.AppStorageFileSystem(root); val local = com.code.ide.files.LocalFileSystem()
     val kod = dir(java.io.File(root, "kod"))
     check("folder obejmuje plik w podfolderze", local.covers(kod, file(b)) && local.covers(file(a), file(a)))
     check("nie obejmuje sąsiada ani innego systemu plików", !local.covers(kod, file(near)) && !local.covers(file(a), file(b)) && !app.covers(kod, file(b)))
     // FILE-OPS: zmiana nazwy, przenoszenie, kopia – bez nadpisywania i bez wychodzenia z pamięci aplikacji
     fun taken(f: () -> Any?) = try { f(); false } catch (e: java.nio.file.FileAlreadyExistsException) { true }
     fun at(p: String) = java.io.File(root, p)
-    val F = com.code.ide.fs.implementation.FileSystem
+    val F = com.code.ide.files.FileSystem
     eq("wolna nazwa", listOf("a.txt" to false, "v1.2" to true, ".env" to false).map { (n, d) -> F.freeName(n, d) { it == n } }, listOf("a (1).txt", "v1.2 (1)", ".env (1)"))
     eq("kopia w tym samym folderze", app.transfer(ctx, file(a), kod, false)?.getName(), "a (1).txt")
     eq("kopia folderu z zawartością", app.transfer(ctx, kod, dir(at("kod2")), false)?.getPath(), at("kod2/kod").path)
@@ -1082,7 +1090,7 @@ fun appStorageHidden() {
         java.io.File(f.getPath()).writeBytes(new)
     }
     fun now() = files.map { it.readText() }
-    val back = { o: org.json.JSONObject -> com.code.ide.fs.implementation.FsJson.decode(o) { null } as? com.code.ide.fs.implementation.FSFile }
+    val back = { o: org.json.JSONObject -> com.code.ide.files.FsJson.decode(o) { null } as? com.code.ide.files.FSFile }
     fun report(r: com.code.ide.files.Replacement.Report) = listOf(r.done, r.skipped, r.failed)
     broken = "3"
     eq("zamiana: wynik", report(engine().run(files.map { f -> com.code.ide.files.Replacement.Item(f.name, file(f)) { t -> if (f.name == "2") null else t + "!" } })), listOf(listOf("1", "4"), listOf("2"), listOf("3")))
@@ -1103,9 +1111,9 @@ fun appStorageHidden() {
     check("„..” nie jest usuwane", !local.delete(ctx, dir(java.io.File(root, "kod"), "..")) && a.exists())
     check("pamięć aplikacji: bez katalogu głównego, wewnętrznych i spoza", !app.delete(ctx, dir(root)) && !app.delete(ctx, file(tabs)) && !app.delete(ctx, file(keep)))
     // audyt 4.4: dostawca może mieć dwa pliki o tej samej nazwie – karta idzie tylko za swoim
-    val saf = com.code.ide.storage.SafFileSystem("t"); val top = com.code.ide.storage.SafFolder("t", "0", "T", null, null)
-    fun sf(id: String, parent: com.code.ide.storage.SafFolder) = com.code.ide.storage.SafFile("t", id, "a", parent, 0, 0).also { it.fileSystem = saf }
-    fun sd(id: String) = com.code.ide.storage.SafFolder("t", id, "d", top, null)
+    val saf = com.code.ide.files.SafFileSystem("t"); val top = com.code.ide.files.SafFolder("t", "0", "T", null, null)
+    fun sf(id: String, parent: com.code.ide.files.SafFolder) = com.code.ide.files.SafFile("t", id, "a", parent, 0, 0).also { it.fileSystem = saf }
+    fun sd(id: String) = com.code.ide.files.SafFolder("t", id, "d", top, null)
     check("SAF: ten sam identyfikator, nie sama nazwa", saf.covers(sf("1", top), sf("1", top)) && !saf.covers(sf("1", top), sf("2", top))
         && saf.covers(sd("3"), sf("4", sd("3"))) && !saf.covers(sd("3"), sf("4", sd("5"))))
     check("brak pliku", local.missing(ctx, file(at("nie ma"))) && !local.missing(ctx, file(b)))
@@ -1117,7 +1125,7 @@ fun appStorageHidden() {
 
 /** STOR3: czyszczenie pamięci podręcznej – kopie z kart i pobierana aktualizacja zostają. */
 fun appSpaceClear() {
-    val A = com.code.ide.storage.AppSpace
+    val A = com.code.ide.files.AppSpace
     val root = java.nio.file.Files.createTempDirectory("cache").toFile()
     fun mk(p: String, n: Int) = java.io.File(root, p).apply { parentFile.mkdirs(); writeBytes(ByteArray(n)) }
     val open = mk("uri_docs/aa/open.txt", 10); mk("uri_docs/bb/old.txt", 20); mk("share/1/x", 30); mk("update/Code.IDE.apk", 40); mk("t.tmp", 5)
@@ -1134,18 +1142,18 @@ fun appSpaceClear() {
 
 /** REL1: opis wydania Markdown → HTML (escapowanie, bezpieczne linki, kotwice). */
 fun markdown() {
-    val M = com.code.ide.update.Markdown
+    val M = com.code.ide.preview.Markdown
     eq("nagłówek z kotwicą", M.toHtml("## Polski"), "<h2 id=\"polski\">Polski</h2>\n")
     eq("slug jak GitHub", M.slug("Code IDE 2.2.0 “Quill”"), "code-ide-220-quill")
     eq("akapit z łamaniem", M.toHtml("a\nb"), "<p>a b</p>\n")
     eq("lista", M.toHtml("- **A:** x\n- `b`"), "<ul>\n<li><strong>A:</strong> x</li>\n<li><code>b</code></li></ul>\n")
     eq("lista numerowana", M.toHtml("1. a\n2. b"), "<ol>\n<li>a</li>\n<li>b</li></ol>\n")
-    eq("link https", M.inline("[Polski](#polski) · [x](https://a.b/c?d=1&e=2)"),
+    eq("link https", com.code.ide.preview.MarkdownInline.inline("[Polski](#polski) · [x](https://a.b/c?d=1&e=2)"),
         "<a href=\"#polski\">Polski</a> · <a href=\"https://a.b/c?d=1&amp;e=2\">x</a>")
-    eq("link javascript: → tekst", M.inline("[x](javascript:alert(1))"), "x)")
-    eq("HTML escapowany", M.inline("<script>alert('x')</script> & \""), "&lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt; &amp; &quot;")
-    eq("kod bez formatowania", M.inline("`<b>**x**</b>`"), "<code>&lt;b&gt;**x**&lt;/b&gt;</code>")
-    eq("kursywa, nie snake_case", M.inline("*a* b_c_d 2*3"), "<em>a</em> b_c_d 2*3")
+    eq("link javascript: → tekst", com.code.ide.preview.MarkdownInline.inline("[x](javascript:alert(1))"), "x)")
+    eq("HTML escapowany", com.code.ide.preview.MarkdownInline.inline("<script>alert('x')</script> & \""), "&lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt; &amp; &quot;")
+    eq("kod bez formatowania", com.code.ide.preview.MarkdownInline.inline("`<b>**x**</b>`"), "<code>&lt;b&gt;**x**&lt;/b&gt;</code>")
+    eq("kursywa, nie snake_case", com.code.ide.preview.MarkdownInline.inline("*a* b_c_d 2*3"), "<em>a</em> b_c_d 2*3")
     eq("blok kodu", M.toHtml("```\n<a>\n  b\n```\npo"), "<pre><code>&lt;a&gt;\n  b</code></pre>\n<p>po</p>\n")
     eq("cytat i linia", M.toHtml("> a\n> b\n\n---"), "<blockquote><p>a b</p>\n</blockquote>\n<hr>\n")
     eq("plain", M.plain("# T\n\n- **a** [l](#x)\n```\n"), "T\n• a l")
@@ -1160,19 +1168,19 @@ fun markdown() {
 
 fun safNames() {
     // STOR1: jeden wpis na folder w storage.xml
-    val T = com.code.ide.storage.SafTrees; fun E(l: String?, n: String?) = com.code.ide.storage.SafTrees.Entry(l, n)
+    val T = com.code.ide.files.SafTrees; fun E(l: String?, n: String?) = com.code.ide.files.SafTrees.Entry(l, n)
     val a = "content://x/tree/a"; val b = "content://x/tree/b"; val gone = "content://x/tree/gone"
     eq("STOR1: usunięte bez zgody", T.stale(setOf("saf:$a", "saf:$gone", "inne"), setOf(a, b)), listOf("saf:$gone"))
     eq("STOR1: JSON w obie strony", T.decode(T.encode(E("a\"b", "ż"))), E("a\"b", "ż"))
     eq("STOR1: pusty wpis", T.encode(E(null, null)), null)
     eq("STOR1: uszkodzony JSON", T.decode("{"), E(null, null))
-    val clean = com.code.ide.storage.SafTrees::cleanName
+    val clean = com.code.ide.files.SafTrees::cleanName
     eq("null", clean(null), null)
     eq("puste", clean("   "), null)
     eq("przycięcie", clean("  Termux  "), "Termux")
     eq("jedna linia", clean("a\n\tb"), "a b")
     eq("znaki sterujące", clean("a\u0000b"), "a b")
-    val max = com.code.ide.storage.SafTrees.MAX_NAME
+    val max = com.code.ide.files.SafTrees.MAX_NAME
     eq("limit długości", clean("x".repeat(max + 10))?.length, max)
     eq("bez połowy pary zastępczej", clean("x".repeat(max - 1) + "😀"), "x".repeat(max - 1))
 }
@@ -1213,36 +1221,36 @@ fun b64() {
 
 /** M2: document/fs/util (pure logic). */
 fun m2Ports() {
-    val add = com.code.ide.document.Change(3, "", "a")
+    val add = com.code.ide.text.Change(3, "", "a")
     check("Change: ADD", add.getType().name == "ADD")
-    eq("Change: REMOVE", com.code.ide.document.Change(1, "x", "").getType().name, "REMOVE")
-    eq("Change: REPLACE", com.code.ide.document.Change(1, "x", "y").getType().name, "REPLACE")
-    eq("Change: NONE", com.code.ide.document.Change(1, "", "").getType().name, "NONE")
-    val next = com.code.ide.document.Change(4, "", "b")
+    eq("Change: REMOVE", com.code.ide.text.Change(1, "x", "").getType().name, "REMOVE")
+    eq("Change: REPLACE", com.code.ide.text.Change(1, "x", "y").getType().name, "REPLACE")
+    eq("Change: NONE", com.code.ide.text.Change(1, "", "").getType().name, "NONE")
+    val next = com.code.ide.text.Change(4, "", "b")
     check("Change: kolejny znak zgodny", add.compatible(next))
-    check("Change: spacja przerywa", !add.compatible(com.code.ide.document.Change(4, "", " ")))
-    check("Change: przerwa w pozycji", !add.compatible(com.code.ide.document.Change(9, "", "b")))
+    check("Change: spacja przerywa", !add.compatible(com.code.ide.text.Change(4, "", " ")))
+    check("Change: przerwa w pozycji", !add.compatible(com.code.ide.text.Change(9, "", "b")))
     add.add(next); eq("Change: scalone ADD", add.getNewText(), "ab")
-    val del = com.code.ide.document.Change(5, "c", "")
-    val before = com.code.ide.document.Change(4, "b", "")
+    val del = com.code.ide.text.Change(5, "c", "")
+    val before = com.code.ide.text.Change(4, "b", "")
     check("Change: backspace zgodny", del.compatible(before))
     del.add(before); eq("Change: scalone REMOVE", "${del.getStart()}:${del.getOldText()}", "4:bc")
 
-    val utf8 = com.code.ide.document.Encoding.utf8()
+    val utf8 = com.code.ide.text.Encoding.utf8()
     eq("Encoding: domyślnie UTF-8 bez BOM", listOf(utf8.getJavaName(), utf8.getHumanName(), utf8.getBom().name).joinToString(), "UTF8, UTF-8, NONE")
-    eq("Encoding: nazwa z BOM", com.code.ide.document.Encoding("UTF8", "UTF-8", com.code.ide.document.Encoding.BOM.UTF_8).getHumanName(), "UTF-8 (BOM)")
+    eq("Encoding: nazwa z BOM", com.code.ide.text.Encoding("UTF8", "UTF-8", com.code.ide.text.Encoding.BOM.UTF_8).getHumanName(), "UTF-8 (BOM)")
 
-    val undo = java.util.Vector(listOf(com.code.ide.document.Change(0, "", "aaaa"), com.code.ide.document.Change(4, "", "bb")))
-    val redo = java.util.Vector(listOf(com.code.ide.document.Change(0, "cc", "")))
-    val big = java.util.Vector(listOf(1, 50, 2, 60, 3).map { com.code.ide.document.Change(0, "", "x".repeat(it)) })
-    com.code.ide.document.UndoBudget.trim(big, java.util.Vector(), com.code.ide.document.UndoBudget.limit(big, 5))
+    val undo = java.util.Vector(listOf(com.code.ide.text.Change(0, "", "aaaa"), com.code.ide.text.Change(4, "", "bb")))
+    val redo = java.util.Vector(listOf(com.code.ide.text.Change(0, "cc", "")))
+    val big = java.util.Vector(listOf(1, 50, 2, 60, 3).map { com.code.ide.text.Change(0, "", "x".repeat(it)) })
+    com.code.ide.text.UndoBudget.trim(big, java.util.Vector(), com.code.ide.text.UndoBudget.limit(big, 5))
     eq("UndoBudget: dwie największe zmiany poza budżetem", big.map { it.getNewText().length }, listOf(50, 2, 60, 3))
-    com.code.ide.document.UndoBudget.trim(undo, redo, 5)
+    com.code.ide.text.UndoBudget.trim(undo, redo, 5)
     eq("UndoBudget: najstarsze najpierw", "${undo.size}/${redo.size}", "1/1")
-    com.code.ide.document.UndoBudget.trim(undo, redo, -1)
+    com.code.ide.text.UndoBudget.trim(undo, redo, -1)
     eq("UndoBudget: budżet < 0", undo.size + redo.size, 0)
 
-    val F = com.code.ide.util.StringFormatter
+    val F = com.code.ide.ui.AppText
     eq("bajty: -1", F.humanReadableByteCount(-1, true), "")
     eq("bajty: 999 B", F.humanReadableByteCount(999, true), "999 B")
     eq("bajty: SI", F.humanReadableByteCount(1500, true).replace(',', '.'), "1.5 kB")
@@ -1252,36 +1260,31 @@ fun m2Ports() {
     val dir = kotlin.io.path.createTempDirectory("m2").toFile()
     java.io.File(dir, "b.txt").writeText("12345"); java.io.File(dir, "A.txt").writeText("")
     java.io.File(dir, "zz").mkdir(); java.io.File(dir, "Bdir").mkdir()
-    val fs = com.code.ide.fs.implementation.local.LocalFileSystem()
+    val fs = com.code.ide.files.LocalFileSystem()
     val list = dir.listFiles()!!.map {
-        if (it.isDirectory) com.code.ide.fs.implementation.local.LocalFolder(it) else com.code.ide.fs.implementation.local.LocalFile(it)
-    }.toMutableList<com.code.ide.fs.implementation.FSElement>()
+        if (it.isDirectory) com.code.ide.files.LocalFolder(it) else com.code.ide.files.LocalFile(it)
+    }.toMutableList<com.code.ide.files.FSElement>()
     fs.sortFiles(list)
     eq("sortFiles: foldery, potem pliki, bez wielkości liter", list.map { it.getName() }, listOf("Bdir", "zz", "A.txt", "b.txt"))
     eq("LocalFile: rozmiar", list[3].getSize(), "5 B")
-    eq("LocalFolder: nazwa '..'", com.code.ide.fs.implementation.local.LocalFolder(dir, "..").getName(), "..")
-    val f = fs.createFile(com.code.ide.fs.implementation.local.LocalFolder(dir), " n.txt ")!!
+    eq("LocalFolder: nazwa '..'", com.code.ide.files.LocalFolder(dir, "..").getName(), "..")
+    val f = fs.createFile(com.code.ide.files.LocalFolder(dir), " n.txt ")!!
     eq("createFile: nazwa przycięta", f.getName(), "n.txt")
     check("getLocalPath: MD5 hex + .tmp", Regex("[0-9a-f]{32}\\.tmp").matches(fs.getLocalPath(null, f)))
-    check("getLocalPath: zależy od ścieżki", fs.getLocalPath(null, f) != fs.getLocalPath(null, list[2] as com.code.ide.fs.implementation.FSFile))
-    eq("FSException: powód", com.code.ide.fs.exception.FSException("m", com.code.ide.fs.exception.FSException.REASON.AUTH).reason.name, "AUTH")
+    check("getLocalPath: zależy od ścieżki", fs.getLocalPath(null, f) != fs.getLocalPath(null, list[2] as com.code.ide.files.FSFile))
+    eq("FSException: powód", com.code.ide.files.FSException("m", com.code.ide.files.FSException.REASON.AUTH).reason.name, "AUTH")
     dir.deleteRecursively()
 
-    // zadania: kolejność onPre → doInBackground → onPost, anulowanie pomija wynik
-    val log = ArrayList<String>()
-    val direct = java.util.concurrent.Executor { it.run() }
-    com.code.ide.fs.tasks.FsTask.background = direct; com.code.ide.fs.tasks.FsTask.main = direct
-    class T(val id: String) : com.code.ide.fs.tasks.FsTask<String>() {
-        override fun onPreExecute() { log.add("pre$id") }
-        override fun doInBackground(): String { log.add("bg$id"); return "r$id" }
-        override fun onPostExecute(result: String) { log.add(result) }
-    }
-    T("1").execute()
-    eq("FsTask: kolejność", log.joinToString(), "pre1, bg1, r1")
-    val queued = ArrayList<Runnable>()
-    com.code.ide.fs.tasks.FsTask.main = java.util.concurrent.Executor { queued.add(it) }
-    val t2 = T("2"); t2.execute(); t2.cancel(); queued.forEach { it.run() }
-    check("FsTask: anulowane bez onPostExecute", "r2" !in log)
+    // praca w tle: wynik wraca na główny wątek
+    val fe = com.code.ide.files.FilesEngine; val main = ArrayList<Runnable>(); val log = ArrayList<String>()
+    fe.background = java.util.concurrent.Executor { it.run() }; fe.main = java.util.concurrent.Executor { main.add(it) }
+    fe.run("t", { log.add("praca"); 7 }) { log.add("wynik " + it.getOrNull()) }
+    eq("FilesEngine.run: wynik dopiero na głównym wątku", log.joinToString(), "praca")
+    main.forEach { it.run() }
+    eq("FilesEngine.run: wynik", log.joinToString(), "praca, wynik 7")
+    val text = java.io.File.createTempFile("stan", ".json")
+    text.replaceText("nowy")
+    eq("replaceText: treść bez pliku pomocniczego", text.readText() + java.io.File(text.path + ".tmp").exists(), "nowyfalse"); text.delete()
 }
 
 fun documentIo() {
@@ -1301,13 +1304,13 @@ fun documentIo() {
         check("UTF8 nie jest blokowane", !D.isLegacy("UTF8") && !D.isLegacy("UnicodeLittleUnmarked") && !D.isLegacy(null))
         check("Cp1250 blokowane", D.isLegacy("Cp1250"))
     }
-    val B = com.code.ide.document.Encoding.BOM.values()
+    val B = com.code.ide.text.Encoding.BOM.values()
     for (b in B) {
         val bytes = com.code.ide.document.DocumentIo.bomBytes(b) + "ab".toByteArray()
         eq("BOM $b – odczyt zapisanego", com.code.ide.document.DocumentIo.detectBom(bytes.copyOf(4), minOf(4, bytes.size)), b)
     }
-    eq("UTF-32 BE = 00 00 FE FF", com.code.ide.document.DocumentIo.bomBytes(com.code.ide.document.Encoding.BOM.UTF_32_BE).toList(), listOf<Byte>(0, 0, -2, -1))
-    eq("plik 1 bajt bez BOM", com.code.ide.document.DocumentIo.detectBom(byteArrayOf(-2, 0, 0, 0), 1), com.code.ide.document.Encoding.BOM.NONE)
+    eq("UTF-32 BE = 00 00 FE FF", com.code.ide.document.DocumentIo.bomBytes(com.code.ide.text.Encoding.BOM.UTF_32_BE).toList(), listOf<Byte>(0, 0, -2, -1))
+    eq("plik 1 bajt bez BOM", com.code.ide.document.DocumentIo.detectBom(byteArrayOf(-2, 0, 0, 0), 1), com.code.ide.text.Encoding.BOM.NONE)
     for (b in B) {
         val names = com.code.ide.document.DocumentIo.encodingFor(b) ?: continue
         val cs = com.code.ide.document.DocumentIo.charsetName(names[0])
@@ -1317,7 +1320,7 @@ fun documentIo() {
         val back = String(data, bom.size, data.size - bom.size, charset(cs))
         eq("tekst $b w obie strony", back, "zażółć\n")
     }
-    check("kodowanie domyślne obsługiwane", java.nio.charset.Charset.isSupported(com.code.ide.document.DocumentIo.charsetName(com.code.ide.document.Encoding.utf8().getJavaName())))
+    check("kodowanie domyślne obsługiwane", java.nio.charset.Charset.isSupported(com.code.ide.document.DocumentIo.charsetName(com.code.ide.text.Encoding.utf8().getJavaName())))
     for (l in listOf("pl", "ru", "el", "en"))
         check("strona kodowa $l obsługiwana", java.nio.charset.Charset.isSupported(com.code.ide.document.DocumentIo.charsetName(com.code.ide.document.DocumentIo.legacyEncoding(l)[0])))
     val dir = java.nio.file.Files.createTempDirectory("docio").toFile()
@@ -1340,26 +1343,26 @@ fun documentIo() {
 }
 
 fun fsJson() {
-    val J = com.code.ide.fs.implementation.FsJson
-    val local = com.code.ide.fs.implementation.local.LocalFileSystem()
-    val saf = com.code.ide.storage.SafFileSystem("content://t/tree/primary%3AKod")
-    val res: (String) -> com.code.ide.fs.implementation.FileSystem? = { uid -> when (uid) { "LOCAL" -> local; saf.getUID() -> saf; else -> null } }
-    fun view(e: com.code.ide.fs.implementation.FSElement?): String = if (e == null) "null" else listOf(e.javaClass.simpleName, e.getName(), e.getPath(),
-        e.lastModified, e.fileSystem?.getUID(), (e as? com.code.ide.fs.implementation.FSFile)?.localPath,
-        (e as? com.code.ide.fs.implementation.FSFile)?.isDownloaded, e.getSize()).joinToString("|")
-    val lf = com.code.ide.fs.implementation.local.LocalFile(java.io.File("/storage/emulated/0/a b/ż.txt")).apply {
+    val J = com.code.ide.files.FsJson
+    val local = com.code.ide.files.LocalFileSystem()
+    val saf = com.code.ide.files.SafFileSystem("content://t/tree/primary%3AKod")
+    val res: (String) -> com.code.ide.files.FileSystem? = { uid -> when (uid) { "LOCAL" -> local; saf.getUID() -> saf; else -> null } }
+    fun view(e: com.code.ide.files.FSElement?): String = if (e == null) "null" else listOf(e.javaClass.simpleName, e.getName(), e.getPath(),
+        e.lastModified, e.fileSystem?.getUID(), (e as? com.code.ide.files.FSFile)?.localPath,
+        (e as? com.code.ide.files.FSFile)?.isDownloaded, e.getSize()).joinToString("|")
+    val lf = com.code.ide.files.LocalFile(java.io.File("/storage/emulated/0/a b/ż.txt")).apply {
         fileSystem = local; localPath = "/data/x/1.tmp"; isDownloaded = true; lastModified = 1765000000000L }
-    val root = com.code.ide.storage.SafFolder(saf.tree!!, "primary:Kod", "Kod", null, null)
-    val sub = com.code.ide.storage.SafFolder(saf.tree!!, "primary:Kod/src", "src", root, null)
-    val sf = com.code.ide.storage.SafFile(saf.tree!!, "primary:Kod/src/a.kt", "a.kt", sub, 1765000001000L, 2048L).apply { fileSystem = saf; localPath = "/data/x/2.tmp" }
-    val items = listOf(lf, com.code.ide.fs.implementation.local.LocalFolder(java.io.File("/storage/emulated/0"), ".."),
-        com.code.ide.fs.implementation.local.LocalFolder(java.io.File("/storage/emulated/0/Download")), sub.asParentLink(), sf,
-        com.code.ide.storage.SafFile(saf.tree!!, null, "nowy.txt", root, 0L, -1L))
+    val root = com.code.ide.files.SafFolder(saf.tree!!, "primary:Kod", "Kod", null, null)
+    val sub = com.code.ide.files.SafFolder(saf.tree!!, "primary:Kod/src", "src", root, null)
+    val sf = com.code.ide.files.SafFile(saf.tree!!, "primary:Kod/src/a.kt", "a.kt", sub, 1765000001000L, 2048L).apply { fileSystem = saf; localPath = "/data/x/2.tmp" }
+    val items = listOf(lf, com.code.ide.files.LocalFolder(java.io.File("/storage/emulated/0"), ".."),
+        com.code.ide.files.LocalFolder(java.io.File("/storage/emulated/0/Download")), sub.asParentLink(), sf,
+        com.code.ide.files.SafFile(saf.tree!!, null, "nowy.txt", root, 0L, -1L))
     for (e in items) eq("JSON ${e.javaClass.simpleName} ${e.getName()}", view(J.decode(J.encode(e), res)), view(e))
     val back = J.decodeList(J.encodeList(items), res)
     eq("lista JSON", back.map(::view), items.map(::view))
-    eq("ścieżka SAF z rodzicami", (back[4] as com.code.ide.storage.SafFile).parent?.parent?.getName(), "Kod")
-    eq("nieznany typ pominięty", J.encode(com.code.ide.fs.implementation.recent.RecentFolder(1L)), null)
+    eq("ścieżka SAF z rodzicami", (back[4] as com.code.ide.files.SafFile).parent?.parent?.getName(), "Kod")
+    eq("nieznany typ pominięty", J.encode(com.code.ide.files.RecentFolder(1L)), null)
     eq("uszkodzony wpis pominięty", J.decodeList("""{"format":1,"items":[{"t":"local-file"},{"t":"?"},{"t":"local-file","path":"/a"}]}""", res).map { it.getPath() }, listOf("/a"))
     eq("brak JSON", J.decodeList("nie json", res).size, 0)
 }
@@ -1439,20 +1442,20 @@ fun editorKeys() {
 }
 
 fun previewUnmark() {
-    val u = com.code.ide.emmet.BlockSyntax.unmark("<a href=\"qzvxnamexzvq.css\">x</a>", listOf(intArrayOf(23, 24)))
+    val u = com.code.ide.snippets.BlockSyntax.unmark("<a href=\"qzvxnamexzvq.css\">x</a>", listOf(intArrayOf(23, 24)))
     eq("Podgląd: tekst bez znaczników", u.text, "<a href=\"name.css\">x</a>")
     eq("Podgląd: zakres zmiennej", u.vars.map { it.toList() }, listOf(listOf(9, 13)))
     eq("Podgląd: pole przesunięte", u.fields.map { it.toList() }, listOf(listOf(15, 16)))
-    eq("Podgląd: pusta wartość i brak znaczników", com.code.ide.emmet.BlockSyntax.unmark("qzvxxzvq-z", emptyList()).text, "-z")
+    eq("Podgląd: pusta wartość i brak znaczników", com.code.ide.snippets.BlockSyntax.unmark("qzvxxzvq-z", emptyList()).text, "-z")
 }
 
 fun tabsFile() {
     val T = com.code.ide.document.TabsFile
     val dir = java.nio.file.Files.createTempDirectory("tabs").toFile(); val f = java.io.File(dir, "tabs.dat")
-    val fs = com.code.ide.fs.implementation.local.LocalFileSystem()
-    val file = com.code.ide.fs.implementation.local.LocalFile(java.io.File("/sdcard/zażółć.txt")).apply { fileSystem = fs; localPath = "/x/a.tmp"; isDownloaded = true }
-    val utf8 = com.code.ide.document.Encoding.utf8()
-    val d = com.code.ide.document.Document(file, com.code.ide.document.Encoding("UnicodeLittleUnmarked", "UTF-16LE", com.code.ide.document.Encoding.BOM.UTF_16_LE))
+    val fs = com.code.ide.files.LocalFileSystem()
+    val file = com.code.ide.files.LocalFile(java.io.File("/sdcard/zażółć.txt")).apply { fileSystem = fs; localPath = "/x/a.tmp"; isDownloaded = true }
+    val utf8 = com.code.ide.text.Encoding.utf8()
+    val d = com.code.ide.document.Document(file, com.code.ide.text.Encoding("UnicodeLittleUnmarked", "UTF-16LE", com.code.ide.text.Encoding.BOM.UTF_16_LE))
     d.setText("a\u0000😀" + "ż".repeat(50_000) + "\uD83D")   // połówka pary surogatów i tekst dłuższy niż jeden kawałek
     d.replace(0, 1, "bcd"); d.textChanged(0, "", "x"); d.undo(); d.setSelection(2, 5); d.setScrollPosition(7, 90)
     val empty = com.code.ide.document.Document(null, utf8)
@@ -1480,7 +1483,7 @@ fun blockContrast() {
     println("  SW1: #c8bde8 -> #%06x; %s".format(sw and 0xFFFFFF, listOf(0xA8C7FA, 0xB5CCBB, 0xFFB4AB, 0xE0C55B).joinToString { "%06x".format(com.code.ide.ui.AppUi.vivid(it) and 0xFFFFFF) }))
     eq("SW1: kolor jak w ustawieniach (±4 na kanał)", listOf(16, 8, 0).all { Math.abs((sw shr it and 0xFF) - (0x7A6AC2 shr it and 0xFF)) <= 4 }, true)
     com.code.ide.ui.AppUi.vivid(0xFFC6C6C6.toInt()).let { eq("SW1: szary akcent", listOf(it shr 16 and 0xFF, it shr 8 and 0xFF).all { v -> Math.abs(v - (it and 0xFF)) <= 1 }, true) }
-    val H = com.code.ide.emmet.BlockHighlighter
+    val H = com.code.ide.snippets.BlockHighlighter
     val bg = 0xFF1B1B25.toInt(); val accent = 0x40B0B8FF
     eq("Kontrast: czerń/biel", Math.round(H.contrast(0xFF000000.toInt(), 0xFFFFFFFF.toInt())).toInt(), 21)
     eq("Czytelność: ciemny komentarz na polu dostaje jasną barwę", H.readable(0xFF4A4F6B.toInt(), bg, accent), 0xFFFFFFFF.toInt())
@@ -1534,7 +1537,6 @@ fun searchReplace() {
     eq("Szukaj dalej: ^ tylko na początku linii", SR.locate("ab ab\nab", "^ab", 2, false, true, false, false)?.toList(), listOf(6, 8))
     eq("Zmiana: najmniejszy fragment", SR.diffRange("abcXdef", "abcYYdef").toList(), listOf(3, 4, 5))
 }
-
 
 fun editorKeyFeatures() {
     val next = EditorKeyFeatures.nextOccurrence("foo bar foo foo", 0, 3)
@@ -1616,6 +1618,20 @@ private fun noticeQueue() {
 }
 
 /** Bez argumentu wszystkie; z argumentem tylko wymienione (tools/changed.py: zmienione w tej wersji). */
+/** Kierunek zależności: pakiet zna tylko pakiety ze swojej warstwy i z niższych; wyższe dopina CodeProvider. */
+fun layers() {
+    val layers = listOf("util", "ui", "text syntax", "files document", "theme fonts snippets extension tools help preview update", "browser settings editor").map { it.split(' ') }
+    val level = layers.withIndex().flatMap { (i, l) -> l.map { it to i } }.toMap()   // korzeń (CodeActivity) = najwyższa warstwa
+    val root = java.io.File(System.getProperty("syntax.examples"), "../../../android/${com.code.ide.util.Config.VERSION}/patches/kotlin/com/code/ide")
+    val name = Regex("com\\.code\\.ide\\.(?:([a-z]+)\\.)?[A-Za-z]")
+    val dirs = root.listFiles()!!.filter { it.isDirectory }.map { it.name }.toSet()
+    eq("warstwy: każdy pakiet ma swoją", dirs, level.keys)
+    val up = dirs.flatMap { d -> java.io.File(root, d).walk().filter { it.extension == "kt" }.flatMap { f ->
+        f.readLines().filter { l -> !l.startsWith("package") && !l.trimStart().startsWith("*") && !l.trimStart().startsWith("/") && "\"com.code" !in l }
+            .flatMap { name.findAll(it).map { m -> m.groupValues[1] } }.toSet().filter { (level[it] ?: layers.lastIndex) > level.getValue(d) }.map { "$d/${f.name} → ${it.ifEmpty { "korzeń" }}" } } }
+    eq("warstwy: nic nie sięga w górę", up, emptyList<String>())
+}
+
 fun main(args: Array<String>) {
     val all = listOf(
         "ContentPreview" to ::contentPreview, "DataPreview" to ::dataPreview, "MarkdownPreview" to ::markdownPreview,
@@ -1640,7 +1656,7 @@ fun main(args: Array<String>) {
         "Symbols" to ::symbolsNav1, "CustomModes" to ::customModesSyn2, "TagUndo" to ::tagUndo,
         "PathGuard" to ::pathGuard, "Perf1" to ::perf1, "AudE" to ::audE, "Audit310" to ::audit310,
         "RepoExtensions" to ::repoExtensions, "ExtensionCatalog" to ::extensionCatalog, "ExtensionCert" to ::extensionCert,
-        "Texts" to ::texts, "Icons" to ::icons, "NoticeQueue" to ::noticeQueue, "SyntaxExtensions" to ::syntaxExtensions, "CommentModes" to ::commentModes, "Words" to ::words)
+        "Texts" to ::texts, "Icons" to ::icons, "NoticeQueue" to ::noticeQueue, "SyntaxExtensions" to ::syntaxExtensions, "CommentModes" to ::commentModes, "Words" to ::words, "Layers" to ::layers)
     val only = args.firstOrNull()?.split(',')
     val run = all.filter { only == null || it.first in only }
     for ((name, t) in run) {
@@ -1680,7 +1696,7 @@ fun fileKinds() {
         g.end(); tick(); eq("odświeżanie: nic zaległego", loads, 3)
         g.request(); blocked = true; tick(); eq("odświeżanie: dotyk przed upływem zwłoki", loads, 3)
         blocked = false; g.retry(); tick(); eq("odświeżanie: po puszczeniu", loads, 4)
-        fun l(vararg n: String) = n.map { com.code.ide.fs.implementation.local.LocalFile(java.io.File("/x/$it")) }
+        fun l(vararg n: String) = n.map { com.code.ide.files.LocalFile(java.io.File("/x/$it")) }
         val at = com.code.ide.files.RefreshGate.Companion::place
         eq("przewinięcie: nowy plik wyżej", at(l("b", "c", "d"), l("a", "b", "c", "d"), 1), 2)
         eq("przewinięcie: bez zmian", at(l("a", "b"), l("a", "b", "c"), 1), null)
@@ -1710,20 +1726,20 @@ fun fileKinds() {
 }
 
 fun intentOpen() {
-    val J = com.code.ide.fs.implementation.FsJson
-    val fs = com.code.ide.fs.implementation.local.LocalFileSystem()
-    val lf = com.code.ide.fs.implementation.local.LocalFile(java.io.File("/storage/emulated/0/x/a.html")).apply { fileSystem = fs }
-    val back = J.decode(J.encode(lf)) { fs } as? com.code.ide.fs.implementation.FSFile
+    val J = com.code.ide.files.FsJson
+    val fs = com.code.ide.files.LocalFileSystem()
+    val lf = com.code.ide.files.LocalFile(java.io.File("/storage/emulated/0/x/a.html")).apply { fileSystem = fs }
+    val back = J.decode(J.encode(lf)) { fs } as? com.code.ide.files.FSFile
     eq("skrót: plik w JSON", back?.getPath(), "/storage/emulated/0/x/a.html")
 }
 
 fun editCommands() {
-    val L = com.code.ide.textops.LineText
+    val L = com.code.ide.text.LineText
     val E = com.code.ide.editor.EditCommands
     eq("wcięcie bloku", L.indentBlock("a\nb", "\t"), "\ta\n\tb")
     eq("wcięcie bez pustej linii po końcowym \\n", L.indentBlock("a\nb\n", "  "), "  a\n  b\n")
     eq("cofnięcie wcięcia", L.unindentBlock("\ta\n\tb\nc", "\t"), "a\nb\nc")
-    val I = com.code.ide.textops.Indents
+    val I = com.code.ide.text.Indents
     eq("wcięcie z ustawień: 1 spacja", I.unit(true, 1), " ")
     eq("wcięcie z ustawień: 4 spacje", I.unit(true, 4), "    ")
     eq("wcięcie z ustawień: 0 → 1", I.unit(true, 0), " ")
@@ -1741,9 +1757,9 @@ fun editCommands() {
     eq("wklejanie: Markdown i Makefile bez zamiany", listOf("markdown", "MAKEFILE", "text").any { I.converts(it, " ") }, false)
     eq("wklejanie: YAML bez tabulatorów", I.converts("yaml", "\t") to I.converts("yaml", " "), false to true)
     for ((n, u) in listOf("spacje" to "  ", "4 spacje" to "    ", "tab" to "\t")) for (unit in listOf(" ", "\t"))
-        eq("blok ($n) → ${if (unit == " ") "1 spacja" else "tab"}", com.code.ide.emmet.CodeBlocks.render(
-            com.code.ide.emmet.CodeBlocks.tabs("if (\${1:x}) {\n$u\$0\n}", "java", unit), "", unit).text, "if (x) {\n$unit\n}")
-    eq("blok: wcięcie w polu", com.code.ide.emmet.CodeBlocks.render("\${1:a\n\tb}", "", " ").text, "a\n b")
+        eq("blok ($n) → ${if (unit == " ") "1 spacja" else "tab"}", com.code.ide.snippets.CodeBlocks.render(
+            com.code.ide.snippets.CodeBlocks.tabs("if (\${1:x}) {\n$u\$0\n}", "java", unit), "", unit).text, "if (x) {\n$unit\n}")
+    eq("blok: wcięcie w polu", com.code.ide.snippets.CodeBlocks.render("\${1:a\n\tb}", "", " ").text, "a\n b")
     check("JSON: wcięcie z ustawień", com.code.ide.editor.EditorKeyFeatures.formatJson("{\"a\":[1]}", " ") == "{\n \"a\": [\n  1\n ]\n}")
     eq("cofnięcie wcięcia: tylko jeden poziom", L.unindentBlock("\t\ta", "\t"), "\ta")
     eq("początek linii", L.lineStart("ab\ncd", 4), 3)
@@ -1760,7 +1776,7 @@ fun editCommands() {
 }
 
 fun fontSize() {
-    val F = com.code.ide.util.FontUtils
+    val F = com.code.ide.fonts.FontsEngine
     eq("rozmiar dziesiętny", F.sizeSp("14"), 14f)
     eq("rozmiar max 72", F.sizeSp("99"), 72f)
     eq("rozmiar min 4", F.sizeSp("1"), 4f)
@@ -1838,7 +1854,7 @@ fun syntaxPreview() {
 }
 
 fun syntaxPicker() {
-    val P = com.code.ide.editor.SyntaxPicker
+    val P = com.code.ide.syntax.SyntaxPicker
     val c = listOf(".htaccess" to ".htaccess", "c" to "C", "c#" to "C#", "c++" to "C++", "json5" to "JSON5", "typescript" to "TypeScript",
         "assemblyx86" to "Assembly (x86)", "4gl" to "4GL")
     eq("sekcja: litera", P.section("TypeScript"), "T")
@@ -1886,7 +1902,7 @@ fun saveName() {
 }
 
 fun blockSyntax() {
-    val B = com.code.ide.emmet.BlockSyntax
+    val B = com.code.ide.snippets.BlockSyntax
     fun kinds(body: String, vars: List<String> = emptyList()) = B.scan(body, vars).map { it.kind.name }
     eq("pola: $1, ${2}, $0", kinds("a \$1 b \${2} c \$0"), listOf("FIELD", "FIELD", "FINAL"))
     eq("pole z tekstem", kinds("f(\${1:x})"), listOf("OPEN", "CLOSE"))
@@ -1922,14 +1938,14 @@ fun blockSyntax() {
     eq("lint Emmet: niezamknięty [", lint("a[href=\$0", "k", "emmet", "html"), listOf("lint_brackets"))
     eq("lint Emmet: nadmiarowy }", lint("a}", "k", "emmet", "html"), listOf("lint_brackets"))
     // silnik nie wywala się na złych numerach pól (wcześniej NumberFormatException)
-    val r = com.code.ide.emmet.CodeBlocks.render("a \$99999999999 b \${99999999999:x} c \$1", "", "  ")
+    val r = com.code.ide.snippets.CodeBlocks.render("a \$99999999999 b \${99999999999:x} c \$1", "", "  ")
     eq("render: za długi numer dosłownie", r.text, "a \$99999999999 b \${99999999999:x} c ")
     eq("render: dobre pole nadal działa", r.fields.size, 2)
-    eq("bind: za długi numer bez wyjątku", com.code.ide.emmet.CodeBlocks.bind("\$99999999999 <m>", listOf("m"), null), "\$99999999999 \${1:m}")
+    eq("bind: za długi numer bez wyjątku", com.code.ide.snippets.CodeBlocks.bind("\$99999999999 <m>", listOf("m"), null), "\$99999999999 \${1:m}")
 }
 
 fun customFonts() {
-    val F = com.code.ide.util.CustomFonts
+    val F = com.code.ide.fonts.CustomFonts
     fun head(vararg b: Int) = ByteArray(b.size) { b[it].toByte() }
     eq("kind: TrueType", F.kind(head(0, 1, 0, 0)), "ttf")
     eq("kind: true", F.kind("true".toByteArray()), "ttf")
@@ -1950,12 +1966,12 @@ fun codeView() {
     val rnd = java.util.Random(11)
     val parts = listOf("a", "b ", "/*", "*/", "\"", "x\"y", "\n", "\n", "\t", "\n\n")
     fun some(n: Int) = (0 until rnd.nextInt(n)).joinToString("") { parts[rnd.nextInt(parts.size)] }
-    fun dump(i: com.code.ide.compat.LineIndex) = (0 until i.count()).joinToString { "${i.start(it)}/${i.length(it)}/${i.tabs(it)}" } + " " + i.textLength()
-    fun painter(t: CharSequence, i: com.code.ide.compat.LineIndex) = com.code.ide.editor.LineColors(marker, t, i, { if (it == 0) null else it }) { _, _ -> }
+    fun dump(i: com.code.ide.text.LineIndex) = (0 until i.count()).joinToString { "${i.start(it)}/${i.length(it)}/${i.tabs(it)}" } + " " + i.textLength()
+    fun painter(t: CharSequence, i: com.code.ide.text.LineIndex) = com.code.ide.editor.LineColors(marker, t, i, { if (it == 0) null else it }) { _, _ -> }
     var index = ""; var colors = ""; var rows = ""
     repeat(40) { round ->
         val sb = StringBuilder(if (round == 0) "" else (0 until 60).joinToString("") { some(8) })
-        val i = com.code.ide.compat.LineIndex.of(sb); val c = painter(sb, i)
+        val i = com.code.ide.text.LineIndex.of(sb); val c = painter(sb, i)
         val r = com.code.ide.editor.LineRows(i.count()) { 1 + i.length(it) / 3 }
         for (step in 0 until 150) {
             val at = rnd.nextInt(sb.length + 1); val cut = if (rnd.nextInt(3) == 0) rnd.nextInt(minOf(15, sb.length - at + 1)) else 0
@@ -1963,7 +1979,7 @@ fun codeView() {
             sb.replace(at, at + cut, ins)
             val change = i.edit(sb, at, gone, ins)
             c.edited(sb, i, change, at - i.start(change.line.coerceAtMost(i.count() - 1)), cut, ins.length)
-            val ref = com.code.ide.compat.LineIndex.of(sb.toString())
+            val ref = com.code.ide.text.LineIndex.of(sb.toString())
             if (dump(i) != dump(ref)) { index = "runda $round krok $step $at-$cut+[$ins]"; return@repeat }
             r.splice(change.line, change.old, change.new) { 1 + i.length(it) / 3 }
             val all = (0 until i.count()).flatMap { n -> List(1 + i.length(n) / 3) { n } }
@@ -1980,7 +1996,7 @@ fun codeView() {
     eq("CODEVIEW: kolory przyrostowe = policzone od nowa", colors, "")
     // pusta ostatnia linia nie ma wpisu w indeksie: pisanie w niej nie zmienia zakresu na ekranie, więc [show] nie jest wołane drugi raz
     for (before in listOf("", "a\n", "a\n\n")) {
-        val sb = StringBuilder(before); val i = com.code.ide.compat.LineIndex.of(sb); val c = painter(sb, i)
+        val sb = StringBuilder(before); val i = com.code.ide.text.LineIndex.of(sb); val c = painter(sb, i)
         val line = before.count { it == '\n' }
         c.show(0, line); while (c.step()) {}
         for (ch in "\"x\"") { val at = sb.length; sb.append(ch); val e = i.edit(sb, at, "", ch.toString()); c.edited(sb, i, e, at - i.start(e.line), 0, 1); while (c.step()) {} }
@@ -1996,8 +2012,8 @@ fun bufferCore() {
     fun randomText(n: Int) = buildString { repeat(n) { append(alphabet[rnd.nextInt(alphabet.length)]) } }
     // PieceTable vs StringBuilder: losowe wstawienia i usunięcia, także w środku pary surogatów
     val sb = StringBuilder(randomText(300_000))
-    val pt = com.code.ide.compat.PieceTable.of(sb.toString())
-    val lines = com.code.ide.compat.LineIndex.of(sb)
+    val pt = com.code.ide.text.PieceTable.of(sb.toString())
+    val lines = com.code.ide.text.LineIndex.of(sb)
     var ok = true; var linesOk = true; val paste = randomText(70_000)
     for (step in 0 until 400) {
         val start = rnd.nextInt(sb.length + 1)
@@ -2012,7 +2028,7 @@ fun bufferCore() {
             val a = rnd.nextInt(sb.length); val b = minOf(sb.length, a + rnd.nextInt(5000))
             val buf = CharArray(b - a); pt.getChars(a, b, buf, 0)
             ok = ok && String(buf) == sb.substring(a, b) && pt.subSequence(a, b).toString() == sb.substring(a, b) && pt[a] == sb[a]
-            val ref = com.code.ide.compat.LineIndex.of(sb)
+            val ref = com.code.ide.text.LineIndex.of(sb)
             linesOk = linesOk && lines.count() == ref.count() && lines.textLength() == sb.length &&
                 (0 until ref.count() step 97).all { lines.start(it) == ref.start(it) && lines.length(it) == ref.length(it) && lines.tabs(it) == ref.tabs(it) }
         }
@@ -2020,28 +2036,28 @@ fun bufferCore() {
     pt.replace(0, pt.length, paste); check("PieceTable: całość z jednej wstawki bez kopii", pt.toString() === paste && pt.substring(0, paste.length) === paste)
     check("PieceTable = StringBuilder po 400 edycjach (300 Ki znaków)", ok)
     check("LineIndex.edit = LineIndex.of po 400 edycjach", linesOk)
-    val tabbed = com.code.ide.compat.LineIndex.of("\ta\n\t\tb")
+    val tabbed = com.code.ide.text.LineIndex.of("\ta\n\t\tb")
     eq("LineIndex: tabulatory linii", (0..1).map { tabbed.tabs(it) }, listOf(1, 2))
     eq("LineIndex: tabulatory po edycji", tabbed.also { it.edit("\ta\nb\t\n\tc", 3, "\t\tb", "b\t\n\tc") }.let { i -> (0 until i.count()).map { i.tabs(it) } }, listOf(1, 1, 1))
     // krótki tekst: granice linii, koniec pliku, pusty plik; po każdej zmianie wszystkie linie
-    val tiny = StringBuilder(); var ti = com.code.ide.compat.LineIndex.of(""); var bad = ""
-    fun dump(i: com.code.ide.compat.LineIndex) = (0 until i.count()).joinToString { "${i.start(it)}/${i.length(it)}/${i.tabs(it)}" } + " " + i.textLength()
+    val tiny = StringBuilder(); var ti = com.code.ide.text.LineIndex.of(""); var bad = ""
+    fun dump(i: com.code.ide.text.LineIndex) = (0 until i.count()).joinToString { "${i.start(it)}/${i.length(it)}/${i.tabs(it)}" } + " " + i.textLength()
     for (step in 0 until 5000) {
         val at = rnd.nextInt(tiny.length + 1); val cut = if (rnd.nextInt(3) == 0) rnd.nextInt(minOf(12, tiny.length - at + 1)) else 0
         val ins = buildString { repeat(rnd.nextInt(4)) { append("x\n\ty"[rnd.nextInt(4)]) } }
         val was = tiny.toString(); tiny.replace(at, at + cut, ins)
         ti.edit(tiny.toString(), at, was.substring(at, at + cut), ins)
-        if (dump(ti) != dump(com.code.ide.compat.LineIndex.of(tiny.toString()))) { bad = "krok $step: [$was] $at-$cut+[$ins]"; break }
-        if (tiny.length > 60) { tiny.setLength(0); ti = com.code.ide.compat.LineIndex.of("") }
+        if (dump(ti) != dump(com.code.ide.text.LineIndex.of(tiny.toString()))) { bad = "krok $step: [$was] $at-$cut+[$ins]"; break }
+        if (tiny.length > 60) { tiny.setLength(0); ti = com.code.ide.text.LineIndex.of("") }
     }
     eq("LineIndex.edit na granicach linii", bad, "")
-    val idx = com.code.ide.compat.LineIndex.of("a\nbc\n\nd")
+    val idx = com.code.ide.text.LineIndex.of("a\nbc\n\nd")
     eq("LineIndex: linie", idx.count(), 4)
     eq("LineIndex: linia offsetu", (0..7).map { idx.lineForOffset(it) }, listOf(0, 0, 1, 1, 1, 2, 3, 3))
     // TextChars.copy: ta sama treść z PieceTable, SpannableStringBuilder-podobnego GetChars, String i CharSequence
     val src = "0123456789"; val out = CharArray(4)
-    for (cs in listOf<CharSequence>(src, StringBuilder(src), com.code.ide.compat.PieceTable.of(src), java.nio.CharBuffer.wrap(src))) {
-        java.util.Arrays.fill(out, '.'); com.code.ide.compat.TextChars.copy(cs, 3, 6, out, 1)
+    for (cs in listOf<CharSequence>(src, StringBuilder(src), com.code.ide.text.PieceTable.of(src), java.nio.CharBuffer.wrap(src))) {
+        java.util.Arrays.fill(out, '.'); com.code.ide.text.TextChars.copy(cs, 3, 6, out, 1)
         eq("TextChars.copy ${cs.javaClass.simpleName}", String(out), ".345")
     }
     // LargeFileGuard: CR, CRLF i LF → LF, także CRLF rozdzielone na granicy bufora 8192
@@ -2139,8 +2155,8 @@ fun updateInfo() {
 
 /** TAG2: edycja pary tagów = jedna grupa w historii; undo/redo obejmuje oba tagi naraz, zwykłe zmiany po jednej. */
 fun tagUndo() {
-    val UG = com.code.ide.document.UndoGroups
-    fun doc(t: String) = com.code.ide.document.Document(null, com.code.ide.document.Encoding("UTF8", "x")).also { it.setText(t) }
+    val UG = com.code.ide.text.UndoGroups
+    fun doc(t: String) = com.code.ide.document.Document(null, com.code.ide.text.Encoding("UTF8", "x")).also { it.setText(t) }
     doc("").let { d -> val was = d.textVersion(); d.setText("plik"); check("dokument: nowa treść ma inną wersję", d.textVersion() != was) }
     val d = doc("<div></div>")
     val sb = StringBuilder("<div></div>")
@@ -2199,24 +2215,24 @@ fun predictContext() {
         val ctx = uf.allocateInstance(android.content.ContextWrapper::class.java) as android.content.Context
         val before = MP.getMode("html")
         MP.addMode(com.code.ide.syntax.Mode("html").apply { init(); setTokenMarker(com.code.ide.syntax.TokenMarker()) })
-        val d = com.code.ide.document.Document(null, com.code.ide.document.Encoding("UTF8", "x"))
+        val d = com.code.ide.document.Document(null, com.code.ide.text.Encoding("UTF8", "x"))
         fun mode(t: String): String? { d.setText(t); d.tokenMarker(ctx); return d.javaClass.getDeclaredField("mMode").apply { isAccessible = true }.get(d)?.toString() }
         val page = "<!DOCTYPE html>\n<html lang=\"en\">\n<head><title>x</title></head>\n<body></body>\n</html>"
         eq("Document: ! → HTML → cofnięte", listOf("!", page, "!", page, page.dropLast(8), "").map(::mode), listOf(null, "html", null, "html", "html", null))
         if (before != null) MP.addMode(before) else MP.removeMode("html")
     }
     run {   // SYN2f: pusta karta użyta ponownie dla otwieranego pliku – stan zgadywania nie może przejść na plik
-        val d = com.code.ide.document.Document(null, com.code.ide.document.Encoding("UTF8", "x"))
+        val d = com.code.ide.document.Document(null, com.code.ide.text.Encoding("UTF8", "x"))
         fun fld(n: String) = d.javaClass.getDeclaredField(n).apply { isAccessible = true }
         fld("predictedAt").set(d, 40); fld("autoGen").set(d, 3)
-        d.setFile(com.code.ide.fs.implementation.local.LocalFile(java.io.File("/storage/emulated/0/x/.env")))
+        d.setFile(com.code.ide.files.LocalFile(java.io.File("/storage/emulated/0/x/.env")))
         eq("SYN2f: nowy plik → zgadywanie od nowa", fld("predictedAt").get(d), -1)
         eq("SYN2f: nowy plik → bez generacji auto", fld("autoGen").get(d), -1)
         fld("forcedMode").set(d, "html"); fld("predictedAt").set(d, 5)
-        d.setFile(com.code.ide.fs.implementation.local.LocalFile(java.io.File("/storage/emulated/0/x/a.html")))
+        d.setFile(com.code.ide.files.LocalFile(java.io.File("/storage/emulated/0/x/a.html")))
         eq("SYN2f: „Zapisz jako” zachowuje ręczny wybór", fld("forcedMode").get(d), "html")
         eq("SYN2f: ręczny wybór – stan bez zmian", fld("predictedAt").get(d), 5)
-        d.setFile(com.code.ide.fs.implementation.local.LocalFile(java.io.File("/storage/emulated/0/y/a.html")))
+        d.setFile(com.code.ide.files.LocalFile(java.io.File("/storage/emulated/0/y/a.html")))
         eq("SYN2f: ta sama nazwa – bez resetu", fld("predictedAt").get(d), 5)
         d.resetSyntax(true)
         eq("SYN2f/SYN2e: resetSyntax(true) czyści ręczny wybór", fld("forcedMode").get(d), null)
@@ -2276,10 +2292,9 @@ fun predictContext() {
     eq("Predict: tylko pierwsze 4 KB", P.guess(big), null)
 }
 
-
 /** NAV1: symbole z wyrażeń per tryb (kolejność w pliku, jedna linia = jeden symbol, komentarze pominięte). */
 fun symbolsNav1() {
-    val S = com.code.ide.textops.Symbols
+    val S = com.code.ide.text.Symbols
     fun names(mode: String, text: String) = S.find(mode, text).map { "${it.kind}:${it.name}" }
     eq("Symbols kotlin", names("kotlin", "package a\n\nclass Foo {\n    fun bar(x: Int) = x\n    companion object { }\n}\n// fun hidden()\nfun top() {}\nobject Single\ninterface Api\ntypealias Id = String\n"),
         listOf("class:Foo", "fun:bar", "object:Companion", "fun:top", "object:Single", "interface:Api", "typealias:Id"))
@@ -2451,7 +2466,7 @@ fun audE() {
     check("AUD-E: (a+)+b odrzucone (ReDoS)", C.validate(mode("(a+)+b")).errors.any { "slow" in it })
     check("AUD-E: (\\w+\\s?)+$ odrzucone", C.validate(mode("(\\w+\\s?)+$")).errors.any { "slow" in it })
     run {   // FIX4: ścieżki-kandydaci z URI obcego dostawcy (weryfikowane treścią na urządzeniu)
-        val g = com.code.ide.storage.UriBridge::guessPaths
+        val g = com.code.ide.files.UriBridge::guessPaths
         val ext = "/storage/emulated/0"
         check("FIX4: Files od Google (file:/// w ścieżce)", "/storage/emulated/0/a/x.txt" in g("/1/file:///storage/emulated/0/a/x.txt", ext))
         check("FIX4: FileProvider root/storage", g("/root/storage/emulated/0/x.txt", ext).first() == "/storage/emulated/0/x.txt")
@@ -2494,7 +2509,7 @@ fun audE() {
     }
     // Chars.Reader: wyszukiwanie przez granicę bloku 8192 w obie strony
     val text = "x".repeat(8190) + "<script>" + "y".repeat(9000) + "</SCRIPT>" + "z".repeat(100)
-    val r = com.code.ide.compat.Chars.Reader(StringBuilder(text))
+    val r = com.code.ide.text.Chars.Reader(StringBuilder(text))
     eq("Reader.indexOf przez granicę bloku", r.indexOf("<script>", 0), text.indexOf("<script>"))
     eq("Reader.lastIndexOf bez rozróżniania wielkości", r.lastIndexOf("</script", text.length, ignoreCase = true), text.lowercase().lastIndexOf("</script"))
     eq("Reader.lastIndexOf do pozycji", r.lastIndexOf("<script", 8195, ignoreCase = true), -1)
@@ -2505,22 +2520,22 @@ fun audE() {
     eq("nextOccurrence bez toString", com.code.ide.editor.EditorKeyFeatures.nextOccurrence(StringBuilder("foo " + "x".repeat(9000) + " foo"), 0, 3)?.toList(), listOf(9005, 9008))
     eq("audyt 2.3.0: tryb w UTF-16 odrzucony (filtr encji)", C.validate("<MODE><RULES/></MODE>".toByteArray(Charsets.UTF_16)).errors, listOf("xml: UTF-8"))
     // IMPORT1: odczyt z limitem we wspólnej FileTransferActivity
-    val FT = com.code.ide.storage.FileTransferActivity
+    val FT = com.code.ide.files.FileTransferActivity
     eq("IMPORT1: bit CREATE nie koliduje z kodami żądań", listOf(0x7e01, 0x7e02, 0x7e03, 0x7e04, 1, 2).all { it < FT.CREATE }, true)
-    eq("Symbols: anulowane przed pierwszą regułą", com.code.ide.textops.Symbols.find("java", "class A {}\nclass B {}") { true }.size, 0)
+    eq("Symbols: anulowane przed pierwszą regułą", com.code.ide.text.Symbols.find("java", "class A {}\nclass B {}") { true }.size, 0)
 }
 
 /** Audyt 3.1.0: poprawki bez zależności od Androida. */
 fun audit310() {
-    val I = com.code.ide.textops.Indents
+    val I = com.code.ide.text.Indents
     eq("wcięcie bloku: Makefile zawsze tabulator", I.unitFor("Makefile", "  "), "\t")
     eq("wcięcie bloku: YAML bez tabulatora", listOf(I.unitFor("yaml", "\t"), I.unitFor("yaml", " "), I.unitFor("java", "\t")), listOf("  ", " ", "\t"))
     eq("wklejanie: wyrównanie co 7 spacji to nie poziomy", I.convert("SELECT a,\n       b,\n       c\nFROM t", " "), "SELECT a,\n       b,\n       c\nFROM t")
 
-    fun add(at: Int, s: String, g: Long = 0) = com.code.ide.document.Change(at, "", s).apply { setGroup(g) }
+    fun add(at: Int, s: String, g: Long = 0) = com.code.ide.text.Change(at, "", s).apply { setGroup(g) }
     check("cofanie: kolejne litery razem", add(0, "a").compatible(add(1, "b")))
     check("cofanie: różne grupy osobno", !add(0, "a", 1).compatible(add(1, "b", 2)))
-    fun del(at: Int, s: String, g: Long) = com.code.ide.document.Change(at, s, "").apply { setGroup(g) }
+    fun del(at: Int, s: String, g: Long) = com.code.ide.text.Change(at, s, "").apply { setGroup(g) }
     check("cofanie: usuwanie z różnych grup osobno", !del(1, "b", 1).compatible(del(0, "a", 2)))
 
     val C = com.code.ide.syntax.CustomModes
@@ -2529,7 +2544,7 @@ fun audit310() {
     check("END REGEXP: (a+)+b odrzucone", span("(a+)+b").errors.any { "slow" in it })
     check("END REGEXP: odwołanie \$1 przyjęte", span("\\s*\$1").ok)
 
-    val M = com.code.ide.update.Markdown
+    val M = com.code.ide.preview.Markdown
     val t0 = System.nanoTime()
     val wide = M.toHtml("|" + "a|".repeat(64) + "\n|" + "-|".repeat(64) + "\n" + "|x|\n".repeat(50_000))
     check("Markdown: 50 tys. krótkich wierszy tabeli bez milionów pustych komórek", wide.length < 20_000_000) { wide.length.toString() }
@@ -2552,12 +2567,12 @@ fun audit310() {
 
 /** 4.2: słowa z kart, słowa kluczowe składni (także osadzonej) i kolejność podpowiedzi. */
 fun words() {
-    val W = com.code.ide.editor.Words
-    fun find(t: String, others: List<String> = emptyList(), kw: com.code.ide.syntax.KeywordMap? = null, dash: Boolean = false): com.code.ide.editor.Words.Found {
+    val W = com.code.ide.syntax.Words
+    fun find(t: String, others: List<String> = emptyList(), kw: com.code.ide.syntax.KeywordMap? = null, dash: Boolean = false): com.code.ide.syntax.Words.Found {
         val c = t.indexOf('|'); val s = t.removeRange(c, c + 1)
         return W.find(s, W.start(s, c, dash), c, dash, s, others.map { W.collect(it, dash) }, kw)
     }
-    fun names(f: com.code.ide.editor.Words.Found) = f.items.map { it.word }
+    fun names(f: com.code.ide.syntax.Words.Found) = f.items.map { it.word }
     eq("słowa: najbliższe najpierw, bez pisanego i bez powtórzeń", names(find("counterFar x x x x counter count co| cost counter")), listOf("cost", "count", "counter", "counterFar"))
     eq("słowa: zgodna wielkość liter przed inną", names(find("Main main_b Ma ma|")), listOf("main_b", "Main"))
     eq("słowa: inne karty po bieżącej", names(find("alpha al|", listOf("alone alpha also", "alto"))), listOf("alpha", "alone", "also", "alto"))

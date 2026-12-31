@@ -89,6 +89,8 @@ object Notice {
     private var front: Activity? = null
     private var app: Context? = null
     private val queue = NoticeQueue()
+    /** Widok, nad którym staje komunikat (null = dół okna); ustawia start procesu (CodeProvider). */
+    @Volatile var anchor: (Activity) -> View? = { null }
     private var shown: Shown? = null
     /** Poprzednia karta jeszcze się chowa. */
     private var hiding = false
@@ -177,7 +179,7 @@ object Notice {
         fill(view, m)
         root.addView(view, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { setMargins(dp(16), dp(8), dp(16), dp(8)) })
         view.alpha = 0f   // do pierwszego układu, od niego wysuwanie
-        shown = Shown(root, view, { com.code.ide.editor.EditorProblems.bottom(a) }, dp(8), if (queue.resumed) 0f else 1f).also(root.viewTreeObserver::addOnGlobalLayoutListener)
+        shown = Shown(root, view, { anchor(a) }, dp(8), if (queue.resumed) 0f else 1f).also(root.viewTreeObserver::addOnGlobalLayoutListener)
         schedule()
     }
 

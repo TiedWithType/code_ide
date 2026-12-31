@@ -1,15 +1,12 @@
 package com.code.ide.editor
 
 import com.code.ide.CodeActivity
-
 import com.code.ide.document.Document
+import com.code.ide.document.TabsFile
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Dialogs
 import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
-import com.code.ide.editor.EditorAssist
-import com.code.ide.emmet.EmmetBridge
-import com.code.ide.document.RecoveryTicker
-import com.code.ide.document.TabsFile
 
 /**
  * Stan aktywności: karty między uruchomieniami, punkt odzyskiwania, wyjście.
@@ -39,12 +36,12 @@ object EditorState {
     @JvmStatic fun exit(a: CodeActivity) {
         val changed = a.openDocuments.any { (it as Document).changed() }
         if (!changed) return close(a)
-        AppUi.confirm(a, AppUi.text(a, "exit_really"), AppUi.text(a, "exit_really_msg"), AppUi.text(a, "exit")) { close(a) }
+        Dialogs.confirm(a, AppUi.text(a, "exit_really"), AppUi.text(a, "exit_really_msg"), AppUi.text(a, "exit")) { close(a) }
     }
 
     private fun close(a: CodeActivity) {
         com.code.ide.tools.BunRun.current?.stop()
-        com.code.ide.tools.CodeEngine.stop()
+        com.code.ide.editor.CodeEngine.stop()
         FileActions.saveState(a)
         a.finish()
     }
@@ -58,7 +55,7 @@ object EditorState {
         EditorAssist.start(a, a.textEditor)
         a.problems.resume()
         a.textEditor.scripts.reset()
-        com.code.ide.files.ResultsActivity.deliver(a)
+        com.code.ide.browser.ResultsActivity.deliver(a)
         // powrót z Ustawień po imporcie/usunięciu trybu własnego: karta z trybem dobranym automatycznie koloruje się od nowa
         val gen = com.code.ide.syntax.ModeProvider.instance.generation
         if (seenGen != -1 && seenGen != gen) a.syntaxHighlight()
@@ -70,13 +67,13 @@ object EditorState {
     /** onPause/onDestroy: zatrzymanie zadań w tle i zapis stanu. */
     @JvmStatic fun pause(a: CodeActivity) {
         EditorAssist.stop(a)
-        com.code.ide.tools.CodeEngine.rest()
+        com.code.ide.editor.CodeEngine.rest()
         a.problems.stop()
         RecoveryTicker.stop(a)
         EmmetBridge.cancel(a)
         FileActions.saveState(a)
         // STOR3: czyszczenie pamięci podręcznej nie usuwa kopii plików otwartych w kartach
-        com.code.ide.storage.AppSpace.openFiles = a.openDocuments.flatMap { d ->
+        com.code.ide.files.AppSpace.openFiles = a.openDocuments.flatMap { d ->
             listOfNotNull((d as? Document)?.getFile()?.getPath(), (d as? Document)?.getFile()?.localPath)
         }.toSet()
     }

@@ -1,9 +1,10 @@
 // Przycisk „Podgląd”: rodzaj dokumentu, obrazy z folderu, strona SVG; usuwanie grupy z wpisami. Uruchamianie: run_host_tests.sh (wołane z HostTests.main).
-package com.code.ide.compat
+package com.code.ide.test
 
-import com.code.ide.emmet.SnippetData
 import com.code.ide.preview.ContentPreview
 import com.code.ide.preview.ContentPreview.Kind
+import com.code.ide.snippets.SnippetData
+import com.code.ide.text.text
 import java.io.File
 import java.nio.file.Files
 

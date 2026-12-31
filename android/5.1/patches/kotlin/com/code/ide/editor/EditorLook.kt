@@ -1,14 +1,16 @@
 package com.code.ide.editor
 
-import com.code.ide.CodeActivity
-
 import android.app.AlertDialog
 import android.text.InputType.*
+import com.code.ide.CodeActivity
 import com.code.ide.document.Document
+import com.code.ide.fonts.FontsEngine
+import com.code.ide.fonts.GoogleFonts
+import com.code.ide.syntax.SyntaxPicker
 import com.code.ide.theme.Theme
-import com.code.ide.util.FontUtils
-import com.code.ide.util.GoogleFonts
+import com.code.ide.theme.ThemeEngine
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Dialogs
 import com.code.ide.ui.Ui
 import com.code.ide.util.Prefs
 
@@ -24,7 +26,7 @@ object EditorLook {
 
     /** Wybrany motyw na tło, tekst, numery linii i kolor nawiasów; zwraca go do pola currentTheme. */
     @JvmStatic fun theme(a: CodeActivity): Theme {
-        val t = Theme.current(a.applicationContext)
+        val t = ThemeEngine.current(a.applicationContext)
         val bg = t.getBackground()
         val fg = t.getDefaultStyle().getForeground()
         a.editorOuterLayout.setBackgroundColor(bg)
@@ -43,12 +45,12 @@ object EditorLook {
         a.textEditor.inputType = if (p.getBoolean("spellCheck", false)) SPELL else PLAIN
         val app = a.applicationContext
         val again = { if (!a.isFinishing && !a.isDestroyed) spellAndFont(a) }
-        val selected = FontUtils.selected(app)
-        val editorFont = FontUtils.getTypeface(app, selected)
+        val selected = FontsEngine.selected(app)
+        val editorFont = FontsEngine.getTypeface(app, selected)
         // czcionka motywu: pierwsza dostępna z listy fonts; brak – czcionka edytora
-        val tf = (a.currentTheme as? Theme)?.let { FontUtils.themeTypeface(app, it.getFonts()) { again() } }
+        val tf = (a.currentTheme as? Theme)?.let { FontsEngine.themeTypeface(app, it.getFonts()) { again() } }
             // wybrana czcionka Google bez pliku (rozszerzenie wróciło po usunięciu, wcześniej brak sieci): pobranie, raz na proces
-            ?: editorFont.also { FontUtils.spec(app, selected)?.let { s -> GoogleFonts.requestAny(app, listOf(s)) { again() } } }
+            ?: editorFont.also { FontsEngine.spec(app, selected)?.let { s -> GoogleFonts.requestAny(app, listOf(s)) { again() } } }
         if (tf != a.textEditor.typeface) a.textEditor.typeface = tf
     }
 
@@ -68,7 +70,7 @@ object EditorLook {
             val ext = d.getExtension() ?: return@show apply()
             val msg = s("syntax_always_open")
                 .replace("\$extension\$", ext).replace("\$language\$", label)
-            AppUi.show(AlertDialog.Builder(a).setTitle(s("syntax_save")).setMessage(msg)
+            Dialogs.show(AlertDialog.Builder(a).setTitle(s("syntax_save")).setMessage(msg)
                 .setPositiveButton(s("generic_yes")) { _, _ ->
                     val e = Prefs.of(a.applicationContext).edit()
                     if (type == null) e.remove("syntax.$ext") else e.putString("syntax.$ext", type)

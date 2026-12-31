@@ -28,11 +28,11 @@ else
   rm -rf "$(dirname "$C")"; mkdir -p "$C"; cp -r "$W/kt" "$C/"
 fi
 "$KOTLINC" -jvm-target 11 -nowarn -Xfriend-paths="$W/kt" -cp "$W/kt:$JSON_JAR:$ANDROID_JAR" -d "$W/t" "$HERE"/*.kt 2>&1 | grep -v '^warning' || true
-[ -s "$W/t/com/code/ide/compat/HostTestsKt.class" ] || { echo "BŁĄD: kompilacja testów" >&2; exit 1; }
+[ -s "$W/t/com/code/ide/test/HostTestsKt.class" ] || { echo "BŁĄD: kompilacja testów" >&2; exit 1; }
 wait "$MODES" || { echo "apply.py: błąd kompilacji trybów" >&2; exit 1; }
 # org.json z JSON_JAR przed android.jar (w android.jar są tylko zaślepki)
 run() {
-java -Dfile.encoding=UTF-8 -Dicons.bin="$W/icons.bin" -Dmodes.bin="$W/modes-bin" -Dmodes.pack="$W/modes.pack" -Dmodes.py="$W/modes-py" -Dmodes.xml="$W/modes-min" -Demmet.build="$HERE/../../emmet/build.mjs" -Dsyntax.examples="$HERE/../../../assets/syntax/examples" -cp "$W/t:$W/kt:$JSON_JAR:$KOTLIN_STDLIB:$ANDROID_JAR" com.code.ide.compat.HostTestsKt "$1"
+java -Dfile.encoding=UTF-8 -Dicons.bin="$W/icons.bin" -Dmodes.bin="$W/modes-bin" -Dmodes.pack="$W/modes.pack" -Dmodes.py="$W/modes-py" -Dmodes.xml="$W/modes-min" -Demmet.build="$HERE/../../emmet/build.mjs" -Dsyntax.examples="$HERE/../../../assets/syntax/examples" -cp "$W/t:$W/kt:$JSON_JAR:$KOTLIN_STDLIB:$ANDROID_JAR" com.code.ide.test.HostTestsKt "$1"
 }
 # testy są niezależne (własne katalogi tymczasowe): na tylu JVM naraz, ile jest rdzeni (najwyżej 4); wynik każdej części osobno
 N=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1); [ "$N" -le 4 ] || N=4; I=0; PIDS=

@@ -1,25 +1,23 @@
 package com.code.ide.editor
 
-import com.code.ide.ui.Notice
-import com.code.ide.CodeActivity
-
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
+import android.view.View
 import android.widget.ImageView
 import android.widget.ListView
 import android.widget.ProgressBar
 import android.widget.TextView
-import android.view.View
-import com.code.ide.files.LeftDrawerManager
-import com.code.ide.storage.FileSystemChooser
-import com.code.ide.storage.FileSystems
-import com.code.ide.fs.implementation.FileSystem
-import com.code.ide.fs.implementation.local.LocalFileSystem
-import com.code.ide.fs.tasks.InitializationTask
-import com.code.ide.fs.tasks.listeners.InitializationListener
+import com.code.ide.CodeActivity
+import com.code.ide.browser.LeftDrawerManager
+import com.code.ide.files.FileSystem
+import com.code.ide.files.FileSystemChooser
+import com.code.ide.files.FilesEngine
+import com.code.ide.files.LocalFileSystem
+import com.code.ide.files.StorageAccess
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Icons
+import com.code.ide.ui.Notice
 import com.code.ide.ui.SideDrawer
 
 /**
@@ -52,7 +50,7 @@ object EditorDrawer {
         })
         source.compoundDrawableTintList = AppUi.tint(a)
         fun show(fs: FileSystem) {
-            source.text = FileSystems.label(a, fs)
+            source.text = FilesEngine.label(a, fs)
             source.setCompoundDrawablesRelativeWithIntrinsicBounds(Icons.get(a, fs.getIcon()), null, Icons.get(a, "expand"), null)
         }
         val local = LocalFileSystem()
@@ -68,29 +66,23 @@ object EditorDrawer {
     }
 
     /** Wybór systemu plików: najpierw inicjalizacja (logowanie, uprawnienia); WAIT → ponowienie po powrocie. */
-    private class Open(val a: CodeActivity, val manager: LeftDrawerManager, val fs: FileSystem) : CodeActivity.Action {
+    private class Open(val a: CodeActivity, val manager: LeftDrawerManager, val fs: FileSystem) : StorageAccess.Waiting {
         override fun execute() {
             manager.clearFiles()
             if (fs.isInitialized(a)) return manager.setFileSystem(fs)
-            InitializationTask(a, fs, true, object : InitializationListener {
-                override fun initializationResult(result: FileSystem.INIT) {
-                    when (result) {
-                        FileSystem.INIT.SUCCESS -> execute()
-                        FileSystem.INIT.WAIT -> a.mWaitingAction = this@Open
-                        FileSystem.INIT.FAILED -> Notice.show(a, AppUi.text(a, "error_connecting"))
-                    }
+            FilesEngine.initialize(a, fs) {
+                when (it) {
+                    FileSystem.INIT.SUCCESS -> execute()
+                    FileSystem.INIT.WAIT -> a.mWaitingAction = this
+                    FileSystem.INIT.FAILED -> Notice.show(a, AppUi.text(a, "error_connecting"))
                 }
-            }).execute()
+            }
         }
     }
 
-    /** Postęp pobierania/zapisu (wątek tła → wątek UI); [done] z [total]. */
-    @JvmStatic fun progress(a: CodeActivity, visible: Boolean, done: Int, total: Int) {
+    /** Pasek pracy nad dużym plikiem (z dowolnego wątku). */
+    @JvmStatic fun progress(a: CodeActivity, visible: Boolean) {
         val bar: ProgressBar = a.mProgress
-        bar.handler?.post {
-            bar.max = total
-            bar.progress = done
-            bar.visibility = if (visible) View.VISIBLE else View.GONE
-        }
+        bar.handler?.post { bar.visibility = if (visible) View.VISIBLE else View.GONE }
     }
 }

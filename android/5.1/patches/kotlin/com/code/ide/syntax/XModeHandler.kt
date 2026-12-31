@@ -1,13 +1,13 @@
 package com.code.ide.syntax
 
 import android.content.Context
-import org.xml.sax.Attributes
-import org.xml.sax.InputSource
-import org.xml.sax.helpers.DefaultHandler
 import java.util.Hashtable
 import java.util.Stack
 import java.util.regex.Pattern
 import java.util.regex.PatternSyntaxException
+import org.xml.sax.Attributes
+import org.xml.sax.InputSource
+import org.xml.sax.helpers.DefaultHandler
 
 /** Błąd [XModeHandler.error]: tryb z DELEGATE nie jest zainstalowany (np. Python w HTML bez Base Syntax). */
 internal const val MODE_MISSING = "mode-missing"

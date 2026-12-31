@@ -1,5 +1,8 @@
 package com.code.ide.preview
 
+import android.content.Context
+import com.code.ide.document.Document
+
 /**
  * Podgląd treści (przycisk „Podgląd”): rodzaj dokumentu wynika kolejno z wymuszonej składni, rozszerzenia i treści
  * (tryb zgadnięty przez PredictContext). Inny rodzaj = brak podglądu.
@@ -18,6 +21,9 @@ object ContentPreview {
 
     private val IMAGES = mapOf("png" to "image/png", "jpg" to "image/jpeg", "jpeg" to "image/jpeg", "gif" to "image/gif", "webp" to "image/webp",
         "bmp" to "image/bmp", "ico" to "image/x-icon", "avif" to "image/avif", "svg" to "image/svg+xml")
+
+    /** Rodzaj podglądu karty (wymuszona składnia → rozszerzenie → treść) albo null. */
+    fun kind(d: Document, context: Context): Kind? = kind(d.getSyntaxName(context), d.syntaxForced(context), d.getExtension()) { d.getTextSequence() }
 
     /** [mode] – bieżący tryb składni, [forced] – wybrany przez użytkownika (lista składni albo „zawsze otwieraj”); [text] czytany tylko dla XML. */
     fun kind(mode: String?, forced: Boolean, ext: String?, text: () -> CharSequence): Kind? {

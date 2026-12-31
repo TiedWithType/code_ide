@@ -4,14 +4,14 @@ import com.code.ide.syntax.CompiledXml
 import com.code.ide.syntax.CustomModes
 import com.code.ide.syntax.ModePack
 import com.code.ide.util.Config
-import org.json.JSONArray
-import org.json.JSONObject
 import java.io.DataInputStream
 import java.io.InputStream
 import java.net.URI
 import java.net.URISyntaxException
 import java.util.Locale
 import java.util.zip.InflaterInputStream
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * Spis rozszerzeń repozytorium: `extensions/files.json` = `{"name", "description", "signature", "serial", "extensions": [{"name", "author", "version", "description",

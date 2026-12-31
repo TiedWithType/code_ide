@@ -10,16 +10,18 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.RadioButton
 import android.widget.TextView
-import com.code.ide.emmet.EmmetSnippets
-import com.code.ide.storage.FileTransferActivity
+import com.code.ide.files.FileTransferActivity
+import com.code.ide.fonts.GoogleFonts
+import com.code.ide.snippets.SnippetsEngine
 import com.code.ide.tools.Programs
 import com.code.ide.tools.ToolViews
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Buttons
+import com.code.ide.ui.Dialogs
 import com.code.ide.ui.Icons
 import com.code.ide.ui.ListRows
 import com.code.ide.ui.Ui
 import com.code.ide.update.Updater
-import com.code.ide.util.GoogleFonts
 import com.code.ide.util.Prefs
 
 /**
@@ -43,7 +45,7 @@ abstract class ExtensionInstallActivity : FileTransferActivity(), InstallSession
         val arrow = ImageView(this).apply { setImageDrawable(Icons.get(context, "expand")); imageTintList = AppUi.tint(context) }
         lateinit var anchor: View
         anchor = row(icon, t(title, name(current)), null, arrow) {
-            AppUi.dropdown(anchor, options.map { o -> AppUi.Choice(name(o), chosen = o == current) { pick(o) } })
+            Dialogs.dropdown(anchor, options.map { o -> Dialogs.Choice(name(o), chosen = o == current) { pick(o) } })
         }.view
     }
 
@@ -129,10 +131,10 @@ abstract class ExtensionInstallActivity : FileTransferActivity(), InstallSession
             orientation = LinearLayout.VERTICAL; setPadding(dp(24), dp(12), dp(24), dp(8))
             addView(ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
                 isIndeterminate = true
-                indeterminateTintList = android.content.res.ColorStateList.valueOf(AppUi.dialogColors(context)[4])
+                indeterminateTintList = android.content.res.ColorStateList.valueOf(Dialogs.dialogColors(context)[4])
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
-        ask(AppUi.title(AlertDialog.Builder(this), t("catalog_downloading", j.label)).setView(box)
+        ask(Dialogs.title(AlertDialog.Builder(this), t("catalog_downloading", j.label)).setView(box)
             .setNegativeButton(android.R.string.cancel) { d, _ -> d.cancel() }
             .setOnCancelListener { cancelInstall() })
         dialog?.setCanceledOnTouchOutside(false)
@@ -144,7 +146,7 @@ abstract class ExtensionInstallActivity : FileTransferActivity(), InstallSession
         val session = InstallSession
         val load = session.loading; val fetch = session.fetching
         when {
-            session.error != null -> ask(AppUi.title(AlertDialog.Builder(this), t("extension_err_title")).setMessage(session.takeError()).setPositiveButton(android.R.string.ok, null))
+            session.error != null -> ask(Dialogs.title(AlertDialog.Builder(this), t("extension_err_title")).setMessage(session.takeError()).setPositiveButton(android.R.string.ok, null))
             session.job != null -> session.job?.takeIf { it.label != null }?.let(::showJob)
             load != null -> if (load.problem == null) showLoad(load) else confirmLoad(load)
             fetch != null -> if (fetch.finished) confirmMissing(fetch) else showFetch(fetch)
@@ -182,13 +184,13 @@ abstract class ExtensionInstallActivity : FileTransferActivity(), InstallSession
             }
             if (s.edited) {
                 addView(ListRows.gap(context))
-                val keep = AppUi.switch(context).apply { isChecked = session.keepEdits; setOnCheckedChangeListener { _, on -> session.keepEdits = on } }
+                val keep = Buttons.switch(context).apply { isChecked = session.keepEdits; setOnCheckedChangeListener { _, on -> session.keepEdits = on } }
                 addView(ListRows.row(context, null, t("extensions_keep_edits"), null, keep) { keep.toggle() }.view)
             }
         }
         warning?.let(ToolViews::warn)
         val b = AlertDialog.Builder(this)
-        AppUi.title(b, t(if (old == null) "extensions_install_title" else if (s.downgrade) "extensions_older_title" else "extensions_update_title"))
+        Dialogs.title(b, t(if (old == null) "extensions_install_title" else if (s.downgrade) "extensions_older_title" else "extensions_update_title"))
         ask(b.setView(view)
             .setPositiveButton(t(if (old == null || s.downgrade) "extensions_install" else "extensions_update")) { _, _ -> session.install(applicationContext) }
             .setNegativeButton(android.R.string.cancel) { d, _ -> d.cancel() }
@@ -214,7 +216,7 @@ abstract class ExtensionInstallActivity : FileTransferActivity(), InstallSession
     private fun showProgress(title: String, size: Int) {
         val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = size
-            progressTintList = android.content.res.ColorStateList.valueOf(AppUi.dialogColors(context)[4])
+            progressTintList = android.content.res.ColorStateList.valueOf(Dialogs.dialogColors(context)[4])
             indeterminateTintList = progressTintList
         }
         val text = TextView(this).apply { textSize = 14f; setPadding(0, 0, 0, dp(12)) }
@@ -224,7 +226,7 @@ abstract class ExtensionInstallActivity : FileTransferActivity(), InstallSession
         }
         AppUi.applyFont(box)
         fetchViews = text to bar
-        ask(AppUi.title(AlertDialog.Builder(this), title).setView(box)
+        ask(Dialogs.title(AlertDialog.Builder(this), title).setView(box)
             .setNegativeButton(android.R.string.cancel) { d, _ -> d.cancel() }
             .setOnCancelListener { cancelInstall() })
         dialog?.setCanceledOnTouchOutside(false)
@@ -238,7 +240,7 @@ abstract class ExtensionInstallActivity : FileTransferActivity(), InstallSession
 
     /** Część czcionek się nie pobrała: powód przy każdej i decyzja – ponowić, zainstalować bez nich albo zrezygnować. */
     private fun confirmMissing(f: InstallSession.Fetch) {
-        ask(AppUi.title(AlertDialog.Builder(this), t("extensions_fonts_failed", f.failed.size, f.all.size))
+        ask(Dialogs.title(AlertDialog.Builder(this), t("extensions_fonts_failed", f.failed.size, f.all.size))
             .setView(ListRows.dialog(this) {
                 for ((s, e) in f.failed) addView(ListRows.row(context, typeIcon("fonts"), s.label, GoogleFonts.reason(context, s, e)).view)
                 addView(ListRows.gap(context))
@@ -264,7 +266,7 @@ abstract class ExtensionInstallActivity : FileTransferActivity(), InstallSession
 
     /** Pobrana część zostaje, więc ponowienie zaczyna od niej. */
     private fun confirmLoad(l: InstallSession.Load) {
-        ask(AppUi.title(AlertDialog.Builder(this), t("extension_err_title")).setMessage(l.problem)
+        ask(Dialogs.title(AlertDialog.Builder(this), t("extension_err_title")).setMessage(l.problem)
             .setPositiveButton(t("generic_retry")) { _, _ -> InstallSession.loadPrograms(applicationContext) }
             .setNegativeButton(android.R.string.cancel) { d, _ -> d.cancel() }
             .setOnCancelListener { cancelInstall() })
@@ -286,7 +288,7 @@ abstract class ExtensionInstallActivity : FileTransferActivity(), InstallSession
     protected fun download(r: ExtensionCatalog, e: ExtensionCatalog.Entry) {
         if (busy) return
         stage(e.name) { app, job ->
-            val s = ExtensionsEngine.store(app).installer.stage(ExtensionRepos.download(e) { job.cancelled }, EmmetSnippets.load(app), trusted = e.official && ExtensionRepos.trusted(app, r.address) == ExtensionCert.OFFICIAL)
+            val s = ExtensionsEngine.store(app).installer.stage(ExtensionRepos.download(e) { job.cancelled }, SnippetsEngine.load(app), trusted = e.official && ExtensionRepos.trusted(app, r.address) == ExtensionCert.OFFICIAL)
             val m = s.content.manifest
             // plik musi być tym rozszerzeniem i tą wersją, które pokazała lista
             if (m.id != e.id || e.version.isNotEmpty() && ExtensionManifest.compareVersions(m.version, e.version) != 0) {
@@ -299,7 +301,7 @@ abstract class ExtensionInstallActivity : FileTransferActivity(), InstallSession
 
     // --- pomocnicze -------------------------------------------------------------------------------------------
 
-    protected fun ask(b: AlertDialog.Builder) { dialog = AppUi.show(b) }
+    protected fun ask(b: AlertDialog.Builder) { dialog = Dialogs.show(b) }
 
     private companion object { const val MAX_REASONS = 5 }
 }

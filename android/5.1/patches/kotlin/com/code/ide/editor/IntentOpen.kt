@@ -1,16 +1,15 @@
 package com.code.ide.editor
 
-import com.code.ide.ui.Notice
-import com.code.ide.util.AppLog
-import com.code.ide.CodeActivity
-
 import android.content.Intent
+import com.code.ide.CodeActivity
 import com.code.ide.document.Document
-import com.code.ide.fs.implementation.local.LocalFile
-import com.code.ide.fs.implementation.local.LocalFileSystem
+import com.code.ide.files.LocalFile
+import com.code.ide.files.LocalFileSystem
+import com.code.ide.files.UriBridge
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Notice
 import com.code.ide.ui.Ui
-import com.code.ide.storage.UriBridge
+import com.code.ide.util.AppLog
 import java.io.File
 
 /**
@@ -77,7 +76,7 @@ object IntentOpen {
         if (current != null && current.getFile() == null && !current.changed() && current.textLength() == 0) {
             current.setText(value ?: "")
             current.setChanged(true)
-            EditorController.update(a, false)
+            EditorEngine.update(a, false)
             return
         }
         val d = Document(a)
@@ -85,6 +84,6 @@ object IntentOpen {
         d.setChanged(true)
         docs.add(d)
         EditorDocs.change(a, docs.size - 1, true)
-        EditorController.update(a, false)
+        EditorEngine.update(a, false)
     }
 }

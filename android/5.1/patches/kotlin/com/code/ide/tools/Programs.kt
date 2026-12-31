@@ -176,7 +176,7 @@ object Programs {
         if (!root.exists()) return
         job?.let { if (dir(it.program) !in keep) cancel() }
         for (f in unused(root.list().orEmpty().toList(), keep)) File(root, f).renameTo(File(root, "$TRASH-$f-" + System.nanoTime()))   // od razu nieczynne, kasowanie w tle
-        Thread({ root.listFiles { f -> f.name.startsWith(TRASH) }.orEmpty().forEach { com.code.ide.storage.AppSpace.delete(it) } }, "program-delete").start()
+        Thread({ root.listFiles { f -> f.name.startsWith(TRASH) }.orEmpty().forEach { com.code.ide.files.AppSpace.delete(it) } }, "program-delete").start()
     }
 
     /** Nazwy do usunięcia z folderu programów. */

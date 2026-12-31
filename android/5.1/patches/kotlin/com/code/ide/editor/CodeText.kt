@@ -2,7 +2,7 @@ package com.code.ide.editor
 
 import android.text.Selection
 import android.text.Spanned
-import com.code.ide.compat.PieceTableEditable
+import com.code.ide.text.PieceTableEditable
 
 /** CODEVIEW: tekst [CodeView]. Każda zmiana (klawiatura, schowek, kod aplikacji) i każdy ruch zaznaczenia trafia do widoku; indeks linii zmienia się razem z tekstem pod blokadą kolorów. */
 class CodeText(t: CharSequence, private val view: CodeView) : PieceTableEditable(t) {

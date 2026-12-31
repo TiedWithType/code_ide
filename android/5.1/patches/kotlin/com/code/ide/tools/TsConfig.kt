@@ -1,9 +1,9 @@
 package com.code.ide.tools
 
+import java.io.File
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
-import java.io.File
 
 /**
  * Pliki projektu według tsconfig.json albo jsconfig.json: `include`, `files`, `exclude` i `references` z dziedziczeniem (`extends`).

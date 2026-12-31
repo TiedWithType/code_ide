@@ -1,10 +1,8 @@
 package com.code.ide.editor
 
-import com.code.ide.CodeActivity
-
 import android.graphics.Rect
 import android.view.View
-import com.code.ide.emmet.EmmetFields
+import com.code.ide.CodeActivity
 import com.code.ide.ui.KeyRow
 import com.code.ide.ui.KeyRow.Key
 import com.code.ide.util.Prefs

@@ -1,6 +1,5 @@
 package com.code.ide.editor
 
-import com.code.ide.ui.Notice
 import android.app.AlertDialog
 import android.view.Gravity
 import android.view.ViewGroup
@@ -9,6 +8,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import com.code.ide.CodeActivity
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Notice
 import java.nio.charset.StandardCharsets
 import java.util.concurrent.atomic.AtomicBoolean
 

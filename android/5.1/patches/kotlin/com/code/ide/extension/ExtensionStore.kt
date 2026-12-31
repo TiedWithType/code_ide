@@ -1,7 +1,7 @@
 package com.code.ide.extension
 
-import com.code.ide.emmet.SnippetData
-import com.code.ide.emmet.SnippetLayers
+import com.code.ide.snippets.SnippetData
+import com.code.ide.snippets.SnippetLayers
 import com.code.ide.theme.ThemeJson
 import com.code.ide.util.AppLog
 import java.io.File

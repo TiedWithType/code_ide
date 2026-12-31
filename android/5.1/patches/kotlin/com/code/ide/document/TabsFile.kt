@@ -1,8 +1,8 @@
 package com.code.ide.document
 
 import android.content.Context
-import com.code.ide.fs.implementation.FileSystem
-import com.code.ide.fs.implementation.FsJson
+import com.code.ide.files.FileSystem
+import com.code.ide.files.FsJson
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Notice
 import com.code.ide.util.AppLog

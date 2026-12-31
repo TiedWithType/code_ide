@@ -1,48 +1,49 @@
 package com.code.ide.settings
 
-import com.code.ide.ui.Screen
-import com.code.ide.textops.Indents
-import com.code.ide.textops.SaveTidy
-import com.code.ide.update.Updater
-import com.code.ide.ui.Ui
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
-import android.view.inputmethod.EditorInfo
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.TextView
-import com.code.ide.editor.EditorController
+import com.code.ide.browser.StorageActivity
+import com.code.ide.editor.EditorAssist
 import com.code.ide.editor.EditorKeys
 import com.code.ide.editor.EditorToolbar
-import com.code.ide.help.HelpPageViewer
-import com.code.ide.extension.ExtensionsEngine
-import com.code.ide.extension.ExtensionsActivity
-import com.code.ide.util.FontTypes
-import com.code.ide.util.FontUtils
-import com.code.ide.ui.AppUi
-import com.code.ide.ui.ListRows
-import com.code.ide.ui.Notice
-import com.code.ide.emmet.EmmetSnippets
-import com.code.ide.emmet.CodeBlocksActivity
-import com.code.ide.emmet.EmmetSnippetsActivity
-import com.code.ide.editor.EditorAssist
 import com.code.ide.editor.ExtraKeys
-import com.code.ide.storage.StorageActivity
+import com.code.ide.editor.SaveTidy
 import com.code.ide.extension.ExtensionTool
+import com.code.ide.extension.ExtensionsActivity
+import com.code.ide.extension.ExtensionsEngine
+import com.code.ide.fonts.FontTypes
+import com.code.ide.fonts.FontsEngine
+import com.code.ide.help.HelpPageViewer
+import com.code.ide.snippets.CodeBlocksActivity
+import com.code.ide.snippets.EmmetSnippetsActivity
+import com.code.ide.snippets.SnippetsEngine
+import com.code.ide.text.Indents
 import com.code.ide.tools.Bun
 import com.code.ide.tools.Programs
 import com.code.ide.tools.ToolViews
-import com.code.ide.tools.Tools
+import com.code.ide.tools.ToolsEngine
+import com.code.ide.ui.AppUi
+import com.code.ide.ui.Buttons
+import com.code.ide.ui.Dialogs
+import com.code.ide.ui.ListRows
+import com.code.ide.ui.Notice
+import com.code.ide.ui.Screen
+import com.code.ide.ui.Ui
+import com.code.ide.update.Updater
 import com.code.ide.util.Prefs
 
 /**
@@ -56,7 +57,7 @@ class Preferences : Screen() {
     private val dependents = ArrayList<Pair<String, View>>()
     private var testing = false
     /** Narzędzia na ekranie (Tool.key) i odświeżenie ich wierszy. */
-    private val shownTools = LinkedHashMap<String, (Tools.Tool) -> Unit>()
+    private val shownTools = LinkedHashMap<String, (ToolsEngine.Tool) -> Unit>()
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -106,7 +107,7 @@ class Preferences : Screen() {
         link("palette", "pref_cat_appearance", "pref_cat_appearance_summary") { open(APPEARANCE) }
         link("edit", "pref_cat_editor", "pref_cat_editor_summary") { open(EDITOR) }
         link("extension", "extensions_title", "extensions_summary") { startActivity(Intent(this, ExtensionsActivity::class.java)) }
-        if (Tools.all(this).isNotEmpty()) link("tools", "extensions_tools", "tools_summary") { open(TOOLS) }
+        if (ToolsEngine.all(this).isNotEmpty()) link("tools", "extensions_tools", "tools_summary") { open(TOOLS) }
         gap()
         link("command", "pref_cat_shortcuts", "pref_cat_shortcuts_summary") { open(SHORTCUTS) }
         link("emmet", "snip_section_emmet", "pref_emmet_list_summary") {
@@ -136,7 +137,7 @@ class Preferences : Screen() {
         Updater.currentNotes(this) { text ->
             if (isFinishing || isDestroyed) return@currentNotes
             notes = text
-            notesRow.sub.text = com.code.ide.update.Markdown.plain(text)
+            notesRow.sub.text = com.code.ide.preview.Markdown.plain(text)
         }
         gap()
         choice(Updater.KEY_MODE, Updater.MODE_ASK, "update_mode",
@@ -177,7 +178,7 @@ class Preferences : Screen() {
         }
         row.sub.text = fonts.shown(current())
         row.sub.visibility = View.VISIBLE
-        number(FontUtils.SIZE_KEY, FontUtils.SIZE_DEFAULT, "pref_font_size", "pref_select_font_size", icon = "font_size", note = "4–72 sp")
+        number(FontsEngine.SIZE_KEY, FontsEngine.SIZE_DEFAULT, "pref_font_size", "pref_select_font_size", icon = "font_size", note = "4–72 sp")
         header("pref_group_screen")
         switch("count", "infoPanel", false, "pref_info_panel", "pref_info_panel_active", "pref_info_panel_inactive")
         switch("awake", "keepScreenOn", false, "pref_keep_screen", "pref_keep_screen_active", "pref_keep_screen_inactive")
@@ -197,16 +198,16 @@ class Preferences : Screen() {
         switch("keys", "extraKeys", false, "pref_extra_keys", "pref_extra_keys_active", "pref_extra_keys_inactive")
         switch("bar", ExtraKeys.PREF, true, "pref_action_keys", "pref_action_keys_active", "pref_action_keys_inactive", dependsOn = "extraKeys")
         header("pref_group_assist")
-        val emmetPrefs = getSharedPreferences(EmmetSnippets.PREFS, 0)
+        val emmetPrefs = getSharedPreferences(SnippetsEngine.PREFS, 0)
         switch("emmet", "suggestions", true, "pref_emmet_suggestions", "pref_emmet_suggestions_active", "pref_emmet_suggestions_inactive",
             store = emmetPrefs) { EditorAssist.dismiss(this) }
         switch("notes", EditorAssist.WORDS, true, "pref_assist_words", "pref_assist_words_active", "pref_emmet_suggestions_inactive",
             store = emmetPrefs) { EditorAssist.dismiss(this) }
         switch("code", EditorAssist.KEYWORDS, true, "pref_assist_keywords", "pref_assist_keywords_active", "pref_emmet_suggestions_inactive",
             store = emmetPrefs) { EditorAssist.dismiss(this) }
-        if (Tools.all(this).any { it.tool.program != null })
+        if (ToolsEngine.all(this).any { it.tool.program != null })
             switch("pairs", EditorAssist.TYPES, true, "pref_assist_types", "pref_assist_types_active", "pref_emmet_suggestions_inactive",
-                store = emmetPrefs) { EditorAssist.dismiss(this); com.code.ide.tools.CodeEngine.stop() }
+                store = emmetPrefs) { EditorAssist.dismiss(this); com.code.ide.editor.CodeEngine.stop() }
         switch("keys", EditorAssist.SPACE, false, "pref_assist_space", "pref_assist_space_active", "pref_assist_space_inactive",
             store = emmetPrefs) { EditorAssist.dismiss(this) }
         switch("pairs", "pairs", true, "pref_emmet_pairs", "pref_emmet_pairs_active", "pref_emmet_pairs_inactive",
@@ -216,29 +217,29 @@ class Preferences : Screen() {
         number("spaceTabSize", "2", "pref_space_tab_size", "pref_space_tab_size",
             digits = 1, icon = "indent", note = t("pref_space_tab_size_note", Indents.MIN, Indents.MAX))
         switch("save", SaveTidy.PREF, false, "pref_save_tidy", "pref_save_tidy_note", "pref_save_tidy_note")
-        switch("wrap", Tools.EXPAND, true, "pref_minified", "pref_minified_note", "pref_minified_note")
+        switch("wrap", ToolsEngine.EXPAND, true, "pref_minified", "pref_minified_note", "pref_minified_note")
         header("pref_group_limits")
         number("undoLevel", "100", "pref_undo_level", "pref_undo_level", icon = "undo", note = t("pref_undo_level_summary"))
     }
 
     /** Narzędzia z włączonych rozszerzeń: kiedy działają, a pod każdym jego ustawienia z manifestu. */
     private fun tools() {
-        val all = Tools.all(this)
+        val all = ToolsEngine.all(this)
         if (all.isEmpty()) { list.addView(ListRows.note(this, t("tools_none"))); return }
         if (all.any { it.tool.format.isNotEmpty() || it.tool.check.isNotEmpty() }) header("tools_when")   // sam program nie ma tu nic
-        if (all.any { it.tool.format.isNotEmpty() }) switch("save", Tools.ON_SAVE, false, "tools_on_save", "tools_on_save_on", "tools_off")
-        if (all.any { it.tool.check.isNotEmpty() }) switch("spell", Tools.CHECK, true, "tools_check", "tools_check_on", "tools_off")
+        if (all.any { it.tool.format.isNotEmpty() }) switch("save", ToolsEngine.ON_SAVE, false, "tools_on_save", "tools_on_save_on", "tools_off")
+        if (all.any { it.tool.check.isNotEmpty() }) switch("spell", ToolsEngine.CHECK, true, "tools_check", "tools_check_on", "tools_off")
         for (it in all) tool(it)
     }
 
     /** Wiersze zostają przy zmianie ustawień ([refreshTools]), więc przełączniki się animują. */
-    private fun tool(shown: Tools.Tool) {
+    private fun tool(shown: ToolsEngine.Tool) {
         var tool = shown
         val store = ExtensionsEngine.store(this)
         val id = tool.extension.id
         list.addView(ListRows.header(this, tool.name))
         fun state() = if (tool.extension.approved(tool.name)) ToolViews.summary(this, tool.tool) else t("tool_waiting")
-        val sw = AppUi.switch(this).apply { isChecked = tool.runs; isClickable = false; isFocusable = false }
+        val sw = Buttons.switch(this).apply { isChecked = tool.runs; isClickable = false; isFocusable = false }
         val main = row("extension", tool.name, state(), sw) {
             val e = tool.extension
             if (tool.runs || e.approved(tool.name)) store.setTool(id, tool.name, !tool.runs)
@@ -255,13 +256,13 @@ class Preferences : Screen() {
             val line: ListRows.Row
             when (s.type) {
                 ExtensionTool.Type.SWITCH -> {
-                    val box = AppUi.switch(this).apply { isChecked = tool.value(s) == true; isClickable = false; isFocusable = false }
+                    val box = Buttons.switch(this).apply { isChecked = tool.value(s) == true; isClickable = false; isFocusable = false }
                     line = row(icon, name, s.summary?.get(language), box) { save(tool.value(s) != true) }
                     refresh.add { box.isChecked = tool.value(s) == true }
                 }
                 ExtensionTool.Type.CHOICE -> {
                     fun at() = s.values.indexOfFirst { it.first == tool.value(s) }
-                    line = row(icon, name, s.values[at()].second[language]) { AppUi.pick(this, name, s.values.map { it.second[language] }, at()) { i -> save(s.values[i].first) } }
+                    line = row(icon, name, s.values[at()].second[language]) { Dialogs.pick(this, name, s.values.map { it.second[language] }, at()) { i -> save(s.values[i].first) } }
                     refresh.add { line.sub.text = s.values[at()].second[language] }
                 }
                 ExtensionTool.Type.LIST -> {
@@ -296,14 +297,14 @@ class Preferences : Screen() {
                     for ((step, r, ok) in steps) addView(ListRows.row(context, if (ok) "spell" else "close", step,
                         if (ok) t("program_ms", r.ms) else t("program_step_bad", r.code, r.output.trim().take(300))).view)
                 }
-                AppUi.show(android.app.AlertDialog.Builder(this).setTitle("$name ${p.version}").setView(view).setPositiveButton(android.R.string.ok, null))
+                Dialogs.show(android.app.AlertDialog.Builder(this).setTitle("$name ${p.version}").setView(view).setPositiveButton(android.R.string.ok, null))
             }
         }, "program-test").start()
     }
 
     /** Po zmianie w magazynie: te same narzędzia – nowy stan w tych samych wierszach, inne – ekran od nowa. */
     private fun refreshTools() {
-        val all = Tools.all(this)
+        val all = ToolsEngine.all(this)
         if (all.isEmpty() || all.map { it.key } != shownTools.keys.toList()) return rebuild()
         for (it in all) shownTools[it.key]?.invoke(it)
     }
@@ -326,7 +327,7 @@ class Preferences : Screen() {
 
     private fun switch(icon: String?, key: String, def: Boolean, title: String, on: String, off: String, dependsOn: String? = null,
                        store: android.content.SharedPreferences = prefs, after: (() -> Unit)? = null) {
-        val sw = AppUi.switch(this).apply { isChecked = store.getBoolean(key, def); isClickable = false; isFocusable = false }
+        val sw = Buttons.switch(this).apply { isChecked = store.getBoolean(key, def); isClickable = false; isFocusable = false }
         lateinit var row: ListRows.Row
         row = row(icon, t(title), t(if (sw.isChecked) on else off), sw) {
             sw.isChecked = !sw.isChecked

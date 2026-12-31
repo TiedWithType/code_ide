@@ -6,7 +6,7 @@ import android.content.Intent
 import com.code.ide.document.Document
 import com.code.ide.syntax.Mode
 import com.code.ide.syntax.ModeProvider
-import com.code.ide.theme.Theme
+import com.code.ide.syntax.SyntaxEngine
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Notice
 import com.code.ide.util.AppLog
@@ -44,7 +44,7 @@ object SyntaxOffer {
     /** Po otwarciu pliku; wybrana wcześniej składnia dla tego rozszerzenia nazwy zostaje bez pytania. */
     fun check(a: Activity, d: Document) {
         if (d.getFile() == null) return
-        if (ModeProvider.instance.getModes().isEmpty()) Theme.loadModeCatalog(a)
+        SyntaxEngine.ready(a)
         val name = d.getName().removeSuffix(".gz"); val modes = ModeProvider.instance
         if (modes.getModeForFile(name, null) != null || modes.getMode(Prefs.of(a).getString("syntax.${d.getExtension()}", null)) != null) return
         val offer = read(a).firstOrNull { it.fits(name) } ?: return

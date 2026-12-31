@@ -2,14 +2,7 @@ package com.code.ide.files
 
 import android.content.Context
 import com.code.ide.document.DocumentIo
-import com.code.ide.fs.implementation.FSFile
-import com.code.ide.fs.implementation.FileSystem
-import com.code.ide.fs.implementation.FsJson
-import com.code.ide.storage.AppSpace
 import com.code.ide.util.AppLog
-import org.json.JSONArray
-import org.json.JSONException
-import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
@@ -17,6 +10,9 @@ import java.io.InputStream
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 import java.security.MessageDigest
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
 
 /**
  * Zmiana wielu plików naraz (zamiana w folderze, zmiana nazwy w projekcie), którą można cofnąć w całości także po ponownym uruchomieniu.
@@ -142,7 +138,7 @@ internal class Replacement(private val dir: File, private val read: (FSFile) -> 
             at.updateLocalPath(c, f)
             val local = File(f.localPath!!); val had = local.exists()
             DocumentIo.writeAtomically(local) { ByteArrayInputStream(new).copyTo(it) }
-            try { at.upload(c, f, null) } finally { if (!had) { local.delete(); f.isDownloaded = false } }
+            try { at.upload(c, f) } finally { if (!had) { local.delete(); f.isDownloaded = false } }
             touched[local.path] = f.lastModified
         }
 

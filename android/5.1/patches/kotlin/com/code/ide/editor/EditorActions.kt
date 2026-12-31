@@ -1,11 +1,7 @@
 package com.code.ide.editor
 
 import com.code.ide.CodeActivity
-
 import com.code.ide.document.Document
-import com.code.ide.emmet.EmmetBridge
-import com.code.ide.textops.LineActions
-import com.code.ide.textops.LineComments
 
 /**
  * Rejestr akcji edytora (M5c): identyfikator = nazwa zasobu pozycji menu (`action_save` …).
@@ -33,8 +29,8 @@ object EditorActions {
         "action_remove_duplicates" to { a -> LineActions.removeDuplicates(a, a.textEditor, a.emmetSyntaxName) },
         "action_find" to { a -> FindDialog.show(a) },
         "action_goto" to { a -> EditCommands.gotoLineDialog(a) },
-        "action_find_folder" to { a -> com.code.ide.files.ResultsActivity.search(a) },
-        "action_quick_open" to { a -> com.code.ide.files.QuickOpen.show(a) },
+        "action_find_folder" to { a -> com.code.ide.browser.ResultsActivity.search(a) },
+        "action_quick_open" to { a -> com.code.ide.browser.QuickOpen.show(a) },
         "action_symbols" to { a -> SymbolsDialog.show(a) },   // NAV1
         "action_info" to { a -> CodeNav.info(a) },
         "action_uses" to { a -> CodeNav.uses(a) },

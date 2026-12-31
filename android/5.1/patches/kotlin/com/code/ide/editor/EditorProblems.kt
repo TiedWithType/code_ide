@@ -10,18 +10,19 @@ import android.widget.TextView
 import com.code.ide.CodeActivity
 import com.code.ide.document.Document
 import com.code.ide.extension.ExtensionCatalogActivity
-import com.code.ide.tools.CodeEngine
 import com.code.ide.tools.Problem
 import com.code.ide.tools.ToolHost
-import com.code.ide.tools.Tools
+import com.code.ide.tools.ToolsEngine
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.BottomSheet
+import com.code.ide.ui.Buttons
+import com.code.ide.ui.Dialogs
 import com.code.ide.ui.ListRows
 import com.code.ide.ui.Notice
 import com.code.ide.ui.Ui
+import java.lang.ref.WeakReference
 import org.json.JSONArray
 import org.json.JSONObject
-import java.lang.ref.WeakReference
 
 /**
  * Sprawdzanie bieżącego pliku narzędziami z rozszerzeń: podkreślenia w tekście, tło numerów linii, pasek pod edytorem i lista.
@@ -43,7 +44,7 @@ class EditorProblems(private val a: CodeActivity) {
 
     val count get() = list.size
     /** Czy dla bieżącego pliku jest włączone narzędzie. */
-    fun available(): Boolean = a.compatDocument()?.let { Tools.checkers(a, Tools.language(it, a)).isNotEmpty() } == true
+    fun available(): Boolean = a.compatDocument()?.let { ToolsEngine.checkers(a, ToolsEngine.language(it, a)).isNotEmpty() } == true
 
     private fun line(offset: Int) = a.textEditor.index.lineForOffset(offset)
 
@@ -80,11 +81,11 @@ class EditorProblems(private val a: CodeActivity) {
         val d = a.compatDocument()
         val editor = a.textEditor
         if (a.isFinishing || d == null) return
-        val language = Tools.language(d, a)
-        val tools = if (asked || Tools.checksWhileTyping(a)) Tools.checkers(a, language).filter { asked || it.key !in failed } else emptyList()
-        if (tools.isEmpty() || editor.length() > Tools.MAX_TEXT) {
+        val language = ToolsEngine.language(d, a)
+        val tools = if (asked || ToolsEngine.checksWhileTyping(a)) ToolsEngine.checkers(a, language).filter { asked || it.key !in failed } else emptyList()
+        if (tools.isEmpty() || editor.length() > ToolsEngine.MAX_TEXT) {
             due = false
-            if (asked && tools.isNotEmpty()) Notice.show(a, AppUi.text(a, "tool_too_large", tools[0].name, Tools.MAX_TEXT / 1024), group = GROUP)
+            if (asked && tools.isNotEmpty()) Notice.show(a, AppUi.text(a, "tool_too_large", tools[0].name, ToolsEngine.MAX_TEXT / 1024), group = GROUP)
             return show(emptyList())
         }
         Ui.main.removeCallbacks(pending)
@@ -96,7 +97,7 @@ class EditorProblems(private val a: CodeActivity) {
         val results = arrayOfNulls<List<Problem>>(tools.size)
         var left = tools.size
         for ((i, tool) in tools.withIndex()) {
-            val job = ToolHost.run(a, tool, "check", language, LIMIT, { Tools.request(tool, text, language, name, path, unit, tab, 0, 0) }) { r ->
+            val job = ToolHost.run(a, tool, "check", language, LIMIT, { ToolsEngine.request(tool, text, language, name, path, unit, tab, 0, 0) }) { r ->
                 results[i] = (r.value as? JSONArray)?.let { Problem.parse(it, text.length) }
                 if (results[i] != null) failed.remove(tool.key)
                 else if (r.error != "cancelled") {
@@ -143,7 +144,7 @@ class EditorProblems(private val a: CodeActivity) {
             when (all.size) {
                 0 -> Notice.show(a, AppUi.text(a, "problems_no_fix"), group = GROUP)
                 1 -> { apply(0); Notice.show(a, all[0].first, action = AppUi.text(a, "action_bar_undo"), group = GROUP) { EditorActions.run(a, "action_undo") } }
-                else -> AppUi.show(android.app.AlertDialog.Builder(a).setTitle(AppUi.text(a, "problems_fix")).setNegativeButton(AppUi.text(a, "generic_cancel"), null)
+                else -> Dialogs.show(android.app.AlertDialog.Builder(a).setTitle(AppUi.text(a, "problems_fix")).setNegativeButton(AppUi.text(a, "generic_cancel"), null)
                     .setItems(all.map { it.first }.toTypedArray()) { _, i -> apply(i) })
             }
         }
@@ -217,14 +218,14 @@ class EditorProblems(private val a: CodeActivity) {
         val d = a.compatDocument() ?: return
         if (!suits(a, d)) return
         if (available()) return check(asked = true) { if (list.isEmpty()) Notice.show(a, AppUi.text(a, "problems_none"), action = if (project() == null) null else AppUi.text(a, "problems_project"), group = GROUP) { openProject() } else showList() }
-        val off = Tools.all(a).firstOrNull { Tools.language(d, a) in it.tool.check }
+        val off = ToolsEngine.all(a).firstOrNull { ToolsEngine.language(d, a) in it.tool.check }
         if (off != null) Notice.show(a, AppUi.text(a, "format_off", off.name), action = AppUi.text(a, "extensions_tools"), group = GROUP) { FormatAction.openTools(a) }
         else Notice.show(a, AppUi.text(a, "problems_no_tool"), action = AppUi.text(a, "extensions_title"), group = GROUP) { ExtensionCatalogActivity.open(a) }
     }
 
     /** Narzędzie, które sprawdza cały projekt. */
-    private fun project() = Tools.checkers(a, "typescript").firstOrNull { it.tool.program != null }
-    private fun openProject() { project()?.let { com.code.ide.files.ResultsActivity.problems(a, it) } }
+    private fun project() = ToolsEngine.checkers(a, "typescript").firstOrNull { it.tool.program != null }
+    private fun openProject() { project()?.let { com.code.ide.browser.ResultsActivity.problems(a, it) } }
 
     private fun showList() {
         if (a.isFinishing || list.isEmpty()) return
@@ -252,13 +253,13 @@ class EditorProblems(private val a: CodeActivity) {
             LinearLayout.LayoutParams(-1, -2).apply { setMargins(Ui.dp(a, 24), Ui.dp(a, 4), Ui.dp(a, 24), Ui.dp(a, 8)) })
         // dłuższa lista: połowa ekranu, żeby było widać kod
         sheet.content.addView(rows, LinearLayout.LayoutParams(-1, if (items.size > 6) a.resources.displayMetrics.heightPixels / 2 else ViewGroup.LayoutParams.WRAP_CONTENT))
-        if (project() != null) sheet.content.addView(Ui.button(a, AppUi.text(a, "problems_project")) { sheet.dismiss(); openProject() }.also { AppUi.styleButton(it, AppUi.BTN_TONAL) },
+        if (project() != null) sheet.content.addView(Ui.button(a, AppUi.text(a, "problems_project")) { sheet.dismiss(); openProject() }.also { Buttons.styleButton(it, AppUi.BTN_TONAL) },
             LinearLayout.LayoutParams(-1, -2).apply { setMargins(Ui.dp(a, 24), Ui.dp(a, 12), Ui.dp(a, 24), Ui.dp(a, 12)) })
         sheet.show()
     }
 
     companion object {
-        fun suits(a: CodeActivity, d: Document) = Tools.suits(a, d) { it.check }
+        fun suits(a: CodeActivity, d: Document) = ToolsEngine.suits(a, d) { it.check }
 
         private const val GROUP = "problems"
         private const val TYPE_DELAY = 700L

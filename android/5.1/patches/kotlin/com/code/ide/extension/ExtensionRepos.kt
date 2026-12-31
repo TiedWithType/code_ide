@@ -6,12 +6,13 @@ import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
 import com.code.ide.util.Https
 import com.code.ide.util.Prefs
+import com.code.ide.util.replaceText
+import com.code.ide.util.worker
+import java.io.File
+import java.io.IOException
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
-import java.io.File
-import java.io.IOException
-import java.util.concurrent.Executors
 
 /**
  * Repozytoria rozszerzeń: [ExtensionCatalog.DEFAULT] i dodane przez użytkownika. Ostatnio pobrany spis każdego jest w pamięci podręcznej,
@@ -32,7 +33,7 @@ object ExtensionRepos {
     const val MAX = 20
     /** Tylko wątek interfejsu; null = spisu nie ma albo jest zły. */
     private val loaded = HashMap<String, ExtensionCatalog?>()
-    private val disk = Executors.newSingleThreadExecutor { r -> Thread(r, "ExtensionCatalogFiles").apply { isDaemon = true } }
+    private val disk = worker("ExtensionCatalogFiles")
 
     private fun prefs(c: Context): SharedPreferences = Prefs.of(c)
 
@@ -117,7 +118,7 @@ object ExtensionRepos {
         put(c, KEY_SERIALS, catalog.address, catalog.serial)
         val f = file(c, catalog.address)
         disk.execute {
-            try { f.parentFile?.mkdirs(); f.writeText(text) } catch (e: IOException) { AppLog.w("CodeIDE", "spis rozszerzeń", e) }
+            try { f.parentFile?.mkdirs(); f.replaceText(text) } catch (e: IOException) { AppLog.w("CodeIDE", "spis rozszerzeń", e) }
         }
     }
 

@@ -4,14 +4,14 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import com.code.ide.CodeActivity
+import com.code.ide.files.FSFile
+import com.code.ide.files.FsJson
 import com.code.ide.util.B64
-import com.code.ide.fs.implementation.FSFile
-import com.code.ide.fs.implementation.FsJson
-import org.json.JSONObject
 import java.security.MessageDigest
 import java.security.SecureRandom
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
+import org.json.JSONObject
 
 /**
  * Skróty plików na ekranie głównym: intencja „shortcut” do [CodeActivity] z plikiem w JSON (FsJson, extra „fileJson”).

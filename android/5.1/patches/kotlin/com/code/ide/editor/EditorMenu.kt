@@ -1,13 +1,12 @@
 package com.code.ide.editor
 
-import com.code.ide.CodeActivity
-
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.code.ide.CodeActivity
 import com.code.ide.document.Document
 import com.code.ide.preview.ContentPreview
 import com.code.ide.ui.AppUi
@@ -23,7 +22,7 @@ import com.code.ide.ui.Ui
 object EditorMenu {
 
     /** Podgląd: Markdown, SVG, JSON i CSV zawsze (ekran w aplikacji), HTML po zapisaniu (przeglądarka czyta plik). */
-    fun canPreview(a: CodeActivity, d: Document): Boolean = when (d.previewKind(a)) {
+    fun canPreview(a: CodeActivity, d: Document): Boolean = when (ContentPreview.kind(d, a)) {
         null -> false
         ContentPreview.Kind.HTML -> d.getPath() != null && !d.changed()
         else -> true

@@ -30,16 +30,17 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.code.ide.fonts.FontsEngine
 import com.code.ide.syntax.Token
-import com.code.ide.theme.Theme
 import com.code.ide.theme.ThemeCard
+import com.code.ide.theme.ThemeEngine
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Dialogs
 import com.code.ide.ui.Icons
 import com.code.ide.ui.KeyRow
 import com.code.ide.ui.Notice
 import com.code.ide.ui.Screen
 import com.code.ide.ui.Ui
-import com.code.ide.util.FontUtils
 import java.io.File
 
 /**
@@ -72,7 +73,7 @@ class RunActivity : Screen() {
         val run = BunRun.current?.takeIf { it.running }
         terminal = session ?: Terminal(target.dir).also { session = it }
         at = terminal.history.size
-        val theme = Theme.current(this)
+        val theme = ThemeEngine.current(this)
         val text = theme.getColor(0)
         colors = Terminal.palette(theme.getColor(Token.COMMENT1.toInt()), text, (Token.DIGIT until Token.ID_COUNT).map(theme::getColor))
         fun part(v: TextView, color: Int) = v.apply { tag = AppUi.KEEP_FONT; setTextColor(color); background = null; setPadding(0, 0, 0, 0) }
@@ -124,7 +125,7 @@ class RunActivity : Screen() {
     /** Czcionka i jej rozmiar jak w edytorze. */
     private fun font() {
         val (editor, size) = ThemeCard.editorFont(this)
-        val face = FontUtils.themeTypeface(this, Theme.current(this).getFonts()) { if (!isDestroyed) font() } ?: editor
+        val face = FontsEngine.themeTypeface(this, ThemeEngine.current(this).getFonts()) { if (!isDestroyed) font() } ?: editor
         for (v in listOf(output, prompt, input)) { v.typeface = face; v.setTextSize(TypedValue.COMPLEX_UNIT_SP, size) }
     }
 
@@ -274,7 +275,7 @@ class RunActivity : Screen() {
         when (item.itemId) {
             OPEN -> BunRun.current?.url?.let(::browse)
             STOP -> BunRun.current?.stop()
-            RUN -> AppUi.dropdown(findViewById(RUN) ?: scroll, lines().map { line -> AppUi.Choice(line) { start(line, target.dir) } })
+            RUN -> Dialogs.dropdown(findViewById(RUN) ?: scroll, lines().map { line -> Dialogs.Choice(line) { start(line, target.dir) } })
             COPY -> if (output.length() > 0) (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText(null, output.text.toString()))
             else -> return super.onOptionsItemSelected(item)
         }

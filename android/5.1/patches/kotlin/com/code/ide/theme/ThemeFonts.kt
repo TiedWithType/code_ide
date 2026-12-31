@@ -2,8 +2,8 @@ package com.code.ide.theme
 
 import android.content.Context
 import com.code.ide.extension.ExtensionsEngine
-import com.code.ide.util.FontUtils
-import com.code.ide.util.GoogleFonts
+import com.code.ide.fonts.FontsEngine
+import com.code.ide.fonts.GoogleFonts
 import com.code.ide.util.Prefs
 
 /**
@@ -51,8 +51,8 @@ object ThemeFonts {
     fun deleteUnused(c: Context, specs: List<GoogleFonts.Spec>) {
         if (specs.isEmpty()) return
         val editor = prefs(c).getString(FONT_PREF, null)
-        val used = ExtensionsEngine.store(c).list().flatMap { it.manifest.fonts.values } + Theme.all(c).flatMap { it.getFonts() }
-        val files = (used.mapNotNull { GoogleFonts.parse(it) } + listOfNotNull(FontUtils.spec(c, editor))).mapTo(HashSet()) { it.fileName }
+        val used = ExtensionsEngine.store(c).list().flatMap { it.manifest.fonts.values } + ThemeEngine.all(c).flatMap { it.getFonts() }
+        val files = (used.mapNotNull { GoogleFonts.parse(it) } + listOfNotNull(FontsEngine.spec(c, editor))).mapTo(HashSet()) { it.fileName }
         for (s in specs) if (s.fileName !in files) GoogleFonts.delete(c, s)
     }
 }

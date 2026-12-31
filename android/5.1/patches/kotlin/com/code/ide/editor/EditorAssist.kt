@@ -1,55 +1,33 @@
 package com.code.ide.editor
 
-import com.code.ide.ui.Notice
 import android.app.Activity
 import android.content.Context
-import android.view.inputmethod.InputMethodManager
 import android.content.ContextWrapper
-import android.graphics.Rect
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.RippleDrawable
 import android.text.Editable
-import android.text.SpannableStringBuilder
 import android.text.TextUtils
 import android.text.TextWatcher
-import android.text.style.ForegroundColorSpan
-import android.text.style.StyleSpan
-import android.view.Gravity
 import android.view.KeyEvent
-import android.view.View
-import android.view.ViewGroup
-import android.view.ViewTreeObserver
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputConnectionWrapper
-import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.PopupWindow
-import android.widget.TextView
+import android.view.inputmethod.InputMethodManager
 import com.code.ide.CodeActivity
-import org.json.JSONArray
-import org.json.JSONObject
+import com.code.ide.document.Document
+import com.code.ide.snippets.CodeBlocks
+import com.code.ide.snippets.EmmetEngine
+import com.code.ide.snippets.SnippetsEngine
+import com.code.ide.syntax.KeywordMap
+import com.code.ide.syntax.Words
+import com.code.ide.text.Indents
+import com.code.ide.text.LineText
+import com.code.ide.ui.AppUi
+import com.code.ide.ui.Notice
+import com.code.ide.ui.Ui
+import com.code.ide.util.worker
 import java.util.Locale
 import java.util.WeakHashMap
-import com.code.ide.document.Document
-import com.code.ide.emmet.CodeBlocks
-import com.code.ide.emmet.EmmetBridge
-import com.code.ide.emmet.EmmetFields
-import com.code.ide.emmet.EmmetSnippets
-import com.code.ide.textops.Indents
-import com.code.ide.syntax.KeywordMap
-import com.code.ide.textops.LineActions
-import com.code.ide.textops.LineText
-import com.code.ide.textops.PairRules
-import com.code.ide.textops.TagRename
-import com.code.ide.tools.CodeEngine
-import com.code.ide.ui.AppUi
-import com.code.ide.ui.Icons
-import com.code.ide.ui.ListRows
-import com.code.ide.ui.Ui
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * Asystent pisania: domykanie par, Backspace usuwający pustą parę oraz pasek podpowiedzi
@@ -74,29 +52,11 @@ class EditorAssist private constructor(private val activity: Activity, private v
     private var generation = 0
     private var busy = false
     private var closed = false
-    private var popup: PopupWindow? = null
     /** Początek słowa, dla którego użytkownik zamknął pasek – nie pokazujemy go ponownie dla tego słowa. */
     private var dismissedAt = -1
     private var dismissedEnd = 0   // kursor przy zamknięciu
     private val pending = Runnable { request() }
-    /** Pozycja kursora, dla której pokazano obecną listę (ruch kursora w tym miejscu jej nie odświeża). */
-    private var anchor = -1
-    /** Dolna granica i szerokość okna edytora, dla których ustawiono listę. */
-    private var limit = 0
-    private var screen = 0
-    private val follow = ViewTreeObserver.OnGlobalLayoutListener { followKeyboard() }
-
-    /** Podpowiedź: blok, Emmet albo słowo ([word]; [kind] – rodzaj z typów); [apply] zwraca false, gdy tekst zmienił się od pokazania. */
-    private class Suggestion(val name: String, val preview: String, val block: Boolean, val word: Words.Item? = null, val kind: String? = null, val apply: () -> Boolean) {
-        fun echo() = !block && word == null && preview.startsWith(name) && preview.drop(name.length).all { it in ": ;" }
-    }
-
-    /** Pokazane podpowiedzi z widokami; [selected] zatwierdza Tab, [chosen] = wybrana strzałkami. */
-    private var shown = emptyList<Suggestion>()
-    private var views = emptyList<View>()
-    private var selected = 0
-    private var chosen = false
-    private var shownStart = -1
+    private val bar: AssistBar = AssistBar(activity, editor, ::dismissWord, ::hideForSession) { again -> stale(); if (again) request() }
     /** Wpisane słowo jest już całe: spacja go nie zamienia. */
     private var complete = false
 
@@ -104,8 +64,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
     override fun afterTextChanged(s: Editable?) {}
 
     override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-        generation++
-        handler.removeCallbacks(pending)
+        stale()
         if (busy || closed || count >= 130 || before >= 130 || automatic(editor) ||
             !anyEnabled(activity) || hidden[activity] == true) {
             hide()
@@ -117,11 +76,10 @@ class EditorAssist private constructor(private val activity: Activity, private v
     /** Ruch kursora: zaznaczenie chowa pasek, przejście w inne miejsce odświeża listę (bez znikania okna). */
     private fun cursorMoved() {
         val start = editor.selectionStart
-        if (start != editor.selectionEnd) { generation++; handler.removeCallbacks(pending); hide(); return }
-        if (start == anchor || busy || closed) return
-        if (popup == null) return   // bez otwartej listy sam ruch kursora niczego nie pokazuje
-        generation++
-        handler.removeCallbacks(pending)
+        if (start != editor.selectionEnd) { stale(); hide(); return }
+        if (start == bar.cursor || busy || closed) return
+        if (!bar.isOpen) return   // bez otwartej listy sam ruch kursora niczego nie pokazuje
+        stale()
         handler.postDelayed(pending, DELAY)
     }
 
@@ -132,10 +90,10 @@ class EditorAssist private constructor(private val activity: Activity, private v
         val cursor = editor.selectionStart
         if (cursor != editor.selectionEnd || cursor < 0 || cursor == 0 && !force || editor.length() > MAX_TEXT) { hide(); return }
         val text = editor.text
-        val snippets = EmmetSnippets.enabled(activity, "suggestions")
+        val snippets = SnippetsEngine.enabled(activity, "suggestions")
         val prefix = if (snippets) CodeBlocks.prefix(text, cursor) else ""
         val syntax = syntax(editor)
-        val blocks = if (snippets) EmmetSnippets.blocks(activity, syntax) else emptyMap()
+        val blocks = if (snippets) SnippetsEngine.blocks(activity, syntax) else emptyMap()
         val found = if (snippets) CodeBlocks.suggest(text, cursor, blocks.keys) else null
         val query = query(text, cursor, force)
         val a = host(editor)
@@ -150,9 +108,9 @@ class EditorAssist private constructor(private val activity: Activity, private v
         if (!quiet) dismissedAt = -1
         val indent = indent(editor)
         val gen = generation
-        val list = ArrayList<Suggestion>()
-        var words = emptyList<Suggestion>()
-        var types: List<Suggestion>? = null   // null albo pusta = zostają słowa
+        val list = ArrayList<AssistBar.Suggestion>()
+        var words = emptyList<AssistBar.Suggestion>()
+        var types: List<AssistBar.Suggestion>? = null   // null albo pusta = zostają słowa
         var waiting = 1
         // lista i słowa liczą się osobno: jedno odświeżenie, gdy gotowe są oba, a gdy jedno się spóźnia – to, co już jest
         // Emmet dla nieznanej właściwości CSS dokleja tylko „: ;” – niedokończone słowo („backgr”) uzupełniają wtedy słowa
@@ -161,8 +119,8 @@ class EditorAssist private constructor(private val activity: Activity, private v
             // w JSX sama nazwa z typów (np. komponent) jest ważniejsza niż zgadywany znacznik; skrót z operatorami to na pewno Emmet
             val own = list.filterNot { it.echo() && line.isNotEmpty() && !complete || !types.isNullOrEmpty() && !it.block && it.name.none { c -> c in OPERATORS } }
             val now = text.subSequence(wordStart, cursor).toString()
-            val markup = syntax !in SCRIPTS && EmmetBridge.suggests(syntax)
-            show(if (quiet) emptyList() else Words.merge(own, line.filterNot { w -> own.any { it.name == w.name } }, markup) { it.name == now }, wordStart, cursor, typed?.sign)
+            val markup = syntax !in SCRIPTS && EmmetEngine.suggests(syntax)
+            if (!closed) bar.show(if (quiet) emptyList() else Words.merge(own, line.filterNot { w -> own.any { it.name == w.name } }, markup) { it.name == now }, wordStart, cursor, typed?.sign)
         } }
         fun done() { if (--waiting == 0) ready() }
         if (query != null && !quiet) {
@@ -170,7 +128,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
             search(query, cursor) { result ->
                 if (gen != generation) return@search
                 if (types.isNullOrEmpty()) complete = result.complete
-                words = result.items.map { item -> Suggestion(item.word, "", false, item) { applyWord(item) } }
+                words = result.items.map { item -> AssistBar.Suggestion(item.word, "", false, item) { applyWord(item) } }
                 done()
             }
         }
@@ -182,7 +140,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
                 if (name < 0) return
                 val items = t.items(now)
                 if (items.isNotEmpty()) complete = items.any { it.name == now }
-                types = items.filter { it.name != now }.map { i -> Suggestion(if (i.call) i.name + "()" else i.name, i.from, false, Words.Item(i.name, i.start, i.kind == "keyword"), i.kind) { applyTyped(t, i) } }
+                types = items.filter { it.name != now }.map { i -> AssistBar.Suggestion(if (i.call) i.name + "()" else i.name, i.from, false, Words.Item(i.name, i.start, i.kind == "keyword"), i.kind) { applyTyped(t, i) } }
             }
             val old = typed?.takeIf { it.fits(text, from, cursor) }
             if (old != null) { known = true; take(old) }
@@ -207,9 +165,9 @@ class EditorAssist private constructor(private val activity: Activity, private v
             val p = CodeBlocks.pattern(c.key)
             val body = if (p == null) entry.body else CodeBlocks.bind(entry.body, p, c.values)
             val name = if (p != null && c.values != null && null !in c.values) text.subSequence(wordStart, cursor).toString() else CodeBlocks.label(c.key)
-            list.add(Suggestion(name, firstLine(CodeBlocks.render(body, "", indent).text.toString()), true) { applyBlock(gen, wordStart, cursor, body, indent) })
+            list.add(AssistBar.Suggestion(name, firstLine(CodeBlocks.render(body, "", indent).text.toString()), true) { applyBlock(gen, wordStart, cursor, body, indent) })
         }
-        if (!snippets || prefix.isEmpty() && found == null || !EmmetBridge.suggests(syntax) || list.size >= MAX_ROWS) {
+        if (!snippets || prefix.isEmpty() && found == null || !EmmetEngine.suggests(syntax) || list.size >= MAX_ROWS) {
             done()
             return
         }
@@ -217,9 +175,9 @@ class EditorAssist private constructor(private val activity: Activity, private v
         val window = text.subSequence(offset, EmmetBridge.windowEnd(text, cursor)).toString()
         val req = JSONObject().put("text", window).put("start", cursor - offset).put("end", cursor - offset)
             .put("syntax", syntax).put("indent", indent).put("lang", Locale.getDefault().language)
-            .put("snippets", EmmetSnippets.get(activity))
+            .put("snippets", SnippetsEngine.get(activity))
         if (offset > 0) EmmetBridge.before(text, offset)?.let { req.put("before", it) }
-        EmmetBridge.suggest(activity, req) { result ->
+        EmmetEngine.suggest(activity, req) { result ->
             if (closed || gen != generation || cursor != editor.selectionStart || cursor != editor.selectionEnd ||
                 !EmmetBridge.same(editor, offset, window)) return@suggest
             try {
@@ -230,7 +188,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
                     val name = o.getString("name")
                     if (list.any { it.name == name }) continue
                     val value = o.getJSONObject("value")
-                    list.add(Suggestion(name, firstLine(value.getString("text")), false) { applyEmmet(gen, offset, window, cursor, value) })
+                    list.add(AssistBar.Suggestion(name, firstLine(value.getString("text")), false) { applyEmmet(gen, offset, window, cursor, value) })
                 }
             } catch (e: Exception) {
             }
@@ -244,8 +202,8 @@ class EditorAssist private constructor(private val activity: Activity, private v
 
     /** Słowo przed kursorem do uzupełnienia; null = wyłączone albo nie ma czego uzupełniać. */
     private fun query(text: CharSequence, cursor: Int, force: Boolean): Query? {
-        val words = EmmetSnippets.enabled(activity, WORDS)
-        val keys = EmmetSnippets.enabled(activity, KEYWORDS)
+        val words = SnippetsEngine.enabled(activity, WORDS)
+        val keys = SnippetsEngine.enabled(activity, KEYWORDS)
         if (!words && !keys || !force && !Words.wordChar(text[cursor - 1], true)) return null
         val doc = host(editor)?.compatDocument() ?: return null
         if (doc.textLength() != text.length) return null
@@ -258,9 +216,6 @@ class EditorAssist private constructor(private val activity: Activity, private v
 
     // ---------------------------------------------------------------- podpowiedzi z typów
 
-    /** Parametry wywołania, w którym stoi kursor: [now] – bieżący, [at] – początek argumentów. */
-    private class Sign(val at: Int, val before: String, val now: String, val after: String, val note: String)
-
     /** Odpowiedź silnika dla nazwy [from]..[to] w tekście [text]; kolejne litery tej nazwy tylko zawężają listę, chyba że jest dłuższa ([more]). */
     private class Typed(val doc: Document, private val text: String, private val from: Int, private val to: Int, o: JSONObject) {
         class Item(val name: String, val kind: String, val insert: String, val start: Int, val from: String, val source: JSONObject?) {
@@ -271,7 +226,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
             Item(i.getString("name"), i.optString("kind"), i.getString("insert"), i.getInt("start"), i.optString("from"),
                 if (i.has("source")) JSONObject().put("name", i.getString("name")).put("source", i.get("source")).put("data", i.opt("data")) else null)
         }
-        val sign = o.optJSONObject("sign")?.let { Sign(it.getInt("at"), it.optString("before"), it.optString("now"), it.optString("after"), it.optString("note")) }
+        val sign = o.optJSONObject("sign")?.let { AssistBar.Sign(it.getInt("at"), it.optString("before"), it.optString("now"), it.optString("after"), it.optString("note")) }
 
         /** Czy [now] różni się tylko dłuższą nazwą przed kursorem. */
         fun fits(now: CharSequence, start: Int, cursor: Int) = start == from && cursor >= to && now.length - cursor == text.length - to &&
@@ -283,8 +238,6 @@ class EditorAssist private constructor(private val activity: Activity, private v
     }
 
     private var typed: Typed? = null
-    /** Wywołanie, dla którego użytkownik zamknął parametry. */
-    private var signOff = -1
 
     private fun applyTyped(t: Typed, item: Typed.Item): Boolean {
         val cursor = editor.selectionStart; val before = editor.text.toString()
@@ -335,10 +288,9 @@ class EditorAssist private constructor(private val activity: Activity, private v
     }
 
     private fun put(start: Int, end: Int, text: String) {
-        generation++
-        handler.removeCallbacks(pending)
+        stale()
         dismissedEnd = start + text.length
-        dismissedAt = shownStart   // dłuższe słowa z tym początkiem nie wracają od razu na listę
+        dismissedAt = bar.start   // dłuższe słowa z tym początkiem nie wracają od razu na listę
         hide()
         own {
             editor.text.replace(start, end, text)
@@ -356,32 +308,27 @@ class EditorAssist private constructor(private val activity: Activity, private v
         }
     }
 
-    private fun accept(): Boolean = popup != null && !EmmetFields.isActive(activity) && shown.getOrNull(selected)?.apply?.invoke() == true
+    private fun accept(): Boolean = bar.isOpen && !EmmetFields.isActive(activity) && bar.current?.apply?.invoke() == true
 
     /** Zatwierdzanie spacją (ustawienie): tylko słowa z aktualnej listy; całe słowo zamienia dopiero wybór strzałkami. */
     private fun space() {
-        if (popup == null || editor.selectionStart != anchor || complete && !chosen || shown.getOrNull(selected)?.word?.let { it.start < anchor } != true ||
-            !activity.getSharedPreferences(EmmetSnippets.PREFS, 0).getBoolean(SPACE, false)) return
+        if (!bar.isOpen || editor.selectionStart != bar.cursor || complete && !bar.chosen || bar.current?.word?.let { it.start < bar.cursor } != true ||
+            !activity.getSharedPreferences(SnippetsEngine.PREFS, 0).getBoolean(SPACE, false)) return
         accept()
     }
 
-    private fun move(by: Int) {
-        chosen = true
-        select((selected + by + shown.size) % shown.size)
-    }
-
-    private fun select(index: Int) {
-        selected = index
-        for ((i, v) in views.withIndex()) v.isSelected = i == index
-        val v = views.getOrNull(index) ?: return
-        if (index > 0 || chosen) v.post { v.requestRectangleOnScreen(Rect(0, 0, v.width, v.height), false) }
-    }
-
-    private fun dismissWord() {
-        dismissedAt = shownStart; dismissedEnd = editor.selectionStart
-        if (shown.isEmpty()) signOff = typed?.sign?.at ?: -1
+    /** Odpowiedzi w drodze i czekające odświeżenie tracą ważność. */
+    private fun stale() {
         generation++
         handler.removeCallbacks(pending)
+    }
+
+    private fun hide() = bar.hide()
+
+    private fun dismissWord() {
+        dismissedAt = bar.start; dismissedEnd = editor.selectionStart
+        if (bar.shown.isEmpty()) bar.signOff = typed?.sign?.at ?: -1
+        stale()
         hide()
     }
 
@@ -440,195 +387,6 @@ class EditorAssist private constructor(private val activity: Activity, private v
     private fun restartInput() =
         (activity.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.restartInput(editor)
 
-    private fun hide() {
-        if (popup != null) editor.viewTreeObserver.removeOnGlobalLayoutListener(follow)
-        popup?.dismiss()
-        popup = null
-        anchor = -1
-        shown = emptyList(); views = emptyList(); chosen = false
-    }
-
-    // ---------------------------------------------------------------- widok
-
-    private fun dp(v: Int) = Ui.dp(activity, v)
-
-    private fun show(list: List<Suggestion>, wordStart: Int, cursor: Int, sign: Sign? = null) {
-        if (sign?.at != signOff) signOff = -1
-        val call = sign?.takeIf { signOff < 0 }
-        if (list.isEmpty() && call == null || closed || activity.isFinishing) { hide(); return }
-        val primary = Ui.appColor(activity, "text_primary", Ui.primary(activity))
-        val secondary = Ui.appColor(activity, "text_secondary", Ui.secondary(activity))
-
-        val card = LinearLayout(activity).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(INSET), 0, dp(INSET), dp(INSET))
-        }
-        val keep = if (chosen) shown.getOrNull(selected)?.name else null
-        val items = list.map { s -> chip(s, primary, secondary).also { ListRows.card(it, true, true, s === list.first(), s === list.last(), selected = accent()) } }
-        if (call != null) card.addView(parameters(call, primary, secondary))
-        if (items.isNotEmpty()) {
-            val strip = LinearLayout(activity)
-            for ((i, v) in items.withIndex()) strip.addView(v,
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT).apply { if (i > 0) marginStart = dp(2) })
-            strip.addView(iconButton("snooze", "assist_hide") { hideForSession() })
-            val bar = LinearLayout(activity).apply { gravity = Gravity.CENTER_VERTICAL }
-            bar.addView(HorizontalScrollView(activity).apply {
-                isHorizontalScrollBarEnabled = false
-                addView(strip)
-            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            bar.addView(iconButton("close", "assist_close") { dismissWord() })
-            card.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(INSET) })
-        }
-        AppUi.applyFont(card)
-        val frame = Rect()
-        editor.getWindowVisibleDisplayFrame(frame)
-        val width = minOf(frame.width() - dp(16), dp(560))
-        limit = bottomLimit(frame); screen = frame.width()
-        shown = list
-        views = items
-        shownStart = wordStart
-        val at = shown.indexOfFirst { it.name == keep }
-        chosen = at >= 0
-        select(maxOf(at, 0))
-        card.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
-        val x = frame.left + (frame.width() - width) / 2
-        val room = card.measuredHeight + dp(8)
-        // pasek nie zasłania wiersza z kursorem: gdy pod nim brakuje miejsca, stoi nad nim
-        val caret = editor.caretLine()
-        val y = maxOf(frame.top, (if (caret != null && caret.last > limit - room && caret.first - room > frame.top) minOf(caret.first, limit) else limit) - room)
-        anchor = cursor
-        popup?.let { open ->
-            if (open.isShowing) {   // to samo okno, nowa zawartość – bez znikania i animacji
-                // setContentView nie działa na widocznym oknie – podmieniamy zawartość ramki
-                (open.contentView as? FrameLayout)?.run { removeAllViews(); addView(card) }
-                open.update(x, y, width, card.measuredHeight)
-                return
-            }
-        }
-        popup?.dismiss()
-        val corner = dp(20 + INSET).toFloat()   // współśrodkowo z rogami skrajnych kart
-        val holder = FrameLayout(activity).apply {
-            addView(card)
-            // okno nie przyjmuje klawiszy, ale po naciśnięciu klawisza system i tak zaznaczałby w nim pierwszy przycisk („Ukryj”)
-            descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
-            outlineProvider = object : android.view.ViewOutlineProvider() {
-                override fun getOutline(v: View, o: android.graphics.Outline) = o.setRoundRect(0, 0, v.width, v.height, corner)
-            }
-            clipToOutline = true
-        }
-        val window = PopupWindow(holder, width, card.measuredHeight, false).apply {
-            setBackgroundDrawable(GradientDrawable().apply {
-                cornerRadius = corner
-                setColor(AppUi.BACK)   // jak listy wyboru: ciemniejsze od kart
-                setStroke(dp(1), AppUi.CARD_FRAME)
-            })
-            elevation = dp(8).toFloat()
-            inputMethodMode = PopupWindow.INPUT_METHOD_NOT_NEEDED
-            animationStyle = android.R.style.Animation_Toast
-            isOutsideTouchable = false
-        }
-        popup = window
-        try {
-            window.showAtLocation(editor, Gravity.TOP or Gravity.START, x, y)
-            editor.viewTreeObserver.run { removeOnGlobalLayoutListener(follow); addOnGlobalLayoutListener(follow) }
-        } catch (e: RuntimeException) {
-            popup = null
-            anchor = -1
-        }
-    }
-
-    /** Lista trzyma się klawiatury: zamknięcie klawiatury albo obrót ekranu ją chowa, inna wysokość klawiatury przesuwa. */
-    private fun followKeyboard() {
-        val open = popup ?: return
-        val frame = Rect().also(editor::getWindowVisibleDisplayFrame)
-        val now = bottomLimit(frame)
-        if (now == limit && frame.width() == screen) return
-        if (frame.width() != screen || now - limit > dp(KEYBOARD)) {
-            generation++
-            handler.removeCallbacks(pending)
-            hide()
-            return
-        }
-        limit = now
-        open.update(frame.left + (frame.width() - open.width) / 2, maxOf(frame.top, now - open.height - dp(8)), open.width, open.height)
-    }
-
-    /** Dolna granica paska: nad widocznym wierszem dodatkowych klawiszy i paskiem problemów. */
-    private fun bottomLimit(frame: Rect): Int {
-        val keys = EditorProblems.bottom(activity) ?: return frame.bottom
-        if (!keys.isShown || keys.height == 0) return frame.bottom
-        val at = IntArray(2)
-        keys.getLocationOnScreen(at)
-        return minOf(frame.bottom, at[1])
-    }
-
-    /** Przycisk nagłówka 40 dp; fala dotyku w kole tej wielkości, żeby nie wychodziła poza kartę. */
-    private fun iconButton(icon: String, label: String, click: () -> Unit) =
-        ListRows.iconButton(activity, icon, AppUi.text(activity, label)) { click() }.apply {
-            (background as? RippleDrawable)?.radius = dp(20)
-            scaleType = ImageView.ScaleType.CENTER
-            tooltipText = contentDescription
-            layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
-        }
-
-    /** Podpowiedź na pasku: ikona rodzaju, nazwa i podgląd rozwinięcia albo miejsce, z którego przyjdzie import. */
-    private fun chip(s: Suggestion, primary: Int, secondary: Int): View {
-        val (label, icon) = when {
-            s.word == null -> if (s.block) "assist_snippet" to "blocks" else "assist_emmet" to "emmet"
-            s.word.keyword -> "assist_keyword" to "code"
-            s.kind == null -> "assist_word" to "notes"
-            s.kind == "string" -> "assist_value" to "notes"
-            s.kind in FILES -> "assist_file" to "file"
-            else -> "assist_typed" to "pairs"
-        }
-        return LinearLayout(activity).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(44)
-            setPadding(dp(12), 0, dp(14), 0)
-            contentDescription = AppUi.text(activity, label) + ": " + s.name
-            setOnClickListener { s.apply() }
-            addView(ImageView(activity).apply {
-                setImageDrawable(Icons.get(activity, icon))
-                imageTintList = AppUi.tint(activity)
-                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            }, LinearLayout.LayoutParams(dp(18), dp(18)).apply { marginEnd = dp(8) })
-            addView(TextView(activity).apply {
-                text = if (s.preview.isEmpty()) s.name else SpannableStringBuilder(s.name + "  " + s.preview).apply {
-                    setSpan(ForegroundColorSpan(secondary), s.name.length, length, 0)
-                }
-                textSize = 14f
-                setTextColor(primary)
-                maxLines = 1
-                maxWidth = dp(240)
-                ellipsize = TextUtils.TruncateAt.END
-            })
-        }
-    }
-
-    /** Kolor podpowiedzi, którą zatwierdzi Tab: karta z domieszką koloru wiodącego. */
-    private fun accent(): Int {
-        val base = AppUi.CARD
-        val tint = AppUi.fill(activity)
-        fun mix(shift: Int) = ((base shr shift and 0xFF) * 7 + (tint shr shift and 0xFF) * 3) / 10 shl shift
-        return 0xFF shl 24 or mix(16) or mix(8) or mix(0)
-    }
-
-    /** Parametry wywołania, bieżący wyróżniony; dotknięcie chowa je do następnego wywołania. */
-    private fun parameters(s: Sign, primary: Int, secondary: Int) = TextView(activity).apply {
-        // długa lista: nazwa funkcji i to, co tuż przed bieżącym
-        val before = if (s.before.length > MAX_BEFORE) s.before.substringBefore('(') + "(… " + s.before.takeLast(MAX_BEFORE / 3).substringAfter(' ') else s.before
-        text = SpannableStringBuilder(before).append(s.now).append(s.after).apply {
-            for (span in listOf(StyleSpan(Typeface.BOLD), ForegroundColorSpan(AppUi.fill(activity)))) setSpan(span, before.length, before.length + s.now.length, 0)
-            if (s.note.isNotEmpty()) append("\n" + s.note).setSpan(ForegroundColorSpan(secondary), length - s.note.length, length, 0)
-        }
-        textSize = 13f
-        setTextColor(primary)
-        maxLines = 4
-        ellipsize = TextUtils.TruncateAt.END
-        setPadding(dp(8), dp(INSET + 2), dp(8), dp(2))
-        setOnClickListener { signOff = s.at; generation++; if (shown.isEmpty()) hide() else request() }
-    }
-
     private fun hideForSession() {
         hidden[activity] = true
         generation++
@@ -637,24 +395,19 @@ class EditorAssist private constructor(private val activity: Activity, private v
     }
 
     companion object {
-        /** Ustawienia obok „suggestions” i „pairs” ([EmmetSnippets.PREFS]). */
+        /** Ustawienia obok „suggestions” i „pairs” ([SnippetsEngine.PREFS]). */
         const val WORDS = "words"
         const val KEYWORDS = "keywords"
         const val SPACE = "space"
         const val TYPES = "types"
         private const val MAX_TYPED = 40
-        private const val MAX_BEFORE = 90
-        private val FILES = setOf("script", "directory", "external module name")
         private const val DELAY = 200L
         private const val LATE = 120L
         private const val LATE_TYPES = 500L
         private const val MAX_TEXT = 524288
         private const val MAX_ROWS = 4
-        private const val INSET = 8
         private const val OPERATORS = ":<>#+*^[]{}"
         private val SCRIPTS = setOf("jsx", "tsx")
-        /** O ile dp musi się odsłonić, żeby uznać to za zamknięcie klawiatury. */
-        private const val KEYBOARD = 150
         private val sessions = WeakHashMap<CodeView, EditorAssist>()
         /** „Ukryj”: bez podpowiedzi do zamknięcia ekranu edytora (stały wyłącznik jest w ustawieniach snippetów). */
         private val hidden = WeakHashMap<Activity, Boolean>()
@@ -662,11 +415,11 @@ class EditorAssist private constructor(private val activity: Activity, private v
         /** Słowa innych kart: ważne dla tej wersji treści. */
         private class Indexed(val version: Long, val dash: Boolean, val words: Array<String>)
         private val indexed = WeakHashMap<Document, Indexed>()
-        private val worker by lazy { java.util.concurrent.Executors.newSingleThreadExecutor { Thread(it, "words").apply { isDaemon = true } } }
+        private val worker by lazy { worker("words") }
         /** Klawisz obsłużony przez listę przy naciśnięciu – puszczenie też jest zajęte. */
         private var held = 0
 
-        private fun anyEnabled(c: Context) = EmmetSnippets.enabled(c, "suggestions") || EmmetSnippets.enabled(c, WORDS) || EmmetSnippets.enabled(c, KEYWORDS) || EmmetSnippets.enabled(c, TYPES)
+        private fun anyEnabled(c: Context) = SnippetsEngine.enabled(c, "suggestions") || SnippetsEngine.enabled(c, WORDS) || SnippetsEngine.enabled(c, KEYWORDS) || SnippetsEngine.enabled(c, TYPES)
 
         private fun firstLine(text: String): String {
             val t = text.trim()
@@ -702,14 +455,13 @@ class EditorAssist private constructor(private val activity: Activity, private v
         }
 
         private fun delete(editor: CodeView): Boolean =
-            EmmetSnippets.enabled(editor.context, "pairs") && editor.selectionStart == editor.selectionEnd &&
+            SnippetsEngine.enabled(editor.context, "pairs") && editor.selectionStart == editor.selectionEnd &&
                 apply(editor, PairRules.backspace(editor.text, editor.selectionStart))
 
         @JvmStatic
         fun dismiss(activity: Activity) {
             for (a in sessions.values) if (a.activity === activity) {
-                a.generation++
-                a.handler.removeCallbacks(a.pending)
+                a.stale()
                 a.hide()
             }
         }
@@ -727,14 +479,14 @@ class EditorAssist private constructor(private val activity: Activity, private v
         @JvmStatic
         fun listKey(editor: CodeView, code: Int, event: KeyEvent, plain: Boolean): Boolean {
             if (event.action == KeyEvent.ACTION_UP && held == code) { held = 0; return true }
-            val a = sessions[editor]?.takeIf { it.popup != null && plain && (it.shown.isNotEmpty() || code == KeyEvent.KEYCODE_ESCAPE) } ?: return false
+            val a = sessions[editor]?.takeIf { it.bar.isOpen && plain && (it.bar.shown.isNotEmpty() || code == KeyEvent.KEYCODE_ESCAPE) } ?: return false
             if (event.action == KeyEvent.ACTION_UP) return code == KeyEvent.KEYCODE_TAB && event.keyCode != code && a.accept()   // głośność jako Tab
             if (event.action != KeyEvent.ACTION_DOWN) return false
             when (code) {
                 KeyEvent.KEYCODE_TAB -> if (!a.accept()) return false
                 KeyEvent.KEYCODE_ESCAPE -> a.dismissWord()
-                KeyEvent.KEYCODE_DPAD_UP -> a.move(-1)
-                KeyEvent.KEYCODE_DPAD_DOWN -> a.move(1)
+                KeyEvent.KEYCODE_DPAD_UP -> a.bar.move(-1)
+                KeyEvent.KEYCODE_DPAD_DOWN -> a.bar.move(1)
                 else -> return false
             }
             held = code
@@ -750,8 +502,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
         fun open(editor: CodeView) {
             val a = sessions[editor] ?: return
             if (!LineActions.writable(editor)) return
-            a.generation++
-            a.handler.removeCallbacks(a.pending)
+            a.stale()
             a.request(force = true)
         }
 
@@ -794,7 +545,7 @@ class EditorAssist private constructor(private val activity: Activity, private v
         @JvmStatic
         fun type(editor: CodeView?, text: CharSequence?): Boolean {
             if (editor == null || text == null || text.length != 1 || !editor.isEnabled ||
-                !EmmetSnippets.enabled(editor.context, "pairs")) return false
+                !SnippetsEngine.enabled(editor.context, "pairs")) return false
             return PairRules.typeInEditor(editor, text[0], syntax(editor))
         }
 

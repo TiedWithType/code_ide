@@ -2,9 +2,10 @@ package com.code.ide.settings
 
 import android.app.Activity
 import com.code.ide.extension.ExtensionsEngine
+import com.code.ide.fonts.FontsEngine
+import com.code.ide.fonts.GoogleFonts
 import com.code.ide.ui.AppUi
-import com.code.ide.util.FontUtils
-import com.code.ide.util.GoogleFonts
+import com.code.ide.ui.Dialogs
 import java.text.Collator
 
 /**
@@ -17,13 +18,13 @@ internal class FontPicker(private val a: Activity, private val title: String, pr
 
     val items = listOf(default) + sorted(fonts)
 
-    private fun named(i: Item): CharSequence = (i.label + i.note).let { s -> i.value?.let { AppUi.inFace(s, FontUtils.themeTypeface(a, listOf(it))) } ?: s }
+    private fun named(i: Item): CharSequence = (i.label + i.note).let { s -> i.value?.let { AppUi.inFace(s, FontsEngine.themeTypeface(a, listOf(it))) } ?: s }
 
     /** Tekst pola dla wartości [value]; nieznana = domyślna. */
     fun shown(value: String?): CharSequence = named(items.firstOrNull { it.value == value } ?: default)
 
     /** Okno z zaznaczoną [current]. Czcionka do pobrania trafia do [done] dopiero po pobraniu, o ile nie wybrano w tym czasie innej. */
-    fun show(current: String?, done: (String?) -> Unit) = AppUi.pick(a, title, items.map(::named), items.indexOfFirst { it.value == current }) { i ->
+    fun show(current: String?, done: (String?) -> Unit) = Dialogs.pick(a, title, items.map(::named), items.indexOfFirst { it.value == current }) { i ->
         val value = items[i].value
         val choice = Any()
         last = choice

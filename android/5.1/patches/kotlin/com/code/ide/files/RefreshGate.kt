@@ -1,7 +1,5 @@
 package com.code.ide.files
 
-import com.code.ide.fs.implementation.FSElement
-
 /**
  * Kiedy lista plików ma się odświeżyć: jedno wczytywanie naraz, zmiany z krótkiego czasu razem, a przy [blocked] (dotyk, zaznaczone pliki,
  * zamknięta szuflada) żądanie czeka na [retry]. [later] – uruchomienie po chwili, [load] – ciche wczytanie między [begin] i [end]. Wątek główny.

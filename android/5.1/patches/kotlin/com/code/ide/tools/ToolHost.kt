@@ -12,15 +12,15 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import com.code.ide.emmet.EmmetBridge
+import com.code.ide.snippets.EmmetEngine
 import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
 import com.code.ide.util.Config
-import org.json.JSONObject
-import org.json.JSONTokener
+import com.code.ide.util.worker
 import java.io.ByteArrayInputStream
 import java.util.WeakHashMap
-import java.util.concurrent.Executors
+import org.json.JSONObject
+import org.json.JSONTokener
 
 /**
  * Uruchamia skrypty narzędzi z rozszerzeń. Osobny WebView na aktywność ze stroną `assets/tools/host.html`, w niej osobny Web Worker na narzędzie.
@@ -28,13 +28,13 @@ import java.util.concurrent.Executors
  * a gdy sama nie odpowie, aplikacja zamyka silnik. Po [IDLE] bez pracy silnik znika i zwalnia pamięć. Narzędzie z programem przejmuje [BunTool].
  */
 object ToolHost {
-    const val MIN_WEBVIEW = EmmetBridge.MIN_WEBVIEW
+    const val MIN_WEBVIEW = EmmetEngine.MIN_WEBVIEW
     private const val ORIGIN = "https://tools.invalid"
     private const val LOAD_LIMIT = 15_000L
     private const val SPARE = 5_000L
     private const val IDLE = 180_000L
     /** Odpowiedź w znakach JSON: tekst po formatowaniu bywa dłuższy, a znak zapisany jako \uXXXX zajmuje 6. */
-    private const val MAX_ANSWER = 8 * Tools.MAX_TEXT
+    private const val MAX_ANSWER = 8 * ToolsEngine.MAX_TEXT
 
     /** [value] – JSONObject albo JSONArray; null, gdy [error]: timeout, large, script, webview, engine, cancelled. */
     class Answer(val value: Any?, val error: String = "")
@@ -43,11 +43,11 @@ object ToolHost {
     interface Job { fun cancel() }
 
     private val engines = WeakHashMap<Activity, Engine>()
-    private val background = Executors.newSingleThreadExecutor { Thread(it, "ToolHost").apply { isDaemon = true } }
+    private val background = worker("ToolHost")
     private var hooked = false
 
     /** Woła [method] (`format`, `check`) z zapytaniem z [request] (poza wątkiem interfejsu); [done] zawsze raz, w wątku interfejsu. */
-    fun run(a: Activity, t: Tools.Tool, method: String, language: String, limit: Long, request: () -> JSONObject, done: (Answer) -> Unit): Job {
+    fun run(a: Activity, t: ToolsEngine.Tool, method: String, language: String, limit: Long, request: () -> JSONObject, done: (Answer) -> Unit): Job {
         if (t.tool.program != null) return BunTool.run(a, t, method, limit, request, done)
         val engine = if (a.isFinishing || a.isDestroyed) null else try { engine(a) } catch (e: Exception) { AppLog.e("CodeIDE", "ToolHost", e); null }
         if (engine == null || engine.outdated) {
@@ -85,7 +85,7 @@ object ToolHost {
         private val files = java.util.concurrent.ConcurrentHashMap<String, () -> java.io.InputStream>()
         private val keys = HashMap<String, String>()   // rozszerzenie/narzędzie → klucz workera
         private var last = 0
-        val outdated = EmmetBridge.chromium(view.settings.userAgentString) in 1 until MIN_WEBVIEW
+        val outdated = EmmetEngine.chromium(view.settings.userAgentString) in 1 until MIN_WEBVIEW
         var closed = false
             private set
         private val idle = Runnable { close("cancelled") }
@@ -171,7 +171,7 @@ object ToolHost {
             }
         }
 
-        fun call(t: Tools.Tool, method: String, language: String, limit: Long, request: () -> JSONObject, done: (Answer) -> Unit): Job {
+        fun call(t: ToolsEngine.Tool, method: String, language: String, limit: Long, request: () -> JSONObject, done: (Answer) -> Unit): Job {
             Ui.main.removeCallbacks(idle)
             val slot = t.extension.id + "/" + t.name
             val before = keys.put(slot, t.key)

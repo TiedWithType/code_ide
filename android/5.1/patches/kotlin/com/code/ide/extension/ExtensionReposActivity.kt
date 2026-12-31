@@ -10,6 +10,8 @@ import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.TextView
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Buttons
+import com.code.ide.ui.Dialogs
 import com.code.ide.ui.ListRows
 import com.code.ide.ui.Ui
 import com.code.ide.util.Config
@@ -61,14 +63,14 @@ class ExtensionReposActivity : ExtensionInstallActivity() {
     /** Opis i podpis od autora, liczba rozszerzeń, a przy nich to, co da się sprawdzić: adres i odcisk zaakceptowanego certyfikatu. */
     private fun about(address: String, c: ExtensionCatalog?) {
         val print = ExtensionCert.display(ExtensionRepos.trusted(this, address) ?: return)
-        val b = AppUi.title(AlertDialog.Builder(this), c?.title(address == ExtensionCatalog.DEFAULT) ?: ExtensionCatalog.label(address)).setView(ListRows.dialog(this) {
+        val b = Dialogs.title(AlertDialog.Builder(this), c?.title(address == ExtensionCatalog.DEFAULT) ?: ExtensionCatalog.label(address)).setView(ListRows.dialog(this) {
             c?.description?.ifEmpty { null }?.let { addView(ListRows.note(context, it)) }
             addView(ListRows.row(context, "cloud", ExtensionCatalog.label(address), c?.signature?.ifEmpty { null }?.let { t("catalog_signature", it) }).view)
             if (c != null) addView(ListRows.row(context, "extension", t("catalog_count", c.entries.size), c.skipped.takeIf { it > 0 }?.let { t("catalog_skipped", it) }).view)
             addView(fingerprint(print))
         })
         if (address == ExtensionCatalog.DEFAULT) b.setPositiveButton(android.R.string.ok, null)
-        else AppUi.destructive(b.setNegativeButton(android.R.string.ok, null).setPositiveButton(t("extensions_remove_yes")) { _, _ -> confirmRemove(address) }, AlertDialog.BUTTON_POSITIVE)
+        else Dialogs.destructive(b.setNegativeButton(android.R.string.ok, null).setPositiveButton(t("extensions_remove_yes")) { _, _ -> confirmRemove(address) }, AlertDialog.BUTTON_POSITIVE)
         ask(b)
     }
 
@@ -80,12 +82,12 @@ class ExtensionReposActivity : ExtensionInstallActivity() {
         ListRows.iconButton(this, "close", t("extensions_item_remove_title", ExtensionCatalog.label(address))) { confirmRemove(address) }
 
     private fun confirmRemove(address: String) {
-        dialog = AppUi.confirmDelete(this, t("catalog_repo_remove_title")) {
+        dialog = Dialogs.confirmDelete(this, t("catalog_repo_remove_title")) {
             ExtensionRepos.remove(this, address); rebuild()
         }
     }
 
-    private fun toggle(address: String, name: String) = AppUi.switch(this).apply {
+    private fun toggle(address: String, name: String) = Buttons.switch(this).apply {
         isChecked = ExtensionRepos.isEnabled(context, address)
         contentDescription = name
         setOnCheckedChangeListener { _, on ->
@@ -101,11 +103,11 @@ class ExtensionReposActivity : ExtensionInstallActivity() {
     }, "ExtensionCatalogs").start()
 
     private fun problem(key: String) =
-        ask(AppUi.title(AlertDialog.Builder(this), t("catalog_err_title")).setMessage(t(key)).setPositiveButton(android.R.string.ok, null))
+        ask(Dialogs.title(AlertDialog.Builder(this), t("catalog_err_title")).setMessage(t(key)).setPositiveButton(android.R.string.ok, null))
 
     /** Repozytorium bez zgody albo z innym certyfikatem niż zaakceptowany. */
     private fun review(address: String) {
-        ask(AppUi.title(AlertDialog.Builder(this), ExtensionCatalog.label(address)).setMessage(t("catalog_checking")).setNegativeButton(android.R.string.cancel, null))
+        ask(Dialogs.title(AlertDialog.Builder(this), ExtensionCatalog.label(address)).setMessage(t("catalog_checking")).setNegativeButton(android.R.string.cancel, null))
         val d = dialog ?: return
         check(d, { ExtensionRepos.certificate(address) }) { r -> d.dismiss(); if (r is ExtensionCert) accept(address, r) else problem(r as String) }
     }
@@ -113,7 +115,7 @@ class ExtensionReposActivity : ExtensionInstallActivity() {
     /** Zgoda na certyfikat; dopiero po niej pobierany jest spis, a repozytorium zapisywane po sprawdzeniu podpisu. */
     private fun accept(address: String, cert: ExtensionCert) {
         val until = android.text.format.DateFormat.getMediumDateFormat(this).format(cert.expires)
-        ask(AppUi.title(AlertDialog.Builder(this), t("catalog_cert_title")).setView(ListRows.dialog(this) {
+        ask(Dialogs.title(AlertDialog.Builder(this), t("catalog_cert_title")).setView(ListRows.dialog(this) {
             addView(ListRows.row(context, "cloud", ExtensionCatalog.label(address), t("catalog_cert_until", until)).view)
             addView(fingerprint(cert.display()))
             if (ExtensionRepos.changed(context, address)) addView(ListRows.note(context, t("catalog_cert_changed_note")))
@@ -143,7 +145,7 @@ class ExtensionReposActivity : ExtensionInstallActivity() {
             imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI
         }
         val hint = TextView(this).apply { text = t("catalog_repo_hint"); textSize = 13f; setPadding(0, 0, 0, dp(12)) }
-        dialog = AppUi.input(this, t("catalog_repo_add"), input, t("catalog_repo_add_yes"), note = hint) { d ->
+        dialog = Dialogs.input(this, t("catalog_repo_add"), input, t("catalog_repo_add_yes"), note = hint) { d ->
             val ok = d.getButton(AlertDialog.BUTTON_POSITIVE)
             if (!ok.isEnabled) return@input
             val address = ExtensionCatalog.address(input.text.toString())

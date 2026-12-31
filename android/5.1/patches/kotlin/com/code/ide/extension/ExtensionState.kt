@@ -1,6 +1,6 @@
 package com.code.ide.extension
 
-import com.code.ide.emmet.SnippetData
+import com.code.ide.snippets.SnippetData
 import com.code.ide.theme.ThemeJson
 import org.json.JSONArray
 import org.json.JSONObject

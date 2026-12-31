@@ -1,8 +1,8 @@
 package com.code.ide.document
 
+import com.code.ide.text.TextChars
 import java.io.IOException
 import java.io.Writer
-import com.code.ide.compat.TextChars
 
 /** Zapis dokumentu strumieniowo (bez budowania całego Stringa) z wybranymi końcami linii. */
 object DocumentStreamWriter {

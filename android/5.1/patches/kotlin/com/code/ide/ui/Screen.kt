@@ -22,12 +22,10 @@ abstract class Screen : Activity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         Notice.watch(this)
-        AppUi.homeBar(this)
+        Buttons.homeBar(this)
         AppUi.applyNavigationBar(this, AppUi.BACK)
         AppUi.fitBars(this)
     }
-
-    override fun onDestroy() { com.code.ide.extension.ExtensionsEngine.unwatch(this); super.onDestroy() }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (item.itemId != android.R.id.home) return super.onOptionsItemSelected(item)
@@ -42,8 +40,8 @@ abstract class Screen : Activity() {
         addView(content, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
     }
 
-    /** Pole [AppUi.search] nad listą ekranu. */
-    protected fun searchBar(field: EditText): View = AppUi.labeled(field, background = AppUi.BACK).apply {
+    /** Pole [Dialogs.search] nad listą ekranu. */
+    protected fun searchBar(field: EditText): View = Fields.labeled(field, background = AppUi.BACK).apply {
         // pole nie otwiera klawiatury przy wejściu na ekran: pierwszy fokus dostaje opakowanie
         isFocusableInTouchMode = true
         layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { setMargins(dp(16), dp(4), dp(16), dp(12)) }

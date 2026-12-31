@@ -1,9 +1,9 @@
 package com.code.ide.files
 
+import com.code.ide.util.worker
 import java.io.File
 import java.io.FileInputStream
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.Executors
 
 /**
  * Czy plik jest tekstem do edycji (lista plików: nie-tekst wyszarzony). Najpierw rozszerzenie (obrazy, archiwa,
@@ -101,7 +101,7 @@ object FileKinds {
     private const val MAX_CACHE = 2048
     private val cache = ConcurrentHashMap<String, Kind>()
     private val pending = ConcurrentHashMap.newKeySet<String>()
-    private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "FileKinds").apply { isDaemon = true } }
+    private val worker = worker("FileKinds")
 
     /**
      * Czy wyszarzyć plik [name]; [localPath] (plik lokalny) pozwala sprawdzić zawartość nieznanych rozszerzeń.

@@ -9,8 +9,8 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.code.ide.extension.AppParts
+import com.code.ide.fonts.GmsFonts
 import com.code.ide.ui.AppUi
-import com.code.ide.util.GmsFonts
 import java.io.IOException
 
 /**

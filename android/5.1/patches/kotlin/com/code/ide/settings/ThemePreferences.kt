@@ -1,7 +1,5 @@
 package com.code.ide.settings
 
-import com.code.ide.ui.Screen
-import com.code.ide.ui.Ui
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
@@ -12,16 +10,22 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.code.ide.extension.ExtensionExportActivity
 import com.code.ide.extension.ExtensionsEngine
+import com.code.ide.fonts.FontsEngine
 import com.code.ide.theme.EditTheme
 import com.code.ide.theme.Theme
 import com.code.ide.theme.ThemeCard
-import com.code.ide.theme.ThemeIO
+import com.code.ide.theme.ThemeEngine
 import com.code.ide.theme.ThemeFonts
+import com.code.ide.theme.ThemeIO
 import com.code.ide.theme.ThemeRef
-import com.code.ide.util.FontUtils
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.BackHook
+import com.code.ide.ui.Buttons
+import com.code.ide.ui.Dialogs
+import com.code.ide.ui.Fields
 import com.code.ide.ui.ListRows
+import com.code.ide.ui.Screen
+import com.code.ide.ui.Ui
 
 /**
  * Motywy: jedna lista (własne, potem każde rozszerzenie) do wyboru motywu aplikacji ([PICK]) albo do edycji ([EDIT], tylko [Theme.allowEdit]),
@@ -66,7 +70,7 @@ open class ThemePreferences : Screen() {
     override fun onBackPressed() {
         if (theme == null) { @Suppress("DEPRECATION") super.onBackPressed(); return }
         if (!dirty) { discard(); return }
-        AppUi.confirm(this, null, t("theme_discard"), t("theme_discard_yes")) { discard() }
+        Dialogs.confirm(this, null, t("theme_discard"), t("theme_discard_yes")) { discard() }
     }
 
     // --- lista -----------------------------------------------------------------------------------------------
@@ -77,7 +81,7 @@ open class ThemePreferences : Screen() {
         val pick = mode == PICK
         title = t(if (pick) "theme_pick" else "theme_edit")
         onlyList()
-        val current = Theme.current(this)
+        val current = ThemeEngine.current(this)
         list.removeAllViews()
         var selected: View? = null
         fun group(label: String, themes: List<Theme>) {
@@ -88,11 +92,11 @@ open class ThemePreferences : Screen() {
             }.also { if (t.ref == current.ref) selected = it })
         }
         fun List<Theme>.usable() = filter { pick || it.allowEdit }
-        group(t("theme_your"), Theme.own(this).usable())
-        val bad = Theme.bad(this)
+        group(t("theme_your"), ThemeEngine.own(this).usable())
+        val bad = ThemeEngine.bad(this)
         if (bad.isNotEmpty() && list.childCount == 0) list.addView(ListRows.header(this, t("theme_your")))
         for ((file, line) in bad) list.addView(ListRows.note(this, if (line > 0) AppUi.text(this, "theme_bad_line", file, line) else AppUi.text(this, "theme_bad", file)))
-        for ((extension, themes) in Theme.extensions(this).usable().groupBy { it.extension.orEmpty() }) group(extension, themes)
+        for ((extension, themes) in ThemeEngine.extensions(this).usable().groupBy { it.extension.orEmpty() }) group(extension, themes)
         if (list.childCount == 0) {
             list.addView(ListRows.note(this, t("theme_edit_none")))
             row("add", t("theme_create"), t("theme_create_summary")) {
@@ -122,20 +126,20 @@ open class ThemePreferences : Screen() {
         val named = name != null && name != t("theme_new") && name != suggested
         if (!named) suggested = copied ?: t("theme_new")
         val draft = ThemeIO.draft(from, if (named) name else suggested, author)
-        val bases = listOf<Theme?>(null) + Theme.all(this)
+        val bases = listOf<Theme?>(null) + ThemeEngine.all(this)
         val before = draft.data(null, null)
         val at = bases.indexOfFirst { it?.ref == from?.ref }
         val labels = bases.map { it?.name ?: t("theme_base_empty") }
-        val (box, base) = AppUi.select(this, t("theme_base"), labels.getOrNull(at)) {}
+        val (box, base) = Fields.select(this, t("theme_base"), labels.getOrNull(at)) {}
         edit(draft, box)
         val editor = themeEditor ?: return
         dirty = named || author != null
         base.setOnClickListener {
-            AppUi.pick(this, t("theme_base"), labels, at) { i ->
+            Dialogs.pick(this, t("theme_base"), labels, at) { i ->
                 fun change() = create(bases[i], editor.name(), editor.author())
                 val now = draft.data(null, null)
                 if (now.background == before.background && now.colors.contentEquals(before.colors) && now.fonts == before.fonts) change()
-                else AppUi.confirm(this, null, t("theme_base_replace"), t("theme_base_replace_yes")) { change() }
+                else Dialogs.confirm(this, null, t("theme_base_replace"), t("theme_base_replace_yes")) { change() }
             }
         }
     }
@@ -146,7 +150,7 @@ open class ThemePreferences : Screen() {
     // --- edytor ----------------------------------------------------------------------------------------------
 
     /** Otwiera edytor motywu [ref] własnego albo z rozszerzenia (brak motywu albo bez edycji = lista). */
-    private fun openTheme(ref: String) { Theme.find(this, ref)?.takeIf { it.allowEdit }?.let { edit(it) } ?: showThemes() }
+    private fun openTheme(ref: String) { ThemeEngine.find(this, ref)?.takeIf { it.allowEdit }?.let { edit(it) } ?: showThemes() }
 
     /** [base] = pole „Na podstawie” nowego motywu, obok niego czcionka; przy edycji sama czcionka. */
     private fun edit(t: Theme, base: View? = null) {
@@ -156,7 +160,7 @@ open class ThemePreferences : Screen() {
         back.set(true)
         title = if (new) t("theme_create") else t.name
         lateinit var font: TextView
-        val (fontBox, fontText) = AppUi.select(this, t("theme_font"), fontChoices(t).shown()) { chooseFont(t) { font.text = it } }
+        val (fontBox, fontText) = Fields.select(this, t("theme_font"), fontChoices(t).shown()) { chooseFont(t) { font.text = it } }
         font = fontText
         val top = LinearLayout(this).apply {
             isBaselineAligned = false
@@ -175,10 +179,10 @@ open class ThemePreferences : Screen() {
         scroll.scrollTo(0, 0)
         onlyList()
         root.addView(editor.head, 0)
-        root.addView(AppUi.bottomBar(this, Ui.button(this, t("generic_save"), AppUi.BTN_PRIMARY) { save(t, editor.name(), editor.author()) }, *listOfNotNull(
-            ThemeIO.origin(this, t)?.let { AppUi.Choice(t("theme_restore")) { editor.restore(it) } },
-            if (new) null else AppUi.Choice(t("generic_delete"), danger = true) { confirmDelete(t) },
-            AppUi.Choice(t("generic_cancel")) { discard() }).toTypedArray()))
+        root.addView(Buttons.bottomBar(this, Ui.button(this, t("generic_save"), AppUi.BTN_PRIMARY) { save(t, editor.name(), editor.author()) }, *listOfNotNull(
+            ThemeIO.origin(this, t)?.let { Dialogs.Choice(t("theme_restore")) { editor.restore(it) } },
+            if (new) null else Dialogs.Choice(t("generic_delete"), danger = true) { confirmDelete(t) },
+            Dialogs.Choice(t("generic_cancel")) { discard() }).toTypedArray()))
         AppUi.applyFont(root)
     }
 
@@ -186,12 +190,12 @@ open class ThemePreferences : Screen() {
     private fun onlyList() { root.removeAllViews(); root.addView(scroll) }
 
     private fun discard() {
-        Theme.reload()   // zmiany w obiekcie motywu nie trafiają do pliku
+        ThemeEngine.reload()   // zmiany w obiekcie motywu nie trafiają do pliku
         if (mode == CREATE) finish() else showThemes()
     }
 
     private fun prefetch(fonts: List<String>) =
-        com.code.ide.util.GoogleFonts.prefetchSpecs(this, fonts.mapNotNull { FontUtils.spec(this, it) })
+        com.code.ide.fonts.GoogleFonts.prefetchSpecs(this, fonts.mapNotNull { FontsEngine.spec(this, it) })
 
     private fun save(t: Theme, name: String?, author: String?) {
         if (mode == CREATE && ThemeIO.create(this, t, name, author) != null) { toast(t("generic_saved")); finish() }
@@ -228,8 +232,8 @@ open class ThemePreferences : Screen() {
         fun shared(entry: String) = ThemeFonts.shared(entry, values) { ExtensionsEngine.fontNamed(this, it) }
         // na liście tylko czcionki motywu, których można użyć: niepobrane (Google) i nieistniejące wpisy są ukryte
         val own = declared.filter { shared(it) == null }.filter { entry ->
-            FontUtils.spec(this, entry)?.let { com.code.ide.util.GoogleFonts.typeface(this, it) != null }
-                ?: (FontUtils.themeTypeface(this, listOf(entry)) != null)
+            FontsEngine.spec(this, entry)?.let { com.code.ide.fonts.GoogleFonts.typeface(this, it) != null }
+                ?: (FontsEngine.themeTypeface(this, listOf(entry)) != null)
         }
         val used = if (ThemeFonts.usesEditorFont(fonts)) null else declared.firstNotNullOfOrNull { shared(it) ?: it.takeIf { e -> e in own } }
         return FontChoices(FontPicker(this, t("theme_font"), FontPicker.Item(null, t("theme_font_editor")),
@@ -238,7 +242,7 @@ open class ThemePreferences : Screen() {
 
     // usunięcie motywu wymaga potwierdzenia
     private fun confirmDelete(t: Theme) {
-        AppUi.confirmDelete(this, t("theme_delete_title")) {
+        Dialogs.confirmDelete(this, t("theme_delete_title")) {
             ThemeIO.remove(this, t)
             showThemes()
         }
@@ -248,7 +252,7 @@ open class ThemePreferences : Screen() {
     private fun export(t: Theme, editor: EditTheme) {
         fun open() = startActivity(Intent(this, ExtensionExportActivity::class.java).putExtra(ExtensionExportActivity.EXTRA_ONLY, t.ref))
         if (!dirty) { open(); return }
-        AppUi.confirm(this, null, t("extension_export_save_first"), t("generic_save"), danger = false) {
+        Dialogs.confirm(this, null, t("extension_export_save_first"), t("generic_save"), danger = false) {
             if (ThemeIO.save(this, t, editor.name(), editor.author())) { dirty = false; open() }
             else toast(t("theme_export_error"))
         }

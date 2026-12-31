@@ -3,14 +3,15 @@ package com.code.ide.editor
 import com.code.ide.CodeActivity
 import com.code.ide.document.Document
 import com.code.ide.extension.ExtensionCatalogActivity
+import com.code.ide.files.AppSpace
 import com.code.ide.preview.ContentPreview
-import com.code.ide.storage.AppSpace
 import com.code.ide.tools.BunRun
 import com.code.ide.tools.PackageScripts
 import com.code.ide.tools.Programs
 import com.code.ide.tools.RunActivity
-import com.code.ide.tools.Tools
+import com.code.ide.tools.ToolsEngine
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Dialogs
 import com.code.ide.ui.Notice
 import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
@@ -20,10 +21,10 @@ import java.io.IOException
 /** „Uruchom” dla JavaScriptu, TypeScriptu, stron HTML i package.json programem z rozszerzenia (Bun). */
 object RunAction {
     private fun packageJson(d: Document) = d.getPath() != null && d.getName() == "package.json"
-    private fun script(a: CodeActivity, d: Document) = Tools.language(d, a) in Tools.SCRIPTS
-    private fun page(a: CodeActivity, d: Document) = (d.getPath() == null || d.getExtension().equals("html", true)) && d.previewKind(a) == ContentPreview.Kind.HTML
+    private fun script(a: CodeActivity, d: Document) = ToolsEngine.language(d, a) in ToolsEngine.SCRIPTS
+    private fun page(a: CodeActivity, d: Document) = (d.getPath() == null || d.getExtension().equals("html", true)) && ContentPreview.kind(d, a) == ContentPreview.Kind.HTML
 
-    private fun tool(a: CodeActivity) = Tools.all(a).firstOrNull { it.tool.program != null }
+    private fun tool(a: CodeActivity) = ToolsEngine.all(a).firstOrNull { it.tool.program != null }
 
     fun suits(a: CodeActivity, d: Document?) = d != null && (packageJson(d) || script(a, d) || page(a, d))
 
@@ -57,7 +58,7 @@ object RunAction {
 
     /** Niezapisany plik i plik z innej aplikacji: jedna kopia w pamięci podręcznej, bez folderu obok; poprzednie znikają. */
     fun copy(a: CodeActivity, d: Document): File? = try {
-        val name = d.getName().takeIf { d.getPath() != null && Regex("[\\w.-]+\\.([cm]?[jt]sx?|html?)").matches(it) } ?: ("file." + (Tools.SCRIPTS[Tools.language(d, a)] ?: "html"))
+        val name = d.getName().takeIf { d.getPath() != null && Regex("[\\w.-]+\\.([cm]?[jt]sx?|html?)").matches(it) } ?: ("file." + (ToolsEngine.SCRIPTS[ToolsEngine.language(d, a)] ?: "html"))
         val dir = File(a.cacheDir, "run").apply { mkdirs() }
         if (BunRun.current?.running != true) dir.listFiles()?.forEach { if (it.name != name) AppSpace.delete(it) }
         File(dir, name).apply { writeText(d.getText()) }
@@ -75,7 +76,7 @@ object RunAction {
         fun go(start: Boolean) { if (!a.isFinishing) RunActivity.open(a, RunActivity.Target(program, dir, file.takeUnless { it.name == "package.json" }, command, start, BunRun.html(file))) }
         val running = BunRun.current?.takeIf { it.running } ?: return go(!scripts)   // skrypty z package.json czekają na wybór, plik startuje od razu
         if (running.dir == dir && (scripts || running.command == command)) return go(false)
-        AppUi.confirm(a, AppUi.text(a, "run_busy"), running.command, AppUi.text(a, "run_stop"),
+        Dialogs.confirm(a, AppUi.text(a, "run_busy"), running.command, AppUi.text(a, "run_stop"),
             other = AppUi.text(a, "base_syntax_show") to { RunActivity.open(a) }) {
             running.stop()
             fun wait() { if (running.running) Ui.main.postDelayed(::wait, 100) else go(!scripts) }

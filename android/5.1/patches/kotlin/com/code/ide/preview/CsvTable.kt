@@ -1,7 +1,7 @@
 package com.code.ide.preview
 
-import com.code.ide.update.Markdown.css
-import com.code.ide.update.Markdown.escape
+import com.code.ide.preview.Markdown.css
+import com.code.ide.preview.Markdown.escape
 
 /**
  * PREVIEW2: CSV/TSV jako tabela: pierwszy wiersz to nagłówek (zostaje na górze), kolumny liczb do prawej. Pola w cudzysłowach mogą mieć

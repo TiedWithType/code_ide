@@ -1,12 +1,5 @@
 package com.code.ide.editor
 
-import com.code.ide.ui.Notice
-import com.code.ide.preview.ContentPreview
-import com.code.ide.preview.PreviewActivity
-import com.code.ide.storage.FileShare
-import com.code.ide.util.AppLog
-import com.code.ide.CodeActivity
-
 import android.app.AlertDialog
 import android.content.ComponentName
 import android.content.Context
@@ -24,13 +17,20 @@ import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
+import com.code.ide.CodeActivity
 import com.code.ide.document.Document
+import com.code.ide.files.FileShare
+import com.code.ide.files.StorageAccess
+import com.code.ide.preview.ContentPreview
+import com.code.ide.preview.PreviewActivity
 import com.code.ide.settings.Preferences
-import com.code.ide.util.ColorPickerDialog
+import com.code.ide.text.LineText
+import com.code.ide.theme.ColorPickerDialog
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Dialogs
 import com.code.ide.ui.ListRows
-import com.code.ide.textops.LineText
-import com.code.ide.storage.StorageAccess
+import com.code.ide.ui.Notice
+import com.code.ide.util.AppLog
 import java.io.File
 
 /**
@@ -130,7 +130,7 @@ object EditCommands {
             filters = arrayOf(InputFilter.LengthFilter(lines.toString().length))
             hint = AppUi.text(a, "goto_line_range", lines)
         }
-        AppUi.input(a, AppUi.text(a, "goto_line"), input, AppUi.text(a, "goto_line_go")) { dialog ->
+        Dialogs.input(a, AppUi.text(a, "goto_line"), input, AppUi.text(a, "goto_line_go")) { dialog ->
             val n = input.text.toString().toIntOrNull()
             if (n == null || n < 1 || n > lines) input.error = AppUi.text(a, "goto_line_bad", lines)
             else {
@@ -184,7 +184,7 @@ object EditCommands {
     fun preview(a: CodeActivity) {
         val doc = a.compatDocument() as? Document ?: return
         if (RunAction.button(a, doc)) return RunAction.show(a)
-        val kind = doc.previewKind(a)
+        val kind = ContentPreview.kind(doc, a)
         val error = when {
             kind == null -> "preview_unsupported"
             kind == ContentPreview.Kind.HTML -> if (doc.getPath() == null || doc.changed()) "external_save_file_first" else return openInBrowser(a)
@@ -209,7 +209,7 @@ object EditCommands {
                 return
             }
             val list = ListRows.dialogList(a, browsers)
-            val dialog = AppUi.show(AlertDialog.Builder(a).setTitle(AppUi.text(a, "external_preview_broser")).setView(list))
+            val dialog = Dialogs.show(AlertDialog.Builder(a).setTitle(AppUi.text(a, "external_preview_broser")).setView(list))
             list.setOnItemClickListener { _, _, position, _ ->
                 a.startActivity(browsers.intent(position))
                 dialog.dismiss()

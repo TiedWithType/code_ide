@@ -1,6 +1,5 @@
 package com.code.ide.update
 
-import com.code.ide.ui.Notice
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
@@ -11,8 +10,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
-import com.code.ide.CodeActivity
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.Notice
 import com.code.ide.ui.Ui
 
 /**
@@ -44,7 +43,7 @@ class UpdateReceiver : BroadcastReceiver() {
 
     private fun notifyUpdated(c: Context) {
         val name = try { Updater.currentName(c) } catch (e: Exception) { "" }
-        val open = PendingIntent.getActivity(c, 0, Intent(c, CodeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        val open = PendingIntent.getActivity(c, 0, c.packageManager.getLaunchIntentForPackage(c.packageName)!!,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         post(c, AppUi.text(c, "update_done", name), AppUi.text(c, "update_tap_to_open"), open)
     }

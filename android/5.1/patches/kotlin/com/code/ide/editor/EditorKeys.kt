@@ -1,17 +1,14 @@
 package com.code.ide.editor
 
-import com.code.ide.ui.Notice
-import com.code.ide.CodeActivity
-
 import android.content.SharedPreferences
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.View
+import com.code.ide.CodeActivity
 import com.code.ide.document.Document
 import com.code.ide.settings.Shortcut
 import com.code.ide.ui.AppUi
-import com.code.ide.editor.EditorAssist
-import com.code.ide.emmet.EmmetFields
+import com.code.ide.ui.Notice
 
 /**
  * Klawiatura sprzętowa w edytorze.

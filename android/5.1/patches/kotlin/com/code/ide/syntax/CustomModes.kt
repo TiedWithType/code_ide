@@ -1,16 +1,15 @@
 package com.code.ide.syntax
 
 import android.content.Context
-import com.code.ide.extension.ExtensionsEngine
-import org.xml.sax.Attributes
-import org.xml.sax.InputSource
-import org.xml.sax.SAXParseException
-import org.xml.sax.helpers.DefaultHandler
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.StringReader
 import java.util.Locale
 import javax.xml.parsers.SAXParserFactory
+import org.xml.sax.Attributes
+import org.xml.sax.InputSource
+import org.xml.sax.SAXParseException
+import org.xml.sax.helpers.DefaultHandler
 
 /**
  * SYN2: tryby składni (jEdit xmode XML) z rozszerzeń: walidacja i rejestracja.
@@ -226,18 +225,8 @@ object CustomModes {
         return false
     }
 
-    /** Dodaje tryby z działających rozszerzeń (po katalogu wbudowanym; nazwa wbudowana nie jest nadpisywana). */
-    @JvmStatic
-    fun register(context: Context) {
-        for (p in ExtensionsEngine.active(context)) for (label in p.manifest.syntax.keys) {
-            val file = p.manifest.syntax.getValue(label)
-            val name = nameFrom(file) ?: continue
-            val globs = p.content.globs[name]
-            add(Entry(name, label, globs?.first.orEmpty(), globs?.second.orEmpty()), File(p.dir ?: continue, "syntax/$file"))
-        }
-    }
-
-    private fun add(e: Entry, f: File) {
+    /** Dodaje tryb [e] z pliku [f] (rozszerzenie); wbudowany o tej nazwie zostaje. */
+    fun add(e: Entry, f: File) {
         if (!f.isFile) return
         val old = ModeProvider.instance.getMode(e.name)
         if (old != null && old.getProperty("custom") == null) return
