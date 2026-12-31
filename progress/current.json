@@ -1,7 +1,7 @@
 {
  "last_commit": "f8e6256",
  "current_commit": "",
- "progress": 60,
+ "progress": 80,
  "step_1": {
   "desc": "SYNTAX-LEAN: compile_xml pomija atrybuty domyślne i nieczytane właściwości, sortuje słowa kluczowe; alike układa pliki według faktycznej kompresji; format bez zmian",
   "done": true,
@@ -19,7 +19,7 @@
  },
  "step_4": {
   "desc": "Pomiary przed/po i testowy APK",
-  "done": false,
+  "done": true,
   "source": "właściciel 2026-12-31"
  },
  "step_5": {
