@@ -6,8 +6,8 @@ with zopfli (pip install zopfli) the packs are about 5 % smaller.
 Each signed list has a higher "serial" (time of signing): the app refuses a list older than the one it has already seen.
 
   python3 sign.py --key PATH/code_ide.key    after every change; keep the key outside the repository
-  python3 sign.py --key … --slim-fonts       also cut the fonts in the packs down to Latin, Greek, Cyrillic, symbols and
-                                             Powerline icons (pip install fonttools); the font files next to the manifest stay as they are
+  python3 sign.py --key … --slim-fonts       also cut the fonts in the packs down to Latin letters, code symbols and
+                                             ligatures (pip install fonttools); the font files next to the manifest stay as they are
   CODE_IDE_KEY, CODE_IDE_CERT (environment)  text (or its base64) of the key and of code_ide.crt, instead of --key – for GitHub Actions secrets;
                                              the certificate is written to code_ide.crt
   python3 sign.py --check                    only check that the packs, files.json and its signature are up to date
