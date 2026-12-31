@@ -235,7 +235,7 @@ How the app checks a repository, branches and other addresses, limits: [extensio
 
 ### What's new
 #### 5.2 “Hot Metal”
-- **Smaller fonts** – Google Fonts are downloaded with Latin letters, code symbols and box drawing only. **Nerd Fonts Pack** is 0.2 MB instead of 13 MB and installs without further downloads. It keeps Latin letters, code symbols, ligatures and Powerline; the other Nerd Fonts icons and the Greek and Cyrillic letters are now drawn by the system font, if it has them.
+- **Smaller fonts** – Google Fonts are downloaded with Latin letters, code symbols and box drawing only. **Nerd Fonts Pack** is 0.2 MB instead of 13 MB and installs without further downloads. It keeps Latin letters, code symbols and ligatures; the Nerd Fonts icons are gone, and Greek and Cyrillic letters are drawn by the system font.
 - **Simpler icons** – drawn with one line, a little smaller; buttons keep their size.
 - **Smaller syntax** – Base Syntax and Extra Syntax are 3–5% smaller, colours are the same.
 
@@ -625,7 +625,7 @@ Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extension
 
 ### Co nowego
 #### 5.2 „Hot Metal”
-- **Mniejsze czcionki** – czcionki Google pobierają się tylko z łaciną, symbolami kodu i ramkami. **Nerd Fonts Pack** ma 0,2 MB zamiast 13 MB i instaluje się bez dalszego pobierania. Zostały w nim litery łacińskie (z polskimi), symbole kodu, ligatury i Powerline; pozostałe ikony Nerd Fonts oraz grekę i cyrylicę rysuje teraz czcionka systemowa, jeśli je ma.
+- **Mniejsze czcionki** – czcionki Google pobierają się tylko z łaciną, symbolami kodu i ramkami. **Nerd Fonts Pack** ma 0,2 MB zamiast 13 MB i instaluje się bez dalszego pobierania. Zostały w nim litery łacińskie (z polskimi), symbole kodu i ligatury; ikon Nerd Fonts już nie ma, a grekę i cyrylicę rysuje czcionka systemowa.
 - **Prostsze ikony** – rysowane jedną linią, trochę mniejsze; przyciski mają ten sam rozmiar.
 - **Mniejsza składnia** – Base Syntax i Extra Syntax są o 3–5% mniejsze, kolory bez zmian.
 

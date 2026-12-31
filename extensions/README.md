@@ -10,7 +10,7 @@
 | [Emmet Snippets](snippets/emmet-snippets/) | Emmet snippets for HTML, CSS, SCSS, JSX and XML (requires Emmet) / snippety Emmet (wymaga Emmet) |
 | [Theme Collection](themes/theme-collection/) | dark themes: Catppuccin, Everforest, Gruvbox, Material, Monokai, Nord, One Dark, Synthwave and more / ciemne motywy |
 | [Google Fonts Pack](fonts/google-fonts-pack/) | editor fonts: DM Mono, Space Mono, Inconsolata, Ubuntu Mono, Roboto Mono, Google Sans Code / czcionki edytora |
-| [Nerd Fonts Pack](fonts/nerd-fonts-pack/) | editor fonts from Nerd Fonts, cut to Latin letters, code symbols and Powerline: JetBrains Mono, Cascadia Code, Hack, Victor Mono, Fantasque Sans Mono / czcionki edytora z łaciną, symbolami i Powerline |
+| [Nerd Fonts Pack](fonts/nerd-fonts-pack/) | editor fonts from Nerd Fonts, without icons (Latin letters, code symbols, ligatures): JetBrains Mono, Cascadia Code, Hack, Victor Mono, Fantasque Sans Mono / czcionki edytora bez ikon |
 | [Extra Syntax](syntax/extra-syntax/) | less common languages and file formats: dotenv, HTTP requests, LilyPond, PL/SQL, POV-Ray and more / rzadsze języki i formaty plików |
 | [Base Syntax](syntax/base-syntax/) | languages beyond the web ones in the app: Python, Kotlin, Java, C, C++, C#, PHP, Go, Rust, SQL, Markdown, YAML and more / języki inne niż webowe z aplikacji |
 | [Bun](tools/bun/) | checks types in TypeScript and JavaScript, finds mistakes and formats 18 languages; 74 MB to download (needs 4.3, 64-bit ARMv8.1) / sprawdza typy w TypeScripcie i JavaScripcie, znajduje pomyłki i formatuje 18 języków; 74 MB do pobrania (od 4.3) |
@@ -192,7 +192,7 @@ extensions/
 # once: your key and certificate
 openssl req -x509 -newkey rsa:3072 -sha256 -days 9125 -nodes -subj "/CN=Your Name" -keyout ../code_ide.key -out extensions/code_ide.crt
 # after every change: finds the extensions, packs them, writes files.json with the SHA-256 sums and signs it
-# (--slim-fonts also cuts font files to Latin letters, code symbols, Powerline and ligatures; needs: pip install fonttools)
+# (--slim-fonts also cuts font files to Latin letters, code symbols and ligatures; needs: pip install fonttools)
 python3 extensions/sign.py --key ../code_ide.key
 # the fingerprint to publish, so that users can compare it
 openssl x509 -in extensions/code_ide.crt -noout -fingerprint -sha256
@@ -273,7 +273,7 @@ Piszesz krótki `config.json` i zwykły `manifest.json` każdego rozszerzenia. B
 # raz: klucz i certyfikat
 openssl req -x509 -newkey rsa:3072 -sha256 -days 9125 -nodes -subj "/CN=Your Name" -keyout ../code_ide.key -out extensions/code_ide.crt
 # po każdej zmianie: znajduje i pakuje rozszerzenia, zapisuje files.json z sumami SHA-256 i podpisuje go
-# (--slim-fonts przycina też pliki czcionek do łaciny, symboli kodu, Powerline i ligatur; wymaga: pip install fonttools)
+# (--slim-fonts przycina też pliki czcionek do łaciny, symboli kodu i ligatur; wymaga: pip install fonttools)
 python3 extensions/sign.py --key ../code_ide.key
 # odcisk do opublikowania, żeby użytkownicy mogli go porównać
 openssl x509 -in extensions/code_ide.crt -noout -fingerprint -sha256

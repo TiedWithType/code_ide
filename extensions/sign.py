@@ -16,8 +16,8 @@ import base64, binascii, hashlib, io, json, os, pathlib, re, struct, subprocess,
 
 ROOT = pathlib.Path(__file__).resolve().parent
 KINDS = ['themes', 'fonts', 'syntax', 'snippets', 'blocks', 'tools', 'parts']   # parts: of the app itself (Emmet, Help), only from this repository
-GLYPHS = ((0x20, 0x7E), (0xA0, 0x17F), (0x218, 0x21B), (0x2010, 0x2026), (0x2030, 0x2030), (0x2039, 0x203A), (0x20AC, 0x20AC), (0x2122, 0x2122),   # as SUBSET in GoogleFonts.kt, and Powerline
-          (0x2190, 0x2195), (0x2200, 0x2265), (0x2500, 0x259F), (0xE0A0, 0xE0D7))
+GLYPHS = ((0x20, 0x7E), (0xA0, 0x17F), (0x218, 0x21B), (0x2010, 0x2026), (0x2030, 0x2030), (0x2039, 0x203A), (0x20AC, 0x20AC), (0x2122, 0x2122),   # as SUBSET in GoogleFonts.kt
+          (0x2190, 0x2195), (0x2200, 0x2265), (0x2500, 0x259F))
 XML = re.compile(r'(<!\[CDATA\[.*?\]\]>)|(<!--.*?-->)|(>\s*\n\s*(?=<))', re.S)
 CONFIG, MANIFEST, PACK = 'config.json', 'manifest.json', 'pack.bin'
 LENGTHS = {'name': 80, 'author': 80, 'version': 20, 'description': 500}   # as in ExtensionManifest.kt: the app refuses longer ones

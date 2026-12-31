@@ -2,7 +2,7 @@
  "name": "Nerd Fonts Pack",
  "author": "Code IDE",
  "version": "5.2",
- "description": "Editor fonts from Nerd Fonts, cut to letters, code symbols and Powerline: JetBrains Mono, Cascadia Code, Hack, Victor Mono and Fantasque Sans Mono",
+ "description": "Editor fonts from Nerd Fonts, without icons: JetBrains Mono, Cascadia Code, Hack, Victor Mono and Fantasque Sans Mono",
  "fonts": [
   { "name": "JetBrains Mono", "source": "jetbrains-mono.ttf" },
   { "name": "Cascadia Code", "source": "cascadia-code.ttf" },
