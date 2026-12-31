@@ -1,40 +1,5 @@
 {
- "last_commit": "f8e6256",
+ "last_commit": "375c1ad",
  "current_commit": "",
- "progress": 0,
- "step_1": {
-  "desc": "PROJ-DATA: konfiguracja będąca danymi (.prettierrc json/yaml/toml, .editorconfig, .oxfmtrc.json, .eslintrc.json/yaml, klucze prettier i eslintConfig w package.json) działa od razu, bez zgody; nie uruchamia kodu, o ile nie ma w niej wtyczek ani extends z node_modules. Bez konfiguracji zostają ustawienia Bun w aplikacji",
-  "done": false,
-  "source": "właściciel 2026-12-31: „obsługa reguł ESLint i Prettiera w Bun”"
- },
- "step_2": {
-  "desc": "PROJ-CODE: konfiguracja z kodem (eslint.config.*, prettier.config.*, .eslintrc.cjs, wtyczki) dopiero po zgodzie na folder projektu: jedno pytanie na folder zamiast wyłącznika dla wszystkich; lista zgód i cofanie w ustawieniach Bun",
-  "done": false,
-  "source": "właściciel 2026-12-31: „obsługa reguł ESLint i Prettiera w Bun”"
- },
- "step_3": {
-  "desc": "PROJ-PKGS: @eslint/js, typescript-eslint, eslint-config-prettier i podobne bez node_modules: małe zamienniki w rozszerzeniu Bun podawane przez NODE_PATH (reguły i tak liczy Bun natywnie: 1048 wbudowanych). Najpierw próba: czy zestawy da się wygenerować z oryginałów i ile ważą",
-  "done": false,
-  "source": "właściciel 2026-12-31: „obsługa reguł ESLint i Prettiera w Bun”"
- },
- "step_4": {
-  "desc": "PROJ-OX: .oxlintrc.json – bun lint zwraca wtedy inny format JSON, którego lintResults nie czyta, więc sprawdzanie kończy się błędem; dodać odczyt",
-  "done": false,
-  "source": "właściciel 2026-12-31: „obsługa reguł ESLint i Prettiera w Bun”"
- },
- "step_5": {
-  "desc": "PROJ-FIX: poprawki reguł z pól fix i suggestions wyniku lint w „Napraw” oraz „Napraw wszystko w pliku”",
-  "done": false,
-  "source": "właściciel 2026-12-31: „obsługa reguł ESLint i Prettiera w Bun”"
- },
- "step_6": {
-  "desc": "PROJ-UI: skąd są reguły (nazwa pliku) w Problemach i ustawieniach; błąd konfiguracji po polsku z nazwą brakującego pakietu i przyciskiem „Zainstaluj pakiety” (bun install); pliki pominięte przez ignores i .prettierignore z komunikatem",
-  "done": false,
-  "source": "właściciel 2026-12-31: „obsługa reguł ESLint i Prettiera w Bun”"
- },
- "step_7": {
-  "desc": "PROJ-TEST: testy hosta z przykładowymi projektami, projekt ZIP do testu na telefonie, wersja rozszerzenia Bun 5.3, punkty DEVICE_TESTS (Bun nie działa na emulatorze Revyl, więc TEL:)",
-  "done": false,
-  "source": "właściciel 2026-12-31: „obsługa reguł ESLint i Prettiera w Bun”"
- }
+ "progress": 0
 }
