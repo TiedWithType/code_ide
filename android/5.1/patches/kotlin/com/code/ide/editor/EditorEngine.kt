@@ -62,6 +62,7 @@ object EditorEngine {
         val e = a.textEditor
         e.setTextSize(TypedValue.COMPLEX_UNIT_SP, FontsEngine.textSizeSp(a))
         e.numbered = p.getBoolean("lineNumbers", true)
+        e.folds.set(p.getBoolean(CodeFolds.ON, true), int(p.getString(CodeFolds.LINES, null), CodeFolds.MIN))
         a.syntaxHighlighting = p.getBoolean("syntaxHighlight", true)
         a.extraKeys = p.getBoolean("extraKeys", false)
         ExtraKeys.apply(a)

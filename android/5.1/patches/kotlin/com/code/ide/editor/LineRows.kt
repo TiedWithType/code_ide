@@ -38,8 +38,8 @@ class LineRows(private var count: Int, guess: (Int) -> Int) {
         return d
     }
 
-    /** Linie [range] mają teraz [value] wierszy. */
-    fun fill(range: IntRange, value: (Int) -> Int) { for (i in range) if (i < count) rows[i] = value(i); build() }
+    /** Linie z [ranges] są ukryte: 0 wierszy. */
+    fun hide(ranges: List<IntRange>) { for (r in ranges) for (i in r) if (i < count) rows[i] = 0; build() }
 
     /** Wiersze przed linią. */
     fun before(line: Int): Long { var i = line; var s = 0L; while (i > 0) { s += tree[i]; i -= i and -i }; return s }

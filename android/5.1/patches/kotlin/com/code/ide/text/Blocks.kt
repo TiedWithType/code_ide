@@ -3,10 +3,16 @@ package com.code.ide.text
 /**
  * Bloki kodu z wcięć, wspólne dla wszystkich składni: linia zaczyna blok, gdy następna niepusta jest wcięta głębiej. Kończy go linia z zamknięciem
  * (nawias, znacznik, `end`) na tym samym wcięciu albo ostatnia głębsza. Po [LineIndex] wystarczają liczby, więc nie ma tu czytania całego tekstu.
+ * [markup] = HTML i XML: znacznik na początku linii kończy się tam, gdzie jego para ([Tags]), bez względu na wcięcia.
  */
-class Blocks(private val text: CharSequence, private val index: LineIndex) {
+class Blocks(private val text: CharSequence, private val index: LineIndex, private val markup: Boolean = false) {
     /** Ostatnia linia bloku i czy jest jego zamknięciem. */
-    class End(@JvmField val line: Int, @JvmField val closing: Boolean)
+    class End(@JvmField val line: Int, @JvmField val closing: Boolean) {
+        /** Ile linii ukrywa zwinięcie bloku z początkiem w [from], bez zamknięcia pisanego w nagłówku. */
+        fun hides(from: Int) = line - from - if (closing) 1 else 0
+    }
+
+    private val tags by lazy { if (markup) Tags.pairs(text, index) else emptyMap() }
 
     private val ends = HashMap<Int, End?>()
 
@@ -18,23 +24,41 @@ class Blocks(private val text: CharSequence, private val index: LineIndex) {
     fun starts(line: Int): Boolean {
         if (line !in 0 until index.count()) return false
         val own = index.indent(line)
+        if (own != LineIndex.BLANK && line in tags) return true
         return own != LineIndex.BLANK && next(line).let { it > 0 && index.indent(it) > own }
     }
 
     /** null = linia nie zaczyna bloku. */
     fun end(line: Int): End? = if (ends.containsKey(line)) ends[line] else (if (starts(line)) find(line) else null).also { ends[line] = it }
 
-    private fun find(line: Int): End {
+    /** Blok ukrywa co najmniej [min] linii; długi nie jest czytany do końca. */
+    fun tall(line: Int, min: Int): Boolean = starts(line) && (ends[line] ?: find(line, min)).hides(line) >= min
+
+    /** Początki i ostatnie linie wszystkich bloków, które ukrywają co najmniej [min] linii. */
+    fun all(min: Int): Pair<IntArray, IntArray> {
+        var a = IntArray(64); var b = IntArray(64); var size = 0
+        for (n in 0 until index.count()) {
+            if (!starts(n)) continue
+            val end = find(n); if (end.hides(n) < min) continue
+            if (size == a.size) { a = a.copyOf(size * 2); b = b.copyOf(size * 2) }
+            a[size] = n; b[size++] = end.line
+        }
+        return a.copyOf(size) to b.copyOf(size)
+    }
+
+    /** [enough]: wystarczy wiedzieć, że blok ukrywa tyle linii. */
+    private fun find(line: Int, enough: Int = Int.MAX_VALUE): End {
+        tags[line]?.let { return it }
         val own = index.indent(line); val open = last(line) in "{[("
         var last = line; var stop = -1; var n = line + 1
         while (n < index.count()) {
             val d = index.indent(n)
-            if (d > own) last = n
+            if (d > own) { last = n; if (stop < 0 && n - line >= enough) break }
             else if (d != LineIndex.BLANK) {
-                if (closes(n)) return if (d < own) break else if (starts(n)) End(n - 1, false) else End(n, true)
+                if (closes(n)) return if (d < own || tags.isNotEmpty() && first(n) == '<') break else if (starts(n)) End(n - 1, false) else End(n, true)
                 // otwarty nawias: tekst przy lewej krawędzi (napis wielowierszowy, #if) nie kończy bloku, o ile zamknięcie jest dalej
                 if (!open || d == own && first(n) != '#' && last(last) == '}') break
-                if (stop < 0) stop = last
+                if (stop < 0) stop = last else if (n - stop > FAR) break
             }
             n++
         }
@@ -99,6 +123,8 @@ class Blocks(private val text: CharSequence, private val index: LineIndex) {
         /** Tyle pustych linii pod rząd przerywa szukanie. */
         const val GAP = 200
         const val CLOSE = 100
+        /** Tyle linii za blokiem bez zamknięcia jest jeszcze szukane. */
+        const val FAR = 2000
         val COMMENTS = listOf("/*", "//", "<!")
         val WORDS = setOf("end", "endif", "esac", "done", "fi")
     }

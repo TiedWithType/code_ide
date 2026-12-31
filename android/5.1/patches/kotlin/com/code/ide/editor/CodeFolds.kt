@@ -29,11 +29,22 @@ class CodeFolds(private val v: CodeView) {
     /** Linia przyklejona u góry albo -1. */
     var head = -1; private set
 
-    private fun blocks() = blocks ?: Blocks(v.text, v.index).also { blocks = it }
+    /** Ustawienia edytora: zwijanie włączone i od ilu ukrytych linii blok ma strzałkę. */
+    var on = true; private set
+    private var min = MIN
+    fun set(on: Boolean, min: Int) {
+        this.on = on; this.min = min.coerceAtLeast(1)
+        if (!on && !list.empty()) { list.clear(); v.folded() }
+        v.invalidate()
+    }
+
+    private fun blocks() = blocks ?: Blocks(v.text, v.index, TagPairs.supported(v.mode)).also { blocks = it }
+    /** Linia ma strzałkę. */
+    private fun marked(n: Int) = on && (list.last(n) >= 0 || blocks().tall(n, min))
     private fun changed() { blocks = null; named.clear() }
 
     /** Inna składnia: co jest funkcją albo klasą, trzeba sprawdzić od nowa. */
-    fun renamed() = named.clear()
+    fun renamed() = changed()
 
     fun empty() = list.empty()
     fun ranges() = list.ranges()
@@ -45,7 +56,11 @@ class CodeFolds(private val v: CodeView) {
     /** Zwinięte bloki tekstu, który pokazuje pole. */
     fun starts() = list.starts()
     fun reset() { list.clear(); changed(); head = -1 }
-    fun restore(starts: IntArray) { for (n in starts) blocks().end(n)?.let { list.add(n, it.line) }; if (!list.empty()) v.folded() }
+    fun restore(starts: IntArray) {
+        if (!on) return
+        val known = starts.filter { blocks().end(it) != null }.toIntArray()
+        list.set(known, IntArray(known.size) { blocks().end(known[it])!!.line }); if (!list.empty()) v.folded()
+    }
     fun edited(line: Int, old: Int, new: Int): Boolean { changed(); return list.edited(line, old, new) }
 
     fun toggle(n: Int) {
@@ -53,17 +68,32 @@ class CodeFolds(private val v: CodeView) {
         else {
             val end = blocks().end(n) ?: return
             list.add(n, end.line)
-            if (v.lineOf(v.selectionStart) in n + 1..end.line || v.lineOf(v.selectionEnd) in n + 1..end.line) v.lineEnd(n).let { v.select(it, it, false) }
+            uncover()
         }
         if (ValueAnimator.areAnimatorsEnabled()) { turned = n; since = SystemClock.uptimeMillis() }
         v.folded()
     }
 
+    /** Kursor z ukrytej linii przechodzi na koniec nagłówka. */
+    private fun uncover() {
+        val h = maxOf(over(v.lineOf(v.selectionStart)), over(v.lineOf(v.selectionEnd)))
+        if (h >= 0) v.lineEnd(h).let { v.select(it, it, false) }
+    }
+
+    /** Zwija wszystkie bloki ze strzałką, a gdy coś jest zwinięte – rozwija wszystko. false = nie ma czego zwinąć. */
+    fun all(): Boolean {
+        if (!list.empty()) list.clear()
+        else {
+            val (a, b) = blocks().all(min); if (a.isEmpty()) return false
+            list.set(a, b); uncover()
+        }
+        v.folded(); return true
+    }
+
     /** Odsłania linię [n]. */
     fun open(n: Int) {
-        var h = over(n); if (h < 0) return
-        while (h >= 0) { list.remove(h); h = over(n) }
-        v.folded()
+        if (over(n) < 0) return
+        list.open(n); v.folded()
     }
 
     // --- rysowanie ---
@@ -76,8 +106,8 @@ class CodeFolds(private val v: CodeView) {
 
     /** Strzałka zamiast numeru linii [n], której góra jest w [y], wielkości cyfry; false = linia nie zaczyna bloku. */
     fun arrow(canvas: Canvas, n: Int, y: Float): Boolean {
+        if (!marked(n)) return false
         val shut = list.last(n) >= 0
-        if (!shut && !blocks().starts(n)) return false
         val s = v.cell * 0.45f
         var turn = if (shut) 1f else 0f   // 0 = w dół, 1 = w prawo
         if (n == turned) {
@@ -142,7 +172,7 @@ class CodeFolds(private val v: CodeView) {
         for (p in pills) if (e.y >= p[2] && e.y < p[2] + v.rowHeight && e.x >= p[1] - 6 * density && e.x <= p[3] + 6 * density) return { toggle(p[0].toInt()) }
         if (!v.numbered || e.x > v.gutterEnd + 2 * density) return null
         // wiersz jest niski: liczy się też strzałka pół wiersza wyżej albo niżej
-        for (d in floatArrayOf(0f, -0.5f, 0.5f)) { val n = v.lineAt(e.y + d * v.rowHeight); if (n >= 0 && (list.last(n) >= 0 || blocks().starts(n))) return { toggle(n) } }
+        for (d in floatArrayOf(0f, -0.5f, 0.5f)) { val n = v.lineAt(e.y + d * v.rowHeight); if (n >= 0 && marked(n)) return { toggle(n) } }
         return null
     }
 
@@ -159,8 +189,12 @@ class CodeFolds(private val v: CodeView) {
     /** Trwa dotknięcie strzałki albo nagłówka: bez zaznaczania słowa po przytrzymaniu. */
     fun held() = hold != null
 
-    private companion object {
+    companion object {
+        /** Ustawienia: włączone, najmniejsza liczba ukrytych linii. */
+        const val ON = "folding"
+        const val LINES = "foldingLines"
+        const val MIN = 5
         /** Czas obrotu strzałki w ms. */
-        const val TURN = 180f
+        private const val TURN = 180f
     }
 }

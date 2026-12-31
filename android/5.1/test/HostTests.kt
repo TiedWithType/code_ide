@@ -1419,7 +1419,7 @@ fun fileShare() {
 fun editorKeys() {
     val acts = com.code.ide.editor.EditorKeys.ACTIONS
     eq("EditorKeys: klucze unikalne", acts.map { it.key }.toSet().size, acts.size)
-    eq("EditorKeys: 44 skróty (bez *_enc i listy dokumentów; + Symbole, podpowiedzi, Formatuj, Problemy, Uruchom, Szukaj w folderze, Szybkie otwieranie, opis, użycia, definicja, zmiana nazwy)", acts.size, 44)
+    eq("EditorKeys: 45 skrótów (bez *_enc i listy dokumentów; + Symbole, podpowiedzi, Formatuj, Problemy, Uruchom, Szukaj w folderze, Szybkie otwieranie, opis, użycia, definicja, zmiana nazwy, zwijanie)", acts.size, 45)
     check("EditorKeys: skróty schowka zarejestrowane",
         listOf("shortcut_cut", "shortcut_copy", "shortcut_paste", "shortcut_select_all").all { k -> acts.any { it.key == k } })
     check("EditorKeys: F4/F5 zarejestrowane",
@@ -1438,7 +1438,7 @@ fun editorKeys() {
     eq("Karty: po przejściu na wcześniejszą zostaje ostatnio wybrana", bar(8, 1, 6, 4), listOf(0, 1, 2, 6))
     eq("Karty: ostatnio wybrana zamknięta albo wcześniej", bar(6, 0, -1, 4) + bar(6, 0, 2, 4), listOf(0, 1, 2, 3, 0, 1, 2, 3))
     check("EditorKeys: bez listy dokumentów (M5d)", "shortcut_document_list" !in d)
-    eq("Ustawienia: grupy z rejestru", com.code.ide.settings.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 44)
+    eq("Ustawienia: grupy z rejestru", com.code.ide.settings.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 45)
 }
 
 fun previewUnmark() {
@@ -1959,12 +1959,18 @@ fun customFonts() {
 /** CODEVIEW: przyrostowy indeks w miejscu, wiersze zawijania i kolory w tle = policzone od nowa, po losowych zmianach i przewijaniu. */
 /** Bloki z wcięć, przyklejony nagłówek i zwinięte zakresy. */
 fun folds(rnd: java.util.Random) {
-    fun blocks(t: String) = com.code.ide.text.LineIndex.of(t).let { com.code.ide.text.Blocks(t, it) to it.count() }
-    fun ends(t: String) = blocks(t).let { (b, n) -> (0 until n).mapNotNull { l -> b.end(l)?.let { "$l-${it.line}${if (it.closing) "!" else ""}" } }.joinToString(" ") }
+    fun blocks(t: String, tags: Boolean = false) = com.code.ide.text.LineIndex.of(t).let { com.code.ide.text.Blocks(t, it, tags) to it.count() }
+    fun ends(t: String, tags: Boolean = false) = blocks(t, tags).let { (b, n) -> (0 until n).mapNotNull { l -> b.end(l)?.let { "$l-${it.line}${if (it.closing) "!" else ""}" } }.joinToString(" ") }
     val js = "class A {\n  f(x) {\n    if (x) {\n      a();\n    } else {\n\n      b();\n    }\n  }\n\n  g() {\n    return `\nz lewej\n    `;\n  }\n}\nconst o = {\n  a: [\n    1,\n  ],\n};\nend();"
     eq("Blocks: klamry, else i napis przy lewej krawędzi", ends(js), "0-15! 1-8! 2-3 4-7! 10-14! 12-15! 16-20! 17-19!")
     eq("Blocks: Python", ends("def f():\n    if a:\n        b\n\n    c\n\n\ndef g():\n    pass"), "0-4 1-2 7-8")
     eq("Blocks: HTML", ends("<div>\n\t<p>\n\t\ta\n\t</p>\n\t<br>\n</div>\n<p>"), "0-5! 1-3!")
+    eq("Tags: znaczniki na równych wcięciach, skrypt, bez zamknięcia", ends("<!DOCTYPE html>\n<html>\n<head>\n<script>\nif (a<b) { x('</div>') }\n</script>\n</head>\n<BODY>\n<!-- <div> -->\n<p>a\n<div\n class=\"a>b\">\n<img>\n<div><br/></div>\ntekst</div>\n<p>\n  b\n</body>\n</html>", true),
+        "1-18! 2-6! 3-5! 7-17! 10-14 15-16")
+    eq("Tags: wcięcia jak bez znaczników, PHP pominięte", ends("<div>\n\t<p>\n\t\ta\n\t</p>\n\t<br>\n</div>\n<?php\nif (\$a <b) {\n  c('<ul>');\n}\n?>\n<ul>\n</ul>", true), "0-5! 1-3! 7-9! 11-12!")
+    fun all(t: String, min: Int) = blocks(t).first.all(min).let { (a, b) -> a.indices.joinToString(" ") { "${a[it]}-${b[it]}" } }
+    eq("Blocks.all: od ilu ukrytych linii", listOf(1, 4, 7, 15).map { all(js, it) }, listOf("0-15 1-8 2-3 4-7 10-14 12-15 16-20 17-19", "0-15 1-8", "0-15", ""))
+    for (m in 1..15) blocks(js).let { (b, n) -> eq("Blocks.tall = all, od $m", (0 until n).filter { b.tall(it, m) }, blocks(js).first.all(m).first.toList()) }
     eq("Blocks: nawias w osobnej linii, #if", ends("int f()\n{\n  a;\n#if X\n  b;\n#endif\n}\nint x;"), "1-6! 3-4")
     eq("Blocks: Ruby i shell", ends("def a\n  b\nend\nif x; then\n  y\nfi\nz"), "0-2! 3-5!")
     eq("Blocks: bez zamknięcia, klamra na końcu linii, bez bloku", listOf("f(\n  a\nb\n", "f {\n  a }\ng\n}", "a {}", "").map(::ends), listOf("0-1", "0-1", "", ""))
@@ -1978,7 +1984,7 @@ fun folds(rnd: java.util.Random) {
         val f = com.code.ide.editor.Folds(); var n = 40; val kept = java.util.TreeMap<Int, Int>()
         fun check(what: String) {
             val hidden = BooleanArray(n); for ((a, b) in kept) for (i in a + 1..b) hidden[i] = true
-            val rows = com.code.ide.editor.LineRows(n) { 1 }; for (r in f.ranges()) rows.fill(r) { 0 }
+            val rows = com.code.ide.editor.LineRows(n) { 1 }; rows.hide(f.ranges())
             val seen = (0 until n).filter { !hidden[it] }
             val ok = (0 until n).all { (f.over(it) >= 0) == hidden[it] } && generateSequence(0) { f.after(it) }.takeWhile { it < n }.toList() == seen &&
                 rows.total() == seen.size.toLong() && seen.indices.all { rows.lineAt(it.toLong()) == seen[it] && rows.before(seen[it]) == it.toLong() }
@@ -2003,6 +2009,13 @@ fun folds(rnd: java.util.Random) {
     val head = (System.nanoTime() - t1) / 5_000_000
     println("   zwijanie, 10 MB, ${i.count()} linii: indeks ${(t1 - t0) / 1_000_000} ms, nagłówek $head ms")
     check("Blocks: 10 MB szybko ($head ms)", top == 0 && head < 200)
+    val t2 = System.nanoTime(); val f = com.code.ide.editor.Folds(); com.code.ide.text.Blocks(big, i).all(3).let { (a, b) -> f.set(a, b) }
+    val rows = com.code.ide.editor.LineRows(i.count()) { 1 }; rows.hide(f.ranges()); val t3 = System.nanoTime()
+    f.open(3); f.edited(3, 1, 2); val t4 = System.nanoTime()
+    val html = StringBuilder("<html>\n"); while (html.length < 399_000) html.append("<div>\n<p>a\n<a href=\"x\">b</a>\n</div>\n"); html.append("</html>")
+    val h = com.code.ide.text.LineIndex.of(html); val t5 = System.nanoTime(); val end = com.code.ide.text.Blocks(html, h, true).end(0)?.line; val t6 = System.nanoTime()
+    println("   zwiń wszystko, 10 MB: ${f.starts().size } bloków ${(t3 - t2) / 1_000_000} ms, zmiana ${(t4 - t3) / 1_000_000} ms; znaczniki 400 KB: ${(t6 - t5) / 1_000_000} ms")
+    check("Zwiń wszystko: 10 MB szybko", rows.total() == 1L && (t3 - t2) / 1_000_000 < 1500 && end == h.count() - 1 && (t6 - t5) / 1_000_000 < 300)
 }
 
 fun codeView() {

@@ -177,7 +177,7 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
     private fun collapse() {
         if (!(wrap && width > 0) && folds.empty()) { rows = null; return }
         val r = rows ?: LineRows(lines()) { guess(it) }.also { rows = it }
-        for (hidden in folds.ranges()) r.fill(hidden) { 0 }
+        if (!folds.empty()) r.hide(folds.ranges())
     }
     private fun recount() {
         rows = null; collapse(); shownFrom = -1

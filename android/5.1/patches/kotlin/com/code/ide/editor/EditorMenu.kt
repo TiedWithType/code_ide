@@ -73,6 +73,7 @@ object EditorMenu {
         row("share", "external_send_file", canShare(d)) { action("action_share") }
         row("shortcut", "action_bar_create_shortcut", d?.getPath() != null) { action("action_create_shortcut") }
         row("lines", "action_bar_goto_line") { action("action_goto") }
+        if (a.textEditor.folds.on) row("fold", if (a.textEditor.folds.empty()) "fold_all" else "unfold_all") { action("action_fold") }
         row("play", "run_title", RunAction.suits(a, d)) { action("action_run") }
         row("search", "search_title") { action("action_find_folder") }
         row("file", "quick_open_title") { action("action_quick_open") }

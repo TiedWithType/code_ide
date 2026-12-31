@@ -17,6 +17,7 @@ import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.TextView
 import com.code.ide.browser.StorageActivity
+import com.code.ide.editor.CodeFolds
 import com.code.ide.editor.EditorAssist
 import com.code.ide.editor.EditorKeys
 import com.code.ide.editor.EditorToolbar
@@ -54,7 +55,7 @@ import com.code.ide.util.Prefs
 class Preferences : Screen() {
     private lateinit var prefs: SharedPreferences
     private var page: String? = null
-    private val dependents = ArrayList<Pair<String, View>>()
+    private val dependents = ArrayList<Triple<String, Boolean, View>>()
     private var testing = false
     /** Narzędzia na ekranie (Tool.key) i odświeżenie ich wierszy. */
     private val shownTools = LinkedHashMap<String, (ToolsEngine.Tool) -> Unit>()
@@ -191,6 +192,9 @@ class Preferences : Screen() {
             "pref_syntax_highlighting_inactive")
         switch("wrap", "lineWrap", true, "pref_line_wrap", "pref_line_wrap_active", "pref_line_wrap_inactive")
         number(EditorToolbar.SHOWN, EditorToolbar.SHOWN_DEFAULT, "pref_tabs", "pref_tabs", digits = 2, icon = "outline", note = t("pref_tabs_summary"))
+        switch("fold", CodeFolds.ON, true, "fold_title", "pref_folding_active", "pref_folding_inactive")
+        number(CodeFolds.LINES, CodeFolds.MIN.toString(), "pref_folding_lines", "pref_folding_lines", dependsOn = CodeFolds.ON, dependsDef = true, digits = 3,
+            icon = "lines", note = t("pref_folding_lines_note"))
         header("pref_group_writing")
         switch("read_only", "readOnly", false, "pref_read_only", "pref_read_only_active", "pref_read_only_inactive")
         switch("spell", "spellCheck", false, "pref_spell_check", "pref_spell_check_active", "pref_spell_check_inactive")
@@ -336,7 +340,7 @@ class Preferences : Screen() {
             row.sub.text = t(if (sw.isChecked) on else off)
             updateDependents()
         }
-        if (dependsOn != null) dependents.add(dependsOn to row.view)
+        if (dependsOn != null) dependents.add(Triple(dependsOn, false, row.view))
     }
 
     /** Wartość z listy przy prawej krawędzi, strzałka na końcu; za długa kończy się „…”, nazwa opcji ma pierwszeństwo ([ListRows.row]). */
@@ -369,7 +373,7 @@ class Preferences : Screen() {
     }
 
     /** Liczba edytowana w polu obok tytułu, [note] = zakres albo jednostka; zapis przy każdej zmianie, puste pole wraca do zapisanej wartości. */
-    private fun number(key: String, def: String, title: String, dialogTitle: String, dependsOn: String? = null, digits: Int = 5, icon: String? = null,
+    private fun number(key: String, def: String, title: String, dialogTitle: String, dependsOn: String? = null, dependsDef: Boolean = false, digits: Int = 5, icon: String? = null,
                        note: String? = null) {
         val input = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_NUMBER
@@ -401,7 +405,7 @@ class Preferences : Screen() {
             input.requestFocus()
             (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(input, 0)
         }
-        if (dependsOn != null) dependents.add(dependsOn to row.view)
+        if (dependsOn != null) dependents.add(Triple(dependsOn, dependsDef, row.view))
     }
 
     private fun link(icon: String?, title: String, summary: String, click: () -> Unit) {
@@ -419,8 +423,8 @@ class Preferences : Screen() {
     private fun current(key: String, def: Shortcut): Shortcut = prefs.getString(key, null)?.let { Shortcut(it) } ?: def
 
     private fun updateDependents() {
-        for ((key, view) in dependents) {
-            val on = prefs.getBoolean(key, false)
+        for ((key, def, view) in dependents) {
+            val on = prefs.getBoolean(key, def)
             enable(view, on)
             ListRows.dim(view, on)
         }

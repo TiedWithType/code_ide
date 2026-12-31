@@ -66,5 +66,10 @@
   "desc": "FOLD: zwijanie bloków z wcięć (strzałki przy numerach, „⋯ N”, pamiętane w tabs.dat) i przyklejony nagłówek funkcji albo klasy w jednym wierszu; wykrywanie w text/Blocks.kt, zwinięte linie = 0 wierszy w LineRows",
   "done": true,
   "source": "właściciel 2026-12-31, makieta: wariant jeden wiersz"
+ },
+ "step_14": {
+  "desc": "FOLD2: „Zwiń/Rozwiń wszystko” (Więcej, Ctrl+Shift+[), pary znaczników HTML/XML w text/Tags.kt, ustawienia „Zwijanie kodu” i „Zwijaj od” (domyślnie 5 linii)",
+  "done": true,
+  "source": "właściciel 2026-12-31: „1 i 2, ale z opcjami edytora”"
  }
 }
