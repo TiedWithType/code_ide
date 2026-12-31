@@ -19,7 +19,7 @@ import xml.etree.ElementTree as ET
 VERSION = '5.3'   # od 4 bez zer na końcu: 4, 4.1, 4.1.1
 CODENAME = 'Hot Metal'   # nazwa serii MAJOR 5.x (VERSIONING.md)
 PREV = '5.2'     # poprzednie wydanie (baza APK)
-PREV_SHA256 = 'ec014b7b13b0d6075ff2e641183ff7f2fde749480a9af99f72af2aade2aeecfb'   # BUILD2: SHA-256 Code.IDE.apk z Release vPREV (build.sh)
+PREV_SHA256 = '814a27f40dcf4c1f1f84991b0a7bf2c5893648dcb33e27e345512092ce5afb72'   # BUILD2: SHA-256 Code.IDE.apk z Release vPREV (build.sh)
 
 KOTLIN_SRC = pathlib.Path(__file__).resolve().parent/'kotlin'
 CONFIG = json.loads((pathlib.Path(__file__).resolve().parent/'config.json').read_text(encoding='utf-8'))
