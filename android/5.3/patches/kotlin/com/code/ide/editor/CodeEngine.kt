@@ -251,8 +251,11 @@ object CodeEngine {
     /** Kilka zmian jako jedna: [text] zastępuje [start]..[end]. */
     class Edit(val start: Int, val end: Int, val text: String)
 
+    /** Poprawka problemu; [group] = nagłówek na liście. */
+    class Fix(val title: String, val edit: Edit, val group: String)
+
     /** Bez poprawek, po których tekst jest taki sam jak po wcześniejszej: reguły i silnik bywają zgodne, np. przy NaN. */
-    internal fun unique(text: String, all: List<Pair<String, Edit>>) = all.distinctBy { (_, e) -> text.replaceRange(e.start, e.end, e.text) }
+    fun unique(text: String, all: List<Fix>) = all.distinctBy { text.replaceRange(it.edit.start, it.edit.end, it.edit.text) }
 
     /** [edits] (`start`, `end`, `text`; miejsca w [text]) jako jedna zmiana, którą cofa się razem; null = nic albo miejsca spoza tekstu. */
     fun merge(text: CharSequence, edits: JSONArray): Edit? {

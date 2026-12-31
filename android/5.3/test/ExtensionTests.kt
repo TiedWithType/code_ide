@@ -177,7 +177,9 @@ private fun bunTests() {
         eq("silnik: początek nazwy", listOf("a.\$b1|", "a.|", "a|b", "|", "ż_|(").map { t -> t.indexOf('|').let { E.nameStart(t.removeRange(it, it + 1), it) } }, listOf(2, 2, -1, 0, 0))
         fun merge(vararg e: Triple<Int, Int, String>) = E.merge("abcdef", org.json.JSONArray(e.map { org.json.JSONObject().put("start", it.first).put("end", it.second).put("text", it.third) }))?.let { listOf(it.start, it.end, it.text) }
         eq("silnik: łączenie zmian", listOf(merge(Triple(4, 5, ""), Triple(1, 2, "X"), Triple(2, 2, "Y")), merge(), merge(Triple(0, 3, ""), Triple(2, 4, "")), merge(Triple(5, 7, ""))), listOf(listOf(1, 5, "XYcd"), null, null, null))
-        eq("silnik: te same poprawki raz", E.unique("(a == b)", listOf("1" to E.Edit(1, 7, "a === b"), "2" to E.Edit(3, 5, "==="), "3" to E.Edit(3, 5, "!="))).map { it.first }, listOf("1", "3"))
+        eq("silnik: te same poprawki raz", E.unique("(a == b)", listOf(com.code.ide.editor.CodeEngine.Fix("1", com.code.ide.editor.CodeEngine.Edit(1, 7, "a === b"), "r"), com.code.ide.editor.CodeEngine.Fix("2", com.code.ide.editor.CodeEngine.Edit(3, 5, "==="), "t"), com.code.ide.editor.CodeEngine.Fix("3", com.code.ide.editor.CodeEngine.Edit(3, 5, "!="), "t"))).map { it.title }, listOf("1", "3"))
+        eq("lista z grupami", com.code.ide.ui.ListRows.grouped(listOf(0, 1, 2), listOf("a", "b", "a")), listOf<Any>("a", 0, 2, "b", 1))
+        eq("lista z jedną grupą", com.code.ide.ui.ListRows.grouped(listOf(0, 1), listOf("a", "a")), listOf<Any>(0, 1))
         // BUN-RUN 3/4: polecenie, wyjście, skrypty i procesy polecenia
         eq("uruchom: nazwy jako słowa powłoki", listOf("src/żółw.ts", "a b\"\$c.ts", "", "it's").map(BunRun::quote), listOf("src/żółw.ts", "'a b\"\$c.ts'", "''", "'it'\\''s'"))
         // TERM: wyjście z barwami, folder i uzupełnianie nazw

@@ -138,7 +138,7 @@ async function session() {
     }
     {
         const code = 'const el = document.querySelector("p");\n¦el.focus();', at = {at: [{start: code.indexOf('¦'), end: code.indexOf('¦') + 2, rule: 'TS18047'}]};
-        const titles = async more => (await e.ask('fixes', code, {...at, ...js, ...more})).fixes[0].map(f => f.title);
+        const titles = async more => (await e.ask('fixes', code, {...at, ...js, ...more})).fixes[0].map(f => f.title + (f.empty ? '' : ' –'));
         assert.deepEqual(await titles({lang: 'pl'}), ['Użyj „?.”', 'Sprawdź przedtem: „if (el)”']);
         const first = 'declare const list: {a: 1}[];\nlist[0].¦';   // the setting works from the next request, both ways
         for (const indexed of [false, true, false]) assert.deepEqual(await names(e, first, {indexed}), [indexed ? '?.a' : 'a']);

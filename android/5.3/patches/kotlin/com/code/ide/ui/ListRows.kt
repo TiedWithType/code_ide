@@ -136,6 +136,10 @@ object ListRows {
         }
     }
 
+    /** [items] pod nagłówkami [groups] (jeden na pozycję), grupy w kolejności pierwszej pozycji; przy jednej grupie same pozycje. */
+    fun grouped(items: List<Int>, groups: List<String>?): List<Any> =
+        items.groupBy { groups?.get(it).orEmpty() }.let { if (it.size < 2) items else it.flatMap { (name, part) -> listOf(name) + part } }
+
     /** Lista okna z [DialogAdapter]. */
     fun dialogList(c: Context, adapter: DialogAdapter) = ListView(c).apply {
         cardList(this)

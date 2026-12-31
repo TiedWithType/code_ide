@@ -135,7 +135,7 @@ class EditorProblems(private val a: CodeActivity) {
     private fun fix(problem: Problem) {
         val d = a.compatDocument() ?: return
         if (!LineActions.writable(a.textEditor) || d.isLocked()) return Notice.show(a, AppUi.text(a, "format_json_read_only"), group = GROUP)
-        val own = problem.fixes.map { it.title.ifEmpty { problem.message } to CodeEngine.Edit(it.start, it.end, it.text) }
+        val own = problem.fixes.map { CodeEngine.Fix(it.title.ifEmpty { problem.message }, CodeEngine.Edit(it.start, it.end, it.text), AppUi.text(a, "problems_from_rule")) }
         val p = if (problem.engine) CodeEngine.place(a) else null
         if (p == null) return choose(d, d.textVersion(), own)
         val version = d.textVersion(); val text = a.textEditor.text.toString()
@@ -143,18 +143,19 @@ class EditorProblems(private val a: CodeActivity) {
             if (!same(d, version)) return@ask
             if (o == null && own.isEmpty()) { if (error != "cancelled") Notice.show(a, FormatAction.failure(a, p.tool.name, error), group = GROUP); return@ask }
             choose(d, version, CodeEngine.unique(text, own + o?.optJSONArray("fixes")?.optJSONArray(0)?.let { f -> (0 until f.length()).map { f.getJSONObject(it) } }.orEmpty()
-                .mapNotNull { f -> CodeEngine.merge(text, f.getJSONArray("edits"))?.let { f.getString("title") to it } }))
+                .mapNotNull { f -> CodeEngine.merge(text, f.getJSONArray("edits"))?.let {
+                    CodeEngine.Fix(f.getString("title"), it, if (f.optBoolean("empty")) AppUi.text(a, "problems_from_empty") else "TypeScript") } }))
         }
     }
 
     private fun same(d: Document, version: Long) = !a.isFinishing && a.compatDocument() === d && d.textVersion() == version
 
-    private fun choose(d: Document, version: Long, all: List<Pair<String, CodeEngine.Edit>>) {
-        fun apply(i: Int) = if (same(d, version)) EditorAssist.change(a.textEditor, all[i].second) else Unit
+    private fun choose(d: Document, version: Long, all: List<CodeEngine.Fix>) {
+        fun apply(i: Int) = if (same(d, version)) EditorAssist.change(a.textEditor, all[i].edit) else Unit
         when (all.size) {
             0 -> Notice.show(a, AppUi.text(a, "problems_no_fix"), group = GROUP)
-            1 -> { apply(0); fixed(all[0].first) }
-            else -> Dialogs.pick(a, AppUi.text(a, "problems_fix"), all.map { it.first }, -1, ::apply)
+            1 -> { apply(0); fixed(all[0].title) }
+            else -> Dialogs.pick(a, AppUi.text(a, "problems_fix"), all.map { it.title }, -1, all.map { it.group }, ::apply)
         }
     }
 

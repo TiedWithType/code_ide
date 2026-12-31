@@ -5,7 +5,7 @@
 //   complete {limit, force}              → {items: [{name, kind, insert, start, from, source, data}], more, sign: {at, before, now, after, note}}
 //   import {name, source, data}          → {edits: [{start, end, text}]}       text added elsewhere in the file by an item with `from`
 //   info                                 → {type, note, tags}
-//   fixes {at: [{start, end, rule}]}     → {fixes: [[{title, edits: [{start, end, text}]}]]}
+//   fixes {at: [{start, end, rule}]}     → {fixes: [[{title, edits: [{start, end, text}], empty?}]]}
 //   definition                           → {found: [{file, line, column, length}], builtin}
 //   uses                                 → {name, edits: [{file, line, column, length}], partial}
 //   rename {name}                        → {name, edits: [{file, line, column, length, before, after}], partial}
@@ -15,6 +15,8 @@ import type * as TS from 'typescript6';
 declare const require: NodeJS.Require;   // no imports: Bun runs the file as it is
 
 interface Edit { start: number; end: number; text: string }
+/** empty: for a value that may be null or undefined. */
+interface Repair { title: string; edits: Edit[]; empty?: true }
 interface Mark { start: number; end: number; rule: string }
 interface Spot { file: string; line: number; column: number; length: number }
 interface Query {
@@ -192,7 +194,7 @@ function guard(program: TS.Program) {
         return ts.isBinaryExpression(q) && q.left === n && /^(\*\*|<<|>>>?|&&|\|\||\?\?|[-+*/%&|^])?=$/.test(q.operatorToken.getText(s)) || (ts.isForOfStatement(q) || ts.isForInStatement(q)) && q.initializer === n;
     };
     return (at: number) => {
-        const out: {title: string; edits: Edit[]}[] = [], put = (title: string, start: number, end: number, text: string) => out.push({title, edits: [{start, end, text}]});
+        const out: Repair[] = [], put = (title: string, start: number, end: number, text: string) => out.push({title, empty: true, edits: [{start, end, text}]});
         let found: TS.Node | undefined;
         for (let n: TS.Node | undefined = s; n; n = ts.forEachChild(n, c => c.getStart(s) <= at && at < c.end ? c : undefined))
             if (n.getStart(s) === at && ts.isExpression(n) && !(ts.isPropertyAccessExpression(n.parent) && n.parent.name === n) && !(used(n.parent) && n.parent.expression === n && n.parent.questionDotToken) && !ts.isNonNullExpression(n.parent) && parts(n).some(t => t.flags & empty)) found = n;
@@ -286,7 +288,7 @@ const COMMANDS = {
         const found = [...s.getSyntacticDiagnostics(file), ...s.getSemanticDiagnostics(file), ...s.getSuggestionDiagnostics(file)].filter((d): d is TS.DiagnosticWithLocation => d.start !== undefined);
         const guards = guard(s.getProgram()!);
         return {fixes: q.at.slice(0, MAX_FIXED).map(p => {
-            const out: {title: string; edits: Edit[]}[] = [], known = Number(/^TS(\d+)$/.exec(p.rule)?.[1] ?? RULES[p.rule.replace('@typescript-eslint/', '')]);
+            const out: Repair[] = [], known = Number(/^TS(\d+)$/.exec(p.rule)?.[1] ?? RULES[p.rule.replace('@typescript-eslint/', '')]);
             const here = found.filter(d => d.start < Math.max(p.end, p.start + 1) && d.start + d.length > p.start);
             const tries: [start: number, end: number, code: number][] = [...known ? [[p.start, p.end, known] as [number, number, number]] : [], ...here.filter(d => !known || d.code === known || known === 6133 && d.reportsUnnecessary).map((d): [number, number, number] => [d.start, d.start + d.length, d.code])];
             for (const [a, b, code] of tries) {

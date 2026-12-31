@@ -135,14 +135,16 @@ object Dialogs {
         popup.showAsDropDown(anchor, edge, if (fits) dp(6) else -(anchor.height + popup.height + dp(6)), android.view.Gravity.END)
     }
 
-    /** FONT3: wybór jednej pozycji w przewijanym oknie z kartami (czcionki, podstawa motywu, klawisz) – lista rozwijana nie mieści wielu pozycji. [checked] = bieżąca (−1: brak). */
-    fun pick(context: Context, title: CharSequence, labels: List<CharSequence>, checked: Int, done: (Int) -> Unit) {
+    /** FONT3: wybór jednej pozycji w przewijanym oknie z kartami (czcionki, podstawa motywu, klawisz) – lista rozwijana nie mieści wielu pozycji. [checked] = bieżąca (−1: brak), [groups] = nagłówek każdej pozycji; jedna grupa go nie ma. */
+    fun pick(context: Context, title: CharSequence, labels: List<CharSequence>, checked: Int, groups: List<String>? = null, done: (Int) -> Unit) {
+        val rows = ListRows.grouped(labels.indices.toList(), groups)
         val list = ListRows.dialogList(context, object : ListRows.DialogAdapter(context) {
-            override fun getCount() = labels.size
-            override fun item(i: Int) = text(labels[i], i == checked).also { AppUi.applyFont(it) }
+            override fun getCount() = rows.size
+            override fun isHeader(i: Int) = rows[i] is String
+            override fun item(i: Int): View = rows[i].let { if (it is Int) text(labels[it], it == checked) else ListRows.header(c, it as String) }.also { AppUi.applyFont(it) }
         })
         val dialog = show(AlertDialog.Builder(context).setTitle(title).setView(list).setNegativeButton(AppUi.text(context, "generic_cancel"), null))
-        list.setOnItemClickListener { _, _, which, _ -> dialog.dismiss(); if (which != checked) done(which) }
+        list.setOnItemClickListener { _, _, i, _ -> (rows[i] as? Int)?.let { dialog.dismiss(); if (it != checked) done(it) } }
         if (checked > 2) list.setSelection(checked - 2)
     }
 

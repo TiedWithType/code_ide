@@ -91,7 +91,8 @@ object CodeNav {
                 all.isEmpty() -> say(a, if (o.optBoolean("builtin")) "nav_builtin" else "nav_none", text.substring(word))
                 away.isEmpty() -> say(a, "nav_here")
                 away.size == 1 -> go(a, s.fs!!, away[0], here)
-                else -> Dialogs.pick(a, AppUi.text(a, "nav_definition"), away.map { title(s, it) }, -1) { i -> go(a, s.fs!!, away[i], here) }
+                else -> Dialogs.pick(a, AppUi.text(a, "nav_definition"), away.map { title(s, it) }, -1,
+                    away.map { AppUi.text(a, if ("/node_modules/" in it.file.getPath()) "nav_packages" else "nav_project") }) { i -> go(a, s.fs!!, away[i], here) }
             }
         }
     }
