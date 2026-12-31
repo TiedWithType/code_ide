@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798668109,
+ "serial": 1798704298,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -13,8 +13,8 @@
     "syntax"
    ],
    "path": "syntax/base-syntax",
-   "pack": "55efb699ebc918532880c4262243bf22d00ca9c49043dd0186ef702ac500d0e6",
-   "size": 149111
+   "pack": "f78cc281edf4dec0c4c4967d39f74a3e52f1b3cc290fb4f09e86e9689661a17c",
+   "size": 142060
   },
   {
    "name": "Bun",
@@ -26,8 +26,20 @@
     "tools"
    ],
    "path": "tools/bun",
-   "pack": "b57e79e36db65fcb74d357758bdf5db9ef8d1ab673c7fde245598a8be29702e4",
-   "size": 74993554
+   "pack": "6e9917e24609cf0de5685cd0816704deb2b325226e494e73469ecd76af47f54a",
+   "size": 74955587
+  },
+  {
+   "name": "Emmet",
+   "author": "Code IDE",
+   "version": "4.8",
+   "description": "The Emmet engine: expands abbreviations such as ul>li*3 in HTML, XML, JSX and stylesheets, wraps a selection and suggests abbreviations",
+   "types": [
+    "parts"
+   ],
+   "path": "app/emmet",
+   "pack": "0f88a77afa666a9158023f94f94e13129612cc8cbc60bf88889591e61d757782",
+   "size": 30826
   },
   {
    "name": "Emmet Snippets",
@@ -44,8 +56,8 @@
     "snippets"
    ],
    "path": "snippets/emmet-snippets",
-   "pack": "a7ccd966f33651afbda3556b05dfe96231f0acdc59d6f54295ceb6d2d91bd8e0",
-   "size": 3136
+   "pack": "0f5d442990bb1edeb52ee5c806f5ab16420d5904dca0ac3f170fd620d2ca2dea",
+   "size": 3084
   },
   {
    "name": "Extra Syntax",
@@ -56,8 +68,8 @@
     "syntax"
    ],
    "path": "syntax/extra-syntax",
-   "pack": "0a7211e49833f6392a126feb24296336cb0f494ae1e3de166b97958ec5fd9649",
-   "size": 100300
+   "pack": "88cf142a76dceb7f514b8dbbc04cfb88a51a9fb47869ca6ed8f4a0c626447529",
+   "size": 92392
   },
   {
    "name": "Google Fonts Pack",
@@ -68,8 +80,20 @@
     "fonts"
    ],
    "path": "fonts/google-fonts-pack",
-   "pack": "be383e06da0120a8bed6f568dd9467a437dfaa3b9f909f1581066fe8368aefec",
-   "size": 240
+   "pack": "41da11c670bbc4719a265ff0f97da4d44755fd930622493defa02ebcb641c5a8",
+   "size": 237
+  },
+  {
+   "name": "Help",
+   "author": "Code IDE",
+   "version": "5.1",
+   "description": "The guide to Code IDE, readable without a network: editor, languages and snippets, files, settings, extensions and licenses",
+   "types": [
+    "parts"
+   ],
+   "path": "app/help",
+   "pack": "518c2fdc219b0dc77022fa9244572261362acabe0f8339f2812bf15679d42f41",
+   "size": 23503
   },
   {
    "name": "Nerd Fonts Pack",
@@ -80,8 +104,8 @@
     "fonts"
    ],
    "path": "fonts/nerd-fonts-pack",
-   "pack": "70902fb445381724889c82b13e105937e9e4e252238e7800560e844569ac91b9",
-   "size": 251
+   "pack": "58df1f6ffab8aaf661660be669f10b73c4451365049f0a532b601adaaa6ffb42",
+   "size": 246
   },
   {
    "name": "Snippet Library",
@@ -92,8 +116,8 @@
     "blocks"
    ],
    "path": "snippets/snippet-library",
-   "pack": "b0bd16bd41595d337c93137beeed370dd8d3bc7397dc2098ffdec9b77b5ad3a3",
-   "size": 4158
+   "pack": "ae8c44caf55ec0e3fc29fcb6169ea432fddaae83bd4701b0938d80ae5faf859d",
+   "size": 4052
   },
   {
    "name": "Theme Collection",
@@ -105,34 +129,8 @@
     "fonts"
    ],
    "path": "themes/theme-collection",
-   "pack": "c19f3b04ed787d31ecebbd89c6be286b3ac87d8a1dc1be7ca1603cb36c0c0d07",
-   "size": 4446
-  }
- ],
- "parts": [
-  {
-   "name": "Emmet",
-   "author": "Code IDE",
-   "version": "4.8",
-   "description": "The Emmet engine: expands abbreviations such as ul>li*3 in HTML, XML, JSX and stylesheets, wraps a selection and suggests abbreviations",
-   "types": [
-    "parts"
-   ],
-   "path": "app/emmet",
-   "pack": "7b7679e75706c3328a9839b3b19ad3d7106f7fafa2fffcd2192aaf9a51240e79",
-   "size": 32461
-  },
-  {
-   "name": "Help",
-   "author": "Code IDE",
-   "version": "5",
-   "description": "The guide to Code IDE, readable without a network: editor, languages and snippets, files, settings, extensions and licenses",
-   "types": [
-    "parts"
-   ],
-   "path": "app/help",
-   "pack": "b5c975b09d3708fe4b9a8b8c915c6834906db634d24498e591e0c70f23a7d945",
-   "size": 25385
+   "pack": "82690294eae93ea28c9575e4ccdcb0261d227935308cf7efd98a68ed5d4e2fcb",
+   "size": 3882
   }
  ]
 }
