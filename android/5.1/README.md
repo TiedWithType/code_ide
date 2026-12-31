@@ -2,7 +2,7 @@
 
 Baza: Release v5.0.0. Zakres: `progress/current.json`.
 
-Build testowy z `ac03a95b`: 570 889 B (5: 570 893 B), SHA-256 `99d031d5c5bf5b5c6253b6e453d59f842016bc4fa6978c74531792c22f94e589`.
+Build testowy z `8545dacd`: 570889 B (5: 570 893 B), SHA-256 `f1269007935dad1f9b49dae33472520616002ccf1543ceaefc55e63e5ab5cdee`.
 
 - **Klawiatura na Androidzie 13 i 14** – ekran edytora ma `adjustResize`, więc dół tekstu i rząd dodatkowych klawiszy nie chowają się pod klawiaturą.
 - **Rozszerzenia** – jedno wejście `ExtensionsEngine`; w manifeście motywu flaga `allowEdit` zamiast `canEdit`/`canCopy`; usunięte `canRemove`, `canDisable`, pobieranie plik po pliku i przenoszenie danych sprzed 5; paczki przez zopfli.
