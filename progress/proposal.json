@@ -1,6 +1,17 @@
 {
- "step_11": {
-  "desc": "BUF4: pliki > 1 MiB – wczytanie i układ TextView poza wątkiem UI (DynamicLayout dla 10 MB/328 tys. linii blokuje UI, test 2026-12-19), potem podnieść LargeFileGuard.HARD_CAP; rdzeń BUF3 (bez kopii, przyrostowy LineIndex, spill) gotowy — przeniesione do propozycji 2026-12-20 (nadzorca: wysokie ryzyko, wymaga testu urządzenia, nie jest konieczne dla 2.3.0)",
-  "done": false
+ "step_1": {
+  "desc": "MINSDK35: minSdk 33 -> 35. Wg Google (październik 2026) Android 15+ ma 41,0 % urządzeń, 13+ 68,1 %; zysk 208 B dex (155 B po kompresji) i dwa warunki SDK_INT. Wrócić, gdy udział 15+ wyraźnie wzrośnie",
+  "done": false,
+  "source": "plan 5.1, 2026-12-31"
+ },
+ "step_2": {
+  "desc": "CODEC: własna kompresja (prototyp mieszania kontekstów, zmierzony tylko rozmiar): zasoby APK 51,4 -> 43,1 kB minus dekoder; Base Syntax 149 -> 107 kB, skrypty Buna 874 -> 596 kB, ale dekodowanie bajt po bajcie. Zamiast tego PACK-ZOPFLI",
+  "done": false,
+  "source": "plan 5.1, 2026-12-31"
+ },
+ "step_3": {
+  "desc": "JSON5: manifesty rozszerzeń w JSON5 dają 84 B mniej na wszystkich paczkach i wymagają własnego parsera w sign.py; zostaje JSON",
+  "done": false,
+  "source": "plan 5.1, 2026-12-31"
  }
 }
