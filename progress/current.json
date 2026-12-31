@@ -59,7 +59,7 @@
  },
  "step_10": {
   "desc": "KONIEC 5.1: testy hosta, audyt zmian, porównanie rozmiaru z 5, testowe APK, raport z zadań",
-  "done": false,
+  "done": true,
   "source": "plan 5.1, 2026-12-31"
  }
 }
