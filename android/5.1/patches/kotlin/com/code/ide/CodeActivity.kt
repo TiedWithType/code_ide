@@ -55,7 +55,7 @@ class CodeActivity : Activity() {
         @Suppress("DEPRECATION")
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         Notice.watch(this)
-        EditorController.create(this, savedInstanceState)
+        EditorController.create(this)
         com.code.ide.update.Updater.startup(this, savedInstanceState == null)   // po aktualizacji: informacja; sprawdzenie nowej wersji
     }
 
@@ -68,25 +68,6 @@ class CodeActivity : Activity() {
         super.onNewIntent(intent)
         IntentOpen.open(this, intent)
     }
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)   // AUD-C: stan widoków (pole edytora ma isSaveEnabled = false – treść nie trafia do Bundle)
-        EditorState.saveInstance(this, outState)
-    }
-
-    @Suppress("DEPRECATION", "UNCHECKED_CAST")
-    public override fun onRestoreInstanceState(state: Bundle) {
-        super.onRestoreInstanceState(state)
-        if (!state.containsKey("openDocuments")) return
-        val docs = (state.getSerializable("openDocuments") as? ArrayList<*>)?.filterIsInstance<Document>()
-        if (docs.isNullOrEmpty()) return   // AUD-C: bez ślepego rzutowania; uszkodzony stan → karty z create()
-        currentDocument = state.getInt("currentDocument")
-        val list = ArrayList(docs)
-        EditorState.recover(this, list)
-        if (list.isEmpty()) return
-        openDocuments = list
-        EditorController.update(this, true)
-    }
-
     /** Menu opcji systemu wyłączone: menu jest pod ⋮ nagłówka (EditorToolbar). */
     override fun onCreateOptionsMenu(menu: Menu): Boolean = false
 

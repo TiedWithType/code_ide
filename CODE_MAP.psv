@@ -15,7 +15,6 @@ tools/warm/|kotlinc i R8 w rozgrzanej JVM (gniazdo Unix, koniec po godzinie bezc
 tools/verify_release.sh|published Release check (tag=main, asset, version, cert; optional notes file)
 tools/agent_log.py|podgląd działań subagentów (nadzorca model-supervisor i jego delegacje) z zapisów sesji Claude Code; skill .claude/skills/agent-log
 tools/size_report.sh|rozmiar APK według sekcji (ZIP), z drugim APK – różnice
-tools/serial_compat.sh, tools/serial/|zgodność serializacji Java kart (tabs.dat) między dwoma APK 2.x: SUID i pola + przenoszenie obiektów w obie strony (dex2jar, 2 classloadery; SerialCompat.kt); APK sprzed 2.0.0 pominięty; check_apk z 3. argumentem
 tools/engine_dump.sh, tools/engine/|silnik składni aplikacji z APK na JVM (dex2jar, zaślepki Context/AssetManager/Log, AppDump; Kotlin); --diff STARY NOWY = test różnicowy tokenów (check_apk z 3. argumentem)
 assets/syntax/modes/|tryby jEdit xmode w APK (rodzina web) – źródło prawdy; reszta od 3.4.0: extensions/syntax/base-syntax i extra-syntax (apply.py --all-modes łączy wszystkie do testów); catalog: nazwy WIELKIE bez łączników, A–Z
 assets/syntax/tests/|cases.xml (przypadki EXPECT: 1. wystąpienie tekstu ma typ), EngineRegression.kt (GLOB_TESTS), EngineProbe.kt, RegexCheck.kt (Java + reguła ICU: klamra poza klasą tylko jako kwantyfikator; w check_apk)
@@ -25,10 +24,10 @@ android/emmet/|src/*.ts od 2.7.0 (wcześniej adapter.js): index (wejście), type
 android/tools/|umowa narzędzi ze skryptów (src/tool.ts) i test strony narzędzi w Chromium (host.test.mjs); Prettier i ESLint usunięte w 4.3 (źródła: tag v4.2.0)
 K/util/Util.kt|Alert, Buttonizer, FontTypes, FontUtils (cache krojów), StringFormatter (M2)
 K/document/Change.kt|Change, Encoding (BOM po nazwie – naprawa UTF_32), UndoBudget
-K/document/Document.kt|Document: pola i SUID jak 1.0.0 (karty tabs.dat; pola usunięte: tools/serial/SerialCompat.kt REMOVED); load/save (zapis atomowy), undo/redo, textChanged(start, removed, added), rulesAt (reguły składni w miejscu kursora z CodeView.contextAt)
+K/document/Document.kt|Document: save/restore = karta w tabs.dat (TabsFile); load/save (zapis atomowy), undo/redo, textChanged(start, removed, added), rulesAt (reguły składni w miejscu kursora z CodeView.contextAt)
 K/document/DocumentIo.kt|czyste części I/O: BOM (wykrywanie, bajty), nazwy kodowań, writeAtomically (temp + rename; link symboliczny i brak praw do folderu → zapis w miejscu); isUtf8 (ścisły dekoder), legacyEncoding (strona Windows wg języka), isLegacy (M5a)
 K/fs/implementation/FsJson.kt|JSON plików/folderów (LocalFile/Folder, SafFile/Folder; fs po UID) dla Ostatnich i ostatniego folderu
-K/fs/implementation/FileSystem.kt|FSElement/FSFile/FSFolder/FileSystem – serialVersionUID stałe (serializowane w kartach tabs.dat); ostatni folder: last_folder_*.json (FsJson)
+K/fs/implementation/FileSystem.kt|FSElement/FSFile/FSFolder/FileSystem; w tabs.dat i skrótach jako JSON (FsJson); ostatni folder: last_folder_*.json (FsJson)
 K/fs/implementation/local/Local.kt, recent/Recent.kt|LocalFile/Folder/FileSystem, RecentFileSystem (prefs recent.json, FsJson)
 K/fs/tasks/Tasks.kt|FsTask (jeden wątek w tle, wynik na wątku głównym, cancel) + 7 zadań; apply.py m2_kotlin: execute(Object[]) → execute()
 K/help/AssetPages.kt|WebViewAssetLoader dla assets/<katalog> (Pomoc, wybór koloru): url, loader, intercept (404), lockDown (bez plików/sieci), Client (onRenderProcessGone dla każdego WebView)
@@ -72,7 +71,7 @@ K/editor/HomeShortcuts.kt|M5ad: skróty na ekranie głównym: intent(context,fil
 K/ui/Notice.kt, NoticeQueue.kt|4 NOTICE-QUEUE: kolejka bez Androida (group, many, SHARED), łączenie podobnych w miejscu; 3.5.0: wspólne powiadomienie zamiast toastów, Alert i paska „got it”: show(context, text, title, action, ms, click) z dowolnego wątku; karta szerokości treści wysuwana z dołu ekranu (nad klawiaturą i dodatkowymi klawiszami), czeka na następny ekran, gdy bieżący się zamyka; toast systemu tylko bez ekranu aplikacji
 K/editor/EditorChanges.kt|M5q: undo/redo (podmiana zakresu przy autoTextChange=true, przy błędzie setText całego dokumentu, potem updateSaveState) i watcher(a) = TextWatcher edytora (Document.textChanged gdy !autoTextChange, pierwsza zmiana → updateSaveState + notifyDocumentListChanged)
 K/editor/EditorController.kt|create(a,state) z onCreate: motyw, układ main_window, pola widoków, stan z Bundle albo loadCurrentState, słuchacze pola CodeView (history, selected, klawisze), szuflada, IntentOpen, StorageAccess; start(a) z onStart: ustawienia wprost do CodeView (czcionka, numbered, setWrap, tabSize), undoLevel, karty; update(a,keep): setText tylko gdy pole nie pokazuje dokumentu (shows/synced), zaznaczenie, restoreScroll, liczniki; LARGE = 150 tys. znaków: szukanie i liczenie słów w tle; PieceTable.spillDir
-K/editor/EditorState.kt|M5w: load (tabs.dat przez StateIo: openDocuments + currentDocument, inaczej jedna pusta karta), saveInstance (zaznaczenie/przewinięcie + Bundle), removeTempFiles (*.remote, *.tmp w filesDir), exit (pytanie przy zmianach, FileActions.saveState + finish), resume (mWaitingAction=null, nowa intencja ≠ initialIntent → IntentOpen, RecoveryTicker z checkpoint, EditorAssist), pause (onPause/onDestroy: stop zadań + saveState)
+K/editor/EditorState.kt|M5w: load (TabsFile, inaczej jedna pusta karta), removeTempFiles (*.remote, *.tmp w filesDir), exit (pytanie przy zmianach, FileActions.saveState + finish), resume (mWaitingAction=null, nowa intencja ≠ initialIntent → IntentOpen, RecoveryTicker z checkpoint, EditorAssist), pause (onPause/onDestroy: stop zadań + saveState)
 K/editor/EditorLook.kt|theme(a,id) → kolory motywu na polu i oknie, zwraca Theme do pola currentTheme; spellAndFont (sprawdzanie pisowni i czcionka); changeSyntax (lista Theme.getSyntaxNames, przy rozszerzeniu pytanie i pref syntax.<ext>)
 K/editor/EditorDrawer.kt|M5y: attach (filesystem_spinner + FileSystemAdapter, LeftDrawerManager na file_list/home_folder, start LocalFileSystem, wybór systemu → Open: clearFiles, InitializationTask gdy niezainicjowany: SUCCESS ponów, WAIT → mWaitingAction, FAILED Notice error_connecting; plik → FileActions.open + zamknięcie SideDrawer), progress(a,visible,done,total) na mProgress
 K/files/LeftDrawerManager.kt|M5y: lista plików szuflady: changeFolder (ListFilesTask → FileAdapter, saveLastFolder/forgetLastFolder), od 4.7 samo odświeżanie (shown z EditorDrawer: szuflada otwarta i aktywność widoczna; FileObserver dla LocalFolder), domek = getDefaultFolder, wybór pliku (fileSystem przypisany poza RecentFileSystem, updateLocalPath, listener)
@@ -101,7 +100,8 @@ K/files/FileDialog.kt|com.code.ide.files: FileDialog (fasada uruchamiająca File
 K/storage/FileShare.kt|ContentProvider udostępniania (zamiast support FileProvider): content://com.code.ide.files/{shared,cache,documents}/ścieżka
 K/syntax/|silnik składni (M3a, dawne highlighting/*): TokenMarker, ParserRule(Set), Token, Segment, Modes (Mode, ModeProvider, katalog, XMLUtilities), XModeHandler
 K/syntax/CompiledXml.kt|tryby i katalog skompilowane (apply.py compile_xml, expat): replay zdarzeń SAX do tych samych handlerów; text()/assetText() – równoważny XML dla LineComments i edytora snippetów
-K/document/RecoveryTicker.kt, StateIo.kt|punkt kontrolny sesji co 15 s, odzyskiwanie
+K/document/TabsFile.kt|tabs.dat od 5.1: własny format binarny CIDT (magic, wersja, bieżąca karta, karty przez Document.save); zapis atomowy, inny format albo uszkodzony = brak kart; duży tekst zostaje w pliku wymiany PieceTable
+K/document/RecoveryTicker.kt|punkt kontrolny sesji co 15 s, odzyskiwanie
 K/storage/UriBridge.kt|otwieranie content:// (kopia cache/uri_docs, mapowanie kopia → URI w prefs uri_bridge); writeBack woła LocalFileSystem.upload po zapisie kopii, błąd = zapis nieudany, karta zostaje niezapisana (3.1.0)
 K/storage/StorageAccess.kt|uprawnienia (wszystkie pliki), wybór folderu SAF, wynik onActivityResult
 K/ui/CloseFileDialogUi.kt|okno „Zapisać zmiany?” przy zamykaniu

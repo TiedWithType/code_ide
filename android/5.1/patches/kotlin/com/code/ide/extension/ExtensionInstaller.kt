@@ -19,7 +19,6 @@ class ExtensionInstaller internal constructor(private val store: ExtensionStore,
             if (!trusted && (programs.isNotEmpty() || content.manifest.parts.isNotEmpty())) throw ExtensionError("program")
             if (!trusted && AppParts.ALL.any { it.id == content.manifest.id }) throw ExtensionError("reserved")   // obcy ZIP nie zajmie miejsca Emmeta ani Pomocy
             if (content.manifest.parts.any { !it.fits }) throw ExtensionError("part")   // nowsza niż aplikacja; działająca zostaje
-            if (programs.any { it.scripts.isEmpty() }) throw ExtensionError("manifest_bad", detail = "scripts")
             store.lacking(content.manifest.needs).takeIf { it.isNotEmpty() }?.let { l -> throw ExtensionError("requires", detail = l.joinToString { it.name }) }
             val id = content.manifest.id
             val incoming = disk.snippets(content.manifest) { File(File(dir, ExtensionDisk.CONTENT), it).inputStream() }

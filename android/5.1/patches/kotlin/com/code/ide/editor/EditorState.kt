@@ -2,7 +2,6 @@ package com.code.ide.editor
 
 import com.code.ide.CodeActivity
 
-import android.os.Bundle
 import com.code.ide.document.Document
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Ui
@@ -10,53 +9,23 @@ import com.code.ide.util.AppLog
 import com.code.ide.editor.EditorAssist
 import com.code.ide.emmet.EmmetBridge
 import com.code.ide.document.RecoveryTicker
-import com.code.ide.document.StateIo
+import com.code.ide.document.TabsFile
 
 /**
  * Stan aktywności: karty między uruchomieniami, punkt odzyskiwania, wyjście.
  */
 object EditorState {
-    private const val BUNDLE_MAX = 256 * 1024L
-
-    /** Karty zapisane przy ostatnim zamknięciu („tabs.dat”); brak lub błąd → jedna pusta karta. */
-    @Suppress("UNCHECKED_CAST")
+    /** Karty z ostatniego zapisu ([TabsFile]), także po obrocie i zabiciu procesu; brak → jedna pusta karta. */
     @JvmStatic fun load(a: CodeActivity) {
-        var docs: ArrayList<Document>? = null
-        try {
-            val m = StateIo.read(a.applicationContext, "tabs.dat") as? Map<*, *>
-            if (m != null) {
-                docs = m["openDocuments"] as ArrayList<Document>?
-                a.currentDocument = m["currentDocument"] as? Int ?: 0
-            }
-        } catch (_: Exception) {}
-        docs?.let { recover(a, it) }
-        a.openDocuments = docs?.takeIf { it.isNotEmpty() } ?: arrayListOf(Document(a.applicationContext))
-    }
-
-    /** Karty bez treści (brak pliku wymiany): ostatnia zapisana wersja z dysku; bez niej karta znika – pusta nadpisałaby plik. */
-    @JvmStatic fun recover(a: CodeActivity, docs: ArrayList<Document>) {
+        val tabs = TabsFile.read(a.applicationContext)
+        val docs = tabs?.list ?: ArrayList()
+        // karta bez treści (brak pliku wymiany): ostatnia zapisana wersja z dysku; bez niej znika – pusta nadpisałaby plik
         docs.removeAll { d ->
             d.textLost() && try { d.load(a, false); false } catch (e: Exception) { AppLog.w("CodeIDE", "karta bez treści", e); true }
         }
-        a.currentDocument = a.currentDocument.coerceIn(0, maxOf(0, docs.size - 1))
-    }
-
-    /** Obrót/zabicie procesu: zaznaczenie i przewinięcie bieżącej karty, potem lista kart do Bundle. */
-    @JvmStatic fun saveInstance(a: CodeActivity, out: Bundle) {
-        (a.compatDocument() as? Document)?.let { EditorDocs.remember(a, it) }
-        out.putInt("currentDocument", a.currentDocument)
-        // BUF3: Bundle idzie przez Binder (limit ~1 MB); duży stan zostaje tylko w tabs.dat (odtwarzany w create)
-        val size = if (a.openDocuments.sumOf { it.textLength().toLong() } > BUNDLE_MAX) Long.MAX_VALUE else try {
-            val counter = object : java.io.OutputStream() {
-                var n = 0L
-                override fun write(b: Int) { n++ }
-                override fun write(b: ByteArray, off: Int, len: Int) { n += len }
-            }
-            java.io.ObjectOutputStream(counter).use { it.writeObject(a.openDocuments) }
-            counter.n
-        } catch (e: Throwable) { Long.MAX_VALUE }
-        if (size <= BUNDLE_MAX) out.putSerializable("openDocuments", a.openDocuments)
-        else FileActions.saveState(a)
+        if (docs.isEmpty()) docs.add(Document(a.applicationContext))
+        a.openDocuments = docs
+        a.currentDocument = (tabs?.current ?: 0).coerceIn(0, docs.size - 1)
     }
 
     /** Pliki tymczasowe zdalnych dokumentów (*.remote, *.tmp) w katalogu aplikacji. */
@@ -115,7 +84,6 @@ object EditorState {
     /** Duże zmienione karty najpierw zapisuje wątek w tle; [tries]: pisanie w trakcie zapisu odkłada punkt o kolejną próbę. */
     private fun checkpoint(a: CodeActivity, tries: Int = 3) {
         if (a.isFinishing || a.isDestroyed) return
-        val d = a.compatDocument() as? Document ?: return
         val big = a.openDocuments.filter { it is Document && it.spillPending() }
         if (big.isNotEmpty() && tries > 0) {
             Thread({
@@ -124,7 +92,6 @@ object EditorState {
             }, "checkpoint").start()
             return
         }
-        d.setSelection(a.textEditor.selectionStart, a.textEditor.selectionEnd)
         FileActions.saveState(a)
     }
 }

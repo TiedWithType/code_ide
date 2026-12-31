@@ -203,7 +203,7 @@ def pack_modes(modes):
 
 def extensions_pack(R, repo):
     """3.0.0: rozszerzenia wbudowane (assets/extensions/<nazwa>/: manifest.json + pliki jak w ZIP-ie)
-    w jednym pliku assets/extensions.bin (extension/Extensions.kt). Nazwy są częścią zapisanych odwołań (Extensions.renamed)."""
+    w jednym pliku assets/extensions.bin (extension/ExtensionsEngine.kt). Nazwy są częścią zapisanych odwołań (Extensions.renamed)."""
     files = {}
     for d in sorted((repo/SOURCES['extensions']).iterdir()):
         m = json.loads((d/'manifest.json').read_text(encoding='utf-8'))

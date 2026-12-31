@@ -33,7 +33,7 @@ import com.code.ide.ui.AppUi
 import com.code.ide.ui.Ui
 import com.code.ide.ui.CloseFileDialogUi
 import com.code.ide.document.LargeFileGuard
-import com.code.ide.document.StateIo
+import com.code.ide.document.TabsFile
 import com.code.ide.storage.FileSystemChooser
 import com.code.ide.storage.SafFileSystem
 import java.io.File
@@ -103,15 +103,12 @@ object FileActions {
         saveState(a)
     }
 
-    /** Karty i bieżąca karta → tabs.dat (serializacja Javy, zgodność między wydaniami 2.x sprawdza serial_compat.sh). */
+    /** Karty i bieżąca karta → tabs.dat ([TabsFile]); zaznaczenie i przewinięcie bieżącej karty z pola. */
     @JvmStatic
     fun saveState(a: CodeActivity) {
         try {
-            val state = HashMap<String, Any?>()
-            state["openDocuments"] = a.openDocuments
-            state["currentDocument"] = a.currentDocument
-            state["stateVersion"] = 1
-            StateIo.write(a.applicationContext, state, "tabs.dat")
+            a.compatDocument()?.takeIf(a.textEditor::shows)?.let { EditorDocs.remember(a, it) }
+            TabsFile.write(a.applicationContext, a.openDocuments, a.currentDocument)
             // AUD-B: pliki wymiany zamkniętych kart (po zapisie stanu żadna karta ich nie wskazuje)
             com.code.ide.compat.PieceTable.pruneSpills(a.openDocuments.mapNotNull { it.spillFile() })
         } catch (e: Exception) {

@@ -17,7 +17,7 @@ object BlockSyntax {
         FIELD,
         /** `$0` albo `${0}` – końcowy kursor. */
         FINAL,
-        /** Zmienna ze skrótu: `<nazwa>` albo starsze `${nazwa}`. */
+        /** Zmienna ze skrótu: `<nazwa>` albo `${nazwa}`. */
         VARIABLE,
         /** `${n:` bez zamykającego `}` – silnik wstawi to dosłownie. */
         UNCLOSED,
@@ -36,7 +36,7 @@ object BlockSyntax {
     /** Najwięcej cyfr numeru pola (dłuższy numer silnik traktuje jak zwykły tekst). */
     const val MAX_DIGITS = 4
 
-    /** Zmienna w treści: `<nazwa>` albo starsze `${nazwa}`. */
+    /** Zmienna w treści: `<nazwa>` albo `${nazwa}`. */
     internal val VAR = Regex("""\$\{([A-Za-z_][\w-]*)\}|<([A-Za-z_][\w-]*)>""")
 
     /** Numer pola z cyfr [from, to) albo null, gdy za długi. */
@@ -142,7 +142,7 @@ object BlockSyntax {
         }
         for (name in names) if (pieces.none { it.kind == Kind.VARIABLE && it.name == name }) out.add(Issue("lint_unused_var", 0, 0, name))
         if (kind != SnippetData.KIND_TEXT) {
-            // zmienne (`${nazwa}` w starszym zapisie) są podstawiane przed Emmetem – nie są polami
+            // zmienne (też `${nazwa}`) są podstawiane przed Emmetem – nie są polami
             val bound = if (pattern != null) CodeBlocks.bind(body, names, names) else body
             if (SnippetData.hasFieldOutsideBraces(mode, bound)) out.add(Issue("warn_fields"))
             if (unbalanced(mask(body, pieces))) out.add(Issue("lint_brackets"))

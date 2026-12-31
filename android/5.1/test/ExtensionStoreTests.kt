@@ -70,7 +70,7 @@ fun extensionStore() {
         store.setTool(n, "T", true); store.setEnabled(n, false); eq("narzędzie: rozszerzenie wyłączone", state().first, false)
         store.remove(n); put("1", true); eq("narzędzie: nowa instalacja z podpisem", state().first, true); store.remove(n)
 
-        // skrypty programu (Bun) mają uprawnienia aplikacji: tylko z podpisem; bez nich na dysku (instalacja z 4.4) spis proponuje pobranie
+        // skrypty programu (Bun) mają uprawnienia aplikacji: tylko z podpisem; bez nich na dysku spis proponuje pobranie
         fun program(scripts: String) = extension("P", files = arrayOf("tools/launcher.sh" to "echo", "tools/x.js" to "1"), fields = """"tools":[{"name":"P",$scripts"program":{"version":"1","url":"https://github.com/TiedWithType/a/releases/download/b/c.zip","size":1,"unpacked":1,"sha256":"${"a1".repeat(32)}","abi":"arm64-v8a"}}]""")
         val both = """"scripts":["launcher.sh","x.js"],"""
         fun refused(scripts: String, trusted: Boolean) = try { store.installer.stage(program(scripts).inputStream(), own, trusted).let(store.installer::cancel); null } catch (e: ExtensionError) { e.key }

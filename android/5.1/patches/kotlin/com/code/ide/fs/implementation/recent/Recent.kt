@@ -14,10 +14,6 @@ import com.code.ide.util.Prefs
 class RecentFolder(lastModified: Long) : FSFolder(lastModified) {
     override fun getName(): String = "Recent"
     override fun getPath(): String = "/"
-
-    companion object {
-        private const val serialVersionUID = -2586798769975536026L
-    }
 }
 
 /**
@@ -47,7 +43,6 @@ class RecentFileSystem : FileSystem() {
         load(context).filter { it.fileSystem !is RecentFileSystem }.onEach { it.isDownloaded = false }
 
     companion object {
-        private const val serialVersionUID = -620473270336815408L
         private const val TAG = "CodeIDE"
         const val MAX = 10
         const val KEY = "recent.json"

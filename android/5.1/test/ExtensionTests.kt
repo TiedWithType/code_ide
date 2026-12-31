@@ -128,21 +128,21 @@ private fun toolTests() {
     problemTests()
 }
 
-private val BUN = """{"name":"Bun","program":{"version":"1.5.1","url":"https://github.com/TiedWithType/bun/releases/download/v1/bun.zip","size":74119122,"unpacked":147861016,"sha256":"${"a1".repeat(32)}","abi":"arm64-v8a","cpu":["atomics"]}}"""
+private val BUN = """{"name":"Bun","program":{"version":"1.5.1","url":"https://github.com/TiedWithType/bun/releases/download/v1/bun.zip","size":74119122,"unpacked":147861016,"sha256":"${"a1".repeat(32)}","abi":"arm64-v8a","cpu":["atomics"]},"scripts":["run.sh"]}"""
 
 /** BUN-RUN: wpis z programem do pobrania zamiast skryptów, zgoda na jego adres i sumę, cechy procesora, sprzątanie. */
 private fun programTests() {
     val entry = BUN
     val t = ExtensionManifest.parse(manifest(""""tools":[$entry]""")).tools.getValue("Bun")
-    eq("program: manifest", listOf(t.program!!.version, t.program!!.size, t.program!!.unpacked, t.program!!.cpu, t.files, t.format), listOf("1.5.1", 74119122L, 147861016L, setOf("atomics"), emptyList<String>(), emptySet<String>()))
+    eq("program: manifest", listOf(t.program!!.version, t.program!!.size, t.program!!.unpacked, t.program!!.cpu, t.files, t.format), listOf("1.5.1", 74119122L, 147861016L, setOf("atomics"), listOf("run.sh"), emptySet<String>()))
     for ((what, bad) in mapOf("obcy adres" to entry.replace("TiedWithType", "other"), "bez https" to entry.replace("https:", "http:"), "wyjście z adresu" to entry.replace("/v1/", "/../"), "suma" to entry.replace("a1a1", "A1a1"),
-        "rozmiar" to entry.replace("74119122", "0"), "bez rozmiaru po rozpakowaniu" to entry.replace("unpacked", "x"), "razem ze skryptem" to entry.replace("\"program\"", "\"source\":\"a.js\",\"program\""), "skrypt poza folderem" to entry.dropLast(1) + ",\"scripts\":[\"../x.js\"]}",
-        "skrypt jak plik programu" to entry.dropLast(1) + ",\"scripts\":[\"bin\"]}", "skrypty bez programu" to """{"name":"T","source":"a.js","check":["css"],"scripts":["x.js"]}"""))
+        "rozmiar" to entry.replace("74119122", "0"), "bez rozmiaru po rozpakowaniu" to entry.replace("unpacked", "x"), "razem ze skryptem" to entry.replace("\"program\"", "\"source\":\"a.js\",\"program\""), "skrypt poza folderem" to entry.replace("run.sh", "../x.js"), "bez skryptów" to entry.replace("\"run.sh\"", ""),
+        "skrypt jak plik programu" to entry.replace("run.sh", "bin"), "skrypty bez programu" to """{"name":"T","source":"a.js","check":["css"],"scripts":["x.js"]}"""))
         eq("program: $what", manifestError(manifest(""""tools":[$bad]""")), "manifest_bad:tools")
     fun setting(default: String, more: String = "\"type\":\"switch\"") = manifestError(manifest(""""tools":[${entry.dropLast(1)},"settings":[{"key":"project","name":"P",$more,"default":$default}]}]"""))
     eq("program: konfigurację projektu włącza tylko użytkownik", listOf(setting("true"), setting("\"true\"", "\"type\":\"choice\",\"values\":[{\"id\":\"true\",\"name\":\"T\"}]"), setting("false")), listOf("manifest_bad:tools", "manifest_bad:tools", null))
     val hashes = ArrayList<String>()
-    for (e in listOf(entry, entry.replace("a1a1", "b1a1"), entry.replace("v1", "v2"))) ok("program: instalacja", only(""""tools":[$e]""")) { c, _ -> hashes += c.hashes.getValue("Bun") }
+    for (e in listOf(entry, entry.replace("a1a1", "b1a1"), entry.replace("v1", "v2"))) ok("program: instalacja", only(""""tools":[$e]""", "tools/run.sh" to "x")) { c, _ -> hashes += c.hashes.getValue("Bun") }
     eq("program: zgoda dotyczy adresu i sumy", hashes.toSet().size, 3)
     fun cpu(vararg features: String) = Programs.hasFeatures(features.joinToString("\n\n") { "processor : 0\nFeatures\t: $it\nCPU part : 0x1" }, setOf("atomics"))
     eq("program: procesor", listOf(cpu("fp asimd atomics fphp"), cpu("fp atomics", "fp asimd"), cpu("fp atomicsx"), Programs.hasFeatures("model name : x", setOf("atomics"))), listOf(true, false, false, true))

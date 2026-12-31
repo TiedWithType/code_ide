@@ -1,5 +1,3 @@
-// These objects are Java-serialized in tabs.dat (open tabs): class names, field names/types and
-// serialVersionUID must stay stable between 2.x releases (tools/serial_compat.sh).
 package com.code.ide.fs.implementation
 
 import com.code.ide.util.AppLog
@@ -10,13 +8,12 @@ import com.code.ide.fs.tasks.listeners.UploadListener
 import com.code.ide.util.B64
 import com.code.ide.storage.FileSystems
 import java.io.File
-import java.io.Serializable
 import org.json.JSONObject
 import java.security.MessageDigest
 import java.text.DateFormat
 import java.util.Date
 
-abstract class FSElement(private var mLastModified: Long) : Serializable {
+abstract class FSElement(private var mLastModified: Long) {
     private var mFileSystem: FileSystem? = null
 
     var fileSystem: FileSystem?
@@ -35,10 +32,6 @@ abstract class FSElement(private var mLastModified: Long) : Serializable {
     abstract fun getName(): String
     abstract fun getPath(): String
     abstract fun getSize(): String
-
-    companion object {
-        private const val serialVersionUID = -747849275731442819L
-    }
 }
 
 abstract class FSFile(lastModified: Long) : FSElement(lastModified) {
@@ -55,23 +48,15 @@ abstract class FSFile(lastModified: Long) : FSElement(lastModified) {
 
     open fun getDisplayPath(): String = getPath()
     override fun getIcon(): String = "file"
-
-    companion object {
-        private const val serialVersionUID = -2473518798268553934L
-    }
 }
 
 abstract class FSFolder(lastModified: Long) : FSElement(lastModified) {
     open fun getDisplayPath(): String = getPath()
     override fun getIcon(): String = "folder"
     override fun getSize(): String = ""
-
-    companion object {
-        private const val serialVersionUID = -4046607524651487039L
-    }
 }
 
-abstract class FileSystem : Serializable {
+abstract class FileSystem {
     enum class INIT { FAILED, SUCCESS, WAIT }
 
     abstract fun getUID(): String
@@ -151,14 +136,12 @@ abstract class FileSystem : Serializable {
             val o = FsJson.encode(folder)
             if (o == null) json.delete()
             else DocumentIo.writeAtomically(json) { it.write(o.toString().toByteArray()) }
-            app.deleteFile(lastFolderName())
         } catch (e: Exception) {
             AppLog.w(TAG, "saveLastFolder", e)
         }
     }
 
     fun forgetLastFolder(context: Context) {
-        context.deleteFile(lastFolderName())
         context.deleteFile(lastFolderName() + ".json")
     }
 
@@ -180,7 +163,6 @@ abstract class FileSystem : Serializable {
     }
 
     companion object {
-        private const val serialVersionUID = 6368253508473950325L
         internal const val TAG = "CodeIDE"
 
         /** Wolna nazwa kopii: „a.txt” → „a (1).txt”, folder „v1.2” → „v1.2 (1)”. */

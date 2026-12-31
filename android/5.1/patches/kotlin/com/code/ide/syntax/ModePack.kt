@@ -12,7 +12,7 @@ import java.io.InputStream
  * (−88 KB względem 223 osobnych plików). Format (apply.py pack_modes): "CIDP", u8 wersja 1, u16 liczba wpisów,
  * wpisy (u16 długość nazwy, nazwa UTF-8, u32 przesunięcie, u32 długość), dane. Odczyt jednego trybu: nagłówek,
  * pominięcie danych do przesunięcia, strumień ograniczony do długości wpisu – nadal leniwie, bez całego pliku w pamięci.
- * Bez modes.bin (narzędzia, starsze APK) – zwykłe pliki `assets/syntax/modes/…`.
+ * Bez modes.bin (narzędzia repozytorium) – zwykłe pliki `assets/syntax/modes/…`.
  */
 object ModePack {
     const val PACK = Config.Assets.MODES

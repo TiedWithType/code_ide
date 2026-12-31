@@ -34,12 +34,12 @@
  },
  "step_11": {
   "desc": "TABS-BIN: otwarte karty we własnym formacie binarnym zamiast serializacji Javy (stary tabs.dat jest pomijany przy aktualizacji); usunąć Serializable, listę dozwolonych klas, reguły R8 i serial_compat.sh",
-  "done": false,
+  "done": true,
   "source": "właściciel 2026-12-31"
  },
  "step_12": {
   "desc": "COMPAT-5: usunąć z kodu zgodność z danymi i plikami wersji starszych niż 5",
-  "done": false,
+  "done": true,
   "source": "właściciel 2026-12-31"
  },
  "step_7": {

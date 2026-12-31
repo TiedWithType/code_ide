@@ -28,7 +28,7 @@ class Extension(val content: ExtensionContent, val state: ExtensionState, missin
     /** Czego brakuje: nazwy rozszerzeń i trybów składni. */
     val lacks get() = ExtensionGraph.lacks(manifest, flags.missing)
 
-    /** Skrypty programu [tool] na dysku; puste – instalacja sprzed 4.5 albo plik zniknął. */
+    /** Skrypty programu [tool] na dysku; puste, gdy plik zniknął. */
     fun scripts(tool: ExtensionTool): List<File> = dir?.let { tool.scriptsIn(it) }.orEmpty()
 
     /** Programy mają swoje skrypty, a części aplikacji pasują do niej; inaczej rozszerzenie trzeba pobrać jeszcze raz, więc każda wersja w spisie jest [newer]. */

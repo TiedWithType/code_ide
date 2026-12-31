@@ -28,12 +28,12 @@ object ThemeJson {
         val background: Int,
         val colors: IntArray,
         val author: String? = null,
-        /** Czcionki motywu w kolejności preferencji (pole `fonts`; dawne `font` = lista jednoelementowa). */
+        /** Czcionki motywu w kolejności preferencji (pole `fonts`). */
         val fonts: List<String> = emptyList(),
         /** Edycja i usuwanie; brak = tylko motyw własny. */
         val allowEdit: Boolean? = null,
     ) {
-        /** Pierwsza czcionka z listy (zgodność: edytor motywu, eksport starszego pola). */
+        /** Pierwsza czcionka z listy (edytor motywu). */
         val font: String? get() = fonts.firstOrNull()
 
         fun withFonts(fonts: List<String>) = if (fonts == this.fonts) this else Data(name, base, background, colors, author, fonts, allowEdit)

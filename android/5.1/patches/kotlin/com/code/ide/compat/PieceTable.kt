@@ -1,41 +1,55 @@
 package com.code.ide.compat
 
+import java.io.DataInput
+import java.io.DataOutput
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
-import java.io.ObjectInputStream
-import java.io.ObjectOutputStream
-import java.io.Serializable
+
+/** Tekst dowolnej długości: liczba znaków i kawałki `writeUTF` (najwyżej 64 KB każdy; połówki par surogatów zostają). */
+internal fun DataOutput.text(s: CharSequence) {
+    writeInt(s.length)
+    for (at in s.indices step TEXT_CHUNK) writeUTF(s.subSequence(at, minOf(s.length, at + TEXT_CHUNK)).toString())
+}
+
+internal fun DataInput.text(): String {
+    val n = readInt()
+    if (n in 0..TEXT_CHUNK) return if (n == 0) "" else readUTF()
+    val sb = StringBuilder()
+    while (sb.length < n) sb.append(readUTF().ifEmpty { throw IOException("tekst") })
+    return sb.toString()
+}
+
+private const val TEXT_CHUNK = 65535 / 3
 
 /**
  * Piece-table text buffer: the text is a list of pieces pointing into an immutable original
  * and an append-only buffer, so an edit costs O(pieces), not O(document).
  * Pieces are compacted on a background thread when there are too many.
- * Methods are synchronized; only the text is serialized (large texts may spill to a file).
+ * Methods are synchronized; [save] writes only the text (a large one to a spill file).
  */
-class PieceTable : CharSequence, Serializable {
-    // Everything is transient: the stream holds only the text (see writeObject / readObject).
-    @Transient private var added = StringBuilder()
-    @Transient private var cache: String? = ""
-    @Transient private var cacheIdx = -1
-    @Transient private var cacheOff = 0
-    @Transient private var compactionScheduled = false
-    @Transient private var len = IntArray(16)
+class PieceTable : CharSequence {
+    private var added = StringBuilder()
+    private var cache: String? = ""
+    private var cacheIdx = -1
+    private var cacheOff = 0
+    private var compactionScheduled = false
+    private var len = IntArray(16)
     /** Każda tabela liczy od innej wartości: karta z nową treścią (wczytany plik) nigdy nie ma wersji poprzedniej. */
-    @Transient private var mutationVersion = VERSIONS.getAndIncrement() shl 32
+    private var mutationVersion = VERSIONS.getAndIncrement() shl 32
 
     /** Number of pieces. */
-    @Transient private var n = 0
-    @Transient private var original: CharSequence = ""
+    private var n = 0
+    private var original: CharSequence = ""
 
     /** Duże wstawki (od [BLOCK] znaków) osobno: bez kopii i bez zostawania w [added] po usunięciu. */
-    @Transient private var blocks = ArrayList<String?>()
+    private var blocks = ArrayList<String?>()
 
     /** Per piece: source (0 = original, 1 = added, od 2 = [blocks]). */
-    @Transient private var src = IntArray(16)
-    @Transient private var start = IntArray(16)
-    @Transient private var total = 0
+    private var src = IntArray(16)
+    private var start = IntArray(16)
+    private var total = 0
 
     init {
         set("")
@@ -380,14 +394,14 @@ class PieceTable : CharSequence, Serializable {
         return cache!!
     }
 
-    // ---------------------------------------------------------- serialization
+    // ---------------------------------------------------------- saved tabs
 
     // BUF3: plik wymiany ostatniego zapisu; ten sam stan treści (mutationVersion) = ten sam plik, bez ponownego zapisu
-    @Transient private var spillPath: String? = null
-    @Transient private var spillVersion = -1L
+    private var spillPath: String? = null
+    private var spillVersion = -1L
 
     /** Odczyt stanu nie znalazł całej treści (brak pliku wymiany, inna długość): tekst jest pusty, choć nie powinien. */
-    @Transient internal var lost = false
+    internal var lost = false
         private set
 
     /** Plik wymiany ostatniego zapisu stanu (null – tekst w strumieniu). */
@@ -425,54 +439,21 @@ class PieceTable : CharSequence, Serializable {
         synchronized(this) { if (at == mutationVersion) { spillPath = f.absolutePath; spillVersion = at } else f.delete() }
     }
 
+    /** Tekst do pliku kart: sam albo (duży) nazwa pliku wymiany i długość. */
     @Synchronized
-    @Throws(IOException::class)
-    private fun writeObject(out: ObjectOutputStream) {
-        out.defaultWriteObject()
-        val dir = spillDir
-        if (dir != null && total > SPILL_THRESHOLD) {
-            try {
-                val prev = spillPath
-                val path = if (prev != null && spillVersion == mutationVersion && File(prev).length() > 0) {
-                    File(prev).setLastModified(System.currentTimeMillis())   // pruneSpills zostawia świeże pliki
-                    prev
-                } else {
-                    val f = spillTo(dir, this)
-                    spillPath = f.absolutePath
-                    spillVersion = mutationVersion
-                    f.absolutePath
-                }
-                out.writeBoolean(true)
-                out.writeObject(path)
-                out.writeInt(total)
-                return
-            } catch (ignored: IOException) {
-                // no space / permission: write the text into the stream instead
-            }
-        }
-        out.writeBoolean(false)
-        out.writeObject(toString())
+    internal fun save(out: DataOutput) {
+        val spill = if (total > SPILL_THRESHOLD) spillDir?.let(::spilled) else null
+        out.writeUTF(spill?.name.orEmpty())
+        if (spill != null) out.writeInt(total) else out.text(this)
     }
 
-    @Throws(IOException::class, ClassNotFoundException::class)
-    private fun readObject(inp: ObjectInputStream) {
-        inp.defaultReadObject()
-        added = StringBuilder()
-        blocks = ArrayList()
-        src = IntArray(16)
-        start = IntArray(16)
-        len = IntArray(16)
-        cacheIdx = -1
-        var spilled: String? = null
-        val text: CharSequence = if (inp.readBoolean()) {
-            val path = inp.readObject() as String
-            val expected = inp.readInt()
-            readSpill(path, expected).also { if (it.length > 0) spilled = path; lost = it.length != expected }
-        } else {
-            inp.readObject() as String
+    /** Aktualny plik wymiany; null = brak miejsca albo zgody, tekst trafi do pliku kart. */
+    private fun spilled(dir: File): File? {
+        spillPath?.let(::File)?.takeIf { spillVersion == mutationVersion && it.length() > 0 }?.let {
+            it.setLastModified(System.currentTimeMillis())   // pruneSpills zostawia świeże pliki
+            return it
         }
-        set(text)
-        if (spilled != null) { spillPath = spilled; spillVersion = mutationVersion }   // niezmieniona karta: ten sam plik
+        return try { spillTo(dir, this) } catch (e: IOException) { null }?.also { spillPath = it.absolutePath; spillVersion = mutationVersion }
     }
 
     // ----------------------------------------------------------- nested types
@@ -525,9 +506,7 @@ class PieceTable : CharSequence, Serializable {
         }
     }
 
-
     companion object {
-        private const val serialVersionUID = 1L
         private val VERSIONS = java.util.concurrent.atomic.AtomicLong(1)
         private const val MAX_PIECES = 2048
         private const val BLOCK = 65536
@@ -541,10 +520,10 @@ class PieceTable : CharSequence, Serializable {
 
         /**
          * AUD-B: pliki wymiany, do których nie odwołuje się żadna otwarta karta ([live]) i starsze niż [minAgeMs]
-         * (kopia zapasowa tabs.dat.bak może jeszcze wskazywać nieco starszy plik). Zwraca liczbę usuniętych.
+         * (nowszy może właśnie powstawać w tle). Zwraca liczbę usuniętych.
          */
         @JvmStatic
-        fun pruneSpills(live: Collection<String>, minAgeMs: Long = 3600_000L): Int {
+        fun pruneSpills(live: Collection<String>, minAgeMs: Long = 60_000L): Int {
             val dir = spillDir ?: return 0
             val keep = live.mapNotNull { try { File(it).canonicalPath } catch (e: Exception) { null } }.toSet()
             val old = System.currentTimeMillis() - minAgeMs
@@ -554,8 +533,6 @@ class PieceTable : CharSequence, Serializable {
             }
             return n
         }
-
-
 
         @JvmStatic
         fun of(text: CharSequence): PieceTable {
@@ -567,13 +544,23 @@ class PieceTable : CharSequence, Serializable {
         @JvmStatic
         fun of(text: String): PieceTable = of(text as CharSequence)
 
+        /** Tekst zapisany przez [save]; bez całej treści w pliku wymiany jest pusty i [lost]. */
+        internal fun restore(inp: DataInput): PieceTable {
+            val name = inp.readUTF()
+            if (name.isEmpty()) return of(inp.text())
+            val expected = inp.readInt(); val text = readSpill(name, expected)
+            return of(text).apply {
+                lost = text.length != expected
+                if (!lost) { spillPath = File(spillDir, name).absolutePath; spillVersion = mutationVersion }   // niezmieniona karta: ten sam plik
+            }
+        }
+
         /** BUF3: plik wymiany → ChunkedCharSequence (bez jednego dużego Stringa); "" przy błędzie lub innej długości. */
-        private fun readSpill(path: String, expectedChars: Int): CharSequence {
+        private fun readSpill(name: String, expectedChars: Int): CharSequence {
             try {
-                // audyt 2.2.0: tylko plik spill_* z katalogu wymiany (ścieżka pochodzi z tabs.dat)
                 val dir = spillDir ?: return ""
-                val f = File(path).canonicalFile
-                if (f.parentFile != dir.canonicalFile || !f.name.startsWith("spill_") || !f.name.endsWith(".txt")) return ""
+                if (!name.startsWith("spill_") || '/' in name) return ""
+                val f = File(dir, name)
                 val b = ChunkedCharSequence.Builder()
                 java.io.InputStreamReader(FileInputStream(f), Charsets.UTF_8).use { r ->
                     val buf = CharArray(8192)

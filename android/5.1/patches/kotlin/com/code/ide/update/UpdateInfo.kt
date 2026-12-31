@@ -15,7 +15,7 @@ data class Release(
 
 /**
  * Kanał stable: ostatni Release (`releases/latest`), versionCode ze wzoru SemVer. Od 4 numer jest bez zer na końcu („4”, „4.1”);
- * tag i wiersz versionName w opisie mają zawsze trzy liczby (v4.0.0), bo innych aplikacja do 3.5.0 nie przyjmuje.
+ * tag i wiersz versionName w opisie mają zawsze trzy liczby (v4.0.0).
  * Plik: zasób `Code.IDE.apk`; SHA-256 z pola `digest` zasobu albo z opisu (`SHA-256: …`).
  * Bez Androida (testy hosta).
  */
@@ -33,13 +33,13 @@ object UpdateInfo {
     fun tagApiUrl(name: String): String =
         "https://api.github.com/repos/$REPO/releases/tags/v" + full(name.removePrefix("v").substringBefore('_'))   // bez „_revision-…” buildu testowego
 
-    /** UPD-FILE: dane z pliku wydania (od 4.1.1) – zwykłe pobieranie, bez limitu zapytań API. */
+    /** UPD-FILE: dane z pliku wydania – zwykłe pobieranie, bez limitu zapytań API. */
     fun fileUrl(): String = "https://github.com/$REPO/releases/latest/download/${Config.UPDATE}"
     fun tagFileUrl(name: String): String = DOWNLOAD + tagApiUrl(name).substringAfterLast('/') + "/" + Config.UPDATE
 
     /**
      * JSON wydania z jego pliku (UPD-START: sprawdzanie przy każdym uruchomieniu nie zużywa limitu zapytań), a gdy pliku nie ma
-     * (wydania do 4.1) albo pobieranie się nie uda – z API. [get] zwraca null przy 404: z API = brak wydania.
+     * albo pobieranie się nie uda – z API. [get] zwraca null przy 404: z API = brak wydania.
      */
     fun read(api: String, file: String, get: (String) -> String?): String? =
         (try { get(file) } catch (e: java.io.IOException) { null }) ?: get(api)

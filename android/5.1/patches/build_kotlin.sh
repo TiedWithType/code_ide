@@ -23,24 +23,7 @@ cat > "$W/rules.pro" <<'R'
 -keep class com.code.ide.** extends android.app.Service
 -keep class com.code.ide.** extends android.content.ContentProvider
 -keep class com.code.ide.** extends android.view.View { <init>(android.content.Context, android.util.AttributeSet); }
-# serializacja Javy (tabs.dat, skróty na ekranie głównym): nazwy klas i pola w zapisanych danych (metody R8 może wycinać i skracać, −5 KB); tylko te pakiety,
-# bo lambdy Kotlina też są Serializable (ok. 3 KB)
 -keepclassmembers enum com.code.ide.** { public static **[] values(); public static ** valueOf(java.lang.String); }
--keep class com.code.ide.compat.** implements java.io.Serializable { <fields>; <init>(...); }
--keep class com.code.ide.document.** implements java.io.Serializable { <fields>; <init>(...); }
--keep class com.code.ide.fs.** implements java.io.Serializable { <fields>; <init>(...); }
--keep class com.code.ide.storage.** implements java.io.Serializable { <fields>; <init>(...); }
--keep class com.code.ide.document.AtomicStore { public static boolean allowed(java.lang.String); }
-# metody, którymi tools/serial/SerialCompat.kt buduje i czyta przykładowe karty
--keepclassmembers class com.code.ide.document.*,com.code.ide.fs.** implements java.io.Serializable {
-    public *** getPath(...); public *** getName(...); public *** getLocalPath(...); public *** isDownloaded(...); public *** getLastModified(...);
-    public *** getFileSystem(...); public *** getStart(...); public *** getOldText(...); public *** getNewText(...); public *** getType(...);
-    public *** getHumanName(...); public *** getJavaName(...); public *** getBom(...); public *** getReason(...); public *** getMessage(...);
-    public *** getSize(...); public *** getText(...); public *** getSelectionStart(...); public *** getSelectionEnd(...); public *** getScrollPositionX(...);
-    public *** getScrollPositionY(...); public *** changed(...); public *** getHumanEncoding(...); public *** canUndo(...); public *** getExtension(...);
-    public *** getChangedMark(...); public *** setFileSystem(...); public *** setLocalPath(...); public *** setDownloaded(...); public *** setLastModified(...);
-    public *** setText(...); public *** setSelection(...); public *** setScrollPosition(...); public *** setChanged(...);
-}
 # sprawdzanie nulli z Javy w bibliotece Kotlina (w naszym kodzie wyłączone opcjami kotlinc)
 -assumenosideeffects class kotlin.jvm.internal.Intrinsics {
     public static void checkNotNullExpressionValue(...); public static void checkExpressionValueIsNotNull(...); public static void checkNotNullParameter(...);
@@ -56,11 +39,6 @@ cat > "$W/rules.pro" <<'R'
 -keep class com.code.ide.syntax.Segment { public *; }
 -keep class com.code.ide.syntax.ModeCatalogHandler { public <init>(...); }
 -keep class com.code.ide.syntax.XMLUtilities { public *** parseXML(...); }
--keepclassmembers class * implements java.io.Serializable {
-    static final long serialVersionUID;
-    private void writeObject(java.io.ObjectOutputStream);
-    private void readObject(java.io.ObjectInputStream);
-}
 R
 ${R8:-java -cp "$R8_JAR" com.android.tools.r8.R8} --release --min-api 33 --output "$W/dex" \
   --lib "$ANDROID_JAR" --pg-conf "$W/rules.pro" --pg-map-output "$OUT.map" "$W/kt.jar" "$KOTLIN_STDLIB"

@@ -58,7 +58,7 @@ object GoogleFonts {
     /** Czy to wpis czcionki do pobrania (`google:…`, `nerdfonts:…`), także błędny. */
     fun remote(entry: String): Boolean = entry.startsWith(PREFIX, ignoreCase = true) || entry.startsWith(NerdFonts.PREFIX, ignoreCase = true)
 
-    /** Zapis od 3.5.0 `@google/<Rodzina>[:…]`, `@nerdfonts/…` i dawny `google:…`, `nerdfonts:…` → wpis używany w aplikacji; inny napis → null. */
+    /** Zapis w plikach `@google/<Rodzina>[:…]`, `@nerdfonts/…` albo wpis używany w aplikacji (`google:…`, `nerdfonts:…`) → ten wpis; inny napis → null. */
     fun entry(source: String): String? = SOURCES.firstOrNull { source.startsWith(it.first, ignoreCase = true) }?.let { it.second + source.substring(it.first.length) }
         ?: source.takeIf(::remote)
 

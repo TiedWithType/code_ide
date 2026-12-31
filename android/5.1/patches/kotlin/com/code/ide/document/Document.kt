@@ -1,5 +1,3 @@
-// Java-serialized in tabs.dat (open tabs): class name, field names/types (transient included) and
-// serialVersionUID must stay stable between 2.x releases (tools/serial_compat.sh).
 package com.code.ide.document
 
 import com.code.ide.preview.ContentPreview
@@ -8,12 +6,15 @@ import android.content.Context
 import com.code.ide.document.Encoding.BOM
 import com.code.ide.editor.Words
 import com.code.ide.fs.implementation.FSFile
+import com.code.ide.fs.implementation.FileSystem
+import com.code.ide.fs.implementation.FsJson
 import com.code.ide.fs.implementation.local.LocalFileSystem
 import com.code.ide.theme.Theme
 import com.code.ide.ui.AppText
 import com.code.ide.document.DocumentStreamWriter
 import com.code.ide.document.LargeFileGuard
 import com.code.ide.compat.PieceTable
+import com.code.ide.compat.text
 import com.code.ide.textops.WordCount
 import com.code.ide.syntax.Mode
 import com.code.ide.syntax.ModeProvider
@@ -23,25 +24,27 @@ import com.code.ide.syntax.Segment
 import com.code.ide.syntax.TokenMarker
 import com.code.ide.util.Prefs
 import java.io.BufferedWriter
+import java.io.DataInput
+import java.io.DataOutput
 import java.io.File
 import java.io.FileInputStream
 import java.io.IOException
 import java.io.OutputStreamWriter
-import java.io.Serializable
 import java.util.Vector
+import org.json.JSONObject
 
-class Document private constructor() : Serializable {
+class Document private constructor() {
     private var bom: BOM = BOM.NONE
     @JvmField protected var changed = false
     @JvmField protected var encodingHumanName: String? = null
     @JvmField protected var encodingJavaName: String? = null
     private var mFile: FSFile? = null
-    @Transient private var mMode: Mode? = null
-    @Transient private var mTokenMarker: TokenMarker? = null
-    /** SYN2b: tryb wybrany ręcznie (z listy) – zapisywany z kartą (pole dodane; stare strumienie dają null), by po restarcie nie wracało zgadywanie. */
+    private var mMode: Mode? = null
+    private var mTokenMarker: TokenMarker? = null
+    /** SYN2b: tryb wybrany ręcznie (z listy) – zapisywany z kartą, by po restarcie nie wracało zgadywanie. */
     private var forcedMode: String? = null
-    /** EOL1: końce linii pliku ([LineBreaks]); null = karta sprzed 3.3.0, wtedy z pliku przy zapisie. Pole dodane, jak forcedMode. */
-    private var lineBreak: String? = null
+    /** EOL1: końce linii pliku ([LineBreaks]); nowy plik – LF. */
+    private var lineBreak = LineBreaks.LINUX
     private var redo: Vector<Change> = Vector()
     private var scrollPositionX = 0
     private var scrollPositionY = 0
@@ -51,9 +54,7 @@ class Document private constructor() : Serializable {
     private var undo: Vector<Change> = Vector()
 
     /** Pusty dokument UTF-8. */
-    constructor(context: Context) : this(null, Encoding.utf8()) {
-        lineBreak = LineBreaks.LINUX   // nowy plik
-    }
+    constructor(context: Context) : this(null, Encoding.utf8())
 
     constructor(file: FSFile?, encoding: Encoding) : this() {
         mFile = file
@@ -75,7 +76,7 @@ class Document private constructor() : Serializable {
     /** SYN2f: wykrywanie trybu od nowa; [manual] = także ręczny wybór (pusta karta ponownie użyta dla otwieranego pliku). */
     fun resetSyntax(manual: Boolean) {
         if (manual) forcedMode = null
-        autoGenPlus1 = 0
+        autoGen = NONE
         mMode = null; mTokenMarker = null; predictedAt = -1; predictable = true
     }
     fun getName(): String = mFile?.getName() ?: AppText.untitled()
@@ -135,7 +136,7 @@ class Document private constructor() : Serializable {
     /** Treść karty nie przetrwała zapisu stanu (zob. [PieceTable.lost]). */
     internal fun textLost(): Boolean = text.lost
 
-    @Transient @Volatile
+    @Volatile
     private var saves = 0
 
     /** Zapis obecnej treści: tekst zmieniony po wywołaniu nie trafia do pliku, więc zapis może działać w innym wątku. Starszy nie nadpisuje nowszego: false, gdy zapis przejął późniejszy. */
@@ -146,16 +147,25 @@ class Document private constructor() : Serializable {
         if (at != saves) return false
         val target = File(mFile!!.localPath!!)
         val charset = DocumentIo.charsetName(encodingJavaName!!)
-        val breaks = lineBreak ?: LineBreaks.of(target, charset) ?: LineBreaks.LINUX
         // 2.0.0: written to a temp file next to the target and renamed (a failed save keeps the old file)
         DocumentIo.writeAtomically(target) { out ->
             out.write(DocumentIo.bomBytes(bom))
             val writer = BufferedWriter(OutputStreamWriter(out, charset))
-            DocumentStreamWriter.write(text, writer, breaks)
+            DocumentStreamWriter.write(text, writer, lineBreak)
             writer.flush()
         }
-        lineBreak = breaks
         return true
+    }
+
+    /** Karta do pliku stanu ([TabsFile]); [restore] czyta w tej samej kolejności. */
+    internal fun save(out: DataOutput) {
+        out.writeBoolean(changed)
+        out.writeUTF(encodingJavaName!!); out.writeUTF(encodingHumanName!!); out.writeByte(bom.ordinal)
+        out.text(FsJson.encode(mFile)?.toString().orEmpty())
+        out.writeUTF(forcedMode.orEmpty()); out.writeUTF(lineBreak)
+        out.writeInt(selectionStart); out.writeInt(selectionEnd); out.writeInt(scrollPositionX); out.writeInt(scrollPositionY)
+        text.save(out)
+        for (list in arrayOf(undo, redo)) { out.writeInt(list.size); list.forEach { it.save(out) } }
     }
 
     // --- text, selection, undo --------------------------------------------------------------------------------
@@ -293,7 +303,7 @@ class Document private constructor() : Serializable {
         mMode = ModeProvider.instance.getMode(modeName)
         mTokenMarker = mMode?.getTokenMarker(context)
         forcedMode = if (mMode != null) modeName else null
-        autoGenPlus1 = 0
+        autoGen = NONE
         predictable = false   // wybór użytkownika: bez zgadywania z treści
     }
 
@@ -302,26 +312,18 @@ class Document private constructor() : Serializable {
      * przy kolejnych kolorowaniach, po zmianie długości o ≥ [PREDICT_STEP] znaków, treść jest analizowana ponownie i tryb
      * może się zmienić. Wybór z listy składni albo preferencja `syntax.<rozszerzenie>` blokuje zgadywanie.
      */
-    // Pola @Transient bez inicjalizatora w odczycie (deserializacja kart nie uruchamia inicjalizatorów): domyślne 0/false
-    // muszą oznaczać „jeszcze nie zgadywano / zgadywanie dozwolone”.
-    @Transient private var predictedAtPlus1 = 0
-    @Transient private var predictBlocked = false
-    // tryb dobrany automatycznie (nazwa pliku / zgadywanie): generacja katalogu trybów + 1; 0 = wybór ręczny albo jeszcze brak
-    @Transient private var autoGenPlus1 = 0
-    private var predictedAt: Int
-        get() = predictedAtPlus1 - 1
-        set(v) { predictedAtPlus1 = v + 1 }
-    private var predictable: Boolean
-        get() = !predictBlocked
-        set(v) { predictBlocked = !v }
+    private var predictedAt = -1   // długość treści przy zgadywaniu; −1 = jeszcze nie zgadywano
+    private var predictable = true
+    /** Tryb dobrany automatycznie (nazwa pliku / zgadywanie): generacja katalogu trybów; [NONE] = wybór ręczny albo jeszcze brak. */
+    private var autoGen = NONE
 
     private fun guess(): Mode? =
         PredictContext.guess(text) { ModeProvider.instance.getMode(it) != null }?.let { ModeProvider.instance.getMode(it) }
 
     private fun updateTokenMarker(context: Context) {
-        if (autoGenPlus1 != 0 && autoGenPlus1 - 1 != ModeProvider.instance.generation) {
+        if (autoGen != NONE && autoGen != ModeProvider.instance.generation) {
             // zmieniła się lista trybów (np. zaimportowano tryb własny dla *.pcss): tryb dobrany automatycznie – od nowa
-            autoGenPlus1 = 0; mTokenMarker = null; mMode = null; predictedAt = -1; predictable = true
+            autoGen = NONE; mTokenMarker = null; mMode = null; predictedAt = -1; predictable = true
         }
         val used = mMode
         if (used != null && ModeProvider.instance.getMode(used.getName()) !== used) resetSyntax(false)   // tryb z rozszerzenia usunięty, wyłączony albo zaktualizowany
@@ -345,7 +347,7 @@ class Document private constructor() : Serializable {
             // nazwa pliku (+ pierwsza linia: shebang, <?xml); konkretny tryb po nazwie = bez zgadywania
             val first = text.subSequence(0, minOf(text.length, 256)).toString().substringBefore('\n')
             val byName = ModeProvider.instance.getModeForFile(getName(), first)
-            autoGenPlus1 = ModeProvider.instance.generation + 1
+            autoGen = ModeProvider.instance.generation
             if (byName != null && byName.getName() != PLAIN_MODE) {
                 predictable = false
                 setMode(byName, context)
@@ -388,9 +390,20 @@ class Document private constructor() : Serializable {
     } catch (e: Exception) { null } catch (e: StackOverflowError) { null }
 
     companion object {
+        /** Karta zapisana przez [save]; [fileSystem] jak w [FsJson.decode]. */
+        internal fun restore(inp: DataInput, fileSystem: (String) -> FileSystem?) = Document().apply {
+            changed = inp.readBoolean()
+            encodingJavaName = inp.readUTF(); encodingHumanName = inp.readUTF(); bom = BOM.entries[inp.readUnsignedByte()]
+            mFile = inp.text().ifEmpty { null }?.let { FsJson.decode(JSONObject(it), fileSystem) as? FSFile ?: throw IOException("plik karty") }
+            forcedMode = inp.readUTF().ifEmpty { null }; lineBreak = inp.readUTF()
+            selectionStart = inp.readInt(); selectionEnd = inp.readInt(); scrollPositionX = inp.readInt(); scrollPositionY = inp.readInt()
+            text = PieceTable.restore(inp)
+            for (list in arrayOf(undo, redo)) repeat(inp.readInt()) { list.add(Change.restore(inp)) }
+        }
+
+        private const val NONE = -1
         private const val PREDICT_STEP = 16
         private const val PLAIN_MODE = "text"
-        private const val serialVersionUID = 5694953733319378323L
         private const val UNDO_BUDGET = 4 * 1024 * 1024
         private var undoLevel = 100
 

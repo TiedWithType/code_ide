@@ -6,8 +6,7 @@ import com.code.ide.ui.AppUi
 import com.code.ide.util.Prefs
 
 /**
- * WELCOME: raz, także po aktualizacji do 4.5: Code IDE opiera się na rozszerzeniach (składnie, Emmet, Pomoc, motywy, czcionki, narzędzia).
- * Zastępuje okno o wydzieleniu składni do Base Syntax z 3.4.0.
+ * WELCOME: raz: Code IDE opiera się na rozszerzeniach (składnie, Emmet, Pomoc, motywy, czcionki, narzędzia).
  */
 object Welcome {
     private const val SEEN = "welcomeSeen"

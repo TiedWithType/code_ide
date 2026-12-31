@@ -363,7 +363,6 @@ class SafFileSystem(var tree: String?) : FileSystem() {
     }
 
     companion object {
-        private const val serialVersionUID = 20261213L
         private const val MAX_DEPTH = 32
         private val COLUMNS = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME,
             Document.COLUMN_MIME_TYPE, Document.COLUMN_LAST_MODIFIED, Document.COLUMN_SIZE)
@@ -393,8 +392,6 @@ class SafFile(
     override fun getDisplayPath(): String = getPath()
     override fun getSize(): String = if (size < 0) "" else SafTrees.size(size)
     internal val sizeBytes: Long get() = size
-
-    companion object { private const val serialVersionUID = 20261213L }
 }
 
 /** Folder SAF; [link] != null oznacza pozycję „..” wskazującą ten folder. */
@@ -412,6 +409,4 @@ class SafFolder(
     override fun getName(): String = link ?: title
     override fun getPath(): String = (parent?.getPath()?.trimEnd('/') ?: "") + "/" + title
     override fun getDisplayPath(): String = getPath()
-
-    companion object { private const val serialVersionUID = 20261213L }
 }

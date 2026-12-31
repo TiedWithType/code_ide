@@ -14,8 +14,4 @@ class FSException : Exception {
     val reason: REASON get() = mReason
 
     enum class REASON { AUTH, UNKNOWN, NOTFOUND, PERMISSION, CANCELED }
-
-    companion object {
-        private const val serialVersionUID = 7920673373638193589L
-    }
 }

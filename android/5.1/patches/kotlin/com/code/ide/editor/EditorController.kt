@@ -28,8 +28,7 @@ object EditorController {
     /** Od tylu znaków szukanie i liczenie słów idą w tle. */
     const val LARGE = 150_000
 
-    @Suppress("DEPRECATION", "UNCHECKED_CAST")
-    @JvmStatic fun create(a: CodeActivity, state: Bundle?) {
+    @JvmStatic fun create(a: CodeActivity) {
         AppText.init(a)
         val p = Prefs.of(a.baseContext)
         a.setContentView(AppUi.id(a, "main_window", "layout"))
@@ -41,12 +40,7 @@ object EditorController {
         a.keyboardLayout = v("keyboardLayout")
         a.keyboard = v("keyboard")
         PieceTable.spillDir = File(a.filesDir, "state")   // treść dużych kart; zbędne pliki usuwa PieceTable.pruneSpills po zapisie stanu
-        if (state != null && state.containsKey("openDocuments")) {
-            a.currentDocument = state.getInt("currentDocument")
-            @Suppress("UNCHECKED_CAST", "DEPRECATION")
-            a.openDocuments = (state.getSerializable("openDocuments") as? ArrayList<Document>)?.also { EditorState.recover(a, it) }
-                ?.takeIf { it.isNotEmpty() } ?: arrayListOf(Document(a.applicationContext))
-        } else EditorState.load(a)
+        EditorState.load(a)
         a.textEditor.history = { again -> EditorActions.run(a, if (again) "action_redo" else "action_undo") }
         a.textEditor.selected = { start, end ->
             if (a.mTextInfo) a.compatDocument()?.let { a.textInfo.text = it.getNumberWords(start, end) }

@@ -37,7 +37,6 @@ sh tools/check_apk.sh OUT.apk android/<version> [PREV.apk]   # 10–60 s, only w
 sh tools/verify_release.sh 1.0.0 [SHA256] [NOTES.md]   # ~2 s: tag = main, asset, version, signature, optional notes diff
 sh tools/size_report.sh OUT.apk [PREV.apk]              # size per section, delta
 sh tools/engine_dump.sh --diff PREV.apk OUT.apk         # app syntax engine tokens (dex2jar on JVM), must be identical
-sh tools/serial_compat.sh PREV.apk OUT.apk              # Java serialization of open tabs
 
 # Syntax — single mode diagnosis (from assets/syntax/; C = class dir)
 $KOTLINC -d $C -cp $JEDIT_JAR tools/*.kt tests/*.kt                    # tools and tests are Kotlin

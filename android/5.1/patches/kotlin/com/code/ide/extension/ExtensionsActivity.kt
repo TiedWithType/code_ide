@@ -169,7 +169,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
         ask(AppUi.title(AlertDialog.Builder(this), e.name).setMessage(text).setPositiveButton(button) { _, _ -> go() }.setNegativeButton(t("generic_cancel"), null))
     }
 
-    /** Rozszerzenie bez swojego programu (zainstalowane w starszej wersji aplikacji albo plik zniknął). */
+    /** Rozszerzenie bez swojego programu (plik zniknął). */
     private fun finishInstall(e: Extension, tool: ExtensionTool, p: ExtensionTool.Program) {
         lateinit var line: ListRows.Row
         line = row("download", t("program_finish"), t("program_none", tool.name + " " + p.version, Programs.size(this, p.size))) {

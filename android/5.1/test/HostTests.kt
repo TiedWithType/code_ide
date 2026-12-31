@@ -648,7 +648,7 @@ private fun spillWhileTyping() {
     PieceTable.spillDir = dir
     try {
         val t = PieceTable.of("linia tekstu\n".repeat(120_000))
-        fun saved(): String { val b = java.io.ByteArrayOutputStream(); java.io.ObjectOutputStream(b).use { it.writeObject(t) }; return java.io.ObjectInputStream(b.toByteArray().inputStream()).use { it.readObject() }.toString() }
+        fun saved(): String { val b = java.io.ByteArrayOutputStream(); t.save(java.io.DataOutputStream(b)); return PieceTable.restore(java.io.DataInputStream(b.toByteArray().inputStream())).toString() }
         check("duża zmieniona karta czeka na zapis w tle", t.spillPending())
         t.spillNow()
         check("po zapisie w tle nic nie czeka", !t.spillPending())
@@ -669,7 +669,7 @@ fun largeFiles() {
     buf3()
 }
 
-/** EOL1: odczyt i zapis bez zmian oddaje te same bajty i karta bez zapamiętanych końców linii. */
+/** EOL1: odczyt i zapis bez zmian oddaje te same bajty. */
 private fun lineBreaks() {
     val B = com.code.ide.document.LineBreaks
     fun read(t: String, cs: String = "UTF-8"): Pair<String, String> {
@@ -687,12 +687,6 @@ private fun lineBreaks() {
     eq("EOL1: bez końców linii → LF", listOf(read("abc").second, read("").second), listOf(B.LINUX, B.LINUX))
     eq("EOL1: przeważające", listOf(read("a\r\nb\r\nc\n").second, read("a\r\nb\nc\n").second, read("a\r\nb\n").second, read("a\rb\rc\n").second),
         listOf(B.WINDOWS, B.LINUX, B.LINUX, B.MAC))
-    val f = java.io.File.createTempFile("eol", ".txt")
-    try {
-        f.writeText("a\r\nb\r\n"); eq("EOL1: stara karta – z pliku", B.of(f, "UTF-8"), B.WINDOWS)
-        f.writeText(""); eq("EOL1: stara karta – pusty plik", B.of(f, "UTF-8"), B.LINUX)
-    } finally { f.delete() }
-    eq("EOL1: stara karta – brak pliku", B.of(f, "UTF-8"), null)
 }
 
 /** BUF3: blokowy odczyt, współdzielenie tekstu Document ↔ PieceTableEditable, LineIndex blokami, plik wymiany. */
@@ -751,8 +745,8 @@ fun buf3() {
     val old = PieceTable.spillDir
     PieceTable.spillDir = dir
     try {
-        fun ser(o: Any) = java.io.ByteArrayOutputStream().also { bo -> java.io.ObjectOutputStream(bo).use { it.writeObject(o) } }.toByteArray()
-        fun de(b: ByteArray) = java.io.ObjectInputStream(java.io.ByteArrayInputStream(b)).use { it.readObject() } as PieceTable
+        fun ser(p: PieceTable) = java.io.ByteArrayOutputStream().also { p.save(java.io.DataOutputStream(it)) }.toByteArray()
+        fun de(b: ByteArray) = PieceTable.restore(java.io.DataInputStream(b.inputStream()))
         val p = PieceTable.of(seq)
         ser(p); ser(p)
         eq("BUF3: niezmieniony tekst – jeden plik wymiany", dir.listFiles()!!.size, 1)
@@ -763,7 +757,7 @@ fun buf3() {
         eq("BUF3: odczyt z pliku wymiany = treść", q.toString(), p.toString())
         ser(q)
         eq("BUF3: karta po odczycie bez zmian – bez nowego pliku", dir.listFiles()!!.size, 2)
-        // AUD-B: sprzątanie – plik bieżącej karty zostaje, stary nieużywany znika, świeży nieużywany (kopia .bak) zostaje
+        // AUD-B: sprzątanie – plik bieżącej karty zostaje, stary nieużywany znika, świeży nieużywany zostaje
         eq("AUD-B: świeże pliki nie są usuwane", PieceTable.pruneSpills(listOf(q.spillFile()!!)), 0)
         dir.listFiles()!!.forEach { it.setLastModified(System.currentTimeMillis() - 2 * 3600_000L) }
         java.io.File(dir, "inny.txt").writeText("x"); java.io.File(dir, "inny.txt").setLastModified(0)
@@ -1217,7 +1211,7 @@ fun b64() {
     check("niepoprawne dane → IOException", try { B64.decode("Zm9v="); false } catch (e: java.io.IOException) { true })
 }
 
-/** M2: document/fs/util (pure logic; serialization vs 1.0.0: tools/serial_compat.sh). */
+/** M2: document/fs/util (pure logic). */
 fun m2Ports() {
     val add = com.code.ide.document.Change(3, "", "a")
     check("Change: ADD", add.getType().name == "ADD")
@@ -1452,24 +1446,32 @@ fun previewUnmark() {
     eq("Podgląd: pusta wartość i brak znaczników", com.code.ide.emmet.BlockSyntax.unmark("qzvxxzvq-z", emptyList()).text, "-z")
 }
 
-fun stateAllowlist() {
-    val S = com.code.ide.document.AtomicStore
-    eq("Stan: klasa własna", S.allowed("com.code.ide.document.Document"), true)
-    eq("Stan: java i tablice", listOf(S.allowed("java.util.ArrayList"), S.allowed("[I"), S.allowed("[Ljava.lang.String;"), S.allowed("[[Lcom.code.ide.document.X;")), listOf(true, true, true, true))
-    eq("Stan: własne klasy tylko z pakietów stanu (AUD-E)", listOf(S.allowed("com.code.ide.storage.SafFileSystem"), S.allowed("com.code.ide.fs.implementation.local.LocalFile"),
-        S.allowed("com.code.ide.compat.PieceTable"), S.allowed("com.code.ide.ui.Ui"), S.allowed("com.code.ide.emmet.EmmetBridge"), S.allowed("[Lcom.code.ide.update.X;")), listOf(true, true, true, false, false, false))
-    eq("Stan: obce klasy odrzucone", listOf(S.allowed("androidx.foo.Bar"), S.allowed("org.apache.Gadget"), S.allowed("[Landroidx.foo.Bar;")), listOf(false, false, false))
-    eq("Stan: JDK tylko z listy (AUD2-2)", listOf(S.allowed("java.util.Vector"), S.allowed("java.io.File"), S.allowed("java.net.URL"), S.allowed("java.util.PriorityQueue"), S.allowed("kotlin.Pair"), S.allowed("[Ljava.net.URL;")), listOf(true, true, false, false, false, false))
-    // zapis i odczyt jak tabs.dat: HashMap → ArrayList → Vector (undo, tablica Object[] w środku), File, Integer, enum
-    val f = java.io.File.createTempFile("tabs", ".dat"); f.delete()
-    val state = HashMap<String, Any?>().apply {
-        put("openDocuments", arrayListOf(java.util.Vector<Any?>(listOf("x", 1L)), java.io.File("/sdcard/a.txt"), arrayOf("a", "b"), intArrayOf(1, 2)))
-        put("currentDocument", 0); put("stateVersion", 1)
+fun tabsFile() {
+    val T = com.code.ide.document.TabsFile
+    val dir = java.nio.file.Files.createTempDirectory("tabs").toFile(); val f = java.io.File(dir, "tabs.dat")
+    val fs = com.code.ide.fs.implementation.local.LocalFileSystem()
+    val file = com.code.ide.fs.implementation.local.LocalFile(java.io.File("/sdcard/zażółć.txt")).apply { fileSystem = fs; localPath = "/x/a.tmp"; isDownloaded = true }
+    val utf8 = com.code.ide.document.Encoding.utf8()
+    val d = com.code.ide.document.Document(file, com.code.ide.document.Encoding("UnicodeLittleUnmarked", "UTF-16LE", com.code.ide.document.Encoding.BOM.UTF_16_LE))
+    d.setText("a\u0000😀" + "ż".repeat(50_000) + "\uD83D")   // połówka pary surogatów i tekst dłuższy niż jeden kawałek
+    d.replace(0, 1, "bcd"); d.textChanged(0, "", "x"); d.undo(); d.setSelection(2, 5); d.setScrollPosition(7, 90)
+    val empty = com.code.ide.document.Document(null, utf8)
+    T.write(f, listOf(d, empty), 1)
+    fun all(x: com.code.ide.document.Document) = listOf(x.getText(), x.getPath(), x.getFile()?.localPath, x.getFile()?.isDownloaded, x.getFile()?.fileSystem?.getUID(), x.getHumanEncoding(), x.changed(),
+        x.getSelectionStart(), x.getSelectionEnd(), x.getScrollPositionX(), x.getScrollPositionY(), x.canUndo(), x.canRedo())
+    val back = T.read(f) { fs.takeIf { _ -> it == "LOCAL" } }!!
+    eq("tabs.dat: karty i bieżąca karta", back.list.map(::all) to back.current, listOf(d, empty).map(::all) to 1)
+    val x = back.list[0]
+    x.redo(); d.redo(); eq("tabs.dat: ponowienie", x.getText(), d.getText())
+    repeat(2) { x.undo(); d.undo() }; eq("tabs.dat: cofanie", all(x), all(d))
+    val good = f.readBytes()
+    for ((what, bytes) in mapOf("ucięty" to good.copyOf(good.size - 3), "inna wersja" to good.clone().also { it[4]++ }, "serializacja Javy z 5" to byteArrayOf(-84, -19, 0, 5, 115), "pusty" to ByteArray(0))) {
+        f.writeBytes(bytes); check("tabs.dat: $what – pominięty", try { T.read(f) { fs } == null } catch (e: java.io.IOException) { true })
     }
-    com.code.ide.document.AtomicStore.write(f, state)
-    val back = com.code.ide.document.AtomicStore.read(f) as? Map<*, *>
-    eq("Stan: tabs.dat zapis → odczyt (Vector, Object[], File)", back?.get("currentDocument"), 0)
-    f.delete(); java.io.File(f.path + ".bak").delete()
+    f.writeBytes(good)
+    val broken = com.code.ide.document.Document(null, utf8).also { it.javaClass.getDeclaredField("encodingJavaName").apply { isAccessible = true }.set(it, null) }
+    check("tabs.dat: nieudany zapis zostawia poprzedni plik", try { T.write(f, listOf(broken), 0); false } catch (e: Exception) { f.readBytes().contentEquals(good) && dir.list()!!.size == 1 })
+    dir.deleteRecursively()
 }
 
 fun blockContrast() {
@@ -1629,7 +1631,7 @@ fun main(args: Array<String>) {
         "FsJson" to ::fsJson, "CompiledModes" to ::compiledModes,
         "FileShare" to ::fileShare, "EditorKeys" to ::editorKeys, "EditorKeyFeatures" to ::editorKeyFeatures,
         "SearchReplace" to ::searchReplace, "ColorAt" to ::colorAt, "CssColor" to ::cssColor,
-        "BlockContrast" to ::blockContrast, "StateAllowlist" to ::stateAllowlist, "PreviewUnmark" to ::previewUnmark,
+        "BlockContrast" to ::blockContrast, "TabsFile" to ::tabsFile, "PreviewUnmark" to ::previewUnmark,
         "FileKinds" to ::fileKinds, "ThemeJson" to ::themeJson, "FontSize" to ::fontSize,
         "EditCommands" to ::editCommands, "IntentOpen" to ::intentOpen,
         "SyntaxPreview" to ::syntaxPreview, "SyntaxPicker" to ::syntaxPicker, "SaveName" to ::saveName,
@@ -2191,14 +2193,6 @@ fun predictContext() {
     eq("Predict: zwykły tekst → brak", P.guess("Lista zakupów: mleko, chleb, masło."), null)
     eq("Predict: pusty → brak", P.guess("   \n"), null)
     eq("Predict: tryb spoza katalogu pominięty", P.guess("<?php echo 1;") { it != "php" }, null)
-    run {   // karta po deserializacji: pola @Transient muszą pozwalać na zgadywanie (inicjalizatory nie są uruchamiane)
-        val d0 = com.code.ide.document.Document(null, com.code.ide.document.Encoding("UTF8", "x"))
-        val bo = java.io.ByteArrayOutputStream(); java.io.ObjectOutputStream(bo).use { it.writeObject(d0) }
-        val d1 = java.io.ObjectInputStream(java.io.ByteArrayInputStream(bo.toByteArray())).use { it.readObject() }
-        fun f(n: String) = d1.javaClass.getDeclaredField(n).apply { isAccessible = true }.get(d1)
-        eq("Document po deserializacji: zgadywanie dozwolone", f("predictBlocked"), false)
-        eq("Document po deserializacji: jeszcze nie zgadywano", f("predictedAtPlus1"), 0)
-    }
     run {   // cofnięcie rozwiniętego HTML: składnia zgadnięta z treści znika razem z nią
         val MP = com.code.ide.syntax.ModeProvider.instance
         val uf = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null) as sun.misc.Unsafe
@@ -2214,19 +2208,19 @@ fun predictContext() {
     run {   // SYN2f: pusta karta użyta ponownie dla otwieranego pliku – stan zgadywania nie może przejść na plik
         val d = com.code.ide.document.Document(null, com.code.ide.document.Encoding("UTF8", "x"))
         fun fld(n: String) = d.javaClass.getDeclaredField(n).apply { isAccessible = true }
-        fld("predictedAtPlus1").set(d, 40); fld("autoGenPlus1").set(d, 3)
+        fld("predictedAt").set(d, 40); fld("autoGen").set(d, 3)
         d.setFile(com.code.ide.fs.implementation.local.LocalFile(java.io.File("/storage/emulated/0/x/.env")))
-        eq("SYN2f: nowy plik → zgadywanie od nowa", fld("predictedAtPlus1").get(d), 0)
-        eq("SYN2f: nowy plik → bez generacji auto", fld("autoGenPlus1").get(d), 0)
-        fld("forcedMode").set(d, "html"); fld("predictedAtPlus1").set(d, 5)
+        eq("SYN2f: nowy plik → zgadywanie od nowa", fld("predictedAt").get(d), -1)
+        eq("SYN2f: nowy plik → bez generacji auto", fld("autoGen").get(d), -1)
+        fld("forcedMode").set(d, "html"); fld("predictedAt").set(d, 5)
         d.setFile(com.code.ide.fs.implementation.local.LocalFile(java.io.File("/storage/emulated/0/x/a.html")))
         eq("SYN2f: „Zapisz jako” zachowuje ręczny wybór", fld("forcedMode").get(d), "html")
-        eq("SYN2f: ręczny wybór – stan bez zmian", fld("predictedAtPlus1").get(d), 5)
+        eq("SYN2f: ręczny wybór – stan bez zmian", fld("predictedAt").get(d), 5)
         d.setFile(com.code.ide.fs.implementation.local.LocalFile(java.io.File("/storage/emulated/0/y/a.html")))
-        eq("SYN2f: ta sama nazwa – bez resetu", fld("predictedAtPlus1").get(d), 5)
+        eq("SYN2f: ta sama nazwa – bez resetu", fld("predictedAt").get(d), 5)
         d.resetSyntax(true)
         eq("SYN2f/SYN2e: resetSyntax(true) czyści ręczny wybór", fld("forcedMode").get(d), null)
-        eq("SYN2e: resetSyntax → zgadywanie dozwolone", fld("predictBlocked").get(d), false)
+        eq("SYN2e: resetSyntax → zgadywanie dozwolone", fld("predictable").get(d), true)
     }
     for (re in P.patterns()) {   // ICU (Android) odrzuca nieescapowane } – NoClassDefFoundError PredictContext na telefonie
         var i = 0; var inClass = false; var bad = false
@@ -2510,17 +2504,6 @@ fun audE() {
     eq("matchingBracket bez toString (20k)", com.code.ide.editor.EditorKeyFeatures.matchingBracket(StringBuilder(big), 1), big.length - 2)
     eq("nextOccurrence bez toString", com.code.ide.editor.EditorKeyFeatures.nextOccurrence(StringBuilder("foo " + "x".repeat(9000) + " foo"), 0, 3)?.toList(), listOf(9005, 9008))
     eq("audyt 2.3.0: tryb w UTF-16 odrzucony (filtr encji)", C.validate("<MODE><RULES/></MODE>".toByteArray(Charsets.UTF_16)).errors, listOf("xml: UTF-8"))
-    // audyt 2.3.0 (A5): klasy Serializable w pakietach dozwolonych przez StateIo – nowa klasa wymaga świadomej zmiany tej listy
-    val root = java.io.File(com.code.ide.document.Document::class.java.protectionDomain.codeSource.location.toURI())
-    val ser = listOf("document", "compat", "fs", "storage").flatMap { pkg ->
-        java.io.File(root, "com/code/ide/$pkg").walk().filter { it.isFile && it.name.endsWith(".class") }.mapNotNull { f ->
-            val n = f.relativeTo(root).path.removeSuffix(".class").replace('/', '.')
-            try { Class.forName(n, false, root.javaClass.classLoader ?: ClassLoader.getSystemClassLoader()) } catch (e: Throwable) { null }
-                ?.takeIf { java.io.Serializable::class.java.isAssignableFrom(it) && !it.isInterface && !it.isEnum && !n.contains("$\$") }?.name
-        }.toList()
-    }.sorted()
-    eq("audyt 2.3.0: klasy Serializable w pakietach stanu (${ser.size})", ser.joinToString(" "),
-        "com.code.ide.compat.PieceTable com.code.ide.document.Change com.code.ide.document.Document com.code.ide.document.Encoding com.code.ide.document.LargeFileGuard#TooBigException com.code.ide.fs.exception.FSException com.code.ide.fs.implementation.FSElement com.code.ide.fs.implementation.FSFile com.code.ide.fs.implementation.FSFolder com.code.ide.fs.implementation.FileSystem com.code.ide.fs.implementation.local.LocalFile com.code.ide.fs.implementation.local.LocalFileSystem com.code.ide.fs.implementation.local.LocalFolder com.code.ide.fs.implementation.recent.RecentFileSystem com.code.ide.fs.implementation.recent.RecentFolder com.code.ide.storage.AppStorageFileSystem com.code.ide.storage.SafFile com.code.ide.storage.SafFileSystem com.code.ide.storage.SafFolder".replace('#', '$'))
     // IMPORT1: odczyt z limitem we wspólnej FileTransferActivity
     val FT = com.code.ide.storage.FileTransferActivity
     eq("IMPORT1: bit CREATE nie koliduje z kodami żądań", listOf(0x7e01, 0x7e02, 0x7e03, 0x7e04, 1, 2).all { it < FT.CREATE }, true)
@@ -2557,8 +2540,8 @@ fun audit310() {
     val dir = java.nio.file.Files.createTempDirectory("spill").toFile(); val old = PieceTable.spillDir
     PieceTable.spillDir = dir
     try {
-        fun bytes(p: PieceTable) = java.io.ByteArrayOutputStream().also { java.io.ObjectOutputStream(it).use { o -> o.writeObject(p) } }.toByteArray()
-        fun back(b: ByteArray) = java.io.ObjectInputStream(b.inputStream()).use { it.readObject() as PieceTable }
+        fun bytes(p: PieceTable) = java.io.ByteArrayOutputStream().also { p.save(java.io.DataOutputStream(it)) }.toByteArray()
+        fun back(b: ByteArray) = PieceTable.restore(java.io.DataInputStream(b.inputStream()))
         val saved = bytes(PieceTable.of("x".repeat(3_000_000)))
         check("stan: treść z pliku wymiany", back(saved).let { !it.lost && it.length == 3_000_000 })
         dir.listFiles()!!.forEach { it.delete() }

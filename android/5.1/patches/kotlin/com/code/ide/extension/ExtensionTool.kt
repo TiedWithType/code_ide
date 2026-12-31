@@ -13,7 +13,7 @@ import java.util.Locale
 class ExtensionTool(val name: String, private val source: String?, /** składnie, które formatuje */ val format: Set<String>, /** składnie, które sprawdza */ val check: Set<String>,
                     /** czyta ustawienia projektu: najbliższy plik `.<nazwa>rc` */ val project: Boolean, private val libraries: List<Library>, val settings: List<Setting>, val json: JSONObject,
                     val program: Program? = null, /** opisy błędów programu: język → reguła, kod albo treść → tłumaczenie */ val messages: Map<String, Map<String, String>> = emptyMap(),
-                    /** puste przy programie = manifest sprzed 4.5, program nie ruszy */ val scripts: List<String> = emptyList()) {
+                    /** z [program]: co najmniej jeden */ val scripts: List<String> = emptyList()) {
     /** [languages] puste = potrzebny zawsze. */
     class Library(val source: String, val languages: Set<String>)
 
@@ -126,9 +126,10 @@ class ExtensionTool(val name: String, private val source: String?, /** składnie
             if (settings.distinctBy { it.key }.size != settings.size) bad()
             // program z tym ustawieniem uruchamia konfigurację otwartego projektu: włącza je tylko użytkownik
             if (program != null && settings.any { it.key == "project" && it.default != false }) bad()
+            val scripts = list(o, "scripts", MAX_SCRIPTS) { (it as? String)?.takeIf(SCRIPT::matches) ?: bad() }
+            if ((program == null) != scripts.isEmpty()) bad()
             return ExtensionTool(name, if (program == null) source(o) else null, format, check, flag(o, "project"),
-                list(o, "libraries", MAX_LIBRARIES) { e -> (e as? JSONObject ?: bad()).let { Library(source(it), languages(it, "for")) } }, settings, o, program, messages(o),
-                list(o, "scripts", MAX_SCRIPTS) { (it as? String)?.takeIf(SCRIPT::matches) ?: bad() })
+                list(o, "libraries", MAX_LIBRARIES) { e -> (e as? JSONObject ?: bad()).let { Library(source(it), languages(it, "for")) } }, settings, o, program, messages(o), scripts)
         }
     }
 }

@@ -14,9 +14,8 @@ import org.json.JSONObject
 import java.io.File
 
 /**
- * JSON form of files and folders kept between sessions ("recent" list, last folder of each file system), 2.0.0.
- * Unlike Java serialization it does not depend on class layout. Open tabs (tabs.dat) and home-screen
- * shortcuts still use Java serialization. Unknown types encode to null and are dropped.
+ * JSON form of files and folders kept between sessions: "recent" list, last folders, home-screen shortcuts, open tabs (tabs.dat).
+ * Unknown types encode to null and are dropped.
  */
 object FsJson {
     const val FORMAT = 1

@@ -197,13 +197,12 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
 
     /** Przewinięcie, które czeka na wymiary pola. */
     private var wanted: IntArray? = null
-    /** Piksele (przy zawijaniu od góry linii, bez zawijania od lewej) i pierwsza linia jako liczba ujemna: dodatnia to piksele dawnego edytora. */
-    fun scrollState() = wanted ?: lineAt(top).let { intArrayOf(if (wrap) (top - rowTop(it)).toInt() else left, -1 - it) }
+    /** Piksele (przy zawijaniu od góry linii, bez zawijania od lewej) i pierwsza widoczna linia. */
+    fun scrollState() = wanted ?: lineAt(top).let { intArrayOf(if (wrap) (top - rowTop(it)).toInt() else left, it) }
     fun restoreScroll(x: Int, y: Int) {
         if (width == 0 || height == 0) { wanted = intArrayOf(x, y); return }
         wanted = null
-        if (y > 0) { reveal(selectionEnd); return }
-        val n = if (y == 0) 0 else (-1 - y).coerceAtMost(lines() - 1)
+        val n = y.coerceIn(0, lines() - 1)
         if (wrap) top = (rowTop(n) + x.coerceIn(0, rowsOf(n) * lh)).coerceIn(0, maxTop()) else { top = rowTop(n).coerceIn(0, maxTop()); left = maxOf(0, x) }
         invalidate()
     }

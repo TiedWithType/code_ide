@@ -220,12 +220,10 @@ def main():
     check_requires(found)
     found.sort(key=lambda e: e['name'].lower())
     out = {k: config[k] for k in ('name', 'description', 'signature') if config.get(k)}
-    def content(serial):   # 'parts': separate, the app up to 4.4 has them inside
-        parts = [e for e in found if 'parts' in e['types']]; rest = [e for e in found if e not in parts]
-        return (json.dumps({**out, 'serial': serial, 'extensions': rest, 'parts': parts}, ensure_ascii=False, indent=1) + '\n').encode()
+    def content(serial): return (json.dumps({**out, 'serial': serial, 'extensions': found}, ensure_ascii=False, indent=1) + '\n').encode()
 
     try: old = int(json.loads(LIST.read_bytes())['serial'])
-    except (OSError, ValueError, KeyError, TypeError): old = 0   # no list yet, one from before 3.4.0 or a damaged one
+    except (OSError, ValueError, KeyError, TypeError): old = 0   # no list yet or a damaged one
     data = content(old)
 
     if old and LIST.read_bytes() == data and SIG.is_file() and signed(data, SIG.read_bytes()): sys.exit(print('up to date'))

@@ -30,10 +30,6 @@ open class LocalFile(private val mFile: File) : FSFile(mFile.lastModified()) {
     override fun getName(): String = mFile.name
     override fun getPath(): String = mFile.absolutePath
     override fun getSize(): String = StringFormatter.humanReadableByteCount(mFile.length(), true)
-
-    companion object {
-        private const val serialVersionUID = 1135022485266828508L
-    }
 }
 
 /** [mName] overrides the shown name (".." for the parent entry). */
@@ -46,10 +42,6 @@ open class LocalFolder(private val mFile: File, private val mName: String?) : FS
     override fun getLastModified(format: DateFormat): String = format.format(Date(mFile.lastModified()))
     override fun getName(): String = mName ?: mFile.name
     override fun getPath(): String = mFile.absolutePath
-
-    companion object {
-        private const val serialVersionUID = 541415421367765076L
-    }
 }
 
 /** Shared storage (all-files access). The working copy lives in the app's files dir (see FileSystem.updateLocalPath). */
@@ -176,7 +168,6 @@ open class LocalFileSystem : FileSystem() {
     }
 
     companion object {
-        private const val serialVersionUID = 1660432210286062427L
         private const val TAG = "CodeIDE"
     }
 }

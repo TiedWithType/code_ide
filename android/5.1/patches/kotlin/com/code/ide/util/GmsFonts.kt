@@ -50,5 +50,4 @@ object GmsFonts {
     internal fun certs(context: Context): List<List<ByteArray>> {
         return listOf(context.resources.getStringArray(AppUi.id(context, "gms_certs", "array")).map { Base64.decode(it, Base64.DEFAULT) })
     }
-
 }

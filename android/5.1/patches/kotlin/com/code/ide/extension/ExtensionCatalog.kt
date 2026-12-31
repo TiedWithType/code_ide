@@ -148,13 +148,11 @@ class ExtensionCatalog(val address: String, val name: String, val entries: List<
             val o = ExtensionManifest.json(text) ?: return null
             val list = o.opt("extensions") as? JSONArray ?: return null
             val entries = LinkedHashMap<String, Entry>()
-            val parts = o.opt("parts") as? JSONArray ?: JSONArray()   // osobno, bo do 4.4 są w samej aplikacji
-            val all = (0 until minOf(list.length(), MAX_ENTRIES)).map(list::opt) + (0 until minOf(parts.length(), MAX_ENTRIES)).map(parts::opt)
-            for (item in all) {
+            for (item in (0 until minOf(list.length(), MAX_ENTRIES)).map(list::opt)) {
                 val e = (item as? JSONObject)?.let { entry(it, address) } ?: continue
                 if (e.id !in entries) entries[e.id] = e
             }
-            return ExtensionCatalog(address, field(o, "name", ExtensionManifest.MAX_NAME) ?: label(address), entries.values.toList(), list.length() + parts.length() - entries.size,
+            return ExtensionCatalog(address, field(o, "name", ExtensionManifest.MAX_NAME) ?: label(address), entries.values.toList(), list.length() - entries.size,
                 field(o, "description", ExtensionManifest.MAX_DESCRIPTION).orEmpty(), field(o, "signature", ExtensionManifest.MAX_DESCRIPTION).orEmpty(),
                 (o.opt("serial") as? Number)?.toLong() ?: 0)
         }

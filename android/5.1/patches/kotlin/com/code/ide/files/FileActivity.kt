@@ -20,6 +20,7 @@ import com.code.ide.fs.implementation.FSElement
 import com.code.ide.fs.implementation.FSFile
 import com.code.ide.fs.implementation.FSFolder
 import com.code.ide.fs.implementation.FileSystem
+import com.code.ide.fs.implementation.FsJson
 import com.code.ide.fs.implementation.recent.RecentFileSystem
 import com.code.ide.fs.tasks.CreateFolderTask
 import com.code.ide.fs.tasks.listeners.CreateFolderListener
@@ -28,6 +29,7 @@ import com.code.ide.ui.AppUi
 import com.code.ide.ui.ListRows
 import com.code.ide.ui.Screen
 import com.code.ide.ui.Ui
+import org.json.JSONObject
 
 /**
  * Okno Otwórz / Zapisz jako / wybór folderu (M4b): osobna aktywność zamiast pełnoekranowego Dialogu.
@@ -58,7 +60,7 @@ class FileActivity : Screen() {
         if (req == null) { finish(); return }
         request = req
         fs = req.fileSystem
-        folder = state?.getSerializable(STATE_FOLDER) as? FSFolder ?: req.folder
+        folder = state?.getString(STATE_FOLDER)?.let { FsJson.decode(JSONObject(it), FsJson.resolver(this)) } as? FSFolder ?: req.folder
         val open = req.type == DialogType.OPEN
         val pick = req.pick
         title = pick?.title ?: t(if (open) "file_management_open_file" else "file_management_save_file")
@@ -136,7 +138,7 @@ class FileActivity : Screen() {
     override fun onSaveInstanceState(out: Bundle) {
         super.onSaveInstanceState(out)
         if (request == null) return
-        try { out.putSerializable(STATE_FOLDER, folder) } catch (e: RuntimeException) { }
+        FsJson.encode(folder)?.let { out.putString(STATE_FOLDER, it.toString()) }
     }
 
     override fun onDestroy() {

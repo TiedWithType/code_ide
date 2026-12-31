@@ -1,11 +1,12 @@
 // Port of com.code.ide.document (M2): undo/redo change, encodings, undo budget, highlight span.
-// Serialized inside tabs.dat (open tabs): class names, field names/types and serialVersionUID unchanged.
 package com.code.ide.document
 
-import java.io.Serializable
+import com.code.ide.compat.text
+import java.io.DataInput
+import java.io.DataOutput
 import java.util.Vector
 
-class Change(private var start: Int, private var oldText: String, private var newText: String) : Serializable {
+class Change(private var start: Int, private var oldText: String, private var newText: String) {
     private var type: ChangeType = when {
         oldText.isEmpty() && newText.isNotEmpty() -> ChangeType.ADD
         oldText.isNotEmpty() && newText.isEmpty() -> ChangeType.REMOVE
@@ -39,11 +40,13 @@ class Change(private var start: Int, private var oldText: String, private var ne
             (type == ChangeType.REMOVE && next.type == ChangeType.REMOVE && next.oldText.length == 1 &&
                 !Character.isWhitespace(next.oldText[0]) && next.start + next.oldText.length == start))
 
-    // Order matters for nothing persistent (enums serialize by name) but matches the old ordinals.
     enum class ChangeType { NONE, ADD, REMOVE, REPLACE }
 
+    internal fun save(out: DataOutput) { out.writeInt(start); out.text(oldText); out.text(newText); out.writeLong(group) }
+
     companion object {
-        private const val serialVersionUID = 723213576695176167L
+        internal fun restore(inp: DataInput) = Change(inp.readInt(), inp.text(), inp.text()).also { it.group = inp.readLong() }
+
         private const val LONG = 4_000   // do dużej wklejki nic się nie dołącza: każdy znak kopiowałby ją całą
     }
 }
@@ -59,18 +62,17 @@ object UndoGroups {
 }
 
 /** Kodowanie dokumentu: zawsze UTF-8 (od 2.0.0 bez wyboru) albo rozpoznane z pliku ([DocumentIo]). */
-class Encoding(private var javaName: String, private var humanName: String, private var bom: BOM) : Serializable {
+class Encoding(private var javaName: String, private var humanName: String, private var bom: BOM) {
     constructor(javaName: String, humanName: String) : this(javaName, humanName, BOM.NONE)
 
     fun getBom(): BOM = bom
     fun getJavaName(): String = javaName
     fun getHumanName(): String = if (bom != BOM.NONE) "$humanName (BOM)" else humanName
 
-    // Order kept: ordinals are part of the saved state.
+    // Kolejność jest częścią zapisanych kart ([TabsFile]).
     enum class BOM { NONE, UTF_32_BE, UTF_32_LE, UTF_16_BE, UTF_16_LE, UTF_8 }
 
     companion object {
-        private const val serialVersionUID = -1382788588721415465L
 
         fun utf8() = Encoding("UTF8", "UTF-8")
     }

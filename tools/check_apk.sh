@@ -64,7 +64,6 @@ case "$M" in *"różnice: 0"*) ok "$M (= assets/syntax/modes)";; *) bad "$M";; e
 # Każda część działa równolegle w podpowłoce i pisze wynik do pliku; po sukcesie zapisuje, że ten stan jest sprawdzony.
 RELP=${REL#"$ROOT/"}; REPO="python3 -I $ROOT/tools/changed.py need $RELP"; SAME="bez zmian w tej wersji – pominięte"
 SYNTAX="assets/syntax/modes extensions/syntax/base-syntax/syntax extensions/syntax/extra-syntax/syntax assets/syntax/tests assets/syntax/tools $RELP/patches/kotlin/com/code/ide/syntax"
-STATE="tools/serial $RELP/patches/kotlin/com/code/ide/fs $RELP/patches/kotlin/com/code/ide/document $RELP/patches/kotlin/com/code/ide/compat"
 modes() {   # tryby składni: wyrażenia regularne i przypadki jEdit
   $REPO modes $SYNTAX || { ok "składnia: $SAME"; return; }
   mkdir "$W/cls" "$W/syn" && cp -r "$ROOT/assets/syntax/tests" "$ROOT/assets/syntax/examples" "$W/syn/"
@@ -85,12 +84,6 @@ engine() {   # kolorowanie silnikiem aplikacji: tak samo jak w poprzednim APK
   $REPO engine $SYNTAX tools/engine || { ok "silnik kolorowania: $SAME"; return; }
   T=$(sh "$ROOT/tools/engine_dump.sh" --diff "$PREV_APK" "$APK" 2>&1 | tail -1)
   case "$T" in "tokeny identyczne"*) ok "silnik aplikacji vs poprzedni APK: $T"; $REPO engine $SYNTAX tools/engine --done;; *) bad "silnik aplikacji: $T";; esac
-}
-state() {   # otwarte karty zapisane przez poprzednią wersję dają się odczytać
-  [ -n "$PREV_APK" ] || return 0
-  $REPO state $STATE || { ok "zapisane karty: $SAME"; return; }
-  T=$(sh "$ROOT/tools/serial_compat.sh" "$PREV_APK" "$APK" 2>&1 | tail -1)
-  case "$T" in "serializacja zgodna"*) ok "karty vs poprzedni APK: $T"; $REPO state $STATE --done;; "serializacja: pomini"*) ok "$T";; *) bad "serializacja: $T";; esac
 }
 emmet() {
   EJ=extensions/app/emmet/parts/emmet.js
@@ -123,8 +116,8 @@ host() {
   H=$(sh "$REL/test/run_host_tests.sh" 2>&1 | q | tee "$W/host.log" | tail -1)
   case "$H" in *"TESTY OK"*) ok "testy hosta: ${H#*: }";; *) bad "testy hosta: $H"; grep -E '^FAIL |^BŁĄD|error:' "$W/host.log" | cut -c1-400 | head -20;; esac
 }
-for part in modes engine state emmet tools code host; do ( $part > "$W/$part.out" 2>&1; exit $FAIL ) & eval "PID_$part=$!"; done
-for part in modes engine state emmet tools code host; do eval "wait \$PID_$part" || FAIL=1; cat "$W/$part.out"; done
+for part in modes engine emmet tools code host; do ( $part > "$W/$part.out" 2>&1; exit $FAIL ) & eval "PID_$part=$!"; done
+for part in modes engine emmet tools code host; do eval "wait \$PID_$part" || FAIL=1; cat "$W/$part.out"; done
 rm -rf "$W"
 [ $FAIL = 0 ] && echo "WYNIK: wszystko OK" || echo "WYNIK: są błędy"
 exit $FAIL
