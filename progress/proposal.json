@@ -5,7 +5,7 @@
   "source": "plan 5.1, 2026-12-31"
  },
  "step_2": {
-  "desc": "CODEC: własna kompresja (prototyp mieszania kontekstów, zmierzony tylko rozmiar): zasoby APK 51,4 -> 43,1 kB minus dekoder; Base Syntax 149 -> 107 kB, skrypty Buna 874 -> 596 kB, ale dekodowanie bajt po bajcie. Zamiast tego PACK-ZOPFLI",
+  "desc": "CODEC: inna kompresja paczek. Zmierzone na wszystkich rozszerzeniach (surowe 4840 kB): deflate 1194, zopfli 1138, zstd-22 984, xz 940, brotli-11 937, prototyp mieszania kontekstów ok. 107 zamiast 149 kB w Base Syntax. gzip to ten sam deflate. Android nie ma dekodera xz, zstd ani brotli w publicznym API, więc każdy wymaga własnego w APK; w samym APK (51,4 kB danych) zysk najwyżej ok. 4 kB minus dekoder. Paczek w nowym formacie nie odczyta aplikacja 5 i starsza. Najlepszy kandydat: xz (LZMA). W 5.1 zamiast tego PACK-ZOPFLI",
   "done": false,
   "source": "plan 5.1, 2026-12-31"
  },

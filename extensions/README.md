@@ -90,14 +90,7 @@ Files not listed in the manifest are ignored. Google fonts are downloaded cut to
 
 - `background` and `colors.NULL` (plain text) are required, as `#RRGGBB`. Other tokens: `COMMENT1`–`4`, `KEYWORD1`–`4`, `LITERAL1`–`4`, `DIGIT`, `FUNCTION`, `INVALID`, `LABEL`, `MARKUP`, `OPERATOR`. A missing one uses its group (`COMMENT3` → `COMMENT1`), then `NULL`.
 - `fonts` lists names from the manifest; the first available one is used. `font` from the manifest comes before them.
-- `canEdit` and `canCopy` (from Code IDE 4; `true` or `false`, without quotes) decide what the user can do with the theme:
-
-| Field | Theme from an extension | User's own theme | Meaning |
-|---|---|---|---|
-| `canEdit` | `false` | `true` | the theme is listed in **Edit theme**, where its colors can be changed and the theme deleted |
-| `canCopy` | `true` | `true` | the theme can be the base of a new one (**Create theme → Based on**) |
-
-The table shows the values used when a field is missing. To allow changes, add `"canEdit": true`; to forbid copies, `"canCopy": false`. Exported themes keep their flags.
+- `allowEdit` (from Code IDE 5.1; `true` or `false`, without quotes): with `true` the theme is listed in **Edit theme**, where its colors can be changed and the theme deleted. Without the field a theme from an extension cannot be edited and the user's own theme can. Every theme can be the base of a new one (**Create theme → Based on**). Exported themes keep the field.
 
 #### Emmet snippets and code blocks – `snippets/*.json`, `blocks/*.json`
 
@@ -158,12 +151,12 @@ globalThis.tool = {
 - A tool is code, so the app warns before the installation. Tools from outside the official repository are off until the user turns them on in **Settings → Tools**, and again after their files change.
 
 #### Limits
-ZIP 32 MB (64 MB unpacked, 500 files); 32 themes, 256 syntax modes (32 before 3.4.0), 10 font files of 5 MB; 300 snippets and blocks (256 Ki characters) in total; 4 tools, 8 MB per script.
+ZIP 32 MB (64 MB unpacked, 500 files); 32 themes, 256 syntax modes, 10 font files of 5 MB; 300 snippets and blocks (256 Ki characters) in total; 4 tools, 8 MB per script.
 
 ### Your own repository
 Anyone can publish extensions for the browser. Users add the repository in **Browse extensions → Repositories → Add repository** by typing `author/repository`.
 
-You write a short `config.json` and the usual `manifest.json` of each extension. No list of paths and no packing: the script [`sign.py`](sign.py) finds the extensions, makes `pack.bin` of each one (all its files compressed together, syntax modes in compiled form – up to half the size of a ZIP) and signs the list. Code IDE 3.4.0 downloads that one file; 3.3.0 downloads the files one by one, and extensions with more than 32 syntax modes are not offered to it.
+You write a short `config.json` and the usual `manifest.json` of each extension. No list of paths and no packing: the script [`sign.py`](sign.py) finds the extensions, makes `pack.bin` of each one (all its files compressed together, syntax modes in compiled form – up to half the size of a ZIP) and signs the list. With `zopfli` installed (`pip install zopfli`) the packs are about 5 % smaller.
 
 ```
 extensions/
@@ -258,16 +251,16 @@ Ten zapis wymaga Code IDE 3.5.0 lub nowszej. Od 4 aplikacja i `sign.py` odrzucaj
 
 Pliki spoza manifestu są pomijane. Czcionki Google pobierają się przycięte do znaków używanych w kodzie (łacina, greka, cyrylica, symbole, ramki). Czcionki z Google Fonts i Nerd Fonts pobierają się i są sprawdzane przy instalacji (wymaga internetu); bez połączenia można ponowić albo zainstalować rozszerzenie i pobrać czcionkę później. Błędne elementy (nieistniejąca czcionka, uszkodzony albo brakujący plik, zły snippet) są pomijane: aplikacja wymienia je z powodem i nigdzie później nie pokazuje. Gdy nie zostaje nic poprawnego, przekroczony jest limit albo nazwa składni jest zajęta, rozszerzenie się nie instaluje. Czcionki Nerd Fonts są zawsze w odmianie Mono (ikony na szerokość znaku) i mają po 1–3 MB, Iosevka 13 MB; działają obie nazwy, np. `Source Code Pro` i `SauceCodePro`.
 
-- **Motyw**: wymagane `background` i `colors.NULL` (zwykły tekst) jako `#RRGGBB`. Pozostałe tokeny: `COMMENT1`–`4`, `KEYWORD1`–`4`, `LITERAL1`–`4`, `DIGIT`, `FUNCTION`, `INVALID`, `LABEL`, `MARKUP`, `OPERATOR`; brakujący bierze kolor grupy (`COMMENT3` → `COMMENT1`), potem `NULL`. `fonts` to nazwy z manifestu; działa pierwsza dostępna, a `font` z manifestu jest przed nimi. Od 4 pola `canEdit` i `canCopy` (`true` albo `false`, bez cudzysłowu) ustalają, co wolno z motywem. `canEdit`: motyw jest w **Edytuj motyw**, gdzie można zmienić kolory i go usunąć; brak pola oznacza `false` dla motywu z rozszerzenia i `true` dla własnego. `canCopy`: motyw może być podstawą nowego (**Stwórz motyw → Na podstawie**); brak pola oznacza `true`. Aby pozwolić na zmiany, dodaj `"canEdit": true`; aby zabronić kopii, `"canCopy": false`. Eksport zachowuje flagi.
+- **Motyw**: wymagane `background` i `colors.NULL` (zwykły tekst) jako `#RRGGBB`. Pozostałe tokeny: `COMMENT1`–`4`, `KEYWORD1`–`4`, `LITERAL1`–`4`, `DIGIT`, `FUNCTION`, `INVALID`, `LABEL`, `MARKUP`, `OPERATOR`; brakujący bierze kolor grupy (`COMMENT3` → `COMMENT1`), potem `NULL`. `fonts` to nazwy z manifestu; działa pierwsza dostępna, a `font` z manifestu jest przed nimi. Od 5.1 pole `allowEdit` (`true` albo `false`, bez cudzysłowu): z `true` motyw jest w **Edytuj motyw**, gdzie można zmienić kolory i go usunąć; brak pola oznacza `false` dla motywu z rozszerzenia i `true` dla własnego. Każdy motyw może być podstawą nowego (**Stwórz motyw → Na podstawie**). Eksport zachowuje to pole.
 - **Snippety i bloki**: `snippets` → język → skrót → `body` i `group`; `groups` wymienia grupy języka. W blokach `*` to wszystkie języki. Treść snippetu Emmet to skrót Emmet (albo HTML), bloku – zwykły tekst. `${1:tekst}` to pole wypełniane Tabem, `${0}` końcowa pozycja kursora, `$1` powtarza pole 1. `<nazwa>` w skrócie to zmienna: wpisany tekst zastępuje `<nazwa>` w treści; `<<T>>` zostawia nawiasy ostre. `"readonly": true` we wpisie albo na początku pliku = tylko podgląd.
 - **Składnia**: tryb jEdit. Nazwa pliku to nazwa trybu; `filenameGlob` i `firstlineGlob` wybierają pliki, `lineComment` albo `commentStart` i `commentEnd` służą Ctrl+/. `DELEGATE="css::MAIN"` używa innego trybu; gdy go brakuje, rozszerzenie pozostaje wyłączone, dopóki go nie dodasz.
 - **Narzędzia** (`tools/*.js`, od 4.2): skrypt ustawia globalne `tool` z funkcją `format`, `check` albo obiema. W manifeście: `name` (litery, cyfry, `-`, `_`), `source`, składnie w `format` i `check`, opcjonalnie `project` (czyta najbliższy `.<nazwa>rc` w folderze pliku albo wyżej), `libraries` (skrypty ładowane wcześniej, `for` = tylko dla tych składni) i `settings` (opcje w **Ustawienia → Narzędzia**: `switch`, `choice`, `list`). Przykład i tabela są w [części angielskiej](#tools--toolsjs), typy w [`tool.ts`](../android/tools/src/tool.ts). Skrypt działa bez sieci, plików i dostępu do aplikacji; dostaje tekst pliku (do 512 Ki znaków), jego nazwę i ustawienia. Formatowanie może trwać 15 s (przy zapisie 8 s), sprawdzanie 10 s. Narzędzia spoza oficjalnego repozytorium są wyłączone, dopóki użytkownik ich nie włączy, a po zmianie plików trzeba je włączyć ponownie. Starsze wersje aplikacji odrzucają rozszerzenie z samymi narzędziami.
-- **Limity**: ZIP 32 MB (64 MB po rozpakowaniu, 500 plików); 32 motywy, 256 składni (32 przed 3.4.0), 10 plików czcionek po 5 MB; łącznie 300 snippetów i bloków (256 Ki znaków); 4 narzędzia, skrypt do 8 MB.
+- **Limity**: ZIP 32 MB (64 MB po rozpakowaniu, 500 plików); 32 motywy, 256 składni, 10 plików czcionek po 5 MB; łącznie 300 snippetów i bloków (256 Ki znaków); 4 narzędzia, skrypt do 8 MB.
 
 ### Własne repozytorium
 Każdy może publikować rozszerzenia dla przeglądarki. Użytkownik dodaje repozytorium w **Przeglądaj rozszerzenia → Repozytoria → Dodaj repozytorium**, wpisując `autor/repozytorium`.
 
-Piszesz krótki `config.json` i zwykły `manifest.json` każdego rozszerzenia. Bez spisu ścieżek i bez pakowania: skrypt [`sign.py`](sign.py) znajduje rozszerzenia, robi z każdego `pack.bin` (wszystkie pliki skompresowane razem, składnie skompilowane – nawet o połowę mniejszy niż ZIP) i podpisuje spis. Code IDE 3.4.0 pobiera ten jeden plik; 3.3.0 pobiera pliki osobno, a rozszerzeń z ponad 32 składniami nie widzi. Układ plików i przykład `config.json` są w [części angielskiej](#your-own-repository).
+Piszesz krótki `config.json` i zwykły `manifest.json` każdego rozszerzenia. Bez spisu ścieżek i bez pakowania: skrypt [`sign.py`](sign.py) znajduje rozszerzenia, robi z każdego `pack.bin` (wszystkie pliki skompresowane razem, składnie skompilowane – nawet o połowę mniejszy niż ZIP) i podpisuje spis. Z zainstalowanym `zopfli` (`pip install zopfli`) paczki są o ok. 5 % mniejsze. Układ plików i przykład `config.json` są w [części angielskiej](#your-own-repository).
 
 1. Umieść rozpakowane rozszerzenia w podfolderach `extensions/` publicznego repozytorium na GitHubie. Folder z `manifest.json` to rozszerzenie; folder `template` jest pomijany.
 2. Dodaj `extensions/config.json`:

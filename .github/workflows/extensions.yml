@@ -30,7 +30,8 @@ jobs:
           CODE_IDE_CERT: ${{ secrets.CODE_IDE_CERT }}
         run: |
           [ -n "$CODE_IDE_KEY" ] && [ -n "$CODE_IDE_CERT" ] || { echo "::error::brak sekretów CODE_IDE_KEY albo CODE_IDE_CERT"; exit 1; }
-          python3 -I extensions/sign.py
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q --only-binary=:all: --require-hashes -r tools/zopfli-requirements.txt
+          "$RUNNER_TEMP/v/bin/python3" -I extensions/sign.py
       - name: Kontrola (certyfikat wbudowany w aplikację, podpis)
         run: |
           REL=$(ls -d android/[0-9]* | sort -V | tail -1)

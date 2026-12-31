@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Finds the extensions next to this script (every folder with manifest.json, except template/), packs each into its pack.bin (the file
 the app downloads: all files together, JSON without indentation, syntax modes compiled), writes files.json – the list of extensions with the size and
-SHA-256 of each pack – and signs it (files.json.sig) with the private key of code_ide.crt. Needs openssl.
+SHA-256 of each pack – and signs it (files.json.sig) with the private key of code_ide.crt. Needs openssl;
+with zopfli (pip install zopfli) the packs are about 5 % smaller.
 Each signed list has a higher "serial" (time of signing): the app refuses a list older than the one it has already seen.
 
   python3 sign.py --key PATH/code_ide.key    after every change; keep the key outside the repository
@@ -120,6 +121,11 @@ def unpack_files(b):
         (k,) = struct.unpack('>H', b[i:i + 2]); ents.append((b[i + 2:i + 2 + k].decode(), *struct.unpack('>II', b[i + 2 + k:i + 10 + k]))); i += 10 + k
     return {n: b[i + o:i + o + l] for n, o, l in ents}
 
+def deflate(data):
+    try: from zopfli.zlib import compress
+    except ImportError: return zlib.compress(data, 9)
+    return compress(data)
+
 def pack(d, names, m, author):
     """pack.bin of plugin [d]: the one already there if it holds the same files (for slimmed fonts SLIMMED keeps the SHA-256 of their sources)."""
     want = {n: small(d / n, m, author) for n in names}
@@ -131,15 +137,17 @@ def pack(d, names, m, author):
     out, slimming = d / PACK, '--slim-fonts' in sys.argv
     sources = {n: hashlib.sha256(want[n]).hexdigest() for n in names if n.startswith('fonts/')}
     try:
-        have = unpack_files(zlib.decompress(out.read_bytes())); slimmed = json.loads(have.pop(SLIMMED, b'{}'))
-        if set(have) == set(want) and all(slimmed.get(n) == sources[n] if n in slimmed or slimming and n in sources else have[n] == want[n] for n in want): return out.read_bytes()
+        old = out.read_bytes(); raw = zlib.decompress(old); have = unpack_files(raw); slimmed = json.loads(have.pop(SLIMMED, b'{}'))
+        if set(have) == set(want) and all(slimmed.get(n) == sources[n] if n in slimmed or slimming and n in sources else have[n] == want[n] for n in want):
+            if '--check' not in sys.argv and len(old) >= len(zlib.compress(raw, 9)) and len(best := deflate(raw)) < len(old): out.write_bytes(best); return best   # made without zopfli
+            return old
     except (OSError, ValueError, zlib.error, struct.error): pass
     if '--check' in sys.argv: sys.exit(f'{out} is out of date')
     if slimming and sources:
         for n in sources: want[n] = slim(want[n])
         want[SLIMMED] = json.dumps(sources).encode()
     modes = alike({n: b for n, b in want.items() if n.startswith('syntax/')})
-    data = zlib.compress(pack_files(want, first=[MANIFEST, *modes]), 9)
+    data = deflate(pack_files(want, first=[MANIFEST, *modes]))
     out.write_bytes(data); return data
 
 def openssl(*args): return subprocess.run(['openssl', *map(str, args)], capture_output=True, stdin=subprocess.DEVNULL)

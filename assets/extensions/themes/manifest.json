@@ -3,8 +3,6 @@
   "author": "Code IDE",
   "version": "@VERSION@",
   "description": "the default editor theme",
-  "canRemove": false,
-  "canDisable": false,
   "themes": [
     { "name": "Tokyo Night", "source": "01.json" }
   ]
