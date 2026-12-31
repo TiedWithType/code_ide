@@ -1,14 +1,14 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
-1|cl|5.1|edytor|Android 14 i 17, Gboard: tekst i rząd dodatkowych klawiszy stoją nad klawiaturą
-2|cl|5.1|karty|niezapisany tekst wraca po obrocie i po zabiciu procesu; po aktualizacji z 5 aplikacja startuje bez starych kart i bez błędu
-3|cl|5.1|pliki|zapis nowego pliku, lista folderu, usunięcie do kosza, przywrócenie z kosza
-4|n|5.1|pliki|nowy folder, nadpisanie z pytaniem, zmiana pliku na dysku → „przeładuj”; pierwszy dostęp bez uprawnienia: prośba i samo dokończenie po powrocie; zapis i otwarcie pliku ok. 10 MB
-5|cl|5.1|rozszerzenia|instalacja z przeglądarki (Theme Collection, Emmet, Help 5.1) i usunięcie; motywy z rozszerzenia widać na liście
-6|n|5.1|rozszerzenia|aktualizacja, wyłączenie i włączenie, import i eksport ZIP, czcionka z rozszerzenia
-7|cl|5.1|motywy|nowy motyw na podstawie motywu z rozszerzenia zapisuje się i jest na liście do edycji
-8|n|5.1|motywy|zmiana koloru w zapisanym motywie, usunięcie, stan po ponownym uruchomieniu
-9|cl|5.1|snippety|podpowiedź Emmet na pasku i rozwinięcie klawiszem tab
-10|n|5.1|snippety|blok i słowo na pasku, strzałki, Esc, „Zamknij” i „Ukryj”, parametry funkcji (Bun)
-11|cl|5.1|ekrany|otwierają się: Ustawienia, Miejsce i foldery, Kosz, Aktualizacje, Bloki, Snippety, Szukaj w folderze, Szybkie otwieranie, Pomoc
-12|n|5.1|ekrany|podgląd Markdown i HTML, uruchomienie skryptu Bunem, szuflada plików, wynik „Szukaj w folderze”
-13|n|5.1|aktualizacja|TEL: stuknięcie w powiadomienie „zaktualizowano” otwiera aplikację
+1|ok|5.1|edytor|Android 14 i 17, Gboard: tekst i rząd dodatkowych klawiszy stoją nad klawiaturą
+2|ok|5.1|karty|niezapisany tekst wraca po obrocie i po zabiciu procesu; po aktualizacji z 5 aplikacja startuje bez starych kart i bez błędu
+3|ok|5.1|pliki|zapis nowego pliku, lista folderu, usunięcie do kosza, przywrócenie z kosza
+4|ok|5.1|pliki|nowy folder, nadpisanie z pytaniem, zmiana pliku na dysku → „przeładuj”; pierwszy dostęp bez uprawnienia: prośba i samo dokończenie po powrocie; zapis i otwarcie pliku ok. 10 MB
+5|ok|5.1|rozszerzenia|instalacja z przeglądarki (Theme Collection, Emmet, Help 5.1) i usunięcie; motywy z rozszerzenia widać na liście
+6|ok|5.1|rozszerzenia|aktualizacja, wyłączenie i włączenie, import i eksport ZIP, czcionka z rozszerzenia
+7|ok|5.1|motywy|nowy motyw na podstawie motywu z rozszerzenia zapisuje się i jest na liście do edycji
+8|ok|5.1|motywy|zmiana koloru w zapisanym motywie, usunięcie, stan po ponownym uruchomieniu
+9|ok|5.1|snippety|podpowiedź Emmet na pasku i rozwinięcie klawiszem tab
+10|ok|5.1|snippety|blok i słowo na pasku, strzałki, Esc, „Zamknij” i „Ukryj”, parametry funkcji (Bun)
+11|ok|5.1|ekrany|otwierają się: Ustawienia, Miejsce i foldery, Kosz, Aktualizacje, Bloki, Snippety, Szukaj w folderze, Szybkie otwieranie, Pomoc
+12|ok|5.1|ekrany|podgląd Markdown i HTML, uruchomienie skryptu Bunem, szuflada plików, wynik „Szukaj w folderze”
+13|ok|5.1|aktualizacja|TEL: stuknięcie w powiadomienie „zaktualizowano” otwiera aplikację
