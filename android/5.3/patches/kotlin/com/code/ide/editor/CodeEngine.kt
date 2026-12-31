@@ -251,6 +251,9 @@ object CodeEngine {
     /** Kilka zmian jako jedna: [text] zastępuje [start]..[end]. */
     class Edit(val start: Int, val end: Int, val text: String)
 
+    /** Bez poprawek, po których tekst jest taki sam jak po wcześniejszej: reguły i silnik bywają zgodne, np. przy NaN. */
+    internal fun unique(text: String, all: List<Pair<String, Edit>>) = all.distinctBy { (_, e) -> text.replaceRange(e.start, e.end, e.text) }
+
     /** [edits] (`start`, `end`, `text`; miejsca w [text]) jako jedna zmiana, którą cofa się razem; null = nic albo miejsca spoza tekstu. */
     fun merge(text: CharSequence, edits: JSONArray): Edit? {
         val all = (0 until edits.length()).map { edits.getJSONObject(it) }.map { Edit(it.getInt("start"), it.getInt("end"), it.getString("text")) }.sortedBy { it.start }

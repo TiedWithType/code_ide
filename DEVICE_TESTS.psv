@@ -1,13 +1,15 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
-1|n|5.3|format|TEL: Ustawienia → Narzędzia → Bun: średniki „tylko potrzebne”, cudzysłowy pojedyncze, przecinki „brak”; formatowanie styl-null.ts daje taki kod, po powrocie do domyślnych wraca poprzedni
-2|n|5.3|null|TEL: styl-null.js: ostrzeżenia przy el, getElementById i found, brak ostrzeżeń przy `let cur = null`; po wyłączeniu „Możliwy null w JavaScript” znikają
-3|n|5.3|null|TEL: „Możliwy brak elementu tablicy” włączone: styl-null.ts pokazuje błąd przy list[0], wyłączone – nie
-4|n|5.3|null|TEL: „Napraw” przy błędzie proponuje „?.”, sprawdzenie przez if i (w .ts) „!”; po użyciu błąd znika
-5|n|5.3|null|TEL: „Problemy projektu” pokazuje te same ostrzeżenia dla plików JS
-6|n|5.3|lint|TEL: reguła eqeqeq (domyślnie włączona); poprawki.ts: „Napraw” przy == daje ===, przy NaN dwie możliwości do wyboru; „Cofnij” w komunikacie przywraca kod
-7|n|5.3|lint|TEL: reguły no-var i prefer-const (domyślnie włączone); poprawki.ts: „Problemy” → „Napraw automatycznie” zamienia var na let/const jednym krokiem; jedno cofnięcie przywraca całość
-8|n|5.3|lint|TEL: projekt oxlint-test z włączonymi „Ustawieniami projektu”: app.js i „Problemy projektu” pokazują no-var jako błąd, podkreślenie za polskimi literami jest we właściwym miejscu
+1|ok|5.3|format|TEL: Ustawienia → Narzędzia → Bun: średniki „tylko potrzebne”, cudzysłowy pojedyncze, przecinki „brak”; formatowanie styl-null.ts daje taki kod, po powrocie do domyślnych wraca poprzedni
+2|ok|5.3|null|TEL: styl-null.js: ostrzeżenia przy el, getElementById i found, brak ostrzeżeń przy `let cur = null`; po wyłączeniu „Możliwy null w JavaScript” znikają
+3|ok|5.3|null|TEL: „Możliwy brak elementu tablicy” włączone: styl-null.ts pokazuje błąd przy list[0], wyłączone – nie
+4|ok|5.3|null|TEL: „Napraw” przy błędzie proponuje „?.”, sprawdzenie przez if i (w .ts) „!”; po użyciu błąd znika
+5|ok|5.3|null|TEL: „Problemy projektu” pokazuje te same ostrzeżenia dla plików JS
+6|ok|5.3|lint|TEL: reguła eqeqeq (domyślnie włączona); poprawki.ts: „Napraw” przy == daje ===, przy NaN dwie możliwości do wyboru; „Cofnij” w komunikacie przywraca kod
+7|ok|5.3|lint|TEL: reguły no-var i prefer-const (domyślnie włączone); poprawki.ts: „Problemy” → „Napraw automatycznie” zamienia var na let/const jednym krokiem; jedno cofnięcie przywraca całość
+8|ok|5.3|lint|TEL: projekt oxlint-test z włączonymi „Ustawieniami projektu”: app.js i „Problemy projektu” pokazują no-var jako błąd, podkreślenie za polskimi literami jest we właściwym miejscu
 9|cl|5.3|help|Pomoc: „New in 5.3”, 5.2, 5.1 i 5 osobno, pod nimi „New in 4.0 – 4.8”
-10|n|5.3|bun|TEL: przed aktualizacją rozszerzenia Bun: „Formatuj” w pliku .ts prosi o aktualizację rozszerzenia; po aktualizacji „Problemy” i „Formatuj” działają, bez wyraźnego opóźnienia względem 5.2
-11|n|5.3|bun|TEL: „Problemy projektu” dają wynik dla folderu z telefonu i dla folderu w pamięci aplikacji
-12|n|5.3|bun|TEL: Ustawienia → Narzędzia → Bun → test programu: wszystkie kroki zaliczone
+10|ok|5.3|bun|TEL: przed aktualizacją rozszerzenia Bun: „Formatuj” w pliku .ts prosi o aktualizację rozszerzenia; po aktualizacji „Problemy” i „Formatuj” działają, bez wyraźnego opóźnienia względem 5.2
+11|ok|5.3|bun|TEL: „Problemy projektu” dają wynik dla folderu z telefonu i dla folderu w pamięci aplikacji
+12|ok|5.3|bun|TEL: Ustawienia → Narzędzia → Bun → test programu: wszystkie kroki zaliczone
+13|n|5.3|lint|TEL: poprawki.ts: „Napraw” przy porównaniu z NaN od razu daje Number.isNaN(…), bez okna z dwiema takimi samymi poprawkami
+14|n|5.3|ui|TEL: Problem z kilkoma różnymi poprawkami (np. wartość, która może być null): „Napraw” pokazuje je jako karty, jak inne listy w aplikacji; tak samo wybór przy kilku definicjach

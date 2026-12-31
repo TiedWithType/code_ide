@@ -163,7 +163,7 @@ const TITLES: [RegExp, string][] = [
     [/^Prefix '(.+)' with an underscore$/, 'Zmień na „_$1” (celowo nieużywane)'], [/^Add missing properties$/, 'Dodaj brakujące pola'], [/^Declare property '(.+)'$/, 'Zadeklaruj pole „$1”'],
     [/^Declare method '(.+)'$/, 'Dodaj metodę „$1”'], [/^Add index signature for property '(.+)'$/, 'Dodaj sygnaturę indeksu dla „$1”'], [/^Add missing function declaration '(.+)'$/, 'Dodaj funkcję „$1”'],
     [/^Implement interface '(.+)'$/, 'Dodaj brakujące części „$1”'], [/^Implement inherited abstract class$/, 'Dodaj brakujące części klasy'], [/^Add async modifier to containing function$/, 'Dodaj „async” do funkcji'],
-    [/^Add 'await'$/, 'Dodaj „await”'], [/^Add missing 'await'$/, 'Dodaj brakujące „await”'], [/^Remove unnecessary 'await'$/, 'Usuń zbędne „await”'], [/^Convert to async function$/, 'Zmień na funkcję „async”'],
+    [/^Use `(.+)`\.$/, 'Użyj „$1”'], [/^Add 'await'$/, 'Dodaj „await”'], [/^Add missing 'await'$/, 'Dodaj brakujące „await”'], [/^Remove unnecessary 'await'$/, 'Usuń zbędne „await”'], [/^Convert to async function$/, 'Zmień na funkcję „async”'],
     [/^Infer type of '(.+)' from usage$/, 'Dodaj typ „$1” na podstawie użycia'], [/^Infer parameter types from usage$/, 'Dodaj typy parametrów na podstawie użycia'], [/^Add 'new' keyword$|^Add missing 'new' operator to call$/, 'Dodaj „new”'],
     [/^Add 'super\(\)' call$|^Add missing 'super\(\)' call$/, 'Dodaj „super()”'], [/^Add '(.+)' to (.+)$/, 'Dodaj „$1” do $2'],
 ];

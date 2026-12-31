@@ -142,8 +142,8 @@ class EditorProblems(private val a: CodeActivity) {
         CodeEngine.ask(a, p, "fixes", text, 0, more = at(listOf(problem))) { o, error ->
             if (!same(d, version)) return@ask
             if (o == null && own.isEmpty()) { if (error != "cancelled") Notice.show(a, FormatAction.failure(a, p.tool.name, error), group = GROUP); return@ask }
-            choose(d, version, own + o?.optJSONArray("fixes")?.optJSONArray(0)?.let { f -> (0 until f.length()).map { f.getJSONObject(it) } }.orEmpty()
-                .mapNotNull { f -> CodeEngine.merge(text, f.getJSONArray("edits"))?.let { f.getString("title") to it } })
+            choose(d, version, CodeEngine.unique(text, own + o?.optJSONArray("fixes")?.optJSONArray(0)?.let { f -> (0 until f.length()).map { f.getJSONObject(it) } }.orEmpty()
+                .mapNotNull { f -> CodeEngine.merge(text, f.getJSONArray("edits"))?.let { f.getString("title") to it } }))
         }
     }
 
@@ -154,8 +154,7 @@ class EditorProblems(private val a: CodeActivity) {
         when (all.size) {
             0 -> Notice.show(a, AppUi.text(a, "problems_no_fix"), group = GROUP)
             1 -> { apply(0); fixed(all[0].first) }
-            else -> Dialogs.show(android.app.AlertDialog.Builder(a).setTitle(AppUi.text(a, "problems_fix")).setNegativeButton(AppUi.text(a, "generic_cancel"), null)
-                .setItems(all.map { it.first }.toTypedArray()) { _, i -> apply(i) })
+            else -> Dialogs.pick(a, AppUi.text(a, "problems_fix"), all.map { it.first }, -1, ::apply)
         }
     }
 

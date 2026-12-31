@@ -1,6 +1,5 @@
 package com.code.ide.editor
 
-import android.app.AlertDialog
 import android.text.InputType
 import android.view.View
 import android.widget.EditText
@@ -92,8 +91,7 @@ object CodeNav {
                 all.isEmpty() -> say(a, if (o.optBoolean("builtin")) "nav_builtin" else "nav_none", text.substring(word))
                 away.isEmpty() -> say(a, "nav_here")
                 away.size == 1 -> go(a, s.fs!!, away[0], here)
-                else -> Dialogs.show(AlertDialog.Builder(a).setTitle(AppUi.text(a, "nav_definition")).setNegativeButton(AppUi.text(a, "generic_cancel"), null)
-                    .setItems(away.map { title(s, it) }.toTypedArray()) { _, i -> go(a, s.fs!!, away[i], here) })
+                else -> Dialogs.pick(a, AppUi.text(a, "nav_definition"), away.map { title(s, it) }, -1) { i -> go(a, s.fs!!, away[i], here) }
             }
         }
     }
