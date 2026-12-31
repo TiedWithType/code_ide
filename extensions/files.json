@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798730093,
+ "serial": 1798732817,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -19,15 +19,15 @@
   {
    "name": "Bun",
    "author": "Code IDE",
-   "version": "4.8",
-   "description": "Checks types, finds and fixes mistakes, formats code. Suggests names and allowed values, shows parameters and descriptions, finds definitions and uses, renames in the whole project. Bun 1.5.1 with its built-in linter and formatter, needs a 64-bit ARMv8.1 processor",
-   "minApp": "4.8",
+   "version": "5.3",
+   "description": "Checks types, finds and fixes mistakes, also values that may be empty, formats code in your style. Suggests names and allowed values, shows parameters and descriptions, finds definitions and uses, renames in the whole project. Bun 1.5.1 with its built-in linter and formatter, needs a 64-bit ARMv8.1 processor",
+   "minApp": "5.3",
    "types": [
     "tools"
    ],
    "path": "tools/bun",
-   "pack": "6e9917e24609cf0de5685cd0816704deb2b325226e494e73469ecd76af47f54a",
-   "size": 74955587
+   "pack": "fc2bd9f20bcbc8e8a95002ad3ffa4767db8064c5a36af10d383a4d4c7a071987",
+   "size": 74958091
   },
   {
    "name": "Emmet",
@@ -86,14 +86,14 @@
   {
    "name": "Help",
    "author": "Code IDE",
-   "version": "5.2",
+   "version": "5.3",
    "description": "The guide to Code IDE, readable without a network: editor, languages and snippets, files, settings, extensions and licenses",
    "types": [
     "parts"
    ],
    "path": "app/help",
-   "pack": "4e4a82e5d10619e535391cd51b96f32899eac67e4f9a5955a4c7fe9d22aabad8",
-   "size": 22973
+   "pack": "31ee2aca5d72b45909f9b284f1a707cb4b0f6fbf79559bd1cef5dadaa02d141c",
+   "size": 23094
   },
   {
    "name": "Nerd Fonts Pack",
