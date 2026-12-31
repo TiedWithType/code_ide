@@ -53,8 +53,8 @@ class CodeTouch(private val v: CodeView) {
             v.keyboard()
             return true
         }
-        override fun onDoubleTap(e: MotionEvent): Boolean { words(e); return true }
-        override fun onLongPress(e: MotionEvent) { v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); words(e) }
+        override fun onDoubleTap(e: MotionEvent): Boolean { if (!v.folds.held()) words(e); return true }
+        override fun onLongPress(e: MotionEvent) { if (v.folds.held()) return; v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); words(e) }
     })
 
     private fun now() = android.os.SystemClock.uptimeMillis()

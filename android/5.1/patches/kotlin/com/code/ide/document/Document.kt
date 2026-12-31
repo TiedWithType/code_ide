@@ -48,6 +48,8 @@ class Document private constructor() {
     private var redo: Vector<Change> = Vector()
     private var scrollPositionX = 0
     private var scrollPositionY = 0
+    /** Początki zwiniętych bloków. */
+    var folds = IntArray(0)
     private var selectionEnd = 0
     private var selectionStart = 0
     @JvmField protected var text: PieceTable = PieceTable.of("")
@@ -164,6 +166,7 @@ class Document private constructor() {
         out.text(FsJson.encode(mFile)?.toString().orEmpty())
         out.writeUTF(forcedMode.orEmpty()); out.writeUTF(lineBreak)
         out.writeInt(selectionStart); out.writeInt(selectionEnd); out.writeInt(scrollPositionX); out.writeInt(scrollPositionY)
+        out.writeInt(folds.size); folds.forEach(out::writeInt)
         text.save(out)
         for (list in arrayOf(undo, redo)) { out.writeInt(list.size); list.forEach { it.save(out) } }
     }
@@ -393,6 +396,7 @@ class Document private constructor() {
             mFile = inp.text().ifEmpty { null }?.let { FsJson.decode(JSONObject(it), fileSystem) as? FSFile ?: throw IOException("plik karty") }
             forcedMode = inp.readUTF().ifEmpty { null }; lineBreak = inp.readUTF()
             selectionStart = inp.readInt(); selectionEnd = inp.readInt(); scrollPositionX = inp.readInt(); scrollPositionY = inp.readInt()
+            folds = IntArray(inp.readInt()) { inp.readInt() }
             text = PieceTable.restore(inp)
             for (list in arrayOf(undo, redo)) repeat(inp.readInt()) { list.add(Change.restore(inp)) }
         }

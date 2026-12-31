@@ -61,8 +61,9 @@ class CodeKeys(private val v: CodeView) {
     /** Następny albo poprzedni znak widziany przez człowieka (emoji i litera ze znakiem łączonym to jeden). */
     fun step(o: Int, forward: Boolean): Int {
         val t = v.text; val n = v.lineOf(o); val from = v.start(n); val to = v.lineEnd(n)
-        if (forward && o >= to) return minOf(o + 1, t.length)
-        if (!forward && o <= from) return maxOf(o - 1, 0)
+        // zwinięty blok jest przeskakiwany w całości
+        if (forward && o >= to) return v.folds.after(n).let { if (it > n + 1 && it < v.lines()) v.start(it) else minOf(o + 1, t.length) }
+        if (!forward && o <= from) return v.folds.over(n - 1).let { if (it >= 0) v.lineEnd(it) else maxOf(o - 1, 0) }
         val a = maxOf(from, o - 32); val b = minOf(to, o + 32)
         val buf = CharArray(b - a); Chars.get(t, a, b, buf)
         val r = v.paint.getTextRunCursor(buf, 0, buf.size, false, o - a, if (forward) Paint.CURSOR_AFTER else Paint.CURSOR_BEFORE)

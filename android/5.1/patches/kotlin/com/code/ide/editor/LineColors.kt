@@ -25,6 +25,8 @@ class LineColors(private val marker: TokenMarker, private var text: CharSequence
     private var dirty = 0
     private var edition = 0
     private var from = 0
+    /** Linie na ekranie, rosnąco: zwiniętych nie ma, a pierwsza może być przyklejonym nagłówkiem znad ekranu. */
+    private var seen = IntArray(0)
     /** Ostatnia linia na ekranie; pusta ostatnia linia pliku nie ma wpisu w indeksie, dopóki nic w niej nie ma. */
     private var shown = -1
     private val to get() = minOf(shown, index.count() - 1)
@@ -37,9 +39,9 @@ class LineColors(private val marker: TokenMarker, private var text: CharSequence
     /** Kontekst na początku linii: pewny albo sprzed ostatnich zmian; null = nieznany. */
     fun context(line: Int): TokenMarker.LineContext? = synchronized(this) { contexts.getOrNull(line) }
 
-    fun show(first: Int, last: Int) = synchronized(this) {
-        from = first; shown = last; want = true
-        if (lines.size > KEEP) lines.keys.removeIf { it < first - KEEP / 4 || it > last + KEEP / 4 }
+    fun show(first: Int, last: Int, lines: IntArray = IntArray(maxOf(0, last - first + 1)) { first + it }) = synchronized(this) {
+        from = first; shown = maxOf(last, lines.lastOrNull() ?: 0); seen = lines; want = true
+        if (this.lines.size > KEEP) this.lines.keys.removeIf { it < first - KEEP / 4 || it > last + KEEP / 4 }
         wake()
     }
 
@@ -85,15 +87,18 @@ class LineColors(private val marker: TokenMarker, private var text: CharSequence
 
     /** Jedna porcja pracy; false = nie ma nic do zrobienia. */
     fun step(): Boolean {
-        val a: Int; val b: Int
+        val ask: IntArray
         synchronized(this) {
             if (!pending()) return false
-            if (want) { a = from; b = to; want = false } else { a = -1; b = -1 }
+            ask = if (want) seen else NONE
+            if (want) { want = false; if (ask.isEmpty()) return true }
         }
-        if (a < 0) { repeat(BATCH) { if (!context()) return true }; return true }
-        var context: TokenMarker.LineContext? = null; var follows = false; var changed = false
-        for (n in a..b) {
-            val stop = synchronized(this) { stopped || want && (n < from || n > to) }
+        if (ask.isEmpty()) { repeat(BATCH) { if (!context()) return true }; return true }
+        var context: TokenMarker.LineContext? = null; var follows = false; var changed = false; var before = -1
+        for (n in ask) {
+            if (n != before + 1) follows = false
+            before = n
+            val stop = synchronized(this) { stopped || n >= index.count() || want && (n < from && n != seen.firstOrNull() || n > to) }
             if (stop) break
             if (lines[n]?.let { it.exact || !it.stale && n > done } == true) { follows = false; continue }
             val line = Line()
@@ -113,7 +118,7 @@ class LineColors(private val marker: TokenMarker, private var text: CharSequence
                 if (n == done) advance(context)
             }
         }
-        if (changed) ready(a, b)
+        if (changed) ready(ask.first(), ask.last())
         return true
     }
 
@@ -128,7 +133,7 @@ class LineColors(private val marker: TokenMarker, private var text: CharSequence
         synchronized(this) {
             if (line.edition != edition) return false
             advance(end)
-            if (done > to) { if ((from..to).any { lines[it]?.exact != true }) want = true; return false }
+            if (done > to) { if (seen.any { it <= to && lines[it]?.exact != true }) want = true; return false }
         }
         return true
     }
@@ -181,5 +186,5 @@ class LineColors(private val marker: TokenMarker, private var text: CharSequence
         fun array(): IntArray = a.copyOf(size)
     }
 
-    private companion object { const val KEEP = 2_000; const val BATCH = 500 }
+    private companion object { const val KEEP = 2_000; const val BATCH = 500; val NONE = IntArray(0) }
 }

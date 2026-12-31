@@ -58,6 +58,8 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
     var text = CodeText("", this); private set
     var index: LineIndex = LineIndex.of(""); private set
     var wrap = false; private set
+    /** Tryb składni tekstu albo null. */
+    var mode: String? = null; private set
     private var rows: LineRows? = null
     private var lh = 1; private var ascent = 0; private var cw = 1f
     private var gutter = 0; private var cols = 80
@@ -123,7 +125,7 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
     private fun setContent(t: CharSequence, i: LineIndex) {
         colors?.stop(); colors = null; painted = null
         batch++
-        text = CodeText(t, this); index = i; count = lines(); top = 0; left = 0; wanted = null; marks = emptyList(); pair = null; mirror = -1; scripts.reset()
+        text = CodeText(t, this); index = i; count = lines(); top = 0; left = 0; wanted = null; marks = emptyList(); pair = null; mirror = -1; scripts.reset(); folds.reset()
         Selection.setSelection(text, 0)
         reset()
         batch--
@@ -151,7 +153,7 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
         if (marker == null || theme == null) { if (colors != null) { colors?.stop(); colors = null; painted = null; laid.clear(); invalidate() }; return }
         val key = marker to theme
         if (colors != null && painted == key) return
-        colors?.stop(); painted = key
+        colors?.stop(); painted = key; mode = marker.getMainRuleSet()?.getModeName(); folds.renamed()
         colors = LineColors(marker, text, index, { theme.getStyleForToken(it)?.getForeground() }) { a, b -> post { recolored(a, b) } }.also { it.start() }
         shownFrom = -1; invalidate()
     }
@@ -167,11 +169,30 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
         cols = ((width - gutter - 2 * PAD) / cw).toInt().coerceAtLeast(8)
         widest = 0
         if (!wrap) for (n in 0 until index.count()) widest = maxOf(widest, columns(n))
-        rows = if (wrap && width > 0) LineRows(lines()) { guess(it) } else null
+        rows = null; collapse()
         invalidate()
     }
 
-    private fun gutterWidth() = if (!numbered) 0 else ((lines().toString().length.coerceAtLeast(2) + 1) * cw).toInt()
+    /** Wiersze linii są potrzebne przy zawijaniu i gdy coś jest zwinięte (ukryta linia ma 0 wierszy). */
+    private fun collapse() {
+        if (!(wrap && width > 0) && folds.empty()) { rows = null; return }
+        val r = rows ?: LineRows(lines()) { guess(it) }.also { rows = it }
+        for (hidden in folds.ranges()) r.fill(hidden) { 0 }
+    }
+    private fun recount() {
+        rows = null; collapse(); shownFrom = -1
+        if (wrap) for ((n, l) in laid) if (folds.over(n) < 0) rows?.set(n, l.layout.lineCount)
+    }
+
+    /** Z [CodeFolds]: coś zwinięto albo rozwinięto; pierwsza linia ekranu zostaje na miejscu. */
+    fun folded() {
+        val n = lineAt(top).let { n -> folds.over(n).let { if (it < 0) n else it } }; val y = if (n == lineAt(top)) top - rowTop(n) else 0
+        recount()
+        top = (rowTop(n) + y).coerceIn(0, maxTop())
+        touch.scrolled(); invalidate()
+    }
+
+    private fun gutterWidth() = if (!numbered) 0 else ((lines().toString().length.coerceAtLeast(2) * 0.8f + 0.7f) * cw).toInt() + folds.room
 
     /** Linie na ekranie: po końcowym znaku nowej linii jest jeszcze pusta, której indeks nie ma. */
     fun lines() = index.count() + if (text.isNotEmpty() && index.start(index.count() - 1) + index.length(index.count() - 1) < text.length) 1 else 0
@@ -180,7 +201,7 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
     private fun columns(n: Int) = if (n < index.count()) index.length(n) + index.tabs(n) * (tabSize - 1) else 0
 
     /** Liczba wierszy linii przed ułożeniem; dla długich dokładna. */
-    private fun guess(n: Int) = maxOf(1, ((if (long(n)) len(n) else columns(n)) + cols - 1) / cols)
+    private fun guess(n: Int) = if (!wrap) 1 else maxOf(1, ((if (long(n)) len(n) else columns(n)) + cols - 1) / cols)
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
         if (w != ow) { val n = if (ow > 0) lineAt(top) else 0; reset(); if (n > 0) scrollToLine(n) }
@@ -191,6 +212,8 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
 
     private fun rowTop(line: Int): Long = (rows?.before(line) ?: line.toLong()) * lh
     private fun lineAt(y: Long): Int = (y / lh).let { r -> rows?.lineAt(r) ?: r.toInt() }.coerceIn(0, lines() - 1)
+    /** Linia na wysokości [y] widoku albo -1. */
+    fun lineAt(y: Float) = (top + y.toLong()).let { if (it in 0 until total()) lineAt(it) else -1 }
     private fun total(): Long = (rows?.total() ?: lines().toLong()) * lh
     private fun maxTop() = maxOf(0L, total() - height + lh)
 
@@ -206,7 +229,12 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
         invalidate()
     }
 
-    fun scrollToLine(n: Int) { top = rowTop(n.coerceIn(0, lines() - 1)).coerceIn(0, maxTop()); invalidate() }
+    /** Linia [n] u góry; [under] = pod przyklejonym nagłówkiem. */
+    fun scrollToLine(n: Int, under: Boolean = false) {
+        val line = n.coerceIn(0, lines() - 1)
+        if (under && line > 0) (line - 1).let { rowsOf(folds.over(it).let { h -> if (h < 0) it else h }) }
+        top = (rowTop(line) - if (under) lh else 0).coerceIn(0, maxTop()); shownFrom = -1; invalidate()
+    }
     fun scrollBy(dx: Int, dy: Long): Boolean {
         val t = top; val l = left
         top = (top + dy).coerceIn(0, maxTop())
@@ -235,7 +263,7 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
     fun lineOf(o: Int) = if (o >= text.length) lines() - 1 else index.lineForOffset(o)
 
     /** Układ linii; liczba jej wierszy przestaje być oszacowaniem. */
-    private fun layout(n: Int): StaticLayout = laid(n).layout.also { rows?.set(n, it.lineCount) }
+    private fun layout(n: Int): StaticLayout = laid(n).layout.also { if (wrap && folds.over(n) < 0) rows?.set(n, it.lineCount) }
     private fun rowsOf(n: Int) = if (!wrap) 1 else if (long(n)) guess(n) else layout(n).lineCount
 
     fun at(o: Int): Place {
@@ -266,8 +294,8 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
     fun moved(p: Place, by: Int, x: Float): Int {
         var n = p.line; var r = p.row
         repeat(Math.abs(by)) {
-            if (by > 0) { if (r + 1 < rowsOf(n)) r++ else if (n < lines() - 1) { n++; r = 0 } else return if (Math.abs(by) == 1) text.length else offset(n, r, x) }
-            else if (r > 0) r-- else if (n > 0) { n--; r = rowsOf(n) - 1 } else return if (Math.abs(by) == 1) 0 else offset(n, r, x)
+            if (by > 0) { if (r + 1 < rowsOf(n)) r++ else if (folds.after(n) < lines()) { n = folds.after(n); r = 0 } else return if (Math.abs(by) == 1) text.length else offset(n, r, x) }
+            else if (r > 0) r-- else if (n > 0) { n--; folds.over(n).let { if (it >= 0) n = it }; r = rowsOf(n) - 1 } else return if (Math.abs(by) == 1) 0 else offset(n, r, x)
         }
         return offset(n, r, x)
     }
@@ -285,14 +313,16 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
     /** Przewija tyle, ile trzeba, żeby znak [o] był widoczny. */
     fun reveal(o: Int) {
         if (height == 0) return
+        folds.open(lineOf(o))
         for (turn in 0 until 4) {
             val p = at(o); val y = rowTop(p.line) + p.row.toLong() * lh
             // daleki skok (wyszukiwanie, linia, problem) pokazuje też kod przed miejscem i po nim
             val far = turn == 0 && (y < top - height || y > top + 2L * height)
-            val to = (if (far) y - height / 3 else if (y < top) y - lh / 2 else if (y + lh + lh / 2 > top + height) y + lh + lh / 2 - height else top).coerceIn(0, maxTop())
+            val lid = if (folds.head >= 0) lh else 0   // przyklejony nagłówek zasłania pierwszy wiersz
+            val to = (if (far) y - height / 3 else if (y < top + lid) y - lh / 2 - lid else if (y + lh + lh / 2 > top + height) y + lh + lh / 2 - height else top).coerceIn(0, maxTop())
             if (to == top) break
-            top = to
-            if (wrap) for (n in lineAt(top)..p.line) rowsOf(n)   // dokładne wysokości na ekranie, potem jeszcze raz
+            top = to; shownFrom = -1   // skok: bez poprawki przewijania z onDraw
+            if (wrap) { var n = lineAt(top); while (n <= p.line) { rowsOf(n); n = folds.after(n) } }   // dokładne wysokości na ekranie, potem jeszcze raz
             else break
         }
         if (!wrap) {
@@ -318,15 +348,27 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
     private fun laid(n: Int): Laid {
         val tokens = colors?.tokens(n)
         laid[n]?.let { if (it.tokens === tokens || tokens == null) return it }
+        return lay(n, tokens, if (wrap) maxOf(1, width - gutter - 2 * PAD) else WIDE).also { laid[n] = it }
+    }
+
+    /** Zawinięta linia przyklejonego nagłówka ułożona w jednym wierszu; ważna, dopóki jej zwykły układ jest ten sam. */
+    private var single: Pair<Laid, Laid>? = null
+    private fun single(n: Int): Laid {
+        val l = laid(n); if (l.layout.lineCount == 1) return l
+        single?.let { if (it.first === l) return it.second }
+        return lay(n, l.tokens, WIDE).also { single = l to it }
+    }
+
+    private fun lay(n: Int, tokens: IntArray?, room: Int): Laid {
         val from = start(n); val len = len(n)
         val buf = CharArray(len); Chars.get(text, from, from + len, buf)
         val s = SpannableString(String(buf))
         if (tokens != null) for (i in tokens.indices step 3) if (tokens[i] < minOf(tokens[i + 1], len))
             s.setSpan(ForegroundColorSpan(tokens[i + 2]), tokens[i], minOf(tokens[i + 1], len), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         if (n < index.count() && index.tabs(n) > 0) TabWidth.apply(s, paint, tabSize)
-        val l = StaticLayout.Builder.obtain(s, 0, len, paint, if (wrap) maxOf(1, width - gutter - 2 * PAD) else 1 shl 20)
+        val l = StaticLayout.Builder.obtain(s, 0, len, paint, room)
             .setIncludePad(false).setUseLineSpacingFromFallbacks(false).build()
-        return Laid(l, tokens).also { laid[n] = it }
+        return Laid(l, tokens)
     }
 
     private fun paint(canvas: Canvas, l: Laid, x: Float, y: Float) {
@@ -334,7 +376,7 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
         if (canvas.isHardwareAccelerated) {
             var node = l.node
             if (node == null || !node.hasDisplayList()) {
-                val w = if (wrap) l.layout.width else Math.ceil(l.layout.getLineWidth(0).toDouble()).toInt() + 1
+                val w = if (l.layout.width < WIDE) l.layout.width else Math.ceil(l.layout.getLineWidth(0).toDouble()).toInt() + 1
                 node = RenderNode("line").apply { setPosition(0, 0, w, l.layout.height); clipToBounds = false }
                 l.layout.draw(node.beginRecording()); node.endRecording(); l.node = node
             }
@@ -343,14 +385,19 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
         canvas.translate(-x, -y)
     }
 
-    /** Położenie na ekranie narysowanych linii, od pierwszej widocznej. */
+    /** Narysowane linie i ich położenie na ekranie; zwinięte linie są pominięte. */
+    private var seen = IntArray(64)
     private var tops = LongArray(64)
+    private var drawn = 0
+    private fun shownAt(n: Int) = java.util.Arrays.binarySearch(seen, 0, drawn, n)
 
-    /** Widoczne fragmenty wierszy z tekstem [a]..[b] w liniach [first]..[last]: góra wiersza, lewa i prawa krawędź; [eol] = zaznaczony koniec linii ma szerokość. */
-    private inline fun segments(first: Int, last: Int, a0: Int, b0: Int, x0: Float, eol: Boolean, draw: (Float, Float, Float) -> Unit) {
-        if (b0 < start(first) || a0 > lineEnd(last)) return
-        for (n in maxOf(first, lineOf(a0))..minOf(last, lineOf(b0))) {
-            val a = maxOf(0, a0 - start(n)); val b = minOf(len(n), b0 - start(n)); val y0 = tops[n - first]
+    /** Widoczne fragmenty wierszy z tekstem [a]..[b] na ekranie: góra wiersza, lewa i prawa krawędź; [eol] = zaznaczony koniec linii ma szerokość. */
+    private inline fun segments(a0: Int, b0: Int, x0: Float, eol: Boolean, draw: (Float, Float, Float) -> Unit) {
+        if (drawn == 0 || b0 < start(seen[0]) || a0 > lineEnd(seen[drawn - 1])) return
+        val to = lineOf(b0); var k = shownAt(lineOf(a0)).let { if (it < 0) -it - 1 else it } - 1
+        while (++k < drawn && seen[k] <= to) {
+            val n = seen[k]
+            val a = maxOf(0, a0 - start(n)); val b = minOf(len(n), b0 - start(n)); val y0 = tops[k]
             val tail = if (eol && b0 > lineEnd(n)) cw * 0.6f else 0f
             if (b < a || a == b && b0 > a0 && tail == 0f) continue
             if (long(n)) {
@@ -373,12 +420,12 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
         }
     }
 
-    private fun waves(canvas: Canvas, first: Int, last: Int, x0: Float) {
+    private fun waves(canvas: Canvas, x0: Float) {
         val step = 2 * resources.displayMetrics.density
         pen.strokeWidth = step * 0.65f
         for (m in marks) {
             pen.color = m.color; wave.rewind()
-            segments(first, last, m.start, m.end, x0, false) { top, x1, x2 ->
+            segments(m.start, m.end, x0, false) { top, x1, x2 ->
                 val y = top + ascent + 1.5f * step
                 var x = maxOf(x1, gutter - 2 * step); val end = minOf(maxOf(x2, x1 + 4 * step), width.toFloat())
                 var up = true
@@ -390,38 +437,38 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
     }
 
     /** Pod tekstem: linia kursora i zaznaczenie. */
-    private fun under(canvas: Canvas, first: Int, last: Int, x0: Float) {
+    private fun under(canvas: Canvas, x0: Float) {
         val a = minOf(selectionStart, selectionEnd); val b = maxOf(selectionStart, selectionEnd)
         if (a == b) {
-            val n = lineOf(a)
-            if (n in first..last) {
+            val n = lineOf(a); val k = shownAt(n)
+            if (k >= 0) {
                 fill.color = lineColor
-                val y = tops[n - first]
+                val y = tops[k]
                 canvas.drawRect(0f, maxOf(0L, y).toFloat(), width.toFloat(), minOf(height.toLong(), y + rowsOf(n).toLong() * lh).toFloat(), fill)
             }
             pair?.let { p ->
                 fill.color = bracketColor
-                for (o in p) segments(first, last, o, o + 1, x0, false) { top, x1, x2 -> canvas.drawRect(x1, top, x2, top + lh, fill) }
+                for (o in p) segments(o, o + 1, x0, false) { top, x1, x2 -> canvas.drawRect(x1, top, x2, top + lh, fill) }
             }
         } else {
             fill.color = selectionColor
-            segments(first, last, a, b, x0, true) { y, x1, x2 -> canvas.drawRect(maxOf(x1, gutter.toFloat()), y, minOf(x2, width.toFloat()), y + lh, fill) }
+            segments(a, b, x0, true) { y, x1, x2 -> canvas.drawRect(maxOf(x1, gutter.toFloat()), y, minOf(x2, width.toFloat()), y + lh, fill) }
         }
     }
 
     /** Nad tekstem: podkreślenie słowa, które klawiatura jeszcze składa, i kursor. */
-    private fun over(canvas: Canvas, first: Int, last: Int, x0: Float) {
+    private fun over(canvas: Canvas, x0: Float) {
         val a = BaseInputConnection.getComposingSpanStart(text); val b = BaseInputConnection.getComposingSpanEnd(text)
         val d = resources.displayMetrics.density
         fill.color = caretColor
-        if (a in 0 until b) segments(first, last, a, b, x0, false) { y, x1, x2 -> canvas.drawRect(x1, y + lh - 1.5f * d, x2, y + lh - 0.5f * d, fill) }
+        if (a in 0 until b) segments(a, b, x0, false) { y, x1, x2 -> canvas.drawRect(x1, y + lh - 1.5f * d, x2, y + lh - 0.5f * d, fill) }
         if (!isFocused || !writable || selectionStart != selectionEnd) return
         val at = mirror.takeIf { it in 0..text.length } ?: -1
-        if (lineOf(selectionEnd) !in first..last && (at < 0 || lineOf(at) !in first..last)) return
+        if (shownAt(lineOf(selectionEnd)) < 0 && (at < 0 || shownAt(lineOf(at)) < 0)) return
         val since = android.os.SystemClock.uptimeMillis() - blink
         postInvalidateDelayed(500 - since % 500)
         if (since % 1000 >= 500) return
-        for (o in intArrayOf(selectionEnd, at)) if (o >= 0 && lineOf(o) in first..last) {
+        for (o in intArrayOf(selectionEnd, at)) if (o >= 0 && shownAt(lineOf(o)) >= 0) {
             spot(o, point)
             canvas.drawRect(point[0] - d * 0.75f, point[1], point[0] + d * 0.75f, point[1] + lh, fill)
         }
@@ -431,39 +478,64 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
 
     override fun onDraw(canvas: Canvas) {
         if (height == 0) return
-        rows?.let { r ->   // przewijanie w górę: nowe linie ułożone przed rysowaniem, a ich różnica od oszacowania nie przesuwa tekstu pod palcem
+        if (wrap) rows?.let { r ->   // przewijanie w górę: nowe linie ułożone przed rysowaniem, a ich różnica od oszacowania nie przesuwa tekstu pod palcem
             val n = lineAt(top)
-            if (n < shownFrom && shownFrom - n < KEEP) for (i in n until shownFrom) if (!long(i)) top += r.set(i, laid(i).layout.lineCount).toLong() * lh
+            if (n < shownFrom && shownFrom - n < KEEP) for (i in n until shownFrom) if (!long(i) && folds.over(i) < 0) top += r.set(i, laid(i).layout.lineCount).toLong() * lh
         }
         var n = lineAt(top)
         var y = rowTop(n) - top
         val first = n
         val count = lines()
         val x = (gutter + PAD - left).toFloat()
+        drawn = 0
         while (n < count && y < height) {
-            tops[n - first] = y
-            y += rowsOf(n).toLong() * lh; n++
-            if (n - first == tops.size) tops = tops.copyOf(tops.size * 2)
+            if (drawn == tops.size) { tops = tops.copyOf(drawn * 2); seen = seen.copyOf(drawn * 2) }
+            seen[drawn] = n; tops[drawn++] = y
+            y += rowsOf(n).toLong() * lh; n = folds.after(n)
         }
-        drawnFrom = first; drawnTo = n - 1
-        under(canvas, first, n - 1, x)
+        val last = seen[drawn - 1]
+        val stuck = folds.head
+        folds.stick(first, tops[0] < 0, lineAt(top + lh)); folds.begin()
+        under(canvas, x)
         canvas.save(); canvas.clipRect(gutter, 0, width, height)
         scripts.draw(canvas)
-        for (i in first until n) if (long(i)) grid(canvas, i, x, tops[i - first]) else paint(canvas, laid(i), x, tops[i - first].toFloat())
-        if (marks.isNotEmpty()) waves(canvas, first, n - 1, x)
-        over(canvas, first, n - 1, x)
+        for (k in 0 until drawn) { val i = seen[k]; if (long(i)) grid(canvas, i, x, tops[k]) else paint(canvas, laid(i), x, tops[k].toFloat()) }
+        if (marks.isNotEmpty()) waves(canvas, x)
+        if (!folds.empty()) for (k in 0 until drawn) {
+            val i = seen[k]; val end = at(lineEnd(i))
+            folds.pill(canvas, i, x + end.x, (tops[k] + end.row.toLong() * lh).toFloat()) { close, at -> rowOf(canvas, close, at, (tops[k] + end.row.toLong() * lh).toFloat(), true) }
+        }
+        over(canvas, x)
         canvas.restore()
-        if (numbered) for (i in first until n) {
-            val at = tops[i - first]
+        if (numbered) for (k in 0 until drawn) {
+            val i = seen[k]; val at = tops[k]
             marked[i]?.let { error ->   // całe tło numeru, także przy zawiniętych wierszach
                 fill.color = EditorProblems.color(error) and 0xFFFFFF or 0x66000000
                 canvas.drawRect(0f, at.toFloat(), gutter - 1f, minOf(height.toLong(), at + rowsOf(i).toLong() * lh).toFloat(), fill)
             }
-            if (at > -lh) canvas.drawText((i + 1).toString(), gutter - cw / 2, at.toFloat() + ascent, numbers)
+            if (at > -lh) { number(canvas, i, at.toFloat()); folds.arrow(canvas, i, at.toFloat()) }
         }
+        folds.strip(canvas) { if (numbered) number(canvas, folds.head, 0f); rowOf(canvas, folds.head, (gutter + PAD).toFloat(), 0f, false) }
         thumb()?.let { canvas.drawRect(width - 10f, it[0], width - 2f, it[1], bar) }
         touch.draw(canvas)
-        if (first != shownFrom || n - 1 != shownTo) { shownFrom = first; shownTo = n - 1; colors?.show(first, n - 1) }
+        if (first != shownFrom || last != shownTo || folds.head != stuck) {
+            shownFrom = first; shownTo = last
+            val all = ArrayList<Int>(drawn + 1)
+            if (folds.head in 0 until first) all += folds.head
+            for (k in 0 until drawn) { all += seen[k]; folds.closing(seen[k]).let { if (it >= 0) all += it } }
+            colors?.show(first, last, all.toIntArray())
+        }
+    }
+
+    private fun number(canvas: Canvas, n: Int, y: Float) = canvas.drawText((n + 1).toString(), gutter - folds.room - cw * 0.1f, y + ascent, numbers)
+
+    /** Linia [n] w jednym wierszu w miejscu [x], [y]; [bare] = bez wcięcia. */
+    private fun rowOf(canvas: Canvas, n: Int, x: Float, y: Float, bare: Boolean) {
+        val l = single(n); var i = 0
+        if (bare) while (i < l.layout.text.length && l.layout.text[i].isWhitespace()) i++
+        canvas.save(); canvas.clipRect(x, y, width.toFloat(), y + lh)
+        paint(canvas, l, x - if (bare) l.layout.getPrimaryHorizontal(i) else 0f, y)
+        canvas.restore()
     }
 
     /** Długa linia: tylko widoczne wiersze i kolumny. */
@@ -550,7 +622,9 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
             shownFrom = -1
         }
         if (new > KEEP) laid.clear() else for (i in n until n + new) laid.remove(i)
+        val opened = folds.edited(n, old, new)
         rows?.let { if (old == 1 && new == 1) it.set(n, guess(n)) else it.splice(n, old, new, ::guess) }
+        if (opened) recount()
         for (i in n until n + change.new) widest = maxOf(widest, columns(i))
         val to = from + removed.length; val d = with.length - removed.length
         if (mirror >= 0) mirror = if (to <= mirror) mirror + d else if (from < mirror) -1 else mirror
@@ -663,10 +737,9 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
         return y..y + lh
     }
 
-    private var drawnFrom = 0; private var drawnTo = -1
     fun areas(start: Int, end: Int, use: (Float, Float, Float, Float) -> Unit) {
-        if (drawnTo < drawnFrom || drawnTo >= lines() || end > text.length) return
-        segments(drawnFrom, drawnTo, start, end, (gutter + PAD - left).toFloat(), false) { y, x1, x2 -> use(x1, y, x2, y + lh) }
+        if (drawn == 0 || seen[drawn - 1] >= lines() || end > text.length) return
+        segments(start, end, (gutter + PAD - left).toFloat(), false) { y, x1, x2 -> use(x1, y, x2, y + lh) }
     }
 
     /** Linia → błąd (true) albo ostrzeżenie (false). */
@@ -740,6 +813,7 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
 
     // --- klawiatura i dotyk --------------------------------------------------------------------------------------
 
+    val folds = CodeFolds(this)
     private val touch = CodeTouch(this)
     val keys = CodeKeys(this)
     init { isFocusable = true; isFocusableInTouchMode = true; defaultFocusHighlightEnabled = false; importantForAutofill = IMPORTANT_FOR_AUTOFILL_NO }
@@ -782,7 +856,7 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
     }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (!scripts.tapped(e)) return touch.event(e)
+        if (!folds.tapped(e) && !scripts.tapped(e)) return touch.event(e)
         touch.event(MotionEvent.obtain(e).apply { action = MotionEvent.ACTION_CANCEL })
         return true
     }
@@ -800,6 +874,8 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
         const val LONG = 4_000
         const val LATIN = '\u0250'
         private const val KEEP = 400
+        /** Szerokość układu bez zawijania. */
+        private const val WIDE = 1 shl 20
         private const val PAD = 6
         private const val CLIP = 250_000
         /** Jak daleko szukać pary nawiasu. */

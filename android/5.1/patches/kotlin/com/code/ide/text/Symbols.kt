@@ -151,6 +151,13 @@ object Symbols {
         return hits.values.sortedBy { it.offset }
     }
 
+    /** Czy linia [line] zaczyna funkcję, klasę itp.; w plikach bez nich (znaczniki, dane, style) każdy blok jest tak samo ważny. */
+    fun declares(mode: String?, line: String): Boolean {
+        val rules = rulesFor(mode)
+        return DATA.any { it === rules || it[0] === rules[0] } || find(mode, line).isNotEmpty()
+    }
+    private val DATA = listOf(HTML, XML, CSS, YAML, INI, MARKDOWN, ASCIIDOC, MAKE, DOCKER, SQL)
+
     private fun group(m: java.util.regex.Matcher, g: String): String? = try { m.group(g) } catch (_: IllegalArgumentException) { null }
 
     private fun normKind(k: String): String = when {

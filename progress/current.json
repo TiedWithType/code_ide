@@ -61,5 +61,10 @@
   "desc": "KONIEC 5.1: testy hosta, audyt zmian, porównanie rozmiaru z 5, testowe APK, raport z zadań",
   "done": true,
   "source": "plan 5.1, 2026-12-31"
+ },
+ "step_13": {
+  "desc": "FOLD: zwijanie bloków z wcięć (strzałki przy numerach, „⋯ N”, pamiętane w tabs.dat) i przyklejony nagłówek funkcji albo klasy w jednym wierszu; wykrywanie w text/Blocks.kt, zwinięte linie = 0 wierszy w LineRows",
+  "done": true,
+  "source": "właściciel 2026-12-31, makieta: wariant jeden wiersz"
  }
 }

@@ -21,7 +21,7 @@ object TabsFile {
 
     private const val NAME = "tabs.dat"
     private const val MAGIC = 0x43494454   // „CIDT”
-    private const val VERSION = 1
+    private const val VERSION = 2
     private var warned = false
 
     /** null = brak pliku, inny format albo uszkodzony. */

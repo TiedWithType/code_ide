@@ -1,13 +1,14 @@
 package com.code.ide.text
 
 /**
- * Line table of a text: start offset, length (without `\n`) and number of tabs of each line.
+ * Line table of a text: start offset, length (without `\n`), number of tabs and indent of each line.
  * [edit] re-scans only the lines touched by a change.
  */
 class LineIndex private constructor(text: CharSequence) {
     private var starts = IntArray(0)
     private var lens = IntArray(0)
     private var tabs = IntArray(0)
+    private var indents = IntArray(0)
     private var lineCount = 0
     private var textLen = 0
     // [edit]: początki linii od shiftFrom są jeszcze do przesunięcia o shift – pisanie w jednym miejscu nie rusza reszty tablicy
@@ -21,21 +22,25 @@ class LineIndex private constructor(text: CharSequence) {
         var starts = IntArray(capacity)
         var lens = IntArray(capacity)
         var tabs = IntArray(capacity)
+        var indents = IntArray(capacity)
         var size = 0
         var open = 0
+        var openIndent = BLANK
 
         /** Początek linii po ostatniej dodanej. */
         fun next() = if (size == 0) 0 else starts[size - 1] + lens[size - 1] + 1
 
-        fun add(start: Int, len: Int, tab: Int) {
+        fun add(start: Int, len: Int, tab: Int, indent: Int) {
             if (size == starts.size) {
                 starts = starts.copyOf(maxOf(1, size * 2))
                 lens = lens.copyOf(maxOf(1, size * 2))
                 tabs = tabs.copyOf(maxOf(1, size * 2))
+                indents = indents.copyOf(maxOf(1, size * 2))
             }
             starts[size] = start
             lens[size] = len
             tabs[size] = tab
+            indents[size] = indent
             size++
         }
     }
@@ -44,6 +49,7 @@ class LineIndex private constructor(text: CharSequence) {
         starts = l.starts.copyOf(l.size)
         lens = l.lens.copyOf(l.size)
         tabs = l.tabs.copyOf(l.size)
+        indents = l.indents.copyOf(l.size)
         lineCount = l.size
         textLen = length
     }
@@ -52,16 +58,18 @@ class LineIndex private constructor(text: CharSequence) {
         val n = t.length
         val l = Lines(maxOf(16, minOf(1024, n / 32 + 1)))
         scan(t, 0, n, l)
-        if (l.size == 0 || l.next() < n) l.add(l.next(), n - l.next(), l.open)
+        if (l.size == 0 || l.next() < n) l.add(l.next(), n - l.next(), l.open, l.openIndent)
         finish(l, n)
     }
 
-    /** Pełne linie z [from, to); tabulatory niedomkniętej zostają w [Lines.open]. BUF3: blokami (1 blokada bufora na 8 Ki znaków zamiast na znak). */
+    /** Pełne linie z [from, to); tabulatory i wcięcie niedomkniętej zostają w [Lines.open] i [Lines.openIndent]. BUF3: blokami (1 blokada bufora na 8 Ki znaków zamiast na znak). */
     private fun scan(t: CharSequence, from: Int, to: Int, l: Lines) {
         val block = Chars.blockCopy(t)
         val buf = if (block) CharArray(minOf(8192, maxOf(0, to - from))) else NONE
         var lineStart = from
         var tab = 0
+        var indent = 0
+        var lead = true
         var pos = from
         while (pos < to) {
             val end = if (block) minOf(to, pos + buf.size) else to
@@ -69,14 +77,18 @@ class LineIndex private constructor(text: CharSequence) {
             for (i in pos until end) {
                 val c = if (block) buf[i - pos] else t[i]
                 if (c == '\n') {
-                    l.add(lineStart, i - lineStart, tab)
+                    l.add(lineStart, i - lineStart, tab, if (lead) BLANK else indent)
                     lineStart = i + 1
-                    tab = 0
-                } else if (c == '\t') tab++
+                    tab = 0; indent = 0; lead = true
+                } else {
+                    if (c == '\t') tab++
+                    if (lead) { if (c == ' ') indent++ else if (c == '\t') indent += TAB else lead = false }
+                }
             }
             pos = end
         }
         l.open = tab
+        l.openIndent = if (lead) BLANK else indent
     }
 
     /** Number of lines. */
@@ -86,6 +98,9 @@ class LineIndex private constructor(text: CharSequence) {
 
     /** Tabs in the line. */
     fun tabs(line: Int): Int = tabs[line]
+
+    /** Szerokość wcięcia (tabulator = [TAB]) albo [BLANK], gdy linia ma same białe znaki. */
+    fun indent(line: Int): Int = indents[line]
 
     fun start(line: Int): Int = if (line < shiftFrom) starts[line] else starts[line] + shift
 
@@ -127,6 +142,7 @@ class LineIndex private constructor(text: CharSequence) {
             lens[first] += delta
             tabs[first] += inserted.count { it == '\t' } - removedText.count { it == '\t' }
             textLen += delta
+            indents[first] = lead(newText, start(first), lens[first])
             val next = first + 1
             if (shift == 0) shiftFrom = next
             else if (next > shiftFrom) { for (i in shiftFrom until minOf(next, lineCount)) starts[i] += shift; shiftFrom = next }
@@ -143,7 +159,7 @@ class LineIndex private constructor(text: CharSequence) {
         val l = Lines(16); scan(newText, from, maxOf(from, to), l)
         if (!tail) {
             val at = if (l.size == 0) from else l.next()
-            if (at < newText.length || first == 0 && l.size == 0) l.add(at, newText.length - at, l.open)
+            if (at < newText.length || first == 0 && l.size == 0) l.add(at, newText.length - at, l.open, l.openIndent)
         }
         val count = before - (last + 1 - first) + l.size
         val moved = before - last - 1
@@ -152,14 +168,22 @@ class LineIndex private constructor(text: CharSequence) {
             System.arraycopy(r, last + 1, r, first + l.size, moved); System.arraycopy(new, 0, r, first, l.size)
             return r
         }
-        starts = place(starts, l.starts); lens = place(lens, l.lens); tabs = place(tabs, l.tabs)
+        starts = place(starts, l.starts); lens = place(lens, l.lens); tabs = place(tabs, l.tabs); indents = place(indents, l.indents)
         lineCount = count; textLen = newText.length
         if (delta != 0) { shiftFrom = first + l.size; shift = delta }
         return Change(first, last + 1 - first, l.size)
     }
 
+    private fun lead(t: CharSequence, start: Int, len: Int): Int {
+        val r = Chars.Reader(t); var n = 0
+        for (i in start until start + len) when (r[i]) { ' ' -> n++; '\t' -> n += TAB; else -> return n }
+        return BLANK
+    }
+
     companion object {
         private val NONE = CharArray(0)
+        const val BLANK = -1
+        const val TAB = 4
 
         @JvmStatic
         fun of(text: CharSequence): LineIndex = LineIndex(text)

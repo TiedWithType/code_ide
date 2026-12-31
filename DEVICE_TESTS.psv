@@ -12,3 +12,6 @@
 11|ok|5.1|ekrany|otwierają się: Ustawienia, Miejsce i foldery, Kosz, Aktualizacje, Bloki, Snippety, Szukaj w folderze, Szybkie otwieranie, Pomoc
 12|ok|5.1|ekrany|podgląd Markdown i HTML, uruchomienie skryptu Bunem, szuflada plików, wynik „Szukaj w folderze”
 13|ok|5.1|aktualizacja|TEL: stuknięcie w powiadomienie „zaktualizowano” otwiera aplikację
+14|cl|5.1|zwijanie|strzałka zwija i rozwija, także przy 9 MB; Enter w nagłówku i wyszukiwanie odsłaniają ukryte linie; zwinięcie zostaje po zmianie karty i restarcie
+15|cl|5.1|nagłówek|linia funkcji zostaje u góry (z zawijaniem i bez, z numerami i bez), dotknięcie przenosi do funkcji
+16| |5.1|zwijanie|TEL: strzałki dobrze się trafia palcem, przewijanie dużego pliku z nagłówkiem jest płynne

@@ -27,6 +27,7 @@ object EditorDocs {
         d.setSelection(a.textEditor.selectionStart, a.textEditor.selectionEnd)
         val (x, y) = a.textEditor.scrollState()
         d.setScrollPosition(x, y)
+        d.folds = a.textEditor.folds.starts()
     }
 
     @JvmStatic fun undoRedo(a: CodeActivity): Unit = synchronized(a) {

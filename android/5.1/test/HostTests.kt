@@ -1457,11 +1457,11 @@ fun tabsFile() {
     val utf8 = com.code.ide.text.Encoding.utf8()
     val d = com.code.ide.document.Document(file, com.code.ide.text.Encoding("UnicodeLittleUnmarked", "UTF-16LE", com.code.ide.text.Encoding.BOM.UTF_16_LE))
     d.setText("a\u0000😀" + "ż".repeat(50_000) + "\uD83D")   // połówka pary surogatów i tekst dłuższy niż jeden kawałek
-    d.replace(0, 1, "bcd"); d.textChanged(0, "", "x"); d.undo(); d.setSelection(2, 5); d.setScrollPosition(7, 90)
+    d.replace(0, 1, "bcd"); d.textChanged(0, "", "x"); d.undo(); d.setSelection(2, 5); d.setScrollPosition(7, 90); d.folds = intArrayOf(3, 8)
     val empty = com.code.ide.document.Document(null, utf8)
     T.write(f, listOf(d, empty), 1)
     fun all(x: com.code.ide.document.Document) = listOf(x.getText(), x.getPath(), x.getFile()?.localPath, x.getFile()?.isDownloaded, x.getFile()?.fileSystem?.getUID(), x.getHumanEncoding(), x.changed(),
-        x.getSelectionStart(), x.getSelectionEnd(), x.getScrollPositionX(), x.getScrollPositionY(), x.canUndo(), x.canRedo())
+        x.getSelectionStart(), x.getSelectionEnd(), x.getScrollPositionX(), x.getScrollPositionY(), x.folds.toList(), x.canUndo(), x.canRedo())
     val back = T.read(f) { fs.takeIf { _ -> it == "LOCAL" } }!!
     eq("tabs.dat: karty i bieżąca karta", back.list.map(::all) to back.current, listOf(d, empty).map(::all) to 1)
     val x = back.list[0]
@@ -1957,6 +1957,54 @@ fun customFonts() {
 }
 
 /** CODEVIEW: przyrostowy indeks w miejscu, wiersze zawijania i kolory w tle = policzone od nowa, po losowych zmianach i przewijaniu. */
+/** Bloki z wcięć, przyklejony nagłówek i zwinięte zakresy. */
+fun folds(rnd: java.util.Random) {
+    fun blocks(t: String) = com.code.ide.text.LineIndex.of(t).let { com.code.ide.text.Blocks(t, it) to it.count() }
+    fun ends(t: String) = blocks(t).let { (b, n) -> (0 until n).mapNotNull { l -> b.end(l)?.let { "$l-${it.line}${if (it.closing) "!" else ""}" } }.joinToString(" ") }
+    val js = "class A {\n  f(x) {\n    if (x) {\n      a();\n    } else {\n\n      b();\n    }\n  }\n\n  g() {\n    return `\nz lewej\n    `;\n  }\n}\nconst o = {\n  a: [\n    1,\n  ],\n};\nend();"
+    eq("Blocks: klamry, else i napis przy lewej krawędzi", ends(js), "0-15! 1-8! 2-3 4-7! 10-14! 12-15! 16-20! 17-19!")
+    eq("Blocks: Python", ends("def f():\n    if a:\n        b\n\n    c\n\n\ndef g():\n    pass"), "0-4 1-2 7-8")
+    eq("Blocks: HTML", ends("<div>\n\t<p>\n\t\ta\n\t</p>\n\t<br>\n</div>\n<p>"), "0-5! 1-3!")
+    eq("Blocks: nawias w osobnej linii, #if", ends("int f()\n{\n  a;\n#if X\n  b;\n#endif\n}\nint x;"), "1-6! 3-4")
+    eq("Blocks: Ruby i shell", ends("def a\n  b\nend\nif x; then\n  y\nfi\nz"), "0-2! 3-5!")
+    eq("Blocks: bez zamknięcia, klamra na końcu linii, bez bloku", listOf("f(\n  a\nb\n", "f {\n  a }\ng\n}", "a {}", "").map(::ends), listOf("0-1", "0-1", "", ""))
+    fun heads(mode: String, t: String) = blocks(t).let { (b, n) -> (0 until n).map { l -> b.around(l) { com.code.ide.text.Symbols.declares(mode, b.raw(it, 300)) } }.joinToString(" ") }
+    eq("Blocks.around: funkcja przed if, potem klasa, poza nimi najbliższy blok", heads("javascript", js), "-1 0 1 1 1 1 1 1 1 0 0 10 10 10 10 0 -1 16 17 17 16 -1")
+    eq("Blocks.around: nazwa nad nawiasem", heads("c", "int f()\n{\n  a;\n}\nx;"), "-1 -1 0 0 -1")
+    eq("Blocks.around: komentarz nie jest nagłówkiem", heads("javascript", "/**\n * a\n */\nif (x) {\n  /*\n    b\n  */\n}"), "-1 -1 -1 -1 3 3 3 3")
+    eq("Blocks.around: dane – najbliższy blok", heads("json", "{\n  \"a\": {\n    \"b\": 1\n  }\n}"), "-1 0 1 1 0")
+    var bad = ""
+    repeat(300) { round ->
+        val f = com.code.ide.editor.Folds(); var n = 40; val kept = java.util.TreeMap<Int, Int>()
+        fun check(what: String) {
+            val hidden = BooleanArray(n); for ((a, b) in kept) for (i in a + 1..b) hidden[i] = true
+            val rows = com.code.ide.editor.LineRows(n) { 1 }; for (r in f.ranges()) rows.fill(r) { 0 }
+            val seen = (0 until n).filter { !hidden[it] }
+            val ok = (0 until n).all { (f.over(it) >= 0) == hidden[it] } && generateSequence(0) { f.after(it) }.takeWhile { it < n }.toList() == seen &&
+                rows.total() == seen.size.toLong() && seen.indices.all { rows.lineAt(it.toLong()) == seen[it] && rows.before(seen[it]) == it.toLong() }
+            if (!ok && bad.isEmpty()) bad = "runda $round: $what"
+        }
+        fun nest(a: Int, b: Int) { if (b - a < 2) return; val s = a + rnd.nextInt(b - a - 1); val e = s + 1 + rnd.nextInt(b - s - 1); if (rnd.nextInt(4) > 0) { f.add(s, e); kept[s] = e }; nest(s + 1, e + 1); nest(e + 1, b) }
+        nest(0, n); check("zwinięte")
+        repeat(5) {
+            val at = rnd.nextInt(n); val old = 1 + rnd.nextInt(minOf(3, n - at)); val new = 1 + rnd.nextInt(3)
+            f.edited(at, old, new); val was = kept.toList(); kept.clear()
+            for ((a, b) in was) if (at + old <= a) kept[a + new - old] = b + new - old else if (at > b || at == a && old == 1 && new == 1) kept[a] = b
+            n += new - old; check("zmiana $at-$old+$new")
+        }
+    }
+    eq("Folds: po zmianach jak policzone od nowa", bad, "")
+    // 10 MB: jedna zagnieżdżona struktura, ekran na końcu – najgorszy przypadek przyklejonego nagłówka
+    val big = StringBuilder("[\n"); var k = 0
+    while (big.length < 10_000_000) big.append("  {\n    \"id\": ").append(k++).append(",\n    \"tags\": [\n      1\n    ]\n  },\n")
+    big.append("  0\n]")
+    val t0 = System.nanoTime(); val i = com.code.ide.text.LineIndex.of(big); val t1 = System.nanoTime()
+    var top = -1; repeat(5) { top = com.code.ide.text.Blocks(big, i).around(i.count() - 2) { false } }
+    val head = (System.nanoTime() - t1) / 5_000_000
+    println("   zwijanie, 10 MB, ${i.count()} linii: indeks ${(t1 - t0) / 1_000_000} ms, nagłówek $head ms")
+    check("Blocks: 10 MB szybko ($head ms)", top == 0 && head < 200)
+}
+
 fun codeView() {
     val S = com.code.ide.syntax.ParserRule.MATCH_TYPE_RULE
     val main = com.code.ide.syntax.ParserRuleSet("t", "MAIN")
@@ -1966,7 +2014,7 @@ fun codeView() {
     val rnd = java.util.Random(11)
     val parts = listOf("a", "b ", "/*", "*/", "\"", "x\"y", "\n", "\n", "\t", "\n\n")
     fun some(n: Int) = (0 until rnd.nextInt(n)).joinToString("") { parts[rnd.nextInt(parts.size)] }
-    fun dump(i: com.code.ide.text.LineIndex) = (0 until i.count()).joinToString { "${i.start(it)}/${i.length(it)}/${i.tabs(it)}" } + " " + i.textLength()
+    fun dump(i: com.code.ide.text.LineIndex) = (0 until i.count()).joinToString { "${i.start(it)}/${i.length(it)}/${i.tabs(it)}/${i.indent(it)}" } + " " + i.textLength()
     fun painter(t: CharSequence, i: com.code.ide.text.LineIndex) = com.code.ide.editor.LineColors(marker, t, i, { if (it == 0) null else it }) { _, _ -> }
     var index = ""; var colors = ""; var rows = ""
     repeat(40) { round ->
@@ -1984,16 +2032,19 @@ fun codeView() {
             r.splice(change.line, change.old, change.new) { 1 + i.length(it) / 3 }
             val all = (0 until i.count()).flatMap { n -> List(1 + i.length(n) / 3) { n } }
             if (had - change.old + change.new != i.count() || r.total() != all.size.toLong() || all.indices.any { r.lineAt(it.toLong()) != all[it] }) rows = "runda $round krok $step"
-            val a = rnd.nextInt(i.count()); val b = minOf(i.count() - 1, a + rnd.nextInt(12)); c.show(a, b)
+            val a = rnd.nextInt(i.count()); val b = minOf(i.count() - 1, a + rnd.nextInt(12))
+            val shown = (a..b).filter { it == b || rnd.nextInt(4) > 0 }.let { if (a > 0 && rnd.nextBoolean()) listOf(rnd.nextInt(a)) + it else it }   // zwinięte linie i przyklejony nagłówek
+            c.show(a, b, shown.toIntArray())
             if (rnd.nextInt(3) == 0) { c.step(); continue }   // zmiana w trakcie liczenia
             var guard = 0; while (c.step()) check(guard++ < 1000)
             val full = painter(sb.toString(), ref); full.show(0, ref.count() - 1); while (full.step()) {}
-            for (n in a..b) if (!c.tokens(n).contentEquals(full.tokens(n))) { colors = "runda $round krok $step linia $n: ${c.tokens(n)?.toList()} zamiast ${full.tokens(n)?.toList()}"; return@repeat }
+            for (n in shown) if (!c.tokens(n).contentEquals(full.tokens(n))) { colors = "runda $round krok $step linia $n: ${c.tokens(n)?.toList()} zamiast ${full.tokens(n)?.toList()}"; return@repeat }
         }
     }
     eq("CODEVIEW: LineIndex.edit = zbudowany od nowa", index, "")
     eq("CODEVIEW: LineRows.splice = policzone od nowa", rows, "")
     eq("CODEVIEW: kolory przyrostowe = policzone od nowa", colors, "")
+    folds(rnd)
     // pusta ostatnia linia nie ma wpisu w indeksie: pisanie w niej nie zmienia zakresu na ekranie, więc [show] nie jest wołane drugi raz
     for (before in listOf("", "a\n", "a\n\n")) {
         val sb = StringBuilder(before); val i = com.code.ide.text.LineIndex.of(sb); val c = painter(sb, i)
@@ -2041,7 +2092,7 @@ fun bufferCore() {
     eq("LineIndex: tabulatory po edycji", tabbed.also { it.edit("\ta\nb\t\n\tc", 3, "\t\tb", "b\t\n\tc") }.let { i -> (0 until i.count()).map { i.tabs(it) } }, listOf(1, 1, 1))
     // krótki tekst: granice linii, koniec pliku, pusty plik; po każdej zmianie wszystkie linie
     val tiny = StringBuilder(); var ti = com.code.ide.text.LineIndex.of(""); var bad = ""
-    fun dump(i: com.code.ide.text.LineIndex) = (0 until i.count()).joinToString { "${i.start(it)}/${i.length(it)}/${i.tabs(it)}" } + " " + i.textLength()
+    fun dump(i: com.code.ide.text.LineIndex) = (0 until i.count()).joinToString { "${i.start(it)}/${i.length(it)}/${i.tabs(it)}/${i.indent(it)}" } + " " + i.textLength()
     for (step in 0 until 5000) {
         val at = rnd.nextInt(tiny.length + 1); val cut = if (rnd.nextInt(3) == 0) rnd.nextInt(minOf(12, tiny.length - at + 1)) else 0
         val ins = buildString { repeat(rnd.nextInt(4)) { append("x\n\ty"[rnd.nextInt(4)]) } }

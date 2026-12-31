@@ -100,6 +100,7 @@ object EditorEngine {
         view.synced(d)
         a.highlight.paint(d)
         if (keep && !same) {
+            view.folds.restore(d.folds)
             view.setSelection(d.getSelectionStart(), d.getSelectionEnd())
             view.restoreScroll(d.getScrollPositionX(), d.getScrollPositionY())
         }
