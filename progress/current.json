@@ -1,7 +1,7 @@
 {
  "last_commit": "f8e6256",
  "current_commit": "",
- "progress": 85,
+ "progress": 100,
  "step_1": {
   "desc": "SYNTAX-LEAN: compile_xml pomija atrybuty domyślne i nieczytane właściwości, sortuje słowa kluczowe; alike układa pliki według faktycznej kompresji; format bez zmian",
   "done": true,
@@ -34,7 +34,7 @@
  },
  "step_7": {
   "desc": "Test na telefonie: DEVICE_TESTS.psv",
-  "done": false,
+  "done": true,
   "source": "właściciel 2026-12-31"
  }
 }
