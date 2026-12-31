@@ -192,7 +192,7 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
         touch.scrolled(); invalidate()
     }
 
-    private fun gutterWidth() = if (!numbered) 0 else ((lines().toString().length.coerceAtLeast(2) * 0.8f + 0.7f) * cw).toInt() + folds.room
+    private fun gutterWidth() = if (!numbered) 0 else ((lines().toString().length.coerceAtLeast(2) + 1) * cw).toInt()
 
     /** Linie na ekranie: po końcowym znaku nowej linii jest jeszcze pusta, której indeks nie ma. */
     fun lines() = index.count() + if (text.isNotEmpty() && index.start(index.count() - 1) + index.length(index.count() - 1) < text.length) 1 else 0
@@ -257,6 +257,8 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
 
     val rowHeight: Int get() = lh
     val gutterEnd: Int get() = gutter
+    /** Szerokość znaku. */
+    val cell: Float get() = cw
     fun left() = left
     fun page() = maxOf(1, height / lh - 1)
     fun lineEnd(n: Int) = start(n) + len(n)
@@ -513,7 +515,7 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
                 fill.color = EditorProblems.color(error) and 0xFFFFFF or 0x66000000
                 canvas.drawRect(0f, at.toFloat(), gutter - 1f, minOf(height.toLong(), at + rowsOf(i).toLong() * lh).toFloat(), fill)
             }
-            if (at > -lh) { number(canvas, i, at.toFloat()); folds.arrow(canvas, i, at.toFloat()) }
+            if (at > -lh && !folds.arrow(canvas, i, at.toFloat())) number(canvas, i, at.toFloat())
         }
         folds.strip(canvas) { if (numbered) number(canvas, folds.head, 0f); rowOf(canvas, folds.head, (gutter + PAD).toFloat(), 0f, false) }
         thumb()?.let { canvas.drawRect(width - 10f, it[0], width - 2f, it[1], bar) }
@@ -527,7 +529,7 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
         }
     }
 
-    private fun number(canvas: Canvas, n: Int, y: Float) = canvas.drawText((n + 1).toString(), gutter - folds.room - cw * 0.1f, y + ascent, numbers)
+    private fun number(canvas: Canvas, n: Int, y: Float) = canvas.drawText((n + 1).toString(), gutter - cw / 2, y + ascent, numbers)
 
     /** Linia [n] w jednym wierszu w miejscu [x], [y]; [bare] = bez wcięcia. */
     private fun rowOf(canvas: Canvas, n: Int, x: Float, y: Float, bare: Boolean) {

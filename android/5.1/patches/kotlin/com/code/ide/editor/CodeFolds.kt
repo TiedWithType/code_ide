@@ -1,18 +1,20 @@
 package com.code.ide.editor
 
+import android.animation.ValueAnimator
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Shader
 import android.graphics.drawable.ColorDrawable
+import android.os.SystemClock
 import android.text.TextPaint
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import com.code.ide.text.Blocks
 import com.code.ide.text.Symbols
 
-/** CODEVIEW: zwijanie bloków (strzałki przy numerach, „⋯ N” za nagłówkiem zwiniętego) i przyklejony nagłówek funkcji albo klasy, której początek jest nad ekranem. */
+/** CODEVIEW: zwijanie bloków (strzałka zamiast numeru, „⋯ N” za nagłówkiem zwiniętego) i przyklejony nagłówek funkcji albo klasy, której początek jest nad ekranem. */
 class CodeFolds(private val v: CodeView) {
     private val list = Folds()
     private var blocks: Blocks? = null
@@ -21,11 +23,9 @@ class CodeFolds(private val v: CodeView) {
     private val small = TextPaint(Paint.ANTI_ALIAS_FLAG)
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val shade = Paint()
-    private val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.6f * density; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
+    private val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
     private val arrow = Path()
 
-    /** Miejsce na strzałkę między numerem a kodem. */
-    val room = (18 * density).toInt()
     /** Linia przyklejona u góry albo -1. */
     var head = -1; private set
 
@@ -55,6 +55,7 @@ class CodeFolds(private val v: CodeView) {
             list.add(n, end.line)
             if (v.lineOf(v.selectionStart) in n + 1..end.line || v.lineOf(v.selectionEnd) in n + 1..end.line) v.lineEnd(n).let { v.select(it, it, false) }
         }
+        if (ValueAnimator.areAnimatorsEnabled()) { turned = n; since = SystemClock.uptimeMillis() }
         v.folded()
     }
 
@@ -73,17 +74,25 @@ class CodeFolds(private val v: CodeView) {
         return 0xFF shl 24 or mix(16) or mix(8) or mix(0)
     }
 
-    /** Strzałka linii [n], której góra jest w [y]. */
-    fun arrow(canvas: Canvas, n: Int, y: Float) {
+    /** Strzałka zamiast numeru linii [n], której góra jest w [y], wielkości cyfry; false = linia nie zaczyna bloku. */
+    fun arrow(canvas: Canvas, n: Int, y: Float): Boolean {
         val shut = list.last(n) >= 0
-        if (!shut && !blocks().starts(n)) return
-        val x = v.gutterEnd - room / 2f; val cy = y + v.rowHeight / 2f; val s = 4 * density
-        arrow.rewind()
-        if (shut) { arrow.moveTo(x - s / 2, cy - s); arrow.lineTo(x + s / 2, cy); arrow.lineTo(x - s / 2, cy + s) }
-        else { arrow.moveTo(x - s, cy - s / 2); arrow.lineTo(x, cy + s / 2); arrow.lineTo(x + s, cy - s / 2) }
-        pen.color = v.paint.color and 0xFFFFFF or if (shut) 0xE0000000.toInt() else 0x90000000.toInt()
-        canvas.drawPath(arrow, pen)
+        if (!shut && !blocks().starts(n)) return false
+        val s = v.cell * 0.45f
+        var turn = if (shut) 1f else 0f   // 0 = w dół, 1 = w prawo
+        if (n == turned) {
+            val left = 1 - (SystemClock.uptimeMillis() - since) / TURN
+            if (left > 0) { turn += (if (shut) -1 else 1) * left * left; v.postInvalidateOnAnimation() } else turned = -1
+        }
+        arrow.rewind(); arrow.moveTo(-s, -s / 2); arrow.lineTo(0f, s / 2); arrow.lineTo(s, -s / 2)
+        pen.strokeWidth = v.cell * 0.16f; pen.color = v.paint.color and 0xFFFFFF or if (shut) 0xFF000000.toInt() else 0xB0000000.toInt()
+        canvas.save(); canvas.translate(v.gutterEnd - v.cell - pen.strokeWidth / 2, y + v.rowHeight / 2f); canvas.rotate(-90 * turn)
+        canvas.drawPath(arrow, pen); canvas.restore()
+        return true
     }
+    /** Linia, której strzałka się obraca, i od kiedy. */
+    private var turned = -1
+    private var since = 0L
 
     /** Znaczniki na ekranie: linia, lewa, góra, prawa. */
     private val pills = ArrayList<FloatArray>()
@@ -131,7 +140,7 @@ class CodeFolds(private val v: CodeView) {
     private fun at(e: MotionEvent): (() -> Unit)? {
         if (head >= 0 && e.y < v.rowHeight && (e.x < v.width - 24 * density || v.thumb() == null)) { val n = head; return { open(n); v.scrollToLine(n, above(n) >= 0) } }
         for (p in pills) if (e.y >= p[2] && e.y < p[2] + v.rowHeight && e.x >= p[1] - 6 * density && e.x <= p[3] + 6 * density) return { toggle(p[0].toInt()) }
-        if (!v.numbered || e.x > v.gutterEnd + 2 * density || e.x < v.gutterEnd - room - 12 * density) return null
+        if (!v.numbered || e.x > v.gutterEnd + 2 * density) return null
         // wiersz jest niski: liczy się też strzałka pół wiersza wyżej albo niżej
         for (d in floatArrayOf(0f, -0.5f, 0.5f)) { val n = v.lineAt(e.y + d * v.rowHeight); if (n >= 0 && (list.last(n) >= 0 || blocks().starts(n))) return { toggle(n) } }
         return null
@@ -149,4 +158,9 @@ class CodeFolds(private val v: CodeView) {
     }
     /** Trwa dotknięcie strzałki albo nagłówka: bez zaznaczania słowa po przytrzymaniu. */
     fun held() = hold != null
+
+    private companion object {
+        /** Czas obrotu strzałki w ms. */
+        const val TURN = 180f
+    }
 }
