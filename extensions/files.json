@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798812453,
+ "serial": 1798827810,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -32,14 +32,14 @@
   {
    "name": "Emmet",
    "author": "Code IDE",
-   "version": "5.2",
+   "version": "5.4",
    "description": "The Emmet engine: expands abbreviations such as ul>li*3 in HTML, XML, JSX and stylesheets, wraps a selection and suggests abbreviations",
    "types": [
     "parts"
    ],
    "path": "app/emmet",
-   "pack": "040811f5264df116e1500a04411ba9cc9862b6edf319924315d960dc0daf2d77",
-   "size": 31381
+   "pack": "c694327b304a135e02458255063940674f1349356242da3f671848600b358f26",
+   "size": 31896
   },
   {
    "name": "Emmet Snippets",
@@ -92,8 +92,8 @@
     "parts"
    ],
    "path": "app/help",
-   "pack": "e31a459f3a9f143641f61a0f8f96f73e718ddf0d9378e3a043b20891073edbaf",
-   "size": 23668
+   "pack": "f52efc8e38744bb31294847d29bef53d870412be5237f6f4cd984254d66e3b55",
+   "size": 23837
   },
   {
    "name": "Nerd Fonts Pack",
