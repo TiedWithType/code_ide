@@ -24,7 +24,7 @@ object RunAction {
     private fun script(a: CodeActivity, d: Document) = ToolsEngine.language(d, a) in ToolsEngine.SCRIPTS
     private fun page(a: CodeActivity, d: Document) = (d.getPath() == null || d.getExtension().equals("html", true)) && ContentPreview.kind(d, a) == ContentPreview.Kind.HTML
 
-    private fun tool(a: CodeActivity) = ToolsEngine.all(a).firstOrNull { it.tool.program != null }
+    private fun tool(a: CodeActivity) = ToolsEngine.all(a).firstOrNull { it.engine }
 
     fun suits(a: CodeActivity, d: Document?) = d != null && (packageJson(d) || script(a, d) || page(a, d))
 

@@ -237,7 +237,7 @@ How the app checks a repository, branches and other addresses, limits: [extensio
 #### 5.5 “Hot Metal”
 - **Terminal in a tab** – the terminal opens next to your files instead of in a separate screen, so you can switch between the code and its output. A green dot on the tab shows that a command is running.
 - **Open terminal** in **More** – opens it in the project folder of the current file, without running anything.
-- **Commands by Bun** – simple commands such as `cp`, `mkdir`, `rm` or `cat a | grep b` now run in the shell built into Bun. Loops, functions and other syntax it does not know still go to the Android shell, without any setting.
+- **Bash syntax** – with the updated Bun extension the terminal runs commands in `brush`, a bash-compatible shell written in Rust, the same on every phone. Without it the Android shell works as before.
 - **`cd` stays in the project** – it does not go above the project folder; `cd` alone goes back to it.
 - **Closing ends the work** – closing the tab stops the running command after a question, and closing the app stops it too. Going to the home screen does not: the notification stays.
 
@@ -660,7 +660,7 @@ Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extension
 #### 5.5 „Hot Metal”
 - **Terminal w karcie** – terminal otwiera się obok plików zamiast na osobnym ekranie, więc przełączasz się między kodem a wynikiem. Zielona kropka na karcie oznacza, że polecenie działa.
 - **„Otwórz terminal”** w **Więcej** – otwiera go w folderze projektu bieżącego pliku, bez uruchamiania czegokolwiek.
-- **Polecenia przez Buna** – proste polecenia, na przykład `cp`, `mkdir`, `rm` czy `cat a | grep b`, wykonuje powłoka wbudowana w Buna. Pętle, funkcje i inna składnia, której ona nie zna, trafiają jak dotąd do powłoki Androida, bez żadnego ustawienia.
+- **Składnia basha** – po aktualizacji rozszerzenia Bun polecenia terminala wykonuje `brush`, powłoka zgodna z bashem napisana w Ruście, taka sama na każdym telefonie. Bez niej działa jak dotąd powłoka Androida.
 - **`cd` zostaje w projekcie** – nie wychodzi ponad folder projektu, a samo `cd` do niego wraca.
 - **Zamknięcie kończy pracę** – zamknięcie karty zatrzymuje działające polecenie po pytaniu, a zamknięcie aplikacji od razu. Przejście na ekran główny niczego nie przerywa: zostaje powiadomienie.
 

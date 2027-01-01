@@ -19,5 +19,6 @@
 18|ok|5.5|ui|TEL: krótkie polecenie (`ls`) nie miga kropką ani ■
 19|ok|5.5|bun|TEL: w folderze z package.json ▶ pokazuje `bun test`, `bun install` i skrypty
 20|cl|5.5|bun|terminal: `cd ..` ponad projekt i `cd /` dają komunikat i zostają w folderze; `cd src`, `cd ..`, samo `cd` działają
-21|cl|5.5|bun|terminal: `echo a | cat`, `mkdir -p x && touch x/a`, `rm -rf x` (powłoka Buna) i `for i in 1 2; do echo $i; done` (`sh`) działają; błędne polecenie pokazuje kod
-22|n|5.5|bun|TEL: proste polecenie w powłoce Buna kończy się bez odczuwalnego opóźnienia, ■ zatrzymuje `sleep 30`
+21|cl|5.5|bun|terminal z `brush` (próba x64 wbudowana w APK): pętle, funkcje, `$(( ))`, kody błędów, wejście programu, `bun`, ■ przy `sleep 30`, folder po `cd`
+22|n|5.5|bun|TEL: aktualizacja rozszerzenia Bun pobiera też `brush`; `echo $BASH_VERSION` w terminalu pokazuje 5.2
+23|n|5.5|bun|TEL: po wyłączeniu powłoki w Ustawienia → Narzędzia terminal działa dalej w `sh`

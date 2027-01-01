@@ -145,7 +145,7 @@ object Programs {
         Ui.main.post { if (job === j) j.changed(j) }
     }
 
-    /** Ostatni sprawdzian procesora i systemu: `--version` musi podać wersję z manifestu; dopiero wtedy plik dostaje swoją nazwę. */
+    /** Ostatni sprawdzian procesora i systemu: `--version` musi podać (samą albo po nazwie) wersję z manifestu; dopiero wtedy plik dostaje swoją nazwę. */
     private fun test(c: Context, p: Program, j: Job) {
         val part = part(c, p)
         val new = File(root(c), dir(p) + NEW)
@@ -153,7 +153,7 @@ object Programs {
             try { unpack(part, new, p.unpacked) { j.cancelled } } catch (e: ZipException) { part.delete(); throw Failure("program_checksum") }
             val r = Bun.run(c, new, listOf("--version"), root(c), 30000, scripts = j.scripts)
             if (j.cancelled) throw IOException("cancelled")
-            if (r.code != 0 || r.output.trim() != p.version) { part.delete(); throw Failure("program_start", r.code) }
+            if (r.code != 0 || p.version !in r.output.trim().split(' ')) { part.delete(); throw Failure("program_start", r.code) }
             val file = file(c, p)
             file.parentFile!!.mkdirs()
             if (!new.renameTo(file)) throw IOException("rename")

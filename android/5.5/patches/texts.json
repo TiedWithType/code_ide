@@ -838,6 +838,7 @@
  "tool_scripts": ["Runs scripts", "Uruchamia skrypty"],
  "tool_scripts_note": ["They only see the text of the file. No internet and no access to other files.", "Widzą tylko tekst pliku. Bez internetu i bez dostępu do innych plików."],
  "tool_scripts_project": ["They only see the text of the file and the project settings in %1$s. No internet and no access to other files.", "Widzą tylko tekst pliku i ustawienia projektu z %1$s. Bez internetu i bez dostępu do innych plików."],
+ "tool_shell": ["Terminal commands, bash syntax", "Polecenia terminala, składnia basha"],
  "tool_timeout": ["%1$s did not finish in time.", "%1$s nie skończył w wyznaczonym czasie."],
  "tool_too_large": ["%1$s works with files up to %2$d KB.", "%1$s obsługuje pliki do %2$d KB."],
  "tool_waiting": ["Off until you allow its scripts", "Wyłączone, dopóki nie zezwolisz na skrypty"],

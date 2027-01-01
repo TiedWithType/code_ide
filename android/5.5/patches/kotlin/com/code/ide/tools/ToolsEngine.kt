@@ -32,9 +32,16 @@ object ToolsEngine {
         /** Nazwa workera: po zmianie plików albo ponownej instalacji – inna. */
         val key get() = extension.id + "/" + tool.name + "/" + extension.content.hashes[tool.name]
         /** Najdłuższy tekst do sformatowania. */
+        /** Bun: sprawdza, formatuje i uruchamia kod. */
+        val engine get() = tool.program != null && tool.check.isNotEmpty()
+        /** Program bez składni: powłoka terminala. */
+        val shell get() = tool.program != null && tool.check.isEmpty()
         val formatLimit get() = if (tool.program != null) MAX_PROGRAM_TEXT else MAX_TEXT
         fun value(s: ExtensionTool.Setting): Any = s.valid(extension.tool(tool.name).values[s.key])
     }
+
+    /** Powłoka terminala z włączonego rozszerzenia; null = systemowa `sh`. */
+    fun shell(c: Context): File? = all(c).firstOrNull { it.shell && it.runs }?.let { Programs.file(c, it.tool.program!!) }
 
     /** Bez narzędzi, których programu albo jego skryptów brakuje: instalację dokańcza się na stronie rozszerzenia. */
     fun all(c: Context): List<Tool> = ExtensionsEngine.active(c).flatMap { e -> e.manifest.tools.values.filter { it.program == null || e.complete && Programs.ready(c, it.program) }.map { Tool(e, it) } }

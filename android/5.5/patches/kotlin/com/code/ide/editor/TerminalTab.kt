@@ -35,6 +35,7 @@ import com.code.ide.theme.ThemeEngine
 import com.code.ide.tools.BunRun
 import com.code.ide.tools.RunService
 import com.code.ide.tools.Terminal
+import com.code.ide.tools.ToolsEngine
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.BackHook
 import com.code.ide.ui.Dialogs
@@ -286,7 +287,7 @@ class TerminalTab(private val a: CodeActivity) {
         Notice.drop(GROUP)
         RunService.clear(a)
         val app = a.applicationContext
-        terminal.last = BunRun.start(app, program, line, dir, terminal.home, terminal.output) { r ->
+        terminal.last = BunRun.start(app, program, ToolsEngine.shell(app), line, dir, terminal.home, terminal.output) { r ->
             Ui.main.post {
                 if (BunRun.current !== r) return@post
                 RunService.stop(app)

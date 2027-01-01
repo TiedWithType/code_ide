@@ -168,53 +168,6 @@ class Terminal(/** folder roboczy: `~`, `cd` bez argumentu i początek pracy */ 
 
         private val CD = Regex("cd(\\s.*)?")
 
-        /** Słowa, od których zaczyna się polecenie dla systemowej `sh`: składnia nieznana powłoce Buna, `ls` (w Bunie bez sortowania) i sam Bun (drugi proces tylko zajmowałby pamięć). */
-        private val SYSTEM = ("for while until do done case esac select function if then elif else fi time { } ! [ [[ test . source eval exec command type trap set unset shift " +
-            "return break continue local read wait jobs fg bg alias unalias readonly typeset let ulimit umask cd ls bun bunx node").split(' ').toSet()
-
-        /** Czy polecenie [line] rozumie powłoka Buna (`bun exec`); reszta działa w systemowej `sh`. */
-        fun bun(line: String): Boolean {
-            var i = 0
-            var depth = 0   // $( )
-            var double = false
-            var first = true   // miejsce na nazwę polecenia
-            fun next(n: Int = 1) = line.getOrNull(i + n)
-            while (i < line.length) {
-                val c = line[i]
-                when {
-                    c == '\\' -> { if (next() == null) return false; i++; first = false }
-                    c == '"' -> { double = !double; first = false }
-                    c == '$' -> if (next() == '(') { if (double || next(2) == '(') return false; depth++; first = true; i++ }
-                        else { if (next()?.let { it.isLetter() || it == '_' } != true) return false; first = false }
-                    c == '`' -> return false
-                    double -> {}
-                    c == '\'' -> { i = line.indexOf('\'', i + 1); if (i < 0) return false; first = false }
-                    c == '(' || c == '<' && next() == '<' -> return false
-                    c == ')' -> { if (--depth < 0) return false; first = false }
-                    c == ';' -> { if (next() == ';') return false; first = true }
-                    c == '|' -> { if (next() == '|') i++; first = true }
-                    c == '&' -> { if (next() != '&') return false; i++; first = true }
-                    c == '>' && next() == '&' -> {   // tylko `2>&1` na końcu polecenia i bez zapisu do pliku
-                        if (line.count { it == '>' } > 1 || line.getOrNull(i - 1) != '2' || next(2) != '1' || line.substring(i + 3).trimStart().let { it.isNotEmpty() && it[0] !in "|;&)" }) return false
-                        i += 2
-                    }
-                    c.isWhitespace() || c in "<>" -> {}
-                    c == '#' -> return false
-                    else -> {
-                        val from = i
-                        while (i < line.length && !line[i].isWhitespace() && line[i] !in "\\\"'$`()<>;|&") i++
-                        val word = line.substring(from, i)
-                        if (first && word in SYSTEM) return false
-                        if (!ASSIGN.containsMatchIn(word)) first = false
-                        i--
-                    }
-                }
-                i++
-            }
-            return !double && depth == 0
-        }
-        private val ASSIGN = Regex("^[A-Za-z_]\\w*=")
-
         /** Zamyka terminal, z kodem albo bez. */
         val EXIT = Regex("exit(\\s+\\d+)?\\s*;?")
         private const val MAX_HISTORY = 200

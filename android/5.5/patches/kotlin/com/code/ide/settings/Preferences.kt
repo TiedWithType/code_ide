@@ -207,7 +207,7 @@ class Preferences : Screen() {
             store = emmetPrefs) { EditorAssist.dismiss(this) }
         switch("code", EditorAssist.KEYWORDS, true, "pref_assist_keywords", "pref_assist_keywords_active", "pref_suggestions_off",
             store = emmetPrefs) { EditorAssist.dismiss(this) }
-        if (ToolsEngine.all(this).any { it.tool.program != null })
+        if (ToolsEngine.all(this).any { it.engine })
             switch("pairs", EditorAssist.TYPES, true, "pref_assist_types", "pref_assist_types_active", "pref_suggestions_off",
                 store = emmetPrefs) { EditorAssist.dismiss(this); com.code.ide.editor.CodeEngine.stop() }
         switch("keys", EditorAssist.SPACE, false, "pref_assist_space", "pref_assist_space_active", "pref_assist_space_inactive",
@@ -281,7 +281,7 @@ class Preferences : Screen() {
             dim()
             refresh.add(::dim)
         }
-        tool.tool.program?.let { p -> row("speed", t("program_test"), tool.name + " " + p.version + " · " + Programs.size(this, p.unpacked)) { testProgram(tool, p.version) } }
+        tool.tool.program?.takeIf { tool.engine }?.let { p -> row("speed", t("program_test"), tool.name + " " + p.version + " · " + Programs.size(this, p.unpacked)) { testProgram(tool, p.version) } }
         shownTools[tool.key] = { now -> tool = now; refresh.forEach { it() } }
     }
 
