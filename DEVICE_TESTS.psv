@@ -1,18 +1,20 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
-1|n|5.4|data|TEL: plik otwarty w Code IDE zmień w innej aplikacji i wróć: pytanie o przeładowanie; po „ignoruj” zapis pyta przed nadpisaniem
-2|n|5.4|data|TEL: wpisz coś w otwartym pliku i otwórz go jeszcze raz z szuflady: karta się nie przeładowuje, cofanie nadal działa
-3|n|5.4|data|TEL: udostępnij tekst do Code IDE, potem zmień rozmiar czcionki systemu: tekst jest tylko w jednej karcie
-4|n|5.4|state|TEL: otwórz edycję snippetu, zmień nazwę i treść bez zapisu, zmień rozmiar czcionki systemu: wpisane wartości zostają; to samo z edytowanym motywem
-5|n|5.4|bun|TEL: uruchom skrypt Bun trwający kilka sekund i wyjdź z aplikacji: po zakończeniu przychodzi powiadomienie z wynikiem
-6|n|5.4|ext|TEL: Repozytoria → odśwież podczas odświeżania przeglądarki rozszerzeń: oba kończą się, nic nie zostaje w „odświeżaniu”
-7|n|5.4|ext|TEL: dwa eksporty rozszerzenia pod rząd dają dwa poprawne pliki
+1|cl|5.4|data|plik otwarty w Code IDE zmień w innej aplikacji i wróć: pytanie o przeładowanie; po „ignoruj” zapis pyta przed nadpisaniem
+2|cl|5.4|data|wpisz coś w otwartym pliku i otwórz go jeszcze raz z szuflady: karta się nie przeładowuje, cofanie nadal działa
+3|cl|5.4|data|udostępnij tekst do Code IDE, potem zmień rozmiar czcionki systemu: tekst jest tylko w jednej karcie
+4|cl|5.4|state|otwórz edycję snippetu, zmień nazwę i treść bez zapisu, zmień rozmiar czcionki systemu: wpisane wartości zostają; to samo z edytowanym motywem
+5|n|5.4|bun|TEL: uruchom skrypt Bun trwający kilka sekund i wyjdź z aplikacji: po zakończeniu przychodzi powiadomienie z wynikiem (w chmurze Bun nie startuje: kod 132)
+6|cl|5.4|ext|Repozytoria → odśwież podczas odświeżania przeglądarki rozszerzeń: oba kończą się, nic nie zostaje w „odświeżaniu”
+7|cl|5.4|ext|dwa eksporty rozszerzenia pod rząd dają dwa poprawne pliki
 8|n|5.4|keys|TEL: klawiatura fizyczna: w edytorze skrótów sama litera nie jest przyjmowana, z Ctrl tak
-9|n|5.4|md|TEL: podgląd Markdown: linki ze spisu treści (nagłówki z podkreśleniem, powtórzone) prowadzą do właściwych miejsc
+9|cl|5.4|md|podgląd Markdown: linki ze spisu treści (nagłówki z podkreśleniem, powtórzone) prowadzą do właściwych miejsc
 10|n|5.4|a11y|TEL: TalkBack: pola formularzy mają nazwy, szufladę otwiera akcja edytora, usunięcie znaku jest czytane poprawnie
-11|n|5.4|ui|TEL: gest od lewej krawędzi otwiera szufladę, gest Wstecz działa poza jej obszarem; dotknięcie w trakcie ruchu nie zostawia jej w połowie
-12|n|5.4|ui|TEL: Ustawienia: listy wyboru (motyw aplikacji, podpowiedzi itd.) otwierają się i zapisują wybór; ekran nie przeładowuje się przy podziale ekranu
+11|n|5.4|ui|TEL: dotknięcie szuflady w trakcie ruchu nie zostawia jej w połowie (w chmurze sprawdzone: gest od lewej krawędzi, Wstecz poza jego obszarem i Wstecz przy otwartej szufladzie)
+12|n|5.4|ui|TEL: Ustawienia nie przeładowują się przy podziale ekranu (w chmurze sprawdzone: listy wyboru i obrót)
 13|n|5.4|ui|TEL: pasek klawiszy, liczba wierszy w rogu, ikona folderu w szufladzie i okno wyboru aplikacji wyglądają jak w 5.3
-14|n|5.4|help|Pomoc: „New in 5.4” nad 5.3
+14|cl|5.4|help|Pomoc: „New in 5.4” nad 5.3
+15|cl|5.4|ui|Szuflada: po „Dodaj folder…” nagłówek pokazuje nazwę dodanego folderu
+16|cl|5.4|ui|Liczba wierszy i znaków stoi nad paskiem klawiszy, nie na nim
 1|ok|5.3|format|TEL: Ustawienia → Narzędzia → Bun: średniki „tylko potrzebne”, cudzysłowy pojedyncze, przecinki „brak”; formatowanie styl-null.ts daje taki kod, po powrocie do domyślnych wraca poprzedni
 2|ok|5.3|null|TEL: styl-null.js: ostrzeżenia przy el, getElementById i found, brak ostrzeżeń przy `let cur = null`; po wyłączeniu „Możliwy null w JavaScript” znikają
 3|ok|5.3|null|TEL: „Możliwy brak elementu tablicy” włączone: styl-null.ts pokazuje błąd przy list[0], wyłączone – nie
