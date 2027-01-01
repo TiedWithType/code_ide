@@ -234,6 +234,11 @@ For an update change the files, raise `version` in the manifest, run `sign.py` a
 How the app checks a repository, branches and other addresses, limits: [extensions/README.md](extensions/README.md#your-own-repository).
 
 ### What's new
+#### 5.5 “Hot Metal”
+- **Terminal in a tab** – the terminal opens next to your files instead of in a separate screen, so you can switch between the code and its output. A green dot on the tab shows that a command is running.
+- **Open terminal** in **More** – opens it in the project folder of the current file, without running anything.
+- **Closing ends the work** – closing the tab stops the running command after a question, and closing the app stops it too. Going to the home screen does not: the notification stays.
+
 #### 5.4 “Hot Metal”
 - **Nothing gets lost** – a save on a full disk no longer removes the file, and when another app has changed the file, Code IDE asks before it overwrites it. Damaged lists of tabs or snippets are put aside with a message instead of being replaced with empty ones.
 - **Undo history stays** when you open a file that is already open.
@@ -650,6 +655,11 @@ Aktualizacja: zmień pliki, podnieś `version` w manifeście, ponownie uruchom `
 Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extensions/README.md](extensions/README.md#własne-repozytorium).
 
 ### Co nowego
+#### 5.5 „Hot Metal”
+- **Terminal w karcie** – terminal otwiera się obok plików zamiast na osobnym ekranie, więc przełączasz się między kodem a wynikiem. Zielona kropka na karcie oznacza, że polecenie działa.
+- **„Otwórz terminal”** w **Więcej** – otwiera go w folderze projektu bieżącego pliku, bez uruchamiania czegokolwiek.
+- **Zamknięcie kończy pracę** – zamknięcie karty zatrzymuje działające polecenie po pytaniu, a zamknięcie aplikacji od razu. Przejście na ekran główny niczego nie przerywa: zostaje powiadomienie.
+
 #### 5.4 „Hot Metal”
 - **Nic nie ginie** – zapis przy pełnym dysku nie usuwa już pliku, a gdy plik zmieniła inna aplikacja, Code IDE pyta przed nadpisaniem. Uszkodzona lista kart albo snippetów jest odkładana z komunikatem, a nie zastępowana pustą.
 - **Historia cofania zostaje**, gdy otwierasz plik, który jest już otwarty.

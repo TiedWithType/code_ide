@@ -1,34 +1,12 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
-1|cl|5.4|data|plik otwarty w Code IDE zmień w innej aplikacji i wróć: pytanie o przeładowanie; po „ignoruj” zapis pyta przed nadpisaniem
-2|cl|5.4|data|wpisz coś w otwartym pliku i otwórz go jeszcze raz z szuflady: karta się nie przeładowuje, cofanie nadal działa
-3|cl|5.4|data|udostępnij tekst do Code IDE, potem zmień rozmiar czcionki systemu: tekst jest tylko w jednej karcie
-4|cl|5.4|state|otwórz edycję snippetu, zmień nazwę i treść bez zapisu, zmień rozmiar czcionki systemu: wpisane wartości zostają; to samo z edytowanym motywem
-5|cl|5.4|bun|Skrypt Bun trwający kilka sekund, wyjście z aplikacji: po zakończeniu przychodzi powiadomienie z wynikiem, dotknięcie wraca do ekranu uruchomienia (w chmurze z Bunem x64 1.5.0 w kopii testowej APK)
-6|cl|5.4|ext|Repozytoria → odśwież podczas odświeżania przeglądarki rozszerzeń: oba kończą się, nic nie zostaje w „odświeżaniu”
-7|cl|5.4|ext|dwa eksporty rozszerzenia pod rząd dają dwa poprawne pliki
-8|cl|5.4|keys|Klawiatura fizyczna: w edytorze skrótów sama litera nie jest przyjmowana, z Ctrl tak; Shift i Alt nie giną
-9|cl|5.4|md|podgląd Markdown: linki ze spisu treści (nagłówki z podkreśleniem, powtórzone) prowadzą do właściwych miejsc
-10|ok|5.4|a11y|TEL: TalkBack: szufladę otwiera akcja edytora, usunięcie znaku jest czytane poprawnie (w chmurze nie ma TalkBacka; nazwy pól sprawdził audyt dostępności)
-11|cl|5.4|ui|Dotknięcie szuflady w trakcie ruchu nie zostawia jej w połowie
-12|cl|5.4|ui|Ustawienia nie przeładowują się przy podziale ekranu
-13|ok|5.4|ui|TEL: pasek klawiszy nad klawiaturą ekranową wygląda jak w 5.3; z klawiaturą fizyczną go nie ma (w chmurze sprawdzone: szuflada, liczba wierszy, okno wyboru aplikacji i brak paska bez klawiatury; klawiatura ekranowa emulatora podaje złą wysokość)
-14|cl|5.4|help|Pomoc: „New in 5.4” nad 5.3
-15|cl|5.4|ui|Szuflada: po „Dodaj folder…” nagłówek pokazuje nazwę dodanego folderu
-16|cl|5.4|ui|Liczba wierszy i znaków stoi nad paskiem klawiszy, nie na nim
-17|cl|5.4|ui|„*” na karcie znika po cofnięciu albo ponowieniu do zapisanej treści i wraca od razu po zmianie, także po ponownym uruchomieniu aplikacji
-18|cl|5.4|update|Po aktualizacji pobrany APK znika z pamięci podręcznej (w chmurze plik podłożony i podmiana aplikacji; pobranie z GitHuba i sprzątanie po błędzie do sprawdzenia po wydaniu)
-19|cl|5.4|emmet|Rozszerzenie Emmet 5.4: li*10000 daje 10 000 wierszy, ul*50>li*50 całe 2500 pozycji, li*10001 tylko komunikat (opis limitu w Pomocy sprawdzony w Chromium)
-1|ok|5.3|format|TEL: Ustawienia → Narzędzia → Bun: średniki „tylko potrzebne”, cudzysłowy pojedyncze, przecinki „brak”; formatowanie styl-null.ts daje taki kod, po powrocie do domyślnych wraca poprzedni
-2|ok|5.3|null|TEL: styl-null.js: ostrzeżenia przy el, getElementById i found, brak ostrzeżeń przy `let cur = null`; po wyłączeniu „Możliwy null w JavaScript” znikają
-3|ok|5.3|null|TEL: „Możliwy brak elementu tablicy” włączone: styl-null.ts pokazuje błąd przy list[0], wyłączone – nie
-4|ok|5.3|null|TEL: „Napraw” przy błędzie proponuje „?.”, sprawdzenie przez if i (w .ts) „!”; po użyciu błąd znika
-5|ok|5.3|null|TEL: „Problemy projektu” pokazuje te same ostrzeżenia dla plików JS
-6|ok|5.3|lint|TEL: reguła eqeqeq (domyślnie włączona); poprawki.ts: „Napraw” przy == daje ===, przy NaN dwie możliwości do wyboru; „Cofnij” w komunikacie przywraca kod
-7|ok|5.3|lint|TEL: reguły no-var i prefer-const (domyślnie włączone); poprawki.ts: „Problemy” → „Napraw automatycznie” zamienia var na let/const jednym krokiem; jedno cofnięcie przywraca całość
-8|ok|5.3|lint|TEL: projekt oxlint-test z włączonymi „Ustawieniami projektu”: app.js i „Problemy projektu” pokazują no-var jako błąd, podkreślenie za polskimi literami jest we właściwym miejscu
-9|cl|5.3|help|Pomoc: „New in 5.3”, 5.2, 5.1 i 5 osobno, pod nimi „New in 4.0 – 4.8”
-10|ok|5.3|bun|TEL: przed aktualizacją rozszerzenia Bun: „Formatuj” w pliku .ts prosi o aktualizację rozszerzenia; po aktualizacji „Problemy” i „Formatuj” działają, bez wyraźnego opóźnienia względem 5.2
-11|ok|5.3|bun|TEL: „Problemy projektu” dają wynik dla folderu z telefonu i dla folderu w pamięci aplikacji
-12|ok|5.3|bun|TEL: Ustawienia → Narzędzia → Bun → test programu: wszystkie kroki zaliczone
-13|ok|5.3|lint|TEL: poprawki.ts: „Napraw” przy porównaniu z NaN od razu daje Number.isNaN(…), bez okna z dwiema takimi samymi poprawkami
-14|ok|5.3|ui|TEL: Problem z kilkoma różnymi poprawkami (np. wartość, która może być null): „Napraw” pokazuje je jako karty, jak inne listy w aplikacji; poprawki z różnych źródeł mają nagłówki (Z reguły, Wartość może być pusta, TypeScript); wybór przy kilku definicjach też ma karty, a definicje z projektu i z pakietów – osobne nagłówki
+1|n|5.5|ui|Więcej → Otwórz terminal: otwiera się karta z ikoną i nazwą folderu, bez podpowiedzi u góry; `pwd` daje folder projektu bieżącego pliku
+2|n|5.5|ui|przełączanie między kartą pliku a terminalem: wyjście, tekst, kursor i przewinięcie pliku zostają; wstecz wraca do pliku
+3|n|5.5|bun|Uruchom plik: polecenie działa w karcie terminala, kropka jest zielona, ▶ zmienia się w ■; ■ zatrzymuje
+4|n|5.5|bun|✕ przy działającym poleceniu pyta; „Anuluj” zostawia, „Zatrzymaj i zamknij” kończy proces i usuwa kartę; bez polecenia i przez `exit` zamyka od razu
+5|n|5.5|bun|ekran główny przy działającym poleceniu: proces działa, dotknięcie powiadomienia wraca do karty terminala
+6|n|5.5|bun|„Wyjdź” i usunięcie aplikacji z listy ostatnich kończą proces i powiadomienie; po starcie nie ma karty terminala
+7|n|5.5|ui|obrót ekranu, zmiana motywu i czcionki przy otwartym terminalu: wyjście zostaje, wygląd jak w edytorze
+8|n|5.5|ui|na karcie terminala zapis, cofanie, szukanie, składnia i formatowanie są wyszarzone; po powrocie do pliku znów działają
+9|n|5.5|files|plik otwarty z szuflady przy widocznym terminalu pokazuje się na wierzchu, terminal zostaje w kartach
+10|n|5.5|keys|klawiatura fizyczna w terminalu: Ctrl+Tab i Ctrl+1…9 zmieniają karty, Ctrl+W zamyka terminal, Tab uzupełnia nazwy
+11|n|5.5|ext|bez rozszerzenia Bun „Otwórz terminal” pokazuje komunikat z przejściem do rozszerzeń

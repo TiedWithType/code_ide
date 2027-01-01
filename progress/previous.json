@@ -1,45 +1,75 @@
 {
  "last_commit": "375c1ad",
  "current_commit": "",
- "progress": 100,
  "step_1": {
-  "desc": "STYLE: średniki, cudzysłowy, przecinki końcowe, nawiasy strzałek, spacje w klamrach w ustawieniach Bun",
+  "desc": "AUD-5.3 W1: zapis przy braku miejsca zostawia oryginał",
   "done": true,
-  "source": "właściciel 2026-12-31: „lepiej dopisać reguły typu średniki, singlequotes, etc, guardy possibly null”"
+  "source": "właściciel 2027-01-01: „wszystko z audytu”"
  },
  "step_2": {
-  "desc": "NULL-CHECK: możliwy null w plikach JS i (domyślnie wyłączone) elementy tablic; też w sprawdzaniu projektu",
+  "desc": "AUD-5.3 W2: pytanie przed nadpisaniem pliku zmienionego poza aplikacją",
   "done": true,
-  "source": "właściciel 2026-12-31: „lepiej dopisać reguły typu średniki, singlequotes, etc, guardy possibly null”"
+  "source": "właściciel 2027-01-01: „wszystko z audytu”"
  },
  "step_3": {
-  "desc": "NULL-FIX: poprawki ?., ?? [], if przed użyciem, ! w TypeScripcie",
+  "desc": "AUD-5.3 Ś1–Ś6: karty, snippety, historia cofania, udostępniony tekst, pełny dysk",
   "done": true,
-  "source": "właściciel 2026-12-31: „lepiej dopisać reguły typu średniki, singlequotes, etc, guardy possibly null”"
+  "source": "właściciel 2027-01-01: „wszystko z audytu”"
  },
  "step_4": {
-  "desc": "LINT-FIX: „Napraw” dla reguł (fix, suggestions) i „Napraw automatycznie” pod listą problemów (lint --fix-dry-run, jeden krok cofania)",
+  "desc": "AUD-5.3 Ś7–Ś8: stan formularza snippetu i motywu",
   "done": true,
-  "source": "właściciel 2026-12-31: „wybieram A i B, wgl pomoc już nie opisuje nowości”"
+  "source": "właściciel 2027-01-01: „wszystko z audytu”"
  },
  "step_5": {
-  "desc": "LINT-OX: odczyt wyniku oxlint przy .oxlintrc.json (plik i projekt; bajty → znaki, bez gotowych poprawek)",
+  "desc": "AUD-5.3 Ś9–Ś15: rozszerzenia, skróty, składnia, powiadomienia, kotwice Markdown",
   "done": true,
-  "source": "właściciel 2026-12-31: „wybieram A i B, wgl pomoc już nie opisuje nowości”"
+  "source": "właściciel 2027-01-01: „wszystko z audytu”"
  },
  "step_6": {
-  "desc": "HELP-NEWS: nowości od 5 osobno dla każdej wersji, wcześniejsze razem jako 4.0 – 4.8",
+  "desc": "AUD-5.3 Ś16–Ś18 i cele dotyku: TalkBack",
   "done": true,
-  "source": "właściciel 2026-12-31: „wybieram A i B, wgl pomoc już nie opisuje nowości”"
+  "source": "właściciel 2027-01-01: „wszystko z audytu”"
  },
  "step_7": {
-  "desc": "BUN-EXT: sprawdzanie, formatowanie, tsconfig, problemy projektu i próba Buna w check.js rozszerzenia; LICENSES bez Emmeta i zawijania",
+  "desc": "AUD-5.3 N: drobne błędy z raportu",
   "done": true,
-  "source": "właściciel 2026-12-31: „kod obsługi buna do obecnego extension buna, a licencje skompresuj do bin jeśli to możliwe”"
+  "source": "właściciel 2027-01-01: „wszystko z audytu”"
  },
  "step_8": {
-  "desc": "TESTS: testy silnika i hosta zrobione; testowy APK i punkty TEL: na telefonie",
+  "desc": "AUD-5.3 Wspólne składniki zamiast kopii, usunięty nieużywany kod, 0 ostrzeżeń kompilatora",
   "done": true,
-  "source": "właściciel 2026-12-31: „lepiej dopisać reguły typu średniki, singlequotes, etc, guardy possibly null”"
+  "source": "właściciel 2027-01-01: „wszystko z audytu”"
+ },
+ "step_9": {
+  "desc": "AUD-5.3 XML i manifest (tidy_xml)",
+  "done": true,
+  "source": "właściciel 2027-01-01: „wszystko z audytu”"
+ },
+ "step_10": {
+  "desc": "Test APK 5.4 na telefonie (punkty w DEVICE_TESTS.psv)",
+  "done": true,
+  "source": "właściciel 2027-01-01: „do 5.4 rób”"
+ },
+ "step_11": {
+  "desc": "SAVE-POINT: „*” karty według miejsca zapisu w historii zmian",
+  "done": true,
+  "source": "właściciel 2027-01-01: „tylko 2, potem audyt jak ostatnio”"
+ },
+ "step_12": {
+  "desc": "AUD-5.4: audyt zmian od 5.3 i poprawki",
+  "done": true,
+  "source": "właściciel 2027-01-01: „tylko 2, potem audyt jak ostatnio”"
+ },
+ "step_13": {
+  "desc": "UPD-CLEAN: pobrany APK usuwany po przekazaniu do instalatora i po aktualizacji",
+  "done": true,
+  "source": "właściciel 2027-01-01: „dodaj”"
+ },
+ "progress": 100,
+ "step_14": {
+  "desc": "EMMET-N: do 10 000 powtórzeń w skrócie, komunikat zamiast cichego obcięcia, limit w Pomocy",
+  "done": true,
+  "source": "właściciel 2027-01-01: „wprowadź poprawki i wydaj 5.4 a w pomocy uwzględnij ten limit”"
  }
 }
