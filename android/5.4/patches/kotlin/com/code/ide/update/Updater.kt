@@ -171,6 +171,7 @@ object Updater {
                 AppLog.w(TAG, "update install", e)
                 e as? UpdateError ?: UpdateError(t(app, "update_network_error"))
             } finally {
+                clean(app)   // instalator ma już własną kopię
                 installing.set(false)
             }
             if (error != null) Ui.main.post { Notice.show(app, error.message.orEmpty()) }
@@ -179,8 +180,14 @@ object Updater {
 
     private class UpdateError(message: String) : Exception(message)
 
+    private fun dir(c: Context) = File(c.cacheDir, "update")
+
+    /** Pobrany APK jest potrzebny tylko do przekazania instalatorowi; po aktualizacji sprząta [UpdateReceiver], bo proces mógł zginąć wcześniej. */
+    fun clean(c: Context) { dir(c).deleteRecursively() }
+
     private fun download(c: Context, r: Release): File {
-        val dir = File(c.cacheDir, "update").apply { deleteRecursively(); mkdirs() }
+        clean(c)
+        val dir = dir(c).apply { mkdirs() }
         val out = File(dir, UpdateInfo.ASSET)
         val conn = Https.open(r.url, 30000) { UpdateInfo.allowedHost(it) } ?: throw UpdateError(t(c, "update_verify_failed"))
         try {

@@ -37,7 +37,7 @@ class UpdateReceiver : BroadcastReceiver() {
                     Notice.show(c, AppUi.text(c, "update_failed"))
                 }
             }
-            Intent.ACTION_MY_PACKAGE_REPLACED -> notifyUpdated(c)
+            Intent.ACTION_MY_PACKAGE_REPLACED -> { Updater.clean(c); notifyUpdated(c) }
         }
     }
 

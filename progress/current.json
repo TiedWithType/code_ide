@@ -61,5 +61,10 @@
   "done": true,
   "source": "właściciel 2027-01-01: „tylko 2, potem audyt jak ostatnio”"
  },
+ "step_13": {
+  "desc": "UPD-CLEAN: pobrany APK usuwany po przekazaniu do instalatora i po aktualizacji",
+  "done": true,
+  "source": "właściciel 2027-01-01: „dodaj”"
+ },
  "progress": 91
 }
