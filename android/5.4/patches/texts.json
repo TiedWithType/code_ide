@@ -413,7 +413,7 @@
  "nav_unsupported": ["Works in saved JavaScript and TypeScript files from phone storage and app storage.", "Działa w zapisanych plikach JavaScript i TypeScript z pamięci telefonu i pamięci aplikacji."],
  "nav_uses": ["Find uses", "Znajdź użycia"],
  "nav_uses_of": ["Uses: %1$s", "Użycia: %1$s"],
- "navigation_drawer_tip": ["Swipe from the left to use the new navigaton drawer.", "Przesuń od lewej, aby użyć nowej szuflady nawigacji."],
+ "navigation_drawer_tip": ["Swipe from the left to use the new navigation drawer.", "Przesuń od lewej, aby użyć nowej szuflady nawigacji."],
  "part_get": ["Download", "Pobierz"],
  "part_update": ["This version of the extension does not fit the app. Download the extension again.", "Ta wersja rozszerzenia nie pasuje do aplikacji. Pobierz rozszerzenie jeszcze raz."],
  "pref_action_keys": ["Commands after the symbols", "Polecenia za symbolami"],

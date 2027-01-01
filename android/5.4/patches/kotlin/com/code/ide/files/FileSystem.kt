@@ -44,6 +44,9 @@ abstract class FSFile(lastModified: Long) : FSElement(lastModified) {
         get() = mLocalPath
         set(value) { mLocalPath = value }
 
+    /** Data zmiany z zewnątrz, którą użytkownik zignorował (bez ponownego pytania o tę samą). */
+    var ignored = 0L
+
     open fun getDisplayPath(): String = getPath()
     override fun getIcon(): String = "file"
 }

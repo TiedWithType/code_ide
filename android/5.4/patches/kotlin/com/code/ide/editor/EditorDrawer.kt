@@ -56,7 +56,7 @@ object EditorDrawer {
         manager.setFileSystem(local)
         show(local)
         source.setOnClickListener {
-            FileSystemChooser.show(a) { fs -> show(fs); Open(a, manager, fs).execute() }
+            FileSystemChooser.show(a) { fs -> Open(a, manager, fs, ::show).execute() }
         }
         manager.setOnFileSelectedListener { file ->
             FileActions.open(a, file)
@@ -65,9 +65,10 @@ object EditorDrawer {
     }
 
     /** Wybór systemu plików: najpierw inicjalizacja (logowanie, uprawnienia); WAIT → ponowienie po powrocie. */
-    private class Open(val a: CodeActivity, val manager: LeftDrawerManager, val fs: FileSystem) : StorageAccess.Waiting {
+    private class Open(val a: CodeActivity, val manager: LeftDrawerManager, val fs: FileSystem, val show: (FileSystem) -> Unit) : StorageAccess.Waiting {
         override fun execute() {
             manager.clearFiles()
+            show(fs)   // także po powrocie: dodany folder ma już nazwę
             if (fs.isInitialized(a)) return manager.setFileSystem(fs)
             FilesEngine.initialize(a, fs) {
                 when (it) {

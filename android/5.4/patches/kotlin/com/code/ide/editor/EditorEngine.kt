@@ -123,6 +123,8 @@ object EditorEngine {
         (a.textInfo.layoutParams as FrameLayout.LayoutParams).setMargins(0, 0, px, px)
         a.keyboardLayout.requestLayout()
         a.textInfo.requestLayout()
+        // licznik przy dolnej krawędzi edytora: nad paskiem klawiszy i panelem problemów, nie na nich
+        a.keyboardLayout.getChildAt(0).addOnLayoutChangeListener { _, _, _, _, bottom, _, _, _, _ -> a.textInfo.translationY = (bottom - a.keyboardLayout.height).toFloat() }
     }
 
     private fun int(s: String?, default: Int): Int = s?.trim()?.toIntOrNull() ?: default

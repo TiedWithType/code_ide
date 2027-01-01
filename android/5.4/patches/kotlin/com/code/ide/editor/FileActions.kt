@@ -422,14 +422,14 @@ object FileActions {
         val fs = file.fileSystem ?: return
         FilesEngine.run("lastModified", { if (!fs.isInitialized(a)) fs.initialize(a, false); fs.lastModified(a, file) }) {
             val time = it.getOrDefault(-1L)
-            if (time == -1L || time <= file.lastModified || a.isFinishing || asked === file) return@run
+            if (time == -1L || time <= maxOf(file.lastModified, file.ignored) || a.isFinishing || asked === file) return@run
             asked = file
             val message = AppUi.text(a, "file_management_file_changed_on_disk")
                 .replace("\$file\$", file.getPath())
             Dialogs.show(Dialogs.title(AlertDialog.Builder(a), AppUi.text(a, "file_management_file_changed"))
                 .setMessage(message)
                 .setPositiveButton(AppUi.text(a, "generic_reload")) { _, _ -> file.isDownloaded = false; Open(a, fs, file, true).execute() }
-                .setNegativeButton(AppUi.text(a, "generic_ignore")) { _, _ -> file.lastModified = time }
+                .setNegativeButton(AppUi.text(a, "generic_ignore")) { _, _ -> file.ignored = time }   // data wczytania zostaje: zapis zapyta przed nadpisaniem
                 .setOnDismissListener { asked = null })
         }
     }
