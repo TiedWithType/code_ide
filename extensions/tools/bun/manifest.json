@@ -1,9 +1,9 @@
 {
  "name": "Bun",
  "author": "Code IDE",
- "version": "5.3",
- "description": "Checks types, finds and fixes mistakes, also values that may be empty, formats code in your style. Suggests names and allowed values, shows parameters and descriptions, finds definitions and uses, renames in the whole project. Bun 1.5.1 with its built-in linter and formatter, needs a 64-bit ARMv8.1 processor",
- "minApp": "5.3",
+ "version": "5.5",
+ "description": "Checks types, finds and fixes mistakes, also values that may be empty, formats code in your style. Suggests names and allowed values, shows parameters and descriptions, finds definitions and uses, renames in the whole project. Bun 1.5.1 with its built-in linter and formatter, needs a 64-bit ARMv8.1 processor. Terminal commands run in brush, a bash-compatible shell",
+ "minApp": "5.5",
  "tools": [
   {
    "name": "Bun",
@@ -179,6 +179,18 @@
      "default": false
     }
    ]
+  },
+  {
+   "name": "Brush",
+   "program": {
+    "version": "0.5.0",
+    "url": "https://github.com/TiedWithType/code_ide/releases/download/shell-tools/brush-0.5.0.zip",
+    "size": 1950114,
+    "unpacked": 3991616,
+    "sha256": "7a2f97f4b2a044cb2993c9d8dc42ae609298dfcb037124ed18c8f2202fe277ad",
+    "abi": "arm64-v8a"
+   },
+   "scripts": ["launcher.sh"]
   }
  ]
 }

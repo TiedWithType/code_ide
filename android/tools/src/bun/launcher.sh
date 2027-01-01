@@ -34,14 +34,14 @@ links() {
   "$BUN_LD" "$BUN_REAL" "$BUN_DIR/x.js" links "$1"
 }
 
-# bun init woła „siebie” z /proc/self/exe, a tam jest linker: instalacja osobno, w folderze z nowym package.json
+# bun init woła „siebie” z /proc/self/exe, a tam jest linker: instalacja osobno, w folderze z nowym package.json; z BUN_OPTIONS Bun bierze słowo „init” za nazwę folderu
 init() {
   t=$BUN_DIR/init.$$; : > "$t"
-  { ( real "$@" ) 2>&1 >&3 | grep -v 'expected absolute path' >&2; } 3>&1
+  { ( unset BUN_OPTIONS; real "$@" ) 2>&1 >&3 | grep -v 'expected absolute path' >&2; } 3>&1
   for a in "$@"; do :; done
   d=$(find . "$a/" -maxdepth 2 -name package.json -newer "$t" ! -path '*/node_modules/*' 2>/dev/null | head -n 1)
   rm -f "$t"
-  [ -z "$d" ] || { cd "${d%/*}" && real install; }
+  [ -z "$d" ] || { cd "${d%/*}" && echo "Installing packages, in shared storage this can take a minute…" && real install; }
   exit
 }
 

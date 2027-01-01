@@ -28,11 +28,11 @@ for g in "$1"/.bin/*; do [ -L "$g" ] && return; break; done
 }
 init() {
 t=$BUN_DIR/init.$$; : > "$t"
-{ ( real "$@" ) 2>&1 >&3 | grep -v 'expected absolute path' >&2; } 3>&1
+{ ( unset BUN_OPTIONS; real "$@" ) 2>&1 >&3 | grep -v 'expected absolute path' >&2; } 3>&1
 for a in "$@"; do :; done
 d=$(find . "$a/" -maxdepth 2 -name package.json -newer "$t" ! -path '*/node_modules/*' 2>/dev/null | head -n 1)
 rm -f "$t"
-[ -z "$d" ] || { cd "${d%/*}" && real install; }
+[ -z "$d" ] || { cd "${d%/*}" && echo "Installing packages, in shared storage this can take a minute…" && real install; }
 exit
 }
 n=${0##*/}
