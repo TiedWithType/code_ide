@@ -1202,7 +1202,8 @@ fun shortcutEditor() {
     val e = ShortcutEditor
     val none = ShortcutEditor.Combo(false, false, false, -1)
     eq("Alt włącza Ctrl", e.change(none, 'a'), ShortcutEditor.Combo(true, false, true, -1))
-    eq("Ctrl wył. zdejmuje Alt", e.change(ShortcutEditor.Combo(true, false, true, 29), 'c'), ShortcutEditor.Combo(false, false, false, 29))
+    eq("Ctrl wył. zdejmuje Alt", e.change(ShortcutEditor.Combo(true, false, true, 132), 'c'), ShortcutEditor.Combo(false, false, false, 132))
+    eq("litera nie zostaje bez Ctrl", e.change(ShortcutEditor.Combo(true, false, false, 29), 'c'), ShortcutEditor.Combo(true, false, false, 29))
     eq("Shift przełącza", e.change(none, 's').shift, true)
     eq("litera dostaje Ctrl", e.change(none, 'k', android.view.KeyEvent.KEYCODE_K), ShortcutEditor.Combo(true, false, false, 39))
     eq("F5 bez Ctrl", e.change(none, 'k', android.view.KeyEvent.KEYCODE_F5).ctrl, false)

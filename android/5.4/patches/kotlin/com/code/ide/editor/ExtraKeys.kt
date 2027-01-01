@@ -65,5 +65,8 @@ object ExtraKeys {
         a.keyboard.visibility = if (a.extraKeys && softKeyboardVisible(a)) View.VISIBLE else View.GONE
     }
 
-    fun softKeyboardVisible(a: CodeActivity): Boolean = a.editorOuterLayout.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true
+    /** Sama widoczność nie wystarcza: przy klawiaturze fizycznej ekranowa bywa „widoczna” bez klawiszy, na wysokość paska nawigacji. */
+    fun softKeyboardVisible(a: CodeActivity): Boolean = a.editorOuterLayout.rootWindowInsets?.let {
+        it.isVisible(WindowInsets.Type.ime()) && it.getInsets(WindowInsets.Type.ime()).bottom > it.getInsets(WindowInsets.Type.navigationBars()).bottom
+    } == true
 }

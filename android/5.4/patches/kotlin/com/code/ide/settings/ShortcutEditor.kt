@@ -44,17 +44,18 @@ object ShortcutEditor {
         out
     }
 
-    private fun function(key: Int) = key in KeyEvent.KEYCODE_F1..KeyEvent.KEYCODE_F12
+    /** Klawisz potrzebny do pisania i poruszania się: skrótem jest tylko z Ctrl. */
+    private fun plain(key: Int) = key >= 0 && key !in KeyEvent.KEYCODE_F1..KeyEvent.KEYCODE_F12
 
     /**
      * Zmiana stanu: 'c'/'s'/'a' przełącza modyfikator, 'k' ustawia klawisz [key].
-     * Zasady jak w edytorze: Alt działa tylko z Ctrl; zwykły klawisz (nie F1–F12) dostaje Ctrl, żeby nie zabrać pisania.
+     * Zasady jak w edytorze: Alt działa tylko z Ctrl; zwykły klawisz (nie F1–F12) ma zawsze Ctrl, żeby nie zabrać pisania.
      */
     fun change(c: Combo, what: Char, key: Int = c.key): Combo = when (what) {
-        'c' -> (!c.ctrl).let { on -> c.copy(ctrl = on, alt = c.alt && on) }
+        'c' -> (!c.ctrl || plain(c.key)).let { on -> c.copy(ctrl = on, alt = c.alt && on) }
         's' -> c.copy(shift = !c.shift)
         'a' -> (!c.alt).let { on -> c.copy(alt = on, ctrl = c.ctrl || on) }
-        'k' -> c.copy(key = key, ctrl = c.ctrl || (key >= 0 && !function(key)))
+        'k' -> c.copy(key = key, ctrl = c.ctrl || plain(key))
         else -> c
     }
 
@@ -106,9 +107,9 @@ object ShortcutEditor {
             (layoutParams as LinearLayout.LayoutParams).apply { weight = 1.4f; marginEnd = 0 }
         }
 
-        // klawiatura fizyczna (i ekranowa przy rawKeys): pole bez wysokości z fokusem
-        val sink = SoftEditText(ctx).apply { isFocusableInTouchMode = true; if (!rawKeys) inputType = InputType.TYPE_NULL }
-        body.addView(sink, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0))
+        // klawiatura fizyczna (i ekranowa przy rawKeys): niewidoczne pole z fokusem; wysokość 1, bo pole bez wymiaru nie dostaje fokusu
+        val sink = SoftEditText(ctx).apply { background = null; alpha = 0f; isFocusableInTouchMode = true; if (!rawKeys) inputType = InputType.TYPE_NULL }
+        body.addView(sink, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1))
         var volumeCtrl = false
         sink.setOnKeyListener { _, code, event ->
             fun ctrlDown() = volumeCtrl || event.isCtrlPressed
@@ -122,7 +123,7 @@ object ShortcutEditor {
                 code == KeyEvent.KEYCODE_BACK -> false
                 code in MODIFIERS -> true
                 else -> {
-                    if (event.action == KeyEvent.ACTION_UP) {
+                    if (event.action == KeyEvent.ACTION_DOWN) {   // przy puszczeniu Ctrl, Shift albo Alt może już nie być
                         combo = change(Combo(ctrlDown(), event.isShiftPressed, event.isAltPressed, event.keyCode), 'k'); refresh()
                     }
                     true

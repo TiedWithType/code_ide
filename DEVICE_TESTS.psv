@@ -3,15 +3,15 @@
 2|cl|5.4|data|wpisz coś w otwartym pliku i otwórz go jeszcze raz z szuflady: karta się nie przeładowuje, cofanie nadal działa
 3|cl|5.4|data|udostępnij tekst do Code IDE, potem zmień rozmiar czcionki systemu: tekst jest tylko w jednej karcie
 4|cl|5.4|state|otwórz edycję snippetu, zmień nazwę i treść bez zapisu, zmień rozmiar czcionki systemu: wpisane wartości zostają; to samo z edytowanym motywem
-5|n|5.4|bun|TEL: uruchom skrypt Bun trwający kilka sekund i wyjdź z aplikacji: po zakończeniu przychodzi powiadomienie z wynikiem (w chmurze Bun nie startuje: kod 132)
+5|cl|5.4|bun|Skrypt Bun trwający kilka sekund, wyjście z aplikacji: po zakończeniu przychodzi powiadomienie z wynikiem, dotknięcie wraca do ekranu uruchomienia (w chmurze z Bunem x64 1.5.0 w kopii testowej APK)
 6|cl|5.4|ext|Repozytoria → odśwież podczas odświeżania przeglądarki rozszerzeń: oba kończą się, nic nie zostaje w „odświeżaniu”
 7|cl|5.4|ext|dwa eksporty rozszerzenia pod rząd dają dwa poprawne pliki
-8|n|5.4|keys|TEL: klawiatura fizyczna: w edytorze skrótów sama litera nie jest przyjmowana, z Ctrl tak
+8|cl|5.4|keys|Klawiatura fizyczna: w edytorze skrótów sama litera nie jest przyjmowana, z Ctrl tak; Shift i Alt nie giną
 9|cl|5.4|md|podgląd Markdown: linki ze spisu treści (nagłówki z podkreśleniem, powtórzone) prowadzą do właściwych miejsc
-10|n|5.4|a11y|TEL: TalkBack: pola formularzy mają nazwy, szufladę otwiera akcja edytora, usunięcie znaku jest czytane poprawnie
-11|n|5.4|ui|TEL: dotknięcie szuflady w trakcie ruchu nie zostawia jej w połowie (w chmurze sprawdzone: gest od lewej krawędzi, Wstecz poza jego obszarem i Wstecz przy otwartej szufladzie)
-12|n|5.4|ui|TEL: Ustawienia nie przeładowują się przy podziale ekranu (w chmurze sprawdzone: listy wyboru i obrót)
-13|n|5.4|ui|TEL: pasek klawiszy, liczba wierszy w rogu, ikona folderu w szufladzie i okno wyboru aplikacji wyglądają jak w 5.3
+10|n|5.4|a11y|TEL: TalkBack: szufladę otwiera akcja edytora, usunięcie znaku jest czytane poprawnie (w chmurze nie ma TalkBacka; nazwy pól sprawdził audyt dostępności)
+11|cl|5.4|ui|Dotknięcie szuflady w trakcie ruchu nie zostawia jej w połowie
+12|cl|5.4|ui|Ustawienia nie przeładowują się przy podziale ekranu
+13|n|5.4|ui|TEL: pasek klawiszy nad klawiaturą ekranową wygląda jak w 5.3; z klawiaturą fizyczną go nie ma (w chmurze sprawdzone: szuflada, liczba wierszy, okno wyboru aplikacji i brak paska bez klawiatury; klawiatura ekranowa emulatora podaje złą wysokość)
 14|cl|5.4|help|Pomoc: „New in 5.4” nad 5.3
 15|cl|5.4|ui|Szuflada: po „Dodaj folder…” nagłówek pokazuje nazwę dodanego folderu
 16|cl|5.4|ui|Liczba wierszy i znaków stoi nad paskiem klawiszy, nie na nim
