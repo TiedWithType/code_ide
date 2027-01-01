@@ -17,3 +17,4 @@
     4. Nowe pomysły i długi wpisujemy do `next.json` (odłożone propozycje – `proposal.json`); `current.json` w trakcie wydania nie rośnie o nowe kroki bez zgody właściciela.
 12. Narzędzia w sesji: preferuj odpowiedniki w Rust, gdy są dostępne (`rg` zamiast `grep`, `eza` zamiast `ls`, `fd` zamiast `find`); gdy ich brak – zwykłe narzędzia.
 13. Testowy APK (lokalnie, dla właściciela) buduje się od `progress` >= 60% w `progress/current.json` (build + `check_apk.sh`, plik wysyłany jako `Code.IDE-<wersja>-<sha8>-test.apk`); poniżej 60% tylko na prośbę.
+14. **Audyt jakościowy co 2 wersje – wymagany** (właściciel, 2027-01-01): najpóźniej co druga wersja przechodzi go przed wydaniem (po 5.4 – 5.6, 5.8…). Sposób: skill `audit`, część „Quality audit”. Po poprawkach wpisz wersję w `progress/audit.json` (`last`); bez tego `tools/progress.py gate` zatrzymuje wydanie.

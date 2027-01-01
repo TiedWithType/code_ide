@@ -1,12 +1,29 @@
 ---
 name: audit
-description: Audit of the newest Code IDE stable (android/ highest SemVer): A security, B tidiness/size, C asset formats, D release CI. Use on "audyt", "audit", "przegląd przed wydaniem", new AUD round. Read-only.
+description: Audit of the newest Code IDE stable (android/ highest SemVer): A security, B tidiness/size, C asset formats, D release CI. Use on "audyt", "audit", "przegląd przed wydaniem", new AUD round; mandatory quality audit every 2 versions ("audyt jakościowy"). Read-only.
 ---
 
 # Audit (uniwersalny)
 
 Instructions in English, report in Polish. Read-only for repo code. The main session verifies every finding of
 medium severity or higher before the report. Subagents only analyse (also D: GitHub API read-only, no `gh` writes).
+
+## Quality audit (mandatory every 2 versions, RULES.md 14)
+
+Scope: everything changed since the last audited version (`last` in `progress/audit.json`):
+`git diff vLAST:android/LAST/patches HEAD:android/$V/patches`, read with its surroundings and callers. Goal: semantic correctness, current
+Android/Kotlin standards, consistent shared components, no orphans.
+
+1. Three `code-auditor` (Sonnet) in one message, about 40 steps each: **editor/document/text + root** | **ui/theme/settings/files/tools/extension** |
+   **syntax/snippets/preview/fonts/help/browser/update/util + apply.py, XML, texts.json, config.json**. Criteria: A) regressions and semantic errors
+   (edge cases, races, Activity after close, leaks, swallowed exceptions hiding data loss); B) deprecated API, edge-to-edge, predictive back, TalkBack;
+   C) copies of shared components in `ui/`; D) false comments and names, orphaned fields, functions, texts, `apply.py` steps.
+   Report `W/Ś/N – file:line – scenario – fix – certainty`, at most 15 items.
+2. Main session meanwhile: dead code with R8 (`-printusage -dontoptimize -dontobfuscate`, entry points from `build_kotlin.sh`), `kotlinc -Wextra` (0 warnings), APK size.
+3. Verify every finding in the code, fix the confirmed ones, run host tests and `check_apk.sh`, then set `last` in `progress/audit.json` to the
+   audited version and `releases` to 0.
+
+The sections below are the security/format/CI audit, run on request.
 
 ## 0. Scope and numbering (main session)
 

@@ -66,6 +66,7 @@ Release (stable): `main`; the build, tag and Release are made by `.github/workfl
 
 Stable only (VERSIONING.md): no prerelease/daily channel and no release cooldown. Release builds in the repo (`build.yml`); test APKs are built and signed locally with the owner's key files (faster).
 
+Quality audit: **mandatory every 2 versions** before the release (`RULES.md` 14; skill `audit` → „Quality audit”; `progress/audit.json`, checked by `tools/progress.py gate`).
 Audit: skill `audit` (`.claude/skills/audit/SKILL.md`) when asked for „audyt”; newest `android/` version; report in the
 scratchpad (sent as a file) and findings tracked in `progress/current.json`.
 
