@@ -51,7 +51,15 @@ test('less: stylesheet',()=>output('m10','less','margin: 10px;'));
 test('svelte/jinja: html',()=>{output('ul>li','svelte','<ul>\n  <li></li>\n</ul>');output('b','jinja','<b></b>');});
 test('invalid range',()=>assert.equal(run('div','html',{start:-1,end:3}).error,'selection'));
 test('malformed expression',()=>assert.equal(run('div)','html',{start:0,end:4}).ok,false));
-test('repeat budget',()=>assert.equal(run('li*1000000').error,'size'));
+test('repeat budget',()=>{
+    const count=(abbr,snippets={},extra={})=>{const r=run(abbr,'html',{snippets:{html:snippets},...extra});return r.ok?(r.text.match(/<li/g)??[]).length:r.error;};
+    for(const [abbr,n] of [['li*1000',1000],['li*10000',10000],['li*010000',10000],['li*10001','size'],['li*1000000','size'],['ul*10>li*100',1000],['ul*50>li*50',2500],['ul*100>li*99',9900],['ul*100>li*100','size'],['li*5000+li*5000',10000],['(ul>li*3)*2500',7500],['(ul>li*3)*2501','size'],['ul*2>li*3^li*9000',9006],['ul*100.a>li*100','size']])assert.equal(count(abbr),n,abbr);
+    output('p{a*50000}','html','<p>a*50000</p>');output('p[t="x*20000"]','html','<p t="x*20000"></p>');
+    const rows={row:'ul>li*100',list:'row*2'};
+    assert.equal(count('row*50',rows),5000);assert.equal(count('row*100',rows),'size');assert.equal(count('list*40',rows),8000);assert.equal(count('list*50',rows),'size');
+    const lines=n=>{const text=Array(n).fill('x').join('\n');const r=run(text,'html',{start:0,end:text.length,wrap:'ul>li*'});return r.ok?(r.text.match(/<li>x/g)??[]).length:r.error;};
+    assert.equal(lines(3000),3000);assert.equal(lines(10001),'size');
+});
 test('document budget',()=>assert.equal(run('a'.repeat(524289)).error,'size'));
 test('abbr budget',()=>assert.equal(run('a'.repeat(4097)).error,'size'));
 test('custom HTML snippet fields',()=>{const r=run('card','html',{snippets:{html:{card:'article.card>h2{${1:Tytuł}}+p{${2:Treść}}'}}});assert(r.ok);assert.equal(r.text.slice(r.fields[0].start,r.fields[0].end),'Tytuł');assert.equal(r.text.slice(r.fields[1].start,r.fields[1].end),'Treść');assert.equal(r.fields.at(-1).index,0);assert.equal(r.fields.at(-1).start,r.text.length);});

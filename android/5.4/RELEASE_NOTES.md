@@ -13,9 +13,10 @@
 - **Shortcuts** – with a physical keyboard, a letter alone can no longer be taken as a shortcut, so it can always be typed.
 - **Markdown preview** – links to headings work as on GitHub.
 - **Accessibility** – form fields have names, the file drawer opens from the TalkBack actions, edits are read correctly and small buttons are easier to tap.
+- **More repetitions in Emmet** – `li*10000` instead of `li*999`; all `*` of an abbreviation count together, and above the limit a message appears instead of a result cut short.
 - **Less space** – the downloaded update file is removed after installation.
 - **Tidier inside** – shared windows and lists, no unused code and no compiler warnings.
-- **Update the Help extension** in Settings → Extensions.
+- **Update the Emmet and Help extensions** in Settings → Extensions.
 
 ## Polski
 
@@ -28,6 +29,7 @@
 - **Skróty** – na klawiaturze fizycznej sama litera nie może już zostać skrótem, więc zawsze da się ją wpisać.
 - **Podgląd Markdown** – linki do nagłówków działają jak na GitHubie.
 - **Dostępność** – pola formularzy mają nazwy, szufladę plików otwierają akcje TalkBack, zmiany w tekście są czytane poprawnie, a małe przyciski łatwiej trafić.
+- **Więcej powtórzeń w Emmet** – `li*10000` zamiast `li*999`; wszystkie `*` w skrócie liczą się razem, a powyżej limitu pojawia się komunikat zamiast uciętego wyniku.
 - **Mniej miejsca** – pobrany plik aktualizacji jest usuwany po instalacji.
 - **Porządki w środku** – wspólne okna i listy, bez nieużywanego kodu i ostrzeżeń kompilatora.
-- **Zaktualizuj rozszerzenie Pomoc** w Ustawienia → Rozszerzenia.
+- **Zaktualizuj rozszerzenia Emmet i Pomoc** w Ustawienia → Rozszerzenia.

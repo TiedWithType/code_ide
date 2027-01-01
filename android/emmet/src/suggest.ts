@@ -1,9 +1,10 @@
 import {extract} from 'emmet';
 import {htmlContext, type HtmlContext} from './context';
 import {expandWith} from './expand';
-import {MAX_DOC, MAX_SUGGESTIONS, MAX_SUGGEST_ABBR, MAX_SUGGEST_OUTPUT} from './limits';
+import {MAX_DOC, MAX_SUGGESTIONS, MAX_SUGGEST_ABBR, MAX_SUGGEST_OUTPUT, MAX_SUGGEST_REPEAT} from './limits';
 import {bindFields, describe, match, partial, pattern} from './pattern';
 import {completions} from './properties';
+import {countRepeats} from './repeats';
 import {isHtml, isStylesheet, snippetsFor, syntaxName} from './syntax';
 import type {Before, Request, Snippets, Suggestion} from './types';
 
@@ -55,6 +56,7 @@ export function suggestOrThrow(req: Request): Suggestion[] {
     const lineStart = req.text.lastIndexOf('\n', req.start - 1) + 1;
     const found = extract(req.text.slice(lineStart, req.start), req.start - lineStart, {type: css ? 'stylesheet' : 'markup', lookAhead: false});
     if (!found?.abbreviation || found.abbreviation.length > MAX_SUGGEST_ABBR) return [];
+    if (!css && countRepeats(found.abbreviation, {}, 1, MAX_SUGGEST_REPEAT + 1) > MAX_SUGGEST_REPEAT) return [];
     const prefix = found.abbreviation, start = lineStart + found.start;
 
     const all = req.snippets || {};

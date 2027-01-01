@@ -3,6 +3,7 @@ import {htmlContext, type HtmlContext} from './context';
 import {FieldCollector, glueUnits, styleFields, markFields, type Marks} from './fields';
 import {MAX_ABBR, MAX_DOC, MAX_OUTPUT, MAX_REPEAT} from './limits';
 import {completions, expandStyles} from './properties';
+import {countRepeats} from './repeats';
 import {rawMarkup, resolveSnippets} from './snippets';
 import {isHtml, isStylesheet, snippetsFor, syntaxName} from './syntax';
 import {EmmetError, type Before, type Expansion, type Range, type Request, type Result} from './types';
@@ -71,14 +72,14 @@ export function expandOrThrow(req: Request, contextOf: ContextOf = htmlContext):
     const {start, end} = source;
     let {abbr} = source;
     if (!abbr.trim()) throw new EmmetError('empty');
-    if (abbr.length > MAX_ABBR || /\*(?:[1-9]\d{3,}|0*1\d{3,})/.test(abbr)) throw new EmmetError('size');
+    if (abbr.length > MAX_ABBR) throw new EmmetError('size');
 
     const beforeAbbr = text.slice(lineStartOf(text, start), start);
     const fields = new FieldCollector();
     const config: Config = {
         type: css ? 'stylesheet' : 'markup',
         syntax,
-        maxRepeat: MAX_REPEAT,
+        maxRepeat: MAX_REPEAT + 1,   // never reached: counted below
         variables: {lang: req.lang || 'pl'},
         options: {
             'output.indent': typeof req.indent === 'string' ? req.indent : '    ',
@@ -102,6 +103,10 @@ export function expandOrThrow(req: Request, contextOf: ContextOf = htmlContext):
         } else rawMarkup(resolved.snippets, typeof req.indent === 'string' ? req.indent : '    ');
         marks = markFields(resolved.snippets);
         config.snippets = resolved.snippets;
+    }
+    if (!css) {
+        const lines = Array.isArray(source.wrapped) ? source.wrapped.filter(l => l).length : 1;
+        if (countRepeats(abbr, config.snippets ?? {}, lines, MAX_REPEAT + 1) > MAX_REPEAT) throw new EmmetError('size');
     }
     if (css) {
         // CSS value abbreviations, e.g. "margin: a" -> "margin: auto".

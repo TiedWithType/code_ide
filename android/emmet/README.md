@@ -22,6 +22,7 @@ message instead of an expansion.
 | `pattern.ts` | variables in snippet names (`link:<kind>`), bounded matching |
 | `snippets.ts` | custom snippets for one abbreviation, raw HTML bodies |
 | `fields.ts` | tab stops, mirrored fields, CSS units |
+| `repeats.ts` | copies made by `*` in the whole abbreviation, checked against the limit before Emmet runs |
 | `expand.ts`, `suggest.ts` | the two operations |
 
 ## Build and test
