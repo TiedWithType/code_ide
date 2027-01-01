@@ -15,7 +15,7 @@
 14|cl|5.4|help|Pomoc: „New in 5.4” nad 5.3
 15|cl|5.4|ui|Szuflada: po „Dodaj folder…” nagłówek pokazuje nazwę dodanego folderu
 16|cl|5.4|ui|Liczba wierszy i znaków stoi nad paskiem klawiszy, nie na nim
-17|n|5.4|ui|„*” na karcie znika po cofnięciu albo ponowieniu do zapisanej treści i wraca od razu po zmianie, także po ponownym uruchomieniu aplikacji
+17|cl|5.4|ui|„*” na karcie znika po cofnięciu albo ponowieniu do zapisanej treści i wraca od razu po zmianie, także po ponownym uruchomieniu aplikacji
 1|ok|5.3|format|TEL: Ustawienia → Narzędzia → Bun: średniki „tylko potrzebne”, cudzysłowy pojedyncze, przecinki „brak”; formatowanie styl-null.ts daje taki kod, po powrocie do domyślnych wraca poprzedni
 2|ok|5.3|null|TEL: styl-null.js: ostrzeżenia przy el, getElementById i found, brak ostrzeżeń przy `let cur = null`; po wyłączeniu „Możliwy null w JavaScript” znikają
 3|ok|5.3|null|TEL: „Możliwy brak elementu tablicy” włączone: styl-null.ts pokazuje błąd przy list[0], wyłączone – nie
