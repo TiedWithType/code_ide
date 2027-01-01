@@ -22,6 +22,7 @@ class Change(private var start: Int, private var oldText: String, private var ne
     fun getOldText(): String = oldText
     fun getNewText(): String = newText
     fun getType(): ChangeType = type
+    internal fun size() = oldText.length + newText.length
 
     /** Merges a following [compatible] change (typing or deleting one character at a time). */
     fun add(next: Change) {
@@ -33,7 +34,7 @@ class Change(private var start: Int, private var oldText: String, private var ne
     }
 
     /** True when [next] continues this change: one non-whitespace character typed after it, or deleted before it. */
-    fun compatible(next: Change): Boolean = group == next.group && oldText.length + newText.length < LONG && (
+    fun compatible(next: Change): Boolean = group == next.group && size() < LONG && (
         (type == ChangeType.ADD && next.type == ChangeType.ADD && next.newText.length == 1 &&
             !Character.isWhitespace(next.newText[0]) && start + newText.length == next.start) ||
             (type == ChangeType.REMOVE && next.type == ChangeType.REMOVE && next.oldText.length == 1 &&
@@ -79,7 +80,7 @@ class Encoding(private var javaName: String, private var humanName: String, priv
 
 /** Keeps undo + redo text within a character budget, dropping the oldest changes first. */
 object UndoBudget {
-    private fun cost(c: Change?): Long = if (c == null) 0L else (c.getOldText().length + c.getNewText().length).toLong()
+    private fun cost(c: Change?): Long = c?.size()?.toLong() ?: 0L
 
     /** Budżet [base] ponad dwie największe zmiany: wycięcie i wklejenie całego dużego pliku zawsze da się cofnąć. */
     fun limit(undo: Vector<Change>, base: Int): Int {

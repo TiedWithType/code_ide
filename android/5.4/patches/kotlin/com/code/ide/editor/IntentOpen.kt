@@ -74,13 +74,11 @@ object IntentOpen {
         val current = a.compatDocument()
         if (current != null && current.getFile() == null && !current.changed() && current.textLength() == 0) {
             current.setText(value ?: "")
-            current.setChanged(true)
             EditorEngine.update(a, false)
             return
         }
         val d = Document(a)
         d.setText(value ?: "")
-        d.setChanged(true)
         docs.add(d)
         EditorDocs.change(a, docs.size - 1, true)
         EditorEngine.update(a, false)

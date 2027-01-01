@@ -15,7 +15,6 @@ import com.code.ide.ui.Dialogs
 import com.code.ide.ui.Notice
 import com.code.ide.ui.Ui
 import com.code.ide.util.Prefs
-import java.io.File
 import org.json.JSONObject
 
 /** „Formatuj”: plik albo zaznaczenie przez narzędzie z rozszerzenia; bez narzędzia JSON formatuje aplikacja ([JsonFormatAction]). */
@@ -189,12 +188,9 @@ object FormatAction {
 
     private fun expanded(a: CodeActivity, d: Document) {
         expandedVersions += d.textVersion()
-        val file = d.getFile()?.localPath?.let(::File)
-        val saved = file?.lastModified()
         Notice.show(a, AppUi.text(a, "minified_expanded"), action = AppUi.text(a, "action_bar_undo"), group = GROUP) {
             if (a.isFinishing || document(a) !== d) return@show
             while (d.canUndo()) EditorChanges.undo(a)   // historia zaczyna się od wczytania pliku; późniejsze zmiany wracają przez „Ponów”
-            if (file?.lastModified() == saved) d.setChanged(false)
             a.textEditor.setSelection(0)
             EditorDocs.undoRedo(a)
             EditorDocs.save(a)

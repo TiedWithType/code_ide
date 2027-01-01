@@ -35,7 +35,10 @@ import org.json.JSONObject
 
 class Document private constructor() {
     private var bom: BOM = BOM.NONE
-    private var changed = false
+    /** Miejsce w historii, w którym treść karty jest treścią pliku; null = żadne (plik zniknął, tekst spoza pliku, kroki do tego miejsca wypadły z historii). */
+    private var saved: SavePoint? = SavePoint(null, 0)
+    /** Ile najstarszych zmian wypadło z historii. */
+    private var dropped = 0
     private var encodingHumanName: String? = null
     private var encodingJavaName: String? = null
     private var mFile: FSFile? = null
@@ -94,7 +97,7 @@ class Document private constructor() {
         return fs is LocalFileSystem
     }
 
-    override fun toString(): String = if (changed) getName() + " *" else getName()
+    override fun toString(): String = if (changed()) getName() + " *" else getName()
 
     // --- encoding ---------------------------------------------------------------------------------------------
 
@@ -132,7 +135,7 @@ class Document private constructor() {
         lineBreak = breaks.dominant()
         undo.clear()   // pozycje zmian dotyczą poprzedniej treści
         redo.clear()
-        changed = false
+        saved = savePoint()
     }
 
     /** Treść karty nie przetrwała zapisu stanu (zob. [PieceTable.lost]). */
@@ -161,7 +164,6 @@ class Document private constructor() {
 
     /** Karta do pliku stanu ([TabsFile]); [restore] czyta w tej samej kolejności. */
     internal fun save(out: DataOutput) {
-        out.writeBoolean(changed)
         out.writeUTF(encodingJavaName!!); out.writeUTF(encodingHumanName!!); out.writeByte(bom.ordinal)
         out.text(FsJson.encode(mFile)?.toString().orEmpty())
         out.writeUTF(forcedMode.orEmpty()); out.writeUTF(lineBreak)
@@ -169,6 +171,7 @@ class Document private constructor() {
         out.writeInt(folds.size); folds.forEach(out::writeInt)
         text.save(out)
         for (list in arrayOf(undo, redo)) { out.writeInt(list.size); list.forEach { it.save(out) } }
+        out.writeInt(saved?.index(undo + redo, dropped) ?: LOST)
     }
 
     // --- text, selection, undo --------------------------------------------------------------------------------
@@ -188,11 +191,27 @@ class Document private constructor() {
 
     fun setText(value: CharSequence) {
         text = PieceTable.of(value)
+        undo.clear(); redo.clear()
+        saved = null
     }
 
-    fun changed(): Boolean = changed
-    fun setChanged(value: Boolean) { changed = value }
-    fun getChangedMark(): String = if (changed) "*" else ""
+    /** [last] = ostatnia zmiana w historii; dopisane znaki powiększają ją w miejscu ([Change.add]), stąd też jej długość. Początek historii (null) liczy się, dopóki nic z niej nie wypadło ([dropped]). */
+    class SavePoint internal constructor(private val last: Change?, private val dropped: Int) {
+        private val size = last?.size() ?: 0
+        internal fun at(change: Change?, droppedNow: Int) = change === last && if (change == null) dropped == droppedNow else change.size() == size
+        /** Liczba kroków [all] do tego miejsca. */
+        internal fun index(all: List<Change>, droppedNow: Int) = (listOf(null) + all).indexOfFirst { at(it, droppedNow) }
+    }
+
+    /** Obecne miejsce w historii – do [saved] po zapisie, w trakcie którego tekst mógł się zmienić. */
+    fun savePoint() = SavePoint(undo.lastOrNull(), dropped)
+    fun saved(at: SavePoint) { saved = at }
+
+    fun changed(): Boolean = saved?.at(undo.lastOrNull(), dropped) != true
+    fun getChangedMark(): String = if (changed()) "*" else ""
+
+    /** Karta bez pliku (usunięty, przejęty przez inną kartę): niezapisana, także po cofnięciu zmian. */
+    fun detach() { setFile(null); saved = null }
 
     fun getNumberWords(): String = getNumberWords(0, text.length)
     fun getNumberWords(start: Int, end: Int): String = WordCount.numberWords(text, start, end)
@@ -227,7 +246,6 @@ class Document private constructor() {
                 done.add(change)
                 caret = change.getStart() + change.getOldText().length
             } while (group != 0L && undo.isNotEmpty() && undo.lastElement().getGroup() == group)
-            changed = true
         }
         selectionStart = caret
         selectionEnd = caret
@@ -248,7 +266,6 @@ class Document private constructor() {
                 if (done.isEmpty()) caret = change.getStart() + change.getNewText().length
                 done.add(change)
             } while (group != 0L && redo.isNotEmpty() && redo.firstElement().getGroup() == group)
-            changed = true
         }
         selectionEnd = caret
         selectionStart = caret
@@ -261,7 +278,6 @@ class Document private constructor() {
         text.replace(start, end - start, value)
         undo.addElement(change)
         redo.clear()
-        changed = true
     }
 
     /** Zmiana już zrobiona w edytorze; napisy są wspólne z historią i buforem, bo przy dużym pliku kopia to dziesiątki MB. */
@@ -275,12 +291,13 @@ class Document private constructor() {
         if (undo.size > 0 && undo.lastElement().compatible(change)) undo.lastElement().add(change)
         else undo.addElement(change)
         redo.clear()   // przed budżetem: ponowienia i tak znikają, nie mogą wypychać historii
+        val all = undo.size
         while (true) {
             UndoBudget.trim(undo, redo, UndoBudget.limit(undo, UNDO_BUDGET))
             if (undoLevel == 0 || undo.size <= undoLevel) break
             undo.removeAt(0)
         }
-        changed = true
+        dropped += all - undo.size
     }
 
     // --- syntax -----------------------------------------------------------------------------------------------
@@ -391,7 +408,6 @@ class Document private constructor() {
     companion object {
         /** Karta zapisana przez [save]; [fileSystem] jak w [FsJson.decode]. */
         internal fun restore(inp: DataInput, fileSystem: (String) -> FileSystem?) = Document().apply {
-            changed = inp.readBoolean()
             encodingJavaName = inp.readUTF(); encodingHumanName = inp.readUTF(); bom = BOM.entries[inp.readUnsignedByte()]
             mFile = inp.text().ifEmpty { null }?.let { FsJson.decode(JSONObject(it), fileSystem) as? FSFile ?: throw IOException("plik karty") }
             forcedMode = inp.readUTF().ifEmpty { null }; lineBreak = inp.readUTF()
@@ -399,9 +415,12 @@ class Document private constructor() {
             folds = IntArray(inp.readInt()) { inp.readInt() }
             text = PieceTable.restore(inp)
             for (list in arrayOf(undo, redo)) repeat(inp.readInt()) { list.add(Change.restore(inp)) }
+            val at = inp.readInt()
+            saved = if (at == LOST) null else SavePoint(if (at == 0) null else (undo + redo)[at - 1], 0)
         }
 
         private const val NONE = -1
+        private const val LOST = -1
         private const val PREDICT_STEP = 16
         private const val PLAIN_MODE = "text"
         private const val UNDO_BUDGET = 4 * 1024 * 1024

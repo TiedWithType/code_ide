@@ -51,5 +51,15 @@
   "done": false,
   "source": "właściciel 2027-01-01: „do 5.4 rób”"
  },
+ "step_11": {
+  "desc": "SAVE-POINT: „*” karty według miejsca zapisu w historii zmian",
+  "done": true,
+  "source": "właściciel 2027-01-01: „tylko 2, potem audyt jak ostatnio”"
+ },
+ "step_12": {
+  "desc": "AUD-5.4: audyt zmian od 5.3 i poprawki",
+  "done": false,
+  "source": "właściciel 2027-01-01: „tylko 2, potem audyt jak ostatnio”"
+ },
  "progress": 90
 }

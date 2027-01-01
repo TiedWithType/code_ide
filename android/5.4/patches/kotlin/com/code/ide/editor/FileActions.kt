@@ -107,7 +107,7 @@ object FileActions {
         val target = try { File(path).canonicalFile } catch (e: Exception) { return }
         docs(a).removeAll { o ->
             val same = o !== d && o.getPath()?.let { p -> try { File(p).canonicalFile == target } catch (e: Exception) { false } } == true
-            if (same && o.changed()) { o.setFile(null); false } else same
+            if (same && o.changed()) { o.detach(); false } else same
         }
     }
 
@@ -116,7 +116,7 @@ object FileActions {
         val hit = docs(a).filter { it.getFile()?.let(gone) == true }
         if (hit.isEmpty()) return
         val (left, closed) = hit.partition { keep || it.changed() }
-        for (d in left) { d.setFile(null); d.setChanged(true) }
+        for (d in left) d.detach()
         for (d in closed) closeNow(a, docs(a).indexOf(d), null)
         if (left.isNotEmpty()) { EditorDocs.change(a, a.currentDocument, true); EditorToolbar.tabs(a) }
         saveState(a)
@@ -133,8 +133,7 @@ object FileActions {
             // inna karta z tym miejscem (jej plik zniknął wcześniej): bez pliku, żeby nie zapisała się na przeniesionym
             val replaced = to == null && d.getFile()?.localPath.let { p -> p != null && files.any { it.second?.localPath == p } }
             if (to == null && !replaced) continue
-            d.setFile(to?.second)
-            if (to?.second == null) d.setChanged(true)
+            to?.second?.let(d::setFile) ?: d.detach()
         }
         EditorDocs.change(a, a.currentDocument, true)
         EditorToolbar.tabs(a)
@@ -378,12 +377,12 @@ object FileActions {
                 remember(a, fs)
                 d.setFile(file)
                 tidy(a, d)
-                val saved = d.textVersion()
+                val saved = d.savePoint()
                 val write = d.saving()
                 fun upload() = FilesEngine.run("upload", { fs.upload(a, file) }) {
                     val e = it.exceptionOrNull()
                     if (e != null) { back(); return@run failed(a, AppUi.text(a, "error_save_failed"), e, AppUi.text(a, "error_save_failed_msg")) }
-                    d.setChanged(d.textVersion() != saved)   // zmiany wpisane w trakcie wysyłania zostają niezapisane
+                    d.saved(saved)   // zmiany wpisane w trakcie wysyłania zostają niezapisane
                     EditorDocs.save(a)
                     EditorToolbar.tabs(a)
                     if (changedPath) {

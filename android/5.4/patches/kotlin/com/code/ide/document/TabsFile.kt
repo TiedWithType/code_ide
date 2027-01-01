@@ -22,7 +22,7 @@ object TabsFile {
     private const val NAME = "tabs.dat"
     private const val BAD = "tabs.bad"
     private const val MAGIC = 0x43494454   // „CIDT”
-    private const val VERSION = 2
+    private const val VERSION = 3
     private var warned = false
 
     /** null = brak pliku, inny format albo uszkodzony (taki zostaje jako [BAD], bo następny zapis kart zastąpiłby go pustą listą). */

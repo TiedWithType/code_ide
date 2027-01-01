@@ -23,6 +23,7 @@ object EditorChanges {
     /** Podmienia zakres w edytorze bez zapisu do historii; przy niespójności wczytuje cały tekst dokumentu. */
     private inline fun apply(a: CodeActivity, d: Document, step: () -> List<Triple<Int, Int, String>>) {
         val e = a.textEditor
+        val was = d.changed()
         try {
             val edits = step()
             if (edits.isEmpty()) return EditorDocs.save(a)
@@ -36,6 +37,7 @@ object EditorChanges {
             try { e.setSelection(d.getSelectionStart()) } catch (_: Exception) {}
         }
         EditorDocs.save(a)
+        if (was != d.changed()) EditorToolbar.tabs(a)
     }
 
     fun watcher(a: CodeActivity): TextWatcher = object : TextWatcher {

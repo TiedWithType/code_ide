@@ -1486,7 +1486,7 @@ fun tabsFile() {
     val utf8 = com.code.ide.text.Encoding.utf8()
     val d = com.code.ide.document.Document(file, com.code.ide.text.Encoding("UnicodeLittleUnmarked", "UTF-16LE", com.code.ide.text.Encoding.BOM.UTF_16_LE))
     d.setText("a\u0000😀" + "ż".repeat(50_000) + "\uD83D")   // połówka pary surogatów i tekst dłuższy niż jeden kawałek
-    d.replace(0, 1, "bcd"); d.textChanged(0, "", "x"); d.undo(); d.setSelection(2, 5); d.setScrollPosition(7, 90); d.folds = intArrayOf(3, 8)
+    d.replace(0, 1, "bcd"); d.textChanged(0, "", "x"); d.saved(d.savePoint()); d.undo(); d.setSelection(2, 5); d.setScrollPosition(7, 90); d.folds = intArrayOf(3, 8)
     val empty = com.code.ide.document.Document(null, utf8)
     T.write(f, listOf(d, empty), 1)
     fun all(x: com.code.ide.document.Document) = listOf(x.getText(), x.getPath(), x.getFile()?.localPath, x.getFile()?.isDownloaded, x.getFile()?.fileSystem?.getUID(), x.getHumanEncoding(), x.changed(),
@@ -1494,7 +1494,7 @@ fun tabsFile() {
     val back = T.read(f) { fs.takeIf { _ -> it == "LOCAL" } }!!
     eq("tabs.dat: karty i bieżąca karta", back.list.map(::all) to back.current, listOf(d, empty).map(::all) to 1)
     val x = back.list[0]
-    x.redo(); d.redo(); eq("tabs.dat: ponowienie", x.getText(), d.getText())
+    x.redo(); d.redo(); eq("tabs.dat: ponowienie do zapisanego stanu", x.getText() to x.changed(), d.getText() to false)
     repeat(2) { x.undo(); d.undo() }; eq("tabs.dat: cofanie", all(x), all(d))
     val good = f.readBytes()
     for ((what, bytes) in mapOf("ucięty" to good.copyOf(good.size - 3), "inna wersja" to good.clone().also { it[4]++ }, "serializacja Javy z 5" to byteArrayOf(-84, -19, 0, 5, 115), "pusty" to ByteArray(0))) {
@@ -2281,6 +2281,19 @@ fun tagUndo() {
     eq("TAG2: grupa jednoelementowa osobno", e.undo().size, 1)
     eq("TAG2: pisanie łączy się w jeden krok", e.undo().size, 1)
     eq("TAG2: koniec historii", e.canUndo(), false)
+    // „*” karty = treść inna niż w pliku, nie „coś się działo”
+    val s = doc("ab"); s.saved(s.savePoint())
+    val seen = ArrayList<Boolean>()
+    fun then(step: () -> Unit) { step(); seen += s.changed() }
+    then { s.textChanged(2, "", "c") }; then { s.undo() }; then { s.redo() }
+    then { s.saved(s.savePoint()) }; then { s.undo() }; then { s.redo() }
+    then { s.textChanged(3, "", "d") }; then { s.undo() }   // znak dołączony do zapisanego kroku: cofnięcie mija stan zapisany
+    eq("stan zapisany: cofanie i ponawianie", seen.toList(), listOf(true, false, true, false, true, false, true, true))
+    seen.clear(); s.saved(s.savePoint()); val during = s.savePoint()
+    then { s.textChanged(0, "", "x ") }; then { s.saved(during) }; then { s.undo() }; then { s.detach() }
+    eq("stan zapisany: pisanie w trakcie zapisu, plik usunięty", seen.toList(), listOf(true, true, false, true))
+    s.saved(s.savePoint()); repeat(101) { s.textChanged(0, "", "y ") }; while (s.canUndo()) s.undo()
+    eq("stan zapisany: początek wypadł z historii", s.changed(), true)
 }
 
 /** PredictContext: tryb z treści (bez wymuszonej składni i bez trafienia po nazwie). */
