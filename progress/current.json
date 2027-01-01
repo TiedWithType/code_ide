@@ -1,20 +1,5 @@
 {
  "last_commit": "",
  "current_commit": "",
- "step_1": {
-  "desc": "TERM-TAB: terminal jako karta edytora zamiast osobnego okna w tle; zamknięcie karty kończy proces; polecenie „Otwórz terminal”",
-  "done": true,
-  "source": "właściciel 2027-01-01"
- },
- "step_2": {
-  "desc": "TERM-BRUSH: terminal w `brush` (Rust, zgodny z bashem) jako drugi program rozszerzenia Bun, bez niego `sh`; `cd` w granicach folderu projektu. Plik z Release `shell-tools` (`.github/workflows/shell-tools.yml`), `bun init` w bieżącym folderze; telefon: punkt 22",
-  "done": true,
-  "source": "właściciel 2027-01-01 (opcja B)"
- },
- "step_3": {
-  "desc": "AUD-5.5: audyt jakościowy zmian od 5.4 (bez podagentów, mały zakres): `bun init` z opcją na końcu instaluje pakiety, tekst udostępniony przy otwartym terminalu widać, `cd /sdcard/…`, stary ekran nie kończy terminala nowego, nawigacja po kodzie nie bierze `brush` za Buna; 0 ostrzeżeń -Wextra",
-  "done": true,
-  "source": "właściciel 2027-01-01"
- },
- "progress": 100
+ "progress": 0
 }
