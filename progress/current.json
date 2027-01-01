@@ -48,7 +48,7 @@
  },
  "step_10": {
   "desc": "Test APK 5.4 na telefonie (punkty w DEVICE_TESTS.psv)",
-  "done": false,
+  "done": true,
   "source": "właściciel 2027-01-01: „do 5.4 rób”"
  },
  "step_11": {

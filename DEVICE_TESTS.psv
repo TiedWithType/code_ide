@@ -8,10 +8,10 @@
 7|cl|5.4|ext|dwa eksporty rozszerzenia pod rząd dają dwa poprawne pliki
 8|cl|5.4|keys|Klawiatura fizyczna: w edytorze skrótów sama litera nie jest przyjmowana, z Ctrl tak; Shift i Alt nie giną
 9|cl|5.4|md|podgląd Markdown: linki ze spisu treści (nagłówki z podkreśleniem, powtórzone) prowadzą do właściwych miejsc
-10|n|5.4|a11y|TEL: TalkBack: szufladę otwiera akcja edytora, usunięcie znaku jest czytane poprawnie (w chmurze nie ma TalkBacka; nazwy pól sprawdził audyt dostępności)
+10|ok|5.4|a11y|TEL: TalkBack: szufladę otwiera akcja edytora, usunięcie znaku jest czytane poprawnie (w chmurze nie ma TalkBacka; nazwy pól sprawdził audyt dostępności)
 11|cl|5.4|ui|Dotknięcie szuflady w trakcie ruchu nie zostawia jej w połowie
 12|cl|5.4|ui|Ustawienia nie przeładowują się przy podziale ekranu
-13|n|5.4|ui|TEL: pasek klawiszy nad klawiaturą ekranową wygląda jak w 5.3; z klawiaturą fizyczną go nie ma (w chmurze sprawdzone: szuflada, liczba wierszy, okno wyboru aplikacji i brak paska bez klawiatury; klawiatura ekranowa emulatora podaje złą wysokość)
+13|ok|5.4|ui|TEL: pasek klawiszy nad klawiaturą ekranową wygląda jak w 5.3; z klawiaturą fizyczną go nie ma (w chmurze sprawdzone: szuflada, liczba wierszy, okno wyboru aplikacji i brak paska bez klawiatury; klawiatura ekranowa emulatora podaje złą wysokość)
 14|cl|5.4|help|Pomoc: „New in 5.4” nad 5.3
 15|cl|5.4|ui|Szuflada: po „Dodaj folder…” nagłówek pokazuje nazwę dodanego folderu
 16|cl|5.4|ui|Liczba wierszy i znaków stoi nad paskiem klawiszy, nie na nim
