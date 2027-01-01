@@ -97,7 +97,7 @@ class TerminalTab(private val a: CodeActivity) {
             minHeight = 0; minimumHeight = 0   // wiersz polecenia bez odstępu od wyjścia
             contentDescription = t("run_command")
             setSingleLine()
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS   // bez „widocznego hasła”: klawiatura dodaje mu rząd cyfr
             imeOptions = EditorInfo.IME_ACTION_SEND or EditorInfo.IME_FLAG_NO_EXTRACT_UI
             setOnEditorActionListener { _, _, e -> if (e == null) enter(); true }   // klawiatura ekranowa; klawisz niżej
             setOnKeyListener { _, code, e ->
