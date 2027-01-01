@@ -21,5 +21,5 @@
 20|cl|5.5|bun|terminal: `cd ..` ponad projekt i `cd /` dają komunikat i zostają w folderze; `cd src`, `cd ..`, samo `cd` działają
 21|cl|5.5|bun|terminal z `brush` (próba x64 wbudowana w APK): pętle, funkcje, `$(( ))`, kody błędów, wejście programu, `bun`, ■ przy `sleep 30`, folder po `cd`
 22|n|5.5|bun|TEL: aktualizacja rozszerzenia Bun pobiera też `brush`; `echo $BASH_VERSION` w terminalu pokazuje 5.2
-23|n|5.5|bun|TEL: po wyłączeniu powłoki w Ustawienia → Narzędzia terminal działa dalej w `sh`
-24|n|5.5|bun|TEL: `bun init` w nowym folderze tworzy pliki w tym folderze (bez folderu `init`), a przed instalacją pakietów widać komunikat
+23|cl|5.5|bun|po wyłączeniu powłoki w Ustawienia → Narzędzia terminal działa dalej w `sh`
+24|cl|5.5|bun|`bun init` w nowym folderze tworzy pliki w tym folderze (bez folderu `init`), a przed instalacją pakietów widać komunikat

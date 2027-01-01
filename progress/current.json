@@ -7,9 +7,9 @@
   "source": "właściciel 2027-01-01"
  },
  "step_2": {
-  "desc": "TERM-BRUSH: terminal w `brush` (Rust, zgodny z bashem) jako drugi program rozszerzenia Bun, bez niego `sh`; `cd` w granicach folderu projektu. Aplikacja gotowa; zostaje publikacja pliku i manifest rozszerzenia",
-  "done": false,
+  "desc": "TERM-BRUSH: terminal w `brush` (Rust, zgodny z bashem) jako drugi program rozszerzenia Bun, bez niego `sh`; `cd` w granicach folderu projektu. Plik z Release `shell-tools` (`.github/workflows/shell-tools.yml`), `bun init` w bieżącym folderze; telefon: punkt 22",
+  "done": true,
   "source": "właściciel 2027-01-01 (opcja B)"
  },
- "progress": 50
+ "progress": 100
 }
