@@ -75,6 +75,10 @@ class TerminalTab(private val a: CodeActivity) {
     val shown get() = open && Companion.shown
     private val run get() = session?.last?.takeIf { it.running }
     val running get() = run != null
+    /** Działa dłużej niż chwilę: dopiero wtedy kropka i ■, żeby nie migały przy `ls`. */
+    val busy get() = (run?.ms ?: 0) >= BUSY
+    /** ▶ ma co pokazać albo ■ co zatrzymać. */
+    val ready get() = running || target?.let { it.file != null || BunRun.isProject(it.dir) } == true
     val url get() = run?.url
     val name get() = session?.dir?.let(Terminal::name).orEmpty()
     /** Zieleń motywu: znak działającego polecenia na karcie. */
@@ -291,6 +295,7 @@ class TerminalTab(private val a: CodeActivity) {
             }
         }
         RunService.start(app)
+        Ui.main.postDelayed({ current?.header() }, BUSY + 20)
         latest()
     }
 
@@ -333,19 +338,11 @@ class TerminalTab(private val a: CodeActivity) {
         return text
     }
 
-    /** Polecenia pod ▶; ścieżki od folderu projektu. */
-    private fun lines(target: Target) = ArrayList<String>().apply {
-        target.file?.let { add(BunRun.command(it, target.dir, if (BunRun.html(it)) "--hot" else "run")); add(BunRun.command(it, target.dir, "build")) }
-        add("test")
-        if (File(target.dir, "package.json").isFile) add("install")
-        BunRun.scripts(target.dir).mapTo(this) { "run " + BunRun.quote(it) }
-    }.distinct().map { "bun $it" }
-
     /** ▶ / ■ nagłówka: polecenia projektu na liście pod [anchor] albo zatrzymanie działającego. */
     fun run(anchor: View) {
         run?.let { return it.stop() }
         val target = target ?: return
-        Dialogs.dropdown(anchor, lines(target).map { line -> Dialogs.Choice(line) { start(line, target.dir) } })
+        Dialogs.dropdown(anchor, BunRun.commands(target.dir, target.file).map { line -> Dialogs.Choice(line) { start(line, target.dir) } })
     }
 
     /** Strona serwera w przeglądarce. */
@@ -367,6 +364,7 @@ class TerminalTab(private val a: CodeActivity) {
             KeyRow.Key("↑", action = UP, title = "run_key_up"), KeyRow.Key("↓", action = DOWN, title = "run_key_down")) + "/-.|&\"'$*~<>".map { KeyRow.Key(it.toString(), it.toString()) }
         private const val REFRESH = 150L
         private const val RETRY = 100L
+        private const val BUSY = 500L   // ms
         private const val MAX_LINKS = 20_000
         private val LINK = java.util.regex.Pattern.compile("https?://[^\\s\"'<>)]+")
         const val GROUP = "run"

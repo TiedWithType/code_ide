@@ -212,6 +212,9 @@ private fun bunTests() {
         java.io.File(home, "package.json").writeText("""{"scripts":{"dev":"x","a b":"y"}}""")
         eq("uruchom: folder projektu i skrypty", BunRun.project(project) to BunRun.scripts(home).sorted(), home.absoluteFile to listOf("a b", "dev"))   // org.json na JVM nie trzyma kolejności
         eq("uruchom: polecenia dla pliku", listOf(BunRun.command(file, home), BunRun.command(java.io.File(project, "b c.test.ts"), home), BunRun.command(file, home, "build"), BunRun.command(java.io.File(home, "-x.js"), home), BunRun.command(java.io.File(home, "-x.test.js"), home)), listOf("run src/a.ts", "test './src/b c.test.ts'", "build ./src/a.ts --outdir=dist", "run ./-x.js", "test ./-x.test.js"))
+        val plain = java.io.File(dir, "plain").apply { mkdirs() }
+        eq("uruchom: bez package.json tylko polecenia pliku", listOf(BunRun.commands(plain, null), BunRun.commands(plain, java.io.File(plain, "a.js")), BunRun.commands(home, null).take(2)),
+            listOf(emptyList(), listOf("bun run a.js", "bun build ./a.js --outdir=dist"), listOf("bun test", "bun install")))
         eq("uruchom: strona HTML", BunRun.command(java.io.File(project, "a b.HTML"), home), "--hot 'src/a b.HTML'")
         eq("uruchom: początek z package.json", listOf("""{"scripts":{"start":"x","dev":"y"},"devDependencies":{"a":"1"}}""" to true, """{"scripts":{"dev":"y"},"devDependencies":{"a":"1"}}""" to false, """{"scripts":{"start":"x"},"dependencies":{}}""" to false, "{}" to true)
             .mapIndexed { i, (json, installed) -> java.io.File(dir, "first$i").let { d -> d.mkdirs(); java.io.File(d, "package.json").writeText(json); if (installed) java.io.File(d, "node_modules").mkdir(); BunRun.first(d) } }, listOf("run dev", "install", "run start", "install"))

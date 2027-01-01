@@ -1,5 +1,8 @@
 package com.code.ide.editor
 
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -7,8 +10,7 @@ import android.graphics.drawable.LayerDrawable
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.TextUtils
-import android.text.style.ForegroundColorSpan
-import android.text.style.ImageSpan
+import android.text.style.ReplacementSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -147,13 +149,13 @@ object EditorToolbar {
         val head = install(a) ?: return
         val terminal = a.terminal.shown
         val run = terminal || RunAction.button(a, d)
-        state(head, "action_preview", run || EditorMenu.canPreview(a, d))
+        state(head, "action_preview", if (terminal) a.terminal.ready else run || EditorMenu.canPreview(a, d))
         state(head, "action_format", !terminal && FormatAction.suits(a, d))
         state(head, "action_problems", !terminal && EditorProblems.suits(a, d))
         val b = head.findViewWithTag<ImageButton>("action_preview") ?: return
-        val label = AppUi.text(a, if (terminal && a.terminal.running) "run_stop" else if (terminal) "run_commands" else if (run) "run_title" else "external_preview_broser")
+        val label = AppUi.text(a, if (terminal && a.terminal.busy) "run_stop" else if (terminal) "run_commands" else if (run) "run_title" else "external_preview_broser")
         if (b.contentDescription == label) return
-        b.setImageDrawable(Icons.get(a, if (terminal && a.terminal.running) "stop" else if (run) "play" else "preview"))
+        b.setImageDrawable(Icons.get(a, if (terminal && a.terminal.busy) "stop" else if (run) "play" else "preview"))
         b.contentDescription = label
         b.tooltipText = label
     }
@@ -250,13 +252,29 @@ object EditorToolbar {
         }
     }
 
-    /** Karta terminala: ikona, nazwa, a gdy polecenie działa, zielona kropka; w tekście, więc razem stoją na środku karty. */
-    private fun label(a: CodeActivity, color: Int): CharSequence = SpannableStringBuilder("  ").apply {
-        Icons.get(a, "terminal")?.let {
-            it.setTint(color); it.setBounds(0, 0, dp(a, 18), dp(a, 18))
-            setSpan(ImageSpan(it, ImageSpan.ALIGN_CENTER), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    /** Karta terminala: ikona, stała nazwa, a gdy polecenie działa, zielona kropka. */
+    private fun label(a: CodeActivity, color: Int): CharSequence = SpannableStringBuilder().apply {
+        val side = dp(a, 18)
+        val gap = dp(a, 6)
+        Icons.get(a, "terminal")?.let { icon ->
+            icon.setTint(color); icon.setBounds(0, 0, side, side)
+            append(" ", Mark(side + gap) { c, x, y -> c.save(); c.translate(x, y - side / 2f); icon.draw(c); c.restore() }, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
-        append(a.terminal.name)
-        if (a.terminal.running) append(" ●", ForegroundColorSpan(a.terminal.green), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        append(AppUi.text(a, "terminal_title"))
+        if (a.terminal.busy) {
+            val r = dp(a, 4)
+            val green = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = a.terminal.green }
+            append(" ", Mark(gap + 2 * r) { c, x, y -> c.drawCircle(x + gap + r, y, r.toFloat(), green) }, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+    }
+
+    /** Znak w wierszu tekstu, rysowany na środku wysokości wielkich liter; nie zmienia wysokości wiersza, więc nazwa stoi równo z innymi kartami. */
+    private class Mark(private val width: Int, private val show: (Canvas, Float, Float) -> Unit) : ReplacementSpan() {
+        private val box = Rect()
+        override fun getSize(p: Paint, text: CharSequence?, start: Int, end: Int, fm: Paint.FontMetricsInt?) = width
+        override fun draw(c: Canvas, text: CharSequence?, start: Int, end: Int, x: Float, top: Int, y: Int, bottom: Int, p: Paint) {
+            p.getTextBounds("T", 0, 1, box)
+            show(c, x, y - box.height() / 2f)
+        }
     }
 }

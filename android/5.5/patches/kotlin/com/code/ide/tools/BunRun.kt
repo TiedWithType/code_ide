@@ -114,6 +114,14 @@ class BunRun private constructor(val command: String, dir: File, private val out
             File(dir, "package.json").takeIf { it.isFile && it.length() <= MAX_PACKAGE }?.let { JSONObject(it.readText()) }
         } catch (e: Exception) { AppLog.w("CodeIDE", "package.json", e); null }
 
+        fun isProject(dir: File) = File(dir, "package.json").isFile
+
+        /** Polecenia pod ▶ terminala: dla pliku [file], a dla projektu (`package.json` w [dir]) także testy, pakiety i skrypty. */
+        fun commands(dir: File, file: File?): List<String> = ArrayList<String>().apply {
+            file?.let { add(command(it, dir, if (html(it)) "--hot" else "run")); add(command(it, dir, "build")) }
+            if (isProject(dir)) { add("test"); add("install"); scripts(dir).mapTo(this) { "run " + quote(it) } }
+        }.distinct().map { "bun $it" }
+
         /** Nazwy skryptów z package.json, w kolejności z pliku. */
         fun scripts(dir: File): List<String> = json(dir)?.optJSONObject("scripts")?.keys()?.asSequence()?.toList().orEmpty()
 

@@ -1,5 +1,5 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
-1|cl|5.5|ui|Więcej → Otwórz terminal: otwiera się karta z ikoną i nazwą folderu, bez podpowiedzi u góry; folder projektu bieżącego pliku
+1|cl|5.5|ui|Więcej → Otwórz terminal: otwiera się karta „Terminal” z ikoną, bez podpowiedzi u góry; folder projektu bieżącego pliku
 2|cl|5.5|ui|przełączanie między kartą pliku a terminalem: wyjście, tekst i kursor zostają; wstecz chowa klawiaturę, potem wraca do pliku
 3|cl|5.5|bun|działające polecenie: zielona kropka na karcie, ▶ zmienia się w ■; ■ zatrzymuje
 4|cl|5.5|bun|✕ przy działającym poleceniu pyta; „Anuluj” zostawia, „Zatrzymaj i zamknij” kończy proces i usuwa kartę; bez polecenia i przez `exit` zamyka od razu, Enter nie trafia do dokumentu
@@ -14,3 +14,7 @@
 13|n|5.5|bun|TEL: Uruchom (▶) na pliku z pamięci telefonu: skrypt działa w karcie terminala (emulator nie daje Bunowi czytać /storage)
 14|n|5.5|ui|TEL: zmiana motywu przy otwartym terminalu, przewinięcie długiego pliku po powrocie z terminala, plik otwarty z szuflady przy widocznym terminalu
 15|n|5.5|keys|TEL: klawiatura ekranowa w terminalu jak w edytorze, bez rzędu cyfr u góry; nie poprawia wpisanych poleceń (`ls`, `cd`), strzałka wysyła polecenie
+16|cl|5.5|ui|nazwa karty zawsze „Terminal”, także po `cd`; ikona, nazwa i kropka równo z innymi kartami
+17|cl|5.5|bun|▶ na karcie terminala w folderze bez package.json i bez pliku jest wyszarzone
+18|n|5.5|ui|TEL: krótkie polecenie (`ls`) nie miga kropką ani ■
+19|n|5.5|bun|TEL: w folderze z package.json ▶ pokazuje `bun test`, `bun install` i skrypty
