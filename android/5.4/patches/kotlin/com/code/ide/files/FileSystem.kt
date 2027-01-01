@@ -47,6 +47,9 @@ abstract class FSFile(lastModified: Long) : FSElement(lastModified) {
     /** Data zmiany z zewnątrz, którą użytkownik zignorował (bez ponownego pytania o tę samą). */
     var ignored = 0L
 
+    /** Trwa zapis z karty: nowsza data pliku to własna zmiana. */
+    var saving = false
+
     open fun getDisplayPath(): String = getPath()
     override fun getIcon(): String = "file"
 }

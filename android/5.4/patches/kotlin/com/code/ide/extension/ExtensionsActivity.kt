@@ -181,7 +181,7 @@ class ExtensionsActivity : ExtensionInstallActivity() {
         val line = row("download", t("program_finish"), t("program_none", tool.name + " " + p.version, Programs.size(this, p.size))) {
             Programs.download(this, p, e.scripts(tool), progress(it), done)
         }
-        Programs.follow(p, progress(line), done)
+        if (InstallSession.loading == null) Programs.follow(p, progress(line), done)
     }
 
     private fun section(type: String, items: List<Pair<String, String?>>) {

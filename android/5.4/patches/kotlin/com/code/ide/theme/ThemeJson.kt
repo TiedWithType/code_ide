@@ -33,8 +33,6 @@ object ThemeJson {
         /** Edycja i usuwanie; brak = tylko motyw własny. */
         val allowEdit: Boolean? = null,
     ) {
-        /** Pierwsza czcionka z listy (edytor motywu). */
-
         fun withFonts(fonts: List<String>) = if (fonts == this.fonts) this else Data(name, base, background, colors, author, fonts, allowEdit)
     }
 

@@ -26,7 +26,10 @@ object JsonFormatAction {
 
         val cancelled = AtomicBoolean(false)
         val unit = a.tabCharacter
-        lateinit var dialog: AlertDialog   // wynik przychodzi na ten sam wątek po pokazaniu okna
+        val dialog = Dialogs.show(AlertDialog.Builder(a)
+            .setTitle(AppUi.text(a, "format_json_title"))
+            .setView(Dialogs.working(a, AppUi.text(a, "format_json_working")))
+            .setNegativeButton(AppUi.text(a, "generic_cancel")) { d, _ -> d.cancel() })
         val worker = Thread({
             val formatted = try { EditorKeyFeatures.formatJson(source, unit) } catch (_: Exception) { null }
             if (cancelled.get() || Thread.currentThread().isInterrupted) return@Thread
@@ -50,11 +53,7 @@ object JsonFormatAction {
             isDaemon = true
             priority = Thread.NORM_PRIORITY - 1
         }
-        dialog = Dialogs.show(AlertDialog.Builder(a)
-            .setTitle(AppUi.text(a, "format_json_title"))
-            .setView(Dialogs.working(a, AppUi.text(a, "format_json_working")))
-            .setNegativeButton(AppUi.text(a, "generic_cancel")) { d, _ -> d.cancel() }
-            .setOnCancelListener { cancelled.set(true); worker.interrupt() })
+        dialog.setOnCancelListener { cancelled.set(true); worker.interrupt() }
         dialog.setCanceledOnTouchOutside(false)
         worker.start()
     }

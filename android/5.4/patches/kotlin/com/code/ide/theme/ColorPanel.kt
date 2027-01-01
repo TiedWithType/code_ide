@@ -92,7 +92,8 @@ class ColorPanel(context: Context, color: Int, private val full: Boolean, privat
         private var shaders: (Float, Float) -> List<Shader> = { _, _ -> emptyList() }
         init { contentDescription = AppUi.text(context, label) }
 
-        fun set(x: Float, y: Float, knob: Int, shaders: (Float, Float) -> List<Shader>) { px = x; py = y; this.knob = knob; this.shaders = shaders; invalidate() }
+        fun set(x: Float, y: Float, knob: Int, shaders: (Float, Float) -> List<Shader>) { px = x; py = y; this.knob = knob; this.shaders = shaders; invalidate()
+            stateDescription = PERCENT.format(x) + if (tall == BAR) "" else ", " + PERCENT.format(1 - y) }
 
         override fun onDraw(c: Canvas) {
             val w = width.toFloat(); val h = height.toFloat(); val r = Ui.dp(context, 12).toFloat()
@@ -144,6 +145,7 @@ class ColorPanel(context: Context, color: Int, private val full: Boolean, privat
     companion object {
         private const val BAR = 48
         private const val STEP = .05f
+        private val PERCENT get() = java.text.NumberFormat.getPercentInstance()
 
         /** Szachownica pod kolorami z kryciem. */
         private fun checker(c: Context): Shader {

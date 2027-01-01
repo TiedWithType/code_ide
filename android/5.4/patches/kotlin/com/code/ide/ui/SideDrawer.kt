@@ -20,7 +20,7 @@ import kotlin.math.roundToInt
 /**
  * Side drawer replacing android.support.v4.widget.DrawerLayout (M4a): the child with layout_gravity="start"
  * (or "left") slides in from the left edge over the content. Opened by a swipe from the edge, closed by a swipe,
- * a tap on the scrim or Back. API used by the app: closeDrawers().
+ * a tap on the scrim or Back. API used by the app: openDrawer(), closeDrawers().
  */
 class SideDrawer @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : FrameLayout(context, attrs) {
     private val density = resources.displayMetrics.density

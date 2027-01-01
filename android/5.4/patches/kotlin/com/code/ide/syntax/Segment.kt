@@ -3,7 +3,7 @@
 package com.code.ide.syntax
 
 /** Line text for the token marker: either a char array window or a window over any CharSequence. */
-// @JvmField: pola czyta tools/engine/AppDump.kt z gotowego APK, a silnik sięga do nich przy każdym znaku
+// @JvmField: silnik sięga do pól przy każdym znaku
 class Segment(@JvmField var array: CharArray?, @JvmField var offset: Int, @JvmField var count: Int) : CharSequence {
     private var source: CharSequence? = null
 

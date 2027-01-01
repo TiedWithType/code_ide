@@ -8,14 +8,7 @@ class ChunkedCharSequence private constructor(chunkList: List<String>, private v
     private val chunks: Array<String> = chunkList.toTypedArray()
     private val starts: IntArray = IntArray(chunks.size + 1)
 
-    init {
-        var acc = 0
-        for (i in chunks.indices) {
-            starts[i] = acc
-            acc += chunks[i].length
-        }
-        starts[chunks.size] = acc
-    }
+    init { for (i in chunks.indices) starts[i + 1] = starts[i] + chunks[i].length }
 
     override val length: Int get() = total
 

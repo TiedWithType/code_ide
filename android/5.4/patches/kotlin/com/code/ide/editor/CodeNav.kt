@@ -152,7 +152,7 @@ object CodeNav {
             if (new == old) return@input
             // zmiana zapisuje pliki na dysku, więc najpierw muszą tam być wszystkie własne zmiany
             val unsaved = a.openDocuments.filter { it !== s.doc && it.changed() && suits(a, it) }
-            if (unsaved.isNotEmpty()) return@input say(a, "rename_unsaved", unsaved.joinToString { it.getName().orEmpty() })
+            if (unsaved.isNotEmpty()) return@input say(a, "rename_unsaved", unsaved.joinToString { it.getName() })
             fun show() {   // „Formatuj przy zapisie” mogło przesunąć nazwę, kursor przesuwa się razem z nią
                 val text = a.textEditor.text.toString()
                 val now = word(text, a.textEditor.selectionStart.coerceAtLeast(0))?.takeIf { text.substring(it) == old } ?: return say(a, "rename_changed")

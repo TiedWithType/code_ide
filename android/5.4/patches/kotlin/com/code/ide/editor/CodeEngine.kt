@@ -106,7 +106,7 @@ object CodeEngine {
         if (a.textEditor.length() > ToolsEngine.MAX_TEXT) return null
         val tool = ToolsEngine.checkers(a, language).firstOrNull { it.tool.program != null && has(it) } ?: return null
         val file = d.getFile(); val fs = file?.fileSystem
-        val path = (if (d.isLocal()) d.getPath() else null)?.takeIf { fs != null } ?: File(a.cacheDir, "untitled/" + d.getName().orEmpty().replace('/', '_')).path
+        val path = (if (d.isLocal()) d.getPath() else null)?.takeIf { fs != null } ?: File(a.cacheDir, "untitled/" + d.getName().replace('/', '_')).path
         val root = (if (file != null && fs != null && d.isLocal()) root(fs, file)?.getPath() else null) ?: File(path).parent!!
         return Place(d, tool, fs, root, if (SOURCE.containsMatchIn(path)) path else "$path.$end")
     }

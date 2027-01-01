@@ -33,7 +33,7 @@ object ExtensionsEngine {
     /** Czcionka z rozszerzenia do wyboru: [value] do ustawień, [label] z manifestu. */
     class Font(val value: String, val label: String)
 
-    private var store: ExtensionStore? = null
+    @Volatile private var store: ExtensionStore? = null
     private var packed: Map<String, ByteArray>? = null
 
     /** `extension:<id>/<klucz z manifestu>`; id nie zawiera ukośnika, klucz może. */
@@ -70,8 +70,9 @@ object ExtensionsEngine {
         }
 
     fun store(context: Context): ExtensionStore {
+        store?.let { return it }
         val c = context.applicationContext ?: context
-        return synchronized(this) {
+        return synchronized(ModeProvider.LOAD) {   // ta sama blokada co [SyntaxEngine.ready], więc katalog wczytuje jeden wątek
             store ?: run {
                 if (ModeProvider.instance.names(false).isEmpty()) SyntaxEngine.loadBuiltIn(c)
                 val own = integrated(pack(c))

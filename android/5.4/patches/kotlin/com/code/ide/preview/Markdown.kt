@@ -571,10 +571,10 @@ object Markdown {
     /** Dłuższy nagłówek bez zdejmowania linków i kursywy: czas wzorców rośnie z kwadratem długości. */
     private const val ANCHOR_MAX = 300
     private val ANCHOR_LINK = Regex("!?\\[([^\\]]*)](?:\\([^)]*\\)|\\[[^\\]]*])")
-    private val ANCHOR_ITALIC = Regex("(?<![\\p{L}\\p{N}_])(_{1,2})(?=\\S)(.+?)(?<=\\S)\\1(?![\\p{L}\\p{N}_])")
+    private val ANCHOR_ITALIC = Regex("`[^`]*`|(?<![\\p{L}\\p{N}_])(_{1,2})(?=\\S)(.+?)(?<=\\S)\\1(?![\\p{L}\\p{N}_])")
 
     /** Kotwica nagłówka jak na GitHubie: małe litery, sam tekst linku, bez znaków przestankowych (poza „_” i „-”), spacje → „-”. */
-    fun slug(text: String): String = (if (text.length > ANCHOR_MAX) text else text.replace(ANCHOR_LINK, "$1").replace(ANCHOR_ITALIC, "$2"))
+    fun slug(text: String): String = (if (text.length > ANCHOR_MAX) text else text.replace(ANCHOR_LINK, "$1").replace(ANCHOR_ITALIC) { m -> m.groupValues[2].ifEmpty { m.value } })
         .lowercase(java.util.Locale.ROOT).trim().replace(Regex("[^\\p{L}\\p{M}\\p{N}_ -]"), "").replace(' ', '-')
 
     fun escape(s: String): String = buildString(s.length + 16) {

@@ -59,7 +59,6 @@ object Fields {
      * górną krawędź. [background] = kolor tła pod etykietą (domyślnie tło okna dialogowego). Podpowiedź pola przechodzi do etykiety.
      */
     fun labeled(input: android.widget.EditText, label: CharSequence = input.hint ?: "", background: Int? = null): android.widget.FrameLayout {
-        val c = input.context
         input.hint = null
         outlinedField(input)
         input.accessibilityDelegate = object : View.AccessibilityDelegate() {

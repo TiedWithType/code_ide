@@ -195,10 +195,10 @@ class Document private constructor() {
         saved = null
     }
 
-    /** [last] = ostatnia zmiana w historii; dopisane znaki powiększają ją w miejscu ([Change.add]), stąd też jej długość. Początek historii (null) liczy się, dopóki nic z niej nie wypadło ([dropped]). */
+    /** [last] = ostatnia zmiana w historii; jej początek (null) liczy się, dopóki nic z niej nie wypadło ([dropped]). */
     class SavePoint internal constructor(private val last: Change?, private val dropped: Int) {
-        private val size = last?.size() ?: 0
-        internal fun at(change: Change?, droppedNow: Int) = change === last && if (change == null) dropped == droppedNow else change.size() == size
+        init { last?.closed = true }
+        internal fun at(change: Change?, droppedNow: Int) = change === last && (change != null || dropped == droppedNow)
         /** Liczba kroków [all] do tego miejsca. */
         internal fun index(all: List<Change>, droppedNow: Int) = (listOf(null) + all).indexOfFirst { at(it, droppedNow) }
     }

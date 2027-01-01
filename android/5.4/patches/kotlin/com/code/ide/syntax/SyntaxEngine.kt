@@ -15,8 +15,8 @@ object SyntaxEngine {
     /** Katalog trybów wczytany (pierwsze użycie w procesie). */
     fun ready(context: Context): ModeProvider {
         if (!loaded) synchronized(ModeProvider.LOAD) {
-            if (ModeProvider.instance.getModes().isNotEmpty()) return@synchronized   // inny wątek albo [added] w trakcie wczytywania
-            loadBuiltIn(context)
+            if (loaded) return@synchronized
+            if (ModeProvider.instance.getModes().isEmpty()) loadBuiltIn(context)   // mógł go już wczytać magazyn rozszerzeń
             try { added(context) } catch (e: Exception) { AppLog.e("CodeIDE", "custom modes", e) }
             loaded = ModeProvider.instance.getModes().isNotEmpty()
         }

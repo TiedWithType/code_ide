@@ -100,17 +100,24 @@ object SnippetsEngine {
 
     /** Nieczytelny zapis trafia do pliku [BAD], bo następna zmiana go nadpisze. */
     private fun unreadable(context: Context, source: String): SnippetData {
-        try {
-            val f = File(context.filesDir, BAD)
-            if (!f.isFile || f.readText() != source) { f.replaceText(source); Notice.show(context, AppUi.text(context, "snip_unreadable", BAD)) }
-        } catch (e: IOException) { AppLog.e("CodeIDE", "snippets", e) }
+        try { keep(context, source) } catch (e: IOException) { AppLog.e("CodeIDE", "snippets", e); unkept = source }
         return SnippetData()
+    }
+
+    /** Nieczytelny zapis, którego nie udało się odłożyć: [save] próbuje jeszcze raz i bez kopii go nie zastępuje. */
+    private var unkept: String? = null
+
+    @Throws(IOException::class)
+    private fun keep(context: Context, source: String) {
+        val f = File(context.filesDir, BAD)
+        if (!f.isFile || f.readText() != source) { f.replaceText(source); Notice.show(context, AppUi.text(context, "snip_unreadable", BAD)) }
     }
 
     @Synchronized
     @Throws(IOException::class)
     fun save(context: Context, data: SnippetData) {
         data.limitError()?.let { throw IOException(it) }
+        unkept?.let { try { keep(context, it) } catch (e: IOException) { throw IOException("err_save", e) }; unkept = null }
         val json = data.toJson()
         if (!context.getSharedPreferences(PREFS, 0).edit()
                 .putString(KEY_DATA, json).commit()

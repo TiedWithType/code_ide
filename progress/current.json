@@ -58,8 +58,8 @@
  },
  "step_12": {
   "desc": "AUD-5.4: audyt zmian od 5.3 i poprawki",
-  "done": false,
+  "done": true,
   "source": "właściciel 2027-01-01: „tylko 2, potem audyt jak ostatnio”"
  },
- "progress": 90
+ "progress": 91
 }

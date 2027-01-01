@@ -51,12 +51,12 @@ class ExtensionExportActivity : FileTransferActivity() {
     private lateinit var snippets: SnippetData
 
     override val prefix = "extension_export_"
-    /** Osobny plik każdego ekranu: poprzedni eksport może się jeszcze zapisywać. */
+    /** Osobny plik każdego eksportu: poprzedni eksport może się jeszcze zapisywać. */
     private lateinit var zip: File
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        zip = File(cacheDir, state?.getString(STATE_ZIP) ?: (ZIP + System.nanoTime() + ".zip"))
+        zip = state?.getString(STATE_ZIP)?.let { File(cacheDir, it) } ?: fresh()
         if (state == null) cacheDir.listFiles { f -> f.name.startsWith(ZIP) && f.lastModified() < System.currentTimeMillis() - 86_400_000L }?.forEach { it.delete() }
         themes = ThemeEngine.own(this)
         snippets = SnippetsEngine.load(this)
@@ -143,6 +143,8 @@ class ExtensionExportActivity : FileTransferActivity() {
 
     private fun prefs() = Prefs.of(this)
 
+    private fun fresh() = File(cacheDir, ZIP + System.nanoTime() + ".zip")
+
     private fun export() {
         val fields = mapOf("name" to name, "author" to author, "version" to version, "description" to description)
         val head = try {
@@ -160,7 +162,7 @@ class ExtensionExportActivity : FileTransferActivity() {
             snippets.takeIf { SNIPPETS in checked }, snippets.takeIf { BLOCKS in checked })
         busy(true)
         val app = applicationContext
-        val target = zip
+        val target = fresh().also { zip = it }
         Thread({
             val result: Any = try {
                 val built = ExtensionExport.build(head, items) { entry ->

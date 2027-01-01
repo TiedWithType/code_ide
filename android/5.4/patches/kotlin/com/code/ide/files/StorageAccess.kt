@@ -62,7 +62,7 @@ object StorageAccess {
         return null
     }
 
-    /** Kopia pliku przez plik pomocniczy obok celu i atomową podmianę; po błędzie (np. brak miejsca) cel zostaje taki, jaki był. */
+    /** Kopia pliku przez plik pomocniczy obok celu i atomową podmianę; po błędzie (np. brak miejsca) cel zostaje taki, jaki był (poza [overwrite]). */
     @Throws(IOException::class)
     fun copy(from: File, to: File) {
         val src = from.canonicalFile
@@ -81,7 +81,7 @@ object StorageAccess {
         }
     }
 
-    /** Treść wpisana w istniejący plik, tylko gdy na pewno się zmieści. */
+    /** Treść wpisana w istniejący plik, tylko gdy według systemu się zmieści; błąd w trakcie zostawia go uciętym. */
     private fun overwrite(src: File, dst: File) {
         if (dst.parentFile!!.usableSpace + dst.length() < src.length()) throw IOException("ENOSPC: ${dst.name}")
         src.inputStream().use { from -> dst.outputStream().use { from.copyTo(it) } }

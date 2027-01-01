@@ -143,7 +143,7 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
         before(text, 0, was, new.length)
         shown = null
         setContent(new, LineIndex.of(new))
-        told(0, was, new.length)
+        told(0, was, new.length, false)   // inna treść, nie edycja: czytnik nie czyta całej jako dopisanej
         flush()
     }
 
@@ -646,12 +646,12 @@ class CodeView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
     fun removeTextChangedListener(w: TextWatcher) { watchers.remove(w) }
     /** Z [CodeText], przed zmianą. */
     fun before(t: CodeText, start: Int, old: Int, new: Int) { for (w in watchers.toTypedArray()) w.beforeTextChanged(t, start, old, new) }
-    private fun told(start: Int, old: Int, new: Int) {
+    private fun told(start: Int, old: Int, new: Int, edit: Boolean = true) {
         scripts.reset()
         val all = watchers.toTypedArray(); val t = text
         for (w in all) w.onTextChanged(t, start, old, new)
         for (w in all) w.afterTextChanged(t)
-        access.changed(start, new)
+        if (edit) access.changed(start, new)
     }
 
     private var batch = 0

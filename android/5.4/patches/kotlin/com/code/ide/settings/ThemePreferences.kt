@@ -171,7 +171,7 @@ open class ThemePreferences : Screen() {
         prefetch(t.getFonts())   // lista czcionek w oknie wyboru: tylko pobrane
         back.set(true)
         title = if (new) t("theme_create") else t.name
-        val (fontBox, fontText) = Fields.select(this, t("theme_font"), fontChoices(t).shown()) { text -> chooseFont(t) { text.text = it } }
+        val (fontBox) = Fields.select(this, t("theme_font"), fontChoices(t).shown()) { text -> chooseFont(t) { text.text = it } }
         val top = LinearLayout(this).apply {
             isBaselineAligned = false
             base?.let { addView(it, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(12f) }) }

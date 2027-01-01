@@ -356,32 +356,34 @@ object FileActions {
             val before = d.getFile()
             val changedPath = before?.getPath() != file.getPath()
             val go = { overwrite = true; execute() }
-            fun ask(title: String, message: String) = Dialogs.confirm(a, AppUi.text(a, title), message, AppUi.text(a, "file_management_overwrite")) { go() }
+            fun ask(title: String, message: String) { if (!a.isDestroyed) Dialogs.confirm(a, AppUi.text(a, title), message, AppUi.text(a, "file_management_overwrite")) { go() } }
             if (!overwrite && changedPath) return FilesEngine.run("fileExists", { fs.fileExists(a, file) }) {
                 if (it.getOrDefault(false)) ask("file_management_file_exists", AppUi.text(a, "file_management_file_exists_msg")) else go()
             }
             // plik zmieniony poza aplikacją od wczytania: zapis tylko po zgodzie
-            if (!overwrite && before != null && before.lastModified > 0) return FilesEngine.run("lastModified", { fs.lastModified(a, file) }) {
+            if (!overwrite && before != null && before.lastModified > 0 && !before.saving) return FilesEngine.run("lastModified", { fs.lastModified(a, file) }) {
                 if (it.getOrDefault(-1L) > before.lastModified) ask("file_management_file_changed", AppUi.text(a, "file_changed_overwrite", file.getName()))
                 else go()
             }
             if (!formatted) {
                 formatted = true
                 // cel zapisu, nie dotychczasowy plik: liczą się ustawienia projektu z nowego folderu
-                if (FormatAction.onSave(a, d, file.getName().orEmpty(), if (fs is LocalFileSystem) file.getPath() else null) { go() }) return
+                if (FormatAction.onSave(a, d, file.getName(), if (fs is LocalFileSystem) file.getPath() else null) { go() }) return
             }
             // nieudane „Zapisz jako”: karta wraca do poprzedniego pliku
-            fun back() { if (changedPath && d.getFile() === file) d.setFile(before) }
+            fun back() { file.saving = false; if (changedPath && d.getFile() === file) d.setFile(before) }
             try {
                 file.fileSystem = fs
                 remember(a, fs)
                 d.setFile(file)
                 tidy(a, d)
                 val saved = d.savePoint()
+                file.saving = true
                 val write = d.saving()
                 fun upload() = FilesEngine.run("upload", { fs.upload(a, file) }) {
                     val e = it.exceptionOrNull()
                     if (e != null) { back(); return@run failed(a, AppUi.text(a, "error_save_failed"), e, AppUi.text(a, "error_save_failed_msg")) }
+                    file.saving = false
                     d.saved(saved)   // zmiany wpisane w trakcie wysyłania zostają niezapisane
                     EditorDocs.save(a)
                     EditorToolbar.tabs(a)
@@ -421,7 +423,7 @@ object FileActions {
         val fs = file.fileSystem ?: return
         FilesEngine.run("lastModified", { if (!fs.isInitialized(a)) fs.initialize(a, false); fs.lastModified(a, file) }) {
             val time = it.getOrDefault(-1L)
-            if (time == -1L || time <= maxOf(file.lastModified, file.ignored) || a.isFinishing || asked === file) return@run
+            if (time == -1L || time <= maxOf(file.lastModified, file.ignored) || file.saving || a.isFinishing || a.isDestroyed || asked === file) return@run
             asked = file
             val message = AppUi.text(a, "file_management_file_changed_on_disk")
                 .replace("\$file\$", file.getPath())

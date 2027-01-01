@@ -114,7 +114,7 @@ object FormatAction {
     }
 
     /** Formatuje i wstawia wynik jednym krokiem cofania; tekst zmieniony w trakcie zostaje bez zmian (błąd changed). */
-    private fun run(a: CodeActivity, d: Document, tool: ToolsEngine.Tool, from: Int, to: Int, limit: Long, name: String = d.getName().orEmpty(),
+    private fun run(a: CodeActivity, d: Document, tool: ToolsEngine.Tool, from: Int, to: Int, limit: Long, name: String = d.getName(),
                     path: String? = if (d.isLocal()) d.getPath() else null, method: String = "format", done: (Formatted?, String) -> Unit): ToolHost.Job {
         val editor = a.textEditor
         val version = d.textVersion()

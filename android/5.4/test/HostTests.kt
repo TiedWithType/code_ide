@@ -1155,6 +1155,7 @@ fun markdown() {
     val M = com.code.ide.preview.Markdown
     eq("nagłówek z kotwicą", M.toHtml("## Polski"), "<h2 id=\"polski\">Polski</h2>\n")
     eq("slug jak GitHub", M.slug("Code IDE 2.2.0 “Quill”"), "code-ide-220-quill")
+    eq("slug: kod bez kursywy", M.slug("_Nowa_ metoda `__init__`"), "nowa-metoda-__init__")
     eq("slug: podkreślenia i linki jak GitHub", listOf("my_func name", "[Zmiany](a.md) _w_ *5.4*").map(M::slug), listOf("my_func-name", "zmiany-w-54"))
     eq("nagłówki o tej samej nazwie", Regex("id=\"([^\"]+)").findAll(M.toHtml("# A\n\n# A\n\n# A")).map { it.groupValues[1] }.toList(), listOf("a", "a-1", "a-2"))
     eq("akapit z łamaniem", M.toHtml("a\nb"), "<p>a b</p>\n")
@@ -2287,8 +2288,8 @@ fun tagUndo() {
     fun then(step: () -> Unit) { step(); seen += s.changed() }
     then { s.textChanged(2, "", "c") }; then { s.undo() }; then { s.redo() }
     then { s.saved(s.savePoint()) }; then { s.undo() }; then { s.redo() }
-    then { s.textChanged(3, "", "d") }; then { s.undo() }   // znak dołączony do zapisanego kroku: cofnięcie mija stan zapisany
-    eq("stan zapisany: cofanie i ponawianie", seen.toList(), listOf(true, false, true, false, true, false, true, true))
+    then { s.textChanged(3, "", "d") }; then { s.undo() }   // znak dopisany po zapisie to osobny krok
+    eq("stan zapisany: cofanie i ponawianie", seen.toList(), listOf(true, false, true, false, true, false, true, false))
     seen.clear(); s.saved(s.savePoint()); val during = s.savePoint()
     then { s.textChanged(0, "", "x ") }; then { s.saved(during) }; then { s.undo() }; then { s.detach() }
     eq("stan zapisany: pisanie w trakcie zapisu, plik usunięty", seen.toList(), listOf(true, true, false, true))

@@ -180,6 +180,7 @@ object EmmetEngine {
                     val run = ArrayList(waiting); waiting.clear()
                     run.forEach { it() }
                 }
+                override fun onReceivedError(v: WebView, r: android.webkit.WebResourceRequest, e: android.webkit.WebResourceError) { if (r.isForMainFrame) destroy() }
                 /** Bez `true` system zamyka całą aplikację (także gdy proces zabił brak pamięci). */
                 override fun onRenderProcessGone(v: WebView, detail: RenderProcessGoneDetail): Boolean {
                     destroy()

@@ -53,7 +53,9 @@ class RunService : Service() {
         fun result(c: Context, title: String, text: String): Boolean {
             val manager = c.getSystemService(NotificationManager::class.java)
             if (!manager.areNotificationsEnabled()) return false
-            manager.notify(RESULT, builder(c, title, text).setAutoCancel(true).build())
+            val notice = builder(c, title, text).setAutoCancel(true).build()
+            if (manager.getNotificationChannel(CHANNEL).importance == NotificationManager.IMPORTANCE_NONE) return false
+            manager.notify(RESULT, notice)
             return true
         }
 

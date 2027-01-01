@@ -109,7 +109,7 @@ object FindDialog {
                 buttons.forEach { it.isEnabled = false }
                 dialog.setCancelable(false)   // bez zamknięcia w trakcie liczenia (wynik nie przepada bez słowa)
                 Thread({
-                    var n = 0; var out: String? = null; var d: IntArray? = null; var oom = false
+                    var n: Int; var out: String? = null; var d: IntArray? = null; var oom = false
                     try {
                         n = SearchReplace.count(old, q, icaseOn, regexOn)
                         out = if (n == 0) null else SearchReplace.replaceAll(old, q, r, icaseOn, regexOn)

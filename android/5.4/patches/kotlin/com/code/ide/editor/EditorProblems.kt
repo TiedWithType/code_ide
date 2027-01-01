@@ -92,7 +92,7 @@ class EditorProblems(private val a: CodeActivity) {
         val run = next()
         val at = d.textVersion()
         val text = editor.text.toString()
-        val name = d.getName().orEmpty(); val path = if (d.isLocal()) d.getPath() else null
+        val name = d.getName(); val path = if (d.isLocal()) d.getPath() else null
         val unit = a.tabCharacter; val tab = editor.tabSize
         val results = arrayOfNulls<List<Problem>>(tools.size)
         var left = tools.size
