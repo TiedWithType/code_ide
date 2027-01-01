@@ -23,5 +23,5 @@
 22|ok|5.5|bun|TEL: aktualizacja rozszerzenia Bun pobiera też `brush`; `echo $BASH_VERSION` w terminalu pokazuje 5.2
 23|cl|5.5|bun|po wyłączeniu powłoki w Ustawienia → Narzędzia terminal działa dalej w `sh`
 24|ok|5.5|bun|`bun init` w nowym folderze tworzy pliki w tym folderze (bez folderu `init`), a przed instalacją pakietów widać komunikat
-25|n|5.5|bun|`bun init -y` w pustym folderze instaluje pakiety; `cd /sdcard/Download` działa jak `cd Download`
-26|n|5.5|ui|tekst udostępniony z innej aplikacji przy otwartej karcie terminala: widać dokument z tekstem
+25|cl|5.5|bun|`bun init -y` w pustym folderze instaluje pakiety; `cd /sdcard/Download` działa jak `cd Download`
+26|n|5.5|ui|TEL: tekst udostępniony z innej aplikacji przy otwartej karcie terminala: widać dokument z tekstem
