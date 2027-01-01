@@ -6,5 +6,10 @@
   "done": true,
   "source": "właściciel 2027-01-01"
  },
+ "step_2": {
+  "desc": "TERM-BUN: proste polecenia terminala przez powłokę Buna (`bun exec`), reszta przez `sh`; `cd` w granicach folderu projektu",
+  "done": true,
+  "source": "właściciel 2027-01-01 (opcja C)"
+ },
  "progress": 100
 }

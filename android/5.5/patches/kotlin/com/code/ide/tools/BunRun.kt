@@ -92,7 +92,7 @@ class BunRun private constructor(val command: String, dir: File, private val out
         /** [done] w wątku roboczym. Poprzednie polecenie musi być już zakończone. */
         fun start(c: Context, program: File, command: String, dir: File, home: File, output: Terminal.Output, done: (BunRun) -> Unit): BunRun {
             val end = File(c.cacheDir, "terminal-dir")
-            val args = listOf("-c", "HOME=\$$HOME\ntrap 'pwd > \"\$$END\"' EXIT\n$command")
+            val args = listOf("-c", "HOME=\$$HOME\n" + if (Terminal.bun(command)) "exec \"\$BUN_LD\" \"\$BUN_REAL\" exec ${quote(command)}" else "trap 'pwd > \"\$$END\"' EXIT\n$command")
             return BunRun(command, dir, output, end).also { current = it; it.begin({ env ->
                 end.delete()
                 Bun.start(c, program, args, dir, env = env + mapOf(END to end.path, HOME to home.path, "FORCE_COLOR" to "1"), name = "sh")

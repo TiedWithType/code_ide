@@ -10,11 +10,14 @@
 9|cl|5.5|files|plik otwarty przez Szybkie otwieranie przy widocznym terminalu pokazuje się na wierzchu, terminal zostaje w kartach
 10|cl|5.5|keys|klawiatura fizyczna w terminalu: Ctrl+Tab i Ctrl+1…9 zmieniają karty, Ctrl+W zamyka terminal, Tab uzupełnia nazwy
 11|cl|5.5|ext|bez rozszerzenia Bun „Otwórz terminal” pokazuje komunikat z przejściem do rozszerzeń
-12|n|5.5|bun|TEL: usunięcie aplikacji z listy ostatnich kończy proces i powiadomienie
-13|n|5.5|bun|TEL: Uruchom (▶) na pliku z pamięci telefonu: skrypt działa w karcie terminala (emulator nie daje Bunowi czytać /storage)
-14|n|5.5|ui|TEL: zmiana motywu przy otwartym terminalu, przewinięcie długiego pliku po powrocie z terminala, plik otwarty z szuflady przy widocznym terminalu
+12|ok|5.5|bun|TEL: usunięcie aplikacji z listy ostatnich kończy proces i powiadomienie
+13|ok|5.5|bun|TEL: Uruchom (▶) na pliku z pamięci telefonu: skrypt działa w karcie terminala (emulator nie daje Bunowi czytać /storage)
+14|ok|5.5|ui|TEL: zmiana motywu przy otwartym terminalu, przewinięcie długiego pliku po powrocie z terminala, plik otwarty z szuflady przy widocznym terminalu
 15|ok|5.5|keys|TEL: klawiatura ekranowa w terminalu jak w edytorze, bez rzędu cyfr u góry; nie poprawia wpisanych poleceń (`ls`, `cd`), strzałka wysyła polecenie
 16|ok|5.5|ui|nazwa karty zawsze „Terminal”, także po `cd`; ikona, nazwa i kropka równo z innymi kartami
 17|ok|5.5|bun|▶ na karcie terminala w folderze bez package.json i bez pliku jest wyszarzone
 18|ok|5.5|ui|TEL: krótkie polecenie (`ls`) nie miga kropką ani ■
 19|ok|5.5|bun|TEL: w folderze z package.json ▶ pokazuje `bun test`, `bun install` i skrypty
+20|cl|5.5|bun|terminal: `cd ..` ponad projekt i `cd /` dają komunikat i zostają w folderze; `cd src`, `cd ..`, samo `cd` działają
+21|cl|5.5|bun|terminal: `echo a | cat`, `mkdir -p x && touch x/a`, `rm -rf x` (powłoka Buna) i `for i in 1 2; do echo $i; done` (`sh`) działają; błędne polecenie pokazuje kod
+22|n|5.5|bun|TEL: proste polecenie w powłoce Buna kończy się bez odczuwalnego opóźnienia, ■ zatrzymuje `sleep 30`

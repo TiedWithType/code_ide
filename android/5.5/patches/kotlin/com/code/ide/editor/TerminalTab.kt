@@ -159,7 +159,7 @@ class TerminalTab(private val a: CodeActivity) {
     fun open(target: Target) {
         val old = session
         if (!running) {
-            if (old != null && old.home == target.dir) old.last = null else session = Terminal(target.dir, history)
+            if (old != null && old.home == target.dir) old.start(target.dir) else session = Terminal(target.dir, history)
             Companion.target = target
         }
         show()
@@ -273,11 +273,16 @@ class TerminalTab(private val a: CodeActivity) {
         val line = text.trim()
         if (Terminal.EXIT.matches(line)) return close()
         if (line == "clear") { terminal.output.clear(); return latest() }
-        if (dir != terminal.dir) terminal.last = null   // plik z edytora: znów folder projektu
+        if (dir != terminal.dir) terminal.start(dir)   // plik z edytora: znów folder projektu
         terminal.echo(line)
         if (line.isEmpty()) return latest()
         terminal.remember(line)
         at = history.size
+        terminal.cd(line)?.let { (id, name) ->
+            if (id.isNotEmpty()) terminal.output.note(t(id, name))
+            return latest()
+        }
+        terminal.start(dir)
         Notice.drop(GROUP)
         RunService.clear(a)
         val app = a.applicationContext

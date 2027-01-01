@@ -205,6 +205,13 @@ private fun bunTests() {
         fun scripts(t: String) = PackageScripts.find(t).map { check("package.json: miejsce nazwy", t.substring(it.start, it.end) == it.name); "${t.substring(0, it.start).count { c -> c == '\n' }} ${it.name}" }
         eq("package.json: skrypty", scripts("{\n \"a\": {\"scripts\": {\"no\": \"x\"}},\n \"scripts\": {\n  \"dev\": \"echo \\\"{\",\n  \"b:c\":\n   \"x\", \"d\": [\"e\"]\n },\n \"files\": [\"scripts\"], \"x\": {\"y\": \"z\"}\n}"), listOf("3 dev", "4 b:c", "5 d"))
         eq("package.json: niedokończony", scripts("{\"scripts\": {\n\"dev\": \"x\n\"test\": \"y\",\n\"q"), listOf("1 dev"))
+        java.io.File(terminal.home, "a b").mkdirs()
+        eq("terminal: cd w granicach projektu", listOf("cd web", "cd ..", "cd ..", "cd 'a b'", "cd", "cd a\\ b", "cd ~/web", "cd /", "cd nic", "cd -", "cd web && ls", "cdx").map { l -> terminal.cd(l)?.first to terminal.dir.relativeTo(terminal.home).path },
+            listOf("" to "web", "" to "", "terminal_outside" to "", "" to "a b", "" to "", "" to "a b", "" to "web", "terminal_outside" to "web", "terminal_no_folder" to "web", null to "web", null to "web", null to "web"))
+        terminal.start(terminal.home)
+        val inBun = listOf("echo hi | cat", "mkdir -p q && touch q/a", "A=1 env", "echo \$HOME 'a # b' \"x y\"", "cat x 2>&1 | grep a", "echo \$(date +%Y)", "echo {1,2}", "rm -rf q; pwd", "vite build")
+        val inSh = listOf("ls", "echo a; ls", "bun run dev", "A=1 bun x", "echo a # b", "sleep 1 & echo", "echo \$?", "echo \${A}", "echo \$((1+2))", "for i in 1; do echo; done", "f() { :; }", "cat <<< a", "a 2>&1 >b", "a > b 2>&1", "echo 'a", "echo \"a", "! true", "[ -f a ]", "echo `date`", "(cd a)", "echo \"\$(date)\"", "cd a && pwd", "echo \\")
+        eq("terminal: wybór powłoki", (inBun + inSh).filter(Terminal::bun), inBun)
         eq("terminal: exit", listOf("exit", "exit 3", "exit;", "exits", "exit x", "echo exit").map(Terminal.EXIT::matches), listOf(true, true, true, false, false, false))
         for (l in listOf("a", "b", "a")) terminal.remember(l)
         eq("terminal: historia bez powtórzeń", terminal.history, listOf("b", "a"))
