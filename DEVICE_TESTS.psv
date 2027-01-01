@@ -1,12 +1,15 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
-1|n|5.5|ui|Więcej → Otwórz terminal: otwiera się karta z ikoną i nazwą folderu, bez podpowiedzi u góry; `pwd` daje folder projektu bieżącego pliku
-2|n|5.5|ui|przełączanie między kartą pliku a terminalem: wyjście, tekst, kursor i przewinięcie pliku zostają; wstecz wraca do pliku
-3|n|5.5|bun|Uruchom plik: polecenie działa w karcie terminala, kropka jest zielona, ▶ zmienia się w ■; ■ zatrzymuje
-4|n|5.5|bun|✕ przy działającym poleceniu pyta; „Anuluj” zostawia, „Zatrzymaj i zamknij” kończy proces i usuwa kartę; bez polecenia i przez `exit` zamyka od razu
-5|n|5.5|bun|ekran główny przy działającym poleceniu: proces działa, dotknięcie powiadomienia wraca do karty terminala
-6|n|5.5|bun|„Wyjdź” i usunięcie aplikacji z listy ostatnich kończą proces i powiadomienie; po starcie nie ma karty terminala
-7|n|5.5|ui|obrót ekranu, zmiana motywu i czcionki przy otwartym terminalu: wyjście zostaje, wygląd jak w edytorze
-8|n|5.5|ui|na karcie terminala zapis, cofanie, szukanie, składnia i formatowanie są wyszarzone; po powrocie do pliku znów działają
-9|n|5.5|files|plik otwarty z szuflady przy widocznym terminalu pokazuje się na wierzchu, terminal zostaje w kartach
-10|n|5.5|keys|klawiatura fizyczna w terminalu: Ctrl+Tab i Ctrl+1…9 zmieniają karty, Ctrl+W zamyka terminal, Tab uzupełnia nazwy
-11|n|5.5|ext|bez rozszerzenia Bun „Otwórz terminal” pokazuje komunikat z przejściem do rozszerzeń
+1|cl|5.5|ui|Więcej → Otwórz terminal: otwiera się karta z ikoną i nazwą folderu, bez podpowiedzi u góry; folder projektu bieżącego pliku
+2|cl|5.5|ui|przełączanie między kartą pliku a terminalem: wyjście, tekst i kursor zostają; wstecz chowa klawiaturę, potem wraca do pliku
+3|cl|5.5|bun|działające polecenie: zielona kropka na karcie, ▶ zmienia się w ■; ■ zatrzymuje
+4|cl|5.5|bun|✕ przy działającym poleceniu pyta; „Anuluj” zostawia, „Zatrzymaj i zamknij” kończy proces i usuwa kartę; bez polecenia i przez `exit` zamyka od razu, Enter nie trafia do dokumentu
+5|cl|5.5|bun|ekran główny przy działającym poleceniu: proces działa, dotknięcie powiadomienia wraca do karty terminala
+6|cl|5.5|bun|„Wyjdź” kończy proces i powiadomienie; po starcie nie ma karty terminala
+7|cl|5.5|ui|obrót ekranu i zmiana rozmiaru czcionki przy otwartym terminalu: wyjście zostaje, wygląd jak w edytorze
+8|cl|5.5|ui|na karcie terminala zapis, cofanie, szukanie, składnia i formatowanie są wyszarzone; po powrocie do pliku znów działają
+9|cl|5.5|files|plik otwarty przez Szybkie otwieranie przy widocznym terminalu pokazuje się na wierzchu, terminal zostaje w kartach
+10|cl|5.5|keys|klawiatura fizyczna w terminalu: Ctrl+Tab i Ctrl+1…9 zmieniają karty, Ctrl+W zamyka terminal, Tab uzupełnia nazwy
+11|cl|5.5|ext|bez rozszerzenia Bun „Otwórz terminal” pokazuje komunikat z przejściem do rozszerzeń
+12|n|5.5|bun|TEL: usunięcie aplikacji z listy ostatnich kończy proces i powiadomienie
+13|n|5.5|bun|TEL: Uruchom (▶) na pliku z pamięci telefonu: skrypt działa w karcie terminala (emulator nie daje Bunowi czytać /storage)
+14|n|5.5|ui|TEL: zmiana motywu przy otwartym terminalu, przewinięcie długiego pliku po powrocie z terminala, plik otwarty z szuflady przy widocznym terminalu

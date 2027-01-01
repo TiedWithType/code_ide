@@ -3,8 +3,8 @@
  "current_commit": "",
  "step_1": {
   "desc": "TERM-TAB: terminal jako karta edytora zamiast osobnego okna w tle; zamknięcie karty kończy proces; polecenie „Otwórz terminal”",
-  "done": false,
+  "done": true,
   "source": "właściciel 2027-01-01"
  },
- "progress": 0
+ "progress": 100
 }
