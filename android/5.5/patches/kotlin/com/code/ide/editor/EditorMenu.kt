@@ -10,6 +10,7 @@ import android.widget.TextView
 import com.code.ide.CodeActivity
 import com.code.ide.document.Document
 import com.code.ide.preview.ContentPreview
+import com.code.ide.tools.Terminal
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.BottomSheet
 import com.code.ide.ui.Icons
@@ -40,7 +41,7 @@ object EditorMenu {
         val sheet = dialog.content
         val secondary = dialog.secondary
 
-        fun row(icon: String, label: String, enabled: Boolean = true, value: String? = null, click: () -> Unit): LinearLayout {
+        fun row(icon: String, label: String, enabled: Boolean = true, value: String? = null, note: String? = null, click: () -> Unit): LinearLayout {
             val line = LinearLayout(a).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -57,10 +58,12 @@ object EditorMenu {
                 imageTintList = AppUi.tint(a)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }, LinearLayout.LayoutParams(px(24), px(24)).apply { marginEnd = px(16) })
-            line.addView(TextView(a).apply {
-                text = AppUi.text(a, label); textSize = 16f; setTextColor(primary)
+            line.addView(LinearLayout(a).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(TextView(a).apply { text = AppUi.text(a, label); textSize = 16f; setTextColor(primary) })
+                if (note != null) addView(Ui.text(a, note, 13f, false, secondary).apply { setSingleLine(); ellipsize = TextUtils.TruncateAt.MIDDLE })
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            if (value != null) line.addView(Ui.text(a, value, 14f, false, secondary).apply { maxLines = 1; maxWidth = px(140); ellipsize = TextUtils.TruncateAt.MIDDLE })
+            if (value != null) line.addView(Ui.text(a, value, 14f, false, secondary))
             sheet.addView(line, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             return line
         }
@@ -91,7 +94,7 @@ object EditorMenu {
         row("lines", "action_bar_goto_line") { action("action_goto") }
         if (a.textEditor.folds.on) row("fold", if (a.textEditor.folds.empty()) "fold_all" else "unfold_all") { action("action_fold") }
         row("play", "run_title", RunAction.suits(a, d)) { action("action_run") }
-        row("terminal", "terminal_open", value = if (a.terminal.open) a.terminal.name else RunAction.folder(a).name) { action("action_terminal") }
+        row("terminal", "terminal_open", note = AppUi.text(a, "terminal_folder", if (a.terminal.open) a.terminal.name else Terminal.name(RunAction.folder(a)))) { action("action_terminal") }
         project()
         row("outline", "symbols_title") { action("action_symbols") }   // NAV1
         if (CodeNav.suits(a, d)) {

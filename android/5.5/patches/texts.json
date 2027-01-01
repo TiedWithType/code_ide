@@ -757,6 +757,7 @@
  "tabs_unreadable": ["The tabs of the last session could not be read. Their file was kept in the app storage as %1$s.", "Nie udało się odczytać kart z ostatniej sesji. Ich plik został w pamięci aplikacji jako %1$s."],
  "terminal_close": ["Close the terminal?", "Zamknąć terminal?"],
  "terminal_close_msg": ["Still running: %1$s. Closing the tab stops this command.", "Nadal działa: %1$s. Zamknięcie karty zatrzyma to polecenie."],
+ "terminal_folder": ["in folder: %1$s", "w folderze: %1$s"],
  "terminal_open": ["Open terminal", "Otwórz terminal"],
  "terminal_running": ["%1$s, running", "%1$s, działa"],
  "terminal_stop_close": ["Stop and close", "Zatrzymaj i zamknij"],

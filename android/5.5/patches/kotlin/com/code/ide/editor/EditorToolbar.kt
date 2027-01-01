@@ -4,7 +4,11 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
+import android.text.SpannableStringBuilder
+import android.text.Spanned
 import android.text.TextUtils
+import android.text.style.ForegroundColorSpan
+import android.text.style.ImageSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -223,10 +227,9 @@ object EditorToolbar {
             tv.setOnClickListener { EditorDocs.tab(a, i) }
             val selected = if (d == null) a.terminal.shown else i == a.currentDocument && !a.terminal.shown
             val color = if (selected) primary else secondary
-            tv.text = if (d == null) a.terminal.name else d.getName() + d.getChangedMark()
+            tv.text = if (d == null) label(a, color) else d.getName() + d.getChangedMark()
             tv.contentDescription = if (d == null) AppUi.text(a, "terminal_title") + ": " + if (a.terminal.running) AppUi.text(a, "terminal_running", a.terminal.name) else a.terminal.name else null
             tv.setTextColor(color)
-            mark(a, tv, d == null, color)
             val layers = mutableListOf<Drawable>()
             ripple.getDrawable(0)?.let { layers += it }
             if (selected) layers += GradientDrawable().apply { setColor(accent) }
@@ -247,12 +250,13 @@ object EditorToolbar {
         }
     }
 
-    /** Karta terminala: ikona przed nazwą, a gdy polecenie działa, zielona kropka za nią. */
-    private fun mark(a: CodeActivity, tv: TextView, terminal: Boolean, color: Int) {
-        if (!terminal) return tv.setCompoundDrawablesRelative(null, null, null, null)
-        fun size(d: Drawable?, v: Int) = d?.apply { setBounds(0, 0, dp(a, v), dp(a, v)) }
-        val dot = if (a.terminal.running) GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(a.terminal.green) } else null
-        tv.compoundDrawablePadding = dp(a, 6)
-        tv.setCompoundDrawablesRelative(size(Icons.get(a, "terminal")?.apply { setTint(color) }, 18), null, size(dot, 8), null)
+    /** Karta terminala: ikona, nazwa, a gdy polecenie działa, zielona kropka; w tekście, więc razem stoją na środku karty. */
+    private fun label(a: CodeActivity, color: Int): CharSequence = SpannableStringBuilder("  ").apply {
+        Icons.get(a, "terminal")?.let {
+            it.setTint(color); it.setBounds(0, 0, dp(a, 18), dp(a, 18))
+            setSpan(ImageSpan(it, ImageSpan.ALIGN_CENTER), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        append(a.terminal.name)
+        if (a.terminal.running) append(" ●", ForegroundColorSpan(a.terminal.green), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 }

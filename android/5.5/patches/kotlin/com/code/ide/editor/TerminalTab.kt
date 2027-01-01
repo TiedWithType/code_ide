@@ -65,6 +65,7 @@ class TerminalTab(private val a: CodeActivity) {
     private var state: State? = null
     private var at = 0   // miejsce w historii poleceń
     private var resumed = false
+    private var pressed = false   // Enter wciśnięty w terminalu
     private val back = BackHook(a, ::hide)
     private val refresh = Runnable { refresh() }
 
@@ -75,7 +76,7 @@ class TerminalTab(private val a: CodeActivity) {
     private val run get() = session?.last?.takeIf { it.running }
     val running get() = run != null
     val url get() = run?.url
-    val name get() = session?.dir?.name.orEmpty().ifEmpty { "/" }
+    val name get() = session?.dir?.let(Terminal::name).orEmpty()
     /** Zieleń motywu: znak działającego polecenia na karcie. */
     val green get() = colors.getOrElse(2) { AppUi.fill(a) }
 
@@ -98,9 +99,13 @@ class TerminalTab(private val a: CodeActivity) {
             setSingleLine()
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
             imeOptions = EditorInfo.IME_ACTION_SEND or EditorInfo.IME_FLAG_NO_EXTRACT_UI
-            setOnEditorActionListener { _, _, e -> if (e == null || (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0)) enter(); true }   // klawisz Enter zgłasza się też przy puszczeniu
+            setOnEditorActionListener { _, _, e -> if (e == null) enter(); true }   // klawiatura ekranowa; klawisz niżej
             setOnKeyListener { _, code, e ->
                 if (a.keys.terminal(code, e)) return@setOnKeyListener true
+                if ((code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER) && e.hasNoModifiers()) {   // przy puszczeniu: po `exit` nie trafia już do dokumentu
+                    if (e.action == KeyEvent.ACTION_DOWN) pressed = true else if (pressed) { pressed = false; enter() }
+                    return@setOnKeyListener true
+                }
                 val action = if (code == KeyEvent.KEYCODE_C && e.isCtrlPressed && !hasSelection()) STOP_KEY else if (e.hasNoModifiers()) KEYS[code] else null
                 if (action != null && e.action == KeyEvent.ACTION_DOWN) key(action)
                 action != null

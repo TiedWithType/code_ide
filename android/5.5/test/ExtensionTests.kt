@@ -193,6 +193,7 @@ private fun bunTests() {
         eq("terminal: tylko ostatnie polecenie", out.latest(), "$ x\ny")
         out.start("$ z\n")
         eq("terminal: polecenie od nowego wiersza, zwykłą barwą", out.text().let { (t, r) -> t.takeLast(9) to r.last().let { it.color to t.length - it.at } }, "\$ x\ny\n\$ z\n".takeLast(9) to (-1 to 4))
+        eq("terminal: nazwa folderu", listOf("/storage/emulated/0", "/storage/emulated/0/app", "/").map { Terminal.name(File(it)) }, listOf("sdcard", "app", "/"))
         out.note("Zatrzymano")
         eq("terminal: wiersz aplikacji przygaszony", out.text().let { (t, r) -> t.takeLast(11) to r.takeLast(2).map { it.dim to t.length - it.at } }, "Zatrzymano\n" to listOf(true to 11, false to 1))
         eq("terminal: barwy z motywu", Terminal.palette(1, 2, listOf(0xDB4B4B, 0x9ECE6A, 0xE0AF68, 0x7AA2F7, 0xBB9AF7, 0x73DACA, 0xEEEEEE)).toList(), listOf(1, 0xDB4B4B, 0x9ECE6A, 0xE0AF68, 0x7AA2F7, 0xBB9AF7, 0x73DACA, 2))

@@ -8,7 +8,7 @@ class Terminal(/** folder roboczy: `~`, `cd` bez argumentu i początek pracy */ 
     /** Folder ostatniego polecenia ([BunRun.dir]) – zmienia go `cd`. */
     var last: BunRun? = null
     val dir: File get() = last?.dir?.takeIf { it.isDirectory } ?: home
-    val prompt: String get() = dir.name.ifEmpty { "/" } + " $ "
+    val prompt: String get() = name(dir) + " $ "
 
     /** Wiersz ze znakiem zachęty i poleceniem [line]. */
     fun echo(line: String) = output.start("\u001B[32m$prompt\u001B[0m$line\n")
@@ -136,6 +136,9 @@ class Terminal(/** folder roboczy: `~`, `cd` bez argumentu i początek pracy */ 
     }
 
     companion object {
+        /** Nazwa folderu w znaku zachęty i na karcie; pamięć telefonu (`…/0`) pod swoim krótkim adresem. */
+        fun name(dir: File) = if (dir.path == "/storage/emulated/0") "sdcard" else dir.name.ifEmpty { "/" }
+
         /** Zamyka terminal, z kodem albo bez. */
         val EXIT = Regex("exit(\\s+\\d+)?\\s*;?")
         private const val MAX_HISTORY = 200
