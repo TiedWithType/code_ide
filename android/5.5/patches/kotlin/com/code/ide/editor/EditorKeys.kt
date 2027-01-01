@@ -193,16 +193,16 @@ class EditorKeys(private val a: CodeActivity, private val prefs: SharedPreferenc
 
     private fun number(index: Int) { if (index < a.openDocuments.size || index == a.openDocuments.size && a.terminal.open) EditorDocs.tab(a, index) }
 
-    private var held: Pair<Int, () -> Unit>? = null
+    private var held: Pair<Int, () -> Any>? = null
 
     /** Skróty kart i plików wciśnięte w polu terminala ([TERMINAL]); jak w edytorze działają przy puszczeniu klawisza. */
     fun terminal(code: Int, e: KeyEvent): Boolean {
-        if (e.action == KeyEvent.ACTION_UP) return held?.takeIf { it.first == code }?.also { held = null; it.second() } != null
+        if (e.action == KeyEvent.ACTION_UP) return held?.takeIf { it.first == code }?.also { held = null }?.second?.invoke() != null
         if (KeyEvent.isModifierKey(code)) return false
         val csv = Shortcut(e.isCtrlPressed, e.isShiftPressed, e.isAltPressed, code).toCSV()
         val action = ACTIONS.firstOrNull { it.key in TERMINAL && prefs.getString(it.key, it.default) == csv }
         held = when {
-            action != null -> code to { action.run(this, e); Unit }
+            action != null -> code to { action.run(this, e) }
             e.isCtrlPressed && !e.isShiftPressed && !e.isAltPressed && code in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9 -> code to { number(code - KeyEvent.KEYCODE_1) }
             code == KeyEvent.KEYCODE_MENU -> code to { EditorToolbar.more(a) }
             else -> null

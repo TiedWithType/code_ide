@@ -31,11 +31,11 @@ object ToolsEngine {
         val runs get() = extension.runs(tool.name)
         /** Nazwa workera: po zmianie plików albo ponownej instalacji – inna. */
         val key get() = extension.id + "/" + tool.name + "/" + extension.content.hashes[tool.name]
-        /** Najdłuższy tekst do sformatowania. */
         /** Bun: sprawdza, formatuje i uruchamia kod. */
         val engine get() = tool.program != null && tool.check.isNotEmpty()
         /** Program bez składni: powłoka terminala. */
         val shell get() = tool.program != null && tool.check.isEmpty()
+        /** Najdłuższy tekst do sformatowania. */
         val formatLimit get() = if (tool.program != null) MAX_PROGRAM_TEXT else MAX_TEXT
         fun value(s: ExtensionTool.Setting): Any = s.valid(extension.tool(tool.name).values[s.key])
     }

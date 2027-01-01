@@ -208,6 +208,8 @@ private fun bunTests() {
         java.io.File(terminal.home, "a b").mkdirs()
         eq("terminal: cd w granicach projektu", listOf("cd web", "cd ..", "cd ..", "cd 'a b'", "cd", "cd a\\ b", "cd ~/web", "cd /", "cd nic", "cd -", "cd web && ls", "cdx").map { l -> terminal.cd(l)?.first to terminal.dir.relativeTo(terminal.home).path },
             listOf("" to "web", "" to "", "terminal_outside" to "", "" to "a b", "" to "", "" to "a b", "" to "web", "terminal_outside" to "web", "terminal_no_folder" to "web", null to "web", null to "web", null to "web"))
+        java.nio.file.Files.createSymbolicLink(java.io.File(dir, "alias").toPath(), terminal.home.absoluteFile.toPath())
+        eq("terminal: cd pod innym adresem tego samego folderu", terminal.cd("cd ${java.io.File(dir, "alias/web").absolutePath}") to terminal.dir.name, ("" to "") to "web")
         terminal.start(terminal.home)
         eq("terminal: exit", listOf("exit", "exit 3", "exit;", "exits", "exit x", "echo exit").map(Terminal.EXIT::matches), listOf(true, true, true, false, false, false))
         for (l in listOf("a", "b", "a")) terminal.remember(l)

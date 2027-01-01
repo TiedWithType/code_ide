@@ -1,6 +1,7 @@
 package com.code.ide.tools
 
 import java.io.File
+import java.io.IOException
 
 /** Sesja terminala z karty edytora: wyjście i folder, do zamknięcia karty. Bez zależności od Androida (testy hosta). */
 class Terminal(/** folder roboczy: `~`, `cd` bez argumentu i początek pracy */ val home: File, val history: ArrayList<String> = ArrayList()) {
@@ -14,7 +15,8 @@ class Terminal(/** folder roboczy: `~`, `cd` bez argumentu i początek pracy */ 
     fun start(dir: File) { last = null; base = dir }
 
     /** Terminal nie wychodzi ponad folder projektu. To wygoda, nie zabezpieczenie: programy sięgną dalej pełną ścieżką. */
-    private fun inside(f: File) = f.normalize().startsWith(home.normalize())
+    private fun inside(f: File) = f.normalize().startsWith(home.normalize()) ||
+        try { f.canonicalFile.startsWith(home.canonicalFile) } catch (e: IOException) { false }   // ten sam folder pod innym adresem: /sdcard
 
     /** Samo `cd`: null – to nie ono, więc zajmuje się nim powłoka; inaczej komunikat (tekst i folder) albo pusty, gdy folder zmieniony. */
     fun cd(line: String): Pair<String, String>? {

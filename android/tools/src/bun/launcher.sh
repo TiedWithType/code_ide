@@ -36,9 +36,12 @@ links() {
 
 # bun init woła „siebie” z /proc/self/exe, a tam jest linker: instalacja osobno, w folderze z nowym package.json; z BUN_OPTIONS Bun bierze słowo „init” za nazwę folderu
 init() {
-  t=$BUN_DIR/init.$$; : > "$t"
+  # znacznik sekundę wstecz: szybki Bun zapisuje package.json w tym samym takcie zegara
+  t=$BUN_DIR/init.$$; touch -d "@$(($(date +%s) - 1))" "$t"
   { ( unset BUN_OPTIONS; real "$@" ) 2>&1 >&3 | grep -v 'expected absolute path' >&2; } 3>&1
   for a in "$@"; do :; done
+  # opcja na końcu (`bun init -y`) to nie folder
+  case $a in -*) a=.;; esac
   d=$(find . "$a/" -maxdepth 2 -name package.json -newer "$t" ! -path '*/node_modules/*' 2>/dev/null | head -n 1)
   rm -f "$t"
   [ -z "$d" ] || { cd "${d%/*}" && echo "Installing packages, in shared storage this can take a minute…" && real install; }

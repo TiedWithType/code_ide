@@ -70,6 +70,7 @@ object IntentOpen {
 
     /** Udostępniony tekst: do pustego, niezmienionego dokumentu bez pliku, inaczej w nowej karcie. */
     private fun text(a: CodeActivity, value: String?) {
+        a.terminal.hide()
         @Suppress("UNCHECKED_CAST")
         val docs = a.openDocuments
         val current = a.compatDocument()

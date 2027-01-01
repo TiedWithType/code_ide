@@ -220,7 +220,8 @@ class TerminalTab(private val a: CodeActivity) {
     /** Zamknięcie ekranu edytora (nie obrót ani odtworzenie) zamyka też terminal. */
     fun destroy() {
         pause()
-        if (current === this) current = null
+        if (current != null && current !== this) return   // nowy ekran edytora przejął już terminal
+        current = null
         if (a.isFinishing) end()
     }
 

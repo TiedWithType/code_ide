@@ -39,7 +39,7 @@ object CodeNav {
     private fun spot(a: CodeActivity): CodeEngine.Place? {
         val d = a.compatDocument()
         if (d == null || !suits(a, d)) { say(a, "nav_unsupported"); return null }
-        val tool = ToolsEngine.all(a).firstOrNull { it.tool.program != null }
+        val tool = ToolsEngine.all(a).firstOrNull { it.engine }
         if (tool == null || !CodeEngine.has(tool)) {
             Notice.show(a, AppUi.text(a, if (tool == null) "nav_no_tool" else "nav_old_tool"), action = AppUi.text(a, "extensions_title"), group = GROUP) { ExtensionCatalogActivity.open(a) }
             return null

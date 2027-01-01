@@ -376,7 +376,7 @@ def manifest(R):
 
 
 def terminal_tab(R):
-    """TERM-TAB: terminal jest kartą edytora (tools/TerminalTab.kt), więc jego dawny ekran znika z manifestu."""
+    """TERM-TAB: terminal jest kartą edytora (editor/TerminalTab.kt), więc jego dawny ekran znika z manifestu."""
     f = R/'AndroidManifest.xml'
     text, n = re.subn(r'\s*<activity [^>]*android:name="com\.code\.ide\.tools\.RunActivity"[^>]*/>', '', rd(f))
     assert n == 1, 'manifest: RunActivity'
