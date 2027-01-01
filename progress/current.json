@@ -66,10 +66,10 @@
   "done": true,
   "source": "właściciel 2027-01-01: „dodaj”"
  },
- "progress": 92,
+ "progress": 100,
  "step_14": {
   "desc": "EMMET-N: do 10 000 powtórzeń w skrócie, komunikat zamiast cichego obcięcia, limit w Pomocy",
-  "done": false,
+  "done": true,
   "source": "właściciel 2027-01-01: „wprowadź poprawki i wydaj 5.4 a w pomocy uwzględnij ten limit”"
  }
 }

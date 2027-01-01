@@ -237,6 +237,7 @@ How the app checks a repository, branches and other addresses, limits: [extensio
 #### 5.4 “Hot Metal”
 - **Nothing gets lost** – a save on a full disk no longer removes the file, and when another app has changed the file, Code IDE asks before it overwrites it. Damaged lists of tabs or snippets are put aside with a message instead of being replaced with empty ones.
 - **Undo history stays** when you open a file that is already open.
+- **Save your files before updating** – the list of open tabs has a new format, so the tabs from 5.3 will not open.
 - **Forms and themes you are editing** survive a change of font size or language and the system closing the app.
 - **Results of Bun scripts** that end while the app is in the background come as a system notification.
 - **Extensions** – refreshing repositories and the browser at the same time works, two exports in a row no longer mix, and a full disk or a faulty syntax mode no longer closes the app.
@@ -652,6 +653,7 @@ Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extension
 #### 5.4 „Hot Metal”
 - **Nic nie ginie** – zapis przy pełnym dysku nie usuwa już pliku, a gdy plik zmieniła inna aplikacja, Code IDE pyta przed nadpisaniem. Uszkodzona lista kart albo snippetów jest odkładana z komunikatem, a nie zastępowana pustą.
 - **Historia cofania zostaje**, gdy otwierasz plik, który jest już otwarty.
+- **Przed aktualizacją zapisz pliki** – lista otwartych kart ma nowy format, więc karty z 5.3 się nie otworzą.
 - **Formularze i edytowany motyw** przetrwają zmianę rozmiaru czcionki, języka i zamknięcie aplikacji przez system.
 - **Wynik skryptu Bun**, który skończył się w tle, przychodzi jako powiadomienie systemowe.
 - **Rozszerzenia** – równoczesne odświeżanie repozytoriów i przeglądarki działa, dwa eksporty pod rząd się nie mieszają, a pełny dysk albo wadliwy tryb składni nie zamyka aplikacji.
