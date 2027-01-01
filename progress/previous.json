@@ -1,40 +1,45 @@
 {
- "last_commit": "f8e6256",
- "current_commit": "375c1ad",
+ "last_commit": "375c1ad",
+ "current_commit": "",
  "progress": 100,
  "step_1": {
-  "desc": "SYNTAX-LEAN: compile_xml pomija atrybuty domyślne i nieczytane właściwości, sortuje słowa kluczowe; alike układa pliki według faktycznej kompresji; format bez zmian",
+  "desc": "STYLE: średniki, cudzysłowy, przecinki końcowe, nawiasy strzałek, spacje w klamrach w ustawieniach Bun",
   "done": true,
-  "source": "właściciel 2026-12-31"
+  "source": "właściciel 2026-12-31: „lepiej dopisać reguły typu średniki, singlequotes, etc, guardy possibly null”"
  },
  "step_2": {
-  "desc": "FONT-LATIN: Google Fonts i --slim-fonts bez greki i cyrylicy; Nerd Fonts Pack z przyciętymi plikami w paczce (łacina, symbole, ligatury; ikony usunięte za zgodą właściciela)",
+  "desc": "NULL-CHECK: możliwy null w plikach JS i (domyślnie wyłączone) elementy tablic; też w sprawdzaniu projektu",
   "done": true,
-  "source": "właściciel 2026-12-31"
+  "source": "właściciel 2026-12-31: „lepiej dopisać reguły typu średniki, singlequotes, etc, guardy possibly null”"
  },
  "step_3": {
-  "desc": "ICONS-LINE: 65 ikon jako proste linie na siatce 240, rysowane w 92 % pola",
+  "desc": "NULL-FIX: poprawki ?., ?? [], if przed użyciem, ! w TypeScripcie",
   "done": true,
-  "source": "właściciel 2026-12-31"
+  "source": "właściciel 2026-12-31: „lepiej dopisać reguły typu średniki, singlequotes, etc, guardy possibly null”"
  },
  "step_4": {
-  "desc": "Pomiary przed/po i testowy APK",
+  "desc": "LINT-FIX: „Napraw” dla reguł (fix, suggestions) i „Napraw automatycznie” pod listą problemów (lint --fix-dry-run, jeden krok cofania)",
   "done": true,
-  "source": "właściciel 2026-12-31"
+  "source": "właściciel 2026-12-31: „wybieram A i B, wgl pomoc już nie opisuje nowości”"
  },
  "step_5": {
-  "desc": "EMMET-CSS: nazwa właściwości sprawdzana w przeglądarce (CSS.supports), próg podobieństwa 0,5, dokańczanie początku nazwy; Emmet 5.2",
+  "desc": "LINT-OX: odczyt wyniku oxlint przy .oxlintrc.json (plik i projekt; bajty → znaki, bez gotowych poprawek)",
   "done": true,
-  "source": "właściciel 2026-12-31"
+  "source": "właściciel 2026-12-31: „wybieram A i B, wgl pomoc już nie opisuje nowości”"
  },
  "step_6": {
-  "desc": "DEPS: przegląd wersji zależności; jEdit zostaje w 5.5 (5.6 i 5.7 gubią regułę Julii), Nerd Fonts 3.5.1 zmienia tylko ikony",
+  "desc": "HELP-NEWS: nowości od 5 osobno dla każdej wersji, wcześniejsze razem jako 4.0 – 4.8",
   "done": true,
-  "source": "właściciel 2026-12-31"
+  "source": "właściciel 2026-12-31: „wybieram A i B, wgl pomoc już nie opisuje nowości”"
  },
  "step_7": {
-  "desc": "Test na telefonie: DEVICE_TESTS.psv",
+  "desc": "BUN-EXT: sprawdzanie, formatowanie, tsconfig, problemy projektu i próba Buna w check.js rozszerzenia; LICENSES bez Emmeta i zawijania",
   "done": true,
-  "source": "właściciel 2026-12-31"
+  "source": "właściciel 2026-12-31: „kod obsługi buna do obecnego extension buna, a licencje skompresuj do bin jeśli to możliwe”"
+ },
+ "step_8": {
+  "desc": "TESTS: testy silnika i hosta zrobione; testowy APK i punkty TEL: na telefonie",
+  "done": true,
+  "source": "właściciel 2026-12-31: „lepiej dopisać reguły typu średniki, singlequotes, etc, guardy possibly null”"
  }
 }

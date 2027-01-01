@@ -234,6 +234,18 @@ For an update change the files, raise `version` in the manifest, run `sign.py` a
 How the app checks a repository, branches and other addresses, limits: [extensions/README.md](extensions/README.md#your-own-repository).
 
 ### What's new
+#### 5.4 “Hot Metal”
+- **Nothing gets lost** – a save on a full disk no longer removes the file, and when another app has changed the file, Code IDE asks before it overwrites it. Damaged lists of tabs or snippets are put aside with a message instead of being replaced with empty ones.
+- **Undo history stays** when you open a file that is already open.
+- **Forms and themes you are editing** survive a change of font size or language and the system closing the app.
+- **Results of Bun scripts** that end while the app is in the background come as a system notification.
+- **Extensions** – refreshing repositories and the browser at the same time works, two exports in a row no longer mix, and a full disk or a faulty syntax mode no longer closes the app.
+- **Shortcuts** – with a physical keyboard, a letter alone can no longer be taken as a shortcut, so it can always be typed.
+- **Markdown preview** – links to headings work as on GitHub.
+- **Accessibility** – form fields have names, the file drawer opens from the TalkBack actions, edits are read correctly and small buttons are easier to tap.
+- **Tidier inside** – shared windows and lists, no unused code and no compiler warnings.
+- **Update the Help extension** in Settings → Extensions.
+
 #### 5.3 “Hot Metal”
 - **Code style in the Bun extension** – Settings → Tools → Bun: semicolons, single or double quotes, trailing commas, parentheses of arrow functions and spaces in braces. They apply when you format JavaScript, TypeScript and the other languages of Bun.
 - **Values that may be empty** – JavaScript files now warn when you use a value that may be `null` or `undefined`, for example the result of `querySelector`. TypeScript already did. Can be turned off. A second switch, off at first, also checks items of arrays and objects.
@@ -635,6 +647,18 @@ Aktualizacja: zmień pliki, podnieś `version` w manifeście, ponownie uruchom `
 Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extensions/README.md](extensions/README.md#własne-repozytorium).
 
 ### Co nowego
+#### 5.4 „Hot Metal”
+- **Nic nie ginie** – zapis przy pełnym dysku nie usuwa już pliku, a gdy plik zmieniła inna aplikacja, Code IDE pyta przed nadpisaniem. Uszkodzona lista kart albo snippetów jest odkładana z komunikatem, a nie zastępowana pustą.
+- **Historia cofania zostaje**, gdy otwierasz plik, który jest już otwarty.
+- **Formularze i edytowany motyw** przetrwają zmianę rozmiaru czcionki, języka i zamknięcie aplikacji przez system.
+- **Wynik skryptu Bun**, który skończył się w tle, przychodzi jako powiadomienie systemowe.
+- **Rozszerzenia** – równoczesne odświeżanie repozytoriów i przeglądarki działa, dwa eksporty pod rząd się nie mieszają, a pełny dysk albo wadliwy tryb składni nie zamyka aplikacji.
+- **Skróty** – na klawiaturze fizycznej sama litera nie może już zostać skrótem, więc zawsze da się ją wpisać.
+- **Podgląd Markdown** – linki do nagłówków działają jak na GitHubie.
+- **Dostępność** – pola formularzy mają nazwy, szufladę plików otwierają akcje TalkBack, zmiany w tekście są czytane poprawnie, a małe przyciski łatwiej trafić.
+- **Porządki w środku** – wspólne okna i listy, bez nieużywanego kodu i ostrzeżeń kompilatora.
+- **Zaktualizuj rozszerzenie Pomoc** w Ustawienia → Rozszerzenia.
+
 #### 5.3 „Hot Metal”
 - **Styl kodu w rozszerzeniu Bun** – Ustawienia → Narzędzia → Bun: średniki, pojedyncze albo podwójne cudzysłowy, przecinki na końcu list, nawiasy w funkcjach strzałkowych i spacje w klamrach. Działają przy formatowaniu JavaScriptu, TypeScriptu i pozostałych języków Buna.
 - **Wartości, które mogą być puste** – w plikach JavaScript widać teraz ostrzeżenie, gdy używasz wartości mogącej być `null` albo `undefined`, np. wyniku `querySelector`. W TypeScripcie było już wcześniej. Da się je wyłączyć. Drugi przełącznik, na początku wyłączony, sprawdza też elementy tablic i obiektów.

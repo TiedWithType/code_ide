@@ -90,3 +90,33 @@
 2026-12-30|3bf94dc4|a66ade0c|code-auditor|claude-sonnet-5-6|Code review silnika edytora|18|115317|528802|22614|0.5673|1.1346|sonnet zamiast opus; limit 25 kroków
 2026-12-30|3bf94dc4|a2ae00a1|code-auditor|claude-sonnet-5-6|Audyt bezpieczeństwa i rozszerzeń|21|87707|422086|13323|0.3947|0.7894|sonnet zamiast opus; limit 25 kroków
 2026-12-30|3bf94dc4|afabd45d|code-auditor|claude-sonnet-5-6|Martwy kod i odchudzanie APK|21|99398|626406|12205|0.4332|0.8664|sonnet zamiast opus; limit 25 kroków
+2026-12-29|3bf94dc4|abb301be|release-auditor|claude-sonnet-5-6|Audyt Release 4.4|10|32913|179973|5078|0.1511|0.3021|haiku
+2026-12-29|3bf94dc4|aa979ecb|model-supervisor|claude-haiku-5-5|Wycena zakresu 4.5|1|29702|24391|3550|0.0057|0.2244|haiku
+2026-12-29|3bf94dc4|a3e38fee|code-auditor|claude-sonnet-5-6|Audyt zmian 4.5|24|110321|661825|20599|0.5480|1.0959|sonnet zamiast opus; limit 25 kroków
+2026-12-29|3bf94dc4|a9462e76|code-auditor|claude-sonnet-5-6|Audyt kodu 4.5|26|163629|1408661|23702|0.7869|1.5739|sonnet zamiast opus; limit 25 kroków
+2026-12-29|3bf94dc4|ae3a12da|general-purpose|claude-opus-5-6|/code-review medium v4.4.0..HEAD (porównuj androi…|53|516223|2362746|27686|3.6073|3.6073|haiku
+2026-12-29|3bf94dc4|a58edf53|code-auditor|claude-sonnet-5-6|Audyt i review rozszerzeń|21|158307|624861|20770|0.6659|1.3319|sonnet zamiast opus; limit 25 kroków
+2026-12-29|3bf94dc4|a8815230|model-supervisor|claude-haiku-5-5|Ocena zakresu 4.6|2|30538|53971|5183|0.0069|0.2671|haiku
+2026-12-29|3bf94dc4|a72155f0|general-purpose|claude-opus-5-6|/code-review high ad51538..claude/stoic-cannon-4y…|53|507746|2509828|56136|4.1634|4.1634|haiku
+2026-12-29|3bf94dc4|aee8630f|web-fetch|claude-haiku-5-5|Android storage facts|7|77320|44011|5719|0.0130|0.5098|haiku
+2026-12-29|3bf94dc4|a5b3581d|release-auditor|claude-sonnet-5-6|Audyt Release 4.6|8|34099|95148|5136|0.1461|0.2922|haiku
+2026-12-30|3bf94dc4|a485e274|code-auditor|claude-sonnet-5-6|Audyt 4.7: bezpieczeństwo|15|76285|171986|11484|0.3227|0.6455|sonnet zamiast opus; limit 25 kroków
+2026-12-30|3bf94dc4|aaefc52e|code-auditor|claude-sonnet-5-6|Audyt 4.7: zapis plików i nazwy|18|65179|429930|15079|0.3567|0.7134|sonnet zamiast opus; limit 25 kroków
+2026-12-30|3bf94dc4|ab72146f|code-auditor|claude-sonnet-5-6|Audyt 4.7: Git, szuflada, porządek|22|105047|474987|15438|0.4645|0.9290|sonnet zamiast opus; limit 25 kroków
+2026-12-30|3bf94dc4|ac144a06|release-auditor|claude-sonnet-5-6|Audyt wydania 4.7|6|29900|88593|6214|0.1457|0.2915|haiku
+2026-12-30|3bf94dc4|ab423cd5|code-auditor|claude-sonnet-5-6|Audyt 4.8: bezpieczeństwo i poprawność|15|105591|624779|19443|0.5209|1.0418|sonnet zamiast opus; limit 25 kroków
+2026-12-30|3bf94dc4|a6fc482b|code-auditor|claude-sonnet-5-6|Audyt 4.8: porządek i rozmiar|16|106156|304177|10985|0.4057|0.8113|sonnet zamiast opus; limit 25 kroków
+2026-12-30|3bf94dc4|a94b5089|model-supervisor|claude-haiku-5-5|Ocena zadania rozszerzeń 4.8|2|30124|53626|4739|0.0067|0.2561|haiku
+2026-12-30|3bf94dc4|ace7c4d1|release-auditor|claude-sonnet-5-6|Audyt wydania 4.8|5|23031|55255|2863|0.0917|0.1835|haiku
+2026-12-30|3bf94dc4|a088571b|model-supervisor|claude-haiku-5-5|Wycena własnego edytora|1|30635|24811|7149|0.0077|0.3011|haiku
+2026-12-30|3bf94dc4|a5e0838a|model-supervisor|claude-haiku-5-5|Wycena etapu 3 edytora|4|34384|58341|5458|0.0076|0.2927|haiku
+2026-12-30|3bf94dc4|a9fbfd3e|release-auditor|claude-sonnet-5-6|Audit release v5.0.0|8|30258|138070|5707|0.1465|0.2930|haiku
+2026-12-31|3bf94dc4|a100fca9|model-supervisor|claude-haiku-5-5|Ocena zadania 5.1|2|31837|55173|5645|0.0074|0.2831|haiku
+2026-12-31|3bf94dc4|ad54fcfc|release-auditor|claude-sonnet-5-6|Audyt wydania 5.3|9|35948|157986|5633|0.1620|0.3240|haiku
+2027-01-01|3bf94dc4|a3aa5a23|model-supervisor|claude-haiku-5-5|Dobór modelu do audytu|4|36424|123548|8372|0.0100|0.3743|haiku
+2027-01-01|3bf94dc4|a0b99f87|code-auditor|claude-sonnet-5-6|Audyt: edytor, pliki, aktualizacje|32|218721|1343148|20368|0.8848|1.7696|sonnet zamiast opus; limit 25 kroków
+2027-01-01|3bf94dc4|a1577c54|code-auditor|claude-sonnet-5-6|Audyt: składnia, tekst, snippety, zasoby|24|201271|801735|18158|0.7649|1.5298|sonnet zamiast opus; limit 25 kroków
+2027-01-01|3bf94dc4|a2d4119f|code-auditor|claude-sonnet-5-6|Audyt: komponenty UI, pliki, rozszerzenia|23|213685|1067242|18586|0.8268|1.6536|sonnet zamiast opus; limit 25 kroków
+2027-01-01|3bf94dc4|ab359acf|code-auditor|claude-sonnet-5-6|Audyt: extension i pliki|17|138151|602838|18411|0.5898|1.1795|sonnet zamiast opus; limit 25 kroków
+2027-01-01|3bf94dc4|abb8a199|code-auditor|claude-sonnet-5-6|Audyt: edytor, składnia, motywy|19|107665|448876|13881|0.4529|0.9057|sonnet zamiast opus; limit 25 kroków
+2027-01-01|3bf94dc4|a42dd89b|model-supervisor|claude-haiku-5-5|Dobór modelu do poprawek audytu|2|30960|53114|6381|0.0076|0.2930|haiku
