@@ -13,8 +13,8 @@
 12|n|5.5|bun|TEL: usunięcie aplikacji z listy ostatnich kończy proces i powiadomienie
 13|n|5.5|bun|TEL: Uruchom (▶) na pliku z pamięci telefonu: skrypt działa w karcie terminala (emulator nie daje Bunowi czytać /storage)
 14|n|5.5|ui|TEL: zmiana motywu przy otwartym terminalu, przewinięcie długiego pliku po powrocie z terminala, plik otwarty z szuflady przy widocznym terminalu
-15|n|5.5|keys|TEL: klawiatura ekranowa w terminalu jak w edytorze, bez rzędu cyfr u góry; nie poprawia wpisanych poleceń (`ls`, `cd`), strzałka wysyła polecenie
-16|cl|5.5|ui|nazwa karty zawsze „Terminal”, także po `cd`; ikona, nazwa i kropka równo z innymi kartami
-17|cl|5.5|bun|▶ na karcie terminala w folderze bez package.json i bez pliku jest wyszarzone
-18|n|5.5|ui|TEL: krótkie polecenie (`ls`) nie miga kropką ani ■
-19|n|5.5|bun|TEL: w folderze z package.json ▶ pokazuje `bun test`, `bun install` i skrypty
+15|ok|5.5|keys|TEL: klawiatura ekranowa w terminalu jak w edytorze, bez rzędu cyfr u góry; nie poprawia wpisanych poleceń (`ls`, `cd`), strzałka wysyła polecenie
+16|ok|5.5|ui|nazwa karty zawsze „Terminal”, także po `cd`; ikona, nazwa i kropka równo z innymi kartami
+17|ok|5.5|bun|▶ na karcie terminala w folderze bez package.json i bez pliku jest wyszarzone
+18|ok|5.5|ui|TEL: krótkie polecenie (`ls`) nie miga kropką ani ■
+19|ok|5.5|bun|TEL: w folderze z package.json ▶ pokazuje `bun test`, `bun install` i skrypty
