@@ -21,7 +21,7 @@
 20|cl|5.6|ui|ikony na listach plików i kartach rosną z czcionką telefonu (karty najwyżej 24 dp)
 21|cl|5.6|ui|wiersz „..” ma tę samą ikonę folderu co reszta listy (panel i okno „Otwórz”)
 22|ok|5.6|ui|TEL: punkty 20 i 21 na telefonie: większa czcionka w ustawieniach telefonu, potem zwykła
-23|-|5.7|bun|aktualizacja Bun, Base Syntax i Help z nowych paczek (CIDC); potem podpowiedzi, sprawdzanie, kolory i Pomoc działają
-24|-|5.7|ui|odnośnik w terminalu z polecenia uruchomionego w podfolderze, po `cd` gdzie indziej, otwiera właściwy plik
-25|-|5.7|ui|Porównaj z dyskiem: okno znika z zamkniętą kartą; bez różnic tylko komunikat; ikony zwykłe i z File Icons w kolorach jak w 5.6
-26|-|5.7|ui|TEL: instalacja nowej paczki Bun na telefonie: czas i brak zacięć, potem punkty 23–25
+23|cl|5.7|ui|instalacja z nowych paczek (CIDC): Base Syntax, File Icons, Emmet, Nerd Fonts Pack i Help; lista składni, ikony w oknie Otwórz i Pomoc działają
+24|-|5.7|bun|TEL: nowa paczka Bun na telefonie (w chmurze paczka się rozpakowuje, ale program arm64 nie startuje, kod 132): czas instalacji, potem podpowiedzi, sprawdzanie i formatowanie z własnym wcięciem
+25|-|5.7|bun|TEL: odnośnik w terminalu z polecenia uruchomionego w podfolderze, po `cd` gdzie indziej, otwiera właściwy plik
+26|-|5.7|ui|TEL: Porównaj z dyskiem znika z zamkniętą kartą, bez różnic tylko komunikat; ikony plików przy zaznaczaniu; przeciąganie kart

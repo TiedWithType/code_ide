@@ -17,3 +17,5 @@ Baza: Release v5.6.0. Zakres: audyt jakościowy po 5.6 (aplikacja i rozszerzenie
 | File Icons | 13 335 B | 11 307 B |
 
 - **Audyt** – poprawki opisane w `RELEASE_NOTES.md`; poza tym: `BunTool` synchronizowany, przeciąganie kart bez palca na ekranie, etykiety TalkBack w porównaniu, usunięta nieużywana właściwość. Martwych funkcji brak (R8 `-printusage`), `kotlinc -Wextra`: 4 ostrzeżenia, wszystkie fałszywe (zmienne lokalne w `init` i `lazy`).
+
+APK testowe z `fa5d6ea4`: 587 273 B (5.6: 583 118 B, +4 155 B – głównie dekoder), SHA-256 `eb74e91c273ea68cab1c5b1903b2b0922365080b07560bcd7431f58db5a2f35c`, `check_apk.sh` wszystko OK.
