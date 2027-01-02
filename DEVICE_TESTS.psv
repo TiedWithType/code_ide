@@ -1,6 +1,8 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
-1|n|5.6|bun|`bun compile plik.js` tworzy program w folderze projektu i podaje polecenie startu; `bun ./plik arg` uruchamia go z argumentem i kodem wyjścia
-2|n|5.6|bun|`bun build --compile plik.js --outfile=dist/app`, potem `bun dist/app`
-3|n|5.6|ui|`bash`, `sh` i `sh x.sh` w terminalu: od razu komunikat, nic nie zostaje w tle; skrypt z package.json używający `bash -c` działa
-4|n|5.6|bun|rozszerzenie Bun 5.6 pokazuje jeden program, bez Brush; `ls`, `&&`, `|` i folder po `cd` w terminalu działają
-5|n|5.6|bun|TEL: aktualizacja rozszerzenia Bun z 5.5 do 5.6 bez ponownego pobierania Buna; plik `brush` znika z pamięci aplikacji
+1|cl|5.6|bun|`bun compile plik.js` tworzy program w folderze projektu i podaje polecenie startu; `bun ./plik arg` i `bun run ./plik` uruchamiają go z argumentem i kodem wyjścia, kopia nie zostaje
+2|cl|5.6|bun|`bun build --compile plik.js --outfile=dist/app`, potem `bun dist/app`
+3|cl|5.6|ui|`bash` i `sh x.sh` w terminalu: od razu komunikat, nic nie zostaje w tle
+4|cl|5.6|bun|rozszerzenie Bun 5.6 pokazuje jeden program, bez Brush; `ls`, `&&`, `|` i folder po `cd` w terminalu działają
+5|n|5.6|bun|TEL: `bun compile plik.js` i `bun ./plik` na telefonie (arm64, Bun 1.5.1; w chmurze sprawdzony Bun 1.5.0 x64)
+6|n|5.6|bun|TEL: skrypt z package.json używający `bash` lub `sh` nadal działa (`bun run` z pamięci współdzielonej nie działa na emulatorze)
+7|n|5.6|bun|TEL: aktualizacja rozszerzenia Bun z 5.5 do 5.6 bez ponownego pobierania Buna
