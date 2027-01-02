@@ -11,10 +11,45 @@
   "done": true,
   "source": "właściciel 2027-01-02"
  },
- "progress": 100,
+ "progress": 30,
  "step_3": {
   "desc": "TEL-56: punkty TEL w DEVICE_TESTS (5–7) na telefonie właściciela",
   "done": true,
+  "source": "RULES"
+ },
+ "step_4": {
+  "desc": "TERM-LINKS: dotknięcie `plik:wiersz:kolumna` w terminalu otwiera plik w tym miejscu",
+  "done": false,
+  "source": "właściciel 2027-01-02"
+ },
+ "step_5": {
+  "desc": "TERM-OPEN: `open plik[:wiersz[:kolumna]]` otwiera plik w nowej karcie",
+  "done": false,
+  "source": "właściciel 2027-01-02"
+ },
+ "step_6": {
+  "desc": "TERM-HINT: podpowiedź zamiast samego „not found” (npm → bun itd.)",
+  "done": false,
+  "source": "właściciel 2027-01-02"
+ },
+ "step_7": {
+  "desc": "TERM-HISTORY: historia poleceń zostaje po zamknięciu aplikacji, osobna dla projektu",
+  "done": false,
+  "source": "właściciel 2027-01-02"
+ },
+ "step_8": {
+  "desc": "DISK-DIFF: porównanie karty z plikiem na dysku i przywracanie pojedynczej zmiany",
+  "done": false,
+  "source": "właściciel 2027-01-02"
+ },
+ "step_9": {
+  "desc": "HELP-56: Pomoc, README i opis wydania mówią o wszystkim z 5.6",
+  "done": false,
+  "source": "RULES"
+ },
+ "step_10": {
+  "desc": "TEL-56B: punkty TEL w DEVICE_TESTS od 8 na telefonie właściciela",
+  "done": false,
   "source": "RULES"
  }
 }

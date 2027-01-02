@@ -428,10 +428,11 @@ object FileActions {
             if (time == -1L || time <= maxOf(file.lastModified, file.ignored) || file.saving || a.isFinishing || a.isDestroyed || asked === file) return@run
             asked = file
             val message = AppUi.text(a, "file_management_file_changed_on_disk")
-                .replace("\$file\$", file.getPath())
+                .replace("\$file\$", file.getPath()) + if (d.changed()) " " + AppUi.text(a, "file_management_file_changed_too") else ""
             Dialogs.show(Dialogs.title(AlertDialog.Builder(a), AppUi.text(a, "file_management_file_changed"))
                 .setMessage(message)
-                .setPositiveButton(AppUi.text(a, "generic_reload")) { _, _ -> file.isDownloaded = false; Open(a, fs, file, true).execute() }
+                .setPositiveButton(AppUi.text(a, "compare_button")) { _, _ -> DiskCompare.show(a) { differs -> if (differs) verifyChanges(a) else if (!d.changed()) file.lastModified = time else file.ignored = time } }
+                .setNeutralButton(AppUi.text(a, "generic_reload")) { _, _ -> file.isDownloaded = false; Open(a, fs, file, true).execute() }
                 .setNegativeButton(AppUi.text(a, "generic_ignore")) { _, _ -> file.ignored = time }   // data wczytania zostaje: zapis zapyta przed nadpisaniem
                 .setOnDismissListener { asked = null })
         }

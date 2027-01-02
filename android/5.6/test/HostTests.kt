@@ -868,6 +868,23 @@ fun wordCount() {
 }
 
 fun lineActions() {
+    // porównanie z dyskiem: przywrócenie każdej zmiany po kolei daje treść pliku
+    fun diff(old: String, new: String) = com.code.ide.editor.LineDiff(old, new)
+    fun changes(old: String, new: String) = diff(old, new).changes.joinToString(" ") { "${it.oldStart}-${it.oldEnd}:${it.newStart}-${it.newEnd}" }
+    eq("porównanie: zmiany", listOf(changes("a\nb\nc", "a\nb\nc"), changes("a\nb\nc", "a\nX\nc"), changes("a\nb\nc", "b\nc\nd"), changes("", "a"), changes("a\n", "a"), changes("f {\n}\n", "f {\n}\ng {\n}\n")),
+        listOf("", "1-2:1-2", "0-1:0-0 3-3:2-3", "0-1:0-1", "1-2:1-1", "2-2:2-4"))
+    val random = java.util.Random(5)
+    fun text() = List(random.nextInt(14)) { "abc".take(random.nextInt(4)).takeLast(1) }.joinToString("\n")
+    val wrong = (1..3000).mapNotNull {
+        val old = text(); var now = text(); val first = diff(old, now)
+        for (i in 0..40) { val x = diff(old, now); if (x.changes.isEmpty()) break; val e = x.revert(x.changes[random.nextInt(x.changes.size)]); now = now.replaceRange(e.start, e.end, e.text) }
+        val shown = first.rows().filter { r -> r.kind == 0 || r.kind == 2 }.size + first.rows().filter { r -> r.kind == 4 }.sumOf { r -> r.line }
+        if (now == old && shown == first.newLines.count()) null else old to now
+    }
+    eq("porównanie: przywracanie", wrong.take(2), emptyList<Pair<String, String>>())
+    eq("porównanie: wiersze zestawienia", diff("1\n2\n3\n4\n5\n6\n7\n8\n9\nx", "1\n2\n3\n4\n5\n6\n7\n8\n9\ny\nz").rows().map { r -> "${r.kind}:${r.line}" }, listOf("4:6", "0:6", "0:7", "0:8", "3:0", "1:9", "2:9", "2:10"))
+    eq("porównanie: fragment wiersza", diff("  a = 0.23;\nq", "  a = 0.08;\nzzz").let { x -> x.rows().filter { r -> r.kind == 1 }.map { r -> x.inner(r)?.toList() } }, listOf(listOf(8, 10, 10), null))
+    eq("porównanie: duże, prawie różne pliki", diff(List(9000) { "a$it" }.joinToString("\n"), List(9000) { "b$it" }.joinToString("\n")).changes.size, 1)
     fun ap(t: String, e: LineComments.Edit?) = e?.let { t.substring(0, it.start) + it.text + t.substring(it.end) }
     val t = "a\nb\nc"
     eq("w górę", ap(t, LineActions.move(t, 2, 2, true)), "b\na\nc")

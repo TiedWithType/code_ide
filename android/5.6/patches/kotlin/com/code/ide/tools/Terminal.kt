@@ -1,5 +1,6 @@
 package com.code.ide.tools
 
+import com.code.ide.util.replaceText
 import java.io.File
 import java.io.IOException
 
@@ -18,25 +19,74 @@ class Terminal(/** folder roboczy: `~`, `cd` bez argumentu i początek pracy */ 
     private fun inside(f: File) = f.normalize().startsWith(home.normalize()) ||
         try { f.canonicalFile.startsWith(home.canonicalFile) } catch (e: IOException) { false }   // ten sam folder pod innym adresem: /sdcard
 
+    /** Jedno słowo powłoki bez zmiennych, wzorców i łączenia poleceń; null – nim zajmuje się powłoka. */
+    private fun word(raw: String): String? = when {
+        raw.length > 1 && raw[0] in "'\"" && raw.last() == raw[0] && raw.indexOf(raw[0], 1) == raw.length - 1 && '$' !in raw -> raw.substring(1, raw.length - 1)
+        WORD.matches(raw) -> raw.replace(Regex("\\\\(.)"), "$1")
+        else -> null
+    }
+
+    /** Miejsce wskazane słowem [path]; `~` tylko bez cudzysłowu ([raw]). */
+    private fun resolve(path: String, raw: String): File = when {
+        path.isEmpty() || path == "~" && raw == path -> home
+        path.startsWith("~/") && raw[0] == '~' -> File(home, path.substring(2))
+        path.startsWith("/") -> File(path)
+        else -> File(dir, path)
+    }.normalize()
+
     /** Samo `cd`: null – to nie ono, więc zajmuje się nim powłoka; inaczej komunikat (tekst i folder) albo pusty, gdy folder zmieniony. */
     fun cd(line: String): Pair<String, String>? {
         val raw = CD.matchEntire(line)?.groupValues?.get(1)?.trim() ?: return null
-        val path = when {
-            raw.length > 1 && raw[0] in "'\"" && raw.last() == raw[0] && raw.indexOf(raw[0], 1) == raw.length - 1 && '$' !in raw -> raw.substring(1, raw.length - 1)
-            Regex("(?:[^\\s\\\\'\"$`*?\\[{;&|<>()#]|\\\\.)*").matches(raw) && raw != "-" -> raw.replace(Regex("\\\\(.)"), "$1")
-            else -> return null
-        }
-        val to = when {
-            path.isEmpty() || path == "~" && raw == path -> home
-            path.startsWith("~/") && raw[0] == '~' -> File(home, path.substring(2))
-            path.startsWith("/") -> File(path)
-            else -> File(dir, path)
-        }.normalize()
+        val path = word(raw)?.takeIf { raw != "-" } ?: return null
+        val to = resolve(path, raw)
         if (!inside(to)) return "terminal_outside" to name(home)
         if (!to.isDirectory) return "terminal_no_folder" to path
         start(to)
         return "" to ""
     }
+
+    /** Miejsce w pliku, liczone od zera. */
+    data class Place(val file: File, val line: Int, val column: Int)
+
+    /** `open plik[:wiersz[:kolumna]]`: null – to nie ono; inaczej miejsce albo komunikat (tekst i nazwa). */
+    fun open(line: String): Pair<Place?, Pair<String, String>>? {
+        val raw = OPEN.matchEntire(line)?.groupValues?.get(1)?.trim() ?: return null
+        val path = word(raw)?.takeIf { it.isNotEmpty() } ?: return null to ("terminal_open_usage" to "")
+        val whole = resolve(path, raw)
+        if (whole.isFile) return Place(whole, 0, 0) to ("" to "")
+        val at = PLACE.matchEntire(path)?.groupValues
+        val file = if (at == null) whole else resolve(at[1], raw)
+        return if (file.isFile) Place(file, number(at?.get(2)), number(at?.get(3))) to ("" to "")
+        else null to ((if (file.isDirectory) "terminal_is_folder" else "terminal_no_file") to (at?.get(1) ?: path))
+    }
+
+    /** Odnośnik do pliku w wyjściu: znaki [start]–[end]. */
+    data class Link(val start: Int, val end: Int, val place: Place)
+
+    /** Miejsca w istniejących plikach (`src/a.ts:12:5`, `a.ts(12,5)`, ślad stosu) w [text] od [from]. */
+    fun links(text: String, from: Int = 0): List<Link> {
+        val found = HashMap<String, File?>()
+        return LINK.findAll(text, from).mapNotNull { m ->
+            val g = m.groupValues
+            val path = g[1].ifEmpty { g[2] }
+            val file = found.getOrPut(path) {
+                if (path.startsWith("/")) File(path).takeIf(File::isFile)
+                else listOf(base, dir, home).map { File(it, path) }.firstOrNull(File::isFile)
+            } ?: return@mapNotNull null
+            Link(m.range.first, m.range.last + 1, Place(file.normalize(), number(g[3].ifEmpty { g[5] }), number(g[4].ifEmpty { g[6] })))
+        }.toList()
+    }
+
+    /** Podpowiedź po „not found” w ostatnim wyjściu: tekst i jego argumenty; null – powłoka nie zgłosiła braku polecenia. */
+    fun hint(line: String): Pair<String, List<String>>? {
+        val name = MISSING.findAll(output.latest()).lastOrNull()?.groupValues?.get(1) ?: return null
+        // argumenty do końca tego polecenia, pierwsze wystąpienie nazwy w miejscu polecenia
+        val rest = Regex("(?:^|[;&|(]\\s*)" + Regex.escape(name) + "(?=[\\s;&|)]|$)([^;&|)]*)").find(line)?.groupValues?.get(1)?.trim().orEmpty()
+        if (name in EDITORS) return if (rest.isEmpty()) "terminal_open_usage" to listOf() else "terminal_use" to listOf(name, "open " + rest.substringAfterLast(' '))
+        bun(name, rest)?.let { return "terminal_use" to listOf(name, it) }
+        return if (name in ABSENT) "terminal_absent" to listOf(name) else "terminal_unknown" to listOf(name)
+    }
+
     val prompt: String get() = name(dir) + " $ "
 
     /** Wiersz ze znakiem zachęty i poleceniem [line]. */
@@ -44,6 +94,22 @@ class Terminal(/** folder roboczy: `~`, `cd` bez argumentu i początek pracy */ 
 
     /** Kolejność jak wpisywane, bez powtórzeń. */
     fun remember(line: String) { history.remove(line); history.add(line); if (history.size > MAX_HISTORY) history.removeAt(0) }
+
+    /** Historia poleceń folderów roboczych w [folder]: plik na projekt, w pierwszym wierszu jego ścieżka. Zostaje [MAX_PROJECTS] ostatnio używanych. */
+    class History(private val folder: File) {
+        private fun file(home: File) = File(folder, Integer.toHexString(home.path.hashCode()))
+
+        fun load(home: File): ArrayList<String> = try {
+            file(home).readLines().let { if (it.firstOrNull() == home.path) ArrayList(it.drop(1).takeLast(MAX_HISTORY)) else ArrayList() }
+        } catch (e: IOException) { ArrayList() }
+
+        @Throws(IOException::class)
+        fun save(home: File, lines: List<String>) {
+            folder.mkdirs()
+            file(home).replaceText((listOf(home.path) + lines).joinToString("\n"))
+            folder.listFiles().orEmpty().sortedByDescending { it.lastModified() }.drop(MAX_PROJECTS).forEach { it.delete() }
+        }
+    }
 
     /** Tab po [text]: ile znaków z końca zastąpić i czym, a gdy nic nie przybywa – pasujące pliki do wypisania. */
     class Completion(val cut: Int, val insert: String, val names: List<String>)
@@ -169,10 +235,44 @@ class Terminal(/** folder roboczy: `~`, `cd` bez argumentu i początek pracy */ 
         fun name(dir: File) = if (dir.path == "/storage/emulated/0") "sdcard" else dir.name.ifEmpty { "/" }
 
         private val CD = Regex("cd(\\s.*)?")
+        private val OPEN = Regex("open(\\s.*)?")
+        private val WORD = Regex("(?:[^\\s\\\\'\"$`*?\\[{;&|<>()#]|\\\\.)*")
+        private val PLACE = Regex("(.+?):(\\d{1,7})(?::(\\d{1,7}))?:?")
+        /** Ścieżka ze spacjami tylko w śladzie stosu: `at f (/a b/c.ts:1:2)`, `at /a b/c.ts:1:2`. Część adresu strony nie pasuje, bo stoi przed nią dwukropek albo ukośnik. */
+        private val LINK = Regex("(?:(?<=\\(|\\bat )(?:file://)?(/[^\\n():]+)|(?<=^|[\\s'\"`(\\[<>|,])(?:file://)?([^\\s:'\"`()<>|]+))(?::(\\d{1,7})(?::(\\d{1,7}))?|\\((\\d{1,7}),(\\d{1,7})\\))")
+        private val MISSING = Regex("([^\\s:]+): (?:inaccessible or )?not found")
+        private val EDITORS = setOf("vi", "vim", "nvim", "nano", "code", "edit")
+        private val ABSENT = setOf("git", "python", "python3", "pip", "pip3", "apt", "pkg", "sudo", "ssh", "make", "gcc", "clang", "cargo", "go", "java", "docker", "php", "ruby", "deno")
+
+        /** Wiersz i kolumna z tekstu liczone są od jednego. */
+        private fun number(s: String?) = maxOf(0, (s?.toIntOrNull() ?: 1) - 1)
+
+        /** Odpowiednik w Bunie polecenia [name] innego menedżera pakietów albo programu uruchamiającego skrypty. */
+        private fun bun(name: String, args: String): String? {
+            val verb = args.substringBefore(' ')
+            val rest = args.substringAfter(' ', "").trim()
+            fun line(vararg p: String) = p.filter { it.isNotEmpty() }.joinToString(" ")
+            return when (name) {
+                "npx", "pnpx" -> line("bunx", args)
+                "node", "nodejs", "tsx", "ts-node" -> line("bun", args)
+                "npm", "pnpm", "yarn" -> when (verb) {
+                    "", "ci" -> if (name == "npm" && verb.isEmpty()) "bun" else "bun install"
+                    "install", "i", "add" -> if (rest.isEmpty()) "bun install" else line("bun add", rest)
+                    "uninstall", "remove", "rm", "un" -> line("bun remove", rest)
+                    "update", "upgrade", "up" -> line("bun update", rest)
+                    "exec", "dlx" -> line("bunx", rest)
+                    "run", "init", "create", "link", "outdated", "why", "publish" -> line("bun", args)
+                    "test", "start" -> line("bun run", args)
+                    else -> if (name == "npm" || verb.startsWith("-")) "bun" else line("bun run", args)
+                }
+                else -> null
+            }
+        }
 
         /** Zamyka terminal, z kodem albo bez. */
         val EXIT = Regex("exit(\\s+\\d+)?\\s*;?")
         private const val MAX_HISTORY = 200
+        private const val MAX_PROJECTS = 30
         private const val MAX_CODE = 64
         private val PLAIN = Output.Run(0, -1, false, false)
         /** Odcienie czerwieni, zieleni, żółci, błękitu, purpury i cyjanu. */

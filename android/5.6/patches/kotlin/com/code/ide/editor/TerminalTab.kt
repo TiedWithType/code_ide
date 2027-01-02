@@ -12,6 +12,7 @@ import android.text.Selection
 import android.text.Spannable
 import android.text.SpannableString
 import android.text.method.LinkMovementMethod
+import android.text.style.ClickableSpan
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
 import android.text.util.Linkify
@@ -28,6 +29,10 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.code.ide.CodeActivity
+import com.code.ide.files.AppStorageFileSystem
+import com.code.ide.files.LocalFile
+import com.code.ide.files.LocalFileSystem
+import com.code.ide.files.UriBridge
 import com.code.ide.fonts.FontsEngine
 import com.code.ide.syntax.Token
 import com.code.ide.theme.ThemeCard
@@ -41,7 +46,10 @@ import com.code.ide.ui.Dialogs
 import com.code.ide.ui.KeyRow
 import com.code.ide.ui.Notice
 import com.code.ide.ui.Ui
+import com.code.ide.util.AppLog
+import com.code.ide.util.PathGuard
 import java.io.File
+import java.io.IOException
 
 /**
  * Karta terminala: powłoka systemowa i Bun; motyw, czcionka i jej rozmiar z edytora. Polecenie wpisuje się pod wyjściem, a gdy coś działa,
@@ -136,7 +144,7 @@ class TerminalTab(private val a: CodeActivity) {
             addView(scroll, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f)); addView(keys)
         }
         a.editorOuterLayout.addView(view, 1, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))   // nad polem edytora, pod paskiem postępu
-        at = history.size
+        at = session?.history?.size ?: 0
         style()
     }
 
@@ -159,7 +167,7 @@ class TerminalTab(private val a: CodeActivity) {
     fun open(target: Target) {
         val old = session
         if (!running) {
-            if (old != null && old.home == target.dir) old.start(target.dir) else session = Terminal(target.dir, history)
+            if (old != null && old.home == target.dir) old.start(target.dir) else session = Terminal(target.dir, saved(a).load(target.dir)).also { at = it.history.size }
             Companion.target = target
         }
         show()
@@ -232,6 +240,7 @@ class TerminalTab(private val a: CodeActivity) {
             STOP_KEY -> if (run != null) run.stop() else input.setText("")
             TAB -> if (run == null) complete()
             else -> {
+                val history = session?.history ?: return
                 at = (at + if (action == UP) -1 else 1).coerceIn(0, history.size)
                 input.setText(history.getOrElse(at) { "" })
                 input.setSelection(input.length())
@@ -277,10 +286,17 @@ class TerminalTab(private val a: CodeActivity) {
         if (dir != terminal.dir) terminal.start(dir)   // plik z edytora: znów folder projektu
         terminal.echo(line)
         if (line.isEmpty()) return latest()
-        terminal.remember(line)
-        at = history.size
+        if (!text.startsWith(" ")) {   // jak w bashu: wiersz od spacji nie zostaje w historii
+            terminal.remember(line)
+            try { saved(a).save(terminal.home, terminal.history) } catch (e: IOException) { AppLog.w("CodeIDE", "history", e) }
+        }
+        at = terminal.history.size
         terminal.cd(line)?.let { (id, name) ->
             if (id.isNotEmpty()) terminal.output.note(t(id, name))
+            return latest()
+        }
+        terminal.open(line)?.let { (place, note) ->
+            if (place != null) go(place) else terminal.output.note(t(note.first, note.second))
             return latest()
         }
         terminal.start(dir)
@@ -291,7 +307,9 @@ class TerminalTab(private val a: CodeActivity) {
             Ui.main.post {
                 if (BunRun.current !== r) return@post
                 RunService.stop(app)
+                val hint = if (r.code == MISSING) terminal.hint(line) else null
                 if (r.code != 0 || r.stopped) terminal.output.note(status(app, r))
+                if (hint != null) terminal.output.note(AppUi.text(app, hint.first, *hint.second.toTypedArray()))
                 if (session !== terminal) return@post
                 val tab = current
                 val seen = tab != null && tab.shown && tab.resumed
@@ -340,8 +358,32 @@ class TerminalTab(private val a: CodeActivity) {
             if (r.bold) text.setSpan(StyleSpan(Typeface.BOLD), r.at, end, 0)
         }
         if (text.length < MAX_LINKS) Linkify.addLinks(text, LINK, null)   // adres serwera
+        val near = maxOf(0, text.length - MAX_LINKS)
+        for (l in terminal.links(text.toString(), text.indexOf('\n', near).let { if (near == 0 || it < 0) near else it }))
+            if (text.getSpans(l.start, l.end, ClickableSpan::class.java).isEmpty()) text.setSpan(Jump(l.place), l.start, l.end, 0)
         output.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
         return text
+    }
+
+    /** Miejsce w pliku wskazane w wyjściu programu. */
+    private inner class Jump(private val place: Terminal.Place) : ClickableSpan() {
+        override fun onClick(v: View) = go(place)
+    }
+
+    /** Otwiera plik w karcie edytora; terminal zostaje w swojej. */
+    private fun go(p: Terminal.Place) {
+        val file = try { p.file.canonicalFile } catch (e: IOException) { p.file }
+        val fs = when {
+            UriBridge.allowedLocation(a, file) -> LocalFileSystem()
+            PathGuard.contains(file.path, a.filesDir.canonicalPath) -> AppStorageFileSystem.of(a)
+            else -> return Notice.show(a, t("terminal_no_access", p.file.name))
+        }
+        // adres, pod którym plik mógł już zostać otwarty
+        FileActions.open(a, fs, LocalFile(if (p.file.path.startsWith("/sdcard")) file else p.file)) {
+            val lines = a.textEditor.index
+            val line = p.line.coerceAtMost(lines.count() - 1)
+            if (p.line > 0 || p.column > 0) EditCommands.select(a, line, p.column.coerceAtMost(lines.length(line)), 0)
+        }
     }
 
     /** ▶ / ■ nagłówka: polecenia projektu na liście pod [anchor] albo zatrzymanie działającego. */
@@ -371,6 +413,7 @@ class TerminalTab(private val a: CodeActivity) {
         private const val REFRESH = 150L
         private const val RETRY = 100L
         private const val BUSY = 500L   // ms
+        private const val MISSING = 127   // kod powłoki: nie ma takiego polecenia
         private const val MAX_LINKS = 20_000
         private val LINK = java.util.regex.Pattern.compile("https?://[^\\s\"'<>)]+")
         const val GROUP = "run"
@@ -382,9 +425,10 @@ class TerminalTab(private val a: CodeActivity) {
         private var session: Terminal? = null
         private var target: Target? = null
         private var shown = false
-        private val history = ArrayList<String>()
         /** Karta bieżącego ekranu edytora. */
         private var current: TerminalTab? = null
+
+        private fun saved(c: Context) = Terminal.History(File(c.filesDir, ".terminal"))
 
         init { RunService.screen = ::intent; RunService.closed = ::end }
 

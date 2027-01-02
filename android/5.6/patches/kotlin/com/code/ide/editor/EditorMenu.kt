@@ -89,6 +89,7 @@ object EditorMenu {
         }
         val d = a.compatDocument()
         row("save_as", "action_bar_save_as", d != null) { action("action_save_as") }
+        row("compare", "compare_title", DiskCompare.suits(d)) { action("action_compare") }
         row("share", "external_send_file", canShare(d)) { action("action_share") }
         row("shortcut", "action_bar_create_shortcut", d?.getPath() != null) { action("action_create_shortcut") }
         row("lines", "action_bar_goto_line") { action("action_goto") }

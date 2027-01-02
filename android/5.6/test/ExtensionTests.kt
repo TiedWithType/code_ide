@@ -214,6 +214,25 @@ private fun bunTests() {
         eq("terminal: exit", listOf("exit", "exit 3", "exit;", "exits", "exit x", "echo exit").map(Terminal.EXIT::matches), listOf(true, true, true, false, false, false))
         for (l in listOf("a", "b", "a")) terminal.remember(l)
         eq("terminal: historia bez powtórzeń", terminal.history, listOf("b", "a"))
+        java.io.File(terminal.home, "web/app.ts:7").writeText("")
+        eq("terminal: open", listOf("open web/app.ts", "open 'web/app test.ts':3", "open web/app\\ test.ts:3", "open ~/webpack.js:12:5", "open web/app.ts:7", "open 'webpack.js:2'", "open web", "open nic.js:3", "open", "open *.js", "open a b", "opens x").map { l ->
+            terminal.open(l)?.let { (p, note) -> p?.let { "${it.file.relativeTo(terminal.home).path} ${it.line} ${it.column}" } ?: "${note.first} ${note.second}" } },
+            listOf("web/app.ts 0 0", "terminal_open_usage ", "web/app test.ts 2 0", "webpack.js 11 4", "web/app.ts:7 0 0", "webpack.js 1 0", "terminal_is_folder web", "terminal_no_file nic.js", "terminal_open_usage ", "terminal_open_usage ", "terminal_open_usage ", null))
+        fun links(t: String) = terminal.links(t).map { "${t.substring(it.start, it.end)}=${it.place.file.name} ${it.place.line} ${it.place.column}" }
+        val abs = terminal.home.absolutePath
+        eq("terminal: odnośniki do plików", links("web/app.ts:12:5 - error\nweb/app.ts(3,4): error TS1\n at f ($abs/web/app test.ts:2:1)\n at $abs/web/app test.ts:5\n'webpack.js:9' ./webpack.js:1:2"),
+            listOf("web/app.ts:12:5=app.ts 11 4", "web/app.ts(3,4)=app.ts 2 3", "$abs/web/app test.ts:2:1=app test.ts 1 0", "$abs/web/app test.ts:5=app test.ts 4 0", "webpack.js:9=webpack.js 8 0", "./webpack.js:1:2=webpack.js 0 1"))
+        eq("terminal: nie są odnośnikami", links("http://localhost:3000/webpack.js:1:2 12:30:45 brak.ts:3:1 web:1 webpack.js a:webpack.js:3"), emptyList<String>())
+        fun hint(line: String, name: String = line.substringBefore(' ')) = terminal.apply { echo(line); output.add("sh: $name: inaccessible or not found\n") }.hint(line)?.let { (id, args) -> id.removePrefix("terminal_") + " " + args.joinToString("|") }
+        eq("terminal: podpowiedź do braku polecenia", listOf(hint("npm install"), hint("npm i -D zod"), hint("cd web && npm run dev; ls", "npm"), hint("npm test"), hint("npx vite --port 3"), hint("yarn"), hint("yarn dev"), hint("pnpm dlx x"), hint("node a.js"), hint("vim web/app.ts"), hint("nano"), hint("git status"), hint("vite")),
+            listOf("use npm|bun install", "use npm|bun add -D zod", "use npm|bun run dev", "use npm|bun run test", "use npx|bunx vite --port 3", "use yarn|bun install", "use yarn|bun run dev", "use pnpm|bunx x", "use node|bun a.js", "use vim|open web/app.ts", "open_usage ", "absent git", "unknown vite"))
+        terminal.echo("x"); terminal.output.add("Error\n")
+        eq("terminal: bez podpowiedzi", terminal.hint("x"), null)
+        val saved = Terminal.History(java.io.File(dir, "history"))
+        saved.save(terminal.home, listOf("bun test", "ls ż")); saved.save(dir, List(300) { "$it" })
+        eq("terminal: historia osobno dla projektu", listOf(saved.load(terminal.home), saved.load(java.io.File(dir, "inny")), saved.load(dir).let { listOf(it.size, it.first()) }), listOf(listOf("bun test", "ls ż"), emptyList<String>(), listOf(200, "100")))
+        for (i in 1..40) saved.save(java.io.File(dir, "h$i"), listOf("x"))
+        eq("terminal: historia ostatnich projektów", java.io.File(dir, "history").list()!!.size, 30)
         val home = java.io.File(dir, "p")
         java.io.File(home, "package.json").writeText("""{"scripts":{"dev":"x","a b":"y"}}""")
         eq("uruchom: folder projektu i skrypty", BunRun.project(project) to BunRun.scripts(home).sorted(), home.absoluteFile to listOf("a b", "dev"))   // org.json na JVM nie trzyma kolejności

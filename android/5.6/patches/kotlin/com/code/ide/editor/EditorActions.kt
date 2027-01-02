@@ -14,6 +14,7 @@ object EditorActions {
         "action_open" to { a -> FileActions.open(a) },
         "action_save" to { a -> FileActions.save(a, false) },                    // tylko gdy są zmiany
         "action_save_as" to { a -> FileActions.save(a, true) },
+        "action_compare" to { a -> if (DiskCompare.suits(a.compatDocument())) DiskCompare.show(a) },
         "action_close" to { a -> FileActions.close(a, a.currentDocument) },
         "action_undo" to { a -> EditorChanges.undo(a) },
         "action_redo" to { a -> EditorChanges.redo(a) },
