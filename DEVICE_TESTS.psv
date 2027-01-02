@@ -3,6 +3,6 @@
 2|cl|5.6|bun|`bun build --compile plik.js --outfile=dist/app`, potem `bun dist/app`
 3|cl|5.6|ui|`bash` i `sh x.sh` w terminalu: od razu komunikat, nic nie zostaje w tle
 4|cl|5.6|bun|rozszerzenie Bun 5.6 pokazuje jeden program, bez Brush; `ls`, `&&`, `|` i folder po `cd` w terminalu działają
-5|n|5.6|bun|TEL: `bun compile plik.js` i `bun ./plik` na telefonie (arm64, Bun 1.5.1; w chmurze sprawdzony Bun 1.5.0 x64)
-6|n|5.6|bun|TEL: skrypt z package.json używający `bash` lub `sh` nadal działa (`bun run` z pamięci współdzielonej nie działa na emulatorze)
-7|n|5.6|bun|TEL: aktualizacja rozszerzenia Bun z 5.5 do 5.6 bez ponownego pobierania Buna
+5|ok|5.6|bun|TEL: `bun compile plik.js` i `bun ./plik` na telefonie (arm64, Bun 1.5.1; w chmurze sprawdzony Bun 1.5.0 x64)
+6|ok|5.6|bun|TEL: skrypt z package.json używający `bash` lub `sh` nadal działa (`bun run` z pamięci współdzielonej nie działa na emulatorze)
+7|ok|5.6|bun|TEL: aktualizacja rozszerzenia Bun z 5.5 do 5.6 bez ponownego pobierania Buna
