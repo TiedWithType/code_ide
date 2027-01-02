@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798843631,
+ "serial": 1798882870,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -19,15 +19,15 @@
   {
    "name": "Bun",
    "author": "Code IDE",
-   "version": "5.5",
-   "description": "Checks types, finds and fixes mistakes, also values that may be empty, formats code in your style. Suggests names and allowed values, shows parameters and descriptions, finds definitions and uses, renames in the whole project. Bun 1.5.1 with its built-in linter and formatter, needs a 64-bit ARMv8.1 processor. Terminal commands run in brush, a bash-compatible shell",
+   "version": "5.6",
+   "description": "Checks types, finds and fixes mistakes, also values that may be empty, formats code in your style. Suggests names and allowed values, shows parameters and descriptions, finds definitions and uses, renames in the whole project. Bun 1.5.1 with its built-in linter and formatter, needs a 64-bit ARMv8.1 processor",
    "minApp": "5.5",
    "types": [
     "tools"
    ],
    "path": "tools/bun",
-   "pack": "31185bdcb641f222a3cb252719b7f4c74ed62ac2fb567d4a7aa4200d9543c01c",
-   "size": 76917626
+   "pack": "3697e68d35d09919fd498665801447fe5d951070f35fab7c2dfd516e330b57ec",
+   "size": 74967744
   },
   {
    "name": "Emmet",
@@ -86,14 +86,14 @@
   {
    "name": "Help",
    "author": "Code IDE",
-   "version": "5.5",
+   "version": "5.6",
    "description": "The guide to Code IDE, readable without a network: editor, languages and snippets, files, settings, extensions and licenses",
    "types": [
     "parts"
    ],
    "path": "app/help",
-   "pack": "0a52c557a106e5ae6930420cbfe3199ded393416281001f44e0b1893fef93547",
-   "size": 24142
+   "pack": "19b1396e38b2e92c375b0687934a63ddbb5eb4fad0b466086bf9b6a7fb6af05c",
+   "size": 24247
   },
   {
    "name": "Nerd Fonts Pack",
