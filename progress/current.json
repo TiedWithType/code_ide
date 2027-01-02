@@ -1,5 +1,15 @@
 {
- "last_commit": "",
+ "last_commit": "06cbfde",
  "current_commit": "",
+ "step_1": {
+  "desc": "SHELL-ONE: terminal bez `brush`, `sh`/`bash` wpisane ręcznie tylko z komunikatem; workflow `shell-tools.yml` usunięty, wydanie `shell-tools` usunąć po 5.6 za zgodą",
+  "done": false,
+  "source": "właściciel 2027-01-02"
+ },
+ "step_2": {
+  "desc": "BUN-COMPILE: `bun compile` i `bun build --compile` przez linker, uruchamianie wyniku `bun ./nazwa`",
+  "done": false,
+  "source": "właściciel 2027-01-02"
+ },
  "progress": 0
 }

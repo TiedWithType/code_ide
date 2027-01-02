@@ -1,27 +1,6 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
-1|cl|5.5|ui|Więcej → Otwórz terminal: otwiera się karta „Terminal” z ikoną, bez podpowiedzi u góry; folder projektu bieżącego pliku
-2|cl|5.5|ui|przełączanie między kartą pliku a terminalem: wyjście, tekst i kursor zostają; wstecz chowa klawiaturę, potem wraca do pliku
-3|cl|5.5|bun|działające polecenie: zielona kropka na karcie, ▶ zmienia się w ■; ■ zatrzymuje
-4|cl|5.5|bun|✕ przy działającym poleceniu pyta; „Anuluj” zostawia, „Zatrzymaj i zamknij” kończy proces i usuwa kartę; bez polecenia i przez `exit` zamyka od razu, Enter nie trafia do dokumentu
-5|cl|5.5|bun|ekran główny przy działającym poleceniu: proces działa, dotknięcie powiadomienia wraca do karty terminala
-6|cl|5.5|bun|„Wyjdź” kończy proces i powiadomienie; po starcie nie ma karty terminala
-7|cl|5.5|ui|obrót ekranu i zmiana rozmiaru czcionki przy otwartym terminalu: wyjście zostaje, wygląd jak w edytorze
-8|cl|5.5|ui|na karcie terminala zapis, cofanie, szukanie, składnia i formatowanie są wyszarzone; po powrocie do pliku znów działają
-9|cl|5.5|files|plik otwarty przez Szybkie otwieranie przy widocznym terminalu pokazuje się na wierzchu, terminal zostaje w kartach
-10|cl|5.5|keys|klawiatura fizyczna w terminalu: Ctrl+Tab i Ctrl+1…9 zmieniają karty, Ctrl+W zamyka terminal, Tab uzupełnia nazwy
-11|cl|5.5|ext|bez rozszerzenia Bun „Otwórz terminal” pokazuje komunikat z przejściem do rozszerzeń
-12|ok|5.5|bun|TEL: usunięcie aplikacji z listy ostatnich kończy proces i powiadomienie
-13|ok|5.5|bun|TEL: Uruchom (▶) na pliku z pamięci telefonu: skrypt działa w karcie terminala (emulator nie daje Bunowi czytać /storage)
-14|ok|5.5|ui|TEL: zmiana motywu przy otwartym terminalu, przewinięcie długiego pliku po powrocie z terminala, plik otwarty z szuflady przy widocznym terminalu
-15|ok|5.5|keys|TEL: klawiatura ekranowa w terminalu jak w edytorze, bez rzędu cyfr u góry; nie poprawia wpisanych poleceń (`ls`, `cd`), strzałka wysyła polecenie
-16|ok|5.5|ui|nazwa karty zawsze „Terminal”, także po `cd`; ikona, nazwa i kropka równo z innymi kartami
-17|ok|5.5|bun|▶ na karcie terminala w folderze bez package.json i bez pliku jest wyszarzone
-18|ok|5.5|ui|TEL: krótkie polecenie (`ls`) nie miga kropką ani ■
-19|ok|5.5|bun|TEL: w folderze z package.json ▶ pokazuje `bun test`, `bun install` i skrypty
-20|cl|5.5|bun|terminal: `cd ..` ponad projekt i `cd /` dają komunikat i zostają w folderze; `cd src`, `cd ..`, samo `cd` działają
-21|cl|5.5|bun|terminal z `brush` (próba x64 wbudowana w APK): pętle, funkcje, `$(( ))`, kody błędów, wejście programu, `bun`, ■ przy `sleep 30`, folder po `cd`
-22|ok|5.5|bun|TEL: aktualizacja rozszerzenia Bun pobiera też `brush`; `echo $BASH_VERSION` w terminalu pokazuje 5.2
-23|cl|5.5|bun|po wyłączeniu powłoki w Ustawienia → Narzędzia terminal działa dalej w `sh`
-24|ok|5.5|bun|`bun init` w nowym folderze tworzy pliki w tym folderze (bez folderu `init`), a przed instalacją pakietów widać komunikat
-25|cl|5.5|bun|`bun init -y` w pustym folderze instaluje pakiety; `cd /sdcard/Download` działa jak `cd Download`
-26|cl|5.5|ui|tekst udostępniony z innej aplikacji przy otwartej karcie terminala: widać dokument z tekstem
+1|n|5.6|bun|`bun compile plik.js` tworzy program w folderze projektu i podaje polecenie startu; `bun ./plik arg` uruchamia go z argumentem i kodem wyjścia
+2|n|5.6|bun|`bun build --compile plik.js --outfile=dist/app`, potem `bun dist/app`
+3|n|5.6|ui|`bash`, `sh` i `sh x.sh` w terminalu: od razu komunikat, nic nie zostaje w tle; skrypt z package.json używający `bash -c` działa
+4|n|5.6|bun|rozszerzenie Bun 5.6 pokazuje jeden program, bez Brush; `ls`, `&&`, `|` i folder po `cd` w terminalu działają
+5|n|5.6|bun|TEL: aktualizacja rozszerzenia Bun z 5.5 do 5.6 bez ponownego pobierania Buna; plik `brush` znika z pamięci aplikacji

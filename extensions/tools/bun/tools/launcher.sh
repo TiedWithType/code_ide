@@ -26,8 +26,9 @@ set +f
 for g in "$1"/.bin/*; do [ -L "$g" ] && return; break; done
 "$BUN_LD" "$BUN_REAL" "$BUN_DIR/x.js" links "$1"
 }
+mark() { t=$BUN_DIR/new.$$; touch -d "@$(($(date +%s) - 1))" "$t"; }
 init() {
-t=$BUN_DIR/init.$$; touch -d "@$(($(date +%s) - 1))" "$t"
+mark
 { ( unset BUN_OPTIONS; real "$@" ) 2>&1 >&3 | grep -v 'expected absolute path' >&2; } 3>&1
 for a in "$@"; do :; done
 case $a in -*) a=.;; esac
@@ -35,6 +36,29 @@ d=$(find . "$a/" -maxdepth 2 -name package.json -newer "$t" ! -path '*/node_modu
 rm -f "$t"
 [ -z "$d" ] || { cd "${d%/*}" && echo "Installing packages, in shared storage this can take a minute…" && real install; }
 exit
+}
+compile() {
+o=; [ "$1" = compile ] && o=1
+for a in "$@"; do
+case $a in
+--compile) o=1;;
+bun-*|--target=bun-*|--compile-executable-path*|--help|-h) real "$@";;
+esac
+done
+[ -n "$o" ] || real "$@"
+[ "$1" = compile ] && grep -q '"compile"[[:space:]]*:' package.json 2>/dev/null && real "$@"
+c=$1; shift; mark
+"$BUN_LD" "$BUN_REAL" "$c" "--compile-executable-path=$BUN_REAL" "$@"; s=$?
+f=$(find . -maxdepth 3 -type f -size +20000k -newer "$t" ! -path '*/node_modules/*' 2>/dev/null | head -n 1)
+rm -f "$t"
+[ $s != 0 ] || [ -z "$f" ] || echo "Run it here with: bun $f"
+exit $s
+}
+elf() { m=; [ -f "$1" ] && IFS= read -r m 2>/dev/null < "$1"; case $m in *ELF*) ;; *) return 1;; esac; }
+native() {
+c=${TMPDIR:-$BUN_DIR}/bun-run.$$; cp "$1" "$c" || exit; shift
+exec 3< "$c"; rm -f "$c"; unset BUN_OPTIONS
+exec "$BUN_LD" /proc/self/fd/3 "$@" 3<&3
 }
 n=${0##*/}
 case $n in
@@ -62,9 +86,10 @@ case $1 in
 x) resolve "$@";;
 init) init "$@";;
 create|c) case $2 in ''|-*|.*|*/*) real "$@";; esac; a=$2; shift 2; resolve x "create-$a" "$@";;
-''|test|build|install|add|check|lint|fmt) real "$@";;
-run) a=$2;;
-*) a=$1;;
+build|compile) compile "$@";;
+''|test|install|add|check|lint|fmt) real "$@";;
+run) a=$2; elf "$a" && shift 2 && native "$a" "$@";;
+*) a=$1; elf "$a" && shift && native "$a" "$@";;
 esac
 case $a in ''|-*|*/*) real "$@";; esac
 [ -e "$a" ] && real "$@"

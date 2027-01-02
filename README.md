@@ -234,6 +234,11 @@ For an update change the files, raise `version` in the manifest, run `sign.py` a
 How the app checks a repository, branches and other addresses, limits: [extensions/README.md](extensions/README.md#your-own-repository).
 
 ### What's new
+#### 5.6 “Hot Metal”
+- **`bun compile`** and `bun build --compile` work: they turn a script into a program. Start it with `bun ./name`, because Android does not run programs from shared storage directly.
+- **One shell** – terminal commands run in the Android shell again. `brush`, added in 5.5, is gone, and the Bun extension downloads 1.95 MB less. The bash syntax that the Android shell lacks no longer works.
+- **`sh` and `bash`** typed in the terminal show a short message instead of waiting in the background. Scripts in `package.json` can still use them.
+
 #### 5.5 “Hot Metal”
 - **Terminal in a tab** – the terminal opens next to your files instead of in a separate screen, so you can switch between the code and its output. A green dot on the tab shows that a command is running.
 - **Open terminal** in **More** – opens it in the project folder of the current file, without running anything.
@@ -658,6 +663,11 @@ Aktualizacja: zmień pliki, podnieś `version` w manifeście, ponownie uruchom `
 Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extensions/README.md](extensions/README.md#własne-repozytorium).
 
 ### Co nowego
+#### 5.6 „Hot Metal”
+- **`bun compile`** i `bun build --compile` działają: robią ze skryptu program. Uruchomisz go przez `bun ./nazwa`, bo Android nie uruchamia programów wprost z pamięci współdzielonej.
+- **Jedna powłoka** – polecenia terminala znów wykonuje powłoka Androida. Dodany w 5.5 `brush` znika, a rozszerzenie Bun pobiera o 1,95 MB mniej. Składnia basha, której powłoka Androida nie zna, już nie działa.
+- **`sh` i `bash`** wpisane w terminalu pokazują krótką informację zamiast czekać w tle. Skrypty z `package.json` nadal mogą ich używać.
+
 #### 5.5 „Hot Metal”
 - **Terminal w karcie** – terminal otwiera się obok plików zamiast na osobnym ekranie, więc przełączasz się między kodem a wynikiem. Zielona kropka na karcie oznacza, że polecenie działa.
 - **„Otwórz terminal”** w **Więcej** – otwiera go w folderze projektu bieżącego pliku, bez uruchamiania czegokolwiek.
