@@ -24,6 +24,32 @@ echo "$k c" >&4
   pkill -HUP -s "$p"; sleep 1; pkill -KILL -s "$p"
   rm -f "$f" "$f.p"
 ) 3>&- >/dev/null 2>&1 &
+# Android hides /storage/emulated, and `bun run <name>` stops on it in shared storage: files and package.json scripts start here without that step
+bun() {
+  local n=$1 d k s
+  d=$(pwd -P)
+  [ "$n" = run ] && n=$2
+  case $d in /storage/*) ;; *) n=;; esac
+  case $n in ''|-*|*/*) command bun "$@"; return;; esac
+  if [ "$1" = run ]; then shift 2
+  else
+    case $n in install|i|ci|add|a|remove|rm|update|outdated|link|unlink|publish|patch|patch-commit|pm|info|why|audit|init|create|c|upgrade|build|test|x|exec|repl|completions|help|discord|feedback) command bun "$@"; return;; esac
+    shift
+  fi
+  [ ! -f "$n" ] || { command bun "./$n" "$@"; return; }
+  while [ -n "$d" ] && [ ! -f "$d/package.json" ]; do d=${d%/*}; done
+  for k in "pre$n" "$n" "post$n"; do
+    s=$(F=$d/package.json K=$k command bun -p 'JSON.parse(require("fs").readFileSync(process.env.F,"utf8")).scripts?.[process.env.K]??""' 2>/dev/null)
+    if [ -z "$s" ]; then
+      [ "$k" != "$n" ] || { command bun run "./node_modules/.bin/$n" "$@"; return; }
+      continue
+    fi
+    echo "\$ $s" >&2
+    if [ "$k" = "$n" ]; then (cd "$d" && npm_lifecycle_event=$k PATH=$d/node_modules/.bin:$PATH bash -c "$s \"\$@\"" "$n" "$@") || return
+    else (cd "$d" && npm_lifecycle_event=$k PATH=$d/node_modules/.bin:$PATH bash -c "$s") || return; fi
+  done
+}
+export -f bun
 export CI_F=$f
 TERM=xterm-256color COLORTERM=truecolor script -qfc "stty sane rows $2 cols $3; tty >\"\$CI_F\"; echo \$\$ >\"\$CI_F.p\"; unset CI_F; exec bash -l" /dev/null <&3 >&3 2>&3 4>&-
 echo exit >&4

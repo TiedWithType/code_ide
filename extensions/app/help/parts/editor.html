@@ -52,6 +52,7 @@
 <li>In the folder window tap <strong>Use this folder</strong>. Code IDE then turns on <code>allow-external-apps</code> in the settings of Termux, which lets apps with the Android permission run commands there. To undo it, remove that line from <code>~/.termux/termux.properties</code>.</li>
 <li>If Termux cannot see your project, tap <strong>Allow</strong> in the message or type <code>termux-setup-storage</code>.</li>
 <li><strong>Run</strong> uses Bun from Termux. Install it there with <code>pkg install bun</code>. Checking, formatting and suggestions still come from the Bun extension.</li>
+<li>Shared storage allows no links, so commands that packages add to <code>node_modules/.bin</code> are missing there. Projects that need them belong in the home folder of Termux.</li>
 <li>Swipe to scroll, press and hold, then drag to select and copy. <kbd>Ctrl</kbd> in the key row works on the next key. Tap a web address or a file with a line number to open it.</li>
 <li>Closing the tab or the app ends everything started in it. Files and programs in Termux stay.</li></ul>
 <h3 id="terminal-files">Files, hints and history in the terminal</h3><ul>
