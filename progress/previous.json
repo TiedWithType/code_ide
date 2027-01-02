@@ -1,20 +1,75 @@
 {
- "last_commit": "f39be0b",
- "current_commit": "06cbfde",
+ "last_commit": "06cbfde",
+ "current_commit": "",
  "step_1": {
-  "desc": "TERM-TAB: terminal jako karta edytora zamiast osobnego okna w tle; zamknięcie karty kończy proces; polecenie „Otwórz terminal”",
+  "desc": "SHELL-ONE: terminal bez `brush`, `sh`/`bash` wpisane ręcznie tylko z komunikatem; workflow `shell-tools.yml` usunięty, wydanie `shell-tools` usunąć po 5.6 za zgodą",
   "done": true,
-  "source": "właściciel 2027-01-01"
+  "source": "właściciel 2027-01-02"
  },
  "step_2": {
-  "desc": "TERM-BRUSH: terminal w `brush` (Rust, zgodny z bashem) jako drugi program rozszerzenia Bun, bez niego `sh`; `cd` w granicach folderu projektu. Plik z Release `shell-tools` (`.github/workflows/shell-tools.yml`), `bun init` w bieżącym folderze; telefon: punkt 22",
+  "desc": "BUN-COMPILE: `bun compile` i `bun build --compile` przez linker, uruchamianie wyniku `bun ./nazwa`",
   "done": true,
-  "source": "właściciel 2027-01-01 (opcja B)"
+  "source": "właściciel 2027-01-02"
  },
+ "progress": 100,
  "step_3": {
-  "desc": "AUD-5.5: audyt jakościowy zmian od 5.4 (bez podagentów, mały zakres): `bun init` z opcją na końcu instaluje pakiety, tekst udostępniony przy otwartym terminalu widać, `cd /sdcard/…`, stary ekran nie kończy terminala nowego, nawigacja po kodzie nie bierze `brush` za Buna; 0 ostrzeżeń -Wextra",
+  "desc": "TEL-56: punkty TEL w DEVICE_TESTS (5–7) na telefonie właściciela",
   "done": true,
-  "source": "właściciel 2027-01-01"
+  "source": "RULES"
  },
- "progress": 100
+ "step_4": {
+  "desc": "TERM-LINKS: dotknięcie `plik:wiersz:kolumna` w terminalu otwiera plik w tym miejscu",
+  "done": true,
+  "source": "właściciel 2027-01-02"
+ },
+ "step_5": {
+  "desc": "TERM-OPEN: `open plik[:wiersz[:kolumna]]` otwiera plik w nowej karcie",
+  "done": true,
+  "source": "właściciel 2027-01-02"
+ },
+ "step_6": {
+  "desc": "TERM-HINT: podpowiedź zamiast samego „not found” (npm → bun itd.)",
+  "done": true,
+  "source": "właściciel 2027-01-02"
+ },
+ "step_7": {
+  "desc": "TERM-HISTORY: historia poleceń zostaje po zamknięciu aplikacji, osobna dla projektu",
+  "done": true,
+  "source": "właściciel 2027-01-02"
+ },
+ "step_8": {
+  "desc": "DISK-DIFF: porównanie karty z plikiem na dysku i przywracanie pojedynczej zmiany",
+  "done": true,
+  "source": "właściciel 2027-01-02"
+ },
+ "step_9": {
+  "desc": "HELP-56: Pomoc, README i opis wydania mówią o wszystkim z 5.6",
+  "done": true,
+  "source": "RULES"
+ },
+ "step_10": {
+  "desc": "TEL-56B: punkty TEL w DEVICE_TESTS od 8 na telefonie właściciela",
+  "done": true,
+  "source": "RULES"
+ },
+ "step_11": {
+  "desc": "FILE-ICONS: ikony plików i folderów według nazwy i typu z rozszerzenia File Icons (bez niego zwykłe); nieobsługiwane pliki ukryte, wiersz pod listą je pokazuje",
+  "done": true,
+  "source": "właściciel 2027-01-02"
+ },
+ "step_12": {
+  "desc": "TAB-DRAG: ikony na kartach, przeciąganie kart po przytrzymaniu, wysokość przycisku „Utwórz”",
+  "done": true,
+  "source": "właściciel 2027-01-02"
+ },
+ "step_13": {
+  "desc": "ICON-SCALE: ikony plików rosną z czcionką telefonu, na kartach najwyżej 24 dp",
+  "done": true,
+  "source": "właściciel 2027-01-02"
+ },
+ "step_14": {
+  "desc": "TEL-56C: punkt 22 z DEVICE_TESTS na telefonie właściciela",
+  "done": true,
+  "source": "RULES"
+ }
 }

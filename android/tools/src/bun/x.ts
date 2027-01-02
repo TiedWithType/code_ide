@@ -61,12 +61,19 @@ if (/^\.*$/.test(spec)) fail("wrong package name");
 const dir = path.join(process.env.HOME!, "bunx", spec.replace(/[^\w.@-]/g, "+")), own = path.join(dir, "package.json");
 const fixed = /@\d+\.\d+\.\d+/.test(spec), ready = path.join(dir, ".ready");
 if (!fs.existsSync(ready) || (!fixed && Date.now() - fs.statSync(ready).mtimeMs > 864e5)) {
-  fs.rmSync(dir, { recursive: true, force: true });
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(own, "{}");
-  const r = Bun.spawnSync([process.execPath, "add", spec], { cwd: dir, stdin: "ignore", stdout: "pipe", stderr: "pipe" });
-  if (r.exitCode !== 0) { fs.rmSync(dir, { recursive: true, force: true }); process.stderr.write(r.stderr); process.exit(1); }
-  fs.writeFileSync(ready, "");
+  const next = dir + "+new", drop = (d: string) => fs.rmSync(d, { recursive: true, force: true });   // starsza kopia zostaje, dopóki nowa nie jest gotowa (brak sieci)
+  drop(next);
+  fs.mkdirSync(next, { recursive: true });
+  fs.writeFileSync(path.join(next, "package.json"), "{}");
+  const r = Bun.spawnSync([process.execPath, "add", spec], { cwd: next, stdin: "ignore", stdout: "pipe", stderr: "pipe" });
+  if (r.exitCode === 0) {
+    fs.writeFileSync(path.join(next, ".ready"), "");
+    drop(dir);
+    fs.renameSync(next, dir);
+  } else {
+    drop(next);
+    if (!fs.existsSync(ready)) { process.stderr.write(r.stderr); process.exit(1); }
+  }
 }
 const pack = Object.keys(json(own)?.dependencies ?? {})[0] ?? spec, root = path.join(dir, "node_modules", pack);
 const bin = json(path.join(root, "package.json"))?.bin, list = typeof bin === "string" ? { [path.posix.basename(pack)]: bin } : bin ?? {};

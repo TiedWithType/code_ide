@@ -2,6 +2,7 @@
  "name": "Base Syntax",
  "author": "Code IDE",
  "version": "5.2",
+ "minApp": "5.7",
  "description": "Languages beyond the web ones in the app: Python, Kotlin, Java, C, C++, C#, PHP, Go, Rust, Swift, SQL, Markdown, YAML, TOML, Shell and more",
  "syntax": [
   { "name": "ActionScript", "source": "actionscript.xml" },

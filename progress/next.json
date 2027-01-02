@@ -1,5 +1,10 @@
 {
  "last_commit": "",
  "current_commit": "",
+ "step_1": {
+  "desc": "SHELL-TOOLS: usunąć wydanie i tag `shell-tools` (sesja ma 403; ręcznie przez właściciela)",
+  "done": false,
+  "source": "właściciel 2027-01-02"
+ },
  "progress": 0
 }

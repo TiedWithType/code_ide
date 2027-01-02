@@ -13,6 +13,7 @@ Baza: Release v5.5.0. Zakres: terminal bez `brush`, `bun compile`, pliki i histo
 - **Rozmiar ikon** – `IconText.size`: razem z czcionką telefonu, na listach plików od 24 dp, na kartach od 18 do 24 dp.
 - **Karty** – ikona przed nazwą (`IconText`, `fileIcon`), także na liście „+N”; przytrzymaną kartę przeciąga `TabDrag`. Karty z listy „+N” i terminal nie zmieniają miejsca.
 - **Nieobsługiwane pliki** – `FileAdapter` je ukrywa; wiersz pod listą pokazuje je wyszarzone. Przy Kopiuj/Przenieś nadal widać wszystkie.
-- **Wydanie `shell-tools`** – potrzebne tylko rozszerzeniu Bun 5.5; do usunięcia po wydaniu 5.6 za zgodą właściciela.
+- **Wydanie `shell-tools`** – potrzebne tylko rozszerzeniu Bun 5.5; zgoda na usunięcie jest, sesja w chmurze dostaje 403, więc usuwa je właściciel.
 
 - Testowe APK (`371d9e8`): 583 177 B (5.5: 566 734 B; kod +16,9 kB po spakowaniu), SHA-256 `9f3b34074de4614a6b0704e5954ebbdedc8055aff4b97a16721e2849d0998f9b`.
+- Wydanie v5.6.0 (`2cf8d6a`): 583 118 B, SHA-256 `428de4043e7486de0e35fb19411bfff7cc5c66d597ed67b98e7f01bbe8a7a9c0`.

@@ -105,7 +105,7 @@ const FMT_CONFIG = /^(prettier\.config\.[cm]?[jt]s|\.prettierrc(\..+)?|\.oxfmtrc
 /** The file whose project settings to use: the setting is on and there is a configuration in its folder or above. */
 function own(r: Request, config: RegExp, key: string, file = r.path): string | null {
     if (!file || r.settings?.project !== true) return null;
-    const has = (d: string) => { const p = path.join(d, 'package.json'), s = fs.statSync(p, {throwIfNoEntry: false}); return !!s?.isFile() && s.size < 1 << 20 && read(p).includes(`"${key}"`); };
+    const has = (d: string) => { const p = path.join(d, 'package.json'), s = fs.statSync(p, {throwIfNoEntry: false}); try { return !!s?.isFile() && s.size < 1 << 20 && key in JSON.parse(read(p)); } catch { return false; } };
     return parents(file).some(d => names(d).some(n => config.test(n)) || has(d)) ? file : null;
 }
 
@@ -174,7 +174,7 @@ async function part(j: Job, from: number, to: number): Promise<Formatted> {
 const ERRORS = new Set(['constructor-super', 'getter-return', 'no-const-assign', 'no-dupe-args', 'no-dupe-class-members', 'no-dupe-keys', 'no-func-assign', 'no-import-assign',
     'no-invalid-regexp', 'no-obj-calls', 'no-redeclare', 'no-setter-return', 'no-this-before-super', 'no-undef', 'no-unsafe-optional-chaining', 'use-isnan', 'valid-typeof']);
 /** Types check the same more exactly. */
-const TYPED = new Set(['no-undef', 'no-redeclare', 'no-dupe-class-members']);
+const NAMES = ['no-undef', 'no-dupe-class-members'], TYPED = new Set([...NAMES, 'no-redeclare']);   // TypeScript allows `var a` twice, and in its files that is not reported
 const OPTIONS: Record<string, string> = {
     'no-redeclare': '{"builtinGlobals":false}', 'no-empty': '{"allowEmptyCatch":true}', eqeqeq: '"always",{"null":"ignore"}',
     'prefer-const': '{"destructuring":"all"}', 'no-constant-condition': '{"checkLoops":"allExceptWhileTrue"}',
@@ -531,7 +531,7 @@ async function both<A, B>(a: Promise<A>, b: Promise<B> | null): Promise<[A, B | 
 /** Rules and types of one file together; what both say, once. A syntax error is said by both and the rest does not matter then. */
 function merge(lint: Found[], types: Found[], full = true): Found[] {
     if (broken(lint)) return lint;
-    const kept = full ? lint.filter(f => !TYPED.has(f.rule ?? '')) : lint, all = new Set(kept.map(f => f.start)), errors = new Set(kept.filter(f => f.error).map(f => f.start));
+    const kept = full ? lint.filter(f => !NAMES.includes(f.rule ?? '')) : lint, all = new Set(kept.map(f => f.start)), errors = new Set(kept.filter(f => f.error).map(f => f.start));
     return [...kept, ...types.filter(f => !(UNUSED.has(f.rule!) ? all : errors).has(f.start))];
 }
 
@@ -639,13 +639,13 @@ interface Typed { errors: Map<string, Map<string, TypeError>>; partial: boolean;
 
 async function projectTypes({r, work, exec}: Job, root: string, found: string[], sources: Source[], checkJs: boolean): Promise<Typed> {
     const errors: Typed['errors'] = new Map(), configs = projects(root, found, sources);
-    let partial = false, n = 0;
-    const check = async (project: string | null, js: boolean, settings: (removed: Set<string>) => Json) => {
+    let partial = false, js = configs.length === 0 && checkJs, n = 0;
+    const check = async (project: string | null, plain: boolean, settings: (removed: Set<string>) => Json) => {
         const from = project ?? path.join(root, 'tsconfig.json'), copy = path.join(work, 'types' + n++), at = path.join(copy, from);
         modules(from, copy);   // `types` of tsconfig.json looks for packages from the place of the settings
         fs.mkdirSync(path.dirname(at), {recursive: true});
-        const out = await compile(project, at, work, exec, removed => nulls(settings(removed), js, r.settings));
-        if (!out?.checked) partial = true;
+        const out = await compile(project, at, work, exec, removed => nulls(settings(removed), plain, r.settings));
+        if (!out?.checked) { partial = true; if (plain) js = false; }
         for (const e of typeErrors(out?.output ?? '')) {
             const file = path.relative(root, path.resolve(work, e.path));
             if (!errors.has(file)) errors.set(file, new Map());
@@ -657,7 +657,7 @@ async function projectTypes({r, work, exec}: Job, root: string, found: string[],
         const files = sources.filter(s => s.ts === ts).map(s => s.file);
         if (files.length) await check(null, !ts, removed => ({compilerOptions: {...options(null, !ts, removed), ...(!ts && {allowJs: true, checkJs: true, noImplicitAny: false})}, files, include: []}));
     }
-    return {errors, partial, js: configs.length === 0 && checkJs};
+    return {errors, partial, js};
 }
 
 /** Projects to check: from the folder or above, then from the top those of subfolders that have files not covered yet. */

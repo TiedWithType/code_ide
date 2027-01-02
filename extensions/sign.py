@@ -2,7 +2,8 @@
 """Finds the extensions next to this script (every folder with manifest.json, except template/), packs each into its pack.bin (the file
 the app downloads: all files together, JSON without indentation, syntax modes compiled), writes files.json – the list of extensions with the size and
 SHA-256 of each pack – and signs it (files.json.sig) with the private key of code_ide.crt. Needs openssl;
-with zopfli (pip install zopfli) the packs are about 5 % smaller.
+with zopfli (pip install zopfli) the packs are about 5 % smaller. Packs of extensions with "minApp" 5.7 or later are about 25 % smaller still,
+if pack.c lies next to this script and there is a C compiler (cc).
 Each signed list has a higher "serial" (time of signing): the app refuses a list older than the one it has already seen.
 
   python3 sign.py --key PATH/code_ide.key    after every change; keep the key outside the repository
@@ -12,7 +13,7 @@ Each signed list has a higher "serial" (time of signing): the app refuses a list
                                              the certificate is written to code_ide.crt
   python3 sign.py --check                    only check that the packs, files.json and its signature are up to date
 """
-import base64, binascii, hashlib, io, json, os, pathlib, re, struct, subprocess, sys, tempfile, time, xml.parsers.expat, zlib
+import atexit, base64, binascii, hashlib, io, json, os, pathlib, re, shutil, struct, subprocess, sys, tempfile, time, xml.parsers.expat, zlib
 
 ROOT = pathlib.Path(__file__).resolve().parent
 KINDS = ['themes', 'fonts', 'syntax', 'snippets', 'blocks', 'tools', 'parts']   # parts: of the app itself (Emmet, Help), only from this repository
@@ -54,7 +55,7 @@ def slim(data):
     s.populate(unicodes=[c for a, b in GLYPHS for c in range(a, b + 1)]); s.subset(f); f.save(out)
     return min(out.getvalue(), data, key=len)
 
-# --- pack.bin: zlib of the container "CIDP", also used inside the app; the build script of the app imports this part ---
+# --- pack.bin: zlib (or pack.c) of the container "CIDP", also used inside the app; the build script of the app imports this part ---
 
 # Names of tags and attributes in syntax modes; a compiled mode holds their positions. Same list as NAMES in CompiledXml.kt; new ones only at the end.
 XML_NAMES = ('AT_CHAR AT_LINE_START AT_WHITESPACE_END AT_WORD_START BEGIN COMMENT1 COMMENT2 COMMENT4 DEFAULT DELEGATE '
@@ -145,6 +146,29 @@ def deflate(data):
     except ImportError: return zlib.compress(data, 9)
     return compress(data)
 
+def packer(mode, data):
+    """pack.c, compiled at the first use; mode e = pack, d = unpack. None = no pack.c or no compiler. ValueError = a damaged pack."""
+    if not hasattr(packer, 'path'):
+        cc, c, packer.path = shutil.which('cc') or shutil.which('gcc') or shutil.which('clang'), ROOT / 'pack.c', None
+        if cc and c.exists():
+            d = tempfile.TemporaryDirectory(); atexit.register(d.cleanup); to = pathlib.Path(d.name) / 'pack'
+            if subprocess.run([cc, '-O2', '-fwrapv', '-w', '-o', str(to), str(c)]).returncode == 0: packer.path = str(to)
+    if not packer.path: return None
+    r = subprocess.run([packer.path, mode], input=data, capture_output=True)
+    if r.returncode: raise ValueError(r.stderr.decode(errors='replace'))
+    return r.stdout
+
+def squeeze(data, m):
+    """The smallest pack that every app allowed by "minApp" can read."""
+    new = tuple(int(x) for x in re.findall(r'\d+', str(m.get('minApp') or '0'))) >= (5, 7) and packer('e', data)
+    if new and packer('d', new) != data: sys.exit('pack.c: the pack does not give the same data back')
+    return new if new and len(new) < len(zlib.compress(data, 9)) else deflate(data)
+
+def unsqueeze(b):
+    if b[:4] != b'CIDC': return zlib.decompress(b)
+    if (data := packer('d', b)) is None: sys.exit('this pack needs pack.c next to sign.py and a C compiler (cc)')
+    return data
+
 def pack(d, names, m, author):
     """pack.bin of plugin [d]: the one already there if it holds the same files (for slimmed fonts SLIMMED keeps the SHA-256 of their sources)."""
     want = {n: small(d / n, m, author) for n in names}
@@ -156,9 +180,9 @@ def pack(d, names, m, author):
     out, slimming = d / PACK, '--slim-fonts' in sys.argv
     sources = {n: hashlib.sha256(want[n]).hexdigest() for n in names if n.startswith('fonts/')}
     try:
-        old = out.read_bytes(); raw = zlib.decompress(old); have = unpack_files(raw); slimmed = json.loads(have.pop(SLIMMED, b'{}'))
+        old = out.read_bytes(); raw = unsqueeze(old); have = unpack_files(raw); slimmed = json.loads(have.pop(SLIMMED, b'{}'))
         if set(have) == set(want) and all(slimmed.get(n) == sources[n] if n in slimmed or slimming and n in sources else have[n] == want[n] for n in want):
-            if '--check' not in sys.argv and len(old) >= len(zlib.compress(raw, 9)) and len(best := deflate(raw)) < len(old): out.write_bytes(best); return best   # made without zopfli
+            if '--check' not in sys.argv and old[:4] != b'CIDC' and (m.get('minApp') or len(old) >= len(zlib.compress(raw, 9))) and len(best := squeeze(raw, m)) < len(old): out.write_bytes(best); return best   # made without zopfli or pack.c
             return old
     except (OSError, ValueError, zlib.error, struct.error): pass
     if '--check' in sys.argv: sys.exit(f'{out} is out of date')
@@ -166,7 +190,7 @@ def pack(d, names, m, author):
         for n in sources: want[n] = slim(want[n])
         want[SLIMMED] = json.dumps(sources).encode()
     modes = alike({n: b for n, b in want.items() if n.startswith('syntax/')})
-    data = deflate(pack_files(want, first=[MANIFEST, *modes]))
+    data = squeeze(pack_files(want, first=[MANIFEST, *modes]), m)
     out.write_bytes(data); return data
 
 def openssl(*args): return subprocess.run(['openssl', *map(str, args)], capture_output=True, stdin=subprocess.DEVNULL)

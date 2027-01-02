@@ -33,10 +33,5 @@
   "desc": "ENCODINGS: odczyt i zapis plików w innym kodowaniu niż UTF-8",
   "done": false,
   "source": "propozycje 5.3, 2026-12-31 (właściciel wybrał A i B)"
- },
- "step_8": {
-  "desc": "TERMUX (5.7): rozszerzenie „Termux Integration” zamiast rozszerzenia Bun – okno albo środowisko Termuksa w karcie Code IDE; bun nadal pobierany, ale prosto do Termuksa; cel: usunąć większość własnego kodu terminala i obsługi Buna. Do sprawdzenia przed decyzją: (1) sposób połączenia: polecenie RUN_COMMAND (wymaga uprawnienia i allow-external-apps w Termuksie, samo nie daje okna na żywo), wtyczka Termuksa albo gniazdo lokalne z procesem pty po stronie Termuksa i widokiem terminala w karcie; (2) co zastąpi formatowanie, sprawdzanie błędów i podpowiedzi kodu, które dziś działają przez Buna w aplikacji; (3) dostęp do tych samych plików (pamięć współdzielona, foldery innych aplikacji); (4) zabezpieczenie połączenia przed innymi aplikacjami; (5) zachowanie bez Termuksa; (6) ile kodu i bajtów APK naprawdę ubędzie. Najpierw prototyp i makieta",
-  "done": false,
-  "source": "właściciel 2027-01-02"
  }
 }

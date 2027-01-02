@@ -234,6 +234,15 @@ For an update change the files, raise `version` in the manifest, run `sign.py` a
 How the app checks a repository, branches and other addresses, limits: [extensions/README.md](extensions/README.md#your-own-repository).
 
 ### What's new
+#### 5.7 “Hot Metal”
+- **Smaller extensions** – Code IDE has its own compression: **Bun** downloads 34 % less besides the Bun program, **Base Syntax** 26 %, **Extra Syntax** 22 %, **Help** and **File Icons** about 15–19 %. Installing Bun takes a few seconds longer.
+- **Suggestions and fixes of Bun** use the indentation of your file. Projects that split settings with `references` in `tsconfig.json` are checked with the right ones.
+- **First check of a large project** has more time, so problems show up instead of an error.
+- **`bun x`** works without a network when the package was downloaded before.
+- **Links in the terminal** open the file from the folder in which the command ran, also after `cd`.
+- **Compare with disk** closes with its tab. After a comparison without differences the tab takes the encoding and line endings of the file.
+- **Needs an update of the extensions** – the new packs work only in 5.7 or later. Update the app first, then **Bun** and **Help** in Settings → Extensions.
+
 #### 5.6 “Hot Metal”
 - **Files from the terminal** – tap `src/app.ts:12:5` in the output and the file opens at that place. `open app.ts` or `open app.ts:12` opens a file in a tab.
 - **Hints for commands** – after an unknown command the terminal shows what to use, for example `bun install` for `npm install`.
@@ -669,6 +678,15 @@ Aktualizacja: zmień pliki, podnieś `version` w manifeście, ponownie uruchom `
 Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extensions/README.md](extensions/README.md#własne-repozytorium).
 
 ### Co nowego
+#### 5.7 „Hot Metal”
+- **Mniejsze rozszerzenia** – Code IDE ma własną kompresję: **Bun** pobiera o 34 % mniej (poza samym programem Bun), **Base Syntax** o 26 %, **Extra Syntax** o 22 %, a **Help** i **File Icons** o 15–19 %. Instalacja Buna trwa kilka sekund dłużej.
+- **Podpowiedzi i poprawki Buna** używają wcięć z Twojego pliku. Projekty, które dzielą ustawienia przez `references` w `tsconfig.json`, są sprawdzane właściwymi.
+- **Pierwsze sprawdzenie dużego projektu** ma więcej czasu, więc pokazuje problemy zamiast błędu.
+- **`bun x`** działa bez sieci, jeśli pakiet był już pobrany.
+- **Odnośniki w terminalu** otwierają plik z folderu, w którym działało polecenie, także po `cd`.
+- **Porównaj z dyskiem** zamyka się razem z kartą. Gdy nie ma różnic, karta przejmuje kodowanie i końce wierszy pliku.
+- **Zaktualizuj rozszerzenia** – nowe paczki działają tylko w 5.7 i nowszych. Najpierw zaktualizuj aplikację, potem **Bun** i **Pomoc** w Ustawienia → Rozszerzenia.
+
 #### 5.6 „Hot Metal”
 - **Pliki z terminala** – dotknij `src/app.ts:12:5` w wyniku, a plik otworzy się w tym miejscu. `open app.ts` albo `open app.ts:12` otwiera plik w karcie.
 - **Podpowiedzi do poleceń** – po nieznanym poleceniu terminal pokazuje, czego użyć, np. `bun install` zamiast `npm install`.
