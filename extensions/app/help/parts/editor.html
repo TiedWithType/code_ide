@@ -47,6 +47,13 @@
 <li><kbd>Tab</kbd> completes file names, <kbd>↑</kbd> and <kbd>↓</kbd> go through the earlier commands of this project.</li>
 <li>The first command works in the folder of the nearest <code>package.json</code>, or of the file when there is none. Going to another tab or to the home screen does not stop it: a notification shows that it is running; tap it to see the output or stop it. Closing the terminal tab, after a question, or closing the app does stop it.</li>
 <li>Full-screen programs, such as <code>vi</code> or <code>top</code>, do not work, and <code>export</code> lasts for one command.</li></ul>
+<h3 id="termux">Termux in the terminal tab</h3><ul>
+<li>Install the <strong>Termux</strong> app from F-Droid and start it once. Then get the <strong>Termux Integration</strong> extension and open the terminal: three steps connect the two apps. You do them once; they are also in <strong>Settings<span class="ico sep">chevron_right</span>Tools<span class="ico sep">chevron_right</span>Termux</strong>.</li>
+<li>In the folder window tap <strong>Use this folder</strong>. Code IDE then turns on <code>allow-external-apps</code> in the settings of Termux, which lets apps with the Android permission run commands there. To undo it, remove that line from <code>~/.termux/termux.properties</code>.</li>
+<li>If Termux cannot see your project, tap <strong>Allow</strong> in the message or type <code>termux-setup-storage</code>.</li>
+<li><strong>Run</strong> uses Bun from Termux. Install it there with <code>pkg install bun</code>. Checking, formatting and suggestions still come from the Bun extension.</li>
+<li>Swipe to scroll, press and hold, then drag to select and copy. <kbd>Ctrl</kbd> in the key row works on the next key. Tap a web address or a file with a line number to open it.</li>
+<li>Closing the tab or the app ends everything started in it. Files and programs in Termux stay.</li></ul>
 <h3 id="terminal-files">Files, hints and history in the terminal</h3><ul>
 <li>A file with a line number in the output, for example <code>src/app.ts:12:5</code> or <code>src/app.ts(12,5)</code>, is a link: tap it and the file opens in a tab with the cursor in that place. Only files that exist become links.</li>
 <li><code>open app.ts</code> opens a file in a tab; <code>open app.ts:12</code> or <code>open app.ts:12:5</code> also goes to the line and the column. Put a name with spaces in quotes. It opens one file at a time.</li>
