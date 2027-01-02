@@ -15,7 +15,7 @@ class AppPart(val name: String, val api: Int, val files: List<String>) {
 }
 
 /**
- * Silnik Emmet i Pomoc: od 4.5 poza APK. Instalują się tylko z podpisanego spisu Code IDE ([ExtensionStore.stage]), bo skrypt działa w aplikacji,
+ * Silnik Emmet i Pomoc (od 4.5 poza APK), ikony plików (5.6). Instalują się tylko z podpisanego spisu Code IDE ([ExtensionStore.stage]), bo skrypt działa w aplikacji,
  * a czytane są tylko z rozszerzenia o stałym id. Część nowsza niż aplikacja nie zastąpi działającej.
  */
 object AppParts {
@@ -23,7 +23,9 @@ object AppParts {
 
     val EMMET = Known("emmet", 1, "Emmet")
     val HELP = Known("help", 1, "Help")
-    internal val ALL = listOf(EMMET, HELP)
+    /** Ikony listy plików; brak = zwykłe ikony, bez komunikatu. */
+    val ICONS = Known("icons", 1, "File Icons")
+    internal val ALL = listOf(EMMET, HELP, ICONS)
 
     /** Folder z plikami części włączonego rozszerzenia; null = trzeba je pobrać, zaktualizować albo włączyć. */
     fun dir(c: Context, known: Known): File? = ExtensionsEngine.store(c).find(known.id)?.takeIf { it.active && it.part(known) }?.dir?.let { File(it, "parts") }

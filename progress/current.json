@@ -11,7 +11,7 @@
   "done": true,
   "source": "właściciel 2027-01-02"
  },
- "progress": 30,
+ "progress": 27,
  "step_3": {
   "desc": "TEL-56: punkty TEL w DEVICE_TESTS (5–7) na telefonie właściciela",
   "done": true,
@@ -51,5 +51,10 @@
   "desc": "TEL-56B: punkty TEL w DEVICE_TESTS od 8 na telefonie właściciela",
   "done": false,
   "source": "RULES"
+ },
+ "step_11": {
+  "desc": "FILE-ICONS: ikony plików i folderów według nazwy i typu z rozszerzenia File Icons (bez niego zwykłe); nieobsługiwane pliki ukryte, wiersz pod listą je pokazuje",
+  "done": false,
+  "source": "właściciel 2027-01-02"
  }
 }

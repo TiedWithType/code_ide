@@ -3,6 +3,7 @@ package com.code.ide.browser
 import android.app.AlertDialog
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.code.ide.CodeActivity
@@ -24,11 +25,15 @@ object QuickOpen {
         if (a.isFinishing) return
         val (fs, folder) = FolderResults.place(a)
         val cancelled = AtomicBoolean(false)
+        val icons = FileIcons.of(a)
         var all: List<FolderWalk.Entry> = emptyList()
         var shown: List<FolderWalk.Entry> = emptyList()
         val adapter = object : ListRows.DialogAdapter(a) {
             override fun getCount() = shown.size
-            override fun item(i: Int): View = shown[i].let { ListRows.row(a, "file", it.file.getName(), it.path.substringBeforeLast('/', "")) }.view.also(AppUi::applyFont)
+            override fun item(i: Int): View = shown[i].let { e -> ListRows.row(a, "file", e.file.getName(), e.path.substringBeforeLast('/', "")).view.also {
+                AppUi.applyFont(it)
+                (it.getChildAt(0) as ImageView).apply { imageTintList = null; setImageDrawable(fileIcon(a, icons, e.file)) }
+            } }
         }
         val status = TextView(a).apply { text = AppUi.text(a, "symbols_working"); setPadding(Ui.dp(a, 24), Ui.dp(a, 8), Ui.dp(a, 24), Ui.dp(a, 8)) }
         val list = ListRows.dialogList(a, adapter)

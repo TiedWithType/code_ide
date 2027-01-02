@@ -18,6 +18,7 @@ import com.code.ide.ui.AppText
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.ListRows
 import com.code.ide.ui.Ui
+import com.code.ide.util.Prefs
 
 fun interface FileSelectedListener {
     fun fileSelected(file: FSFile)
@@ -55,26 +56,47 @@ class FileDialog(
     }
 }
 
-/** Lista plików (okno plików i szuflada): karty [ListRows], lista przez [ListRows.cardList]. */
-/** [path] – ścieżka pokazywanego folderu, opis wiersza „..”; [foldersOnly] – wybór folderu: pliki wyszarzone, bez reakcji na dotyk; [selection] – zaznaczone pozycje. */
-class FileAdapter(private val c: Context, files: List<FSElement>, private val path: String = "",
+/**
+ * Lista plików (okno plików i szuflada): karty [ListRows], lista przez [ListRows.cardList]. Pliki, których edytor nie otworzy ([FileKinds]), są ukryte;
+ * ostatni wiersz mówi ile i je pokazuje (wyszarzone), żeby dało się je przenieść albo usunąć.
+ * [path] – ścieżka pokazywanego folderu, opis wiersza „..”; [foldersOnly] – wybór folderu: wszystkie pliki widoczne, wyszarzone i bez reakcji na dotyk; [selection] – zaznaczone pozycje.
+ */
+class FileAdapter(private val c: Context, private var all: List<FSElement>, private val path: String = "",
                   private val foldersOnly: Boolean = false, private val selection: FileSelection? = null) : BaseAdapter() {
-    /** Nowa zawartość tego samego folderu; przewinięcie zostaje. */
-    var files: List<FSElement> = files
-        set(value) { field = value; notifyDataSetChanged() }
+    /** Pokazywane pozycje. */
+    var files: List<FSElement> = emptyList()
+        private set
+    private var refused = 0   // pliki nieobsługiwane w tym folderze
+    private var icons: FileIcons? = null
 
     private class Holder(val row: ListRows.Row, val size: TextView, val card: View)
-    private val refresh = Runnable { Ui.main.post { notifyDataSetChanged() } }
+    private val update = Runnable { arrange(); notifyDataSetChanged() }
+    private val refresh = Runnable { Ui.main.removeCallbacks(update); Ui.main.post(update) }
 
-    override fun getCount(): Int = files.size
-    override fun getItem(position: Int): Any = files[position]
+    init { arrange() }
+
+    /** Nowa zawartość tego samego folderu; przewinięcie zostaje. */
+    fun show(files: List<FSElement>) { all = files; arrange(); notifyDataSetChanged() }
+
+    private fun refused(item: FSElement) = item is FSFile && FileKinds.isBinary(item.getName(),
+        item.localPath ?: item.getPath().takeIf { it.startsWith("/") }, item.lastModified, refresh)
+
+    private fun arrange() {
+        icons = FileIcons.of(c)
+        val (bad, good) = if (foldersOnly) emptyList<FSElement>() to all else all.partition(::refused)
+        refused = bad.size
+        files = if (bad.isEmpty() || Prefs.of(c).getBoolean(SHOW_ALL, false)) all else good
+    }
+
+    override fun getCount(): Int = files.size + if (refused > 0) 1 else 0
+    override fun getItem(position: Int): Any? = files.getOrNull(position)
     override fun getItemId(position: Int): Long = position.toLong()
-    override fun areAllItemsEnabled(): Boolean = !foldersOnly
-    override fun isEnabled(position: Int): Boolean = !foldersOnly || files[position] is FSFolder
+    override fun areAllItemsEnabled(): Boolean = !foldersOnly && refused == 0
+    override fun isEnabled(position: Int): Boolean = position < files.size && (!foldersOnly || files[position] is FSFolder)
 
     /** Kształt karty zależy od miejsca w liście, więc widok wraca tylko na takie samo miejsce: bit 1 = pierwszy, bit 2 = ostatni. */
-    override fun getViewTypeCount(): Int = 4
-    override fun getItemViewType(position: Int): Int = (if (position == 0) 1 else 0) + (if (position == files.lastIndex) 2 else 0)
+    override fun getViewTypeCount(): Int = MORE + 1
+    override fun getItemViewType(position: Int): Int = if (position == files.size) MORE else (if (position == 0) 1 else 0) + (if (position == files.lastIndex) 2 else 0)
 
     private fun create(type: Int): Holder {
         val size = TextView(c).apply { textSize = 13f; setTextColor(Ui.color(c, "text_secondary")); maxLines = 1 }
@@ -85,19 +107,34 @@ class FileAdapter(private val c: Context, files: List<FSElement>, private val pa
         return Holder(row, size, card).also { card.tag = it }
     }
 
+    /** Wiersz pod listą: ile plików jest ukrytych; dotknięcie pokazuje je albo ukrywa. */
+    private fun more(old: View?): View = (old as? TextView ?: TextView(c).apply {
+        textSize = 14f
+        setTextColor(AppUi.fill(c))
+        gravity = android.view.Gravity.CENTER
+        minHeight = Ui.dp(c, 48)
+        setPadding(Ui.dp(c, 16), 0, Ui.dp(c, 16), 0)
+        background = ListRows.ripple(c, false)
+        setOnClickListener {
+            if (selection?.active == true) return@setOnClickListener   // ukryta pozycja zostałaby zaznaczona
+            Prefs.of(c).run { edit().putBoolean(SHOW_ALL, !getBoolean(SHOW_ALL, false)).apply() }
+            update.run()
+        }
+        AppUi.applyFont(this)
+    }).apply { text = if (files.size == all.size) AppUi.text(c, "files_unsupported_hide") else AppUi.text(c, "files_unsupported_show", refused) }
+
     override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
+        if (position == files.size) return more(convertView)
         val h = convertView?.tag as? Holder ?: create(getItemViewType(position))
         val item = files[position]
-        // nazwa w kolorze tekstu; wyszarzone pliki, które nie są tekstem (FileKinds), a przy wyborze folderu wszystkie
-        val dim = item is FSFile && (foldersOnly || FileKinds.isBinary(item.getName(),
-            item.localPath ?: item.getPath().takeIf { it.startsWith("/") }, item.lastModified, refresh))
+        val dim = item is FSFile && (foldersOnly || refused > 0 && refused(item))
         val chosen = selection != null && item in selection
         val accent = AppUi.fill(c)
         h.row.view.isSelected = chosen
         h.row.title.text = item.getName()
         h.row.title.setTextColor(if (chosen) accent else Ui.color(c, if (dim) "text_secondary" else "text_primary"))
-        (h.row.view.getChildAt(0) as ImageView).apply { setImageDrawable(com.code.ide.ui.Icons.get(context, item.getIcon())); imageAlpha = if (dim && !chosen) 110 else 255
-            imageTintList = if (chosen) android.content.res.ColorStateList.valueOf(accent) else AppUi.tint(context) }
+        (h.row.view.getChildAt(0) as ImageView).apply { setImageDrawable(fileIcon(context, icons, item)); imageAlpha = if (dim && !chosen) 110 else 255
+            imageTintList = if (chosen) android.content.res.ColorStateList.valueOf(accent) else null }
         h.size.text = item.getSize()
         h.size.visibility = if (item.getSize().isEmpty()) View.GONE else View.VISIBLE
         val date = item.getLastModified(DateFormat.getDateFormat(c)).isNotEmpty() || item.getSize().isNotEmpty()
@@ -106,5 +143,10 @@ class FileAdapter(private val c: Context, files: List<FSElement>, private val pa
         h.row.sub.text = if (up) path else if (date) AppText.timeAgo(item.lastModified) else ""
         h.row.sub.visibility = if (h.row.sub.text.isEmpty()) View.GONE else View.VISIBLE
         return h.card
+    }
+
+    private companion object {
+        const val SHOW_ALL = "showUnsupportedFiles"
+        const val MORE = 4   // rodzaj wiersza pod listą
     }
 }

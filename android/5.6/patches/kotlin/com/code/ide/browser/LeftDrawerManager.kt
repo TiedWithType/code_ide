@@ -128,8 +128,9 @@ class LeftDrawerManager(private val context: Context, private val list: ListView
                 adapter != null -> {
                     val first = list.firstVisiblePosition
                     val top = list.getChildAt(0)?.top ?: 0
-                    val place = RefreshGate.place(adapter.files, files, first)
-                    adapter.files = files
+                    val old = adapter.files
+                    adapter.show(files)
+                    val place = RefreshGate.place(old, adapter.files, first)
                     if (place != null) list.setSelectionFromTop(place, top - list.paddingTop)
                 }
                 else -> list.adapter = FileAdapter(context, files, selection = selection)

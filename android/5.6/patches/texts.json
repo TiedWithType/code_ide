@@ -334,6 +334,8 @@
  "file_untitled": ["untitled", "Bez nazwy"],
  "files_many": ["%1$d {item|items}", "%1$d {element|elementy|elementów}"],
  "files_part": ["Done: %1$d of %2$d. %3$s", "Gotowe: %1$d z %2$d. %3$s"],
+ "files_unsupported_hide": ["Hide unsupported files", "Ukryj nieobsługiwane pliki"],
+ "files_unsupported_show": ["Show %1$d unsupported {file|files}", "Pokaż %1$d {nieobsługiwany plik|nieobsługiwane pliki|nieobsługiwanych plików}"],
  "find": ["Find", "Znajdź"],
  "find_bad_pattern": ["Invalid regular expression", "Niepoprawne wyrażenie regularne"],
  "find_do_find": ["Find", "Szukaj"],

@@ -13,3 +13,6 @@
 12|n|5.6|ui|Więcej → Porównaj z dyskiem: zmiany, strzałki, „Przywróć” i cofnięcie; bez różnic tylko komunikat
 13|n|5.6|ui|plik zmieniony przez inny program: pytanie z „Porównaj”, po porównaniu pytanie wraca, gdy różnice zostały
 14|n|5.6|ui|TEL: punkty 8–13 na telefonie, w tym kompilator lub test Buna z błędem i dotknięcie miejsca błędu
+15|n|5.6|ui|rozszerzenie File Icons: ikony w szufladzie, oknie Otwórz i „Szybkie otwieranie”; po wyłączeniu rozszerzenia zwykłe ikony
+16|n|5.6|ui|nieobsługiwane pliki ukryte; wiersz na dole pokazuje je (wyszarzone) i ukrywa; przy Kopiuj/Przenieś widać wszystkie
+17|n|5.6|ui|TEL: punkty 15–16 na telefonie, czytelność i rozmiar ikon

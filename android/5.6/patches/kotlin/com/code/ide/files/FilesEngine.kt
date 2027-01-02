@@ -51,7 +51,7 @@ object FilesEngine {
     }
 
     /** Posortowana zawartość folderu (null = błąd). Gdy brakuje dostępu do plików, prosi o niego i próbuje jeszcze raz; inny błąd pokazuje. */
-    fun files(context: Context, fs: FileSystem, folder: FSFolder, done: (List<FSElement>?) -> Unit): Unit = run("getFiles", { fs.getFiles(context, folder).also(fs::sortFiles) }) { r ->
+    fun files(context: Context, fs: FileSystem, folder: FSFolder, done: (List<FSElement>?) -> Unit): Unit = run("getFiles", { fs.getFiles(context, folder).also(fs::sortFiles).also(FileKinds::prepare) }) { r ->
         val host = if (r.isFailure && StorageAccess.missing(context, fs) != 0) StorageAccess.host(context) else null
         if (host != null) {
             host.setCompatAction(object : StorageAccess.Waiting {

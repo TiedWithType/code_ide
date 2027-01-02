@@ -24,7 +24,7 @@ class FolderLister(private val context: Context, private val alive: () -> Boolea
     /** Ponowne wczytanie pokazywanego folderu: bez komunikatów i próśb o dostęp; null = nieudane. */
     fun refresh(fs: FileSystem, folder: FSFolder, result: (List<FSElement>?) -> Unit) {
         val t = ++token
-        FilesEngine.run("refresh", { fs.getFiles(context, folder).also(fs::sortFiles) }) { if (alive() && t == token) result(it.getOrNull()) }
+        FilesEngine.run("refresh", { fs.getFiles(context, folder).also(fs::sortFiles).also(FileKinds::prepare) }) { if (alive() && t == token) result(it.getOrNull()) }
     }
 
     /** Wynik trwającego listowania zostanie pominięty. */

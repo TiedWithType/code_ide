@@ -6,7 +6,7 @@ import java.io.FileInputStream
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Czy plik jest tekstem do edycji (lista plików: nie-tekst wyszarzony). Najpierw rozszerzenie (obrazy, archiwa,
+ * Czy plik jest tekstem do edycji (lista plików: nie-tekst ukryty albo wyszarzony). Najpierw rozszerzenie (obrazy, archiwa,
  * multimedia, pliki wykonywalne itd. = BINARY; znane rozszerzenia kodu = TEXT), potem dla nieznanych plików
  * lokalnych zawartość: pierwsze 4 KiB ([sniff]) w tle, wynik w pamięci podręcznej.
  */
@@ -96,12 +96,35 @@ object FileKinds {
     }
 
     private const val MAX_CACHE = 2048
+    private const val MAX_READ = 300
     private val cache = ConcurrentHashMap<String, Kind>()
     private val pending = ConcurrentHashMap.newKeySet<String>()
     private val worker = worker("FileKinds")
 
+    /** W tle, przed pokazaniem listy: zawartość pierwszych [MAX_READ] nieznanych plików lokalnych, żeby nie znikały dopiero po chwili. */
+    fun prepare(files: List<FSElement>) {
+        var left = MAX_READ
+        for (f in files) {
+            if (left == 0) return
+            val path = (f as? FSFile)?.let { it.localPath ?: it.getPath().takeIf { p -> p.startsWith("/") } } ?: continue
+            val key = "$path@${f.lastModified}"
+            if (byName(f.getName()) == Kind.UNKNOWN && !cache.containsKey(key)) { read(path, key); left-- }
+        }
+    }
+
+    private fun read(path: String, key: String): Kind {
+        val kind = try {
+            val f = File(path)
+            if (!f.isFile || !f.canRead()) Kind.UNKNOWN
+            else FileInputStream(f).use { val b = ByteArray(4096); sniff(b, maxOf(0, it.read(b))) }
+        } catch (e: Exception) { Kind.UNKNOWN }
+        if (cache.size >= MAX_CACHE) cache.clear()   // AUD-D: bez nieograniczonego wzrostu (klucz zawiera czas modyfikacji)
+        cache[key] = kind
+        return kind
+    }
+
     /**
-     * Czy wyszarzyć plik [name]; [localPath] (plik lokalny) pozwala sprawdzić zawartość nieznanych rozszerzeń.
+     * Czy ukryć (wyszarzyć) plik [name]; [localPath] (plik lokalny) pozwala sprawdzić zawartość nieznanych rozszerzeń.
      * Wynik zawartości przychodzi później: [changed] na wątku roboczym (wywołujący przełącza na UI).
      */
     fun isBinary(name: String, localPath: String?, lastModified: Long, changed: Runnable?): Boolean {
@@ -114,13 +137,7 @@ object FileKinds {
         val key = "$path@$lastModified"
         cache[key]?.let { return it == Kind.BINARY }
         if (pending.add(key)) worker.execute {
-            val kind = try {
-                val f = File(path)
-                if (!f.isFile || !f.canRead()) Kind.UNKNOWN
-                else FileInputStream(f).use { val b = ByteArray(4096); sniff(b, maxOf(0, it.read(b))) }
-            } catch (e: Exception) { Kind.UNKNOWN }
-            if (cache.size >= MAX_CACHE) cache.clear()   // AUD-D: bez nieograniczonego wzrostu (klucz zawiera czas modyfikacji)
-            cache[key] = kind
+            val kind = read(path, key)
             pending.remove(key)
             if (kind == Kind.BINARY) changed?.run()
         }

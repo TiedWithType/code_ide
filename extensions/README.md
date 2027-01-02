@@ -6,6 +6,7 @@
 |---|---|
 | [Emmet](app/emmet/) | the Emmet engine: abbreviations in HTML, XML, JSX and stylesheets (needs 4.5; built in before) / silnik Emmet (od 4.5; wcześniej w aplikacji) |
 | [Help](app/help/) | the guide to the app, offline (needs 4.5; built in before) / pomoc bez sieci, po angielsku (od 4.5; wcześniej w aplikacji) |
+| [File Icons](app/file-icons/) | icons in the file list by name and type, from Catppuccin for VSCode (needs 5.6) / ikony na liście plików według nazwy i typu (od 5.6) |
 | [Snippet Library](snippets/snippet-library/) | code blocks for web, Kotlin, Java, Python, shell and more / bloki kodu dla weba, Kotlina, Javy, Pythona, powłoki i innych |
 | [Emmet Snippets](snippets/emmet-snippets/) | Emmet snippets for HTML, CSS, SCSS, JSX and XML (requires Emmet) / snippety Emmet (wymaga Emmet) |
 | [Theme Collection](themes/theme-collection/) | dark themes: Catppuccin, Everforest, Gruvbox, Material, Monokai, Nord, One Dark, Synthwave and more / ciemne motywy |

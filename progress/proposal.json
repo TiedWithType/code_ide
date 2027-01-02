@@ -30,11 +30,6 @@
   "source": "propozycje 5.3, 2026-12-31 (właściciel wybrał A i B)"
  },
  "step_7": {
-  "desc": "FILE-ICONS: ikony plików i folderów według nazwy i typu (node_modules, .gitignore, html…) jako rozszerzenie rodzaju `icons` (wzory nazw + wektory), bez niego albo bez pasującej ikony zwykła ikona pliku/folderu; nieobsługiwane pliki ukryte zamiast wyszarzonych, z przełącznikiem „Pokaż wszystkie pliki” (inaczej nie da się ich usunąć ani przenieść); przy Kopiuj/Przenieś wyszarzone zostają. Proponowane na 5.7",
-  "done": false,
-  "source": "właściciel 2027-01-02 (rozważa)"
- },
- "step_8": {
   "desc": "ENCODINGS: odczyt i zapis plików w innym kodowaniu niż UTF-8",
   "done": false,
   "source": "propozycje 5.3, 2026-12-31 (właściciel wybrał A i B)"

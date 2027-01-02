@@ -1753,6 +1753,16 @@ fun fileKinds() {
         eq("przewinięcie: na górze zostaje na górze", at(l("b"), l("a", "b"), 0), null)
     }
     val K = com.code.ide.files.FileKinds
+    // ikony według nazwy: zestaw z rozszerzenia File Icons
+    val set = java.io.File(System.getProperty("syntax.examples"), "../../../extensions/app/file-icons/parts/icons.txt")
+    val icons = com.code.ide.browser.FileIcons(set.readLines().asSequence())
+    eq("ikony: dopasowanie", listOf("index.HTML", "a.test.ts", "x.d.ts", "b.ts", ".gitignore", "package.json", "x.json", "README.md", "co.to", "bez", "js").map { icons.match(it, false) },
+        listOf(".html", ".test.ts", ".d.ts", ".ts", ".gitignore", "package.json", ".json", "readme.md", "*", "*", "*"))
+    eq("ikony: foldery", listOf("node_modules", "src", "index.html").map { icons.match(it, true) }, listOf("node_modules/", "src/", "*/"))
+    eq("ikony: każda da się narysować", set.readLines().filter { !it.startsWith("#") }.flatMap { it.substringBefore('|').split(' ') }
+        .filter { p -> icons.layers(p.removeSuffix("/"), p.endsWith("/"))?.all { l -> l.ops.startsWith("m") && l.points.all { it in -10f..170f } } != true }, emptyList<String>())
+    val odd = com.code.ide.browser.FileIcons(sequenceOf("# x", ".a|ff0000:10:m1 2 3l4", ".b|ff0000:0:m1 2l3-4zl5 5"))
+    eq("ikony: błędny wiersz, brak wiersza, ścieżka", listOf(odd.layers("x.a", false), odd.layers("x.c", false), odd.layers("x.b", false)!![0].run { ops + points.toList() }), listOf(null, null, "mlzl[1.0, 2.0, 4.0, -2.0, 6.0, 7.0]"))
     val T = com.code.ide.files.FileKinds.Kind.TEXT
     val B = com.code.ide.files.FileKinds.Kind.BINARY
     val U = com.code.ide.files.FileKinds.Kind.UNKNOWN
