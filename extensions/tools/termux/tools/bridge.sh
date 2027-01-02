@@ -49,7 +49,7 @@ bun() {
     else (cd "$d" && npm_lifecycle_event=$k PATH=$d/node_modules/.bin:$PATH bash -c "$s") || return; fi
   done
 }
-export -f bun
-export CI_F=$f
-TERM=xterm-256color COLORTERM=truecolor script -qfc "stty sane rows $2 cols $3; tty >\"\$CI_F\"; echo \$\$ >\"\$CI_F.p\"; unset CI_F; exec bash -l" /dev/null <&3 >&3 2>&3 4>&-
+# as text: the login script of Termux runs in dash, which drops exported functions
+export CI_F=$f CI_B="$(declare -f bun)"
+TERM=xterm-256color COLORTERM=truecolor script -qfc "stty sane rows $2 cols $3; tty >\"\$CI_F\"; echo \$\$ >\"\$CI_F.p\"; unset CI_F; exec bash -c 'eval \"\$CI_B\"; export -f bun; unset CI_B; exec bash -l'" /dev/null <&3 >&3 2>&3 4>&-
 echo exit >&4

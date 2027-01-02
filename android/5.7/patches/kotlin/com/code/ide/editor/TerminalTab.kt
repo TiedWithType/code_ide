@@ -35,7 +35,6 @@ import com.code.ide.files.LocalFileSystem
 import com.code.ide.files.UriBridge
 import com.code.ide.fonts.FontsEngine
 import com.code.ide.syntax.Token
-import com.code.ide.termux.TermuxPane
 import com.code.ide.termux.TermuxSession
 import com.code.ide.theme.ThemeCard
 import com.code.ide.theme.ThemeEngine

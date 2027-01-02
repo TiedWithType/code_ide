@@ -1,4 +1,4 @@
-package com.code.ide.termux
+package com.code.ide.editor
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -10,7 +10,9 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import com.code.ide.CodeActivity
-import com.code.ide.editor.TerminalTab
+import com.code.ide.termux.TermuxActivity
+import com.code.ide.termux.TermuxSession
+import com.code.ide.termux.TermuxView
 import com.code.ide.tools.BunRun
 import com.code.ide.tools.Terminal
 import com.code.ide.ui.AppUi

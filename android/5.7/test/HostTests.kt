@@ -1672,7 +1672,7 @@ private fun noticeQueue() {
 /** Bez argumentu wszystkie; z argumentem tylko wymienione (tools/changed.py: zmienione w tej wersji). */
 /** Kierunek zależności: pakiet zna tylko pakiety ze swojej warstwy i z niższych; wyższe dopina CodeProvider. */
 fun layers() {
-    val layers = listOf("util", "ui", "text syntax", "files document", "theme fonts snippets extension tools help preview update", "browser settings editor").map { it.split(' ') }
+    val layers = listOf("util", "ui", "text syntax", "files document", "theme fonts snippets extension tools termux help preview update", "browser settings editor").map { it.split(' ') }
     val level = layers.withIndex().flatMap { (i, l) -> l.map { it to i } }.toMap()   // korzeń (CodeActivity) = najwyższa warstwa
     val root = java.io.File(System.getProperty("syntax.examples"), "../../../android/${com.code.ide.util.Config.VERSION}/patches/kotlin/com/code/ide")
     val name = Regex("com\\.code\\.ide\\.(?:([a-z]+)\\.)?[A-Za-z]")

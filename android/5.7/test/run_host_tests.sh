@@ -44,5 +44,5 @@ while [ "$I" -lt "$N" ]; do
   I=$((I + 1))
 done
 BAD=0; for J in $PIDS; do wait "$J" || BAD=1; done
-cat "$W"/out*; [ "$BAD" = 0 ]
+cat "$W"/out*; [ "$BAD" = 0 ] || { echo "BŁĄD: testy hosta nie przeszły"; exit 1; }
 python3 -I "$CHANGED" tests "$HERE/.." --done
