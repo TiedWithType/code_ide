@@ -36,7 +36,7 @@ class TabDrag private constructor(private val scroll: HorizontalScrollView, priv
         active = this
         tab.parent.requestDisallowInterceptTouchEvent(true)
         tab.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-        tab.background = GradientDrawable().apply { setColor(AppUi.CARD_ON); cornerRadius = Ui.dp(tab.context, 12).toFloat() }
+        tab.background = GradientDrawable().apply { setColor(AppUi.CARD); cornerRadius = Ui.dp(tab.context, 12).toFloat() }
         tab.translationZ = Ui.dp(tab.context, 4).toFloat()
         tab.postOnAnimation(edge)
     }

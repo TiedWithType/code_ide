@@ -222,6 +222,7 @@ object EditorToolbar {
         }
         val ripple = a.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
         var total = 0
+        var widest = 0
         for (at in 0 until count) {
             val i = shown.getOrElse(at) { docs.size }   // za dokumentami terminal
             val d = docs.getOrNull(i)
@@ -243,12 +244,13 @@ object EditorToolbar {
             }
             tv.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
             total += tv.measuredWidth
+            widest = maxOf(widest, tv.measuredWidth)
         }
         ripple.recycle()
         val width = scroll.width.takeIf { it > 0 } ?: a.resources.displayMetrics.widthPixels
-        val fit = total <= width   // jak ScrollingTabContainerView: mieszczą się → równe części paska
-        for (i in 0 until strip.childCount) strip.getChildAt(i).layoutParams = if (fit)
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+        val fit = total <= width   // jak ScrollingTabContainerView: mieszczą się → równe części paska, a gdy najdłuższa nazwa się w takiej nie mieści – każda o tyle samo szersza
+        for (v in (0 until strip.childCount).map(strip::getChildAt)) v.layoutParams = if (fit)
+            LinearLayout.LayoutParams(if (widest * count <= width) 0 else v.measuredWidth, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
         else LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT)
         if (!fit && follow) strip.getChildAt(if (a.terminal.shown) count - 1 else shown.indexOf(a.currentDocument))?.let { v ->
             scroll.post { scroll.smoothScrollTo(v.left - (scroll.width - v.width) / 2, 0) }
@@ -265,6 +267,7 @@ object EditorToolbar {
                 a.openDocuments = ArrayList(next)
                 a.currentDocument = next.indexOfFirst { it === current }.coerceAtLeast(0)
                 last = java.lang.ref.WeakReference<Any>(next[shown.last()])
+                FileActions.saveState(a)
             }
         }
         tabs(a, follow = false)
