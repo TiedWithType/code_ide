@@ -79,7 +79,7 @@ class Terminal(/** folder roboczy: `~`, `cd` bez argumentu i początek pracy */ 
 
     /** Podpowiedź po „not found” w ostatnim wyjściu: tekst i jego argumenty; null – powłoka nie zgłosiła braku polecenia. */
     fun hint(line: String): Pair<String, List<String>>? {
-        val name = MISSING.findAll(output.latest()).lastOrNull()?.groupValues?.get(1) ?: return null
+        val name = MISSING.findAll(output.latest()).lastOrNull()?.groupValues?.get(1)?.takeIf { '/' !in it } ?: return null   // ścieżka: błąd powłoki wystarczy
         // argumenty do końca tego polecenia, pierwsze wystąpienie nazwy w miejscu polecenia
         val rest = Regex("(?:^|[;&|(]\\s*)" + Regex.escape(name) + "(?=[\\s;&|)]|$)([^;&|)]*)").find(line)?.groupValues?.get(1)?.trim().orEmpty()
         if (name in EDITORS) return if (rest.isEmpty()) "terminal_open_usage" to listOf() else "terminal_use" to listOf(name, "open " + rest.substringAfterLast(' '))

@@ -227,7 +227,7 @@ private fun bunTests() {
         eq("terminal: podpowiedź do braku polecenia", listOf(hint("npm install"), hint("npm i -D zod"), hint("cd web && npm run dev; ls", "npm"), hint("npm test"), hint("npx vite --port 3"), hint("yarn"), hint("yarn dev"), hint("pnpm dlx x"), hint("node a.js"), hint("vim web/app.ts"), hint("nano"), hint("git status"), hint("vite")),
             listOf("use npm|bun install", "use npm|bun add -D zod", "use npm|bun run dev", "use npm|bun run test", "use npx|bunx vite --port 3", "use yarn|bun install", "use yarn|bun run dev", "use pnpm|bunx x", "use node|bun a.js", "use vim|open web/app.ts", "open_usage ", "absent git", "unknown vite"))
         terminal.echo("x"); terminal.output.add("Error\n")
-        eq("terminal: bez podpowiedzi", terminal.hint("x"), null)
+        eq("terminal: bez podpowiedzi", listOf(hint("src/a.ts"), terminal.hint("x")), listOf(null, null))
         val saved = Terminal.History(java.io.File(dir, "history"))
         saved.save(terminal.home, listOf("bun test", "ls ż")); saved.save(dir, List(300) { "$it" })
         eq("terminal: historia osobno dla projektu", listOf(saved.load(terminal.home), saved.load(java.io.File(dir, "inny")), saved.load(dir).let { listOf(it.size, it.first()) }), listOf(listOf("bun test", "ls ż"), emptyList<String>(), listOf(200, "100")))
