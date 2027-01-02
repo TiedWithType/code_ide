@@ -2,44 +2,46 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798892879,
+ "serial": 1798910930,
  "extensions": [
   {
    "name": "Base Syntax",
    "author": "Code IDE",
    "version": "5.2",
    "description": "Languages beyond the web ones in the app: Python, Kotlin, Java, C, C++, C#, PHP, Go, Rust, Swift, SQL, Markdown, YAML, TOML, Shell and more",
+   "minApp": "5.7",
    "types": [
     "syntax"
    ],
    "path": "syntax/base-syntax",
-   "pack": "9948c73aee2337fe7567fb6bb791d06a36e8d8c4e2832538ac0fdc5b273edce5",
-   "size": 135321
+   "pack": "cf3fd2363a45f478f51dea68da5745ac7fda653313e4d4d1f2a41579094b7ecf",
+   "size": 100408
   },
   {
    "name": "Bun",
    "author": "Code IDE",
-   "version": "5.6",
+   "version": "5.7",
    "description": "Checks types, finds and fixes mistakes, also values that may be empty, formats code in your style. Suggests names and allowed values, shows parameters and descriptions, finds definitions and uses, renames in the whole project. Bun 1.5.1 with its built-in linter and formatter, needs a 64-bit ARMv8.1 processor",
-   "minApp": "5.5",
+   "minApp": "5.7",
    "types": [
     "tools"
    ],
    "path": "tools/bun",
-   "pack": "3697e68d35d09919fd498665801447fe5d951070f35fab7c2dfd516e330b57ec",
-   "size": 74967744
+   "pack": "d928bd2f8f65d647132f454b2fa5bbbef46164df8440680338cf1920011b1b68",
+   "size": 74677334
   },
   {
    "name": "Emmet",
    "author": "Code IDE",
    "version": "5.4",
    "description": "The Emmet engine: expands abbreviations such as ul>li*3 in HTML, XML, JSX and stylesheets, wraps a selection and suggests abbreviations",
+   "minApp": "5.7",
    "types": [
     "parts"
    ],
    "path": "app/emmet",
-   "pack": "c694327b304a135e02458255063940674f1349356242da3f671848600b358f26",
-   "size": 31896
+   "pack": "74586f5d6f24888f5d971081dd116ef7768514398241f992f62539aa42e30e92",
+   "size": 27327
   },
   {
    "name": "Emmet Snippets",
@@ -64,25 +66,26 @@
    "author": "Code IDE",
    "version": "5.2",
    "description": "Less common languages and file formats: dotenv, HTTP requests, LilyPond, PL/SQL, POV-Ray, Stata and more",
+   "minApp": "5.7",
    "types": [
     "syntax"
    ],
    "path": "syntax/extra-syntax",
-   "pack": "1e31cb7ed2745bca783ee668182ada02155ccb70cedc65ce6686052209973ac5",
-   "size": 88960
+   "pack": "c19354f00800d065263330bd9a05bbc908efaaefbcf6547c158271e48bef7bfa",
+   "size": 69835
   },
   {
    "name": "File Icons",
    "author": "Code IDE",
    "version": "5.6",
    "description": "Colored icons in the file list by name and type: languages, node_modules, .gitignore, package.json and more",
-   "minApp": "5.6",
+   "minApp": "5.7",
    "types": [
     "parts"
    ],
    "path": "app/file-icons",
-   "pack": "bd159277df4dc9de259f7b20ae869e9f98b35490c4d78ad8dc629c5ef4dd2bed",
-   "size": 13335
+   "pack": "9e56c27b61977f71d15bb297c85c8f60fe35fc3203ce69f4adf22d90f3c40e63",
+   "size": 11307
   },
   {
    "name": "Google Fonts Pack",
@@ -99,26 +102,28 @@
   {
    "name": "Help",
    "author": "Code IDE",
-   "version": "5.6",
+   "version": "5.7",
    "description": "The guide to Code IDE, readable without a network: editor, languages and snippets, files, settings, extensions and licenses",
+   "minApp": "5.7",
    "types": [
     "parts"
    ],
    "path": "app/help",
-   "pack": "25c96157afdf50b5a947056c8b44784785376b020872d3fab39492a4ebaacb96",
-   "size": 25337
+   "pack": "c2991712196b74b7a314abfc6080ee929a6325dceb10ab6b03fb58c3a4cde576",
+   "size": 20684
   },
   {
    "name": "Nerd Fonts Pack",
    "author": "Code IDE",
    "version": "5.2",
    "description": "Editor fonts from Nerd Fonts, without icons: JetBrains Mono, Cascadia Code, Hack, Victor Mono and Fantasque Sans Mono",
+   "minApp": "5.7",
    "types": [
     "fonts"
    ],
    "path": "fonts/nerd-fonts-pack",
-   "pack": "93f706531dcfd734ecf44a38e34704f434f3d670a4794b3dc6a142b4cca2d1d2",
-   "size": 154276
+   "pack": "ed2aa74d84a69210fe249e5b1920bfc861ad453aec22e52f6d549d7142c19430",
+   "size": 135561
   },
   {
    "name": "Snippet Library",
