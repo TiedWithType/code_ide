@@ -1763,7 +1763,7 @@ fun fileKinds() {
     eq("ikony: dopasowanie", listOf("index.HTML", "a.test.ts", "x.d.ts", "b.ts", ".gitignore", "package.json", "x.json", "README.md", "co.to", "bez", "js").map { icons.match(it, false) },
         listOf(".html", ".test.ts", ".d.ts", ".ts", ".gitignore", "package.json", ".json", "readme.md", "*", "*", "*"))
     eq("ikony: rozmiar z czcionką", listOf(0.85f, 1f, 1.25f, 2f).map { com.code.ide.ui.IconText.size(18, it, 24) } + com.code.ide.ui.IconText.size(24, 1.75f, 99), listOf(18f, 18f, 22.5f, 24f, 42f))
-    eq("ikony: foldery", listOf("node_modules", "src", "index.html").map { icons.match(it, true) }, listOf("node_modules/", "src/", "*/"))
+    eq("ikony: foldery", listOf("node_modules", "src", "index.html", "..").map { icons.match(it, true) }, listOf("node_modules/", "src/", "*/", "*/"))
     eq("ikony: każda da się narysować", set.readLines().filter { !it.startsWith("#") }.flatMap { it.substringBefore('|').split(' ') }
         .filter { p -> icons.layers(p.removeSuffix("/"), p.endsWith("/"))?.all { l -> l.ops.startsWith("m") && l.points.all { it in -10f..170f } } != true }, emptyList<String>())
     val odd = com.code.ide.browser.FileIcons(sequenceOf("# x", ".a|ff0000:10:m1 2 3l4", ".b|ff0000:0:m1 2l3-4zl5 5"))

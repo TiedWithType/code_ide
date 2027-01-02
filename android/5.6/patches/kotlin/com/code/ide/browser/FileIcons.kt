@@ -132,7 +132,7 @@ class FileIcons(lines: Sequence<String>) {
 
 /** Ikona [item] na liście: z rozszerzenia ([icons]), a gdy go nie ma – zwykła ikona pliku albo folderu, w barwie aplikacji. */
 fun fileIcon(c: Context, icons: FileIcons?, item: FSElement): Drawable? =
-    icons.takeIf { item.getName() != ".." }.icon(c, item.getName(), item is FSFolder) ?: Icons.get(c, item.getIcon())?.mutate()?.apply { setTintList(AppUi.tint(c)) }
+    icons.icon(c, item.getName(), item is FSFolder) ?: Icons.get(c, item.getIcon())?.mutate()?.apply { setTintList(AppUi.tint(c)) }
 
 /** Pokazuje w wierszu listy ikonę [item], tak dużą jak nazwa obok ([IconText.size]). */
 fun ImageView.showFile(icons: FileIcons?, item: FSElement) {
