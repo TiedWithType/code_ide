@@ -2,6 +2,7 @@
  "name": "Emmet",
  "author": "Code IDE",
  "version": "5.4",
+ "minApp": "5.7",
  "description": "The Emmet engine: expands abbreviations such as ul>li*3 in HTML, XML, JSX and stylesheets, wraps a selection and suggests abbreviations",
  "parts": [
   { "name": "emmet", "api": 1, "files": ["emmet.js", "LICENSE.txt"] }

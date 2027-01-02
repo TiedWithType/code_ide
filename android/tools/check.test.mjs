@@ -89,6 +89,14 @@ a.ts(1,1): error TS2339: Property 'a' does not exist on type 'never'.`]), o = la
 {"message": "\`x\` of 'y'","code": "typescript(no-x)","severity": "warning","filename": "a.js","labels": [{"label": "defined here","span": {"offset": 0,"length": 1}},{"label": "duplicated here","span": {"offset": 14,"length": 2}}]},
 {"message": "Unclosed block","severity": "error","filename": "sub/b.js","labels": []},{"message": "File ignored","severity": "warning","filename": "a.js","labels": []}],
  "number_of_files": 1 }`;
+    eq('repeated var stays', (await check(request('var a = 1; var a = 2;', 'javascript', {rules: ['no-redeclare']}), '[{"messages":[{"ruleId":"no-redeclare","severity":1,"message":"m","line":1,"column":16}]}]', [''])).length, 1);
+    const plain = [];
+    for (const [dir, body] of [['dep', '{"devDependencies":{"prettier":"3"}}'], ['key', '{"prettier":{}}']]) {
+        put(dir + '/package.json', body);
+        await go('format', request('a{}', 'css', {project: true}, {path: path.join(root, dir, 'a.css')}), () => result(0, 'a{}'));
+        plain.push(calls[0].includes('--no-config'));
+    }
+    eq('package.json: only a key of its own is a configuration', plain, [true, false]);
     eq('oxlint', await check(request('a = "ż";\nvar ż;', 'javascript', {project: true}), ox), ['9-12 e no-var Użyj let', '5-6 w no-undef „ż” nie istnieje', "13-14 w typescript/no-x `x` of 'y'", '0-1 e null Niezamknięty blok']);
     eq('broken configuration', reason(result(1, '', 'error: Cannot use the configuration file /data/x/.oxlintrc.json:\nFailed to load config "./x.json" to extend from.\n\nx')),
         'Cannot use the configuration file .oxlintrc.json: Failed to load config "./x.json" to extend from.');
@@ -129,6 +137,9 @@ a.ts(1,1): error TS2339: Property 'a' does not exist on type 'never'.`]), o = la
     eq('project: files and the way of checking', linted, ['a.ts', 's.js script', 'm.js s.js']);
     eq('project: problems', one.problems.map(p => [p.file, p.line, p.column, p.severity, p.rule]), [['a.ts', 1, 4, 'error', 'TS2322'], ['s.js', 0, 0, 'warning', 'no-var']]);
     eq('project: partial types', [one.partial, (await project(false, '@/a.ts(1,1): error TS1005: x\nnote: Stopped before type checking 1 file.')).partial], [false, true]);
+    const unchecked = await go('project', request('', 'javascript', {project: false, types: 'all', rules: ['no-undef']}, {path: all, storage: ['state']}), (args, cwd) => args[0] === 'check' ? result(3)
+        : result(1, JSON.stringify(args.slice(args.indexOf('--') + 1).map(f => ({filePath: path.join(cwd, f), messages: f === 'm.js' ? [{ruleId: 'no-undef', severity: 2, message: "'b' is not defined.", line: 1, column: 1}] : []})))));
+    eq('project: names from the rules when types failed', unchecked.problems.map(p => [p.file, p.rule]), [['m.js', 'no-undef']]);
     eq('project: hidden files outside of the storage of the app', (await project(false, '', null)).files, 5);
     await project(true, '');
     eq('project: own ESLint with consent', [linted.length, calls.some(a => a.includes('--rule'))], [1, false]);

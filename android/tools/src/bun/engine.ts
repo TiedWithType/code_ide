@@ -21,7 +21,7 @@ interface Mark { start: number; end: number; rule: string }
 interface Spot { file: string; line: number; column: number; length: number }
 interface Query {
     id: number; command: keyof typeof COMMANDS; root: string; path: string; text: string; start: number; lang: string; files?: Record<string, string>;
-    limit: number; force?: boolean; nulls?: boolean; indexed?: boolean; name: string; source?: string; data?: TS.CompletionEntryData; at: Mark[];
+    limit: number; indent?: string; tabSize?: number; force?: boolean; nulls?: boolean; indexed?: boolean; name: string; source?: string; data?: TS.CompletionEntryData; at: Mark[];
 }
 type Project = ReturnType<typeof open>;
 /** What ts.js (build.mjs) exports: also a few names that the package keeps for itself, and LIB. */
@@ -69,10 +69,10 @@ function settings(file: string) {
         return c;
     };
     const c = config ? read(config) : undefined, o: TS.CompilerOptions = c?.options || {module: 99, moduleResolution: 100, jsx: 1, strict: true};
-    const dom = !o.lib || o.lib.some(l => /dom/i.test(l)), types = o.types || ['*'];
+    const from = o.configFilePath, dom = !o.lib || o.lib.some(l => /dom/i.test(l)), types = o.types || ['*'];
     for (const k of ['lib', 'incremental', 'composite', 'tsBuildInfoFile', 'configFilePath', 'ignoreDeprecations']) delete o[k];
     // global declarations of the project (*.d.ts) are visible without an import
-    return {config, seen, dom, declarations: (c?.fileNames || []).filter(f => /\.d\.[cm]?ts$/.test(f)),
+    return {config, seen, dom, split: !!config && ts.sys.readFile(config)?.includes('"references"'), from, declarations: (c?.fileNames || []).filter(f => /\.d\.[cm]?ts$/.test(f)),
         options: {...o, target: 99, allowJs: true, checkJs: false, maxNodeModuleJsDepth: 0, noEmit: true, noLib: true, types, skipLibCheck: true, allowImportingTsExtensions: true, resolveJsonModule: true}};
 }
 
@@ -80,10 +80,10 @@ const stamp = (f: string) => { try { const s = fs.statSync(f); return s.mtimeMs 
 
 /** One language service: texts of tabs come with every request, files on the disk are read again when they change. */
 function open(root: string, first: string) {
-    const {config, seen, options, declarations, dom} = settings(first);
+    const {config, seen, options, declarations, dom, split, from} = settings(first);
     const lib = Object.keys(ts.LIB).filter(f => dom || f !== DOM), stamps = seen.map(f => [f, stamp(f)] as const);
     const texts = new Map<string, string>(), versions = new Map<string, number>(), opened = new Set([first]);
-    let current = options, scanned: string[] = [], partial = false, at = 0, changed = false, names: string[] = [];
+    let current = options, scanned: string[] = [], partial = false, big = false, at = 0, changed = false, names: string[] = [];
     const p = {
         root, known: false,
         /** Settings of the extension on top of the project's: null in JavaScript, elements of arrays. */
@@ -92,7 +92,8 @@ function open(root: string, first: string) {
             // a new object, because the service compares it with the previous one
             if (on.strictNullChecks !== (current.strictNullChecks ?? current.strict ?? true) || !on.noUncheckedIndexedAccess !== !current.noUncheckedIndexedAccess) current = {...options, ...on};
         },
-        fits: (file: string) => nearest(file) === config && stamps.every(([f, s]) => stamp(f) === s),
+        /** The same settings also for `file`, and they did not change on the disk. */
+        fits: (file: string) => nearest(file) === config && stamps.every(([f, s]) => stamp(f) === s) && (!split || opened.has(file) || settings(file).from === from),
         text: (f: string) => ts.LIB[f] ?? texts.get(f) ?? ts.sys.readFile(f),
         take(all: Map<string, string>) {
             for (const f of texts.keys()) if (!all.has(f)) texts.delete(f);
@@ -117,13 +118,14 @@ function open(root: string, first: string) {
                 }
             };
             walk(root);
-            const now = out.length > most || folders < 0 && most < MAX_FILES ? [] : out;
+            big = out.length > most || folders < 0 && most < MAX_FILES;
+            const now = big ? [] : out;
             changed = now.length !== scanned.length || now.some((f, i) => f !== scanned[i]);   // a new file may be what an import waits for
             scanned = now;
         },
         old: () => Date.now() - at > RESCAN,
         get partial() { return partial; },
-        get big() { return at > 0 && !scanned.length; },
+        get big() { return big; },
     };
     const host: TS.LanguageServiceHost & {hasInvalidatedResolutions(): boolean} = {
         getCompilationSettings: () => current, getScriptFileNames: () => names,
@@ -289,7 +291,8 @@ const COMMANDS = {
         const guards = guard(s.getProgram()!);
         return {fixes: q.at.slice(0, MAX_FIXED).map(p => {
             const out: Repair[] = [], known = Number(/^TS(\d+)$/.exec(p.rule)?.[1] ?? RULES[p.rule.replace('@typescript-eslint/', '')]);
-            const here = found.filter(d => d.start < Math.max(p.end, p.start + 1) && d.start + d.length > p.start);
+            // a problem of a rule without a code: only what TypeScript says at the same place
+            const here = found.filter(d => known ? d.start < Math.max(p.end, p.start + 1) && d.start + d.length > p.start : d.start === p.start);
             const tries: [start: number, end: number, code: number][] = [...known ? [[p.start, p.end, known] as [number, number, number]] : [], ...here.filter(d => !known || d.code === known || known === 6133 && d.reportsUnnecessary).map((d): [number, number, number] => [d.start, d.start + d.length, d.code])];
             for (const [a, b, code] of tries) {
                 let fixes: readonly TS.CodeFixAction[] = [];
@@ -361,6 +364,7 @@ function answer(line: string) {
     p.take(texts);
     if (!slow && p.old() && !p.known) { p.known = true; p.scan(TYPING_FILES, TYPING_FOLDERS); }
     p.use(file);
+    Object.assign(FORMAT, {indentSize: q.indent === '\t' ? q.tabSize : q.indent?.length ?? 4, tabSize: q.tabSize ?? 4, convertTabsToSpaces: q.indent !== '\t'});
     // only fixes: elsewhere `let a = null` would stay null for ever in a project without strict
     p.strict(!!q.nulls && q.command === 'fixes' && /\.[cm]?jsx?$/.test(file), !!q.indexed);
     return COMMANDS[q.command](p);
@@ -387,6 +391,6 @@ process.stdin.on('data', (part: Buffer) => {
     // new and removed files are found between requests, so that nobody waits for it
     clearTimeout(later);
     const p = project;
-    if (p?.old() && !p.big) later = setTimeout(() => { try { all(p, TYPING_FILES, TYPING_FOLDERS); } catch { project = undefined; } }, 300);
+    if (p?.old() && !p.big) later = setTimeout(() => { try { all(p, TYPING_FILES, TYPING_FOLDERS); } catch { p.service.dispose(); project = undefined; } }, 300);
 });
 process.stdin.on('end', () => { if (rest.length) reply(Buffer.concat(rest).toString()); process.exit(0); });

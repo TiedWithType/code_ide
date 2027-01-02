@@ -2,7 +2,7 @@
  "name": "File Icons",
  "author": "Code IDE",
  "version": "5.6",
- "minApp": "5.6",
+ "minApp": "5.7",
  "description": "Colored icons in the file list by name and type: languages, node_modules, .gitignore, package.json and more",
  "parts": [
   { "name": "icons", "api": 1, "files": ["icons.txt", "LICENSE.txt"] }

@@ -12,6 +12,11 @@ const FILES = {
     'src/user.ts': '/** x */\r\nexport interface User { name: string; "e-mail"?: string }\r\nexport async function users(): Promise<User[]> { return []; }\r\nexport default class Box { #size = 1; get size() { return this.#size; } }\r\n',
     'src/app.tsx': 'import Box, {users as load, type User} from "@/user";\nimport {dep} from "dep";\nconst all = (await load()).map(u => u.name.trim());\nconst name = "Ada";\nconst ada: User = {name};\nconst {name: other} = ada;\nexport const V = () => <Card title={dep(new Box().size)} />;\nfunction Card(p: {title: string}) { return p.title; }\n',
     'src/index.ts': 'export {users} from "./user";\nexport * from "./user";\n',
+    'vite/tsconfig.json': '{"files": [], "references": [{"path": "./tsconfig.node.json"}, {"path": "./tsconfig.app.json"}]}',
+    'vite/tsconfig.node.json': '{"compilerOptions": {"composite": true, "lib": ["es2023"]}, "include": ["vite.config.ts"]}',
+    'vite/tsconfig.app.json': '{"compilerOptions": {"composite": true, "lib": ["es2023", "dom"]}, "include": ["src"]}',
+    'vite/vite.config.ts': 'export {};\n',
+    'vite/src/main.ts': 'export {};\n',
     'web/a.js': 'function shared(x) { return x; }\n',
     'web/b.js': 'shared(1);\nconsole.log(document.title);\n',
     'node_modules/dep/package.json': '{"name": "dep", "types": "index.d.ts"}',
@@ -111,6 +116,12 @@ async function session() {
     const typo = 'const label = 1;\nlabl;\n', at = typo.indexOf('labl');
     assert.equal((await e.ask('fixes', typo + '¦', {lang: 'pl', at: [{start: at, end: at + 4, rule: 'TS2552'}]})).fixes[0][0].title, 'Zmień na „label”');
     assert.deepEqual(await fix('let a = 1;\n', 'a', 'prefer-const'), []);
+    // indent of the editor; a rule without a code takes only what starts at the same place
+    const box = 'interface P { a(): void }\nexport class Q implements P {\n}\n', q = {at: [{start: box.indexOf('Q'), end: box.indexOf('Q') + 1, rule: 'TS2420'}]};
+    for (const [indent, tabSize] of [['\t', 4], ['  ', 2]]) assert.match(apply(box, (await e.ask('fixes', box + '¦', {...q, indent, tabSize})).fixes[0][0].edits), new RegExp('\n' + indent + 'a\\(\\)'));
+    assert.deepEqual(await fix('foo(labl);\n', 'foo(labl)', 'no-console'), (await fix('foo(labl);\n', 'foo', 'TS2304')));
+    // each file with the project that has it, also when both come from one tsconfig.json
+    for (const [file, dom] of [['vite/vite.config.ts', false], ['vite/src/main.ts', true], ['vite/vite.config.ts', false]]) assert.equal((await names(e, 'document.querySel¦', {file})).includes('querySelector'), dom, file);
     // guards for values that may be empty: ¦ before the value
     const guard = async (marked, more) => {
         const start = marked.indexOf('¦'), code = marked.replace('¦', '');

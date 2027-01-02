@@ -6,7 +6,7 @@
 |---|---|
 | [Emmet](app/emmet/) | the Emmet engine: abbreviations in HTML, XML, JSX and stylesheets (needs 4.5; built in before) / silnik Emmet (od 4.5; wcześniej w aplikacji) |
 | [Help](app/help/) | the guide to the app, offline (needs 4.5; built in before) / pomoc bez sieci, po angielsku (od 4.5; wcześniej w aplikacji) |
-| [File Icons](app/file-icons/) | icons in the file list by name and type, from Catppuccin for VSCode (needs 5.6) / ikony na liście plików według nazwy i typu (od 5.6) |
+| [File Icons](app/file-icons/) | icons in the file list by name and type, from Catppuccin for VSCode (needs 5.7) / ikony na liście plików według nazwy i typu (od 5.7) |
 | [Snippet Library](snippets/snippet-library/) | code blocks for web, Kotlin, Java, Python, shell and more / bloki kodu dla weba, Kotlina, Javy, Pythona, powłoki i innych |
 | [Emmet Snippets](snippets/emmet-snippets/) | Emmet snippets for HTML, CSS, SCSS, JSX and XML (requires Emmet) / snippety Emmet (wymaga Emmet) |
 | [Theme Collection](themes/theme-collection/) | dark themes: Catppuccin, Everforest, Gruvbox, Material, Monokai, Nord, One Dark, Synthwave and more / ciemne motywy |
@@ -157,7 +157,7 @@ ZIP 32 MB (64 MB unpacked, 500 files); 32 themes, 256 syntax modes, 10 font file
 ### Your own repository
 Anyone can publish extensions for the browser. Users add the repository in **Browse extensions → Repositories → Add repository** by typing `author/repository`.
 
-You write a short `config.json` and the usual `manifest.json` of each extension. No list of paths and no packing: the script [`sign.py`](sign.py) finds the extensions, makes `pack.bin` of each one (all its files compressed together, syntax modes in compiled form – up to half the size of a ZIP) and signs the list. With `zopfli` installed (`pip install zopfli`) the packs are about 5 % smaller.
+You write a short `config.json` and the usual `manifest.json` of each extension. No list of paths and no packing: the script [`sign.py`](sign.py) finds the extensions, makes `pack.bin` of each one (all its files compressed together, syntax modes in compiled form – up to half the size of a ZIP) and signs the list. With `zopfli` installed (`pip install zopfli`) the packs are about 5 % smaller. Extensions with `"minApp": "5.7"` or later are packed about 25 % smaller still if [`pack.c`](pack.c) lies next to `sign.py` and there is a C compiler (`cc`).
 
 ```
 extensions/
@@ -261,7 +261,7 @@ Pliki spoza manifestu są pomijane. Czcionki Google pobierają się przycięte d
 ### Własne repozytorium
 Każdy może publikować rozszerzenia dla przeglądarki. Użytkownik dodaje repozytorium w **Przeglądaj rozszerzenia → Repozytoria → Dodaj repozytorium**, wpisując `autor/repozytorium`.
 
-Piszesz krótki `config.json` i zwykły `manifest.json` każdego rozszerzenia. Bez spisu ścieżek i bez pakowania: skrypt [`sign.py`](sign.py) znajduje rozszerzenia, robi z każdego `pack.bin` (wszystkie pliki skompresowane razem, składnie skompilowane – nawet o połowę mniejszy niż ZIP) i podpisuje spis. Z zainstalowanym `zopfli` (`pip install zopfli`) paczki są o ok. 5 % mniejsze. Układ plików i przykład `config.json` są w [części angielskiej](#your-own-repository).
+Piszesz krótki `config.json` i zwykły `manifest.json` każdego rozszerzenia. Bez spisu ścieżek i bez pakowania: skrypt [`sign.py`](sign.py) znajduje rozszerzenia, robi z każdego `pack.bin` (wszystkie pliki skompresowane razem, składnie skompilowane – nawet o połowę mniejszy niż ZIP) i podpisuje spis. Z zainstalowanym `zopfli` (`pip install zopfli`) paczki są o ok. 5 % mniejsze. Rozszerzenia z `"minApp": "5.7"` lub nowszym są jeszcze o ok. 25 % mniejsze, jeśli obok `sign.py` leży [`pack.c`](pack.c) i jest kompilator C (`cc`). Układ plików i przykład `config.json` są w [części angielskiej](#your-own-repository).
 
 1. Umieść rozpakowane rozszerzenia w podfolderach `extensions/` publicznego repozytorium na GitHubie. Folder z `manifest.json` to rozszerzenie; folder `template` jest pomijany.
 2. Dodaj `extensions/config.json`:

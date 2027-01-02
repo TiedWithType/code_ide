@@ -56,7 +56,7 @@ compile() {
   for a in "$@"; do
     case $a in
       --compile) o=1;;
-      bun-*|--target=bun-*|--compile-executable-path*|--help|-h) real "$@";;
+      bun-linux*|bun-darwin*|bun-windows*|--target=bun-*|--compile-executable-path*|--help|-h) real "$@";;
     esac
   done
   [ -n "$o" ] || real "$@"
@@ -105,7 +105,7 @@ case $n in
       init) init "$@";;
       create|c) case $2 in ''|-*|.*|*/*) real "$@";; esac; a=$2; shift 2; resolve x "create-$a" "$@";;
       build|compile) compile "$@";;
-      ''|test|install|add|check|lint|fmt) real "$@";;
+      ''|test|install|i|add|a|remove|rm|update|outdated|audit|dedupe|prune|link|unlink|publish|patch|patch-commit|pm|info|why|check|lint|fmt|repl|exec|upgrade) real "$@";;
       run) a=$2; elf "$a" && shift 2 && native "$a" "$@";;
       *) a=$1; elf "$a" && shift && native "$a" "$@";;
     esac
