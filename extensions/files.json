@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798889226,
+ "serial": 1798889691,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -72,6 +72,19 @@
    "size": 88960
   },
   {
+   "name": "File Icons",
+   "author": "Code IDE",
+   "version": "5.6",
+   "description": "Colored icons in the file list by name and type: languages, node_modules, .gitignore, package.json and more",
+   "minApp": "5.6",
+   "types": [
+    "parts"
+   ],
+   "path": "app/file-icons",
+   "pack": "bd159277df4dc9de259f7b20ae869e9f98b35490c4d78ad8dc629c5ef4dd2bed",
+   "size": 13335
+  },
+  {
    "name": "Google Fonts Pack",
    "author": "Code IDE",
    "version": "4.8",
@@ -92,8 +105,8 @@
     "parts"
    ],
    "path": "app/help",
-   "pack": "02a136e9c167f9f48500ec2409449de29f26d1f7bbeba9c4366e69f9b98beb68",
-   "size": 24959
+   "pack": "bbd121949724ca9e9f3506092e9de08a80d07718a2552895e20250cc08b4f753",
+   "size": 25268
   },
   {
    "name": "Nerd Fonts Pack",
