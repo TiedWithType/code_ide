@@ -20,4 +20,4 @@
 19|ok|5.6|ui|TEL: punkt 18 na telefonie, w tym przewijanie paska przy brzegu i wibracja
 20|cl|5.6|ui|ikony na listach plików i kartach rosną z czcionką telefonu (karty najwyżej 24 dp)
 21|cl|5.6|ui|wiersz „..” ma tę samą ikonę folderu co reszta listy (panel i okno „Otwórz”)
-22|n|5.6|ui|TEL: punkty 20 i 21 na telefonie: większa czcionka w ustawieniach telefonu, potem zwykła
+22|ok|5.6|ui|TEL: punkty 20 i 21 na telefonie: większa czcionka w ustawieniach telefonu, potem zwykła

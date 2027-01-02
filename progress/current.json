@@ -11,7 +11,7 @@
   "done": true,
   "source": "właściciel 2027-01-02"
  },
- "progress": 92,
+ "progress": 100,
  "step_3": {
   "desc": "TEL-56: punkty TEL w DEVICE_TESTS (5–7) na telefonie właściciela",
   "done": true,
@@ -69,7 +69,7 @@
  },
  "step_14": {
   "desc": "TEL-56C: punkt 22 z DEVICE_TESTS na telefonie właściciela",
-  "done": false,
+  "done": true,
   "source": "RULES"
  }
 }
