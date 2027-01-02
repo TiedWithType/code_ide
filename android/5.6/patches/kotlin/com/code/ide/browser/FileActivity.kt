@@ -115,7 +115,7 @@ class FileActivity : Screen() {
             isBaselineAligned = false
             setPadding(dp(16), dp(8), dp(16), dp(12))
             addView(Fields.labeled(name, background = AppUi.BACK), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-            addView(button, LinearLayout.LayoutParams(WRAP_CONTENT, dp(40)).apply { marginStart = dp(12); bottomMargin = dp(4) })
+            addView(button, LinearLayout.LayoutParams(WRAP_CONTENT, dp(48)).apply { marginStart = dp(12) })   // jak pole; tło przycisku ma 40 dp
         }
     }
 

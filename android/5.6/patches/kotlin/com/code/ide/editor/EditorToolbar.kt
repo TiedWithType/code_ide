@@ -1,16 +1,10 @@
 package com.code.ide.editor
 
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Rect
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
-import android.text.SpannableStringBuilder
-import android.text.Spanned
 import android.text.TextUtils
-import android.text.style.ReplacementSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -21,9 +15,12 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.code.ide.CodeActivity
+import com.code.ide.browser.FileIcons
+import com.code.ide.browser.fileIcon
 import com.code.ide.document.Document
 import com.code.ide.ui.AppUi
 import com.code.ide.ui.Dialogs
+import com.code.ide.ui.IconText
 import com.code.ide.ui.Icons
 import com.code.ide.ui.Ui
 import com.code.ide.util.Prefs
@@ -187,11 +184,14 @@ object EditorToolbar {
      * Karty dokumentów jak systemowe karty paska akcji: gdy się mieszczą – równa szerokość
      * na cały pasek, inaczej przewijane; tekst wyśrodkowany, bieżąca karta podkreślona kolorem wiodącym. Ponad
      * liczbę z ustawień ([SHOWN]) reszta jest na rozwijanej liście, a wybrany z niej zajmuje ostatnie miejsce (kolejność dokumentów bez zmian, [onBar]).
+     * Przytrzymaną kartę można przeciągnąć ([TabDrag]). [follow]: pasek przewija się do bieżącej karty.
      */
-    fun tabs(a: CodeActivity) {
+    fun tabs(a: CodeActivity, follow: Boolean = true) {
         val head = install(a) ?: return
         val scroll = head.findViewWithTag<HorizontalScrollView>("tabs") ?: return
         val strip = scroll.findViewWithTag<LinearLayout>("strip") ?: return
+        if (TabDrag.on(strip)) return
+        val icons = FileIcons.of(a)
         val docs = a.openDocuments
         val accent = AppUi.fill(a)
         val limit = Prefs.of(a.baseContext).getString(SHOWN, SHOWN_DEFAULT)?.toIntOrNull() ?: SHOWN_DEFAULT.toInt()
@@ -204,7 +204,7 @@ object EditorToolbar {
             rest.contentDescription = AppUi.text(a, "tabs_rest", hidden.size)
             rest.setOnClickListener {
                 Dialogs.dropdown(rest, hidden.mapNotNull { i -> docs.getOrNull(i)?.let { d ->
-                    Dialogs.Choice(d.getName() + d.getChangedMark()) { a.openDocuments.indexOf(d).let { at -> if (at >= 0) EditorDocs.change(a, at, true) } }
+                    Dialogs.Choice(IconText.of(a, fileIcon(a, icons, d.getName(), Ui.color(a, "text_primary")), d.getName() + d.getChangedMark())) { a.openDocuments.indexOf(d).let { at -> if (at >= 0) EditorDocs.change(a, at, true) } }
                 } })
             }
         }
@@ -215,7 +215,7 @@ object EditorToolbar {
         while (strip.childCount < count) {
             strip.addView(TextView(a).apply {
                 gravity = Gravity.CENTER
-                setPadding(dp(a, 16), 0, dp(a, 16), 0)
+                setPadding(dp(a, 12), 0, dp(a, 12), 0)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
                 isAllCaps = false; maxWidth = dp(a, 240); maxLines = 1; ellipsize = TextUtils.TruncateAt.MIDDLE
             })
@@ -227,9 +227,12 @@ object EditorToolbar {
             val d = docs.getOrNull(i)
             val tv = strip.getChildAt(at) as TextView
             tv.setOnClickListener { EditorDocs.tab(a, i) }
+            if (d != null && shown.size > 1) TabDrag.attach(scroll, strip, tv, shown.size) { from, to -> move(a, shown, from, to) }
+            else { tv.setOnTouchListener(null); tv.setOnLongClickListener(null); tv.isLongClickable = false }
             val selected = if (d == null) a.terminal.shown else i == a.currentDocument && !a.terminal.shown
             val color = if (selected) primary else secondary
-            tv.text = if (d == null) label(a, color) else d.getName() + d.getChangedMark()
+            tv.text = if (d == null) IconText.of(a, Icons.get(a, "terminal")?.apply { setTint(color) }, AppUi.text(a, "terminal_title"), if (a.terminal.busy) a.terminal.green else null)
+                else IconText.of(a, fileIcon(a, icons, d.getName(), color), d.getName() + d.getChangedMark())
             tv.contentDescription = if (d == null) AppUi.text(a, "terminal_title") + ": " + if (a.terminal.running) AppUi.text(a, "terminal_running", a.terminal.name) else a.terminal.name else null
             tv.setTextColor(color)
             val layers = mutableListOf<Drawable>()
@@ -247,34 +250,23 @@ object EditorToolbar {
         for (i in 0 until strip.childCount) strip.getChildAt(i).layoutParams = if (fit)
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
         else LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        if (!fit) strip.getChildAt(if (a.terminal.shown) count - 1 else shown.indexOf(a.currentDocument))?.let { v ->
+        if (!fit && follow) strip.getChildAt(if (a.terminal.shown) count - 1 else shown.indexOf(a.currentDocument))?.let { v ->
             scroll.post { scroll.smoothScrollTo(v.left - (scroll.width - v.width) / 2, 0) }
         }
     }
 
-    /** Karta terminala: ikona, stała nazwa, a gdy polecenie działa, zielona kropka. */
-    private fun label(a: CodeActivity, color: Int): CharSequence = SpannableStringBuilder().apply {
-        val side = dp(a, 18)
-        val gap = dp(a, 6)
-        Icons.get(a, "terminal")?.let { icon ->
-            icon.setTint(color); icon.setBounds(0, 0, side, side)
-            append(" ", Mark(side + gap) { c, x, y -> c.save(); c.translate(x, y - side / 2f); icon.draw(c); c.restore() }, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    /** Karta przeciągnięta z miejsca [from] na [to] wśród widocznych [shown]; bieżący dokument i karty z listy zostają bez zmian. */
+    private fun move(a: CodeActivity, shown: List<Int>, from: Int, to: Int) {
+        synchronized(a) {
+            val docs = a.openDocuments
+            if (from != to && shown.all { it in docs.indices }) {
+                val current = docs.getOrNull(a.currentDocument)
+                val next = TabDrag.move(docs, shown, from, to)
+                a.openDocuments = ArrayList(next)
+                a.currentDocument = next.indexOfFirst { it === current }.coerceAtLeast(0)
+                last = java.lang.ref.WeakReference<Any>(next[shown.last()])
+            }
         }
-        append(AppUi.text(a, "terminal_title"))
-        if (a.terminal.busy) {
-            val r = dp(a, 4)
-            val green = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = a.terminal.green }
-            append(" ", Mark(gap + 2 * r) { c, x, y -> c.drawCircle(x + gap + r, y, r.toFloat(), green) }, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
-    }
-
-    /** Znak w wierszu tekstu, rysowany na środku wysokości wielkich liter; nie zmienia wysokości wiersza, więc nazwa stoi równo z innymi kartami. */
-    private class Mark(private val width: Int, private val show: (Canvas, Float, Float) -> Unit) : ReplacementSpan() {
-        private val box = Rect()
-        override fun getSize(p: Paint, text: CharSequence?, start: Int, end: Int, fm: Paint.FontMetricsInt?) = width
-        override fun draw(c: Canvas, text: CharSequence?, start: Int, end: Int, x: Float, top: Int, y: Int, bottom: Int, p: Paint) {
-            p.getTextBounds("T", 0, 1, box)
-            show(c, x, y - box.height() / 2f)
-        }
+        tabs(a, follow = false)
     }
 }

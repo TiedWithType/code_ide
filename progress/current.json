@@ -11,7 +11,7 @@
   "done": true,
   "source": "właściciel 2027-01-02"
  },
- "progress": 90,
+ "progress": 91,
  "step_3": {
   "desc": "TEL-56: punkty TEL w DEVICE_TESTS (5–7) na telefonie właściciela",
   "done": true,
@@ -54,6 +54,11 @@
  },
  "step_11": {
   "desc": "FILE-ICONS: ikony plików i folderów według nazwy i typu z rozszerzenia File Icons (bez niego zwykłe); nieobsługiwane pliki ukryte, wiersz pod listą je pokazuje",
+  "done": true,
+  "source": "właściciel 2027-01-02"
+ },
+ "step_12": {
+  "desc": "TAB-DRAG: ikony na kartach, przeciąganie kart po przytrzymaniu, wysokość przycisku „Utwórz”",
   "done": true,
   "source": "właściciel 2027-01-02"
  }

@@ -48,6 +48,8 @@ K/tools/Bun.kt|4.3: uruchamianie Buna: linker64, lib/<abi>/libbun.so (apply.py l
 K/editor/CodeEngine.kt|4.8: silnik kodu JS/TS – jeden proces Buna z engine.js (JSON po linii), kolejka (quiet = podpowiedzi, nowsze zastępuje czekające), limity i zatrzymanie; merge = kilka zmian jako jedna; używają EditorAssist, CodeNav, EditorProblems, FolderResults
 K/editor/TerminalTab.kt|5.5: terminal w karcie edytora (jeden, poza dokumentami): open/show/hide/close, run (▶/■), end() = koniec razem z procesem; widok w editorOuterLayout nad polem; kartę rysuje EditorToolbar.tabs
 K/tools/RunService.kt|4.4: usługa pierwszego planu z powiadomieniem o działającym poleceniu (start/stop w TerminalTab.start; 5.5: onTaskRemoved kończy polecenie), manifest: apply.py run_service
+K/editor/TabDrag.kt|5.6: przeciąganie karty po przytrzymaniu (place, move – test hosta „Karty:”), wołane z EditorToolbar.tabs → move; EditorToolbar.tabs czeka (TabDrag.on) do puszczenia
+K/ui/IconText.kt|5.6: nazwa z ikoną i kropką stanu w jednym tekście (karty, lista „+N”)
 K/browser/FileIcons.kt|5.6: ikony listy plików z rozszerzenia File Icons (AppParts.ICONS, icons.txt: wzory|barwa:grubość:ścieżka); fileIcon() z ikoną aplikacji w zapasie; test hosta „ikony:”
 K/editor/DiskCompare.kt|5.6: okno „Porównaj z dyskiem” (action_compare, verifyChanges): treść pliku → LineDiff w tle, lista wierszy, „Przywróć” przez LineActions.apply
 K/editor/LineDiff.kt|5.6: różnice co do wiersza (Myers), rows() do listy, inner() = zmieniony fragment wiersza, revert(); test hosta lineActions „porównanie:”

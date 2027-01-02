@@ -1485,6 +1485,10 @@ fun editorKeys() {
     eq("Karty: wybrana z listy zajmuje ostatnie miejsce", bar(8, 6, 4, 4) + bar(8, 6, 4, 1), listOf(0, 1, 2, 6, 6))
     eq("Karty: po przejściu na wcześniejszą zostaje ostatnio wybrana", bar(8, 1, 6, 4), listOf(0, 1, 2, 6))
     eq("Karty: ostatnio wybrana zamknięta albo wcześniej", bar(6, 0, -1, 4) + bar(6, 0, 2, 4), listOf(0, 1, 2, 3, 0, 1, 2, 3))
+    val place = com.code.ide.editor.TabDrag.Companion::place
+    val centers = listOf(50f, 150f, 250f, 350f)
+    eq("Karty: przeciągana mija sąsiada za jego środkiem", listOf(place(1, 100f, 100, centers), place(1, 49f, 100, centers), place(1, 151f, 100, centers), place(1, 300f, 100, centers), place(3, 0f, 100, centers)), listOf(1, 0, 2, 3, 0))
+    eq("Karty: przeciągnięcie nie rusza kart z listy", com.code.ide.editor.TabDrag.move("abcdefgh".toList(), listOf(0, 1, 2, 6), 3, 0).joinToString(""), "gabdefch")
     check("EditorKeys: bez listy dokumentów (M5d)", "shortcut_document_list" !in d)
     eq("Ustawienia: grupy z rejestru", com.code.ide.settings.Preferences.SHORTCUT_GROUPS.sumOf { it.second.size }, 45)
 }

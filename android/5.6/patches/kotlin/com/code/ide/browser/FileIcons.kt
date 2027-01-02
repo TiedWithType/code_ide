@@ -128,8 +128,10 @@ class FileIcons(lines: Sequence<String>) {
 }
 
 /** Ikona [item] na liście: z rozszerzenia ([icons]), a gdy go nie ma – zwykła ikona pliku albo folderu, w barwie aplikacji. */
-fun fileIcon(c: Context, icons: FileIcons?, item: FSElement): Drawable? {
-    val layers = if (item.getName() == "..") null else icons?.layers(item.getName(), item is FSFolder)
-    return if (layers != null) FileIcons.Icon(layers, com.code.ide.ui.Ui.dp(c, 22))
-    else Icons.get(c, item.getIcon())?.mutate()?.apply { setTintList(AppUi.tint(c)) }
-}
+fun fileIcon(c: Context, icons: FileIcons?, item: FSElement): Drawable? =
+    icons.takeIf { item.getName() != ".." }.icon(c, item.getName(), item is FSFolder) ?: Icons.get(c, item.getIcon())?.mutate()?.apply { setTintList(AppUi.tint(c)) }
+
+/** Ikona karty pliku [name]; zwykła ma barwę [color]. */
+fun fileIcon(c: Context, icons: FileIcons?, name: String, color: Int): Drawable? = icons.icon(c, name, false) ?: Icons.get(c, "file")?.apply { setTint(color) }
+
+private fun FileIcons?.icon(c: Context, name: String, folder: Boolean): Drawable? = this?.layers(name, folder)?.let { FileIcons.Icon(it, com.code.ide.ui.Ui.dp(c, 22)) }
