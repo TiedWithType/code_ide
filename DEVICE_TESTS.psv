@@ -1,9 +1,9 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
-1|n|5.7|termux|Termux Integration: bez Termuksa i bez zgód „Otwórz terminal” pokazuje trzy kroki; po nich terminal działa
-2|n|5.7|termux|terminal Termuksa: `ls`, `pkg`, `nano`, `top`, strzałki, Tab, Ctrl z paska, zmiana rozmiaru przy klawiaturze, barwy i czcionka edytora
-3|n|5.7|termux|terminal Termuksa: przewijanie historii, zaznaczanie z Kopiuj/Wklej, dotknięcie adresu i `plik:wiersz`
-4|n|5.7|termux|„Uruchom” w Termuksie: `bun run plik.ts` w folderze projektu; gdy coś działa, pytanie; polecenia z listy ▶
-5|n|5.7|termux|`exit` zamyka kartę; ✕ pyta, gdy program działa; po zamknięciu nic nie zostaje w Termuksie
-6|n|5.7|termux|wyłączenie Termux Integration przywraca terminal rozszerzenia Bun; sprawdzanie i formatowanie Buna działa przy obu
-7|n|5.7|termux|TEL: punkty 1–6 na telefonie z Termuksem z F-Droid, w tym dostęp do pamięci (`termux-setup-storage`) i klawiatura ekranowa z podpowiedziami
+1|cl|5.7|termux|Termux Integration: z Termuksem, ale bez zgód „Otwórz terminal” pokazuje trzy kroki; po nich terminal działa
+2|cl|5.7|termux|terminal Termuksa: `ls`, `pkg`, `nano`, `top`, strzałki, Tab, Ctrl z paska, zmiana rozmiaru przy klawiaturze, barwy i czcionka edytora
+3|cl|5.7|termux|terminal Termuksa: przewijanie historii, zaznaczanie z Kopiuj/Wklej, dotknięcie adresu i `plik:wiersz`
+4|cl|5.7|termux|„Uruchom” w Termuksie: `bun run plik.ts` w folderze projektu; gdy coś działa, pytanie; skrypt z `package.json` także w pamięci współdzielonej
+5|cl|5.7|termux|`exit` zamyka kartę; ✕ pyta, gdy program działa; po zamknięciu nic nie zostaje w Termuksie
+6|n|5.7|termux|TEL: wyłączenie Termux Integration przywraca terminal rozszerzenia Bun; sprawdzanie i formatowanie Buna działa przy obu
+7|n|5.7|termux|TEL: punkty 1–5 na telefonie, także start bez Termuksa (krok 1 prowadzi do F-Droid), z Termuksem z F-Droid, w tym dostęp do pamięci (`termux-setup-storage`) i klawiatura ekranowa z podpowiedziami
 8|n|5.7|termux|TEL: terminal Termuksa żyje po 10 minutach z aplikacją w tle; powiadomienie wraca do karty
