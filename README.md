@@ -234,12 +234,6 @@ For an update change the files, raise `version` in the manifest, run `sign.py` a
 How the app checks a repository, branches and other addresses, limits: [extensions/README.md](extensions/README.md#your-own-repository).
 
 ### What's new
-#### 5.7 “Hot Metal”
-
-- **Termux in the terminal tab** – the new extension **Termux Integration** turns the terminal into a real Termux shell: `bash`, `pkg`, `git`, `python`, `node` and full-screen programs such as `nano` or `htop`. It needs the Termux app from F-Droid; the app guides you through three steps, once.
-- **Run in Termux** – with the extension on, **Run** uses Bun from Termux (`pkg install bun`). Checking, formatting and suggestions still come from the Bun extension. Turn Termux Integration off and the previous terminal is back.
-- **Update the Help extension** in Settings → Extensions.
-
 #### 5.6 “Hot Metal”
 - **Files from the terminal** – tap `src/app.ts:12:5` in the output and the file opens at that place. `open app.ts` or `open app.ts:12` opens a file in a tab.
 - **Hints for commands** – after an unknown command the terminal shows what to use, for example `bun install` for `npm install`.
@@ -675,12 +669,6 @@ Aktualizacja: zmień pliki, podnieś `version` w manifeście, ponownie uruchom `
 Jak aplikacja sprawdza repozytorium, gałęzie i inne adresy, limity: [extensions/README.md](extensions/README.md#własne-repozytorium).
 
 ### Co nowego
-#### 5.7 „Hot Metal”
-
-- **Termux w karcie terminala** – nowe rozszerzenie **Termux Integration** zamienia terminal w prawdziwą powłokę Termuksa: `bash`, `pkg`, `git`, `python`, `node` i programy pełnoekranowe, np. `nano` albo `htop`. Potrzebna jest aplikacja Termux z F-Droid; Code IDE prowadzi przez trzy kroki, jeden raz.
-- **Uruchamianie w Termuksie** – z włączonym rozszerzeniem **Uruchom** używa Buna z Termuksa (`pkg install bun`). Sprawdzanie, formatowanie i podpowiedzi nadal daje rozszerzenie Bun. Wyłącz Termux Integration, a wróci poprzedni terminal.
-- **Zaktualizuj rozszerzenie Pomoc** w Ustawienia → Rozszerzenia.
-
 #### 5.6 „Hot Metal”
 - **Pliki z terminala** – dotknij `src/app.ts:12:5` w wyniku, a plik otworzy się w tym miejscu. `open app.ts` albo `open app.ts:12` otwiera plik w karcie.
 - **Podpowiedzi do poleceń** – po nieznanym poleceniu terminal pokazuje, czego użyć, np. `bun install` zamiast `npm install`.

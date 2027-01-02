@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798906504,
+ "serial": 1798892879,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -99,14 +99,14 @@
   {
    "name": "Help",
    "author": "Code IDE",
-   "version": "5.7",
+   "version": "5.6",
    "description": "The guide to Code IDE, readable without a network: editor, languages and snippets, files, settings, extensions and licenses",
    "types": [
     "parts"
    ],
    "path": "app/help",
-   "pack": "14f758a2e8919ac1f9570a3f37929997e5414998ea96eb18ef659549ebfc6396",
-   "size": 26041
+   "pack": "25c96157afdf50b5a947056c8b44784785376b020872d3fab39492a4ebaacb96",
+   "size": 25337
   },
   {
    "name": "Nerd Fonts Pack",
@@ -131,19 +131,6 @@
    "path": "snippets/snippet-library",
    "pack": "ae8c44caf55ec0e3fc29fcb6169ea432fddaae83bd4701b0938d80ae5faf859d",
    "size": 4052
-  },
-  {
-   "name": "Termux Integration",
-   "author": "Code IDE",
-   "version": "5.7",
-   "description": "The terminal tab becomes a real Termux terminal: bash, pkg, git, python, node and everything else installed in Termux, also full-screen programs such as nano or htop. Needs the Termux app; Code IDE guides you through the setup. Run starts code in Termux, so Bun must be installed there. Turned off, the terminal of the Bun extension is back",
-   "minApp": "5.7",
-   "types": [
-    "tools"
-   ],
-   "path": "tools/termux",
-   "pack": "a537b927f030d042f39eabda0315b27f91e6dc5432655e53c30da50a0cb3fb12",
-   "size": 1783
   },
   {
    "name": "Theme Collection",

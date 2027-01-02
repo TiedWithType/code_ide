@@ -1,25 +1,75 @@
 {
- "last_commit": "2cf8d6a",
+ "last_commit": "06cbfde",
  "current_commit": "",
  "step_1": {
-  "desc": "TERMUX: rozszerzenie Termux Integration obok Buna – terminal w karcie i „Uruchom” w Termuksie (RUN_COMMAND, gniazda lokalne, emulator z termux-app)",
+  "desc": "SHELL-ONE: terminal bez `brush`, `sh`/`bash` wpisane ręcznie tylko z komunikatem; workflow `shell-tools.yml` usunięty, wydanie `shell-tools` usunąć po 5.6 za zgodą",
   "done": true,
   "source": "właściciel 2027-01-02"
  },
  "step_2": {
-  "desc": "SHELL-TOOLS: usunąć wydanie i tag `shell-tools` (sesja ma 403; ręcznie przez właściciela)",
-  "done": false,
+  "desc": "BUN-COMPILE: `bun compile` i `bun build --compile` przez linker, uruchamianie wyniku `bun ./nazwa`",
+  "done": true,
   "source": "właściciel 2027-01-02"
  },
+ "progress": 100,
  "step_3": {
-  "desc": "TEL-57: punkty TEL w DEVICE_TESTS (6–8) na telefonie właściciela",
-  "done": false,
+  "desc": "TEL-56: punkty TEL w DEVICE_TESTS (5–7) na telefonie właściciela",
+  "done": true,
   "source": "RULES"
  },
  "step_4": {
-  "desc": "AUD-57: audyt jakościowy przed wydaniem 5.7 (co 2 wersje)",
-  "done": false,
-  "source": "RULES 14"
+  "desc": "TERM-LINKS: dotknięcie `plik:wiersz:kolumna` w terminalu otwiera plik w tym miejscu",
+  "done": true,
+  "source": "właściciel 2027-01-02"
  },
- "progress": 25
+ "step_5": {
+  "desc": "TERM-OPEN: `open plik[:wiersz[:kolumna]]` otwiera plik w nowej karcie",
+  "done": true,
+  "source": "właściciel 2027-01-02"
+ },
+ "step_6": {
+  "desc": "TERM-HINT: podpowiedź zamiast samego „not found” (npm → bun itd.)",
+  "done": true,
+  "source": "właściciel 2027-01-02"
+ },
+ "step_7": {
+  "desc": "TERM-HISTORY: historia poleceń zostaje po zamknięciu aplikacji, osobna dla projektu",
+  "done": true,
+  "source": "właściciel 2027-01-02"
+ },
+ "step_8": {
+  "desc": "DISK-DIFF: porównanie karty z plikiem na dysku i przywracanie pojedynczej zmiany",
+  "done": true,
+  "source": "właściciel 2027-01-02"
+ },
+ "step_9": {
+  "desc": "HELP-56: Pomoc, README i opis wydania mówią o wszystkim z 5.6",
+  "done": true,
+  "source": "RULES"
+ },
+ "step_10": {
+  "desc": "TEL-56B: punkty TEL w DEVICE_TESTS od 8 na telefonie właściciela",
+  "done": true,
+  "source": "RULES"
+ },
+ "step_11": {
+  "desc": "FILE-ICONS: ikony plików i folderów według nazwy i typu z rozszerzenia File Icons (bez niego zwykłe); nieobsługiwane pliki ukryte, wiersz pod listą je pokazuje",
+  "done": true,
+  "source": "właściciel 2027-01-02"
+ },
+ "step_12": {
+  "desc": "TAB-DRAG: ikony na kartach, przeciąganie kart po przytrzymaniu, wysokość przycisku „Utwórz”",
+  "done": true,
+  "source": "właściciel 2027-01-02"
+ },
+ "step_13": {
+  "desc": "ICON-SCALE: ikony plików rosną z czcionką telefonu, na kartach najwyżej 24 dp",
+  "done": true,
+  "source": "właściciel 2027-01-02"
+ },
+ "step_14": {
+  "desc": "TEL-56C: punkt 22 z DEVICE_TESTS na telefonie właściciela",
+  "done": true,
+  "source": "RULES"
+ }
 }

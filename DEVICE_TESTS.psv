@@ -1,9 +1,23 @@
 #DEVICE_TESTS v1|1 wiersz=1 punkt testu na urządzeniu|pola: nr|st|wer|obszar|co sprawdzić|st: n=niesprawdzone cl=sprawdzone w chmurze (Revyl) ok=potwierdzone na telefonie właściciela b=błąd (opis dopisz w polu)|ok wyłącznie po potwierdzeniu właściciela, cl wyłącznie po przejściu punktu na urządzeniu w chmurze|opis zaczynający się od „TEL:” = potrzebny telefon, cl nie wystarcza|po wydaniu: wyczyść wiersze (historia: `git show vX.Y.Z:DEVICE_TESTS.psv`), numeracja od 1 dla kolejnego wydania
-1|cl|5.7|termux|Termux Integration: z Termuksem, ale bez zgód „Otwórz terminal” pokazuje trzy kroki; po nich terminal działa
-2|cl|5.7|termux|terminal Termuksa: `ls`, `pkg`, `nano`, `top`, Tab, Ctrl z paska, zmiana rozmiaru przy klawiaturze, barwy i czcionka edytora
-3|cl|5.7|termux|terminal Termuksa: przewijanie historii, zaznaczanie z Kopiuj/Wklej, dotknięcie adresu i `plik:wiersz`
-4|cl|5.7|termux|„Uruchom” w Termuksie: `bun run plik.ts` w folderze projektu; gdy coś działa, pytanie; skrypt z `package.json` także w pamięci współdzielonej
-5|cl|5.7|termux|`exit` zamyka kartę; ✕ pyta, gdy program działa; po zamknięciu nic nie zostaje w Termuksie
-6|n|5.7|termux|TEL: wyłączenie Termux Integration przywraca terminal rozszerzenia Bun; sprawdzanie i formatowanie Buna działa przy obu
-7|n|5.7|termux|TEL: punkty 1–5 na telefonie, także start bez Termuksa (krok 1 prowadzi do F-Droid), z Termuksem z F-Droid, w tym dostęp do pamięci (`termux-setup-storage`) , strzałki z paska i klawiatura ekranowa z podpowiedziami
-8|n|5.7|termux|TEL: terminal Termuksa żyje po 10 minutach z aplikacją w tle; powiadomienie wraca do karty
+1|cl|5.6|bun|`bun compile plik.js` tworzy program w folderze projektu i podaje polecenie startu; `bun ./plik arg` i `bun run ./plik` uruchamiają go z argumentem i kodem wyjścia, kopia nie zostaje
+2|cl|5.6|bun|`bun build --compile plik.js --outfile=dist/app`, potem `bun dist/app`
+3|cl|5.6|ui|`bash` i `sh x.sh` w terminalu: od razu komunikat, nic nie zostaje w tle
+4|cl|5.6|bun|rozszerzenie Bun 5.6 pokazuje jeden program, bez Brush; `ls`, `&&`, `|` i folder po `cd` w terminalu działają
+5|ok|5.6|bun|TEL: `bun compile plik.js` i `bun ./plik` na telefonie (arm64, Bun 1.5.1; w chmurze sprawdzony Bun 1.5.0 x64)
+6|ok|5.6|bun|TEL: skrypt z package.json używający `bash` lub `sh` nadal działa (`bun run` z pamięci współdzielonej nie działa na emulatorze)
+7|ok|5.6|bun|TEL: aktualizacja rozszerzenia Bun z 5.5 do 5.6 bez ponownego pobierania Buna
+8|cl|5.6|ui|dotknięcie `plik:wiersz:kolumna` w wyniku polecenia w terminalu otwiera plik w tym miejscu; `http://…` nadal otwiera przeglądarkę
+9|cl|5.6|ui|`open plik` i `open plik:wiersz` otwierają kartę; `open` bez nazwy, folder i brak pliku pokazują komunikat
+10|cl|5.6|ui|`npm install`, `git status` i `vite` pokazują podpowiedź pod „not found”
+11|cl|5.6|ui|↑ w terminalu po zamknięciu i otwarciu aplikacji pokazuje polecenia tego projektu; polecenie od spacji nie zostaje
+12|cl|5.6|ui|Więcej → Porównaj z dyskiem: zmiany, strzałki, „Przywróć” i cofnięcie; bez różnic tylko komunikat
+13|cl|5.6|ui|plik zmieniony przez inny program: pytanie z „Porównaj”, po porównaniu pytanie wraca, gdy różnice zostały
+14|ok|5.6|ui|TEL: punkty 8–13 na telefonie, w tym kompilator lub test Buna z błędem i dotknięcie miejsca błędu
+15|cl|5.6|ui|rozszerzenie File Icons: ikony w szufladzie, oknie Otwórz i „Szybkie otwieranie”; bez rozszerzenia zwykłe ikony
+16|cl|5.6|ui|nieobsługiwane pliki ukryte; wiersz na dole pokazuje je (wyszarzone) i ukrywa; przy Kopiuj/Przenieś widać wszystkie
+17|ok|5.6|ui|TEL: punkty 15–16 na telefonie, w tym zwykłe ikony po usunięciu rozszerzenia, czytelność i rozmiar ikon
+18|cl|5.6|ui|ikony na kartach i liście „+N”; przytrzymana karta daje się przeciągnąć, kolejność i bieżąca karta zostają po ponownym uruchomieniu; „Utwórz” w oknie Zapisz ma pełną wysokość
+19|ok|5.6|ui|TEL: punkt 18 na telefonie, w tym przewijanie paska przy brzegu i wibracja
+20|cl|5.6|ui|ikony na listach plików i kartach rosną z czcionką telefonu (karty najwyżej 24 dp)
+21|cl|5.6|ui|wiersz „..” ma tę samą ikonę folderu co reszta listy (panel i okno „Otwórz”)
+22|ok|5.6|ui|TEL: punkty 20 i 21 na telefonie: większa czcionka w ustawieniach telefonu, potem zwykła

@@ -33,10 +33,5 @@
   "desc": "ENCODINGS: odczyt i zapis plików w innym kodowaniu niż UTF-8",
   "done": false,
   "source": "propozycje 5.3, 2026-12-31 (właściciel wybrał A i B)"
- },
- "step_8": {
-  "desc": "TERMUX-BUN: sprawdzanie, formatowanie i podpowiedzi kodu przez Buna z Termuksa, potem usunięcie rozszerzenia Bun i własnego terminala (szacunkowo −25 kB). Terminal i „Uruchom” w Termuksie są w 5.7",
-  "done": false,
-  "source": "właściciel 2027-01-02"
  }
 }
