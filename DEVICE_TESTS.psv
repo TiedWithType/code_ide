@@ -18,3 +18,5 @@
 17|ok|5.6|ui|TEL: punkty 15–16 na telefonie, w tym zwykłe ikony po usunięciu rozszerzenia, czytelność i rozmiar ikon
 18|cl|5.6|ui|ikony na kartach i liście „+N”; przytrzymana karta daje się przeciągnąć, kolejność i bieżąca karta zostają po ponownym uruchomieniu; „Utwórz” w oknie Zapisz ma pełną wysokość
 19|ok|5.6|ui|TEL: punkt 18 na telefonie, w tym przewijanie paska przy brzegu i wibracja
+20|n|5.6|ui|ikony na listach plików i kartach rosną z czcionką telefonu (karty najwyżej 24 dp)
+21|n|5.6|ui|TEL: punkt 20 na telefonie: większa czcionka w ustawieniach telefonu, potem zwykła

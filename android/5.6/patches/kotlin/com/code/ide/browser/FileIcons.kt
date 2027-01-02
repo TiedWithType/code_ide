@@ -11,8 +11,11 @@ import android.graphics.drawable.Drawable
 import com.code.ide.extension.AppParts
 import com.code.ide.files.FSElement
 import com.code.ide.files.FSFolder
+import android.widget.ImageView
 import com.code.ide.ui.AppUi
+import com.code.ide.ui.IconText
 import com.code.ide.ui.Icons
+import com.code.ide.ui.Ui
 import com.code.ide.util.AppLog
 import java.io.File
 import java.io.IOException
@@ -131,7 +134,14 @@ class FileIcons(lines: Sequence<String>) {
 fun fileIcon(c: Context, icons: FileIcons?, item: FSElement): Drawable? =
     icons.takeIf { item.getName() != ".." }.icon(c, item.getName(), item is FSFolder) ?: Icons.get(c, item.getIcon())?.mutate()?.apply { setTintList(AppUi.tint(c)) }
 
+/** Pokazuje w wierszu listy ikonę [item], tak dużą jak nazwa obok ([IconText.size]). */
+fun ImageView.showFile(icons: FileIcons?, item: FSElement) {
+    val side = IconText.size(context, 24, 16f)
+    if (layoutParams.width != side) layoutParams = layoutParams.apply { width = side; height = side }
+    setImageDrawable(fileIcon(context, icons, item))
+}
+
 /** Ikona karty pliku [name]; zwykła ma barwę [color]. */
 fun fileIcon(c: Context, icons: FileIcons?, name: String, color: Int): Drawable? = icons.icon(c, name, false) ?: Icons.get(c, "file")?.apply { setTint(color) }
 
-private fun FileIcons?.icon(c: Context, name: String, folder: Boolean): Drawable? = this?.layers(name, folder)?.let { FileIcons.Icon(it, com.code.ide.ui.Ui.dp(c, 22)) }
+private fun FileIcons?.icon(c: Context, name: String, folder: Boolean): Drawable? = this?.layers(name, folder)?.let { FileIcons.Icon(it, Ui.dp(c, 22)) }

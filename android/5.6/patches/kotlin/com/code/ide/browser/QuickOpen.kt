@@ -32,7 +32,7 @@ object QuickOpen {
             override fun getCount() = shown.size
             override fun item(i: Int): View = shown[i].let { e -> ListRows.row(a, "file", e.file.getName(), e.path.substringBeforeLast('/', "")).view.also {
                 AppUi.applyFont(it)
-                (it.getChildAt(0) as ImageView).apply { imageTintList = null; setImageDrawable(fileIcon(a, icons, e.file)) }
+                (it.getChildAt(0) as ImageView).apply { imageTintList = null; showFile(icons, e.file) }
             } }
         }
         val status = TextView(a).apply { text = AppUi.text(a, "symbols_working"); setPadding(Ui.dp(a, 24), Ui.dp(a, 8), Ui.dp(a, 24), Ui.dp(a, 8)) }

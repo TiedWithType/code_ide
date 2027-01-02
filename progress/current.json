@@ -11,7 +11,7 @@
   "done": true,
   "source": "właściciel 2027-01-02"
  },
- "progress": 100,
+ "progress": 92,
  "step_3": {
   "desc": "TEL-56: punkty TEL w DEVICE_TESTS (5–7) na telefonie właściciela",
   "done": true,
@@ -61,5 +61,15 @@
   "desc": "TAB-DRAG: ikony na kartach, przeciąganie kart po przytrzymaniu, wysokość przycisku „Utwórz”",
   "done": true,
   "source": "właściciel 2027-01-02"
+ },
+ "step_13": {
+  "desc": "ICON-SCALE: ikony plików rosną z czcionką telefonu, na kartach najwyżej 24 dp",
+  "done": true,
+  "source": "właściciel 2027-01-02"
+ },
+ "step_14": {
+  "desc": "TEL-56C: punkt 21 z DEVICE_TESTS na telefonie właściciela",
+  "done": false,
+  "source": "RULES"
  }
 }

@@ -133,7 +133,7 @@ class FileAdapter(private val c: Context, private var all: List<FSElement>, priv
         h.row.view.isSelected = chosen
         h.row.title.text = item.getName()
         h.row.title.setTextColor(if (chosen) accent else Ui.color(c, if (dim) "text_secondary" else "text_primary"))
-        (h.row.view.getChildAt(0) as ImageView).apply { setImageDrawable(fileIcon(context, icons, item)); imageAlpha = if (dim && !chosen) 110 else 255
+        (h.row.view.getChildAt(0) as ImageView).apply { showFile(icons, item); imageAlpha = if (dim && !chosen) 110 else 255
             imageTintList = if (chosen) android.content.res.ColorStateList.valueOf(accent) else null }
         h.size.text = item.getSize()
         h.size.visibility = if (item.getSize().isEmpty()) View.GONE else View.VISIBLE

@@ -10,6 +10,7 @@ Baza: Release v5.5.0. Zakres: terminal bez `brush`, `bun compile`, pliki i histo
 - **Historia** – `Terminal.History` w `files/.terminal`: jeden plik na projekt, 200 poleceń, 30 ostatnich projektów; wiersz od spacji nie jest zapisywany.
 - **Porównanie z dyskiem** – `LineDiff` (Myers na skrótach wierszy, do 1500 kroków, dalej jedna duża zmiana) i okno `DiskCompare`; „Przywróć” to zwykła edycja z cofaniem.
 - **Ikony plików** – rozszerzenie File Icons (część `icons`, `AppParts.ICONS`): `icons.txt` z wzorami nazw i ścieżkami, rysuje `FileIcons`. Ikony: Catppuccin for VSCode (MIT).
+- **Rozmiar ikon** – `IconText.size`: razem z czcionką telefonu, na listach plików od 24 dp, na kartach od 18 do 24 dp.
 - **Karty** – ikona przed nazwą (`IconText`, `fileIcon`), także na liście „+N”; przytrzymaną kartę przeciąga `TabDrag`. Karty z listy „+N” i terminal nie zmieniają miejsca.
 - **Nieobsługiwane pliki** – `FileAdapter` je ukrywa; wiersz pod listą pokazuje je wyszarzone. Przy Kopiuj/Przenieś nadal widać wszystkie.
 - **Wydanie `shell-tools`** – potrzebne tylko rozszerzeniu Bun 5.5; do usunięcia po wydaniu 5.6 za zgodą właściciela.
