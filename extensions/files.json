@@ -2,7 +2,7 @@
  "name": "Code IDE Extensions",
  "description": "Official Code IDE extensions",
  "signature": "TiedWithType",
- "serial": 1798906128,
+ "serial": 1798906504,
  "extensions": [
   {
    "name": "Base Syntax",
@@ -142,8 +142,8 @@
     "tools"
    ],
    "path": "tools/termux",
-   "pack": "e7733a6bd91cb433472b6ba3655f0905949ac51b278e346386833840bdd4a562",
-   "size": 1696
+   "pack": "a537b927f030d042f39eabda0315b27f91e6dc5432655e53c30da50a0cb3fb12",
+   "size": 1783
   },
   {
    "name": "Theme Collection",
