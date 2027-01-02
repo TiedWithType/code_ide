@@ -11,7 +11,7 @@
   "done": true,
   "source": "właściciel 2027-01-02"
  },
- "progress": 27,
+ "progress": 90,
  "step_3": {
   "desc": "TEL-56: punkty TEL w DEVICE_TESTS (5–7) na telefonie właściciela",
   "done": true,
@@ -19,32 +19,32 @@
  },
  "step_4": {
   "desc": "TERM-LINKS: dotknięcie `plik:wiersz:kolumna` w terminalu otwiera plik w tym miejscu",
-  "done": false,
+  "done": true,
   "source": "właściciel 2027-01-02"
  },
  "step_5": {
   "desc": "TERM-OPEN: `open plik[:wiersz[:kolumna]]` otwiera plik w nowej karcie",
-  "done": false,
+  "done": true,
   "source": "właściciel 2027-01-02"
  },
  "step_6": {
   "desc": "TERM-HINT: podpowiedź zamiast samego „not found” (npm → bun itd.)",
-  "done": false,
+  "done": true,
   "source": "właściciel 2027-01-02"
  },
  "step_7": {
   "desc": "TERM-HISTORY: historia poleceń zostaje po zamknięciu aplikacji, osobna dla projektu",
-  "done": false,
+  "done": true,
   "source": "właściciel 2027-01-02"
  },
  "step_8": {
   "desc": "DISK-DIFF: porównanie karty z plikiem na dysku i przywracanie pojedynczej zmiany",
-  "done": false,
+  "done": true,
   "source": "właściciel 2027-01-02"
  },
  "step_9": {
   "desc": "HELP-56: Pomoc, README i opis wydania mówią o wszystkim z 5.6",
-  "done": false,
+  "done": true,
   "source": "RULES"
  },
  "step_10": {
@@ -54,7 +54,7 @@
  },
  "step_11": {
   "desc": "FILE-ICONS: ikony plików i folderów według nazwy i typu z rozszerzenia File Icons (bez niego zwykłe); nieobsługiwane pliki ukryte, wiersz pod listą je pokazuje",
-  "done": false,
+  "done": true,
   "source": "właściciel 2027-01-02"
  }
 }
