@@ -16,5 +16,5 @@
 15|cl|5.6|ui|rozszerzenie File Icons: ikony w szufladzie, oknie Otwórz i „Szybkie otwieranie”; bez rozszerzenia zwykłe ikony
 16|cl|5.6|ui|nieobsługiwane pliki ukryte; wiersz na dole pokazuje je (wyszarzone) i ukrywa; przy Kopiuj/Przenieś widać wszystkie
 17|n|5.6|ui|TEL: punkty 15–16 na telefonie, w tym zwykłe ikony po usunięciu rozszerzenia, czytelność i rozmiar ikon
-18|n|5.6|ui|ikony na kartach i liście „+N”; przytrzymana karta daje się przeciągnąć, kolejność i bieżąca karta zostają po ponownym uruchomieniu; „Utwórz” w oknie Zapisz ma pełną wysokość
+18|cl|5.6|ui|ikony na kartach i liście „+N”; przytrzymana karta daje się przeciągnąć, kolejność i bieżąca karta zostają po ponownym uruchomieniu; „Utwórz” w oknie Zapisz ma pełną wysokość
 19|n|5.6|ui|TEL: punkt 18 na telefonie, w tym przewijanie paska przy brzegu i wibracja

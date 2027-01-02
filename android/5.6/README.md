@@ -14,4 +14,4 @@ Baza: Release v5.5.0. Zakres: terminal bez `brush`, `bun compile`, pliki i histo
 - **Nieobsługiwane pliki** – `FileAdapter` je ukrywa; wiersz pod listą pokazuje je wyszarzone. Przy Kopiuj/Przenieś nadal widać wszystkie.
 - **Wydanie `shell-tools`** – potrzebne tylko rozszerzeniu Bun 5.5; do usunięcia po wydaniu 5.6 za zgodą właściciela.
 
-- Testowe APK (`77164c4`): 583 177 B (5.5: 566 734 B; kod +14,7 kB po spakowaniu), SHA-256 `caaa775e06abc5ad42984ca902d818d8c94389a472468a18a9d4fb593d505b0b`.
+- Testowe APK (`0ce4651`): 583 177 B (5.5: 566 734 B; kod +16,9 kB po spakowaniu), SHA-256 `ee4e7a7c5ab0ef0d847a987405bd059d984dec626cc02d6bc3a1b946b17baca7`.
